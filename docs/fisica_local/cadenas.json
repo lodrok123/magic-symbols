@@ -1,0 +1,97 @@
+{
+  "extremo_cero_por_prefijo": {
+    "BallAndSocket": {
+      "DgnObj": 2,
+      "ElectricalFruit": 711,
+      "FireFruit": 963,
+      "IceFruit": 537,
+      "Item": 3349,
+      "LightFruit": 699,
+      "WaterFruit": 696
+    },
+    "Fixed": {
+      "AsbObj": 70,
+      "DgnObj": 7,
+      "FldObj": 3,
+      "Harness": 1,
+      "Item": 1,
+      "Obj": 36,
+      "RaumiGolem": 1,
+      "SkyObj": 1,
+      "TwnObj": 1
+    },
+    "FreeSlider": {
+      "DgnObj": 93,
+      "FldObj": 40
+    },
+    "Hinge": {
+      "DgnObj": 55,
+      "FldObj": 6,
+      "Obj": 1,
+      "TwnObj": 10
+    },
+    "Slider": {
+      "DgnObj": 40,
+      "FldObj": 1,
+      "Obj": 32,
+      "SkyObj": 4,
+      "TwnObj": 3
+    }
+  },
+  "grafo": {
+    "BallAndSocket": {
+      "enlaces": 9,
+      "grupos": 9,
+      "max_nodos": 2,
+      "parejas": 9
+    },
+    "CogWheel": {
+      "cadenas_simples": 1,
+      "enlaces": 12,
+      "enlaces_en_cadenas": 2,
+      "grupos": 9,
+      "max_nodos": 3,
+      "otros": 1,
+      "parejas": 7
+    },
+    "Fixed": {
+      "cadenas_simples": 161,
+      "enlaces": 2096,
+      "enlaces_en_cadenas": 346,
+      "grupos": 692,
+      "max_nodos": 10,
+      "otros": 319,
+      "parejas": 212
+    },
+    "Hinge": {
+      "cadenas_simples": 22,
+      "enlaces": 155,
+      "enlaces_en_cadenas": 153,
+      "grupos": 24,
+      "max_nodos": 18,
+      "parejas": 2
+    },
+    "Pulley": {
+      "enlaces": 8,
+      "grupos": 8,
+      "max_nodos": 2,
+      "parejas": 8
+    },
+    "conjunto": {
+      "cadenas_simples": 190,
+      "enlaces": 2280,
+      "enlaces_en_cadenas": 521,
+      "grupos": 725,
+      "max_nodos": 18,
+      "otros": 321,
+      "parejas": 214
+    }
+  },
+  "totales": {
+    "archivos": 1294,
+    "extremo_cero": 7363,
+    "reciprocos": 2280,
+    "sin_inversa_local": 0,
+    "solo_inversa_local": 0
+  }
+}

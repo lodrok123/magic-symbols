@@ -27,6 +27,7 @@ const GRAVEDAD: float = 22.0
 const VEL_SALTO: float = 8.4
 const TOLERANCIA_SUELO: float = 0.55        ## desnivel que se camina sin saltar (de puente a suelo, escalón)
 const TOLERANCIA_AIRE: float = 0.35         ## lo que una casilla puede estar por encima de tus pies en el aire
+const RADIO_CUERPO: float = 0.25            ## radio del cuerpo contra las paredes de altura (11/12: antes solo contaba el centro y medio cuerpo se metía en la terraza)
 const MULT_NADO: float = 0.4
 ## NADO DESACTIVADO DE MOMENTO (Pablo, 16/10): nadar se salta los puzles del tronco (el río del Bosque 01 se cruza con el tronco-puente y el estanque
 ## con el tronco del estanque). Con false el jugador NO entra al agua andando: el agua se comporta como una pared. Sigue funcionando el nado si algo lo
@@ -1941,6 +1942,17 @@ func _mover_con_choque(paso: Vector3) -> void:
 			position.x = destino.x
 			position.z = destino.z
 			return
+	# 11/12: rodea las esquinas salientes deslizando por la tangente del cuerpo
+	var nrm: Vector2 = _normal_cuerpo(position + paso)
+	if nrm != Vector2.ZERO:
+		var p2 := Vector2(paso.x, paso.z)
+		if p2.dot(nrm) < 0.0:
+			var t: Vector2 = p2 - nrm * p2.dot(nrm)
+			if t.length() > 0.0001:
+				var destino2: Vector3 = position + Vector3(t.x, 0.0, t.y)
+				if _puede_estar(destino2):
+					position.x = destino2.x
+					position.z = destino2.z
 
 
 ## ¿Cabe el jugador (de pie, a su altura actual) en esa posición?
@@ -1957,7 +1969,7 @@ func _puede_estar(p: Vector3) -> bool:
 	if c == actual:
 		if parcial and Terreno3D.choca_huella(c, p) and not Terreno3D.choca_huella(c, position):
 			return false                   # dentro de una casilla bloqueada solo se roza lo que no es el objeto
-		return Terreno3D.en_mapa(c) or Terreno3D.plataformas_tierra.has(c)
+		return (Terreno3D.en_mapa(c) or Terreno3D.plataformas_tierra.has(c)) and _cabe_cuerpo(p)
 	if parcial and Terreno3D.choca_huella(c, p):
 		return false
 	var nivel: int = Terreno3D.altura_en(actual)
@@ -1969,7 +1981,78 @@ func _puede_estar(p: Vector3) -> bool:
 	var tolerancia: float = TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE
 	if Terreno3D.es_hueco_cauce(actual) and not Terreno3D.es_hueco_cauce(c):
 		tolerancia += Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)   # 15/10: de una cuenca vacía se sale trepando el borde (un pozo de 0,94 u). 22/10: igual del cauce hondo
-	return y_dest <= position.y + tolerancia
+	if y_dest > position.y + tolerancia:
+		return false
+	return _cabe_cuerpo(p)
+
+
+## Distancia en XZ de un punto al rectángulo de la casilla n.
+static func _dist_a_casilla(q: Vector3, n: Vector2i) -> float:
+	var s: float = Terreno3D.casilla
+	var r0x: float = float(n.x) * s
+	var r1x: float = float(n.x + 1) * s
+	var r0z: float = float(n.y) * s
+	var r1z: float = float(n.y + 1) * s
+	var dx: float = maxf(maxf(r0x - q.x, 0.0), q.x - r1x)
+	var dz: float = maxf(maxf(r0z - q.z, 0.0), q.z - r1z)
+	return Vector2(dx, dz).length()
+
+
+## ¿Cabe el cuerpo (radio RADIO_CUERPO) en p sin meterse en una casilla vecina demasiado alta?
+## Solo bloquea si el cuerpo se acerca a esa casilla (así se desliza a lo largo de la pared y se sale si ya estaba metida).
+func _cabe_cuerpo(p: Vector3) -> bool:
+	var c: Vector2i = Terreno3D.celda_de(p)
+	var actual: Vector2i = Terreno3D.celda_de(position)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			if dx == 0 and dz == 0:
+				continue
+			var n := Vector2i(c.x + dx, c.y + dz)
+			var d_nueva: float = _dist_a_casilla(p, n)
+			if d_nueva >= RADIO_CUERPO:
+				continue
+			if d_nueva >= _dist_a_casilla(position, n) - 0.0001:
+				continue
+			if n == actual:
+				continue
+			if _vecina_alta(n):
+				return false
+	return true
+
+
+## ¿La casilla vecina n es demasiado alta para subirla desde donde está la jugadora?
+func _vecina_alta(n: Vector2i) -> bool:
+	var actual: Vector2i = Terreno3D.celda_de(position)
+	var tol: float = TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE
+	if Terreno3D.es_hueco_cauce(actual) and not Terreno3D.es_hueco_cauce(n):
+		tol += Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)
+	return Terreno3D.y_pies(n) > position.y + tol
+
+
+## Normal (XZ) de las paredes altas contra las que el cuerpo en p se aprieta: suma de las direcciones
+## desde el punto más cercano de cada vecina alta hasta la posición actual. ZERO si no hay ninguna.
+func _normal_cuerpo(p: Vector3) -> Vector2:
+	var c: Vector2i = Terreno3D.celda_de(p)
+	var actual: Vector2i = Terreno3D.celda_de(position)
+	var s: float = Terreno3D.casilla
+	var acum := Vector2.ZERO
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			if dx == 0 and dz == 0:
+				continue
+			var n := Vector2i(c.x + dx, c.y + dz)
+			if n == actual:
+				continue
+			if _dist_a_casilla(p, n) >= RADIO_CUERPO:
+				continue
+			if not _vecina_alta(n):
+				continue
+			var qx: float = clampf(position.x, float(n.x) * s, float(n.x + 1) * s)
+			var qz: float = clampf(position.z, float(n.y) * s, float(n.y + 1) * s)
+			var v := Vector2(position.x - qx, position.z - qz)
+			if v.length() > 0.0001:
+				acum += v.normalized()
+	return acum.normalized()
 
 
 func _vertical(delta: float, salto: bool) -> void:

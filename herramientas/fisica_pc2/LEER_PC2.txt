@@ -1,0 +1,116 @@
+MAGIC SYMBOLS   /   FÍSICA PC2   /   WINDOWS X64
+
+Para continuar en otra sesión abre OTRA_SESION_PC2.md en esta carpeta.
+Incluye el resumen, los antecedentes, las instrucciones de devolución
+y el índice de documentación técnica de docs\fisica_local.
+
+1. Extrae MagicSymbols-Camaras-PC2.zip en una ruta corta como C:\MS.
+   Si ya tienes el paquete anterior, puedes extraer solo la actualización
+   en la carpeta que contiene MagicSymbols. PROBAR_TODO.cmd y project.godot
+   deben quedar juntos. Reemplaza los archivos coincidentes en la copia de
+   pruebas, nunca en tu proyecto de desarrollo. Conserva los demás archivos.
+2. Conecta el equipo a la corriente, cierra otros juegos y abre PROBAR_TODO.cmd.
+   Se ejecutan 66 procesos uno a uno sin ventana. Espera al resumen final.
+   Cada proceso tiene un máximo de 15 minutos. El siguiente continúa aunque
+   uno falle. Se usa una carpeta de partida independiente por proceso.
+3. Devuelve solo el ZIP Fisica-*.zip que aparece dentro de Resultados.
+   Contiene el resumen, mediciones y registros. No incluye partidas.
+   Si se interrumpe la batería, los CSV parciales están en la subcarpeta
+   informe de la sesión. Los registros pueden incluir rutas del equipo.
+
+INICIAR.cmd conserva las salas anteriores. D abre el depósito y V el canal.
+Q o PROBAR_QUIMICA.cmd ejecuta solo Q01 a Q08. 9 ejecuta las 66 pruebas.
+Si Windows impide ejecutar PowerShell, conserva el mensaje de error.
+
+X abre LAB_CAMARAS.cmd. R o PROBAR_CAMARAS.cmd genera 120 medidas.
+Consulta docs/fisica_local/CAMARAS_PC2.md.
+
+W abre LAB_MOLINO.cmd. Y o PROBAR_MOLINO.cmd genera 108 medidas.
+Consulta docs/fisica_local/MOLINO_PC2.md.
+
+Z o PROBAR_REBOBINADO.cmd genera 96 medidas. En LAB_VINCULOS.cmd usa
+Retroceso, P, coma y punto. Intro confirma y Esc cancela.
+Consulta docs/fisica_local/REBOBINADO_PC2.md.
+
+LAB_SANTUARIO.cmd o H abre el Santuario del Tiempo. Pulsa 1 a 7 para
+seleccionar. T rebobina, F suspende, G reconstruye e I invierte.
+PROBAR_SANTUARIO.cmd o la letra O ejecuta S01 a S40 a tres frecuencias.
+Consulta docs/fisica_local/SANTUARIO_PC2.md.
+
+LAB_VINCULOS.cmd o G abre el Taller de Vínculos. H muestra la ayuda.
+PROBAR_VINCULOS.cmd o K ejecuta 40 casos a tres frecuencias.
+Consulta docs/fisica_local/TALLER_PC2.md para resolver el montaje.
+
+LAB_VALLE.cmd o L abre El Valle de los Elementos. Muévete con WASD.
+Usa 1 a 7 en las marcas junto al río. Pulsa E en las ruinas y al regresar.
+H alterna pistas, P pausa y R reinicia. PROBAR_VALLE.cmd o B lanza
+L01 a L32 a tres frecuencias. Consulta docs/fisica_local/VALLE_PC2.md.
+
+LAB_INTERACCIONES.cmd o J abre el banco de magia, terreno y enemigos.
+Pulsa 1, 6 y Espacio. PROBAR_INTERACCIONES.cmd o S ejecuta J01 a J36.
+Se esperan 108 mediciones. Consulta docs/fisica_local/INTERACCIONES_PC2.md.
+
+LAB_VIADUCTO.cmd o I abre El Viaducto. Pulsa 8 y espera dos segundos.
+R repara. PROBAR_VIADUCTO.cmd o E ejecuta E01 a E32 a tres frecuencias.
+Se esperan 96 mediciones. Consulta docs/fisica_local/VIADUCTO_PC2.md.
+
+LAB_FUNDICION.cmd o F abre La Fundición. Pulsa 1 y 5 y espera cinco segundos.
+PROBAR_FUNDICION.cmd o U ejecuta U01 a U24 a tres frecuencias. Se esperan
+72 mediciones. Consulta docs/fisica_local/FUNDICION_PC2.md.
+
+PROBAR_CARGAS.cmd o C ejecuta flotadores y mecanismos a 60 Hz.
+Busca F01-F05 y B01-B08 en los dos registros. En el menú, 7 abre
+la sala y 3 acerca la balanza. Consulta docs/fisica_local/CARGAS_PC2.md.
+
+LAB_MONTANA.cmd o M abre La Montaña. Pulsa 4, 4, 5 y Espacio.
+Solo la muestra tratada debe mover el carro hasta la meta. R reinicia.
+1 cambia el material, 2 la forma y 3 la pendiente. 6 aplica calor.
+E impulsa las dos piezas y P pausa. Consulta docs/fisica_local/MONTANA_PC2.md.
+PROBAR_MONTANA.cmd o A ejecuta M01 a M18 a 30, 60 y 120 Hz.
+Se esperan 54 mediciones parciales o 1163 con PROBAR_TODO.cmd.
+
+LAB_PUENTES.cmd o P abre Pasos del río. Mueve la ficha azul con WASD
+y salta con Espacio. 1 y 2 alternan los puentes norte y sur. 3 controla
+el giro y 4 la elevación. 5 devuelve el enemigo al inicio. R reinicia todo.
+Prueba a bajar el sur con el norte cerrado. Pide levantarlo cuando la
+ficha roja esté encima. Debe esperar a que el paso quede libre.
+PROBAR_PUENTES.cmd o N ejecuta el control de rutas y P01–P16 a tres
+frecuencias. Devuelve el ZIP de Resultados con sus cuatro registros.
+
+LAB_VIENTO.cmd abre el Canal del Viento. También puedes pulsar V en el menú.
+1 invierte el sentido. 2 cambia la intensidad entre 0, 2, 4 y 6 m/s.
+3 alterna pantalla baja, completa y retirada en la entrada del aire.
+4 gira la vela entre frontal, 45 grados y de canto. 5 la recoge o despliega.
+6 añade vapor. 7 oculta o muestra la nube sin detener el cálculo.
+8 pausa y R reinicia. Los mismos controles están disponibles con el ratón.
+Con la pantalla baja el vapor queda protegido y la tela superior ondea.
+La pantalla completa corta el empuje. La balsa puede seguir por inercia.
+El extremo del canal detiene la balsa. Pulsa 1 para hacerla volver.
+
+PROBAR_VIENTO.cmd o T en el menú lanza los 12 casos V01 a V12 a 30, 60
+y 120 Hz. Son 3 ejecuciones y 36 mediciones. Devuelve el ZIP de Resultados.
+La batería completa también incluye el embarcadero y el depósito.
+
+LAB_DEPOSITO.cmd abre directamente el puzle. Usa botones o teclado.
+1 abre la válvula. Espera a que suba la reja. 2 hiela y cierra la entrada.
+3 abre el desagüe. Comprueba que se mantiene la carga. Pulsa 3 para cerrar.
+4 funde el hielo. Vuelve a pulsar 4 para evaporar. 5 desplaza la nube.
+Cuando la visión esté oculta, 6 condensa en el colector. Recupera 35 L y
+espera a que baje la reja. F5 guarda, F9 recupera y R reinicia la sala.
+El depósito de origen es finito. Si se vacía, reinicia con R.
+
+Q01 y Q02 comprueban conductores, agua bajo el puente y deshielo.
+Q03 revisa la cuerda mojable. Q04 comprueba el inicio del movimiento.
+Q05 revisa cambios de fase, peso y drenaje. Q06 comprueba la capacidad.
+Q07 verifica cobertura sin duplicar la nube. Q08 guarda y restaura 20 ciclos.
+
+OK significa que el proceso devolvió éxito y el registro lo confirma.
+RENDIMIENTO distingue la desviación del objetivo original de 4 ms de agua.
+Los avisos de cierre se registran aparte. Un error de script, la ausencia
+del resultado final o un bloqueo requieren revisar el registro.
+
+El prototipo añade carga al centro o a los extremos de un casco, mueve
+cadenas de 1, 3 y 18 eslabones y prueba un torno con varias cargas.
+Los tres ensayos repiten 9 mediciones a 30, 60 y 120 pasos por segundo.
+El resto comprueba las reglas anteriores. Las simulaciones sin ventana
+no miden el rendimiento gráfico ni sustituyen la prueba manual de puntería.

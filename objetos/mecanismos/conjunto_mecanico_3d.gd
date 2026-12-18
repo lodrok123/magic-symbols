@@ -7,6 +7,13 @@ signal cambio(abierto: bool)
 signal equilibrio_alcanzado
 
 const Sistema = preload("res://objetos/mecanismos/sistema_poleas.gd")
+const EstadoCarga = preload("res://nucleo/materiales/estado_material.gd")
+const AGUA_CARGA = preload("res://nucleo/water_rune.tres")
+const CALOR_CARGA = preload("res://nucleo/fire_rune.tres")
+const MATERIALES_CARGA: PackedStringArray = Materia.MATERIALES
+# Masa relativa de una piedra seca = 1. Cada platillo contiene un lote homogéneo.
+const VOLUMEN_CARGA := 1.0 / 2600.0
+var lotes: Array[EstadoCarga] = []
 const Circuito = preload("res://objetos/mecanismos/circuito_tuberia.gd")
 const Geo = preload("res://objetos/mecanismos/geometria_mecanismos.gd")
 const Assets = preload("res://objetos/mecanismos/assets_conjuntos.gd")
@@ -236,6 +243,36 @@ func cargar_derecha(cantidad: int) -> void:
 	carga_derecha = clampi(cantidad, 0, 3)
 
 
+func masa_carga(lado: int) -> float:
+	return lotes[lado].masa() * (carga_izquierda if lado == 0 else carga_derecha)
+
+
+func cambiar_carga(lado: int) -> void:
+	var indice := (MATERIALES_CARGA.find(lotes[lado].id) + 1) % MATERIALES_CARGA.size()
+	lotes[lado] = EstadoCarga.new(MATERIALES_CARGA[indice], VOLUMEN_CARGA)
+	_tenir_carga(lado)
+
+
+func humedecer_carga(lado: int, mojar: bool) -> void:
+	var lote := lotes[lado]
+	if (carga_izquierda if lado == 0 else carga_derecha) == 0:
+		return
+	if lote.ajustar_humedad(AGUA_CARGA if mojar else CALOR_CARGA):
+		_tenir_carga(lado)
+
+
+func _tenir_carga(lado: int) -> void:
+	var lote := lotes[lado]
+	var base := Color(String(EstadoCarga.Catalogo.DATOS[lote.id].color))
+	var tono := Geo.material(base.lerp(Color("2479bd"), lote.humedad * 0.65))
+	var piezas: Array = _piedras_a if lado == 0 else _piedras_b
+	for pieza in piezas:
+		if pieza is MeshInstance3D:
+			pieza.material_override = tono
+		for malla in pieza.find_children("*", "MeshInstance3D", true, false):
+			malla.material_override = tono
+
+
 func reiniciar() -> void:
 	sistema.reiniciar()
 	sistema.retenido = tipo == "contrapeso"
@@ -245,6 +282,10 @@ func reiniciar() -> void:
 	carga_izquierda = 0
 	carga_derecha = 0
 	if tipo == "balanza":
+		lotes.clear()
+		for lado in range(2):
+			lotes.append(EstadoCarga.new("piedra", VOLUMEN_CARGA))
+			_tenir_carga(lado)
 		sistema.posicion = sistema.recorrido * 0.5
 	_ultima_posicion = -1.0
 	actualizar(0.0)
@@ -259,8 +300,8 @@ func actualizar(delta: float) -> void:
 		circuito.avanzar(delta)
 		sistema.masa_a = 0.8 + circuito.receptor * 5.0
 	elif tipo == "balanza":
-		sistema.masa_a = 0.8 + carga_izquierda
-		sistema.masa_b = 0.8 + carga_derecha
+		sistema.masa_a = 0.8 + masa_carga(0)
+		sistema.masa_b = 0.8 + masa_carga(1)
 	sistema.avanzar(delta)
 	_a.position = Vector3(X_A, sistema.altura_a(), 0)
 	_b.position = Vector3(X_B, sistema.altura_b(), 0)
@@ -268,7 +309,7 @@ func actualizar(delta: float) -> void:
 	if nuevo != abierto:
 		abierto = nuevo
 		cambio.emit(abierto)
-	var encajada: bool = tipo == "balanza" and carga_izquierda > 0 and carga_izquierda == carga_derecha and absf(sistema.posicion - sistema.recorrido * 0.5) < 0.06 and absf(sistema.velocidad) < 0.05
+	var encajada: bool = tipo == "balanza" and not sistema.retenido and carga_izquierda > 0 and carga_derecha > 0 and is_equal_approx(sistema.masa_a, sistema.masa_b) and absf(sistema.posicion - sistema.recorrido * 0.5) < 0.06 and absf(sistema.velocidad) < 0.05
 	if encajada and not alineada:
 		equilibrio_alcanzado.emit()
 	alineada = encajada
@@ -332,7 +373,7 @@ func _dibujar_agua() -> void:
 	_chorro.visible = circuito.caudal_salida > 0.00001
 	if _chorro.visible:
 		Geo.colocar_tubo(_chorro, circuito.puntos[-1], Vector3(X_A, _a.position.y + 0.065 + h, 0.3))
-	_fuga.visible = circuito.desague and circuito.receptor > 0.00001
+	_fuga.visible = circuito.desague and circuito.liquido() > 0.00001
 	if _fuga.visible:
 		Geo.colocar_tubo(_fuga, Vector3(X_A + 0.28, _a.position.y + 0.06, 0.3), Vector3(X_A + 0.28, 0.03, 0.3))
 	_rebose.visible = circuito.receptor >= circuito.capacidad_receptor - 0.00001 and circuito.caudal_salida > 0.00001
@@ -443,7 +484,7 @@ func _dibujar_agua_modelos() -> void:
 		Geo.colocar_tubo(_chorro, circuito.puntos[-1], _a.position + dentro)
 	var tapadera: Node3D = _a.get_node("TaponDesague")
 	tapadera.position.y = _toma_desague.y + (0.25 if circuito.desague else 0.0)
-	_fuga.visible = circuito.desague and circuito.receptor > 0.00001
+	_fuga.visible = circuito.desague and circuito.liquido() > 0.00001
 	if _fuga.visible:
 		var desde: Vector3 = _a.position + _toma_desague
 		Geo.colocar_tubo(_fuga, desde, Vector3(desde.x, 0.03, desde.z))

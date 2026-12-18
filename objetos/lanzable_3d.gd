@@ -84,8 +84,9 @@ func aterrizar() -> void:
 			bola.position.y = RADIO_BOLA
 		var luz := OmniLight3D.new()
 		luz.light_color = Objetos.color(objeto)
-		luz.light_energy = Lanzables.LUZ_ENERGIA
-		luz.omni_range = Lanzables.LUZ_ALCANCE_CASILLAS * Terreno3D.casilla
+		var ef := Objetos.efecto(objeto)
+		luz.light_energy = Lanzables.LUZ_ENERGIA * float(ef.get("factor",1))
+		luz.omni_range = float(ef.get("radio",Lanzables.LUZ_ALCANCE_CASILLAS)) * Terreno3D.casilla
 		luz.position = Vector3(0.0, 0.6, 0.0)
 		add_child(luz)
 		var t: SceneTreeTimer = get_tree().create_timer(float(Objetos.efecto(objeto).get("dura", 60.0)), false)
@@ -126,7 +127,7 @@ func _queda(tipo: String) -> void:
 		tw.tween_property(m, "albedo_color:a", 0.0, 0.8)
 	elif tipo == "baba":
 		var disco := CylinderMesh.new()
-		disco.top_radius = Terreno3D.casilla * 1.3
+		disco.top_radius = Terreno3D.casilla * (float(Objetos.efecto(objeto).get("radio",1)) + 0.3)
 		disco.bottom_radius = disco.top_radius
 		disco.height = 0.04
 		mi.mesh = disco

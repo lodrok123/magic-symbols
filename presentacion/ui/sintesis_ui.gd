@@ -145,12 +145,13 @@ func _auto_rellenar() -> void:
 
 
 func _sintetizar() -> void:
+	var producto := _resultado.text
 	if not Sintesis.hacer(_receta, _mezcla, _lugar):
 		Sfx.play_ui("no_puedes_ui")
 		return
 	_mezcla.clear()
 	Sfx.play_ui("sintetizar")     # 13/11 (inventario SFX): antes no sonaba
-	_aviso.text = "Síntesis completada. El resultado está en tu mochila."
+	_aviso.text = "Síntesis completada · " + producto
 	_actualizar()
 	Partida.autoguardar(get_tree(), "sintesis", {}, true)
 
@@ -182,7 +183,7 @@ func _actualizar() -> void:
 		var disponibles := Sintesis.disponible(id) - int(_mezcla.get(id, 0))
 		if disponibles <= 0:
 			continue
-		var admite := id == ancla
+		var admite := id == ancla or (_receta in Sintesis.Grados.BASES and Objetos.potencia(id) > 0)
 		for etiqueta in Objetos.etiquetas(id):
 			admite = admite or requisitos.has(etiqueta)
 		filas.append({"id": id, "admite": admite})
@@ -203,6 +204,7 @@ func _actualizar() -> void:
 			aportes.append("%s +%d" % [String(etiqueta).capitalize(), Objetos.potencia(id)])
 		fila.disabled = not bool(f["admite"])
 		fila.tooltip_text = ", ".join(aportes) if not aportes.is_empty() else "No aporta a esta receta"
+		fila.tooltip_text += "\n" + Sintesis.Afinidades.describir(Sintesis.Afinidades.aporte(id))
 		fila.pressed.connect(_poner.bind(id))
 		_bolsa.add_child(fila)
 	if filas.is_empty():
@@ -226,7 +228,9 @@ func _actualizar() -> void:
 		_rellenar.disabled = true
 		return
 	var receta := BD.receta(_receta)
-	var salida := String(receta.get("da", "")).split(":")
+	var salida := Sintesis.resultado(_receta, _mezcla).split(":")
+	_resultado.tooltip_text = String(BD.objeto(salida[0]).get("desc", "")) if _receta in Sintesis.Grados.BASES else ""
+	_resultado.mouse_filter = Control.MOUSE_FILTER_PASS
 	var es_mejora: bool = salida.size() > 1 and salida[0] == "mejora"
 	var nombre := "Mejora · " + salida[1].capitalize() if es_mejora else Objetos.nombre(salida[0])
 	var cantidad := " ×" + salida[1] if salida.size() > 1 and not es_mejora else ""
@@ -245,6 +249,16 @@ func _actualizar() -> void:
 	var oro := int(receta.get("oro", 0))
 	if oro > 0:
 		lineas.append("Coste: %d de oro (tienes %d)" % [oro, e.oro])
+	_requisitos.tooltip_text = ""
+	if not _mezcla.is_empty():
+		var mezcla := Sintesis.afinidad(_mezcla)
+		var afinidad := String(mezcla.elemento).capitalize()
+		var neto: Vector4i = mezcla.neto
+		var puntos := neto.x + neto.y + neto.z + neto.w
+		lineas.append("%s · %d puntos netos" % [afinidad if afinidad != "" else "Neutra", puntos])
+		_requisitos.tooltip_text = "Aporte total\n" + Sintesis.Afinidades.describir(mezcla.bruto) + "\nTras cancelar opuestos\n" + Sintesis.Afinidades.describir(mezcla.neto)
+		if _receta in Sintesis.Grados.BASES:
+			_requisitos.tooltip_text += "\nGrado II desde 24 puntos · III desde 40\n" + _resultado.tooltip_text
 	_requisitos.text = "\n".join(lineas)
 	_crear.disabled = not bool(Sintesis.puede(_receta, _mezcla, _lugar)["ok"])
 	_rellenar.disabled = false
@@ -293,6 +307,7 @@ func _montar() -> void:
 	_resultado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_resultado.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_requisitos = _etiqueta(trabajo, "", 15)
+	_requisitos.mouse_filter = Control.MOUSE_FILTER_PASS
 	var destino := Bandeja.new()
 	destino.recibir = _poner
 	destino.size_flags_vertical = Control.SIZE_EXPAND_FILL

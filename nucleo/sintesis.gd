@@ -1,6 +1,29 @@
 class_name Sintesis
 extends RefCounted
 
+const Afinidades = preload("res://nucleo/afinidades.gd")
+const Grados = preload("res://nucleo/grados_sintesis.gd")
+const ELEMENTALES := ["bomba_resina", "bola_helada", "fruto_chispa"]
+const PRODUCTO := {
+	"fuego":"bomba_resina", "hielo":"bola_helada", "rayo":"fruto_chispa",
+	"agua":"orbe_agua", "tierra":"orbe_tierra", "viento":"orbe_viento",
+	"magma":"orbe_magma", "naturaleza":"orbe_naturaleza"
+}
+
+## Comparte la salida entre la mesa, la entrega y el registro de partida.
+static func resultado(id: String, eleccion: Dictionary) -> String:
+	var base := String(BD.receta(id).get("da", ""))
+	if id not in Grados.BASES or eleccion.is_empty():
+		return base
+	var mezcla := afinidad(eleccion)
+	var producto := base.get_slice(":",0)
+	if id in ELEMENTALES and mezcla.elemento != "":
+		producto = PRODUCTO[mezcla.elemento]
+	return producto + Grados.SUFIJOS[Grados.grado(mezcla.neto)] + ":" + base.get_slice(":",1)
+
+static func afinidad(eleccion: Dictionary) -> Dictionary:
+	return Afinidades.mezclar(eleccion)
+
 ## LA SÍNTESIS (F3 de PLAN_BASE_DATOS §4, 29/10, Juego): hacer cosas con lo que llevas en la bolsa. Todo sale de `nucleo/datos/recetas.tsv`; aquí no hay una receta escrita.
 ##
 ## UNA RECETA pide `requiere` (una lista `etiqueta>=n`) y, a veces, un `ancla` (un ingrediente obligatorio). La bolsa cumple si, SUMANDO la `potencia` de los objetos que el jugador
@@ -279,7 +302,7 @@ static func hacer(id: String, eleccion: Dictionary, donde: String = "") -> bool:
 				e.almacen[String(obj)] = resto
 			else:
 				e.almacen.erase(String(obj))
-	var da: String = String(r.get("da", ""))
+	var da := resultado(id, eleccion)
 	var dado: bool = false
 	if da.begins_with("mejora:"):
 		dado = Mejoras.subir(da.substr(7))

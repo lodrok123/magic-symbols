@@ -1,0 +1,94 @@
+{
+  "capacidad_y_conduccion": 1,
+  "carga_y_capacidad": 1,
+  "consumo": {
+    "0.0": 3,
+    "0.5": 1,
+    "1.0": 3,
+    "5.0": 1,
+    "5.199999809265137": 1,
+    "6.0": 3,
+    "ausente": 6
+  },
+  "elementos": {
+    "AffectType": {
+      "Default": 18,
+      "Directional": 5,
+      "Explosion": 10,
+      "ausente": 31
+    },
+    "ElementType": {
+      "Blast": 4,
+      "CoolAir": 1,
+      "ElectricWater": 2,
+      "Electricity": 2,
+      "Fire": 8,
+      "FireBooster": 1,
+      "IceMagic": 1,
+      "Light": 6,
+      "ShockWave": 5,
+      "WarmAir": 2,
+      "Water": 7,
+      "WaterMagic": 2,
+      "ausente": 23
+    },
+    "FireLevel": {
+      "Fire": 3,
+      "None": 16,
+      "StrongFire": 12,
+      "ausente": 33
+    },
+    "WaterAmountLevel": {
+      "1": 2,
+      "2": 2,
+      "3": 3,
+      "ausente": 57
+    }
+  },
+  "familias": {
+    "BalloonEnvelope": 20,
+    "EnergyBank": 4,
+    "FastWheel": 7,
+    "LightMirror": 2,
+    "SpringPiston": 2,
+    "SpurGear": 7,
+    "SwitchGear": 18
+  },
+  "materiales": {
+    "BurnSpeedRate": {
+      "0.0": 49,
+      "0.009999999776482582": 1,
+      "0.25": 3,
+      "1.0": 34,
+      "2.0": 1,
+      "4.0": 5,
+      "ausente": 51
+    },
+    "Capacitance": {
+      "0.0": 92,
+      "900.0": 1,
+      "ausente": 51
+    },
+    "ChargingSpeed": {
+      "0.0": 93,
+      "6.0": 1,
+      "ausente": 50
+    },
+    "IgnitionFrame": {
+      "0.0": 27,
+      "1.0": 2,
+      "10.0": 2,
+      "120.0": 1,
+      "21.0": 1,
+      "60.0": 1,
+      "90.0": 65,
+      "ausente": 45
+    }
+  },
+  "paquetes_actor": 15049,
+  "rutas": {
+    "Chemical/ElementParam/": 64,
+    "Chemical/MaterialParam/": 144,
+    "Component/ZonauGearControlParam/": 18
+  }
+}

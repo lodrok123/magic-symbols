@@ -1,0 +1,511 @@
+{
+  "distribuciones": {
+    "CharacterControllerParam.GravityScale": {
+      "ceros": 0,
+      "n": 3,
+      "percentiles": {
+        "0": 1.0,
+        "10": 1.0,
+        "100": 1.0,
+        "50": 1.0,
+        "90": 1.0
+      },
+      "unos": 3
+    },
+    "CharacterControllerParam.MaxSlopeAngle": {
+      "ceros": 0,
+      "n": 14,
+      "percentiles": {
+        "0": 30.0,
+        "10": 50.0,
+        "100": 100.0,
+        "50": 51.0,
+        "90": 75.0
+      },
+      "unos": 0
+    },
+    "CharacterControllerParam.ThresholdStepHeightOffsetAsWall": {
+      "ceros": 0,
+      "n": 3,
+      "percentiles": {
+        "0": 0.2,
+        "10": 0.2,
+        "100": 1.0,
+        "50": 0.2,
+        "90": 1.0
+      },
+      "unos": 1
+    },
+    "CharacterMatterRigidBodyParam.ContactCollectionQueueSize": {
+      "ceros": 2,
+      "n": 2,
+      "percentiles": {
+        "0": 0,
+        "10": 0,
+        "100": 0,
+        "50": 0,
+        "90": 0
+      },
+      "unos": 0
+    },
+    "CharacterMatterRigidBodyParam.ContactMassScale": {
+      "ceros": 0,
+      "n": 37,
+      "percentiles": {
+        "0": 0.0001,
+        "10": 0.01,
+        "100": 10000.0,
+        "50": 1.0,
+        "90": 1.0
+      },
+      "unos": 23
+    },
+    "CharacterMatterRigidBodyParam.ContactMassScalePushedCharacter": {
+      "ceros": 0,
+      "n": 77,
+      "percentiles": {
+        "0": 0.01,
+        "10": 0.01,
+        "100": 10000.0,
+        "50": 1000.0,
+        "90": 1000.0
+      },
+      "unos": 8
+    },
+    "CharacterMatterRigidBodyParam.ContactMassScalePushedObject": {
+      "ceros": 0,
+      "n": 60,
+      "percentiles": {
+        "0": 100.0,
+        "10": 1000.0,
+        "100": 100000.0,
+        "50": 1000.0,
+        "90": 1000.0
+      },
+      "unos": 0
+    },
+    "CharacterMatterRigidBodyParam.Mass": {
+      "ceros": 0,
+      "n": 148,
+      "percentiles": {
+        "0": 1.0,
+        "10": 10.0,
+        "100": 6000000.0,
+        "50": 60.0,
+        "90": 590.0
+      },
+      "unos": 5
+    },
+    "CharacterMatterRigidBodyParam.MassForWater": {
+      "ceros": 0,
+      "n": 145,
+      "percentiles": {
+        "0": 3.5,
+        "10": 35.0,
+        "100": 21000000.0,
+        "50": 210.0,
+        "90": 7000.0
+      },
+      "unos": 0
+    },
+    "CharacterMatterRigidBodyParam.WaterEffectiveHeight": {
+      "ceros": 1,
+      "n": 126,
+      "percentiles": {
+        "0": 0.0,
+        "10": 1.0,
+        "100": 9.0,
+        "50": 1.0,
+        "90": 1.0
+      },
+      "unos": 113
+    },
+    "CharacterMatterRigidBodyParam.WaterFlowEffectiveRate": {
+      "ceros": 1,
+      "n": 3,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 0.2,
+        "50": 0.08,
+        "90": 0.2
+      },
+      "unos": 0
+    },
+    "CharacterMatterRigidBodyParam.WaterMaxVelBuoyancyVelBaseY": {
+      "ceros": 0,
+      "n": 1,
+      "percentiles": {
+        "0": 100.0,
+        "10": 100.0,
+        "100": 100.0,
+        "50": 100.0,
+        "90": 100.0
+      },
+      "unos": 0
+    },
+    "ClothReaction.DragForce": {
+      "ceros": 116,
+      "n": 132,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 6.0,
+        "50": 0.0,
+        "90": 0.3
+      },
+      "unos": 0
+    },
+    "ClothReaction.DragForceStrong": {
+      "ceros": 10,
+      "n": 149,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.029,
+        "100": 8.0,
+        "50": 0.67,
+        "90": 8.0
+      },
+      "unos": 12
+    },
+    "ClothReaction.FluctuationPeriod": {
+      "ceros": 1,
+      "n": 163,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.1,
+        "100": 1.75,
+        "50": 0.4,
+        "90": 1.0
+      },
+      "unos": 24
+    },
+    "ClothReaction.Frequency": {
+      "ceros": 117,
+      "n": 133,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 4.0,
+        "50": 0.0,
+        "90": 1.1
+      },
+      "unos": 0
+    },
+    "ClothReaction.FrequencyStrong": {
+      "ceros": 11,
+      "n": 150,
+      "percentiles": {
+        "0": 0.0,
+        "10": 2.1,
+        "100": 65.0,
+        "50": 7.5,
+        "90": 20.0
+      },
+      "unos": 0
+    },
+    "ClothReaction.StrongSpeedEnd": {
+      "ceros": 10,
+      "n": 143,
+      "percentiles": {
+        "0": 0.0,
+        "10": 20.0,
+        "100": 25.0,
+        "50": 25.0,
+        "90": 25.0
+      },
+      "unos": 0
+    },
+    "ClothReaction.StrongSpeedStart": {
+      "ceros": 10,
+      "n": 144,
+      "percentiles": {
+        "0": 0.0,
+        "10": 5.0125,
+        "100": 19.0,
+        "50": 12.0,
+        "90": 13.0
+      },
+      "unos": 0
+    },
+    "ClothReaction.SwingFactor": {
+      "ceros": 116,
+      "n": 132,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 0.67188,
+        "50": 0.0,
+        "90": 0.18
+      },
+      "unos": 0
+    },
+    "ClothReaction.SwingFactorStrong": {
+      "ceros": 11,
+      "n": 149,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.382812,
+        "100": 3.0,
+        "50": 0.75,
+        "90": 1.0
+      },
+      "unos": 23
+    },
+    "RigidBodyEntityParam.BuoyancyScale": {
+      "ceros": 4,
+      "n": 2640,
+      "percentiles": {
+        "0": 0.0,
+        "10": 1.0,
+        "100": 1.0,
+        "50": 1.0,
+        "90": 1.0
+      },
+      "unos": 2625
+    },
+    "RigidBodyEntityParam.Density": {
+      "ceros": 0,
+      "n": 1,
+      "percentiles": {
+        "0": 350.0,
+        "10": 350.0,
+        "100": 350.0,
+        "50": 350.0,
+        "90": 350.0
+      },
+      "unos": 0
+    },
+    "RigidBodyEntityParam.DensityForBuoyancy": {
+      "ceros": 0,
+      "n": 332,
+      "percentiles": {
+        "0": 0.09,
+        "10": 0.5,
+        "100": 1000.0,
+        "50": 1.0,
+        "90": 1.4
+      },
+      "unos": 5
+    },
+    "RigidBodyEntityParam.ForceStandardMass": {
+      "ceros": 0,
+      "n": 2,
+      "percentiles": {
+        "0": -1.0,
+        "10": -1.0,
+        "100": -1.0,
+        "50": -1.0,
+        "90": -1.0
+      },
+      "unos": 0
+    },
+    "RigidBodyEntityParam.Mass": {
+      "ceros": 2,
+      "n": 3096,
+      "percentiles": {
+        "0": 0.0,
+        "10": 1.0,
+        "100": 3462597.0,
+        "50": 1.0,
+        "90": 1600.0
+      },
+      "unos": 2489
+    },
+    "RigidBodyEntityParam.NormalForceLength": {
+      "ceros": 2,
+      "n": 6,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 20000.0,
+        "50": 2500.0,
+        "90": 2500.0
+      },
+      "unos": 0
+    },
+    "RigidBodyEntityParam.NormalForceTargetSpeed": {
+      "ceros": 2,
+      "n": 6,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 30.0,
+        "50": 15.0,
+        "90": 15.0
+      },
+      "unos": 0
+    },
+    "RigidBodyEntityParam.TangentForceLength": {
+      "ceros": 2,
+      "n": 5,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 2500.0,
+        "50": 2500.0,
+        "90": 2500.0
+      },
+      "unos": 0
+    },
+    "RigidBodyEntityParam.TangentForceTargetSpeed": {
+      "ceros": 2,
+      "n": 5,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 15.0,
+        "50": 15.0,
+        "90": 15.0
+      },
+      "unos": 0
+    },
+    "RigidBodyEntityParam.UniformForceLength": {
+      "ceros": 2,
+      "n": 2,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 0.0,
+        "50": 0.0,
+        "90": 0.0
+      },
+      "unos": 0
+    },
+    "RigidBodyEntityParam.UniformForceTargetSpeed": {
+      "ceros": 2,
+      "n": 2,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 0.0,
+        "50": 0.0,
+        "90": 0.0
+      },
+      "unos": 0
+    },
+    "RigidBodyEntityParam.WaterFlowScale": {
+      "ceros": 9,
+      "n": 2652,
+      "percentiles": {
+        "0": 0.0,
+        "10": 1.0,
+        "100": 1.5,
+        "50": 1.0,
+        "90": 1.0
+      },
+      "unos": 2631
+    },
+    "RigidBodyEntityParam.WaterResistanceScale": {
+      "ceros": 4,
+      "n": 16,
+      "percentiles": {
+        "0": 0.0,
+        "10": 0.0,
+        "100": 8.0,
+        "50": 0.5,
+        "90": 2.7
+      },
+      "unos": 0
+    }
+  },
+  "errores": [],
+  "familias": {
+    "CharacterControllerParam": 176,
+    "CharacterMatterRigidBodyParam": 217,
+    "ClothReaction": 203,
+    "RigidBodyEntityParam": 3579,
+    "RigidBodySensorParam": 1307
+  },
+  "opciones": {
+    "CharacterControllerParam.EnableMaxSlopeAngleContact": {
+      "False": 1,
+      "True": 1
+    },
+    "CharacterControllerParam.EnableSuppressVelocityHitWall": {
+      "False": 2
+    },
+    "CharacterControllerParam.IsEditComponentParam": {
+      "False": 2,
+      "True": 97
+    },
+    "CharacterControllerParam.IsEnableBuoyancyForce": {
+      "False": 77,
+      "True": 6
+    },
+    "CharacterControllerParam.IsEnableFloatVelocity": {
+      "False": 68
+    },
+    "CharacterControllerParam.IsEnableOnlyBuoyancyAlways": {
+      "True": 1
+    },
+    "CharacterControllerParam.IsManualUpdate": {
+      "True": 4
+    },
+    "CharacterMatterRigidBodyParam.ComAssignMode": {
+      "Absolute": 3,
+      "Auto": 16
+    },
+    "CharacterMatterRigidBodyParam.MotionType": {
+      "Kinematic": 12,
+      "Static": 2
+    },
+    "ClothReaction.UseStrongWind": {
+      "False": 134,
+      "True": 12
+    },
+    "RigidBodyEntityParam.ApplyForcePoint": {
+      "CenterOfMass": 2,
+      "CenterOfOverlap": 4
+    },
+    "RigidBodyEntityParam.BuoyancySettingMethod": {
+      "Disable": 57,
+      "SetDensity": 328
+    },
+    "RigidBodyEntityParam.ComAssignMode": {
+      "Absolute": 79,
+      "Auto": 8,
+      "OffsetFromAuto": 5
+    },
+    "RigidBodyEntityParam.IsEnableNormalForce": {
+      "False": 2,
+      "True": 4
+    },
+    "RigidBodyEntityParam.IsEnableTangentForce": {
+      "False": 2,
+      "True": 3
+    },
+    "RigidBodyEntityParam.IsEnableUniformForce": {
+      "False": 2
+    },
+    "RigidBodyEntityParam.IsForcePerCubicMeter": {
+      "False": 2,
+      "True": 4
+    },
+    "RigidBodyEntityParam.IsIgnoreForceField": {
+      "False": 1,
+      "True": 2
+    },
+    "RigidBodyEntityParam.IsProjectNormal": {
+      "True": 3
+    },
+    "RigidBodyEntityParam.MotionType": {
+      "Dynamic": 345,
+      "Kinematic": 564,
+      "Static": 2112
+    },
+    "RigidBodySensorParam.ComAssignMode": {
+      "Absolute": 22,
+      "Auto": 3
+    },
+    "RigidBodySensorParam.MotionType": {
+      "Kinematic": 869,
+      "Static": 67
+    }
+  },
+  "pares": {
+    "ContactMassScalePushedCharacter_igual": 56,
+    "Mass_distinto": 121
+  },
+  "rutas": 31317
+}

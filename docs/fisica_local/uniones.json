@@ -1,0 +1,912 @@
+{
+  "BossVehicle": {
+    "activados": {
+      "Fixed": {
+        "ClusterData.ClusterSolving": 83,
+        "UserData.IsManufactured": 83
+      }
+    },
+    "actores": 115,
+    "archivos": 24,
+    "campos": {
+      "Fixed": {
+        "ClusterData.ClusterSolving": 83,
+        "ParamData.EnableAngularSpringMode": 83,
+        "ParamData.EnableLinearSpringMode": 83,
+        "UserData.IsManufactured": 83
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 95,
+      "Placement": 115
+    },
+    "uniones": {
+      "Fixed": 83
+    },
+    "zonas": 12,
+    "zonas_con_tipo": {
+      "Fixed": 12
+    }
+  },
+  "LargeDungeon": {
+    "activados": {
+      "CogWheel": {
+        "ClusterData.DisableContact": 1
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 35,
+        "ClusterData.DisableContact": 3,
+        "UserData.IsBond": 30,
+        "UserData.IsManufactured": 5
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 20,
+        "ParamData.EnableHingeAngleLimit": 20
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 1
+      }
+    },
+    "actores": 10054,
+    "archivos": 12,
+    "campos": {
+      "CogWheel": {
+        "ClusterData.DisableContact": 1,
+        "ParamData.WheelRadiusA": 1,
+        "ParamData.WheelRadiusB": 1,
+        "PivotData.AxisA": 1,
+        "PivotData.AxisB": 1,
+        "PivotData.PivotA": 1,
+        "PivotData.PivotB": 1
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 35,
+        "ClusterData.DisableContact": 3,
+        "ParamData.AngularSpringDamping": 3,
+        "ParamData.AngularSpringStiffness": 3,
+        "ParamData.EnableAngularSpringMode": 38,
+        "ParamData.EnableLinearSpringMode": 38,
+        "ParamData.LinearSpringDamping": 3,
+        "ParamData.LinearSpringStiffness": 3,
+        "UserData.IsBond": 30,
+        "UserData.IsManufactured": 5
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 20,
+        "ParamData.EnableHingeAngleLimit": 20,
+        "ParamData.EnableHingeSpring": 20,
+        "ParamData.EnableMotor": 20,
+        "ParamData.HingeAngleLimitMax": 20,
+        "ParamData.HingeAngleLimitMin": 20,
+        "ParamData.HingeFrictionForce": 20,
+        "ParamData.HingeSpringDamping": 20,
+        "ParamData.HingeSpringStiffness": 20,
+        "ParamData.HingeSpringTargetAngle": 20,
+        "ParamData.MotorForce": 20,
+        "ParamData.MotorRatchetType": 20,
+        "ParamData.MotorVelocity": 20,
+        "PivotData.Axis": 20,
+        "PivotData.Pivot": 20
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 1,
+        "ParamData.EnableMotor": 1,
+        "ParamData.EnableRotateAroundAxis": 1,
+        "ParamData.EnableSliderSpring": 1,
+        "ParamData.MotorForce": 1,
+        "ParamData.MotorRatchetType": 1,
+        "ParamData.MotorVelocity": 1,
+        "ParamData.SliderFrictionForce": 1,
+        "ParamData.SliderLimitMax": 1,
+        "ParamData.SliderLimitMin": 1,
+        "ParamData.SliderSpringDamping": 1,
+        "ParamData.SliderSpringStiffness": 1,
+        "ParamData.SliderSpringTargetPosition": 1,
+        "PivotData.Axis": 1,
+        "PivotData.Pivot": 1
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 97,
+      "Placement": 10054
+    },
+    "uniones": {
+      "CogWheel": 1,
+      "Fixed": 38,
+      "Hinge": 20,
+      "Slider": 1
+    },
+    "zonas": 6,
+    "zonas_con_tipo": {
+      "CogWheel": 1,
+      "Fixed": 4,
+      "Hinge": 3,
+      "Slider": 1
+    }
+  },
+  "MainField": {
+    "activados": {
+      "BallAndSocket": {
+        "ClusterData.DisableContact": 6150,
+        "ParamData.EnableBallSocketSpring": 402,
+        "ParamData.EnableConeAngleLimit": 6114,
+        "ParamData.EnableLockAxisRotation": 5730
+      },
+      "CogWheel": {
+        "ClusterData.DisableContact": 2
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 480,
+        "ClusterData.DisableContact": 126,
+        "UserData.IsBond": 58,
+        "UserData.IsManufactured": 422
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 50,
+        "ParamData.EnableHingeAngleLimit": 26,
+        "ParamData.EnableHingeSpring": 14
+      },
+      "Pulley": {
+        "ClusterData.DisableContact": 8
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 35
+      }
+    },
+    "actores": 282102,
+    "archivos": 162,
+    "campos": {
+      "BallAndSocket": {
+        "ClusterData.DisableContact": 6150,
+        "ParamData.BallSocketFrictionForce": 6150,
+        "ParamData.BallSocketSpringDamping": 6150,
+        "ParamData.BallSocketSpringStiffness": 6150,
+        "ParamData.ConeAngleLimitMax": 6150,
+        "ParamData.EnableBallSocketSpring": 6150,
+        "ParamData.EnableConeAngleLimit": 6150,
+        "ParamData.EnableLockAxisRotation": 6150,
+        "PivotData.Axis": 6150,
+        "PivotData.Pivot": 6150
+      },
+      "CogWheel": {
+        "ClusterData.DisableContact": 2,
+        "ParamData.WheelRadiusA": 2,
+        "ParamData.WheelRadiusB": 2,
+        "PivotData.AxisA": 2,
+        "PivotData.AxisB": 2,
+        "PivotData.PivotA": 2,
+        "PivotData.PivotB": 2
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 480,
+        "ClusterData.DisableContact": 126,
+        "ParamData.AngularSpringDamping": 126,
+        "ParamData.AngularSpringStiffness": 126,
+        "ParamData.EnableAngularSpringMode": 606,
+        "ParamData.EnableLinearSpringMode": 606,
+        "ParamData.LinearSpringDamping": 126,
+        "ParamData.LinearSpringStiffness": 126,
+        "UserData.IsBond": 58,
+        "UserData.IsManufactured": 422
+      },
+      "FreeSlider": {
+        "ClusterData.DisableContact": 40,
+        "ParamData.AngularConstraintMode": 40,
+        "ParamData.SliderFrictionForces": 40,
+        "ParamData.SliderLimitMax": 40,
+        "ParamData.SliderLimitMin": 40,
+        "PivotData.Pivot": 40
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 50,
+        "ParamData.EnableHingeAngleLimit": 50,
+        "ParamData.EnableHingeSpring": 50,
+        "ParamData.EnableMotor": 50,
+        "ParamData.HingeAngleLimitMax": 50,
+        "ParamData.HingeAngleLimitMin": 50,
+        "ParamData.HingeFrictionForce": 50,
+        "ParamData.HingeSpringDamping": 50,
+        "ParamData.HingeSpringStiffness": 50,
+        "ParamData.HingeSpringTargetAngle": 50,
+        "ParamData.MotorForce": 50,
+        "ParamData.MotorRatchetType": 50,
+        "ParamData.MotorVelocity": 50,
+        "PivotData.Axis": 50,
+        "PivotData.Pivot": 50
+      },
+      "Pulley": {
+        "ClusterData.DisableContact": 8,
+        "ParamData.LeverageOnBodyB": 8,
+        "ParamData.PulleyPivotA": 8,
+        "ParamData.PulleyPivotB": 8,
+        "PivotData.PivotA": 8,
+        "PivotData.PivotB": 8
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 35,
+        "ParamData.EnableMotor": 35,
+        "ParamData.EnableRotateAroundAxis": 35,
+        "ParamData.EnableSliderSpring": 35,
+        "ParamData.MotorForce": 35,
+        "ParamData.MotorRatchetType": 35,
+        "ParamData.MotorVelocity": 35,
+        "ParamData.SliderFrictionForce": 35,
+        "ParamData.SliderLimitMax": 35,
+        "ParamData.SliderLimitMin": 35,
+        "ParamData.SliderSpringDamping": 35,
+        "ParamData.SliderSpringStiffness": 35,
+        "ParamData.SliderSpringTargetPosition": 35,
+        "PivotData.Axis": 35,
+        "PivotData.Pivot": 35
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 6946,
+      "Placement": 282102,
+      "Rails": 27,
+      "RopeHeadLink": 98,
+      "RopeTailLink": 141
+    },
+    "uniones": {
+      "BallAndSocket": 6150,
+      "CogWheel": 2,
+      "Fixed": 606,
+      "FreeSlider": 40,
+      "Hinge": 50,
+      "Pulley": 8,
+      "Slider": 35
+    },
+    "zonas": 81,
+    "zonas_con_tipo": {
+      "BallAndSocket": 79,
+      "CogWheel": 1,
+      "Fixed": 66,
+      "FreeSlider": 2,
+      "Hinge": 7,
+      "Pulley": 2,
+      "Slider": 3
+    }
+  },
+  "MainField/Castle": {
+    "activados": {
+      "Fixed": {
+        "ClusterData.ClusterSolving": 3,
+        "UserData.IsManufactured": 3
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 1,
+        "ParamData.EnableHingeAngleLimit": 1
+      }
+    },
+    "actores": 753,
+    "archivos": 2,
+    "campos": {
+      "Fixed": {
+        "ClusterData.ClusterSolving": 3,
+        "ParamData.EnableAngularSpringMode": 3,
+        "ParamData.EnableLinearSpringMode": 3,
+        "UserData.IsManufactured": 3
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 1,
+        "ParamData.EnableHingeAngleLimit": 1,
+        "ParamData.EnableHingeSpring": 1,
+        "ParamData.EnableMotor": 1,
+        "ParamData.HingeAngleLimitMax": 1,
+        "ParamData.HingeAngleLimitMin": 1,
+        "ParamData.HingeFrictionForce": 1,
+        "ParamData.HingeSpringDamping": 1,
+        "ParamData.HingeSpringStiffness": 1,
+        "ParamData.HingeSpringTargetAngle": 1,
+        "ParamData.MotorForce": 1,
+        "ParamData.MotorRatchetType": 1,
+        "ParamData.MotorVelocity": 1,
+        "PivotData.Axis": 1,
+        "PivotData.Pivot": 1
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 7,
+      "Placement": 753
+    },
+    "uniones": {
+      "Fixed": 3,
+      "Hinge": 1
+    },
+    "zonas": 1,
+    "zonas_con_tipo": {
+      "Fixed": 1,
+      "Hinge": 1
+    }
+  },
+  "MainField/Cave": {
+    "activados": {
+      "BallAndSocket": {
+        "ClusterData.DisableContact": 23,
+        "ParamData.EnableBallSocketSpring": 6,
+        "ParamData.EnableConeAngleLimit": 23,
+        "ParamData.EnableLockAxisRotation": 17
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 17,
+        "UserData.IsBond": 5,
+        "UserData.IsManufactured": 12
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 14,
+        "ParamData.EnableHingeAngleLimit": 14
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 1,
+        "ParamData.EnableSliderSpring": 1
+      }
+    },
+    "actores": 28032,
+    "archivos": 404,
+    "campos": {
+      "BallAndSocket": {
+        "ClusterData.DisableContact": 23,
+        "ParamData.BallSocketFrictionForce": 23,
+        "ParamData.BallSocketSpringDamping": 23,
+        "ParamData.BallSocketSpringStiffness": 23,
+        "ParamData.ConeAngleLimitMax": 23,
+        "ParamData.EnableBallSocketSpring": 23,
+        "ParamData.EnableConeAngleLimit": 23,
+        "ParamData.EnableLockAxisRotation": 23,
+        "PivotData.Axis": 23,
+        "PivotData.Pivot": 23
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 17,
+        "ParamData.EnableAngularSpringMode": 17,
+        "ParamData.EnableLinearSpringMode": 17,
+        "UserData.IsBond": 5,
+        "UserData.IsManufactured": 12
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 14,
+        "ParamData.EnableHingeAngleLimit": 14,
+        "ParamData.EnableHingeSpring": 14,
+        "ParamData.EnableMotor": 14,
+        "ParamData.HingeAngleLimitMax": 14,
+        "ParamData.HingeAngleLimitMin": 14,
+        "ParamData.HingeFrictionForce": 14,
+        "ParamData.HingeSpringDamping": 14,
+        "ParamData.HingeSpringStiffness": 14,
+        "ParamData.HingeSpringTargetAngle": 14,
+        "ParamData.MotorForce": 14,
+        "ParamData.MotorRatchetType": 14,
+        "ParamData.MotorVelocity": 14,
+        "PivotData.Axis": 14,
+        "PivotData.Pivot": 14
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 1,
+        "ParamData.EnableMotor": 1,
+        "ParamData.EnableRotateAroundAxis": 1,
+        "ParamData.EnableSliderSpring": 1,
+        "ParamData.MotorForce": 1,
+        "ParamData.MotorRatchetType": 1,
+        "ParamData.MotorVelocity": 1,
+        "ParamData.SliderFrictionForce": 1,
+        "ParamData.SliderLimitMax": 1,
+        "ParamData.SliderLimitMin": 1,
+        "ParamData.SliderSpringDamping": 1,
+        "ParamData.SliderSpringStiffness": 1,
+        "ParamData.SliderSpringTargetPosition": 1,
+        "PivotData.Axis": 1,
+        "PivotData.Pivot": 1
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 65,
+      "Placement": 28032,
+      "RopeHeadLink": 2
+    },
+    "uniones": {
+      "BallAndSocket": 23,
+      "Fixed": 17,
+      "Hinge": 14,
+      "Slider": 1
+    },
+    "zonas": 202,
+    "zonas_con_tipo": {
+      "BallAndSocket": 6,
+      "Fixed": 7,
+      "Hinge": 1,
+      "Slider": 1
+    }
+  },
+  "MainField/DeepHole": {
+    "activados": {},
+    "actores": 561,
+    "archivos": 82,
+    "campos": {},
+    "errores": [],
+    "phive": {
+      "Placement": 561
+    },
+    "uniones": {},
+    "zonas": 41,
+    "zonas_con_tipo": {}
+  },
+  "MainField/LargeDungeon": {
+    "activados": {
+      "CogWheel": {
+        "ClusterData.DisableContact": 1
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 6,
+        "ClusterData.DisableContact": 3,
+        "UserData.IsBond": 6
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 4,
+        "ParamData.EnableHingeAngleLimit": 4
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 1
+      }
+    },
+    "actores": 1678,
+    "archivos": 8,
+    "campos": {
+      "CogWheel": {
+        "ClusterData.DisableContact": 1,
+        "ParamData.WheelRadiusA": 1,
+        "ParamData.WheelRadiusB": 1,
+        "PivotData.AxisA": 1,
+        "PivotData.AxisB": 1,
+        "PivotData.PivotA": 1,
+        "PivotData.PivotB": 1
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 6,
+        "ClusterData.DisableContact": 3,
+        "ParamData.AngularSpringDamping": 3,
+        "ParamData.AngularSpringStiffness": 3,
+        "ParamData.EnableAngularSpringMode": 9,
+        "ParamData.EnableLinearSpringMode": 9,
+        "ParamData.LinearSpringDamping": 3,
+        "ParamData.LinearSpringStiffness": 3,
+        "UserData.IsBond": 6
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 4,
+        "ParamData.EnableHingeAngleLimit": 4,
+        "ParamData.EnableHingeSpring": 4,
+        "ParamData.EnableMotor": 4,
+        "ParamData.HingeAngleLimitMax": 4,
+        "ParamData.HingeAngleLimitMin": 4,
+        "ParamData.HingeFrictionForce": 4,
+        "ParamData.HingeSpringDamping": 4,
+        "ParamData.HingeSpringStiffness": 4,
+        "ParamData.HingeSpringTargetAngle": 4,
+        "ParamData.MotorForce": 4,
+        "ParamData.MotorRatchetType": 4,
+        "ParamData.MotorVelocity": 4,
+        "PivotData.Axis": 4,
+        "PivotData.Pivot": 4
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 1,
+        "ParamData.EnableMotor": 1,
+        "ParamData.EnableRotateAroundAxis": 1,
+        "ParamData.EnableSliderSpring": 1,
+        "ParamData.MotorForce": 1,
+        "ParamData.MotorRatchetType": 1,
+        "ParamData.MotorVelocity": 1,
+        "ParamData.SliderFrictionForce": 1,
+        "ParamData.SliderLimitMax": 1,
+        "ParamData.SliderLimitMin": 1,
+        "ParamData.SliderSpringDamping": 1,
+        "ParamData.SliderSpringStiffness": 1,
+        "ParamData.SliderSpringTargetPosition": 1,
+        "PivotData.Axis": 1,
+        "PivotData.Pivot": 1
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 23,
+      "Placement": 1678
+    },
+    "uniones": {
+      "CogWheel": 1,
+      "Fixed": 9,
+      "Hinge": 4,
+      "Slider": 1
+    },
+    "zonas": 4,
+    "zonas_con_tipo": {
+      "CogWheel": 1,
+      "Fixed": 2,
+      "Hinge": 1,
+      "Slider": 1
+    }
+  },
+  "MainField/Sky": {
+    "activados": {
+      "BallAndSocket": {
+        "ClusterData.DisableContact": 695,
+        "ParamData.EnableConeAngleLimit": 695,
+        "ParamData.EnableLockAxisRotation": 695
+      },
+      "CogWheel": {
+        "ClusterData.DisableContact": 3
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 249,
+        "ClusterData.DisableContact": 3,
+        "UserData.IsBond": 142,
+        "UserData.IsManufactured": 107
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 4
+      }
+    },
+    "actores": 24424,
+    "archivos": 128,
+    "campos": {
+      "BallAndSocket": {
+        "ClusterData.DisableContact": 695,
+        "ParamData.BallSocketFrictionForce": 695,
+        "ParamData.BallSocketSpringDamping": 695,
+        "ParamData.BallSocketSpringStiffness": 695,
+        "ParamData.ConeAngleLimitMax": 695,
+        "ParamData.EnableBallSocketSpring": 695,
+        "ParamData.EnableConeAngleLimit": 695,
+        "ParamData.EnableLockAxisRotation": 695,
+        "PivotData.Axis": 695,
+        "PivotData.Pivot": 695
+      },
+      "CogWheel": {
+        "ClusterData.DisableContact": 3,
+        "ParamData.WheelRadiusA": 3,
+        "ParamData.WheelRadiusB": 3,
+        "PivotData.AxisA": 3,
+        "PivotData.AxisB": 3,
+        "PivotData.PivotA": 3,
+        "PivotData.PivotB": 3
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 249,
+        "ClusterData.DisableContact": 3,
+        "ParamData.AngularSpringDamping": 3,
+        "ParamData.AngularSpringStiffness": 3,
+        "ParamData.EnableAngularSpringMode": 252,
+        "ParamData.EnableLinearSpringMode": 252,
+        "ParamData.LinearSpringDamping": 3,
+        "ParamData.LinearSpringStiffness": 3,
+        "UserData.IsBond": 142,
+        "UserData.IsManufactured": 107
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 4,
+        "ParamData.EnableMotor": 4,
+        "ParamData.EnableRotateAroundAxis": 4,
+        "ParamData.EnableSliderSpring": 4,
+        "ParamData.MotorForce": 4,
+        "ParamData.MotorRatchetType": 4,
+        "ParamData.MotorVelocity": 4,
+        "ParamData.SliderFrictionForce": 4,
+        "ParamData.SliderLimitMax": 4,
+        "ParamData.SliderLimitMin": 4,
+        "ParamData.SliderSpringDamping": 4,
+        "ParamData.SliderSpringStiffness": 4,
+        "ParamData.SliderSpringTargetPosition": 4,
+        "PivotData.Axis": 4,
+        "PivotData.Pivot": 4
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 1019,
+      "Placement": 24424,
+      "RopeHeadLink": 14,
+      "RopeTailLink": 28
+    },
+    "uniones": {
+      "BallAndSocket": 695,
+      "CogWheel": 3,
+      "Fixed": 252,
+      "Slider": 4
+    },
+    "zonas": 64,
+    "zonas_con_tipo": {
+      "BallAndSocket": 26,
+      "CogWheel": 1,
+      "Fixed": 18,
+      "Slider": 2
+    }
+  },
+  "MinusField": {
+    "activados": {
+      "Fixed": {
+        "ClusterData.ClusterSolving": 936,
+        "ClusterData.DisableContact": 59,
+        "UserData.IsBond": 61,
+        "UserData.IsManufactured": 875
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 2
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 21
+      }
+    },
+    "actores": 215195,
+    "archivos": 162,
+    "campos": {
+      "Fixed": {
+        "ClusterData.ClusterSolving": 936,
+        "ClusterData.DisableContact": 59,
+        "ParamData.AngularSpringDamping": 59,
+        "ParamData.AngularSpringStiffness": 59,
+        "ParamData.EnableAngularSpringMode": 995,
+        "ParamData.EnableLinearSpringMode": 995,
+        "ParamData.LinearSpringDamping": 59,
+        "ParamData.LinearSpringStiffness": 59,
+        "UserData.IsBond": 61,
+        "UserData.IsManufactured": 875
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 2,
+        "ParamData.EnableHingeAngleLimit": 2,
+        "ParamData.EnableHingeSpring": 2,
+        "ParamData.EnableMotor": 2,
+        "ParamData.HingeAngleLimitMax": 2,
+        "ParamData.HingeAngleLimitMin": 2,
+        "ParamData.HingeFrictionForce": 2,
+        "ParamData.HingeSpringDamping": 2,
+        "ParamData.HingeSpringStiffness": 2,
+        "ParamData.HingeSpringTargetAngle": 2,
+        "ParamData.MotorForce": 2,
+        "ParamData.MotorRatchetType": 2,
+        "ParamData.MotorVelocity": 2,
+        "PivotData.Axis": 2,
+        "PivotData.Pivot": 2
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 21,
+        "ParamData.EnableMotor": 21,
+        "ParamData.EnableRotateAroundAxis": 21,
+        "ParamData.EnableSliderSpring": 21,
+        "ParamData.MotorForce": 21,
+        "ParamData.MotorRatchetType": 21,
+        "ParamData.MotorVelocity": 21,
+        "ParamData.SliderFrictionForce": 21,
+        "ParamData.SliderLimitMax": 21,
+        "ParamData.SliderLimitMin": 21,
+        "ParamData.SliderSpringDamping": 21,
+        "ParamData.SliderSpringStiffness": 21,
+        "ParamData.SliderSpringTargetPosition": 21,
+        "PivotData.Axis": 21,
+        "PivotData.Pivot": 21
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 1262,
+      "Placement": 215195,
+      "RopeHeadLink": 6,
+      "RopeTailLink": 12
+    },
+    "uniones": {
+      "Fixed": 995,
+      "Hinge": 2,
+      "Slider": 21
+    },
+    "zonas": 81,
+    "zonas_con_tipo": {
+      "Fixed": 48,
+      "Hinge": 1,
+      "Slider": 5
+    }
+  },
+  "MinusField/LargeDungeon": {
+    "activados": {
+      "Fixed": {
+        "ClusterData.ClusterSolving": 26,
+        "UserData.IsBond": 24,
+        "UserData.IsManufactured": 2
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 15,
+        "ParamData.EnableHingeAngleLimit": 15
+      }
+    },
+    "actores": 810,
+    "archivos": 2,
+    "campos": {
+      "Fixed": {
+        "ClusterData.ClusterSolving": 26,
+        "ParamData.EnableAngularSpringMode": 26,
+        "ParamData.EnableLinearSpringMode": 26,
+        "UserData.IsBond": 24,
+        "UserData.IsManufactured": 2
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 15,
+        "ParamData.EnableHingeAngleLimit": 15,
+        "ParamData.EnableHingeSpring": 15,
+        "ParamData.EnableMotor": 15,
+        "ParamData.HingeAngleLimitMax": 15,
+        "ParamData.HingeAngleLimitMin": 15,
+        "ParamData.HingeFrictionForce": 15,
+        "ParamData.HingeSpringDamping": 15,
+        "ParamData.HingeSpringStiffness": 15,
+        "ParamData.HingeSpringTargetAngle": 15,
+        "ParamData.MotorForce": 15,
+        "ParamData.MotorRatchetType": 15,
+        "ParamData.MotorVelocity": 15,
+        "PivotData.Axis": 15,
+        "PivotData.Pivot": 15
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 67,
+      "Placement": 810
+    },
+    "uniones": {
+      "Fixed": 26,
+      "Hinge": 15
+    },
+    "zonas": 1,
+    "zonas_con_tipo": {
+      "Fixed": 1,
+      "Hinge": 1
+    }
+  },
+  "NormalStage": {
+    "activados": {},
+    "actores": 414,
+    "archivos": 4,
+    "campos": {},
+    "errores": [],
+    "phive": {
+      "Placement": 414
+    },
+    "uniones": {},
+    "zonas": 2,
+    "zonas_con_tipo": {}
+  },
+  "SmallDungeon": {
+    "activados": {
+      "BallAndSocket": {
+        "ClusterData.DisableContact": 98,
+        "ParamData.EnableConeAngleLimit": 98,
+        "ParamData.EnableLockAxisRotation": 98
+      },
+      "CogWheel": {
+        "ClusterData.DisableContact": 5
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 176,
+        "ClusterData.DisableContact": 12,
+        "UserData.IsBond": 94,
+        "UserData.IsManufactured": 82
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 121,
+        "ParamData.EnableHingeAngleLimit": 111,
+        "ParamData.EnableHingeSpring": 2,
+        "ParamData.EnableMotor": 1
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 17,
+        "ParamData.EnableSliderSpring": 1
+      }
+    },
+    "actores": 6699,
+    "archivos": 304,
+    "campos": {
+      "BallAndSocket": {
+        "ClusterData.DisableContact": 98,
+        "ParamData.BallSocketFrictionForce": 98,
+        "ParamData.BallSocketSpringDamping": 98,
+        "ParamData.BallSocketSpringStiffness": 98,
+        "ParamData.ConeAngleLimitMax": 98,
+        "ParamData.EnableBallSocketSpring": 98,
+        "ParamData.EnableConeAngleLimit": 98,
+        "ParamData.EnableLockAxisRotation": 98,
+        "PivotData.Axis": 98,
+        "PivotData.Pivot": 98
+      },
+      "CogWheel": {
+        "ClusterData.DisableContact": 5,
+        "ParamData.WheelRadiusA": 5,
+        "ParamData.WheelRadiusB": 5,
+        "PivotData.AxisA": 5,
+        "PivotData.AxisB": 5,
+        "PivotData.PivotA": 5,
+        "PivotData.PivotB": 5
+      },
+      "Fixed": {
+        "ClusterData.ClusterSolving": 176,
+        "ClusterData.DisableContact": 12,
+        "ParamData.AngularSpringDamping": 12,
+        "ParamData.AngularSpringStiffness": 12,
+        "ParamData.EnableAngularSpringMode": 188,
+        "ParamData.EnableLinearSpringMode": 188,
+        "ParamData.LinearSpringDamping": 12,
+        "ParamData.LinearSpringStiffness": 12,
+        "UserData.IsBond": 94,
+        "UserData.IsManufactured": 82
+      },
+      "FreeSlider": {
+        "ClusterData.DisableContact": 93,
+        "ParamData.AngularConstraintMode": 93,
+        "ParamData.SliderFrictionForces": 93,
+        "ParamData.SliderLimitMax": 93,
+        "ParamData.SliderLimitMin": 93,
+        "PivotData.Pivot": 93
+      },
+      "Hinge": {
+        "ClusterData.DisableContact": 121,
+        "ParamData.EnableHingeAngleLimit": 121,
+        "ParamData.EnableHingeSpring": 121,
+        "ParamData.EnableMotor": 121,
+        "ParamData.HingeAngleLimitMax": 121,
+        "ParamData.HingeAngleLimitMin": 121,
+        "ParamData.HingeFrictionForce": 121,
+        "ParamData.HingeSpringDamping": 121,
+        "ParamData.HingeSpringStiffness": 121,
+        "ParamData.HingeSpringTargetAngle": 121,
+        "ParamData.MotorForce": 121,
+        "ParamData.MotorRatchetType": 121,
+        "ParamData.MotorVelocity": 121,
+        "PivotData.Axis": 121,
+        "PivotData.Pivot": 121
+      },
+      "Slider": {
+        "ClusterData.DisableContact": 17,
+        "ParamData.EnableMotor": 17,
+        "ParamData.EnableRotateAroundAxis": 17,
+        "ParamData.EnableSliderSpring": 17,
+        "ParamData.MotorForce": 17,
+        "ParamData.MotorRatchetType": 17,
+        "ParamData.MotorVelocity": 17,
+        "ParamData.SliderFrictionForce": 17,
+        "ParamData.SliderLimitMax": 17,
+        "ParamData.SliderLimitMin": 17,
+        "ParamData.SliderSpringDamping": 17,
+        "ParamData.SliderSpringStiffness": 17,
+        "ParamData.SliderSpringTargetPosition": 17,
+        "PivotData.Axis": 17,
+        "PivotData.Pivot": 17
+      }
+    },
+    "errores": [],
+    "phive": {
+      "ConstraintLink": 487,
+      "Placement": 6699,
+      "Rails": 10,
+      "RopeHeadLink": 41,
+      "RopeTailLink": 76
+    },
+    "uniones": {
+      "BallAndSocket": 98,
+      "CogWheel": 5,
+      "Fixed": 188,
+      "FreeSlider": 93,
+      "Hinge": 121,
+      "Slider": 17
+    },
+    "zonas": 152,
+    "zonas_con_tipo": {
+      "BallAndSocket": 12,
+      "CogWheel": 3,
+      "Fixed": 26,
+      "FreeSlider": 2,
+      "Hinge": 14,
+      "Slider": 13
+    }
+  }
+}

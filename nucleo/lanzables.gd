@@ -26,6 +26,11 @@ const RADIO_PROPIO_CASILLAS: float = 1.45   ## casillas a las que el rayo del fr
 const LUZ_ENERGIA: float = 1.6
 const LUZ_ALCANCE_CASILLAS: float = 3.0     ## lo mismo que cuenta `Mundo3D.iluminada` (`ilumina_casillas` de la oscuridad)
 const RUNAS: Dictionary = {
+	"agua": "res://nucleo/water_rune.tres",
+	"tierra": "res://nucleo/earth_rune.tres",
+	"viento": "res://nucleo/wind_rune.tres",
+	"magma": "res://nucleo/magma_rune.tres",
+	"naturaleza": "res://nucleo/naturaleza_rune.tres",
 	"fuego": "res://nucleo/fire_rune.tres",
 	"hielo": "res://nucleo/ice_rune.tres",
 	"rayo": "res://nucleo/lightning_rune.tres",
@@ -87,31 +92,45 @@ static func aplicar(arbol: SceneTree, lanz: Node, jugador: Node3D, id: String, p
 	var tipo: String = efecto(id)
 	var res: Dictionary = {"efecto": tipo, "objetos": 0, "enemigos": 0, "jugadora": false}
 	var c: Vector2i = Terreno3D.celda_de(punto)
+	var factor := float(ef.get("factor",1))
+	var radio := int(ef.get("radio",0))
 	match tipo:
 		"luz":
-			Mundo3D.iluminar(c, float(ef.get("dura", 60.0)))
+			Mundo3D.iluminar(c, float(ef.get("dura", 60.0)), radio)
 		"humo":
 			res["enemigos"] = _humo(arbol, jugador, punto, float(ef.get("radio", 2.0)), float(ef.get("dura", 4.0)))
 		"baba":
-			res["casillas"] = _baba(c, float(ef.get("dura", EstadosSuelo3D.PEGAJOSA_S)))
+			res["casillas"] = _baba(c, float(ef.get("dura", EstadosSuelo3D.PEGAJOSA_S)), maxi(1,radio))
 		"cebo":
 			res["enemigos"] = _cebo(arbol, punto, float(ef.get("radio", 6.0)), float(ef.get("dura", 8.0)), Consumibles.lista(ef.get("atrae", "loberno,canouro")))
-		"fuego", "hielo", "rayo":
-			if lanz != null and lanz.has_method("impacto_filtrado"):
-				lanz.call("impacto_filtrado", tipo, punto)
-			else:
-				Mundo3D.aplicar_accion(AccionElemental.nueva(tipo, punto))
-			res["objetos"] = _objetos(arbol, tipo, c)
+		"fuego", "hielo", "rayo", "agua", "tierra", "viento", "magma", "naturaleza":
+			var zona := _disco(c,radio)
+			for celda: Vector2i in zona:
+				var destino_impacto := punto if celda == c else Terreno3D.centro_de(celda,punto.y)
+				if lanz != null and lanz.has_method("impacto_filtrado"):
+					if lanz.get_method_argument_count("impacto_filtrado") >= 3:
+						lanz.call("impacto_filtrado", tipo, destino_impacto, factor)
+					else:
+						lanz.call("impacto_filtrado", tipo, destino_impacto)
+				else:
+					var accion := AccionElemental.nueva(tipo, destino_impacto)
+					accion.factor_sintesis = factor
+					Mundo3D.aplicar_accion(accion)
+			res["casillas"] = zona.size()
+			var direccion := Vector3.ZERO
+			if tipo == "viento" and is_instance_valid(jugador):
+				direccion = (punto - jugador.global_position).slide(Vector3.UP).normalized()
+			res["objetos"] = _objetos(arbol, tipo, zona, direccion, factor)
 			var dano: float = float(ef.get("dano", 0.0))
 			if dano > 0.0:
-				res["enemigos"] = _danar_enemigos(arbol, punto, dano)
+				res["enemigos"] = _danar_enemigos(arbol, punto, dano, radio)
 			if tipo == "rayo" and jugador != null and is_instance_valid(jugador):
 				var d: Vector3 = jugador.global_position - punto
 				d.y = 0.0
-				if d.length() <= RADIO_PROPIO_CASILLAS * Terreno3D.casilla:
+				if d.length() <= (RADIO_PROPIO_CASILLAS + radio) * Terreno3D.casilla:
 					res["jugadora"] = true
 					if jugador.has_method("aplicar_estado"):
-						jugador.call("aplicar_estado", "rayo", 0.6)
+						jugador.call("aplicar_estado", "rayo", 0.6 * factor)
 					if dano > 0.0 and jugador.has_method("dano_ambiental"):
 						jugador.call("dano_ambiental", dano, "rayo")
 		_:
@@ -122,21 +141,29 @@ static func aplicar(arbol: SceneTree, lanz: Node, jugador: Node3D, id: String, p
 ## Los objetos de la casilla reaccionan como a un hechizo de `elemento` (`on_spell_hit` con la runa de ese elemento: la Materia hace el resto). Se mira TODO lo que
 ## cuelga de la escena y sabe recibir un hechizo (reactivos, barriles, colmenas, nidos, lava, cristales...): un lanzamiento es raro, recorrer el árbol una vez no pesa.
 ## Los enemigos no: a ellos les llega `dano` aparte.
-static func _objetos(arbol: SceneTree, elemento: String, c: Vector2i) -> int:
+static func _objetos(arbol: SceneTree, elemento: String, zona: Array, direccion: Vector3, factor: float) -> int:
 	if arbol == null or arbol.root == null or not RUNAS.has(elemento):
 		return 0
 	var runa: RuneData = load(String(RUNAS[elemento])) as RuneData
+	if factor > 1:
+		runa = runa.duplicate() as RuneData
+		runa.modificadores = runa.modificadores.duplicate(true)
+		runa.empuje *= factor
+		runa.persiste *= factor
+		for campo in ["temperatura","humedad","conductividad","fuerza_golpe","quema"]:
+			if runa.modificadores.has(campo):
+				runa.modificadores[campo].valor *= factor
 	var n: int = 0
 	for o in arbol.root.find_children("*", "Node3D", true, false):
 		if not is_instance_valid(o) or not o.has_method("on_spell_hit") or o.is_in_group("combate3d") or o is Lanzable3D:
 			continue
-		if Terreno3D.celda_de((o as Node3D).global_position) != c:
+		if Terreno3D.celda_de((o as Node3D).global_position) not in zona:
 			continue
 		# Unos piden (runa, dirección) y otros además el Hechizo: se llama con los que admita.
 		if o.get_method_argument_count("on_spell_hit") >= 3:
-			o.call("on_spell_hit", runa, Vector3.ZERO, null)
+			o.call("on_spell_hit", runa, direccion, null)
 		else:
-			o.call("on_spell_hit", runa, Vector3.ZERO)
+			o.call("on_spell_hit", runa, direccion)
 		n += 1
 	return n
 
@@ -170,12 +197,20 @@ static func _humo(arbol: SceneTree, jugador: Node3D, punto: Vector3, radio_casil
 
 
 ## La baba: la casilla y sus cuatro vecinas, pegajosas `dura` s. Devuelve cuántas.
-static func _baba(c: Vector2i, dura: float) -> int:
+static func _disco(c: Vector2i, radio: int) -> Array[Vector2i]:
+	var zona: Array[Vector2i] = [c]
+	for x in range(-radio,radio+1):
+		for y in range(-radio,radio+1):
+			var d := Vector2i(x,y)
+			if d != Vector2i.ZERO and d.length_squared() <= radio*radio and Terreno3D.en_mapa(c+d):
+				zona.append(c+d)
+	return zona
+
+static func _baba(c: Vector2i, dura: float, radio := 1) -> int:
 	if Terreno3D.estados == null:
 		return 0
 	var n: int = 0
-	for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		var cc: Vector2i = c + (d as Vector2i)
+	for cc in _disco(c,radio):
 		if Terreno3D.en_mapa(cc) and not Terreno3D.es_agua(cc) and not Terreno3D.bloqueada(cc):
 			Terreno3D.estados.poner(cc, EstadosSuelo3D.PEGAJOSA, true, 1.0, dura)
 			n += 1
@@ -195,7 +230,7 @@ static func _cebo(arbol: SceneTree, punto: Vector3, radio_casillas: float, dura:
 	return n
 
 
-static func _danar_enemigos(arbol: SceneTree, punto: Vector3, dano: float) -> int:
+static func _danar_enemigos(arbol: SceneTree, punto: Vector3, dano: float, radio := 0) -> int:
 	if arbol == null:
 		return 0
 	var n: int = 0
@@ -204,7 +239,7 @@ static func _danar_enemigos(arbol: SceneTree, punto: Vector3, dano: float) -> in
 			continue
 		var d: Vector3 = (e as Node3D).global_position - punto
 		d.y = 0.0
-		if d.length() > RADIO_ENEMIGO_CASILLAS * Terreno3D.casilla:
+		if d.length() > (RADIO_ENEMIGO_CASILLAS + radio) * Terreno3D.casilla:
 			continue
 		if e.has_method("receive_damage"):
 			e.call("receive_damage", dano)

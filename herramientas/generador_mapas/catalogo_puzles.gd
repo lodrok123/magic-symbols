@@ -535,7 +535,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"columna": {"golpes": "nada", "cae": "dir", "puente": "nada", "largo": "nada", "flag": "nada", "jefe": "nada"},
 	# Las rutas mantienen su orden al reflejarse; las referencias a mámoas son ids, no coordenadas.
 	"compana": {"animas": "nada", "camino": "orden"},
-	"compuerta": {"abierta": "nada", "abre_con": "nada", "cierra_con": "nada", "estrecha": "nada", "vertical": "nada", "modelo": "nada", "caudal": "nada", "tarda": "nada"},
+	"compuerta": {"minimo": "nada", "demora": "nada", "memoria": "nada", "abierta": "nada", "abre_con": "nada", "cierra_con": "nada", "estrecha": "nada", "vertical": "nada", "modelo": "nada", "caudal": "nada", "tarda": "nada"},
 	"contador": {"de": "celdas", "minimo": "nada", "modelo": "nada"},
 	"cristal": {"cada": "nada", "alcance": "nada"},
 	"cuenca": {"celdas": "celdas", "nivel": "nada", "fijo": "nada", "fondo": "nada", "bordes": "nada", "estable": "nada", "tau": "nada"},
@@ -568,7 +568,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"tintero": {"_tipo": "no"},
 	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada"},
 	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
-	"pulsador": {"modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
+	"pulsador": {"eco": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
 	"receptor": {"elemento": "nada", "flag": "nada", "rearme": "nada"},
 	"respiradero": {"cada": "nada", "vida": "nada", "radio": "nada", "crece": "nada", "dir": "dir", "desfase": "nada", "agua": "nada", "quema": "nada", "arde": "nada"},
 	"roca_empujable": {"tam": "nada", "variante": "nada", "forma": "nada"},

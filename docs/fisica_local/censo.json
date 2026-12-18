@@ -1,0 +1,1031 @@
+{
+  "campos_directos": {
+    "BoneGroupParam": {
+      "Bones": 49
+    },
+    "BoneModifierParam": {
+      "$parent": 3,
+      "BoneAxisRotationModifierParams": 4,
+      "BoneChaseModifierParams": 2,
+      "BoneModifierSet": 29
+    },
+    "CharacterControllerParam": {
+      "$parent": 94,
+      "BounceSuppressor": 14,
+      "DefaultMoveState": 28,
+      "DefaultRotateType": 14,
+      "EnableMaxSlopeAngleContact": 2,
+      "EnableSuppressVelocityHitWall": 2,
+      "GravityScale": 3,
+      "GroundEdgeUnstucker": 20,
+      "IsEditComponentParam": 99,
+      "IsEnableBuoyancyForce": 83,
+      "IsEnableFloatVelocity": 68,
+      "IsEnableOnlyBuoyancyAlways": 1,
+      "IsManualUpdate": 4,
+      "MatterRigidBodyNames": 164,
+      "MaxSlopeAngle": 14,
+      "MoveStateOnGround": 10,
+      "PresetTypeName": 35,
+      "RotateFollowType": 10,
+      "ThresholdStepHeightOffsetAsWall": 3,
+      "UserContactCollectionName": 147,
+      "UsingVelocityType": 9,
+      "VelocityContentOnDynamic": 10
+    },
+    "CharacterMatterRigidBodyParam": {
+      "$parent": 216,
+      "BlockableLayerHitMask": 1,
+      "BlockableSubLayerHitMask": 1,
+      "ComAssignMode": 19,
+      "ComPos": 3,
+      "ContactCollectionQueueSize": 2,
+      "ContactMassScale": 37,
+      "ContactMassScalePushedCharacter": 77,
+      "ContactMassScalePushedObject": 60,
+      "EnableLayerHitMask": 35,
+      "EnableSubLayerHitMask": 32,
+      "InertiaTensorScale": 11,
+      "LayerEntity": 131,
+      "Mass": 148,
+      "MassForWater": 145,
+      "MotionProperty": 6,
+      "MotionType": 14,
+      "ShapeNames": 195,
+      "SubLayerEntity": 112,
+      "WaterEffectiveHeight": 126,
+      "WaterFlowEffectiveRate": 3,
+      "WaterMaxVelBuoyancyVelBaseY": 1
+    },
+    "ClothAdvancedOption": {
+      "EnableScaling": 1,
+      "GravityFactorOffset": 12,
+      "HeadwindFactor": 1,
+      "TimeFactorOffset": 12,
+      "UseInputPose": 12,
+      "WritebackToBoneLocal": 2
+    },
+    "ClothParam": {
+      "CollidableList": 346,
+      "HktPath": 384,
+      "MeshList": 384
+    },
+    "ClothReaction": {
+      "$parent": 88,
+      "DragForce": 132,
+      "DragForceStrong": 149,
+      "Fluctuation": 141,
+      "FluctuationPeriod": 163,
+      "FluctuationType": 53,
+      "Frequency": 133,
+      "FrequencyStrong": 150,
+      "ReactionParam": 188,
+      "StrongSpeedEnd": 143,
+      "StrongSpeedStart": 144,
+      "SubWind": 87,
+      "SubWindStrong": 116,
+      "SwingFactor": 132,
+      "SwingFactorStrong": 149,
+      "UseStrongWind": 146
+    },
+    "ConstraintControllerParam": {
+      "$parent": 3,
+      "BoneJointParam": 58,
+      "ManualJointParam": 42
+    },
+    "ContactCollectionEntityParam": {
+      "$parent": 1,
+      "AggregationModeSettings": 6,
+      "CollectRelativeVelocity": 10,
+      "CollectionModeSettings": 3,
+      "LayerHitMask": 17,
+      "MaxBodySize": 4,
+      "MaxSize": 8,
+      "WarningLessBuffer": 1
+    },
+    "ContactCollectionSensorParam": {
+      "$parent": 8,
+      "AggregationModeSettings": 4,
+      "CollectRelativeVelocity": 1,
+      "CollectionModeSettings": 6,
+      "EnableTriggerCallback": 3,
+      "LayerHitMask": 37,
+      "MaxBodySize": 9,
+      "MaxSize": 12,
+      "SortTypePoint": 16,
+      "WarningLessBuffer": 5
+    },
+    "ControllerSetParam": {
+      "$parent": 5776,
+      "AliasEntityList": 489,
+      "AliasSensorList": 96,
+      "BonePrecomputingPath": 76,
+      "CColEntityNamePathAry": 640,
+      "CColSensorNamePathAry": 801,
+      "CharacterControllerName": 79,
+      "Cloth": 575,
+      "ClothAdvandecOption": 153,
+      "ClothGroundType": 64,
+      "ClothList": 647,
+      "ClothReaction": 501,
+      "ClothReactionDefault": 150,
+      "ConstraintControllerPath": 2682,
+      "ControllerEntityNamePathAry": 2559,
+      "ControllerSensorNamePathAry": 1007,
+      "ExtensionPath": 87,
+      "ExternalShapeNamePathAry": 128,
+      "EyeTexturePatternNamePathAry": 46,
+      "EyeTextureScrollNamePathAry": 458,
+      "FishBoneControllerNamePathAry": 55,
+      "FrameworkType": 15,
+      "HalfBlockCheckerTypes": 77,
+      "HelperBoneCalcTiming": 8,
+      "HelperBoneControlBoneGroup": 74,
+      "HelperBoneList": 341,
+      "InitializerName": 85,
+      "IsAcquireOriginalSystemGroupId": 76,
+      "IsClothPrecomputingEnabled": 78,
+      "LookIKControllerNamePathAry": 267,
+      "LookingControllerNamePathAry": 478,
+      "MatterRigidBodyNamePathAry": 264,
+      "PathBoneModifier": 90,
+      "PathCharacterController": 258,
+      "PathFootIK": 140,
+      "PathHandIK": 56,
+      "PathSnakeIK": 30,
+      "RagdollContactCollection": 71,
+      "RagdollPoseControlBody": 30,
+      "RagdollReaction": 102,
+      "RagdollReactionList": 70,
+      "RagdollStructure": 112,
+      "RigidBodyEntityNamePathAry": 3023,
+      "RigidBodySensorNamePathAry": 1017,
+      "ShapeForInstancingCompound": 43,
+      "ShapeNamePathAry": 7739,
+      "TailBoneControllerNamePathAry": 42,
+      "UpdateWldMtxBeforeExecTracking": 7
+    },
+    "Extensions": {
+      "$parent": 5,
+      "AutoRemoveOnBodyDiscontinuos": 5,
+      "BlockableLayerHitMask": 10,
+      "BlockableSubLayerHitMask": 8,
+      "BreakDistanceThreshold": 2,
+      "BreakForceThreshold": 4,
+      "BuoyancySettingMethod": 2,
+      "CalcNodeMassRate": 7,
+      "ConeAngleLimitMaxRad": 2,
+      "ContactCollectionParam": 4,
+      "ControllerSensorUnitAry": 6,
+      "CorrectLengthRatioRange": 7,
+      "CorrectNodeMassForceMode": 6,
+      "CorrectNodeMassStretchMode": 7,
+      "CorrectStartLengthRatio": 6,
+      "DensityForBuoyancy": 2,
+      "EnableLayerHitMask": 10,
+      "EnableSubLayerHitMask": 8,
+      "EndSideOffset": 1,
+      "ForceCorrectLengthRatioRange": 1,
+      "ForceCorrectStartLengthRatio": 1,
+      "InertiaTensorScale": 2,
+      "IsAddToWorldOnReset": 1,
+      "IsBreakableByDistance": 7,
+      "IsBreakableByForce": 4,
+      "IsClusterElementAlwaysFalse": 2,
+      "IsEnableConeAngleLimit": 3,
+      "IsEnableSpring": 5,
+      "IsModelComplement": 2,
+      "IsShrinkEndSide": 1,
+      "IsUseScaleAsWholeLength": 8,
+      "JointFriction": 4,
+      "KgPerForce": 7,
+      "KgPerForceMin": 1,
+      "Layer": 9,
+      "MainName": 9,
+      "Mass": 5,
+      "MaterialPrisets": 6,
+      "MaxNodeForceMass": 2,
+      "MinCorrectedMassMode": 2,
+      "MinCorrectedMassRate": 3,
+      "ModelComplementEnableMaxRate": 2,
+      "ModelComplementEnableMinRate": 2,
+      "ModelComplementMinOffsetRate": 2,
+      "MotionProperty": 10,
+      "MotionType": 1,
+      "NodeLength": 6,
+      "NodeMass": 2,
+      "NodeNum": 5,
+      "Radius": 6,
+      "ScaleBoneToNodeLength": 8,
+      "SpringDumping": 3,
+      "SpringStiffness": 3,
+      "SubLayer": 9,
+      "ThicknessScale": 2,
+      "UseEntityMass": 4,
+      "UseExternalComplementPos": 2
+    },
+    "EyeTextureScroll": {
+      "$parent": 342,
+      "ActivateSpeed": 34,
+      "DeactivateSpeed": 34,
+      "EyeUnitInfos": 374
+    },
+    "FootIKParam": {
+      "$parent": 17,
+      "FootTwoBoneIKSolverParam": 13,
+      "GroundContactThreshold": 9,
+      "GroundNormalLerpFacror": 2,
+      "GroundPositionLerpFacror": 3,
+      "OptionParam": 13,
+      "RayCastLayer": 16,
+      "RayCastLayerMask": 12,
+      "RayCastLayerMaskValue": 12,
+      "RayCastLayerValue": 16,
+      "RayCastSubLayer": 10,
+      "RayCastSubLayerMask": 5,
+      "RayCastSubLayerMaskValue": 5,
+      "RayCastSubLayerValue": 10,
+      "WaistControlBone": 3,
+      "WaistControlMaxRate": 13,
+      "WaistLerpRate": 8
+    },
+    "HandIKParam": {
+      "HandMultiBoneIKSolverParam": 1,
+      "HandTwoBoneIKSolverParam": 4,
+      "OptionParam": 1,
+      "RayCastLayer": 1,
+      "RayCastLayerMask": 4,
+      "RayCastLayerMaskValue": 4,
+      "RayCastLayerValue": 1,
+      "RayCastSubLayer": 3,
+      "RayCastSubLayerMask": 3,
+      "RayCastSubLayerMaskValue": 3,
+      "RayCastSubLayerValue": 3,
+      "WaistControlMaxRate": 1,
+      "WaistLerpRate": 1
+    },
+    "LookIK": {
+      "$parent": 148,
+      "AutoFocusLimitAngleDown": 9,
+      "AutoFocusLimitAngleLeft": 9,
+      "AutoFocusLimitAngleMargin": 9,
+      "AutoFocusLimitAngleRight": 9,
+      "AutoFocusLimitAngleUp": 9,
+      "AutoFocusLimitRangeMax": 7,
+      "AutoFocusLimitRangeMaxMargin": 6,
+      "AutoFocusLimitRangeMin": 6,
+      "AutoFocusLimitRangeMinMargin": 6,
+      "AutoFocusRotateOffset": 7,
+      "AutoFocusRotateRootBoneName": 6,
+      "AutoFocusRotateRootForwardAxis": 6,
+      "AutoFocusRotateRootUpAxis": 6,
+      "AutoFocusTransOffset": 7,
+      "AutoFocusTransRootBoneName": 6,
+      "BlendRate": 118,
+      "BoneInfoArray": 132,
+      "InRestRangeMotionRate": 4,
+      "IsEnableAutoFocus": 31,
+      "IsEnableBindPoseOverwrite": 19,
+      "IsEnableFocusAdjustment": 29,
+      "IsEnableLimitMoveRange": 149,
+      "IsEnableMoveRangeAngleClip": 20,
+      "IsEnablePolarAdjustment": 67,
+      "IsEnablePolarSystemMotion": 64,
+      "IsEnableRestRange": 26,
+      "MoveBoneUnitDictionary": 179,
+      "MoveLimitAngleDown": 177,
+      "MoveLimitAngleLeft": 174,
+      "MoveLimitAngleRight": 174,
+      "MoveLimitAngleUp": 175,
+      "MoveMulRateOutOfFocus": 78,
+      "MoveMulRateStartFocus": 54,
+      "MoveRangeAngleClipEndAngle": 12,
+      "MoveRangeAngleClipStartAngle": 14,
+      "OverLimitMoveRate": 88,
+      "OverLimitSwitchingMargin": 77,
+      "ParamVariationInfoArray": 176,
+      "PolarAdjustTransitionEndAngle": 58,
+      "PolarAdjustTransitionStartAngle": 57,
+      "RestRangeAngleDown": 18,
+      "RestRangeAngleLeft": 6,
+      "RestRangeAngleRight": 6,
+      "RestRangeAngleUp": 18,
+      "RestRangeSwitchingMargin": 2,
+      "SightRotateOffset": 45,
+      "SightRotateRootBoneName": 153,
+      "SightRotateRootForwardAxis": 129,
+      "SightRotateRootUpAxis": 127,
+      "SightTransOffset": 91,
+      "SightTransRootBoneName": 158
+    },
+    "Looking": {
+      "$parent": 335,
+      "DisableLookingLimitMask": 1,
+      "LookDirVerticalOffset": 331,
+      "LookIKTargetPotureBasedEye": 4
+    },
+    "Ragdoll": {
+      "$parent": 65,
+      "AdjustBoneLengthAndPivot": 448,
+      "AdjustBoneLengthEveryFrame": 448,
+      "AnimationDrive": 112,
+      "Bodies": 41,
+      "BodyAnimationRatio": 508,
+      "BodyDriveType": 470,
+      "BodyGroup": 41,
+      "BodyVelocityDriveAttenuation": 41,
+      "DefaultAnimationRatio": 472,
+      "DefaultDriveType": 454,
+      "DefaultVelocityDriveAttenuation": 41,
+      "DetectPenetrationInterval": 41,
+      "FootIKOption": 448,
+      "FrozenFrictionScale": 41,
+      "FrozenMassScale": 41,
+      "HandIKOption": 448,
+      "KeepBoneLength": 41,
+      "KinematicEnd": 448,
+      "Layer": 41,
+      "LayerMask": 41,
+      "LayerMaskValue": 41,
+      "LayerValue": 41,
+      "LookIKOption": 448,
+      "MainBody": 41,
+      "Material": 41,
+      "MicroStepMultiplier": 41,
+      "MotionProperties": 41,
+      "MotorDampingScale": 454,
+      "MotorStiffnessScale": 458,
+      "NumReactionEndFrames": 448,
+      "NumReactionFrames": 448,
+      "OperationAngular": 448,
+      "OperationLinear": 448,
+      "PoseControlBody": 41,
+      "Reaction": 112,
+      "StableThreshold": 448,
+      "StartWithAdjustBoneLength": 448,
+      "StartWithCurrentPose": 448,
+      "SubLayer": 41,
+      "SubLayerMask": 41,
+      "SubLayerMaskValue": 41,
+      "SubLayerValue": 41,
+      "SubMaterial": 41,
+      "UserShapeTagMask": 41
+    },
+    "RigidBodyControllerEntityParam": {
+      "$parent": 25,
+      "RigidBodyControllerUnitAry": 2338
+    },
+    "RigidBodyControllerSensorParam": {
+      "$parent": 25,
+      "RigidBodyControllerUnitAry": 796
+    },
+    "RigidBodyEntityParam": {
+      "$parent": 427,
+      "ApplyForcePoint": 6,
+      "BlockableLayerHitMask": 66,
+      "BlockableSubLayerHitMask": 59,
+      "BuoyancyScale": 2640,
+      "BuoyancySettingMethod": 385,
+      "ComAssignMode": 92,
+      "ComOffset": 15,
+      "ComPos": 80,
+      "Density": 1,
+      "DensityForBuoyancy": 332,
+      "EnableLayerHitMask": 447,
+      "EnableSubLayerHitMask": 228,
+      "ForceStandardMass": 2,
+      "InertiaTensorScale": 188,
+      "IsEnableNormalForce": 6,
+      "IsEnableTangentForce": 5,
+      "IsEnableUniformForce": 2,
+      "IsForcePerCubicMeter": 6,
+      "IsIgnoreForceField": 3,
+      "IsProjectNormal": 3,
+      "LayerEntity": 3162,
+      "Mass": 3096,
+      "MotionProperty": 2779,
+      "MotionType": 3021,
+      "NormalForceLength": 6,
+      "NormalForceTargetSpeed": 6,
+      "ShapeName": 3346,
+      "SubLayerEntity": 2790,
+      "TangentForceAxis": 2,
+      "TangentForceLength": 5,
+      "TangentForceTargetSpeed": 5,
+      "UniformForceDir": 2,
+      "UniformForceLength": 2,
+      "UniformForceTargetSpeed": 2,
+      "WaterFlowScale": 2652,
+      "WaterResistanceScale": 16
+    },
+    "RigidBodySensorParam": {
+      "$parent": 373,
+      "ComAssignMode": 25,
+      "ComPos": 20,
+      "EnableLayerHitMask": 148,
+      "EnableSubLayerHitMask": 23,
+      "LayerSensor": 952,
+      "MotionType": 936,
+      "ShapeName": 1279,
+      "SubLayerSensor": 652
+    },
+    "ShapeParam": {
+      "$parent": 77,
+      "AutoCalc": 11470,
+      "Box": 814,
+      "Capsule": 940,
+      "Cone": 9,
+      "Cylinder": 218,
+      "HeightField": 4,
+      "InstancingCompound": 304,
+      "PhshMesh": 7141,
+      "Polytope": 1651,
+      "Prism": 152,
+      "SDFSurfaceOfRevolution": 12,
+      "Sphere": 619,
+      "TmbMesh": 397,
+      "TrackingBoneName": 398,
+      "UseInstancingCompound": 304
+    },
+    "SnakeIKParam": {
+      "SnakeMultiBoneIKSolverParam": 1
+    },
+    "TailBone": {
+      "$parent": 12,
+      "BendHorizontalAngleLimit": 1,
+      "BendVerticalAngleLimit": 2,
+      "BoneInfoArray": 2,
+      "EnableBendAngleLimit": 2,
+      "EnableKeepBoneRelativePosition": 2,
+      "EnableTracingMode": 4,
+      "EnableTracingPoint": 1,
+      "EnableTwistSimulation": 10,
+      "HorizontalDampingRate": 1,
+      "HorizontalStiffnessRate": 1,
+      "SimulationBaseBoneName": 2,
+      "SimulationBaseDamping": 1,
+      "SimulationBaseForwardAxis": 1,
+      "SimulationBaseStiffness": 1,
+      "SimulationBaseUpAxis": 1,
+      "TracingModeTransitionTime": 1,
+      "TracingPointNum": 1,
+      "TwistBaseApproachRate": 3,
+      "TwistLimitAngle": 7,
+      "VariationInfoArray": 3,
+      "VerticalDampingRate": 11,
+      "VerticalStiffnessRate": 11
+    }
+  },
+  "componentes_por_paquete": {
+    "ASInfo": 2263,
+    "AccessoryParam": 106,
+    "ActiveCameraAlphaParam": 78,
+    "ActorHolderParam": 210,
+    "ActorMergeParam": 9,
+    "ActorPositionCalculatorParam": 8013,
+    "AffiliationParam": 361,
+    "AnimationParam": 3090,
+    "AnimeDrivenMoveParam": 116,
+    "AreaRendererParam": 11,
+    "ArmorParam": 594,
+    "ArmyManagerParam": 22,
+    "AttachmentParam": 990,
+    "AttentionReceiverParam": 160,
+    "AttentionSenderParam": 1870,
+    "BSAParam": 1219,
+    "BattlePresentationParam": 258,
+    "BeforehandLoadEventParam": 183,
+    "Blackboard": 3135,
+    "BokoblinBasketParam": 21,
+    "BowParam": 35,
+    "BuffParam": 3,
+    "CaptureParam": 1307,
+    "CaveEnvironmentParam": 351,
+    "CaveParam": 393,
+    "ChemicalEmitterParam": 6,
+    "ChemicalParam": 2448,
+    "ColorVariationParam": 426,
+    "CombinedActorIntegratorUpdateParam": 1,
+    "ConditionParam": 475,
+    "CustomDebugObjectParam": 119,
+    "CustomHouseControlParam": 1,
+    "DeathParam": 1134,
+    "DestructibleParam": 303,
+    "DragonParam": 9,
+    "DropParam": 890,
+    "DuplicatedASParam": 10,
+    "DuplicatedModelParam": 10,
+    "DynamicActorContainerParam": 41,
+    "DynamicEquipmentParam": 14,
+    "DynamicNavMeshParam": 2,
+    "ELink": 4282,
+    "EquipmentUserParam": 633,
+    "EventColorVariationParam": 127,
+    "EventMemberParam": 1151,
+    "EventPerformerParam": 1064,
+    "ExceptionalPhysicsParam": 69,
+    "GameBalanceClientParam": 628,
+    "GameCameraParam": 4,
+    "GameListenerParam": 2,
+    "GelEnemyParam": 15,
+    "GeneralCounterRef": 425,
+    "GroundControlParam": 11,
+    "HarnessParam": 3,
+    "HelmetParam": 12,
+    "HiddenKorokGimmickParam": 23,
+    "HorseParam": 46,
+    "KorokCarryParam": 1,
+    "LODParam": 2277,
+    "LifeParam": 1936,
+    "LiftableParam": 375,
+    "LifterParam": 70,
+    "LightBallParam": 10,
+    "LumberedParam": 252,
+    "ManufacturesIntegratorParam": 2,
+    "MemoryRef": 377,
+    "MiasmaConversionParam": 271,
+    "MiasmaSwarmParam": 3,
+    "ModelBindParam": 157,
+    "ModelInfo": 14571,
+    "NavMeshObjectParam": 319,
+    "NestParam": 228,
+    "NpcMovementInfoParam": 861,
+    "PathFindingParam": 1162,
+    "PerceptionEmitterParam": 2630,
+    "PerceptionReceiverParam": 745,
+    "PerimeterAnalyserParam": 1,
+    "PersonalityParam": 224,
+    "Physics": 13431,
+    "PlacementMotionParam": 340,
+    "PlayerCameraParam": 1,
+    "PlayerCameraTargetParam": 1,
+    "PlayerHouseParam": 19,
+    "PlayerParam": 1,
+    "PointLightParam": 38,
+    "PouchContentParam": 767,
+    "QuadrupedParam": 81,
+    "RagdollReactionControllerParam": 162,
+    "RaumiGolemParam": 3,
+    "Reaction": 611,
+    "ReplaceModelParam": 4,
+    "RepresentedByHeightMapParam": 3,
+    "RetargetScale": 794,
+    "RidableParam": 98,
+    "RiderParam": 94,
+    "SLink": 4265,
+    "SageSoulRef": 9,
+    "SameBoneModelBindParam": 29,
+    "SensorHitParam": 1258,
+    "SheathParam": 69,
+    "ShieldParam": 42,
+    "ShootableParam": 196,
+    "ShooterParam": 327,
+    "ShopParam": 103,
+    "SnappingParam": 87,
+    "SoundFlapParam": 108,
+    "SoundFootStepParam": 353,
+    "SoundOcclusionParam": 220,
+    "SpFigureParam": 114,
+    "SpecialPowerParam": 1,
+    "SpecialPowerReceiverParam": 615,
+    "SwarmParam": 10,
+    "SweepOutParam": 111,
+    "SwordBlurParam": 519,
+    "TargetParam": 102,
+    "TerrainDeformParam": 2,
+    "TerrainParam": 2,
+    "TranscriptedActorPlacementParam": 111,
+    "TravelerParam": 63,
+    "TrolleyRailParam": 1,
+    "UMiiDisguiseConfigParam": 23,
+    "UMiiParam": 666,
+    "VoiceParam": 920,
+    "WeakPointParam": 21,
+    "WeakPointUserParam": 25,
+    "WeaponParam": 233,
+    "WorldInfoParam": 657,
+    "XLink": 1174,
+    "ZonauBlockMasterParam": 4,
+    "ZonauGearControlParam": 40
+  },
+  "conflictos": 0,
+  "corriente_resistencia": {
+    "(0, 0)": 925,
+    "(0, 1)": 2,
+    "(1, 0)": 2638,
+    "(1, 1)": 14
+  },
+  "ejemplos": {
+    "AsbObj_WoodSquare_A_M_01": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 0.5,
+        "Mass": 600.0,
+        "MotionType": "Dynamic"
+      }
+    ],
+    "FldObj_WindmillWheel_A_01": [
+      {
+        "ComAssignMode": "Absolute",
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      },
+      {}
+    ],
+    "FldObj_WindmillWheel_A_02": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      },
+      {},
+      {
+        "ComAssignMode": "Absolute",
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_BoxIron_B_2x2x2_01": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 1.4,
+        "Mass": 5000.0,
+        "MotionProperty": "Default",
+        "MotionType": "Dynamic",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_RaftWood_A_01": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "ComAssignMode": "OffsetFromAuto",
+        "DensityForBuoyancy": 0.3,
+        "Mass": 10000.0,
+        "MotionType": "Dynamic",
+        "WaterFlowScale": 0.73,
+        "WaterResistanceScale": 0.79
+      }
+    ],
+    "Obj_RaftWood_A_02": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 0.3,
+        "Mass": 10000.0,
+        "MotionType": "Dynamic"
+      }
+    ],
+    "Obj_TreeBroadleafDead_B_L_01_Trunk": [
+      {
+        "Mass": 3800.0,
+        "MotionProperty": "Default",
+        "MotionType": "Dynamic",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafFallenTree_A_M_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafFallenTree_A_S_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafHoleStump_B_L_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafLow_A_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafLow_A_02": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafLow_Branch_A_02": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafMossStump_B_L_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafRoot_A_L_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafRoot_A_M_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafRoot_B_L_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleafStumpMoss_A_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleaf_A_LL": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleaf_A_LL_02": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleaf_A_LL_Nest_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleaf_A_L_Trunk": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 0.3,
+        "Mass": 2500.0,
+        "MotionType": "Dynamic"
+      }
+    ],
+    "Obj_TreeBroadleaf_A_L_Trunk_Aligned": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "ComAssignMode": "Absolute",
+        "DensityForBuoyancy": 0.3,
+        "Mass": 2500.0,
+        "MotionType": "Dynamic"
+      }
+    ],
+    "Obj_TreeBroadleaf_A_SS": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleaf_B_L_01": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "Obj_TreeBroadleaf_B_L_02": [
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Static",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "SpObj_FloatingStone_A_01": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 0.85,
+        "Mass": 2500.0,
+        "MotionProperty": "Default",
+        "MotionType": "Dynamic"
+      }
+    ],
+    "SpObj_LiftGeneratorWing_A_01": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 0.8,
+        "Mass": 1.0,
+        "MotionProperty": "Default",
+        "MotionType": "Kinematic",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "SpObj_SpringPiston_A_01": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 0.8,
+        "Mass": 750.0,
+        "MotionProperty": "Default",
+        "MotionType": "Dynamic",
+        "WaterFlowScale": 1.0
+      },
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 0.8,
+        "Mass": 250.0,
+        "MotionProperty": "Default",
+        "MotionType": "Dynamic",
+        "WaterFlowScale": 1.0
+      }
+    ],
+    "SpObj_TiltingDoll_A_01": [
+      {
+        "BuoyancySettingMethod": "SetDensity",
+        "DensityForBuoyancy": 0.8,
+        "Mass": 300.0,
+        "MotionType": "Dynamic"
+      }
+    ]
+  },
+  "enlaces_cuerpos": {
+    "salto": 1405
+  },
+  "errores": [],
+  "formas": {
+    "Box": 814,
+    "Capsule": 940,
+    "Cone": 9,
+    "Cylinder": 218,
+    "HeightField": 4,
+    "InstancingCompound": 304,
+    "PhshMesh": 7141,
+    "Polytope": 1651,
+    "Prism": 152,
+    "SDFSurfaceOfRevolution": 12,
+    "Sphere": 619,
+    "TmbMesh": 397,
+    "TrackingBoneName": 398,
+    "UseInstancingCompound": 304
+  },
+  "movimientos": {
+    "Dynamic": 345,
+    "Kinematic": 564,
+    "Static": 2112,
+    "sin valor directo": 558
+  },
+  "paquetes": 15049,
+  "paquetes_por_tipo": {
+    "BoneGroupParam": 114,
+    "BoneModifierParam": 182,
+    "CharacterControllerParam": 1264,
+    "CharacterMatterRigidBodyParam": 1264,
+    "ClothAdvancedOption": 66,
+    "ClothParam": 1273,
+    "ClothReaction": 818,
+    "ConstraintControllerParam": 332,
+    "ContactCollectionEntityParam": 677,
+    "ContactCollectionSensorParam": 858,
+    "ControllerSetParam": 13147,
+    "Extensions": 18,
+    "EyeTextureScroll": 770,
+    "FootIKParam": 175,
+    "HandIKParam": 14,
+    "LookIK": 1152,
+    "Looking": 793,
+    "Ragdoll": 215,
+    "RigidBodyControllerEntityParam": 8975,
+    "RigidBodyControllerSensorParam": 4099,
+    "RigidBodyEntityParam": 8681,
+    "RigidBodySensorParam": 4282,
+    "ShapeParam": 12312,
+    "SnakeIKParam": 1,
+    "TailBone": 9
+  },
+  "por_tipo": {
+    "BoneGroupParam": 49,
+    "BoneModifierParam": 29,
+    "CharacterControllerParam": 176,
+    "CharacterMatterRigidBodyParam": 217,
+    "ClothAdvancedOption": 14,
+    "ClothParam": 385,
+    "ClothReaction": 203,
+    "ConstraintControllerParam": 72,
+    "ContactCollectionEntityParam": 19,
+    "ContactCollectionSensorParam": 46,
+    "ControllerSetParam": 8403,
+    "Extensions": 11,
+    "EyeTextureScroll": 375,
+    "FootIKParam": 25,
+    "HandIKParam": 4,
+    "LookIK": 429,
+    "Looking": 348,
+    "Ragdoll": 672,
+    "RigidBodyControllerEntityParam": 2347,
+    "RigidBodyControllerSensorParam": 807,
+    "RigidBodyEntityParam": 3579,
+    "RigidBodySensorParam": 1307,
+    "ShapeParam": 11781,
+    "SnakeIKParam": 1,
+    "TailBone": 18
+  },
+  "rutas_unicas": 31317
+}

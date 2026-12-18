@@ -97,13 +97,17 @@ static func casillas_de_impacto(elemento: String, punto: Vector3, radio: float =
 ## Aplica un impacto al estado del suelo. Devuelve lo que devolvió `EstadosSuelo3D.aplicar` ({cambio, efecto}) de la primera casilla que cambió (o la primera) más `casillas` (cuántas cambiaron),
 ## o {} si no tocaba nada. Con `radio` marca hasta `MAX_CASILLAS_POR_IMPACTO` casillas (`casillas_de_impacto`). Un chorro que dura (`duracion` > 0) no es un impacto por casilla y no hace nada.
 static func aplicar(a: AccionElemental) -> Dictionary:
+	if not a.toca_suelo:
+		return {}
 	var accion: String = String(ACCION_DE.get(a.elemento, ""))
 	if accion == "" or a.duracion > 0.0:
 		return {}
 	var primera: Dictionary = {}
 	var cambiaron: int = 0
+	var origen := Terreno3D.celda_de(a.punto)
+	var arrastra := accion=="sopla" and Terreno3D.estados.tiene(origen,EstadosSuelo3D.ASCUAS) and clase_de(origen)=="suelo" and Terreno3D.altura_en(origen)==0 and not Terreno3D.estados.tiene(origen,EstadosSuelo3D.HELADA)
 	for c in casillas_de_impacto(a.elemento, a.punto, a.radio):
-		var r: Dictionary = _aplicar_celda(accion, c)
+		var r: Dictionary = _aplicar_celda(accion, c, a.factor_sintesis)
 		if r.is_empty():
 			continue
 		if bool(r.get("cambio", false)):
@@ -115,10 +119,40 @@ static func aplicar(a: AccionElemental) -> Dictionary:
 	if not primera.is_empty():
 		primera = primera.duplicate()
 		primera["casillas"] = cambiaron
+		# Una sola brasa al final del impacto. Nunca vuelve a entrar en el barrido.
+		var plano := Vector2(a.direccion.x,a.direccion.z)
+		if arrastra and plano.is_finite() and not plano.is_zero_approx():
+			var paso := Vector2i(int(signf(plano.x)),0) if absf(plano.x)>=absf(plano.y) else Vector2i(0,int(signf(plano.y)))
+			var destino := origen+paso
+			var e := Terreno3D.estados
+			if Terreno3D.en_mapa(destino) and clase_de(destino)=="suelo" and Terreno3D.altura_en(destino)==0 and not Terreno3D.bloqueada(destino):
+				if e.tiene(destino,EstadosSuelo3D.MOJADA) or e.tiene(destino,EstadosSuelo3D.HELADA) or e.tiene(destino,EstadosSuelo3D.ZARZAS) or e.tiene(destino,EstadosSuelo3D.ESCOMBRO):
+					e.aplicar(destino,"calor")
+				else:
+					e.mantener(destino,EstadosSuelo3D.ASCUAS)
+				primera["brasa"] = destino
 	return primera
 
 
-static func _aplicar_celda(accion: String, c: Vector2i) -> Dictionary:
+## Para puzles y bancos que encadenan runas en un mismo punto. Cada paso
+## consulta la misma previsión que la interfaz antes de modificar el suelo.
+static func encadenar(c: Vector2i, fuentes: Array, direccion: Vector3 = Vector3.ZERO) -> Array[Dictionary]:
+	var pasos: Array[Dictionary] = []
+	if not Terreno3D.en_mapa(c):
+		return pasos
+	for fuente in fuentes:
+		var elemento := Materia.via(Materia.de(fuente))
+		if not ACCION_DE.has(elemento):
+			continue
+		var aviso := prever(elemento,c)
+		var accion := AccionElemental.nueva(elemento,Terreno3D.centro_de(c))
+		accion.direccion = direccion
+		var resultado := aplicar(accion)
+		pasos.append({"elemento":elemento,"reaccion":aviso.get("reaccion",""),"cambio":resultado.get("cambio",false)})
+	return pasos
+
+
+static func _aplicar_celda(accion: String, c: Vector2i, factor := 1.0) -> Dictionary:
 	if not Terreno3D.en_mapa(c):
 		return {}
 	# H4 (DISENO_FUTURO §0b): agua y hielo solo existen a nivel 0; en altura el hechizo golpea el bloque, no el suelo de debajo. El fuego sí llega.
@@ -126,17 +160,17 @@ static func _aplicar_celda(accion: String, c: Vector2i) -> Dictionary:
 		return {}
 	var clase: String = clase_de(c)
 	if clase == "agua" and accion == "magma":
-		return Terreno3D.estados.aplicar(c, accion)      # R1: la magma sobre agua deja costra y vapor (la fila exige material agua)
+		return Terreno3D.estados.aplicar(c, accion, factor)
 	if clase == "hierba" and accion == "agua":
 		# 27/10: el agua sobre HIERBA también deja la casilla «mojada» para las reglas (`casilla(x,y).mojada`). Solo eso: la hierba no entra en
 		# la tabla de transiciones (el fuego de la hierba es del autómata de la maqueta y su escarcha de Hierba3D), y dura lo mismo que la
 		# hierba se ve mojada y no prende (HIERBA_MOJADA_S), no los 20 s del suelo desnudo.
 		var lavo: bool = Terreno3D.estados.poner(c, EstadosSuelo3D.PEGAJOSA, false)      # 2/12/2026: el agua lava la baba también sobre hierba (aquí no pasa por la tabla de transiciones)
-		var cambio: bool = Terreno3D.estados.poner(c, EstadosSuelo3D.MOJADA, true, 1.0, HIERBA_MOJADA_S)
+		var cambio: bool = Terreno3D.estados.poner(c, EstadosSuelo3D.MOJADA, true, 1.0, HIERBA_MOJADA_S * factor)
 		return {"cambio": cambio or lavo, "efecto": ""}
 	if clase != "suelo" and not (clase == "hierba" and ACCIONES_EN_HIERBA.has(accion)):
 		return {}
-	return Terreno3D.estados.aplicar(c, accion)
+	return Terreno3D.estados.aplicar(c, accion, factor)
 
 
 ## 28/10 · A2 (previsión): qué le haría un impacto de `elemento` a la casilla `c`, SIN aplicar nada. Devuelve {} si no pasaría nada, o {reaccion, extra}:

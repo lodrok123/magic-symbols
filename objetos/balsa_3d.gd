@@ -27,6 +27,21 @@ const COTA_LLEGADA: float = 0.03    ## u a las que se da por llegada a una casil
 var ruta: Array[Vector2i] = []      ## ruta[0] = reposo; ruta.back() = muelle
 var calado: float = CALADO_DEFECTO
 var vel: float = VEL_DEFECTO
+## Cero conserva el recorrido original. La corriente se mide en unidades por segundo.
+var arrastre: float = 0.0
+var impulso := Vector2.ZERO
+var velocidad_actual := 0.0
+var sensible_al_hielo := false
+var bloqueada_por_hielo := false
+
+func velocidad_tramo(rumbo: Vector2, corriente: Vector2) -> float:
+	var aporte := (corriente * arrastre + impulso).dot(rumbo.normalized())
+	return clampf(vel + aporte, vel * 0.5, vel * 1.5)
+
+func soplar(direccion: Vector3, fuerza: float) -> void:
+	if flota and not atracada and not varada and not bloqueada_por_hielo:
+		var horizontal := Vector2(direccion.x, direccion.z).limit_length()
+		impulso = (impulso + horizontal * vel * fuerza / Lanzador3D.FUERZA_EMPUJE).limit_length(vel)
 var flota: bool = false
 var atracada: bool = false
 var indice: int = 0                 ## en qué casilla de la ruta está (la última que alcanzó)
@@ -146,6 +161,8 @@ func _mover_bloqueo() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	velocidad_actual = 0.0
+	impulso = impulso.move_toward(Vector2.ZERO, vel * delta / 2.0)
 	_t += delta
 	var c: Vector2i = celda_actual()
 	var d: float = _profundidad(c)
@@ -165,12 +182,19 @@ func _physics_process(delta: float) -> void:
 	var meta_x: float = p.x
 	var meta_z: float = p.z
 	varada = false
+	bloqueada_por_hielo = false
 	if flota and not atracada and indice < ruta.size() - 1:
 		var sig: Vector2i = ruta[indice + 1]
-		if _profundidad(sig) >= calado:
+		bloqueada_por_hielo = sensible_al_hielo and (_agua().hielo_en_casilla(c) > -INF or _agua().hielo_en_casilla(sig) > -INF)
+		if bloqueada_por_hielo:
+			impulso = Vector2.ZERO
+		elif _profundidad(sig) >= calado:
 			var q: Vector3 = Terreno3D.centro_de(sig, 0.0)
 			var aqui := Vector2(position.x, position.z)
-			var nuevo: Vector2 = aqui.move_toward(Vector2(q.x, q.z), vel * delta)
+			var destino := Vector2(q.x, q.z)
+			var corriente := _agua().corriente_en(global_position) if arrastre > 0.0 else Vector2.ZERO
+			velocidad_actual = velocidad_tramo(destino - aqui, corriente)
+			var nuevo: Vector2 = aqui.move_toward(destino, velocidad_actual * delta)
 			position.x = nuevo.x
 			position.z = nuevo.y
 			if nuevo.distance_to(Vector2(q.x, q.z)) <= COTA_LLEGADA:

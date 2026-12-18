@@ -254,9 +254,10 @@ static var _iluminadas: Dictionary = {}
 
 
 ## Ilumina `celda` `segundos` s (0 o menos = `ilumina_s` de la tabla, 10). Volver a iluminarla alarga, no acorta.
-static func iluminar(celda: Vector2i, segundos: float = 0.0) -> void:
+static func iluminar(celda: Vector2i, segundos: float = 0.0, radio := 0) -> void:
 	var s: float = segundos if segundos > 0.0 else float(BD.estado_mundo("oscuridad").get("ilumina_s", 10))
-	_iluminadas[celda] = maxf(float(_iluminadas.get(celda, 0.0)), s)
+	var clave := Vector3i(celda.x,celda.y,radio)
+	_iluminadas[clave] = maxf(float(_iluminadas.get(clave, 0.0)), s)
 
 
 ## ¿Está `celda` iluminada? Cuenta una luz encendida a ≤ `ilumina_casillas` casillas (3).
@@ -265,7 +266,7 @@ static func iluminada(celda: Vector2i) -> bool:
 		return false
 	var radio: float = float(BD.estado_mundo("oscuridad").get("ilumina_casillas", 3))
 	for c in _iluminadas.keys():
-		if Vector2((c as Vector2i) - celda).length() <= radio:
+		if Vector2(Vector2i(c.x,c.y) - celda).length() <= (c.z if c.z > 0 else radio):
 			return true
 	return false
 

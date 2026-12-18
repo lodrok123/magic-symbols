@@ -2928,11 +2928,11 @@ func _agua_o_hielo_en_altura(elemento: String, c: Vector2i) -> bool:
 
 ## Todo impacto de Vfx3D pasa por aqui ANTES de llegar al suelo de PruebaTest2 (Jugador3D.montar la conecta en lugar
 ## de PruebaTest2._al_impactar): filtra H4 y despues deja que el mundo y `al_impactar` hagan lo de siempre.
-func impacto_filtrado(elemento: String, punto: Vector3) -> void:
+func impacto_filtrado(elemento: String, punto: Vector3, factor := 1.0) -> void:
 	if not _agua_o_hielo_en_altura(elemento, celda_de(punto)):
 		if mundo != null and mundo.has_method("_al_impactar"):
 			mundo.call("_al_impactar", elemento, punto)
-	al_impactar(elemento, punto)
+	al_impactar(elemento, punto, factor)
 
 
 ## El dibujo de la burbuja: la CÚPULA de Vfx3D sobre la jugadora, que le sigue y dura lo que la burbuja.
@@ -3718,10 +3718,14 @@ func _casilla_helada(c: Vector2i) -> bool:
 
 ## Cada impacto de hielo o de agua puede haber helado una casilla: si es así, se apunta cuándo se deshace.
 ## Va DESPUÉS del manejador de PruebaTest2 (se conecta más tarde), así que el estado ya está escrito.
-func al_impactar(elemento: String, punto: Vector3) -> void:
+func al_impactar(elemento: String, punto: Vector3, factor := 1.0) -> void:
 	# 11.4: el agua de la simulación Y (21/10) el estado del suelo (mojada, helada, quemada), con la misma regla que la maqueta acaba de pintar.
 	# `aplicar_accion` es el único punto: ningún hechizo escribe estados por su cuenta.
-	Mundo3D.aplicar_accion(AccionElemental.nueva(elemento, punto))
+	var accion := AccionElemental.nueva(elemento, punto)
+	accion.factor_sintesis = factor
+	if elemento=="viento" and is_instance_valid(jugador):
+		accion.direccion = punto-jugador.position
+	Mundo3D.aplicar_accion(accion)
 	if elemento != "hielo" and elemento != "agua":
 		return
 	var c: Vector2i = celda_de(punto)

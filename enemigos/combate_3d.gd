@@ -408,6 +408,10 @@ var oro: int = ORO_BOTIN
 var altura: float = 0.85                ## alto del modelo, para la barra
 
 var quemando: float = 0.0
+var _pisaba_corriente := false
+var _pisaba_hielo := false
+var _buscar_charco_s := 0.0
+var _charco_refugio := Vector2i(-1,-1)
 ## 8/12/2026 (lámina de agua 18 «la trampa de vapor», pieza `goblin ardiendo=si`): nace ARDIENDO y no se consume: mantiene `quemando` por encima de ARDE_SIEMPRE_MIN_S mientras no esté mojado ni congelado y su quemadura NO le
 ## hiere (arde como estado, no como reloj: es el guardián que arde, no un goblin que se está muriendo). Prende lo inflamable que pisa como cualquier enemigo ardiendo (`_fuego_por_contacto`). En cuanto un golpe lo apaga
 ## (agua, hielo, tierra que lo sofoca) deja de arder para siempre: `golpe` pone `arde_siempre` a false.
@@ -481,6 +485,7 @@ var _vel_jug: Vector3 = Vector3.ZERO    ## velocidad del jugador estimada por el
 var _direccion: float = 1.0
 var _ruta: Array[Vector2i] = []         ## D2: ruta por casillas (Caminos3D) que sigue cuando no hay línea recta libre; vacía = va derecho
 var _ruta_meta: Vector2i = Vector2i(-9999, -9999)   ## casilla a la que se calculó
+var _revision_pasos := -1
 var _t_ruta: float = 0.0                ## cuenta atrás hasta el próximo recálculo
 var rutas_calculadas: int = 0           ## cuántas veces pidió una ruta (para las pruebas: «con moderación»)
 var _carga: float = 0.0
@@ -1300,7 +1305,7 @@ func vel_mult() -> float:
 	if lento > 0.0:
 		m *= 0.6
 	if Terreno3D.estados != null:
-		m *= Terreno3D.estados.factor_velocidad(Terreno3D.celda_de(position))        # 6/11 (B3): el escombro frena a quien lo pisa; aqui, el unico punto de la velocidad
+		m *= Terreno3D.estados.factor_velocidad(Terreno3D.celda_de(position),inmune_estados)
 	return m
 
 
@@ -1915,6 +1920,7 @@ func _cancelar_squash() -> void:
 
 
 func _efectos(delta: float) -> void:
+	_reaccion_suelo()
 	_barra_t = maxf(0.0, _barra_t - delta)
 	_destello = maxf(0.0, _destello - delta)
 	cegado = maxf(0.0, cegado - delta)
@@ -2136,7 +2142,87 @@ var _espera_cubierto: float = 0.8
 var _ruta_muros: Dictionary = {}
 
 
+## Solo se activa si una sala envía un estímulo. Coordenadas del mundo de combate.
+var _ruido_pos: Vector3
+var _ruido_t := 0.0
+var _ruido_intensidad := 0.0
+var _observando := false
+var _mirada_inicial := Vector3.RIGHT
+const INSPECCION_S := 2.0
+const CALMA_S := 0.8
+
+
+func fase_atencion() -> String:
+	if objetivo != null:
+		return estado
+	if _ruido_t <= 0.0:
+		return "tranquilo"
+	if _ruido_t <= CALMA_S:
+		return "recuperando la calma"
+	return "inspeccionando" if _observando else "sospecha"
+
+
+func oir_impacto(origen: Vector3, radio: float, audicion: float = 1.0) -> bool:
+	if muerto or quieto or fijo or elemental or objetivo != null or cebo_t > 0.0 or _ataque > 0.0:
+		return false
+	var alcance := radio * audicion
+	if radio <= 0.0 or audicion <= 0.0 or not origen.is_finite():
+		return false
+	var intensidad := 1.0 - position.distance_to(origen) / alcance
+	if intensidad <= 0.0 or (_ruido_t > 0.0 and intensidad < _ruido_intensidad):
+		return false
+	return _investigar_punto(origen, intensidad)
+
+
+func recibir_aviso(punto: Vector3) -> bool:
+	if muerto or quieto or fijo or elemental or objetivo != null or cebo_t > 0.0 or _ataque > 0.0:
+		return false
+	if not punto.is_finite() or (_ruido_t > CALMA_S and _ruido_intensidad > 1.0):
+		return false
+	# Prioridad superior a los impactos. El aviso no asigna objetivo ni llama a otros.
+	return _investigar_punto(punto, 2.0)
+
+
+func _investigar_punto(origen: Vector3, intensidad: float) -> bool:
+	if _ruido_t <= 0.0 and is_instance_valid(mundo):
+		flotante(mundo, position + Vector3(0, altura + ALTO_BARRA_EXTRA, 0), "?", Color(0.5, 0.9, 1))
+	_observando = false
+	_ruido_pos = origen
+	_ruido_intensidad = intensidad
+	_ruido_t = 6.0
+	return true
+
+
+func _investigar_impacto(delta: float, vel: float) -> void:
+	estado = "vuelve"
+	moviendo = 0
+	if _ruido_t <= CALMA_S:
+		_ruido_intensidad = minf(_ruido_intensidad, _ruido_t / CALMA_S)
+		return
+	# La placa registra la casilla completa. El centro puede quedar detrás de un obstáculo.
+	if Terreno3D.celda_de(position) == Terreno3D.celda_de(_ruido_pos) or _dist(_ruido_pos) <= Terreno3D.casilla * 0.22:
+		if not _observando:
+			_observando = true
+			_mirada_inicial = mirada
+			_ruido_t = minf(_ruido_t, INSPECCION_S + CALMA_S)
+		var progreso := 1.0 - (_ruido_t - CALMA_S) / INSPECCION_S
+		mirada = _mirada_inicial.rotated(Vector3.UP, sin(TAU * progreso) * 0.9)
+		return
+	_observando = false
+	moviendo = 1
+	_v_avance = v_base("walk") * vel * (1.0 if _ruido_intensidad > 1.0 else 0.85)
+	_modo_marcha = ""
+	var dir := _dir_hacia(_ruido_pos, delta)
+	if not dir.is_zero_approx():
+		mirada = dir
+	var paso := dir * _v_avance * delta
+	if _marcha != null:
+		paso = _marcha.paso_suave(paso, delta)
+	_mover_paso(paso, false, true)
+
+
 func _ia(delta: float) -> void:
+	_ruido_t = maxf(0.0, _ruido_t - delta)
 	# Retroceso por golpes (decae solo)
 	if _empuje.length() > 0.1:
 		var se_movio: bool = _mover_paso(_empuje * delta, true)          # empujado: SÍ puede acabar en el agua honda (y hundirse); andando por su cuenta, no
@@ -2217,22 +2303,33 @@ func _ia(delta: float) -> void:
 	if _sigilo != null:
 		vel *= _sigilo.vel_acecho()                # 1/12: oculto acecha andando; revelado, corre como cualquier goblin
 	if cebo_t > 0.0:
+		_ruido_t = 0.0
 		_ia_cebo(delta, vel)                       # 11/11: el cebo de miel manda sobre todo lo demás mientras dure
 		return
 	if _salto != null and _salto.activo():
 		_salto.continuar(delta)                    # 5/12: agazapado, en el aire o vendido tras caer (LobernoSalto): ya no decide nada más hasta que acabe
 		return
 	_forzar_ruta = maxf(0.0, _forzar_ruta - delta)
+	if _buscar_agua(delta,vel):
+		return
 	if _huir_del_fuego(delta, vel):
+		_ruido_t = 0.0
 		return                                     # 21/11: el miedo al fuego manda sobre perseguir y patrullar (no sobre el cebo)
 	if _jefe_elem != null and (_jefe_elem.en_marcha() or (estado == "persigue" and objetivo != null)) and _jefe_elem.ia(delta, vel):
 		return                                     # 1/12 (jefe): va a la charca a beber (ElementalJefe); manda sobre perseguir aunque de camino la jugadora quede lejos
 	var ve: bool = _ve(RADIO_DETECCION if objetivo == null else RADIO_SOLTAR)
 	if ve:
+		_ruido_t = 0.0
+	elif objetivo == null and _ruido_t > 0.0:
+		_investigar_impacto(delta, vel)
+		return
+	if ve:
 		if objetivo == null and _sigilo != null and _sigilo.oculto():
 			PlayLog.event("goblin_ve_al_jugador", {"distancia": snappedf(position.distance_to(jugador.position), 0.1), "oculto": true})   # 1/12: acecha sin delatarse
 		elif objetivo == null:
 			flotante(mundo, position + Vector3(0, altura + ALTO_BARRA_EXTRA, 0), "!", Color(1, 0.85, 0.2))
+			if es_goblin and not elemental and mundo.has_node("AudicionSala"):
+				mundo.get_node("AudicionSala").avisar(self, jugador.position)
 			if not elemental:
 				Sfx3D.play(self, snd_alerta)        # el «!» sobre la cabeza, también al oído
 			PlayLog.event("goblin_ve_al_jugador", {"distancia": snappedf(position.distance_to(jugador.position), 0.1)})
@@ -3192,13 +3289,98 @@ func _fuego_aqui() -> Dictionary:
 
 
 ## 21/11 · Obstáculos para la ruta hacia `meta`: barreras de la jugadora (si las rodea) + casillas con fuego (si lo teme). Nunca su casilla ni la de la meta (si no, no habría ruta).
+func _evita_corriente() -> bool:
+	return not elemental and not inmune_a("rayo") and not inmune_a("electricidad")
+
+
+func _peligro_suelo(c: Vector2i) -> bool:
+	var e := Terreno3D.estados
+	return e != null and ((_evita_corriente() and e.tiene(c,EstadosSuelo3D.ELECTRIFICADA)) or (teme_fuego() and e.tiene(c,EstadosSuelo3D.ASCUAS)))
+
+
+func _reaccion_suelo() -> void:
+	var e := Terreno3D.estados
+	if muerto or e==null or not Terreno3D.hay_mundo():
+		return
+	reaccion_en_celda(e,Terreno3D.celda_de(position))
+
+
+## Los escenarios independientes tienen su propio suelo y reloj.
+func reaccion_en_celda(e: EstadosSuelo3D, c: Vector2i) -> void:
+	if muerto or e==null:
+		return
+	var corriente := e.tiene(c,EstadosSuelo3D.ELECTRIFICADA)
+	if corriente and not _pisaba_corriente and _evita_corriente():
+		_aturdir(maxf(stun_timer,0.65))
+	_pisaba_corriente = corriente
+	var hielo := e.tiene(c,EstadosSuelo3D.HELADA)
+	if hielo and not _pisaba_hielo and not fijo and not elemental and not inmune_a("frio") and moviendo>0:
+		patinar(mirada)
+	_pisaba_hielo = hielo
+	if e.tiene(c,EstadosSuelo3D.ASCUAS) and not elemental and not inmune_a("calor") and not inmune_a("fuego"):
+		prender_por_contacto()
+	elif quemando>0 and not arde_siempre and not elemental and not corriente and not hielo and e.tiene(c,EstadosSuelo3D.MOJADA):
+		quemando = 0
+		mojado = maxf(mojado,2)
+		_reaccionar(Mundo3D.R_APAGADO_AGUA)
+		e.mantener(c,EstadosSuelo3D.VAPOR)
+
+
+func _charco_seguro(c: Vector2i) -> bool:
+	var e := Terreno3D.estados
+	return e.tiene(c,EstadosSuelo3D.MOJADA) and not e.tiene(c,EstadosSuelo3D.HELADA) and not e.tiene(c,EstadosSuelo3D.ELECTRIFICADA) and not e.tiene(c,EstadosSuelo3D.ASCUAS) and not _fuego_aqui().has(c) and not _es_agua_honda(c)
+
+
+func _buscar_agua(delta: float, vel: float) -> bool:
+	if quemando<=0 or arde_siempre or not teme_fuego() or Terreno3D.estados==null:
+		_buscar_charco_s = 0
+		return false
+	_buscar_charco_s -= delta
+	var desde := Terreno3D.celda_de(position)
+	if _buscar_charco_s<=0:
+		_buscar_charco_s = 0.45
+		_charco_refugio = Vector2i(-1,-1)
+		var mejor := 7
+		var candidatas: Array[Vector2i] = []
+		for c: Vector2i in Terreno3D.estados.celdas(EstadosSuelo3D.MOJADA):
+			if c!=desde and desde.distance_squared_to(c)<=16 and _charco_seguro(c):
+				candidatas.append(c)
+		candidatas.sort_custom(func(a: Vector2i,b: Vector2i): return desde.distance_squared_to(a)<desde.distance_squared_to(b))
+		for i in range(mini(3,candidatas.size())):
+			var destino := candidatas[i]
+			var obstaculos := _obstaculos_ruta(Terreno3D.centro_de(destino))
+			var camino := Caminos3D.camino(desde,destino,obstaculos)
+			if camino.size()>=2 and camino.size()<mejor:
+				mejor = camino.size()
+				_charco_refugio = destino
+	if _charco_refugio.x<0 or not _charco_seguro(_charco_refugio):
+		return false
+	var dir := _dir_hacia(Terreno3D.centro_de(_charco_refugio),delta)
+	if dir.is_zero_approx():
+		return false
+	_cancelar_ataque()
+	moviendo = 2
+	mirada = dir
+	_v_avance = v_base("run")*vel
+	return _mover_paso(dir*_v_avance*delta,false,true)
+
+
 func _obstaculos_ruta(meta: Vector3) -> Dictionary:
 	var muros: Dictionary = lanz.muros_tacticos() if _rodea_muros() else {}
 	var fuego: Dictionary = _fuego_aqui()
-	if fuego.is_empty():
+	var e := Terreno3D.estados
+	var corriente := e!=null and e.cuantas(EstadosSuelo3D.ELECTRIFICADA)>0 and _evita_corriente()
+	var ascuas := e!=null and e.cuantas(EstadosSuelo3D.ASCUAS)>0 and teme_fuego()
+	if fuego.is_empty() and not corriente and not ascuas:
 		return muros
 	var r: Dictionary = muros.duplicate()
 	r.merge(fuego)
+	if corriente:
+		for c in e.celdas(EstadosSuelo3D.ELECTRIFICADA):
+			r[c] = true
+	if ascuas:
+		for c in e.celdas(EstadosSuelo3D.ASCUAS):
+			r[c] = true
 	r.erase(Terreno3D.celda_de(position))
 	r.erase(Terreno3D.celda_de(meta))
 	return r
@@ -3304,8 +3486,9 @@ func _seguir_ruta(meta: Vector3, recto: Vector3, muros: Dictionary, delta: float
 	_t_ruta -= delta
 	var pos_en_ruta: int = _ruta.find(c_ini)
 	# Sin ruta (no la hay) también espera al periodo: si no, la buscaría en cada fotograma.
-	if _t_ruta <= 0.0 or c_fin != _ruta_meta or muros != _ruta_muros or (pos_en_ruta == -1 and not _ruta.is_empty()):
+	if _t_ruta <= 0.0 or _revision_pasos != Caminos3D.revision_pasos or c_fin != _ruta_meta or muros != _ruta_muros or (pos_en_ruta == -1 and not _ruta.is_empty()):
 		_ruta = Caminos3D.camino(c_ini, c_fin, muros)
+		_revision_pasos = Caminos3D.revision_pasos
 		_ruta_muros = muros
 		_ruta_meta = c_fin
 		_t_ruta = PERIODO_CAMINO
@@ -3330,7 +3513,7 @@ func _ve(radio: float) -> bool:
 	if cegado > 0.0:
 		motivo_no_ve = "cegado"
 		return false                  # B2: el vapor lo ciega; sin esto seguiría persiguiendo a quien ya no ve (todos los tipos pasan por aquí)
-	if Terreno3D.estados != null and (Terreno3D.estados.hay_vapor(Terreno3D.celda_de(position)) or Terreno3D.estados.hay_vapor(Terreno3D.celda_de(jugador.position))):
+	if Terreno3D.estados != null and (Terreno3D.estados.oculta_vision(Terreno3D.celda_de(position)) or Terreno3D.estados.oculta_vision(Terreno3D.celda_de(jugador.position))):
 		motivo_no_ve = "vapor_extremo"
 		return false                  # B3: una nube de vapor en su casilla o en la de ella corta la vista (el cegado de B2 es del enemigo; esto, del lugar)
 	if _dist(jugador.position) > radio:
@@ -3387,7 +3570,7 @@ func _puede_estar_desde(desde: Vector3, p: Vector3, empujado: bool = false, por_
 	if _rodea_muros() and c != Terreno3D.celda_de(desde) and lanz.muros_tacticos().has(c):
 		return false
 	# 21/11: con sus piernas no entra en una casilla con fuego si lo teme (empujado, sí). Salir de una, siempre.
-	if not empujado and c != Terreno3D.celda_de(desde) and _fuego_aqui().has(c):
+	if not empujado and c != Terreno3D.celda_de(desde) and (_peligro_suelo(c) or _fuego_aqui().has(c)):
 		return false
 	# A3: un cuerpo EMPUJADO entra en el agua honda no helada (no hay suelo que lo frene: por eso se hunde en `_ajustar_al_suelo`). Con sus piernas, nunca:
 	# por eso esta salida va antes de las comprobaciones de suelo y solo existe con `empujado`. Misma regla de agua que el jugador usa para nadar (`_es_agua_honda`).

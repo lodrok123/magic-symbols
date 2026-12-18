@@ -1,0 +1,111 @@
+{
+  "NavMesh": {
+    "archivos": 44,
+    "errores": {},
+    "lectura": {
+      "cabecera_phive": 44,
+      "con_marcadores": 44,
+      "leidos": 44
+    },
+    "marcadores": {
+      "hkaiAnnotatedStreamingSet": 44,
+      "hkaiClusterGraph": 44,
+      "hkaiIndex": 44,
+      "hkaiNavMesh": 44,
+      "hkaiNavMeshFaceIterator": 44,
+      "hkaiNavMeshStaticTreeFaceIterator": 44,
+      "hkaiPackedClusterKey_": 43,
+      "hkaiPackedKey_": 44,
+      "hkaiUpVector": 44,
+      "hkcdStaticAabbTree": 44
+    }
+  },
+  "Ragdoll": {
+    "archivos": 36,
+    "errores": {},
+    "lectura": {
+      "cabecera_phive": 0,
+      "con_marcadores": 0,
+      "leidos": 36
+    },
+    "marcadores": {}
+  },
+  "Shape": {
+    "archivos": 7519,
+    "errores": {},
+    "lectura": {
+      "cabecera_phive": 7519,
+      "con_marcadores": 7519,
+      "leidos": 7519
+    },
+    "marcadores": {
+      "hkcdFourAabb": 7519,
+      "hkcdSimdTree": 7519,
+      "hknpAabb8TreeNode": 7519,
+      "hknpCompositeShape": 7519,
+      "hknpMeshShapePrimitiveMapping": 7519,
+      "hknpMeshShapeVertexConversionUtil": 7519,
+      "hknpShape": 7519,
+      "hknpShapeProperties": 7519,
+      "hknpTransposedFourAabbs8": 7519
+    }
+  },
+  "StaticCompoundBody": {
+    "archivos": 3034,
+    "errores": {},
+    "lectura": {
+      "cabecera_phive": 3034,
+      "con_marcadores": 3033,
+      "leidos": 3034
+    },
+    "marcadores": {
+      "hkcdFourAabb": 3033,
+      "hkcdSimdTree": 3033,
+      "hknpAabb8TreeNode": 3032,
+      "hknpBoxShape": 1780,
+      "hknpCapsuleShape": 2206,
+      "hknpCompositeShape": 3033,
+      "hknpCompoundShapeCdDynamicTree": 2845,
+      "hknpCompoundShapeData": 2845,
+      "hknpConvexHull": 2764,
+      "hknpConvexShape": 2764,
+      "hknpCylinderShape": 1124,
+      "hknpMeshShape": 2833,
+      "hknpMeshShapePrimitiveMapping": 3032,
+      "hknpMeshShapeVertexConversionUtil": 3032,
+      "hknpShape": 3033,
+      "hknpShapeInstance": 2845,
+      "hknpShapeMassProperties": 2483,
+      "hknpShapeProperties": 3033,
+      "hknpShapeProperty": 2483,
+      "hknpShapePropertyBase": 2483,
+      "hknpShapeSignals": 2845,
+      "hknpSphereShape": 2021,
+      "hknpTransposedFourAabbs8": 3032,
+      "hknpTriangleShape": 1
+    }
+  },
+  "StitchedNavMesh": {
+    "archivos": 2560,
+    "errores": {},
+    "lectura": {
+      "cabecera_phive": 2560,
+      "con_marcadores": 2470,
+      "leidos": 2560
+    },
+    "marcadores": {
+      "hkaiAnnotatedStreamingSet": 2470,
+      "hkaiClusterGraph": 2470,
+      "hkaiFaceEdgeIndexPair": 2466,
+      "hkaiIndex": 2470,
+      "hkaiNavMesh": 2470,
+      "hkaiNavMeshFaceIterator": 2470,
+      "hkaiNavMeshStaticTreeFaceIterator": 2470,
+      "hkaiPackedClusterKey_": 2424,
+      "hkaiPackedKey_": 2467,
+      "hkaiStreamingSet": 2466,
+      "hkaiUpVector": 2470,
+      "hkcdStaticAabbTree": 2470
+    }
+  }
+}

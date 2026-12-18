@@ -1,0 +1,34 @@
+; Terra Fina, prototipo exterior. Río de norte a sur y dos cruces de piedra.
+; La ciudad ocupa ambas orillas. Los espacios dejan fuera el contorno irregular del valle.
+        ##~~~#####
+      #.gg~~~gg..v.v#
+     #v.gg~~~gg..v..v..v#
+    #..v.gg~~~gg..v.v..v..#
+   #v..v.gg~~~gg..v..v..v.v.#
+  #..v..v.gg~~~gg..v.v..v..v.#
+  #v.v..v..gg~~~gg.v..v..v.v..#
+   #..v..v.gg~~~gg..v.v..v..v..#
+   #v.v..v..gg~~~gg.v..v..v.v..#
+  #.v..v..v.gg~~~gg..v.v..v..v#
+  #..vggggggggbbbggggggggggggv.#
+ #v..v..v..vgg~~~ggv..vgggggg.v#
+ #.v..v.v..v.gg~~~gg..vgggggg.v.#
+  #v..v..v..v.gg~~~~g..gggggg..v#
+  #.v..v.v..v..gg~~~~g.ggggggv.#
+  #.v..v..v..v.vgg~~~~gggggggv.#
+   #.v..v.v..v..gg~~~~ggg..v..#
+    #v..v..v..vgg~~~~gvggv.v..v.#
+    #.v..v.v..gg~~~gg.vggv..v..v#
+   #v.v..v..vgg~~~ggv..gg.v.v..v.#
+  #.v..v..v.vgg~~~gg.v.gg.v..v..v#
+  #..v.v..v..gg~~~gg.v.gg..v.v..#
+   #.v..gggggggbbbggggggg..v..v#
+    #.v.v..S.gg~~~gg..vggv..v.#
+    #.v..v..v.gg~~~gg..v.v..v..#
+     #.v.v..v..gg~~~gg.v..v..v#
+     #.v..v..v.vgg~~~gg.v.v..#
+      #.v.v..v..vgg~~~ggv..v.#
+       #v..v..v.vgg~~~gg.v.#
+         #.v..v..vgg~~~ggv#
+            #..v.vgg~~~gg#
+                ####~~~##

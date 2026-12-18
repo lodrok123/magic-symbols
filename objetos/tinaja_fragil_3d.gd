@@ -128,6 +128,7 @@ func romper() -> void:
 	Sfx.play(self, "tinaja_rompe")          # 6/12 revisión SFX H06: una rotura por tinaja (el guardia de `rota` impide la segunda)
 	collision_layer = 0
 	Terreno3D.liberar_celda(celda)
+	preload("res://enemigos/audicion_sala.gd").emitir(self, "tinaja", global_position, 4.0)
 	if _visual != null:
 		_visual.hide()
 	alcanzadas = celdas_del_derrame(celda)

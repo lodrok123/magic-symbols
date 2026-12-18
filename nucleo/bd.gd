@@ -52,6 +52,7 @@ static func cargar() -> void:
 	_cargada = true
 	_errores = []
 	_objetos = _leer("objetos.tsv", "id")
+	preload("res://nucleo/grados_sintesis.gd").registrar(_objetos)
 	_recetas = _leer("recetas.tsv", "id")
 	_mejoras = _leer("mejoras.tsv", "id")
 	_estados = _leer("estados_mundo.tsv", "id")

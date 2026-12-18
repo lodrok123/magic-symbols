@@ -494,6 +494,7 @@ func _explotar() -> void:
 	roto_ya = true
 	encendido = false
 	var punto: Vector3 = _punto_explosion()
+	preload("res://enemigos/audicion_sala.gd").emitir(self, "barril", punto, 9.0)
 	if not _sin_celda:
 		Terreno3D.liberar_celda(celda)
 	_sin_celda = true

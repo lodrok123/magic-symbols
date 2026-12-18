@@ -7,6 +7,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/prueba_puzle.gd
 
 class MundoFalso extends Node3D:
+	var estilo: String = ""  # El montaje de piezas consulta el estilo del nivel.
 	const S: float = 2.3
 	const ALTO: float = 2.3 * 0.45
 	const ALTO_AGUA: float = 2.3 * 0.45 * 0.6

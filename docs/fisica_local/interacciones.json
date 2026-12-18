@@ -1,0 +1,474 @@
+{
+  "actores": {
+    "CannotWetNaturally": 14,
+    "InitialBurn": 96,
+    "InitialElectrify": 28,
+    "InitialWetting": 8,
+    "IsCreateTemperatureRB": 1,
+    "IsInnerAffect": 17,
+    "IsLightRadiate": 14,
+    "IsNotElectricWaterBallSource": 5,
+    "IsNotUpdraftSource": 13,
+    "IsSeparateObj": 92,
+    "IsSupressGrassIgnition": 1,
+    "IsUseAliasSensor": 10,
+    "IsUseMainRigidMass": 2474,
+    "IsUseMainRigidMassByVolume": 2490,
+    "IsUseMainRigidVolume": 2995,
+    "IsUseRigidVolume": 3004,
+    "WakeUp_IfWaterAmount": 13,
+    "alias_coincide": 10,
+    "alias_explicito": 10,
+    "combustible": 1001,
+    "combustible_con_proteccion": 26,
+    "combustible_sin_ascendente": 8,
+    "combustible_sin_mojado_natural": 2,
+    "combustible_sin_solicitud_explicita": 23,
+    "con_partes": 3186,
+    "con_referencia_quimica": 3337,
+    "conduccion_y_combustion_en_actor": 280,
+    "conductor": 681,
+    "conductor_magnetico": 284,
+    "conductor_no_magnetico": 386,
+    "cuerpo_declarado": 1971,
+    "cuerpo_nombrado": 205,
+    "magnetico": 290,
+    "masa_principal_y_cuerpo": 1511,
+    "multimaterial": 1,
+    "multimaterial_con_cuerpo_nombrado": 1,
+    "nombre_cuerpo_coincide": 10,
+    "nombre_sensor_coincide": 159,
+    "sensor_declarado": 3167,
+    "sensor_y_conjunto_coinciden": 132,
+    "sin_coincidencia_literal": 46,
+    "sin_partes_resueltas": 151,
+    "varias_partes": 12
+  },
+  "canales": {
+    "CollisionReactionSystemSetting": [
+      "FieldLayers",
+      "IgnoreSubLayers",
+      "IsEnabledDrag",
+      "IsEnabledLand",
+      "IsEnabledRagdoll",
+      "IsEnabledRoll",
+      "VerticalSpeedMaterialThreshold"
+    ],
+    "WaterReactionSystemSetting": [
+      "ReactionTypePathWaterFloatDown",
+      "ReactionTypePathWaterFloatUp",
+      "ReactionTypeWaterEnter",
+      "ReactionTypeWaterExit",
+      "ReactionTypeWaterFloatDown",
+      "ReactionTypeWaterFloatMove",
+      "ReactionTypeWaterFloatRotateIn",
+      "ReactionTypeWaterFloatRotateOut",
+      "ReactionTypeWaterFloatUp",
+      "ReactionTypeWaterIn",
+      "ReactionTypeWaterOut",
+      "ThresholdSizeFloatRotate",
+      "ThresholdWaterFloatMove",
+      "WaterEffectSize",
+      "WaterGroudLayerHitMask",
+      "WaterLayerHitMask"
+    ]
+  },
+  "distribuciones": {
+    "BurnSpeedRate": {
+      "0.0": 62,
+      "0.01": 1,
+      "0.25": 3,
+      "1.0": 37,
+      "2.0": 2,
+      "4.0": 6
+    },
+    "Capacitance": {
+      "0.0": 113,
+      "900.0": 1
+    },
+    "ChargingSpeed": {
+      "0.0": 114,
+      "6.0": 1
+    },
+    "FireProofLv": {
+      "EnvFireLv2": 15,
+      "None": 85,
+      "StrongFire": 12
+    },
+    "IgnitionFrame": {
+      "0.0": 30,
+      "1.0": 2,
+      "10.0": 2,
+      "120.0": 1,
+      "21.0": 1,
+      "60.0": 1,
+      "90.0": 81
+    },
+    "IsBurn x IsBurnOut": {
+      "('ausente', 'ausente')": 15,
+      "('ausente', False)": 1,
+      "(False, 'ausente')": 5,
+      "(False, False)": 42,
+      "(False, True)": 3,
+      "(True, 'ausente')": 5,
+      "(True, False)": 32,
+      "(True, True)": 40
+    },
+    "IsBurn x IsConductor": {
+      "('ausente', 'ausente')": 15,
+      "('ausente', True)": 1,
+      "(False, 'ausente')": 4,
+      "(False, False)": 22,
+      "(False, True)": 24,
+      "(True, 'ausente')": 10,
+      "(True, False)": 45,
+      "(True, True)": 22
+    },
+    "IsBurn x IsNoExtinguish": {
+      "('ausente', 'ausente')": 15,
+      "('ausente', False)": 1,
+      "(False, 'ausente')": 6,
+      "(False, False)": 44,
+      "(True, 'ausente')": 7,
+      "(True, False)": 46,
+      "(True, True)": 24
+    },
+    "IsConductor x IsMagneticSubstance": {
+      "('ausente', 'ausente')": 24,
+      "('ausente', False)": 3,
+      "('ausente', True)": 2,
+      "(False, 'ausente')": 2,
+      "(False, False)": 65,
+      "(True, 'ausente')": 3,
+      "(True, False)": 38,
+      "(True, True)": 6
+    },
+    "IsConductor x NoElectrifyWater": {
+      "('ausente', 'ausente')": 29,
+      "(False, 'ausente')": 67,
+      "(True, 'ausente')": 43,
+      "(True, True)": 4
+    },
+    "IsFreezable x IsFreezableByColdWater": {
+      "('ausente', 'ausente')": 117,
+      "(False, 'ausente')": 2,
+      "(False, True)": 1,
+      "(True, 'ausente')": 19,
+      "(True, True)": 4
+    },
+    "Wettability": {
+      "0.0": 4,
+      "0.01": 3,
+      "0.1": 56,
+      "0.33": 1,
+      "1.0": 49,
+      "2.0": 5
+    },
+    "conjunto_por_actor_y_parte": {
+      "Atk": 25,
+      "Chemical": 110,
+      "Tg": 4,
+      "Tgt": 53,
+      "sin_nombre": 35
+    },
+    "materiales_opciones": {
+      "IsAffectOffensiveFire": 1,
+      "IsBurn": 77,
+      "IsBurnOut": 43,
+      "IsBurnedExplosion": 8,
+      "IsCharacter": 37,
+      "IsConductor": 47,
+      "IsElectricityPrevention": 6,
+      "IsExplode": 12,
+      "IsForceUpdraftSource": 1,
+      "IsFreezable": 23,
+      "IsFreezableByColdWater": 5,
+      "IsFreezableByColdWeather": 2,
+      "IsIce": 3,
+      "IsIceMagic": 5,
+      "IsIgnoreBlastFire": 2,
+      "IsIgnoreLightningFire": 6,
+      "IsIgnoreSunMoon": 4,
+      "IsInIcable": 1,
+      "IsIrradiate": 6,
+      "IsLightMirror": 3,
+      "IsMagneticSubstance": 8,
+      "IsNoExtinguish": 24,
+      "IsNotUpdraftSource": 3,
+      "IsProbe": 5,
+      "IsRope": 3,
+      "IsSmoke": 3,
+      "IsSnow": 1,
+      "IsStrongUpdraftSource": 1,
+      "IsWater": 2,
+      "IsWaterMagic": 2,
+      "NoElectrifyWater": 4,
+      "NotEmitXLink": 1
+    },
+    "partes_IsSeparateObj": {
+      "False": 265,
+      "True": 25
+    },
+    "partes_IsUseMainRigidMass": {
+      "False": 75,
+      "True": 215
+    },
+    "partes_IsUseMainRigidVolume": {
+      "False": 49,
+      "True": 241
+    },
+    "partes_WindAffectType": {
+      "Cancellate": 2,
+      "Default": 282,
+      "RaftSail": 2,
+      "Smoke": 3,
+      "Trolley": 1
+    },
+    "productos_de_combustion": {
+      "CookSetBurnFire": 1,
+      "DefaultBurnFire": 46,
+      "DefaultBurnWarmAir": 26,
+      "DgnObj_StoneBall_Fire": 1,
+      "EnemyGolemBurnFire": 2,
+      "FireBooster_BurnFire": 1,
+      "FireChuchu_Exp": 2,
+      "FireLv3": 6,
+      "YunboBurnFire": 2,
+      "bomb_fire": 2
+    }
+  },
+  "ejemplos": {
+    "CannotWetNaturally": [
+      "AssassinWindCutterThunder",
+      "Dm_Sage_Soul_Gerudo",
+      "Dm_Sage_Soul_Goron",
+      "Dm_Sage_Soul_Rito"
+    ],
+    "InitialBurn": [
+      "AssassinWindCutterFire",
+      "DgnObj_Candle",
+      "DgnObj_Candlestick",
+      "DgnObj_ElectricStandTorchOn_A_01"
+    ],
+    "InitialElectrify": [
+      "AssassinWindCutterThunder",
+      "DgnObj_Electric",
+      "DgnObj_Small_ElectricGenerator_B_02",
+      "DragonThunderBall"
+    ],
+    "InitialWetting": [
+      "ElectricWaterBall",
+      "ExpandChuchuJellyElectricWaterField",
+      "ExpandElectricWaterField",
+      "ExpandFruitElectricWaterField"
+    ],
+    "IsCreateTemperatureRB": [
+      "Player"
+    ],
+    "IsInnerAffect": [
+      "DgnObj_RopeWire",
+      "DgnObj_RopeWire_Light",
+      "FldObj_Chain_A",
+      "FldObj_Chain_A_02"
+    ],
+    "IsLightRadiate": [
+      "DgnObj_ElectricSliderMirror_A_01",
+      "DgnObj_ElectricSliderMirror_A_02",
+      "DgnObj_ElectricSliderMirror_A_03",
+      "DgnObj_ElectricSliderMirror_A_04"
+    ],
+    "IsNotElectricWaterBallSource": [
+      "ElectricWaterBall",
+      "ExpandChuchuJellyElectricWaterField",
+      "ExpandElectricWaterField",
+      "ExpandFruitElectricWaterField"
+    ],
+    "IsNotUpdraftSource": [
+      "Drake_Lightning",
+      "FireSmoke",
+      "FldObj_Pinecone_A_01",
+      "GanondorfArrow"
+    ],
+    "IsSeparateObj": [
+      "DgnObj_RopeWire",
+      "DgnObj_RopeWire_Light",
+      "Dm_Enemy_Bokoblin_Boss_Senior",
+      "Enemy_Bokoblin_Boss_Dark"
+    ],
+    "IsSupressGrassIgnition": [
+      "LynelFlame"
+    ],
+    "IsUseAliasSensor": [
+      "Enemy_Golem_Fire",
+      "Enemy_Golem_Fire_KeyCrystal",
+      "Enemy_Golem_Fort_A",
+      "Enemy_Golem_Fort_A_Wander"
+    ],
+    "IsUseMainRigidMass": [
+      "AncientBall",
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A"
+    ],
+    "IsUseMainRigidMassByVolume": [
+      "AncientBall",
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A"
+    ],
+    "IsUseMainRigidVolume": [
+      "AncientBall",
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A"
+    ],
+    "IsUseRigidVolume": [
+      "AncientBall",
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A"
+    ],
+    "WakeUp_IfWaterAmount": [
+      "FldObj_FallTar_Bullet_L_02",
+      "FldObj_FallTar_Bullet_S_01",
+      "FldObj_MergeFallTar_L_02",
+      "FldObj_Tar_L_02"
+    ],
+    "alias_coincide": [
+      "Enemy_Golem_Fire",
+      "Enemy_Golem_Fire_KeyCrystal",
+      "Enemy_Golem_Fort_A",
+      "Enemy_Golem_Fort_A_Wander"
+    ],
+    "alias_explicito": [
+      "Enemy_Golem_Fire",
+      "Enemy_Golem_Fire_KeyCrystal",
+      "Enemy_Golem_Fort_A",
+      "Enemy_Golem_Fort_A_Wander"
+    ],
+    "combustible": [
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A",
+      "Animal_Boar_B"
+    ],
+    "combustible_con_proteccion": [
+      "AsbObj_CaravanWagon_A_02",
+      "AsbObj_CaravanWagon_A_04",
+      "AsbObj_CaravanWagon_A_05",
+      "AsbObj_CaravanWagon_A_06"
+    ],
+    "combustible_sin_ascendente": [
+      "FireSmoke",
+      "FldObj_Pinecone_A_01",
+      "GanondorfArrow",
+      "GanondorfArrowHardMiasma"
+    ],
+    "combustible_sin_mojado_natural": [
+      "Dm_Sage_Soul_Goron",
+      "Sage_Soul_Goron"
+    ],
+    "combustible_sin_solicitud_explicita": [
+      "Dm_Sage_Soul_Goron",
+      "Drake_Beam_Small",
+      "Drake_Beam_Small_Fire",
+      "Drake_Burst_Beam_Large"
+    ],
+    "conduccion_y_combustion_en_actor": [
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A",
+      "Animal_Boar_B"
+    ],
+    "conductor": [
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A",
+      "Animal_Boar_B"
+    ],
+    "conductor_magnetico": [
+      "AsbObj_Assassin_BaloonkeyPlate_01",
+      "AsbObj_Assassin_Chassis3w_01",
+      "AsbObj_Assassin_Chassis4w_01",
+      "AsbObj_Assassin_KohgaChassis1_2"
+    ],
+    "conductor_no_magnetico": [
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A",
+      "Animal_Boar_B"
+    ],
+    "cuerpo_declarado": [
+      "AncientBall",
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Bull_A"
+    ],
+    "cuerpo_nombrado": [
+      "AsbObj_BalloonEnvelopeBase_A_03",
+      "AsbObj_BalloonEnvelopeCandle_A_01",
+      "AsbObj_WoodSail_A_01",
+      "AsbObj_WoodSail_A_01_ForAttachment"
+    ],
+    "magnetico": [
+      "AsbObj_Assassin_BaloonkeyPlate_01",
+      "AsbObj_Assassin_Chassis3w_01",
+      "AsbObj_Assassin_Chassis4w_01",
+      "AsbObj_Assassin_KohgaChassis1_2"
+    ],
+    "masa_principal_y_cuerpo": [
+      "AncientBall",
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Bull_A"
+    ],
+    "multimaterial": [
+      "SpObj_ElectricBoxGenerator"
+    ],
+    "multimaterial_con_cuerpo_nombrado": [
+      "SpObj_ElectricBoxGenerator"
+    ],
+    "nombre_cuerpo_coincide": [
+      "AssassinWindCutterFire",
+      "AssassinWindCutterIce",
+      "AssassinWindCutterThunder",
+      "Item_CookSet"
+    ],
+    "nombre_sensor_coincide": [
+      "AsbObj_BalloonEnvelopeBase_A_03",
+      "AsbObj_BalloonEnvelopeCandle_A_01",
+      "AsbObj_WoodSail_A_01",
+      "AsbObj_WoodSail_A_01_ForAttachment"
+    ],
+    "sensor_declarado": [
+      "AncientBall",
+      "Animal_Bear_A",
+      "Animal_Bear_B",
+      "Animal_Boar_A"
+    ],
+    "sensor_y_conjunto_coinciden": [
+      "AsbObj_BalloonEnvelopeBase_A_03",
+      "AsbObj_BalloonEnvelopeCandle_A_01",
+      "AsbObj_WoodSail_A_01",
+      "AsbObj_WoodSail_A_01_ForAttachment"
+    ],
+    "sin_coincidencia_literal": [
+      "BarrelBomb",
+      "BarrelBomb2",
+      "BarrelBomb3",
+      "BombFruit"
+    ],
+    "varias_partes": [
+      "DgnObj_ElectricCable",
+      "Enemy_Golem_Fire",
+      "Enemy_Golem_Fire_KeyCrystal",
+      "Enemy_Golem_Fort_A"
+    ]
+  },
+  "errores": [],
+  "materiales": 143,
+  "paquetes": 15049,
+  "partes": 290,
+  "perfiles": 282,
+  "referencias_ausentes": {}
+}

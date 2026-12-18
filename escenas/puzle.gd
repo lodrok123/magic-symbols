@@ -609,8 +609,8 @@ const ACCIONES: Dictionary = {
 const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
-	"pulsador": {"modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b"},      # 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
-	"compuerta": {"abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro", "caudal": "f", "tarda": "f"},
+	"pulsador": {"salida": "id", "eco": "b", "modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b"},      # 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
+	"compuerta": {"minimo": "f", "memoria": "b", "demora": "f", "abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro", "caudal": "f", "tarda": "f"},
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
 	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o"},
 	"barril": {"tam": "s:normal|pequeno"},
@@ -749,7 +749,7 @@ static var _logro_en: Dictionary = {}                    ## nombre -> fotograma 
 const TERMINO_CASILLA: String = "casilla"
 ## F1: condición `tener.<objeto>` = hay al menos uno en la bolsa (`Estado.cuenta`). Palabra reservada, como `flag`.
 const TERMINO_TENER: String = "tener"
-const ESTADOS_CASILLA: Array = ["mojada", "helada", "quemada", "electrificada", "segada", "agua", "roca", "escombro", "vapor"]
+const ESTADOS_CASILLA: Array = ["mojada", "helada", "quemada", "electrificada", "segada", "agua", "roca", "escombro", "vapor", "barro", "arcilla", "ascuas", "ventisca", "zarzas"]
 ## Piezas que ya pone la maqueta por letra: la casilla de la pieza tiene que llevar esa letra.
 const LETRA_MAQUETA: Dictionary = {"tinaja": "u", "totem": "i", "emisor": "e", "brasero": "T", "seto": "z"}
 ## Trampas de pared (5/11): van en una casilla de MURO y miran a una casilla de suelo.
@@ -5090,7 +5090,52 @@ func _helar(pz: Pieza, segundos: float) -> void:
 #  Conectar las reglas
 # ---------------------------------------------------------------------------------------------------------------------
 
+var _circuitos: Array = []
+
+
+func _montar_circuitos() -> void:
+	var grupos := {}
+	for pz: Pieza in _orden:
+		if not pz.nodo is Pulsador3D:
+			continue
+		if pz.p.get("eco", false):
+			pz.nodo.acepta_goblins = true
+			if mundo is Node and not mundo.has_node("AudicionSala"):
+				var oido := preload("res://enemigos/audicion_sala.gd").new()
+				oido.name = "AudicionSala"
+				mundo.add_child(oido)
+		if not pz.p.has("salida"):
+			continue
+		var destino := pieza(pz.p.salida)
+		if destino == null or not destino.nodo is Compuerta3D:
+			_avisar_pieza(pz, "salida necesita el id de una compuerta")
+			continue
+		if not grupos.has(destino):
+			grupos[destino] = {}
+		grupos[destino][pz.id] = pz.nodo
+	for destino: Pieza in grupos:
+		var botones: Dictionary = grupos[destino]
+		var minimo := float(destino.p.get("minimo", botones.size()))
+		if minimo < 1 or minimo > botones.size() or minimo != floorf(minimo):
+			_avisar_pieza(destino, "minimo debe ser un entero entre 1 y el número de pulsadores")
+			continue
+		var circuito := preload("res://objetos/mecanismos/logica_sala.gd").new(
+			botones.keys(), int(minimo), destino.p.get("memoria", false), destino.p.get("demora", 0.0))
+		var puerta := destino.nodo as Compuerta3D
+		for id in botones:
+			circuito.conectar(id, botones[id])
+		var aplicar := func(si: bool):
+			if si:
+				puerta.abrir()
+			else:
+				puerta.cerrar()
+		circuito.cambio.connect(aplicar)
+		aplicar.call(circuito.activo)
+		_circuitos.append(circuito)
+
+
 func _conectar() -> void:
+	_montar_circuitos()
 	for r in _reglas:
 		var rr: Dictionary = r
 		if String(rr["cuando_id"]) == ID_FLAG:
@@ -5347,6 +5392,8 @@ func _ejecutar(a: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	for circuito in _circuitos:
+		circuito.avanzar(delta)
 	_vigilar_reaparecer()
 	# Hielos puestos por una regla: caducan como los del hechizo (con el reloj de este nodo: va con la simulación y con las pruebas sin ventana).
 	for c in _hielos.keys():

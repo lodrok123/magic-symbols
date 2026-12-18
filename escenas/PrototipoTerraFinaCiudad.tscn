@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://escenas/prototipo_terra_fina_ciudad.gd" id="1_ciudad"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ribera"]
+seed = 718
+frequency = 0.18
+fractal_octaves = 3
+
+[node name="PrototipoTerraFinaCiudad" type="Node3D"]
+script = ExtResource("1_ciudad")
+nivel = "TerraFinaCiudad"
+usar_escena = false
+agua_fisica = true
+agua_corre = true
+fuego_nuevo = true
+kit = "pruebas"
+ribera_ruido = SubResource("FastNoiseLite_ribera")
+precalentar_al_inicio = false
+inclinacion_camara = 52.0
+zoom_camara = 15.0

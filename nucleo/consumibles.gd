@@ -112,7 +112,7 @@ func motivo_no(id: String) -> String:
 		if _vida() >= _vida_max() - 0.01:
 			return "Ya tienes la vida llena"
 		return ""
-	match id:
+	match Objetos.efecto(id).get("base",id):
 		"infusion_brezo":
 			if _vida() >= _vida_max() - 0.01:
 				return "Ya tienes la vida llena"
@@ -159,7 +159,7 @@ func usar(id: String) -> bool:
 		_rechazar(motivo)
 		return false
 	var ef: Dictionary = Objetos.efecto(id)
-	match ("pocion" if ef.has("cura") else id):       # todo lo que cura se bebe igual que la poción
+	match ("pocion" if ef.has("cura") else ef.get("base",id)):
 		"pocion":
 			# Beber lo hace el jugador (animación, 1,5 s, cura y gasta la poción al terminar). Si está ocupado (rodando, lanzando...) dice que no.
 			# La poción de siempre se llama sin argumentos (los jugadores de mentira de las pruebas no los tienen); la grande dice cuál es.

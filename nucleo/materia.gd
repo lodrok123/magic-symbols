@@ -18,7 +18,8 @@ const C_CONDUCE: float = 0.5    ## conductividad ≥ esto: conduce (rayo)
 const E_EMPUJA: float = 0.5     ## empuje ≥ esto: empuja
 const D_PESADA: float = 1.5     ## densidad ≥ esto, y sólido: golpea (la tierra; el hielo, 0,9, no)
 
-const MATERIALES: PackedStringArray = ["madera", "vegetal", "piedra", "metal", "cristal", "tela"]
+const Catalogo = preload("res://nucleo/materiales/catalogo.gd")
+const MATERIALES: PackedStringArray = Catalogo.IDS
 
 
 ## Normaliza una fuente a números. Una fuente nula da todo a cero (no reacciona con nada).
@@ -188,6 +189,8 @@ const REACCION_ELEMENTO: Dictionary = {
 ## «prende», «apaga», «moja», «aviva», «hiela», «escarcha», «chamusca», «astilla», «crece», «congela», «agita», «calienta», «agrieta», «desprende», «oxida», «conduce», «funde»,
 ## «brilla», «carga», «rompe», «pesa», «rigida», «ondea»; «» si no pasa nada. Un material desconocido no reacciona.
 static func reaccion(m: Dictionary, material: String, estado: Dictionary = {}) -> String:
+	if not Catalogo.DATOS.has(material):
+		return ""
 	var mojado: bool = bool(estado.get("mojado", false))
 	var ardiendo: bool = bool(estado.get("ardiendo", false))
 	var helado: bool = bool(estado.get("helado", false))
@@ -196,13 +199,15 @@ static func reaccion(m: Dictionary, material: String, estado: Dictionary = {}) -
 	if propia.has(material):
 		return String(propia[material])
 	match material:
+		"hielo":
+			return "funde" if calienta(m) else ""
 		"madera", "vegetal", "tela":
 			if ardiendo:
 				if moja(m) or enfria(m):
 					return "apaga"
 				return "aviva" if sopla(m) else ""
 			if calienta(m):
-				return "prende" if sano else ""
+				return "prende" if sano and Catalogo.DATOS[material].arde else ""
 			if material == "madera" and conduce(m):
 				return "chamusca" if not mojado else ""
 			if enfria(m):
@@ -223,7 +228,7 @@ static func reaccion(m: Dictionary, material: String, estado: Dictionary = {}) -
 				return "moja"
 			return "desprende" if golpea(m) else ""
 		"metal":
-			if conduce(m):
+			if conduce(m) and Catalogo.DATOS[material].conduce:
 				return "conduce"
 			if calienta(m):
 				return "calienta"

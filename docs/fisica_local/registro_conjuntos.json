@@ -1,0 +1,15 @@
+{
+  "conteos": {
+    "ambos": 449,
+    "constraint": 551,
+    "misma_entrada_chemical": 290,
+    "misma_entrada_constraint": 19,
+    "paquetes_con_marca": 604,
+    "quimica": 479
+  },
+  "errores": [],
+  "paquetes": 15049,
+  "rutas": 192,
+  "rutas_con_variantes": 0,
+  "variantes": 192
+}

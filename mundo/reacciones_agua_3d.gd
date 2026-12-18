@@ -55,7 +55,7 @@ static func aplicar(a: AccionElemental) -> void:
 			if a.duracion > 0.0:
 				abrir_caudal(c, a.cantidad, a.duracion)
 				return
-			var vol: float = a.cantidad if a.cantidad > 0.0 else VOL_AGUA_IMPACTO
+			var vol: float = a.cantidad if a.cantidad > 0.0 else VOL_AGUA_IMPACTO * a.factor_sintesis
 			Terreno3D.agua_sim.anadir(punto, vol, Terreno3D.casilla * 0.2)     # radio 0,35 → 0,2 casillas (el mínimo de la simulación es medio trocito)
 		"fuego":
 			# Primero funde el hielo del círculo; si no había, evapora (no las dos cosas con un mismo golpe).
@@ -63,7 +63,7 @@ static func aplicar(a: AccionElemental) -> void:
 			if fundidos > 0:
 				_efecto("vapor", punto)
 			else:
-				var vol_e: float = a.cantidad if a.cantidad > 0.0 else VOL_EVAPORA
+				var vol_e: float = a.cantidad if a.cantidad > 0.0 else VOL_EVAPORA * a.factor_sintesis
 				var quitado: float = Terreno3D.agua_sim.quitar(punto, vol_e, Terreno3D.casilla * 0.5)
 				if quitado > 0.00001 and Mundo3D.actual != null:
 					VaporMaterial.crear(Mundo3D.actual, punto, quitado, Terreno3D.agua_sim)
@@ -73,8 +73,9 @@ static func aplicar(a: AccionElemental) -> void:
 			# Hiela los trocitos CON AGUA del círculo, 20 s, y atrapa lo que está dentro (troncos, goblins).
 			# El dibujo del hielo crece desde el punto del impacto (Pipeline, 11.16): se avisa ANTES de helar.
 			_efecto("hielo_desde", punto)
-			if Terreno3D.agua_sim.helar(punto, radio_h, AguaSim3D.DURA_HIELO) > 0:
-				_efecto("hielo_formado", punto, radio_h, AguaSim3D.DURA_HIELO)
+			var segundos := AguaSim3D.DURA_HIELO * a.factor_sintesis
+			if Terreno3D.agua_sim.helar(punto, radio_h, segundos) > 0:
+				_efecto("hielo_formado", punto, radio_h, segundos)
 	_efecto("hielo_cambios", punto)
 	if a.elemento == "hielo":
 		# La maqueta heló la casilla ENTERA al impactar; la verdad es la simulación (≥ 5 de 9 trocitos): si no llega, se deshace.

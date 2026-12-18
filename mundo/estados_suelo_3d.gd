@@ -27,7 +27,12 @@ const SEGADA: String = "segada"
 const ESCOMBRO: String = "escombro"
 const VAPOR: String = "vapor"
 const PEGAJOSA: String = "pegajosa"          ## 11/11: el tarro de baba (FACTOR_VELOCIDAD)
-const TODOS: PackedStringArray = ["helada", "electrificada", "quemada", "mojada", "segada", "escombro", "vapor", "pegajosa"]   # 11/11: + pegajosa (el tarro de baba)
+const BARRO := "barro"
+const ARCILLA := "arcilla"
+const ASCUAS := "ascuas"
+const VENTISCA := "ventisca"
+const ZARZAS := "zarzas"
+const TODOS: PackedStringArray = ["helada", "electrificada", "quemada", "mojada", "segada", "escombro", "vapor", "pegajosa", "barro", "arcilla", "ascuas", "ventisca", "zarzas"]
 
 ## Cómo se llama cada estado en `Mundo3D.casilla_cambio(c, que)`, que habla de lo que pasó, no de cómo queda la casilla.
 const QUE: Dictionary = {"helada": "hielo", "electrificada": "rayo", "quemada": "fuego", "mojada": "mojado", "segada": "siega", "escombro": "tierra", "vapor": "nube", "pegajosa": "baba"}
@@ -37,9 +42,9 @@ const ESCOMBRO_S: float = 6.0
 const VAPOR_S: float = 4.0
 const PEGAJOSA_S: float = 6.0             ## 11/11: lo que dura el suelo pegajoso del tarro de baba. 7/12 (MS-205): se PINTA en el canal A de la imagen extra (mancha de baba del shader del suelo)
 ## B3: a qué velocidad anda quien pisa el estado (×; 1 = normal). El jugador y los enemigos lo leen con `factor_velocidad(celda)` cuando se enganchen.
-const FACTOR_VELOCIDAD: Dictionary = {"escombro": 0.7, "pegajosa": 0.4}      ## 11/11: la baba frena mucho más que el escombro, pero dura poco y no inmoviliza
+const FACTOR_VELOCIDAD: Dictionary = {"escombro": 0.7, "pegajosa": 0.4, "barro":0.55, "ventisca":0.65, "zarzas":0.45}
 ## B3: estados que un proyectil NO atraviesa (`bloquea_proyectil`). HechizoVivo lo consultará cuando se enganche.
-const BLOQUEA_PROYECTIL: PackedStringArray = ["escombro"]
+const BLOQUEA_PROYECTIL: PackedStringArray = ["escombro","arcilla"]
 
 ## Se emite SOLO cuando el estado cambia de verdad (poner lo que ya hay no avisa a nadie).
 signal cambio(c: Vector2i, estado: String, si: bool)
@@ -74,6 +79,20 @@ const TRANSICIONES: Array = [
 	# para que la helada siga siendo «ya helada: nada». Una casilla pegajosa Y mojada se lava en vez de helarse (la primera agua es el lavado); una pegajosa y quemada no suelta vapor.
 	{"accion": "agua", "con": "pegajosa", "sin": "helada", "quita": ["pegajosa"], "pone": ["mojada"], "efecto": "", "rotulo": "lavado"},
 	{"accion": "agua", "con": "helada", "sin": "", "quita": [], "pone": [], "efecto": ""},                     # ya helada: nada
+	{"accion":"agua","con":"ascuas","sin":"","quita":["ascuas"],"pone":["mojada","vapor"],"efecto":"vapor","rotulo":"vapor"},
+	{"accion":"agua","con_algun":["escombro","arcilla"],"con":"","sin":"quemada","quita":["escombro","arcilla"],"pone":["barro","mojada"],"efecto":"","rotulo":"barro","sustratos":["tierra","arena"]},
+	{"accion":"escombro","con":"mojada","sin":"helada","quita":["escombro","arcilla","zarzas"],"pone":["barro","mojada"],"efecto":"","rotulo":"barro","sustratos":["tierra","arena"]},
+	{"accion":"escombro","con_algun":["ascuas","arcilla","zarzas"],"con":"","sin":"helada","quita":["arcilla","ascuas","zarzas"],"pone":["escombro"],"efecto":"","rotulo":"escombro"},
+	{"accion":"sopla","con":"barro","sin":"helada","quita":["barro","mojada","electrificada"],"pone":[],"efecto":"","rotulo":"seca"},
+	{"accion":"calor","con":"barro","sin":"helada","quita":["barro","mojada","electrificada"],"pone":["arcilla"],"efecto":"","rotulo":"endurece"},
+	{"accion":"calor","con":"escombro","sin":"helada","quita":["escombro","mojada","electrificada"],"pone":["ascuas"],"efecto":"","rotulo":"incandescente"},
+	{"accion":"calor","con":"zarzas","sin":"helada","quita":["zarzas","mojada","electrificada"],"pone":["ascuas"],"efecto":"","rotulo":"incandescente"},
+	{"accion":"frio","con":"ascuas","sin":"","quita":["ascuas"],"pone":["escombro"],"efecto":"","rotulo":"enfria"},
+	{"accion":"frio","con":"vapor","sin":"helada","quita":["vapor"],"pone":["mojada"],"efecto":"","rotulo":"condensa"},
+	{"accion":"sopla","con":"ascuas","sin":"helada","quita":["ascuas"],"pone":["quemada"],"efecto":"","rotulo":"aviva"},
+	{"accion":"sopla","con":"helada","sin":"ventisca","quita":[],"pone":["ventisca"],"efecto":"","rotulo":"ventisca"},
+	{"accion":"brota","con":"barro","sin":"helada","quita":["barro"],"pone":["zarzas"],"efecto":"","rotulo":"zarzas"},
+	{"accion":"sopla","con":"zarzas","sin":"helada","quita":["zarzas"],"pone":[],"efecto":"","rotulo":"limpia"},
 	{"accion": "agua", "con": "mojada", "sin": "", "quita": ["mojada"], "pone": ["helada"], "efecto": ""},     # dos aguas hielan
 	{"accion": "agua", "con": "quemada", "sin": "", "quita": [], "pone": ["mojada", "vapor"], "efecto": "vapor", "rotulo": "vapor"},   # B3: el agua sobre lo quemado humea (la quemada se queda: eso lo decide su reloj)
 	{"accion": "agua", "con": "", "sin": "", "quita": [], "pone": ["mojada"], "efecto": ""},
@@ -136,7 +155,8 @@ const REACCION_MATERIAL: Dictionary = {
 
 ## 6/11 (R1, principio LEGIBLE y rendimiento): tope GLOBAL de casillas con cada estado. Al superarlo, `poner` retira antes la MÁS VIEJA (la que menos reloj le queda) y `avanzar` desaloja
 ## hasta `DESALOJO_POR_TICK` de las que sobren por tick, para que el suelo se limpie poco a poco y no a golpe. Un estado sin tope (quemada, segada) o una casilla sin reloj (permanente) no se desaloja.
-const MAX_CASILLAS_VIVAS: Dictionary = {"mojada": 60, "helada": 40, "escombro": 20, "vapor": 20, "electrificada": 30, "pegajosa": 20}
+# Un tarro de grado III ocupa las 29 casillas de un disco de radio tres.
+const MAX_CASILLAS_VIVAS: Dictionary = {"mojada": 60, "helada": 40, "escombro": 20, "vapor": 20, "electrificada": 30, "pegajosa": 29,"barro":24,"arcilla":24,"ascuas":16,"ventisca":16,"zarzas":16}
 const DESALOJO_POR_TICK: int = 1
 ## Casillas nuevas que puede prender/germinar la propagación del autómata de la maqueta en un tick (el resto espera al siguiente; nunca más de `MAX_ARDIENDO` encendidas a la vez).
 const PROPAGA_POR_TICK: int = 2
@@ -149,7 +169,7 @@ const PROPAGA_POR_TICK: int = 2
 ## 6/11 (bloque A5, decisión de Pablo): la ELECTRIFICADA pasa de 2 s a 6 s (con 2 s no daba tiempo a preparar nada encima) y la QUEMADA deja de ser permanente: caduca a los 8 s.
 ## OJO: el 3/11 Pablo había fijado electrificada 2 s; el 6 s NO es un error, es esta decisión posterior. La helada se queda en 20 s.
 ## 6/11 (bloque B3): escombro 6 s y vapor 4 s (`ESCOMBRO_S`, `VAPOR_S`).
-const DURA: Dictionary = {"helada": 20.0, "electrificada": 6.0, "quemada": 8.0, "mojada": 20.0, "segada": 0.0, "escombro": ESCOMBRO_S, "vapor": VAPOR_S, "pegajosa": PEGAJOSA_S}
+const DURA: Dictionary = {"helada": 20.0, "electrificada": 6.0, "quemada": 8.0, "mojada": 20.0, "segada": 0.0, "escombro": ESCOMBRO_S, "vapor": VAPOR_S, "pegajosa": PEGAJOSA_S,"barro":10.0,"arcilla":14.0,"ascuas":5.0,"ventisca":3.0,"zarzas":8.0}
 
 ## C1 (2/11, lote 3 cambio 1), la columna «al_caducar»: qué estado queda en la casilla cuando OTRO caduca (se quita el que caduca y se pone este; "" o sin fila = nada). Hoy solo hay una fila: lo que
 ## se hiela (una `helada` que caduca) se deshiela y deja la casilla MOJADA. C2 (3/11): ya se usa de verdad (`DURA["helada"]` = 20) y el `Lanzador3D` dejó su contador: oye `caducado` para soltar
@@ -286,10 +306,10 @@ func _desalojar_una(estado: String, salvo: Vector2i) -> bool:
 
 ## C2 (3/11): pone o RENUEVA el estado con la caducidad del reloj oficial (`DURA`), salvo que la casilla ya lo tenga SIN caducidad (lo mantiene otro: el canal electrificado del Bosque 1,
 ## el hielo permanente): ese no se acorta. Lo usan la descarga de un hechizo de rayo y el rayo sobre una casilla mojada. Devuelve true si el estado cambió (como `poner`).
-func mantener(c: Vector2i, estado: String) -> bool:
+func mantener(c: Vector2i, estado: String, factor := 1.0) -> bool:
 	if tiene(c, estado) and queda(c, estado) <= 0.0:
 		return false
-	return poner(c, estado, true)
+	return poner(c, estado, true, 1.0, float(DURA.get(estado,0)) * factor)
 
 
 ## Intensidad del estado en la casilla (0 si no lo tiene).
@@ -418,7 +438,7 @@ func _hielo_solo(dt: float) -> void:
 ## Aplica la acción («agua», «frio», «calor») a la casilla con la primera fila de `TRANSICIONES` que encaje.
 ## Devuelve {"cambio": bool, "efecto": String}. No pinta nada: el efecto es para quien dibuja.
 ## SOLO PARA SUELO (no agua): la «helada» que ponga es escarcha (ver `_escarcha`), no hielo que se pise.
-func aplicar(c: Vector2i, accion: String) -> Dictionary:
+func aplicar(c: Vector2i, accion: String, factor := 1.0) -> Dictionary:
 	var fila: Dictionary = fila_para(c, accion)
 	if not fila.is_empty():
 		var algo: bool = false
@@ -435,7 +455,7 @@ func aplicar(c: Vector2i, accion: String) -> Dictionary:
 			if String(e) == ESCOMBRO and String(fila.get("rotulo", "")) == "costra":
 				_costra[c] = true        # antes de `poner` (avisa por señal): quien dibuje el escombro ya sabe que es costra de magma
 			if bool(fila.get("mantiene", false)):
-				algo = mantener(c, String(e)) or algo      # B3: la descarga no acorta una electrificada que otro mantiene sin caducidad
+				algo = mantener(c, String(e), factor) or algo
 				continue
 			# B4: la arena bebe: lo mojado se seca `seca_x` veces más deprisa (DURA/2). Solo se pasa la duración si cambia; con 1 es la de siempre.
 			var dura: float = -1.0
@@ -443,6 +463,8 @@ func aplicar(c: Vector2i, accion: String) -> Dictionary:
 				var x: float = float(reaccion("agua", material_de(c), "seca_x", 1.0))
 				if not is_equal_approx(x, 1.0):
 					dura = float(DURA[MOJADA]) / maxf(x, 0.01)
+			if factor != 1.0:
+				dura = (float(DURA.get(e,0)) if dura < 0 else dura) * factor
 			algo = poner(c, String(e), true, 1.0, dura) or algo
 		if fila.has("material") and material_de(c) != String(fila["material"]):
 			poner_material(c, String(fila["material"]))     # R1: la naturaleza germina: la tierra pasa a ser hierba
@@ -463,6 +485,8 @@ func fila_para(c: Vector2i, accion: String) -> Dictionary:
 		var fila: Dictionary = f
 		if String(fila["accion"]) != accion:
 			continue
+		if fila.has("sustratos") and (material_de(c) not in fila["sustratos"] or es_costra(c)):
+			continue
 		if String(fila["con"]) != "" and not tiene(c, String(fila["con"])):
 			continue
 		if String(fila["sin"]) != "" and tiene(c, String(fila["sin"])):
@@ -478,6 +502,18 @@ func fila_para(c: Vector2i, accion: String) -> Dictionary:
 		# R1: la fila pide que el material de la casilla admita esa clave en la tabla (costra en agua, germina en tierra/arena).
 		if fila.has("clave_material") and not bool(reaccion(String(ELEMENTO_DE_ACCION.get(accion, "")), material_de(c), String(fila["clave_material"]), false)):
 			continue
+		# La previsión también ve la retirada de las capas incompatibles.
+		var retirar: Array = []
+		if HELADA in fila["pone"]:
+			retirar = [BARRO,ZARZAS,VENTISCA,ELECTRIFICADA]
+		elif HELADA in fila["quita"]:
+			retirar = [VENTISCA]
+		elif accion=="magma":
+			retirar = [BARRO,ZARZAS,ARCILLA]
+		for capa in retirar:
+			if tiene(c,capa) and capa not in fila["quita"]:
+				fila = fila.duplicate(true)
+				fila["quita"].append(capa)
 		return fila
 	return {}
 
@@ -495,9 +531,11 @@ func cambiaria(c: Vector2i, fila: Dictionary) -> bool:
 
 ## B3 · ¿hay escombro (o lo que haga de él) que frene a quien pisa esta casilla? Producto de `FACTOR_VELOCIDAD` de los estados que tiene; 1 = normal.
 ## Pendiente de engancharlo: `jugador_3d.gd` y `combate_3d.gd` (ver el informe).
-func factor_velocidad(c: Vector2i) -> float:
+func factor_velocidad(c: Vector2i, inmunidades: Array = []) -> float:
 	var f: float = 1.0
 	for estado in FACTOR_VELOCIDAD.keys():
+		if estado in inmunidades or (estado==ZARZAS and "raices" in inmunidades) or (estado==VENTISCA and "frio" in inmunidades):
+			continue
 		if tiene(c, String(estado)):
 			f *= float(FACTOR_VELOCIDAD[estado])
 	return f
@@ -514,6 +552,10 @@ func bloquea_proyectil(c: Vector2i) -> bool:
 ## B3 · ¿hay una nube de vapor en la casilla? (la deja el calor al secar; quien la use —la ceguera de los enemigos— la lee aquí)
 func hay_vapor(c: Vector2i) -> bool:
 	return tiene(c, VAPOR)
+
+
+func oculta_vision(c: Vector2i) -> bool:
+	return tiene(c,VAPOR) or tiene(c,VENTISCA)
 
 
 ## B4 · lo que la tabla `REACCION_MATERIAL` dice de `elemento` sobre `material` para la `clave`; `defecto` si no dice nada.
@@ -660,6 +702,23 @@ func textura() -> ImageTexture:
 				var col2: Color = _img.get_pixelv(p2)
 				col2[k2] = float(av[c])
 				_img.set_pixelv(p2, col2)
+		# Reutiliza las capas existentes de tierra, humedad, quemado y escarcha.
+		for estado in [BARRO, ARCILLA, ASCUAS, VENTISCA, ZARZAS]:
+			for celda: Vector2i in celdas(estado):
+				if not Rect2i(0,0,lado,lado).has_point(celda):
+					continue
+				var base := _img.get_pixelv(celda)
+				var extra := _img2.get_pixelv(celda)
+				match estado:
+					BARRO:
+						extra.r = 0.55
+						base.g = 1
+					ARCILLA: extra.r = 1
+					ASCUAS: base.r = 1
+					VENTISCA: base.b = 1
+					ZARZAS: extra.a = 0.8
+				_img.set_pixelv(celda,base)
+				_img2.set_pixelv(celda,extra)
 		if _tex == null:
 			_tex = ImageTexture.create_from_image(_img)
 			_tex2 = ImageTexture.create_from_image(_img2)

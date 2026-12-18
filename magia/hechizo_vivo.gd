@@ -2743,6 +2743,8 @@ func _sonar_impacto_vuelo(causa: String, en: Vector3 = Vector3.INF) -> void:
 	if seco or causa in ["retorno", "cruce"] or not is_instance_valid(lanz):
 		return
 	var sitio: Vector3 = en if en != Vector3.INF else _sitio_golpe if causa == "golpe" and _sitio_golpe != Vector3.INF else p
+	if causa in ["golpe", "muro", "suelo"]:
+		preload("res://enemigos/audicion_sala.gd").emitir(lanz, "hechizo", sitio, 3.5)
 	lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), sitio, self)
 
 

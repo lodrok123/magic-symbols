@@ -239,9 +239,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	for c in _roca:
-		Terreno3D.conductores.erase(c)
+		NexoRayo3D.poner_conductor(c, false, self)
 	for c in _puente:
-		Terreno3D.conductores.erase(c)
+		NexoRayo3D.poner_conductor(c, false, self)
 	if Mundo3D.actual != null and Mundo3D.actual.impacto.is_connected(_al_impacto):
 		Mundo3D.actual.impacto.disconnect(_al_impacto)
 
@@ -300,7 +300,7 @@ func tender_puente(c: Vector2i) -> bool:
 	_roca.erase(c)
 	_roca_con.erase(c)
 	_puente[c] = true
-	Terreno3D.conductores[c] = true
+	NexoRayo3D.poner_conductor(c, true, self)
 	_pixel(c)
 	Terreno3D.liberar_celda(c)
 	if _formas.has(c):
@@ -391,7 +391,7 @@ func _enfriar(c: Vector2i, via: String = VIA_AGUA) -> void:
 	_lava.erase(c)
 	_roca[c] = T_ENFRIAR
 	_roca_con[c] = via
-	Terreno3D.conductores[c] = true         # fase 3 del Pulso (C3): la lava no conduce, pero el BASALTO enfriado sí, mientras dura (PLAN_PULSO_RESONANTE §5)
+	NexoRayo3D.poner_conductor(c, true, self) # El basalto enfriado conduce.
 	_pixel(c)
 	Terreno3D.liberar_celda(c)
 	if _formas.has(c):
@@ -411,7 +411,7 @@ func _fundir(c: Vector2i) -> void:
 		encima.hundirse_en_lava()
 	_roca.erase(c)
 	_roca_con.erase(c)
-	Terreno3D.conductores.erase(c)          # vuelve a ser lava: deja de conducir
+	NexoRayo3D.poner_conductor(c, false, self)
 	_lava[c] = true
 	is_lit = true
 	_pixel(c)

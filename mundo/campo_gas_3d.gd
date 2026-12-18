@@ -7,6 +7,8 @@ var origen := Vector3.ZERO
 var concentracion := PackedFloat32Array()
 var bloqueada := PackedByteArray()
 var viento := Vector3(0.4, 1.8, 0)
+## Si existe, se consulta en el centro de cada celda activa en coordenadas del campo.
+var flujo_local: Callable
 var disipacion: float = 0.15
 var perdida: float = 0.0
 var inyectado: float = 0.0
@@ -82,12 +84,13 @@ func _avanzar(dt: float) -> void:
 				var valor: float = concentracion[i]
 				if valor <= 0.000001 or bloqueada[i] != 0: continue
 				var restante: float = valor
+				var aire: Vector3 = flujo_local.call(centro_celda(c)) if flujo_local.is_valid() else viento
 				for d in DIRECCIONES:
 					var vecino: Vector3i = c + d
 					if not dentro(vecino) or bloqueada[indice(vecino)] != 0: continue
 					var j: int = indice(vecino)
 					var difusion: float = maxf(0.0, valor - concentracion[j]) * dt * 0.65
-					var arrastre: float = maxf(0.0, viento.dot(Vector3(d))) * valor * dt / lado * 0.4
+					var arrastre: float = maxf(0.0, aire.dot(Vector3(d))) * valor * dt / lado * 0.4
 					var cantidad: float = minf(restante, difusion + arrastre)
 					siguiente[i] -= cantidad
 					siguiente[j] += cantidad
@@ -106,3 +109,30 @@ func total() -> float:
 	var suma: float = 0.0
 	for valor in concentracion: suma += valor
 	return suma
+
+
+func centro_celda(c: Vector3i) -> Vector3:
+	return origen + (Vector3(c) + Vector3.ONE * 0.5) * lado
+
+
+## Condensar solo la parte en contacto con el colector. Se conserva el resto.
+func recoger(zona: AABB, capacidad: float) -> float:
+	if capacidad <= 0 or not is_finite(capacidad):
+		return 0.0
+	var tomado := 0.0
+	for z in range(tam.z):
+		for y in range(tam.y):
+			for x in range(tam.x):
+				var c := Vector3i(x,y,z)
+				var i := indice(c)
+				if concentracion[i] <= 0 or not zona.has_point(centro_celda(c)):
+					continue
+				var antes := concentracion[i]
+				concentracion[i] = maxf(0, antes - (capacidad - tomado))
+				tomado += antes - concentracion[i]
+				if tomado >= capacidad:
+					version += 1
+					return tomado
+	if tomado > 0:
+		version += 1
+	return tomado

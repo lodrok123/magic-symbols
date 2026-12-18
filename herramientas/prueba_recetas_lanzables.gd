@@ -1,7 +1,6 @@
 extends SceneTree
 ## Verifica las doce mezclas acordadas con la API real de síntesis y mochila.
-## Los cinco resultados nuevos son fabricables; no se gastan al intentar lanzarlos
-## hasta implementar sus interacciones con el mundo.
+## Los tres resultados aún pendientes no se gastan al intentar lanzarlos.
 
 const MEZCLAS: Dictionary = {
 	"bulbo_luz": {"esporas_luminosas": 1, "resina": 1},
@@ -58,6 +57,7 @@ func _initialize() -> void:
 			if NUEVAS.has(id):
 				var ancla: String = Sintesis.ancla(id)
 				_ok(id + ": una sola base no basta", not bool(Sintesis.puede(id, {ancla: 1}, lugar)["ok"]))
+			if id in ["piedra_repique","ovillo_raices","semilla_imantada"]:
 				var mundo := Node3D.new()
 				var p: Lanzable3D = Lanzables.lanzar(mundo, null, null, id, Vector3.ZERO, Vector3.ONE)
 				_ok(id + ": lanzamiento pendiente sin gastar el objeto", p == null and e.cuenta(id) == 1 and Lanzables.motivo_no(id) == "Lanzamiento pendiente de implementar")

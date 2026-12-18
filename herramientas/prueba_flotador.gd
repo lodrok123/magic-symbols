@@ -167,6 +167,23 @@ func _densidades() -> void:
 	_ok("6 la caja asoma más que el tronco", asoma_caja > asoma_tronco + 0.2, "asoma caja %.3f · tronco %.3f u" % [asoma_caja, asoma_tronco])
 	_ok("7 la piedra se hunde hasta el fondo", piedra.global_position.y < piedra.tamano.y * 0.5 + 0.05 and not piedra.flota(), "y %.3f hundidas %d" % [piedra.global_position.y, piedra.hundidas])
 	_ok("7 el agua la frena (baja más despacio que en caída libre a 1,2 u: 4,9 u/s)", piedra_min_v > -4.0, "vel. mín. %.2f u/s" % piedra_min_v)
+	var agua_runa := preload("res://nucleo/water_rune.tres")
+	var fuego_runa := preload("res://nucleo/fire_rune.tres")
+	var masa_inicial := tronco.mass
+	var calado_inicial := tronco.columna_media
+	_ok("F01 previsión sin consumir agua", tronco.spell_reacts(agua_runa) and not tronco.spell_reacts(fuego_runa) and tronco.muestra.humedad == 0)
+	for i in range(3):
+		tronco.on_spell_hit(agua_runa)
+	_ok("F02 límite de absorción", not tronco.spell_reacts(agua_runa) and is_equal_approx(tronco.mass, masa_inicial * 1.35) and is_equal_approx(tronco.densidad, 0.945))
+	for i in range(240):
+		await physics_frame
+		a.paso(1.0 / 60.0)
+	_ok("F03 aumenta el calado real", tronco.flota() and tronco.columna_media > calado_inicial + 0.12, str(tronco.columna_media))
+	caja.on_spell_hit(agua_runa)
+	_ok("F04 caja hueca independiente", is_equal_approx(caja.densidad, 0.45 * 1.175) and piedra.muestra.humedad == 0)
+	tronco.on_spell_hit(fuego_runa)
+	tronco.on_spell_hit(fuego_runa)
+	_ok("F05 recuperar tara y densidad", is_equal_approx(tronco.mass, masa_inicial) and is_equal_approx(tronco.densidad, 0.7) and not tronco.spell_reacts(fuego_runa))
 	raiz.queue_free()
 
 

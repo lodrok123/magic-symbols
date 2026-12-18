@@ -1,0 +1,115 @@
+{
+  "acepta": {
+    "False": 3,
+    "True": 7
+  },
+  "arranque": {
+    "Default": 1,
+    "Default_engine__effect__PauseConfig": 17,
+    "Default_engine__system__PauseConfig": 127
+  },
+  "campos": {
+    "AcceptReverseRecorder=str": 10,
+    "ClearReverseRecordBufferOnThrow=False": 1,
+    "EnableReverseRecorderAdditional=True": 1,
+    "EnableReverseRecorderEstimate=True": 3,
+    "EnableReverseRecorderWeapon=True": 2,
+    "IsSetInitReverseRecorder=False": 1,
+    "IsSetReverseRecorderPosition=True": 6,
+    "ReverseRecorder=dict": 1,
+    "ReverseRecorderCameraRange=dict": 1,
+    "ReverseRecorderCursorSpeed=dict": 1,
+    "ReverseRecorderCursorSpeedGyro=dict": 1,
+    "ReverseRecorderPosition=dict": 6,
+    "ReverseRecorderTransStationary=True": 1,
+    "ReverseRecorderUseAttackParam=False": 11,
+    "StaticReverseRecorder=True": 1
+  },
+  "coincidencias": 604,
+  "detalles": {
+    "ReverseRecorder.Counter": 1,
+    "ReverseRecorderPosition.X": 6,
+    "ReverseRecorderPosition.Y": 6,
+    "ReverseRecorderPosition.Z": 6,
+    "visual.AttenuationOfSmoothingPath": 1,
+    "visual.FocusBaseColor": 1,
+    "visual.FocusBaseColorModel": 1,
+    "visual.FocusOutlineColor": 1,
+    "visual.FocusOutlineWidth": 1,
+    "visual.SmoothnessOfPath": 1,
+    "visual.StepLengthOfPath": 1
+  },
+  "errores": [],
+  "familias": {
+    "AI": 71,
+    "Actor": 16,
+    "BSA/ConditionContainer": 1,
+    "Camera": 1,
+    "Component/ActorPositionCalculatorParam": 6,
+    "Component/Blackboard": 1,
+    "Component/GeneralCounterRef": 1,
+    "Component/HiddenKorokGimmickParam": 1,
+    "Component/LifterParam": 1,
+    "Component/ShootableParam": 11,
+    "Component/SpecialPowerReceiverParam": 16,
+    "Game/BSA": 66
+  },
+  "nombres": {
+    "AcceptReverseRecorder": 10,
+    "AcceptReverseRecorderOnly": 13,
+    "AcceptReverseRecorderOnly_EnableEstimate": 2,
+    "ClearReverseRecordBufferOnThrow": 1,
+    "EnableReverseRecorderAdditional": 1,
+    "EnableReverseRecorderEffect": 46,
+    "EnableReverseRecorderEstimate": 5,
+    "EnableReverseRecorderWeapon": 2,
+    "EventTriggerSetReverseRecorderEffect": 46,
+    "ExecuteLimitReverseRecorderReturnSpeed": 1,
+    "ExecutePlayerReverseRecorder": 1,
+    "ExecuteSpecialPowerReverseRecorderExtension": 3,
+    "IsFinishReverseRecorderSequence": 1,
+    "IsRewindedByReverseRecorder": 1,
+    "IsSetInitReverseRecorder": 1,
+    "IsSetReverseRecorderPosition": 6,
+    "Obj_ReverseRecorder": 1,
+    "OneShotSetReverseRecorderEffect": 46,
+    "OneShotSpecialPowerReverseClearReverseRecordBuffer": 2,
+    "QueryActorSpecialPowerIsRewindingByReverseRecorder": 6,
+    "QueryPerceptionFilterConditionIsRewindingByReverseRecorder": 2,
+    "QuerySpecialPowerIsRewindingByReverseRecorder": 11,
+    "ReverseRecordReaction": 66,
+    "ReverseRecorder": 16,
+    "ReverseRecorderAdditionalBuffer": 1,
+    "ReverseRecorderCameraRange": 1,
+    "ReverseRecorderCursorSpeed": 1,
+    "ReverseRecorderCursorSpeedGyro": 1,
+    "ReverseRecorderFloatAdditionalBuffer": 1,
+    "ReverseRecorderIntAdditionalBuffer": 1,
+    "ReverseRecorderPosition": 6,
+    "ReverseRecorderTransStationary": 1,
+    "ReverseRecorderUseAttackParam": 11,
+    "StaticReverseRecorder": 1,
+    "game__bsa__ActionSeqProcClearRequestDontNoMoveForReverseRecorder": 1,
+    "game__bsa__ConditionIsRequestDontMoveForReverseRecorder": 1
+  },
+  "paquetes": 15049,
+  "pausas": {
+    "ReverseRecorder": {
+      "campos": {
+        "IsCalc=True": 3,
+        "IsDraw=True": 5
+      },
+      "columna": 6,
+      "total": 30
+    },
+    "ReverseRecorderPause": {
+      "campos": {
+        "IsPause=False": 20,
+        "IsPause=True": 34
+      },
+      "columna": 82,
+      "total": 1804
+    }
+  },
+  "rutas_unicas": 192
+}

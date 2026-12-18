@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/interiores_sumicio/Torre_2_Biblioteca.tscn" id="1"]
+
+[ext_resource type="Script" path="res://laboratorios/piloto_biblioteca.gd" id="2"]
+
+[node name="PilotoBiblioteca" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Biblioteca" parent="." instance=ExtResource("1")]
+
+[node name="Camara" type="Camera3D" parent="."]
+position = Vector3(0, 5.1, 8.85)
+rotation = Vector3(-0.451, 0, 0)
+fov = 58.0
+far = 18.0
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55,25,0)
+shadow_enabled = true
+light_energy = 0.95
+

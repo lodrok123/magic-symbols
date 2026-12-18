@@ -1,0 +1,47 @@
+MAGIC SYMBOLS   /   PRUEBAS DE QUÍMICA Y FÍSICA
+
+Windows x64. Extrae la carpeta completa en una ruta corta, por ejemplo
+C:\Pruebas. Abre INICIAR.cmd. El motor está incluido. No hace falta
+instalar Godot ni abrir el editor. La primera carga puede tardar.
+Elige 8 para empezar o 9 para incluir los dos recorridos del embarcadero.
+Espera al resumen. Cada prueba automática abre su propio proceso sin ventana.
+Las opciones 1 a 7 son jugables. Cierra la ventana para valorar cada sesión.
+
+RECORRIDO MANUAL
+
+1  Embarcadero. Sitúate a una casilla del cuenco y dispara fuego con flecha.
+   Retrocede y deja la nube entre el arquero y tú. Debe perderte de vista
+   y volver a disparar cuando se despeje. Una flecha ya disparada puede pasar.
+   Prueba a calentar otra vez el cuenco vacío y luego a recargarlo con agua.
+   Usa agua con flecha en la tinaja de la izquierda. Espera al llenado del
+   tramo siguiente. Prueba viento a favor y en contra de la balsa. Comprueba
+   la velocidad en la parte superior. Hiela el agua por delante de la balsa
+   y observa si reanuda el viaje al deshelarse. Abre el cofre con E al atracar.
+
+2  Puzles de agua. Usa las cifras de la fila superior para cambiar de sala.
+   Compara la balsa de Q12 con la del embarcadero. Q12 mantiene su velocidad
+   de diseño. R reinicia el laboratorio.
+
+3  Puzles de fuego. Comprueba si el fuego se transmite y cómo se apaga.
+4  Puzles de tierra. Comprueba los bloqueos y el movimiento de las piezas.
+5  Agua y vapor. Observa los bordes, la evaporación y la disipación.
+6  Elementos integrados. Repite una misma interacción en varios materiales.
+7  Mecanismos. Enfoca con 1, 2 y 3. Usa los botones, R para reiniciar y
+   0 para volver a la vista general.
+
+QUÉ GUARDAR
+
+Resultados contiene una carpeta por sesión, con resumen.txt y registros.
+Conserva el resumen y el .log de la prueba que falle. Anota el número del
+menú, qué hiciste y qué ocurrió. Para un fallo visual añade una captura.
+El perfil de pruebas está separado de tus partidas. No hace falta compartir
+la carpeta perfil. Los registros pueden incluir rutas locales de Windows.
+
+Los ensayos automáticos comprueban reglas y estados. En el primer recorrido
+se lanzan flechas sin gravedad y se aplican directamente el hielo y el
+impacto de viento. En el segundo se controla el nivel del agua y se simulan
+pasos de la balsa. Hay que comprobar a mano la puntería, la visibilidad de
+los efectos, el rendimiento gráfico y la dificultad.
+
+Desde CMD en esta carpeta también puedes ejecutar INICIAR.cmd rapida
+o INICIAR.cmd auto. El código de salida indica el número de pruebas fallidas.

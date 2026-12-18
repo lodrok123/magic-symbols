@@ -87,7 +87,7 @@ func _montar_ui() -> void:
 		estado.custom_minimum_size = Vector2(0, 50)
 		v.add_child(estado)
 		estados.append(estado)
-		var c: Node3D = conjuntos[i]
+		var c: Conjunto = conjuntos[i]
 		if i == 0:
 			_boton(v, "Soltar retención", func(): c.soltar())
 		elif i == 1:
@@ -96,6 +96,13 @@ func _montar_ui() -> void:
 		else:
 			_boton(v, "Carga izquierda: 0 → 3", func(): c.cargar_izquierda((c.carga_izquierda + 1) % 4))
 			_boton(v, "Carga derecha: 0 → 3", func(): c.cargar_derecha((c.carga_derecha + 1) % 4))
+			_boton(v, "Frenar / soltar balanza", func(): c.sistema.retenido = not c.sistema.retenido)
+			for lado in range(2):
+				var linea := HBoxContainer.new()
+				v.add_child(linea)
+				_boton(linea, "Material " + ("izq." if lado == 0 else "der."), c.cambiar_carga.bind(lado))
+				_boton(linea, "Mojar", c.humedecer_carga.bind(lado, true))
+				_boton(linea, "Secar", c.humedecer_carga.bind(lado, false))
 		_boton(v, "Reiniciar conjunto", func(): c.reiniciar())
 
 
@@ -114,7 +121,12 @@ func _process(_delta: float) -> void:
 	var c: Node3D = conjuntos[2]
 	estados[0].text = "Retención: %s · paso %s\nRecorrido: %.2f m" % ["sujeta" if a.sistema.retenido else "liberada", "abierto" if a.abierto else "cerrado", a.sistema.posicion]
 	estados[1].text = "Depósito %.0f %% · cubo %.0f %% · paso %s\nVálvula %s · desagüe %s" % [b.circuito.deposito / b.circuito.volumen_inicial * 100, b.circuito.receptor / b.circuito.capacidad_receptor * 100, "abierto" if b.abierto else "cerrado", "abierta" if b.circuito.valvula else "cerrada", "abierto" if b.circuito.desague else "cerrado"]
-	estados[2].text = "Cargas: %d / %d · %s\nDesnivel: %.2f m" % [c.carga_izquierda, c.carga_derecha, "marcas alineadas" if c.alineada else "fuera de marcas", 2.0 * c.sistema.posicion - c.sistema.recorrido]
+	var filas := PackedStringArray()
+	for lado in range(2):
+		var cantidad: int = c.carga_izquierda if lado == 0 else c.carga_derecha
+		filas.append("%s  %d × %s · %d %% · %.3f u" % ["I" if lado == 0 else "D", cantidad, c.lotes[lado].id, roundi(c.lotes[lado].humedad * 100), c.masa_carga(lado)])
+	filas.append("%s · Desnivel %.2f m" % ["Frenada" if c.sistema.retenido else ("Equilibrio" if c.alineada else "Sin equilibrar"), 2.0 * c.sistema.posicion - c.sistema.recorrido])
+	estados[2].text = "\n".join(filas)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

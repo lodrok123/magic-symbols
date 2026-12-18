@@ -1,0 +1,14 @@
+{
+  "SmallDungeon": {
+    "leidos": 387
+  },
+  "LargeDungeon": {
+    "leidos": 18
+  },
+  "MainField": {
+    "leidos": 75941
+  },
+  "MinusField": {
+    "leidos": 59804
+  }
+}

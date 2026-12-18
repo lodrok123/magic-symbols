@@ -38,7 +38,13 @@ const ESTELA_CADA_S: float = 0.3
 @export var con_malla: bool = true
 @export var color: Color = Color(0.55, 0.38, 0.22)
 ## Parte del alto bajo el agua en reposo (0-1). Más de 1 = se hunde.
-@export_range(0.1, 4.0, 0.05) var densidad: float = 0.7
+const Materiales = preload("res://nucleo/materiales/catalogo.gd")
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")
+var muestra := EstadoMaterial.new("madera")
+var _densidad_seca: float
+var _masa_seca: float
+var _acabado: StandardMaterial3D
+@export_range(0.1, 4.0, 0.05) var densidad: float = Materiales.DATOS.madera.densidad
 ## 0 = rebota mucho al caer, 1 = se asienta sin rebotar.
 @export_range(0.05, 1.5, 0.05) var amortiguacion: float = 0.5
 ## Cabeceo propio en agua quieta (u arriba y abajo en cada esquina). 0 = quieto.
@@ -70,8 +76,9 @@ static func crear(tipo: String) -> Flotador3D:
 			f.densidad = 0.45
 			f.color = Color(0.72, 0.55, 0.32)
 		"piedra":
+			f.muestra = EstadoMaterial.new("piedra")
 			f.tamano = Vector3(0.7, 0.6, 0.7)
-			f.densidad = 2.6
+			f.densidad = Materiales.DATOS.piedra.densidad
 			f.color = Color(0.5, 0.5, 0.53)
 			f.vaiven = 0.0
 		_:
@@ -82,7 +89,9 @@ static func crear(tipo: String) -> Flotador3D:
 
 func _ready() -> void:
 	add_to_group("flotador")           # Lanzador3D.atrapar lo encuentra aquí cuando el agua se hiela con él dentro
-	mass = 1.0
+	_masa_seca = mass
+	_densidad_seca = densidad
+	muestra.volumen = tamano.x * tamano.y * tamano.z
 	angular_damp = 1.2
 	linear_damp = 0.15
 	_fase = float(get_instance_id() % 1000) * 0.037
@@ -96,6 +105,7 @@ func _ready() -> void:
 		var b := BoxMesh.new()
 		b.size = tamano
 		var mat := StandardMaterial3D.new()
+		_acabado = mat
 		mat.albedo_color = color
 		b.material = mat
 		m.mesh = b
@@ -103,6 +113,24 @@ func _ready() -> void:
 	var hx: float = tamano.x * 0.5
 	var hz: float = tamano.z * 0.5
 	sondas = PackedVector3Array([Vector3(hx, 0, hz), Vector3(-hx, 0, hz), Vector3(hx, 0, -hz), Vector3(-hx, 0, -hz)])
+
+
+func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
+	return is_node_ready() and not freeze and muestra.prever(hechizo if hechizo != null else rune_data) in ["moja","seca"]
+
+
+func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
+	if not is_node_ready() or freeze:
+		return
+	if not muestra.ajustar_humedad(hechizo if hechizo != null else rune_data):
+		return
+	# Se conserva la calibración del cuerpo hueco y el volumen desplazado.
+	var factor := muestra.masa() / maxf(Materiales.masa(muestra.id, muestra.volumen), 0.000001)
+	densidad = _densidad_seca * factor
+	mass = _masa_seca * factor
+	sleeping = false
+	if _acabado != null:
+		_acabado.albedo_color = color.lerp(Color("2479bd"), muestra.humedad * 0.55)
 
 
 func _agua_actual() -> AguaSim3D:
