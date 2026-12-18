@@ -1741,11 +1741,15 @@ func _emitir_paso_haz(final: bool) -> void:
 ## `segundos` de este paso. Así una pieza de calor (sello de cera, hielo grueso…) sabe cuánto tiempo seguido la tiene el haz; una flecha nunca la llama. Lo que no lo tiene no cambia.
 func _calentar_tocados(segundos: float) -> void:
 	var estado: Dictionary = _haz_sost.get("estado", {})
-	var elemento: String = String((_haz_sost["hechizo"] as Hechizo).elemento)
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	var elemento: String = String(hz.elemento)
+	# 18/12/2026 (Pablo: «más ᛁ = más calor»): el haz ya no se alarga con las ᛁ; cada ᛁ de más multiplica el calor.
+	var calor: float = segundos * (1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0)))
 	for id in (estado.get("tocados", {}) as Dictionary).keys():
 		var obj: Object = instance_from_id(int(id))
-		if obj != null and is_instance_valid(obj) and obj.has_method("calentar"):
-			obj.call("calentar", segundos, elemento)
+		# Solo las piezas de calor: `calentar(segundos, elemento)`. Hay otras con `calentar()` sin argumentos (muro agrietado, blender) o con una casilla (coca), que no son esto.
+		if obj != null and is_instance_valid(obj) and obj.has_method("calentar") and obj.get_method_argument_count("calentar") == 2:
+			obj.call("calentar", calor, elemento)
 
 
 ## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.

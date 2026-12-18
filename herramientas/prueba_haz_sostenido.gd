@@ -210,7 +210,9 @@ func _escenario() -> void:
 	var por_s: float = (tinta_tras_lanzar - _tinta()) / 1.5
 	_ok("2 y a razón de ≈ 0,5 × el coste por segundo (%.2f/s, esperado %.2f)" % [por_s, coste * Hechizo.HAZ_SOSTENIDO_TINTA_S], absf(por_s - coste * Hechizo.HAZ_SOSTENIDO_TINTA_S) < coste * 0.2 + 0.2)
 	_ok("2 el brasero a 6 casillas sigue APAGADO aunque se sostenga (el haz ya no se alarga)", not b0.is_lit)
-	_ok("2 el brasero a 3 casillas, tocado, recibe CALOR mientras se sostiene (%.2f s)" % b_calor.calor, b_calor.calor > 1.0 and b_calor.calor < 1.8, "calor %.2f" % b_calor.calor)
+	# 18/12/2026 (Pablo: «más ᛁ = más calor»): la página es de dos ᛁ, así que ≈ 1,5 s sostenidos dan el doble de calor.
+	var mult_calor: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi((lanzador._haz_sost["hechizo"] as Hechizo).glifos_linea() - 1, 0)) if not lanzador._haz_sost.is_empty() else 2.0
+	_ok("2 el brasero a 3 casillas, tocado, recibe CALOR mientras se sostiene (%.2f, ×%.0f por las ᛁ)" % [b_calor.calor, mult_calor], b_calor.calor > 1.0 * mult_calor and b_calor.calor < 1.8 * mult_calor, "calor %.2f" % b_calor.calor)
 	_ok("2 y el calor lleva el elemento del haz («%s»)" % b_calor.elemento_calor, b_calor.elemento_calor == "fuego")
 	_ok("2 la jugadora no se movió mientras sostenía", jugador.position.distance_to(pos_antes) < 0.05, "%.3f" % jugador.position.distance_to(pos_antes))
 	_tecla(KEY_1, false)

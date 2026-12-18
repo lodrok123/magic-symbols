@@ -86,8 +86,12 @@ const VELOCIDAD_VIAJE_DEFECTO: float = 8.0
 ## proyectil largo: no hay haz. El ancho lo pone el dibujo (`HAZ_ANCHO`); el recorrido es de una casilla de ancho.
 ## 1/12/2026 (Pablo: «que el máximo de línea sea 6 m y esté dividido por 3»): el tope de 6 m se reparte en tres ᛁ iguales: 2 · 4 · 6 m. Antes 3 m + 1 m por ᛁ (3 · 4 · 5 · 6).
 ## Una 4.ª ᛁ ya no alarga (pendiente: quizá una curva que reparta el tope entre los 6 glifos de la página). 18/12: con el tope en 4, ya no alarga la 3.ª.
-const HAZ_ALCANCE_BASE: float = 2.0           ## CASILLAS con una sola ᛁ (10/12: el código siempre los usó como casillas, `HechizoVivo._materializar_haz` los multiplica por `Terreno3D.casilla`; los comentarios decían «m»)
-const HAZ_ALCANCE_POR_GLIFO: float = 2.0      ## casillas más por cada ᛁ sucesiva
+## 18/12/2026 (Pablo: «haz no debería sumar distancia»; «4 casillas, más ᛁ = más calor»): el haz mide SIEMPRE 4 casillas. Las ᛁ de más no lo alargan: multiplican el calor
+## del haz sostenido (`HAZ_CALOR_POR_GLIFO`, `Lanzador3D._calentar_tocados`). Para volver a 2 · 4: BASE 2 y POR_GLIFO 2.
+const HAZ_ALCANCE_BASE: float = 4.0           ## CASILLAS con una sola ᛁ (10/12: el código siempre los usó como casillas, `HechizoVivo._materializar_haz` los multiplica por `Terreno3D.casilla`; los comentarios decían «m»)
+const HAZ_ALCANCE_POR_GLIFO: float = 0.0      ## casillas más por cada ᛁ sucesiva (0 desde el 18/12/2026)
+## Calor del haz sostenido: cada ᛁ después de la 1.ª suma este factor (1 ᛁ = ×1, 2 ᛁ = ×2, 3 ᛁ = ×3): la cera se funde antes.
+static var HAZ_CALOR_POR_GLIFO: float = 1.0
 ## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»; «Sí, que caliente»): el haz es CORTO, 2 o 4 casillas (una ᛁ o dos; una 3.ª ya no alarga). Antes el tope era 6.
 const HAZ_ALCANCE_MAX: float = 4.0            ## casillas (≤ LIM_DISTANCIA): dos ᛁ = «haz de 4 casillas»
 ## 10/12/2026 · HAZ SOSTENIDO: si vuelves a pulsar y MANTIENES la tecla de su página mientras se ve, el haz sigue saliendo (a costa de tinta por segundo y de quedarte quieta).
@@ -447,7 +451,7 @@ static var MURO_POR_GEOMETRIA: bool = true
 ## 17/12/2026 (Pablo: «rebote suma una flecha»): cada ᛞ suma +1 casilla de vuelo a lo que viaja (flecha + rebote = tramos de 3; + rebote + rebote = 4). Con
 ## `HechizoVivo.REBOTE_RENUEVA_ALCANCE` cada tramo vuela eso entero. Tope: el de la flecha (Sigils, «flecha» → distancia_max tope 6).
 static var REBOTE_SUMA_FLECHA: bool = true
-const TOPE_VUELO_FLECHA: float = 6.0
+const TOPE_VUELO_FLECHA: float = 8.0      ## 18/12/2026: sube con el tope de la flecha (antes 6)
 ## 8/12/2026 (Pablo: «línea vertical + flecha = el muro nace delante y avanza»): con `true` (de serie) ᛁ vertical + ᛇ es el MISMO muro de `muro_geo` pero que recorre su ruta (`volumen_viaja`, el código de ᛜ + ᛇ), y la ruta de
 ## un muro que viaja se traza desde su cuerpo (no desde la mano). Con `false`, lo de antes: ᛁ vertical + ᛇ era un proyectil largo y sin muro. Para comparar contra lo de antes sin tocar código, se apaga con el argumento `--sin-muro-viaja`.
 static var MURO_VIAJA_CON_FLECHA: bool = not OS.get_cmdline_user_args().has("--sin-muro-viaja")
