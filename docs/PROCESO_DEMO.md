@@ -29,6 +29,7 @@ La herramienta no decide si la demo está lista. Estas puertas van antes y las c
 - El Godot del repo (`tools\Godot_v4.7.2-stable_win64.exe`) y sus **plantillas de exportación 4.7.2**. Se instalan una vez en el editor: *Editor > Gestionar plantillas de exportación > Descargar e instalar*.
 - **Los packs que no van en git**: Lost Cave, Pure Nature, Stylescape, Stylescape HD, Fantasy Environment, SH assets, texturas del curso y el foley de Sonniss (`audio/sn_*`). Sin ellos la build sale sin esas piezas, sin avisar. La herramienta lo comprueba carpeta a carpeta. Cada carpeta tiene su LEEME con cómo regenerarla.
 - Unos 40 GB libres en `E:`.
+- **El repo quieto mientras exporta** (unos 20 min). Ninguna otra sesión puede estar cambiando archivos del juego. El 18/12 la primera build salió rota: otra sesión cambió `fuego_toy.gd` y creó los scripts que usa en mitad de la exportación, y el `.pck` se llevó lo uno sin lo otro. Ahora la herramienta lo detecta y da BLOQUEO.
 
 ## 3. Qué hace `preparar_demo`
 
@@ -37,7 +38,9 @@ La herramienta no decide si la demo está lista. Estas puertas van antes y las c
    - El preset incluye los `.txt`, `.tsv` y `.json` que el juego lee (los mapas) y deja fuera `output/`, `docs/`, `tools/`, `Resultados/` y demás.
    - Marca la build con la característica `demo`: en ella no responde ninguna tecla de prueba en ningún nivel (`Repertoire.teclas_de_prueba`).
 3. **Prueba de humo.** Abre el menú y cada nivel de la ruta (leída de `Niveles.RUTA_DEMO`) en la build ya exportada, 40 s cada uno, y busca errores en su registro. Solo dice que carga; no dice que se juegue bien.
-4. **Empaqueta** `LEEME.txt` y `CREDITOS.txt` y, con `--zip`, el .zip para entregar.
+   - El menú se abre con `MagicSymbols.exe`. Los niveles, con el Godot del repo y el mismo `.pck` (`--main-pack`), porque el `.exe` release no deja elegir escena por la línea de comandos.
+   - Un script que no compila o que falta en el `.pck` es BLOQUEO, no aviso.
+4. **Empaqueta** `LEEME.txt` y `CREDITOS.txt` y, con `--zip`, el .zip para entregar. Si hay algún BLOQUEO, no hace el zip.
 
 ## 4. Después: la ronda de playtest
 

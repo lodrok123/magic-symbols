@@ -52,6 +52,8 @@ PACKS_FUERA_DE_GIT = {
 # Prueba de humo: segundos que se deja abierto cada nivel y textos del registro que cuentan como fallo.
 HUMO_SEGUNDOS = 40
 PATRONES_FALLO = ("SCRIPT ERROR", "ERROR:", "Failed loading resource", "Cannot open file", "Parse Error")
+# Estos no son un aviso: un script que no compila o que falta en el .pck rompe el juego (18/12: el menú no arrancaba y salía solo como aviso).
+PATRONES_SCRIPT_ROTO = ("Parse Error", "Compile Error", "Failed to load script")
 
 
 class Informe:
@@ -196,7 +198,38 @@ def exportar(inf, destino):
     errores = [l.strip() for l in open(registro, encoding="utf-8", errors="replace") if "ERROR" in l]
     if errores:
         inf.aviso("%d líneas ERROR al exportar (exportacion.log); la primera: %s" % (len(errores), errores[0][:160]))
+    # 18/12/2026: la primera build salió rota porque otra sesión cambió fuego_toy.gd y creó los scripts que usa MIENTRAS se exportaba: el .pck se llevó el
+    # fuego_toy nuevo sin sus scripts y el menú no compilaba. Si algo del juego cambió durante la exportación, la build no vale: hay que repetirla.
+    cambiados = cambiados_desde(t0)
+    if cambiados:
+        inf.bloqueo("%d archivos del juego cambiaron DURANTE la exportación (otra sesión trabajando): la build puede salir rota. Repite cuando nadie toque el repo. "
+                    "Primeros: %s" % (len(cambiados), ", ".join(cambiados[:5])))
     return exe
+
+
+# Lo que cuenta como «del juego» para ver si cambió durante la exportación (las carpetas que el preset excluye no cuentan).
+EXT_JUEGO = (".gd", ".tscn", ".tres", ".gdshader", ".res", ".scn", ".txt", ".json", ".glb", ".png", ".ogg", ".wav")
+CARPETAS_FUERA = {".git", ".godot", "output", "Resultados", "respaldos", "videos", "docs", "referencias", "pipeline", "pipeline_output",
+                  "tools", "export_templates", "_a_eliminar", "_to_delete", "playtest_logs"}
+
+
+def cambiados_desde(t0):
+    """Archivos del juego modificados después de `t0` (epoch), relativos al repo."""
+    fuera = []
+    for raiz, dirs, archivos in os.walk(REPO):
+        if raiz == REPO:
+            dirs[:] = [d for d in dirs if d not in CARPETAS_FUERA]
+        for a in archivos:
+            if a.startswith("PruebaCatComp"):
+                continue                         # escenas temporales de las pruebas de otras sesiones; el preset no las exporta
+            if a.endswith(EXT_JUEGO):
+                p = os.path.join(raiz, a)
+                try:
+                    if os.path.getmtime(p) > t0:
+                        fuera.append(os.path.relpath(p, REPO).replace("\\", "/"))
+                except OSError:
+                    pass
+    return sorted(fuera)
 
 
 def humo(inf, exe, destino):
@@ -205,12 +238,17 @@ def humo(inf, exe, destino):
     carpeta = os.path.join(destino, "humo")
     os.makedirs(carpeta, exist_ok=True)
     escenas = [("menu", "")] + [(n, e) for n, e in niveles_de_la_ruta() if e]
+    pck = os.path.join(destino, "MagicSymbols.pck")
     for nombre, escena in escenas:
         log = os.path.join(carpeta, nombre + ".log")
-        args = [exe, "--log-file", log, "--windowed", "--resolution", "1280x720"]
         if escena:
-            args.append(escena)
-        p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            # 18/12/2026: el .exe release NO deja abrir una escena por la línea de comandos («compiled without support for path overrides»). Los niveles se
+            # abren con el Godot del repo cargando el MISMO .pck exportado (`--main-pack`); el menú, con el .exe de verdad. Desde la carpeta de la build, para
+            # que no coja el project.godot del repo.
+            args = [GODOT, "--main-pack", pck, "--log-file", log, "--windowed", "--resolution", "1280x720", escena]
+        else:
+            args = [exe, "--log-file", log, "--windowed", "--resolution", "1280x720"]
+        p = subprocess.Popen(args, cwd=destino, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             p.wait(timeout=HUMO_SEGUNDOS)
             cerrado_solo = True
@@ -220,10 +258,14 @@ def humo(inf, exe, destino):
             cerrado_solo = False
         lineas = open(log, encoding="utf-8", errors="replace").read().splitlines() if os.path.isfile(log) else []
         fallos = [l for l in lineas if any(x in l for x in PATRONES_FALLO)]
+        de_script = [l for l in lineas if any(x in l for x in PATRONES_SCRIPT_ROTO)]
         if not lineas:
             inf.aviso("%s: no dejó registro" % nombre)
         elif cerrado_solo and p.returncode != 0:
             inf.bloqueo("%s: se cerró sola con código %s (humo/%s.log)" % (nombre, p.returncode, nombre))
+        elif de_script:
+            inf.bloqueo("%s: scripts que no compilan o no están en el .pck (%d líneas en humo/%s.log); la primera: %s"
+                        % (nombre, len(de_script), nombre, de_script[0][:140]))
         elif fallos:
             inf.aviso("%s: %d errores en humo/%s.log; el primero: %s" % (nombre, len(fallos), nombre, fallos[0][:140]))
         else:
@@ -255,7 +297,9 @@ def empaquetar(inf, destino, commit, con_zip):
     with open(os.path.join(destino, "LEEME.txt"), "w", encoding="utf-8") as f:
         f.write(LEEME.format(fecha=fecha, commit=commit, ruta=ruta))
     shutil.copyfile(CREDITOS, os.path.join(destino, "CREDITOS.txt"))
-    if con_zip:
+    if con_zip and inf.bloqueos:
+        inf.nota("--- No se comprime: hay %d bloqueos (una build con bloqueos no se entrega)" % inf.bloqueos)
+    elif con_zip:
         inf.nota("--- Comprimiendo (puede tardar)")
         base = destino.rstrip("\\/")
         excluir = {"humo", "exportacion.log", "informe.txt"}
