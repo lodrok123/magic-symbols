@@ -66,6 +66,7 @@ const ROTULO_SOBRECARGA: String = "¡Sobrecarga!"
 ## (mantener la tecla de la página para apuntar, soltar para lanzar). Si, MIENTRAS el haz se ve (`HAZ_DURA_S` + permanencia), se vuelve a pulsar y MANTENER esa misma tecla, el haz sigue saliendo en la misma
 ## dirección y se alarga hasta `HAZ_SOSTENIDO_MAX` casillas; soltar lo corta. Cuesta `HAZ_SOSTENIDO_TINTA_S` × el coste de la página por segundo, dura como mucho `HAZ_SOSTENIDO_MAX_S` s y la jugadora
 ## se queda quieta con la mano al frente (golpe, libro abierto o cualquier bloqueo lo cortan). Las casillas nuevas reciben el golpe del elemento UNA vez; las ya cubiertas no se repiten. La sobrecarga no cambia.
+## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»): con `HAZ_SOSTENIDO_CRECE` = 0 ya no se alarga; en cada paso CALIENTA lo que tocó (`_calentar_tocados`).
 const AVISO_HAZ_SIN_TINTA: String = "Sin tinta: el haz se corta"
 const MARGEN_PASO_HAZ_S: float = 0.15          ## s extra que se ve un paso intermedio del haz sostenido por encima de `HAZ_SOSTENIDO_PASO_S` (que no parpadee entre uno y el siguiente)
 const COLOR_ROTULO_SOBRECARGA: Color = Color(1.0, 0.82, 0.25)
@@ -693,6 +694,39 @@ func _ready() -> void:
 	cargar_paginas()      # Grimorio._ready ya las leyó, pero ANTES de la progresión: con otro libro los huecos no coincidían
 	if agua_con_fisica and mundo != null:
 		montar_agua_sim()
+	_precalentar_apuntado.call_deferred()
+
+
+## 18/12/2026 (tirón al apuntar, medir_apuntar_desglose.gd): la PRIMERA vez que se apunta en un nivel, `_crear_marcadores` costaba ~80 ms (Apuntado3D, la
+## previsión de reacciones, los discos y la imagen del cursor estrenándose). Se estrenan aquí, mientras carga el nivel: se crean y se quitan en el mismo
+## fotograma, sin llegar a verse ni a tocar el cursor (`_poner_cursor` no se llama). Tampoco deja nada en el registro de partida.
+func _precalentar_apuntado() -> void:
+	if mundo == null or not is_instance_valid(mundo) or not mundo.is_inside_tree() or modo_lanzar or not PRECALENTAR_APUNTADO:
+		return
+	var prep: Dictionary = _preparado
+	var cursor_antes: String = cursor_puesto
+	_preparado = {}
+	var clave_cursor: String = "%s|%s" % [Apuntado3D.color_de("", Color.WHITE).to_html(), false]
+	cursor_puesto = clave_cursor                  # que `_crear_marcadores` no cambie el cursor
+	_crear_marcadores(Color.WHITE)
+	if cursor_puesto != clave_cursor and cursor_antes == "" and DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(null)       # (si aun así lo cambió, se devuelve el del sistema)
+	cursor_puesto = cursor_antes
+	Sensacion3D.toro_carga()
+	for m in [_marca_origen, _marca_flecha, _marca_alcance, _marca_radio_minimo, _apuntado, _vista_reaccion]:
+		if m != null and is_instance_valid(m):
+			(m as Node3D).visible = false
+			(m as Node).queue_free()
+	_marca_origen = null
+	_marca_flecha = null
+	_marca_alcance = null
+	_marca_radio_minimo = null
+	_apuntado = null
+	_vista_reaccion = null
+	_preparado = prep
+
+## Interruptor del precalentado (las pruebas que cuentan nodos del mundo pueden apagarlo).
+static var PRECALENTAR_APUNTADO: bool = true
 
 
 ## Qué progresión toca (11.15): PROGRESION_FORZADA si no está vacía; si no, el `kit` del mundo (si lo tiene y no está vacío); si no,
@@ -1687,6 +1721,7 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 	if float(_haz_sost["t_paso"]) <= 0.0:
 		_haz_sost["t_paso"] = Hechizo.HAZ_SOSTENIDO_PASO_S
 		_emitir_paso_haz(false)
+		_calentar_tocados(Hechizo.HAZ_SOSTENIDO_PASO_S)
 	if float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S:
 		_terminar_haz_sostenido("tope")
 
@@ -1700,6 +1735,17 @@ func _emitir_paso_haz(final: bool) -> void:
 	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
 	if not paso.haz_resultado.is_empty():
 		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
+
+
+## 18/12/2026 · EL HAZ CALIENTA: cada cosa que el haz sostenido ya tocó (`tocados` del paso, ids de instancia) y tenga `calentar(segundos: float, elemento: String)` recibe los
+## `segundos` de este paso. Así una pieza de calor (sello de cera, hielo grueso…) sabe cuánto tiempo seguido la tiene el haz; una flecha nunca la llama. Lo que no lo tiene no cambia.
+func _calentar_tocados(segundos: float) -> void:
+	var estado: Dictionary = _haz_sost.get("estado", {})
+	var elemento: String = String((_haz_sost["hechizo"] as Hechizo).elemento)
+	for id in (estado.get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj.has_method("calentar"):
+			obj.call("calentar", segundos, elemento)
 
 
 ## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.

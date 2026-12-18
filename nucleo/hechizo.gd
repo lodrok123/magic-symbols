@@ -85,15 +85,18 @@ const VELOCIDAD_VIAJE_DEFECTO: float = 8.0
 ## sólidas y en barreras. Alcance: `HAZ_ALCANCE_BASE` m con una ᛁ y +`HAZ_ALCANCE_POR_GLIFO` por cada ᛁ sucesiva (X o Z da igual), tope `HAZ_ALCANCE_MAX`. Con barrera es un muro y con flecha un
 ## proyectil largo: no hay haz. El ancho lo pone el dibujo (`HAZ_ANCHO`); el recorrido es de una casilla de ancho.
 ## 1/12/2026 (Pablo: «que el máximo de línea sea 6 m y esté dividido por 3»): el tope de 6 m se reparte en tres ᛁ iguales: 2 · 4 · 6 m. Antes 3 m + 1 m por ᛁ (3 · 4 · 5 · 6).
-## Una 4.ª ᛁ ya no alarga (pendiente: quizá una curva que reparta el tope entre los 6 glifos de la página).
+## Una 4.ª ᛁ ya no alarga (pendiente: quizá una curva que reparta el tope entre los 6 glifos de la página). 18/12: con el tope en 4, ya no alarga la 3.ª.
 const HAZ_ALCANCE_BASE: float = 2.0           ## CASILLAS con una sola ᛁ (10/12: el código siempre los usó como casillas, `HechizoVivo._materializar_haz` los multiplica por `Terreno3D.casilla`; los comentarios decían «m»)
 const HAZ_ALCANCE_POR_GLIFO: float = 2.0      ## casillas más por cada ᛁ sucesiva
-const HAZ_ALCANCE_MAX: float = 6.0            ## casillas (≤ LIM_DISTANCIA): tres ᛁ = «haz de 6 casillas»
-## 10/12/2026 · HAZ SOSTENIDO (Pablo: «para darle más identidad a haz y diferenciarlo de flecha, con haz podrás sostener el hechizo para extenderlo»). Por qué usar haz y no flecha: la flecha
-## sale y se va; el haz, si vuelves a pulsar y MANTIENES la tecla de su página mientras se ve, sigue saliendo y se ALARGA (más lejos que ninguna ᛁ, a costa de tinta por segundo y de
-## quedarte quieta). Solo en el lanzamiento rápido (el mismo ámbito que la sobrecarga). Las reglas de `Lanzador3D._avanzar_haz_sostenido`; aquí los números (static var: las pruebas y el laboratorio los afinan).
-static var HAZ_SOSTENIDO_CRECE: float = 4.0         ## casillas/s que se alarga el haz mientras se sostiene
-static var HAZ_SOSTENIDO_MAX: float = 10.0          ## casillas: el largo pedido nunca pasa de aquí, vengan las ᛁ que vengan (las ᛁ solo fijan el largo de salida)
+## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»; «Sí, que caliente»): el haz es CORTO, 2 o 4 casillas (una ᛁ o dos; una 3.ª ya no alarga). Antes el tope era 6.
+const HAZ_ALCANCE_MAX: float = 4.0            ## casillas (≤ LIM_DISTANCIA): dos ᛁ = «haz de 4 casillas»
+## 10/12/2026 · HAZ SOSTENIDO: si vuelves a pulsar y MANTIENES la tecla de su página mientras se ve, el haz sigue saliendo (a costa de tinta por segundo y de quedarte quieta).
+## Solo en el lanzamiento rápido (el mismo ámbito que la sobrecarga). Las reglas de `Lanzador3D._avanzar_haz_sostenido`; aquí los números (static var: las pruebas y el laboratorio los afinan).
+## 18/12/2026 (decisión de Pablo, DIARIO): sostener YA NO ALARGA el haz (antes crecía 4 casillas/s hasta 10): lo mantiene con el largo de sus ᛁ y CALIENTA lo que toca. Cada paso
+## del sostén (`HAZ_SOSTENIDO_PASO_S`) llama a `calentar(segundos, elemento)` en cada cosa que el haz ya tocó y lo tenga (`Lanzador3D._calentar_tocados`): las piezas de calor
+## (sello de cera, hielo grueso…) acumulan ahí. Lo de antes vuelve con CRECE = 4 y MAX = 10.
+static var HAZ_SOSTENIDO_CRECE: float = 0.0         ## casillas/s que se alarga el haz mientras se sostiene (0 = no se alarga)
+static var HAZ_SOSTENIDO_MAX: float = 4.0           ## casillas: el largo pedido nunca pasa de aquí, vengan las ᛁ que vengan (las ᛁ solo fijan el largo de salida)
 static var HAZ_SOSTENIDO_TINTA_S: float = 0.5       ## fracción del coste de la página (sin sobrecarga) que se cobra por segundo sostenido
 static var HAZ_SOSTENIDO_MAX_S: float = 3.0         ## s de sostén como máximo; luego se corta
 static var HAZ_SOSTENIDO_PASO_S: float = 0.25       ## s entre un dibujo del haz y el siguiente (el VFX no se actualiza en sitio: cada paso lo vuelve a emitir con el largo nuevo)
