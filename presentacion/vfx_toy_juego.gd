@@ -383,6 +383,7 @@ static func _instancia(elemento: String) -> Node3D:
 			t.set("normal_arriba", TierraToy.NORMAL_ARRIBA_JUEGO)     # 12/11: con el sol casi vertical del juego las púas se veían oscuras contra la hierba (en el lab, no)
 		_:
 			t = FuegoToy.new()
+			(t as FuegoToy).bola_3d = elemento == "fuego"
 	t.set("casilla", Terreno3D.casilla)
 	return t
 
@@ -466,6 +467,8 @@ func _empezar_carga_apuntando() -> void:
 	var t: Node3D = _nuevo(elemento)
 	_colgar(t)
 	t.global_position = _pos_mano_lanzador()
+	if t is FuegoToy and (t as FuegoToy).bola_3d:
+		(t as FuegoToy).carga_bola_visible = h != null and h.proyectil and not h.haz
 	t.call("empezar_carga", CARGA_APUNTAR_S * maxf(Engine.time_scale, 0.05), _radio_carga(h))      # el apuntado va a cámara lenta: se llena en CARGA_APUNTAR_S reales
 	_carga = t
 	_carga_el = elemento
@@ -497,6 +500,8 @@ func _empezar_carga(elemento: String, pos: Vector3) -> void:
 	var t: Node3D = _nuevo(elemento)
 	_colgar(t)
 	t.global_position = pos
+	if t is FuegoToy and (t as FuegoToy).bola_3d:
+		(t as FuegoToy).carga_bola_visible = h != null and h.proyectil and not h.haz
 	t.call("empezar_carga", dur, r)
 	_carga = t
 	_carga_el = elemento
@@ -584,6 +589,8 @@ func _proyectil(ref: WeakRef) -> void:
 		if _con_luz.size() > 64:
 			_con_luz.clear()
 		_con_luz[lin] = true
+	if t is FuegoToy:
+		(t as FuegoToy).rapidez_bola(hv.v.length())
 	_sigue.append({"toy": weakref(t), "hv": weakref(hv), "ruta": [], "t": 0.0})
 	hv.terminado.connect(_al_terminar.bind(weakref(t)), CONNECT_ONE_SHOT)
 	hv.rebotado.connect(_al_rebotar.bind(weakref(t)))
@@ -621,6 +628,8 @@ func _orientar_tras_rebote(t: Node3D) -> void:
 			var hv: HechizoVivo = (s["hv"] as WeakRef).get_ref() as HechizoVivo
 			if hv != null and is_instance_valid(hv):
 				_orientar(t, hv.v)
+				if t is FuegoToy:
+					(t as FuegoToy).rapidez_bola(hv.v.length())
 
 
 ## El HechizoVivo desaparece sin haber dicho `terminado` (cambio de nivel, lo libera una prueba): el toy se apaga donde esté.
@@ -653,6 +662,8 @@ func _process(delta: float) -> void:
 			if hv.activo:
 				t.global_position = hv.global_position
 				_orientar(t, hv.v)
+				if t is FuegoToy:
+					(t as FuegoToy).rapidez_bola(hv.v.length())
 				if hv._radio_u < hv._radio_pleno_u and hv._radio_pleno_u > 0.0:
 					t.scale = Vector3.ONE * clampf(hv._radio_u / hv._radio_pleno_u, 0.05, 1.0)      # `crece`: nace pequeño y llega a su tamaño en vuelo
 				else:

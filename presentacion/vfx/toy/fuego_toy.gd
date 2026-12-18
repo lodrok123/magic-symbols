@@ -6,7 +6,7 @@ extends EfectoToy
 ## PilarFuegoToy, BarreraFuegoToy, que no se tocan). Â«La lÃ³gica decide, el VFX representaÂ»: `desde_hechizo(h)` lee `Hechizo` y rellena figura y tamaÃ±os; despuÃ©s da igual
 ## cÃ³mo cambien los ejes, la geometrÃ­a sale sola (setters + `reconstruir()`).
 ##   BOLA     billboard de radio mÃ¡x(x, z) y alto y (elipsoide: el quad y su gradiente se estiran en Y), cabeza; con `viaja`: cola, jirones y estelas (proyectil).
-##   MURO     banda de 2Â·x de largo, y de alto y 2Â·z de grueso. La textura de lenguas se repite UNA vez cada ~2,9 m de contorno (lo medido en el muro validado): alargar no la estira.
+##   MURO     Llamas volumétricas instanciadas según ancho, altura y fondo.
 ##   PILAR    cilindro abierto de radio x (y z si es distinto: secciÃ³n elÃ­ptica) y altura y.
 ##   BARRERA  elipsoide de semiejes x, y, z con el shader de la barrera (dos pasadas), la mitad de abajo hundida en el suelo como la validada.
 ## Origen: la bola, en su CENTRO; muro, pilar y barrera, en el suelo y centrados. Un muro se alarga por su X local (gira el nodo para ponerlo de lado).
@@ -32,21 +32,6 @@ const SH_HAZ: String = "res://presentacion/vfx/toy/haz_toy.gdshader"
 ## PILAR (base irregular): altura máxima (m) a la que sube el borde de contacto con el suelo y cuánto se desdibuja el charco de luz.
 const PILAR_BASE_M: float = 0.45
 const PILAR_IRREG_CHARCO: float = 0.28
-## MURO = CORTINA DENSA (17/11, Pablo, con un vídeo de muros de fuego entre columnas): el muro ya no es una red calada de lenguas (se veía a través) sino un cuerpo lleno que solo se
-## rompe en lenguas arriba, con vetas verticales. Mismos mandos que el pilar de una lengua.
-const MURO_RELLENO: float = 0.68         ## `desfase` (0,45 era la red calada de antes)
-const MURO_EROSION: float = 1.3          ## `fuerza_grad`
-const MURO_EROSION_POT: float = 2.0      ## `pot_grad`: la erosión, arriba
-const MURO_ESTIRA: float = 0.7           ## repeticiones verticales de la textura (< 1 = vetas más largas)
-const MURO_CALOR: float = -0.28          ## compensa en la rampa el relleno de más: sin amarillo
-const MURO_BASE_M: float = 0.3           ## altura máx. (m) a la que sube el contacto con el suelo según el ruido: con el cuerpo lleno, el corte recto de la base se notaba
-const MURO_ANILLOS: int = 28             ## anillos de la banda (antes 14): con el cuerpo lleno se veían los pliegues entre anillos como rayas horizontales
-## 17/11 tarde (Pablo, con captura del lab: «más recto y con ruido en su contorno y aumenta la velocidad de las llamas»): el muro se estrechaba al 78 % arriba y, con la cámara del juego,
-## se leía como un trapecio de lados limpios.
-const MURO_AFILA: float = 0.96           ## ancho arriba / ancho abajo de la banda (0,78 antes): casi a plomo
-const MURO_AFILA_IN: float = 0.92        ## ídem la banda interior (0,7 antes)
-const MURO_RUIDO_CONTORNO: float = 0.24  ## m que el ruido saca y mete la silueta (`amplitud_vert`; 0,16 antes)
-const MURO_VELOCIDAD: float = 1.6        ## × la velocidad de las llamas del muro
 ## 17/11 noche (Pablo: «tiene contornos muy definidos, habría que darle ruido al contorno de la forma»): × el desplazamiento de vértices de las capas del pilar (la silueta entra y sale más).
 const PILAR_RUIDO_CONTORNO: float = 1.8
 const PILAR_VELOCIDAD: float = 1.6       ## × la velocidad de las llamas del pilar
@@ -428,6 +413,8 @@ func empezar_carga(duracion: float, tam_final: Variant = null) -> void:
 	_rango_pleno = _luz.omni_range if _luz != null else 4.5
 	_flash_luz = 0.0
 	_est = EstadoCarga.CARGANDO
+	_cometa = 0.0
+	_actualizar_bola(0.0)
 	_pop = false
 	if _cuerpo != null:
 		_cuerpo.visible = carga_bola_visible          # sin bola durante la carga: solo el brillo y las chispas de la mano (la luz de la bola sÃ­ sube)
@@ -574,7 +561,29 @@ func _avanzar_carga(delta: float) -> void:
 				get_tree().create_timer(0.85).timeout.connect(queue_free)      # deja morir las chispas de la estela, que quedan en el mundo
 
 
+## El juego activa la versión 3D. La ruta anterior permite comparar ambas en el laboratorio.
+var bola_3d: bool = false
+var _rapidez_bola := 0.0
+var _cometa := 0.0
+var _apertura := 1.0
+
+func rapidez_bola(unidades_s: float) -> void:
+	_rapidez_bola = maxf(0.0, unidades_s)
+
+func _actualizar_bola(delta: float) -> void:
+	if not bola_3d or figura != Figura.BOLA or not _listo:
+		return
+	var objetivo := smoothstep(1.0, 7.0, _rapidez_bola) if proyectil else 0.0
+	_cometa = lerpf(_cometa, objetivo, 1.0-exp(-19.0*delta))
+	_apertura = 0.0 if _est == EstadoCarga.CARGANDO else move_toward(_apertura, 1.0, 6.0*delta)
+	var rebote := 1.0 if _cola_t < 0.0 else lerpf(0.25, 1.0, smoothstep(0.0,T_COLA_REBOTE,_cola_t))
+	for mat in _mats:
+		if mat.shader == preload("res://presentacion/vfx/toy/bola_pintada.gdshader"):
+			mat.set_shader_parameter("apertura", _apertura)
+			mat.set_shader_parameter("cometa", _cometa*rebote)
+
 func _process(delta: float) -> void:
+	_actualizar_bola(delta)
 	super._process(delta)
 	_avanzar_carga(delta)
 	_avanzar_destello(delta)
@@ -810,7 +819,7 @@ static func describir(h: Hechizo, casilla_m: float = 2.3) -> Dictionary:
 	elif vuela:
 		fig = Figura.BOLA
 	elif h.solidez > 0.0 or h.muro_geo:       # 27/11 (experimental: muro por geometría): el muro de fuego (solidez 0) se dibuja como el de una barrera
-		fig = Figura.MURO if alargado else Figura.BARRERA
+		fig = Figura.MURO if alargado or (h.muro_geo and h.elemento == "fuego") else Figura.BARRERA
 	elif nombre == "alto":
 		fig = Figura.PILAR
 	elif alargado:
@@ -822,7 +831,7 @@ static func describir(h: Hechizo, casilla_m: float = 2.3) -> Dictionary:
 	var x: float = s.x
 	var z: float = s.z
 	var giro: float = 0.0
-	if fig == Figura.MURO and s.z > s.x:
+	if fig == Figura.MURO and s.z > s.x and not (h.muro_geo and h.elemento == "fuego"):
 		x = s.z                      # el muro se alarga por su X: se gira 90Â° si lo largo es el fondo
 		z = s.x
 		giro = PI * 0.5
@@ -921,6 +930,21 @@ func _bola(c: Node3D, luz: OmniLight3D) -> void:
 	var k: float = r / REF_BOLA.x
 	var ky: float = 1.0 if viaja else clampf(semieje_y / r, 0.25, 4.0)
 	_halo(c, "Halo", Vector2(2.0 * k, 2.0 * k * ky), Vector3(0, 0.05 * k, 0), 0.3, 3.0, 2, Color(1.0, 0.28, 0.06))
+	if bola_3d:
+		preload("res://presentacion/vfx/toy/bola_pintada.gd").montar(c,r,ky)
+	else:
+		_bola_anterior(c, k, ky)
+	_frente_bola(c, k)
+	# 25/11/2026 (Pablo: «no me gusta la bola de fuego»): los trocitos median 0,2 m fijos y van pegados a la bola (local_coords). Con la bola del juego (r 0,12, 0,24 m de ancho) eran
+	# tan grandes como ella y en vuelo iban ENCIMA como un disco amarillo pálido. Ahora: solo con la bola quieta (en vuelo ya está la estela) y a escala de la bola.
+	if not viaja and not bola_3d:
+		_trocitos(c, _cant(2.0, k, 1, 6), Vector3(0.1, 0.05, 0.1) * k, Vector3(0, 0.55 * k * ky, 0), k, 0.2 * minf(k, 1.0))
+	_particulas(c, "Chispas", _cant(8.0, k, 4, 24), 1.3, 0.07 * k, Vector3(0.2, 0.15 * ky, 0.2) * k, Vector2(0.3, 0.8) * k, Vector3(0, 1, 0), 40.0, Vector3(0, 0.35 * k, 0),
+		[Color(1.0, 0.8, 0.4, 0.0), Color(1.0, 0.62, 0.22, 1.0), Color(1.0, 0.55, 0.15, 0.0)], "chispas", Vector3.ZERO, r * 2.0 + 4.0)
+	_ajustar_luz(luz, Vector3.ZERO, 1.1, 4.5)
+
+
+func _bola_anterior(c: Node3D, k: float, ky: float) -> void:
 	var q: QuadMesh = QuadMesh.new()
 	q.size = Vector2(2.4 * k, 2.4 * k)
 	var mi: MeshInstance3D = MeshInstance3D.new()
@@ -933,7 +957,10 @@ func _bola(c: Node3D, luz: OmniLight3D) -> void:
 	mi.scale = Vector3(1.0, ky, 1.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	c.add_child(mi)
-	# frente: cabeza, halo brillante y destello de 4 puntas (solo en vuelo)
+
+
+## Frente naranja y partículas del disparo del 16/12, comunes a ambos cuerpos.
+func _frente_bola(c: Node3D, k: float) -> void:
 	var fr: Node3D = Node3D.new()
 	fr.name = "Frente"
 	c.add_child(fr)
@@ -970,14 +997,6 @@ func _bola(c: Node3D, luz: OmniLight3D) -> void:
 	fr.add_child(flare)
 	_avance_cabeza = -0.12 * k
 	_vuelo(c, k)
-	# 25/11/2026 (Pablo: «no me gusta la bola de fuego»): los trocitos median 0,2 m fijos y van pegados a la bola (local_coords). Con la bola del juego (r 0,12, 0,24 m de ancho) eran
-	# tan grandes como ella y en vuelo iban ENCIMA como un disco amarillo pálido. Ahora: solo con la bola quieta (en vuelo ya está la estela) y a escala de la bola.
-	if not viaja:
-		_trocitos(c, _cant(2.0, k, 1, 6), Vector3(0.1, 0.05, 0.1) * k, Vector3(0, 0.55 * k * ky, 0), k, 0.2 * minf(k, 1.0))
-	_particulas(c, "Chispas", _cant(8.0, k, 4, 24), 1.3, 0.07 * k, Vector3(0.2, 0.15 * ky, 0.2) * k, Vector2(0.3, 0.8) * k, Vector3(0, 1, 0), 40.0, Vector3(0, 0.35 * k, 0),
-		[Color(1.0, 0.8, 0.4, 0.0), Color(1.0, 0.62, 0.22, 1.0), Color(1.0, 0.55, 0.15, 0.0)], "chispas", Vector3.ZERO, r * 2.0 + 4.0)
-	_ajustar_luz(luz, Vector3.ZERO, 1.1, 4.5)
-
 
 ## Jirones de llama y chispas con estela larga y fina: solo emiten con `proyectil` (grupo Â«vueloÂ»); quedan en el mundo.
 func _vuelo(c: Node3D, k: float) -> void:
@@ -1045,7 +1064,7 @@ func _muro(c: Node3D, luz: OmniLight3D) -> void:
 	var fb: float = clampf(b / REF_MURO.z, 0.5, 3.0)
 	_halo(c, "Charco", Vector2(7.6 * fl, 2.4 * fb), Vector3(0, 0.04, 0), 0.5, 1.6, 0, Color(1.0, 0.28, 0.06), {"latido": 0.05})
 	_halo(c, "Resplandor", Vector2(7.2 * fl, 2.2 * fa), Vector3(0, 0.55 * fa, 0), 0.22, 2.6, 2, Color(1.0, 0.28, 0.06))
-	# banda exterior: el contorno es una superelipse de 2a Ã— 2b; las repeticiones de la textura se cuentan por METROS de contorno (no se estira al alargar)
+
 	if MURO_GRIETAS:
 		var largo_g: float = 2.0 * a + 2.0 * MURO_GRIETAS_MARGEN_M
 		var ancho_g: float = 2.0 * (b + MURO_GRIETAS_LADO_M + MURO_GRIETAS_MARGEN_M)
@@ -1074,24 +1093,7 @@ func _muro(c: Node3D, luz: OmniLight3D) -> void:
 		c.add_child(hf)
 		hf.call("montar", clampi(int(round(MURO_HUMO_POR_M * 2.0 * a)), 8, 36), {"claro": PILAR_HUMO_CLARO, "sombra": PILAR_HUMO_SOMBRA, "viejo": PILAR_HUMO_VIEJO,
 			"tam_ini": MURO_HUMO_TAM.x * alto, "tam_fin": MURO_HUMO_TAM.y * alto, "vida": PILAR_HUMO_VIDA_S, "deriva": Vector3(0, 0.7, 0), "mundo": true})
-	var seg: int = FuegoToyMallas.segmentos(FuegoToyMallas.largo_contorno(a, b, 6.0))
-	var banda: ArrayMesh = FuegoToyMallas.banda(a, b, 6.0, FuegoToyMallas.perfil_muro(alto, MURO_AFILA, MURO_ANILLOS), seg)
-	var m: Array = FuegoToyMallas.M_MURO
-	var largo: float = FuegoToyMallas.largo_contorno(a, b, 6.0)
-	_fuego(c, "Banda", banda, Vector3.ZERO, {"repeticion": Vector2(FuegoToyMallas.repeticiones_u(largo, m[0]), MURO_ESTIRA * alto / float(m[1])),
-		"rep_ruido": Vector2(FuegoToyMallas.repeticiones_u(largo, m[2]), alto / float(m[3])), "calor_extra": MURO_CALOR, "semilla": 0.05, "velocidad": 1.0 * MURO_VELOCIDAD, "umbral": 0.27, "desfase": MURO_RELLENO, "pot_grad": MURO_EROSION_POT,
-		"fuerza_grad": MURO_EROSION, "amplitud_vert": MURO_RUIDO_CONTORNO * clampf(b / REF_MURO.z, 0.5, 2.0), "base_irreg": clampf(MURO_BASE_M / alto, 0.03, 0.3), "semilargo": a if MURO_INICIO_FINAL else 0.0}, 0)
-	var ai: float = a * 0.957
-	var bi: float = b * 0.4
-	var hi: float = alto * 0.7
-	var largo_i: float = FuegoToyMallas.largo_contorno(ai, bi, 6.0)
-	var mi_: Array = FuegoToyMallas.M_MURO_IN
-	var banda_in: ArrayMesh = FuegoToyMallas.banda(ai, bi, 6.0, FuegoToyMallas.perfil_muro(hi, MURO_AFILA_IN, MURO_ANILLOS), FuegoToyMallas.segmentos(largo_i))
-	_fuego(c, "Interior", banda_in, Vector3.ZERO, {"repeticion": Vector2(FuegoToyMallas.repeticiones_u(largo_i, mi_[0]), MURO_ESTIRA * hi / float(mi_[1])),
-		"rep_ruido": Vector2(FuegoToyMallas.repeticiones_u(largo_i, mi_[2]), hi / float(mi_[3])), "semilla": 0.4, "velocidad": 1.5 * MURO_VELOCIDAD, "umbral": 0.27, "desfase": MURO_RELLENO, "pot_grad": MURO_EROSION_POT,
-		"fuerza_grad": MURO_EROSION, "calor_extra": 0.3 + MURO_CALOR, "semilargo": ai if MURO_INICIO_FINAL else 0.0, "brillo": 1.1, "amplitud_vert": MURO_RUIDO_CONTORNO * clampf(b / REF_MURO.z, 0.5, 2.0)}, 1)
-	_laminas_vbb(c, "Lenguas", FuegoToyMallas.laminas_muro(a, b, alto), FuegoToyMallas.M_MURO, {"calor_extra": MURO_CALOR, "semilla": 0.05, "velocidad": 1.0 * MURO_VELOCIDAD, "umbral": 0.27, "desfase": MURO_RELLENO, "pot_grad": MURO_EROSION_POT, "fuerza_grad": MURO_EROSION,
-			"amplitud_vert": MURO_RUIDO_CONTORNO * clampf(b / REF_MURO.z, 0.5, 2.0), "afila": MURO_AFILA, "usa_normal": 1.0, "el_min": 0.9})
+	preload("res://presentacion/vfx/toy/muro_llamas.gd").montar(c, a, alto, b)
 	var vv: float = clampf(fa, 0.5, 2.5)
 	_trocitos(c, _cant(3.0, fl, 1, 10), Vector3(a * 0.87, 0.05, b * 0.5), Vector3(0, 0.667 * alto, 0), vv)
 	_particulas(c, "Chispas", _cant(14.0, fl, 5, 60), 1.4, 0.07, Vector3(a * 0.93, 0.1, b * 0.67), Vector2(0.3, 0.9) * vv, Vector3(0, 1, 0), 30.0, Vector3(0, 0.3, 0) * vv,

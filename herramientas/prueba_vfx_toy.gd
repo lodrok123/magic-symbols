@@ -332,7 +332,7 @@ func _parametrico() -> void:
 	await process_frame
 	# 2. geometría = semiejes, con el tamaño de la prueba 3 y con otros
 	var casos: Array = [
-		[F.MURO, 3.45, 1.5, 0.3, "Banda"], [F.MURO, 6.0, 0.8, 0.3, "Banda"], [F.MURO, 1.5, 1.5, 0.3, "Banda"], [F.PILAR, 0.5, 4.0, 0.5, "Exterior"],
+		[F.PILAR, 0.5, 4.0, 0.5, "Exterior"],
 		[F.PILAR, 0.3, 6.0, 0.3, "Exterior"], [F.PILAR, 1.0, 1.5, 1.0, "Exterior"], [F.PILAR, 0.6, 3.0, 0.3, "Exterior"], [F.BARRERA, 1.5, 1.5, 1.5, "Cascara"],
 		[F.BARRERA, 1.5, 0.8, 1.5, "Cascara"], [F.BARRERA, 2.5, 2.0, 1.2, "Cascara"]]
 	for c in casos:
@@ -356,7 +356,7 @@ func _parametrico() -> void:
 	b2.queue_free()
 	await process_frame
 	# 3. con el tamaño de la prueba 3 sale lo mismo que las escenas validadas (mallas y repeticiones de textura)
-	var pares: Array = [["MuroFuegoToy", F.MURO, 3.45, 1.5, 0.3, ["Banda", "Interior"]], ["PilarFuegoToy", F.PILAR, 0.5, 4.0, 0.5, ["Exterior", "Nucleo"]],
+	var pares: Array = [["PilarFuegoToy", F.PILAR, 0.5, 4.0, 0.5, ["Exterior", "Nucleo"]],
 		["BarreraFuegoToy", F.BARRERA, 1.5, 1.5, 1.5, ["Cascara"]]]
 	for p in pares:
 		var v: Node3D = _cargar(p[0])
@@ -372,22 +372,22 @@ func _parametrico() -> void:
 				var r2: Vector2 = _param(e, nodo, u)
 				if p[1] == F.PILAR and u == "repeticion":
 					r1.y *= FuegoToy.PILAR_ESTIRA                      # 17/11, pilar de UNA lengua: las vetas se estiran a propósito respecto de la escena validada
-				elif p[1] == F.MURO and u == "repeticion":
-					r1.y *= FuegoToy.MURO_ESTIRA                       # 17/11, muro = cortina densa: ídem
 				_ok("%s/%s: %s = %s (validada %s)" % [p[0], nodo, u, str(r2), str(r1)], absf(r1.x - r2.x) < 0.001 and absf(r1.y - r2.y) < 0.06)
 		v.queue_free()
 		e.queue_free()
 		await process_frame
-	# 4. un muro más largo NO estira la textura: más repeticiones, y los metros de contorno por repetición se quedan en ~2,9
+	# Alargar añade grupos de llamas y ensanchar el fondo añade filas.
 	var m3: FuegoToy = _ft(F.MURO, 1.5, 1.5, 0.3)
 	var m12: FuegoToy = _ft(F.MURO, 6.0, 1.5, 0.3)
 	await process_frame
-	var r3: Vector2 = _param(m3, "Banda", "repeticion")
-	var r12: Vector2 = _param(m12, "Banda", "repeticion")
-	_ok("muro de 3 m (%.0f repeticiones) y de 12 m (%.0f): el largo cambia el nº de repeticiones" % [r3.x, r12.x], r12.x > r3.x + 2.0)
-	var mpr3: float = FuegoToyMallas.largo_contorno(1.5, 0.3, 6.0) / r3.x
-	var mpr12: float = FuegoToyMallas.largo_contorno(6.0, 0.3, 6.0) / r12.x
-	_ok("metros de contorno por repetición: 3 m → %.2f, 12 m → %.2f (validado 2,90): no se estira" % [mpr3, mpr12], absf(mpr3 - 2.9) < 0.9 and absf(mpr12 - 2.9) < 0.9 and absf(mpr12 / mpr3 - 1.0) < 0.35)
+	var grueso: FuegoToy = _ft(F.MURO, 1.5, 1.5, 1.1)
+	await process_frame
+	var n3 := (m3.find_child("Llamas3D", true, false) as MultiMeshInstance3D).multimesh.instance_count
+	var n12 := (m12.find_child("Llamas3D", true, false) as MultiMeshInstance3D).multimesh.instance_count
+	var ng := (grueso.find_child("Llamas3D", true, false) as MultiMeshInstance3D).multimesh.instance_count
+	_ok("Alargar de 3 a 12 m añade grupos", n12 > 3 * n3)
+	_ok("El fondo añade filas", ng > n3)
+	grueso.queue_free()
 	m3.queue_free()
 	m12.queue_free()
 	await process_frame
@@ -405,7 +405,7 @@ func _parametrico() -> void:
 	viv.figura = F.MURO
 	await process_frame
 	await process_frame
-	_ok("cambiar de figura en vivo (pilar → muro) también", viv.find_child("Banda", true, false) != null and viv.find_child("Exterior", true, false) == null)
+	_ok("cambiar de figura en vivo (pilar → muro) también", viv.find_child("Llamas3D", true, false) != null and viv.find_child("Exterior", true, false) == null)
 	viv.queue_free()
 	await process_frame
 	# 6. desde_hechizo
@@ -522,7 +522,7 @@ func _parametrico() -> void:
 		_ok("lab: tecla " + k, lab_cod.contains(k + ":"))
 
 
-## Revisión «las láminas se notan muy 2D» (2/11): láminas Y-billboard repartidas en profundidad (MultiMesh «Lenguas») en muro y pilar, dentro del presupuesto.
+## Volumen del muro y láminas orientadas del pilar.
 func _volumen() -> void:
 	print("== FuegoToy: láminas de volumen (Y-billboard)")
 	var F = FuegoToy.Figura
@@ -534,33 +534,23 @@ func _volumen() -> void:
 	var barrera: FuegoToy = _ft(F.BARRERA, 1.5, 1.5, 1.5)
 	var bola: FuegoToy = _ft(F.BOLA, 0.4, 0.4, 0.4, true)
 	await process_frame
-	var lm: MultiMeshInstance3D = muro.find_child("Lenguas", true, false) as MultiMeshInstance3D
+	var lm: MultiMeshInstance3D = muro.find_child("Llamas3D", true, false) as MultiMeshInstance3D
 	var lp: MultiMeshInstance3D = pilar.find_child("Lenguas", true, false) as MultiMeshInstance3D
-	_ok("muro: «Lenguas» es un MultiMesh (un solo draw call) con el shader Y-billboard", lm != null and lm.multimesh.use_custom_data and (lm.material_override as ShaderMaterial).shader.resource_path.get_file() == "fuego_lelu_vbb.gdshader")
+	_ok("Muro de mallas cerradas con fase propia", lm != null and lm.multimesh.mesh is CylinderMesh and lm.multimesh.use_custom_data and (lm.material_override as ShaderMaterial).shader.resource_path.get_file() == "muro_llamas.gdshader")
 	_ok("pilar: «Lenguas» también", lp != null and (lp.material_override as ShaderMaterial).shader.resource_path.get_file() == "fuego_lelu_vbb.gdshader")
 	_ok("barrera y bola no llevan láminas planas que arreglar (cúpula y billboard de cámara)", barrera.find_child("Lenguas", true, false) == null and bola.find_child("Lenguas", true, false) == null)
 	if lm != null and lp != null:
 		var n: int = lm.multimesh.instance_count
-		_ok("muro 3,45·1,5·0,3: %d láminas (entre 12 y 90)" % n, n >= 12 and n <= 90)
+		_ok("muro 3,45·1,5·0,3: %d llamas (entre 12 y 90)" % n, n >= 12 and n <= 90)
 		_ok("pilar 0,5·4: %d láminas (3: una sola lengua, pegadas al eje; antes un anillo de 6 a 60)" % lp.multimesh.instance_count, lp.multimesh.instance_count == 3)
-		var zmin: float = 1e9
-		var zmax: float = -1e9
-		var semillas: Dictionary = {}
-		var fases: Dictionary = {}
-		# (sin ventana el MultiMesh no devuelve lo escrito —renderizador «dummy»—: se comprueba la distribución que se le pasa)
-		var lam: Array = FuegoToyMallas.laminas_muro(3.45, 0.3, 1.5)
-		_ok("la distribución del muro tiene tantas láminas como el MultiMesh (%d)" % lam.size(), lam.size() == n)
-		for l in lam:
-			var z: float = (l["pos"] as Vector3).z
-			zmin = minf(zmin, z)
-			zmax = maxf(zmax, z)
-			semillas[snappedf(float(l["sem"]), 0.001)] = true
-			fases[snappedf(float(l["fase"]), 0.001)] = true
-		_ok("muro: repartidas en profundidad (z de %.2f a %.2f, fondo del muro 0,3·2)" % [zmin, zmax], zmax - zmin >= 0.45)
-		_ok("muro: cada lámina con su semilla y su fase (%d y %d distintas de %d)" % [semillas.size(), fases.size(), n], semillas.size() >= n - 1 and fases.size() >= n - 1)
-		var m2: Array = FuegoToyMallas.laminas_muro(3.45, 0.3, 1.5)
-		var m3: Array = FuegoToyMallas.laminas_muro(3.45, 0.3, 1.5)
-		_ok("la distribución es determinista (dos construcciones, mismas láminas)", m2.size() == m3.size() and (m2[3]["pos"] as Vector3).is_equal_approx(m3[3]["pos"]) and absf(float(m2[5]["sem"]) - float(m3[5]["sem"])) < 0.0001)
+		if DisplayServer.get_name() != "headless":
+			var zs := {}
+			var fases := {}
+			for idx in n:
+				var tr := lm.multimesh.get_instance_transform(idx)
+				zs[snappedf(tr.origin.z, 0.05)] = true
+				fases[snappedf(lm.multimesh.get_instance_custom_data(idx).r, 0.001)] = true
+			_ok("Llamas distribuidas en profundidad y desfasadas", zs.size() >= 3 and fases.size() >= n - 1)
 	# presupuesto: ≤ el doble de nodos con geometría que sin láminas
 	FuegoToy.volumen = false
 	var muro0: FuegoToy = _ft(F.MURO, 3.45, 1.5, 0.3)
@@ -571,7 +561,7 @@ func _volumen() -> void:
 	for par in [[muro, muro0, "muro"], [pilar, pilar0, "pilar"]]:
 		var con: int = (par[0] as Node).find_children("*", "GeometryInstance3D", true, false).size()
 		var sin: int = (par[1] as Node).find_children("*", "GeometryInstance3D", true, false).size()
-		var extra: int = 2 if par[2] == "pilar" else 1          # el pilar lleva además «BaseLenguas» (la base irregular, otro MultiMesh)
+		var extra: int = 2 if par[2] == "pilar" else 0          # el pilar lleva además «BaseLenguas» (la base irregular, otro MultiMesh)
 		_ok("presupuesto %s: %d nodos de geometría con láminas, %d sin (≤ el doble)" % [par[2], con, sin], con <= 2 * sin and con == sin + extra)
 	for e in [muro, pilar, barrera, bola, muro0, pilar0]:
 		e.queue_free()
