@@ -1,0 +1,28 @@
+; catalogo hz_limos_al_agua
+; titulo Los limos en fila
+; tipo combate
+; necesita tierra+haz
+; papel ensena haz
+; validacion aceptado
+; pide tierra y haz
+; resuelto vg.todos_derrotados
+; diseno 18/12/2026 · Tanda haz_por_elemento, lámina 5, ACEPTADA por Pablo («Aceptado lo de agua y tierra»). Tres limos de fuego vienen en fila por la sala, con agua honda al fondo.
+;  Las púas (tierra + haz) atraviesan enemigos desde el 18/12 (`HechizoVivo.HAZ_ATRAVIESA_ENEMIGOS`): golpean a los tres y los empujan; sostenidas, vuelven a empujar en cada paso
+;  (`Lanzador3D._empujar_con_puas`) y los que caen al agua honda se ahogan. Una flecha golpea solo al primero.
+; prueba solucion A: vida 9999 | golpe tierra 4:3 con linea_x desde 4:8 sostener 2.9 | espera vg todos | espera cofre cerrado | max 20
+; prueba nada: vida 9999 | nunca cofre cerrado | durante 4
+#########
+#~~~~~~~#
+#~~~~~~~#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza l1 limo 4 4 elemento=fuego
+; pieza l2 limo 4 5 elemento=fuego
+; pieza l3 limo 4 6 elemento=fuego
+; pieza vg vigia 1 3 de=1,3..7,8 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:30

@@ -1,0 +1,25 @@
+; catalogo hz_foso_cofre
+; titulo El cofre en el foso
+; tipo premio
+; necesita agua+haz
+; papel ensena haz
+; validacion aceptado
+; pide agua y haz
+; resuelto cofre.abierto
+; diseno 18/12/2026 · Tanda haz_por_elemento, lámina 2, ACEPTADA por Pablo («Aceptado lo de agua y tierra»). El foso de 3 × 3 tiene 0,35 u de agua (no se pisa y la balsa aún no flota, pide 0,5).
+;  El haz de agua SOSTENIDO echa agua en lo más hondo de su recorrido (`Hechizo.HAZ_AGUA_U3_S`, `Lanzador3D._llenar_con_haz`): el foso sube, la balsa flota, deriva y atraca en el muelle (3,4), pegado a la orilla, y el
+;  cofre se abre desde allí. Es la balsa de `cofre_balsa` sin manantial ni desagüe: aquí el agua la pone la jugadora.
+; prueba solucion A: golpe agua 4:3 con linea_x desde 4:6 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30
+; prueba nada_sin_sostener: golpe agua 4:3 con linea_x desde 4:6 | nunca balsa a_flote | durante 8
+; prueba nada_flecha: golpe agua 4:3 con flecha desde 4:6 | nunca balsa a_flote | durante 8
+#########
+#########
+###ccc###
+###ccc###
+###ccc###
+##.....##
+##.....##
+.........
+; pieza foso cuenca 3 2 celdas=3,2..5,4 nivel=0.35 estable=si
+; pieza balsa balsa 5 2 ruta=4,2+3,2+3,3+3,4 cofre=cofre calado=0.5 vel=1.5
+; pieza cofre cofre 5 2 abierto=$NIVEL.$ID.cofre da=oro:40

@@ -139,7 +139,8 @@ const HAZ_PUNTA_Y_U: float = 0.1           ## RAYO: altura sobre el suelo (u) de
 ## ATRAVIESA enemigos. Los demás haces (agua, tierra, hielo, rayo) se CORTAN en el PRIMER enemigo vivo de su recorrido: solo ese recibe el golpe y el estado, el dibujo acaba en su cara con su impacto
 ## y lo que hay detrás (otros enemigos, casillas, objetos) no se toca. A false, el haz de antes (todos atraviesan). El corte se fija al nacer el haz: golpea UNA vez, en ese instante.
 const HAZ_CORTA_EN_ENEMIGO: bool = true
-const HAZ_ATRAVIESA_ENEMIGOS: PackedStringArray = ["fuego", "viento", "magma"]
+## 18/12/2026 (Pablo acepta la lámina «Los limos en fila»: «las púas golpean a LOS TRES y los empujan»): la TIERRA también atraviesa: sus púas recorren el suelo y golpean a toda la fila.
+const HAZ_ATRAVIESA_ENEMIGOS: PackedStringArray = ["fuego", "viento", "magma", "tierra"]
 const HAZ_CORTE_COLA_U: float = 0.6        ## un objeto (no enemigo) a esta distancia de la cara del corte, o menos, aún recibe el golpe (su radio de contacto)
 ## 10/12/2026 (Pablo, «La vena recta»): el haz de FUEGO y de MAGMA atraviesa las matas (casillas con un `seto` sin consumir) y las prende a su paso, igual que ya atraviesa a los enemigos
 ## (`HAZ_ATRAVIESA_ENEMIGOS`). Es una regla del elemento, no del sostén: vale para el haz instantáneo y para el sostenido. El resto de elementos se para en el seto como siempre; paredes, rocas,
@@ -721,6 +722,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	_materia_haz(ctx)
 	if not seco and elemento == "tierra" and lanz != null:
 		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
+		_haz_empuja_rocas(c0, d2)
 	for id_marcado in marcados_corte:
 		ya_tocados.erase(id_marcado)                    # 10/12: lo que el corte solo dio por tocado sigue pudiendo recibir el golpe si el haz llega a él más adelante
 	for c in celdas:
@@ -1181,6 +1183,26 @@ func _hay_mata_en(c: Vector2i) -> bool:
 		if is_instance_valid(obj) and str(obj.get("tipo")) == "seto" and obj.get("celda") == c and obj.get("estado") != Reactivo3D.EstadoObj.CONSUMIDO:
 			return true
 	return false
+
+
+## 18/12/2026 · LAS PÚAS EMPUJAN LA FILA (Pablo acepta la lámina «Las dos rocas en fila»): el haz de tierra empuja una casilla, A LA VEZ, todas las rocas empujables
+## (`BloqueEmpujable3D`) que haya en su línea dentro de su alcance, en la dirección cardinal del haz. Las rocas no paran a las púas (van por el suelo); una pared, sí.
+## Cada paso del haz sostenido vuelve a empujar las que ya se han parado. Una flecha de tierra no empuja rocas (golpea lo primero; las rocas solo las mueve el viento).
+func _haz_empuja_rocas(c0: Vector2i, d2: Vector2) -> int:
+	var dir: Vector2i = BloqueEmpujable3D.dir_cardinal(Vector3(d2.x, 0.0, d2.y))
+	if dir == Vector2i.ZERO:
+		return 0
+	var fila: Array = []
+	for k in range(1, int(round(h.alcance_haz)) + 1):
+		var c: Vector2i = c0 + dir * k
+		if not Terreno3D.en_mapa(c):
+			break
+		var b: BloqueEmpujable3D = BloqueEmpujable3D.en(c)
+		if b != null:
+			fila.append(b)
+		elif Terreno3D.bloqueada(c):
+			break
+	return BloqueEmpujable3D.empujar_fila(fila, dir)
 
 
 ## Lo que el haz hace en sus casillas (RAYO): la ENERGÍA es la descarga de siempre (recorre el agua y los conductores y golpea a todo lo que haya); el resto marca el estado de suelo que deja el

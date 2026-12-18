@@ -489,7 +489,7 @@ const SENALES: Dictionary = {
 	"nube_veneno": {"disipada": ["disipada", 0, null]},
 	"respiradero": {"exhala": ["exhala", 0, null], "apagado": ["apagado", 0, null], "prende": ["prende", 0, null], "se_apaga_llama": ["se_apaga_llama", 0, null]},
 	"mecanismo": {"golpea": ["golpea", 0, null], "atascada": ["atasco_cambio", 1, true], "libre": ["atasco_cambio", 1, false]},
-	"colgante": {"tira": ["tira", 0, null], "suelta": ["suelta", 0, null], "rota": ["rota", 0, null], "primera_vez": ["primera_vez", 0, null]},        # R9: `primera_vez` sale una vez por partida (con flag=)
+	"colgante": {"tira": ["tira", 0, null], "suelta": ["suelta", 0, null], "rota": ["rota", 0, null], "primera_vez": ["primera_vez", 0, null], "equilibrada": ["equilibrio", 1, true], "desequilibrada": ["equilibrio", 1, false]},        # R9: `primera_vez` sale una vez por partida (con flag=)
 	"balsa": {"atraca": ["atraca", 0, null], "flota": ["a_flote", 1, true], "se_hunde": ["a_flote", 1, false], "cargada": ["carga_cambia", 1, true], "descargada": ["carga_cambia", 1, false], "suelta_roca": ["roca_descargada", 1, null]},
 	"secuencia": {"completa": ["completa", 0, null], "falla": ["falla", 0, null], "acierta": ["acierta", 2, null]},
 	"mural": {"limpio": ["limpio", 0, null]},
@@ -558,7 +558,7 @@ const CONDICIONES: Dictionary = {
 	"colmena": {"colgada": ["colgada", true], "vacia": ["colgada", false]},
 	"respiradero": {"activo": ["activo", true], "apagado": ["activo", false], "ardiendo": ["ardiendo", true]},
 	"mecanismo": {"atascada": ["atascada_ya", true], "libre": ["atascada_ya", false], "activa": ["activa", true], "apagada": ["activa", false], "golpeando": ["golpeando", true]},
-	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true], "hecho": ["hecho", true]},
+	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true], "hecho": ["hecho", true], "equilibrada": ["equilibrada", true]},
 	"goblin": {"ardiendo": ["quemando", true], "apagado": ["quemando", false], "ciego": ["cegado", true], "derrotado": ["muerto", true]},      # 8/12: los resuelve `_cumple` aparte (ver `_estado_goblin`): `quemando` es un reloj, no un bool
 	"balsa": {"atracada": ["atracada", true], "en_ruta": ["atracada", false], "a_flote": ["flota", true], "hundida": ["flota", false], "cargada": ["cargada", true], "vacia": ["cargada", false], "con_roca": ["lleva_roca", true], "sin_roca": ["lleva_roca", false]},
 	"secuencia": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
@@ -702,7 +702,7 @@ const CLAVES: Dictionary = {
 	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f", "carga": "b", "roca": "s:mediana|pequena"},        # 15/12: `carga=si`: la tierra la carga (cala más) y el agua la descarga
 	"viga_baja": {"limite": "f", "eje": "s:x|z"},        # 15/12: solo pasa la balsa que cala `limite` o más (0,26); `eje=z`: la viga va de norte a sur
 	"vado": {"limite": "f"},        # 15/12: solo pasa la balsa que cala `limite` o menos (0,24)
-	"colgante": {"alto": "b", "tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f"},        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
+	"colgante": {"alto": "b", "tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f", "chorro": "f", "justa": "f", "pesa": "f"},      # 18/12: chorro= (cubo o tinaja de la balanza que llena el haz de agua sostenido) · justa=/pesa= (la balanza justa)        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},

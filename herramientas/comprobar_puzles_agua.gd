@@ -651,7 +651,9 @@ func _golpear(g: Dictionary) -> String:
 		Repertoire.unlock_sigil(String(gl))
 	var salio: bool = false
 	# 27/11: sale «en el punto» lo que nace donde se apunta: la barrera, la posición y un sólido (tierra, hielo) sin flecha (escalón, bloque).
-	var en_punto: bool = glifos.has("barrera") or glifos.has("posicion") or (["tierra", "hielo"].has(elem) and not glifos.has("flecha"))
+	# 18/12/2026: tierra + ᛁ horizontal (`linea_x`) es el HAZ DE PÚAS (`Hechizo.SOLIDOS_CON_HAZ`): sale de la mano, no en el punto.
+	var puas: bool = elem == "tierra" and glifos.has("linea_x") and not glifos.has("barrera") and not glifos.has("suelo")
+	var en_punto: bool = glifos.has("barrera") or glifos.has("posicion") or (["tierra", "hielo"].has(elem) and not glifos.has("flecha") and not puas)
 	if en_punto:
 		salio = await _lanzar_en_punto(elem, glifos, objetivo, desde)
 	elif float(g.get("sostener", 0.0)) > 0.0:

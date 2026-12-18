@@ -92,6 +92,9 @@ const HAZ_ALCANCE_BASE: float = 4.0           ## CASILLAS con una sola ᛁ (10/1
 const HAZ_ALCANCE_POR_GLIFO: float = 0.0      ## casillas más por cada ᛁ sucesiva (0 desde el 18/12/2026)
 ## Calor del haz sostenido: cada ᛁ después de la 1.ª suma este factor (1 ᛁ = ×1, 2 ᛁ = ×2, 3 ᛁ = ×3): la cera se funde antes.
 static var HAZ_CALOR_POR_GLIFO: float = 1.0
+## 18/12/2026 (Pablo: «con agua, llenar de agua un sitio»): u³ por segundo que echa el haz de agua sostenido en lo más hondo de su recorrido (`Lanzador3D._llenar_con_haz`).
+## Una casilla mide 2,3 × 2,3 u: subir 0,15 u un foso de 3 × 3 son ≈ 7 u³ → ≈ 1,8 s de haz de una ᛁ.
+static var HAZ_AGUA_U3_S: float = 4.0
 ## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»; «Sí, que caliente»): el haz es CORTO, 2 o 4 casillas (una ᛁ o dos; una 3.ª ya no alarga). Antes el tope era 6.
 const HAZ_ALCANCE_MAX: float = 4.0            ## casillas (≤ LIM_DISTANCIA): dos ᛁ = «haz de 4 casillas»
 ## 10/12/2026 · HAZ SOSTENIDO: si vuelves a pulsar y MANTIENES la tecla de su página mientras se ve, el haz sigue saliendo (a costa de tinta por segundo y de quedarte quieta).

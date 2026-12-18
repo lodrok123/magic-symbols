@@ -245,8 +245,8 @@ func _acabar_casilla() -> void:
 
 
 ## Empujada a mano tampoco suena a piedra arrastrada (el «arrastre» del bloque): suena su rodadura (`_animar`).
-func empujar(dir: Vector2i, con_jugadora: bool = false, impulso: bool = false) -> bool:
-	var ok: bool = super.empujar(dir, con_jugadora, impulso)
+func empujar(dir: Vector2i, con_jugadora: bool = false, impulso: bool = false, en_tren: bool = false) -> bool:      # 18/12/2026: `en_tren`, la firma del padre (las púas empujan la fila)
+	var ok: bool = super.empujar(dir, con_jugadora, impulso, en_tren)
 	if ok and _sonido != null:
 		Sfx3D.parar(_sonido)
 		_sonido = null

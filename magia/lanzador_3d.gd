@@ -1722,6 +1722,8 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 		_haz_sost["t_paso"] = Hechizo.HAZ_SOSTENIDO_PASO_S
 		_emitir_paso_haz(false)
 		_calentar_tocados(Hechizo.HAZ_SOSTENIDO_PASO_S)
+		_llenar_con_haz(Hechizo.HAZ_SOSTENIDO_PASO_S)
+		_empujar_con_puas()
 	if float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S:
 		_terminar_haz_sostenido("tope")
 
@@ -1750,6 +1752,66 @@ func _calentar_tocados(segundos: float) -> void:
 		# Solo las piezas de calor: `calentar(segundos, elemento)`. Hay otras con `calentar()` sin argumentos (muro agrietado, blender) o con una casilla (coca), que no son esto.
 		if obj != null and is_instance_valid(obj) and obj.has_method("calentar") and obj.get_method_argument_count("calentar") == 2:
 			obj.call("calentar", calor, elemento)
+
+
+## 18/12/2026 · EL HAZ DE AGUA LLENA (Pablo: «con agua, llenar de agua un sitio»; láminas «El cubo del contrapeso» y «El cofre en el foso»). En cada paso del sostén:
+##   · lo que el haz ya tocó y tenga `llenar_chorro(segundos, elemento)` (el cubo con `chorro=`) recibe los segundos del paso;
+##   · y echa `Hechizo.HAZ_AGUA_U3_S` u³/s en la simulación del agua, repartidos entre las casillas MÁS HONDAS de su recorrido, solo si son más bajas que el suelo de la
+##     jugadora (un foso, una cuenca, un hoyo): sobre suelo llano no echa nada (moja, como siempre). Cada ᛁ de más multiplica, como el calor.
+func _llenar_con_haz(segundos: float) -> void:
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	var elemento: String = String(hz.elemento)
+	if elemento != "agua":
+		return
+	var mult: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0))
+	var estado: Dictionary = _haz_sost.get("estado", {})
+	for id in (estado.get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj.has_method("llenar_chorro"):
+			obj.call("llenar_chorro", segundos * mult, elemento)
+	if Terreno3D.agua_sim == null:
+		return
+	var c0: Vector2i = Terreno3D.celda_de(_haz_sost["origen"] as Vector3)
+	var y0: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else (_haz_sost["origen"] as Vector3).y
+	var hondas: Array = []
+	var y_min: float = y0 - HAZ_AGUA_HONDO_U
+	for c in (estado.get("celdas", {}) as Dictionary).keys():
+		var cc: Vector2i = c
+		if cc == c0 or not Terreno3D.en_mapa(cc):
+			continue
+		var y: float = Terreno3D.y_pies(cc)
+		if y < y_min - 0.05:
+			y_min = y
+			hondas = [cc]
+		elif absf(y - y_min) <= 0.05:
+			hondas.append(cc)
+	if hondas.is_empty():
+		return
+	var vol: float = Hechizo.HAZ_AGUA_U3_S * segundos * mult / float(hondas.size())
+	for c in hondas:
+		Terreno3D.agua_sim.anadir(Terreno3D.centro_de(c as Vector2i, Terreno3D.y_pies(c as Vector2i)), vol)
+	vertido_haz += vol * float(hondas.size())
+
+## 18/12/2026 · LAS PÚAS SOSTENIDAS SIGUEN EMPUJANDO (Pablo acepta la regla del haz sostenido: «tierra: cada paso vuelve a empujar lo de la línea»). En cada paso del sostén
+## de un haz de tierra, los enemigos que ya tocó y siguen vivos reciben otro empujón en la dirección del haz, SIN daño (`HAZ_PUAS_EMPUJE_PASO` de su `fuerza_golpe`). Las rocas de la
+## línea las vuelve a empujar el propio paso (`HechizoVivo._haz_empuja_rocas`).
+func _empujar_con_puas() -> void:
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	if String(hz.elemento) != "tierra":
+		return
+	var d: Vector3 = _haz_sost["dir"] as Vector3
+	d = Vector3(d.x, 0.0, d.z)
+	if d.length() < 0.001:
+		return
+	d = d.normalized()
+	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
+			obj.call("push", d, hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)
+
+const HAZ_PUAS_EMPUJE_PASO: float = 0.5   ## fracción de la `fuerza_golpe` de la tierra con que empuja cada paso de las púas sostenidas (sin daño)
+const HAZ_AGUA_HONDO_U: float = 0.2     ## u: una casilla del recorrido es «honda» (recibe el agua del haz) si su suelo está al menos esto por debajo del de la jugadora
+var vertido_haz: float = 0.0             ## u³ que ha echado el haz de agua sostenido en la simulación (las pruebas)
 
 
 ## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.

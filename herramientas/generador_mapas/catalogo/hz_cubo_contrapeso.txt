@@ -1,0 +1,30 @@
+; catalogo hz_cubo_contrapeso
+; titulo El cubo del contrapeso
+; tipo paso
+; necesita agua+haz
+; papel ensena haz
+; bioma ruinas
+; solo_mano si
+; validacion aceptado
+; pide agua y haz
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 18/12/2026 · Tanda haz_por_elemento, lámina 1, ACEPTADA por Pablo («Aceptado lo de agua y tierra»). El haz de agua SOSTENIDO llena el cubo (`chorro=1.8`: lleno en 1,8 s); lleno pesa 3, baja (pide 2) y la reja sube. Un haz sin sostener o una flecha de agua no lo llenan.
+;  El cubo está a 2 casillas de la jugadora (el haz mide 4). Sin `gotea`: una vez abajo, la reja se queda arriba.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua cb con linea_x desde 3:4 sostener 2.4 | espera rj abierta | max 6
+; prueba nada_sin_sostener: golpe agua cb con linea_x desde 3:4 | nunca rj abierta | durante 5
+; prueba nada_flecha: golpe agua cb con flecha desde 3:4 | nunca rj abierta | durante 5
+###R####
+........
+........
+........
+........
+........
+; pieza rj puerta 3 0 modelo=reja
+; pieza cb colgante 3 2 tipo=cubo pide=2 chorro=1.8 lado=n
+; puzle abre cuando=cb.tira hace=rj.abrir
+; puzle cierra cuando=cb.suelta hace=rj.cerrar

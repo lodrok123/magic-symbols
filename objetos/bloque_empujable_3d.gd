@@ -251,6 +251,37 @@ static func piedra_en(c: Vector2i) -> bool:
 	return _piedras.has(c)
 
 
+## 18/12/2026 · LA FILA (Pablo acepta «Las dos rocas en fila»): empuja una casilla, a la vez, los bloques de `fila` (de cerca a lejos en la línea), empezando por el más
+## lejano para que los de detrás puedan seguirlo (`empujar(…, en_tren = true)`). Lo usa el haz de púas (`HechizoVivo._haz_empuja_rocas`). Devuelve cuántos se movieron.
+static func empujar_fila(fila: Array, dir: Vector2i) -> int:
+	var n: int = 0
+	var vistos: Dictionary = {}
+	for i in range(fila.size() - 1, -1, -1):
+		var b: Variant = fila[i]
+		if b == null or not is_instance_valid(b) or vistos.has(b):
+			continue
+		vistos[b] = true
+		if (b as BloqueEmpujable3D).empujar(dir, false, false, true):
+			n += 1
+	return n
+
+
+## ¿Puede seguir al bloque de delante? Este ya va en `dir` y deja la casilla: se ocupa a la vez. El resto de reglas, las de `_casilla_libre` (sin la casilla bloqueada ni ocupada por él).
+func _puede_en_tren(dir: Vector2i) -> bool:
+	if hundido_en_lava or colgado or _cayendo or absi(dir.x) + absi(dir.y) != 1:
+		return false
+	var c: Vector2i = celda + dir
+	var otro: Variant = _ocupadas.get(c, null)
+	if otro == null or otro == self or not is_instance_valid(otro):
+		return false
+	var o: BloqueEmpujable3D = otro as BloqueEmpujable3D
+	if not o.moviendo or o._dir != dir or o.celda != c:
+		return false
+	if not Terreno3D.en_mapa(c) or Terreno3D.es_agua(c) or Terreno3D.altura_en(c) != Terreno3D.altura_en(celda):
+		return false
+	return not _hay_enemigo(c) and not _jugadora_en(c)
+
+
 ## El bloque (cualquiera) que ocupa o ha reservado esta casilla, o null.
 static func en(c: Vector2i) -> BloqueEmpujable3D:
 	return _ocupadas.get(c, null) as BloqueEmpujable3D
@@ -468,8 +499,9 @@ func _jugadora_en(c: Vector2i) -> bool:
 ## Perfil de la piedra: arranca desde 0 durante `T_ARRANQUE` s hasta `VEL_EMPUJE`, sigue a esa velocidad y solo frena (`T_FRENADO` s) al final de una casilla si ya nadie aprieta o la
 ## siguiente no está libre; si sigue apretando y hay sitio, ENCADENA la siguiente casilla sin parar. El hielo arranca igual (media casilla pegado a ella) y luego se suelta y resbala a `VEL_HIELO`.
 ## `impulso` (13/11, tarea 18): el empujón lo da la jugadora que choca resbalando (no es un empujón con peso): el hielo sale ya suelto, a `VEL_HIELO` (sin la media casilla pegado a ella).
-func empujar(dir: Vector2i, con_jugadora: bool = false, impulso: bool = false) -> bool:
-	if moviendo or not puede_moverse(dir):
+## `en_tren` (18/12/2026, las púas de tierra empujan la fila): también vale si delante hay otro bloque que ya va en la misma dirección (`_puede_en_tren`): entra en su casilla a la vez que él la deja.
+func empujar(dir: Vector2i, con_jugadora: bool = false, impulso: bool = false, en_tren: bool = false) -> bool:
+	if moviendo or not (puede_moverse(dir) or (en_tren and _puede_en_tren(dir))):
 		return false
 	empujones += 1
 	moviendo = true
@@ -618,7 +650,10 @@ func _acabar_casilla() -> void:
 	var anterior: Vector2i = celda
 	celda = _destino
 	pasos += 1
-	Terreno3D.liberar_celda(anterior)       # la casilla que deja queda libre para ella justo cuando el bloque ya ha pasado a la siguiente
+	var otro: Variant = _ocupadas.get(anterior, null)
+	if otro == null or otro == self or not is_instance_valid(otro):
+		Terreno3D.liberar_celda(anterior)       # la casilla que deja queda libre para ella justo cuando el bloque ya ha pasado a la siguiente
+	# 18/12/2026: si otro bloque de la fila ya la reservó (lo sigue en tren), sigue bloqueada: es suya
 	_olvidar(anterior)
 	_ocupadas[celda] = self
 	paso_dado.emit(celda, vel)
