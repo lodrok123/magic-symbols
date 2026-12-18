@@ -96,11 +96,16 @@ func _escenario() -> void:
 	_ok("el paso entre ambos tramos se hace andando", jugador._puede_estar(Terreno3D.centro_de(ancla)))
 	var vacio := Vector2i(-1, ancla.y)
 	jugador.position = Terreno3D.centro_de(vacio, origen.y)
+	jugador._t_inv = 0.0
+	var vida_antes: float = jugador.vida
 	jugador.caer_de_plataforma(vacio, ancla)
 	for i in range(60):
 		jugador._vertical(1.0 / 30.0, false)
 	var regreso: Vector2i = Terreno3D.celda_de(jugador.position)
 	_ok("la caída al vacío también devuelve a terreno seguro", jugador.en_suelo and Terreno3D.pisable(regreso, 0, true, 1, false))
+	# 18/12/2026 (MS-361): caer a la sima quita un daño pequeño (DANO_SIMA, menos la defensa), no mata.
+	var quitado: float = vida_antes - jugador.vida
+	_ok("caer a la sima quita un daño pequeño", quitado > 0.0 and quitado <= Jugador3D.DANO_SIMA and not jugador.muerto, "quita %.1f de %.1f" % [quitado, vida_antes])
 	lanzador._avanzar_caducidades(h.persiste + h.permanencia + 1.0)
 	var primera: Vector2i = ancla - paso * 3
 	colocar_jugador(primera + Vector2i(-paso.y, paso.x))

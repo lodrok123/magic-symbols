@@ -26,7 +26,7 @@ Decisión de Pablo (chat, 16/12): «La demo de momento va a ser cueva terrafina,
 | Cueva de Terra Fina | fuego, agua, tierra | flecha, haz, muro, raido, suelo |
 | Bosque 01 | (igual) | + rebote, buscar |
 
-Son 7 glifos, y el primer libro admitía 6 (27/10, cuando la línea era un solo glifo; desde el 10/12 son dos: haz y muro). Provisionalmente, la ruta lleva capacidad 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`). La pregunta está en «Decide Pablo». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Son la unión de los kits que tenían estos niveles, para no dejar ningún puzle sin su hechizo. Qué se gana y dónde (por ejemplo, el haz en el cofre de la cueva) se decide al hacer los bosques oficiales.
+Son 7 glifos, y el primer libro admitía 6 (27/10, cuando la línea era un solo glifo; desde el 10/12 son dos: haz y muro). La ruta lleva capacidad 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`), decidido por Pablo el 17/12: «No hay problema entre los distintos glifos que hay y los huecos disponibles». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Son la unión de los kits que tenían estos niveles, para no dejar ningún puzle sin su hechizo. Qué se gana y dónde (por ejemplo, el haz en el cofre de la cueva) se decide al hacer los bosques oficiales.
 
 ## El encargo de Marimanta
 

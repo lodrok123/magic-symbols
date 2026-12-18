@@ -701,8 +701,9 @@ func _ready() -> void:
 ## 16/12/2026 (Pablo: «un solo lote que crezca a lo largo de la ruta»): un nivel de la ruta de la demo (`Niveles.RUTA_DEMO`) no usa el `kit` de su escena sino
 ## `PREFIJO_RUTA + <nivel>`, que es lo que da `Niveles.hechizos_ruta`. Las pruebas que sustituyen el kit de la escena (`sustituir_kit`) siguen mandando.
 const PREFIJO_RUTA: String = "ruta_demo:"
-## PROVISIONAL (16/12, pregunta a Pablo en el tablero): el primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro)
-## y la ruta suma 7 (flecha, haz, muro, raido, suelo, rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él.
+## El primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro) y la ruta suma 7 (flecha, haz, muro, raido, suelo,
+## rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él. 17/12 (Pablo: «No hay problema entre los distintos glifos
+## que hay y los huecos disponibles»): capacidad 4 sellos y 7 glifos, ya no provisional.
 const CAPACIDAD_RUTA_DEMO: Array = [4, 7]
 ## 17/12/2026 (Pablo, kit del Bosque 01): la ruta empieza con 2 huecos de glifo por página y cada engarce abre uno más (el elemental de la cueva da el primero:
 ## `jefe_da` del lote de la cueva). Fuera de la ruta sigue la regla del 10/11 (los engarces fijan el total: máx(base, 1 + engarces)); ver `Mejoras._fijar_huecos`.

@@ -2183,7 +2183,11 @@ func caer_de_plataforma(celda: Vector2i, anclaje: Vector2i) -> void:
 	vy = minf(vy, 0.0)
 
 
+## 18/12/2026 (MS-361, Pablo el 17/12: «caer a una sima quita un daño pequeño y devuelve al borde»): lo que quita caer al VACÍO. Caer a un foso −1 con fondo o al agua no quita nada.
+const DANO_SIMA: float = 10.0
+
 func _volver_a_suelo_seguro(desde: Vector2i) -> void:
+	var a_la_sima: bool = Terreno3D.es_vacio(desde)
 	var destino: Vector2i = _caida_plataforma["anclaje"]
 	var distancia: int = 2147483647
 	var lado: int = Terreno3D.lado_del_mapa()
@@ -2202,6 +2206,9 @@ func _volver_a_suelo_seguro(desde: Vector2i) -> void:
 	position = Terreno3D.centro_de(destino, Terreno3D.y_pies(destino))
 	vy = 0.0
 	en_suelo = true
+	if a_la_sima:
+		PlayLog.event("cae_sima", {"celda": [desde.x, desde.y], "vuelve_a": [destino.x, destino.y]})
+		recibir_dano(DANO_SIMA, Vector3.ZERO, true)        # sin empuje (desde = 0) y sin que la guardia lo pare
 
 
 func _cambiar_nado(n: bool) -> void:

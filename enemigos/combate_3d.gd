@@ -2561,6 +2561,26 @@ func _atacar(delta: float) -> void:
 
 
 ## El arquero mantiene la distancia: se acerca hasta ARQUERO_ALCANCE, retrocede dentro de ARQUERO_MIN y dispara en medio.
+## 18/12/2026 (Pablo, 17/12: «los arqueros solo disparan si están en pantalla», también los de puesto; los lobernos no cambian): un arquero no tensa ni dispara si no sale en la
+## cámara. El normal se acerca hasta verse; el de puesto espera. `ARQUERO_MARGEN_PANTALLA` = fracción del borde de la pantalla que no cuenta (que se le vea entero, no asomando).
+static var ARQUERO_SOLO_EN_PANTALLA: bool = true
+const ARQUERO_MARGEN_PANTALLA: float = 0.04
+
+func _en_pantalla() -> bool:
+	if not ARQUERO_SOLO_EN_PANTALLA or not is_inside_tree():
+		return true
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return true
+	var p: Vector3 = global_position + Vector3(0.0, altura * 0.5, 0.0)
+	if cam.is_position_behind(p):
+		return false
+	var tam: Vector2 = get_viewport().get_visible_rect().size
+	var s: Vector2 = cam.unproject_position(p)
+	var m: Vector2 = tam * ARQUERO_MARGEN_PANTALLA
+	return s.x >= m.x and s.y >= m.y and s.x <= tam.x - m.x and s.y <= tam.y - m.y
+
+
 func _ia_arquero(delta: float, vel: float) -> void:
 	var d: Vector3 = jugador.position - position
 	d.y = 0.0
@@ -2579,7 +2599,8 @@ func _ia_arquero(delta: float, vel: float) -> void:
 		_arq_acercando = false
 	elif dist >= ARQUERO_MIN * ARQUERO_HISTERESIS:
 		_arq_retrocede = false
-	if _arq_acercando:
+	var acercarse_a_verse: bool = not _arq_acercando and not _arq_retrocede and not _en_pantalla()     # 18/12: fuera de pantalla no dispara; se acerca hasta verse
+	if _arq_acercando or acercarse_a_verse:
 		_carga = 0.0
 		moviendo = 2 if vel > 0.8 else 1
 		_v_avance = v_base("run") * vel
@@ -2658,6 +2679,9 @@ func _ia_arquero_fijo(delta: float) -> void:
 	if not ve:
 		objetivo = null
 		_carga = 0.0
+		return
+	if not _en_pantalla():
+		_carga = 0.0                                # 18/12: el de puesto tampoco dispara fuera de pantalla; espera a que la cámara lo enseñe
 		return
 	if objetivo == null:
 		flotante(mundo, position + Vector3(0, altura + ALTO_BARRA_EXTRA, 0), "!", Color(1, 0.85, 0.2))

@@ -25,6 +25,7 @@ extends Node3D
 
 enum Caso { NADA, PLATAFORMA_HIELO, CAPA_HIELO, PLATAFORMA_TIERRA, CAPA_TIERRA, TRAMPA }
 const NOMBRES_CASO: PackedStringArray = ["nada", "plataforma_hielo", "capa_hielo", "plataforma_tierra", "capa_tierra", "trampa"]
+const CASO_LAVA: int = 100                     ## 18/12 (MS-480): paso del tramo sobre una casilla de lava (`Lava3D.cubrir_con_tierra`); fuera de `Caso` para no mover NOMBRES_CASO
 
 const MAX_VIVOS: int = 6                       ## trampas, capas y placas de hielo vivas a la vez (el suelo se mantiene legible). Un TRAMO de tierra (suelo + flecha) cuenta como UNO (sus capas comparten `grupo`); las losas no cuentan, como siempre
 const TRAMO_BASE_CAS: int = 2                  ## casillas que cubre tierra + suelo + flecha sin líneas (28/11, Pablo)
@@ -113,6 +114,9 @@ static func celda_base(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: V
 	var c: Vector2i = pies + paso_de(dir)
 	if not Terreno3D.en_mapa(c) or Terreno3D.plataformas_tierra.has(c):
 		return pies
+	if Lava3D.en(c) != null:
+		return c                                                        # 18/12 (MS-480): la lava de delante se cubre de roca
+
 	var caso_: int = decidir("tierra", c)
 	if caso_ == Caso.PLATAFORMA_TIERRA:
 		return c
@@ -179,6 +183,9 @@ static func plan_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: V
 				poza_delante = poza_delante or lanzador.pozas_tapables.has(c0 + paso * j)
 			if poza_delante:
 				continue
+		if Lava3D.en(c) != null:
+			(plan["pasos"] as Array).append({"c": c, "caso": CASO_LAVA})     # 18/12 (MS-480): el tramo cubre la lava de roca, casilla a casilla
+			continue
 		var caso_: int = decidir("tierra", c)
 		if caso_ == Caso.NADA:
 			primero = primero if primero != "" else ("la tierra no cuaja sobre el agua" if Terreno3D.es_agua(c) else "no hay suelo")
@@ -221,6 +228,8 @@ static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 	var tapa: Vector2i = tapa_vecina(lanzador, h, origen, dir)
 	if tapa != SIN_TAPA:
 		return "está la Coca" if lanzador._la_coca_ocupa(tapa) else ""
+	if h.elemento == "tierra" and h.suelo and Lava3D.en(c) != null:
+		return ""
 	var caso_: int = decidir(h.elemento, c)
 	if caso_ == Caso.NADA:
 		if Terreno3D.es_agua(c):
@@ -251,6 +260,12 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 		lanzador.levantar_plataforma_tierra(celdas_t, dura_t, Terreno3D.y_pies(c), TRAMO_EMERGE_S)       # ronda 4: una losa suelta sale con la misma emersión, anillo y cascotes que las del tramo
 		lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", Terreno3D.centro_de(tapa, Terreno3D.y_pies(c)))
 		PlayLog.event("suelo_tapa", {"celda": [tapa.x, tapa.y], "desde": [c.x, c.y], "dura": snappedf(dura_t, 0.1)})
+		return 1
+	var lava: Lava3D = Lava3D.en(c) if (h.elemento == "tierra" and h.suelo) else null
+	if lava != null and lava.cubrir_con_tierra(c):
+		efecto_asentar(lanzador, c, Terreno3D.y_pies(c))
+		lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", Terreno3D.centro_de(c, Terreno3D.y_pies(c)))
+		PlayLog.event("suelo_plantado", {"elemento": h.elemento, "caso": "roca_sobre_lava", "celda": [c.x, c.y]})
 		return 1
 	var caso_: int = decidir(h.elemento, c)
 	var duracion: float = vida_de(caso_, h)
@@ -306,6 +321,15 @@ static func paso_tramo(lanzador: Lanzador3D, tramo: Dictionary) -> bool:
 	if Terreno3D.plataformas_tierra.has(c) or lanzador.losa_en_camino(c):
 		_polvo_frente(lanzador, tramo, c)
 		return true
+	if int(p["caso"]) == CASO_LAVA:
+		var lava: Lava3D = Lava3D.en(c)
+		if lava != null:
+			lava.cubrir_con_tierra(c)
+			efecto_asentar(lanzador, c, Terreno3D.y_pies(c))
+		_polvo_frente(lanzador, tramo, c)
+		if i == 0 or ultimo:
+			lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", Terreno3D.centro_de(c, Terreno3D.y_pies(c)))
+		return true                                                     # ya enfriada por otra vía: es roca, el tramo sigue
 	var base: float = float(tramo["base"])
 	var losa: bool = int(p["caso"]) == Caso.PLATAFORMA_TIERRA
 	if losa:
