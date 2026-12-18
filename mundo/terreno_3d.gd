@@ -78,6 +78,9 @@ static var permanentes: Dictionary = {}
 ## (`VfxToyJuego.usa_toy("tierra")`), la maqueta no pinta terrazas en estas casillas. La escribe `Lanzador3D._recalcular`; la lógica no la lee.
 static var alturas_temporales: Dictionary = {}
 static var plataformas_tierra: Dictionary = {}  ## Casilla → cota de la superficie pisable.
+## 12/12/2026 (la laxe del laberinto, Pablo: «Sí, con Rebote»): casillas con un MURETE (pieza `decorado … bajo=si`): bloqueadas para quien camina, pero NO sólidas para los hechizos
+## (`celda_solida`): la flecha pasa por encima. Es la «ventana» que faltaba: el vacío hace de pared en el bosque y el agua apaga la flecha de fuego.
+static var bajas: Dictionary = {}
 ## Altura a la que se pisa una casilla de puente «b» cuando el puente NO es una losa a ras del agua (el tronco-puente: se anda sobre
 ## su cara de arriba, 0,35 u por encima de la orilla). Vector2i -> y. Sin entrada, la «b» de siempre (alto_agua + 0,12).
 static var y_puentes: Dictionary = {}
@@ -91,6 +94,9 @@ static var agua_bajo_puentes: bool = true      ## 5/12: el agua del río pasa ba
 static var cauces_abiertos: Dictionary = {}
 ## 16/10: casillas que CONDUCEN la electricidad sin ser agua (un NexoRayo3D mojado). Las escribe el objeto; las lee EmisorRayo3D por `conduce`.
 static var conductores: Dictionary = {}
+## RF08 (15/12): SALTOS de la conducción: {casilla: Array[Vector2i]}. Un cable (CableRayo3D) une dos contactos que no se tocan: la corriente que llega a uno sale por el otro.
+## Los escribe el cable; los lee la búsqueda de EmisorRayo3D (`agua_conectada`). Solo cuentan si el destino conduce (los dos contactos están en `conductores`).
+static var saltos_conduccion: Dictionary = {}
 
 ## Un hielo de al menos esta hondura (u) cuenta como sólido para proyectiles y miradas (no para andar).
 const HIELO_COBERTURA: float = 0.5
@@ -213,6 +219,16 @@ class FuenteSolidez extends RefCounted:
 			if not _fijos.has(c):
 				_fijos[c] = []
 			(_fijos[c] as Array).append(weakref(de))
+
+	## 17/12/2026 (Bosque 01 horneado para el ajuste fino): al pasar a la solidez por nodos (nivel .tscn) se creaba una fuente nueva y se perdían los nodos
+	## que ya habían dicho «esta casilla la bloqueo yo» (las peñas y fitas de un lugar: `Puzle3D._bloquear_huella`). Sin ellos la casilla quedaba ENTERA
+	## (muro invisible alrededor de la laxe), cuando con las letras se chocaba solo con el modelo. La fuente nueva hereda esos nodos.
+	func heredar_formas(vieja: FuenteSolidez) -> void:
+		for c in vieja._fijos:
+			_fijos[c] = (vieja._fijos[c] as Array).duplicate()
+			_pend[c] = [0, 0]
+		for c in vieja.contorno_sin_sellado:
+			contorno_sin_sellado[c] = true
 
 	func _olvidar_forma(c: Vector2i) -> void:
 		formas.erase(c)
@@ -372,6 +388,7 @@ class FuenteSolidez extends RefCounted:
 		var p2 := Vector2(p.x, p.z)
 		var lo := Vector2(INF, INF)
 		var hi := Vector2(-INF, -INF)
+		var cierra: bool = false
 		for f in lista:
 			var poli: PackedVector2Array = (f as Dictionary)["poli"]
 			if _toca_poligono(p2, poli):
@@ -379,7 +396,25 @@ class FuenteSolidez extends RefCounted:
 			for v in poli:
 				lo = lo.min(v)
 				hi = hi.max(v)
-		return 1 if not contorno_sin_sellado.has(c) and _sellado(c, p2, lo, hi) else 0
+			cierra = cierra or _cierra_paso(f as Dictionary)
+		return 1 if cierra and not contorno_sin_sellado.has(c) and _sellado(c, p2, lo, hi) else 0
+
+	## 17/12 (Pablo, playtest del Bosque 01: «no se puede pasar por aquí, hay colisiones por todos lados. No hagas colisiones por grid, porque generan muros
+	## invisibles»): la franja anti-colarse (`_sellado`) solo la llevan los objetos que CIERRAN un paso en un puzle (seto, bloque, puerta, muro rompible, barril…).
+	## El decorado (piezas apuntadas con su nodo: `Puzle3D._bloquear_huella`), los braseros, las antorchas y los cofres chocan solo con su modelo: en el corro de
+	## la laxe las franjas entre braseros y piedras cerraban todo el lado norte sin que nada se viera ahí.
+	const NO_SELLAN: PackedStringArray = ["brasero", "antorcha", "fogata", "hoguera", "totem"]
+
+	func _cierra_paso(f: Dictionary) -> bool:
+		if bool(f.get("fijo", false)):
+			return false
+		var n: Object = (f["ref"] as WeakRef).get_ref()
+		if n == null:
+			return true
+		if n.get("sella_paso") is bool:
+			return bool(n.get("sella_paso"))
+		var t: Variant = n.get("tipo")
+		return not (t is String and NO_SELLAN.has(String(t)))
 
 	## Para las herramientas de medida (`prueba_colisiones_mapa`): ¿se choca en `p` SOLO por la regla de no colarse (no toca el modelo de ningún objeto de `c`)?
 	func solo_sellado(c: Vector2i, p: Vector3) -> bool:
@@ -658,6 +693,8 @@ static func liberar_celda(c: Vector2i) -> void:
 ## Cambia a la solidez por colisión real. Devuelve las casillas bloqueadas que ve (0 = aún no hay cuerpos en la física).
 static func activar_fuente_nodos(p_mundo: Node3D) -> int:
 	var f := FuenteNodos.new(p_mundo)
+	if fuente != null:
+		f.heredar_formas(fuente)
 	var n: int = f.reconstruir()
 	fuente = f
 	return n
@@ -840,6 +877,7 @@ static func montar_agua_sim(sub: int = 3) -> AguaSim3D:
 	elevacion_canal.clear()
 	fondos_elevados.clear()
 	conductores.clear()
+	saltos_conduccion.clear()
 	if not hay_mundo() or lado_del_mapa() == 0:
 		return null
 	var lado: int = lado_del_mapa()
@@ -982,8 +1020,8 @@ static func celda_solida(c: Vector2i, nivel: int) -> bool:
 	if not en_mapa(c):
 		return true
 	var l: String = letra_de(c)
-	if l != "~" and bloqueada(c):
-		return true
+	if l != "~" and bloqueada(c) and not bajas.has(c):
+		return true                          # 12/12: un MURETE (`bajas`) cierra el paso a pie pero los hechizos le pasan por encima
 	if cubre_hielo(c):
 		return true                          # 11.13: un hielo gordo para proyectiles
 	return altura_en(c) >= 1 + nivel
@@ -1267,6 +1305,7 @@ static func configurar(p_mundo: Node3D) -> void:
 	alturas.clear()
 	alturas_temporales.clear()
 	plataformas_tierra.clear()
+	bajas.clear()
 	permanentes.clear()
 	y_puentes.clear()
 	realces_terreno.clear()

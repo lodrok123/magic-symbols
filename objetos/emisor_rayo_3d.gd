@@ -38,6 +38,8 @@ var electrificada: Array = []         ## Vector2i que ahora llevan corriente (va
 
 var _t: float = 0.0                   ## cuenta atrás hasta la próxima descarga (o hasta que acabe la actual)
 var _activa: bool = false
+var n_descarga: int = 0               ## RF08: número de la descarga en curso (un pulso = un número; las pruebas y el cable lo leen)
+var activaciones: int = 0             ## RF08: receptores activados por esta fuente en total (uno por receptor y pulso, le lleguen los contactos que le lleguen)
 var _t_dano: float = 0.0
 var _t_renueva: float = 0.0           ## cuenta atrás hasta renovar el estado `electrificada` del suelo mientras la descarga está activa
 var _chispas: int = 0
@@ -57,8 +59,9 @@ func preparar(p_mundo: Variant, p_celda: Vector2i) -> void:
 ## Casillas de agua conectadas (por las 4 vecinas) a las vecinas de `origen`. `es_agua` es un Callable(Vector2i) -> bool;
 ## estática y sin árbol para poder medirla sin escena. El origen es TIERRA (la fuente): la corriente entra por el agua que
 ## toca; si no toca ninguna, no hay corriente. Si `origen` fuese agua, entra también.
+## RF08: la corriente cruza además los SALTOS declarados (`Terreno3D.saltos_conduccion`: los cables). Una casilla entra una sola vez aunque le llegue por dos caminos.
 static func agua_conectada(origen: Vector2i, es_agua: Callable) -> Array:
-	return EmisorRayo3D.ola([origen], es_agua, LIMITE_BUSQUEDA).keys()
+	return EmisorRayo3D.ola([origen], es_agua, LIMITE_BUSQUEDA, false, Terreno3D.saltos_conduccion).keys()
 
 
 ## LA BÚSQUEDA, con distancia (23/10, FASE 1 del Pulso resonante: la comparte `Pulso3D`, no se duplica). Relleno por las 4 vecinas desde
@@ -66,7 +69,8 @@ static func agua_conectada(origen: Vector2i, es_agua: Callable) -> Array:
 ## 1 = vecina del origen, 2 = la siguiente… Las casillas de origen no cuentan como conductoras (paso 0 solo si conducen, o si `origen_siempre`:
 ## el pulso nace SIEMPRE en su emisor), pero desde ellas se entra en lo que las toca: así la fuente (tierra) electrifica el agua de su orilla.
 ## El orden del diccionario es el de la búsqueda (por anillos), que es el orden en que el frente de un pulso las alcanza.
-static func ola(origenes: Array, conduce: Callable, alcance: int, origen_siempre: bool = false) -> Dictionary:
+## `saltos` (RF08): {casilla: Array[Vector2i]} — desde esa casilla se pasa también a esas otras (si conducen), cuenten o no como vecinas: los dos contactos de un cable.
+static func ola(origenes: Array, conduce: Callable, alcance: int, origen_siempre: bool = false, saltos: Dictionary = {}) -> Dictionary:
 	var paso: Dictionary = {}                 # las que entran en el resultado
 	var dist: Dictionary = {}                 # las ya vistas (incluye el origen aunque no conduzca)
 	var cola: Array = []
@@ -90,6 +94,13 @@ static func ola(origenes: Array, conduce: Callable, alcance: int, origen_siempre
 				dist[v] = d + 1
 				paso[v] = d + 1
 				cola.append(v)
+		if paso.has(c):                           # solo salta desde una casilla que LLEVA corriente (no desde el origen seco)
+			for s in (saltos.get(c, []) as Array):
+				var w: Vector2i = s
+				if not dist.has(w) and bool(conduce.call(w)):
+					dist[w] = d + 1
+					paso[w] = d + 1
+					cola.append(w)
 	return paso
 
 
@@ -140,6 +151,7 @@ func _soltar() -> void:
 		_t = PERIODO                  # sin agua conectada no hay nada que iluminar; se vuelve a mirar en un rato
 		return
 	_activa = true
+	n_descarga += 1
 	_t_dano = 0.0
 	_t_renueva = RENUEVA_S
 	_estado_electrificada(true)
@@ -155,8 +167,17 @@ func _soltar() -> void:
 ## y al apagarse se quita en el acto. Antes esta fuente no escribía el estado del suelo (solo dibujaba y hería).
 func _estado_electrificada(si: bool) -> void:
 	var e: EstadosSuelo3D = Terreno3D.estados
+	# RF08: al APAGAR no se le quita la corriente a una casilla que otra fuente sigue electrificando (dos fuentes independientes conservan cada una su duración).
+	var ajenas: Dictionary = {}
+	if not si and is_inside_tree():
+		for otra in get_tree().get_nodes_in_group("emisor_rayo"):
+			if otra != self and is_instance_valid(otra) and bool(otra.get("_activa")):
+				for c2 in (otra.get("electrificada") as Array):
+					ajenas[c2] = true
 	for c in electrificada:
 		var p: Vector2i = c
+		if ajenas.has(p):
+			continue
 		if e.tiene(p, EstadosSuelo3D.ELECTRIFICADA) and e.queda(p, EstadosSuelo3D.ELECTRIFICADA) <= 0.0:
 			continue                                  # la mantiene otro sin caducidad (el canal electrificado del Bosque 1): ni se le pone reloj ni se le quita
 		e.poner(p, EstadosSuelo3D.ELECTRIFICADA, si)   # (es lo que hace `EstadosSuelo3D.mantener` para el caso de poner)
@@ -179,11 +200,12 @@ func _activar_totems() -> void:
 	for c in electrificada:
 		agua[c] = true
 	for r in get_tree().get_nodes_in_group("reactivo3d"):
-		if not is_instance_valid(r) or String(r.get("tipo")) != "totem" or String(r.get("elemento")) != "rayo":
+		if not is_instance_valid(r) or str(r.get("tipo")) != "totem" or str(r.get("elemento")) != "rayo":      # str(): en el grupo hay piezas sin `elemento` de texto (el árbol) y String() revienta
 			continue
 		if bool(r.get("activo")):
 			continue
-		if EmisorRayo3D.toca_agua(r.get("celda"), agua):
+		if EmisorRayo3D.toca_agua(r.get("celda"), agua):       # una vez por receptor y pulso, toque una casilla con corriente o varias (dos contactos de un cable)
+			activaciones += 1
 			(r as Node).call("on_spell_hit", EmisorRayo3D.runa_rayo(), Vector3.ZERO)
 
 

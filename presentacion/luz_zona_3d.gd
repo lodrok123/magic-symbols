@@ -66,6 +66,13 @@ const ZONAS: Dictionary = {
 		"sol_color": Color(1.0, 0.78, 0.55), "sol_energia": 1.05, "sol_pitch": -38.0, "sol_yaw": 40.0,
 		"ambiente_arriba": Color(0.70, 0.76, 0.98), "ambiente_abajo": Color(0.88, 0.70, 0.55), "ambiente_energia": 0.55,
 	},
+	# 12/12/2026 · Monte Sumicio (fase 1 del pueblo, escenas/monte_sumicio_aspecto.gd): la luz de la referencia de Pablo. Sol de mañana
+	# dorado pero no naranja, algo más bajo que el del bosque (sombras que dibujan las pallozas), cielo azul de montaña y rebote de prado.
+	"sumicio": {
+		"sol_color": Color(1.0, 0.93, 0.80), "sol_energia": 1.05, "sol_pitch": -52.0, "sol_yaw": 40.0,
+		"ambiente_arriba": Color(0.74, 0.83, 0.96), "ambiente_abajo": Color(0.72, 0.70, 0.52), "ambiente_energia": 0.62,
+		"sombra_blur": 2.0,
+	},
 	# Ruinas húmedas: luz fría verdosa, rebote musgoso.
 	"ruinas": {
 		"sol_color": Color(0.82, 0.95, 0.92), "sol_energia": 0.9, "sol_pitch": -62.0, "sol_yaw": 15.0,

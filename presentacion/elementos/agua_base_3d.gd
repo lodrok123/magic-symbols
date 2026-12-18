@@ -211,26 +211,37 @@ func _reconstruir_paredes() -> void:
 	if igual and not AguaSim3D.COMPROBAR_IMAGEN:
 		return
 	var antes_cambios: int = cambios_detectados
-	for y in range(0, sim.h, REGION):
-		for x in range(0, sim.w, REGION):
-			var clave := Vector2i(x, y)
-			var rect := Rect2i(x, y, mini(REGION, sim.w - x), mini(REGION, sim.h - y))
-			if gpu and not parches.has(clave) and not zona.intersects(rect): continue
-			# Un mapa grande suele tener pocas regiones mojadas. No crear nodos
-			# ni trabajos para miles de regiones de terreno seco.
-			if not parches.has(clave):
-				var mojada: bool = false
-				for yy in range(rect.position.y,rect.end.y):
-					for xx in range(rect.position.x,rect.end.x):
-						var i: int = yy*sim.w+xx
-						if sim.cerrado[i]==0 and sim.prof[i]>=profundidad_minima: mojada=true
-				if not mojada: continue
-			var firma: int = _firma(rect.grow(2).intersection(Rect2i(0, 0, sim.w, sim.h)))
-			if not firmas.has(clave) or int(firmas[clave]) != firma:
-				firmas[clave] = firma
-				cambios_detectados += 1
-				if not pendientes.has(clave):
-					pendientes.append(clave)
+	# 13/12 (atajos de la lectura, ver AguaRender3D.ATAJOS_LECTURA): la firma de una región solo lee sus trocitos, dos de margen y los vecinos de
+	# estos (tres en total). Con la misma llave que la última pasada, solo pueden cambiar las regiones que tienen a tres trocitos o menos uno
+	# distinto: se revisan esas y no las ~4.000 de la caja.
+	var n_celdas: int = sim.w * sim.h
+	# No hace falta la misma `zona` (fuera de ella todo está seco) ni el mismo número de parches (un parche nuevo es de una región ya firmada);
+	# sí que no se haya borrado ninguna firma por fuera (cambio de calidad, región soltada): entonces, pasada entera.
+	var parcial: bool = ATAJOS_LECTURA and not igual and _par_llave.size() == llave.size() and llave.slice(0, 6) == _par_llave.slice(0, 6) \
+			and firmas.size() >= int(_par_llave[7]) and _par_prof.size() == n_celdas and _par_cerrado.size() == n_celdas \
+			and _par_suelo.size() == n_celdas and _par_helado.size() == n_celdas and _topes_cpu.size() == _par_topes.size()
+	if parcial:
+		var tocadas: Dictionary = {}
+		for lista: PackedInt32Array in [indices_distintos(sim.prof, _par_prof, sim.w), indices_distintos(sim.cerrado, _par_cerrado, sim.w),
+				indices_distintos(sim.suelo, _par_suelo, sim.w), indices_distintos(sim.helado, _par_helado, sim.w), indices_distintos(_topes_cpu, _par_topes, sim.w)]:
+			for i in lista:
+				var px: int = i % sim.w
+				var py: int = i / sim.w
+				for ry in range(maxi(0, py - 3) / REGION, mini(sim.h - 1, py + 3) / REGION + 1):
+					for rx in range(maxi(0, px - 3) / REGION, mini(sim.w - 1, px + 3) / REGION + 1):
+						tocadas[Vector2i(rx * REGION, ry * REGION)] = true
+		var orden: Array = tocadas.keys()
+		orden.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y or (p.y == q.y and p.x < q.x))      # el mismo orden que la pasada entera
+		for clave: Vector2i in orden:
+			_revisar_firma(clave, gpu, zona)
+	if not parcial or comprobar_atajos:
+		var antes_entera: int = cambios_detectados
+		for y in range(0, sim.h, REGION):
+			for x in range(0, sim.w, REGION):
+				_revisar_firma(Vector2i(x, y), gpu, zona)
+		if parcial and cambios_detectados != antes_entera:
+			fallos_atajos += 1
+			push_error("AguaBase3D._reconstruir_paredes: la pasada entera ha cambiado %d firmas que el atajo del 13/12 no vio" % (cambios_detectados - antes_entera))
 	if igual and cambios_detectados != antes_cambios:
 		push_error("AguaBase3D._reconstruir_paredes: con las entradas iguales han cambiado %d firmas (el atajo del 6/12 no vale)" % (cambios_detectados - antes_cambios))
 	_par_llave = [sim.get_instance_id(), sim.w, sim.h, gpu, redondear, profundidad_minima, zona, firmas.size(), parches.size()]
@@ -239,6 +250,27 @@ func _reconstruir_paredes() -> void:
 	_par_suelo = sim.suelo.duplicate()
 	_par_helado = sim.helado.duplicate()
 	_par_topes = _topes_cpu.duplicate()
+
+
+## Mira si la firma de una región ha cambiado y, si es así, la deja pendiente de rehacer su faldón.
+func _revisar_firma(clave: Vector2i, gpu: bool, zona: Rect2i) -> void:
+	var rect := Rect2i(clave.x, clave.y, mini(REGION, sim.w - clave.x), mini(REGION, sim.h - clave.y))
+	if gpu and not parches.has(clave) and not zona.intersects(rect): return
+	# Un mapa grande suele tener pocas regiones mojadas. No crear nodos
+	# ni trabajos para miles de regiones de terreno seco.
+	if not parches.has(clave):
+		var mojada: bool = false
+		for yy in range(rect.position.y,rect.end.y):
+			for xx in range(rect.position.x,rect.end.x):
+				var i: int = yy*sim.w+xx
+				if sim.cerrado[i]==0 and sim.prof[i]>=profundidad_minima: mojada=true
+		if not mojada: return
+	var firma: int = _firma(rect.grow(2).intersection(Rect2i(0, 0, sim.w, sim.h)))
+	if not firmas.has(clave) or int(firmas[clave]) != firma:
+		firmas[clave] = firma
+		cambios_detectados += 1
+		if not pendientes.has(clave):
+			pendientes.append(clave)
 
 
 func _firma(rect: Rect2i) -> int:
@@ -361,7 +393,10 @@ func _subir_cerrado() -> void:
 		_cerrado_tex = ImageTexture.create_from_image(img)
 	else:
 		_cerrado_tex.update(img)
-	_cerrado_prev = sim.cerrado
+	# 15/12 (Pablo: «la tinaja no llena un cauce que llega al canal»): COPIA. Los arrays empaquetados se asignan por referencia: sin `duplicate()` esto era el mismo array que
+	# `sim.cerrado`, la comparación de arriba salía siempre igual y el mapa no se volvía a subir. Un cauce que se abre después (el canal de una tinaja) seguía cerrado para el shader
+	# y su agua se descartaba: el canal se veía seco con 0,4 u de agua dentro.
+	_cerrado_prev = sim.cerrado.duplicate()
 	if _material_redondo != null: _material_redondo.set_shader_parameter("cerrado_mapa", _cerrado_tex)
 
 
@@ -442,23 +477,38 @@ func _actualizar_tops_gpu() -> void:
 	var inicio: int = Time.get_ticks_usec()
 	var nx: int = _mapa_regiones.get_width()
 	var ny: int = _mapa_regiones.get_height()
-	var marca := PackedByteArray()
-	marca.resize(nx * ny)
 	var caja: Rect2i = sim.caja_trabajo().grow(1).intersection(Rect2i(0, 0, sim.w, sim.h))
-	for y in range(caja.position.y, caja.end.y):
-		var ry: int = y / REGION
-		var ly: int = y % REGION
-		var y0: int = maxi(0, ry - (1 if ly == 0 else 0))
-		var y1: int = mini(ny - 1, ry + (1 if ly == REGION - 1 else 0))
-		for x in range(caja.position.x, caja.end.x):
-			var i: int = y * sim.w + x
-			if sim.prof[i] < ORILLA_P0 or sim.cerrado[i] != 0: continue
-			var rx: int = x / REGION
-			var lx: int = x % REGION
-			var x0: int = maxi(0, rx - (1 if lx == 0 else 0))
-			var x1: int = mini(nx - 1, rx + (1 if lx == REGION - 1 else 0))
-			for cy in range(y0, y1 + 1):
-				for cx in range(x0, x1 + 1): marca[cy * nx + cx] = 1
+	# 13/12 (atajos de la lectura, ver AguaRender3D.ATAJOS_LECTURA): la marca de una región solo depende de si hay agua de orilla
+	# (`prof >= ORILLA_P0` y abierto) en ella o pegada a su borde. Se guarda, y en cada lectura se rehacen solo las regiones que tocan un trocito
+	# que ha cruzado ese umbral; la caja entera no se recorre. (Sin la caja en la llave: todo trocito con agua está dentro de ella.)
+	var tm_llave: Array = [sim.get_instance_id(), sim.w, sim.h, nx, ny]
+	var tm_parcial: bool = ATAJOS_LECTURA and tm_llave == _tm_llave and _tm_marca.size() == nx * ny and _tm_prof.size() == sim.prof.size() and sim.cerrado == _tm_cerrado
+	if tm_parcial:
+		var regiones: Dictionary = {}
+		for i in indices_distintos(sim.prof, _tm_prof, sim.w):
+			if (sim.prof[i] < ORILLA_P0) != (_tm_prof[i] < ORILLA_P0):
+				var px: int = i % sim.w
+				var py: int = i / sim.w
+				for ry in range(maxi(0, py - 1) / REGION, mini(sim.h - 1, py + 1) / REGION + 1):
+					for rx in range(maxi(0, px - 1) / REGION, mini(sim.w - 1, px + 1) / REGION + 1):
+						regiones[Vector2i(rx, ry)] = true
+		for r: Vector2i in regiones:
+			if r.x >= nx or r.y >= ny: continue
+			var hay: int = 0
+			for y in range(maxi(0, r.y * REGION - 1), mini(sim.h, (r.y + 1) * REGION + 1)):
+				for x in range(maxi(0, r.x * REGION - 1), mini(sim.w, (r.x + 1) * REGION + 1)):
+					if sim.prof[y * sim.w + x] >= ORILLA_P0 and sim.cerrado[y * sim.w + x] == 0: hay = 1
+			_tm_marca[r.y * nx + r.x] = hay
+	_tm_llave = tm_llave
+	_tm_prof = sim.prof.duplicate()
+	if not tm_parcial: _tm_cerrado = sim.cerrado.duplicate()
+	if not tm_parcial or comprobar_atajos:
+		var entera: PackedByteArray = _marca_tops(nx, ny, caja)
+		if tm_parcial and entera != _tm_marca:
+			fallos_atajos += 1
+			push_error("AguaBase3D._actualizar_tops_gpu: la marca rehecha por partes (atajo del 13/12) no coincide con la entera")
+		_tm_marca = entera
+	var marca: PackedByteArray = _tm_marca
 	var cx0: int = maxi(0, caja.position.x / REGION - 1)
 	var cx1: int = mini(nx - 1, caja.end.x / REGION + 1)
 	var cy0: int = maxi(0, caja.position.y / REGION - 1)
@@ -477,6 +527,33 @@ func _actualizar_tops_gpu() -> void:
 		_textura_regiones.update(_mapa_regiones)
 		_regiones_sucias = false
 	coste_orilla_gpu_us += Time.get_ticks_usec() - inicio
+
+
+var _tm_llave: Array = []                   ## lo que leyó la última marca de `_actualizar_tops_gpu`
+var _tm_prof := PackedFloat32Array()
+var _tm_cerrado := PackedByteArray()
+var _tm_marca := PackedByteArray()
+
+
+## 1 en cada región con algún trocito con agua de orilla dentro o pegado a su borde (lo que alcanza el contorno).
+func _marca_tops(nx: int, ny: int, caja: Rect2i) -> PackedByteArray:
+	var marca := PackedByteArray()
+	marca.resize(nx * ny)
+	for y in range(caja.position.y, caja.end.y):
+		var ry: int = y / REGION
+		var ly: int = y % REGION
+		var y0: int = maxi(0, ry - (1 if ly == 0 else 0))
+		var y1: int = mini(ny - 1, ry + (1 if ly == REGION - 1 else 0))
+		for x in range(caja.position.x, caja.end.x):
+			var i: int = y * sim.w + x
+			if sim.prof[i] < ORILLA_P0 or sim.cerrado[i] != 0: continue
+			var rx: int = x / REGION
+			var lx: int = x % REGION
+			var x0: int = maxi(0, rx - (1 if lx == 0 else 0))
+			var x1: int = mini(nx - 1, rx + (1 if lx == REGION - 1 else 0))
+			for cy in range(y0, y1 + 1):
+				for cx in range(x0, x1 + 1): marca[cy * nx + cx] = 1
+	return marca
 
 
 ## Los faldones laterales de una región que lleva un rato sin agua se devuelven al fondo.

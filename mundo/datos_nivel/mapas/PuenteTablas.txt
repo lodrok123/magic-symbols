@@ -1,0 +1,19 @@
+#############
+#...........#
+#..Lu.S.....#
+#..-........#
+#..cc.......#
+#..cc.......#
+#..cc.......#
+#..cc.......#
+#..cc.......#
+#...........#
+#############
+; giro 4 2 180
+; giro 3 2 90
+; giro 3 3 90
+; pieza foso cuenca 3 4 celdas=3,4..3,8+4,4..4,8
+; pieza tinaja tinaja 4 2 canal=3,2+3,3
+; puzle vierte cuando=tinaja.agua_llega hace=tinaja.abrir_cauce(3.0,54)
+; pieza puente puente_tablas 3 6 celdas=3,6+4,6 margen=0.2
+; pieza cofre cofre 1 6 abre_si=puente.a_ras da=oro:40

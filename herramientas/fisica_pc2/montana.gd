@@ -3,7 +3,7 @@ extends "res://herramientas/fisica_pc2/ensayo.gd"
 const Sala = preload("res://laboratorios/la_montana.gd")
 const Escena = preload("res://laboratorios/LaMontana.tscn")
 const Pista = preload("res://objetos/mecanismos/pista_montana.gd")
-const Estado = preload("res://nucleo/materiales/estado_material.gd")
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")
 const Catalogo = preload("res://nucleo/materiales/catalogo.gd")
 const RAYO = preload("res://nucleo/lightning_rune.tres")
 
@@ -14,16 +14,16 @@ func ejecutar() -> void:
 		if f.densidad>0 and f.estatica>=f.dinamica and f.dinamica>=0 and f.rodadura>=0 and f.restitucion>=0 and f.restitucion<=1 and f.absorcion>=0:
 			perfiles += 1
 	medir("M01 Perfiles",perfiles,"perfiles",perfiles==7 and Catalogo.DATOS.size()==7)
-	var raro := Estado.new("desconocido")
+	var raro := EstadoMaterial.new("desconocido")
 	medir("M02 Material desconocido",raro.masa(),"kg",raro.masa()==0 and raro.contacto("metal").is_empty() and raro.aplicar(Sala.FUEGO)=="")
 	var copia := Catalogo.ficha("madera")
 	copia.densidad = 0
-	var madera := Estado.new("madera",1)
+	var madera := EstadoMaterial.new("madera",1)
 	medir("M03 Copia independiente",madera.masa(),"kg",is_equal_approx(madera.masa(),700))
 	for i in range(3):
 		madera.aplicar(Sala.AGUA)
 	medir("M04 Saturacion",madera.masa(),"kg",madera.humedad==1 and is_equal_approx(madera.masa(),945))
-	var metal := Estado.new("metal",1)
+	var metal := EstadoMaterial.new("metal",1)
 	metal.aplicar(Sala.AGUA)
 	medir("M05 Pelicula sin absorcion",metal.masa(),"kg",metal.humedad>0 and is_equal_approx(metal.masa(),7800))
 	madera.aplicar(Sala.HIELO)

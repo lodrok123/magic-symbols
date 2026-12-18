@@ -105,3 +105,30 @@ basalto para lo demás. Se generan después de ruinas.
    «Todo con agua». Jugarlo.
 2. Pablo genera en Meshy las piezas de ruinas; se cambian por las simples.
 3. Llevarlo al generador (todas las plantillas con reglas) y a bosque y cueva.
+
+## 8. Piezas de la lógica visible (16/12/2026)
+
+Decisión de Pablo sobre la lámina `docs/conceptos/logica_visible` (DIARIO, 16/12): la pieza `logica` se enseña en el marco de la
+reja con el mismo cerrojo de la sección 3. Hoy el pasador y la clepsidra son cajas y conos provisionales
+(`objetos/conexiones_puzle_3d.gd`, `_dibujar_logica`); se ven en `tools\probar_logica_demo.cmd` (salas 3 y 4).
+Inventario hecho: en los packs no hay reloj de arena ni perno que valgan.
+
+| Pieza | Para qué | Estado |
+|---|---|---|
+| `pasador_cerrojo` | memoria: cae con un «clac» y clava el cerrojo; se ve encima antes de resolver | HECHO (16/12, `activador_agua/piezas/pasador.glb`) |
+| `clepsidra_marco_ruinas` | reloj de una entrada que no es agua; la arena la mueve el juego | HECHO (16/12, `activador_agua/piezas/clepsidra.glb`) |
+| números I, II, III del orden | junto a cada cerrojo de la escalera (hoy, texto flotante) | calca hecha en casa, no Meshy |
+| boca colectora del cerrojo común (O, NO) | varios surcos que llegan a un solo cerrojo | A VALORAR tras el playtest de PtLogica |
+
+**`pasador_cerrojo`** (100–250 tris, 512)
+> A short forged iron locking pin with a round ring head, like a cotter pin for a heavy gate bolt. Charcoal iron with soft
+> grey highlights, slightly worn. 0.07 units thick, 0.35 units long. Standing upright. Origin at the center of the ring head.
+
+**`clepsidra_marco_ruinas`** (400–800 tris, 1024)
+> A small hourglass in a sturdy dark wooden frame with three posts and round wooden caps, mounted on a short iron bracket
+> to hang on a stone gate frame. The glass is a separate clear part and EMPTY: no sand inside (the game draws the sand).
+> Warm dark wood, charcoal iron. 0.3 units wide, 0.65 units high. Origin at the center of the bracket's back face.
+
+Las dos con el bloque [ESTILO RUINAS] de `PROMPTS_ACTIVADORES.md` al final. Bosque y cueva, después de ruinas (como el resto
+de esta hoja).
+

@@ -11,6 +11,7 @@ func cadena(teclas: Array) -> void:
 		sala.lanzar(tecla-1)
 
 func ejecutar() -> void:
+	EstadosSuelo3D.interacciones = true        # 15/12: en la campaña está apagado
 	sala = Escena.instantiate()
 	root.add_child(sala)
 	sala.set_physics_process(false)

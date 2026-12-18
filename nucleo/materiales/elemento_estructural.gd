@@ -1,9 +1,9 @@
 extends RefCounted
 
 ## Parámetros de juego. Capacidad nominal por sección, en N/m² del modelo.
-const Estado = preload("res://nucleo/materiales/estado_material.gd")
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")
 const RESISTENCIA := {"madera":80000.0,"tela":150000.0,"piedra":160000.0,"metal":240000.0,"cristal":60000.0,"vegetal":35000.0,"hielo":45000.0}
-var material: Estado
+var material: EstadoMaterial
 var seccion: float
 var longitud: float
 var tension := 0.0
@@ -15,7 +15,7 @@ var causa := ""
 func _init(id: String, area: float, largo: float) -> void:
 	seccion = maxf(area,0) if is_finite(area) else 0.0
 	longitud = maxf(largo,0) if is_finite(largo) else 0.0
-	material = Estado.new(id,seccion*longitud)
+	material = EstadoMaterial.new(id,seccion*longitud)
 	if material.id.is_empty() or seccion==0 or longitud==0:
 		romper("inválido")
 

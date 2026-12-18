@@ -1,0 +1,122 @@
+##################
+##################
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+########g#########
+########R#########
+#######...########
+#######...########
+#######g##########
+#######R##########
+######...#########
+######...#########
+######g###########
+######.###########
+######.###########
+######.###########
+######.###########
+######g###########
+######R###########
+#####...##########
+#####...##########
+#######g##########
+#######R##########
+######T..#########
+######...#########
+######g###########
+######.###########
+######.###########
+######.###########
+######g###########
+######R###########
+#####T..##########
+#####...##########
+#######g##########
+#######.........##
+#######.........##
+#######.........##
+#######.........##
+#######....S....##
+#######.........##
+#######.........##
+#######.........##
+#######.........##
+#######.........##
+##################
+##################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-16. Nivel «PtLogica», 18 × 54, algoritmo «recorrido», semilla 1.
+;  9 salas, 8 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtLogica.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":3,"nombre":"PtLogica","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"La pieza lógica"},{"id":"s1","plantilla":"lg_o","tipo":"puzle"},{"id":"s2","plantilla":"lg_no","tipo":"puzle"},{"id":"s3","plantilla":"lg_memoria","tipo":"puzle"},{"id":"s4","plantilla":"lg_reloj","tipo":"puzle"},{"id":"s5","plantilla":"lg_orden","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"tesoro","de":"s5"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"ruinas_completas":true,"ruinas_interior":true,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"techo_ruinas":true,"terreno":true,"tesoro":true,"titulo_nivel":"Ruinas: la pieza lógica","titulos_claros":"","v":2}
+;
+; zona 1,1..16,52 mazmorra_techada mezcla=0.8 rotulo=Ruinas:_la_pieza_lógica
+;
+; camara 7,42..15,51
+; camara 5,38..7,40
+; camara 6,30..8,32
+; camara 5,26..7,28
+; camara 6,17..8,19
+; camara 7,13..9,15
+; camara 2,2..12,11
+; camara 6,34..6,36
+; camara 6,21..6,24
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 17 53
+; boquete 12.7 51.0 1.02
+; boquete 11.8 44.0 0.65
+; boquete 8.2 7.3 0.68
+; boquete 7.7 4.1 0.96
+; boquete 1.8 6.2 0.75
+; boquete 8.1 46.9 0.75
+; boquete 6.8 18.4 0.74
+; boquete 7.7 31.6 0.82
+; boquete 5.7 10.7 0.97
+; boquete 11.3 8.6 0.87
+; boquete 7.2 42.8 0.59
+;
+; pieza inicio entrada 11 46
+; pieza cats1_rj puerta 6 38 modelo=reja
+; pieza cats1_br brasero 5 39
+; pieza cats1_pila pulsador 7 39 modo=agua rearme=6
+; pieza cats1_lg logica 6 38 modo=o entradas=cats1_br.encendido+cats1_pila.activo
+; puzle cats1_abre cuando=cats1_lg.activado hace=cats1_rj.abrir
+; pieza cats2_rj puerta 7 30 modelo=reja
+; pieza cats2_br brasero 6 31 encendido=si
+; pieza cats2_lg logica 7 30 modo=no entradas=cats2_br.encendido
+; puzle cats2_abre cuando=cats2_lg.activado hace=cats2_rj.abrir
+; puzle cats2_cierra cuando=cats2_lg.desactivado hace=cats2_rj.cerrar
+; pieza cats3_rj puerta 6 26 modelo=reja
+; pieza cats3_b1 pulsador 5 27 modo=magia rearme=4
+; pieza cats3_b2 pulsador 7 27 modo=magia rearme=4
+; pieza cats3_lg logica 6 26 modo=y memoria=si entradas=cats3_b1.activo+cats3_b2.activo
+; puzle cats3_abre cuando=cats3_lg.activado hace=cats3_rj.abrir
+; pieza cats4_rj puerta 7 17 modelo=reja
+; pieza cats4_b pulsador 6 18 modo=magia rearme=1
+; pieza cats4_pila pulsador 8 18 modo=agua rearme=1
+; pieza cats4_lg logica 7 17 modo=reloj dura=8 entradas=cats4_b.activo+cats4_pila.activo
+; puzle cats4_abre cuando=cats4_lg.activado hace=cats4_rj.abrir
+; puzle cats4_cierra cuando=cats4_lg.desactivado hace=cats4_rj.cerrar
+; pieza cats5_rj puerta 8 13 modelo=reja
+; pieza cats5_b1 pulsador 7 14 modo=magia rearme=2
+; pieza cats5_b2 pulsador 9 14 modo=magia rearme=2
+; pieza cats5_b3 pulsador 9 15 modo=magia rearme=2
+; pieza cats5_lg logica 8 13 modo=orden entradas=cats5_b1.activo+cats5_b2.activo+cats5_b3.activo
+; puzle cats5_abre cuando=cats5_lg.activado hace=cats5_rj.abrir
+; pieza tesoro cofre 7 6 abierto=ptlogica.tesoro.cofre da=oro:60+pocion:1
+; zona 5,38..7,40 mazmorra_techada mezcla=0.5 nombre=pt_lg_o rotulo=1._O:_basta_con_uno
+; zona 6,30..8,32 mazmorra_techada mezcla=0.5 nombre=pt_lg_no rotulo=2._NO:_apaga_el_brasero
+; zona 5,26..7,28 mazmorra_techada mezcla=0.5 nombre=pt_lg_memoria rotulo=3._Memoria:_el_pasador
+; zona 6,17..8,19 mazmorra_techada mezcla=0.5 nombre=pt_lg_reloj rotulo=4._Reloj:_clepsidra_y_columna
+; zona 7,13..9,15 mazmorra_techada mezcla=0.5 nombre=pt_lg_orden rotulo=5._Orden:_I_II_III

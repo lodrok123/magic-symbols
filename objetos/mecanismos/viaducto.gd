@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Elemento = preload("res://nucleo/materiales/elemento_estructural.gd")
-const Estado = preload("res://nucleo/materiales/estado_material.gd")
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")
 const AGUA = preload("res://nucleo/water_rune.tres")
 const FUEGO = preload("res://nucleo/fire_rune.tres")
 const HIELO = preload("res://nucleo/ice_rune.tres")
@@ -10,7 +10,7 @@ const LARGO := 5.0
 const FONDO := 3.3
 var pilares: Array[Elemento] = []
 var cables: Array[Elemento] = []
-var tableros: Array[Estado] = []
+var tableros: Array[EstadoMaterial] = []
 var demandas := PackedFloat64Array([0,0,0])
 var descenso := PackedFloat64Array([0,0,0])
 var caido := [false,false]
@@ -33,7 +33,7 @@ func reparar() -> void:
 		cables.append(Elemento.new("tela",0.01,3))
 		descenso[i] = 0
 	for i in range(2):
-		tableros.append(Estado.new("madera",0.2))
+		tableros.append(EstadoMaterial.new("madera",0.2))
 		caido[i] = false
 		extremos[i] = Vector2.ZERO
 		velocidades[i] = Vector2.ZERO

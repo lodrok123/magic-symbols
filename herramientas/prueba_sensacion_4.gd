@@ -187,7 +187,7 @@ func _caso_andar() -> void:
 	await avanzar_s(0.4)
 	var v_luego: float = j.vel_suelo.length()
 	_tecla(KEY_D, false)
-	_ok("4 con la tecla, vel_suelo arranca por debajo (%.2f) y llega a andar (%.2f)" % [v_primer, v_luego], v_primer < 1.6 and absf(v_luego - 1.6) < 0.05)
+	_ok("4 con la tecla, vel_suelo arranca por debajo (%.2f) y llega a andar (%.2f)" % [v_primer, v_luego], v_primer < j._vel_andar and absf(v_luego - j._vel_andar) < 0.05)      # 15/12: la velocidad de andar real (antes 1,6 fijo)
 	await avanzar_s(0.3)
 	_ok("4 al soltar, vel_suelo vuelve a cero", j.vel_suelo.length() < 0.001)
 	_limpiar()

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/pasadizo_cueva/losas_musgo.gltf" id="1"]
+
+[node name="losas_musgo" type="Node3D"]
+metadata/id = "losas_musgo"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/categoria = "atrezo"
+
+[node name="modelo" parent="." instance=ExtResource("1")]

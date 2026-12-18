@@ -1,0 +1,50 @@
+###################
+########g##########
+#######TR##########
+##.....z.........##
+##.....z.........##
+##...............##
+##...............##
+##...............##
+#g.....z.........##
+##.T...z....T....##
+##.z...z....z....##
+##.z........z....##
+##...............##
+########S##########
+###################
+; ======================================================================================================================================================
+;  LA SALA CENTRAL: EL MECANISMO INCOMPLETO · PRIMERA PASADA (16/12/2026). TERCER LUGAR ÚNICO de la Cueva de Terra Fina
+;  (herramientas/generador_mapas/catalogo/lugar_sala_central.txt; decisión de Pablo del 16/12: «lugar único»). Lámina sala_central de docs/conceptos/terrafina_1612.
+;  Se entra por el SUR (S). Salidas: OESTE (g, abierta: lleva a la galería minera y a la vena recta, donde se gana el Haz) y NORTE (g tras la reja: el Xigantón).
+;  Tres mechas (prototipo: setos; decisión de Pablo del 16/12: mechas de resina inflamable por el suelo, que son el puzle y no una señal):
+;    · IZQUIERDA y DERECHA: dos raíces que llevan la llama a un brasero (3,9) y (12,9). Se prenden con fuego + flecha en la primera visita.
+;    · CENTRO, abajo: tres raíces (7,8..10). La llama sube y se para en el HUECO (7,7): «una chispa puede iniciar el camino».
+;    · CENTRO, arriba: cuatro raíces (7,3..6) de una familia que REBROTA (`ventana=2`) y no se pasan la llama: una flecha prende una y rebrota.
+;      El HAZ de fuego desde el hueco hacia el norte las prende a la vez, arden, y la última lleva la llama al brasero de la puerta (7,2): «una llama debe recorrerlo».
+;  Con los tres braseros encendidos, el contador abre la reja norte (8,2).
+;  FALTA: aspecto de resina (hoy raíces secas), la puerta circular y las estatuas, la inscripción, la luz y el vestido de ruina.
+; ======================================================================================================================================================
+; 17/12 (Pablo: «he hecho trampa con flecha»): los tres braseros son `solo_mecha=si`: una flecha de lleno no los enciende, solo su mecha.
+; zona 2,2..16,12 cueva mezcla=0.8 rotulo=La_sala_central
+; camara 2,3..16,12
+; pieza bf brasero 7 2 por_hierba=si solo_mecha=si luz=2.4 modelo=cueva
+; pieza rj puerta 8 2 modelo=reja
+; pieza tl brasero 3 9 por_hierba=si solo_mecha=si luz=2.4 modelo=cueva
+; pieza tr brasero 12 9 por_hierba=si solo_mecha=si luz=2.4 modelo=cueva
+; pieza luces contador 9 3 de=7,2+3,9+12,9 modelo=totem
+; puzle abre cuando=luces.todos hace=rj.abrir
+; --- mechas de los lados ---
+; pieza ml1 seto 3 10
+; pieza ml2 seto 3 11
+; pieza mr1 seto 12 10
+; pieza mr2 seto 12 11
+; --- mecha central de abajo (se para en el hueco 7,7) ---
+; pieza mb1 seto 7 8
+; pieza mb2 seto 7 9
+; pieza mb3 seto 7 10
+; --- mecha central de arriba: familia que rebrota (solo el haz la prende entera) ---
+; 17/12 (Pablo, tercer playtest): solo dos raíces, las que cubre el haz con una ᛁ desde (7,5) mirando al norte; las cuatro de antes no cabían.
+; pieza ma3 seto 7 4 rebrota=mecha_central ventana=2
+; pieza ma4 seto 7 3 rebrota=mecha_central ventana=2
+; puzle llama cuando=ma4.consumido hace=bf.encender

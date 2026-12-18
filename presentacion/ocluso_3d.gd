@@ -98,7 +98,8 @@ uniform float usa_normal = 0.0;
 uniform float usa_vertex = 0.0;
 uniform float caras_iguales = 0.0;      // 2/12: tarjetas de hierba con UNA normal fija (hacia arriba): la cara de atrás se ilumina como la de delante (si no, vista por detrás sale negra)
 uniform float alfa_min = 0.12;
-uniform float recorte = 0.0;            // 7/11: recorte por alfa de la textura (follaje de tarjetas). 0 = sin recorte (todo lo que no era alpha scissor); > 0 = umbral del material de origen
+uniform float cerca_camara = 0.0;       // 10/12: > 0 = en perspectiva, lo que está a menos de esto de la cámara (u) se desvanece con trama (una copa pegada a la cámara tapaba media pantalla). 0 = apagado, como siempre
+uniform float recorte = 0.0;           // 7/11: recorte por alfa de la textura (follaje de tarjetas). 0 = sin recorte (todo lo que no era alpha scissor); > 0 = umbral del material de origen
 uniform float margen = 0.5;
 uniform vec3 uv_escala = vec3(1.0);
 uniform vec3 uv_desp = vec3(0.0);
@@ -141,6 +142,7 @@ uniform float disolver_energia = 3.0;
 uniform float corte_y = -1000.0;        // V6 restos: por debajo de esta altura del MUNDO no se dibuja (la enredadera brota de la tierra). -1000 = sin efecto
 uniform vec2 caja_y = vec2(0.0, 0.0);   // y mínima y alto de la malla (espacio local): da la altura para que el fuego suba
 uniform float viento = 0.0;             // bloque 1 EoW: árboles y arbustos se mecen (0 = quieto). Necesita caja_y para saber qué es copa y qué es pie
+uniform float viento_desde = 0.0;       // 16/12 (Pablo: «el viento no debería afectar a los troncos»): fracción de la altura donde empieza la copa; por debajo, quieto
 
 uniform sampler2D contacto_suelo : filter_linear, repeat_disable;
 uniform vec2 contacto_altura = vec2(0.0);
@@ -242,7 +244,8 @@ void vertex() {
 	// no se mueve y la copa sí. Se mide en metros del mundo (sirve igual con piezas escaladas) y la fase sale de la posición de la copia, para
 	// que dos árboles vecinos no se muevan a la vez. Va después de po/vy/wy: el quemado y el disolver no «bailan» con la copa.
 	if (viento > 0.0 && caja_y.y > 0.0001) {
-		float h = clamp((VERTEX.y - caja_y.x) / caja_y.y, 0.0, 1.0);
+		// 16/12: el peso cuenta desde donde empieza la copa (`viento_desde`): el tronco no se inclina; la copa se mece sobre él.
+		float h = clamp((VERTEX.y - caja_y.x - viento_desde * caja_y.y) / max(caja_y.y * (1.0 - viento_desde), 0.0001), 0.0, 1.0);
 		vec3 base_w = MODEL_MATRIX[3].xyz;
 		float fase = base_w.x * 0.31 + base_w.z * 0.47;
 		// 7/12: dirección común (`vi_viento`; sin registrar vale 0 y se usa la de siempre) y RACHAS: al pasar una, la mata se inclina a favor del
@@ -250,8 +253,12 @@ void vertex() {
 		vec2 dir2 = length(vi_viento.xy) > 0.01 ? normalize(vi_viento.xy) : vec2(0.8, 0.6);
 		float racha = racha_en(base_w.xz, dir2) * vi_viento.z;
 		float balanceo = (sin(TIME * 1.3 + fase) * 0.7 + sin(TIME * 2.1 + fase * 1.9) * 0.3) * (1.0 + 0.8 * racha);
-		float aleteo = sin(TIME * (5.7 + 2.5 * racha) + dot(VERTEX, vec3(4.1, 3.3, 3.7)) + fase) * (1.0 + 1.2 * racha);
+		// 12/12 (Pablo, vídeo: «hay un temblor irreal en los árboles»): la racha multiplicaba a TIME dentro del seno (`TIME * (5.7 + 2.5 * racha)`), así que al
+		// cambiar la racha la fase saltaba `TIME * 2.5 * Δracha`: con un minuto de juego, las puntas vibraban a más de 20 veces por segundo, y peor cuanto más
+		// rato abierto. Ahora la frecuencia es fija y la racha solo cambia cuánto aletean. La fase entre vértices se mide en METROS (antes en unidades de la malla:
+		// en un pino grande cada vértice iba por su cuenta y la copa «hervía»): los vértices vecinos se mueven juntos.
 		float esc = length(MODEL_MATRIX[0].xyz);
+		float aleteo = sin(TIME * 5.7 + dot(VERTEX * esc, vec3(1.7, 1.3, 1.5)) + fase) * (1.0 + 1.2 * racha);
 		float alto_m = caja_y.y * esc;
 		vec3 dir = vec3(dir2.x, 0.0, dir2.y);
 		vec3 lado = vec3(-dir2.y, 0.0, dir2.x);
@@ -262,7 +269,7 @@ void vertex() {
 	// las piedras no). Un frente se abre desde el impacto; cada planta, al llegarle, se inclina hacia fuera y vuelve con muelle (rafaga_muelle),
 	// menos cuanto más lejos (hasta vi_viento.w m). Como el viento, en metros del mundo y con el pie quieto.
 	if (vi_rafaga.w != 0.0 && (viento > 0.0 || apartar > 0.0) && caja_y.y > 0.0001) {
-		float h3 = clamp((VERTEX.y - caja_y.x) / caja_y.y, 0.0, 1.0);
+		float h3 = clamp((VERTEX.y - caja_y.x - viento_desde * caja_y.y) / max(caja_y.y * (1.0 - viento_desde), 0.0001), 0.0, 1.0);
 		vec3 base_r = MODEL_MATRIX[3].xyz;
 		vec2 dr = base_r.xz - vi_rafaga.xy;
 		float esc3 = length(MODEL_MATRIX[0].xyz);
@@ -474,6 +481,12 @@ void fragment() {
 			if (alfa < ruido) {
 				discard;
 			}
+		}
+	}
+	if (cerca_camara > 0.0 && !IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] < 0.5) {
+		float trama_c = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		if (smoothstep(cerca_camara - 0.9, cerca_camara, -VERTEX.z) < trama_c) {
+			discard;
 		}
 	}
 }
@@ -739,7 +752,74 @@ static func poner_caja(mat: Material, malla: Mesh) -> void:
 static func poner_viento(mat: Material, fuerza: float, malla: Mesh) -> void:
 	if mat is ShaderMaterial and es_comun(mat):
 		poner_caja(mat, malla)
-		(mat as ShaderMaterial).set_shader_parameter("viento", fuerza)
+		# 16/12: la corteza (árboles del pack, que la traen en su propia superficie) no se mueve nunca.
+		(mat as ShaderMaterial).set_shader_parameter("viento", 0.0 if es_corteza(mat) else fuerza)
+		(mat as ShaderMaterial).set_shader_parameter("viento_desde", inicio_copa(malla))
+
+
+## 16/12: el material es de tronco o corteza (por el nombre de su textura o del material).
+static func es_corteza(mat: Material) -> bool:
+	var nombre := mat.resource_name
+	if mat is ShaderMaterial:
+		var tex = (mat as ShaderMaterial).get_shader_parameter("tex_albedo")
+		if tex is Texture2D:
+			nombre += " " + (tex as Texture2D).resource_path.get_file() + " " + (tex as Texture2D).resource_name
+	nombre = nombre.to_lower()
+	for clave in ["trunk", "bark", "tronco", "corteza"]:
+		if nombre.contains(clave):
+			return true
+	return false
+
+
+static var _inicio_copa: Dictionary = {}    ## malla -> fracción de su altura donde empieza la copa
+
+## 16/12 (Pablo: «el viento no debería afectar a los troncos»): dónde empieza la copa, en fracción de la altura de la malla.
+## Corta la malla en 24 rodajas y mira lo ancha que es cada una en planta: el tronco es estrecho, la copa no. Subiendo desde
+## el pie (pasadas las raíces, si son anchas), la copa empieza en la primera rodaja que llega al 60 % del ancho de la pieza.
+## Un arbusto, ancho desde abajo, da 0 (se mece entero como siempre). Se calcula una vez por malla.
+static func inicio_copa(malla: Mesh) -> float:
+	if malla == null:
+		return 0.0
+	var clave: int = malla.get_instance_id()
+	if _inicio_copa.has(clave):
+		return _inicio_copa[clave]
+	var caja: AABB = malla.get_aabb()
+	var desde := 0.0
+	if caja.size.y > 0.0001 and malla is ArrayMesh:
+		const RODAJAS := 24
+		var verts := PackedVector3Array()
+		for s in malla.get_surface_count():
+			var arr: Array = (malla as ArrayMesh).surface_get_arrays(s)
+			if arr.size() > Mesh.ARRAY_VERTEX and arr[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				verts.append_array(arr[Mesh.ARRAY_VERTEX])
+		# Ancho de cada rodaja: lo que ocupa en planta (caja XZ de sus vértices), sin depender de dónde esté el eje.
+		var minimo := PackedVector2Array()
+		var maximo := PackedVector2Array()
+		minimo.resize(RODAJAS)
+		maximo.resize(RODAJAS)
+		minimo.fill(Vector2(INF, INF))
+		maximo.fill(Vector2(-INF, -INF))
+		for v in verts:
+			var r: int = clampi(int((v.y - caja.position.y) / caja.size.y * RODAJAS), 0, RODAJAS - 1)
+			minimo[r] = minimo[r].min(Vector2(v.x, v.z))
+			maximo[r] = maximo[r].max(Vector2(v.x, v.z))
+		var ancho := PackedFloat32Array()
+		ancho.resize(RODAJAS)
+		for r in RODAJAS:
+			ancho[r] = maxf(maximo[r].x - minimo[r].x, maximo[r].y - minimo[r].y) if minimo[r].x < INF else -1.0
+		var total: float = maxf(caja.size.x, caja.size.z)
+		var en_tronco := false
+		for r in RODAJAS:
+			if ancho[r] < 0.0:
+				continue
+			if ancho[r] < total * 0.6:
+				en_tronco = true
+			elif en_tronco:
+				desde = float(r) / RODAJAS
+				break
+		desde = minf(desde, 0.7)
+	_inicio_copa[clave] = desde
+	return desde
 
 
 ## W5 (2/11): la pieza se aparta de la jugadora (`fuerza` 0 = no, 1 = arbusto). Pone también la caja de la malla (la altura: el pie no se mueve). Como el viento, solo en el material común.

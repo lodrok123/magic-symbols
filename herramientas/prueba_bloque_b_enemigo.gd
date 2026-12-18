@@ -270,7 +270,7 @@ func _remates() -> void:
 
 func _constantes() -> void:
 	_ok("0 las constantes del encargo", _c(Dano.X_ROTO, 2.0) and _c(Combate3D.METRALLA_ALCANCE, 2.5) and _c(Combate3D.LLAMARADA_ALCANCE, 2.5) and _c(Combate3D.LLAMARADA_SEMIANGULO, 45.0)
-		and _c(Combate3D.CEGADO_S, 2.0) and _c(HechizoVivo.DANO_PROPIO_POR_TIC, 2.0) and _c(HechizoVivo.GRACIA_PROPIA_S, 0.6) and HechizoVivo.FUEGO_AMIGO)
+		and _c(Combate3D.CEGADO_S, 2.0) and _c(HechizoVivo.DANO_PROPIO_POR_TIC, 2.0) and _c(HechizoVivo.GRACIA_PROPIA_S, 0.6) and not HechizoVivo.FUEGO_AMIGO)      # 17/12/2026 (Pablo): fuego amigo apagado de serie
 	_ok("0 los avisos están en el catálogo y en el del Pipeline", Mundo3D.REACCIONES.has("roto") and Mundo3D.REACCIONES.has("llamarada") and Mundo3D.REACCIONES.has("cegado")
 		and ReaccionesVfx3D.CATALOGO.has("roto") and ReaccionesVfx3D.CATALOGO.has("llamarada") and ReaccionesVfx3D.CATALOGO.has("cegado"))
 	_ok("0 roto y llamarada son reacciones premiadas; cegado no", Tinta.REACCIONES_PREMIADAS.has("roto") and Tinta.REACCIONES_PREMIADAS.has("llamarada") and not Tinta.REACCIONES_PREMIADAS.has("cegado"))
@@ -639,6 +639,7 @@ func _b7_fuego_amigo() -> void:
 	j2._t_gesto = 0.5
 	var quito: float = j2.dano_ambiental(2.0, "fuego")
 	_ok("7 dano_ambiental quita sin empujar ni cortar el gesto", quito > 0.0 and j2._empuje.length() < 0.001 and j2._t_gesto > 0.0)
+	HechizoVivo.FUEGO_AMIGO = false          # 17/12/2026: el valor de serie
 	await _limpiar()
 
 
@@ -653,9 +654,8 @@ func _b7_rayo() -> void:
 	_ok("7 rayo sobre el agua que pisas: te quita %.1f pasada la gracia" % q, _c(q, Dano.tras_defensa(HechizoVivo.DANO_PROPIO_POR_TIC, j.defensa_total())) and _c(v0 - j.vida, q))
 	var fuera: float = HechizoVivo.golpe_propio(lanzador, {Vector2i(1, 1): true}, "rayo", 1.0)
 	_ok("7 rayo en un agua que no pisas: nada", fuera == 0.0)
-	HechizoVivo.FUEGO_AMIGO = false
+	HechizoVivo.FUEGO_AMIGO = false          # 17/12/2026: y se queda así, que es el valor de serie
 	var apagado: float = HechizoVivo.golpe_propio(lanzador, celdas, "rayo", 1.0)
-	HechizoVivo.FUEGO_AMIGO = true
 	_ok("7 rayo con FUEGO_AMIGO = false: nada", apagado == 0.0)
 
 

@@ -2,8 +2,8 @@
 ; titulo Puente plegado: agua o fuego
 ; tipo paso
 ; necesita agua+flecha | fuego+flecha
-; validacion aceptado
-; nota_playtest Lo importante aqui es la ejecución de los assets aceptado el concepto.
+; validacion ajustes
+; nota_playtest No usaria un puente asi, no es logico. Puedes poner un tronco con raices que lo bloquean.
 ; resuelto puente.tendido
 ; pide agua o fuego
 ; estira x

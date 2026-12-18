@@ -479,7 +479,11 @@ func _casilla_de_entrada() -> void:
 			n += 1
 			var fila: String = (m["filas"] as PackedStringArray)[c.y]
 			var pisable: bool = gb._tipo(c) == Generador.SUELO and not gb._ocupada.has(c) and not "#~ SWATG".contains(fila[c.x])
-			if not pisable or not (s["rect"] as Rect2i).has_point(c) or dist[c.y * w + c.x] < 0 or gb.sala_en(c) < 0:
+			# 12/12 (MS-541): si la plantilla ocupa la sala entera, vale la casilla de DELANTE de una de sus puertas (fuera de la sala).
+			var llena: bool = (gb._celdas_sala(s) as Array).all(func(q: Vector2i) -> bool: return gb._ocupada.has(q) or gb._bloqueos.has(q))
+			var ante_puerta: bool = gb._puertas_de(id).any(func(pu: Dictionary) -> bool: return absi((pu["c"] as Vector2i).x - c.x) + absi((pu["c"] as Vector2i).y - c.y) == 1)
+			var dentro: bool = (s["rect"] as Rect2i).has_point(c) and gb.sala_en(c) >= 0
+			if not pisable or dist[c.y * w + c.x] < 0 or not (dentro or (llena and ante_puerta)):
 				mal.append("%d en %s (%s)" % [id, str(c), fila[c.x]])
 		_ok(n > 0 and mal.is_empty(), "D casilla_de_entrada en las %d salas de %s: pisable, libre, dentro de la sala y alcanzable %s" % [n, String(par["algoritmo"]), str(mal)])
 	var m0: Dictionary = _gen(BASE_A)[1]

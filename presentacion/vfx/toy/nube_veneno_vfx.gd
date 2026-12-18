@@ -26,7 +26,7 @@ const N_ONDAS: int = 3                         ## ondas a la vez: cada una tarda
 const T_NACER: float = 0.8
 const T_DESVANECE: float = 1.4
 const V_VIENTO: float = 1.4                    ## u/s: velocidad con la que se considera «a pleno viento» (= NubeVeneno3D.DERIVA)
-const ALFA_BOCANADA: float = 0.12
+const ALFA_BOCANADA: float = 0.18              ## 13/12: 0,12 → 0,18 (Pablo: «No se ve»); el tope por bocanada y el acumulado no cambian
 const ALFA_MAX: float = 0.22                   ## tope de la opacidad de UNA bocanada: la nube nunca es un polígono opaco
 
 const VERDE_OSCURO: Color = Color(0.14, 0.46, 0.20)
@@ -205,7 +205,8 @@ func avanzar(dt: float, p_mundo: Vector3, edad: float, vida: float, vida_max: fl
 		_humo_veneno(quema, consumo)
 	# --- bocanadas ---
 	var mm: MultiMesh = _mm_boc.multimesh
-	var tonos: Array = [VERDE_OSCURO, VERDE, VERDE_CLARO]
+	# 13/12 (Pablo: «No se ve»): las bocanadas van en los verdes CLAROS (antes oscuro/verde/claro): destacan sobre la mancha oscura del suelo y sobre la hierba.
+	var tonos: Array = [VERDE, VERDE_CLARO, VERDE_CLARO.lerp(VERDE_NUCLEO, 0.35)]      # 13/12: más claras que antes (no se veían), pero todas verdes
 	var amax: float = 0.0
 	for i in _bocanadas.size():
 		var b: Dictionary = _bocanadas[i]

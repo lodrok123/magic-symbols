@@ -98,6 +98,15 @@ func _recorrer_plantas() -> void:
 			# en la PLANTA BAJA: los autoguardados pasan en el despacho y, al cargar, la sala se monta abajo con Mid donde la dejó.
 			if _sala.planta_de(sitio) == n or n == 0:
 				_libre_de_solidos(SalaTorre.PUNTOS[sitio], "planta %d, «%s»" % [n, sitio])
+		# 12/12 (revisión del interior, A2 y A5): los rótulos de edición no se ven y cada cosa que se usa con E existe y se alcanza.
+		var rotulos := _planta_activa().get_node_or_null("Rotulos") as Node3D
+		_ok(rotulos == null or not rotulos.is_visible_in_tree(), "planta %d: los rótulos de edición no se ven" % n)
+		for uso in SalaTorre.USOS[n]:
+			var cosa := _planta_activa().get_node_or_null(String(uso["nodo"])) as Node3D
+			_ok(cosa != null, "planta %d: existe «%s»" % [n, uso["nodo"]])
+			if cosa != null:
+				var al_lado := cosa.global_position + Vector3(0.5, 0.0, 0.5)
+				_ok(_sala.uso_cerca(al_lado).get("nodo", "") == uso["nodo"], "planta %d: junto a «%s» se usa con E" % [n, uso["nodo"]])
 	_ok(not _sala.puede_subir(), "en la planta alta no se puede subir más")
 	_ok(_sala.puede_bajar(), "en la planta alta se puede bajar")
 	# Las plantas no son todas iguales: el mobiliario cambia.
@@ -105,6 +114,9 @@ func _recorrer_plantas() -> void:
 	for v in vistos:
 		distintas[v] = true
 	_ok(distintas.size() >= 3, "el mobiliario cambia entre plantas (%d recuentos distintos de nodos)" % distintas.size())
+	# 12/12: la torre se ve con fondo en penumbra, no con el cielo del exterior.
+	var ambiente: Environment = _sala.camara.environment
+	_ok(ambiente != null and ambiente.background_mode == Environment.BG_COLOR, "la cámara de la torre tiene el fondo en penumbra")
 
 
 func _probar_tramo(nombre: String, delta: int, existe: bool) -> void:

@@ -4,7 +4,8 @@
 ; necesita agua+haz
 ; 11/12: papel propuesto, revisar
 ; papel ensena haz
-; validacion aceptado
+; validacion ajustes
+; nota_playtest Cambiar el asset no se entiende que haya que hacer un haz de agua ahi
 ; pide agua y línea
 ; resuelto cofre.aparecido
 ; prueba solucion A: golpe agua riego_a con linea_x+linea_x desde 1:1 | espera cofre cerrado | max 4 | abre cofre
@@ -18,6 +19,6 @@
 .......
 ; pieza riego_a pulsador 2 1 modo=agua rearme=0.35
 ; pieza riego_b pulsador 4 1 modo=agua rearme=0.35
-; puzle a_luego_b cuando=riego_a.pulsado si=riego_b.activo hace=flag.poner($NIVEL.$ID.riegos)
-; puzle b_luego_a cuando=riego_b.pulsado si=riego_a.activo hace=flag.poner($NIVEL.$ID.riegos)
+;  16/12 (fase 1, R3): «los dos a la vez» es una pieza `logica` que pone la flag (antes, dos reglas espejo).
+; pieza a_la_vez logica 3 1 modo=y entradas=riego_a.activo+riego_b.activo flag=$NIVEL.$ID.riegos
 ; pieza cofre cofre 3 2 aparece_si=flag.$NIVEL.$ID.riegos abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1

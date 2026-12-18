@@ -1,0 +1,50 @@
+{
+ "fecha": "2026-12-16",
+ "autor": "Claude",
+ "titulo": "Lógica visible: O, NO, memoria, reloj y orden",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Qué objeto enseña cada modo de la pieza `logica` (fase 1, R3/R4). Cada lámina: tres opciones A, B y C, cada una en reposo → activo; la recomendada lleva el borde verde. «Aceptado» = la recomendada; si prefieres otra, «A cambiar» con la letra en el comentario. La Y ya está decidida: un cerrojo por entrada. Esquema de frente, no el aspecto final.",
+ "puzles": {
+  "o": {
+   "existe": "Surco con cerrojo por entrada (Y), pieza en T del surco (cuando un activador abre dos cosas), colores por contenido (fuego, agua, pulso, cadena).",
+   "falta": "Juntar surcos de entradas DISTINTAS en una T (hoy la T sale de un mismo activador) y un cerrojo compartido.",
+   "riesgo": "Si los dos surcos son de contenido distinto (fuego y agua), el tramo común no sabe de qué color va: se pinta con lo que llegue.",
+   "mejora": "Que el tramo común se ilumine con el color de la entrada que lo llena: se ve cuál ha abierto.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "no": {
+   "existe": "Surco y cerrojo, contrapeso de la reja (ContrapesoReja) y peso colgante con cuerda (PesoColgante3D) como modelos.",
+   "falta": "Cerrojo con contrapeso como variante del cerrojo de ConexionesPuzle3D; dibujo del surco de una entrada negada.",
+   "riesgo": "Al empezar la sala la reja ya está abierta o cerrada según la entrada: si nace abierta, no hay puzle. Las plantillas con NO deben empezar con la entrada activa.",
+   "mejora": "Que el contrapeso cuelgue a la vista ANTES de resolver, tenso: invita a preguntarse qué lo sujeta.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "memoria": {
+   "existe": "Cerrojo del surco, flags de partida (la reja recuerda), sonidos de mecanismo del foley.",
+   "falta": "Pasador en el cerrojo y estado «clavado» al montar con la flag puesta.",
+   "riesgo": "Casi invisible a la distancia de la cámara: el pasador es pequeño. Se apoya en el sonido y en que el surco quede lleno.",
+   "mejora": "Dejar el surco iluminado para siempre (no se vacía) además del pasador: se lee de lejos.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "reloj": {
+   "existe": "Columna con flotador por bioma (embudo, columna, flotador de Meshy), agua del mundo aprobada, sonido de agua.",
+   "falta": "Que la columna baje según queda() de la pieza y el aviso de los últimos 2 s (goteo rápido y sonido).",
+   "riesgo": "Si la entrada es fuego o una placa, una columna de AGUA confunde (¿de dónde sale el agua?).",
+   "mejora": "Reloj de agua para entradas de agua, y la clepsidra (B) para el resto: dos objetos para el mismo modo.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "orden": {
+   "existe": "Braseros con muescas (el orden ya se enseña así en los braseros), señales avance y fallo de la pieza.",
+   "falta": "Muescas en el marco de cualquier reja o puerta y la marca del número junto a cada entrada.",
+   "riesgo": "Si las entradas están lejos del marco, el número junto a cada una es lo que se lee; sin él, las muescas no dicen cuál es cuál.",
+   "mejora": "Pintar en cada surco el mismo número que en su muesca (I, II, III): une entrada y turno sin texto.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  }
+ }
+}

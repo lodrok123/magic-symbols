@@ -71,6 +71,7 @@ func _exit_tree() -> void:
 	vivas.erase(self)
 
 func _process(dt: float) -> void:
+	if Terreno3D.hay_mundo(): campo.viento = Microclima3D.viento_para_vapor(Terreno3D.celda_de(global_position), campo.viento) # R8: dentro de un vendaval, la nube se va con él
 	campo.paso(dt)
 	if is_instance_valid(visual): visual.actualizar(dt)
 	if campo.total() < 0.00001: queue_free()

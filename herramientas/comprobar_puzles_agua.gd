@@ -143,7 +143,7 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 		return _fin(r, false, _error_caso)
 	if _o == Vector2i(-1, -1):
 		return _fin(r, false, "no se pudo fijar dónde cae la plantilla (ninguna pieza con casilla numérica)")
-	var cuerpo: String = texto.substr(i + 1).strip_edges().replace("$XC", str(int((_tw - 1) * 0.5))).replace("$X1", str(_tw - 1)).replace("$Y1", str(_th - 1))
+	var cuerpo: String = texto.substr(i + 1).strip_edges().replace("$XC-1", str(int((_tw - 1) * 0.5) - 1)).replace("$XC+1", str(int((_tw - 1) * 0.5) + 1)).replace("$XC", str(int((_tw - 1) * 0.5))).replace("$X1", str(_tw - 1)).replace("$Y1", str(_th - 1))
 	var plan: Dictionary = _parsear(cuerpo)
 	if String(plan["err"]) != "":
 		return _fin(r, false, "prueba mal escrita: " + String(plan["err"]))

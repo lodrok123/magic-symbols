@@ -1,0 +1,88 @@
+{
+ "fecha": "2026-12-11",
+ "autor": "Claude",
+ "titulo": "Lugares únicos del bosque (10)",
+ "nota": "En esta tanda cada ficha es un LUGAR, no un puzle. Los campos se leen así: receta = función y referencias; objetivo = para qué sirve en el nivel; antes = qué se ve; solución = qué se hace allí. coste: bajo = plano y plantilla con piezas que existen; medio = falta una pieza o regla pequeña; alto = modelo nuevo. Ya existen y no se repiten aquí: la cabaña del guardabosques, el campamento goblin y la arena del elemental.",
+ "puzles": {
+  "1": {
+   "existe": "Todas las piezas (arco de mina de Lost Cave, farol con luz, carro, fardos, cartel, cofre). El generador ya coloca lugares a mano en un claro del bosque.",
+   "falta": "Solo el plano y la plantilla. El texto de la tabla.",
+   "riesgo": "Que el arco de Lost Cave no case con la roca del borde del bosque (materiales de cueva en exterior).",
+   "mejora": "Usarlo también como entrada desde la cueva en BosqueProto01: hoy se aparece en un claro sin nada.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "2": {
+   "existe": "Modelo de raíz grande (raiz_mundo), cuencos, atril, zarza que arde, cofre épico con fragmento de savia.",
+   "falta": "Savia que arde en el cuenco (opcional). Sin eso es un puzle de un paso.",
+   "riesgo": "Demasiado fácil: quemar una zarza ya se hace en muchas salas.",
+   "mejora": "Que el paso bajo la raíz sea de una casilla y el zarzal tenga dos tramos con un cuenco entre medias: quemar el primero sin prender el cuenco.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "3": {
+   "existe": "Calcas de petroglifo y espiral, piedras fitas, braseros, cofre legendario, mecánica de rebote y su plantilla aceptada.",
+   "falta": "El cierre de zarzas que se retira (hoy hay verja y seto).",
+   "riesgo": "La calca del laberinto a escala de la losa puede verse borrosa. El rebote en piedras redondas no es predecible: usar caras planas.",
+   "mejora": "Menhires de cara plana orientados para que el rebote sea de 90°.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "4": {
+   "existe": "Lobernos, emboscada (vigía con sale=no), muros de piedra seca, calaveras, concepto de alturas con foso −1.",
+   "falta": "El fondo y las paredes del foso en el bosque (tarjeta de los fosos −1).",
+   "riesgo": "El salto del loberno por encima de un muro no está probado. Caer al foso: está abierta la pregunta de si quita vida.",
+   "mejora": "Si el salto sobre el muro falla, que entren por dos portillos rotos del muro.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "5": {
+   "existe": "Colmena (pieza), muro curvo de piedra, jabalí con barda de madera débil al fuego.",
+   "falta": "No hay objeto «miel»: hoy la colmena da lo que dé en Bosque_02. El muro curvo hay que comprobar que cierra un círculo.",
+   "riesgo": "El jabalí necesita sitio para embestir: el anillo de hierba de fuera tiene que tener 3 casillas.",
+   "mejora": "Agrandar el claro a 13 × 11.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "6": {
+   "existe": "Casa y rueda de molino del pack, pieza molino que gira con caudal, compuertas con su modelo, puente que se tiende.",
+   "falta": "Colocar un lugar ENCIMA del río del generador: hoy los lugares van en claros. La rueda del pack no gira (es decorado).",
+   "riesgo": "Es el más caro de encajar en un bosque generado: el río lo traza el algoritmo.",
+   "mejora": "Primera versión con su propio tramo de río dentro del plano del lugar, en un claro al lado del cauce.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "7": {
+   "existe": "Saco, farol que se enciende con fuego, cartel con texto.",
+   "falta": "El objeto «nota» y su lectura no existen. Calca de huellas.",
+   "riesgo": "Sin sistema de notas el lugar se queda en decorado.",
+   "mejora": "Primera versión: la nota es un cofre pequeño que da un objeto de misión con texto.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "8": {
+   "existe": "Empalizada, puerta que abre con una flag, salida de nivel.",
+   "falta": "Guardias que hablen desde lo alto (hoy los personajes con diálogo están en Monte Sumicio). El suelo de roca de la cuesta en el bosque.",
+   "riesgo": "Depende de la misión de las notas, que no está montada.",
+   "mejora": "Primera versión sin misión: puerta abierta y guardias de adorno.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "9": {
+   "existe": "Peto y vela del pack, manantial, banco, tintero que rellena la tinta.",
+   "falta": "Curar al beber y elegir punto de reaparición no existen como pieza.",
+   "riesgo": "Abarata el combate si cura gratis y sin límite.",
+   "mejora": "Una cura por visita al nivel.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "10": {
+   "existe": "El rostro de Giamonios (misma familia de piedra), vena de savia, vegetación.",
+   "falta": "El modelo de los dedos: no hay nada parecido en los packs.",
+   "riesgo": "Es el único que depende de un modelo nuevo. La cámara fija no enseña la altura: el hito se lee poco desde arriba.",
+   "mejora": "Probar antes con rocas grandes del pack apiladas para ver si la silueta se lee con la cámara del juego.",
+   "coste": "alto",
+   "recomendacion": "cambiar"
+  }
+ }
+}

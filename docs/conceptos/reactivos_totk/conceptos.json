@@ -1,0 +1,147 @@
+{
+ "puzzles": [
+  {
+   "id": "nido_fuego",
+   "titulo": "Nido: el fuego asa los huevos",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «nido» · demo: fuego, agua y tierra",
+   "objetivo": "Tierra en el tronco: caen huevos crudos (como hoy). Fuego en la copa: el nido arde y caen huevos asados. Un nido da una cosa u otra, nunca las dos.",
+   "antes": "Qué enseñó TOTK: El premio depende de la causa: en TOTK 170 objetos tienen salida «consumido por fuego» y un pez da cosas distintas asado o congelado (§6).",
+   "solucion": "Qué existe ya: El nido en el árbol con sus dos vías (tierra y viento) y el objeto «huevo». La seta ya hace esto mismo (seta, seta asada, seta húmeda).",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Objeto «huevo asado» con su icono, la vía de fuego del nido y la fila en reactivos_mapa.tsv."
+  },
+  {
+   "id": "tinaja_volcar",
+   "titulo": "Tinaja que la tierra vuelca hacia donde golpeas",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «tinaja» · demo: fuego, agua y tierra",
+   "objetivo": "Un golpe de tierra vuelca la tinaja en la dirección del golpe y el agua sale hacia ese lado. Hoy vierte siempre al este.",
+   "antes": "Qué enseñó TOTK: «Derribado» es una causa propia en TOTK (43 objetos), distinta de quemar o mojar (§6).",
+   "solucion": "Qué existe ya: La tinaja que vierte al regarla, el agua aprobada y los canales. La tierra ya da dirección al sacudir el nido.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Vía de tierra en la tinaja, cuatro orientaciones de vertido y el modelo tumbado (el mismo, girado; sin deformar)."
+  },
+  {
+   "id": "campana_senuelo",
+   "titulo": "La campana suena y atrae a los goblins",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «pulsador_magia» · demo: fuego, agua y tierra",
+   "objetivo": "Al acertar a la campana (el pulsador de magia nuevo), los goblins móviles que no te ven van a mirar a la campana. El arquero de puesto no se mueve.",
+   "antes": "Qué enseñó TOTK: Ver y oír son capacidades separadas: 2.856 objetos emiten y 1.350 perciben (§5). Un ruido es un hecho del mundo aunque el sonido esté apagado (§4).",
+   "solucion": "Qué existe ya: La campana, el estado «busca» de los enemigos (van al último punto visto) y la investigación de la bomba de humo.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Que el enemigo tenga oído: una pista de ruido con posición y alcance, separada del último avistamiento. Es el caso RF03 del plan."
+  },
+  {
+   "id": "caldera_niebla",
+   "titulo": "Caldera al rojo: pantalla de vapor que se repite",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «caldera» · demo: fuego, agua y tierra",
+   "objetivo": "Fuego a la caldera y luego agua: suelta el doble de vapor (ya lo hace) y esa nube tapa la vista de los enemigos como la del cuenco.",
+   "antes": "Qué enseñó TOTK: La niebla baja vista y oído en TOTK (0,7 en ambos, §4). La cobertura es una consecuencia, no un efecto.",
+   "solucion": "Qué existe ya: La caldera que se pone al rojo y da vapor doble (hecha el 14/12) y la regla de cobertura del vapor, probada en el banco pero apagada en la campaña.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Encender la cobertura en la campaña (depende de tu playtest de R1) y colocar una caldera en un sitio con enemigos."
+  },
+  {
+   "id": "resina_ambar",
+   "titulo": "Tronco de resina: con fuego da ámbar, con tierra astillas",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «tronco_resina» · demo: fuego, agua y tierra",
+   "objetivo": "Fuego: la resina se derrite, gotea y deja ámbar para recoger. Tierra: lo astilla y da corteza. Con E, como hoy, resina.",
+   "antes": "Qué enseñó TOTK: Un mismo objeto enlaza salidas distintas por frío, por fuego y por electricidad (Item_Enemy_16, §6).",
+   "solucion": "Qué existe ya: El tronco de resina nuevo (tocón con charco ámbar), los objetos resina y corteza, y las ramas que ya dan carbón si las quemas.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Objeto «ámbar» con icono, las vías de fuego y tierra, y decidir para qué recetas sirve cada producto."
+  },
+  {
+   "id": "molino_embrague",
+   "titulo": "Molino: que se vea cuándo engrana y cuándo gira libre",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «molino» · demo: fuego, agua y tierra",
+   "objetivo": "El molino ya distingue por dentro giro visible y giro que trabaja. Falta que se vea: el eje o la correa se tensan y suena un clic al engranar.",
+   "antes": "Qué enseñó TOTK: La rueda hidráulica de TOTK tiene física y señales pero ninguna química (§3C). Girar no es transmitir fuerza.",
+   "solucion": "Qué existe ya: Molino3D con las dos velocidades y la señal «girando» con histéresis; el sistema de poleas.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: La señal visual y sonora del enganche. Es el caso RF07 del plan. No cambia cuándo se abre nada."
+  },
+  {
+   "id": "arbol_talar",
+   "titulo": "Árbol secundario que la tierra derriba: tocón y tronco",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «arbol» · demo: fuego, agua y tierra",
+   "objetivo": "Varios golpes de tierra derriban un árbol secundario. Queda el tocón, que recuerda la tala, y un tronco suelto que se empuja, pesa en una placa o arde.",
+   "antes": "Qué enseñó TOTK: La enseñanza central del informe: el árbol de TOTK pasa a ser dos objetos, tronco y tocón; 65 árboles tienen esos dos destinos (§3A).",
+   "solucion": "Qué existe ya: El árbol sacudible, el tronco puente con caída dirigida (no se toca), el tocón y el tronco libre que arde y deja carbón.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: La transformación con dos salidas, guardarla en la partida sin duplicar, y qué pasa si la casilla de caída está ocupada. Es el caso RF09."
+  },
+  {
+   "id": "tocon_rebrota",
+   "titulo": "El tocón rebrota con agua: madera que vuelve",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «bancal_tocon» · demo: fuego, agua y tierra",
+   "objetivo": "Regar el tocón de un árbol talado lo hace rebrotar tras un rato. Da un motivo para volver y hace renovable la madera.",
+   "antes": "Qué enseñó TOTK: «Lluvia» es una causa de transformación en TOTK (9 objetos, §6); y una salida que vuelve al propio objeto no debe repetirse sin causa nueva.",
+   "solucion": "Qué existe ya: El bancal de tocón, que ya brota con agua y se quema con fuego (hecho el 14/12).",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Unirlo al árbol talado: el mismo tocón, un reloj de rebrote y guardarlo en la partida."
+  },
+  {
+   "id": "roca_magma_agua",
+   "titulo": "Roca de magma al agua: se apaga y suelta vapor",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «roca_magma» · demo: fuego, agua y tierra",
+   "objetivo": "Empujada al agua, la roca de magma se apaga con una nube de vapor y queda como roca normal. Arrimada a un brasero apagado, lo enciende.",
+   "antes": "Qué enseñó TOTK: Fuego y lava son la misma familia con distinto nivel (§2). Y «hervido» existe como causa propia.",
+   "solucion": "Qué existe ya: La roca de magma que quema (hecha el 14/12), las rocas empujables, el vapor del agua y los braseros.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: La transición magma → roca normal al tocar agua, y el encendido por contacto."
+  },
+  {
+   "id": "setas_riego",
+   "titulo": "Corro de setas que rebrota al regarlo",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «l_setas» · demo: fuego, agua y tierra",
+   "objetivo": "Un corro ya recogido vuelve a dar una seta si lo riegas y esperas. Sin agua no vuelve.",
+   "antes": "Qué enseñó TOTK: Cosecha ligada a una causa («lluvia») y un solo resultado por pieza y causa (§6).",
+   "solucion": "Qué existe ya: El corro de setas recogible y transformable (hecho el 13/12) y el reloj del nido (45 s).",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: El estado «recogido pero vivo», el reloj y guardarlo."
+  },
+  {
+   "id": "seto_mojado_legible",
+   "titulo": "Seto y telaraña mojados: se ve y no arden",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «seto_mojable» · demo: fuego, agua y tierra",
+   "objetivo": "El agua sobre un seto o una telaraña deja gotas y brillo un rato, y mientras tanto no prenden. La flecha de agua sigue de largo: no la para.",
+   "antes": "Qué enseñó TOTK: Respuesta visual, intercepción y cambio son tres cosas: mover las hojas no debe parar una flecha (investigación, §1).",
+   "solucion": "Qué existe ya: El papel «mojable», que ya existe pero casi nadie lleva, y el tinte de mojado de las piezas.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Decidir si pasa a ser de serie en setos y telarañas (hoy el agua no les hace nada) y la señal visual sin interceptar. Toca la decisión de R2."
+  },
+  {
+   "id": "cuenco_contenido",
+   "titulo": "Cuenco con contenido distinto: agua o resina",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Idea nueva de reactivo · parte de la pieza «l_cuenco» · demo: fuego, agua y tierra",
+   "objetivo": "El mismo cuenco de piedra, lleno de agua da vapor (hoy); lleno de resina arde largo como un brasero. La piedra nunca reacciona; reacciona lo de dentro.",
+   "antes": "Qué enseñó TOTK: Compartir material no es compartir contenido: ocho aparatos de TOTK usan el mismo perfil de piedra y hacen cosas distintas (§3D).",
+   "solucion": "Qué existe ya: El cuenco con agua y vapor, el jarrón de resina y los braseros.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: El contenido como parte del cuenco (caso RF04 del plan), con su aspecto: resina ámbar en el hueco."
+  },
+  {
+   "id": "comida_cura",
+   "titulo": "Comida: fuera de combate, comer te cura",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Concepto nuevo (Pablo, 15/12) · parte de los objetos «vital» de la bolsa (seta, bayas, huevo y sus asados) · demo: fuego, agua y tierra",
+   "objetivo": "Sin enemigos encima, comes algo de la bolsa y recuperas vida poco a poco. En combate no se puede comer: ahí solo vale la poción. Lo asado cura más que lo crudo, así que asar deja de ser un adorno.",
+   "antes": "Qué enseñó TOTK: la comida es la cura de fuera del combate y cocinar es lo que le da valor a recolectar; la fruta cruda cura poco y la asada o cocinada, bastante más.",
+   "solucion": "Qué existe ya: los objetos de comida llevan la etiqueta «vital» y una potencia (seta 1, huevo 2, seta asada 2, huevo asado 3); la poción cura 40 de golpe; el juego ya sabe si hay combate (frena la tinta y cierra el libro); la jugadora tiene `curar`.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el uso «comer» en la bolsa para lo «vital», cuánta vida da cada punto de potencia y en cuánto tiempo, el aviso de «ahora no puedes comer» en combate, un gesto corto de comer y su sonido."
+  }
+ ]
+}

@@ -15,6 +15,9 @@ var _series: Dictionary = {}     ## nombre de tramo → Array de [x, y, z, en_su
 
 
 func _escenario() -> void:
+	# 15/12: sin el giro en parado ni el arranque girando: aquí se mide que la cámara siga a la jugadora mientras anda pegada a la pared, y con ellos
+	# los dos primeros fotogramas del arranque son de giro, sin avanzar (la cámara, con razón, no se mueve).
+	Jugador3D.MARCHA_GIRO_PARADO = false
 	var ruta: String = RUTA_NIVEL
 	for a in OS.get_cmdline_user_args():
 		if a == "csv=1":

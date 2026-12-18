@@ -32,6 +32,10 @@ func _arbol_propio(nombre: String, p: Vector3, alto: float, familia: String, gir
 		_mat_matorral_v9 = ShaderMaterial.new()
 		_mat_matorral_v9.shader = load("res://laboratorios/piloto_v9/matorral_v9.gdshader")
 		_mat_matorral_v9.set_shader_parameter("ruido", _tex_ruido)
+		# 10/12: el matorral lleva su propio cielo azul; entra en la luz blanca de la V8 (Ctrl+F3) como el resto.
+		_mats_luz.append(_mat_matorral_v9)
+		if luz_blanca and piloto_activo:
+			_luz_blanca_en(_mat_matorral_v9)
 	var hojas := MeshInstance3D.new()
 	hojas.name = "HojasV9"
 	hojas.mesh = _mallas_matorral_v9[variante]

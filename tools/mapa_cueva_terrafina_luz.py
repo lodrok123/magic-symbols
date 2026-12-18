@@ -47,8 +47,8 @@ def L(*ids, p=1):
 
 PALETAS = {
 	"galeria": {   # tierra: raíces, musgo, columnas y estalagmitas
-		"borde": L("lost_smallroot_a", "lost_smallroot_b", "lost_smallroot_c", "lost_smallroot_e", "lost_root_c", "raices_musgo", "musgo_colgante", p=2)
-			+ L("lost_wallgrassclump_a", "lost_wallgrassclump_b", "roca_musgosa", "pn_fantasyforest_mossyrock_1", "lost_stonearray_c", "estalagmitas_a", "estalagmitas_b", "shd_forestrock_01", "shd_forestrock_03",
+		"borde": L("lost_smallroot_a", "lost_smallroot_b", "lost_smallroot_c", "lost_smallroot_e", "raices_colgantes", "raices_musgo", "musgo_colgante", p=2)
+			+ L("lost_wallgrassclump_a", "lost_wallgrassclump_b", "berrocal_musgo", "pn_fantasyforest_mossyrock_1", "lost_stonearray_c", "estalagmitas_a", "estalagmitas_b", "shd_forestrock_01", "shd_forestrock_03",
 				"pn_fantasyforest_tinderfungus_1", "roca_est_1"),
 		"borde_bajo": L("piedras", "pn_mountains_pebble1", "lost_groundcover_a", "piedra_est_0", "shd_forestrock_scatter_01", "pn_fantasyforest_smallroot1"),
 		"centro": L("lost_stonecolumn_a", "lost_stalagmite_a", "lost_stalagmite_b", "estalagmitas_b", "lost_totemrock_a", "shd_rock_04"),
@@ -59,7 +59,7 @@ PALETAS = {
 	"mina": {      # campamento de mina de los goblins
 		"borde": L("lost_barrel_a", "lost_barrel_c", "lost_barrel_e", "lost_box_a", "lost_box_c", "lost_box_e", "lost_brokenbox_a", "lost_bag_a", "lost_bag_c",
 			"lost_woodsupport", "lost_sidesupport_a", "lost_toolbox", "lost_toolshelf", "lost_pickaxe", "lost_shovel", "lost_dynamite_b", "lost_barrier",
-			"lost_ledder", "fe_woodenplanks01", "fe_barrel01"),
+			"lost_ledder", "fe_woodenplanks01", "carro_fardos"),
 		"borde_bajo": L("lost_woodenplank", "lost_rope_a", "lost_brokenparts", "lost_pickaxe", "piedras", "lost_dynamite_a"),
 		"centro": L("lost_trolley_c", "lost_brokenrail_a", "lost_brokenrail_b"),
 		"suelo": L("lost_brokenparts", "piedra_est_0", "lost_dynamite_a", "pn_mountains_pebble1", "lost_rope_b"),
@@ -94,7 +94,7 @@ PALETAS = {
 		"p_borde": 0.5, "p_centro": 0.10, "p_suelo": 0.10,
 	},
 	"este": {      # río del este: raíces y cristales rojos (fuego)
-		"borde": L("lost_root_c", "lost_root_d", "lost_smallroot_a", "lost_smallroot_d", "raices_musgo", "roca_musgosa", "pn_fantasyforest_mossyrock_2",
+		"borde": L("raices_colgantes", "lost_root_d", "lost_smallroot_a", "lost_smallroot_d", "raices_musgo", "berrocal_musgo", "pn_fantasyforest_mossyrock_2",
 			"lost_stonearray_c", "lost_crystal_red_a", "lost_crystal_red_c", "lost_singlecrystal_red_a", "shd_forestrock_03", "estalagmitas_a"),
 		"borde_bajo": L("piedras", "lost_singlecrystal_red_b", "pn_fantasyforest_smallroot1", "shd_forestrock_scatter_01"),
 		"centro": L("lost_stalagmite_b", "lost_stonearray_b", "pn_fantasyforest_mossyrock_4", "roca_est_0"),
@@ -110,7 +110,7 @@ PALETAS = {
 	},
 	"boca": {      # el exterior se mete dentro
 		"borde": L("lost_fern_a", "shd_fern_01", "pn_fantasyforest_largefern1", "pn_fantasyforest_largefern3", "helechos_cueva", "lost_wallgrassclump_a",
-			"lost_bush", "shd_stump_old_02", "lost_smallroot_b", "pn_fantasyforest_ivyheart05", "tronco_musgoso", "roca_musgosa"),
+			"lost_bush", "carro_fardos", "lost_smallroot_b", "pn_fantasyforest_ivyheart05", "tronco_musgoso", "berrocal_musgo"),
 		"borde_bajo": L("shd_mossy_grass_01", "lost_clover_cluster", "pn_fantasyforest_deadleaves1", "lost_roundleaf_cluster", "shd_branches_01"),
 		"centro": L("pn_fantasyforest_mossyrock_2"),
 		"suelo": L("shd_mossy_grass_01", "pn_fantasyforest_deadleaves1", "lost_clover_cluster", "pn_fantasyforest_grassmoss", "lost_flowers_a"),

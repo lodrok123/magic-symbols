@@ -73,6 +73,7 @@ func comprobar(cid: String, texto: String) -> void:
 		piezas.append(pz)
 		por_id[t[1]] = pz
 	_alcance(cid, a, filas, tw, th, piezas)
+	_sala_a_la_vista(cid, piezas)
 	# `; cofre_salida` en suelo libre.
 	var cs: Vector2i = a["cofre_salida"]
 	if cs.x >= 0 and cs.x < tw and cs.y >= 0 and cs.y < th:
@@ -102,6 +103,25 @@ func comprobar(cid: String, texto: String) -> void:
 					_h(cid, n_act, "ERROR", "`; activa %s`: una pieza «%s» no da la señal «%s» (da: %s)" % [act, tipo, senal, str(conocidas)], "señal que la pieza no da")
 			if bool(a["barrera"]) and String(a["tipo"]) != "salida":
 				_h(cid, Catalogo._linea_de(lineas, "barrera"), "ERROR", "`; barrera si` solo vale con `; tipo salida`", "barrera sin tipo salida")
+
+
+## 11/12 (MS-341, Pablo: «los enemigos deben ser visibles para fomentar la preparación salvo casos especiales»). La cámara normal enseña unas 4,6 × 3,7
+## casillas (herramientas/medir_vista_sala.gd). Regla para las salas NUEVAS: unas 5 × 4, o los enemigos a 2-3 filas de la entrada. Una sala de vigía más
+## grande se avisa como NOTA: no está mal (sus enemigos salen al encuentro de serie, `sale`), pero desde la entrada no se ve entera.
+const SALA_VISTA_MAX := Vector2i(5, 4)
+
+func _sala_a_la_vista(cid: String, piezas: Array) -> void:
+	var re: RegEx = RegEx.create_from_string("^de=(-?\\d+),(-?\\d+)\\.\\.(-?\\d+),(-?\\d+)$")
+	for pz in piezas:
+		if String(pz["tipo"]) != "vigia":
+			continue
+		for tok in (pz["t"] as PackedStringArray):
+			var m: RegExMatch = re.search(String(tok))
+			if m == null:
+				continue
+			var tam := Vector2i(absi(m.get_string(3).to_int() - m.get_string(1).to_int()) + 1, absi(m.get_string(4).to_int() - m.get_string(2).to_int()) + 1)
+			if tam.x > SALA_VISTA_MAX.x or tam.y > SALA_VISTA_MAX.y:
+				_h(cid, int(pz["n"]), "NOTA", "sala de combate de %d × %d casillas: desde la entrada no se ve entera (la cámara enseña ~4,6 × 3,7). En salas nuevas: unas %d × %d o los enemigos a 2-3 filas de la entrada; esta ya sale al encuentro (`sale`, de serie)" % [tam.x, tam.y, SALA_VISTA_MAX.x, SALA_VISTA_MAX.y], "sala de combate que no se ve entera")
 
 
 func _tiene_senal(conocidas: Variant, senal: String) -> bool:

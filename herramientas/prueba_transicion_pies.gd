@@ -57,7 +57,7 @@ func _comparar(pj: Pj3D, a: ArbolAnimPj) -> bool:
 					for j in int(fps / 10.0):
 						a.avanzar(1.0 / fps)
 					tr = pj.hueso_ahora(pie)
-					desliz.append(absf(tr.origin.z - inicio.z + 0.1 * (3.0 if origen == "walk" else 1.6)))
+					desliz.append(absf(tr.origin.z - inicio.z + 0.1 * (3.0 if origen == "walk" else 1.6 * Pj3D.RITMO_ANDAR_INT)))
 			saltos.sort()
 			desliz.sort()
 			if desliz.size() < 4:

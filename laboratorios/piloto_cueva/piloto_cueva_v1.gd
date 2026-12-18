@@ -465,7 +465,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k != null and k.pressed and not k.echo and k.ctrl_pressed and k.keycode == KEY_F1:
+	if k != null and k.pressed and not k.echo and k.ctrl_pressed and k.keycode == KEY_F1 and Repertoire.teclas_de_prueba():      # 16/12 (MS-75): no en la demo (CuevaTerraFina hereda de aquí)
 		poner_piloto(not piloto_activo)
 		get_viewport().set_input_as_handled()
 		return

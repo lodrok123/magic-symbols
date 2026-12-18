@@ -516,8 +516,8 @@ func _lugar_sala_haz() -> void:
 	for l in e["lineas"]:
 		hay_vena = hay_vena or String(l).begins_with("; pieza vena vena ")
 		hay_tintero = hay_tintero or String(l).begins_with("; pieza tintero tintero ")
-		setos += 1 if String(l).contains(" seto ") and String(l).contains("rebrota=raices_vena ventana=3") else 0
-	_ok(hay_vena and hay_tintero and setos == 9, "el lugar trae la vena, el tintero y los nueve setos de la familia (%d)" % setos)
+		setos += 1 if String(l).contains(" seto ") and String(l).contains("rebrota=raices_vena ventana=0.8") else 0
+	_ok(hay_vena and hay_tintero and setos == 2, "el lugar trae la vena, el tintero y los dos setos de la familia (%d)" % setos)      # 17/12: dos raíces (tercer playtest)
 	var receta: Dictionary = {"nodos": [{"id": "inicio", "tipo": "inicio"}, {"id": "vena", "tipo": "lugar", "plantilla": "lugar_sala_haz"}, {"id": "tesoro", "tipo": "tesoro"}],
 		"uniones": [{"de": "inicio", "a": "vena"}, {"de": "vena", "a": "tesoro"}]}
 	var origen: PackedStringArray = PackedStringArray()
@@ -569,9 +569,9 @@ func _lugar_sala_haz() -> void:
 			_ok(texto.contains(vena), "%s: el mapa lleva la vena trasladada («%s»)" % [que, vena])
 			_ok(texto.contains(tintero), "%s: el tintero apunta a SU vena (con el prefijo de la sala), da el haz (10/12: ᛁ partida) y su flag va en este nivel" % que)
 			var raices: int = 0
-			for i in range(9):
-				raices += 1 if texto.contains("; pieza %s_raiz_%d seto %d %d rebrota=raices_vena ventana=3" % [inst, i + 1, 2 + i + d.x, 2 + d.y]) else 0
-			_ok(raices == 9, "%s: los nueve setos de la fila, trasladados y con su familia y su ventana (%d)" % [que, raices])
+			for i in range(2):
+				raices += 1 if texto.contains("; pieza %s_raiz_%d seto %d %d rebrota=raices_vena ventana=0.8" % [inst, i + 1, 2 + i + d.x, 2 + d.y]) else 0
+			_ok(raices == 2, "%s: los dos setos de la fila, trasladados y con su familia y su ventana (%d)" % [que, raices])
 			var atrezo: int = 0
 			for l in m["lineas"]:
 				atrezo += 1 if String(l).begins_with("; atrezo ") else 0

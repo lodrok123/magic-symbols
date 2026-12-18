@@ -1,6 +1,6 @@
 extends RefCounted
 
-const Estado = preload("res://nucleo/materiales/estado_material.gd")
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")      # 15/12: `Estado` chocaba con una clase global del repo
 const Catalogo = preload("res://nucleo/materiales/catalogo.gd")
 const G := 9.81
 const RAMPA := 9.0
@@ -10,7 +10,7 @@ const META := 13.0
 const MASA_CARRO := 80.0
 const RADIO := 0.36
 const K := 0.4 # I/(m R²) para una esfera maciza
-var pieza: Estado
+var pieza: EstadoMaterial
 var pista := "piedra"
 var angulo := 0.0
 var rueda := false
@@ -27,7 +27,7 @@ var libre := false
 var rozamiento: Dictionary
 
 func _init(material: String = "madera", grados: float = 26, esfera: bool = false) -> void:
-	pieza = Estado.new(material,4.0*PI*pow(RADIO,3)/3.0 if esfera else pow(2*RADIO,3))
+	pieza = EstadoMaterial.new(material,4.0*PI*pow(RADIO,3)/3.0 if esfera else pow(2*RADIO,3))
 	angulo = deg_to_rad(clampf(grados,0,45))
 	rueda = esfera
 	rozamiento = pieza.contacto(pista)

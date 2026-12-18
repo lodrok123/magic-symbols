@@ -166,7 +166,7 @@ func poner_v4(activo: bool) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k != null and k.pressed and not k.echo and k.ctrl_pressed and k.keycode == KEY_F2:
+	if k != null and k.pressed and not k.echo and k.ctrl_pressed and k.keycode == KEY_F2 and Repertoire.teclas_de_prueba():      # 16/12 (MS-75): no en la demo (CuevaTerraFina hereda de aquí)
 		poner_v4(not v4_activo)
 		get_viewport().set_input_as_handled()
 		return

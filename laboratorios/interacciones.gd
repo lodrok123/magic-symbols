@@ -18,6 +18,7 @@ var mensaje := "Elige una casilla y pulsa una runa."
 var rumbo := Vector3.RIGHT
 
 func _ready() -> void:
+	EstadosSuelo3D.interacciones = true        # 15/12: en la campaña está apagado
 	var mapa := PackedStringArray()
 	var limites := {}
 	for y in range(11):
@@ -37,6 +38,7 @@ func _ready() -> void:
 	reiniciar()
 
 func _exit_tree() -> void:
+	EstadosSuelo3D.interacciones = false
 	if is_instance_valid(enemigo):
 		enemigo.free()
 	Caminos3D.reiniciar()

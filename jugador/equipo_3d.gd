@@ -50,7 +50,7 @@ const BASTON_CHAMAN_APOYO: Dictionary = {"agarre_y": BASTON_CHAMAN_AGARRE / BAST
 ## Grimorio de la elfa: equipo/grimorio_<nivel>.glb (Meshy, horneados con meshy en el marco del de código).
 ## 1 botánico (marrón y verde) · 2 rúnico (azul y gris) · 3 legendario (rojo y oro). Cada uno trae su pluma.
 const NIVELES_GRIMORIO: Array = ["", "botánico", "rúnico", "legendario"]
-static var nivel_grimorio: int = 2          ## 12/11: el azul (rúnico) es el libro de partida; también manda sobre la lámina del libro abierto (Spellbook, Laminas.POR_NIVEL)
+static var nivel_grimorio: int = 1          ## 10/12/2026 (Pablo: «siempre usa el libro más reciente, el verde»): el verde; antes, desde el 12/11, el azul (rúnico) era el de partida; también manda sobre la lámina del libro abierto (Spellbook, Laminas.POR_NIVEL)
 
 ## Dagas del goblin asesino (daga_goblin.glb: 0,5 de largo con el centro de la empuñadura en el origen y la hoja hacia +Y; hoja = 0,265). El asesino mide 0,977 y
 ## en el juego 0,85, o sea ×0,87: con DAGA_ESCALA 1,3 la hoja mide ~0,30 u en el juego. Posición en el espacio del hueso de la mano (+Y hacia los dedos), giro en grados.
@@ -90,7 +90,8 @@ const GRIMORIO_INTERMEDIA_ESCALA: Vector3 = Vector3(0.8, 0.8, 0.8)
 ## en la muñeca y la de arriba bajo la manga de campana. En el espacio de LeftForeArm (Mixamo: +Y hacia la mano, +Z hacia el pulgar, la palma a +X en la
 ## izquierda): +Y del brazal = +Y del hueso y la piedra (+Z) hacia −X, el dorso de la muñeca. Giro Y −90°: X→+Z, Z→−X.
 const BRAZAL_ID: String = "brazal_resguardo"
-const BRAZAL_POS: Vector3 = Vector3(0.0, 0.095, 0.0)
+## 10/12: 0,095 → 0,125 (3 cm hacia la mano): la manga de campana llega a la muñeca y lo tapaba entero; así la boca de abajo y la piedra asoman.
+const BRAZAL_POS: Vector3 = Vector3(0.0, 0.125, 0.0)
 const BRAZAL_GIRO: Vector3 = Vector3(0.0, -90.0, 0.0)
 
 ## Por personaje: [id de la pieza, hueso (final del nombre), posición, giro en grados, (opcional) multiplicador de escala por eje] en el espacio del hueso.

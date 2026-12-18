@@ -87,6 +87,10 @@ extends RefCounted
 ##                                   enteras del mapa) y los comentarios no se trasladan.
 ##   ; recorte x1 y1 x2 y2           (solo con desde_mapa) el rectángulo (casillas del mapa de origen, ambas esquinas incluidas) en vez del automático.
 ##   ; pide_escena clave=valor …     opciones GLOBALES de la escena que el exportador pone si el mapa lleva el lugar (p. ej. `ruinas_completas=true`), salvo que ya estén.
+##   ; llegada x y                   (12/12, solo lugar) LUGAR DE ENTRADA O DE SALIDA DEL NIVEL. Un lugar se puede poner a mano en el claro de inicio o en el de una
+##   ; salida_en x y [clave=valor…]  salida (la boca de los túneles, el portón): la sala conserva su papel y el generador pone ahí la llegada (`inicio` o `entrada_<n>`)
+##                                   y la salida (`a_salida_<n>`, con las claves de más: `marca=no`…) en vez de elegir él las casillas. Casillas del mapa de origen
+##                                   (con `desde_mapa`) o del plano. Sin `; llegada`, se llega por la `S` del lugar. En otra sala cualquiera no hacen nada.
 ##
 ## 3/12 · FASE 3 DEL GENERADOR («plantillas que rinden más»). Directivas nuevas, todas opcionales (las plantillas de antes no las llevan y salen igual):
 ##   ; espejo si | no | auto         si se puede estampar REFLEJADA de este a oeste (solo con `v` >= 2; nunca un lugar). Sin la línea, `auto`: solo si TODAS sus letras,
@@ -128,7 +132,7 @@ const GLIFOS_EXTRA: Array[String] = ["guardia"]
 static func es_runa(g: String) -> bool:
 	return GestureLibrary.ELEMENTS.has(g) or GestureLibrary.SIGILS.has(g) or GLIFOS_EXTRA.has(g)
 ## 3/12: las líneas `;` de un mapa que se trasladan con un lugar `desde_mapa` (ver `resolver_lugar`).
-const LINEAS_LUGAR: Array[String] = ["pieza", "puzle", "zona", "camara", "techo", "boquete", "ss", "atrezo", "muestrario_ss", "giro", "nombre", "marcador", "decorado"]
+const LINEAS_LUGAR: Array[String] = ["pieza", "puzle", "zona", "camara", "techo", "boquete", "ss", "atrezo", "muestrario_ss", "giro", "nombre", "marcador", "decorado", "muros_ruina"]
 ## Las que se reconocen pero NO se pueden trasladar (se cuentan en `no_trasladadas`).
 const LINEAS_LUGAR_NO: Array[String] = ["azar_suelo", "generador", "plano", "retoques", "enlaces", "puzles", "movidos", "anadidos", "apariciones"]
 const VALIDACIONES: Array[String] = ["pendiente", "ajustes", "aceptado", "rechazado"]
@@ -228,6 +232,19 @@ static func resolver_lugar(e: Dictionary) -> Dictionary:
 			if t.is_empty():
 				continue
 			if LINEAS_LUGAR.has(t[0]):
+				if rec.size() == 4:
+					# 12/12: con `; recorte` (un trozo de un mapa mayor: la cabaña del guardabosques), las piezas de fuera del trozo no se trasladan y la zona se
+					# encoge al trozo. Sin `; recorte` todo sigue igual (el recorte automático ya abarca todo el suelo del mapa).
+					if t[0] == "pieza" and t.size() >= 5 and t[3].is_valid_int() and t[4].is_valid_int() and not caja.has_point(Vector2i(t[3].to_int(), t[4].to_int())):
+						(r["no_trasladadas"] as Array).append(String(l))
+						continue
+					if t[0] == "zona" and t.size() >= 2 and t[1].contains(".."):
+						var esq: PackedStringArray = t[1].split("..")
+						var a: PackedStringArray = esq[0].split(",")
+						var b: PackedStringArray = esq[1].split(",")
+						if a.size() == 2 and b.size() == 2:
+							t[1] = "%d,%d..%d,%d" % [clampi(a[0].to_int(), caja.position.x, caja.end.x - 1), clampi(a[1].to_int(), caja.position.y, caja.end.y - 1),
+								clampi(b[0].to_int(), caja.position.x, caja.end.x - 1), clampi(b[1].to_int(), caja.position.y, caja.end.y - 1)]
 				lineas.append("; " + " ".join(t))
 			elif LINEAS_LUGAR_NO.has(t[0]):
 				(r["no_trasladadas"] as Array).append(String(l))
@@ -252,6 +269,18 @@ static func resolver_lugar(e: Dictionary) -> Dictionary:
 	r["marco"] = r.get("marco_origen", Rect2i(-1, -1, ancho + 2, filas.size() + 2))
 	if ancho == 0 or filas.is_empty():
 		r["error"] = "el lugar no tiene plano."
+		return r
+	# 12/12: `; llegada` y `; salida_en`, de casillas del mapa de origen a casillas del plano recortado. Tienen que caer en suelo del lugar.
+	for clave in [["llegada", "llegada_c"], ["salida_en", "salida_c"]]:
+		r[clave[1]] = Vector2i(-1, -1)
+		var xy: Array = e.get(clave[0], [])
+		if xy.size() != 2:
+			continue
+		var c: Vector2i = Vector2i(int(xy[0]), int(xy[1])) - (r["origen"] as Vector2i)
+		if c.x < 0 or c.y < 0 or c.y >= filas.size() or c.x >= ancho or "# ~".contains(String(filas[c.y])[c.x]):
+			r["error"] = "`; %s %d %d` no cae en suelo del lugar." % [clave[0], int(xy[0]), int(xy[1])]
+			return r
+		r[clave[1]] = c
 	return r
 
 
@@ -309,6 +338,7 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 	var e: Dictionary = {"id": id_defecto, "titulo": id_defecto, "tipo": "premio", "pide": "", "activa": "", "resuelto": "", "estira": "", "ancho_min": 0, "barrera": false, "filas": [], "lineas": [], "lineas_cueva": [], "ancho": 0, "alto": 0,
 		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false, "mixta": "auto",
 		"entrada": [], "bocas": [], "desde_mapa": "", "recorte": [], "pide_escena": {},       # 3/12: las de la fase 2 (ver arriba)
+		"llegada": [], "salida_en": [], "salida_extra": "",                                  # 12/12: lugar de entrada o de salida del nivel (ver arriba)
 		"espejo": "auto", "dificultad": 0, "peso": 1.0,                                       # 3/12: las de la fase 3 (0 = sin dificultad)
 		"pasos": [],                                                                          # 10/12: `; paso <n> <título> | <texto>` de la lámina (ver `lamina_puzle.gd`)
 		"da": [], "papel": "", "papel_glifo": ""}                                             # 11/12: `; da` y `; papel` (glifo que viaja por la receta y papel de la sala)
@@ -403,6 +433,12 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 						e["papel_glifo"] = p[2] if p.size() >= 3 else ""
 				"desde_mapa":
 					e["desde_mapa"] = resto
+				"llegada", "salida_en":
+					# 12/12: la casilla de llegada y la de la salida de un lugar puesto en el claro de inicio o en el de una salida (ver la cabecera)
+					if p.size() >= 3 and p[1].is_valid_int() and p[2].is_valid_int():
+						e[p[0]] = [p[1].to_int(), p[2].to_int()]
+						if p[0] == "salida_en":
+							e["salida_extra"] = " ".join(p.slice(3))
 				"recorte":
 					if p.size() >= 5:
 						e["recorte"] = [p[1].to_int(), p[2].to_int(), p[3].to_int(), p[4].to_int()]
@@ -413,6 +449,14 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 							(e["pide_escena"] as Dictionary)[par_e[0]] = par_e[1]
 				"pieza", "puzle":
 					(e["lineas"] as Array).append("; " + t)
+				"muros_ruina":
+					# 17/12/2026 (b1_antorcha_oculta): `; muros_ruina x0 y0 x1 y1` en una PLANTILLA de puzle (antes solo la llevaban los lugares): los `#` de ese
+					# rectángulo salen como muros rectos de ruina (`prueba_test2._en_muros_ruina`). El generador lo traslada (y refleja) al estampar.
+					var mr: PackedStringArray = resto.split(" ", false)
+					if mr.size() >= 4:
+						if not e.has("muros_ruina"):
+							e["muros_ruina"] = []
+						(e["muros_ruina"] as Array).append([mr[0].to_int(), mr[1].to_int(), mr[2].to_int(), mr[3].to_int()])
 			continue
 		(e["filas"] as Array).append(l)
 	var ancho: int = 0
@@ -522,7 +566,10 @@ static func necesita_dicho(e: Dictionary) -> String:
 const ESPEJO_PIEZAS: Dictionary = {
 	"aguja": {"a": "dir", "b": "dir", "tronco": "dir"},
 	"atril": {"pagina": "nada", "permite": "nada", "auto": "nada", "sala": "celdas", "hasta": "nada"},       # 5/12: atril de préstamo (objetos/atril_prestamo_3d.gd)
-	"balsa": {"ruta": "orden", "cofre": "nada", "calado": "nada", "vel": "nada"},
+	"balsa": {"carga": "nada", "ruta": "orden", "cofre": "nada", "calado": "nada", "vel": "nada", "roca": "nada"},
+	"puente_tablas": {"celdas": "orden", "margen": "nada"},
+	"viga_baja": {"limite": "nada", "eje": "nada"},
+	"vado": {"limite": "nada"},
 	"bancal": {"flag": "nada", "modelo": "nada", "dir": "dir"},
 	"barril": {"tam": "nada"},
 	"tinaja_fragil": {},
@@ -561,14 +608,16 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"mural": {"de": "orden", "flag": "nada"},
 	"muro": {"golpes": "nada", "termica": "nada", "calor": "nada", "modelo": "nada", "flag": "nada"},
 	"nivel": {"objetivo": "nada", "banda": "nada", "invertido": "nada"},
+	"mazo_colgado": {"arde": "nada"},
 	"pared_hueca": {"flag": "nada", "mira": "dir"},
 	"prisma": {"_tipo": "no"},
 	"rostro": {"_tipo": "no"},       # 10/12: el rostro de Giamonios solo vale en la pared norte (objetos/rostro_giamonios_3d.gd)
 	"vena": {"_tipo": "no"},         # 10/12: la vena y el tintero de la sala de la vena recta (objetos/vena_savia_3d.gd, tintero_savia_3d.gd): solo de oeste a este
 	"tintero": {"_tipo": "no"},
-	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada"},
+	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada", "cuerda_a": "nada", "cuerda_b": "nada"},
 	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
-	"pulsador": {"eco": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
+	"logica": {"modo": "nada", "entradas": "expr", "minimo": "nada", "memoria": "nada", "flag": "nada", "dura": "nada", "demora": "nada"},       # 16/12: Logica3D (sin cuerpo; sus entradas se reflejan como un si=)
+	"pulsador": {"goblins": "nada", "eco": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
 	"receptor": {"elemento": "nada", "flag": "nada", "rearme": "nada"},
 	"respiradero": {"cada": "nada", "vida": "nada", "radio": "nada", "crece": "nada", "dir": "dir", "desfase": "nada", "agua": "nada", "quema": "nada", "arde": "nada"},
 	"roca_empujable": {"tam": "nada", "variante": "nada", "forma": "nada"},
@@ -603,7 +652,7 @@ const ESPEJO_DEFECTOS: Dictionary = {
 const ESPEJO_REGLAS: Dictionary = {"cuando": "expr", "si": "expr", "hace": "expr", "y": "expr"}
 ## Letras del plano que se pueden reflejar tal cual (no tienen lado): pared, suelo, agua, cauce, vacío, brasero, goblins, seto, vado/roca, suelos del bosque.
 ## Las demás (p. ej. los trozos de canal `-` y `L` del juego, que sí tienen forma) cuentan como «no se sabe».
-const ESPEJO_LETRAS: String = "#.~c TWAzRgvb,"
+const ESPEJO_LETRAS: String = "#.~c TWAzRgvb,_"
 
 
 ## 3/12: los lados n|e|s|o de `l`, reflejados este-oeste (e ↔ o).
@@ -875,10 +924,10 @@ static func _hay_suelo_en(filas: Array, x: int, y: int, dx: int, dy: int, sala: 
 ## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
 ## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
 const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
-	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "da", "papel"]
+	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "llegada", "salida_en", "da", "papel", "muros_ruina"]
 const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
 ## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
-const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV"
+const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV_"      # 16/12: `_` = sima (vacío)
 const ESTILOS: Array[String] = ["cueva", "bosque", "pantano", "ruinas"]
 
 
@@ -952,6 +1001,11 @@ static func analizar_texto(texto: String) -> Dictionary:
 			"cofre_salida":
 				if p.size() < 3 or not p[1].is_valid_int() or not p[2].is_valid_int():
 					_hallazgo(hall, n, "ERROR", "`; cofre_salida` tiene que ser dos enteros (x y)")
+			"llegada", "salida_en":
+				if p.size() < 3 or not p[1].is_valid_int() or not p[2].is_valid_int():
+					_hallazgo(hall, n, "ERROR", "`; %s` tiene que empezar por dos enteros (x y)" % p[0])
+				elif String(e["tipo"]) != "lugar":
+					_hallazgo(hall, n, "AVISO", "`; %s` solo cuenta en un lugar (`; tipo lugar`)" % p[0])
 			"estira":
 				if resto != "x":
 					_hallazgo(hall, n, "ERROR", "`; estira %s`: solo existe `; estira x`" % resto)
@@ -1100,7 +1154,7 @@ static func _filas_estiradas(e: Dictionary, tw: int) -> Array:
 
 ## Los comodines con valores de ejemplo (los mismos que pondría el generador en un nivel «nivel», instancia `cat1`, con la plantilla a `tw` × `th`).
 static func _con_comodines(l: String, tw: int, th: int, cueva: bool) -> String:
-	return l.replace("$NIVEL", "nivel").replace("$ID", "cat1").replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1)).replace("$MODELO", "modelo=cueva" if cueva else "")
+	return l.replace("$NIVEL", "nivel").replace("$ID", "cat1").replace("$XC-1", str(int((tw - 1) * 0.5) - 1)).replace("$XC+1", str(int((tw - 1) * 0.5) + 1)).replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1)).replace("$MODELO", "modelo=cueva" if cueva else "")
 
 
 static func _n_de_aviso(av: String) -> int:

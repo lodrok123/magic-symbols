@@ -283,6 +283,8 @@ signal flecha_ardiente_impacta(objetivo: Node3D)
 ## --- CONTRATO DE REACCIONES Y «CAE AL AGUA» (21/10, A3 de docs/PLAN_EOW.md) ---
 ## Todo enemigo responde a las mismas siete reacciones (nombres fijos, los de `reacciones_soportadas()`); la prueba herramientas/prueba_contrato_enemigo.gd
 ## recorre cada tipo y comprueba que lo que declara es lo que de verdad hace. Una reacción que un tipo NO tiene se declara ausente, no se finge.
+const ROL_QUEMARSE: String = "quemarse"          ## 16/12: clip de sacudirse el fuego al prenderse (Pj3D.SINONIMOS; Kimodo)
+const ROL_ATURDIDO: String = "aturdido"          ## 16/12: clip de tambaleo mientras dura `stun_timer` (Kimodo); sin él, reposo
 const REACCIONES: PackedStringArray = ["quemado", "mojado", "congelado", "electrocutado", "empujado", "aturdido", "cae_al_agua"]
 
 ## --- 6/11/2026 · BLOQUE B (docs/PROPUESTAS_COMBATE_2026-11-06.md §2 y §6.2): reacciones nuevas SOBRE EL ENEMIGO ---
@@ -393,7 +395,9 @@ var resiste: String = ""
 ## Debilidad de los goblins por nivel: se busca la primera clave que sea PREFIJO del `nivel` del mundo (Bosque, Bosque_01, Bosque_01_v01, Bosque_02...). Un nivel que no esté aquí
 ## no pone debilidad a nadie. Se eligió una tabla aquí y no una clave de `Lanzador3D.PROGRESIONES` porque las progresiones se buscan por el nombre EXACTO del nivel y Bosque_01 / Bosque_02
 ## caen en «todo» (o en el kit «pruebas»): la clave no llegaría a los mapas del Bosque.
-const DEBILIDAD_GOBLIN_POR_NIVEL: Dictionary = {"Bosque": {"debil": "agua", "resiste": "fuego"}}
+## 17/12/2026 (Pablo, kit del Bosque 01: goblins neutros): el agua no llega en la demo, así que el Bosque deja de poner «débil agua / resiste fuego».
+## Tabla vacía: ningún nivel pone debilidad de serie; la pieza `vigia debil= resiste=` sigue valiendo.
+const DEBILIDAD_GOBLIN_POR_NIVEL: Dictionary = {}
 var nombre: String = "Goblin guerrero"
 var snd_alerta: String = "goblin_grito"      ## sonido al descubrir al jugador (Gatopedro usa otro)
 var snd_muere: String = "goblin_muere"       ## sonido al morir
@@ -438,8 +442,27 @@ var cegado: float = 0.0                ## B2 (6/11): s que le quedan ciego (agua
 ## 11/11 (bomba de humo, PROPUESTA_CONSUMIBLES §8): s que le quedan INVESTIGANDO. Mientras dure no se rinde aunque no vea a la jugadora: va a buscarla donde la vio por
 ## última vez (`ultima_pos`, estado «busca»). Es la contra del humo: corta la vista pero no borra la alerta.
 var investiga: float = 0.0
+## RF03 (plan de reactividad, 14/12): el OÍDO, separado de la vista. Un ruido es un hecho del mundo (`Combate3D.ruido`), no un sonido: no pasa por el
+## audio, así que silenciar el juego no cambia nada. La pista de oído (`pista_oido`) y el último avistamiento (`ultima_pos`) son registros distintos.
+##   · móvil sin objetivo: va a mirar al origen del ruido (estado «oye») T_OIDO s y vuelve a su sitio. Si por el camino ve a la jugadora, la persigue.
+##   · de puesto (`fijo`): lo oye y mira hacia allí, pero no abandona el puesto.
+##   · si ya persigue o busca a la jugadora, el ruido no lo distrae.
+const T_OIDO: float = 6.0
+const ALCANCE_RUIDO: float = 9.0
+var pista_oido: Vector3 = Vector3.ZERO
+var oido_s: float = 0.0
+var ruidos_oidos: int = 0
 ## 8/12: lo ha lanzado su vigía a por la jugadora (`carga=si`): no se rinde por distancia hasta RADIO_SOLTAR_ACOSO. Lo pone `VigiaPuzle._comprobar_carga`.
 var acosa: bool = false
+## 11/12 (MS-341, Pablo: «los enemigos deben ser visibles para fomentar la preparación salvo casos especiales (emboscadas o jefes)»): SALIR AL ENCUENTRO.
+## Lo lanza su vigía cuando la jugadora llega a la puerta (`VigiaPuzle._comprobar_sale`): corre hasta `sale_a` (a la vista, delante de ella), se PLANTA
+## `SALE_PAUSA` s mirándola con su «!» y después pelea como siempre (persigue y acosa). Mientras sale no mira, no ataca y no se rinde.
+const SALE_PAUSA: float = 0.8          ## s que se queda plantado a la vista antes de atacar (el tiempo de prepararse)
+const SALE_MAX_S: float = 6.0          ## si en este tiempo no llega (atasco), se planta donde esté
+var saliendo: bool = false
+var sale_a: Vector3 = Vector3.ZERO
+var plantado: float = 0.0
+var _t_sale: float = 0.0
 ## 11/11 (cebo de miel): mientras `cebo_t` > 0 el animal deja a la jugadora y va a `cebo_pos` a comer (estado «cebo»). Lo pone `atraer`.
 var cebo_pos: Vector3 = Vector3.ZERO
 var cebo_t: float = 0.0
@@ -451,6 +474,7 @@ var _forzar_ruta: float = 0.0           ## 21/11: s que le quedan siguiendo la r
 var costra: float = 0.0                 ## 21/11 (triángulo de la demo): s que le quedan con costra de tierra cocida; tierra o golpe F encima = ROTO (ver COSTRA_S)
 var stun_timer: float = 0.0
 var interrupcion: float = 0.0
+var _quemaba: bool = false               ## 16/12: ardía en el fotograma anterior (para sacudirse el fuego solo al prenderse; `_animar`)
 
 var estado: String = "patrulla"         ## patrulla, persigue, busca, vuelve
 var objetivo: Node3D = null
@@ -465,6 +489,11 @@ var muerto: bool = false
 var se_hundio: bool = false              ## murió ahogado (cae al agua), no por daño: sin botín
 var _punto_hundido: Vector3 = Vector3.ZERO   ## dónde se hundió (en la superficie), para el aviso y la animación
 var duracion_hundimiento: float = 0.0    ## s que dura el hundimiento real (el clip de ahogarse o TIEMPO_HUNDIMIENTO); 0 = aún no se ha hundido. Burbujas y sonido la copian
+## 13/12 (canouro jefe, `escenas/pt_canouro_jefe_glifos.gd`): IA de encargo. Si es válida y devuelve true, este fotograma manda ella sobre huir del fuego, ver y perseguir
+## (no sobre aturdido, congelado, `quieto` ni un ataque a medias). Recibe (delta, vel).
+var ia_propia: Callable = Callable()
+## 13/12: true = ahora mismo no teme al fuego (ni huye ni lo rodea: lo cruza y se quema). El canouro jefe lo pone durante la embestida.
+var sin_miedo_fuego: bool = false
 var quieto: bool = false                 ## R4 (17/10): sin IA (ni ve, ni persigue, ni ataca): los laboratorios lo ponen para tener dianas con vida. Sí recibe golpes, empuje y efectos
 ## C1 (28/10): false = el golpe cuerpo a cuerpo de la jugadora (`GolpeCuerpo`) le hace daño pero NO lo mueve (por masa). Lo pone a false el gólem de piedra (`Golem3D`, E3, 28/10).
 var empujable_golpe: bool = true
@@ -485,7 +514,7 @@ var _vel_jug: Vector3 = Vector3.ZERO    ## velocidad del jugador estimada por el
 var _direccion: float = 1.0
 var _ruta: Array[Vector2i] = []         ## D2: ruta por casillas (Caminos3D) que sigue cuando no hay línea recta libre; vacía = va derecho
 var _ruta_meta: Vector2i = Vector2i(-9999, -9999)   ## casilla a la que se calculó
-var _revision_pasos := -1
+var _revision_pasos := -1                ## 15/12 (puentes): revisión de Caminos3D con la que se calculó la ruta
 var _t_ruta: float = 0.0                ## cuenta atrás hasta el próximo recálculo
 var rutas_calculadas: int = 0           ## cuántas veces pidió una ruta (para las pruebas: «con moderación»)
 var _carga: float = 0.0
@@ -2283,6 +2312,10 @@ func _ia(delta: float) -> void:
 		_cancelar_ataque()
 		return
 
+	if saliendo or plantado > 0.0:
+		_salir(delta)                              # 11/12 (MS-341): sale al encuentro y se planta a la vista; luego sigue como siempre
+		return
+
 	# Animación de ataque a medias: se queda quieto y mirando donde estaba hasta que acabe.
 	if _ataque > 0.0:
 		moviendo = 0
@@ -2310,6 +2343,8 @@ func _ia(delta: float) -> void:
 		_salto.continuar(delta)                    # 5/12: agazapado, en el aire o vendido tras caer (LobernoSalto): ya no decide nada más hasta que acabe
 		return
 	_forzar_ruta = maxf(0.0, _forzar_ruta - delta)
+	if ia_propia.is_valid() and ia_propia.call(delta, vel):
+		return                                     # 13/12: IA de encargo (canouro jefe)
 	if _buscar_agua(delta,vel):
 		return
 	if _huir_del_fuego(delta, vel):
@@ -2347,15 +2382,20 @@ func _ia(delta: float) -> void:
 		else:
 			estado = "busca"
 
+	if estado == "oye":
+		oido_s -= delta
+		if oido_s <= 0.0:
+			estado = "vuelve"                           # RF03: no encontró nada donde sonó; a su sitio
+
 	match estado:
-		"persigue", "busca":
+		"persigue", "busca", "oye":
 			if arquero and estado == "persigue":
 				_ia_arquero(delta, vel)
 				return
 			if _cv2 != null and estado == "persigue":
 				_cv2.ia(delta, vel)             # 6/11: el canouro acecha en círculo, embiste, muerde y huye (CanouroV2)
 				return
-			var meta: Vector3 = jugador.position if estado == "persigue" else ultima_pos
+			var meta: Vector3 = jugador.position if estado == "persigue" else (pista_oido if estado == "oye" else ultima_pos)
 			var d: Vector3 = meta - position
 			d.y = 0.0
 			if d.length() > 0.05:
@@ -2431,6 +2471,38 @@ func _ia(delta: float) -> void:
 					_medir_atasco(antes_v, paso_v, delta)
 		_:
 			_patrullar(delta, vel)
+
+
+## RF03: este enemigo oye un ruido en `pos` (con `alcance` u). Devuelve si lo ha oído. No toca `ultima_pos` ni `objetivo`.
+func oir(pos: Vector3, alcance: float = ALCANCE_RUIDO) -> bool:
+	if muerto:
+		return false
+	var d: Vector3 = pos - position
+	d.y = 0.0
+	if d.length() > alcance:
+		return false
+	ruidos_oidos += 1
+	pista_oido = pos
+	if objetivo != null:
+		return true                                 # ya está con la jugadora: lo oye, pero no lo distrae
+	if d.length() > 0.05:
+		mirada = d.normalized()
+	if fijo or quieto:
+		return true                                 # de puesto: mira, no se mueve
+	oido_s = T_OIDO
+	estado = "oye"
+	return true
+
+
+## RF03: un ruido en el mundo. Lo oyen los enemigos vivos a `alcance` u o menos; devuelve cuántos. No reproduce ningún sonido.
+static func ruido(arbol: SceneTree, pos: Vector3, alcance: float = ALCANCE_RUIDO) -> int:
+	var n: int = 0
+	if arbol == null:
+		return n
+	for e in arbol.get_nodes_in_group("combate3d"):
+		if e is Combate3D and (e as Combate3D).oir(pos, alcance):
+			n += 1
+	return n
 
 
 ## 11/11 (bomba de humo): pierde de vista a la jugadora `segundos` s y, si la estaba persiguiendo, va a buscarla a donde la vio por última vez sin rendirse
@@ -3212,6 +3284,55 @@ func _dist(p: Vector3) -> float:
 	return Vector2(p.x - position.x, p.z - position.z).length()
 
 
+## 11/12 (MS-341) · SALIR AL ENCUENTRO. Lo arranca `salir_al_encuentro`; lo mueve `_process` mientras `saliendo` o `plantado`.
+func salir_al_encuentro(a: Vector3) -> void:
+	if muerto or jugador == null or not is_instance_valid(jugador):
+		return
+	saliendo = true
+	sale_a = a
+	_t_sale = 0.0
+	_cancelar_ataque()
+	flotante(mundo, position + Vector3(0, altura + ALTO_BARRA_EXTRA, 0), "!", Color(1, 0.85, 0.2))
+	Sfx3D.play(self, snd_alerta)
+	PlayLog.event("goblin_sale_al_encuentro", {"distancia": snappedf(_dist(jugador.position), 0.1)})
+
+
+func _salir(delta: float) -> void:
+	var hacia_ella: Vector3 = jugador.position - position if jugador != null and is_instance_valid(jugador) else mirada
+	hacia_ella.y = 0.0
+	if hacia_ella.length() > 0.05:
+		mirada = hacia_ella.normalized()
+	if saliendo:
+		_t_sale += delta
+		var d: Vector3 = sale_a - position
+		d.y = 0.0
+		# Llega a su sitio, se atasca, o le pegan por el camino: se planta (si le pegaron, sin pausa: ya está en la pelea).
+		if d.length() <= 0.35 or _t_sale >= SALE_MAX_S or health < vida_max - 0.01:
+			saliendo = false
+			plantado = SALE_PAUSA if health >= vida_max - 0.01 else 0.0
+			moviendo = 0
+		else:
+			moviendo = 2
+			_v_avance = v_base("run") * vel_mult()
+			_modo_marcha = ""
+			var paso: Vector3 = _dir_hacia(sale_a, delta) * _v_avance * delta
+			if _marcha != null:
+				paso = _marcha.paso_suave(paso, delta)
+			_mover_paso(paso, false, true)
+			return
+	plantado = maxf(0.0, plantado - delta)
+	moviendo = 0
+	if plantado > 0.0:
+		return
+	# Fin de la pausa: a pelear, como si la hubiera visto (y sin rendirse por distancia, como los de `carga`).
+	objetivo = jugador
+	ultima_pos = jugador.position if jugador != null and is_instance_valid(jugador) else position
+	vista_perdida = 0.0
+	estado = "persigue"
+	acosa = true
+	investiga = maxf(investiga, 6.0)
+
+
 ## D2: hacia dónde andar para llegar a `meta`. Si la línea recta está libre (la misma que usa para VER), va derecho como siempre. Si no (un muro, un río, un
 ## escalón de dos niveles en medio), sigue la ruta por casillas de `Caminos3D`: la recalcula cada PERIODO_CAMINO s, o al cambiar de casilla la meta, o si se sale
 ## de su ruta. Sin ruta (no hay camino, o es el elemental, que no cabe por los pasos de una casilla) devuelve la recta, que es lo que hacía antes.
@@ -3242,7 +3363,7 @@ func _rodea_muros() -> bool:
 
 ## 21/11 · ¿Le da miedo el fuego? (ver MIEDO_FUEGO)
 func teme_fuego() -> bool:
-	return MIEDO_FUEGO and not elemental and not muerto and not fijo and not inmune_a("calor") and not inmune_a("fuego")
+	return MIEDO_FUEGO and not sin_miedo_fuego and not elemental and not muerto and not fijo and not inmune_a("calor") and not inmune_a("fuego")
 
 
 ## 21/11 · Casillas con fuego del mundo, Vector2i -> FUEGO_PELIGRO / FUEGO_FUENTE. Se calcula una vez por fotograma de física para todos los enemigos (`olvidar_fuego` lo fuerza).
@@ -3295,31 +3416,36 @@ func _evita_corriente() -> bool:
 
 func _peligro_suelo(c: Vector2i) -> bool:
 	var e := Terreno3D.estados
-	return e != null and ((_evita_corriente() and e.tiene(c,EstadosSuelo3D.ELECTRIFICADA)) or (teme_fuego() and e.tiene(c,EstadosSuelo3D.ASCUAS)))
+	if e == null:
+		return false
+	if EstadosSuelo3D.interacciones and _evita_corriente() and e.tiene(c,EstadosSuelo3D.ELECTRIFICADA):
+		return true
+	return (EstadosSuelo3D.interacciones or EstadosSuelo3D.ascuas_demo) and teme_fuego() and e.tiene(c,EstadosSuelo3D.ASCUAS)
 
 
 func _reaccion_suelo() -> void:
 	var e := Terreno3D.estados
-	if muerto or e==null or not Terreno3D.hay_mundo():
+	var todo := EstadosSuelo3D.interacciones
+	if not (todo or EstadosSuelo3D.ascuas_demo or EstadosSuelo3D.busca_charco) or muerto or e==null or not Terreno3D.hay_mundo():
 		return
-	reaccion_en_celda(e,Terreno3D.celda_de(position))
+	reaccion_en_celda(e,Terreno3D.celda_de(position),todo,todo or EstadosSuelo3D.ascuas_demo,todo or EstadosSuelo3D.busca_charco)
 
 
 ## Los escenarios independientes tienen su propio suelo y reloj.
-func reaccion_en_celda(e: EstadosSuelo3D, c: Vector2i) -> void:
+func reaccion_en_celda(e: EstadosSuelo3D, c: Vector2i, corriente_y_hielo: bool = true, con_ascuas: bool = true, con_charco: bool = true) -> void:
 	if muerto or e==null:
 		return
 	var corriente := e.tiene(c,EstadosSuelo3D.ELECTRIFICADA)
-	if corriente and not _pisaba_corriente and _evita_corriente():
+	if corriente_y_hielo and corriente and not _pisaba_corriente and _evita_corriente():
 		_aturdir(maxf(stun_timer,0.65))
 	_pisaba_corriente = corriente
 	var hielo := e.tiene(c,EstadosSuelo3D.HELADA)
-	if hielo and not _pisaba_hielo and not fijo and not elemental and not inmune_a("frio") and moviendo>0:
+	if corriente_y_hielo and hielo and not _pisaba_hielo and not fijo and not elemental and not inmune_a("frio") and moviendo>0:
 		patinar(mirada)
 	_pisaba_hielo = hielo
-	if e.tiene(c,EstadosSuelo3D.ASCUAS) and not elemental and not inmune_a("calor") and not inmune_a("fuego"):
+	if con_ascuas and e.tiene(c,EstadosSuelo3D.ASCUAS) and not elemental and not inmune_a("calor") and not inmune_a("fuego"):
 		prender_por_contacto()
-	elif quemando>0 and not arde_siempre and not elemental and not corriente and not hielo and e.tiene(c,EstadosSuelo3D.MOJADA):
+	elif con_charco and quemando>0 and not arde_siempre and not elemental and not corriente and not hielo and e.tiene(c,EstadosSuelo3D.MOJADA):
 		quemando = 0
 		mojado = maxf(mojado,2)
 		_reaccionar(Mundo3D.R_APAGADO_AGUA)
@@ -3332,7 +3458,7 @@ func _charco_seguro(c: Vector2i) -> bool:
 
 
 func _buscar_agua(delta: float, vel: float) -> bool:
-	if quemando<=0 or arde_siempre or not teme_fuego() or Terreno3D.estados==null:
+	if not (EstadosSuelo3D.interacciones or EstadosSuelo3D.busca_charco) or quemando<=0 or arde_siempre or not teme_fuego() or Terreno3D.estados==null:
 		_buscar_charco_s = 0
 		return false
 	_buscar_charco_s -= delta
@@ -3369,7 +3495,7 @@ func _obstaculos_ruta(meta: Vector3) -> Dictionary:
 	var muros: Dictionary = lanz.muros_tacticos() if _rodea_muros() else {}
 	var fuego: Dictionary = _fuego_aqui()
 	var e := Terreno3D.estados
-	var corriente := e!=null and e.cuantas(EstadosSuelo3D.ELECTRIFICADA)>0 and _evita_corriente()
+	var corriente := EstadosSuelo3D.interacciones and e!=null and e.cuantas(EstadosSuelo3D.ELECTRIFICADA)>0 and _evita_corriente()
 	var ascuas := e!=null and e.cuantas(EstadosSuelo3D.ASCUAS)>0 and teme_fuego()
 	if fuego.is_empty() and not corriente and not ascuas:
 		return muros
@@ -3681,6 +3807,16 @@ func _animar() -> void:
 		if _fase_empuje == FASE_LEVANTANDOSE:
 			pj.mirar(_dir_previa, 0.02)         # se gira poco a poco a su postura de antes mientras se incorpora
 		return
+	# 16/12 (Kimodo, tanda 1; MS-451 «faltaría una animación de quemándose»): al PRENDERSE se sacude el fuego a palmadas (rol `quemarse`, 1,5 s) y se para mientras
+	# tanto (`interrupcion`). Solo si no está atacando ni cargando, como el `hit` de los tics de quemadura: el fuego no le corta un ataque que ya ha empezado.
+	var ardiendo: bool = quemando > 0.0 and not muerto
+	if ardiendo and not _quemaba and (anim_orden == "" or anim_orden == "hit") and _ataque <= 0.0 and _carga <= 0.0 and not _golpe_pendiente and not _aviso_carga \
+			and stun_timer <= 0.0 and congelado <= 0.0 and pj.duracion(ROL_QUEMARSE) > 0.0:
+		anim_orden = ROL_QUEMARSE
+		interrupcion = maxf(interrupcion, pj.duracion(ROL_QUEMARSE) / ritmo())
+	_quemaba = ardiendo
+	if anim_orden == "hit" and _t_anim > 0.0 and pj.animacion_actual == ROL_QUEMARSE:
+		anim_orden = ""                 # los tics de la quemadura no cortan la sacudida (el `hit` de un golpe de verdad, tampoco: dura 1,5 s y ya está parado)
 	if anim_orden != "":
 		var orden: String = anim_orden
 		anim_orden = ""
@@ -3692,7 +3828,7 @@ func _animar() -> void:
 			pj.set_velocidad_animacion(_ataque_vel)
 			pj.jugar(orden, true, 1.0, _ataque_desde)       # 5/12: el arquero empieza el clip por ARQUERO_CLIP_INICIO
 			_ataque_desde = 0.0
-		elif orden == Escudo3D.ROL_MANO_QUEMADA:
+		elif orden == Escudo3D.ROL_MANO_QUEMADA or orden == ROL_QUEMARSE:
 			pj.set_velocidad_animacion(1.0)
 			pj.jugar(orden, true)
 			_t_anim = maxf(_t_anim, pj.duracion(orden) / ritmo())        # sin esto el aturdimiento lo pasaría a reposo en el fotograma siguiente
@@ -3707,9 +3843,9 @@ func _animar() -> void:
 		pj.set_velocidad_animacion(0.0)          # congelado: se queda en la pose a propósito
 		return
 	if stun_timer > 0.0:
-		# Aturdido: sin esto se quedaba en el último fotograma de attack/cast; pasa a reposo.
+		# Aturdido: sin esto se quedaba en el último fotograma de attack/cast; pasa a reposo. 16/12: con clip de aturdido (Kimodo), se tambalea en bucle.
 		pj.set_velocidad_animacion(1.0)
-		pj.jugar("idle")
+		pj.jugar(ROL_ATURDIDO if pj.duracion(ROL_ATURDIDO) > 0.0 else "idle")
 		return
 	pj.set_velocidad_animacion(1.0)
 	if _marcha != null and moviendo > 0:

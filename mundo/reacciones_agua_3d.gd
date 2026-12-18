@@ -114,7 +114,10 @@ static func abrir_cauce(celdas: Array, caudal: float, volumen: float = 0.0) -> b
 	if int(_manantiales.get(primera, 0)) == sim.get_instance_id():
 		var a: Array = _ajustes.get(primera, [caudal, volumen])
 		if absf(float(a[0]) - caudal) < 1.0e-6 and absf(float(a[1]) - volumen) < 1.0e-6:
-			return true
+			# 16/12 (torno de dos marchas: «rellenar la tinaja y terminar»): una tinaja FINITA que ya se vació vuelve a echar su volumen. Mientras le
+			# quede agua (o si es infinita) sigue siendo idempotente. Agotada, `_topes` ya no la tiene y `volumen_restante` da INF.
+			if volumen <= 0.0 or sim.volumen_restante(primera) < INF:
+				return true
 		sim.apagar_fuente(primera)                          # otros valores: se reajusta (rampa incluida)
 	_manantiales[primera] = sim.get_instance_id()
 	_ajustes[primera] = [caudal, volumen]

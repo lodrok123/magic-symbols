@@ -92,6 +92,8 @@ static var ORILLA_U: bool = true
 const U_PASOS_PLAYA: int = 8          ## segmentos de la playa (canto → línea de agua)
 const U_PASOS_TALUD: int = 10          ## segmentos del talud (línea de agua → pie): más que la playa, su curva al pie es más cerrada
 const U_ELEVA: float = 0.002          ## la curva sale 2 mm sobre la cara del bloque, en el mismo canto (tapa la arista sin solaparse con la cara)
+static var SOLAPE_CANTO: float = 0.07 ## u que la playa monta sobre la casilla de tierra antes del canto (0 = arranca en el canto, como antes)
+const SOLAPE_ELEVA: float = 0.004     ## y cuánto más alta va en ese arranque: baja hacia el canto, no es coplanar con la cara (no titila)
 
 
 ## Perfil de una orilla: [playa, talud]. playa = Array de Vector2 (distancia fuera del canto, y); talud = Array de [Vector2, Color]. `a` = distancia de la línea de
@@ -113,6 +115,10 @@ static func perfil(a: float, d_toe: float, y_alto: float, y_agua: float, y_bajo:
 	var s2: float = (y2 - y_linea) / (d_ - a_)
 	var m: float = 2.0 * s1 * s2 / (s1 + s2) if (s1 + s2) < -1e-6 else 0.0     # media armónica (las dos pendientes son negativas)
 	var playa: Array = []
+	# 12/12/2026 (Pablo: «quita también la raya tenue del recodo»): la playa arrancaba justo EN el canto y, como su malla y la del suelo no comparten
+	# vértices, quedaba una fila de puntos claros a lo largo de la arista (se veía el costado por la rendija). Ahora monta SOLAPE_CANTO u sobre la casilla.
+	if SOLAPE_CANTO > 0.0:
+		playa.append(Vector2(-SOLAPE_CANTO, y0 + SOLAPE_ELEVA))
 	for i in range(U_PASOS_PLAYA + 1):
 		var t: float = float(i) / U_PASOS_PLAYA
 		playa.append(Vector2(a_ * t, _hermite(y0, 0.0, y_linea, m, a_, t)))

@@ -1,0 +1,36 @@
+{
+  "tanda": "Bosque 01: puzles que no se pasan con flecha",
+  "actualizado": "2026-12-17 09:18:08",
+  "puzles": {
+    "vereda_zarzas": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-17 09:14:45"
+    },
+    "antorchas_tronco": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-17 09:14:59"
+    },
+    "cortina_zarzas": {
+      "decision": "aceptado",
+      "comentario": "Revisar que muro se puede crear dentro de las zarzas si no es posible permitir hacerlo.",
+      "fecha": "2026-12-17 09:15:34"
+    },
+    "tres_braseros": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-17 09:17:47"
+    },
+    "antorcha_oculta": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-17 09:17:59"
+    },
+    "orden": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-17 09:18:08"
+    }
+  }
+}

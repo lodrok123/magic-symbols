@@ -77,7 +77,16 @@ var cantidad: int = 1                   ## cuántas unidades da al cogerla (1; l
 var bioma: String = "bosque"            ## solo la rebusca: de qué `loot_<bioma>_suelo` saca sus restos (lo pone quien la monta, antes de `preparar`)
 var _tiradas_rebusca: int = 0
 var variante: String = ""
+## 13/12 (Pablo, revisión de reactivos): la pieza del decorado que la dibuja mientras no la transforme un elemento, si quien la monta quiere otra que la de la tabla
+## (la seta, la flor y el corro de setas de letra `s`, `f`, `h` conservan su modelo de siempre). Se pone ANTES de entrar en el árbol. "" = la de la tabla.
+var pieza_propia: String = ""
 var rebrota: float = 0.0
+## 15/12 (idea «setas que rebrotan con riego», aceptada por Pablo): con `riego` > 0 la planta recogida queda VIVA (un pie en el suelo) y no vuelve sola:
+## el agua (`Materia.riega`) la riega y a los `riego` s vuelve a salir. Un riego por cosecha. Mapa: `riego=<s>`.
+var riego: float = 0.0
+var regada: bool = false                 ## regada y creciendo
+var riegos: int = 0                      ## veces que se ha regado (las pruebas)
+var _plazo: float = 0.0                  ## s del rebrote en curso (`rebrota` o `riego`)
 var recogido_ya: bool = false
 ## Condición para poder cogerlo (la misma expresión que `si=` de Puzle3D: `casilla(20,14).helada`). Vacía = siempre. Mientras no se cumpla NO se ve ni se coge:
 ## el alga aparece atrapada en el hielo y el basalto, sobre la roca recién enfriada; si la condición se pierde (el hielo se funde, la lava vuelve) desaparece.
@@ -97,6 +106,22 @@ var _cogiendo: bool = false             ## la jugadora ya se agacha a cogerla (o
 var _luz: OmniLight3D = null            ## la luz azul de cuando le llega un pulso (se crea la primera vez)
 var _reaccion_seta: Node3D
 var _residuo: Node3D
+## 13/12 (Pablo, revisión de reactivos: «Vamos a darle reactividad al fuego» y «No lo veo»): las `ramas` son un MONTÓN de ramas de verdad (ramas sueltas del
+## pack Stylescape HD apiladas y agrandadas por igual; sin el pack, palos de primitivas) en vez de las ramitas esparcidas, que se perdían en la hierba. El FUEGO
+## las prende (CombustionObjeto3D, el fuego de los demás reactivos): arden `T_ARDE_RAMAS` s y quedan carbonizadas; desde el impacto ya dan `carbon` (fuentes.tsv).
+const T_ARDE_RAMAS: float = 3.0
+## 15/12/2026 (Pablo: «resina, que sería combustible»): el TRONCO DE RESINA con su resina dentro es COMBUSTIBLE. El fuego lo prende, arde T_ARDE_RESINA s
+## (cuatro veces más que las ramas) y, mientras arde, prende lo inflamable que tenga a una casilla (`Reactivo3D.GRUPO_ARDE`) cada T_CONTAGIO_RESINA s.
+## Al apagarse queda ÁMBAR para recoger (fuentes.tsv). Sin resina (recogida con E) no arde.
+const T_ARDE_RESINA: float = 12.0
+const T_CONTAGIO_RESINA: float = 1.0
+const ARDEN: Dictionary = {"ramas": T_ARDE_RAMAS, "tronco_resina": T_ARDE_RESINA}
+var prendidos: int = 0                  ## cosas a las que la resina ardiendo ha pegado fuego (las pruebas)
+var _t_contagio: float = 0.0
+const RAMAS_PACK: Array = ["shd_branches_01", "shd_branches_02", "shd_branches_03"]
+const ESCALA_RAMA: float = 2.3
+var arde_t: float = 0.0                 ## s que le quedan ardiendo al montón de ramas (0 = no arde)
+var _combustion: Node3D = null
 
 
 ## `p_variante` vacío = la que toque por casilla (intercaladas). `mundo` = la maqueta (pone el modelo con su escala de `Pieza3D.MEDIDA`).
@@ -137,6 +162,8 @@ func _ready() -> void:
 ## La pieza del decorado que dibuja esta planta: la de siempre (alga, basalto, las tres setas por variante) o, para las plantas nuevas de F1 (musgo, helecho de cueva, seta pálida…), la que
 ## dice la columna `modelo` de su objeto en `objetos.tsv`. "" = no hay pieza y se pone una primitiva (esfera del color del objeto).
 func _id_visual() -> String:
+	if _usa_pieza_propia():
+		return pieza_propia
 	if planta == REBUSCA:
 		return String(VISUAL_REBUSCA.get(bioma, VISUAL_REBUSCA_DEFECTO))
 	if VISUAL_PLANTA.has(planta):
@@ -168,6 +195,10 @@ static func modelo_pack(obj: String) -> Node3D:
 	var ruta: String = String(m[0]) if String(m[0]).begins_with("res://") else RUTA_PACK % String(m[0])
 	if not ResourceLoader.exists(ruta):
 		return null
+	if obj == "brote_chispa":
+		var brote: Node3D = _brote_chispa(ruta)
+		if brote != null:
+			return brote
 	var pieza: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
 	pieza.scale = Vector3.ONE * float(m[1])
 	var cuerpo: Node = pieza.get_node_or_null("cuerpo")       # una planta recogible no bloquea el paso
@@ -180,11 +211,160 @@ static func modelo_pack(obj: String) -> Node3D:
 	return n
 
 
+## 13/12 (Pablo, revisión de reactivos: «No se ve el asset. Es un palo pequeño»): el brote de chispa era UN tallo de 0,05 u de grueso (la planta brillante de Lost Cave).
+## Ahora es una MATA: una roseta de hojas anchas al pie (`lost_largegroundplant`) y tres tallos de la planta brillante, más altos y abiertos, cada uno con su
+## CHISPA en la punta (una bolita encendida del color del rayo) y una luz suave. Todo con piezas que ya había, a escala uniforme. null si falta la roseta.
+const BROTE_ROSETA: String = "res://arte/lostcave/piezas/lost_largegroundplant.tscn"
+const COLOR_CHISPA := Color(1.0, 0.9, 0.38)
+static func _brote_chispa(ruta_tallo: String) -> Node3D:
+	if not ResourceLoader.exists(BROTE_ROSETA):
+		return null
+	var n := Node3D.new()
+	var roseta: Node3D = (load(BROTE_ROSETA) as PackedScene).instantiate() as Node3D
+	roseta.scale = Vector3.ONE * 1.5
+	n.add_child(roseta)
+	var chispa := StandardMaterial3D.new()
+	chispa.albedo_color = COLOR_CHISPA
+	chispa.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	chispa.emission_enabled = true
+	chispa.emission = COLOR_CHISPA
+	chispa.emission_energy_multiplier = 2.0
+	var halo := StandardMaterial3D.new()
+	halo.albedo_color = Color(COLOR_CHISPA, 0.28)
+	halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	# [giro en Y (grados), inclinación hacia fuera (grados), escala del tallo]
+	for t in [[20.0, 16.0, 2.3], [140.0, 24.0, 1.9], [260.0, 20.0, 2.1]]:
+		var eje := Node3D.new()
+		eje.rotation.y = deg_to_rad(float(t[0]))
+		n.add_child(eje)
+		var brazo := Node3D.new()
+		brazo.rotation.z = deg_to_rad(-float(t[1]))
+		eje.add_child(brazo)
+		var tallo: Node3D = (load(ruta_tallo) as PackedScene).instantiate() as Node3D
+		var cuerpo: Node = tallo.get_node_or_null("cuerpo")
+		if cuerpo != null:
+			tallo.remove_child(cuerpo)
+			cuerpo.free()
+		tallo.scale = Vector3.ONE * float(t[2])
+		brazo.add_child(tallo)
+		Ocluso3D.convertir_nodo(tallo)
+		var alto: float = 0.44 * float(t[2])              # el tallo nativo mide 0,46 u
+		for par in [[0.085, chispa], [0.17, halo]]:
+			var bola := MeshInstance3D.new()
+			bola.name = "chispa"
+			var es := SphereMesh.new()
+			es.radius = float(par[0])
+			es.height = float(par[0]) * 2.0
+			es.radial_segments = 12
+			es.rings = 6
+			bola.mesh = es
+			bola.material_override = par[1]
+			bola.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			bola.position = Vector3(0.0, alto, 0.0)
+			brazo.add_child(bola)
+	var luz := OmniLight3D.new()
+	luz.light_color = COLOR_CHISPA
+	luz.light_energy = 0.5
+	luz.omni_range = 2.0
+	luz.shadow_enabled = false
+	luz.light_specular = 0.0
+	luz.position = Vector3(0.0, 0.8, 0.0)
+	n.add_child(luz)
+	Ocluso3D.convertir_nodo(roseta)      # el material del juego en las hojas (los tallos ya se convirtieron arriba); las chispas conservan el suyo
+	return n
+
+
+## 13/12 (Pablo, revisión de reactivos: «prefiero que sea un tronco con resina a las costras que se montan, que entiendo que eran flores o setas»): el modelo
+## `tronco_resina` trae pegadas al tronco unas costras (hongos de repisa y hojas) que no se pueden quitar: son la misma malla. Ahora es el TOCÓN limpio del bosque
+## (`arte/piezas/tocon.tscn`, con su colisión) y la resina va encima, hecha aquí: un charco ámbar en el corte y regueros que bajan por la corteza y acaban en gota,
+## repartidos por los cuatro lados (la planta se gira por casilla). `con_resina` false = el mismo tocón ya sangrado (lo que queda al cogerla). null sin el tocón.
+const TOCON_RESINA: String = "res://arte/piezas/tocon.tscn"
+const ESCALA_TOCON_RESINA: float = 1.3
+const COLOR_RESINA := Color(0.93, 0.47, 0.06)
+static func _tronco_con_resina(con_resina: bool) -> Node3D:
+	if not ResourceLoader.exists(TOCON_RESINA):
+		return null
+	var escena: PackedScene = load(TOCON_RESINA) as PackedScene
+	var n: Node3D = escena.instantiate() as Node3D if escena != null else null
+	if n == null:
+		return null
+	n.scale = Vector3.ONE * ESCALA_TOCON_RESINA
+	var modelo: Node = n.get_node_or_null("modelo")
+	if modelo != null:
+		Ocluso3D.convertir_nodo(modelo)
+	if not con_resina:
+		return n
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = COLOR_RESINA
+	mat.roughness = 0.08
+	mat.metallic_specular = 1.0
+	mat.emission_enabled = true
+	mat.emission = Color(0.9, 0.33, 0.02)
+	mat.emission_energy_multiplier = 0.22
+	mat.rim_enabled = true
+	mat.rim = 0.7
+	mat.rim_tint = 0.3
+	var resina := Node3D.new()
+	resina.name = "resina"
+	n.add_child(resina)
+	# Medidas del tocón nativo (0,89 × 0,60 × 0,94): el corte está a y = 0,58 y mide ~0,24 de radio; la corteza se abre hacia las raíces.
+	var charco := MeshInstance3D.new()
+	var es := SphereMesh.new()
+	es.radius = 0.12
+	es.height = 0.07
+	charco.mesh = es
+	charco.material_override = mat
+	charco.position = Vector3(0.04, 0.585, 0.09)
+	charco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	resina.add_child(charco)
+	# [ángulo (grados; 0 = hacia +Z), largo del reguero, grosor]
+	for r in [[8.0, 0.30, 0.036], [98.0, 0.22, 0.03], [185.0, 0.27, 0.034], [276.0, 0.2, 0.03], [40.0, 0.13, 0.026]]:
+		var eje := Node3D.new()
+		eje.rotation.y = deg_to_rad(float(r[0]))
+		resina.add_child(eje)
+		var largo: float = float(r[1])
+		var grosor: float = float(r[2])
+		var reguero := MeshInstance3D.new()
+		var cap := CapsuleMesh.new()
+		cap.radius = grosor
+		cap.height = largo + grosor * 2.0
+		cap.radial_segments = 10
+		cap.rings = 4
+		reguero.mesh = cap
+		reguero.material_override = mat
+		reguero.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		reguero.rotation.x = deg_to_rad(-5.0)                      # la corteza se abre hacia abajo
+		reguero.position = Vector3(0.0, 0.57 - largo * 0.5, 0.195 + largo * 0.045)
+		eje.add_child(reguero)
+		var gota := MeshInstance3D.new()
+		var bola := SphereMesh.new()
+		bola.radius = grosor * 1.7
+		bola.height = grosor * 4.2
+		bola.radial_segments = 12
+		bola.rings = 6
+		gota.mesh = bola
+		gota.material_override = mat
+		gota.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gota.position = Vector3(0.0, 0.57 - largo, 0.2 + largo * 0.09)
+		eje.add_child(gota)
+	return n
+
+
+func _usa_pieza_propia() -> bool:
+	return pieza_propia != "" and objeto == String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
+
+
 func _poner_visual() -> void:
 	var id: String = _id_visual()
-	var n: Node3D = modelo_pack(objeto) if planta != REBUSCA else null      # la rebusca lleva siempre su montón, sea cual sea el objeto de la tirada
+	var n: Node3D = modelo_pack(objeto) if planta != REBUSCA and planta != "ramas" and not _usa_pieza_propia() else null
+	if planta == "ramas" and not _usa_pieza_propia():
+		n = _monton_ramas()      # la rebusca lleva siempre su montón, sea cual sea el objeto de la tirada
 	if n != null:
 		n.set_meta("modelo_pack", objeto)
+	if n == null and planta == "tronco_resina" and not _usa_pieza_propia():
+		n = _tronco_con_resina(true)
 	if n == null and planta == "bayas" and ResourceLoader.exists("res://arte/meshy/blender_interacciones/bayas_separadas.glb"):
 		n = (load("res://arte/meshy/blender_interacciones/bayas_separadas.glb") as PackedScene).instantiate()
 		Ocluso3D.convertir_nodo(n)
@@ -203,8 +383,20 @@ func _poner_visual() -> void:
 	n.rotation.y = deg_to_rad(90.0 * float(absi(celda.x * 31 + celda.y * 17) % 4))      # 4/11: múltiplo de 90° (antes % 360)
 	add_child(n)
 	_visual = n
+	if ARDEN.has(planta):
+		if is_instance_valid(_combustion): _combustion.queue_free()
+		_combustion = preload("res://presentacion/combustion_objeto_3d.gd").new()
+		add_child(_combustion)
+		_combustion.escala_llamas = 1.1
+		_combustion.cantidad_focos = 6
+		_combustion.copiar_materiales = true
+		_combustion.montar(n, false)
+		if objeto in ["carbon", "ambar"]:
+			_combustion.carbonizar()
 	if planta == "nenufar":
 		_al_agua(n)
+	elif planta == "espadana":
+		_a_la_orilla(n)
 	if planta == "seta":
 		_reaccion_seta = preload("res://presentacion/reaccion_seta_3d.gd").new()
 		n.add_child(_reaccion_seta)
@@ -227,6 +419,65 @@ func _al_agua(n: Node3D) -> void:
 	n.position = d * NENUFAR_HACIA_AGUA
 	if Terreno3D.hay_mundo():
 		n.position.y = minf(0.0, Terreno3D.alto_agua - Terreno3D.y_pies(celda) + 0.02)
+
+
+## El montón de ramas: nueve ramas cruzadas en dos pisos, cada una agrandada por igual (sin estirar). Determinista por casilla.
+func _monton_ramas() -> Node3D:
+	var raiz := Node3D.new()
+	var escenas: Array = []
+	for id in RAMAS_PACK:
+		var ruta: String = RUTA_PACK % String(id)
+		if ResourceLoader.exists(ruta):
+			escenas.append(load(ruta))
+	var madera := StandardMaterial3D.new()
+	madera.albedo_color = Color(0.42, 0.27, 0.15)
+	madera.roughness = 0.9
+	for i in 9:
+		var piso: int = i / 3 if i < 6 else 2
+		var rama: Node3D = null
+		if not escenas.is_empty():
+			rama = (escenas[i % escenas.size()] as PackedScene).instantiate() as Node3D
+			var cuerpo: Node = rama.get_node_or_null("cuerpo")
+			if cuerpo != null:
+				rama.remove_child(cuerpo)
+				cuerpo.free()
+			rama.scale = Vector3.ONE * ESCALA_RAMA
+		else:
+			var mi := MeshInstance3D.new()
+			var cil := CylinderMesh.new()
+			cil.top_radius = 0.05
+			cil.bottom_radius = 0.065
+			cil.height = 1.3
+			cil.radial_segments = 6
+			cil.material = madera
+			mi.mesh = cil
+			mi.rotation.x = PI * 0.5
+			rama = Node3D.new()
+			rama.add_child(mi)
+		var eje := Node3D.new()
+		eje.add_child(rama)
+		# Cada piso cruza al de debajo; dentro del piso, las ramas van casi paralelas y separadas.
+		var lado: float = float(i % 3) - 1.0
+		eje.rotation = Vector3(0.10 * lado, (PI * 0.5 if piso == 1 else 0.0) + 0.28 * lado + 0.5 * float(piso == 2), 0.0)
+		eje.position = Vector3(lado * 0.24 if piso != 1 else 0.0, 0.07 + 0.13 * float(piso), lado * 0.24 if piso == 1 else 0.0)
+		raiz.add_child(eje)
+	# Las ramas del pack tienen el origen en una punta: se centra el montón en su casilla.
+	var centro: Vector3 = Pieza3D._caja(raiz, Transform3D.IDENTITY).get_center()
+	for eje in raiz.get_children():
+		(eje as Node3D).position -= Vector3(centro.x, 0.0, centro.z)
+	Ocluso3D.convertir_nodo(raiz)          # el material del juego (se quema, se moja)
+	return raiz
+
+
+## 13/12 (Pablo, revisión de reactivos: «revisar que se pone cerca de zonas con agua»): la espadaña crece en el BORDE del agua. Si su casilla tiene agua al
+## lado, la mata se arrima a ese borde (sin meterse: el canto del agua está a media casilla); la casilla y el alcance para cogerla no cambian.
+const ESPADANA_HACIA_AGUA: float = 0.36     ## fracción de casilla desde el centro hacia el agua (0,5 = el canto)
+func _a_la_orilla(n: Node3D) -> void:
+	var c: Vector2i = RecolectablesAzar.agua_vecina(celda)
+	if c == celda:
+		return
+	var d := Vector3(float(c.x - celda.x), 0.0, float(c.y - celda.y)).normalized()
+	n.position += d * ESPADANA_HACIA_AGUA * Terreno3D.casilla
 
 
 ## Sin pieza de decorado: una esfera pequeña del color del objeto (la misma salida que el botín del suelo).
@@ -263,7 +514,7 @@ func _aplicar_disponible() -> void:
 	if _visual != null:
 		_visual.visible = disponible and not recogido_ya
 	if is_instance_valid(_residuo): _residuo.visible = disponible and recogido_ya
-	collision_layer = Lanzador3D.CAPA_REACTIVO if (disponible and not recogido_ya) else 0
+	collision_layer = Lanzador3D.CAPA_REACTIVO if (disponible and (not recogido_ya or (riego > 0.0 and not regada))) else 0
 
 
 ## El basalto sobre roca enfriada por HIELO es obsidiana. Mira las lavas del nivel (grupo `lava3d`); solo cambia el objeto mientras no se haya transformado ni cogido.
@@ -287,9 +538,21 @@ func _refrescar_roca() -> void:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if not spell_reacts(rune_data, _direccion, hechizo):
 		return
+	if recogido_ya:
+		regar()
+		return
 	var via: String = _via(rune_data,hechizo)
 	var nuevo: String = String(_tabla()[via])
 	objeto = nuevo
+	if ARDEN.has(planta) and via == "fuego" and _combustion != null:
+		# 13/12: el montón prende de verdad, arde un rato y queda carbonizado (ya da carbón). 15/12: el tronco de resina igual, más tiempo, y contagia.
+		arde_t = float(ARDEN[planta])
+		_t_contagio = T_CONTAGIO_RESINA
+		_combustion.prender(Lanzador3D.ultimo_impacto if Lanzador3D.ultimo_impacto.is_finite() else _combustion.punto_frontal())
+		Mundo3D.avisar_reaccion(Mundo3D.R_PRENDIDO, global_position if is_inside_tree() else position, self)
+		Sfx.play(self, via)
+		set_process(true)
+		return
 	if planta == "seta" and via in ["viento","hielo","agua"] and is_instance_valid(_reaccion_seta):
 		_reaccion_seta.aplicar(via,nuevo in ["esporas_luminosas","seta_cristalizada"],_direccion)
 		Sfx.play(self,via)
@@ -313,8 +576,24 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	Sfx.play(self, "sello_ok")
 
 
+## La resina ardiendo pega fuego a lo inflamable que tenga a una casilla (en las cuatro direcciones y en diagonal).
+func _contagiar_llama() -> void:
+	if not is_inside_tree():
+		return
+	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE):
+		if n == self or not (n is Node3D) or not is_instance_valid(n) or not n.has_method("can_burn"):
+			continue
+		var d: Vector3 = (n as Node3D).global_position - global_position
+		d.y = 0.0
+		if d.length() <= Terreno3D.casilla * 1.5 and bool(n.call("can_burn")):
+			n.call("ignite", global_position)
+			prendidos += 1
+
+
 ## Reacciona si aún está sin transformar y su planta tiene algo para ese elemento.
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
+	if rune_data != null and recogido_ya and riego > 0.0:
+		return disponible and not regada and Materia.riega(Materia.de(hechizo if hechizo != null else rune_data))
 	if rune_data == null or recogido_ya or not disponible or planta == REBUSCA:
 		return false
 	var base: String = String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
@@ -452,8 +731,9 @@ func recoger() -> bool:
 	if RESIDUO_PLANTA.has(planta) and _visual != null:
 		# 7/12: el tronco deja el tronco sin resina (con su colisión) hasta rebrotar; el tronco con resina se retira del todo para que no bloquee por duplicado
 		var escena: PackedScene = load("res://arte/piezas/%s.tscn" % String(RESIDUO_PLANTA[planta])) as PackedScene
-		if escena != null:
-			_residuo = escena.instantiate() as Node3D
+		var sin_resina: Node3D = _tronco_con_resina(false) if planta == "tronco_resina" else null      # 13/12: el mismo tocón, ya sin resina
+		if sin_resina != null or escena != null:
+			_residuo = sin_resina if sin_resina != null else escena.instantiate() as Node3D
 			_residuo.name = "residuo"
 			_residuo.rotation = _visual.rotation
 			add_child(_residuo)
@@ -468,12 +748,67 @@ func recoger() -> bool:
 	recogido.emit(objeto)                     # el sonido lo pone AvisoObjeto.mostrar, según la calidad (gamefeel S2)
 	if rebrota > 0.0:
 		_t = 0.0
+		_plazo = rebrota
 		_rebrotando = true
 		set_process(true)
+	elif riego > 0.0:
+		if not is_instance_valid(_residuo):
+			# El pie que queda vivo: una primitiva baja del color del objeto base (falta modelo).
+			var pie := MeshInstance3D.new()
+			var cil := CylinderMesh.new()
+			cil.top_radius = 0.07
+			cil.bottom_radius = 0.1
+			cil.height = 0.14
+			cil.radial_segments = 8
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.86, 0.8, 0.68)
+			cil.material = mat
+			pie.mesh = cil
+			pie.position.y = 0.07
+			pie.name = "pie_vivo"
+			_residuo = pie
+			add_child(pie)
+		collision_layer = Lanzador3D.CAPA_REACTIVO        # sigue a tiro: se riega
+	return true
+
+
+## Riega la planta recogida: a los `riego` s vuelve a salir. Devuelve si ha servido.
+func regar() -> bool:
+	if not recogido_ya or riego <= 0.0 or regada:
+		return false
+	regada = true
+	riegos += 1
+	_t = 0.0
+	_plazo = riego
+	_rebrotando = true
+	collision_layer = 0
+	set_process(true)
+	if is_inside_tree():
+		Sfx.play(self, "agua")
+		if is_instance_valid(_residuo):
+			preload("res://presentacion/feedback_objeto_3d.gd").brotar(_residuo)
 	return true
 
 
 func _process(delta: float) -> void:
+	if arde_t > 0.0:
+		arde_t = maxf(0.0, arde_t - delta)
+		if planta == "tronco_resina" and arde_t > 0.0:
+			_t_contagio -= delta
+			if _t_contagio <= 0.0:
+				_t_contagio = T_CONTAGIO_RESINA
+				_contagiar_llama()
+		if _combustion != null:
+			_combustion.actualizar(1.0 - arde_t / float(ARDEN.get(planta, T_ARDE_RAMAS)))
+			if arde_t <= 0.0:
+				_combustion.ardiendo = false
+				for f in _combustion.focos: f.visible = false
+				_combustion.carbonizar()
+				_combustion.calor = 0.35          # quedan ascuas
+				_combustion._aplicar()
+		if arde_t <= 0.0 and coge_si.is_empty() and not _rebrotando and brillo <= 0.0:
+			set_process(false)
+			return
 	if brillo > 0.0:
 		brillo = maxf(brillo - delta / T_BRILLO_PULSO, 0.0)
 		if _luz != null:
@@ -491,9 +826,10 @@ func _process(delta: float) -> void:
 	if not _rebrotando:
 		return
 	_t += delta
-	if _t < rebrota:
+	if _t < _plazo:
 		return
 	_rebrotando = false
+	regada = false
 	if is_instance_valid(_residuo): _residuo.queue_free()
 	_residuo = null
 	set_process(not coge_si.is_empty())

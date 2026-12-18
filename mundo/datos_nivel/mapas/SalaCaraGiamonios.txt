@@ -30,8 +30,8 @@
 ; --- el brasero del rincón sudeste (el de la cueva: cueva (68,17)) ---
 ; pieza brasero_sala brasero 9 5 luz=2.4 modelo=cueva
 ; --- los dos cofres ---
-; premio pendiente: el Brazal del Resguardo (la guardia aún no se gana con un objeto)
-; pieza cofre_legendario cofre 7 3 modelo=legendario abierto=salacaragiamonios.legendario.cofre
+; 16/12 (Pablo, playtest del prototipo): el cofre legendario da el Brazal del Resguardo (objeto `brazal_resguardo`, con su icono); la guardia sigue sin depender de él
+; pieza cofre_legendario cofre 7 3 modelo=legendario abierto=salacaragiamonios.legendario.cofre da=brazal_resguardo:1
 ; pieza cofre_pequeno cofre 3 2 abierto=salacaragiamonios.tesoro.cofre da=oro:60+pocion:1
 ; --- arcos de las puertas (norte en (2,1), oeste en (1,4)), hiedra, arco enterrado con sus raíces y sillares, farol; en el laboratorio, lost_minearch norte a z = pared - 0,15 ---
 ; atrezo lost_minearch 2 1 dz=1.00 escala=1.00 sin_cuerpo=si

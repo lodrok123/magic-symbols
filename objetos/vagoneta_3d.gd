@@ -23,10 +23,12 @@ const ALTO_RIEL: float = 0.06
 const ANCHO_VIA: float = 0.62                 ## fracción de casilla entre los dos carriles
 const COLOR_RIEL: Color = Color(0.36, 0.33, 0.32)
 const COLOR_TRAVIESA: Color = Color(0.42, 0.29, 0.17)
+const REBOTE_S: float = 0.3                    ## s tras romper un muro hasta que la vagoneta se hace pedazos (deja libre la entrada del nicho)
 
 var rieles: Dictionary = {}                    ## Vector2i -> true: las casillas de la vía
 var sentido: Vector2i = Vector2i.ZERO
 var rodando: bool = false
+var destrozada: bool = false                   ## se hizo pedazos contra un muro (16/12)
 var choques: int = 0                           ## las pruebas
 var _via: Node3D = null
 
@@ -375,10 +377,51 @@ func _parar() -> void:
 	choques += 1
 	if muro != null and not muro.roto_ya:
 		muro.romper()
+	if muro != null or _hay_muro_cerca(delante):
+		# 16/12 (Pablo, playtest de Terra Fina: «no se puede acceder al cofre»): parada contra el muro tapaba la única casilla de entrada al
+		# nicho, y si rebotaba la jugadora la volvía a empujar hasta allí al ir al cofre. Ahora se HACE PEDAZOS con el muro y deja el paso libre.
+		if is_inside_tree():
+			get_tree().create_timer(REBOTE_S).timeout.connect(_destrozarse)
 	Sfx3D.play(self, "vagoneta_choque")
 	if get_parent() is Node3D:
 		VfxPuzle3D.polvo(get_parent() as Node3D, global_position + Vector3(0.0, 0.1, 0.0), 0.5)
 	choca.emit(delante)
+
+
+## Rota contra el muro: deja de ser empujable y de ocupar su casilla, y se hunde en polvo. El nodo se queda (las reglas lo consultan), oculto.
+func _destrozarse() -> void:
+	if not is_instance_valid(self) or not is_inside_tree() or destrozada:
+		return
+	destrozada = true
+	remove_from_group("empujable")
+	remove_from_group("peso")
+	collision_layer = 0
+	Terreno3D.liberar_celda(celda)
+	_olvidar(celda)
+	celda = Vector2i(-9999, -9999)       # la forma de la jugadora se busca por `celda`: rota, ya no ocupa ninguna (si no, se seguía chocando con ella)
+	if _rodadura != null and is_instance_valid(_rodadura):
+		Sfx3D.parar(_rodadura)
+		_rodadura = null
+	Sfx.play(self, "derrumbe")
+	if get_parent() is Node3D:
+		VfxPuzle3D.polvo(get_parent() as Node3D, global_position + Vector3(0.0, 0.2, 0.0), 1.0)
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "scale", Vector3(1.0, 0.05, 1.0), 0.35).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		visible = false
+		set_process(false)
+		set_physics_process(false))
+
+
+## Algún nodo con `celda` == c que sea un muro (agrietado o el de la pieza `muro`, que puede ser otra clase).
+func _hay_muro_cerca(c: Vector2i) -> bool:
+	var padre: Node = get_parent()
+	if padre == null:
+		return false
+	for n in padre.get_children():
+		if n != self and n.get("celda") == c and ("muro" in String(n.name).to_lower() or n.has_method("romper")):
+			return true
+	return false
 
 
 func _muro_en(c: Vector2i) -> MuroAgrietado3D:

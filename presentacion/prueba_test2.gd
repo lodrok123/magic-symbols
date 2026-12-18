@@ -105,6 +105,9 @@ const MEDIDA_ANCHO: Dictionary = Pieza3D.MEDIDA_ANCHO     ## la tabla vive en pi
 ## `ALTO` y `ALTO_AGUA` no cambian de valor: el Lanzador y el Jugador los leen de aquí (ver diario).
 const Y_DECAL: float = ALTO + 0.02        ## discos, runas y marcas sobre el suelo desnudo (igual que Vfx3D._marca)
 const Y_SOBRE_PLANA: float = ALTO + 0.07  ## decal encima de una pieza plana (baldosa de guardado): grosor de la baldosa + 0,03
+## 11/12/2026: letras que un nivel reserva para su script de reglas y que `_colocar_letras` NO interpreta. En Terra Fina la C es el gatopedro
+## (terra_fina_3d.gd), y la maqueta ponía además un cuenco reactivo con agua a ras del suelo, enterrado bajo la terraza +2 y cerrando la casilla.
+const LETRAS_DEL_NIVEL: Dictionary = {"TerraFina": "HC"}
 const HUNDIR: float = 0.03                ## cuánto se entierra cada pieza: la base irregular de Meshy no deja hueco ni flota
 ## Piezas planas: lo que sobresale del suelo, en unidades, da igual lo gruesa que venga la malla (el resto queda enterrado).
 const PLANAS: Dictionary = Pieza3D.PLANAS     ## la tabla vive en pieza_3d.gd (la usa también el editor)
@@ -371,8 +374,34 @@ uniform vec3 tinte_tierra = vec3(1.0);
 uniform float macro_tierra = 0.0;
 uniform vec3 macro_tierra_oscuro = vec3(0.80, 0.78, 0.76);
 uniform vec3 macro_tierra_claro = vec3(1.12, 1.08, 1.0);
+// 17/12 (plan de capacidades F3): embaldosado HEXAGONAL contra la repetición. La textura se muestrea tres veces, cada una desplazada al azar
+// según la celda de una rejilla triangular, y se mezcla con pesos que conservan el contraste (potencia 4): la misma textura deja de dibujar la
+// cuadrícula de repetición. Sin giros: la hierba y las vetas de la roca mantienen su dirección. Lo enciende Capacidades3D (hex_tiling = 1).
+uniform float hex_tiling = 0.0;
+uniform float hex_escala = 1.6;            // celdas hexagonales por cada repetición de la textura
+vec2 hex_azar(vec2 c) { return fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453); }
+vec3 hex_muestra(sampler2D t, vec2 p) {
+	vec2 sk = mat2(vec2(1.0, -0.57735027), vec2(0.0, 1.15470054)) * (p * hex_escala * 1.7320508);
+	vec2 b = floor(sk);
+	vec2 f = fract(sk);
+	float z = 1.0 - f.x - f.y;
+	vec2 v1; vec2 v2; vec2 v3; vec3 w;
+	if (z > 0.0) { w = vec3(z, f.y, f.x); v1 = b; v2 = b + vec2(0.0, 1.0); v3 = b + vec2(1.0, 0.0); }
+	else { w = vec3(-z, 1.0 - f.y, 1.0 - f.x); v1 = b + vec2(1.0); v2 = b + vec2(1.0, 0.0); v3 = b + vec2(0.0, 1.0); }
+	vec2 dx = dFdx(p);
+	vec2 dy = dFdy(p);
+	vec3 c1 = textureGrad(t, p + hex_azar(v1), dx, dy).rgb;
+	vec3 c2 = textureGrad(t, p + hex_azar(v2), dx, dy).rgb;
+	vec3 c3 = textureGrad(t, p + hex_azar(v3), dx, dy).rgb;
+	w = pow(w, vec3(4.0));
+	w /= max(dot(w, vec3(1.0)), 0.0001);
+	return c1 * w.x + c2 * w.y + c3 * w.z;
+}
 vec3 muestra(sampler2D t, vec2 p, float mezcla) {
 	vec2 q = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 0.73 + vec2(0.37, 0.11);
+	if (hex_tiling > 0.5) {
+		return hex_muestra(t, p);
+	}
 	return mix(texture(t, p).rgb, texture(t, q).rgb, mezcla);
 }
 // albedos: la muestra de cada familia, con su compresión de contraste hacia la media de su textura y su ajuste de valor.
@@ -1029,6 +1058,8 @@ void light() {
 @export_range(0.5, 1.0, 0.05) var escala_render: float = 1.0
 ## Bloque 4 EoW: la sombra de árboles y pinos la proyecta una copia reducida (`SOMBRA_REDUCIDA`). Desmarcar = la malla entera, como antes.
 @export var sombra_reducida: bool = true
+## 17/12 (Pablo): árboles por distancia (modo Rápido) en los bosques: calidad normal cerca; lejos, LOD basto y sin sombra. Desmarcar = como antes.
+@export var arboles_por_distancia: bool = true
 ## Bloque 3 EoW: bruma baja en el fondo de los cauces secos hondos (NieblaFoso3D). Desmarcar = sin niebla.
 @export var niebla_fosos: bool = true
 ## 8/11 (Pantano): bruma baja sobre el AGUA de la simulación (NieblaFoso3D.montar_agua: las mismas láminas que los fosos, en las casillas con agua). Desmarcada por defecto.
@@ -1050,6 +1081,10 @@ const ESCALA_VFX_NUEVO: float = 0.6
 ## Objetos que reaccionan a los hechizos (Reactivo3D, tarea 4.7: seto, tronco, telaraña, tótems, fogatas, antorchas, puente
 ## y placa). El prerender del Test 2D los apaga: allí son decorado.
 @export var objetos_reactivos: bool = true
+## 13/12 (Pablo, revisión de reactivos: «no veo el asset» del cofre de letra): la letra `Z` del mapa NO la monta la maqueta (en Bosque 01 el cofre lo hace aparecer
+## el script del nivel; en los laboratorios de puzles `Z` es otra cosa). Con esto a true, cada `Z` se ve como el cofre normal cerrado (arte/piezas/cofre.tscn) y
+## bloquea su casilla. Solo visual: el cofre que se abre y da botín es la pieza `; pieza <id> cofre` del motor de puzles.
+@export var cofres_de_letra: bool = false
 ## Qué nivel monta esta escena: "test2" (el laboratorio de elementos, 40×40) o "jugabilidad" (el Test de jugabilidad
 ## de siempre, 23×23, con sus cuatro tareas: ver jugabilidad_3d.gd). Lo elige PruebaJugabilidad3D.tscn.
 @export var nivel: String = "test2"
@@ -1223,6 +1258,12 @@ var _camara_dof: CameraAttributesPractical = null
 @export var zona_luz: String = "bosque"
 ## Banda de tilt-shift (nítido en el centro, borroso arriba y abajo). V1 (21/10): ENCENDIDA de serie (`Posproceso3D.TILT_SHIFT_DEFECTO`); RePág la apaga para comparar.
 @export var tilt_shift: bool = Posproceso3D.TILT_SHIFT_DEFECTO
+## 16/12: acabado visual V1–V10 del laboratorio de Bosque 01 (presentacion/acabado_bosque/), DE SERIE en los mapas de estilo «bosque»
+## (no en cueva ni ruinas). Con el diorama (V10) encendido, sustituye al tilt-shift y a la viñeta. false = el bosque de antes.
+@export var acabado_bosque: bool = true
+## 17/12: estilo pintado de serie en los bosques con acabado (laboratorios/bosque_01_pintado.gd). False = como antes.
+@export var estilo_pintado: bool = true
+var _acabado_bosque = null      # presentacion/acabado_bosque/acabado_bosque_3d.gd
 ## Sonda de reflejos de la sala (el agua y el hielo reflejan lo que hay alrededor). V1 (21/10): ENCENDIDA de serie (`Posproceso3D.SONDA_DEFECTO`); Inicio la quita / la vuelve a hornear.
 @export var sonda_reflejos: bool = Posproceso3D.SONDA_DEFECTO
 ## agua EoW (22/10): UNA sonda por sala con agua o hielo (en vez de una para todo el mapa). Sala = el rectángulo que ofrece el laboratorio (`salas_rects()`), o un bloque de
@@ -1717,6 +1758,9 @@ func _ready() -> void:
 		ContrasteLuz3D.aplicar(self)
 		_panel_luz = PanelLuz3D.montar(self)          # F3: luz del mapa afinable en caliente (oculto)
 	AmbienteZona.montar(self)
+	# 17/12 (plan de capacidades F0-F6, aprobado por Pablo): mejoras de luz, aire, haces de cueva, AA y sonido de lugar ENCIMA de lo de cada nivel.
+	# Ctrl+F6 las apaga y enciende para comparar; MS_CAPACIDADES=0 las quita. Ver presentacion/capacidades_3d.gd.
+	Capacidades3D.montar(self)
 	# Bloque 3 EoW: bruma baja en el fondo de los cauces secos hondos (NieblaFoso3D); se va cuando se llenan.
 	if niebla_fosos:
 		# 30/11 (v2): con el sistema general NO hay bruma de foso: eran láminas con borde recto por casilla («bandas grises» y «bloques», en la cueva tapaban el agua). La profundidad la dan la pared, el fondo y el agua.
@@ -1739,6 +1783,27 @@ func _ready() -> void:
 		_reglas.iniciar(self)
 	elif vitrina_vfx:
 		_vitrina_vfx()
+	# MS_ACABADO_BOSQUE=0 lo apaga sin tocar escenas (para medir: herramientas/medir_acabado_bosque.gd).
+	if acabado_bosque and estilo == "bosque" and paredes_cueva == "" and not ruinas_completas and not ruinas_interior \
+			and OS.get_environment("MS_ACABADO_BOSQUE") != "0":
+		_acabado_bosque = preload("res://presentacion/acabado_bosque/acabado_bosque_3d.gd").new()
+		_acabado_bosque.name = "AcabadoBosque3D"
+		add_child(_acabado_bosque)
+		# 17/12 (Pablo: «implementar el estilo pintado a los niveles bosque»): la pintura de Bosque01Pintado (P5 + filtro) de serie. Necesita el
+		# acabado de bosque. No va en los pilotos (llevan su propio suelo y su pintura de prueba) ni si la escena ya trae su nodo «Pintura» (el lab).
+		# MS_ESTILO_PINTADO=0 o estilo_pintado = false lo dejan como antes.
+		if estilo_pintado and get("_v4") == null and get_node_or_null("Pintura") == null and OS.get_environment("MS_ESTILO_PINTADO") != "0":
+			var pintura: Node = preload("res://laboratorios/bosque_01_pintado.gd").new()
+			pintura.name = "Pintura"
+			pintura.comparar = false
+			add_child(pintura)
+	# 17/12 (Pablo: «que de base los niveles de bosque se implementen así»): árboles por distancia en modo Rápido. Cerca de la cámara, calidad
+	# normal; lejos, LOD basto y sin sombra. Ver laboratorios/piloto_gen/arboles_por_distancia.gd. ARBOLES_DISTANCIA=0 lo deja como antes (para medir).
+	if arboles_por_distancia and estilo == "bosque" and paredes_cueva == "" and not ruinas_completas and not ruinas_interior \
+			and get_node_or_null("ArbolesPorDistancia") == null:
+		var arboles: Node = preload("res://laboratorios/piloto_gen/arboles_por_distancia.gd").new()
+		arboles.name = "ArbolesPorDistancia"
+		add_child(arboles)
 	_crono("resto de _ready")
 
 
@@ -2602,6 +2667,16 @@ func _malla_tapa_oscurecida(c: Vector2i, y: float) -> ArrayMesh:
 	return st.commit()
 
 
+## 13/12 (Pablo, el muíño: el dique de la compuerta era un bloque marrón de losas en mitad de la hierba): la tapa de la casilla `c` se dibuja como SUELO (un dique de tierra, la orilla que sigue)
+## en vez de como lecho de losas. Solo dibujo. Lo pide la compuerta con `modelo=esclusa` (Compuerta3D._poner_esclusa).
+var _tapas_como_suelo: Dictionary = {}
+func tapa_cauce_como_suelo(c: Vector2i) -> void:
+	if not _tapas_cauce.has(c) or _mat_suelo == null:
+		return
+	_tapas_como_suelo[c] = true
+	(_tapas_cauce[c] as MeshInstance3D).mesh = _malla_bloque(ALTO, _mat_suelo, _mat_lado_suelo if _mat_lado_suelo != null else _mat_suelo)
+
+
 ## cauce profundo · aplica (o quita) la lectura de profundidad del cauce seco: color del lecho y de la pared, tapas con oclusión, grava nueva y bordes. Se llama sola al cambiar el interruptor.
 func aplicar_cauce_profundo() -> void:
 	if _tapas_cauce.is_empty() or _malla_lecho_plano == null or _mat_lecho_cauce == null:
@@ -2610,6 +2685,8 @@ func aplicar_cauce_profundo() -> void:
 	_mat_lecho_cauce.albedo_color = _albedo_lecho_base * (Color(LECHO_CAUCE_OSCURO, LECHO_CAUCE_OSCURO, LECHO_CAUCE_OSCURO) if p else Color.WHITE)
 	_mat_falda_cauce.albedo_color = _albedo_lecho_base * (Color(PARED_CAUCE_OSCURA, PARED_CAUCE_OSCURA, PARED_CAUCE_OSCURA) if p else Color.WHITE)
 	for c in _tapas_cauce.keys():
+		if _tapas_como_suelo.has(c):
+			continue
 		(_tapas_cauce[c] as MeshInstance3D).mesh = _malla_lecho_oscurecida(c) if p else _malla_lecho_plano
 	# cauce hondo: los fosos se rehacen (fondo con oclusión o liso, pared más oscura, hondo o no) y `_sincronizar_pozos` los vuelve a poner donde toque.
 	for pz in _pozos_cauce.values():
@@ -4027,7 +4104,10 @@ func _pieza(id: String, con_variantes: bool = true) -> Node3D:
 		copia.transform = Transform3D.IDENTITY
 		copia.rotation.y = deg_to_rad(Pieza3D.giro_de(id))       # 4/11: enderezar el modelo (Pieza3D.GIRO_MODELO), antes de medirlo
 		return _a_paleta(_normalizar(copia, id), id)
-	if not _avisos.has("sin pieza " + id):
+	# 13/12: con las bibliotecas ya cerradas (acabado el montaje) no encontrar la pieza aquí es lo normal, no un fallo: quien la pide
+	# entonces (recolectables, jarrón con `modelo=`, la losa del guardián: BrilloPulso3D.modelo) carga después su `arte/piezas/<id>.tscn`.
+	# El aviso se queda para el montaje, que es cuando una pieza que falta deja un hueco en el nivel.
+	if not _bibliotecas_cerradas and not _avisos.has("sin pieza " + id):
 		_avisos.append("sin pieza " + id)
 	return null
 
@@ -4238,7 +4318,7 @@ func _poner(id_pedido: String, c: Vector2i, y: float, bloquea: bool, variar: boo
 		_celdas_pieza[c] = true
 		_poner_colision(id_pedido, t_pieza)
 	if decorado_por_lotes:
-		if _plantilla(id).is_empty():
+		if not _tiene_plantilla(id):
 			return null
 		if not _lotes.has(id):
 			_lotes[id] = []
@@ -4310,6 +4390,20 @@ func _tocon_reactivo(id_pedido: String, t: Transform3D) -> bool:
 	r.transform = t
 	_props.add_child(r)
 	return true
+
+
+## 13/12 (Pablo, revisión de reactivos: «hacerlo recolectable», «crear el recolectable»): la seta, la flor y el corro de setas de letra (`s`, `f`, `h`) eran decorado
+## sin comportamiento. Ahora son un Recolectable3D con su modelo de siempre: se cogen con E (seta o flor de luna) y un elemento lanzado antes las transforma, como
+## las de `; pieza`. No bloquean el paso. En un nivel que viene de un .tscn se queda como estaba (lo coloca la escena), igual que hace `_poner`.
+func _planta_recogible(planta: String, pieza: String, c: Vector2i) -> void:
+	if _modo_escena or (_modo_nivel and not _en_marcador):
+		return
+	var rc := Recolectable3D.new()
+	rc.name = "recogible_%s_%d_%d" % [planta, c.x, c.y]
+	rc.pieza_propia = pieza
+	rc.preparar(c, "", 0.0, self, planta)
+	rc.position = _centro_celda(c, ALTO)
+	_props.add_child(rc)
 
 
 ## Pone un Reactivo3D con la pieza de Meshy de visual (ya no va a lotes: hace falta como nodo para tintarla).
@@ -4616,6 +4710,14 @@ func _golpear_objetos(elemento: String, punto: Vector3) -> void:
 	Lanzador3D.ultimo_impacto = Vector3.INF
 
 
+## 13/12 (variantes sin original): ¿hay algo que dibujar para `id` en un lote? Lo de siempre es mirar la pieza ORIGINAL. Pero siete plantas
+## que Pablo eligió del pack Pure Nature el 26/11 (margaritas, musgo_suelo, flor_heliconia, seta_pradera, setas amarillas) solo existen como
+## variante: mirar su original las daba por ausentes, no se sembraban como adorno en ningún nivel y salía «sin pieza …». Para una pieza cuya
+## lista de TablaVariantes no incluye la original ("") vale su primera variante (lo resuelve `_plantilla`); para las demás no cambia nada.
+func _tiene_plantilla(id: String) -> bool:
+	return not _plantilla(id).is_empty()
+
+
 ## Las mallas de una pieza ya medida (como la deja _pieza), con su transformación respecto a la base.
 ## 26/11: `ruta` = una variante de TablaVariantes (vegetación del pack); "" = la pieza original. Cada una tiene su plantilla.
 func _plantilla(id: String, ruta: String = "") -> Array:
@@ -4624,6 +4726,13 @@ func _plantilla(id: String, ruta: String = "") -> Array:
 		return _plantillas[clave]
 	var res: Array = []
 	var n: Node3D = _a_paleta(Pieza3D.visual_variante(id, ruta), id) if ruta != "" else _pieza(id, false)
+	if n == null and ruta == "":
+		# 13/12: una pieza que solo existe como variante no tiene «original»: quien la pide sin variante recibe la primera, y no es un fallo.
+		var variantes: Array = TablaVariantes.lista(id)
+		if not variantes.is_empty() and not variantes.has(""):
+			n = _a_paleta(Pieza3D.visual_variante(id, String(variantes[0])), id)
+			if n != null:
+				_avisos.erase("sin pieza " + id)
 	if n != null:
 		_mallas_de(n, Transform3D.IDENTITY, res)
 		n.free()
@@ -4709,6 +4818,8 @@ const BLOQUE_LOTE: float = S * 7.0
 ## Se conserva el punto de apoyo y se aplica también al lote de sombras.
 func _transformar_vista(id: String, mm: MultiMesh, indice: int, colocacion: Transform3D, local: Transform3D) -> void:
 	var original: Transform3D = colocacion * local
+	if indice == 0:
+		mm.set_meta("modelo_bosque", id)   # 17/12: la pintura del bosque reconoce cada lote por su modelo (Godot renombra los nodos repetidos)
 	var arcos: Array = _lotes.get("arco_ruina", [])
 	if _contacto_tex == null or not VERDES_COPA.has(id) or arcos.is_empty():
 		mm.set_instance_transform(indice, original)
@@ -5067,7 +5178,31 @@ func _enlosada(q: Vector2i) -> bool:
 
 
 func _muro_de_ruina(q: Vector2i) -> bool:
-	return _en_mapa(q) and _letra(q) == "#"
+	return _en_mapa(q) and _letra(q) == "#" and (estilo == "ruinas" or _en_muros_ruina(q))
+
+
+## 12/12/2026 (Pablo, la laxe del laberinto: «para los muros usa muros rectos de ruinas, que se siente más lógico si rebotan»): `; muros_ruina x0 y0 x1 y1` en el mapa.
+## Los `#` de ese rectángulo de casillas se visten con los muros del pack de ruinas (los mismos del estilo «ruinas») aunque el mapa sea un bosque: el árbol no dice «aquí rebota», el muro sí.
+## Solo cambia lo que se ve: la casilla sigue siendo pared entera. Sin el pack generado, se quedan como árboles.
+var _rect_muros_ruina: Array = []
+var _muros_ruina_leidos: bool = false
+
+
+func _en_muros_ruina(q: Vector2i) -> bool:
+	if not _muros_ruina_leidos:
+		_muros_ruina_leidos = true
+		var ruta: String = HorneadorNivel.ruta_mapa(nivel)
+		if ruta != "" and FileAccess.file_exists(ruta):
+			for linea in FileAccess.get_file_as_string(ruta).split("\n"):
+				var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
+				if t.size() >= 5 and t[0] == "muros_ruina":
+					var a := Vector2i(mini(int(t[1]), int(t[3])), mini(int(t[2]), int(t[4])))
+					var b := Vector2i(maxi(int(t[1]), int(t[3])), maxi(int(t[2]), int(t[4])))
+					_rect_muros_ruina.append(Rect2i(a, b - a + Vector2i.ONE))
+	for r in _rect_muros_ruina:
+		if (r as Rect2i).has_point(q):
+			return true
+	return false
 
 
 ## 25/11: adornos del pack en una casilla de suelo de las ruinas: escombros, piedras y cajas junto a los muros (no en las que tienen una pieza del mapa).
@@ -5246,18 +5381,30 @@ func _techos_del_mapa(lineas: PackedStringArray) -> void:
 		var lado: float = S / TECHO_SUB
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector4i(x0, y0, x1, y1))
+		# 17/12 (plan de capacidades F0, medido): antes era UNA loseta por instancia (436 536 en la cueva de Terra Fina) y costaba 15 ms de GPU
+		# en las salas con techo. Ahora cada tira de losetas seguidas de una fila es UNA caja estirada en X: la sombra es la misma loseta a loseta
+		# (los bordes de los boquetes siguen igual de irregulares) y las instancias bajan a unos pocos miles.
 		var xfs: Array = []
+		var i0: int = x0 * TECHO_SUB
+		var i1: int = (x1 + 1) * TECHO_SUB
 		for j in range(y0 * TECHO_SUB, (y1 + 1) * TECHO_SUB):
-			for i in range(x0 * TECHO_SUB, (x1 + 1) * TECHO_SUB):
-				var cx: float = (float(i) + 0.5) / TECHO_SUB       # en casillas: el centro de la casilla (x, y) es x + 0,5
-				var cz: float = (float(j) + 0.5) / TECHO_SUB
-				var hueco: bool = false
-				for b in boquetes:
-					if Vector2(cx - 0.5 - b.x, cz - 0.5 - b.y).length() < b.z + rng.randf_range(-0.16, 0.16):
-						hueco = true
-						break
+			var cz: float = (float(j) + 0.5) / TECHO_SUB
+			var tira: int = -1                                   # primera loseta de la tira abierta (-1 = ninguna)
+			for i in range(i0, i1 + 1):
+				var hueco: bool = i == i1                       # la columna de después del borde cierra la última tira
 				if not hueco:
-					xfs.append(Transform3D(Basis.IDENTITY, Vector3(cx * S, y_techo, cz * S)))
+					var cx: float = (float(i) + 0.5) / TECHO_SUB       # en casillas: el centro de la casilla (x, y) es x + 0,5
+					for b in boquetes:
+						if Vector2(cx - 0.5 - b.x, cz - 0.5 - b.y).length() < b.z + rng.randf_range(-0.16, 0.16):
+							hueco = true
+							break
+				if not hueco and tira < 0:
+					tira = i
+				elif hueco and tira >= 0:
+					var n_tira: int = i - tira
+					var centro_x: float = (float(tira) + float(n_tira) * 0.5) / TECHO_SUB
+					xfs.append(Transform3D(Basis.from_scale(Vector3(float(n_tira), 1.0, 1.0)), Vector3(centro_x * S, y_techo, cz * S)))
+					tira = -1
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		var caja := BoxMesh.new()
@@ -5421,7 +5568,7 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 
 ## true si la casilla `#` se ha vestido con muros del pack (si no, la maqueta le pone su árbol como en el bosque).
 func _paredes_ss(c: Vector2i) -> bool:
-	var piezas: Array = PAREDES_SS.muros(c, Callable(self, "_suelo_de_cueva"), Callable(self, "_muro_de_ruina"), ALTO, _contrafuerte_ss(c))
+	var piezas: Array = PAREDES_SS.muros(c, Callable(self, "_suelo_de_cueva"), Callable(self, "_muro_de_ruina"), ALTO, _contrafuerte_ss(c), _en_muros_ruina(c))      # 17/12: muros de rebote, lisos
 	for p in piezas:
 		_poner_escena(String(p[0]), c, p[1], true)
 	if not piezas.is_empty():
@@ -5452,6 +5599,11 @@ func _poner_escena(id: String, c: Vector2i, t: Transform3D, bloquea: bool) -> No
 		return null
 	if bloquea:
 		_bloqueadas[c] = true
+	return _instanciar_escena_pack(id, t)
+
+
+## La pieza de pack (`ss_` Stylescape, `lost_` Lost Cave) en `t`, con sus materiales del juego. La usan las letras (`_poner_escena`) y el nivel horneado (17/12).
+func _instanciar_escena_pack(id: String, t: Transform3D) -> Node3D:
 	var ruta: String = (PAREDES_SS.RUTA if id.begins_with("ss_") else PAREDES_LC.RUTA) + id + ".tscn"     # 25/11: ss_ = muros del pack Stylescape
 	if not ResourceLoader.exists(ruta):
 		return null
@@ -5521,6 +5673,8 @@ func _colocar_letras() -> void:
 			var c := Vector2i(x, y)
 			var l: String = _letra(c)
 			var h: int = _hash(x, y, 3)
+			if String(LETRAS_DEL_NIVEL.get(nivel, "")).contains(l):
+				continue            # 11/12: letra propia del nivel (la coloca su script de reglas), no la de la maqueta
 			_en_marcador = not "#~.,cUtxV".contains(l)      # pared, agua, suelos, arcos `U`, tienda, empalizada y estandarte son decorado; el resto (también los canales `-` `L`) sale de un marcador
 			if l in [".", "g", "R"] and _ruinas_ss():
 				_adornos_ss(c, l)            # 25/11: escombros, piedras y cajas del pack Stylescape (estilo «ruinas»)
@@ -5532,8 +5686,8 @@ func _colocar_letras() -> void:
 						_bloqueadas[c] = true      # en modo escena el borde sigue cerrado; el resto lo deciden las piezas del .tscn
 					if estilo == "cueva" and _lostcave():
 						_paredes_lostcave(c)
-					elif _ruinas_ss() and _paredes_ss(c):
-						pass                       # 25/11: muro fino del pack Stylescape (los `#` sin suelo al lado siguen abajo: árbol)
+					elif (_ruinas_ss() or (PAREDES_SS.disponible() and _en_muros_ruina(c))) and _paredes_ss(c):
+						pass                       # 25/11: muro fino del pack Stylescape (los `#` sin suelo al lado siguen abajo: árbol). 12/12: también los de un `; muros_ruina` en cualquier estilo
 					elif _interior():
 						pass                       # 2/12: ruinas de interior: la masa de muro es oscuridad (`_suelo_oscuro_interior`), no bosque
 					elif estilo == "cueva":
@@ -5567,7 +5721,7 @@ func _colocar_letras() -> void:
 					else:
 						_poner("tronco", c, ALTO, true)
 				"h":
-					_poner("setas", c, ALTO, false)
+					_planta_recogible("seta", "setas", c)
 				"r":
 					_bloqueadas[c] = true
 					if objetos_reactivos:
@@ -5625,9 +5779,32 @@ func _colocar_letras() -> void:
 						_reglas.registrar_losa(l, c)
 				"D":
 					_poner("dummy", c, ALTO, true, false, 0.0)
-				"s", "f", "q":
-					var planta: String = {"s": "seta_reactiva", "f": "flor_reactiva", "q": "raiz_reactiva"}[l]
-					_poner(planta, c, ALTO, true)
+				"Z":
+					if cofres_de_letra and ResourceLoader.exists("res://arte/piezas/cofre.tscn"):      # 13/12: ver `cofres_de_letra`
+						var cofre_z: Node3D = (load("res://arte/piezas/cofre.tscn") as PackedScene).instantiate() as Node3D
+						cofre_z.name = "cofre_letra_%d_%d" % [c.x, c.y]
+						cofre_z.position = _centro_celda(c, ALTO)
+						_props.add_child(cofre_z)
+						_sin_hierba[c] = true
+						_bloqueadas[c] = true
+				"s", "f":
+					_planta_recogible("seta" if l == "s" else "flor", "seta_reactiva" if l == "s" else "flor_reactiva", c)
+					_esporas(_centro_celda(c, ALTO + 0.5))
+				"q":
+					# 13/12 (Pablo: «mejoraría el asset… identidad tipo raíz de Giamonios (con savia carmesí)»): la raíz retorcida grande (`raiz_mundo`) en vez de la
+					# pequeña con cristales azules, de cara a la cámara, y vestida con las vetas y las gotas de savia (presentacion/raiz_giamonios.gd).
+					# Va como nodo propio (no por lotes: el lote no admite el overlay ni las gotas). Montando desde un .tscn de nivel, o sin la pieza, la raíz de siempre.
+					var raiz_q: Node3D = null if (_modo_escena or _modo_nivel) else _pieza("raiz_mundo", false)
+					if raiz_q != null:
+						raiz_q.name = "raiz_giamonios_%d_%d" % [c.x, c.y]
+						raiz_q.position = _centro_celda(c, ALTO - HUNDIR)
+						raiz_q.scale *= 1.45
+						_props.add_child(raiz_q)
+						_bloqueadas[c] = true
+						_sin_hierba[c] = true
+						preload("res://presentacion/raiz_giamonios.gd").vestir(raiz_q, 1.3)
+					else:
+						_poner("raiz_reactiva", c, ALTO, true)
 					_esporas(_centro_celda(c, ALTO + 0.5))
 				"A", "W":
 					var quien: Array = PJ_GOBLIN
@@ -5907,7 +6084,7 @@ func _instanciar_escena() -> void:
 			if MUROS_COLISION.has(id):
 				_celdas_muro[cp] = true
 		if decorado_por_lotes:
-			if _plantilla(id).is_empty():
+			if not _tiene_plantilla(id):
 				continue
 			if not _lotes.has(id):
 				_lotes[id] = []
@@ -6333,9 +6510,15 @@ func _instanciar_nivel() -> void:
 				# la fuente de solidez como bloqueo de casilla (`_activar_solidez_por_nodos`). Si se mueve la pieza en el editor, bloquea donde quede.
 				_bloqueadas[_celda_de(p)] = true
 			else:
-				_avisos.append("pieza %s bloquea pero no tiene `cuerpo`" % pz.name)
+				# 17/12/2026 (Bosque 01 horneado para el ajuste fino): los árboles y rocas de Pure Nature (`pn_*`) bloquean pero su escena no trae `cuerpo`.
+				# Antes solo se avisaba y en el horneado se atravesaban; ahora bloquean su casilla, IGUAL que con las letras (`_poner`: `_bloqueadas[c]`),
+				# que es lo que se jugó. Si se mueven en el editor, bloquean donde queden.
+				_bloqueadas[_celda_de(p)] = true
+		if (id.begins_with("ss_") or id.begins_with("lost_")) and _instanciar_escena_pack(id, t) != null:
+			colocadas += 1      # 17/12: las piezas de pack (`; ss`, vestido de ruinas) se montan como con las letras (`_poner_escena`): mismo material, musgo y transparencia
+			continue
 		if decorado_por_lotes:
-			if _plantilla(id).is_empty():
+			if not _tiene_plantilla(id):
 				continue
 			if not _lotes.has(id):
 				_lotes[id] = []
@@ -7009,7 +7192,7 @@ func _adorno_borde(c: Vector2i, ocupado: Dictionary) -> void:
 	if not _lejos_de_no_hierba(p, c) or _cerca_de_algo(p, ocupado):
 		return
 	var real: String = _id_real(_del_papel_en("adorno_borde", rng.randi(), c))      # 26/11: la lista de flores y matas bajas sale de la tabla (papel `adorno_borde`)
-	if real == "" or _plantilla(real).is_empty():
+	if real == "" or not _tiene_plantilla(real):
 		return
 	var esc_r: Vector2 = ADORNOS["borde_escala"]
 	var esc: float = rng.randf_range(esc_r.x, esc_r.y)
@@ -7080,7 +7263,7 @@ func _grupo_adornos(c: Vector2i, ocupado: Dictionary) -> void:
 			else:
 				esc = rng.randf_range(0.65, 1.15) if i == 0 else rng.randf_range(0.5, 0.85)
 		var real: String = _id_real(id)
-		if _plantilla(real).is_empty():
+		if not _tiene_plantilla(real):
 			continue
 		if not _lotes.has(real):
 			_lotes[real] = []
@@ -7221,10 +7404,15 @@ func marcar_pisado(c: Vector2i, cantidad: float, radio: int = 0) -> void:
 	_pisado_sucio = true
 
 
+## 16/12: todo hechizo que llega al suelo (proyectil, flecha, toque o forma), antes de aplicarlo. Lo escucha el acabado de bosque (V15).
+signal impacto_suelo(elemento: String, punto: Vector3)
+
+
 ## Qué deja cada hechizo en el suelo, según el tipo de casilla. Un impacto toca UNA casilla (radio 0 como en el 2D).
 func _al_impactar(elemento: String, punto: Vector3) -> void:
 	if _precalentando:
 		return
+	impacto_suelo.emit(elemento, punto)
 	_golpear_objetos(elemento, punto)
 	var c: Vector2i = _celda_de(punto)
 	if not _en_mapa(c):
@@ -7941,6 +8129,13 @@ const CARTO_CADA: float = 0.25
 var _t_carto: float = 0.0
 func _ruinas_mapa_y_camara() -> void:
 	Cartografia.libre = _interior()
+	# 16/12/2026 (ruta de la demo): el bosque del encargo de Marimanta (Cartografia.NIVEL_ENCARGO) lleva su nodo, montado aquí y no en la escena para
+	# que no se pierda si el generador rehace la escena del nivel.
+	if nivel == Cartografia.NIVEL_ENCARGO and get_node_or_null("EncargoMarimanta") == null:
+		var encargo := Node.new()
+		encargo.name = "EncargoMarimanta"
+		encargo.set_script(load("res://escenas/encargo_marimanta_bosque.gd"))
+		add_child(encargo)
 	if not _interior():
 		return
 	camara_por_sala = false
@@ -8166,7 +8361,10 @@ func _process(delta: float) -> void:
 		# Tiempo REAL (no suma de deltas): si el equipo va lento o compila shaders a tirones, el velo no se eterniza.
 		_f_velo += 1
 		_t_velo = float(Time.get_ticks_msec() - _ms_velo) / 1000.0
-		if _f_velo > 10 and (_t_velo >= PRECALENTAR or _ya_precalentado):
+		# 16/12: y que el acabado de bosque haya terminado (lo calcula un hilo; en un mapa grande tarda más que el velo), para que
+		# el bosque no cambie de aspecto delante del jugador. Tope de 20 s por si no terminara.
+		var acabado_hecho: bool = _acabado_bosque == null or _acabado_bosque.hecho or _t_velo > 20.0
+		if _f_velo > 10 and (_t_velo >= PRECALENTAR or _ya_precalentado) and acabado_hecho:
 			_velo.queue_free()
 			_velo = null
 			_fx.limpiar_restos()      # 7/12: sin esto los cristales de hielo del precalentado se veían en el punto de aparición
@@ -8719,7 +8917,13 @@ func _montar_canal() -> void:
 	var dir := Vector2i(roundi(avance.x), roundi(avance.z))
 	var inicio: Vector2i = tinaja.celda + dir
 	if not _es_canal(inicio):
-		_avisos.append("tinaja en %s: no hay canal (`-` o `L`) en la casilla de delante %s" % [tinaja.celda, inicio])
+		# 13/12: solo es un fallo si la tinaja TIENE un canal de ruinas pegado y mira hacia otro lado. Sin ninguno al lado, el nivel no usa
+		# este canal: su cauce «c» lo abre una regla del puzle (`; pieza … tinaja … canal=<casillas>`), y avisar aquí era una falsa alarma.
+		var pegado: bool = false
+		for v: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			pegado = pegado or _es_canal(tinaja.celda + v)
+		if pegado:
+			_avisos.append("tinaja en %s: tiene un canal (`-` o `L`) al lado, pero no en la casilla de delante %s (hacia donde vierte)" % [tinaja.celda, inicio])
 		return
 	var orden: Array = [inicio]
 	var visto: Dictionary = {inicio: true}

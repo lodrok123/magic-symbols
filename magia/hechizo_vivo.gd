@@ -88,7 +88,10 @@ const EMPUJE_MURO_K: float = 0.5
 const COLA_SOLIDEZ_S: float = 0.3
 ## 6/11 (bloque B7, fuego amigo suave; Magicka): las zonas vivas de TU hechizo (la llama que deja el fuego, la descarga de tu rayo sobre el agua que pisas) también te dañan. Fallo que evita: poner
 ## una barrera de fuego o un rayo sobre el agua no tenía riesgo ninguno, así que dónde la ponías daba igual. `static var` y no `const` para que las pruebas que no lo quieran lo apaguen.
-static var FUEGO_AMIGO: bool = true
+## 17/12/2026 (Pablo: «quita el fuego amigo para evitar daños indeseados», con el muro de fuego ya a la altura de la mano): APAGADO. Tus hechizos no te dañan.
+static var FUEGO_AMIGO: bool = false
+## 17/12/2026 (Pablo: «rebote suma alcance, es como si volviera a lanzarse»): cada rebote devuelve al proyectil su alcance entero (aquí y en `Lanzador3D.trazar`).
+static var REBOTE_RENUEVA_ALCANCE: bool = true
 const INTERVALO_LATIDO: float = 0.6      ## 6/11 (C2): s por mitad del latido de una barrera `late` cuando el hechizo no fija `intervalo` (0,25 s por defecto latiria demasiado rapido para verse)
 const DANO_PROPIO_POR_TIC: float = 2.0    ## lo que te quita cada pulso de la zona (el mismo `intervalo` que a los enemigos); pasa por tu defensa y tu invulnerabilidad (`Jugador3D.dano_ambiental`)
 const GRACIA_PROPIA_S: float = 0.6         ## s tras lanzar sin daño propio: el hechizo sale de TU casilla y sin esto te quemarías al nacer
@@ -190,8 +193,26 @@ var _sitio_golpe: Vector3 = Vector3.INF         ## dónde estaba lo que lo paró
 var _bebido: bool = false                        ## 7/12/2026: lo que lo paró de un golpe se bebe su materia (el embudo y el agua): no deja nada en el suelo
 var _contacto_celdas: Array = []                 ## 29/10: las casillas que tocó al pararse (pared, barrera, objeto, enemigo o suelo): de ahí sale su momento «final» (el pulso ᚱ); vacío = no tocó nada
 var _contado: bool = false
+## ---- 13/12/2026 · ÚLTIMO TRAMO (Pablo: «que el punto de colisión sea lógico con lo que se esperaría») ----
+## La solidez de los hechizos es de CASILLA (2,3 u) y casi ningún objeto llena la suya: el proyectil se paraba en el borde de la casilla y el impacto saltaba en el aire, de 0,45 a 1,06 u antes
+## del modelo (medido con `herramientas/medir_impacto_hechizos.gd`). Ahora, si la casilla que lo para tiene una forma conocida (`Terreno3D.es_parcial(c, true)`: el contorno del objeto, el casco
+## de la pieza, el muro fino de las ruinas), sigue volando DENTRO de ella hasta tocar esa forma y ahí acaba. Es solo un retraso de lo de siempre: golpea a lo mismo (los golpes que habría dado al
+## llegar al borde se aplazan, `_aplazados`), deja su materia y lanza sus finales desde el mismo sitio (`_sitio_logico`, el borde) y nunca sale de la casilla que lo paró. No lo hace lo que rebota
+## ni lo que vuelve (`_afinable`). Lo que cambia es dónde se ve y cuándo: `terminado` y el impacto salen en la superficie del modelo.
+const AFINAR_IMPACTO: bool = true           ## false = como antes (el proyectil acaba en el borde de la casilla)
+const MARGEN_FORMA_U: float = 0.25          ## el margen con que `Terreno3D.choca_huella` da por tocada una forma (el radio del cuerpo de la jugadora): un proyectil más gordo para antes
+const SIN_TRAMO: Vector2i = Vector2i(-9999, -9999)
+var _tramo_celda: Vector2i = SIN_TRAMO      ## la casilla sólida dentro de la que vuela su último tramo (SIN_TRAMO = no está en él)
+var _tramo_celdas: Array = []               ## las casillas contra las que paró (lo que recibe `_parar_en_muro` al llegar)
+var _tramo_desde: Vector3 = Vector3.ZERO    ## dónde estaba al entrar (el borde: donde acababa antes)
+var _tramo_dir: Vector3 = Vector3.RIGHT     ## hacia dónde iba al entrar
+var _tramo_suelo: float = 0.0               ## el suelo de la casilla desde la que entró (no baja de ahí)
+var _parando: bool = false                  ## dentro de `_parar_en_muro`: los golpes ya no se aplazan
+var _tramo_mirado: bool = false            ## ya pasó junto al centro sin tocar y miró si tocará más adelante
+var _aplazados: Dictionary = {}             ## instance_id -> objeto: los golpes que habría dado antes de entrar; se dan al llegar (o al acabar por otra causa)
+var _sitio_logico: Vector3 = Vector3.INF    ## el sitio del que salen la materia y los finales cuando hubo último tramo (INF = `p`, como siempre)
 
-var lanz: Lanzador3D = null                ## quien lo conjuró: presta trazar, golpear, marcar suelo, construir tierra y los registros
+var lanz: Lanzador3D = null               ## quien lo conjuró: presta trazar, golpear, marcar suelo, construir tierra y los registros
 var h: Hechizo = null                      ## la definición (no se toca)
 var g: Dictionary = {}                     ## su geometría en el formato de siempre (Hechizo.geo())
 var data: RuneData = null                  ## lo que ven los estados y los reactivos (Combate3D y Reactivo3D aún leen un RuneData: HC3)
@@ -388,7 +409,7 @@ static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir:
 			if v.activo and v.prevision["fin"] == Vector3.INF:
 				v.prevision["fin"] = v.p                                # volvía (`retorna`) o no acabó: se queda donde llegó la ida
 				v.prevision["causa"] = "retorna" if v.volviendo else "tiempo"
-			if v.prevision["fin"] != Vector3.INF and camino[camino.size() - 1] != v.prevision["fin"]:
+			if v.prevision["fin"] != Vector3.INF and camino[camino.size() - 1] != v.prevision["fin"] and v._sitio_logico == Vector3.INF:      # 13/12/2026: con último tramo el camino ya acaba en el modelo (el `fin` lógico queda atrás, en el borde)
 				camino.append(v.prevision["fin"])
 			(res["caminos"] as Array).append(camino)
 		elif hechizo.haz:
@@ -672,14 +693,19 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var suelo: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else origen.y
 	var d3 := Vector3(d2.x, 0.0, d2.y)
 	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * HAZ_BOCA_U                # de donde sale: la altura de la mano de una flecha, un poco por delante
-	var punta := Vector3(fin2.x, suelo + HAZ_PUNTA_Y_U, fin2.y)                                                          # y acaba a ras del suelo, como el lanzallamas de siempre
+	# 13/12/2026 (solo el dibujo): si el haz se paró contra la casilla de un objeto de forma conocida, se VE llegar hasta su modelo (el recorrido, las casillas y los golpes no cambian).
+	var fin_vis: Vector2 = fin2
+	if AFINAR_IMPACTO and cortes.is_empty() and not topes.is_empty() and (topes.back() as Vector2).distance_to(fin2) < 0.01:
+		fin_vis = _haz_fin_visual(fin2, d2)
+		topes[topes.size() - 1] = fin_vis
+	var punta := Vector3(fin_vis.x, suelo + HAZ_PUNTA_Y_U, fin_vis.y)                                                    # y acaba a ras del suelo, como el lanzallamas de siempre
 	var vida_vfx: float = float(_haz_estado["vida"]) if paso_sostenido else Hechizo.HAZ_DURA_S + h.permanencia       # 10/12: un paso intermedio del haz sostenido se ve poco (el siguiente lo sustituye)
 	if seco:
 		prevision["haz"] = PackedVector3Array([mano, punta])       # 28/10 (apuntado): por dónde va el haz, para dibujarlo; no cambia lo que hace
 	var volumen: Dictionary = {"x": g["x"], "y": g["y"], "z": g["z"], "celdas": celdas, "niveles": 1, "persiste": 0.0, "suelo": suelo,
 		"eventos": [{"t": 0.0, "pos": o2, "dir": d2}], "t_caida": 0.0, "viaja": false, "velocidad": 0.0, "permanencia": h.permanencia, "vida_total": vida_vfx,
 		"elevacion": h.elevacion, "separacion": h.separacion, "dispersion": h.dispersion, "gravedad": h.gravedad,
-		"haz": {"desde": mano, "hasta": punta, "ancho": Hechizo.HAZ_ANCHO * cas, "alcance": h.alcance_haz, "largo": largo,
+		"haz": {"desde": mano, "hasta": punta, "ancho": Hechizo.HAZ_ANCHO * cas, "alcance": h.alcance_haz, "largo": o2.distance_to(fin_vis),
 			"choques": _haz_choques(topes, golpes_total, o2, d2, mano.y, cortes)}}
 	if not seco:
 		if not paso_sostenido:
@@ -920,6 +946,36 @@ func _estallar(dir: Vector3) -> void:
 	estallidos += 1
 	eventos_vistos.append("estallido")
 	_danar_area(h.radio_estallido, h.dano, _centro_volumen, dir)
+
+
+## SOLO PARA EL VFX (13/12/2026): hasta dónde se VE el haz que se paró en `fin` (el borde de una casilla sólida) yendo hacia `d`. Si esa casilla es la de un objeto de forma conocida, el punto
+## donde la recta toca su modelo; si no lo toca, el más cercano al centro de la casilla; en cualquier otro caso, `fin`.
+func _haz_fin_visual(fin: Vector2, d: Vector2) -> Vector2:
+	var cas: float = Terreno3D.casilla
+	var aqui: Vector2i = Terreno3D.celda_de(Vector3(fin.x, 0.0, fin.y))
+	var c: Vector2i = aqui
+	var s0: float = 0.0
+	while c == aqui and s0 < cas * 0.4:
+		s0 += 0.05
+		c = Terreno3D.celda_de(Vector3(fin.x + d.x * s0, 0.0, fin.y + d.y * s0))
+	if c == aqui or not Terreno3D.en_mapa(c) or not Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c) or not Terreno3D.es_parcial(c, true):
+		return fin
+	var centro: Vector3 = Terreno3D.centro_de(c, 0.0)
+	var mejor: Vector2 = fin
+	var mejor_d: float = INF
+	var s: float = s0
+	while s < cas * 1.6:
+		var q: Vector2 = fin + d * s
+		if Terreno3D.celda_de(Vector3(q.x, 0.0, q.y)) != c:
+			break
+		if Terreno3D.choca_huella(c, Vector3(q.x, 0.0, q.y)):
+			return q
+		var dc: float = q.distance_to(Vector2(centro.x, centro.z))
+		if dc < mejor_d:
+			mejor_d = dc
+			mejor = q
+		s += 0.05
+	return mejor
 
 
 ## SOLO PARA EL VFX (9/11, haz de fuego: «el fuego envuelve lo que golpea»): los puntos donde el haz CHOCA, a la altura de la mano. `topes` = donde se paró contra una casilla sólida o una barrera
@@ -2336,6 +2392,9 @@ func paso(dt: float) -> void:
 		return
 	if is_inside_tree():
 		global_position = p
+	if _tramo_celda != SIN_TRAMO:
+		_rastro()                                      # 13/12/2026: en el último tramo solo vuela hasta el modelo; cruces, golpes y alcance ya se decidieron en el borde
+		return
 	# 3 bis (B5): al ENTRAR en una casilla con una zona viva de otro hechizo, el proyectil puede transformarse (CRUCES). Antes de los golpes: un proyectil apagado no golpea.
 	_cruzar_zonas()
 	if not activo:
@@ -2397,6 +2456,8 @@ func _avanzar(dt: float) -> bool:
 			_contacto_celdas = [c_esc]
 			_terminar_o_volver("muro")
 			return false
+		if _tramo_celda != SIN_TRAMO:
+			return _seguir_tramo(nuevo)
 		var sol_x: bool = Lanzador3D.celda_solida(Lanzador3D.celda_de(Vector3(nuevo.x, p.y, p.z)), 0)
 		var sol_z: bool = Lanzador3D.celda_solida(Lanzador3D.celda_de(Vector3(p.x, p.y, nuevo.z)), 0)
 		var sol_n: bool = Lanzador3D.celda_solida(Lanzador3D.celda_de(nuevo), 0)
@@ -2410,15 +2471,23 @@ func _avanzar(dt: float) -> bool:
 				return true
 			# Un reactivo (pulsador, brasero, tótem…) o un enemigo en la casilla SÓLIDA contra la que choca también recibe el golpe: su casilla bloquea, así que el
 			# proyectil nunca llegaría a su radio. Es lo que hacía la flecha de siempre (tocaba lo que había en la casilla donde paraba).
-			_golpear_celdas([Lanzador3D.celda_de(Vector3(nuevo.x, p.y, p.z)) if sol_x else Vector2i(-9999, -9999),
-				Lanzador3D.celda_de(Vector3(p.x, p.y, nuevo.z)) if sol_z else Vector2i(-9999, -9999),
-				Lanzador3D.celda_de(nuevo) if sol_n else Vector2i(-9999, -9999)])
-			_golpes_areas(p, p + v.normalized() * Terreno3D.casilla * 1.05)         # lo que hay DENTRO de la casilla sólida (un pulsador, una antorcha…)
-			_contacto_celdas = []
+			var solidas: Array = []
 			for cs in [[sol_x, Vector3(nuevo.x, p.y, p.z)], [sol_z, Vector3(p.x, p.y, nuevo.z)], [sol_n, nuevo]]:
-				if bool(cs[0]) and not _contacto_celdas.has(Lanzador3D.celda_de(cs[1] as Vector3)):
-					_contacto_celdas.append(Lanzador3D.celda_de(cs[1] as Vector3))
-			_terminar_o_volver("muro")
+				if bool(cs[0]) and not solidas.has(Lanzador3D.celda_de(cs[1] as Vector3)):
+					solidas.append(Lanzador3D.celda_de(cs[1] as Vector3))
+			# 13/12/2026: si lo para UNA casilla cuya forma se conoce, no acaba en su borde: entra y vuela hasta tocar el modelo (`_seguir_tramo`).
+			var c_n: Vector2i = Lanzador3D.celda_de(nuevo)
+			if sol_n and solidas.size() == 1 and _afinable(c_n):
+				_tramo_celda = c_n
+				_tramo_celdas = solidas
+				_tramo_desde = p
+				_tramo_dir = v.normalized()
+				_tramo_mirado = false
+				_sitio_logico = p
+				var c_de: Vector2i = Lanzador3D.celda_de(p)
+				_tramo_suelo = Lanzador3D.y_pies(c_de) if Lanzador3D.en_mapa(c_de) else p.y - 1.0
+				return _seguir_tramo(nuevo)
+			_parar_en_muro(solidas, p, v.normalized())
 			return false
 		var c: Vector2i = Lanzador3D.celda_de(nuevo)
 		var suelo_destino := Lanzador3D.y_pies(c) if Lanzador3D.en_mapa(c) else nuevo.y - 1.0
@@ -2444,6 +2513,132 @@ func _avanzar(dt: float) -> bool:
 	return true
 
 
+## Lo de siempre al chocar con casillas sólidas: golpea a los reactivos y enemigos de esas casillas y a lo que hay dentro, y acaba («muro»). `desde` y `dir` son el punto y el rumbo con que
+## llegó al BORDE (con último tramo, los de la entrada: lo que recibe el golpe no cambia).
+func _parar_en_muro(celdas: Array, desde: Vector3, dir: Vector3) -> void:
+	_dar_aplazados()
+	if not activo:
+		return
+	_parando = true                                    # ya está parando: lo que toque ahora se golpea, no se aplaza
+	_golpear_celdas(celdas)
+	_golpes_areas(desde, desde + dir * Terreno3D.casilla * 1.05)         # lo que hay DENTRO de la casilla sólida (un pulsador, una antorcha…)
+	_contacto_celdas = celdas.duplicate()
+	_terminar_o_volver("muro")
+
+
+## 13/12/2026 · ¿Puede este proyectil volar su último tramo dentro de la casilla sólida `c`? Solo si lo que la cierra es un objeto de forma conocida (no un bloque de tierra, una cornisa ni un
+## hielo gordo: esos llenan la casilla) y el proyectil ni rebota ni vuelve (esos giran en el borde, como siempre).
+func _afinable(c: Vector2i) -> bool:
+	if not AFINAR_IMPACTO or h.retorna or volviendo or rebotes_usados < h.rebotes or Terreno3D.fuente == null:
+		return false
+	return Terreno3D.bloqueada(c) and Terreno3D.altura_en(c) < 1 and not Terreno3D.cubre_hielo(c) and Terreno3D.es_parcial(c, true)
+
+
+## ¿Toca el proyectil, con su centro en `q`, la forma de lo que ocupa la casilla `c`?
+func _toca_modelo(c: Vector2i, q: Vector3) -> bool:
+	var d := Vector3(v.x, 0.0, v.z)
+	if d.length() > 0.001:
+		q += d.normalized() * maxf(_radio_u - MARGEN_FORMA_U, 0.0)
+	return Terreno3D.choca_huella(c, q)
+
+
+## Un paso del último tramo. Acaba (devuelve false) al tocar el modelo, al ir a salir de la casilla, al llegar al suelo o, si su recta no toca el modelo, al pasar junto al centro de la casilla.
+func _seguir_tramo(nuevo: Vector3) -> bool:
+	var c: Vector2i = _tramo_celda
+	var llega: bool = false
+	if Lanzador3D.celda_de(nuevo) != c or nuevo.y < _tramo_suelo + 0.05:
+		llega = true                                   # nunca sale de la casilla que lo paró ni se hunde en el suelo: acaba donde está
+	elif _toca_modelo(c, nuevo):
+		var a: Vector3 = p
+		var b: Vector3 = nuevo
+		for _i in range(3):                            # afina el punto de contacto dentro del paso (un paso rápido mide 0,3 u)
+			var m: Vector3 = a.lerp(b, 0.5)
+			if _toca_modelo(c, m):
+				b = m
+			else:
+				a = m
+		nuevo = b
+		llega = true
+	elif not _tramo_mirado:
+		var centro: Vector3 = Terreno3D.centro_de(c, 0.0)
+		if Vector2(centro.x - nuevo.x, centro.z - nuevo.z).dot(Vector2(v.x, v.z)) <= 0.0:
+			_tramo_mirado = true                       # ya se aleja del centro sin haber tocado: si su recta no toca el modelo más adelante, acaba aquí, junto a él
+			llega = not _tocara(c, nuevo)
+	if not llega or Lanzador3D.celda_de(nuevo) == c:
+		recorrido += Vector2(nuevo.x - p.x, nuevo.z - p.z).length()
+		p = nuevo
+	if not llega:
+		return true
+	if is_inside_tree():
+		global_position = p
+	_tramo_celda = SIN_TRAMO
+	_parar_en_muro(_tramo_celdas, _tramo_desde, _tramo_dir)
+	return false
+
+
+## ¿Toca el modelo de `c` la recta del proyectil desde `desde` antes de salir de la casilla?
+func _tocara(c: Vector2i, desde: Vector3) -> bool:
+	var d := Vector3(v.x, 0.0, v.z)
+	if d.length() < 0.001:
+		return false
+	d = d.normalized()
+	var s: float = 0.1
+	while s < Terreno3D.casilla * 1.5:
+		var q: Vector3 = desde + d * s
+		if Lanzador3D.celda_de(q) != c:
+			return false
+		if _toca_modelo(c, q):
+			return true
+		s += 0.1
+	return false
+
+
+## 13/12/2026 · ¿Se aplaza el golpe a `obj`? Sí cuando es un objeto (no un enemigo) de una casilla sólida de forma conocida a la que el proyectil está a punto de entrar: su área asoma de la
+## casilla y el golpe saltaría antes de tocar el modelo. Queda anotado y se da al llegar (`_dar_aplazados`).
+func _aplazar(obj: Node) -> bool:
+	if _parando or not (obj is Node3D) or obj is Combate3D or _tramo_celda != SIN_TRAMO:
+		return false
+	var c: Vector2i = Lanzador3D.celda_de((obj as Node3D).global_position)
+	var aqui: Vector2i = Lanzador3D.celda_de(p)
+	if c == aqui or not Lanzador3D.en_mapa(c) or not Lanzador3D.celda_solida(c, 0) or not _afinable(c):
+		return false
+	var d := Vector3(v.x, 0.0, v.z)
+	if d.length() < 0.001:
+		return false
+	d = d.normalized()
+	for k in range(1, 13):                             # ¿es `c` la primera casilla en la que va a entrar?
+		var q: Vector2i = Lanzador3D.celda_de(p + d * (float(k) * 0.1 * Terreno3D.casilla))
+		if q != aqui:
+			if q != c:
+				return false
+			_aplazados[obj.get_instance_id()] = obj
+			return true
+	return false
+
+
+## Da los golpes aplazados, como los habría dado al llegar al borde: uno por objeto, y si pasa de `perfora` acaba de «golpe» en el sitio del objeto.
+func _dar_aplazados() -> void:
+	if _aplazados.is_empty():
+		return
+	var lista: Array = _aplazados.values()
+	_aplazados = {}
+	for obj in lista:
+		if not activo:
+			return
+		if not is_instance_valid(obj) or golpeados.has((obj as Object).get_instance_id()) or not (obj as Object).has_method("on_spell_hit") or fuera_de_juego(obj):
+			continue
+		golpeados[(obj as Object).get_instance_id()] = true
+		golpes_dados += 1
+		_golpear(obj as Node, v.normalized(), (obj as Node3D).global_position, p)
+		if not volviendo and golpes_dados > h.perfora:
+			_sitio_golpe = (obj as Node3D).global_position
+			_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
+			_bebido = _lo_bebe(obj)
+			_terminar_o_volver("golpe")
+			return
+		_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
+
+
 ## Los objetos que no están en los grupos (pulsadores, antorchas, barriles, compuertas, tótems…) son Area3D en la capa reactiva: se encuentran con un rayo del tramo
 ## recorrido, como hacía `trazar`. Un objeto activable detiene el proyectil (más allá de `perfora`); una barrera que bloquea proyectiles también.
 func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
@@ -2467,6 +2662,8 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 			return
 		if not obj.has_method("on_spell_hit") or fuera_de_juego(obj):
 			continue
+		if _aplazar(obj):
+			continue                                   # 13/12/2026: su área asoma de la casilla en la que va a entrar: el golpe se da al tocar el modelo
 		golpeados[obj.get_instance_id()] = true
 		golpes_dados += 1
 		_golpear(obj, v.normalized(), (obj as Node3D).global_position, p)
@@ -2497,6 +2694,9 @@ func _golpear_celdas(celdas: Array) -> void:
 func _rebotar() -> void:
 	_sonar_impacto_vuelo("golpe")
 	rebotes_usados += 1
+	if REBOTE_RENUEVA_ALCANCE:
+		# 17/12/2026 (Pablo: «rebote suma alcance, es como si volviera a lanzarse»): desde el rebote vuelve a tener su alcance entero (también en la previsión).
+		_max_recorrido = recorrido + (h.distancia_max if h.distancia_max > 0.0 else Hechizo.LIM_DISTANCIA) * Terreno3D.casilla
 	if seco:
 		prevision["rebotes"] = int(prevision.get("rebotes", 0)) + 1
 		return                                         # `al_rebotar` son acciones (hijos, sonidos): en seco no
@@ -2662,6 +2862,8 @@ func _golpes_del_paso() -> void:
 				plano.y = 0.0
 				if plano.length() > _radio_u + RADIO_ENEMIGO_U or absf(c.y - p.y) > _radio_u + VENTANA_Y_U:
 					continue
+				if _aplazar(obj):
+					continue                               # 13/12/2026: igual que en `_golpes_areas`
 				golpeados[(obj as Object).get_instance_id()] = true
 				golpes_dados += 1
 				_golpear(obj, v.normalized(), (obj as Node3D).global_position, p)
@@ -2753,9 +2955,15 @@ func _sonar_impacto_vuelo(causa: String, en: Vector3 = Vector3.INF) -> void:
 func _terminar(causa: String) -> void:
 	if not activo:
 		return
+	if not _aplazados.is_empty():
+		_dar_aplazados()                               # 13/12/2026: acaba por otra causa antes de entrar en la casilla del objeto: el golpe aplazado se da ahora (puede acabarlo de «golpe»)
+		if not activo:
+			return
 	activo = false
 	_parar_sonido_vuelo()
 	motivo_fin = causa
+	# 13/12/2026: con último tramo, `p` es donde se VE el impacto (la superficie del modelo) y `p_log` el sitio de siempre (el borde de la casilla), del que salen la materia y los finales.
+	var p_log: Vector3 = _sitio_logico if _sitio_logico != Vector3.INF else p
 	var dir_fin: Vector3 = v.normalized() if v.length() > 0.001 else Vector3.RIGHT
 	if causa == "cruce":
 		# B5: el proyectil se gastó en el cruce con la zona de otro hechizo (vapor, descarga): no aplica su materia donde está ni salta ningún final (ni el hijo de «al impactar»: no impactó).
@@ -2776,7 +2984,7 @@ func _terminar(causa: String) -> void:
 	var celdas_final: Array = []
 	if causa != "retorno":
 		# el sitio del impacto es donde se para; si lo paró un golpe, donde está lo golpeado (un goblin en el agua se hiela con su casilla, no la de antes)
-		var sitio: Vector3 = _sitio_golpe if (causa == "golpe" and _sitio_golpe != Vector3.INF) else p
+		var sitio: Vector3 = _sitio_golpe if (causa == "golpe" and _sitio_golpe != Vector3.INF) else p_log
 		if not (causa == "golpe" and _bebido):
 			_aplicar_materia_en_el_sitio(sitio, dir_fin)    # 7/12/2026 (Pablo): lo que se bebe la materia (el embudo, el agua) no la deja en el suelo de alrededor
 		if seco:
@@ -2786,7 +2994,7 @@ func _terminar(causa: String) -> void:
 		# MOMENTO «final» (ᚱ + flecha = el pulso sale donde choca, sin caso especial). 29/10 (Pablo): si se paró CONTRA algo (pared, barrera, objeto, enemigo, suelo), sale
 		# de la SUPERFICIE DE CONTACTO (la casilla tocada más la de delante, donde está), no de todo el volumen; así entra en la veta o el agua que ha tocado. Si llegó a su alcance sin tocar nada, del volumen.
 		celdas_final = celdas_de_contacto(sitio, dir_fin)
-	_disparar_final("al_impactar" if causa == "golpe" else "al_detenerse", causa, p, dir_fin, celdas_final)
+	_disparar_final("al_impactar" if causa == "golpe" else "al_detenerse", causa, p_log, dir_fin, celdas_final)
 	var expirar: Callable = func() -> void:
 		quedandose = false
 	# §0.3: donde se para (llega, choca o golpea) se queda `permanencia` s y luego desaparece; sin permanencia, desaparece ya. La vuelta de un `retorna` no se queda.
@@ -2803,6 +3011,8 @@ func _normal_de_fin(causa: String, dir_fin: Vector3) -> Vector3:
 	if causa == "suelo":
 		return Vector3.UP
 	if causa == "muro":
+		if _sitio_logico != Vector3.INF and Vector2(dir_fin.x, dir_fin.z).length() > 0.001:
+			return Vector3(-dir_fin.x, 0.0, -dir_fin.z).normalized()      # 13/12/2026: paró contra el modelo de un objeto (no contra la cara recta de una casilla): de cara a quien lo lanzó
 		return Vector3(-signf(dir_fin.x), 0.0, 0.0) if absf(dir_fin.x) >= absf(dir_fin.z) else Vector3(0.0, 0.0, -signf(dir_fin.z))
 	return -dir_fin
 

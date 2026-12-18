@@ -2514,7 +2514,14 @@ const JEFES: Dictionary = {
 ## Mínimo general (por defecto) de una sala de jefe; cada jefe de `JEFES` fija el suyo en `lado_min` (10/12).
 const JEFE_LADO_MIN: Vector2i = Vector2i(6, 6)
 const JEFE_BOCAS_MAX: int = 6
-const JEFE_DA: String = "oro:150+pocion_grande:2+fragmento_savia:1"
+## 17/12 (Pablo, playtest de Terra Fina: «el fragmento de savia cuando derrotas al elemental tiene que aparecer en el botín, no el oro»): la savia va PRIMERO,
+## porque la ceremonia del cofre presenta lo primero que da.
+const JEFE_DA: String = "fragmento_savia:1+oro:150+pocion_grande:2"
+## 17/12/2026 (Pablo, kit del Bosque 01: «empezar en la cueva con 2 huecos y el elemental da otro hueco más»): un nivel puede cambiar el botín del jefe con el
+## parámetro `jefe_da` (la Cueva de Terra Fina prototipo añade el `engarce_glifo`). Sin él, JEFE_DA.
+func jefe_da() -> String:
+	var propio: String = String(p.get("jefe_da", "")).strip_edges()
+	return propio if propio != "" else JEFE_DA
 
 
 func _poner_jefes(vivas: Array, dmax: int, nv: String) -> void:
@@ -2591,7 +2598,7 @@ func _jefe_en(s: Dictionary, cid: String, n: int, nv: String) -> bool:
 		return false
 	_ocupar(cc, true)
 	_objeto(cc, "cofre_legendario", pre + "_cofre")
-	lineas.append("; pieza %s_cofre cofre %d %d modelo=legendario aparece_si=flag.%s abierto=%s.%s.cofre da=%s" % [pre, cc.x, cc.y, flag, nv, pre, JEFE_DA])
+	lineas.append("; pieza %s_cofre cofre %d %d modelo=legendario aparece_si=flag.%s abierto=%s.%s.cofre da=%s" % [pre, cc.x, cc.y, flag, nv, pre, jefe_da()])
 	# El jefe (y su escolta).
 	if cid == "jefe_elemental":
 		letras[cj] = "G"
@@ -2968,7 +2975,15 @@ func _poblar() -> void:
 		if String(nd_ini["a"]) != "":
 			destinos.append(String(nd_ini["a"]))
 			llegadas.append(String(nd_ini["llegada"]))
-	if destinos.size() > 0:
+	# 12/12: un LUGAR único pedido a mano para la sala de inicio (la boca de los túneles) se estampa ya: él dice dónde se llega y dónde va la salida de vuelta.
+	var lugar_ini: bool = _poner_lugar_de_inicio(s_ini, nv)
+	if lugar_ini and destinos.size() > 0:
+		var sal_ini: Vector2i = s_ini.get("lugar_salida", Vector2i(-1, -1))
+		if sal_ini.x >= 0:
+			_poner_salida_en(sal_ini, destinos[0], 1, String(s_ini.get("lugar_salida_extra", "")))
+		elif not _poner_salida_lado(s_ini, destinos[0], 1, inicio, _lado_b(0)):
+			avisos.append("El lugar de la sala de inicio no dice dónde va la salida a %s (`; salida_en x y` en su plantilla) y no queda sitio libre para ponerla." % destinos[0])
+	elif destinos.size() > 0:
 		if _poner_salida_lado(s_ini, destinos[0], 1, inicio, _lado_b(0)):
 			# 24/11 (Pablo: «que la entrada sea acorde a desde donde haya entrado»): el inicio es por donde se entra viniendo del primer
 			# destino, así que se arrima a su salida (a dos casillas, hacia dentro), en vez de quedarse en el centro de la sala.
@@ -3102,7 +3117,20 @@ func _poblar() -> void:
 				lejania = dm
 				sala_k = s
 		var puesta: bool = false
-		if not sala_k.is_empty():
+		if not sala_k.is_empty() and (sala_k.get("lugar_salida", Vector2i(-1, -1)) as Vector2i).x >= 0:
+			# 12/12: el claro de esta salida lleva un LUGAR único (el portón de leño) que dice dónde va la salida y por dónde se llega.
+			var sal_k: Vector2i = sala_k["lugar_salida"]
+			var lleg_k: Vector2i = sala_k.get("lugar_llegada", Vector2i(-1, -1))
+			_poner_salida_en(sal_k, destinos[k], k + 1, String(sala_k.get("lugar_salida_extra", "")))
+			if lleg_k.x < 0:
+				lleg_k = _llegada_junto_a(sal_k, sal_k, sala_k, _lado_b(k))
+			_ocupar(lleg_k)
+			var id_lleg_k: String = llegadas[k] if llegadas[k] != "" else "entrada_%d" % (k + 1)
+			_objeto(lleg_k, "entrada", id_lleg_k)
+			lineas.append("; pieza %s entrada %d %d" % [id_lleg_k, lleg_k.x, lleg_k.y])
+			con_salida.append(sala_k)
+			puesta = true
+		elif not sala_k.is_empty():
 			var llegada: Vector2i = _centro_libre(sala_k)
 			if llegada.x >= 0:
 				_ocupar(llegada)
@@ -3498,6 +3526,13 @@ func _poner_cabana(vivas: Array) -> void:
 	_cabana_hecha = {}
 	var modelo: String = String(p.get("cabana", "")).strip_edges()
 	if modelo == "" or modelo == "no":
+		# 12/12 (Pablo: la cabaña es «una sala única del bosque del guardabosques»): sin `cabana`, un LUGAR único que trae a la guardabosques en su plano
+		# (letra `m`) cuenta como la cabaña del nivel: el exportador pone el nodo de su diálogo y la interfaz la dibuja.
+		for lp in lugares_puestos:
+			var zl: Rect2i = lp["rect"]
+			for cl in letras:
+				if String(letras[cl]) == "m" and zl.has_point(cl) and _cabana_hecha.is_empty():
+					_cabana_hecha = {"c": zl.get_center(), "modelo": String(lp["plantilla"]), "guarda": cl, "sala": int(lp["sala"]), "huella": []}
 		return
 	if String(p["algoritmo"]) != "bosque":
 		avisos.append("La cabaña solo se levanta con el algoritmo «bosque»: no se pone.")
@@ -3618,7 +3653,13 @@ func _cabana_en(s: Dictionary, c: Vector2i, modelo: String, def: Dictionary) -> 
 ## se les pone nombre a mano, también a los claros sin papel. Cada zona lleva `nombre=` (sale en el diario de partida: PlayLog.zona).
 ## 3/12 (fase 4): `nombres_salas` ({"id": «Título»}, cualquier algoritmo) se suma a `titulos_claros` y manda sobre él (`nombres_de_salas`). Sin `rotulos_claros`,
 ## pero con rótulo en el mapa (`rotulo`), las salas de `nombres_salas` llevan su zona con rótulo y las demás no (los mapas de antes no tienen la clave: igual que siempre).
+## 11/12/2026 (revisión de niveles, Pablo: «Sí, arregla 1 y 2»): con `rotulos_limpios` (fuera de `parametros_defecto`: los mapas que ya existen no cambian; los
+## de revisión Pt* quieren seguir enseñando el título de la plantilla) las salas de puzle no llevan rótulo, salvo el que se les ponga a mano, y el de la
+## salida usa el nombre del lugar, no el del archivo. Los lugares únicos conservan su título, que es un nombre de sitio.
+const NOMBRES_DESTINO: Dictionary = {"MonteSumicio": "Monte Sumicio", "TerraFina": "Terra Fina", "Cueva_Terrafina": "la Cueva de Terra Fina", "BosqueCabana": "el Bosque del Guardabosques"}
+
 func _rotulos_de_claros() -> void:
+	var limpios: bool = bool(p.get("rotulos_limpios", false))
 	var todas: bool = bool(p.get("rotulos_claros", false))
 	var nuevos: Dictionary = _nombres_nuevos()
 	if not todas and (nuevos.is_empty() or not bool(p["rotulo"])):
@@ -3640,11 +3681,18 @@ func _rotulos_de_claros() -> void:
 					for l in lineas:
 						var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
 						if t.size() >= 6 and t[0] == "pieza" and t[2] == "salida" and (s["rect"] as Rect2i).has_point(Vector2i(t[3].to_int(), t[4].to_int())):
-							titulo = "El paso a " + t[5].substr(2).split(":")[0].replace("_", " ")
+							var destino: String = t[5].substr(2).split(":")[0]
+							if limpios:
+								# El jugador lee este rótulo: nunca el nombre interno del nivel («El paso a BosqueProto02»).
+								titulo = ("El paso a " + String(NOMBRES_DESTINO[destino])) if NOMBRES_DESTINO.has(destino) else ("El paso a otro bosque" if String(p["estilo"]) == "bosque" else "La salida")
+							else:
+								titulo = "El paso a " + destino.replace("_", " ")
 				"puzle":
 					titulo = String(s.get("titulo", "Un puzle"))
 					if s.has("catalogo"):
 						nombre = "pz_" + String(s["catalogo"])
+						if limpios and not s.has("lugar"):
+							titulo = ""                            # el título de la plantilla cuenta la solución («Voladura: barril contra el muro»): la zona se escribe sin rótulo
 					elif JEFES.has(String(puzles_puestos.get(id, ""))):
 						titulo = String(JEFES[String(puzles_puestos[id])]["titulo"])
 						nombre = "jefe_%d" % id
@@ -3661,13 +3709,13 @@ func _rotulos_de_claros() -> void:
 					nombre = "cabana"
 				"tesoro":
 					titulo = "El claro del tesoro"
-		if titulo == "":
+		if titulo == "" and not (limpios and nombre.begins_with("pz_")):
 			continue
 		var txt: String = titulo.replace(":", "").replace("(", "").replace(")", "").replace(",", "").replace("«", "").replace("»", "").strip_edges().replace(" ", "_")
 		var r: Rect2i = s["rect"]
 		# 30/11 (`jarrones_zona`): la zona declara el botín de su bioma (el campamento, el suyo: esta zona, declarada después, pisaría la del campamento).
 		var botin_z: String = "" if botin_zona() == "" else " botin=" + ("campamento" if rol == "campamento" else botin_zona())
-		lineas.append("; zona %d,%d..%d,%d %s mezcla=0.5 nombre=%s rotulo=%s%s" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, String(p["luz"]), nombre, txt, botin_z])
+		lineas.append("; zona %d,%d..%d,%d %s mezcla=0.5 nombre=%s%s%s" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, String(p["luz"]), nombre, "" if txt == "" else " rotulo=" + txt, botin_z])
 
 
 # =====================================================================================================================
@@ -3857,10 +3905,13 @@ const CUEVA_DIRS: Array = [[0, -1, 0.0], [-1, 0, 90.0], [0, 1, 180.0], [1, 0, 27
 const CUEVA_BLOQUEANTES: Array = ["lost_wallgrassclump_a", "lost_wallgrassclump_b", "lost_wallgrassclump_c", "lost_glowingplant_a", "lost_singlecrystal_blue_a"]
 ## Paletas por tema (las de tools/mapa_cueva_terrafina_luz.py). «id*2» = peso 2. borde = pegado a una pared; borde_bajo = contra la pared SUR (solo cosas bajas);
 ## centro = piezas grandes donde la sala es ancha; suelo = menudo esparcido; grupos = familias de CUEVA_GRUPOS con su probabilidad.
+## 12/12 (Pablo: «intégralo para el bioma cueva y sus niveles»): las seis piezas de Meshy de arte/meshy/pasadizo_cueva (herramientas/separar_pasadizo_cueva.py) entran SUSTITUYENDO una a una
+## piezas de pack (así los dados no se mueven y cada mapa conserva su reparto): raices_colgantes por lost_root_c, berrocal_musgo por roca_musgosa, carro_fardos por el tocón de la boca y
+## el barril fe de la mina, losas_musgo por lost_flatstone_a y arco_moura_ladrillo (arco ciego contra la pared) por un escombro de la obra.
 const CUEVA_PALETAS: Dictionary = {
 	"galeria": {
-		"borde": ["lost_smallroot_a*2", "lost_smallroot_b*2", "lost_smallroot_c*2", "lost_smallroot_e*2", "lost_root_c*2", "raices_musgo*2", "musgo_colgante*2",
-			"lost_wallgrassclump_a", "lost_wallgrassclump_b", "roca_musgosa", "pn_fantasyforest_mossyrock_1", "lost_stonearray_c", "estalagmitas_a", "estalagmitas_b",
+		"borde": ["lost_smallroot_a*2", "lost_smallroot_b*2", "lost_smallroot_c*2", "lost_smallroot_e*2", "raices_colgantes*2", "raices_musgo*2", "musgo_colgante*2",
+			"lost_wallgrassclump_a", "lost_wallgrassclump_b", "berrocal_musgo", "pn_fantasyforest_mossyrock_1", "lost_stonearray_c", "estalagmitas_a", "estalagmitas_b",
 			"shd_forestrock_01", "shd_forestrock_03", "pn_fantasyforest_tinderfungus_1", "roca_est_1"],
 		"borde_bajo": ["piedras", "pn_mountains_pebble1", "lost_groundcover_a", "piedra_est_0", "shd_forestrock_scatter_01", "pn_fantasyforest_smallroot1"],
 		"centro": ["lost_stonecolumn_a", "lost_stalagmite_a", "lost_stalagmite_b", "estalagmitas_b", "lost_totemrock_a", "shd_rock_04"],
@@ -3870,7 +3921,7 @@ const CUEVA_PALETAS: Dictionary = {
 	"mina": {
 		"borde": ["lost_barrel_a", "lost_barrel_c", "lost_barrel_e", "lost_box_a", "lost_box_c", "lost_box_e", "lost_brokenbox_a", "lost_bag_a", "lost_bag_c",
 			"lost_woodsupport", "lost_sidesupport_a", "lost_toolbox", "lost_toolshelf", "lost_pickaxe", "lost_shovel", "lost_dynamite_b", "lost_barrier",
-			"lost_ledder", "fe_woodenplanks01", "fe_barrel01"],
+			"lost_ledder", "fe_woodenplanks01", "carro_fardos|escala=0.85"],
 		"borde_bajo": ["lost_woodenplank", "lost_rope_a", "lost_brokenparts", "lost_pickaxe", "piedras", "lost_dynamite_a"],
 		"centro": ["lost_trolley_c", "lost_brokenrail_a", "lost_brokenrail_b"],
 		"suelo": ["lost_brokenparts", "piedra_est_0", "lost_dynamite_a", "pn_mountains_pebble1", "lost_rope_b"],
@@ -3900,7 +3951,7 @@ const CUEVA_PALETAS: Dictionary = {
 		"suelo": ["piedra_est_0", "shd_forestrock_scatter_01", "lost_groundcover_b"],
 		"p_borde": 0.5, "p_centro": 0.10, "p_suelo": 0.10, "grupos": ["matas"], "p_grupo": 0.15},
 	"este": {
-		"borde": ["lost_root_c", "lost_root_d", "lost_smallroot_a", "lost_smallroot_d", "raices_musgo", "roca_musgosa", "pn_fantasyforest_mossyrock_2",
+		"borde": ["raices_colgantes", "lost_root_d", "lost_smallroot_a", "lost_smallroot_d", "raices_musgo", "berrocal_musgo", "pn_fantasyforest_mossyrock_2",
 			"lost_stonearray_c", "lost_crystal_red_a", "lost_crystal_red_c", "lost_singlecrystal_red_a", "shd_forestrock_03", "estalagmitas_a"],
 		"borde_bajo": ["piedras", "lost_singlecrystal_red_b", "pn_fantasyforest_smallroot1", "shd_forestrock_scatter_01"],
 		"centro": ["lost_stalagmite_b", "lost_stonearray_b", "pn_fantasyforest_mossyrock_4", "roca_est_0"],
@@ -3914,7 +3965,7 @@ const CUEVA_PALETAS: Dictionary = {
 		"p_borde": 0.5, "p_centro": 0.12, "p_suelo": 0.15, "grupos": ["brillantes"], "p_grupo": 0.20},
 	"boca": {
 		"borde": ["lost_fern_a", "shd_fern_01", "pn_fantasyforest_largefern1", "pn_fantasyforest_largefern3", "helechos_cueva", "lost_wallgrassclump_a",
-			"lost_bush", "shd_stump_old_02", "lost_smallroot_b", "pn_fantasyforest_ivyheart05", "tronco_musgoso", "roca_musgosa"],
+			"lost_bush", "carro_fardos|escala=0.85", "lost_smallroot_b", "pn_fantasyforest_ivyheart05", "tronco_musgoso", "berrocal_musgo"],
 		"borde_bajo": ["shd_mossy_grass_01", "lost_clover_cluster", "pn_fantasyforest_deadleaves1", "lost_roundleaf_cluster", "shd_branches_01"],
 		"centro": ["pn_fantasyforest_mossyrock_2"],
 		"suelo": ["shd_mossy_grass_01", "pn_fantasyforest_deadleaves1", "lost_clover_cluster", "pn_fantasyforest_grassmoss", "lost_flowers_a"],
@@ -3924,12 +3975,12 @@ const CUEVA_PALETAS: Dictionary = {
 	# sitios anchos (como el resto de piezas con cuerpo). Escalas UNIFORMES (las de la sala del rostro: losas 0,35 hundidas, piedras 0,13-0,16, hiedra y pilares a 1).
 	# Losas = el «suelo de ruina» del camino (el suelo base no cambia por zona: el enlosado es atrezo hundido); con raíces y matas de la cueva mezcladas.
 	"obra": {
-		"borde": ["ss_pillar_01_dmg|escala=1.0 sin_cuerpo=si*2", "ss_pillar_02|escala=1.0 sin_cuerpo=si*2", "ss_rubble_01|escala=1.5 sin_cuerpo=si*2", "ss_rubble_02|escala=1.4 sin_cuerpo=si",
+		"borde": ["ss_pillar_01_dmg|escala=1.0 sin_cuerpo=si*2", "ss_pillar_02|escala=1.0 sin_cuerpo=si*2", "ss_rubble_01|escala=1.5 sin_cuerpo=si*2", "arco_moura_ladrillo|escala=0.8 sin_cuerpo=si",
 			"lost_stonearray_c|escala=0.16 dy=-0.03 sin_cuerpo=si*2", "lost_calca_symbol_a*2", "lost_calca_symbol_b*2", "lost_calca_symbol_c*2", "lost_calca_symbol_d*2",
 			"lost_smallroot_a", "lost_smallroot_c", "raices_musgo", "lost_wallgrassclump_b"],
 		"borde_bajo": ["ss_rubble_01|escala=1.3 sin_cuerpo=si*2", "lost_stonearray_c|escala=0.13 dy=-0.03 sin_cuerpo=si*2", "piedras", "lost_groundcover_b"],
 		"centro": ["lost_stonecolumn_a", "ss_pillar_01_dmg|escala=1.1 sin_cuerpo=si", "ss_pillar_02|escala=1.1 sin_cuerpo=si"],
-		"suelo": ["lost_flatstone_a|escala=0.35 dy=-0.40 sin_cuerpo=si*3", "lost_flatstone_b|escala=0.35 dy=-0.60 sin_cuerpo=si*3", "lost_stonearray_c|escala=0.13 dy=-0.03 sin_cuerpo=si",
+		"suelo": ["losas_musgo|dy=-0.05 sin_cuerpo=si*3", "lost_flatstone_b|escala=0.35 dy=-0.60 sin_cuerpo=si*3", "lost_stonearray_c|escala=0.13 dy=-0.03 sin_cuerpo=si",
 			"ss_rubble_01|escala=1.2 sin_cuerpo=si", "lost_groundcover_b", "pn_fantasyforest_grassmoss"],
 		"p_borde": 0.5, "p_centro": 0.12, "p_suelo": 0.35, "grupos": ["matas", "raices"], "p_grupo": 0.12},
 }
@@ -3946,6 +3997,30 @@ const CUEVA_GRUPOS: Dictionary = {
 }
 
 var cueva_cuenta: Dictionary = {}          ## tema → casillas, y piezas por id, del último `_vestir_cueva` (para las pruebas y el informe)
+## 11/12 · RETOQUES DEL VESTIDO (Pablo: «Sí, sigue», tarjeta «Generador: ver y retocar el vestido (atrezo y antorchas) desde la herramienta»). Claves de los
+## parámetros que NO están en `parametros_defecto()` (sin ellas el vestido sale igual, y los mapas que ya existen no cambian):
+##   `vestido_quitado` ([id, …]): piezas del vestido que no se ponen.
+##   `vestido_movido` ({id: [x, y]}): piezas llevadas a otra casilla de suelo libre (con el mismo giro y desplazamiento). Una antorcha de pared no se mueve.
+##   `sin_vestir` (["x,y", …]): casillas sin vestido: se quita lo que el generador ponga en ellas (atrezo y antorchas), aunque cambie la tirada. No gasta dados.
+## El id de una pieza es «x,y:pieza» (la casilla donde la puso el generador; «#k» si hay varias iguales en la casilla): con un dado por casilla para el relleno
+## y por sala para las antorchas, no cambia mientras no cambie lo que la rodea. Lo que no se puede aplicar va a `huerfanos` con tipo «vestido» (clave = id, `que` = quitar o mover, `a` = la casilla pedida).
+## La interfaz lee `vestido` del resultado de `generar`: [{id, pid, c, de, antorcha ("", "pared" o "pie"), quitado}].
+const VESTIDO_RETOQUES: Array[String] = ["vestido_quitado", "vestido_movido", "sin_vestir"]
+var vestido_hecho: Array = []
+
+
+## Una clave de los parámetros que es una lista (vacía si no está o no es una lista).
+func _lista_p(k: String) -> Array:
+	var v: Variant = p.get(k, [])
+	return v if v is Array else []
+
+
+## «x,y» → casilla ((-1, -1) si no se entiende).
+static func _casilla_txt(t: String) -> Vector2i:
+	var xy: PackedStringArray = t.split(",")
+	if xy.size() != 2 or not xy[0].strip_edges().is_valid_int() or not xy[1].strip_edges().is_valid_int():
+		return Vector2i(-1, -1)
+	return Vector2i(xy[0].strip_edges().to_int(), xy[1].strip_edges().to_int())
 
 
 func _aspecto_cueva() -> bool:
@@ -3996,6 +4071,7 @@ func _cv_elegir(lista: Array, dado: RandomNumberGenerator) -> String:
 
 func _vestir_cueva() -> void:
 	cueva_cuenta = {}
+	vestido_hecho = []
 	if not _aspecto_cueva():
 		return
 	var semilla: int = int(p.get("semilla", 0))
@@ -4008,6 +4084,8 @@ func _vestir_cueva() -> void:
 			existentes[lz.split(" ", false)[2]] = i
 	var nuevas: PackedStringArray = PackedStringArray()
 	var tema_de: Dictionary = {}                      # casilla → tema (la última declarada manda, como en Zonas3D)
+	var grupo_de: Dictionary = {}                     # 11/12: casilla → clave de su dado (el rectángulo de su sala; ver `dado_de` más abajo)
+	var orden_grupos: Array = []
 	for s in vivas:
 		var r: Rect2i = s["rect"]
 		var tema: String = _tema_cueva(s)
@@ -4018,9 +4096,11 @@ func _vestir_cueva() -> void:
 				lineas[k] = String(lineas[k]) + " tema=" + tema
 		else:
 			nuevas.append("; zona %s %s mezcla=0.5 nombre=sala_%d tema=%s" % [clave, String(p["luz"]), int(s["id"]), tema])
+		orden_grupos.append(clave)
 		for y in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
 				tema_de[Vector2i(x, y)] = tema
+				grupo_de[Vector2i(x, y)] = clave
 	lineas.append_array(nuevas)
 	# --- 2 · El vestido ---
 	var rej: Array = []                               # filas del plano
@@ -4085,10 +4165,35 @@ func _vestir_cueva() -> void:
 		pal["p_borde"] = minf(0.85, float(pal["p_borde"]) + 0.2)            # más densidad junto a las paredes
 		pal["p_suelo"] = float(pal["p_suelo"]) + 0.1
 		paletas[k] = pal
-	var dado := RandomNumberGenerator.new()
-	dado.seed = _h("vestido cueva %d" % semilla)
+	# 11/12 (Pablo: «Sí, empieza», tarjeta «Generador: el vestido de cueva se rebaraja entero con cualquier retoque»): UN DADO POR SALA, como el resto de etapas
+	# con v2. Antes un solo dado recorría el mapa entero: pintar un muro o mover una pieza cambiaba TODO el atrezo y las antorchas que venían detrás. Ahora cada
+	# sala (clave = su rectángulo, que no depende del orden de las salas) tiene un dado para las antorchas y otro para el relleno; lo que no es de ninguna sala
+	# (pasillos anchos, recodos) va por bloques de 8 × 8. Un retoque solo cambia su sala; como mucho, una antorcha o una pieza grande pegada al borde de la
+	# sala vecina (la separación entre fuegos y el hueco de las piezas de centro cruzan el borde).
+	# 11/12, después (retoques del vestido): el RELLENO va con un dado por CASILLA (las antorchas siguen por sala, porque se reparten barajando la sala). Así,
+	# mover una pieza o pintar un muro solo cambia el relleno de las casillas que la rodean, no el de toda la sala.
+	var dados: Dictionary = {}
+	var clave_de: Callable = func(c: Vector2i) -> String:
+		return String(grupo_de[c]) if grupo_de.has(c) else "b%d,%d" % [floori(c.x / 8.0), floori(c.y / 8.0)]
+	var dado_de: Callable = func(c: Vector2i, etapa: String) -> RandomNumberGenerator:
+		var k: String = etapa + " " + (("%d,%d" % [c.x, c.y]) if etapa == "relleno" else String(clave_de.call(c)))
+		if not dados.has(k):
+			var nd := RandomNumberGenerator.new()
+			nd.seed = _h("vestido cueva %d %s" % [semilla, k])
+			dados[k] = nd
+		return dados[k]
 	var out: Array = []
 	var cuenta: Dictionary = {}
+	# 11/12: cada pieza del vestido con su ID ESTABLE («x,y:pieza», «#k» si se repite en la casilla) y su línea por partes, para poder quitarla o moverla
+	# después (`VESTIDO_RETOQUES`) sin cambiar nada más.
+	var piezas_v: Array = []
+	var n_id: Dictionary = {}
+	var anotar: Callable = func(pid: String, c: Vector2i, pre: String, suf: String, antorcha: String) -> void:
+		var base: String = "%d,%d:%s" % [c.x, c.y, pid]
+		var k: int = int(n_id.get(base, 0))
+		n_id[base] = k + 1
+		piezas_v.append({"id": base + ("" if k == 0 else "#%d" % k), "pid": pid, "c": c, "de": c, "pre": pre, "suf": suf, "i": out.size(), "antorcha": antorcha})
+		out.append("%s%d %d%s" % [pre, c.x, c.y, suf])
 	var anch: Callable = func(x: int, y: int) -> int:
 		var n: int = 0
 		for j in range(-2, 3):
@@ -4103,19 +4208,45 @@ func _vestir_cueva() -> void:
 			pid = pid.get_slice("|", 0)
 		if CUEVA_BLOQUEANTES.has(pid) and int(anch.call(x, y)) < 16:
 			return                                                           # con cuerpo grande: solo en sitios anchos
+		# 16/12 (Pablo, playtest de Terra Fina: «no se puede acceder al cofre, las colisiones están por grid»): una roca de borde (lost_stonearray_c)
+		# metía su cuerpo convexo en un pasillo de una casilla. Las paredes ya son sólidas por casillas: el vestido es solo aspecto salvo los bloqueantes.
+		if not CUEVA_BLOQUEANTES.has(pid) and not opciones.contains("sin_cuerpo"):
+			opciones += " sin_cuerpo=si"
 		var extra: String = (" giro=%.2f dx=%.2f dz=%.2f" % [giro, dx, dz]) if con_desp else (" giro=%.2f" % giro)
-		out.append("; atrezo %s %d %d%s%s" % [pid, x, y, extra, opciones])
+		anotar.call(pid, Vector2i(x, y), "; atrezo %s " % pid, extra + opciones, "")
 		cuenta[pid] = int(cuenta.get(pid, 0)) + 1
 	var tabique: Callable = func(x: int, y: int) -> bool:
 		return (bool(suelo.call(x + 1, y)) and bool(suelo.call(x - 1, y))) or (bool(suelo.call(x, y + 1)) and bool(suelo.call(x, y - 1)))
+	# 12/12 (piezas de Meshy del pasadizo): cada SALIDA lleva su arco contra la pared que tiene al lado. La que va a un bosque, el arco de peñas con musgo; las demás
+	# (el pueblo, otro tramo de túnel), el arco de ladrillo de los Mouros. Solo aspecto (`sin_cuerpo=si`) y sin dados: el resto del vestido no cambia.
+	for l_sal in lineas:
+		var ts: PackedStringArray = String(l_sal).substr(1).strip_edges().split(" ", false)
+		if ts.size() >= 5 and ts[0] == "pieza" and ts[2] == "salida" and ts[3].is_valid_int() and ts[4].is_valid_int():
+			var cs := Vector2i(ts[3].to_int(), ts[4].to_int())
+			for d_sal in CUEVA_DIRS:
+				if not bool(suelo.call(cs.x + int(d_sal[0]), cs.y + int(d_sal[1]))):
+					var arco: String = "arco_penas_musgo" if String(l_sal).to_lower().contains("bosque") else "arco_moura_ladrillo"
+					anotar.call(arco, cs, "; atrezo %s " % arco, " giro=%.2f dx=%.2f dz=%.2f sin_cuerpo=si" % [float(d_sal[2]), float(d_sal[0]) * 0.9, float(d_sal[1]) * 0.9], "")
+					cuenta[arco] = int(cuenta.get(arco, 0)) + 1
+					break
 	# Antorchas: primero de pared (pared norte, este u oeste GRUESA: la sur queda de espaldas a la cámara y los tabiques son finos), luego de pie donde aún falte luz.
 	out.append("; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie)")
-	var celdas: Array = []
+	var celdas_por: Dictionary = {}                   # clave del dado → sus casillas candidatas
 	for y in range(h):
 		for x in range(w):
 			if bool(libre.call(x, y)) and not ocupadas.has(Vector2i(x, y)):
-				celdas.append(Vector2i(x, y))
-	_barajar_con(celdas, dado)
+				var kc: String = clave_de.call(Vector2i(x, y))
+				if not celdas_por.has(kc):
+					celdas_por[kc] = []
+					if not orden_grupos.has(kc):
+						orden_grupos.append(kc)           # los bloques sueltos, detrás de las salas, en orden de lectura
+				(celdas_por[kc] as Array).append(Vector2i(x, y))
+	var celdas: Array = []                            # sala a sala (cada una barajada con su dado), en el orden de las salas
+	for kc in orden_grupos:
+		if celdas_por.has(kc):
+			var lc: Array = celdas_por[kc]
+			_barajar_con(lc, dado_de.call(lc[0], "antorchas"))
+			celdas.append_array(lc)
 	var n_ant: Dictionary = {"pared": 0, "pie": 0}
 	for pasada in ["pared", "pie"]:
 		for c in celdas:
@@ -4138,7 +4269,7 @@ func _vestir_cueva() -> void:
 						break
 				if elegida.is_empty():
 					continue
-				out.append("; antorcha pared %d %d giro=%.0f dx=%.2f dz=%.2f" % [x, y, float(elegida[2]), float(elegida[0]) * CUEVA_ANTORCHA_DESP * CUEVA_U, float(elegida[1]) * CUEVA_ANTORCHA_DESP * CUEVA_U])
+				anotar.call("antorcha_pared", c, "; antorcha pared ", " giro=%.0f dx=%.2f dz=%.2f" % [float(elegida[2]), float(elegida[0]) * CUEVA_ANTORCHA_DESP * CUEVA_U, float(elegida[1]) * CUEVA_ANTORCHA_DESP * CUEVA_U], "pared")
 			else:
 				var llenas: int = 0
 				for j in range(-1, 2):
@@ -4147,7 +4278,7 @@ func _vestir_cueva() -> void:
 							llenas += 1
 				if llenas < 9:
 					continue
-				out.append("; antorcha pie %d %d giro=%.0f" % [x, y, dado.randf_range(0.0, 360.0)])
+				anotar.call("antorcha_pie", c, "; antorcha pie ", " giro=%.0f" % (dado_de.call(c, "antorchas") as RandomNumberGenerator).randf_range(0.0, 360.0), "pie")
 			fuegos.append(c)
 			n_ant[pasada] = int(n_ant[pasada]) + 1
 			for j in range(-1, 2):
@@ -4159,6 +4290,7 @@ func _vestir_cueva() -> void:
 			var c2 := Vector2i(x, y)
 			if not bool(libre.call(x, y)) or ocupadas.has(c2):
 				continue
+			var dado: RandomNumberGenerator = dado_de.call(c2, "relleno")      # 11/12: el dado de la sala de esta casilla
 			var tema2: String = String(tema_de.get(c2, "galeria"))
 			var pal2: Dictionary = paletas[tema2]
 			var paredes: Array = []
@@ -4202,6 +4334,63 @@ func _vestir_cueva() -> void:
 				continue
 			if dado.randf() < float(pal2["p_suelo"]):
 				poner.call(_cv_elegir(pal2["suelo"], dado), x, y, dado.randf_range(0.0, 360.0), dado.randf_range(-0.7, 0.7), dado.randf_range(-0.7, 0.7), true)
+	# --- 3 · Los retoques del vestido (`VESTIDO_RETOQUES`): quitar y mover piezas por su id. Lo que no se puede aplicar va a `huerfanos` (tipo «vestido»). ---
+	var por_id: Dictionary = {}
+	for pv in piezas_v:
+		por_id[String(pv["id"])] = pv
+	# Casillas «sin vestir»: se quita lo que el generador puso en ellas (no gasta dados: no cambia nada más). Esas piezas no salen ni en la capa de la herramienta.
+	var sin_v: Dictionary = {}
+	for cv in _lista_p("sin_vestir"):
+		var cs: Vector2i = _casilla_txt(String(cv))
+		if cs.x >= 0:
+			sin_v[cs] = true
+	var quitar_pieza: Callable = func(pq: Dictionary) -> void:
+		out[int(pq["i"])] = ""
+		if String(pq["antorcha"]) != "":
+			n_ant[String(pq["antorcha"])] = int(n_ant[String(pq["antorcha"])]) - 1
+		else:
+			cuenta[String(pq["pid"])] = int(cuenta[String(pq["pid"])]) - 1
+			if int(cuenta[String(pq["pid"])]) <= 0:
+				cuenta.erase(String(pq["pid"]))
+	for pv in piezas_v:
+		if sin_v.has(pv["de"]):
+			pv["sin_vestir"] = true
+			quitar_pieza.call(pv)
+	for idq in _lista_p("vestido_quitado"):
+		var pq: Dictionary = por_id.get(String(idq), {})
+		if pq.is_empty():
+			huerfanos.append({"tipo": "vestido", "clave": String(idq), "que": "quitar", "motivo": "esa pieza del vestido ya no está (lo de su alrededor ha cambiado)"})
+			continue
+		if bool(pq.get("sin_vestir", false)) or bool(pq.get("quitado", false)):
+			continue
+		pq["quitado"] = true
+		quitar_pieza.call(pq)
+	var movs: Variant = p.get("vestido_movido", {})
+	if movs is Dictionary:
+		for idm in movs:
+			var a_v: Variant = movs[idm]
+			var a: Vector2i = Vector2i(int(a_v[0]), int(a_v[1])) if a_v is Array and (a_v as Array).size() >= 2 else Vector2i(-1, -1)
+			var pm: Dictionary = por_id.get(String(idm), {})
+			var motivo: String = ""
+			if pm.is_empty():
+				motivo = "esa pieza del vestido ya no está (lo de su alrededor ha cambiado)"
+			elif bool(pm.get("quitado", false)) or bool(pm.get("sin_vestir", false)):
+				continue
+			elif String(pm["antorcha"]) == "pared":
+				motivo = "una antorcha de pared va pegada a su pared: no se mueve (se puede quitar)"
+			elif not bool(libre.call(a.x, a.y)) or ocup0.has(a):
+				motivo = "ahí no se puede poner: no es suelo libre o es la casilla de una pieza"
+			if motivo != "":
+				huerfanos.append({"tipo": "vestido", "clave": String(idm), "que": "mover", "a": a, "motivo": motivo})
+				continue
+			pm["c"] = a
+			out[int(pm["i"])] = "%s%d %d%s" % [String(pm["pre"]), a.x, a.y, String(pm["suf"])]
+	vestido_hecho = []
+	for pv in piezas_v:
+		if bool(pv.get("sin_vestir", false)):
+			continue
+		vestido_hecho.append({"id": String(pv["id"]), "pid": String(pv["pid"]), "c": pv["c"], "de": pv["de"], "antorcha": String(pv["antorcha"]), "quitado": bool(pv.get("quitado", false))})
+	out = out.filter(func(l: String) -> bool: return l != "")
 	var piezas: int = 0
 	for k in cuenta:
 		piezas += int(cuenta[k])
@@ -6454,6 +6643,7 @@ func _resultado() -> Dictionary:
 		"lugares": lugares_puestos,                         # 3/12: los lugares únicos estampados ({plantilla, sala, inst, rect, marco, desplaza}; el exportador pone su `; pide_escena`)
 		# 3/12 (fase 4): lo que se ha aplicado de cada retoque nuevo (lo que no, está en `huerfanos`) y los nombres de las salas (de `titulos_claros` y `nombres_salas`).
 		"piezas_hechas": piezas_hechas, "quitados_hechos": quitados_hechos, "premios_hechos": premios_hechos, "pincel_hecho": pincel_hecho, "nombres_salas": nombres_de_salas(),
+		"vestido": vestido_hecho,                            # 11/12: las piezas del vestido de cueva con su id, para verlas y retocarlas (ver VESTIDO_RETOQUES)
 
 		"stats": {"salas": _vivas().size(), "puertas": puertas.size(), "enemigos": n_enem, "cofres": n_cofres, "jarrones": n_jarrones,
 			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h)), "tipos_sala": tipos_sala},
@@ -6508,7 +6698,9 @@ func _poner_a_mano(vivas: Array, nv: String, hasta: int = -1) -> void:
 		if s.is_empty():
 			avisos.append("El puzle «%s» estaba puesto en la sala %d, que ya no existe." % [cid, int(sid)])
 			huerfanos.append({"tipo": "puzle", "clave": str(int(sid)), "puzle": cid, "motivo": "la sala ya no existe"})
-		elif String(s["rol"]) != "" and String(s["rol"]) != "grande":
+		elif _lugar_con_papel(s, cid) and String(s["rol"]) == "inicio":
+			pass                                           # 12/12: el lugar del claro de inicio ya se puso (o se avisó) en el paso 1 de `_poblar`
+		elif String(s["rol"]) != "" and String(s["rol"]) != "grande" and not _lugar_con_papel(s, cid):
 			avisos.append("El puzle «%s» no se pone en la sala %d: es la sala de %s." % [cid, int(sid), String(s["rol"])])
 			huerfanos.append({"tipo": "puzle", "clave": str(int(sid)), "puzle": cid, "motivo": "es la sala de %s" % String(s["rol"])})
 		elif cid == CAMPAMENTO:
@@ -6532,6 +6724,62 @@ func _poner_a_mano(vivas: Array, nv: String, hasta: int = -1) -> void:
 				avisos.append("El puzle «%s» de la sala %d NO se puede resolver con las runas elegidas: pide %s." % [cid, int(sid), Catalogo.necesita_dicho(cat[cid])])
 			elif cat.has(cid) and bool(p.get("solo_aceptados", false)) and not Catalogo.aceptado(cat[cid]):
 				avisos.append("El puzle «%s» de la sala %d aún no está ACEPTADO en playtest (está «%s»): este mapa pide solo aceptados." % [cid, int(sid), String(cat[cid]["validacion"])])
+
+
+## 12/12 (Pablo: «adaptar el generador para admitir entradas y salidas únicas»): ¿puede ir la plantilla `cid` en la sala `s` AUNQUE tenga papel? Solo un LUGAR
+## único en la sala de inicio o en la de una salida, y sin receta (con receta, las salidas son nodos). La sala conserva su papel: el lugar es la llegada o la
+## salida del nivel (la boca de los túneles, el portón de leño) y dice en qué casillas van (`; llegada`, `; salida_en` de su plantilla).
+func _lugar_con_papel(s: Dictionary, cid: String) -> bool:
+	var rol: String = String(s.get("rol", ""))
+	if (rol != "inicio" and rol != "salida") or _receta_activa():
+		return false
+	var cat: Dictionary = Catalogo.todos()
+	return cat.has(cid) and Catalogo.es_lugar(cat[cid])
+
+
+## 12/12: el lugar único pedido a mano para la sala de INICIO, estampado ya (paso 1 de `_poblar`, antes de poner la salida de vuelta): la `S` pasa a su
+## `; llegada` (o a la `S` del lugar). true si se puso. Si no cabe, se avisa y la sala se queda como siempre.
+func _poner_lugar_de_inicio(s: Dictionary, nv: String) -> bool:
+	var cid: String = ""
+	for k in _puzles_mano:
+		if int(k) == int(s["id"]):
+			cid = String(_puzles_mano[k])
+	if cid == "" or not _lugar_con_papel(s, cid):
+		return false
+	var vieja: Vector2i = inicio
+	letras.erase(vieja)                                # la casilla del inicio queda libre: el lugar la puede pisar (`_estampar` mueve la S)
+	_ocupada.erase(vieja)
+	var motivo: String = _poner_puzle(s, cid, nv)
+	if motivo == "":
+		return true
+	letras[vieja] = "S"
+	_ocupar(vieja)
+	avisos.append("El lugar «%s» no se ha podido poner en la sala de inicio (%d): %s" % [cid, int(s["id"]), motivo])
+	huerfanos.append({"tipo": "puzle", "clave": str(int(s["id"])), "puzle": cid, "motivo": motivo})
+	return false
+
+
+## 12/12: la S del mapa, a la casilla `c` (la llegada de un lugar puesto en la sala de inicio). No toca la casilla vieja (ya está libre o es del lugar) y cambia
+## el objeto y la línea por copias, para que la foto de `_estampar` los pueda deshacer.
+func _inicio_a(c: Vector2i) -> void:
+	inicio = c
+	letras[c] = "S"
+	_ocupar(c)
+	for i in range(objetos.size()):
+		if String(objetos[i]["tipo"]) == "inicio":
+			var o2: Dictionary = (objetos[i] as Dictionary).duplicate()
+			o2["c"] = c
+			objetos[i] = o2
+	for i in range(lineas.size()):
+		if String(lineas[i]).begins_with("; pieza inicio entrada "):
+			lineas[i] = "; pieza inicio entrada %d %d" % [c.x, c.y]
+
+
+## 12/12: la salida `n` en la casilla `c` que dice el lugar (`; salida_en`), con sus claves de más.
+func _poner_salida_en(c: Vector2i, destino: String, n: int, extra: String) -> void:
+	_ocupar(c)
+	_objeto(c, "salida", "a_salida_%d" % n)
+	lineas.append(("; pieza a_salida_%d salida %d %d a=%s %s" % [n, c.x, c.y, destino, extra]).strip_edges())
 
 
 ## El reparto automático de plantillas en salas libres: `combate` = las de `; tipo combate`; si no, todas las demás (los puzles de siempre).
@@ -6645,6 +6893,8 @@ func _poner_puzle(s: Dictionary, cid: String, nv: String, de_barrera: bool = fal
 ## activador que deja queda en `_ultimo_act`.
 func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sitio: Vector2i, nv: String, de_barrera: bool = false, espejo: bool = false) -> bool:
 	_ultimo_act = ""
+	var papel: String = String(s["rol"])               # 12/12: un lugar en la sala de inicio o de una salida la deja con su papel (`_lugar_con_papel`)
+	var inicio_antes: Vector2i = inicio
 	var r: Rect2i = s["rect"]
 	var zona: Rect2i = Rect2i(sitio, Vector2i(tw, th))
 	if not Rect2i(1, 1, w - 2, h - 2).encloses(zona):
@@ -6685,6 +6935,12 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			match ch:
 				" ":
 					pass
+				"_":
+					# 16/12 (el cubo al vacío): una SIMA de la plantilla. Es vacío en el mapa (letra « », como el precipicio del paso de tierra).
+					g[c.y * w + c.x] = SUELO
+					_ocupar(c)
+					if not precipicio.has(c):
+						precipicio.append(c)
 				"#":
 					g[c.y * w + c.x] = MURO
 				".":
@@ -6715,7 +6971,9 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 						continue
 					# 10/12: en un LUGAR único el seto `z` no cuenta como bloqueo de plano: es el tapón que se QUEMA (la fila de raíces de la sala de la vena recta cierra la boca norte) y el plano a mano
 					# ya está pensado para que se resuelva; tratarlo como muro partía el nivel en dos y el lugar «no cabía». Fuera de los lugares no cambia nada.
-					_ocupar(c, ch == "T" or (ch == "z" and not es_lugar))   # un brasero bloquea su casilla; un seto seco (contrafuego) también
+					# 16/12 (prototipo de Terra Fina, raíces dormidas): en un PASO el seto tampoco cuenta como muro: es lo que se quema para pasar, como el agua `~` de un paso
+					# (que va a `_puentes`). Antes la plantilla «cortaba el paso» y no cabía en ninguna semilla.
+					_ocupar(c, ch == "T" or (ch == "z" and not es_lugar and not paso))   # un brasero bloquea su casilla; un seto seco (contrafuego) también
 					# 30/11 (salas de combate como plantillas): una `W` / `A` del plano es un goblin guerrero / arquero de verdad (cuenta como enemigo y se dibuja como tal); el resto, como siempre.
 					var tipo_letra: String = "brasero" if ch == "T" else ("guerrero" if ch == "W" else ("arquero" if ch == "A" else "catalogo"))
 					objetos.append({"c": c, "tipo": tipo_letra, "id": inst, "txt": ch})
@@ -6743,6 +7001,13 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 					"golem": "golem", "verraco": "verraco", "asesino": "asesino", "loberno": "loberno", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
 				objetos.append({"c": cp, "tipo": icono, "id": t[1], "txt": t[2].substr(0, 1).to_upper()})
 			for k in range(5, t.size()):
+				if es_lugar and t[2] == "puente" and t[k].begins_with("celdas="):
+					# 13/12 (el muíño, con el río como agua `~`): el puente de un LUGAR sobre agua cuenta como paso (lo tiende su puzle), igual que los puentes que pone el generador.
+					# Sin esto la otra orilla queda como isla y el lugar «no cabe». Sobre cauce `c` (suelo para el generador) no cambia nada.
+					for par in t[k].substr(7).split("+", false):
+						var xy_p: PackedStringArray = par.split(",")
+						if xy_p.size() == 2 and _tipo(Vector2i(xy_p[0].to_int(), xy_p[1].to_int())) == AGUA:
+							_puentes[Vector2i(xy_p[0].to_int(), xy_p[1].to_int())] = true
 				if t[2] == "contador" and t[k].begins_with("de="):
 					var cs: Array = []
 					for par in t[k].substr(3).split("+", false):
@@ -6751,6 +7016,15 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 							cs.append(Vector2i(xy[0].to_int(), xy[1].to_int()))
 					de_contador[t[1]] = cs
 		lineas.append(l2)
+	if not es_lugar:
+		for mr in e.get("muros_ruina", []):
+			# 17/12/2026: el rectángulo de muros de ruina de una plantilla de puzle, trasladado (y reflejado este-oeste si la plantilla va en espejo).
+			var x0: int = int(mr[0])
+			var x1: int = int(mr[2])
+			if espejo:
+				x0 = tw - 1 - int(mr[2])
+				x1 = tw - 1 - int(mr[0])
+			lineas.append("; muros_ruina %d %d %d %d" % [x0 + sitio.x, int(mr[1]) + sitio.y, x1 + sitio.x, int(mr[3]) + sitio.y])
 	if String(e["tipo"]) == "salida" and String(e["activa"]).contains("."):
 		var act: PackedStringArray = String(e["activa"]).split(".")
 		var aid: String = inst + "_" + act[0]
@@ -6758,6 +7032,21 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			if String(o["id"]) == aid:
 				_activadores[aid] = {"id": aid, "tipo": "catalogo", "celdas": de_contador.get(aid, [o["c"]]), "pos": o["c"], "senal": act[1]}
 		mal = mal or not _activadores.has(aid)
+	# 12/12: un lugar en la sala de inicio se lleva la S a su llegada (`; llegada`; si no, su propia `S`) ANTES de comprobar que el mapa se resuelve desde ahí.
+	var de_papel: bool = es_lugar and not de_barrera and (papel == "inicio" or papel == "salida")
+	var llegada_l: Vector2i = Vector2i(-1, -1)
+	var salida_l: Vector2i = Vector2i(-1, -1)
+	if de_papel:
+		for par in [e.get("llegada_c", Vector2i(-1, -1)), e.get("entrada_c", Vector2i(-1, -1))]:
+			if llegada_l.x < 0 and (par as Vector2i).x >= 0:
+				llegada_l = sitio + (par as Vector2i)
+		if (e.get("salida_c", Vector2i(-1, -1)) as Vector2i).x >= 0:
+			salida_l = sitio + (e["salida_c"] as Vector2i)
+		if papel == "inicio":
+			if llegada_l.x < 0:
+				mal = true                                 # sin `; llegada` ni `S`, no hay dónde aparecer
+			else:
+				_inicio_a(llegada_l)
 	# Todo lo que se pisa sigue unido, la tierra también (contando lo cruzable) y el mapa se puede completar. Si no, se deshace.
 	if mal or (_componentes()[1] as Array).size() > 1 or (_componentes(true, _bloqueos)[1] as Array).size() > 1 or not _resoluble():
 		g = foto[0]
@@ -6770,6 +7059,7 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		_activadores = foto[7]
 		_letras_extra = foto[8]
 		_n_cat -= 1
+		inicio = inicio_antes
 		return false
 	if String(e["tipo"]) == "salida" and String(e["activa"]).contains("."):
 		_ultimo_act = inst + "_" + String(e["activa"]).split(".")[0]
@@ -6797,12 +7087,19 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		s["catalogo"] = String(e["id"])
 		s["titulo"] = String(e["titulo"])
 		puzles_puestos[int(s["id"])] = String(e["id"])
+	if de_papel:
+		s["rol"] = papel                                # sigue siendo la sala de inicio o la de su salida
+		s["lugar_llegada"] = llegada_l                  # dónde van la llegada y la salida del nivel ((-1, -1): las elige `_poblar` como siempre)
+		s["lugar_salida"] = salida_l
+		s["lugar_salida_extra"] = String(e.get("salida_extra", ""))
 	return true
 
 
 ## Una línea `; pieza` / `; puzle` de la plantilla, llevada al mapa: comodines, casillas trasladadas e ids con el prefijo de la instancia.
 func _linea_de_catalogo(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv: String, tw: int, th: int, espejo: bool = false) -> String:
-	var t: String = l.substr(1).strip_edges().replace("$NIVEL", nv).replace("$ID", inst).replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1))
+	var xc: int = int((tw - 1) * 0.5)
+	# 16/12: `$XC-1` y `$XC+1` (las dos casillas a los lados del centro: las anillas del puente levadizo centrado).
+	var t: String = l.substr(1).strip_edges().replace("$NIVEL", nv).replace("$ID", inst).replace("$XC-1", str(xc - 1)).replace("$XC+1", str(xc + 1)).replace("$XC", str(xc)).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1))
 	t = t.replace("$MODELO", "modelo=cueva" if String(p["estilo"]) == "cueva" else "")
 	if espejo:
 		t = Catalogo.reflejar_linea("; " + t, tw).substr(2)          # 3/12: reflejada en coordenadas de la plantilla, ya con los comodines puestos (ver la tabla en catalogo_puzles.gd)
@@ -7270,6 +7567,83 @@ static func reanclar(salas_viejas: Array, salas_nuevas: Array) -> Dictionary:
 	return {"pares": pares, "huerfanos": huerf}
 
 
+## 11/12 (Pablo: «revisa que se genere con los ajustes que se hacen en los mapas»): TODO lo que va por SALA, llevado a la sala nueva del mismo sitio con las
+## parejas de `reanclar`. Antes había dos copias que no cuadraban: la herramienta no llevaba «Reflejar» (`espejos`) y los lotes no llevaban los nombres de
+## sala, los títulos de los claros ni los cofres que aparecen al resolver el puzle de una sala. Lo que no se llevaba se quedaba con su número viejo y caía,
+## sin avisar, en la sala que ahora tiene ese número. Ahora lo usan los dos (generador_mapas_ui.gd `_llevar_retoques_con` y lotes.gd `_fusionar`).
+## `par` (se cambia una copia): tiradas, salas_fijas, espejos (id → valor), salas_vacias ([id]), titulos_claros («id=Título;…») y nombres_salas (id → nombre).
+## `puzles`: sala → plantilla. `apariciones`: [{cofre, enemigos}], donde «pz<sala>» es el puzle de una sala.
+## Devuelve {par, puzles, apariciones, sin: [{tipo, sala, valor, motivo}]}; `tipo` es el de «Retoques sin sitio» de la herramienta:
+## puzle · tirada · fija · espejo · vacia · titulo · nombre · aparicion (esta con valor {cofre, extremo}).
+const CLAVES_POR_SALA: Array[String] = ["tiradas", "salas_fijas", "espejos", "salas_vacias", "titulos_claros", "nombres_salas"]
+
+
+static func llevar_por_sala(par: Dictionary, puzles: Dictionary, apariciones: Array, pares: Dictionary) -> Dictionary:
+	var p: Dictionary = par.duplicate(true)
+	var sin: Array = []
+	var motivo: String = "en el plano nuevo no hay ninguna sala donde estaba la sala %d"
+	var pz: Dictionary = {}
+	for sid in puzles:
+		if pares.has(int(sid)):
+			pz[int(pares[int(sid)])] = puzles[sid]
+		else:
+			sin.append({"tipo": "puzle", "sala": int(sid), "valor": String(puzles[sid]), "motivo": motivo % int(sid)})
+	for par_t in [["tiradas", "tirada"], ["salas_fijas", "fija"], ["espejos", "espejo"], ["nombres_salas", "nombre"]]:
+		var d: Variant = p.get(String(par_t[0]), {})
+		if not d is Dictionary or (d as Dictionary).is_empty():
+			continue
+		var nuevo: Dictionary = {}
+		for k in d:
+			if String(k).is_valid_int() and pares.has(String(k).to_int()):
+				nuevo[str(int(pares[String(k).to_int()]))] = d[k]
+			elif not (String(par_t[0]) == "nombres_salas" and String(d[k]) == ""):
+				sin.append({"tipo": String(par_t[1]), "sala": String(k).to_int(), "valor": d[k], "motivo": motivo % String(k).to_int()})
+		if nuevo.is_empty():
+			p.erase(String(par_t[0]))
+		else:
+			p[String(par_t[0])] = nuevo
+	var vac: Variant = p.get("salas_vacias", [])
+	if vac is Array and not (vac as Array).is_empty():
+		var nv: Array = []
+		for x in vac:
+			if pares.has(int(x)):
+				nv.append(int(pares[int(x)]))
+			else:
+				sin.append({"tipo": "vacia", "sala": int(x), "valor": true, "motivo": motivo % int(x)})
+		if nv.is_empty():
+			p.erase("salas_vacias")
+		else:
+			p["salas_vacias"] = nv
+	var tit: String = String(p.get("titulos_claros", ""))
+	if tit.strip_edges() != "":
+		var partes: PackedStringArray = PackedStringArray()
+		for trozo in tit.split(";", false):
+			var kv: PackedStringArray = trozo.split("=", true, 1)
+			if kv.size() == 2 and kv[0].strip_edges().is_valid_int():
+				var id_t: int = kv[0].strip_edges().to_int()
+				if pares.has(id_t):
+					partes.append("%d=%s" % [int(pares[id_t]), kv[1].strip_edges()])
+				else:
+					sin.append({"tipo": "titulo", "sala": id_t, "valor": kv[1].strip_edges(), "motivo": motivo % id_t})
+			else:
+				partes.append(trozo)
+		p["titulos_claros"] = ";".join(partes)
+	var aps: Array = []
+	for ap in apariciones:
+		var quedan: Array = []
+		for e in ap["enemigos"]:
+			var t: String = String(e)
+			if not t.begins_with("pz"):
+				quedan.append(t)
+			elif pares.has(t.substr(2).to_int()):
+				quedan.append("pz%d" % int(pares[t.substr(2).to_int()]))
+			else:
+				sin.append({"tipo": "aparicion", "valor": {"cofre": String(ap["cofre"]), "extremo": t}, "motivo": motivo % t.substr(2).to_int()})
+		if not quedan.is_empty():
+			aps.append({"cofre": String(ap["cofre"]), "enemigos": quedan})
+	return {"par": p, "puzles": pz, "apariciones": aps, "sin": sin}
+
+
 static func _rect_de(r: Variant) -> Rect2i:
 	if r is Rect2i:
 		return r
@@ -7314,6 +7688,15 @@ func casilla_de_entrada(id_sala: int) -> Vector2i:
 	for c in _celdas_sala(s):
 		if not _ocupada.has(c) and not _bloqueos.has(c) and dist[c.y * w + c.x] >= 0:
 			libres.append(c)
+	if libres.is_empty():
+		# 12/12 (MS-541): una plantilla de puzle puede ocupar TODO el interior, puerta incluida (página, semilla 9, sala 2: el agua de la plantilla llega a la
+		# puerta). Entonces se empieza DELANTE de una de sus puertas: una casilla de suelo libre y alcanzable pegada a la puerta, fuera de la sala.
+		for pu in _puertas_de(id_sala):
+			var pc: Vector2i = pu["c"]
+			for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var c: Vector2i = pc + o
+				if c.x >= 0 and c.y >= 0 and c.x < w and c.y < h and _tipo(c) == SUELO and not _ocupada.has(c) and not _bloqueos.has(c) and dist[c.y * w + c.x] >= 0 and not libres.has(c):
+					libres.append(c)
 	if libres.is_empty():
 		return Vector2i(-1, -1)
 	libres.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
@@ -7372,7 +7755,7 @@ const MARGEN_RECORRIDO: int = 2
 const TIPOS_NODO: Array[String] = ["inicio", "lugar", "puzle", "combate", "tesoro", "jefe", "campamento", "salida", "libre", "pasillo"]
 const CIERRES: Array[String] = ["", "llave", "barrera", "cerrojo", "precipicio"]
 const LADOS: Array[String] = ["n", "e", "s", "o"]          ## mismo orden que DIRS
-const REC_INTENTOS: int = 40                               ## veces que se rehace la colocación entera antes de rendirse
+const REC_INTENTOS: int = 400                              ## veces que se rehace la colocación entera antes de rendirse (16/12: 40 → 400 para recetas con muchas salas de lados fijos, como el prototipo de Terra Fina; un mapa que ya salía usa el mismo intento que antes)
 const REC_CANDIDATOS: int = 90                             ## sitios que se prueban para cada sala
 
 
@@ -8374,6 +8757,8 @@ func _gen_recorrido() -> void:
 				peor = int(fallos[f])
 				motivo = String(f)
 		errores.append(motivo)
+		if OS.has_environment("MS_DEPURA_RECORRIDO"):
+			print("DEPURA fallos: ", fallos)
 		_recorrido_de_reserva()
 		return
 	var off: Vector2i
@@ -8664,7 +9049,7 @@ func _linea_de_lugar(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv
 		"zona", "camara":
 			if t.size() > 1:
 				t[1] = mover_pares.call(t[1])
-		"techo":
+		"techo", "muros_ruina":      # 12/12: `; muros_ruina x0 y0 x1 y1` (los `#` de ese rectángulo, con muros rectos de ruina) se traslada como el techo
 			if t.size() >= 5:
 				var x0: int = clampi(t[1].to_int() + d.x, marco.position.x, marco.end.x - 1)
 				var y0: int = clampi(t[2].to_int() + d.y, marco.position.y, marco.end.y - 1)
@@ -9586,7 +9971,7 @@ func _poner_premio(id: String, premio: String) -> String:
 			t = _con_clave(t, "glifo", premio.substr(6))
 		else:
 			t = _sin_clave(t, "glifo")
-			t = _con_clave(t, "da", (JEFE_DA if id.begins_with("jefe") else String(COFRES["legendario"]["da"])) + "+" + premio)
+			t = _con_clave(t, "da", (jefe_da() if id.begins_with("jefe") else String(COFRES["legendario"]["da"])) + "+" + premio)
 	else:
 		t = _con_clave(t, "da", premio)
 	lineas[i] = "; " + " ".join(t)

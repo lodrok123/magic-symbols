@@ -1,0 +1,48 @@
+{
+  "lote": "ruinas_puzles",
+  "descripcion": "16/12: mazmorra de ruinas con los puzles de hoy (Pablo: «todo lo de hoy», «mazmorra, sala por puzle»): agua con surco y T, brasero sin línea con pila, placa de peso con cuerda por el suelo, y los cinco de la pieza lógica. Con cámara A (Pablo: «recuerda usarlo con cámara A»).",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtRuinasPuzles",
+      "base": "prueba",
+      "kit": "demo",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 1,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "ruinas",
+        "luz": "mazmorra",
+        "kit": "demo",
+        "runas": "fuego,agua,tierra,flecha,linea,raido,suelo",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": true,
+        "tesoro": true,
+        "ruinas_completas": true,
+        "ruinas_interior": true,
+        "techo_ruinas": true,
+        "titulo_nivel": "Ruinas: los puzles de hoy",
+        "vestido": 1.0,
+        "camara_a": true
+      },
+      "receta_de": "ruinas_puzles",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

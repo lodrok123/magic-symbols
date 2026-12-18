@@ -108,6 +108,9 @@ func precalentar(origen: Vector3, destino: Vector3, con_formas: bool = false) ->
 		lanzar(String(e), origen, destino)
 		if con_formas:
 			lanzar_forma("columna", String(e), origen, destino, {"dura": 0.4})
+	# 16/12/2026 · El vapor (hielo que caduca, burbuja que se evapora, magma × agua) no sale de ningún lanzamiento: la primera vez costaba 24 ms
+	# en un fotograma (herramientas/perfil_picos_mundo.gd); las siguientes, 0,6 ms. Aquí se paga detrás del velo.
+	vapor(origen)
 
 
 ## Lanza un hechizo de `elemento` desde los pies del lanzador hasta los pies del objetivo.
@@ -1741,6 +1744,8 @@ func chispas_mano(elemento: String, esc: float = 1.0) -> GPUParticles3D:
 
 ## Nube gris de ceniza y polvo (un objeto que se consume o una fuente que se apaga).
 func ceniza(p: Vector3) -> void:
+	if not CalidadPresentacion.permite("ceniza"):       # RF10: tope de presentación por fotograma (no cambia lo que pasa, solo lo que se enseña)
+		return
 	_estallido(p + Vector3(0.0, 0.3, 0.0), "humo", 6, 1.6, 0.6, 0.6, false, Color(0.55, 0.53, 0.58),
 		Vector3(0.0, 0.5, 0.0))
 	_estallido(p + Vector3(0.0, 0.2, 0.0), "polvo", 6, 1.2, 1.0, 0.45, false, Color(0.62, 0.58, 0.55),
@@ -1749,6 +1754,8 @@ func ceniza(p: Vector3) -> void:
 
 ## Destello breve del color de un elemento (un tótem que se activa, una llama que prende, el puente que se tiende).
 func chispazo(p: Vector3, elemento: String) -> void:
+	if not CalidadPresentacion.permite("chispa"):       # RF10: tope de presentación por fotograma (no cambia lo que pasa, solo lo que se enseña)
+		return
 	var c: Color = COLOR.get(elemento, Color.WHITE)
 	_estallido(p, "destello", 8, 0.6, 2.0, 0.3, true, c, Vector3.ZERO)
 	_luz(p, c, 1.6, 3.0, 0.4)
@@ -1772,6 +1779,8 @@ func chispas_agua(n: int = 4) -> GPUParticles3D:
 
 ## Un chispazo pequeño y azul (el agua electrificada, de vez en cuando): menos piezas, más lento y con una luz corta y floja.
 func chispazo_suave(p: Vector3, color: Color = COLOR_CHISPA_AGUA) -> void:
+	if not CalidadPresentacion.permite("chispa"):       # RF10: tope de presentación por fotograma (no cambia lo que pasa, solo lo que se enseña)
+		return
 	_estallido(p, "destello", 3, 0.35, 0.9, 0.14, true, color * BRILLO_CHISPA_AGUA, Vector3.ZERO)
 	_luz(p, color, 0.45, 1.6, 0.25)
 
@@ -1794,6 +1803,8 @@ static func atenuar(gp: GPUParticles3D, k: float) -> void:
 
 ## Bocanada de vapor (el fuego sobre un charco, el agua sobre brasas): 2,5 s.
 func vapor(p: Vector3) -> void:
+	if not CalidadPresentacion.permite("vapor"):       # RF10: tope de presentación por fotograma (no cambia lo que pasa, solo lo que se enseña)
+		return
 	# 6/11: con la hoja `vapor.png` (24 fotogramas en bucle, tinte blanco-azulado) en vez de las bolas de «humo» de antes: lo usan la burbuja que se evapora, el hielo que caduca y el cruce magma×agua.
 	ARTE_ENTORNO.vapor_emisor(self, p + Vector3(0.0, 0.3, 0.0), maxf(escala, 0.1), false, 0.4)
 	if is_inside_tree():
@@ -1823,6 +1834,8 @@ var _sombreado_onda: Shader = null
 
 
 func salpicadura(p: Vector3, tam: float = 1.0) -> void:
+	if not CalidadPresentacion.permite("salpicadura"):       # RF10: tope de presentación por fotograma (no cambia lo que pasa, solo lo que se enseña)
+		return
 	if _sombreado_onda == null:
 		_sombreado_onda = Shader.new()
 		_sombreado_onda.code = CODIGO_ONDA_AGUA

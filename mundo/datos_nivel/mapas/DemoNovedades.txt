@@ -1,0 +1,100 @@
+#################################################
+#.........#######################################
+#.........#######################################
+#.........#######################################
+#.........#######################################
+#.........#######################################
+#####.###########################################
+#####.###########################################
+#####R#####.............####........#..........##
+#.........#.............###Lu.......#.....T....##
+#.........#.....#.......###-........#..........##
+#.cc......#.....#..........cc...............S..##
+#...............#..........cc..................##
+#...............###.....#..cc.......#z...u.....##
+###########.............#..cc.......#....T.....##
+###########.............#..cc.......#########..##
+###########.............#############...........#
+####################..###############..Lu.......#
+###################.........#########..-...cc...#
+###################.........#########..c....c...#
+###################.....#...#########..c....c...#
+###################......#..#########..c....c...#
+###################.....#...#########..c....c...#
+###################.........#########..cccccc...#
+###################.........#########...........#
+#####################################...........#
+#####################################...........#
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+; DEMO DE NOVEDADES (15/12/2026). Nivel de PRUEBA montado por herramientas/montar_demo_novedades.py: no editar a mano, cambiar el guion.
+; Lo abre escenas/PruebaDemoNovedades.tscn (tools/probar_demo_novedades.cmd). Lo comprueba herramientas/escenario_demo_novedades.gd.
+; Recorrido, de este a oeste. CLARO: asa lo que cae del nido con el brasero, riega la seta y el brote, prende la resina, vuelca la tinaja sobre el brasero y tala y riega el árbol.
+; FOSO: agua a la tinaja; cuando el foso se llena, el puente de tablas queda a ras y se cruza.
+; CAMPAMENTO: la campana (al otro lado del murete, por el norte) atrae al goblin suelto; fuego y agua a la caldera dan una nube que tapa al de puesto; tierra a la colmena le suelta las abejas.
+; TORNO: agua al molino y tierra a la cesta bajan el contrapeso y abren la reja; con dos piedras se queda abierta. Detrás, el cofre final.
+; Desvíos: al sur del campamento, el MAZO colgado (tierra lo balancea, fuego lo suelta sobre la placa); al sur del claro, la BALSA que pasa cargada bajo la viga.
+; giro 40 17 180
+; giro 39 17 90
+; giro 39 18 90
+; pieza b_foso cuenca 39 19 celdas=39,19..39,23+40,23..44,23+44,18..44,22+43,18
+; pieza b_tinaja tinaja 40 17 canal=39,17+39,18
+; puzle b_vierte cuando=b_tinaja.agua_llega hace=b_tinaja.abrir_cauce(2.0,40)
+; pieza b_balsa balsa 39 23 ruta=40,23+41,23+42,23+43,23+44,23+44,22+44,21+44,20+44,19+44,18+43,18 calado=0.2 vel=1.5 carga=si
+; pieza b_viga viga_baja 42 23 eje=z
+; pieza b_vado vado 44 20
+; pieza b_cofre cofre 43 17 abre_si=b_balsa.atracada da=oro:40
+; pieza m_mazo mazo_colgado 23 21
+; pieza m_tinaja tinaja_fragil 24 21
+; pieza m_placa pulsador 23 21 modo=presencia peso=2
+; pieza m_cofre cofre 20 23 abre_si=m_placa.activo da=oro:40
+; muros_ruina 24 20 25 22
+; pieza fin_cofre cofre 5 2 da=oro:200
+; pieza t_foso cuenca 2 11 celdas=2,11..3,11
+; pieza t_molino molino 3 11 hechizo=si
+; pieza t_reja puerta 5 8 modelo=reja
+; pieza t_cesta colgante 7 10 tipo=cesta alto=si pide=2 lado=n molino=t_molino ayuda=1
+; puzle t_abre cuando=t_cesta.tira hace=t_reja.abrir
+; puzle t_cierra cuando=t_cesta.suelta hace=t_reja.cerrar
+; pieza c_campana pulsador 18 9 modo=magia rearme=3
+; pieza c_suelto goblin 14 10
+; pieza c_puesto goblin 12 12 quieto=si
+; pieza c_colmena colmena 12 11
+; pieza c_caldera caldera 15 15 niebla=si
+; giro 28 9 180
+; giro 27 9 90
+; giro 27 10 90
+; pieza p_foso cuenca 27 11 celdas=27,11..27,15+28,11..28,15
+; pieza p_tinaja tinaja 28 9 canal=27,9+27,10
+; puzle p_vierte cuando=p_tinaja.agua_llega hace=p_tinaja.abrir_cauce(3.0,54)
+; pieza p_puente puente_tablas 27 13 celdas=27,13+28,13 margen=0.2
+; pieza p_cofre cofre 25 15 abre_si=p_puente.a_ras da=oro:40
+; pieza r_nido nido 38 8
+; pieza r_comida nido 41 8
+; pieza r_comida_b brasero 42 9 encendido=si
+; pieza r_seta seta 45 8 riego=6
+; pieza r_brote brote 46 10 planta=bayas crece=6
+; pieza r_resina tronco_resina 38 13
+; pieza r_tinaja tinaja 41 13 vuelca=si
+; pieza r_tinaja_b brasero 41 14 encendido=si
+; pieza r_tocon arbol 44 13 modelo=pino talable=si rebrota=8

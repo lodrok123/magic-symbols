@@ -1,0 +1,28 @@
+; catalogo tf_guardia_limos
+; titulo La guardia y los limos
+; tipo salida
+; necesita fuego+flecha
+; bioma cueva
+; validacion pendiente
+; pide fuego
+; activa vg.todos_derrotados
+; resuelto vg.todos_derrotados
+; barrera si
+; prueba solucion A: vida 9999 | cruza 4:6 a 4:5 | derrota todos | espera vg todos | max 10 | espera premio cerrado | max 3
+; prueba nada: vida 9999 | cruza 4:6 a 4:5 | nunca vg todos | durante 6
+;  16/12/2026 (Pablo: tras el Brazal queda UNA sala de énfasis de la guardia, con limos; que se resuelva con fuego, teñidos de otro elemento).
+;  Tanda docs/conceptos/terrafina_1612, lámina guardia_limos. Dos limos de AGUA: el fuego los parte en dos pequeños, que saltan a la vez;
+;  cubrirse con la guardia del Brazal para la andanada y otra flecha de fuego remata a cada pequeño. Al limpiar, se abre la salida.
+;  PROTOTIPO: la boca de entrada no se cierra todavía (falta la pieza); sin comprobar que la guardia pare la acometida del limo.
+;  16/12 (Pablo, playtest del prototipo: «pon cofres comunes en la resolución de los puzles pequeños»): al resolverlo aparece un cofre común (`premio`).
+#########
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+....#....
+; pieza l1 limo 2 2 elemento=agua
+; pieza l2 limo 6 2 elemento=agua
+; pieza vg vigia 1 1 de=1,1..7,5 flag=$NIVEL.$ID.limpio
+; pieza premio cofre 4 1 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.premio da=tabla:cofre_pequeno

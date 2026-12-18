@@ -1,0 +1,27 @@
+; catalogo b1_tres_braseros
+; titulo Los tres braseros del santuario
+; tipo premio
+; necesita fuego+muro
+; validacion aceptado
+; pide fuego y muro
+; resuelto cofre.abierto
+; bioma bosque
+;  Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha.
+;  Cofre ÉPICO DE TINTA del Bosque 01 (fragmento de tintero). Tres braseros de pie en fila de lado a lado que se apagan a los 1,5 s y un tótem que los cuenta.
+;  Fuego + muro de tres rayas delante del centro los prende a la vez. Con flechas no da tiempo; el haz va en fila y los de pie lo cortan.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 3:1 con linea_z+linea_z+linea_z desde 3:2 | espera luces todos | max 3 | abre cofre
+; prueba nada_flechas_rapidas: golpe fuego ba desde 2:2 | reposo 1.0 | golpe fuego bb desde 3:2 | reposo 1.0 | golpe fuego bc desde 4:2 | nunca luces todos | durante 5
+; prueba nada_haz: golpe fuego 3:1 con linea_x+linea_x desde 3:3 | nunca luces todos | durante 5
+; prueba nada_cofre: nunca cofre cerrado | durante 4
+#######
+##TTT##
+##...##
+#.....#
+#.....#
+.......
+; pieza ba brasero 2 1 dura=1.5
+; pieza bb brasero 3 1 dura=1.5
+; pieza bc brasero 4 1 dura=1.5
+; pieza luces contador 1 3 de=2,1+3,1+4,1 modelo=totem
+; pieza cofre cofre 5 3 modelo=epico aparece_si=luces.todos abierto=$NIVEL.$ID.cofre da=fragmento_tintero:1

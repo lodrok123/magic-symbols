@@ -1,5 +1,7 @@
 # Plan de HECHIZOS Y LIBRO (22/11/2026)
 
+> **Superado (16/12/2026).** Este documento describe una ruta, unos niveles o unos kits de hechizos que ya no son los de la demo. La ruta vigente está en [RUTA_DEMO.md](RUTA_DEMO.md) (`Niveles.RUTA_DEMO` y `Niveles.HECHIZOS_RUTA`). Se conserva como historia: no lo uses para decidir.
+
 22/11/2026 · contexto **dirección (análisis)** · **plan para que Pablo decida; nada implementado.** Parte de `CATALOGO_EXISTENTE_2026-11-22.md` (§0, §2, §4), de las propuestas H1–H12, TU1–TU6 y M1 de `PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md`, de `DIBUJAR_EN_GAMEPLAY_2026-11-21.md`, de `REFERENCIAS_JUEGOS_2026-11-21.md` §2 y de la ruta de `PUZLES_DEMO_RUTA_2026-11-20.md`. Las cifras dudosas se han vuelto a mirar en el código (§1).
 
 **Costes:** **B** = una tarde o menos, casi todo datos o mapas · **M** = un par de días, con interfaz o lógica nueva · **A** = una semana o más, sobre todo el libro.

@@ -105,7 +105,7 @@ func _bancal_y_puente() -> void:
 	var bp: Puzle3D.BancalPuzle = b as Puzle3D.BancalPuzle
 	var pq: PuenteRaices3D = pr as PuenteRaices3D
 	_ok("2 el tocón seco está puesto (provisional tronco_seco) y el musgoso aún no", bp._seco != null and bp._vivo == null and bp._seco.visible)
-	_ok("2 el tocón NO lleva cuerpos de colisión (si no, la casilla bloqueada no recibiría el agua)", bp.find_children("*", "CollisionObject3D", true, false).is_empty())
+	_ok("2 el tocón NO lleva cuerpos de colisión (si no, la casilla bloqueada no recibiría el agua)", bp.find_children("*", "PhysicsBody3D", true, false).is_empty() and not Terreno3D.bloqueada(bp.celda))      # 13/12: sí lleva un Area3D (el blanco de agua y fuego, solo en la capa de reactivos): lo que no puede llevar es un cuerpo que bloquee
 	_ok("2 la casilla del tocón no está bloqueada", not Terreno3D.bloqueada(toc))
 	_ok("2 antes del agua el puente está plegado y sus casillas son agua «~» (no andables)", not pq.tendido and _letras(celdas) == "~~~~" and z._cumple("raices", "plegado"))
 	# El agua, por la misma puerta que el hechizo: ReaccionesSuelo3D (clasifica la casilla y la moja).

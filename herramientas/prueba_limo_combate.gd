@@ -111,6 +111,7 @@ func _escenario() -> void:
 	await _caso_agua_honda()
 	await _caso_golpe_f()
 	await _caso_divide()
+	await _caso_vulnerables_fuego()
 	await _caso_pequeno()
 	await _caso_sin_sitio()
 	await _caso_bloque()
@@ -187,7 +188,7 @@ func _caso_llama_propia() -> void:
 	var c := Vector2i(10, FILA)
 	var l: Limo3D = _limo(c, "fuego")
 	var d: Dictionary = _preparar(Vector2i(12, FILA), "fuego", ["barrera"])
-	var lanzo: bool = _lanzar(d, Vector3(-1, 0, 0), l.position)
+	var lanzo: bool = _lanzar(d, Vector3(-1, 0, 0), _pos(c + Vector2i(1, 0)))      # la barrera nace en la casilla de delante (cast point): se lanza desde la de al lado
 	_ok("7 se levanta una barrera de fuego sobre el limo de fuego", lanzo)
 	var min_vida: float = l.health
 	var t: float = 0.0
@@ -203,7 +204,7 @@ func _caso_llama_propia() -> void:
 	# Sin teñir, la llama lo tiñe (y no lo quema).
 	var l2: Limo3D = _limo(c)
 	d = _preparar(Vector2i(12, FILA), "fuego", ["barrera"])
-	_lanzar(d, Vector3(-1, 0, 0), l2.position)
+	_lanzar(d, Vector3(-1, 0, 0), _pos(c + Vector2i(1, 0)))
 	await avanzar_s(2.0)
 	_ok("7 sin teñir, la llama lo tiñe de fuego sin quemarlo", l2.elemento == "fuego" and l2.health >= Limo3D.VIDA - 0.01 and not l2.grande,
 		"«%s» · vida %.1f · grande %s" % [l2.elemento, l2.health, l2.grande])
@@ -290,12 +291,13 @@ func _vivos() -> Array:
 
 
 func _caso_divide() -> void:
+	# 17/12/2026: con hielo, porque los limos de agua y de tierra ya no se dividen con fuego (`_caso_vulnerables_fuego`).
 	# D3 · el FUEGO divide al limo teñido de otro elemento: normal → 2 pequeños; grande → 2 normales; mitad de vida cada uno, mismo elemento.
-	var l: Limo3D = _limo(Vector2i(10, FILA), "agua")
+	var l: Limo3D = _limo(Vector2i(10, FILA), "hielo")
 	l.health = 24.0
 	await avanzar(3)
 	var d: Dictionary = _preparar(Vector2i(11, FILA), "fuego", ["flecha"])
-	_ok("12 normal de agua + fuego: la previsión dice «divide»", _prevista(d, l, Vector3(-1, 0, 0)) == "divide", "dice «%s»" % _prevista(d, l, Vector3(-1, 0, 0)))
+	_ok("12 normal de hielo + fuego: la previsión dice «divide»", _prevista(d, l, Vector3(-1, 0, 0)) == "divide", "dice «%s»" % _prevista(d, l, Vector3(-1, 0, 0)))
 	_lanzar(d, Vector3(-1, 0, 0))
 	var t: float = 0.0
 	while t < 1.5 and not l.se_dividio:
@@ -304,7 +306,7 @@ func _caso_divide() -> void:
 	var hs: Array = l.hijos.filter(func(h: Variant) -> bool: return is_instance_valid(h))
 	_creados.append_array(hs)
 	_ok("12 deja %d pequeños" % Limo3D.N_HIJOS, hs.size() == Limo3D.N_HIJOS and hs.all(func(h: Limo3D) -> bool: return h.pequeno and not h.grande), "hijos %d" % hs.size())
-	_ok("12 del mismo elemento (agua)", hs.all(func(h: Limo3D) -> bool: return h.elemento == "agua" and h.cuerpo.elemento == "agua"))
+	_ok("12 del mismo elemento (hielo)", hs.all(func(h: Limo3D) -> bool: return h.elemento == "hielo" and h.cuerpo.elemento == "hielo"))
 	_ok("12 con la mitad de la vida (máx %.1f · actual %.1f de 24)" % [Limo3D.VIDA * Limo3D.FRACCION_VIDA_HIJO, 24.0 * Limo3D.FRACCION_VIDA_HIJO],
 		hs.all(func(h: Limo3D) -> bool: return is_equal_approx(h.vida_max, Limo3D.VIDA * 0.5) and is_equal_approx(h.health, 12.0)), str(hs.map(func(h: Limo3D) -> float: return h.health)))
 	_ok("12 a escala 0,6 (cuerpo y cápsula más bajos)", hs.all(func(h: Limo3D) -> bool: return is_equal_approx(h.cuerpo.tamano, 0.6) and h.altura < LimoVisual3D.ALTO))
@@ -312,11 +314,11 @@ func _caso_divide() -> void:
 	_ok("12 en casillas distintas, adyacentes y libres", celdas.size() == 2 and celdas[0] != celdas[1] and celdas.all(func(c: Vector2i) -> bool: return absi(c.x - 10) <= 1 and absi(c.y - FILA) <= 1 and c != Vector2i(10, FILA)), str(celdas))
 	_ok("12 están en el grupo de enemigos y el padre ya no", hs.all(func(h: Limo3D) -> bool: return h.is_in_group("combate3d")) and not l.is_in_group("combate3d"))
 	await _calmar()
-	# Grande de agua → dos normales.
-	var g: Limo3D = _limo(Vector2i(10, FILA), "agua", true)
+	# Grande de hielo → dos normales.
+	var g: Limo3D = _limo(Vector2i(10, FILA), "hielo", true)
 	await avanzar(3)
 	d = _preparar(Vector2i(11, FILA), "fuego", ["flecha"])
-	_ok("13 grande de agua + fuego: la previsión dice «divide»", _prevista(d, g, Vector3(-1, 0, 0)) == "divide")
+	_ok("13 grande de hielo + fuego: la previsión dice «divide»", _prevista(d, g, Vector3(-1, 0, 0)) == "divide")
 	_lanzar(d, Vector3(-1, 0, 0))
 	t = 0.0
 	while t < 1.5 and not g.se_dividio:
@@ -325,6 +327,33 @@ func _caso_divide() -> void:
 	_creados.append_array(ns)
 	_ok("13 el grande da dos NORMALES (ni grandes ni pequeños)", ns.size() == 2 and ns.all(func(h: Limo3D) -> bool: return not h.grande and not h.pequeno and is_equal_approx(h.cuerpo.tamano, 1.0)))
 	_ok("13 con la mitad de la vida (15)", ns.all(func(h: Limo3D) -> bool: return is_equal_approx(h.vida_max, 15.0) and is_equal_approx(h.health, 15.0)), str(ns.map(func(h: Limo3D) -> float: return h.health)))
+	await _calmar()
+
+
+func _caso_vulnerables_fuego() -> void:
+	# 17/12/2026 (Pablo, kit del Bosque 01): teñidos de agua o de tierra, el fuego NO los parte ni remata al pequeño: les hace el doble de daño.
+	for el in ["agua", "tierra"]:
+		var l: Limo3D = _limo(Vector2i(10, FILA), el)
+		await avanzar(3)
+		var h: Hechizo = Hechizo.construir(load("res://nucleo/fire_rune.tres") as RuneData, {})
+		_ok("12b limo de %s + fuego: ni divide ni muere de golpe" % el, l.accion_elemento("fuego") == "", l.accion_elemento("fuego"))
+		var dec: Dictionary = l.decidir_golpe(h)
+		_ok("12b limo de %s: el fuego hace ×%.0f" % [el, Limo3D.MULT_FUEGO_VULNERABLE], is_equal_approx(float(dec["mult"]), Limo3D.MULT_FUEGO_VULNERABLE) and float(dec["dano"]) > 0.0, str(dec["mult"]))
+		var v0: float = l.health
+		l.golpe(h, Vector3(-1, 0, 0))
+		await avanzar_s(0.3)
+		var vivo: bool = is_instance_valid(l)
+		_ok("12b limo de %s: recibe daño y no deja hijos (vida %.1f → %.1f)" % [el, v0, l.health if vivo else 0.0], not vivo or (not l.se_dividio and l.hijos.is_empty() and (l.muerto or l.health < v0 - 0.5)))
+		await _calmar()
+		var q: Limo3D = Limo3D.crear(maqueta, _pos(Vector2i(10, FILA)), el, false, true)
+		q.quieto = true
+		_creados.append(q)
+		await avanzar(3)
+		_ok("12b pequeño de %s + fuego: tampoco «muere» de golpe (daño ×2)" % el, q.accion_elemento("fuego") == "" and is_equal_approx(q.multiplicador("fuego"), Limo3D.MULT_FUEGO_VULNERABLE))
+		await _calmar()
+	var hi: Limo3D = _limo(Vector2i(10, FILA), "hielo")
+	await avanzar(3)
+	_ok("12b el de hielo sigue igual: fuego ×1", is_equal_approx(hi.multiplicador("fuego"), 1.0))
 	await _calmar()
 
 
@@ -341,13 +370,13 @@ func _caso_pequeno() -> void:
 	await avanzar_s(1.0)
 	_ok("14 con su elemento sube un escalón (pequeño → normal, no grande)", not p.pequeno and not p.grande and is_equal_approx(p.cuerpo.tamano, 1.0), "pequeno %s grande %s tam %.2f" % [p.pequeno, p.grande, p.cuerpo.tamano])
 	await _calmar()
-	var q: Limo3D = Limo3D.crear(maqueta, _pos(Vector2i(10, FILA)), "agua", false, true)
+	var q: Limo3D = Limo3D.crear(maqueta, _pos(Vector2i(10, FILA)), "hielo", false, true)
 	q.quieto = true
 	_creados.append(q)
 	await avanzar(3)
 	d = _preparar(Vector2i(11, FILA), "fuego", ["flecha"])
 	var prev: String = _prevista(d, q, Vector3(-1, 0, 0))
-	_ok("15 pequeño de agua + fuego: la previsión dice «muere»", prev == "muere", "dice «%s»" % prev)
+	_ok("15 pequeño de hielo + fuego: la previsión dice «muere»", prev == "muere", "dice «%s»" % prev)
 	var capt: Dictionary = {}
 	q.tree_exiting.connect(func() -> void:       # el limo muerto se libera en el mismo fotograma: se lee justo antes
 		capt["muerto"] = q.muerto
@@ -367,7 +396,7 @@ func _caso_pequeno() -> void:
 func _caso_sin_sitio() -> void:
 	# Rodeado (solo queda libre la casilla por donde llega la flecha: 1 < 2) no se divide y recibe el fuego de siempre.
 	var c0 := Vector2i(10, FILA)
-	var l: Limo3D = _limo(c0, "agua")
+	var l: Limo3D = _limo(c0, "hielo")
 	var cercos: Array = []
 	for dx in [-1, 0, 1]:
 		for dy in [-1, 0, 1]:

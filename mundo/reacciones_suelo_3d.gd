@@ -97,7 +97,7 @@ static func casillas_de_impacto(elemento: String, punto: Vector3, radio: float =
 ## Aplica un impacto al estado del suelo. Devuelve lo que devolvió `EstadosSuelo3D.aplicar` ({cambio, efecto}) de la primera casilla que cambió (o la primera) más `casillas` (cuántas cambiaron),
 ## o {} si no tocaba nada. Con `radio` marca hasta `MAX_CASILLAS_POR_IMPACTO` casillas (`casillas_de_impacto`). Un chorro que dura (`duracion` > 0) no es un impacto por casilla y no hace nada.
 static func aplicar(a: AccionElemental) -> Dictionary:
-	if not a.toca_suelo:
+	if EstadosSuelo3D.interacciones and not a.toca_suelo:
 		return {}
 	var accion: String = String(ACCION_DE.get(a.elemento, ""))
 	if accion == "" or a.duracion > 0.0:

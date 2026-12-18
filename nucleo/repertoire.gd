@@ -79,6 +79,8 @@ static var max_sigils_per_page: int = 0:
 			base_sigils_per_page = v          # 10/11: lo fija el nivel o el libro: esa es la BASE (los engarces de `Mejoras` no la cambian)
 ## 10/11: los huecos que fijó el nivel o el libro, SIN engarces. `Mejoras` calcula el total desde aquí (máx(base, 1 + engarces)) en vez de adivinarlo.
 static var base_sigils_per_page: int = 0
+## 17/12/2026 (Pablo, kit del Bosque 01): en la ruta de la demo cada engarce SUMA un hueco a la base (2 → 3 con el del elemental). Lo pone `Lanzador3D.aplicar_progresion`.
+static var engarce_suma: bool = false
 static var _desde_mejoras: bool = false      ## true mientras escribe `Mejoras` (no es una base nueva)
 
 

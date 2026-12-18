@@ -5,7 +5,7 @@ extends "res://herramientas/escenario_base.gd"
 ## los estados por posición XZ) y que el interruptor y las colisiones se portan. Cómo SE VE se mide con `captura_v7.gd` (con ventana).
 ##
 ##   1  con `TerraFina3D.terrazas_shader_suelo = true`: la malla «Terrazas» tiene 2 superficies, la tapa con `_mat_suelo` y el muro con `_mat_lado_suelo`
-##   2  la tapa: 6 vértices por casilla elevada, todos mirando arriba, y la altura de cada vértice es la de la casilla que contiene su XZ
+##   2  la tapa: 6 × DIV² vértices por casilla elevada, todos mirando arriba, y la altura de cada vértice es la de la casilla que contiene su XZ
 ##   3  el labio y la falda de los escalones (BordePiedras3D de la maqueta) existen; el labio lleva el shader del suelo
 ##   4  el estado del juego sobre una terraza llega al shader por la misma textura que el suelo (misma casilla XZ)
 ##   5  interruptor apagado: una sola superficie de color por vértice y el labio de vértices, como antes
@@ -74,18 +74,18 @@ func _tapa(mi: MeshInstance3D) -> void:
 	for c in Terreno3D.alturas.keys():
 		if Terreno3D.altura_en(c) > 0:
 			n_elev += 1
-	_ok("2.1 6 vértices por casilla elevada (%d casillas)" % n_elev, vs.size() == 6 * n_elev, "%d vértices" % vs.size())
+	_ok("2.1 6 × DIV² vértices por casilla elevada (%d casillas)" % n_elev, vs.size() == 6 * TerraFina3D.Ladera.DIV ** 2 * n_elev, "%d vértices" % vs.size())
 	var todas_arriba: bool = true
 	var mal_altura: int = 0
 	for i in range(vs.size()):
-		if ns[i].dot(Vector3.UP) < 0.999:
+		if ns[i].dot(Vector3.UP) <= 0.0:
 			todas_arriba = false
 		# El vértice cae en una esquina: se desplaza un pelín hacia el centro de su triángulo para saber a qué casilla pertenece. Aquí basta con el centroide de cada triángulo.
 	for t in range(0, vs.size(), 3):
 		var cen: Vector3 = (vs[t] + vs[t + 1] + vs[t + 2]) / 3.0
 		var c := Vector2i(int(floorf(cen.x / LADO)), int(floorf(cen.z / LADO)))
 		var y_esp: float = Terreno3D.alto_suelo + float(Terreno3D.altura_en(c)) * Terreno3D.ALTO_NIVEL
-		if absf(vs[t].y - y_esp) > 0.001 or Terreno3D.altura_en(c) <= 0:
+		if absf(vs[t].y - y_esp - Terreno3D.relieve_terreno_en(vs[t])) > 0.001 or Terreno3D.altura_en(c) <= 0:
 			mal_altura += 1
 	_ok("2.2 toda la tapa mira hacia arriba", todas_arriba)
 	_ok("2.3 cada triángulo de la tapa está a la altura de la casilla que contiene su XZ (el shader lee esa casilla del mapa)", mal_altura == 0, "%d mal" % mal_altura)

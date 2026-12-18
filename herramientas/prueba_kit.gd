@@ -101,7 +101,9 @@ func _bosque() -> void:
 	clave = Lanzador3D.aplicar_progresion("pruebas")
 	_ok("3 con kit: progresión «pruebas»", clave == "pruebas")
 	# 30/11 (Pablo: «mete en el kit el grimorio nv 1»): los kits de demo arrancan con el libro verde (nivel 1) y los demás con el azul (2).
-	_ok("3b «pruebas» lleva el grimorio de nivel 2 (azul)", Equipo3D.nivel_grimorio == 2, str(Equipo3D.nivel_grimorio))
+	# 10/12/2026 (Pablo: «siempre usa el libro más reciente, en este caso el verde»): también los demás kits llevan el verde, y se abre el libro nuevo.
+	_ok("3b «pruebas» lleva el grimorio de nivel 1 (verde)", Equipo3D.nivel_grimorio == 1, str(Equipo3D.nivel_grimorio))
+	_ok("3b «pruebas» abre el libro nuevo verde", Lanzador3D.libro_ui_del_kit == "verde", Lanzador3D.libro_ui_del_kit)
 	for kit_demo in Repertoire.KITS_DE_DEMO:
 		Lanzador3D.aplicar_progresion(kit_demo)
 		_ok("3b «%s» lleva el grimorio de nivel 1 (verde, un sello por página)" % kit_demo, Equipo3D.nivel_grimorio == 1 and int(load("res://presentacion/ui/laminas_grimorio.gd").sellos_oficiales(Equipo3D.nivel_grimorio)) == 1, str(Equipo3D.nivel_grimorio))
@@ -151,7 +153,7 @@ func _demo() -> void:
 	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
 	var antes: Array = Lanzador3D.glifos_del_kit("demo")
 	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = true
-	_ok("13 demo: con DEMO_SIN_BARRERA_NI_ALTURA = false vuelven barrera y altura al kit", antes.has("barrera") and antes.has("altura") and antes.size() == 6, str(antes))
+	_ok("13 demo: con DEMO_SIN_BARRERA_NI_ALTURA = false vuelven barrera y altura al kit", antes.has("barrera") and antes.has("altura") and antes.size() == 7, str(antes))
 	_ok("13 los kits que NO son de demo conservan barrera y altura (pruebas, todo, nivel1)", Lanzador3D.glifos_del_kit("pruebas").has("barrera") and Lanzador3D.glifos_del_kit("todo").has("altura") and Lanzador3D.glifos_del_kit("nivel1").has("barrera"))
 	_ok("13 demo: tres páginas, seis glifos por página", Repertoire.max_pages == 3 and Repertoire.max_sigils_per_page == 6)
 	_ok("13 demo: libro «avanzado» (23/11: el oficial en todos los kits)", Repertoire.libro == "avanzado", Repertoire.libro)

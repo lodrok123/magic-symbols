@@ -177,13 +177,12 @@
 ; --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ; 0 · EL SENDERO DE MONTE SUMICIO (13/11/2026, Pablo: la salida va al norte). La fraga se abre en x=24 y sube por roca hasta el claro del sendero (17..31, 1..8).
 ; La entrada desde_sumicio (24,3) es donde aparece Mid al volver; la salida a_sumicio (24,1) sube a Monte Sumicio con E. Al lado, los tres puntos del ENCARGO de
-; Marimanta (escenas/bosque_02_3d.gd, flags montesumicio.encargo.*): el hito del sendero, una planta para el herbario y el nido para el bestiario.
+; Marimanta (escenas/bosque_02_3d.gd, flags montesumicio.encargo.*). 11/12 (MS-362): la planta y el nido se van a dos claros (ver «ENCARGO» más abajo); aquí queda el cartel.
 ; --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ; pieza desde_sumicio entrada 24 3 mira=s
 ; pieza a_sumicio salida 24 1 a=MonteSumicio:desde_fraga modo=usar
 ; decorado cartel 26 3
 ; decorado helecho_ancho 21 5
-; decorado nido 28 6
 ; decorado roca_est_musgo_1 18 3
 ; decorado roca_est_musgo_2 30 4
 ; decorado tocon 19 7
@@ -329,6 +328,9 @@
 ; pieza flor_silv_linde flor_silvestre 13 40 rebrota=90
 ; pieza helecho_linde helecho 4 45 rebrota=90
 ; pieza flor_claro flor 29 41 rebrota=90
+; ENCARGO de Marimanta (11/12, MS-362): el helecho para el herbario en el claro de la linde y el nido para el bestiario en la pradera alta.
+; decorado helecho_ancho 9 41
+; decorado nido 22 30
 ; pieza raiz_claro raiz 29 43 rebrota=90
 ; pieza lavanda_pradera_a lavanda 26 26 rebrota=90
 ; pieza lavanda_pradera_b lavanda 27 27 rebrota=90

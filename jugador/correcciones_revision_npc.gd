@@ -61,6 +61,9 @@ static func aplicar(id: String, ap: AnimationPlayer, sk: Skeleton3D) -> void:
 			if ap.has_animation(c):
 				var g: Vector2 = CHAMAN_ABRIR_BRAZOS[c]
 				_sustituir(ap, c, abrir_hacia_fuera(ap.get_animation(c), sk, "Arm", "ForeArm", "", g.x, g.y))
+	if id == "moura_viajera" and ap.has_animation("Idle"):
+		# 15/12 (Pablo, revisión: «haz un giro de cabeza menos pronunciado»).
+		_sustituir(ap, "Idle", calmar_giro(ap.get_animation("Idle"), MOURA_CABEZA_HUESOS, MOURA_CABEZA_FACTOR))
 	if id == "grandmaster" and ap.has_animation("idle"):
 		for c in CLIPS_GRANDMASTER:
 			if ap.has_animation(c):
@@ -288,6 +291,39 @@ static func abrir_hacia_fuera(base: Animation, sk: Skeleton3D, raiz: String, med
 		_reescribir_pista(an, pistas[b_raiz], claves_raiz)
 		if con_punta:
 			_reescribir_pista(an, pistas[b_punta], claves_punta)
+	return an
+
+
+## Moura viajera, Idle: mira a un lado girando mucho la cabeza. Los huesos de MOURA_CABEZA_HUESOS conservan esta fracción de lo que giran respecto al primer fotograma.
+## Vacío = todos: visto en fotos (herramientas/captura_clips_pj.gd), no gira la cabeza sino el cuerpo entero desde la cadera hasta dar la espalda; se amortigua todo
+## el clip por igual (giros y posición de la cadera) para que piernas y tronco sigan casando.
+const MOURA_CABEZA_HUESOS: PackedStringArray = []
+const MOURA_CABEZA_FACTOR: float = 0.4
+
+
+## Copia de `base` en la que los huesos cuyo nombre acaba en uno de `huesos` giran solo `factor` de lo que giraban respecto a su pose del primer fotograma.
+static func calmar_giro(base: Animation, huesos: PackedStringArray, factor: float) -> Animation:
+	var an: Animation = base.duplicate(true)
+	for t in an.get_track_count():
+		if an.track_get_key_count(t) == 0:
+			continue
+		if an.track_get_type(t) == Animation.TYPE_POSITION_3D and huesos.is_empty():
+			var p0: Vector3 = an.track_get_key_value(t, 0)
+			for k in an.track_get_key_count(t):
+				an.track_set_key_value(t, k, p0.lerp(an.track_get_key_value(t, k) as Vector3, factor))
+			continue
+		if an.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var hueso: String = String(an.track_get_path(t)).get_slice(":", 1)
+		var toca: bool = huesos.is_empty()
+		for h in huesos:
+			if hueso.ends_with(h):
+				toca = true
+		if not toca:
+			continue
+		var q0: Quaternion = an.track_get_key_value(t, 0)
+		for k in an.track_get_key_count(t):
+			an.track_set_key_value(t, k, q0.slerp(an.track_get_key_value(t, k) as Quaternion, factor))
 	return an
 
 

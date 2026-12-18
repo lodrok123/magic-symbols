@@ -1493,9 +1493,127 @@ var _pared_bytes := PackedByteArray()
 var _pared_tex: ImageTexture = null
 
 
+## 13/12/2026 (plan de optimización, fase 2: el tirón de 25 ms cada 5 fotogramas en los bosques). ATAJOS DE LA LECTURA. Entre dos lecturas
+## cambian unas decenas de trocitos (el caño de una fuente), pero la máscara de pared, las rejillas de la orilla y las firmas de los faldones
+## recorrían toda la caja de trabajo (unos 40.000 trocitos) cada vez. Ahora cada una guarda lo que leyó y, si lo que ha cambiado no puede
+## cambiar su resultado, no recorre nada; si puede, rehace solo lo de alrededor. El resultado es el mismo que recorriéndolo todo: con `comprobar_atajos` se recorre también y se
+## compara (lo usa herramientas/prueba_agua_atajos_lectura.gd), y `ATAJOS_LECTURA = false` vuelve a lo de antes.
+const ATAJOS_LECTURA: bool = true
+static var comprobar_atajos: bool = false
+static var fallos_atajos: int = 0            ## veces que un atajo dio algo distinto de la pasada entera (solo se cuenta con `comprobar_atajos`)
+var _mp_llave: Array = []                    ## lo que leyó la última máscara de pared
+var _mp_prof := PackedFloat32Array()
+var _mp_suelo := PackedFloat32Array()
+var _mp_cerrado := PackedByteArray()
+var _mp_borde := PackedByteArray()
+
+
+## Índices de los trocitos en los que `a` y `b` (dos PackedArray del mismo tamaño, `w` por fila) no coinciden. Compara fila a fila con la
+## comparación nativa y solo recorre en GDScript las filas distintas.
+static func indices_distintos(a: Variant, b: Variant, w: int) -> PackedInt32Array:
+	var res := PackedInt32Array()
+	if a == b or w <= 0:
+		return res
+	var n: int = a.size()
+	var d: int = 0
+	while d < n:
+		var fin: int = mini(d + w, n)
+		if a.slice(d, fin) != b.slice(d, fin):
+			for i in range(d, fin):
+				if a[i] != b[i]:
+					res.append(i)
+		d = fin
+	return res
+
+
+## ¿Es pared el lado `k` del trocito `i`? (La regla de la máscara: el trocito tiene agua y por ese lado hay un borde cerrado, un vecino cerrado o
+## un vecino seco cuyo suelo está más de PARED_ESCALON por encima.)
+func _lado_es_pared(i: int, k: int) -> bool:
+	if sim.prof[i] < profundidad_minima or sim.cerrado[i] == 1:
+		return false
+	if sim.borde_bloqueado(i, k):
+		return true
+	var j: int = sim.vecinos[i * 4 + k]
+	return j >= 0 and (sim.cerrado[j] == 1 or (sim.prof[j] < profundidad_minima and sim.suelo[j] - sim.suelo[i] > PARED_ESCALON))
+
+
+## La máscara de un trocito: tiene pared por un lado, o un vecino la tiene hacia él.
+func _marca_pared(m: int) -> bool:
+	for k in range(4):
+		if _lado_es_pared(m, k):
+			return true
+		var j: int = sim.vecinos[m * 4 + k]
+		if j >= 0:
+			for k2 in range(4):
+				if sim.vecinos[j * 4 + k2] == m and _lado_es_pared(j, k2):
+					return true
+	return false
+
+
+## Rehace la máscara de pared solo alrededor de lo que ha cambiado desde la última vez. Devuelve false si no puede (primera vez, rejilla
+## distinta, paredes entre trocitos cambiadas o demasiados cambios): entonces toca la pasada entera. La máscara de un trocito depende de él
+## y de sus vecinos, y la de estos de los suyos: un cambio alcanza a dos trocitos de distancia.
+func _mascara_pared_parcial(llave: Array) -> bool:
+	var n: int = sim.w * sim.h
+	if _pared_tex == null or llave != _mp_llave or _pared_bytes.size() != n or _mp_prof.size() != n or _mp_suelo.size() != n or _mp_cerrado.size() != n \
+			or sim.pared_borde != _mp_borde:
+		return false
+	var minima: float = profundidad_minima
+	var cambiados: Dictionary = {}
+	for i in indices_distintos(sim.prof, _mp_prof, sim.w):
+		if (sim.prof[i] < minima) != (_mp_prof[i] < minima):
+			cambiados[i] = true
+	for i in indices_distintos(sim.suelo, _mp_suelo, sim.w):
+		cambiados[i] = true
+	for i in indices_distintos(sim.cerrado, _mp_cerrado, sim.w):
+		cambiados[i] = true
+	if cambiados.size() > 3000:
+		return false
+	_mp_prof = sim.prof.duplicate()
+	if cambiados.is_empty():
+		return true
+	_mp_suelo = sim.suelo.duplicate()
+	_mp_cerrado = sim.cerrado.duplicate()
+	var revisar: Dictionary = {}
+	var vec: PackedInt32Array = sim.vecinos
+	for c: int in cambiados:
+		revisar[c] = true
+		for k in range(4):
+			var j: int = vec[c * 4 + k]
+			if j < 0:
+				continue
+			revisar[j] = true
+			for k2 in range(4):
+				var j2: int = vec[j * 4 + k2]
+				if j2 >= 0:
+					revisar[j2] = true
+	var distinto: bool = false
+	for m: int in revisar:
+		var v: int = 255 if _marca_pared(m) else 0
+		if _pared_bytes[m] != v:
+			_pared_bytes[m] = v
+			distinto = true
+	if distinto:
+		_pared_tex.update(Image.create_from_data(sim.w, sim.h, false, Image.FORMAT_R8, _pared_bytes))
+		ajustar("pared_mapa", _pared_tex)
+		ajustar("pared_activa", 1.0)
+	return true
+
+
 func _actualizar_mascara_pared() -> void:
 	if not ORILLA_PARED or sim == null or sim.w <= 0 or sim.h <= 0:
 		return
+	# Sin la caja de trabajo en la llave: todo trocito con agua está dentro de ella, así que recorrer solo la caja (la pasada entera de abajo)
+	# o mirar solo lo cambiado da lo mismo.
+	var mp_llave: Array = [sim.get_instance_id(), sim.w, sim.h, profundidad_minima]
+	var mp_igual: bool = ATAJOS_LECTURA and _mascara_pared_parcial(mp_llave)
+	if mp_igual and not comprobar_atajos:
+		return
+	_mp_llave = mp_llave
+	_mp_prof = sim.prof.duplicate()
+	_mp_suelo = sim.suelo.duplicate()
+	_mp_cerrado = sim.cerrado.duplicate()
+	_mp_borde = sim.pared_borde.duplicate()
 	var w: int = sim.w
 	var h: int = sim.h
 	var nuevo := PackedByteArray()
@@ -1524,6 +1642,9 @@ func _actualizar_mascara_pared() -> void:
 					nuevo[i] = 255
 					if j >= 0:
 						nuevo[j] = 255
+	if mp_igual and nuevo != _pared_bytes:
+		fallos_atajos += 1
+		push_error("AguaRender3D._actualizar_mascara_pared: la máscara rehecha por partes (atajo del 13/12) no coincide con la entera")
 	if _pared_tex != null and nuevo == _pared_bytes:
 		return
 	_pared_bytes = nuevo

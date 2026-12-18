@@ -18,7 +18,7 @@ uniform float y_ancla = 1.035;           // y del suelo: ahí empieza una repeti
 uniform float fuerza_normal = 1.0;
 uniform bool normal_dx = true;           // mapas de normales de Unreal: el verde va al revés
 uniform float pie_oscuro = 0.58;         // valor al pie (1 = sin oscurecer)
-uniform float pie_alto = 0.55;           // fracción del alto en que el pie vuelve al valor normal
+uniform float pie_alto = 0.40;           // 11/12: en unidades de 2 niveles (0,40 = 0,83 u sobre el pie), igual en paredes de 1 y de 2 niveles
 uniform float cima_clara = 1.10;
 uniform float var_macro = 0.22;
 uniform float escala_macro = 0.35;
@@ -31,7 +31,8 @@ uniform float rugosidad = 0.92;
 
 varying vec3 v_pos;
 varying vec3 v_nor;
-varying float v_t;
+varying float v_t;      // pie: altura sobre el pie (0 al pie)
+varying float v_c;      // coronación: 1 arriba (11/12: con COLOR, por distancia en u a la coronación, no por fracción del alto)
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -63,6 +64,7 @@ void vertex() {
 	v_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_nor = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	v_t = usa_color ? COLOR.r : clamp((v_pos.y - y_pie) / max(alto_pieza, 0.01), 0.0, 1.0);
+	v_c = usa_color ? 1.0 - COLOR.g : v_t;
 }
 
 void fragment() {
@@ -89,9 +91,9 @@ void fragment() {
 	vec3 c = alb * tinte * brillo;
 	c *= 1.0 + (macro - 0.5) * 2.0 * var_macro;
 	c *= mix(pie_oscuro, 1.0, smoothstep(0.0, pie_alto, t));
-	c *= mix(1.0, cima_clara, smoothstep(0.72, 1.0, t));
+	c *= mix(1.0, cima_clara, smoothstep(0.72, 1.0, v_c));
 	// Musgo: arriba (donde gotea la terraza) y en las caras que miran algo hacia arriba.
-	float m = musgo * smoothstep(0.55, 1.0, t + (fbm(v_pos.xz * 1.3 + v_pos.y) - 0.5) * 0.6);
+	float m = musgo * smoothstep(0.55, 1.0, v_c + (fbm(v_pos.xz * 1.3 + v_pos.y) - 0.5) * 0.6);
 	m = max(m, musgo * smoothstep(0.55, 0.9, nw.y));
 	c = mix(c, color_musgo * (0.75 + macro * 0.5), clamp(m, 0.0, 0.85));
 	ALBEDO = c;

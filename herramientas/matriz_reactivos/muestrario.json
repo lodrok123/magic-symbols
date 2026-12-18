@@ -1,0 +1,3234 @@
+{
+ "sellos": [
+  {
+   "nombre": "l_seto",
+   "tipo": "seto",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    4,
+    4
+   ],
+   "desde": [
+    4,
+    6
+   ],
+   "origen": [
+    1,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_tronco",
+   "tipo": "tronco",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    12,
+    4
+   ],
+   "desde": [
+    12,
+    6
+   ],
+   "origen": [
+    9,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_totem_fuego",
+   "tipo": "totem",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    20,
+    4
+   ],
+   "desde": [
+    20,
+    6
+   ],
+   "origen": [
+    17,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_totem_agua",
+   "tipo": "totem",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    28,
+    4
+   ],
+   "desde": [
+    28,
+    6
+   ],
+   "origen": [
+    25,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_totem_rayo",
+   "tipo": "totem",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    36,
+    4
+   ],
+   "desde": [
+    36,
+    6
+   ],
+   "origen": [
+    33,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_fogata",
+   "tipo": "fogata",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    44,
+    4
+   ],
+   "desde": [
+    44,
+    6
+   ],
+   "origen": [
+    41,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_brasero",
+   "tipo": "brasero",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    52,
+    4
+   ],
+   "desde": [
+    52,
+    6
+   ],
+   "origen": [
+    49,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_seta",
+   "tipo": "seta",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    60,
+    4
+   ],
+   "desde": [
+    60,
+    6
+   ],
+   "origen": [
+    57,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_flor",
+   "tipo": "flor",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    68,
+    4
+   ],
+   "desde": [
+    68,
+    6
+   ],
+   "origen": [
+    65,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_raiz",
+   "tipo": "raiz",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    76,
+    4
+   ],
+   "desde": [
+    76,
+    6
+   ],
+   "origen": [
+    73,
+    1
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_telarana",
+   "tipo": "telarana",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    4,
+    12
+   ],
+   "desde": [
+    4,
+    14
+   ],
+   "origen": [
+    1,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_setas",
+   "tipo": "setas",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    12,
+    12
+   ],
+   "desde": [
+    12,
+    14
+   ],
+   "origen": [
+    9,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_emisor",
+   "tipo": "emisor",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    20,
+    12
+   ],
+   "desde": [
+    20,
+    14
+   ],
+   "origen": [
+    17,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_cofre",
+   "tipo": "cofre",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    28,
+    12
+   ],
+   "desde": [
+    28,
+    14
+   ],
+   "origen": [
+    25,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_surtidor",
+   "tipo": "surtidor",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    36,
+    12
+   ],
+   "desde": [
+    36,
+    14
+   ],
+   "origen": [
+    33,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_cuenco",
+   "tipo": "cuenco",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    44,
+    12
+   ],
+   "desde": [
+    44,
+    14
+   ],
+   "origen": [
+    41,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_puerta_goblin",
+   "tipo": "puerta_goblin",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    52,
+    12
+   ],
+   "desde": [
+    52,
+    14
+   ],
+   "origen": [
+    49,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_torre_goblin",
+   "tipo": "torre_goblin",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    60,
+    12
+   ],
+   "desde": [
+    60,
+    14
+   ],
+   "origen": [
+    57,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_hierba",
+   "tipo": "hierba",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    68,
+    12
+   ],
+   "desde": [
+    68,
+    14
+   ],
+   "origen": [
+    65,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_suelo",
+   "tipo": "casilla_suelo",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    76,
+    12
+   ],
+   "desde": [
+    76,
+    14
+   ],
+   "origen": [
+    73,
+    9
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "l_placa",
+   "tipo": "placa",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    4,
+    20
+   ],
+   "desde": [
+    4,
+    22
+   ],
+   "origen": [
+    1,
+    17
+   ],
+   "probar": "Písala: cede un poco pero no se queda (tú no pesas bastante). Empuja la roca encima: se hunde, se enciende en verde y se queda.",
+   "demo": [
+    "ir:3,3",
+    "esperar:1.2",
+    "ir:3,5",
+    "esperar:0.6",
+    "empujar:l_placa_r:n"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "l_charca",
+   "tipo": "charca",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    12,
+    20
+   ],
+   "desde": [
+    12,
+    22
+   ],
+   "origen": [
+    9,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "pulsador_magia",
+   "tipo": "pulsador",
+   "params": "modo=magia",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    20
+   ],
+   "desde": [
+    20,
+    22
+   ],
+   "origen": [
+    17,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "pulsador_agua",
+   "tipo": "pulsador",
+   "params": "modo=agua",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    20
+   ],
+   "desde": [
+    28,
+    22
+   ],
+   "origen": [
+    25,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "pulsador_presencia",
+   "tipo": "pulsador",
+   "params": "modo=presencia",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    20
+   ],
+   "desde": [
+    36,
+    22
+   ],
+   "origen": [
+    33,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "barril",
+   "tipo": "barril",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    20
+   ],
+   "desde": [
+    44,
+    22
+   ],
+   "origen": [
+    41,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "barril_pequeno",
+   "tipo": "barril",
+   "params": "tam=pequeno",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    20
+   ],
+   "desde": [
+    52,
+    22
+   ],
+   "origen": [
+    49,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "tinaja_fragil",
+   "tipo": "tinaja_fragil",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    20
+   ],
+   "desde": [
+    60,
+    22
+   ],
+   "origen": [
+    57,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "barril_almacen",
+   "tipo": "barril_almacen",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    20
+   ],
+   "desde": [
+    68,
+    22
+   ],
+   "origen": [
+    65,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "caldera",
+   "tipo": "caldera",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    20
+   ],
+   "desde": [
+    76,
+    22
+   ],
+   "origen": [
+    73,
+    17
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "nexo",
+   "tipo": "nexo",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    28
+   ],
+   "desde": [
+    4,
+    30
+   ],
+   "origen": [
+    1,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "puerta",
+   "tipo": "puerta",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    28
+   ],
+   "desde": [
+    12,
+    30
+   ],
+   "origen": [
+    9,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "puerta_reja",
+   "tipo": "puerta",
+   "params": "modelo=reja",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    28
+   ],
+   "desde": [
+    20,
+    30
+   ],
+   "origen": [
+    17,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "puerta_llave",
+   "tipo": "puerta",
+   "params": "modelo=llave llave=mr.puerta_llave.llave gasta=no abierto=mr.puerta_llave.puerta",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    28
+   ],
+   "desde": [
+    28,
+    30
+   ],
+   "origen": [
+    25,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "brasero",
+   "tipo": "brasero",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    28
+   ],
+   "desde": [
+    36,
+    30
+   ],
+   "origen": [
+    33,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "brasero_cueva",
+   "tipo": "brasero",
+   "params": "modelo=cueva",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    28
+   ],
+   "desde": [
+    44,
+    30
+   ],
+   "origen": [
+    41,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "brasero_pie",
+   "tipo": "brasero",
+   "params": "modelo=pie",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    28
+   ],
+   "desde": [
+    52,
+    30
+   ],
+   "origen": [
+    49,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "brasero_pared",
+   "tipo": "brasero",
+   "params": "modelo=pared dura=6",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    28
+   ],
+   "desde": [
+    60,
+    30
+   ],
+   "origen": [
+    57,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "brasero_encendido",
+   "tipo": "brasero",
+   "params": "encendido=si",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    28
+   ],
+   "desde": [
+    68,
+    30
+   ],
+   "origen": [
+    65,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "seto",
+   "tipo": "seto",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    28
+   ],
+   "desde": [
+    76,
+    30
+   ],
+   "origen": [
+    73,
+    25
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "seto_mojable",
+   "tipo": "seto",
+   "params": "mojable=si",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    36
+   ],
+   "desde": [
+    4,
+    38
+   ],
+   "origen": [
+    1,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "cofre",
+   "tipo": "cofre",
+   "params": "abierto=mr.cofre.abierto da=oro:5",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    36
+   ],
+   "desde": [
+    12,
+    38
+   ],
+   "origen": [
+    9,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "cofre_llave",
+   "tipo": "cofre",
+   "params": "abre_si=tener.llave gasta=si abierto=mr.cofre_llave.abierto da=oro:5",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    36
+   ],
+   "desde": [
+    20,
+    38
+   ],
+   "origen": [
+    17,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "cofre_epico",
+   "tipo": "cofre",
+   "params": "modelo=epico abierto=mr.cofre_epico.abierto da=oro:5",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    36
+   ],
+   "desde": [
+    28,
+    38
+   ],
+   "origen": [
+    25,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "muro",
+   "tipo": "muro",
+   "params": "golpes=2",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    36
+   ],
+   "desde": [
+    36,
+    38
+   ],
+   "origen": [
+    33,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "muro_termico",
+   "tipo": "muro",
+   "params": "termica=si",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    36
+   ],
+   "desde": [
+    44,
+    38
+   ],
+   "origen": [
+    41,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "lava",
+   "tipo": "lava",
+   "params": "celdas=3,2..3,3 vuelve=10",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    36
+   ],
+   "desde": [
+    52,
+    38
+   ],
+   "origen": [
+    49,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "seta",
+   "tipo": "seta",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    36
+   ],
+   "desde": [
+    60,
+    38
+   ],
+   "origen": [
+    57,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "flor",
+   "tipo": "flor",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    36
+   ],
+   "desde": [
+    68,
+    38
+   ],
+   "origen": [
+    65,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "raiz",
+   "tipo": "raiz",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    36
+   ],
+   "desde": [
+    76,
+    38
+   ],
+   "origen": [
+    73,
+    33
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "lavanda",
+   "tipo": "lavanda",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    44
+   ],
+   "desde": [
+    4,
+    46
+   ],
+   "origen": [
+    1,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "bayas",
+   "tipo": "bayas",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    44
+   ],
+   "desde": [
+    12,
+    46
+   ],
+   "origen": [
+    9,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "helecho",
+   "tipo": "helecho",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    44
+   ],
+   "desde": [
+    20,
+    46
+   ],
+   "origen": [
+    17,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "flor_silvestre",
+   "tipo": "flor_silvestre",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    44
+   ],
+   "desde": [
+    28,
+    46
+   ],
+   "origen": [
+    25,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "musgo",
+   "tipo": "musgo",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    44
+   ],
+   "desde": [
+    36,
+    46
+   ],
+   "origen": [
+    33,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "helecho_cueva",
+   "tipo": "helecho_cueva",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    44
+   ],
+   "desde": [
+    44,
+    46
+   ],
+   "origen": [
+    41,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "seta_palida",
+   "tipo": "seta_palida",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    44
+   ],
+   "desde": [
+    52,
+    46
+   ],
+   "origen": [
+    49,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "alga",
+   "tipo": "alga",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    44
+   ],
+   "desde": [
+    60,
+    46
+   ],
+   "origen": [
+    57,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "basalto",
+   "tipo": "basalto",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    44
+   ],
+   "desde": [
+    68,
+    46
+   ],
+   "origen": [
+    65,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "tronco_resina",
+   "tipo": "tronco_resina",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    44
+   ],
+   "desde": [
+    76,
+    46
+   ],
+   "origen": [
+    73,
+    41
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "ramas",
+   "tipo": "ramas",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    52
+   ],
+   "desde": [
+    4,
+    54
+   ],
+   "origen": [
+    1,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "bejin",
+   "tipo": "bejin",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    52
+   ],
+   "desde": [
+    12,
+    54
+   ],
+   "origen": [
+    9,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "brote_chispa",
+   "tipo": "brote_chispa",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    52
+   ],
+   "desde": [
+    20,
+    54
+   ],
+   "origen": [
+    17,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "cristal_escarcha",
+   "tipo": "cristal_escarcha",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    52
+   ],
+   "desde": [
+    28,
+    54
+   ],
+   "origen": [
+    25,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "rebusca",
+   "tipo": "rebusca",
+   "params": "bioma=bosque",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    52
+   ],
+   "desde": [
+    36,
+    54
+   ],
+   "origen": [
+    33,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "nenufar",
+   "tipo": "nenufar",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    52
+   ],
+   "desde": [
+    44,
+    54
+   ],
+   "origen": [
+    41,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "espadana",
+   "tipo": "espadana",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    52
+   ],
+   "desde": [
+    52,
+    54
+   ],
+   "origen": [
+    49,
+    49
+   ],
+   "probar": "Se coge con E. Lo que hay que mirar: crece en la orilla, pegada al agua (en el juego solo se siembra junto a agua).",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "colmena",
+   "tipo": "colmena",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    52
+   ],
+   "desde": [
+    60,
+    54
+   ],
+   "origen": [
+    57,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "nido",
+   "tipo": "nido",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    52
+   ],
+   "desde": [
+    68,
+    54
+   ],
+   "origen": [
+    65,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "arbol",
+   "tipo": "arbol",
+   "params": "modelo=pino",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    52
+   ],
+   "desde": [
+    76,
+    54
+   ],
+   "origen": [
+    73,
+    49
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "baba",
+   "tipo": "baba",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    60
+   ],
+   "desde": [
+    4,
+    62
+   ],
+   "origen": [
+    1,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "baba_seca",
+   "tipo": "baba",
+   "params": "seca=si",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    60
+   ],
+   "desde": [
+    12,
+    62
+   ],
+   "origen": [
+    9,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "condensador",
+   "tipo": "condensador",
+   "params": "agua=6 capacidad=4",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    60
+   ],
+   "desde": [
+    20,
+    62
+   ],
+   "origen": [
+    17,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "liquidos",
+   "tipo": "liquidos",
+   "params": "agua=1 aceite=1 salmuera=1",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    60
+   ],
+   "desde": [
+    28,
+    62
+   ],
+   "origen": [
+    25,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "bancal_tocon",
+   "tipo": "bancal",
+   "params": "flag=mr.bancal_tocon.germino modelo=tocon",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    60
+   ],
+   "desde": [
+    36,
+    62
+   ],
+   "origen": [
+    33,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "bancal_surco",
+   "tipo": "bancal",
+   "params": "flag=mr.bancal_surco.germino modelo=surco dir=n",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    61
+   ],
+   "desde": [
+    44,
+    63
+   ],
+   "origen": [
+    41,
+    57
+   ],
+   "probar": "Riégalo: página 2 (agua sola, sin glifo) mirando a la pila. Se llena, el nudo despierta y los zarcillos tienden el puente sobre el río.",
+   "demo": [
+    "toque_agua"
+   ],
+   "libro": [
+    "fuego+flecha",
+    "agua",
+    "tierra+flecha"
+   ]
+  },
+  {
+   "nombre": "nube_veneno",
+   "tipo": "nube_veneno",
+   "params": "vida=0 radio=1",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    60
+   ],
+   "desde": [
+    52,
+    62
+   ],
+   "origen": [
+    49,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "respiradero",
+   "tipo": "respiradero",
+   "params": "cada=4 vida=3 radio=1",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    60
+   ],
+   "desde": [
+    60,
+    62
+   ],
+   "origen": [
+    57,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "mecanismo_pinchos",
+   "tipo": "mecanismo",
+   "params": "tipo=pinchos",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    60
+   ],
+   "desde": [
+    68,
+    62
+   ],
+   "origen": [
+    65,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "mecanismo_prensa",
+   "tipo": "mecanismo",
+   "params": "tipo=prensa cada=3 dura=1",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    60
+   ],
+   "desde": [
+    76,
+    62
+   ],
+   "origen": [
+    73,
+    57
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "mecanismo_pendulo",
+   "tipo": "mecanismo",
+   "params": "tipo=pendulo dir=e",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    68
+   ],
+   "desde": [
+    4,
+    70
+   ],
+   "origen": [
+    1,
+    65
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "mecanismo_roca",
+   "tipo": "mecanismo",
+   "params": "tipo=roca dir=n largo=3 cada=4",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    69
+   ],
+   "desde": [
+    12,
+    71
+   ],
+   "origen": [
+    9,
+    65
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "colgante_contrapeso",
+   "tipo": "colgante",
+   "params": "tipo=contrapeso lado=n",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    68
+   ],
+   "desde": [
+    20,
+    70
+   ],
+   "origen": [
+    17,
+    65
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "colgante_cesta",
+   "tipo": "colgante",
+   "params": "tipo=cesta pide=2 lado=n",
+   "sin_pieza": false,
+   "obj": [
+    29,
+    68
+   ],
+   "desde": [
+    29,
+    70
+   ],
+   "origen": [
+    25,
+    65
+   ],
+   "probar": "Empuja la roca (anda contra ella) hasta la cesta: con su peso la cesta baja y la reja del fondo sube. Sácala de lado y la reja cae.",
+   "demo": [
+    "empujar:colgante_cesta_r:n"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "colgante_cubo",
+   "tipo": "colgante",
+   "params": "tipo=cubo pide=2 gotea=6 lado=n",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    68
+   ],
+   "desde": [
+    36,
+    70
+   ],
+   "origen": [
+    33,
+    65
+   ],
+   "probar": "Flecha de agua (2) a la pila: el cubo se llena, baja y sube la reja. Gotea: a los 6 s pesa menos y la reja vuelve a caer (es un reloj).",
+   "demo": [
+    "agua"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "colgante_balanza",
+   "tipo": "colgante",
+   "params": "tipo=balanza en=5,3 lado=n",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    68
+   ],
+   "desde": [
+    44,
+    70
+   ],
+   "origen": [
+    41,
+    65
+   ],
+   "probar": "Empuja la roca grande al platillo vacío: pesa más que la pequeña del otro platillo, así que baja, el otro sube y se levanta la reja.",
+   "demo": [
+    "empujar:colgante_balanza_r:n"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "mamoa",
+   "tipo": "mamoa",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    68
+   ],
+   "desde": [
+    52,
+    70
+   ],
+   "origen": [
+    49,
+    65
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "atril",
+   "tipo": "atril",
+   "params": "pagina=fuego+linea_x permite=fuego sala=1,1..5,5 hasta=mr.atril.limpio",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    68
+   ],
+   "desde": [
+    60,
+    70
+   ],
+   "origen": [
+    57,
+    65
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "jarron",
+   "tipo": "jarron",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    68
+   ],
+   "desde": [
+    68,
+    70
+   ],
+   "origen": [
+    65,
+    65
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "jarron_resina",
+   "tipo": "jarron",
+   "params": "contenido=resina",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    68
+   ],
+   "desde": [
+    76,
+    70
+   ],
+   "origen": [
+    73,
+    65
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "jarron_agua",
+   "tipo": "jarron",
+   "params": "contenido=agua",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    76
+   ],
+   "desde": [
+    4,
+    78
+   ],
+   "origen": [
+    1,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "jarron_baba",
+   "tipo": "jarron",
+   "params": "contenido=baba",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    76
+   ],
+   "desde": [
+    12,
+    78
+   ],
+   "origen": [
+    9,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "jarron_humo",
+   "tipo": "jarron",
+   "params": "contenido=humo",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    76
+   ],
+   "desde": [
+    20,
+    78
+   ],
+   "origen": [
+    17,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "jarron_anfora",
+   "tipo": "jarron",
+   "params": "modelo=anfora_asas_a",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    76
+   ],
+   "desde": [
+    28,
+    78
+   ],
+   "origen": [
+    25,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "caja",
+   "tipo": "caja",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    76
+   ],
+   "desde": [
+    36,
+    78
+   ],
+   "origen": [
+    33,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "caja_pequena",
+   "tipo": "caja",
+   "params": "pequena=si",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    76
+   ],
+   "desde": [
+    44,
+    78
+   ],
+   "origen": [
+    41,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "bloque_piedra",
+   "tipo": "bloque",
+   "params": "material=piedra",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    76
+   ],
+   "desde": [
+    52,
+    78
+   ],
+   "origen": [
+    49,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "bloque_hielo",
+   "tipo": "bloque",
+   "params": "material=hielo",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    76
+   ],
+   "desde": [
+    60,
+    78
+   ],
+   "origen": [
+    57,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "roca_empujable",
+   "tipo": "roca_empujable",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    76
+   ],
+   "desde": [
+    68,
+    78
+   ],
+   "origen": [
+    65,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "roca_magma",
+   "tipo": "roca_empujable",
+   "params": "variante=magma",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    76
+   ],
+   "desde": [
+    76,
+    78
+   ],
+   "origen": [
+    73,
+    73
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "guardian",
+   "tipo": "guardian",
+   "params": "en=1,3+5,3",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    84
+   ],
+   "desde": [
+    4,
+    86
+   ],
+   "origen": [
+    1,
+    81
+   ],
+   "probar": "Dale con cualquier flecha: el tótem se enciende y levanta una barrera de ESE elemento en las dos losas rúnicas de los lados.",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "cristal",
+   "tipo": "cristal",
+   "params": "cada=0",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    84
+   ],
+   "desde": [
+    12,
+    86
+   ],
+   "origen": [
+    9,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "veta",
+   "tipo": "veta",
+   "params": "celdas=3,3..4,3",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    84
+   ],
+   "desde": [
+    20,
+    86
+   ],
+   "origen": [
+    17,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "receptor",
+   "tipo": "receptor",
+   "params": "elemento=fuego",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    84
+   ],
+   "desde": [
+    28,
+    86
+   ],
+   "origen": [
+    25,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "prisma",
+   "tipo": "prisma",
+   "params": "dir=o",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    84
+   ],
+   "desde": [
+    36,
+    86
+   ],
+   "origen": [
+    33,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "geoda",
+   "tipo": "geoda",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    84
+   ],
+   "desde": [
+    44,
+    86
+   ],
+   "origen": [
+    41,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "estalagmita",
+   "tipo": "estalagmita",
+   "params": "cae=s",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    84
+   ],
+   "desde": [
+    52,
+    86
+   ],
+   "origen": [
+    49,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "columna",
+   "tipo": "columna",
+   "params": "golpes=2 cae=n",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    84
+   ],
+   "desde": [
+    60,
+    86
+   ],
+   "origen": [
+    57,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "estatuas",
+   "tipo": "estatuas",
+   "params": "celdas=1,1+3,1+5,1 secuencia=fuego,agua,tierra flag=mr.estatuas.hecha",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    82
+   ],
+   "desde": [
+    68,
+    84
+   ],
+   "origen": [
+    65,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "pared_hueca",
+   "tipo": "pared_hueca",
+   "params": "flag=mr.pared_hueca.abierta mira=s",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    83
+   ],
+   "desde": [
+    76,
+    85
+   ],
+   "origen": [
+    73,
+    81
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "vagoneta",
+   "tipo": "vagoneta",
+   "params": "rieles=3,1..3,3",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    92
+   ],
+   "desde": [
+    4,
+    94
+   ],
+   "origen": [
+    1,
+    89
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "aguja",
+   "tipo": "aguja",
+   "params": "a=o b=e tronco=s",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    92
+   ],
+   "desde": [
+    12,
+    90
+   ],
+   "origen": [
+    9,
+    89
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "compuerta",
+   "tipo": "compuerta",
+   "params": "abre_con=fuego vertical=no",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    92
+   ],
+   "desde": [
+    22,
+    92
+   ],
+   "origen": [
+    17,
+    89
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "molino",
+   "tipo": "molino",
+   "params": "umbral=0.3",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    91
+   ],
+   "desde": [
+    30,
+    91
+   ],
+   "origen": [
+    25,
+    89
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "nivel",
+   "tipo": "nivel",
+   "params": "objetivo=0.45",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    92
+   ],
+   "desde": [
+    36,
+    94
+   ],
+   "origen": [
+    33,
+    89
+   ],
+   "probar": "Agua (2) a la tinaja: la cuenca sube hasta la marca dorada del poste y su bola se enciende en verde. Fuego (1) a la compuerta: se vacía y se apaga.",
+   "demo": [
+    "ir:1,4",
+    "agua:1,2",
+    "esperar:13",
+    "ir:4,5",
+    "fuego:4,3"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "tinaja",
+   "tipo": "tinaja",
+   "params": "canal=2,3",
+   "sin_pieza": false,
+   "obj": [
+    42,
+    92
+   ],
+   "desde": [
+    42,
+    94
+   ],
+   "origen": [
+    41,
+    89
+   ],
+   "probar": "Flecha de agua (2) a la tinaja: se llena, se inclina y vierte por el canal hasta llenar la balsa de piedra de al lado.",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "totem",
+   "tipo": "totem",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    92
+   ],
+   "desde": [
+    52,
+    94
+   ],
+   "origen": [
+    49,
+    89
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "emisor",
+   "tipo": "emisor",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    92
+   ],
+   "desde": [
+    60,
+    94
+   ],
+   "origen": [
+    57,
+    89
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "balsa",
+   "tipo": "balsa",
+   "params": "ruta=3,1+4,1+4,2+4,3 cofre=balsa_cf calado=0.5 vel=1.5",
+   "sin_pieza": false,
+   "obj": [
+    67,
+    90
+   ],
+   "desde": [
+    66,
+    93
+   ],
+   "origen": [
+    65,
+    89
+   ],
+   "probar": "Agua (2) a la tinaja: la cuenca se llena, la balsa flota y lleva el cofre por el agua hasta la orilla de este lado; atracada, el cofre se abre con E.",
+   "demo": [
+    "agua:1,2"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "puente_losas",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    92
+   ],
+   "desde": [
+    76,
+    94
+   ],
+   "origen": [
+    73,
+    89
+   ],
+   "probar": "Dale al botón con cualquier flecha: las losas rúnicas suben del agua una a una y el río se cruza andando.",
+   "demo": [
+    "fuego:4,4"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "puente_barro",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2 estilo=barro",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    100
+   ],
+   "desde": [
+    4,
+    102
+   ],
+   "origen": [
+    1,
+    97
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "puente_arde",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2 arde=si",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    100
+   ],
+   "desde": [
+    12,
+    102
+   ],
+   "origen": [
+    9,
+    97
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "puente_raices",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2 estilo=raices tendido_si=flag.mr.puente_raices.germino",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    101
+   ],
+   "desde": [
+    20,
+    103
+   ],
+   "origen": [
+    17,
+    97
+   ],
+   "probar": "Riega el tocón seco: página 2 (agua sola, sin glifo) mirándolo. Revive y las raíces crecen sobre el río, tramo a tramo, hasta la otra orilla.",
+   "demo": [
+    "toque_agua"
+   ],
+   "libro": [
+    "fuego+flecha",
+    "agua",
+    "tierra+flecha"
+   ]
+  },
+  {
+   "nombre": "puente_zarcillos",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2 estilo=zarcillos dir=n tendido_si=flag.mr.puente_zarcillos.germino",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    101
+   ],
+   "desde": [
+    28,
+    103
+   ],
+   "origen": [
+    25,
+    97
+   ],
+   "probar": "Riega la pila del bancal: página 2 (agua sola, sin glifo) mirándola. El nudo despierta y los zarcillos tejen el puente hasta las rocas de enfrente.",
+   "demo": [
+    "toque_agua"
+   ],
+   "libro": [
+    "fuego+flecha",
+    "agua",
+    "tierra+flecha"
+   ]
+  },
+  {
+   "nombre": "cuerda",
+   "tipo": "cuerda",
+   "params": "sostiene=cuerda_k",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    99
+   ],
+   "desde": [
+    36,
+    101
+   ],
+   "origen": [
+    33,
+    97
+   ],
+   "probar": "Quema la cuerda (1): la compuerta que sostenía levantada cae, corta el agua del cauce y el molino de más abajo se para.",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "trampa_dragon",
+   "tipo": "trampa_dragon",
+   "params": "mira=e ciclo=90,1 alcance=4",
+   "sin_pieza": false,
+   "obj": [
+    41,
+    100
+   ],
+   "desde": [
+    43,
+    100
+   ],
+   "origen": [
+    41,
+    97
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "trampa_flechas",
+   "tipo": "trampa_flechas",
+   "params": "mira=e cada=1 alcance=4 elemento=ninguno",
+   "sin_pieza": false,
+   "obj": [
+    49,
+    100
+   ],
+   "desde": [
+    51,
+    100
+   ],
+   "origen": [
+    49,
+    97
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "mural",
+   "tipo": "mural",
+   "params": "de=5,3+3,0+1,3 flag=mr.mural.limpio",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    99
+   ],
+   "desde": [
+    60,
+    102
+   ],
+   "origen": [
+    57,
+    97
+   ],
+   "probar": "Es una losa tapada de barro. Mójala: página 2 (agua sola, sin glifo) mirándola. El barro se va y queda el plano con el orden 1-2-3 de los tres braseros.",
+   "demo": [
+    "toque_agua"
+   ],
+   "libro": [
+    "fuego+flecha",
+    "agua",
+    "tierra+flecha"
+   ]
+  },
+  {
+   "nombre": "secuencia",
+   "tipo": "secuencia",
+   "params": "de=5,3+3,0+1,3 flag=mr.secuencia.hecha",
+   "sin_pieza": false,
+   "obj": [
+    70,
+    100
+   ],
+   "desde": [
+    70,
+    102
+   ],
+   "origen": [
+    65,
+    97
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "contador",
+   "tipo": "contador",
+   "params": "de=3,1",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    100
+   ],
+   "desde": [
+    76,
+    102
+   ],
+   "origen": [
+    73,
+    97
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "vena",
+   "tipo": "vena",
+   "params": "largo=4 dir=e",
+   "sin_pieza": false,
+   "obj": [
+    2,
+    108
+   ],
+   "desde": [
+    2,
+    110
+   ],
+   "origen": [
+    1,
+    105
+   ],
+   "probar": "Dale al botón con una flecha: la savia roja corre por el surco hasta el final y se queda latiendo. En el juego la llena el tintero (sello «tintero»).",
+   "demo": [
+    "fuego"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "tintero",
+   "tipo": "tintero",
+   "params": "vena=tintero_v glifo=haz abierto=mr.tintero.escrito",
+   "sin_pieza": false,
+   "obj": [
+    14,
+    108
+   ],
+   "desde": [
+    14,
+    110
+   ],
+   "origen": [
+    9,
+    105
+   ],
+   "probar": "",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "arbol_talable",
+   "tipo": "arbol",
+   "params": "modelo=pino talable=si",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    108
+   ],
+   "desde": [
+    20,
+    110
+   ],
+   "origen": [
+    17,
+    105
+   ],
+   "probar": "Tres flechas de tierra (3) al árbol: tiembla dos veces y a la tercera cae hacia donde iba el golpe. Queda el tocón y un tronco suelto; quémalo (1) y deja carbón.",
+   "demo": [
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:2.5",
+    "fuego:3,2"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "brote",
+   "tipo": "brote",
+   "params": "planta=bayas crece=6",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    108
+   ],
+   "desde": [
+    28,
+    110
+   ],
+   "origen": [
+    25,
+    105
+   ],
+   "probar": "Riega el brote con agua (2): la tierra se oscurece y a los 6 s sale la mata de bayas. Cógela con E. No vuelve a salir, ni al recargar.",
+   "demo": [
+    "agua",
+    "esperar:7"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "colgante_cubo_dosis",
+   "tipo": "colgante",
+   "params": "tipo=cubo pide=2 dosis=3 lado=n flag=mr.cubo_dosis.hecho",
+   "sin_pieza": false,
+   "obj": [
+    37,
+    108
+   ],
+   "desde": [
+    37,
+    109
+   ],
+   "origen": [
+    33,
+    105
+   ],
+   "probar": "Tres flechas de agua (2) al cubo: cada una lo llena un tercio y con la tercera baja y sube la reja. También vale mezclar agua y la roca. Una vez abierto se queda abierto.",
+   "demo": [
+    "agua",
+    "esperar:1",
+    "agua",
+    "esperar:1",
+    "agua",
+    "esperar:4"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "cable",
+   "tipo": "cable",
+   "params": "hasta=5,3",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    108
+   ],
+   "desde": [
+    44,
+    110
+   ],
+   "origen": [
+    41,
+    105
+   ],
+   "probar": "No hay que lanzar nada: la fuente descarga cada 4 s. La corriente entra por un poste del cable, sale por el otro y electrifica el agua del otro lado. El tramo seco de en medio no lleva corriente.",
+   "demo": [
+    "esperar:6"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "bloque_conductor",
+   "tipo": "bloque",
+   "params": "conductor=si",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    109
+   ],
+   "desde": [
+    52,
+    111
+   ],
+   "origen": [
+    49,
+    105
+   ],
+   "probar": "Empuja el bloque al hueco seco entre las dos aguas: parado ahí une la corriente y el agua del otro lado se electrifica con cada descarga. Mientras lo mueves no conduce.",
+   "demo": [
+    "empujar:bloque_conductor:n",
+    "esperar:6"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "molino_partes",
+   "tipo": "molino",
+   "params": "hechizo=si partes=si",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    107
+   ],
+   "desde": [
+    62,
+    107
+   ],
+   "origen": [
+    57,
+    105
+   ],
+   "probar": "Agua (2) a las palas: la rueda gira y engrana. Agua al eje (los muñones de los lados): salpica y no empuja.",
+   "demo": [
+    "agua",
+    "esperar:2"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "tocon_rebrota",
+   "tipo": "arbol",
+   "params": "modelo=pino talable=si rebrota=8",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    108
+   ],
+   "desde": [
+    68,
+    110
+   ],
+   "origen": [
+    65,
+    105
+   ],
+   "probar": "Tala el árbol (tres de tierra), quema el tronco caído (1) y riega el tocón (2): sale un brote y a los 8 s vuelve el árbol entero. En el juego serán 90 s.",
+   "demo": [
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:2.5",
+    "fuego:3,2",
+    "esperar:9",
+    "agua",
+    "esperar:9"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "tinaja_vuelca",
+   "tipo": "tinaja",
+   "params": "canal=4,3+3,4 vuelca=si",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    108
+   ],
+   "desde": [
+    76,
+    106
+   ],
+   "origen": [
+    73,
+    105
+   ],
+   "probar": "Hay dos pilas: una al este y otra al sur. Un golpe de tierra (3) gira la tinaja hacia donde va el golpe; luego riégala (2) y llena la pila de ese lado. Hacia el norte o el oeste no hay cauce: no gira.",
+   "demo": [
+    "tierra",
+    "esperar:1",
+    "agua",
+    "esperar:6"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "nido_fuego",
+   "tipo": "nido",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    116
+   ],
+   "desde": [
+    4,
+    118
+   ],
+   "origen": [
+    1,
+    113
+   ],
+   "probar": "Fuego (1) al árbol del nido: el nido arde y caen huevos asados. Quemado no da nada (ni con tierra) y tarda el triple en rehacerse. Con tierra (3) siguen cayendo crudos.",
+   "demo": [
+    "fuego",
+    "esperar:2"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "resina_combustible",
+   "tipo": "tronco_resina",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    116
+   ],
+   "desde": [
+    12,
+    118
+   ],
+   "origen": [
+    9,
+    113
+   ],
+   "probar": "Fuego (1) al tronco de resina: arde 12 s y prende los dos setos que tiene pegados. Al apagarse, cógelo con E: da ámbar. Si le quitas antes la resina con E, ya no arde.",
+   "demo": [
+    "fuego",
+    "esperar:13"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "caldera_niebla",
+   "tipo": "caldera",
+   "params": "niebla=si",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    116
+   ],
+   "desde": [
+    20,
+    118
+   ],
+   "origen": [
+    17,
+    113
+   ],
+   "probar": "Fuego (1) y luego agua (2) a la caldera: el vapor se queda 8 s en su casilla y alrededor. Con enemigos corta la vista: eso se prueba en probar_senuelos.cmd.",
+   "demo": [
+    "fuego",
+    "esperar:1",
+    "agua",
+    "esperar:3"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "seta_riego",
+   "tipo": "seta",
+   "params": "riego=6",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    116
+   ],
+   "desde": [
+    28,
+    118
+   ],
+   "origen": [
+    25,
+    113
+   ],
+   "probar": "Coge la seta con E: queda un pie en el suelo. No vuelve sola: riégala (2) y a los 6 s sale otra. Sin regar, no sale nunca.",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "tronco_flota",
+   "tipo": "arbol",
+   "params": "modelo=pino talable=si",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    116
+   ],
+   "desde": [
+    36,
+    118
+   ],
+   "origen": [
+    33,
+    113
+   ],
+   "probar": "Hay un río detrás del árbol. Tálalo (tres de tierra) tirando HACIA el río: el tronco cae al agua, flota y puedes cruzar por él. Si lo talas hacia otro lado cae en tierra, como siempre.",
+   "demo": [
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:3"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "comida_asada",
+   "tipo": "nido",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    116
+   ],
+   "desde": [
+    44,
+    118
+   ],
+   "origen": [
+    41,
+    113
+   ],
+   "probar": "Hay un brasero encendido delante del árbol del nido. Tierra (3) al árbol desde lejos: los huevos caen hacia ti, junto al brasero, y si no te acercas en unos 3 s se asan solos.",
+   "demo": [
+    "tierra",
+    "esperar:5"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "tinaja_apaga",
+   "tipo": "tinaja",
+   "params": "vuelca=si",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    116
+   ],
+   "desde": [
+    52,
+    114
+   ],
+   "origen": [
+    49,
+    113
+   ],
+   "probar": "Hay un brasero encendido al sur de la tinaja. Golpe de tierra (3) hacia el sur para girarla y luego riégala (2): al verter apaga el brasero y deja el suelo mojado.",
+   "demo": [
+    "tierra",
+    "esperar:1",
+    "agua",
+    "esperar:7"
+   ],
+   "libro": []
+  }
+ ],
+ "excluidos": {
+  "cuenca": "solo datos del agua (sin nodo): se mide con nivel, compuerta, molino y balsa",
+  "manantial": "solo datos del agua (sin nodo): se mide con compuerta y molino",
+  "decorado": "adorno sin mecánica",
+  "muestrario": "sala de muestra de piezas de arte, sin mecánica",
+  "rostro": "pieza de escenario (rostro de Giamonios), sin reacción a hechizos",
+  "entrada": "punto de llegada del nivel",
+  "salida": "cambia de nivel: no se puede usar dentro de la prueba",
+  "zona_recolectables": "sortea recolectables que ya se miden uno a uno",
+  "vigia": "lógica de sala: depende de enemigos",
+  "cerrojo": "lógica de sala: depende de enemigos",
+  "limo": "enemigo (hoja Enemigos)",
+  "golem": "enemigo (hoja Enemigos)",
+  "gatopedro": "enemigo (hoja Enemigos)",
+  "goblin_escudo": "enemigo (hoja Enemigos)",
+  "goblin": "enemigo (hoja Enemigos)",
+  "goblin_coraza": "enemigo (hoja Enemigos)",
+  "chaman": "enemigo (hoja Enemigos)",
+  "asesino": "enemigo (hoja Enemigos)",
+  "loberno": "enemigo (hoja Enemigos)",
+  "elemental_jefe": "jefe (hoja Enemigos)",
+  "mouro": "enemigo (hoja Enemigos)",
+  "compana": "enemigo (hoja Enemigos)",
+  "dragon_jefe": "jefe de pruebas (hoja Enemigos)",
+  "verraco": "enemigo (hoja Enemigos)",
+  "coca": "jefe (hoja Enemigos)"
+ }
+}

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/pasadizo_cueva/arco_moura_ladrillo.gltf" id="1"]
+
+[node name="arco_moura_ladrillo" type="Node3D"]
+metadata/id = "arco_moura_ladrillo"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/categoria = "atrezo"
+
+[node name="modelo" parent="." instance=ExtResource("1")]

@@ -1,7 +1,7 @@
 extends Node3D
 
 ## Las uniones físicas forman árboles. La resonancia usa una red independiente.
-const Estado = preload("res://nucleo/materiales/estado_material.gd")
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")
 const Red = preload("res://nucleo/materiales/red_ambiental.gd")
 const Geo = preload("res://objetos/mecanismos/geometria_mecanismos.gd")
 const LIMITE := 165.0
@@ -34,7 +34,7 @@ var obstaculos: Array[AABB] = []
 func agregar(id: String, volumen: float, tam: Vector3, pos: Vector3) -> int:
 	if not tam.is_finite() or not pos.is_finite() or minf(tam.x,minf(tam.y,tam.z))<=0:
 		return -1
-	var estado := Estado.new(id,volumen)
+	var estado := EstadoMaterial.new(id,volumen)
 	var indice := red.agregar(estado)
 	if indice<0:
 		return -1

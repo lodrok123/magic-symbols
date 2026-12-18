@@ -41,6 +41,10 @@ signal movido(celda: Vector2i)
 signal paso_dado(celda: Vector2i, vel: float)      ## al llegar al centro de CADA casilla (también al encadenar sin parar); `vel` = u/s con que pasa
 signal reaparecio
 signal se_hundio_en_lava                                   ## 20/11: la lava volvió bajo él y se hundió (ver `hundirse`)
+## 16/12 · ATADO AL VACÍO (Pablo: «un cubo con una cuerda que empujes al vacío»). Con `atado=si` el bloque lleva una cuerda (la dibuja la conexión:
+## objetos/estructura_cuerda_3d.gd) y SÍ se puede empujar a una casilla de vacío (letra « »): al llegar al borde cae `CAIDA` u, acelerando, y se queda
+## COLGANDO de su cuerda (`colgado`, señal `cuelga`): su peso tira de la cuerda. Ya no se empuja ni vuelve a su casilla.
+signal cuelga
 
 const MODELO_PIEDRA: String = "bloque_enlace"
 ## --- PESO (28/10, Pablo: «movimientos lentos y sostenidos»): cifras para afinar de oído ---
@@ -57,6 +61,7 @@ const T_HUNDIDO: float = 1.2            ## s que pasa hundido en la lava (invisi
 const ALTO: float = 1.5                 ## u: alto de la caja que se golpea con hechizos
 const ESCALA_PIEDRA: Vector3 = Vector3(1.55, 1.9, 1.55)      ## el modelo mide 1,0 × 0,7 × 1,0 (una losa): se ensancha y se alza hasta parecer un bloque en una casilla de 2,3
 const LADO_HIELO: float = 1.56
+const LADO_MODELO_HIELO: float = 0.5    ## u: lado del cubo de `arte/piezas/cubo_hielo.tscn` (un cubo de 0,5 con la base en y = 0)
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 ## Registro de los bloques por casilla (la que ocupan o acaban de reservar). Solo para consultas entre bloques y para el pulso.
@@ -81,6 +86,17 @@ var variante: String = ""               ## solo `roca`: "musgo" | "neutra" | "ma
 var id_modelo: String = ""              ## solo `roca`: el id de pieza con el que se dibuja (`roca_est_musgo_1`…)
 var peso_valor: int = 3                 ## lo que pesa sobre una placa con `peso=` (grupo `peso`): piedra 3 · roca mediana 2 · roca pequeña 1 · hielo 1
 var moviendo: bool = false
+## RF08 (15/12): bloque CONDUCTOR (`conductor=si` en el mapa): quieto, su casilla lleva la corriente (`Terreno3D.conductores`, como una pila mojada); en marcha u hundido, no.
+var conductor: bool = false
+var atado: bool = false                 ## 16/12: lleva cuerda: se puede empujar al vacío y queda colgando
+var colgado: bool = false
+var _cayendo: bool = false
+var _v_caida: float = 0.0
+var _y_colgado: float = 0.0
+const CAIDA: float = 1.05               ## u que baja bajo el borde hasta que la cuerda lo sujeta (asoma un poco: se ve colgando)
+const ALTO_ATADO: float = 1.2           ## u: alto del contrapeso del bloque atado (la cuerda se ata en su argolla, arriba)
+var _celda_conduce: Vector2i = SIN_CONDUCIR
+const SIN_CONDUCIR: Vector2i = Vector2i(-9999, -9999)
 var hundido_en_lava: bool = false               ## true mientras está hundido en la lava (oculto, fuera de los grupos `peso` y `empujable`) hasta que reaparece en su casilla del mapa
 var hundimientos: int = 0               ## veces que se ha hundido (las pruebas)
 var _t_hundido: float = 0.0
@@ -104,6 +120,16 @@ var _a_freno: float = 0.0
 var _sost_frame: int = -99
 var _sost_dir: Vector2i = Vector2i.ZERO
 var _sonido: AudioStreamPlayer3D = null
+## 13/12 (Pablo, revisión de reactivos, roca de magma: «Debería quemarte»): la roca `variante=magma` está CALIENTE. Tocarla o empujarla quema a la jugadora
+## (`Jugador3D.dano_ambiental`, el mismo daño y el mismo aviso que el suelo quemado: QUEMA_MAGMA cada T_QUEMA_MAGMA s mientras siga pegada) y se nota: una luz
+## roja que late, ascuas que suben y calima. Hundida en la lava no quema.
+const QUEMA_MAGMA: float = 2.0          ## = Jugador3D.QUEMADA_DANO
+const T_QUEMA_MAGMA: float = 0.5        ## s entre dos quemaduras
+const MARGEN_QUEMA: float = 0.42        ## u desde la cara de la roca a las que ya quema (el radio de la jugadora y un poco más)
+var caliente: bool = false
+var quemaduras: int = 0                 ## veces que ha quemado a la jugadora (las pruebas)
+var _luz_calor: OmniLight3D = null
+var _t_calor: float = 0.0
 
 
 ## `mundo` = la maqueta (da el modelo con su escala); sin ella se carga `arte/piezas/bloque_enlace.tscn`.
@@ -138,16 +164,78 @@ func _ready() -> void:
 	forma.shape = caja
 	forma.position = Vector3(0.0, ALTO * 0.5, 0.0)
 	add_child(forma)
-	if material == "hielo":
+	if atado and material == "piedra" and _poner_contrapeso():
+		pass                                 # 16/12: el atado es el contrapeso de piedra de los mecanismos, con su argolla
+	elif material == "hielo":
 		_poner_hielo()
 	elif material == "roca":
 		if not _poner_roca():
 			_poner_caja_piedra()
 	elif not _poner_piedra():
 		_poner_caja_piedra()
+	if material == "roca" and variante == "magma":
+		_poner_calor()
+
+
+## La roca de magma: luz que late, ascuas, calima y el reloj que quema a quien la toca.
+func _poner_calor() -> void:
+	caliente = true
+	var alto: float = 1.0
+	if _cuerpo != null:
+		alto = maxf(0.6, Pieza3D._caja(_cuerpo, Transform3D.IDENTITY).size.y)
+	_luz_calor = OmniLight3D.new()
+	_luz_calor.name = "luz_calor"
+	_luz_calor.light_color = Color(1.0, 0.16, 0.03)
+	_luz_calor.omni_range = Terreno3D.casilla * 1.3
+	_luz_calor.light_energy = 1.1
+	_luz_calor.shadow_enabled = false
+	_luz_calor.position = Vector3(0.0, alto * 0.75, 0.6)
+	add_child(_luz_calor)
+	# Ascuas rojas y naranjas que suben despacio (nunca amarillas).
+	var ascuas: GPUParticles3D = VfxPuzle3D._emisor(self, Vector3(0.0, alto * 0.55, 0.0), "", 10, 1.3, 0.11, 0.9,
+		{"color": Color(1.0, 0.20, 0.03, 1.0), "hdr": 1.3, "gravedad": 0.9, "abanico": 35.0, "continuo": true, "radio_emision": 0.55})
+	ascuas.name = "ascuas_calor"
+	# Calima: humo oscuro y fino sobre la roca.
+	var calima: GPUParticles3D = VfxPuzle3D._emisor(self, Vector3(0.0, alto, 0.0), "", 6, 1.6, 0.55, 0.5,
+		{"color": Color(0.16, 0.10, 0.09, 0.42), "gravedad": 0.5, "abanico": 20.0, "continuo": true, "radio_emision": 0.3, "crece": true})
+	calima.name = "calima_calor"
+	var reloj := Timer.new()
+	reloj.name = "reloj_calor"
+	reloj.wait_time = 0.1
+	reloj.autostart = true
+	reloj.timeout.connect(_tic_calor)
+	add_child(reloj)
+
+
+## Cada 0,1 s: late la luz y, si la jugadora está pegada a la roca (o la va empujando), la quema cada T_QUEMA_MAGMA s.
+func _tic_calor() -> void:
+	_t_calor += 0.1
+	if _luz_calor != null:
+		_luz_calor.visible = not hundido_en_lava
+		_luz_calor.light_energy = 1.1 + 0.4 * sin(_t_calor * 5.0)
+	for nombre in ["ascuas_calor", "calima_calor"]:
+		var em: GPUParticles3D = get_node_or_null(nombre) as GPUParticles3D
+		if em != null:
+			em.emitting = not hundido_en_lava
+	if hundido_en_lava or not is_inside_tree():
+		return
+	var j: Jugador3D = Botin.jugador_de(self)
+	if j == null or not is_instance_valid(j) or j.muerto:
+		return
+	var d: Vector3 = j.global_position - global_position
+	var medio: float = Terreno3D.casilla * 0.5 + MARGEN_QUEMA
+	var toca: bool = acoplado or (absf(d.x) <= medio and absf(d.z) <= medio and absf(d.y) < ALTO)
+	if not toca:
+		return
+	if fmod(_t_calor, T_QUEMA_MAGMA) < 0.1:
+		if j.dano_ambiental(QUEMA_MAGMA, "fuego") > 0.0:
+			quemaduras += 1
+			Sfx.play(self, "fuego")
 
 
 func _exit_tree() -> void:
+	conductor = false
+	_poner_conduccion()
 	if _sonido != null and is_instance_valid(_sonido):
 		_sonido.queue_free()
 	for c in _ocupadas.keys():
@@ -229,6 +317,26 @@ func _poner_roca() -> bool:
 	return true
 
 
+## 16/12 · El bloque ATADO: el contrapeso de piedra de los conjuntos mecánicos (`bloque_encaje`, Meshy) con una argolla de hierro arriba, donde se ata la cuerda.
+func _poner_contrapeso() -> bool:
+	var n: Node3D = preload("res://objetos/mecanismos/assets_conjuntos.gd").pieza(self, "bloque_encaje", ALTO_ATADO, 1)
+	if n == null:
+		return false
+	n.name = "bloque"
+	_cuerpo = n
+	Ocluso3D.convertir_nodo(n)
+	var ar := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.07
+	t.outer_radius = 0.12
+	ar.mesh = t
+	ar.material_override = preload("res://objetos/mecanismos/geometria_mecanismos.gd").comun("hierro")
+	ar.rotation.x = PI * 0.5
+	ar.position = Vector3(0.0, ALTO_ATADO + 0.08, 0.0)
+	add_child(ar)
+	return true
+
+
 ## ¿Avanza como la piedra (lento, constante, con arrastre)? Todo menos el hielo.
 func _es_lento() -> bool:
 	return material != "hielo"
@@ -252,6 +360,22 @@ func _poner_caja_piedra() -> void:
 
 ## El hielo: un cubo translúcido azulado, liso y con un fulgor frío (no hay textura de hielo en `arte/suelo_meshy`).
 func _poner_hielo() -> void:
+	# 13/12 (Pablo, revisión de reactivos: «revisar el asset»; era una caja lisa azul clara, sin aristas ni grietas: se leía como una losa de color, no como hielo).
+	# Ahora el `cubo_hielo` de Meshy (el mismo bloque de hielo de las piezas), a escala uniforme hasta LADO_HIELO de lado. Sin modelo, la caja de siempre.
+	var ruta: String = "res://arte/piezas/cubo_hielo.tscn"
+	if ResourceLoader.exists(ruta):
+		var escena: PackedScene = load(ruta) as PackedScene
+		var n: Node3D = escena.instantiate() as Node3D if escena != null else null
+		if n != null:
+			var cuerpo_pieza: Node = n.get_node_or_null("cuerpo")      # la colisión de la pieza de decorado: aquí la da el propio bloque
+			if cuerpo_pieza != null:
+				n.remove_child(cuerpo_pieza)
+				cuerpo_pieza.free()
+			n.name = "bloque"
+			n.scale = Vector3.ONE * (LADO_HIELO / LADO_MODELO_HIELO)
+			add_child(n)
+			_cuerpo = n
+			return
 	var m := MeshInstance3D.new()
 	m.name = "bloque"
 	var b := BoxMesh.new()
@@ -280,13 +404,15 @@ func _poner_hielo() -> void:
 
 ## ¿Cabe el bloque en la casilla vecina en esa dirección cardinal?
 func puede_moverse(dir: Vector2i) -> bool:
-	if hundido_en_lava or absi(dir.x) + absi(dir.y) != 1:
+	if hundido_en_lava or colgado or _cayendo or absi(dir.x) + absi(dir.y) != 1:
 		return false
 	return _casilla_libre(celda + dir, celda)
 
 
 ## `ref` = la casilla desde la que se mira (la altura no puede cambiar respecto a ella).
 func _casilla_libre(c: Vector2i, ref: Vector2i) -> bool:
+	if atado and Terreno3D.en_mapa(c) and Terreno3D.es_vacio(c):          # 16/12: el atado, al vacío
+		return not (_ocupadas.has(c) and _ocupadas[c] != self)
 	if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Terreno3D.es_agua(c):
 		return false
 	# Una barrera de tierra (altura ≥ 1) o una cornisa: otro nivel. No se sube ni se cae.
@@ -390,11 +516,30 @@ func _libre_mas_alla() -> bool:
 	return _casilla_libre(_destino + _dir, _destino)
 
 
+## RF08: mantiene `Terreno3D.conductores` al día con dónde está PARADO el bloque conductor. Solo escribe cuando cambia.
+func _poner_conduccion() -> void:
+	var quiere: Vector2i = celda if (conductor and not moviendo and not hundido_en_lava) else SIN_CONDUCIR
+	if quiere == _celda_conduce:
+		return
+	if _celda_conduce != SIN_CONDUCIR:
+		NexoRayo3D.poner_conductor(_celda_conduce, false)
+	_celda_conduce = quiere
+	if quiere != SIN_CONDUCIR:
+		NexoRayo3D.poner_conductor(quiere, true)
+
+
 func _process(delta: float) -> void:
+	if conductor or _celda_conduce != SIN_CONDUCIR:
+		_poner_conduccion()
 	if hundido_en_lava:
 		_t_hundido += delta
 		if _t_hundido >= T_HUNDIDO:
 			_volver_del_hundimiento()
+		return
+	if _cayendo:
+		_caer(minf(delta, 0.05))
+		return
+	if colgado:
 		return
 	if moviendo:
 		_mover(minf(delta, 0.1))
@@ -438,6 +583,9 @@ func _mover(dt: float) -> void:
 	if _s >= S - 0.0005:
 		var resto: float = maxf(_s - S, 0.0)
 		_acabar_casilla()
+		if atado and Terreno3D.es_vacio(celda):
+			_empezar_caida()
+			return
 		if _frenando or not puede_moverse(_dir):
 			_golpear_enemigo_delante()
 			_parar()
@@ -463,7 +611,7 @@ func _colocar() -> void:
 	var a: Vector3 = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
 	var f: float = clampf(_s / Terreno3D.casilla, 0.0, 1.0)
 	position = a + d * _s
-	position.y = lerpf(a.y, Terreno3D.y_pies(_destino), f)
+	position.y = a.y if (atado and Terreno3D.es_vacio(_destino)) else lerpf(a.y, Terreno3D.y_pies(_destino), f)
 
 
 func _acabar_casilla() -> void:
@@ -474,6 +622,35 @@ func _acabar_casilla() -> void:
 	_olvidar(anterior)
 	_ocupadas[celda] = self
 	paso_dado.emit(celda, vel)
+
+
+## 16/12 · El atado ha llegado sobre el vacío: cae acelerando hasta que la cuerda lo sujeta (`_caer`).
+func _empezar_caida() -> void:
+	vel = 0.0
+	acoplado = false
+	moviendo = false
+	_cayendo = true
+	_v_caida = 0.0
+	_y_colgado = position.y - CAIDA
+	if _sonido != null:
+		Sfx3D.parar(_sonido)
+		_sonido = null
+	remove_from_group("peso")
+	remove_from_group("empujable")
+
+
+func _caer(dt: float) -> void:
+	_v_caida += 9.8 * dt
+	position.y -= _v_caida * dt
+	if position.y > _y_colgado:
+		return
+	position.y = _y_colgado
+	_cayendo = false
+	colgado = true
+	if _cuerpo != null:
+		preload("res://presentacion/feedback_objeto_3d.gd").sacudir(_cuerpo, 0.05)
+	Sfx.play(self, "clavar")                # el tirón seco de la cuerda
+	cuelga.emit()
 
 
 func _parar() -> void:

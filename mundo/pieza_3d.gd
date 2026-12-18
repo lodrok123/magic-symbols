@@ -41,6 +41,10 @@ const VISUALES_APROBADOS: Dictionary = {
 	"caja_pequena": "res://arte/lostcave/visuales_aprobados/caja.glb",
 	"barril": "res://arte/lostcave/visuales_aprobados/barril.glb"
 }
+## 13/12 (Pablo, revisión de reactivos: «la caja está girada»): el GLB aprobado de la caja viene TORCIDO 20° respecto de los ejes (medido con
+## herramientas/medir_giro_modelos.gd: giro_y = 20,0, fiabilidad alta) y `visual_aprobado` no lo enderezaba (GIRO_MODELO solo vale para los de Meshy).
+## Grados en Y que se le aplican a cada visual aprobado antes de medirlo, para que quede alineado con las casillas.
+const GIRO_APROBADO: Dictionary = {"caja": 20.0, "caja_pequena": 20.0}
 
 const BIBLIOTECAS: Array = ["res://arte/meshy/arboles_2.glb", "res://arte/meshy/mercado.glb",
 	"res://arte/meshy/bosque.glb", "res://arte/meshy/objetos.glb", "res://arte/meshy/magia.glb",
@@ -396,7 +400,10 @@ static func visual_aprobado(id: String) -> Node3D:
 	if ruta == "" or not ResourceLoader.exists(ruta): return null
 	var ps: PackedScene = escena(ruta)
 	if ps == null: return null
-	return _normalizar(ps.instantiate() as Node3D,id)
+	var aprobado_n: Node3D = ps.instantiate() as Node3D
+	if giro_activo and GIRO_APROBADO.has(id):
+		aprobado_n.rotation.y = deg_to_rad(float(GIRO_APROBADO[id]))
+	return _normalizar(aprobado_n,id)
 
 
 static func crear_visual(id_pedido: String, usar_aprobados: bool = true) -> Node3D:

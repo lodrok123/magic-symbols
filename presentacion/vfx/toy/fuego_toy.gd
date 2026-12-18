@@ -962,7 +962,7 @@ func _bola(c: Node3D, luz: OmniLight3D) -> void:
 	fm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	fm.albedo_texture = load(TEX + "T_flare8_vfx.png")
-	fm.albedo_color = Color(1.0, 0.92, 0.75, 0.85)
+	fm.albedo_color = Color(1.0, 0.42, 0.1, 0.85)       # 16/12/2026 (Pablo: el núcleo brillante «pásala a naranja»): era Color(1.0, 0.92, 0.75), casi blanco
 	fm.render_priority = 3
 	fq.material = fm
 	flare.mesh = fq

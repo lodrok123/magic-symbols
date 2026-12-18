@@ -170,7 +170,8 @@ func _caso_stats() -> void:
 	var viejo: Combate3D = _canouro(Vector2i(11, 22))
 	await avanzar(2)
 	CanouroV2.CANOURO_V2 = true
-	_ok("S6 con CANOURO_V2 = false vuelve el canouro de antes (50 de vida, defensa 2, resiste fuego, sin CanouroV2)", viejo != null and viejo._cv2 == null and viejo.vida_max == 50.0 and viejo.defensa == 2.0 and viejo.resiste == "fuego" and viejo.apuntable())
+	# 17/12/2026: la resistencia al fuego le venía de la tabla del Bosque, que ya está vacía (goblins neutros): ahora sin resistencia.
+	_ok("S6 con CANOURO_V2 = false vuelve el canouro de antes (50 de vida, defensa 2, sin CanouroV2)", viejo != null and viejo._cv2 == null and viejo.vida_max == 50.0 and viejo.defensa == 2.0 and viejo.resiste == "" and viejo.apuntable())
 	_limpiar_todo()
 	await avanzar(3)
 

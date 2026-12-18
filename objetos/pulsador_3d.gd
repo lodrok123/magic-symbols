@@ -18,8 +18,11 @@ extends Area3D
 signal pulsado(modo: String)
 signal soltado
 
-const MODOS: Array = ["magia", "agua", "presencia"]
-const COLOR: Dictionary = {"magia": Color(0.85, 0.3, 0.25), "agua": Color(0.3, 0.6, 1.0), "presencia": Color(0.95, 0.8, 0.3)}
+## 16/12/2026 (fase 0 de docs/PRINCIPIOS_PUZLES_2026-12-16.md, R1 «el hechizo no habla con el puzle»): cuarto modo, "palanca": el detonador
+## del pack (como la aguja) que la jugadora acciona con E a su lado; los hechizos no le hacen nada. Sustituye al botón de cualquier magia
+## que lanzaba las vagonetas. Va JUNTO a lo que mueve, para que se lea qué acciona.
+const MODOS: Array = ["magia", "agua", "presencia", "palanca"]
+const COLOR: Dictionary = {"magia": Color(0.85, 0.3, 0.25), "agua": Color(0.3, 0.6, 1.0), "presencia": Color(0.95, 0.8, 0.3), "palanca": Color(0.6, 0.45, 0.3)}
 const RADIO_BOTON: float = 0.42
 const ALTO_BOTON: float = 0.9
 const GROSOR_PLACA: float = 0.1
@@ -64,7 +67,7 @@ func _ready() -> void:
 	monitoring = false
 	monitorable = true
 	collision_mask = 0
-	collision_layer = 0 if modo == "presencia" else Lanzador3D.CAPA_REACTIVO
+	collision_layer = 0 if modo in ["presencia", "palanca"] else Lanzador3D.CAPA_REACTIVO     # 16/12: la palanca no es blanco de hechizos (como la aguja)
 	var forma := CollisionShape3D.new()
 	var caja := BoxShape3D.new()
 	if modo == "presencia":
@@ -111,11 +114,18 @@ func _dibujar() -> void:
 	if modo == "agua" and USAR_EMBUDO:
 		_dibujar_embudo()
 		return
+	if modo == "palanca":
+		_dibujar_palanca()
+		return
 	if (modelo if modelo != "" else modelo_por_defecto) == "ruinas" and _dibujar_ruinas():
 		return
 	if modo == "presencia" and modelo == "cueva" and ResourceLoader.exists(PLACA_CUEVA):
 		_cuerpo = (load(PLACA_CUEVA) as PackedScene).instantiate() as Node3D
 		add_child(_cuerpo)
+		return
+	# 13/12 (Pablo, revisión de reactivos, pulsador de magia: «Mejorar el asset, no es intuitivo»): el botón rojo sobre su pedestal se leía como «písame». En TODOS
+	# los biomas pasa a ser el PÓRTICO CON CAMPANA de las ruinas (lo que cuelga y se golpea desde lejos: «dispárame»). Sin el GLB, el botón.
+	if modo == "magia" and PiezaPuzle3D.usar_modelos and _dibujar_campana():
 		return
 	if USAR_PIEZA and PiezaPuzle3D.usar_modelos and _dibujar_pieza():
 		return
@@ -171,6 +181,7 @@ func _dibujar_pieza() -> bool:
 	if p == null:
 		return false
 	p.sonido = false
+	p.runa_luce = modo != "presencia"        # 13/12 (Pablo: «No es necesaria la runa pintada en amarillo. Quítalo cuando se pisa»): la placa solo se hunde
 	add_child(p)
 	_pieza = p
 	_cuerpo = p.find_child("tapa" if modo == "presencia" else "boton", true, false) as Node3D
@@ -188,6 +199,13 @@ const ACTIVADOR: String = "res://arte/meshy/activadores/piezas/%s.glb"
 const ANCHO_LOSA_PISAR: float = 1.2
 const ANCHO_CAMPANA: float = 1.5
 var _campana: Node3D = null              ## la campana que cuelga del pórtico (se balancea sobre su gancho)
+## 15/12/2026 (idea «campana señuelo» de la tanda reactivos_totk, aceptada por Pablo): la campana del pulsador de MAGIA es un RUIDO del mundo
+## (`Combate3D.ruido`, el oído de RF03): los enemigos sin objetivo que estén a `ruido_casillas` o menos van a mirar; el de puesto solo gira la cabeza.
+## No depende del sonido ni del modelo. `ruido=0` en el mapa la deja muda.
+const RUIDO_CAMPANA: float = 6.0         ## casillas a las que se oye (alcance corto: no vacía un campamento entero)
+var ruido_casillas: float = RUIDO_CAMPANA
+var ruidos: int = 0                      ## tañidos dados como ruido (las pruebas)
+var oyeron: int = 0                      ## enemigos que oyeron el último
 var _sin_rotulo: bool = false
 
 
@@ -208,6 +226,20 @@ func _tanir(fuerza: float) -> void:
 		tw.tween_property(_campana, "rotation:x", a, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		a = -a * 0.55
 	tw.tween_property(_campana, "rotation:x", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+
+
+## El pórtico con campana del pulsador de MAGIA (3/12 en las ruinas; 13/12 en todos los biomas). false si falta el GLB.
+func _dibujar_campana() -> bool:
+	var portico: Node3D = activador("campana_portico")
+	if portico == null:
+		return false
+	add_child(portico)
+	encajar(portico, ANCHO_CAMPANA)
+	_campana = portico.find_child("campana", true, false) as Node3D
+	_cuerpo = _campana
+	_mat = StandardMaterial3D.new()      # (sin dibujar: `_rechazar` lo pide)
+	_sin_rotulo = true
+	return true
 
 
 ## Las piezas de las ruinas (ver `modelo_por_defecto`). false si falta alguna: se dibuja como siempre.
@@ -251,14 +283,7 @@ func _dibujar_ruinas() -> bool:
 			_cuerpo = lamina
 			return true
 		"magia":
-			var portico: Node3D = activador("campana_portico")
-			if portico != null:
-				add_child(portico)
-				encajar(portico, ANCHO_CAMPANA)
-				_campana = portico.find_child("campana", true, false) as Node3D
-				_cuerpo = _campana
-				_mat = StandardMaterial3D.new()      # (sin dibujar: `_rechazar` lo pide)
-				_sin_rotulo = true
+			if _dibujar_campana():
 				return true
 			if not ResourceLoader.exists(PUZLE_DUNGEON):
 				return false
@@ -294,6 +319,73 @@ func _dibujar_ruinas() -> bool:
 			add_child(aro)
 			return true
 	return false
+
+
+## --- PALANCA (16/12/2026) ---
+## El detonador del pack Lost Cave (el mismo de la aguja, `Aguja3D.montar_detonador`): al accionarlo con E, el asa en T BAJA (el émbolo) y lo
+## que mueve se pone en marcha; al rearmarse, sube. Sin el pack, un poste con un mango. El aviso «E · accionar» sale solo con la jugadora al lado.
+const ALCANCE_PALANCA: float = 2.7          ## u (como la aguja)
+var _aviso_palanca: Label3D = null
+
+
+func _dibujar_palanca() -> void:
+	_mat = StandardMaterial3D.new()          # (sin dibujar: el hundimiento genérico de `_disparar` le pone brillo y no se ve)
+	_sin_rotulo = true
+	var partes: Dictionary = Aguja3D.montar_detonador(self, Vector3.ZERO)
+	if not partes.is_empty():
+		_cuerpo = partes["asa"]               # el asa baja con el hundimiento genérico de `_disparar` y sube con `_rearmar`
+		return
+	var madera := StandardMaterial3D.new()
+	madera.albedo_color = COLOR["palanca"]
+	var poste := MeshInstance3D.new()
+	var bp := BoxMesh.new()
+	bp.size = Vector3(0.5, 0.5, 0.5)
+	poste.mesh = bp
+	poste.material_override = madera
+	poste.position = Vector3(0.0, 0.25, 0.0)
+	add_child(poste)
+	var mango := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.5, 0.08, 0.08)
+	mango.mesh = bm
+	mango.material_override = madera
+	mango.position = Vector3(0.0, 0.75, 0.0)
+	add_child(mango)
+	_cuerpo = mango
+
+
+func _jugadora_cerca(alcance: float) -> bool:
+	if not is_inside_tree():
+		return false
+	var j: Node3D = Puzle3D.jugador_nodo(get_tree(), null)
+	if j == null:
+		return false
+	var d: Vector3 = j.global_position - global_position
+	d.y = 0.0
+	return d.length() <= alcance
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if modo != "palanca" or not ev.is_action_pressed("interactuar", false):     # E, sin repetición
+		return
+	if _jugadora_cerca(ALCANCE_PALANCA):
+		pulsar()
+		get_viewport().set_input_as_handled()
+
+
+func _ver_aviso_palanca() -> void:
+	if _aviso_palanca == null:
+		_aviso_palanca = Label3D.new()
+		_aviso_palanca.text = "E · accionar"
+		_aviso_palanca.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_aviso_palanca.no_depth_test = true
+		_aviso_palanca.font_size = 40
+		_aviso_palanca.pixel_size = 0.006
+		_aviso_palanca.outline_size = 10
+		_aviso_palanca.modulate = Color(1.0, 0.92, 0.6)
+		_aviso_palanca.position = Vector3(0.0, 1.5, 0.0)
+		add_child(_aviso_palanca)
+	_aviso_palanca.visible = not activo and _jugadora_cerca(ALCANCE_PALANCA)
 
 
 ## 7/12/2026 (decisión de Pablo, DIARIO; arte/meshy/PROMPTS_ACTIVADOR_AGUA.md): el pulsador de AGUA es un EMBUDO de bronce sobre un pie de
@@ -503,6 +595,8 @@ static func aabb_de(n: Node3D) -> AABB:
 ## --- Contrato con los hechizos (magia y agua) ---
 
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
+	if modo == "palanca":
+		return                           # 16/12: la palanca solo se acciona con E
 	if spell_reacts(rune_data, _direccion, hechizo):
 		_disparar(modo)
 	elif rune_data != null:
@@ -511,7 +605,7 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
-	if rune_data == null or modo == "presencia" or activo:
+	if rune_data == null or modo == "presencia" or modo == "palanca" or activo:
 		return false
 	if modo == "agua":
 		return Materia.riega(Materia.de(hechizo if hechizo != null else rune_data))
@@ -547,6 +641,9 @@ func _disparar(como: String) -> void:
 	veces += 1
 	Sfx.play(self, "boton_clic")     # 13/11 (inventario SFX): antes no sonaba
 	_t_rearme = rearme
+	if modo == "magia" and ruido_casillas > 0.0 and is_inside_tree():
+		ruidos += 1
+		oyeron = Combate3D.ruido(get_tree(), global_position, ruido_casillas * Terreno3D.casilla)
 	if _pieza != null:
 		_pieza.poner_estado("hundida" if modo == "presencia" else "hundido")      # 3/12: la pieza modelada se hunde y se enciende sola
 	elif _campana != null:
@@ -598,7 +695,7 @@ func _clic_visible() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(1.0, 0.9, 0.6, 0.9)
+	mat.albedo_color = Color(0.96, 0.96, 0.92, 0.8)      # 13/12: blanco piedra (era amarillo pálido; Pablo no quiere amarillo en la placa pisada)
 	var aro := MeshInstance3D.new()
 	aro.mesh = toro
 	aro.material_override = mat
@@ -686,10 +783,59 @@ func _process(delta: float) -> void:
 					_rotulo("POCO PESO (%d de %d)" % [p, peso_min], Color(1.0, 0.85, 0.6))
 				_avisado_ligero = ligero
 		return
+	if modo == "palanca":
+		_ver_aviso_palanca()
+	if modo == "agua":
+		_t_agua -= delta
+		if _t_agua <= 0.0:
+			_t_agua = CADA_AGUA
+			entra_agua = _agua_que_entra()
+			if entra_agua:
+				if not activo:
+					_disparar("agua")
+				else:
+					_t_rearme = rearme           # mientras le entra agua sigue lleno: el reloj de vaciado no corre
+				if _embudo_agua != null and _nivel_embudo < 0.3:
+					_llenar_embudo()             # sigue entrando: la boca vuelve a llenarse (y a vaciarse por el caño)
 	if activo and rearme > 0.0:
 		_t_rearme -= delta
 		if _t_rearme <= 0.0:
 			_rearmar()
+
+
+## --- EL EMBUDO SE LLENA CON CUALQUIER AGUA (16/12/2026, fase 0 de docs/PRINCIPIOS_PUZLES_2026-12-16.md, R1 y R2) ---
+## Antes solo lo llenaba el GOLPE de un hechizo de agua (y el volumen de agua de un hechizo que lo cubre). Ahora también el agua del mundo:
+##   · el chorro de una tinaja que cae en su casilla (`Reactivo3D.vierte_en`);
+##   · una fuente del simulador que vierte en su casilla (un caño, el cauce de una tinaja, un manantial: `AguaSim3D.caudal_en`);
+##   · el agua simulada que lo cubre hasta la boca, en su casilla o en una vecina (una sala inundada: `PROFUNDIDAD_BOCA`).
+## Es un ESTADO: mientras le entra agua sigue lleno (el `rearme` no corre); cuando deja de entrar, se vacía en `rearme` s (la columna gotea)
+## y emite `soltado`. Con `rearme=0` se queda lleno para siempre, como antes. El golpe de agua sigue valiendo igual.
+const CADA_AGUA: float = 0.2                 ## s entre dos miradas
+const PROFUNDIDAD_BOCA: float = 0.6          ## u de agua simulada que cubren la boca del embudo
+var _t_agua: float = 0.0
+var entra_agua: bool = false                 ## la última mirada encontró agua entrando (las pruebas)
+var fuente_agua: String = ""                 ## de dónde vino la última: "tinaja", "fuente" o "inundada" (las pruebas)
+
+
+func _agua_que_entra() -> bool:
+	if not is_inside_tree():
+		return false
+	for n in get_tree().get_nodes_in_group("reactivo3d"):
+		if n != null and is_instance_valid(n) and n.has_method("vierte_en"):
+			var p: Vector3 = n.call("vierte_en")
+			if p != Vector3.INF and Terreno3D.celda_de(p) == celda:
+				fuente_agua = "tinaja"
+				return true
+	var sim = Terreno3D.agua_sim
+	if sim == null:
+		return false
+	if sim.caudal_en(celda) > 0.0:
+		fuente_agua = "fuente"
+		return true
+	if sim.profundidad_casilla(celda) >= PROFUNDIDAD_BOCA:      # solo su casilla: un río hondo al lado NO lo llena (no resolvería solo puzles aceptados)
+		fuente_agua = "inundada"
+		return true
+	return false
 
 
 ## 5/11/2026 · PLACA DE PESO (`peso_min` > 0, docs/ROCAS_EMPUJABLES_2026-11-05.md): lo que hay en su casilla del grupo `peso` suma su `peso_valor` (roca pequeña 1, mediana 2, bloque de piedra 3;
@@ -721,13 +867,14 @@ func _tierra_de_hechizo() -> bool:
 	return false
 
 
+## 15/12 (pruebas de física): con `goblins=si` en la plantilla, un goblin vivo en la casilla también la pisa.
 var acepta_goblins := false
 
 
 func _alguien_encima() -> bool:
 	if peso_min > 0:
 		return peso_en_casilla() >= peso_min
-	if acepta_goblins:
+	if acepta_goblins and is_inside_tree():
 		for g in get_tree().get_nodes_in_group("combate3d"):
 			if g is Combate3D and g.es_goblin and not g.muerto and Terreno3D.celda_de(g.global_position) == celda:
 				return true

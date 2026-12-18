@@ -74,7 +74,7 @@ static func poner(nodo: Node3D, alto_: float = 1.6, radio_: float = 0.4, dura_: 
 static func asegurar(nodo: Node3D, alto_: float = 1.6, radio_: float = -1.0) -> void:
 	if not ACTIVO or nodo == null:
 		return
-	var viejo: Variant = nodo.get_meta(META, null)
+	var viejo: Variant = nodo.get_meta(META) if nodo.has_meta(META) else null
 	if viejo != null and is_instance_valid(viejo) and not (viejo as CongeladoToy).soltado():
 		return
 	poner(nodo, alto_, radio_ if radio_ > 0.0 else maxf(alto_ * 0.26, 0.2))

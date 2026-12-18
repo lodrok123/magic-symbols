@@ -1,0 +1,16 @@
+###########
+#####.#####
+#####R#####
+#.........#
+#.........#
+#.cc......#
+#.........#
+#....S....#
+###########
+; pieza foso cuenca 2 5 celdas=2,5..3,5
+; pieza molino molino 3 5 hechizo=si
+; pieza reja puerta 5 2 modelo=reja
+; pieza cesta colgante 7 4 tipo=cesta alto=si pide=2 lado=n molino=molino ayuda=1
+; puzle abre cuando=cesta.tira hace=reja.abrir
+; puzle cierra cuando=cesta.suelta hace=reja.cerrar
+; pieza cofre cofre 5 1 da=oro:40

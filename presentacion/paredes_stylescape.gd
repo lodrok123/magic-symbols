@@ -104,7 +104,10 @@ static func se_viste(c: Vector2i, es_suelo: Callable, es_muro: Callable) -> bool
 ## Las piezas de la casilla de muro `c`: Array de [id, Transform3D] (origen = base de la pieza, en el centro de la casilla).
 ## `es_suelo` y `es_muro` son Callable(Vector2i) -> bool; `y` es la altura del suelo (ALTO de la maqueta). `contrafuerte` = hacia dónde mira la
 ## trampa de pared que va en esta casilla (ZERO = ninguna).
-static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, contrafuerte: Vector2i = Vector2i.ZERO) -> Array:
+## 17/12/2026 (Pablo, playtest de los puzles de rebote: «que sea más claro dónde puedes disparar y dónde no»): con `sin_huecos` (los muros de un
+## `; muros_ruina`, en los que rebota el hechizo) los tramos salen LISOS: sin ventanas, saeteras ni desperfectos, que parecían dejar pasar la llama.
+## El paso de la llama lo marca la plantilla con un muro con ventanas (`decorado … modelo=ss_wall_windows_01 bajo=si`).
+static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, contrafuerte: Vector2i = Vector2i.ZERO, sin_huecos: bool = false) -> Array:
 	var res: Array = []
 	if not se_viste(c, es_suelo, es_muro):
 		return res
@@ -122,11 +125,11 @@ static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, 
 	if e and o and not s and not n:
 		var bajo: bool = une[0][1] or une[1][1]
 		var liso: String = "SM_Wall_Half_04" if bajo else "SM_Wall_04"
-		res.append([id_de(liso if contrafuerte != Vector2i.ZERO else _de(BAJOS_4 if bajo else ALTOS_4, h)), _xf(centro, 0.0, h)])
+		res.append([id_de(liso if (contrafuerte != Vector2i.ZERO or sin_huecos) else _de(BAJOS_4 if bajo else ALTOS_4, h)), _xf(centro, 0.0, h)])
 		if not bajo and contrafuerte == Vector2i.ZERO:
 			res.append_array(_adornos_tramo(c, Vector2i(0, 1) if es_suelo.call(c + Vector2i(0, 1)) else Vector2i(0, -1), centro, h))
 	elif s and n and not e and not o:
-		res.append([id_de("SM_Wall_04" if contrafuerte != Vector2i.ZERO else _de(ALTOS_4, h)), _xf(centro, 90.0, h)])
+		res.append([id_de("SM_Wall_04" if (contrafuerte != Vector2i.ZERO or sin_huecos) else _de(ALTOS_4, h)), _xf(centro, 90.0, h)])
 		if contrafuerte == Vector2i.ZERO:
 			res.append_array(_adornos_tramo(c, Vector2i(1, 0) if es_suelo.call(c + Vector2i(1, 0)) else Vector2i(-1, 0), centro, h))
 	else:
@@ -138,7 +141,8 @@ static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, 
 			var bajo2: bool = une[i][1]
 			todos_bajos = todos_bajos and bajo2
 			var mitad: Vector3 = centro + Vector3(float(d.x), 0.0, float(d.y)) * S * 0.25
-			res.append([id_de(_de(BAJOS_2 if bajo2 else ALTOS_2, h + i * 7)), _xf(mitad, 0.0 if d.y == 0 else 90.0, h + i)])
+			var tramo2: String = ("SM_Wall_Half_02" if bajo2 else "SM_Wall_02") if sin_huecos else _de(BAJOS_2 if bajo2 else ALTOS_2, h + i * 7)
+			res.append([id_de(tramo2), _xf(mitad, 0.0 if d.y == 0 else 90.0, h + i)])
 		res.append([id_de(POSTE_BAJO if todos_bajos and res.size() > 0 else POSTE_ALTO), Transform3D(Basis.IDENTITY, centro)])
 	if interior:
 		# 2/12: corta los tramos bajos (la pared sur) en las ruinas de interior. Antes del contrafuerte: ese no se corta.

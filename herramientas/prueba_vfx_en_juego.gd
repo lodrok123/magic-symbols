@@ -709,8 +709,10 @@ func _tierra_unica() -> void:
 			var sx: float = float(t.get("semieje_x")) if t != null else 0.0
 			var sy: float = float(t.get("semieje_y")) if t != null else 0.0
 			var sz: float = float(t.get("semieje_z")) if t != null else 0.0
-			_ok("7 procedural: UN TierraToy MURO que mide las casillas: ancho %.2f (%d × %.2f), fondo %.2f (1 casilla), alto %.2f (%d × %.3f)" % [2.0 * sx, ancho_cas, CASILLA, 2.0 * sz, sy, niveles, Terreno3D.ALTO_NIVEL],
-				t != null and t is TierraToy and int(t.get("figura")) == FuegoToy.Figura.MURO and _cerca(2.0 * sx, float(ancho_cas) * CASILLA, 0.02) and _cerca(2.0 * sz, float(fondo_cas) * CASILLA, 0.02) and fondo_cas == 1 and _cerca(sy, float(niveles) * Terreno3D.ALTO_NIVEL, 0.01))
+			# 28/11 (Pablo: «el muro sale tumbado»): el muro de UNA casilla de fondo se DIBUJA fino (el fondo del hechizo, `FuegoToy.describir`, con mínimo
+			# VfxToyJuego.TIERRA_MURO_FONDO_MIN); la casilla que ocupa la lógica sigue siendo entera. Ancho y alto, los de las casillas y niveles reales.
+			_ok("7 procedural: UN TierraToy MURO que mide las casillas: ancho %.2f (%d × %.2f), fondo fino %.2f (1 casilla de lógica), alto %.2f (%d × %.3f)" % [2.0 * sx, ancho_cas, CASILLA, 2.0 * sz, sy, niveles, Terreno3D.ALTO_NIVEL],
+				t != null and t is TierraToy and int(t.get("figura")) == FuegoToy.Figura.MURO and _cerca(2.0 * sx, float(ancho_cas) * CASILLA, 0.02) and fondo_cas == 1 and sz >= VfxToyJuego.TIERRA_MURO_FONDO_MIN - 0.001 and 2.0 * sz < CASILLA * 0.5 and _cerca(sy, float(niveles) * Terreno3D.ALTO_NIVEL, 0.01))
 			var y_suelo: float = Terreno3D.alto_suelo
 			var cx: float = 0.0
 			var cz: float = 0.0

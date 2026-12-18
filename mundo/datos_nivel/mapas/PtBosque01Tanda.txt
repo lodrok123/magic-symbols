@@ -1,0 +1,126 @@
+####################################
+####################################
+##RRRRRRRR##########################
+##RRRRRRRR##########################
+##RRRRRRRR##########################
+##RRRRRRRR##########################
+##RRRRRRRR##########################
+##RRRRRRRR##########################
+##RRRRRRRR######.........###########
+##RRRRRRRR######.#######.###########
+##RRRRRRRRg....g.#....T#.###########
+##RRRRRRRR######.#..####.###########
+##RRRRRRRR######.#...###.###########
+################.#...###.###########
+################.........###########
+################.........###########
+####################g###############
+####################............####
+####################.##########.####
+####################.#....#.T##.####
+####################.#....#..##.####
+####################.#.......##.####
+####################.#....#..##.####
+####################.#....#..##.####
+####################.#....#####.####
+####################............####
+####################............####
+########################g###########
+######################.........#####
+######################.#######.#####
+######################.##TTT##.#####
+######################.##...##.#####
+######################.#.....#.#####
+######################.#.....#.#####
+######################.........#####
+######################.........#####
+########################g###########
+######################...###########
+######################zzz###########
+######################...###########
+####################.......#########
+####################.......#########
+####################.......#########
+######################g#############
+###################...........######
+###################.#########.######
+###################.....TTTT..######
+###################...........######
+###################...........######
+###################...........######
+#############################g######
+#############################.######
+#############################z######
+#############################z######
+#############################.######
+###########################.....####
+###########################.....####
+###########################g########
+#######################...........##
+#######################...........##
+#######################...........##
+#######################...........##
+#######################.....S.....##
+#######################...........##
+#######################...........##
+#######################...........##
+#######################...........##
+#######################...........##
+####################################
+####################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-17. Nivel «PtBosque01Tanda», 36 × 70, algoritmo «recorrido», semilla 3.
+;  9 salas, 8 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtBosque01Tanda.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"bosque","metodo":"fractal","n_salas":3,"nombre":"PtBosque01Tanda","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Bosque 01: sin flecha"},{"id":"s1","plantilla":"b1_vereda_zarzas","tipo":"puzle"},{"id":"s2","plantilla":"b1_antorchas_tronco","tipo":"puzle"},{"id":"s3","plantilla":"b1_cortina_zarzas","tipo":"puzle"},{"id":"s4","plantilla":"b1_tres_braseros","tipo":"puzle"},{"id":"s5","plantilla":"b1_antorcha_oculta","tipo":"puzle"},{"id":"s6","plantilla":"b1_doble_rebote","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"s6","de":"s5"},{"a":"tesoro","de":"s6"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,flecha,linea,rebote","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: Bosque 01, puzles que no se pasan con flecha","titulos_claros":"","v":2}
+;
+; zona 1,1..34,68 bosque mezcla=0.8 rotulo=Revisión:_Bosque_01,_puzles_que_no_se_pasan_con_flecha
+;
+; camara 23,58..33,67
+; camara 27,51..31,56
+; camara 19,44..29,49
+; camara 20,37..26,42
+; camara 22,28..30,35
+; camara 20,17..31,26
+; camara 16,8..24,15
+; camara 2,2..9,12
+; camara 11,10..14,10
+;
+; pieza inicio entrada 28 62
+; pieza cats1_zb seto 29 52 rebrota=cats1
+; pieza cats1_za seto 29 53 rebrota=cats1
+; pieza cats2_bt1 brasero 27 46 dura=2 modelo=pared
+; pieza cats2_bt2 brasero 26 46 dura=2 modelo=pared
+; pieza cats2_bt3 brasero 25 46 dura=2 modelo=pared
+; pieza cats2_bt4 brasero 24 46 dura=2 modelo=pared
+; pieza cats2_luces contador 22 47 de=27,46+26,46+25,46+24,46 modelo=totem
+; pieza cats2_cofre cofre 21 46 modelo=epico aparece_si=cats2_luces.todos abierto=ptbosque01tanda.cats2.cofre da=fragmento_savia:1
+; muros_ruina 20 45 28 45
+; pieza cats3_ra seto 22 38 rebrota=cats3
+; pieza cats3_rb seto 23 38 rebrota=cats3
+; pieza cats3_rc seto 24 38 rebrota=cats3
+; pieza cats4_ba brasero 25 30 dura=1.5
+; pieza cats4_bb brasero 26 30 dura=1.5
+; pieza cats4_bc brasero 27 30 dura=1.5
+; pieza cats4_luces contador 24 32 de=25,30+26,30+27,30 modelo=totem
+; pieza cats4_cofre cofre 28 32 modelo=epico aparece_si=cats4_luces.todos abierto=ptbosque01tanda.cats4.cofre da=fragmento_tintero:1
+; pieza cats5_mv0 decorado 26 21 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza cats5_br brasero 28 19
+; puzle cats5_marca cuando=cats5_br.encendido hace=flag.poner(ptbosque01tanda.cats5.hecho)
+; pieza cats5_cofre cofre 23 19 aparece_si=flag.ptbosque01tanda.cats5.hecho abierto=ptbosque01tanda.cats5.cofre da=oro:40+pocion:1
+; muros_ruina 26 18 30 24
+; pieza cats6_mv0 decorado 18 11 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats6_mv1 decorado 19 11 modelo=ss_wall_dmg_02 bajo=si
+; pieza cats6_br brasero 22 10
+; puzle cats6_marca cuando=cats6_br.encendido hace=flag.poner(ptbosque01tanda.cats6.hecho)
+; pieza cats6_cofre cofre 18 13 aparece_si=flag.ptbosque01tanda.cats6.hecho abierto=ptbosque01tanda.cats6.cofre da=oro:40+pocion:1
+; muros_ruina 17 9 23 13
+; pieza tesoro cofre 5 7 abierto=ptbosque01tanda.tesoro.cofre da=oro:60+pocion:1
+; zona 27,51..31,56 bosque mezcla=0.5 nombre=pt_b1_vereda_zarzas rotulo=1._La_vereda_de_las_zarzas
+; zona 19,44..29,49 bosque mezcla=0.5 nombre=pt_b1_antorchas_tronco rotulo=2._Las_cuatro_antorchas_del_tronco
+; zona 20,37..26,42 bosque mezcla=0.5 nombre=pt_b1_cortina_zarzas rotulo=3._La_cortina_de_zarzas
+; zona 22,28..30,35 bosque mezcla=0.5 nombre=pt_b1_tres_braseros rotulo=4._Los_tres_braseros_del_santuario
+; zona 20,17..31,26 bosque mezcla=0.5 nombre=pt_b1_antorcha_oculta rotulo=5._La_antorcha_escondida_tras_la_ruina
+; zona 16,8..24,15 bosque mezcla=0.5 nombre=pt_b1_doble_rebote rotulo=6._La_antorcha_de_los_dos_rebotes

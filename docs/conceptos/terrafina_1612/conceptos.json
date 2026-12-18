@@ -1,0 +1,81 @@
+{
+ "puzzles": [
+  {
+   "id": "grieta_brasero",
+   "titulo": "1 · El brasero al otro lado de la grieta (fuego + flecha)",
+   "nivel": "Cueva de Terra Fina (prototipo)",
+   "sala": 0,
+   "receta": "Plantilla nueva pequeña, de `braseros_puerta` (aceptada): un brasero encendido de pista y una sima `_`.",
+   "objetivo": "Primer hechizo del juego, sin texto: el brasero encendido enseña qué hay que hacer con el apagado.",
+   "antes": "Sala pequeña cerrada por una puerta de piedra. Junto a la puerta, un brasero encendido; al otro lado de una grieta, otro apagado.",
+   "solucion": "Lanzar fuego + flecha al brasero apagado; la puerta se abre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la plantilla (copia de braseros_puerta con la grieta) y comprobar que la grieta de 1 casilla no se salta."
+  },
+  {
+   "id": "raices_dormidas",
+   "titulo": "2 · Raíces dormidas (materiales que arden) y el secreto de la tinta",
+   "nivel": "Cueva de Terra Fina (prototipo)",
+   "sala": 0,
+   "receta": "Plantilla nueva con piezas `seto` (raíces que arden) y `decorado` de piedra; cofre épico colocado a mano.",
+   "objetivo": "Introducir los materiales inflamables y premiar la curiosidad en los primeros minutos.",
+   "antes": "Raíces secas cierran un pasadizo; cerca, restos de hoguera y raíces medio quemadas. En la pared este, raíces que parecen decorado.",
+   "solucion": "Fuego a las raíces del paso: arden y desaparecen. Las del lateral esconden un hueco con el cofre épico del fragmento de tinta.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la plantilla, el fragmento de tinta como premio (como la savia, 3 = mejora de tinta) y que las raíces del secreto no se distingan a primera vista de las de decorado."
+  },
+  {
+   "id": "puente_suspendido",
+   "titulo": "3 · El puente suspendido (uso indirecto del fuego)",
+   "nivel": "Cueva de Terra Fina (prototipo)",
+   "sala": 0,
+   "receta": "`lf_puente_suspendido` (catálogo, pendiente), con una roca que tapa una cuerda.",
+   "objetivo": "Fuego indirecto: las cuerdas sujetan el puente; quemarlas lo tiende.",
+   "antes": "Un puente de madera levantado al otro lado de una sima, sujeto por dos cuerdas.",
+   "solucion": "Fuego + flecha a cada cuerda; una solo se ve desde un lado.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: añadir la roca que tapa una cuerda a la plantilla y medir el alcance (la sima mide 2: hacen falta 2 flechas en la página, que llegan a 3 casillas)."
+  },
+  {
+   "id": "guardia_limos",
+   "titulo": "4 · La guardia y los limos (tras el Brazal)",
+   "nivel": "Cueva de Terra Fina (prototipo)",
+   "sala": 0,
+   "receta": "Sala de combate nueva con `limo elemento=agua` y boca que se cierra; sustituye a las salas de guardia del 10/12.",
+   "objetivo": "La única sala de énfasis de la guardia (decisión 16/12), con limos y resoluble con fuego.",
+   "antes": "Sala cerrada tras la del rostro, con dos limos de agua.",
+   "solucion": "El fuego divide a los limos; los pequeños saltan a la vez y la guardia para la andanada; el fuego los remata.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la plantilla de combate y comprobar que la guardia para la acometida del limo."
+  },
+  {
+   "id": "sala_central",
+   "titulo": "5 · La sala central: el mecanismo incompleto (lugar único)",
+   "nivel": "Cueva de Terra Fina (prototipo)",
+   "sala": 0,
+   "receta": "Lugar único nuevo (decisión 16/12): plantilla `lugar_sala_central` con mechas de resina (aceptado el 16/12: son el puzle, no una señal).",
+   "objetivo": "Que la jugadora vea enseguida que le falta una herramienta, y que al volver con el Haz lo use en grande.",
+   "antes": "Gran sala con puerta circular, estatuas y tres mechas que llevan a la puerta, cortadas por huecos.",
+   "solucion": "Primera visita: encender los braseros y ver que la llama se para. Con el Haz: fuego + haz cruza los huecos y la llama llega a la puerta.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la resina como pieza (mecha que arde y propaga), el hueco que el haz salta y el lugar único."
+  },
+  {
+   "id": "galeria_minera",
+   "titulo": "6 · La galería minera: la reja y la resina",
+   "nivel": "Cueva de Terra Fina (prototipo)",
+   "sala": 0,
+   "receta": "Plantilla nueva desde `lf_eje_resina` (aceptado): la resina es inflamable (decisión 16/12) y pasa bajo una reja.",
+   "objetivo": "Último paso antes del Haz: ver que el fuego recorre un camino continuo.",
+   "antes": "Galería de mina; un brasero detrás de una reja que para los proyectiles; un reguero de resina cruza bajo la reja.",
+   "solucion": "Prender la resina del lado de la jugadora; la llama corre hasta el brasero.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la reja que para hechizos pero deja pasar la llama de la resina, y la resina como pieza (la misma que en la sala central)."
+  },
+  {
+   "id": "recorrido",
+   "titulo": "Recorrido: orden de las salas y reparto de premios",
+   "nivel": "Cueva de Terra Fina (prototipo)",
+   "sala": 0,
+   "receta": "Receta nueva `cueva_terrafina_v3` (desde `cueva_terrafina_recorrido`) con tres lugares únicos.",
+   "objetivo": "Aceptar el orden antes de escribir la receta.",
+   "antes": "Guion de Pablo del 16/12 y respuestas a las dudas del prototipo.",
+   "solucion": "Pasillo lineal de ruinas con ramales de roca; la sala central se visita dos veces.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: comprobar que el generador acepta una puerta que abre una sala posterior (la vuelta con el Haz)."
+  }
+ ]
+}

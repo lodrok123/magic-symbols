@@ -23,11 +23,16 @@ const MAX_NIVELES_SUBIBLES: int = 1      ## 3/11/2026: lo que la jugadora puede 
 ## Tope propio de un nivel (0 = sin tope propio: vale MAX_NIVELES_SUBIBLES). Terra Fina lo pone a 2 (tres alturas: pies, pelvis y
 ## pecho del titán) y lo suelta al salir; así Bosque y los hechizos siguen con 1.
 static var tope_niveles_nivel: int = 0
+## 11/12/2026 (MS-360, Pablo: «Con rampa y hechizos. Saltar tenemos que ver cómo integrarlo»): a +1 ya NO se sube saltando. En el aire no se entra en una casilla
+## más alta que el suelo del que despegó (`_y_apoyo`) más TOLERANCIA_SUELO: se sube por rampa, escalera o hechizo (el escalón de suelo + tierra mide medio nivel y
+## se encadena: 0 → escalón → +1). El salto sigue para cruzar huecos y bajar. `sube_saltando_nivel = true` devuelve lo de antes en un nivel (Terra Fina y la
+## maqueta de Monte Sumicio, hechos para subir saltando, hasta que tengan sus rampas; lo ponen al montarse y lo sueltan al salir).
+static var sube_saltando_nivel: bool = false
 const GRAVEDAD: float = 22.0
 const VEL_SALTO: float = 8.4
 const TOLERANCIA_SUELO: float = 0.55        ## desnivel que se camina sin saltar (de puente a suelo, escalón)
 const TOLERANCIA_AIRE: float = 0.35         ## lo que una casilla puede estar por encima de tus pies en el aire
-const RADIO_CUERPO: float = 0.25            ## radio del cuerpo contra las paredes de altura (11/12: antes solo contaba el centro y medio cuerpo se metía en la terraza)
+const RADIO_CUERPO: float = 0.25            ## 11/12/2026: medio ancho del cuerpo contra paredes de altura, muros y casas (antes, 0: medio cuerpo en la roca)
 const MULT_NADO: float = 0.4
 ## NADO DESACTIVADO DE MOMENTO (Pablo, 16/10): nadar se salta los puzles del tronco (el río del Bosque 01 se cruza con el tronco-puente y el estanque
 ## con el tronco del estanque). Con false el jugador NO entra al agua andando: el agua se comporta como una pared. Sigue funcionando el nado si algo lo
@@ -117,10 +122,59 @@ const HIELO_FRENO: float = 0.9               ## u/s² sin teclas: cuesta frenar 
 const HIELO_GIRO: float = 0.35               ## el giro de la mirada va a esta fracción de lo normal
 
 ## --- 4/11 (Pablo, Bosque 02) Movimiento: aceleración andar↔correr y giro del cuerpo ---
-const T_ANDAR_A_CORRER: float = 0.3          ## s en pasar de la velocidad de andar a la de correr (rampa lineal) al pulsar correr
-const T_CORRER_A_ANDAR: float = 0.15         ## s en volver de correr a andar al soltar la tecla de correr
-const FRACCION_CORRE_ENTRA: float = 0.6      ## el clip y los pasos pasan a «correr» cuando la velocidad real pasa de andar + 0,6 · (correr − andar)…
-const FRACCION_CORRE_SALE: float = 0.4       ## …y vuelven a «andar» por debajo de andar + 0,4 · (correr − andar) (la histéresis evita que parpadee)
+## 15/12/2026: con la jugadora andando a 1,12 u/s (antes 1,6) el salto a correr (3,0) es mayor. La rampa pasa de 0,3 a 0,4 s y la vuelta de 0,15 a 0,2 s
+## para acelerar lo mismo que antes (4,7 u/s²), y el clip cambia antes (0,4 / 0,25 en vez de 0,6 / 0,4): con la cadencia por velocidad (abajo) el andar
+## se acelera hasta ×1,5 y el correr entra a ×0,6, así que el cambio es un trote y no un tirón.
+const T_ANDAR_A_CORRER: float = 0.4          ## s en pasar de la velocidad de andar a la de correr (rampa lineal) al pulsar correr
+const T_CORRER_A_ANDAR: float = 0.2          ## s en volver de correr a andar al soltar la tecla de correr
+const FRACCION_CORRE_ENTRA: float = 0.4      ## el clip y los pasos pasan a «correr» cuando la velocidad real pasa de andar + 0,4 · (correr − andar)…
+const FRACCION_CORRE_SALE: float = 0.25      ## …y vuelven a «andar» por debajo de andar + 0,25 · (correr − andar) (la histéresis evita que parpadee)
+## 15/12/2026 · CADENCIA POR VELOCIDAD (arranques, frenadas y giros): el clip de andar o correr va a la velocidad a la que se mueve el cuerpo de verdad
+## (`vel_suelo`) y no siempre a la nominal. Al arrancar, al dar media vuelta (el cuerpo frena y vuelve a acelerar), con la guardia alta o en la rampa
+## andar ↔ correr las piernas ya no van a tope con el cuerpo casi parado, ni despacio con el cuerpo lanzado. Entre CADENCIA_MIN y CADENCIA_MAX veces la
+## velocidad nominal del clip. `false` = como antes (siempre ×1).
+static var CADENCIA_POR_VELOCIDAD: bool = true
+static var CADENCIA_MIN: float = 0.6
+static var CADENCIA_MAX: float = 1.5
+## 15/12/2026 · CLIPS DE MARCHA (Pablo: «revisados los clips, aprobados»): al soltar las teclas con el cuerpo en marcha suena la FRENADA; al invertir el rumbo
+## (más de MARCHA_VUELTA_GRADOS) la MEDIA VUELTA, que lleva ella el giro del cuerpo; al echar a andar desde parada, el ARRANQUE. El cuerpo lo sigue moviendo
+## el juego igual que antes (los clips van «en el sitio», Pj3D.MARCHA). Cada interruptor en `false` = como antes. Solo la jugadora del juego.
+static var MARCHA_FRENADAS: bool = true
+static var MARCHA_VUELTAS: bool = true
+static var MARCHA_ARRANQUES: bool = true
+## 15/12 (Pablo, vídeo: «sería mejor un cambio de dirección más natural»): la media vuelta con clip era un pivote en seco sobre el sitio. Con esto encendido,
+## al invertir el rumbo NO suena el clip: sigue andando o corriendo y da la vuelta en una CURVA corta: el cuerpo gira a CURVA_GIRO_* °/s (más despacio que
+## el giro normal), avanza hacia donde mira el cuerpo (no hacia las teclas) a CURVA_VEL de su velocidad, y la cabeza va por delante (Pj3D.girar_hacia).
+## Apagado, vuelve la media vuelta con clip.
+static var MARCHA_VUELTA_CURVA: bool = true
+## 15/12 (Pablo: «ok 1, 2 y 4»): GIRO EN PARADO Y ARRANQUE GIRANDO. Quieta, si pulsas hacia un lado o hacia atrás:
+##  · más de GIRO_PARADO_GRADOS (casi de espaldas): pivota sobre el sitio con el clip de giro (Pj3D.MARCHA «vuelta_parada_*») y luego echa a andar;
+##  · entre ARRANQUE_GIRO_GRADOS y eso: gira el cuerpo con el giro normal mientras arranca.
+## En los dos casos NO avanza de espaldas ni de lado mientras gira (antes iba a toda velocidad hacia las teclas con el cuerpo aún girando): la velocidad
+## entra según el cuerpo se encara (`_freno_giro`).
+static var MARCHA_GIRO_PARADO: bool = true
+const GIRO_PARADO_GRADOS: float = 110.0
+const ARRANQUE_GIRO_GRADOS: float = 50.0
+var _arranca_girando: bool = false
+## 15/12: inclinación en las curvas (Pj3D.inclinar): grados por cada °/s de giro a la velocidad de correr, y tope.
+const INCLINA_POR_GIRO: float = 0.035
+const INCLINA_MAX: float = 9.0
+const CURVA_GIRO_ANDAR: float = 380.0        ## °/s: 180° ≈ 0,5 s
+const CURVA_GIRO_CORRER: float = 460.0       ## °/s: 180° ≈ 0,4 s
+const CURVA_VEL: float = 0.6                 ## parte de la velocidad que lleva en lo más cerrado de la curva
+const CURVA_FIN_GRADOS: float = 25.0         ## ° que faltan al acabar la curva (el resto, el giro normal)
+var _curva: bool = false
+const MARCHA_VUELTA_GRADOS: float = 135.0
+var _marcha_tipo: String = ""               ## el clip de marcha que manda ahora ("" = ninguno)
+var _marcha_t: float = 0.0
+var _marcha_dur: float = 0.0
+var _marcha_yaw0: float = 0.0                ## rumbo del cuerpo al empezar la media vuelta
+var _marcha_n: int = -1                      ## la llamada de `_animar` en que el clip de marcha siguió vivo (si no es la última, ya no manda)
+var _n_animar: int = 0
+var _mov_antes: Vector3 = Vector3.ZERO
+var _dir_marcha: Vector3 = Vector3.ZERO      ## el último rumbo de las teclas (la media vuelta compara el nuevo con este, no con el cuerpo)
+var _rumbo_antes: float = 0.0                ## rumbo del cuerpo antes del giro de este fotograma
+var _v_reciente: float = 0.0                 ## velocidad de marcha reciente (cae a 4 u/s²): la frenada y la vuelta miran esta, no la del fotograma
 const VEL_GIRO_ANDAR: float = 600.0          ## °/s como máximo que gira el cuerpo andando (180° ≈ 0,3 s con la cola del suavizado)
 const VEL_GIRO_CORRER: float = 720.0         ## °/s corriendo
 
@@ -212,6 +266,16 @@ var _f7_previa: bool = false
 const TINTA_COMBATE: float = 6.0
 const Y_BARRAS: float = 14.0                 ## px desde arriba donde empiezan la barra de vida y la de tinta (5/12, Pablo: «sube la vida a la esquina superior izquierda»; antes 80, por un texto de depuración que ya no sale en los niveles)
 var _trepando: bool = false                  ## cauce hondo: está saliendo de un foso (sube a TASA_TREPAR hasta pisar el suelo)
+var _y_apoyo: float = 0.0                    ## 11/12 (MS-360): altura de los pies la última vez que pisaba suelo (en el aire no se sube por encima de esto + TOLERANCIA_SUELO)
+
+
+## 11/12 (MS-360): hasta qué altura de pies se puede entrar en otra casilla. En el suelo, lo de siempre; en el aire, además, nunca más alto que el suelo del despegue
+## + TOLERANCIA_SUELO (saltando no se sube a +1), salvo `sube_saltando_nivel`. `extra` = lo que se suma al salir de un cauce hondo.
+func _y_entrada_max(extra: float) -> float:
+	var y: float = position.y + (TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE) + extra
+	if not en_suelo and not sube_saltando_nivel:
+		y = minf(y, _y_apoyo + TOLERANCIA_SUELO + extra)
+	return y
 var caidas_al_agua: int = 0
 var saltos: int = 0
 var _t_roll: float = 0.0                     ## lo que queda de voltereta (0 = no ruedas)
@@ -296,6 +360,10 @@ static func montar(p_mundo: Node3D) -> Jugador3D:
 	j._ultima = modelo.position
 	var k: Dictionary = p_mundo.get_script().get_script_constant_map()
 	j._vel_andar = float(k.get("VEL_ANDAR", 1.6))
+	# 15/12/2026 (Pablo: «ralentiza al personaje acorde»): el clip de andar de la jugadora va más lento (Pj3D.RITMO_ANDAR_INT) y ella avanza lo mismo
+	# de menos, para que los pies no patinen: 1,6 × 0,70 = 1,12 u/s. Correr no cambia.
+	if modelo.id == "jugadora_intermedia":
+		j._vel_andar *= Pj3D.RITMO_ANDAR_INT
 	j._vel_correr = float(k.get("VEL_CORRER", 3.0))
 	j.vida = Estado.i().vida_max
 	p_mundo.add_child(j)
@@ -730,7 +798,8 @@ func pisa_agua() -> bool:
 	var c: Vector2i = Terreno3D.celda_de(position)
 	if Terreno3D.es_agua(c):
 		return true
-	if Terreno3D.agua_sim != null and not Terreno3D.hielo_fisico(c) and Terreno3D.agua_sim.casilla_mojada(c):
+	# 10/12: un puente «b» se pisa seco aunque el río pase por debajo (`Terreno3D.agua_bajo_puentes`): no lava ni moja.
+	if Terreno3D.agua_sim != null and not Terreno3D.hielo_fisico(c) and Terreno3D.letra_de(c) != "b" and Terreno3D.agua_sim.casilla_mojada(c):
 		return true
 	return lanz != null and lanz.muro_de_agua_junto_a(c)      # el muro de agua es agua de pie: tocarlo (estar en su casilla o pegada a él) también moja
 
@@ -881,11 +950,29 @@ func liberar_raices() -> void:
 
 ## 5/12: `atraviesa_guardia` = el golpe viene del suelo o es pesado (puñetazo y raíces del elemental, mazazo del gólem, salto del limo, embestida del verraco, explosión, trampas): la GUARDIA no lo para
 ## (los avisos de esos golpes son morados, `AvisoAtaque3D.marcar_imparable`). La guardia se consulta ANTES que la defensa, la barrera y el bálsamo, con el daño BRUTO.
+## 17/12/2026 (métricas de juego): el nombre del enemigo más cercano a `desde` (a menos de 3 u), o «» si no hay (trampa, caída, hechizo propio).
+func _quien_golpea(desde: Vector3) -> String:
+	if desde == Vector3.ZERO or not is_inside_tree():
+		return ""
+	var mejor: String = ""
+	var dmin: float = 3.0
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		if not is_instance_valid(n) or not (n is Node3D):
+			continue
+		var dd: float = Vector2((n as Node3D).global_position.x - desde.x, (n as Node3D).global_position.z - desde.z).length()
+		if dd < dmin:
+			dmin = dd
+			var nom: Variant = n.get("nombre")
+			mejor = String(nom) if nom != null else String(n.name)
+	return mejor
+
+
 func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guardia: bool = false) -> void:
 	golpe_absorbido_por_barrera = false
 	if muerto or _t_inv > 0.0 or cantidad <= 0.0:
 		return
 	if guardia != null and guardia.golpe(cantidad, desde, atraviesa_guardia):
+		PlayLog.event("guardia_para", {"cantidad": cantidad, "de": _quien_golpea(desde)})      # 17/12: métricas, ¿usa la guardia?
 		return                                       # la guardia lo ha parado (o lo ha roto: el golpe que la rompe no hace daño)
 	cantidad = Dano.tras_defensa(cantidad, defensa_total())   # F3: la misma fórmula que los enemigos, D_final = máx(0,2·D, D − DEF)
 	if lanz != null and lanz.absorber_golpe(cantidad, desde):
@@ -913,15 +1000,17 @@ func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guar
 	if desde != Vector3.ZERO and d.length() > 0.01:
 		push(d.normalized(), EMPUJE_GOLPE_GRANDE if tam == 2 else EMPUJE_GOLPE)
 	destello_golpe()                                  # G7: blanco, rojo y luego el parpadeo de la invulnerabilidad, sin desaparecer
-	PlayLog.event("dano_jugador", {"cantidad": cantidad, "vida": vida, "tamano": tam})
+	PlayLog.event("dano_jugador", {"cantidad": cantidad, "vida": vida, "tamano": tam, "de": _quien_golpea(desde)})      # 17/12: métricas, quién la daña
 	dano_recibido.emit(cantidad)                      # A3: lo cuenta `Estadisticas` (daño que de verdad entró, tras defensa, barrera y bálsamo)
 	vida_cambiada.emit(vida, Estado.i().vida_max)
 	if mata:
 		Sensacion3D.dano_recibido(self, cantidad, desde, true)     # gamefeel U2: la viñeta y el golpe también en el golpe que mata (G7: como grande), antes del fundido
 		_morir()
 	else:
-		pj.animacion_actual = ""
-		pj.jugar("hit")
+		if pj != null:                                    # una jugadora sin modelo (pruebas sin escena) también recibe daño
+			pj.animacion_actual = ""
+			if not (tam == 2 and pj.jugar_golpe_grande()):     # 15/12: el golpe grande tiene su clip (Mixamo_GolpeGrande en el sitio); si no lo hay, el de siempre
+				pj.jugar("hit")
 		Sensacion3D.dano_recibido(self, cantidad, desde)     # gamefeel: viñeta roja (G7: con dirección), temblor, hitstop y sonido según el tamaño
 
 
@@ -1053,6 +1142,7 @@ func elevar(altura_u: float, dt: float = 0.016) -> void:
 	if position.y >= objetivo - 0.02:
 		return
 	en_suelo = false
+	_y_apoyo = maxf(_y_apoyo, position.y)       # 11/12 (MS-360): lo que alza un hechizo sí cuenta como apoyo: desde el pilar se pasa a la casilla alta
 	vy = clampf((objetivo - position.y) / maxf(dt, 0.001), 0.0, ELEVAR_VY_MAX)       # sube justo lo que le falta para la cima (sin arrastrar la inercia más allá de ella)
 
 
@@ -1262,7 +1352,7 @@ func _process(delta: float) -> void:
 		vel *= carga.mult_vel()           # cargando: ×0,7 (CargarObjeto3D.COGIBLES)
 	if guardia != null:
 		vel *= guardia.mult_vel()         # 5/12: con la guardia levantada anda a Guardia.VEL_MULT (×0,45)
-	var objetivo: Vector3 = mov * vel
+	var objetivo: Vector3 = _curva_dir(mov) * vel * _freno_giro(mov)
 	var en_hielo: bool = not nadando and _t_roll <= 0.0 and Terreno3D.sobre_hielo(position)
 	corriendo = correr and mov != Vector3.ZERO
 	if en_hielo:
@@ -1301,16 +1391,27 @@ func _process(delta: float) -> void:
 		if en_hielo and position.distance_to(antes) < paso.length() * 0.25:
 			_empujar_bloque_al_resbalar(_vel_hielo)   # 13/11: si es un bloque de hielo y chocó de frente, lo empuja
 			_vel_hielo = Vector3.ZERO               # choca contra algo: se para (si no, seguiría empujando la pared)
+	if mov == Vector3.ZERO and pj != null:
+		pj.inclinar(0.0)
 	if mov != Vector3.ZERO:
 		if not apuntando_rapido:                       # A1: apuntando, la mirada la manda el Lanzador (hacia el ratón), no el rumbo
 			_mirada = mov                                  # la dirección lógica (voltereta, golpe, lanzar) es la del rumbo, al instante; lo que gira suave es el modelo
-			pj.girar_hacia(mov, delta * (HIELO_GIRO if en_hielo else 1.0), VEL_GIRO_CORRER if corre_real else VEL_GIRO_ANDAR)
+			_rumbo_antes = pj.rumbo()
+			# 15/12: en la media vuelta el giro lo lleva el clip, también en el fotograma en que va a empezar (si no, el cuerpo daría un paso de giro por el
+			# lado corto y el clip lo desharía por el suyo: un vaivén).
+			if _curva:
+				pj.girar_hacia(mov, delta, CURVA_GIRO_CORRER if corre_real else CURVA_GIRO_ANDAR)
+			elif _marcha_va_a_pivotar(mov) != "":
+				pass                                       # el giro lo lleva el clip de giro en parado, desde este fotograma
+			elif not ((_marcha_tipo.begins_with("vuelta") and _marcha_n == _n_animar) or _marcha_va_a_girar(mov)):
+				pj.girar_hacia(mov, delta * (HIELO_GIRO if en_hielo else 1.0), VEL_GIRO_CORRER if corre_real else VEL_GIRO_ANDAR)
+		_inclinar_en_curva(delta)
 		if mundo.has_method("marcar_pisado") and not nadando:
 			mundo.call("marcar_pisado", Terreno3D.celda_de(position), Caminar3D.PISADO_CORRER if (corriendo and Sensacion3D.ACTIVA) else Caminar3D.PISADO_ANDAR)    # gamefeel W2: más marcado al correr
 
 	_vertical(delta, salto)
 	_actualizar_apoyos(recorrido_pie, corre_real)
-	_animar(mov, corre_real, avance_pie)
+	_animar(mov, corre_real, avance_pie, delta)
 	# Anclar la entrada antes del siguiente avance. Si el primer tick cruza
 	# una marca al pasar de andar a correr, también le corresponde una pisada.
 	if pasos_por_fase and pj._arbol != null and apoyos.serie != pj._arbol.reproduccion and apoyos.preparar(pj):
@@ -1942,21 +2043,44 @@ func _mover_con_choque(paso: Vector3) -> void:
 			position.x = destino.x
 			position.z = destino.z
 			return
-	# 11/12: rodea las esquinas salientes deslizando por la tangente del cuerpo
-	var nrm: Vector2 = _normal_cuerpo(position + paso)
-	if nrm != Vector2.ZERO:
-		var p2 := Vector2(paso.x, paso.z)
-		if p2.dot(nrm) < 0.0:
-			var t: Vector2 = p2 - nrm * p2.dot(nrm)
-			if t.length() > 0.0001:
-				var destino2: Vector3 = position + Vector3(t.x, 0.0, t.y)
-				if _puede_estar(destino2):
-					position.x = destino2.x
-					position.z = destino2.z
 
 
 ## ¿Cabe el jugador (de pie, a su altura actual) en esa posición?
+## 11/12/2026: con cuerpo. Antes se miraba solo el centro y se medía que llegaba a 1 cm de cualquier pared de terraza, muro o casa: medio cuerpo
+## dentro de la roca. Ahora, además del centro, los cuatro puntos a RADIO_CUERPO en x y z no pueden caer en una casilla que sea pared para ella
+## (cerrada, o más alta de lo que sube). Hacia abajo no cuenta: por un borde se sigue cayendo con el centro. Si ya estaba metida, puede salir.
 func _puede_estar(p: Vector3) -> bool:
+	if not _puede_estar_centro(p):
+		return false
+	if nadando or not _caida_plataforma.is_empty():
+		return true
+	for off in [Vector3(RADIO_CUERPO, 0, 0), Vector3(-RADIO_CUERPO, 0, 0), Vector3(0, 0, RADIO_CUERPO), Vector3(0, 0, -RADIO_CUERPO)]:
+		if Terreno3D.celda_de(p + (off as Vector3)) == Terreno3D.celda_de(position):
+			continue                     # la casilla de la que sale (aunque esté cerrada: un hechizo la cerró con ella dentro)
+		if _es_pared(p + (off as Vector3), p) and not _es_pared(position + (off as Vector3), position):
+			return false
+	return true
+
+
+## ¿El punto `q` del cuerpo (de quien tiene el centro en `centro`) cae en una casilla que es pared para la jugadora?
+func _es_pared(q: Vector3, centro: Vector3) -> bool:
+	var cq: Vector2i = Terreno3D.celda_de(q)
+	var cc: Vector2i = Terreno3D.celda_de(centro)
+	if cq == cc:
+		return false
+	if Terreno3D.es_parcial(cq, true):
+		return false                     # objetos con contorno (barriles, rompibles…): ya los mira su huella
+	if Terreno3D.es_vacio(cq) or Terreno3D.es_agua(cq):
+		return false                     # precipicio y agua no son pared: el centro decide (se cae o no se entra)
+	if not Terreno3D.pisable(cq, Terreno3D.altura_en(cc), true, maxi(MAX_NIVELES_SUBIBLES, tope_niveles_nivel), nado_permitido, false):
+		return true
+	var extra: float = 0.0
+	if Terreno3D.es_hueco_cauce(cc) and not Terreno3D.es_hueco_cauce(cq):
+		extra = Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)
+	return Terreno3D.y_pies(cq) > _y_entrada_max(extra)
+
+
+func _puede_estar_centro(p: Vector3) -> bool:
 	if not _caida_plataforma.is_empty():
 		return false
 	if TroncoEstanque3D.bloquea_a(p, position.y) and not TroncoEstanque3D.bloquea_a(position, position.y):
@@ -1969,7 +2093,7 @@ func _puede_estar(p: Vector3) -> bool:
 	if c == actual:
 		if parcial and Terreno3D.choca_huella(c, p) and not Terreno3D.choca_huella(c, position):
 			return false                   # dentro de una casilla bloqueada solo se roza lo que no es el objeto
-		return (Terreno3D.en_mapa(c) or Terreno3D.plataformas_tierra.has(c)) and _cabe_cuerpo(p)
+		return Terreno3D.en_mapa(c) or Terreno3D.plataformas_tierra.has(c)
 	if parcial and Terreno3D.choca_huella(c, p):
 		return false
 	var nivel: int = Terreno3D.altura_en(actual)
@@ -1978,81 +2102,10 @@ func _puede_estar(p: Vector3) -> bool:
 	if nadando:
 		return Terreno3D.altura_en(c) == 0          # del agua solo se sale a suelo llano
 	var y_dest: float = Terreno3D.y_pies(c)
-	var tolerancia: float = TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE
+	var extra: float = 0.0
 	if Terreno3D.es_hueco_cauce(actual) and not Terreno3D.es_hueco_cauce(c):
-		tolerancia += Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)   # 15/10: de una cuenca vacía se sale trepando el borde (un pozo de 0,94 u). 22/10: igual del cauce hondo
-	if y_dest > position.y + tolerancia:
-		return false
-	return _cabe_cuerpo(p)
-
-
-## Distancia en XZ de un punto al rectángulo de la casilla n.
-static func _dist_a_casilla(q: Vector3, n: Vector2i) -> float:
-	var s: float = Terreno3D.casilla
-	var r0x: float = float(n.x) * s
-	var r1x: float = float(n.x + 1) * s
-	var r0z: float = float(n.y) * s
-	var r1z: float = float(n.y + 1) * s
-	var dx: float = maxf(maxf(r0x - q.x, 0.0), q.x - r1x)
-	var dz: float = maxf(maxf(r0z - q.z, 0.0), q.z - r1z)
-	return Vector2(dx, dz).length()
-
-
-## ¿Cabe el cuerpo (radio RADIO_CUERPO) en p sin meterse en una casilla vecina demasiado alta?
-## Solo bloquea si el cuerpo se acerca a esa casilla (así se desliza a lo largo de la pared y se sale si ya estaba metida).
-func _cabe_cuerpo(p: Vector3) -> bool:
-	var c: Vector2i = Terreno3D.celda_de(p)
-	var actual: Vector2i = Terreno3D.celda_de(position)
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			if dx == 0 and dz == 0:
-				continue
-			var n := Vector2i(c.x + dx, c.y + dz)
-			var d_nueva: float = _dist_a_casilla(p, n)
-			if d_nueva >= RADIO_CUERPO:
-				continue
-			if d_nueva >= _dist_a_casilla(position, n) - 0.0001:
-				continue
-			if n == actual:
-				continue
-			if _vecina_alta(n):
-				return false
-	return true
-
-
-## ¿La casilla vecina n es demasiado alta para subirla desde donde está la jugadora?
-func _vecina_alta(n: Vector2i) -> bool:
-	var actual: Vector2i = Terreno3D.celda_de(position)
-	var tol: float = TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE
-	if Terreno3D.es_hueco_cauce(actual) and not Terreno3D.es_hueco_cauce(n):
-		tol += Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)
-	return Terreno3D.y_pies(n) > position.y + tol
-
-
-## Normal (XZ) de las paredes altas contra las que el cuerpo en p se aprieta: suma de las direcciones
-## desde el punto más cercano de cada vecina alta hasta la posición actual. ZERO si no hay ninguna.
-func _normal_cuerpo(p: Vector3) -> Vector2:
-	var c: Vector2i = Terreno3D.celda_de(p)
-	var actual: Vector2i = Terreno3D.celda_de(position)
-	var s: float = Terreno3D.casilla
-	var acum := Vector2.ZERO
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			if dx == 0 and dz == 0:
-				continue
-			var n := Vector2i(c.x + dx, c.y + dz)
-			if n == actual:
-				continue
-			if _dist_a_casilla(p, n) >= RADIO_CUERPO:
-				continue
-			if not _vecina_alta(n):
-				continue
-			var qx: float = clampf(position.x, float(n.x) * s, float(n.x + 1) * s)
-			var qz: float = clampf(position.z, float(n.y) * s, float(n.y + 1) * s)
-			var v := Vector2(position.x - qx, position.z - qz)
-			if v.length() > 0.0001:
-				acum += v.normalized()
-	return acum.normalized()
+		extra = Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)   # 15/10: de una cuenca vacía se sale trepando el borde (un pozo de 0,94 u). 22/10: igual del cauce hondo
+	return y_dest <= _y_entrada_max(extra)
 
 
 func _vertical(delta: float, salto: bool) -> void:
@@ -2078,6 +2131,7 @@ func _vertical(delta: float, salto: bool) -> void:
 			position.y = move_toward(position.y, Terreno3D.superficie_agua(c) - HUNDIDO, 3.0 * delta)
 			vy = 0.0
 			en_suelo = true
+			_y_apoyo = position.y
 			_salto_antes = salto
 			return
 
@@ -2112,6 +2166,8 @@ func _vertical(delta: float, salto: bool) -> void:
 			en_suelo = true
 			if agua:
 				_cambiar_nado(true)
+	if en_suelo:
+		_y_apoyo = position.y                  # 11/12 (MS-360): el suelo del despegue, para no subir a +1 saltando
 	_salto_antes = salto
 	# Por si algo ha cambiado el suelo justo debajo (el hielo se derrite bajo los pies ya apoyados)
 	if en_suelo and agua and not nadando and position.y <= Terreno3D.superficie_agua(c) + 0.3:
@@ -2165,15 +2221,20 @@ func _cambiar_nado(n: bool) -> void:
 
 ## A1: true = otro (el laboratorio, pestaña F5) lleva la animación del personaje; el Jugador3D no pide idle/andar/correr/nadar cada fotograma. Solo el laboratorio lo pone.
 var animacion_externa: bool = false
+const ATURDIDA_GOLPE_S: float = 0.45       ## 16/12: s del golpe de la guardia rota antes de pasar al tambaleo de aturdida
 
 
-func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> void:
+func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, delta: float = 0.0) -> void:
+	_n_animar += 1
 	if animacion_externa:
 		return
 	if _t_roll > 0.0 or _t_beber > 0.0 or _t_gesto > 0.0 or _t_pegar > 0.0:
 		return                                         # el clip de voltereta / beber / gesto ya está sonando
 	if esta_aturdida():
-		return                                         # 5/12: guardia rota: se queda en el clip `hit` que puso `Guardia.romper`
+		# 5/12: guardia rota: el clip `hit` que puso `Guardia.romper`. 16/12 (Kimodo): pasado el golpe, se tambalea aturdida en bucle (rol `aturdido`, si lo tiene).
+		if guardia.t_aturdida < Guardia.ATURDIDA_S - ATURDIDA_GOLPE_S and pj.duracion("aturdido") > 0.0:
+			pj.jugar("aturdido")
+		return
 	if carga != null and carga.animar(mov):
 		return                                         # 4/11: cargando un objeto (andar a su ritmo, idle al lanzar o soltar)
 	if apuntando_rapido and _t_lanzar <= 0.0 and _t_golpe <= 0.0 and lanz != null and lanz.modo_lanzar and not nadando and en_suelo:
@@ -2181,7 +2242,7 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> 
 		# Andando el clip sigue el ritmo del mundo (a `TIEMPO_PAGINA` los pies no patinan); quieta la pose va a velocidad normal, como en `apuntar_lanzar`.
 		pj.set_velocidad_animacion(1.0 if mov != Vector3.ZERO else 1.0 / maxf(Engine.time_scale, 0.1))
 		if mov != Vector3.ZERO:
-			pj.apuntar_andando(avance_pie)
+			pj.apuntar_andando(avance_pie, vel_suelo.length())
 		elif _conjuro_ual:
 			pj.apuntar_conjuro()                       # 25/11: quieta, el conjuro (entrar → mantener); no lo reinicia si ya suena
 		else:
@@ -2198,6 +2259,9 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> 
 	pj.set_velocidad_animacion(1.0)
 	if not en_suelo:
 		return                                         # en el aire se queda con la pose que tenía
+	if _marcha_paso(mov, delta):
+		_marcha_n = _n_animar
+		return                                         # 15/12: manda un clip de frenada, media vuelta o arranque
 	if mov == Vector3.ZERO:
 		pj.jugar("idle")
 	elif empujando and pj.duracion("empujar") > 0.0:
@@ -2205,6 +2269,170 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> 
 		pj.set_velocidad_animacion(_vel_clip_empuje)    # 28/10: lento mientras carga, proporcional a lo que avanza el bloque después (sin patinar)
 	else:
 		pj.jugar("run" if correr else "walk")
+		pj.set_velocidad_animacion(cadencia_marcha(vel_suelo.length(), _vel_correr if correr else _vel_andar))
+
+
+## 15/12/2026: los clips de marcha (ver MARCHA_FRENADAS). Devuelve true si este fotograma manda uno de ellos (y entonces no se pide idle / andar / correr).
+func _marcha_paso(mov: Vector3, delta: float) -> bool:
+	var hay: bool = mov != Vector3.ZERO
+	var habia: bool = _mov_antes != Vector3.ZERO
+	var pivote: String = _marcha_va_a_pivotar(mov)
+	_mov_antes = mov
+	var gira: bool = hay and not MARCHA_VUELTA_CURVA and _marcha_va_a_girar(mov)
+	if hay:
+		_dir_marcha = mov
+	var v: float = vel_suelo.length()
+	_v_reciente = maxf(v, _v_reciente - 4.0 * delta)
+	if pj == null or pj.id != "jugadora_intermedia" or not Pj3D.clips_marcha or empujando or Terreno3D.sobre_hielo(position):
+		_marcha_tipo = ""
+		return false
+	var medio: float = (_vel_andar + _vel_correr) * 0.5
+	if _marcha_tipo != "":
+		if _marcha_n != _n_animar - 1:
+			_marcha_tipo = ""                          # otro clip (voltereta, lanzar…) lo interrumpió
+		else:
+			_marcha_t += delta
+			var fin: bool = _marcha_t >= _marcha_dur
+			if _marcha_tipo.begins_with("frenar"):
+				if not hay and not fin:
+					return true
+			elif _marcha_tipo.begins_with("arrancar"):
+				if hay and not fin:
+					return true
+			elif hay:
+				if not fin:
+					_marcha_rumbo(mov)
+					return true
+				pj.poner_rumbo(atan2(mov.x, mov.z))
+			_marcha_tipo = ""
+	var tipo: String = ""
+	if gira:
+		tipo = "vuelta_correr" if _v_reciente > medio else "vuelta_andar"
+	elif hay and pivote != "":
+		tipo = pivote
+	elif not hay and habia and MARCHA_FRENADAS and _v_reciente > 0.5 * _vel_andar:
+		tipo = "frenar_correr" if _v_reciente > medio else "frenar_andar"
+	elif hay and not habia and MARCHA_ARRANQUES and _v_reciente < 0.5 * _vel_andar:
+		tipo = "arrancar_correr" if corriendo else "arrancar_andar"
+	if tipo == "":
+		return false
+	var dur: float = pj.jugar_marcha(tipo)
+	if dur <= 0.0:
+		return false
+	_marcha_tipo = tipo
+	_marcha_t = 0.0
+	_marcha_dur = dur
+	if tipo.begins_with("vuelta"):
+		_marcha_yaw0 = _rumbo_antes
+		_v_reciente = 0.0                              # la vuelta ya está en marcha: no encadena otra hasta volver a coger velocidad
+		_marcha_rumbo(mov)
+	return true
+
+
+## ¿Con este rumbo empieza una media vuelta? (lo preguntan el giro del cuerpo, antes de girar, y `_marcha_paso`). `_rumbo_antes` es el rumbo sin el giro de
+## este fotograma.
+func _marcha_va_a_girar(mov: Vector3) -> bool:
+	if not MARCHA_VUELTAS or not Pj3D.clips_marcha or pj == null or pj.id != "jugadora_intermedia" or _marcha_tipo.begins_with("vuelta"):
+		return false
+	if _t_roll > 0.0 or not en_suelo or nadando or apuntando_rapido or empujando or animacion_externa:
+		return false
+	# Las teclas invierten el rumbo que llevaban, y el cuerpo iba ya encarado a ese rumbo (si aún estaba girando hacia él, sigue con el giro normal).
+	if _dir_marcha == Vector3.ZERO or _v_reciente <= 0.5 * _vel_andar or not pj.tiene_marcha("vuelta_andar"):
+		return false
+	var llevaba: float = atan2(_dir_marcha.x, _dir_marcha.z)
+	return absf(angle_difference(llevaba, atan2(mov.x, mov.z))) > deg_to_rad(MARCHA_VUELTA_GRADOS) and absf(angle_difference(_rumbo_antes, llevaba)) < deg_to_rad(45.0)
+
+
+## ¿Empieza este fotograma un giro en parado? Devuelve el tipo de clip (el del lado hacia el que hay que girar) o "".
+func _marcha_va_a_pivotar(mov: Vector3) -> String:
+	if not MARCHA_GIRO_PARADO or not Pj3D.clips_marcha or pj == null or pj.id != "jugadora_intermedia" or mov == Vector3.ZERO or not (_marcha_tipo == "" or _marcha_tipo.begins_with("frenar")):
+		return ""
+	if _mov_antes != Vector3.ZERO or vel_suelo.length() >= 0.5 * _vel_andar:
+		return ""
+	if _t_roll > 0.0 or not en_suelo or nadando or apuntando_rapido or empujando or animacion_externa or Terreno3D.sobre_hielo(position):
+		return ""
+	var falta: float = angle_difference(pj.rumbo(), atan2(mov.x, mov.z))
+	if absf(falta) < deg_to_rad(GIRO_PARADO_GRADOS) or not pj.tiene_marcha("vuelta_parada_a"):
+		return ""
+	return "vuelta_parada_a" if signf(pj.giro_marcha("vuelta_parada_a", 1.0)) == signf(falta) else "vuelta_parada_b"
+
+
+## Parte de la velocidad que se deja pasar mientras el cuerpo se encara al arrancar girando (1 = toda). Durante el giro en parado, casi nada hasta el final;
+## arrancando hacia un lado, según lo que falta por girar.
+func _freno_giro(mov: Vector3) -> float:
+	# Sobre hielo o empujando no: ahí el cuerpo gira despacio o no gira, y la velocidad no entraría nunca (batería 15/12: prueba_bloque_enemigos C1).
+	if not MARCHA_GIRO_PARADO or pj == null or mov == Vector3.ZERO or pj.id != "jugadora_intermedia" or empujando or Terreno3D.sobre_hielo(position):
+		_arranca_girando = false
+		return 1.0
+	if _marcha_tipo.begins_with("vuelta_parada"):
+		return pow(clampf(_marcha_t / maxf(_marcha_dur, 0.001), 0.0, 1.0), 2.0)
+	if _marcha_va_a_pivotar(mov) != "":
+		return 0.0
+	var falta: float = absf(angle_difference(pj.rumbo(), atan2(mov.x, mov.z)))
+	if _mov_antes == Vector3.ZERO and vel_suelo.length() < 0.5 * _vel_andar and not apuntando_rapido and _t_roll <= 0.0 and en_suelo and not nadando:
+		_arranca_girando = falta > deg_to_rad(ARRANQUE_GIRO_GRADOS)
+	if not _arranca_girando:
+		return 1.0
+	if falta < deg_to_rad(20.0) or apuntando_rapido or _t_roll > 0.0:
+		_arranca_girando = false
+		return 1.0
+	return clampf(1.0 - (falta - deg_to_rad(20.0)) / deg_to_rad(70.0), 0.0, 1.0)
+
+
+## Inclinación en las curvas: según lo que ha girado el cuerpo este fotograma y lo deprisa que va.
+func _inclinar_en_curva(delta: float) -> void:
+	if pj == null or delta <= 0.0:
+		return
+	var grados: float = 0.0
+	if en_suelo and not nadando and not apuntando_rapido and _t_roll <= 0.0 and not empujando:
+		var giro: float = rad_to_deg(angle_difference(_rumbo_antes, pj.rumbo())) / delta
+		grados = clampf(giro * INCLINA_POR_GIRO * clampf(vel_suelo.length() / maxf(_vel_correr, 0.01), 0.0, 1.0), -INCLINA_MAX, INCLINA_MAX)
+	pj.inclinar(grados)
+
+
+## La vuelta en curva (MARCHA_VUELTA_CURVA): hacia dónde avanza este fotograma. Fuera de la curva, `mov` tal cual; dentro, hacia donde mira el cuerpo y
+## más despacio cuanto más le falta por girar.
+func _curva_dir(mov: Vector3) -> Vector3:
+	if not MARCHA_VUELTA_CURVA or mov == Vector3.ZERO or pj == null or _t_roll > 0.0 or not en_suelo or nadando or apuntando_rapido or empujando \
+			or Terreno3D.sobre_hielo(position):
+		_curva = false
+		return mov
+	if not _curva:
+		_rumbo_antes = pj.rumbo()
+		# Solo si de verdad se está moviendo: `_v_reciente` recuerda la velocidad de hace un momento, y soltar y pulsar la contraria (ya parada) no es una
+		# vuelta en marcha sino un giro en parado (batería 15/12: la calibración de teclas de los escenarios).
+		_curva = _marcha_va_a_girar(mov) and vel_suelo.length() > 0.5 * _vel_andar
+		if not _curva:
+			return mov
+	var r: float = pj.rumbo()
+	var falta: float = absf(angle_difference(r, atan2(mov.x, mov.z)))
+	if falta < deg_to_rad(CURVA_FIN_GRADOS):
+		_curva = false
+		return mov
+	# 15/12 (batería: escenario_bosque_01_ramas se atascaba): de espaldas al rumbo nuevo NO sigue avanzando por donde iba (se pasaba de largo ~0,4 u y un
+	# recorrido que corrige a pasos cortos no llegaba nunca): frena, y la velocidad entra desde que está de lado (CURVA_VEL) hasta encararse (1).
+	var de_lado: float = clampf((PI - falta) / (PI * 0.5), 0.0, 1.0)            # 0 de espaldas, 1 de lado o mejor
+	return Vector3(sin(r), 0.0, cos(r)) * (CURVA_VEL * de_lado if falta > PI * 0.5 else lerpf(1.0, CURVA_VEL, falta / (PI * 0.5)))
+
+
+## El rumbo del cuerpo durante la media vuelta: el de partida más lo que lleva girado el clip, a escala para acabar mirando hacia `mov` (gira siempre hacia el
+## lado del clip, que no está espejado).
+func _marcha_rumbo(mov: Vector3) -> void:
+	var total: float = pj.giro_marcha(_marcha_tipo, 1.0)
+	if absf(total) < 0.01:
+		return
+	var falta: float = angle_difference(_marcha_yaw0, atan2(mov.x, mov.z))
+	if signf(falta) != signf(total) and absf(falta) > 0.01:
+		falta -= TAU * signf(falta)
+	pj.poner_rumbo(_marcha_yaw0 + pj.giro_marcha(_marcha_tipo, _marcha_t / maxf(_marcha_dur, 0.001)) * (falta / total))
+
+
+## 15/12/2026: a cuántas veces su velocidad va el clip de andar o correr cuando el cuerpo se mueve a `v` u/s y el clip está hecho para `nominal` u/s.
+## Estática para medirla sin escena.
+static func cadencia_marcha(v: float, nominal: float) -> float:
+	if not CADENCIA_POR_VELOCIDAD or nominal <= 0.0:
+		return 1.0
+	return clampf(v / nominal, CADENCIA_MIN, CADENCIA_MAX)
 
 
 func _sincronizar() -> void:
@@ -2325,6 +2553,7 @@ func _iniciar_golpe_cuerpo() -> bool:
 	if _pegar_dir.length() < 0.01:
 		_pegar_dir = Vector3(0, 0, 1)
 	_pegar_dir = _pegar_dir.normalized()
+	_pegar_dir = Capacidades3D.guiar_golpe(self, _pegar_dir)      # 17/12 (plan de capacidades F5): hacia el enemigo cercano si está casi delante
 	_vel_hielo = Vector3.ZERO
 	pj.mirar(_pegar_dir, 1.0)
 	pj.animacion_actual = ""

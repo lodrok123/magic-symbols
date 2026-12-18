@@ -44,6 +44,7 @@ const COLOR: Dictionary = {
 }
 const TIPOS_OBJETIVO: Array = ["puerta", "compuerta"]
 const CUERDA_POLEA = preload("res://objetos/cuerda_polea_3d.gd")     ## 7/12: la cuerda con poleas de las conexiones de cadena
+const ESTRUCTURA_CUERDA = preload("res://objetos/estructura_cuerda_3d.gd")     ## 16/12: la de PESO va por el aire, en postes con poleas
 const ACCIONES_ABREN: Array = ["abrir", "alternar"]
 
 var conexiones: Array = []                 ## las Conexion montadas (para las pruebas)
@@ -79,6 +80,7 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 				var td: Dictionary = t
 				if String(td.get("tipo", "")) == "pieza" and not bool(td.get("neg", false)):
 					conds.append({"id": String(td["id"]), "cond": String(td["cond"])})
+		conds = _expandir_logica(pz, conds)
 		for o in objetivos:
 			var lista: Array = por_objetivo.get(o, [])
 			for c in conds:
@@ -123,6 +125,8 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 					break
 			if primera != null and primera._meshy:
 				cx._t_base = primera
+			cx.logica = c.get("logica", null)
+			cx.turno = int(c.get("turno", -1))
 			cx.preparar(pz, fuente, String(c["cond"]), obj, ocupadas, lado_usado, i, lista.size())
 			raiz.conexiones.append(cx)
 			if cx._t_base != null:
@@ -200,6 +204,42 @@ static func _cruce(tp: Array, tq: Array) -> Dictionary:
 	return {"x": x, "dir_p": up, "dir_q": uq, "dp": minf(t, dp.length() - t), "dq": minf(u, dq.length() - u)}
 
 
+## 16/12/2026 (fase 1, pieza `logica`): una lógica no tiene cuerpo que unir con un surco; lo que se une son SUS ENTRADAS, cada una con su
+## cerrojo en el marco (así una Y hecha con `logica modo=y` se ve igual que la de las dos reglas espejo). Cada entrada lleva su lógica y su
+## turno (`logica`, `turno`) para que el cerrojo enseñe el modo (decisión de Pablo, 16/12, lámina docs/conceptos/logica_visible):
+##   · orden  = cerrojos en escalera en un solo lado, el I arriba, con su número; se abren por turno y un fallo los cierra todos.
+##   · reloj  = la columna con flotador que gotea si la entrada es agua; si no, una clepsidra junto al cerrojo. Avisan al final.
+##   · memoria (memoria=si o flag=) = un pasador que cae y clava el cerrojo.
+##   · o y no = UN cerrojo común al que llegan los surcos de todas sus entradas; se suelta con un «clac» al resolverse la lógica (Pablo,
+##     16/12: «puedes usar un cerrojo común para los dos que se libera con un clac al resolver el puzzle»). En la NO el surco lleno es lo
+##     que lo tiene echado: al vaciarse (la entrada se apaga), se suelta. Úsense en salas cerradas donde el puzle se entienda.
+## Entra en lógicas anidadas (una lógica que es entrada de otra).
+## 16/12 · El FUEGO no lleva surco (Pablo: «No hace falta un canal para fuego, solo deja el canal para mecanismos con agua»): solo su
+## cerrojo con el cuenco de aceite, que arde al encenderse el brasero. La cuerda de placas y botones, tampoco («quita también el canal
+## de la cuerda»): va por el suelo con sus poleas, y SOLO en puzles de peso («las cuerdas úsalas para puzzles con pesos»); lo demás que
+## tira (botón de magia, palanca…) no lleva línea, solo su cerrojo. Regla de Pablo (16/12): el surco solo para el agua; el fuego se señala
+## solo; la cuerda, para los pesos.
+static func _expandir_logica(pz: Object, conds: Array, hondo: int = 0) -> Array:
+	var fuera: Array = []
+	for c in conds:
+		var p: Object = pz.call("pieza", String((c as Dictionary)["id"]))
+		var nd: Node = p.get("nodo") if p != null else null
+		if p == null or String(p.get("tipo")) != "logica" or not (nd is Logica3D):
+			fuera.append(c)
+			continue
+		var lg: Logica3D = nd as Logica3D
+		if hondo > 4 or not (lg.modo in ["y", "o", "no", "orden", "reloj"]) or String((c as Dictionary)["cond"]) != "activo":
+			continue
+		var dentro: Array = []
+		var terms: Array = lg.terminos()
+		for k in range(terms.size()):
+			var td: Dictionary = terms[k]
+			if String(td.get("tipo", "")) == "pieza" and not bool(td.get("neg", false)):
+				dentro.append({"id": String(td["id"]), "cond": String(td["cond"]), "logica": lg, "turno": k})
+		fuera.append_array(_expandir_logica(pz, dentro, hondo + 1))
+	return fuera
+
+
 ## La condición que deja cumplida una señal (`pulsado` -> `activo`; `encendido` -> `encendido`). "" = no se sabe leer.
 static func _cond_de_senal(tipo: String, senal: String) -> String:
 	var conds: Dictionary = Puzle3D.CONDICIONES.get(tipo, {})
@@ -220,6 +260,55 @@ static func contenido_de(fuente: Object, cond: String) -> String:
 		"receptor":
 			return "pulso"
 	return "cadena"
+
+
+## 16/12 · Para lo que va POR EL SUELO sin surco (la cuerda): en cada tramo que cambia de altura (un escalón entre casillas) va a la altura
+## de arriba hasta el borde y baja (o sube) en 0,1 u, en vez de cruzar en diagonal el canto del escalón. La subida final (vertical), igual.
+static func _escalones(pts: Array) -> Array:
+	var r: Array = [pts[0]]
+	for k in range(pts.size() - 1):
+		var a: Vector3 = pts[k]
+		var b: Vector3 = pts[k + 1]
+		var h := Vector3(b.x - a.x, 0.0, b.z - a.z)
+		var l: float = h.length()
+		if absf(b.y - a.y) < 0.05 or l < 0.05:
+			r.append(b)
+			continue
+		var d: Vector3 = h / l
+		var y_a: float = Terreno3D.y_pies(Terreno3D.celda_de(a))
+		var borde: float = -1.0
+		var s: float = 0.0
+		while s <= l:
+			var q: Vector3 = a + d * s
+			if absf(Terreno3D.y_pies(Terreno3D.celda_de(q)) - y_a) > 0.05:
+				borde = s
+				break
+			s += 0.02
+		if borde < 0.0:
+			r.append(b)
+			continue
+		if b.y < a.y:                                   # baja: arriba hasta el borde
+			r.append(Vector3(a.x, a.y, a.z) + d * borde)
+			r.append(Vector3(a.x, b.y, a.z) + d * minf(borde + 0.1, l))
+		else:                                           # sube: abajo hasta antes del borde
+			r.append(Vector3(a.x, a.y, a.z) + d * maxf(borde - 0.1, 0.0))
+			r.append(Vector3(a.x, b.y, a.z) + d * borde)
+		if r[r.size() - 1].distance_to(b) > 0.01:
+			r.append(b)
+	return r
+
+
+## 16/12 · ¿Es un activador de PESO? (la cuerda solo va en estos): el pulsador `modo=presencia` (la placa que se pisa o carga) o con `peso=`.
+static func es_de_peso(fuente: Object) -> bool:
+	if String(fuente.get("tipo")) in ["bloque", "roca_empujable"]:
+		var nb: Object = fuente.get("nodo")
+		return nb != null and bool(nb.get("atado"))          # 16/12: el bloque atado que se empuja al vacío
+	if String(fuente.get("tipo")) != "pulsador":
+		return false
+	var n: Object = fuente.get("nodo")
+	if n == null:
+		return false
+	return String(n.get("modo")) == "presencia" or int(n.get("peso_min") if n.get("peso_min") != null else 0) > 0
 
 
 static func _material(color: Color, emision: float = 0.0, alfa: float = 1.0) -> StandardMaterial3D:
@@ -259,6 +348,8 @@ class Conexion extends Node3D:
 	var largos: Array = []                     ## float: largo acumulado al principio de cada tramo
 	var total: float = 0.0
 	var cabeza: float = 0.0                    ## m de surco llenos desde el activador
+	var sin_surco: bool = false                ## 16/12: solo el agua lleva surco (el fuego y la cuerda, no)
+	var sin_linea: bool = false                ## 16/12: ni surco ni cuerda (el fuego; lo que tira y no es de peso): solo el cerrojo
 	var cola: float = 0.0                      ## m ya vaciados desde el activador (al dejar de cumplirse)
 	var nivel: float = 0.0                     ## 0..1 de la columna (agua de una pila)
 	var cerrojo_abierto: bool = false
@@ -309,14 +400,36 @@ class Conexion extends Node3D:
 	var _chorro: MeshInstance3D = null         ## 7/12: el agua que cae del caño del embudo al surco mientras se vacía
 	var _chorro_arriba: Vector3 = Vector3.ZERO
 	var _chorro_alto: float = 0.0
+	# 16/12 · lógica visible (fase 1): la pieza `logica` de la que esta conexión es entrada, y su turno en ella
+	var logica: Object = null
+	var turno: int = -1
+	var _pos_cerrojo: Vector3 = Vector3.INF
+	var _basis_cerrojo: Basis = Basis()
+	var _pasador: Node3D = null                ## memoria: el pasador que cae y clava el cerrojo
+	var _pasador_arriba: Vector3 = Vector3.ZERO
+	var clavado: bool = false
+	var _sin_cerrojo: bool = false             ## o / no: esta entrada llega al cerrojo común que dibuja otra
+	var _clepsidra: Node3D = null              ## reloj (entrada que no es agua): la arena que queda
+	var _fuente_nodo: Node3D = null            ## 16/12: el nodo del activador (el bloque atado: la cuerda lo sigue)
+	var _arena_arriba: MeshInstance3D = null
+	var _arena_abajo: MeshInstance3D = null
+	var _mat_arena: StandardMaterial3D = null
+	var _arena_h: float = 0.22                 ## alto de cada cono de arena lleno (unidades de la clepsidra)
+	var _arena_cuello: float = 0.03            ## donde se apoya la arena de arriba
+	var _arena_fondo: float = -0.28            ## el fondo del vidrio de abajo
+	var _arena_eje: Vector3 = Vector3.ZERO     ## el eje del vidrio (x, z)
+	var reloj_frac: float = 0.0                ## 0..1 lo que le queda al reloj (para las pruebas)
 
 	func preparar(pz: Object, fuente: Object, p_cond: String, objetivo: Object, ocupadas: Dictionary, lado_usado: Dictionary, i: int, n: int) -> void:
 		puzle = pz
 		fuente_id = String(fuente.get("id"))
 		cond = p_cond
 		contenido = ConexionesPuzle3D.contenido_de(fuente, cond)
+		if contenido == "fuego" or (contenido == "cadena" and not ConexionesPuzle3D.es_de_peso(fuente)):
+			_t_base = null                        # 16/12: sin línea no hay T que compartir
 		if String(fuente.get("tipo")) == "pulsador" and contenido == "agua":
 			_pulsador = fuente.get("nodo")
+		_fuente_nodo = fuente.get("nodo") as Node3D
 		var c_src: Vector2i = fuente.get("celda")
 		var c_obj: Vector2i = objetivo.get("celda")
 		var puerta: Node3D = objetivo.get("nodo") as Node3D
@@ -337,6 +450,23 @@ class Conexion extends Node3D:
 			lado = -lado
 		var piso: int = int(lado_usado.get(lado, 0))
 		lado_usado[lado] = piso + 1
+		# 16/12 · o / no: cerrojo común. Todos los surcos van al mismo sitio del marco (lado y altura del primero) y solo el primero lo dibuja.
+		if _es_comun():
+			var clave_c: String = "comun_%d" % (logica as Node).get_instance_id()
+			if lado_usado.has(clave_c):
+				lado = float((lado_usado[clave_c] as Array)[0])
+				piso = int((lado_usado[clave_c] as Array)[1])
+				_sin_cerrojo = true
+			else:
+				lado_usado[clave_c] = [lado, piso]
+		# 16/12 · orden: todos en el lado del primero, el I arriba (escalera)
+		elif _es_orden():
+			var clave_l: String = "orden_lado_%d" % (logica as Node).get_instance_id()
+			if lado_usado.has(clave_l):
+				lado = float(lado_usado[clave_l])
+			else:
+				lado_usado[clave_l] = lado
+			piso = ((logica as Object).call("terminos") as Array).size() - 1 - turno
 		var jamba: float = PuertaPuzle_ancho() + 0.25
 		var es_columna: bool = _pulsador != null
 		_normal = normal
@@ -405,9 +535,22 @@ class Conexion extends Node3D:
 					d = d.normalized()
 					cano.position = Vector3(d.x * 0.4, 0.1, d.z * 0.4)
 					cano.rotation.y = atan2(d.x, d.z)
+		if contenido == "cadena" and _meshy and not es_columna:
+			pts = ConexionesPuzle3D._escalones(pts)     # 16/12: la cuerda, sin surco, baja los escalones por el borde (no atraviesa el canto)
 		puntos = pts
+		# 16/12 (Pablo: «No hace falta un canal para fuego, solo deja el canal para mecanismos con agua»): el fuego no lleva surco; su
+		# cerrojo, con el cuenco de aceite, arde en cuanto arde el brasero.
+		# La cuerda tampoco (Pablo: «quita también el canal de la cuerda»): va por el suelo con sus poleas, sin piedra debajo. Y solo en los
+		# puzles de PESO (Pablo: «las cuerdas úsalas para puzzles con pesos»): una placa que se pisa o en la que se deja algo. Lo demás que
+		# tira (botón de magia, palanca, campana…) no lleva línea, solo su cerrojo, como el fuego.
+		sin_surco = contenido == "fuego" or contenido == "cadena"
+		sin_linea = contenido == "fuego" or (contenido == "cadena" and not ConexionesPuzle3D.es_de_peso(fuente))
+		if sin_linea:
+			var boca_p := Vector3(pie.x, y_cerrojo, pie.z)
+			puntos = [boca_p, boca_p + Vector3(0.0, 0.01, 0.0)]
 		_medir()
-		_dibujar_surco()
+		if not sin_linea:
+			_dibujar_surco()
 		if con_cano:
 			_preparar_trasvase()
 		if es_columna:
@@ -415,11 +558,145 @@ class Conexion extends Node3D:
 				_dibujar_columna_meshy(pie, a * lado, normal)
 			else:
 				_dibujar_columna(pie, a * lado, normal)
+		elif _sin_cerrojo:
+			pass                                  # 16/12: el cerrojo común lo pone el primer surco de la O / NO
 		elif _meshy and AcueductoMeshy.hay("cerrojo"):
 			_dibujar_cerrojo_meshy(Vector3(pie.x, y_cerrojo, pie.z), a * lado, normal)
 		else:
 			_dibujar_cerrojo(Vector3(pie.x, y_cerrojo, pie.z), a * lado, normal)
+		_dibujar_logica(a * lado, normal, es_columna)
 		set_process(true)
+
+	func _es_comun() -> bool:
+		return logica != null and is_instance_valid(logica) and String(logica.get("modo")) in ["o", "no"]
+
+	func _es_orden() -> bool:
+		return logica != null and is_instance_valid(logica) and String(logica.get("modo")) == "orden" and turno >= 0
+
+	func _es_reloj() -> bool:
+		return logica != null and is_instance_valid(logica) and String(logica.get("modo")) == "reloj"
+
+	func _recuerda() -> bool:
+		return logica != null and is_instance_valid(logica) and (bool(logica.get("memoria")) or String(logica.get("flag")) != "")
+
+	## 16/12 · Lo que enseña el modo de la lógica junto al cerrojo: el número del turno (orden), el pasador (memoria) y la clepsidra (reloj
+	## de una entrada que no es agua; con agua, la columna ya es el reloj).
+	func _dibujar_logica(hacia_fuera: Vector3, normal: Vector3, es_columna: bool) -> void:
+		if logica == null or _pos_cerrojo == Vector3.INF:
+			return
+		var hierro: StandardMaterial3D = ConexionesPuzle3D._material(Color(0.2, 0.2, 0.23))
+		if _es_orden():
+			var et := Label3D.new()
+			et.text = ["I", "II", "III", "IV", "V", "VI"][mini(turno, 5)]
+			et.font_size = 96
+			et.pixel_size = 0.004
+			et.outline_size = 18
+			et.modulate = Color(0.95, 0.9, 0.8)
+			et.outline_modulate = Color(0.12, 0.1, 0.08)
+			et.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			add_child(et)
+			et.global_position = _pos_cerrojo + hacia_fuera * 0.42 + normal * 0.12
+		if _recuerda() and AcueductoMeshy.hay("pasador"):
+			# 16/12 · pieza de Meshy (PROMPTS_CONEXIONES §8): perno con anilla, la anilla de cara a la sala
+			_pasador = Node3D.new()
+			add_child(_pasador)
+			var kp: float = 0.42 / float(AcueductoMeshy.m("pasador")["alto"])
+			var mp: Node3D = AcueductoMeshy.pieza("pasador")
+			_pasador.add_child(mp)
+			mp.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(kp, kp, kp)), Vector3.ZERO)
+			_pasador_arriba = _pos_cerrojo + hacia_fuera * 0.2 + normal * 0.16 + Vector3(0.0, 0.5, 0.0)
+			_pasador.global_transform = Transform3D(_basis_cerrojo, _pasador_arriba)
+		elif _recuerda():
+			_pasador = Node3D.new()
+			add_child(_pasador)
+			var barra := ConexionesPuzle3D._caja(Vector3(0.07, 0.34, 0.07), hierro)
+			_pasador.add_child(barra)
+			var cabeza_p := MeshInstance3D.new()
+			var esf := SphereMesh.new()
+			esf.radius = 0.06
+			esf.height = 0.12
+			cabeza_p.mesh = esf
+			cabeza_p.material_override = hierro
+			cabeza_p.position = Vector3(0.0, 0.2, 0.0)
+			_pasador.add_child(cabeza_p)
+			_pasador_arriba = _pos_cerrojo + hacia_fuera * 0.2 + normal * 0.16 + Vector3(0.0, 0.5, 0.0)
+			_pasador.global_position = _pasador_arriba
+		if _es_reloj() and not es_columna and AcueductoMeshy.hay("clepsidra"):
+			# 16/12 · pieza de Meshy (PROMPTS_CONEXIONES §8): la placa del soporte contra el muro, el vidrio aparte y la arena del juego dentro
+			var mq: Dictionary = AcueductoMeshy.m("clepsidra")
+			var kc: float = 0.6 / float(mq["alto"])
+			var soporte := Node3D.new()
+			add_child(soporte)
+			soporte.global_transform = Transform3D(_basis_cerrojo, _pos_cerrojo + hacia_fuera * 0.5)
+			_clepsidra = AcueductoMeshy.pieza("clepsidra")
+			soporte.add_child(_clepsidra)
+			_clepsidra.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(kc, kc, kc)), Vector3.ZERO)
+			var vid: Node = _clepsidra.find_child("vidrio", true, false)
+			if vid != null:
+				for mi in ([vid] + vid.find_children("*", "MeshInstance3D", true, false)):
+					if mi is MeshInstance3D:
+						(mi as MeshInstance3D).material_override = ConexionesPuzle3D._material(Color(0.82, 0.9, 0.95), 0.0, 0.22)
+			var vc: Vector3 = AcueductoMeshy.v3(mq["vidrio_centro"])
+			var r: float = float(mq["vidrio_radio"]) * 0.82
+			_arena_h = float(mq["vidrio_alto"]) * 0.5 * 0.86
+			_arena_cuello = vc.y + float(mq["cuello_y"]) + _arena_h * 0.08
+			_arena_fondo = vc.y + float(mq["vidrio_abajo"]) + _arena_h * 0.06
+			_crear_arena(_clepsidra, Vector3(vc.x, 0.0, vc.z), r, float(mq["cuello_radio"]))
+		elif _es_reloj() and not es_columna:
+			_clepsidra = Node3D.new()
+			add_child(_clepsidra)
+			_clepsidra.global_transform = Transform3D(_basis_cerrojo, _pos_cerrojo + hacia_fuera * 0.45 + normal * 0.1)
+			var madera: StandardMaterial3D = ConexionesPuzle3D._material(Color(0.45, 0.3, 0.18))
+			for yy in [-0.3, 0.3]:
+				var tapa := ConexionesPuzle3D._caja(Vector3(0.26, 0.04, 0.26), madera)
+				tapa.position = Vector3(0.0, yy, 0.0)
+				_clepsidra.add_child(tapa)
+			var vidrio := ConexionesPuzle3D._material(Color(0.8, 0.88, 0.95), 0.0, 0.3)
+			for s in [1.0, -1.0]:
+				var cono := MeshInstance3D.new()
+				var cm := CylinderMesh.new()
+				cm.top_radius = 0.11 if s > 0.0 else 0.015
+				cm.bottom_radius = 0.015 if s > 0.0 else 0.11
+				cm.height = 0.28
+				cono.mesh = cm
+				cono.material_override = vidrio
+				cono.position = Vector3(0.0, 0.14 * s, 0.0)
+				_clepsidra.add_child(cono)
+			_arena_h = 0.22
+			_arena_cuello = 0.03
+			_arena_fondo = -0.28
+			_crear_arena(_clepsidra, Vector3.ZERO, 0.09, 0.012)
+
+	## Los dos conos de arena dentro del vidrio (en las unidades de `padre`): arriba, apoyado en el cuello; abajo, en el fondo.
+	func _crear_arena(padre: Node3D, eje: Vector3, radio: float, cuello: float) -> void:
+		_arena_eje = eje
+		_mat_arena = ConexionesPuzle3D._material(Color(0.84, 0.68, 0.42))
+		_arena_arriba = MeshInstance3D.new()
+		var ca := CylinderMesh.new()
+		ca.top_radius = radio
+		ca.bottom_radius = cuello
+		ca.height = _arena_h
+		_arena_arriba.mesh = ca
+		_arena_arriba.material_override = _mat_arena
+		padre.add_child(_arena_arriba)
+		_arena_abajo = MeshInstance3D.new()
+		var cb := CylinderMesh.new()
+		cb.top_radius = cuello
+		cb.bottom_radius = radio
+		cb.height = _arena_h
+		_arena_abajo.mesh = cb
+		_arena_abajo.material_override = _mat_arena
+		padre.add_child(_arena_abajo)
+		_poner_arena(0.0)
+
+	## La arena de la clepsidra: `f` = lo que queda arriba (0..1). Arriba se vacía desde la boca; abajo crece desde el fondo.
+	func _poner_arena(f: float) -> void:
+		_arena_arriba.visible = f > 0.01
+		_arena_arriba.scale = Vector3(1.0, maxf(f, 0.01), 1.0)
+		_arena_arriba.position = _arena_eje + Vector3(0.0, _arena_cuello + _arena_h * 0.5 * f, 0.0)
+		var g: float = 1.0 - f
+		_arena_abajo.scale = Vector3(1.0, maxf(g, 0.01), 1.0)
+		_arena_abajo.position = _arena_eje + Vector3(0.0, _arena_fondo + _arena_h * 0.5 * g, 0.0)
 
 	## Ruta a escuadra del principio al final de `pts`. Si el camino por casillas es corto (activador junto a la reja), un solo giro en L
 	## con el ÚLTIMO tramo a lo largo de `ultimo_eje` (la columna: entrando de frente; el cerrojo: pegado al muro). Si es largo, el mismo
@@ -546,7 +823,7 @@ class Conexion extends Node3D:
 		# 7/12: con las piezas de Meshy, el surco es de rectos y codos, y lo que corre va por el FONDO de su canal, con su ancho.
 		var agua: Vector2 = AcueductoMeshy.agua_surco() if _meshy else Vector2(ALTO * 0.35, ANCHO * 0.62)
 		var surco_n: Node3D = null
-		if _meshy:
+		if _meshy and not sin_surco:
 			# con cuerda, la subida por el marco va al aire (la cuerda sube tensa de la polea del pie al cerrojo): sin surco de pie
 			var pts_surco: Array = puntos
 			if _con_cuerda() and puntos.size() >= 3 and absf(((puntos[puntos.size() - 1] as Vector3) - (puntos[puntos.size() - 2] as Vector3)).normalized().y) > 0.9:
@@ -579,7 +856,7 @@ class Conexion extends Node3D:
 				continue
 			var dir: Vector3 = (p1 - p0) / l
 			var arriba: Vector3 = Vector3.UP if absf(dir.y) < 0.9 else (_normal if _meshy else Vector3(0.0, 0.0, 1.0))
-			if not _meshy:
+			if not _meshy and not sin_surco:
 				# El surco (piedra oscura, un poco más largo para cerrar las esquinas).
 				var s := ConexionesPuzle3D._caja(Vector3(ANCHO, ALTO, l + ANCHO), mat_s)
 				add_child(s)
@@ -818,6 +1095,23 @@ class Conexion extends Node3D:
 	func poner_t(b: Object) -> Node3D:
 		var surco: Node3D = find_child("SurcoMeshy", false, false) as Node3D
 		if surco == null:
+			if _cuerda != null and b.get("_t_punto") is Vector3:
+				# 16/12 · cuerda sin surco: no hay T de piedra; la otra cuerda va atada a esta con la argolla
+				var jp: Vector3 = b.get("_t_punto")
+				var dd: Vector3 = b.get("_t_dir")
+				var tl: Vector3 = b.get("_t_tallo")
+				var ar := MeshInstance3D.new()
+				ar.name = "Argolla"
+				var to := TorusMesh.new()
+				to.inner_radius = 0.03
+				to.outer_radius = 0.048
+				ar.mesh = to
+				ar.material_override = ConexionesPuzle3D._material(Color(0.2, 0.2, 0.22))
+				add_child(ar)
+				var y_t: Variant = _cuerda.get("y_cuerda")    # 16/12: la cuerda de peso va por el aire
+				if y_t != null:
+					jp.y = float(y_t)
+				ar.global_transform = Transform3D(Basis(tl, dd, tl.cross(dd)), jp + Vector3(0.0, 0.035, 0.0))
 			return null
 		var j: Vector3 = b.get("_t_punto")
 		var d: Vector3 = b.get("_t_dir")
@@ -957,6 +1251,8 @@ class Conexion extends Node3D:
 	## Tramos en el suelo de esta conexión (sin la subida; con T, solo lo suyo, desde la T): [a, b, s_a].
 	func tramos_suelo() -> Array:
 		var r: Array = []
+		if sin_surco:
+			return r
 		for k in range(puntos.size() - 1):
 			var a: Vector3 = puntos[k]
 			var b: Vector3 = puntos[k + 1]
@@ -1041,18 +1337,43 @@ class Conexion extends Node3D:
 
 	## 7/12: la cadena de las piezas de Meshy es una cuerda con poleas (la polea, del set de Meshy; sin ella, los eslabones de siempre).
 	func _con_cuerda() -> bool:
-		return contenido == "cadena" and _meshy and AcueductoMeshy.hay("polea") and AcueductoMeshy.hay("cerrojo")
+		return contenido == "cadena" and not sin_linea and _meshy and AcueductoMeshy.hay("polea") and AcueductoMeshy.hay("cerrojo")
 
 	## La cuerda: por el camino de la conexión, con la subida hasta `atada` (debajo del cerrojo, donde tira del pestillo).
+	## 16/12 (Pablo: «crea una estructura para las cuerdas, eso no es un sistema con pesos y poleas»): la cuerda de PESO (la única que queda,
+	## regla del 16/12) va por el AIRE: poste con polea sobre la placa, postes con rueda en los giros y polea en el muro sobre el cerrojo
+	## (`estructura_cuerda_3d.gd`). Tira de lo alto del cerrojo. La de por el suelo (`cuerda_polea_3d.gd`) queda para las pruebas viejas.
 	func _montar_cuerda(atada: Vector3) -> void:
 		var pts: Array = puntos.duplicate()
 		pts[pts.size() - 1] = atada
-		if _t_base != null and _t_k > 0:
+		var rama: bool = _t_base != null and _t_k > 0
+		if rama:
 			pts = pts.slice(_t_k)              # 7/12: con T, esta cuerda va atada a la de la primera en la T (una argolla)
-		_cuerda = CUERDA_POLEA.new()
-		_cuerda.name = "CuerdaPolea"
+		var suelo: Array = pts.slice(0, pts.size() - 1)
+		while suelo.size() >= 2 and absf(((suelo[suelo.size() - 1] as Vector3) - (suelo[suelo.size() - 2] as Vector3)).normalized().y) > 0.9:
+			suelo.pop_back()                   # sin la subida vertical por el marco
+		_cuerda = ESTRUCTURA_CUERDA.new()
+		_cuerda.name = "EstructuraCuerda"
 		add_child(_cuerda)
-		_cuerda.call("montar", pts, _normal, find_child("SurcoMeshy", false, false))
+		# 16/12 (Pablo: «un cubo con una cuerda que empujes al vacío»): el bloque atado cuelga de una polea sobre la sima más cercana en línea recta
+		var hueco := Vector3.INF
+		var colgante: Node3D = null
+		if _fuente_nodo is BloqueEmpujable3D and bool(_fuente_nodo.get("atado")) and not rama:
+			var o: Vector2i = _fuente_nodo.get("origen")
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				for k in range(1, 5):
+					var cc: Vector2i = o + d * k
+					if Terreno3D.es_vacio(cc):
+						hueco = Terreno3D.centro_de(cc, Terreno3D.y_pies(o))
+						break
+					if Terreno3D.letra_de(cc) == "#":
+						break
+				if hueco != Vector3.INF:
+					break
+			colgante = _fuente_nodo
+			if hueco != Vector3.INF:
+				suelo[0] = Terreno3D.centro_de(o, Terreno3D.y_pies(o))
+		_cuerda.call("montar", suelo, _pos_cerrojo + Vector3(0.0, 0.3, 0.0), _normal, not rama, hueco, colgante if hueco != Vector3.INF else null)
 
 	func _colocar_eslabones(desliz: float) -> void:
 		for k in range(_eslabones.size()):
@@ -1072,6 +1393,8 @@ class Conexion extends Node3D:
 		var base := Node3D.new()
 		add_child(base)
 		base.global_transform = Transform3D(Basis.looking_at(normal, Vector3.UP), pos)   # -Z local mira a la sala
+		_pos_cerrojo = pos
+		_basis_cerrojo = base.global_basis
 		var caja := ConexionesPuzle3D._caja(Vector3(0.34, 0.42, 0.2), hierro)
 		base.add_child(caja)
 		_pestillo = ConexionesPuzle3D._caja(Vector3(0.42, 0.1, 0.1), ConexionesPuzle3D._material(Color(0.55, 0.55, 0.6)))
@@ -1261,6 +1584,8 @@ class Conexion extends Node3D:
 		var base := Node3D.new()
 		add_child(base)
 		base.global_transform = Transform3D(Basis.looking_at(normal, Vector3.UP), pos)   # -Z local mira a la sala
+		_pos_cerrojo = pos
+		_basis_cerrojo = base.global_basis
 		var k: float = 0.55 / float(mc["alto"])
 		var modelo: Node3D = AcueductoMeshy.pieza("cerrojo")
 		base.add_child(modelo)
@@ -1304,6 +1629,8 @@ class Conexion extends Node3D:
 					cu.add_child(_llama_cuenco)
 					return
 			"cadena":
+				if sin_linea:
+					return                            # 16/12: sin cuerda, el cerrojo solo (la polea no tendría qué guiar)
 				if _con_cuerda():
 					_montar_cuerda(zocalo - Vector3(0.0, 0.02, 0.0))      # la polea va al pie del muro, con la cuerda
 					return
@@ -1400,7 +1727,13 @@ class Conexion extends Node3D:
 		# Columna con flotador.
 		if _flotador != null:
 			var objetivo: float = 0.0
-			if lleno and _pulsador != null:
+			if _es_reloj():
+				# 16/12 · la columna es el reloj de la lógica: llena al armarse, baja con lo que le queda
+				var dura_l: float = maxf(float(logica.get("dura")), 0.1)
+				objetivo = clampf(float(logica.call("queda")) / dura_l, 0.0, 1.0) if bool(logica.get("activo")) else 0.0
+				if objetivo > nivel + 0.3:
+					nivel = objetivo                  # se rearma de golpe: vuelve a estar llena
+			elif lleno and _pulsador != null:
 				var rearme: float = float(_pulsador.get("rearme"))
 				# Se llena hasta arriba y, con `rearme`, baja por la fuga en lo que le queda al reloj (7/12: el agua ya no llega al instante;
 				# la fuga empieza cuando el flotador llega arriba y acaba justo al rearmarse).
@@ -1416,7 +1749,9 @@ class Conexion extends Node3D:
 				nivel = move_toward(nivel, objetivo, delta * SUBE_COLUMNA)   # sube en ≈ 1 s
 			else:
 				nivel = move_toward(nivel, objetivo, delta * (1.5 if cumplida else 4.0))
-			if cumplida and nivel >= 0.9:
+			if _es_reloj():
+				_col_arriba = bool(logica.get("activo"))
+			elif cumplida and nivel >= 0.9:
 				_col_arriba = true
 			elif not cumplida:
 				_col_arriba = false
@@ -1428,14 +1763,23 @@ class Conexion extends Node3D:
 				_agua_col.position.y = 0.18 + _agua_col.scale.y * 0.5
 				_flotador.position.y = 0.18 + sube
 				_engranaje.rotation.z = -nivel * TAU * 0.6
-			if nivel > 0.02 and nivel < antes_n and _pulsador != null and float(_pulsador.get("rearme")) > 0.0:
-				_gotear(delta)
+			if nivel > 0.02 and nivel < antes_n and (_es_reloj() or _pulsador != null and float(_pulsador.get("rearme")) > 0.0):
+				_gotear(delta * (3.0 if _es_reloj() and nivel < 0.3 else 1.0))      # 16/12: al final gotea más deprisa (el aviso)
 		# Cerrojo.
 		var abrir: bool = _col_arriba if _flotador != null else lleno     # la columna: abierto desde que el flotador llega arriba hasta que la pila se rearma
+		_logica_visible(delta)
+		if _es_comun():
+			abrir = bool(logica.get("activo"))         # o / no: el común se suelta (con el «clac» de abajo) al resolverse
+		elif _es_orden():
+			abrir = bool(logica.get("activo")) or int(logica.get("hechas")) > turno      # por turno; un fallo los cierra todos
+		elif _es_reloj():
+			abrir = bool(logica.get("activo"))
+		elif clavado:
+			abrir = true
 		if abrir != cerrojo_abierto:
 			cerrojo_abierto = abrir
-			if abrir:
-				Sfx.play(self, "mecanismo_asienta")
+			if abrir and not _sin_cerrojo:
+				Sfx.play(self, "mecanismo_asienta")       # el «clac» (el cerrojo común suena una vez, no por cada surco)
 			if _pestillo != null and _cuerda == null:
 				var tw: Tween = create_tween()
 				tw.tween_property(_pestillo, "position", _pestillo_abierto if abrir else _pestillo_cerrado, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -1445,6 +1789,29 @@ class Conexion extends Node3D:
 			_boca_mat.emission = col
 			_boca_mat.emission_energy_multiplier = 1.4
 			_boca_mat.albedo_color = col if lleno else col.darkened(0.45)
+
+	## 16/12 · Pasador (memoria) y clepsidra (reloj).
+	func _logica_visible(_delta: float) -> void:
+		if logica == null or not is_instance_valid(logica):
+			return
+		var activo: bool = bool(logica.get("activo"))
+		if _pasador != null and clavado != (activo and _recuerda()):
+			clavado = activo and _recuerda()
+			var tw: Tween = create_tween()
+			tw.tween_property(_pasador, "global_position", _pasador_arriba - Vector3(0.0, 0.3, 0.0) if clavado else _pasador_arriba, 0.14 if clavado else 0.3).set_trans(Tween.TRANS_BOUNCE if clavado else Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			if clavado:
+				Sfx.play(self, "mecanismo_asienta")       # el «clac»
+		if _es_reloj():
+			var dura_l: float = maxf(float(logica.get("dura")), 0.1)
+			reloj_frac = clampf(float(logica.call("queda")) / dura_l, 0.0, 1.0) if activo else 0.0
+			if _clepsidra != null:
+				_poner_arena(reloj_frac)
+				# aviso de los últimos segundos: la arena se enciende a pulsos, cada vez más deprisa
+				var avisa: bool = activo and reloj_frac < 0.3
+				_mat_arena.emission_enabled = avisa
+				if avisa:
+					_mat_arena.emission = Color(0.95, 0.35, 0.12)
+					_mat_arena.emission_energy_multiplier = 0.6 + 0.6 * sin(_t * (10.0 + 20.0 * (0.3 - reloj_frac)))
 
 	## 7/12 · CUERDA CON PESO (Pablo: «las cuerdas deben funcionar con peso, no tiene sentido que actúen como agua»). La cuerda no estira:
 	## se mueve entera. Mientras se cumple la condición, el peso de la placa la tira (acelera hacia 1 y asienta con un rebote corto);

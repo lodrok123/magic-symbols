@@ -1,0 +1,122 @@
+Error in bpy.app.handlers.load_post[2]:
+Traceback (most recent call last):
+  File "C:\Users\pablo\AppData\Roaming\Blender Foundation\Blender\5.2\extensions\user_default\rockform\__init__.py", line 648, in load_post_handler_B2B1B
+    sna_update_sig_icon_on_active_9C4CE()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\pablo\AppData\Roaming\Blender Foundation\Blender\5.2\extensions\user_default\rockform\__init__.py", line 636, in sna_update_sig_icon_on_active_9C4CE
+    if [f for f in os.listdir(os.path.join(os.path.dirname(__file__), 'assets', 'SIG_Thumbs')) if os.path.isfile(os.path.join(os.path.join(os.path.dirname(__file__), 'assets', 'SIG_Thumbs'), f))][i_0345F].replace('.png', '').split(' ')[0] in str(bpy.context.view_layer.objects.active.modifiers[rockform['sna_rf_shape_formation']].properties.inputs.Input_2.value):
+                                                                                                                                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'bpy_prop_collection[key]: key "RF Shape Formation" not found'
+E:\magic-symbols\arte\meshy\cabana_guardabosques\generar.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*c,1);m.use_nodes=True
+E:\magic-symbols\arte\meshy\cabana_guardabosques\generar.py:154: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world=bpy.data.worlds.new('Estudio');scene.world=world;world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.82,.85,.89,1)
+Extensions: writing cache failed ([Errno 13] Permission denied: 'C:\\Users\\pablo\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions\\.cache\\compat.dat').
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+00:10:42 | INFO: Starting glTF 2.0 export
+00:10:42 | INFO: Extracting primitive: Cube
+00:10:42 | INFO: Primitives created: 5
+00:10:42 | INFO: Finished glTF 2.0 export in 0.04924488067626953 s
+00:03.500  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_muro_recto.png'
+
+00:10:43 | INFO: Starting glTF 2.0 export
+00:10:43 | INFO: Extracting primitive: Cube.017
+00:10:43 | INFO: Primitives created: 10
+00:10:43 | INFO: Finished glTF 2.0 export in 0.01912999153137207 s
+00:04.406  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_muro_puerta.png'
+
+00:10:44 | INFO: Starting glTF 2.0 export
+00:10:44 | INFO: Extracting primitive: Cube.040
+00:10:44 | INFO: Primitives created: 10
+00:10:44 | INFO: Finished glTF 2.0 export in 0.015500783920288086 s
+00:05.328  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_muro_ventana.png'
+
+00:10:45 | INFO: Starting glTF 2.0 export
+00:10:45 | INFO: Extracting primitive: Cube.063
+00:10:45 | INFO: Primitives created: 5
+00:10:45 | INFO: Finished glTF 2.0 export in 0.008531332015991211 s
+00:06.109  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_esquinal.png'
+
+00:10:46 | INFO: Starting glTF 2.0 export
+00:10:46 | INFO: Extracting primitive: Sillar
+00:10:46 | INFO: Primitives created: 5
+00:10:46 | INFO: Finished glTF 2.0 export in 0.008619546890258789 s
+00:06.922  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_hastial.png'
+
+00:10:46 | INFO: Starting glTF 2.0 export
+00:10:46 | INFO: Extracting primitive: Cube.071
+00:10:46 | INFO: Primitives created: 5
+00:10:46 | INFO: Finished glTF 2.0 export in 0.009343862533569336 s
+00:07.844  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_tejado_tramo.png'
+
+00:10:47 | INFO: Starting glTF 2.0 export
+00:10:47 | INFO: Extracting primitive: Cube.091
+00:10:47 | INFO: Primitives created: 7
+00:10:47 | INFO: Finished glTF 2.0 export in 0.011420726776123047 s
+00:08.672  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_cumbrera.png'
+
+00:10:48 | INFO: Starting glTF 2.0 export
+00:10:48 | INFO: Extracting primitive: Cube.103
+00:10:48 | INFO: Primitives created: 6
+00:10:48 | INFO: Finished glTF 2.0 export in 0.00984644889831543 s
+00:09.531  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_chimenea.png'
+
+00:10:49 | INFO: Starting glTF 2.0 export
+00:10:49 | INFO: Extracting primitive: Cube.116
+00:10:49 | INFO: Primitives created: 7
+00:10:49 | INFO: Finished glTF 2.0 export in 0.010920524597167969 s
+00:10.391  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\casa_porche.png'
+
+00:10:50 | INFO: Starting glTF 2.0 export
+00:10:50 | INFO: Extracting primitive: Cube.129
+00:10:50 | INFO: Primitives created: 7
+00:10:50 | INFO: Finished glTF 2.0 export in 0.012095451354980469 s
+00:11.453  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\lenera_pizarra.png'
+
+00:10:51 | INFO: Starting glTF 2.0 export
+00:10:51 | INFO: Extracting primitive: Cube.134
+00:10:51 | INFO: Primitives created: 4
+00:10:51 | INFO: Finished glTF 2.0 export in 0.008117198944091797 s
+00:12.359  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\cancela_madera.png'
+
+00:10:52 | INFO: Starting glTF 2.0 export
+00:10:52 | INFO: Extracting primitive: Cone.083
+00:10:52 | INFO: Primitives created: 8
+00:10:52 | INFO: Finished glTF 2.0 export in 0.015104055404663086 s
+00:13.359  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\castano_trasmocho.png'
+
+00:10:53 | INFO: Starting glTF 2.0 export
+00:10:53 | INFO: Extracting primitive: Icosphere.039
+00:10:53 | INFO: Primitives created: 3
+00:10:53 | INFO: Finished glTF 2.0 export in 0.008903264999389648 s
+00:14.656  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\erizos_castana.png'
+
+00:10:54 | INFO: Starting glTF 2.0 export
+00:10:54 | INFO: Extracting primitive: Cube.146
+00:10:54 | INFO: Primitives created: 4
+00:10:54 | INFO: Finished glTF 2.0 export in 0.00861215591430664 s
+00:15.547  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\pontella_losa.png'
+
+00:10:55 | INFO: Starting glTF 2.0 export
+00:10:55 | INFO: Extracting primitive: Icosphere.048
+00:10:55 | INFO: Primitives created: 3
+00:10:55 | INFO: Finished glTF 2.0 export in 0.006409168243408203 s
+00:16.531  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\botas_guardabosques.png'
+
+00:10:56 | INFO: Starting glTF 2.0 export
+00:10:56 | INFO: Extracting primitive: Lana
+00:10:56 | INFO: Primitives created: 3
+00:10:56 | INFO: Finished glTF 2.0 export in 0.006970405578613281 s
+00:17.531  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\manta_cuadros.png'
+
+00:10:57 | INFO: Starting glTF 2.0 export
+00:10:57 | INFO: Extracting primitive: Icosphere.054
+00:10:57 | INFO: Primitives created: 6
+00:10:57 | INFO: Finished glTF 2.0 export in 0.01067042350769043 s
+00:18.516  render           | Saved: 'E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas\berrocal_lejano.png'
+
+COMPLETE E:\magic-symbols\arte\meshy\cabana_guardabosques\vistas
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

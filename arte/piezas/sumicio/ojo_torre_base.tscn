@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/meshy/piezas/torre_barandilla.res" id="baranda"]
+[ext_resource type="Material" path="res://arte/suelo_meshy/madera_torre_sumicio.tres" id="madera"]
+[ext_resource type="Shader" path="res://arte/suelo_meshy/haz_torre_sumicio.gdshader" id="haz"]
+[ext_resource type="ArrayMesh" path="res://arte/meshy/piezas/sumicio_piedra_runica.res" id="piedra_runica"]
+[ext_resource type="PackedScene" path="res://arte/piezas/cristal_sanctuario.tscn" id="cristal"]
+
+[sub_resource type="CylinderMesh" id="cilindro"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="mat_haz"]
+render_priority = 0
+shader = ExtResource("haz")
+shader_parameter/color = Color(0.55, 0.95, 0.75, 1)
+
+[node name="OjoTorreBase" type="Node3D"]
+metadata/nota = "Piedra rúnica de la que nace la luz de la torre (B4, 12/12/2026)"
+
+[node name="BarandaNorte" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.8, 0, 0, 0, 3.31, 0, -0, 0, 1.45, 0.0000, 0.0000, -1.0000)
+material_override = ExtResource("madera")
+instance_shader_parameters/tablones = false
+mesh = ExtResource("baranda")
+metadata/colision_malla = &"OjoBarandaNorte"
+
+[node name="BarandaSur" type="MeshInstance3D" parent="."]
+transform = Transform3D(-5.8, 0, 1.77574e-16, 0, 3.31, 0, -7.10295e-16, 0, -1.45, 0.0000, 0.0000, 1.0000)
+material_override = ExtResource("madera")
+instance_shader_parameters/tablones = false
+mesh = ExtResource("baranda")
+metadata/colision_malla = &"OjoBarandaSur"
+
+[node name="BarandaEste" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.55148e-16, 0, 1.45, 0, 3.31, 0, -5.8, 0, 8.87869e-17, 1.0000, 0.0000, 0.0000)
+material_override = ExtResource("madera")
+instance_shader_parameters/tablones = false
+mesh = ExtResource("baranda")
+metadata/colision_malla = &"OjoBarandaEste"
+
+[node name="BarandaOeste" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.55148e-16, 0, -1.45, 0, 3.31, 0, 5.8, 0, 8.87869e-17, -1.0000, 0.0000, 0.0000)
+material_override = ExtResource("madera")
+instance_shader_parameters/tablones = false
+mesh = ExtResource("baranda")
+metadata/colision_malla = &"OjoBarandaOeste"
+
+[node name="PiedraRunica" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.4, 0, 0, 0, 5, 0, -0, 0, 5.4, 0.0000, 0.0000, 0.0000)
+mesh = ExtResource("piedra_runica")
+
+[node name="Cristal" parent="." instance=ExtResource("cristal")]
+transform = Transform3D(0.516831, 0, 0.188111, 0, 0.55, 0, -0.188111, 0, 0.516831, 0.0000, 0.3300, 0.0000)
+
+[node name="Haz" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.1, 0, 0, 0, 3.4, 0, 0, 0, 1.1, 0.0000, 1.9000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("cilindro")
+surface_material_override/0 = SubResource("mat_haz")
+
+[node name="Luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.90, 0)
+light_color = Color(0.55, 0.95, 0.75, 1)
+light_energy = 1.20
+omni_range = 4.00

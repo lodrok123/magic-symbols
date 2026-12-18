@@ -29,6 +29,13 @@
 [ext_resource type="PackedScene" path="res://arte/piezas/sumicio/sumiciu.tscn" id="26_gkmv6"]
 [ext_resource type="Script" path="res://presentacion/sumiciu_3d.gd" id="27_h3mpi"]
 [ext_resource type="Material" path="res://arte/suelo_meshy/madera_torre_sumicio.tres" id="madera_torre"]
+[ext_resource type="Material" path="res://arte/suelo_meshy/muro_torre_estudio.tres" id="muro_planta"]
+[ext_resource type="Material" path="res://arte/suelo_meshy/alfombra_torre_estudio.tres" id="alfombra_estudio"]
+[ext_resource type="PackedScene" path="res://arte/piezas/sumicio/ojo_torre.tscn" id="ojo_torre"]
+[ext_resource type="ArrayMesh" path="res://arte/meshy/piezas/sumicio_mesa_sintesis.res" id="vest_sumicio_mesa_sintesis"]
+[ext_resource type="ArrayMesh" path="res://arte/meshy/piezas/hogar_varas_ahumado.res" id="vest_hogar_varas_ahumado"]
+[ext_resource type="ArrayMesh" path="res://arte/meshy/piezas/hogar_cesto.res" id="vest_hogar_cesto"]
+[ext_resource type="PackedScene" path="res://arte/piezas/planta_violeta.tscn" id="vest_planta_violeta"]
 
 [sub_resource type="BoxMesh" id="ModuloMaderaTorre"]
 size = Vector3(1, 1, 1)
@@ -91,12 +98,32 @@ size = Vector3(0.16, 1.4, 2.15)
 [node name="Suelo" type="Node3D" parent="." unique_id=1832569197]
 
 [node name="Pavimento1" type="MeshInstance3D" parent="Suelo"]
-transform = Transform3D(12, 0, 0, 0, 0.17, 0, 0, 0, 5.24, 0, -0.055, -3.38)
+transform = Transform3D(12.0000, 0, 0, 0, 0.1700, 0, 0, 0, 5.1500, 0.0000, -0.0550, -3.4250)
+material_override = ExtResource("madera_torre")
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Pavimento1_1" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(5.1500, 0, 0, 0, 0.1700, 0, 0, 0, 0.0900, -3.4250, -0.0550, -0.8050)
+material_override = ExtResource("madera_torre")
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Pavimento1_2" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(5.1500, 0, 0, 0, 0.1700, 0, 0, 0, 0.0900, 3.4250, -0.0550, -0.8050)
 material_override = ExtResource("madera_torre")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="Pavimento2" type="MeshInstance3D" parent="Suelo"]
-transform = Transform3D(9.7, 0, 0, 0, 0.17, 0, 0, 0, 2.33, -1.15, -0.055, 0.405)
+transform = Transform3D(9.7000, 0, 0, 0, 0.1700, 0, 0, 0, 0.7200, -1.1500, -0.0550, 1.2100)
+material_override = ExtResource("madera_torre")
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Pavimento2_1" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(5.1500, 0, 0, 0, 0.1700, 0, 0, 0, 1.6100, -3.4250, -0.0550, 0.0450)
+material_override = ExtResource("madera_torre")
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Pavimento2_2" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(2.8500, 0, 0, 0, 0.1700, 0, 0, 0, 1.6100, 2.2750, -0.0550, 0.0450)
 material_override = ExtResource("madera_torre")
 mesh = SubResource("ModuloMaderaTorre")
 
@@ -114,37 +141,37 @@ mesh = SubResource("ModuloMaderaTorre")
 
 [node name="NPaño1" type="MeshInstance3D" parent="Muros"]
 transform = Transform3D(2.975, 0, 0, 0, 1.98, 0, 0, 0, 0.25, -4.2625, 0.99, -5.875)
-material_override = ExtResource("madera_torre")
+material_override = ExtResource("muro_planta")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="NAntepecho1" type="MeshInstance3D" parent="Muros"]
 transform = Transform3D(1.41, 0, 0, 0, 0.63, 0, 0, 0, 0.25, -2.07, 0.315, -5.875)
-material_override = ExtResource("madera_torre")
+material_override = ExtResource("muro_planta")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="NDintel1" type="MeshInstance3D" parent="Muros"]
 transform = Transform3D(1.41, 0, 0, 0, 0.305, 0, 0, 0, 0.25, -2.07, 1.8275, -5.875)
-material_override = ExtResource("madera_torre")
+material_override = ExtResource("muro_planta")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="NPaño2" type="MeshInstance3D" parent="Muros"]
 transform = Transform3D(7.115, 0, 0, 0, 1.98, 0, 0, 0, 0.25, 2.1925, 0.99, -5.875)
-material_override = ExtResource("madera_torre")
+material_override = ExtResource("muro_planta")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="WPaño1" type="MeshInstance3D" parent="Muros"]
 transform = Transform3D(0.25, 0, 0, 0, 1.98, 0, 0, 0, 11.5, -5.875, 0.99, 0)
-material_override = ExtResource("madera_torre")
+material_override = ExtResource("muro_planta")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="EPaño1" type="MeshInstance3D" parent="Muros"]
 transform = Transform3D(0.25, 0, 0, 0, 1.98, 0, 0, 0, 11.5, 5.875, 0.99, 0)
-material_override = ExtResource("madera_torre")
+material_override = ExtResource("muro_planta")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="SurCorte" type="MeshInstance3D" parent="Muros"]
 transform = Transform3D(11.5, 0, 0, 0, 0.55, 0, 0, 0, 0.25, 0, 0.275, 5.875)
-material_override = ExtResource("madera_torre")
+material_override = ExtResource("muro_planta")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="PilarNoroeste" type="MeshInstance3D" parent="Muros"]
@@ -173,26 +200,7 @@ mesh = SubResource("ModuloMaderaTorre")
 
 [node name="HuecoCentral" type="Node3D" parent="." unique_id=1604825308]
 
-[node name="Barandilla1" type="MeshInstance3D" parent="HuecoCentral" unique_id=2125621457]
-transform = Transform3D(-4.81956, 0, -0.024595499, 0, 3.3149788, 0, 0.08181143, 0, -1.4489323, -0.31240797, 0, 2.868669)
-material_override = ExtResource("madera_torre")
-instance_shader_parameters/tablones = false
-mesh = ExtResource("2_p4nyg")
-metadata/colision_malla = &"Barandilla1"
-
-[node name="Barandilla2" type="MeshInstance3D" parent="HuecoCentral" unique_id=884487212]
-transform = Transform3D(2.5626848, 0, -1.3158752, 0, 3.3149788, 0, 4.4317636, 0, 0.76091003, 0.28289557, 0, 1.9816265)
-material_override = ExtResource("madera_torre")
-instance_shader_parameters/tablones = false
-mesh = ExtResource("2_p4nyg")
-metadata/colision_malla = &"Barandilla2"
-
-[node name="Barandilla3" type="MeshInstance3D" parent="HuecoCentral" unique_id=914230163]
-transform = Transform3D(2.4342618, 0, 1.5160165, 0, 3.3149788, 0, -4.674926, 0, 0.7893988, -0.77165604, 0, 1.9074981)
-material_override = ExtResource("madera_torre")
-instance_shader_parameters/tablones = false
-mesh = ExtResource("2_p4nyg")
-metadata/colision_malla = &"Barandilla3"
+[node name="Ojo" parent="HuecoCentral" instance=ExtResource("ojo_torre")]
 
 [node name="VentanaBalcon" type="Node3D" parent="." unique_id=2082662757]
 
@@ -331,7 +339,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.62000275)
 mesh = ExtResource("12_nxsbn")
 
 [node name="Puesto5" type="Node3D" parent="Muebles" unique_id=553690280]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1849976, 0, 4.0250015)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1800, 0.0000, -2.3500)
 
 [node name="Pupitre5" type="MeshInstance3D" parent="Muebles/Puesto5" unique_id=395199906]
 transform = Transform3D(-4.3165956, 0, -3.1829822e-07, 0, 3.0182066, 0, 3.7736876e-07, 0, -3.6409073, 0, 0, 1.0223107)
@@ -561,3 +569,73 @@ script = ExtResource("27_h3mpi")
 oficio = 1
 estatura = 1.02
 ropa = Color(0.92, 1.06, 0.79, 1)
+
+[node name="Alfombras" type="Node3D" parent="."]
+
+[node name="Alfombra" type="MeshInstance3D" parent="Alfombras"]
+transform = Transform3D(3.400, 0, 0, 0, 0.02, 0, 0, 0, 2.400, 0.000, 0.04, -3.000)
+material_override = ExtResource("alfombra_estudio")
+cast_shadow = 0
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Luces" type="Node3D" parent="."]
+
+[node name="Luz" type="OmniLight3D" parent="Luces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 1.500, -2.600)
+light_color = Color(1.000, 0.760, 0.480, 1)
+light_energy = 1.10
+omni_range = 6.50
+
+[node name="Magia" type="Node3D" parent="."]
+
+[node name="crystal_red_a" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.8693, 0, 0.2329, 0, 0.9000, 0, -0.2329, 0, 0.8693, 5.000, 0.030, -5.000)
+metadata/pieza = "lost_crystal_red_a"
+metadata/luz = Color(1.000, 0.450, 0.400, 1)
+
+[node name="glowingplant_a" type="Marker3D" parent="Magia"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -5.100, 0.030, -5.000)
+metadata/pieza = "lost_glowingplant_a"
+metadata/luz = Color(0.550, 1.000, 0.700, 1)
+
+[node name="glowingplant_b" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.4500, 0, -0.7794, 0, 0.9000, 0, 0.7794, 0, 0.4500, -4.800, 0.030, -5.200)
+metadata/pieza = "lost_glowingplant_b"
+
+[node name="bottle_e" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.8000, 0, -0.0000, 0, 0.8000, 0, 0.0000, 0, 0.8000, -2.500, 0.950, -4.200)
+metadata/pieza = "lost_bottle_e"
+
+[node name="singlecrystal_red_a" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.3897, 0, -0.2250, 0, 0.4500, 0, 0.2250, 0, 0.3897, 2.450, 0.950, -4.150)
+metadata/pieza = "lost_singlecrystal_red_a"
+
+[node name="smallcrystals" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.6894, 0, -0.1216, 0, 0.7000, 0, 0.1216, 0, 0.6894, 5.000, 0.030, 5.000)
+metadata/pieza = "lost_smallcrystals"
+
+[node name="Vestido" type="Node3D" parent="."]
+
+[node name="sumicio_mesa_sintesis" type="MeshInstance3D" parent="Vestido"]
+transform = Transform3D(3.06162e-16, 0, -5, 0, 5, 0, 5, 0, 3.06162e-16, 5.0500, 0.0000, -2.6000)
+mesh = ExtResource("vest_sumicio_mesa_sintesis")
+metadata/colision_malla = "Vestidosumicio_mesa_sintesis"
+
+[node name="hogar_varas_ahumado" type="MeshInstance3D" parent="Vestido"]
+transform = Transform3D(2.75546e-16, 0, 4.5, 0, 4.5, 0, -4.5, 0, 2.75546e-16, -5.4500, 0.0000, 3.8000)
+mesh = ExtResource("vest_hogar_varas_ahumado")
+metadata/colision_malla = "Vestidohogar_varas_ahumado"
+
+[node name="hogar_cesto" type="MeshInstance3D" parent="Vestido"]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, -0, 0, 2.6, -4.5500, 0.0000, 5.1000)
+mesh = ExtResource("vest_hogar_cesto")
+metadata/colision_malla = "Vestidohogar_cesto"
+
+[node name="hogar_cesto2" type="MeshInstance3D" parent="Vestido"]
+transform = Transform3D(1.6853, 0, 1.41413, 0, 2.2, 0, -1.41413, 0, 1.6853, -3.8500, 0.0000, 5.3500)
+mesh = ExtResource("vest_hogar_cesto")
+metadata/colision_malla = "Vestidohogar_cesto2"
+
+[node name="planta_violeta" parent="Vestido" instance=ExtResource("vest_planta_violeta")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, -0, 0, 1.6, 4.3000, 0.0000, 5.3000)
+metadata/colision_malla = "Vestidoplanta_violeta"

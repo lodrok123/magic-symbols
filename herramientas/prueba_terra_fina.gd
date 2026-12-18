@@ -2,7 +2,7 @@ extends SceneTree
 ## Terra Fina (14/10): el mapa del tutorial es válido y sus reglas hacen lo que dicen, sobre una maqueta falsa.
 ##   1) el mapa mide 19×30, solo lleva letras conocidas y tiene S, E, 2 C y los H esperados;
 ##   2) sin quemar el seto z NO se llega a los gatopedros ni a la salida; quemándolo SÍ (búsqueda en anchura);
-##   3) las reglas ponen el titán (pies en su fila, sin colisión), una casa por H (bloqueando), dos gatopedros y el sello;
+##   3) doce casas de dos casillas, dos gatopedros y el sello.
 ##   4) la salida se abre al caer el SEGUNDO gatopedro y no antes; un muerto que no es gatopedro no cuenta.
 ## Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_terra_fina.gd
@@ -57,20 +57,6 @@ func _initialize() -> void:
 	quit(1 if _fallos > 0 else 0)
 
 
-func _caja_total(t: Titan3D) -> AABB:
-	var total := AABB()
-	var primero: bool = true
-	for mi in t.find_children("*", "MeshInstance3D", true, false):
-		var a: AABB = (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
-		var p: Node = mi.get_parent()
-		while p != null and p != t:
-			a = (p as Node3D).transform * a
-			p = p.get_parent()
-		total = a if primero else total.merge(a)
-		primero = false
-	return total
-
-
 func _cuenta(mapa: PackedStringArray, l: String) -> int:
 	var n: int = 0
 	for f in mapa:
@@ -87,13 +73,14 @@ func _mapa_valido(mapa: PackedStringArray, tam: Array) -> void:
 			if ch != " " and not conocidas.contains(ch) and not Marcador3D.LETRAS.has(ch):
 				raras += ch
 	_ok("1 solo letras conocidas", raras == "", "raras: «%s»" % raras)
-	_ok("1 una S, una E, dos C, 15 casas H", _cuenta(mapa, "S") == 1 and _cuenta(mapa, "E") == 1 and _cuenta(mapa, "C") == 2 and _cuenta(mapa, "H") == 15,
+	_ok("1 una S, una E, dos C, 12 pares HH", _cuenta(mapa, "S") == 1 and _cuenta(mapa, "E") == 1 and _cuenta(mapa, "C") == 2 and _cuenta(mapa, "H") == 24,
 		"S%d E%d C%d H%d" % [_cuenta(mapa, "S"), _cuenta(mapa, "E"), _cuenta(mapa, "C"), _cuenta(mapa, "H")])
 	_ok("1 el azar de suelo no toca las letras (sigue habiendo 3 setos, 2 braseros)", _cuenta(mapa, "z") == 3 and _cuenta(mapa, "T") == 2)
 
 
 func _alcance(mapa: PackedStringArray) -> void:
-	# Se camina por casillas y se SUBE saltando un nivel (como Jugador3D con tope 2); bajar es gratis. Las alturas salen del propio mapa.
+	# Cada cambio de cota se cruza por las columnas de escalera.
+	var plano = TerraFina3D.Pueblo.plano("TerraFina")
 	var alturas: Dictionary = {}
 	for r in TerraFina3D.leer_alturas("TerraFina"):
 		for y in range(int(r[1]), int(r[3]) + 1):
@@ -114,10 +101,17 @@ func _alcance(mapa: PackedStringArray) -> void:
 				if n.y < 0 or n.y >= mapa.size() or n.x < 0 or n.x >= mapa[n.y].length() or vistas.has(n):
 					continue
 				var l: String = mapa[n.y][n.x]
-				if l in ["#", "H", "T", "D", "~", " "] or (l == "z" and not quemando):
+				if plano.ocupadas.has(n) or l in ["#", "H", "T", "D", "~", " "] or (l == "z" and not quemando):
 					continue
-				if int(alturas.get(n, 0)) > int(alturas.get(c, 0)) + 1 or int(alturas.get(n, 0)) > 2:
+				if int(alturas.get(n, 0)) > int(alturas.get(c, 0)) + 1 or int(alturas.get(n, 0)) > 4:
 					continue
+				if int(alturas.get(n, 0)) > int(alturas.get(c, 0)):
+					var paso := false
+					for tramo in plano.subidas.get(c.y, []):
+						if c.x >= tramo[0] and c.x < tramo[0] + tramo[1]:
+							paso = true
+					if not paso:
+						continue
 				vistas[n] = true
 				cola.append(n)
 		var llega: int = 0
@@ -126,12 +120,14 @@ func _alcance(mapa: PackedStringArray) -> void:
 				if mapa[y][x] in ["C", "E"] and vistas.has(Vector2i(x, y)):
 					llega += 1
 		if quemando:
+			for y in mapa.size():
+				for x in mapa[y].length():
+					if mapa[y][x] == "H":
+						_ok("2 acceso al frente %d,%d" % [x, y], vistas.has(Vector2i(x, y + 1)))
 			_ok("2 quemando el seto se llega a los dos gatopedros y a la salida (subiendo de nivel en nivel)", llega == 3, "llegan %d de 3" % llega)
 		else:
 			_ok("2 sin quemar el seto NO se llega a ninguno (el fuego es obligatorio)", llega == 0, "llegan %d de 3" % llega)
-	_ok("2 tres alturas: 0, 1 y 2", alturas.values().has(1) and alturas.values().has(2) and not alturas.values().has(3))
-	# Sin el salto del muro de la fila 8 (si el tope fuera 1) no se llegaría al pecho: la altura 2 exige tope 2.
-	_ok("2 el pecho (altura 2) no se alcanza desde los pies de un salto", int(alturas.get(Vector2i(9, 4), 0)) == 2 and int(alturas.get(Vector2i(9, 20), 0)) == 0)
+	_ok("2 cinco cotas hasta el templo", alturas.get(Vector2i(9, 1)) == 4 and not alturas.has(Vector2i(9, 20)))
 
 
 func _reglas(mapa: PackedStringArray) -> void:
@@ -150,35 +146,44 @@ func _reglas(mapa: PackedStringArray) -> void:
 	w.add_child(r)
 	for i in 3:
 		await process_frame
-	_ok("3 el titán está puesto y sin colisiones", r._titan != null and r._titan.find_children("*", "CollisionObject3D", true, false).is_empty())
-	var ancho: float = 19.0 * MundoFalso.S
-	_ok("3 el titán, centrado en el mapa", absf(r._titan.global_position.x - ancho * 0.5) < 0.01, "x %.2f, centro %.2f" % [r._titan.global_position.x, ancho * 0.5])
-	var pies_z: float = r._titan.global_position.z + TerraFina3D.PIES_LOCAL_Z
-	_ok("3 sus pies acaban en la fila 1,5 del mapa", absf(pies_z - 1.5 * MundoFalso.S) < 0.01, "z de los pies %.2f" % pies_z)
-	# Medido, no la constante: la punta de los dedos del titán (caja de todas sus mallas) cae en la fila 1,5 ± 1 u.
-	var punta: float = r._titan.position.z + _caja_total(r._titan).end.z
-	_ok("3 MEDIDO: la punta de los pies está en la fila 1,5 (±1 u)", absf(punta - 1.5 * MundoFalso.S) < 1.0, "punta z %.2f, fila 1,5 = %.2f" % [punta, 1.5 * MundoFalso.S])
-	var casas: int = 0
-	for h in w.get_children():
-		if String(h.name).begins_with("casa_cueva"):
+	_ok("3 sin titán", w.find_children("*", "Titan3D", true, false).is_empty())
+	var casas := 0
+	var niveles := {}
+	for y in mapa.size():
+		for x in mapa[y].length():
+			if mapa[y][x] != "H":
+				continue
+			var c := Vector2i(x, y)
+			_ok("3 huella bloqueada %s" % c, w._bloqueadas.has(c))
+			if mapa[y][x - 1] == "H":
+				continue
+			var casa := w.get_node_or_null("casa_cueva_%d_%d" % [x, y]) as Node3D
+			_ok("3 fachada %s" % c, mapa[y][x + 1] == "H" and casa != null and casa.get_child_count() >= 8 and is_equal_approx(casa.position.y, Terreno3D.y_pies(c) + Terreno3D.relieve_terreno_en(casa.position)))
+			niveles[Terreno3D.altura_en(c)] = true
 			casas += 1
-	_ok("3 una casa-cueva por cada H (15) y todas bloquean", casas == 15 and w._bloqueadas.has(Vector2i(3, 1)) and w._bloqueadas.has(Vector2i(17, 16)), "casas %d" % casas)
+	_ok("3 doce casas en cuatro barrios", casas == 12 and niveles.size() == 4)
+	_ok("3 dos cubiertas de torre", w.find_children("Torre", "MeshInstance3D", true, false).size() == 2)
+	_ok("3 puente de piedra", w._props.get_node_or_null("Puente") is MeshInstance3D)
+	_ok("3 cuatro módulos de Meshy", r.pueblo.mallas.has_all(["Alero", "Torre", "Puente", "Cueva"]))
+	_ok("3 cuatro módulos de ladera", r.pueblo.mallas.has_all(["Escalera", "Risco", "Huerto", "Cauce"]))
+	_ok("3 parcelas bloqueadas", w._bloqueadas.has_all(r.pueblo.ocupadas.keys()))
+	for casa in w.find_children("casa_cueva_*", "Node3D", false, false):
+		_ok("3 roca en " + casa.name, casa.has_node("Cueva"))
 	_ok("3 dos gatopedros creados", r._gatopedros.size() == 2, str(r._gatopedros.size()))
 	_ok("3 la salida E (18,4) empieza bloqueada y selladа" .replace("а", "a"), w._bloqueadas.has(Vector2i(18, 4)) and r._sello != null and not r._salida_abierta)
-	# 3b) las tres alturas
 	var alto0: float = Terreno3D.alto_suelo
-	_ok("3b alturas fijadas: pecho 2, pelvis 1, pies 0", Terreno3D.altura_en(Vector2i(9, 4)) == 2 and Terreno3D.altura_en(Vector2i(9, 12)) == 1 and Terreno3D.altura_en(Vector2i(9, 25)) == 0)
-	_ok("3b el hueco de la fila 8 es del pecho y el muro de la 18 no se eleva", Terreno3D.altura_en(Vector2i(9, 8)) == 2 and Terreno3D.altura_en(Vector2i(2, 18)) == 0)
-	_ok("3b Jugador3D sube hasta 2 mientras dura el nivel", Jugador3D.tope_niveles_nivel == 2)
+	for fila in [20, 17, 12, 7, 4]:
+		var nivel := [20, 17, 12, 7, 4].find(fila)
+		_ok("3b cota %d" % nivel, Terreno3D.altura_en(Vector2i(9, fila)) == nivel)
+	_ok("3b tope del templo sin salto especial", Jugador3D.tope_niveles_nivel == 4 and not Jugador3D.sube_saltando_nivel)
 	var terr: MeshInstance3D = w.get_node_or_null("Terrazas") as MeshInstance3D
 	_ok("3b las terrazas están dibujadas (tapas + muros)", terr != null and terr.mesh != null and terr.mesh.get_surface_count() == 1)
-	var y_pecho: float = alto0 + 2.0 * Terreno3D.ALTO_NIVEL
-	_ok("3b el titán se sienta en la meseta del pecho", absf(r._titan.position.y - y_pecho) < 0.01, "y %.3f, meseta %.3f" % [r._titan.position.y, y_pecho])
+	var y_pecho: float = alto0 + 4.0 * Terreno3D.ALTO_NIVEL
 	var casa_p: Node3D = w.get_node("casa_cueva_1_10") as Node3D
-	var casa_a: Node3D = w.get_node("casa_cueva_3_1") as Node3D
-	_ok("3b las casas están a la altura de su terraza", absf(casa_p.position.y - (alto0 + Terreno3D.ALTO_NIVEL)) < 0.01 and absf(casa_a.position.y - y_pecho) < 0.01)
+	var casa_a: Node3D = w.get_node("casa_cueva_3_2") as Node3D
+	_ok("3b casas asentadas en repisas", casa_p.position.y > alto0 + 2 * Terreno3D.ALTO_NIVEL and casa_a.position.y > y_pecho)
 	var g0: Gatopedro3D = r._gatopedros[0]
-	_ok("3b los gatopedros nacen sobre el pecho", absf(g0.position.y - y_pecho) < 0.01, "y %.3f" % g0.position.y)
+	_ok("3b los gatopedros nacen sobre el pecho", absf(g0.position.y - Terreno3D.y_superficie(g0.position)) < 0.01, "y %.3f" % g0.position.y)
 	var pieza := Node3D.new()                                  # el portal de la maqueta, a ras de suelo en la casilla E
 	pieza.position = w._centro_celda(Vector2i(18, 4), alto0)
 	w._props.add_child(pieza)
@@ -205,7 +210,7 @@ func _reglas(mapa: PackedStringArray) -> void:
 		g0._physics_process(1.0 / 60.0)
 	var c_fin: Vector2i = w._celda_de(g0.position)
 	_ok("3b detecta al jugador en la terraza y huye de él", g0.position.x > x_ini + 2.0, "x de %.2f a %.2f" % [x_ini, g0.position.x])
-	_ok("3b y sigue en la terraza alta, a su altura", Terreno3D.altura_en(c_fin) == 2 and absf(g0.position.y - y_pecho) < 0.1, "casilla %s y %.2f" % [str(c_fin), g0.position.y])
+	_ok("3b y sigue en la terraza alta, a su altura", Terreno3D.altura_en(c_fin) == 4 and absf(g0.position.y - y_pecho) < 0.1, "casilla %s y %.2f" % [str(c_fin), g0.position.y])
 	# 4) la salida
 	Estado.i().enemigo_muerto.emit(Vector2.ZERO, "Goblin")
 	_ok("4 un goblin muerto no cuenta", r._caidos == 0 and not r._salida_abierta)
@@ -213,6 +218,7 @@ func _reglas(mapa: PackedStringArray) -> void:
 	_ok("4 con un gatopedro caído la salida sigue sellada", r._caidos == 1 and not r._salida_abierta and w.liberadas.is_empty())
 	Estado.i().enemigo_muerto.emit(Vector2.ZERO, "Gatopedro")
 	_ok("4 con los dos caídos la salida se libera", r._salida_abierta and w.liberadas == [Vector2i(18, 4)] and not w._bloqueadas.has(Vector2i(18, 4)))
+	_ok("4 la salida queda registrada para la vuelta", Flags.i().tiene(TerraFina3D.F_SALIDA_ABIERTA))
 	# avisos: el primero sale al avanzar
 	w._jugador.position = w._centro_celda(Vector2i(3, 26), MundoFalso.ALTO)
 	await process_frame
@@ -222,8 +228,8 @@ func _reglas(mapa: PackedStringArray) -> void:
 	await process_frame
 	await process_frame
 	_ok("5 pisar la salida libre completa el nivel", r._terminado)
-	_ok("5 sin tope propio, el pecho (2) no se pisa desde la pelvis; con tope 2 sí", not Terreno3D.pisable(Vector2i(9, 7), 1, true, 1, true) and Terreno3D.pisable(Vector2i(9, 7), 1, true, 2, true))
-	_ok("5 de los pies no se salta al pecho (2 niveles)", not Terreno3D.pisable(Vector2i(9, 7), 0, true, 2, true))
+	_ok("5 el templo exige tope 4", not Terreno3D.pisable(Vector2i(9, 4), 3, true, 3, true) and Terreno3D.pisable(Vector2i(9, 4), 3, true, 4, true))
+	_ok("5 no se saltan dos cotas", not Terreno3D.pisable(Vector2i(9, 4), 2, true, 4, true))
 	w.queue_free()
 	await process_frame
 	await process_frame

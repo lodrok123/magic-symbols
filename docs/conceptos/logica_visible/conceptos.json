@@ -1,0 +1,59 @@
+{
+ "puzzles": [
+  {
+   "id": "o",
+   "titulo": "O: ¿qué objeto dice «basta con uno»?",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Pieza `logica modo=o` · referencia: la Y ya es «un cerrojo por entrada» (decidido)",
+   "objetivo": "Que la jugadora vea, sin texto, que cualquiera de las entradas abre la reja (y no que hagan falta todas, como en la Y).",
+   "antes": "Ejemplo: una reja que abren el brasero O la placa; las dos llegan por surco. Hoy la pieza funciona pero no se ve: con cerrojos por entrada parecería una Y.",
+   "solucion": "A · Dos surcos que se juntan en una T y llegan a un solo cerrojo (aprovecha la pieza en T que ya hace el surco). B · Un cerrojo con dos tiradores. C · Un balancín sobre el marco.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que ConexionesPuzle3D junte las entradas de una O en una T antes del marco y ponga un cerrojo para todas."
+  },
+  {
+   "id": "no",
+   "titulo": "NO: ¿qué objeto dice «abre cuando esto se apague»?",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Pieza `logica modo=no`",
+   "objetivo": "Que se entienda que la reja se abre al APAGAR (o soltar, o vaciar) la entrada, no al encenderla.",
+   "antes": "Ejemplo: un brasero encendido mantiene la reja cerrada; el agua lo apaga y la reja se abre. Hoy se escribía con `si=!br.encendido`, invisible.",
+   "solucion": "A · Cerrojo con contrapeso: el surco lleno lo sostiene echado y, al vaciarse, el contrapeso cae y lo corre. B · La reja colgada de una cuerda sobre la llama. C · El cerrojo de siempre con un disco rojo tachado.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el contrapeso colgado del marco que cae cuando el surco se vacía (pieza pequeña) y el surco «al revés»: lleno = cerrado."
+  },
+  {
+   "id": "memoria",
+   "titulo": "Memoria: ¿qué objeto dice «ya no se cierra»?",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Pieza `logica memoria=si` (o flag=)",
+   "objetivo": "Que se vea que lo resuelto queda resuelto: soltar la placa o apagar el brasero ya no cierra la reja.",
+   "antes": "Ejemplo: una placa que hay que pisar una vez; la jugadora se baja y la reja sigue abierta. También es lo que se ve al volver a una sala ya resuelta (flag).",
+   "solucion": "A · Un pasador de hierro que cae con un «clac» y clava el cerrojo. B · El cerrojo salta y queda roto en el suelo. C · Una lámpara del marco que se queda encendida.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el pasador como pieza del cerrojo, su sonido y que al cargar la partida salga ya clavado."
+  },
+  {
+   "id": "reloj",
+   "titulo": "Reloj: ¿qué objeto enseña el tiempo que queda?",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Pieza `logica modo=reloj dura=s` · reglas del temporizador del 21/11: visible, avisa antes de acabar, rearmable, no mata",
+   "objetivo": "Que se vea cuánto tiempo queda abierta la reja, que avise antes de cerrarse y que se entienda que se puede volver a cargar.",
+   "antes": "Ejemplo: una placa abre la reja 6 s; no da tiempo a llegar andando, hay que rearmarla con agua o con una roca. Hoy la cuenta no se ve.",
+   "solucion": "A · La columna con flotador de la pila de agua, con un agujero: se vacía a la vista y gotea más deprisa al final. B · Una clepsidra de arena que se da la vuelta. C · Una vela que se consume.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la columna «que gotea» (la columna y el flotador ya existen en los tres biomas) y el goteo del final."
+  },
+  {
+   "id": "orden",
+   "titulo": "Orden: ¿qué objeto enseña qué va primero?",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Pieza `logica modo=orden`",
+   "objetivo": "Que se lea el orden de las entradas antes de probar, cuál va ya y que fallar lo vuelve a empezar.",
+   "antes": "Ejemplo: tres braseros que hay que encender I, II, III; si enciendes el III antes, todo se reinicia. Hoy solo los braseros con muescas hacen esto.",
+   "solucion": "A · Tres muescas numeradas sobre la reja que se llenan por turno (como los braseros con muescas). B · Cerrojos en escalera. C · Una rueda dentada que avanza un paso.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: las muescas en el marco, el número junto a cada entrada y el golpe seco al reiniciar."
+  }
+ ]
+}

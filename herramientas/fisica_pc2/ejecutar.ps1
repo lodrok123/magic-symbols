@@ -1,4 +1,4 @@
-param([switch]$SoloQuimica,[switch]$SoloViento,[switch]$SoloPuentes,[switch]$SoloMontana,[switch]$SoloCargas,[switch]$SoloFundicion,[switch]$SoloViaducto,[switch]$SoloInteracciones,[switch]$SoloValle,[switch]$SoloTaller,[switch]$SoloSantuario,[switch]$SoloRebobinado,[switch]$SoloMolino,[switch]$SoloCamaras)
+﻿param([switch]$SoloQuimica,[switch]$SoloViento,[switch]$SoloPuentes,[switch]$SoloMontana,[switch]$SoloCargas,[switch]$SoloFundicion,[switch]$SoloViaducto,[switch]$SoloInteracciones,[switch]$SoloValle,[switch]$SoloTaller,[switch]$SoloSantuario,[switch]$SoloRebobinado,[switch]$SoloMolino,[switch]$SoloCamaras)
 $ErrorActionPreference = 'Stop'
 if ($PSBoundParameters.Values.Where({ $_ }).Count -gt 1) { throw 'Elige solo una batería parcial.' }
 $raiz = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -124,6 +124,7 @@ foreach ($t in $plan) {
     try {
         $argumentos = @('--headless','--path','.','--fixed-fps',$t.fps,'--quit-after',36000,'--log-file',('"' + $log + '"'),'--script',("res://herramientas/" + $t.ruta + '.gd'))
         $p = Start-Process -FilePath $motor -WorkingDirectory $raiz -ArgumentList $argumentos -PassThru -WindowStyle Hidden -RedirectStandardOutput $salida -RedirectStandardError $errores
+        $null = $p.Handle   # 15/12: sin pedir el identificador, PowerShell 5.1 deja ExitCode vacio y todo salia FALLO
         if (!$p.WaitForExit(900000)) {
             $p.Kill()
             $p.WaitForExit()

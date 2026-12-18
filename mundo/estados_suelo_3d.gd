@@ -14,6 +14,16 @@
 class_name EstadosSuelo3D
 extends RefCounted
 
+## 15/12 (paquete Interacciones): barro, arcilla, ascuas, ventisca y zarzas, y las reacciones de los enemigos al suelo.
+## APAGADO en la campaña hasta que Pablo decida (el barro se descartó el 6/11). Lo encienden la sala
+## `laboratorios/Interacciones.tscn` y el ensayo `herramientas/fisica_pc2/interacciones.gd`.
+static var interacciones := false
+## 15/12 (decisión de Pablo: para la demo, solo lo de fuego, agua y tierra y solo cuando esté muy probado). Dos partes sueltas, también APAGADAS:
+## `ascuas_demo`: el fuego sobre el escombro deja ascuas; el agua las apaga con vapor y la tierra las tapa. Quien teme el fuego las rodea y, si las pisa, prende.
+## `busca_charco`: el enemigo que arde corre al charco más cercano y se apaga al pisarlo.
+static var ascuas_demo := false
+static var busca_charco := false
+
 ## Los estados que existen. Una casilla puede tener varios a la vez (mojada y electrificada, por ejemplo).
 const HELADA: String = "helada"
 const ELECTRIFICADA: String = "electrificada"
@@ -79,20 +89,20 @@ const TRANSICIONES: Array = [
 	# para que la helada siga siendo «ya helada: nada». Una casilla pegajosa Y mojada se lava en vez de helarse (la primera agua es el lavado); una pegajosa y quemada no suelta vapor.
 	{"accion": "agua", "con": "pegajosa", "sin": "helada", "quita": ["pegajosa"], "pone": ["mojada"], "efecto": "", "rotulo": "lavado"},
 	{"accion": "agua", "con": "helada", "sin": "", "quita": [], "pone": [], "efecto": ""},                     # ya helada: nada
-	{"accion":"agua","con":"ascuas","sin":"","quita":["ascuas"],"pone":["mojada","vapor"],"efecto":"vapor","rotulo":"vapor"},
-	{"accion":"agua","con_algun":["escombro","arcilla"],"con":"","sin":"quemada","quita":["escombro","arcilla"],"pone":["barro","mojada"],"efecto":"","rotulo":"barro","sustratos":["tierra","arena"]},
-	{"accion":"escombro","con":"mojada","sin":"helada","quita":["escombro","arcilla","zarzas"],"pone":["barro","mojada"],"efecto":"","rotulo":"barro","sustratos":["tierra","arena"]},
-	{"accion":"escombro","con_algun":["ascuas","arcilla","zarzas"],"con":"","sin":"helada","quita":["arcilla","ascuas","zarzas"],"pone":["escombro"],"efecto":"","rotulo":"escombro"},
-	{"accion":"sopla","con":"barro","sin":"helada","quita":["barro","mojada","electrificada"],"pone":[],"efecto":"","rotulo":"seca"},
-	{"accion":"calor","con":"barro","sin":"helada","quita":["barro","mojada","electrificada"],"pone":["arcilla"],"efecto":"","rotulo":"endurece"},
-	{"accion":"calor","con":"escombro","sin":"helada","quita":["escombro","mojada","electrificada"],"pone":["ascuas"],"efecto":"","rotulo":"incandescente"},
-	{"accion":"calor","con":"zarzas","sin":"helada","quita":["zarzas","mojada","electrificada"],"pone":["ascuas"],"efecto":"","rotulo":"incandescente"},
-	{"accion":"frio","con":"ascuas","sin":"","quita":["ascuas"],"pone":["escombro"],"efecto":"","rotulo":"enfria"},
-	{"accion":"frio","con":"vapor","sin":"helada","quita":["vapor"],"pone":["mojada"],"efecto":"","rotulo":"condensa"},
-	{"accion":"sopla","con":"ascuas","sin":"helada","quita":["ascuas"],"pone":["quemada"],"efecto":"","rotulo":"aviva"},
-	{"accion":"sopla","con":"helada","sin":"ventisca","quita":[],"pone":["ventisca"],"efecto":"","rotulo":"ventisca"},
-	{"accion":"brota","con":"barro","sin":"helada","quita":["barro"],"pone":["zarzas"],"efecto":"","rotulo":"zarzas"},
-	{"accion":"sopla","con":"zarzas","sin":"helada","quita":["zarzas"],"pone":[],"efecto":"","rotulo":"limpia"},
+	{"pc2":true,"demo":true,"accion":"agua","con":"ascuas","sin":"","quita":["ascuas"],"pone":["mojada","vapor"],"efecto":"vapor","rotulo":"vapor"},
+	{"pc2":true,"accion":"agua","con_algun":["escombro","arcilla"],"con":"","sin":"quemada","quita":["escombro","arcilla"],"pone":["barro","mojada"],"efecto":"","rotulo":"barro","sustratos":["tierra","arena"]},
+	{"pc2":true,"accion":"escombro","con":"mojada","sin":"helada","quita":["escombro","arcilla","zarzas"],"pone":["barro","mojada"],"efecto":"","rotulo":"barro","sustratos":["tierra","arena"]},
+	{"pc2":true,"demo":true,"accion":"escombro","con_algun":["ascuas","arcilla","zarzas"],"con":"","sin":"helada","quita":["arcilla","ascuas","zarzas"],"pone":["escombro"],"efecto":"","rotulo":"escombro"},
+	{"pc2":true,"accion":"sopla","con":"barro","sin":"helada","quita":["barro","mojada","electrificada"],"pone":[],"efecto":"","rotulo":"seca"},
+	{"pc2":true,"accion":"calor","con":"barro","sin":"helada","quita":["barro","mojada","electrificada"],"pone":["arcilla"],"efecto":"","rotulo":"endurece"},
+	{"pc2":true,"demo":true,"accion":"calor","con":"escombro","sin":"helada","quita":["escombro","mojada","electrificada"],"pone":["ascuas"],"efecto":"","rotulo":"incandescente"},
+	{"pc2":true,"accion":"calor","con":"zarzas","sin":"helada","quita":["zarzas","mojada","electrificada"],"pone":["ascuas"],"efecto":"","rotulo":"incandescente"},
+	{"pc2":true,"accion":"frio","con":"ascuas","sin":"","quita":["ascuas"],"pone":["escombro"],"efecto":"","rotulo":"enfria"},
+	{"pc2":true,"accion":"frio","con":"vapor","sin":"helada","quita":["vapor"],"pone":["mojada"],"efecto":"","rotulo":"condensa"},
+	{"pc2":true,"accion":"sopla","con":"ascuas","sin":"helada","quita":["ascuas"],"pone":["quemada"],"efecto":"","rotulo":"aviva"},
+	{"pc2":true,"accion":"sopla","con":"helada","sin":"ventisca","quita":[],"pone":["ventisca"],"efecto":"","rotulo":"ventisca"},
+	{"pc2":true,"accion":"brota","con":"barro","sin":"helada","quita":["barro"],"pone":["zarzas"],"efecto":"","rotulo":"zarzas"},
+	{"pc2":true,"accion":"sopla","con":"zarzas","sin":"helada","quita":["zarzas"],"pone":[],"efecto":"","rotulo":"limpia"},
 	{"accion": "agua", "con": "mojada", "sin": "", "quita": ["mojada"], "pone": ["helada"], "efecto": ""},     # dos aguas hielan
 	{"accion": "agua", "con": "quemada", "sin": "", "quita": [], "pone": ["mojada", "vapor"], "efecto": "vapor", "rotulo": "vapor"},   # B3: el agua sobre lo quemado humea (la quemada se queda: eso lo decide su reloj)
 	{"accion": "agua", "con": "", "sin": "", "quita": [], "pone": ["mojada"], "efecto": ""},
@@ -485,6 +495,8 @@ func fila_para(c: Vector2i, accion: String) -> Dictionary:
 		var fila: Dictionary = f
 		if String(fila["accion"]) != accion:
 			continue
+		if fila.has("pc2") and not interacciones and not (ascuas_demo and fila.has("demo")):
+			continue
 		if fila.has("sustratos") and (material_de(c) not in fila["sustratos"] or es_costra(c)):
 			continue
 		if String(fila["con"]) != "" and not tiene(c, String(fila["con"])):
@@ -504,7 +516,9 @@ func fila_para(c: Vector2i, accion: String) -> Dictionary:
 			continue
 		# La previsión también ve la retirada de las capas incompatibles.
 		var retirar: Array = []
-		if HELADA in fila["pone"]:
+		if not interacciones:
+			pass
+		elif HELADA in fila["pone"]:
 			retirar = [BARRO,ZARZAS,VENTISCA,ELECTRIFICADA]
 		elif HELADA in fila["quita"]:
 			retirar = [VENTISCA]

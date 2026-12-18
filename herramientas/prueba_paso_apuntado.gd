@@ -22,6 +22,7 @@ func _initialize() -> void:
 
 func _iniciar() -> void:
 	root.add_child(pj)
+	Pj3D.paso_lateral_clip = false      # 15/12: esta prueba mide la corrección de piernas (C, PasoApuntado); el paso lateral con clip se mide en medir_marcha_clips.gd
 	if not pj.cargar("jugadora_intermedia") or not pj.activar_casteo_libro():
 		quit(1)
 		return
@@ -64,8 +65,9 @@ func _iniciar() -> void:
 		promedio /= maxi(1, vectores.size())
 		if grados == 0:
 			original = promedio
-		var antes := (original + dir * 1.6).length()
-		var despues := (promedio + dir * 1.6).length()
+		var nominal := 1.6 * Pj3D.RITMO_ANDAR_INT        # 15/12: la velocidad de andar de la jugadora (Jugador3D.montar)
+		var antes := (original + dir * nominal).length()
+		var despues := (promedio + dir * nominal).length()
 		print("RUMBO ", grados, " n=", vectores.size(), " velocidad=", promedio, " residuo A/B=", antes, "/", despues, " cruces=", cruce, " y_min=", minimo, " dedo=", mano)
 		if vectores.size() < 12 or cruce != 0 or mano > 0.015 or minimo < -0.01 or promedio.dot(dir) >= 0.0 or despues > antes + 0.15:
 			fallos += 1

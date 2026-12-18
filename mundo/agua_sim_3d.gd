@@ -129,6 +129,10 @@ var _sx0: int = 0                       ## caja sucia (en trocitos) desde la úl
 var _sx1: int = -1
 var _sy0: int = 0
 var _sy1: int = -1
+## 13/12 (tirón del agua en los bosques): además de la caja, el TRAMO sucio de cada fila. Dos fuentes alejadas daban una caja sucia de medio
+## mapa (29.000 trocitos para 30 cambiados, en BosqueProto02); por filas se rehace solo lo que rodea a cada una. Vacío si lo > hi.
+var _sf_lo := PackedInt32Array()
+var _sf_hi := PackedInt32Array()
 static var COMPROBAR_IMAGEN: bool = false   ## pruebas: cada `imagen()` se compara con la calculada entera y avisa si difieren
 ## 6/12 (optimización del paso): por fila, el tramo de trocitos ACTIVOS tras el último paso y el de los que alguien ha tocado desde fuera
 ## (`_pendiente`). El paso solo recorre esos tramos dentro de su caja. Vacío si lo > hi.
@@ -233,6 +237,10 @@ func configurar(p_ancho: int, p_alto: int, p_sub: int, p_lado: float, suelo_y: C
 	_vaso_masc.fill(0)
 	_vasos_sucios = false
 	_img_todo = true
+	_sf_lo.resize(h)
+	_sf_lo.fill(w)
+	_sf_hi.resize(h)
+	_sf_hi.fill(-1)
 	_act_lo.resize(h)
 	_act_lo.fill(w)
 	_act_hi.resize(h)
@@ -838,6 +846,9 @@ func casilla_mojada(c: Vector2i) -> bool:
 const MOJADO_SECA_FRAC: float = 0.75
 const ORILLA_1: float = 0.75
 const ORILLA_2: float = 0.3
+## 15/12 (Pablo, balsa bajo la viga: «el río pasa por debajo»): el agua de un cauce hundido humedecía la ribera de arriba (a casi 1 u) y la hierba
+## brillaba como si el río corriera por debajo. La orilla solo se humedece si su suelo no queda más alto que esto sobre la lámina de agua.
+const ORILLA_ALTO_MAX: float = 0.2
 var _img_mojado: Image = null
 var _tex_mojado: ImageTexture = null
 var _bytes_mojado := PackedByteArray()
@@ -865,6 +876,7 @@ func textura_mojado() -> ImageTexture:
 			if x > 0 and x < w - 1 and y > 0 and y < h - 1 and prof[i - 1] > PROF_CHARCO and prof[i + 1] > PROF_CHARCO 					and prof[i - w] > PROF_CHARCO and prof[i + w] > PROF_CHARCO:
 				continue                         # agua por los cuatro lados: no es borde
 			# Agua que se ve: humedece los trocitos de alrededor (1.ª corona ORILLA_1, 2.ª ORILLA_2), sin pisar lo que ya esté más mojado.
+			var tope: float = suelo[i] + prof[i] + ORILLA_ALTO_MAX
 			for dy in range(-2, 3):
 				var yy: int = y + dy
 				if yy < 0 or yy >= h:
@@ -874,6 +886,8 @@ func textura_mojado() -> ImageTexture:
 					if xx < 0 or xx >= w or (dx == 0 and dy == 0):
 						continue
 					var j: int = yy * w + xx
+					if suelo[j] > tope:
+						continue                 # una ribera alta: el agua de abajo no la moja
 					var v: int = o1 if maxi(absi(dx), absi(dy)) == 1 else o2
 					if _bytes_mojado[j] < v:
 						_bytes_mojado[j] = v
@@ -1604,6 +1618,10 @@ func _paso(dt: float) -> void:
 			rx1 = maxi(rx1, hi)
 			ry0 = mini(ry0, y)
 			ry1 = maxi(ry1, y)
+			if lo < _sf_lo[y]:
+				_sf_lo[y] = lo
+			if hi > _sf_hi[y]:
+				_sf_hi[y] = hi
 		for x in range(lo, hi + 1):
 			var i: int = y * w + x
 			if prof[i] < 0.0:
@@ -1698,7 +1716,11 @@ func _incluir_xy(x: int, y: int) -> void:
 	_sx1 = maxi(_sx1, x)
 	_sy0 = mini(_sy0, y)
 	_sy1 = maxi(_sy1, y)
-	var r := Rect2i(x, y, 1, 1)                  # y las casillas de alrededor se revisan tras el próximo paso
+	if x < _sf_lo[y]:
+		_sf_lo[y] = x
+	if x > _sf_hi[y]:
+		_sf_hi[y] = x
+	var r := Rect2i(x, y, 1, 1)                 # y las casillas de alrededor se revisan tras el próximo paso
 	_trabajo = _trabajo.merge(r) if _trabajo.has_area() else r
 	_pendiente(x, y)
 
@@ -1730,6 +1752,10 @@ func _ensuciar(i: int) -> void:
 	_sx1 = maxi(_sx1, x)
 	_sy0 = mini(_sy0, y)
 	_sy1 = maxi(_sy1, y)
+	if x < _sf_lo[y]:
+		_sf_lo[y] = x
+	if x > _sf_hi[y]:
+		_sf_hi[y] = x
 	if _n_dormidos > 0 and not _en_paso:
 		_pendiente(x, y)                         # (quitar agua, cambiar el suelo o una pared): el próximo paso lo recorre y despierta a quien haga falta
 
@@ -1811,13 +1837,34 @@ func imagen() -> Image:
 		x1 = mini(w - 1, _sx1 + 1)
 		y0 = maxi(0, _sy0 - 1)
 		y1 = mini(h - 1, _sy1 + 1)
+	# 13/12: dentro de la caja sucia, cada fila rehace solo su tramo sucio y el de las filas de arriba y de abajo, con un trocito de margen.
+	var por_filas: bool = not _img_todo and _sf_lo.size() == h and _sf_hi.size() == h
+	var f_lo := PackedInt32Array()
+	var f_hi := PackedInt32Array()
+	if por_filas:
+		f_lo = _sf_lo.duplicate()
+		f_hi = _sf_hi.duplicate()
+	if _sf_lo.size() == h:
+		_sf_lo.fill(w)
+		_sf_hi.fill(-1)
 	_img_todo = false
 	_sx0 = w
 	_sx1 = -1
 	_sy0 = h
 	_sy1 = -1
 	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
+		var fx0: int = x0
+		var fx1: int = x1
+		if por_filas:
+			fx0 = w
+			fx1 = -1
+			for d in range(maxi(0, y - 1), mini(h - 1, y + 1) + 1):
+				if f_lo[d] <= f_hi[d]:
+					fx0 = mini(fx0, f_lo[d] - 1)
+					fx1 = maxi(fx1, f_hi[d] + 1)
+			fx0 = maxi(x0, fx0)
+			fx1 = mini(x1, fx1)
+		for x in range(fx0, fx1 + 1):
 			var i: int = y * w + x
 			var p: float = prof[i]
 			var v: Vector2 = _velocidad(i) if p > PROF_MIN else Vector2.ZERO

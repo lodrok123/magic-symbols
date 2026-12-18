@@ -105,4 +105,14 @@ func punto(pj: Pj3D, lado: int, suelo: Vector3) -> Vector3:
 		p = h.origin
 	p += suelo - pj.global_position
 	p.y = suelo.y
+	# 15/12 (Pablo: «ha detectado agua en la arena cerca de la orilla»): la punta va por delante del cuerpo y, andando junto al agua, caía en la
+	# casilla de agua aunque la jugadora siguiera en la arena (chapoteo de vadeo en seco). El pie no pisa agua ni vacío antes que el cuerpo:
+	# se queda en el borde de la casilla del cuerpo (ahí sigue contando como orilla).
+	var c := Terreno3D.celda_de(p)
+	var c_cuerpo := Terreno3D.celda_de(suelo)
+	if c != c_cuerpo and Terreno3D.en_mapa(c_cuerpo) and (not Terreno3D.en_mapa(c) or Terreno3D.es_agua(c) or Terreno3D.es_vacio(c)) and not Terreno3D.es_agua(c_cuerpo):
+		var centro := Terreno3D.centro_de(c_cuerpo)
+		var medio := Terreno3D.casilla * 0.5 - 0.01
+		p.x = clampf(p.x, centro.x - medio, centro.x + medio)
+		p.z = clampf(p.z, centro.z - medio, centro.z + medio)
 	return p if Terreno3D.en_mapa(Terreno3D.celda_de(p)) else Vector3.INF

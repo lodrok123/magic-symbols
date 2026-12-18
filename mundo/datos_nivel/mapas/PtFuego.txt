@@ -86,9 +86,8 @@
 ; pieza cat5_muro muro 8 16 golpes=2
 ; pieza cat5_barril barril 8 17
 ; pieza cat6_barril barril 30 23
-; pieza cat6_puerta puerta 29 21
-; puzle cat6_marca cuando=cat6_barril.explota hace=flag.poner(ptfuego.cat6.hecho)
-; puzle cat6_abre cuando=flag.ptfuego.cat6.hecho hace=cat6_puerta.abrir
+; pieza cat6_puerta puerta 29 21 abierto=ptfuego.cat6.hecho
+; puzle cat6_abre cuando=cat6_barril.explota hace=cat6_puerta.abrir
 ; pieza cat6_cofre cofre 29 20 aparece_si=flag.ptfuego.cat6.hecho abierto=ptfuego.cat6.cofre da=oro:60+seta_asada:2
 ; pieza cofre_m1 cofre 16 34 abierto=ptfuego.cofre_m1.abierto da=oro:45 aparece_si=flag.ptfuego.cofre_m1.pz2
 ; pieza cofre_m2 cofre 15 16 abierto=ptfuego.cofre_m2.abierto da=oro:20 aparece_si=flag.ptfuego.cofre_m2.pz4

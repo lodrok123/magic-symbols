@@ -265,12 +265,13 @@ func surco(c: Object) -> Array:
 			var d: Vector3 = (pts[k + 1] as Vector3) - (pts[k] as Vector3)
 			if Vector2(d.x, d.z).length() > 0.05:
 				var donde: String = "s=%.2f (tramo %d)" % [s, k]
-				var h1: Dictionary = rayo(p + Vector3.UP * 0.4, p - Vector3.UP * 0.4, CAPA_AGUA)
+				# (desde 1 u por encima: el agua del puente va por lo alto del arco; 16/12, con el puente nuevo agrandado pasa de 0,4 u en bosque)
+				var h1: Dictionary = rayo(p + Vector3.UP * 1.0, p - Vector3.UP * 0.4, CAPA_AGUA)
 				var que: String = ""
 				if h1.is_empty():
 					que = "seco"
 				else:
-					var y1: float = (p + Vector3.UP * 0.4).y - float(h1["d"])
+					var y1: float = (p + Vector3.UP * 1.0).y - float(h1["d"])
 					var q1: Vector3 = Vector3(p.x, y1 - 0.0005, p.z)
 					var h2: Dictionary = rayo(q1, q1 - Vector3.UP * 0.02, CAPA_AGUA)
 					if not h2.is_empty():

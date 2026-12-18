@@ -496,6 +496,7 @@ func romper() -> void:
 	Sfx.play(self, "derrumbe")
 	if get_parent() is Node3D:
 		VfxPuzle3D.polvo(get_parent() as Node3D, global_position + Vector3(0.0, 0.1, 0.0), 1.1)
+		Capacidades3D.cascotes(get_parent(), global_position)      # 17/12 (plan de capacidades F5): trozos con física; solo con las mejoras encendidas
 		if termica:
 			VfxPuzle3D.vapor(get_parent() as Node3D, global_position + Vector3(0.0, 0.8, 0.0), 1.8)      # el choque térmico: la piedra caliente suelta vapor al partirse
 	_poner_grietas(1.0)

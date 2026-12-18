@@ -15,7 +15,18 @@ extends "res://laboratorios/piloto_v8/piloto_arte_v8.gd"
 ## El mapa ha de ser CUADRADO (toda la cadena del piloto recorre `_lado` × `_lado`): el exportador lo completa con masa `#` si no lo es.
 ## Sigue siendo el guion del laboratorio (Ctrl+F1 alterna el piloto y la base, Ins la cámara): no toca ningún archivo del juego.
 
-const RES_CAMPO: int = 4                 ## muestras por casilla de los campos de distancia
+## 16/12/2026 · Pablo: «para los árboles que estén muy lejos o de fondo, usar imágenes»: los árboles del fondo de fuera del mapa que quedan
+## lejos se dibujan como una imagen plana que mira a la cámara, no como el modelo de 12.000 triángulos. Ver `ArteBosque._montar_fondo`.
+## Encendido de serie en todos los bosques desde el 16/12 (Pablo, tras probarlo en DemoNovedades).
+@export var fondo_imagenes: bool = true
+
+## 17/12/2026 · Pablo, tras probarlo en la cabaña: «con lod 0,12 no aprecio empeoramiento de la calidad y sí veo mejora en el rendimiento, vamos por ahí».
+## Árboles por distancia, modo Rápido de serie: calidad normal cerca de la cámara; lejos, LOD basto y sin sombra (ver arboles_por_distancia.gd).
+## En la cabaña bajó de 31 a 11–13 ms de GPU. `arboles_comparar` enseña el rótulo y la tecla L (Original / Equilibrado / Rápido) para compararlo.
+## El nodo lo monta prueba_test2.gd en todos los bosques (export `arboles_por_distancia`, heredado); aquí solo se le pone `comparar`.
+@export var arboles_comparar: bool = false
+
+const RES_CAMPO: int = 4                ## muestras por casilla de los campos de distancia
 const TOPE_CAMPO: float = 2.0            ## casillas: más lejos de esto, el campo vale el tope
 const FUERA := Vector2(-1000.0, -1000.0)
 
@@ -45,6 +56,9 @@ func _ready() -> void:
 		_hud_cp.visible = false
 	if _rotulo_v4 != null:
 		_rotulo_v4.visible = false
+	var arboles: Node = get_node_or_null("ArbolesPorDistancia")
+	if arboles != null:
+		arboles.comparar = arboles_comparar
 	print("GEN: mapa %d × %d, %d huellas de puzle, %d casillas sin vestir, %d corros, %d manchas de flores, %d rocas" % [_g_lado, _g_lado, _g_huellas.size(),
 		_g_no_vestir.size(), GRUPOS.size(), FLORES.size(), ROQUEDOS.size()])
 
@@ -287,6 +301,27 @@ func _dist_senda(p: Vector2, _solo_principal: bool = false) -> float:
 	return maxf(0.0, _g_muestra(_g_senda, p) + 0.70)
 
 
+## 16/12/2026 · Las casillas de CUENCA (letra `c`: fosos y vasos de los puzles de agua) cuentan como agua para el suelo del piloto. Pablo, jugando
+## DemoNovedades: «se ha dibujado el suelo en vez de pozo para el agua». El suelo continuo solo se abría en `~` y `b`, y tapaba el foso con una losa.
+## Con esto la malla no cubre la cuenca ni su borde (se ve el foso del terreno base), el relieve se aplana al acercarse y dentro no se suma altura.
+func _dist_agua(p: Vector2) -> float:
+	var d := super._dist_agua(p)
+	var c := Vector2i(floori(p.x / S), floori(p.y / S))
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var v := c + Vector2i(dx, dy)
+			if _gl(v.x, v.y) == "c":
+				var q := Vector2(clampf(p.x, v.x * S, (v.x + 1) * S), clampf(p.y, v.y * S, (v.y + 1) * S))
+				d = minf(d, p.distance_to(q))
+	return d
+
+
+func _desplazamiento(p: Vector2) -> float:
+	if _gl(floori(p.x / S), floori(p.y / S)) == "c":
+		return 0.0
+	return super._desplazamiento(p)
+
+
 ## La casilla de camino `g` es prado: la maqueta la pintaba entera de tierra por su letra, y la senda la pone ya la máscara del piloto (`_dist_senda`).
 func _tipo_suelo(c: Vector2i) -> int:
 	if _gl(c.x, c.y) == "g":
@@ -304,8 +339,13 @@ func _peso_hierba_v4(x: float, z: float) -> float:
 
 
 ## Claro de luz: 0 pegado a la masa (y dentro de ella), 1 en el interior de una sala. Los pasos estrechos quedan a la sombra.
+## El río y sus orillas cuentan siempre como claro (Pablo, 12/12/2026, «la lámina negra de sombras que se monta a la orilla del río»):
+## las masas de dosel son discos que solo dan sombra y el sol del AGUA no los ve (contrato del agua), así que sobre un río estrecho la
+## sombra tapaba las dos orillas y el agua seguía al sol. No se cuelga dosel a menos de RIBERA_AL_SOL del agua.
+const RIBERA_AL_SOL: float = 5.5      ## u; la sombra de una masa se abre hasta ~3,6 u de su punto
+
 func _claro(p: Vector2) -> float:
-	return smoothstep(1.5, 3.9, _g_muestra(_g_muro, p))
+	return maxf(smoothstep(1.5, 3.9, _g_muestra(_g_muro, p)), 1.0 - smoothstep(RIBERA_AL_SOL - 1.5, RIBERA_AL_SOL, _dist_agua(p)))
 
 
 func _en_puzle(c: Vector2i, margen: int = 0) -> bool:

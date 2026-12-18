@@ -68,7 +68,8 @@ func _escenario() -> void:
 	# 8/12 (Pablo: «barrera va a dejar de usarse»): el catálogo de la demo no enseña barrera ni altura; con el interruptor apagado, o fuera de la demo, vuelven.
 	var forma: Array = _lr.familia_catalogo(LibroRojo.FAMILIA_FORMA)
 	var potencia: Array = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA)
-	_ok("1 el catálogo de la demo no enseña barrera ni altura", not potencia.has("barrera") and not forma.has("altura") and potencia.has("raido") and forma.has("linea"), "%s · %s" % [str(forma), str(potencia)])
+	# 10/12: la línea se partió en Haz y Muro (commit 05b9d1af7); el catálogo enseña «haz» en vez de «linea».
+	_ok("1 el catálogo de la demo no enseña barrera ni altura", not potencia.has("barrera") and not forma.has("altura") and potencia.has("raido") and forma.has("haz"), "%s · %s" % [str(forma), str(potencia)])
 	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
 	var con_interruptor_apagado: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
 	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = true
@@ -194,7 +195,7 @@ func _escenario() -> void:
 	lanzador.call("_cancelar_modo")
 	await avanzar(4)
 
-	# 6 · Un nivel con kit de pruebas sigue con el libro de siempre.
+	# 6 · Un nivel con kit de pruebas también lleva el libro verde (Pablo, 10/12: «siempre usa el libro más reciente»).
 	maqueta.queue_free()
 	await avanzar(10)
 	kit_de_pruebas = false
@@ -202,8 +203,12 @@ func _escenario() -> void:
 	if lanzador == null:
 		return
 	_ok("6 PruebaPtHielo lleva kit de pruebas", String(Lanzador3D.progresion_de(maqueta)) != "" and not Repertoire.kit_de_demo, "kit %s" % Lanzador3D.progresion_de(maqueta))
-	_ok("6 sin libro nuevo", lanzador.libro_rojo == null and not lanzador.tiene_libro_nuevo())
+	_ok("6 lleva el libro nuevo, verde", lanzador.libro_rojo != null and lanzador.tiene_libro_nuevo() and lanzador.libro_rojo.estilo == "verde")
+	if lanzador.libro_rojo == null:
+		return
 	await _pulsar_tecla(KEY_T)
-	_ok("6 T abre el libro de siempre", bool(lanzador.libro.get("is_open")) and lanzador.libro_abierto())
-	await _pulsar_tecla(KEY_T)
-	_ok("6 y T lo cierra", not bool(lanzador.libro.get("is_open")) and not paused)
+	await avanzar(4)
+	_ok("6 T abre el libro verde", lanzador.libro_rojo.abierto)
+	await _pulsar_tecla(KEY_ESCAPE)
+	await avanzar(10)
+	_ok("6 y Escape lo cierra", not lanzador.libro_rojo.abierto and not paused)

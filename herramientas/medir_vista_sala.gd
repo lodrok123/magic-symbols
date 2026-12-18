@@ -30,7 +30,8 @@ func _escenario() -> void:
 		var r: Rect2i = zonas.get(id, (s["piezas"] as Rect2i) if s.has("piezas") else s["rect"])
 		var entrada: Vector2i = _entrada(r)
 		colocar_jugador(entrada)
-		await avanzar_s(4.0)
+		# 11/12 (MS-341): `sale` de serie → sus enemigos salen al encuentro y se plantan (~SALE_MAX_S): se mide cuando ya están plantados o peleando.
+		await avanzar_s(6.0)
 		await RenderingServer.frame_post_draw
 		root.get_viewport().get_texture().get_image().save_jpg(ProjectSettings.globalize_path("res://output/vista_%s.jpg" % id), 0.85)
 		var fuera: Array = []

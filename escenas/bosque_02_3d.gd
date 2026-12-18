@@ -76,9 +76,9 @@ const COFRE_CORAZON: Vector2i = Vector2i(8, 30)
 const GUARDA_DEFECTO: Vector2i = Vector2i(9, 43)
 const LIBRERA_DEFECTO: Vector2i = Vector2i(10, 23)
 ## Dónde se pisa para dar por cruzado el arroyo (todo el este y el sur del mapa, a partir de la orilla) y el centro de la pradera (para el punto de la misión).
-## Encargo de Marimanta (EncargoMarimanta): planta y nido junto a la salida norte (24,1) del sendero de Monte Sumicio. Índice del paso -> casilla
-## (el paso 0, el mapa, no tiene casilla: se cumple cartografiando el 60 % del nivel).
-const ENCARGO_CELDAS: Dictionary = {1: Vector2i(21, 5), 2: Vector2i(28, 6)}
+## Encargo de Marimanta (EncargoMarimanta): índice del paso -> casilla (el paso 0, el mapa, no tiene casilla: se cumple cartografiando el 45 % del nivel).
+## 11/12 (MS-362, Pablo: B): la planta, en el claro de la linde (oeste del arroyo), y el nido, en la pradera alta (este; el claro de las setas no tiene casilla sin algo que se coja con E al lado); antes, los dos junto a la salida norte.
+const ENCARGO_CELDAS: Dictionary = {1: Vector2i(9, 41), 2: Vector2i(22, 30)}
 ## 14/11: COFRES MÁGICOS (AlmacenUI, almacén compartido): en la linde, junto al inicio, y en el sendero norte, junto a la subida a Monte Sumicio.
 const COFRES_MAGICOS: Array = [Vector2i(6, 47), Vector2i(22, 3)]
 const RECT_ESTE: Rect2i = Rect2i(16, 34, 20, 14)

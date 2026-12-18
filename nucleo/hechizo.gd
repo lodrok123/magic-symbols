@@ -441,6 +441,10 @@ var _tocados: Dictionary = {}          ## campos que algún glifo ha tocado (par
 ## (como `tierra + barrera`); ᛁ horizontal (`linea_x`) sigue siendo el haz (de púas, con la tierra). Para volver a lo de antes (ᛁ vertical = haz, muro solo con `barrera`): `Hechizo.MURO_POR_GEOMETRIA = false`
 ## (y `Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false` para devolver la barrera y la altura a los kits de la demo).
 static var MURO_POR_GEOMETRIA: bool = true
+## 17/12/2026 (Pablo: «rebote suma una flecha»): cada ᛞ suma +1 casilla de vuelo a lo que viaja (flecha + rebote = tramos de 3; + rebote + rebote = 4). Con
+## `HechizoVivo.REBOTE_RENUEVA_ALCANCE` cada tramo vuela eso entero. Tope: el de la flecha (Sigils, «flecha» → distancia_max tope 6).
+static var REBOTE_SUMA_FLECHA: bool = true
+const TOPE_VUELO_FLECHA: float = 6.0
 ## 8/12/2026 (Pablo: «línea vertical + flecha = el muro nace delante y avanza»): con `true` (de serie) ᛁ vertical + ᛇ es el MISMO muro de `muro_geo` pero que recorre su ruta (`volumen_viaja`, el código de ᛜ + ᛇ), y la ruta de
 ## un muro que viaja se traza desde su cuerpo (no desde la mano). Con `false`, lo de antes: ᛁ vertical + ᛇ era un proyectil largo y sin muro. Para comparar contra lo de antes sin tocar código, se apaga con el argumento `--sin-muro-viaja`.
 static var MURO_VIAJA_CON_FLECHA: bool = not OS.get_cmdline_user_args().has("--sin-muro-viaja")
@@ -502,6 +506,10 @@ static func construir(elemento_rune: RuneData, contadores: Dictionary, calidad_t
 			mod["de"] = "glifo:%s" % nombre
 			lista.append(mod)
 	h._aplicar(lista, "glifo", true)
+	# 17/12/2026 (Pablo, MS: «rebote suma una flecha»): en lo que VUELA, cada glifo de rebote suma el vuelo de una flecha (+1 casilla, dentro del tope de la flecha).
+	if REBOTE_SUMA_FLECHA and h.distancia_max > 0.0 and int(h.glifos.get("rebote", 0)) > 0:
+		h.distancia_max = minf(h.distancia_max + float(int(h.glifos["rebote"])), TOPE_VUELO_FLECHA)
+		h.origen["distancia_max"] = "glifo:rebote"
 	if h.muro_geo:
 		h._intercambiar_ejes_muro_geo()      # 27/11 (experimental: muro por geometría): las ᛁ verticales dan el ancho del muro
 	if not corte.is_empty():

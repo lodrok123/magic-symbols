@@ -1,0 +1,14 @@
+{
+  "puzzles": [
+    {
+      "id": "carballo",
+      "titulo": "La campana del carballo",
+      "nivel": "Bosque 01",
+      "receta": "Sala única · mitad del bosque · cofre legendario · fuego + flecha + rebote",
+      "objetivo": "Conseguir Rebote y probarlo a salvo, antes de la antorcha escondida. La campana se ve desde el cofre. Lo que hay que descubrir es cómo tocarla.",
+      "antes": "El camino acaba en un cofre al pie de un carballo. Entre las raíces cuelga una campana sin cuerda. Un muro corta el tiro directo. Al otro lado del arroyo espera el sendero, con el puente recogido.",
+      "solucion": "El cofre se abre sin llave y entrega Rebote. Detrás queda una losa redonda desde la que se ve una quemadura en el granito. La flecha de fuego pasa sobre el alféizar roto, rebota en la quemadura y toca la campana por detrás del muro. Al primer tañido caen hojas del roble y se tiende el puente para siempre.",
+      "reutilizacion_y_trabajo_pendiente": "Alternativa a la Laxe del Laberinto como entrega del glifo. Sin enemigos ni temporizador. El plano indica los cierres y el puente desplegado. Pulsa Z para ver la ilustración."
+    }
+  ]
+}

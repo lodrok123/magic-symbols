@@ -5,7 +5,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   1 RAMPA   andar → correr tarda T_ANDAR_A_CORRER (0,3 s) y correr → andar T_CORRER_A_ANDAR (0,15 s), sin saltos; el clip (walk/run) y `corre_real` siguen la velocidad real, no la tecla
 ##   2 GIRO    el cuerpo gira a ≤ VEL_GIRO_ANDAR °/s: 45° y 90° se notan (no son un salto) y acaban; 180° es un giro continuo por UN solo lado; el giro mantiene el lado a ~180°
 ##   3 CABEZA  la cabeza se adelanta al cuerpo (hacia donde va a girar, con tope ±CABEZA_MAX), el HUESO de la cabeza gira de verdad en ese sentido y vuelve al centro
-##   4 ROCAS   un tronco bajo (troncos_apilados, 12,33) no bloquea y se sube encima; el tronco del puzle (22,24) sigue bloqueando
+##   4 ROCAS   un tronco bajo (troncos_apilados, 12,45) no bloquea y se sube encima; el tronco del puzle (22,36) sigue bloqueando
 ##   5 APUNTAR la dirección lógica (`_mirada`, la del lanzamiento) es la del rumbo al instante; la voltereta sigue girando de golpe
 
 const RUTA_B02: String = "res://escenas/PruebaBosque02.tscn"
@@ -23,8 +23,10 @@ func _escenario() -> void:
 		return
 	jugador.set_process(false)
 	await _rampa()
+	Jugador3D.MARCHA_VUELTAS = false      # 15/12: 2 y 3 miden el giro suave del cuerpo (`girar_hacia`); con clips de marcha la media vuelta la lleva el clip (medir_marcha_clips.gd)
 	await _giros()
 	await _cabeza()
+	Jugador3D.MARCHA_VUELTAS = true
 	await _rocas()
 	await _apuntar()
 	_teclas(false, false, false, false, false)
@@ -127,8 +129,8 @@ func _rampa() -> void:
 			f95 = i + 1
 			break
 	_ok("1 correr: la 1.ª velocidad tras pulsar no salta a tope (%.2f u/s; antes ~2,0 con la aceleración del suelo)" % float(vel[0]), float(vel[0]) < va + 0.3, "andar %.2f" % va)
-	_ok("1 correr: la rampa sube sin saltos (máx +%.2f u/s por fotograma) y sin bajar" % salto_max, salto_max < 0.2 and monotona)
-	_ok("1 correr: llega al 95 %% de la velocidad de correr en %d fotogramas (%.2f s; meta %.2f s)" % [f95, float(f95) * DT, Jugador3D.T_ANDAR_A_CORRER], f95 >= 8 and f95 <= 12)
+	_ok("1 correr: la rampa sube sin saltos (máx +%.2f u/s por fotograma) y sin bajar" % salto_max, salto_max < (vc - va) * DT / Jugador3D.T_ANDAR_A_CORRER * 1.3 and monotona)   # 15/12: el tope sale de la rampa (antes 0,2 fijo, que era esto mismo con andar a 1,6)
+	_ok("1 correr: llega al 95 %% de la velocidad de correr en %d fotogramas (%.2f s; meta %.2f s)" % [f95, float(f95) * DT, Jugador3D.T_ANDAR_A_CORRER], absf(float(f95) * DT - Jugador3D.T_ANDAR_A_CORRER) <= 0.075)      # 15/12: alrededor de la meta (antes 8–12 fotogramas fijos, que era 0,3 s)
 	_ok("1 correr: acaba en %.2f u/s (correr = %.2f)" % [float(vel[19]), vc], absf(float(vel[19]) - vc) < 0.05)
 	_ok("1 corre_real pasa a true a los %d fotogramas (no con la tecla: ≥ 4) y el clip run a los %d" % [f_entra, clip_run], f_entra >= 4 and f_entra <= 9 and clip_run >= 4 and clip_run <= 10, "")
 	# suelta correr (sigue andando)
@@ -150,7 +152,7 @@ func _rampa() -> void:
 		if float(vel2[i]) <= va + 0.05:
 			f_andar = i + 1
 			break
-	_ok("1 soltar correr: vuelve a la velocidad de andar en %d fotogramas (%.2f s; meta %.2f s)" % [f_andar, float(f_andar) * DT, Jugador3D.T_CORRER_A_ANDAR], f_andar >= 3 and f_andar <= 7)
+	_ok("1 soltar correr: vuelve a la velocidad de andar en %d fotogramas (%.2f s; meta %.2f s)" % [f_andar, float(f_andar) * DT, Jugador3D.T_CORRER_A_ANDAR], absf(float(f_andar) * DT - Jugador3D.T_CORRER_A_ANDAR) <= 0.075)      # 15/12: alrededor de la meta (antes 3–7 fotogramas fijos, que era 0,15 s)
 	_ok("1 soltar correr: corre_real pasa a false a los %d fotogramas y el clip walk a los %d (no a la vez que la tecla: ≥ 2)" % [f_sale, clip_walk], f_sale >= 2 and f_sale <= 6 and clip_walk >= 2 and clip_walk <= 7)
 	# los pasos siguen a la velocidad real: distancia entre pasos andar/correr según corre_real
 	jugador._dist_paso = 0.0
@@ -394,11 +396,12 @@ func _cruzar_x(desde: float, hasta: float, z: float, celda: Vector2i) -> Diction
 
 
 func _rocas() -> void:
-	# --- el tronco bajo (troncos_apilados, 0,45 u) en (12,33): no bloquea la casilla, y se sube encima ---
-	var c_bajo := Vector2i(12, 33)
+	# 13/11: el Bosque_02 creció 12 filas al norte (sendero de Monte Sumicio): todas las casillas de esta sección van +12 en y.
+	# --- el tronco bajo (troncos_apilados, 0,45 u) en (12,45): no bloquea la casilla, y se sube encima ---
+	var c_bajo := Vector2i(12, 45)
 	var lista: Variant = Terreno3D.realces.get(c_bajo)
 	_ok("4 hay realces (piedras y troncos bajos) en el terreno: %d casillas" % Terreno3D.realces.size(), Terreno3D.realces.size() > 0)
-	_ok("4 la casilla del tronco bajo (12,33) no está bloqueada", not Terreno3D.bloqueada(c_bajo))
+	_ok("4 la casilla del tronco bajo (12,45) no está bloqueada", not Terreno3D.bloqueada(c_bajo))
 	_ok("4 …y no es parcial (no queda ningún cuerpo ahí)", not Terreno3D.es_parcial(c_bajo))
 	if lista != null:
 		var reg: Vector4 = (lista as Array)[0]
@@ -408,19 +411,19 @@ func _rocas() -> void:
 		await avanzar(1)
 		_ok("4 y al bajar vuelve al suelo (y %.3f / suelo %.3f)" % [jugador.position.y, float(r["y_base"])], absf(jugador.position.y - float(r["y_base"])) < 0.01)
 	else:
-		_ok("4 hay un realce en la casilla del tronco bajo (12,33)", false)
+		_ok("4 hay un realce en la casilla del tronco bajo (12,45)", false)
 	# --- las piedras (decorado que ya no bloquea): se sube también ---
-	var c_pie := Vector2i(31, 7)
+	var c_pie := Vector2i(31, 19)
 	var l2: Variant = Terreno3D.realces.get(c_pie)
 	if l2 != null:
 		var reg2: Vector4 = (l2 as Array)[0]
 		var r2: Dictionary = await _cruzar_x(reg2.x - 1.0, reg2.x + 1.0, reg2.y, c_pie)
-		_ok("4 las piedras (31,7): se cruzan (x final %.2f) y se sube encima (+%.2f u)" % [float(r2["x_final"]), float(r2["y_max"]) - float(r2["y_base"])], float(r2["x_final"]) >= reg2.x + 0.95 and float(r2["y_max"]) - float(r2["y_base"]) >= 0.08)
-	# --- el tronco del puzle (22,24) sigue cerrando el pasillo ---
-	var c_tronco := Vector2i(22, 24)
-	_ok("4 el tronco del puzle (22,24) sigue bloqueando su casilla", Terreno3D.bloqueada(c_tronco))
+		_ok("4 las piedras (31,19): se cruzan (x final %.2f) y se sube encima (+%.2f u)" % [float(r2["x_final"]), float(r2["y_max"]) - float(r2["y_base"])], float(r2["x_final"]) >= reg2.x + 0.95 and float(r2["y_max"]) - float(r2["y_base"]) >= 0.08)
+	# --- el tronco del puzle (22,36) sigue cerrando el pasillo ---
+	var c_tronco := Vector2i(22, 36)
+	_ok("4 el tronco del puzle (22,36) sigue bloqueando su casilla", Terreno3D.bloqueada(c_tronco))
 	var centro: Vector3 = Terreno3D.centro_de(c_tronco, 0.0)
-	var r3: Dictionary = await _cruzar_x(centro.x - 3.0, centro.x + 2.0, centro.z, Vector2i(21, 24))
+	var r3: Dictionary = await _cruzar_x(centro.x - 3.0, centro.x + 2.0, centro.z, Vector2i(21, 36))
 	_ok("4 el tronco del puzle: no se atraviesa (se para en x %.2f, antes del centro %.2f; hizo falta %.2f)" % [float(r3["x_final"]), centro.x, float(r3["bloqueada_en"])], float(r3["bloqueada_en"]) < centro.x and float(r3["x_final"]) < centro.x)
 	_ok("4 …ni se sube encima (y máx +%.2f)" % (float(r3["y_max"]) - float(r3["y_base"])), float(r3["y_max"]) - float(r3["y_base"]) < 0.05)
 	# el umbral

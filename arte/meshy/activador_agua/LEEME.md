@@ -141,3 +141,30 @@ Blender 5.2, sin interfaz:
     blender --background --factory-startup --python scripts/preparar.py -- [<carpeta de renders>]
 
 `scripts/listar_islas.py` lista las islas de cada pieza (para saber qué va aparte).
+
+## Pasador y clepsidra de la lógica (16/12/2026)
+
+Pablo los generó con los prompts de `../PROMPTS_CONEXIONES.md` §8 (zip «Key_to_Lost_Time»; en `originales/` como `logica.fbx`,
+`logica_color.png`, `logica_normal.png`). `scripts/preparar_logica.py` los separa, los mide y AÑADE `pasador` y `clepsidra` a
+`piezas/medidas.json` sin tocar lo demás (si se vuelve a ejecutar `preparar.py`, ejecutar esto después):
+
+| Pieza | Qué se cambió | En el juego |
+|---|---|---|
+| `pasador` | Origen en el centro de su caja; la anilla mira a la cámara. | Memoria: encima del cerrojo, 0,42 u; cae 0,3 u con el «clac». |
+| `clepsidra` (+ nodo `vidrio`) | Girada 90° para que la placa del soporte quede detrás; origen en la cara trasera de la placa, a la altura del centro del vidrio. Medidos el vidrio (centro, alto, radio) y el cuello. | Reloj de una entrada que no es agua: 0,6 u, junto al cerrojo. El vidrio es transparente y la arena la dibuja el juego dentro (dos conos del radio del vidrio). |
+
+Sin estos GLB vuelven las piezas simples. Se ven en `tools\probar_logica_demo.cmd` (salas 3 y 4).
+
+    blender --background --factory-startup --python scripts/preparar_logica.py -- [<carpeta de renders>]
+
+El mismo día llegaron versiones nuevas del cerrojo, el cuenco, la polea y los surcos (`mecanismos_v2`, `acueducto_v2` en `originales/`).
+Pablo (16/12): «Solo el puente». `scripts/preparar_puente_v2.py` saca el puente de `acueducto_v2`, le quita el canal de abajo (por
+debajo pasan los rectos de la otra conexión, como con el del 7/12), lo endereza, lo mide igual que `preparar.py` y sustituye
+`piezas/surco_puente.glb` y su entrada de `medidas.json`; después se ejecuta `medir_agua.py` para su rejilla. El nuevo es tan ancho como
+el surco y, escalado a su canal, quedaba en un bulto: `aumento` 1,6 en `medidas.json` (lo aplica `AcueductoMeshy.k_puente`, escala
+uniforme) lo deja del tamaño del de antes, con el canal algo más ancho que el recto. Antes y después:
+`docs/capturas/puente_v2_2026-12-16/antes_despues.jpg`. El cerrojo, el cuenco, la polea y los demás surcos siguen siendo los del 7/12.
+
+    blender --background --factory-startup --python scripts/preparar_puente_v2.py -- [<carpeta de renders>]
+    blender --background --factory-startup --python scripts/medir_agua.py
+

@@ -1,0 +1,25 @@
+; catalogo lg_no
+; titulo NO: apaga el brasero
+; tipo paso
+; necesita agua+flecha
+; bioma ruinas
+; validacion pendiente
+; solo_mano si
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 16/12 · sala de muestra de la pieza `logica` (fase 1, docs/PRINCIPIOS_PUZLES_2026-12-16.md): el brasero encendido llena el surco que tiene echado el cerrojo; apagado, el cerrojo se suelta con un «clac». Si se vuelve a encender, la reja se cierra.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua br desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_equivocado: golpe fuego br desde 1:2 | nunca rj abierta | durante 3
+#R#
+T..
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza br brasero 0 1 $MODELO encendido=si
+; pieza lg logica 1 0 modo=no entradas=br.encendido
+; puzle abre cuando=lg.activado hace=rj.abrir
+; puzle cierra cuando=lg.desactivado hace=rj.cerrar

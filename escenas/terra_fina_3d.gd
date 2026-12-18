@@ -9,20 +9,12 @@ extends Node
 ## espera un fotograma (`call_deferred`) y entonces el mundo ya está montado, con el Jugador3D puesto. Si algún día PruebaTest2
 ## aprende `reglas = "terra_fina"`, basta con llamar a `iniciar(self)` desde allí; este archivo no cambia.
 ##
-## EL NIVEL (docs/PLAN_ARREGLOS.md / presentación de Terra Fina):
-##   · TRES ALTURAS (el mapa las declara con `; altura x0 y0 x1 y1 niveles`; aquí se fijan con Terreno3D.fijar_altura y se dibujan):
-##     PIES (nivel 0, sur), PELVIS (nivel 1, el cruce de caminos y la aldea) y PECHO (nivel 2, al norte). Se sube SALTANDO un nivel.
-##     Jugador3D solo sube 1 nivel (MAX_NIVELES_SUBIBLES); aquí se pone `tope_niveles_nivel = 2` y se suelta al salir del nivel.
-##   · PIES: práctica. Un brasero (T) y un muñeco (D); río con puente (b); un seto seco (z) que cierra el paso: se QUEMA con fuego
-##     y es la única subida a la pelvis (el resto de la fila 18 es muro).
-##   · PELVIS: aldea de casas-cueva (H, las pone este archivo) y el cruce de caminos. Un hueco en el muro de la fila 8 sube al pecho.
-##   · PECHO: dos GATOPEDROS (C): huyen al detectarte y caen con 2 flechas de fuego. La SALIDA `E` está sellada hasta que caigan los dos.
-##   · Detrás, al norte, el TITÁN (Titan3D) sentado sobre la meseta del pecho.
-##
-## Letras propias del nivel (PruebaTest2 las ignora, así que no hay que tocar su archivo): H = casa-cueva, C = gatopedro.
-
-const FILA_PIES_TITAN: float = 1.5          ## fila del mapa donde acaban los pies del titán (z = fila × S)
-const PIES_LOCAL_Z: float = 26.0            ## hasta dónde llegan los pies en el eje Z propio del Titan3D (medido: ≈ +26)
+## Ribera, cruce y ciudad alta. HH ocupa dos casillas, C marca un gatopedro.
+const Pueblo = preload("res://escenas/pueblo_modular.gd")
+var pueblo: Pueblo
+const Ladera := preload("res://escenas/ladera_terra_fina.gd")
+var relieve: Ladera
+var _alto_anterior := 0.0
 const NIVEL_MAPA: String = "TerraFina"       ## el .txt de mapas/ del que se leen las alturas
 const COLOR_ROCA_S: Color = Color(0.52, 0.48, 0.40)    ## cara sur de una terraza (la que ve la cámara)
 const COLOR_ROCA_LADO: Color = Color(0.44, 0.41, 0.35)
@@ -32,26 +24,28 @@ const COLOR_TOPE: Dictionary = {".": Color(0.36, 0.58, 0.30), ",": Color(0.47, 0
 ## (BordePiedras3D, en la maqueta) lleva el shader del suelo. false = color por vértice como antes. Se lee al montar (no cambia en caliente);
 ## también lo lee `PruebaTest2._vigilar_alturas` para el material del labio.
 static var terrazas_shader_suelo: bool = true
-const SEMILLA_TITAN: int = 7
 const COLOR_SUELO: Color = Color(0.36, 0.52, 0.26)
 const COLOR_CASA: Color = Color(0.46, 0.40, 0.30)
 const COLOR_MUSGO: Color = Color(0.34, 0.46, 0.22)
-const COLOR_PUERTA: Color = Color(0.12, 0.09, 0.07)
 ## Las tareas del nivel son los objetivos de una misión del diario (Fase 14.3): 0 los gatopedros (con cuenta), 1 la salida.
 const MISION: String = "terra_fina"
+## 11/12/2026 (ruta de la demo, Pablo: «Nueva partida» empieza aquí): el túnel de la salida lleva a la Cueva de Terra Fina, y se vuelve por su boca a `desde_cueva`
+## (una casilla al oeste de la salida). Abierta una vez, queda abierta (flag) aunque los gatopedros vuelvan a soñar al recargar el nivel.
+const DESTINO_SALIDA: String = "Cueva_Terrafina:inicio"
+const ENTRADA_VUELTA: String = "desde_cueva"
+const F_SALIDA_ABIERTA: String = "terrafina.pueblo.salida_abierta"
 const TEXTO_INICIO: String = "TERRA FINA  ·  WASD mover · rueda del ratón: alejar la cámara · F1: dibuja el fuego"
 ## Avisos de la enseñanza: (fila máxima del mapa donde se dicen, texto). Se dicen una vez, de sur a norte.
 const AVISOS: Array = [
 	[27, "Prueba el fuego en el brasero: dibuja la llama y lánzala."],
 	[22, "Cruza el puente. El seto seco del otro lado arde: quémalo para pasar."],
-	[17, "La aldea vive a los pies del titán. Sigue el camino de tierra."],
+	[17, "Sube por las escaleras de piedra hasta el templo."],
 	[8, "Un gatopedro. Se asusta si te ve: dos flechas de fuego y no vuelve a soñar."],
 ]
 
 var m: Variant = null                        ## la maqueta (PruebaTest2). Sin tipo: se le llama a métodos suyos
 var _jug: Jugador3D = null
 var _niveles_max: int = 0                   ## la terraza más alta del mapa
-var _titan: Titan3D = null
 var _celdas_c: Array[Vector2i] = []          ## dónde nace cada gatopedro
 var _salida_c: Vector2i = Vector2i(-1, -1)
 var _sello: MeshInstance3D = null
@@ -83,6 +77,9 @@ func iniciar(mundo: Variant) -> void:
 	for n in (m as Node).get_children():
 		if n is Jugador3D:
 			_jug = n
+	pueblo = Pueblo.plano(NIVEL_MAPA)
+	_alto_anterior = Terreno3D.ALTO_NIVEL
+	Terreno3D.ALTO_NIVEL = 2.8
 	var mapa: PackedStringArray = m.get("_mapa")
 	var s: float = float(m.get("S"))
 	var alto: float = float(m.get("ALTO"))
@@ -94,21 +91,25 @@ func iniciar(mundo: Variant) -> void:
 				Terreno3D.fijar_altura(Vector2i(x, y), int(r[4]))
 		_niveles_max = maxi(_niveles_max, int(r[4]))
 	Jugador3D.tope_niveles_nivel = _niveles_max
+	Jugador3D.sube_saltando_nivel = false
 	for y in range(mapa.size()):
 		for x in range(mapa[y].length()):
 			var c := Vector2i(x, y)
 			match mapa[y][x]:
-				"H":
-					_poner_casa_cueva(c, s, alto)
 				"C":
 					_celdas_c.append(c)
 				"E":
 					_salida_c = c
+	relieve = Ladera.new()
+	relieve.preparar(s, mapa, pueblo.subidas)
+	relieve.caminos()
+	Terreno3D.perfil_relieve = relieve.altura
 	_esperados = _celdas_c.size()
 	_montar_escenario(mapa, s, alto)
 	_montar_terrazas(mapa, s)
 	_montar_sello_salida(s, alto)
 	_subir_piezas_de_la_salida(s)
+	_montar_viaje()
 	for c in _celdas_c:
 		_poner_gatopedro(c, alto)
 	Estado.i().enemigo_muerto.connect(_on_muerte)
@@ -125,25 +126,29 @@ func iniciar(mundo: Variant) -> void:
 
 
 func _exit_tree() -> void:
+	if relieve != null and Terreno3D.perfil_relieve == relieve.altura:
+		Terreno3D.perfil_relieve = Callable()
+	if _alto_anterior > 0.0 and is_equal_approx(Terreno3D.ALTO_NIVEL, 2.8):
+		Terreno3D.ALTO_NIVEL = _alto_anterior
 	# Estado es estático: si no se suelta, la función sobrevive a la escena (la prueba lo cazó con un cierre corrupto).
 	if Estado.i().enemigo_muerto.is_connected(_on_muerte):
 		Estado.i().enemigo_muerto.disconnect(_on_muerte)
 	Jugador3D.tope_niveles_nivel = 0            # estático: si no se suelta, el siguiente nivel heredaría el tope de 2
+	Jugador3D.sube_saltando_nivel = false
 
 
-## --- El escenario: el titán detrás, el suelo bajo él y montes a los lados para que al girar la cámara no se vea el vacío ---
 
 func _montar_escenario(mapa: PackedStringArray, s: float, alto: float) -> void:
 	# El mapa en memoria es un CUADRADO relleno con " " (HorneadorNivel.leer_mapa): el tamaño real lo da la maqueta (`_ancho` × `_alto`).
 	var ancho: float = float(m.get("_ancho")) * s
 	var largo: float = float(m.get("_alto")) * s
-	var y_meseta: float = Terreno3D.alto_suelo + float(_niveles_max) * Terreno3D.ALTO_NIVEL     # la terraza alta: donde se sienta el titán
+	var y_meseta: float = Terreno3D.alto_suelo + float(_niveles_max) * Terreno3D.ALTO_NIVEL
 	var raiz := Node3D.new()
 	raiz.name = "EscenarioTerraFina"
 	(m as Node).add_child(raiz)
 	# Suelo detrás (norte) y a los lados: tres losas finas con la cara de arriba a la altura del suelo del mapa.
 	for r in [
-		[Vector3(ancho * 0.5, y_meseta - 0.3, -90.0), Vector3(ancho + 240.0, 0.6, 180.0)],     # norte, bajo el titán (a la altura de la meseta)
+		[Vector3(ancho * 0.5, y_meseta - 0.3, -90.0), Vector3(ancho + 240.0, 0.6, 180.0)],     # norte, tras el templo (a la altura de la meseta)
 		[Vector3(-60.0, alto - 0.3, largo * 0.5), Vector3(120.0, 0.6, largo)],                  # oeste
 		[Vector3(ancho + 60.0, alto - 0.3, largo * 0.5), Vector3(120.0, 0.6, largo)],           # este
 		[Vector3(ancho * 0.5, alto - 0.3, largo + 60.0), Vector3(ancho + 240.0, 0.6, 120.0)],   # sur
@@ -155,54 +160,22 @@ func _montar_escenario(mapa: PackedStringArray, s: float, alto: float) -> void:
 		losa.material_override = _mat(COLOR_SUELO)
 		losa.position = r[0]
 		raiz.add_child(losa)
-	# El titán, sentado mirando al sur. Sus pies acaban en FILA_PIES_TITAN; el centro, a la mitad del ancho del mapa.
-	_titan = Titan3D.new()
-	_titan.name = "Titan"
-	_titan.semilla = SEMILLA_TITAN
-	_titan.position = Vector3(ancho * 0.5, y_meseta, FILA_PIES_TITAN * s - PIES_LOCAL_Z)
-	raiz.add_child(_titan)
-	# Montes a los lados (los mismos blobs de roca-musgo del titán): tapan el borde de la losa al girar la cámara.
+	pueblo.repisas = relieve.repisas
+	pueblo.montar(m, raiz, mapa, s, alto)
+	pueblo.orillas_senda(raiz, s, relieve)
+	for i in range(-3, 4):
+		var monte := MeshInstance3D.new()
+		monte.mesh = Titan3D.malla_blob(Vector3(12, 9 + absi(i) + 3 * sin(i * 5.0), 11), 80 + i, 0.18, 18, COLOR_MUSGO, COLOR_CASA)
+		monte.material_override = _mat_vertices()
+		monte.position = Vector3(ancho * 0.5 + i * 12, y_meseta, -14)
+		raiz.add_child(monte)
 	for k in range(5):
 		for lado in [-1.0, 1.0]:
 			var mi := MeshInstance3D.new()
 			mi.mesh = Titan3D.malla_blob(Vector3(14.0, 9.0, 12.0), 100 + k * 2 + (1 if lado > 0.0 else 0), 0.25, 24, COLOR_MUSGO, COLOR_MUSGO.darkened(0.2))
 			mi.material_override = _mat_vertices()
-			mi.position = Vector3(ancho * 0.5 + lado * (ancho * 0.5 + 16.0), alto + 2.0, 6.0 + float(k) * (largo - 12.0) / 4.0)
+			mi.position = Vector3(ancho * 0.5 + lado * (ancho * 0.5 + 16.0), alto + 2.0 + (4 - k) * 2.5, 6.0 + float(k) * (largo - 12.0) / 4.0)
 			raiz.add_child(mi)
-
-
-## Casa-cueva: un montículo de roca-musgo medio enterrado con la boca oscura hacia el sur (hacia la cámara). Bloquea su casilla.
-func _poner_casa_cueva(c: Vector2i, s: float, _alto: float) -> void:
-	(m.get("_bloqueadas") as Dictionary)[c] = true
-	var centro: Vector3 = m.call("_centro_celda", c, Terreno3D.y_pies(c))      # a la altura de su terraza
-	var casa := Node3D.new()
-	casa.name = "casa_cueva_%d_%d" % [c.x, c.y]
-	casa.position = centro
-	var monte := MeshInstance3D.new()
-	var esfera := SphereMesh.new()
-	esfera.radius = s * 0.62
-	esfera.height = s * 1.24
-	monte.mesh = esfera
-	monte.scale = Vector3(1.0, 0.85, 0.95)
-	monte.position.y = 0.0
-	monte.material_override = _mat(COLOR_CASA)
-	casa.add_child(monte)
-	var hierba := MeshInstance3D.new()
-	var tapa := SphereMesh.new()
-	tapa.radius = s * 0.5
-	tapa.height = s * 0.5
-	hierba.mesh = tapa
-	hierba.position = Vector3(0.0, s * 0.42, -0.05 * s)
-	hierba.material_override = _mat(COLOR_MUSGO)
-	casa.add_child(hierba)
-	var boca := MeshInstance3D.new()
-	var caja := BoxMesh.new()
-	caja.size = Vector3(s * 0.42, s * 0.5, 0.12)
-	boca.mesh = caja
-	boca.position = Vector3(0.0, s * 0.13, s * 0.56)
-	boca.material_override = _mat(COLOR_PUERTA)
-	casa.add_child(boca)
-	(m as Node).add_child(casa)
 
 
 ## --- Las terrazas ---
@@ -301,9 +274,12 @@ func _montar_terrazas(mapa: PackedStringArray, s: float, redondear: bool = false
 				continue          # el muro lo dibujan las cadenas, abajo
 			for d in dirs:
 				var vec: Vector2i = c + (d[0] as Vector2i)
-				if vec.x < 0 or vec.y < 0 or vec.x >= ancho or vec.y >= alto_m or String(mapa[vec.y][vec.x]) == "#":
-					continue          # el borde y los muros del mapa ya se ven por sí solos
-				var nv: int = Terreno3D.altura_en(vec)
+				# 11/12/2026: antes se saltaban el borde del mapa y los muros `#` («ya se ven por sí solos»), pero los `#` están a nivel 0: quedaban
+				# 94 caras sin pared (de 1 a 2 u de hueco entre +1, el muro y +2) y la salida (18,4), a +2 en el borde, sin cara sur ni este.
+				# Ahora la cara baja hasta el nivel de la vecina; fuera del mapa, hasta el suelo.
+				var nv: int = 0
+				if vec.x >= 0 and vec.y >= 0 and vec.x < ancho and vec.y < alto_m:
+					nv = Terreno3D.altura_en(vec)
 				if nv >= n:
 					continue
 				var y_bajo: float = Terreno3D.alto_suelo + float(nv) * Terreno3D.ALTO_NIVEL
@@ -364,6 +340,8 @@ func _montar_terrazas(mapa: PackedStringArray, s: float, redondear: bool = false
 		mi.material_override = _mat_vertices()
 	mi.set_meta("con_shader_suelo", con_shader)
 	(m as Node).add_child(mi)
+	if relieve != null and con_shader:
+		relieve.pintar(mi.mesh, m)
 
 
 ## Color de la tapa de una casilla elevada (según su letra, con una variación suave por casilla).
@@ -420,7 +398,21 @@ static func _tri_n(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vecto
 
 
 ## Un cuadrilátero a, b, c, d (en sentido horario visto desde la normal) con su normal y color.
-static func _cuad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
+func _cuad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
+	if relieve != null:
+		var filas := Ladera.DIV if n == Vector3.UP else 1
+		for i in Ladera.DIV:
+			for j in filas:
+				for uv in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
+					var u: float = (i + uv.x) / Ladera.DIV
+					var v: float = (j + uv.y) / filas
+					var vert := a.lerp(b, u).lerp(d.lerp(c, u), v)
+					if vert.y > Terreno3D.alto_suelo + 0.01:
+						vert.y += relieve.altura(vert)
+					st.set_color(col)
+					st.set_normal(Terreno3D.normal_relieve_en(vert) if n == Vector3.UP else n)
+					st.add_vertex(vert)
+		return
 	for p in [a, b, c, a, c, d]:
 		st.set_color(col)
 		st.set_normal(n)
@@ -438,8 +430,42 @@ func _subir_piezas_de_la_salida(s: float) -> void:
 	var centro: Vector3 = m.call("_centro_celda", _salida_c, 0.0)
 	for h in (m.get("_props") as Node).get_children():
 		var n3 := h as Node3D
-		if n3 != null and n3 != _sello and absf(n3.position.x - centro.x) < s * 0.6 and absf(n3.position.z - centro.z) < s * 0.6:
+		if n3 == null or n3 == _sello:
+			continue
+		if n3 is MultiMeshInstance3D:
+			_subir_instancias(n3 as MultiMeshInstance3D, centro, s, dy)     # 11/12: el portal llega agrupado en un lote (lote_portal_salida_*)
+		elif absf(n3.position.x - centro.x) < s * 0.6 and absf(n3.position.z - centro.z) < s * 0.6:
 			n3.position.y += dy
+	# 11/12: las partículas y la luz del portal cuelgan de «Efectos», no de _props: se quedaban a ras del suelo, bajo la tapa de la terraza.
+	var efectos: Node = (m as Node).get_node_or_null("Efectos")
+	if efectos != null:
+		_subir_efectos(efectos, centro, s, dy, Terreno3D.y_pies(_salida_c))
+
+
+## Baja por el árbol de «Efectos» (hay contenedores en el origen) y sube el primer nodo 3D de cada rama que esté en la casilla y bajo la tapa.
+static func _subir_efectos(n: Node, centro: Vector3, s: float, dy: float, y_tapa: float) -> void:
+	for h in n.get_children():
+		var e3 := h as Node3D
+		if e3 != null and absf(e3.global_position.x - centro.x) < s * 0.6 and absf(e3.global_position.z - centro.z) < s * 0.6 \
+				and e3.global_position.y < y_tapa:
+			e3.global_position.y += dy
+		else:
+			_subir_efectos(h, centro, s, dy, y_tapa)
+
+
+## Sube las instancias de un lote cuyo centro cae en la casilla de la salida (las del resto del lote no se tocan).
+static func _subir_instancias(mmi: MultiMeshInstance3D, centro: Vector3, s: float, dy: float) -> void:
+	var mm: MultiMesh = mmi.multimesh
+	if mm == null:
+		return
+	var inv: Transform3D = mmi.global_transform.affine_inverse()
+	var sube_local: Vector3 = inv.basis * Vector3(0.0, dy, 0.0)
+	for i in range(mm.instance_count):
+		var t: Transform3D = mm.get_instance_transform(i)
+		var g: Vector3 = mmi.global_transform * t.origin
+		if absf(g.x - centro.x) < s * 0.6 and absf(g.z - centro.z) < s * 0.6:
+			t.origin += sube_local
+			mm.set_instance_transform(i, t)
 
 
 ## --- Gatopedros y salida ---
@@ -448,7 +474,7 @@ func _poner_gatopedro(c: Vector2i, _alto: float) -> void:
 	if _jug == null:
 		push_warning("TerraFina3D: no hay Jugador3D; los gatopedros no pueden vigilar a nadie")
 		return
-	var pos: Vector3 = m.call("_pos_marca", c, Terreno3D.y_pies(c))
+	var pos: Vector3 = m.call("_pos_marca", c, Terreno3D.y_superficie(Terreno3D.centro_de(c)))
 	var g: Gatopedro3D = Gatopedro3D.invocar(m, _jug, _jug.lanz, pos)
 	if g != null:
 		_gatopedros.append(g)
@@ -494,10 +520,29 @@ func _texto_gatopedros() -> String:
 	return "Derrotar a los gatopedros (%d/%d)" % [_caidos, _esperados]
 
 
-func _abrir_salida() -> void:
+## 11/12 (ruta de la demo): la salida que viaja a la cueva (se pisa; nace desarmada, así que llegar al lado no te devuelve) y la entrada de vuelta. Si el túnel ya se
+## abrió en otra visita, se abre en silencio.
+func _montar_viaje() -> void:
+	if _salida_c.x < 0:
+		return
+	var en := SalidaNivel3D.EntradaNivel3D.new()
+	en.name = ENTRADA_VUELTA
+	en.preparar(_salida_c + Vector2i(-1, 0), ENTRADA_VUELTA, "o")
+	(m as Node).add_child(en)
+	var sa := SalidaNivel3D.new()
+	sa.name = "salida_cueva"
+	sa.preparar([_salida_c], DESTINO_SALIDA, SalidaNivel3D.MODO_PISAR, false, m as Node)
+	(m as Node).add_child(sa)
+	if Flags.i().tiene(F_SALIDA_ABIERTA) and not _salida_abierta:
+		_abrir_salida(false)
+
+
+func _abrir_salida(avisar: bool = true) -> void:
 	_salida_abierta = true
+	Flags.i().poner(F_SALIDA_ABIERTA)
 	m.call("_liberar", _salida_c)
-	_decir("Los gatopedros ya no sueñan por nadie: el túnel está libre.", 6.0)
+	if avisar:
+		_decir("Los gatopedros ya no sueñan por nadie: el túnel está libre.", 6.0)
 	if _sello != null:
 		var tw := create_tween()
 		tw.tween_property(_sello, "scale:y", 0.01, 0.8)
@@ -521,7 +566,7 @@ func _process(delta: float) -> void:
 		_terminado = true
 		Mundo3D.avisar_logro("nivel_completado", pj.position + Vector3.UP, pj)      # fin del nivel (una vez: `_terminado`); la celebracion la pone Logros3D
 		Misiones.i().objetivo_hecho(MISION, 1)
-		_decir("¡Terra Fina completada en %d s! Por el túnel se llega al bosque." % int(_t), 8.0)
+		_decir("¡Terra Fina completada en %d s! El túnel baja a la cueva." % int(_t), 8.0)
 	if _t_aviso <= 0.0 and _aviso != null:
 		_aviso.text = ""
 	_hud.text = "TERRA FINA  ·  %d s  ·  gatopedros %d/%d  ·  salida %s" % [int(_t), _caidos, _esperados, "LIBRE" if _salida_abierta else "sellada"]

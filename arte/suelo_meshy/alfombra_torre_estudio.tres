@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://arte/suelo_meshy/alfombra_torre_sumicio.gdshader" id="1"]
+
+[resource]
+resource_name = "Alfombra estudio"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/fondo = Color(0.250, 0.290, 0.420, 1)
+shader_parameter/cenefa = Color(0.680, 0.590, 0.430, 1)
+shader_parameter/dibujo = Color(0.800, 0.750, 0.620, 1)

@@ -25,6 +25,7 @@ const FORMAS: Dictionary = {
 	"orbita": ["Orbes", "m", true],
 	"colocado": ["Muro", "m", false],
 	"area": ["Esfera", "f", false],
+	"toque": ["Toque", "m", false],               # 12/12: fuego o agua solos (toque básico, 7/12): actúan en la casilla de delante, no son una esfera
 }
 
 const ELEMENTOS: Dictionary = {"fuego": "fuego", "agua": "agua", "tierra": "tierra", "viento": "viento", "rayo": "rayo", "hielo": "hielo",
@@ -45,6 +46,10 @@ static func automatico(h: Hechizo) -> String:
 ## La forma, con el perfil de la previsión del casteo; el suelo se parte en trampa o plataforma, y la protección colocada (un bloque) es «colocado».
 static func forma_de(h: Hechizo) -> String:
 	var p: String = PrevisionCasteo3D.perfil(h)
+	if h.glifos.is_empty() and Hechizo.es_toque_de(h.elemento, 0):
+		return "toque"
+	if h.muro_geo and not h.viaja and (p == "area" or p == "colocado"):
+		return "colocado"                        # 12/12: ᛁ leída como muro con fuego daba «Esfera de fuego»; es un muro
 	if p == "suelo":
 		return "plataforma" if h.es_plataforma_tierra() or h.elemento == "tierra" or h.elemento == "hielo" else "trampa"
 	if p == "colocado" and h.solidez <= 0.0:
@@ -56,18 +61,41 @@ static func forma_de(h: Hechizo) -> String:
 
 
 ## El rasgo, concordado. "" si no hay ninguno.
+## 12/12 (Pablo: «un sistema que nombre automáticamente los hechizos»): antes era UN rasgo y ni rebote ni buscar ni el haz largo salían; en la demo, 71 recetas de fuego daban
+## 7 nombres. Ahora son hasta dos: un ADJETIVO (`adjetivo_de`: doble, larga, ancha, en línea, grande) y una ACCIÓN (`accion_de`: que vuelve, que busca, que rebota, que pulsa).
 static func rasgo_de(h: Hechizo, genero: String, plural: bool, forma: String = "") -> String:
+	return ("%s %s" % [adjetivo_de(h, genero, plural, forma), accion_de(h, plural, forma)]).strip_edges()
+
+
+## El adjetivo: el primero que se cumpla de copias, alcance, ancho, línea en el suelo y tamaño.
+static func adjetivo_de(h: Hechizo, genero: String, plural: bool, forma: String = "") -> String:
+	var largo: String = ("largas" if plural else "larga") if genero == "f" else ("largos" if plural else "largo")
 	if h.copias > 1 and forma != "orbita":
-		var r: String = "doble" if h.copias == 2 else "triple"
-		return r + ("s" if plural else "")
-	if h.retorna and forma != "orbita":
-		return "que vuelven" if plural else "que vuelve"
-	if h.resuena > 0.0:
-		return "que pulsan" if plural else "que pulsa"
+		return ("doble" if h.copias == 2 else "triple") + ("s" if plural else "")
 	if h.viaja and h.distancia_max > ALCANCE_UNA_FLECHA + 0.001:
-		return ("largas" if plural else "larga") if genero == "f" else ("largos" if plural else "largo")
+		return largo
+	if forma == "haz" and h.alcance_haz > ALCANCE_UNA_FLECHA + 0.001:
+		return largo
+	if (forma == "trampa" or forma == "plataforma") and h.haz:
+		return "en línea"
+	if forma == "proyectil" and h.semiejes_glifos.x > Sigils.RADIO_BASE_V2 + 0.001:
+		return ("anchas" if plural else "ancha") if genero == "f" else ("anchos" if plural else "ancho")
 	if h.semiejes_glifos.y > Sigils.RADIO_BASE_V2 + 0.001 or h.crece > 0.0:       # 23/11: la altura de los glifos (no el alto base del escudo)
 		return "grandes" if plural else "grande"
+	return ""
+
+
+## La acción: la primera que se cumpla de volver, buscar, rebotar y pulsar.
+static func accion_de(h: Hechizo, plural: bool, forma: String = "") -> String:
+	var n: String = "n" if plural else ""
+	if h.retorna and forma != "orbita":
+		return "que vuelve" + n
+	if h.busca > 0.0:
+		return "que busca" + n
+	if h.rebota:
+		return "que rebota" + n
+	if h.resuena > 0.0:
+		return "que pulsa" + n
 	return ""
 
 

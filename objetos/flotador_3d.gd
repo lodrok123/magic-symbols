@@ -64,6 +64,19 @@ var columna_media: float = 0.0                            ## 0-1: cuánto del al
 var _costra: CostraHielo3D = null                         ## la costra de hielo (Pipeline) mientras está preso
 var _reloj_estela: float = 0.0
 var _antes_hundidas: int = 0
+## RF06 (plan de reactividad, 14/12): ENTRAR, ESTAR y SALIR del agua son hechos lógicos, separados de la salpicadura.
+##   · `en_agua` pasa a true en cuanto una sonda toca agua, y a false solo tras T_SALIR_AGUA s seguidos sin ninguna: el cabeceo en el borde no cuenta
+##     como salir y volver a entrar (histéresis).
+##   · una entrada y una salida por cruce: `entro_agua` / `salio_agua`, con sus contadores. Flotar no repite la entrada.
+##   · no dependen de `salpica`: quitar la onda y el sonido no cambia ni las señales ni el agua.
+signal entro_agua
+signal salio_agua
+const T_SALIR_AGUA: float = 0.4
+var en_agua: bool = false
+var entradas: int = 0
+var salidas: int = 0
+var _seco_s: float = 0.0
+var _acaba_de_entrar: bool = false
 var _fase: float = 0.0
 
 
@@ -206,8 +219,27 @@ func _physics_process(_dt: float) -> void:
 		# El agua frena todo lo que se mueve dentro (sobre todo a lo que se hunde: la piedra baja despacio).
 		apply_central_force(Vector3(0.0, -linear_velocity.y, 0.0) * ARRASTRE_AGUA * columna_media)
 		apply_torque(-angular_velocity * ARRASTRE_GIRO * columna_media)
+	_cruce_agua(_dt)
 	_salpicar_y_estela(a, _dt)
 	_antes_hundidas = hundidas
+
+
+## RF06: decide si este paso es una entrada o una salida del agua (ver arriba). Va antes de la presentación, que solo lo lee.
+func _cruce_agua(dt: float) -> void:
+	_acaba_de_entrar = false
+	if hundidas > 0:
+		_seco_s = 0.0
+		if not en_agua:
+			en_agua = true
+			entradas += 1
+			_acaba_de_entrar = true
+			entro_agua.emit()
+	elif en_agua:
+		_seco_s += dt
+		if _seco_s >= T_SALIR_AGUA:
+			en_agua = false
+			salidas += 1
+			salio_agua.emit()
 
 
 ## Onda al caer al agua (según la velocidad) y estela al moverse. También la ráfaga de feedback de siempre.
@@ -218,13 +250,13 @@ func _salpicar_y_estela(a: AguaSim3D, dt: float) -> void:
 	var sup: float = a.superficie_en(global_position)
 	var ondas: AguaOndas3D = AguaOndas3D.actual if is_instance_valid(AguaOndas3D.actual) else null
 	var lado: float = maxf(tamano.x, tamano.z)
-	if _antes_hundidas == 0:
+	if _acaba_de_entrar:
 		var caida: float = -linear_velocity.y
 		_sonar_entrada(caida)
 		if salpica and ondas != null and caida > SALPICA_VEL_MIN:
 			ondas.impulso(Vector3(global_position.x, sup, global_position.z), clampf(caida * 0.035, 0.04, 0.2), lado * 0.6 + 0.3)
 	var vh: float = Vector2(linear_velocity.x, linear_velocity.z).length()
-	if _antes_hundidas == 0 or (_reloj_estela <= 0.0 and vh > 0.25):
+	if _acaba_de_entrar or (_reloj_estela <= 0.0 and vh > 0.25):
 		if get_parent() is Node3D:
 			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(), Vector3(global_position.x, sup + 0.015, global_position.z), "onda", Color(0.55, 0.75, 0.85), 2, maxf(tamano.x, 0.5))
 		_reloj_estela = ESTELA_CADA_S

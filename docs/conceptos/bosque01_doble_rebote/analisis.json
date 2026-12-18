@@ -1,0 +1,18 @@
+{
+ "fecha": "2026-12-17",
+ "autor": "Claude",
+ "titulo": "Bosque 01: la antorcha de los dos rebotes",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Un puzle de doble rebote. Plano de arriba en casillas, el norte arriba; la J es dónde ponerse. Tecla J: fotos del juego.",
+ "puzles": {
+  "doble_rebote": {
+   "existe": "Rebote que reinicia el vuelo (`HechizoVivo.REBOTE_RENUEVA_ALCANCE`), `; muros_ruina`, murete `bajo=si`, comprobador con `nunca`.",
+   "falta": "Nada para el puzle; decidir dónde va en el Bosque 01 (después de la antorcha escondida, que enseña el primer rebote).",
+   "riesgo": "Margen de 2 a 4 grados por casilla: la previsión del apuntado (rombos en cada rebote) es la que guía. Cada intento cuesta tinta.",
+   "mejora": "Marcas de hollín en las dos paredes donde rebota: pista de por dónde va la llama.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  }
+ }
+}

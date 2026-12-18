@@ -1,0 +1,84 @@
+{
+	"lote": "bosque01_prototipo",
+	"descripcion": "17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado. Crea el prototipo para el playtesteo»). PROTOTIPO del Bosque 01 con el kit del 17/12 (receta bosque01_prototipo). Nivel nuevo: no toca BosqueProto01 ni la ruta.",
+	"script": "herramientas/crear_bosque01_prototipo.gd",
+	"comun": {},
+	"niveles": [
+		{
+			"nombre": "Bosque01Prototipo01",
+			"descripcion": "Prototipo del 17/12: vereda (haz) → claro de los limos → piedra del muro → cortina (muro) → emboscada → laxe (rebote) → corro del chamán → salida. Ramales: épico de vida, épico de tinta, dos de rebote y dos de fuego.",
+			"kit": "bosque01",
+			"parametros": {
+				"algoritmo": "recorrido",
+				"semilla": 9.0,
+				"ancho": 0.0,
+				"alto": 0.0,
+				"tamano_auto": true,
+				"estilo": "bosque",
+				"luz": "bosque",
+				"paredes": "kit",
+				"kit": "bosque01",
+				"runas": "fuego,flecha,haz",
+				"solo_aceptados": false,
+				"puzles": 0.0,
+				"enemigos": 0.0,
+				"arqueros": 35.0,
+				"jarrones": 1.0,
+				"braseros": 0.0,
+				"charcas": 0.0,
+				"decorado": true,
+				"terreno": true,
+				"acabado": true,
+				"camara_sala": true,
+				"camara_a": true,
+				"rotulo": true,
+				"tesoro": false,
+				"titulo_nivel": "Bosque 01 (prototipo 17/12)",
+				"rotulos_claros": true
+			},
+			"receta_de": "bosque01_prototipo",
+			"anadidos": [
+				{
+					"que": "enemigo",
+					"tipo": "limo_agua",
+					"c": [
+						24,
+						68
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "limo_agua",
+					"c": [
+						29,
+						71
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "limo_tierra",
+					"c": [
+						27,
+						69
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "chaman",
+					"c": [
+						21,
+						10
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "limo_tierra",
+					"c": [
+						23,
+						14
+					]
+				}
+			]
+		}
+	]
+}

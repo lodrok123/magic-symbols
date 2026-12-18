@@ -2,14 +2,14 @@ extends RefCounted
 
 ## Contactos declarados por la sala. Un enlace transmite calor en ambos
 ## sentidos y transporta señal si las dos superficies son conductoras.
-const Estado = preload("res://nucleo/materiales/estado_material.gd")
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")
 const Aire = preload("res://mundo/aire_compartido.gd")
 const CLIMAS := ["Templado","Lluvia","Helada","Sol y viento"]
 const AMBIENTE := [20.0,12.0,-18.0,38.0]
 const VIENTO := [0.0,2.0,1.0,6.0]
 var aire := Aire.new()
 var clima := 0
-var piezas: Array[Estado] = []
+var piezas: Array[EstadoMaterial] = []
 var enlaces: Array[Vector2i] = []
 var fuentes: Array[int] = []
 var intercambio := PackedFloat64Array()
@@ -22,7 +22,7 @@ func cambiar_clima(indice: int) -> void:
 	clima = posmod(indice, CLIMAS.size())
 	aire.definir(Vector3.RIGHT * float(VIENTO[clima]))
 
-func agregar(pieza: Estado) -> int:
+func agregar(pieza: EstadoMaterial) -> int:
 	if pieza.id.is_empty() or pieza.volumen <= 0 or pieza in piezas:
 		return -1
 	piezas.append(pieza)
@@ -104,7 +104,7 @@ func _paso(dt: float) -> void:
 			p.fundido = true
 		if p.humedad>0 or p.helado:
 			p.ardiendo = false
-		elif p.temperatura>=145 and Estado.Catalogo.DATOS[p.id].arde:
+		elif p.temperatura>=145 and EstadoMaterial.Catalogo.DATOS[p.id].arde:
 			p.ardiendo = true
 		if p.ardiendo:
 			p.temperatura = move_toward(p.temperatura,210,90*dt)

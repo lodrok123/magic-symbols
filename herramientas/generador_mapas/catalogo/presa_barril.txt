@@ -2,8 +2,7 @@
 ; titulo Presa: el barril rompe el muro del agua
 ; tipo premio
 ; necesita fuego+flecha
-; validacion ajustes
-; nota_playtest 26/11: el sonido no es agua fluyendo; un estanque vacío que llene el otro; las rocas de la explosión deben desaparecer (corregido, falta volver a jugarlo)
+; validacion aceptado
 ; pide fuego
 ; resuelto nivel.alcanzado
 ;  26/11, Pablo: «una pared que bloquea una masa de agua; al destruir un barril explosivo la pared se destruye dejando pasar el agua».

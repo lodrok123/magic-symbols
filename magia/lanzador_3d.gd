@@ -155,6 +155,12 @@ const PROGRESIONES: Dictionary = {
 	# Sin barrera ni altura (es kit de demo: `Repertoire.KITS_DE_DEMO` filtra `GLIFOS_FUERA_DE_DEMO`) y sin cofres de glifo: las recompensas van después.
 	"proto_bosques": {"sellos": ["fuego", "agua"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
+	# 17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): el kit con el que se ENTRA al Bosque 01 según el kit del 17/12
+	# (lo ganado en la cueva: fuego, flecha y haz, y el tercer hueco del Xigantón). El muro y el rebote los dan sus cofres legendarios dentro del nivel. Nivel: Bosque01Prototipo01.
+	"bosque01": {"sellos": ["fuego"], "glifos": ["flecha", "haz"],
+		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
+	"canouro_fuego": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
+		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
 		"paginas": 2, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	# 6/12/2026 (Pablo: concepto del pasadizo de Terra Fina, «una sala con un glifo legendario que dé la barrera antes del jefe… otra recompensa será la línea legendaria»): FUEGO + FLECHA y dos páginas;
@@ -167,7 +173,10 @@ const PROGRESIONES: Dictionary = {
 ## `construir_interfaz` lo monta. Los tres kits de demo llevan «verde» (el color del grimorio de nivel 1).
 static var libro_ui_del_kit: String = ""
 var libro_rojo: LibroRojo = null              ## el libro nuevo de este nivel (null = el nivel usa el de siempre)
-const GRIMORIO_POR_DEFECTO: int = 2            ## nivel del libro de los kits que no dicen `grimorio` (el azul, el de partida desde el 12/11)
+## Nivel del libro de los kits que no dicen `grimorio`. Era 2 (el azul, de partida desde el 12/11); 10/12/2026 (Pablo: «siempre usa el libro más reciente, en este caso
+## el verde»): el 1, el verde. Y el libro que se abre, el nuevo en verde (LIBRO_UI_POR_DEFECTO). Si sale un libro más nuevo, se cambia aquí.
+const GRIMORIO_POR_DEFECTO: int = 1
+const LIBRO_UI_POR_DEFECTO: String = "verde"
 const PROGRESION_FORZADA: String = ""          ## «nivel1», «todo»…: manda sobre el nombre del nivel (para probar)
 ## 22/11: SOLO PARA LAS PRUEBAS. {kit de la escena: kit que se usa en su lugar}. `escenario_base.cargar` pone {"demo_inicio": "pruebas"} para que los escenarios escritos con el
 ## kit de pruebas sigan como estaban. En el juego está siempre vacío.
@@ -278,7 +287,9 @@ var _plataformas_tierra: Array[Dictionary] = []
 var _piedra_tierra: PiedraTierra = null  ## 7/12/2026 (Pablo): la piedra escudo de la tierra sola (una sola LEVITANDO a la vez)
 var _piedras_cayendo: Array[PiedraTierra] = []   ## las que ya no levitan (las sustituyó otra o se les acabó el tiempo) y siguen cayendo hasta romperse
 var _suelos: Array = []                 ## ᛒ suelo (18/11): lo plantado en una casilla que sigue vivo (GlifoSuelo: placa de hielo, capas de escarcha y de tierra, trampas). El más antiguo se retira al pasar de GlifoSuelo.MAX_VIVOS
-const ALTO_PLATAFORMA_TIERRA: float = 0.45
+## 11/12/2026 (MS-360): 0,45 → 0,52, medio nivel (ALTO_NIVEL = 1,035): ahora que a +1 no se sube saltando, el escalón de suelo + tierra hace de peldaño
+## (0 → 0,52 → 1,035, cada paso por debajo de `Jugador3D.TOLERANCIA_SUELO` = 0,55).
+const ALTO_PLATAFORMA_TIERRA: float = 0.52
 ## Ronda 5 (Pablo, probando el tramo: «están un poco altas»): lo que sobresale la losa que pone el glifo SUELO (el tramo con flecha, la losa suelta y la tapa de poza: las que pasan `emerge_s`) sobre la cota del borde.
 ## La plataforma de tierra sola (el escalón) y el puente antiguo de barrera siguen con `ALTO_PLATAFORMA_TIERRA`. Una cota menor solo facilita andar (`Jugador3D.TOLERANCIA_SUELO` = 0,55 de escalón sin saltar).
 const ALTO_LOSA_SUELO: float = 0.20
@@ -687,11 +698,27 @@ func _ready() -> void:
 ## Qué progresión toca (11.15): PROGRESION_FORZADA si no está vacía; si no, el `kit` del mundo (si lo tiene y no está vacío); si no,
 ## el nombre del nivel como hasta ahora; y «todo» si no hay mundo. El kit existe para que un mismo nivel (el Bosque) pueda
 ## montarse con otro repertorio sin cambiar su nombre ni su progresión de juego.
+## 16/12/2026 (Pablo: «un solo lote que crezca a lo largo de la ruta»): un nivel de la ruta de la demo (`Niveles.RUTA_DEMO`) no usa el `kit` de su escena sino
+## `PREFIJO_RUTA + <nivel>`, que es lo que da `Niveles.hechizos_ruta`. Las pruebas que sustituyen el kit de la escena (`sustituir_kit`) siguen mandando.
+const PREFIJO_RUTA: String = "ruta_demo:"
+## PROVISIONAL (16/12, pregunta a Pablo en el tablero): el primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro)
+## y la ruta suma 7 (flecha, haz, muro, raido, suelo, rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él.
+const CAPACIDAD_RUTA_DEMO: Array = [4, 7]
+## 17/12/2026 (Pablo, kit del Bosque 01): la ruta empieza con 2 huecos de glifo por página y cada engarce abre uno más (el elemental de la cueva da el primero:
+## `jefe_da` del lote de la cueva). Fuera de la ruta sigue la regla del 10/11 (los engarces fijan el total: máx(base, 1 + engarces)); ver `Mejoras._fijar_huecos`.
+const HUECOS_RUTA_DEMO: int = 2
+
 static func progresion_de(p_mundo: Node) -> String:
 	if PROGRESION_FORZADA != "":
 		return PROGRESION_FORZADA
 	if p_mundo != null:
 		var kit: Variant = p_mundo.get("kit")
+		var nivel_r: Variant = p_mundo.get("nivel")
+		var sustituido: bool = kit != null and sustituir_kit.has(String(kit))
+		if not sustituido and nivel_r != null and Niveles.en_ruta(String(nivel_r)):
+			return PREFIJO_RUTA + String(nivel_r)
+		if not sustituido and nivel_r != null and Niveles.KIT_COMO_RUTA.has(String(nivel_r)):
+			return PREFIJO_RUTA + String(Niveles.KIT_COMO_RUTA[String(nivel_r)])      # 17/12: la cueva prototipo se juega con el kit de la cueva de la ruta
 		if kit != null and String(kit) != "":
 			return String(sustituir_kit.get(String(kit), String(kit)))
 		var nivel: Variant = p_mundo.get("nivel")
@@ -703,27 +730,53 @@ static func progresion_de(p_mundo: Node) -> String:
 ## Los glifos con los que ARRANCA un kit, ya sin los que la demo no entrega (barrera y altura en los kits de demo, mientras `Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`). Lo usan `aplicar_progresion` y el
 ## generador de mapas (para saber qué puzles se pueden resolver con ese kit). Un kit desconocido vale «todo».
 static func glifos_del_kit(nombre_kit: String) -> Array:
+	if nombre_kit.begins_with(PREFIJO_RUTA):
+		return Repertoire.glifos_de_kit("demo", (progresion(nombre_kit)["glifos"] as Array).duplicate())
 	var clave: String = nombre_kit if PROGRESIONES.has(nombre_kit) else (nombre_kit.to_lower() if PROGRESIONES.has(nombre_kit.to_lower()) else "todo")
 	return Repertoire.glifos_de_kit(clave, (PROGRESIONES[clave]["glifos"] as Array).duplicate())
+
+
+## La progresión de un nombre: la de la tabla, o la de un nivel de la ruta (`PREFIJO_RUTA`), que es el kit «demo» (libro verde, páginas y capacidad) con los
+## sellos y glifos de `Niveles.hechizos_ruta`. Un nombre desconocido da «todo».
+static func progresion(nombre: String) -> Dictionary:
+	if nombre.begins_with(PREFIJO_RUTA):
+		var p: Dictionary = (PROGRESIONES["demo"] as Dictionary).duplicate(true)
+		var h: Dictionary = Niveles.hechizos_ruta(nombre.trim_prefix(PREFIJO_RUTA))
+		if not h.is_empty():
+			p["sellos"] = h["sellos"]
+			p["glifos"] = h["glifos"]
+		p["capacidad"] = CAPACIDAD_RUTA_DEMO
+		p["glifos_por_pagina"] = HUECOS_RUTA_DEMO
+		return p
+	var clave: String = nombre if PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
+	return PROGRESIONES[clave]
 
 
 ## Fija el repertorio (qué sellos y glifos se enseñan y se pueden usar), cuántas páginas hay y cuántos glifos caben en una.
 ## Devuelve el nombre de la progresión que se aplicó. Un nombre desconocido aplica «todo».
 static func aplicar_progresion(nombre: String) -> String:
 	# El nombre del nivel llega como lo escribe la escena («Bosque»); las progresiones van en minúsculas.
-	var clave: String = nombre if PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
-	var p: Dictionary = PROGRESIONES[clave]
+	var ruta: bool = nombre.begins_with(PREFIJO_RUTA)
+	var clave: String = nombre if ruta or PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
+	var p: Dictionary = progresion(clave)
 	Repertoire.max_pages = int(p["paginas"])
+	Repertoire.engarce_suma = ruta           # 17/12: en la ruta cada engarce suma un hueco a la base (HUECOS_RUTA_DEMO)
 	# El libro avanzado se gana jugando (cofre → `Repertoire.cambiar_libro`): si ya se tiene, el nivel no lo pisa con su
 	# lámina ni con sus huecos base. Sin esto, una partida cargada con el avanzado volvía al «bosque» al montar el nivel.
 	if not Repertoire.libro_conseguido:
 		Repertoire.max_sigils_per_page = int(p["glifos_por_pagina"])
 		Repertoire.libro = String(p.get("libro", ""))
+		if ruta:
+			# 17/12: la base nueva (2) no debe dejar fuera los engarces ya ganados (el del elemental): se vuelven a sumar, como en `Repertoire.cambiar_libro`.
+			Mejoras._libro_puesto["max_sigils_per_page"] = -1
+			Mejoras._libro_sumado["max_sigils_per_page"] = 0
+			Mejoras.aplicar_todas(null, false)
 	var cap: Array = p.get("capacidad", [0, 0])
 	Repertoire.fijar_capacidad(int(cap[0]), int(cap[1]))
 	Equipo3D.nivel_grimorio = clampi(int(p.get("grimorio", GRIMORIO_POR_DEFECTO)), 1, 3)      # 30/11: el libro (el del cinto y la lámina del libro abierto) es el del kit; el modelo ya montado lo refresca `Jugador3D.montar`
-	libro_ui_del_kit = String(p.get("libro_ui", ""))
-	Repertoire.kit_de_demo = Repertoire.KITS_DE_DEMO.has(clave)         # 28/11: en los kits de demo `Repertoire.unlock_sigil` no entrega barrera ni altura (interruptor `DEMO_SIN_BARRERA_NI_ALTURA`)
+	# 10/12/2026 (Pablo: «siempre usa el libro más reciente, en este caso el verde»): un kit que no dice `libro_ui` lleva el más reciente (LIBRO_UI_POR_DEFECTO).
+	libro_ui_del_kit = String(p.get("libro_ui", LIBRO_UI_POR_DEFECTO))
+	Repertoire.kit_de_demo = ruta or Repertoire.KITS_DE_DEMO.has(clave)         # 28/11: en los kits de demo `Repertoire.unlock_sigil` no entrega barrera ni altura (interruptor `DEMO_SIN_BARRERA_NI_ALTURA`); 16/12: la ruta también
 	Repertoire.set_active(PackedStringArray(p["sellos"]), PackedStringArray(glifos_del_kit(clave)))
 	return clave
 
@@ -2609,6 +2662,8 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 			pos = fin + d * 0.05
 			if rebotes > 0:
 				rebotes -= 1
+				if HechizoVivo.REBOTE_RENUEVA_ALCANCE:
+					restante = alcance                    # 17/12/2026 (Pablo): al rebotar «es como si volviera a lanzarse»: recupera el alcance entero
 			else:
 				reflejado = true                      # un volumen que refleja devuelve cada trazo UNA vez
 			continue
@@ -3804,6 +3859,8 @@ class GeometriaV2 extends RefCounted:
 	## 31/10 (REV 01 del checklist, Pablo: «que con darle valores en X y Z la barrera tome formas de muro»): una barrera con ᛁ (X o Z por encima del radio base) ya no rodea a la jugadora:
 	## es un MURO cuyo centro va (DISTANCIA_MURO + z − radio base) casillas por delante, así su cara de atrás queda cerca de DISTANCIA_MURO; se estira de lado con X y hacia delante con Z.
 	## Sin ᛁ sigue siendo la burbuja centrada en ella.
+	## 17/12/2026 (Pablo, cortina de zarzas: «a la altura de la mano»): medido con `muro_fuego_raices`, con 1 casilla el muro ya ocupa la casilla PEGADA a la
+	## mano (la fila de delante); con 0,5 o 0 cae en la casilla de la propia jugadora y deja de tocar las zarzas. Se queda en 1; lo que cambia es el fuego amigo.
 	const DISTANCIA_MURO: float = 1.0
 
 	static func adelanto(g: Dictionary) -> float:
@@ -3876,6 +3933,8 @@ class GeometriaV2 extends RefCounted:
 		var n: int = int(ceilf(maxf(sx, sz * 2.0))) + 1
 		var salida: Array = []
 		var muro: bool = es_muro(g)          # 23/11 (Pablo): el escudo delante NO incluye la casilla de quien lanza (si no, también la protegería por detrás)
+		if muro and MURO_A_REJILLA:
+			return _celdas_muro_rejilla(sx, sz, avance, origen / casilla, d, c0)
 		for dx in range(-n, n + 1):
 			for dz in range(-n, n + 1):
 				var c := Vector2i(c0.x + dx, c0.y + dz)
@@ -3888,6 +3947,30 @@ class GeometriaV2 extends RefCounted:
 						salida.append(c)
 		if salida.is_empty():
 			salida.append(c0)
+		return salida
+
+	## 17/12/2026 (Pablo, playtest del Bosque 01: «el muro debe tener más impacto a lo ancho, me ha costado mucho prender fuego a los 3 setos a la vez»).
+	## Con la elipse, una casilla entraba si su centro caía dentro, y el muro solo tiene 0,10 casillas de fondo: bastaba estar un poco descentrada o un poco
+	## más cerca para que la fila de delante o las casillas de los lados se quedaran fuera. Ahora el muro va a la REJILLA: la casilla de delante de la mano
+	## (la que cae a `avance` casillas en la dirección de tiro) y, a cada lado, tantas como casillas enteras mida el semieje de ancho (3 ᛁ = semieje 1,10 →
+	## 1 a cada lado = 3 casillas, igual que antes bien centrada). De fondo, igual: tantas filas más como casillas enteras mida el semieje Z.
+	## Los lados se miden en el eje de la rejilla más cercano a la perpendicular del tiro, así un muro algo torcido sigue siendo una fila.
+	const MURO_A_REJILLA: bool = true
+
+	static func _celdas_muro_rejilla(sx: float, sz: float, avance: float, _o: Vector2, d: Vector2, c0: Vector2i) -> Array:
+		var fwd: Vector2i = Vector2i(int(signf(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, int(signf(d.y)))
+		var cf: Vector2i = c0 + fwd * maxi(1, roundi(avance))      # la casilla de delante de la suya, esté donde esté dentro de ella y aunque apunte algo torcida
+		var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
+		var kx: int = int(floorf(sx + 0.001))
+		var kz: int = int(floorf(sz + 0.001))
+		var salida: Array = []
+		for j in range(-kz, kz + 1):
+			for i in range(-kx, kx + 1):
+				var c: Vector2i = cf + lat * i + fwd * j
+				if c != c0 and not salida.has(c):
+					salida.append(c)
+		if salida.is_empty():
+			salida.append(cf)
 		return salida
 
 

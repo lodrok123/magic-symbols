@@ -3,7 +3,6 @@
 ; tipo combate
 ; necesita fuego+flecha
 ; validacion aceptado
-; nota_playtest Haria la sala mas compacta pero bien
 ; pide fuego (acercarse por el pilar, o quemar los setos)
 ; resuelto vg.todos_derrotados
 ; prueba solucion A: vida 9999 | cruza 4:6 a 4:5 | derrota todos | espera cofre cerrado | abre cofre desde 5:3 | max 10

@@ -118,7 +118,8 @@ func _mapa_de(nombre: String) -> Dictionary:
 
 
 func _cargar_nivel(nombre: String) -> void:
-	await cargar(Exportador.ruta_escena(nombre), false)
+	# 17/12: `-- --horneado` prueba el Nivel_<Nombre>.tscn (el editable, el que abre el juego) en vez de las letras, si existe.
+	await cargar(Exportador.ruta_escena(nombre), OS.get_cmdline_user_args().has("--horneado") and HorneadorNivel.existe_nivel(nombre))
 	await _preparar_nivel(nombre)
 
 
@@ -235,7 +236,7 @@ func _comprobar_estatico() -> void:
 			var partes: PackedStringArray = Niveles.partir(dest)
 			var existe: bool = false
 			if not partes.is_empty() and Niveles.existe(partes[0]):
-				existe = _entrada_de(partes[0], partes[1]).x >= 0 or partes[0] == "MonteSumicio"
+				existe = _entrada_de(partes[0], partes[1]).x >= 0 or partes[0] in ["MonteSumicio", "TerraFina"]     # esos dos ponen sus entradas por código (11/12: TerraFina, desde_cueva); el viaje entero lo prueba prueba_ruta_demo
 			detalle += " %s→%s" % [String(o["id"]), dest]
 			salidas_ok = salidas_ok and existe
 	_ok("5 %s: cada salida lleva a un nivel que existe, a una entrada que existe:%s" % [nombre, detalle], salidas_ok)
@@ -353,11 +354,20 @@ func _bfs(desde: Vector2i, abierto: bool = false) -> Dictionary:
 	var k: int = 0
 	var filas: PackedStringArray = _m["filas"]
 	var piezas: Dictionary = {}
+	var puentes_abiertos: Dictionary = {}
 	if abierto:
 		for linea in _m["lineas"]:
 			var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
 			if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
 				piezas[Vector2i(t[3].to_int(), t[4].to_int())] = true
+				# 16/12 (prototipo de Terra Fina, puente de dos cuerdas): las casillas de un PUENTE sobre agua se pisan al tenderlo.
+				if t[2] == "puente":
+					for kp in range(5, t.size()):
+						if t[kp].begins_with("celdas="):
+							for par in t[kp].substr(7).split("+", false):
+								var xy: PackedStringArray = par.split(",")
+								if xy.size() == 2:
+									puentes_abiertos[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
 	while k < cola.size():
 		var c: Vector2i = cola[k]
 		k += 1
@@ -368,6 +378,8 @@ func _bfs(desde: Vector2i, abierto: bool = false) -> Dictionary:
 			var vale: bool = _pisable(v)
 			if not vale and abierto and filas[v.y][v.x] != "#" and filas[v.y][v.x] != "~" and (piezas.has(v) or not ".,gvRSm".contains(filas[v.y][v.x])):
 				vale = true               # lo que cierra una pieza de puzle (o su suelo con letra propia): se abre al resolverlo
+			if not vale and abierto and puentes_abiertos.has(v):
+				vale = true
 			if vale:
 				previo[v] = c
 				cola.append(v)

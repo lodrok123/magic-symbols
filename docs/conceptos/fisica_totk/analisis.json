@@ -1,0 +1,58 @@
+{
+ "fecha": "2026-12-15",
+ "autor": "Claude",
+ "titulo": "Física: carga, cadena y torno",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Seis puzles a partir de los ensayos de herramientas/fisica_pc2 (paquete PruebasFisica). Ninguno está montado. El dibujo es un esquema de perfil en tres pasos, no el aspecto final. Solo fuego, agua y tierra.",
+ "puzles": {
+  "carga_calado": {
+   "existe": "La balsa de ruta con calado y vado (Balsa3D), el bloque de tierra del hechizo, el flotador con densidad y el ensayo de carga medido.",
+   "falta": "Calado de la balsa según lo que lleva encima, la viga baja y que el bloque de tierra viaje con la balsa.",
+   "riesgo": "Que no se lea a simple vista cuánto se ha hundido. Necesita una marca de calado en el casco y en la viga.",
+   "mejora": "Pintar en el costado de la balsa una línea que quede bajo el agua al cargarla; la viga, con la misma marca.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "carga_escora": {
+   "existe": "Roca empujable, placa con peso mínimo, balsa de ruta y la escora medida en el ensayo (seno 0,05 con la carga a 0,65 del centro).",
+   "falta": "La balsa de puzle no se inclina. Regla «la carga rueda una casilla hacia el lado bajo» y roca que sube a la balsa.",
+   "riesgo": "La escora real medida es pequeña (3°): habría que exagerarla para que se vea, y deja de ser la física medida.",
+   "mejora": "Resolverlo por casillas: bloque en la punta = la roca pasa a la casilla vecina de ese lado, con la inclinación solo como animación.",
+   "coste": "medio",
+   "recomendacion": "cambiar"
+  },
+  "cadena_puente": {
+   "existe": "Foso que se llena y se vacía, detector de nivel, flotación (Flotador3D), el puente de losas y el de raíces como referencia de paso, y las bisagras medidas.",
+   "falta": "Pieza nueva: tablas con HingeJoint3D que flotan; regla de «pisable» según el nivel; modelo de las tablas.",
+   "riesgo": "Cuerpos rígidos bajo los pies de la jugadora: el paso debe decidirlo el nivel del agua, no la física de las tablas.",
+   "mejora": "Usar el mismo puente en dos fosos comunicados: llenar uno vacía el otro, y solo un puente está a ras cada vez.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "cadena_pendulo": {
+   "existe": "Peso colgante con cuerda que el fuego quema (colgante arde=si), tinaja frágil, pared hueca, placa de peso, el empuje de la tierra y el mazo de las trampas como modelo.",
+   "falta": "Pieza nueva con una bisagra y tope; que el golpe del mazo cuente como impacto de tierra en lo que toca.",
+   "riesgo": "Depende de acertar el lado del golpe. Si el mazo puede golpear a la jugadora, pasa de puzle a trampa.",
+   "mejora": "Dos dianas, una a cada lado: el orden importa, porque tras quemar el amarre ya no hay péndulo.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "torno_marchas": {
+   "existe": "Molino con atasco por tierra (atasco=si), tinaja que vierte, SistemaPoleas con `relacion` y `retenido`, la reja con contrapeso (ContrapesoReja) y el ensayo medido.",
+   "falta": "Palanca de marchas como pieza, unir molino → torno → reja con la carga real, y enseñar «no puede» sin texto.",
+   "riesgo": "Tres pasos y dos elementos: es el más largo de la tanda. Si «no puede» no se ve (molino que tiembla sin girar), parece roto.",
+   "mejora": "RF de molino ya previsto: que el molino libre suene distinto del que engrana. Aquí serviría de pista de la marcha.",
+   "coste": "grande",
+   "recomendacion": "aceptar"
+  },
+  "torno_contrapeso": {
+   "existe": "Cesta con rocas y reja de contrapeso (colgante tipo=cesta, PtRevisionPeso), molino de agua, rocas empujables de dos tamaños y SistemaPoleas.",
+   "falta": "Que molino y cesta tiren de la misma reja; una razón en la sala para querer cerrarla (retener agua o dejar fuera a un goblin).",
+   "riesgo": "Se parece a «la cesta y las rocas», ya montado. Solo aporta si cerrar la reja importa de verdad.",
+   "mejora": "Que la reja cerrada sea la presa de la siguiente sala: abierta de más, se queda sin agua.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  }
+ }
+}

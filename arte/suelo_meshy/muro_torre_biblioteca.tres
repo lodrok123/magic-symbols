@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://arte/suelo_meshy/muro_torre_sumicio.gdshader" id="1"]
+
+[resource]
+resource_name = "Muro torre biblioteca"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/cal = Color(0.520, 0.580, 0.640, 1)
+shader_parameter/desconchado = 0.12
+shader_parameter/alto_zocalo = 0.62

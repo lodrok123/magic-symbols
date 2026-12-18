@@ -16,8 +16,7 @@
 ; prueba mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
 ; prueba solucion A: golpe fuego 3:1 con linea_z+linea_z+linea_z desde 3:2 | espera ra consumido | espera rb consumido | espera rc consumido | max 8 | cruza 3:5 a 3:1
 ; prueba nada_flechas_rapidas: golpe fuego ra desde 2:2 | reposo 1.0 | golpe fuego rb desde 3:2 | reposo 1.0 | golpe fuego rc desde 4:2 | nunca ra consumido | durante 8
-; prueba nada: nunca ra consumido | durante 4
-; prueba nada_flecha_centro: golpe fuego rb desde 3:2 | nunca rb consumido | durante 6
+; prueba nada: nunca ra consumido | durante 4; prueba nada_flecha_centro: golpe fuego rb desde 3:2 | nunca rb consumido | durante 6
 ; prueba rebrota: golpe fuego rb desde 3:2 | espera rb ardiendo | max 2 | reposo 4.5 | golpe fuego rb desde 3:2 | espera rb ardiendo | max 2
 ; alternativa El muro de fuego nace pegado a la jugadora (medido: lanzado a dos casillas de la fila no la alcanza): hay que acercarse a las raíces.
 ##...##

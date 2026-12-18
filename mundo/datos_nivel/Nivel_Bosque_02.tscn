@@ -646,8 +646,15 @@ metadata/bloquea = false
 metadata/reactivo = false
 metadata/inflamable = false
 
-[node name="nido_28_6" type="Node3D" parent="Piezas" unique_id=2038241663 instance=ExtResource("30_ostoq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.55, 1.035, 14.95)
+[node name="helecho_ancho_9_41" type="Node3D" parent="Piezas" unique_id=1174285820 instance=ExtResource("26_xavvu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.85, 1.035, 95.45)
+metadata/id = "helecho_ancho"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="nido_22_30" type="Node3D" parent="Piezas" unique_id=2038241663 instance=ExtResource("30_ostoq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.75, 1.035, 70.15)
 metadata/id = "nido"
 metadata/bloquea = false
 metadata/reactivo = false

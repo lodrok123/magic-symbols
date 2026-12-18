@@ -283,6 +283,14 @@ static func aspecto_piloto(p: Dictionary) -> bool:
 	return bool(p.get("aspecto_piloto", false)) and ["bosque", "cueva"].has(String(p.get("estilo", "")))
 
 
+## 16/12/2026 (Pablo: «recuerda usarlo con cámara A»): CÁMARA A sin aspecto piloto. Parámetro opcional `camara_a: true` (no está en `parametros_defecto()`:
+## los mapas que ya existen no cambian), en cualquier estilo. La escena usa el guion del laboratorio de cámara (hereda de la maqueta: el nivel se monta
+## igual) y arranca en la cámara A (persecución), como la sala del Canouro. Con el aspecto piloto no hace falta: ya arranca en A.
+const GUION_CAMARA_A: String = "res://laboratorios/lab_camara_perspectiva_3d.gd"
+static func camara_a(p: Dictionary) -> bool:
+	return bool(p.get("camara_a", false)) and not aspecto_piloto(p)
+
+
 ## ¿El aspecto piloto es el de la cueva?
 static func piloto_cueva(p: Dictionary) -> bool:
 	return aspecto_piloto(p) and String(p.get("estilo", "")) == "cueva"
@@ -292,6 +300,8 @@ static func piloto_cueva(p: Dictionary) -> bool:
 static func guion_de(p: Dictionary) -> String:
 	if piloto_cueva(p):
 		return GUION_PILOTO_CUEVA
+	if camara_a(p):
+		return GUION_CAMARA_A
 	return GUION_PILOTO if aspecto_piloto(p) else GUION_MAQUETA
 
 
@@ -355,6 +365,8 @@ static func texto_escena(m: Dictionary) -> String:
 			l.append("indice_escena = 1")
 		l.append("usar_escena = false")
 		l.append("modo_inicial = 1")      # cámara A (persecución elevada) del laboratorio de cámara
+	if camara_a(p):
+		l.append("modo_inicial = 1")      # 16/12: cámara A (persecución elevada) del laboratorio de cámara
 	if not cueva and not piloto and bool(p.get("decorado", true)):
 		# 26/11: la variedad de decorado por bioma (árboles, arbustos y rocas del pack Pure Nature mezclados con los de siempre, ver
 		# presentacion/tabla_decorado_bioma.gd) y la capa de riqueza del suelo de hierba (hierba corta, flores, trébol, restos de ruina: presentacion/riqueza_suelo_3d.gd).
@@ -1091,7 +1103,8 @@ const CLAVES_FASE1: Array[String] = ["v", "semillas", "tiradas", "salas_fijas", 
 const CLAVES_FASE3: Array[String] = ["dificultad", "espejos", "inicio_en"]
 ## 3/12 · Las de la fase 4 (retoques menores; ver la sección «Fase 4» de generador_mazmorra.gd): `piezas_mano` lleva casillas ([x, y]) que vuelven a enteros;
 ## las demás son textos. Vacías no se escriben en `; generador` (así un mapa al que se le quitan todos sus retoques vuelve a su línea de antes).
-const CLAVES_FASE4: Array[String] = ["piezas_mano", "quitados", "premios", "nombres_salas"]
+## 11/12: y los retoques del vestido de cueva (`vestido_movido` lleva casillas [x, y]; ver VESTIDO_RETOQUES en generador_mazmorra.gd).
+const CLAVES_FASE4: Array[String] = ["piezas_mano", "quitados", "premios", "nombres_salas", "vestido_quitado", "vestido_movido", "sin_vestir"]
 
 
 ## 3/12 · RECETAS DEL RECORRIDO (fase 2; formato en la sección «Fase 2» de generador_mazmorra.gd). La receta de un mapa viaja dentro de sus parámetros

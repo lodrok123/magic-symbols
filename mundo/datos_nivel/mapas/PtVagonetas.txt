@@ -71,13 +71,13 @@
 ; pieza cat2_cofre cofre 36 19 abierto=ptvagonetas.cat2.cofre da=oro:30+pocion:1
 ; pieza cat2_muro muro 36 20 golpes=6
 ; pieza cat2_vag vagoneta 36 23 rieles=36,21..36,23 sentido=n
-; pieza cat2_boton pulsador 37 21 modo=magia rearme=1
-; puzle cat2_lanza cuando=cat2_boton.pulsado hace=cat2_vag.rodar
+; pieza cat2_lanzador pulsador 37 23 modo=palanca rearme=1
+; puzle cat2_lanza cuando=cat2_lanzador.pulsado hace=cat2_vag.rodar
 ; pieza cat3_vag vagoneta 48 40 rieles=48,38..48,40+46,38..47,38+46,36..46,37+49,38..50,38+50,36..50,37 sentido=n
 ; pieza cat3_aguja aguja 48 38 a=o b=e tronco=s
 ; pieza cat3_placa pulsador 50 36 modo=presencia peso=3 modelo=cueva
-; pieza cat3_boton pulsador 46 41 modo=magia rearme=1
-; puzle cat3_lanza cuando=cat3_boton.pulsado hace=cat3_vag.rodar
+; pieza cat3_lanzador pulsador 47 40 modo=palanca rearme=1
+; puzle cat3_lanza cuando=cat3_lanzador.pulsado hace=cat3_vag.rodar
 ; pieza cat4_vag vagoneta 27 20 rieles=24,18..27,18+27,19..27,20
 ; pieza cat4_placa pulsador 24 18 modo=presencia peso=3 modelo=cueva
 ; pieza cat4_cofre cofre 25 20 aparece_si=cat4_placa.activo abierto=ptvagonetas.cat4.cofre da=oro:40

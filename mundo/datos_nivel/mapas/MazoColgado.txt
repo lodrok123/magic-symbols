@@ -1,0 +1,14 @@
+###########
+#.........#
+#.........#
+#..S..#...#
+#......#..#
+#.....#...#
+#.........#
+#.........#
+###########
+; pieza mazo mazo_colgado 5 4
+; pieza tinaja tinaja_fragil 6 4
+; pieza placa pulsador 5 4 modo=presencia peso=2
+; pieza cofre cofre 2 6 abre_si=placa.activo da=oro:40
+; muros_ruina 6 3 7 5

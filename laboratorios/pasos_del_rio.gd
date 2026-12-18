@@ -203,7 +203,7 @@ func _montar_vista() -> void:
 	var oro := Geo.material(Color("ffbd57"))
 	Geo.caja(self,Vector3(3*lado,0.28,7*lado),centro-Vector3.UP*0.91,Geo.material(Color("156890")))
 	for signo in [-1,1]:
-		var banco := centro+Vector3.RIGHT*signo*3*lado
+		var banco: Vector3 = centro+Vector3.RIGHT*signo*3*lado
 		Geo.caja(self,Vector3(3*lado,1,7*lado),banco-Vector3.UP*0.52,piedra)
 		for franja in range(-3,4):
 			Geo.caja(self,Vector3(3*lado-0.09,0.12,lado-0.045),banco+Vector3(0,-0.06,franja*lado),musgo)

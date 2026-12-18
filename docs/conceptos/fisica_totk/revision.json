@@ -1,0 +1,36 @@
+{
+ "tanda": "Física: carga, cadena y torno",
+ "actualizado": "2026-12-15 12:41:07",
+ "puzles": {
+  "carga_calado": {
+   "decision": "aceptado",
+   "comentario": "",
+   "fecha": "2026-12-15 12:38:30"
+  },
+  "carga_escora": {
+   "decision": "cambiar",
+   "comentario": "Estoy de acuerdo",
+   "fecha": "2026-12-15 12:39:18"
+  },
+  "cadena_puente": {
+   "decision": "cambiar",
+   "comentario": "Estoy de acuerdo con lo que falta.",
+   "fecha": "2026-12-15 12:39:37"
+  },
+  "cadena_pendulo": {
+   "decision": "cambiar",
+   "comentario": "Si anota generar asset.",
+   "fecha": "2026-12-15 12:41:07"
+  },
+  "torno_marchas": {
+   "decision": "aceptado",
+   "comentario": "Aceptado por Pablo en el chat (15/12), sin pasar por el laboratorio.",
+   "fecha": "2026-12-15 13:20:00"
+  },
+  "torno_contrapeso": {
+   "decision": "aceptado",
+   "comentario": "Aceptado por Pablo en el chat (15/12), sin pasar por el laboratorio.",
+   "fecha": "2026-12-15 13:20:00"
+  }
+ }
+}

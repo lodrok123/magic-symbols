@@ -6,7 +6,7 @@
 ; nota_playtest La vagoneta sale demasiado rápido: a la velocidad del empuje
 ; nota_playtest Cambiar la aguja con E, no con un hechizo a la palanca
 ; nota_playtest Palanca con un asset del pack
-; pide cambiar la aguja con E y un hechizo al botón
+; pide cambiar la aguja con E y accionar la palanca con E
 ; activa placa.pulsado
 ; barrera si
 ;  Una vía en Y. La vagoneta espera abajo; un hechizo al botón (abajo a la izquierda) la lanza. En el cruce, la AGUJA la manda por el ramal
@@ -26,5 +26,8 @@
 ; pieza vag vagoneta 3 5 rieles=3,3..3,5+1,3..2,3+1,1..1,2+4,3..5,3+5,1..5,2 sentido=n
 ; pieza aguja aguja 3 3 a=o b=e tronco=s
 ; pieza placa pulsador 5 1 modo=presencia peso=3 $MODELO
-; pieza boton pulsador 1 6 modo=magia rearme=1
-; puzle lanza cuando=boton.pulsado hace=vag.rodar
+;  16/12 (fase 0, R1): la palanca (detonador, E) va junto a la vagoneta y la lanza; antes era un botón de cualquier magia en 1,6.
+; pieza lanzador pulsador 2 5 modo=palanca rearme=1
+; puzle lanza cuando=lanzador.pulsado hace=vag.rodar
+; prueba solucion A: usa aguja | usa lanzador | espera placa activo | max 20
+; prueba nada: usa lanzador | nunca placa activo | durante 15

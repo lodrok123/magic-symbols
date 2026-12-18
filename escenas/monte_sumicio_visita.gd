@@ -8,7 +8,7 @@ const COFRE_UNIFORME := "montesumicio.torre.uniforme_recogido"
 const VISITA_COMPLETA := "montesumicio.fraga.visita_completa"
 const UNIFORME := "atuendo_sumicio"
 const TIENDA := "sumicio"
-const DESTINO_FRAGA := "Bosque_02:desde_sumicio"
+const DESTINO_FRAGA := "BosqueProto02:desde_proto02"      ## 16/12 (ruta de la demo): la vuelta a la Fraga va al Bosque 02 de la ruta (era Bosque_02:desde_sumicio)
 const SintesisUI = preload("res://presentacion/ui/sintesis_ui.gd")
 const SUMICIU := preload("res://arte/piezas/sumicio/sumiciu.tscn")
 const VisualSumiciu := preload("res://presentacion/sumiciu_3d.gd")
@@ -91,7 +91,7 @@ func _montar() -> void:
 	_montar_cofre_agua()
 	EncargoMarimanta.sincronizar()
 	Cartografia.jugador = Vector2i(-1, -1)      # el mapa sigue enseñando la Fraga, pero Mid no está en ella
-	Niveles.precargar("Bosque_02")              # la vuelta a la Fraga ya leída cuando se pulse E
+	Niveles.precargar(DESTINO_FRAGA.get_slice(":", 0))   # la vuelta a la Fraga ya leída cuando se pulse E
 	var caco := _figura("Caco", Maqueta.celda(_maqueta.caco), 2)
 	caco.position = _maqueta.caco.global_position
 	_montar_hud()
@@ -130,6 +130,7 @@ func _physics_process(delta: float) -> void:
 		# La Torre Verde: dentro se sigue con la audiencia, los cofres y Marimanta (abajo).
 		var cambio := _sala_torre.cambio_por_posicion(_posicion_en_torre, _mid.position)
 		_posicion_en_torre = _mid.position
+		_sala_torre.seguir(_mid.position, delta)
 		if cambio != 0:
 			_cambiar_planta(cambio)
 			return
@@ -167,6 +168,13 @@ func _physics_process(delta: float) -> void:
 				pista = "[E] Hablar con el caco"
 			if _en_planta_de("marimanta") and _cerca(_maqueta.marimanta):
 				pista = "[E] Hablar con Marimanta"
+	# 12/12 (revisión del interior, A1 y A5): la Maestre del aula y lo que se usa en cada planta.
+	if pista == "" and _maestre_en_aula_cerca():
+		pista = "[E] Hablar con Marimanta"
+	if _en_torre() and (pista == "" or _uso_de_torre()):
+		var uso_pista := String(_sala_torre.uso_cerca(_mid.position).get("pista", ""))
+		if uso_pista != "":
+			pista = uso_pista
 	if _cerca(_maqueta.inicio):
 		pista = "[E] Volver a la Fraga"
 	if _interior != null and _interior.torre and pista == "" and _en_planta_de("cofre_magico") and CofreMagico.cerca(get_tree(), _mid.position):
@@ -182,9 +190,13 @@ func _physics_process(delta: float) -> void:
 		_pista.text = "[E] Abrir cofre épico" if Flags.i().tiene(ADMISION) else "[E] Examinar cofre épico"
 	elif _puerta_cercana() != null and not Flags.i().tiene(COFRE_UNIFORME):
 		_pista.text = "Puerta cerrada"
+	# 11/12 (revisión A2): el nombre de la planta va DELANTE del objetivo, sin taparlo (antes, en el despacho se perdían «Entrega el
+	# grimorio» y «Recoge el uniforme»).
 	if _interior != null and _interior.torre and _sala_torre != null:
 		if _sala_torre.planta > 0:
-			_objetivo.text = _sala_torre.nombre_planta()
+			var planta := _sala_torre.nombre_planta().trim_prefix("Torre Verde · ")
+			planta = planta.left(1).to_upper() + planta.substr(1)
+			_objetivo.text = planta + (" · " + _objetivo.text if _objetivo.text != "" else "")
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -216,6 +228,16 @@ func _interactuar() -> bool:
 		return true
 	if _cerca(_maqueta.inicio):
 		return _volver_a_la_fraga()
+	if _maestre_en_aula_cerca():
+		_hablar_con_maestre_en_aula()
+		return true
+	if _en_torre() and (_uso_de_torre() or not (_en_planta_de("marimanta") and _cerca(_maqueta.marimanta))):
+		var uso := _sala_torre.uso_cerca(_mid.position)
+		if not uso.is_empty():
+			_dialogo.text = _sala_torre.usar(uso)
+			if uso.get("accion", "") == "descansar":
+				_descansar()
+			return true
 	match _fase:
 		Fase.PORTON:
 			if _cerca(_maqueta.guardia):
@@ -239,20 +261,24 @@ func _interactuar() -> bool:
 
 
 func _objetivo_libre() -> String:
+	# 12/12 (revisión del interior, A4): dentro de la torre no se dice «en la Torre Verde», sino a qué planta subir.
+	var subir := "Sube al despacho, arriba del todo, y " if _en_torre() and not _en_planta_de("marimanta") else ""
 	if not EncargoMarimanta.recibido():
-		return "Habla con Marimanta en la Torre Verde."
+		if subir != "":
+			return subir + "habla con Marimanta."
+		return "Habla con Marimanta." if _en_torre() else "Habla con Marimanta en la Torre Verde."
 	if Flags.i().tiene(EncargoMarimanta.COFRE_AGUA):
 		return "Encargo cumplido · visita el poblado o vuelve a la Fraga."
 	if Flags.i().tiene(EncargoMarimanta.ENTREGADO):
-		return "Abre el cofre legendario junto a Marimanta."
+		return (subir + "abre el cofre legendario.") if subir != "" else "Abre el cofre legendario junto a Marimanta."
 	if EncargoMarimanta.listo_para_entregar():
-		return "Entrega el trabajo de campo a Marimanta."
+		return subir + ("entrega" if subir != "" else "Entrega") + " el trabajo de campo a Marimanta."
 	return "Encargo: mapa de Bosque 02 al %d %% (meta %d %%), planta y criatura (%d/3 hechos)." % [
 		Cartografia.porcentaje_de(Cartografia.NIVEL_ENCARGO), Cartografia.META, EncargoMarimanta.pasos_hechos()]
 
 
 func _volver_a_la_fraga() -> bool:
-	if Niveles.en_curso or not Niveles.existe("Bosque_02"):
+	if Niveles.en_curso or not Niveles.existe(DESTINO_FRAGA.get_slice(":", 0)):
 		return false
 	if _fase == Fase.LIBRE and Flags.i().tiene(COFRE_UNIFORME):
 		_fase = Fase.REGRESO
@@ -411,8 +437,10 @@ func _entrar(puerta: Node3D, colocar: bool) -> void:
 		if maestre_aula != null:
 			maestre_aula.visible = Flags.i().tiene(COFRE_UNIFORME)
 		_posicion_en_torre = _mid.position
+		_ambiente_exterior(false)
 		mundo._giro_cam = 0.0
 		mundo.camara_gira = false
+		_sala_torre.seguir(_mid.position, 0.0, true)
 		_interior.camara.make_current()
 	else:
 		_activar_camara_juego(mundo)
@@ -423,6 +451,7 @@ func _salir() -> void:
 	# La torre se deja siempre en la planta baja: así al volver a entrar se entra por el aula, y las casillas quedan como las dejó la puerta.
 	if _sala_torre != null and _interior == _sala_torre:
 		_maqueta.suelo.visible = _suelo_exterior_visible
+		_ambiente_exterior(true)
 		if _sala_torre.planta != 0:
 			_sala_torre.ir_a_planta(0)
 	var regreso := _casa.to_global(_hueco_puerta(_casa) + Vector3.BACK * 0.76)
@@ -461,6 +490,72 @@ func _en_planta_de(sitio: String) -> bool:
 	return int(_sala_torre.planta) == _sala_torre.planta_de(sitio)
 
 
+func _en_torre() -> bool:
+	return _sala_torre != null and _interior == _sala_torre
+
+
+## 12/12 (revisión del interior, A1): la Marimanta del aula (Torre_0_Aula, Habitantes/MarimantaEnAula) da clase cuando ya llevas el
+## uniforme. Antes no decía nada aunque el objetivo mandaba hablar con ella; ahora te manda al despacho, que es donde se despacha todo.
+func _maestre_en_aula() -> Node3D:
+	if not _en_torre() or _sala_torre.planta != 0:
+		return null
+	var maestre := _sala_torre.get_node_or_null("Plantas/Aula/Habitantes/MarimantaEnAula") as Node3D
+	return maestre if maestre != null and maestre.visible else null
+
+
+## 12/12 (revisión B3): en el despacho, el escritorio queda detrás de Marimanta, dentro de su alcance (2,7 m). Si Mid está más cerca
+## del escritorio que de ella, la pista y la E son para el escritorio. Solo lo que lleva `antes_que_maestre` en USOS; el cristal del
+## hueco se mira desde el otro lado, lejos de ella.
+func _uso_de_torre() -> bool:
+	if not _en_torre() or not _en_planta_de("marimanta") or not _cerca(_maqueta.marimanta):
+		return false
+	var uso := _sala_torre.uso_cerca(_mid.position)
+	if uso.is_empty() or not uso.get("antes_que_maestre", false):
+		return false
+	return _distancia_plana(_mid.position, _sala_torre.posicion_uso(uso)) < _distancia_plana(_mid.position, _maqueta.marimanta.global_position)
+
+
+func _maestre_en_aula_cerca() -> bool:
+	var maestre := _maestre_en_aula()
+	return maestre != null and _distancia_plana(_mid.position, maestre.global_position) < 1.9
+
+
+func _hablar_con_maestre_en_aula() -> void:
+	var maestre := _maestre_en_aula()
+	if maestre.has_method("hablar"):
+		maestre.hablar()
+	if not EncargoMarimanta.recibido():
+		_dialogo.text = "Marimanta · Ahora estoy con los de primero. Sube a mi despacho, arriba del todo, y allí hablamos."
+	elif Flags.i().tiene(EncargoMarimanta.COFRE_AGUA):
+		_dialogo.text = "Marimanta · Buen trabajo en la Fraga. Siéntate si quieres: esto también entra en el Nivel I."
+	elif Flags.i().tiene(EncargoMarimanta.ENTREGADO):
+		_dialogo.text = "Marimanta · Tu runa te espera en el cofre de mi despacho. Sube a por ella."
+	elif EncargoMarimanta.listo_para_entregar():
+		_dialogo.text = "Marimanta · ¿Traes el cuaderno lleno? Súbemelo al despacho y lo miramos con calma."
+	else:
+		_dialogo.text = "Marimanta · ¿Ya de vuelta? El mapa de la Fraga no se hace solo."
+
+
+## 12/12 (revisión del interior, A5): la cama de Mid en las celdas. Llena la vida y la tinta y guarda la partida.
+func _descansar() -> void:
+	_mid.vida = Estado.i().vida_max
+	_mid.vida_cambiada.emit(_mid.vida, Estado.i().vida_max)
+	if _mid.tinta != null:
+		_mid.tinta.rellenar_barra()
+	PlayLog.event("torre_descanso", {})
+	Partida.autoguardar(get_tree(), "monte_sumicio_descanso")
+
+
+## 12/12 (revisión del interior, A3): los pétalos y las hojas del exterior (prueba_test2.gd, `_ambiente`) siguen a la cámara del mundo y
+## se veían flotar dentro de la torre. Se apagan al entrar y vuelven al salir.
+func _ambiente_exterior(ver: bool) -> void:
+	for nombre in ["Ambiente1", "Ambiente2"]:
+		var p := get_parent().find_child(nombre, true, false) as GPUParticles3D
+		if p != null:
+			p.visible = ver
+			p.emitting = ver
+
+
 ## Sube o baja una planta, con el mismo fundido corto que las puertas.
 func _cambiar_planta(delta: int) -> void:
 	_en_transicion = true
@@ -473,6 +568,7 @@ func _cambiar_planta(delta: int) -> void:
 	_sala_torre.ir_a_planta(_sala_torre.planta + delta)
 	_colocar_mid(_sala_torre.llegada(delta), Vector3.FORWARD if delta > 0 else Vector3.BACK)
 	_posicion_en_torre = _mid.position
+	_sala_torre.seguir(_mid.position, 0.0, true)
 	_dialogo.text = ""
 	PlayLog.event("torre_planta", {"planta": _sala_torre.planta})
 	_mid.set_physics_process(true)
@@ -631,18 +727,24 @@ func _montar_torre(mundo: Node) -> void:
 
 
 func _hablar_con_marimanta() -> void:
-	_dialogo.tecla = "[E] continuar" if _parlamento < AUDIENCIA.size() - 1 else ""
-	_dialogo.text = String(AUDIENCIA[mini(_parlamento, AUDIENCIA.size() - 1)])
-	_dialogo.tecla = ""
+	_decir_parte(AUDIENCIA)
 	_parlamento += 1
 	if _parlamento < AUDIENCIA.size():
 		return
 	Flags.i().poner(ADMISION)
 	_fase = Fase.LIBRE
 	_parlamento = 0
-	# Oro de prueba para poder hacer un intercambio en esta escena aislada.
-	Estado.i().dar_oro(15)
+	# 11/12 (revisión A3): fuera los 15 de oro «de prueba» que daba la admisión; esta escena es la del juego.
 	Partida.autoguardar(get_tree(), "monte_sumicio_admision")
+
+
+## Dice la frase `_parlamento` de una conversación de varias frases, con «[E] continuar» en todas menos la última
+## (11/12, revisión A5: el encargo y la entrega no lo enseñaban; la audiencia sí).
+func _decir_parte(frases: Array) -> void:
+	var i := mini(_parlamento, frases.size() - 1)
+	_dialogo.tecla = "[E] continuar" if i < frases.size() - 1 else ""
+	_dialogo.text = String(frases[i])
+	_dialogo.tecla = ""
 
 
 ## Marimanta después de la admisión: el encargo, el recordatorio o la entrega.
@@ -650,7 +752,7 @@ func _marimanta_despues() -> void:
 	if not Flags.i().tiene(COFRE_UNIFORME):
 		_dialogo.text = "Marimanta · Primero el uniforme: está en el cofre que hay detrás de mí."
 	elif not EncargoMarimanta.recibido():
-		_dialogo.text = String(ENCARGO[_parlamento])
+		_decir_parte(ENCARGO)
 		_parlamento += 1
 		if _parlamento >= ENCARGO.size():
 			_parlamento = 0
@@ -658,7 +760,7 @@ func _marimanta_despues() -> void:
 			EncargoMarimanta.sincronizar()
 			Partida.autoguardar(get_tree(), "monte_sumicio_encargo")
 	elif EncargoMarimanta.listo_para_entregar():
-		_dialogo.text = String(ENTREGA[_parlamento])
+		_decir_parte(ENTREGA)
 		_parlamento += 1
 		if _parlamento >= ENTREGA.size():
 			_parlamento = 0
@@ -750,7 +852,17 @@ func _figura(nombre: String, c: Vector2i, oficio: int, padre: Node3D = null) -> 
 	var contenedor: Node = self if padre == null else padre
 	contenedor.add_child(figura)
 	figura.global_position = Maqueta.punto(c)
+	# 12/12/2026 (revisión del pueblo, B7): el nombre sobre la cabeza era enorme (0,012 m por píxel) y tapaba la cancela. Más pequeño y con
+	# contorno, para que se lea sin taparla.
+	var rotulo := figura.get_node_or_null("Nombre") as Label3D
+	if rotulo != null:
+		rotulo.pixel_size = ROTULO_PIXEL
+		rotulo.outline_size = 10
+		rotulo.outline_modulate = Color(0.12, 0.10, 0.08, 0.85)
 	return figura
+
+
+const ROTULO_PIXEL := 0.0065
 
 
 func _montar_hud() -> void:

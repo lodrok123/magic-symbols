@@ -1,7 +1,7 @@
 extends RefCounted
 
-const Estado = preload("res://nucleo/materiales/estado_material.gd")
-var pieza: Estado
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")
+var pieza: EstadoMaterial
 var combustible := 1.0
 var exposicion := 0.0
 var demora: float
@@ -10,7 +10,7 @@ var drenado := 0.0
 var evaporado := 0.0
 
 func _init(segundos: float = 1.0, consumo: float = 0.2, material: String = "madera") -> void:
-	pieza = Estado.new(material,0.004)
+	pieza = EstadoMaterial.new(material,0.004)
 	demora = maxf(0.01,segundos)
 	ritmo = maxf(0.0,consumo)
 

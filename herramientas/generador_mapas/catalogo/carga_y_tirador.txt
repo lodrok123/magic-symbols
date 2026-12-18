@@ -2,8 +2,7 @@
 ; titulo Carga y tirador: ¿a quién primero?
 ; tipo combate
 ; necesita fuego+flecha
-; validacion ajustes
-; nota_playtest Los guerreros tienen que ser una amenaza inmediata y el arquero una amenaza incipiente. Da opciones de echar resina (una tinaja de resina) para controlar o barriles para que haya formas de destruirlo.
+; validacion aceptado
 ; dificultad 2
 ; pide fuego (y decidir a quién se mata primero)
 ; resuelto vg.todos_derrotados

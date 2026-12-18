@@ -34,6 +34,8 @@ cristal_tierra	reaccion	raiz	tierra	-	1	1	1	bosque
 resina	tabla	arbol	golpe	-	1	1	1	bosque	tabla `tronco_golpe`: golpe F a un árbol, cada 30 s
 corteza	tabla	arbol	golpe	-	1	1	1	bosque	tabla `tronco_golpe`
 panal	reactivo	colmena	viento	-	1	1	2	bosque	pieza nueva `colmena`: el viento lo descuelga; el fuego lo quema (nada) y suelta esporas de veneno 3 s
+huevo	reactivo	nido	tierra	-	1	1	2	bosque	13/12: un golpe de tierra en el tronco del árbol del nido
+huevo_asado	reactivo	nido	fuego	-	1	1	2	bosque	15/12: el fuego quema el nido y caen los huevos asados (si quedaban)
 pluma	reactivo	nido	viento	-	1	1	1	bosque	pieza nueva `nido` (en un árbol): el viento lo sacude
 seda	reaccion	telarana	hielo	-	1	1	1	todas	Reactivo3D `telarana` + `+helable`: helada se recoge con E y da seda
 carbon	tabla	seto	consumido	-	0.3	1	1	todas	tabla `seto_quemado`: al consumirse un seto, tronco o puerta goblin
@@ -122,6 +124,9 @@ nenufar	recoger	nenufar	E	-	1	1	1	pantano	modelo shd_waterlily_patch_01 (Stylesc
 espadana	recoger	espadana	E	-	1	1	1	pantano	modelo shd_bulrush_02 (Stylescape HD)
 resina	recoger	tronco_resina	E	-	1	1	1	bosque	7/12: tronco con resina (arte/piezas/tronco_resina); deja tronco_sin_resina hasta que rebrota
 corteza	recoger	ramas	E	-	1	1	1	bosque	7/12: ramas del suelo (arte/piezas/ramas_suelo)
+carbon	reaccion	ramas	fuego	-	1	1	1	bosque	13/12 (Pablo, revisión de reactivos): el montón de ramas arde y queda carbón recogible
+ambar	reaccion	tronco_resina	fuego	-	1	1	1	bosque	15/12 (Pablo: la resina es combustible): el tronco de resina arde largo, contagia y queda ámbar recogible
 esporas	recoger	bejin	E	-	1	1	1	todas	7/12: bejín, la seta que suelta esporas (arte/piezas/setas_amarillas)
 brote_chispa	recoger	brote_chispa	E	-	1	1	1	cueva	7/12: Lost Cave lost_glowingplant_a (fuera de git); también en el pantano
 cristal_escarcha	recoger	cristal_escarcha	E	-	1	1	1	cueva	7/12: Lost Cave lost_singlecrystal_blue_a (fuera de git)
+brazal_resguardo	cofre	cofre_legendario	abrir	-	1	1	1	cueva	16/12: cofre legendario de la sala del rostro (Cueva de Terra Fina)

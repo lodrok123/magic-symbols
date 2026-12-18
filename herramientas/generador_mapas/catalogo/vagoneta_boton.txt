@@ -3,7 +3,7 @@
 ; tipo premio
 ; necesita fuego+flecha | agua+flecha | tierra+flecha
 ; validacion aceptado
-; pide un hechizo al botón
+; pide accionar la palanca con E
 ; resuelto muro.roto
 ;  Un nicho tapado por un muro agrietado (con un cofre detrás) y, delante, una vía que va recta hacia él. Empujada a mano la vagoneta llega
 ;  despacio y no rompe nada; hay que LANZARLA: un hechizo al botón de la derecha la hace rodar sola, choca contra el muro y lo rompe.
@@ -20,5 +20,8 @@
 ; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
 ; pieza muro muro 2 2 golpes=6
 ; pieza vag vagoneta 2 5 rieles=2,3..2,5 sentido=n
-; pieza boton pulsador 3 3 modo=magia rearme=1
-; puzle lanza cuando=boton.pulsado hace=vag.rodar
+;  16/12 (fase 0, R1): la palanca (detonador, E) va junto a la vagoneta y la lanza; antes era un botón de cualquier magia en 3,3.
+; pieza lanzador pulsador 3 5 modo=palanca rearme=1
+; puzle lanza cuando=lanzador.pulsado hace=vag.rodar
+; prueba solucion A: usa lanzador | espera muro roto | max 8 | abre cofre
+; prueba nada: golpe fuego lanzador | nunca muro roto | durante 5

@@ -338,7 +338,12 @@ func hay_otra_interaccion() -> bool:
 		if is_instance_valid(n) and n.has_method("cerca") and String(n.get("modo")) == SalidaNivel3D.MODO_USAR and bool(n.call("cerca")):
 			return true
 	for n in get_tree().get_nodes_in_group("e_cofre"):          # CofrePuzle: cerrado y a ALCANCE_COFRE (2,7)
-		if is_instance_valid(n) and bool(n.get("es_cerrado")) and not bool(n.get("_abriendo")) and PistaProximidad.dist_plana((n as Node3D).global_position, yo) <= 2.7:
+		if not is_instance_valid(n):
+			continue
+		# En el grupo están el cofre (es_cerrado / _abriendo) y el tintero de savia (escrito_ya / pidiendo): cada uno con sus variables, las del otro son null.
+		var cofre_libre: bool = n.get("es_cerrado") == true and n.get("_abriendo") != true
+		var tintero_libre: bool = n.get("escrito_ya") == false and n.get("pidiendo") == false
+		if (cofre_libre or tintero_libre) and PistaProximidad.dist_plana((n as Node3D).global_position, yo) <= 2.7:
 			return true
 	for n in get_tree().get_nodes_in_group("e_puerta"):         # PuertaPuzle con llave, a ALCANCE_USAR (3,2)
 		if is_instance_valid(n) and String(n.get("llave")) != "" and not bool(n.get("abierta")) and PistaProximidad.dist_plana((n as Node3D).global_position, yo) <= 3.2:

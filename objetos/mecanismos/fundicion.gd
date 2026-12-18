@@ -1,17 +1,17 @@
 extends RefCounted
 
 const Red = preload("res://nucleo/materiales/red_ambiental.gd")
-const Estado = preload("res://nucleo/materiales/estado_material.gd")
+const EstadoMaterial = preload("res://nucleo/materiales/estado_material.gd")
 const AGUA = preload("res://nucleo/water_rune.tres")
 const HIELO = preload("res://nucleo/ice_rune.tres")
 const FUEGO = preload("res://nucleo/fire_rune.tres")
 const RAYO = preload("res://nucleo/lightning_rune.tres")
 const RECORRIDO := 2.0
 var red := Red.new()
-var emisor := Estado.new("metal",0.002)
-var puente: Estado
-var bobina := Estado.new("metal",0.002)
-var carro := Estado.new("metal",0.001)
+var emisor := EstadoMaterial.new("metal",0.002)
+var puente: EstadoMaterial
+var bobina := EstadoMaterial.new("metal",0.002)
+var carro := EstadoMaterial.new("metal",0.001)
 var x := 0.0
 var velocidad := 0.0
 var polaridad := 1
@@ -20,7 +20,7 @@ var contacto := true
 var horno := false
 
 func _init(material: String = "madera") -> void:
-	puente = Estado.new(material,0.002)
+	puente = EstadoMaterial.new(material,0.002)
 	red.agregar(emisor)
 	red.agregar(puente)
 	red.agregar(bobina)

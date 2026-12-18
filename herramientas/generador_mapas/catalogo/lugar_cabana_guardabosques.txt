@@ -1,0 +1,17 @@
+; catalogo lugar_cabana_guardabosques
+; titulo La cabaña del guardabosques
+; tipo lugar
+; solo_mano si
+; bioma bosque
+; necesita -
+;  12/12/2026 (Pablo: «sería una sala única del bosque del guardabosques»): LUGAR ÚNICO de BosqueCabana. Sustituye a la cabaña provisional (parámetro `cabana`).
+;  La cabaña modular de Meshy (arte/piezas/cabana_guardabosques.tscn) con su leñera, el castaño, el cierre de piedra, la cancela, el carro y la guardabosques (letra m).
+;  El plano y las piezas salen de mundo/datos_nivel/mapas/CabanaGuardabosques.txt cada vez que se genera (lo escribe herramientas/cabana_kit/mapa_cabana.py; se juega
+;  solo con escenas/PruebaCabanaGuardabosques.tscn). Se toma solo el corazón del lugar (13 × 14, lo que mide un claro): la pontella, el arroyo y la senda de llegada
+;  de ese mapa quedan fuera, y las piezas de fuera del recorte no se trasladan.
+;  FALTA: el aspecto de lugar_cabana.gd (patio de pizarra, charcos, luz de tarde, bolos y helechos) no viene con la plantilla: es del guion de la escena suelta.
+; validacion pendiente
+; desde_mapa CabanaGuardabosques
+; recorte 7 6 19 19
+; entrada s
+; bocas n e s

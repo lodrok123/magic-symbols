@@ -1,5 +1,7 @@
 # Niveles de bosque de la sección jugable: BosqueGen01 → BosqueGen02 → BosqueCabana (26/11/2026)
 
+> **Superado (16/12/2026).** Este documento describe una ruta, unos niveles o unos kits de hechizos que ya no son los de la demo. La ruta vigente está en [RUTA_DEMO.md](RUTA_DEMO.md) (`Niveles.RUTA_DEMO` y `Niveles.HECHIZOS_RUTA`). Se conserva como historia: no lo uses para decidir.
+
 Encargo de Pablo: «hacer al menos 3 niveles medio grandes de bosque para las siguientes escenas: 01, 02 y cabaña del guardabosques, con el objetivo de preparar una sección jugable. El flujo será primero generar una aproximación con el generador y retocar a mano; los niveles actuales [Bosque_01, Bosque_02] son POC».
 
 Esto es la **primera aproximación**: tres mapas hechos con el generador de mapas (algoritmo «bosque»), enlazados entre sí y jugables de principio a fin, para que Pablo los retoque a mano en el generador o en el editor. No se ha tocado ningún nivel existente ni `NIVEL_INICIAL`.

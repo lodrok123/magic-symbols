@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_chimenea.gltf" id="m0"]
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_cumbrera.gltf" id="m1"]
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_esquinal.gltf" id="m2"]
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_hastial.gltf" id="m3"]
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_muro_puerta.gltf" id="m4"]
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_muro_recto.gltf" id="m5"]
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_muro_ventana.gltf" id="m6"]
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_porche.gltf" id="m7"]
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/casa_tejado_tramo.gltf" id="m8"]
+
+[sub_resource type="ConvexPolygonShape3D" id="forma_0"]
+points = PackedVector3Array(-4.022, 0, -1.852, -4.022, 0, 1.852, -4.022, 3.6642, -1.852, -4.022, 3.6642, 1.852, 4.022, 0, -1.852, 4.022, 0, 1.852, 4.022, 3.6642, -1.852, 4.022, 3.6642, 1.852)
+
+[sub_resource type="StandardMaterial3D" id="mat_relleno"]
+albedo_color = Color(0.07, 0.06, 0.05, 1)
+
+[sub_resource type="BoxMesh" id="caja_relleno"]
+size = Vector3(7.6398, 1.9945, 3.0398)
+material = SubResource("mat_relleno")
+
+[node name="cabana_guardabosques" type="Node3D"]
+metadata/id = "cabana_guardabosques"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Meshy (generado por Pablo, 11/12/2026), kit de la cabaña del guardabosques"
+metadata/categoria = "edificio"
+metadata/modular = true
+
+[node name="modelo" type="Node3D" parent="."]
+
+[node name="casa_muro_puerta_00" parent="modelo" instance=ExtResource("m4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, 1.561)
+
+[node name="casa_muro_ventana_01" parent="modelo" instance=ExtResource("m6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.561)
+
+[node name="casa_muro_recto_02" parent="modelo" instance=ExtResource("m5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, 1.561)
+
+[node name="casa_muro_recto_03" parent="modelo" instance=ExtResource("m5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.3, 0, -1.561)
+
+[node name="casa_muro_recto_04" parent="modelo" instance=ExtResource("m5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.561)
+
+[node name="casa_muro_recto_05" parent="modelo" instance=ExtResource("m5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.3, 0, -1.561)
+
+[node name="casa_muro_recto_06" parent="modelo" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.861, 0, 0)
+
+[node name="casa_muro_recto_07" parent="modelo" instance=ExtResource("m5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.861, 0, 0)
+
+[node name="casa_esquinal_08" parent="modelo" instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.861, 0, 1.561)
+
+[node name="casa_esquinal_09" parent="modelo" instance=ExtResource("m2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.861, 0, -1.561)
+
+[node name="casa_esquinal_10" parent="modelo" instance=ExtResource("m2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.861, 0, 1.561)
+
+[node name="casa_esquinal_11" parent="modelo" instance=ExtResource("m2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.861, 0, -1.561)
+
+[node name="casa_hastial_12" parent="modelo" instance=ExtResource("m3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.861, 2.0345, 0)
+
+[node name="casa_hastial_13" parent="modelo" instance=ExtResource("m3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.861, 2.0345, 0)
+
+[node name="casa_tejado_tramo_14" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6006, 3.6642, -0.05)
+
+[node name="casa_tejado_tramo_15" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.6006, 3.6642, 0.05)
+
+[node name="casa_tejado_tramo_16" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5719, 3.6642, -0.05)
+
+[node name="casa_tejado_tramo_17" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.5719, 3.6642, 0.05)
+
+[node name="casa_tejado_tramo_18" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5431, 3.6642, -0.05)
+
+[node name="casa_tejado_tramo_19" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.5431, 3.6642, 0.05)
+
+[node name="casa_tejado_tramo_20" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5144, 3.6642, -0.05)
+
+[node name="casa_tejado_tramo_21" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.5144, 3.6642, 0.05)
+
+[node name="casa_tejado_tramo_22" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5144, 3.6642, -0.05)
+
+[node name="casa_tejado_tramo_23" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.5144, 3.6642, 0.05)
+
+[node name="casa_tejado_tramo_24" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5431, 3.6642, -0.05)
+
+[node name="casa_tejado_tramo_25" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.5431, 3.6642, 0.05)
+
+[node name="casa_tejado_tramo_26" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5719, 3.6642, -0.05)
+
+[node name="casa_tejado_tramo_27" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5719, 3.6642, 0.05)
+
+[node name="casa_tejado_tramo_28" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6006, 3.6642, -0.05)
+
+[node name="casa_tejado_tramo_29" parent="modelo" instance=ExtResource("m8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.6006, 3.6642, 0.05)
+
+[node name="casa_cumbrera_30" parent="modelo" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7765, 3.3893, 0)
+
+[node name="casa_cumbrera_31" parent="modelo" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5177, 3.3893, 0)
+
+[node name="casa_cumbrera_32" parent="modelo" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2588, 3.3893, 0)
+
+[node name="casa_cumbrera_33" parent="modelo" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3893, 0)
+
+[node name="casa_cumbrera_34" parent="modelo" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2588, 3.3893, 0)
+
+[node name="casa_cumbrera_35" parent="modelo" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5177, 3.3893, 0)
+
+[node name="casa_cumbrera_36" parent="modelo" instance=ExtResource("m1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7765, 3.3893, 0)
+
+[node name="casa_chimenea_37" parent="modelo" instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 2.6271, -0.75)
+
+[node name="casa_porche_38" parent="modelo" instance=ExtResource("m7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, 2.746)
+
+[node name="relleno" type="MeshInstance3D" parent="modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9973, 0)
+mesh = SubResource("caja_relleno")
+
+[node name="luz_porche" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 1.7, 2.872)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 2.2
+omni_range = 5.5
+omni_attenuation = 1.4
+
+[node name="luz_ventana" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 2.422)
+light_color = Color(1, 0.66, 0.3, 1)
+light_energy = 1.4
+omni_range = 3.2
+omni_attenuation = 1.6
+
+[node name="cuerpo" type="StaticBody3D" parent="."]
+collision_layer = 1024
+collision_mask = 0
+
+[node name="forma_0" type="CollisionShape3D" parent="cuerpo"]
+shape = SubResource("forma_0")
+

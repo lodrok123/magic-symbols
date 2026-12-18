@@ -109,6 +109,12 @@ func _al_cambiar(c: Vector2i, estado: String, si: bool) -> void:
 func _al_material(c: Vector2i, material: String) -> void:
 	if material == "hierba" and not sin_brote.has(c):
 		_poner_brote(c)
+	elif material != "hierba" and _brotes.has(c):
+		# 13/12: la casilla deja de ser hierba (el bancal de tocón que se quema): su brote se va con ella.
+		var s: Sprite3D = _brotes[c] as Sprite3D
+		_brotes.erase(c)
+		if is_instance_valid(s):
+			s.queue_free()
 
 
 # --- Escombro -------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://escenas/revision_reactivos.gd" id="3_rev"]
+
+[node name="PruebaMuestrarioReactivos" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "MuestrarioReactivos"
+estilo = "bosque"
+agua_fisica = true
+agua_corre = false
+kit = "pruebas"
+cofres_de_letra = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="RevisionReactivos" type="Node" parent="."]
+script = ExtResource("3_rev")

@@ -23,12 +23,14 @@ const POR_BIOMA: Dictionary = {
 	"bosque": TABLA_BOSQUE,
 	"ruinas": TABLA_BOSQUE,
 	"cueva": [["musgo", 2], ["helecho_cueva", 2], ["seta_palida", 1], ["bejin", 1], ["brote_chispa", 1], ["cristal_escarcha", 1]],
-	# 3/12 (Pablo: «sí, hazlo»): el pantano tenía la del bosque. Espadaña y nenúfar del pack Stylescape HD; el nenúfar solo en la ORILLA (`SOLO_ORILLA`).
+	# 3/12 (Pablo: «sí, hazlo»): el pantano tenía la del bosque. Espadaña y nenúfar del pack Stylescape HD; los dos solo en la ORILLA (`SOLO_ORILLA`).
 	"pantano": [["espadana", 3], ["nenufar", 3], ["helecho", 1], ["seta", 1], ["raiz", 1], ["brote_chispa", 1]],
 }
 ## Plantas que solo salen junto al agua (una casilla `~` en las 4 direcciones). En un sitio seco se cambian por la planta de al lado. Sin mapa cargado
 ## (la vista del generador) no se comprueba.
-const SOLO_ORILLA: Dictionary = {"nenufar": "espadana"}
+## 13/12 (Pablo, revisión de reactivos, espadaña: «revisar que se pone cerca de zonas con agua»): la ESPADAÑA también es de orilla. Antes era justo la planta
+## que SUSTITUÍA al nenúfar en los sitios secos (`{"nenufar": "espadana"}`), así que salía en medio del claro, lejos del agua. Ahora las dos, en seco, son helecho.
+const SOLO_ORILLA: Dictionary = {"nenufar": "helecho", "espadana": "helecho"}
 const REBROTA: int = 90                 ## s que tarda en rebrotar lo cogido (la clave `rebrota=` de la pieza)
 const GRUPO_MAX: int = 3                ## plantas del mismo tipo por mata (de 1 a este número)
 const PROB_VECINO: float = 0.55         ## probabilidad de sumar otra planta del mismo tipo en un sitio vecino, por cada planta que aún cabe en la mata

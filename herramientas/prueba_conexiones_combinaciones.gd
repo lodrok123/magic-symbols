@@ -23,9 +23,11 @@ const PLANTILLAS: Array = [
 	"rv_pila_dos_rejas", "rv_acueducto_sobre_fuego", "rv_peso_largo", "rv_dos_placas", "rv_placa_dos_rejas", "rv_placa_boton_cruce",
 ]
 ## 7/12 · piezas en T y puentes que tiene que poner cada plantilla de revisión (las demás: las que salgan, y ningún cruce sin puente)
+## 16/12 (regla de Pablo: surco solo para el agua; el fuego sin línea; la cuerda, solo en puzles de peso y sin surco): ya no hay T de
+## cuerda (va atada con una argolla) ni puentes sobre el fuego o la cuerda.
 const ESPERA: Dictionary = {
-	"rv_pila_dos_rejas": [1, 0], "rv_acueducto_sobre_fuego": [0, 1], "rv_peso_largo": [0, 0], "rv_dos_placas": [0, 0],
-	"rv_placa_dos_rejas": [1, 0], "rv_placa_boton_cruce": [0, 1],
+	"rv_pila_dos_rejas": [1, 0], "rv_acueducto_sobre_fuego": [0, 0], "rv_peso_largo": [0, 0], "rv_dos_placas": [0, 0],
+	"rv_placa_dos_rejas": [0, 0], "rv_placa_boton_cruce": [0, 0],
 }
 const BIOMAS: Dictionary = {"ruinas": 3, "bosque": 11, "cueva": 19}       ## bioma -> primera semilla (cada uno, otro mapa)
 const TOL: float = 0.04
@@ -99,6 +101,11 @@ func _geometria(c: Object, n: String, bioma: String) -> void:
 	var pts: Array = c.puntos
 	var suf: String = {"bosque": "_bosque", "cueva": "_cueva"}.get(bioma, "")
 	print("      %s: %s · %d puntos · %.1f m · camino %s" % [n, c.contenido, pts.size(), c.total, str(c.camino)])
+	# 16/12 · regla de Pablo: solo el agua lleva surco; el fuego y lo que tira sin peso, ninguna línea (solo el cerrojo)
+	if bool(c.get("sin_linea")):
+		_ok("%s: sin línea (%s): ni surco ni cuerda" % [n, c.contenido], c.find_child("SurcoMeshy", false, false) == null and c.get("_cuerda") == null)
+		_ok("%s: sin línea: tiene su cerrojo" % n, c.get("_pos_cerrojo") != Vector3.INF or bool(c.get("_sin_cerrojo")))
+		return
 	# a escuadra y en llano (la subida final, vertical)
 	var malos: Array = []
 	for k in range(pts.size() - 1):
@@ -157,6 +164,9 @@ func _geometria(c: Object, n: String, bioma: String) -> void:
 		_ok("%s: el flotador es el de su bioma" % n, flo != null and flo.scene_file_path.get_file() == AcueductoMeshy.m("flotador")["glb"], flo.scene_file_path.get_file() if flo != null else "sin flotador")
 	# piezas del surco
 	var surco: Node = c.find_child("SurcoMeshy", false, false)
+	if bool(c.get("sin_surco")):
+		_ok("%s: la cuerda va sin surco" % n, surco == null)
+		return
 	if surco == null:
 		_ok("%s: hay surco de piezas" % n, false)
 		return
@@ -309,58 +319,66 @@ func _molde(c: Object, n: String) -> void:
 
 ## 7/12 · La cuerda con poleas de una conexión de cadena, floja (`tensa` false, en reposo) o tensa (ya activada).
 func _cuerda(c: Object, n: String, tensa: bool) -> void:
-	if String(c.contenido) != "cadena" or not bool(c.get("_meshy")) or not AcueductoMeshy.hay("polea"):
+	if String(c.contenido) != "cadena" or bool(c.get("sin_linea")) or not bool(c.get("_meshy")) or not AcueductoMeshy.hay("polea"):
 		return
 	var cu: Object = c.get("_cuerda")
-	_ok("%s: la cadena es una cuerda con poleas" % n, cu != null)
+	_ok("%s: la cadena de peso es una cuerda con poleas" % n, cu != null)
 	if cu == null:
 		return
 	var estado: String = "tensa" if tensa else "floja"
+	# 16/12 (Pablo: «crea una estructura para las cuerdas»): por el AIRE, en postes con poleas (objetos/estructura_cuerda_3d.gd)
+	var ruedas: Array = cu.get("ruedas")
 	if not tensa:
-		# una rueda por giro de 90° en el suelo y la polea entera al pie del muro
 		var pts: Array = c.puntos
 		var giros: int = 0
-		# (7/12: la de una T empieza en la T, atada a la otra: sus giros, de ahí en adelante)
+		var ultimo: Vector3 = Vector3.INF
 		var desde_k: int = int(c.get("_t_k")) + 1 if c.get("_t_base") != null else 1
 		for k in range(desde_k, pts.size() - 1):
-			var din: Vector3 = ((pts[k] as Vector3) - (pts[k - 1] as Vector3)).normalized()
-			var dout: Vector3 = ((pts[k + 1] as Vector3) - (pts[k] as Vector3)).normalized()
-			if absf(din.y) < 0.1 and absf(dout.y) < 0.1 and absf(din.dot(dout)) < 0.2:
+			var din: Vector3 = ((pts[k] as Vector3) - (pts[k - 1] as Vector3))
+			var dout: Vector3 = ((pts[k + 1] as Vector3) - (pts[k] as Vector3))
+			din.y = 0.0
+			dout.y = 0.0
+			if din.length() > 0.05 and dout.length() > 0.05 and absf(din.normalized().dot(dout.normalized())) < 0.2:
 				giros += 1
-		var ruedas: Array = cu.get("ruedas")
+				ultimo = pts[k]
+		# el último giro, si queda a menos de una casilla del cerrojo, no lleva poste (el último vano va en diagonal)
+		var fin: Vector3 = pts[pts.size() - 1]
+		if giros > 0 and Vector2(ultimo.x - fin.x, ultimo.z - fin.z).length() < preload("res://objetos/estructura_cuerda_3d.gd").SIN_GIRO_MURO:
+			giros -= 1
 		var al_pie: int = ruedas.filter(func(x: Dictionary) -> bool: return bool(x["pie"])).size()
-		_ok("%s: una rueda en cada giro (%d) y la polea al pie" % [n, giros], ruedas.size() - al_pie == giros and al_pie == 1, "%d ruedas, %d al pie" % [ruedas.size(), al_pie])
+		var en_placa: int = ruedas.filter(func(x: Dictionary) -> bool: return bool(x.get("placa", false))).size()
+		var rama: bool = c.get("_t_base") != null
+		_ok("%s: una rueda en cada giro (%d), la polea de la placa y la del muro" % [n, giros],
+				ruedas.size() - al_pie - en_placa == giros and al_pie == 1 and en_placa == (0 if rama else 1), "%d ruedas, %d al muro, %d en la placa" % [ruedas.size(), al_pie, en_placa])
 		var eje_f: PackedVector3Array = cu.call("eje_actual")
 		var eje_t: PackedVector3Array = cu.call("eje_tenso")
 		var aparte: float = 0.0
-		for i in range(eje_f.size()):
+		for i in range(mini(eje_f.size(), eje_t.size())):
 			aparte = maxf(aparte, eje_f[i].distance_to(eje_t[i]))
-		_ok("%s: en reposo la cuerda está floja (se aparta del camino tenso)" % n, aparte > 0.02, "%.3f u" % aparte)
+		_ok("%s: en reposo la cuerda está floja (hace barriga)" % n, aparte > 0.02, "%.3f u" % aparte)
 	else:
 		var eje_f2: PackedVector3Array = cu.call("eje_actual")
 		var eje_t2: PackedVector3Array = cu.call("eje_tenso")
 		var aparte2: float = 0.0
-		for i in range(eje_f2.size()):
-			# en planta (la altura sigue el fondo de verdad del canal, que en ruinas no es plano)
-			aparte2 = maxf(aparte2, Vector2(eje_f2[i].x - eje_t2[i].x, eje_f2[i].z - eje_t2[i].z).length())
-		_ok("%s: activada, la cuerda está tensa (recta entre poleas, en planta)" % n, aparte2 < 0.002, "%.4f u" % aparte2)
+		for i in range(mini(eje_f2.size(), eje_t2.size())):
+			aparte2 = maxf(aparte2, eje_f2[i].distance_to(eje_t2[i]))
+		_ok("%s: activada, la cuerda está tensa" % n, aparte2 < 0.01, "%.4f u" % aparte2)
 		var giradas: int = 0
-		for rd in (cu.get("ruedas") as Array):
-			if absf((rd["nodo"] as Node3D).rotation.x - float(rd["giro0"])) > 0.5:
+		for rd in ruedas:
+			if absf((rd["nodo"] as Node3D).rotation.z - float(rd["giro0"])) > 0.5:
 				giradas += 1
-		_ok("%s: las ruedas han girado lo que corre la cuerda" % n, giradas == (cu.get("ruedas") as Array).size(), "%d de %d" % [giradas, (cu.get("ruedas") as Array).size()])
-	var nodos: Array = []
-	for x in c.get_parent().get("conexiones"):
-		if x != c and String(x.fuente_id) != String(c.fuente_id):
-			continue                            # (con una T, la otra lleva la T)
-		var surco: Node = x.find_child("SurcoMeshy", false, false)
-		if surco != null:
-			nodos.append_array(surco.get_children())
-	var molde := MoldeAgua.new(self)
-	await molde.preparar(nodos)
-	var malos: Array = molde.cuerda(c)
-	_ok("%s: la cuerda %s va por el fondo del surco" % [n, estado], malos.is_empty(), "; ".join(PackedStringArray(malos.map(func(x): return String(x)))))
-	molde.limpiar()
+		_ok("%s: las ruedas han girado lo que corre la cuerda" % n, giradas == ruedas.size(), "%d de %d" % [giradas, ruedas.size()])
+	# por el aire: los tramos horizontales, por encima de la cabeza (2 u sobre el suelo de debajo), y nada se mete en el suelo
+	var eje: PackedVector3Array = cu.call("eje_actual")
+	var y_c: float = float(cu.get("y_cuerda"))
+	var bajos: Array = []
+	for p in eje:
+		var yf: float = Terreno3D.y_pies(Terreno3D.celda_de(p))
+		if p.y < yf - 0.01:
+			bajos.append("bajo el suelo en %s" % str(p))
+		elif absf(p.y - y_c) < 0.4 and p.y - yf < 2.0:
+			bajos.append("a %.2f u del suelo en %s" % [p.y - yf, str(p)])
+	_ok("%s: la cuerda %s va por el aire, por encima de la cabeza" % [n, estado], bajos.is_empty(), "%d; %s" % [bajos.size(), "; ".join(PackedStringArray(bajos.slice(0, 3)))])
 
 
 func _buscar(x: Node, f: Callable) -> Node:

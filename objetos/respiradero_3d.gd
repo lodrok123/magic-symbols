@@ -45,7 +45,7 @@ const QUEMA_DEFECTO: float = 0.5    ## s que tarda en consumirse una nube suya c
 const ARDE_DEFECTO: float = 6.0     ## s que arde la seta tras prenderla el fuego
 const COLOR_LLAMA: Color = Color(1.0, 0.36, 0.08)          ## rojo-naranja (nunca amarillo)
 const COLOR_LLAMA_FONDO: Color = Color(0.82, 0.14, 0.05)
-const COLOR_LLAMA_LUZ: Color = Color(1.0, 0.42, 0.14)
+const COLOR_LLAMA_LUZ: Color = Color(1.0, 0.22, 0.05)
 const DIRS: Dictionary = {"n": Vector3(0.0, 0.0, -1.0), "e": Vector3(1.0, 0.0, 0.0), "s": Vector3(0.0, 0.0, 1.0), "o": Vector3(-1.0, 0.0, 0.0)}
 
 var celda: Vector2i = Vector2i.ZERO
@@ -130,31 +130,38 @@ func _construir() -> void:
 	_luz.shadow_enabled = false
 	_luz.position = Vector3(0.0, _alto_visible * 0.7, 0.0)
 	add_child(_luz)
-	# La llama (solo mientras arde): tres lenguas de primitivas, rojo-naranja, sobre el sombrero.
+	# La llama (solo mientras arde). 13/12 (Pablo, revisión de reactivos: «Revisar el fuego»): eran tres conos lisos de primitivas y la seta se ponía amarilla.
+	# Ahora son lenguas del fuego de los reactivos (`llama_superficie.gdshader`, el de CombustionObjeto3D: dos quads cruzados por lengua), repartidas sobre el
+	# sombrero y más altas que la seta, y la seta se oscurece como chamuscada en vez de brillar.
 	_llama = Node3D.new()
 	_llama.name = "Llama"
-	_llama.position = Vector3(0.0, _alto_visible * 0.72, 0.0)
+	_llama.position = Vector3(0.0, _alto_visible * 0.74, 0.0)
 	_llama.visible = false
 	add_child(_llama)
-	var lenguas: Array = [[Vector3(0.0, 0.0, 0.0), 0.30, 0.95, COLOR_LLAMA], [Vector3(0.32, 0.0, 0.12), 0.22, 0.65, COLOR_LLAMA_FONDO], [Vector3(-0.30, 0.0, -0.18), 0.24, 0.72, COLOR_LLAMA]]
-	for l in lenguas:
-		var cono := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.0
-		cm.bottom_radius = float(l[1])
-		cm.height = float(l[2])
-		cm.radial_segments = 8
-		cono.mesh = cm
-		var mt := StandardMaterial3D.new()
-		mt.albedo_color = l[3]
-		mt.emission_enabled = true
-		mt.emission = l[3]
-		mt.emission_energy_multiplier = 2.2
-		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cono.material_override = mt
-		cono.position = (l[0] as Vector3) + Vector3(0.0, float(l[2]) * 0.5, 0.0)
-		_llama.add_child(cono)
-		_conos.append(cono)
+	var sombra_llama: Shader = load("res://presentacion/llama_superficie.gdshader") as Shader
+	var r_cap: float = minf(ANCHO_SETA, _alto_visible) * 0.30
+	# [posición sobre el sombrero, alto de la lengua]
+	var lenguas: Array = [[Vector3(0.0, 0.10, 0.0), 1.5], [Vector3(r_cap, 0.0, r_cap * 0.5), 1.05], [Vector3(-r_cap, 0.0, r_cap * 0.35), 1.15],
+		[Vector3(r_cap * 0.3, -0.05, r_cap * 1.1), 0.95], [Vector3(-r_cap * 0.45, 0.05, -r_cap * 0.9), 1.1]]
+	for k in range(lenguas.size()):
+		var l: Array = lenguas[k]
+		var foco := Node3D.new()
+		foco.position = l[0]
+		for giro in [0.0, PI * 0.5]:
+			var mi := MeshInstance3D.new()
+			var quad := QuadMesh.new()
+			quad.size = Vector2(float(l[1]) * 0.7, float(l[1]))
+			mi.mesh = quad
+			mi.position.y = float(l[1]) * 0.5
+			mi.rotation.y = giro
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var mt := ShaderMaterial.new()
+			mt.shader = sombra_llama
+			mt.set_shader_parameter("semilla", float(k) * 2.37 + giro)
+			mi.material_override = mt
+			foco.add_child(mi)
+		_llama.add_child(foco)
+		_conos.append(foco)
 
 
 ## La pieza del decorado, a su medida (alto ALTO_SETA y ancho ≤ ANCHO_SETA), con la base en y = 0 centrada. null si no existe la escena.
@@ -323,14 +330,14 @@ func _pintar(k: float, delta: float = 0.0) -> void:
 	if ardiendo:
 		# La llama (luz cálida y el sombrero rojizo en vez de verde) parpadea con el reloj de la seta.
 		_t_llama += delta
-		_poner_emision(COLOR_LLAMA_FONDO, 1.1, 0.8)
+		_poner_emision(COLOR_LLAMA_FONDO, 0.30, 0.42)        # 13/12: chamuscada y con un rescoldo rojo, no amarilla
 		if _seta != null:
 			_seta.scale = Vector3.ONE
 		if _luz != null:
 			_luz.light_color = COLOR_LLAMA_LUZ
-			_luz.light_energy = 1.7 + 0.4 * sin(_t_llama * 17.0) + 0.2 * sin(_t_llama * 29.0)
+			_luz.light_energy = 0.9 + 0.25 * sin(_t_llama * 17.0) + 0.12 * sin(_t_llama * 29.0)
 		for i in range(_conos.size()):
-			var cn: MeshInstance3D = _conos[i]
+			var cn: Node3D = _conos[i]
 			var f: float = _t_llama * (11.0 + 3.0 * float(i)) + float(i) * 2.1
 			cn.scale = Vector3(1.0 + 0.10 * sin(f * 1.3), 1.0 + 0.22 * sin(f), 1.0 + 0.10 * sin(f * 1.3 + 1.0))
 		return

@@ -46,6 +46,10 @@ const GRACIA_SUELO: float = 1.0               ## s tras absorber en que el suelo
 const ORO_LIMO: int = 5
 ## --- D3 (6/11/2026): dividirse con fuego, bloque con hielo, el elemento en el ataque ---
 const DIVIDE_CON: String = "fuego"            ## el elemento que lo parte en dos (si no es el suyo)
+## 17/12/2026 (Pablo, kit del Bosque 01: «limos de agua y tierra vulnerables al fuego»): teñidos de estos elementos, el fuego NO los parte ni remata
+## al pequeño: les hace su daño de siempre multiplicado por MULT_FUEGO_VULNERABLE (`multiplicador`).
+const VULNERABLES_AL_FUEGO: PackedStringArray = ["agua", "tierra"]
+const MULT_FUEGO_VULNERABLE: float = 2.0
 const BLOQUE_CON: String = "hielo"            ## el elemento que lo congela en un bloque empujable (si no es el suyo)
 const ESCALA_PEQUENO: float = 0.6             ## escala del limo pequeño (= LimoVisual3D.TAMANO_PEQUENO)
 const FRACCION_VIDA_HIJO: float = 0.5         ## cada hijo nace con esta fracción de la vida (máxima y actual) del que se divide
@@ -206,6 +210,8 @@ func accion_elemento(el: String) -> String:
 	if elemento == "":
 		return "tine"
 	if el != elemento:
+		if el == DIVIDE_CON and VULNERABLES_AL_FUEGO.has(elemento):
+			return ""                                       # 17/12: golpe normal, con el ×2 de `multiplicador`
 		if el == DIVIDE_CON:
 			if pequeno:
 				return "muere"
@@ -214,6 +220,13 @@ func accion_elemento(el: String) -> String:
 			return "bloque"
 		return ""
 	return "cura" if grande else "crece"
+
+
+## 17/12/2026: teñido de agua o de tierra, el fuego le hace el doble (VULNERABLES_AL_FUEGO). El resto, la tabla de `Combate3D`.
+func multiplicador(el: String) -> float:
+	if el == DIVIDE_CON and VULNERABLES_AL_FUEGO.has(elemento):
+		return MULT_FUEGO_VULNERABLE
+	return super(el)
 
 
 ## A2: con su elemento (o sin teñir) no hay daño, ni estado, ni empuje: se absorbe. `absorbe` dice cómo (la previsión lo pinta). El resto, la tabla de siempre.
@@ -429,6 +442,8 @@ func dividirse(origen: String = "hechizo") -> bool:
 		h.quieto = quieto
 		h.vida_max = vida_max * FRACCION_VIDA_HIJO
 		h.health = health * FRACCION_VIDA_HIJO
+		h._t_gracia = GRACIA_SUELO                         # 16/12: nacer sobre suelo de su elemento no lo hace crecer en el acto (tiene que salir y volver a entrar)
+		h._en_su_elemento = true
 		h._rotular()
 		hijos.append(h)
 	# C1 / §11.5 de MEJORAS_HECHIZOS_MYSTRALIA (22/11): presupuesto COMÚN. El original no suelta nada al partirse (`_desvanecer`) y reparte su recompensa entre los hijos:
@@ -661,8 +676,11 @@ func _suelo_elemental(delta: float) -> void:
 	_t_suelo = INTERVALO_SUELO
 	if cuerpo != null and cuerpo.en_salto and cuerpo.position.y > position.y + 0.12:
 		return                                               # en el aire no toca nada
-	if _rastro.has(Terreno3D.celda_de(position)):
-		_en_su_elemento = false                              # B3: su propio rastro no lo tiñe ni lo cura (si no, se alimentaría solo): cuenta como estar fuera de su elemento
+	if _rastro.has(Terreno3D.celda_de(position)) or es_rastro_de_limo(Terreno3D.celda_de(position)):
+		# B3: su propio rastro no lo tiñe ni lo cura (si no, se alimentaría solo): cuenta como estar fuera de su elemento.
+		# 16/12 (playtest de Pablo, guardia del prototipo de Terra Fina: «se duplican entre ellos infinitamente»): tampoco el rastro de OTRO limo. Los hijos pequeños
+		# pisaban el rastro mojado del hermano, crecían a normales y el fuego los volvía a partir (76 divisiones, 137 «crece» desde el suelo en run_2026-12-16T20-05-38).
+		_en_su_elemento = false
 		return
 	var el: String = _elemento_del_suelo()
 	var antes: bool = _en_su_elemento
@@ -715,7 +733,20 @@ func _dejar_rastro(delta: float) -> void:
 		"fuego":
 			Terreno3D.estados.poner(c, EstadosSuelo3D.QUEMADA, true)
 	_rastro[c] = RASTRO_RECUERDA_S
+	_rastro_comun[c] = Time.get_ticks_msec() + int(RASTRO_RECUERDA_S * 1000.0)
 	rastros += 1
+
+
+## 16/12: casillas marcadas por el rastro de CUALQUIER limo (casilla → ms en que se olvida). Ningún limo crece ni se cura en ellas.
+static var _rastro_comun: Dictionary = {}
+
+static func es_rastro_de_limo(c: Vector2i) -> bool:
+	if not _rastro_comun.has(c):
+		return false
+	if Time.get_ticks_msec() > int(_rastro_comun[c]):
+		_rastro_comun.erase(c)
+		return false
+	return true
 
 
 ## Sin teñir, lo que arde lo TIÑE de fuego en vez de prenderlo (`_suelo_elemental`); teñido de fuego, no arde.

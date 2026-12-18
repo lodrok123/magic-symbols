@@ -104,9 +104,10 @@ func _colmena_nido() -> void:
 	col.preparar(_celda(), "T11")
 	_poner(col)
 	await process_frame
-	_ok("colmena: calor y aire sin etiquetas reaccionan (también con Hechizo); humedad, frío, corriente, sólido denso, magma y naturaleza no",
+	# 13/12 (Pablo: «un golpe con tierra haga temblar el árbol y tire la colmena con abejas»): con su árbol, el sólido denso (tierra) también la tira.
+	_ok("colmena: calor, aire y (con árbol) sólido denso sin etiquetas reaccionan (también con Hechizo); humedad, frío, corriente, magma y naturaleza no",
 		col.spell_reacts(calor) and col.spell_reacts(soplo) and col.spell_reacts(calor, Vector3.ZERO, _h(calor)) and col.spell_reacts(soplo, Vector3.ZERO, _h(soplo))
-		and not col.spell_reacts(humedo) and not col.spell_reacts(frio) and not col.spell_reacts(rayo) and not col.spell_reacts(pesado) and not col.spell_reacts(magma) and not col.spell_reacts(natur))
+		and not col.spell_reacts(humedo) and not col.spell_reacts(frio) and not col.spell_reacts(rayo) and col.spell_reacts(pesado) == (col._arbol != null) and not col.spell_reacts(magma) and not col.spell_reacts(natur))
 	col.on_spell_hit(humedo, Vector3.ZERO, _h(humedo))
 	_ok("colmena: la humedad no la toca", col.estado == "colgada")
 	col.on_spell_hit(soplo, Vector3.ZERO, _h(soplo))
@@ -123,13 +124,13 @@ func _colmena_nido() -> void:
 	ni.preparar(_celda())
 	_poner(ni)
 	await process_frame
-	_ok("nido: el aire sin etiquetas reacciona; calor, humedad, frío, corriente, sólido denso (0,8 de empuje), magma y naturaleza no",
-		ni.spell_reacts(soplo) and ni.spell_reacts(soplo, Vector3.ZERO, _h(soplo)) and not ni.spell_reacts(calor) and not ni.spell_reacts(humedo) and not ni.spell_reacts(frio)
-		and not ni.spell_reacts(rayo) and not ni.spell_reacts(pesado) and not ni.spell_reacts(magma) and not ni.spell_reacts(natur))
+	_ok("nido: el aire sin etiquetas, el sólido denso (13/12: el golpe de tierra tira huevos) y el calor (15/12: el fuego asa los huevos) reaccionan; humedad, frío, corriente, magma y naturaleza no",
+		ni.spell_reacts(soplo) and ni.spell_reacts(soplo, Vector3.ZERO, _h(soplo)) and ni.spell_reacts(calor) and not ni.spell_reacts(humedo) and not ni.spell_reacts(frio)
+		and not ni.spell_reacts(rayo) and ni.spell_reacts(pesado) and not ni.spell_reacts(magma) and not ni.spell_reacts(natur))
 	ni.on_spell_hit(pesado, Vector3.ZERO, _h(pesado))
-	_ok("nido: el sólido empujando no lo sacude", ni.sacudidas == 0)
+	_ok("nido: el sólido denso (golpe de tierra) lo sacude y caen huevos (13/12)", ni.sacudidas == 1 and int(ni.caidas.get("tierra", 0)) == 1, str(ni.soltado))
 	ni.on_spell_hit(soplo, Vector3.ZERO, _h(soplo))
-	_ok("nido: el aire sin etiquetas lo sacude", ni.sacudidas == 1, str(ni.sacudidas))
+	_ok("nido: el aire sin etiquetas lo sacude", ni.sacudidas == 2, str(ni.sacudidas))
 
 
 func _rompible_prisma() -> void:

@@ -35,12 +35,16 @@ const SINONIMOS: Dictionary = {
 	"levantarse": ["levantarse"],
 	# Mano quemada (22/10): el clip se construye por código sobre el Idle (`_preparar_mano_quemada`); sin «hit» ni «burn» en el nombre por el mismo motivo de arriba.
 	"mano_quemada": ["manoquemada"],
+	# 16/12 (Kimodo, tanda 1; ver ClipsFamilia.FUENTE_KIMODO_GOBLIN): sacudirse el fuego al prenderse, tambaleo de aturdido y encogerse de miedo. Sin «hit», «idle» ni «burn» en los nombres.
+	"quemarse": ["kim_quemarse"],
+	"aturdido": ["kim_aturdido"],
+	"asustado": ["kim_asustado"],
 	"talk": ["stand_talking", "talking", "hablar"],
 	# Clips propios del elfo (22/10, Pablo, Tripo): saludar (greet_02, una vez) y celebrar (cheer, una vez). Sin rol previo que encaje: `wave` es el
 	# saludo con la mano de la elfa (wave/hello) y no se mezcla con ellos.
 	# 24/10: la jugadora trae también un «saludo» propio (Meshy, jugadora_clips.glb); va el último para que el elfo siga con su greet_02.
 	"saludo": ["greet_02", "greet", "saludo"],
-	"celebrar": ["cheer"],
+	"celebrar": ["cheer", "kim_celebra"],
 	# Clips de trabajo del goblin base (22/10, Pablo, Tripo): talar (golpear con un hacha que el modelo no lleva) y cavar. Acciones continuas de NPC.
 	"talar": ["chop"],
 	"cavar": ["dig"],
@@ -123,10 +127,12 @@ const CLIPS_DE: Dictionary = {
 	# beber es Drinking (8,9 s; bebe con la MANO IZQUIERDA de 2,25 a 5,75 s, como la poción de PIEZAS_MANO; BEBER_DESDE/HASTA 2–6 le valen igual que a StandAndDrink). Ver ClipsFamilia.FUENTE_CLIPS_MIXAMO.
 	"jugadora_base": {"roll": "mixamo_voltereta", "drink": "mixamo_beber"},
 	"jugadora_intermedia": {"roll": "mixamo_voltereta", "drink": "mixamo_beber"},      # 2/12: prueba de laboratorio (proporción intermedia), como jugadora_base
-	"goblin_warrior_chibi": {"hit": "slapreaction"},
-	"goblin_espadachin": {"hit": "slapreaction"},
+	# 16/12 (Pablo: «v2 están bien. Puedes utilizarlos»): golpe recibido y sacudirse el fuego de Kimodo (ClipsFamilia.FUENTE_KIMODO_GOBLIN). Antes: hit = SlapReaction (4,83 s y media
+	# vuelta) y mano_quemada = la sacudida de mano hecha por código, que Pablo descartó (guerrero: «debe ser una animación de sacudirse el fuego»; arquero: «no parece que se queme», MS-451).
+	"goblin_warrior_chibi": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},
+	"goblin_espadachin": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},
 	# El arquero no tiene clips de espada ni de retroceso con esos nombres: dispara con ArcheryShot y retrocede con Walk002.
-	"goblin_archer_chibi": {"attack": "tensarsostenido", "walk_back": "walk002"},   # 7/12 (Pablo): dispara con TensarArco sostenido (correcciones_revision_arquero.gd), no con ArcheryShot
+	"goblin_archer_chibi": {"attack": "tensarsostenido", "walk_back": "walk002", "idle": "idle002", "mano_quemada": "kim_quemarse"},   # 16/12: mano_quemada = sacudirse el fuego de Kimodo (MS-451)   # 11/12 (MS-356, Pablo: «Sí, Idle 02»): reposo en guardia   # 7/12 (Pablo): dispara con TensarArco sostenido (correcciones_revision_arquero.gd), no con ArcheryShot
 	# Elemental de bosque: su único clip de golpe recibido es el de FUEGO (Meshy «Hit_Fire_Reaction», 4,7 s; el GLB lo trae
 	# como `hit_fire`). El Juego puede usarlo como `hit` o pedirlo por su nombre.
 	"elemental_bosque": {"hit": "hit_fire"},
@@ -136,7 +142,8 @@ const CLIPS_DE: Dictionary = {
 	"lince": {"run": "gallop", "hit": "idle_hitreact1"},
 	# Goblin asesino: sus ataques se construyen por código. Desde el 1/12 el `attack` es la puñalada a dos manos con zancada (PunaladaDoble, pedida por Pablo con
 	# vídeo de referencia); los dos cortes cruzados del 22/10 (AtaqueDoble) quedan como `ataque_cruzado` (para volver a ellos: «attack»: «ataquedoble» y MOMENTOS_CORTE).
-	"goblin_asesino": {"attack": "punaladadoble", "ataque_cruzado": "ataquedoble"},
+	# 16/12 (Kimodo, tanda 1): golpe recibido y muerte propios; antes, prestados del guerrero (SlapReaction y Die).
+	"goblin_asesino": {"attack": "punaladadoble", "ataque_cruzado": "ataquedoble", "hit": "kim_golpe", "death": "kim_morir", "mano_quemada": "kim_quemarse"},
 	# Marimanta (23/10, Meshy «Crimson Goblin Duchess»): andar de anciana sin avance de cadera (el FBX trae también el que avanza) y hablar con la mano en la cadera.
 	"marimanta": {"walk": "elderly_shaky_walk_inplace", "talk": "talk_with_left_hand_on_hip"},
 	# Chamán goblin (28/10): los clips de Marimanta (ver ClipsFamilia.FUENTES["goblin_chaman_rig"]). Con el bastón apoyado en el suelo el andar de anciana (apoya el peso en el palo) es el que mejor le queda.
@@ -254,6 +261,8 @@ const MANO_RELAJADA: Dictionary = {
 	"santa_compana_cruz": [14.0, 6.0, 40.0, 18.0],
 	# 1/12 (Pablo, goblin asesino nuevo: «¿puedes cerrar el puño? en ambas manos»): las dos manos empuñan una daga; puño cerrado sobre el mango.
 	"goblin_asesino": [55.0, 30.0],
+	# 15/12 (Pablo, revisión de animaciones, «lanzar» del chamán: «haz que quede con el puño cerrado»): la derecha empuña el bastón; la izquierda se queda como estaba.
+	"goblin_chaman": [0.0, 0.0, 55.0, 30.0],
 }
 const DEDOS: PackedStringArray = ["Index", "Middle", "Ring", "Pinky"]
 const EJE_CIERRE_DEDO: Vector3 = Vector3.RIGHT
@@ -403,6 +412,7 @@ func cargar(p_id: String) -> bool:
 	_anular_raiz("roll")
 	_colocar_nado()
 	_acortar_paso()
+	_calmar_cabeza()
 	_aplicar_factor_zancada()
 	_corregir_postura()
 	if id == "jugadora_intermedia" and _ap != null:
@@ -1262,6 +1272,7 @@ func _actualizar_equipo_solo_en() -> void:
 
 func _process(delta: float) -> void:
 	_actualizar_cabeza(delta)
+	_actualizar_inclinacion(delta)
 	_actualizar_equipo_solo_en()
 	if not _juguete.is_empty():
 		sincronizar_juguete()    # juguete: el tinte que Combate3D escribe en el material de control pasa al shader
@@ -1647,13 +1658,48 @@ func rol_apuntar() -> String:
 	return "leer"
 
 
-func apuntar_andando(movimiento: Vector3 = Vector3.ZERO) -> void:
-	jugar("walk")
+## 15/12/2026: con clips de marcha, si el cuerpo se mueve de lado o hacia atrás respecto a donde mira (más de 50° del frente) las piernas las pone el clip de
+## paso lateral o de retroceso y la corrección `PasoApuntado` se queda neutra. `paso_lateral_clip = false` = como antes (siempre el andar + PasoApuntado).
+static var paso_lateral_clip: bool = true
+const LATERAL_DESDE: float = 50.0            ## ° respecto al frente a partir de los cuales entra el clip lateral
+const ATRAS_DESDE: float = 130.0             ## ° a partir de los cuales entra el de retroceso
+const LATERAL_HOLGURA: float = 8.0           ## ° de histéresis para no alternar clips en el borde
+var _sector_apuntar: String = ""            ## "" (frente), lado_izq, lado_der o atras
+
+
+func _sector_de(movimiento: Vector3) -> String:
+	if not paso_lateral_clip or movimiento.length() < 0.0001:
+		return ""
+	var local: Vector3 = global_basis.inverse() * movimiento
+	var ang: float = rad_to_deg(atan2(local.x, local.z))          # 0 = al frente, + = hacia su izquierda (+X con la cara en +Z)
+	var a: float = absf(ang)
+	var h: float = LATERAL_HOLGURA
+	var lado: String = "lado_izq" if ang > 0.0 else "lado_der"
+	var nuevo: String = _sector_apuntar
+	if _sector_apuntar == "":
+		nuevo = "atras" if a > ATRAS_DESDE + h else (lado if a > LATERAL_DESDE + h else "")
+	elif _sector_apuntar == "atras":
+		nuevo = "atras" if a > ATRAS_DESDE - h else (lado if a > LATERAL_DESDE - h else "")
+	else:
+		nuevo = "atras" if a > ATRAS_DESDE + h else (lado if a > LATERAL_DESDE - h else "")
+	return nuevo if nuevo == "" or tiene_marcha(nuevo) else ""
+
+
+func apuntar_andando(movimiento: Vector3 = Vector3.ZERO, v_suelo: float = -1.0) -> void:
+	_sector_apuntar = _sector_de(movimiento)
+	if _sector_apuntar != "":
+		jugar_marcha(_sector_apuntar, v_suelo)
+	else:
+		jugar("walk")
 	if _arbol == null:
 		return
 	var frente := _casteo != null and _casteo.fase == "apuntar" and _casteo.variante == "frente"
-	_arbol.poner_mascara_libro(mascara_apuntar if frente and _arbol.estado == "andar" else 0)
+	_arbol.poner_mascara_libro(mascara_apuntar if frente and _arbol.estado.begins_with("andar") else 0)
 	if _arbol.mascara_libro == 0:
+		return
+	if _sector_apuntar != "":
+		if is_instance_valid(paso_apuntado):
+			paso_apuntado.orientar(global_basis.z)             # las piernas ya van de lado en el clip: la corrección, neutra
 		return
 	if not is_instance_valid(paso_apuntado) and paso_direccional:
 		paso_apuntado = PasoApuntado.new()
@@ -1855,7 +1901,7 @@ const PASO_CORTO: Dictionary = {
 ## cortos de PASO_CORTO, a velocidad normal movía las patas demasiado deprisa para lo poco que avanzan.
 ## goblin_asesino: (28/10) ya no lleva factor aquí: el clip de andar de los goblins va a la velocidad que pide el suelo (Combate3D.ZANCADA_GOBLIN), sin patinar.
 ## jugadora_base roll 1.3 (5/11): la voltereta de Mixamo (Stand_To_Roll, 2,37 s) dura 0,91 s a ×2,6, lo mismo que la de la elfa (RollDodge 1,83 s a ×2); Jugador3D la recorta a 1,0 s como mucho.
-const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6 / ZANCADA_ANDAR_INT, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
+const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6 / ZANCADA_ANDAR_INT * RITMO_ANDAR_INT, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
 
 
 ## Factor de zancada por personaje y clip (12/10, Pablo con LabHumanoide3D): id -> {clip: {grupo: factor}}. Cada hueso del grupo gira solo
@@ -1872,6 +1918,10 @@ const FACTOR_ZANCADA: Dictionary = {
 }
 ## Medido con herramientas/sonda_zancada_intermedia.gd: con 0,82 el muslo abría 51,8° en el ciclo y entre los pies había un 7 % menos que antes (poco).
 const ZANCADA_ANDAR_INT: float = 0.78
+## 15/12/2026 (Pablo: «haría la animación de andar algo más lenta en general, los movimientos son muy acelerados»): con la zancada corta el clip iba a ×2,05
+## (un paso cada 0,25 s). Este factor lo frena sin tocar la velocidad a la que avanza ni el largo del paso; los pies patinan lo que el clip ya no cubre.
+## 1 = sin patinar, como antes. Primero 0,83; tras jugarlo, Pablo: «lo bajaba un 15 %» → 0,70: ×1,44, un paso cada 0,36 s, patina un 30 %.
+const RITMO_ANDAR_INT: float = 0.70
 
 
 func _aplicar_factor_zancada() -> void:
@@ -2001,6 +2051,91 @@ func _corregir_postura() -> void:
 			var extra: Quaternion = Quaternion.from_euler(Vector3(deg_to_rad(g.x), deg_to_rad(g.y), deg_to_rad(g.z)))
 			for i in range(an.track_get_key_count(t)):
 				an.track_set_key_value(t, i, extra * (an.track_get_key_value(t, i) as Quaternion))
+
+
+## 15/12 (Pablo: «hay cabeceos poco naturales» → «sí, suavízalos»): CABEZA MÁS QUIETA AL ANDAR Y AL CORRER. Medido con herramientas/medir_cabeza_marcha.gd: andando
+## la cabeza cabeceaba 5,6° en cada paso y corriendo iba a 17–22° de como va quieta (y al arrancar o parar recorría esos 20° en pocos fotogramas); con la capucha
+## grande se nota mucho. Aquí la cabeza de los clips `walk` y `run` se acerca a como va en `idle`, medida RESPECTO AL CUERPO (no respecto al cuello: amortiguar
+## el giro local quita la compensación del vaivén del tronco y la cabeza oscila más de lado; probado): en cada clave, el giro de la cabeza visto desde la raíz
+## del esqueleto queda a CALMA_CABEZA del camino entre el de quieta (0) y el del clip (1), y de ahí se despeja el giro local. Solo los personajes de la tabla.
+const CALMA_CABEZA: Dictionary = {"jugadora_intermedia": 0.4}
+
+func _calmar_cabeza() -> void:
+	if _ap == null or _modelo == null or not CALMA_CABEZA.has(id):
+		return
+	var k: float = float(CALMA_CABEZA[id])
+	var quieta: String = _buscar_clip("idle")
+	var sks: Array = _modelo.find_children("*", "Skeleton3D", true, false)
+	if quieta == "" or sks.is_empty():
+		return
+	var sk: Skeleton3D = sks[0]
+	var cabeza: int = -1
+	for b in sk.get_bone_count():
+		if sk.get_bone_name(b).ends_with("Head"):
+			cabeza = b
+	if cabeza < 0 or sk.get_bone_parent(cabeza) < 0:
+		return
+	var cadena: Array = []                       # de la raíz al padre de la cabeza
+	var h: int = sk.get_bone_parent(cabeza)
+	while h >= 0:
+		cadena.push_front(h)
+		h = sk.get_bone_parent(h)
+	# El giro de la cabeza en idle visto desde la raíz (medio).
+	var an_q: Animation = _ap.get_animation(quieta)
+	var pistas_q: Dictionary = _pistas_giro(an_q, sk)
+	var q0: Quaternion = _giro_cadena(an_q, pistas_q, sk, cadena, 0.0) * _giro_hueso(an_q, pistas_q, sk, cabeza, 0.0)
+	var suma := Vector4(q0.x, q0.y, q0.z, q0.w)
+	for i in range(1, 16):
+		var t: float = an_q.length * float(i) / 16.0
+		var q: Quaternion = _giro_cadena(an_q, pistas_q, sk, cadena, t) * _giro_hueso(an_q, pistas_q, sk, cabeza, t)
+		if q.dot(q0) < 0.0:
+			q = -q
+		suma += Vector4(q.x, q.y, q.z, q.w)
+	var ref: Quaternion = Quaternion(suma.x, suma.y, suma.z, suma.w).normalized()
+	for rol in ["walk", "run"]:
+		var clip: String = _buscar_clip(rol)
+		if clip == "" or clip == quieta:
+			continue
+		var an: Animation = _ap.get_animation(clip)
+		if an.has_meta("cabeza_calmada"):
+			continue          # el clip es un recurso compartido: una sola vez
+		an.set_meta("cabeza_calmada", true)
+		var pistas: Dictionary = _pistas_giro(an, sk)
+		if not pistas.has(cabeza):
+			continue
+		var pt: int = pistas[cabeza]
+		var nuevas: Array = []
+		for i in range(an.track_get_key_count(pt)):
+			var t: float = an.track_get_key_time(pt, i)
+			var padre: Quaternion = _giro_cadena(an, pistas, sk, cadena, t)
+			var mundo: Quaternion = padre * (an.track_get_key_value(pt, i) as Quaternion)
+			nuevas.append((padre.inverse() * ref.slerp(mundo, k)).normalized())
+		for i in range(nuevas.size()):
+			an.track_set_key_value(pt, i, nuevas[i])
+
+
+## {hueso: pista} de las pistas de giro de `an` que mueven huesos de `sk`.
+func _pistas_giro(an: Animation, sk: Skeleton3D) -> Dictionary:
+	var r: Dictionary = {}
+	for t in an.get_track_count():
+		if an.track_get_type(t) == Animation.TYPE_ROTATION_3D and an.track_get_key_count(t) > 0:
+			var b: int = sk.find_bone(str(an.track_get_path(t)).get_slice(":", 1))
+			if b >= 0:
+				r[b] = t
+	return r
+
+
+func _giro_hueso(an: Animation, pistas: Dictionary, sk: Skeleton3D, hueso: int, t: float) -> Quaternion:
+	if pistas.has(hueso):
+		return an.rotation_track_interpolate(pistas[hueso], t)
+	return sk.get_bone_rest(hueso).basis.get_rotation_quaternion()
+
+
+func _giro_cadena(an: Animation, pistas: Dictionary, sk: Skeleton3D, cadena: Array, t: float) -> Quaternion:
+	var q := Quaternion.IDENTITY
+	for b in cadena:
+		q = q * _giro_hueso(an, pistas, sk, b, t)
+	return q
 
 
 func _acortar_paso() -> void:
@@ -2757,6 +2892,9 @@ func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forz
 	var f: float = clampf(desde, 0.0, 0.95)
 	if f > 0.0 and _ap != null and _ap.has_animation(clip):
 		opciones["desde"] = f * _ap.get_animation(clip).length         # 5/12: empieza por esa fracción del clip (el recorte del árbol)
+	elif _recorte(nombre, clip) != Vector2.ZERO:
+		opciones["desde"] = _recorte(nombre, clip).x
+		opciones["hasta"] = _recorte(nombre, clip).y
 	if _arbol.pedir(estado_de(nombre), clip, opciones):
 		animacion_actual = nombre
 		_desde_frac = f
@@ -2769,7 +2907,185 @@ func duracion(nombre: String) -> float:
 	if _ap == null:
 		return 0.0
 	var clip: String = _buscar_clip(nombre)
-	return _ap.get_animation(clip).length / (float(VEL_CLIP.get(nombre, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(nombre, 1.0))) if clip != "" else 0.0
+	if clip == "":
+		return 0.0
+	var r: Vector2 = _recorte(nombre, clip)
+	var largo: float = (r.y - r.x) if r != Vector2.ZERO else _ap.get_animation(clip).length
+	return largo / (float(VEL_CLIP.get(nombre, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(nombre, 1.0)))
+
+
+## 15/12/2026 (Pablo: «la voltereta es muy rápida, parece a cámara rápida»): el clip de Mixamo (Stand_To_Roll, 2,37 s) trae 0,5 s de pie antes de
+## agacharse y otros 0,5 s ya levantada; meterlo entero en los 0,5 s de la voltereta (DUR_VOLTERETA, decisión del 6/12) lo ponía a ×4,7. Se reproduce
+## solo el tramo que rueda (de agacharse a levantarse, 1,25 s): la voltereta dura lo mismo y el gesto va a ×2,5. Segundos del clip: (desde, hasta).
+const RECORTE_CLIP: Dictionary = {"mixamo_voltereta": Vector2(0.55, 1.80)}
+
+
+## El tramo del clip que se reproduce para ese rol (Vector2.ZERO = entero).
+func _recorte(nombre: String, clip: String) -> Vector2:
+	if nombre != "roll" or _ap == null or not RECORTE_CLIP.has(clip.to_lower()):
+		return Vector2.ZERO
+	var r: Vector2 = RECORTE_CLIP[clip.to_lower()]
+	return Vector2(r.x, minf(r.y, _ap.get_animation(clip).length))
+
+
+## 15/12/2026 · CLIPS DE MARCHA (Pablo: «revisados los clips, aprobados»): frenadas, medias vueltas, arranques, paso lateral y retroceso de Mixamo
+## (ClipsFamilia.FUENTE_CLIPS_MARCHA). Cada tipo: el clip, el tramo que se usa (s del clip; medido con herramientas/medir_clips_candidatos.gd), a cuántas veces
+## su velocidad va, qué se hace con el giro que trae en la cadera (ClipsMarcha.en_sitio: 0 se deja · 1 se quita y lo hace el nodo · 2 se quita en rampa) y,
+## en los bucles, a cuántas u/s anda el clip (para llevar la cadencia con la velocidad real). `clips_marcha = false` = como antes (ningún tipo existe).
+const ClipsMarcha := preload("res://jugador/clips_marcha.gd")
+const MARCHA: Dictionary = {
+	"frenar_correr": {"clip": "mx_frena_c", "desde": 0.10, "hasta": 0.90, "vel": 1.6, "giro": 2, "brazos": "idle", "tronco": true},
+	"frenar_andar": {"clip": "mx_frena_p", "desde": 0.85, "hasta": 1.53, "vel": 1.3, "giro": 2, "brazos": "idle", "tronco": true},
+	# 15/12 (Pablo: «al cambiar de dirección la pierna izquierda se abre demasiado hacia la izquierda»): la vuelta corriendo usaba Running_Turn_180 (mx_vuelta_c),
+	# que planta la pierna muy abierta; ahora es la de andar más deprisa (los pies van juntos). Para volver: "clip": "mx_vuelta_c", "hasta": 0.67, "vel": 1.4.
+	"vuelta_correr": {"clip": "mx_vuelta_p", "desde": 0.0, "hasta": 1.0, "vel": 2.0, "giro": 1},
+	"vuelta_andar": {"clip": "mx_vuelta_p", "desde": 0.0, "hasta": 1.0, "vel": 1.8, "giro": 1},
+	# 15/12 (Pablo: «ok 1, 2 y 4»): GIRO EN PARADO. Quieta, al pulsar hacia atrás, pivota sobre el sitio con Quick_180_Turn (el tramo del giro, 0,27–0,87 s) y
+	# luego echa a andar. El clip solo gira hacia un lado: «espejo» da el otro (ClipsMarcha.espejar).
+	"vuelta_parada_a": {"clip": "mx_alt_vuelta_quieta", "desde": 0.27, "hasta": 0.87, "vel": 1.8, "giro": 1, "brazos": "idle", "tronco": true},
+	"vuelta_parada_b": {"clip": "mx_alt_vuelta_quieta", "desde": 0.27, "hasta": 0.87, "vel": 1.8, "giro": 1, "brazos": "idle", "tronco": true, "espejo": true},
+	# «brazos»: el rol del que se toman los brazos (ClipsMarcha.poner_brazos): los arranques de Mixamo llevan los puños delante del pecho.
+	"arrancar_correr": {"clip": "mx_arranca_c", "desde": 0.30, "hasta": 0.90, "vel": 1.5, "giro": 0, "brazos": "run", "tronco": true},
+	"arrancar_andar": {"clip": "mx_arranca_p", "desde": 0.95, "hasta": 1.47, "vel": 1.3, "giro": 0, "brazos": "walk", "tronco": true},
+	"lado_izq": {"clip": "mx_lado_i", "bucle": true, "u_s": 1.29, "giro": 0},
+	"lado_der": {"clip": "mx_lado_d", "bucle": true, "u_s": 1.19, "giro": 0},
+	"atras": {"clip": "mx_atras", "bucle": true, "u_s": 1.21, "giro": 0},
+}
+static var clips_marcha: bool = true
+var _marcha: Dictionary = {}                 ## tipo → {"clip": nombre de la copia en el sitio, "giro": curva (rad)} o {} si no se pudo
+
+
+func _preparar_marcha(tipo: String) -> Dictionary:
+	if _marcha.has(tipo):
+		return _marcha[tipo]
+	var res: Dictionary = {}
+	var d: Dictionary = MARCHA.get(tipo, {})
+	if clips_marcha and not d.is_empty() and _ap != null and _modelo != null:
+		var clip: String = _buscar_clip(String(d["clip"]))
+		var sks: Array[Node] = _modelo.find_children("*", "Skeleton3D", true, false)
+		if clip != "" and not sks.is_empty():
+			var hecho: Dictionary = ClipsMarcha.en_sitio(_ap.get_animation(clip), sks[0] as Skeleton3D, int(d.get("giro", 0)))
+			if bool(d.get("espejo", false)):
+				hecho["anim"] = ClipsMarcha.espejar(hecho["anim"])
+				var curva_e: PackedFloat32Array = hecho["giro"]
+				for ie in curva_e.size():
+					curva_e[ie] = -curva_e[ie]
+				hecho["giro"] = curva_e
+			var nombre: String = clip.replace("/", "_") + "__sitio_" + tipo
+			var rol_brazos: String = String(d.get("brazos", ""))
+			if rol_brazos != "" and _buscar_clip(rol_brazos) != "":
+				var v_bucle: float = float(VEL_CLIP.get(rol_brazos, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(rol_brazos, 1.0))
+				ClipsMarcha.poner_brazos(hecho["anim"], _ap.get_animation(_buscar_clip(rol_brazos)), float(d.get("desde", 0.0)), v_bucle / float(d.get("vel", 1.0)), bool(d.get("tronco", false)))
+			var lib: AnimationLibrary = _ap.get_animation_library("") if _ap.has_animation_library("") else null
+			if lib == null:
+				lib = AnimationLibrary.new()
+				_ap.add_animation_library("", lib)
+			if not lib.has_animation(nombre):
+				lib.add_animation(nombre, hecho["anim"])
+			res = {"clip": nombre, "giro": hecho["giro"]}
+	_marcha[tipo] = res
+	return res
+
+
+## GOLPE GRANDE (15/12/2026, Pablo: «sí, primero A + B»): el golpe grande (Sensacion3D.tamano_golpe = 2) usa Mixamo_GolpeGrande, que Pablo validó el 6/12 y no usaba
+## nadie; hasta ahora todo golpe era el mismo FacePunchReaction. El clip trae a la jugadora echada atrás en la cadera y en el juego ya la empuja `Jugador3D.push`, así
+## que se reproduce una copia EN EL SITIO (ClipsMarcha.en_sitio). Mismo estado del árbol que el golpe normal («golpeado»). El nombre de la copia no contiene ninguna
+## clave de SINONIMOS. Devuelve false si el personaje no tiene el clip (quien llama usa el golpe normal). `golpe_grande_clip = false` lo apaga (para comparar).
+const CLIP_GOLPE_GRANDE: String = "Mixamo_GolpeGrande"
+const CLIP_GOLPE_GRANDE_SITIO: String = "GolpeGrandeSitio"
+static var golpe_grande_clip: bool = true
+
+
+func jugar_golpe_grande() -> bool:
+	if not golpe_grande_clip or _arbol == null or _ap == null or _modelo == null or not _ap.has_animation(CLIP_GOLPE_GRANDE):
+		return false
+	if not _ap.has_animation(CLIP_GOLPE_GRANDE_SITIO):
+		var sks: Array[Node] = _modelo.find_children("*", "Skeleton3D", true, false)
+		if sks.is_empty():
+			return false
+		var hecho: Dictionary = ClipsMarcha.en_sitio(_ap.get_animation(CLIP_GOLPE_GRANDE), sks[0] as Skeleton3D, 0)
+		var lib: AnimationLibrary = _ap.get_animation_library("") if _ap.has_animation_library("") else null
+		if lib == null:
+			lib = AnimationLibrary.new()
+			_ap.add_animation_library("", lib)
+		lib.add_animation(CLIP_GOLPE_GRANDE_SITIO, hecho["anim"])
+	if not _arbol.pedir(estado_de("hit"), CLIP_GOLPE_GRANDE_SITIO, {"bucle": Animation.LOOP_NONE, "vel": 1.0, "mezcla": MEZCLA_CLIPS}):
+		return false
+	animacion_actual = "hit_grande"
+	return true
+
+
+func tiene_marcha(tipo: String) -> bool:
+	return not _preparar_marcha(tipo).is_empty()
+
+
+## Reproduce el clip de marcha `tipo`. Los de una vez (frenar, vuelta, arrancar) devuelven lo que duran en segundos reales (0 si no hay clip: quien llama
+## sigue como antes). Los bucles (lado, atrás) devuelven 1 y llevan la cadencia con `v_suelo` (u/s a las que se mueve el cuerpo); se puede llamar cada fotograma.
+func jugar_marcha(tipo: String, v_suelo: float = -1.0) -> float:
+	var p: Dictionary = _preparar_marcha(tipo)
+	if p.is_empty() or _arbol == null:
+		return 0.0
+	var d: Dictionary = MARCHA[tipo]
+	var bucle: bool = bool(d.get("bucle", false))
+	var vel: float = float(d.get("vel", 1.0))
+	if bucle and v_suelo >= 0.0:
+		vel = clampf(v_suelo / float(d["u_s"]), 0.6, 1.5)
+	var rol: String = "marcha_" + tipo
+	if animacion_actual == rol:
+		if bucle:
+			_arbol.poner_vel_estado(vel)
+		return 1.0 if bucle else (float(d["hasta"]) - float(d["desde"])) / vel
+	var o: Dictionary = {"bucle": Animation.LOOP_LINEAR if bucle else Animation.LOOP_NONE, "vel": vel, "mezcla": MEZCLA_CLIPS}
+	if not bucle:
+		o["desde"] = float(d["desde"])
+		o["hasta"] = float(d["hasta"])
+	# Los laterales se llaman «andar_*» para que el árbol no les quite la máscara del libro (solo la conserva en estados de andar).
+	if not _arbol.pedir(("andar_" if bucle else "marcha_") + tipo, String(p["clip"]), o):
+		return 0.0
+	animacion_actual = rol
+	return 1.0 if bucle else (float(d["hasta"]) - float(d["desde"])) / vel
+
+
+## Lo que ha girado (rad, sobre la vertical) el clip de media vuelta `tipo` cuando lleva la fracción `frac` (0..1) de su tramo. El signo es el del clip.
+func giro_marcha(tipo: String, frac: float) -> float:
+	var p: Dictionary = _preparar_marcha(tipo)
+	if p.is_empty():
+		return 0.0
+	var d: Dictionary = MARCHA[tipo]
+	var curva: PackedFloat32Array = p["giro"]
+	var t0: float = float(d.get("desde", 0.0))
+	return ClipsMarcha.muestra(curva, lerpf(t0, float(d.get("hasta", t0)), clampf(frac, 0.0, 1.0))) - ClipsMarcha.muestra(curva, t0)
+
+
+## 15/12 (Pablo: «ok 1, 2 y 4»): INCLINACIÓN EN LAS CURVAS. El cuerpo se ladea hacia dentro del giro, más cuanto más deprisa gira y más deprisa va
+## (`grados`: + = hacia su izquierda, +X con la cara en +Z). Lo pide Jugador3D cada fotograma; aquí se suaviza y se aplica al modelo, que pivota en los pies.
+const INCLINA_SIGUE: float = 9.0             ## 1/s
+static var inclinacion_curvas: bool = true
+var _inclina: float = 0.0
+var _inclina_obj: float = 0.0
+
+func inclinar(grados: float) -> void:
+	_inclina_obj = grados if inclinacion_curvas else 0.0
+
+
+func _actualizar_inclinacion(delta: float) -> void:
+	if _modelo == null or (_inclina == 0.0 and _inclina_obj == 0.0):
+		return
+	_inclina = lerpf(_inclina, _inclina_obj, 1.0 - exp(-delta * INCLINA_SIGUE))
+	if absf(_inclina) < 0.05 and _inclina_obj == 0.0:
+		_inclina = 0.0
+	_modelo.rotation.z = deg_to_rad(-_inclina)
+
+
+## Pone el rumbo del cuerpo de golpe (rad; el que gira suave es `girar_hacia`). Lo usa la media vuelta, que lleva el giro del clip.
+func poner_rumbo(yaw: float) -> void:
+	_yaw = wrapf(yaw, -PI, PI)
+	rotation.y = _yaw
+	_t_sin_girar = 0.0
+
+
+func rumbo() -> float:
+	return _yaw
 
 
 ## En qué momento del clip `nombre` sale el golpe/la flecha, como fracción de su duración (0..1). Medido a ojo en el clip:

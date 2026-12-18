@@ -97,6 +97,12 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	estados.avanzar(delta)
 	avanzar_iluminadas(delta)
+	# R8 (15/12): la pista de viento. El decorado (hierba, copas) apunta hacia donde empuja el vendaval de la casilla de la jugadora. Solo presentación.
+	if EstadoZona3D.actual != null:
+		if _jug_microclima == null or not is_instance_valid(_jug_microclima):
+			var pj: Node = get_tree().get_first_node_in_group("player")
+			_jug_microclima = (pj.get("jugador") as Node3D) if pj != null and pj.get("jugador") is Node3D else null
+		Microclima3D.tic(Terreno3D.celda_de(_jug_microclima.position) if _jug_microclima != null else Vector2i.ZERO)
 	var sim: AguaSim3D = agua
 	# 2/12/2026 (el agua lava la baba): el agua SIMULADA (flecha, muro, charco que corre) no pasa por `aplicar_accion`, así que la tabla de transiciones no la ve.
 	# Aquí se quita la `pegajosa` de las casillas que el agua de la simulación moja. Solo recorre algo si hay baba en el suelo.
@@ -106,6 +112,9 @@ func _process(delta: float) -> void:
 				estados.poner(c as Vector2i, EstadosSuelo3D.PEGAJOSA, false)
 	if sim != null and not sim.factor_hielo_dura.is_valid():
 		sim.factor_hielo_dura = EstadoZona3D.factor_hielo_dura       # F4: el hielo del agua dura según la zona (calor 1/3, frío casi no caduca)
+
+
+var _jug_microclima: Node3D = null       ## R8: la jugadora, para saber en qué casilla mirar el vendaval
 
 
 func _estado_cambio(c: Vector2i, estado: String, si: bool) -> void:

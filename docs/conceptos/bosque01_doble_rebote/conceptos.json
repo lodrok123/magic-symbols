@@ -1,0 +1,15 @@
+{
+ "puzzles": [
+  {
+   "id": "doble_rebote",
+   "titulo": "La antorcha de los dos rebotes (rebote + rebote)",
+   "nivel": "Bosque 01 (oficial, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva `b1_doble_rebote` (bosque, espejo no): pasillo bajo de ruina de 4 casillas con la antorcha al fondo, dos muretes `bajo=si` de entrada.",
+   "objetivo": "Un puzle que pida los dos glifos de rebote (Pablo, 17/12).",
+   "antes": "Una sala pequeña bajo una ruina; por dos muretes se ve un pasillo bajo; la antorcha está al fondo, tapada.",
+   "solucion": "Fuego + flecha + rebote + rebote desde el rincón: la llama rebota dos veces y recorre el pasillo hasta la antorcha; aparece un cofre.",
+   "reutilizacion_y_trabajo_pendiente": "Rehecha tras el playtest del 17/12 con «rebote suma una flecha»: 4 soluciones desde 4 casillas, 62 tiros que no deben valer. Sala 6 de PtBosque01Tanda."
+  }
+ ]
+}

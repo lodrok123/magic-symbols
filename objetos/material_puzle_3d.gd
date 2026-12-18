@@ -162,7 +162,9 @@ func _refrescar() -> void:
 	for n in dibujo.get_children(): n.free()
 	match modo:
 		"baba":
-			if esta_seca:
+			if esta_seca and _tapon_seco():
+				pass
+			elif esta_seca:
 				var celdas: Dictionary = {}
 				for x in range(3):
 					for y in range(2):
@@ -225,6 +227,35 @@ func _refrescar() -> void:
 					_etiqueta("%s %.1f"%[id,q],pos+Vector3(0,tam.y+0.1,0),Capas.TIPOS[id].color)
 			rotulo.text="DECANTADOR · Viento separa por arriba\nMezcla %.1f · recogido %.1f · aceite %.1f"%[liquidos.total(),recogidos.total(),float(recogidos.cantidades.get("aceite",0))]
 	_actualizar_solidez.call_deferred()
+
+## 13/12 (Pablo, revisión de reactivos, `baba_seca`: «Falta asset»): el tapón seco era un bloque de vóxeles marrón liso. Ahora es el BLOQUE DE TIERRA de Meshy
+## (arte/meshy/piezas/bloque_tierra_1.glb: un terrón cuadrado con piedras al pie), a escala uniforme hasta TAPON_ANCHO y teñido hacia el verde oliva de la
+## baba ya seca (la baba viva es verde: se reconoce que es la misma materia, endurecida). Con Norn activo o sin la pieza, el bloque de antes.
+const TAPON_SECO: String = "res://arte/meshy/piezas/bloque_tierra_1.glb"
+const TAPON_ANCHO: float = 1.7
+const TAPON_TINTE: Color = Color(0.74, 0.92, 0.50)
+
+func _tapon_seco() -> bool:
+	if Norn.activo() or not PiezaPuzle3D.usar_modelos or not ResourceLoader.exists(TAPON_SECO):
+		return false
+	var escena: PackedScene = load(TAPON_SECO) as PackedScene
+	if escena == null:
+		return false
+	var tam: Vector3 = _recipiente(escena, Vector3.ZERO, TAPON_ANCHO, "TaponSeco")
+	if tam == Vector3.ZERO:
+		return false
+	for m in dibujo.get_node("TaponSeco").find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in range(mi.mesh.get_surface_count()):
+			var mat: BaseMaterial3D = mi.get_active_material(i) as BaseMaterial3D
+			if mat == null:
+				continue
+			var copia: BaseMaterial3D = mat.duplicate() as BaseMaterial3D
+			copia.albedo_color = Color(mat.albedo_color.r * TAPON_TINTE.r, mat.albedo_color.g * TAPON_TINTE.g, mat.albedo_color.b * TAPON_TINTE.b, mat.albedo_color.a)
+			mi.set_surface_override_material(i, copia)
+	return true
 
 func _actualizar_solidez() -> void:
 	var bloquea: bool = modo=="baba" and esta_seca

@@ -2,8 +2,7 @@
 ; titulo Emboscada: la sala que se cierra
 ; tipo combate
 ; necesita fuego+flecha
-; validacion ajustes
-; nota_playtest Haz una sala mas pequeña
+; validacion aceptado
 ; pide fuego (y algo de puntería)
 ; resuelto vg.todos_derrotados
 ; prueba solucion A: vida 9999 | cruza 4:5 a 4:3 | espera cj cerrado | derrota todos | espera cj abierto | espera cofre cerrado | abre cofre desde 3:2 | max 10

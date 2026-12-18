@@ -44,6 +44,16 @@ const RUEDA_MODELO: String = "res://arte/piezas/prov_watermill_wheel.tscn"
 
 var celda: Vector2i = Vector2i.ZERO
 var umbral: float = 0.3                 ## u/s de corriente a partir de la cual gira
+## RF04 (15/12, plan de reactividad): con `partes=si` el agua solo empuja si da en las PALAS; en el EJE (los muñones que asoman a los lados) salpica y no empuja.
+## Sin pedirlo, todo el molino es un solo receptor, como siempre. Cajas en el marco de la rueda SIN girar (X = el eje), ver objetos/partes_reactivo.gd.
+const PARTES: Array = [
+	{"id": "eje", "cajas": [[Vector3(0.62, 0.0, 0.0), Vector3(0.3, 0.3, 0.3)], [Vector3(-0.62, 0.0, 0.0), Vector3(0.3, 0.3, 0.3)]]},
+	{"id": "palas", "cajas": [[Vector3(0.0, 0.0, 0.0), Vector3(0.32, 0.95, 0.95)]]},
+]
+var partes: bool = false
+var ultima_parte: String = ""           ## la parte del último impacto de agua ("" = sin partes o fuera de todas)
+var golpes_eje: int = 0                 ## impactos de agua que dieron en el eje y no empujaron (las pruebas)
+var impactos_descartados: int = 0       ## avisos repetidos del mismo impacto
 var vertical: bool = true               ## el eje cruza la casilla de este a oeste (la rueda mira al norte-sur: agua que corre N-S)
 var hechizo: bool = true                ## ¿lo mueve el chorro de un hechizo de agua como una corriente (T_IMPULSO s)? No: solo un empujón que no cuenta para `girando`
 var velocidad: float = 0.0              ## ω total (rad/s, con signo)
@@ -136,6 +146,7 @@ func _ready() -> void:
 	forma.position = Vector3(0.0, _cy, 0.0)
 	add_child(forma)
 	_dibujar()
+	_montar_embrague()
 	if atasco:
 		_montar_resina()
 	if vapor:
@@ -531,15 +542,17 @@ func enlazar(destino: Node3D) -> void:
 		s = signf(a.z)
 	else:
 		s = signf(a.dot(destino.global_position - global_position))
-	_engranaje = _hacer_engranaje(0.32, 10, hierro)
-	_engranaje.position = Vector3(s * 0.62, 0.0, 0.0)
-	_rueda.add_child(_engranaje)
-	var desde: Vector3 = _engranaje.global_position + Vector3.UP * 0.3
+	# RF07 (14/12): el engranaje de la transmisión es el PIÑÓN DEL EMBRAGUE (antes iba pegado a la rueda y giraba siempre, trabajara o no).
+	_lado_embrague = s
+	_colocar_pinon()
+	_engranaje = _pinon
+	var desde: Vector3 = _eje_fijo.to_global(Vector3(s * X_PINON, 0.0, 0.0)) + Vector3.UP * 0.3
 	var hacia_m: Vector3 = (global_position - destino.global_position)
 	hacia_m.y = 0.0
 	var arriba: Vector3 = destino.global_position + Vector3(0.0, 2.35, 0.0) + hacia_m.normalized() * Terreno3D.casilla * 0.38
 	arriba.z = desde.z
 	var g2: Node3D = _hacer_engranaje(0.2, 8, hierro)
+	_engranaje_alto = g2
 	add_child(g2)
 	g2.global_position = arriba
 	g2.global_basis = _rueda.global_basis
@@ -566,13 +579,13 @@ func enlazar(destino: Node3D) -> void:
 
 
 ## Un engranaje (disco con dientes) en el plano YZ local: gira alrededor de su X local, como la rueda.
-func _hacer_engranaje(r: float, dientes: int, mat: Material) -> Node3D:
+func _hacer_engranaje(r: float, dientes: int, mat: Material, grosor: float = 0.08) -> Node3D:
 	var g := Node3D.new()
 	var disco := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = r
 	cm.bottom_radius = r
-	cm.height = 0.08
+	cm.height = grosor
 	disco.mesh = cm
 	disco.rotation.z = PI * 0.5
 	disco.material_override = mat
@@ -582,7 +595,7 @@ func _hacer_engranaje(r: float, dientes: int, mat: Material) -> Node3D:
 		brazo.rotation.x = TAU * float(k) / float(dientes)
 		var d := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(0.08, 0.1, 0.09)
+		bm.size = Vector3(grosor, 0.1, 0.09)
 		d.mesh = bm
 		d.position = Vector3(0.0, r + 0.04, 0.0)
 		d.material_override = mat
@@ -599,6 +612,14 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		return
 	if rune_data == null or not Materia.riega(Materia.de(hechizo_lanzado if hechizo_lanzado != null else rune_data)):
 		return
+	if partes:
+		if not PartesReactivo.consumir(self, PartesReactivo.clave_de(hechizo_lanzado)):
+			impactos_descartados += 1
+			return
+		ultima_parte = parte_en(Lanzador3D.ultimo_impacto)
+		if ultima_parte == "eje":
+			golpes_eje += 1
+			return
 	if atasco:
 		_w_golpe = 0.0
 		return
@@ -611,6 +632,15 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		_signo_impulso = s
 	else:
 		_w_golpe = s * EMPUJON
+
+
+## RF04: la parte del molino en la que cae un punto del mundo ("" si no se sabe el punto o no cae en ninguna). Marco: el centro de la rueda, con X a lo largo del eje, sin el giro de la rueda.
+func parte_en(punto: Vector3) -> String:
+	if not punto.is_finite():
+		return ""
+	var marco := Transform3D(Basis(Vector3.UP, 0.0 if vertical else PI * 0.5), Vector3(0.0, _cy, 0.0))
+	var local: Vector3 = to_local(punto) if is_inside_tree() else punto - position
+	return PartesReactivo.resolver(PARTES, marco.affine_inverse() * local, Reactivo3D.radio_impacto)
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo_lanzado: Hechizo = null) -> bool:
@@ -721,7 +751,90 @@ func _physics_process(delta: float) -> void:
 	var ahora: bool = absf(_w_agua) > (w_um * HISTERESIS if activo else w_um)
 	if ahora != activo:
 		activo = ahora
+		_embragar(activo)
 		girando.emit(activo)
+	# RF07: el piñón solo gira cuando la rueda TRABAJA. Con un empujón o con poca agua la rueda da vueltas y el piñón se queda quieto.
+	if activo and _pinon != null:
+		_pinon.rotate_object_local(Vector3.RIGHT, velocidad * delta)
+		if _engranaje_alto != null and is_instance_valid(_engranaje_alto):
+			_engranaje_alto.rotate_object_local(Vector3.RIGHT, velocidad * delta * 1.6)      # más pequeño: gira más deprisa
+
+
+## --- RF07 (plan de reactividad, 14/12): el EMBRAGUE. Girar no es transmitir fuerza ---
+## Enseñanza del estudio de TOTK: la rueda hidráulica gira y manda señales por caminos distintos. Aquí la rueda ya separaba por dentro «gira» (`velocidad`)
+## de «trabaja» (`activo`, lo que emite `girando`), pero no se veía. Ahora, en un extremo del eje hay un PIÑÓN de hierro:
+##   · rueda parada o girando libre (empujón, poca agua): el piñón está SEPARADO de la rueda, oscuro y quieto;
+##   · al engranar: se desliza hasta la rueda, suena un golpe seco, se vuelve de latón y gira con ella;
+##   · al soltar: se separa con un golpe más sordo y se para, aunque la rueda siga dando vueltas por inercia.
+## Solo dibujo y sonido: no cambia cuándo se emite `girando` ni lo que abre.
+const X_PINON: float = 0.39             ## u desde el centro de la rueda, a lo largo del eje, con el piñón engranado: pegado al costado de la rueda (en la foto, a 0,62 quedaba suelto)
+const HUECO_PINON: float = 0.34         ## u que se separa cuando no engrana: un hueco que se ve desde la cámara
+const GROSOR_PINON: float = 0.18        ## u de canto: la cámara lo ve de canto, y con 0,08 era una raya
+const T_EMBRAGAR: float = 0.14          ## s que tarda en deslizarse
+const SFX_EMBRAGUE: String = "vagoneta_junta"      ## golpe metálico de enganche (reaprovechado; no hay uno propio)
+var enganches: int = 0                  ## veces que ha engranado (las pruebas)
+var sueltas: int = 0                    ## veces que ha soltado (las pruebas)
+var _eje_fijo: Node3D = null            ## como la rueda (misma posición y orientación) pero sin girar: de él cuelga el piñón
+var _pinon: Node3D = null
+var _engranaje_alto: Node3D = null      ## el engranaje de lo alto de la reja (molino de vapor)
+var _mat_pinon: StandardMaterial3D = null
+var _lado_embrague: float = 1.0
+var _tw_embrague: Tween = null
+
+
+func _montar_embrague() -> void:
+	if _rueda == null:
+		return
+	_eje_fijo = Node3D.new()
+	_eje_fijo.position = _rueda.position
+	_eje_fijo.rotation = _rueda.rotation
+	add_child(_eje_fijo)
+	_mat_pinon = StandardMaterial3D.new()
+	_mat_pinon.albedo_color = COLOR_HIERRO
+	_mat_pinon.metallic = 0.5
+	_mat_pinon.roughness = 0.5
+	_pinon = _hacer_engranaje(0.3, 10, _mat_pinon, GROSOR_PINON)
+	_eje_fijo.add_child(_pinon)
+	# El extremo que da a la cámara (+Z) si el eje va de norte a sur; si va de este a oeste, el del este.
+	var a: Vector3 = _eje_fijo.basis.x.normalized()
+	_lado_embrague = signf(a.z) if absf(a.z) > 0.5 else 1.0
+	_colocar_pinon()
+
+
+func _colocar_pinon() -> void:
+	if _pinon != null:
+		_pinon.position = Vector3(_lado_embrague * (X_PINON + (0.0 if activo else HUECO_PINON)), 0.0, 0.0)
+
+
+## ¿Está el piñón metido en la rueda? (las pruebas y el laboratorio)
+func engranado() -> bool:
+	return activo
+
+
+## El piñón del embrague (las pruebas miden si gira).
+func pinon() -> Node3D:
+	return _pinon
+
+
+func _embragar(si: bool) -> void:
+	if si:
+		enganches += 1
+	else:
+		sueltas += 1
+	if _pinon == null:
+		return
+	Sfx3D.play(self, SFX_EMBRAGUE, 0.0 if si else -5.0, 1.25 if si else 0.8)
+	if _tw_embrague != null and _tw_embrague.is_valid():
+		_tw_embrague.kill()
+	var x: float = _lado_embrague * (X_PINON + (0.0 if si else HUECO_PINON))
+	_tw_embrague = create_tween().set_parallel(true)
+	_tw_embrague.tween_property(_pinon, "position:x", x, T_EMBRAGAR).set_trans(Tween.TRANS_BACK if si else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tw_embrague.tween_property(_mat_pinon, "albedo_color", COLOR_LATON if si else COLOR_HIERRO, T_EMBRAGAR * 2.0)
+	_tw_embrague.tween_property(_mat_pinon, "metallic", 0.8 if si else 0.5, T_EMBRAGAR * 2.0)
+	if si:
+		# un latido corto al encajar: el golpe se ve además de oírse
+		_pinon.scale = Vector3.ONE * 1.25
+		_tw_embrague.tween_property(_pinon, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## --- Sonido (6/12/2026, revisión SFX H08) ---

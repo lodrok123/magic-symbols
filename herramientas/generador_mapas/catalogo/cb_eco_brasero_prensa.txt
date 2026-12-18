@@ -26,5 +26,6 @@
 ; pieza veta veta 1 2 celdas=1,2
 ; pieza br brasero 2 1 $MODELO
 ; pieza pr mecanismo 1 1 tipo=prensa cada=0.2 dura=2.2
-; puzle abre_a cuando=rec.activado si=br.encendido hace=rj.abrir
-; puzle abre_b cuando=br.encendido si=rec.activo hace=rj.abrir
+;  16/12 (fase 1, R3): la Y es una pieza `logica` (antes, dos reglas espejo); se ve igual: un cerrojo por entrada en el marco.
+; pieza cierre logica 1 0 modo=y entradas=rec.activo+br.encendido
+; puzle abre cuando=cierre.activado hace=rj.abrir

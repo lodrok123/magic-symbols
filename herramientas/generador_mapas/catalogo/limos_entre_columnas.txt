@@ -3,8 +3,8 @@
 ; tipo combate
 ; necesita fuego+flecha
 ; bioma cueva
-; validacion aceptado
-; nota_playtest La mejor sala de combate pero no se como se puede pasar.
+; validacion ajustes
+; nota_playtest Revisa la sala y que  sea resolvible. Pero el combate es bueno.
 ; pide fuego
 ; resuelto vg.todos_derrotados
 ; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 4:4 | max 10

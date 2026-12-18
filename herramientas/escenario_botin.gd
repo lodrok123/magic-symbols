@@ -23,6 +23,15 @@ func _recoger_en(c: Vector2i, segundos: float = 1.2) -> void:
 	await avanzar_s(segundos)
 
 
+## 13/12: la colmena y el nido cuelgan ahora de un árbol que ocupa su casilla: lo que sueltan cae a una casilla vecina. Devuelve la casilla del botín
+## suelto con ese nombre (o `si_no` si no lo hay).
+func _celda_botin(nombre_nodo: String, si_no: Vector2i) -> Vector2i:
+	for h in maqueta.find_children(nombre_nodo + "*", "", true, false):
+		if is_instance_valid(h) and h is Node3D and h.get("recogido") != true and h.get("_vivo") != false:
+			return Terreno3D.celda_de((h as Node3D).global_position)
+	return si_no
+
+
 func _suelo_con(nombre_nodo: String) -> int:
 	var n: int = 0
 	for h in maqueta.find_children(nombre_nodo + "*", "", true, false):
@@ -139,7 +148,7 @@ func _escenario() -> void:
 		await avanzar_s(0.3)
 	Botin.tirada_forzada = -1.0
 	_ok("4 el viento descuelga la colmena: cae el panal (2) y apunta su flag", col.estado == "vacia" and _suelo_con("Botin_panal") == 1 and Flags.i().tiene(col.flag()), "%s %s" % [col.estado, str(col.soltado)])
-	await _recoger_en(c_col + Vector2i(0, 1))
+	await _recoger_en(_celda_botin("Botin_panal", c_col + Vector2i(0, 1)))
 	_ok("4 se coge el panal: +2", Estado.i().cuenta("panal") == 2, str(Estado.i().items))
 	lanzar_a_celda("viento", ["flecha"], c_nido, c_nido + Vector2i(2, 0))
 	await avanzar_s(1.2)
@@ -147,7 +156,7 @@ func _escenario() -> void:
 		nido.on_spell_hit(viento)
 		await avanzar_s(0.3)
 	_ok("4 el viento sacude el nido y suelta una pluma", nido.sacudidas == 1 and _suelo_con("Botin_pluma") == 1, "sacudidas %d" % nido.sacudidas)
-	await _recoger_en(c_nido + Vector2i(0, 1))
+	await _recoger_en(_celda_botin("Botin_pluma", c_nido + Vector2i(0, 1)))
 	_ok("4 se coge la pluma: +1", Estado.i().cuenta("pluma") == 1, str(Estado.i().items))
 	nido.sacudir()                                      # a los pocos segundos: todavía no
 	_ok("4 y otra sacudida enseguida no suelta nada (45 s)", nido.sacudidas == 1)
@@ -163,7 +172,7 @@ func _escenario() -> void:
 	await avanzar_s(1.0)
 	if col2.estado == "colgada":
 		col2.on_spell_hit(fuego)
-	colocar_jugador(c_col2)                                # en su misma casilla: dentro del radio de la nube (1,5 u)
+	colocar_jugador(c_col2 + Vector2i(0, 1))               # 13/12: la casilla es del árbol; en la vecina del sur: dentro del radio de la nube con árbol (2,6 u)
 	var panales: int = Estado.i().cuenta("panal")
 	await avanzar_s(0.8)
 	_ok("5 el fuego quema la colmena: nube de veneno, la jugadora dentro se envenena y no cae panal", col2.estado == "ardiendo" and col2.envenenadas > 0 and (jugador as Jugador3D).get("_veneno_t") > 0.0 and _suelo_con("Botin_panal") == 0,

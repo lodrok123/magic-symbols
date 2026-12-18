@@ -29,6 +29,16 @@ const COLOR_CHAMUSCADA: Color = Color(0.17, 0.10, 0.07)
 const COLOR_MOJADA: Color = Color(0.20, 0.15, 0.11)
 const COLOR_BRASA: Color = Color(0.95, 0.32, 0.08)   ## rojo-naranja de la brasa (nunca amarillo: gusto de Pablo)
 
+## 13/12 (Pablo, revisión de reactivos: «Creo que hay puentes de madera que se pueden usar, si no pedir asset»): el tablero era una losa marrón lisa con tres
+## rayas. Ahora cada casilla es un tramo de la PASARELA de madera del pantano (arte/piezas/pasarela_recta.tscn: tablas, cuatro postes y cuerdas; mide una
+## casilla de largo), tendido a lo largo del puente, con las tablas a ras de la orilla y los postes hundidos en el agua. Chamuscada y con brasa mientras arde;
+## oscura y mojada al apagarse (se tiñe el material del modelo, no se cambia la pieza). Sin la pieza, la losa de antes.
+const PASARELA: String = "res://arte/piezas/pasarela_recta.tscn"
+const FRACCION_TABLAS: float = 0.735                 ## a qué fracción del alto del modelo quedan las tablas (medido: 0,155 de 0,211); por encima, los postes
+const TINTE_CHAMUSCADA: Color = Color(0.50, 0.40, 0.36)
+const TINTE_MOJADA: Color = Color(0.56, 0.55, 0.58)
+var _mats_modelo: Array = []                         ## [material duplicado, color de origen] de cada superficie de las pasarelas
+
 var tendido: bool = false                            ## true = apagado (se cruza sin daño)
 var reaviva: float = 0.0
 var quemas_a_jugadora: int = 0                       ## veces que ha dejado quemada a la jugadora (las pruebas)
@@ -80,25 +90,15 @@ func _montar() -> void:
 		forma.shape = caja
 		forma.position = p + Vector3(0.0, 0.4, 0.0)
 		add_child(forma)
-		# El tablero: una losa de madera por casilla (solapada con la siguiente para que no asome una raja) y tres tablas más oscuras que la cruzan.
-		var tablero := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(Terreno3D.casilla * ANCHO_TABLA, ALTO, Terreno3D.casilla * ANCHO_TABLA)
+		var paso := Vector3.RIGHT
 		if i + 1 < _centros.size():
-			var sig: Vector3 = (_centros[i + 1] as Vector3) - (_centros[i] as Vector3)
-			bm.size += Vector3(absf(sig.x), 0.0, absf(sig.z)) * 0.16
-		tablero.mesh = bm
-		tablero.material_override = _mat
-		tablero.position = p + Vector3(0.0, -ALTO * 0.5, 0.0)
-		add_child(tablero)
-		for k in range(3):
-			var tabla := MeshInstance3D.new()
-			var tm := BoxMesh.new()
-			tm.size = Vector3(Terreno3D.casilla * ANCHO_TABLA * 1.02, 0.02, 0.05)
-			tabla.mesh = tm
-			tabla.material_override = mat_veta
-			tabla.position = p + Vector3(0.0, 0.006, (float(k) - 1.0) * Terreno3D.casilla * 0.26)
-			add_child(tabla)
+			paso = (_centros[i + 1] as Vector3) - (_centros[i] as Vector3)
+		elif i > 0:
+			paso = (_centros[i] as Vector3) - (_centros[i - 1] as Vector3)
+		if _poner_pasarela(p, absf(paso.z) > absf(paso.x)):
+			pass
+		else:
+			_poner_losa(i, p, mat_veta)
 		# Un «tramo» por casilla, en el grupo del agua que toca (`HechizoVivo.GRUPO_TOCA_AGUA`): el volumen de agua (el toque del sello, la línea) busca objetos por la CASILLA de su nodo, y el nodo
 		# del puente está en el centro de todas. Cada tramo reenvía el golpe al puente.
 		var tramo := Tramo.new()
@@ -116,6 +116,79 @@ func _montar() -> void:
 			var l: FuegoToy = VfxReaccion3D.llama_vertical(self, p + Vector3(lado, 0.0, -lado * 0.5), RADIO_LLAMA, ALTO_LLAMA, 0.4 if (i == 0 and k == 0) else 0.0)
 			_llamas.append(l)
 	set_process(false)
+
+
+## La losa de primitivas de antes (respaldo si falta la pasarela): una por casilla, solapada con la siguiente, y tres tablas más oscuras que la cruzan.
+func _poner_losa(i: int, p: Vector3, mat_veta: StandardMaterial3D) -> void:
+	var tablero := MeshInstance3D.new()
+
+	var bm := BoxMesh.new()
+	bm.size = Vector3(Terreno3D.casilla * ANCHO_TABLA, ALTO, Terreno3D.casilla * ANCHO_TABLA)
+	if i + 1 < _centros.size():
+		var sig: Vector3 = (_centros[i + 1] as Vector3) - (_centros[i] as Vector3)
+		bm.size += Vector3(absf(sig.x), 0.0, absf(sig.z)) * 0.16
+	tablero.mesh = bm
+	tablero.material_override = _mat
+	tablero.position = p + Vector3(0.0, -ALTO * 0.5, 0.0)
+	add_child(tablero)
+	for k in range(3):
+		var tabla := MeshInstance3D.new()
+		var tm := BoxMesh.new()
+		tm.size = Vector3(Terreno3D.casilla * ANCHO_TABLA * 1.02, 0.02, 0.05)
+		tabla.mesh = tm
+		tabla.material_override = mat_veta
+		tabla.position = p + Vector3(0.0, 0.006, (float(k) - 1.0) * Terreno3D.casilla * 0.26)
+		add_child(tabla)
+
+
+## Un tramo de pasarela en `p` (local), a lo largo de X o, con `en_z`, girado 90°. Devuelve false si la pieza no está.
+func _poner_pasarela(p: Vector3, en_z: bool) -> bool:
+	if not PiezaPuzle3D.usar_modelos or not ResourceLoader.exists(PASARELA):
+		return false
+	var escena: PackedScene = load(PASARELA) as PackedScene
+	if escena == null:
+		return false
+	var modelo: Node3D = escena.instantiate() as Node3D
+	var caja: AABB = Mamoa3D._caja_modelo(modelo)
+	if caja.size.x < 0.0001:
+		modelo.free()
+		return false
+	var soporte := Node3D.new()
+	soporte.name = "pasarela"
+	add_child(soporte)
+	soporte.add_child(modelo)
+	var k: float = Terreno3D.casilla * 1.02 / maxf(caja.size.x, caja.size.z)       # un pelo más de una casilla: los tramos se pisan sin raja
+	var a_lo_largo_x: bool = caja.size.x >= caja.size.z
+	modelo.scale *= k
+	modelo.position = Vector3(-(caja.position.x + caja.size.x * 0.5), -(caja.position.y + caja.size.y * FRACCION_TABLAS), -(caja.position.z + caja.size.z * 0.5)) * k
+	soporte.position = p
+	if en_z == a_lo_largo_x:
+		soporte.rotation.y = PI * 0.5
+	for m in soporte.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for j in range(mi.mesh.get_surface_count()):
+			var mat: BaseMaterial3D = mi.get_active_material(j) as BaseMaterial3D
+			if mat == null:
+				continue
+			var copia: BaseMaterial3D = mat.duplicate() as BaseMaterial3D
+			mi.set_surface_override_material(j, copia)
+			_mats_modelo.append([copia, mat.albedo_color])
+	_tenir_modelo(true)
+	return true
+
+
+func _tenir_modelo(ardiendo: bool) -> void:
+	for par in _mats_modelo:
+		var mat: BaseMaterial3D = par[0] as BaseMaterial3D
+		var c: Color = par[1] as Color
+		var t: Color = TINTE_CHAMUSCADA if ardiendo else TINTE_MOJADA
+		mat.albedo_color = Color(c.r * t.r, c.g * t.g, c.b * t.b, c.a)
+		mat.roughness = 0.9 if ardiendo else 0.35
+		mat.emission_enabled = ardiendo
+		mat.emission = COLOR_BRASA
+		mat.emission_energy_multiplier = 0.10
 
 
 ## Monta las casillas como puente «b» (se pisan desde el principio). Lo llama Puzle3D después de conectar `losa_lista`.
@@ -235,6 +308,7 @@ func _apagar(sin_efectos: bool = false) -> void:
 	_mat.albedo_color = COLOR_MOJADA
 	_mat.roughness = 0.35
 	_mat.emission_enabled = false
+	_tenir_modelo(false)
 	for l in _llamas:
 		if is_instance_valid(l):
 			(l as FuegoToy).morir()
@@ -253,6 +327,7 @@ func _reavivar() -> void:
 	_mat.roughness = 0.9
 	_mat.emission_enabled = true
 	_mat.emission = COLOR_BRASA * 0.35
+	_tenir_modelo(true)
 	for i in range(_centros.size()):
 		var p: Vector3 = (_centros[i] as Vector3) - position
 		p.y = 0.0

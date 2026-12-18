@@ -1,0 +1,27 @@
+; catalogo b1_piedra_muro
+; titulo La piedra del muro
+; tipo premio
+; solo_mano si
+; necesita fuego
+; da muro
+; validacion pendiente
+; resuelto cofre.abierto
+; bioma bosque
+;  17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): el sitio donde el Bosque 01 da el MURO (kit del 17/12: el muro en el
+;  primer tercio). No es un puzle: un corro de piedras fitas con musgo y un petroglifo en el suelo; en el centro, el cofre legendario con el glifo (`glifo=muro`, la
+;  línea vertical). La sala siguiente de la receta es la cortina de zarzas (b1_cortina_zarzas), el primer uso. Solo se pone a mano (`solo_mano si`).
+###...###
+###...###
+##.....##
+#.......#
+#.......#
+##.....##
+.........
+; pieza fita_a decorado 2 2 modelo=roca_est_musgo_0 giro=30 escala=1.3
+; pieza fita_b decorado 6 2 modelo=roca_est_musgo_4 giro=-30 escala=1.3
+; pieza fita_c decorado 1 4 modelo=roca_est_musgo_2 giro=80 escala=1.3
+; pieza fita_d decorado 7 4 modelo=roca_est_musgo_0 giro=-80 escala=1.3
+; pieza petroglifo decorado 4 3 modelo=calca_petroglifo_suelo escala=2.4
+; pieza cofre cofre 4 3 modelo=legendario glifo=muro abierto=$NIVEL.$ID.cofre
+; pieza helecho_a decorado 3 1 modelo=lost_fern_a escala=1.6
+; pieza helecho_b decorado 5 1 modelo=lost_fern_a giro=90 escala=1.6

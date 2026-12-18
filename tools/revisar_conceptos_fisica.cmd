@@ -1,0 +1,4 @@
+@echo off
+rem Tanda de conceptos de fisica (carga, cadena y torno) en el laboratorio de revision
+cd /d "%~dp0.."
+start "" "%~dp0Godot_v4.7.2-stable_win64.exe" --path . res://laboratorios/LabRevisionConceptos.tscn -- res://docs/conceptos/fisica_totk

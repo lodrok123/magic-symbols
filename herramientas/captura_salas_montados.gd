@@ -5,10 +5,11 @@ extends "res://herramientas/escenario_base.gd"
 ##   <id>.jpg        la sala entera, desde la dirección de la cámara del juego pero más lejos (encuadra el rectángulo de la zona);
 ##   <id>_cerca.jpg  lo que ve la jugadora con la cámara normal, de pie en la entrada de la sala.
 ## NECESITA VENTANA. Un nivel por proceso (cargar varios en el mismo proceso arrastra estado): lo recorre todo tools\capturas_salas_montados.cmd.
-##   godot --path . --script res://herramientas/captura_salas_montados.gd -- PtFuegoBosque2 [solo=<id>,<id>]
+##   godot --path . --script res://herramientas/captura_salas_montados.gd -- PtFuegoBosque2 [solo=<id>,<id>] [dir=res://otra/carpeta]
+## (16/12: `dir=` guarda las fotos en otra carpeta, para niveles que no son de la tanda «montados»)
 
 const RUTA_MAPA: String = "res://mundo/datos_nivel/mapas/%s.txt"
-const DIR: String = "res://docs/conceptos/montados/juego"
+var DIR: String = "res://docs/conceptos/montados/juego"
 
 
 func _escenario() -> void:
@@ -16,10 +17,14 @@ func _escenario() -> void:
 	var nivel: String = ""
 	var solo: Array = []
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("solo="):
+		if a.begins_with("dir="):
+			DIR = a.trim_prefix("dir=")
+		elif a.begins_with("solo="):
 			solo = Array(a.trim_prefix("solo=").split(","))
 		elif a.begins_with("Pt"):
 			nivel = a
+		elif a.begins_with("nivel="):
+			nivel = a.trim_prefix("nivel=")          # 17/12: un nivel que no es Pt* (el prototipo del Bosque 01): sus salas son las zonas `nombre=pz_<id>`
 	_ok("se indica un nivel Pt*", nivel != "")
 	if nivel == "":
 		return
@@ -55,6 +60,15 @@ func _salas(nivel: String) -> Array:
 			var a := Vector2i(m.get_string(1).to_int(), m.get_string(2).to_int())
 			var b := Vector2i(m.get_string(3).to_int(), m.get_string(4).to_int())
 			res.append({"id": m.get_string(5), "n": m.get_string(6).to_int(), "rect": Rect2i(a, b - a + Vector2i.ONE)})
+	if res.is_empty():
+		# 17/12: niveles generados que no son de playtest (sin `zonas_playtest`): las zonas de puzle y de lugar se llaman `pz_<plantilla>`; n = su orden en el mapa.
+		var re2: RegEx = RegEx.create_from_string("^; zona (\\d+),(\\d+)\\.\\.(\\d+),(\\d+) .*nombre=pz_(\\w+) rotulo=")
+		for linea in FileAccess.get_file_as_string(RUTA_MAPA % nivel).split("\n"):
+			var m2: RegExMatch = re2.search(String(linea).strip_edges())
+			if m2 != null:
+				var a2 := Vector2i(m2.get_string(1).to_int(), m2.get_string(2).to_int())
+				var b2 := Vector2i(m2.get_string(3).to_int(), m2.get_string(4).to_int())
+				res.append({"id": m2.get_string(5), "n": res.size() + 1, "rect": Rect2i(a2, b2 - a2 + Vector2i.ONE)})
 	res.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["n"]) < int(y["n"]))
 	# Nodo de la receta (`; generador {…}`) de cada plantilla y caja de sus piezas.
 	var texto: String = FileAccess.get_file_as_string(RUTA_MAPA % nivel)

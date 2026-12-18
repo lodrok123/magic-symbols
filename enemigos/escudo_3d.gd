@@ -550,6 +550,9 @@ func _quemar_mano() -> void:
 	combate.stun_timer = maxf(combate.stun_timer, T_MANO_QUEMADA)
 	var tiene_clip: bool = combate.pj != null and is_instance_valid(combate.pj) and combate.pj.duracion(ROL_MANO_QUEMADA) > 0.0
 	combate.anim_orden = ROL_MANO_QUEMADA if tiene_clip else "hit"
+	if tiene_clip:
+		# 16/12: el clip (sacudirse el fuego de Kimodo, 1,5 s) dura más que el aturdimiento: que no ande mientras acaba (la interrupción corre al acabar el aturdimiento).
+		combate.interrupcion = maxf(combate.interrupcion, combate.pj.duracion(ROL_MANO_QUEMADA) - T_MANO_QUEMADA)
 	combate.texto("¡Se quema la mano!", Color(1.0, 0.55, 0.2), 0.3)
 	mano_quemada.emit(combate)
 	PlayLog.event("escudo_mano_quemada", {"clip": combate.anim_orden})

@@ -56,7 +56,7 @@ func ejecutar() -> void:
 	medir("U12 Corte de fuente",b.red.fuentes.size(),"fuentes",not b.emisor.electrificada and not b.bobina.electrificada and not b.puente.electrificada)
 	var cerca := b.carro.fuerza_magnetica(0.5,1)
 	medir("U13 Alcance",cerca,"N",cerca>b.carro.fuerza_magnetica(2,1) and cerca<=90)
-	var aislante := Banco.Estado.new("piedra")
+	var aislante := Banco.EstadoMaterial.new("piedra")
 	var pista := Montana.new()
 	root.add_child(pista)
 	pista.set_physics_process(false)

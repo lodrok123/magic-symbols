@@ -25,5 +25,6 @@ T.#
 ; pieza brasa brasero 0 1 $MODELO encendido=si
 ; pieza placa pulsador 2 2 modo=presencia peso=1
 ; pieza pi mecanismo 1 1 tipo=pinchos
-; puzle abre_a cuando=brasa.apagado si=placa.activo hace=rj.abrir
-; puzle abre_b cuando=placa.pulsado si=brasa.apagado hace=rj.abrir
+;  16/12 (fase 1, R3): la Y es una pieza `logica` (antes, dos reglas espejo); se ve igual: un cerrojo por entrada en el marco.
+; pieza cierre logica 1 0 modo=y entradas=brasa.apagado+placa.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir

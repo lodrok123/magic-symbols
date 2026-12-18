@@ -1,0 +1,787 @@
+{
+ "actualizado": "2026-12-13 19:59:47",
+ "puzles": {},
+ "puzles_juego": {
+  "aguja": {
+   "comentario": "Las vias de tren tendrian que moverse fisicamente.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:57:05",
+   "origen": "muestrario jugable"
+  },
+  "alga": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:48:45",
+   "origen": "muestrario jugable"
+  },
+  "arbol": {
+   "comentario": "Es limite / muro del escenario esta bien.",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:54:45",
+   "origen": "muestrario jugable"
+  },
+  "atril": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:51:31",
+   "origen": "muestrario jugable"
+  },
+  "baba": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:49:04",
+   "origen": "muestrario jugable"
+  },
+  "baba_seca": {
+   "comentario": "Falta asset.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:49:17",
+   "origen": "muestrario jugable"
+  },
+  "balsa": {
+   "comentario": "No se que hay que aceptar aqui.",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:40:41",
+   "origen": "muestrario jugable"
+  },
+  "bancal_surco": {
+   "comentario": "Esto deberia formar un puente.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:00:58",
+   "origen": "muestrario jugable"
+  },
+  "bancal_tocon": {
+   "comentario": "Yo veo unas raices quemadas, deberian ser animables con agua y quemables con fuego en funcion del estado.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:00:19",
+   "origen": "muestrario jugable"
+  },
+  "barril": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:44:53",
+   "origen": "muestrario jugable"
+  },
+  "barril_almacen": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:45:11",
+   "origen": "muestrario jugable"
+  },
+  "barril_pequeno": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:44:57",
+   "origen": "muestrario jugable"
+  },
+  "basalto": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:48:53",
+   "origen": "muestrario jugable"
+  },
+  "bayas": {
+   "comentario": "Rehacer el asset anotalo.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:47:47",
+   "origen": "muestrario jugable"
+  },
+  "bejin": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:52:31",
+   "origen": "muestrario jugable"
+  },
+  "bloque_hielo": {
+   "comentario": "Revisar el asset.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:05:13",
+   "origen": "muestrario jugable"
+  },
+  "bloque_piedra": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:04:58",
+   "origen": "muestrario jugable"
+  },
+  "brasero": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:45:59",
+   "origen": "muestrario jugable"
+  },
+  "brasero_cueva": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:46:03",
+   "origen": "muestrario jugable"
+  },
+  "brasero_encendido": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:46:10",
+   "origen": "muestrario jugable"
+  },
+  "brasero_pared": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:38:01",
+   "origen": "muestrario jugable"
+  },
+  "brasero_pie": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:46:06",
+   "origen": "muestrario jugable"
+  },
+  "brote_chispa": {
+   "comentario": "No se ve el asset. Es un palo pequeño.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:52:58",
+   "origen": "muestrario jugable"
+  },
+  "caja": {
+   "comentario": "Revisar si puede girarse la caja esta girada",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:53:50",
+   "origen": "muestrario jugable"
+  },
+  "caja_pequena": {
+   "comentario": "Igual. Tambien lo haria reactivo al fuego al ser de madera.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:54:12",
+   "origen": "muestrario jugable"
+  },
+  "caldera": {
+   "comentario": "Crear un efecto de metal calente",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:36:36",
+   "origen": "muestrario jugable"
+  },
+  "cofre": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:46:21",
+   "origen": "muestrario jugable"
+  },
+  "cofre_epico": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:46:27",
+   "origen": "muestrario jugable"
+  },
+  "cofre_llave": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:48:48",
+   "origen": "muestrario jugable"
+  },
+  "colgante_balanza": {
+   "comentario": "No reacciona al peso. Revisar si es el lab.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:03:04",
+   "origen": "muestrario jugable"
+  },
+  "colgante_cesta": {
+   "comentario": "No sirve como reactivo si no se puede probar.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:01:57",
+   "origen": "muestrario jugable"
+  },
+  "colgante_contrapeso": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:51:20",
+   "origen": "muestrario jugable"
+  },
+  "colgante_cubo": {
+   "comentario": "Revisar si deberia poderse probar.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:02:18",
+   "origen": "muestrario jugable"
+  },
+  "colmena": {
+   "comentario": "Lo ideal seria que fuera reaccionable a golpes o viento. Por ejemplo que este colgado en un arbol y un golpe con tierra haga temblar el arbol y tire la colmena con abejas.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:36:52",
+   "origen": "muestrario jugable"
+  },
+  "columna": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:55:57",
+   "origen": "muestrario jugable"
+  },
+  "compuerta": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:57:24",
+   "origen": "muestrario jugable"
+  },
+  "condensador": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:49:59",
+   "origen": "muestrario jugable"
+  },
+  "contador": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:42:37",
+   "origen": "muestrario jugable"
+  },
+  "cristal": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:54:41",
+   "origen": "muestrario jugable"
+  },
+  "cristal_escarcha": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:53:07",
+   "origen": "muestrario jugable"
+  },
+  "cuerda": {
+   "comentario": "No tiene sentido que abra un puente",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:58:58",
+   "origen": "muestrario jugable"
+  },
+  "emisor": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:58:04",
+   "origen": "muestrario jugable"
+  },
+  "espadana": {
+   "comentario": "Revisar que se pone cerca de zonas con agua.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:53:57",
+   "origen": "muestrario jugable"
+  },
+  "estalagmita": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:55:45",
+   "origen": "muestrario jugable"
+  },
+  "estatuas": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:56:02",
+   "origen": "muestrario jugable"
+  },
+  "flor": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:47:26",
+   "origen": "muestrario jugable"
+  },
+  "flor_silvestre": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:48:21",
+   "origen": "muestrario jugable"
+  },
+  "geoda": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:55:33",
+   "origen": "muestrario jugable"
+  },
+  "guardian": {
+   "comentario": "No se que probar.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:54:31",
+   "origen": "muestrario jugable"
+  },
+  "helecho": {
+   "comentario": "Crear un 2d para inventario.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:48:10",
+   "origen": "muestrario jugable"
+  },
+  "helecho_cueva": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:48:35",
+   "origen": "muestrario jugable"
+  },
+  "jarron": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:51:41",
+   "origen": "muestrario jugable"
+  },
+  "jarron_agua": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:52:13",
+   "origen": "muestrario jugable"
+  },
+  "jarron_anfora": {
+   "comentario": "Puedes hacer que haga mas daño (fisicamente es mas grande).",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:53:10",
+   "origen": "muestrario jugable"
+  },
+  "jarron_baba": {
+   "comentario": "Aceptado pero mejoraria el jarron con baba que gotea.",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:52:35",
+   "origen": "muestrario jugable"
+  },
+  "jarron_humo": {
+   "comentario": "No sale humo",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:52:50",
+   "origen": "muestrario jugable"
+  },
+  "l_brasero": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:31",
+   "origen": "muestrario jugable"
+  },
+  "l_charca": {
+   "comentario": "Deberia poder reaccionar al hielo. Pero ahora mismo para la demo no hace falta.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:47:03",
+   "origen": "muestrario jugable"
+  },
+  "l_cofre": {
+   "comentario": "No veo el asset. Solo necesitamos 3 cofres no hace falta uno con llave.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:45:36",
+   "origen": "muestrario jugable"
+  },
+  "l_cuenco": {
+   "comentario": "La reactividad esta bien es el agua lo que no me convence no parece un cuenco con agua.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:36:12",
+   "origen": "muestrario jugable"
+  },
+  "l_emisor": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:44",
+   "origen": "muestrario jugable"
+  },
+  "l_flor": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:33:47",
+   "origen": "muestrario jugable"
+  },
+  "l_fogata": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:26",
+   "origen": "muestrario jugable"
+  },
+  "l_hierba": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:46:16",
+   "origen": "muestrario jugable"
+  },
+  "l_placa": {
+   "comentario": "Revisar la posición y la reactividad al pisado.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:46:03",
+   "origen": "muestrario jugable"
+  },
+  "l_puerta_goblin": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:44:03",
+   "origen": "muestrario jugable"
+  },
+  "l_raiz": {
+   "comentario": "Mejoraria el assets. Tambien le daria una identidad tipo raiz de gimaonios (con savia carmesi).",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:36:58",
+   "origen": "muestrario jugable"
+  },
+  "l_seta": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:33:37",
+   "origen": "muestrario jugable"
+  },
+  "l_setas": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:33:56",
+   "origen": "muestrario jugable"
+  },
+  "l_seto": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:03",
+   "origen": "muestrario jugable"
+  },
+  "l_suelo": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:46:32",
+   "origen": "muestrario jugable"
+  },
+  "l_surtidor": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:53",
+   "origen": "muestrario jugable"
+  },
+  "l_telarana": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:36",
+   "origen": "muestrario jugable"
+  },
+  "l_torre_goblin": {
+   "comentario": "Mejorar como colapsa al final",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:44:23",
+   "origen": "muestrario jugable"
+  },
+  "l_totem_agua": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:23",
+   "origen": "muestrario jugable"
+  },
+  "l_totem_fuego": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:19",
+   "origen": "muestrario jugable"
+  },
+  "l_totem_rayo": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:40:32",
+   "origen": "muestrario jugable"
+  },
+  "l_tronco": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:43:12",
+   "origen": "muestrario jugable"
+  },
+  "lava": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:46:51",
+   "origen": "muestrario jugable"
+  },
+  "lavanda": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:47:33",
+   "origen": "muestrario jugable"
+  },
+  "liquidos": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:50:08",
+   "origen": "muestrario jugable"
+  },
+  "mamoa": {
+   "comentario": "Revisar el asset y ver si puede ponerle un suelo para taparlo",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:04:43",
+   "origen": "muestrario jugable"
+  },
+  "mecanismo_pendulo": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:51:12",
+   "origen": "muestrario jugable"
+  },
+  "mecanismo_pinchos": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:01:09",
+   "origen": "muestrario jugable"
+  },
+  "mecanismo_prensa": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:50:56",
+   "origen": "muestrario jugable"
+  },
+  "mecanismo_roca": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:01:22",
+   "origen": "muestrario jugable"
+  },
+  "molino": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:57:35",
+   "origen": "muestrario jugable"
+  },
+  "mural": {
+   "comentario": "Revisar no se que hay que mirar.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:42:32",
+   "origen": "muestrario jugable"
+  },
+  "muro": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:46:42",
+   "origen": "muestrario jugable"
+  },
+  "musgo": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:48:26",
+   "origen": "muestrario jugable"
+  },
+  "nenufar": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:53:25",
+   "origen": "muestrario jugable"
+  },
+  "nexo": {
+   "comentario": "Crear asset.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:45:24",
+   "origen": "muestrario jugable"
+  },
+  "nido": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:34:07",
+   "origen": "muestrario jugable"
+  },
+  "nivel": {
+   "comentario": "Cambiar prueba para permitir que se pruebe.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:07:16",
+   "origen": "muestrario jugable"
+  },
+  "nube_veneno": {
+   "comentario": "No se ve.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:50:29",
+   "origen": "muestrario jugable"
+  },
+  "pared_hueca": {
+   "comentario": "Mejorar como se abre.",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:56:16",
+   "origen": "muestrario jugable"
+  },
+  "prisma": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:55:08",
+   "origen": "muestrario jugable"
+  },
+  "puente_arde": {
+   "comentario": "Creo que hay puentes de madera que se pueden usar sino pedir asset.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:58:35",
+   "origen": "muestrario jugable"
+  },
+  "puente_barro": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:58:11",
+   "origen": "muestrario jugable"
+  },
+  "puente_losas": {
+   "comentario": "No se que hay que revisar.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:41:03",
+   "origen": "muestrario jugable"
+  },
+  "puente_raices": {
+   "comentario": "Que hay que revisar aqui?",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:41:22",
+   "origen": "muestrario jugable"
+  },
+  "puente_zarcillos": {
+   "comentario": "No funciona.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:42:14",
+   "origen": "muestrario jugable"
+  },
+  "puerta": {
+   "comentario": "Falta un asset hay varias puertas disponibles (o la reja)",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:48:30",
+   "origen": "muestrario jugable"
+  },
+  "puerta_llave": {
+   "comentario": "No se porque hay dos puertas y una de ellas es negra.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:45:52",
+   "origen": "muestrario jugable"
+  },
+  "puerta_reja": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:48:37",
+   "origen": "muestrario jugable"
+  },
+  "pulsador_agua": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:44:47",
+   "origen": "muestrario jugable"
+  },
+  "pulsador_magia": {
+   "comentario": "Mejorar el asset no es intuitivo.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:44:36",
+   "origen": "muestrario jugable"
+  },
+  "pulsador_presencia": {
+   "comentario": "No es necesario la runa pintada en amarillo. Quitalo cuando se pisa.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:38:01",
+   "origen": "muestrario jugable"
+  },
+  "raiz": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:47:30",
+   "origen": "muestrario jugable"
+  },
+  "ramas": {
+   "comentario": "No lo veo.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:38:27",
+   "origen": "muestrario jugable"
+  },
+  "rebusca": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:53:16",
+   "origen": "muestrario jugable"
+  },
+  "receptor": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:06:48",
+   "origen": "muestrario jugable"
+  },
+  "respiradero": {
+   "comentario": "Revisar el fuego.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:50:44",
+   "origen": "muestrario jugable"
+  },
+  "roca_empujable": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:05:32",
+   "origen": "muestrario jugable"
+  },
+  "roca_magma": {
+   "comentario": "Debería quemarte.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:05:53",
+   "origen": "muestrario jugable"
+  },
+  "secuencia": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:59:25",
+   "origen": "muestrario jugable"
+  },
+  "seta": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:47:14",
+   "origen": "muestrario jugable"
+  },
+  "seta_palida": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:48:40",
+   "origen": "muestrario jugable"
+  },
+  "seto": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:46:17",
+   "origen": "muestrario jugable"
+  },
+  "seto_mojable": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:38:53",
+   "origen": "muestrario jugable"
+  },
+  "tinaja": {
+   "comentario": "Esta girado y tendria que llenar la balsa.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:57:58",
+   "origen": "muestrario jugable"
+  },
+  "tinaja_fragil": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:45:01",
+   "origen": "muestrario jugable"
+  },
+  "tintero": {
+   "comentario": "Revisar el shader de la savia.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:59:47",
+   "origen": "muestrario jugable"
+  },
+  "totem": {
+   "comentario": "Debe ser una condición y debe ser leible.",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:40:20",
+   "origen": "muestrario jugable"
+  },
+  "trampa_dragon": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:59:02",
+   "origen": "muestrario jugable"
+  },
+  "trampa_flechas": {
+   "comentario": "Revisar asset de flecha.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:59:21",
+   "origen": "muestrario jugable"
+  },
+  "tronco_resina": {
+   "comentario": "Revisar las costras que se montan, prefiero que sea un tronco con resina a las costras que se montan que entiendo que eran flores o setas.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:51:43",
+   "origen": "muestrario jugable"
+  },
+  "vagoneta": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:06:56",
+   "origen": "muestrario jugable"
+  },
+  "vena": {
+   "comentario": "La demostración no es valida.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:42:56",
+   "origen": "muestrario jugable"
+  },
+  "veta": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:06:05",
+   "origen": "muestrario jugable"
+  }
+ },
+ "tanda": "Elementos reactivos (muestrario medido)"
+}

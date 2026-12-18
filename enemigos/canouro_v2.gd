@@ -68,8 +68,19 @@ var fase: Fase = Fase.ORBITA
 var niebla_estado: Niebla = Niebla.PUESTA
 var mordiscos: int = 0                       ## cuántos mordiscos han salido (pruebas)
 var mordiscos_parados: int = 0               ## cuántos los ha parado la burbuja
+var fuego_disipa: bool = true                ## 12/12: false = un golpe de fuego NO quita la niebla (la sala de prueba del jefe: allí solo la luz, `escenas/pt_canouro_jefe.gd`)
+
+## 13/12 (canouro jefe): EMBESTIDA COMPROMETIDA. true = antes de correr FIJA a la jugadora `t_fijar` s (parado, mirándola) y después corre en línea recta hacia donde
+## estaba, sin rectificar; si no la alcanza, se pasa `d_sobrepasa` u de largo y vuelve a rodear. false = la de siempre (la persigue).
+var embestida_recta: bool = false
+var t_fijar: float = 0.6
+var d_sobrepasa: float = 2.5
+var corriendo_recto: bool = false            ## ya ha fijado y corre (lo leen el guion del jefe y las pruebas)
+var dir_embestida := Vector3.ZERO
 
 var _c: Combate3D = null
+var _d_emb: float = 0.0
+var _recorrido: float = 0.0
 var _sentido: float = 1.0
 var _t_sentido: float = 3.0
 var _t_espera: float = 2.5
@@ -135,7 +146,7 @@ func mult_dano() -> float:
 
 ## Lo llama `Combate3D.golpe` antes de calcular nada: un golpe de fuego disipa la niebla (y este mismo golpe ya lo encuentra expuesto). Otro golpe de fuego renueva los 8 s.
 func al_golpe(hechizo: Hechizo) -> void:
-	if hechizo == null or not Materia.calienta(Materia.de(hechizo)):
+	if not fuego_disipa or hechizo == null or not Materia.calienta(Materia.de(hechizo)):
 		return
 	disipar()
 
@@ -243,12 +254,17 @@ func _empezar_embestida() -> void:
 	_t_fase = 0.0
 	_t_bloq = 0.0
 	_frame_ultima_embestida = Engine.get_physics_frames()
+	corriendo_recto = false
+	dir_embestida = Vector3.ZERO
 
 
 func _embestir(delta: float, vel: float, r: float) -> void:
 	var c: Combate3D = _c
 	var j: Jugador3D = c.jugador
 	_t_fase += delta
+	if embestida_recta:
+		_embestir_recto(delta, vel, r)
+		return
 	if j.muerto or _t_fase > T_EMBESTIDA_MAX or r > D_EMBESTIDA_ABORTA:
 		_volver_a_orbitar()
 		return
@@ -259,6 +275,35 @@ func _embestir(delta: float, vel: float, r: float) -> void:
 	_t_bloq = 0.0 if movido else _t_bloq + delta
 	if _t_bloq > 0.5:
 		_volver_a_orbitar()                      # atascado: desiste
+
+
+## 13/12 · La embestida comprometida del jefe: fija, y corre recto sin rectificar.
+func _embestir_recto(delta: float, vel: float, r: float) -> void:
+	var c: Combate3D = _c
+	var j: Jugador3D = c.jugador
+	if j.muerto:
+		_volver_a_orbitar()
+		return
+	if not corriendo_recto:
+		c.moviendo = 0                           # fijando: parado y de cara a ella (`ia` ya puso la mirada)
+		if _t_fase < t_fijar:
+			return
+		var d: Vector3 = j.position - c.position
+		d.y = 0.0
+		dir_embestida = d.normalized() if d.length() > 0.05 else c.mirada
+		_d_emb = d.length()
+		_recorrido = 0.0
+		corriendo_recto = true
+	c.mirada = dir_embestida
+	if r <= D_MORDISCO:
+		_empezar_mordisco()
+		return
+	var antes: Vector3 = c.position
+	var movido: bool = _andar(dir_embestida, V_EMBESTIDA * vel, delta)
+	_recorrido += Vector2(c.position.x - antes.x, c.position.z - antes.z).length()
+	_t_bloq = 0.0 if movido else _t_bloq + delta
+	if _t_bloq > 0.25 or _recorrido >= _d_emb + d_sobrepasa or _t_fase > t_fijar + T_EMBESTIDA_MAX:
+		_volver_a_orbitar()                      # se ha pasado de largo o ha chocado: no rectifica
 
 
 ## Se planta, avisa y muerde (el golpe sale a los T_AVISO_MORDISCO s). El clip de ataque se acelera para que su zarpazo caiga justo ahí y se corta poco después.
@@ -342,6 +387,7 @@ func _huir(delta: float, vel: float, r: float, al_j: Vector3) -> void:
 
 func _volver_a_orbitar() -> void:
 	fase = Fase.ORBITA
+	corriendo_recto = false
 	_t_fase = 0.0
 	_t_bloq = 0.0
 	_t_espera = randf_range(T_ESPERA_MIN, T_ESPERA_MAX)

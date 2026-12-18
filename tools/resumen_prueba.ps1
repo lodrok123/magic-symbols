@@ -35,7 +35,12 @@ param(
     [string[]]$Patron = @(),
     [string]$Archivo = "",
     [switch]$Una,
-    [int]$TimeoutS = 1800
+    [int]$TimeoutS = 1800,
+    # 13/12/2026 (plan de optimizacion, fase 1): -Tabla <archivo.csv> apunta una fila por prueba segun acaba (prueba;veredicto;fallos;errores;segundos;fecha).
+    # Si el archivo ya existe, las pruebas que ya estan en el NO se repiten: una bateria larga que se corta se reanuda con la misma orden.
+    [string]$Tabla = "",
+    # -Lista <archivo.txt>: corre solo las pruebas nombradas en el (una por linea, sin .gd; las lineas que empiezan por # no cuentan). Lo usa tools\pruebas_rapidas.cmd.
+    [string]$Lista = ""
 )
 
 $formas = @(
@@ -166,10 +171,43 @@ elseif ($Patron.Count -gt 0) {
     if ($todas.Count -eq 0) { Write-Output ("Ninguna prueba casa con: " + ($Patron -join ', ')); exit 2 }
     Write-Output ("Subconjunto (" + $todas.Count + "): " + (($todas | ForEach-Object { $_.BaseName }) -join ', '))
 }
+if ($Lista -ne '') {
+    $nombresLista = @(Get-Content -LiteralPath $Lista -Encoding UTF8 | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' -and -not $_.StartsWith('#') })
+    $porNombre = @{}
+    foreach ($x in $todas) { $porNombre[$x.BaseName] = $x }
+    $faltan = @($nombresLista | Where-Object { -not $porNombre.ContainsKey($_) })
+    if ($faltan.Count -gt 0) { Write-Output ("La lista nombra pruebas que no existen: " + ($faltan -join ', ')); exit 2 }
+    $todas = @($nombresLista | ForEach-Object { $porNombre[$_] })      # en el orden de la lista
+    Write-Output ("Lista (" + $todas.Count + "): " + $Lista)
+}
+# 13/12/2026 (plan de optimizacion, fase 1): CUARENTENA. tools\pruebas_cuarentena.txt lista las pruebas que fallan por algo CONOCIDO y apuntado en el tablero
+# (una por linea:  nombre ; MS-n ; motivo). Siguen corriendo y se ven en la tabla como "CONOCIDA: MAL", pero no hacen que la bateria salga con 1:
+# asi un fallo NUEVO no se pierde entre los de siempre. Si una de la lista pasa, sale "BIEN (sacar de la cuarentena)". La tabla -Tabla guarda el veredicto sin retocar.
+$cuarentena = @{}
+$archCuar = Join-Path $PSScriptRoot 'pruebas_cuarentena.txt'
+if (Test-Path -LiteralPath $archCuar) {
+    Get-Content -LiteralPath $archCuar -Encoding UTF8 | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' -and -not $_.StartsWith('#') } | ForEach-Object {
+        $trozos = @($_ -split ';')
+        $cuarentena[$trozos[0].Trim()] = (($trozos | Select-Object -Skip 1) -join ';').Trim()
+    }
+}
+$yaHechas = @{}
+if ($Tabla -ne '') {
+    if (Test-Path -LiteralPath $Tabla) {
+        Get-Content -LiteralPath $Tabla -Encoding UTF8 | Select-Object -Skip 1 | ForEach-Object { $yaHechas[($_ -split ';')[0]] = $true }
+        Write-Output ("Tabla: $Tabla (ya hechas: " + $yaHechas.Count + "; no se repiten)")
+    } else {
+        $dirTabla = Split-Path -Parent $Tabla
+        if ($dirTabla -ne '' -and -not (Test-Path -LiteralPath $dirTabla)) { $null = New-Item -ItemType Directory -Force -Path $dirTabla }
+        [IO.File]::WriteAllText($Tabla, "prueba;veredicto;fallos;errores;segundos;fecha`n")
+    }
+}
 $tmp = [IO.Path]::GetTempPath()
 $filas = @()
 foreach ($f in $todas) {
     $nombre = $f.BaseName
+    if ($yaHechas.ContainsKey($nombre)) { continue }
+    $reloj = [Diagnostics.Stopwatch]::StartNew()
     $opc = @('--headless')
     # los escenarios cargan la escena entera: 30 fps fijos, que es lo que pide el plan. Tambien las pruebas que EXTIENDEN escenario_base (prueba_cast_points, prueba_nado_desactivado):
     # su cabecera pide --fixed-fps 30 y sin el miden fotogramas de mas (Pipeline, 20/10, con permiso de Pablo)
@@ -205,8 +243,18 @@ foreach ($f in $todas) {
         Write-Output 'SIN RESULTADO: la prueba no llego al final. Ultimas lineas:'
         $lineas | Select-Object -Last 12 | ForEach-Object { Write-Output $_ }
     } else { Write-Output ("FALLOS: {0}" -f $res.Fallos) }
-    $filas += [pscustomobject]@{ Prueba = $nombre; Fallos = $res.Fallos; Avisos = ($r.Avisos + $r.Medidas); Veredicto = $res.Veredicto; Errores = $r.Errores; Descuadre = ($r.Impreso -ne $null -and $r.Impreso -ne $r.LineasFallo) }
+    $ver = $res.Veredicto
+    if ($cuarentena.ContainsKey($nombre)) {
+        if ($ver -like 'MAL*' -or $ver -eq 'SIN RESULTADO') { $ver = "CONOCIDA: $ver  [" + $cuarentena[$nombre] + "]" }
+        elseif ($ver -eq 'BIEN') { $ver = 'BIEN (sacar de la cuarentena)' }
+    }
+    $filas += [pscustomobject]@{ Prueba = $nombre; Fallos = $res.Fallos; Avisos = ($r.Avisos + $r.Medidas); Veredicto = $ver; Errores = $r.Errores; Descuadre = ($r.Impreso -ne $null -and $r.Impreso -ne $r.LineasFallo) }
+    if ($Tabla -ne '') {
+        $fa = if ($res.Fallos -eq $null) { '' } else { "$($res.Fallos)" }
+        [IO.File]::AppendAllText($Tabla, ("{0};{1};{2};{3};{4};{5}`n" -f $nombre, $res.Veredicto, $fa, $r.Errores, [int]$reloj.Elapsed.TotalSeconds, (Get-Date -Format 'yyyy-MM-dd HH:mm')))
+    }
 }
+if ($filas.Count -eq 0) { Write-Output 'Nada que correr: todas las pruebas pedidas estan ya en la tabla.'; exit 0 }
 
 Write-Output ''
 Write-Output ('=' * 64)
@@ -225,7 +273,13 @@ $conErr = @($filas | Where-Object { $_.Errores -gt 0 })
 $desc = @($filas | Where-Object { $_.Descuadre })
 $salt = @($filas | Where-Object { $_.Veredicto -eq 'SALTADA' })
 Write-Output ('=' * 64)
-Write-Output ("TOTAL DE FALLOS REALES: {0}   ({1} pruebas, {2} MAL, {3} SIN RESULTADO)" -f $total, $filas.Count, $mal.Count, $sin.Count)
+$conoc = @($filas | Where-Object { $_.Veredicto -like 'CONOCIDA*' })
+$nuevos = ($filas | Where-Object { $_.Fallos -ne $null -and $_.Veredicto -notlike 'CONOCIDA*' } | Measure-Object -Property Fallos -Sum).Sum
+if ($nuevos -eq $null) { $nuevos = 0 }
+Write-Output ("TOTAL DE FALLOS REALES: {0}   ({1} pruebas, {2} MAL, {3} SIN RESULTADO)" -f $nuevos, $filas.Count, $mal.Count, $sin.Count)
+if ($conoc.Count -gt 0) { Write-Output ("EN CUARENTENA (fallan por algo conocido; no cuentan): " + $conoc.Count + " pruebas, " + ($total - $nuevos) + " fallos") }
+$curadas = @($filas | Where-Object { $_.Veredicto -like 'BIEN (sacar*' })
+if ($curadas.Count -gt 0) { Write-Output ("YA PASAN, sacarlas de tools\pruebas_cuarentena.txt: " + (($curadas | ForEach-Object { $_.Prueba }) -join ', ')) }
 if ($sin.Count -gt 0) { Write-Output ("SIN RESULTADO (no suman al total): " + (($sin | ForEach-Object { $_.Prueba }) -join ', ')) }
 if ($conErr.Count -gt 0) { Write-Output ("Con SCRIPT ERROR (cuentan como fallo aunque acaben en 0 fallos): " + (($conErr | ForEach-Object { "$($_.Prueba) x$($_.Errores)" }) -join ', ')) }
 if ($salt.Count -gt 0) { Write-Output ("SALTADAS (no corren aqui; su motivo sale arriba): " + (($salt | ForEach-Object { $_.Prueba }) -join ', ')) }

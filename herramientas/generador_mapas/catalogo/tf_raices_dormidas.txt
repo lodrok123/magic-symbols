@@ -1,0 +1,36 @@
+; catalogo tf_raices_dormidas
+; titulo Raíces dormidas
+; tipo paso
+; necesita fuego+flecha
+; bioma cueva
+; validacion pendiente
+; solo_mano si
+; espejo no
+; entrada s
+; bocas n
+; pide fuego
+; resuelto paso.consumido
+; prueba mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego paso desde 4:3 | espera paso consumido | max 25 | espera premio cerrado | max 30 | cruza 4:2 a 4:0
+; prueba secreto: golpe fuego secreto desde 5:3 | espera secreto consumido | espera cofre cerrado | max 10 | abre cofre desde 6:4
+; prueba nada: nunca paso consumido | durante 6
+;  16/12/2026 (Pablo, guion del prototipo de Terra Fina, puzle 2; tanda docs/conceptos/terrafina_1612, lámina raices_dormidas). MATERIALES QUE ARDEN.
+;  Una maraña de raíces secas (setos) tapa la boca norte. Fuego + flecha: arden, la llama corre por la maraña y despeja el paso.
+;  SECRETO: en la pared este, una raíz suelta en un hueco que parece decorado. Quemada, hace aparecer delante del hueco el cofre ÉPICO con un fragmento de tintero
+;  (decisión de Pablo del 16/12: el secreto da la mejora de tinta; los cofres épicos se colocan a mano).
+;  PROTOTIPO: solo raíces secas. Faltan la piedra que no arde, los restos de hoguera de pista y las raíces húmedas (lámina).
+;  16/12 (Pablo, playtest del prototipo: «pon cofres comunes en la resolución de los puzles pequeños»): al resolverlo aparece un cofre común (`premio`).
+####.####
+###zzz###
+#.......#
+#......z#
+#.......#
+#.......#
+; pieza paso seto 4 1
+; pieza paso_a seto 3 1
+; pieza paso_b seto 5 1
+; pieza secreto seto 7 3
+; puzle hueco cuando=secreto.consumido hace=flag.poner($NIVEL.$ID.hueco)
+; pieza cofre cofre 6 3 modelo=epico aparece_si=flag.$NIVEL.$ID.hueco abierto=$NIVEL.$ID.cofre da=fragmento_tintero:1
+; puzle listo cuando=paso.consumido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza premio cofre 1 2 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.premio da=tabla:cofre_pequeno
