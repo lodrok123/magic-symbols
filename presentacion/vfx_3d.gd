@@ -1739,6 +1739,7 @@ func chispas_mano(elemento: String, esc: float = 1.0) -> GPUParticles3D:
 	pm.emission_sphere_radius = 0.06 * esc
 	gp.local_coords = false
 	gp.emitting = true
+	_retener_shader("chispas_mano", pm)
 	return gp
 
 
@@ -2294,6 +2295,35 @@ func _estela(padre: Node3D, nombre: String, n: int, vida: float, tam: float, adi
 	gp.emitting = true
 
 
+## 18/12/2026 (tirón al apuntar: `chispas_mano` costaba ~5,7 ms por llamada): la curva de tamaño es siempre la misma y los degradados se repiten (un color por
+## forma y elemento). Hornear sus texturas en cada efecto era lo caro. Ahora se hornean una vez y se comparten; nadie las cambia después de `_particulas`.
+static var _curva_tex: CurveTexture = null
+static var _rampas: Dictionary = {}
+
+
+static func _curva_particulas() -> CurveTexture:
+	if _curva_tex == null:
+		var curva := Curve.new()
+		curva.max_value = 2.0
+		curva.add_point(Vector2(0.0, 0.4))
+		curva.add_point(Vector2(0.18, 1.0))
+		curva.add_point(Vector2(0.75, 0.9))
+		curva.add_point(Vector2(1.0, 0.0))
+		_curva_tex = CurveTexture.new()
+		_curva_tex.curve = curva
+	return _curva_tex
+
+
+static func _rampa_particulas(grad: Gradient) -> GradientTexture1D:
+	var clave: String = "%s|%s" % [grad.offsets, grad.colors]
+	var gt: GradientTexture1D = _rampas.get(clave) as GradientTexture1D
+	if gt == null:
+		gt = GradientTexture1D.new()
+		gt.gradient = grad
+		_rampas[clave] = gt
+	return gt
+
+
 ## Emisor de partículas 3D: cada una es una malla de Formas3D (`nombre` = el histórico del sprite que sustituye; ver FORMA_DE).
 ## `tam` = tamaño de la pieza en unidades. `aditivo` y `frames` ya no hacen nada (sin brillo aditivo ni tiras de fotogramas):
 ## se conservan para no cambiar quién llama. Las llamas pasan por tres tonos planos; el resto, por un tono del color pedido.
@@ -2314,15 +2344,7 @@ func _particulas(nombre: String, n: int, vida: float, vel: float, tam: float, _a
 	pm.angle_max = 180.0
 	pm.angular_velocity_min = -90.0
 	pm.angular_velocity_max = 90.0
-	var curva := Curve.new()
-	curva.max_value = 2.0
-	curva.add_point(Vector2(0.0, 0.4))
-	curva.add_point(Vector2(0.18, 1.0))
-	curva.add_point(Vector2(0.75, 0.9))
-	curva.add_point(Vector2(1.0, 0.0))
-	var ct := CurveTexture.new()
-	ct.curve = curva
-	pm.scale_curve = ct
+	pm.scale_curve = _curva_particulas()
 	var grad := Gradient.new()
 	if forma == "llama":
 		# El color de la llama lo da el degradado de su malla (base → punta); en el tiempo solo se apaga suave.
@@ -2336,9 +2358,7 @@ func _particulas(nombre: String, n: int, vida: float, vel: float, tam: float, _a
 		var tinte: Color = _tinte(forma, color)
 		grad.offsets = PackedFloat32Array([0.0, 1.0])
 		grad.colors = PackedColorArray([tinte, tinte])
-	var gt := GradientTexture1D.new()
-	gt.gradient = grad
-	pm.color_ramp = gt
+	pm.color_ramp = _rampa_particulas(grad)
 	var gp := GPUParticles3D.new()
 	gp.amount = n
 	gp.lifetime = vida
@@ -2346,7 +2366,21 @@ func _particulas(nombre: String, n: int, vida: float, vel: float, tam: float, _a
 	gp.draw_pass_1 = Formas3D.malla(forma)
 	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gp.visibility_aabb = AABB(Vector3(-5, -3, -5), Vector3(10, 10, 10))
+	_retener_shader("particulas", pm)
 	return gp
+
+
+## 18/12/2026: Godot borra el shader de un ParticleProcessMaterial (igual que el de un StandardMaterial3D) cuando se va el último material con esas opciones, y el
+## siguiente efecto igual lo vuelve a compilar (5–13 ms, medido en las motas del libro al apuntar). Una copia por tipo de efecto, guardada aquí, lo mantiene vivo.
+## `tipo` = las opciones que cambian el shader (todas las de `_particulas` son iguales; quien añade forma de emisión, p. ej. `chispas_mano`, lleva la suya).
+static var _shaders_retenidos: Dictionary = {}
+
+
+static func _retener_shader(tipo: String, pm: ParticleProcessMaterial) -> void:
+	if not _shaders_retenidos.has(tipo):
+		var copia: ParticleProcessMaterial = pm.duplicate() as ParticleProcessMaterial
+		copia.get_rid()                          # sin esto la copia no llega a montar su shader y no retiene nada (medido)
+		_shaders_retenidos[tipo] = copia
 
 
 func _luz(p: Vector3, color: Color, energia: float, rango: float, dura: float) -> void:
