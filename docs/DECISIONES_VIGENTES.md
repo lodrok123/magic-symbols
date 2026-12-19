@@ -1,0 +1,110 @@
+# Decisiones vigentes de Magic Symbols (al 19/12/2026)
+
+**Qué es esto.** Lo que Pablo ha decidido y sigue valiendo hoy, por tema, en una sola página. Sirve para no volver a preguntar ni a trabajar sobre decisiones que ya se cambiaron.
+
+**Cómo se usa.**
+- Si un documento antiguo (GDD, planes, propuestas, conceptos con fecha) dice otra cosa, **manda esta página**.
+- El detalle y las citas están en `docs/DIARIO.md` (solo se añade; la fecha de cada punto te lleva a su entrada). Si el diario tiene una decisión **más nueva** que esta página, manda el diario y hay que actualizar esta página.
+- **Al anotar una decisión nueva en el diario, actualiza también esta página**: cambia el punto y, si sustituye a otro, pásalo a «Ya no vale» al final.
+- Las dudas abiertas están en el tablero, lista «Decide Pablo». Aquí solo se citan las que bloquean algo.
+
+---
+
+## 1. Alcance de la demo y ruta
+
+- **Ruta** (16/12): Cueva de Terra Fina (nivel inicial) → Bosque 01 → Bosque 02 → Monte Sumicio → Bosque 03 (el del Guardabosques, con la cabaña dentro) → Cueva del Canouro. La demo **acaba al vencer al Canouro** («Fin de la demo» y vuelta al menú). La tabla es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`); el detalle, en `docs/RUTA_DEMO.md`.
+- **Foco** (16/12): hacer los niveles de la cueva y los bosques de la demo e integrarlo todo. Lo lateral (reactividad, física, animación, pilotos) espera a que la ruta se juegue entera. El playtest de la ruta completa espera a tener los bosques 02 y 03 (18/12).
+- **Arco de los tres bosques** (19/12): Bosque 01 = usar los glifos; Bosque 02 = combinarlos; Bosque 03 y Canouro = transformación elemental del escenario y dominio del fuego (cada puzle deja el escenario cambiado y el cambio persiste).
+- **Elementos de la demo**: fuego y tierra. **El agua se gana después del Canouro** (19/12), así que la demo se juega sin agua (17/12). La tierra se da en las ruinas, fuera de la ruta (17/12), aunque hoy la ruta la trae desde la cueva. Viento, hielo, rayo, magma y naturaleza no entran (18/11).
+- **Fuera de la demo**: barrera y altura (28/11; la barrera se retira del juego, 8/12). Ruinas y pantano no están en la ruta. Gruta Batida aparcada (8/12).
+- **Cámara**: fija, sin giros (4/11). Lo que Pablo juega arranca en cámara A (16/12). En ruinas la cámara sigue a la jugadora (3/12).
+
+## 2. Hechizos
+
+- **Regla de formas** (18/12): **la flecha golpea** (impacto único que empuja, lejos, lo primero que toca, se tuerce con rebote y buscar) y **el haz calienta** (contacto continuo que acumula efecto, cerca, toda la línea, recto, te deja quieta mientras lo sostienes).
+- **Haz** (18/12, última versión): mide **siempre 4 casillas**. Más ᛁ no lo alargan: dan más efecto al sostenerlo (×1, ×2, ×3). Sostener **no lo alarga**: lo mantiene encendido, cobra tinta y acumula. Por elemento: fuego = calor; agua = llena un sitio (cubo, foso, tinaja); tierra = púas que atraviesan enemigos y empujan toda la fila; viento = ráfaga, sin definir.
+- **Flecha** (18/12): una flecha = 4 casillas, +1 por cada flecha más, tope 8 (`Hechizo.TOPE_VUELO_FLECHA`).
+- **Rebote** (17/12): cada rebote reinicia el vuelo entero y suma lo que una flecha más. Muros de rebote lisos; el paso de la llama es la pared rota `ss_wall_dmg_02`. Es «el mejor puzle que tenemos».
+- **Buscar** (18-19/12): imanta, y más ᚨ imantan más (giro y cono). No alarga el vuelo: cada ᚨ ocupa el hueco de una flecha y elegir entre alcance e imán es parte del puzle.
+- **Haz y Muro** son dos glifos (10/12): Haz = línea horizontal (`linea_x`), Muro = línea vertical (`linea_z`). En una página solo cabe uno de los dos, y el libro explica el rechazo.
+- **Muro** (17/12): sale en la fila de delante de la jugadora, a lo ancho tantas casillas como rayas (3 rayas = 3 casillas). Pegado a la mano, en la casilla de delante. Con flecha viaja: el muro nace delante y avanza (8/12).
+- **Sin glifos** (7/12): fuego o agua solos hacen un toque en la casilla de delante (tinta 4). Tierra sola = piedra que levita, te escuda de proyectiles y al acabar cae y daña. El escalón es suelo + tierra; tierra + suelo crea el suelo delante sin flecha.
+- **Fuego amigo apagado** (17/12): los hechizos de la jugadora no la dañan.
+- **Primer libro** (17/12): 4 elementos y 7 glifos (flecha, haz, muro, raido, suelo, rebote, buscar). Huecos: la cueva empieza con 2 por página y el Elemental del bosque da el tercero.
+- **Glifos que se ganan en la ruta** (17/12): cueva = fuego, flecha y haz; Bosque 01 = muro (primer tercio) y rebote (mitad). Qué glifo da la cabaña del Bosque 03, **sin decidir** (pregunta en «Decide Pablo»).
+- **Casteo** (9/12 y 17/12): el libro se queda abierto y el gatillo es el dedo; entre lanzamientos el libro sigue 1,5 s en la mano y luego vuelve a la cadera.
+- **Categorías del libro** (8/12): sellos en Básicos y Reacciones; glifos en Forma, Lugar, Viaje, Tiempo y Eco.
+- **Posición** (11/12): será una runa del futhark sin uso; la propone Claude.
+
+## 3. Niveles
+
+- **Cueva de Terra Fina** (10/12 y 16/12): línea recta con ramales, medio cueva natural y medio ruinas (las ruinas solo en el camino principal). Sala del rostro con el cofre legendario del **Brazal del Resguardo** en un nicho alto, y dentro la primera prueba de la guardia (3 rachas). El jefe se llama **Elemental del bosque** y va al final. Puzles pequeños = cofre común. Épicos y legendarios = colocados a mano. Fragmento de tinta: 3 = una mejora de tinta (como la savia).
+- **Bosque 01** (17/12): solo fuego. Muro en el primer tercio y rebote a la mitad. Dos épicos: vida (antorchas del tronco, haz) y tinta (tres braseros, muro). Enemigos: limos de agua y de tierra (el fuego les hace ×2 y no los parte) y goblins neutros (sin resistir fuego ni ser débiles al agua). Muros físicos solo tras el rebote. El prototipo horneado `Bosque01Prototipo01` es para el ajuste fino de Pablo: no se regenera.
+- **Bosque 02** (18-19/12): sin canouros. El enemigo nuevo es el jabalí de madera, que se para con un muro. Puzle de buscar = farol que va y viene en una vía. En el portón de leño, guardias de Sumicio que hablan, y la nota en un nido que se lee con E. Se sube a Monte Sumicio por un camino natural (lugar `b2_subida_sumicio`). Encargo de Marimanta: meta del 45 % del mapa, helecho y nido en dos claros (11/12).
+- **Monte Sumicio** (19/12): se llega por la subida desde el Bosque 02 y se vuelve bajándola (ya no hay «[E] Volver a la Fraga»). **El cofre de Marimanta ya no debe dar el agua**: qué da en su lugar, **sin decidir** (pregunta en «Decide Pablo»); mientras tanto sigue dándolo.
+- **Bosque 03, el del Guardabosques** (18-19/12): la cabaña va dentro, al norte. Se entra por una senda secundaria desde Monte Sumicio. Los puzles dan papeles con la historia de Leonardo, el guardabosques. El nivel acaba **dentro de la cabaña**, que te manda a la Cueva del Canouro. Enemigos: jabalíes de madera y limos de agua y de tierra, sin goblins asesinos. **Puzles sin flecha y sin agua.** Quién manda a Mid a la cueva, **sin decidir**.
+- **Cueva del Canouro**: final de la demo. El canouro es enemigo exclusivo de esa cueva (18/12).
+- **Generador**: lugares únicos del guion hechos a mano y salas de puzle generadas entre medias (2/12). En zonas abiertas, enemigos repartidos por el mapa y además salas dedicadas (11/12).
+
+## 4. Puzles
+
+- Todo puzle nuevo se valida antes en el laboratorio de conceptos (8/12). Solo se monta lo aceptado.
+- Principios R1–R5 adoptados (16/12; `docs/PRINCIPIOS_PUZLES_2026-12-16.md`).
+- **Fuego**: alrededor del 50 % se resuelve con flecha de fuego y el resto pide otra cosa (11/12).
+- **Conexiones** (16/12): el surco solo para el agua; el fuego va sin línea; la cuerda solo en puzles de peso; el resto, solo cerrojo. Interruptor de agua = embudo + flotador (7/12).
+- **Placas que abren rejas** (11/12): en todos los niveles, con un mecanismo que se entienda a simple vista.
+- **Reactivos** (17/12): manda la tabla general de materiales, aunque cambie puzles ya aceptados. Se revisan jugando, no con fotos (12/12).
+- **Receptor de pulso** (17/12): lee el estado «vibra» venga de donde venga.
+
+## 5. Combate y enemigos
+
+- **Defensa = guardia** (8/12), con el objeto **Brazal del Resguardo** (9/12). Pose de guardia con el brazo izquierdo adelante (10/12).
+- **Los enemigos salen al encuentro** y se ven antes de pelear, salvo emboscadas y jefes (11/12).
+- **Arqueros**: solo disparan si están en pantalla (17/12).
+- **Sima**: caer quita un daño pequeño y te devuelve al borde. Un foso −1 con fondo no hace daño (17/12).
+- **Alturas**: a +1 se sube con rampa o con hechizo, no saltando (11/12).
+- **Golpe F**: hoy no tiene uso; hay que buscarle uno o una alternativa (11/12).
+- **Gólem**: su combate está por definir (el clip de ataque se descarta).
+- **Avisos de ataque**: estilo «tinta», lo parable en naranja (11/12).
+
+## 6. Arte y técnica
+
+- El juego se queda en **Godot** (1/11).
+- **Colisiones sin rejilla** (17/12): cada cosa choca con su modelo; la franja anti-colarse solo en lo que cierra un paso de puzle.
+- **Árboles por distancia, modo Rápido** de serie en los bosques (17/12).
+- Assets **sin deformar** (2/12) y **sin decimar** (5/12).
+- Libro verde (el más reciente) por defecto en todo (10/12).
+- Licencias de créditos: todas adquiridas con normalidad (11/12). Hay que citar a Leonardo Calvo (CC BY 4.0).
+
+---
+
+## Ya no vale
+
+| Antes | Ahora | Desde |
+|---|---|---|
+| La ruta trae el sello de agua desde la cueva; Marimanta da el agua en Sumicio | El agua se gana después del Canouro; la demo se juega sin agua | 19/12 |
+| Puzles de agua en el Bosque 03 (puente de zarcillos, muíño seco, leñera) | Bosque 03 sin puzles de agua | 19/12 |
+| Haz de 2 a 4 casillas según las ᛁ; haz sostenido que crece hasta 10 | Haz fijo de 4; las ᛁ y el sostén dan calor, no alcance | 18/12 |
+| Flecha y haz llegan las dos a 6 casillas | Flecha 4 (+1 por flecha, tope 8); haz 4 | 18/12 |
+| Rebote: tramos de unas 3 casillas, tope de vuelo 6 | Con la flecha de 4, los tramos de rebote son unos 5 (repasar los puzles de rebote) | 18/12 |
+| «La fila que se apaga» con 8 antorchas y haz sostenido (MS-465) | Ya no se puede resolver; la sustituye la lámina 1 de la tanda haz_y_flecha | 18/12 |
+| Púas de tierra que no atraviesan enemigos (regla del 21/11) | Las púas atraviesan y empujan toda la fila | 18/12 |
+| Canouros en el Bosque 02 | Canouro solo en su cueva; jabalíes en el Bosque 02 | 18/12 |
+| Cabaña del guardabosques como lugar aparte; pelea con el Canouro fuera de la cabaña (hoja ZONAS) | Cabaña dentro del Bosque 03; el nivel acaba dentro; la pelea es en la cueva | 18-19/12 |
+| Goblins asesinos en el Bosque 03 (hoja ZONAS) | Jabalíes de madera y limos de agua y de tierra | 19/12 |
+| Notas del biosbardo dentro de un cofre al encender el farol | Nota en un nido, se lee con E | 19/12 |
+| «[E] Volver a la Fraga» en Monte Sumicio | Se vuelve bajando el camino al Bosque 02 | 19/12 |
+| Capacidad de la ruta provisional | 7 glifos, decidido | 17/12 |
+| El tercer hueco de glifo como recompensa del Bosque 01 | Lo da el Elemental del bosque en la cueva | 17/12 |
+| Colisiones por rejilla (franja anti-colarse en todo) | Cada cosa con su modelo | 17/12 |
+| Fuego amigo | Apagado | 17/12 |
+| Ruta del 11/12 (nivel TerraFina de inicio, demo que acaba en Sumicio y Guardabosques) | Ruta del 16/12, que acaba en el Canouro | 16/12 |
+| Jefe «Xigantón» o «Gigantón» | Elemental del bosque | 10/12 |
+| Un solo glifo «línea» | Dos glifos: Haz y Muro | 10/12 |
+| Barrera (glifo y cofres que la daban) | Retirada; en su lugar, la guardia con el Brazal | 8/12 |
+| Subir a +1 de un salto | Rampa o hechizo | 11/12 |
+| Cámara que gira de 90° en 90° (GDD del 2/11) | Cámara fija | 4/11 |
+| Seis elementos en el juego (GDD del 2/11) | Demo con fuego y tierra (más agua tras el Canouro) | 18/11 y 19/12 |
+| Primer libro de 6 glifos (27/10) | 7 glifos | 17/12 |
+
+Documentos que llevan el aviso «Superado» y no hay que seguir: `NIVELES_BOSQUE_2026-11-26.md`, `PLAN_BOSQUE_02.md`, `PLAN_HECHIZOS_2026-11-22.md`, `PUZLES_DEMO_RUTA_2026-11-20.md` y `PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md`. El GDD (`GDD.md`) es del 2/11: vale para la visión, no para los números.

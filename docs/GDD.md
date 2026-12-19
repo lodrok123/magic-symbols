@@ -1,5 +1,7 @@
 # Magic Symbols: GDD corto (2/11/2026)
 
+> **Al día el 19/12/2026:** este GDD vale para la visión del juego, no para los números ni el alcance de la demo. Lo que Pablo ha decidido después (demo con fuego y tierra, cámara fija, haz y flecha de 4 casillas, ruta y niveles) está en `docs/DECISIONES_VIGENTES.md`, que manda si hay choque.
+
 Lo que el juego quiere ser, en dos páginas. Si algo no está decidido, dice «sin decidir». El estado real del código está en `docs/DIRECCION_2026-11-02.md`; el detalle del presente, en `ARQUITECTURA.md`.
 
 ## Qué juego es
@@ -18,11 +20,11 @@ Un juego de puzles y aventura en 3D, con una elfa chibi maga, donde dibujas sell
 
 ## Bucle de juego
 
-Cámara ortogonal a 60° que gira de 90° en 90°. Con el libro abierto el tiempo va al 30 %. La jugadora abre el libro, dibuja un sello en el núcleo (elemento) y glifos en los sectores (forma), cierra y lanza **desde ella**. El elemento cambia el mundo (moja, hiela, quema, electrifica, siega) y ese cambio abre el paso: puzles y mazmorras por niveles encadenados (Gruta Batida, Bosque, Cueva, Cueva Resonante).
+Cámara fija, sin giros (4/11; antes giraba de 90° en 90°). Con el libro abierto el tiempo va al 30 %. La jugadora abre el libro, dibuja un sello en el núcleo (elemento) y glifos en los sectores (forma), cierra y lanza **desde ella**. El elemento cambia el mundo (moja, hiela, quema, electrifica, siega) y ese cambio abre el paso: puzles y mazmorras por niveles encadenados (Gruta Batida, Bosque, Cueva, Cueva Resonante).
 
 ## Sistema de hechizos
 
-- Seis elementos: fuego, agua, tierra, rayo, hielo y viento.
+- Seis elementos en el juego completo: fuego, agua, tierra, rayo, hielo y viento. **La demo solo lleva fuego y tierra**; el agua se gana después del Canouro, donde acaba la demo (18/11 y 19/12).
 - 14 entradas de glifo en `nucleo/sigils.gd` (`GLIFOS`): líneas en X y Z, altura, flecha, barrera, repetición, rebote, crecer, permanencia, pulso, perforar, retorno, buscar y carga.
 - `nucleo/hechizo.gd` junta elemento y glifos en un `Hechizo`: tres semiejes X/Y/Z, una figura, `viaja` y `haz`.
 - Los glifos de línea y altura estiran los semiejes; los de propiedad suman o multiplican un parámetro con tope.
@@ -56,7 +58,7 @@ En `enemigos/`: goblin guerrero (con escudo), arquero, asesino y chamán (escudo
 - **Glifos** en cofres legendarios, uno por mazmorra temática.
 - **Mejoras** (vida, tinta, pigmentos) por recetas con ingredientes; la ropa sale de cofres y misiones.
 - **Tinta**: se empieza con 100 y el tope es 300 (`nucleo/tinta.gd`).
-- **Primer libro**: capacidad para 4 elementos y 6 glifos; un libro nuevo llega más adelante, sin decidir cuándo ni con qué elementos.
+- **Primer libro**: capacidad para 4 elementos y 7 glifos (17/12; eran 6 cuando la línea era un solo glifo); un libro nuevo llega más adelante, sin decidir cuándo ni con qué elementos.
 - Kit real de arranque: decidido, aún no activo en el nivel inicial, que según DIRECCION §1 usa `kit = "pruebas"` (sin verificar en el código).
 
 ## Estado actual
@@ -70,3 +72,5 @@ En `enemigos/`: goblin guerrero (con escudo), arquero, asesino y chamán (escudo
 ## Documentos que mandan
 
 `docs/DIRECCION_2026-11-02.md` (dónde está y por dónde seguir), `ARQUITECTURA.md` (el presente), `docs/DISENO_FUTURO.md` (lo que se quiere), `docs/PLAN_VFX_ELEMENTOS.md` (VFX y estado del mundo), `docs/PENDIENTES.md` y `docs/DECISIONES_CHATS.md` (decisiones), `docs/PROPIETARIOS.md` (quién toca qué), `docs/CONTEXTO.md` (cómo se trabaja).
+**Primero `docs/DECISIONES_VIGENTES.md`** (lo decidido hoy) y `docs/RUTA_DEMO.md` (la ruta de la demo). Los de abajo son de noviembre y pueden estar superados:
+

@@ -1,5 +1,7 @@
 # docs/ — cómo está organizado
 
+- **[Decisiones vigentes (al 19/12/2026)](DECISIONES_VIGENTES.md)**: lo que Pablo ha decidido y sigue valiendo hoy, por tema, con la tabla «Ya no vale» de lo que se cambió. Léelo antes de proponer o preguntar nada; si otro documento dice otra cosa, manda este.
+
 - **[La ruta de la demo, vigente (16/12/2026)](RUTA_DEMO.md)**: cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Guardabosques y cabaña → Cueva del Canouro. Incluye los hechizos de cada nivel, el final, el encargo de Marimanta y la exportación. Los documentos de rutas y kits anteriores llevan el aviso «Superado».
 
 - [Mecanismos y conjuntos con lógica física (8/12/2026)](REVISION_MECANISMOS_2026-12-08.md): contrapeso/reja, depósito/canal/cubo y balanza; [integrados con los assets existentes](INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md), banco F6, 49 comprobaciones y 13 capturas nuevas. Revisión de los montajes antiguos y límites de integración.
