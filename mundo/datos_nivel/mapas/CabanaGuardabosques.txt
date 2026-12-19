@@ -39,6 +39,7 @@
 ; pieza cab_lenera decorado 14 10 modelo=lenera_pizarra dx=0.2 dz=0.55
 ; pieza cab_castano decorado 19 9 modelo=castano_trasmocho
 ; pieza cab_cancela decorado 17 12 modelo=cancela_madera
+; pieza cab_torre decorado 8 9 modelo=torre_guardabosques
 ; pieza cab_muro0 decorado 17 9 modelo=prov_rock_wall_01 giro=90
 ; pieza cab_muro1 decorado 17 10 modelo=prov_rock_wall_02 giro=90
 ; pieza cab_muro2 decorado 17 11 modelo=prov_rock_wall_01 giro=90
@@ -58,7 +59,7 @@
 ; pieza cab_pila decorado 15 12 modelo=cuenco_piedra dx=0.25 dz=0.2
 ; pieza cab_carro decorado 18 11 modelo=carro_fardos dz=-0.2
 ; pieza cab_tocon_hueco decorado 7 15 modelo=tocon_hueco
-; pieza cab_bayas decorado 8 9 modelo=arbusto_bayas dx=0.2
+; pieza cab_bayas decorado 5 9 modelo=arbusto_bayas dx=0.2
 ; pieza cab_arbusto decorado 18 15 modelo=arbusto_flores
 ; pieza cab_sauce decorado 21 16 modelo=sauce
 ; pieza cab_abedul0 decorado 5 15 modelo=abedul_amarillo

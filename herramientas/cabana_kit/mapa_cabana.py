@@ -63,6 +63,8 @@ dec('cab_casa', 'cabana_guardabosques', CX, CY)
 dec('cab_lenera', 'lenera_pizarra', 14, 8, dx=0.2, dz=0.55)
 dec('cab_castano', 'castano_trasmocho', 19, 7)
 dec('cab_cancela', 'cancela_madera', 17, 10)
+# la torre de vigilancia del puesto (19/12): mismos módulos que la casa (herramientas/cabana_kit/torre_godot.py), al oeste, junto a la senda
+dec('cab_torre', 'torre_guardabosques', 8, 7)
 # el cierre de piedra del patio (este y sur), con el hueco de la cancela y el de la senda
 for i, (x, y, giro) in enumerate([(17, 7, 90), (17, 8, 90), (17, 9, 90), (17, 11, 90), (14, 11, 0), (15, 11, 0), (16, 11, 0), (9, 11, 0), (10, 11, 0), (11, 11, 0)]):
     dec('cab_muro%d' % i, 'prov_rock_wall_02' if i % 2 else 'prov_rock_wall_01', x, y, giro=giro)
@@ -78,7 +80,7 @@ dec('cab_cartel', 'cartel', 14, 13)
 dec('cab_pila', 'cuenco_piedra', 15, 10, dx=0.25, dz=0.2)       # pila de piedra en el rincón del patio
 dec('cab_carro', 'carro_fardos', 18, 9, dz=-0.2)                # el carro, fuera de la cancela
 dec('cab_tocon_hueco', 'tocon_hueco', 7, 13)
-dec('cab_bayas', 'arbusto_bayas', 8, 7, dx=0.2)
+dec('cab_bayas', 'arbusto_bayas', 5, 7, dx=0.2)
 dec('cab_arbusto', 'arbusto_flores', 18, 13)
 dec('cab_sauce', 'sauce', 21, 14)                               # un sauce en la orilla, al sur de la pontella
 dec('cab_abedul0', 'abedul_amarillo', 5, 13)

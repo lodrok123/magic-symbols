@@ -3,7 +3,7 @@ extends Node
 ## De serie en todos los bosques (Pablo, 17/12: «vamos por ahí» y «que de base los niveles de bosque se implementen así»), en modo Rápido:
 ##   · prueba_test2.gd lo monta en los niveles de estilo bosque (sin cueva ni ruinas); export `arboles_por_distancia` para apagarlo.
 ##   · piloto_arte_gen.gd (hereda de prueba_test2) solo le pone `comparar`.
-## Con `comparar` (laboratorios/CabanaArbolesDistancia.tscn): rótulo y tecla L, Original → Equilibrado → Rápido.
+## Con `comparar` (export `arboles_comparar` del piloto): rótulo y tecla L, Original → Equilibrado → Rápido.
 ##   · Trocea los lotes de árboles en trozos de TROZO × TROZO casillas, para que la distancia se mida trozo a trozo. Las copias van junto
 ##     al lote original (mismo padre: si el padre se esconde, ellas también). Solo se trocean los lotes VISIBLES al montarse: el piloto
 ##     esconde uno a uno los lotes del decorado base, y sus copias no deben aparecer.
