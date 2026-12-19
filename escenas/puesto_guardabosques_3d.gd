@@ -45,7 +45,8 @@ var _aviso: Label = null
 var _t_aviso: float = 0.0
 var _en_transicion: bool = false
 var _listo: bool = false
-var _descubierta: bool = false                        ## ¿la alfombra ya no tapa la trampilla?
+var _descubierta: bool = false
+var _t_negro: float = 0.0                             ## cuánto lleva la pantalla en negro sin transición en marcha (seguro)                        ## ¿la alfombra ya no tapa la trampilla?
 var dijo: String = ""                                 ## el último aviso (las pruebas)
 
 
@@ -423,6 +424,15 @@ func a_tiro() -> Array:
 
 
 func _process(delta: float) -> void:
+	# Seguro: el fundido nunca se queda en negro. Si algo cortara una transición a medias, a los 1,5 s se levanta solo.
+	if _fundido != null and _fundido.visible and _fundido.color.a > 0.9:
+		_t_negro += delta
+		if _t_negro > 1.5:
+			push_warning("PUESTO: el fundido llevaba %.1f s en negro (dentro=%s); se levanta" % [_t_negro, dentro])
+			_t_negro = 0.0
+			_fundido.color.a = 0.0
+			_fundido.hide()
+			_en_transicion = false
 	if not _listo:
 		return
 	_t_aviso = maxf(_t_aviso - delta, 0.0)
@@ -498,7 +508,12 @@ func descubrir(inmediato: bool = false) -> void:
 
 
 func entrar(k: String) -> void:
+	print("PUESTO: entrar en %s (jugadora %s)" % [k, _jugadora().global_position if _jugadora() != null else "sin jugadora"])
 	await _fundir(true)
+	if _jugadora() == null or not _salas.has(k):
+		push_warning("Puesto: no se puede entrar en %s" % k)
+		await _fundir(false)
+		return
 	dentro = k
 	_jugadora_en_capa(true)
 	_soles.clear()
@@ -516,6 +531,7 @@ func entrar(k: String) -> void:
 	_camara.global_position = _jugadora().global_position + Vector3(0.0, CAM_ALTO, CAM_ATRAS)
 	_seguir(0.0)
 	_camara.make_current()
+	print("PUESTO: dentro de %s · cámara %s en %s · jugadora %s" % [k, get_viewport().get_camera_3d().name, _camara.global_position, _jugadora().global_position])
 	await _fundir(false)
 
 
@@ -548,6 +564,7 @@ func bajar_trampilla() -> void:
 		_decir("La trampilla no lleva a ninguna parte (falta la pieza cab_trampilla).", 4.0)
 		return
 	await _fundir(true)
+	_t_negro = -30.0                                   # cargando la cueva: el seguro del fundido no debe levantar el negro
 	if not s.call("usar"):
 		await _fundir(false)
 
@@ -600,6 +617,7 @@ func _montar_hud() -> void:
 
 
 func _fundir(a_negro: bool) -> void:
+	_t_negro = 0.0
 	_en_transicion = a_negro
 	_fundido.show()
 	var tw := create_tween()
