@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://laboratorios/piloto_gen/lugar_cabana.gd" id="1_poc"]
 [ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
 [ext_resource type="Script" path="res://escenas/guardabosques_cabana_3d.gd" id="3_gb"]
+[ext_resource type="Script" path="res://escenas/puesto_guardabosques_3d.gd" id="4_pu"]
 
 [node name="PruebaCabanaGuardabosques" type="Node3D"]
 script = ExtResource("1_poc")
@@ -21,3 +22,6 @@ script = ExtResource("2_pz")
 
 [node name="GuardabosquesCabana" type="Node" parent="."]
 script = ExtResource("3_gb")
+
+[node name="PuestoGuardabosques" type="Node" parent="."]
+script = ExtResource("4_pu")

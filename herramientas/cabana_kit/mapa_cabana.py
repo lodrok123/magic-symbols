@@ -49,7 +49,7 @@ g[11][22] = 'g'
 g[11][23] = g[11][24] = 'b'         # pontella modular con agua debajo
 g[11][25] = g[11][26] = 'g'
 g[20][12] = 'S'
-g[9][16] = 'm'                      # la guardabosques, al borde del patio (sobre hierba: la letra m no lleva losa)
+# 19/12: sin guardabosques en persona. Leonardo desapareció y su historia se cuenta con sus hojas (la última, junto a la trampilla).
 for y in range(H):
     g[y][0] = g[y][W - 1] = '#'
 g[0] = ['#'] * W; g[H - 1] = ['#'] * W
@@ -92,6 +92,20 @@ for _p in P[-9:]:
 # Helechos, bolos con musgo, lajas y charcos: los pone laboratorios/piloto_gen/lugar_cabana.gd con las piezas del piloto.
 
 filas = ['#' * W] * OY + [''.join(f) for f in g] + ['#' * W] * ABAJO
+# Las salas de dentro (19/12): casillas g sueltas en el margen sur, rodeadas de masa, detrás de la cámara. Las monta y las enseña
+# escenas/puesto_guardabosques_3d.gd (SALAS); aquí van sus casillas y sus piezas (las hojas y la trampilla).
+SALAS = {'cabana': (2, 24, 4, 3), 'torre': (20, 24, 3, 3)}          # x, y (en el plano final), ancho, fondo
+for _x0, _y0, _w, _h in SALAS.values():
+    for _y in range(_y0, _y0 + _h):
+        filas[_y] = filas[_y][:_x0] + 'g' * _w + filas[_y][_x0 + _w:]
+assert filas[-1] == '#' * W
+P.append('; pieza cab_hoja_torre nota 21 24 titulo=Hoja_de_Leonardo flag=cabanaguardabosques.hoja.torre texto='
+         'Desde_la_vigía_se_ve_todo_el_bosque._/_Tres_noches_seguidas_vi_la_misma_sombra_bajar_de_las_peñas_del_norte_y_meterse_bajo_tierra.'
+         '_/_No_es_un_animal_cualquiera._Es_el_Canouro,_y_su_madriguera_está_más_cerca_de_lo_que_nadie_cree.')
+P.append('; pieza cab_hoja_final nota 4 24 titulo=La_última_hoja_de_Leonardo flag=cabanaguardabosques.hoja.final texto='
+         'En_Sumicio_nadie_me_creyó,_así_que_lo_haré_solo._/_Llevo_meses_cavando_bajo_la_cabaña,_cada_noche_un_poco_más_cerca_de_la_madriguera_de_la_bestia.'
+         '_/_Si_alguien_lee_esto_y_yo_no_he_vuelto,_el_túnel_sigue_abierto:_quita_la_tranca_y_baja_por_la_trampilla._Lleva_fuego.')
+P.append('; pieza cab_trampilla salida 5 24 a=PtCanouroJefe:inicio modo=usar marca=no')
 assert all(len(f) == W for f in filas)
 cab = [
     '; ======================================================================================================================',
