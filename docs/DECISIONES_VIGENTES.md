@@ -107,4 +107,4 @@
 | Seis elementos en el juego (GDD del 2/11) | Demo con fuego y tierra (más agua tras el Canouro) | 18/11 y 19/12 |
 | Primer libro de 6 glifos (27/10) | 7 glifos | 17/12 |
 
-Documentos que llevan el aviso «Superado» y no hay que seguir: `NIVELES_BOSQUE_2026-11-26.md`, `PLAN_BOSQUE_02.md`, `PLAN_HECHIZOS_2026-11-22.md`, `PUZLES_DEMO_RUTA_2026-11-20.md` y `PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md`. El GDD (`GDD.md`) es del 2/11: vale para la visión, no para los números.
+El 19/12 se borraron 29 documentos superados, entre ellos los cinco de rutas y kits viejos, los pilotos de arte intermedios, la migración a Unreal y los planes y encargos de octubre. La lista está en la entrada del diario de ese día; siguen en el historial de git. El GDD (`GDD.md`) es del 2/11: vale para la visión, no para los números.

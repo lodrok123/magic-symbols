@@ -2,7 +2,7 @@
 
 > **Al día el 19/12/2026:** este GDD vale para la visión del juego, no para los números ni el alcance de la demo. Lo que Pablo ha decidido después (demo con fuego y tierra, cámara fija, haz y flecha de 4 casillas, ruta y niveles) está en `docs/DECISIONES_VIGENTES.md`, que manda si hay choque.
 
-Lo que el juego quiere ser, en dos páginas. Si algo no está decidido, dice «sin decidir». El estado real del código está en `docs/DIRECCION_2026-11-02.md`; el detalle del presente, en `ARQUITECTURA.md`.
+Lo que el juego quiere ser, en dos páginas. Si algo no está decidido, dice «sin decidir». Lo decidido hoy está en `docs/DECISIONES_VIGENTES.md`; el detalle del presente, en `ARQUITECTURA.md`.
 
 ## Qué juego es
 
@@ -73,4 +73,4 @@ En `enemigos/`: goblin guerrero (con escudo), arquero, asesino y chamán (escudo
 
 **Primero `docs/DECISIONES_VIGENTES.md`** (lo decidido hoy) y `docs/RUTA_DEMO.md` (la ruta de la demo). Los de abajo son de noviembre y pueden estar superados:
 
-`docs/DIRECCION_2026-11-02.md` (dónde está y por dónde seguir), `ARQUITECTURA.md` (el presente), `docs/DISENO_FUTURO.md` (lo que se quiere), `docs/PLAN_VFX_ELEMENTOS.md` (VFX y estado del mundo), `docs/PENDIENTES.md` y `docs/DECISIONES_CHATS.md` (decisiones), `docs/PROPIETARIOS.md` (quién toca qué), `docs/CONTEXTO.md` (cómo se trabaja).
+`ARQUITECTURA.md` (el presente), `docs/DISENO_FUTURO.md` (lo que se quiere), `docs/PLAN_VFX_ELEMENTOS.md` (VFX y estado del mundo), `docs/PENDIENTES.md` y `docs/DECISIONES_CHATS.md` (decisiones), `docs/PROPIETARIOS.md` (quién toca qué), `docs/CONTEXTO.md` (cómo se trabaja).
