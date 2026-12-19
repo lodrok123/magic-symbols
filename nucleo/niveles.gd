@@ -63,7 +63,8 @@ const RUTA_DEMO: Array = [
 ## Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Valores de partida = la unión de los kits que tenían estos niveles (demo, proto_bosques, demo_inicio y
 ## canouro_fuego), para que ningún puzle se quede sin su hechizo; la curva de qué se gana dónde se decide al hacer los bosques oficiales.
 const HECHIZOS_RUTA: Dictionary = {
-	"Cueva_Terrafina": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
+	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
+	"Cueva_Terrafina": {"sellos": ["fuego", "tierra"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
 	"BosqueProto01": {"glifos": ["rebote", "buscar"]},
 }
 
