@@ -5,8 +5,9 @@ extends Node
 ##
 ## Nodo hijo de la maqueta del lugar «CabanaGuardabosques» (escenas/PruebaCabanaGuardabosques.tscn). Dos salas:
 ##   · la VIGÍA de la torre de vigilancia (pieza cab_torre): se sube con E en su puerta; arriba está la hoja `cab_hoja_torre`.
-##   · el INTERIOR de la cabaña (pieza cab_casa): se entra con E en su puerta; dentro, la última hoja (`cab_hoja_final`) y la trampilla
-##     (`cab_trampilla`, una salida `modo=usar` a la Cueva del Canouro). La trampilla tiene una tranca hasta que se lee la última hoja.
+##   · el INTERIOR de la cabaña (pieza cab_casa): se entra con E en su puerta; dentro, la casa de Leonardo amueblada, la última hoja
+##     (`cab_hoja_final`, delante del escritorio) y la trampilla (`cab_trampilla`, una salida `modo=usar` a la Cueva del Canouro).
+##     La trampilla está ESCONDIDA bajo la alfombra: al leer la última hoja la alfombra se aparta y solo entonces se puede bajar.
 ## Las salas son casillas reales del plano (letra g) en el margen sur del mapa, detrás de la cámara, rodeadas de masa (#): la masa hace de pared.
 ## Se ven con una cámara propia que solo pinta la capa CAPA (las salas, la jugadora y las hojas); la cámara del juego no pinta esa capa,
 ## así que desde fuera las salas no existen. Mientras estás dentro se apagan los soles del exterior (sus sombras caerían en la sala).
@@ -15,6 +16,7 @@ extends Node
 const CAPA: int = 20                                  ## capa de render de las salas (1..20)
 const KIT: String = "res://arte/cabana_guardabosques/godot/"
 const PIEZAS: String = "res://arte/piezas/"
+const MALLAS: String = "res://arte/meshy/piezas/"
 const ALCANCE: float = 1.7                            ## u: a cuánto de una puerta o de la trampilla vale E
 const T_FUNDIDO: float = 0.16
 const DESTINO: String = "PtCanouroJefe:inicio"
@@ -26,7 +28,7 @@ const SALAS: Dictionary = {
 	"torre": {"rect": Rect2i(20, 24, 3, 3), "llega": Vector2i(21, 26), "mira": Vector3.FORWARD,
 		"pieza": "cab_torre", "puerta": Vector3(0.0, 0.0, 2.55), "entrar": "E · Subir a la vigía", "salir": "E · Bajar"},
 }
-const TRAMPILLA: Vector2i = Vector2i(5, 24)           ## casilla de la trampilla (la de la pieza cab_trampilla)
+const TRAMPILLA: Vector2i = Vector2i(5, 25)           ## casilla de la trampilla (la de la pieza cab_trampilla)
 const CAM_ALTO: float = 7.4
 const CAM_ATRAS: float = 7.2
 const CAM_FOV: float = 42.0
@@ -43,6 +45,7 @@ var _aviso: Label = null
 var _t_aviso: float = 0.0
 var _en_transicion: bool = false
 var _listo: bool = false
+var _descubierta: bool = false                        ## ¿la alfombra ya no tapa la trampilla?
 var dijo: String = ""                                 ## el último aviso (las pruebas)
 
 
@@ -150,40 +153,130 @@ func _muros(sala: Node3D, r: Rect2i, puerta_oeste: int = -1, ventanas: bool = fa
 
 func _montar_cabana() -> Node3D:
 	var r: Rect2i = SALAS["cabana"]["rect"]
-	var sala := _sala_base("SalaCabana", r, "res://arte/suelo_meshy/losas_torre_sumicio.tres")
+	var sala := _sala_base("SalaCabana", r, "res://arte/suelo_meshy/madera_torre_sumicio.tres")
 	_muros(sala, r, SALAS["cabana"]["llega"].y - r.position.y, true)
 	var c: float = Terreno3D.casilla
 	var ax: float = r.size.x * c * 0.5
 	var az: float = r.size.y * c * 0.5
-	# alfombra en el centro, apartada de la trampilla
-	var alfombra := MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = Vector2(c * 1.6, c * 1.1)
-	alfombra.mesh = q
-	alfombra.material_override = load("res://arte/suelo_meshy/alfombra_torre_despacho.tres")
-	alfombra.position = Vector3(-c * 0.6, 0.025, c * 0.2)
-	sala.add_child(alfombra)
-	# la vida de Leonardo: banco y tinaja contra el muro del norte, caja y barriles al oeste
-	_pon(sala, PIEZAS + "banco_castano.tscn", Vector3(-c * 0.9, 0.0, -az + 0.45), 0.0)
-	_pon(sala, PIEZAS + "tinaja_barro.tscn", Vector3(-ax + 0.5, 0.0, -az + 0.5), 0.0)
-	_pon(sala, PIEZAS + "caja.tscn", Vector3(-ax + 0.55, 0.0, az - 0.6), 12.0)
-	_pon(sala, PIEZAS + "barril.tscn", Vector3(ax - 0.55, 0.0, az - 0.55), 0.0)
-	# el túnel: tierra sacada a cestos junto a la trampilla
+	# La casa de Leonardo (19/12, Pablo: «el típico mobiliario del interior de una casa»). Coordenadas en local de la sala:
+	# x de -4,6 (oeste, la puerta) a 4,6 (este); z de -3,45 (muro del norte) a 3,45 (el sur, abierto a la cámara). La fila del medio
+	# (z ≈ 0) queda libre: de la puerta a la trampilla. Muebles de la Torre Verde y del hogar de Sumicio (Meshy), a escala uniforme.
+	# [malla o escena, x, z, giro, lado largo en u, sólido]
+	var muebles: Array = [
+		[PIEZAS + "sumicio/hogar_encendido.tscn", -1.7, -2.75, 0.0, 0.0, true],         # el hogar, contra el muro del norte
+		[MALLAS + "hogar_cesto.res", -3.15, -2.85, 20.0, 0.75, true],                     # leña junto al fuego
+		[MALLAS + "hogar_varas_ahumado.res", -1.7, -3.05, 0.0, 1.6, false],               # varas de ahumar sobre el hogar
+		[MALLAS + "torre_escritorio.res", 1.15, -2.95, 0.0, 1.7, true],                   # escritorio bajo la ventana
+		[MALLAS + "sumicio_silla.res", 0.05, -2.6, 110.0, 0.7, true],                     # (delante del escritorio está la última hoja)
+		[MALLAS + "torre_vela.res", 1.55, -3.0, 0.0, 0.3, false],
+		[MALLAS + "torre_cama.res", 3.55, -2.35, 90.0, 2.2, true],                        # la cama, en el rincón del noreste
+		[MALLAS + "sumicio_estanteria_despacho.res", 4.05, 2.35, 90.0, 1.8, true],       # estantería en el muro del este
+		[MALLAS + "sumicio_mesa_pan.res", -1.5, 1.85, 0.0, 1.8, true],                    # la mesa de comer
+		[MALLAS + "sumicio_silla.res", -2.55, 1.85, 90.0, 0.7, true],
+		[MALLAS + "sumicio_silla.res", -0.45, 1.85, -90.0, 0.7, true],
+		[MALLAS + "torre_vela.res", -1.3, 1.75, 0.0, 0.3, false],
+		[MALLAS + "sumicio_arcon_aprendiz.res", 1.6, 2.7, 0.0, 1.2, true],                # arcón
+		[PIEZAS + "barril.tscn", -4.0, 2.75, 0.0, 0.0, true],
+		[PIEZAS + "tinaja_barro.tscn", -4.05, -2.8, 0.0, 0.0, true],
+	]
+	for mu in muebles:
+		var n: Node3D = _mueble(sala, String(mu[0]), Vector3(float(mu[1]), 0.0, float(mu[2])), float(mu[3]), float(mu[4]))
+		if n != null and bool(mu[5]):
+			_solido(sala, n)
+	# la trampilla, escondida bajo la alfombra hasta que se lee la última hoja
 	var tr: Vector3 = Terreno3D.centro_de(TRAMPILLA, 0.0) - sala.position
 	tr.y = 0.0
-	_pon(sala, PIEZAS + "hojas_monton.tscn", tr + Vector3(-0.2, 0.0, c * 0.85), 0.0, 0.8)
 	_trampilla(sala, tr)
+	var alfombra := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(2.0, 1.6)
+	alfombra.mesh = q
+	alfombra.material_override = load("res://arte/suelo_meshy/alfombra_torre_despacho.tres")
+	alfombra.position = tr + Vector3(0.0, 0.1, 0.0)
+	alfombra.name = "Alfombra"
+	sala.add_child(alfombra)
 	var farol := OmniLight3D.new()
 	farol.light_color = Color(1.0, 0.68, 0.36)
-	farol.light_energy = 2.4
-	farol.omni_range = 7.5
-	farol.position = Vector3(0.0, 2.2, -0.3)
+	farol.light_energy = 1.6
+	farol.omni_range = 8.0
+	farol.position = Vector3(0.8, 2.3, 0.2)
 	farol.light_cull_mask = 1 << (CAPA - 1)
 	sala.add_child(farol)
+	var fuego := OmniLight3D.new()
+	fuego.light_color = Color(1.0, 0.5, 0.2)
+	fuego.light_energy = 2.2
+	fuego.omni_range = 4.5
+	fuego.position = Vector3(-1.7, 0.8, -2.2)
+	fuego.light_cull_mask = 1 << (CAPA - 1)
+	fuego.name = "LuzHogar"
+	sala.add_child(fuego)
 	return sala
 
 
-## La trampilla: un marco de madera en el suelo con su tapa y la tranca atravesada (la tranca se quita al leer la última hoja).
+## Un mueble: una malla suelta (.res, .glb) o una escena (.tscn). Se escala de forma UNIFORME para que su lado largo mida `largo` u
+## (0 = tal cual) y se apoya en el suelo.
+func _mueble(sala: Node3D, ruta: String, pos: Vector3, giro: float, largo: float) -> Node3D:
+	var recurso: Resource = load(ruta)
+	if recurso == null:
+		push_warning("Puesto: no carga " + ruta)
+		return null
+	var n: Node3D
+	if recurso is Mesh:
+		var mi := MeshInstance3D.new()
+		mi.mesh = recurso as Mesh
+		n = Node3D.new()
+		n.add_child(mi)
+	else:
+		n = (recurso as PackedScene).instantiate() as Node3D
+	n.name = ruta.get_file().get_basename().capitalize().replace(" ", "")
+	sala.add_child(n)
+	for col in n.find_children("*", "CollisionObject3D", true, false):
+		col.queue_free()
+	var caja: AABB = _caja_de(n)
+	var s: float = 1.0
+	if largo > 0.0 and maxf(caja.size.x, caja.size.z) > 0.001:
+		s = largo / maxf(caja.size.x, caja.size.z)
+	n.scale = Vector3.ONE * s
+	n.rotation_degrees.y = giro
+	n.position = pos - Vector3(0.0, caja.position.y * s, 0.0)
+	return n
+
+
+## La caja de las mallas de un nodo, en su espacio local (sin su propia transformación). No usa global_transform: la sala aún no
+## está en el árbol cuando se amuebla. Las partículas (humo, chispas) no cuentan: su caja de visibilidad es enorme.
+func _caja_de(n: Node3D) -> AABB:
+	var caja := AABB()
+	var hay: bool = false
+	for v in n.find_children("*", "GeometryInstance3D", true, false):
+		if v is GPUParticles3D or v is CPUParticles3D or not (v as Node3D).visible:
+			continue
+		var t := Transform3D.IDENTITY
+		var x: Node = v
+		while x != n and x is Node3D:
+			t = (x as Node3D).transform * t
+			x = x.get_parent()
+		var b: AABB = t * (v as GeometryInstance3D).get_aabb()
+		caja = b if not hay else caja.merge(b)
+		hay = true
+	return caja
+
+
+## Choca de verdad (no por casillas): una caja con la medida del mueble, algo más pequeña para que no se enganche.
+func _solido(sala: Node3D, n: Node3D) -> void:
+	var caja: AABB = _caja_de(n)
+	var cuerpo := StaticBody3D.new()
+	cuerpo.collision_layer = Terreno3D.CAPA_SOLIDO
+	cuerpo.collision_mask = 0
+	var forma := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(maxf(caja.size.x - 0.15, 0.1), maxf(caja.size.y, 0.3), maxf(caja.size.z - 0.15, 0.1))
+	forma.shape = bx
+	forma.position = caja.get_center()
+	cuerpo.add_child(forma)
+	n.add_child(cuerpo)
+
+
+## La trampilla: un hueco oscuro con su tapa de tablas. Va bajo la alfombra; al leer la última hoja la alfombra se aparta.
 func _trampilla(sala: Node3D, pos: Vector3) -> void:
 	var madera: Material = load("res://arte/suelo_meshy/madera_torre_sumicio.tres")
 	var hueco := MeshInstance3D.new()
@@ -198,21 +291,23 @@ func _trampilla(sala: Node3D, pos: Vector3) -> void:
 	sala.add_child(hueco)
 	var tapa := MeshInstance3D.new()
 	var bt := BoxMesh.new()
-	bt.size = Vector3(1.2, 0.07, 1.2)
+	bt.size = Vector3(1.15, 0.05, 1.15)
 	tapa.mesh = bt
 	tapa.material_override = madera
-	tapa.position = pos + Vector3(0, 0.05, 0)
+	tapa.position = pos + Vector3(0, 0.04, 0)
 	tapa.name = "TrampillaTapa"
 	sala.add_child(tapa)
-	var tranca := MeshInstance3D.new()
-	var bb := BoxMesh.new()
-	bb.size = Vector3(1.6, 0.12, 0.16)
-	tranca.mesh = bb
-	tranca.material_override = madera
-	tranca.position = pos + Vector3(0, 0.13, 0)
-	tranca.rotation_degrees.y = 18.0
-	tranca.name = "TrampillaTranca"
-	sala.add_child(tranca)
+	var aro := MeshInstance3D.new()
+	var to := TorusMesh.new()
+	to.inner_radius = 0.07
+	to.outer_radius = 0.11
+	aro.mesh = to
+	var hierro := StandardMaterial3D.new()
+	hierro.albedo_color = Color(0.15, 0.14, 0.13)
+	hierro.metallic = 0.6
+	aro.material_override = hierro
+	aro.position = pos + Vector3(0.0, 0.075, 0.35)
+	sala.add_child(aro)
 
 
 func _montar_torre() -> Node3D:
@@ -320,7 +415,7 @@ func a_tiro() -> Array:
 			if p != null and _dist(j.global_position, p) <= ALCANCE:
 				return ["entrar", k]
 		return []
-	if dentro == "cabana" and _dist(j.global_position, Terreno3D.centro_de(TRAMPILLA)) <= ALCANCE + 0.4:
+	if dentro == "cabana" and _descubierta and _dist(j.global_position, Terreno3D.centro_de(TRAMPILLA)) <= ALCANCE + 0.4:
 		return ["trampilla", ""]
 	if _dist(j.global_position, Terreno3D.centro_de(SALAS[dentro]["llega"])) <= ALCANCE:
 		return ["salir", dentro]
@@ -338,14 +433,12 @@ func _process(delta: float) -> void:
 			match String(t[0]):
 				"entrar": texto = SALAS[t[1]]["entrar"]
 				"salir": texto = SALAS[t[1]]["salir"]
-				"trampilla": texto = "E · Bajar por la trampilla" if Flags.i().tiene(F_HOJA_FINAL) else "E · Mirar la trampilla"
+				"trampilla": texto = "E · Bajar por la trampilla"
 		_aviso.text = texto
 	if dentro != "":
 		_seguir(delta)
-		if dentro == "cabana":
-			var tranca: Node3D = (_salas["cabana"] as Node).get_node_or_null("TrampillaTranca") as Node3D
-			if tranca != null:
-				tranca.visible = not Flags.i().tiene(F_HOJA_FINAL)
+		if dentro == "cabana" and not _descubierta and Flags.i().tiene(F_HOJA_FINAL):
+			descubrir()
 
 
 func _seguir(delta: float) -> void:
@@ -383,12 +476,25 @@ func usar(t: Array) -> String:
 	match String(t[0]):
 		"entrar": entrar(String(t[1]))
 		"salir": salir()
-		"trampilla":
-			if not Flags.i().tiene(F_HOJA_FINAL):
-				_decir("Una trampilla en el suelo, atrancada con un madero. Al lado, una hoja escrita con la letra de Leonardo.", 5.0)
-				return "tranca"
-			bajar_trampilla()
+		"trampilla": bajar_trampilla()
 	return String(t[0])
+
+
+## La alfombra se aparta y deja ver la trampilla (al leer la última hoja; si ya estaba leída, al entrar). Sin tirones: se desliza.
+func descubrir(inmediato: bool = false) -> void:
+	_descubierta = true
+	var alfombra: Node3D = (_salas["cabana"] as Node).get_node_or_null("Alfombra") as Node3D
+	if alfombra == null:
+		return
+	var destino: Vector3 = alfombra.position + Vector3(-1.9, 0.0, 0.3)
+	if inmediato:
+		alfombra.position = destino
+		alfombra.rotation_degrees.y = 14.0
+		return
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(alfombra, "position", destino, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(alfombra, "rotation_degrees:y", 14.0, 0.9)
+	_decir("Bajo la alfombra hay una trampilla.", 4.0)
 
 
 func entrar(k: String) -> void:
@@ -403,6 +509,8 @@ func entrar(k: String) -> void:
 	var sol: Node = (_salas[k] as Node).get_node_or_null("SolVigia")
 	if sol != null:
 		sol.visible = true
+	if k == "cabana" and not _descubierta and Flags.i().tiene(F_HOJA_FINAL):
+		descubrir(true)
 	_colocar(SALAS[k]["llega"], SALAS[k]["mira"])
 	_camara.environment = _entornos[k]
 	_camara.global_position = _jugadora().global_position + Vector3(0.0, CAM_ALTO, CAM_ATRAS)

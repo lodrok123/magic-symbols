@@ -104,8 +104,8 @@ P.append('; pieza cab_hoja_torre nota 21 24 titulo=Hoja_de_Leonardo flag=cabanag
          '_/_No_es_un_animal_cualquiera._Es_el_Canouro,_y_su_madriguera_está_más_cerca_de_lo_que_nadie_cree.')
 P.append('; pieza cab_hoja_final nota 4 24 titulo=La_última_hoja_de_Leonardo flag=cabanaguardabosques.hoja.final texto='
          'En_Sumicio_nadie_me_creyó,_así_que_lo_haré_solo._/_Llevo_meses_cavando_bajo_la_cabaña,_cada_noche_un_poco_más_cerca_de_la_madriguera_de_la_bestia.'
-         '_/_Si_alguien_lee_esto_y_yo_no_he_vuelto,_el_túnel_sigue_abierto:_quita_la_tranca_y_baja_por_la_trampilla._Lleva_fuego.')
-P.append('; pieza cab_trampilla salida 5 24 a=PtCanouroJefe:inicio modo=usar marca=no')
+         '_/_Si_alguien_lee_esto_y_yo_no_he_vuelto,_el_túnel_sigue_abierto._La_trampilla_está_bajo_la_alfombra._Lleva_fuego.')
+P.append('; pieza cab_trampilla salida 5 25 a=PtCanouroJefe:inicio modo=usar marca=no')
 assert all(len(f) == W for f in filas)
 cab = [
     '; ======================================================================================================================',

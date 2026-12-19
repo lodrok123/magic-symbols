@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## PRUEBA Y CAPTURAS DEL PUESTO DEL GUARDABOSQUES POR DENTRO (19/12/2026): subir a la vigía de la torre, leer su hoja, bajar, entrar en la
-## cabaña, la tranca de la trampilla antes y después de leer la última hoja, y que la trampilla lleve a la Cueva del Canouro.
+## cabaña amueblada, la trampilla escondida bajo la alfombra hasta leer la última hoja, y que la trampilla lleve a la Cueva del Canouro.
 ## NECESITA VENTANA:  godot --path . --fixed-fps 30 --script res://herramientas/cabana_kit/prueba_puesto.gd
 ## Capturas: docs/conceptos/cabana_guardabosques/puesto/*.jpg
 
@@ -85,22 +85,31 @@ func _escenario() -> void:
 	await avanzar(20)
 	_ok("dentro de la cabaña", p.get("dentro") == "cabana")
 	await _foto("5_cabana")
-	await mover_hacia(Vector2i(5, 25), 10.0, 0.45)            # por la fila de abajo: la última hoja ocupa (4, 24)
-	llego = await mover_hacia(Vector2i(5, 24), 6.0, 0.45)
-	_ok("se anda por la cabaña hasta la trampilla", llego, "casilla %s" % celda_jugador())
+	var sala_cab: Node = p.get("_salas")["cabana"]
+	_ok("la cabaña está amueblada (hogar, cama, escritorio, mesa, sillas, estantería, arcón)",
+		["HogarEncendido", "TorreCama", "TorreEscritorio", "SumicioMesaPan", "SumicioSilla", "SumicioEstanteriaDespacho", "SumicioArconAprendiz"].all(
+			func(nm): return sala_cab.find_child(nm + "*", false, false) != null))
+	await mover_hacia(Vector2i(5, 25), 10.0, 0.45)
+	_ok("se anda de la puerta a la trampilla sin chocar con los muebles", celda_jugador() == Vector2i(5, 25), "casilla %s" % celda_jugador())
+	colocar_jugador(Vector2i(4, 25))                            # junto a la alfombra, sin pisarla: que se vea en la foto
+	await avanzar(5)
 	t = p.call("a_tiro")
-	_ok("la trampilla está a tiro", t == ["trampilla", ""], str(t))
-	_ok("con la tranca puesta no se baja", p.call("usar", t) == "tranca")
-	await _foto("6_trampilla_atrancada")
+	_ok("al principio la trampilla no se ve ni se usa", t.is_empty() and not p.get("_descubierta"), str(t))
+	await _foto("6_cabana_sin_trampilla")
+	colocar_jugador(Vector2i(4, 25))
+	await avanzar(5)
 	var final: Node = maqueta.find_child("cab_hoja_final", true, false)
 	_ok("la última hoja está a tiro de E", final != null and final.call("cerca"))
 	for i in 3:
 		final.call("usar")
 	_ok("leída la última hoja", Flags.i().tiene("cabanaguardabosques.hoja.final"))
-	await avanzar(30)
-	await _foto("7_trampilla_abierta")
-	var tranca: Node3D = (p.get("_salas")["cabana"] as Node).get_node("TrampillaTranca")
-	_ok("la tranca se quita al leer la última hoja", not tranca.visible)
+	await avanzar(45)
+	_ok("la alfombra se aparta y descubre la trampilla", p.get("_descubierta"))
+	colocar_jugador(Vector2i(5, 25))
+	await avanzar(10)
+	t = p.call("a_tiro")
+	_ok("ahora la trampilla está a tiro", t == ["trampilla", ""], str(t))
+	await _foto("7_trampilla_descubierta")
 	var salida: Node = maqueta.find_child("cab_trampilla", true, false)
 	_ok("la trampilla va a la Cueva del Canouro", String(salida.get("destino")) == "PtCanouroJefe:inicio")
 	_ok("la trampilla no se dispara sola con E (manda el puesto)", not salida.is_processing_unhandled_input())

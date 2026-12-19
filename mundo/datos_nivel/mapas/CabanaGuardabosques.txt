@@ -66,5 +66,5 @@
 ; pieza cab_abedul1 decorado 9 18 modelo=abedul_amarillo
 ; pieza cab_tocon_roca decorado 16 18 modelo=tocon_roca
 ; pieza cab_hoja_torre nota 21 24 titulo=Hoja_de_Leonardo flag=cabanaguardabosques.hoja.torre texto=Desde_la_vigía_se_ve_todo_el_bosque._/_Tres_noches_seguidas_vi_la_misma_sombra_bajar_de_las_peñas_del_norte_y_meterse_bajo_tierra._/_No_es_un_animal_cualquiera._Es_el_Canouro,_y_su_madriguera_está_más_cerca_de_lo_que_nadie_cree.
-; pieza cab_hoja_final nota 4 24 titulo=La_última_hoja_de_Leonardo flag=cabanaguardabosques.hoja.final texto=En_Sumicio_nadie_me_creyó,_así_que_lo_haré_solo._/_Llevo_meses_cavando_bajo_la_cabaña,_cada_noche_un_poco_más_cerca_de_la_madriguera_de_la_bestia._/_Si_alguien_lee_esto_y_yo_no_he_vuelto,_el_túnel_sigue_abierto:_quita_la_tranca_y_baja_por_la_trampilla._Lleva_fuego.
-; pieza cab_trampilla salida 5 24 a=PtCanouroJefe:inicio modo=usar marca=no
+; pieza cab_hoja_final nota 4 24 titulo=La_última_hoja_de_Leonardo flag=cabanaguardabosques.hoja.final texto=En_Sumicio_nadie_me_creyó,_así_que_lo_haré_solo._/_Llevo_meses_cavando_bajo_la_cabaña,_cada_noche_un_poco_más_cerca_de_la_madriguera_de_la_bestia._/_Si_alguien_lee_esto_y_yo_no_he_vuelto,_el_túnel_sigue_abierto._La_trampilla_está_bajo_la_alfombra._Lleva_fuego.
+; pieza cab_trampilla salida 5 25 a=PtCanouroJefe:inicio modo=usar marca=no
