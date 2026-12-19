@@ -71,6 +71,6 @@ En `enemigos/`: goblin guerrero (con escudo), arquero, asesino y chamán (escudo
 
 ## Documentos que mandan
 
-`docs/DIRECCION_2026-11-02.md` (dónde está y por dónde seguir), `ARQUITECTURA.md` (el presente), `docs/DISENO_FUTURO.md` (lo que se quiere), `docs/PLAN_VFX_ELEMENTOS.md` (VFX y estado del mundo), `docs/PENDIENTES.md` y `docs/DECISIONES_CHATS.md` (decisiones), `docs/PROPIETARIOS.md` (quién toca qué), `docs/CONTEXTO.md` (cómo se trabaja).
 **Primero `docs/DECISIONES_VIGENTES.md`** (lo decidido hoy) y `docs/RUTA_DEMO.md` (la ruta de la demo). Los de abajo son de noviembre y pueden estar superados:
 
+`docs/DIRECCION_2026-11-02.md` (dónde está y por dónde seguir), `ARQUITECTURA.md` (el presente), `docs/DISENO_FUTURO.md` (lo que se quiere), `docs/PLAN_VFX_ELEMENTOS.md` (VFX y estado del mundo), `docs/PENDIENTES.md` y `docs/DECISIONES_CHATS.md` (decisiones), `docs/PROPIETARIOS.md` (quién toca qué), `docs/CONTEXTO.md` (cómo se trabaja).
