@@ -44,7 +44,7 @@ const Atrezo = preload("res://escenas/monte_sumicio_atrezo.gd")
 func montar() -> void:
 	_tope_anterior = Jugador3D.tope_niveles_nivel
 	Jugador3D.tope_niveles_nivel = 4             # 12/12: el cerro de la Torre está a planta 8 (4 niveles); se sube por la escalinata
-	Jugador3D.sube_saltando_nivel = true        # 11/12 (MS-360): el pueblo se hizo para subir sus terrazas saltando; hasta que tenga rampas, aquí se sigue subiendo así
+	Jugador3D.sube_saltando_nivel = false       # 20/12 (MS-360): el pueblo ya se anda sin saltar (relieve de medio escalón por casilla y escalinata a la Torre); fuera la subida de un salto
 	_montada = true
 	var plantas: Dictionary[Vector2i, int] = {}
 	for u in suelo.get_used_cells():
