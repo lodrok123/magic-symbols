@@ -1830,6 +1830,8 @@ static func flotante(en: Node, pos: Vector3, txt: String, color: Color, escala: 
 func _physics_process(delta: float) -> void:
 	if muerto or pj == null or not is_instance_valid(pj):
 		return
+	if DORMIR_LEJANOS and _dormido_lejos(delta):
+		return
 	if _t_elev > 0.0:
 		_t_elev -= delta
 		if _t_elev <= 0.0:
@@ -1872,6 +1874,66 @@ func _physics_process(delta: float) -> void:
 	_sonar_pasos()
 	pj.position = position + Vector3(0.0, _salto_y, 0.0) + respingo
 	_dibujar_estado(delta)
+
+
+## 20/12/2026 (optimización, punto 4) · ENEMIGOS LEJANOS DORMIDOS. Un enemigo que patrulla tranquilo, a más de DIST_DORMIR u de la jugadora y fuera
+## de cámara (con margen), deja de pensar, de moverse y de animarse (su modelo se para) hasta que algo cambia. Lo mira cada T_MIRAR_DORMIR s; dormido
+## sigue notando el suelo (corriente, ascuas…) y despierta con cualquier golpe, ruido, estado o en cuanto ella se acerca o él entra en cámara.
+## En el Bosque 01, 9 enemigos lejos costaban ~3 ms de física y ~5 ms de proceso por fotograma (herramientas/medir_enemigos_lejanos.gd).
+static var DORMIR_LEJANOS: bool = true
+static var DIST_DORMIR: float = 16.0
+const T_MIRAR_DORMIR: float = 0.25
+const MARGEN_CAMARA_DORMIR: float = 0.3          ## fracción de pantalla que se añade por cada lado: lo que está a punto de entrar ya está despierto
+var dormido: bool = false
+var _t_dormir: float = 0.0
+var _modo_pj_despierto: int = Node.PROCESS_MODE_INHERIT
+
+func _dormido_lejos(delta: float) -> bool:
+	_t_dormir -= delta
+	if _t_dormir > 0.0 and (not dormido or _sigue_tranquilo()):
+		return dormido
+	_t_dormir = T_MIRAR_DORMIR * randf_range(0.8, 1.2)     # repartidos: no miran todos en el mismo fotograma
+	if dormido:
+		_reaccion_suelo()                          # el suelo bajo sus pies sigue contando (puede aturdirlo o quemarlo: eso lo despierta abajo)
+	var toca: bool = _sigue_tranquilo() and jugador != null and is_instance_valid(jugador) and _dist(jugador.position) > DIST_DORMIR and not _cerca_de_camara()
+	if toca != dormido:
+		_poner_dormido(toca)
+	return dormido
+
+
+## Nada en marcha: patrulla sin objetivo ni estados, golpes, ataques o empujes a medias. Lo raro (jefes, IA de encargo) no duerme nunca.
+func _sigue_tranquilo() -> bool:
+	return estado == "patrulla" and objetivo == null and _jefe_elem == null and not ia_propia.is_valid() and not saliendo and plantado <= 0.0 \
+		and cebo_t <= 0.0 and _empuje.length() <= 0.1 and _fase_empuje == FASE_NINGUNA and quemando <= 0.0 and congelado <= 0.0 and envenenado <= 0.0 \
+		and mojado <= 0.0 and patina <= 0.0 and enraizado <= 0.0 and stun_timer <= 0.0 and interrupcion <= 0.0 and _hitstop <= 0.0 and _ataque <= 0.0 \
+		and _carga <= 0.0 and not _golpe_pendiente and _t_elev <= 0.0 and (_salto == null or not _salto.activo()) and not arde_siempre
+
+
+func _cerca_de_camara() -> bool:
+	if not is_inside_tree():
+		return true
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return true
+	var p: Vector3 = global_position + Vector3(0.0, altura * 0.5, 0.0)
+	if cam.is_position_behind(p):
+		return false
+	var tam: Vector2 = get_viewport().get_visible_rect().size
+	var s: Vector2 = cam.unproject_position(p)
+	var m: Vector2 = tam * MARGEN_CAMARA_DORMIR
+	return s.x >= -m.x and s.y >= -m.y and s.x <= tam.x + m.x and s.y <= tam.y + m.y
+
+
+func _poner_dormido(si: bool) -> void:
+	dormido = si
+	if pj == null or not is_instance_valid(pj):
+		return
+	if si:
+		_modo_pj_despierto = pj.process_mode
+		pj.process_mode = Node.PROCESS_MODE_DISABLED     # la animación se queda en su pose (está fuera de cámara)
+	else:
+		pj.process_mode = _modo_pj_despierto as Node.ProcessMode
+		_t_dormir = T_MIRAR_DORMIR
 
 
 ## 2/11 (tarea R): las pisadas del enemigo. No hay evento de apoyo en los clips, así que suenan POR DISTANCIA recorrida (cada `zancada_sonido` u, que es una pisada de las del clip `walk`).
