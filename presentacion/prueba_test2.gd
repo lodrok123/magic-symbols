@@ -5729,7 +5729,11 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 		var ruta: String = String(plantilla) % id
 		if not ResourceLoader.exists(ruta):
 			continue
-		var n: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
+		var paquete_at: PackedScene = _escenas_pieza.get(ruta) as PackedScene      # 20/12: retenida, como las de pack (comparten malla y material entre copias)
+		if paquete_at == null:
+			paquete_at = load(ruta) as PackedScene
+			_escenas_pieza[ruta] = paquete_at
+		var n: Node3D = paquete_at.instantiate() as Node3D
 		n.transform = xf
 		if transparencia_jugador:
 			for h in n.find_children("*", "MeshInstance3D", true, false):
@@ -5739,9 +5743,15 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 				for s in range(mi.mesh.get_surface_count()):
 					var m: Material = mi.get_active_material(s)
 					if m != null and not (m is ShaderMaterial):
-						var conv_at: Material = Ocluso3D.convertir(m.duplicate() as Material)
-						if estilo == "ruinas":
-							ESTILO_COMUN.aplicar(conv_at, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: materiales unificados
+						# 20/12 (optimización, punto 3): como en `_instanciar_escena_pack`, una conversión por (material, malla, pieza) para todas las copias.
+						var clave_at: String = "%d|%d|%s" % [m.get_instance_id(), mi.mesh.get_instance_id(), id]
+						var conv_at: Material = _conv_pieza.get(clave_at) as Material
+						if conv_at == null:
+							conv_at = Ocluso3D.convertir(m.duplicate() as Material)
+							if estilo == "ruinas":
+								ESTILO_COMUN.aplicar(conv_at, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: materiales unificados
+							if COMPARTIR_MATERIALES_PIEZA:
+								_conv_pieza[clave_at] = conv_at
 						mi.set_surface_override_material(s, conv_at)
 		if sin_sombra:
 			for h in n.find_children("*", "GeometryInstance3D", true, false):
@@ -5783,6 +5793,9 @@ func _paredes_ss(c: Vector2i) -> bool:
 ## de cada copia por el de `Ocluso3D` (que solo se queda con las texturas de color y normal), el material y las texturas de AO/rugosidad de la pieza se quedaban sin dueño, se liberaban y la copia
 ## siguiente los volvía a leer del disco y a subir a la GPU: un nivel de ruinas de 76 × 66 (3.700 piezas) gastaba 43 s y hasta 8 GB de RAM solo en esto. Con la escena guardada, sus recursos se cargan una vez.
 var _escenas_pieza: Dictionary = {}
+## 20/12: material ya convertido de cada (material de origen, malla, pieza): ver `_instanciar_escena_pack`. El interruptor vuelve a una copia por pieza (A/B).
+var _conv_pieza: Dictionary = {}
+static var COMPARTIR_MATERIALES_PIEZA: bool = true
 func _poner_escena(id: String, c: Vector2i, t: Transform3D, bloquea: bool) -> Node3D:
 	_registro.append([id, c, t, bloquea, "marcador" if _en_marcador else "decor"])
 	if _modo_escena or (_modo_nivel and not _en_marcador):
@@ -5813,13 +5826,21 @@ func _instanciar_escena_pack(id: String, t: Transform3D) -> Node3D:
 				if m is ShaderMaterial:
 					continue          # 2/12: el material maestro del pack (piedra_stylescape.gdshader) ya trae el círculo de transparencia: se queda tal cual (y compartido)
 				if m != null:
-					var conv: Material = Ocluso3D.convertir(m.duplicate() as Material)
-					if id.begins_with("ss_") and String(n.get_meta("categoria", "")) == "muro" and conv is ShaderMaterial:      # 25/11: el musgo, solo en los muros (no en losas, hiedra ni cajas)
-						var caja: AABB = mi.mesh.get_aabb()
-						(conv as ShaderMaterial).set_shader_parameter("musgo_ruina", MUSGO_SS)
-						(conv as ShaderMaterial).set_shader_parameter("musgo_altura", Vector2(caja.position.y, caja.size.y))
-					elif estilo == "ruinas" and not id.begins_with("ss_"):
-						ESTILO_COMUN.aplicar(conv, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: Lost Cave se acerca al material del pack
+					# 20/12 (optimización, punto 3): la conversión depende solo del material de origen, la malla y la pieza: se hace UNA vez y la
+					# comparten todas las copias (la cueva tenía un material distinto por pieza). Lo que cambia una pieza suelta (quemarse, romperse)
+					# ya hace su propia copia (Reactivo3D, CombustionObjeto3D); el tinte de piedra marca el material y no lo tiñe dos veces.
+					var clave_conv: String = "%d|%d|%s" % [m.get_instance_id(), mi.mesh.get_instance_id(), id]
+					var conv: Material = _conv_pieza.get(clave_conv) as Material
+					if conv == null:
+						conv = Ocluso3D.convertir(m.duplicate() as Material)
+						if id.begins_with("ss_") and String(n.get_meta("categoria", "")) == "muro" and conv is ShaderMaterial:      # 25/11: el musgo, solo en los muros (no en losas, hiedra ni cajas)
+							var caja: AABB = mi.mesh.get_aabb()
+							(conv as ShaderMaterial).set_shader_parameter("musgo_ruina", MUSGO_SS)
+							(conv as ShaderMaterial).set_shader_parameter("musgo_altura", Vector2(caja.position.y, caja.size.y))
+						elif estilo == "ruinas" and not id.begins_with("ss_"):
+							ESTILO_COMUN.aplicar(conv, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: Lost Cave se acerca al material del pack
+						if COMPARTIR_MATERIALES_PIEZA:
+							_conv_pieza[clave_conv] = conv
 					mi.set_surface_override_material(s, conv)
 	_props.add_child(n)
 	return n
