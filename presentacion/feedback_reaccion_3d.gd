@@ -196,3 +196,54 @@ static func impacto(dueno: Node3D, tipo: Impacto, altura: float, frente: Vector3
 	var tw := mi.create_tween()
 	tw.tween_property(mat, "shader_parameter/edad", 1.0, 0.58 if tipo >= Impacto.HIELO else 0.4)
 	tw.tween_callback(mi.queue_free)
+
+
+## Une los dos puntos que resolvió el golpe. La caída o el empuje posterior no arrastran el arco.
+static func salto(desde: Combate3D, hasta: Combate3D, fuego: bool) -> void:
+	if not desde.is_inside_tree() or not hasta.is_inside_tree():
+		return
+	var a := desde.global_position + Vector3.UP * desde.altura * 0.56
+	var b := hasta.global_position + Vector3.UP * hasta.altura * 0.56
+	var mi := _lamina(desde, "SaltoElemental", Vector2.ONE, preload("res://presentacion/vfx/shaders/salto_elemental.gdshader"))
+	mi.top_level = true
+	mi.global_position = a
+	mi.extra_cull_margin = a.distance_to(b) + 1.0
+	var mat := mi.material_override as ShaderMaterial
+	mat.set_shader_parameter("trayecto", b-a)
+	mat.set_shader_parameter("fuego", fuego)
+	var tw := mi.create_tween()
+	tw.tween_property(mat, "shader_parameter/edad", 1.0, 0.46 if fuego else 0.34)
+	tw.tween_callback(mi.queue_free)
+
+
+## El secado ya produce una bocanada central. Los chorros radiales dejan libre la silueta.
+static func vapor_caliente(dueno: Node3D, altura: float) -> void:
+	if not dueno.is_inside_tree():
+		return
+	var humo := VfxReaccion3D.HumoToy.new()
+	humo.name = "VaporCaliente"
+	dueno.add_child(humo)
+	humo.top_level = true
+	humo.global_position = dueno.global_position + Vector3.UP * 0.12
+	var k := clampf(altura, 0.85, 1.5)
+	humo.montar(10, {"mundo": false, "vida": 0.88, "tam_ini": 0.22*k, "tam_fin": 0.72*k})
+	for i in 10:
+		var radial := Vector3.RIGHT.rotated(Vector3.UP, float(i)*TAU/10.0)
+		humo.emitir(radial*0.24*k, (radial*0.72 + Vector3.UP*(1.15 if i%2 else 1.8))*k)
+	humo.create_tween().tween_interval(1.2).finished.connect(humo.queue_free)
+
+
+static func ceguera(dueno: Node3D, mi: MeshInstance3D, altura: float, salto_y: float, restante: float, delta: float) -> MeshInstance3D:
+	if restante <= 0.0:
+		if is_instance_valid(mi):
+			mi.hide()
+			mi.queue_free()
+		return null
+	if not is_instance_valid(mi):
+		mi = _lamina(dueno, "VeloOjos", Vector2(1.28, 0.59)*clampf(altura, 0.84, 1.6), preload("res://presentacion/vfx/shaders/velo_ojos.gdshader"))
+	mi.position.y = altura*0.87 + salto_y
+	var mat := mi.material_override as ShaderMaterial
+	var edad := float(mat.get_shader_parameter("edad")) + delta
+	mat.set_shader_parameter("edad", edad)
+	mat.set_shader_parameter("fuerza", smoothstep(0.0,0.12,edad)*smoothstep(0.0,0.23,restante))
+	return mi
