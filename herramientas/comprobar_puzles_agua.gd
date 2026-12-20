@@ -216,6 +216,12 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 					return _fin(r, false, "el cruce de %s a %s hizo perder %.0f de vida y tenía que ser limpio" % [str(s["a"]), str(s["b"]), perdio])
 				if String(s["dano"]) == "con" and perdio <= 0.01:
 					return _fin(r, false, "el cruce de %s a %s no hizo perder vida y tenía que doler (la trampa no hace su efecto)" % [str(s["a"]), str(s["b"])])
+			"no_cruza":
+				# 20/12: lo contrario de `cruza`: de a NO se llega andando a b (una capilla cerrada, una ventana de sima…). Se da 15 s, como a `cruza`.
+				colocar_jugador(s["a"] as Vector2i)
+				await avanzar_s(0.3)
+				if await _andar(s["b"] as Vector2i, 15.0):
+					return _fin(r, false, "la jugadora llega andando de %s a %s y no debería" % [str(s["a"]), str(s["b"])])
 			"empuja":
 				var nodo: Node = _z.nodo(String(s["id"]))
 				if nodo == null or not nodo.has_method("empujar"):
@@ -319,7 +325,7 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 				if total_d == 0:
 					return _fin(r, false, "`derrota`: no hay ningún enemigo vivo con su casilla de partida dentro de la plantilla (%s)" % str(zona_d))
 				t_golpe = reloj.t
-	if t_fin < 0.0 and not segs.any(func(s: Dictionary) -> bool: return String(s["k"]) == "cruza"):
+	if t_fin < 0.0 and not segs.any(func(s: Dictionary) -> bool: return String(s["k"]) in ["cruza", "no_cruza"]):
 		return _fin(r, false, "la prueba no tiene ninguna `espera`, `nunca` ni `cruza`: no comprueba nada")
 	r["t"] = t_fin
 	var nota: String = ("sin cambio durante %.0f s" % durante) if bool(r["nunca"]) else ("%.1f s (max %.0f)" % [t_fin, tope] if t_fin >= 0.0 else "cruza andando sin nadar")
@@ -429,6 +435,13 @@ func _parsear(cuerpo: String) -> Dictionary:
 					plan["err"] = "«%s»: se escribe `cruza x:y a x:y [sin_dano|con_dano]`" % p
 					return plan
 				(plan["segs"] as Array).append({"k": "cruza", "a": a, "b": b, "dano": (t[4].trim_suffix("_dano") if t.size() > 4 else "")})
+			"no_cruza":
+				var na: Variant = _casilla(t[1]) if t.size() > 1 else null
+				var nb: Variant = _casilla(t[3]) if t.size() > 3 else null
+				if na == null or nb == null or t[2] != "a":
+					plan["err"] = "«%s»: se escribe `no_cruza x:y a x:y`" % p
+					return plan
+				(plan["segs"] as Array).append({"k": "no_cruza", "a": na, "b": nb})
 			"empuja":
 				# empuja <pieza> <n|s|e|o> [veces]: un empujón andando contra una roca, un bloque o una vagoneta (como `r.empujar(dir, true)`), desde la casilla de atrás.
 				var dirs: Dictionary = {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "o": Vector2i(-1, 0)}
@@ -473,7 +486,7 @@ func _parsear(cuerpo: String) -> Dictionary:
 					return plan
 				(plan["segs"] as Array).append({"k": "derrota"})
 			_:
-				plan["err"] = "paso desconocido «%s» (golpe, reposo, reinicia, espera, nunca, max, durante, cruza, empuja, usa, abre, no_abre, vida, derrota, muro_geometria)" % t[0]
+				plan["err"] = "paso desconocido «%s» (golpe, reposo, reinicia, espera, nunca, max, durante, cruza, no_cruza, empuja, usa, abre, no_abre, vida, derrota, muro_geometria)" % t[0]
 				return plan
 	if (plan["segs"] as Array).any(func(s: Dictionary) -> bool: return String(s["k"]) == "nunca") and float(plan["durante"]) <= 0.0:
 		plan["err"] = "un `nunca` necesita `durante <s>`"
