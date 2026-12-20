@@ -18201,3 +18201,7 @@ Pablo: «sigue con el paso 2». Medido con herramientas/medir_piezas_fuego.gd (n
 
 Pablo: «Sí, el punto 3». Commit 737e2bd99. Cada pieza de pack o atrezo convertía su propia copia del material común (Ocluso3D); ahora la conversión se guarda por (material de origen, malla, pieza) y la comparten todas las copias. TerrafinaC: 2.313 → 242 materiales distintos y 30-36 % menos llamadas de dibujo; cueva prototipo: 4.318 → 318. Fotos iguales salvo lo animado. Interruptor PruebaTest2.COMPARTIR_MATERIALES_PIEZA; A/B con herramientas/captura_materiales_compartidos.gd.
 
+## 20/12/2026 · Enemigos lejanos dormidos (punto 4 de la optimización)
+
+Pablo: «Sí, el punto 4». Commit 89a457e02. Un enemigo que patrulla tranquilo a más de 16 u y fuera de cámara (30 % de margen) deja de pensar y animarse; despierta con ruido, golpe, estados o al acercarse ella. Bosque 01: física 6,9 → 3,6 ms y proceso 16,8 → 13,6 ms; TerrafinaC: 4,7 → 2,9 y 15,2 → 11,1 ms. Interruptor Combate3D.DORMIR_LEJANOS. No cambia el aspecto.
+
