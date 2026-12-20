@@ -18205,3 +18205,7 @@ Pablo: «Sí, el punto 3». Commit 737e2bd99. Cada pieza de pack o atrezo conver
 
 Pablo: «Sí, el punto 4». Commit 89a457e02. Un enemigo que patrulla tranquilo a más de 16 u y fuera de cámara (30 % de margen) deja de pensar y animarse; despierta con ruido, golpe, estados o al acercarse ella. Bosque 01: física 6,9 → 3,6 ms y proceso 16,8 → 13,6 ms; TerrafinaC: 4,7 → 2,9 y 15,2 → 11,1 ms. Interruptor Combate3D.DORMIR_LEJANOS. No cambia el aspecto.
 
+## 20/12/2026 · Intro del Xigantón sin pausa de shaders (punto 5 de la optimización)
+
+Pablo: «ok punto 5». Commit f47a41821. La pausa al entrar en la guarida venía de intro_frontera.gd, que creaba seis shaders desde texto en un fotograma; ahora uno por código, compartido y calentado tras el velo (CalentadorShaders). preparar(): 80 → 13-20 ms; fotograma de entrada 165-296 → 90-125 ms. Queda anotada en el tablero una ráfaga de ~100 ms al primer paso en la cueva. La propuesta del 20/12 queda cerrada: 1, 3, 4 y 5 hechos; 2 no compensa; 6 no hace falta.
+
