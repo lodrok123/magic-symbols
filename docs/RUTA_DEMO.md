@@ -37,14 +37,18 @@ Por orden; cada paso es una tarjeta del tablero.
 
 `Niveles.HECHIZOS_RUTA` dice lo que añade cada nivel. Un nivel de la ruta arranca con lo suyo más lo de los anteriores, y lo ganado en cofres se suma encima. Ninguno quita nada (`Lanzador3D.progresion_de` → `PREFIJO_RUTA`).
 
-| Desde | Sellos | Glifos |
-|---|---|---|
-| Cueva de Terra Fina | fuego | flecha, haz, muro, raido, suelo |
-| Bosque 02 | (igual) | + rebote, buscar |
+| Desde | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana en un cofre (`glifo=`) |
+|---|---|---|---|
+| Cueva de Terra Fina | fuego | flecha, haz, muro, raido | (el muro llega ya en el libro; su cofre propio está por decidir, `PROPUESTA_MURO_TERRAFINA`) |
+| Bosque 01 | (igual) | (igual) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
+| Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`, casilla 5,26) |
+| Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario del claro de la entrada (`b3_cofre_suelo`, 51,59); el **Brazal del Resguardo**: cofre legendario en el patio de la cabaña (`cat1_cab_cofre_brazal`, 10,33) |
+
+(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` y vuelve a desbloquearse en los niveles siguientes. `raido` no tiene sitio decidido y sigue en la cueva. En la ruta, la guardia no sube sin el Brazal en la mochila: `Guardia.REQUIERE_BRAZAL_EN_RUTA`.)
 
 **Solo fuego hasta el Canouro** (decisión de Pablo del 20/12): el agua se gana en la cárcel de Gondemunde y la tierra en la cima de la Torre da Hedra, así que ninguno de los dos sale en el tramo que hoy se juega. Desde el 20/12 el cofre de Marimanta en Sumicio da un **tintero** (+20 de tinta máxima, la mejora `tinta_tintero`) en vez del sello de agua.
 
-Puzles del tramo jugable que piden un elemento que ya no se tiene (20/12, por las líneas `; necesita` del catálogo): `vagoneta_boton` en la cueva se resuelve también con fuego; en el Bosque 02, `dos_riegos`, `riega_pulsador` y `lugar_muino_ribera` piden agua (`cofre_balsa` admite fuego); en el Bosque 03, `escondite_muro` pide tierra, `braseros_orden` agua y `estatuas_sellos` fuego, agua y tierra. Esos niveles son provisionales: al hacer los oficiales hay que cambiarlos por puzles de fuego (tarjeta en el tablero).
+Puzles del tramo jugable que pedían un elemento que no se tiene (20/12, por las líneas `; necesita` del catálogo), ya sustituidos a mano en los mapas (sin regenerar; `herramientas/prueba_ruta_solo_fuego.gd` los resuelve con el kit real de la ruta): `vagoneta_boton` en la cueva se resuelve también con fuego. Bosque 02: `riega_pulsador` → tres braseros y un cofre (`braseros_premio`, cat9); `dos_riegos` → barril contra el muro (`barril_muro`, cat10); `lugar_muino_ribera` sin compuerta, rueda ni puente: vado de piedras al cofre (cat2); `cofre_balsa` admite fuego y se queda. Bosque 03: `estatuas_sellos` → las cuatro antorchas del tronco (`b1_antorchas_tronco`, haz, sin flecha); `braseros_orden` → el peso de la piedra (`piedra_premio`, sin hechizos); `escondite_muro`: se quitó el muro agrietado y el cofre queda al alcance. Esos niveles siguen siendo provisionales: al hacer los oficiales, puzles de fuego desde el principio.
 
 Son 7 glifos con capacidad de 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`), decidido por Pablo el 17/12: «No hay problema entre los distintos glifos que hay y los huecos disponibles». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Qué glifo se gana en cada sitio está en `docs/DECISIONES_VIGENTES.md` §2 («Glifos que se ganan en la ruta»); la tabla de arriba aún es la unión de los kits antiguos.
 

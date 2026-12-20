@@ -119,7 +119,7 @@ nenufar	Nenúfar	planta	comun	20	agua,vital	1	ingrediente	-	pantano	hoja	#7FA65A
 espadana	Espadaña	planta	comun	20	agua,tierra	1	ingrediente	-	pantano	hoja	#8C8A4D	shd_bulrush_02	nuevo	La anea del pantano: tallo y mazorca parda	-
 brote_chispa	Brote de chispa	planta	comun	20	electrico,resonante	1	ingrediente	-	cueva	hoja	#9FE0FF	lost_glowingplant_a	nuevo	Chisporrotea al rozarlo	-
 cristal_escarcha	Cristal de escarcha	mineral	comun	20	frio,resonante	1	ingrediente	-	cueva	cristal	#CDEBFF	lost_singlecrystal_blue_a	nuevo	Frío al tacto aunque no haya hielo	-
-brazal_resguardo	Brazal del Resguardo	clave	legendario	1	-	0	clave	-	cueva	cristal	#BFE3FF	-	nuevo	Brazal de piedra lunar de la sala del rostro de Giamonios: con él levantas la guardia (clic derecho o C)	-
+brazal_resguardo	Brazal del Resguardo	clave	legendario	1	-	0	clave	-	cueva	cristal	#BFE3FF	-	nuevo	Brazal de piedra lunar de la cabaña del guardabosques: con él levantas la guardia (clic derecho o C)	-
 esencia_resina	Esencia de resina	consumible	comun	9	-	0	infundir	-	todas	cristal	#FF792D	-	nuevo	Con la guardia alzada, pulsa 1 para infundir el brazal durante 8 s. Quema a los enemigos.	-
 esencia_baba	Esencia de baba	consumible	comun	9	-	0	infundir	-	todas	cristal	#95E64A	-	nuevo	Con la guardia alzada, pulsa 2 para infundir el brazal durante 8 s. Ralentiza a los enemigos.	-
 esencia_humo	Esencia de humo	consumible	comun	9	-	0	infundir	-	todas	cristal	#C299FF	-	nuevo	Con la guardia alzada, pulsa 3 para infundir el brazal durante 8 s. Ciega a los enemigos.	-

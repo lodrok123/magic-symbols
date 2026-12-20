@@ -42,6 +42,8 @@ func _escenario() -> void:
 		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
 		if t.size() >= 5 and t[0] == "pieza" and t[2] == String(unica[cual][1]) and (t[1] == String(unica[cual][0]) or t[1].ends_with("_" + String(unica[cual][0]))) and (cual != "foxo" or String(l).contains("sale=no")):
 			pref = t[1].substr(0, t[1].length() - String(unica[cual][0]).length())
+	if not suelto and cual == "muino":
+		pref = "cat2_"                       # 20/12: en el Bosque 02 el muíño ya no tiene compuerta (ver `_muino_seco`): el prefijo no se puede sacar de ella
 	base_flag = (String(mapas[cual]).to_lower() + ".lugar") if suelto else ("%s.%s.lugar" % [String(mapas[cual]).to_lower(), pref.trim_suffix("_")])
 	print("      piezas con prefijo «%s», flags en «%s», entrada %s" % [pref, base_flag, str(inicio)])
 	jugador.set("vida", 9999.0)
@@ -49,7 +51,11 @@ func _escenario() -> void:
 		"raiz": await _raiz()
 		"foxo": await _foxo()
 		"cortin": await _cortin()
-		"muino": await _muino()
+		"muino":
+			if suelto:
+				await _muino()
+			else:
+				await _muino_seco()
 	_borrar_carpeta()
 
 
@@ -196,6 +202,16 @@ func _cortin() -> void:
 	_ok("cortin: al vencerlo se pone la flag", Flags.i().tiene(base_flag + ".limpio"), "clase del jabalí: %s" % str(n_j.get_class()))
 	_ok("cortin: y aparece el cofre", not bool(n_c.get("es_oculto")))
 	_ok("cortin: el cofre se abre", bool(n_c.call("abrir")))
+
+
+## 20/12/2026 (DECISIONES_VIGENTES §1: hasta el Canouro solo se juega con fuego): el muíño del Bosque 02 de la ruta ya no lleva compuerta, rueda ni puente (sin agua no había forma de
+## pasar el río): el cofre queda detrás de un vado de piedras. El muíño CON agua sigue en su lugar suelto (`-- muino`, sin `bosque`) para cuando haya agua.
+func _muino_seco() -> void:
+	var cofre: Vector2i = _casilla("cofre", "cofre")
+	_ok("muino (Bosque 02): ya no hay compuerta, rueda ni puente de agua", pz.nodo(_id_de("compuerta")) == null and pz.nodo(_id_de("molino")) == null and pz.nodo(_id_de("puente")) == null)
+	_ok("muino (Bosque 02): el cofre está y se llega a él andando por el vado", cofre.x >= 0 and _se_llega_junto_a(cofre), str(cofre))
+	var n_c: Node = pz.nodo(_id_de("cofre"))
+	_ok("muino (Bosque 02): el cofre se abre", n_c != null and bool(n_c.call("abrir")))
 
 
 func _muino() -> void:

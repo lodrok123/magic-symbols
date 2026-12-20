@@ -23,6 +23,10 @@ extends RefCounted
 
 ## ---- Valores de diseño (Pablo los ajusta aquí) ----
 static var ACTIVA: bool = true                      ## false = no hay guardia (el botón no hace nada y todos los golpes entran como antes)
+## 20/12/2026 (Pablo, MS-527: «la guardia está apagada hasta tener el Brazal del Resguardo», que se gana en la cabaña del guardabosques): en un nivel de la ruta de la demo
+## (`Niveles.en_ruta`) no hay guardia, ni se ve el brazal en el antebrazo, hasta tener el objeto en la mochila. Fuera de la ruta (labs, pruebas, niveles sueltos) manda solo `ACTIVA`.
+static var REQUIERE_BRAZAL_EN_RUTA: bool = true
+const ID_OBJETO_BRAZAL: String = "brazal_resguardo"
 static var AGUANTE_MAX: float = 60.0                ## aguante con el que se parte (y tope de la recuperación)
 static var GASTO_SOSTENER: float = 5.0              ## aguante por segundo que cuesta tenerla levantada
 static var RECUPERA: float = 14.0                   ## aguante por segundo que se recupera con la guardia baja...
@@ -129,15 +133,28 @@ func _init(p_jugador: Jugador3D = null) -> void:
 ##  Cada fotograma
 ## =====================================================================================================
 
+## ¿Hay guardia ahora? `ACTIVA` y, en un nivel de la ruta de la demo, el Brazal del Resguardo en la mochila (`REQUIERE_BRAZAL_EN_RUTA`).
+func _activa() -> bool:
+	if not ACTIVA:
+		return false
+	if not REQUIERE_BRAZAL_EN_RUTA or j == null or j.mundo == null:
+		return true
+	var nivel: Variant = j.mundo.get("nivel")
+	if nivel == null or not Niveles.en_ruta(String(nivel)):
+		return true
+	return Estado.i().cuenta(ID_OBJETO_BRAZAL) > 0
+
+
 ## Avanza `delta` s (los del reloj de la jugadora): sube o baja la guardia según el botón, gasta o recupera el aguante y cuenta el aturdimiento.
 func paso(delta: float) -> void:
 	if j == null:
 		return
-	if not ACTIVA or j.muerto:
+	var activa: bool = _activa()
+	if not activa or j.muerto:
 		if levantada:
-			bajar("apagada" if not ACTIVA else "muerte")
+			bajar("apagada" if not activa else "muerte")
 		t_aturdida = 0.0
-		_quitar_infusion("apagada" if not ACTIVA else "muerte")
+		_quitar_infusion("apagada" if not activa else "muerte")
 		_quitar_visual(true)
 		_actualizar_brazal(delta)
 		return
@@ -1602,12 +1619,12 @@ func _actualizar_brazal(delta: float) -> void:
 	_pulso_gemas += delta
 	if is_instance_valid(_engarces):
 		_engarces.iluminar(Engarces.EFECTOS.find(infusion),_pulso_gemas)
-	_brazal.visible = ACTIVA
+	_brazal.visible = _activa()
 	if _pose != null and is_instance_valid(_pose):
-		var quiere: float = 1.0 if (ACTIVA and levantada) else 0.0
+		var quiere: float = 1.0 if (_activa() and levantada) else 0.0
 		var vel: float = POSE_SUBE if quiere > _pose.influence else POSE_BAJA
 		_pose.influence = move_toward(_pose.influence, quiere, delta * vel) if delta > 0.0 else quiere
-	if _brazal_mat == null or not ACTIVA:
+	if _brazal_mat == null or not _activa():
 		return
 	var color: Color = TINTES[""] if levantada else COLOR_CUPULA_MEDIO
 	var objetivo: float = BRAZAL_LUZ_REPOSO

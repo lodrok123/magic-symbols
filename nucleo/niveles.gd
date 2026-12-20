@@ -67,9 +67,13 @@ const RUTA_DEMO: Array = [
 const HECHIZOS_RUTA: Dictionary = {
 	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
 	# 20/12/2026 (Pablo: «tierra después de Ruinas 01»): la tierra también sale del arranque; se gana en la cima de la Torre da Hedra (Gondemunde). Hasta el Canouro, solo fuego.
-	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
-	# El primer bosque conserva el libro de la cueva. Rebote se puede conseguir en la laxe.
-	"BosqueProto02": {"glifos": ["rebote", "buscar"]},
+	# 20/12/2026 (DECISIONES_VIGENTES §2, «Glifos que se ganan en la ruta»): cada nivel arranca SOLO con lo ganado antes. La cueva da fuego, flecha, haz y muro (el muro, de 2 glifos:
+	# allí hay 2 huecos; su cofre propio en la sala del rostro está por decidir, PROPUESTA_MURO_TERRAFINA, así que de momento llega en el libro de partida). `raido` (el pulso) no tiene
+	# sitio decidido y se queda aquí. `suelo` y `rebote` y `buscar` ya NO vienen de la cueva: salen de un cofre `glifo=…` de su nivel (el global.glifo.* los guarda para los niveles de después):
+	#   · rebote: Bosque 01, cofre legendario de la laxe del laberinto (Bosque01Prototipo01, cats10_cofre).
+	#   · buscar: Bosque 02, cofre legendario del claro de la entrada (BosqueProto02, b2_cofre_buscar).
+	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (BosqueCabana, b3_cofre_suelo).
+	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "raido"]},
 }
 
 
