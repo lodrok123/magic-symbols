@@ -308,7 +308,7 @@ func avanzar(delta: float) -> bool:
 			if t<3.8:
 				Trazos.saltar(self,_c.global_position+_frente*0.56+_lado*0.87)
 	if antes<5.18 and _t>=5.18:
-		j._pedir_tramo([0.0,"idle_alto","Elem_Alto",0.0,0.0,1.32,0.08,Animation.LOOP_NONE])
+		j._pedir_tramo([0.0,"idle_golpe_frontera","Elem_GolpeFrontera",0.0,0.0,1.32,0.08,Animation.LOOP_NONE])
 	if antes<5.5 and _t>=5.5:
 		plano = 4
 		s.fase = SecuenciaJefe.Fase.PRIMER_PLANO
