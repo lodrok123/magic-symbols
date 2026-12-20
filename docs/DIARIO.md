@@ -18197,3 +18197,7 @@ Hecho (commit a48167c72): presentacion/calentador_shaders.gd dibuja detrás del 
 
 Pablo: «sigue con el paso 2». Medido con herramientas/medir_piezas_fuego.gd (nueva) y medir_apuntar_desglose.gd en el Bosque 01 con la caché caliente: apuntar ~6 ms de CPU; la bola de fuego nace en 1,7 ms, carga 1,9, suelta 0,3 e impacta 1,0, sin fotogramas por encima del normal. La piscina de nodos ahorraría 2-3 ms por hechizo: no se hace. Lo que sigue costando al lanzar está en el choque contra muros (formas_hechizo.gd) y en la lógica del lanzador, con cambios sin commit de otra sesión.
 
+## 20/12/2026 · Materiales compartidos entre piezas iguales (punto 3 de la optimización)
+
+Pablo: «Sí, el punto 3». Commit 737e2bd99. Cada pieza de pack o atrezo convertía su propia copia del material común (Ocluso3D); ahora la conversión se guarda por (material de origen, malla, pieza) y la comparten todas las copias. TerrafinaC: 2.313 → 242 materiales distintos y 30-36 % menos llamadas de dibujo; cueva prototipo: 4.318 → 318. Fotos iguales salvo lo animado. Interruptor PruebaTest2.COMPARTIR_MATERIALES_PIEZA; A/B con herramientas/captura_materiales_compartidos.gd.
+
