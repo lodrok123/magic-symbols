@@ -66,8 +66,13 @@ func _cruzar(nombre: String, vertical: bool) -> void:
 	await avanzar(90)
 	_reg = []
 	_grab = true
-	# 20/12: el tope de 14 s para las 10 casillas se pensó para el andar de 1,6 u/s; `s_andando` lo pasa a la velocidad real (1,12 u/s desde el 15/12) con el mismo margen.
-	var llego: bool = await mover_hacia(hasta, s_andando(14.0), 0.4)
+	# 20/12: el tope de 14 s para las 10 casillas se pensó para el andar de 1,6 u/s y no dejaba margen: 9,6 casillas en línea recta son 13,8 s,
+	# más los 0,6 s en que `mover_hacia` mide hacia dónde empuja cada tecla. Ahora sale de la distancia y de la velocidad real del jugador
+	# (1,12 u/s desde el 15/12) con un 25 % para las correcciones de rumbo, que no se acortan con la velocidad. Lo que mide la prueba es la cámara, no el paso.
+	var tol: float = 0.4
+	var vel: float = float(jugador.get("_vel_andar")) if jugador.get("_vel_andar") != null and float(jugador.get("_vel_andar")) > 0.0 else 1.12
+	var tope_s: float = (float((hasta - desde).length()) - tol) * Terreno3D.casilla / vel * 1.25 + 0.6
+	var llego: bool = await mover_hacia(hasta, tope_s, tol)
 	_grab = false
 	process_frame.disconnect(enganche)
 	# tramo que cuenta: de 3 casillas antes de la puerta a 4 dentro de la sala nueva
