@@ -149,7 +149,7 @@ func _draw() -> void:
 	draw_circle(CENTRO, RADIO + 2.0, TemaInterfaz.BORDE_CALIDO_OSCURO)
 	draw_circle(CENTRO, RADIO, papel)
 	draw_arc(CENTRO, RADIO - 1.0, 0.0, TAU, 48, TemaInterfaz.BORDE_CALIDO, 3.0, true)
-	draw_texture_rect(BRAZAL, Rect2(CENTRO - Vector2(30, 32), Vector2(60, 60)), false)
+	Guardia.Engarces.dibujar_icono(self,BRAZAL,Rect2(CENTRO-Vector2(39,40),Vector2(78,78)),_activa)
 	if activa:
 		var resto := clampf(_decimas/(10.*Guardia.INFUSION_S),0.,1.)
 		draw_arc(CENTRO, RADIO + 6.0, -PI/2., -PI/2. + TAU*resto, 40, Color(0, 0, 0, 0.6), 6.0, true)

@@ -254,7 +254,6 @@ func _vestir() -> void:
 	var bien := true
 	for p in ropa:
 		bien = retrato.poner_ropa(p) and bien
-	_ajustar_mangas()
 	retrato.visible = bien
 	entrada = 0.0
 	impulso = 1.0
@@ -456,7 +455,7 @@ draw_circle(Vector2(1020,34),11,ORO)
 		var r := Rect2(31+161*i,459,149,115)
 		marco(r,i==1 and detalle)
 		if i==1:
-			draw_texture_rect(BR,Rect2(r.get_center()-Vector2(75,88),Vector2(150,150)),false)
+			Joyas.dibujar_icono(self,BR,Rect2(r.get_center()-Vector2(75,88),Vector2(150,150)),elegida)
 		else:
 			draw_texture_rect(preload("res://art/ui/grimorio.png"),Rect2(r.get_center()-Vector2(54,50),Vector2(108,75)),false)
 		texto(("Alejar  [Z]" if detalle else "Brazal  [Z]") if i==1 else "Grimorio",r.get_center().x,564,17)
@@ -554,72 +553,6 @@ class Inspeccion extends GuardiaBrazo3D:
 			var inclinar := Quaternion(ejes*Vector3.RIGHT,0.055+0.17*mirar)
 			var seguir := Quaternion(ejes*Vector3.UP,0.045+0.105*mirar)
 			sk.set_bone_pose_rotation(cabeza,q*seguir*inclinar)
-
-# Ajuste local del puño de la copia del visor. Las prendas y las superficies
-# ocultas siguen completas al cambiar la cámara, sin recortes por transparencia.
-func _ajustar_mangas() -> void:
-	if not is_instance_valid(chicas):
-		return
-	for nodo in retrato.find_children("*","MeshInstance3D",true,false):
-		var mi := nodo as MeshInstance3D
-		var id := String(mi.get_meta("ropa_id",""))
-		if id not in ["tunica_campana_int","conjunto_int"] or mi.skin == null:
-			continue
-		if not mi.has_meta("patron_manga"):
-			mi.set_meta("patron_manga",mi.mesh)
-		var original := mi.get_meta("patron_manga") as ArrayMesh
-		if id_elegido() not in ["atuendo_sumicio","atuendo_verde"]:
-			mi.mesh = original
-			continue
-		var enlace := -1
-		for i in mi.skin.get_bind_count():
-			if String(mi.skin.get_bind_name(i)).ends_with("LeftForeArm"):
-				enlace = i
-				break
-		if enlace<0:
-			continue
-		var tubo: Transform3D = pose.pieza.transform*chicas.transform
-		var a_local := tubo.affine_inverse()*mi.skin.get_bind_pose(enlace)
-		var a_modelo := a_local.affine_inverse()
-		var nueva := ArrayMesh.new()
-		for s in original.get_surface_count():
-			var a := original.surface_get_arrays(s)
-			var zona := original.surface_get_name(s)
-			var vertices: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			var indices: PackedInt32Array = a[Mesh.ARRAY_BONES]
-			var pesos: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
-			var paso := int(pesos.size()/vertices.size())
-			if id=="tunica_campana_int" or zona in ["camisa_brazo","Conjunto2"]:
-				for j in vertices.size():
-					var p := a_local*vertices[j]
-					var radio := Vector2(p.x,p.z).length()
-					if absf(p.y)>0.084 or radio>0.10 or vertices[j].x<0.15:
-						continue
-					var k := 1.0-smoothstep(0.046,0.084,absf(p.y))
-					var factor := lerpf(1.0,minf(1.0,(0.021 if id=="conjunto_int" else 0.024)/maxf(radio,0.0001)),k)
-					vertices[j] = a_modelo*Vector3(p.x*factor,p.y,p.z*factor)
-					# El puño ceñido acompaña el giro del antebrazo.
-					var menor := j*paso
-					for b in range(menor,menor+paso):
-						if indices[b]==enlace:
-							menor = b
-							break
-						if pesos[b]<pesos[menor]:
-							menor = b
-					var suma := 1.0-pesos[menor] if indices[menor]!=enlace else 1.0
-					if indices[menor]!=enlace:
-						pesos[menor] = 0.0
-						indices[menor] = enlace
-					for b in range(j*paso,(j+1)*paso):
-						pesos[b] *= (1.0-k)/maxf(0.001,suma)
-					pesos[menor] += k
-				a[Mesh.ARRAY_VERTEX] = vertices
-				a[Mesh.ARRAY_BONES] = indices
-				a[Mesh.ARRAY_WEIGHTS] = pesos
-			nueva.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if paso==8 else 0)
-			nueva.surface_set_name(s,zona)
-			nueva.surface_set_material(s,original.surface_get_material(s))
-		mi.mesh = nueva
 
 func _borde() -> void:
 	var mat := ShaderMaterial.new()

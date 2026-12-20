@@ -442,6 +442,8 @@ func cargar(p_id: String) -> bool:
 		pelo.preparar(sk_pelo, casteo_libro_activo)
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
+	if id == "jugadora_base":
+		_ajustar_resguardo(true)
 	for prenda in (ROPA_FIJA.get(id, []) as Array):
 		poner_ropa(String(prenda))
 	vestir_por_defecto()
@@ -621,7 +623,7 @@ func reequipar() -> void:
 			p.get_parent().free()
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
-	if id == "jugadora_intermedia":
+	if id in ["jugadora_intermedia","jugadora_base"]:
 		_ajustar_resguardo(true)
 
 
@@ -636,10 +638,9 @@ func _ajustar_resguardo(vestida: bool) -> void:
 	var original: Transform3D = br.get_meta("encaje_original")
 	if not vestida:
 		br.transform = original
+		_ceñir_manga(Transform3D.IDENTITY,false)
 		return
-	var eje := Vector3(-0.156, 0.648, -0.745).normalized()
-	var lateral := eje.cross(Vector3(0.009, 0.021, 0.024)).normalized()
-	var tubo := Basis(lateral, eje, lateral.cross(eje))
+	var tubo := Equipo3D.Engarces.tubo()
 	var brazo := Vector3(-0.10, 1.0, 0.0).normalized()
 	var costado := brazo.cross(Vector3(-1, 0, 0.42)).normalized()
 	var destino := Basis(brazo, deg_to_rad(55.0)) * Basis(costado, brazo, costado.cross(brazo))
@@ -653,6 +654,72 @@ func _ajustar_resguardo(vestida: bool) -> void:
 		radio = 1.48
 	var forma := Basis.from_scale(Vector3(radio,1.19,radio)*escala)
 	br.transform = Transform3D(destino * forma * tubo.transposed(), Vector3(-0.014, 0.091, 0.0) * escala)
+	if id == "jugadora_intermedia":
+		_ceñir_manga(br.transform*Transform3D(tubo,Vector3.ZERO),prendas.has("tunica_campana_int") or prendas.has("chaleco_rojo_int"))
+
+
+# La muñeca de la partida y la del inventario parten del mismo patrón sin deformar.
+func _ceñir_manga(tubo: Transform3D, ajustar: bool) -> void:
+	for nodo in _modelo.find_children("*","MeshInstance3D",true,false):
+		var mi := nodo as MeshInstance3D
+		var prenda := String(mi.get_meta("ropa_id",""))
+		if prenda not in ["tunica_campana_int","conjunto_int"] or mi.skin == null:
+			continue
+		if not mi.has_meta("patron_manga"):
+			mi.set_meta("patron_manga",mi.mesh)
+		var original := mi.get_meta("patron_manga") as ArrayMesh
+		if not ajustar:
+			mi.mesh = original
+			continue
+		var enlace := -1
+		for i in mi.skin.get_bind_count():
+			if String(mi.skin.get_bind_name(i)).ends_with("LeftForeArm"):
+				enlace = i
+				break
+		if enlace<0:
+			continue
+		var a_local := tubo.affine_inverse()*mi.skin.get_bind_pose(enlace)
+		var a_modelo := a_local.affine_inverse()
+		var nueva := ArrayMesh.new()
+		for s in original.get_surface_count():
+			var a := original.surface_get_arrays(s)
+			var zona := original.surface_get_name(s)
+			var vertices: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var pesos: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var paso := int(pesos.size()/vertices.size())
+			if prenda=="tunica_campana_int" or zona in ["camisa_brazo","Conjunto2"]:
+				for j in vertices.size():
+					var p := a_local*vertices[j]
+					var radio := Vector2(p.x,p.z).length()
+					if absf(p.y)>0.084 or radio>0.10 or vertices[j].x<0.15:
+						continue
+					var k := 1.0-smoothstep(0.046,0.084,absf(p.y))
+					var factor := lerpf(1.0,minf(1.0,(0.021 if prenda=="conjunto_int" else 0.024)/maxf(radio,0.0001)),k)
+					vertices[j] = a_modelo*Vector3(p.x*factor,p.y,p.z*factor)
+					# El puño ceñido acompaña el giro del antebrazo.
+					var menor := j*paso
+					for b in range(menor,menor+paso):
+						if indices[b]==enlace:
+							menor = b
+							break
+						if pesos[b]<pesos[menor]:
+							menor = b
+					var suma := 1.0-pesos[menor] if indices[menor]!=enlace else 1.0
+					if indices[menor]!=enlace:
+						pesos[menor] = 0.0
+						indices[menor] = enlace
+					for b in range(j*paso,(j+1)*paso):
+						pesos[b] *= (1.0-k)/maxf(0.001,suma)
+					pesos[menor] += k
+				a[Mesh.ARRAY_VERTEX] = vertices
+				a[Mesh.ARRAY_BONES] = indices
+				a[Mesh.ARRAY_WEIGHTS] = pesos
+			nueva.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if paso==8 else 0)
+			nueva.surface_set_name(s,zona)
+			nueva.surface_set_material(s,original.surface_get_material(s))
+		mi.mesh = nueva
+
 
 
 ## Cambia el grimorio de la elfa (1 botánico, 2 rúnico, 3 legendario) y la vuelve a equipar.

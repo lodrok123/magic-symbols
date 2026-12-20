@@ -150,6 +150,8 @@ static func montar(pieza: Node3D):
 		pieza.add_child(nodo)
 		nodo._vincular(pieza)
 		nodo.construir()
+		nodo.iluminar(-1,0.0)
+		Estado.i().cambiado.connect(nodo._actualizar_huecos)
 	return nodo
 
 static func _material_piedra(raiz: Node) -> StandardMaterial3D:
@@ -164,6 +166,7 @@ static func _material_piedra(raiz: Node) -> StandardMaterial3D:
 			var mat: Material = m3.get_active_material(s)
 			if mat is StandardMaterial3D and String(mat.resource_name).begins_with("piedra"):
 				var copia: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				_marcar_local(copia)
 				m3.set_surface_override_material(s, copia)
 				return copia
 	return null
@@ -177,6 +180,11 @@ func _vincular(pieza: Node3D) -> void:
 		_emite = central.emission_enabled
 		_emision_base = central.emission
 		_energia_base = central.emission_energy_multiplier
+
+# Pj3D conserva estas instancias al marcar el equipo para la silueta.
+static func _marcar_local(mat: StandardMaterial3D) -> void:
+	MaterialPersonaje3D.marcar_plantilla(mat)
+	mat.set_meta("plantilla",true)
 
 func corte(padre: Node3D, r: float, arriba: float, h: float, z: float, color: Color, metal: float) -> StandardMaterial3D:
 	var m := CylinderMesh.new()
@@ -192,6 +200,7 @@ func corte(padre: Node3D, r: float, arriba: float, h: float, z: float, color: Co
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 0.22
+	_marcar_local(mat)
 	m.material = mat
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
@@ -238,6 +247,7 @@ func construir() -> void:
 		_gemas.append(base.get_child(-1) as MeshInstance3D)
 	_actualizar_huecos()
 	luz.omni_range = 0.032
+	luz.omni_attenuation = 0.38
 	luz.visible = false
 	add_child(luz)
 	_montar_luces()
@@ -265,3 +275,24 @@ func iluminar(indice: int, tiempo: float) -> void:
 		piedras[activo].emission_energy_multiplier = 2.15 + 0.65*pulso
 		luz.light_energy = 0.38 + 0.125* pulso
 	_animar(tiempo)
+
+# Posiciones sobre el icono del brazal de 256 px, orientado hacia la izquierda.
+static func dibujar_icono(panel: CanvasItem, textura: Texture2D, rect: Rect2, activa: int) -> void:
+	panel.draw_texture_rect(textura,rect,false)
+	var k := rect.size.x/256.0
+	if Estado.i().engarzada(activa):
+		var color: Color = COLORES[activa]
+		panel.draw_set_transform(rect.position+Vector2(150,122)*k,0.33,Vector2(0.65,1.0)*k)
+		panel.draw_circle(Vector2.ZERO,26.,Color(color,0.84),true,-1.,true)
+		panel.draw_circle(Vector2(-6,-9),6.,Color(Color.WHITE,0.8),true,-1.,true)
+		panel.draw_set_transform(Vector2.ZERO)
+	for i in 4:
+		var p := rect.position+Vector2(91+16*i,131+8*i)*k
+		var tiene := Estado.i().engarzada(i)
+		var tinta: Color = COLORES[i] if tiene else Color("1d1410")
+		if tiene and i==activa:
+			panel.draw_circle(p,15.*k,Color(tinta,0.43),true,-1.,true)
+		panel.draw_circle(p,9.*k,Color("d9a854"),true,-1.,true)
+		panel.draw_circle(p,7.*k,tinta,true,-1.,true)
+		if tiene:
+			panel.draw_circle(p-Vector2(2,2)*k,2.4*k,Color.WHITE,true,-1.,true)

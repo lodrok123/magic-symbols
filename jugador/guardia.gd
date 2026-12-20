@@ -1571,8 +1571,8 @@ static var POSE_SUBE: float = 18.0                 ## rapidez (1/s) con que el b
 static var POSE_BAJA: float = 10.0                 ## ...y con que vuelve al bajarla
 var _pose: GuardiaBrazo3D = null
 ## 10/12: con 0,6 u y 0,5 el destello apenas se veía desde la cámara del juego; con esto tiñe la mano y la manga.
-static var BRAZAL_LUZ_RADIO: float = 0.9           ## alcance (u) de la luz de la piedra
-static var BRAZAL_LUZ_OMNI: float = 1.4            ## energía de esa luz por cada unidad de emisión de la piedra
+static var BRAZAL_LUZ_RADIO: float = 0.21           ## alcance (u) de la luz de la piedra
+static var BRAZAL_LUZ_OMNI: float = 0.11            ## energía de esa luz por cada unidad de emisión de la piedra
 var _brazal_omni: OmniLight3D = null
 
 
@@ -1622,8 +1622,9 @@ func _actualizar_brazal(delta: float) -> void:
 		_brazal_omni = OmniLight3D.new()
 		_brazal_omni.name = "LuzPiedra"
 		_brazal_omni.omni_range = BRAZAL_LUZ_RADIO
+		_brazal_omni.omni_attenuation = 0.32
 		_brazal_omni.shadow_enabled = false
-		_brazal_omni.position = Vector3(0.0, 0.025, 0.06)          # sobre la piedra (+Z de la pieza, hacia la mano)
+		_brazal_omni.position = _engarces.transform * _engarces._centro
 		_brazal.add_child(_brazal_omni)
 	_brazal_omni.light_color = color
 	_brazal_omni.light_energy = intensidad * BRAZAL_LUZ_OMNI
