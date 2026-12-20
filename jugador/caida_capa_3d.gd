@@ -3,6 +3,7 @@ extends CapaMuelles3D
 ## Cada prenda usa una copia de la piel y conserva intacto su GLB.
 var _panos := PackedInt32Array()
 var _larga := false
+var _pies := PackedInt32Array()
 var _retrato := false
 var _ultimo := Transform3D.IDENTITY
 var _fase := 0.0
@@ -13,6 +14,8 @@ var _padre := -1
 
 func montar(sk: Skeleton3D, mi: MeshInstance3D, larga: bool) -> void:
 	_larga = larga
+	if larga:
+		_pies = PackedInt32Array([Equipo3D._hueso(sk,"RightFoot"),Equipo3D._hueso(sk,"LeftFoot")])
 	_retrato = sk.has_meta("inspeccion_equipo")
 	var piel := mi.skin.duplicate() as Skin
 	var pecho := Equipo3D._hueso(sk,"Spine2")
@@ -30,9 +33,10 @@ func montar(sk: Skeleton3D, mi: MeshInstance3D, larga: bool) -> void:
 		return
 	var enlace := piel.get_bind_pose(ancla)
 	_base = enlace.basis.orthonormalized()
-	var inicio := piel.get_bind_count()
+	# Sumicio ya incluye sus tres paños con pesos de autor en el GLB.
+	# Solo la capelina de viaje necesita enlaces creados en ejecución.
 	for i in 3:
-		var nombre := "vuelo_%s_%d" % ["largo" if larga else "corto",i]
+		var nombre := ("capa_sumicio_%d" if larga else "vuelo_corto_%d") % i
 		var h := sk.find_bone(nombre)
 		if h < 0:
 			h = sk.add_bone(nombre)
@@ -40,7 +44,12 @@ func montar(sk: Skeleton3D, mi: MeshInstance3D, larga: bool) -> void:
 			sk.set_bone_rest(h,Transform3D.IDENTITY)
 		sk.reset_bone_pose(h)
 		_panos.append(h)
-		piel.add_named_bind(nombre,enlace)
+		if not larga:
+			piel.add_named_bind(nombre,enlace)
+	if larga:
+		reset()
+		return
+	var inicio := piel.get_bind_count()-3
 	var m := ArrayMesh.new()
 	var a := mi.mesh.surface_get_arrays(0)
 	var pos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -49,33 +58,20 @@ func montar(sk: Skeleton3D, mi: MeshInstance3D, larga: bool) -> void:
 	var paso := int(huesos.size()/pos.size())
 	for i in pos.size():
 		var p := pos[i]
-		# La campana cae al soltar las manos. Conservar el hueco del grimorio.
-		if larga:
-			var caida := 1.0-smoothstep(0.58,1.04,p.y)
-			var borde := caida*smoothstep(0.10,0.38,absf(p.x))
-			pos[i].x *= 1.0-0.18*borde
-			pos[i].y -= 0.043*borde
-			pos[i].z -= 0.034*caida
 		if _retrato:
 			# Retirar el borde del lado del brazal de la trayectoria de la mano.
 			# El broche, la costura del cuello y la capucha mantienen el encaje.
 			var lateral := smoothstep(0.025,0.18,p.x)
 			var frontal := smoothstep(-0.15,0.11,p.z)
 			var libre := 1.0-smoothstep(1.055,1.23,p.y)
-			var hombro := smoothstep(0.90,1.055,p.y)*(1.0-smoothstep(1.055,1.24,p.y))
-			if larga:
-				pos[i].z -= frontal*libre*(0.038+0.054*lateral)
-				pos[i].x += lateral*frontal*libre*0.030
-				pos[i].y += lateral*(0.5+0.5*frontal)*hombro*0.051
-			else:
-				pos[i].y += lateral*frontal*libre*0.055
+			pos[i].y += lateral*frontal*libre*0.055
 		var f := i*paso
 		if p.y >= 1.26:
 			continue
-		var lado := smoothstep(0.035,0.28 if larga else 0.20,absf(p.x))
-		var vuelo := 1.0-smoothstep(0.83,1.18,p.y) if larga else 1.0-smoothstep(1.11,1.19,p.y)
+		var lado := smoothstep(0.035,0.20,absf(p.x))
+		var vuelo := 1.0-smoothstep(1.11,1.19,p.y)
 		# La transición superior conserva la influencia de la capucha y hombros.
-		var original := smoothstep(1.18 if larga else 1.19,1.26,p.y)
+		var original := smoothstep(1.19,1.26,p.y)
 		if original > 0.0:
 			# Fundir con todos los pesos originales en el cuello, sin saltos entre huesos.
 			var minimo := f
@@ -131,6 +127,15 @@ func _process_modification_with_delta(delta: float) -> void:
 		meta.z *= 0.55
 	if not _larga:
 		meta *= 0.38
+	# Medir el talón respecto a la pelvis también en animaciones sin desplazamiento.
+	# La parte baja debe pasar por encima de la bota al recoger la pierna.
+	var alzar := Vector2.ZERO
+	if _larga and not _pies.has(-1):
+		var local_cadera := sk.get_bone_global_rest(_padre)*sk.get_bone_global_pose(_padre).affine_inverse()
+		for i in 2:
+			var pie := local_cadera*sk.get_bone_global_pose(_pies[i]).origin
+			alzar[i] = smoothstep(0.13,0.43,-pie.z)*smoothstep(0.17,0.53,pie.y)
+		meta.x = maxf(meta.x,0.51*maxf(alzar.x,alzar.y))
 	var omega := 9.5 if _larga else 15.0
 	var pasos := ceili(dt*120.0)
 	var h := dt/pasos
@@ -142,6 +147,9 @@ func _process_modification_with_delta(delta: float) -> void:
 		var a := _inclinacion
 		a.x += lado*a.y*0.23 + (0.012+0.04*rapidez)*sin(_fase+lado)
 		a.z += lado*(0.012+absf(a.y)*0.17) if _larga else lado*0.015
+		if _larga:
+			var despeje := maxf(alzar.x,alzar.y) if i==1 else alzar[i/2]
+			a.x = maxf(a.x,despeje*0.52)
 		var rot := _base*Basis.from_euler(a)*_base.inverse()
 		sk.set_bone_pose_rotation(_panos[i],rot.get_rotation_quaternion())
 
