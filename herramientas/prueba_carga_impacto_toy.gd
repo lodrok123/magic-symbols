@@ -505,6 +505,13 @@ func _bola_e_impacto() -> void:
 	_ok("impactar_en crea un ImpactoFuegoToy GOLPE en el sitio y orientado por la normal", imp is ImpactoFuegoToy and (imp as ImpactoFuegoToy).variante == ImpactoFuegoToy.Variante.GOLPE and imp.global_position.distance_to(Vector3(0, 1, -3)) < 0.01
 		and (imp.get_node("Plano") as Node3D).global_transform.basis.y.distance_to(Vector3(0, 0, 1)) < 0.01)
 	_ok("... y la luz de la bola cede el paso: solo %d luz visible" % _recuento()[0], _recuento()[0] == 1)
+	var abanico := imp.get_node_or_null("Plano/Abanico") as MultiMeshInstance3D
+	_ok("el impacto de proyectil abre un núcleo y cinco lenguas en una sola malla", abanico != null and abanico.multimesh.instance_count == 6)
+	if abanico != null:
+		(imp as ImpactoFuegoToy).avanzar_a(0.10)
+		_ok("hay fuego después del destello", abanico.visible)
+		(imp as ImpactoFuegoToy).avanzar_a(0.37)
+		_ok("las llamas se apagan antes de las brasas", not abanico.visible)
 	var t: float = await _vivo(e, 1.5)
 	_ok("la bola se apaga sola en %.2f s (≤ 0,4)" % t, not is_instance_valid(e) and t < 0.45)
 	await _vivo(imp, 3.0)
@@ -522,6 +529,7 @@ func _bola_e_impacto() -> void:
 		if h is ImpactoFuegoToy:
 			splash = h
 	_ok("... salpicadura REBOTE creada, y la bola sigue viva", splash != null and splash.variante == ImpactoFuegoToy.Variante.REBOTE and is_instance_valid(r) and r.proyectil)
+	_ok("el rebote sigue sin abanico de golpe", splash != null and not splash.has_node("Plano/Abanico"))
 	await _vivo(splash, 2.0)
 	_ok("la salpicadura se libera sola y la bola sigue (%s)" % str(is_instance_valid(r)), not is_instance_valid(splash) and is_instance_valid(r))
 	# rebote en ángulo

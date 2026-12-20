@@ -252,7 +252,8 @@ func _sujetar_recursos() -> void:
 	if not _sujetos_de.has("_impacto"):
 		_sujetos_de["_impacto"] = true
 		for v in ImpactoFuegoToy.Variante.values():
-			var imp: Node3D = ImpactoFuegoToy.crear(v, Vector3.UP, 0.5)
+			var imp := ImpactoFuegoToy.crear(v, Vector3.UP, 0.5)
+			imp.de_proyectil = true
 			raiz.add_child(imp)
 			_recoger_materiales(imp, _sujetos)
 		TintaConjuro3D.polvo(raiz, Vector3.ZERO)

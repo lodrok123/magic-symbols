@@ -651,6 +651,7 @@ func _crear_impacto(variante: ImpactoFuegoToy.Variante, normal: Vector3, escala:
 	if padre == null or not ResourceLoader.exists(ESCENA_IMPACTO):
 		return null
 	var imp: ImpactoFuegoToy = ImpactoFuegoToy.crear(variante, normal, _radio_impacto(escala))
+	imp.de_proyectil = figura == Figura.BOLA and proyectil
 	padre.add_child(imp)
 	imp.global_position = pos
 	return imp
