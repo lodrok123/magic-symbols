@@ -153,9 +153,9 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 	mi.name = PREFIJO_NODO + id
 	mi.set_meta("ropa_id", id)
 	const Bordado = preload("res://jugador/bordado_atuendos_3d.gd")
-	var bordada := id in ["loberno_int","capa_roja_v2_int"]
-	if bordada:
-		Bordado.cortar(mi,id == "capa_roja_v2_int")
+	var bordada := id in ["loberno_int","capa_roja_v2_int","chaleco_rojo_int"]
+	if id == "loberno_int":
+		Bordado.cortar(mi)
 	if preparar.is_valid():
 		var tmp := Node3D.new()
 		tmp.add_child(mi)
@@ -163,7 +163,19 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 		tmp.remove_child(mi)
 		tmp.free()
 	if bordada:
-		Bordado.vestir(mi,id == "capa_roja_v2_int")
+		Bordado.vestir(mi)
+	# Paño pintado. Conservar el acabado propio de piel, metales, gemas y ribetes.
+	if id in ["tunica_campana_int","capelina_campana_int","aventurera_int","teja_int","loberno_int","chaleco_rojo_int","capa_roja_v2_int","conjunto_int"]:
+		for i in mi.mesh.get_surface_count():
+			var zona: String = mi.mesh.surface_get_name(i)
+			if zona in ["vivo_oro","broche_jade","brazo_resguardo","piel","piel_cuerpo","bandolera"] or zona.begins_with("pelo"):
+				continue
+			var tela := mi.get_active_material(i) as ShaderMaterial
+			if tela != null:
+				tela.set_shader_parameter("tela_pintada",true)
+				tela.set_shader_parameter("matcap_intensidad",0.0)
+				tela.set_shader_parameter("brillo_luz",1.01)
+				tela.set_shader_parameter("piso_sombra",0.39)
 	sk.add_child(mi)
 	mi.skeleton = NodePath("..")
 	mi.transform = Transform3D.IDENTITY
@@ -176,8 +188,8 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 			var abajo: int = mi.mesh.surface_find_by_name("base_aventurera")
 			if arriba >= 0 and abajo >= 0:
 				mi.set_surface_override_material(abajo, base.get_active_material(arriba))
-	if id in ["aventurera_int", "teja_int", "loberno_int"]:
-		var bajo := preload("res://jugador/bajo_tunica_3d.gd").new()
+	if id in ["aventurera_int", "teja_int", "loberno_int", "chaleco_rojo_int"]:
+		var bajo := preload("res://jugador/zurron_sumicio_3d.gd").new() if id == "chaleco_rojo_int" else preload("res://jugador/bajo_tunica_3d.gd").new()
 		bajo.name = "BajoTunica_" + id
 		sk.add_child(bajo)
 		bajo.preparar(sk)
@@ -192,7 +204,7 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 		sk.add_child(muelles)
 		muelles.preparar(sk)
 	const Contacto = preload("res://jugador/contacto_tela_3d.gd")
-	var patron := "teja_int" if id == "loberno_int" else id
+	var patron := id
 	if Contacto.PRENDAS.has(patron):
 		var contacto := Contacto.new()
 		contacto.name = "ContactoTela"

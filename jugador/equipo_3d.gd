@@ -331,6 +331,8 @@ static func pieza(id: String) -> Node3D:
 	if id == "grimorio" and ResourceLoader.exists(CARPETA + "grimorio_%d.glb" % nivel_grimorio):
 		var g: Node3D = (load(CARPETA + "grimorio_%d.glb" % nivel_grimorio) as PackedScene).instantiate() as Node3D
 		g.name = "grimorio"
+		if nivel_grimorio == 1:
+			preload("res://presentacion/equipo_pintado_3d.gd").aplicar(g,false)
 		return g
 	if id == BASTON_CHAMAN_ID:
 		return BastonChaman3D.crear()
@@ -342,6 +344,7 @@ static func pieza(id: String) -> Node3D:
 		if ps != null:
 			var modelo := ps.instantiate() as Node3D
 			if id == BRAZAL_ID:
+				preload("res://presentacion/equipo_pintado_3d.gd").aplicar(modelo,true)
 				Engarces.montar(modelo)
 			return modelo
 	var de_biblioteca: Node3D = _de_biblioteca(id)

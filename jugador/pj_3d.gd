@@ -572,7 +572,7 @@ func _actualizar_pelo_suelto() -> void:
 	var pelo := sk.get_node_or_null("PeloSuelto") if sk != null else null
 	if pelo != null:
 		var prendas := ropa_puesta()
-		pelo.call("activar", prendas.has("aventurera_int") or prendas.has("teja_int") or prendas.has("loberno_int"))
+		pelo.call("activar", prendas.has("aventurera_int") or prendas.has("teja_int") or prendas.has("loberno_int") or prendas.has("capa_roja_v2_int"))
 
 
 # El imán se consulta por cada pieza de botín. Evitar recorrer el esqueleto por fotograma.
@@ -911,6 +911,7 @@ func _acumular_caja(n: Node, acum: Transform3D) -> void:
 
 ## Copia los materiales (sin metal: sin reflejos se ve negro) para poder alternar luz plana y suave.
 func _preparar_materiales(modelo: Node3D) -> void:
+	var pintada := glb_de(id) == "jugadora_intermedia"
 	var mallas: Array[Node] = modelo.find_children("*", "MeshInstance3D", true, false)
 	for n in mallas:
 		var mi: MeshInstance3D = n as MeshInstance3D
@@ -942,10 +943,10 @@ func _preparar_materiales(modelo: Node3D) -> void:
 					# Las zonas de recorte de capuchas incluyen triángulos del cuello y las orejas.
 					var zona: String = mi.mesh.surface_get_name(s)
 					var cabeza: bool = zona == "piel" or zona.begins_with("pelo_fuera_")
-					if glb_de(id) == "jugadora_intermedia" and (cabeza or zona in ["piel_cuerpo", "brazo_resguardo"]):
+					sm.set_shader_parameter("jugadora_pintada", pintada)
+					if pintada and (cabeza or zona in ["piel_cuerpo", "brazo_resguardo"]):
 						sm.set_shader_parameter("piel_suave", true)
 						sm.set_shader_parameter("rostro_elfa", cabeza)
-						sm.set_shader_parameter("matcap_intensidad", 0.055)
 						sm.set_shader_parameter("brillo_luz", 0.66)
 					elif mi.mesh.surface_get_name(s) in ["oliva_canesu", "cuello_lino", "broche_jade", "vivo_oro", "teja_cruzada", "panuelo", "lino_marfil", "bandolera"]:
 						sm.set_shader_parameter("tela_canesu", true)

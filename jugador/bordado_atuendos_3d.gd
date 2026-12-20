@@ -15,26 +15,6 @@ vec3 bordar(vec3 base, vec3 p) {
 	vec3 oro = vec3(0.94,0.56,0.16);
 	vec3 carmesi = vec3(0.51,0.043,0.025);
 	float x = abs(p.x);
-	if (patron_tela == 6) {
-		// El atlas comparte ribete, luces y sombras. Conservar su modelado.
-		float valor = clamp(base.r,0.0,1.0);
-		vec3 lana = mix(vec3(0.105,0.009,0.022),vec3(0.62,0.037,0.041),valor);
-		lana *= 0.79+0.21*smoothstep(0.48,1.19,p.y);
-		float bajo = p.y-0.517-0.52*x*x;
-		float adorno = max(hilo(bajo,0.008),hilo(bajo-0.025,0.0025));
-		// Sol de ocho puntas y rombo central en la esclavina.
-		vec2 q = vec2(x,(p.y-1.10)*1.45);
-		float r = length(q);
-		float cruz = min(q.x,abs(q.y));
-		float diagonal = abs(q.x-abs(q.y))*0.707;
-		float rayos = max(hilo(cruz,0.009)*(1.0-smoothstep(0.086,0.126,r)),
-			hilo(diagonal,0.006)*(1.0-smoothstep(0.068,0.094,r)));
-		float sello = max(hilo(r-0.064,0.003),rayos*smoothstep(0.029,0.045,r));
-		sello = max(sello,hilo(q.x+abs(q.y)-0.034,0.006));
-		sello = max(sello,hilo(r,0.012));
-		adorno = max(adorno,sello*(1.0-smoothstep(-0.25,-0.19,p.z)));
-		return mix(lana,oro,adorno*0.93);
-	}
 	if (patron_tela == 1) {
 		float luz = clamp(base.r,0.0,1.0);
 		vec3 pano = mix(vec3(0.016,0.034,0.076),vec3(0.077,0.18,0.31),luz);
@@ -71,7 +51,7 @@ vec3 bordar(vec3 base, vec3 p) {
 }
 """
 
-static func cortar(mi: MeshInstance3D, larga: bool) -> void:
+static func cortar(mi: MeshInstance3D) -> void:
 	var m := ArrayMesh.new()
 	for i in mi.mesh.get_surface_count():
 		var zona: String = mi.mesh.surface_get_name(i)
@@ -84,7 +64,7 @@ static func cortar(mi: MeshInstance3D, larga: bool) -> void:
 				var p := vertices[j]
 				uv.append(Vector2(p.x,p.y))
 				color.append(Color(1,1,p.z+0.5))
-				if not larga and zona == "ropa":
+				if zona == "ropa":
 					var vuelo := 1.0-smoothstep(0.70,0.96,p.y)
 					var punta := 1.0-smoothstep(0.0,0.235,absf(p.x+0.075))
 					vertices[j].y -= vuelo*(0.012+0.104*punta)
@@ -99,14 +79,22 @@ static func cortar(mi: MeshInstance3D, larga: bool) -> void:
 		m.surface_set_material(i,mi.mesh.surface_get_material(i))
 	mi.mesh = m
 
-static func vestir(mi: MeshInstance3D, larga: bool) -> void:
+static func vestir(mi: MeshInstance3D) -> void:
+	var pigmento: bool = mi.get_meta("ropa_id","") in ["capa_roja_v2_int","chaleco_rojo_int"]
 	for i in mi.mesh.get_surface_count():
 		var zona: String = mi.mesh.surface_get_name(i)
 		var mat := mi.get_active_material(i) as ShaderMaterial
-		if mat == null or not ZONAS.has(zona):
+		if mat == null or (not pigmento and not ZONAS.has(zona)):
 			continue
-		var codigo := mat.shader.code.replace("void fragment() {",BORDADO+"\nvoid fragment() {")
-		codigo = codigo.replace("vec3 sin_sombra = col;", "col = bordar(col,vec3(UV2,COLOR.b-0.5));\n vec3 sin_sombra = col;")
+		var codigo := mat.shader.code
+		if zona == "cuero_sumicio":
+			codigo = codigo.replace("vec3 sin_sombra = col;", "col = COLOR.rgb * vec3(0.60,0.59,0.63);\n vec3 sin_sombra = col;")
+		elif pigmento:
+			# La capa trae pigmento por vértice, relieve y bordado modelados.
+			codigo = codigo.replace("vec3 sin_sombra = col;", "col = COLOR.rgb * mix(vec3(0.48,0.53,0.67),vec3(0.71,0.69,0.62),smoothstep(0.11,0.28,COLOR.g)) * (FRONT_FACING ? vec3(1.0) : vec3(0.58,0.43,0.56));\n vec3 sin_sombra = col;")
+		else:
+			codigo = codigo.replace("void fragment() {",BORDADO+"\nvoid fragment() {")
+			codigo = codigo.replace("vec3 sin_sombra = col;", "col = bordar(col,vec3(UV2,COLOR.b-0.5));\n vec3 sin_sombra = col;")
 		var parametros := {}
 		for u in mat.shader.get_shader_uniform_list():
 			var valor: Variant = mat.get_shader_parameter(u.name)
@@ -115,6 +103,7 @@ static func vestir(mi: MeshInstance3D, larga: bool) -> void:
 		mat.shader = MaterialPersonaje3D._shader_de(codigo)
 		for clave in parametros:
 			mat.set_shader_parameter(clave,parametros[clave])
-		mat.set_shader_parameter("patron_tela",6 if larga else ZONAS[zona])
+		if not pigmento:
+			mat.set_shader_parameter("patron_tela",ZONAS[zona])
 		mat.set_shader_parameter("matcap_intensidad",0.028)
 		mat.set_shader_parameter("tela_canesu",true)
