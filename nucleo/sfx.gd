@@ -579,6 +579,15 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 ## o un `Control` (`play` falla con ellos en `global_position`). `db` = INF usa el del catálogo; `tono` > 0 fija el pitch (si no, el `pitch` base del catálogo × la variación aleatoria).
 ## Misma veda (VEDA_MS) por nombre que `play`. Sigue sonando con el árbol en pausa (menús).
 static func play_ui(nombre: String, db: float = INF, tono: float = 0.0) -> void:
+	_reproducir_ui(nombre, db, tono, 0.0)
+
+
+## Ganancia exclusiva de los clics del menú. El libro y los avisos comparten ui_tick.
+static func clic_menu(nombre: String, db: float = INF) -> void:
+	_reproducir_ui(nombre, db, 0.0, 8.0)
+
+
+static func _reproducir_ui(nombre: String, db: float, tono: float, ganancia_db: float) -> void:
 	if not CATALOGO.has(nombre):
 		return
 	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
@@ -600,6 +609,7 @@ static func play_ui(nombre: String, db: float = INF, tono: float = 0.0) -> void:
 	var vol: float = db_de(nombre) if db == INF else db
 	if bool(cfg.get("validado", false)):
 		vol = minf(vol, db_de(nombre))      # un llamador antiguo no anula las bajadas aprobadas
+	vol += ganancia_db
 	var v: float = float(cfg["tono"])
 	var pitch: float = float(cfg.get("pitch", 1.0)) * (1.0 if v <= 0.0 else randf_range(1.0 - v, 1.0 + v))
 	if tono > 0.0:

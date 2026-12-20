@@ -82,7 +82,7 @@ var visor_brazal: TextureRect
 func _resumen(ver: bool) -> void:
 	if resumen == ver:
 		return
-	Sfx.play_ui("ui_cambiar" if ver else "ui_volver")
+	Sfx.clic_menu("ui_cambiar" if ver else "ui_volver")
 	resumen = ver
 	if ver:
 		desplegar(false)
@@ -98,7 +98,7 @@ func enfocar(valor: bool) -> void:
 	if detalle:
 		desplegar(false)
 		orientacion = 0.0
-	Sfx.play_ui("ui_cambiar" if valor else "ui_volver")
+	Sfx.clic_menu("ui_cambiar" if valor else "ui_volver")
 
 func _restablecer() -> void:
 	if detalle and is_instance_valid(visor):
@@ -294,7 +294,7 @@ func mover(d: int) -> void:
 		sel = otro
 		primera = clampi(primera,maxi(0,sel-MAX_FILAS+1),sel)
 		_vestir()
-		Sfx.play_ui("ui_tick", -23.0)
+		Sfx.clic_menu("ui_tick", -23.0)
 
 func ponerse() -> bool:
 	var ok: bool = menu.ponerse_atuendo(id_elegido())
@@ -308,7 +308,7 @@ func mostrar(i: int) -> void:
 		desplegar(false)
 	if i>=0 and not Estado.i().engarzada(i):
 		if consulta != i:
-			Sfx.play_ui("ui_tick")
+			Sfx.clic_menu("ui_tick")
 		consulta = i
 		return
 	consulta = -1
@@ -324,7 +324,7 @@ func mostrar(i: int) -> void:
 	if i>=0:
 		Joyas.sonar(i)
 	else:
-		Sfx.play_ui("ui_tick")
+		Sfx.clic_menu("ui_tick")
 
 func tecla(k: Key) -> bool:
 	if k == KEY_G or (k == KEY_ESCAPE and resumen):
@@ -389,7 +389,7 @@ var primera := 0
 # Solo suena la acción directa. Al equipar ya suena la hebilla.
 func alternar_vestuario() -> void:
 	desplegar(not desplegado)
-	Sfx.play_ui("ui_cambiar" if desplegado else "ui_volver")
+	Sfx.clic_menu("ui_cambiar" if desplegado else "ui_volver")
 
 
 func desplegar(valor: bool) -> void:

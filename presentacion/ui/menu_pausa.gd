@@ -99,7 +99,7 @@ class OpcionesHud extends Control:
 	func modificar(paso: int) -> void:
 		MenuPausa.hud[fila] = posmod(MenuPausa.hud[fila]+paso,MenuPausa.HUD_FILAS[fila].size()-1)
 		MenuPausa.guardar_ajustes()
-		Sfx.play_ui("ui_cambiar")
+		Sfx.clic_menu("ui_cambiar")
 		queue_redraw()
 
 	func _gui_input(ev: InputEvent) -> void:
@@ -115,16 +115,16 @@ class OpcionesHud extends Control:
 		match k:
 			KEY_DOWN, KEY_UP:
 				fila = posmod(fila + (1 if k == KEY_DOWN else -1), MenuPausa.HUD_FILAS.size())
-				Sfx.play_ui("ui_tick", -23.0)
+				Sfx.clic_menu("ui_tick", -23.0)
 			KEY_LEFT: modificar(-1)
 			KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: modificar(1)
 			KEY_R:
 				MenuPausa.hud.fill(0)
 				MenuPausa.guardar_ajustes()
-				Sfx.play_ui("ui_cambiar")
+				Sfx.clic_menu("ui_cambiar")
 			KEY_ESCAPE:
 				if get_parent().abierta:
-					Sfx.play_ui("ui_volver")
+					Sfx.clic_menu("ui_volver")
 				hide()
 				get_parent()._panel.show()
 		queue_redraw()
@@ -472,7 +472,7 @@ func _elegir(i: int, sonar: bool = true) -> void:
 		confirmando = ""
 		fila = i
 		if sonar and abierta:
-			Sfx.play_ui("ui_tick")
+			Sfx.clic_menu("ui_tick")
 	_refrescar()
 
 
@@ -501,7 +501,7 @@ func ajustar(dir: int) -> void:
 		Sfx.play_ui("no_puedes_ui")
 		return
 	s.value = nuevo
-	Sfx.play_ui("ui_tick")
+	Sfx.clic_menu("ui_tick")
 
 
 ## Enter / clic: Continuar cierra, el interruptor se invierte, Reiniciar y Salir piden confirmación (un segundo Enter confirma), el deslizador no se acciona («no puedes»).
@@ -528,7 +528,7 @@ func accion() -> void:
 			var id: String = String(d["id"])
 			if confirmando != id:
 				confirmando = id
-				Sfx.play_ui("ui_tick")
+				Sfx.clic_menu("ui_tick")
 				_refrescar()
 				return
 			Sfx.play_ui("ui_equipar")
@@ -593,14 +593,14 @@ func _escape() -> void:
 	if en_controles:
 		if capturando:
 			capturando = false
-			Sfx.play_ui("ui_tick")
+			Sfx.clic_menu("ui_tick")
 			_refrescar_controles()
 		else:
 			cerrar_controles()
 		return
 	if confirmando != "":
 		confirmando = ""
-		Sfx.play_ui("ui_tick")
+		Sfx.clic_menu("ui_tick")
 		_refrescar()
 	else:
 		cerrar()
@@ -684,7 +684,7 @@ func cerrar_controles() -> void:
 	if not en_controles:
 		return
 	_salir_de_controles()
-	Sfx.play_ui("ui_tick")
+	Sfx.clic_menu("ui_tick")
 	_refrescar()
 
 
@@ -713,7 +713,7 @@ func ctrl_elegir(i: int, sonar: bool = true) -> void:
 	if i != ctrl_fila:
 		ctrl_fila = i
 		if sonar and abierta:
-			Sfx.play_ui("ui_tick")
+			Sfx.clic_menu("ui_tick")
 	_refrescar_controles()
 
 
@@ -731,7 +731,7 @@ func ctrl_accion() -> void:
 			aviso_controles = "Pulsa la tecla o el botón del ratón nuevo para «%s» (Esc cancela)" % Controles.texto(id_c)
 		else:
 			aviso_controles = "Pulsa la tecla nueva para «%s» (Esc cancela)" % Controles.texto(id_c)
-		Sfx.play_ui("ui_tick")
+		Sfx.clic_menu("ui_tick")
 	elif ctrl_fila == n:
 		Controles.restaurar()
 		guardar_ajustes()
@@ -921,7 +921,7 @@ func cerrar_creditos() -> void:
 	if not en_creditos:
 		return
 	_salir_de_controles()
-	Sfx.play_ui("ui_tick")
+	Sfx.clic_menu("ui_tick")
 	_refrescar()
 
 
