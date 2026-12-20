@@ -60,24 +60,18 @@ const CINTA_ASOMA: float = 30.0                    ## lo que sobresale por encim
 const CUERPO_TAM: Vector2 = Vector2(764.0, 322.0)
 const COLUMNAS: int = 8                            ## 2/12 (tanda 2): el zurrón, 8 × 3 = Estado.CAPACIDAD_MAX (24)
 const FILAS: int = 3
-const TAM_HUECO: float = 39.0                     ## 2/12 (la bolsa en el libro): el zurrón cabe entero en la página izquierda
-const SEP_HUECO: float = 4.0
-const ANCHO_DETALLE: float = 358.0                 ## = toda la página derecha (CUERPO_TAM.x - LOMO_DER)
+const TAM_HUECO: float = 58.0
+const SEP_HUECO: float = 9.0
+const ANCHO_DETALLE: float = 405.0
 const ALTO_CHIPS: float = 30.0                     ## 2/12: la fila de filtros sobre la rejilla del zurrón
-## LA BOLSA (2/12, tanda 2 de la revisión de interfaz): la página de Inventario se reparte en tres sitios. Arriba el BOLSILLO DE POCIONES (las hebillas de
-## `Estado.bolsillo`: Q usa la equipada, R pasa a la siguiente), en medio el ZURRÓN (todo lo demás, con filtros y orden) y abajo el CORDEL de objetos
-## clave (`Objetos.cordel()`, con su silueta si aún no los tienes). Las medidas, en px dentro de la página.
-const BOLSILLO_POS: Vector2 = Vector2(0.0, 0.0)
-const BOLSILLO_TAM: Vector2 = Vector2(254.0, 78.0)
-const BOLSILLO_Y_HEBILLAS: float = 26.0            ## deja sitio al rótulo y a las hebillas doradas
-const TAM_HEBILLA: float = 46.0
-const SEP_HEBILLA: float = 10.0
-const ZURRON_Y: float = 84.0
-const CORDEL_Y: float = 262.0
-const TAM_CORDEL: float = 32.0
-const SEP_CORDEL: float = 9.0
-const MAX_CORDEL: int = 6
-const ANCHO_IZQ: float = 352.0                     ## la página izquierda (= LOMO_IZQ): bolsillo, zurrón y cordel
+const TAM_HEBILLA := 42.0
+const SEP_HEBILLA := 19.0
+const ZURRON_Y := 137.0
+const CORDEL_Y := 423.0
+const TAM_CORDEL := 40.0
+const SEP_CORDEL := 26.0
+const MAX_CORDEL := 6
+const ANCHO_IZQ := 540.0
 const ALPHA_VELO: float = 0.45
 const T_ABRIR_S: float = 0.22
 const T_CERRAR_S: float = 0.16
@@ -112,15 +106,19 @@ const PESTANAS: Array = [
 const FILTROS: Array = [
 	{"id": "todo", "nombre": "Todo", "cat": ""},
 	{"id": "componentes", "nombre": "Materiales", "cat": "componentes"},
-	{"id": "pociones", "nombre": "Frascos", "cat": "pociones"},
-	{"id": "clave", "nombre": "Otros", "cat": "clave"},
+	{"id": "pociones", "nombre": "Consumibles", "cat": "pociones"},
+	{"id": "clave", "nombre": "Ropa", "cat": "clave"},
 ]
 ## ORDEN DEL INVENTARIO (2/12): se cambia con R. «tipo» es el de siempre (`BolsaUI.ordenar`).
 const ORDENES: Array = [
 	{"id": "tipo", "nombre": "tipo"},
 	{"id": "nombre", "nombre": "nombre"},
 	{"id": "cantidad", "nombre": "cantidad"},
+	{"id": "recientes", "nombre": "recientes"},
 ]
+var _recientes: Array = []
+var _previas: Dictionary = {}
+var _cambio := ""
 
 ## GAMEFEEL M (31/10): sonidos y movimiento de la mochila. Todo lo afinable aquí; `Sensacion3D.ACTIVA = false` apaga los pops, deslizamientos y destellos pero NO los sonidos.
 static var DB_NO_PUEDES: float = -14.0          ## Enter sobre un material o un objeto clave
@@ -239,6 +237,9 @@ func _ready() -> void:
 
 ## Lo que ya llevas cuando se monta el menú (al cargar el nivel) no es «nuevo»; lo que llegue después, sí, aunque el menú aún no se haya abierto.
 func _tomar_vistos() -> void:
+	_previas = Estado.i().items.duplicate()
+	_recientes = _previas.keys()
+	_recientes.reverse()
 	for id in Estado.i().items.keys():
 		_vistos[String(id)] = true
 	_vistos_listos = true
@@ -273,13 +274,13 @@ func _construir_inventario() -> void:
 	_fondo_bolsa = fondo_bolsa
 	_bolsillo = Control.new()
 	_bolsillo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bolsillo.position = BOLSILLO_POS + Vector2(14.0, BOLSILLO_Y_HEBILLAS)
+	_bolsillo.position = Vector2(310,31)
 	_bolsillo.size = Vector2(float(Estado.HEBILLAS) * (TAM_HEBILLA + SEP_HEBILLA), TAM_HEBILLA)
 	_pag_inv.add_child(_bolsillo)
 	_rejilla = Control.new()
 	_rejilla.size = Vector2(float(COLUMNAS) * (TAM_HUECO + SEP_HUECO) - SEP_HUECO, float(FILAS) * (TAM_HUECO + SEP_HUECO) - SEP_HUECO)
 	_rejilla.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rejilla.position = Vector2(6.0, ZURRON_Y + ALTO_CHIPS + 6.0)
+	_rejilla.position = Vector2(6.0, ZURRON_Y + ALTO_CHIPS + 14.0)
 	_pag_inv.add_child(_rejilla)
 	# Encima de la rejilla del zurrón, los filtros (Todo · Materiales · Frascos · Otros) con cuántos hay de cada.
 	_chips = Chips.new()
@@ -289,35 +290,39 @@ func _construir_inventario() -> void:
 	_pag_inv.add_child(_chips)
 	_cordel = Control.new()
 	_cordel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cordel.position = Vector2(100.0, CORDEL_Y + 5.0)
-	_cordel.size = Vector2(ANCHO_IZQ - 100.0, TAM_CORDEL)
+	_cordel.position = Vector2(158, CORDEL_Y + 12)
+	_cordel.size = Vector2(ANCHO_IZQ - 158.0, TAM_CORDEL)
 	_pag_inv.add_child(_cordel)
 	# A la derecha del bolsillo: los huecos que usas y el orden del zurrón, y el oro (moneda + cifra).
 	_pie_huecos = BolsaUI._etiqueta(14)
 	_pie_huecos.add_theme_color_override("font_color", Morral.LUZ)
-	_pie_huecos.position = Vector2(BOLSILLO_TAM.x + 16.0, 34.0)
+	_pie_huecos.position = Vector2(395, 100)
+	_pie_huecos.size.x = 138
+	_pie_huecos.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pag_inv.add_child(_pie_huecos)
 	_savia = SaviaMenu.new()
 	_savia.name = "SaviaMenu"
-	_savia.position = Vector2(185, -61)
+	_savia.position = Vector2(146, 12)
+	_savia.scale = Vector2.ONE * 0.84
 	_pag_inv.add_child(_savia)
 	_tintero = TinteroMenu.new()                     # 24/11: el tintero de escriba, a la izquierda de la savia
 	_tintero.name = "TinteroMenu"
-	_tintero.position = Vector2(_savia.position.x - _tintero.size.x - 10.0, _savia.position.y)
+	_tintero.position = Vector2(0,12)
+	_tintero.scale = _savia.scale
 	_pag_inv.add_child(_tintero)
 	var moneda := BolsaUI.Moneda.new()
 	moneda.morral = true
-	moneda.position = Vector2(BOLSILLO_TAM.x + 16.0, 8.0)
+	moneda.position = Vector2(930,-71)
 	_pag_inv.add_child(moneda)
 	_oro = BolsaUI._etiqueta(20)
-	_oro.position = Vector2(BOLSILLO_TAM.x + 54.0, 5.0)
+	_oro.position = Vector2(969,-71)
 	_oro.add_theme_color_override("font_color", Morral.LUZ)
 	_oro.tooltip_text = "Oro"
 	_pag_inv.add_child(_oro)
 	_detalle = Detalle.new()
 	_detalle.menu = self
-	_detalle.position = Vector2(CUERPO_TAM.x - ANCHO_DETALLE, -33.0)
-	_detalle.size = Vector2(ANCHO_DETALLE, CUERPO_TAM.y + 24)
+	_detalle.position = Vector2(616,0)
+	_detalle.size = Vector2(ANCHO_DETALLE,466)
 	_pag_inv.add_child(_detalle)
 
 
@@ -484,6 +489,7 @@ func cuentas_filtro() -> Dictionary:
 
 ## F (o un clic en un filtro): cambia el filtro. `i` < 0 = el siguiente.
 func cambiar_filtro(i: int = -1) -> void:
+	_cancelar_cambio()
 	var n: int = FILTROS.size()
 	var nuevo: int = (filtro + 1) % n if i < 0 else clampi(i, 0, n - 1)
 	if nuevo == filtro:
@@ -528,8 +534,10 @@ func _pilas_filtradas() -> Array:
 			continue
 		if cat == "" or Objetos.categoria(String(id)) == cat:
 			items[id] = e.items[id]
-	var p: Array = BolsaUI.ordenar(items)
+	var p := BolsaUI.ordenar(items,true)
 	match orden_id():
+		"recientes":
+			p.sort_custom(func(a: Array,b: Array) -> bool: return _recientes.find(a[0]) < _recientes.find(b[0]))
 		"nombre":
 			p.sort_custom(func(a: Array, b: Array) -> bool:
 				var na: String = Objetos.nombre(String(a[0]))
@@ -636,6 +644,8 @@ static func usos_de(id: String) -> Array:
 static func tipo_texto(id: String) -> String:
 	var cal: String = MarcoCalidad.normalizar(BolsaUI.calidad_de(id))
 	var nombre_cal: String = String((Objetos.CALIDADES[cal] as Dictionary)["nombre"]).to_lower()
+	if Objetos.categoria_bd(id) == "ropa":
+		return "Ropa · " + nombre_cal
 	match Objetos.categoria(id):
 		"pociones":
 			return "Consumible" if cal == Objetos.CALIDAD_COMUN else "Consumible %s" % nombre_cal
@@ -657,7 +667,21 @@ static func color_tipo(cal: String) -> Color:
 func pista() -> String:
 	match pestana:
 		INDICE_INVENTARIO:
-			return TemaInterfaz.pie([["Q/E", "equipo"], ["↑↓←→", "elegir"], ["Enter", "equipar"], ["X", "sacar"], ["F", "filtrar"], ["R", "ordenar"], ["I / Esc", "cerrar"]])
+			var partes := [["↑↓←→", "Elegir"]]
+			var d := detalle()
+			if _cambio != "":
+				return TemaInterfaz.pie([["← →", "Elegir frasco"], ["Enter", "Sustituir"], ["Esc", "Cancelar"]])
+			if not d.is_empty():
+				if Atuendos.es_atuendo(d.id):
+					partes.append(["Enter", "Equipar"])
+				elif d.zona == "bolsillo":
+					if d.cantidad > 0:
+						partes.append(["Enter", "Usar ahora" if d.equipado else "Equipar"])
+					partes.append(["X", "Sacar"])
+				elif Objetos.es_consumible(d.id):
+					partes.append(["Enter", "Al bolsillo" if Estado.i().bolsillo.has("") else "Cambiar frasco"])
+			partes.append_array([["F", "Filtrar"], ["R", "Ordenar"], ["Esc", "Cerrar"]])
+			return TemaInterfaz.pie(partes)
 		INDICE_VESTUARIO:
 			return TemaInterfaz.pie([["Q/E", "página"], ["←→", "elegir"], ["Enter", "ponerse"], ["T", "glifos"], ["Esc", "cerrar"]])
 		INDICE_MISIONES:
@@ -802,6 +826,7 @@ func abrir(p_pestana: int = INDICE_INVENTARIO) -> void:
 func cerrar() -> void:
 	if not abierta:
 		return
+	_cambio = ""
 	var era_libro: bool = es_libro()
 	abierta = false
 	_pag_vest.hide()
@@ -826,6 +851,7 @@ func _libro_abierto() -> bool:
 
 
 func cambiar_pestana(i: int) -> void:
+	_cancelar_cambio()
 	var n: int = PESTANAS.size()
 	var antes: int = pestana
 	pestana = ((i % n) + n) % n
@@ -899,8 +925,8 @@ func _colocar() -> Vector2:
 	_marco.scale = Vector2(escala, escala)
 	# El inventario comparte el lienzo 1152 × 648 del equipo. El libro conserva su propia escala.
 	var factor := minf(vista.x / 1152.0, vista.y / 648.0) / maxf(escala, 0.001)
-	_pag_inv.scale = Vector2.ONE * 1.30 * factor
-	_pag_inv.position = Vector2(ANCHO, ALTO) * 0.5 - CUERPO_POS + Vector2(-496, -163) * factor
+	_pag_inv.scale = Vector2.ONE * factor
+	_pag_inv.position = Vector2(ANCHO, ALTO) * 0.5 - CUERPO_POS + Vector2(-518,-233) * factor
 	_marco.pivot_offset = Vector2.ZERO
 	var reposo: Vector2 = ((vista - Vector2(ANCHO, ALTO) * escala) * 0.5).round()
 	if abierta and (_tween == null or not _tween.is_running()):
@@ -955,6 +981,10 @@ func _ocultar() -> void:
 func _input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo or k.alt_pressed or k.ctrl_pressed or k.meta_pressed:
+		return
+	if abierta and _cambio != "" and k.is_action("pausa"):
+		get_viewport().set_input_as_handled()
+		_cancelar_cambio()
 		return
 	if abierta and pestana == INDICE_VESTUARIO and _pag_vest.tecla(k.keycode):
 		get_viewport().set_input_as_handled()
@@ -1051,7 +1081,7 @@ func mover(dir: Vector2) -> void:
 	var destino: int = _sel
 	var mejor: float = INF
 	for j in range(_de_pila.size()):
-		if j == _sel:
+		if j == _sel or (_cambio != "" and zona(j) != "bolsillo"):
 			continue
 		var h: Control = _de_pila[j]
 		var v: Vector2 = pos_en_pagina(h) + h.size * 0.5 - a
@@ -1079,6 +1109,12 @@ func accion() -> void:
 	if d.is_empty():
 		return
 	_aviso_bolsa = ""
+	if _cambio != "":
+		var pendiente := _cambio
+		_cambio = ""
+		if d.zona == "bolsillo" and Estado.i().cuenta(pendiente)>0:
+			al_bolsillo(pendiente,_hebillas.find(hueco(_sel)))
+		return
 	if Objetos.es_consumible(String(d["id"])) and String(d["zona"]) == "zurron":
 		# 2/12 (tanda 2): un consumible del zurrón va al bolsillo (a la primera hebilla libre) y se equipa. Con el bolsillo lleno, «no puedes».
 		al_bolsillo(String(d["id"]))
@@ -1114,18 +1150,30 @@ func accion() -> void:
 
 ## 2/12 (tanda 2): mete el consumible `id` en la primera hebilla libre del bolsillo y lo equipa (Q lo usará). false (con «no puedes», el hueco tiembla y el detalle
 ## dice por qué) si el bolsillo está lleno o no es un consumible.
-func al_bolsillo(id: String) -> bool:
-	var e: Estado = Estado.i()
-	if not Objetos.es_consumible(id) or (not e.en_bolsillo(id) and not e.bolsillo.has("")):
-		_aviso_bolsa = "El bolsillo está lleno: saca uno con [X]" if Objetos.es_consumible(id) else ""
-		Sfx.play_ui("no_puedes_ui", DB_NO_PUEDES)
-		var hm: BolsaUI.Hueco = hueco(_sel)
-		if hm != null:
-			hm.temblar()
-		if _detalle != null:
-			_detalle.mostrar(detalle())
+func _cancelar_cambio() -> void:
+	if _cambio == "":
+		return
+	var antes := _cambio
+	_cambio = ""
+	_aviso_bolsa = ""
+	for i in _pilas.size():
+		if _pilas[i][0] == antes:
+			_elegir(i,false)
+			return
+	_refrescar(false)
+
+
+func al_bolsillo(id: String, destino := -1) -> bool:
+	var e := Estado.i()
+	if not Objetos.es_consumible(id) or e.cuenta(id) <= 0:
 		return false
-	e.poner_en_bolsillo(id)                         # (emite Estado.cambiado: el refresco lo pasa a su hebilla y la elección lo sigue)
+	if not e.poner_en_bolsillo(id,destino):
+		Sfx.play_ui("no_puedes_ui", DB_NO_PUEDES)
+		_cambio = id
+		_elegir(0,false)
+		_aviso_bolsa = "Bolsillo lleno · Elige qué frasco sustituir"
+		_detalle.mostrar(detalle())
+		return false
 	_consumibles.equipar(id)
 	Sfx.play_ui("ui_equipar")
 	for k in range(_pilas.size()):
@@ -1142,6 +1190,8 @@ func al_bolsillo(id: String) -> bool:
 ## 2/12 (tanda 2): X (o Supr) saca del bolsillo el consumible elegido: su hebilla queda libre y él vuelve al zurrón (sigue en la mochila). Si era el equipado,
 ## Q pasa al siguiente del bolsillo. Fuera del bolsillo, «no puedes».
 func sacar_del_bolsillo() -> bool:
+	_cambio = ""
+	_aviso_bolsa = ""
 	var d: Dictionary = detalle()
 	if d.is_empty() or String(d["zona"]) != "bolsillo":
 		Sfx.play_ui("no_puedes_ui", DB_NO_PUEDES)
@@ -1163,6 +1213,12 @@ func sacar_del_bolsillo() -> bool:
 ## --- Inventario ---
 
 func _al_cambiar_mochila() -> void:
+	var actuales := Estado.i().items
+	for id in actuales:
+		if int(actuales[id]) > int(_previas.get(id, 0)):
+			_recientes.erase(id)
+			_recientes.push_front(id)
+	_previas = actuales.duplicate()
 	if abierta:
 		_refrescar()
 
@@ -1174,7 +1230,8 @@ func _refrescar(animar: bool = true) -> void:
 		return
 	var e: Estado = Estado.i()
 	_poner_oro(e.oro, animar)
-	_pie_huecos.text = "%d/%d huecos\norden: %s" % [e.huecos_usados(), e.capacidad, String((ORDENES[orden] as Dictionary)["nombre"])]
+	var libres := e.capacidad - e.huecos_usados()
+	_pie_huecos.text = "%d / %d  ·  %s" % [e.huecos_usados(), e.capacidad, "Llena" if libres<=0 else ("%d libre" % libres if libres==1 else "%d libres" % libres)]
 	if not _vistos_listos:
 		_tomar_vistos()
 	if _savia != null:
@@ -1203,7 +1260,7 @@ func _refrescar(animar: bool = true) -> void:
 	for i in range(_huecos.size()):
 		var h: BolsaUI.Hueco = _huecos[i]
 		h.bloqueado = i >= visibles
-		h.visible = not h.bloqueado
+		h.visible = not h.bloqueado if filtro == 0 else i < del_zurron.size()
 		if i < del_zurron.size() and not h.bloqueado:
 			h.id = String(del_zurron[i][0])
 			h.cantidad = int(del_zurron[i][1])
@@ -1351,6 +1408,8 @@ func _clic(i: int) -> void:
 
 ## Elige el hueco `i` (flechas, ratón o refresco). `sonar` = false cuando lo hace el refresco: el tic es solo para cuando el jugador cambia de hueco (M2).
 func _elegir(i: int, sonar: bool = true) -> void:
+	if _cambio != "" and zona(i) != "bolsillo":
+		return
 	if i >= _pilas.size():
 		i = _sel
 	var cambia: bool = i != _sel
@@ -1371,6 +1430,9 @@ func _elegir(i: int, sonar: bool = true) -> void:
 		_marcar_visto(_sel)
 	if _detalle != null:
 		_detalle.mostrar(detalle())
+	if _marco_mochila != null:
+		_marco_mochila.queue_redraw()
+
 
 
 ## 2/12: elegir un objeto a propósito (flechas, ratón) le quita el punto de «nuevo», a él y a sus otras pilas.
@@ -1425,6 +1487,7 @@ class Anillo extends Control:
 		aro.shadow_size = 6
 		aro.shadow_color = Color("cca67942")
 		aro.draw(get_canvas_item(),r)
+		BolsaUI._caja(Color.TRANSPARENT,Color("b89c6d"),1,8).draw(get_canvas_item(),r.grow(3))
 
 
 class PaginaBestiario extends Control:
@@ -1490,20 +1553,32 @@ class FondoBolsa extends Control:
 
 	func _draw() -> void:
 		var f: Font = TemaInterfaz.fuente()
-		draw_texture_rect_region(Morral.ATLAS,Rect2(-32,-76,418,399),Morral.BOLSILLO)
-		draw_line(Vector2(2,-4),Vector2(350,-4),BolsaUI.COSTURA,1)
-		draw_string(f,Vector2(13,15),"Bolsillo",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Morral.LUZ)
-		draw_string(f,Vector2(94,15),"Q usa · R cambia",HORIZONTAL_ALIGNMENT_LEFT,-1,12,BolsaUI.COSTURA)
-		BolsaUI._caja(Color("684a38d9"),Color("977554"),1,7).draw(get_canvas_item(),Rect2(0,39,249,28))
-		draw_line(Vector2(4,82),Vector2(348,82),BolsaUI.COSTURA,1)
-		# La costura delimita el zurrón incluso cuando aún no se han ampliado las filas.
-		var zona := Rect2(-7,85,366,172)
-		BolsaUI._caja(Color("182b2a70"),Color("77674c"),2,10).draw(get_canvas_item(),zona)
-		BolsaUI.discontinuo(self,BolsaUI.camino(zona.grow(-4),7),Color("af905894"),1,4,3)
+		draw_texture_rect_region(Morral.ATLAS,Rect2(-34,-30,603,531),Morral.BOLSILLO)
+		var e := Estado.i()
+		var reservas := MenuPestanas.huecos_bolsillo(e)
+		for y in [84,416]:
+			draw_line(Vector2(4,y),Vector2(532,y),Color("81917a"),1)
+		draw_line(Vector2(295,11),Vector2(295,69),Color("81917a"))
+		draw_string(f,Vector2(313,20),"Bolsillo",0,-1,15,Color("efd4a0"))
+		draw_string(f,Vector2(404,20),"Q Usar   R Cambiar",2,130,13,Morral.LUZ)
+		draw_string(f,Vector2(5,116),"Zurrón",0,-1,22,Morral.LUZ)
+		draw_string(f,Vector2(106,115),"%d en el zurrón   +   %d en el bolsillo" % [e.huecos_usados()-reservas,reservas],0,280,15,Color("c0d0bc"))
+		BolsaUI._caja(Color("405949"),Morral.ORO,1,7).draw(get_canvas_item(),Rect2(395,94,138,29))
+		if menu.filtro != 0:
+			var n := int(menu.cuentas_filtro()[menu.filtro_id()])
+			draw_string(f,Vector2(5,406),"Sin coincidencias" if n==0 else "Resultados del filtro   ·   %d" % n,1,525,15,Morral.LUZ)
+		elif reservas>0:
+			for i in range(maxi(0,e.capacidad-reservas),mini(e.capacidad,menu._huecos.size())):
+				var h: Control = menu._huecos[i]
+				var p := MenuPestanas.pos_en_pagina(h) + h.size/2
+				BolsaUI._caja(Color("263b3288"),Color("485d50"),1,7).draw(get_canvas_item(),Rect2(p-h.size/2,h.size))
+				for dx in [-4,3]:
+					draw_line(p+Vector2(dx-8,8),p+Vector2(dx+8,-8),Color("74836d"),1.5,true)
+			draw_string(f,Vector2(5,406),"//   Reservado por el bolsillo",2,525,14,Color("c0d0bc"))
 		# Cordel
 		var y0: float = MenuPestanas.CORDEL_Y
-		draw_string(f, Vector2(2.0, y0 + 20.0), "Objetos clave", HORIZONTAL_ALIGNMENT_LEFT, 104.0, 13, Morral.LUZ)
-		var x0: float = 100.0
+		draw_string(f,Vector2(5,y0+37),"Objetos clave",0,145,18,Morral.LUZ)
+		var x0 := 138.0
 		var x1: float = size.x - 4.0
 		var cuerda := PackedVector2Array()
 		for k in range(17):
@@ -1522,12 +1597,6 @@ class FondoBolsa extends Control:
 			draw_line(Vector2(cx, yc), Vector2(cx, MenuPestanas.pos_en_pagina(hn).y), BolsaUI.CUERO, 1.5, true)
 			draw_circle(Vector2(cx, yc), 3, Morral.ORO, false, 1.6, true)
 		# Una hebilla dorada encima de cada hueco del bolsillo.
-		for h in menu._hebillas:
-			var hb: Control = h
-			var p: Vector2 = MenuPestanas.pos_en_pagina(hb)
-			var r := Rect2(Vector2(p.x + hb.size.x * 0.5 - 9.0, p.y - 6.0), Vector2(18.0, 9.0))
-			draw_rect(r, BolsaUI.HEBILLA, false, 2.0)
-			draw_line(Vector2(r.position.x + 9.0, r.position.y), Vector2(r.position.x + 9.0, r.end.y), BolsaUI.CUERO_SOMBRA, 1.5)
 
 
 ## El marco del menú: cuero con costura, interior de pergamino, y el título de la pestaña.
@@ -1599,8 +1668,8 @@ class Cintas extends Control:
 
 ## El panel de detalle del Inventario: icono grande con marco, nombre, tipo y calidad, descripción y «Usos conocidos».
 class Detalle extends Control:
-	const LADO_ICONO_PX: float = 72.0                ## 2/12 (tanda 2): el panel es más estrecho (302 px); todo sube un poco para que quepan los usos
-	const Y_LINEA_MIN: float = 182.0
+	const LADO_ICONO_PX: float = 118.0                ## 2/12 (tanda 2): el panel es más estrecho (302 px); todo sube un poco para que quepan los usos
+	const Y_LINEA_MIN: float = 296.0
 	var menu: MenuPestanas
 	var _icono: Control
 	var _nombre: Label
@@ -1619,17 +1688,18 @@ class Detalle extends Control:
 		var ancho: float = size.x - 36.0
 		_icono = IconoGrande.new()
 		_icono.size = Vector2(LADO_ICONO_PX, LADO_ICONO_PX)
-		_icono.position = Vector2((size.x - LADO_ICONO_PX) * 0.5, 10.0)
+		_icono.position = Vector2((size.x - LADO_ICONO_PX) * 0.5, 40.0)
 		add_child(_icono)
-		_nombre = _texto(ancho, 22, 86.0)
+		_nombre = _texto(ancho, 26, 155.0)
 		_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_tipo = _texto(ancho, 13, 114.0)
+		_tipo = _texto(ancho, 15, 16.0)
 		_tipo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_desc = _texto(ancho, 14, 138.0)
+		_desc = _texto(ancho, 17, 213.0)
+		_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_titulo_usos = _texto(ancho, 14, 190.0)
 		_titulo_usos.text = "Usos conocidos"
-		_usos = _texto(ancho, 13, 212.0)
+		_usos = _texto(ancho, 15, 330.0)
 		_usos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_pista = _texto(ancho, 13, size.y - 26.0)
 		_pista.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1657,6 +1727,7 @@ class Detalle extends Control:
 		queue_redraw()
 		if not hay:
 			_id_mostrado = ""
+			_vacio.text = "Sin coincidencias para este filtro." if menu.filtro else "Tu mochila está vacía."
 			return
 		if String(d["id"]) != _id_mostrado:
 			_id_mostrado = String(d["id"])
@@ -1670,10 +1741,19 @@ class Detalle extends Control:
 		_icono.set("id", String(d["id"]))
 		_icono.set("calidad", String(d["calidad"]))
 		_icono.queue_redraw()
-		_nombre.text = String(d["nombre"])
+		_nombre.text = String(d.nombre)
+		var px := 26
+		while px>14 and _nombre.get_theme_font("font").get_string_size(_nombre.text,0,-1,px).x>size.x-40:
+			px -= 1
+		_nombre.add_theme_font_size_override("font_size",px)
 		_tipo.text = String(d["tipo"]) + ("  ·  Equipado" if bool(d["equipado"]) else "")
 		_tipo.add_theme_color_override("font_color", MenuPestanas.color_tipo(String(d["calidad"])))
 		_desc.text = String(d["desc"])
+		var cuerpo := 17
+		_desc.add_theme_font_size_override("font_size",cuerpo)
+		while cuerpo>13 and _desc.get_minimum_size().y>91:
+			cuerpo -= 1
+			_desc.add_theme_font_size_override("font_size",cuerpo)
 		_desc.size.y = 24.0
 		# B4: las descripciones nuevas son de 1-2 frases y ocupan más de una línea: «Usos conocidos» y su línea bajan lo que haga falta.
 		var alto_desc: float = maxf(_desc.get_minimum_size().y, 24.0)
@@ -1681,6 +1761,9 @@ class Detalle extends Control:
 		_titulo_usos.position.y = _y_linea + 6.0
 		_usos.position.y = _y_linea + 27.0
 		var usos: Array = d["usos"]
+		_titulo_usos.text = "Pasiva del atuendo" if Atuendos.es_atuendo(d.id) else "Usos conocidos"
+		_titulo_usos.visible = not usos.is_empty()
+		_usos.visible = not usos.is_empty()
 		if usos.is_empty():
 			_usos.text = "Aún no se le conoce ningún uso."
 			_usos.add_theme_color_override("font_color", MenuPestanas.TINTA_SUAVE)
@@ -1692,24 +1775,38 @@ class Detalle extends Control:
 			_usos.add_theme_color_override("font_color", MenuPestanas.TINTA)
 		_usos.size.y = 24.0
 		var partes: PackedStringArray = []
-		if String(d.get("aviso", "")) != "":
+		if menu._cambio != "":
+			partes.append("Sustituir por " + Objetos.nombre(menu._cambio) + "   ·   Esc cancelar")
+		elif String(d.get("aviso", "")) != "":
 			partes.append(String(d["aviso"]))                 # 2/12: por qué no se pudo («El bolsillo está lleno…»)
 		elif Objetos.es_consumible(String(d["id"])):
 			match String(d.get("zona", "")):
 				"zurron":
-					partes.append("[Enter] al bolsillo (Q y R)")
+					partes.append("[Enter] Al bolsillo" if Estado.i().bolsillo.has("") else "Bolsillo lleno · [Enter] Cambiar frasco")
 				_:
 					partes.append("Q lo usa  ·  [Enter] usar ahora" if bool(d["equipado"]) else "[Enter] equipar  ·  [X] sacar")
 		elif String(d.get("zona", "")) == "cordel":
 			partes.append("Objeto clave: no ocupa hueco")
+		elif d.zona == "zurron":
+			partes.append("%d en el zurrón" % d.cantidad)
 		if int(d.get("en_cofre", 0)) > 0:
 			partes.append("En el cofre mágico: %d más" % int(d["en_cofre"]))          # 2/12: la síntesis también tira del cofre
 		_pista.text = "\n".join(partes)
+		var disponible := size.y-34.0-18.0*maxi(partes.size()-1,0)-_usos.position.y
+		var tam_uso := 15
+		_usos.add_theme_font_size_override("font_size",tam_uso)
+		while tam_uso>12 and _usos.get_minimum_size().y>disponible:
+			tam_uso -= 1
+			_usos.add_theme_font_size_override("font_size",tam_uso)
 		_pista.position.y = size.y - 26.0 - 18.0 * float(partes.size() - 1) if not partes.is_empty() else size.y - 26.0
 
 	func _draw() -> void:
-		draw_texture_rect_region(Morral.ATLAS,Rect2(-8,-43,382,399),Morral.FICHA)
+		draw_texture_rect_region(Morral.ATLAS,Rect2(-23,-30,453,531),Morral.FICHA)
 		if _icono != null and _icono.visible:
+			for lado in [-1,1]:
+				draw_line(Vector2(size.x/2+lado*12,198),Vector2(size.x/2+lado*100,198),Morral.ORO,1,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(size.x/2,193),Vector2(size.x/2+6,198),Vector2(size.x/2,203),Vector2(size.x/2-6,198)]),Morral.ORO)
+		if _usos!=null and _usos.visible:
 			draw_line(Vector2(24.0, _y_linea), Vector2(size.x - 24.0, _y_linea), Color(BolsaUI.LINEA, 0.55), 1.5)
 
 
@@ -1892,7 +1989,6 @@ class IconoGrande extends Control:
 			return
 		var r := Rect2(Vector2.ZERO, size)
 		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0.0, -2.0), size.x, true)
-		MarcoCalidad.dibujar(self, r, calidad)
 
 
 ## LOS FILTROS DEL INVENTARIO (2/12): una píldora por filtro con cuántos objetos distintos hay; la elegida en tinta. Un clic elige; F pasa a la siguiente.
@@ -1906,13 +2002,12 @@ class Chips extends Control:
 
 	func _rects() -> Array:
 		var f: Font = TemaInterfaz.fuente()
-		var cuentas: Dictionary = menu.cuentas_filtro() if menu != null else {}
 		var x: float = 0.0
 		var r: Array = []
 		for i in MenuPestanas.FILTROS.size():
 			var d: Dictionary = MenuPestanas.FILTROS[i]
-			var texto: String = String(d["nombre"]) + ("  %d" % int(cuentas.get(String(d["id"]), 0)) if i > 0 else "")
-			var ancho: float = f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 22.0
+			var texto := String(d.nombre)
+			var ancho := f.get_string_size(texto, 0, -1, 15).x + 25
 			r.append({"rect": Rect2(Vector2(x, 0.0), Vector2(ancho, ALTO_PX)), "texto": texto})
 			x += ancho + SEP_PX
 		return r
@@ -1925,13 +2020,16 @@ class Chips extends Control:
 		for i in rs.size():
 			var rr: Rect2 = rs[i]["rect"]
 			var on: bool = i == menu.filtro
-			BolsaUI._caja(Color("71523d") if on else Color("e9dbbd"), Morral.ORO, 1, 5).draw(get_canvas_item(), rr)
-			draw_string(f, Vector2(rr.position.x, rr.position.y + 17.0), String(rs[i]["texto"]), HORIZONTAL_ALIGNMENT_CENTER, rr.size.x, 13,
-				BolsaUI.PERGAMINO_CLARO if on else MenuPestanas.TINTA)
+			BolsaUI._caja(Color("efd4a0") if on else Color("2b443b"),Morral.ORO if on else Color("698176"),1,6).draw(get_canvas_item(),rr)
+			draw_string(f,Vector2(rr.position.x,18),rs[i].texto,1,rr.size.x,15,MenuPestanas.TINTA if on else Morral.LUZ)
+		draw_string(f,Vector2(375,18),"R · "+menu.orden_id().capitalize()+" ↓",2,150,15,Color("efd4a0"))
 
 	func _gui_input(ev: InputEvent) -> void:
 		var mb := ev as InputEventMouseButton
 		if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT or menu == null:
+			return
+		if mb.position.x >= 375:
+			menu.cambiar_orden()
 			return
 		var rs: Array = _rects()
 		for i in rs.size():

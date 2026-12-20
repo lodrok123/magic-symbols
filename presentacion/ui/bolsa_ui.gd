@@ -196,7 +196,7 @@ static func silueta() -> PackedVector2Array:
 
 ## Las pilas de la mochila en el orden de la bolsa: por categoría (componentes, pociones, clave) y dentro de cada una por nombre.
 ## Una pila nunca pasa de PILA_MAX: 12 pociones son [9, 3]. Devuelve [[id, cantidad], ...].
-static func ordenar(items: Dictionary) -> Array:
+static func ordenar(items: Dictionary, por_objeto := false) -> Array:
 	var ids: Array = items.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool:
 		var ca: int = Objetos.CATEGORIAS.find(Objetos.categoria(String(a)))
@@ -209,9 +209,10 @@ static func ordenar(items: Dictionary) -> Array:
 	var pilas: Array = []
 	for id in ids:
 		var n: int = int(items[id])
+		var limite := Objetos.pila(id) if por_objeto else Estado.PILA_MAX
 		while n > 0:
-			pilas.append([String(id), mini(n, Estado.PILA_MAX)])
-			n -= Estado.PILA_MAX
+			pilas.append([String(id), mini(n, limite)])
+			n -= limite
 	return pilas
 
 
@@ -326,8 +327,12 @@ class Hueco extends Control:
 		var estado: String = "bloqueado" if bloqueado else ("vacio" if silueta else ("encima" if _encima else ("lleno" if id != "" else "vacio")))
 		var arte: Texture2D = BolsaUI.tex("mochila_hueco" if estado == "lleno" else "mochila_hueco_" + estado)
 		if morral:
-			var borde := Color("f2d89e") if _encima else Color("9a896b")
-			BolsaUI._caja(Color("172b29c9"),borde if id != "" else Color.TRANSPARENT,1,6).draw(get_canvas_item(),r)
+			var borde := Color("efd4a0") if _encima or elegido else Color("74836d")
+			if calidad == Objetos.CALIDAD_EPICO:
+				borde = Color("a69abb")
+			elif calidad == Objetos.CALIDAD_LEGENDARIO:
+				borde = Color("d3a366")
+			BolsaUI._caja(Color("506454") if elegido else Color("162d28cc"),borde if id!="" else Color.TRANSPARENT,1,7).draw(get_canvas_item(),r)
 			if id == "" and not bloqueado:
 				BolsaUI.discontinuo(self,BolsaUI.camino(r.grow(-1),5),borde,1,4,3)
 		elif arte != null:
@@ -351,7 +356,12 @@ class Hueco extends Control:
 			BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -1), size.x * 0.9, morral)
 			return
 		# El marco de la calidad del objeto, encima del hueco (común sobrio, épico morado, legendario dorado con destello).
-		MarcoCalidad.dibujar(self, r, calidad)
+		if not morral:
+			MarcoCalidad.dibujar(self,r,calidad)
+		elif MarcoCalidad.anima(calidad):
+			var p := Vector2(7,7)
+			var col := Color("c9b5db") if calidad == Objetos.CALIDAD_EPICO else Color("eab864")
+			draw_colored_polygon(PackedVector2Array([p+Vector2.UP*6,p+Vector2.RIGHT*6,p+Vector2.DOWN*6,p+Vector2.LEFT*6]),col)
 		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -2), size.x, morral)
 		if cura:
 			BolsaUI.corazon(self, Vector2(size.x * 0.2, size.y * 0.2), size.x * 0.11)
@@ -362,7 +372,12 @@ class Hueco extends Control:
 			aureola.draw(get_canvas_item(), r)
 		if elegido and not sin_aro:
 			draw_polyline(BolsaUI.camino(r.grow(-0.5), clampf(size.x * 0.14, 5.0, 10.0)), BolsaUI.COLOR_ELEGIDO, 3.0, true)
-		if cantidad >= 1:
+		if morral and cantidad>1:
+			var txt := str(cantidad)
+			var ancho := 12+txt.length()*8
+			BolsaUI._caja(Color("142924"),Color("899982"),1,9).draw(get_canvas_item(),Rect2(size.x-ancho+2,size.y-17,ancho,19))
+			draw_string(TemaInterfaz.fuente(),Vector2(size.x-ancho+2,size.y-3),txt,1,ancho,13,Color("f5ebd6"))
+		elif not morral and cantidad>=1:
 			var f: Font = TemaInterfaz.fuente()
 			var cuerpo: int = maxi(13, int(size.x * 0.3))
 			var pos := Vector2(0.0, size.y - 6.0)
@@ -374,7 +389,12 @@ class Hueco extends Control:
 			var pn := Vector2(size.x * 0.18, size.y * 0.8)
 			draw_circle(pn, maxf(4.0, size.x * 0.08), BolsaUI.COLOR_NUEVO)
 			draw_arc(pn, maxf(4.0, size.x * 0.08), 0.0, TAU, 16, BolsaUI.PERGAMINO, 1.5, true)
-		if marca != "":
+		if morral and marca!="":
+			var p := Vector2(size.x-4,4)
+			draw_circle(p,10,Color("506454"))
+			draw_circle(p,10,BolsaUI.PERGAMINO,false,1,true)
+			draw_polyline(PackedVector2Array([p+Vector2(-5,0),p+Vector2(-1,4),p+Vector2(6,-4)]),BolsaUI.PERGAMINO,2,true)
+		elif marca != "":
 			var fm: Font = TemaInterfaz.fuente()
 			var rm := Rect2(Vector2(size.x - 19.0, -5.0), Vector2(20.0, 16.0))
 			BolsaUI._caja(BolsaUI.CUERO, BolsaUI.CUERO_SOMBRA, 1, 5).draw(get_canvas_item(), rm)

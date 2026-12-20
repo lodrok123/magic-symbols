@@ -52,8 +52,8 @@ func _probar() -> void:
 	m.abrir()
 	await process_frame
 	_ok("1 en la bolsa no hay cintas del libro: está el marco oscuro con Bolsa | Equipo", not m._barra.visible and m._marco_mochila.visible)
-	_ok("1 la bolsa no cruza el lomo: el zurrón en la página izquierda y el detalle en la derecha",
-		m._rejilla.position.x + m._rejilla.size.x <= MenuPestanas.LOMO_IZQ and m._detalle.position.x >= MenuPestanas.LOMO_DER and m._cordel.position.x + m._cordel.size.x <= MenuPestanas.LOMO_IZQ + 0.5,
+	_ok("1 la rejilla y el cordel dejan libre el pergamino",
+		m._rejilla.position.x+m._rejilla.size.x<=m._detalle.position.x and m._cordel.position.x+m._cordel.size.x<=m._detalle.position.x,
 		"zurrón hasta %.0f · detalle desde %.0f" % [m._rejilla.position.x + m._rejilla.size.x, m._detalle.position.x])
 
 	# 2 · Q/E

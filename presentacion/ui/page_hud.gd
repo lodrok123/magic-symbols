@@ -89,11 +89,22 @@ func _ready() -> void:
 	_pestana.shadow_size = 3
 	_pestana_activa = _pestana.duplicate() as StyleBoxFlat
 	_pestana_activa.set_border_width_all(2)
+	_pestana.bg_color = Color("203831df")
+	_pestana.border_color = Color("869779")
+	_pestana_activa.bg_color = Color("f5ebd6")
 
+
+var _bloqueando := false
+var _combate := false
 
 func _process(_delta: float) -> void:
 	var dialogo := get_tree().get_first_node_in_group("dialogo_pergamino") as Control
 	modulate.a = 0.4 if dialogo != null and dialogo.is_visible_in_tree() else 1.0
+	var hud := get_tree().get_first_node_in_group("hud_eow") as HudEoW
+	_bloqueando = hud != null and hud.en_guardia
+	_combate = hud != null and hud.en_combate()
+	if _bloqueando:
+		modulate.a *= 0.45
 	queue_redraw()
 
 
@@ -161,7 +172,8 @@ func _draw() -> void:
 				var k: float = clampf(queda / _destello_dur, 0.0, 1.0)
 				draw_circle(centro, radio * (1.0 + 0.6 * (1.0 - k)), Color(1.0, 0.97, 0.85, 0.55 * k))
 				draw_arc(centro, radio * (1.2 + 0.8 * (1.0 - k)), 0.0, TAU, 32, Color(1.0, 0.97, 0.85, k), 3.0, true)
-		_texto(centro + Vector2(0.0, 28.0), Controles.texto_teclas("pagina_%d" % (i + 1)), TemaInterfaz.TINTA_PERGAMINO, 42.0)
+		if not _bloqueando:
+			_texto(centro + Vector2(0,28),Controles.texto_teclas("pagina_%d" % (i+1)),TemaInterfaz.TINTA_PERGAMINO if activa else TINTA,42)
 
 	# H16: el nombre de la página activa, encima de las pestañas.
 	_dibujar_nombre(caster, Vector2(size.x * 0.5, y - ALTO_NOMBRE))
@@ -176,7 +188,8 @@ func _draw() -> void:
 		draw_circle(c, RADIO * 0.7, Color(0.62, 0.78, 0.95, 0.9 if listo <= 0.0 else 0.35))
 		if listo > 0.0:
 			draw_arc(c, RADIO * 0.35, -PI * 0.5, -PI * 0.5 + TAU * listo, 24, VELO, RADIO * 0.7, true)
-		_texto(c + Vector2(0.0, 22.0 + RADIO * 0.5), Controles.texto_teclas("voltereta"), TINTA)
+		if not _bloqueando:
+			_texto(c+Vector2(0,28),Controles.texto_teclas("voltereta"),TINTA)
 
 
 func _dibujar_nombre(caster: Node, pos: Vector2) -> void:
@@ -192,7 +205,10 @@ func _dibujar_nombre(caster: Node, pos: Vector2) -> void:
 		ultimo_tam_nombre = 0
 		return
 	var tam: int = tam_nombre(float(Time.get_ticks_msec() - _nombre_desde_ms) / 1000.0)
+	tam += int(MenuPausa.hud[5])*3
 	ultimo_tam_nombre = tam
+	if _bloqueando or (MenuPausa.hud[2]==0 and not _combate and Time.get_ticks_msec()-_nombre_desde_ms>1800):
+		return
 	# Con contorno oscuro: se lee sobre la hierba, la nieve o el agua.
 	var fuente: Font = TemaInterfaz.fuente()
 	var ancho: float = fuente.get_string_size(nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
