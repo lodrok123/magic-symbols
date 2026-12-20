@@ -324,6 +324,10 @@ func _al_encender() -> void:
 func _tick() -> void:
 	if _hechizo == null:
 		_hechizo = construir_hechizo({"linea_x": clampi(alcance - 2, 1, 4)})
+		# 20/12 (decisión de Pablo: la trampa mantiene `alcance=`, 3-6): desde el 18/12 el haz de la jugadora mide siempre 4 casillas, así que el chorro pide su
+		# largo propio con `haz_alcance_fijo` (el mismo campo que usa el haz sostenido) y no pasa por la regla del haz de la jugadora. Va igual que `largo_chorro_u()`.
+		if _hechizo != null:
+			_hechizo.haz_alcance_fijo = float(clampi(alcance, ALCANCE_MIN, ALCANCE_MAX))
 	# 25/11 (Pablo: «que coincida el apagar el haz con que el fuego para»): cada haz se ve HAZ_DURA_S (0,9 s) y se relanza cada TICK_S (0,8 s), así que el
 	# último seguía ardiendo hasta 0,9 s después de que la cabeza callara. Ahora el haz que no cabe entero en lo que queda de fuego se ACORTA para acabar
 	# justo con él (su `permanencia` negativa recorta la vida del dibujo), y si queda menos de ULTIMO_HAZ_MIN_S ya no se lanza otro.
