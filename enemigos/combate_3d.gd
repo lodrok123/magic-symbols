@@ -473,6 +473,7 @@ var _t_atasco: float = 0.0              ## 21/11: s seguidos avanzando casi nada
 var _forzar_ruta: float = 0.0           ## 21/11: s que le quedan siguiendo la ruta por casillas tras atascarse
 var costra: float = 0.0                 ## 21/11 (triángulo de la demo): s que le quedan con costra de tierra cocida; tierra o golpe F encima = ROTO (ver COSTRA_S)
 var _mareo: MeshInstance3D
+var _velo_ojos: MeshInstance3D
 var _aturdido_por_rayo := false
 var stun_timer: float = 0.0
 var interrupcion: float = 0.0
@@ -1555,7 +1556,6 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		texto("Empapado: muy lento", Color(0.55, 0.7, 0.85), 0.55)
 	if float(dec["cegado"]) > 0.0:
 		cegado = maxf(cegado, float(dec["cegado"]))
-		texto("Ciego", Color(0.8, 0.85, 0.9), 0.55)
 	if float(dec["enraizado"]) > enraizado:
 		texto_grande("¡Enraizado!", COLOR_ENRAIZADO)
 	elif bool(dec["raices_quemadas"]):
@@ -1567,17 +1567,19 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		interrupcion = float(dec["interrumpe"])
 		_carga = 0.0
 	if bool(dec["vapor"]):
-		texto_grande("¡Vapor!", Color(0.85, 0.9, 1.0))
+		FeedbackReaccion3D.vapor_caliente(self, altura)
+		Sensacion3D.reaccion_grande(self, "", Color.WHITE, position)
 		if Terreno3D.estados != null and is_inside_tree():
 			Terreno3D.estados.mantener(Terreno3D.celda_de(position), EstadosSuelo3D.VAPOR)      # 21/11: la nube que deja en su casilla corta la vista (`_ve`)
 	if bool(dec["roto"]):
 		_mostrar_rotura(era_costra)
 	var vecino_llama: Variant = dec.get("llamarada", null)
 	if vecino_llama != null and is_instance_valid(vecino_llama):
-		texto_grande("¡Llamarada!", COLOR_LLAMARADA)
+		# El salto visual de fuego se reserva para el futuro glifo Propagar. El viento conserva el contagio.
+		Sensacion3D.reaccion_grande(self, "", COLOR_LLAMARADA, position)
 		(vecino_llama as Combate3D).prender_por_contacto(float(dec["quemando"]))      # la misma quemadura que lleva (refrescada a LLAMARADA_QUEMA_MIN como mínimo)
 	if bool(dec["arco"]):
-		texto_grande("¡Descarga!", COLORES["rayo"])
+		Sensacion3D.reaccion_grande(self, "", COLORES["rayo"], position)
 		_arco_cercano(base * 0.5, float(dec["alcance_arco"]))
 	elif el == "hielo" and (estaba_mojado or bool(dec["regado"])) and congelado > 0.0:
 		texto_grande("¡Congelado!", COLORES.get("hielo", Color(0.6, 0.9, 1.0)))
@@ -1710,8 +1712,8 @@ func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE) -> void:
 			dmin = dd
 			mejor = n as Combate3D
 	if mejor != null:
+		FeedbackReaccion3D.salto(self, mejor, false)
 		mejor.receive_damage(dano)
-		mejor.texto("¡Descarga!", COLORES["rayo"])
 
 
 func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
@@ -4068,6 +4070,8 @@ func _dibujar_estado(delta: float) -> void:
 	var oculto_sigilo: bool = _sigilo != null and _sigilo.oculto() and not muerto
 	if stun_timer <= 0.0:
 		_aturdido_por_rayo = false
+	if cegado > 0.0 or _velo_ojos != null:
+		_velo_ojos = FeedbackReaccion3D.ceguera(self, _velo_ojos, altura, _salto_y, 0.0 if oculto_sigilo or muerto else cegado, delta)
 	if stun_timer > 0.0 or _mareo != null:
 		var alto_mareo := altura + (0.63 if health < vida_max or _barra_t > 0.0 else 0.32)
 		_mareo = FeedbackReaccion3D.mareo(self, _mareo, alto_mareo + _salto_y, 0.0 if oculto_sigilo or muerto else stun_timer, delta)
@@ -4810,6 +4814,10 @@ func _morir(ahogado: bool = false) -> void:
 	if quemando > 0.0:
 		_reaccionar(Mundo3D.R_APAGADO_AGUA if ahogado else Mundo3D.R_CONSUMIDO)     # muere ardiendo: que se corten las llamas del cuerpo (el agua las apaga)
 	muerto = true
+	if is_instance_valid(_velo_ojos):
+		_velo_ojos.hide()
+		_velo_ojos.queue_free()
+		_velo_ojos = null
 	if _mareo != null:
 		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 0.0, 0.0, 0.0)
 	_fase_empuje = FASE_NINGUNA                       # muerto o hundido en pleno vuelo: no se levanta

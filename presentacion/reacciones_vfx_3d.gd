@@ -157,7 +157,10 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 				VfxReaccion3D.llamarada(padre, punto, esc)
 		"llamas_cuerpo": VfxReaccion3D.llamas_cuerpo(cuerpo, esc)
 		"llamas_flecha": VfxReaccion3D.llamas_flecha(cuerpo)
-		"apagar_vapor": VfxReaccion3D.apagar_vapor(padre, punto, cuerpo, esc)
+		"apagar_vapor":
+			# El apagado ya levanta vapor antes del aviso de ceguera.
+			if nombre != "cegado" or not cuerpo is Combate3D:
+				VfxReaccion3D.apagar_vapor(padre, punto, cuerpo, esc)
 		"apagar_soplo": VfxReaccion3D.apagar_soplo(padre, punto, cuerpo, esc)
 		"ceniza": VfxReaccion3D.ceniza(padre, punto, esc)
 		"mojar": VfxReaccion3D.mojar(padre, punto, esc)
