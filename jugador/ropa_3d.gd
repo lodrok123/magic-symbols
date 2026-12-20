@@ -152,6 +152,21 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 	escena.free()
 	mi.name = PREFIJO_NODO + id
 	mi.set_meta("ropa_id", id)
+	# Variante de la túnica cruzada para el esqueleto intermedio.
+	# Solo se modifican copias locales, antes de preparar los materiales del personaje.
+	if id == "loberno_int":
+		var tintes := {"teja_cruzada":Color("405b82"), "teja_sombra":Color("293b59"), "vivo_oro":Color("c9b894"), "lino_marfil":Color("afbbc2")}
+		for superficie in mi.mesh.get_surface_count():
+			var zona: String = mi.mesh.surface_get_name(superficie)
+			if not tintes.has(zona):
+				continue
+			var original := mi.get_active_material(superficie) as StandardMaterial3D
+			if original != null:
+				var copia := original.duplicate() as StandardMaterial3D
+				copia.albedo_color = tintes[zona]
+				if zona == "teja_cruzada":
+					copia.albedo_texture = null
+				mi.set_surface_override_material(superficie,copia)
 	if preparar.is_valid():
 		var tmp := Node3D.new()
 		tmp.add_child(mi)
@@ -170,7 +185,7 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 			var abajo: int = mi.mesh.surface_find_by_name("base_aventurera")
 			if arriba >= 0 and abajo >= 0:
 				mi.set_surface_override_material(abajo, base.get_active_material(arriba))
-	if id in ["aventurera_int", "teja_int"]:
+	if id in ["aventurera_int", "teja_int", "loberno_int"]:
 		var bajo := preload("res://jugador/bajo_tunica_3d.gd").new()
 		bajo.name = "BajoTunica_" + id
 		sk.add_child(bajo)
@@ -181,16 +196,17 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 		sk.add_child(vuelo)
 		vuelo.montar(sk,mi,id == "capa_roja_v2_int")
 	elif bool(datos_de(id).get("muelles", false)):
-		var muelles: CapaMuelles3D = preload("res://jugador/panuelo_teja_3d.gd").new() if id == "teja_int" else CapaMuelles3D.new()
+		var muelles: CapaMuelles3D = preload("res://jugador/panuelo_teja_3d.gd").new() if id in ["teja_int","loberno_int"] else CapaMuelles3D.new()
 		muelles.name = PREFIJO_MUELLES + id
 		sk.add_child(muelles)
 		muelles.preparar(sk)
 	const Contacto = preload("res://jugador/contacto_tela_3d.gd")
-	if Contacto.PRENDAS.has(id):
+	var patron := "teja_int" if id == "loberno_int" else id
+	if Contacto.PRENDAS.has(patron):
 		var contacto := Contacto.new()
 		contacto.name = "ContactoTela"
 		mi.add_child(contacto)
-		contacto.montar(sk,mi,id)
+		contacto.montar(sk,mi,patron)
 	actualizar_zonas(modelo)
 	return mi
 

@@ -91,6 +91,7 @@ var j: Jugador3D = null                             ## la jugadora
 var aguante: float = 0.0
 var levantada: bool = false
 var t_arriba: float = 0.0                           ## s que lleva levantada (0 si no)
+var _factor_recuperacion := 0.0
 var t_baja: float = 99.0                            ## s que lleva baja (sirve para recuperar y para ENFRIA_PERFECTA)
 var t_aturdida: float = 0.0                         ## s que le quedan de aturdimiento (0 = no está aturdida)
 var perfecta_lista: bool = false                    ## este levantamiento tiene ventana perfecta (no se machacó el botón)
@@ -174,8 +175,12 @@ func paso(delta: float) -> void:
 		t_baja += delta
 		if quiere and aguante >= MIN_LEVANTAR:
 			subir()
-	if not levantada and t_aturdida <= 0.0 and t_baja >= ESPERA_RECUPERA:
-		aguante = minf(AGUANTE_MAX, aguante + RECUPERA * delta)
+	if levantada or aguante >= AGUANTE_MAX:
+		_factor_recuperacion = 0.0
+	elif t_aturdida <= 0.0 and t_baja >= ESPERA_RECUPERA:
+		if _factor_recuperacion == 0.0:
+			_factor_recuperacion = j.factor_atuendo("atuendo_aventurera")
+		aguante = minf(AGUANTE_MAX, aguante + RECUPERA * _factor_recuperacion * delta)
 	_actualizar_visual(delta)
 	_actualizar_brazal(delta)
 
@@ -241,6 +246,7 @@ func contiene(p: Vector3) -> bool:
 
 ## Todo a cero (al morir): guardia baja, sin aturdimiento y con el aguante lleno.
 func reiniciar() -> void:
+	_factor_recuperacion = 0.0
 	levantada = false
 	t_arriba = 0.0
 	t_baja = 99.0
@@ -386,6 +392,7 @@ func _humo_velo() -> void:
 ## =====================================================================================================
 
 func subir() -> void:
+	_factor_recuperacion = 0.0
 	j.cortar_lanzar("guardia")           # 6/12 (gamefeel, tanda 1): subirla en la cola del lanzamiento corta el remate del gesto
 	levantada = true
 	t_arriba = 0.0

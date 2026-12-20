@@ -17,6 +17,7 @@ extends CanvasLayer
 ## con TRANS_BACK, con un velo negro al 35 % detrás; al cerrar, lo inverso en 0,25 s. El mundo se sigue pausando
 ## mientras está abierta (como antes) y se reanuda al cerrar y en _exit_tree.
 
+const ArteMorral = preload("res://presentacion/ui/morral_arte.gd")
 const COLUMNAS: int = 4
 const TAM: float = 66.0
 const SEP: float = 6.0
@@ -60,8 +61,10 @@ const COLOR_NUEVO: Color = Color("c0492f")              ## 2/12: el punto de «n
 ## EL DIBUJO DE UN OBJETO, igual en todas partes (2/12, revisión de interfaz A: antes el hueco ponía el arte de la lámina y el detalle el dibujo en código,
 ## y las bayas salían como racimo en un sitio y como tres círculos en el otro). `centro` es el centro del dibujo y `lado` el lado del hueco que lo contiene:
 ## el dibujo ocupa ~62 % de ese lado. Orden: icono de `arte/iconos/<id>.png` → arte `laminas/objeto_<id>.png` → dibujo en código de `Objetos`.
-static func dibujar_objeto(c: CanvasItem, id: String, centro: Vector2, lado: float) -> void:
+static func dibujar_objeto(c: CanvasItem, id: String, centro: Vector2, lado: float, artesanal := false) -> void:
 	if id == "":
+		return
+	if artesanal and ArteMorral.dibujar(c,id,centro,lado * (0.95 if lado > 55 or lado <= 32 else 0.84)):
 		return
 	var arte: Texture2D = null if Objetos.tiene_icono(id) else tex("objeto_" + id)
 	if arte != null:
@@ -323,8 +326,8 @@ class Hueco extends Control:
 		var estado: String = "bloqueado" if bloqueado else ("vacio" if silueta else ("encima" if _encima else ("lleno" if id != "" else "vacio")))
 		var arte: Texture2D = BolsaUI.tex("mochila_hueco" if estado == "lleno" else "mochila_hueco_" + estado)
 		if morral:
-			var borde := Color("ffe593") if _encima else Color("a47a41")
-			BolsaUI._caja(Color("0b190fba"),borde if id != "" else Color.TRANSPARENT,1,6).draw(get_canvas_item(),r)
+			var borde := Color("f2d89e") if _encima else Color("9a896b")
+			BolsaUI._caja(Color("172b29c9"),borde if id != "" else Color.TRANSPARENT,1,6).draw(get_canvas_item(),r)
 			if id == "" and not bloqueado:
 				BolsaUI.discontinuo(self,BolsaUI.camino(r.grow(-1),5),borde,1,4,3)
 		elif arte != null:
@@ -345,11 +348,11 @@ class Hueco extends Control:
 			return
 		if silueta:
 			# Solo el dibujo, sin marco ni cifra: el `self_modulate` oscuro que le pone el menú lo vuelve sombra.
-			BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -1), size.x * 0.9)
+			BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -1), size.x * 0.9, morral)
 			return
 		# El marco de la calidad del objeto, encima del hueco (común sobrio, épico morado, legendario dorado con destello).
 		MarcoCalidad.dibujar(self, r, calidad)
-		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -3), size.x)
+		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -2), size.x, morral)
 		if cura:
 			BolsaUI.corazon(self, Vector2(size.x * 0.2, size.y * 0.2), size.x * 0.11)
 		if brillo > 0.0:
@@ -487,6 +490,7 @@ class Cerrar extends Control:
 ## La moneda del oro, abajo a la derecha del panel. El arte de Pablo (poc_25d/ui/mochila_moneda.png, 68×54) se pinta a la
 ## mitad de su tamaño para que quede nítido en pantallas de densidad normal; sin el PNG se dibuja la moneda de Objetos.
 class Moneda extends Control:
+	var morral := false
 	const ESCALA: float = 0.5
 
 	func _init() -> void:
@@ -495,6 +499,9 @@ class Moneda extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
+		if morral:
+			BolsaUI.ArteMorral.dibujar(self,"oro",size*0.5,32)
+			return
 		var arte: Texture2D = BolsaUI.tex("mochila_moneda")
 		if arte != null:
 			draw_texture_rect(arte, Rect2((size - arte.get_size() * ESCALA) * 0.5, arte.get_size() * ESCALA), false)

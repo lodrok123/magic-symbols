@@ -120,6 +120,7 @@ const PIGMENTOS: Dictionary = {
 }
 const PIGMENTO_BASE: String = "azul_arcano"
 
+var factor_atuendo: Callable
 var actual: float = MAXIMA_INICIAL
 var maxima: float = MAXIMA_INICIAL
 var pigmento: String = PIGMENTO_BASE
@@ -466,7 +467,8 @@ func premiar_reaccion(enemigo: Object, tipo: String) -> float:
 	if enemigo.has_meta(marca) or actual >= maxima - 1e-4:
 		return 0.0
 	var antes: float = actual
-	recuperar(TINTA_POR_REACCION)
+	var factor := float(factor_atuendo.call("atuendo_sumicio")) if factor_atuendo.is_valid() else 1.0
+	recuperar(TINTA_POR_REACCION * factor)
 	var ganada: float = actual - antes
 	if ganada <= 0.0:
 		return 0.0

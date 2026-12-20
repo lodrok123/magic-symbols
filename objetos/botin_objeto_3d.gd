@@ -257,7 +257,7 @@ func _process(delta: float) -> void:
 	var d: float = Vector2(hacia.x, hacia.z).length()
 	var misma_altura: bool = absf(jugador.position.y + ALTURA - _base_y) < 1.4
 	var puede: bool = _espera <= 0.0
-	if Sensacion3D.ACTIVA and puede and misma_altura and (imantado or d < RADIO_IMAN):
+	if Sensacion3D.ACTIVA and puede and misma_altura and (imantado or d < jugador.radio_botin(RADIO_IMAN)):
 		imantado = true
 		_vel = minf(VEL_IMAN_MAX, _vel + ACEL_IMAN * delta)
 		var paso: float = minf(_vel * delta, hacia.length())
@@ -266,14 +266,14 @@ func _process(delta: float) -> void:
 			recoger()
 		return
 	position.y = _base_y + sin(_t * 3.0) * 0.06
-	if puede and d < RADIO_COGER and misma_altura:
+	if puede and d < jugador.radio_botin(RADIO_COGER) and misma_altura:
 		recoger()
 
 
 func _cerca_para_iman() -> bool:
 	if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
 		return false
-	return Vector2(jugador.position.x - position.x, jugador.position.z - position.z).length() < RADIO_IMAN
+	return Vector2(jugador.position.x - position.x, jugador.position.z - position.z).length() < jugador.radio_botin(RADIO_IMAN)
 
 
 ## Lo mete en la bolsa con el aviso de su calidad. Devuelve false si no cabe NADA: entonces se queda en el suelo y avisa una sola vez. Si cabe solo una parte, mete esa y se queda con el resto.

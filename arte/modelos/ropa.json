@@ -71,6 +71,29 @@
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
+	"loberno_int": {
+		"nombre": "Túnica del loberno",
+		"glb": "ropa_int_teja",
+		"muelles": true,
+		"capa": "medio",
+		"oculta": [
+			"Conjunto2",
+			"escote_tapado",
+			"cintura_tapada",
+			"pantalon_cadera",
+			"camisa_torso",
+			"camisa_tirantes",
+			"camisa_costado",
+			"camisa_hombros",
+			"camisa_brazo",
+			"camisa_cuello",
+			"camisa_pecho",
+			"cuello_tapado",
+			"camisa_tirantes_escote",
+			"camisa_pecho_escote"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
 	"teja_int": {
 		"nombre": "Túnica rojo teja",
 		"glb": "ropa_int_teja",

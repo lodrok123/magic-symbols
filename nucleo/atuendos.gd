@@ -9,6 +9,26 @@ extends RefCounted
 ## «Vestuario» del menú (`MenuPestanas`) los enseña (icono `arte/iconos/<id>.png`, prendas, si lo tienes y si lo llevas) y lo pone con Enter; Enter sobre
 ## el objeto en Inventario hace lo mismo. Aquí solo las reglas; sin escena.
 
+# El efecto se deduce de las prendas reales, también al cargar partida.
+const PASIVAS := {
+	"atuendo_verde": {"nombre":"Paso ligero", "cambio":15, "icono":0, "texto":"Atraes el botín desde un %d %% más lejos."},
+	"atuendo_aventurera": {"nombre":"Pulso del bosque", "cambio":15, "icono":1, "texto":"Recuperas el aguante del brazal un %d %% más rápido."},
+	"atuendo_teja": {"nombre":"Manos diestras", "cambio":-20, "icono":2, "texto":"Tardas un %d %% menos en beber pociones."},
+	"atuendo_sumicio": {"nombre":"Afinidad arcana", "cambio":15, "icono":3, "texto":"Las reacciones que dan tinta otorgan un %d %% más."},
+	"atuendo_lobo": {"nombre":"Instinto salvaje", "cambio":-10, "icono":4, "texto":"La voltereta tarda un %d %% menos en recargarse."}
+}
+
+static func factor(actual: String, requerido: String) -> float:
+	if actual != requerido or not PASIVAS.has(actual):
+		return 1.0
+	return 1.0 + float(PASIVAS[actual].cambio)/100.0
+
+static func beneficio(id: String) -> String:
+	if not PASIVAS.has(id):
+		return ""
+	return String(PASIVAS[id].texto) % absi(int(PASIVAS[id].cambio))
+
+
 const USO: String = "atuendo"
 const CUERPO_BASE: String = "jugadora_base"      ## el cuerpo para el que están hechas las prendas de `prendas=` (las de otro cuerpo van en `prendas_<cuerpo>=`)
 

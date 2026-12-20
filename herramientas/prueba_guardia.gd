@@ -198,7 +198,7 @@ func _caso_gasto_y_recuperacion() -> void:
 	_medidas["gasto al sostener (aguante/s)"] = snappedf(tasa, 0.01)
 	var radio1: float = _gd.radio_actual()
 	_ok("2 la cúpula encoge con el aguante: radio %.2f < %.2f" % [radio1, Guardia.RADIO], radio1 < Guardia.RADIO and radio1 > Guardia.RADIO_MIN)
-	await avanzar_s(1.5)                         # sigue sosteniéndola: queda ≈ 42 de aguante, lejos del tope para medir la recuperación
+	await avanzar_s(2.5)                         # Deja margen para el pulso del bosque sin alcanzar el tope.
 	await _bajar()
 	var a2: float = _gd.aguante
 	await avanzar_s(0.7)
@@ -209,7 +209,8 @@ func _caso_gasto_y_recuperacion() -> void:
 	await avanzar_s(1.0)
 	var tr: float = reloj.t - t1
 	var rec: float = (_gd.aguante - a3) / tr
-	_ok("2 pasada la espera recupera RECUPERA por segundo: %.2f/s (esperado %.1f; aguante %.1f → %.1f en %.2f s)" % [rec, Guardia.RECUPERA, a3, _gd.aguante, tr], absf(rec - Guardia.RECUPERA) < 1.2 and a3 < Guardia.AGUANTE_MAX - Guardia.RECUPERA)
+	var esperada := Guardia.RECUPERA * (1.15 if Atuendos.puesto(_j.pj) == "atuendo_aventurera" else 1.0)
+	_ok("2 pasada la espera recupera el aguante previsto por segundo: %.2f/s (esperado %.1f; aguante %.1f → %.1f en %.2f s)" % [rec, esperada, a3, _gd.aguante, tr], absf(rec - esperada) < 1.2 and a3 < Guardia.AGUANTE_MAX - esperada)
 	_medidas["recuperación (aguante/s)"] = snappedf(rec, 0.01)
 	await avanzar_s(3.0)
 	_ok("2 y se queda en AGUANTE_MAX (%.1f)" % _gd.aguante, absf(_gd.aguante - Guardia.AGUANTE_MAX) < 0.01)

@@ -3,12 +3,20 @@ extends Control
 const ATLAS = preload("res://art/ui/morral.png")
 const CUERO := Rect2(1,1,624,623)
 const FICHA := Rect2(628,1,625,622)
-const BOLSILLO := Rect2(1,626,624,627)
-const BOSQUE := Rect2(628,626,625,627)
-const TINTA := Color("47270f")
+const BOLSILLO := Rect2(1,628,624,625)
+const BOSQUE := Rect2(628,628,625,625)
+const TINTA := Color("44362c")
 
 func pestana_rect(i: int) -> Rect2:
 	return Rect2(398 + 180*i, 12, 176, 44)
+
+# Mantener las cantoneras a escala aunque el centro se ensanche.
+func cuero_exterior() -> void:
+	var borde := Vector2(106,110)
+	var escala := Vector2(0.54,0.54)
+	draw_set_transform(Vector2.ZERO,0,escala)
+	RenderingServer.canvas_item_add_nine_patch(get_canvas_item(),Rect2(Vector2.ZERO,size / escala),CUERO,ATLAS.get_rid(),borde,borde,RenderingServer.NINE_PATCH_STRETCH,RenderingServer.NINE_PATCH_STRETCH,true,Color.WHITE)
+	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 
 func cabecera() -> void:
 	for y in [56, 593]:
@@ -16,16 +24,12 @@ func cabecera() -> void:
 	for i in PAGINAS.size():
 		var r := pestana_rect(i)
 		var activa_tab := i == pag_activa
-		var fondo := Color("eeb34c") if activa_tab else Color("123924")
+		var fondo := Color("dbc39b") if activa_tab else Color("324d43")
 		var tinta := TINTA if activa_tab else LUZ
 		BolsaUI._caja(fondo,ORO,2,9).draw(get_canvas_item(),r)
 		BolsaUI.discontinuo(self,BolsaUI.camino(r.grow(-4),6),Color(tinta,0.5),1,4,3)
 		var p := r.get_center()
-		if i == 0:
-			MenuPestanas.icono(self,"inventario",p-Vector2(48,0),12,tinta,fondo)
-		else:
-			var a := p-Vector2(54,0)
-			draw_colored_polygon(PackedVector2Array([a+Vector2(-13,-5),a+Vector2(-5,-11),a+Vector2(0,-7),a+Vector2(5,-11),a+Vector2(13,-5),a+Vector2(10,1),a+Vector2(7,0),a+Vector2(7,11),a+Vector2(-7,11),a+Vector2(-7,0),a+Vector2(-10,1)]),tinta)
+		BolsaUI.ArteMorral.dibujar(self,"inventario" if i == 0 else "vestuario",p-Vector2(52,0),33)
 		texto("Bolsa" if i==0 else "Equipo",p.x+14,42,24,tinta)
 		var lado := -1 if i==0 else 1
 		texto("Q" if i==0 else "E",p.x+lado*111,41,18)
@@ -33,8 +37,8 @@ func cabecera() -> void:
 
 const Joyas = preload("res://jugador/engarces.gd")
 const BR = preload("res://arte/iconos/brazal_resguardo.png")
-const ORO := Color("d9a64e")
-const LUZ := Color("ffe6ac")
+const ORO := Color("c6ad82")
+const LUZ := Color("f5ebd6")
 const NOMBRES = ["Resina","Baba","Humo","Rocío"]
 const EFECTOS = ["Las flechas rebotan en llamas.","Atrapa flechas y ralentiza al atacante.","Disuelve flechas y oculta al bloquear.","Apaga flechas y moja al atacante."]
 ## 20/12 (Pablo: el libro solo para anotaciones; «lo otro, como el traje», aparte): esta pantalla es LO QUE LLEVAS, con dos pestañas, Bolsa | Equipo.
@@ -77,6 +81,7 @@ func enfocar(valor: bool) -> void:
 		return
 	detalle = valor
 	if detalle:
+		desplegar(false)
 		orientacion = 0.0
 	Sfx.play_ui("ui_tick")
 
@@ -128,6 +133,7 @@ func _avanzar_zoom(dt: float) -> void:
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	size = Vector2(1152,648)
 	fuente.font_names = PackedStringArray(["Georgia","Noto Serif","DejaVu Serif"])
 	halo.fill = GradientTexture2D.FILL_RADIAL
@@ -185,6 +191,9 @@ func _visor(rect: Rect2, alto: float, y: float) -> SubViewport:
 	return sv
 
 func abrir() -> void:
+	desplegado = false
+	apertura = 0.0
+	primera = 0
 	_restablecer()
 	var real := Atuendos.pj_de(get_tree())
 	var cuerpo := Atuendos.cuerpo_de(real)
@@ -259,15 +268,21 @@ func _vestir() -> void:
 	impulso = 1.0
 
 func mover(d: int) -> void:
+	if not desplegado:
+		desplegar(true)
 	var otro := clampi(sel+d,0,prendas.size()-1)
 	if otro != sel:
 		_restablecer()
 		sel = otro
+		primera = clampi(primera,maxi(0,sel-MAX_FILAS+1),sel)
 		_vestir()
 		Sfx.play_ui("ui_tick")
 
 func ponerse() -> bool:
-	return menu.ponerse_atuendo(id_elegido())
+	var ok: bool = menu.ponerse_atuendo(id_elegido())
+	if ok:
+		desplegar(false)
+	return ok
 
 func mostrar(i: int) -> void:
 	if i>=0 and not Estado.i().engarzada(i):
@@ -290,7 +305,9 @@ func mostrar(i: int) -> void:
 		Sfx.play_ui("ui_tick")
 
 func tecla(k: Key) -> bool:
-	if k == KEY_Z or (k == KEY_ESCAPE and detalle):
+	if k == KEY_V or (k == KEY_ESCAPE and desplegado and not detalle):
+		desplegar(not desplegado)
+	elif k == KEY_Z or (k == KEY_ESCAPE and detalle):
 		enfocar(not detalle)
 	elif k >= KEY_1 and k <= KEY_4:
 		mostrar(k-KEY_1)
@@ -303,6 +320,9 @@ func tecla(k: Key) -> bool:
 	return true
 
 func _process(dt: float) -> void:
+	if visible and not solo_marco and apertura != float(desplegado):
+		apertura = move_toward(apertura,float(desplegado),dt/0.18)
+		queue_redraw()
 	if solo_marco and visible:
 		var vista := get_viewport_rect().size
 		scale = Vector2.ONE * minf(vista.x/size.x,vista.y/size.y)
@@ -336,14 +356,147 @@ func _process(dt: float) -> void:
 			chicas.piedras[elegida].emission_energy_multiplier += acento
 	queue_redraw()
 
+const CABECERA_ROPA := Rect2(31,74,304,46)
+const MAX_FILAS := 5
+var desplegado := false
+var apertura := 0.0
+var primera := 0
+
+func desplegar(valor: bool) -> void:
+	desplegado = valor
+	primera = clampi(sel-2,0,maxi(0,prendas.size()-MAX_FILAS))
+	if not Sensacion3D.ACTIVA:
+		apertura = float(valor)
+	queue_redraw()
+
+const ICONOS_PASIVAS := preload("res://art/ui/pasivas.png")
+const FICHAS := {
+	"atuendo_verde": ["Túnica verde y capa corta con", "capucha de viaje."],
+	"atuendo_aventurera": ["Túnica de manga corta con ribetes", "dorados y broche de jade."],
+	"atuendo_teja": ["Túnica cruzada de color teja,", "mangas de lino y pañuelo rojo."],
+	"atuendo_sumicio": ["El uniforme de la Torre Verde lleva", "capa roja, capucha y zurrón."],
+	"atuendo_lobo": ["Túnica azul cruzada, pañuelo rojo", "y mallas de montar."]
+}
+
 func carta(i: int) -> Rect2:
-	return Rect2(31+161*(i%2),106+151*floori(i/2.0),149,141)
+	var n := mini(MAX_FILAS,prendas.size())
+	var separacion := 62.0
+	var centro := CABECERA_ROPA.get_center().x
+	return Rect2(centro+(i-primera-(n-1)*0.5)*separacion-27,128,54,52)
+
+func alto_lista() -> float:
+	return 206.0 + 62.0*smoothstep(0,1,apertura)
+
+func ficha_rect() -> Rect2:
+	return Rect2(31,126+alto_lista()-206,304,202)
+
+func icono_ropa(id: String, p: Vector2, lado: float) -> void:
+	if not BolsaUI.ArteMorral.dibujar(self,id,p,lado):
+		var tex := Objetos.icono(id,lado)
+		if tex:
+			draw_texture_rect(tex,Rect2(p-Vector2.ONE*lado/2,Vector2.ONE*lado),false)
+
+func selector(puesto: String) -> void:
+	var id := id_elegido()
+	if id.is_empty():
+		return
+	if apertura > 0.0:
+		for i in range(primera,mini(primera+MAX_FILAS,prendas.size())):
+			var r := carta(i)
+			var prenda: String = prendas[i]
+			var activo := i == sel
+			var fondo := Color("506454") if activo else Color("1b322e")
+			BolsaUI._caja(fondo,ORO if activo else Color("587062"),2 if activo else 1,7).draw(get_canvas_item(),r)
+			icono_ropa(prenda,r.get_center(),41)
+			if not Atuendos.tiene(prenda):
+				BolsaUI._caja(Color("14251e80"),Color.TRANSPARENT,0,6).draw(get_canvas_item(),r.grow(-2))
+			if prenda == puesto:
+				var p := r.end-Vector2(9,9)
+				draw_circle(p,8,Color("263a30"),true,-1,true)
+				draw_polyline(PackedVector2Array([p+Vector2(-4,0),p+Vector2(-1,3),p+Vector2(5,-4)]),LUZ,2,true)
+	var ficha := ficha_rect()
+	BolsaUI._caja(Color("203831"),Color("617666"),1,8).draw(get_canvas_item(),ficha)
+	var y := ficha.position.y
+	var tiene := Atuendos.tiene(id)
+	var estado := "Equipado" if id == puesto else ("F · Equipar" if tiene else "Por conseguir")
+	if apertura == 0.0:
+		icono_ropa(id,Vector2(60,y+30),40)
+	var x := 87 if apertura == 0.0 else 45
+	linea(Objetos.nombre(id),Vector2(x,y+24),20,320-x,LUZ)
+	linea(estado,Vector2(x,y+44),15,320-x,Color("e2c797"))
+	draw_line(Vector2(45,y+55),Vector2(320,y+55),Color("657962"))
+	var datos: Array = FICHAS.get(id,[])
+	if datos.is_empty():
+		linea(Objetos.descripcion(id),Vector2(45,y+84),16,275,LUZ)
+		return
+	for j in 2:
+		linea(datos[j],Vector2(45,y+78+20*j),16,275,LUZ)
+
+	var pasiva: Dictionary = Atuendos.PASIVAS[id]
+	var indice: int = pasiva.icono
+	var origen := Vector2(indice%3,floori(indice/3.0))*512
+	var activa := id == puesto
+	var zona := Rect2(40,y+110,286,83)
+	BolsaUI._caja(Color("324d41") if activa else Color("192f2c"),Color.TRANSPARENT,0,6).draw(get_canvas_item(),zona)
+	draw_texture_rect_region(ICONOS_PASIVAS,Rect2(44,y+126,49,49),Rect2(origen,Vector2(512,512)))
+	linea(pasiva.nombre,Vector2(99,y+133),18,216,Color("efd4a0"))
+	var f := TemaInterfaz.fuente()
+	draw_multiline_string(f,Vector2(99,y+156),Atuendos.beneficio(id),HORIZONTAL_ALIGNMENT_LEFT,219,15,2,LUZ)
+
+
+func accesorio(i: int) -> Rect2:
+	var y := 174.0 + alto_lista()
+	var h := (578.0-y-8.0)*0.5
+	return Rect2(31,y+i*(h+8),304,h)
+
+func linea(s: String, p: Vector2, px: int, ancho: float, color: Color) -> void:
+	var f := TemaInterfaz.fuente()
+	while px > 12 and f.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x > ancho:
+		px -= 1
+	draw_string(f,p,s,HORIZONTAL_ALIGNMENT_LEFT,ancho,px,color)
+
+func vestuario() -> void:
+	var puesto := Atuendos.puesto(Atuendos.pj_de(get_tree()))
+	var h := CABECERA_ROPA
+	BolsaUI._caja(Color("162e29"),Color("738475"),1,7).draw(get_canvas_item(),h)
+	BolsaUI.ArteMorral.dibujar(self,"vestuario",Vector2(57,97),32)
+	linea("Vestuario",Vector2(84,105),23,160,LUZ)
+	linea("[V]",Vector2(259,104),17,35,ORO)
+	var d := 5.0-10.0*smoothstep(0,1,apertura)
+	draw_polyline(PackedVector2Array([Vector2(297,97-d/2),Vector2(305,97+d/2),Vector2(313,97-d/2)]),LUZ,2,true)
+	selector(puesto)
+	var titulo := accesorio(0).position.y - 14
+	texto("Accesorios",183,titulo,21)
+	for signo in [-1,1]:
+		rama(Vector2(183+signo*65,titulo-7),Vector2(signo*40,-4))
+	for i in 2:
+		var r := accesorio(i)
+		var y := r.get_center().y
+		var compacto := smoothstep(0.0,1.0,apertura)
+		BolsaUI._caja(Color("1d332ed9"),ORO if i==1 and detalle else Color("607669"),1,8).draw(get_canvas_item(),r)
+		var lado := minf(114,r.size.y*1.08)
+		var tam := Vector2(lado,lado) if i==1 else Vector2(lado*0.76,lado*0.465)
+		var x := lerpf(88.0,74.0,compacto)
+		var tex: Texture2D = BR if i==1 else preload("res://art/ui/grimorio_verde.png")
+		var destino := Rect2(Vector2(x,y)-tam/2,tam)
+		if i==1:
+			Joyas.dibujar_icono(self,tex,destino,elegida)
+		else:
+			draw_texture_rect(tex,destino,false)
+		var inicio := lerpf(156.0,121.0,compacto)
+		linea("Grimorio" if i==0 else "Brazal",Vector2(inicio,y-2),20,160,LUZ)
+		linea("T · Abrir glifos" if i==0 else ("Z · Alejar" if detalle else "Z · Inspeccionar"),Vector2(inicio,y+19),15,166,Color("d4c3a6"))
+
 
 func gema(i: int) -> Rect2:
 	return Rect2(735+i*94,390,84,86)
 
 func _gui_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_LEFT:
+	if ev is InputEventMouseButton and ev.pressed and desplegado and Rect2(31,126,310,alto_lista()).has_point(ev.position):
+		if ev.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			mover(1 if ev.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+			return
+	if ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_LEFT and ev.position.x >= 347:
 		if ev.position.x > 690:
 			vuelta += ev.relative.x*0.015
 		else:
@@ -359,29 +512,35 @@ func _gui_input(ev: InputEvent) -> void:
 				return
 		if solo_marco:
 			return
-		for i in prendas.size():
-			if carta(i).has_point(p):
+		if CABECERA_ROPA.has_point(p) or (not desplegado and ficha_rect().has_point(p)):
+			desplegar(not desplegado)
+			return
+		for i in range(primera,mini(primera+MAX_FILAS,prendas.size())):
+			if desplegado and carta(i).end.y <= ficha_rect().position.y and carta(i).has_point(p):
 				if sel == i:
 					ponerse()
 				else:
 					mover(i-sel)
 				return
+		if desplegado and ficha_rect().has_point(p):
+			ponerse()
+			return
 		for i in 4:
 			if gema(i).has_point(p):
 				mostrar(i)
 				return
-		if Rect2(30,460,145,116).has_point(p):
+		if accesorio(0).has_point(p):
 			menu.ir_a_glifos()
-		elif Rect2(190,460,150,116).has_point(p) or Rect2(700,90,436,264).has_point(p):
+		elif accesorio(1).has_point(p) or Rect2(700,90,436,264).has_point(p):
 			enfocar(not detalle)
 		elif Rect2(360,550,324,44).has_point(p):
 			ponerse()
 
 func texto(s: String, x: float,y: float, px: int,c := LUZ) -> void:
 	var papel := x > 690 and y > 56 and y < 593
-	if papel:
-		c = TINTA if c == LUZ else Color("764013")
-		var ancho := 306 if y < 90 or y > 542 else 390
+	if papel and not (y > 390 and y < 440):
+		c = TINTA if c == LUZ else Color("745236")
+		var ancho := 293 if y < 100 or y > 532 else 390
 		while px > 11 and fuente.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x > ancho:
 			px -= 1
 	var p := Vector2(x-fuente.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x/2,y)
@@ -391,16 +550,6 @@ func texto(s: String, x: float,y: float, px: int,c := LUZ) -> void:
 
 func brillo(r: Rect2,c: Color) -> void:
 	draw_texture_rect(halo,r,false,c)
-
-func marco(r: Rect2, seleccionado: bool) -> void:
-	var a := r.position
-	var b := r.end
-	var pts := PackedVector2Array([a+Vector2(12,0),Vector2(b.x-12,a.y),Vector2(b.x,a.y+12),b-Vector2(0,12),b-Vector2(12,0),Vector2(a.x+12,b.y),Vector2(a.x,b.y-12),a+Vector2(0,12),a+Vector2(12,0)])
-	draw_texture_rect_region(r,ATLAS,BOLSILLO)
-	brillo(r,Color("986125a0") if seleccionado else Color("66492666"))
-	if seleccionado:
-		draw_polyline(pts,Color("ffa62931"),7,true)
-	draw_polyline(pts,Color("ffdb70") if seleccionado else Color("776135"),1.7,true)
 
 func rama(origen: Vector2, d: Vector2) -> void:
 	var perpendicular := d.orthogonal()
@@ -414,59 +563,35 @@ func _draw() -> void:
 	if brazal == null and not solo_marco:
 		return
 	draw_rect(Rect2(-3000,-3000,7200,7200),Color("0a130f"))
-	draw_texture_rect_region(Rect2(Vector2.ZERO,size),ATLAS,CUERO)
+	cuero_exterior()
 	cabecera()
 	if solo_marco:
-		texto(menu.pista(),576,623,16)
+		texto(menu.pista(),576,620,16)
 		return
-	draw_texture_rect_region(Rect2(352,59,335,531),ATLAS,BOSQUE)
-	draw_texture_rect_region(Rect2(690,58,443,534),ATLAS,FICHA)
+	draw_texture_rect_region(ATLAS,Rect2(352,59,335,531),BOSQUE)
+	draw_texture_rect_region(ATLAS,Rect2(690,58,443,534),FICHA)
 	brillo(Rect2(372,500,310,64),Color("08080399"))
 	draw_rect(Rect2(352,550,335,40),Color("091e16cf"))
-draw_circle(Vector2(1020,34),11,ORO)
-	draw_circle(Vector2(1020,34),8,Color("855010"),false,2,true)
-	texto(str(Estado.i().oro),1063,41,22)
-	texto("Vestuario",186,85,27)
-	texto("Accesorios",186,443,25)
-	texto("Brazal del Resguardo",916,83,27)
+	draw_circle(Vector2(981,34),11,ORO)
+	draw_circle(Vector2(981,34),8,Color("855010"),false,2,true)
+	texto(str(Estado.i().oro),1023,41,22)
+	vestuario()
+	texto("Brazal del Resguardo",916,94,24)
 	var total_gemas := 0
 	for i in 4:
 		if Estado.i().engarzada(i):
 			total_gemas += 1
 	texto("Gemas   %d/4"%total_gemas,916,373,23)
 	for d in [-1,1]:
-		for fila in [78,436]:
-			rama(Vector2(186+d*78,fila),Vector2(d*50,-7))
-		
 		rama(Vector2(916+d*63,365),Vector2(d*54,-6))
-	var puesto := Atuendos.puesto(Atuendos.pj_de(get_tree()))
-	for i in prendas.size():
-		var r := carta(i)
-		marco(r,i==sel)
-		var id: String = prendas[i]
-		var icono: Texture2D = Objetos.icono(id,160.0)
-		if icono:
-			draw_texture_rect(icono,Rect2(r.get_center()-Vector2(68,73),Vector2(136,136)),false,Color.WHITE if Atuendos.tiene(id) else Color("797974"))
-		if id == puesto:
-			draw_polyline(PackedVector2Array([r.end-Vector2(31,25),r.end-Vector2(24,18),r.end-Vector2(11,34)]),Color("ffdb62"),4,true)
-		if not Atuendos.tiene(id):
-			texto("Por conseguir",r.get_center().x,r.end.y-10,15)
-	for i in 2:
-		var r := Rect2(31+161*i,459,149,115)
-		marco(r,i==1 and detalle)
-		if i==1:
-			Joyas.dibujar_icono(self,BR,Rect2(r.get_center()-Vector2(75,88),Vector2(150,150)),elegida)
-		else:
-			draw_texture_rect(preload("res://art/ui/grimorio.png"),Rect2(r.get_center()-Vector2(54,50),Vector2(108,75)),false)
-		texto(("Alejar  [Z]" if detalle else "Brazal  [Z]") if i==1 else "Grimorio",r.get_center().x,564,17)
-	texto(Objetos.nombre(id_elegido()),524,578,20)
+	texto("A / D   ·   Girar" if not detalle else "A / D   ·   Inclinar",524,577,17)
 	for i in 4:
 		var r := gema(i)
 		var p := r.get_center()-Vector2(0,16)
 		var color: Color = Joyas.COLORES[i]
 		if not Estado.i().engarzada(i):
 			if consulta==i:
-				BolsaUI._caja(Color("efb44147"),ORO,2,12).draw(get_canvas_item(),r)
+				BolsaUI._caja(Color("b3956740"),ORO,2,12).draw(get_canvas_item(),r)
 			draw_circle(p,19,ORO.darkened(0.35),true,-1,true)
 			draw_circle(p,16,Color("110e12"),true,-1,true)
 			draw_arc(p,17,0.2,PI-0.2,32,ORO,2,true)
@@ -475,29 +600,25 @@ draw_circle(Vector2(1020,34),11,ORO)
 			texto("Vacío",p.x,470,14,ORO)
 			continue
 		if elegida==i:
-			BolsaUI._caja(Color("efb44147"),ORO,2,12).draw(get_canvas_item(),r)
+			BolsaUI._caja(Color("b3956740"),ORO,2,12).draw(get_canvas_item(),r)
 			brillo(Rect2(p-Vector2(42,40),Vector2(84,80)),Color(color,0.55))
 		draw_circle(p,19,ORO,true,-1,true)
-		for j in 8:
-			var a := Vector2.from_angle(PI*j/4)*16
-			var b := a.rotated(PI/4)
-			draw_colored_polygon(PackedVector2Array([p,p+a,p+b]),color.darkened(0.13*(j%4)))
-		draw_circle(p,10,color)
-		draw_circle(p-Vector2(5,6),3,Color.WHITE)
+		draw_circle(p,17,Color("3a2415"),true,-1,true)
+		BolsaUI.ArteMorral.dibujar(self,Guardia.ESENCIAS[i],p,34)
 		texto(NOMBRES[i],p.x,452,17)
 		texto("× "+str(Estado.i().cuenta(Guardia.ESENCIAS[i])),p.x,470,14,ORO)
 	draw_line(Vector2(722,489),Vector2(1110,489),ORO)
 	if consulta>=0:
-		texto("Engarce de "+NOMBRES[consulta].to_lower(),916,522,23,LUZ)
-		texto("Recompensa legendaria",916,551,17,ORO)
+		texto("Engarce de "+NOMBRES[consulta].to_lower(),916,515,23,LUZ)
+		texto("Recompensa legendaria",916,539,17,ORO)
 	elif elegida>=0:
-		texto(NOMBRES[elegida]+(" activa" if elegida==activa else " · Vista previa"),916,522,23,Joyas.COLORES[elegida])
-		texto(EFECTOS[elegida],916,551,17)
+		texto(NOMBRES[elegida]+(" activa" if elegida==activa else " · Vista previa"),916,515,23,Joyas.COLORES[elegida])
+		texto(EFECTOS[elegida],916,539,17)
 	else:
-		texto("Resguardo",916,522,23,LUZ)
-		texto("Elige un hueco para ver dónde conseguir la gema." if total_gemas==0 else "Elige una esencia para ver su efecto.",916,551,17)
-	texto(Estado.PISTAS_GEMAS[consulta] if consulta>=0 else ("Busca cofres legendarios" if total_gemas==0 else "Recarga por síntesis en la hoguera o con el alquimista"),916,577,15,ORO)
-	texto("Z   Alejar       A / D   Inclinar       1–4   Esencias       R   Restablecer       Esc   Volver" if detalle else "Flechas   Vestuario      F   Equipar      Z   Brazal      A / D   Girar      1–4   Esencias      %s   Bolsa      Esc   Volver"%Controles.texto_teclas("mochila"),576,623,17)
+		texto("Resguardo",916,515,23,LUZ)
+		texto("Elige un hueco para ver dónde conseguir la gema." if total_gemas==0 else "Elige una esencia para ver su efecto.",916,539,17)
+	texto(Estado.PISTAS_GEMAS[consulta] if consulta>=0 else ("Busca cofres legendarios" if total_gemas==0 else "Recarga por síntesis en la hoguera o con el alquimista"),916,562,15,ORO)
+	texto("Z   Alejar       A / D   Inclinar       1–4   Esencias       R   Restablecer       Esc   Volver" if detalle else "Flechas   Elegir      F   Equipar      Z   Brazal      A / D   Girar      1–4   Esencias      %s   Bolsa      Esc   Volver"%Controles.texto_teclas("mochila"),576,620,17)
 
 
 ## El codo queda bajo y la mano cruza el pecho. Conserva los dedos del idle.
@@ -525,7 +646,7 @@ class Inspeccion extends GuardiaBrazo3D:
 				brazo.z += 0.18
 				antebrazo.z += 0.11
 				antebrazo.y -= 0.06
-			"atuendo_teja":
+			"atuendo_teja", "atuendo_lobo":
 				brazo.x = 0.42
 				antebrazo.y += 0.13
 		brazo = brazo.lerp(Vector3(0.38,-0.52,1.25),detalle)

@@ -5508,7 +5508,7 @@ class Botin3D extends MeshInstance3D:
 		var hacia: Vector3 = jugador.position + Vector3(0.0, 0.8, 0.0) - position
 		var d: float = Vector2(hacia.x, hacia.z).length()
 		var misma_altura: bool = absf(jugador.position.y - _base_y) < 1.4
-		if Sensacion3D.ACTIVA and misma_altura and (imantada or d < RADIO_IMAN):
+		if Sensacion3D.ACTIVA and misma_altura and (imantada or d < jugador.radio_botin(RADIO_IMAN)):
 			imantada = true
 			_vel = minf(VEL_IMAN_MAX, _vel + ACEL_IMAN * delta)
 			var paso: float = minf(_vel * delta, hacia.length())
@@ -5517,13 +5517,13 @@ class Botin3D extends MeshInstance3D:
 				_coger()
 			return
 		position.y = _base_y + sin(_t * 3.0) * _amp_bote
-		if d < RADIO_COGER and misma_altura:
+		if d < jugador.radio_botin(RADIO_COGER) and misma_altura:
 			_coger()
 
 	func _cerca_para_iman() -> bool:
 		if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
 			return false
-		return Vector2(jugador.position.x - position.x, jugador.position.z - position.z).length() < RADIO_IMAN and absf(jugador.position.y - _base_y) < 1.4
+		return Vector2(jugador.position.x - position.x, jugador.position.z - position.z).length() < jugador.radio_botin(RADIO_IMAN) and absf(jugador.position.y - _base_y) < 1.4
 
 	## §11.5: cuánto de este recogible cabe ahora en su barra (la tinta o la vida que le falta a ella); el oro, todo.
 	func cabe() -> float:

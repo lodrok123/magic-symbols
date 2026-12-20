@@ -381,6 +381,7 @@ var _huesos_ahora: Dictionary = {}            ## nombre pedido -> índice de hue
 
 func cargar(p_id: String) -> bool:
 	id = p_id
+	_atuendo_vigente = false
 	var ruta: String = "res://arte/modelos/%s.glb" % glb_de(id)
 	if not ResourceLoader.exists(ruta):
 		push_warning("Pj3D: falta %s. Ejecuta poc_25d\\COPIAR_MODELOS.cmd y abre Godot para que lo importe." % ruta)
@@ -538,9 +539,10 @@ func poner_ropa(prenda_id: String) -> bool:
 	if (String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) == "jugadora_intermedia") != (glb_de(id) == "jugadora_intermedia"):
 		return false
 	var puesta := Ropa3D.poner(_modelo, prenda_id, _preparar_materiales) != null
-	if puesta and prenda_id in ["aventurera_int", "teja_int", "tunica_campana_int", "chaleco_rojo_int"]:
+	if puesta and prenda_id in ["aventurera_int", "teja_int", "loberno_int", "tunica_campana_int", "chaleco_rojo_int"]:
 		_ajustar_resguardo(true)
 	if puesta:
+		_atuendo_vigente = false
 		_actualizar_pelo_suelto()
 	return puesta
 
@@ -557,7 +559,8 @@ func quitar_ropa(prenda_id: String) -> void:
 		return
 	if _modelo != null:
 		Ropa3D.quitar(_modelo, prenda_id)
-		if prenda_id in ["aventurera_int", "teja_int", "tunica_campana_int", "chaleco_rojo_int"]:
+		_atuendo_vigente = false
+		if prenda_id in ["aventurera_int", "teja_int", "loberno_int", "tunica_campana_int", "chaleco_rojo_int"]:
 			_ajustar_resguardo(false)
 		_actualizar_pelo_suelto()
 
@@ -569,7 +572,18 @@ func _actualizar_pelo_suelto() -> void:
 	var pelo := sk.get_node_or_null("PeloSuelto") if sk != null else null
 	if pelo != null:
 		var prendas := ropa_puesta()
-		pelo.call("activar", prendas.has("aventurera_int") or prendas.has("teja_int"))
+		pelo.call("activar", prendas.has("aventurera_int") or prendas.has("teja_int") or prendas.has("loberno_int"))
+
+
+# El imán se consulta por cada pieza de botín. Evitar recorrer el esqueleto por fotograma.
+var _atuendo_vigente := false
+var _atuendo_cache := ""
+
+func atuendo_actual() -> String:
+	if not _atuendo_vigente:
+		_atuendo_cache = Atuendos.puesto(self)
+		_atuendo_vigente = true
+	return _atuendo_cache
 
 
 ## Ids de las prendas que lleva puestas.

@@ -195,6 +195,18 @@ signal nado_cambiado(nadando: bool)
 signal vida_cambiada(vida: float, maxima: float)
 signal dano_recibido(cantidad: float)             ## A3 (estadísticas): un golpe que de verdad ha quitado vida (no el absorbido por barrera o bálsamo)
 
+func _init() -> void:
+	tinta.factor_atuendo = factor_atuendo
+
+func factor_atuendo(requerido: String) -> float:
+	if not is_instance_valid(pj):
+		return 1.0
+	return Atuendos.factor(pj.atuendo_actual(), requerido)
+
+func radio_botin(base: float) -> float:
+	return base * factor_atuendo("atuendo_verde")
+
+
 var pj: Pj3D = null
 var mundo: Node3D = null
 var lanz: Lanzador3D = null
@@ -287,6 +299,7 @@ const T_ATERRIZAR_ANDANDO: float = 0.15      ## si al tocar suelo ya se mueve, e
 var _t_roll: float = 0.0                    ## lo que queda de voltereta (0 = no ruedas)
 var _roll_dir: Vector3 = Vector3.ZERO
 var _roll_vel: float = 0.0
+var _roll_total := TIEMPO_VOLTERETA
 var _roll_cd: float = 0.0                    ## reutilización
 var _roll_previa: bool = false
 var _t_beber: float = 0.0
@@ -1757,7 +1770,7 @@ func _entrada_en_hitstop() -> void:
 
 ## Cuánto le queda a la voltereta para volver (1 = recién usada, 0 = lista). Lo pinta `PageHud` junto a las páginas (29/10: el HUD lo pedía desde el 14/10 y nadie lo daba).
 func roll_cooldown_fraction() -> float:
-	return clampf(_roll_cd / maxf(TIEMPO_VOLTERETA, 0.01), 0.0, 1.0)
+	return clampf(_roll_cd / maxf(_roll_total, 0.01), 0.0, 1.0)
 
 
 ## Lo que le queda a la voltereta (s). Lo lee `Sensacion3D.DirectorSensacion` para el clic de «ya puedes».
@@ -1784,7 +1797,8 @@ func _iniciar_voltereta(mov: Vector3) -> void:
 	var dur: float = clampf(DUR_VOLTERETA, 0.2, 1.0) if DUR_VOLTERETA > 0.0 else dur_clip       # 6/12: más corta que su clip (0 = como antes)
 	_t_roll = dur
 	_roll_vel = DIST_VOLTERETA * Terreno3D.casilla / dur
-	_roll_cd = TIEMPO_VOLTERETA
+	_roll_total = TIEMPO_VOLTERETA * factor_atuendo("atuendo_lobo")
+	_roll_cd = _roll_total
 	_t_inv = maxf(_t_inv, dur * clampf(INV_VOLTERETA, 0.0, 1.0))      # sin daño por contacto mientras dura (o la fracción que diga INV_VOLTERETA)
 	_mirada = _roll_dir
 	pj.mirar(_roll_dir, 1.0)
@@ -1859,8 +1873,8 @@ func usar_pocion(id: String = "pocion") -> bool:
 
 
 func _iniciar_beber() -> void:
-	_t_beber = T_BEBER
-	if pj.beber(T_BEBER) <= 0.0:                   # Pipeline: stand_drink recortado + poción en la mano
+	_t_beber = T_BEBER * factor_atuendo("atuendo_teja")
+	if pj.beber(_t_beber) <= 0.0:                   # Pipeline: stand_drink recortado + poción en la mano
 		pj.jugar("drink", true)                    # sin clip: al menos que dure lo mismo
 	_sonar_beber()
 	PlayLog.event("beber_inicio", {"pociones": Estado.i().cuenta("pocion")})

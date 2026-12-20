@@ -180,6 +180,8 @@ var _oro: Label
 var _sel: int = -1                                 ## índice de pila elegida (0 = la primera), -1 = ninguna
 var _pilas: Array = []
 var _diario: DiarioMisiones = null
+const Solapa = preload("res://presentacion/ui/solapa_morral.gd")
+var _solapa := Solapa.new()
 var _tween: Tween = null
 var _pausado_por_mi: bool = false
 var _consumibles: Consumibles = Consumibles.new() ## solo para equipar (lo que cambia es `Estado`, y el HUD lo oye)
@@ -228,6 +230,7 @@ func _ready() -> void:
 	_pag_mapa.size = CUERPO_TAM
 	_pag_mapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cuerpo.add_child(_pag_mapa)
+	add_child(_solapa)
 	get_viewport().size_changed.connect(_colocar)
 	Estado.i().cambiado.connect(_al_cambiar_mochila)
 	_tomar_vistos()
@@ -258,6 +261,7 @@ func _exit_tree() -> void:
 
 func _construir_inventario() -> void:
 	_pag_inv = Control.new()
+	_pag_inv.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_pag_inv.size = CUERPO_TAM
 	_pag_inv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cuerpo.add_child(_pag_inv)
@@ -302,6 +306,7 @@ func _construir_inventario() -> void:
 	_tintero.position = Vector2(_savia.position.x - _tintero.size.x - 10.0, _savia.position.y)
 	_pag_inv.add_child(_tintero)
 	var moneda := BolsaUI.Moneda.new()
+	moneda.morral = true
 	moneda.position = Vector2(BOLSILLO_TAM.x + 16.0, 8.0)
 	_pag_inv.add_child(moneda)
 	_oro = BolsaUI._etiqueta(20)
@@ -598,7 +603,13 @@ func detalle() -> Dictionary:
 		return {}
 	var id: String = String(_pilas[_sel][0])
 	var cal: String = MarcoCalidad.normalizar(BolsaUI.calidad_de(id))
-	return {"id": id, "nombre": Objetos.nombre(id), "calidad": cal, "tipo": tipo_texto(id), "desc": Objetos.descripcion(id), "usos": usos_de(id),
+	var descripcion := Objetos.descripcion(id)
+	var usos := usos_de(id)
+	if id == "pocion" and is_inside_tree() and Atuendos.puesto(Atuendos.pj_de(get_tree())) == "atuendo_teja":
+		descripcion = descripcion.replace("1,5 s", "1,2 s")
+		for i in usos.size():
+			usos[i] = String(usos[i]).replace("1,5 s", "1,2 s")
+	return {"id": id, "nombre": Objetos.nombre(id), "calidad": cal, "tipo": tipo_texto(id), "desc": descripcion, "usos": usos,
 		"cantidad": Estado.i().cuenta(id), "equipado": Objetos.es_consumible(id) and _consumibles.equipado() == id,
 		"en_cofre": Estado.i().en_almacen(id), "zona": zona(_sel), "aviso": _aviso_bolsa}
 
@@ -607,6 +618,8 @@ func detalle() -> Dictionary:
 ## (`Sintesis.recetas_que_usan`, sin descubrir ninguna). Antes las bayas decían «Ingrediente de síntesis (próximamente)» con la síntesis ya hecha.
 static func usos_de(id: String) -> Array:
 	var r: Array = []
+	if Atuendos.PASIVAS.has(id):
+		r.append(String(Atuendos.PASIVAS[id].nombre) + " · " + Atuendos.beneficio(id))
 	for u in Objetos.usos(id):
 		if not String(u).to_lower().contains("próximamente"):
 			r.append(String(u))
@@ -872,6 +885,8 @@ func _mostrar_pagina() -> void:
 		if _pag_best.visible:
 			_pag_best.queue_redraw()
 	_barra.visible = es_libro()
+	_fondo.mouse_filter = Control.MOUSE_FILTER_STOP if es_libro() else Control.MOUSE_FILTER_IGNORE
+	_marco.mouse_filter = Control.MOUSE_FILTER_PASS if es_libro() else Control.MOUSE_FILTER_IGNORE
 	_fondo.queue_redraw()
 	_barra.queue_redraw()
 
@@ -883,7 +898,7 @@ func _colocar() -> Vector2:
 	var escala: float = minf(1.0, minf((vista.x - 16.0) / ANCHO, (vista.y - 16.0) / ALTO))
 	_marco.scale = Vector2(escala, escala)
 	# El inventario comparte el lienzo 1152 × 648 del equipo. El libro conserva su propia escala.
-	var factor := minf(vista.x / 1152.0, vista.y / 648.0) / escala
+	var factor := minf(vista.x / 1152.0, vista.y / 648.0) / maxf(escala, 0.001)
 	_pag_inv.scale = Vector2.ONE * 1.30 * factor
 	_pag_inv.position = Vector2(ANCHO, ALTO) * 0.5 - CUERPO_POS + Vector2(-496, -163) * factor
 	_marco.pivot_offset = Vector2.ZERO
@@ -896,13 +911,17 @@ func _colocar() -> Vector2:
 func _animar(abre: bool) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	_solapa.hide()
 	var reposo: Vector2 = _colocar()
 	_tween = create_tween().set_ignore_time_scale(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
 	if abre:
+		if not es_libro() and Sensacion3D.ACTIVA:
+			_solapa.avanzar(0.0)
+			_tween.tween_method(_abrir_solapa,0.0,1.0,Solapa.DURACION)
 		_marco.visible = true
 		_velo.visible = true
 		_velo.mouse_filter = Control.MOUSE_FILTER_STOP
-		_marco.mouse_filter = Control.MOUSE_FILTER_PASS
+		_marco.mouse_filter = Control.MOUSE_FILTER_PASS if es_libro() else Control.MOUSE_FILTER_IGNORE
 		_marco.position = reposo + Vector2(0.0, SUBIDA_PX)
 		_marco.modulate.a = 0.0
 		_velo.color.a = 0.0
@@ -915,6 +934,13 @@ func _animar(abre: bool) -> void:
 		_tween.tween_property(_marco, "modulate:a", 0.0, T_CERRAR_S)
 		_tween.tween_property(_velo, "color:a", 0.0, T_CERRAR_S)
 		_tween.chain().tween_callback(_ocultar)
+
+
+func _abrir_solapa(t: float) -> void:
+	if es_libro():
+		_solapa.hide()
+	elif _solapa.visible:
+		_solapa.avanzar(t)
 
 
 func _ocultar() -> void:
@@ -1004,7 +1030,7 @@ func _input(event: InputEvent) -> void:
 func mover(dir: Vector2) -> void:
 	if pestana == INDICE_VESTUARIO:
 		if dir.y != 0 and _pag_vest != null:
-			_pag_vest.mover(int(dir.y)*2)
+			_pag_vest.mover(int(dir.y))
 		elif dir.x != 0.0 and _pag_vest != null:
 			_pag_vest.mover(1 if dir.x > 0.0 else -1)
 		return
@@ -1205,7 +1231,7 @@ func _refrescar(animar: bool = true) -> void:
 			hn.self_modulate = Color(1, 1, 1, 0.35)
 			hn.tooltip_text = "%s · ya la usaste" % Objetos.nombre(hn.id)
 		else:
-			hn.self_modulate = Color(0.94, 0.83, 0.57, 0.65)          # silueta: el dibujo en tinta muy oscura y medio transparente
+			hn.self_modulate = Color(0.62, 0.66, 0.56, 0.53)          # silueta: el dibujo en tinta muy oscura y medio transparente
 			hn.tooltip_text = "Aún no lo tienes"
 		if tiene and hn.cantidad == 1:
 			hn.cantidad = 0                               # una llave sola no lleva cifra
@@ -1395,9 +1421,9 @@ class Anillo extends Control:
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
-		var aro := BolsaUI._caja(Color.TRANSPARENT,Color("ffdb67"),2,6)
+		var aro := BolsaUI._caja(Color.TRANSPARENT,Color("edd3a0"),2,6)
 		aro.shadow_size = 6
-		aro.shadow_color = Color("ffac2288")
+		aro.shadow_color = Color("cca67942")
 		aro.draw(get_canvas_item(),r)
 
 
@@ -1464,12 +1490,16 @@ class FondoBolsa extends Control:
 
 	func _draw() -> void:
 		var f: Font = TemaInterfaz.fuente()
-		draw_texture_rect_region(Rect2(-32,-76,418,399),Morral.ATLAS,Morral.BOLSILLO)
+		draw_texture_rect_region(Morral.ATLAS,Rect2(-32,-76,418,399),Morral.BOLSILLO)
 		draw_line(Vector2(2,-4),Vector2(350,-4),BolsaUI.COSTURA,1)
 		draw_string(f,Vector2(13,15),"Bolsillo",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Morral.LUZ)
 		draw_string(f,Vector2(94,15),"Q usa · R cambia",HORIZONTAL_ALIGNMENT_LEFT,-1,12,BolsaUI.COSTURA)
-		BolsaUI._caja(Color("62371cd9"),Color("b67b39"),1,7).draw(get_canvas_item(),Rect2(0,39,249,28))
+		BolsaUI._caja(Color("684a38d9"),Color("977554"),1,7).draw(get_canvas_item(),Rect2(0,39,249,28))
 		draw_line(Vector2(4,82),Vector2(348,82),BolsaUI.COSTURA,1)
+		# La costura delimita el zurrón incluso cuando aún no se han ampliado las filas.
+		var zona := Rect2(-7,85,366,172)
+		BolsaUI._caja(Color("182b2a70"),Color("77674c"),2,10).draw(get_canvas_item(),zona)
+		BolsaUI.discontinuo(self,BolsaUI.camino(zona.grow(-4),7),Color("af905894"),1,4,3)
 		# Cordel
 		var y0: float = MenuPestanas.CORDEL_Y
 		draw_string(f, Vector2(2.0, y0 + 20.0), "Objetos clave", HORIZONTAL_ALIGNMENT_LEFT, 104.0, 13, Morral.LUZ)
@@ -1678,7 +1708,7 @@ class Detalle extends Control:
 		_pista.position.y = size.y - 26.0 - 18.0 * float(partes.size() - 1) if not partes.is_empty() else size.y - 26.0
 
 	func _draw() -> void:
-		draw_texture_rect_region(Rect2(-8,-43,382,399),Morral.ATLAS,Morral.FICHA)
+		draw_texture_rect_region(Morral.ATLAS,Rect2(-8,-43,382,399),Morral.FICHA)
 		if _icono != null and _icono.visible:
 			draw_line(Vector2(24.0, _y_linea), Vector2(size.x - 24.0, _y_linea), Color(BolsaUI.LINEA, 0.55), 1.5)
 
@@ -1686,6 +1716,22 @@ class Detalle extends Control:
 ## LA SAVIA DE GIAMONIOS EN EL INVENTARIO (24/11, petición de Pablo: «como el corazón por piezas de Zelda»). Una gota partida en sus TRES FRAGMENTOS (I arriba a la
 ## izquierda, II arriba a la derecha con la punta, III abajo): los que llevas, en rojo savia; los que faltan, en silueta pálida. Al lado, «Savia 2/3» y «Te falta 1».
 ## Con todas las savias reunidas (tope de `vida_max`) la gota está entera con su veta y dice «Vida al máximo». Si llega un fragmento con el menú abierto, la gota hace pop.
+static func dibujar_mejora(c: Control, id: String, titulo: String, pista_frag: String, nivel: int, total: int, pop: float) -> void:
+	var centro := Vector2(26,29)
+	var tono := Color("ea9289") if id == "fragmento_savia" else Color("94bdd7")
+	var pulso := sin(pop*PI)
+	if pulso > 0.0:
+		c.draw_circle(centro,26,Color(tono,0.17*pulso))
+	BolsaUI.ArteMorral.dibujar(c,id,centro,48+5*pulso)
+	var f := TemaInterfaz.fuente()
+	c.draw_string(f,Vector2(56,21),titulo,HORIZONTAL_ALIGNMENT_LEFT,113,17,Morral.LUZ)
+	c.draw_string(f,Vector2(56,53),pista_frag,HORIZONTAL_ALIGNMENT_LEFT,113,13,BolsaUI.COSTURA)
+	for i in total:
+		var r := Rect2(57+30*i,29,25,6)
+		var lleno := i < nivel
+		BolsaUI._caja(tono if lleno else Color("172b26"), tono if lleno else Color("839082"),1,3).draw(c.get_canvas_item(),r)
+
+
 class SaviaMenu extends Control:
 	const FRAGMENTO: String = "fragmento_savia"
 	const POR_SAVIA: int = 3
@@ -1760,35 +1806,7 @@ class SaviaMenu extends Control:
 		return res
 
 	func _draw() -> void:
-		var r: float = R_GOTA_PX * (1.0 + 0.15 * sin(pop * PI))
-		var c := Vector2(R_GOTA_PX + 4.0, size.y * 0.5 + 1.0)
-		var pts: PackedVector2Array = Objetos.gota_puntos(c, r)
-		var gota: PackedVector2Array = pts.slice(0, pts.size() - 1)
-		var llenas: int = POR_SAVIA if completa() else fragmentos
-		var piezas: Array = _piezas(c, r) if not completa() else []
-		if completa():
-			draw_colored_polygon(gota, SAVIA)          # entera: sin grietas
-		for i in range(piezas.size()):
-			var col: Color = SAVIA if i < llenas else HUECO
-			for poli in (piezas[i] as Array):
-				draw_colored_polygon(poli, col)
-				if i < llenas:
-					draw_polyline(poli + PackedVector2Array([poli[0]]), SAVIA.darkened(0.45), 1.2, true)
-				else:
-					draw_polyline(poli + PackedVector2Array([poli[0]]), Color(Morral.LUZ, 0.45), 1.0, true)
-		draw_polyline(pts, Color(Morral.LUZ, 0.8), 1.6, true)
-		if completa():
-			Objetos.gota_detalle(self, c, r, true)
-		else:
-			Objetos.gota_brote(self, c, r)
-			if llenas > 0:
-				draw_circle(c + Vector2(-r * 0.32, -r * 0.18), r * 0.11, Color(1, 1, 1, 0.45))
-		if pop > 0.0:
-			draw_colored_polygon(gota, Color(1.0, 0.95, 0.75, 0.5 * pop))
-		var f: Font = TemaInterfaz.fuente()
-		var x: float = c.x + r + 12.0
-		draw_string(f, Vector2(x, 28.0), texto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 17, Morral.LUZ)
-		draw_string(f, Vector2(x, 47.0), subtexto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 13, BolsaUI.COSTURA)
+		MenuPestanas.dibujar_mejora(self,FRAGMENTO,texto(),subtexto(),POR_SAVIA-faltan(),POR_SAVIA,pop)
 
 
 ## EL TINTERO DE ESCRIBA EN EL INVENTARIO (24/11, lámina de Pablo «Tres cofres · Tres fragmentos · Una mejora de tinta»). La pareja de `SaviaMenu`: el
@@ -1852,44 +1870,8 @@ class TinteroMenu extends Control:
 	func _tooltip() -> void:
 		tooltip_text = "Fragmentos del tintero de escriba: reúne tres y tu tinta máxima sube %d.\nTinteros reunidos: %d de %d." % [int(Tinta.por_tintero()), tinteros, tope]
 
-	## Un sector del cuenco (de `a0` a `a1`, en radianes) como polígono.
-	func _sector(c: Vector2, r: float, a0: float, a1: float) -> PackedVector2Array:
-		var pts := PackedVector2Array([c])
-		for k in range(13):
-			var a: float = lerpf(a0, a1, float(k) / 12.0)
-			pts.append(c + Vector2(cos(a), sin(a)) * r)
-		return pts
-
 	func _draw() -> void:
-		var r: float = R_PX * (1.0 + 0.15 * sin(pop * PI))
-		var c := Vector2(R_PX + 6.0, size.y * 0.5 + 1.0)
-		var llenos: int = POR_TINTERO if completo() else fragmentos
-		if completo():
-			draw_circle(c, r * 1.18, Color(TINTA, 0.18))                  # halo del tintero entero
-			Objetos.cuenco(self, c, r, TINTA)
-		else:
-			# I arriba a la izquierda, II arriba a la derecha, III abajo (en el orden en que se llenan).
-			var cortes: Array = [[PI * 5.0 / 6.0, PI * 3.0 / 2.0], [-PI / 2.0, PI / 6.0], [PI / 6.0, PI * 5.0 / 6.0]]
-			for i in range(POR_TINTERO):
-				var poli: PackedVector2Array = _sector(c, r, float(cortes[i][0]), float(cortes[i][1]))
-				var col: Color = Objetos.PIEDRA_TINTERO if i < llenos else HUECO
-				draw_colored_polygon(poli, col)
-				draw_polyline(poli + PackedVector2Array([poli[0]]), Objetos.PIEDRA_TINTERO.darkened(0.45) if i < llenos else Color(Morral.LUZ, 0.45), 1.2 if i < llenos else 1.0, true)
-			# Cada fragmento que llevas trae su tramo de veta (una rama hacia el centro de su sector); el hueco, sin veta.
-			for i in range(llenos):
-				var am: float = (float(cortes[i][0]) + float(cortes[i][1])) * 0.5
-				var dir: Vector2 = Vector2(cos(am), sin(am))
-				var g: float = maxf(1.5, r * 0.12)
-				draw_line(c + dir * r * 0.12, c + dir * r * 0.62, TINTA, g, true)
-				draw_line(c + dir * r * 0.4, c + dir.rotated(0.5) * r * 0.72, TINTA, g * 0.7, true)
-				draw_line(c + dir * r * 0.4, c + dir.rotated(-0.5) * r * 0.72, TINTA, g * 0.7, true)
-		draw_arc(c, r, 0.0, TAU, 32, Color(Morral.LUZ, 0.8), 1.6, true)
-		if pop > 0.0:
-			draw_circle(c, r, Color(0.8, 0.9, 1.0, 0.5 * pop))
-		var f: Font = TemaInterfaz.fuente()
-		var x: float = c.x + r + 12.0
-		draw_string(f, Vector2(x, 28.0), texto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 17, Morral.LUZ)
-		draw_string(f, Vector2(x, 47.0), subtexto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 13, BolsaUI.COSTURA)
+		MenuPestanas.dibujar_mejora(self,FRAGMENTO,texto(),subtexto(),POR_TINTERO-faltan(),POR_TINTERO,pop)
 
 
 ## El icono del objeto en grande: placa de pergamino, el MISMO dibujo que en su hueco (`BolsaUI.dibujar_objeto`) y el marco de su calidad (y el brillo de épico y legendario).
@@ -1909,7 +1891,7 @@ class IconoGrande extends Control:
 		if id == "":
 			return
 		var r := Rect2(Vector2.ZERO, size)
-		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0.0, -2.0), size.x)
+		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0.0, -2.0), size.x, true)
 		MarcoCalidad.dibujar(self, r, calidad)
 
 
@@ -1943,7 +1925,7 @@ class Chips extends Control:
 		for i in rs.size():
 			var rr: Rect2 = rs[i]["rect"]
 			var on: bool = i == menu.filtro
-			BolsaUI._caja(Color("8b4e14") if on else Color("f5d69f"), Morral.ORO, 1, 5).draw(get_canvas_item(), rr)
+			BolsaUI._caja(Color("71523d") if on else Color("e9dbbd"), Morral.ORO, 1, 5).draw(get_canvas_item(), rr)
 			draw_string(f, Vector2(rr.position.x, rr.position.y + 17.0), String(rs[i]["texto"]), HORIZONTAL_ALIGNMENT_CENTER, rr.size.x, 13,
 				BolsaUI.PERGAMINO_CLARO if on else MenuPestanas.TINTA)
 
