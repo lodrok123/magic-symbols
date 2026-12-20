@@ -18182,3 +18182,8 @@ Pablo: «Primer gondemunde como ruinas 01».
 - Se va a pie de la entrada (`desde_canouro`) al patio, por el portón, el barrio y la cárcel; la salida `a_ruinas02` del patio lleva a Ruinas 02, que aún no existe. La rampa de la Torre da Hedra queda cerrada abajo: sube 10,7 m y el juego no tiene esas alturas.
 - La luz es la de la zona «ruinas» del juego, más verde y plana que la tarde del estudio (`gondemunde_luz.gd`): pendiente de que Pablo lo vea.
 - `herramientas/prueba_ruinas01.gd`: 0 fallos. Fotos en `Documents/magic-symbols/revision_ruinas01_2026-12-20/` (`herramientas/captura_ruinas01.gd`). Para jugarlo: `tools\probar_ruinas01.cmd`. Sin jugar a mano.
+
+## 20/12/2026 · Rendimiento: propuesta de optimización sin tocar el aspecto
+
+Pablo: «Revisa el rendimiento en general… Busca técnicas aplicables para optimizarlo». Entregado docs/rendimiento/propuesta_optimizacion_2026-12-20.md (para revisar). La media cumple los 60 fps; lo que falla son los tirones de la primera vez (compilación de materiales) y los de crear nodos en cada hechizo. Orden propuesto: compilar todo detrás del velo de carga, piscina de nodos de los hechizos, uniformes por instancia en Ocluso3D, dormir enemigos lejanos, carga en segundo plano. La medición de la tarde (output/tirones/ruta_2026-12-20/) tiene la GPU contaminada por otras sesiones con Godot abiertos; hay que repetirla con la máquina libre. Sin cambios de código.
+
