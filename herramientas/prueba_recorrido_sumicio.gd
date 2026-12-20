@@ -243,7 +243,7 @@ func _process(_d: float) -> bool:
 			_pulsar_e()
 		14:
 			_ok(Flags.i().tiene(EncargoMarimanta.COFRE_AGUA), "12.1 E abre el cofre legendario")
-			_ok(Repertoire.active_elements().has("agua"), "12.2 Mid tiene la runa de agua")
+			_ok(Mejoras.nivel(Tinta.MEJORA_TINTERO) >= 1, "12.2 el cofre da un tintero (20/12: ya no da el agua)")
 			_ok(Misiones.i().estado(EncargoMarimanta.MISION) == "completa", "12.3 «Trabajo de campo» completa en el diario")
 			_fin()
 			return true

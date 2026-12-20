@@ -65,7 +65,8 @@ const RUTA_DEMO: Array = [
 ## canouro_fuego), para que ningún puzle se quede sin su hechizo; la curva de qué se gana dónde se decide al hacer los bosques oficiales.
 const HECHIZOS_RUTA: Dictionary = {
 	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
-	"Cueva_Terrafina": {"sellos": ["fuego", "tierra"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
+	# 20/12/2026 (Pablo: «tierra después de Ruinas 01»): la tierra también sale del arranque; se gana en la cima de la Torre da Hedra (Gondemunde). Hasta el Canouro, solo fuego.
+	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
 	# El primer bosque conserva el libro de la cueva. Rebote se puede conseguir en la laxe.
 	"BosqueProto02": {"glifos": ["rebote", "buscar"]},
 }

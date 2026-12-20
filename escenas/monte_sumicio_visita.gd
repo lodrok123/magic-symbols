@@ -672,7 +672,7 @@ const ENCARGO: Array = [
 const RECORDATORIO := "Marimanta · El mapa de la Fraga, la planta y la criatura del sendero norte. Y nada de trampas: los mapas de la torre están prohibidos hasta el Nivel I."
 const ENTREGA: Array = [
 	"Marimanta · A ver ese cuaderno… El mapa de la Fraga, un helecho, un nido de mirlo. Limpio, para venir de Terra Fina.",
-	"Marimanta · Te lo has ganado: abre el cofre de mi izquierda. Guarda una runa de agua. Aquí arriba no nos sirve de mucho: es más rápido bajar al río.",
+	"Marimanta · Te lo has ganado: abre el cofre de mi izquierda. Guarda el tintero de un escriba de la torre: con él te durará más la tinta.",
 ]
 const COFRE_LEGENDARIO := preload("res://arte/piezas/cofre_legendario.tscn")
 var _cofre_agua: Cofre3D
@@ -831,14 +831,14 @@ func _ante_cofre_agua() -> bool:
 func _abrir_cofre_agua() -> void:
 	if not _cofre_agua.abrir():
 		return
+	# 20/12/2026 (Pablo: el agua se gana tras el Canouro): el cofre ya no da el sello de agua sino un tintero entero (+20 de tinta máxima, la mejora
+	# `tinta_tintero` que dan tres fragmentos). El flag conserva su nombre antiguo para no romper partidas guardadas.
 	Flags.i().poner(EncargoMarimanta.COFRE_AGUA)
-	var agua_nueva: bool = not Repertoire.element_active("agua")
-	EncargoMarimanta.dar_sello_agua()
-	if agua_nueva:
-		LaminaGlifo.mostrar(self, "agua", true, true)          # 23/11: la ficha del sello nuevo (pausa y se cierra con E/clic)
-	PlayLog.event("cofre_abierto", {"cofre": EncargoMarimanta.COFRE_AGUA, "objeto": "sello_agua", "calidad": "legendario"})
-	_dialogo.text = "Has conseguido la runa de agua."
-	Partida.autoguardar(get_tree(), "monte_sumicio_runa_agua")
+	var subio: bool = Mejoras.subir(Tinta.MEJORA_TINTERO)
+	PlayLog.event("cofre_abierto", {"cofre": EncargoMarimanta.COFRE_AGUA, "objeto": "tintero", "calidad": "legendario"})
+	_dialogo.text = ("Has conseguido el tintero de un escriba: tu tinta máxima sube %d." % int(Tinta.por_tintero())) if subio \
+		else "El tintero está vacío: tu tinta ya está al máximo."
+	Partida.autoguardar(get_tree(), "monte_sumicio_tintero")
 
 
 func _entregar_uniforme() -> void:

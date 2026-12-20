@@ -163,9 +163,9 @@ func _sumicio_cofre() -> void:
 	mid.position = v._nodo_cofre_agua.global_position + Vector3(0, 0, 1.0)
 	_ok(v._ante_cofre_agua(), "5.4 junto al cofre se puede abrir")
 	print("   estado del cofre: ", v._cofre_agua.estado_nombre())
+	var tinteros_antes: int = Mejoras.nivel(Tinta.MEJORA_TINTERO)
 	v._interactuar()
 	_ok(Flags.i().tiene(EncargoMarimanta.COFRE_AGUA), "5.5 el cofre se abre")
-	_ok(Repertoire.active_elements().has("agua"), "5.6 Mid tiene la runa de agua")
-	Repertoire.set_active(PackedStringArray(["fuego"]), PackedStringArray())
-	EncargoMarimanta.rearmar_sellos()
-	_ok(Repertoire.active_elements().has("agua"), "5.7 la runa de agua se conserva al montar otro nivel")
+	# 20/12/2026: el cofre da un tintero (mejora de tinta), ya no el sello de agua, que se gana tras el Canouro.
+	_ok(Mejoras.nivel(Tinta.MEJORA_TINTERO) == tinteros_antes + 1, "5.6 el cofre da un tintero (+tinta máxima)")
+	_ok(not Repertoire.active_elements().has("agua"), "5.7 el cofre ya no da la runa de agua")

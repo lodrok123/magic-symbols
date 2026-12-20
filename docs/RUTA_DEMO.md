@@ -1,23 +1,37 @@
-# La ruta de la demo (vigente desde el 16/12/2026)
+# La ruta de la demo (vigente desde el 20/12/2026)
 
-Decisión de Pablo (chat, 16/12): «La demo de momento va a ser cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro». El trabajo se centra en hacer los niveles de la cueva y de los bosques de la demo para integrarlo todo. Este es el único documento de la ruta: los anteriores llevan el aviso «Superado». Lo decidido de cada zona (hechizos, enemigos, puzles) está en `docs/DECISIONES_VIGENTES.md`.
-
-**Al día el 19/12:** el agua sale de la ruta (se gana después del Canouro), el Bosque 03 (el del Guardabosques) lleva la cabaña dentro y acaba en ella, y el Bosque 02 sube a Monte Sumicio por un camino natural. El prototipo `Bosque01Prototipo01` está entrando en la ruta en lugar de `BosqueProto01` (cambio de otra sesión, sin commit el 19/12): la tabla de código manda.
+Decisión de Pablo (chat, 20/12): «De momento Ruinas 02 (unas ruinas con identidad por definir) y el tránsito a pantano serían el final de la demo. Agua se daría después del Canouro y tierra después de Ruinas 01 (Gondemunde).» Amplía la del 16/12 («cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»): el Canouro deja de ser el final. Este es el único documento de la ruta; lo decidido de cada zona (hechizos, enemigos, puzles) está en `docs/DECISIONES_VIGENTES.md`.
 
 ## Recorrido
 
-| # | Nivel (`Niveles.ESCENAS`) | Escena | Sale por | Llega a |
-|---|---|---|---|---|
-| 1 | `Cueva_Terrafina`: Cueva de Terra Fina, **nivel inicial** («Nueva partida») | `escenas/CuevaTerraFina.tscn` | `a_salida_2` (76,8) | `BosqueProto01:desde_cueva` |
-| 2 | `BosqueProto01`: Bosque 01, **provisional** | `escenas/PruebaBosqueProto01.tscn` | `a_salida_2` | `BosqueProto02:desde_proto01` |
-| 3 | `BosqueProto02`: Bosque 02, **provisional**, con el encargo de Marimanta | `escenas/PruebaBosqueProto02.tscn` | `a_salida_2` | `MonteSumicio:desde_fraga` |
-| 4 | `MonteSumicio` | `escenas/PruebaMonteSumicio.tscn` | `a_guardabosques` | `BosqueCabana:desde_sumicio` |
-| 5 | `BosqueCabana`: Bosque 03 (del Guardabosques), con la cabaña dentro (sala 8). Diseño nuevo en `docs/CONCEPTO_BOSQUE03_2026-12-19.md`: se entra por una senda secundaria de Sumicio y el nivel acaba dentro de la cabaña | `escenas/PruebaBosqueCabana.tscn` | `a_salida_2` (15,8), al norte de la cabaña | `PtCanouroJefe:inicio` |
-| 6 | `PtCanouroJefe`: Cueva del Canouro, **final** | `escenas/PruebaPtCanouroJefe.tscn` | — | Al caer el Canouro sale «Fin de la demo» y se vuelve al menú (`nucleo/fin_demo.gd`) |
+La ruta decidida tiene nueve tramos. Hoy se juegan los seis primeros: de Ruinas 01 en adelante no hay nivel jugable todavía (ver «Lo que falta»). La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre esta.
 
-- La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`). Hay vueltas atrás: de cada bosque al anterior, de Sumicio a Bosque 02 (`DESTINO_FRAGA`) y del Guardabosques a Sumicio.
+| # | Nivel (`Niveles.ESCENAS`) | Escena | Sale por | Llega a | Estado |
+|---|---|---|---|---|---|
+| 1 | `Cueva_Terrafina`: Cueva de Terra Fina, **nivel inicial** («Nueva partida») | `escenas/TerrafinaC.tscn` | `a_salida_2` | `Bosque01Prototipo01:inicio` | se juega |
+| 2 | `Bosque01Prototipo01`: Bosque 01 (prototipo horneado, entorno C) | `escenas/Bosque01C.tscn` | `a_salida_2` | `BosqueProto02:desde_proto01` | se juega |
+| 3 | `BosqueProto02`: Bosque 02, **provisional**, con el encargo de Marimanta | `escenas/PruebaBosqueProto02.tscn` | `a_salida_2` | `MonteSumicio:desde_fraga` | se juega |
+| 4 | `MonteSumicio` | `escenas/PruebaMonteSumicio.tscn` | `a_guardabosques` | `BosqueCabana:desde_sumicio` | se juega |
+| 5 | `BosqueCabana`: Bosque 03 (del Guardabosques), con la cabaña dentro. Diseño nuevo en `docs/CONCEPTO_BOSQUE03_2026-12-19.md` | `escenas/PruebaBosqueCabana.tscn` | `a_salida_2`, al norte de la cabaña | `PtCanouroJefe:inicio` | se juega |
+| 6 | `PtCanouroJefe`: Cueva del Canouro | `escenas/PruebaPtCanouroJefe.tscn` | — (falta la salida) | Ruinas 01 | se juega; **de momento aquí sale «Fin de la demo»** (`nucleo/fin_demo.gd`) |
+| 7 | Ruinas 01, **Gondemunde**: el agua en la quinta celda de la cárcel, la tierra en la cima de la Torre da Hedra | `escenas/PruebaRuinasGondemunde.tscn` (estudio) | el umbral de la Mourindade, que abre el primer uso de la tierra | Ruinas 02 | **no jugable**: es un estudio con su propio control, sin la jugadora del juego ni salidas |
+| 8 | Ruinas 02, identidad **por definir**; da posición y permanencia | — | — | tránsito al pantano | **no existe** |
+| 9 | Tránsito al pantano, **final de la demo** | — | — | «Fin de la demo» | **no existe** |
+
+- Hay vueltas atrás: de cada bosque al anterior, de Sumicio a Bosque 02 (`DESTINO_FRAGA`) y del Guardabosques a Sumicio.
 - El nivel `TerraFina` (el tutorial del 11/12) sale de la ruta. La cueva ya no tiene salida hacia él.
-- Los bosques 01 y 02 son los proto generados hasta que existan los oficiales. Para cambiarlos: las filas de `RUTA_DEMO`, la salida `a_salida_2` de la cueva, `Cartografia.NIVEL_ENCARGO` y `DESTINO_FRAGA` en `escenas/monte_sumicio_visita.gd`.
+- El Bosque 02 es el proto generado hasta que exista el oficial. Para cambiar un bosque: las filas de `RUTA_DEMO`, la salida del nivel anterior, `Cartografia.NIVEL_ENCARGO` y `DESTINO_FRAGA` en `escenas/monte_sumicio_visita.gd`.
+
+## Lo que falta para jugar hasta el pantano
+
+Por orden; cada paso es una tarjeta del tablero.
+
+1. **Gondemunde dentro del juego** (paso 2 de `docs/Gondemunde_inventario_escenas.md`): cambiar el control propio del estudio por la jugadora del juego (Lanzador3D, libro, tinta, estados del suelo), darle una entrada `desde_canouro` y una salida hacia Ruinas 02, y darlo de alta en `Niveles.ESCENAS`. Sus puzles pasan antes por el laboratorio de conceptos.
+2. **Del Canouro a Gondemunde**: una salida en la Cueva del Canouro que solo se abre al vencer al jefe (la cueva sale a la ladera de las ruinas). Entonces el «Fin de la demo» deja de salir al caer el Canouro: la pantalla se mueve al tránsito al pantano.
+3. **El agua en la cárcel y la tierra en la torre**: cofres con `sello=agua` y `sello=tierra`. Hasta que existan, la ruta no da ni agua ni tierra.
+4. **Ruinas 02**: primero su identidad (tarjeta «Ruinas 02: proponer su identidad»), luego el nivel.
+5. **El tránsito al pantano**: un tramo corto de salida de las ruinas hacia la ciénaga, con la pantalla de «Fin de la demo» al final. El pantano en sí queda fuera.
+6. `herramientas/prueba_ruta_demo.gd` sigue la tabla: al añadir cada tramo, mirará solo que se llega y, al final, que sale el «Fin de la demo» en el último nivel.
 
 ## Hechizos: un solo lote que crece
 
@@ -25,12 +39,14 @@ Decisión de Pablo (chat, 16/12): «La demo de momento va a ser cueva terrafina,
 
 | Desde | Sellos | Glifos |
 |---|---|---|
-| Cueva de Terra Fina | fuego, tierra | flecha, haz, muro, raido, suelo |
-| Bosque 01 (en el cambio en curso del 19/12, Bosque 02: el Bosque 01 da el rebote en la laxe) | (igual) | + rebote, buscar |
+| Cueva de Terra Fina | fuego | flecha, haz, muro, raido, suelo |
+| Bosque 02 | (igual) | + rebote, buscar |
 
-**Sin agua** (decisión de Pablo del 19/12): el sello de agua se gana después del Canouro y la demo acaba ahí, así que no sale en la ruta. El cofre de Marimanta en Sumicio aún lo da, a la espera de que Pablo decida qué da en su lugar (pregunta en «Decide Pablo»). La tabla sigue siendo la unión de los kits antiguos: lo que se gana y dónde según el kit del 17/12 (cueva: fuego, flecha y haz; Bosque 01: muro y rebote) aún no está aplicado aquí.
+**Solo fuego hasta el Canouro** (decisión de Pablo del 20/12): el agua se gana en la cárcel de Gondemunde y la tierra en la cima de la Torre da Hedra, así que ninguno de los dos sale en el tramo que hoy se juega. Desde el 20/12 el cofre de Marimanta en Sumicio da un **tintero** (+20 de tinta máxima, la mejora `tinta_tintero`) en vez del sello de agua.
 
-Son 7 glifos, y el primer libro admitía 6 (27/10, cuando la línea era un solo glifo; desde el 10/12 son dos: haz y muro). La ruta lleva capacidad 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`), decidido por Pablo el 17/12: «No hay problema entre los distintos glifos que hay y los huecos disponibles». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Son la unión de los kits que tenían estos niveles, para no dejar ningún puzle sin su hechizo. Qué se gana y dónde (por ejemplo, el haz en el cofre de la cueva) se decide al hacer los bosques oficiales.
+Puzles del tramo jugable que piden un elemento que ya no se tiene (20/12, por las líneas `; necesita` del catálogo): `vagoneta_boton` en la cueva se resuelve también con fuego; en el Bosque 02, `dos_riegos`, `riega_pulsador` y `lugar_muino_ribera` piden agua (`cofre_balsa` admite fuego); en el Bosque 03, `escondite_muro` pide tierra, `braseros_orden` agua y `estatuas_sellos` fuego, agua y tierra. Esos niveles son provisionales: al hacer los oficiales hay que cambiarlos por puzles de fuego (tarjeta en el tablero).
+
+Son 7 glifos con capacidad de 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`), decidido por Pablo el 17/12: «No hay problema entre los distintos glifos que hay y los huecos disponibles». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Qué glifo se gana en cada sitio está en `docs/DECISIONES_VIGENTES.md` §2 («Glifos que se ganan en la ruta»); la tabla de arriba aún es la unión de los kits antiguos.
 
 ## El encargo de Marimanta
 

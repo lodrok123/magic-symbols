@@ -18164,3 +18164,12 @@ Decisiones de Pablo a las dudas que salieron:
 - **prueba_niveles_bosque**: los dos trozos que un «\n» escrito a mano metía en un comentario se ejecutan; «sin puzles se llega a todos los claros» queda como aviso hasta decidir qué exigir en niveles lineales. Commit c49cf9b2c.
 - Ya estaban hechos y se cierran en el tablero: MS-523 (hoja cb_*), cb_grieta_pila_placa (cuerda por el aire), MS-393 (vestido), MS-416 (mezcla), MS-454 (musgo y madera, commit fdd6e5883: pasa a «Para revisar»).
 - No eran rápidos: MS-336 (falta una señal común de diálogo, jefe y muerte para el ducking) y los registros de playtest (esperan el veredicto de la auditoría de persistencia; hoy 21.109 archivos, 246 MB).
+
+## 20/12/2026 · Ruta de la demo hasta el pantano: primer paso (solo fuego hasta el Canouro, Marimanta da un tintero)
+
+Aplica la decisión de Pablo del 20/12 (ruta hasta el tránsito al pantano; agua tras el Canouro, tierra tras Ruinas 01).
+- `Niveles.HECHIZOS_RUTA` (nucleo/niveles.gd): la cueva ya no da la tierra. Toda la ruta jugable, hasta el Canouro, arranca con `["fuego"]`. prueba_ruta_demo: 0 fallos.
+- El cofre de Marimanta en Sumicio (escenas/monte_sumicio_visita.gd) da un **tintero** entero (`Mejoras.subir("tinta_tintero")`, +20 de tinta máxima) en vez del sello de agua, y su diálogo lo dice. El flag `cofre_agua` conserva el nombre por las partidas guardadas. prueba_encargo_marimanta y prueba_recorrido_sumicio, ajustadas.
+- docs/RUTA_DEMO.md reescrito: los nueve tramos con su estado y «Lo que falta para jugar hasta el pantano». `Niveles.RUTA_DEMO` no se amplía todavía: Gondemunde es un estudio con su propio control (sin la jugadora del juego ni salidas) y Ruinas 02 y el tránsito no existen. De momento el «Fin de la demo» sigue al caer el Canouro.
+- Puzles del tramo de solo fuego que piden agua o tierra (por `; necesita`): Bosque 02 (dos_riegos, riega_pulsador, lugar_muino_ribera) y Bosque 03 (escondite_muro, braseros_orden, estatuas_sellos). Tarjeta en el tablero; sin comprobar si alguno corta el camino.
+- Siguientes pasos en el tablero: Gondemunde dentro del juego; salida del Canouro a Gondemunde y mover el final; Ruinas 02 (identidad).
