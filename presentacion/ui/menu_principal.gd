@@ -255,7 +255,7 @@ func _elegir(i: int, sonar: bool = true) -> void:
 		confirmando = ""
 		fila = i
 		if sonar:
-			Sfx.play_ui("ui_tick", DB_SONIDO)
+			Sfx.clic_menu("ui_tick", DB_SONIDO)
 	_refrescar()
 
 
@@ -276,7 +276,7 @@ func accion() -> void:
 		"nueva":
 			if (Partida.existe(1) or Partida.existe(Partida.RANURA_AUTO)) and confirmando != "nueva":
 				confirmando = "nueva"
-				Sfx.play_ui("ui_tick", DB_SONIDO)
+				Sfx.clic_menu("ui_tick", DB_SONIDO)
 				_refrescar()
 				return
 			confirmando = ""
@@ -313,7 +313,7 @@ func borrar_elegida() -> void:
 		return
 	if confirmando != "borrar":
 		confirmando = "borrar"
-		Sfx.play_ui("ui_tick", DB_SONIDO)
+		Sfx.clic_menu("ui_tick", DB_SONIDO)
 		_refrescar()
 		return
 	_borrar_confirmado()
@@ -333,10 +333,10 @@ func escape() -> void:
 		return
 	if confirmando != "":
 		confirmando = ""
-		Sfx.play_ui("ui_tick", DB_SONIDO)
+		Sfx.clic_menu("ui_tick", DB_SONIDO)
 		_refrescar()
 	elif modo == MODO_CARGAR:
-		Sfx.play_ui("ui_tick", DB_SONIDO)
+		Sfx.clic_menu("ui_tick", DB_SONIDO)
 		_cambiar_modo(MODO_PRINCIPAL)
 
 
