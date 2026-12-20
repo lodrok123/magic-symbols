@@ -162,7 +162,10 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 		"ceniza": VfxReaccion3D.ceniza(padre, punto, esc)
 		"mojar": VfxReaccion3D.mojar(padre, punto, esc)
 		"secar": VfxReaccion3D.secar(padre, punto, esc)
-		"escarcha": VfxReaccion3D.escarcha(padre, punto, esc)
+		"escarcha":
+			# La rotura de combate ya expulsa fragmentos. Evita volver a formar hielo al romperlo.
+			if nombre != "roto" or not cuerpo is Combate3D:
+				VfxReaccion3D.escarcha(padre, punto, esc)
 		"derretir": VfxReaccion3D.derretir(padre, punto, esc)
 		"descarga": VfxReaccion3D.descarga(padre, punto, esc)
 		"hundimiento": VfxReaccion3D.hundimiento(padre, punto, esc, dura_hundimiento(cuerpo))

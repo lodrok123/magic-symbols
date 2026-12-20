@@ -886,7 +886,8 @@ static func reaccion_grande(e: Node3D, texto: String, color: Color, pos: Vector3
 	cuenta["reaccion"] = int(cuenta["reaccion"]) + 1
 	var mundo: Variant = e.get("mundo")
 	var en: Node = mundo as Node if mundo is Node else e.get_parent()
-	Combate3D.flotante(en, pos, texto, color, ESCALA_ROTULO)
+	if not texto.is_empty():
+		Combate3D.flotante(en, pos, texto, color, ESCALA_ROTULO)
 	Sfx.play(e, "reaccion_grande")
 	for n in e.get_tree().get_nodes_in_group("combate3d"):
 		if is_instance_valid(n) and not bool((n as Object).get("muerto")) and (n as Object).has_method("_iniciar_hitstop"):

@@ -1048,7 +1048,7 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 		r["escudo"] = true
 		escudo.bloqueos += 1
 		escudo.bloqueado.emit(global_position + Vector3(0.0, altura * 0.5, 0.0))
-		texto("Bloqueado", Color(0.75, 0.8, 0.9), 0.28)
+		escudo.mostrar_bloqueo()
 	elif escudo != null and is_instance_valid(escudo):
 		escudo.cubrirse(d)          # 21/11: un golpe F por la espalda también lo hace girarse a cubrirse
 	# Se interrumpe aunque no llegue a volar: el golpe le corta el ataque y la carga (como un hechizo con daño).
@@ -1060,10 +1060,12 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 	var roto: bool = (congelado > 0.0 or costra > 0.0) and not parado
 	if roto:
 		r["roto"] = true
+		var era_costra := costra > 0.0
 		congelado = 0.0
 		costra = 0.0
 		dano *= Dano.X_ROTO
-		_aviso_roto()
+		_mostrar_rotura(era_costra)
+		_reaccionar(Mundo3D.R_ROTO)
 	if empujable_golpe:
 		var f: float = fuerza * (factor_escudo if parado else 1.0)
 		r["v0"] = v0_de_empuje(f, true)
@@ -1545,6 +1547,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	congelado = float(dec["congelado"])
 	if float(dec["costra"]) > 0.0 and costra <= 0.0:
 		texto_grande("¡Costra!", COLOR_COSTRA)
+	var era_costra := costra > 0.0
 	costra = float(dec["costra"])
 	if bool(dec["sofocado"]):
 		texto_grande("¡Sofocado!", COLOR_SOFOCADO)
@@ -1568,7 +1571,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		if Terreno3D.estados != null and is_inside_tree():
 			Terreno3D.estados.mantener(Terreno3D.celda_de(position), EstadosSuelo3D.VAPOR)      # 21/11: la nube que deja en su casilla corta la vista (`_ve`)
 	if bool(dec["roto"]):
-		texto_grande("¡Roto!", COLOR_ROTO)
+		_mostrar_rotura(era_costra)
 	var vecino_llama: Variant = dec.get("llamarada", null)
 	if vecino_llama != null and is_instance_valid(vecino_llama):
 		texto_grande("¡Llamarada!", COLOR_LLAMARADA)
@@ -1602,7 +1605,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 			texto("¡Quema las raíces!" if not _jefe_elem.de_rodillas() else "Corteza", Color(0.91, 0.76, 0.46), 0.35)
 		Sensacion3D.golpe_sordo(self)
 	elif mult > 1.0:
-		texto("¡Débil!", COLORES.get(debil, Color.WHITE), 0.28)
+		FeedbackReaccion3D.impacto(self, FeedbackReaccion3D.Impacto.DEBIL, altura)
 		Sensacion3D.ping_debil(self)                  # tarea D: el ping (y el flash de pantalla de un fotograma, con veda)
 	elif mult < 1.0 and base > 0.0:
 		FeedbackReaccion3D.resistir(self, altura, direccion)
@@ -1648,10 +1651,11 @@ func _reaccionar(nombre: String, punto: Variant = null) -> void:
 	Mundo3D.avisar_reaccion(nombre, p, self)
 
 
-## B1: el hielo salta en pedazos (rótulo y aviso para el efecto, el feedback y la tinta). El daño y el empujón los pone quien lo llama.
-func _aviso_roto() -> void:
-	texto_grande("¡Roto!", COLOR_ROTO)
-	_reaccionar(Mundo3D.R_ROTO)
+## El aviso R_ROTO lo emite cada vía de daño una sola vez.
+func _mostrar_rotura(era_costra: bool) -> void:
+	var tipo := FeedbackReaccion3D.Impacto.COSTRA if era_costra else FeedbackReaccion3D.Impacto.HIELO
+	FeedbackReaccion3D.impacto(self, tipo, altura)
+	Sensacion3D.reaccion_grande(self, "", COLOR_ROTO, position + Vector3.UP * altura)
 
 
 ## B2: el vecino más cercano que prendería una LLAMARADA del viento de `_dir_decision` (cono de ±LLAMARADA_SEMIANGULO°, a ≤ LLAMARADA_ALCANCE u), o null. Decisión pura:

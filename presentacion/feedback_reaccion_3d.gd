@@ -130,7 +130,7 @@ static func _dibujar(padre: Node3D, pos: Vector3, col: Color, radio: float) -> v
 
 
 ## Una lámina por reacción. La resistencia es un instante y el mareo usa el reloj del enemigo.
-static func _lamina(dueno: Node3D, nombre: String, tam: Vector2) -> MeshInstance3D:
+static func _lamina(dueno: Node3D, nombre: String, tam: Vector2, shader: Shader = preload("res://presentacion/vfx/shaders/respuesta_golpe.gdshader")) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = nombre
 	mi.mesh = QuadMesh.new()
@@ -138,7 +138,7 @@ static func _lamina(dueno: Node3D, nombre: String, tam: Vector2) -> MeshInstance
 	mi.extra_cull_margin = tam.x
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://presentacion/vfx/shaders/respuesta_golpe.gdshader")
+	mat.shader = shader
 	mat.set_shader_parameter("edad", 0.0)
 	mat.render_priority = 6
 	mi.material_override = mat
@@ -176,3 +176,23 @@ static func mareo(dueno: Node3D, mi: MeshInstance3D, alto: float, restante: floa
 	mat.set_shader_parameter("edad", edad)
 	mat.set_shader_parameter("fuerza", smoothstep(0.0,0.08,edad)*smoothstep(0.0,0.14,restante))
 	return mi
+
+
+enum Impacto { DEBIL, BLOQUEO, HIELO, COSTRA }
+
+## Fijo en el punto de contacto aunque el golpe desplace al enemigo.
+static func impacto(dueno: Node3D, tipo: Impacto, altura: float, frente: Vector3 = Vector3.RIGHT) -> void:
+	if not dueno.is_inside_tree():
+		return
+	var bloqueo := tipo == Impacto.BLOQUEO
+	var tam := clampf(altura, 0.8, 1.65) * (1.55 if bloqueo else (2.05 if tipo == Impacto.DEBIL else 2.65))
+	var mi := _lamina(dueno, "Impacto", Vector2.ONE * tam, preload("res://presentacion/vfx/shaders/impacto_combate.gdshader"))
+	mi.top_level = true
+	mi.scale = Vector3(tam, tam, 1.0)
+	mi.global_position = dueno.global_position + Vector3.UP * (0.0 if bloqueo else altura * 0.52)
+	var mat := mi.material_override as ShaderMaterial
+	mat.set_shader_parameter("tipo", tipo)
+	mat.set_shader_parameter("frente", frente)
+	var tw := mi.create_tween()
+	tw.tween_property(mat, "shader_parameter/edad", 1.0, 0.58 if tipo >= Impacto.HIELO else 0.4)
+	tw.tween_callback(mi.queue_free)
