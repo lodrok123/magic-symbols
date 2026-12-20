@@ -18209,3 +18209,29 @@ Pablo: «Sí, el punto 4». Commit 89a457e02. Un enemigo que patrulla tranquilo 
 
 Pablo: «ok punto 5». Commit f47a41821. La pausa al entrar en la guarida venía de intro_frontera.gd, que creaba seis shaders desde texto en un fotograma; ahora uno por código, compartido y calentado tras el velo (CalentadorShaders). preparar(): 80 → 13-20 ms; fotograma de entrada 165-296 → 90-125 ms. Queda anotada en el tablero una ráfaga de ~100 ms al primer paso en la cueva. La propuesta del 20/12 queda cerrada: 1, 3, 4 y 5 hechos; 2 no compensa; 6 no hace falta.
 
+
+
+## 21/12/2026 · Pulido urgente: ruta solo con fuego, errores, tirones y revisión visual del rendimiento (Claude)
+
+Pablo (chat, 20/12): «Ejecuta todo lo urgente revisa que las pasadas de rendimiento no hayan afectado a la calidad visual». Son los puntos 1 a 4 del listado docs/PULIDO_2026-12-20.html.
+
+- **Puntos 1 y 2, la ruta** (commit c41b104c2). Todo estaba ya decidido; no hubo preguntas.
+  - **Bosque 02:** riega_pulsador → braseros_premio; dos_riegos → barril_muro; muíño de la ribera seco, con un vado hasta su cofre.
+  - **Bosque 03:** estatuas_sellos → b1_antorchas_tronco; braseros_orden → piedra_premio; escondite_muro sin muro.
+  - Las cuatro plantillas están aceptadas en el laboratorio. Los mapas se editaron a mano, sin regenerar.
+  - **HECHIZOS_RUTA:** la cueva da fuego, flecha, haz, muro y raido. Rebote, buscar y suelo salen de cofres de su nivel: laxe del Bosque 01, entrada del Bosque 02 y entrada del Bosque 03.
+  - **Brazal:** cofre legendario en el patio de la cabaña, porque aún no tiene interior. En la ruta la guardia no sube sin él (Guardia.REQUIERE_BRAZAL_EN_RUTA).
+  - **Bosque 01:** la piedra del muro (cats5) pasa a cofre común, sin engarce.
+  - **Muro con flecha sin ᛃ:** prueba_reglas_glifos da 0 fallos, gracias al trabajo sin commit de hechizo_vivo.gd (colisiones por forma).
+- **Punto 3, errores.** El del limo (Limo3D._construir_barra) y el cuelgue de prueba_colisiones_mapa en BosqueCabana ya no se reproducen. prueba_ruta_demo da 0 fallos y 0 SCRIPT ERROR. La prueba del Bosque 02 con 20 fallos es la del Bosque 02 antiguo (PruebaBosque02.tscn), que no está en la ruta.
+- **Punto 4, tirones** (commit dc777f6c4 y una parte sin commit). Medido con la máquina libre:
+  - **Primer hechizo contra un muro del bosque:** de 3,6-5,9 s a 91 ms. La causa era FormasHechizo._preparar, no generate_triangle_mesh. Ahora se hace tras el velo (FormasHechizo.precalentar). Va encima de las colisiones por forma, sin commit, y se confirmará con ellas.
+  - **Cueva, al cruzar la ReflectionProbe de la arena:** de 81-107 ms a 0 tirones de más de 50 ms, con una sonda temporal tras el velo (CalentadorShaders.SONDA_TEMPORAL).
+  - **HazGas:** ya no carga la jugadora escondida; _montar_escena de 280 a 85 ms.
+  - Quedan el primer apuntado (58-73 ms), la entrada de la arena (90 ms) y crear un HazGas (300-500 ms).
+- **Revisión visual de las pasadas de rendimiento.**
+  - **Materiales compartidos:** A/B en 5 casillas de TerrafinaC y Bosque01C, comparado con dos pasadas iguales sin compartir. Las diferencias (viento, pétalos, antorchas, el rótulo a medio fundir) están dentro del ruido: hasta 22 % de píxeles en el ruido y como mucho 19,6 % en el A/B. Fotos en output/ab_visual_pasadas.
+  - **Revisado en el código:** ninguna pieza cambia por su cuenta un material compartido. El quemado, el disolver y los reactivos sacan su copia; caja_y y viento_desde dependen de la malla, que forma parte de la clave.
+  - **Calentador, intro del Xigantón, dormir enemigos y haz de gas:** no tocan lo que se ve.
+  - **Sonda temporal:** deja diferencias de 1/255 en una casilla dentro de la sonda (invisibles).
+- **Tablero:** la ruta solo con fuego está en «Para probar»; la pregunta del raido, en «Decide Pablo».
