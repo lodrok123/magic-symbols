@@ -1244,6 +1244,8 @@ static func carga(lanz: Lanzador3D, elemento: String) -> void:
 	if lanz == null or not lanz.is_inside_tree():
 		return
 	cuenta["carga"] = int(cuenta["carga"]) + 1
+	if elemento == "fuego" and VfxToyJuego.carga_solo_chispas(lanz._preparado.get("hechizo") as Hechizo):
+		return
 	var a := AroCarga.new()
 	a.name = "AroCarga"
 	a.lanz = lanz

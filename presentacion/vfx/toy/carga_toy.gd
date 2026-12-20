@@ -12,6 +12,7 @@ const SpriteToy = preload("res://presentacion/vfx/toy/sprite_toy.gd")
 const SH_HALO: String = "res://presentacion/vfx/toy/halo_impacto.gdshader"
 const MAX_CHISPAS: int = 40
 
+var para_proyectil := false
 var _r_final: float = 0.4
 var _t: float = 0.0
 var _salida: float = -1.0
@@ -33,8 +34,9 @@ func montar(r_final: float, n_chispas: int, brillo: float = 1.0, radio_mult: flo
 	_n = clampi(n_chispas, 0, MAX_CHISPAS)
 	_brillo = brillo
 	_radio_mult = radio_mult
-	_halo = _glow("Brillo", 2.4, Color(1.0, 0.42, 0.1), 0.0)
-	_punto = _glow("Punto", 5.5, Color(1.0, 0.82, 0.45), 0.0)
+	if not para_proyectil:
+		_halo = _glow("Brillo", 2.4, Color(1.0, 0.42, 0.1), 0.0)
+		_punto = _glow("Punto", 5.5, Color(1.0, 0.82, 0.45), 0.0)
 	_mm = SpriteToy.chispas_mm("Chispas", MAX_CHISPAS, 2.0)
 	add_child(_mm)
 	actualizar(0.0, 0.12, 0.0)
@@ -107,15 +109,21 @@ func _process(delta: float) -> void:
 	actualizar(delta, _esc, _prog)
 
 
+static func _periodo_proyectil(p: float) -> float:
+	return lerpf(0.93, 0.54, p)
+
+
 static func _hash(a: float) -> float:
 	return fposmod(sin(a * 12.9898) * 43758.5453, 1.0)
 
 
 ## Estado de la chispa `i` en el instante `t` con el progreso `p`: {pos, dir (hacia la mano), u (edad 0..1), r0 (radio de nacimiento), rad (radio actual)}.
 func _chispa(i: int, t: float, p: float) -> Dictionary:
-	var periodo: float = lerpf(0.78, 0.45, p)
+	# Para la flecha se integra la fase en actualizar: al sostenerla no se
+	# recalcula el tiempo transcurrido con un periodo distinto.
+	var periodo: float = _periodo_proyectil(p) if para_proyectil else lerpf(0.78, 0.45, p)
 	var fase: float = float(i) / float(MAX_CHISPAS) + _hash(float(i) * 7.3) * 0.5
-	var x: float = t / periodo + fase
+	var x: float = (t if para_proyectil else t / periodo) + fase
 	var c: float = floorf(x)
 	var u: float = x - c
 	var sd: float = float(i) * 17.17 + c * 3.31
@@ -123,6 +131,11 @@ func _chispa(i: int, t: float, p: float) -> Dictionary:
 	var fi: float = TAU * _hash(sd + 2.0)
 	var d0: Vector3 = Vector3(sin(th) * cos(fi), cos(th), sin(th) * sin(fi))
 	var r0: float = _r_final * lerpf(1.3, 0.85, p) * _radio_mult * (0.75 + 0.5 * _hash(sd + 3.0))
+	if para_proyectil:
+		# La nube debe verse alrededor de la mano incluso con la flecha básica.
+		var radio := clampf(0.46 + 0.34 * _r_final, 0.48, 0.70)
+		r0 = radio * lerpf(1.24, 0.76, smoothstep(0.25, 1.0, p)) * _radio_mult * (0.77 + 0.46 * _hash(sd + 3.0))
+
 	var rad: float = r0 * (1.0 - u * u)                                    # acelera hacia la mano (la velocidad crece con u)
 	var giro: float = 1.1 * u * (0.6 + _hash(sd + 4.0))
 	var d: Vector3 = d0.rotated(Vector3.UP, giro)
@@ -138,7 +151,10 @@ func estado_chispas() -> Array:
 
 
 func actualizar(delta: float, escala: float, progreso: float) -> void:
-	_t += delta
+	if para_proyectil:
+		_t += delta / maxf(Engine.time_scale, 0.05) / _periodo_proyectil(clampf(progreso, 0.0, 1.0))
+	else:
+		_t += delta
 	_esc = escala
 	_prog = progreso
 	if _salida >= 0.0:
@@ -150,12 +166,13 @@ func actualizar(delta: float, escala: float, progreso: float) -> void:
 	var p: float = clampf(progreso, 0.0, 1.0)
 	var k: float = _r_final / FuegoToy.REF_BOLA.x
 	# brillo pequeño y suave que crece un poco con la carga + punto brillante al final
-	var tam_h: float = _r_final * lerpf(2.6, 4.4, p)
-	_halo.scale = Vector3(tam_h, tam_h, 1.0)
-	(_halo.material_override as ShaderMaterial).set_shader_parameter("brillo", lerpf(0.4, 1.25, p) * _brillo * _vida)
-	var tam_p: float = _r_final * lerpf(0.7, 1.1, p)
-	_punto.scale = Vector3(tam_p, tam_p, 1.0)
-	(_punto.material_override as ShaderMaterial).set_shader_parameter("brillo", 2.2 * smoothstep(0.6, 1.0, p) * _brillo * _vida)
+	if not para_proyectil:
+		var tam_h: float = _r_final * lerpf(2.6, 4.4, p)
+		_halo.scale = Vector3(tam_h, tam_h, 1.0)
+		(_halo.material_override as ShaderMaterial).set_shader_parameter("brillo", lerpf(0.4, 1.25, p) * _brillo * _vida)
+		var tam_p: float = _r_final * lerpf(0.7, 1.1, p)
+		_punto.scale = Vector3(tam_p, tam_p, 1.0)
+		(_punto.material_override as ShaderMaterial).set_shader_parameter("brillo", 2.2 * smoothstep(0.6, 1.0, p) * _brillo * _vida)
 	# chispas
 	var mm: MultiMesh = _mm.multimesh
 	var nv: int = n_visibles()
@@ -168,7 +185,14 @@ func actualizar(delta: float, escala: float, progreso: float) -> void:
 		var alfa: float = smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.84, 1.0, u)) * _vida
 		var largo: float = clampf(0.075 + 0.04 * float(e["vel"]), 0.075, 0.26) * pow(k, 0.5)
 		var ancho: float = 0.031 * pow(k, 0.5) * (1.0 - 0.45 * smoothstep(0.6, 1.0, u))
-		SpriteToy.poner_chispa(mm, i, e["pos"], e["dir"], largo, ancho, lerpf(0.95, 0.55, u), alfa, false)
+		var calor := lerpf(0.95, 0.55, u)
+		if para_proyectil:
+			# Brasa naranja al nacer, trazo más caliente al caer hacia la mano.
+			var peso := 0.78 + 0.42 * _hash(float(i) + 1.7)
+			ancho = 0.046 * peso
+			largo = (0.055 + 0.125 * u * u) * peso
+			calor = lerpf(0.16, 1.0, u)
+		SpriteToy.poner_chispa(mm, i, e["pos"], e["dir"], largo, ancho, calor, alfa, false)
 
 
 ## Se desvanece en `dur` s y se libera.

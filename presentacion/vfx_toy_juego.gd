@@ -432,6 +432,19 @@ static func _radio_carga(h: Hechizo) -> float:
 	return clampf(maxf(h.semieje_x, h.semieje_z) * Terreno3D.casilla, 0.15, CARGA_RADIO_MAX)
 
 
+## El proyectil de fuego concentra las chispas sin los aros genéricos de mano y libro.
+static func carga_solo_chispas(h: Hechizo) -> bool:
+	return h != null and h.elemento == "fuego" and h.proyectil and not h.haz and usa_toy("fuego")
+
+
+static func _cargar_en_mano(t: Node3D, h: Hechizo, dur: float) -> void:
+	var r := _radio_carga(h)
+	if t is FuegoToy and carga_solo_chispas(h):
+		(t as FuegoToy).empezar_carga(dur, r, true)
+	else:
+		t.call("empezar_carga", dur, r)
+
+
 # 7/12: entra / sale el modo de apuntar del Lanzador3D.
 func _al_modo(apuntando: bool) -> void:
 	if apuntando:
@@ -468,7 +481,7 @@ func _empezar_carga_apuntando() -> void:
 	var t: Node3D = _nuevo(elemento)
 	_colgar(t)
 	t.global_position = _pos_mano_lanzador()
-	t.call("empezar_carga", CARGA_APUNTAR_S * maxf(Engine.time_scale, 0.05), _radio_carga(h))      # el apuntado va a cámara lenta: se llena en CARGA_APUNTAR_S reales
+	_cargar_en_mano(t, h, CARGA_APUNTAR_S * maxf(Engine.time_scale, 0.05))      # el apuntado va a cámara lenta: se llena en CARGA_APUNTAR_S reales
 	_carga = t
 	_carga_el = elemento
 	_carga_apuntando = true
@@ -495,11 +508,10 @@ func _empezar_carga(elemento: String, pos: Vector3) -> void:
 	if _lanzador != null and _lanzador.has_method("tiempos_conjuro"):
 		t_forma = float((_lanzador.call("tiempos_conjuro", elemento) as Array)[2])
 	var dur: float = maxf(t_forma + carga_s, CARGA_MIN_S)
-	var r: float = _radio_carga(h)
 	var t: Node3D = _nuevo(elemento)
 	_colgar(t)
 	t.global_position = pos
-	t.call("empezar_carga", dur, r)
+	_cargar_en_mano(t, h, dur)
 	_carga = t
 	_carga_el = elemento
 	cargas += 1

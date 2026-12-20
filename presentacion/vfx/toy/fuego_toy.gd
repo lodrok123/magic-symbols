@@ -407,7 +407,7 @@ func escala_carga() -> float:
 	return _c_escala
 
 
-func empezar_carga(duracion: float, tam_final: Variant = null) -> void:
+func empezar_carga(duracion: float, tam_final: Variant = null, para_proyectil: bool = false) -> void:
 	var r: float = maxf(semieje_x, semieje_z)
 	if tam_final is Vector3:
 		r = maxf((tam_final as Vector3).x, (tam_final as Vector3).z)
@@ -431,7 +431,7 @@ func empezar_carga(duracion: float, tam_final: Variant = null) -> void:
 	_pop = false
 	if _cuerpo != null:
 		_cuerpo.visible = carga_bola_visible          # sin bola durante la carga: solo el brillo y las chispas de la mano (la luz de la bola sÃ­ sube)
-	_montar_carga()
+	_montar_carga(para_proyectil)
 	_aplicar_escala_carga(0.0)
 
 
@@ -589,7 +589,7 @@ func _process(delta: float) -> void:
 
 
 ## Brillo suave y chispas que se aglutinan en la mano (CargaToy). Cuelga de un nodo Â«CargaÂ» que no escala con la bola. Paleta de la bola (_rampa_bola), sin rojo oscuro.
-func _montar_carga() -> void:
+func _montar_carga(para_proyectil: bool) -> void:
 	var viejo: Node = get_node_or_null("Carga")
 	if viejo != null:
 		remove_child(viejo)
@@ -600,6 +600,7 @@ func _montar_carga() -> void:
 	_c_visual = CargaToy.new()
 	_c_visual.name = "Convergencia"
 	_c_nodo.add_child(_c_visual)
+	_c_visual.set("para_proyectil", para_proyectil)
 	_c_visual.call("montar", _c_r, carga_chispas, carga_brillo, carga_radio)
 
 
