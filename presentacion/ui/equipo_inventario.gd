@@ -80,6 +80,9 @@ var resumen := false
 var visor_brazal: TextureRect
 
 func _resumen(ver: bool) -> void:
+	if resumen == ver:
+		return
+	Sfx.play_ui("ui_cambiar" if ver else "ui_volver")
 	resumen = ver
 	if ver:
 		desplegar(false)
@@ -95,7 +98,7 @@ func enfocar(valor: bool) -> void:
 	if detalle:
 		desplegar(false)
 		orientacion = 0.0
-	Sfx.play_ui("ui_tick")
+	Sfx.play_ui("ui_cambiar" if valor else "ui_volver")
 
 func _restablecer() -> void:
 	if detalle and is_instance_valid(visor):
@@ -291,7 +294,7 @@ func mover(d: int) -> void:
 		sel = otro
 		primera = clampi(primera,maxi(0,sel-MAX_FILAS+1),sel)
 		_vestir()
-		Sfx.play_ui("ui_tick")
+		Sfx.play_ui("ui_tick", -23.0)
 
 func ponerse() -> bool:
 	var ok: bool = menu.ponerse_atuendo(id_elegido())
@@ -304,8 +307,9 @@ func mostrar(i: int) -> void:
 	if desplegado:
 		desplegar(false)
 	if i>=0 and not Estado.i().engarzada(i):
+		if consulta != i:
+			Sfx.play_ui("ui_tick")
 		consulta = i
-		Sfx.play_ui("ui_tick")
 		return
 	consulta = -1
 	if i == elegida or grandes == null:
@@ -326,7 +330,7 @@ func tecla(k: Key) -> bool:
 	if k == KEY_G or (k == KEY_ESCAPE and resumen):
 		_resumen(not resumen)
 	elif k == KEY_V or (k == KEY_ESCAPE and desplegado and not detalle):
-		desplegar(not desplegado)
+		alternar_vestuario()
 	elif k == KEY_Z or (k == KEY_ESCAPE and detalle):
 		enfocar(not detalle)
 	elif k >= KEY_1 and k <= KEY_4:
@@ -381,6 +385,12 @@ const MAX_FILAS := 5
 var desplegado := false
 var apertura := 0.0
 var primera := 0
+
+# Solo suena la acción directa. Al equipar ya suena la hebilla.
+func alternar_vestuario() -> void:
+	desplegar(not desplegado)
+	Sfx.play_ui("ui_cambiar" if desplegado else "ui_volver")
+
 
 func desplegar(valor: bool) -> void:
 	if valor:
@@ -546,7 +556,7 @@ func _gui_input(ev: InputEvent) -> void:
 		if solo_marco:
 			return
 		if CABECERA_ROPA.has_point(p) or (not desplegado and ficha_rect().has_point(p)):
-			desplegar(not desplegado)
+			alternar_vestuario()
 			return
 		for i in range(primera,mini(primera+MAX_FILAS,prendas.size())):
 			if desplegado and carta(i).end.y <= ficha_rect().position.y and carta(i).has_point(p):
