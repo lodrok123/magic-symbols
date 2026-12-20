@@ -49,7 +49,7 @@ var _tinta: BarraHud
 var _aguante_guardia: BarraHud = null          ## 5/12: aguante de la guardia (Guardia.aguante)
 const SEP_GUARDIA_PX: float = 40.0             ## de la fila de la tinta a la barrita de aguante de la guardia
 const ANCHO_GUARDIA_PX: float = 120.0
-const COLOR_GUARDIA: Color = Color(0.62, 0.8, 1.0)
+const COLOR_GUARDIA := Color("aec5a2")
 const COLOR_GUARDIA_BAJA: Color = Color(1.0, 0.55, 0.42)
 var _punto_infusion: ColorRect = null            ## 5/12: punto del color de la infusión de la guardia (Guardia.infusion), mientras dura
 const PUNTO_INFUSION_PX: float = 12.0
@@ -63,6 +63,32 @@ var _t_latido_vida: float = 0.0
 
 
 var _brazal := preload("res://presentacion/ui/brazal_hud.gd").new()
+
+var _base := Panel.new()
+var _pigmento := Label.new()
+var _ganancia := Label.new()
+var _oro := -1
+var _oro_t := 0.0
+var _combate_t := 0.0
+var _anterior := -1.0
+var _magia := -1.0
+var en_guardia := false
+
+func en_combate() -> bool:
+	return _combate_t > 0.0 or en_guardia
+
+func _contexto(delta: float) -> void:
+	_combate_t = maxf(0.0,_combate_t-delta)
+	_oro_t = maxf(0.0,_oro_t-delta)
+	var oro := Estado.i().oro
+	if oro>_oro and _oro>=0:
+		_oro_t = 2.2
+		_ganancia.text = "      + %d     ·     %d" % [oro-_oro,oro]
+	_oro = oro
+	_ganancia.visible = _oro_t>0.0
+	_ganancia.modulate.a = minf(1.0,_oro_t*3.0)
+
+
 
 func _ready() -> void:
 	layer = 9
@@ -84,25 +110,42 @@ func _ready() -> void:
 	_borde_vida.material = mat
 	_borde_vida.visible = false
 	raiz.add_child(_borde_vida)
-	var y0: float = Jugador3D.Y_BARRAS
+	var y0: float = Jugador3D.Y_BARRAS+5
+	_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_base.position = Vector2(X_PX,y0-5)
+	_base.add_theme_stylebox_override("panel",BolsaUI._caja(Color("162e29e0"),Color("958869"),1,14))
+	raiz.add_child(_base)
+	for etiqueta in [_pigmento,_ganancia]:
+		etiqueta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		etiqueta.visible = false
+		etiqueta.add_theme_font_override("font",TemaInterfaz.fuente())
+		etiqueta.add_theme_color_override("font_color",Color("efd4a0"))
+		var caja := BolsaUI._caja(Color("162e29ed"),Color("958869"),1,8)
+		BolsaUI._margenes(caja,9,5,9,5)
+		etiqueta.add_theme_stylebox_override("normal",caja)
+		raiz.add_child(etiqueta)
+	_ganancia.draw.connect(func(): BolsaUI.ArteMorral.dibujar(_ganancia,"oro",Vector2(17,16),25))
 	_vida = BarraHud.new()
-	_vida.position = Vector2(X_PX, y0)
+	_vida.icono = "fragmento_savia"
+	_vida.position = Vector2(X_PX+4,y0)
 	_vida.poner_ancho(ANCHO_PX)
 	raiz.add_child(_vida)
 	_frascos = Frascos.new()
 	_frascos.position = Vector2(X_PX, y0 + SEP_FILA_PX)
 	raiz.add_child(_frascos)
 	_tinta = BarraHud.new()
-	_tinta.position = Vector2(X_PX + ANCHO_FRASCOS_PX + SEP_TINTA_PX, y0 + SEP_FILA_PX)
-	_tinta.poner_ancho(ANCHO_PX - ANCHO_FRASCOS_PX - SEP_TINTA_PX)
+	_tinta.icono = "fragmento_tintero"
+	_tinta.position = _vida.position+Vector2(0,SEP_FILA_PX)
+	_tinta.poner_ancho(ANCHO_PX)
 	raiz.add_child(_tinta)
 	_aguante_guardia = BarraHud.new()               # 5/12: aguante de la guardia, pequeña y bajo la tinta; solo se ve con la guardia levantada o sin el aguante lleno
-	_aguante_guardia.position = Vector2(X_PX + ANCHO_FRASCOS_PX + SEP_TINTA_PX, y0 + SEP_FILA_PX + SEP_GUARDIA_PX)
-	_aguante_guardia.poner_ancho(ANCHO_GUARDIA_PX)
+	_aguante_guardia.icono = "guardia"
+	_aguante_guardia.position = _tinta.position+Vector2(0,SEP_FILA_PX)
+	_aguante_guardia.poner_ancho(ANCHO_PX)
 	_aguante_guardia.visible = false
 	raiz.add_child(_aguante_guardia)
 	_punto_infusion = ColorRect.new()                # 5/12: el punto del color de la infusión de la guardia, a la derecha de su barrita
-	_punto_infusion.position = _aguante_guardia.position + Vector2(ANCHO_GUARDIA_PX + PUNTO_INFUSION_SEP_PX, 2.0)
+	_punto_infusion.position = _aguante_guardia.position+Vector2(26,3)
 	_punto_infusion.size = Vector2(PUNTO_INFUSION_PX, PUNTO_INFUSION_PX)
 	_punto_infusion.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_punto_infusion.visible = false
@@ -144,6 +187,7 @@ func _tinta_jugador() -> Tinta:
 
 
 func _process(delta: float) -> void:
+	_contexto(delta)
 	_t_aviso = maxf(0.0, _t_aviso - delta)
 	consumibles.actualizar(delta)
 	actualizar()
@@ -184,22 +228,37 @@ func actualizar() -> void:
 	var t: Tinta = _tinta_jugador()
 	if t == null:
 		return
-	_tinta.poner_ancho(_ancho_barra(ANCHO_PX - ANCHO_FRASCOS_PX - SEP_TINTA_PX, t.maxima - Tinta.MAXIMA_INICIAL))
+	_tinta.poner_ancho(_ancho_barra(ANCHO_PX, t.maxima - Tinta.MAXIMA_INICIAL))
 	_tinta.poner_fraccion(t.fraccion())
-	var col: Color = t.color().darkened(0.25)
-	var est: String = t.estado()
-	if est == "baja":
-		col = COLOR_TINTA_BAJA
-	elif est == "sin_tinta":
-		col = COLOR_TINTA_SIN
-	if _t_aviso > 0.0:
-		col = col.lerp(Color(1.0, 0.15, 0.1), 0.7)
+	var col := t.color() if t.tiempo_pigmento()>0 else Color("94bdd7")
+	if _t_aviso>0:
+		col = col.lightened(0.42)
 	_tinta.poner_color(col)
 	var texto: String = "Tinta %d/%d" % [int(round(t.actual)), int(t.maxima)]
 	if t.tiempo_pigmento() > 0.0:
 		texto += " · %s %d s" % [t.nombre_pigmento(), int(ceil(t.tiempo_pigmento()))]
 	_tinta.poner_rotulo(texto)
-	_frascos.poner(t.frascos, Tinta.FRASCOS_MAX, t.color())
+	_frascos.poner(t.frascos, t.maxima_frascos(), t.color())
+	if v<_anterior or t.actual<_magia:
+		_combate_t = 4.0
+	_anterior = v
+	_magia = t.actual
+	var alerta := en_combate() or _aguante_guardia.visible or fr<=0.25 or t.fraccion()<Tinta.UMBRAL_BAJA or _t_aviso>0
+	_base.visible = MenuPausa.hud[0]==0 or alerta or fr<1 or t.fraccion()<1
+	_vida.visible = _base.visible
+	_tinta.visible = _base.visible
+	_base.size = Vector2(maxf(_vida.size.x,_tinta.size.x)+8,115 if _aguante_guardia.visible else 79)
+	var abajo := _base.position.y+(_base.size.y+5 if _base.visible else 0.0)
+	_frascos.position = Vector2(X_PX,abajo)
+	_frascos.visible = alerta or t.frascos<t.maxima_frascos() or _frascos.destello_activo()
+	_pigmento.visible = t.tiempo_pigmento()>0
+	_pigmento.position = Vector2(X_PX+(103 if _frascos.visible else 0),abajo)
+	_pigmento.text = texto.get_slice(" · ",1)
+	_ganancia.position = Vector2(X_PX,abajo+(40 if _frascos.visible or _pigmento.visible else 0))
+	for barra in [_vida,_tinta,_aguante_guardia]:
+		if barra.grande != (MenuPausa.hud[5]==1):
+			barra.grande = MenuPausa.hud[5]==1
+			barra.queue_redraw()
 
 
 ## 5/12: la barrita de aguante de la guardia. Solo visible con la guardia levantada, aturdida o sin el aguante lleno. `jugador` puede ser un Node de mentira (sin `guardia`): entonces no se ve.
@@ -207,6 +266,7 @@ func _actualizar_guardia() -> void:
 	if _aguante_guardia == null:
 		return
 	var g: Variant = jugador.get("guardia") if jugador != null else null
+	en_guardia = g is Guardia and g.levantada and g.t_aturdida<=0
 	_brazal.actualizar(g as Guardia)
 	if not (g is Guardia) or not (g as Guardia).visible_hud():
 		_aguante_guardia.visible = false
@@ -318,7 +378,6 @@ func cambiar_equipado() -> String:
 		if _circulo != null:
 			_circulo.temblar()
 	else:
-		_avisar("Equipado: %s (%d)" % [Objetos.nombre(id), consumibles.cantidad(id)], Objetos.color(id).lightened(0.35))
 		Sfx.play_ui("ui_tick")                      # M4: R cambia de consumible: tic y el icono gira 180°
 		if _circulo != null:
 			_circulo.girar()
@@ -402,36 +461,16 @@ class Frascos extends Control:
 			set_process(false)
 
 	func _draw() -> void:
-		for i in range(total):
-			_botella(i, i < llenos)
-
-	func _botella(i: int, lleno: bool) -> void:
-		var cx: float = LADO_PX * 0.5 + float(i) * (LADO_PX + SEP_PX)
-		var pop: float = 0.0
-		if i == _i_destello and _t_destello > 0.0:
-			pop = _t_destello / T_DESTELLO_S                       # 1 al vaciarse, 0 al acabar
-		var cy: float = 22.0
-		var r: float = 10.5 + pop * 2.5
-		# Sombra y cuerpo de vidrio.
-		draw_circle(Vector2(cx, cy + 1.5), r + 1.5, Color(0, 0, 0, 0.45))
-		draw_circle(Vector2(cx, cy), r + 1.0, TemaInterfaz.BORDE_CALIDO_OSCURO)
-		draw_circle(Vector2(cx, cy), r, VIDRIO if lleno else VIDRIO_VACIO)
-		if lleno:
-			draw_circle(Vector2(cx, cy + 0.5), r - 2.0, color.darkened(0.3))
-			draw_circle(Vector2(cx, cy + 1.0), r - 3.2, color)
-			draw_circle(Vector2(cx - 3.2, cy - 3.0), 2.2, Color(1, 1, 1, 0.7))
-		else:
-			draw_arc(Vector2(cx, cy), r - 1.0, 0.0, TAU, 20, Color(1, 1, 1, 0.16), 1.2, true)
-			draw_circle(Vector2(cx - 3.2, cy - 3.0), 1.6, Color(1, 1, 1, 0.14))
-		# Cuello y corcho.
-		var cuello := Rect2(Vector2(cx - 3.8, 5.0), Vector2(7.6, 9.0))
-		draw_rect(cuello, TemaInterfaz.BORDE_CALIDO_OSCURO)
-		draw_rect(cuello.grow(-1.0), VIDRIO if lleno else VIDRIO_VACIO)
-		draw_rect(Rect2(Vector2(cx - 4.8, 1.0), Vector2(9.6, 5.0)), CORCHO)
-		draw_rect(Rect2(Vector2(cx - 4.8, 1.0), Vector2(9.6, 5.0)), TemaInterfaz.BORDE_CALIDO_OSCURO, false, 1.0)
-		if pop > 0.0:
-			var halo: Color = color.lightened(0.5) if _recarga else Color(1, 1, 1)
-			draw_circle(Vector2(cx, cy), r + 3.0 + (4.0 * pop if _recarga else 0.0), Color(halo.r, halo.g, halo.b, (0.6 if _recarga else 0.45) * pop))
+		BolsaUI._caja(Color("162e29e6"),Color("958869"),1,10).draw(get_canvas_item(),Rect2(0,0,96,34))
+		var compacto := total>Tinta.FRASCOS_MAX
+		for i in (1 if compacto else total):
+			var p := Vector2(17+31*i,17)
+			var pop := _t_destello/T_DESTELLO_S if compacto or i==_i_destello else 0.0
+			BolsaUI.ArteMorral.dibujar(self,"tonico_tinta" if i<llenos else "frasco_vacio",p,28+7*pop)
+			if pop>0:
+				draw_circle(p,14,Color(color.lightened(0.5) if _recarga else Color.WHITE,0.5*pop))
+		if compacto:
+			draw_string(TemaInterfaz.fuente(),Vector2(32,23),"%d / %d" % [llenos,total],1,59,16,Color("f5ebd6"))
 
 
 ## --- El círculo del consumible equipado ---
@@ -486,7 +525,19 @@ class Circulo extends Control:
 		tween_giro = _nuevo_tween(tween_giro)
 		tween_giro.tween_property(self, "fx_giro", 0.0, HudEoW.T_GIRO_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+	var ultimo := ""
+	var nombre_t := 0.0
+	var modo := -1
+
 	func _process(_delta: float) -> void:
+		if consumibles != null and ultimo!=consumibles.equipado():
+			ultimo = consumibles.equipado()
+			nombre_t = 2.0
+			queue_redraw()
+		if nombre_t>0.0 or modo!=MenuPausa.hud[4]:
+			nombre_t = maxf(0.0,nombre_t-_delta)
+			modo = MenuPausa.hud[4]
+			queue_redraw()
 		if consumibles != null and (consumibles.escudo_activo() or consumibles.regen_activa()):
 			queue_redraw()                                              # el anillo de tiempo se mueve; sin efectos activos no gasta redibujados
 
@@ -494,7 +545,7 @@ class Circulo extends Control:
 		if consumibles == null:
 			return
 		var f: Font = TemaInterfaz.fuente()
-		var c := Vector2(size.x - RADIO_PX - 14.0, RADIO_PX + 12.0)
+		var c := Vector2(size.x-RADIO_PX-10,size.y-52)
 		if fx_tembl != 0.0:
 			draw_set_transform(Vector2(fx_tembl, 0.0), 0.0, Vector2.ONE)
 		var id: String = consumibles.equipado()
@@ -509,10 +560,10 @@ class Circulo extends Control:
 		if id != "":
 			if fx_giro != 0.0:
 				draw_set_transform(c + Vector2(fx_tembl, 0.0), fx_giro, Vector2.ONE)          # el icono gira sobre el centro del círculo
-				Objetos.dibujar(self, id, Vector2(0, -2), RADIO_ICONO_PX)
+				BolsaUI.dibujar_objeto(self,id,Vector2.ZERO,68,true)
 				draw_set_transform(Vector2(fx_tembl, 0.0), 0.0, Vector2.ONE)
 			else:
-				Objetos.dibujar(self, id, c + Vector2(0, -2), RADIO_ICONO_PX)
+				BolsaUI.dibujar_objeto(self,id,c,68,true)
 			if n <= 0:
 				draw_circle(c, RADIO_PX - 2.0, Color(0.05, 0.05, 0.08, 0.62))
 		else:
@@ -533,15 +584,17 @@ class Circulo extends Control:
 			draw_arc(p, 11.5, 0.0, TAU, 20, TemaInterfaz.BORDE_CALIDO, 1.6, true)
 			draw_string(f, p + Vector2(-13.0, 6.0), str(n), HORIZONTAL_ALIGNMENT_CENTER, 26.0, 16, TemaInterfaz.TINTA_PERGAMINO if n > 0 else HudEoW.COLOR_VIDA_BAJA)
 		# Las teclas: Q (usar) a la izquierda y R (siguiente) arriba a la derecha.
-		_tecla(f, c + Vector2(-RADIO_PX - 6.0, -4.0), "Q", 24.0)
-		_tecla(f, c + Vector2(RADIO_PX * 0.8, -RADIO_PX * 0.95), "R", 20.0)
+		_tecla(f,c+Vector2(-RADIO_PX-6,-4),Controles.texto_teclas("usar_consumible"),24)
+		_tecla(f,c+Vector2(RADIO_PX*0.8,-RADIO_PX*0.95),Controles.texto_teclas("cambiar_consumible"),20)
 		# El nombre, debajo, con contorno.
 		# 20/12 (revisión de menús): sin consumible no se escribe nada; basta el círculo vacío con su «—».
-		if id != "":
-			var nombre: String = Objetos.nombre(id)
-			var y: float = c.y + RADIO_PX + 20.0
-			draw_string_outline(f, Vector2(0.0, y), nombre, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, TemaInterfaz.CONTORNO_PX, TemaInterfaz.CONTORNO)
-			draw_string(f, Vector2(0.0, y), nombre, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, TemaInterfaz.TEXTO)
+		if id!="" and (modo==1 or (modo==0 and nombre_t>0)):
+			var nombre := Objetos.nombre(id)
+			var px := 18 if MenuPausa.hud[5] else 15
+			var w := f.get_string_size(nombre,0,-1,px).x+22
+			var p := c-Vector2(51+w,16)
+			BolsaUI._caja(Color("162e29e6"),Color("958869"),1,8).draw(get_canvas_item(),Rect2(p,Vector2(w,32)))
+			draw_string(f,p+Vector2(0,22),nombre,1,w,px,Color("f5ebd6"))
 
 	## [fracción que queda (0 = nada que pintar), color] del efecto activo.
 	func _anillo() -> Array:
@@ -553,13 +606,16 @@ class Circulo extends Control:
 
 	## Una placa pequeña con la letra de la tecla, centrada en `p`.
 	func _tecla(f: Font, p: Vector2, letra: String, lado: float) -> void:
+		letra = letra.get_slice(" / ",0)
+		var ancho := maxf(lado,f.get_string_size(letra,0,-1,int(lado*0.62)).x+8)
+		p.x = minf(p.x,size.x-ancho*0.5)
 		var caja := StyleBoxFlat.new()
 		caja.bg_color = TemaInterfaz.PERGAMINO_DIALOGO
 		caja.border_color = TemaInterfaz.BORDE_CALIDO
 		caja.set_border_width_all(2)
 		caja.set_corner_radius_all(int(lado * 0.28))
 		caja.anti_aliasing = true
-		var r := Rect2(p - Vector2(lado, lado) * 0.5, Vector2(lado, lado))
+		var r := Rect2(p - Vector2(ancho, lado) * 0.5, Vector2(ancho, lado))
 		caja.draw(get_canvas_item(), r)
 		var cuerpo: int = int(lado * 0.62)
-		draw_string(f, Vector2(r.position.x, r.position.y + lado * 0.5 + cuerpo * 0.36), letra, HORIZONTAL_ALIGNMENT_CENTER, lado, cuerpo, TemaInterfaz.TINTA_PERGAMINO)
+		draw_string(f, Vector2(r.position.x, r.position.y + lado * 0.5 + cuerpo * 0.36), letra, HORIZONTAL_ALIGNMENT_CENTER, ancho, cuerpo, TemaInterfaz.TINTA_PERGAMINO)

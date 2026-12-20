@@ -76,7 +76,19 @@ var visor: TextureRect
 var orientacion := 0.0
 var seguimiento := 0.0
 
+var resumen := false
+var visor_brazal: TextureRect
+
+func _resumen(ver: bool) -> void:
+	resumen = ver
+	if ver:
+		desplegar(false)
+		_restablecer()
+	queue_redraw()
+
+
 func enfocar(valor: bool) -> void:
+	resumen = false
 	if not is_instance_valid(chicas):
 		return
 	detalle = valor
@@ -184,6 +196,8 @@ func _visor(rect: Rect2, alto: float, y: float) -> SubViewport:
 	tex.size = rect.size
 	tex.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(tex)
+	if vistas.size()==1:
+		visor_brazal = tex
 	if vistas.size()==2:
 		lente = cam
 		visor = tex
@@ -191,6 +205,7 @@ func _visor(rect: Rect2, alto: float, y: float) -> SubViewport:
 	return sv
 
 func abrir() -> void:
+	resumen = false
 	desplegado = false
 	apertura = 0.0
 	primera = 0
@@ -285,6 +300,9 @@ func ponerse() -> bool:
 	return ok
 
 func mostrar(i: int) -> void:
+	resumen = false
+	if desplegado:
+		desplegar(false)
 	if i>=0 and not Estado.i().engarzada(i):
 		consulta = i
 		Sfx.play_ui("ui_tick")
@@ -305,7 +323,9 @@ func mostrar(i: int) -> void:
 		Sfx.play_ui("ui_tick")
 
 func tecla(k: Key) -> bool:
-	if k == KEY_V or (k == KEY_ESCAPE and desplegado and not detalle):
+	if k == KEY_G or (k == KEY_ESCAPE and resumen):
+		_resumen(not resumen)
+	elif k == KEY_V or (k == KEY_ESCAPE and desplegado and not detalle):
 		desplegar(not desplegado)
 	elif k == KEY_Z or (k == KEY_ESCAPE and detalle):
 		enfocar(not detalle)
@@ -363,6 +383,9 @@ var apertura := 0.0
 var primera := 0
 
 func desplegar(valor: bool) -> void:
+	if valor:
+		resumen = false
+		_restablecer()
 	desplegado = valor
 	primera = clampi(sel-2,0,maxi(0,prendas.size()-MAX_FILAS))
 	if not Sensacion3D.ACTIVA:
@@ -432,6 +455,10 @@ func selector(puesto: String) -> void:
 	for j in 2:
 		linea(datos[j],Vector2(45,y+78+20*j),16,275,LUZ)
 
+	if desplegado and id != puesto:
+		linea("Vista previa",Vector2(45,y+149),18,260,ORO)
+		linea("Compara las pasivas en la ficha.",Vector2(45,y+175),16,272,LUZ)
+		return
 	var pasiva: Dictionary = Atuendos.PASIVAS[id]
 	var indice: int = pasiva.icono
 	var origen := Vector2(indice%3,floori(indice/3.0))*512
@@ -473,7 +500,8 @@ func vestuario() -> void:
 		var r := accesorio(i)
 		var y := r.get_center().y
 		var compacto := smoothstep(0.0,1.0,apertura)
-		BolsaUI._caja(Color("1d332ed9"),ORO if i==1 and detalle else Color("607669"),1,8).draw(get_canvas_item(),r)
+		var activo := not desplegado and resumen == (i==0)
+		BolsaUI._caja(Color("405949") if activo else Color("1d332ed9"),ORO if activo else Color("607669"),1,8).draw(get_canvas_item(),r)
 		var lado := minf(114,r.size.y*1.08)
 		var tam := Vector2(lado,lado) if i==1 else Vector2(lado*0.76,lado*0.465)
 		var x := lerpf(88.0,74.0,compacto)
@@ -496,6 +524,11 @@ func _gui_input(ev: InputEvent) -> void:
 		if ev.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			mover(1 if ev.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 			return
+	if ev is InputEventMouseMotion and not solo_marco and not detalle and not desplegado:
+		if accesorio(0).has_point(ev.position):
+			_resumen(true)
+		elif accesorio(1).has_point(ev.position):
+			_resumen(false)
 	if ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_LEFT and ev.position.x >= 347:
 		if ev.position.x > 690:
 			vuelta += ev.relative.x*0.015
@@ -526,12 +559,15 @@ func _gui_input(ev: InputEvent) -> void:
 			ponerse()
 			return
 		for i in 4:
-			if gema(i).has_point(p):
+			if not desplegado and gema(i).has_point(p):
 				mostrar(i)
 				return
+		if resumen and Rect2(706,82,410,486).has_point(p):
+			menu.ir_a_glifos()
+			return
 		if accesorio(0).has_point(p):
 			menu.ir_a_glifos()
-		elif accesorio(1).has_point(p) or Rect2(700,90,436,264).has_point(p):
+		elif accesorio(1).has_point(p) or not desplegado and Rect2(700,90,436,264).has_point(p):
 			enfocar(not detalle)
 		elif Rect2(360,550,324,44).has_point(p):
 			ponerse()
@@ -559,6 +595,45 @@ func rama(origen: Vector2, d: Vector2) -> void:
 		var lado := perpendicular*(1 if j%2==0 else -1)
 		draw_colored_polygon(PackedVector2Array([a,a+d*0.10+lado*0.13,a+d*0.25+lado*0.16,a+d*0.15+lado*0.04]),ORO)
 
+func _comparar() -> void:
+	var actual := Atuendos.puesto(Atuendos.pj_de(get_tree()))
+	var proximo := id_elegido()
+	texto("Vestuario",916,127,28)
+	for i in 2:
+		var id := actual if i == 0 else proximo
+		var y := 184 + 171*i
+		texto("AHORA" if i == 0 else ("AL EQUIPAR" if actual!=proximo else "EQUIPADO"),916,y,15,ORO)
+		if not Atuendos.PASIVAS.has(id):
+			texto("Sin pasiva",916,y+48,22)
+			continue
+		var pasiva: Dictionary = Atuendos.PASIVAS[id]
+		var indice: int = pasiva.icono
+		var origen := Vector2(indice%3,floori(indice/3.0))*512
+		draw_texture_rect_region(ICONOS_PASIVAS,Rect2(748,y+24,69,69),Rect2(origen,Vector2(512,512)))
+		linea(pasiva.nombre,Vector2(827,y+44),22,253,TINTA)
+		draw_multiline_string(TemaInterfaz.fuente(),Vector2(827,y+72),Atuendos.beneficio(id),0,241,17,3,TINTA)
+	draw_line(Vector2(763,315),Vector2(1068,315),ORO)
+	texto("Ya lo llevas puesto" if actual==proximo else ("Sustituirá a tu pasiva actual" if Atuendos.tiene(proximo) else "Aún no tienes este atuendo"),916,515,17,ORO)
+	texto("← →   Elegir      A / D   Girar      "+("F   Equipar      " if actual!=proximo and Atuendos.tiene(proximo) else "")+"Esc   Plegar",576,620,17)
+
+
+func _paginas() -> void:
+	texto("Grimorio",916,120,28)
+	draw_texture_rect(preload("res://art/ui/grimorio_verde.png"),Rect2(808,144,216,133),false)
+	texto("Páginas preparadas",916,315,23)
+	var lanz := get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
+	var total := Repertoire.pages_available(lanz.PAGES) if lanz != null else 0
+	if total == 0:
+		texto("Sin páginas preparadas",916,399,18)
+	for i in total:
+		var nombre := lanz.nombre_pagina(i)
+		var y := 341 + (i+0.5)*155.0/total
+		linea("%d     %s" % [i+1, nombre if nombre!="" else "Sin asignar"], Vector2(769,y),18,300,TINTA)
+	texto("T   Abrir glifos",916,536,19,ORO)
+	texto("T   Abrir glifos       G   Brazal       A / D   Girar       Esc   Volver",576,620,17)
+
+
+
 func _draw() -> void:
 	if brazal == null and not solo_marco:
 		return
@@ -572,10 +647,17 @@ func _draw() -> void:
 	draw_texture_rect_region(ATLAS,Rect2(690,58,443,534),FICHA)
 	brillo(Rect2(372,500,310,64),Color("08080399"))
 	draw_rect(Rect2(352,550,335,40),Color("091e16cf"))
-	draw_circle(Vector2(981,34),11,ORO)
-	draw_circle(Vector2(981,34),8,Color("855010"),false,2,true)
+	BolsaUI.ArteMorral.dibujar(self,"oro",Vector2(980,32),36)
 	texto(str(Estado.i().oro),1023,41,22)
 	vestuario()
+	visor_brazal.visible = not desplegado and not resumen
+	texto("A / D   ·   Girar" if not detalle else "A / D   ·   Inclinar",524,577,17)
+	if desplegado:
+		_comparar()
+		return
+	if resumen:
+		_paginas()
+		return
 	texto("Brazal del Resguardo",916,94,24)
 	var total_gemas := 0
 	for i in 4:
@@ -584,7 +666,6 @@ func _draw() -> void:
 	texto("Gemas   %d/4"%total_gemas,916,373,23)
 	for d in [-1,1]:
 		rama(Vector2(916+d*63,365),Vector2(d*54,-6))
-	texto("A / D   ·   Girar" if not detalle else "A / D   ·   Inclinar",524,577,17)
 	for i in 4:
 		var r := gema(i)
 		var p := r.get_center()-Vector2(0,16)
@@ -612,13 +693,13 @@ func _draw() -> void:
 		texto("Engarce de "+NOMBRES[consulta].to_lower(),916,515,23,LUZ)
 		texto("Recompensa legendaria",916,539,17,ORO)
 	elif elegida>=0:
-		texto(NOMBRES[elegida]+(" activa" if elegida==activa else " · Vista previa"),916,515,23,Joyas.COLORES[elegida])
+		texto("%s%s   ·   %s s" % [NOMBRES[elegida]," activa" if elegida==activa else " · Vista previa",Guardia.INFUSION_S],916,515,21,ORO)
 		texto(EFECTOS[elegida],916,539,17)
 	else:
 		texto("Resguardo",916,515,23,LUZ)
 		texto("Elige un hueco para ver dónde conseguir la gema." if total_gemas==0 else "Elige una esencia para ver su efecto.",916,539,17)
 	texto(Estado.PISTAS_GEMAS[consulta] if consulta>=0 else ("Busca cofres legendarios" if total_gemas==0 else "Recarga por síntesis en la hoguera o con el alquimista"),916,562,15,ORO)
-	texto("Z   Alejar       A / D   Inclinar       1–4   Esencias       R   Restablecer       Esc   Volver" if detalle else "Flechas   Elegir      F   Equipar      Z   Brazal      A / D   Girar      1–4   Esencias      %s   Bolsa      Esc   Volver"%Controles.texto_teclas("mochila"),576,620,17)
+	texto("Z   Alejar       A / D   Inclinar       1–4   Esencias       R   Restablecer       Esc   Volver" if detalle else "V   Vestuario      G   Grimorio      Z   Brazal      A / D   Girar      1–4   Esencias      R   Restablecer      Esc   Volver",576,620,16)
 
 
 ## El codo queda bajo y la mano cruza el pecho. Conserva los dedos del idle.
@@ -689,4 +770,3 @@ void fragment() {
 """
 	visor.material = mat
 	visor.modulate.a = 0.0
-

@@ -63,8 +63,8 @@ func actualizar(g: Guardia) -> void:
 	var d := ceili(g.t_infusion*10.)
 	var factor := clampf((get_viewport_rect().size.x*0.5-105.)/358.,0.60,1.)
 	scale=Vector2.ONE*factor
-	var abierto := g.levantada or ahora - _t_cambio < T_ABIERTO or _viaje < 1.0
-	var mostrar := g.levantada or _activa>=0 or total>0
+	var abierto: bool = g.t_aturdida<=0 and (g.levantada or MenuPausa.hud[3]==1)
+	var mostrar := true
 	if mostrar and (not visible or cambio or d!=_decimas or antes!=_activa or _alzada!=g.levantada or abierto!=_abierto):
 		queue_redraw()
 	_decimas=d
@@ -85,30 +85,6 @@ func _texto(p: Vector2, s: String, tam: int, color: Color, ancho: float = -1.0, 
 	draw_string(f,p,s,alineacion,ancho,tam,color)
 
 
-func _sello(i: int, c: Vector2, tinta: Color, hueco: Color) -> void:
-	draw_set_transform(c, 0.0, Vector2.ONE * 0.8)
-	match i:
-		0:
-			draw_colored_polygon(PackedVector2Array([Vector2(-1,-12),Vector2(4,-4),Vector2(7,-6),Vector2(9,3),Vector2(5,9),Vector2(0,11),Vector2(-6,8),Vector2(-9,2),Vector2(-5,-6),Vector2(-4,0)]),tinta)
-			draw_colored_polygon(PackedVector2Array([Vector2(0,-2),Vector2(4,6),Vector2(0,10),Vector2(-4,6)]),hueco)
-		1:
-			draw_circle(Vector2(-3,4),6.5,tinta)
-			draw_circle(Vector2(5,-5),4.5,tinta)
-			draw_circle(Vector2(-6,-7),2.3,tinta)
-			draw_circle(Vector2(-5,2),1.7,hueco)
-		2:
-			for n in 3:
-				var puntos := PackedVector2Array()
-				for x in 21:
-					puntos.append(Vector2(x-10.,(n-1)*6.+sin(x*0.30+n*0.38)*2.1))
-				draw_polyline(puntos,tinta,2.4,true)
-		3:
-			draw_colored_polygon(PackedVector2Array([Vector2(0,-12),Vector2(7,0),Vector2(-7,0)]),tinta)
-			draw_circle(Vector2(0,2),7.4,tinta)
-			draw_arc(Vector2(0,2),4.,0.4,1.8,12,hueco,1.7,true)
-	draw_set_transform(Vector2.ZERO)
-
-
 func _draw() -> void:
 	var activa := _activa>=0
 	var luz: Color=Guardia.INFUSIONES[Guardia.ESENCIAS[_activa]]["color"] if activa else Color("#95cefa")
@@ -116,7 +92,7 @@ func _draw() -> void:
 	# La tira con los cuatro huecos (detrás del círculo), solo cuando hace falta elegir o algo acaba de cambiar.
 	if _abierto:
 		var tira := StyleBoxFlat.new()
-		tira.bg_color = Color(papel, 0.94)
+		tira.bg_color = Color("162e29ed")
 		tira.border_color = TemaInterfaz.BORDE_CALIDO
 		tira.set_border_width_all(2)
 		tira.set_corner_radius_all(22)
@@ -126,30 +102,33 @@ func _draw() -> void:
 		draw_style_box(tira, Rect2(CENTRO.x, CENTRO.y - 24, HUECO_X - CENTRO.x + PASO_HUECO * 3 + 30, 48))
 		for i in 4:
 			var p := _hueco(i)
-			if _cantidades[i] < 0:                     # sin la gema: hueco vacío y punteado
-				draw_arc(p, RADIO_HUECO, 0.0, TAU, 40, Color(TemaInterfaz.BORDE_CALIDO_OSCURO, 0.55), 1.5, true)
-				_texto(p + Vector2(-10, 5), str(i+1), 14, Color(TemaInterfaz.TINTA_PERGAMINO, 0.5), 20)
-				continue
-			var tinta: Color = Guardia.INFUSIONES[Guardia.ESENCIAS[i]]["color"]
-			var disponible := _cantidades[i] > 0
-			if not disponible and i != _activa:
-				tinta = Color("#9a958a")
-			if i == _activa:
-				draw_circle(p, RADIO_HUECO + 5.0, Color(tinta, 0.30))
-			draw_circle(p, RADIO_HUECO, papel.lerp(tinta, 0.18))
-			draw_arc(p, RADIO_HUECO, 0.0, TAU, 40, tinta.darkened(0.25), 2.6 if i == _activa else 1.4, true)
-			_sello(i, p, tinta.darkened(0.15), papel.lerp(tinta, 0.18))
-			# La tecla arriba a la izquierda y las cargas abajo a la derecha.
-			_texto(p + Vector2(-RADIO_HUECO - 6, -RADIO_HUECO + 6), str(i+1), 14, TemaInterfaz.TINTA_PERGAMINO, 12)
-			_texto(p + Vector2(RADIO_HUECO - 6, RADIO_HUECO + 4), str(_cantidades[i]), 14, TemaInterfaz.TINTA_PERGAMINO if disponible else HudEoW.COLOR_VIDA_BAJA, 14)
-		if activa:
-			_texto(Vector2(HUECO_X - RADIO_HUECO, CENTRO.y - 32), "%s · %.1f s" % [NOMBRES[_activa], _decimas/10.], 15, TemaInterfaz.TEXTO, -1.0, true)
+			var disponible := _cantidades[i]>0
+			draw_circle(p,19,Color("203831"))
+			draw_circle(p,19,Color("efd4a0") if i==_activa else Color("82947c"),false,2 if i==_activa else 1,true)
+			if _cantidades[i]>=0:
+				BolsaUI.ArteMorral.dibujar(self,Guardia.ESENCIAS[i],p,34)
+				if not disponible:
+					draw_circle(p,18,Color("162e2999"))
+				draw_circle(p+Vector2(14,11),10,Color("132922"))
+				_texto(p+Vector2(4,16),str(_cantidades[i]),13,Color("f5ebd6"),20)
+			else:
+				_texto(p+Vector2(-10,5),"–",15,Color("b1b8a4"),20)
+			if _alzada:
+				BolsaUI._caja(papel,Color("a58c62"),1,5).draw(get_canvas_item(),Rect2(p+Vector2(-10,20),Vector2(20,21)))
+				_texto(p+Vector2(-10,36),str(i+1),14,TemaInterfaz.TINTA_PERGAMINO,20)
+	if activa:
+		_texto(Vector2(84,34),"%s · %.1f s" % [NOMBRES[_activa],_decimas/10.],16,TemaInterfaz.TEXTO,-1.0,true)
 	# El círculo del brazal, como el del consumible: sombra, marco cálido y pergamino.
 	draw_circle(CENTRO + Vector2(0, 3), RADIO + 3.0, Color(0, 0, 0, 0.5))
 	draw_circle(CENTRO, RADIO + 2.0, TemaInterfaz.BORDE_CALIDO_OSCURO)
 	draw_circle(CENTRO, RADIO, papel)
 	draw_arc(CENTRO, RADIO - 1.0, 0.0, TAU, 48, TemaInterfaz.BORDE_CALIDO, 3.0, true)
-	Guardia.Engarces.dibujar_icono(self,BRAZAL,Rect2(CENTRO-Vector2(39,40),Vector2(78,78)),_activa)
+	BolsaUI.ArteMorral.dibujar(self,"brazal_resguardo",CENTRO,62)
+	if not activa:
+		var tecla := Controles.texto_teclas("guardia").get_slice(" / ",0)
+		var ancho := maxf(22,TemaInterfaz.fuente().get_string_size(tecla,0,-1,14).x+10)
+		BolsaUI._caja(papel,Color("a58c62"),1,5).draw(get_canvas_item(),Rect2(CENTRO+Vector2(17,16),Vector2(ancho,22)))
+		_texto(CENTRO+Vector2(17,32),tecla,14,TemaInterfaz.TINTA_PERGAMINO,ancho)
 	if activa:
 		var resto := clampf(_decimas/(10.*Guardia.INFUSION_S),0.,1.)
 		draw_arc(CENTRO, RADIO + 6.0, -PI/2., -PI/2. + TAU*resto, 40, Color(0, 0, 0, 0.6), 6.0, true)

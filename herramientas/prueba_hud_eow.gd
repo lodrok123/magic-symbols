@@ -214,6 +214,12 @@ func _hud() -> void:
 	hud.actualizar()
 	_ok(hud._vida.size.x > ancho_vida and hud._tinta.size.x > ancho_tinta, "las mejoras de capacidad ensanchan ambas barras")
 	_ok(hud._tinta.position == origen_tinta and hud._frascos.llenos == 3, "la ampliación respeta el espacio y el estado de los frascos")
+	j.tinta.partida.mejoras["frascos_tinta"] = 3
+	j.tinta.frascos = 5
+	hud.actualizar()
+	_ok(hud._frascos.llenos==5 and hud._frascos.total==6,"la reserva ampliada muestra cinco de seis")
+	j.tinta.partida.mejoras.erase("frascos_tinta")
+	j.tinta.frascos = 3
 	e.vida_max = Estado.VIDA_BASE
 	j.tinta.maxima = Tinta.MAXIMA_INICIAL
 	hud.actualizar()
@@ -327,18 +333,18 @@ func _menu() -> void:
 	m.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
 	_ok(m.pestana_id() == "misiones" and m.funcional(MenuPestanas.INDICE_MISIONES) and m._pag_mis.visible and not m._pag_inv.visible, "Misiones es funcional y enseña su página")
 	_ok(m._diario.filas().size() == 1 and m._diario.seleccionada == "a" and m._diario.ficha("a")["titulo"] == "Las cuatro tareas", "la lista y la ficha son las del diario de misiones")
-	# 2/12: todo el menú es el libro; Q/E recorren todas las secciones, la bolsa incluida, dando la vuelta.
+	# Q/E alternan Bolsa y Equipo. J lleva al libro.
 	m.cambiar_pestana(0)
 	m.siguiente_pestana(-1)
-	_ok(m.pestana_id() == "estadisticas", "Q desde la bolsa da la vuelta a la última (Diario)")
+	_ok(m.pestana_id() == "vestuario", "Q desde la bolsa abre Equipo")
 	m.siguiente_pestana(1)
 	_ok(m.pestana_id() == "inventario", "E desde la última vuelve a la bolsa")
 	# Teclas
 	m._input(_tecla(KEY_E))
-	_ok(m.pestana_id() == "misiones", "la tecla E pasa a la sección siguiente (Misiones)")
+	_ok(m.pestana_id() == "vestuario", "E abre Equipo")
 	m._input(_tecla(KEY_Q))
 	m._input(_tecla(KEY_Q))
-	_ok(m.pestana_id() == "estadisticas", "la tecla Q vuelve a la anterior (dos veces desde Misiones: da la vuelta al Diario)")
+	_ok(m.pestana_id() == "vestuario", "dos cambios con Q vuelven a Equipo")
 	m._input(_tecla(KEY_J))
 	_ok(m.abierta and m.pestana_id() == "misiones", "J con el menú abierto salta a Misiones")
 	m._input(_tecla(KEY_I))
