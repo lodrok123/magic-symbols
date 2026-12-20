@@ -24,6 +24,8 @@ var _nivel_actual: String = ""
 var _m: Dictionary = {}                  ## el mapa regenerado del nivel actual
 var _puente_hecho: bool = false
 var avisos_permitidos: Array = []        ## trozos de aviso del generador que no cuentan como fallo (vacío en los niveles de bosque; los de revisión de assets admiten los de la cámara de salas)
+## 20/12: con algo (el motivo), el .txt NO se compara con lo que regenera el generador: es un mapa retocado a mano que no se debe regenerar (prueba_cueva_terrafina).
+var mapa_a_mano: String = ""
 
 
 func _escenario() -> void:
@@ -140,7 +142,10 @@ func _comprobar_estatico() -> void:
 	var m: Dictionary = _m
 	# 1 · El .txt es lo que sale de sus parámetros.
 	var en_disco: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
-	_ok("1 %s: el .txt es exactamente lo que el generador saca de sus parámetros" % nombre, Exportador._sin_fecha(en_disco) == Exportador._sin_fecha(Exportador.texto_mapa(m)))
+	if mapa_a_mano != "":
+		print("      1 %s: el .txt NO se compara con el generador (%s)" % [nombre, mapa_a_mano])
+	else:
+		_ok("1 %s: el .txt es exactamente lo que el generador saca de sus parámetros" % nombre, Exportador._sin_fecha(en_disco) == Exportador._sin_fecha(Exportador.texto_mapa(m)))
 	_ok("1 %s: el generador no da errores" % nombre, (m["errores"] as Array).is_empty(), str(m["errores"]))
 	var avisos: Array = []
 	for a in m["avisos"]:
@@ -169,7 +174,8 @@ func _comprobar_estatico() -> void:
 	# 27/11: los enemigos que no van por letra (limo, gólem, chamán… en la cueva de los niveles de revisión de assets) se montan desde su `; pieza`: también cuentan (en los niveles de bosque no hay ninguno).
 	for linea_e in m["lineas"]:
 		var te: PackedStringArray = String(linea_e).substr(1).strip_edges().split(" ", false)
-		if te.size() >= 5 and te[0] == "pieza" and ["limo", "golem", "chaman", "mouro", "gatopedro", "goblin_escudo"].has(te[2]):
+		# 20/12: y el jefe Xigantón de Cueva_Terrafina (19/12), que va por `; pieza … elemental_jefe` y no por la letra G
+		if te.size() >= 5 and te[0] == "pieza" and ["limo", "golem", "chaman", "mouro", "gatopedro", "goblin_escudo", "elemental_jefe"].has(te[2]):
 			letras += 1
 	_ok("2 %s: un enemigo montado por cada W y A del plano (%d)" % [nombre, letras], montados == letras, "%d montados, %d letras, %d en stats" % [montados, letras, int(m["stats"]["enemigos"])])
 	if pz != null:
