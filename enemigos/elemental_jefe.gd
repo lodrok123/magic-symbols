@@ -422,9 +422,9 @@ static var VUELCA_LADEO: float = 16.0
 static var VUELCA_TORSO: float = 72.0
 static var VUELCA_CADERA: float = 0.2            ## (sin uso desde el 7/12: la cadera la pone DESPERTAR_CADERA)
 static var VUELCA_CABEZA: float = 35.0
-static var VUELCA_PUNO: Vector3 = Vector3(0.12, 0.3, 0.3)      ## el OTRO puño, respecto a su hombro: arriba y delante, a punto de caer
-static var VUELCA_CODO: Vector3 = Vector3(1.0, 0.5, -0.2)
-static var VUELCA_PUNO_DIR: Vector3 = Vector3(-0.1, -0.5, 0.85)
+static var VUELCA_PUNO: Vector3 = Vector3(0.31, -0.02, 0.43)  ## el segundo puño pasa por delante del hombro sin rebasar la cabeza
+static var VUELCA_CODO: Vector3 = Vector3(1.0, 0.14, -0.52)
+static var VUELCA_PUNO_DIR: Vector3 = Vector3(-0.08, -0.94, 0.34)
 static var REVERENCIA_CLIP_T: float = 2.5
 static var REVERENCIA_LADEO: float = 6.0
 static var REVERENCIA_TORSO: float = 55.0
@@ -907,28 +907,26 @@ func _tocar_referencia() -> bool:
 	return true
 
 
-## La palma hacia la jugadora precede al cierre de los puños. Los pies
-## siguen en guardia durante el gesto y al caer el peso sobre los nudillos.
-func _crear_alto(ap: AnimationPlayer) -> void:
-	if ap.has_animation("Elem_Alto"):
+## Los nudillos quedan plantados al final del despertar. Ambos brazos
+## comparten tiempos y objetivos en espejo hasta el contacto con el suelo.
+func _crear_golpe_frontera(ap: AnimationPlayer) -> void:
+	if ap.has_animation("Elem_GolpeFrontera"):
 		return
 	var sk := _c.pj._esqueleto()
 	var base := ap.get_animation(POSE_BASE_CLIP)
-	var inicio := PosesElemental.muestrear(sk,ap.get_animation("Elem_Despertar"),2.55)
-	var alto := _pose_guardia(sk,base,0.02,-11,0)
-	_plantar(sk,alto,"Left",Vector3(0.39,1.34,0.76),Vector3(0.78,-0.5,-0.18),Vector3(0.04,1,0.09))
-	_plantar(sk,alto,"Right",Vector3(-0.57,0.67,0.17),Vector3(-0.8,-0.2,-0.4),Vector3(0,-1,0.25))
-	var cierra := PosesElemental.copia(alto)
-	_plantar(sk,cierra,"Left",Vector3(0.38,1.28,0.55),Vector3(0.79,-0.6,-0.18),Vector3(-0.12,0.13,0.9))
-	var alza := _pose_guardia(sk,base,0.03,-18,0)
-	_brazos(sk,alza,Vector3(0.32,0.56,0.23),true,Vector3(0.8,0.26,-0.25),Vector3(-0.18,0.58,0.44))
-	var golpe := _pose_guardia(sk,base,-0.24,54,0)
-	_brazos(sk,golpe,Vector3(0.51,0.15,0.72),false,AGACHADO_CODO,AGACHADO_PUNO_DIR)
-	PosesElemental.girar(sk,golpe,"mixamorig_Head",Vector3.RIGHT,-28)
+	var apoyo := PosesElemental.muestrear(sk,ap.get_animation("Elem_Despertar"),2.55)
+	var carga := _pose_de_pie(sk,base,POSE_BASE_T,-0.09,19,-9,
+		Vector3(0.54,0.69,0.82),false,Vector3(0.8,-0.32,-0.41),Vector3(-0.09,-0.56,0.82))
+	var sube := _pose_de_pie(sk,base,POSE_BASE_T,0.01,-2,-6,
+		Vector3(0.67,1.19,0.68),false,Vector3(0.74,-0.48,-0.42),Vector3(-0.13,0.17,0.92))
+	var alza := _pose_de_pie(sk,base,POSE_BASE_T,0.03,-12,-4,
+		Vector3(0.52,1.61,0.49),false,Vector3(0.82,0.10,-0.31),Vector3(-0.18,0.53,0.67))
+	var golpe := _pose_de_pie(sk,base,POSE_BASE_T,-0.24,61,-36,
+		Vector3(0.51,PUNO_SUELO_Y,0.72),false,AGACHADO_CODO,AGACHADO_PUNO_DIR)
 	var guardia := _pose_guardia(sk,base,0,0,0)
-	var claves := [[0.0,inicio],[0.45,alto],[0.97,alto],[1.13,cierra],[1.39,alza,1.0,true],
-		[1.64,golpe,CURVA_GOLPE,true],[1.84,golpe],[2.25,guardia]]
-	ap.get_animation_library("").add_animation("Elem_Alto",PosesElemental.clip_de_claves(sk,claves,0.055))
+	var claves := [[0.0,apoyo],[0.40,apoyo],[0.63,carga],[0.86,sube],[1.16,alza],
+		[1.30,alza],[1.64,golpe,CURVA_GOLPE,true],[1.84,golpe],[2.25,guardia]]
+	ap.get_animation_library("").add_animation("Elem_GolpeFrontera",PosesElemental.clip_de_claves(sk,claves,0.065))
 
 
 ## Al dispararse la secuencia (aún sentado, mientras se cierran las bocas): levanta la cabeza.
@@ -942,7 +940,7 @@ func _al_disparar_secuencia() -> void:
 	# La puerta identifica la arena de la ruta. Los demás mapas conservan su guion.
 	var puerta := c.mundo.find_child("jefe1_puerta",true,false) as Node3D
 	if not secuencia.corta and puerta != null and c.get_viewport().get_camera_3d() != null:
-		_crear_alto(ap)
+		_crear_golpe_frontera(ap)
 		secuencia.frontera = preload("res://enemigos/intro_frontera.gd").new()
 		secuencia.add_child(secuencia.frontera)
 		secuencia.frontera.preparar(c, puerta)
