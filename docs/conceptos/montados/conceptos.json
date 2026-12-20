@@ -452,6 +452,39 @@
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/humo_y_baba.txt"
   },
   {
+   "id": "b1_postigos_gemelos",
+   "titulo": "Los postigos gemelos",
+   "nivel": "PtDobleSolucion",
+   "sala": 1,
+   "receta": "necesita fuego+flecha · tipo premio · PtDobleSolucion, sala 1 · bioma bosque",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: m1 = decorado, m2 = decorado, m3 = decorado, ba = brasero, bb = brasero, rj = puerta, cierre = logica, cofre = cofre\nReglas: abre cuando=cierre.activado hace=rj.abrir",
+   "solucion": "solucion muro: golpe fuego 4:1 con flecha+linea_z+linea_z desde 3:4 | espera rj abierta | max 6 | abre cofre\nsolucion otro_lado: golpe fuego 3:1 con flecha+linea_z+linea_z desde 4:4 | espera rj abierta | max 6\nsolucion manual: golpe fuego ba con flecha desde 3:4 | reposo 1.4 | golpe fuego bb con flecha desde 4:4 | espera rj abierta | max 6",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b1_postigos_gemelos.txt"
+  },
+  {
+   "id": "b2_luz_prestada",
+   "titulo": "La luz prestada",
+   "nivel": "PtDobleSolucion",
+   "sala": 2,
+   "receta": "necesita fuego+flecha+rebote · tipo premio · PtDobleSolucion, sala 2 · bioma bosque",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: m1 = decorado, cerca = brasero, mv0 = decorado, br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion prepara: golpe fuego cerca con flecha desde 2:4 | espera cerca encendido | reinicia br | golpe fuego 4:0 con flecha+rebote+buscar desde 4:5 | espera br encendido | max 8 | abre cofre\nsolucion prepara2: golpe fuego cerca con flecha desde 2:4 | espera cerca encendido | reinicia br | reposo 0.6 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:5 | espera br encendido | max 8\nsolucion manual1: reinicia br | reposo 0.25 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8\nsolucion manual2: reinicia br | reposo 0.5 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8\nsolucion manual3: reinicia br | reposo 0.75 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b2_luz_prestada.txt"
+  },
+  {
+   "id": "r2_relevo_cantera",
+   "titulo": "El relevo de la cantera",
+   "nivel": "PtDobleSolucion",
+   "sala": 3,
+   "receta": "necesita tierra · tipo premio · PtDobleSolucion, sala 3 · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: rj = puerta, pa = pulsador, r1 = roca_empujable, pb = pulsador, r2 = roca_empujable, cierre = logica, cofre = cofre\nReglas: abre cuando=cierre.activado hace=rj.abrir",
+   "solucion": "solucion fila: golpe tierra 3:2 con linea_x desde 3:6 | espera rj abierta | max 6 | abre cofre\nsolucion galeria: empuja r1 n 1 | reposo 0.8 | empuja r2 n 1 | espera rj abierta | max 6",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/r2_relevo_cantera.txt"
+  },
+  {
    "id": "piedra_pista",
    "titulo": "Bloque de piedra en la pista",
    "nivel": "PtEmpujePulso",
@@ -1057,6 +1090,17 @@
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/haz_fila_braseros.txt"
   },
   {
+   "id": "b2_luz_esquina",
+   "titulo": "La luz que dobla la esquina",
+   "nivel": "PtLuzEsquina",
+   "sala": 1,
+   "receta": "necesita fuego+flecha+rebote+buscar · tipo premio · PtLuzEsquina, sala 1 · bioma bosque",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: mv0 = decorado, br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion A: reinicia br | reposo 0 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7 | abre cofre\nsolucion B: reinicia br | reposo 0.25 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7\nsolucion C: reinicia br | reposo 0.5 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7\nsolucion D: reinicia br | reposo 0.75 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7\nsolucion E: reinicia br | reposo 0 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7 | abre cofre\nsolucion F: reinicia br | reposo 0.25 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b2_luz_esquina.txt"
+  },
+  {
    "id": "roca_tras_seto",
    "titulo": "La roca tras el seto",
    "nivel": "PtNuevos1",
@@ -1084,8 +1128,8 @@
    "nivel": "PtNuevos1",
    "sala": 5,
    "receta": "necesita fuego+flecha+rebote · tipo premio · PtNuevos1, sala 5",
-   "objetivo": "Pablo (27/11): «pones una pared y un brasero siendo imposible encenderlo sin un rebote». Rehecho el 8/12 tras su playtest de PtFuegoBosque3 («es skipeable: no te obliga a hacer nada que no sea fuego + flecha; usa muros para obligar a cambiar la estrategia»): antes el túnel se pisaba y desde él había tiro directo. Ahora la sala tiene en su pared de la derecha una VENTANA de dos casillas (9,4 y 9,5: precipicio, no se pisa, la flecha pasa) que da a una capilla cerrada de 2x4 a la que NO se puede entrar. El brasero está en la esquina de arriba de la capilla (10,2), escondido detrás del muro de la sala: ninguna casilla de la sala lo ve (por la ventana solo se ve la parte de abajo de la capilla). Solución: flecha de fuego CON REBOTE contra la pared del fondo de la capilla: entra por la ventana algo inclinada hacia arriba, rebota y vuelve arriba a la izquierda hasta el brasero. La prueba apunta a 13:2, el «brasero espejo» detrás de esa pared, desde 8:5. Sin rebote la flecha muere en la pared del fondo. Al encenderse el brasero aparece un cofre en la sala. ALCANCE: unas 5,5 casillas: fuego + cinco flechas + rebote (con cuatro no llega).",
-   "antes": "Piezas: br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "objetivo": "Pablo (27/11): «pones una pared y un brasero siendo imposible encenderlo sin un rebote». Rehecho el 8/12 tras su playtest de PtFuegoBosque3 («es skipeable: no te obliga a hacer nada que no sea fuego + flecha; usa muros para obligar a cambiar la estrategia»): antes el túnel se pisaba y desde él había tiro directo. Ahora la sala tiene en su pared de la derecha una VENTANA de dos casillas (9,4 y 9,5: precipicio, no se pisa, la flecha pasa) que da a una capilla cerrada de 2x4 a la que NO se puede entrar. El brasero está en la esquina de arriba de la capilla (10,2), escondido detrás del muro de la sala: ninguna casilla de la sala lo ve (por la ventana solo se ve la parte de abajo de la capilla). Solución: flecha de fuego CON REBOTE contra la pared del fondo de la capilla: entra por la ventana algo inclinada hacia arriba, rebota y vuelve arriba a la izquierda hasta el brasero. La prueba apunta a 13:2, el «brasero espejo» detrás de esa pared, desde 8:5. Sin rebote la flecha muere en la pared del fondo. 20/12: la ventana era « » (hueco) y al estampar quedaba como suelo de la sala: se entraba andando a la capilla. Ahora son dos muretes bajos (`decorado … bajo=si`, como en b1_antorcha_oculta): la flecha pasa por encima y la jugadora no. Una sima `_` no vale: corta el vuelo del hechizo. Lo vigila la prueba capilla_cerrada (`no_cruza`). Al encenderse el brasero aparece un cofre en la sala. ALCANCE: unas 5,5 casillas: fuego + cinco flechas + rebote (con cuatro no llega).",
+   "antes": "Piezas: br = brasero, mv0 = decorado, mv1 = decorado, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
    "solucion": "solucion A: golpe fuego 13:2 con flecha+flecha+flecha+flecha+flecha+rebote desde 8:5 | espera br encendido | max 6 | abre cofre",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/rebote_brasero_pared.txt"
   },

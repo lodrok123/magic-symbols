@@ -334,6 +334,30 @@
    "coste": "montado",
    "recomendacion": "rechazar"
   },
+  "b1_postigos_gemelos": {
+   "existe": "Montado en PtDobleSolucion, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtDobleSolucion.tscn (busca la sala 1) 6 pruebas en el comprobador (3 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_estrecho, nada_tarde).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "b2_luz_prestada": {
+   "existe": "Montado en PtDobleSolucion, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtDobleSolucion.tscn (busca la sala 2) 8 pruebas en el comprobador (5 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_senuelo, control_desfase).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "r2_relevo_cantera": {
+   "existe": "Montado en PtDobleSolucion, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtDobleSolucion.tscn (busca la sala 3) 4 pruebas en el comprobador (2 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, control).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
   "piedra_pista": {
    "existe": "Montado en PtEmpujePulso, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtEmpujePulso.tscn (busca la sala 1) 0 pruebas en el comprobador (0 de solución).",
    "falta": "Estado en el catálogo: rechazado.",
@@ -774,6 +798,14 @@
    "coste": "montado",
    "recomendacion": "cambiar"
   },
+  "b2_luz_esquina": {
+   "existe": "Montado en PtLuzEsquina, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtLuzEsquina.tscn (busca la sala 1) 10 pruebas en el comprobador (6 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, control_0, control_1, control_2).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
   "roca_tras_seto": {
    "existe": "Montado en PtNuevos1, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtNuevos1.tscn (busca la sala 3) 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada, nada_solo_quemar).",
    "falta": "Estado en el catálogo: pendiente.",
@@ -791,7 +823,7 @@
    "recomendacion": ""
   },
   "rebote_brasero_pared": {
-   "existe": "Montado en PtNuevos1, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtNuevos1.tscn (busca la sala 5) 16 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque, nd_8_2, nd_8_3, nd_8_4, nd_8_5, nd_8_6, nd_8_7, nd_7_6, nd_6_7, nd_8_4b, nd_8_5b, nd_8_6b, nd_8_7b, nada_sin_rebote, nada_cofre).",
+   "existe": "Montado en PtNuevos1, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtNuevos1.tscn (busca la sala 5) 17 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque, nd_8_2, nd_8_3, nd_8_4, nd_8_5, nd_8_6, nd_8_7, nd_7_6, nd_6_7, nd_8_4b, nd_8_5b, nd_8_6b, nd_8_7b, nada_sin_rebote, nada_cofre, capilla_cerrada).",
    "falta": "Estado en el catálogo: pendiente.",
    "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
