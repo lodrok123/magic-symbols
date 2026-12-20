@@ -18154,3 +18154,13 @@ Decisiones de Pablo a las dudas que salieron:
 - **Trampa dragón**: su chorro mantiene **su propio alcance** (`alcance=`, 3-6) aunque el haz de la jugadora mida 4; el dibujo tiene que llegar hasta donde hiere.
 - **Botón T5**: la ventana pasa de 8 a **11,5 s** (proporcional al andar). Hecho.
 - **Cámara de salas**: suelta el foco a **3,15 u/s** (antes 4,5). Hecho.
+
+20/12 (Claude). **Lote de arreglos rápidos sin intervención** (Pablo: «Sí, el lote rápido», tras la revisión de pendientes). Cada uno con su commit y su prueba:
+- **Trampa dragón** (decisión de Pablo de arriba): el chorro pide su largo con `haz_alcance_fijo` = `alcance` (3-6) en `objetos/trampa_dragon_3d.gd`; ya no pasa por el haz de 4 de la jugadora. prueba_trampas_pared: 3.3-3.6 pasan; quedan 6.4, 6.6 y 7.3 (trampa de flechas). Commit e68d5c58d.
+- **Carga = Z** (decisión del 20/12): «R,DL,R» en `TrazosRectos.SELLOS` y en la guía; icono `art/ui/glyphs/retardo.png` redibujado como Z. prueba_trazos_rectos 0 fallos. Commit fb33a3508.
+- **Créditos**: Provencal, pack SH, audio de referencia y plan de Meshy pasan a «Licencias confirmadas» (MS-348); `nucleo/datos/creditos.txt` regenerado. Commit a1e9676cd.
+- **Monte Sumicio sin subida de un salto** (MS-360): fuera `sube_saltando_nivel` en la maqueta. Pruebas igual que antes. Commit cae32e355.
+- **rebote_brasero_pared**: la ventana de la capilla son dos muretes bajos (una sima `_` corta el vuelo del hechizo). Paso nuevo `no_cruza` en comprobar_puzles_agua; 16 de 16. Commit 809c442dd; tanda montados regenerada (0a216723d).
+- **prueba_niveles_bosque**: los dos trozos que un «\n» escrito a mano metía en un comentario se ejecutan; «sin puzles se llega a todos los claros» queda como aviso hasta decidir qué exigir en niveles lineales. Commit c49cf9b2c.
+- Ya estaban hechos y se cierran en el tablero: MS-523 (hoja cb_*), cb_grieta_pila_placa (cuerda por el aire), MS-393 (vestido), MS-416 (mezcla), MS-454 (musgo y madera, commit fdd6e5883: pasa a «Para revisar»).
+- No eran rápidos: MS-336 (falta una señal común de diálogo, jefe y muerte para el ducking) y los registros de playtest (esperan el veredicto de la auditoría de persistencia; hoy 21.109 archivos, 246 MB).
