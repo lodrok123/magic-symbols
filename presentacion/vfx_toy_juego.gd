@@ -761,6 +761,22 @@ func _en_hechizo(_estado: String, elemento: String, g: Dictionary, origen: Vecto
 		return
 	if g.has("estalla"):
 		vida = clampf(float((g["estalla"] as Dictionary)["t"]), VIDA_MIN, VIDA_MAX)      # 3/11 (R5): la bola de agua que crece estalla cuando dice la lógica
+	if Lanzador3D.MuroFuego.aplica(hv.h):
+		var total := 0
+		for ev in g.get("eventos", []):
+			if total >= SITIOS_MAX:
+				break
+			var pos2: Vector2 = ev["pos"]
+			var dir2: Vector2 = ev["dir"]
+			var orientacion := Vector3(dir2.x, 0, dir2.y).normalized()
+			var muro := Lanzador3D.MuroFuego.new(hv.h, Vector3(pos2.x, suelo, pos2.y), orientacion)
+			var crear := _muro_fijo.bind(hv.h, muro.centro, orientacion, float(g["vida_total"]), total > 0)
+			if float(ev["t"]) > 0.0:
+				get_tree().create_timer(float(ev["t"]), false).timeout.connect(crear)
+			else:
+				crear.call()
+			total += 1
+		return
 	var sitios: Array = []
 	var ruta: Array = []
 	for e in (g.get("eventos", []) as Array):
@@ -819,6 +835,12 @@ func _huella(g: Dictionary, centro: Vector3, d: Vector3) -> Vector2:
 	return Vector2(maxf(semi + cas * 0.6, cas * 1.75), maxf(delante + cas * 0.6, cas * 2.0))
 
 
+func _muro_fijo(h: Hechizo, centro: Vector3, d: Vector3, vida: float, sin_luz: bool) -> void:
+	var t := _volumen("fuego", h, centro, d, vida)
+	if sin_luz and t != null:
+		_sin_luz(t)
+
+
 func _volumen(elemento: String, h: Hechizo, pie: Vector3, d: Vector3, vida: float, huella: Vector2 = Vector2.ZERO) -> Node3D:
 	if _vivos >= MAX_VIVOS:
 		return null
@@ -833,8 +855,11 @@ func _volumen(elemento: String, h: Hechizo, pie: Vector3, d: Vector3, vida: floa
 	t.global_position = pos
 	t.look_at(pos + d, Vector3.UP)                 # el X del muro queda de lado al tiro
 	t.rotate_y(float(FuegoToy.describir(h, Terreno3D.casilla)["giro_y"]))
-	t.call("lanzar", -1.0)
-	_expira_en(t, vida)
+	if Lanzador3D.MuroFuego.aplica(h):
+		t.call("lanzar", vida)   # el repliegue ocurre dentro de la vida de la zona
+	else:
+		t.call("lanzar", -1.0)
+		_expira_en(t, vida)
 	return t
 
 

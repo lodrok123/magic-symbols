@@ -397,6 +397,16 @@ func _muro_aturde() -> void:
 	var j0: ElementalJefe = null
 	var g := _nuevo(Vector2i(12, 4))
 	j0 = g._jefe_elem
+	var zona: Lanzador3D.ZonaV2 = _l._zonas_v2.back()
+	_ok("4 aviso: aún no hay fuego activo", j0.celdas_de_muro_de_fuego().is_empty())
+	zona.avanzar(0.45)
+	_ok("4 brote: solo arde el centro", zona.tramo > 0.0 and zona.tramo < zona.muro.largo)
+	zona.avanzar(0.30)
+	_ok("4 la franja quema pero el resto de la misma casilla no", zona.toca_muro(zona.muro.centro) and not zona.toca_muro(zona.muro.centro + zona.muro.normal * 0.95))
+	var centro := zona.muro.centro
+	var extremo := centro + zona.muro.normal.cross(Vector3.UP) * zona.muro.largo
+	_ok("4 el borde alcanza el cuerpo y respeta el exterior", zona.toca_muro(extremo, 0.32) and not zona.toca_muro(extremo + zona.muro.normal.cross(Vector3.UP) * 0.40, 0.32))
+	_ok("4 el humo final no quema y los extremos se apagan primero", zona.muro.alcance(2.0, 0.40) < zona.tramo and zona.muro.alcance(2.0, 0.08) == 0.0)
 	var celdas: Dictionary = j0.celdas_de_muro_de_fuego()
 	_ok("4 el muro de fuego de la jugadora se detecta (zona `muro_geo` de fuego): %d casillas" % celdas.size(), celdas.size() >= 1, str(celdas.keys()))
 	if celdas.is_empty():
@@ -846,6 +856,9 @@ func _defensa() -> void:
 	# un muro REAL (fuego + linea_z) tendido sobre otra
 	g = await _fila(true)
 	HechizoVivo.crear(_hz("fuego", {"linea_z": 3}), _origen(JUG_FILA), Vector3.LEFT, _l, null, {}, true)
+	g._jefe_elem.tick(DT)
+	_ok("6 el aviso no quema las enredaderas", g._vides.all(func(vid: Enredadera3D) -> bool: return vid.fase == Enredadera3D.Fase.VIVA))
+	(_l._zonas_v2.back() as Lanzador3D.ZonaV2).avanzar(0.75)
 	var muro: Dictionary = g._jefe_elem.celdas_de_muro_de_fuego()
 	var sobre: int = 0
 	for v in g._vides:

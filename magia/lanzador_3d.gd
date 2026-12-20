@@ -4419,6 +4419,47 @@ static func colocar_barreras(p_mundo: Node3D) -> int:
 	return n
 
 
+## Franja del muro de fuego fijo. El aviso, el brote y la retirada comparten reloj con FuegoToy.
+class MuroFuego:
+	const AVISO := 0.34
+	const BROTE := 0.36
+	const FINAL := 0.8
+	var centro: Vector3
+	var normal: Vector3
+	var largo: float
+	var fondo: float
+	var alto: float
+
+	static func aplica(h: Hechizo) -> bool:
+		return h.elemento == "fuego" and h.muro_geo and not h.viaja and h.solidez <= 0.0 and h.crece <= 0.0 and maxf(h.semieje_x, h.semieje_z) >= 2.0 * minf(h.semieje_x, h.semieje_z) - 0.0001
+
+	func _init(h: Hechizo, pie: Vector3, direccion: Vector3) -> void:
+		var cas := Terreno3D.casilla
+		normal = Vector3(direccion.x, 0, direccion.z).normalized()
+		if normal.is_zero_approx():
+			normal = Vector3.RIGHT
+		centro = pie + normal * maxf(GeometriaV2.adelanto(h.geo()), 0.0) * cas
+		if h.semieje_z > h.semieje_x:
+			normal = normal.cross(Vector3.UP)
+		largo = maxf(h.semieje_x, h.semieje_z) * cas
+		fondo = minf(h.semieje_x, h.semieje_z) * cas + 0.04  # ondulación del borde de la llama
+		alto = h.semieje_y * cas
+
+	# Frente del shader fuego_lelu: la sección empieza a contar al levantar ~un tercio de su altura.
+	func alcance(edad: float, restante: float) -> float:
+		var abre := 1.35 * (edad - AVISO) / BROTE - 0.13
+		var queda := 1.13 - 1.35 * (1.0 - restante / FINAL)
+		return largo * clampf(minf(abre, queda), 0.0, 1.0)
+
+	func toca(p: Vector3, radio: float, tramo: float, altura: float = 0.0) -> bool:
+		if tramo <= 0.0 or p.y > centro.y + alto or p.y + altura < centro.y - 0.10:
+			return false
+		var q := p - centro
+		var dx := maxf(absf(q.dot(normal.cross(Vector3.UP))) - tramo, 0.0)
+		var dz := maxf(absf(q.dot(normal)) - fondo, 0.0)
+		return dx * dx + dz * dz <= radio * radio
+
+
 ## Zona de una receta V2 con pulsos (plasma, gas, campo): vive `vida` s y cada `intervalo` llama al pulso de su estado (HechizoVivo.pulsar).
 class ZonaV2 extends Node3D:
 	var lanz: Lanzador3D = null
@@ -4428,6 +4469,26 @@ class ZonaV2 extends Node3D:
 	var origen: Vector3 = Vector3.ZERO
 	var celdas: Dictionary = {}          ## Vector2i -> true
 	var vida: float = 1.0
+	var muro: MuroFuego
+	var tramo := 0.0
+	var _siguiente: Dictionary = {}
+	var _marcas: Dictionary = {}
+
+	func toca_muro(p: Vector3, radio: float = 0.0, altura: float = 0.0) -> bool:
+		return muro.toca(p, radio, tramo, altura) if muro != null else celdas.has(Terreno3D.celda_de(p))
+
+	func _actualizar_muro() -> void:
+		tramo = muro.alcance(edad, vida)
+		if tramo <= 0.0 or not is_instance_valid(lanz):
+			return
+		for c in _marcas.keys():
+			var p := Terreno3D.centro_de(c, muro.centro.y)
+			if toca_muro(p, Terreno3D.casilla * 0.5):
+				lanz.marcar_celda(elemento, c)
+				_marcas.erase(c)
+		# La entrada de un cuerpo no debe esperar al siguiente pulso de daño.
+		HechizoVivo.pulso_plasma(lanz, self, true)
+
 	var metodo_pulso: String = ""
 	var intervalo: float = 0.25          ## s entre pulsos (el `intervalo` del Hechizo)
 	var dano_periodico: float = 0.0      ## puntos/s del pulso de plasma (el `dano_periodico` del Hechizo)
@@ -4446,6 +4507,8 @@ class ZonaV2 extends Node3D:
 	func avanzar(delta: float) -> void:
 		vida -= delta
 		edad += delta
+		if muro != null:
+			_actualizar_muro()
 		_acum += delta
 		while _acum >= intervalo and vida > 0.0:
 			_acum -= intervalo

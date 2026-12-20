@@ -35,17 +35,17 @@ const PILAR_IRREG_CHARCO: float = 0.28
 ## MURO = CORTINA DENSA (17/11, Pablo, con un vídeo de muros de fuego entre columnas): el muro ya no es una red calada de lenguas (se veía a través) sino un cuerpo lleno que solo se
 ## rompe en lenguas arriba, con vetas verticales. Mismos mandos que el pilar de una lengua.
 const MURO_RELLENO: float = 0.68         ## `desfase` (0,45 era la red calada de antes)
-const MURO_EROSION: float = 1.3          ## `fuerza_grad`
+const MURO_EROSION: float = 1.48         ## `fuerza_grad`
 const MURO_EROSION_POT: float = 2.0      ## `pot_grad`: la erosión, arriba
-const MURO_ESTIRA: float = 0.7           ## repeticiones verticales de la textura (< 1 = vetas más largas)
-const MURO_CALOR: float = -0.28          ## compensa en la rampa el relleno de más: sin amarillo
-const MURO_BASE_M: float = 0.3           ## altura máx. (m) a la que sube el contacto con el suelo según el ruido: con el cuerpo lleno, el corte recto de la base se notaba
+const MURO_ESTIRA: float = 0.50          ## repeticiones verticales de la textura (< 1 = vetas más largas)
+const MURO_CALOR: float = -0.18          ## base cálida con puntas naranjas
+const MURO_BASE_M: float = 0.17          ## altura máx. (m) a la que sube el contacto con el suelo según el ruido: con el cuerpo lleno, el corte recto de la base se notaba
 const MURO_ANILLOS: int = 28             ## anillos de la banda (antes 14): con el cuerpo lleno se veían los pliegues entre anillos como rayas horizontales
 ## 17/11 tarde (Pablo, con captura del lab: «más recto y con ruido en su contorno y aumenta la velocidad de las llamas»): el muro se estrechaba al 78 % arriba y, con la cámara del juego,
 ## se leía como un trapecio de lados limpios.
 const MURO_AFILA: float = 0.96           ## ancho arriba / ancho abajo de la banda (0,78 antes): casi a plomo
 const MURO_AFILA_IN: float = 0.92        ## ídem la banda interior (0,7 antes)
-const MURO_RUIDO_CONTORNO: float = 0.24  ## m que el ruido saca y mete la silueta (`amplitud_vert`; 0,16 antes)
+const MURO_RUIDO_CONTORNO: float = 0.13  ## m que el ruido saca y mete la silueta (`amplitud_vert`; 0,16 antes)
 const MURO_VELOCIDAD: float = 1.6        ## × la velocidad de las llamas del muro
 ## 17/11 noche (Pablo: «tiene contornos muy definidos, habría que darle ruido al contorno de la forma»): × el desplazamiento de vértices de las capas del pilar (la silueta entra y sale más).
 const PILAR_RUIDO_CONTORNO: float = 1.8
@@ -93,9 +93,9 @@ const MURO_GRIETAS: bool = true
 ##   se descuelga y se enfría `PILAR_RESCOLDO_S` por su cuenta.
 ## A false, el nacer y morir de antes (el cuerpo entero crece y se encoge).
 const MURO_INICIO_FINAL: bool = true
-const MURO_AVISO_S: float = 0.25
-const MURO_BROTE_S: float = 0.45
-const MURO_FINAL_S: float = 0.8
+const MURO_AVISO_S: float = Lanzador3D.MuroFuego.AVISO
+const MURO_BROTE_S: float = Lanzador3D.MuroFuego.BROTE
+const MURO_FINAL_S: float = Lanzador3D.MuroFuego.FINAL
 const MURO_HUMO_POR_M: float = 3.0        ## bocanadas de humo por metro de muro en todo el final
 const MURO_HUMO_TAM: Vector2 = Vector2(0.45, 1.25)     ## diámetro de la bocanada al nacer y al final, en veces el alto del muro
 const MURO_GRIETAS_LADO_M: float = 0.35   ## m del borde del muro a cada grieta
@@ -1071,11 +1071,12 @@ func _muro(c: Node3D, luz: OmniLight3D) -> void:
 		mg.shader = load(SH_GRIETAS_MURO)
 		mg.render_priority = -2
 		mg.set_shader_parameter("semilla", 0.37)
+		mg.set_shader_parameter("semiejes", Vector2(a, b))
 		mg.set_shader_parameter("largo_m", largo_g)
 		mg.set_shader_parameter("ancho_m", ancho_g)
 		mg.set_shader_parameter("lado_m", b + MURO_GRIETAS_LADO_M)
 		mg.set_shader_parameter("chamusco", 0.0)                 # solo las líneas: la sombra de debajo se leía como una losa gris rectangular
-		mg.set_shader_parameter("grosor_m", 0.055)
+		mg.set_shader_parameter("grosor_m", 0.038)
 		mg.set_shader_parameter("calor", PILAR_GRIETAS_CALOR)
 		gr.material_override = mg
 		gr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1088,22 +1089,22 @@ func _muro(c: Node3D, luz: OmniLight3D) -> void:
 		hf.call("montar", clampi(int(round(MURO_HUMO_POR_M * 2.0 * a)), 8, 36), {"claro": PILAR_HUMO_CLARO, "sombra": PILAR_HUMO_SOMBRA, "viejo": PILAR_HUMO_VIEJO,
 			"tam_ini": MURO_HUMO_TAM.x * alto, "tam_fin": MURO_HUMO_TAM.y * alto, "vida": PILAR_HUMO_VIDA_S, "deriva": Vector3(0, 0.7, 0), "mundo": true})
 	var seg: int = FuegoToyMallas.segmentos(FuegoToyMallas.largo_contorno(a, b, 6.0))
-	var banda: ArrayMesh = FuegoToyMallas.banda(a, b, 6.0, FuegoToyMallas.perfil_muro(alto, MURO_AFILA, MURO_ANILLOS), seg)
+	var banda: ArrayMesh = FuegoToyMallas.banda(a, b, 6.0, FuegoToyMallas.perfil_muro(alto, MURO_AFILA, MURO_ANILLOS), seg, true)
 	var m: Array = FuegoToyMallas.M_MURO
 	var largo: float = FuegoToyMallas.largo_contorno(a, b, 6.0)
 	_fuego(c, "Banda", banda, Vector3.ZERO, {"repeticion": Vector2(FuegoToyMallas.repeticiones_u(largo, m[0]), MURO_ESTIRA * alto / float(m[1])),
 		"rep_ruido": Vector2(FuegoToyMallas.repeticiones_u(largo, m[2]), alto / float(m[3])), "calor_extra": MURO_CALOR, "semilla": 0.05, "velocidad": 1.0 * MURO_VELOCIDAD, "umbral": 0.27, "desfase": MURO_RELLENO, "pot_grad": MURO_EROSION_POT,
-		"fuerza_grad": MURO_EROSION, "amplitud_vert": MURO_RUIDO_CONTORNO * clampf(b / REF_MURO.z, 0.5, 2.0), "base_irreg": clampf(MURO_BASE_M / alto, 0.03, 0.3), "semilargo": a if MURO_INICIO_FINAL else 0.0}, 0)
+		"fuerza_grad": MURO_EROSION, "amplitud_vert": MURO_RUIDO_CONTORNO * clampf(b / REF_MURO.z, 0.5, 2.0), "base_irreg": clampf(MURO_BASE_M / alto, 0.03, 0.3), "llamas_muro": true, "semilargo": a if MURO_INICIO_FINAL else 0.0}, 0)
 	var ai: float = a * 0.957
 	var bi: float = b * 0.4
 	var hi: float = alto * 0.7
 	var largo_i: float = FuegoToyMallas.largo_contorno(ai, bi, 6.0)
 	var mi_: Array = FuegoToyMallas.M_MURO_IN
-	var banda_in: ArrayMesh = FuegoToyMallas.banda(ai, bi, 6.0, FuegoToyMallas.perfil_muro(hi, MURO_AFILA_IN, MURO_ANILLOS), FuegoToyMallas.segmentos(largo_i))
+	var banda_in: ArrayMesh = FuegoToyMallas.banda(ai, bi, 6.0, FuegoToyMallas.perfil_muro(hi, MURO_AFILA_IN, MURO_ANILLOS), FuegoToyMallas.segmentos(largo_i), true)
 	_fuego(c, "Interior", banda_in, Vector3.ZERO, {"repeticion": Vector2(FuegoToyMallas.repeticiones_u(largo_i, mi_[0]), MURO_ESTIRA * hi / float(mi_[1])),
-		"rep_ruido": Vector2(FuegoToyMallas.repeticiones_u(largo_i, mi_[2]), hi / float(mi_[3])), "semilla": 0.4, "velocidad": 1.5 * MURO_VELOCIDAD, "umbral": 0.27, "desfase": MURO_RELLENO, "pot_grad": MURO_EROSION_POT,
-		"fuerza_grad": MURO_EROSION, "calor_extra": 0.3 + MURO_CALOR, "semilargo": ai if MURO_INICIO_FINAL else 0.0, "brillo": 1.1, "amplitud_vert": MURO_RUIDO_CONTORNO * clampf(b / REF_MURO.z, 0.5, 2.0)}, 1)
-	_laminas_vbb(c, "Lenguas", FuegoToyMallas.laminas_muro(a, b, alto), FuegoToyMallas.M_MURO, {"calor_extra": MURO_CALOR, "semilla": 0.05, "velocidad": 1.0 * MURO_VELOCIDAD, "umbral": 0.27, "desfase": MURO_RELLENO, "pot_grad": MURO_EROSION_POT, "fuerza_grad": MURO_EROSION,
+		"rep_ruido": Vector2(FuegoToyMallas.repeticiones_u(largo_i, mi_[2]), hi / float(mi_[3])), "semilla": 0.4, "velocidad": 1.75 * MURO_VELOCIDAD, "umbral": 0.27, "desfase": MURO_RELLENO, "pot_grad": MURO_EROSION_POT,
+		"fuerza_grad": MURO_EROSION, "calor_extra": 0.36 + MURO_CALOR, "llamas_muro": true, "alto_ascuas": minf(0.36, hi * 0.36) / hi, "semilargo": ai if MURO_INICIO_FINAL else 0.0, "brillo": 1.1, "amplitud_vert": MURO_RUIDO_CONTORNO * clampf(b / REF_MURO.z, 0.5, 2.0)}, 1)
+	_laminas_vbb(c, "Lenguas", FuegoToyMallas.laminas_muro(a, b, alto), FuegoToyMallas.M_MURO, {"calor_extra": MURO_CALOR - 0.06, "semilla": 0.05, "velocidad": 1.0 * MURO_VELOCIDAD, "umbral": 0.27, "desfase": MURO_RELLENO, "pot_grad": MURO_EROSION_POT, "fuerza_grad": MURO_EROSION,
 			"amplitud_vert": MURO_RUIDO_CONTORNO * clampf(b / REF_MURO.z, 0.5, 2.0), "afila": MURO_AFILA, "usa_normal": 1.0, "el_min": 0.9})
 	var vv: float = clampf(fa, 0.5, 2.5)
 	_trocitos(c, _cant(3.0, fl, 1, 10), Vector3(a * 0.87, 0.05, b * 0.5), Vector3(0, 0.667 * alto, 0), vv)
@@ -1560,8 +1561,8 @@ func _muro_inicio_final(v: float) -> void:
 	else:
 		var k: float = clampf(v / fa, 0.0, 1.0)
 		cierre = clampf((v - fa) / (1.0 - fa), 0.0, 1.0)
-		g_alcance = lerpf(0.05, 1.3, k)
-		g_calor = PILAR_GRIETAS_CALOR * lerpf(0.08, 1.0, smoothstep(0.45, 1.0, k))
+		g_alcance = lerpf(0.05, 1.3, smoothstep(0.0, 0.82, k))
+		g_calor = lerpf(0.26, 0.63, k) if v < fa else lerpf(0.63, PILAR_GRIETAS_CALOR, smoothstep(0.0, 0.65, cierre))
 		g_vida = smoothstep(0.0, 0.12, k)
 	for m in _mats:
 		if m == null or m.shader == null:
@@ -1569,12 +1570,17 @@ func _muro_inicio_final(v: float) -> void:
 		# las láminas billboard no tienen cremallera (no saben dónde están a lo largo del muro): entran y salen por opacidad
 		var es_lamina: bool = m.shader.resource_path.get_file() == "fuego_lelu_vbb.gdshader"
 		m.set_shader_parameter("vida", (v if _pilar_muriendo else cierre) if es_lamina else 1.0)
+		if not es_lamina and m.shader.resource_path == SH_LELU:
+			m.set_shader_parameter("aviso_muro", 0.0 if _pilar_muriendo or cierre >= 1.0 else clampf(v / fa, 0.0, 1.0))
 		m.set_shader_parameter("cierre", cierre)
 		m.set_shader_parameter("retira", retira)
 	_cuerpo.scale = Vector3.ONE
 	var gr: MeshInstance3D = _cuerpo.get_node_or_null("Grietas") as MeshInstance3D
 	if gr != null:
 		var mg: ShaderMaterial = gr.material_override as ShaderMaterial
+		var aviso := 0.0 if _pilar_muriendo else clampf(v / fa, 0.0, 1.0)
+		mg.set_shader_parameter("aviso", aviso)
+		mg.set_shader_parameter("apertura", cierre)
 		mg.set_shader_parameter("alcance", g_alcance)
 		mg.set_shader_parameter("calor", g_calor)
 		mg.set_shader_parameter("vida", g_vida)
@@ -2279,7 +2285,7 @@ func _anim_si_hace_falta() -> void:
 				an.length = nacer
 				an.track_insert_key(pista, 0.0, 0.0)
 				an.track_insert_key(pista, nacer, 1.0)
-				an.track_set_interpolation_type(pista, Animation.INTERPOLATION_CUBIC)
+				an.track_set_interpolation_type(pista, Animation.INTERPOLATION_LINEAR if figura == Figura.MURO else Animation.INTERPOLATION_CUBIC)
 			"vivir":
 				an.length = 1.0
 				an.loop_mode = Animation.LOOP_LINEAR
@@ -2288,7 +2294,7 @@ func _anim_si_hace_falta() -> void:
 				an.length = morir_s
 				an.track_insert_key(pista, 0.0, 0.0 if es_haz else 1.0)
 				an.track_insert_key(pista, morir_s, 1.0 if es_haz else 0.0)
-				an.track_set_interpolation_type(pista, Animation.INTERPOLATION_CUBIC)
+				an.track_set_interpolation_type(pista, Animation.INTERPOLATION_LINEAR if figura == Figura.MURO else Animation.INTERPOLATION_CUBIC)
 		lib.add_animation(nom, an)
 	if ap.has_animation_library(""):
 		ap.remove_animation_library("")

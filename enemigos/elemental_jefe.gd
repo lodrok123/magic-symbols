@@ -1542,7 +1542,7 @@ func celdas_de_muro_de_fuego() -> Dictionary:
 	if l == null or not is_instance_valid(l):
 		return r
 	for z in l._zonas_v2:
-		if is_instance_valid(z) and not (z as Node).is_queued_for_deletion() and String(z.elemento) == "fuego" and bool(z.sin_dano_propio) and float(z.vida) > 0.0:
+		if is_instance_valid(z) and not (z as Node).is_queued_for_deletion() and String(z.elemento) == "fuego" and bool(z.sin_dano_propio) and float(z.vida) > 0.0 and not z.has_meta("toque") and (z.muro == null or z.tramo > 0.0):
 			r.merge(z.celdas)
 	for s in l._solideces_v2:
 		if is_instance_valid(s) and not (s as Node).is_queued_for_deletion() and String(s.elemento) == "fuego" and not s.retraida():
@@ -1591,6 +1591,27 @@ func enredadera_cortada(vid: Enredadera3D) -> bool:
 	return muros.has(Terreno3D.celda_de(p)) or _muro_entre(muros, _c.position, p)
 
 
+func _contacto_muro(p: Vector3, radio: float) -> bool:
+	for z: Lanzador3D.ZonaV2 in _c.lanz._zonas_v2:
+		if not is_instance_valid(z) or z.is_queued_for_deletion() or z.elemento != "fuego" or not z.sin_dano_propio or z.vida <= 0.0:
+			continue
+		if z.muro != null:
+			if z.toca_muro(p, radio, radio * 2.0):
+				return true
+			continue
+		if z.has_meta("toque"):
+			continue
+		for o in [Vector3.ZERO, Vector3.RIGHT * radio, Vector3.LEFT * radio, Vector3.FORWARD * radio, Vector3.BACK * radio]:
+			if z.celdas.has(Terreno3D.celda_de(p + o)):
+				return true
+	for sol in _c.lanz._solideces_v2:
+		if is_instance_valid(sol) and not sol.is_queued_for_deletion() and sol.elemento == "fuego" and not sol.retraida():
+			for o in [Vector3.ZERO, Vector3.RIGHT * radio, Vector3.LEFT * radio, Vector3.FORWARD * radio, Vector3.BACK * radio]:
+				if sol.celdas.has(Terreno3D.celda_de(p + o)):
+					return true
+	return false
+
+
 func _vigilar_muro_de_fuego() -> void:
 	var c: Combate3D = _c
 	var celdas: Dictionary = celdas_de_muro_de_fuego()
@@ -1599,15 +1620,12 @@ func _vigilar_muro_de_fuego() -> void:
 	# El muro quema las enredaderas que cubre (la zona golpea lo que está en sus casillas, pero la enredadera no es un Reactivo3D).
 	for v in c._vides:
 		if is_instance_valid(v) and (v as Enredadera3D).fase in [Enredadera3D.Fase.VIVA, Enredadera3D.Fase.BROTANDO] \
-				and celdas.has(Terreno3D.celda_de((v as Node3D).global_position)):
+				and _contacto_muro((v as Node3D).global_position, 0.35):
 			(v as Enredadera3D).quemar()
 	if _cd_muro > 0.0 or c.congelado > 0.0:
 		return
-	var r: float = _radio() * 0.8
-	for o in [Vector3.ZERO, Vector3(r, 0.0, 0.0), Vector3(-r, 0.0, 0.0), Vector3(0.0, 0.0, r), Vector3(0.0, 0.0, -r)]:
-		if celdas.has(Terreno3D.celda_de(c.position + o)):
-			_aturdir_por_muro()
-			return
+	if _contacto_muro(c.global_position, _radio() * 0.8):
+		_aturdir_por_muro()
 
 
 func _aturdir_por_muro() -> void:

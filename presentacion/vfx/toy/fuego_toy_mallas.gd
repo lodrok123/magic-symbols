@@ -50,8 +50,23 @@ static func segmentos(largo: float) -> int:
 
 
 ## Cilindro / banda abierta: cada anillo j tiene `perfil[j] = Vector2(escala del contorno, y)`. V = j / (n - 1).
-static func banda(a: float, b: float, n_exp: float, perfil: Array, seg: int) -> ArrayMesh:
+static func banda(a: float, b: float, n_exp: float, perfil: Array, seg: int, uniforme: bool = false) -> ArrayMesh:
 	var c: Dictionary = contorno(a, b, n_exp, seg)
+	# En la superelipse los vértices se apiñan en las esquinas. Repartirlos por
+	# distancia evita que el brote se salte el centro de los muros largos.
+	if uniforme:
+		var puntos: Array = []
+		var distancias: Array = []
+		var k := 1
+		for i in seg + 1:
+			var d: float = float(c.total) * float(i) / float(seg)
+			while k < seg and float(c.acum[k]) < d:
+				k += 1
+			var u := inverse_lerp(float(c.acum[k - 1]), float(c.acum[k]), d)
+			puntos.append((c.pts[k - 1] as Vector2).lerp(c.pts[k], u))
+			distancias.append(d)
+		c.pts = puntos
+		c.acum = distancias
 	var pts: Array = c["pts"]
 	var acum: Array = c["acum"]
 	var total: float = c["total"]

@@ -30,7 +30,7 @@ static var activa: bool = true
 ##   paso: m recorridos entre bocanada y bocanada · vida: s de cada bocanada · tam: [al nacer, al morir] (diámetro) · deriva: m/s (subir el humo, caer el polvo)
 ##   motas: cuántas motas por bocanada (probabilidad si < 1) · vida_mota · vel_mota (m/s, hacia fuera) · g_mota (× gravedad)
 const RECETAS: Dictionary = {
-	"fuego": {"paso": 0.055, "vida": [0.12, 0.3], "tam": [0.4, 0.06], "deriva": 0.35, "disperso": 0.035, "abre": 0.55, "n": 64,
+	"fuego": {"paso": 0.065, "vida": [0.12, 0.24], "tam": [0.30, 0.035], "deriva": 0.35, "disperso": 0.025, "abre": 0.55, "n": 64,
 		"motas": 0.45, "n_motas": 40, "vida_mota": [0.3, 0.6], "vel_mota": [0.5, 1.4], "g_mota": -0.08},
 	"agua": {"paso": 0.15, "vida": [0.18, 0.32], "tam": [0.26, 0.06], "deriva": 0.05, "disperso": 0.05, "n": 30,
 		"motas": 1.6, "n_motas": 60, "vida_mota": [0.3, 0.55], "vel_mota": [0.3, 1.0], "g_mota": 0.9},
@@ -230,8 +230,8 @@ func _animar() -> void:
 		var vaiven: Vector3 = Vector3(sin(ta * 17.0 + float(s["fase"])), 0.0, cos(ta * 13.0 + float(s["fase"]))) * 0.03 * _k * u
 		mi.global_position = (s["pos"] as Vector3) + Vector3(0, float(_r["deriva"]) * ta * _k, 0) + (s["lat"] as Vector3) * ta * _k + vaiven
 		var m: ShaderMaterial = SpriteToy.mat(mi)
-		m.set_shader_parameter("vida", smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.55, 1.0, u)))
-		m.set_shader_parameter("calor", lerpf(0.04, -0.22, pow(u, 0.7)))       # se enfría deprisa: del naranja de la cabeza al rojo (25/11: más contraste)
+		m.set_shader_parameter("vida", smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.38, 1.0, u)))
+		m.set_shader_parameter("calor", lerpf(0.02, -0.30, pow(u, 0.62)))       # se enfría deprisa: del naranja de la cabeza al rojo (25/11: más contraste)
 		m.set_shader_parameter("giro", float(s["giro"]) + ta * 2.0)
 		m.set_shader_parameter("fotograma", clampf(u * float(SpriteToy.FOTOGRAMAS_FUEGO), 0.0, float(SpriteToy.FOTOGRAMAS_FUEGO) - 1.001))
 	var mm: MultiMesh = _mm.multimesh if _mm != null else null

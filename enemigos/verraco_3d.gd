@@ -315,19 +315,17 @@ func _obstaculo(p: Vector3) -> String:
 	var l: Lanzador3D = lanzador()
 	if l != null and l.solidez_en(Vector3(p.x, Terreno3D.y_pies(c) + 0.8, p.z)) != null:
 		return "barrera"
-	if l != null and c != Terreno3D.celda_de(global_position) and _muro_de_fuego_en(l, c):
+	if l != null and _muro_de_fuego_en(l, p):
 		return "fuego"                                   # 19/12 (Bosque 02: jabalíes que piden muro): el muro de fuego de la jugadora también le para
 	if Lanzador3D.es_agua(c):
 		return "agua"
 	return ""
 
 
-## ¿La casilla `c` es de un muro de fuego vivo de la jugadora? La zona del `muro_geo` de fuego (`sin_dano_propio`, el flag que solo ponen sus muros;
-## el mismo criterio que `ElementalJefe.celdas_de_muro_de_fuego`). No cuentan el suelo quemado ni las llamas de una flecha.
-func _muro_de_fuego_en(l: Lanzador3D, c: Vector2i) -> bool:
-	for z in l._zonas_v2:
-		if is_instance_valid(z) and not (z as Node).is_queued_for_deletion() and String(z.elemento) == "fuego" and bool(z.sin_dano_propio) \
-				and float(z.vida) > 0.0 and (z.celdas as Dictionary).has(c):
+## La punta ya incluye RADIO_CUERPO. No sumar el radio dos veces ni excluir la casilla propia.
+func _muro_de_fuego_en(l: Lanzador3D, p: Vector3) -> bool:
+	for z: Lanzador3D.ZonaV2 in l._zonas_v2:
+		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.elemento == "fuego" and z.has_meta("muro_geo") and z.vida > 0.0 and z.toca_muro(p):
 			return true
 	return false
 

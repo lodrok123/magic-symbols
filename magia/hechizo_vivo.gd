@@ -560,7 +560,7 @@ func _materializar(origen: Vector3, dir: Vector3) -> int:
 				vida = maxf(ocupacion_s + (h.permanencia if float(ev["t"]) >= float(ev["fin"]) - 0.001 else 0.0), h.intervalo)
 		elif vida_total > 0.0:
 			vida = vida_total
-		var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas_ev, "niveles": niveles, "vida": vida,
+		var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas_ev, "niveles": niveles, "vida": vida, "suelo_muro": suelo,
 			"origen": origen if pos.is_equal_approx(Vector2(origen.x, origen.z)) else Vector3(pos.x, origen.y, pos.y),
 			"dir": dir3, "estado": estado, "fraccion": copias * float(celdas_ev.size()) / float(maxi(todas.size(), 1)),
 			"tocados": tocados_vuelta if vuelta else tocados, "golpes": ev.get("golpes", [])}
@@ -1830,11 +1830,19 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	z.vida = maxf(_vida(ctx, 0.0), h.intervalo)
 	z.intervalo = h.intervalo
 	z.dano_periodico = h.dano_periodico
+	if h.toque:
+		z.set_meta("toque", true)
+	if Lanzador3D.MuroFuego.aplica(h) and not bool(ctx.get("impacto", false)):
+		var pie := z.origen
+		pie.y = float(ctx.get("suelo_muro", pie.y))
+		z.muro = Lanzador3D.MuroFuego.new(h, pie, z.dir)
 	z.metodo_pulso = String(PULSO_V2.get(String(ctx["estado"]), ""))
 	z.tocados = ctx["tocados"]                              # compartido con el resto de tandas del hechizo: el golpe entero llega una vez
 	for c in ctx["celdas"]:
 		z.celdas[c] = true
-		if rune.deja != "":
+		if rune.deja != "" and z.muro != null:
+			z._marcas[c] = true
+		elif rune.deja != "":
 			_marcar(z.elemento, c as Vector2i)    # el estado de suelo (quemado…) se marca al nacer, una vez por casilla
 	var l: Lanzador3D = lanz                               # el callback no puede capturar `self` (este nodo se borra al acabar sus eventos) ni el lanzador (puede morir antes que la zona)
 	l.mundo.add_child(z)
@@ -1893,21 +1901,43 @@ static func pulsar(metodo: String, lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -
 
 
 ## PULSO DE PLASMA: el golpe entero a quien entra (los reactivos arden una vez); a los que siguen dentro, un trozo del daño.
-static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
-	var d: Vector3 = z.dir
-	# 28/10 (Gruta Batida): también lo inflamable que no es Reactivo3D (la cuerda que sostiene un puente, un barril): la llama que nace encima lo prende.
-	var objetos: Array = nodos_en(lanzador, "reactivo3d", z.celdas)
-	for obj in nodos_en(lanzador, Reactivo3D.GRUPO_ARDE, z.celdas):
-		if not objetos.has(obj) and obj.has_method("on_spell_hit"):
-			objetos.append(obj)
-	for obj in objetos:
-		if z.tocados.has(obj.get_instance_id()):
+static func _en_plasma(l: Lanzador3D, z: Lanzador3D.ZonaV2, grupo: String) -> Array:
+	if z.muro == null:
+		return nodos_en(l, grupo, z.celdas)
+	var dentro: Array = []
+	for n in l.get_tree().get_nodes_in_group(grupo):
+		if not n is Node3D or fuera_de_juego(n):
 			continue
-		z.tocados[obj.get_instance_id()] = true
-		lanzador._golpear(obj, z.rune, d, (obj as Node3D).global_position, 0, false, z.origen)
-	for e in nodos_en(lanzador, "combate3d", z.celdas):
+		var radio := 0.0
+		var alto := 0.0
+		if n is Combate3D:
+			radio = n._radio_cuerpo()
+			alto = n.altura
+		elif n is Reactivo3D and is_instance_valid(n._forma_cuerpo) and n._forma_cuerpo.shape is BoxShape3D:
+			var caja := (n._forma_cuerpo.shape as BoxShape3D).size
+			radio = minf(caja.x, caja.z) * 0.5
+			alto = caja.y
+		if z.toca_muro(n.global_position, radio, alto):
+			dentro.append(n)
+	return dentro
+
+
+static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2, solo_cuerpos: bool = false) -> void:
+	if z.muro != null and z.tramo <= 0.0:
+		return
+	if not solo_cuerpos:
+		_objetos_plasma(lanzador, z)
+		if z.muro != null:
+			return
+	var d: Vector3 = z.dir
+	for e in _en_plasma(lanzador, z, "combate3d"):
 		if not is_instance_valid(e) or bool(e.get("muerto")):
 			continue
+		if z.muro != null:
+			var id: int = e.get_instance_id()
+			if z.edad < float(z._siguiente.get(id, 0.0)):
+				continue
+			z._siguiente[id] = z.edad + z.intervalo - 0.00001
 		if z.tocados.has(e.get_instance_id()):
 			# El impacto que el escudo paró deja su zona, y sus pulsos entran por aquí directos a `receive_damage` (no por `on_spell_hit`): sin esta
 			# consulta el escudo ardiendo no protegía de su propio campo de llamas (el goblin perdía 10 cada 0,25 s). Si el escudo cubre de frente, no hay daño.
@@ -1925,6 +1955,21 @@ static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
 		var quitado: float = golpe_propio(lanzador, z.celdas, z.elemento, z.edad, not z.avisada_jugadora)
 		if quitado > 0.0:
 			z.avisada_jugadora = true
+
+
+static func _objetos_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
+	var d: Vector3 = z.dir
+	# 28/10 (Gruta Batida): también lo inflamable que no es Reactivo3D (la cuerda que sostiene un puente, un barril): la llama que nace encima lo prende.
+	var objetos: Array = _en_plasma(lanzador, z, "reactivo3d")
+	for obj in _en_plasma(lanzador, z, Reactivo3D.GRUPO_ARDE):
+		if not objetos.has(obj) and obj.has_method("on_spell_hit"):
+			objetos.append(obj)
+	for obj in objetos:
+		if z.tocados.has(obj.get_instance_id()):
+			continue
+		z.tocados[obj.get_instance_id()] = true
+		lanzador._golpear(obj, z.rune, d, (obj as Node3D).global_position, 0, false, z.origen)
+
 
 
 ## B7: el daño de una zona o descarga de TU hechizo sobre ti, si estás dentro de sus `celdas` y ya pasó la gracia (`edad_s` desde que lanzaste). Va por `Jugador3D.dano_ambiental` (invulnerabilidad,
@@ -2884,12 +2929,22 @@ func _cruzar_zonas() -> void:
 	if lanz == null or not lanz.is_inside_tree() or not CRUCES.has(elemento):
 		return
 	var c: Vector2i = Lanzador3D.celda_de(p)
+	# El viento puede tocar el muro después de entrar en la casilla.
+	if elemento == "viento":
+		for z: Lanzador3D.ZonaV2 in lanz._zonas_v2:
+			if is_instance_valid(z) and z.muro != null and not z.is_queued_for_deletion() and z.toca_muro(p, _radio_u, _radio_u):
+				_cruce(CRUCES["viento"]["fuego"], c, [z])
+				return
 	if c == _celda_cruce:
 		return
 	_celda_cruce = c
 	if not Lanzador3D.en_mapa(c):
 		return
 	var zonas: Dictionary = zonas_en(lanz, c)
+	if elemento == "viento" and zonas.has("fuego"):
+		zonas["fuego"] = zonas["fuego"].filter(func(z: Lanzador3D.ZonaV2) -> bool: return z.muro == null)
+		if zonas["fuego"].is_empty():
+			zonas.erase("fuego")
 	var fila: Dictionary = CRUCES[elemento]
 	for otro in fila:
 		if zonas.has(otro):
