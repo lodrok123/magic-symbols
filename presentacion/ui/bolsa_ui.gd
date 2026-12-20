@@ -248,6 +248,10 @@ class Hueco extends Control:
 	var cura: bool = false
 	var elegido: bool = false
 	var indice: int = -1
+	var destino := false
+	var agotado := false
+	var en_vuelo := ""
+	var favorito := false
 	var pulsado: Callable
 	var al_pasar: Callable
 	var _encima: bool = false
@@ -349,7 +353,9 @@ class Hueco extends Control:
 					BolsaUI._caja(BolsaUI.PERGAMINO_CLARO, BolsaUI.LINEA, 3, int(rad)).draw(get_canvas_item(), r)
 				_:
 					BolsaUI.discontinuo(self, BolsaUI.camino(r.grow(-1.5), rad), BolsaUI.LINEA, 2.0, 6.0, 4.0)
-		if bloqueado or id == "":
+		if destino:
+			draw_polyline(BolsaUI.camino(r.grow(2),7),Color("ffdb88"),3,true)
+		if bloqueado or id == "" or en_vuelo == id:
 			return
 		if silueta:
 			# Solo el dibujo, sin marco ni cifra: el `self_modulate` oscuro que le pone el menú lo vuelve sombra.
@@ -363,7 +369,7 @@ class Hueco extends Control:
 			var col := Color("c9b5db") if calidad == Objetos.CALIDAD_EPICO else Color("eab864")
 			draw_colored_polygon(PackedVector2Array([p+Vector2.UP*6,p+Vector2.RIGHT*6,p+Vector2.DOWN*6,p+Vector2.LEFT*6]),col)
 		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -2), size.x, morral)
-		if cura:
+		if cura and not agotado and not (morral and MarcoCalidad.anima(calidad)):
 			BolsaUI.corazon(self, Vector2(size.x * 0.2, size.y * 0.2), size.x * 0.11)
 		if brillo > 0.0:
 			var aureola: StyleBoxFlat = BolsaUI._caja(Color(1.0, 0.85, 0.35, 0.35 * brillo), Color(1.0, 0.85, 0.35, brillo), 3, int(clampf(size.x * 0.14, 5.0, 10.0)))
@@ -372,7 +378,15 @@ class Hueco extends Control:
 			aureola.draw(get_canvas_item(), r)
 		if elegido and not sin_aro:
 			draw_polyline(BolsaUI.camino(r.grow(-0.5), clampf(size.x * 0.14, 5.0, 10.0)), BolsaUI.COLOR_ELEGIDO, 3.0, true)
-		if morral and cantidad>1:
+		if morral and favorito:
+			var a := Vector2(7,size.y-8)
+			draw_colored_polygon(PackedVector2Array([a+Vector2(-6,6),a+Vector2(-6,-2),a+Vector2(-2,-6),a+Vector2(8,-8),a+Vector2(6,1),a+Vector2(2,5)]),Color("f2ce83"))
+			draw_line(a+Vector2(-8,8),a+Vector2(5,-5),Color("956531"),1.5,true)
+		if morral and MarcoCalidad.anima(calidad):
+			var t := fmod(Time.get_ticks_msec()*0.001 + indice*0.9,5.0)
+			if t < 0.65:
+				_chispa(size*0.38,7*sin(t*PI/0.65),Color("efe2ff"))
+		if morral and (cantidad>1 or agotado):
 			var txt := str(cantidad)
 			var ancho := 12+txt.length()*8
 			BolsaUI._caja(Color("142924"),Color("899982"),1,9).draw(get_canvas_item(),Rect2(size.x-ancho+2,size.y-17,ancho,19))
@@ -385,7 +399,9 @@ class Hueco extends Control:
 			draw_string_outline(f, pos, str(cantidad), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6.0, cuerpo, 5, BolsaUI.PERGAMINO)
 			draw_string(f, pos, str(cantidad), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6.0, cuerpo, BolsaUI.TINTA)
 		# 2/12 (revisión de interfaz A): punto rojo de «nuevo» arriba a la izquierda y plaquita con la tecla de lo equipado («Q») arriba a la derecha.
-		if nuevo:                                      # abajo a la izquierda: arriba a la izquierda va la gota de los que curan
+		if nuevo and morral:
+			_chispa(Vector2(size.x-8,8) if marca=="" else Vector2(9,8),9,Color("ffe698"))
+		elif nuevo:                                      # abajo a la izquierda: arriba a la izquierda va la gota de los que curan
 			var pn := Vector2(size.x * 0.18, size.y * 0.8)
 			draw_circle(pn, maxf(4.0, size.x * 0.08), BolsaUI.COLOR_NUEVO)
 			draw_arc(pn, maxf(4.0, size.x * 0.08), 0.0, TAU, 16, BolsaUI.PERGAMINO, 1.5, true)
@@ -399,6 +415,14 @@ class Hueco extends Control:
 			var rm := Rect2(Vector2(size.x - 19.0, -5.0), Vector2(20.0, 16.0))
 			BolsaUI._caja(BolsaUI.CUERO, BolsaUI.CUERO_SOMBRA, 1, 5).draw(get_canvas_item(), rm)
 			draw_string(fm, Vector2(rm.position.x, rm.position.y + 12.5), marca, HORIZONTAL_ALIGNMENT_CENTER, rm.size.x, 11, BolsaUI.PERGAMINO)
+
+	func _chispa(p: Vector2, d: float, color: Color) -> void:
+		if d < 0.5:
+			return
+		var puntos := PackedVector2Array()
+		for j in 8:
+			puntos.append(p+Vector2.RIGHT.rotated(j*PI/4)*d*(0.26 if j%2 else 1.0))
+		draw_colored_polygon(puntos,color)
 
 	func _process(_delta: float) -> void:
 		queue_redraw()

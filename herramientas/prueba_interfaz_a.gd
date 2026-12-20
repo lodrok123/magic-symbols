@@ -91,6 +91,10 @@ func _probar() -> void:
 	e.agregar("seta",1)
 	_ok("3 recoger otra unidad mueve la pila al principio",_zurron(m)[0]=="seta")
 	_tecla(m,KEY_R)
+	_ok("3 favoritos",m.orden_id()=="favoritos")
+	_tecla(m,KEY_R)
+	_ok("3 más usados",m.orden_id()=="usados")
+	_tecla(m,KEY_R)
 	_ok("3 y R vuelve a «tipo»", m.orden_id() == "tipo")
 	_ok("3 la capacidad sigue visible",m._pie_huecos.text.contains("3 / 12"),m._pie_huecos.text)
 

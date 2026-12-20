@@ -73,6 +73,7 @@ var _combate_t := 0.0
 var _anterior := -1.0
 var _magia := -1.0
 var en_guardia := false
+var morral := preload("res://presentacion/ui/morral_hud.gd").new()
 
 func en_combate() -> bool:
 	return _combate_t > 0.0 or en_guardia
@@ -159,6 +160,8 @@ func _ready() -> void:
 	_circulo.offset_right = -MARGEN_CIRCULO_PX
 	_circulo.offset_bottom = -MARGEN_CIRCULO_PX
 	raiz.add_child(_circulo)
+	morral.hud = self
+	raiz.add_child(morral)
 
 	consumibles.jugador = jugador
 	consumibles.aviso.connect(_avisar)
@@ -192,6 +195,7 @@ func _process(delta: float) -> void:
 	consumibles.actualizar(delta)
 	actualizar()
 	_latido_vida_baja(delta)
+	morral.actualizar(delta)
 
 
 ## E3: mientras `aviso_vida_baja`, el borde rojo sube de golpe en cada latido y baja despacio (un latido cada T_LATIDO_VIDA_BAJA_S) y la barra de vida da su pulso a la vez. Apagado, nada.
@@ -385,6 +389,9 @@ func cambiar_equipado() -> String:
 
 
 func _input(event: InputEvent) -> void:
+	if morral.entrada(event):
+		get_viewport().set_input_as_handled()
+		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo or k.alt_pressed or k.ctrl_pressed or k.meta_pressed:
 		return
@@ -402,10 +409,7 @@ func _input(event: InputEvent) -> void:
 		if libre() and not (jugador != null and jugador.has_method("lleva_carga") and bool(jugador.call("lleva_carga"))):      # 4/11: Q con un objeto en brazos lo suelta (CargarObjeto3D), no bebe
 			get_viewport().set_input_as_handled()
 			consumibles.usar_equipado()
-	elif k.is_action("cambiar_consumible"):
-		if libre():
-			get_viewport().set_input_as_handled()
-			cambiar_equipado()
+
 
 
 ## --- Los frascos de reserva: n botellas, llenas del color de la tinta o vacías ---

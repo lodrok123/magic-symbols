@@ -70,6 +70,7 @@ static func lanzar(mundo: Node3D, lanz: Node, jugador: Node3D, id: String, desde
 	var est: Estado = e if e != null else Estado.i()
 	if mundo == null or motivo_no(id, est) != "" or not est.quitar(id):
 		return null
+	est.registrar_uso(id)
 	var p := Lanzable3D.new()
 	p.objeto = id
 	p.lanz = lanz

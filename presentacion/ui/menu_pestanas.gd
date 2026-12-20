@@ -115,10 +115,19 @@ const ORDENES: Array = [
 	{"id": "nombre", "nombre": "nombre"},
 	{"id": "cantidad", "nombre": "cantidad"},
 	{"id": "recientes", "nombre": "recientes"},
+	{"id": "favoritos", "nombre": "favoritos"},
+	{"id": "usados", "nombre": "más usados"},
 ]
 var _recientes: Array = []
 var _previas: Dictionary = {}
 var _cambio := ""
+var _memoria := {}
+var ficha := preload("res://presentacion/ui/morral_recetas.gd").new()
+var _pulsado: BolsaUI.Hueco
+var _inicio := Vector2.ZERO
+var _arrastre: Control
+var _mover_desde := -1
+var _agotado := ShaderMaterial.new()
 
 ## GAMEFEEL M (31/10): sonidos y movimiento de la mochila. Todo lo afinable aquí; `Sensacion3D.ACTIVA = false` apaga los pops, deslizamientos y destellos pero NO los sonidos.
 static var DB_NO_PUEDES: float = -14.0          ## Enter sobre un material o un objeto clave
@@ -261,6 +270,8 @@ func _exit_tree() -> void:
 ## --- Construcción de las páginas ---
 
 func _construir_inventario() -> void:
+	_agotado.shader = Shader.new()
+	_agotado.shader.code = "shader_type canvas_item; void fragment(){float v=dot(COLOR.rgb,vec3(0.299,0.587,0.114)); COLOR.rgb=vec3(v);}"
 	_pag_inv = Control.new()
 	_pag_inv.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_pag_inv.size = CUERPO_TAM
@@ -324,6 +335,9 @@ func _construir_inventario() -> void:
 	_detalle.position = Vector2(616,0)
 	_detalle.size = Vector2(ANCHO_DETALLE,466)
 	_pag_inv.add_child(_detalle)
+	ficha.menu = self
+	ficha.size = _detalle.size
+	_detalle.add_child(ficha)
 
 
 func _construir_vestuario() -> void:
@@ -494,9 +508,26 @@ func cambiar_filtro(i: int = -1) -> void:
 	var nuevo: int = (filtro + 1) % n if i < 0 else clampi(i, 0, n - 1)
 	if nuevo == filtro:
 		return
+	_memoria[filtro] = [orden,detalle().get("id","")]
 	filtro = nuevo
+	var recuerdo: Array = _memoria.get(filtro,[0,""])
+	orden = recuerdo[0]
 	_sel = -1
+	ficha.nivel = 0
 	_refrescar(false)
+	var primero := -1
+	for j in _pilas.size():
+		if _pilas[j][0] == recuerdo[1]:
+			_elegir(j,false)
+			_sonar_filtro()
+			return
+		if primero < 0 and zona(j) == "zurron":
+			primero = j
+	if primero >= 0:
+		_elegir(primero,false)
+	_sonar_filtro()
+
+func _sonar_filtro() -> void:
 	if abierta:
 		Sfx.clic_menu("ui_cambiar")
 	if _chips != null:
@@ -505,6 +536,8 @@ func cambiar_filtro(i: int = -1) -> void:
 
 ## R: cambia el orden (tipo → nombre → cantidad).
 func cambiar_orden() -> void:
+	_cancelar_cambio()
+	ficha.nivel = 0
 	orden = (orden + 1) % ORDENES.size()
 	_refrescar(false)
 	if abierta:
@@ -536,6 +569,12 @@ func _pilas_filtradas() -> Array:
 			items[id] = e.items[id]
 	var p := BolsaUI.ordenar(items,true)
 	match orden_id():
+		"favoritos", "usados":
+			var favoritos := orden_id() == "favoritos"
+			p.sort_custom(func(a: Array,b: Array) -> bool:
+				var x := int(e.favoritos.has(a[0])) if favoritos else int(e.usos_morral.get(a[0],0))
+				var y := int(e.favoritos.has(b[0])) if favoritos else int(e.usos_morral.get(b[0],0))
+				return x > y if x != y else Objetos.nombre(a[0]) < Objetos.nombre(b[0]))
 		"recientes":
 			p.sort_custom(func(a: Array,b: Array) -> bool: return _recientes.find(a[0]) < _recientes.find(b[0]))
 		"nombre":
@@ -667,6 +706,13 @@ static func color_tipo(cal: String) -> Color:
 func pista() -> String:
 	match pestana:
 		INDICE_INVENTARIO:
+			if ficha.nivel == 1:
+				return TemaInterfaz.pie([["↑↓","Receta"],["Enter","Ver requisitos"],["Esc","Volver"]])
+			if ficha.nivel == 2:
+				var fijada: bool = Estado.i().receta_fijada == ficha.recetas[ficha.indice]
+				return TemaInterfaz.pie([["← →","Receta"],["F","Dejar de seguir" if fijada else "Fijar objetivo"],["Esc","Volver"]])
+			if _mover_desde >= 0:
+				return TemaInterfaz.pie([["← →","Destino"],["Enter","Intercambiar"],["Esc","Cancelar"]])
 			var partes := [["↑↓←→", "Elegir"]]
 			var d := detalle()
 			if _cambio != "":
@@ -678,8 +724,13 @@ func pista() -> String:
 					if d.cantidad > 0:
 						partes.append(["Enter", "Usar ahora" if d.equipado else "Equipar"])
 					partes.append(["X", "Sacar"])
+					partes.append(["Z","Mover"])
 				elif Objetos.es_consumible(d.id):
 					partes.append(["Enter", "Al bolsillo" if Estado.i().bolsillo.has("") else "Cambiar frasco"])
+				if not ficha.recetas.is_empty():
+					partes.append(["C" if Objetos.es_consumible(d.id) or Atuendos.es_atuendo(d.id) else "Enter","Recetas"])
+				if d.zona != "cordel":
+					partes.append(["V","Quitar favorito" if Estado.i().favoritos.has(d.id) else "Favorito"])
 			partes.append_array([["F", "Filtrar"], ["R", "Ordenar"], ["Esc", "Cerrar"]])
 			return TemaInterfaz.pie(partes)
 		INDICE_VESTUARIO:
@@ -827,6 +878,7 @@ func cerrar() -> void:
 	if not abierta:
 		return
 	_cambio = ""
+	_finalizar_gesto()
 	var era_libro: bool = es_libro()
 	abierta = false
 	_pag_vest.hide()
@@ -851,6 +903,7 @@ func _libro_abierto() -> bool:
 
 
 func cambiar_pestana(i: int) -> void:
+	_finalizar_gesto()
 	_cancelar_cambio()
 	var n: int = PESTANAS.size()
 	var antes: int = pestana
@@ -981,9 +1034,56 @@ func _ocultar() -> void:
 ## --- Teclado ---
 
 func _input(event: InputEvent) -> void:
+	var en_bolsa := abierta and pestana == INDICE_INVENTARIO
+	if en_bolsa and event is InputEventMouse and _raton(event):
+		get_viewport().set_input_as_handled()
+		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo or k.alt_pressed or k.ctrl_pressed or k.meta_pressed:
 		return
+	if en_bolsa:
+		if _pulsado != null:
+			_finalizar_gesto()
+			if k.is_action("pausa"):
+				get_viewport().set_input_as_handled()
+				return
+		if _mover_desde >= 0:
+			get_viewport().set_input_as_handled()
+			if k.keycode in [KEY_LEFT,KEY_RIGHT]:
+				_prever(posmod(ficha.destino+(1 if k.keycode==KEY_RIGHT else -1),Estado.HEBILLAS))
+			elif k.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+				_soltar(ficha.origen,ficha.destino)
+			elif k.is_action("pausa") or k.keycode == KEY_Z:
+				_finalizar_gesto()
+			return
+		if k.keycode == KEY_P and Estado.i().receta_fijada != "":
+			get_viewport().set_input_as_handled()
+			Estado.i().receta_fijada = ""
+			Estado.i().cambiado.emit()
+			Sfx.clic_menu("ui_volver")
+			return
+		if ficha.nivel > 0 and k.keycode in [KEY_X,KEY_DELETE,KEY_R]:
+			get_viewport().set_input_as_handled()
+			return
+		if ficha.tecla(k.keycode):
+			get_viewport().set_input_as_handled()
+			return
+		if _cambio == "" and _sel >= 0 and ficha.nivel == 0:
+			if k.keycode == KEY_V:
+				get_viewport().set_input_as_handled()
+				favorito()
+				return
+			if k.keycode == KEY_C and not ficha.recetas.is_empty():
+				get_viewport().set_input_as_handled()
+				ficha.entrar()
+				return
+			if k.keycode == KEY_Z and zona(_sel) == "bolsillo":
+				get_viewport().set_input_as_handled()
+				_mover_desde = _hebillas.find(hueco(_sel))
+				ficha.origen = hueco(_sel).id
+				_prever((_mover_desde+1)%Estado.HEBILLAS)
+				_marco_mochila.queue_redraw()
+				return
 	if abierta and _cambio != "" and k.is_action("pausa"):
 		get_viewport().set_input_as_handled()
 		_cancelar_cambio()
@@ -1128,8 +1228,12 @@ func accion() -> void:
 			var ha: BolsaUI.Hueco = hueco(_sel)
 			if ha != null:
 				ha.pop()
+				ha.brillar(0.18)
 		return
 	if not Objetos.es_consumible(String(d["id"])):
+		if not ficha.recetas.is_empty():
+			ficha.entrar()
+			return
 		# M3: un material o un objeto clave no se equipa: «no puedes» y el hueco tiembla.
 		Sfx.play_ui("no_puedes_ui", DB_NO_PUEDES)
 		var hm: BolsaUI.Hueco = hueco(_sel)
@@ -1147,6 +1251,7 @@ func accion() -> void:
 			var he: BolsaUI.Hueco = hueco(_sel)
 			if he != null:
 				he.pop()
+				he.brillar(0.18)
 			if hud != null and hud.has_method("destello_equipado"):
 				hud.call("destello_equipado")
 
@@ -1166,10 +1271,15 @@ func _cancelar_cambio() -> void:
 	_refrescar(false)
 
 
-func al_bolsillo(id: String, destino := -1) -> bool:
+func al_bolsillo(id: String, destino := -1, arrastrado := false) -> bool:
 	var e := Estado.i()
 	if not Objetos.es_consumible(id) or e.cuenta(id) <= 0:
 		return false
+	var desde := Vector2.ZERO
+	for h in _huecos:
+		if h.id == id:
+			desde = pos_en_pagina(h)+h.size/2
+			break
 	if not e.poner_en_bolsillo(id,destino):
 		Sfx.play_ui("no_puedes_ui", DB_NO_PUEDES)
 		_cambio = id
@@ -1182,7 +1292,7 @@ func al_bolsillo(id: String, destino := -1) -> bool:
 	for k in range(_pilas.size()):
 		if String(_pilas[k][0]) == id and zona(k) == "bolsillo":
 			_elegir(k, false)
-			hueco(k).pop()
+			_volar(id,Vector2.ZERO if arrastrado else desde,hueco(k))
 			break
 	var hud: Node = get_tree().get_first_node_in_group("hud_eow") if is_inside_tree() else null
 	if hud != null and hud.has_method("destello_equipado"):
@@ -1254,7 +1364,9 @@ func _refrescar(animar: bool = true) -> void:
 		hb.id = String(e.bolsillo[k]) if k < e.bolsillo.size() else ""
 		hb.cantidad = e.cuenta(hb.id) if hb.id != "" else 0
 		hb.cura = hb.id != "" and Objetos.cura(hb.id)
-		hb.self_modulate = Color(1, 1, 1, 0.45) if hb.id != "" and hb.cantidad <= 0 else Color.WHITE
+		hb.agotado = hb.id != "" and hb.cantidad <= 0
+		hb.material = _agotado if hb.agotado else null
+		hb.self_modulate = Color(1,1,1,0.68) if hb.agotado else Color.WHITE
 		hb.tooltip_text = "" if hb.id != "" else "Hebilla libre: Enter sobre un frasco del zurrón lo cuelga aquí"
 		_poner_en_lista(hb, hb.cantidad)
 	# EL ZURRÓN: solo se ven los huecos que quedan tras el bolsillo (2/12: los bloqueados no se enseñan).
@@ -1305,6 +1417,7 @@ func _refrescar(animar: bool = true) -> void:
 	for h in _todos_huecos():
 		var hh: BolsaUI.Hueco = h
 		var elegible: bool = hh.indice >= 0 and hh.id != ""
+		hh.favorito = elegible and e.favoritos.has(hh.id)
 		hh.nuevo = elegible and es_nuevo(hh.id)
 		hh.marca = "Q" if elegible and hh.id == equipado and Objetos.es_consumible(hh.id) else ""
 		hh.refrescar_datos()
@@ -1358,7 +1471,7 @@ func _nuevo_hueco(tam: float, padre: Control, pos: Vector2) -> BolsaUI.Hueco:
 		if h.indice >= 0:
 			_clic(h.indice)
 	h.al_pasar = func(i: int) -> void:
-		if i >= 0:
+		if i >= 0 and _pulsado == null and ficha.nivel == 0 and _mover_desde < 0:
 			_elegir(i)
 	h.size = Vector2(tam, tam)
 	h.position = pos
@@ -1401,6 +1514,140 @@ func _poner_oro(valor: int, animar: bool) -> void:
 	_tw_oro.tween_property(_oro, "scale", Vector2.ONE, T_ORO_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tw_oro.chain().tween_callback(func() -> void: _oro.text = str(valor))
 
+
+func favorito() -> void:
+	if _sel < 0 or zona(_sel) == "cordel":
+		return
+	var id := hueco(_sel).id
+	var lista := Estado.i().favoritos
+	if lista.has(id):
+		lista.erase(id)
+	else:
+		lista.append(id)
+	_refrescar(false)
+	Sfx.clic_menu("ui_cambiar")
+
+func _prever(pos: int) -> void:
+	ficha.destino = pos
+	_detalle.mostrar(detalle())
+	for i in _hebillas.size():
+		_hebillas[i].destino = i == pos
+		_hebillas[i].queue_redraw()
+
+func _finalizar_gesto() -> void:
+	if _pulsado:
+		_pulsado.en_vuelo = ""
+		_pulsado.queue_redraw()
+	_pulsado = null
+	_mover_desde = -1
+	ficha.nivel = 0
+	if _arrastre:
+		_arrastre.queue_free()
+		_arrastre = null
+	_prever(-1)
+	_marco_mochila.queue_redraw()
+
+func _soltar(id: String,pos: int) -> void:
+	var arrastrado := _arrastre != null
+	_finalizar_gesto()
+	var e := Estado.i()
+	var anterior := e.bolsillo.find(id)
+	if pos < 0 or pos == anterior:
+		return
+	if anterior < 0:
+		al_bolsillo(id,pos,arrastrado)
+	elif e.poner_en_bolsillo(id,pos):
+		var h: BolsaUI.Hueco = _hebillas[pos]
+		_elegir(h.indice,false)
+		_volar(id,Vector2.ZERO if arrastrado else pos_en_pagina(_hebillas[anterior])+h.size/2,h)
+		Sfx.clic_menu("ui_cambiar")
+
+func _raton(ev: InputEventMouse) -> bool:
+	var local := _pag_inv.get_global_transform_with_canvas().affine_inverse() * ev.position
+	if _mover_desde >= 0:
+		if ev is InputEventMouseButton and ev.pressed:
+			_finalizar_gesto()
+		return true
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_RIGHT and _pulsado:
+		_finalizar_gesto()
+		return true
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.pressed:
+			for h in _de_pila:
+				if Rect2(pos_en_pagina(h),h.size).has_point(local):
+					if ficha.nivel > 0:
+						_finalizar_gesto()
+						_elegir(h.indice)
+						return true
+					if _cambio == "" and Objetos.es_consumible(h.id):
+						_pulsado = h
+						_inicio = local
+						_elegir(h.indice)
+						return true
+		elif _pulsado != null:
+			var id := _pulsado.id
+			if _arrastre:
+				var pos := -1
+				for i in _hebillas.size():
+					if _hebillas[i].get_rect().has_point(local-_bolsillo.position):
+						pos = i
+				_soltar(id,pos)
+			else:
+				_pulsado = null
+				if Rect2(pos_en_pagina(hueco(_sel)),hueco(_sel).size).has_point(local):
+					accion()
+			return true
+	if ev is InputEventMouseMotion and _pulsado:
+		var p := local
+		if not _arrastre and p.distance_to(_inicio)>6:
+			ficha.origen = _pulsado.id
+			_arrastre = _icono_vuelo(ficha.origen)
+			_pulsado.en_vuelo = ficha.origen
+			_pulsado.queue_redraw()
+		if _arrastre:
+			_arrastre.position = p
+			var pos := -1
+			for i in _hebillas.size():
+				if _hebillas[i].get_rect().has_point(local-_bolsillo.position):
+					pos = i
+			if pos != ficha.destino:
+				_prever(pos)
+		return true
+	return false
+
+func _icono_vuelo(id: String) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.z_index = 8
+	_pag_inv.add_child(c)
+	c.draw.connect(func():
+		c.draw_circle(Vector2(0,7),26,Color("11221965"))
+		BolsaUI.dibujar_objeto(c,id,Vector2.ZERO,62,true))
+	return c
+
+func _volar(id: String,desde: Vector2,h: BolsaUI.Hueco) -> void:
+	if desde == Vector2.ZERO or not Sensacion3D.ACTIVA:
+		h.pop()
+		h.brillar(0.18)
+		return
+	h.en_vuelo = id
+	h.queue_redraw()
+	var hasta := pos_en_pagina(h)+h.size/2
+	var c := _icono_vuelo(id)
+	c.position = desde
+	var tw := c.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	tw.tween_property(c,"position",desde.lerp(hasta,0.46)+Vector2.UP*29,0.12)
+	tw.tween_property(c,"position",hasta,0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func():
+		c.queue_free()
+		if h.en_vuelo == id:
+			h.en_vuelo = ""
+			h.queue_redraw()
+		if h.id == id:
+			h.pop()
+			h.brillar(0.18)
+			if abierta and pestana == INDICE_INVENTARIO:
+				Sfx.clic_menu("ui_tick",-23))
 
 func _clic(i: int) -> void:
 	if i == _sel:
@@ -1567,9 +1814,12 @@ class FondoBolsa extends Control:
 		draw_string(f,Vector2(5,116),"Zurrón",0,-1,22,Morral.LUZ)
 		draw_string(f,Vector2(106,115),"%d en el zurrón   +   %d en el bolsillo" % [e.huecos_usados()-reservas,reservas],0,280,15,Color("c0d0bc"))
 		BolsaUI._caja(Color("405949"),Morral.ORO,1,7).draw(get_canvas_item(),Rect2(395,94,138,29))
+		var fijada := e.receta_fijada != ""
+		if fijada:
+			draw_string(f,Vector2(5,406),"P · Desfijar " + Sintesis.nombre_receta(e.receta_fijada),0,318,14,Color("efd4a0"))
 		if menu.filtro != 0:
 			var n := int(menu.cuentas_filtro()[menu.filtro_id()])
-			draw_string(f,Vector2(5,406),"Sin coincidencias" if n==0 else "Resultados del filtro   ·   %d" % n,1,525,15,Morral.LUZ)
+			draw_string(f,Vector2(5,406),"Sin coincidencias" if n==0 else "Resultados del filtro   ·   %d" % n,2 if fijada else 1,525,15,Morral.LUZ)
 		elif reservas>0:
 			for i in range(maxi(0,e.capacidad-reservas),mini(e.capacidad,menu._huecos.size())):
 				var h: Control = menu._huecos[i]
@@ -1694,6 +1944,9 @@ class Detalle extends Control:
 		_icono.position = Vector2((size.x - LADO_ICONO_PX) * 0.5, 40.0)
 		add_child(_icono)
 		_nombre = _texto(ancho, 26, 155.0)
+		var serif := SystemFont.new()
+		serif.font_names = PackedStringArray(["Georgia","Noto Serif","DejaVu Serif"])
+		_nombre.add_theme_font_override("font",serif)
 		_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_tipo = _texto(ancho, 15, 16.0)
 		_tipo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1726,6 +1979,18 @@ class Detalle extends Control:
 		var hay: bool = not d.is_empty()
 		for n in [_icono, _nombre, _tipo, _desc, _titulo_usos, _usos, _pista]:
 			(n as CanvasItem).visible = hay
+		if menu.ficha.is_inside_tree():
+			if menu._cambio != "":
+				menu.ficha.origen = menu._cambio
+				menu.ficha.destino = menu._hebillas.find(menu.hueco(menu._sel))
+			elif menu._pulsado == null and menu._mover_desde < 0:
+				menu.ficha.destino = -1
+			if menu.ficha.actualizar(d):
+				for n in get_children():
+					if n != menu.ficha:
+						n.hide()
+				queue_redraw()
+				return
 		_vacio.visible = not hay
 		queue_redraw()
 		if not hay:
@@ -1751,7 +2016,7 @@ class Detalle extends Control:
 		_nombre.add_theme_font_size_override("font_size",px)
 		_tipo.text = String(d["tipo"]) + ("  ·  Equipado" if bool(d["equipado"]) else "")
 		_tipo.add_theme_color_override("font_color", MenuPestanas.color_tipo(String(d["calidad"])))
-		_desc.text = String(d["desc"])
+		_desc.text = String(d["desc"]).replace(" s."," s.")
 		var cuerpo := 17
 		_desc.add_theme_font_size_override("font_size",cuerpo)
 		while cuerpo>13 and _desc.get_minimum_size().y>91:
@@ -2025,7 +2290,7 @@ class Chips extends Control:
 			var on: bool = i == menu.filtro
 			BolsaUI._caja(Color("efd4a0") if on else Color("2b443b"),Morral.ORO if on else Color("698176"),1,6).draw(get_canvas_item(),rr)
 			draw_string(f,Vector2(rr.position.x,18),rs[i].texto,1,rr.size.x,15,MenuPestanas.TINTA if on else Morral.LUZ)
-		draw_string(f,Vector2(375,18),"R · "+menu.orden_id().capitalize()+" ↓",2,150,15,Color("efd4a0"))
+		draw_string(f,Vector2(375,18),"R · "+String(MenuPestanas.ORDENES[menu.orden].nombre).capitalize()+" ↓",2,150,15,Color("efd4a0"))
 
 	func _gui_input(ev: InputEvent) -> void:
 		var mb := ev as InputEventMouseButton

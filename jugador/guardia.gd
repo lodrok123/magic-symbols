@@ -290,6 +290,7 @@ func infundir(id: String = "") -> bool:
 		return false
 	if not Estado.i().quitar(obj):
 		return false
+	Estado.i().registrar_uso(obj)
 	_iniciar_envio()
 	infusion = String(INFUSIONES[obj]["efecto"])
 	infusion_objeto = obj

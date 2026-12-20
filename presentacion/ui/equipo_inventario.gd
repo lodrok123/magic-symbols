@@ -651,7 +651,20 @@ func _draw() -> void:
 	cuero_exterior()
 	cabecera()
 	if solo_marco:
-		texto(menu.pista(),576,620,16)
+		var partes := String(menu.pista()).split("   ")
+		var f := TemaInterfaz.fuente()
+		var ancho := 0.0
+		for parte in partes:
+			ancho += f.get_string_size(parte.replace("[","").replace("]",""),0,-1,15).x+35
+		var x := 576-ancho/2
+		for parte in partes:
+			var tecla := parte.get_slice("]",0).trim_prefix("[")
+			var nombre := parte.get_slice("]",1)
+			var w := f.get_string_size(tecla,0,-1,15).x+14
+			BolsaUI._caja(Color("ead5ae"),ORO,1,5).draw(get_canvas_item(),Rect2(x,603,w,24))
+			draw_string(f,Vector2(x,620),tecla,1,w,15,TINTA)
+			draw_string(f,Vector2(x+w+3,620),nombre,0,-1,15,LUZ)
+			x += w+21+f.get_string_size(nombre,0,-1,15).x
 		return
 	draw_texture_rect_region(ATLAS,Rect2(352,59,335,531),BOSQUE)
 	draw_texture_rect_region(ATLAS,Rect2(690,58,443,534),FICHA)
