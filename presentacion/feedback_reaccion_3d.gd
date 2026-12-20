@@ -127,3 +127,52 @@ static func _dibujar(padre: Node3D, pos: Vector3, col: Color, radio: float) -> v
 	var tw2: Tween = disco.create_tween()
 	tw2.tween_property(md, "albedo_color:a", 0.0, T_DESTELLO).set_ease(Tween.EASE_OUT)
 	tw2.tween_callback(disco.queue_free)
+
+
+## Una lámina por reacción. La resistencia es un instante y el mareo usa el reloj del enemigo.
+static func _lamina(dueno: Node3D, nombre: String, tam: Vector2) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nombre
+	mi.mesh = QuadMesh.new()
+	mi.scale = Vector3(tam.x, tam.y, 1.0)
+	mi.extra_cull_margin = tam.x
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://presentacion/vfx/shaders/respuesta_golpe.gdshader")
+	mat.set_shader_parameter("edad", 0.0)
+	mat.render_priority = 6
+	mi.material_override = mat
+	dueno.add_child(mi)
+	return mi
+
+
+static func resistir(dueno: Node3D, altura: float, direccion: Vector3) -> void:
+	if not dueno.is_inside_tree():
+		return
+	var previo := dueno.get_node_or_null("GolpeResistido")
+	if previo != null:
+		previo.free()
+	var mi := _lamina(dueno, "GolpeResistido", Vector2.ONE * clampf(altura*1.95, 1.4, 3.2))
+	mi.position.y = altura*0.52
+	var mat := mi.material_override as ShaderMaterial
+	mat.set_shader_parameter("origen", -direccion.normalized() if direccion.length_squared() > 0.0001 else Vector3.RIGHT)
+	var tw := mi.create_tween()
+	tw.tween_property(mat, "shader_parameter/edad", 0.46, 0.46)
+	tw.tween_callback(mi.queue_free)
+
+
+static func mareo(dueno: Node3D, mi: MeshInstance3D, alto: float, restante: float, delta: float) -> MeshInstance3D:
+	if restante <= 0.0:
+		if is_instance_valid(mi):
+			mi.visible = false
+			mi.queue_free()
+		return null
+	if not is_instance_valid(mi):
+		mi = _lamina(dueno, "Mareo", Vector2(1.0,0.51)*clampf(alto*0.90,0.86,1.50))
+		(mi.material_override as ShaderMaterial).set_shader_parameter("aturdido", true)
+	mi.position.y = alto
+	var mat := mi.material_override as ShaderMaterial
+	var edad := float(mat.get_shader_parameter("edad")) + delta
+	mat.set_shader_parameter("edad", edad)
+	mat.set_shader_parameter("fuerza", smoothstep(0.0,0.08,edad)*smoothstep(0.0,0.14,restante))
+	return mi

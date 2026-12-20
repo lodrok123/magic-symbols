@@ -110,6 +110,7 @@ var _cabeza: Node3D = null
 var _placas: Array[Node3D] = []              ## testuz, lomo, flancos: una se oculta por choque
 var _mat: StandardMaterial3D = null
 var _cuerpo: CuerpoVerraco = null
+var _mareo: MeshInstance3D
 var _destello: float = 0.0
 var _modelo: Node3D = null                   ## el jabalí de Meshy (null = primitivas)
 var _ap: AnimationPlayer = null
@@ -209,9 +210,13 @@ func _physics_process(delta: float) -> void:
 				_cambiar(Fase.ACECHA)
 	_animar(delta)
 	_seguir_quemado(delta)
+	if fase == Fase.ATURDIDO:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 1.72, ATURDIDO_S - _t, delta)
 
 
 func _cambiar(nueva: int) -> void:
+	if nueva != Fase.ATURDIDO and _mareo != null:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 0.0, 0.0, 0.0)
 	fase = nueva
 	_t = 0.0
 
