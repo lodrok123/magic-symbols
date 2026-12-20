@@ -1,4 +1,4 @@
-﻿class_name Ropa3D
+class_name Ropa3D
 extends RefCounted
 
 ## ROPA POR PIEZAS sobre un personaje con el esqueleto de `jugadora_base` (arte/meshy/PROMPTS_JUGADORA_BASE.md, docs/PLAN_RIGGING.md).
@@ -161,11 +161,36 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 	sk.add_child(mi)
 	mi.skeleton = NodePath("..")
 	mi.transform = Transform3D.IDENTITY
-	if bool(datos_de(id).get("muelles", false)):
-		var muelles := CapaMuelles3D.new()
+	# La cadera y las perneras verdes comparten atlas. Al reequipar, conservar
+	# la misma luz en las dos superficies para que no se marque su unión.
+	if id == "aventurera_int":
+		var base := puesta(modelo, "conjunto_int")
+		if base != null:
+			var arriba: int = base.mesh.surface_find_by_name("pantalon_cadera")
+			var abajo: int = mi.mesh.surface_find_by_name("base_aventurera")
+			if arriba >= 0 and abajo >= 0:
+				mi.set_surface_override_material(abajo, base.get_active_material(arriba))
+	if id in ["aventurera_int", "teja_int"]:
+		var bajo := preload("res://jugador/bajo_tunica_3d.gd").new()
+		bajo.name = "BajoTunica_" + id
+		sk.add_child(bajo)
+		bajo.preparar(sk)
+	if id in ["capa_roja_v2_int","capelina_campana_int"]:
+		var vuelo := preload("res://jugador/caida_capa_3d.gd").new()
+		vuelo.name = PREFIJO_MUELLES + id
+		sk.add_child(vuelo)
+		vuelo.montar(sk,mi,id == "capa_roja_v2_int")
+	elif bool(datos_de(id).get("muelles", false)):
+		var muelles: CapaMuelles3D = preload("res://jugador/panuelo_teja_3d.gd").new() if id == "teja_int" else CapaMuelles3D.new()
 		muelles.name = PREFIJO_MUELLES + id
 		sk.add_child(muelles)
 		muelles.preparar(sk)
+	const Contacto = preload("res://jugador/contacto_tela_3d.gd")
+	if Contacto.PRENDAS.has(id):
+		var contacto := Contacto.new()
+		contacto.name = "ContactoTela"
+		mi.add_child(contacto)
+		contacto.montar(sk,mi,id)
 	actualizar_zonas(modelo)
 	return mi
 
@@ -181,6 +206,10 @@ static func muelles(modelo: Node3D, id: String) -> CapaMuelles3D:
 static func quitar(modelo: Node3D, id: String) -> void:
 	var mi: MeshInstance3D = puesta(modelo, id)
 	if mi != null:
+		var bajo := mi.get_parent().get_node_or_null("BajoTunica_" + id)
+		if bajo != null:
+			bajo.get_parent().remove_child(bajo)
+			bajo.queue_free()
 		mi.get_parent().remove_child(mi)
 		mi.queue_free()
 		var m: CapaMuelles3D = muelles(modelo, id)

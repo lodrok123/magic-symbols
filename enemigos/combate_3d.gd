@@ -488,6 +488,9 @@ var casa: Vector3 = Vector3.ZERO
 var muerto: bool = false
 var se_hundio: bool = false              ## murió ahogado (cae al agua), no por daño: sin botín
 var _punto_hundido: Vector3 = Vector3.ZERO   ## dónde se hundió (en la superficie), para el aviso y la animación
+var cayo_a_sima: bool = false              ## 19/12 (tierra_identidad, lámina 8): murió cayendo a una sima (empujado al vacío); va con `se_hundio` (sin botín) pero sin agua
+const CAIDA_SIMA_U: float = 7.0            ## u que baja el cuerpo al caer a la sima antes de desaparecer
+const CAIDA_SIMA_S: float = 0.75           ## s que tarda
 var duracion_hundimiento: float = 0.0    ## s que dura el hundimiento real (el clip de ahogarse o TIEMPO_HUNDIMIENTO); 0 = aún no se ha hundido. Burbujas y sonido la copian
 ## 13/12 (canouro jefe, `escenas/pt_canouro_jefe_glifos.gd`): IA de encargo. Si es válida y devuelve true, este fotograma manda ella sobre huir del fuego, ver y perseguir
 ## (no sobre aturdido, congelado, `quieto` ni un ataque a medias). Recibe (delta, vel).
@@ -590,6 +593,7 @@ var _t_conjuro: float = 0.0             ## lo que queda del brillo / conjuro
 var _vides: Array = []                  ## Enredadera3D vinculadas
 ## ELEMENTAL V2 (6/11). Estado de las reglas nuevas:
 var _cd_raices: float = ELEM_RAICES_CD_INICIAL    ## recarga de las raíces bajo la jugadora
+var _segundo_agarre := false
 var _t_raices: float = 0.0              ## > 0 = hay un círculo de raíces avisando: s que faltan para que broten
 var _centro_raices: Vector3 = Vector3.ZERO
 var _aviso_raices: AvisoAtaque3D = null
@@ -634,9 +638,11 @@ const ALTO_BARRA: float = 0.09
 ## G1 de PLAN_COMBATE (22/11, morir y reintentar): la RECETA de este enemigo tal como está al empezar el encuentro (lo justo para volver a crearlo igual con `recrear`).
 ## {} si es un tipo que no se sabe recrear (mouro, Santa Compaña, gatopedro): esos no se reponen.
 func receta() -> Dictionary:
-	if pj == null or not is_instance_valid(pj):
+	# La lesma tiene cuerpo procedural y no necesita un Pj3D para reaparecer.
+	var lesma := self is Limo3D
+	if not lesma and not is_instance_valid(pj):
 		return {}
-	var r: Dictionary = {"id": pj.id, "casa": casa, "nombre_nodo": String(name), "nombre": nombre, "debil": debil, "resiste": resiste, "fijo": fijo, "quieto": quieto,
+	var r: Dictionary = {"id": "limo" if lesma else pj.id, "casa": casa, "nombre_nodo": String(name), "nombre": nombre, "debil": debil, "resiste": resiste, "fijo": fijo, "quieto": quieto,
 		"premia_tinta": premia_tinta, "suelta_recogibles": suelta_recogibles, "puestos_disparo": puestos_disparo.duplicate(), "puesto_cubierto": puesto_cubierto,
 		"escudo": escudo != null and is_instance_valid(escudo), "coraza": coraza.material if coraza != null and is_instance_valid(coraza) else ""}
 	var guion: Script = get_script()
@@ -824,8 +830,9 @@ func olvidar_pelea() -> void:
 
 
 ## Crea el combate de `modelo` y lo cuelga del mundo.
-static func equipar(modelo: Pj3D, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D) -> Combate3D:
-	var c := Combate3D.new()
+static func equipar(modelo: Pj3D, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D, c: Combate3D = null) -> Combate3D:
+	if c == null:
+		c = Combate3D.new()
 	c.name = "Combate_" + modelo.id
 	c.pj = modelo
 	# A2: los enemigos usan un grafo de animación reducido (idle, andar, correr, atacar, lanzar, golpeado, muerto): lo que no está ahí no se reproduce.
@@ -1246,6 +1253,8 @@ func _empezar_empujado(d: Vector3, v0: float) -> void:
 ## =====================================================================================================
 
 func multiplicador(elemento: String) -> float:
+	if _jefe_elem != null and elemento == "fuego":
+		return ElementalJefe.RESISTENCIA_FUEGO
 	if elemento == "":
 		return 1.0
 	if elemento == debil:
@@ -1473,6 +1482,16 @@ func decidir_golpe(hechizo: Hechizo) -> Dictionary:
 	r["base"] = hechizo.dano * hechizo.potencia * x + suma_x
 	r["bruto"] = Dano.bruto(hechizo.dano, hechizo.potencia, x, float(r["mult"]), suma_x)
 	r["dano"] = Dano.aplicar(hechizo.dano, hechizo.potencia, x, float(r["mult"]), float(corteza["defensa"]), suma_x) * float(corteza["mult"])
+	if _jefe_elem != null and _jefe_elem.acierta_nucleo(hechizo, _dir_decision):
+		if _jefe_elem.aspirando():
+			r["corta_aliento"] = true
+			r["dano"] = ElementalJefe.TOPE_CORTEZA
+		else:
+			r["dano"] = ceilf(vida_max * ElementalJefe.DANO_NUCLEO)
+			r["mult"] = MULT_DEBIL
+			r["nucleo"] = true
+	elif _jefe_elem != null and el == "fuego" and float(r["bruto"]) > 0.0:
+		r["dano"] = clampf(float(r["dano"]), 1.0, ElementalJefe.TOPE_CORTEZA)
 	return r
 
 
@@ -1567,7 +1586,20 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	var dano: float = float(dec["dano"])
 	if elemental and el == "fuego" and _potenciado:
 		_encoger()                             # el fuego le quita lo que le dio el agua
-	if mult > 1.0:
+	if dec.get("corta_aliento", false):
+		_jefe_elem.interrumpir_aliento()
+	elif dec.get("nucleo", false):
+		_jefe_elem.herir_nucleo()
+		texto_grande("¡Núcleo!", COLOR_LLAMARADA)
+		Sensacion3D.ping_debil(self)
+	elif _jefe_elem != null and el == "fuego":
+		if _jefe_elem.estado == ElementalJefe.Modo.BEBIENDO and hechizo.proyectil and int(hechizo.glifos.get("flecha", 0)) > 0:
+			_jefe_elem.cortar_bebida()
+		elif _jefe_elem._cd_texto <= 0.0:
+			_jefe_elem._cd_texto = 1.5
+			texto("¡Quema las raíces!" if not _jefe_elem.de_rodillas() else "Corteza", Color(0.91, 0.76, 0.46), 0.35)
+		Sensacion3D.golpe_sordo(self)
+	elif mult > 1.0:
 		texto("¡Débil!", COLORES.get(debil, Color.WHITE), 0.28)
 		Sensacion3D.ping_debil(self)                  # tarea D: el ping (y el flash de pantalla de un fotograma, con veda)
 	elif mult < 1.0 and base > 0.0:
@@ -1969,7 +2001,8 @@ func _efectos(delta: float) -> void:
 			_tick_fuego = 0.5
 			_num_elemento = "fuego"
 			_dano_continuo = true
-			receive_damage(ELEM_IGNITE if elemental else 3.0 * multiplicador("fuego"))       # 5/12: el tic respeta `debil` (x1,5) y `resiste` (x0,75) como el impacto
+			var tic := ELEM_IGNITE if elemental else 3.0 * multiplicador("fuego")
+			receive_damage(tic * ElementalJefe.RESISTENCIA_FUEGO if _jefe_elem != null else tic)       # 5/12: el tic respeta `debil` (x1,5) y `resiste` (x0,75) como el impacto
 			_dano_continuo = false
 			if muerto:
 				return
@@ -2311,6 +2344,12 @@ func _ia(delta: float) -> void:
 			d.y = 0.0
 			if d.length() > 0.05:
 				mirada = d.normalized()
+			if _jefe_elem != null and estado == "persigue" and _jefe_elem.puede_aspirar(d.length()):
+				_jefe_elem.iniciar_aliento()
+				return
+			if _jefe_elem != null and estado == "persigue" and _jefe_elem.puede_barrer(d.length()):
+				_jefe_elem.iniciar_barrido()
+				return
 			if elemental and estado == "persigue" and _quiere_conjurar(d.length()):
 				moviendo = 0
 				_conjurar()
@@ -2330,6 +2369,10 @@ func _ia(delta: float) -> void:
 			if estado == "persigue" and _en_rango and not (_rodea_muros() and lanz.muro_entre(position, meta)):
 				moviendo = 0
 				_atacar(delta)
+			elif _jefe_elem != null and _jefe_elem.anclado():
+				moviendo = 0
+				_carga = 0.0
+				_jefe_elem._parar_pesado()
 			elif d.length() > 0.3:
 				_carga = 0.0
 				moviendo = 2 if vel > 0.8 and not elemental else 1       # el elemental anda siempre (enfurecido, 0,91 pasaría el umbral y pondría el clip de correr, que no tiene)
@@ -2969,6 +3012,10 @@ func _al_fijar_apunte(punto: Vector3) -> void:
 
 ## Golpe, parálisis, hielo o muerte: la animación se corta y el golpe/flecha pendiente ya no sale.
 func _cancelar_ataque() -> void:
+	if _jefe_elem != null and _jefe_elem.en_aliento():
+		_jefe_elem.cancelar_aliento()
+	if _jefe_elem != null and _jefe_elem._id_barrido >= 0:
+		_jefe_elem.cancelar_barrido()
 	if _salto != null:
 		_salto.cancelar()                          # 5/12: le cortan el salto del loberno (idempotente)
 	if _golpe_pendiente:
@@ -3590,7 +3637,7 @@ func _ve(radio: float) -> bool:
 	if _jefe_elem != null and _jefe_elem.columna_que_la_esconde() != null:
 		motivo_no_ve = ""
 		return true                                     # 2/12 (Pablo, MS-206): ve a la jugadora escondida tras una columna del puzle (si no, la perdería de vista y no pegaría)
-	if not Terreno3D.linea_libre(position, jugador.position):
+	if not Terreno3D.linea_libre(position, jugador.position) and (_jefe_elem == null or not _jefe_elem.ve_tras_raices(jugador.position)):
 		motivo_no_ve = "pared"
 		return false
 	if CoberturaVapor.oculta(position, jugador.position):
@@ -3636,6 +3683,9 @@ func _puede_estar_desde(desde: Vector3, p: Vector3, empujado: bool = false, por_
 	# A3: un cuerpo EMPUJADO entra en el agua honda no helada (no hay suelo que lo frene: por eso se hunde en `_ajustar_al_suelo`). Con sus piernas, nunca:
 	# por eso esta salida va antes de las comprobaciones de suelo y solo existe con `empujado`. Misma regla de agua que el jugador usa para nadar (`_es_agua_honda`).
 	if empujado and c != Terreno3D.celda_de(desde) and _es_agua_honda(c):
+		return true
+	# 19/12/2026 (tierra_identidad, lámina 8 «Empujar a la sima», aceptada): igual con la SIMA: un cuerpo empujado entra en el vacío y cae (`_ajustar_al_suelo`). Jefes y gólem, no.
+	if empujado and c != Terreno3D.celda_de(desde) and _es_sima(c) and _cae_a_sima():
 		return true
 	if elemental and not _cabe_con_cuerpo(p, desde):
 		return false
@@ -3694,8 +3744,21 @@ func _es_agua_honda(c: Vector2i) -> bool:
 	return Terreno3D.agua_sim == null or Terreno3D.agua_sim.se_nada_en(c)
 
 
+## 19/12/2026 (lámina 8): casilla de SIMA: vacío del mapa sin losa ni relleno encima.
+func _es_sima(c: Vector2i) -> bool:
+	return Terreno3D.en_mapa(c) and Terreno3D.es_vacio(c) and not Terreno3D.plataformas_tierra.has(c)
+
+
+## ¿Este cuerpo cae a la sima si lo empujan? Todos menos el elemental (también el jefe) y el gólem, que se plantan en el borde.
+func _cae_a_sima() -> bool:
+	return not elemental and _jefe_elem == null and not (self is Golem3D)
+
+
 func _ajustar_al_suelo(delta: float) -> void:
 	var c: Vector2i = Terreno3D.celda_de(position)
+	if _es_sima(c) and _cae_a_sima():
+		_caer_a_sima(c)
+		return
 	if Terreno3D.es_agua(c):
 		# A3: agua honda sin hielo bajo los pies (lo empujaron, el hielo se derritió, el agua subió): se hunde. El hielo sigue sosteniendo (con él `es_agua` es falso).
 		if _es_agua_honda(c):
@@ -3731,6 +3794,8 @@ func _avanzar_empujado(delta: float) -> void:
 
 
 func _animar() -> void:
+	if _jefe_elem != null and (_jefe_elem.de_rodillas() or _jefe_elem.en_aliento() or _jefe_elem._id_barrido >= 0):
+		return
 	pj.ritmo = ritmo()          # un solo punto: Pj3D multiplica por él todos los clips que no pidan lo contrario
 	if _fase_empuje != FASE_NINGUNA:
 		anim_orden = ""                 # el "hit" de este mismo golpe no pisa el vuelo
@@ -3966,7 +4031,9 @@ func _dibujar_estado(delta: float) -> void:
 		c = c.lerp(TINTE_ARDIENDO if ArdiendoToy.envuelve(self) else Color(1.5, 0.7, 0.4), 0.5 + 0.3 * sin(Time.get_ticks_msec() * 0.02))
 	elif mojado > 0.0:
 		c = c.lerp(Color(0.6, 0.75, 1.2), 0.45)
-	if _t_conjuro > 0.0:                      # brillo sutil que lo cura
+	if _jefe_elem != null and _jefe_elem.fase == 3:
+		c = c.lerp(Color(0.74 + 0.14 * sin(Time.get_ticks_msec() * 0.005), 0.24, 0.10), 0.72)
+	elif _t_conjuro > 0.0:
 		c = c.lerp(Color(0.8, 1.55, 0.85), 0.35 + 0.15 * sin(Time.get_ticks_msec() * 0.012))
 	_aplicar_tinte(c)
 	if _destello > 0.0:
@@ -4197,12 +4264,18 @@ func _k_puno() -> float:
 
 
 ## --- AGUA: lo cura y lo agranda una sola vez ---
+func _limite_cura_elemental() -> float:
+	return _jefe_elem.limite_cura() if _jefe_elem != null else vida_max
+
+
 func _agua_elemental() -> void:
 	if ELEMENTAL_V2:
 		_t_regado = ELEM_REGADO_VENTANA            # ELEMENTAL V2: queda regado: un golpe de hielo en los próximos s lo congela (decidir_golpe)
-	health = minf(vida_max, health + ELEM_CURA_AGUA)
+	var recuperada := minf(ELEM_CURA_AGUA, maxf(0.0, _limite_cura_elemental() - health))
+	health += recuperada
 	_barra_t = TIEMPO_BARRA
-	texto("+%d" % int(ELEM_CURA_AGUA), Color(0.5, 1.0, 0.6))
+	if recuperada >= 1.0:
+		texto("+%d" % int(recuperada), Color(0.5, 1.0, 0.6))
 	PlayLog.event("elemental_agua", {"vida": snappedf(health, 0.1), "crece": not _ya_crecio})
 	if _ya_crecio:
 		return
@@ -4237,7 +4310,7 @@ func _efectos_elemental(delta: float) -> void:
 	_cd_conjuro = maxf(0.0, _cd_conjuro - delta)
 	_t_conjuro = maxf(0.0, _t_conjuro - delta)
 	var cura: float = 0.0
-	if _t_conjuro > 0.0:
+	if _t_conjuro > 0.0 and _jefe_elem == null:
 		cura += ELEM_CURA_CONJURO
 	var vivas: Array = []
 	for v in _vides:
@@ -4250,8 +4323,8 @@ func _efectos_elemental(delta: float) -> void:
 				if (e.global_position - position).length() > ELEM_VINCULO:
 					e.deshacer()                 # se ha alejado demasiado de quien la conjuró
 	_vides = vivas
-	if cura > 0.0 and health < vida_max:
-		health = minf(vida_max, health + cura * delta)
+	if cura > 0.0 and health < _limite_cura_elemental():
+		health = minf(_limite_cura_elemental(), health + cura * delta)
 	if ELEMENTAL_V2:
 		_t_regado = maxf(0.0, _t_regado - delta)
 		_tirantes_elemental()
@@ -4265,7 +4338,7 @@ func _efectos_elemental(delta: float) -> void:
 
 ## ELEMENTAL V2 · 2. ¿Está enfurecido? Mientras arde (y solo mientras): ×ELEM_FURIA_VEL de velocidad, ×ELEM_FURIA_DESCANSO de descanso entre puñetazos y su puñetazo prende la hierba.
 func enfurecido() -> bool:
-	return ELEMENTAL_V2 and elemental and quemando > 0.0 and not muerto
+	return ELEMENTAL_V2 and elemental and (quemando > 0.0 or (_jefe_elem != null and _jefe_elem.fase == 3)) and not muerto
 
 
 ## ELEMENTAL V2 · 6. Su puñetazo lo ha parado la barrera de la jugadora: se queda aturdido ELEM_BARRERA_ATURDE s. Es el único aturdimiento que admite (`_ia` lo respeta con `_aturdido_v2`).
@@ -4282,7 +4355,7 @@ func _tirantes_elemental() -> void:
 	var vivos: Dictionary = {}
 	if not muerto:
 		for v in _vides:
-			if is_instance_valid(v) and (v as Enredadera3D).fase == Enredadera3D.Fase.VIVA and (_jefe_elem == null or not _jefe_elem.enredadera_cortada(v)):       # 1/12 (jefe): sin tirante si un muro de fuego corta la cura
+			if is_instance_valid(v) and (v.fase == Enredadera3D.Fase.VIVA or (_jefe_elem != null and v.fase == Enredadera3D.Fase.BROTANDO)) and (_jefe_elem == null or not _jefe_elem.enredadera_cortada(v)):       # 1/12 (jefe): sin tirante si un muro de fuego corta la cura
 				vivos[(v as Node).get_instance_id()] = v
 	for id in _tirantes.keys():
 		if not vivos.has(id) or not is_instance_valid(_tirantes[id]):
@@ -4326,12 +4399,17 @@ func _quiere_raices() -> bool:
 	if objetivo == null or estado != "persigue" or congelado > 0.0 or stun_timer > 0.0 or _fase_empuje != FASE_NINGUNA or _hitstop > 0.0:
 		return false
 	var dist: float = _dist(jugador.position)
-	return dist > ELEM_RAICES_DIST_MIN and dist <= RADIO_SOLTAR and _ve(RADIO_SOLTAR)
+	var minimo := ELEM_RAICES_DIST_MIN
+	if _jefe_elem != null and (_jefe_elem.fase >= 2 or _jefe_elem.anclado()):
+		minimo = 4.5
+	return dist > minimo and dist <= RADIO_SOLTAR and _ve(RADIO_SOLTAR)
 
 
 ## Marca el círculo bajo los pies de la jugadora AHORA (donde está, no donde irá: hay que moverse). No para al elemental: sigue andando.
-func _lanzar_raices() -> void:
-	_cd_raices = ELEM_RAICES_CD * (_jefe_elem.k_raices_cd() if _jefe_elem != null else 1.0)       # 1/12 (jefe): en F3 la mitad
+func _lanzar_raices(repite: bool = false) -> void:
+	_segundo_agarre = not repite and _jefe_elem != null and _jefe_elem.fase == 2
+	if not repite:
+		_cd_raices = ELEM_RAICES_CD * (_jefe_elem.k_raices_cd() if _jefe_elem != null else 1.0)       # 1/12 (jefe): en F3 la mitad
 	_t_raices = ELEM_RAICES_AVISO
 	_centro_raices = Vector3(jugador.position.x, Terreno3D.y_pies(Terreno3D.celda_de(jugador.position)), jugador.position.z)
 	raices_lanzadas += 1
@@ -4339,7 +4417,8 @@ func _lanzar_raices() -> void:
 	_aviso_raices = AvisoAtaque3D.circulo(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO, self)
 	_aviso_raices.marcar_imparable()                       # 5/12: las raíces brotan del suelo: atraviesan la guardia (morado)
 	_raices_vis = RaicesElemental3D.avisar(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO)
-	texto("¡Raíces!", Color(0.85, 0.55, 0.3), 0.3)
+	if not repite:
+		texto("¡Agarre!" if _jefe_elem != null else "¡Raíces!", Color(0.85, 0.55, 0.3), 0.3)
 	PlayLog.event("elemental_raices", {"distancia": snappedf(_dist(jugador.position), 0.1)})
 
 
@@ -4364,9 +4443,14 @@ func _brotar_raices() -> void:
 			_raices_vis.cerrar_sobre(jugador.position)
 	_raices_vis = null
 	PlayLog.event("elemental_raices_brotan", {"atrapada": atrapada})
+	if _segundo_agarre and not atrapada and _jefe_elem.fase == 2 and is_instance_valid(jugador) and not jugador.muerto and _dist(jugador.position) <= RADIO_SOLTAR:
+		_lanzar_raices(true)
+	else:
+		_segundo_agarre = false
 
 
 func _cancelar_raices() -> void:
+	_segundo_agarre = false
 	_t_raices = 0.0
 	if _aviso_raices != null and is_instance_valid(_aviso_raices):
 		_aviso_raices.cancelar()
@@ -4385,7 +4469,10 @@ func _golpe_elemental() -> void:
 	if muerto or jugador == null or not is_instance_valid(jugador):
 		return
 	Sfx3D.play(self, "elemental_golpe_suelo")     # EB04: variante 1 aprobada.
-	Sensacion3D.temblor_cuerpo_grande(self)     # 22/11 (C17, Mystralia O9): el cuerpo grande golpea el suelo
+	if _jefe_elem != null:
+		_jefe_elem.sacudir(0.14)
+	else:
+		Sensacion3D.temblor_cuerpo_grande(self)     # 22/11 (C17, Mystralia O9): el cuerpo grande golpea el suelo
 	_descanso = maxf(_descanso, _ataque + 0.65)
 	var f: Vector3 = Vector3(mirada.x, 0.0, mirada.z)
 	f = f.normalized() if f.length() > 0.01 else Vector3(0, 0, 1)
@@ -4465,55 +4552,74 @@ func _conjurar() -> void:
 	_t_conjuro = dur
 	anim_orden = "cast"
 	_ataque_id += 1
-	get_tree().create_timer(dur * ELEM_MOMENTO_CONJURO, false).timeout.connect(_efecto_ataque.bind(_ataque_id, _brotar_enredaderas))
+	if _jefe_elem != null:
+		_brotar_enredaderas(dur * ELEM_MOMENTO_CONJURO)
+	else:
+		get_tree().create_timer(dur * ELEM_MOMENTO_CONJURO, false).timeout.connect(_efecto_ataque.bind(_ataque_id, _brotar_enredaderas))
 	PlayLog.event("elemental_conjura", {"duracion": snappedf(dur, 0.01)})
 
 
-func _brotar_enredaderas() -> void:
+func _brotar_enredaderas(aviso: float = 0.0) -> void:
 	if muerto:
 		return
 	var f: Vector3 = Vector3(mirada.x, 0.0, mirada.z)
 	f = f.normalized() if f.length() > 0.01 else Vector3(0, 0, 1)
 	var der: Vector3 = Vector3(-f.z, 0.0, f.x)
-	var fx: Variant = mundo.get("_fx")
 	var n: int = clampi(_jefe_elem.n_enredaderas(ELEM_NUM_ENREDADERAS) if _jefe_elem != null else ELEM_NUM_ENREDADERAS, 1, 3)       # 1/12 (jefe): F3 saca tres
+	var ocupadas: Dictionary = {}
 	for i in range(n):
-		var lateral: float = (float(i) - float(n - 1) * 0.5) * 1.6
+		var lateral: float = (float(i) - float(n - 1) * 0.5) * (Terreno3D.casilla if _jefe_elem != null else 1.6)
 		var p: Vector3 = position + f * (ELEM_ALTO_REF + 0.35 * float(i % 2)) * _k_ref() + der * lateral
 		if _jefe_elem != null:
 			p = _jefe_elem.punto_enredadera(i, n, p)         # 1/12 (jefe): en F3, en fila a lo largo de la recta él-jugadora (INF = no cabe)
+			if p != Vector3.INF:
+				p = _jefe_elem.sitio_raiz(p, ocupadas)
 			if p == Vector3.INF:
 				continue
 		var c: Vector2i = Terreno3D.celda_de(p)
 		if not Terreno3D.en_mapa(c) or Terreno3D.es_agua(c) or Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) > 0:
 			continue
-		var e := Enredadera3D.new()
-		e.sfx_elemental = true
-		e.sfx_elemental_db = -linear_to_db(float(n))     # Una tanda de tres no triplica la amplitud.
-		mundo.add_child(e)
-		e.position = Vector3(p.x, Terreno3D.y_pies(c), p.z)
-		e.rotation.y = atan2(-f.x, -f.z)         # su largo (eje X local) queda de lado, cortando el paso
-		e.preparar(fx as Vfx3D, 1.6)
-		var enlace := EnlaceEnredadera.new()
-		enlace.vid = e
-		enlace.dueno = self
-		enlace.celda = c
-		e.add_child(enlace)
-		e.brotada.connect(enlace.al_brotar)
-		e.ardiendo.connect(_enredadera_arde)
-		e.foco.connect(_foco_enredadera.bind(e))
-		e.quemada.connect(enlace.liberar)
-		e.deshecha.connect(enlace.liberar)
-		e.brotar()
-		_vides.append(e)
-	PlayLog.event("elemental_enredaderas", {"n": _vides.size()})
+		p.y = Terreno3D.y_pies(c)
+		if _jefe_elem != null and aviso > 0.0:
+			_jefe_elem.anticipar_brote(p, f, n, aviso)
+		else:
+			_crear_enredadera(p, f, n)
+	if aviso <= 0.0:
+		PlayLog.event("elemental_enredaderas", {"n": _vides.size()})
+
+
+func _crear_enredadera(p: Vector3, f: Vector3, n: int) -> void:
+	var fx: Variant = mundo.get("_fx")
+	var c := Terreno3D.celda_de(p)
+	var e := Enredadera3D.new()
+	e.sfx_elemental = true
+	e.sfx_elemental_db = -linear_to_db(float(n))     # Una tanda de tres no triplica la amplitud.
+	mundo.add_child(e)
+	e.position = Vector3(p.x, Terreno3D.y_pies(c), p.z)
+	e.rotation.y = atan2(-f.x, -f.z)         # su largo (eje X local) queda de lado, cortando el paso
+	e.preparar(fx as Vfx3D, 1.6)
+	var enlace := EnlaceEnredadera.new()
+	enlace.vid = e
+	enlace.dueno = self
+	enlace.celda = c
+	e.add_child(enlace)
+	e.brotada.connect(enlace.al_brotar)
+	e.ardiendo.connect(_enredadera_arde.bind(e), CONNECT_ONE_SHOT)
+	if _jefe_elem != null:
+		e.ardiendo.connect(enlace.liberar)
+	e.foco.connect(_foco_enredadera.bind(e))
+	e.quemada.connect(enlace.liberar)
+	e.deshecha.connect(enlace.liberar)
+	e.brotar()
+	_vides.append(e)
 
 
 ## Quemar su enredadera le duele a él (D3).
-func _enredadera_arde() -> void:
+func _enredadera_arde(vid: Enredadera3D) -> void:
 	if muerto:
 		return
-	if _jefe_elem != null and _jefe_elem.al_arder_enredadera():
+	if _jefe_elem != null:
+		_jefe_elem.al_arder_enredadera(vid)
 		return                                          # 1/12 (jefe): la enredadera es su defensa, no su punto débil: quemarla no le quita vida
 	texto("¡Su enredadera arde!", COLORES["fuego"], 0.3)
 	receive_damage(ELEM_DANO_ENREDADERA_ARDE)
@@ -4661,6 +4767,17 @@ func _hundirse(c: Vector2i) -> void:
 		return
 	_punto_hundido = Vector3(position.x, Terreno3D.superficie_agua(c), position.z)
 	_empuje = Vector3.ZERO
+	_morir(true)
+
+
+## 19/12/2026 (lámina 8): cae a la SIMA en la casilla `c`: muere como ahogado (sin botín, sin cuerpo en el suelo), pero cayendo al vacío en vez de hundirse en el agua.
+func _caer_a_sima(c: Vector2i) -> void:
+	if muerto:
+		return
+	cayo_a_sima = true
+	_punto_hundido = Vector3(position.x, position.y, position.z)
+	_empuje = Vector3.ZERO
+	PlayLog.event("enemigo_cae_sima", {"nombre": nombre, "celda": [c.x, c.y]})
 	_morir(true)
 
 
@@ -5124,6 +5241,9 @@ static func rebote_hundimiento(p: float) -> float:
 ## baja el modelo bajo el agua durante `duracion` s con la curva de arriba. El nodo no se libera hasta que acaba.
 ## Se mueve el modelo y no este nodo: `_physics_process` ya no corre (muerto) y es el que copiaba la posición. Sin botín.
 func _hundir_modelo(duracion: float) -> void:
+	if cayo_a_sima:
+		_caer_modelo_sima()
+		return
 	texto_grande("¡Hundido!", COLORES["agua"], 0.1)
 	duracion_hundimiento = maxf(duracion, 0.1)         # lo lee el Pipeline (`ReaccionesVfx3D.dura_hundimiento`): burbujas y sonido duran lo que el cuerpo tarda en bajar
 	if Mundo3D.actual != null:
@@ -5141,6 +5261,23 @@ func _hundir_modelo(duracion: float) -> void:
 		if is_instance_valid(modelo):
 			modelo.position.y = lerpf(y_ini, y_fin, perfil_hundimiento(p)) + rebote_hundimiento(p),
 		0.0, 1.0, maxf(duracion, 0.1))
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(pj):
+			pj.queue_free()
+		queue_free())
+
+
+## 19/12/2026 (lámina 8): la caída a la sima: «¡Al vacío!», el cuerpo baja acelerando `CAIDA_SIMA_U` u y encoge; sin burbujas ni aviso de agua. Emite `hundido` como el ahogado.
+func _caer_modelo_sima() -> void:
+	texto_grande("¡Al vacío!", COLORES["tierra"] if COLORES.has("tierra") else Color(0.75, 0.55, 0.3), 0.1)
+	duracion_hundimiento = CAIDA_SIMA_S
+	hundido.emit(self)
+	if pj == null or not is_instance_valid(pj):
+		queue_free()
+		return
+	var tw: Tween = create_tween()
+	tw.tween_property(pj, "position:y", pj.position.y - CAIDA_SIMA_U, CAIDA_SIMA_S).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(pj, "scale", pj.scale * 0.6, CAIDA_SIMA_S)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(pj):
 			pj.queue_free()

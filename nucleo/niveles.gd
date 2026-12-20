@@ -36,24 +36,25 @@ const ESCENAS: Dictionary = {
 	# 28/11 (ronda 6): los dos bosques de la demo generados EN PROTO (herramientas/generar_niveles_bosque.gd), con todos sus puzles juntos: Proto01 → Proto02.
 	# 11/12 (ruta de la demo, Pablo: «CuevaTerraFina rehecha»): la escena completa (muros Lost Cave, luz tenue, vestido V5) sobre el nivel rehecho. Antes, PruebaCueva_Terrafina
 	# (el mismo mapa sin vestir), que sigue abriendo tools\probar_cueva_terrafina.cmd.
-	"Cueva_Terrafina": "res://escenas/CuevaTerraFina.tscn",
+	"Cueva_Terrafina": "res://escenas/TerrafinaC.tscn",
 	"TerraFina": "res://escenas/PruebaTerraFina.tscn",                # 11/12: el tutorial, primer nivel de la ruta
 	"BosqueProto01": "res://escenas/PruebaBosqueProto01.tscn",
 	"BosqueProto02": "res://escenas/PruebaBosqueProto02.tscn",
 	"PtCanouroJefe": "res://escenas/PruebaPtCanouroJefe.tscn",        # 16/12: la Cueva del Canouro, final de la demo
-	# 17/12: los prototipos (no son de la ruta): se dan de alta para que sus salidas viajen (la del Bosque 01 vuelve a la cueva prototipo).
+	# La cueva de pruebas sigue aislada. Bosque 01 usa su mapa horneado y el acabado C.
 	"CuevaTerrafinaPrototipo01": "res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn",
-	"Bosque01Prototipo01": "res://escenas/PruebaBosque01Prototipo01.tscn",
+	"Bosque01Prototipo01": "res://escenas/Bosque01C.tscn",
+	"Bosque02Prototipo01": "res://escenas/PruebaBosque02Prototipo01.tscn",     # 19/12: prototipo del Bosque 02 (lote bosque02_prototipo); aún fuera de la ruta
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
 ## 16/12/2026 · LA RUTA DE LA DEMO (Pablo, chat del 16/12: «cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»). Sustituye a la del 11/12,
 ## que empezaba en el nivel TerraFina. Cada tramo: [nivel, salida que lleva al siguiente (id de pieza o de nodo), destino].
-## Los bosques 01 y 02 aún no tienen versión oficial: van PROVISIONALES los proto generados (cambiar aquí y en sus salidas cuando la haya). La cabaña es un lugar DENTRO de
+## Terrafina y Bosque 01 usan los entornos C. Bosque 02 sigue siendo el prototipo.
 ## BosqueCabana (sala 8 del generador). La demo acaba al vencer al Canouro (`FinDemo`). La comprueba herramientas/prueba_ruta_demo.gd.
 const RUTA_DEMO: Array = [
-	["Cueva_Terrafina", "a_salida_2", "BosqueProto01:desde_cueva"],        # provisional: Bosque 01
-	["BosqueProto01", "a_salida_2", "BosqueProto02:desde_proto01"],         # provisional: Bosque 01 → Bosque 02
+	["Cueva_Terrafina", "a_salida_2", "Bosque01Prototipo01:inicio"],
+	["Bosque01Prototipo01", "a_salida_2", "BosqueProto02:desde_proto01"],
 	["BosqueProto02", "a_salida_2", "MonteSumicio:desde_fraga"],
 	["MonteSumicio", "a_guardabosques", "BosqueCabana:desde_sumicio"],
 	["BosqueCabana", "a_salida_2", "PtCanouroJefe:inicio"],                 # la boca de la cueva, al norte de la cabaña
@@ -65,7 +66,8 @@ const RUTA_DEMO: Array = [
 const HECHIZOS_RUTA: Dictionary = {
 	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
 	"Cueva_Terrafina": {"sellos": ["fuego", "tierra"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
-	"BosqueProto01": {"glifos": ["rebote", "buscar"]},
+	# El primer bosque conserva el libro de la cueva. Rebote se puede conseguir en la laxe.
+	"BosqueProto02": {"glifos": ["rebote", "buscar"]},
 }
 
 

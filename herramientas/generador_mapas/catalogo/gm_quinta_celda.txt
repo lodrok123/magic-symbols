@@ -1,0 +1,35 @@
+; catalogo gm_quinta_celda
+; titulo La quinta celda, atrancada por dentro
+; tipo premio
+; necesita fuego+flecha+rebote
+; bioma ruinas
+; espejo no
+; validacion pendiente
+; pide fuego y rebote
+; resuelto cofre.abierto
+; diseno 19/12/2026 · Gondemunde, C5 (docs/Gondemunde_inventario_puzles.md, tanda gondemunde). La quinta celda de la cárcel tiene la cerradura atascada y, por dentro, una TRANCA de madera: alguien se encerró. La celda (2 × 5) no tiene más hueco que un ventanuco de una casilla (murete bajo: no se pasa a pie, la llama pasa por encima). La tranca está en la esquina del fondo: de frente no se ve. Fuego + flecha + rebote por el ventanuco: rebota en el muro de debajo y quema la tranca; la reja de la celda se abre y dentro está el cofre (en la historia, el sello de agua). Geometría y tiros de `b1_antorcha_oculta` (17/12), con la tranca en lugar de la antorcha. La tranca es un seto de la maqueta (letra z) a la espera de su modelo de madera.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 6:5 con flecha+rebote desde 4:2 | espera tr ardiendo | max 6
+; prueba solucion B: golpe fuego 7:6 con flecha+rebote desde 4:2 | espera tr ardiendo | max 6
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_sin_rebote: golpe fuego 7:6 con flecha+flecha+flecha desde 4:2 | nunca tr ardiendo | durante 4
+; prueba nada_agua: golpe agua 6:5 con flecha+rebote desde 4:2 | nunca tr ardiendo | durante 4
+; prueba nd_2_2: golpe fuego tr con flecha+flecha+flecha desde 2:2 | nunca tr ardiendo | durante 3
+; prueba nd_3_1: golpe fuego tr con flecha+flecha+flecha desde 3:1 | nunca tr ardiendo | durante 3
+; prueba nd_4_1: golpe fuego tr con flecha+flecha+flecha desde 4:1 | nunca tr ardiendo | durante 3
+; prueba nd_4_3: golpe fuego tr con flecha+flecha+flecha desde 4:3 | nunca tr ardiendo | durante 3
+; prueba nd_4_5: golpe fuego tr con flecha+flecha+flecha desde 4:5 | nunca tr ardiendo | durante 3
+##########
+#....#.z##
+#....#..##
+#.......##
+#....#..##
+#....#..##
+#....##R##
+..........
+; muros_ruina 5 0 9 6
+; pieza mv0 decorado 5 3 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza tr seto 7 1
+; pieza rj puerta 7 6 modelo=reja
+; puzle abre cuando=tr.consumido hace=rj.abrir
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

@@ -377,7 +377,7 @@
 ; pieza llegada_m1 entrada 50 27
 ; pieza puerta_1 puerta 20 106
 ; pieza puerta_2 puerta 51 65
-; pieza jefe1_cofre cofre 51 40 modelo=legendario aparece_si=flag.cuevaterrafinaprototipo01.jefe1.limpio abierto=cuevaterrafinaprototipo01.jefe1.cofre da=fragmento_savia:1+engarce_glifo:1+oro:150+pocion_grande:2
+; pieza jefe1_cofre cofre 51 40 modelo=legendario aparece_si=flag.cuevaterrafinaprototipo01.jefe1.limpio abierto=cuevaterrafinaprototipo01.jefe1.cofre da=fragmento_savia:1+engarce_glifo:1+oro:150+pocion_grande:2+gema_baba:1
 ; pieza jefe1_vigia vigia 47 36 de=47,36..56,45 flag=cuevaterrafinaprototipo01.jefe1.limpio
 ; pieza brasero_s0_1 brasero 17 108 luz=2.4 modelo=cueva
 ; pieza jarron_s0_1 jarron 16 108 botin=oro

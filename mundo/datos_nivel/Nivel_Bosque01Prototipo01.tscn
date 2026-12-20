@@ -34400,8 +34400,8 @@ script = ExtResource("52_cxo36")
 letra = "T"
 tipo = "brasero"
 
-[node name="T_16_23" type="Node3D" parent="Marcadores" unique_id=1107251503 groups=["marcador", "reactivo"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.95, 1.035, 54.05)
+[node name="T_17_23" type="Node3D" parent="Marcadores" unique_id=1107251503 groups=["marcador", "reactivo"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.25, 1.035, 54.05)
 script = ExtResource("52_cxo36")
 letra = "T"
 tipo = "brasero"

@@ -442,16 +442,54 @@ static func _remuestrear(puntos: Array, paso: float) -> Array:
 
 ## --- GUÍA VISIBLE (para el libro) ---
 
+## LA RUNA TAL COMO SE VE (19/12/2026, Pablo: «revisa que la chuleta se corresponde con los trazos reales»; docs/revision_glifos_2026-12-19).
+## La guía genérica de abajo centraba cada trazo en el medio: en los de varios trazos las ramas se amontonaban (ᚨ buscar salía igual que
+## ᚾ hielo, ᚠ copias con una sola rama, los picos de ᛒ y ᚦ cruzando el palo, el tejado de ᛏ y la V de ᛉ a media altura) y los diagonales
+## medían lo mismo que los rectos (ᛞ no cerraba). Aquí va la geometría de cada runa, copiada de su PNG (art/ui/glyphs), en una caja de
+## 32×32 (y hacia abajo), cada trazo en el ORDEN y el SENTIDO de la tabla (de ahí salen el punto de inicio y la flecha de la guía).
+## La clave es el TEXTO del trazo, no el id: si un trazo de la tabla cambia, deja de encontrar su runa y vuelve a la guía genérica.
+## `prueba_trazos_rectos.gd` comprueba que cada polilínea, leída tramo a tramo, da exactamente su clave.
+const GUIA_RUNAS: Dictionary = {
+	# Elementos
+	"DL,DR": [[Vector2(20, 4), Vector2(8, 16), Vector2(20, 28)]],                                    # ᚲ fuego (y ᛃ retorno, provisional)
+	"U,DR": [[Vector2(10, 28), Vector2(10, 4), Vector2(19, 13)]],                                    # ᛚ agua: brazo corto
+	"U,DR,UR,D": [[Vector2(4, 28), Vector2(4, 4), Vector2(14, 14), Vector2(24, 4), Vector2(24, 28)]],  # ᛗ tierra
+	"DR,UR,DR": [[Vector2(2, 10), Vector2(10, 18), Vector2(18, 10), Vector2(26, 18)]],               # ᛊ rayo
+	"D|DR": [[Vector2(14, 2), Vector2(14, 30)], [Vector2(8, 8), Vector2(20, 22)]],                    # ᚾ hielo
+	"U,DR,D": [[Vector2(6, 28), Vector2(6, 4), Vector2(22, 14), Vector2(22, 28)]],                   # ᚢ viento
+	# Sellos
+	"UL,D,UL": [[Vector2(21, 11), Vector2(15, 3), Vector2(15, 28), Vector2(7, 20)]],                 # ᛇ flecha: gancho, palo, gancho
+	"D|UR,DR": [[Vector2(16, 4), Vector2(16, 30)], [Vector2(6, 14), Vector2(16, 4), Vector2(26, 14)]],  # ᛏ altura: tejado arriba
+	"D,UR,D,UL": [[Vector2(4, 2), Vector2(4, 30), Vector2(26, 2), Vector2(26, 30), Vector2(4, 2)]],  # ᛞ rebote: cerrado
+	"DL,DR,UR,UL": [[Vector2(16, 2), Vector2(4, 16), Vector2(16, 30), Vector2(28, 16), Vector2(16, 2)]],  # ◇ barrera
+	"D|UR|UR": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 11), Vector2(19, 2)], [Vector2(8, 19), Vector2(19, 10)]],  # ᚠ copias
+	"DR|DL": [[Vector2(4, 2), Vector2(24, 30)], [Vector2(24, 2), Vector2(4, 30)]],                   # ᚷ crecer
+	"U,DR,DL,DR": [[Vector2(6, 30), Vector2(6, 2), Vector2(20, 9), Vector2(6, 16), Vector2(20, 30)]],  # ᚱ pulso (raido)
+	"D|DR,UR": [[Vector2(16, 2), Vector2(16, 30)], [Vector2(6, 2), Vector2(16, 14), Vector2(26, 2)]],  # ᛉ permanencia: V arriba
+	"D|DR,DL": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 8), Vector2(20, 16), Vector2(8, 24)]],   # ᚦ perforar: pico pegado al palo
+	"D|DR|DR": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 4), Vector2(18, 12)], [Vector2(8, 14), Vector2(18, 22)]],  # ᚨ buscar
+	"D|DR,DL,DR,DL": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 2), Vector2(18, 9), Vector2(8, 16), Vector2(18, 23), Vector2(8, 30)]],  # ᛒ suelo
+}
+
+
 ## Los trazos de un texto de la tabla como polilíneas en una caja de 1×1 (y hacia abajo), centradas y a escala común. Cada trazo
-## se dibuja en el sentido de la tabla. Dos trazos paralelos (viento) se separan; si no, se cruzan en el centro (X, +).
+## se dibuja en el sentido de la tabla. Si el texto tiene runa en GUIA_RUNAS, es esa geometría; si no, la genérica: cada tramo un
+## paso de rejilla (los diagonales avanzan uno en x y uno en y, para que las figuras cerradas cierren), cada trazo centrado; dos
+## trazos paralelos se separan; si no, se cruzan en el centro (X, +).
 static func guia_polilineas(texto: String) -> Array:
+	if GUIA_RUNAS.has(texto):
+		var propias: Array = []
+		for trazo in GUIA_RUNAS[texto]:
+			propias.append(PackedVector2Array(trazo))
+		return _encajar(propias)
 	var gesto: Array = texto_a_gesto(texto)
 	var lineas: Array = []
 	for sec in gesto:
 		var pts := PackedVector2Array([Vector2.ZERO])
 		var pos := Vector2.ZERO
 		for d in sec:
-			pos += vector_de(int(d))
+			var v: Vector2 = vector_de(int(d))
+			pos += Vector2(signf(v.x) if absf(v.x) > 0.3 else 0.0, signf(v.y) if absf(v.y) > 0.3 else 0.0)
 			pts.append(pos)
 		lineas.append(pts)
 	# Cada trazo se centra en su propia caja.
@@ -477,6 +515,11 @@ static func guia_polilineas(texto: String) -> Array:
 				for j in range(pts.size()):
 					pts[j] += desp
 				lineas[i] = pts
+	return _encajar(lineas)
+
+
+## Polilíneas en cualquier escala -> en la caja de 1×1, centradas, a escala común (se conserva la proporción).
+static func _encajar(lineas: Array) -> Array:
 	var todo := Rect2()
 	for i in range(lineas.size()):
 		var caja: Rect2 = _caja(lineas[i])
@@ -507,7 +550,11 @@ static func dibujar_guia(lienzo: CanvasItem, texto: String, caja: Rect2, color: 
 		lienzo.draw_circle(pts[0], maxf(grosor * 1.3, 2.0), color)
 		var fin: Vector2 = pts[pts.size() - 1]
 		var rumbo: Vector2 = (fin - pts[pts.size() - 2]).normalized()
-		var punta: float = maxf(lado * 0.2, 3.0)
+		# 19/12: la punta no pasa de un tercio del trazo: en las ramas cortas (ᚨ, ᚠ) una punta de tamaño fijo tapaba la rama.
+		var largo: float = 0.0
+		for k in range(pts.size() - 1):
+			largo += pts[k].distance_to(pts[k + 1])
+		var punta: float = maxf(minf(lado * 0.2, largo * 0.3), 3.0)
 		lienzo.draw_line(fin, fin - rumbo.rotated(0.55) * punta, color, grosor, true)
 		lienzo.draw_line(fin, fin - rumbo.rotated(-0.55) * punta, color, grosor, true)
 

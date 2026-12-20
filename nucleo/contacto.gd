@@ -102,7 +102,7 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 		var acc_g: String = gj.proyectil(flecha, p, anterior, dano)
 		_anotar("guardia", proyectil, acc_g)
 		if acc_g != "devuelve" and not flecha.has_meta("parada"):          # 7/12: con la guardia ardiente la guardia ya la detuvo (rebota una copia ardiendo: `Guardia._rebote_ardiendo`)
-			_detener(flecha, acc_g, p, anterior, mundo)
+			_detener(flecha, acc_g, p, anterior, mundo, gj.levantada)
 		return acc_g
 	# 0b) 7/12/2026 (Pablo): la PIEDRA de tierra que levita junto a la jugadora (tierra sola; `PiedraTierra`) para toda flecha que la alcanza, ardiendo o no: se clava y cae («para», como la barrera de tierra). No se gasta.
 	if lanz.piedra_contiene(p):
@@ -138,7 +138,7 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 
 
 ## El final de una flecha que algo detuvo, según la acción. Se ve distinto en cada caso (C19, feedback de O12).
-static func _detener(flecha: Node3D, acc: String, p: Vector3, anterior: Vector3, mundo: Node) -> void:
+static func _detener(flecha: Node3D, acc: String, p: Vector3, anterior: Vector3, mundo: Node, destello: bool = true) -> void:
 	flecha.set_meta("parada", true)
 	flecha.set_meta("contacto", acc)
 	var fx: Variant = mundo.get("_fx") if mundo != null else null
@@ -153,7 +153,7 @@ static func _detener(flecha: Node3D, acc: String, p: Vector3, anterior: Vector3,
 			if mundo != null and mundo.is_inside_tree():
 				Sfx.play_en(mundo, "golpe_sordo", p)
 		"rebota", "repele":
-			if vfx != null:
+			if vfx != null and destello:
 				vfx.golpe_estrella(p, "", 0.8)                    # destello blanco en estrella en el punto (O3)
 			var ida: Vector3 = p - anterior
 			ida.y = 0.0

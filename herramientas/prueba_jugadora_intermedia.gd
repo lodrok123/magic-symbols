@@ -43,14 +43,14 @@ func _escenario() -> void:
 	if pj == null:
 		return
 	var puestas: Array = pj.ropa_puesta()
-	_ok("2 lleva el atuendo de viaje (túnica de campana y capelina) y el conjunto no cuenta como ropa puesta",
-		puestas.size() == 2 and puestas.has("tunica_campana_int") and puestas.has("capelina_campana_int"), str(puestas))
+	_ok("2 lleva el atuendo de aventurera y el conjunto no cuenta como ropa puesta",
+		puestas == ["aventurera_int"], str(puestas))
 	_ok("3 el conjunto (camisa, pantalón y botas) va puesto debajo", Ropa3D.puesta(pj.get("_modelo") as Node3D, "conjunto_int") != null)
 	pj.quitar_ropa("conjunto_int")
 	_ok("4 el conjunto es fijo: quitar_ropa no lo quita", Ropa3D.puesta(pj.get("_modelo") as Node3D, "conjunto_int") != null)
-	_ok("5 el Vestuario la reconoce con el atuendo de viaje", Atuendos.puesto(pj) == "atuendo_verde", Atuendos.puesto(pj))
+	_ok("5 el Vestuario la reconoce como aventurera", Atuendos.puesto(pj) == "atuendo_aventurera", Atuendos.puesto(pj))
 	_ok("6 un atuendo que aún no existe para su cuerpo (el del loberno) no se le pone…", not Atuendos.poner(pj, "atuendo_lobo"))
-	_ok("6 …y no le quita lo que lleva", pj.ropa_puesta().size() == 2, str(pj.ropa_puesta()))
+	_ok("6 …y no le quita lo que lleva", pj.ropa_puesta() == ["aventurera_int"], str(pj.ropa_puesta()))
 	_ok("7 una prenda del cuerpo anterior no se le puede poner suelta", not pj.poner_ropa("tunica"))
 	# Lo que haría Partida al leer una partida guardada con la jugadora anterior: quitar lo puesto, intentar poner lo guardado y, si no queda nada, la de serie.
 	for id in pj.ropa_puesta().duplicate():
@@ -59,12 +59,13 @@ func _escenario() -> void:
 		pj.poner_ropa(String(id))
 	if pj.ropa_puesta().is_empty():
 		pj.vestir_por_defecto()
-	_ok("8 con la ropa de una partida antigua (capa, tunica) acaba con su atuendo de serie", pj.ropa_puesta().size() == 2, str(pj.ropa_puesta()))
+	_ok("8 con la ropa de una partida antigua (capa, tunica) acaba con su atuendo de serie", pj.ropa_puesta() == ["aventurera_int"], str(pj.ropa_puesta()))
 	# 3/12: la skin roja nueva (chaleco con zurrón y capa con esclavina) es el uniforme de Monte Sumicio de este cuerpo.
 	_ok("8b el uniforme de Sumicio de su cuerpo se le pone desde el Vestuario", Atuendos.poner(pj, "atuendo_sumicio") and Atuendos.puesto(pj) == "atuendo_sumicio", str(pj.ropa_puesta()))
 	await avanzar_s(0.5)
 	_foto("juego_sumicio")
 	_ok("8c y vuelve al atuendo de viaje", Atuendos.poner(pj, "atuendo_verde") and Atuendos.puesto(pj) == "atuendo_verde", str(pj.ropa_puesta()))
+	_ok("8d recupera la aventurera", Atuendos.poner(pj, "atuendo_aventurera") and pj.ropa_puesta() == ["aventurera_int"])
 	_ok("9 mide 1,0 u de alto en el juego", absf(pj.alto_modelo() * pj.scale.y - 1.0) < 0.02, "%.3f" % (pj.alto_modelo() * pj.scale.y))
 	_ok("10 tiene los clips de andar, correr, voltereta y conjuro", pj.clip_de("walk") != "" and pj.clip_de("run") != "" and pj.clip_de("roll") != "" and pj.clip_de("cast") != "",
 		"%s %s %s %s" % [pj.clip_de("walk"), pj.clip_de("run"), pj.clip_de("roll"), pj.clip_de("cast")])

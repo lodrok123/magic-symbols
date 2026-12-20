@@ -889,13 +889,13 @@ script = ExtResource("1_yi7aq")
 centro = Vector2i(2, 55)
 
 [node name="Iria" parent="." instance=ExtResource("29_iria")]
-position = Vector3(0.40, 0, -2.60)
+position = Vector3(0.40, 0.32, -2.60)
 rotation = Vector3(0, 3.141593, 0)
 oficio = 8
 nombre_visible = "Iria"
 
 [node name="MasaDePan" type="MeshInstance3D" parent="."]
-position = Vector3(0.40, 0.516, -2.94)
+position = Vector3(0.40, 0.836, -2.94)
 rotation = Vector3(0, 0.20, 0)
 scale = Vector3(0.31, 0.070, 0.24)
 mesh = SubResource("MasaPanMalla")
@@ -989,7 +989,7 @@ material_override = SubResource("ShaderMaterial_8ohta")
 mesh = ExtResource("11_iaaxf")
 
 [node name="MesaPan" type="MeshInstance3D" parent="Muebles" unique_id=715949897]
-transform = Transform3D(4.431885, 0, 0.35793176, 0, 4.6172748, 0, -0.44467172, 0, 3.5673785, 0.49999994, -0.07058114, -3.1149592)
+transform = Transform3D(4.431885, 0, 0.35793176, 0, 4.6172748, 0, -0.44467172, 0, 3.5673785, 0.49999994, 0.24941886, -3.1149592)
 mesh = ExtResource("15_lxryv")
 metadata/colision_malla = "MesaPan"
 

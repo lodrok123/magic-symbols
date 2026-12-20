@@ -133,10 +133,10 @@ enum Fase { CRECIDA = 1, PRENDIENDO = 2, ARDIENDO = 3, CENIZAS = 4 }
 const MAX_ARDIENDO: int = 60         ## casillas de hierba encendidas a la vez; más allá no se propaga
 const MAX_FX_HIERBA: int = 24        ## de ellas, las que llevan partículas (el resto solo oscurece el suelo)
 const T_PRENDIENDO: float = 1.0      ## s en PRENDIENDO antes de ARDIENDO (IGNITE_TIME)
-const T_ARDIENDO: float = 5.0        ## s ardiendo antes de CENIZAS (BURN_TIME); R sube lineal en ese tiempo
+const T_ARDIENDO: float = 9.0        ## s ardiendo antes de CENIZAS (BURN_TIME); R sube lineal en ese tiempo
 const FRENTE_VEL: float = 0.5        ## casillas/s a las que crece el frente de contagio (32 px/s ÷ 64)
 const FRENTE_MIN: float = 0.4        ## a partir de aquí el frente puede prender (26 px)
-const T_SALTO: float = 0.6           ## s que espera una casilla encendida antes de contagiar a una vecina (6.9a)
+const T_SALTO: float = 3.15           ## s que espera una casilla encendida antes de contagiar a una vecina (6.9a)
 const FRENTE_MAX: float = 1.7        ## y se acaba aquí (SPREAD_RADIUS 110 px)
 const CONO_VIENTO: float = 3.6       ## alcance del viento sobre hierba ardiendo (230 px)
 const T_PISADO: float = 2.0          ## s que tarda en levantarse la hierba pisada (solo aspecto)
@@ -1372,6 +1372,8 @@ var _mojada: Dictionary = {}             ## Vector2i -> s de `_reloj_hierba` has
 var _reloj_hierba: float = 0.0           ## s de juego (se para con la pausa y sigue la escala de tiempo)
 const T_MOJADA_S: float = 8.0
 const RADIO_APAGAR: int = 2               ## el agua apaga en un cuadrado de (2r+1) casillas, no solo en la del impacto
+const FrenteFuego := preload("res://presentacion/vfx/frente_fuego.gd")
+var _frente_fuego: FrenteFuego
 var _hf: Dictionary = {}                  ## Vector2i -> {fase, t, v, frente, contagia, fx}: hierba que no es FINA
 var _pisadas: Dictionary = {}             ## casillas con pisado > 0 (se levantan solas)
 var _mundo: Mundo3D = null                ## 13/10 (M2): el mundo vivo. «¿Está helada?» ya no se guarda aquí: `Terreno3D.helada(c)`
@@ -2312,6 +2314,11 @@ func _antes_de_cargar_partida() -> void:
 
 func _construir_suelo(dibujar: bool = true) -> void:
 	# Mapa de tipos para el shader.
+	if is_instance_valid(_frente_fuego):
+		if is_instance_valid(_hierba):
+			_hierba.actualizar_ceniza(PackedVector4Array())
+		_frente_fuego.queue_free()
+		_frente_fuego = null
 	_germinadas.clear()       # un mapa nuevo empieza sin germinaciones de la partida anterior
 	_rc_tipo = {}
 	_rc_enlosada = {}
@@ -4113,7 +4120,10 @@ func _pieza(id: String, con_variantes: bool = true) -> Node3D:
 
 
 ## 14.2 (c): las piezas de Meshy que se salen de la paleta se tiñen hacia ella (Paleta3D.PIEZAS: lo medido y a qué color se acercan).
+const ArbustoAgua = preload("res://presentacion/arbusto_agua.gd")
+
 func _a_paleta(n: Node3D, id: String) -> Node3D:
+	ArbustoAgua.registrar(n, id)
 	if n != null:
 		var t: Color = Paleta3D.tinte_de_pieza(id)
 		if t != Color.WHITE:
@@ -4876,6 +4886,7 @@ func _construir_lotes() -> void:
 				if parte[2] != null:
 					mi.material_override = parte[2] as Material
 				_props.add_child(mi)
+				ArbustoAgua.registrar(mi, String(id))
 				_n_lotes += 1
 				# Bloque 4 EoW: la sombra de árboles y pinos la proyecta una copia REDUCIDA (MallaReducida3D) que no se ve; el árbol de verdad ya no la
 				# proyecta. Medido en el Bosque: la pasada de sombra dibujaba ≈ 3,8 M de triángulos de 4,35 M por fotograma.
@@ -5178,6 +5189,8 @@ func _enlosada(q: Vector2i) -> bool:
 
 
 func _muro_de_ruina(q: Vector2i) -> bool:
+	if _en_muros_ruina(q) and _muretes_ruina.has(q):
+		return true          # 19/12: un murete (`decorado … bajo=si`) dentro de `; muros_ruina` cuenta como muro para sus VECINAS: el muro llega hasta él sin media casilla de hueco (él no se viste: no es `#`)
 	return _en_mapa(q) and _letra(q) == "#" and (estilo == "ruinas" or _en_muros_ruina(q))
 
 
@@ -5185,6 +5198,7 @@ func _muro_de_ruina(q: Vector2i) -> bool:
 ## Los `#` de ese rectángulo de casillas se visten con los muros del pack de ruinas (los mismos del estilo «ruinas») aunque el mapa sea un bosque: el árbol no dice «aquí rebota», el muro sí.
 ## Solo cambia lo que se ve: la casilla sigue siendo pared entera. Sin el pack generado, se quedan como árboles.
 var _rect_muros_ruina: Array = []
+var _muretes_ruina: Dictionary = {}       ## 19/12: casillas de los `decorado … bajo=si` (ventanas, muretes) del mapa
 var _muros_ruina_leidos: bool = false
 
 
@@ -5199,6 +5213,8 @@ func _en_muros_ruina(q: Vector2i) -> bool:
 					var a := Vector2i(mini(int(t[1]), int(t[3])), mini(int(t[2]), int(t[4])))
 					var b := Vector2i(maxi(int(t[1]), int(t[3])), maxi(int(t[2]), int(t[4])))
 					_rect_muros_ruina.append(Rect2i(a, b - a + Vector2i.ONE))
+				elif t.size() >= 5 and t[0] == "pieza" and t[2] == "decorado" and t.has("bajo=si"):
+					_muretes_ruina[Vector2i(int(t[3]), int(t[4]))] = true
 	for r in _rect_muros_ruina:
 		if (r as Rect2i).has_point(q):
 			return true
@@ -5665,6 +5681,11 @@ func _colocar_letras() -> void:
 	# 26/11: el decorado suelto de los claros (antes la lista `decor` de aquí: arbusto, arbusto con flores, piedras y setas) sale de la tabla, papel `decor_claro`.
 	# Con `decorado_bioma`, además, ni una pieza suelta sobre la casilla de una pieza de puzle (cofre, jarrón, brasero…): las del pack son más grandes que las piedrecitas de siempre.
 	var casillas_puzle: Dictionary = {}
+	var reglas := get_node_or_null("Reglas")
+	if reglas != null and reglas.has_method("celdas_reservadas_decorado"):
+		for reservada: Vector2i in reglas.call("celdas_reservadas_decorado"):
+			casillas_puzle[reservada] = true
+			_sin_hierba[reservada] = true
 	if decorado_bioma:
 		for q in _celdas_puzle_del_mapa():
 			casillas_puzle[q] = true
@@ -7233,6 +7254,8 @@ func _grupo_adornos(c: Vector2i, ocupado: Dictionary) -> void:
 	for id0 in _lotes:
 		tam_lotes[id0] = (_lotes[id0] as Array).size()
 	var n_pos0: int = _adornos_pos.size()
+	var setas_antes := _adornos_setas
+	var piedras_antes := _adornos_piedras
 	for i in range(n):
 		var ang: float = rng.randf() * TAU
 		var d: float = rng.randf_range(0.0, 0.5) if i > 0 else 0.0
@@ -7240,6 +7263,9 @@ func _grupo_adornos(c: Vector2i, ocupado: Dictionary) -> void:
 			d = rng.randf_range(0.35, float(ADORNOS["radio_grupo"])) if i >= int(ADORNOS["grandes"]) else rng.randf_range(0.0, 0.3) * float(i)
 		var p := Vector3(centro.x + cos(ang) * d, ALTO, centro.z + sin(ang) * d)
 		var cc: Vector2i = _celda_de(p)
+		# La dispersión de una piedra puede llevarla fuera de la casilla del grupo.
+		if not _en_mapa(cc) or _bloqueadas.has(cc) or _sin_hierba.has(cc) or _celdas_pieza.has(cc):
+			continue
 		if _letra(cc) == "v" or _letra(cc) == ",":
 			if _mata_hierba(p.x, p.z) > MATA_MAX_ADORNO:
 				continue
@@ -7284,10 +7310,8 @@ func _grupo_adornos(c: Vector2i, ocupado: Dictionary) -> void:
 		while _adornos_pos.size() > n_pos0:
 			_adornos_pos.pop_back()
 		_n_adornos -= puestos
-		if marcado:
-			_adornos_piedras -= puestos
-		else:
-			_adornos_setas = maxi(_adornos_setas - puestos, 0)      # (aprox.: en un grupo de setas puede ir alguna piedrecita)
+		_adornos_piedras = piedras_antes
+		_adornos_setas = setas_antes
 
 
 ## Casilla (Vector2i) -> Array[Vector2] (x, z) de todo lo que ya hay puesto: decorado de lotes, el registro de `_poner`, marcadores del editor, las casillas de las
@@ -7537,7 +7561,97 @@ func _al_impacto_mundo(punto: Vector3, elemento: String, _radio: float) -> void:
 				_agua_render.hielo_desde(punto)
 
 
+const CAPACIDAD_EVAPORAR := 0.62
+const SECADO_POR_SEGUNDO := 0.34
+var _calor_pendiente: Dictionary = {}
+
+
+func humedad_hierba(c: Vector2i) -> float:
+	if float(_mojada.get(c, 0.0)) <= _reloj_hierba:
+		return 0.0
+	return _hierba.humedad_actual(c) if is_instance_valid(_hierba) else 1.0
+
+
+func hierba_empapada(p: Vector3) -> bool:
+	return humedad_hierba(_celda_de(p)) >= CAPACIDAD_EVAPORAR
+
+
+func _calentar_hierba(c: Vector2i, punto: Vector3, grado: float) -> void:
+	if _calor_pendiente.has(c) or not is_instance_valid(_hierba) or _hierba.con_escarcha(c):
+		return
+	var pie := punto + Vector3.UP * 0.15
+	var prende := grado < CAPACIDAD_EVAPORAR
+	_calor_pendiente[c] = {"grado": grado, "t": 0.0, "pie": pie, "prende": prende}
+	if CalidadPresentacion.permite("vapor"):
+		var nube := ARTE_ENTORNO.vapor_emisor(_fx, pie, 0.38 + grado * 0.65, false, 0.22 + grado * 0.11)
+		nube.speed_scale = 1.5
+	if prende:
+		FrenteFuego.brasas(_fx, pie)
+	else:
+		VfxPuzle3D._emisor(_fx, pie, "gota", 12, 0.52, 0.049, 1.9, {"color": Color(0.74,0.87,0.91,0.77), "gravedad": -5.8, "abanico": 67.0, "radio_emision": 0.16})
+
+
+func _evaporar_hierba(dt: float) -> void:
+	for c: Vector2i in _calor_pendiente.keys():
+		var d: Dictionary = _calor_pendiente[c]
+		if not is_instance_valid(_hierba) or not _es_hierba(c) or _hierba.con_escarcha(c):
+			_calor_pendiente.erase(c)
+			continue
+		var previo: float = d.t
+		var t := previo + dt
+		d.t = t
+		if d.prende:
+			for pulso: float in [0.4, 0.83, 1.2]:
+				if previo < pulso and t >= pulso:
+					FrenteFuego.brasas(_fx, d.pie)
+		elif previo < 0.33 and t >= 0.33 and CalidadPresentacion.permite("vapor"):
+			var nube := ARTE_ENTORNO.vapor_emisor(_fx, d.pie + Vector3(0.16,0.02,-0.1), 0.7, false, 0.31)
+			nube.speed_scale = 1.34
+		var evaporada := minf(t * SECADO_POR_SEGUNDO, CAPACIDAD_EVAPORAR)
+		_hierba.limitar_humedad(c, maxf(0.0, float(d.grado) - evaporada))
+		if evaporada < minf(float(d.grado), CAPACIDAD_EVAPORAR):
+			continue
+		_calor_pendiente.erase(c)
+		if d.prende:
+			_mojada.erase(c)
+			Terreno3D.estados.poner(c, EstadosSuelo3D.MOJADA, false)
+			if prever_hierba("fuego", c) == "prende":
+				_poner_fase(c, Fase.PRENDIENDO)
+				if is_instance_valid(_frente_fuego):
+					_frente_fuego.inicio_bola(c)
+
+
+
 ## Hierba (§1.2, §4.2). Sin entrada en _hf = FINA.
+## El proyectil ya ha aplicado su materia. El agua simulada no marca la hierba por sí sola.
+func contacto_arbusto(punto: Vector3, celdas: Array) -> Dictionary:
+	if _precalentando or celdas.is_empty():
+		return {}
+	return ArbustoAgua.contacto(self, punto, celdas)
+
+
+func impacto_arbusto_agua(punto: Vector3, blanco: Dictionary = {}) -> void:
+	if not _precalentando:
+		ArbustoAgua.impacto(self, punto, blanco)
+
+
+func impacto_bola_hierba(h: Hechizo, punto: Vector3) -> void:
+	var c := _celda_de(punto)
+	if _precalentando or not _en_mapa(c) or not _es_hierba(c):
+		return
+	if h.elemento == "agua":
+		_al_impactar("agua", punto)
+	elif h.elemento == "fuego" and h.glifos == {"flecha": 1} and h.semiejes.is_equal_approx(Vector3.ONE * Sigils.RADIO_BASE_V2):
+		var grado := humedad_hierba(c)
+		if grado > 0.0:
+			_calentar_hierba(c, punto, grado)
+			return
+		# El plasma ya ha prendido la casilla. No reiniciar un fuego anterior.
+		var d: Dictionary = _hf.get(c, {})
+		if d.get("fase") == Fase.PRENDIENDO and d["t"] == 0.0 and is_instance_valid(d.get("fx")):
+			_frente_fuego.inicio_bola(c)
+
+
 func _impacto_en_hierba(elemento: String, c: Vector2i) -> void:
 	match prever_hierba(elemento, c):
 		"prende":
@@ -7593,15 +7707,19 @@ func _puede_prender(c: Vector2i) -> bool:
 	return float(_mojada.get(c, 0.0)) <= _reloj_hierba
 
 
-func _quitar_fx(c: Vector2i) -> void:
+func _quitar_fx(c: Vector2i, vapor_agua: float = 0.0) -> void:
 	if _hf.has(c):
 		var fx: Variant = (_hf[c] as Dictionary).get("fx")
 		if fx != null and is_instance_valid(fx):
-			_fx.apagar(fx as Node3D)
+			if vapor_agua > 0.0:
+				_fx.apagar_hierba_con_agua(fx as Node3D, vapor_agua)
+			else:
+				_fx.apagar(fx as Node3D)
 		(_hf[c] as Dictionary)["fx"] = null
 
 
 func _poner_fase(c: Vector2i, fase: int) -> void:
+	_calor_pendiente.erase(c)
 	var viejo: Dictionary = _hf.get(c, {})
 	# Tope: una GPU integrada no aguanta medio mapa en llamas (el 6/10 se congeló). Más allá de MAX_ARDIENDO casillas encendidas a la
 	# vez no se propaga más; más allá de MAX_FX_HIERBA siguen ardiendo (quemado en el suelo) pero sin partículas.
@@ -7617,8 +7735,14 @@ func _poner_fase(c: Vector2i, fase: int) -> void:
 	_quitar_fx(c)
 	var d: Dictionary = {"fase": fase, "t": 0.0, "v": 0.0, "frente": float(viejo.get("frente", 0.0)),
 		"contagia": bool(viejo.get("contagia", true)), "fx": null}
+	if fase == Fase.ARDIENDO and viejo.get("fase") == Fase.PRENDIENDO:
+		d["edad_fuego"] = float(viejo.get("edad_fuego", 0.0))
 	if con_fx < MAX_FX_HIERBA:
-		d["fx"] = _fx.llamas(_centro_celda(c, ALTO), 0.5 if fase == Fase.PRENDIENDO else 1.0, S * 0.32)
+		d["fx"] = _fx.llamas_hierba(_centro_celda(c, ALTO), 0.5 if fase == Fase.PRENDIENDO else 1.0, S * 0.32)
+		if not is_instance_valid(_frente_fuego):
+			_frente_fuego = FrenteFuego.new()
+			_fx.add_child(_frente_fuego)
+		_frente_fuego.encender(c, d["fx"])
 	_hf[c] = d
 	if _hierba != null:
 		_hierba.set_crecida(c, 0.0)       # deja de ser alta: se achicharra
@@ -7634,6 +7758,7 @@ func _apagar_area(c: Vector2i, punto: Vector3, con_hielo: bool = false) -> void:
 			var q := Vector2i(x, y)
 			if not _en_mapa(q) or not _es_hierba(q):
 				continue
+			_calor_pendiente.erase(q)
 			_mojada[q] = hasta
 			if _hierba != null:
 				var k: float = 1.0 - 0.6 * float(maxi(absi(x - c.x), absi(y - c.y))) / float(maxi(RADIO_APAGAR, 1))
@@ -7644,7 +7769,10 @@ func _apagar_area(c: Vector2i, punto: Vector3, con_hielo: bool = false) -> void:
 			if _hf.has(q):
 				var f: int = int((_hf[q] as Dictionary)["fase"])
 				if f == Fase.PRENDIENDO or f == Fase.ARDIENDO or f == Fase.CENIZAS:
-					_apagar(q)
+					var vapor := 0.0
+					if not con_hielo and f != Fase.CENIZAS:
+						vapor = 0.95 if f == Fase.ARDIENDO else 0.56
+					_apagar(q, vapor)
 	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE):
 		var o: Reactivo3D = n as Reactivo3D
 		if o == null or o.estado != Reactivo3D.EstadoObj.ARDIENDO:
@@ -7655,8 +7783,10 @@ func _apagar_area(c: Vector2i, punto: Vector3, con_hielo: bool = false) -> void:
 			o._apagar()
 
 
-func _apagar(c: Vector2i) -> void:
-	_quitar_fx(c)
+func _apagar(c: Vector2i, vapor_agua: float = 0.0) -> void:
+	if vapor_agua > 0.0 and is_instance_valid(_frente_fuego):
+		_frente_fuego.enfriar(c)
+	_quitar_fx(c, vapor_agua)
 	_hf.erase(c)
 	_poner_quemado(c, 1.0 if _rastrojo != null and _rastrojo.hay(c) else 0.0)       # una casilla segada no vuelve a crecer
 	if _hierba != null:
@@ -7706,7 +7836,9 @@ func _avanzar_estado(dt: float) -> void:
 		# Contagio por frente: un círculo que crece desde la casilla; prende la primera hierba que toque y se acaba.
 		# 6.9a: el fuego salta solo a las 4 vecinas (sin diagonales) y espera T_SALTO s tras prender antes de contagiar.
 		# R1: antes de contagiar se pregunta al material (`propaga_fuego`): la hierba propaga; la madera arde sola y no pasa el fuego a la vecina.
-		if bool(d["contagia"]) and float(d["t"]) >= T_SALTO and Terreno3D.estados.propaga_fuego(c):
+		# El reloj de contagio sigue corriendo al pasar de PRENDIENDO a ARDIENDO.
+		d["edad_fuego"] = float(d.get("edad_fuego", 0.0)) + dt
+		if bool(d["contagia"]) and float(d["edad_fuego"]) >= T_SALTO and Terreno3D.estados.propaga_fuego(c):
 			d["frente"] = maxf(float(d["frente"]) + dt * FRENTE_VEL, 1.0)   # las vecinas están a 1: alcanzable ya
 			var fr: float = float(d["frente"])
 			if fr > FRENTE_MAX:
@@ -7757,6 +7889,8 @@ func _avanzar_estado(dt: float) -> void:
 		var fq2: int = int((_hf[q] as Dictionary)["fase"]) if _hf.has(q) else 0
 		if fq2 == 0 or fq2 == Fase.CRECIDA:
 			_poner_fase(q, Fase.PRENDIENDO)
+			if is_instance_valid(_frente_fuego):
+				_frente_fuego.inicio_bola(q)
 	# Lo pisado se levanta solo (baja en T_PISADO s). Mojado y helado no caducan (§4.4.5).
 	var libres: Array[Vector2i] = []
 	for c in _pisadas:
@@ -8312,6 +8446,8 @@ func _adelanto_muerto_paso() -> Vector3:
 
 func _process(delta: float) -> void:
 	_reloj_hierba += delta
+	if not _calor_pendiente.is_empty():
+		_evaporar_hierba(delta)
 	_dt_camara = delta
 	_cartografiar_ruinas(delta)      # 3/12: el mapa de las ruinas se dibuja andando
 	_actualizar_pozos(delta)
@@ -8348,6 +8484,10 @@ func _process(delta: float) -> void:
 		var t0: int = Time.get_ticks_usec()
 		_avanzar_estado(delta)
 		_ms_estado = lerpf(_ms_estado, float(Time.get_ticks_usec() - t0) / 1000.0, 0.1)
+	if is_instance_valid(_frente_fuego) and (not _frente_fuego.origenes.is_empty() or not _frente_fuego.uniones.is_empty() or not _frente_fuego.pendientes.is_empty()):
+		_frente_fuego.actualizar(delta, _hf)
+	if is_instance_valid(_frente_fuego) and is_instance_valid(_hierba):
+		_frente_fuego.actualizar_hierba(_hierba)
 	if _pisado_sucio:
 		_tex_pisado.update(_img_pisado)      # update() reutiliza la textura en GPU; create_from_image la recrearía
 		_pisado_sucio = false

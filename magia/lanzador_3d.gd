@@ -160,6 +160,9 @@ const PROGRESIONES: Dictionary = {
 	# (lo ganado en la cueva: fuego, flecha y haz, y el tercer hueco del Xigantón). El muro y el rebote los dan sus cofres legendarios dentro del nivel. Nivel: Bosque01Prototipo01.
 	"bosque01": {"sellos": ["fuego"], "glifos": ["flecha", "haz"],
 		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
+	# 19/12/2026 (prototipo del Bosque 02, docs/CONCEPTO_BOSQUE02_2026-12-18.md): se llega con lo del Bosque 01 (muro y rebote); buscar se gana en el apostadero.
+	"bosque02": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote"],
+		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
 	"canouro_fuego": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
@@ -1297,6 +1300,9 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 ## lanza hacia donde está el ratón; clic derecho o Esc cancelan sin cobrar y soltar después ya no hace nada. Un toque corto lanza igual. Mientras dura, otra página se ignora.
 ## Con `lanzamiento_inteligente` pulsar lanza al instante hacia el ratón, sin indicador. Si la página no se puede lanzar (recarga, tinta…) avisa y no entra en nada.
 func pulsar_pagina(indice: int) -> void:
+	# 20/12 (F5) · LA LOSA QUE TE LLEVA: pulsar otra vez la página del tramo recién lanzado monta a la jugadora en una losa (ver `montar_losa`).
+	if not _losa_ventana.is_empty() and not modo_lanzar and indice == int(_losa_ventana["pagina"]) and montar_losa():
+		return
 	# 10/12 · HAZ SOSTENIDO: mientras el haz de ESTA página se ve, pulsarla otra vez no apunta: lo sostiene. Con otra página, o sosteniendo, se ignora.
 	if not _haz_sost.is_empty() and not modo_lanzar:
 		if bool(_haz_sost["activo"]):
@@ -2199,6 +2205,9 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	var n: int = lanzar_hechizo(hechizo, origen, dir)
 	desplaza_mano = Vector3.ZERO
 	_haz_sost = {}
+	_losa_ventana = {}
+	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo):
+		_abrir_ventana_losa(indice, hechizo, dir)       # 20/12 (F5): volver a pulsar la página monta la losa que te lleva
 	if bool(datos.get("haz_sostenible", false)) and hechizo != null and hechizo.haz and _vivo_reciente != null and is_instance_valid(_vivo_reciente):
 		_abrir_ventana_haz(datos, hechizo, origen, dir, _vivo_reciente)
 	var n_glifos: int = maxi(1, (datos["glifos"] as Array).size()) if datos.get("glifos") is Array else 1      # tarea C1: cuántos glifos lleva la receta (la cámara retrocede más con más)
@@ -3356,7 +3365,7 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 			# 28/11 (playtest de Pablo en el Lago de la Coca: «¿por qué aparece esto?»): un muro de tierra lanzado ENTERO sobre agua salía, cobraba y dibujaba una cúpula marrón con rocas
 			# flotando, sin ningún bloque debajo (la tierra no cuaja en el agua) y con su solidez puesta. Si no tiene ni una casilla donde apoyarse, se rechaza antes de cobrar.
 			if casillas_muro > 0 and en_agua == casillas_muro and h.elemento == "tierra" and not POZAS_CON_MURO:
-				return "la tierra no cuaja sobre el agua"
+				return TierraHundida.AVISO            # 19/12 (tierra_identidad): el mismo texto que cuando se hunde a la vista
 		return ""
 	if h.en_punto:
 		var lejos: Vector3 = origen - (jugador as Node3D).position
@@ -3546,6 +3555,44 @@ func losa_en_camino(c: Vector2i) -> bool:
 
 ## Tramos de tierra + suelo + flecha que están CRECIENDO (ronda 4): {h, pasos, i, t, base, dura, grupo, paso, dir3, polvo, c0}. La casilla `i` sale cuando `t` llega a `i × GlifoSuelo.TRAMO_PASO_S`.
 var _tramos: Array[Dictionary] = []
+
+## 20/12/2026 · LA LOSA QUE TE LLEVA (tierra_identidad, lámina 7, F5; ver `LosaMontada`): lanzado el tramo (tierra + suelo + flecha), volver a pulsar su página antes de
+## VENTANA_LOSA_S monta a la jugadora en una losa que nace bajo sus pies y cruza el vacío. El resto del tramo que aún no ha salido se cancela.
+const VENTANA_LOSA_S: float = 0.8
+var _losa_ventana: Dictionary = {}           ## {"pagina", "t", "h", "dir"} mientras se puede montar
+var losa_montada: LosaMontada = null
+
+
+func _abrir_ventana_losa(indice: int, h: Hechizo, dir: Vector3) -> void:
+	_losa_ventana = {"pagina": indice, "t": VENTANA_LOSA_S, "h": h.copiar(), "dir": dir}
+
+
+## Monta la losa ya (la llama `pulsar_pagina` con la ventana abierta; también las pruebas). Devuelve false si no se puede (ya hay una, la jugadora no está en suelo…).
+func montar_losa() -> bool:
+	if _losa_ventana.is_empty() or (losa_montada != null and is_instance_valid(losa_montada)) or jugador == null:
+		return false
+	var h: Hechizo = _losa_ventana["h"]
+	var dir: Vector3 = _losa_ventana["dir"]
+	_losa_ventana = {}
+	if _tramos.size() > 0:
+		var tr: Dictionary = _tramos.back()
+		tr["i"] = (tr["pasos"] as Array).size()     # el resto del tramo no sale: lo sustituye la losa
+	losa_montada = LosaMontada.crear(self, h, dir)
+	return losa_montada != null
+
+
+func losa_montada_acabada(l: LosaMontada) -> void:
+	if losa_montada == l:
+		losa_montada = null
+
+
+func _avanzar_losa_montada(delta: float) -> void:
+	if not _losa_ventana.is_empty():
+		_losa_ventana["t"] = float(_losa_ventana["t"]) - delta
+		if float(_losa_ventana["t"]) <= 0.0:
+			_losa_ventana = {}
+	if losa_montada != null and is_instance_valid(losa_montada):
+		losa_montada.avanzar(delta)
 
 
 func iniciar_tramo(tramo: Dictionary) -> void:
@@ -3835,6 +3882,7 @@ func _recalcular(c: Vector2i) -> void:
 
 func _avanzar_caducidades(delta: float) -> void:
 	_avanzar_tramos(delta)
+	_avanzar_losa_montada(delta)
 	_avanzar_plataformas_tierra(delta)
 	if _piedra_tierra != null and is_instance_valid(_piedra_tierra):
 		_piedra_tierra.avanzar(delta)

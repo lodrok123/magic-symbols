@@ -126,7 +126,7 @@ func _escenario() -> void:
 	_ok("5 duración total del control quitado ≈ 7,2 s (6,8-7,8)", t_total > 6.8 and t_total < 7.8, "%.2f s" % t_total)
 	_ok("5 al final: control libre, barra visible y jefe no quieto", not (jugador as Jugador3D).bloqueado and _jefe._jefe_elem.presentacion.barra_visible and not _jefe.quieto)
 	await avanzar_s(2.0)
-	_ok("5 primera acción: lanza sus raíces", _jefe.raices_lanzadas >= 1 or _jefe._t_raices > 0.0, "raíces %d" % _jefe.raices_lanzadas)
+	_ok("5 apertura a distancia: brotan las tres raíces antes del agarre", _jefe._vides.size() == 3 and _jefe._t_raices <= 0.0, "raíces %d" % _jefe._vides.size())
 	_ok("5 la cámara vuelve a encuadrar a los dos", (maqueta.get("_camara_tambien") as Array).has(pj) and not bool(maqueta.call("camara_guion_activa")))
 	var rect: Rect2 = cam.get_viewport().get_visible_rect()
 	var fuera: int = 0

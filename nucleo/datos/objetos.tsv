@@ -51,7 +51,7 @@ colmillo_goblin	Colmillo de goblin	animal	comun	20	tierra,proteccion	2	ingredien
 jiron_escudo	Jirón de escudo	animal	comun	20	calor,proteccion	2	ingrediente	-	todas	hoja	#8C5A33	jiron_escudo	nuevo	Cuero chamuscado de un escudo que ardió	-
 pelaje_loberno	Pelaje de loberno	animal	comun	20	frio,proteccion	2	ingrediente	-	bosque	esfera	#8C6A4F	-	nuevo	Lo deja un loberno al caer. Aporta frío y protección	-
 garra_canouro	Garra de canouro	animal	comun	20	viento,tierra	2	ingrediente	-	bosque	esfera	#4A3B5C	-	nuevo	Lo deja un canouro al caer. Aporta viento y tierra	-
-baba_limo	Baba de limo	animal	comun	20	agua,toxico	2	ingrediente	-	todas	cristal	#9EE68C	baba_limo	nuevo	Tiembla sola. Un limo la deja al caer	-
+baba_limo	Baba de lesma	animal	comun	20	agua,toxico	2	ingrediente	-	todas	cristal	#9EE68C	baba_limo	nuevo	Tiembla sola. Una lesma la deja al caer	-
 gota_veneno	Gota de veneno	animal	comun	20	toxico	3	ingrediente	-	todas	cristal	#8CE65C	baba_limo	nuevo	Una gota verde con un aura morada. No la toques	-
 pluma_chaman	Pluma de chamán	animal	comun	10	viento,toxico	3	ingrediente	-	todas	hoja	#7A5CA6	pluma_chaman	nuevo	Del tocado del chamán goblin	-
 polvo_golem	Polvo de gólem	mineral	comun	10	tierra,proteccion	3	ingrediente	-	todas	piedra	#998C80	polvo_golem	nuevo	Piedra molida que aún pesa	-
@@ -105,7 +105,9 @@ capa_verde	Capa corta verde	ropa	comun	1	-	0	ropa	ranura=exterior	todas	cristal	
 capucha_verde	Capucha verde	ropa	comun	1	-	0	ropa	ranura=cabeza	todas	cristal	#3E5E2B	ropa_capucha_verde	hay	La capucha verde en punta: tapa el pelo y poco más	-
 tunica_lobo	Túnica del loberno	ropa	comun	1	-	0	ropa	ranura=medio	todas	cristal	#C8502E	ropa_tunica_lobo	hay	Chaleco azul cruzado con la banda roja al hombro, broche de loberno, cinturón y faldón, todo de una pieza	-
 piernas_lobo	Mallas de montar	ropa	comun	1	-	0	ropa	ranura=piernas	todas	cristal	#4A3426	ropa_piernas_lobo	hay	Mallas marrones de montar con zapatos de hebilla	-
-atuendo_verde	Atuendo de viaje	ropa	comun	1	-	0	atuendo	prendas=tunica,capa_verde,capucha_verde;prendas_jugadora_intermedia=tunica_campana_int,capelina_campana_int;inicial	todas	cristal	#4F7A34	-	hay	Túnica, capa corta y capucha verdes: lo que llevas al salir de casa	-
+atuendo_verde	Atuendo de viaje	ropa	comun	1	-	0	atuendo	prendas=tunica,capa_verde,capucha_verde;prendas_jugadora_intermedia=tunica_campana_int,capelina_campana_int;inicial	todas	cristal	#4F7A34	-	hay	Túnica, capa corta y capucha verdes de viaje	-
+atuendo_aventurera	Aventurera del bosque	ropa	comun	1	-	0	atuendo	prendas_jugadora_intermedia=aventurera_int;inicial	todas	cristal	#4F7A34	-	hay	Túnica verde de manga corta en el brazo del Resguardo	-
+atuendo_teja	Rojo teja	ropa	comun	1	-	0	atuendo	prendas_jugadora_intermedia=teja_int;inicial	todas	cristal	#AA4329	-	hay	Túnica cruzada con mangas de lino y pañuelo rojo	-
 atuendo_sumicio	Uniforme de Monte Sumicio	ropa	epico	1	-	0	atuendo	prendas=tunica,capucha;prendas_jugadora_intermedia=chaleco_rojo_int,capa_roja_v2_int	todas	cristal	#9E3444	-	hay	Capa roja con esclavina y capucha sobre un chaleco de cuero con zurrón: el uniforme de la escuela	-
 atuendo_lobo	Atuendo del loberno	ropa	epico	1	-	0	atuendo	prendas=piernas_lobo,tunica_lobo	todas	cristal	#C8502E	-	hay	Chaleco azul cruzado, banda roja con broche de loberno y mallas de montar	-
 odre_rocio	Odre de rocío	lanzable	comun	5	-	0	lanzar	lanza=agua;lanzamiento_pendiente=1	todas	frasco	#74C9DE	-	nuevo	Preparado de raíz y musgo para mojar el punto de impacto. Fabricable; efecto de lanzamiento pendiente	Síntesis: raíz hinchada + musgo de cueva|Lanzamiento pendiente de implementar
@@ -118,3 +120,11 @@ espadana	Espadaña	planta	comun	20	agua,tierra	1	ingrediente	-	pantano	hoja	#8C8
 brote_chispa	Brote de chispa	planta	comun	20	electrico,resonante	1	ingrediente	-	cueva	hoja	#9FE0FF	lost_glowingplant_a	nuevo	Chisporrotea al rozarlo	-
 cristal_escarcha	Cristal de escarcha	mineral	comun	20	frio,resonante	1	ingrediente	-	cueva	cristal	#CDEBFF	lost_singlecrystal_blue_a	nuevo	Frío al tacto aunque no haya hielo	-
 brazal_resguardo	Brazal del Resguardo	clave	legendario	1	-	0	clave	-	cueva	cristal	#BFE3FF	-	nuevo	Brazal de piedra lunar de la sala del rostro de Giamonios: con él levantas la guardia (clic derecho o C)	-
+esencia_resina	Esencia de resina	consumible	comun	9	-	0	infundir	-	todas	cristal	#FF792D	-	nuevo	Con la guardia alzada, pulsa 1 para infundir el brazal durante 8 s. Quema a los enemigos.	-
+esencia_baba	Esencia de baba	consumible	comun	9	-	0	infundir	-	todas	cristal	#95E64A	-	nuevo	Con la guardia alzada, pulsa 2 para infundir el brazal durante 8 s. Ralentiza a los enemigos.	-
+esencia_humo	Esencia de humo	consumible	comun	9	-	0	infundir	-	todas	cristal	#C299FF	-	nuevo	Con la guardia alzada, pulsa 3 para infundir el brazal durante 8 s. Ciega a los enemigos.	-
+esencia_rocio	Esencia de rocío	consumible	comun	9	-	0	infundir	-	todas	cristal	#45F8E3	-	nuevo	Con la guardia alzada, pulsa 4 para infundir el brazal durante 8 s. Moja a los enemigos.	-
+gema_resina	Gema de resina	clave	legendario	1	-	0	clave	-	bosque	cristal	#FF7315	-	nuevo	Se engarza para siempre en el Brazal del Resguardo. Permite sintetizar cargas de resina.	-
+gema_baba	Gema de baba	clave	legendario	1	-	0	clave	-	cueva	cristal	#A4DD24	-	nuevo	Se engarza para siempre en el Brazal del Resguardo. Permite sintetizar cargas de baba.	-
+gema_humo	Gema de humo	clave	legendario	1	-	0	clave	-	bosque	cristal	#BB57FF	-	nuevo	Se engarza para siempre en el Brazal del Resguardo. Permite sintetizar cargas de humo.	-
+gema_rocio	Gema de rocío	clave	legendario	1	-	0	clave	-	bosque	cristal	#21E5FF	-	nuevo	Se engarza para siempre en el Brazal del Resguardo. Permite sintetizar cargas de rocío.	-

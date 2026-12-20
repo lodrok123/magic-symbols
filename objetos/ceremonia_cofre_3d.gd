@@ -2,6 +2,9 @@ class_name CeremoniaCofre3D
 extends Node
 ## Director único de tapa, personaje, libro y recompensa. El laboratorio usa modo_prueba.
 signal glifo_escrito
+var gema := -1
+var _vuelo_gema
+var _vuelo_terminado := false
 signal recompensa_lista
 signal terminada
 
@@ -396,6 +399,9 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(cofre):
 		cancelar()
 		return
+	if is_instance_valid(_vuelo_gema) and not _vuelo_terminado:
+		_vuelo_terminado = _vuelo_gema.avanzar(delta)
+		return
 	var tiempo_anterior: float = t
 	t += delta
 	if is_instance_valid(_jugador):
@@ -424,7 +430,7 @@ func _process(delta: float) -> void:
 	var abre_libro: float = _t_continuar if _continuado else INF
 	var vuelo: float = 3.05 + retraso + _trav() - 0.65
 	var inscribe: float = 3.8 + retraso + _trav() - 0.65
-	var confirma: float = 4.5 + retraso + _trav() - 0.65 if legendario else 1.9
+	var confirma: float = 4.5 + retraso + _trav() - 0.65 if legendario else (sale+0.4 if gema>=0 else 1.9)
 	fin = maxf(fin, confirma + 0.65 if legendario else fin)
 	if _continuado:
 		fin = maxf(fin, _t_continuar + 0.65)
@@ -454,6 +460,16 @@ func _process(delta: float) -> void:
 			if _anticipa:
 				_sostener_tapa_estallido()           # la tapa sale de APERTURA_GRADOS, no de cerrada
 		fase = "apertura"
+	if gema>=0 and not efectos_reducidos and is_instance_valid(_pj) and is_instance_valid(_cam) and _evento("gema",sale):
+		_vuelo_gema = preload("res://objetos/vuelo_gema_3d.gd").new()
+		_visuales.add_child(_vuelo_gema)
+		if _vuelo_gema.iniciar(_pj,_cam,_origen,gema):
+			fase = "engarce"
+			_pj.animacion_actual = ""
+			_pj.jugar("idle")
+			return
+		_vuelo_gema.queue_free()
+		_vuelo_gema = null
 	if _evento("sale", sale):
 		_runa.visible = true
 		_abanico.visible = not efectos_reducidos
@@ -859,6 +875,12 @@ func _confirmar() -> void:
 	if not glifo.is_empty():
 		glifo_escrito.emit()
 	recompensa_lista.emit()
+	_limpiar_gema()
+
+func _limpiar_gema() -> void:
+	if is_instance_valid(_vuelo_gema):
+		_vuelo_gema.limpiar()
+		_vuelo_gema = null
 
 func saltar() -> bool:
 	if esperando_input:
@@ -936,6 +958,7 @@ func cancelar() -> void:
 		_finalizar()
 
 func _exit_tree() -> void:
+	_limpiar_gema()
 	if activa:
 		# 7/12: al cerrar el juego con la ceremonia en marcha, la entrega (recompensa_lista → CofrePuzle._al_abrirse) creaba las motas de apertura con un add_child
 		# sobre un padre que está quitando hijos («Parent node is busy…»). Se entrega igual (botín y flags), pero sin motas.

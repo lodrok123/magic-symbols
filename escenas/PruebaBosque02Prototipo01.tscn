@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/lab_camara_perspectiva_3d.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[node name="PruebaBosque02Prototipo01" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "Bosque02Prototipo01"
+estilo = "bosque"
+zona_luz = "bosque"
+agua_fisica = true
+agua_corre = false
+arqueros = true
+kit = "bosque02"
+modo_inicial = 1
+decorado_bioma = true
+riqueza_suelo = true
+semilla_decorado = 5
+camara_por_sala = true
+metadata/generador_mapas = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")

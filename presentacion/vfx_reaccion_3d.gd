@@ -57,8 +57,10 @@ static func _llama_adherida(nodo: Node3D, pos: Vector3, radio: float, alto: floa
 
 
 ## Llama vertical con origen en su base, en coordenadas del padre.
-static func llama_vertical(padre: Node3D, base: Vector3, radio: float, alto: float, luz: float = 0.0, dura: float = -1.0) -> FuegoToy:
+static func llama_vertical(padre: Node3D, base: Vector3, radio: float, alto: float, luz: float = 0.0, dura: float = -1.0, boca: int = -1) -> FuegoToy:
 	var llama := FuegoToy.new()
+	llama.llama_de_objeto = true
+	llama.boca_brasero = boca
 	llama.position = base
 	llama.definir(FuegoToy.Figura.PILAR, radio, alto, radio)
 	llama.luz = luz
@@ -90,6 +92,12 @@ static func llamarada(padre: Node3D, punto: Vector3, esc: float = 1.0) -> void:
 ## Agua sobre fuego: apaga las llamas y dibuja vapor y gotas en el punto de reacción.
 static func apagar_vapor(padre: Node3D, punto: Vector3, nodo: Node3D = null, esc: float = 1.0) -> void:
 	apagar_llamas(nodo)
+	if nodo is Reactivo3D and (nodo as Reactivo3D).tipo == "brasero":
+		var tipo := (nodo as Reactivo3D)._boca_brasero()
+		if tipo >= 0:
+			FuegoToy.Bocas.vapor(nodo, tipo)
+			mojar(padre, nodo.to_global(FuegoToy.Bocas.CENTROS[tipo]), 0.6 * esc)
+			return
 	vapor(padre, punto, esc)
 	mojar(padre, punto, 0.6 * esc)
 

@@ -69,8 +69,8 @@ static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: 
 	if br.is_lit:
 		_al_cambiar_llama(true, br)
 	br.mult_emision = EMISION_AL_ARDER
-	br.cambiar_visual(visual, m[2])
 	br.set_meta("modelo_pack", modelo)
+	br.cambiar_visual(visual, m[2])
 	if modelo == "pared":
 		# La casilla queda libre: fuera el cuerpo sólido que la maqueta le puso al brasero de pie (con él, ni se pasaba ni salía una flecha
 		# lanzada desde esa casilla) y fuera la marca de casilla bloqueada. Se repite un poco después por si el cuerpo aún no estaba montado.

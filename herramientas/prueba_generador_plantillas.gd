@@ -17,7 +17,7 @@ const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.g
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 ## Claves con coordenadas (las que traslada el generador) cuyo orden cuenta, por tipo; las demás se comparan como conjunto.
 const ORDENADAS: Dictionary = {"manantial": ["celdas"], "puente": ["celdas"], "estatuas": ["celdas"], "secuencia": ["de"], "mural": ["de"], "balsa": ["ruta"], "brasero": ["ruta", "figuras", "molde"]}
-const CON_CASILLAS: Array[String] = ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde"]
+const CON_CASILLAS: Array[String] = ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa"]
 const DIRECCIONES: Array[String] = ["mira", "dir", "cae", "sentido", "a", "b", "tronco", "cuenco", "sombra"]
 
 var _fallos: int = 0

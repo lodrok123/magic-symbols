@@ -469,6 +469,10 @@ static func _cordillera(distancia: float, alto: float, variacion: float, falda: 
 const CODIGO_PALLOZA := """
 shader_type spatial;
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform float base_ms;
+uniform float tono_ms;
+varying vec3 sitio_ms;
+void vertex(){sitio_ms=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 uniform float paja_tono = 0.115;
 uniform float paja_sat = 0.62;
 uniform float paja_valor = 0.80;
@@ -499,7 +503,13 @@ void fragment() {
 		vec3 p = vec3(paja_tono + (h.x - 0.11) * 0.35, min(h.y * paja_sat, 0.85), pow(h.z, paja_contraste) * paja_valor);
 		h = mix(h, p, es_paja);
 	}
-	ALBEDO = rgb(h);
+	vec2 huella=sitio_ms.xz;
+	float veta=sin(huella.x*4.+huella.y*1.3+sin(huella.y*8.))*0.5+0.5;
+	float musgo=1.-smoothstep(.08,.58,sitio_ms.y-base_ms-.14*veta);
+	float bajo=1.-smoothstep(.08,1.26,sitio_ms.y-base_ms);
+	vec3 material_ms=rgb(h)*mix(vec3(1.),vec3(.58,.65,.59),bajo);
+	material_ms=mix(material_ms,vec3(.043,.081,.026)*(.53+veta),musgo*(.35+.48*veta)*(1.-puerta));
+	ALBEDO=material_ms*mix(vec3(1.),vec3(.79,.88,.84),tono_ms*veta);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.2;
 }
@@ -524,9 +534,11 @@ static func _pallozas_color(casa: Node3D) -> void:
 			var m := ShaderMaterial.new()
 			m.shader = _shader_palloza
 			m.set_shader_parameter("tex", orig.albedo_texture)
-			m.set_shader_parameter("paja_tono", PAJA_TONO)
+			m.set_shader_parameter("base_ms",casa.global_position.y)
+			m.set_shader_parameter("tono_ms",.65)
+			m.set_shader_parameter("paja_tono", PAJA_TONO + sin(casa.global_position.x*2.7)*.009)
 			m.set_shader_parameter("paja_sat", PAJA_SAT)
-			m.set_shader_parameter("paja_valor", PAJA_VALOR)
+			m.set_shader_parameter("paja_valor", PAJA_VALOR*(.87+.09*sin(casa.global_position.z)))
 			m.set_shader_parameter("paja_contraste", PAJA_CONTRASTE)
 			m.set_shader_parameter("puerta", 1.0 if ruta.ends_with("_1.png") else 0.0)
 			m.set_shader_parameter("puerta_sat", PUERTA_SAT)

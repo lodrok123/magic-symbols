@@ -22,6 +22,6 @@
 ; pieza fita_c decorado 1 4 modelo=roca_est_musgo_2 giro=80 escala=1.3
 ; pieza fita_d decorado 7 4 modelo=roca_est_musgo_0 giro=-80 escala=1.3
 ; pieza petroglifo decorado 4 3 modelo=calca_petroglifo_suelo escala=2.4
-; pieza cofre cofre 4 3 modelo=legendario glifo=muro abierto=$NIVEL.$ID.cofre
+; pieza cofre cofre 4 3 modelo=legendario glifo=muro abierto=$NIVEL.$ID.cofre da=engarce_glifo:1
 ; pieza helecho_a decorado 3 1 modelo=lost_fern_a escala=1.6
 ; pieza helecho_b decorado 5 1 modelo=lost_fern_a giro=90 escala=1.6

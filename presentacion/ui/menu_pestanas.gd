@@ -34,6 +34,7 @@ extends CanvasLayer
 ## sino la primera sección, con su cinta «Bolsa»: bolsillo, zurrón y cordel en la página izquierda y el detalle del objeto en la derecha. Q/E recorren todas las
 ## secciones (la bolsa incluida); I, J y M abren en la suya. Abrir por la bolsa suena a bolsa; por las demás, a libro; pasar de sección, a página.
 
+const Morral = preload("res://presentacion/ui/equipo_inventario.gd")
 const ANCHO: float = 860.0
 const ALTO: float = 488.0                          ## 2/12 (tanda 3): sin la barra de pestañas el marco es 52 px más bajo
 const CUERPO_POS: Vector2 = Vector2(48.0, 104.0)
@@ -44,13 +45,13 @@ const LIBRO_LAMINA: Rect2 = Rect2(-35.0, -8.0, 930.0, 569.0)
 const LIBRO_RUTA: String = "res://art/ui/grimorio_verde.png"
 const LIBRO_CUERO: Color = Color(0.10, 0.30, 0.16)
 ## Las cintas del libro: id de pestaña (o «glifos», el libro de hechizos), rótulo y color. En el orden en que asoman.
+## 20/12 (Pablo: «dividir la interfaz entre la parte del libro, lo que tendría sentido ser una anotación, y lo otro como el traje»): el libro solo lleva
+## las anotaciones; la Bolsa y el Equipo van en su propia pantalla (oscura, con las pestañas Bolsa | Equipo arriba) y ya no tienen cinta.
 const CINTAS: Array = [
-	{"id": "inventario", "nombre": "Bolsa", "color": Color("8a5a2b")},
 	{"id": "glifos", "nombre": "Glifos", "color": Color("8e3b2e")},
 	{"id": "misiones", "nombre": "Misiones", "color": Color("c9962b")},
 	{"id": "mapa", "nombre": "Mapa", "color": Color("3d6f8e")},
 	{"id": "bestiario", "nombre": "Bestiario", "color": Color("6b4426")},
-	{"id": "vestuario", "nombre": "Atuendos", "color": Color("7a6a55")},
 	{"id": "estadisticas", "nombre": "Diario", "color": Color("5d7a3a")},
 ]
 const CINTA_ANCHO: float = 86.0
@@ -90,6 +91,9 @@ const INDICE_MAPA: int = 2                         ## 13/11: el mapa que se dibu
 const INDICE_BESTIARIO: int = 3                    ## 2/12 (tanda 3): las criaturas que has vencido
 const INDICE_VESTUARIO: int = 4                    ## 12/11: los atuendos; 2/12 (tanda 3) es la página «Atuendos» del libro (el id sigue siendo «vestuario»)
 const INDICE_ESTADISTICAS: int = 5                 ## 2/11 (A3); 2/12 se llama «Diario» (el id sigue siendo «estadisticas»)
+## 20/12: las dos pantallas. LO QUE LLEVAS (Bolsa | Equipo) y EL LIBRO (las anotaciones). Q/E pasan de pestaña dentro de la pantalla en la que estás.
+const PANTALLA_MOCHILA: Array = [INDICE_INVENTARIO, INDICE_VESTUARIO]
+const PANTALLA_LIBRO: Array = [INDICE_MISIONES, INDICE_MAPA, INDICE_BESTIARIO, INDICE_ESTADISTICAS]
 
 ## id, nombre y subtítulo bajo el título. 2/12 (revisión de interfaz A, Pablo eligió «B empezando por A»): fuera las tres pestañas «Próximamente»
 ## (Grimorio = el libro verde con T, Síntesis = el caldero, Ajustes = la pausa con Esc). 2/12 (tanda 3): la primera es la bolsa; las demás, páginas del libro.
@@ -98,7 +102,7 @@ const PESTANAS: Array = [
 	{"id": "misiones", "nombre": "Misiones", "sub": "Lo que te han encargado"},
 	{"id": "mapa", "nombre": "Mapa", "sub": "Por dónde has pasado"},
 	{"id": "bestiario", "nombre": "Bestiario", "sub": "Las criaturas que has vencido"},
-	{"id": "vestuario", "nombre": "Atuendos", "sub": "Elige qué te pones"},
+	{"id": "vestuario", "nombre": "Equipo", "sub": "Elige qué te pones"},
 	{"id": "estadisticas", "nombre": "Diario", "sub": "Lo que llevas hecho"},
 ]
 
@@ -149,7 +153,9 @@ var _fondo: Control
 var _barra: Control
 var _cuerpo: Control
 var _pag_inv: Control
-var _pag_vest: PaginaVestuario                     ## 12/11: la pestaña Vestuario (atuendos)
+var _equipo_directo := false
+var _pag_vest                     ## 12/11: la pestaña Vestuario (atuendos)
+var _marco_mochila                               ## 20/12: el fondo oscuro de la pantalla Bolsa | Equipo cuando se mira la bolsa
 var _pag_mis: Control
 var _pag_mapa: PaginaMapa                          ## 13/11: la pestaña Mapa
 var _pag_est: Control                              ## A3: la pestaña Estadísticas (dos columnas: la partida y este nivel)
@@ -284,11 +290,12 @@ func _construir_inventario() -> void:
 	_pag_inv.add_child(_cordel)
 	# A la derecha del bolsillo: los huecos que usas y el orden del zurrón, y el oro (moneda + cifra).
 	_pie_huecos = BolsaUI._etiqueta(14)
+	_pie_huecos.add_theme_color_override("font_color", Morral.LUZ)
 	_pie_huecos.position = Vector2(BOLSILLO_TAM.x + 16.0, 34.0)
 	_pag_inv.add_child(_pie_huecos)
 	_savia = SaviaMenu.new()
 	_savia.name = "SaviaMenu"
-	_savia.position = Vector2(CUERPO_TAM.x - _savia.size.x, -84.0)        # 24/11 (Pablo, «de momento en una esquina»): arriba a la derecha, junto al título de la bolsa
+	_savia.position = Vector2(185, -61)
 	_pag_inv.add_child(_savia)
 	_tintero = TinteroMenu.new()                     # 24/11: el tintero de escriba, a la izquierda de la savia
 	_tintero.name = "TinteroMenu"
@@ -299,20 +306,31 @@ func _construir_inventario() -> void:
 	_pag_inv.add_child(moneda)
 	_oro = BolsaUI._etiqueta(20)
 	_oro.position = Vector2(BOLSILLO_TAM.x + 54.0, 5.0)
+	_oro.add_theme_color_override("font_color", Morral.LUZ)
 	_oro.tooltip_text = "Oro"
 	_pag_inv.add_child(_oro)
 	_detalle = Detalle.new()
 	_detalle.menu = self
-	_detalle.position = Vector2(CUERPO_TAM.x - ANCHO_DETALLE, 0.0)
-	_detalle.size = Vector2(ANCHO_DETALLE, CUERPO_TAM.y)
+	_detalle.position = Vector2(CUERPO_TAM.x - ANCHO_DETALLE, -33.0)
+	_detalle.size = Vector2(ANCHO_DETALLE, CUERPO_TAM.y + 24)
 	_pag_inv.add_child(_detalle)
 
 
 func _construir_vestuario() -> void:
-	_pag_vest = PaginaVestuario.new()
+	_pag_vest = preload("res://presentacion/ui/equipo_inventario.gd").new()
 	_pag_vest.menu = self
-	_pag_vest.size = CUERPO_TAM
-	_cuerpo.add_child(_pag_vest)
+	_pag_vest.hide()
+	add_child(_pag_vest)
+	# 20/12: la Bolsa va en la misma pantalla oscura que el Equipo (sus pestañas Bolsa | Equipo arriba). El marco es el de la página de Equipo sin su
+	# contenido, debajo del cuero de la bolsa. Sustituye al botón «Equipo» que había en la bolsa: ahora lo hace la pestaña.
+	_marco_mochila = preload("res://presentacion/ui/equipo_inventario.gd").new()
+	_marco_mochila.name = "MarcoMochila"
+	_marco_mochila.menu = self
+	_marco_mochila.solo_marco = true
+	_marco_mochila.pag_activa = 0
+	_marco_mochila.hide()
+	add_child(_marco_mochila)
+	move_child(_marco_mochila, _velo.get_index() + 1)
 
 
 func _construir_misiones() -> void:
@@ -384,7 +402,7 @@ func _refrescar_estadisticas() -> void:
 			b.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			rejilla.add_child(b)
 	var partes: PackedStringArray = []
-	var en: Dictionary = Estadisticas.total["enemigos"]
+	var en: Dictionary = PaginaBestiario.recuento()
 	if not en.is_empty():
 		var l: PackedStringArray = []
 		for k in en.keys():
@@ -626,7 +644,7 @@ static func color_tipo(cal: String) -> Color:
 func pista() -> String:
 	match pestana:
 		INDICE_INVENTARIO:
-			return TemaInterfaz.pie([["Q/E", "página"], ["↑↓←→", "elegir"], ["Enter", "equipar"], ["X", "sacar"], ["F", "filtrar"], ["R", "ordenar"], ["I / Esc", "cerrar"]])
+			return TemaInterfaz.pie([["Q/E", "equipo"], ["↑↓←→", "elegir"], ["Enter", "equipar"], ["X", "sacar"], ["F", "filtrar"], ["R", "ordenar"], ["I / Esc", "cerrar"]])
 		INDICE_VESTUARIO:
 			return TemaInterfaz.pie([["Q/E", "página"], ["←→", "elegir"], ["Enter", "ponerse"], ["T", "glifos"], ["Esc", "cerrar"]])
 		INDICE_MISIONES:
@@ -636,10 +654,9 @@ func pista() -> String:
 	return TemaInterfaz.pie([["Q/E", "página"], ["T", "glifos"], ["Esc", "cerrar"]])
 
 
-## 2/12 (tanda 3): ¿la pestaña `i` (por defecto la de ahora) es una página del libro verde? Desde que el menú entero es el libro (Pablo, 2/12), todas lo son;
-## se conserva por si vuelve una sección que no lo sea.
-func es_libro(_i: int = -1) -> bool:
-	return true
+## 2/12 (tanda 3): ¿la pestaña `i` (por defecto la de ahora) es una página del libro verde? 20/12 (Pablo): la Bolsa y el Equipo no lo son.
+func es_libro(i: int = -1) -> bool:
+	return not PANTALLA_MOCHILA.has(pestana if i < 0 else i)
 
 
 ## El índice de la pestaña con ese id (-1 si no hay).
@@ -754,6 +771,7 @@ func abrir(p_pestana: int = INDICE_INVENTARIO) -> void:
 		return                                      # con otra pantalla que ya pausa (un cofre, la muerte) no se abre encima; el libro de hechizos nuevo se cierra y deja paso
 	if _libro_abierto():
 		return                                      # M6: el libro no pausa (solo ralentiza el tiempo): con él abierto tampoco se abre la mochila encima
+	_equipo_directo = p_pestana == INDICE_VESTUARIO
 	abierta = true
 	pestana = clampi(p_pestana, 0, PESTANAS.size() - 1)
 	_refrescar(false)                               # al abrir no se anima nada (ni «objeto nuevo» por lo que llegó con el menú cerrado)
@@ -761,7 +779,7 @@ func abrir(p_pestana: int = INDICE_INVENTARIO) -> void:
 	if is_inside_tree():
 		get_tree().paused = true
 		_pausado_por_mi = true
-		Sfx.play_ui("bolsa" if pestana == INDICE_INVENTARIO else "libro_abre")      # M1: abrir por la bolsa suena a bolsa; por las demás secciones, a libro
+		Sfx.play_ui("libro_abre" if es_libro() else "bolsa")      # M1: abrir por la bolsa (o el Equipo, 20/12) suena a bolsa; por el libro, a libro
 	_animar(true)
 	var h: BolsaUI.Hueco = hueco(_sel) if pestana == INDICE_INVENTARIO else null
 	if h != null and h.id != "":
@@ -771,8 +789,10 @@ func abrir(p_pestana: int = INDICE_INVENTARIO) -> void:
 func cerrar() -> void:
 	if not abierta:
 		return
-	var era_libro: bool = pestana != INDICE_INVENTARIO
+	var era_libro: bool = es_libro()
 	abierta = false
+	_pag_vest.hide()
+	_marco_mochila.hide()
 	if _pausado_por_mi and is_inside_tree():
 		get_tree().paused = false
 	_pausado_por_mi = false
@@ -796,9 +816,14 @@ func cambiar_pestana(i: int) -> void:
 	var n: int = PESTANAS.size()
 	var antes: int = pestana
 	pestana = ((i % n) + n) % n
+	if pestana != INDICE_VESTUARIO:
+		_equipo_directo = false
 	_mostrar_pagina()
 	if pestana != antes and abierta and is_inside_tree():
-		Sfx.play_ui("pagina", DB_PAGINA)            # M2 (2/12: la bolsa también es una sección del libro: siempre es pasar de página)
+		if es_libro(antes) == es_libro():
+			Sfx.play_ui("pagina", DB_PAGINA)        # M2: dentro de la misma pantalla es pasar de página
+		else:
+			Sfx.play_ui("libro_abre" if es_libro() else "bolsa")      # 20/12: del libro a la bolsa (o al revés) se cambia de pantalla
 		_entrada_pagina(1.0 if pestana > antes else -1.0)
 
 
@@ -817,9 +842,11 @@ func _entrada_pagina(dir: float) -> void:
 	_tw_pagina.tween_property(_cuerpo, "modulate:a", 1.0, T_PAGINA_S)
 
 
-## Q/E: la sección anterior o siguiente del libro, dando la vuelta (2/12: la bolsa también es una sección).
+## Q/E: la sección anterior o siguiente, dando la vuelta, sin salir de la pantalla en la que estás (20/12: en la bolsa, Bolsa ↔ Equipo; en el libro, sus páginas).
 func siguiente_pestana(paso: int) -> void:
-	cambiar_pestana(posmod(pestana + paso, PESTANAS.size()))
+	var grupo: Array = PANTALLA_LIBRO if es_libro() else PANTALLA_MOCHILA
+	var k: int = maxi(0, grupo.find(pestana))
+	cambiar_pestana(int(grupo[posmod(k + paso, grupo.size())]))
 
 
 func _mostrar_pagina() -> void:
@@ -827,9 +854,10 @@ func _mostrar_pagina() -> void:
 		return
 	_pag_inv.visible = pestana == INDICE_INVENTARIO
 	if _pag_vest != null:
-		_pag_vest.visible = pestana == INDICE_VESTUARIO
+		_marco_mochila.visible = abierta and pestana == INDICE_INVENTARIO
+		_pag_vest.visible = abierta and pestana == INDICE_VESTUARIO
 		if _pag_vest.visible:
-			_pag_vest.queue_redraw()
+			_pag_vest.abrir()
 	_pag_mis.visible = pestana == INDICE_MISIONES
 	if _pag_mapa != null:
 		_pag_mapa.visible = pestana == INDICE_MAPA
@@ -854,6 +882,10 @@ func _colocar() -> Vector2:
 	var vista: Vector2 = get_viewport().get_visible_rect().size
 	var escala: float = minf(1.0, minf((vista.x - 16.0) / ANCHO, (vista.y - 16.0) / ALTO))
 	_marco.scale = Vector2(escala, escala)
+	# El inventario comparte el lienzo 1152 × 648 del equipo. El libro conserva su propia escala.
+	var factor := minf(vista.x / 1152.0, vista.y / 648.0) / escala
+	_pag_inv.scale = Vector2.ONE * 1.30 * factor
+	_pag_inv.position = Vector2(ANCHO, ALTO) * 0.5 - CUERPO_POS + Vector2(-496, -163) * factor
 	_marco.pivot_offset = Vector2.ZERO
 	var reposo: Vector2 = ((vista - Vector2(ANCHO, ALTO) * escala) * 0.5).round()
 	if abierta and (_tween == null or not _tween.is_running()):
@@ -898,7 +930,20 @@ func _input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo or k.alt_pressed or k.ctrl_pressed or k.meta_pressed:
 		return
-	if k.is_action("mochila"):
+	if abierta and pestana == INDICE_VESTUARIO and _pag_vest.tecla(k.keycode):
+		get_viewport().set_input_as_handled()
+		return
+	if k.is_action("equipo"):
+		get_viewport().set_input_as_handled()
+		if not abierta:
+			abrir(INDICE_VESTUARIO)
+		elif pestana != INDICE_VESTUARIO:
+			cambiar_pestana(INDICE_VESTUARIO)
+		elif _equipo_directo:
+			cerrar()
+		else:
+			cambiar_pestana(INDICE_INVENTARIO)
+	elif k.is_action("mochila"):
 		get_viewport().set_input_as_handled()
 		if abierta and pestana != INDICE_INVENTARIO:
 			cambiar_pestana(INDICE_INVENTARIO)
@@ -958,7 +1003,9 @@ func _input(event: InputEvent) -> void:
 ## en el borde no se mueve); en Misiones ↑↓ cambian de misión.
 func mover(dir: Vector2) -> void:
 	if pestana == INDICE_VESTUARIO:
-		if dir.x != 0.0 and _pag_vest != null:
+		if dir.y != 0 and _pag_vest != null:
+			_pag_vest.mover(int(dir.y)*2)
+		elif dir.x != 0.0 and _pag_vest != null:
 			_pag_vest.mover(1 if dir.x > 0.0 else -1)
 		return
 	if pestana == INDICE_MISIONES:
@@ -1158,7 +1205,7 @@ func _refrescar(animar: bool = true) -> void:
 			hn.self_modulate = Color(1, 1, 1, 0.35)
 			hn.tooltip_text = "%s · ya la usaste" % Objetos.nombre(hn.id)
 		else:
-			hn.self_modulate = Color(0.2, 0.14, 0.08, 0.5)          # silueta: el dibujo en tinta muy oscura y medio transparente
+			hn.self_modulate = Color(0.94, 0.83, 0.57, 0.65)          # silueta: el dibujo en tinta muy oscura y medio transparente
 			hn.tooltip_text = "Aún no lo tienes"
 		if tiene and hn.cantidad == 1:
 			hn.cantidad = 0                               # una llave sola no lleva cifra
@@ -1220,6 +1267,7 @@ func _nuevo_hueco(tam: float, padre: Control, pos: Vector2) -> BolsaUI.Hueco:
 	h.tam = tam
 	h.indice = -1
 	h.sin_aro = true
+	h.morral = true
 	h.pulsado = func(_id: String) -> void:
 		if h.indice >= 0:
 			_clic(h.indice)
@@ -1347,135 +1395,31 @@ class Anillo extends Control:
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
-		draw_polyline(BolsaUI.camino(r.grow(-0.5), clampf(size.x * 0.14, 5.0, 10.0)), BolsaUI.COLOR_ELEGIDO, 3.0, true)
+		var aro := BolsaUI._caja(Color.TRANSPARENT,Color("ffdb67"),2,6)
+		aro.shadow_size = 6
+		aro.shadow_color = Color("ffac2288")
+		aro.draw(get_canvas_item(),r)
 
 
-## LA PÁGINA DEL VESTUARIO (12/11): una carta por atuendo (`Atuendos.ids`, en el orden de la tabla), centradas. Cada carta: el icono grande del atuendo
-## (`arte/iconos/<id>.png` por `Objetos.dibujar`; velado si no se tiene), el nombre, sus prendas (los nombres de ropa.json) y, abajo, «Puesto» (verde),
-## «Lo tienes» o «No lo tienes · lo vende la librera». La elegida va en ámbar, como las filas de la tienda. Un clic elige; otro sobre la elegida, se lo pone.
-class PaginaVestuario extends Control:
-	const CARTA: Vector2 = Vector2(164.0, 300.0)       ## 2/12 (tanda 3): más estrechas, para que quepan dos en una página del libro
-	const SEP: float = 16.0
-	const LADO_IMAGEN: float = 136.0
-	const RADIO_ICONO: float = 46.0
-	const AMBAR: Color = Color("f2c97a")
-	const AMBAR_BORDE: Color = Color("c9963f")
-	const FILA: Color = Color("f6eedb")
-	const VERDE: Color = Color("4f7a34")
-	var menu: MenuPestanas
-	var sel: int = 0
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_STOP
-
-	func ids() -> Array:
-		return Atuendos.ids()
-
-	func id_elegido() -> String:
-		var l: Array = ids()
-		return String(l[sel]) if sel >= 0 and sel < l.size() else ""
-
-	func mover(d: int) -> void:
-		var n: int = ids().size()
-		if n == 0:
-			return
-		var nuevo: int = clampi(sel + d, 0, n - 1)
-		if nuevo != sel:
-			sel = nuevo
-			Sfx.play_ui("ui_tick")
-			queue_redraw()
-
-	func ponerse() -> bool:
-		return menu.ponerse_atuendo(id_elegido()) if menu != null else false
-
-	## 2/12 (tanda 3): la mitad (redondeando hacia arriba) en la página izquierda y el resto en la derecha, centradas en su página: ninguna cruza el lomo.
-	func rect_carta(i: int, n: int) -> Rect2:
-		var en_izq: int = int(ceil(float(n) * 0.5))
-		var izq: bool = i < en_izq
-		var k: int = i if izq else i - en_izq
-		var cuantas: int = en_izq if izq else n - en_izq
-		var x_pag: float = 0.0 if izq else MenuPestanas.LOMO_DER
-		var ancho_pag: float = MenuPestanas.LOMO_IZQ if izq else size.x - MenuPestanas.LOMO_DER
-		var ancho: float = float(cuantas) * CARTA.x + float(cuantas - 1) * SEP
-		return Rect2(Vector2(x_pag + (ancho_pag - ancho) * 0.5 + float(k) * (CARTA.x + SEP), (size.y - CARTA.y) * 0.5), CARTA)
-
-	func _gui_input(ev: InputEvent) -> void:
-		var mb := ev as InputEventMouseButton
-		if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
-			return
-		var l: Array = ids()
-		for i in l.size():
-			if rect_carta(i, l.size()).has_point(mb.position):
-				accept_event()
-				if i == sel:
-					ponerse()
-				else:
-					sel = i
-					Sfx.play_ui("ui_tick")
-					queue_redraw()
-				return
-
-	func _draw() -> void:
-		var f: Font = TemaInterfaz.fuente()
-		var l: Array = ids()
-		if l.is_empty():
-			draw_string(f, Vector2(0.0, 40.0), "No hay atuendos", HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, MenuPestanas.TINTA_SUAVE)
-			return
-		var pj: Node = Atuendos.pj_de(get_tree()) if is_inside_tree() else null
-		var puesto: String = Atuendos.puesto(pj)
-		for i in l.size():
-			var id: String = String(l[i])
-			var r: Rect2 = rect_carta(i, l.size())
-			var tiene: bool = Atuendos.tiene(id)
-			var es_sel: bool = i == sel
-			BolsaUI._caja(AMBAR if es_sel else FILA, AMBAR_BORDE if es_sel else BolsaUI.LINEA, 2 if es_sel else 1, 12).draw(get_canvas_item(), r)
-			var cx: float = r.position.x + r.size.x * 0.5
-			var imagen: Texture2D = Objetos.icono(id, 160.0)       # la jugadora vestida, sin el aro de calidad (es una imagen, no un icono)
-			if imagen != null:
-				draw_texture_rect(imagen, Rect2(Vector2(cx - LADO_IMAGEN * 0.5, r.position.y + 12.0), Vector2(LADO_IMAGEN, LADO_IMAGEN)), false)
-			else:
-				Objetos.dibujar(self, id, Vector2(cx, r.position.y + 80.0), RADIO_ICONO)
-			if not tiene:
-				# velado: no se tiene
-				draw_rect(Rect2(r.position + Vector2(6.0, 6.0), Vector2(r.size.x - 12.0, LADO_IMAGEN + 12.0)), Color(FILA, 0.62), true)
-			var cuerpo_nombre: int = 16                    # 2/12 (tanda 3): baja de tamaño hasta que el nombre cabe en la carta estrecha
-			while cuerpo_nombre > 11 and f.get_string_size(Objetos.nombre(id), HORIZONTAL_ALIGNMENT_LEFT, -1, cuerpo_nombre).x > r.size.x - 10.0:
-				cuerpo_nombre -= 1
-			draw_string(f, Vector2(r.position.x, r.position.y + 174.0), Objetos.nombre(id), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, cuerpo_nombre, MenuPestanas.TINTA)
-			var y: float = r.position.y + 196.0
-			for p in Atuendos.prendas(id):
-				var nombre: String = String(Ropa3D.datos_de(String(p)).get("nombre", p))
-				draw_string(f, Vector2(r.position.x + 12.0, y), "· " + nombre, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 24.0, 12, MenuPestanas.TINTA_SUAVE)
-				y += 16.0
-			var estado: String
-			var debajo: String = ""                       # 2/12 (tanda 3): en la carta estrecha, quién lo vende va en una segunda línea
-			var col: Color
-			if id == puesto:
-				estado = "Puesto"
-				col = VERDE
-			elif tiene:
-				estado = "Lo tienes"
-				col = MenuPestanas.TINTA
-			else:
-				var v: String = Atuendos.vendedor(id)
-				estado = "No lo tienes"
-				debajo = "Lo vende la %s" % String(TiendaUI.NOMBRES.get(v, v)).to_lower() if v != "" else ""
-				col = MenuPestanas.TINTA_SUAVE
-			draw_string(f, Vector2(r.position.x, r.end.y - (30.0 if debajo != "" else 14.0)), estado, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 14, col)
-			if debajo != "":
-				draw_string(f, Vector2(r.position.x, r.end.y - 12.0), debajo, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 12, col)
-
-
-## EL BESTIARIO (2/12, tanda 3): una página nueva del libro con las criaturas que has vencido (`Estadisticas.total["enemigos"]`: nombre → cuántas), de la que más a la
-## que menos. Seis por página (izquierda y derecha); si hay más, «y N más». Cada fila: un medallón con la inicial, el nombre y cuántas has vencido. Aún sin
-## dibujos ni textos de cada criatura: solo lo que el juego ya cuenta.
 class PaginaBestiario extends Control:
 	const POR_PAGINA: int = 6
 	const ALTO_FILA: float = 50.0
 
+	## Las partidas anteriores guardaban las bajas de lesmas bajo «Limo».
+	static func recuento() -> Dictionary:
+		var totales: Dictionary = {}
+		var datos: Variant = Estadisticas.total.get("enemigos", {})
+		if datos is Dictionary:
+			for clave in datos:
+				var etiqueta := String(clave)
+				if etiqueta == "Limo" or etiqueta.begins_with("Limo "):
+					etiqueta = "Lesma" + etiqueta.substr(4).replace(" pequeño", " pequeña")
+				totales[etiqueta] = int(totales.get(etiqueta, 0)) + int(datos[clave])
+		return totales
+
 	## [[nombre, vencidos], …], de más a menos (y por nombre si empatan).
 	static func filas() -> Array:
-		var en: Dictionary = Estadisticas.total.get("enemigos", {}) if Estadisticas.total.get("enemigos", {}) is Dictionary else {}
+		var en: Dictionary = recuento()
 		var r: Array = []
 		for k in en.keys():
 			if int(en[k]) > 0:
@@ -1520,33 +1464,22 @@ class FondoBolsa extends Control:
 
 	func _draw() -> void:
 		var f: Font = TemaInterfaz.fuente()
-		# Bolsillo
-		var rb := Rect2(MenuPestanas.BOLSILLO_POS, MenuPestanas.BOLSILLO_TAM)
-		var bols := BolsaUI._caja(Color(BolsaUI.SOLAPA, 0.55), BolsaUI.CUERO, 2, 10)
-		bols.corner_radius_bottom_left = 22
-		bols.corner_radius_bottom_right = 22
-		bols.draw(get_canvas_item(), rb)
-		BolsaUI.discontinuo(self, BolsaUI.camino(rb.grow(-5.0), 9.0), Color(BolsaUI.CUERO, 0.55), 1.5, 5.0, 4.0)
-		draw_string(f, Vector2(rb.position.x + 14.0, rb.position.y + 16.0), "Bolsillo", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, MenuPestanas.TINTA)
-		draw_string(f, Vector2(rb.position.x + 74.0, rb.position.y + 16.0), "Q usa · R cambia", HORIZONTAL_ALIGNMENT_LEFT, rb.size.x - 84.0, 12, MenuPestanas.TINTA_SUAVE)
-		# Zurrón
-		var rz := Rect2(Vector2(0.0, MenuPestanas.ZURRON_Y), Vector2(menu._rejilla.size.x + 12.0, MenuPestanas.CORDEL_Y - MenuPestanas.ZURRON_Y - 8.0)) if menu != null \
-			else Rect2(Vector2(0.0, MenuPestanas.ZURRON_Y), Vector2(size.x, 190.0))
-		BolsaUI._caja(Color(BolsaUI.PERGAMINO_CLARO, 0.7), Color(BolsaUI.LINEA, 0.8), 1, 10).draw(get_canvas_item(), rz)
-		var rotulo: String = "Zurrón"
-		var ancho_r: float = f.get_string_size(rotulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		draw_rect(Rect2(Vector2(rz.end.x - ancho_r - 22.0, rz.position.y - 7.0), Vector2(ancho_r + 12.0, 14.0)), BolsaUI.PERGAMINO, true)
-		draw_string(f, Vector2(rz.end.x - ancho_r - 16.0, rz.position.y + 4.0), rotulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MenuPestanas.TINTA_SUAVE)
+		draw_texture_rect_region(Rect2(-32,-76,418,399),Morral.ATLAS,Morral.BOLSILLO)
+		draw_line(Vector2(2,-4),Vector2(350,-4),BolsaUI.COSTURA,1)
+		draw_string(f,Vector2(13,15),"Bolsillo",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Morral.LUZ)
+		draw_string(f,Vector2(94,15),"Q usa · R cambia",HORIZONTAL_ALIGNMENT_LEFT,-1,12,BolsaUI.COSTURA)
+		BolsaUI._caja(Color("62371cd9"),Color("b67b39"),1,7).draw(get_canvas_item(),Rect2(0,39,249,28))
+		draw_line(Vector2(4,82),Vector2(348,82),BolsaUI.COSTURA,1)
 		# Cordel
 		var y0: float = MenuPestanas.CORDEL_Y
-		draw_string(f, Vector2(2.0, y0 + 20.0), "Objetos clave", HORIZONTAL_ALIGNMENT_LEFT, 104.0, 13, MenuPestanas.TINTA)
+		draw_string(f, Vector2(2.0, y0 + 20.0), "Objetos clave", HORIZONTAL_ALIGNMENT_LEFT, 104.0, 13, Morral.LUZ)
 		var x0: float = 100.0
 		var x1: float = size.x - 4.0
 		var cuerda := PackedVector2Array()
 		for k in range(17):
 			var t: float = float(k) / 16.0
 			cuerda.append(Vector2(lerpf(x0, x1, t), y0 + 3.0 + 5.0 * sin(t * PI)))
-		draw_polyline(cuerda, BolsaUI.CUERO, 2.0, true)
+		draw_polyline(cuerda, BolsaUI.COSTURA, 2.0, true)
 		if menu == null:
 			return
 		for h in menu._nudos:
@@ -1557,7 +1490,7 @@ class FondoBolsa extends Control:
 			var t2: float = clampf((cx - x0) / (x1 - x0), 0.0, 1.0)
 			var yc: float = y0 + 3.0 + 5.0 * sin(t2 * PI)
 			draw_line(Vector2(cx, yc), Vector2(cx, MenuPestanas.pos_en_pagina(hn).y), BolsaUI.CUERO, 1.5, true)
-			draw_circle(Vector2(cx, yc), 2.6, BolsaUI.CUERO_SOMBRA)
+			draw_circle(Vector2(cx, yc), 3, Morral.ORO, false, 1.6, true)
 		# Una hebilla dorada encima de cada hueco del bolsillo.
 		for h in menu._hebillas:
 			var hb: Control = h
@@ -1574,23 +1507,14 @@ class Fondo extends Control:
 	var _tex_libro: Texture2D = null
 
 	func _draw() -> void:
-		var r := Rect2(Vector2.ZERO, size)
-		if menu != null and menu.es_libro():
-			_dibujar_libro()
-		else:
-			BolsaUI._caja(BolsaUI.CUERO, BolsaUI.CUERO_SOMBRA, 3, 24).draw(get_canvas_item(), r)
-			BolsaUI._caja(BolsaUI.PERGAMINO, BolsaUI.LINEA, 2, 14).draw(get_canvas_item(), r.grow(-20.0))
-			BolsaUI.discontinuo(self, BolsaUI.camino(r.grow(-8.0), 18.0), BolsaUI.COSTURA, 2.0, 7.0, 5.0)
-		if menu == null:
+		if menu == null or not menu.es_libro():
 			return
+		_dibujar_libro()
 		var f: Font = TemaInterfaz.fuente()
 		var p: Dictionary = MenuPestanas.PESTANAS[menu.pestana]
 		draw_string(f, Vector2(48.0, 62.0), String(p["nombre"]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 96.0, 30, MenuPestanas.TINTA)
 		draw_string(f, Vector2(50.0, 80.0), String(p["sub"]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 96.0, 14, MenuPestanas.TINTA_SUAVE)
-		if not menu.es_libro():
-			draw_string(f, Vector2(0.0, size.y - 34.0), menu.pista(), HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, MenuPestanas.TINTA_SUAVE)
-			return
-		# 2/12 (tanda 3): en el libro, las teclas van al pie de la página derecha (sin cruzar el lomo), en las líneas que hagan falta.
+				# 2/12 (tanda 3): en el libro, las teclas van al pie de la página derecha (sin cruzar el lomo), en las líneas que hagan falta.
 		var x0: float = MenuPestanas.CUERPO_POS.x + MenuPestanas.LOMO_DER
 		var ancho: float = MenuPestanas.CUERPO_TAM.x - MenuPestanas.LOMO_DER
 		var lineas: PackedStringArray = [""]
@@ -1754,7 +1678,7 @@ class Detalle extends Control:
 		_pista.position.y = size.y - 26.0 - 18.0 * float(partes.size() - 1) if not partes.is_empty() else size.y - 26.0
 
 	func _draw() -> void:
-		BolsaUI._caja(BolsaUI.PERGAMINO_CLARO, BolsaUI.LINEA, 2, 12).draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
+		draw_texture_rect_region(Rect2(-8,-43,382,399),Morral.ATLAS,Morral.FICHA)
 		if _icono != null and _icono.visible:
 			draw_line(Vector2(24.0, _y_linea), Vector2(size.x - 24.0, _y_linea), Color(BolsaUI.LINEA, 0.55), 1.5)
 
@@ -1851,8 +1775,8 @@ class SaviaMenu extends Control:
 				if i < llenas:
 					draw_polyline(poli + PackedVector2Array([poli[0]]), SAVIA.darkened(0.45), 1.2, true)
 				else:
-					draw_polyline(poli + PackedVector2Array([poli[0]]), Color(MenuPestanas.TINTA, 0.45), 1.0, true)
-		draw_polyline(pts, Color(MenuPestanas.TINTA, 0.8), 1.6, true)
+					draw_polyline(poli + PackedVector2Array([poli[0]]), Color(Morral.LUZ, 0.45), 1.0, true)
+		draw_polyline(pts, Color(Morral.LUZ, 0.8), 1.6, true)
 		if completa():
 			Objetos.gota_detalle(self, c, r, true)
 		else:
@@ -1863,8 +1787,8 @@ class SaviaMenu extends Control:
 			draw_colored_polygon(gota, Color(1.0, 0.95, 0.75, 0.5 * pop))
 		var f: Font = TemaInterfaz.fuente()
 		var x: float = c.x + r + 12.0
-		draw_string(f, Vector2(x, 28.0), texto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 17, MenuPestanas.TINTA)
-		draw_string(f, Vector2(x, 47.0), subtexto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 13, MenuPestanas.TINTA_SUAVE)
+		draw_string(f, Vector2(x, 28.0), texto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 17, Morral.LUZ)
+		draw_string(f, Vector2(x, 47.0), subtexto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 13, BolsaUI.COSTURA)
 
 
 ## EL TINTERO DE ESCRIBA EN EL INVENTARIO (24/11, lámina de Pablo «Tres cofres · Tres fragmentos · Una mejora de tinta»). La pareja de `SaviaMenu`: el
@@ -1950,7 +1874,7 @@ class TinteroMenu extends Control:
 				var poli: PackedVector2Array = _sector(c, r, float(cortes[i][0]), float(cortes[i][1]))
 				var col: Color = Objetos.PIEDRA_TINTERO if i < llenos else HUECO
 				draw_colored_polygon(poli, col)
-				draw_polyline(poli + PackedVector2Array([poli[0]]), Objetos.PIEDRA_TINTERO.darkened(0.45) if i < llenos else Color(MenuPestanas.TINTA, 0.45), 1.2 if i < llenos else 1.0, true)
+				draw_polyline(poli + PackedVector2Array([poli[0]]), Objetos.PIEDRA_TINTERO.darkened(0.45) if i < llenos else Color(Morral.LUZ, 0.45), 1.2 if i < llenos else 1.0, true)
 			# Cada fragmento que llevas trae su tramo de veta (una rama hacia el centro de su sector); el hueco, sin veta.
 			for i in range(llenos):
 				var am: float = (float(cortes[i][0]) + float(cortes[i][1])) * 0.5
@@ -1959,13 +1883,13 @@ class TinteroMenu extends Control:
 				draw_line(c + dir * r * 0.12, c + dir * r * 0.62, TINTA, g, true)
 				draw_line(c + dir * r * 0.4, c + dir.rotated(0.5) * r * 0.72, TINTA, g * 0.7, true)
 				draw_line(c + dir * r * 0.4, c + dir.rotated(-0.5) * r * 0.72, TINTA, g * 0.7, true)
-		draw_arc(c, r, 0.0, TAU, 32, Color(MenuPestanas.TINTA, 0.8), 1.6, true)
+		draw_arc(c, r, 0.0, TAU, 32, Color(Morral.LUZ, 0.8), 1.6, true)
 		if pop > 0.0:
 			draw_circle(c, r, Color(0.8, 0.9, 1.0, 0.5 * pop))
 		var f: Font = TemaInterfaz.fuente()
 		var x: float = c.x + r + 12.0
-		draw_string(f, Vector2(x, 28.0), texto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 17, MenuPestanas.TINTA)
-		draw_string(f, Vector2(x, 47.0), subtexto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 13, MenuPestanas.TINTA_SUAVE)
+		draw_string(f, Vector2(x, 28.0), texto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 17, Morral.LUZ)
+		draw_string(f, Vector2(x, 47.0), subtexto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 13, BolsaUI.COSTURA)
 
 
 ## El icono del objeto en grande: placa de pergamino, el MISMO dibujo que en su hueco (`BolsaUI.dibujar_objeto`) y el marco de su calidad (y el brillo de épico y legendario).
@@ -1985,13 +1909,6 @@ class IconoGrande extends Control:
 		if id == "":
 			return
 		var r := Rect2(Vector2.ZERO, size)
-		var placa := StyleBoxFlat.new()
-		placa.bg_color = BolsaUI.PERGAMINO_SOMBRA
-		placa.border_color = BolsaUI.LINEA
-		placa.set_border_width_all(2)
-		placa.set_corner_radius_all(int(MarcoCalidad.RADIO_PX) + 2)
-		placa.anti_aliasing = true
-		placa.draw(get_canvas_item(), r.grow(-MarcoCalidad.INSET))
 		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0.0, -2.0), size.x)
 		MarcoCalidad.dibujar(self, r, calidad)
 
@@ -2026,7 +1943,7 @@ class Chips extends Control:
 		for i in rs.size():
 			var rr: Rect2 = rs[i]["rect"]
 			var on: bool = i == menu.filtro
-			BolsaUI._caja(MenuPestanas.TINTA if on else BolsaUI.PERGAMINO_CLARO, MenuPestanas.TINTA if on else BolsaUI.LINEA, 1, 12).draw(get_canvas_item(), rr)
+			BolsaUI._caja(Color("8b4e14") if on else Color("f5d69f"), Morral.ORO, 1, 5).draw(get_canvas_item(), rr)
 			draw_string(f, Vector2(rr.position.x, rr.position.y + 17.0), String(rs[i]["texto"]), HORIZONTAL_ALIGNMENT_CENTER, rr.size.x, 13,
 				BolsaUI.PERGAMINO_CLARO if on else MenuPestanas.TINTA)
 

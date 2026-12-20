@@ -1256,7 +1256,7 @@ static func pisable(c: Vector2i, nivel: int, sube: bool, max_nivel: int, nada: b
 
 
 ## ¿Se ven dos puntos? Las casillas sólidas del mapa y las torres de tierra cortan la vista.
-static func linea_libre(a: Vector3, b: Vector3) -> bool:
+static func linea_libre(a: Vector3, b: Vector3, transparentes: Dictionary = {}) -> bool:
 	var d: Vector3 = b - a
 	d.y = 0.0
 	var largo: float = d.length()
@@ -1273,7 +1273,7 @@ static func linea_libre(a: Vector3, b: Vector3) -> bool:
 		var c: Vector2i = celda_de(a + u * rec)
 		if c != previa:
 			var l: String = letra_de(c)
-			if not en_mapa(c) or (l != "~" and bloqueada(c)) or altura_en(c) > nivel_vista or cubre_hielo(c):
+			if not en_mapa(c) or (l != "~" and bloqueada(c) and not transparentes.has(c)) or altura_en(c) > nivel_vista or cubre_hielo(c):
 				return false
 			previa = c
 		rec += paso

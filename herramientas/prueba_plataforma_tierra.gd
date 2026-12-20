@@ -53,7 +53,7 @@ func _escenario() -> void:
 	lanzador.cooldown_left[0] = 0.0
 	# 7/12/2026: el ESCALÓN pisable es ahora suelo + tierra (sobre suelo firme). Con posición (que esta escena «demo» no deja poner en el libro: se construye el hechizo), sobre el agua se rechaza.
 	var h_pos: Hechizo = Hechizo.construir(datos["rune"], {"suelo": 1, "posicion": 1})
-	_ok("suelo + tierra + posición sobre el agua se rechaza antes del cobro", GlifoSuelo.rechazo(lanzador, h_pos, Terreno3D.centro_de(agua), dir) == "la tierra no cuaja sobre el agua", GlifoSuelo.rechazo(lanzador, h_pos, Terreno3D.centro_de(agua), dir))
+	_ok("suelo + tierra + posición sobre el agua se rechaza antes del cobro", GlifoSuelo.rechazo(lanzador, h_pos, Terreno3D.centro_de(agua), dir) == TierraHundida.AVISO, GlifoSuelo.rechazo(lanzador, h_pos, Terreno3D.centro_de(agua), dir))
 	lanzador.cooldown_left[0] = 0.0
 	lanzador.select_page(0)
 	lanzador.clear_sequence()

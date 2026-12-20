@@ -1,0 +1,39 @@
+#############
+######R######
+#####.R.#####
+####..R..####
+###...R...###
+###...RR..###
+###....R..###
+###....R..###
+###...RR..###
+###...R...###
+###..RR...###
+###..R....###
+###..RR...###
+####..R..####
+######S######
+#############
+; ======================================================================================================================================
+;  LA SUBIDA A MONTE SUMICIO (19/12/2026, Pablo: «enlaza el bosque 02 de forma natural con monte sumicio. Crea un camino hacia monte sumicio que enlace
+;  naturalmente con el otro nivel»). Plantilla: herramientas/generador_mapas/catalogo/b2_subida_sumicio.txt. Escrito a mano (no lo escribe montar_lugares_bosque.py).
+;  Va DETRÁS del portón de leño, como lugar del nodo `salida` de la receta del prototipo del Bosque 02: la senda de losas sigue subiendo hacia el norte entre peñas
+;  y helechos, con el cartel de Monte Sumicio abajo y dos postes arriba, y la salida está en la boca de arriba (se pisa; rótulo «Monte Sumicio»). En Monte Sumicio
+;  se llega al pie de su camino de tierra mirando al norte, y bajándolo se vuelve aquí (llegada_sumicio, mirando al sur). La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,1..9,13 bosque mezcla=0.5 nombre=lugar_subida_sumicio rotulo=La_subida_a_Monte_Sumicio botin=bosque
+; pieza cartel_sumicio decorado 3 12 modelo=cartel escala=3.6 giro=-20 dz=0.1
+; pieza poste_o decorado 5 2 modelo=lost_totem_a dx=0.3 escala=0.6 giro=90
+; pieza poste_e decorado 7 2 modelo=lost_totem_a dx=-0.3 escala=0.6 giro=90
+; pieza pena_a decorado 3 4 modelo=roca_est_musgo_0 escala=1.3 giro=40
+; pieza pena_b decorado 9 6 modelo=roca_est_musgo_0 escala=1.4 giro=-30
+; pieza pena_c decorado 3 9 modelo=roca_est_musgo_0 escala=1.2 giro=120
+; pieza pena_d decorado 9 11 modelo=roca_est_musgo_0 escala=1.1 giro=200
+; pieza pena_e decorado 8 3 modelo=roca_est_musgo_0 escala=0.8 giro=75
+; pieza helecho_a decorado 4 6 modelo=lost_fern_a escala=1.8
+; pieza helecho_b decorado 8 9 modelo=lost_fern_a escala=1.8
+; pieza helecho_c decorado 4 3 modelo=lost_fern_a dx=0.2 escala=1.6
+; pieza helecho_d decorado 8 13 modelo=lost_fern_a escala=1.6
+; pieza flor_a decorado 5 8 modelo=lost_violetflowercluster escala=4
+; pieza flor_b decorado 9 4 modelo=lost_violetflowercluster escala=4
+; pieza flor_c decorado 4 10 modelo=lost_violetflowercluster dx=0.3 escala=4

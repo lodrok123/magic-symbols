@@ -91,6 +91,10 @@ const SINONIMOS: Dictionary = {
 	# UAL 2 (25/11; ClipsFamilia.FUENTE_CLIPS_UAL2): abrir un cofre pequeño (Cofre3D) y romper con la mano algo que se saca (aún sin objeto que lo pida).
 	"abrir_cofre_pequeno": ["ual_abrircofrepequeno"],
 	"romper_objeto": ["ual_romper"],
+	# 18/12/2026: el salto de UAL (ClipsFamilia.FUENTE_CLIPS_UAL): despegue (una vez), en el aire (bucle) y aterrizaje (una vez). Los pide Jugador3D._animar_salto.
+	"salto_inicio": ["ual_saltoinicio"],
+	"salto_aire": ["ual_saltoaire"],
+	"salto_caer": ["ual_saltocae"],
 }
 
 ## Segundo del clip (a velocidad 1) en que ocurre lo que el Juego sincroniza con él: en `abrir_cofre`, las manos llegan abajo, a la tapa (el clip recortado empieza 0,8 s después
@@ -355,7 +359,7 @@ const IDS_JUGADORA: Array = ["woodland_wanderer", "chibi_elf", "chibi_test", "ju
 ## el uniforme de Monte Sumicio (`piernas`, `capa`, `capucha`; 11/11) y el atuendo del lobo se compran a la librera y se ponen desde el Vestuario del menú.
 const ROPA_POR_DEFECTO: Dictionary = {
 	"jugadora_base": ["tunica", "capa_verde", "capucha_verde"],
-	"jugadora_intermedia": ["tunica_campana_int", "capelina_campana_int"],      # 3/12: el atuendo de viaje de la jugadora nueva (túnica de campana y capelina)
+	"jugadora_intermedia": ["aventurera_int"],
 }
 ## Ropa FIJA (3/12): prendas que el personaje lleva SIEMPRE debajo de todo y que no cuentan como ropa puesta: ni se quitan (`quitar_ropa`), ni salen en
 ## `ropa_puesta` (no se guardan en la partida ni las toca el Vestuario). La jugadora nueva es un cuerpo descalzo en ropa interior: su camisa, pantalón y botas.
@@ -430,6 +434,12 @@ func cargar(p_id: String) -> bool:
 	for rol in (RAIZ_ANULADA.get(id, []) as Array):
 		_anular_raiz(String(rol))
 	_crear_proporcion()
+	if id == "jugadora_intermedia":
+		var sk_pelo := _esqueleto()
+		var pelo := preload("res://jugador/pelo_suelto_3d.gd").new()
+		pelo.name = "PeloSuelto"
+		sk_pelo.add_child(pelo)
+		pelo.preparar(sk_pelo, casteo_libro_activo)
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
 	for prenda in (ROPA_FIJA.get(id, []) as Array):
@@ -525,7 +535,12 @@ func poner_ropa(prenda_id: String) -> bool:
 	# 3/12: cada prenda está encajada para UN cuerpo (ropa.json «cuerpo»; sin él, jugadora_base). La del otro cuerpo no se pone: saldría deformada o invisible.
 	if (String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) == "jugadora_intermedia") != (glb_de(id) == "jugadora_intermedia"):
 		return false
-	return Ropa3D.poner(_modelo, prenda_id, _preparar_materiales) != null
+	var puesta := Ropa3D.poner(_modelo, prenda_id, _preparar_materiales) != null
+	if puesta and prenda_id in ["aventurera_int", "teja_int", "tunica_campana_int", "chaleco_rojo_int"]:
+		_ajustar_resguardo(true)
+	if puesta:
+		_actualizar_pelo_suelto()
+	return puesta
 
 
 ## Pone la ropa de serie del personaje (ROPA_POR_DEFECTO). La usa `cargar` y, al leer una partida, quien se quede sin nada puesto (3/12: una partida guardada
@@ -540,6 +555,19 @@ func quitar_ropa(prenda_id: String) -> void:
 		return
 	if _modelo != null:
 		Ropa3D.quitar(_modelo, prenda_id)
+		if prenda_id in ["aventurera_int", "teja_int", "tunica_campana_int", "chaleco_rojo_int"]:
+			_ajustar_resguardo(false)
+		_actualizar_pelo_suelto()
+
+
+func _actualizar_pelo_suelto() -> void:
+	if id != "jugadora_intermedia":
+		return
+	var sk := _esqueleto()
+	var pelo := sk.get_node_or_null("PeloSuelto") if sk != null else null
+	if pelo != null:
+		var prendas := ropa_puesta()
+		pelo.call("activar", prendas.has("aventurera_int") or prendas.has("teja_int"))
 
 
 ## Ids de las prendas que lleva puestas.
@@ -593,6 +621,38 @@ func reequipar() -> void:
 			p.get_parent().free()
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
+	if id == "jugadora_intermedia":
+		_ajustar_resguardo(true)
+
+
+## En la manga corta se ve el tubo entero. Sus aros en el GLB están inclinados respecto de Y.
+## Alinear su eje y el frente de la piedra con el antebrazo sin cambiar la pose de guardia.
+func _ajustar_resguardo(vestida: bool) -> void:
+	var br := pieza_equipo(Equipo3D.BRAZAL_ID)
+	if br == null:
+		return
+	if not br.has_meta("encaje_original"):
+		br.set_meta("encaje_original", br.transform)
+	var original: Transform3D = br.get_meta("encaje_original")
+	if not vestida:
+		br.transform = original
+		return
+	var eje := Vector3(-0.156, 0.648, -0.745).normalized()
+	var lateral := eje.cross(Vector3(0.009, 0.021, 0.024)).normalized()
+	var tubo := Basis(lateral, eje, lateral.cross(eje))
+	var brazo := Vector3(-0.10, 1.0, 0.0).normalized()
+	var costado := brazo.cross(Vector3(-1, 0, 0.42)).normalized()
+	var destino := Basis(brazo, deg_to_rad(55.0)) * Basis(costado, brazo, costado.cross(brazo))
+	var escala := original.basis.get_scale().y
+	# El cuero abraza la manga sin alargar la pieza ni desplazar los engarces.
+	var prendas := ropa_puesta()
+	var radio := 1.19
+	if prendas.has("tunica_campana_int"):
+		radio = 1.86
+	elif prendas.has("chaleco_rojo_int"):
+		radio = 1.48
+	var forma := Basis.from_scale(Vector3(radio,1.19,radio)*escala)
+	br.transform = Transform3D(destino * forma * tubo.transposed(), Vector3(-0.014, 0.091, 0.0) * escala)
 
 
 ## Cambia el grimorio de la elfa (1 botánico, 2 rúnico, 3 legendario) y la vuelve a equipar.
@@ -798,6 +858,17 @@ func _preparar_materiales(modelo: Node3D) -> void:
 				# (Combate3D le escribe el tinte; sincronizar_juguete() lo pasa al shader). Las de alfa (pelo, hojas) conservan su StandardMaterial3D.
 				if material_juguete and copia.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and copia.cull_mode != BaseMaterial3D.CULL_FRONT:
 					var sm: ShaderMaterial = MaterialPersonaje3D.juguete(copia)
+					# Las zonas de recorte de capuchas incluyen triángulos del cuello y las orejas.
+					var zona: String = mi.mesh.surface_get_name(s)
+					var cabeza: bool = zona == "piel" or zona.begins_with("pelo_fuera_")
+					if glb_de(id) == "jugadora_intermedia" and (cabeza or zona in ["piel_cuerpo", "brazo_resguardo"]):
+						sm.set_shader_parameter("piel_suave", true)
+						sm.set_shader_parameter("rostro_elfa", cabeza)
+						sm.set_shader_parameter("matcap_intensidad", 0.055)
+						sm.set_shader_parameter("brillo_luz", 0.66)
+					elif mi.mesh.surface_get_name(s) in ["oliva_canesu", "cuello_lino", "broche_jade", "vivo_oro", "teja_cruzada", "panuelo", "lino_marfil", "bandolera"]:
+						sm.set_shader_parameter("tela_canesu", true)
+						sm.set_shader_parameter("matcap_intensidad", 0.10)
 					sm.next_pass = copia.next_pass
 					_juguete.append([copia, sm, [copia.albedo_color, copia.emission_enabled, copia.emission, copia.emission_energy_multiplier, copia.shading_mode]])
 					mi.set_surface_override_material(s, sm)
@@ -2797,7 +2868,7 @@ const MEZCLA_CLIPS: float = 0.15
 ## Velocidad propia de algunos roles (1 = original), además de la que pida quien llama. 10/10 (Pablo): la voltereta al DOBLE de velocidad.
 ## El clip se reproduce entero, solo que en la mitad de tiempo; `duracion(rol)` ya devuelve lo que dura de verdad (el Juego la usa para
 ## el tiempo y la distancia de la voltereta).
-const VEL_CLIP: Dictionary = {"roll": 2.0}
+const VEL_CLIP: Dictionary = {"roll": 2.0, "salto_inicio": 1.5, "salto_caer": 1.6}   # 18/12: el salto dura ~0,76 s en el aire (VEL_SALTO 8,4, GRAVEDAD 22): despegue y aterrizaje más vivos
 
 
 ## 5/12: `desde` = fracción (0..1) del clip por la que EMPIEZA a reproducirse (0 = desde el principio). Lo usa el arquero (`Combate3D.ARQUERO_CLIP_INICIO`) para saltarse el alzar el arco.
@@ -2917,12 +2988,13 @@ func duracion(nombre: String) -> float:
 ## 15/12/2026 (Pablo: «la voltereta es muy rápida, parece a cámara rápida»): el clip de Mixamo (Stand_To_Roll, 2,37 s) trae 0,5 s de pie antes de
 ## agacharse y otros 0,5 s ya levantada; meterlo entero en los 0,5 s de la voltereta (DUR_VOLTERETA, decisión del 6/12) lo ponía a ×4,7. Se reproduce
 ## solo el tramo que rueda (de agacharse a levantarse, 1,25 s): la voltereta dura lo mismo y el gesto va a ×2,5. Segundos del clip: (desde, hasta).
-const RECORTE_CLIP: Dictionary = {"mixamo_voltereta": Vector2(0.55, 1.80)}
+const RECORTE_CLIP: Dictionary = {"mixamo_voltereta": Vector2(0.55, 1.80),
+	"ual_saltocae": Vector2(0.0, 0.8)}      # 18/12: el aterrizaje de UAL ya está de pie a los 0,8 s (cadera 0,9); el resto es quieta
 
 
 ## El tramo del clip que se reproduce para ese rol (Vector2.ZERO = entero).
 func _recorte(nombre: String, clip: String) -> Vector2:
-	if nombre != "roll" or _ap == null or not RECORTE_CLIP.has(clip.to_lower()):
+	if (nombre != "roll" and nombre != "salto_caer") or _ap == null or not RECORTE_CLIP.has(clip.to_lower()):
 		return Vector2.ZERO
 	var r: Vector2 = RECORTE_CLIP[clip.to_lower()]
 	return Vector2(r.x, minf(r.y, _ap.get_animation(clip).length))

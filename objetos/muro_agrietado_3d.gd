@@ -215,6 +215,33 @@ var puente: Lava3D = null               ## columna-PUENTE (C3): la lava sobre la
 var largo_puente: float = 0.0           ## columna-PUENTE: casillas que alcanza al caer (se estira mientras se tumba para llegar a la otra orilla)
 var flag: String = ""                   ## columna: se acuerda de que cayó (la pone al caer; con ella ya puesta nace caída y, si es puente, ya tendida)
 var cubiertas: Array[Vector2i] = []     ## columna-PUENTE: las casillas de lava que cubrió (las pruebas)
+## 19/12/2026 · COLUMNA SOBRE LA SIMA (tanda tierra_identidad, lámina 4 «La columna que cae de puente», aceptada por Pablo; F3 del montaje). `sima=si` en el mapa (`como_puente_sima`):
+## la tumba un golpe de TIERRA (la flecha de tierra) o el PULSO (raído). Cae hacia `cae` y, si delante hay una zanja de sima de una casilla, queda tendida encima PARA SIEMPRE: la casilla se
+## pisa a la cota de su lomo (`Terreno3D.plataformas_tierra`, como la roca que rellena la sima). Si cae sobre AGUA, no hace puente: se hunde (la regla de la tierra; `TierraHundida`).
+## El modelo NO se estira (assets sin deformar): la columna es algo mayor en todo (escala uniforme `ESCALA_SIMA`) para llegar de orilla a orilla de una casilla.
+var sobre_sima: bool = false
+var hundida: bool = false               ## columna de la sima que cayó al agua y se hundió (las pruebas)
+const ESCALA_SIMA: float = 1.4          ## escala uniforme del modelo en la columna de la sima: 2,5 × 1,4 = 3,5 u tumbada, de su casilla al borde lejano de la zanja (3,45)
+const LOMO_SIMA: float = 0.2            ## u sobre la orilla a la que se pisa el lomo de la columna tendida (un escalón que se anda)
+
+
+## 19/12/2026 (lámina 4): columna que se tumba sobre una sima de una casilla (o se hunde en el agua). Con `p_flag` se acuerda de que cayó. Se llama antes de añadirlo al árbol.
+func como_puente_sima(p_flag: String = "") -> void:
+	sobre_sima = true
+	largo_puente = 1.0
+	flag = p_flag
+
+
+## La casilla sobre la que se tumba (la de delante, hacia `cae`).
+func casilla_de_caida() -> Vector2i:
+	var d: Vector3 = DIRS_CAIDA[cae]
+	return celda + Vector2i(int(d.x), int(d.z))
+
+
+## ¿Cae al agua? (entonces se hunde en vez de hacer puente)
+func cae_al_agua() -> bool:
+	var c: Vector2i = casilla_de_caida()
+	return Terreno3D.en_mapa(c) and Terreno3D.es_agua(c) and not Terreno3D.plataformas_tierra.has(c)
 var termica: bool = false               ## ROCA TÉRMICA (F14, 20/11): los golpes y las explosiones no la rompen; el fuego la pone al rojo `calor_dura` s y el agua mientras sigue caliente la parte
 var calor_dura: float = CALOR_DEFECTO   ## termica: s que se queda al rojo tras un hechizo de fuego (el siguiente fuego los renueva)
 var calor_s: float = 0.0                ## termica: s que le quedan al rojo
@@ -348,6 +375,8 @@ func _ready() -> void:
 	forma.position = Vector3(0.0, ALTO * 0.5, 0.0)
 	add_child(forma)
 	if _poner_modelo():
+		if sobre_sima and _cuerpo != null:
+			_cuerpo.scale = Vector3.ONE * ESCALA_SIMA        # 19/12: escala UNIFORME (no se estira): llega de orilla a orilla de una zanja
 		if modelo_id == "roca_est_1" and flag_dano != "":
 			recibidos=int(Flags.i().valor(flag_dano,0))
 			if recibidos >= golpes:
@@ -419,7 +448,7 @@ func _poner_disolver(v: float) -> void:
 
 ## 28/10 · A2 (previsión): qué le haría este hechizo AHORA, sin tocarlo: «rompe» (el golpe que falta), «agrieta» (otro golpe de tierra, pero aún no cae) o «» (no le toca). `on_spell_hit` aplica esto.
 func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
-	if termica or por_pulso or rune_data == null or roto_ya or not Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data)):
+	if termica or (por_pulso and not sobre_sima) or rune_data == null or roto_ya or not Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data)):
 		return ""
 	return "rompe" if recibidos + 1 >= golpes else "agrieta"
 
@@ -441,7 +470,7 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
 	if termica:
 		return rune_data != null and not roto_ya and _reaccion_termica(rune_data, hechizo) != ""
-	return not por_pulso and rune_data != null and not roto_ya and Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data))
+	return (not por_pulso or sobre_sima) and rune_data != null and not roto_ya and Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data))
 
 
 ## Contrato con el pulso (solo la columna): cada frente que la toca la agrieta más; al `golpes`-ésimo cae. Devuelve true si la hizo caer.
@@ -522,8 +551,10 @@ func _caer() -> void:
 	var tw: Tween = create_tween()
 	tw.tween_method(func(a: float) -> void: _cuerpo.basis = Basis(eje, a) * base * Basis.from_scale(Vector3(1.0, lerpf(1.0, k, a / (PI * 0.5)), 1.0)), 0.0, PI * 0.5, T_CAER).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(_aterrizar)
-	if puente != null:
+	if puente != null or (sobre_sima and not cae_al_agua()):
 		return                              # la columna-puente se queda tendida: no se deshace
+	if sobre_sima:
+		return                              # la de la sima que cae al agua se hunde (`_hundir_en_agua`, desde `_aterrizar`)
 	tw.tween_interval(ESPERA_DESHACER)
 	if _capa != null:
 		tw.tween_callback(func() -> void:
@@ -543,13 +574,47 @@ func _aterrizar() -> void:
 		_tender()
 		var tw: Tween = create_tween()
 		tw.tween_property(_cuerpo, "position:y", _cuerpo.position.y - HUNDIR_PUENTE, 0.25)      # se hunde en la roca: el viga queda a ras, no un muro por el que se atraviesa
+	elif sobre_sima:
+		if cae_al_agua():
+			_hundir_en_agua()
+		else:
+			_tender_sima()
+
+
+## 19/12 (lámina 4): tendida sobre la sima, la casilla de la zanja se pisa para siempre a la cota del lomo. Solo si de verdad es sima (sobre suelo firme se queda tumbada, sin más).
+func _tender_sima() -> void:
+	cubiertas.clear()
+	var c: Vector2i = casilla_de_caida()
+	if Terreno3D.en_mapa(c) and Terreno3D.es_vacio(c) and not Terreno3D.plataformas_tierra.has(c):
+		Terreno3D.plataformas_tierra[c] = Terreno3D.y_pies(celda) + LOMO_SIMA
+		cubiertas.append(c)
+		PlayLog.event("columna_puente_sima", {"celda": [c.x, c.y]})
+
+
+## 19/12 (lámina 4): sobre el agua la columna no hace puente: se hunde y desaparece, con el aviso de la tierra.
+func _hundir_en_agua() -> void:
+	hundida = true
+	var c: Vector2i = casilla_de_caida()
+	TierraHundida.hundir(_lanzador(), c, Terreno3D.casilla * 0.9, "roca")
+	var tw: Tween = create_tween()
+	tw.tween_property(_cuerpo, "position:y", _cuerpo.position.y - 2.2, 1.0).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void: _cuerpo.visible = false)
+
+
+func _lanzador() -> Lanzador3D:
+	if not is_inside_tree():
+		return null
+	for n in get_tree().get_nodes_in_group("player"):      # el Lanzador3D está en «player» (para el sonido del libro)
+		if n is Lanzador3D:
+			return n as Lanzador3D
+	return null
 
 
 ## Factor en que se estira la columna-puente a lo largo de su eje para llegar de su casilla a la orilla de enfrente (1 si no es puente): hasta el borde lejano de la última casilla
 ## de lava más `SOLAPE_ORILLA` u sobre la orilla.
 func _estirado() -> float:
 	if puente == null:
-		return 1.0
+		return 1.0                          # (la columna de la sima no se estira: va a escala uniforme, `ESCALA_SIMA`)
 	return ((largo_puente + 0.5) * Terreno3D.casilla + SOLAPE_ORILLA) / ALTO_COLUMNA
 
 
@@ -573,6 +638,14 @@ func _nacer_caida() -> void:
 	remove_from_group("explosionable")
 	remove_from_group(Pulso3D.GRUPO_PULSABLE)
 	Terreno3D.liberar_celda(celda)
+	if sobre_sima:
+		if cae_al_agua():
+			_cuerpo.visible = false
+			return
+		_poner_grietas(1.0)
+		_cuerpo.basis = Basis(Vector3.UP.cross(DIRS_CAIDA[cae]), PI * 0.5) * _cuerpo.basis
+		_tender_sima()
+		return
 	if puente == null:
 		_cuerpo.visible = false
 		return

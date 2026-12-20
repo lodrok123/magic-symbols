@@ -12,6 +12,8 @@ Un juego de puzles y aventura en 3D, con una elfa chibi maga, donde dibujas sell
 
 *Magicka* (combinar elementos), *Witch Hat Atelier* (que dibujar importe), *Echoes of Wisdom* (el hechizo deja algo en el mundo que se usa), *Link's Awakening* (estética chibi y pastel), *Wizard of Legend* (gamefeel: anticipación, impacto, hitstop, residuo), *Kena* (efectos con silueta y color con intención), *Noita* (el elemento cambia el estado del suelo y se propaga). Los cuatro pilares de VFX son Echoes of Wisdom, Wizard of Legend, Kena y Noita (`docs/PLAN_VFX_ELEMENTOS.md` §0).
 
+La [dirección artística de Terrafina y Bosque 01](conceptos/entornos_c/README.md) toma la versión C como referencia. Las losas guían hacia los mecanismos de la cueva y se pierden bajo las raíces al salir al bosque. Los muros conservan una base visible y los huecos de tiro se distinguen de los pasos transitables.
+
 ## Pilares de diseño
 
 1. **Datos, no código.** Un elemento, un glifo o un nivel es una fila de datos; las reglas se leen de tablas.

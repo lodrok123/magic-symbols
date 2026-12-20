@@ -1,5 +1,23 @@
 extends Node
 
+const Decoracion = preload("res://escenas/ambiente_interiores.gd")
+var _exterior_oculto:Array[Node3D]=[]
+
+func _aislar_interior() -> void:
+	var mundo:=get_parent()
+	for n in mundo.find_children("*","DirectionalLight3D",true,false)+[mundo.get_node_or_null("AspectoSumicio")]:
+		if is_instance_valid(n) and n.visible:
+			_exterior_oculto.append(n)
+			n.hide()
+	_ambiente_exterior(false)
+
+func _restaurar_exterior() -> void:
+	for n in _exterior_oculto:
+		if is_instance_valid(n):
+			n.show()
+	_exterior_oculto.clear()
+	_ambiente_exterior(true)
+
 const Maqueta = preload("res://escenas/monte_sumicio_maqueta.gd")
 const Interior = preload("res://escenas/interior_palloza.gd")
 const Mundo = preload("res://presentacion/prueba_test2.gd")
@@ -8,7 +26,7 @@ const COFRE_UNIFORME := "montesumicio.torre.uniforme_recogido"
 const VISITA_COMPLETA := "montesumicio.fraga.visita_completa"
 const UNIFORME := "atuendo_sumicio"
 const TIENDA := "sumicio"
-const DESTINO_FRAGA := "BosqueProto02:desde_proto02"      ## 16/12 (ruta de la demo): la vuelta a la Fraga va al Bosque 02 de la ruta (era Bosque_02:desde_sumicio)
+## 19/12: la vuelta a la Fraga es la salida que se pisa al bajar el camino (Maqueta._salida_fraga); va al Bosque 02 del que se vino (Maqueta.destino_fraga).
 const SintesisUI = preload("res://presentacion/ui/sintesis_ui.gd")
 const SUMICIU := preload("res://arte/piezas/sumicio/sumiciu.tscn")
 const VisualSumiciu := preload("res://presentacion/sumiciu_3d.gd")
@@ -22,6 +40,7 @@ const TRUEQUE := "gremio"
 enum Fase { PORTON, ESCOLTA, AUDIENCIA, LIBRE, REGRESO }
 
 @onready var _maqueta: Maqueta = $"../Maqueta"
+var _clase := preload("res://escenas/rutinas_torre.gd").new()
 var _mid: Jugador3D
 var _guardia: VisualSumiciu
 var _cofre_uniforme: Cofre3D
@@ -73,14 +92,20 @@ func _montar() -> void:
 			var vecino := _figura(nombre, sala.centro + Interior.VECINO, oficio, sala)
 			if sala.casa_brais:
 				vecino.position += Vector3(-0.48, 0.0, -0.22)
+		Decoracion.vestir(sala,i)
+		preload("res://escenas/rutinas_pallozas.gd").montar(sala,i,nombre,_mid)
 		sala.hide()
 		_casas[_exteriores[i]] = sala
 	_montar_torre(mundo)
+	Decoracion.ambiente(_sala_torre.camara)
+	for planta in _sala_torre.get_node("Plantas").get_children():
+		Decoracion.vestir(planta,5+planta.get_index())
 	_guardia = _figura("Guardia", Maqueta.celda(_maqueta.guardia), 0)
 	_guardia.position = _maqueta.guardia.global_position
 	var marimanta := _figura("Marimanta", Maqueta.celda(_maqueta.marimanta), 3, _sala_torre)
 	marimanta.global_position = _maqueta.marimanta.global_position
 	_sala_torre.registrar(marimanta, "marimanta")
+	_clase.montar(_sala_torre,_mid,marimanta)
 	_cofre_uniforme = Cofre3D.en(_maqueta.cofre)
 	Terreno3D.bloquear_celda(Terreno3D.celda_de(_maqueta.cofre.global_position), _maqueta.cofre)
 	# Las partidas previas a este cofre ya podían haber recibido el uniforme de Marimanta.
@@ -91,7 +116,9 @@ func _montar() -> void:
 	_montar_cofre_agua()
 	EncargoMarimanta.sincronizar()
 	Cartografia.jugador = Vector2i(-1, -1)      # el mapa sigue enseñando la Fraga, pero Mid no está en ella
-	Niveles.precargar(DESTINO_FRAGA.get_slice(":", 0))   # la vuelta a la Fraga ya leída cuando se pulse E
+	Niveles.precargar(Maqueta.destino_fraga().get_slice(":", 0))   # la vuelta a la Fraga ya leída cuando se baje el camino
+	if _maqueta.salida_fraga != null:
+		_maqueta.salida_fraga.usada.connect(func(_d: String) -> void: _al_dejar_sumicio())
 	var caco := _figura("Caco", Maqueta.celda(_maqueta.caco), 2)
 	caco.position = _maqueta.caco.global_position
 	_montar_hud()
@@ -121,15 +148,18 @@ func _physics_process(delta: float) -> void:
 			_cruzar(null)
 			return
 		if not _interior.torre:
+			_interior.get_node("RutinasCasa").avanzar(delta)
+			_interior.seguir_en_casa(local.z,delta)
 			if _interior.gremio:
 				_objetivo.text = "Gremio del gorro verde"
 			else:
-				_objetivo.text = "Tienda y síntesis" if _interior.tienda else "Palloza familiar"
+				_objetivo.text = "Tienda y síntesis" if _interior.tienda else "Palloza de " + String(_casa.name)
 			_pista.text = _pista_interior()
 			return
 		# La Torre Verde: dentro se sigue con la audiencia, los cofres y Marimanta (abajo).
 		var cambio := _sala_torre.cambio_por_posicion(_posicion_en_torre, _mid.position)
 		_posicion_en_torre = _mid.position
+		_clase.avanzar(_sala_torre.planta,delta)
 		_sala_torre.seguir(_mid.position, delta)
 		if cambio != 0:
 			_cambiar_planta(cambio)
@@ -175,8 +205,6 @@ func _physics_process(delta: float) -> void:
 		var uso_pista := String(_sala_torre.uso_cerca(_mid.position).get("pista", ""))
 		if uso_pista != "":
 			pista = uso_pista
-	if _cerca(_maqueta.inicio):
-		pista = "[E] Volver a la Fraga"
 	if _interior != null and _interior.torre and pista == "" and _en_planta_de("cofre_magico") and CofreMagico.cerca(get_tree(), _mid.position):
 		pista = "[E] Cofre mágico"
 	_objetivo.text = objetivo
@@ -226,14 +254,13 @@ func _interactuar() -> bool:
 	if _ante_cofre_agua():
 		_abrir_cofre_agua()
 		return true
-	if _cerca(_maqueta.inicio):
-		return _volver_a_la_fraga()
 	if _maestre_en_aula_cerca():
 		_hablar_con_maestre_en_aula()
 		return true
 	if _en_torre() and (_uso_de_torre() or not (_en_planta_de("marimanta") and _cerca(_maqueta.marimanta))):
 		var uso := _sala_torre.uso_cerca(_mid.position)
 		if not uso.is_empty():
+			_clase.conversar(_sala_torre.get_node("Plantas").get_child(_sala_torre.planta).get_node(uso["nodo"]))
 			_dialogo.text = _sala_torre.usar(uso)
 			if uso.get("accion", "") == "descansar":
 				_descansar()
@@ -277,14 +304,12 @@ func _objetivo_libre() -> String:
 		Cartografia.porcentaje_de(Cartografia.NIVEL_ENCARGO), Cartografia.META, EncargoMarimanta.pasos_hechos()]
 
 
-func _volver_a_la_fraga() -> bool:
-	if Niveles.en_curso or not Niveles.existe(DESTINO_FRAGA.get_slice(":", 0)):
-		return false
+## 19/12: lo que pasa al bajar el camino hacia la Fraga (la salida `a_fraga` ya ha empezado el viaje). Antes iba con E en InicioFraga (`_volver_a_la_fraga`).
+func _al_dejar_sumicio() -> void:
 	if _fase == Fase.LIBRE and Flags.i().tiene(COFRE_UNIFORME):
 		_fase = Fase.REGRESO
 		Flags.i().poner(VISITA_COMPLETA)
-	_en_transicion = Niveles.ir_a(get_parent(), DESTINO_FRAGA)
-	return _en_transicion
+	_en_transicion = true
 
 
 func _puesto(lugar: Vector2i) -> bool:
@@ -323,6 +348,7 @@ func _interactuar_dentro() -> bool:
 	if _puesto(_interior.salida):
 		_cruzar(null)
 	elif _vecino_al_alcance():
+		_interior.get_node("RutinasCasa").conversar()
 		if _interior.gremio:
 			# 14/11: el gremio cambia cosas con cualquiera (es lo contrario de la tienda: no pide uniforme, al revés). Marimanta ya avisa
 			# de ellos al despedirse: «no te fíes de los del gorro verde».
@@ -423,6 +449,7 @@ func _entrar(puerta: Node3D, colocar: bool) -> void:
 	_interior = _casas[puerta]
 	_giro_exterior = mundo._giro_cam
 	_camara_gira_exterior = mundo.camara_gira
+	_aislar_interior()
 	_interior.show()
 	if not _interior.tienda:
 		_interior.mostrar_cofre(Flags.i().tiene(_flag_cofre()))
@@ -437,13 +464,12 @@ func _entrar(puerta: Node3D, colocar: bool) -> void:
 		if maestre_aula != null:
 			maestre_aula.visible = Flags.i().tiene(COFRE_UNIFORME)
 		_posicion_en_torre = _mid.position
-		_ambiente_exterior(false)
 		mundo._giro_cam = 0.0
 		mundo.camara_gira = false
 		_sala_torre.seguir(_mid.position, 0.0, true)
-		_interior.camara.make_current()
 	else:
-		_activar_camara_juego(mundo)
+		_interior.seguir_en_casa(_interior.to_local(_mid.position).z,0.,true)
+	_interior.camara.make_current()
 
 
 func _salir() -> void:
@@ -451,12 +477,12 @@ func _salir() -> void:
 	# La torre se deja siempre en la planta baja: así al volver a entrar se entra por el aula, y las casillas quedan como las dejó la puerta.
 	if _sala_torre != null and _interior == _sala_torre:
 		_maqueta.suelo.visible = _suelo_exterior_visible
-		_ambiente_exterior(true)
 		if _sala_torre.planta != 0:
 			_sala_torre.ir_a_planta(0)
 	var regreso := _casa.to_global(_hueco_puerta(_casa) + Vector3.BACK * 0.76)
 	regreso.y = Terreno3D.y_pies(Terreno3D.celda_de(regreso))
 	_colocar_mid(regreso, _casa.global_basis.z.normalized())
+	_restaurar_exterior()
 	_interior.hide()
 	_interior = null
 	_dialogo.text = ""
@@ -522,6 +548,7 @@ func _maestre_en_aula_cerca() -> bool:
 
 func _hablar_con_maestre_en_aula() -> void:
 	var maestre := _maestre_en_aula()
+	_clase.conversar(maestre)
 	if maestre.has_method("hablar"):
 		maestre.hablar()
 	if not EncargoMarimanta.recibido():
@@ -727,6 +754,7 @@ func _montar_torre(mundo: Node) -> void:
 
 
 func _hablar_con_marimanta() -> void:
+	_clase.conversar(_clase.despacho)
 	_decir_parte(AUDIENCIA)
 	_parlamento += 1
 	if _parlamento < AUDIENCIA.size():
@@ -749,6 +777,7 @@ func _decir_parte(frases: Array) -> void:
 
 ## Marimanta después de la admisión: el encargo, el recordatorio o la entrega.
 func _marimanta_despues() -> void:
+	_clase.conversar(_clase.despacho)
 	if not Flags.i().tiene(COFRE_UNIFORME):
 		_dialogo.text = "Marimanta · Primero el uniforme: está en el cofre que hay detrás de mí."
 	elif not EncargoMarimanta.recibido():

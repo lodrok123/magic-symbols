@@ -522,7 +522,7 @@ func _escala_de_carga(p: float) -> float:
 func _aplicar_escala_carga(luz_f: float) -> void:
 	if _cuerpo != null:
 		var v: float = aparicion
-		_cuerpo.scale = Vector3(lerpf(0.65, 1.0, v), lerpf(0.15, 1.0, v), lerpf(0.65, 1.0, v)) * _c_escala
+		_cuerpo.scale = Vector3(lerpf(0.65, 1.0, v), lerpf(0.15, 1.0, v), lerpf(0.65, 1.0, v)) * maxf(_c_escala, 0.001)
 	if _luz != null:
 		_luz_base = _luz_pleno * luz_f
 		_luz.omni_range = _rango_pleno * lerpf(0.5, 1.0, clampf(luz_f, 0.0, 1.0))
@@ -579,6 +579,11 @@ func _process(delta: float) -> void:
 	_avanzar_carga(delta)
 	_avanzar_destello(delta)
 	_avanzar_cola(delta)
+	if figura == Figura.BOLA and _listo:
+		var previo := _cometa
+		_cometa = move_toward(_cometa, 1.0 if proyectil else 0.0, 8.4 * delta)
+		if previo != _cometa:
+			_param_mats("cometa", _cometa)
 	if figura == Figura.HAZ and _luz != null and _listo:
 		_luz.light_energy *= (1.0 - smoothstep(0.2, 0.9, corte)) * clampf(crece * 1.5, 0.0, 1.0)      # la luz sigue al chorro: nace con él y se apaga al cortarse
 
@@ -695,8 +700,8 @@ func _acortar_cola() -> void:
 			(gp as GPUParticles3D).emitting = false
 	if _cola_t < 0.0:
 		_cola_base = 1.0
-		for m in find_children("Llama", "MeshInstance3D", true, false):
-			var mat: ShaderMaterial = (m as MeshInstance3D).material_override as ShaderMaterial
+		for m in find_children("Envoltura", "MultiMeshInstance3D", true, false):
+			var mat: ShaderMaterial = (m as GeometryInstance3D).material_override as ShaderMaterial
 			if mat != null and mat.get_shader_parameter("altura") != null:
 				_cola_base = float(mat.get_shader_parameter("altura"))
 	_cola_t = 0.0
@@ -705,8 +710,8 @@ func _acortar_cola() -> void:
 
 ## `f` = fracciÃ³n del largo de la cola (menor Â«alturaÂ» en fuego_lelu_bola = cola mÃ¡s corta).
 func _poner_cola(f: float) -> void:
-	for m in find_children("Llama", "MeshInstance3D", true, false):
-		var mat: ShaderMaterial = (m as MeshInstance3D).material_override as ShaderMaterial
+	for m in find_children("Envoltura", "MultiMeshInstance3D", true, false):
+		var mat: ShaderMaterial = (m as GeometryInstance3D).material_override as ShaderMaterial
 		if mat != null:
 			mat.set_shader_parameter("altura", _cola_base * f)
 
@@ -781,6 +786,15 @@ func desde_hechizo(h: Hechizo) -> void:
 	rotation.y = float(d["giro_y"])
 
 
+## La flecha elemental cabe en la mano. Solo dibujo, sin cambiar el radio de acierto.
+const ESCALA_BOLA_BASICA := 0.75
+
+static func semiejes_visuales_vuelo(h: Hechizo) -> Vector3:
+	if h.proyectil and h.elemento in ["fuego", "agua"] and h.glifos == {"flecha": 1} and h.semiejes.is_equal_approx(Vector3.ONE * Sigils.RADIO_BASE_V2):
+		return h.semiejes_vuelo * ESCALA_BOLA_BASICA
+	return h.semiejes_vuelo
+
+
 ## Figura y tamaÃ±o de un hechizo, SIN crear nada: {figura, x, y, z (m), viaja, giro_y (rad), nombre (derivado), nota}.
 ## Regla (plan procedural: figura explÃ­cita â†’ superficie/columna â†’ volumen; el proyectil es un comportamiento, no una figura):
 ##   Â· haz (á› lÃ­nea, `h.haz`): HAZ, largo = alcance del haz, radio = HAZ_ANCHO / 2, eje a la altura de la mano.
@@ -793,7 +807,7 @@ const ALTO_DIBUJO: float = 1.2          ## × la altura con la que se DIBUJA un 
 
 static func describir(h: Hechizo, casilla_m: float = 2.3) -> Dictionary:
 	var vuela: bool = (h.viaja or h.velocidad > 0.0) and not h.volumen_viaja      # 3/11 (R1): el volumen sólido que viaja (ᛜ + ᛇ) es un MURO/BARRERA que se desplaza, no una bola con cola
-	var s: Vector3 = (h.semiejes_vuelo if vuela else h.semiejes) * casilla_m
+	var s: Vector3 = (semiejes_visuales_vuelo(h) if vuela else h.semiejes) * casilla_m
 	var nombre: String = Hechizo.nombre_derivado(h.semieje_x, h.semieje_y, h.semieje_z, vuela)
 	var largo: float = maxf(s.x, s.z)
 	var corto: float = minf(s.x, s.z)
@@ -916,28 +930,26 @@ static func _cant(base: float, factor: float, minimo: int, maximo: int) -> int:
 
 # ---- BOLA ----
 
+const SH_PILAR_RESCOLDO := "res://presentacion/vfx/toy/pilar_rescoldo.gdshader"
+const BolaPintada := preload("res://presentacion/vfx/toy/bola_pintada.gd")
+const BrasasPilar := preload("res://presentacion/vfx/toy/brasas_pilar.gd")
+const Bocas := preload("res://presentacion/vfx/bocas_fuego.gd")
+var boca_brasero := -1
+var llama_de_objeto := false
+var _cometa := 0.0
+var _brasas_pilar: BrasasPilar
+
 func _bola(c: Node3D, luz: OmniLight3D) -> void:
 	var r: float = maxf(semieje_x, semieje_z)
 	var k: float = r / REF_BOLA.x
 	var ky: float = 1.0 if viaja else clampf(semieje_y / r, 0.25, 4.0)
 	_halo(c, "Halo", Vector2(2.0 * k, 2.0 * k * ky), Vector3(0, 0.05 * k, 0), 0.3, 3.0, 2, Color(1.0, 0.28, 0.06))
-	var q: QuadMesh = QuadMesh.new()
-	q.size = Vector2(2.4 * k, 2.4 * k)
-	var mi: MeshInstance3D = MeshInstance3D.new()
-	mi.name = "Llama"
-	mi.mesh = q
-	mi.material_override = _mat_fuego(SH_BOLA, {"semilla": 0.3, "tam": 2.4 * k, "radio": 0.52 * k, "desplaza": 0.1 * k,
-		"repeticion": Vector2(0.8, 0.65) / k, "rep_ruido": Vector2(0.7, 0.5) / k,
-		"afila_cola": AFILA_COLA, "cabeza_vuelo": CABEZA_VUELO, "alargado_vuelo": ALARGADO_VUELO, "deform_vuelo": DEFORM_VUELO,
-		"cierre_vuelo": CIERRE_VUELO, "calor_cola": CALOR_COLA}, 0, _rampa_de_bola())
-	mi.scale = Vector3(1.0, ky, 1.0)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	c.add_child(mi)
-	# frente: cabeza, halo brillante y destello de 4 puntas (solo en vuelo)
+	_cometa = 0.0
+	BolaPintada.montar(c, r, ky)
 	var fr: Node3D = Node3D.new()
 	fr.name = "Frente"
 	c.add_child(fr)
-	_halo(fr, "Destello", Vector2(0.8 * k, 0.8 * k), Vector3.ZERO, 0.4, 2.8, 2, Color(1.0, 0.4, 0.1), {"latido": 0.12})
+	_halo(fr, "Destello", Vector2(0.8 * k, 0.8 * k), Vector3.ZERO, 0.09, 2.8, 2, Color(1.0, 0.4, 0.1), {"latido": 0.12})
 	var cab: MeshInstance3D = MeshInstance3D.new()
 	cab.name = "Cabeza"
 	var cq: QuadMesh = QuadMesh.new()
@@ -950,6 +962,7 @@ func _bola(c: Node3D, luz: OmniLight3D) -> void:
 	cm.set_shader_parameter("radio", 0.22 * k)
 	cm.set_shader_parameter("tam", k)
 	cab.material_override = cm
+	cab.visible = false  # El volumen de Corona ya dibuja el núcleo.
 	cab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fr.add_child(cab)
 	var flare: MeshInstance3D = MeshInstance3D.new()
@@ -962,7 +975,7 @@ func _bola(c: Node3D, luz: OmniLight3D) -> void:
 	fm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	fm.albedo_texture = load(TEX + "T_flare8_vfx.png")
-	fm.albedo_color = Color(1.0, 0.42, 0.1, 0.85)       # 16/12/2026 (Pablo: el núcleo brillante «pásala a naranja»): era Color(1.0, 0.92, 0.75), casi blanco
+	fm.albedo_color = Color(1.0, 0.27, 0.04, 0.065)
 	fm.render_priority = 3
 	fq.material = fm
 	flare.mesh = fq
@@ -1102,6 +1115,9 @@ func _muro(c: Node3D, luz: OmniLight3D) -> void:
 # ---- PILAR ----
 
 func _pilar(c: Node3D, luz: OmniLight3D) -> void:
+	if boca_brasero >= 0:
+		Bocas.montar(c, boca_brasero, position)
+		return
 	var rx: float = semieje_x
 	var rz: float = semieje_z
 	var alto: float = semieje_y
@@ -1414,6 +1430,8 @@ func _set_aparicion(v: float) -> void:
 			_pilar_muriendo = true
 		elif sube:
 			_pilar_muriendo = false
+		if not _pilar_muriendo:
+			_brasas_pilar = null
 		_pilar_inicio_final(v)
 	if BARRERA_INICIO_FINAL and _listo and figura == Figura.BARRERA:
 		var apb: AnimationPlayer = get_node_or_null("Anim") as AnimationPlayer
@@ -1619,6 +1637,10 @@ func _soltar_rescoldo() -> void:
 ## Reparte `aparicion` en las tres fases del pilar: aviso (anillo que se cierra), brote (chorro que sube y engorda) y, al bajar, final (corte que sube desde la base).
 ## El cuerpo ya no se encoge ni se desvanece entero: lo hacen `brote` y `suelta` en el shader. Los halos (charco, resplandor) siguen a `aparicion` como antes.
 func _pilar_inicio_final(v: float) -> void:
+	if boca_brasero >= 0:
+		_cuerpo.scale = Vector3.ONE
+		Bocas.animar(_mats, v, _pilar_muriendo)
+		return
 	var fa: float = PILAR_AVISO_S / (PILAR_AVISO_S + PILAR_BROTE_S)
 	var brote: float = 1.0
 	var suelta: float = 0.0
@@ -1628,6 +1650,16 @@ func _pilar_inicio_final(v: float) -> void:
 	var g_alcance: float = 1.3
 	if _pilar_muriendo:
 		suelta = clampf((1.0 - v) / PILAR_FINAL_CORTE, 0.0, 1.0)
+		if not Engine.is_editor_hint() and not llama_de_objeto and not _pilar_rescoldo_suelto and is_inside_tree() and suelta > 0.0:
+			if not is_instance_valid(_brasas_pilar):
+				var brasas := BrasasPilar.new()
+				brasas.alto = semieje_y
+				brasas.radio = maxf(semieje_x, semieje_z) * 1.36
+				get_parent().add_child(brasas)
+				brasas.global_position = global_position
+				brasas.add_to_group("rescoldo_fuego")
+				_brasas_pilar = brasas
+			_brasas_pilar.avanzar(suelta)
 		g_calor = PILAR_GRIETAS_CALOR * lerpf(0.75, 1.0, v)          # siguen encendidas: se enfrían después, en el rescoldo
 		g_vida = 1.0
 	else:
@@ -2079,6 +2111,8 @@ func _fuego(padre: Node, nombre: String, malla: Mesh, pos: Vector3, p: Dictionar
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.name = nombre
 	mi.mesh = malla
+	if figura == Figura.PILAR and not llama_de_objeto and nombre in ["Exterior","Nucleo"]:
+		shader = SH_PILAR_RESCOLDO
 	mi.material_override = _mat_fuego(shader, p, prio, rampa)
 	mi.position = pos
 	mi.extra_cull_margin = 0.6 + semieje_y * 2.0          # las mallas se estiran con el mando `altura` (hasta 3) y se desplazan con el ruido

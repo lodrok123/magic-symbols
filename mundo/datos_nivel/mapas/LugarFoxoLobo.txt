@@ -39,4 +39,4 @@
 ; pieza lb2 loberno 10 9
 ; pieza lb3 loberno 7 8
 ; pieza vg vigia 5 7 de=3,5..11,11 flag=lugarfoxolobo.lugar.limpio sale=no
-; pieza cofre cofre 7 4 modelo=epico abre_si=flag.lugarfoxolobo.lugar.limpio abierto=lugarfoxolobo.lugar.cofre da=oro:60+tonico_tinta:1
+; pieza cofre cofre 7 4 modelo=epico abre_si=flag.lugarfoxolobo.lugar.limpio abierto=lugarfoxolobo.lugar.cofre da=fragmento_savia:1

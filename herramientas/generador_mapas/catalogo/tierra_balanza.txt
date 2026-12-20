@@ -1,0 +1,29 @@
+; catalogo tierra_balanza
+; titulo La balanza nivelada
+; tipo paso
+; necesita tierra
+; papel ensena tierra
+; validacion aceptado
+; pide contar: dos cargas de tierra en el plato vacío (con una no llega, con tres se pasa)
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 20/12/2026 · Tanda tierra_identidad, lámina 5, ACEPTADA por Pablo (F4). Una balanza de dos platos: el de la izquierda lleva una pesa de piedra FIJA de 2; el de la
+;  derecha está vacío. La reja la abre la balanza cuando los dos pesan lo mismo (`justa`) y la cierra si se desequilibra. Cada carga de tierra pesa 1: la piedra de la
+;  tierra sola que se deja caer en el plato (se queda en él 12 s), la tierra de un hechizo en su casilla o una roca pequeña. Con tres se pasa y la reja se cierra.
+; prueba solucion A: golpe tierra 5:3 con ninguno desde 5:4, tierra 5:3 con ninguno desde 5:4, tierra 5:3 con ninguno desde 5:4 | espera rj abierta | max 6
+; prueba nada_poco: golpe tierra 5:3 con ninguno desde 5:4, tierra 5:3 con ninguno desde 5:4 | nunca rj abierta | durante 3
+; prueba nada_pasarse: golpe tierra 5:3 con ninguno desde 5:4, tierra 5:3 con ninguno desde 5:4, tierra 5:3 con ninguno desde 5:4, tierra 5:3 con ninguno desde 5:4 | reposo 1.5 | espera rj cerrada | max 4
+####R####
+.........
+.........
+.........
+.........
+.........
+####.####
+; pieza rj puerta 4 0 modelo=reja
+; pieza bz colgante 5 3 tipo=balanza en=2,3 lado=n justa=0.3 pesa=2
+; puzle abre cuando=bz.equilibrada hace=rj.abrir
+; puzle cierra cuando=bz.desequilibrada hace=rj.cerrar

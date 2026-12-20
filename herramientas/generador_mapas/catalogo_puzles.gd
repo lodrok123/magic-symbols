@@ -565,6 +565,7 @@ static func necesita_dicho(e: Dictionary) -> String:
 ##   · puente.celdas es «orden»: el sentido de cada tramo sale de una casilla a la siguiente (`PuenteRaices3D._direccion`).
 const ESPEJO_PIEZAS: Dictionary = {
 	"aguja": {"a": "dir", "b": "dir", "tronco": "dir"},
+	"ascensor": {"plato": "celdas", "pide": "nada", "niveles": "nada", "cornisa": "celdas"},       # 20/12: ascensor de contrapeso
 	"atril": {"pagina": "nada", "permite": "nada", "auto": "nada", "sala": "celdas", "hasta": "nada"},       # 5/12: atril de préstamo (objetos/atril_prestamo_3d.gd)
 	"balsa": {"carga": "nada", "ruta": "orden", "cofre": "nada", "calado": "nada", "vel": "nada", "roca": "nada"},
 	"puente_tablas": {"celdas": "orden", "margen": "nada"},
@@ -579,7 +580,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "nada"},
 	"chaman": {"quieto": "nada"},
 	"cofre": {"aparece_si": "expr", "abierto": "nada", "modelo": "nada", "abre_si": "expr", "glifo": "nada", "sello": "nada", "da": "nada", "gasta": "nada", "reto": "nada", "reto_en": "no"},
-	"columna": {"golpes": "nada", "cae": "dir", "puente": "nada", "largo": "nada", "flag": "nada", "jefe": "nada"},
+	"columna": {"golpes": "nada", "cae": "dir", "puente": "nada", "largo": "nada", "flag": "nada", "jefe": "nada", "sima": "nada"},
 	# Las rutas mantienen su orden al reflejarse; las referencias a mámoas son ids, no coordenadas.
 	"compana": {"animas": "nada", "camino": "orden"},
 	"compuerta": {"minimo": "nada", "demora": "nada", "memoria": "nada", "abierta": "nada", "abre_con": "nada", "cierra_con": "nada", "estrecha": "nada", "vertical": "nada", "modelo": "nada", "caudal": "nada", "tarda": "nada"},
@@ -627,6 +628,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"trampa_flechas": {"mira": "dir", "cada": "nada", "desfase": "nada", "alcance": "nada", "vel": "nada", "elemento": "nada", "agua": "nada", "cerca": "nada", "exenta": "nada"},
 	"vagoneta": {"rieles": "celdas", "sentido": "dir"},
 	"verraco": {"mira": "dir", "vida": "nada", "barda": "nada"},
+	"jabali_madera": {"mira": "dir", "vida": "nada", "barda": "nada"}, "jabali_piedra": {"mira": "dir", "vida": "nada", "barda": "nada"},      # 18/12: variantes del verraco (Puzle3D.VARIANTE_CLAVES)
 	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "nada", "mineral": "nada"},
 	"vigia": {"de": "celdas", "flag": "nada", "puesto": "nada", "carga": "nada", "debil": "nada", "resiste": "nada"},
 }
@@ -1278,6 +1280,7 @@ const FAMILIAS_POR_PIEZA: Dictionary = {
 	"seto": "raíces/naturaleza", "bancal": "raíces/naturaleza", "arbol": "raíces/naturaleza", "colmena": "raíces/naturaleza", "nido": "raíces/naturaleza",
 	"lava": "lava",
 	"puente": "puentes/cuerdas", "cuerda": "puentes/cuerdas",
+	"ascensor": "puentes/cuerdas",   # 20/12: ascensor de contrapeso (objetos/plataforma_contrapeso_3d.gd)
 	"colgante": "puentes/cuerdas",   # 10/12: pesos colgantes (objetos/peso_colgante_3d.gd): cesta, cubo, contrapeso, balanza colgados de una cuerda
 	"muro": "muros rompibles", "pared_hueca": "muros rompibles", "columna": "muros rompibles", "estalagmita": "muros rompibles",
 	"barril": "barriles", "barril_almacen": "barriles",

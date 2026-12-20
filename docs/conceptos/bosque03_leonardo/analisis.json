@@ -1,0 +1,74 @@
+{
+ "fecha": "2026-12-19",
+ "autor": "Claude",
+ "titulo": "Bosque 03: puzles de fuego sin flecha (la senda del guardabosques)",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Siete puzles del Bosque 03 de fuego, sin flecha y sin agua (el agua se da tras el Canouro), y el orden. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. «Aceptado» = se monta así; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "trampa_espantajo": {
+   "existe": "Glifo suelo (se planta a los pies, 28/11), objetos que van y vienen por una ruta (`brasero ruta= vel=`, el farol del Bosque 02), pieza `nota`.",
+   "falta": "El espantajo: pieza que recorre la ruta y arde al pisar fuego del suelo, no con un golpe (capote mojado). Plantilla y `; prueba`.",
+   "riesgo": "Que el haz de fuego sostenido también lo prenda (calienta). Si pasa, que el capote solo ceda al fuego que pisa, o aceptarlo como otra solución.",
+   "mejora": "Que el capote eche vapor al recibir un golpe de fuego: se ve que «está mojado» y que hay que buscar otra forma.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "sequeiro": {
+   "existe": "Glifo suelo (se planta a los pies), puertas con `abre_si`, braseros con `dura=` (encendidos un tiempo), suelo quemado (8 s, relojes del 6/11).",
+   "falta": "Un hogar que diga «encendido» mientras tiene fuego del suelo encima. Medir lo que dura el fuego del suelo y fijar la distancia de la puerta con margen.",
+   "riesgo": "Si las brasas duran mucho, la puerta queda abierta y no se nota el puzle; si duran poco, frustra. Que la puerta empiece a bajar despacio, no de golpe.",
+   "mejora": "Humo por la chimenea del sequeiro mientras el hogar arde: se ve desde la puerta cuánto le queda.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "arcon_cera": {
+   "existe": "El haz de fuego sostenido acumula calor (`calentar(segundos, elemento)`, ×1/×2/×3 por glifo), cofres con `abre_si`, pieza `nota`.",
+   "falta": "La pieza del sello de cera (calor necesario, aspecto al fundirse) y que el arcón no arda (si arde, se pierde el papel).",
+   "riesgo": "Que el toque de fuego sostenido o el fuego del suelo también calienten: si lo hacen, que cuenten menos o aceptarlo.",
+   "mejora": "Que la cera brille y gotee mientras se calienta, con una barra que no se ve: se nota que va funcionando aunque no se abra aún.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "paso_niebla": {
+   "existe": "El fuego y la luz ya revelan (sigilo del goblin asesino, `R_LUZ_FUEGO` 2,5 casillas; `Mundo3D.iluminada`), el haz se para en el primer brasero de pie, caer a una sima quita 10 de vida (18/12).",
+   "falta": "La niebla como pieza de puzle (no solo bruma de ambiente) que se aparta con la luz y vuelve si se apaga; braseros sin `dura` para que no se apaguen.",
+   "riesgo": "Que la niebla tape también a la jugadora con la cámara A. Que el brasero se adivine poco: darle un brillo de rescoldo.",
+   "mejora": "Huellas grandes del Canouro que salen de la niebla al despejar: anuncia al jefe sin enseñarlo.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "cuesta_limos": {
+   "existe": "Limos de tierra (débiles al fuego, ×2 sin partirse, del kit del Bosque 01), muro de 3 casillas que nace pegado.",
+   "falta": "La boca que suelta limos en tandas y su rodar cuesta abajo (hoy los limos van a por la jugadora). Comprobar el daño del muro de fuego al cruzarlo.",
+   "riesgo": "Que la boca no pare nunca y se haga pesado: un número fijo de tandas, o que se cierre al abrir el cofre.",
+   "mejora": "Un retumbo y polvo en la boca antes de cada tanda: se sabe cuándo levantar el muro.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "contrafuego": {
+   "existe": "Hierba que arde y propaga por ticks (estados del suelo: `PROPAGA_POR_TICK`, `MAX_ARDIENDO`), rastrojo quemado que se queda (fase 14.2), troncos que arden, propagan y dejan carbón, persistencia por banderas (colmena, árbol talable), enredadera que arde y se deshace.",
+   "falta": "Zarzal: pieza que bloquea, arde y deja paso para siempre (bandera). Que la hierba quemada no prenda otra vez durante el incendio (hoy el suelo quemado dura 8 s). Castaño que se chamusca y rebrota. Topes de propagación propios del puzle.",
+   "riesgo": "Los topes globales de propagación (rendimiento, 6/11) pueden cortar el incendio a medias y hacerlo ilegible: medir cuántas casillas arden a la vez. Que el incendio alcance a la jugadora sin aviso.",
+   "mejora": "Viento suave hacia el norte (las copas ya se mecen): el humo enseña hacia dónde irá el fuego antes de encenderlo.",
+   "coste": "alto",
+   "recomendacion": "aceptar: es el que mejor cuenta la transformación del escenario"
+  },
+  "jabali_suelo": {
+   "existe": "`jabali_madera` (Verraco3D con barda de madera, débil al fuego), embestida en recta; el muro de fuego ya lo para (19/12).",
+   "falta": "Que pisar fuego del suelo le prenda la barda y lo aturda (hoy el muro sí; el suelo no está comprobado). Plantilla y pruebas.",
+   "riesgo": "Si embiste antes de que la jugadora salga del callejón, la arrolla: medir el tiempo entre que la ve y embiste.",
+   "mejora": "Huellas de embestida y tierra levantada en el callejón: se lee por dónde va a pasar antes de entrar.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "orden": {
+   "existe": "Generador de bosque con ramales y lugares, salida con plantilla (la subida a Sumicio del Bosque 02), pieza `nota`, cofres con `glifo=`.",
+   "falta": "La receta del Bosque 03, la llave que aparece con los cuatro papeles, el interior de la cabaña.",
+   "riesgo": "Tres de los seis usan el suelo: si se sienten iguales, el sequeiro (suelo que dura) es el que más se aleja de la trampa.",
+   "mejora": "Que desde el claro del suelo se vean a lo lejos las colmenas y el humo de la cabaña: se sabe adónde ir sin texto.",
+   "coste": "grande",
+   "recomendacion": "aceptar"
+  }
+ }
+}

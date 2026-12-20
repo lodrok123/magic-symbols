@@ -137,9 +137,62 @@ global uniform vec4 amb_sombra_pers;   // lo que llega a la sombra del personaje
 uniform float piso_sombra : hint_range(0.0, 1.0) = 0.3;
 uniform float brillo_luz : hint_range(0.3, 1.5) = 0.85;
 uniform float plano = 0.0;
+uniform bool piel_suave = false;
+uniform bool tela_canesu = false;
+uniform bool rostro_elfa = false;
+
+// Coordenadas del atlas original de jugadora_intermedia. El detalle se desvanece a distancia.
+float velo(vec2 p, vec2 radio) {
+	vec2 q = p / radio;
+	return exp(-dot(q,q));
+}
+vec3 detalle_elfa(vec3 col, vec2 uv) {
+	vec2 p = uv * 2048.0;
+	vec2 mejilla = p.x < 1250.0 ? p - vec2(1186.,1927.) : p - vec2(1319.,1980.);
+	float rubor = velo(mejilla,vec2(27.,16.)) + 0.40 * velo(p-vec2(1256.,1952.),vec2(11.,9.));
+	col *= vec3(1.,1.,1.) + rubor * vec3(0.035,-0.235,-0.143);
+	float detalle = 1.0-smoothstep(3.,11.,length(fwidth(p)));
+	vec2 q = vec2(abs(mejilla.x),mejilla.y);
+	float pecas = velo(q-vec2(9.,0.),vec2(1.7)) + velo(mejilla-vec2(-2.,4.),vec2(1.8)) + velo(mejilla-vec2(4.,-4.),vec2(1.4));
+	col *= 1.0 - 0.37 * detalle * pecas;
+	vec2 labio = p - vec2(1241.,1985.);
+	labio.y -= labio.x * 0.40;
+	col *= vec3(1.) - vec3(.09,.38,.30)*velo(labio,vec2(21.,5.));
+	vec2 iris = p.x < 1250. ? p-vec2(1201.,1883.) : p-vec2(1337.,1937.);
+	col += detalle * vec3(.96,.95,.89) * velo(iris-vec2(-5.,-7.),vec2(3.2));
+	return col;
+}
 void fragment() {
 	vec4 t = tiene_tex ? texture(albedo_tex, UV) : vec4(1.0);
 	vec3 col = t.rgb * albedo_color.rgb;
+	vec3 sin_sombra = col;
+	if (piel_suave) {
+		// Preserva el color de la textura bajo el sol y da volumen suave al contorno.
+		if (rostro_elfa) {
+			col = detalle_elfa(col, UV);
+		}
+		float frente = clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0);
+		col *= 0.91 + 0.12 * smoothstep(-0.65,0.82, dot(normalize(NORMAL),normalize(vec3(-0.42,0.75,0.45))));
+		col *= mix(vec3(0.54, 0.43, 0.41), vec3(0.83, 0.78, 0.76), smoothstep(0.0, 0.96, frente));
+	}
+	if (rostro_elfa) {
+		// El atlas comparte superficies entre la melena, el cuello y las orejas.
+		float cobre = smoothstep(0.30, 0.57, t.r-t.g) * smoothstep(0.16,0.42,t.r);
+		vec3 n = normalize(NORMAL);
+		float luz = dot(n, normalize(vec3(-0.43,0.78,0.48)));
+		float volumen = smoothstep(-0.65,0.93,luz);
+		float borde = 1.0-clamp(abs(dot(n,normalize(VIEW))),0.0,1.0);
+		float relieve = clamp((t.g-texture(albedo_tex,UV,2.1).g)*3.2,-0.23,0.20);
+		vec3 mechon = sin_sombra * mix(vec3(0.39,0.25,0.23), vec3(0.97,0.82,0.70),volumen);
+		mechon *= (1.0 + relieve) * (1.0 - 0.27*borde);
+		float reflejo = exp(-pow(abs(luz-0.64)*5.5,2.0));
+		mechon += vec3(0.11,0.055,0.021)*reflejo*(1.0-borde);
+		col = mix(col,mechon,cobre);
+	}
+	if (tela_canesu) {
+		float pliegue = dot(normalize(NORMAL), normalize(vec3(-0.45,0.65,0.75)));
+		col *= 0.60 + 0.52 * smoothstep(-0.28, 1.0, pliegue);
+	}
 	vec2 mc = NORMAL.xy * vec2(0.5, -0.5) + 0.5;
 	float hl = texture(matcap, mc).r;
 	vec3 brillo = mix(col, vec3(1.0), 0.35) * hl * matcap_intensidad * (1.0 - plano);
@@ -151,6 +204,9 @@ void fragment() {
 void light() {
 	float w = dot(NORMAL, LIGHT) * 0.5 + 0.5;
 	float tono = 0.5 * smoothstep(0.15, 0.40, w) + 0.5 * smoothstep(0.55, 0.80, w);
+	if (piel_suave) {
+		tono = smoothstep(0.1, 1.0, w);
+	}
 	float lit = tono * ATTENUATION;
 	vec3 pasos = mix(amb_sombra_pers.rgb * piso_sombra, vec3(brillo_luz), lit);
 	DIFFUSE_LIGHT += LIGHT_COLOR / PI * pasos * (1.0 - plano);

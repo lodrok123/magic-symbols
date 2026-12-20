@@ -1,0 +1,15 @@
+{
+ "puzzles": [
+  {
+   "id": "farol_ruina",
+   "titulo": "El farol detrás de la ventana (buscar)",
+   "nivel": "Bosque 02 (oficial, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva `b2_farol_ruina` (bosque, espejo no): nave de ruina de 5x2 cerrada, farol `brasero … ruta=` que va y viene una casilla al fondo, una ventana `ss_wall_windows_01 bajo=si` en el muro de delante.",
+   "objetivo": "Rediseño de Pablo (19/12, sobre captura): ventana donde dispara y farol al fondo. «Se puede o atinar con la flecha gastando mucha tinta o usar buscar».",
+   "antes": "Una ruina cerrada en el bosque. Por una ventana del muro de delante se ve al fondo un farol que no para quieto.",
+   "solucion": "Fuego + flecha + flecha + buscar desde delante de la ventana: buscar la lleva al farol en cualquier momento. Sin buscar, dos o tres flechas en el momento justo. Aparece un cofre.",
+   "reutilizacion_y_trabajo_pendiente": "Sala 2 de PtBosque02Buscar (la 1 es «El farol que no para», aceptado). Pendiente: un farol colgado de verdad (hoy es el brasero de pie)."
+  }
+ ]
+}

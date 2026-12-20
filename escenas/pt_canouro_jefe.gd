@@ -229,6 +229,10 @@ static func _plano(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+func _equipar_jefe(pj: Pj3D, jug: Jugador3D) -> Combate3D:
+	return Combate3D.equipar(pj, _m, jug, jug.lanz)
+
+
 func _crear_jefe() -> void:
 	var jug: Jugador3D = null
 	for n in _m.get_children():
@@ -262,7 +266,7 @@ func _crear_jefe() -> void:
 	if con_modelo_propio:
 		NieblaCanouro3D.OJO_IZQ = OJO_IZQ
 		NieblaCanouro3D.OJO_DER = OJO_DER
-	jefe = Combate3D.equipar(pj, _m, jug, jug.lanz)
+	jefe = _equipar_jefe(pj, jug)
 	_montar_marcas()
 	NieblaCanouro3D.OJO_IZQ = ojos_antes[0]
 	NieblaCanouro3D.OJO_DER = ojos_antes[1]

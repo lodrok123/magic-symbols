@@ -824,7 +824,9 @@ func _caso_bloqueos() -> void:
 ## Mochila y rueda con `n` unidades de `id`, elegido en el hueco 0 (y nada más).
 func _dar(id: String, n: int) -> void:
 	var e: Estado = Estado.i()
-	e.items.clear()
+	for item in e.items.keys():
+		if item not in Estado.GEMAS:
+			e.items.erase(item)
 	e.rueda = ["", "", "", "", "", ""]
 	e.rueda_vistos = []
 	if id != "":
@@ -866,6 +868,13 @@ func _caso_infusion() -> void:
 	await _pulsar_g()
 	_ok("11 control: con la guardia baja G lanza (quedan %d de 3, proyectiles +%d) y no infunde" % [Estado.i().cuenta("tarro_baba"), _lanzables_vivos() - viv0], Estado.i().cuenta("tarro_baba") == 2 and _lanzables_vivos() > viv0 and _gd.infusion == "")
 	await avanzar_s(1.5)
+	# Hasta recibir la recompensa tampoco se puede gastar el lanzable con G.
+	await _alzar()
+	var antes_gema := Estado.i().cuenta("tarro_baba")
+	_ok("11 engarce vacío conserva el tarro", _gd.levantada and not _gd.infundir("tarro_baba") and Estado.i().cuenta("tarro_baba")==antes_gema)
+	await _bajar()
+	for gema in Estado.GEMAS:
+		Estado.i().agregar(gema)
 	# la infusión de cada objeto
 	var tabla: Array = [["tarro_baba", "pegajosa"], ["bomba_resina", "ardiente"], ["odre_rocio", "humeda"], ["bomba_humo", "velada"]]
 	for par in tabla:

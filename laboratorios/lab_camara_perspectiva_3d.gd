@@ -523,7 +523,8 @@ func _colocar_camara() -> void:
 	var dir: Vector3 = Vector3(h.x * cos(el), -sin(el), h.z * cos(el))
 	if cp_modo == Modo.B:
 		_camara.fov = cp_fov
-		_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _foco - dir * cp_dist)
+		var dist_b: float = _jefe_en_encuadre(_foco, _jugador.position, dt, snap)      # 19/12: guion de la presentación y jefe en pantalla (la cueva de la ruta usa B)
+		_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _base_jefe - dir * dist_b)
 		return
 	# --- A ---
 	var pies: Vector3 = _jugador.position
@@ -555,6 +556,8 @@ func _colocar_camara() -> void:
 		_combate_k = move_toward(_combate_k, k_obj, rap * dt)
 		_hacia_enemigo = _hacia_enemigo.lerp(hacia_obj, 1.0 - exp(-1.5 * dt))
 	base += h * _adelanto_suave + _hacia_enemigo * _combate_k
+	var dist: float = _jefe_en_encuadre(base, pies, dt, snap)
+	base = _base_jefe
 	var cabeza: Vector3 = pies + Vector3(0.0, ALTURA_CABEZA * _jugador.scale.y, 0.0)
 	# Terreno (pisos, terrazas) entre la cámara y las PIERNAS: la cámara SUBE (más picado, misma distancia) hasta verlas; sube deprisa y
 	# vuelve despacio. Solo si ni a +SUBIDA_MAX basta, la cámara se acerca (más abajo).
@@ -565,7 +568,7 @@ func _colocar_camara() -> void:
 		extra_obj = e
 		var de: float = deg_to_rad(cp_elev + e)
 		var dir_e := Vector3(h.x * cos(de), -sin(de), h.z * cos(de))
-		if _fraccion_terreno(piernas, base + h * _adelanto_encuadre(cp_elev + e) - dir_e * cp_dist) >= 0.999:
+		if _fraccion_terreno(piernas, base + h * _adelanto_encuadre(cp_elev + e) - dir_e * dist) >= 0.999:
 			break
 		e += 2.0
 	if snap or extra_obj > _elev_extra:
@@ -575,7 +578,7 @@ func _colocar_camara() -> void:
 	el = deg_to_rad(cp_elev + _elev_extra)
 	dir = Vector3(h.x * cos(el), -sin(el), h.z * cos(el))
 	var centro: Vector3 = base + h * _adelanto_encuadre(cp_elev + _elev_extra)
-	var completa: Vector3 = centro - dir * cp_dist
+	var completa: Vector3 = centro - dir * dist
 	# Anti-pared: del cráneo de la jugadora a la cámara; si algo sólido se interpone, la cámara se acerca.
 	var objetivo_fr: float = 1.0
 	var largo: float = cabeza.distance_to(completa)
@@ -593,6 +596,76 @@ func _colocar_camara() -> void:
 	_camara.fov = cp_fov + FOV_COMBATE * _combate_k
 	_camara.transform = Transform3D(Basis.looking_at(centro - pos, Vector3.UP), pos)
 	_cp_disco.position = _punto_mira + Vector3(0.0, 0.05, 0.0)
+
+
+## 19/12/2026 (Pablo: «para el xiganton hay una animación y un setting, revísalo»): en la cueva de la ruta su presentación no se veía, porque la cámara A
+## solo seguía a la jugadora. Ahora obedece también a lo que la presentación de jefe pide a la cámara de prueba_test2, sin girar ni cambiar de ángulo:
+##   · el GUION (`camara_guion`): el foco va adonde diga y la distancia sigue a su zoom (zoom / `_tam_camara`, entre 0,6 y 1,6 veces la de siempre);
+##     al soltarlo vuelve a la jugadora en MEZCLA_GUION_S s, sin tirón;
+##   · los nodos de `camara_tambien_ver` (el jefe vivo): el foco va al punto medio entre ella y ellos y la cámara se aleja lo justo para que quepan
+##     (hasta ZOOM_TAMBIEN_MAX veces la distancia de siempre).
+## Sin guion ni jefe, todo igual que antes. Deja en `_base_jefe` el punto al que mirar y devuelve la distancia.
+const MEZCLA_GUION_S: float = 1.2
+const CABER_TAMBIEN: float = 1.6           ## (1,15 dejaba al jefe cortado arriba y a ella en el borde, medido en la cueva) distancia de cámara por unidad de separación entre la jugadora y el jefe
+var _base_jefe: Vector3 = Vector3.ZERO
+var _dist_jefe: float = 0.0
+var _base_normal: Vector3 = Vector3.ZERO
+var _k_guion: float = 0.0
+var _k_tambien: float = 0.0
+var _medio_tambien: Vector3 = Vector3.ZERO
+var _dist_tambien: float = 0.0
+
+
+func camara_guion(foco: Vector3, zoom: float, rapidez: float = RAPIDEZ_GUION) -> void:
+	var empieza: bool = not _guion_activo
+	super.camara_guion(foco, zoom, rapidez)
+	if empieza and cp_modo != Modo.ORTO:
+		_guion_foco_ahora = _base_jefe if _base_jefe != Vector3.ZERO else foco
+		_guion_zoom_ahora = _tam_camara
+
+
+func _jefe_en_encuadre(base: Vector3, pies: Vector3, dt: float, snap: bool) -> float:
+	_base_normal = base
+	var dist: float = cp_dist
+	# Jefe en pantalla.
+	var vivos: Array[Node3D] = []
+	for n in _camara_tambien:
+		if is_instance_valid(n) and n.is_inside_tree() and n.visible:
+			vivos.append(n)
+	var k_t_obj: float = 0.0 if vivos.is_empty() else 1.0
+	if not vivos.is_empty():
+		var medio: Vector3 = pies
+		for n in vivos:
+			medio += n.global_position
+		medio /= float(vivos.size() + 1)
+		var sep: float = 0.0
+		for n in vivos:
+			sep = maxf(sep, Vector2(n.global_position.x - pies.x, n.global_position.z - pies.z).length())
+		var d_obj: float = clampf(sep * CABER_TAMBIEN, cp_dist, cp_dist * ZOOM_TAMBIEN_MAX)
+		# Mantener el aviso del barrido en plano incluso cuerpo a cuerpo.
+		for n in vivos:
+			d_obj = maxf(d_obj, float(n.get_meta("distancia_minima_encuadre", 0.0)))
+		var k_s: float = 1.0 if snap else 1.0 - exp(-RAPIDEZ_TAMBIEN * dt)
+		_medio_tambien = Vector3(medio.x, pies.y, medio.z) if _k_tambien <= 0.0 else _medio_tambien.lerp(Vector3(medio.x, pies.y, medio.z), k_s)
+		_dist_tambien = d_obj if _k_tambien <= 0.0 else lerpf(_dist_tambien, d_obj, k_s)
+	_k_tambien = k_t_obj if snap else move_toward(_k_tambien, k_t_obj, dt / MEZCLA_GUION_S)
+	var b: Vector3 = base.lerp(_medio_tambien, _k_tambien) if _k_tambien > 0.0 else base
+	dist = lerpf(cp_dist, _dist_tambien, _k_tambien) if _k_tambien > 0.0 else cp_dist
+	# Guion de la presentación: manda sobre todo lo anterior.
+	if _guion_activo:
+		var k_g: float = 1.0 if snap else 1.0 - exp(-_guion_rapidez * dt)
+		_guion_foco_ahora = _guion_foco_ahora.lerp(_guion_foco, k_g)
+		_guion_zoom_ahora = lerpf(_guion_zoom_ahora, _guion_zoom, k_g)
+	_k_guion = (1.0 if _guion_activo else 0.0) if snap else move_toward(_k_guion, 1.0 if _guion_activo else 0.0, dt / (0.25 if _guion_activo else MEZCLA_GUION_S))
+	if _k_guion > 0.0:
+		var g: Vector3 = Vector3(_guion_foco_ahora.x, base.y, _guion_foco_ahora.z)
+		var d_g: float = cp_dist * clampf(_guion_zoom_ahora / maxf(_tam_camara, 0.1), 0.6, 1.6)
+		var s: float = smoothstep(0.0, 1.0, _k_guion)
+		b = b.lerp(g, s)
+		dist = lerpf(dist, d_g, s)
+	_base_jefe = b
+	_dist_jefe = dist
+	return dist
 
 
 func _actualizar_diorama() -> void:

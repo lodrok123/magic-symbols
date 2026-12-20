@@ -62,7 +62,7 @@ extends Node3D
 ## Triángulos: un matojo son `briznas × 3` (cada brizna 2 tramos = 3 triángulos); una tarjeta o una flor, 2. A tope: 220 × 18 + 220 × 2 + 40 × 2 ≈ 4,5 k por bloque,
 ## ×25 bloques visibles ≈ 112 k (docs/HIERBA_OPTIMIZACION.md pedía < 150 k).
 const TOPES: Dictionary = {
-	"matojos_por_bloque": 300,      ## 2.ª pasada (Pablo: «más contraste»): los corros van ×2,2 de tupidos; 300 × 15 + 300 × 2 + 40 × 2 ≈ 5,2 k triángulos, ×25 bloques ≈ 130 k
+	"matojos_por_bloque": 300,      ## 2.ª pasada (Pablo: «más contraste»): los corros van ×2,05 de tupidos; 300 × 15 + 300 × 2 + 40 × 2 ≈ 5,2 k triángulos, ×25 bloques ≈ 130 k
 	"tarjetas_por_bloque": 300,
 	"flores_por_bloque": 40,
 	"triangulos_por_bloque": 6000,
@@ -74,7 +74,7 @@ const AGRUPADO: Dictionary = {
 	"umbral_calva": 0.64,           ## valor del ruido a partir del cual la casilla es calva (más alto = calvas más pequeñas y escasas)
 	"mata_alto_centro": 1.9,        ## 2.ª pasada: en el corazón de un corro los matojos son ×1,9 de altos…
 	"mata_alto_claro": 0.55,        ## …y en el claro ×0,55 (antes 1,3 y 0,8: `MATA_ALTURA_CENTRO/CLARO`, que siguen para `procedural` false)
-	"mata_densidad_x": 2.2,         ## …y la rejilla es ×2,2 de tupida (antes 1,7 `MATA_MULT_DENSIDAD`); con los topes por bloque
+	"mata_densidad_x": 2.05,         ## …y la rejilla es ×2,05 de tupida (antes 1,7 `MATA_MULT_DENSIDAD`); con los topes por bloque
 	"tam_densidad": 3.1,            ## tamaño (u) del ruido de densidad: dentro de una mata, unas zonas más tupidas que otras
 	"densidad_min": 0.45,           ## fracción de la rejilla que sobrevive donde el ruido de densidad vale 0 (en 1 sobrevive todo)
 	"rejilla_x": 1.3,               ## la rejilla de briznas y tarjetas es 1,3× más tupida: las calvas y el ruido quitan ≈ un tercio, así el presupuesto de copias queda como antes, pero en corros
@@ -97,6 +97,58 @@ const NOMBRES_MODO: Array = ["briznas", "tarjetas pintadas", "briznas + tarjetas
 
 const COLORES_FLOR: Array = [Color(1.0, 0.78, 0.86), Color(1.0, 1.0, 0.96), Color(1.0, 0.93, 0.55),
 	Color(0.80, 0.78, 1.0), Color(1.0, 0.70, 0.62)]
+
+const MAX_MANCHAS := 48
+const RECUPERACION := """
+uniform vec4 manchas_ceniza[48];
+uniform int total_ceniza=0;
+varying float rastro;
+varying float tierno;
+varying float ocre;
+varying float humedad_real;
+varying float zona_luz;
+varying float semilla_hoja;
+vec4 recuperar(vec2 p,float quemada){
+    if(total_ceniza==0) return vec4(1.0,quemada*0.91,0.0,0.0);
+    float ond=sin(p.x*3.1+0.65*cos(p.y*6.2))+0.68*cos(p.y*4.8+p.x)+0.4*sin(11.6*p.x+7.5*p.y);
+    float azar=fract(sin(dot(floor(p*9.0),vec2(67.2,125.3)))*147.18);
+    float dano=0.0;
+    float parcial=0.0;
+    float brote=0.0;
+
+    for(int j=0;j<total_ceniza;j++){
+        vec4 m=manchas_ceniza[j];
+        if(any(greaterThan(abs(p-m.xy),vec2(m.z)))) continue;
+        float radial=length(p-m.xy)/m.z+0.048*ond+0.034*(azar-0.5);
+        float centro=1.0-smoothstep(0.20,0.65,radial);
+        float inicio=clamp(2.4+6.6*centro+1.65*ond+1.6*azar,1.8,12.0);
+        float sano=smoothstep(inicio,inicio+10.2+4.5*centro,m.w);
+        // W negativo codifica la edad del fuego. Al apagarlo empieza el rebrote.
+        float edad_h = -1.0-m.w;
+        float efecto=centro*(1.0-sano)*(m.w<0.0 ? smoothstep(.15,2.1,edad_h) : 1.0);
+        parcial=max(parcial,smoothstep(.08,1.7,edad_h)*(1.-smoothstep(3.,5.8,edad_h))*(1.-smoothstep(.34,1.48,length(p-m.xy)+.08+.10*azar)));
+        dano=max(dano,efecto);
+        brote=max(brote,centro*4.0*sano*(1.0-sano));
+
+    }
+    float r=max(dano,quemada*0.91);
+
+    return vec4(mix(1.0,0.115,dano),r,brote,parcial);
+}
+"""
+
+
+func actualizar_ceniza(sitios: PackedVector4Array) -> void:
+	var total := mini(sitios.size(), MAX_MANCHAS)
+	if total > 0:
+		sitios = sitios.duplicate()
+		sitios.resize(MAX_MANCHAS)
+	for mat: ShaderMaterial in [_mat_matojo, _mat_tarjeta]:
+		if mat != null:
+			mat.set_shader_parameter("total_ceniza", total)
+			if total > 0:
+				mat.set_shader_parameter("manchas_ceniza", sitios)
+
 
 const CODIGO_MATOJO: String = """
 shader_type spatial;
@@ -137,6 +189,7 @@ uniform bool manta_bosque_activa = false;
 varying float cobertura_copa;
 // FUNCIONES_CONTACTO
 varying vec3 tinte;
+// RECUPERACION
 varying float quemado;
 varying float mojado;
 varying float escarcha;
@@ -158,7 +211,15 @@ void vertex() {
 	escarcha = max(hu.g, e.b);
 	// Quemada: se queda en un cuarto de alto. Crecida (el agua la hace brotar): el doble de alta. Mojada: algo lacia.
 	float cre = texture(crecida, uv_e).r;
-	VERTEX.y *= mix(1.0, 0.12, smoothstep(0.2, 0.8, e.r)) * mix(1.0, 1.7, cre) * mix(1.0, 0.85, mojado);   // 6.14: quemada = rastrojo muy corto
+	vec4 fase_ceniza = recuperar(origen.xz, e.r);
+	ocre = fase_ceniza.w;
+	zona_luz = .5+.24*sin(5.5*origen.x+cos(4.*origen.z))+.21*cos(4.5*origen.z+origen.x);
+	semilla_hoja = fract(sin(dot(floor(origen.xz*12.),vec2(13.13,71.17)))*413.18);
+	humedad_real = mojado*(.77+.22*zona_luz);
+	float retorno = mix(fase_ceniza.x,0.70,ocre*.75);
+	rastro = fase_ceniza.y;
+	tierno = fase_ceniza.z;
+	VERTEX.y *= min(retorno, mix(1.0, 0.12, smoothstep(0.2, 0.8, e.r))) * mix(1.0, 1.7, cre) * mix(1.0,0.72,humedad_real)*mix(1.0,0.94,mojado);   // 6.14: quemada = rastrojo muy corto
 	vec3 mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	// INSTANCE_CUSTOM.a = fase propia del matojo (0..1; 1 = la de siempre): dos matojos vecinos no se mecen a la vez.
 	float t = TIME * 1.7 + mundo.x * 0.55 + mundo.z * 0.35 + INSTANCE_CUSTOM.a * 6.2832;
@@ -208,6 +269,18 @@ void fragment() {
 	c *= mix(1.0, 0.6, mojado);                                                   // mojada: más oscura (EoW: −30 a −40 %)
 	c = mix(c, vec3(0.80, 0.88, 0.94), escarcha * mix(0.2, 0.6, alto));          // escarcha: blanco azulado, más en las puntas (sin llegar a nieve)
 	ALBEDO = c * tinte * brillo * mix(vec3(1.0), vec3(0.76, 0.77, 0.67), cobertura_copa) * mix(pie_oscuro, 1.0, smoothstep(0.0, pie_alto, alto));
+	vec3 pajizo=mix(vec3(0.053,0.032,0.019),vec3(0.16,0.094,0.032),alto);
+	ALBEDO=mix(ALBEDO,pajizo,0.94*rastro*(1.-.44*ocre));
+	ALBEDO=mix(ALBEDO,vec3(0.17,0.212,0.039),tierno*(0.16+0.39*alto));
+	float punta_h=smoothstep(.35,.91,alto);
+	float perla_h=smoothstep(.68,.97,semilla_hoja)*smoothstep(.67,.89,alto);
+	float reflejo_h=.54+.46*sin(TIME*2.35+semilla_hoja*27.+zona_luz*7.);
+	float k_h=humedad_real;
+	ALBEDO*=mix(vec3(1.),vec3(.39,.66,.72),min(1.,1.32*k_h));
+	ALBEDO=mix(ALBEDO,vec3(.019,.065,.037),.40*k_h);
+	ALBEDO+=vec3(.15,.23,.17)*punta_h*reflejo_h*k_h*(.19+.45*zona_luz);
+	ALBEDO+=vec3(.58,.68,.59)*perla_h*k_h*(.24+.76*reflejo_h);
+	ALBEDO=mix(ALBEDO,mix(vec3(.11,.047,.012),vec3(.53,.225,.043),punta_h),ocre*.91);
 	ROUGHNESS = mix(1.0, 0.45, max(mojado, escarcha * 0.8));
 	SPECULAR = max(mojado * 0.35, escarcha * 0.4);                              // un brillo: mojada y escarcha reflejan algo de luz
 }
@@ -253,6 +326,7 @@ uniform bool manta_bosque_activa = false;
 varying float cobertura_copa;
 // FUNCIONES_CONTACTO
 varying vec3 tinte;
+// RECUPERACION
 varying float quemado;
 varying float mojado;
 varying float escarcha;
@@ -276,7 +350,15 @@ void vertex() {
 	mojado = max(hu.r, e.g);
 	escarcha = max(hu.g, e.b);
 	float cre = texture(crecida, uv_e).r;
-	float escala_y = mix(1.0, 0.1, smoothstep(0.2, 0.8, e.r)) * mix(1.0, 1.6, cre) * mix(1.0, 0.85, mojado);   // 6.14
+	vec4 fase_ceniza = recuperar(origen.xz, e.r);
+	ocre = fase_ceniza.w;
+	zona_luz = .5+.24*sin(5.5*origen.x+cos(4.*origen.z))+.21*cos(4.5*origen.z+origen.x);
+	semilla_hoja = fract(sin(dot(floor(origen.xz*12.),vec2(13.13,71.17)))*413.18);
+	humedad_real = mojado*(.77+.22*zona_luz);
+	float retorno = mix(fase_ceniza.x,0.70,ocre*.75);
+	rastro = fase_ceniza.y;
+	tierno = fase_ceniza.z;
+	float escala_y = min(retorno, mix(1.0, 0.1, smoothstep(0.2, 0.8, e.r))) * mix(1.0, 1.6, cre) * mix(1.0,0.72,humedad_real)*mix(1.0,0.94,mojado);   // 6.14
 	vec3 der = normalize(INV_VIEW_MATRIX[0].xyz);
 	// W2 (2/11): el apartado de la tarjeta es el mismo de las briznas (radial, con el rastro de muelle y el arrastre de la marcha), proyectado sobre el eje de la pantalla en que se inclina.
 	vec2 ap = apartar_de(origen.xz, posicion_jugador.xz, 1.0) + apartar_de(origen.xz, rast1.xz, rast1.w) + apartar_de(origen.xz, rast2.xz, rast2.w)
@@ -300,7 +382,7 @@ void vertex() {
 		meneo += dot(normalize(dr + vec2(0.001, 0.0)), der_xz) * rafaga_muelle(length(dr)) * alto * alto * 0.45 * (1.0 - 0.7 * escarcha);
 	}
 	float porte = fuerza_contacto > 0.0 ? escala_contacto(origen.xz) : 1.0;
-	vec3 mundo = origen + (der * (VERTEX.x + meneo + tumbar) + arr * VERTEX.y * escala_y) * esc * porte;
+	vec3 mundo = origen + (der * (VERTEX.x + meneo + tumbar) * sqrt(retorno) + arr * VERTEX.y * escala_y) * esc * porte;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(mundo, 1.0)).xyz;
 }
 void fragment() {
@@ -315,6 +397,18 @@ void fragment() {
 	col *= mix(1.0, 0.6, mojado);                                                // mojada: más oscura
 	col = mix(col, vec3(0.80, 0.88, 0.94), escarcha * mix(0.2, 0.6, alto_v));    // escarcha: más en las puntas (sin llegar a nieve)
 	ALBEDO = col * brillo * mix(vec3(1.0), vec3(0.76, 0.77, 0.67), cobertura_copa) * mix(pie_oscuro, 1.0, smoothstep(0.0, pie_alto, alto_v));
+	vec3 pajizo=mix(vec3(0.053,0.032,0.019),vec3(0.16,0.094,0.032),alto_v);
+	ALBEDO=mix(ALBEDO,pajizo,0.94*rastro*(1.-.44*ocre));
+	ALBEDO=mix(ALBEDO,vec3(0.17,0.212,0.039),tierno*(0.16+0.39*alto_v));
+	float punta_h=smoothstep(.35,.91,alto_v);
+	float perla_h=smoothstep(.68,.97,semilla_hoja)*smoothstep(.67,.89,alto_v);
+	float reflejo_h=.54+.46*sin(TIME*2.35+semilla_hoja*27.+zona_luz*7.);
+	float k_h=humedad_real;
+	ALBEDO*=mix(vec3(1.),vec3(.39,.66,.72),min(1.,1.32*k_h));
+	ALBEDO=mix(ALBEDO,vec3(.019,.065,.037),.40*k_h);
+	ALBEDO+=vec3(.15,.23,.17)*punta_h*reflejo_h*k_h*(.19+.45*zona_luz);
+	ALBEDO+=vec3(.58,.68,.59)*perla_h*k_h*(.24+.76*reflejo_h);
+	ALBEDO=mix(ALBEDO,mix(vec3(.11,.047,.012),vec3(.53,.225,.043),punta_h),ocre*.91);
 	ROUGHNESS = mix(1.0, 0.45, max(mojado, escarcha * 0.8));
 	SPECULAR = max(mojado * 0.35, escarcha * 0.4);
 }
@@ -486,7 +580,7 @@ float rafaga_muelle(float d) {
 
 
 static func _codigo(base: String) -> String:
-	var codigo: String = base.replace("// FUNCIONES_CONTACTO", FUNCIONES_CONTACTO).replace("// RACHAS_RAFAGA", RACHAS_RAFAGA)
+	var codigo: String = base.replace("// RECUPERACION", RECUPERACION).replace("// FUNCIONES_CONTACTO", FUNCIONES_CONTACTO).replace("// RACHAS_RAFAGA", RACHAS_RAFAGA)
 	return codigo.replace(", shadows_disabled", "") if RECIBE_SOMBRA else codigo
 
 
@@ -623,8 +717,13 @@ func _sembrar_casilla(c: Vector2i, rect: Rect2, acc: Dictionary) -> void:
 	casillas[c] = 0
 	# Calva: la casilla entera sin detalle (huecos entre corros), por ruido (manchas con forma, `es_calva`). En el corazón de una mata
 	# (matas ≥ 0,98: también la casilla que la naturaleza acaba de germinar) no hay calvas.
+	# El centro regula el conjunto y el ruido local conserva el borde irregular.
+	# La hierba germinada da 1 en ambos y mantiene toda la densidad.
+	var centro := rc.get_center()
+	var mata_centro := float(_matas.call(centro.x, centro.y)) if con_matas and procedural else 1.0
+	var cobertura := smoothstep(0.72, 0.91, mata_centro)
 	if procedural and es_calva(c, semilla):
-		if not con_matas or float(_matas.call(rc.get_center().x, rc.get_center().y)) < 0.98:
+		if not con_matas or mata_centro < 0.98:
 			return
 	var alto_centro: float = float(AGRUPADO["mata_alto_centro"]) if procedural else MATA_ALTURA_CENTRO
 	var alto_claro: float = float(AGRUPADO["mata_alto_claro"]) if procedural else MATA_ALTURA_CLARO
@@ -648,7 +747,7 @@ func _sembrar_casilla(c: Vector2i, rect: Rect2, acc: Dictionary) -> void:
 				continue            # ruido de densidad: dentro de una mata, zonas más tupidas y zonas ralas
 			var m: float = 1.0
 			if con_matas:
-				m = float(_matas.call(x, z))
+				m = cobertura * float(_matas.call(x, z))
 				if rng.randf() > lerpf(CLARO_DENSIDAD, 1.0, m):
 					continue            # antes de pedir el peso (lo caro): en los claros casi todo se descarta aquí
 			var w: float = float(_peso.call(x, z))
@@ -704,7 +803,7 @@ func _sembrar_casilla(c: Vector2i, rect: Rect2, acc: Dictionary) -> void:
 					continue
 				var m2: float = 1.0
 				if con_matas:
-					m2 = float(_matas.call(x2, z2))
+					m2 = cobertura * float(_matas.call(x2, z2))
 					if rng.randf() > lerpf(CLARO_DENSIDAD, 1.0, m2):
 						continue
 				var w2: float = float(_peso.call(x2, z2))
@@ -730,7 +829,7 @@ func _sembrar_casilla(c: Vector2i, rect: Rect2, acc: Dictionary) -> void:
 	for i in range(n_flor):
 		var x3: float = rc.position.x + rng.randf() * rc.size.x
 		var z3: float = rc.position.y + rng.randf() * rc.size.y
-		var r_m: float = float(_matas.call(x3, z3)) if con_matas else 1.0
+		var r_m: float = cobertura * float(_matas.call(x3, z3)) if con_matas else 1.0
 		var r_w: float = float(_peso.call(x3, z3))
 		var col: Color = COLORES_FLOR[rng.randi() % COLORES_FLOR.size()]
 		var n_grupo: int = 1 + rng.randi() % 3
@@ -965,6 +1064,23 @@ func subir_crecida() -> void:
 	if _crecida_sucia and _tex_crecida != null:
 		_tex_crecida.update(_img_crecida)
 		_crecida_sucia = false
+
+
+func con_escarcha(c: Vector2i) -> bool:
+	return _humedad.has(c) and float(_humedad[c][1]) > _reloj
+
+
+func humedad_actual(c: Vector2i) -> float:
+	if not _humedad.has(c):
+		return 0.0
+	var h: Array = _humedad[c]
+	return clampf((float(h[0]) - _reloj) / FUNDIDO_S, 0.0, 1.0) * float(h[2])
+
+
+func limitar_humedad(c: Vector2i, limite: float) -> void:
+	if _humedad.has(c):
+		_humedad[c][2] = minf(float(_humedad[c][2]), limite)
+
 
 
 ## La hierba de la casilla `c` se ve mojada `MOJADA_S` s (`intensidad` 0..1: los bordes del área regada, menos).

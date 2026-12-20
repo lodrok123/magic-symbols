@@ -237,6 +237,7 @@ static func vecino(desde: int, dir: Vector2, validos: Array) -> int:
 
 
 class Hueco extends Control:
+	var morral := false
 	var id: String = ""
 	var cantidad: int = 0
 	var bloqueado: bool = false
@@ -321,7 +322,12 @@ class Hueco extends Control:
 		var r := Rect2(Vector2.ZERO, size)
 		var estado: String = "bloqueado" if bloqueado else ("vacio" if silueta else ("encima" if _encima else ("lleno" if id != "" else "vacio")))
 		var arte: Texture2D = BolsaUI.tex("mochila_hueco" if estado == "lleno" else "mochila_hueco_" + estado)
-		if arte != null:
+		if morral:
+			var borde := Color("ffe593") if _encima else Color("a47a41")
+			BolsaUI._caja(Color("0b190fba"),borde if id != "" else Color.TRANSPARENT,1,6).draw(get_canvas_item(),r)
+			if id == "" and not bloqueado:
+				BolsaUI.discontinuo(self,BolsaUI.camino(r.grow(-1),5),borde,1,4,3)
+		elif arte != null:
 			draw_texture_rect(arte, r, false)
 		else:
 			var rad: float = clampf(size.x * 0.14, 5.0, 10.0)

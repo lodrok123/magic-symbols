@@ -902,7 +902,7 @@ centro = Vector2i(16, 55)
 [node name="Muebles" type="Node3D" parent="." unique_id=1068441436]
 
 [node name="Banco" type="Node3D" parent="Muebles" unique_id=1372811333]
-transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, -2.38, 0.32000005, -1.55)
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, -2.62, 0.32000005, -1.55)
 metadata/colision_malla = "Banco"
 
 [node name="Tabla1" type="MeshInstance3D" parent="Muebles/Banco" unique_id=1489451492]

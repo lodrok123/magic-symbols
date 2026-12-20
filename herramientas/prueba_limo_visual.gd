@@ -18,7 +18,7 @@ func _initialize() -> void:
 	var l := LimoVisual3D.new()
 	base.add_child(l)
 	await _s(0.2)
-	_ok("1 se instancia con cuerpo, núcleo y cara", l.material_cuerpo != null and l.get_node_or_null("Escala/Aplaste/Cuerpo/Nucleo") != null and l.get_node_or_null("Escala/Aplaste/Cuerpo/Cara") != null)
+	_ok("1 cuerpo y cara sin núcleo ni espiral", l.material_cuerpo != null and l.get_node_or_null("Escala/Aplaste/Cuerpo/Nucleo") == null and l.get_node_or_null("Escala/Aplaste/Cuerpo/Trazo") == null and l.get_node_or_null("Escala/Aplaste/Cuerpo/Cara") != null)
 	_ok("1 tamaño normal 1,0", is_equal_approx(l.tamano, 1.0))
 
 	# Elementos: el uniform cambia al color del elemento de las runas.
@@ -113,107 +113,49 @@ func _initialize() -> void:
 	pq.tamano = 0.6
 	_ok("7 un pequeño no se divide", pq.dividir().is_empty())
 
-	# Limo de tinta viva (8/12): el trazo de pincel cambia de dibujo y de color con el elemento, espesa en el grande y sobrevive a dividir y congelar.
 	var tz := LimoVisual3D.new()
 	base.add_child(tz)
 	await _s(0.3)
-	var trazo: MeshInstance3D = tz.get_node_or_null("Escala/Aplaste/Cuerpo/Trazo")
-	_ok("8 existe el nodo Trazo con malla y shader", trazo != null and trazo.mesh != null and trazo.mesh.get_surface_count() == 1 and tz.material_trazo != null and trazo.material_override == tz.material_trazo)
-	_ok("8 el núcleo es el ojo del remolino (el final de la pincelada)", absf(tz.get_node("Escala/Aplaste/Cuerpo/Nucleo").position.y - tz._punto_trazo(1.0).y) < 0.001)
-	var mt: ShaderMaterial = tz.material_trazo
-	_ok("8 neutro: patrón 0 y tinta añil/azulada", int(mt.get_shader_parameter("patron_nue")) == 0 and (mt.get_shader_parameter("color_nue") as Color).b > (mt.get_shader_parameter("color_nue") as Color).r)
-	var patrones: Array = []
-	var colores: Array = []
-	var colores2: Array = []
-	for e in ["fuego", "agua", "tierra"]:
-		tz.cargar(e)
-		await _s(0.05)
-		var fund_ini: float = mt.get_shader_parameter("fundido")
-		await _s(0.5)
-		var pat: int = int(mt.get_shader_parameter("patron_nue"))
-		var col: Color = mt.get_shader_parameter("color_nue")
-		_ok("8 %s: el trazo cambia de dibujo (patrón %d) y de color %s" % [e, pat, col.to_html(false)], pat > 0 and not patrones.has(pat) and not colores.has(col))
-		_ok("8 %s: el fundido va de 0 a 1 (~0,35 s)" % e, fund_ini < 1.0 and is_equal_approx(mt.get_shader_parameter("fundido"), 1.0), "ini %.2f" % fund_ini)
-		patrones.append(pat)
-		colores.append(col)
-		colores2.append(mt.get_shader_parameter("color2_nue"))
-	var cf: Color = colores[0]
-	var cf2: Color = colores2[0]
-	_ok("8 el fuego del trazo es rojo/naranja, nunca amarillo", cf.r > 0.6 and cf.g < 0.5 and cf.g < cf.r * 0.6 and cf2.r > 0.5 and cf2.g < 0.2)
-	_ok("8 el agua del trazo usa la paleta del agua del mundo", (colores[1] as Color).is_equal_approx(LimoVisual3D.PALETA_AGUA.HONDO))
-	_ok("8 la gelatina entera toma el color del elemento (tinte alto con el centro claro: ≥ 0,55 y contorno saturado)", tz.material_cuerpo.get_shader_parameter("tinte_cuerpo") >= 0.55)
-	tz.cargar("")
-	await _s(0.5)
-	_ok("8 cargar(\"\") devuelve el trazo a la tinta neutra", int(mt.get_shader_parameter("patron_nue")) == 0)
-	# Grande: el trazo se ensancha.
-	var ancho0: float = mt.get_shader_parameter("grande")
-	tz.cargar("fuego")
-	await _s(0.5)
-	tz.cargar("fuego")
-	await _s(1.2)
-	_ok("8 grande: el trazo se ensancha", tz.esta_grande() and ancho0 < 0.01 and float(mt.get_shader_parameter("grande")) > 0.95 and float(mt.get_shader_parameter("espesor_grande")) > 0.0, "grande %.2f" % float(mt.get_shader_parameter("grande")))
-	# Congelar: el trazo se apaga y deja de fluir.
+	# El tinte y la punta identifican a cada elemento, incluso al dividirse.
+	var tonos: Array[Color] = []
+	for variante in ["fuego","agua","tierra","hielo","rayo","viento","sonido","naturaleza"]:
+		tz.cargar(variante)
+		await _s(0.55)
+		var piel: Color = tz.material_cuerpo.get_shader_parameter("tono_cuerpo")
+		_ok("8 %s tiene su propio tono" % variante, piel.a > 0.99 and not tonos.has(piel) and piel.is_equal_approx(LimoVisual3D.TONOS_CUERPO[variante]))
+		_ok("8 %s comparte el tono con la punta" % variante, piel.is_equal_approx(tz.material_punta.get_shader_parameter("tono_cuerpo")))
+		_ok("8 %s sin trazo ni núcleo" % variante, not tz._cuerpo.has_node("Trazo") and not tz._cuerpo.has_node("Nucleo"))
+		tonos.append(piel)
+	tz.cargar("naturaleza")
+	await _s(1.0)
+	_ok("8 el grande intensifica la piel", float(tz.material_cuerpo.get_shader_parameter("intensidad")) > 0.95)
 	tz.congelar(true)
 	await _s(0.8)
-	var f1: float = mt.get_shader_parameter("fase")
-	await _s(0.3)
-	var f2: float = mt.get_shader_parameter("fase")
-	_ok("8 congelado: el trazo sigue ahí, apagado y sin fluir", tz.get_node_or_null("Escala/Aplaste/Cuerpo/Trazo") != null and is_equal_approx(float(mt.get_shader_parameter("congelado")), 1.0) and is_equal_approx(f1, f2))
+	_ok("8 el hielo apaga los brotes", not tz.vfx_activo())
 	tz.congelar(false)
 	await _s(0.8)
-	var f3: float = mt.get_shader_parameter("fase")
-	await _s(0.2)
-	_ok("8 descongelado: la tinta vuelve a fluir", float(mt.get_shader_parameter("fase")) > f3)
-	# Dividir: los hijos también llevan trazo, con el dibujo del padre.
-	var hz: Array = tz.dividir()
-	await _s(1.2)
-	var todos: bool = hz.size() == 2
-	for hh in hz:
-		var tr: Node = (hh as Node).get_node_or_null("Escala/Aplaste/Cuerpo/Trazo")
-		todos = todos and tr != null and int((hh as LimoVisual3D).material_trazo.get_shader_parameter("patron_nue")) == 1 and is_equal_approx(float((hh as LimoVisual3D).material_trazo.get_shader_parameter("fundido")), 1.0)
-	_ok("8 dividir: los dos hijos llevan su Trazo con el dibujo de fuego", todos)
+	var brotes := tz.dividir()
+	await _s(1.0)
+	var heredan := brotes.size() == 2
+	for hijo in brotes:
+		heredan = heredan and hijo.elemento == "naturaleza" and tonos.back().is_equal_approx(hijo.material_cuerpo.get_shader_parameter("tono_cuerpo"))
+	_ok("8 las hijas heredan la piel", heredan)
 	# Muerte: la gelatina sí toma el color entero.
 	var mz := LimoVisual3D.new()
 	base.add_child(mz)
 	await _s(0.2)
 	mz.tenir_muerte(Color(0.2, 0.2, 0.2))
 	await _s(0.5)
-	_ok("8 tenir_muerte tiñe el cuerpo con fuerza", mz.material_cuerpo.get_shader_parameter("tinte_cuerpo") > 0.6 and (mz.material_trazo.get_shader_parameter("color_nue") as Color).v < 0.4)
+	_ok("8 tenir_muerte tiñe el cuerpo con fuerza", mz.material_cuerpo.get_shader_parameter("tinte_cuerpo") > 0.6 and float(mz.material_cuerpo.get_shader_parameter("apagada")) > 0.99 and (mz.material_cuerpo.get_shader_parameter("color_elemento") as Color).v < 0.4)
 
-	# Tercera pasada (8/12): silueta con punta posterior, pincelada 3D en dos capas, tinta con retraso y silueta que cambia con el elemento.
 	var fz := LimoVisual3D.new()
 	base.add_child(fz)
 	await _s(0.3)
 	var mc: ShaderMaterial = fz.material_cuerpo
 	_ok("9 silueta: lóbulos en la base y punta posterior (uniforms del vertex)", float(mc.get_shader_parameter("fo_lobulos")) > 0.05 and float(mc.get_shader_parameter("fo_punta")) > 0.2 and float(mc.get_shader_parameter("fo_curl")) > 0.1 and fz._cuerpo.get_aabb().size.z >= 0.99)
-	_ok("9 la punta no se recorta por culling (margen extra)", fz._trazo.extra_cull_margin > 0.0)
-	var delante: bool = true
-	for k9 in 11:
-		delante = delante and fz._punto_trazo(float(k9) / 10.0).z > 0.1
-	_ok("9 la pincelada se pinta en la cara delantera (z>0 en todo el recorrido: se ve de frente)", delante, "ini %.2f · fin %.2f" % [fz._punto_trazo(0.0).z, fz._punto_trazo(1.0).z])
-	var a_ini: Vector3 = fz._punto_trazo(0.0)
-	var a_fin: Vector3 = fz._punto_trazo(1.0)
-	var c9: Vector2 = LimoVisual3D.TRAZO_CENTRO
-	var r_ini9: float = (Vector2(a_ini.x, a_ini.dot(LimoVisual3D.TRAZO_VISTA_ARRIBA)) - c9).length()
-	var r_fin9: float = (Vector2(a_fin.x, a_fin.dot(LimoVisual3D.TRAZO_VISTA_ARRIBA)) - c9).length()
-	_ok("9 la pincelada es un remolino que se cierra hacia dentro (el final, más cerca del centro; no vuelve al inicio)", r_fin9 < r_ini9 * 0.6 and a_ini.distance_to(a_fin) > 0.15, "r ini %.2f · fin %.2f · dist %.2f" % [r_ini9, r_fin9, a_ini.distance_to(a_fin)])
-	_ok("9 la pincelada es una capa pintada: cáscara esférica más pequeña que el cuerpo y espiral en los uniforms", (fz._trazo.mesh is SphereMesh) and (fz._trazo.mesh as SphereMesh).radius < 0.5 and float(fz.material_trazo.get_shader_parameter("giro")) > 4.0 and float(fz.material_trazo.get_shader_parameter("r_fin")) < float(fz.material_trazo.get_shader_parameter("r_ini")))
-	# Retraso de la tinta al saltar: se queda atrás (opuesto al avance), y al aterrizar se asienta.
-	fz.position = Vector3(0.0, 0.0, 6.0)
-	await _s(0.2)
-	fz.saltar(Vector3.RIGHT)
-	var max_rez: float = 0.0
-	var min_x: float = 0.0
-	var t1: int = Time.get_ticks_msec()
-	while fz.en_salto and Time.get_ticks_msec() - t1 < 4000:
-		await process_frame
-		max_rez = maxf(max_rez, fz._rez.length())
-		min_x = minf(min_x, fz._rez.x)
-	_ok("9 al saltar la tinta se queda rezagada (hacia atrás del avance)", max_rez > 0.02 and min_x < -0.01, "máx %.3f · x mín %.3f" % [max_rez, min_x])
-	await _s(1.8)
-	_ok("9 tras aterrizar la tinta se asienta", fz._rez.length() < 0.01, "%.4f" % fz._rez.length())
+	_ok("9 la punta no se recorta por culling (margen extra)", fz._punta.extra_cull_margin > 0.0)
 	# La silueta cambia con cada teñido y vuelve al neutro.
-	var claves: Dictionary = {"fuego": "llama", "agua": "ola", "tierra": "roca", "hielo": "faceta", "rayo": "zig", "viento": "remolino"}
+	var claves: Dictionary = {"fuego": "llama", "agua": "ola", "tierra": "roca", "hielo": "faceta", "rayo": "zig", "viento": "remolino", "sonido": "onda", "naturaleza": "hoja"}
 	var firmas: Array = []
 	for e2 in claves.keys():
 		fz.cargar(e2)
@@ -222,12 +164,6 @@ func _initialize() -> void:
 		var firma: String = str(snappedf(float(mc.get_shader_parameter("fo_punta")), 0.01)) + "|" + str(snappedf(float(mc.get_shader_parameter("fo_bajo")), 0.01)) + "|" + str(snappedf(float(mc.get_shader_parameter("fo_curl")), 0.01)) + "|" + k
 		_ok("9 %s: la silueta toma su forma (%s = 1) y es distinta de las demás" % [e2, k], is_equal_approx(float(mc.get_shader_parameter("fo_" + k)), 1.0) and not firmas.has(firma), firma)
 		firmas.append(firma)
-	fz.cargar("fuego")
-	await _s(0.7)
-	_ok("9 fuego: el trazo levanta los extremos (f_llama = 1)", is_equal_approx(float(fz.material_trazo.get_shader_parameter("f_llama")), 1.0))
-	fz.cargar("tierra")
-	await _s(0.7)
-	_ok("9 tierra: el pigmento se acumula abajo (f_roca = 1, f_llama = 0)", is_equal_approx(float(fz.material_trazo.get_shader_parameter("f_roca")), 1.0) and float(fz.material_trazo.get_shader_parameter("f_llama")) < 0.01)
 	fz.cargar("")
 	await _s(0.7)
 	var neutra: bool = true
@@ -263,7 +199,6 @@ func _initialize() -> void:
 	var rt: Color = rc.get_shader_parameter("rim_color")
 	_ok("10 tierra: contorno arena", rt.r > rt.g and rt.g > rt.b and rt.r > 0.8, rt.to_html(false))
 	_ok("10 el contorno tiene fuerza y emisión", float(rc.get_shader_parameter("rim_fuerza")) > 0.5 and float(rc.get_shader_parameter("rim_emision")) > 0.1)
-	_ok("10 la pincelada es más oscura que el cuerpo del mismo tono (tierra)", (rz.material_trazo.get_shader_parameter("color_nue") as Color).v < Pulso3D.color_de("tierra").v * 0.6)
 	rz.cargar("")
 	await _s(0.7)
 	var rn: Color = rc.get_shader_parameter("rim_color")
@@ -276,7 +211,7 @@ func _initialize() -> void:
 	await _s(0.4)
 	_ok("11 neutro: no hay VFX ni nodos de VFX", not vz.vfx_activo() and vz.get_node_or_null("Escala/Vfx") == null)
 	_ok("11 la punta es una malla propia con volumen (tubo de varios anillos)", vz.get_node_or_null("Escala/Aplaste/Punta") != null and (vz.get_node("Escala/Aplaste/Punta") as MeshInstance3D).mesh.get_faces().size() > 300)
-	for e11 in ["fuego", "agua", "tierra", "hielo", "rayo", "viento"]:
+	for e11 in ["fuego", "agua", "tierra", "hielo", "rayo", "viento", "sonido", "naturaleza"]:
 		vz.cargar(e11)
 		await _s(0.7)
 		var coste: Array = vz.vfx_coste()
@@ -310,7 +245,6 @@ func _initialize() -> void:
 	quit(1 if _fallos > 0 else 0)
 
 
+## Las transiciones avanzan con delta. Esperar tiempo de simulación también con --fixed-fps.
 func _s(seg: float) -> void:
-	var t0: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < seg * 1000.0:
-		await process_frame
+	await create_timer(seg).timeout

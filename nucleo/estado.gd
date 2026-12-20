@@ -83,6 +83,15 @@ static func nuevo() -> Estado:
 	return _inst
 
 
+# Orden físico del brazal, compartido con la selección 1–4.
+const GEMAS := ["gema_resina", "gema_baba", "gema_humo", "gema_rocio"]
+const COFRES_GEMAS := ["bosque01prototipo01.cats5.cofre", "cuevaterrafinaprototipo01.jefe1.cofre", "bosque01prototipo01.cats10.lugar.cofre", "lugarapostadero.lugar.glifo"]
+const PISTAS_GEMAS := ["Bosque · Cofre del muro", "Terra Fina · Cofre del jefe", "Bosque · Cofre del rebote", "Apostadero · Cofre de búsqueda"]
+
+func engarzada(i: int) -> bool:
+	return i>=0 and i<GEMAS.size() and cuenta(GEMAS[i])>0
+
+
 func cuenta(id: String) -> int:
 	return int(items.get(id, 0))
 
@@ -98,6 +107,8 @@ func huecos_usados() -> int:
 
 ## Cuántas unidades de `id` caben todavía: los huecos libres a la pila de ESE objeto, más lo que le falta a su última pila para llenarse.
 func sitio_para(id: String) -> int:
+	if id in GEMAS:
+		return 0 if cuenta(id)>0 else 1
 	if Objetos.es_pieza(id) or Objetos.va_al_cordel(id):
 		return PILA_PIEZAS                    # 11/11: una pieza de mejora siempre cabe; 2/12: un objeto clave, también
 	var pila: int = Objetos.pila(id)
@@ -122,6 +133,8 @@ func agregar(id: String, n: int = 1) -> int:
 
 
 func quitar(id: String, n: int = 1) -> bool:
+	if id in GEMAS:
+		return false
 	if cuenta(id) < n:
 		return false
 	var resto: int = cuenta(id) - n
@@ -158,6 +171,8 @@ func sitio_en_almacen(id: String) -> int:
 
 ## Pasa `n` de la mochila al cofre mágico; devuelve cuántas pasaron.
 func guardar_en_almacen(id: String, n: int) -> int:
+	if id in GEMAS:
+		return 0
 	var k: int = mini(mini(n, cuenta(id)), sitio_en_almacen(id))
 	if k <= 0:
 		return 0

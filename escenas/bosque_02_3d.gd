@@ -146,6 +146,11 @@ var _terminado: bool = false
 var _quemados: Array = []
 
 
+## Los cofres se instancian después de sembrar el decorado.
+func celdas_reservadas_decorado() -> Array:
+	return COFRES_MAGICOS
+
+
 func _ready() -> void:
 	call_deferred("_arrancar")
 

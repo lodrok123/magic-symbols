@@ -1,0 +1,16 @@
+{
+  "tanda": "Conceptos de entorno · Terrafina y Bosque 01 · C",
+  "actualizado": "2026-12-19",
+  "puzles": {
+    "terrafina": {
+      "decision": "aceptado",
+      "comentario": "Versión C adoptada como concepto de dirección artística de Cueva de Terrafina.",
+      "fecha": "2026-12-19"
+    },
+    "bosque01": {
+      "decision": "aceptado",
+      "comentario": "Versión C adoptada como concepto de dirección artística de Bosque 01.",
+      "fecha": "2026-12-19"
+    }
+  }
+}

@@ -2,7 +2,7 @@ extends "res://herramientas/escenario_base.gd"
 ## PRUEBA DE LA HIERBA EN MATAS Y LOS ADORNOS DE LOS CLAROS (5/11, diario 370). Corre en headless:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_hierba_matas.gd   (los puntos 3 y 4 necesitan VENTANA: sin ella, el MultiMesh no guarda las posiciones; se saltan con un AVISO)
 ## Carga el Bosque 02 (el nivel horneado, como el juego) y siembra aparte, con la misma función de peso, la hierba de TODO el mapa dos veces: sin matas (como antes) y con ellas.
-##   1. las matas: el campo `_mata_hierba` tiene claros y centros (cobertura entre 25 % y 75 %) y la siembra con matas NO pone más briznas ni tarjetas que la de antes;
+##   1. las matas: el campo `_mata_hierba` tiene claros y centros (cobertura entre 25 % y 75 %) y la siembra con matas respeta el margen del 25 % de copias;
 ##   2. la densidad por casilla de hierba varía mucho más con matas (coeficiente de variación de las briznas por casilla `v`);
 ##   3. la hierba no crece donde no debe: ni una brizna en casillas de camino, agua, piedra o pared (los mismos límites que antes);
 ##   4. los adornos (`_sembrar_adornos`): hay, son de setas y de piedras pisables, caen en casillas de hierba, lejos de caminos/agua/marcadores/piezas/piezas de puzle, y son deterministas.
@@ -111,8 +111,7 @@ func _siembra() -> void:
 		var mal: int = 0
 		for b in h.nodos_bloques():
 			var nb: Node = b as Node
-			var m1: Node = nb.get_node_or_null("briznas")
-			if m1 != null:
+			for m1 in nb.find_children("briznas*", "MultiMeshInstance3D", false, false):
 				var mm: MultiMesh = (m1 as MultiMeshInstance3D).multimesh
 				bri += mm.instance_count
 				for i in range(mm.instance_count):
@@ -151,7 +150,7 @@ func _siembra() -> void:
 		await process_frame
 	var a: Dictionary = res[false]
 	var d: Dictionary = res[true]
-	# 6/11 (2.ª pasada de la hierba en bloques, DIARIO 418): los corros van ×2,2 de tupidos (`Hierba3D.AGRUPADO.mata_densidad_x`), así que con matas puede haber hasta un 25 % más de copias que sin ellas; los topes por bloque mandan
+	# 6/11 (2.ª pasada de la hierba en bloques, DIARIO 418): la densidad de los corros se ajusta (`Hierba3D.AGRUPADO.mata_densidad_x`), así que con matas puede haber hasta un 25 % más de copias que sin ellas; los topes por bloque mandan
 	_ok("2 con matas no hay más de un 25 % más de briznas y tarjetas que sin ellas (coste acotado)", int(d["bri"]) + int(d["tar"]) <= (int(a["bri"]) + int(a["tar"])) * 1.25,
 		"briznas %d → %d (%.0f %%), tarjetas %d → %d (%.0f %%)" % [a["bri"], d["bri"], 100.0 * float(d["bri"]) / maxf(float(a["bri"]), 1.0), a["tar"], d["tar"], 100.0 * float(d["tar"]) / maxf(float(a["tar"]), 1.0)])
 	if DisplayServer.get_name() == "headless":
@@ -174,6 +173,12 @@ func _adornos() -> void:
 	var mal_cerca: int = 0
 	var bloq: Dictionary = _t.get("_bloqueadas")
 	var oc: Dictionary = _t.call("_ocupacion_adornos")
+	var reservas: Array = _t.get_node("Reglas").celdas_reservadas_decorado()
+	var invasiones := 0
+	for punto: Vector3 in pos + _t.get("_adornos_borde_pos"):
+		if reservas.has(_t._celda_de(punto)):
+			invasiones += 1
+	_ok("5 casillas de los cofres libres de adornos y flores de borde", not reservas.is_empty() and invasiones == 0, str(invasiones))
 	for p in pos:
 		var pv := p as Vector3
 		var c := Vector2i(floori(pv.x / s), floori(pv.z / s))
@@ -219,13 +224,25 @@ func _adornos() -> void:
 	for id in lotes:
 		tam[id] = (lotes[id] as Array).size()
 	var base_n: int = (_t.get("_adornos_pos") as Array).size()
-	var c_prueba := Vector2i(12, 36)
-	_t.call("_grupo_adornos", c_prueba, {})
-	var a1: Array = (_t.get("_adornos_pos") as Array).slice(base_n)
-	var b1: int = (_t.get("_adornos_pos") as Array).size()
-	_t.call("_grupo_adornos", c_prueba, {})
-	var a2: Array = (_t.get("_adornos_pos") as Array).slice(b1)
-	_ok("8 un grupo sale igual cada vez (determinista por casilla)", a1.size() > 0 and a1 == a2, "%d y %d adornos" % [a1.size(), a2.size()])
+	var grupos_antes: int = _t._n_adornos
+	# Comprobar la repetición sobre los grupos del nivel. Una casilla ocupada no puede ser el ejemplo positivo.
+	var centros: Dictionary = {}
+	for punto: Vector3 in pos:
+		centros[_t._celda_de(punto)] = true
+	var grupos := 0
+	var iguales := true
+	for c_prueba: Vector2i in centros:
+		var inicio := pos.size()
+		_t.call("_grupo_adornos", c_prueba, {})
+		var a1 := pos.slice(inicio)
+		var corte := pos.size()
+		_t.call("_grupo_adornos", c_prueba, {})
+		var a2 := pos.slice(corte)
+		if not a1.is_empty():
+			grupos += 1
+		if a1 != a2:
+			iguales = false
+	_ok("8 los grupos se repiten con posiciones idénticas", grupos > 0 and iguales, "%d grupos" % grupos)
 	for id in lotes:
 		var arr: Array = lotes[id] as Array
 		while arr.size() > int(tam.get(id, 0)):
@@ -233,6 +250,9 @@ func _adornos() -> void:
 	var ap: Array = _t.get("_adornos_pos")
 	while ap.size() > base_n:
 		ap.pop_back()
+	_t._n_adornos = grupos_antes
+	_t._adornos_setas = n_set
+	_t._adornos_piedras = n_pie
 
 
 func _es_de_grupo(pos: Array, o: Vector2) -> bool:

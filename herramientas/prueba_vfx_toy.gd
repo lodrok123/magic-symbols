@@ -349,9 +349,9 @@ func _parametrico() -> void:
 	var b2: FuegoToy = _ft(F.BOLA, 0.6, 0.3, 0.2)
 	await process_frame
 	var ll: MeshInstance3D = b1.find_child("Llama", true, false) as MeshInstance3D
-	_ok("bola 0,4·0,8·0,4: quad de 2,4 m (radio 0,4) y escala Y 2 (elipsoide alta)", ll != null and _cerca((ll.mesh as QuadMesh).size.x, 2.4, 0.01) and _cerca(ll.scale.y, 2.0, 0.01))
+	_ok("bola 0,4·0,8·0,4: radio 0,4 y semieje Y 0,8 (elipsoide alta)", ll != null and ll.mesh is SphereMesh and _cerca((ll.mesh as SphereMesh).radius * ll.scale.x, 0.4, 0.01) and _cerca(ll.scale.y, 0.8, 0.01))
 	var ll2: MeshInstance3D = b2.find_child("Llama", true, false) as MeshInstance3D
-	_ok("bola 0,6·0,3·0,2: radio = máx(x, z) = 0,6 (quad de 3,6 m) y escala Y 0,5", ll2 != null and _cerca((ll2.mesh as QuadMesh).size.x, 3.6, 0.01) and _cerca(ll2.scale.y, 0.5, 0.01))
+	_ok("bola 0,6·0,3·0,2: radio = máx(x, z) = 0,6 y semieje Y 0,3", ll2 != null and ll2.mesh is SphereMesh and _cerca((ll2.mesh as SphereMesh).radius * ll2.scale.x, 0.6, 0.01) and _cerca(ll2.scale.y, 0.3, 0.01))
 	b1.queue_free()
 	b2.queue_free()
 	await process_frame
@@ -654,8 +654,10 @@ func _ronda_pablo() -> void:
 	var bv: FuegoToy = _ft(F.BOLA, 0.4, 0.4, 0.4, true)
 	var bq: FuegoToy = _ft(F.BOLA, 0.4, 0.4, 0.4, false)
 	await process_frame
-	_ok("la llama de la bola lleva los parámetros de vuelo (afila_cola %.1f, cabeza_vuelo %.2f): solo actúan con `inclin` = 1, así que la bola quieta no cambia" % [float(_param(bv, "Llama", "afila_cola")), float(_param(bv, "Llama", "cabeza_vuelo"))],
-		float(_param(bv, "Llama", "afila_cola")) > 0.0 and float(_param(bv, "Llama", "cabeza_vuelo")) > 1.0 and float(_param(bq, "Llama", "inclin")) == 0.0)
+	await create_timer(0.16).timeout
+	var cola := bv.get_node("Cuerpo/Envoltura") as MultiMeshInstance3D
+	_ok("Cometa enlaza seis lenguas y un núcleo", cola.multimesh.instance_count == 7 and cola.multimesh.use_custom_data)
+	_ok("Solo la bola en vuelo alarga su estela", float(_param(bv, "Llama", "cometa")) > 0.95 and float(_param(bq, "Llama", "cometa")) == 0.0 and float(cola.material_override.get_shader_parameter("cometa")) > 0.95)
 	var cod_b: String = FileAccess.get_file_as_string(DIR + "fuego_lelu_bola.gdshader")
 	_ok("shader de la bola: el estrechamiento de la cola va multiplicado por `inclin`", cod_b.contains("afila_cola * inclin * ya / rad") and cod_b.contains("mix(1.0, cabeza_vuelo, inclin)"))
 	var bola_val: Node3D = _cargar("BolaFuegoToy")

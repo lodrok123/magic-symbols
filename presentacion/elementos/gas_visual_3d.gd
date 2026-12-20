@@ -44,20 +44,28 @@ func actualizar(dt: float) -> void:
 		# Si llega otro cambio antes del fin de la transición, conservar lo
 		# que se veía, en vez de saltar de nuevo al estado viejo completo.
 		var factor: float = clampf(desde / 0.1, 0, 1)
+		# 20/12 (rendimiento): mismos bytes que antes, pero con índices corridos en vez de campo.indice(Vector3i) por celda
+		# (el orden z, y, x del bucle ES el orden del índice) y arrays locales.
+		var ant: PackedFloat32Array = anterior
 		if textura != null:
-			for i in range(anterior.size()): anterior[i] = lerpf(anterior[i], _ultima[i], factor)
+			var ult: PackedFloat32Array = _ultima
+			for i in range(ant.size()): ant[i] = lerpf(ant[i], ult[i], factor)
+			anterior = ant
 		imagenes.clear()
+		var tx: int = campo.tam.x
+		var ty: int = campo.tam.y
+		var i: int = 0
 		for z in range(campo.tam.z):
 			var bytes := PackedByteArray()
-			bytes.resize(campo.tam.x * campo.tam.y * 2)
-			for y in range(campo.tam.y):
-				for x in range(campo.tam.x):
-					var i: int = campo.indice(Vector3i(x, y, z))
-					var j: int = (y * campo.tam.x + x) * 2
-					# La escala visual no elimina el inventario al cuantizarlo.
-					bytes[j] = int(clampf(anterior[i] / escala_densidad, 0, 1) * 255.0)
-					bytes[j + 1] = int(clampf(actual[i] / escala_densidad, 0, 1) * 255.0)
-			imagenes.append(Image.create_from_data(campo.tam.x, campo.tam.y, false, Image.FORMAT_RG8, bytes))
+			bytes.resize(tx * ty * 2)
+			var j: int = 0
+			for n in range(tx * ty):
+				# La escala visual no elimina el inventario al cuantizarlo.
+				bytes[j] = int(clampf(ant[i] / escala_densidad, 0, 1) * 255.0)
+				bytes[j + 1] = int(clampf(actual[i] / escala_densidad, 0, 1) * 255.0)
+				i += 1
+				j += 2
+			imagenes.append(Image.create_from_data(tx, ty, false, Image.FORMAT_RG8, bytes))
 		if textura == null:
 			textura = ImageTexture3D.new()
 			textura.create(Image.FORMAT_RG8, campo.tam.x, campo.tam.y, campo.tam.z, false, imagenes)

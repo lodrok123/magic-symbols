@@ -62,6 +62,8 @@ var _borde_vida: ColorRect = null              ## E3: el borde rojo (la misma vi
 var _t_latido_vida: float = 0.0
 
 
+var _brazal := preload("res://presentacion/ui/brazal_hud.gd").new()
+
 func _ready() -> void:
 	layer = 9
 	add_to_group("hud_eow")
@@ -105,6 +107,7 @@ func _ready() -> void:
 	_punto_infusion.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_punto_infusion.visible = false
 	raiz.add_child(_punto_infusion)
+	raiz.add_child(_brazal)
 	_circulo = Circulo.new()
 	_circulo.consumibles = consumibles
 	_circulo.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -204,6 +207,7 @@ func _actualizar_guardia() -> void:
 	if _aguante_guardia == null:
 		return
 	var g: Variant = jugador.get("guardia") if jugador != null else null
+	_brazal.actualizar(g as Guardia)
 	if not (g is Guardia) or not (g as Guardia).visible_hud():
 		_aguante_guardia.visible = false
 		if _punto_infusion != null:
@@ -325,6 +329,16 @@ func _input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo or k.alt_pressed or k.ctrl_pressed or k.meta_pressed:
 		return
+	if k.keycode>=KEY_1 and k.keycode<=KEY_4 and libre() and jugador is Jugador3D:
+		var g := (jugador as Jugador3D).guardia
+		if g!=null and g.levantada:
+			get_viewport().set_input_as_handled()
+			var id: String=Guardia.ESENCIAS[k.keycode-KEY_1]
+			if not Estado.i().engarzada(k.keycode-KEY_1) or Estado.i().cuenta(id)>0:
+				g.infundir(id)
+			else:
+				g._no_puedes("Crea "+Objetos.nombre(id).to_lower()+" en Síntesis")
+			return
 	if k.is_action("usar_consumible"):
 		if libre() and not (jugador != null and jugador.has_method("lleva_carga") and bool(jugador.call("lleva_carga"))):      # 4/11: Q con un objeto en brazos lo suelta (CargarObjeto3D), no bebe
 			get_viewport().set_input_as_handled()
@@ -522,10 +536,12 @@ class Circulo extends Control:
 		_tecla(f, c + Vector2(-RADIO_PX - 6.0, -4.0), "Q", 24.0)
 		_tecla(f, c + Vector2(RADIO_PX * 0.8, -RADIO_PX * 0.95), "R", 20.0)
 		# El nombre, debajo, con contorno.
-		var nombre: String = Objetos.nombre(id) if id != "" else "Sin consumible"
-		var y: float = c.y + RADIO_PX + 20.0
-		draw_string_outline(f, Vector2(0.0, y), nombre, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, TemaInterfaz.CONTORNO_PX, TemaInterfaz.CONTORNO)
-		draw_string(f, Vector2(0.0, y), nombre, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, TemaInterfaz.TEXTO)
+		# 20/12 (revisión de menús): sin consumible no se escribe nada; basta el círculo vacío con su «—».
+		if id != "":
+			var nombre: String = Objetos.nombre(id)
+			var y: float = c.y + RADIO_PX + 20.0
+			draw_string_outline(f, Vector2(0.0, y), nombre, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, TemaInterfaz.CONTORNO_PX, TemaInterfaz.CONTORNO)
+			draw_string(f, Vector2(0.0, y), nombre, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, TemaInterfaz.TEXTO)
 
 	## [fracción que queda (0 = nada que pintar), color] del efecto activo.
 	func _anillo() -> Array:

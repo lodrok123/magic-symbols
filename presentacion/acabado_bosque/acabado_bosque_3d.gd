@@ -338,7 +338,8 @@ func _al_impacto(elemento: String, punto: Vector3) -> void:
 		return
 	if is_instance_valid(_jugador_oido) and Vector2(punto.x, punto.z).distance_to(Vector2(_jugador_oido.global_position.x, _jugador_oido.global_position.z)) > RADIO_MARCAS:
 		return
-	rastros.impacto(Vector2(punto.x, punto.z), elemento)
+	var tenue: bool = elemento == "fuego" and bosque.has_method("hierba_empapada") and bosque.hierba_empapada(punto)
+	rastros.impacto(Vector2(punto.x, punto.z), elemento, 10.45 if tenue else 0.0)
 
 
 ## De la cámara al suelo del centro de la pantalla, a lo largo del eje óptico.

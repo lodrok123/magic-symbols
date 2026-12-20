@@ -18,6 +18,7 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##   Pasos:
 ##     golpe <elemento> <pieza|x:y> [con <glifo>[+<glifo>…]] [desde x:y] [sostener <s>] [, otro golpe …]
 ##         11/12: `sostener <s>` = HAZ SOSTENIDO: el haz sale en rápido y se mantiene la tecla `s` segundos (crece 4 casillas/s hasta 10; el golpe no termina hasta soltar: el tiempo de `espera` cuenta desde ahí).
+##         20/12: con tierra + suelo + flecha, `sostener <s>` monta la LOSA QUE TE LLEVA (`Lanzador3D.montar_losa`) y espera `s` segundos.
 ##         Lanza ese hechizo (por defecto con el glifo `flecha`) a la casilla de la pieza, en orden y separados por `,`. `desde` fija la casilla de tiro (la orilla de entrada);
 ##         sin él se usa la casilla pisable más cercana al blanco (mejor ponerlo: si no, puede elegir una orilla que la jugadora no alcanza). Con el glifo `barrera` (la
 ##         tierra levantada en el blanco) el hechizo sale en el punto, como en la Cueva Resonante. 27/11: también salen en el punto `posicion` y la tierra/el hielo sin `flecha`;
@@ -647,6 +648,9 @@ func _golpear(g: Dictionary) -> String:
 			return "ERROR DE DISEÑO DE LA PLANTILLA en «%s»: entre la orilla de tiro %s y el blanco %s hay agua (%s) y la flecha de fuego se apaga al cruzar agua" % [g["txt"], str(desde), str(objetivo), str(medio)]
 	var glifos: Array = g["glifos"]
 	# 8/12/2026: el kit de pruebas no trae `posicion` (`add_sigil` rechaza un glifo inactivo y el golpe salía sin él): el comprobador da lo que pide el paso. La progresión de verdad la declara `; necesita` de la plantilla.
+	# 18/12/2026: el libro del kit puede estar lleno (6 glifos) y el glifo del paso no entraba (buscar en b2_farol_ruina): el comprobador agranda el libro lo justo.
+	if Repertoire.max_glifos > 0:
+		Repertoire.max_glifos = maxi(Repertoire.max_glifos, Repertoire._sigils.size() + glifos.size())
 	for gl in glifos:
 		Repertoire.unlock_sigil(String(gl))
 	var salio: bool = false
@@ -692,6 +696,12 @@ func _lanzar_sostenido(elem: String, glifos: Array, objetivo: Vector2i, desde: V
 	lanzador.cambios_hechizo = previos
 	if not salio:
 		return false
+	# 20/12 (F5 de la tierra): con el TRAMO (tierra + suelo + flecha), «sostener» es volver a pulsar la página: la losa que te lleva. Se espera `seg` s.
+	if not lanzador._losa_ventana.is_empty():
+		if not lanzador.montar_losa():
+			return false
+		await avanzar_s(seg)
+		return true
 	var n: int = 0
 	while lanzador._haz_sost.is_empty() and n < 120:
 		await process_frame

@@ -157,6 +157,8 @@ class Linaje extends RefCounted:
 	var ajeno: bool = false
 
 var linaje: Linaje = null
+var _hundidas: Dictionary = {}                  ## 19/12: casillas de agua donde ya se hundió la tierra de este hechizo (`TierraHundida`, una vez por casilla)
+var _cota_borde: float = INF                    ## 19/12: cota del borde a la que el muro de tierra rellena la sima en que cae (`_cae_en_sima`)
 var proyectil: bool = false                ## ¿se mueve? (velocidad > 0)
 var activo: bool = false                   ## proyectil en vuelo
 var motivo_fin: String = ""                ## «golpe» | «muro» | «suelo» | «alcance» | «tiempo» | «frenado» | «retorno»
@@ -1202,7 +1204,7 @@ func _haz_empuja_rocas(c0: Vector2i, d2: Vector2) -> int:
 			fila.append(b)
 		elif Terreno3D.bloqueada(c):
 			break
-	return BloqueEmpujable3D.empujar_fila(fila, dir)
+	return BloqueEmpujable3D.empujar_fila(fila, dir, lanz)        # 19/12: con el lanzador, la roca que tiene agua delante se hunde (tierra_identidad, lámina 0)
 
 
 ## Lo que el haz hace en sus casillas (RAYO): la ENERGÍA es la descarga de siempre (recorre el agua y los conductores y golpea a todo lo que haya); el resto marca el estado de suelo que deja el
@@ -1408,9 +1410,52 @@ func eventos_de(geo: Dictionary, origen: Vector2, d: Vector2) -> Array:
 			if adel_m > 0.0:
 				for paso_r in recorrido:
 					paso_r["p"] = (paso_r["p"] as Vector2) - (paso_r["d"] as Vector2) * adel_m
+			# 19/12/2026 (tierra_identidad, lámina 2 «El muro que cae a la sima», aceptada): el muro de TIERRA que viaja PESA: en cuanto pasa sobre una sima cae dentro y ahí acaba su
+			# viaje (la rellena: `_materia_solido`). Si ya nace sobre la sima, no viaja. Un segundo muro pasa por encima de lo rellenado y cae en la fila siguiente.
+			var cayo: bool = _cae_en_sima(eventos, primero_copia)
+			if cayo:
+				recorrido = []
 			for j in range(recorrido.size()):
 				var paso: Dictionary = recorrido[j]
+				var antes_ev: int = eventos.size()
 				_evento(eventos, ya, geo, 1.0, paso["p"], paso["d"], t0 + float(j + 1) / vel, sigue, i)
+				if _cae_en_sima(eventos, antes_ev):
+					recorrido = recorrido.slice(0, j + 1)
+					cayo = true
+					break
+			# El trazo (`camino`) se corta en el BORDE de la sima (el vacío lo para): si el muro de tierra acaba justo delante de una, da un paso más y cae dentro.
+			if not cayo and h.elemento == "tierra" and h.solidez > 0.0:
+				var ult: Dictionary = recorrido.back() if not recorrido.is_empty() else {"p": o, "d": di}
+				# Sigue por encima de lo ya rellenado (losas de tierra) hasta la primera casilla de sima; si topa con otra cosa, nada.
+				for k_mas in range(1, 4):
+					var p_mas: Vector2 = (ult["p"] as Vector2) + (ult["d"] as Vector2) * cas * float(k_mas)
+					var antes_mas: int = eventos.size()
+					_evento(eventos, ya, geo, 1.0, p_mas, ult["d"], t0 + float(recorrido.size() + 1) / vel, sigue, i)
+					if _cae_en_sima(eventos, antes_mas):
+						recorrido.append({"p": p_mas, "d": ult["d"]})
+						break
+					# (las posiciones del trazo van algo por detrás del cuerpo: el primer paso extra puede caer aún en la casilla de antes, firme)
+					# 20/12: SOLO por encima de losas de tierra (antes bastaba con «no sólida» y el muro seguía 3 casillas por el suelo normal: lo cazó prueba_reglas_glifos).
+					var previas: Array = []
+					if k_mas == 1 and antes_mas > 0:
+						previas = ((eventos[antes_mas - 1] as Dictionary).get("ocupa", (eventos[antes_mas - 1] as Dictionary)["celdas"]) as Array)
+					var sobre_losas: bool = eventos.size() > antes_mas
+					var alguna_losa: bool = false
+					for k_ev in range(antes_mas, eventos.size()):
+						for c_ev in ((eventos[k_ev] as Dictionary).get("ocupa", (eventos[k_ev] as Dictionary)["celdas"]) as Array):
+							var ce: Vector2i = c_ev
+							if Terreno3D.plataformas_tierra.has(ce):
+								alguna_losa = true
+							elif not previas.has(ce):
+								sobre_losas = false
+					if sobre_losas and not alguna_losa and k_mas == 1:
+						eventos.resize(antes_mas)          # el paso extra cayó aún en la casilla de antes: no se repite su materia, solo se mira la siguiente
+						continue
+					if sobre_losas and alguna_losa:
+						recorrido.append({"p": p_mas, "d": ult["d"]})
+						continue
+					eventos.resize(antes_mas)
+					break
 			if not golpes_camino.is_empty():
 				var fin: Dictionary = recorrido.back() if not recorrido.is_empty() else {"p": o, "d": di}
 				eventos.append({"t": t0 + float(recorrido.size()) / vel, "celdas": [], "pos": fin["p"], "dir": fin["d"], "golpes": golpes_camino.duplicate()})
@@ -1495,6 +1540,22 @@ func _evento(eventos: Array, ya: Dictionary, geo: Dictionary, s: float, pos: Vec
 		eventos.append({"t": t, "celdas": nuevas, "pos": pos, "dir": d, "ocupa": todas_en_mapa, "copia": copia})
 	elif not nuevas.is_empty():
 		eventos.append({"t": t, "celdas": nuevas, "pos": pos, "dir": d})
+
+
+## 19/12/2026 (tierra_identidad, lámina 2): ¿algún evento desde `desde` pone TIERRA sólida sobre una casilla de sima (vacío sin losa)? Entonces el muro cae ahí. Apunta la cota del
+## borde (los pies de quien lanza, en el momento de lanzar) a la que quedará el relleno.
+func _cae_en_sima(eventos: Array, desde: int) -> bool:
+	if h == null or h.elemento != "tierra" or lanz == null or h.solidez <= 0.0:
+		return false
+	for k in range(desde, eventos.size()):
+		var ev: Dictionary = eventos[k]
+		for c in (ev.get("ocupa", ev["celdas"]) as Array):
+			var cc: Vector2i = c
+			if Terreno3D.en_mapa(cc) and Terreno3D.es_vacio(cc) and not Terreno3D.plataformas_tierra.has(cc):
+				if _cota_borde == INF:
+					_cota_borde = (lanz.jugador as Node3D).global_position.y if lanz.jugador != null else Terreno3D.alto_suelo
+				return true
+	return false
 
 
 ## Las casillas del volumen (a su escala entera) centrado en `pos` mirando a `d`, sin las que quedan fuera del mapa: lo que ocupa en ese paso de su ruta.
@@ -1593,6 +1654,23 @@ func _materia_solido(ctx: Dictionary) -> int:
 			opc["sfx_persistencia"] = true
 			opc["sfx_linaje"] = linaje
 			opc.merge(perfil_solido(cc, ctx))
+			# 19/12/2026 (lámina 0 de tierra_identidad): la tierra no cuaja en el agua, SE HUNDE a la vista (una vez por casilla y hechizo: el muro que viaja pasa por muchas).
+			# 19/12/2026 (lámina 2): sobre la SIMA el muro de tierra cae y la RELLENA: una losa pisable a la cota del borde, que dura lo que una losa del tramo.
+			if String(ctx["elemento"]) == "tierra" and Lanzador3D.en_mapa(cc) and Terreno3D.es_vacio(cc) and not Terreno3D.plataformas_tierra.has(cc) and not lanz.losa_en_camino(cc):
+				var cota: float = _cota_borde if _cota_borde != INF else ((lanz.jugador as Node3D).global_position.y if lanz.jugador != null else Terreno3D.alto_suelo)
+				var una: Array[Vector2i] = [cc]
+				lanz.levantar_plataforma_tierra(una, maxf(GlifoSuelo.vida_de(GlifoSuelo.Caso.PLATAFORMA_TIERRA, h), GlifoSuelo.RELLENO_SIMA_MIN_S), cota, GlifoSuelo.TRAMO_EMERGE_S)
+				GlifoSuelo.efecto_asentar(lanz, cc, cota)
+				if lanz.mundo is Node3D:
+					VfxPuzle3D.polvo(lanz.mundo as Node3D, Terreno3D.centro_de(cc, cota) + Vector3(0.0, 0.1, 0.0), 0.8)
+				PlayLog.event("muro_tierra_rellena_sima", {"celda": [cc.x, cc.y]})
+				puestos += 1
+				continue
+			if String(ctx["elemento"]) == "tierra" and Lanzador3D.en_mapa(cc) and Lanzador3D.es_agua(cc) and not lanz.pozas_tapables.has(cc) and not Terreno3D.plataformas_tierra.has(cc):
+				if not _hundidas.has(cc):
+					_hundidas[cc] = true
+					TierraHundida.hundir(lanz, cc, Terreno3D.casilla * 0.8, "losa")
+				continue
 			for _k in range(int(ctx["niveles"])):
 				if lanz.construir_tierra(cc, true, opc):
 					puestos += 1
@@ -1742,6 +1820,8 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	var z := Lanzador3D.ZonaV2.new()
 	z.lanz = lanz
 	z.ajena = linaje != null and linaje.ajeno
+	if h.muro_geo:
+		z.set_meta("muro_geo", true)   # Distinguir la pared del toque en el encuentro del Canouro.
 	z.sin_dano_propio = h.muro_geo or h.toque          # 27/11 (experimental: muro por geometría): el muro que lanzas no te quema a ti. 7/12/2026 (Pablo: «revisa que el fuego propio no dañe»): el TOQUE básico tampoco, ni cuando nace a tus pies (pared delante) ni si entras en su casilla
 	z.rune = rune
 	z.elemento = String(ctx["elemento"])
@@ -2661,6 +2741,12 @@ func _dar_aplazados() -> void:
 		_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
 
 
+const VaporRio = preload("res://mundo/vapor_material_3d.gd")
+
+func _flecha_sobre_rio() -> bool:
+	return elemento == "fuego" and h.glifos.has("flecha") and lanz.get_meta("flechas_sobre_rio",false)
+
+
 ## Los objetos que no están en los grupos (pulsadores, antorchas, barriles, compuertas, tótems…) son Area3D en la capa reactiva: se encuentran con un rayo del tramo
 ## recorrido, como hacía `trazar`. Un objeto activable detiene el proyectil (más allá de `perfora`); una barrera que bloquea proyectiles también.
 func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
@@ -2683,6 +2769,11 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 			_terminar_o_volver("muro")
 			return
 		if not obj.has_method("on_spell_hit") or fuera_de_juego(obj):
+			continue
+		# La nube de vapor ocupa una caja más alta que la flecha. No cuenta como blanco en este encuentro.
+		if obj is VaporRio and _flecha_sobre_rio() and Terreno3D.letra_de(Terreno3D.celda_de(obj.global_position)) == "~":
+			continue
+		if obj.has_method("acepta_proyectil") and not obj.call("acepta_proyectil", elemento):
 			continue
 		if _aplazar(obj):
 			continue                                   # 13/12/2026: su área asoma de la casilla en la que va a entrar: el golpe se da al tocar el modelo
@@ -2996,8 +3087,21 @@ func _terminar(causa: String) -> void:
 		quedandose = false
 		_revisar_fin()
 		return
+	# En un objeto con contorno, p_log puede quedar en la casilla libre
+	# anterior. Si la copa detuvo la bola, no depositar allí agua o plasma.
+	var copa: Dictionary = {}
+	var bola_basica := elemento in ["agua", "fuego"] and h.glifos == {"flecha": 1} and h.semiejes.is_equal_approx(Vector3.ONE * Sigils.RADIO_BASE_V2)
+	if bola_basica and causa == "muro" and lanz != null and is_instance_valid(lanz.mundo) and lanz.mundo.has_method("contacto_arbusto"):
+		copa = lanz.mundo.call("contacto_arbusto", p, _contacto_celdas)
+		if not copa.is_empty():
+			p_log = p
 	if not seco:
 		_sonar_impacto_vuelo(causa)
+		if causa in ["suelo", "muro", "golpe"] and elemento == "agua" and h.glifos == {"flecha": 1} and lanz != null and is_instance_valid(lanz.mundo) and lanz.mundo.has_method("impacto_arbusto_agua"):
+			if not copa.is_empty():
+				lanz.mundo.call("impacto_arbusto_agua", p, copa)
+			elif causa != "muro" or not bola_basica:
+				lanz.mundo.call("impacto_arbusto_agua", p)
 		terminado.emit(causa, p, _normal_de_fin(causa, dir_fin), _material_de_fin(causa))      # A1: el VFX recibe el fin con su normal y su material
 	if (causa == "muro" or causa == "suelo") and not seco and lanz != null:
 		Sensacion3D.impacto_mundo(lanz, p, dir_fin, h.elemento, _radio_u, causa)      # gamefeel lote 4: parar contra el mundo se nota
@@ -3005,12 +3109,14 @@ func _terminar(causa: String) -> void:
 	if causa != "retorno":
 		# el sitio del impacto es donde se para; si lo paró un golpe, donde está lo golpeado (un goblin en el agua se hiela con su casilla, no la de antes)
 		var sitio: Vector3 = _sitio_golpe if (causa == "golpe" and _sitio_golpe != Vector3.INF) else p_log
-		if not (causa == "golpe" and _bebido):
+		if copa.is_empty() and not (causa == "golpe" and _bebido):
 			_aplicar_materia_en_el_sitio(sitio, dir_fin)    # 7/12/2026 (Pablo): lo que se bebe la materia (el embudo, el agua) no la deja en el suelo de alrededor
 		if seco:
 			prevision["fin"] = sitio
 			prevision["causa"] = causa
 			return                                      # momentos y finales son efectos: en seco no
+		if causa == "suelo" and elemento in ["agua", "fuego"] and lanz != null and is_instance_valid(lanz.mundo) and lanz.mundo.has_method("impacto_bola_hierba"):
+			lanz.mundo.call("impacto_bola_hierba", h, sitio)
 		# MOMENTO «final» (ᚱ + flecha = el pulso sale donde choca, sin caso especial). 29/10 (Pablo): si se paró CONTRA algo (pared, barrera, objeto, enemigo, suelo), sale
 		# de la SUPERFICIE DE CONTACTO (la casilla tocada más la de delante, donde está), no de todo el volumen; así entra en la veta o el agua que ha tocado. Si llegó a su alcance sin tocar nada, del volumen.
 		celdas_final = celdas_de_contacto(sitio, dir_fin)
@@ -3057,6 +3163,9 @@ func _aplicar_materia_en_el_sitio(pos: Vector3, dir: Vector3) -> void:
 	if elemento == "tierra" and h.permanencia <= 0.0 and float(props.get("solidez", 0.0)) <= 0.0:
 		return
 	var celdas: Array = _celdas_en(pos, dir)
+	if _flecha_sobre_rio():
+		# Si se agota el alcance en el aire, no depositar plasma en el cauce inferior.
+		celdas = celdas.filter(func(c: Vector2i) -> bool: return Terreno3D.letra_de(c) != "~")
 	if celdas.is_empty():
 		return
 	var niveles: int = Lanzador3D.GeometriaV2.niveles(g)

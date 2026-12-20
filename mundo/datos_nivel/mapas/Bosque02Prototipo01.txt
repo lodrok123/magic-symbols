@@ -1,0 +1,191 @@
+###################################################################################
+###################################################################################
+##############################################################R####################
+#####################.........###############################.R.###################
+#####################.#######.##############################..R..##################
+#####################.#.T...#.#############################...R...#################
+#####################.#.....#.#############################...RR..#################
+#####################.##.####.#############################....R..#################
+#####################.#.....#.#############################....R..#################
+#####################.#.....#.#############################...RR..#################
+#####################.#.....#.#############################...R...#################
+#####################.........#############################..RR...#################
+#####################.........#############################..R....#################
+#####################g#####################################..RR...#################
+#####################.######################################..R..###.............##
+##...........########.########################################.#####.###########.##
+##.#########.########g#######...##############################g#####.##A......##.##
+##.##.....##.##..........###.....#############################.#####.##.......##.##
+##.##.....##.##..........##..ccc..############################.#####.##.......##.##
+##.##..##.##.##..........##..ccc..############################.#####.##.##.##.##.##
+##.##..##.##.##..........##.......############################g#####.##.##.##.##.##
+##.##.....##.##..........##.......#########.............######.#####.##.......##.##
+##.##.....##.##..........#.........########.###########.######.#####.##.......##.##
+##...........##..........#.........########.###########.##....R....#.............##
+##...........##..........##.......#########.##......T##.##....R....#.............##
+#########g######g####g########g############.##.......##.##....R....##g#############
+#########........####.########.############.##.......##.##....R....##.#############
+#########........####.########.####...#####.##.......##.###...R...###.#############
+#########........####.########.###.....####.##.......##.####.....####.#############
+#########........####.########.###T....####.............######g######g#############
+#########...S....####g########g###.....####.............######..........###########
+#########........####..........####...##########g#############..........###########
+#########........####..........#####g#########..........######..........###########
+#####################..........####..........#..........g....g..........###########
+#####################..........####..........#..........######..........###########
+#####################..........####..........#..A.......######..........###########
+#####################..........####..........#..........######..........###########
+#####################..........####..........#..........######..........###########
+#####################..........g..g..........g.........W###########################
+###################################..........#..........###########################
+###################################..........######################################
+###################################################################################
+###################################################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-19. Nivel «Bosque02Prototipo01», 83 × 43, algoritmo «recorrido», semilla 5.
+;  21 salas, 20 puertas, 8 enemigos, 0 cofres, 6 jarrones. Escena: escenas/PruebaBosque02Prototipo01.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":35,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":0.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"bosque02","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"Bosque02Prototipo01","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"a":"Bosque01Prototipo01:llegada_b2","camino":"principal","id":"boca","tam":[8,7],"tipo":"inicio","titulo":"Viniendo del Bosque 01"},{"camino":"ramal","id":"jabali","plantilla":"jabali_barda_madera","tipo":"puzle","titulo":"El primer jabalí"},{"camino":"principal","id":"claro","tam":[10,8],"tipo":"libre","titulo":"El claro de la ruina"},{"camino":"ramal","id":"farol_ruina","plantilla":"b2_farol_ruina","tipo":"puzle","titulo":"El farol detrás de la ventana"},{"camino":"principal","id":"cruce","tam":[10,8],"tipo":"libre","titulo":"El claro del foxo"},{"camino":"ramal","id":"foxo","plantilla":"lugar_foxo_lobo","tipo":"lugar","titulo":"El foxo del lobo"},{"camino":"ramal","da":"buscar","id":"apostadero","plantilla":"lugar_apostadero_biosbardo","tipo":"lugar","titulo":"El apostadero del biosbardo"},{"camino":"principal","id":"vereda","tam":[10,8],"tipo":"libre","titulo":"El cruce del apostadero"},{"camino":"ramal","id":"farol_movil","plantilla":"buscar_farol_movil","tipo":"puzle","titulo":"El farol que no para"},{"camino":"principal","id":"caza","tam":[10,8],"tipo":"combate","titulo":"La caza"},{"camino":"ramal","id":"arquero","plantilla":"b2_jabali_arquero","tipo":"puzle","titulo":"El jabalí y el arquero"},{"camino":"principal","id":"linde_foxo","tam":[10,8],"tipo":"libre","titulo":"La linde del portón"},{"camino":"principal","id":"porton","plantilla":"b2_porton_leno","tipo":"lugar","titulo":"El portón de leño"},{"a":"MonteSumicio:desde_fraga","camino":"principal","id":"salida","llegada":"llegada_sumicio","plantilla":"b2_subida_sumicio","tipo":"salida","titulo":"La subida a Monte Sumicio"}],"nota":"19/12/2026 (Pablo: «crea la primera propuesta prototipo para bosque 02»). PROTOTIPO del Bosque 02 según docs/CONCEPTO_BOSQUE02_2026-12-18.md. Se entra con fuego, flecha, haz, muro y rebote (3 huecos). Camino: viniendo del Bosque 01 (ramal: el primer jabalí, para aprender a pararlo con muro) → claro de la ruina (ramal: el farol detrás de la ventana, épico de tinta; sin buscar se puede atinar, cuesta) → claro del foxo (ramal: el foxo del lobo, épico de vida) → cruce del apostadero (ramal: el apostadero da BUSCAR y la nota) → la caza (goblins; ramal: el farol que no para, primera prueba de buscar) → linde del portón (ramal: el jabalí y el arquero) → el portón de leño (se abre con la nota) → Monte Sumicio. Las salas de puzle y los lugares solo se abren por el sur: van de ramal, uno por claro, porque en medio del camino no caben. La esquina del chamán (gd20) no cabe: fuera de esta versión.","uniones":[{"a":"jabali","de":"boca"},{"a":"claro","de":"boca"},{"a":"farol_ruina","de":"claro"},{"a":"cruce","de":"claro"},{"a":"foxo","de":"cruce"},{"a":"vereda","de":"cruce"},{"a":"apostadero","de":"vereda"},{"a":"caza","de":"vereda"},{"a":"farol_movil","de":"caza"},{"a":"linde_foxo","de":"caza"},{"a":"arquero","de":"linde_foxo"},{"a":"porton","de":"linde_foxo"},{"a":"salida","de":"porton"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"fuego,flecha,haz,muro,rebote","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":5,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Bosque 02 (prototipo 19/12)","titulos_claros":"","v":2}
+;
+; zona 1,1..81,41 bosque mezcla=0.8 rotulo=Bosque_02_(prototipo_19/12)
+;
+; camara 9,26..16,32
+; camara 2,15..12,24
+; camara 15,17..24,24
+; camara 21,3..29,12
+; camara 21,31..30,38
+; camara 26,16..34,24
+; camara 34,27..38,31
+; camara 35,33..44,40
+; camara 43,21..55,30
+; camara 46,32..55,39
+; camara 68,14..80,24
+; camara 62,30..71,37
+; camara 58,21..66,28
+; camara 59,2..65,15
+; camara 21,14..21,15
+; camara 21,26..21,29
+; camara 30,26..30,29
+; camara 32,38..33,38
+; camara 57,33..60,33
+; camara 69,26..69,28
+; camara 62,17..62,19
+;
+; pieza inicio entrada 12 30
+; pieza a_salida_1 salida 12 32 a=Bosque01Prototipo01:llegada_b2
+; zona 26,16..34,24 bosque mezcla=0.5 nombre=lugar_foxo_lobo rotulo=El_foxo_del_lobo botin=bosque
+; pieza cats5_foso cuenca 29 18 celdas=29,18..31,19
+; pieza cats5_muro_o0 decorado 27 18 modelo=prov_rock_wall_01 dx=-0.3 giro=90 escala=1.1
+; pieza cats5_muro_e0 decorado 33 18 modelo=prov_rock_wall_01 dx=0.3 giro=270 escala=1.1
+; pieza cats5_muro_o1 decorado 27 19 modelo=prov_rock_wall_01 dx=-0.3 giro=90 escala=1.1
+; pieza cats5_muro_e1 decorado 33 19 modelo=prov_rock_wall_01 dx=0.3 giro=270 escala=1.1
+; pieza cats5_muro_o2 decorado 27 20 modelo=prov_rock_wall_01 dx=-0.35 dz=0.4 giro=100 escala=1.15
+; pieza cats5_muro_e2 decorado 33 20 modelo=prov_rock_wall_01 dx=0.35 dz=0.4 giro=260 escala=1.15
+; pieza cats5_muro_o3 decorado 26 22 modelo=prov_rock_wall_02 dx=-0.2 dz=0.2 giro=108 escala=1.15
+; pieza cats5_muro_e3 decorado 34 22 modelo=prov_rock_wall_02 dx=0.2 dz=0.2 giro=252 escala=1.15
+; pieza cats5_pena_a decorado 29 16 modelo=roca_est_musgo_0 dx=-0.2 dz=-0.2
+; pieza cats5_pena_b decorado 31 16 modelo=roca_est_musgo_2 dx=0.2 dz=-0.2 giro=60
+; pieza cats5_helecho_a decorado 27 23 modelo=lost_fern_a escala=1.8
+; pieza cats5_helecho_b decorado 33 23 modelo=lost_fern_a dx=0.2 escala=1.8
+; pieza cats5_flor_a decorado 28 21 modelo=lost_violetflowercluster dx=-0.2 escala=4
+; pieza cats5_flor_b decorado 32 20 modelo=lost_violetflowercluster dx=0.3 escala=4
+; pieza cats5_lb1 loberno 27 22
+; pieza cats5_lb2 loberno 33 22
+; pieza cats5_lb3 loberno 30 21
+; pieza cats5_vg vigia 28 20 de=26,18..34,24 flag=bosque02prototipo01.cats5.lugar.limpio sale=no
+; pieza cats5_cofre cofre 30 17 modelo=epico abre_si=flag.bosque02prototipo01.cats5.lugar.limpio abierto=bosque02prototipo01.cats5.lugar.cofre da=fragmento_savia:1
+; zona 34,27..38,31 bosque mezcla=0.5 nombre=lugar_apostadero_biosbardo rotulo=El_apostadero_del_biosbardo botin=bosque
+; pieza cats6_pena_a decorado 36 27 modelo=roca_est_musgo_0 escala=1.3 dz=0.1
+; pieza cats6_pena_b decorado 37 27 modelo=roca_est_musgo_4 dx=0.3 dz=0.2
+; pieza cats6_tabla decorado 34 28 modelo=cartel escala=3.6 giro=25 dx=0.2 dz=0.3
+; pieza cats6_saco decorado 36 28 modelo=lost_bag_a escala=2.4 dz=0.35
+; pieza cats6_saco_b decorado 37 28 modelo=lost_bag_c escala=1.4 dx=-0.1 dz=0.45 giro=50 solido=si
+; pieza cats6_monton_paja decorado 35 28 modelo=paja escala=2.6 dx=0.35 dz=0 solido=si
+; pieza cats6_helecho_a decorado 38 30 modelo=lost_fern_a escala=1.8
+; pieza cats6_helecho_b decorado 35 31 modelo=lost_fern_a dx=-0.2 dz=0.2 escala=1.8
+; pieza cats6_glifo cofre 37 29 modelo=legendario glifo=buscar abierto=lugarapostadero.lugar.glifo da=gema_rocio:1
+; pieza cats6_farol brasero 34 29
+; pieza cats6_nota nota 38 28 nido=si titulo=Notas_del_biosbardo flag=global.biosbardo.nota texto=«Canto_al_alba_junto_al_portón_de_leño_y_duermo_en_el_apostadero._Quien_lea_esto,_que_suba_a_Sumicio_y_lo_cuente.»_/_Las_notas_del_biosbardo._Los_guardias_del_portón_las_esperan.
+; zona 58,22..66,28 bosque mezcla=0.5 nombre=lugar_porton_leno rotulo=El_portón_de_leño botin=bosque
+; pieza cats12_leno_0 decorado 58 23 modelo=empalizada_sumicio dz=-0.5 solido=si
+; pieza cats12_leno_1 decorado 59 23 modelo=empalizada_sumicio dz=-0.5 solido=si
+; pieza cats12_leno_2 decorado 60 23 modelo=empalizada_sumicio dz=-0.5 solido=si
+; pieza cats12_leno_3 decorado 61 23 modelo=empalizada_sumicio dz=-0.5 solido=si
+; pieza cats12_leno_5 decorado 63 23 modelo=empalizada_sumicio dz=-0.5 solido=si
+; pieza cats12_leno_6 decorado 64 23 modelo=empalizada_sumicio dz=-0.5 solido=si
+; pieza cats12_leno_7 decorado 65 23 modelo=empalizada_sumicio dz=-0.5 solido=si
+; pieza cats12_leno_8 decorado 66 23 modelo=empalizada_sumicio dz=-0.5 solido=si
+; pieza cats12_poste_o decorado 61 23 modelo=lost_totem_a dz=-0.45 dx=0.45 escala=0.7 giro=90 solido=si
+; pieza cats12_poste_e decorado 63 23 modelo=lost_totem_a dz=-0.45 dx=-0.45 escala=0.7 giro=90 solido=si
+; pieza cats12_pena_a decorado 61 24 modelo=roca_est_musgo_0 dx=-0.2 dz=-0.1 escala=1.2
+; pieza cats12_pena_b decorado 63 24 modelo=roca_est_musgo_0 dx=0.25 dz=-0.1 escala=1.2 giro=90
+; pieza cats12_pena_c decorado 60 24 modelo=roca_est_musgo_0 dz=0.1 dx=0.1 giro=30 escala=1.5
+; pieza cats12_pena_d decorado 64 24 modelo=roca_est_musgo_0 dz=0.1 dx=0.1 giro=-50 escala=1.4
+; pieza cats12_pena_e decorado 59 24 modelo=roca_est_musgo_0 giro=120 escala=1.1
+; pieza cats12_pena_f decorado 65 24 modelo=roca_est_musgo_0 dx=0.2 dz=-0.1 giro=200
+; pieza cats12_pena_g decorado 61 25 modelo=roca_est_musgo_0 dx=-0.1 dz=0.1 escala=0.8 giro=75
+; pieza cats12_pena_h decorado 63 25 modelo=roca_est_musgo_0 dx=0.3 dz=0.1 escala=0.75 giro=160
+; pieza cats12_helecho_a decorado 59 26 modelo=lost_fern_a escala=1.8
+; pieza cats12_helecho_b decorado 65 26 modelo=lost_fern_a escala=1.8
+; pieza cats12_helecho_c decorado 60 27 modelo=lost_fern_a dx=0.2 escala=1.8
+; pieza cats12_flor_a decorado 64 27 modelo=lost_violetflowercluster escala=4
+; pieza cats12_flor_b decorado 58 25 modelo=lost_violetflowercluster dx=0.3 escala=4
+; pieza cats12_porton puerta 62 22 modelo=llave llave=global.biosbardo.nota abierto=bosque02prototipo01.cats12.lugar.porton
+; pieza cats12_guardia_a pnj 61 23 quien=guardia nombre=Guardia mira=s dice=Alto._Nadie_sube_a_Monte_Sumicio_sin_las_notas_del_biosbardo._/_¿Que_qué_es_un_biosbardo?_Un_pájaro_muy_listo:_escribe_dónde_canta_y_lo_guarda_en_su_nido,_en_el_árbol_del_apostadero._/_Tráenos_esas_notas_y_te_abrimos. si=global.biosbardo.nota luego=¿Las_traes?_¡Pues_sí_que_existía_el_biosbardo!_Pasa,_el_portón_es_tuyo.
+; pieza cats12_guardia_b pnj 63 23 quien=guardia nombre=Guardia mira=s dice=No_le_hagas_mucho_caso..._aunque_sin_las_notas_no_se_abre._/_El_nido_está_en_el_árbol_del_fondo_del_apostadero,_detrás_del_saco. si=global.biosbardo.nota luego=Mira_tú._Nunca_nadie_había_vuelto_con_las_notas.
+; zona 59,2..65,14 bosque mezcla=0.5 nombre=lugar_subida_sumicio rotulo=La_subida_a_Monte_Sumicio botin=bosque
+; pieza cats13_cartel_sumicio decorado 59 13 modelo=cartel escala=3.6 giro=-20 dz=0.1
+; pieza cats13_poste_o decorado 61 3 modelo=lost_totem_a dx=0.3 escala=0.6 giro=90
+; pieza cats13_poste_e decorado 63 3 modelo=lost_totem_a dx=-0.3 escala=0.6 giro=90
+; pieza cats13_pena_a decorado 59 5 modelo=roca_est_musgo_0 escala=1.3 giro=40
+; pieza cats13_pena_b decorado 65 7 modelo=roca_est_musgo_0 escala=1.4 giro=-30
+; pieza cats13_pena_c decorado 59 10 modelo=roca_est_musgo_0 escala=1.2 giro=120
+; pieza cats13_pena_d decorado 65 12 modelo=roca_est_musgo_0 escala=1.1 giro=200
+; pieza cats13_pena_e decorado 64 4 modelo=roca_est_musgo_0 escala=0.8 giro=75
+; pieza cats13_helecho_a decorado 60 7 modelo=lost_fern_a escala=1.8
+; pieza cats13_helecho_b decorado 64 10 modelo=lost_fern_a escala=1.8
+; pieza cats13_helecho_c decorado 60 4 modelo=lost_fern_a dx=0.2 escala=1.6
+; pieza cats13_helecho_d decorado 64 14 modelo=lost_fern_a escala=1.6
+; pieza cats13_flor_a decorado 61 9 modelo=lost_violetflowercluster escala=4
+; pieza cats13_flor_b decorado 65 5 modelo=lost_violetflowercluster escala=4
+; pieza cats13_flor_c decorado 60 11 modelo=lost_violetflowercluster dx=0.3 escala=4
+; pieza cats1_jabali verraco 7 17 mira=s barda=madera
+; puzle cats1_gana cuando=cats1_jabali.derrotado hace=flag.poner(bosque02prototipo01.cats1.limpio)
+; pieza cats1_cofre cofre 7 21 aparece_si=flag.bosque02prototipo01.cats1.limpio abierto=bosque02prototipo01.cats1.cofre da=oro:40+esquirla_cristal:2
+; pieza cats3_mv0 decorado 24 7 modelo=ss_wall_windows_01 bajo=si
+; pieza cats3_br brasero 24 5 ruta=25,5 vel=2.5
+; puzle cats3_marca cuando=cats3_br.encendido hace=flag.poner(bosque02prototipo01.cats3.hecho)
+; pieza cats3_cofre cofre 27 10 modelo=epico aparece_si=flag.bosque02prototipo01.cats3.hecho abierto=bosque02prototipo01.cats3.cofre da=fragmento_tintero:1
+; muros_ruina 22 4 28 7
+; pieza cats8_br brasero 52 24 ruta=51,24+50,24+49,24+48,24+47,24+46,24 vel=2.5
+; puzle cats8_marca cuando=cats8_br.encendido hace=flag.poner(bosque02prototipo01.cats8.hecho)
+; pieza cats8_cofre cofre 47 28 aparece_si=flag.bosque02prototipo01.cats8.hecho abierto=bosque02prototipo01.cats8.cofre da=oro:40+pocion:1
+; pieza cats10_jabali verraco 74 16 mira=s vida=90 barda=madera
+; pieza cats10_ja1 jarron 77 22
+; pieza cats10_ja2 jarron 71 22
+; pieza cats10_ja3 jarron 77 17
+; pieza cats10_vg vigia 77 16 de=71,16..77,22 flag=bosque02prototipo01.cats10.arq puesto=si
+; puzle cats10_gana cuando=cats10_jabali.derrotado hace=flag.poner(bosque02prototipo01.cats10.jab)
+; pieza cats10_cofre cofre 74 21 aparece_si=flag.bosque02prototipo01.cats10.arq+flag.bosque02prototipo01.cats10.jab abierto=bosque02prototipo01.cats10.cofre da=oro:60+esquirla_cristal:2
+; pieza a_salida_2 salida 62 2 a=MonteSumicio:desde_fraga rotulo=Monte_Sumicio marca=no
+; pieza llegada_sumicio entrada 62 4
+; pieza vigia_9 vigia 46 32 de=46,32..55,39 flag=bosque02prototipo01.sala_9.limpia
+; pieza cerrojo_9 cerrojo 45 38 celdas=45,38+48,31+56,33 sala=46,32..55,39 hasta=bosque02prototipo01.sala_9.limpia
+; puzle abre_9 cuando=vigia_9.todos_derrotados hace=cerrojo_9.abrir
+; pieza jarron_s0_1 jarron 13 26 botin=oro
+; pieza jarron_s2_1 jarron 15 17 botin=oro
+; pieza jarron_s4_1 jarron 23 31 botin=oro
+; pieza jarron_s7_1 jarron 43 33 botin=oro
+; pieza jarron_s9_1 jarron 46 32 botin=oro
+; pieza jarron_s11_1 jarron 66 30 botin=oro
+; zona 9,26..16,32 bosque mezcla=0.5 nombre=claro_0 rotulo=La_entrada
+; zona 2,15..12,24 bosque mezcla=0.5 nombre=pz_jabali_barda_madera rotulo=El_jabalí_de_la_barda_de_madera
+; zona 21,3..29,12 bosque mezcla=0.5 nombre=pz_b2_farol_ruina rotulo=El_farol_detrás_de_la_ventana
+; zona 26,16..34,24 bosque mezcla=0.5 nombre=pz_lugar_foxo_lobo rotulo=El_foxo_del_lobo
+; zona 34,27..38,31 bosque mezcla=0.5 nombre=pz_lugar_apostadero_biosbardo rotulo=El_apostadero_del_biosbardo
+; zona 43,21..55,30 bosque mezcla=0.5 nombre=pz_buscar_farol_movil rotulo=El_farol_que_no_para
+; zona 68,14..80,24 bosque mezcla=0.5 nombre=pz_b2_jabali_arquero rotulo=El_jabalí_y_el_arquero
+; zona 58,21..66,28 bosque mezcla=0.5 nombre=pz_b2_porton_leno rotulo=El_portón_de_leño
+; zona 59,2..65,15 bosque mezcla=0.5 nombre=claro_13 rotulo=La_subida_a_Monte_Sumicio

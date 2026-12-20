@@ -278,7 +278,13 @@ func _y_entrada_max(extra: float) -> float:
 	return y
 var caidas_al_agua: int = 0
 var saltos: int = 0
-var _t_roll: float = 0.0                     ## lo que queda de voltereta (0 = no ruedas)
+## 18/12/2026 (Pablo: «busca una animación para saltar, intégrala en el bucle»): el salto de UAL en `_animar_salto` (despegue → en el aire en bucle → aterrizaje).
+var _despego_saltando: bool = false          ## el vuelo empezó con Espacio (no cayendo de un borde): se ve el despegue
+var _t_aire: float = 0.0                     ## s en el aire (solo cuenta mientras `_animar` llega al salto)
+var _t_aterrizaje: float = -1.0              ## s desde que tocó suelo con el clip de aterrizar puesto (< 0 = no aterriza)
+const T_AIRE_CAIDA: float = 0.12             ## una caída sin saltar más corta que esto (bajar un bordillo) no cambia de clip
+const T_ATERRIZAR_ANDANDO: float = 0.15      ## si al tocar suelo ya se mueve, el aterrizaje solo se ve esto antes de volver a andar o correr
+var _t_roll: float = 0.0                    ## lo que queda de voltereta (0 = no ruedas)
 var _roll_dir: Vector3 = Vector3.ZERO
 var _roll_vel: float = 0.0
 var _roll_cd: float = 0.0                    ## reutilización
@@ -972,7 +978,9 @@ func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guar
 	if muerto or _t_inv > 0.0 or cantidad <= 0.0:
 		return
 	if guardia != null and guardia.golpe(cantidad, desde, atraviesa_guardia):
-		PlayLog.event("guardia_para", {"cantidad": cantidad, "de": _quien_golpea(desde)})      # 17/12: métricas, ¿usa la guardia?
+		# Un único registro por bloqueo cuerpo a cuerpo, también en las perfectas.
+		PlayLog.event("guardia_para", {"cantidad":cantidad, "de":_quien_golpea(desde),
+			"dano":snappedf(cantidad,0.1), "aguante":snappedf(maxf(guardia.aguante,0.0),0.1), "quien":guardia.ultimo_quien})
 		return                                       # la guardia lo ha parado (o lo ha roto: el golpe que la rompe no hace daño)
 	cantidad = Dano.tras_defensa(cantidad, defensa_total())   # F3: la misma fórmula que los enemigos, D_final = máx(0,2·D, D − DEF)
 	if lanz != null and lanz.absorber_golpe(cantidad, desde):
@@ -2038,8 +2046,14 @@ func _cancelar_beber() -> void:
 
 func _mover_con_choque(paso: Vector3) -> void:
 	for v in [paso, Vector3(paso.x, 0.0, 0.0), Vector3(0.0, 0.0, paso.z)]:
-		var destino: Vector3 = position + (v as Vector3)
-		if (v as Vector3).length() > 0.0001 and _puede_estar(destino):
+		var candidato: Vector3 = v
+		if candidato.length_squared() < 0.00000001:
+			continue
+		if not nadando and is_inside_tree():
+			for tejido in get_tree().get_nodes_in_group("paso_zarcillos"):
+				candidato = tejido.ajustar_paso(position, candidato)
+		var destino: Vector3 = position + candidato
+		if candidato.length() > 0.0001 and _puede_estar(destino):
 			position.x = destino.x
 			position.z = destino.z
 			return
@@ -2136,6 +2150,9 @@ func _vertical(delta: float, salto: bool) -> void:
 			return
 
 	var suelo: float = Terreno3D.y_pies(c) + Terreno3D.realce_en(position)      # 4/11: encima de una piedra o un tronco bajo, los pies suben (no bloquean: ver ColisionPieza.REALCE)
+	if Terreno3D.letra_de(c) == "b" and is_inside_tree() and not Terreno3D.plataformas_tierra.has(c):
+		for tejido in get_tree().get_nodes_in_group("paso_zarcillos"):
+			suelo = tejido.altura_apoyo(position, suelo)
 	if en_suelo:
 		if position.y > suelo + TOLERANCIA_SUELO:
 			en_suelo = false                           # se acabó el suelo (bloque caducado): cae
@@ -2151,6 +2168,7 @@ func _vertical(delta: float, salto: bool) -> void:
 				vy = VEL_SALTO
 				en_suelo = false
 				saltos += 1
+				_despego_saltando = true
 				Sfx.play(self, "salto")     # 13/11 (inventario SFX): antes no sonaba
 	if not en_suelo:
 		vy -= GRAVEDAD * delta
@@ -2258,14 +2276,17 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, del
 	if _t_lanzar > 0.0 or _t_golpe > 0.0 or (lanz != null and lanz.modo_lanzar):
 		return
 	if nadando:
+		_t_aire = 0.0
+		_despego_saltando = false
+		_t_aterrizaje = -1.0
 		pj.jugar("swim")                               # swim_forward (rol "swim" de Pj3D); si no existe, walk
 		if pj.animacion_actual != "swim":
 			pj.jugar("walk")
 		pj.set_velocidad_animacion(1.0 if mov != Vector3.ZERO else 0.4)
 		return
 	pj.set_velocidad_animacion(1.0)
-	if not en_suelo:
-		return                                         # en el aire se queda con la pose que tenía
+	if _animar_salto(mov, delta):
+		return                                         # 18/12: despegue, en el aire o aterrizando
 	if _marcha_paso(mov, delta):
 		_marcha_n = _n_animar
 		return                                         # 15/12: manda un clip de frenada, media vuelta o arranque
@@ -2277,6 +2298,41 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, del
 	else:
 		pj.jugar("run" if correr else "walk")
 		pj.set_velocidad_animacion(cadencia_marcha(vel_suelo.length(), _vel_correr if correr else _vel_andar))
+
+
+## 18/12/2026: el salto (clips de UAL, roles salto_inicio / salto_aire / salto_caer de Pj3D). Devuelve true si este fotograma manda uno de ellos.
+##   · Saltando con Espacio: el despegue una vez (Jump_Start a ×1,5, 0,89 s) y, si sigue en el aire, el bucle de Jump.
+##   · Cayendo de un borde sin saltar: el bucle de Jump pasados T_AIRE_CAIDA s (bajar un bordillo no cambia de clip).
+##   · Al tocar suelo tras un salto o una caída larga: el aterrizaje (Jump_Land recortado a 0,8 s, a ×1,6: 0,5 s); quieta entero, moviéndose solo T_ATERRIZAR_ANDANDO s.
+## Un modelo sin estos clips sigue como antes: en el aire se queda con la pose que tenía.
+func _animar_salto(mov: Vector3, delta: float) -> bool:
+	if pj.duracion("salto_aire") <= 0.0:
+		_t_aterrizaje = -1.0
+		return not en_suelo
+	if not en_suelo:
+		_t_aterrizaje = -1.0
+		_t_aire += delta
+		if _despego_saltando and _t_aire < pj.duracion("salto_inicio"):
+			pj.jugar("salto_inicio", true)
+			return true
+		if _despego_saltando or _t_aire >= T_AIRE_CAIDA:
+			pj.jugar("salto_aire")
+			return true
+		return true                                    # primeras décimas de una caída: se queda con la pose que tenía
+	if _t_aire > 0.0:
+		if _despego_saltando or _t_aire >= T_AIRE_CAIDA:
+			_t_aterrizaje = 0.0                        # acaba de tocar suelo
+		_t_aire = 0.0
+		_despego_saltando = false
+	if _t_aterrizaje < 0.0:
+		return false
+	_t_aterrizaje += delta
+	var tope: float = pj.duracion("salto_caer") if mov == Vector3.ZERO else T_ATERRIZAR_ANDANDO
+	if _t_aterrizaje >= tope:
+		_t_aterrizaje = -1.0
+		return false
+	pj.jugar("salto_caer", true)
+	return true
 
 
 ## 15/12/2026: los clips de marcha (ver MARCHA_FRENADAS). Devuelve true si este fotograma manda uno de ellos (y entonces no se pide idle / andar / correr).

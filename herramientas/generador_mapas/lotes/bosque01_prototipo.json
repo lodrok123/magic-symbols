@@ -1,6 +1,6 @@
 {
 	"lote": "bosque01_prototipo",
-	"descripcion": "17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado. Crea el prototipo para el playtesteo»). PROTOTIPO del Bosque 01 con el kit del 17/12 (receta bosque01_prototipo). Nivel nuevo: no toca BosqueProto01 ni la ruta.",
+	"descripcion": "17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado. Crea el prototipo para el playtesteo»). PROTOTIPO del Bosque 01 con el kit del 17/12 (receta bosque01_prototipo). Mapa de Bosque 01 C en la ruta principal de la demo.",
 	"script": "herramientas/crear_bosque01_prototipo.gd",
 	"comun": {},
 	"niveles": [
@@ -33,7 +33,7 @@
 				"camara_a": true,
 				"rotulo": true,
 				"tesoro": false,
-				"titulo_nivel": "Bosque 01 (prototipo 17/12)",
+				"titulo_nivel": "Bosque 01",
 				"rotulos_claros": true
 			},
 			"receta_de": "bosque01_prototipo",

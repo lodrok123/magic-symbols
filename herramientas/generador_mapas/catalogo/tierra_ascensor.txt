@@ -1,0 +1,25 @@
+; catalogo tierra_ascensor
+; titulo El ascensor de contrapeso
+; tipo paso
+; necesita tierra
+; papel ensena tierra
+; validacion aceptado
+; pide subirse a la plataforma y dejar caer la piedra de la tierra sola en el plato
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; diseno 20/12/2026 · Tanda tierra_identidad, lámina 6, ACEPTADA por Pablo (F4). Una cornisa a +1 al norte, separada del suelo por una zanja: no hay rampa ni sitio para
+;  el escalón de suelo + tierra (la losa sobre la zanja queda baja). En la zanja, una plataforma de madera atada a un plato del suelo. Subirse a la plataforma y dejar caer
+;  la piedra de la tierra sola en el plato: el plato baja y la plataforma sube a la cornisa. La piedra se deshace a los 12 s y la plataforma baja sola (`ascensor`).
+; prueba solucion A: cruza 3:5 a 3:2 | golpe tierra 3:3 con ninguno desde 3:2, tierra 3:3 con ninguno desde 3:2 | espera asc arriba | cruza 3:2 a 3:1 | abre cofre desde 5:1 | max 12
+; prueba nada: cruza 3:5 a 3:2 | nunca asc arriba | durante 3
+.......
+.......
+_______
+.......
+.......
+.......
+###.###
+; pieza asc ascensor 3 2 plato=3,3 pide=1 niveles=1 cornisa=0,0..6,1
+; pieza cofre cofre 5 0 abierto=$NIVEL.$ID.cofre modelo=epico da=oro:25

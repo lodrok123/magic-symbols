@@ -1,0 +1,953 @@
+extends "res://escenas/canouro_fase_1.gd"
+## Encuentro completo. El mapa y el kit pertenecen a la prueba, no a la ruta de la demo.
+const Camara = preload("res://laboratorios/lab_camara_perspectiva_3d.gd")
+const Aspecto = preload("res://presentacion/canouro_aspecto.gd")
+const PREPARAR_SALTO := 3.6
+const IMPULSO_FINAL := 0.75
+var aspecto: Aspecto
+var _ultimo_aviso := false
+var _cuenta_salto: MeshInstance3D
+var _tiempo_absorbe := 0.0
+const LUZ_ACECHO := 0.14
+var _foco: Node3D
+var _contraluz: OmniLight3D
+const TAMANO_JEFE := 1.70
+const DISTANCIA_GARRA := 2.05
+const UMBRAL_3 := VIDA * 0.35
+const CENTRO := Vector2i(9,8)
+const ORILLA := [Vector2i(3,12), Vector2i(2,7), Vector2i(4,3), Vector2i(9,1), Vector2i(14,3), Vector2i(16,7), Vector2i(15,12)]
+const INTERIOR := [Vector2i(6,6), Vector2i(12,6), Vector2i(12,10), Vector2i(6,10)]
+const RANGO_LUZ := 13.0
+const DESTELLO := 4.5
+const RADIO_CAIDA := 2.4
+const RADIO_CARGA := 1.15
+const VUELO := 0.82
+const FUEGO_MURO := 12.0
+const EXP_CAIDA := 5.0
+const EXP_MURO := 3.5
+const EXP_MOTA := 2.0
+const DORADO := Color(1.0,0.68,0.18)
+enum Paso {INICIO, RETIRADA, SALTO, PATRULLA, AMAGO, RUGIDO, FIJA, CEGADO, GARRA, CAIDO,
+	BARRIDO, ROTURA, DISTANCIA, APUNTA, FIJA_CARGA, CORRE, FRENA, DERRAPE, ATURDIDO, FINAL}
+var fase := 1
+var paso := Paso.INICIO
+var t := 0.0
+var duracion := 0.0
+var exteriores: Array[Reactivo3D] = []
+var rotas := {}
+var _encendidas := {}
+var _ultimo_suelo := Vector3.ZERO
+var _aviso: AvisoAtaque3D
+var _mensaje := ""
+var _desde := Vector3.ZERO
+var _hasta := Vector3.ZERO
+var _siguiente := Paso.PATRULLA
+var _sentido := 1
+var _indice := 3
+var _reloj := 0.0
+var _turno := 0
+var _intento := false
+var _cola_rotura: Array[Reactivo3D] = []
+var _carga := 0
+var _segunda := false
+var _variante := 0
+var _golpeado := false
+var _rastro: Array[Dictionary] = []
+var _marca_estela := Vector3.ZERO
+var _t_respiro := 0.0
+var _duracion_luz := 1.0
+var _anterior_densidad := -1.0
+var _aro_objetivo: MeshInstance3D
+var _fin := false
+var _mota_equipada := false
+var _salpico := false
+var _salto_corto := 4.5
+var _impulso := 0.0
+var _t_aviso := 0.0
+var cuenta := {}
+
+class Bestia extends Guardian:
+	signal fuego_absorbido(dir: Vector3)
+	var dirigido := false
+
+	func bebe_materia(elemento: String) -> bool:
+		return elemento == "fuego" and protegido()
+
+	func golpe(h: Hechizo, dir: Vector3) -> void:
+		if protegido() and h != null and Materia.calienta(Materia.de(h)):
+			if health > minimo and not muerto:
+				fuego_absorbido.emit(dir)
+			return
+		super.golpe(h,dir)
+
+	func _rango_ataque() -> float:
+		return DISTANCIA_GARRA
+
+	# El mismo proyectil de la prueba de magia hace 54 puntos con sus pulsos.
+	# Conservar el reloj completo para poder encadenar varios impactos.
+	const FACTOR_JEFE := 0.20
+	func receive_damage(cantidad: float, nivel: int = 0) -> void:
+		super.receive_damage(cantidad * FACTOR_JEFE,nivel)
+
+	func quemadura_muro(puntos: float) -> void:
+		super.receive_damage(puntos / _cv2.mult_dano())
+	func _ajustar_al_suelo(delta: float) -> void:
+		# La altura del arco y la de la orilla las determina el encuentro.
+		if not dirigido:
+			super._ajustar_al_suelo(delta)
+	func push(dir: Vector3, fuerza: float, suelo: bool = false, dano: float = -1.0, debil: bool = false) -> void:
+		# Ni las explosiones ni los tics deben echar al jefe al río.
+		pass
+
+func _equipar_jefe(pj: Pj3D, jug: Jugador3D) -> Combate3D:
+	var b := Bestia.new()
+	b.minimo = LIMITE
+	# Antes de equipar para que el esqueleto, los ojos, la niebla y la cápsula compartan escala.
+	pj.set_escala(pj.scale.y * TAMANO_JEFE)
+	pj.position = _pos(Vector2i(9,5))
+	return Combate3D.equipar(pj, _m, jug, jug.lanz, b)
+
+func _pos(c: Vector2i) -> Vector3:
+	return Terreno3D.centro_de(c, Terreno3D.y_pies(c))
+
+func _vestir_cueva() -> void:
+	# Los cristales señalan la profundidad de las paredes. Solo las antorchas disipan el velo.
+	var mineral := StandardMaterial3D.new()
+	mineral.albedo_color = Color("4164a2")
+	mineral.roughness = 0.32
+	mineral.emission_enabled = true
+	mineral.emission = Color("33619c")
+	mineral.emission_energy_multiplier = 0.22
+	var borde := [Vector2i(1,11),Vector2i(1,5),Vector2i(5,1),Vector2i(12,1),
+		Vector2i(16,3),Vector2i(17,9),Vector2i(13,14),Vector2i(5,14)]
+	for i in borde.size():
+		var p := _pos(borde[i])
+		var rebote := OmniLight3D.new()
+		rebote.light_color = Color("649cfa") if i%2 else Color("6979ff")
+		rebote.omni_range = 8.0
+		rebote.omni_attenuation = 0.68
+		rebote.light_energy = 1.65
+		rebote.light_specular = 0.28
+		_m.add_child(rebote)
+		rebote.global_position = p + Vector3.UP*2.35
+		var ruta := "res://arte/lostcave/mallas_res/lost_crystal_blue_%s.res" % ("b" if i%2 else "a")
+		if ResourceLoader.exists(ruta):
+			var cristal := MeshInstance3D.new()
+			cristal.mesh = load(ruta)
+			cristal.material_override = mineral
+			cristal.scale = Vector3.ONE * (1.28 if i%2 else 0.88)
+			cristal.rotation.y = 1.9*i
+			_m.add_child(cristal)
+			cristal.global_position = p
+	var env := _m.get("_env") as Environment
+	env.fog_enabled = true
+	env.fog_light_color = Color("344872")
+	env.fog_density = 0.005
+	env.fog_light_energy = 0.38
+	# La barra superior ya informa de la vida. Evitar que la barra pequeña revele la posición.
+	for pieza in [jefe._barra_fondo,jefe._barra_vida,jefe._barra_perdida,jefe._marca_debil]:
+		if pieza is VisualInstance3D:
+			pieza.layers = 0
+
+func _preparar() -> void:
+	super._preparar()
+	_jug.lanz.set_meta("flechas_sobre_rio",true)
+	distancia_garra = DISTANCIA_GARRA
+	alcance_garra = 2.50
+	ancho_garra = 1.20
+	var capsula := jefe._col.shape as CapsuleShape3D
+	capsula.radius = minf(0.88,jefe.altura * 0.5)
+	jefe._col.position.y = capsula.height * 0.5
+	_ultimo_suelo = _jug.position
+	# Deshacer el encuadre cenital heredado del primer prototipo. A conserva el giro y la rueda.
+	_m.set("cp_cielo",false)
+	_m.call("fijar_modo",Camara.Modo.A,Camara.PRESET_A_ENTRADA)
+	_vestir_cueva()
+	_foco = Node3D.new()
+	_m.add_child(_foco)
+	_foco.global_position = _jug.global_position
+	_m.call("camara_tambien_ver",_foco)
+	_contraluz = OmniLight3D.new()
+	_contraluz.light_color = Color("9c90ff")
+	_contraluz.light_energy = 0.32
+	_contraluz.omni_range = 4.1
+	_contraluz.position = Vector3.UP*2.15
+	jefe.pj.add_child(_contraluz)
+	aspecto = Aspecto.new()
+	_m.add_child(aspecto)
+	aspecto.montar(jefe,_marcas)
+	(jefe as Bestia).fuego_absorbido.connect(_absorber_fuego)
+	for c in ORILLA:
+		for r in antorchas:
+			if r.celda == c:
+				exteriores.append(r)
+				r.apagar_llama()
+				halos[r].visible = false
+				break
+	for r in exteriores:
+		antorchas.erase(r)
+	assert(exteriores.size() == 7 and antorchas.size() == 4)
+
+
+	# Dejar preparado el libro local, sin sustituir las páginas que ya tengan magia.
+	var l := _jug.lanz
+	for i in mini(3, l.pages.size()):
+		if l.pages[i].element != 0:
+			continue
+		l.select_page(i)
+		l.place_element("fuego")
+		for k in [2,3,3][i]:
+			l.place_sigil(["flecha","linea_z","linea_x"][i])
+	l.select_page(0)
+	_aro_objetivo = MeshInstance3D.new()
+	var aro := TorusMesh.new()
+	aro.inner_radius = 1.16
+	aro.outer_radius = 1.30
+	_aro_objetivo.mesh = aro
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0,0.95,0.43)
+	_aro_objetivo.material_override = mat
+	_aro_objetivo.visible = false
+	_m.add_child(_aro_objetivo)
+	_cuenta_salto = _aro_objetivo.duplicate() as MeshInstance3D
+	_cuenta_salto.material_override = mat.duplicate()
+	_cuenta_salto.visible = false
+	_m.add_child(_cuenta_salto)
+
+func _absorber_fuego(dir: Vector3) -> void:
+	if _fin or _tiempo_absorbe > 0.0 or paso in [Paso.BARRIDO,Paso.ROTURA,Paso.DERRAPE]:
+		return
+	_tiempo_absorbe = 0.38
+	aspecto.absorber(dir)
+	_evento("absorcion")
+
+func _postura(dt: float) -> void:
+	_tiempo_absorbe = maxf(0.0,_tiempo_absorbe-dt)
+	var tension := 0.0
+	var cansancio := 0.22 if fase==3 else 0.0
+	var aire := 0.0
+	if paso in [Paso.FIJA,Paso.FIJA_CARGA,Paso.APUNTA]:
+		tension = 0.3 + 0.7 * smoothstep(0.0,1.0,1.0-t/duracion)
+	elif paso == Paso.AMAGO:
+		tension = 0.55
+	elif paso == Paso.SALTO:
+		aire = sin(PI*t/VUELO)
+	elif paso in [Paso.CAIDO,Paso.ATURDIDO,Paso.FRENA]:
+		cansancio = 1.0
+	elif paso == Paso.PATRULLA:
+		tension = 0.36
+	var orgullo := 1.0 if fase==1 and not jefe._cv2.expuesto() else 0.0
+	aspecto.actualizar(dt,tension,cansancio,aire,orgullo,fase)
+
+func _dentro(p: Vector3) -> bool:
+	var c := Terreno3D.celda_de(p)
+	var d := c - CENTRO
+	return Vector2(d.x / 5.5,d.y / 4.6).length() <= 1.0 and not Terreno3D.es_agua(c)
+
+func _seguro(p: Vector3) -> Vector3:
+	var centro := _pos(CENTRO)
+	p.y = centro.y
+	for k in 40:
+		if _dentro(p) and not INTERIOR.has(Terreno3D.celda_de(p)):
+			return p
+		p = p.move_toward(centro,0.5)
+	return centro
+
+func _evento(nombre: String) -> void:
+	cuenta[nombre] = int(cuenta.get(nombre,0)) + 1
+	PlayLog.event("canouro", {"fase":fase,"accion":nombre})
+
+func _estado(nuevo: Paso, segundos: float, pista := "") -> void:
+	_cuenta_salto.visible = false
+	_aro_objetivo.scale = Vector3.ONE
+	paso = nuevo
+	duracion = segundos
+	t = segundos
+	_mensaje = pista
+	jefe.moviendo = 0
+	_aro_objetivo.visible = false
+
+func _mirar(p: Vector3) -> void:
+	var dir := p - jefe.position
+	dir.y = 0
+	if dir.length_squared() > 0.001:
+		jefe.mirada = dir.normalized()
+
+func _avanzar(p: Vector3, v: float, dt: float) -> bool:
+	_mirar(p)
+	jefe.moviendo = 2
+	jefe._v_avance = v
+	jefe.position = jefe.position.move_toward(p, v * dt)
+	return jefe.position.distance_to(p) < 0.03
+
+func _cancelar() -> void:
+	jefe._cancelar_ataque()
+	_doble = false
+	if is_instance_valid(_aviso):
+		_aviso.cancelar()
+	_aviso = null
+	_aro_objetivo.visible = false
+	_cuenta_salto.visible = false
+
+func _velo() -> void:
+	jefe._cv2.niebla_estado = CanouroV2.Niebla.PUESTA
+	jefe._cv2._t_niebla = 0.0
+	jefe._niebla.rebrotar(0.35)
+	jefe.quemando = 0.0
+	jefe.interrupcion = 0.0
+	jefe.stun_timer = 0.0
+	jefe.anim_orden = ""
+	jefe._t_anim = 0.0
+
+func _exponer(seg: float) -> void:
+	_cancelar()
+	jefe._cv2.disipar()
+	jefe._cv2._t_niebla = seg
+	_duracion_luz = seg
+	_clip(CLIP_DESLUMBRADO,0.45)
+	_flash(jefe.position,Color(0.66,0.85,1.0))
+
+func _flash(p: Vector3, color := DORADO) -> void:
+	var luz := OmniLight3D.new()
+	luz.light_color = color
+	luz.omni_range = 6.0
+	luz.light_energy = 7.0
+	_m.add_child(luz)
+	luz.global_position = p + Vector3.UP * 1.6
+	var tw := luz.create_tween()
+	tw.tween_property(luz,"light_energy",0.0,0.48)
+	tw.tween_callback(luz.queue_free)
+	VfxPuzle3D.chispas(_m,p + Vector3.UP * 0.8,false,1.3)
+
+func _oleada() -> void:
+	Sfx3D.play(jefe,"jefe_rugido")
+	var aro := MeshInstance3D.new()
+	var m := TorusMesh.new()
+	m.inner_radius = 0.9
+	m.outer_radius = 1.0
+	aro.mesh = m
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.57,0.38,0.89,0.62)
+	aro.material_override = mat
+	_m.add_child(aro)
+	aro.global_position = jefe.position + Vector3.UP * 0.15
+	var tw := aro.create_tween().set_parallel()
+	tw.tween_property(aro,"scale",Vector3(32,5,32),1.0)
+	tw.tween_property(mat,"albedo_color:a",0.0,1.0)
+	tw.chain().tween_callback(aro.queue_free)
+
+func _physics_process(dt: float) -> void:
+	if _fin:
+		return
+	if not is_instance_valid(_jug) and not terminada:
+		super._physics_process(dt)
+		return
+	if not is_instance_valid(jefe) or jefe.muerto or _jug.muerto:
+		_final()
+		return
+	# Limitar el desplazamiento del foco cuando el animal se aleja a la otra orilla.
+	var atras := Vector3.BACK.rotated(Vector3.UP,deg_to_rad(_m.get("_yaw_vista")))
+	var hacia := jefe.global_position - _jug.global_position
+	var margen := smoothstep(0.0,5.0,hacia.dot(atras))
+	_foco.global_position = _jug.global_position + hacia.limit_length(8.0) + atras * margen * 3.8
+	_postura(dt)
+	_contraluz.light_energy = 0.85 if jefe._cv2.expuesto() else (0.28 if fase == 2 else 0.46)
+	if _dentro(_jug.position):
+		_ultimo_suelo = _jug.position
+	else:
+		_jug.position = _ultimo_suelo
+		_jug.pj.position = _ultimo_suelo
+	_t_aviso = maxf(0.0,_t_aviso-dt)
+	if fase == 1 and jefe.health > LIMITE + 0.001:
+		_salto_corto -= dt
+		if _impulso > 0.0:
+			_impulso = maxf(0.0,_impulso-dt)
+			jefe._salto_y = 0.45 * sin(PI * _impulso/0.46)
+		for r in exteriores:
+			if r.is_lit:
+				r.apagar_llama()
+		super._physics_process(dt)
+		return
+	if fase == 1:
+		_acecho()
+	elif fase == 2 and jefe.health <= UMBRAL_3 + 0.001:
+		_furia()
+	t = maxf(0.0,t - dt)
+	_luces(dt)
+	_motas(dt)
+	_estela(dt)
+	if paso == Paso.SALTO:
+		_volar()
+	elif fase == 2:
+		_patrullar(dt)
+	else:
+		_embestir(dt)
+	if not jefe.muerto:
+		_presentar(dt)
+
+func _perseguir(dt: float, vel: float) -> bool:
+	if not _jug.muerto and _salto_corto <= 0.0 and _plano(jefe.position,_jug.position) > 7.0 and not jefe._cv2.expuesto():
+		_impulso = 0.46
+		_salto_corto = 7.0
+		_clip(CLIP_SALTO,0.46,_duracion(CLIP_SALTO)/0.46)
+		_evento("salto_corto")
+	return super._perseguir(dt,vel * (1.9 if _impulso > 0.0 else 1.0))
+
+func _impacto() -> void:
+	if not jefe.muerto and not terminada:
+		VfxCanouro3D.zarpazo(_m,jefe.position+_frente*1.65+Vector3.UP*1.15,_frente,1.5,0.32)
+	super._impacto()
+
+func _final() -> void:
+	_fin = true
+	_m.call("camara_dejar_de_ver",_foco)
+	terminada = true
+	paso = Paso.FINAL
+	if is_instance_valid(jefe):
+		_cancelar()
+		jefe.quieto = true
+		jefe._salto_y = 0.0
+		if is_instance_valid(jefe._niebla):
+			jefe._niebla.apagar()
+	_segunda = false
+	for tr in _rastro:
+		if is_instance_valid(tr.nodo):
+			tr.nodo.queue_free()
+	_rastro.clear()
+	aspecto.acabar()
+	presentacion.ocultar_barra()
+	_hud.text = "El Canouro ha caído." if not _jug.muerto else "El Canouro te ha vencido."
+	_evento("fin")
+
+func _presentar(dt: float) -> void:
+	presentacion.fijar_vida(jefe.health / VIDA)
+	var cv := jefe._cv2
+	var titulo := "II. Acecho" if fase == 2 else "III. Desesperación"
+	var msg := _mensaje
+	if _tiempo_absorbe > 0.0 and paso != Paso.FIJA:
+		msg = "El velo absorbe el fuego"
+	if cv.expuesto():
+		msg = "Sin velo   ·   Ataca con fuego   %.1f s" % cv._t_niebla
+	if fase == 3 and not sueltos.is_empty():
+		var cantidad := Estado.i().cuenta(OBJETO_MOTE)
+		if cantidad > 0 and not _mota_equipada:
+			var hueco := Estado.i().rueda.find(OBJETO_MOTE)
+			if hueco >= 0:
+				Estado.i().elegir_hueco(hueco)
+				_mota_equipada = true
+		msg += "    G · Motas %d" % cantidad
+	_hud.text = titulo + "   ·   " + msg
+	var fr := clampf(cv._t_niebla / _duracion_luz,0.0,1.0) if cv.expuesto() else 0.0
+	for mat in _marcas:
+		mat.set_shader_parameter("restante",fr)
+	var velo := jefe._niebla
+	var densidad := velo.densidad * (0.50 if fase == 2 else 0.19)
+	if paso == Paso.AMAGO:
+		densidad = velo.densidad * 0.87
+	elif paso == Paso.APUNTA:
+		densidad = velo.densidad * lerpf(0.19,0.55,1.0-t/duracion)
+	elif paso == Paso.FIJA_CARGA:
+		densidad = velo.densidad * 0.55
+	for em in velo.emisores:
+		em.amount_ratio = densidad
+	for capa in velo.capas:
+		capa.visible = densidad > 0.01 and fase == 2
+	if fase == 3 and _anterior_densidad != velo.densidad:
+		for k in velo.cuerpo.size():
+			velo.cuerpo[k].material_override = velo._override_antes[k]
+	_anterior_densidad = velo.densidad
+	_t_respiro -= dt
+	if _t_respiro <= 0.0 and fase == 3 and paso != Paso.ATURDIDO:
+		_t_respiro = 1.1 + 1.5 * jefe.health / UMBRAL_3
+		Sfx3D.play(jefe,"verraco_carga",-17.0,1.15)
+		VfxReaccion3D.ceniza(_m,jefe.position + Vector3.UP * 0.7,0.58)
+
+func _luz_cueva(intensidad: float) -> void:
+	var farol := _m.get_node("LuzPortatilCueva")
+	farol.ambiente_oscuro = intensidad
+	farol.sol_oscuro = intensidad * 0.5
+	farol._aplicar_vista()
+
+func _acecho() -> void:
+	fase = 2
+	_luz_cueva(LUZ_ACECHO)
+	jefe._salto_y = 0.0
+	var b := jefe as Bestia
+	b.dirigido = true
+	b.minimo = UMBRAL_3
+	jefe.ia_propia = func(_dt: float, _vel: float) -> bool: return true
+	_cancelar()
+	_velo()
+	_oleada()
+	for r in antorchas:
+		r.apagar_llama()
+		r.papeles = PackedStringArray(["-fuente_fuego"])
+		halos[r].visible = false
+	agotadas.clear()
+
+
+	_estado(Paso.RETIRADA,1.1,"El Canouro huye a la otra orilla")
+	_mirar(_jug.position)
+	_clip(CLIP_DESLUMBRADO,0.8)
+	_evento("acecho")
+
+func _luces(dt: float) -> void:
+	_rescoldos()
+	for r in antorchas:
+		if r.is_lit:
+			r.apagar_llama()
+		r.get_node("Rescoldo").visible = false
+	for r in exteriores:
+		if not r.is_lit:
+			_encendidas.erase(r)
+		elif fase != 2 or paso == Paso.RETIRADA:
+			r.apagar_llama()
+		elif not _encendidas.has(r):
+			if _plano(r.global_position,_jug.position) > RANGO_LUZ:
+				r.apagar_llama()
+				if _t_aviso <= 0.0:
+					_jug.lanz.avisar("Acércate a la orilla",DORADO)
+					_t_aviso = 1.5
+			else:
+				_encendidas[r] = 3.2
+				_flash(r.global_position)
+				_destello(r)
+		else:
+			_encendidas[r] -= dt
+			if _encendidas[r] <= 0.0:
+				r.apagar_llama()
+				_encendidas.erase(r)
+		halos[r].visible = r.is_lit
+		r.get_node("Rescoldo").visible = not r.is_lit and not rotas.has(r)
+	for r in rotas:
+		r.visible = false
+		r.get_node("Rescoldo").visible = false
+
+func _destello(r: Reactivo3D) -> void:
+	if _plano(r.global_position,jefe.position) > DESTELLO:
+		return
+	if paso == Paso.FIJA:
+		_cancelar()
+		jefe._niebla.disipar(0.25)
+		_evento("salto_cegado")
+		_saltar(_seguro(jefe.position.lerp(_pos(CENTRO),0.56)),Paso.CAIDO)
+	elif paso in [Paso.PATRULLA,Paso.AMAGO,Paso.RUGIDO]:
+		_exponer(2.6)
+		_estado(Paso.CEGADO,2.6)
+		_evento("cegado_exterior")
+
+func _puesto(i: int) -> Vector3:
+	# La bestia se prepara a un lado de la llama, sin tapar la línea de tiro.
+	var radial := (_pos(ORILLA[i]) - _pos(CENTRO)).normalized()
+	return _pos(ORILLA[i]) + radial.cross(Vector3.UP) * 2.15
+
+func _cercana(p: Vector3) -> int:
+	var mejor := 0
+	for i in exteriores.size():
+		if _plano(p,_puesto(i)) < _plano(p,_puesto(mejor)):
+			mejor = i
+	return mejor
+
+func _saltar(destino: Vector3, al_caer: Paso) -> void:
+	_desde = jefe.position
+	_hasta = destino
+	_siguiente = al_caer
+	_estado(Paso.SALTO,VUELO,"¡Cegado!" if al_caer == Paso.CAIDO else "Salto")
+	_mirar(destino)
+	jefe.pj.mirar(jefe.mirada,0.10)
+	_clip(CLIP_SALTO,VUELO,maxf(0.1,_duracion(CLIP_SALTO) / VUELO))
+	_salpico = false
+
+func _volar() -> void:
+	var k := 1.0 - t / VUELO
+	jefe.position = _desde.lerp(_hasta,k)
+	jefe._salto_y = clampf(_plano(_desde,_hasta)*0.20,1.75,4.0) * 4.0 * k * (1.0-k)
+	if not _salpico and Terreno3D.es_agua(Terreno3D.celda_de(jefe.position)):
+		_salpico = true
+		VfxPuzle3D.salpicadura(_m,jefe.position,1.65)
+		Sfx.play(self,"chapoteo")
+	if t > 0.0:
+		return
+	jefe._salto_y = 0.0
+	VfxPuzle3D.polvo(_m,_hasta,0.85)
+	match _siguiente:
+		Paso.PATRULLA:
+			_nueva_vuelta()
+		Paso.CAIDO:
+			_exponer(EXP_CAIDA)
+			_estado(Paso.CAIDO,EXP_CAIDA)
+			_clip(CLIP_ATURDIDO,EXP_CAIDA,1.0,true)
+			_evento("caida")
+		Paso.GARRA:
+			if _plano(jefe.position,_jug.position) <= RADIO_CAIDA:
+				_jug.recibir_dano(14.0,jefe.position)
+			_estado(Paso.GARRA,1.15,"Esquiva la garra")
+			_mirar(_jug.position)
+			_zarpazo()
+			_evento("emboscada")
+		Paso.BARRIDO:
+			_barrer()
+		Paso.ROTURA:
+			_estado(Paso.ROTURA,0.0,"Las antorchas liberan motas de luz")
+
+func _nueva_vuelta() -> void:
+	_velo()
+	_turno += 1
+	_reloj = 0.0
+	_intento = false
+	_elegir_rumbo()
+	_seguir()
+
+func _seguir() -> void:
+	_estado(Paso.PATRULLA,0.0,"Acércate al río y dispara a la antorcha cuando fije el salto")
+
+func _elegir_rumbo() -> void:
+	if _indice <= 0:
+		_sentido = 1
+	if _indice >= exteriores.size()-1:
+		_sentido = -1
+	_indice += _sentido
+
+func _patrullar(dt: float) -> void:
+	match paso:
+		Paso.RETIRADA:
+			if t <= 0.0:
+				_indice = _cercana(jefe.position)
+				_saltar(_puesto(_indice),Paso.PATRULLA)
+		Paso.PATRULLA:
+			_reloj += dt
+			if not _intento and _reloj >= 1.35:
+				_intento = true
+				if _turno % 2 == 0:
+					_estado(Paso.RUGIDO,0.85,"El rugido apagará las llamas")
+					_oleada()
+				else:
+					_estado(Paso.AMAGO,0.62,"El Canouro se agazapa…")
+					_clip(CLIP_ATURDIDO,0.6)
+				return
+			var destino := _puesto(_indice)
+			if exteriores[_indice].is_lit and _plano(jefe.position,destino) < 5.2:
+				_sentido *= -1
+				_elegir_rumbo()
+				_aro_objetivo.visible = false
+				_evento("desvio")
+				return
+			if _reloj > 1.6 and _reloj + _plano(jefe.position,destino)/7.8 >= 2.85:
+				_aro_objetivo.global_position = exteriores[_indice].global_position + Vector3.UP*0.1
+				_aro_objetivo.visible = true
+				_aro_objetivo.material_override.albedo_color = Color(0.52,0.68,0.95)
+				_mensaje = "Sigue el aro azul. Espera al destello dorado."
+			if _avanzar(destino,7.8,dt):
+				if _reloj >= 2.85:
+					_preparar_salto()
+				else:
+					_elegir_rumbo()
+		Paso.RUGIDO, Paso.AMAGO:
+			_mirar(_jug.position)
+			if t <= 0.0:
+				if paso == Paso.RUGIDO:
+					for r in exteriores:
+						r.apagar_llama()
+				_seguir()
+		Paso.CEGADO:
+			if t <= 0.0:
+				_velo()
+				_sentido *= -1
+				_indice = _cercana(jefe.position)
+				_elegir_rumbo()
+				_seguir()
+		Paso.FIJA:
+			_anticipar_salto(dt)
+			if t <= 0.0:
+				_saltar(_hasta,Paso.GARRA)
+		Paso.GARRA, Paso.CAIDO:
+			if t <= 0.0:
+				_velo()
+				_saltar(_puesto(_indice),Paso.PATRULLA)
+
+func _indicar_alcance() -> void:
+	var lejos := _plano(exteriores[_indice].global_position,_jug.position) > RANGO_LUZ
+	_mensaje = "Fuera de alcance · Acércate o esquiva" if lejos else "¡Dispara a la antorcha marcada!"
+	_aro_objetivo.material_override.albedo_color = Color(1.0,0.38,0.24) if lejos else Color(1.0,0.95,0.43)
+
+func _anticipar_salto(dt: float) -> void:
+	_indicar_alcance()
+	# El giro acompaña al cuello y mantiene el rumbo que se anunció al fijar la caída.
+	jefe.pj.mirar(jefe.mirada,dt*0.78)
+	var fr := clampf(t/PREPARAR_SALTO,0.0,1.0)
+	var rojo := t <= IMPULSO_FINAL
+	var pulso := 0.5+0.5*cos(t*TAU*(3.0 if rojo else 1.35))
+	_aro_objetivo.scale = Vector3.ONE*(1.0+pulso*0.13)
+	_cuenta_salto.scale = Vector3.ONE*(RADIO_CAIDA/1.30)*(0.12+0.88*fr)
+	_cuenta_salto.material_override.albedo_color = Color(1.0,0.21,0.045) if rojo else Color(1.0,0.77,0.31)
+	if rojo:
+		_mensaje = "¡Va a saltar!   ·   Esquiva la caída"
+		if not _ultimo_aviso:
+			_ultimo_aviso = true
+			VfxPuzle3D.polvo(_m,jefe.position-jefe.mirada*0.68,0.82)
+			Sfx3D.play(jefe,"jefe_rugido",-3.0,1.12)
+			_evento("impulso")
+	else:
+		_mensaje += "    %.1f s" % t
+
+func _preparar_salto() -> void:
+	_ultimo_aviso = false
+	_estado(Paso.FIJA,PREPARAR_SALTO,"¡Dispara a la antorcha marcada!")
+	_indicar_alcance()
+	_hasta = _seguro(_jug.position)
+	_mirar(_hasta)
+	_cuenta_salto.global_position = _hasta+Vector3.UP*0.09
+	_cuenta_salto.visible = true
+	_clip(CLIP_ATURDIDO,t,0.80,true)
+	_aro_objetivo.global_position = exteriores[_indice].global_position + Vector3.UP * 0.12
+	_aro_objetivo.visible = true
+	_aviso = AvisoAtaque3D.circulo(_m,_hasta,RADIO_CAIDA,t+VUELO,jefe)
+	Sfx3D.play(jefe,"verraco_carga")
+	_evento("fija")
+
+func _furia() -> void:
+	fase = 3
+	_cancelar()
+	_velo()
+	_oleada()
+	_indice = _cercana(jefe.position)
+	# Comenzar por el extremo más próximo y recorrer una vez la U entera.
+	_indice = 0 if _indice <= 3 else 6
+	_sentido = 1 if _indice == 0 else -1
+	_saltar(_puesto(_indice),Paso.BARRIDO)
+	_evento("furia")
+
+func _barrer() -> void:
+	_estado(Paso.BARRIDO,0.0,"El Canouro rompe las antorchas")
+	_cola_rotura.assign(exteriores)
+	if _sentido < 0:
+		_cola_rotura.reverse()
+
+func _romper(r: Reactivo3D) -> void:
+	r.apagar_llama()
+	rotas[r] = true
+	r.papeles = PackedStringArray(["-fuente_fuego"])
+	r.remove_from_group("reactivo3d")
+	r.visible = false
+	halos[r].visible = false
+	for cuerpo in r.find_children("*","CollisionShape3D",true,false):
+		cuerpo.set_deferred("disabled",true)
+	r.collision_layer = 0
+	r.collision_mask = 0
+	VfxPuzle3D.polvo(_m,r.global_position,1.5)
+	Sfx3D.play(r,"escudo_golpe")
+	_flash(r.global_position)
+	_evento("rotura")
+	_luz_cueva(lerpf(LUZ_ACECHO,0.085,rotas.size()/11.0))
+	# Fragmentos de carbón, sin colisión, marcan dónde vuelven a salir las motas.
+	for k in 4:
+		var escombro := MeshInstance3D.new()
+		var piedra := BoxMesh.new()
+		piedra.size = Vector3(0.32,0.19,0.42)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color("443441")
+		escombro.mesh = piedra
+		escombro.material_override = mat
+		_m.add_child(escombro)
+		escombro.global_position = r.global_position + Vector3.RIGHT.rotated(Vector3.UP,k*1.57) * 0.4
+		escombro.rotation = Vector3(0.2,k*1.2,0.4)
+	if antorchas.has(r):
+		sueltos.append({"celda":r.celda,"nodo":_poner_mote(r.celda),"t":0.0})
+
+func _destruir(dt: float) -> void:
+	var r := _cola_rotura.front() as Reactivo3D
+	if not _avanzar(r.global_position,16.0,dt):
+		return
+	_romper(r)
+	_cola_rotura.pop_front()
+	if not _cola_rotura.is_empty():
+		return
+	if paso == Paso.BARRIDO:
+		for c in INTERIOR:
+			for interior in antorchas:
+				if interior.celda == c:
+					_cola_rotura.append(interior)
+		# Empezar por la esquina cercana, sin cruzar el claro en diagonal.
+		if _sentido > 0:
+			_cola_rotura.reverse()
+			_cola_rotura.push_back(_cola_rotura.pop_front())
+		else:
+			_cola_rotura.push_front(_cola_rotura.pop_back())
+		_saltar(_cola_rotura[0].global_position,Paso.ROTURA)
+	else:
+
+
+		(jefe as Bestia).minimo = 0.0
+		_alejar()
+
+func _motas(dt: float) -> void:
+	for s in sueltos:
+		if not is_instance_valid(s.nodo):
+			s.t += dt
+			if s.t >= 9.0:
+				s.nodo = _poner_mote(s.celda)
+				s.t = 0.0
+	for i in range(motes.size()-1,-1,-1):
+		var m: Dictionary = motes[i]
+		m.t -= dt
+		if m.t <= 0.0:
+			motes.remove_at(i)
+		elif fase == 3 and paso in [Paso.DISTANCIA,Paso.APUNTA,Paso.FIJA_CARGA,Paso.CORRE,Paso.FRENA] and _plano(jefe.position,m.p) <= RADIO_MOTE:
+			motes.remove_at(i)
+			if is_instance_valid(m.get("obj")):
+				m.obj.queue_free()
+			_segunda = false
+			_exponer(EXP_MOTA)
+			_estado(Paso.ATURDIDO,EXP_MOTA)
+			_evento("mota")
+
+func _al_caer_mote(_res: Dictionary, l: Lanzable3D) -> void:
+	motes.append({"p":l.hasta,"t":MOTE_S,"obj":l})
+	_vestir_mote.call_deferred(l)
+
+func _alejar() -> void:
+	_velo()
+	_segunda = false
+	_carga += 1
+	_variante = 3 if jefe.health <= VIDA * 0.14 else (_carga-1) % 3
+	var lejos := jefe.position - _jug.position
+	if lejos.length() < 0.2:
+		lejos = Vector3.FORWARD
+	_hasta = _seguro(_jug.position + lejos.normalized()*9.0)
+	if _plano(_hasta,_jug.position) < 6.0:
+		_hasta = _seguro(_jug.position - lejos.normalized()*10.0)
+	_estado(Paso.DISTANCIA,2.4,"Recoge motas en los restos o prepara el muro")
+
+func _apuntar() -> void:
+	_estado(Paso.APUNTA,0.82 if _segunda else 1.35,"Espera a que fije el rumbo")
+	_clip(CLIP_ATURDIDO,t,1.0,true)
+	Sfx3D.play(jefe,"verraco_carga")
+	VfxPuzle3D.polvo(_m,jefe.position,0.85)
+
+func _fijar() -> void:
+	_mirar(_jug.position)
+	_frente = jefe.mirada
+	_desde = jefe.position
+	_hasta = _desde
+	for k in 120:
+		var p := _hasta + _frente * 0.2
+		if not _dentro(p):
+			break
+		_hasta = p
+		if _variante == 2 and _plano(_hasta,_jug.position) < 0.9:
+			break
+	_estado(Paso.FIJA_CARGA,1.25 if not _segunda else 0.85,"¡Muro de fuego y esquiva lateral!")
+	_aviso = AvisoAtaque3D.rectangulo(_m,_desde,_frente,maxf(0.1,_plano(_hasta,_desde)),RADIO_CARGA,t,jefe,0.0)
+	_clip(CLIP_ATURDIDO,t,1.0,true)
+	_evento("rumbo_fijo")
+
+func _muros() -> Dictionary:
+	# La misma identificación de muros vivos que en ElementalJefe. Excluir braseros y suelo ardiendo.
+	var celdas := {}
+	for z in _jug.lanz._zonas_v2:
+		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.elemento == "fuego" and z.get_meta("muro_geo",false) and z.vida > 0.0 and not z.ajena:
+			celdas.merge(z.celdas)
+	for s in _jug.lanz._solideces_v2:
+		if is_instance_valid(s) and not s.is_queued_for_deletion() and s.elemento == "fuego" and not s.retraida():
+			celdas.merge(s.celdas)
+	return celdas
+
+func _embestir(dt: float) -> void:
+	match paso:
+		Paso.BARRIDO,Paso.ROTURA:
+			_destruir(dt)
+		Paso.DISTANCIA:
+			if _avanzar(_hasta,7.0,dt) or t <= 0.0:
+				if _plano(jefe.position,_jug.position) < 5.0 and t > 0.5:
+					var opuesto := (_pos(CENTRO) - _jug.position).normalized()
+					if opuesto.length() < 0.1:
+						opuesto = Vector3.FORWARD
+					_hasta = _seguro(_jug.position + opuesto*9.0)
+				else:
+					_apuntar()
+		Paso.APUNTA:
+			_mirar(_jug.position)
+			jefe.pj.mirar(jefe.mirada,dt)
+			if t <= 0.0:
+				_fijar()
+		Paso.FIJA_CARGA:
+			if t <= 0.0:
+				_golpeado = false
+				_marca_estela = jefe.position
+				_estado(Paso.CORRE,2.0,"¡Esquiva!")
+				_evento("carga_%d" % _variante)
+		Paso.CORRE:
+			_correr(dt)
+		Paso.FRENA:
+			if t <= 0.0:
+				if _variante == 1 and not _segunda and not _golpeado:
+					_segunda = true
+					_apuntar()
+					_evento("doble")
+				else:
+					_alejar()
+		Paso.DERRAPE:
+			jefe.position = _desde.lerp(_hasta,1.0-pow(t/duracion,2))
+			if t <= 0.0:
+				_exponer(EXP_MURO)
+				_estado(Paso.ATURDIDO,EXP_MURO)
+				_clip(CLIP_ATURDIDO,EXP_MURO,1.0,true)
+				_evento("muro")
+				(jefe as Bestia).quemadura_muro(FUEGO_MURO)
+		Paso.ATURDIDO:
+			if t <= 0.0:
+				_alejar()
+
+func _correr(dt: float) -> void:
+	var muros := _muros()
+	var vel := 16.0 if _variante == 3 else 13.0
+	var n := maxi(1,ceili(vel*dt/0.28))
+	for k in n:
+		var llegado := _avanzar(_hasta,vel,dt/n)
+		if _plano(jefe.position,_desde) >= 1.0 and muros.has(Terreno3D.celda_de(jefe.position)):
+			# Al sobrecargarse el velo, el muro se consume. Evita cobrar sus pulsos además del impacto.
+			for zona in _jug.lanz._zonas_v2:
+				if is_instance_valid(zona) and zona.get_meta("muro_geo",false) and zona.elemento == "fuego" and zona.celdas.has(Terreno3D.celda_de(jefe.position)):
+					zona.vida = 0.0
+			_desde = jefe.position
+			_hasta = _desde.move_toward(_hasta,3.0)
+			_estado(Paso.DERRAPE,0.48,"¡El muro ha roto la niebla!")
+			jefe._niebla.disipar(0.24)
+			VfxReaccion3D.llamarada(_m,_desde,1.4)
+			VfxReaccion3D.llamas_cuerpo(jefe.pj,0.85,0.85)
+			_flash(_desde)
+			_segunda = false
+			return
+		if not _golpeado and _plano(jefe.position,_jug.position) <= RADIO_CARGA:
+			_golpeado = true
+			_jug.recibir_dano(21.0 if _variante == 3 else 16.0,jefe.position)
+		if _variante == 3 and _plano(jefe.position,_marca_estela) >= 1.1:
+			_marca_estela = jefe.position
+			var em := NieblaCanouro3D.crear_emisor(1.25,18)
+			em.draw_pass_1.material = aspecto.vapor
+			_m.add_child(em)
+			em.global_position = jefe.position + Vector3.UP*0.15
+			_rastro.append({"nodo":em,"t":2.4,"activo":true})
+		if llegado or t <= 0.0:
+			VfxPuzle3D.polvo(_m,jefe.position,1.2)
+			_estado(Paso.FRENA,0.68,"El Canouro recupera el equilibrio")
+			if _variante == 2 and _plano(jefe.position,_jug.position) < alcance_garra:
+				_mirar(_jug.position)
+				_zarpazo()
+				t = AVISO + 0.5
+				_evento("garra_final")
+			return
+
+func _estela(dt: float) -> void:
+	for i in range(_rastro.size()-1,-1,-1):
+		var tr: Dictionary = _rastro[i]
+		tr.t -= dt
+		if tr.t <= 0.0:
+			tr.nodo.queue_free()
+			_rastro.remove_at(i)
+		elif tr.activo and tr.t < 2.0 and _plano(_jug.position,tr.nodo.global_position) < 0.78:
+			_jug.recibir_dano(4.0,tr.nodo.global_position)
+			tr.activo = false

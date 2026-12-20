@@ -25,7 +25,8 @@ extends Node3D
 
 enum Caso { NADA, PLATAFORMA_HIELO, CAPA_HIELO, PLATAFORMA_TIERRA, CAPA_TIERRA, TRAMPA }
 const NOMBRES_CASO: PackedStringArray = ["nada", "plataforma_hielo", "capa_hielo", "plataforma_tierra", "capa_tierra", "trampa"]
-const CASO_LAVA: int = 100                     ## 18/12 (MS-480): paso del tramo sobre una casilla de lava (`Lava3D.cubrir_con_tierra`); fuera de `Caso` para no mover NOMBRES_CASO
+const CASO_HUNDE: int = 101                    ## 19/12/2026 (tierra_identidad, lámina 0): paso del tramo sobre agua: la losa se hunde (`TierraHundida`) y el tramo acaba ahí
+const CASO_LAVA: int = 100                    ## 18/12 (MS-480): paso del tramo sobre una casilla de lava (`Lava3D.cubrir_con_tierra`); fuera de `Caso` para no mover NOMBRES_CASO
 
 const MAX_VIVOS: int = 6                       ## trampas, capas y placas de hielo vivas a la vez (el suelo se mantiene legible). Un TRAMO de tierra (suelo + flecha) cuenta como UNO (sus capas comparten `grupo`); las losas no cuentan, como siempre
 const TRAMO_BASE_CAS: int = 2                  ## casillas que cubre tierra + suelo + flecha sin líneas (28/11, Pablo)
@@ -37,7 +38,8 @@ const TRAMO_MAX_CAS: int = 8                   ## tope del tramo (2 + hasta 6 l�
 ## las casillas de una vez (es el aviso). Al llegarle el turno a una casilla se vuelve a mirar si se puede (`paso_tramo`): si entretanto ya no cabe, el resto del tramo se corta.
 const TRAMO_PASO_S: float = 0.15               ## retardo entre una casilla del tramo y la siguiente (la referencia: ~0,15-0,18 s por casilla)
 const TRAMO_EMERGE_S: float = 0.25             ## lo que tarda una losa en subir y asentarse (hasta entonces no se pisa)
-const TRAMPA_VIDA_S: float = 20.0              ## lo que espera una trampa sin que nadie la pise
+const RELLENO_SIMA_MIN_S: float = 8.0          ## 19/12 (tierra_identidad F2): lo menos que dura la losa con que la piedra o el muro de tierra rellenan una sima (da tiempo a cruzar andando)
+const TRAMPA_VIDA_S: float = 20.0             ## lo que espera una trampa sin que nadie la pise
 const HumoToy = preload("res://presentacion/vfx/toy/humo_toy.gd")
 const VIDA_MIN_S: float = 1.0                  ## una plataforma o capa dura al menos esto (aunque la runa no traiga `persiste`)
 const RADIO_TRAMPA_CAS: float = 1.0            ## radio (casillas) de la explosión de la trampa
@@ -188,7 +190,11 @@ static func plan_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: V
 			continue
 		var caso_: int = decidir("tierra", c)
 		if caso_ == Caso.NADA:
-			primero = primero if primero != "" else ("la tierra no cuaja sobre el agua" if Terreno3D.es_agua(c) else "no hay suelo")
+			if Terreno3D.es_agua(c):
+				# 19/12/2026 (lámina 0 de tierra_identidad): el tramo llega al agua y su losa SE HUNDE a la vista (`TierraHundida`); ahí se acaba. Antes se cortaba en silencio.
+				(plan["pasos"] as Array).append({"c": c, "caso": CASO_HUNDE})
+				break
+			primero = primero if primero != "" else "no hay suelo"
 			break
 		if caso_ == Caso.PLATAFORMA_TIERRA:
 			(plan["pasos"] as Array).append({"c": c, "caso": caso_})          # sobre el vacío no se mira `bloqueada` (hay precipicios marcados como bloqueo: como `celdas_plataforma_tierra`)
@@ -233,7 +239,7 @@ static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 	var caso_: int = decidir(h.elemento, c)
 	if caso_ == Caso.NADA:
 		if Terreno3D.es_agua(c):
-			return "la tierra no cuaja sobre el agua" if h.elemento == "tierra" else "no se planta sobre el agua"
+			return TierraHundida.AVISO if h.elemento == "tierra" else "no se planta sobre el agua"
 		return "no hay suelo"
 	if Terreno3D.plataformas_tierra.has(c):
 		return "ya hay una plataforma"
@@ -321,6 +327,10 @@ static func paso_tramo(lanzador: Lanzador3D, tramo: Dictionary) -> bool:
 	if Terreno3D.plataformas_tierra.has(c) or lanzador.losa_en_camino(c):
 		_polvo_frente(lanzador, tramo, c)
 		return true
+	if int(p["caso"]) == CASO_HUNDE:
+		if Terreno3D.es_agua(c):
+			TierraHundida.hundir(lanzador, c, Terreno3D.casilla * 0.8, "losa")
+		return false                                                    # el agua corta el tramo: no hay nada más allá
 	if int(p["caso"]) == CASO_LAVA:
 		var lava: Lava3D = Lava3D.en(c)
 		if lava != null:

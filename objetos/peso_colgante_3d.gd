@@ -168,6 +168,7 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 
 func _ready() -> void:
 	add_to_group(Reactivo3D.GRUPO_ARDE)
+	add_to_group("plato_peso")         # 20/12: la piedra de la tierra sola se queda en sus platillos (`plato_en`)
 	monitoring = false
 	monitorable = true
 	collision_mask = 0
@@ -517,6 +518,18 @@ func _romper() -> void:
 	if tirando:
 		tirando = false
 		suelta.emit()
+
+
+## 20/12/2026 (tierra_identidad, láminas 5 y 6, F4): el platillo de `c` (o null). La piedra de la tierra sola que cae en él se queda y pesa 1
+## (`PiedraTierra._posar_en_plato`), colgada de este nodo para bajar con él. Solo la cesta y la balanza tienen platillo donde posarla.
+func plato_en(c: Vector2i) -> Node3D:
+	if tipo != "cesta" and tipo != "balanza":
+		return null
+	if c == celda:
+		return _plataforma
+	if tipo == "balanza" and c == otra:
+		return _plataforma_b
+	return null
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------

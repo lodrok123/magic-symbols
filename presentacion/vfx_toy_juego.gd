@@ -426,7 +426,8 @@ static func _radio_carga(h: Hechizo) -> float:
 	if h == null:
 		return 0.3
 	if h.proyectil:
-		return maxf(h.semiejes_vuelo.x, h.semiejes_vuelo.z) * Terreno3D.casilla
+		var e := FuegoToy.semiejes_visuales_vuelo(h)
+		return maxf(e.x, e.z) * Terreno3D.casilla
 	return clampf(maxf(h.semieje_x, h.semieje_z) * Terreno3D.casilla, 0.15, CARGA_RADIO_MAX)
 
 

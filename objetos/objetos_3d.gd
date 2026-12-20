@@ -542,6 +542,7 @@ func cambiar_visual(nuevo: Node3D, datos: Array = []) -> void:
 		if is_lit and _luz != null and is_instance_valid(_luz):
 			_luz.position.y = float(datos[0]) + 0.7
 		if is_lit and is_instance_valid(_llama) and tiene_papel(P_FUENTE_FUEGO):
+			_llama.boca_brasero = _boca_brasero()
 			_llama.position.y = float(datos[0])
 			_llama.definir(FuegoToy.Figura.PILAR, float(datos[2]), 1.15 * float(datos[1]), float(datos[2]))
 	_pintar_tinte(0.0 if is_lit else 1.0)
@@ -1607,6 +1608,14 @@ func _activar_totem() -> void:
 
 ## --- Fogatas y braseros ---
 
+func _boca_brasero() -> int:
+	if tipo != "brasero":
+		return -1
+	match get_meta("modelo_pack", ""):
+		"pared": return 0
+		"pie": return 1
+	return 2 if datos_fuente.is_empty() else -1
+
 func _montar_fuente() -> void:
 	if start_lit:
 		_encender(false)
@@ -1619,7 +1628,7 @@ func _encender(con_efectos: bool) -> void:
 	if con_efectos:
 		_reaccionar(Mundo3D.R_PRENDIDO)             # encenderse al montar el nivel (start_lit) no es un cambio: no avisa
 	var d: Array = _num_fuente()
-	_llama = VfxReaccion3D.llama_vertical(self, Vector3.UP * float(d[0]), float(d[2]), 1.15 * float(d[1]))
+	_llama = VfxReaccion3D.llama_vertical(self, Vector3.UP * float(d[0]), float(d[2]), 1.15 * float(d[1]), 0.0, -1.0, _boca_brasero())
 	_luz = _crear_luz(Color(1.0, 0.6, 0.3), 1.1 * mult_luz, 3.0 * (1.0 + (mult_luz - 1.0) * 0.5), Vector3(0.0, float(d[0]) + 0.7, 0.0))
 	LuzTitila3D.aplicar(_luz)
 	_snd_fuego = Sfx3D.ambiente(self, "fuego")

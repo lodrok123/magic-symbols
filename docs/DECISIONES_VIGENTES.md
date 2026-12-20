@@ -1,4 +1,4 @@
-# Decisiones vigentes de Magic Symbols (al 19/12/2026)
+# Decisiones vigentes de Magic Symbols (al 20/12/2026)
 
 **Qué es esto.** Lo que Pablo ha decidido y sigue valiendo hoy, por tema, en una sola página. Sirve para no volver a preguntar ni a trabajar sobre decisiones que ya se cambiaron.
 
@@ -15,7 +15,7 @@
 - **Ruta** (16/12): Cueva de Terra Fina (nivel inicial) → Bosque 01 → Bosque 02 → Monte Sumicio → Bosque 03 (el del Guardabosques, con la cabaña dentro) → Cueva del Canouro. La demo **acaba al vencer al Canouro** («Fin de la demo» y vuelta al menú). La tabla es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`); el detalle, en `docs/RUTA_DEMO.md`.
 - **Foco** (16/12): hacer los niveles de la cueva y los bosques de la demo e integrarlo todo. Lo lateral (reactividad, física, animación, pilotos) espera a que la ruta se juegue entera. El playtest de la ruta completa espera a tener los bosques 02 y 03 (18/12).
 - **Arco de los tres bosques** (19/12): Bosque 01 = usar los glifos; Bosque 02 = combinarlos; Bosque 03 y Canouro = transformación elemental del escenario y dominio del fuego (cada puzle deja el escenario cambiado y el cambio persiste).
-- **Elementos de la demo**: fuego y tierra. **El agua se gana después del Canouro** (19/12), así que la demo se juega sin agua (17/12). La tierra se da en las ruinas, fuera de la ruta (17/12), aunque hoy la ruta la trae desde la cueva. Viento, hielo, rayo, magma y naturaleza no entran (18/11).
+- **Elementos de la demo**: fuego y tierra. **El agua se gana después del Canouro** (19/12), así que la demo se juega sin agua (17/12). La tierra se da en las ruinas, fuera de la ruta (17/12), aunque hoy la ruta la trae desde la cueva. Las ruinas de Gondemunde van después del Canouro: el agua se gana en su cárcel y la tierra en la cima de su torre (19/12). Viento, hielo, rayo, magma y naturaleza no entran (18/11).
 - **Fuera de la demo**: barrera y altura (28/11; la barrera se retira del juego, 8/12). Ruinas y pantano no están en la ruta. Gruta Batida aparcada (8/12).
 - **Cámara**: fija, sin giros (4/11). Lo que Pablo juega arranca en cámara A (16/12). En ruinas la cámara sigue a la jugadora (3/12).
 
@@ -29,8 +29,9 @@
 - **Haz y Muro** son dos glifos (10/12): Haz = línea horizontal (`linea_x`), Muro = línea vertical (`linea_z`). En una página solo cabe uno de los dos, y el libro explica el rechazo.
 - **Muro** (17/12): sale en la fila de delante de la jugadora, a lo ancho tantas casillas como rayas (3 rayas = 3 casillas). Pegado a la mano, en la casilla de delante. Con flecha viaja: el muro nace delante y avanza (8/12).
 - **Sin glifos** (7/12): fuego o agua solos hacen un toque en la casilla de delante (tinta 4). Tierra sola = piedra que levita, te escuda de proyectiles y al acabar cae y daña. El escalón es suelo + tierra; tierra + suelo crea el suelo delante sin flecha.
+- **Identidad de la tierra** (19/12): pesa, empuja y aguanta; tiende camino sobre el vacío, **nunca sobre el agua**. Todo lo que crea se hunde en el agua (no deja paso ni en agua poco honda) y la desplaza; cruzar agua es del hielo. El tramo de tierra + suelo + flecha solo vale sobre sima o foso seco. Es lo único que pesa al instante. Las diez láminas de `docs/conceptos/tierra_identidad` están aceptadas (19/12), también la losa que te lleva; la de subir el agua espera a que haya agua.
 - **Fuego amigo apagado** (17/12): los hechizos de la jugadora no la dañan.
-- **Primer libro** (17/12): 4 elementos y 7 glifos (flecha, haz, muro, raido, suelo, rebote, buscar). Huecos: la cueva empieza con 2 por página y el Elemental del bosque da el tercero.
+- **Primer libro** (17/12): 4 elementos y 7 glifos (flecha, haz, muro, raido, suelo, rebote, buscar). Huecos: la cueva empieza con 2 por página y el Xigantón da el tercero.
 - **Glifos que se ganan en la ruta** (17/12): cueva = fuego, flecha y haz; Bosque 01 = muro (primer tercio) y rebote (mitad). Qué glifo da la cabaña del Bosque 03, **sin decidir** (pregunta en «Decide Pablo»).
 - **Casteo** (9/12 y 17/12): el libro se queda abierto y el gatillo es el dedo; entre lanzamientos el libro sigue 1,5 s en la mano y luego vuelve a la cadera.
 - **Categorías del libro** (8/12): sellos en Básicos y Reacciones; glifos en Forma, Lugar, Viaje, Tiempo y Eco.
@@ -38,12 +39,13 @@
 
 ## 3. Niveles
 
-- **Cueva de Terra Fina** (10/12 y 16/12): línea recta con ramales, medio cueva natural y medio ruinas (las ruinas solo en el camino principal). Sala del rostro con el cofre legendario del **Brazal del Resguardo** en un nicho alto, y dentro la primera prueba de la guardia (3 rachas). El jefe se llama **Elemental del bosque** y va al final. Puzles pequeños = cofre común. Épicos y legendarios = colocados a mano. Fragmento de tinta: 3 = una mejora de tinta (como la savia).
+- **Cueva de Terra Fina** (10/12 y 16/12): línea recta con ramales, medio cueva natural y medio ruinas (las ruinas solo en el camino principal). Sala del rostro con el cofre legendario del **Brazal del Resguardo** en un nicho alto, y dentro la primera prueba de la guardia (3 rachas). El jefe se llama **Xigantón** (desde el 19/12; antes «Elemental del bosque») y va al final. La cueva de la ruta (TerrafinaC) se juega con la cámara A desde el 19/12. Desde el 19/12 la sala de la salida de la cueva de la ruta es su arena, la de PtJefeElemental (redonda de 10, dos charcas, ocho braseros, tres columnas de MS-206), con la presentación sentado y el despertar de MS-207; la puerta al Bosque 01 abre al vencerlo y su cofre da el tercer hueco. Puzles pequeños = cofre común. Épicos y legendarios = colocados a mano. Fragmento de tinta: 3 = una mejora de tinta (como la savia).
 - **Bosque 01** (17/12): solo fuego. Muro en el primer tercio y rebote a la mitad. Dos épicos: vida (antorchas del tronco, haz) y tinta (tres braseros, muro). Enemigos: limos de agua y de tierra (el fuego les hace ×2 y no los parte) y goblins neutros (sin resistir fuego ni ser débiles al agua). Muros físicos solo tras el rebote. El prototipo horneado `Bosque01Prototipo01` es para el ajuste fino de Pablo: no se regenera.
 - **Bosque 02** (18-19/12): sin canouros. El enemigo nuevo es el jabalí de madera, que se para con un muro. Puzle de buscar = farol que va y viene en una vía. En el portón de leño, guardias de Sumicio que hablan, y la nota en un nido que se lee con E. Se sube a Monte Sumicio por un camino natural (lugar `b2_subida_sumicio`). Encargo de Marimanta: meta del 45 % del mapa, helecho y nido en dos claros (11/12).
 - **Monte Sumicio** (19/12): se llega por la subida desde el Bosque 02 y se vuelve bajándola (ya no hay «[E] Volver a la Fraga»). **El cofre de Marimanta ya no debe dar el agua**: qué da en su lugar, **sin decidir** (pregunta en «Decide Pablo»); mientras tanto sigue dándolo.
-- **Bosque 03, el del Guardabosques** (18-19/12): la cabaña va dentro, al norte. Se entra por una senda secundaria desde Monte Sumicio. Los puzles dan papeles con la historia de Leonardo, el guardabosques. El nivel acaba **dentro de la cabaña**, que te manda a la Cueva del Canouro. Enemigos: jabalíes de madera y limos de agua y de tierra, sin goblins asesinos. **Puzles sin flecha y sin agua.** Quién manda a Mid a la cueva, **sin decidir**.
+- **Bosque 03, el del Guardabosques** (18-19/12): la cabaña va dentro, al norte. Se entra por una senda secundaria desde Monte Sumicio. Los puzles dan papeles con la historia de Leonardo, el guardabosques. El nivel acaba **dentro de la cabaña**, que te manda a la Cueva del Canouro. Enemigos: jabalíes de madera y limos de agua y de tierra, sin goblins asesinos. **Puzles sin flecha y sin agua.** A la cueva se baja por una **trampilla dentro de la cabaña**: es la boca del túnel que Leonardo cavaba hasta la madriguera del Canouro, y eso lo revela la última hoja de su historia. Reunir esa historia es el objetivo del nivel. La **torre de vigilancia** del puesto se sube y arriba hay una hoja (19/12).
 - **Cueva del Canouro**: final de la demo. El canouro es enemigo exclusivo de esa cueva (18/12).
+- **Ruinas de Gondemunde (Ruinas 01)** (19/12): en la historia van **después del Canouro** y en ellas se gana el **agua**, en la quinta celda de la cárcel. La **gran recompensa de la Torre da Hedra es la tierra**, en la cima; todos los puzles anteriores se resuelven con fuego y agua. La torre es el antiguo depósito de agua, se sube llenándola y se abre con las tres obras (molino, pozo, antorchas). Gondemunde es un hub; zonas grandes = cárcel y Torre da Hedra; el resto, zonas pequeñas acotadas. Los puzles usan agua y salen del abandono del sitio (volver a poner en marcha lo que dejó de funcionar: pozo, acequia, molino). Propuestas: `docs/Gondemunde_inventario_escenas.md` y `docs/Gondemunde_inventario_puzles.md`.
 - **Generador**: lugares únicos del guion hechos a mano y salas de puzle generadas entre medias (2/12). En zonas abiertas, enemigos repartidos por el mapa y además salas dedicadas (11/12).
 
 ## 4. Puzles
@@ -76,14 +78,22 @@
 - Libro verde (el más reciente) por defecto en todo (10/12).
 - Licencias de créditos: todas adquiridas con normalidad (11/12). Hay que citar a Leonardo Calvo (CC BY 4.0).
 
+## 7. Interfaz
+
+- **Dos pantallas** (20/12): el **libro verde** es solo lo que tiene sentido como anotación: Glifos, Misiones, Mapa, Bestiario y Diario, con sus cintas. **Lo que llevas** (Bolsa y Equipo: atuendos y Brazal del Resguardo) sale del libro a una pantalla propia con dos pestañas, Bolsa | Equipo, en el estilo oscuro del concepto de Equipo de Pablo. La I la abre.
+- La página de Equipo es la versión de Pablo (la oscura a pantalla completa), no la metida en el libro (20/12).
+
 ---
 
 ## Ya no vale
 
 | Antes | Ahora | Desde |
 |---|---|---|
+| La bolsa y los atuendos como secciones del libro (2/12: «que para el menú sea el libro») | El libro solo para anotaciones; Bolsa y Equipo en una pantalla propia | 20/12 |
+| Equipo metido en el libro, en pergamino (propuesta de Claude del 20/12) | La página oscura a pantalla completa del concepto de Pablo | 20/12 |
 | La ruta trae el sello de agua desde la cueva; Marimanta da el agua en Sumicio | El agua se gana después del Canouro; la demo se juega sin agua | 19/12 |
 | Puzles de agua en el Bosque 03 (puente de zarcillos, muíño seco, leñera) | Bosque 03 sin puzles de agua | 19/12 |
+| Puente = suelo + tierra en cualquier hueco, también sobre agua (mapa conceptual, 28/11) | El camino de tierra solo sobre el vacío; en el agua se hunde | 19/12 |
 | Haz de 2 a 4 casillas según las ᛁ; haz sostenido que crece hasta 10 | Haz fijo de 4; las ᛁ y el sostén dan calor, no alcance | 18/12 |
 | Flecha y haz llegan las dos a 6 casillas | Flecha 4 (+1 por flecha, tope 8); haz 4 | 18/12 |
 | Rebote: tramos de unas 3 casillas, tope de vuelo 6 | Con la flecha de 4, los tramos de rebote son unos 5 (repasar los puzles de rebote) | 18/12 |
@@ -99,7 +109,7 @@
 | Colisiones por rejilla (franja anti-colarse en todo) | Cada cosa con su modelo | 17/12 |
 | Fuego amigo | Apagado | 17/12 |
 | Ruta del 11/12 (nivel TerraFina de inicio, demo que acaba en Sumicio y Guardabosques) | Ruta del 16/12, que acaba en el Canouro | 16/12 |
-| Jefe «Xigantón» o «Gigantón» | Elemental del bosque | 10/12 |
+| Jefe «Elemental del bosque» | Xigantón (Pablo, 19/12: «el xiganton (antiguo elemental del bosque)») | 19/12 |
 | Un solo glifo «línea» | Dos glifos: Haz y Muro | 10/12 |
 | Barrera (glifo y cofres que la daban) | Retirada; en su lugar, la guardia con el Brazal | 8/12 |
 | Subir a +1 de un salto | Rampa o hechizo | 11/12 |
@@ -107,4 +117,4 @@
 | Seis elementos en el juego (GDD del 2/11) | Demo con fuego y tierra (más agua tras el Canouro) | 18/11 y 19/12 |
 | Primer libro de 6 glifos (27/10) | 7 glifos | 17/12 |
 
-El 19/12 se borraron 29 documentos superados, entre ellos los cinco de rutas y kits viejos, los pilotos de arte intermedios, la migración a Unreal y los planes y encargos de octubre. La lista está en la entrada del diario de ese día; siguen en el historial de git. El GDD (`GDD.md`) es del 2/11: vale para la visión, no para los números.
+El 19/12 se borraron 29 documentos superados, entre ellos los cinco de rutas y kits viejos, los pilotos de arte intermedios, la migración a Unreal y los planes y encargos de octubre. La lista está en la entrada del diario de ese día; siguen en el historial de git. El GDD (`GDD.md`) es del 2/11: vale para la visión, no para los números. Sobre el agua sale la misma losa y se desvanece (veredicto de F1, 19/12); las rocas empujadas se hunden.

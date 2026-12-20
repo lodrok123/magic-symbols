@@ -52,7 +52,7 @@ const RUTA_MODELO: String = "res://arte/modelos/jabali.glb"
 ## 30/11: la barda es de MADERA o de PIEDRA (piezas de Meshy encajadas en el jabalí, herramientas/rig/encajar_barda.py, colgadas de los huesos).
 ## Cada una tiene una debilidad: el 1.er golpe de ese elemento la agrieta (piedra: modelo agrietado; madera: se chamusca) y el
 ## GOLPES_DEBILIDAD-ésimo la tira entera (queda sin armadura, como al último choque). Los demás elementos siguen sin hacerle nada.
-static var BARDA_POR_DEFECTO: String = "piedra"
+static var BARDA_POR_DEFECTO: String = "madera"      # 18/12 (Pablo: «usa la versión con madera para el jabali»): antes «piedra». La de piedra sigue con `barda=piedra`
 static var GOLPES_DEBILIDAD: int = 2
 const DEBILIDAD: Dictionary = {"madera": "fuego", "piedra": "tierra"}
 const RUTA_BARDA: String = "res://arte/modelos/barda_%s.glb"              ## piezas «testera», «lomera», «flanquera» (la izquierda)
@@ -315,9 +315,21 @@ func _obstaculo(p: Vector3) -> String:
 	var l: Lanzador3D = lanzador()
 	if l != null and l.solidez_en(Vector3(p.x, Terreno3D.y_pies(c) + 0.8, p.z)) != null:
 		return "barrera"
+	if l != null and c != Terreno3D.celda_de(global_position) and _muro_de_fuego_en(l, c):
+		return "fuego"                                   # 19/12 (Bosque 02: jabalíes que piden muro): el muro de fuego de la jugadora también le para
 	if Lanzador3D.es_agua(c):
 		return "agua"
 	return ""
+
+
+## ¿La casilla `c` es de un muro de fuego vivo de la jugadora? La zona del `muro_geo` de fuego (`sin_dano_propio`, el flag que solo ponen sus muros;
+## el mismo criterio que `ElementalJefe.celdas_de_muro_de_fuego`). No cuentan el suelo quemado ni las llamas de una flecha.
+func _muro_de_fuego_en(l: Lanzador3D, c: Vector2i) -> bool:
+	for z in l._zonas_v2:
+		if is_instance_valid(z) and not (z as Node).is_queued_for_deletion() and String(z.elemento) == "fuego" and bool(z.sin_dano_propio) \
+				and float(z.vida) > 0.0 and (z.celdas as Dictionary).has(c):
+			return true
+	return false
 
 
 ## Distancia libre (u) por delante, en `dir`, hasta `maximo`.
@@ -344,6 +356,8 @@ func _chocar(que: String, punto: Vector3) -> void:
 			l.solidez_para(Vector3(punto.x, Terreno3D.y_pies(Terreno3D.celda_de(punto)) + 0.8, punto.z), DANO_BARRERA)
 	_temblar(TEMBLOR_CHOQUE)
 	Sensacion3D.golpe_sordo(self)
+	if que == "fuego" and not sin_armadura and String(DEBILIDAD.get(barda, "")) == "fuego":
+		_golpe_debilidad()                               # 19/12: entrar en el muro de fuego chamusca la barda de madera (cuenta como su debilidad)
 	if not sin_armadura:
 		placas_rotas = mini(placas_rotas + 1, PLACAS)
 		_pintar_placas()

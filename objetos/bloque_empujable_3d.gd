@@ -45,6 +45,7 @@ signal se_hundio_en_lava                                   ## 20/11: la lava vol
 ## objetos/estructura_cuerda_3d.gd) y SÍ se puede empujar a una casilla de vacío (letra « »): al llegar al borde cae `CAIDA` u, acelerando, y se queda
 ## COLGANDO de su cuerda (`colgado`, señal `cuelga`): su peso tira de la cuerda. Ya no se empuja ni vuelve a su casilla.
 signal cuelga
+signal rellena_sima(hueco: Vector2i)                         ## 19/12 (tierra_identidad, lámina 3): cayó a la sima y la rellenó para siempre
 
 const MODELO_PIEDRA: String = "bloque_enlace"
 ## --- PESO (28/10, Pablo: «movimientos lentos y sostenidos»): cifras para afinar de oído ---
@@ -67,6 +68,8 @@ const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), 
 ## Registro de los bloques por casilla (la que ocupan o acaban de reservar). Solo para consultas entre bloques y para el pulso.
 static var _ocupadas: Dictionary = {}       ## Vector2i -> BloqueEmpujable3D
 static var _piedras: Dictionary = {}        ## Vector2i -> BloqueEmpujable3D (piedra en reposo en esa casilla)
+static var rellenos: Dictionary = {}        ## 19/12: Vector2i -> BloqueEmpujable3D: casillas de sima que una roca rellenó para siempre (se pisan y se empuja por encima)
+const HUNDE_EN_SIMA_K: float = 0.55         ## 19/12: cuánto (en casillas) queda la roca por debajo del borde al rellenar la sima: asoma la cara de arriba
 
 ## --- 13/11 (tarea 18): el bloque frente a los enemigos y a la jugadora que resbala sobre hielo. Cada interruptor, a lo de antes con el valor contrario ---
 ## Un bloque en marcha (empujado o resbalando) que va a entrar en una casilla con un enemigo SE PARA antes de entrar (ya era así a ras de casilla: `_casilla_libre` mira `_hay_enemigo`). Los enemigos NO empujan
@@ -90,6 +93,7 @@ var moviendo: bool = false
 var conductor: bool = false
 var atado: bool = false                 ## 16/12: lleva cuerda: se puede empujar al vacío y queda colgando
 var colgado: bool = false
+var en_sima: bool = false               ## 19/12: cayó a una sima y la rellena (`rellenar_sima`): ya no se mueve ni pesa ni vuelve a su sitio
 var _cayendo: bool = false
 var _v_caida: float = 0.0
 var _y_colgado: float = 0.0
@@ -244,6 +248,9 @@ func _exit_tree() -> void:
 	for c in _piedras.keys():
 		if _piedras[c] == self:
 			_piedras.erase(c)
+	for c in rellenos.keys():
+		if rellenos[c] == self:
+			rellenos.erase(c)
 
 
 ## ¿Hay un bloque de PIEDRA quieto en esta casilla? (lo lee `Pulso3D.enlace_tendido`: sobre el hueco de una veta, la tiende.)
@@ -253,7 +260,8 @@ static func piedra_en(c: Vector2i) -> bool:
 
 ## 18/12/2026 · LA FILA (Pablo acepta «Las dos rocas en fila»): empuja una casilla, a la vez, los bloques de `fila` (de cerca a lejos en la línea), empezando por el más
 ## lejano para que los de detrás puedan seguirlo (`empujar(…, en_tren = true)`). Lo usa el haz de púas (`HechizoVivo._haz_empuja_rocas`). Devuelve cuántos se movieron.
-static func empujar_fila(fila: Array, dir: Vector2i) -> int:
+## 19/12/2026 (tierra_identidad, lámina 0): con `lz` (el lanzador del haz), la roca de la punta que tiene AGUA delante se hunde (`hundirse_en_agua`) en vez de pararse en la orilla.
+static func empujar_fila(fila: Array, dir: Vector2i, lz: Lanzador3D = null) -> int:
 	var n: int = 0
 	var vistos: Dictionary = {}
 	for i in range(fila.size() - 1, -1, -1):
@@ -261,7 +269,20 @@ static func empujar_fila(fila: Array, dir: Vector2i) -> int:
 		if b == null or not is_instance_valid(b) or vistos.has(b):
 			continue
 		vistos[b] = true
-		if (b as BloqueEmpujable3D).empujar(dir, false, false, true):
+		var bb: BloqueEmpujable3D = b as BloqueEmpujable3D
+		var delante: Vector2i = bb.celda + dir
+		# 19/12 (lámina 3): con la sima delante (vacío sin losa), la roca cae y la rellena para siempre.
+		if lz != null and not bb.moviendo and bb.material != "hielo" and not bb.atado and not bb.en_sima and Terreno3D.en_mapa(delante) and Terreno3D.es_vacio(delante) \
+				and not Terreno3D.plataformas_tierra.has(delante) and not lz.losa_en_camino(delante):
+			bb.rellenar_sima(delante)
+			n += 1
+			continue
+		if lz != null and not bb.moviendo and bb.material != "hielo" and not bb.atado and Terreno3D.en_mapa(delante) and Terreno3D.es_agua(delante) \
+				and not lz.pozas_tapables.has(delante) and not Terreno3D.plataformas_tierra.has(delante):
+			bb.hundirse_en_agua(delante, lz)
+			n += 1
+			continue
+		if bb.empujar(dir, false, false, true):
 			n += 1
 	return n
 
@@ -444,6 +465,8 @@ func puede_moverse(dir: Vector2i) -> bool:
 func _casilla_libre(c: Vector2i, ref: Vector2i) -> bool:
 	if atado and Terreno3D.en_mapa(c) and Terreno3D.es_vacio(c):          # 16/12: el atado, al vacío
 		return not (_ocupadas.has(c) and _ocupadas[c] != self)
+	if rellenos.has(c) and Terreno3D.plataformas_tierra.has(c):          # 19/12: una sima rellenada por una roca se pisa y se empuja por encima, para siempre
+		return not (_ocupadas.has(c) and _ocupadas[c] != self) and not _hay_enemigo(c) and not _jugadora_en(c)
 	if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Terreno3D.es_agua(c):
 		return false
 	# Una barrera de tierra (altura ≥ 1) o una cornisa: otro nivel. No se sube ni se cae.
@@ -501,6 +524,13 @@ func _jugadora_en(c: Vector2i) -> bool:
 ## `impulso` (13/11, tarea 18): el empujón lo da la jugadora que choca resbalando (no es un empujón con peso): el hielo sale ya suelto, a `VEL_HIELO` (sin la media casilla pegado a ella).
 ## `en_tren` (18/12/2026, las púas de tierra empujan la fila): también vale si delante hay otro bloque que ya va en la misma dirección (`_puede_en_tren`): entra en su casilla a la vez que él la deja.
 func empujar(dir: Vector2i, con_jugadora: bool = false, impulso: bool = false, en_tren: bool = false) -> bool:
+	# 19/12 (tierra_identidad, lámina 3): empujada andando contra el borde de una sima, la roca cae y la rellena para siempre (como con el haz de púas, `empujar_fila`).
+	if not moviendo and not hundido_en_lava and not en_sima and not atado and material != "hielo" and absi(dir.x) + absi(dir.y) == 1:
+		var hueco: Vector2i = celda + dir
+		if Terreno3D.en_mapa(hueco) and Terreno3D.es_vacio(hueco) and not Terreno3D.plataformas_tierra.has(hueco) and not _hay_enemigo(hueco):
+			empujones += 1
+			rellenar_sima(hueco)
+			return true
 	if moviendo or not (puede_moverse(dir) or (en_tren and _puede_en_tren(dir))):
 		return false
 	empujones += 1
@@ -571,7 +601,7 @@ func _process(delta: float) -> void:
 	if _cayendo:
 		_caer(minf(delta, 0.05))
 		return
-	if colgado:
+	if colgado or en_sima:
 		return
 	if moviendo:
 		_mover(minf(delta, 0.1))
@@ -814,7 +844,7 @@ func _reaparecer() -> void:
 ## LAVA QUE VUELVE (20/11, Q15): `Lava3D._fundir` llama a esto si la roca enfriada bajo el bloque vuelve a ser lava. El bloque suelta las casillas que tenía (la suya y, si iba en marcha, la de destino; la lava bloquea
 ## la suya justo después), deja de ser empujable y de pesar (sale de los grupos `peso` y `empujable`: una placa de peso no lo cuenta), se oculta entre vapor y a los `T_HUNDIDO` s reaparece en su casilla del mapa
 ## (`_volver_del_hundimiento`). Pasa lo mismo con la piedra, la roca y el hielo.
-func hundirse_en_lava() -> void:
+func hundirse_en_lava(en_agua: bool = false) -> void:
 	if hundido_en_lava:
 		return
 	hundido_en_lava = true
@@ -839,10 +869,55 @@ func hundirse_en_lava() -> void:
 	remove_from_group("peso")
 	remove_from_group("empujable")
 	visible = false
+	if en_agua:
+		return                                  # 19/12: el dibujo del hundimiento en el agua lo pone `hundirse_en_agua` (TierraHundida); no es lava
 	if is_inside_tree() and get_parent() is Node3D:
 		VfxPuzle3D.vapor(get_parent() as Node3D, aqui + Vector3(0.0, 0.3, 0.0), 1.6)
 		Sfx.play(self, "congelar")
 	se_hundio_en_lava.emit()
+
+
+## 19/12/2026 (tierra_identidad, lámina 0): el haz de púas empuja una roca o una piedra contra el AGUA: no flota ni hace puente, SE HUNDE (`TierraHundida`) y,
+## como con la lava, vuelve a formarse en su casilla del mapa a los `T_HUNDIDO` s. El hielo no se hunde (no lo llama `empujar_fila`).
+## 19/12/2026 (tierra_identidad, lámina 3 «Rocas a la sima», aceptada): el haz de púas empuja la roca a una casilla de SIMA: cae dentro y la RELLENA PARA SIEMPRE. La casilla
+## pasa a pisable a la cota del borde (`Terreno3D.plataformas_tierra`, sin caducidad: no entra en la lista de losas del lanzador) y la roca se queda encajada con la cara de arriba
+## a ras del suelo. Deja de empujarse, de pesar y de volver a su sitio (`en_sima`).
+func rellenar_sima(hueco: Vector2i) -> void:
+	if en_sima or hundido_en_lava or moviendo:
+		return
+	en_sima = true
+	var cota: float = Terreno3D.y_pies(celda)
+	var viejo: Vector2i = celda
+	Terreno3D.liberar_celda(viejo)
+	_olvidar(viejo)
+	celda = hueco
+	Terreno3D.plataformas_tierra[hueco] = cota
+	rellenos[hueco] = self
+	collision_layer = 0
+	remove_from_group("peso")
+	remove_from_group("empujable")
+	var destino: Vector3 = Terreno3D.centro_de(hueco, cota - Terreno3D.casilla * HUNDE_EN_SIMA_K)
+	if is_inside_tree():
+		var tw: Tween = create_tween()
+		tw.tween_property(self, "position", Terreno3D.centro_de(hueco, cota), 0.18)
+		tw.tween_property(self, "position", destino, 0.22).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		if get_parent() is Node3D:
+			var padre: Node3D = get_parent() as Node3D
+			tw.tween_callback(func() -> void:
+				VfxPuzle3D.polvo(padre, Terreno3D.centro_de(hueco, cota) + Vector3(0.0, 0.1, 0.0), 0.9)
+				GlifoSueloVfx.anillo_losa(padre, Terreno3D.centro_de(hueco, cota), Terreno3D.casilla))
+		Sfx.play(self, "derrumbe")
+	else:
+		position = destino
+	PlayLog.event("roca_rellena_sima", {"celda": [hueco.x, hueco.y], "cota": snappedf(cota, 0.01)})
+	rellena_sima.emit(hueco)
+
+
+func hundirse_en_agua(agua: Vector2i, lz: Lanzador3D = null) -> void:
+	if hundido_en_lava or material == "hielo":
+		return
+	TierraHundida.hundir(lz, agua, Terreno3D.casilla * 0.75, "roca", true, false)      # 20/12 (F6): la roca vuelve a su sitio: no desplaza agua
+	hundirse_en_lava(true)
 
 
 ## Termina el hundimiento: reaparece en su casilla del mapa si está libre (si no, lo reintenta cada segundo).
