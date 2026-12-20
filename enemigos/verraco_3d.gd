@@ -121,7 +121,8 @@ var golpes_debilidad: int = 0
 var agrietada: bool = false
 var _piezas_sanas: Array[MeshInstance3D] = []
 var _piezas_grietas: Array[MeshInstance3D] = []
-var _mat_chamuscado: StandardMaterial3D = null
+var _reaccion_barda: ShaderMaterial
+var _pulso_barda: Tween
 var quemado_t: float = 0.0                    ## > 0 mientras el jabalí sigue chamuscado (madera)
 var _lenguas_quemado: Array = []
 var _brasas_quemado: GPUParticles3D = null
@@ -359,7 +360,6 @@ func _chocar(que: String, punto: Vector3) -> void:
 	if not sin_armadura:
 		placas_rotas = mini(placas_rotas + 1, PLACAS)
 		_pintar_placas()
-		Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), "¡Placa rota! (%d/%d)" % [placas_rotas, PLACAS], COLOR_PLACA, 1.1)
 	PlayLog.event("verraco_choca", {"contra": que, "placas": placas_rotas})
 	choca.emit(placas_rotas)
 	if not sin_armadura and placas_rotas >= PLACAS:
@@ -374,7 +374,6 @@ func _chocar(que: String, punto: Vector3) -> void:
 func _soltar_armadura() -> void:
 	sin_armadura = true
 	_temblar(TEMBLOR_CHOQUE * 1.5)
-	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.2, 0), "¡Cae la armadura!", COLOR_DANO, 1.3)
 	PlayLog.event("verraco_expuesto", {})
 	expuesto.emit()
 
@@ -394,8 +393,7 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 			return
 		golpes_sin_efecto += 1
 		Sensacion3D.golpe_sordo(self)
-		if golpes_sin_efecto % 3 == 1:
-			Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), "Armadura", Contacto.COLOR_INEFICAZ, 0.9)
+		_pulso_placas(false)
 		return
 	var d: float = hechizo.dano if hechizo != null else 0.0
 	if d <= 0.0 and rune_data != null and rune_data.get("damage") != null:
@@ -416,20 +414,41 @@ func _golpe_debilidad() -> void:
 		_soltar_armadura()
 		return
 	agrietada = true
-	_pintar_grietas()
-	var texto: String = "¡Se agrieta!" if barda == "piedra" else "¡Se chamusca!"
-	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), texto, COLOR_DANO, 1.1)
+	_pulso_placas(true)
 	PlayLog.event("verraco_agrieta", {"barda": barda})
 	se_agrieta.emit()
 
 
-func _pintar_grietas() -> void:
-	var hay_grietas: bool = not _piezas_grietas.is_empty()
+## Las placas reflejan un golpe bloqueado y vuelven al estado que tenían.
+## Si ceden, se ve el cambio de material incluso después del destello.
+func _pulso_placas(debilidad: bool) -> void:
+	if _reaccion_barda == null:
+		_reaccion_barda = ShaderMaterial.new()
+		_reaccion_barda.shader = preload("res://presentacion/vfx/reaccion_barda.gdshader")
+		_reaccion_barda.set_shader_parameter("ruido", preload("res://assets/vfx/lelu_noise/T_CloudNoise_Tiled.png"))
+		_reaccion_barda.set_shader_parameter("carbon", COLOR_CHAMUSCADO)
+		_reaccion_barda.set_shader_parameter("piedra", barda == "piedra")
+	if _pulso_barda != null:
+		_pulso_barda.kill()
+	_reaccion_barda.set_shader_parameter("danada", agrietada)
+	_reaccion_barda.set_shader_parameter("golpe", 1.0 if debilidad else 0.0)
+	_reaccion_barda.set_shader_parameter("bloqueo", 0.0 if debilidad else 1.0)
+	_pintar_grietas(true)
+	_pulso_barda = create_tween()
+	var parametro := "golpe" if debilidad else "bloqueo"
+	_pulso_barda.tween_property(_reaccion_barda, "shader_parameter/" + parametro, 0.0, 0.72 if debilidad else 0.24)
+	_pulso_barda.tween_callback(_pintar_grietas)
+
+
+func _pintar_grietas(pulso: bool = false) -> void:
+	var rotas := agrietada and not _piezas_grietas.is_empty()
+	var capa := _reaccion_barda if pulso or (agrietada and not rotas) else null
 	for m in _piezas_sanas:
-		m.visible = not (agrietada and hay_grietas)
-		m.material_overlay = _mat_chamuscado if agrietada and not hay_grietas else null
+		m.visible = not rotas
+		m.material_overlay = capa
 	for m in _piezas_grietas:
-		m.visible = agrietada
+		m.visible = rotas
+		m.material_overlay = capa
 
 
 func recibir(d: float) -> void:
@@ -472,6 +491,10 @@ func reiniciar() -> void:
 	sin_armadura = false
 	golpes_debilidad = 0
 	agrietada = false
+	if _pulso_barda != null:
+		_pulso_barda.kill()
+		_pulso_barda = null
+	_reaccion_barda = null
 	_apagar_quemado()
 	_pintar_placas()
 	_pintar_grietas()
@@ -512,7 +535,7 @@ func _placa(nombre: String, mat: Material, padre: Node3D, partes: Array) -> void
 	n.name = nombre
 	padre.add_child(n)
 	for pt in partes:
-		_caja(nombre + "_p", pt[0], pt[1], mat, n)
+		_piezas_sanas.append(_caja(nombre + "_p", pt[0], pt[1], mat, n))
 	_placas.append(n)
 
 
@@ -618,10 +641,6 @@ func _montar_barda() -> bool:
 				ba.add_child(m)
 				(par[1] as Array).append(m)
 		_placas.append(ba)
-	_mat_chamuscado = StandardMaterial3D.new()
-	_mat_chamuscado.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat_chamuscado.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat_chamuscado.albedo_color = COLOR_CHAMUSCADO                          # madera chamuscada (no hay modelo quemado)
 	_pintar_grietas()
 	return not _placas.is_empty()
 
