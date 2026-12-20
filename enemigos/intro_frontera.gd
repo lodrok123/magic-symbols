@@ -29,6 +29,21 @@ var _omitir := Label.new()
 var plano := 1
 
 
+## 20/12/2026 (optimización, punto 5): un Shader por código, compartido por todas las piezas y calentado tras el velo de carga (CalentadorShaders).
+## Antes cada pieza creaba el suyo al empezar la intro: seis compilaciones en un fotograma (~70 ms de pausa al entrar en la guarida).
+static var _shaders: Dictionary = {}
+static func shader_de(codigo: String) -> Shader:
+	var sh: Shader = _shaders.get(codigo) as Shader
+	if sh == null:
+		sh = Shader.new()
+		sh.code = codigo
+		_shaders[codigo] = sh
+	return sh
+
+static func shaders() -> Array:
+	return [shader_de(ROCA), shader_de(VINCULO), shader_de(FONDO), shader_de(ONDA)]
+
+
 func preparar(c: Combate3D, puerta: Node3D) -> void:
 	_c = c
 	_puerta = puerta
@@ -99,8 +114,7 @@ func _luz() -> void:
 			piedra.mesh = bloque
 			_hitos.append(piedra)
 			var mat := ShaderMaterial.new()
-			mat.shader = Shader.new()
-			mat.shader.code = ROCA
+			mat.shader = shader_de(ROCA)
 			piedra.material_override = mat
 			add_child(piedra)
 			piedra.global_position = _c.global_position+_lado*(2.29 if i==2 else -2.29)-_frente*0.52+Vector3.UP*0.77
@@ -111,8 +125,7 @@ func _luz() -> void:
 			suelo.size = Vector2(0.6,2.7)
 			hilo.mesh = suelo
 			var savia := ShaderMaterial.new()
-			savia.shader = Shader.new()
-			savia.shader.code = VINCULO
+			savia.shader = shader_de(VINCULO)
 			hilo.material_override = savia
 			hilo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(hilo)
@@ -128,8 +141,7 @@ func _luz() -> void:
 	fondo.mesh = boveda
 	fondo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var bruma := ShaderMaterial.new()
-	bruma.shader = Shader.new()
-	bruma.shader.code = FONDO
+	bruma.shader = shader_de(FONDO)
 	fondo.material_override = bruma
 	add_child(fondo)
 	fondo.global_position = _c.global_position
@@ -142,8 +154,7 @@ func _crear_onda() -> void:
 	_onda.mesh = plano_suelo
 	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = ONDA
+	m.shader = shader_de(ONDA)
 	_onda.material_override = m
 	add_child(_onda)
 	_onda.global_position = _c.global_position+_frente*1.72+Vector3.UP*0.14

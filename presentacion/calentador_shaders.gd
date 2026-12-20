@@ -60,9 +60,12 @@ static func shaders_de_codigo() -> Array[Shader]:
 	var halo: Shader = CARGA_TOY._halo_con_profundidad()
 	if halo != null:
 		out.append(halo)
+	for s in INTRO_FRONTERA.shaders():                   # 20/12 (punto 5): los de la intro del Xigantón (roca, vínculo, fondo, onda)
+		out.append(s as Shader)
 	return out
 
 const CARGA_TOY := preload("res://presentacion/vfx/toy/carga_toy.gd")
+const INTRO_FRONTERA := preload("res://enemigos/intro_frontera.gd")
 
 
 func _ready() -> void:
