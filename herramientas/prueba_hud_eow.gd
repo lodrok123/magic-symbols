@@ -45,6 +45,11 @@ func _tecla(k: Key) -> InputEventKey:
 	return ev
 
 
+func soltar_r() -> InputEventKey:
+	var ev := _tecla(KEY_R)
+	ev.pressed = false
+	return ev
+
 func _init() -> void:
 	_frascos()
 	await _consumibles()
@@ -231,8 +236,10 @@ func _hud() -> void:
 	hud._input(_tecla(KEY_Q))
 	_ok(j.tinta.frascos == 2 and e.cuenta("tonico_tinta") == 1, "Q usa el equipado: el tónico recarga un frasco")
 	hud._input(_tecla(KEY_R))
+	hud._input(soltar_r())
 	_ok(hud.consumibles.equipado() == "balsamo_protector", "R pasa al siguiente que tengas (bálsamo)")
 	hud._input(_tecla(KEY_R))
+	hud._input(soltar_r())
 	_ok(hud.consumibles.equipado() == "tonico_tinta", "R da la vuelta")
 	hud._input(_tecla(KEY_Q))
 	_ok(j.tinta.frascos == 3 and e.cuenta("tonico_tinta") == 0 and hud.consumibles.equipado() == "balsamo_protector", "Q otra vez: el último tónico; el equipado pasa solo al bálsamo")

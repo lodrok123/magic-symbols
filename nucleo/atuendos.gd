@@ -104,6 +104,8 @@ static func poner(pj: Node, id: String, e: Estado = null) -> bool:
 	var bien: bool = true
 	for p in suyas:
 		bien = bool(pj.call("poner_ropa", String(p))) and bien
+	if bien:
+		(e if e != null else Estado.i()).registrar_uso(id)
 	return bien
 
 

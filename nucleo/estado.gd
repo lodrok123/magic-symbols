@@ -53,6 +53,13 @@ signal pieza_completada(objeto: String, mejora: String)
 const HEBILLAS: int = 4
 var bolsillo: Array = ["", "", "", ""]
 var bolsillo_vistos: Array = []
+var favoritos: Array = []
+var usos_morral: Dictionary = {}
+var receta_fijada := ""
+
+func registrar_uso(id: String) -> void:
+	usos_morral[id] = int(usos_morral.get(id, 0)) + 1
+
 var claves_vistas: Array = []
 var rueda: Array = ["", "", "", "", "", ""]
 var rueda_elegido: int = 0
@@ -230,6 +237,7 @@ func subir_capacidad(n: int) -> void:
 func a_dic() -> Dictionary:
 	return {
 		"bolsa": {"oro": oro, "capacidad": capacidad, "items": items.duplicate(),
+			"favoritos": favoritos.duplicate(), "usos_morral": usos_morral.duplicate(), "receta_fijada": receta_fijada,
 			"bolsillo": bolsillo.duplicate(), "bolsillo_vistos": bolsillo_vistos.duplicate(), "claves_vistas": claves_vistas.duplicate()},
 		"mejoras": mejoras.duplicate(),
 		"consumible_equipado": consumible_equipado,
@@ -258,6 +266,14 @@ func desde_dic(d: Dictionary) -> void:
 	for id in mj:
 		mejoras[String(id)] = int(mj[id])
 	consumible_equipado = String(d.get("consumible_equipado", ""))
+	favoritos = b.favoritos.duplicate() if b.get("favoritos") is Array else []
+	usos_morral = {}
+	if b.get("usos_morral") is Dictionary:
+		for id in b.usos_morral:
+			var n: Variant = b.usos_morral[id]
+			if n is float or n is int:
+				usos_morral[id] = maxi(0,int(n))
+	receta_fijada = String(b.get("receta_fijada", ""))
 	_bolsillo_desde(b)
 	var r: Dictionary = d.get("rueda", {}) if d.get("rueda", {}) is Dictionary else {}
 	rueda = []

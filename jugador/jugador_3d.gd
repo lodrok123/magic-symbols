@@ -2034,6 +2034,7 @@ func _terminar_beber() -> void:
 		pj.call("desequipar")
 	_parar_sonido_beber()
 	if Estado.i().quitar(_beber_id):
+		Estado.i().registrar_uso(_beber_id)
 		var cura: float = Mejoras.cura_de(_beber_id) if Objetos.efecto(_beber_id).has("cura") else CURA_POCION   # F3: la de la tabla + la mejora «Poción más dulce»
 		curar(cura)
 		var ef: Dictionary = Objetos.efecto(_beber_id)
