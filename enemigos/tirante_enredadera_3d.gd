@@ -170,7 +170,10 @@ void fragment(){
 	piel = piel*0.22 + vena * mix(vec3(0.038,0.09,0.008),vec3(0.38,0.042,0.004),carbon);
 	float luz = 1.0-smoothstep(0.0,0.17,abs(u-savia));
 	piel += vec3(0.31,1.15,0.12) * luz * (0.38+vena);
-	if (brote < 1.0) piel += vec3(0.75,1.1,0.22)*(1.0-smoothstep(0.0,0.14,u+brote-1.0));
+	if (brote < 1.0) {
+		float paso = u+brote-1.0;
+		piel += vec3(0.63,1.35,0.045)*(1.0-smoothstep(0.0,0.31,paso)+0.76*vena*(1.0-brote));
+	}
 	if (fuego >= 0.0) {
 		float frente = fuego-u;
 		piel = mix(piel,vec3(0.09,0.012,0.002)+vena*vec3(1.45,0.12,0.005),smoothstep(-0.02,0.03,frente));
@@ -201,13 +204,15 @@ func _crear_hojas() -> void:
 			var dir := Vector3(cos(angulo), 0.0, sin(angulo))
 			var lado := dir.cross(Vector3.UP) * 0.155
 			var punta := dir * (0.32 if i % 2 == 0 else 0.48) + Vector3.UP * (0.70 if i % 2 == 0 else 0.45)
-			var centro := punta * 0.52
-			var vena := centro + Vector3.UP * 0.10
 			for signo in [-1.0, 1.0]:
-				var borde: Vector3 = centro + lado * signo
-				for v in [Vector3.ZERO, borde, vena, vena, borde, punta]:
-					st.set_color(Color(0.94, 1.0, 0.34) if v == punta else (Color(0.59, 0.85, 0.14) if v == vena else Color(0.16, 0.44, 0.055)))
-					st.add_vertex(v)
+				for paso in 10:
+					for v in [Vector2(0,0), Vector2(0,1), Vector2(1,0), Vector2(1,0), Vector2(0,1), Vector2(1,1)]:
+						var u: float = (float(paso) + v.x) * 0.1
+						var curva := sin(PI*u)
+						var pliegue: Vector3 = Vector3.UP * curva * (0.12 - 0.074 * v.y)
+						var color := Color(0.54,0.79,0.105) if v.y == 0 else Color(0.12,0.36,0.042)
+						st.set_color(color.lerp(Color(0.88,0.96,0.27), u*u))
+						st.add_vertex(punta*u + pliegue + lado*signo*curva*v.y)
 		_hojas = st.commit()
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -230,8 +235,8 @@ func _construir_raiz() -> void:
 	_giro = fmod(origen.position.x * 2.8 + origen.position.z, TAU)
 	_corteza.set_shader_parameter("giro", _giro)
 	var tallo := CylinderMesh.new()
-	tallo.bottom_radius = 0.105
-	tallo.top_radius = 0.155
+	tallo.bottom_radius = 0.134
+	tallo.top_radius = 0.19
 	tallo.height = 1.0
 	tallo.radial_segments = 48
 	tallo.rings = 84
@@ -271,7 +276,7 @@ func _actualizar_raiz(a: Vector3, b: Vector3) -> void:
 	if eje.length_squared() < 0.0001:
 		_hilo.visible = false
 		return
-	_hilo.visible = true
+	_hilo.visible = _crece > 0.001
 	if lado.is_zero_approx():
 		lado = Vector3.RIGHT
 	var arriba := lado.cross(eje.normalized())

@@ -64,6 +64,7 @@ static var TEMBLOR_CRUJIDO: float = 0.5            ## temblor de cámara del cru
 static var SONIDOS_CRUJIDO: Array = [["arco_carga", 4.0, 0.55], ["impacto_suelo", 0.0, 0.7], ["raices_brotan", -2.0, 0.8]]   ## [sonido de Sfx3D, dB extra, tono]: el más parecido a un crujido de madera es el del arco (creak.ogg)
 static var ANCHO_CIERRE: float = 2.3               ## ancho de cada enredadera de cierre (una casilla)
 
+var frontera: Node3D
 var fase: Fase = Fase.ESPERA
 var jefe: Combate3D = null
 var anfitrion: Object = null
@@ -141,6 +142,15 @@ func _process(delta: float) -> void:
 			_eventos.remove_at(i_ev)
 			(ev[1] as Callable).call()
 		i_ev -= 1
+	if is_instance_valid(frontera):
+		if frontera.avanzar(delta):
+			Flags.i().poner(clave_flag,true)
+			frontera.restaurar()
+			_abrir_combate(false)
+			frontera.queue_free()
+			frontera = null
+			_acabar(false)
+		return
 	match fase:
 		Fase.ESPERA:
 			_vigilar_disparo()
@@ -210,7 +220,7 @@ func _crujido_y_cierre(fuerte: bool) -> void:
 	Sensacion3D.temblor_cuerpo_grande(jefe, TEMBLOR_CRUJIDO * (1.0 if fuerte else 0.6))
 	_bloquear_control(true)
 	_cerrar_bocas(not fuerte)
-	if fuerte:
+	if fuerte and frontera == null:
 		_camara_a_la_boca()
 
 
@@ -484,6 +494,10 @@ func _acabar(por_muerte: bool) -> void:
 	# Sin muerte: la presentación acabó y solo queda vigilar (en `_process`, fase LISTA) que el jefe muera para abrir las bocas.
 	fase = Fase.LISTA if not por_muerte else Fase.FIN
 	if por_muerte:
+		if is_instance_valid(frontera):
+			frontera.restaurar()
+			frontera.queue_free()
+			frontera = null
 		_bloquear_control(false)
 		if _maqueta != null and is_instance_valid(_maqueta) and _maqueta.has_method("camara_guion_soltar"):
 			_maqueta.call("camara_guion_soltar")

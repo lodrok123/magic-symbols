@@ -1623,6 +1623,8 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		_num_elemento = el
 		_num_debil = mult > 1.0
 		receive_damage(dano)
+		if dec.get("nucleo", false) and not muerto:
+			_jefe_elem._ocultar_nucleo()
 		_num_golpe = false
 		var hs: float = Sensacion3D.hitstop_de(dano, mult > 1.0)
 		_hitstop_compartido(hs)
@@ -4031,7 +4033,7 @@ func _dibujar_estado(delta: float) -> void:
 		c = c.lerp(TINTE_ARDIENDO if ArdiendoToy.envuelve(self) else Color(1.5, 0.7, 0.4), 0.5 + 0.3 * sin(Time.get_ticks_msec() * 0.02))
 	elif mojado > 0.0:
 		c = c.lerp(Color(0.6, 0.75, 1.2), 0.45)
-	if _jefe_elem != null and _jefe_elem.fase == 3:
+	if _jefe_elem != null and _jefe_elem.fase == 3 and not is_instance_valid(_jefe_elem.corteza):
 		c = c.lerp(Color(0.74 + 0.14 * sin(Time.get_ticks_msec() * 0.005), 0.24, 0.10), 0.72)
 	elif _t_conjuro > 0.0:
 		c = c.lerp(Color(0.8, 1.55, 0.85), 0.35 + 0.15 * sin(Time.get_ticks_msec() * 0.012))
@@ -4416,7 +4418,7 @@ func _lanzar_raices(repite: bool = false) -> void:
 	_quitar_raices_vis()
 	_aviso_raices = AvisoAtaque3D.circulo(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO, self)
 	_aviso_raices.marcar_imparable()                       # 5/12: las raíces brotan del suelo: atraviesan la guardia (morado)
-	_raices_vis = RaicesElemental3D.avisar(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO)
+	_raices_vis = RaicesElemental3D.avisar(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO, _jefe_elem != null)
 	if not repite:
 		texto("¡Agarre!" if _jefe_elem != null else "¡Raíces!", Color(0.85, 0.55, 0.3), 0.3)
 	PlayLog.event("elemental_raices", {"distancia": snappedf(_dist(jugador.position), 0.1)})
@@ -4530,6 +4532,8 @@ func _prender_hierba_golpe(f: Vector3, k: float) -> void:
 
 ## --- CONJURO: enredaderas delante, vinculadas a él ---
 func _quiere_conjurar(dist: float) -> bool:
+	if _jefe_elem != null and _jefe_elem.hay_siembra():
+		return false
 	if _cd_conjuro > 0.0 or _ataque > 0.0 or _descanso > 0.0:
 		return false
 	if dist < ELEM_CONJURO_MIN or dist > ELEM_CONJURO_MAX:
@@ -4553,6 +4557,7 @@ func _conjurar() -> void:
 	anim_orden = "cast"
 	_ataque_id += 1
 	if _jefe_elem != null:
+		_jefe_elem.animar_siembra(dur)
 		_brotar_enredaderas(dur * ELEM_MOMENTO_CONJURO)
 	else:
 		get_tree().create_timer(dur * ELEM_MOMENTO_CONJURO, false).timeout.connect(_efecto_ataque.bind(_ataque_id, _brotar_enredaderas))
@@ -4824,12 +4829,13 @@ func _morir(ahogado: bool = false) -> void:
 			variante = ""
 		if variante != "" and Sensacion3D.ACTIVA:
 			completo = _cupo_muerte_vfx()
+	var derrumbe := _jefe_elem != null and is_instance_valid(_jefe_elem.corteza) and not ahogado
 	var dur_hundir: float = 0.0
 	if ahogado:
 		dur_hundir = _animar_ahogo()
 	elif variante == "rayo" and completo:
 		pj.set_velocidad_animacion(0.0)                   # rígido: ni clip `death`, la pose del golpe se queda congelada (el AnimationPlayer del árbol, a velocidad 0)
-	else:
+	elif not derrumbe:
 		Jugador3D.una_vez(pj, "death")
 	if not elemental:
 		Sfx3D.play(self, snd_muere)
@@ -4847,6 +4853,10 @@ func _morir(ahogado: bool = false) -> void:
 		salida = _muerte_elemental(variante, completo)
 	_soltar_botin()
 	var tw: Tween = create_tween()
+	if derrumbe:
+		tw.tween_interval(ElementalJefe.FIN_MUERTE)
+		tw.tween_callback(_retirar_cuerpo)
+		return
 	tw.tween_interval(1.4)
 	var esc0: Vector3 = pj.scale
 	match salida:
@@ -4860,10 +4870,13 @@ func _morir(ahogado: bool = false) -> void:
 			tw.parallel().tween_property(pj, "position", pj.position + _dir_empuje_muerte() * 0.5, 0.35)
 		_:
 			tw.tween_property(pj, "scale", esc0 * 0.01, 0.35)
-	tw.tween_callback(func() -> void:
-		if is_instance_valid(pj):
-			pj.queue_free()
-		queue_free())
+	tw.tween_callback(_retirar_cuerpo)
+
+
+func _retirar_cuerpo() -> void:
+	if is_instance_valid(pj):
+		pj.queue_free()
+	queue_free()
 
 
 ## =====================================================================================================

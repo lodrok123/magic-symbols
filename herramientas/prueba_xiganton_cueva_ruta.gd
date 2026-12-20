@@ -61,8 +61,21 @@ func _escenario() -> void:
 	_ok("2 el cofre del jefe da la savia y el tercer hueco", txt.contains("jefe1_cofre cofre") and txt.contains("da=fragmento_savia:1+engarce_glifo:1"))
 	# 3 · Se llega andando y, dos casillas dentro, salta la presentación: la boca se cierra.
 	var disparos: Array = []
+	var camara_juego := root.get_camera_3d()
+	var apertura := {}
 	if je != null and je.secuencia != null:
-		je.secuencia.disparada.connect(func() -> void: disparos.append(true))
+		# mover_hacia puede seguir esperando mientras el control está bloqueado.
+		# Muestrear desde el disparo, no desde el retorno de ese movimiento.
+		je.secuencia.disparada.connect(func() -> void:
+			disparos.append(true)
+			create_timer(2.0,false).timeout.connect(func() -> void:
+				apertura["plano"] = je.secuencia.frontera.plano if is_instance_valid(je.secuencia.frontera) else 0
+				apertura["bloqueo"] = root.get_camera_3d()!=camara_juego and (jugador as Jugador3D).bloqueado))
+		je.secuencia.combate_abierto.connect(func() -> void:
+			apertura["control"] = not (jugador as Jugador3D).bloqueado
+			apertura["camara"] = root.get_camera_3d() == camara_juego
+			apertura["margen"] = je._margen_entrada > 0.9 and je._siembra.is_empty()
+			apertura["rotulos"] = je.titulos_mostrados)
 	(jugador as Jugador3D).vida = 1.0e9          # que el jefe no la tumbe mientras se prueba
 	colocar_jugador(Vector2i(64, 9))
 	await avanzar(5)
@@ -73,7 +86,11 @@ func _escenario() -> void:
 	await avanzar_s(3.0)
 	_ok("3 al entrar salta la presentación", not disparos.is_empty())
 	_ok("3 y la boca queda cerrada (enredaderas)", Terreno3D.bloqueada(Vector2i(70, 8)))
+	_ok("3 en la frontera la cámara y el control son del guion", apertura.get("plano",0)==2 and apertura.get("bloqueo",false),str(apertura))
+	_ok("3 el epíteto identifica al defensor", je.epiteto == "Defensor de la frontera")
 	await avanzar_s(12.0)
+	_ok("3 devuelve cámara y control una vez presentado el jefe", apertura.get("camara",false) and apertura.get("control",false) and apertura.get("rotulos",0)==1,str(apertura))
+	_ok("3 deja un segundo de guardia antes de plantar", apertura.get("margen",false))
 	_ok("3 acabada la presentación, el jefe pelea (ya no está quieto)", jefe != null and not bool(jefe.get("quieto")))
 	# 4 · Cae el jefe.
 	if jefe != null:

@@ -63,8 +63,10 @@ func _initialize() -> void:
 	await _defensa()
 	_barrido()
 	await _aliento()
+	await _semillas()
 	_leer_raices()
 	_probar_corteza()
+	_desprendimiento()
 	await _nucleo()
 	await _muro_no_cura()
 	await _receta()
@@ -211,7 +213,7 @@ func _presentacion() -> void:
 	var g := _nuevo(Vector2i(4, Y))
 	var j: ElementalJefe = g._jefe_elem
 	_ok("1 invocar_elemental_jefe da un elemental con ElementalJefe", g.elemental and j != null)
-	_ok("1 epíteto y nombre de serie", j.epiteto == "Guardián de la frontera" and j.nombre_jefe == "Xigantón" and g.nombre == "Xigantón")      # 19/12 (Pablo): vuelve a llamarse Xigantón
+	_ok("1 epíteto y nombre de serie", j.epiteto == "Defensor de la frontera" and j.nombre_jefe == "Xigantón" and g.nombre == "Xigantón")      # 19/12 (Pablo): vuelve a llamarse Xigantón
 	var capas: int = 0
 	for n in g.get_children():
 		if n is PresentacionJefe:
@@ -573,6 +575,72 @@ func _fila(jefe: bool, fase3: bool = true) -> Combate3D:
 	return g
 
 
+func _semillas() -> void:
+	_montar()
+	_poner_jugadora(JUG_FILA)
+	var g := _nuevo(Vector2i(3,Y))
+	var j := g._jefe_elem
+	j.fase = 2
+	g.health = 245.0
+	for x in [4,5,6]:
+		j.anticipar_brote(_pos(Vector2i(x,Y)),Vector3.RIGHT,3,1.0)
+	var primera: Area3D = j._siembra[0].semilla
+	_ok("El aviso de caída aún no bloquea la flecha", primera.collision_layer == 0)
+	j.tick(0.27)
+	_ok("La bellota se reúne antes del lanzamiento", primera._fruto.visible and not primera._lanzada and primera.collision_layer == 0)
+	j.tick(0.48)
+	_ok("Vuelo con trayectoria y destino señalados", primera._lanzada and primera._arco.multimesh.visible_instance_count > 0 and primera._marca.visible)
+	j.tick(0.27)
+	_ok("La primera aterriza antes que las otras", j._plantadas.size() == 1 and j._siembra.size() == 2)
+	j.tick(0.5)
+	g._efectos_elemental(0.1)
+	_ok("Las semillas no curan ni bloquean antes de germinar", j._plantadas.size() == 3 and g._vides.is_empty() and g.health == 245.0 and not Terreno3D.bloqueada(Vector2i(5,Y)))
+	g._ataque_id += 1
+	j.tick(0.1)
+	_ok("La siembra persiste al cambiar de ataque", j._plantadas.size() == 3)
+	await physics_frame
+	await physics_frame
+	var flecha := _hz("fuego", {"flecha": 1})
+	var cerca := j._plantadas[0]
+	for s in j._plantadas:
+		if s.position.x > cerca.position.x:
+			cerca = s
+	_ok("Agua y fuego sin forma no queman la semilla", not cerca.spell_reacts(_runas.agua, Vector3.LEFT, _hz("agua", {"flecha":1})) and not cerca.spell_reacts(_runas.fuego, Vector3.LEFT, _hz("fuego", {})))
+	var tiro := HechizoVivo.crear(flecha, _origen(JUG_FILA), Vector3.LEFT, _l, null, {}, true)
+	for i in range(120):
+		if not tiro.activo:
+			break
+		tiro.paso(DT)
+	_ok("Flecha real quema la primera y se detiene", cerca.resuelta and j._plantadas.size() == 2 and j._brasas.size() == 1 and not tiro.activo)
+	cerca.on_spell_hit(_runas.fuego, Vector3.LEFT, flecha)
+	_ok("El mismo fruto solo cuenta una vez", j._brasas.size() == 1)
+	HechizoVivo.crear(_hz("fuego", {"linea_x":1}), _origen(JUG_FILA), Vector3.LEFT, _l, null, {}, true)
+	_ok("Una línea real quema las dos alineadas", j._plantadas.is_empty() and j._brasas.size() == 3, str(j._plantadas.size()))
+	j.tick(0.9)
+	_ok("Tres semillas quemadas derriban al jefe sin brotes", j.de_rodillas() and g._vides.is_empty())
+	j.tick(4.0)
+	_ok("No hay brotes tardíos", g._vides.is_empty())
+	_montar()
+	g = _nuevo(Vector2i(3,Y))
+	j = g._jefe_elem
+	j.fase = 2
+	j.anticipar_brote(_pos(Vector2i(4,Y)),Vector3.RIGHT,2,1.0)
+	j.anticipar_brote(_pos(Vector2i(5,Y)),Vector3.RIGHT,2,1.0)
+	j.tick(1.01)
+	j.tick(0.22)
+	var segunda := j._plantadas[1]
+	segunda.on_spell_hit(_runas.fuego,Vector3.LEFT,flecha)
+	j.tick(ElementalJefe.Semilla.GERMINACION - 0.26)
+	_ok("Respeta el último instante de aviso", g._vides.is_empty() and j._plantadas.size() == 1)
+	j.tick(0.06)
+	_ok("Solo germina la superviviente en la posición anunciada", g._vides.size() == 1 and Terreno3D.celda_de(g._vides[0].position) == Vector2i(4,Y) and j.raices_quemadas == 1)
+	j.anticipar_brote(_pos(Vector2i(6,Y)),Vector3.RIGHT,1,1.0)
+	j.tick(1.1)
+	var ultima := j._plantadas[0]
+	g.receive_damage(9999.0)
+	_ok("Morir retira los objetivos de las semillas", ultima.collision_layer == 0 and j._plantadas.is_empty())
+
+
 func _aliento() -> void:
 	_montar()
 	_poner_jugadora(Vector2i(5,Y))
@@ -623,6 +691,7 @@ func _aliento() -> void:
 		if caso == "pared":
 			Terreno3D.bloquear_celda(Vector2i(4,Y))
 		j.tick(ElementalJefe.T_ASPIRAR + 0.01)
+		_ok("Ráfaga visible al exhalar", j._viento._cintas.visible and j._viento._cintas.mesh.get_surface_count() == 1)
 		_ok("Al exhalar se cierra la ventana", not j.aspirando() and not j.acierta_nucleo(flecha,Vector3.LEFT))
 		j.tick(0.6)
 		j.tick(0.7)
@@ -665,10 +734,11 @@ func _barrido() -> void:
 	j = g._jefe_elem
 	j.iniciar_barrido()
 	j.tick(1.4)
+	_ok("El filo sigue la pasada", j._estela.visible and j._estela.mesh.get_surface_count() == 1)
 	j.tick(0.1)
 	_ok("Un golpe por pasada aunque se quede dentro", _jug.vida == 70.0 and j._toco_jugadora, str(_jug.vida))
 	g._cancelar_ataque()
-	_ok("Cancelar limpia rama y aviso", j._rama == null and j._abanico == null)
+	_ok("Cancelar limpia rama, aviso y estela", j._rama == null and j._abanico == null and j._estela == null)
 	j.iniciar_barrido()
 	g._cancelar_ataque()
 	j.tick(2.0)
@@ -730,6 +800,68 @@ func _leer_raices() -> void:
 	g._cancelar_ataque()
 	j.tick(1.0)
 	_ok("Cancelar el gesto retira las semillas", j._siembra.is_empty() and g._vides.is_empty())
+
+
+func _desprendimiento() -> void:
+	_montar()
+	var g := _nuevo(Vector2i(5,Y))
+	var normal := _nuevo(Vector2i(12,Y),false)
+	var j := g._jefe_elem
+	if not g.pj.cargar(Combate3D.ID_ELEMENTAL) or not normal.pj.cargar(Combate3D.ID_ELEMENTAL):
+		_ok("Cargar los dos modelos de bosque",false)
+		return
+	var modelo: MeshInstance3D = normal.pj._modelo.find_children("*","MeshInstance3D",true,false)[0]
+	var original := modelo.mesh
+	var base := modelo.get_active_material(0) as ShaderMaterial
+	j._preparar_corteza()
+	var piel := j.corteza
+	_ok("El jefe tiene corteza propia", is_instance_valid(piel))
+	if not is_instance_valid(piel):
+		return
+	_ok("No cambia la malla ni el material del elemental normal", modelo.mesh == original and piel._malla.mesh != original and base.shader != piel._piel.shader and base.get_shader_parameter("albedo_tex") == piel._piel.get_shader_parameter("albedo_tex"))
+	j.tick(DT)
+	_ok("F1 conserva la silueta y la textura originales", piel._edad == 0 and piel._desprendidas == 0 and piel._restos.is_empty())
+	j.animar_siembra(2.7)
+	_ok("El jefe prepara el golpe de raíces", g.pj.animacion_actual == "Elem_Enraizar")
+	var vida := g.health
+	j.heridas = 1
+	j.tick(0.65)
+	var parcial := piel._desprendidas
+	_ok("La primera herida despega placas gradualmente", j.fase == 2 and parcial > 0 and not piel._restos.is_empty(),str(parcial))
+	j.tick(0.65)
+	j.animar_siembra(2.7)
+	_ok("La fase dos recoge bellotas con un gesto distinto", g.pj.animacion_actual == "Elem_Bellotas")
+	var mitad := piel._desprendidas
+	_ok("F2 deja placas para la fase final", mitad > parcial and mitad < piel.PLACAS and g.health == vida, str(mitad))
+	var antes := piel._edad
+	j.tick(0.4)
+	_ok("El daño no retrocede ni repite desprendimientos", piel._edad == antes and piel._desprendidas == mitad)
+	g.health = 100.0
+	j.tick(1.3)
+	_ok("F3 completa las fracturas por umbral de vida", j.fase == 3 and piel._desprendidas == piel.PLACAS and piel._edad == 2.0)
+	g.health = g.vida_max
+	j.tick(0.25)
+	_ok("Curar no repara la corteza", piel._edad == 2.0)
+	for i in 100:
+		piel._process(DT)
+	_ok("Los fragmentos se retiran sin colisiones", piel._restos.is_empty() and not piel.is_processing())
+	g.receive_damage(9999.0)
+	_ok("Morir apaga las grietas", piel._apagando)
+	_ok("La muerte empieza de rodillas sin colisión", g.muerto and g.collision_layer == 0 and g.pj.animacion_actual == "rodillas" and is_instance_valid(j._nucleo))
+	var tw := j._derrumbe
+	tw.pause()
+	tw.custom_step(0.47)
+	var luz := j._nucleo.get_child(0) as OmniLight3D
+	_ok("Último latido antes de romperse", luz.light_energy > 1.0 and piel._caidos == 0)
+	tw.custom_step(0.79)
+	_ok("Se apagan primero el pecho y las grietas", luz.light_energy < 0.1 and piel._piel.get_shader_parameter("rescoldo_x") == 0.0 and piel._caidos == 0)
+	tw.custom_step(0.46)
+	_ok("El cuerpo se rompe por partes", not is_instance_valid(j._nucleo) and piel._caidos > 0 and piel._caidos < piel._bloques.size() and not piel._restos.is_empty())
+	tw.custom_step(0.65)
+	_ok("Desaparece la piel tras soltar la última pieza", not g.pj.visible and piel._caidos == piel._bloques.size())
+	for i in 150:
+		piel._process(DT)
+	_ok("Se retiran todos los leños", piel._restos.is_empty())
 
 
 func _probar_corteza() -> void:

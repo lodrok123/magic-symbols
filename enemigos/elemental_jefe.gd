@@ -26,7 +26,7 @@ static var JEFE_ELEMENTAL: bool = true          ## interruptor: false = `Combate
 
 ## 8/12 (Pablo): el rótulo decía «Guardián de la frontera» / «Gigantón» (antes «Guardián de la boca de la cueva» / «Elemental del bosque»).
 ## 11/12 (recorrido nuevo de la Cueva de Terra Fina: «el jefe se llama Elemental del bosque»): el nombre vuelve a ser «Elemental del bosque».
-const EPITETO: String = "Guardián de la frontera"
+const EPITETO: String = "Defensor de la frontera"
 ## 19/12 (Pablo: «el xiganton (antiguo elemental del bosque)»): el jefe vuelve a llamarse Xigantón.
 const NOMBRE: String = "Xigantón"
 const K_GOLPE_JEFE: float = 1.65                ## 7/12 (Pablo, opción A de ESCALA_MAPAS_Y_ARENAS): escala de SU puñetazo (alcance 2,8·1,65 = 4,6 u, 2,15 u a cada lado, empieza a pegar a 3,3 u); el normal usa la de su altura
@@ -66,6 +66,8 @@ signal fase_cambiada(fase: int)
 
 var epiteto: String = EPITETO                   ## lo que se rotula (con «_» por espacios en el mapa); la receta lo guarda para recrearlo
 var nombre_jefe: String = NOMBRE
+const Corteza := preload("res://enemigos/corteza_xiganton.gd")
+var corteza: Corteza
 var fase: int = 1
 var estado: Modo = Modo.LIBRE
 var presentacion: PresentacionJefe = null
@@ -109,6 +111,7 @@ static func nuevo(c: Combate3D, epiteto: String = "", nombre: String = "") -> El
 	j.presentacion = PresentacionJefe.crear(c, j.epiteto, j.nombre_jefe)
 	c.nombre = j.nombre_jefe.replace("_", " ")
 	j._agrandar(ESCALA_JEFE)
+	j._preparar_corteza()
 	if PESADO:
 		c.zancada_sonido *= ZANCADA_K               # 2/12 (Pablo): zancada del modelo grande (pisadas más separadas)
 	j._a_camara(true)
@@ -174,7 +177,15 @@ func tick(delta: float) -> void:
 	if _durmiendo:
 		_tick_dormido(delta, caida)
 	_actualizar_presentacion()
+	if _encuadrar_frontera and is_instance_valid(c.jugador) and is_instance_valid(c.pj):
+		var minimo := maxf(12.5,c._dist(c.jugador.position)*1.31)
+		c.pj.set_meta("distancia_minima_encuadre",minimo)
+		if minimo<=12.5:
+			_encuadrar_frontera = false
 	_actualizar_fase()
+	if is_instance_valid(corteza):
+		corteza.avanzar(delta,fase,_fraccion())
+	_tick_plantadas(delta)
 	_tick_siembra(delta)
 	_tick_barrido(delta)
 	_tick_raices(delta)
@@ -257,6 +268,8 @@ var _durmiendo: bool = false
 var _escala_base: Vector3 = Vector3.ONE
 var _t_resp: float = 0.0
 var _t_z: float = 0.0
+var _margen_entrada := 0.0
+var _encuadrar_frontera := false
 var _t_alerta: float = 0.0                      ## s que le quedan de ir tras ella aunque la vea más lejos de RADIO_SOLTAR (se pone al abrir la secuencia)
 const T_PRIMERAS_RAICES: float = 1.5            ## s tras abrir el combate hasta sus primeras raíces (antes salían en el mismo fotograma en que ella recuperaba el control)
 const T_ALERTA_APERTURA: float = 6.0           ## s tras abrir el combate en los que, si ella sigue lejos, él avanza hacia ella en vez de perderla de vista
@@ -894,6 +907,30 @@ func _tocar_referencia() -> bool:
 	return true
 
 
+## La palma hacia la jugadora precede al cierre de los puños. Los pies
+## siguen en guardia durante el gesto y al caer el peso sobre los nudillos.
+func _crear_alto(ap: AnimationPlayer) -> void:
+	if ap.has_animation("Elem_Alto"):
+		return
+	var sk := _c.pj._esqueleto()
+	var base := ap.get_animation(POSE_BASE_CLIP)
+	var inicio := PosesElemental.muestrear(sk,ap.get_animation("Elem_Despertar"),2.55)
+	var alto := _pose_guardia(sk,base,0.02,-11,0)
+	_plantar(sk,alto,"Left",Vector3(0.39,1.34,0.76),Vector3(0.78,-0.5,-0.18),Vector3(0.04,1,0.09))
+	_plantar(sk,alto,"Right",Vector3(-0.57,0.67,0.17),Vector3(-0.8,-0.2,-0.4),Vector3(0,-1,0.25))
+	var cierra := PosesElemental.copia(alto)
+	_plantar(sk,cierra,"Left",Vector3(0.38,1.28,0.55),Vector3(0.79,-0.6,-0.18),Vector3(-0.12,0.13,0.9))
+	var alza := _pose_guardia(sk,base,0.03,-18,0)
+	_brazos(sk,alza,Vector3(0.32,0.56,0.23),true,Vector3(0.8,0.26,-0.25),Vector3(-0.18,0.58,0.44))
+	var golpe := _pose_guardia(sk,base,-0.24,54,0)
+	_brazos(sk,golpe,Vector3(0.51,0.15,0.72),false,AGACHADO_CODO,AGACHADO_PUNO_DIR)
+	PosesElemental.girar(sk,golpe,"mixamorig_Head",Vector3.RIGHT,-28)
+	var guardia := _pose_guardia(sk,base,0,0,0)
+	var claves := [[0.0,inicio],[0.45,alto],[0.97,alto],[1.13,cierra],[1.39,alza,1.0,true],
+		[1.64,golpe,CURVA_GOLPE,true],[1.84,golpe],[2.25,guardia]]
+	ap.get_animation_library("").add_animation("Elem_Alto",PosesElemental.clip_de_claves(sk,claves,0.055))
+
+
 ## Al dispararse la secuencia (aún sentado, mientras se cierran las bocas): levanta la cabeza.
 func _al_disparar_secuencia() -> void:
 	if not _sentado or not _con_guardia():
@@ -901,6 +938,14 @@ func _al_disparar_secuencia() -> void:
 	var c: Combate3D = _c
 	var ap: AnimationPlayer = _ap_pj()
 	if ap == null or not ap.has_animation("Elem_SentadoDespierto"):
+		return
+	# La puerta identifica la arena de la ruta. Los demás mapas conservan su guion.
+	var puerta := c.mundo.find_child("jefe1_puerta",true,false) as Node3D
+	if not secuencia.corta and puerta != null and c.get_viewport().get_camera_3d() != null:
+		_crear_alto(ap)
+		secuencia.frontera = preload("res://enemigos/intro_frontera.gd").new()
+		secuencia.add_child(secuencia.frontera)
+		secuencia.frontera.preparar(c, puerta)
 		return
 	_ref_sonando = _tocar_referencia()
 	var tw: Tween = c.create_tween()
@@ -1277,6 +1322,11 @@ func seq_abrir(_corta: bool) -> void:
 	c._cd_raices = T_PRIMERAS_RAICES             # su primera acción: las raíces (con su aviso), pero no en el mismo instante en que ella recupera el control
 	_t_alerta = T_ALERTA_APERTURA
 	_a_camara(true)
+	if secuencia != null and secuencia.frontera != null:
+		_margen_entrada = 1.0
+		_encuadrar_frontera = true
+		c._t_anim = _margen_entrada
+		return
 	if is_instance_valid(c.jugador) and c._dist(c.jugador.position) > Combate3D.ELEM_CONJURO_MAX:
 		var frente: Vector3 = c.jugador.position - c.position
 		frente.y = 0.0
@@ -1290,6 +1340,18 @@ func seq_abrir(_corta: bool) -> void:
 #  2 · Fases
 # ---------------------------------------------------------------------------------------------------------------------
 
+func _preparar_corteza() -> void:
+	if is_instance_valid(corteza) or not is_instance_valid(_c.pj) or _c.pj._modelo == null:
+		return
+	var piel := Corteza.new()
+	if not piel.montar(_c.pj):
+		piel.free()
+		return
+	corteza = piel
+	corteza.name = "CortezaXiganton"
+	_c.add_child(corteza)
+
+
 func _actualizar_fase() -> void:
 	var fr: float = _fraccion()
 	var nueva: int = 3 if fr < F3_VIDA else (2 if fr < F2_VIDA else 1)
@@ -1297,6 +1359,9 @@ func _actualizar_fase() -> void:
 	if nueva <= fase:
 		return                                   # las fases solo avanzan: beber no lo devuelve a la anterior
 	fase = nueva
+	if is_instance_valid(corteza):
+		# Las grietas ya emiten luz. Conservar las llamas sin tapar la madera.
+		_c.set_meta(&"intensidad_capa_fuego", 0.48 if fase == 2 else 0.26)
 	_c.texto("El bosque despierta" if fase == 2 else "Última brasa", Color(0.95, 0.8, 0.45), 0.3)
 	PlayLog.event("elemental_jefe_fase", {"fase": fase, "vida": snappedf(_c.health, 0.1)})
 	if fase >= 2:
@@ -1382,6 +1447,14 @@ func en_marcha() -> bool:
 ## Lo llama `Combate3D._ia` en «persigue»: devuelve true si él lleva el movimiento este fotograma (va hacia la charca) y false si sigue la IA de siempre.
 func ia(delta: float, vel: float) -> bool:
 	var c: Combate3D = _c
+	if _margen_entrada > 0.0:
+		_margen_entrada = maxf(0.0,_margen_entrada-delta)
+		c.moviendo = 0
+		if _margen_entrada <= 0.0 and is_instance_valid(c.jugador):
+			seq_mirar(1.0)
+			c._conjurar()
+			c._cd_raices = maxf(c._cd_raices,c._t_conjuro+0.6)
+		return true
 	if anclado() and is_instance_valid(c.jugador) and c._dist(c.jugador.position) > Combate3D.RADIO_SOLTAR:
 		c.moviendo = 0
 		_parar_pesado()
@@ -1654,10 +1727,62 @@ func n_enredaderas(_base: int) -> int:
 
 ## Los puntos se reservan al levantar los brazos. El aviso y la colisión
 ## usan la misma posición, incluso si la jugadora se mueve durante el gesto.
+const Semilla := preload("res://enemigos/semilla_xiganton.gd")
+var _plantadas: Array[Semilla] = []
 var _siembra: Array[Dictionary] = []
 var _id_siembra := -1
 var _reloj_siembra := 0.0
 const PASO_BROTES := 0.22
+
+
+## Ambos conjuros comparten el momento de brote, pero se distinguen
+## desde la primera pose. El lanzamiento coincide con la salida de las manos.
+const SOLTAR := 0.46
+const IMPACTO := 0.58
+
+
+func animar_siembra(dur: float) -> void:
+	var ap := _ap_pj()
+	var sk := _c.pj._esqueleto()
+	if ap == null or sk == null or not ap.has_animation(POSE_BASE_CLIP) or _c.pj.arbol() == null:
+		return
+	var frutos := fase == 2
+	var clip := "Elem_Bellotas" if frutos else "Elem_Enraizar"
+	if not ap.has_animation(clip):
+		var base := ap.get_animation(POSE_BASE_CLIP)
+		var guardia := _pose_guardia(sk,base,0,0,0)
+		var claves := [[0.0,guardia]]
+		var tiempo := dur*Combate3D.ELEM_MOMENTO_CONJURO
+		if frutos:
+			var junta := _pose_guardia(sk,base,-0.16,18.0,0)
+			_brazos(sk,junta,Vector3(0.30,0.69,0.76),false,Vector3(0.85,-0.36,-0.18),Vector3(-0.3,0.19,0.42))
+			var lanza := _pose_guardia(sk,base,0.045,-12,0)
+			_brazos(sk,lanza,Vector3(0.17,0.51,0.42),true,Vector3(0.65,-0.29,-0.15),Vector3(0.18,0.68,0.58))
+			var guia := _pose_guardia(sk,base,-0.06,9.0,0)
+			_brazos(sk,guia,Vector3(0.19,0.02,0.63),true,Vector3(0.78,-0.54,0.1),Vector3(0.06,-0.19,0.72))
+			claves.append_array([[tiempo*0.19,junta],[tiempo*0.34,junta],[tiempo*0.59,lanza],[tiempo*0.81,lanza],[tiempo*1.14,guia]])
+		else:
+			var alza := _pose_guardia(sk,base,0.04,-17,0)
+			_brazos(sk,alza,Vector3(0.1,0.66,0.13),true,Vector3(0.63,0.33,-0.18),Vector3(-0.14,0.7,0.23))
+			var golpe := _pose_guardia(sk,base,-0.24,56,0)
+			_brazos(sk,golpe,Vector3(0.43,0.15,0.68),false,AGACHADO_CODO,AGACHADO_PUNO_DIR)
+			PosesElemental.girar(sk,golpe,"mixamorig_Head",Vector3.RIGHT,-17)
+			claves.append_array([[tiempo*0.29,alza],[tiempo*0.42,alza],[tiempo*IMPACTO,golpe],[tiempo*1.23,golpe]])
+		claves.append([dur,guardia])
+		ap.get_animation_library("").add_animation(clip,PosesElemental.clip_de_claves(sk,claves,0.045))
+	_c.anim_orden = ""
+	_c.pj.mirar(_c.mirada,1.0)
+	_c.pj.set_velocidad_animacion(1.0,false)
+	_c.pj.arbol().pedir("atacar_"+clip,clip,{"bucle":Animation.LOOP_NONE,"mezcla":0.1,"reiniciar":true})
+	_c.pj.animacion_actual = clip
+
+
+func _palmas() -> Vector3:
+	var izq: Variant = _c.pj.hueso_ahora("mixamorig_LeftHand")
+	var der: Variant = _c.pj.hueso_ahora("mixamorig_RightHand")
+	if izq is Transform3D and der is Transform3D:
+		return (izq.origin+der.origin)*0.5 + Vector3.UP*0.39 + _c.mirada*0.49
+	return _c.global_position + Vector3.UP*_c.altura*0.7
 
 
 func anticipar_brote(p: Vector3, frente: Vector3, n: int, tiempo: float) -> void:
@@ -1666,27 +1791,28 @@ func anticipar_brote(p: Vector3, frente: Vector3, n: int, tiempo: float) -> void
 		_reloj_siembra = 0.0
 		_parar_pesado()
 		_c.texto("¡Semillas!" if fase == 2 else "¡Raíces vinculadas!", Color(0.82, 1.0, 0.48), 0.35)
-	var punto := Node3D.new()
+	var punto: Node3D
+	var raiz: TiranteEnredadera3D
+	var semilla: Semilla
+	var grieta: Trazos
+	if fase == 2:
+		semilla = Semilla.new()
+		punto = semilla
+	else:
+		punto = Node3D.new()
 	_c.mundo.add_child(punto)
 	punto.global_position = p
-	var raiz := TiranteEnredadera3D.crear(punto, punto, _c)
-	raiz.set_process(false)
-	raiz.anunciar(0.0)
-	var semilla: MeshInstance3D
-	if fase == 2:
-		semilla = MeshInstance3D.new()
-		var fruto := SphereMesh.new()
-		fruto.radius = 0.13
-		fruto.height = 0.38
-		semilla.mesh = fruto
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color(1.35, 0.96, 0.24)
-		semilla.material_override = m
-		punto.add_child(semilla)
-		semilla.visible = false
-	_siembra.append({"punto": punto, "raiz": raiz, "frente": frente, "n": n, "semilla": semilla,
-		"inicio": PASO_BROTES * _siembra.size(), "duracion": tiempo})
+	if semilla != null:
+		semilla.preparar(frente, n)
+		semilla.quemada.connect(_quemar_semilla.bind(semilla), CONNECT_ONE_SHOT)
+	else:
+		raiz = TiranteEnredadera3D.crear(punto, punto, _c)
+		raiz.set_process(false)
+		raiz.anunciar(0.0)
+		grieta = Trazos.new()
+		punto.add_child(grieta)
+	_siembra.append({"punto": punto, "grieta":grieta, "raiz": raiz, "frente": frente, "n": n, "semilla": semilla,
+		"lateral": (_siembra.size()-(n-1)*0.5)*0.56, "inicio": PASO_BROTES * _siembra.size(), "duracion": tiempo})
 
 
 func _cancelar_siembra() -> void:
@@ -1696,6 +1822,50 @@ func _cancelar_siembra() -> void:
 	_siembra.clear()
 
 
+## Después del aterrizaje cada semilla usa su propio reloj. Cambiar de
+## ataque no cancela lo ya plantado ni permite sembrar otra tanda encima.
+func hay_siembra() -> bool:
+	return not _siembra.is_empty() or not _plantadas.is_empty() or not _brasas.is_empty()
+
+
+func _quemar_semilla(semilla: Semilla) -> void:
+	if not _plantadas.has(semilla):
+		return
+	_plantadas.erase(semilla)
+	var hilo := TiranteEnredadera3D.crear(_c.mundo, semilla, _c)
+	hilo.tree_exiting.connect(semilla.queue_free, CONNECT_ONE_SHOT)
+	hilo.prender()
+	_brasas.append(hilo)
+	PlayLog.event("xiganton_semilla_quemada", {"quedan": _plantadas.size()})
+
+
+func _retirar_plantadas() -> void:
+	for semilla in _plantadas:
+		if is_instance_valid(semilla):
+			semilla.retirar()
+			semilla.queue_free()
+	_plantadas.clear()
+
+
+func _tick_plantadas(delta: float) -> void:
+	for i in range(_plantadas.size() - 1, -1, -1):
+		var semilla := _plantadas[i]
+		if not is_instance_valid(semilla):
+			_plantadas.remove_at(i)
+			continue
+		if not semilla.avanzar(delta):
+			continue
+		_plantadas.remove_at(i)
+		var pos := semilla.global_position
+		var celda := Terreno3D.celda_de(pos)
+		if not Terreno3D.bloqueada(celda) and not Terreno3D.es_agua(celda):
+			Sensacion3D.polvo(_c.mundo, pos, 0.62)
+			Trazos.saltar(_c,pos+Vector3.UP*0.36,true)
+			_c._crear_enredadera(pos, semilla.frente, semilla.cantidad)
+			PlayLog.event("xiganton_semilla_brota", {"celda": celda})
+		semilla.queue_free()
+
+
 func _tick_siembra(delta: float) -> void:
 	if _siembra.is_empty():
 		return
@@ -1703,32 +1873,59 @@ func _tick_siembra(delta: float) -> void:
 		_cancelar_siembra()
 		_c._t_conjuro = 0.0
 		return
+	var antes := _reloj_siembra
 	_reloj_siembra += delta
+	var primera := _siembra[0]
+	var palmas := _palmas() if primera.semilla != null else Vector3.ZERO
+	var impacto: float = primera.duracion*IMPACTO
+	if primera.semilla == null and antes < impacto and _reloj_siembra >= impacto:
+		var centro := _c.global_position + _c.mirada*_c.altura*0.39
+		sacudir(0.13)
+		Sfx3D.play(_c,"elemental_golpe_suelo",-4.0)
+		Sensacion3D.polvo(_c.mundo,centro,1.35)
+		for lado in [-1,1]:
+			Trazos.saltar(_c,centro+_c.mirada.cross(Vector3.UP)*lado*0.98)
 	for i in range(_siembra.size() - 1, -1, -1):
 		var s := _siembra[i]
 		var k := clampf((_reloj_siembra - s.inicio) / s.duracion, 0.0, 1.0)
 		var punto: Node3D = s.punto
-		var semilla: MeshInstance3D = s.semilla
+		var semilla: Semilla = s.semilla
 		if semilla != null:
-			semilla.visible = k > 0.0
-			semilla.global_position = (_c.position + Vector3.UP * _c.altura * 0.7).lerp(punto.global_position, k) + Vector3.UP * (6.0 * k * (1.0 - k))
-			semilla.rotation.z = k * TAU
-		s.raiz.anunciar(smoothstep(0.10, 1.0, k))
+			var suelta: float = s.duracion*SOLTAR + s.inicio*0.32
+			var vuelo := clampf((_reloj_siembra-suelta)/(s.duracion+s.inicio-suelta),0,1)
+			var origen := palmas+_c.mirada.cross(Vector3.UP)*float(s.lateral)
+			if absf(s.lateral)<0.1 and s.n>1:
+				origen.y += 0.21
+			semilla.volar(origen,vuelo,smoothstep(0.03,0.22,_reloj_siembra))
+		else:
+			var avance := clampf((_reloj_siembra-impacto)/(s.duracion+s.inicio-impacto),0,1)
+			var lado := _c.mirada.cross(Vector3.UP)*float(s.lateral)
+			s.grieta.fisura(_c.global_position+_c.mirada*_c.altura*0.39+lado,avance)
+			s.raiz.anunciar(avance)
 		if k < 1.0:
 			continue
 		var pos := punto.global_position
 		var celda := Terreno3D.celda_de(pos)
 		if not Terreno3D.bloqueada(celda) and not Terreno3D.es_agua(celda):
+			if semilla != null:
+				_plantadas.append(semilla)
+				semilla.plantar()
+				_siembra.remove_at(i)
+				continue
 			Sensacion3D.polvo(_c.mundo, pos, 0.52)
 			_c._crear_enredadera(pos, s.frente, s.n)
 		punto.queue_free()
 		_siembra.remove_at(i)
-	if _siembra.is_empty():
+	if _siembra.is_empty() and not _plantadas.is_empty():
+		PlayLog.event("xiganton_semillas_plantadas", {"n": _plantadas.size()})
+	elif _siembra.is_empty():
 		PlayLog.event("elemental_enredaderas", {"n": _c._vides.size()})
 
 
 # Aliento del bosque. La dirección se fija al abrir el pecho. En la
 # aspiración se puede cortar el ataque, al soltarlo solo queda esquivar.
+const Trazos := preload("res://enemigos/trazos_xiganton.gd")
+var _estela: Trazos
 const VientoBosque := preload("res://enemigos/aliento_bosque.gd")
 const T_ASPIRAR := 2.6
 const T_RAFAGA := 0.55
@@ -1752,9 +1949,11 @@ func aspirando() -> bool:
 
 
 func puede_aspirar(dist: float) -> bool:
-	if fase < 2 or estado != Modo.LIBRE or _cd_aliento > 0.0 or de_rodillas() or en_aliento():
+	if fase < 2 or not _plantadas.is_empty() or estado != Modo.LIBRE or _cd_aliento > 0.0 or de_rodillas() or en_aliento():
 		return false
 	if _c._ataque > 0.0 or _c._descanso > 0.0 or _c._t_raices > 0.0 or _c.stun_timer > 0.0 or _c.congelado > 0.0:
+		return false
+	if fase == 2 and (_quiere or _t_charca + FIN_ALIENTO >= T_IR_A_CHARCA):
 		return false
 	# Una flecha sencilla debe poder llegar. Las raíces y la piedra dan cobertura.
 	return dist >= 2.0 and dist <= 5.6 and is_instance_valid(_c.jugador) and Terreno3D.linea_libre(_c.position, _c.jugador.position) and columna_que_la_esconde() == null
@@ -1782,7 +1981,7 @@ func iniciar_aliento() -> void:
 	_c.add_child(_viento)
 	_viento.preparar(_dir_aliento)
 	_actualizar_aspiracion()
-	Combate3D.flotante(_c.mundo, _c.position + Vector3.UP * 1.6, "¡Aliento! Fuego + flecha", Color(1.0,0.83,0.35), 1.3)
+	Combate3D.flotante(_c.mundo, _c.position + Vector3.UP * (_c.altura * 0.9), "¡Aliento! Fuego + flecha", Color(1.0,0.92,0.67), 1.25)
 	Sfx.play_en(_c, "viento_carga", _c.position)
 	PlayLog.event("xiganton_aspira", {"fase": fase})
 
@@ -1796,12 +1995,13 @@ func _animar_aliento() -> void:
 		var base := ap.get_animation(POSE_BASE_CLIP)
 		var guardia := _pose_guardia(sk, base, 0.0, 0.0, 0.0)
 		var abre := _pose_guardia(sk, base, 0.045, -16.0, 0.08)
-		_brazos(sk, abre, Vector3(0.64,-0.23,0.12), true, GUARDIA_CODO, GUARDIA_PUNO_DIR)
+		_brazos(sk, abre, Vector3(0.69,-0.11,0.05), true, Vector3(0.42,-0.68,-0.38), Vector3(0.32,0.76,0.26))
 		var carga := PosesElemental.copia(abre)
 		PosesElemental.girar(sk, carga, "mixamorig_Spine1", Vector3.RIGHT, -9.0)
-		PosesElemental.girar(sk, carga, "mixamorig_Head", Vector3.RIGHT, 8.0)
-		var soplo := _pose_guardia(sk, base, -0.10, 24.0, -0.14)
-		_brazos(sk, soplo, Vector3(0.22,-0.22,0.60), true, GUARDIA_CODO, GUARDIA_PUNO_DIR)
+		PosesElemental.girar(sk, carga, "mixamorig_Head", Vector3.RIGHT, -7.0)
+		var soplo := _pose_guardia(sk, base, -0.23, 49.0, -0.14)
+		_brazos(sk, soplo, Vector3(0.55,0.18,0.77), false, AGACHADO_CODO, AGACHADO_PUNO_DIR)
+		PosesElemental.girar(sk, soplo, "mixamorig_Head", Vector3.RIGHT, -25.0)
 		var claves := [[0.0, guardia], [0.72, abre], [T_ASPIRAR - 0.15, carga],
 			[T_ASPIRAR + 0.12, soplo], [T_ASPIRAR + 0.43, soplo], [FIN_ALIENTO, guardia]]
 		ap.get_animation_library("").add_animation("Elem_Aliento", PosesElemental.clip_de_claves(sk, claves, 0.07))
@@ -1839,7 +2039,9 @@ func _tick_aliento(delta: float) -> void:
 		sacudir(0.09)
 		PlayLog.event("xiganton_sopla", {"fase": fase})
 	var onda := (_t_aliento - T_ASPIRAR) / T_RAFAGA
-	_viento.mover(_pecho_aliento, 1.0, onda)
+	var cabeza: Variant = _c.pj.hueso_ahora("mixamorig_Head")
+	var boca: Vector3 = cabeza.origin if cabeza is Transform3D else _pecho_aliento
+	_viento.mover(boca + _dir_aliento*0.24, 1.0, onda)
 	if not _golpe_aliento and antes < T_ASPIRAR + T_RAFAGA:
 		var v := jug.global_position - _c.global_position
 		var misma_altura := absf(v.y) < Terreno3D.ALTO_NIVEL * 0.85
@@ -1974,12 +2176,14 @@ func _animar_barrido() -> void:
 		var claves := [[0.0, guardia]]
 		# La cadera baja con los pies fijos. El torso carga hacia la izquierda
 		# y la muñeca describe el arco, con el codo por detrás.
-		for par in [[0.68, 0.9], [PREPARAR_BARRIDO, ANGULO_BARRIDO], [PREPARAR_BARRIDO + PASADA * 0.5, 0.0], [PREPARAR_BARRIDO + PASADA, -ANGULO_BARRIDO], [1.77, -0.83]]:
+		for par in [[0.68, 1.27], [PREPARAR_BARRIDO, ANGULO_BARRIDO], [PREPARAR_BARRIDO + PASADA * 0.5, 0.0], [PREPARAR_BARRIDO + PASADA, -ANGULO_BARRIDO], [1.77, -0.83]]:
 			var a := float(par[1])
-			var pose := _pose_guardia(sk, base, -0.085, 10.0, -0.04)
-			PosesElemental.girar(sk, pose, "mixamorig_Spine", Vector3.UP, rad_to_deg(a) - 24.0)
+			var pose := _pose_guardia(sk, base, -0.12, 16.0, -0.04)
+			PosesElemental.girar(sk, pose, "mixamorig_Spine", Vector3.UP, rad_to_deg(a)*1.12 - 23.0)
+			PosesElemental.girar(sk, pose, "mixamorig_Head", Vector3.UP, -rad_to_deg(a)*0.63)
+			_plantar(sk,pose,"Right",Vector3(-0.65,1.02,0.72 if a>0.1 else -0.30),Vector3(-0.65,-0.21,-0.4),Vector3(-0.35,0.02,0.75))
 			var radial := Vector3(sin(a), 0, cos(a))
-			_plantar(sk, pose, "Left", radial * 0.87 + Vector3.UP * 0.48, Vector3(0.79, 0.35, -0.3), radial)
+			_plantar(sk, pose, "Left", radial * 0.98 + Vector3.UP * (0.44+0.28*smoothstep(0.68,1.27,a)), Vector3(0.79, 0.35, -0.3), radial)
 			claves.append([par[0], pose])
 		claves.append([FIN_BARRIDO, guardia])
 		ap.get_animation_library("").add_animation("Elem_Barrido", PosesElemental.clip_de_claves(sk, claves, 0.06))
@@ -2012,6 +2216,10 @@ func _dibujar_barrido() -> void:
 	_abanico.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_c.add_child(_abanico)
 	_abanico.global_position = _base_barrido + Vector3.UP * 0.16
+	_estela = Trazos.new()
+	_c.add_child(_estela)
+	_estela.global_position = _base_barrido
+	_estela.rotation.y = atan2(_frente_barrido.x,_frente_barrido.z)
 	_rama = Node3D.new()
 	_c.add_child(_rama)
 	var corteza := ShaderMaterial.new()
@@ -2037,8 +2245,8 @@ func _dibujar_barrido() -> void:
 	}"""
 	TiranteEnredadera3D.vestir_madera(corteza)
 	# Espolones y horqueta terminal, en el espacio de la rama (Z de 0 a 1).
-	for tramo in [[Vector3.ZERO, Vector3(0.06,0.10,0.54),0.19,0.14],
-			[Vector3(0.06,0.10,0.54),Vector3(0,0,1),0.15,0.055],
+	for tramo in [[Vector3.ZERO, Vector3(0.06,0.10,0.54),0.28,0.19],
+			[Vector3(0.06,0.10,0.54),Vector3(0,0,1),0.20,0.085],
 			[Vector3(0.06,0.1,0.53),Vector3(0.44,0.28,0.87),0.105,0.015],
 			[Vector3(0.02,0.04,0.78),Vector3(-0.41,0.22,0.96),0.09,0.012],
 			[Vector3(0.03,0.06,0.33),Vector3(-0.27,0.36,0.49),0.085,0.01]]:
@@ -2101,6 +2309,9 @@ func _tick_barrido(delta: float) -> void:
 	_tiempo_barrido += delta
 	var k := clampf((_tiempo_barrido - PREPARAR_BARRIDO) / PASADA, 0.0, 1.0)
 	_colocar_rama(k)
+	_estela.barrer((_tiempo_barrido-PREPARAR_BARRIDO)/PASADA,RADIO_BARRIDO,ANGULO_BARRIDO)
+	if antes < PREPARAR_BARRIDO + PASADA*0.42 and k >= 0.42:
+		Trazos.saltar(_c, _base_barrido + _frente_barrido*4.25 + Vector3.UP*0.55, true)
 	_abanico.visible = k < 1.0
 	if antes < PREPARAR_BARRIDO and _tiempo_barrido >= PREPARAR_BARRIDO:
 		Sfx3D.play(_c, "elemental_golpe_suelo", -5.0)
@@ -2119,6 +2330,7 @@ func _tick_barrido(delta: float) -> void:
 			for hijo in v.get_children():
 				if hijo is Combate3D.EnlaceEnredadera:
 					hijo.liberar()
+			Trazos.saltar(_c, v.global_position+Vector3.UP*0.42)
 			v.deshacer()
 			Sensacion3D.polvo(_c.mundo, v.global_position, 0.78)
 			rotas_barrido += 1
@@ -2132,6 +2344,9 @@ func _tick_barrido(delta: float) -> void:
 
 func cancelar_barrido() -> void:
 	_id_barrido = -1
+	if is_instance_valid(_estela):
+		_estela.queue_free()
+	_estela = null
 	if is_instance_valid(_rama):
 		_rama.queue_free()
 	if is_instance_valid(_abanico):
@@ -2149,10 +2364,28 @@ func anclado() -> bool:
 	return false
 
 
+## Proyectar desde el centro del fruto hacia la cámara, también en ortográfica.
+## Reservar la posición tapada solo si no existe alternativa en el anillo.
+func _semilla_visible(p: Vector3, cam: Camera3D, columnas: Array) -> bool:
+	var centro := p + Vector3.UP*0.42
+	if not cam.is_position_in_frustum(centro):
+		return false
+	var ojo := cam.project_ray_origin(cam.unproject_position(centro))
+	for col in columnas:
+		var pie: Vector3 = col.global_position
+		var par := Geometry3D.get_closest_points_between_segments(centro, ojo, pie, pie + Vector3.UP*MuroAgrietado3D.ALTO_COLUMNA)
+		if par[0].distance_to(par[1]) < 1.04:
+			return false
+	return true
+
+
 ## Si el punto elegido cae en agua, junto a la jugadora o en otra raíz,
 ## buscar otro sitio del mismo anillo antes de perder una raíz de la tanda.
 func sitio_raiz(p: Vector3, ocupadas: Dictionary) -> Vector3:
 	var radio := p - _c.position
+	var cam := _c.get_viewport().get_camera_3d() if fase == 2 and _c.is_inside_tree() else null
+	var columnas := _columnas_en_pie() if cam != null else []
+	var reserva := Vector3.INF
 	for paso in range(16):
 		var giro := ceilf(paso * 0.5) * (1.0 if paso % 2 == 0 else -1.0)
 		var candidato := _c.position + radio.rotated(Vector3.UP, giro * TAU / 16.0)
@@ -2161,9 +2394,15 @@ func sitio_raiz(p: Vector3, ocupadas: Dictionary) -> Vector3:
 			continue
 		if is_instance_valid(_c.jugador) and (Terreno3D.celda_de(_c.jugador.position) == celda or candidato.distance_to(_c.jugador.position) < FILA_HUECO_JUGADORA):
 			continue
+		if cam != null and not _semilla_visible(candidato,cam,columnas):
+			if reserva == Vector3.INF:
+				reserva = candidato
+			continue
 		ocupadas[celda] = true
 		return candidato
-	return Vector3.INF
+	if reserva != Vector3.INF:
+		ocupadas[Terreno3D.celda_de(reserva)] = true
+	return reserva
 
 
 ## Dónde brota la enredadera `i` de `n`. Antes de F3 se queda donde la dejaba el conjuro (`p_defecto`). En F3 van EN FILA a lo largo de la recta él-jugadora (delante de él, sin
@@ -2231,8 +2470,7 @@ func acierta_nucleo(h: Hechizo, dir: Vector3) -> bool:
 ## Solo se consume al resolver el impacto, nunca al previsualizar la trayectoria.
 func herir_nucleo() -> void:
 	heridas += 1
-	_nucleo.queue_free()
-	_nucleo = null
+	# El golpe letal conserva el núcleo hasta que se apague.
 	_caida = minf(_caida, 0.85)
 	_c.stun_timer = _caida
 	PlayLog.event("xiganton_nucleo", {"heridas": heridas})
@@ -2251,6 +2489,7 @@ func _tick_raices(delta: float) -> void:
 		if _caida <= 0.0:
 			_cerrar_nucleo()
 			_c._cd_conjuro = 3.0
+			_cd_aliento = maxf(_cd_aliento, 2.0)
 			return
 		_c.stun_timer = maxf(_c.stun_timer, _caida)
 		if antes > T_NUCLEO and _caida <= T_NUCLEO:
@@ -2284,6 +2523,7 @@ func _tick_raices(delta: float) -> void:
 
 
 func _caer() -> void:
+	_retirar_plantadas()
 	_cancelar_siembra()
 	_abandonar("raíces")
 	_parar_pesado()
@@ -2302,12 +2542,17 @@ func _caer() -> void:
 		if frente.length_squared() > 0.01:
 			_c.mirada = frente.normalized()
 			_c.pj.mirar(_c.mirada, 1.0)
+	_pose_rodillas()
+
+
+func _pose_rodillas(final: bool = false) -> void:
 	var ap := _ap_pj()
 	var sk := _c.pj._esqueleto()
 	if ap == null or sk == null or not ap.has_animation(POSE_BASE_CLIP) or _c.pj.arbol() == null:
 		_c.pj.jugar("idle")
 		return
-	if not ap.has_animation("Elem_Rodillas"):
+	var clip := "Elem_Derrumbe" if final else "Elem_Rodillas"
+	if not ap.has_animation(clip):
 		var p := PosesElemental.muestrear(sk, ap.get_animation(POSE_BASE_CLIP), POSE_BASE_T)
 		for lado in ["Left", "Right"]:
 			var prefijo := "mixamorig_%s" % lado
@@ -2317,9 +2562,13 @@ func _caer() -> void:
 		PosesElemental.subir_cadera(p, 0.09 - PosesElemental.posicion(sk, p, "mixamorig_LeftLeg").y)
 		PosesElemental.girar(sk, p, "mixamorig_Spine", Vector3.RIGHT, 15.0)
 		_brazos(sk, p, Vector3(0.48, PUNO_SUELO_Y, 0.45), false, AGACHADO_CODO, AGACHADO_PUNO_DIR)
-		ap.get_animation_library("").add_animation("Elem_Rodillas", PosesElemental.animacion(sk, p, 2.2, 1.5))
+		if final:
+			PosesElemental.girar(sk, p, "mixamorig_Spine1", Vector3.RIGHT, 11.0)
+			PosesElemental.girar(sk, p, "mixamorig_Head", Vector3.RIGHT, 24.0)
+			PosesElemental.girar(sk, p, "mixamorig_Head", Vector3.BACK, -7.0)
+		ap.get_animation_library("").add_animation(clip, PosesElemental.animacion(sk, p, 2.2, 0.0 if final else 1.5))
 	_c.pj.set_velocidad_animacion(1.0, false)
-	_c.pj.arbol().pedir("idle_rodillas", "Elem_Rodillas", {"mezcla": T_CAIDA, "bucle": Animation.LOOP_LINEAR, "reiniciar": true})
+	_c.pj.arbol().pedir("idle_derrumbe" if final else "idle_rodillas", clip, {"mezcla": 0.64 if final else T_CAIDA, "bucle": Animation.LOOP_LINEAR, "reiniciar": true})
 	_c.pj.animacion_actual = "rodillas"
 
 
@@ -2330,16 +2579,25 @@ func _mostrar_nucleo() -> void:
 	esfera.radius = _c.altura * 0.085
 	esfera.height = esfera.radius * 2.0
 	_nucleo.mesh = esfera
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(3.0, 0.85, 0.12)
+	var mat := ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = """shader_type spatial;
+	render_mode unshaded;
+	uniform float latido = 1.0;
+	void fragment(){
+		float luz = clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0);
+		float veta = sin(luz*34.0+2.0*sin(UV.y*26.0)+sin(UV.x*31.416));
+		vec3 piel = mix(vec3(0.55,0.025,0.003),vec3(1.28,0.27,0.016),luz);
+		ALBEDO = mix(piel,vec3(1.8,1.10,0.30),smoothstep(0.62,0.98,luz+0.052*veta));
+		ALBEDO = mix(vec3(0.048,0.023,0.015), ALBEDO, latido);
+	}"""
 	_nucleo.material_override = mat
 	_c.add_child(_nucleo)
 	_nucleo.position = (Vector3.UP * 0.39 + _c.mirada * 0.23) * _c.altura
 	var luz := OmniLight3D.new()
 	luz.light_color = Color(1.0, 0.28, 0.05)
 	luz.omni_range = _c.altura * 0.55
-	luz.light_energy = 3.0
+	luz.light_energy = 1.55
 	_nucleo.add_child(luz)
 
 
@@ -2376,14 +2634,60 @@ func al_golpe_enredadera(vid: Enredadera3D, hechizo: Hechizo) -> void:
 	Sensacion3D.polvo(_c.mundo, p, Sensacion3D.POLVO_CAIDA)
 
 
+const FIN_MUERTE := 4.35
+var _derrumbe: Tween
+
+
+func _muerte_bosque(arrodillado: bool) -> void:
+	if not arrodillado:
+		_pose_rodillas()
+	if not is_instance_valid(_nucleo):
+		_mostrar_nucleo()
+	corteza._apagando = true
+	_derrumbe = _c.create_tween()
+	var tw := _derrumbe
+	tw.tween_method(_ultimo_latido, 0.0, T_CAIDA, T_CAIDA)
+	tw.tween_callback(func():
+		if not arrodillado:
+			sacudir(0.17)
+			Sensacion3D.polvo(_c.mundo, _c.position, POLVO_APARICION)
+		_pose_rodillas(true))
+	tw.tween_method(_ultimo_latido, T_CAIDA, 1.35, 1.35 - T_CAIDA)
+	tw.tween_callback(_ocultar_nucleo)
+	tw.tween_callback(func(): sacudir(0.09))
+	tw.tween_method(corteza.desmoronar, 0.0, 1.0, 0.88)
+	tw.tween_callback(_c.pj.hide)
+
+
+func _ultimo_latido(t: float) -> void:
+	var k := smoothstep(T_CAIDA, 1.35, t)
+	var luz := (1.0-k) * (1.0 + 0.45 * sin(PI*k*3.0))
+	corteza.apagar(1.0-smoothstep(0.12,1.08,t))
+	if not is_instance_valid(_nucleo):
+		return
+	var pecho: Variant = _c.pj.hueso_ahora("mixamorig_Spine2")
+	if pecho is Transform3D:
+		_nucleo.global_position = (pecho as Transform3D).origin + _c.mirada * (_c.altura * 0.16)
+	_nucleo.scale = Vector3.ONE * (0.32 + 0.68*luz)
+	_nucleo.material_override.set_shader_parameter("latido", luz)
+	(_nucleo.get_child(0) as OmniLight3D).light_energy = luz*1.55
+
+
 func al_morir() -> void:
 	if _muerto_visto:
 		return
 	_muerto_visto = true
+	var derrumbe := not _c.se_hundio and is_instance_valid(corteza)
+	var arrodillado := de_rodillas()
+	_retirar_plantadas()
 	cancelar_aliento()
 	cancelar_barrido()
 	_cancelar_siembra()
-	_cerrar_nucleo()
+	if derrumbe:
+		_caida = 0.0
+		_muerte_bosque(arrodillado)
+	else:
+		_cerrar_nucleo()
 	for hilo in _brasas:
 		if is_instance_valid(hilo):
 			hilo.queue_free()

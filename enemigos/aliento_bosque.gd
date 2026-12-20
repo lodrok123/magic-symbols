@@ -4,6 +4,7 @@ extends Node3D
 const RADIO := 7.5
 const ANGULO := 0.53
 const CANTIDAD := 72
+var _cintas := preload("res://enemigos/trazos_xiganton.gd").new()
 var _hojas := MultiMesh.new()
 var _aviso: MeshInstance3D
 var _mat: ShaderMaterial
@@ -38,23 +39,27 @@ func preparar(frente: Vector3) -> void:
 		float linea = 1.0-smoothstep(0.005,0.015,borde);
 		float ola = 1.0-smoothstep(0.0,0.082,abs(onda-r));
 		float anillos = pow(0.5+0.5*cos(30.0*r+25.0*carga),9.0);
-		vec3 tono = mix(vec3(0.38,0.84,0.27),vec3(1.0,0.46,0.07),smoothstep(0.58,1.0,carga));
+		vec3 tono = mix(vec3(0.38,0.84,0.27),vec3(0.19,1.0,0.75),smoothstep(0.58,1.0,carga));
 		ALBEDO = tono + vec3(0.46,0.76,0.35)*ola;
-		ALPHA = (0.09+0.58*linea+0.13*anillos+0.45*ola)*(1.0-smoothstep(1.0,1.33,onda));
+		ALPHA = (0.06+0.54*linea+0.10*anillos+0.36*ola)*(1.0-smoothstep(1.0,1.33,onda));
 	}"""
 	_mat.set_shader_parameter("radio", RADIO)
 	_mat.set_shader_parameter("angulo", ANGULO)
 	_aviso.material_override = _mat
 	add_child(_aviso)
+	add_child(_cintas)
 	# Una hoja plegada con nervio central. Todas viajan en el mismo lote.
 	st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s in [-1.0, 1.0]:
-		var borde := Vector3(0.078 * s, 0, 0)
-		var vena := Vector3(0, 0.042, 0)
-		for p in [Vector3(0,0,-0.17), borde, vena, vena, borde, Vector3(0,0,0.19)]:
-			st.set_color(Color(1.0,1.0,0.65) if p == vena else Color(0.58,0.74,0.27))
-			st.add_vertex(p)
+		for paso in 8:
+			for vertice in [Vector2(0,0), Vector2(0,1), Vector2(1,0), Vector2(1,0), Vector2(0,1), Vector2(1,1)]:
+				var u: float = (float(paso) + vertice.x) / 8.0
+				var ancho := sin(PI*u)
+				var x: float = 0.078 * s * vertice.y * ancho
+				var y: float = (0.042 - 0.032 * vertice.y) * ancho + 0.04*u*u
+				st.set_color(Color(1.0,1.0,0.65) if vertice.y == 0 else Color(0.44,0.63,0.21))
+				st.add_vertex(Vector3(x, y, -0.17 + u * 0.36))
 	_hojas.transform_format = MultiMesh.TRANSFORM_3D
 	_hojas.use_colors = true
 	_hojas.mesh = st.commit()
@@ -73,9 +78,13 @@ func preparar(frente: Vector3) -> void:
 
 
 func mover(pecho: Vector3, carga: float, onda: float) -> void:
+	visible = onda < 1.33
+	if not visible:
+		return
 	_mat.set_shader_parameter("carga", carga)
 	_mat.set_shader_parameter("onda", onda)
 	var origen := to_local(pecho)
+	_cintas.viento(origen,carga,onda,RADIO,ANGULO)
 	for i in CANTIDAD:
 		var fase := fmod(i * 0.618034, 1.0)
 		var a := sin(i * 13.42) * ANGULO
