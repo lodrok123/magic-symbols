@@ -52,6 +52,8 @@ uniform float vert_polo : hint_range(0.0, 1.0) = 0.0;     // 1 = el desplazamien
 uniform float base_irreg : hint_range(0.0, 0.5) = 0.0;   // > 0 (V): la base deja de ser un borde uniforme: el contacto con el suelo sube a alturas distintas según el ruido (lenguas de distinta altura y grosor)
 uniform float vaiven = 0.0;                      // > 0 (m): TODA la malla se ladea a la vez con una onda que sube (el pilar de una lengua); no depende de `semilla`: las capas van juntas
 // INICIO Y FINAL (17/11, Pablo: «quiero un inicio y un final en los hechizos»; primero el pilar). Los dos neutros por defecto: nada más cambia.
+uniform float precalor = 0.0;
+uniform float altura_brasa = 0.0;
 uniform float brote : hint_range(0.0, 1.0) = 1.0;    // 0 → 1 al nacer: primero SUBE un chorro fino (alto) y luego ENGORDA (ancho)
 uniform float suelta : hint_range(0.0, 1.0) = 0.0;   // 0 → 1 al morir: un corte roído sube desde la base (la raíz se estrecha y se suelta; lo de arriba se va el último)
 uniform float apaga : hint_range(0.0, 1.0) = 0.0;    // 0 → 1 al morir: el color se va del fuego al pardo oscuro del humo (caliente → frío → humo)
@@ -71,8 +73,9 @@ uniform float suave_prof : hint_range(0.0, 3.0) = 0.0;        // > 0: fundido co
 uniform sampler2D tex_prof : hint_depth_texture, repeat_disable, filter_nearest;
 group_uniforms;
 
-float brote_alto() { return 0.17*smoothstep(0.0,0.28,brote)+0.83*smoothstep(0.19,0.98,brote); }
-float brote_ancho() { return 0.42+0.58*smoothstep(0.0,0.48,brote)+0.24*sin(PI*brote); }
+// Impulso corto con un pequeño rebote al alcanzar la altura de reposo.
+float brote_alto() { return 1.09 * smoothstep(0.0, 0.68, brote) - 0.09 * smoothstep(0.68, 1.0, brote); }
+float brote_ancho() { return 0.46 + 0.54 * smoothstep(0.12, 0.85, brote) + 0.12 * sin(PI * brote); }
 
 float suavizado(vec2 suv, vec3 vert, vec3 nrm, vec3 vista, mat4 inv_proj) {
 	float s = 1.0;
@@ -97,7 +100,7 @@ void vertex() {
 	vec2 uvn = vec2(UV.x * 3.0 + semilla * 1.7, (1.0 - UV.y) * 1.5 + TIME * velocidad * 0.5);
 	float n = textureLod(ruido_v, uvn, 0.0).r;
 	float sube = smoothstep(0.0, 0.8, UV.y) * (1.0 - vert_polo * smoothstep(0.8, 1.0, UV.y));
-	VERTEX += NORMAL * (n - 0.5) * 2.0 * amplitud_vert * ondulacion * sube;
+	VERTEX += NORMAL * (n - 0.5) * 1.1 * amplitud_vert * ondulacion * sube;
 	if (vaiven > 0.0) {
 		vec2 q = vec2(0.13, UV.y * 0.55 - TIME * 0.45);
 		vec2 lado = vec2(textureLod(ruido_v, q, 0.0).r, textureLod(ruido_v, q + vec2(0.51, 0.27), 0.0).r) - 0.5;
@@ -140,8 +143,16 @@ void vertex() {
 		float dl = abs(VERTEX.x) / semilargo;
 		v_alto_l = smoothstep(0.0, 0.35, cierre * 1.35 - dl) * (1.0 - smoothstep(0.0, 0.35, dl - (1.0 - retira * 1.35)));
 	}
-	VERTEX.y *= altura * brote_alto() * v_alto_l;
-	VERTEX.xz *= ancho * brote_ancho() * mix(1.0, 0.88, raiz_suelta);
+	// El mismo volumen dibuja las pequeñas llamas alrededor de la base.
+	float salida = brote_alto();
+	if (precalor > 0.0) {
+		float foco = sin(6.0 * ang_p + 1.3 * sin(ang_p * 3.0 - TIME * 7.0) + UV.y * 1.2);
+		float punta = smoothstep(-0.65, 0.9, foco + 0.4 * late);
+		salida += precalor * altura_brasa * (0.32 + 0.75 * punta);
+		VERTEX.xz = mix(VERTEX.xz, radial_p * (1.12 + punta * 0.24), precalor);
+	}
+	VERTEX.y *= altura * salida * v_alto_l;
+	VERTEX.xz *= ancho * mix(brote_ancho(), 1.0, precalor) * mix(1.0, 0.68, raiz_suelta);
 }
 #endif
 
@@ -163,7 +174,7 @@ void fragment() {
 	float vs = h_i;
 	const float FX = 0.5;
 #else
-	float ux = UV.x + 0.095*vg*sin(5.2*vg-2.4*TIME+sm*4.0)+0.13*vg;
+	float ux = UV.x + 0.055*vg*sin(5.2*vg-2.4*TIME+sm*4.0)+0.21*vg;
 	float vs = 1.0;
 	const float FX = 6.0;
 #endif
@@ -171,7 +182,7 @@ void fragment() {
 	vec2 uvt = vec2(ux * repeticion.x + giro * t + sm, v_inv * vs * repeticion.y + t * 0.35);
 	float l = texture(lenguas, uvt).r;
 	// (3) segundo ruido, otra velocidad y escala
-	float r2 = texture(ruido_a, vec2(ux * rep_ruido.x - giro * t * 1.7 + 0.37 + sm * 0.5, v_inv * vs * rep_ruido.y + t * vel_ruido)).r;
+	float r2 = texture(ruido_a, vec2(ux * rep_ruido.x - giro * t * 1.7 + 0.37 + sm * 0.5, v_inv * vs * rep_ruido.y * 0.55 + t * vel_ruido * 0.67)).r;
 	// (4) gradiente vertical que erosiona
 	float grad = pow(vg, pot_grad) * fuerza_grad;
 	float f = l + (r2 - 0.5) * peso_ruido * (0.5 + ondulacion) - grad + desfase;
@@ -188,7 +199,7 @@ void fragment() {
 	float previo_p = 0.65*f+0.27+0.26*cresta+0.50*brasa_p-0.78*corte_p-0.20*vg;
 	float vertical_f = smoothstep(0.76,1.0,brote);
 	float filamento = cos(7.0*az+1.35*sin(3.0*az+6.0*vg-2.6*TIME)+1.2*r2);
-	float ascenso = 39.0*vg-12.5*TIME+2.6*sin(3.0*az+TIME)+2.0*r2;
+	float ascenso = 24.0*vg-10.0*TIME+2.6*sin(3.0*az+TIME)+2.0*r2;
 	float chispa = smoothstep(0.52,0.98,filamento)*smoothstep(0.28,0.90,sin(ascenso));
 	float rotura = smoothstep(0.16,0.95,cos(ascenso));
 	float punta_f = 0.71*f+0.28+0.15*filamento+0.08*cresta-0.32*vg
@@ -196,6 +207,10 @@ void fragment() {
 	f = mix(f,mix(previo_p,punta_f,vertical_f),superior);
 	brasa_p = mix(brasa_p,chispa,vertical_f);
 	f += 0.19*sin(PI*brote)*(1.0-vg);
+	// Vetas largas que dejan asomar el núcleo entre las lenguas exteriores.
+	float veta = sin(5.0 * TAU * ux + 3.2 * r2 - t * 1.7);
+	float piel = 1.0 - smoothstep(0.25, 0.55, sm);
+	f += piel * (0.16 * veta + 0.15 * (r2 - 0.5) - 0.065) * smoothstep(0.03, 0.45, vg);
 	// (5) transparencia
 	float a = smoothstep(umbral, umbral + blandura, f);
 	a *= (fade_base > 0.0 ? smoothstep(0.0, fade_base, UV.y) : 1.0);
@@ -225,7 +240,9 @@ void fragment() {
 	float idx = clamp((f - umbral) * escala_rampa + calor, 0.0, 1.0);
 		idx = pow(idx, contraste);
 	float interior_p = smoothstep(0.25,0.55,sm);
-	idx = clamp(0.20*brasa_p*superior+0.13*sin(PI*brote)+idx*0.75+0.18*interior_p+0.15*(1.0-vg)-0.16*vg,0.0,1.0);
+	float pie = 1.0 - smoothstep(0.05, 0.61, vg);
+	idx = clamp(0.19*brasa_p*superior + 0.15*sin(PI*brote) + idx*0.78 + 0.26*interior_p
+		+ 0.25*pie + 0.10*veta*piel - 0.11*vg - 0.15*precalor, 0.0, 1.0);
 	vec3 col = mix(texture(rampa, vec2(idx, 0.5)).rgb, texture(rampa_azul, vec2(idx, 0.5)).rgb, tono);
 	float titila = 1.0 + 0.14 * chisporroteo * (sin(TIME * 9.3 + sm * 31.0) * 0.6 + sin(TIME * 14.1 + sm * 17.0) * 0.4);
 	float alfa = a * transparencia;
@@ -240,7 +257,7 @@ void fragment() {
 		vec3 miel = mix(vec3(0.74,0.046,0.005),vec3(1.33,0.33,0.014),smoothstep(0.05,0.58,idx));
 	miel = mix(miel,vec3(1.48,1.03,0.39),smoothstep(0.56,0.95,idx));
 	col = mix(col,miel,0.82*(1.0-tono));
-	alfa *= 1.0-0.18*(1.0-interior_p)*smoothstep(0.18,0.80,vg);
+	alfa *= (1.0 - 0.28*piel*smoothstep(0.15,0.76,vg)) * (1.0 - 0.25*precalor);
 	col = mix(col, vec3(0.2, 0.1, 0.06), apaga * 0.26);
  col = mix(col,vec3(1.65,0.69,0.07),0.84*borde_fuego);
 	ALBEDO = col * brillo * titila;

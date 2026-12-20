@@ -1672,9 +1672,19 @@ func _pilar_inicio_final(v: float) -> void:
 		brote = clampf((v - fa) / (1.0 - fa), 0.0, 1.0)
 		k = clampf(v / fa, 0.0, 1.0)
 		g_alcance = lerpf(0.05, 1.3, k)
-		g_calor = PILAR_GRIETAS_CALOR * lerpf(0.08, 1.0, smoothstep(0.45, 1.0, k))        # primero oscuras, luego al rojo
+		g_calor = PILAR_GRIETAS_CALOR * lerpf(0.08, 1.0, smoothstep(0.45, 1.0, k))
+		if not llama_de_objeto:
+			g_calor += 0.29 * smoothstep(0.25, 1.0, k) * (1.0 - smoothstep(0.0, 0.48, brote))        # primero oscuras, luego al rojo
 		g_vida = smoothstep(0.0, 0.12, k)
 	_param_mats("vida", 1.0)
+	if not llama_de_objeto:
+		# La corona se recoge al entrar el chorro. El adorno acompaña su altura.
+		var precalor := 0.0 if _pilar_muriendo else smoothstep(0.05, 0.90, k) * (1.0 - smoothstep(0.0, 0.37, brote))
+		_param_mats("precalor", precalor)
+		var adorno := _cuerpo.get_node_or_null("Adorno") as Node3D
+		if adorno != null:
+			adorno.scale.y = maxf(0.01, smoothstep(0.0, 0.72, brote))
+			adorno.visible = brote > 0.04 and suelta < 0.72
 	_param_mats("brote", brote)
 	_param_mats("suelta", suelta)
 	_param_mats("apaga", smoothstep(0.1, 0.9, suelta) if PILAR_HUMO_FINAL else 0.0)
@@ -1691,7 +1701,7 @@ func _pilar_inicio_final(v: float) -> void:
 		if not _pilar_muriendo:
 			_pilar_humo_n = 0
 		else:
-			var quiero: int = int(float(PILAR_HUMO_CANT) * clampf(suelta * 1.15, 0.0, 1.0))       # van saliendo según sube el corte
+			var quiero: int = int(float(PILAR_HUMO_CANT if llama_de_objeto else 13) * clampf(suelta * 1.15, 0.0, 1.0))       # van saliendo según sube el corte
 			while _pilar_humo_n < quiero:
 				_pilar_humo_n += 1
 				var ang: float = randf() * TAU
@@ -2119,6 +2129,7 @@ func _fuego(padre: Node, nombre: String, malla: Mesh, pos: Vector3, p: Dictionar
 	mi.mesh = malla
 	if figura == Figura.PILAR and not llama_de_objeto and nombre in ["Exterior","Nucleo"]:
 		shader = SH_PILAR_RESCOLDO
+		p["altura_brasa"] = minf(0.17, 0.35 / maxf(semieje_y, 0.1))
 	mi.material_override = _mat_fuego(shader, p, prio, rampa)
 	mi.position = pos
 	mi.extra_cull_margin = 0.6 + semieje_y * 2.0          # las mallas se estiran con el mando `altura` (hasta 3) y se desplazan con el ruido
