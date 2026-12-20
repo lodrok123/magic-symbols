@@ -123,6 +123,7 @@ uniform float seta_agua = 0.0;
 uniform float seta_resonante = 0.0;
 uniform float obj_mojado = 0.0;
 uniform float obj_hielo = 0.0;
+uniform float obj_frente_hielo = 1.0;
 uniform float obj_calor = 0.0;
 uniform float obj_energia = 0.0;
 uniform float obj_agotado = 0.0;
@@ -456,8 +457,19 @@ void fragment() {
 		float altura_obj = caja_y.y > 0.0001 ? clamp((vy-caja_y.x)/caja_y.y,0.0,1.0) : 0.5;
 		float humedo = 1.0-smoothstep(obj_mojado-0.15,obj_mojado+0.12,altura_obj+trama*0.1);
 		a.rgb *= 1.0-0.22*humedo*obj_mojado;
-		float escarcha = smoothstep(0.20,0.65,trama)*obj_hielo;
-		a.rgb = mix(a.rgb,vec3(0.62,0.8,0.91),escarcha*0.65);
+		if (obj_hielo > 0.0) {
+			// Frente irregular de abajo arriba. Las facetas quedan fijas en la pieza.
+			vec3 cristal = voronoi(po * 3.65);
+			float altura = altura_obj + (cristal.x-0.5)*0.13 + (trama-0.5)*0.08;
+			float avance = obj_frente_hielo * 1.38 - 0.18 - altura;
+			float capa = smoothstep(-0.06,0.06,avance) * smoothstep(0.0,0.16,obj_hielo);
+			float arista = 1.0 - smoothstep(0.008,0.068,cristal.z);
+			float filo = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),2.0);
+			float filo_helado = 1.0-smoothstep(0.0,0.11,abs(avance));
+			vec3 azul = mix(vec3(0.035,0.27,0.45),vec3(0.35,0.77,0.98),0.68*cristal.x+0.32*trama);
+			a.rgb = mix(a.rgb,azul,0.68*capa);
+			brillo_extra += vec3(0.45,0.85,1.0)*capa*(0.07+0.19*arista+0.42*filo+0.83*filo_helado);
+		}
 		float gris = dot(a.rgb,vec3(0.2126,0.7152,0.0722));
 		a.rgb = mix(a.rgb,vec3(gris*0.55),obj_agotado*0.8*(1.0-obj_frutos_vacios));
 		brillo_extra += vec3(1.0,0.12,0.015)*obj_calor*(0.35+trama*0.4);
@@ -484,7 +496,7 @@ void fragment() {
 	SPECULAR = mix(SPECULAR, 0.9, seta_copa * seta_agua);
 	ROUGHNESS = mix(ROUGHNESS, 0.38, seta_copa * seta_hielo);
 	ROUGHNESS = mix(ROUGHNESS,0.22,obj_mojado*0.8);
-	ROUGHNESS = mix(ROUGHNESS,0.48,obj_hielo*0.7);
+	ROUGHNESS = mix(ROUGHNESS,0.24,smoothstep(0.0,0.22,obj_hielo)*obj_frente_hielo);
 	EMISSION = emision.rgb * emision_energia * texture(tex_emision, uv).rgb + brillo_extra;
 
 	if (mojado_mata > 0.0) {
