@@ -161,7 +161,11 @@ func _comprobar_estatico() -> void:
 	_ok("2 %s: Puzle3D monta todas las piezas sin avisos" % nombre, pz != null and pz.avisos.is_empty(), str(pz.avisos) if pz != null else "sin Puzle3D")
 	_ok("2 %s: Zonas3D lee las zonas sin avisos" % nombre, zonas != null and (zonas.get("avisos") as Array).is_empty(), str(zonas.get("avisos")) if zonas != null else "sin Zonas3D")
 	var av_maq: Array = maqueta.get("_avisos") if maqueta.get("_avisos") != null else []
-	# «sin pieza X»: los adornos del decorado de claros (ADORNO_SETAS, flores y musgo de la tabla de variantes) que la biblioteca de piezas no tiene. Ya salían en TODO bosque generado\n	# (también en el BosqueGenPrueba de captura_bosque_generado.gd): no son de estos niveles, se anotan pero no cuentan como fallo.\n	if not av_maq.is_empty():\n		_aviso("2 %s: avisos de la maqueta (adornos sin pieza, heredados del decorado de bosque)" % nombre, str(av_maq))
+	# «sin pieza X»: los adornos del decorado de claros (ADORNO_SETAS, flores y musgo de la tabla de variantes) que la biblioteca de piezas no tiene. Ya salían en TODO bosque generado
+	# (también en el BosqueGenPrueba de captura_bosque_generado.gd): no son de estos niveles, se anotan pero no cuentan como fallo.
+	# 20/12: estas tres líneas estaban dentro del comentario por un «\n» escrito a mano; ahora se ejecutan.
+	if not av_maq.is_empty():
+		_aviso("2 %s: avisos de la maqueta (adornos sin pieza, heredados del decorado de bosque)" % nombre, str(av_maq))
 	var n_zonas: int = (zonas.get("zonas") as Array).size() if zonas != null else 0
 	var n_rotulos: int = 0
 	for z in (zonas.get("zonas") as Array):
@@ -448,7 +452,12 @@ func _recorrer(fisico: bool) -> void:
 		(_m["salas"] as Array).size() - cerrado_claros.size(), cerrado_claros.size(), salidas.size(), hueco.size()])
 	_ok("4 %s: se llega a pie (contando lo que abre un puzle) a todos los claros" % nombre, salas_sin.is_empty(), "sin llegar: " + ", ".join(salas_sin))
 	_ok("4 %s: y a todas las salidas" % nombre, sal_sin.is_empty() or not hueco.is_empty(), "sin llegar: " + ", ".join(sal_sin))
-	# Sin abrir nada se llega a todos los claros, salvo los que quedan tras el precipicio del paso de tierra (se cruza con el puente de tierra, ver `_tender_puente`).\n	_ok("4 %s: sin puzles de por medio, se llega a pie a todos los claros (los puzles son opcionales: premios)%s" % [nombre, " salvo el de tras el precipicio" if not hueco.is_empty() else ""], cerrado_claros.is_empty() or (not hueco.is_empty() and cerrado_claros.size() == 1), "solo con puente o puzle: " + str(cerrado_claros))
+	# Sin abrir nada se llega a todos los claros, salvo los que quedan tras el precipicio del paso de tierra (se cruza con el puente de tierra, ver `_tender_puente`).
+	# 20/12: esta comprobación estaba dentro del comentario por un «\n» escrito a mano y no se hacía. Vuelve como AVISO, no como fallo: en los niveles lineales
+	# (Cueva_Terrafina, la ruta obligada por los lugares) los puzles abren el paso a propósito (en Cueva_Terrafina, 6 de 21 claros se alcanzan sin abrir nada).
+	# Pasarla a fallo pide decidir qué se exige en esos niveles.
+	if not (cerrado_claros.is_empty() or (not hueco.is_empty() and cerrado_claros.size() == 1)):
+		_aviso("4 %s: sin puzles de por medio, NO se llega a pie a todos los claros%s" % [nombre, " (sin contar el de tras el precipicio)" if not hueco.is_empty() else ""], "solo con puente o puzle: " + str(cerrado_claros))
 	if not fisico:
 		return
 	_w = await _empuje(KEY_W)
