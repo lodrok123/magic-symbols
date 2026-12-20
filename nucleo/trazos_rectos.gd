@@ -64,6 +64,7 @@ const SELLOS: Dictionary = {
 	"perforar": "D|DR,DL",        # ᚦ  palo y el pico «>»
 	"buscar": "D|DR|DR",          # ᚨ  palo y dos ramas que bajan
 	"suelo": "D|DR,DL,DR,DL",     # ᛒ  palo y los dos picos «>» seguidos (como una B de lados rectos)
+	"retardo": "R,DL,R",          # ⧖  Carga (20/12, Pablo): una Z de un solo trazo; el icono art/ui/glyphs/retardo.png es esa Z
 }
 
 ## OTRAS FORMAS que también valen para una entrada, además de la de la tabla (que es la que se enseña en la guía). Mismo formato.
@@ -469,6 +470,7 @@ const GUIA_RUNAS: Dictionary = {
 	"D|DR,DL": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 8), Vector2(20, 16), Vector2(8, 24)]],   # ᚦ perforar: pico pegado al palo
 	"D|DR|DR": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 4), Vector2(18, 12)], [Vector2(8, 14), Vector2(18, 22)]],  # ᚨ buscar
 	"D|DR,DL,DR,DL": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 2), Vector2(18, 9), Vector2(8, 16), Vector2(18, 23), Vector2(8, 30)]],  # ᛒ suelo
+	"R,DL,R": [[Vector2(5, 4), Vector2(27, 4), Vector2(5, 28), Vector2(27, 28)]],                    # ⧖ carga: la Z
 }
 
 
