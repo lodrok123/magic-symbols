@@ -281,6 +281,20 @@ func _pintar_formas(c0: Vector2i) -> void:
 		for h in (Terreno3D.huellas[cc] as Array):
 			var hv: Vector3 = h
 			usados = _pintar_forma(usados, Vector3(hv.x, Terreno3D.y_pies(cc) + 0.15, hv.y), Vector2(hv.z, hv.z), 0.0, true)
+	# 20/12: los cascos del modelo del decorado (Terreno3D.huellas_poli), como la caja de cada casco en planta (una casilla puede repetir el de una pieza vecina)
+	var vistos: Dictionary = {}
+	for celda2 in ({} if por_nodos else Terreno3D.huellas_poli):
+		var cc2: Vector2i = celda2
+		if absi(cc2.x - c0.x) > RADIO_COLISIONES or absi(cc2.y - c0.y) > RADIO_COLISIONES:
+			continue
+		for poli in (Terreno3D.huellas_poli[cc2] as Array):
+			var r2 := Rect2((poli as PackedVector2Array)[0], Vector2.ZERO)
+			for v in (poli as PackedVector2Array):
+				r2 = r2.expand(v)
+			if vistos.has(r2):
+				continue
+			vistos[r2] = true
+			usados = _pintar_forma(usados, Vector3(r2.get_center().x, Terreno3D.y_pies(cc2) + 0.15, r2.get_center().y), r2.size, 0.0, false)
 	var centro_j: Vector3 = ((mundo.get("_jugador") as Node3D).position)
 	for b in mundo.get_tree().get_nodes_in_group("bloquea"):
 		if not (b is CollisionObject3D) or not is_instance_valid(b):

@@ -143,6 +143,7 @@ vec3 vetas(vec2 uv, out vec3 normal_madera){
 
 const CORTEZA := "shader_type spatial;\nrender_mode cull_disabled;\n" + MADERA + """
 uniform float brote = 1.0;
+instance uniform float hebra = 0.0;
 uniform float savia = -1.0;
 uniform float fuego = -1.0;
 uniform float giro = 0.0;
@@ -151,16 +152,22 @@ varying float u;
 varying float cresta;
 void vertex(){
 	u = VERTEX.y + 0.5;
+	float longitud = clamp(brote*1.14-0.045*abs(hebra),0.0,1.0);
+	u = 1.0-(1.0-u)*longitud;
+	VERTEX.y = u-0.5;
+	float punta = smoothstep(0.0,0.12,u+longitud-1.0+max(0.0,brote-0.87));
 	float a = atan(VERTEX.z, VERTEX.x);
 	float onda = sin(16.0*u + giro);
 	cresta = 0.5 + 0.5*cos(6.0*a + 3.0*onda + 8.0*u);
 	float pulso = 1.0 - smoothstep(0.0,0.18,abs(u-savia));
-	VERTEX.xz *= (0.77 + 0.26*cresta + 0.10*onda + 0.15*pulso);
+	VERTEX.xz *= punta*mix(1.0,0.43,abs(hebra))*(0.77 + 0.26*cresta + 0.10*onda + 0.15*pulso);
 	VERTEX.x += sin(u*3.14159) * (0.19*sin(u*8.0+giro) + 0.055*onda);
-	VERTEX.z += sin(u*3.14159) * (0.055+0.07*cos(u*13.0+giro));
+	float curva = sin(u*PI);
+	VERTEX.z += curva*(0.11+0.18*cos(u*13.0+giro));
+	VERTEX.xz += hebra*vec2(cos(u*15.0+giro),sin(u*15.0+giro))*0.175*curva;
 }
 void fragment(){
-	if (u < 1.0-brote) discard;
+	float paso = u+clamp(brote*1.14-0.045*abs(hebra),0.0,1.0)-1.0;
 	float vena = smoothstep(0.63,0.94,cresta);
 	vec3 nm;
 	vec3 piel = vetas(vec2(UV.x+0.056*sin(10.0*u+giro),u*2.85),nm);
@@ -171,7 +178,7 @@ void fragment(){
 	float luz = 1.0-smoothstep(0.0,0.17,abs(u-savia));
 	piel += vec3(0.31,1.15,0.12) * luz * (0.38+vena);
 	if (brote < 1.0) {
-		float paso = u+brote-1.0;
+		paso += max(0.0,brote-0.88)*1.6;
 		piel += vec3(0.63,1.35,0.045)*(1.0-smoothstep(0.0,0.31,paso)+0.76*vena*(1.0-brote));
 	}
 	if (fuego >= 0.0) {
@@ -246,21 +253,28 @@ func _construir_raiz() -> void:
 	_hilo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_hilo.material_override = _corteza
 	add_child(_hilo)
-	var anillo := TorusMesh.new()
-	anillo.inner_radius = 0.54
-	anillo.outer_radius = 0.61
-	anillo.rings = 32
-	anillo.ring_segments = 6
+	var fibra := tallo.duplicate() as CylinderMesh
+	fibra.radial_segments = 12
+	for signo: int in [-1,1]:
+		var hilo := MeshInstance3D.new()
+		hilo.mesh = fibra
+		hilo.extra_cull_margin = 0.65
+		hilo.material_override = _corteza
+		hilo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_hilo.add_child(hilo)
+		hilo.set_instance_shader_parameter("hebra",float(signo))
+	if origen is Enredadera3D:
+		_crear_hojas()
+		return
+	var anillo := PlaneMesh.new()
+	anillo.size = Vector2.ONE*1.85
 	_aro = MeshInstance3D.new()
 	_aro.mesh = anillo
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.86, 1.18, 0.38)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://enemigos/sello_frontera.gdshader")
 	_aro.material_override = mat
 	_aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_aro)
-	if origen is Enredadera3D:
-		_crear_hojas()
 
 
 func anunciar(k: float) -> void:
@@ -291,11 +305,14 @@ func _actualizar_raiz(a: Vector3, b: Vector3) -> void:
 	_corteza.set_shader_parameter("carbon", 1.0 if final else 0.0)
 	_corteza.set_shader_parameter("brote", _crece)
 	_corteza.set_shader_parameter("fuego", _fuego)
+	if _aro == null:
+		return
 	_aro.visible = _crece < 1.0 and _crece > 0.02
 	if _aro.visible:
 		_aro.global_position = a
-		_aro.scale = Vector3.ONE * (0.45 + 0.55 * _crece)
-		_aro.scale.y = 1.0
+		_aro.rotation.y = _giro+_crece*0.42
+		_aro.material_override.set_shader_parameter("trazo",smoothstep(0.0,0.41,_crece))
+		_aro.material_override.set_shader_parameter("pulso",smoothstep(0.69,0.98,_crece))
 
 
 func prender() -> void:

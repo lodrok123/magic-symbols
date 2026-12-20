@@ -152,27 +152,18 @@ static func poner(modelo: Node3D, id: String, preparar: Callable = Callable()) -
 	escena.free()
 	mi.name = PREFIJO_NODO + id
 	mi.set_meta("ropa_id", id)
-	# Variante de la túnica cruzada para el esqueleto intermedio.
-	# Solo se modifican copias locales, antes de preparar los materiales del personaje.
-	if id == "loberno_int":
-		var tintes := {"teja_cruzada":Color("405b82"), "teja_sombra":Color("293b59"), "vivo_oro":Color("c9b894"), "lino_marfil":Color("afbbc2")}
-		for superficie in mi.mesh.get_surface_count():
-			var zona: String = mi.mesh.surface_get_name(superficie)
-			if not tintes.has(zona):
-				continue
-			var original := mi.get_active_material(superficie) as StandardMaterial3D
-			if original != null:
-				var copia := original.duplicate() as StandardMaterial3D
-				copia.albedo_color = tintes[zona]
-				if zona == "teja_cruzada":
-					copia.albedo_texture = null
-				mi.set_surface_override_material(superficie,copia)
+	const Bordado = preload("res://jugador/bordado_atuendos_3d.gd")
+	var bordada := id in ["loberno_int","capa_roja_v2_int"]
+	if bordada:
+		Bordado.cortar(mi,id == "capa_roja_v2_int")
 	if preparar.is_valid():
 		var tmp := Node3D.new()
 		tmp.add_child(mi)
 		preparar.call(tmp)
 		tmp.remove_child(mi)
 		tmp.free()
+	if bordada:
+		Bordado.vestir(mi,id == "capa_roja_v2_int")
 	sk.add_child(mi)
 	mi.skeleton = NodePath("..")
 	mi.transform = Transform3D.IDENTITY

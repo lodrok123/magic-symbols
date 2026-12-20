@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode blend_mix, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float ribete = 0.0;
 uniform float densidad = 1.;
 uniform float fuego = 0.;
 uniform vec3 impacto;
@@ -28,5 +29,6 @@ void fragment(){
 	float a = 1.-smoothstep(0.03,0.47,length(uv)+(0.5-nube)*0.26);
 	float calor = fuego*exp(-1.45*distance(centro,impacto))*smoothstep(0.32,0.76,nube);
 	ALBEDO = vec3(0.00065,0.00078,0.00115)+vec3(0.009,0.011,0.018)*nube*nube + vec3(1.38,0.18,0.009)*calor;
+	ALBEDO += vec3(0.18,0.23,0.35)*ribete*(1.-a)*nube;
 	ALPHA = a*COLOR.a*densidad*0.83;
 }

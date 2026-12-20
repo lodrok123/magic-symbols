@@ -24,6 +24,7 @@ extends RefCounted
 ##   tronco        troncos, raíces y ramas caídas por los claros (capa de riqueza); no bloquean.
 ##   hierba_corta  matas de hierba corta sobre el suelo de hierba (capa de riqueza, `riqueza_suelo_3d.gd`); sin colisión.
 ##   flor          flores pequeñas en corros o manchas (capa de riqueza); sin colisión.
+##   cierre_borde  20/12: matas densas, helechos grandes y raíces en cada cara de la masa `#` que da al suelo, con el frente en la línea de colisión; no bloquean (bloquea la casilla).
 ##   ruina         restos de ruina sueltos (pack Stylescape) que salen de vez en cuando en los claros del BOSQUE o por todo el suelo de las RUINAS.
 ## Un estilo que no define un papel HEREDA el de `HEREDA` (las ruinas son bosque con muros finos). La cueva no usa la tabla (su decorado es de roca).
 
@@ -71,6 +72,18 @@ const TABLA: Dictionary = {
 			["arbusto", 1], ["roca_grande", 0],
 			# (los arbustos del pack ya salen por `arbusto`: TablaVariantes los alterna con los de siempre; aquí solo rocas nuevas)
 			["pn_fantasyforest_mossyrock_5", 1, "alto", 0.75], ["pn_meadows_stone5", 1, "alto", 0.8], ["pn_mountains_stone5", 1, "alto", 0.8],
+		],
+		# 20/12/2026 (Pablo: «para crear muros naturales, algo para que sea legible dónde es transitable y dónde no»): la CINTA DE CIERRE que va en cada cara de
+		# la masa `#` que da al suelo (`PruebaTest2._cierre_borde`). Su frente cae en la línea donde empieza la colisión: lo que se ve cerrar es lo que cierra.
+		# Vocabulario: lo que cierra es MATA DENSA, HELECHO GRANDE y RAÍZ (~0,8 u: más alto que la rodilla de la chibi). Nada que salga suelto por los claros
+		# y se atraviese (los arbustos `arbusto*` y sus variantes del pack, los helechos pequeños, las rocas planas de `roca`): eso se lee «pasa».
+		"cierre_borde": [
+			# 20/12, 2.ª pasada: las rocas grises claras (stone4/stone5) a 1 u hacían una muralla gris que saltaba sobre el verde (contra «muros con poca masa
+			# visual», 28/11). Ahora manda lo verde oscuro y denso (mata y helecho grande, ~0,8 u) y la roca con musgo va de vez en cuando y más baja.
+			["pn_fantasyforest_bush3", 4, "alto", 0.85], ["pn_fantasyforest_largefern3", 3, "alto", 0.8], ["pn_jungle_bigfern1", 0, "alto", 0.8],
+			# (3.ª pasada: la mossyrock_5 también sale gris pálida y grande con la luz del bosque: peso 0)
+			["pn_fantasyforest_mossyrock_5", 0, "alto", 0.6], ["pn_fantasyforest_bigroots_1", 2, "planta", 1.1],
+			["pn_meadows_stone5", 0, "alto", 0.6], ["pn_mountains_stone5", 0, "alto", 0.6], ["pn_meadows_stone4", 0, "alto", 0.6], ["pn_mountains_stone4", 0, "alto", 0.6],
 		],
 		# Los siete de siempre, uno por casilla en el reparto `h % 7` (las filas repetidas son a propósito: son el reparto de antes).
 		"decor_claro": [

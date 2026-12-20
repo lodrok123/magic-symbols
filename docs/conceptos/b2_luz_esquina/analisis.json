@@ -1,0 +1,18 @@
+{
+  "fecha": "2026-12-20",
+  "autor": "Codex",
+  "titulo": "La luz que dobla la esquina",
+  "juego": false,
+  "etiqueta_recomendacion": "Prototipo",
+  "nota": "Bosque 02 · Identificar si el primer fallo invita a corregir la página. J alterna el plano y la sala.",
+  "puzles": {
+    "b2_luz_esquina": {
+      "existe": "Una brecha y un brasero móvil sobre una vía de una casilla. Se comprueba que arde.",
+      "falta": "Valorar jugando si se entiende el ángulo y si la trayectoria se lee bien.",
+      "riesgo": "El imán puede girar demasiado pronto si se lanza desde lejos.",
+      "mejora": "Comparar la misma dirección con y sin Buscar. Un tiro manual bien anticipado es válido.",
+      "coste": "pequeño",
+      "recomendacion": "probar"
+    }
+  }
+}

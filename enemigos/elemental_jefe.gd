@@ -1858,10 +1858,18 @@ func _tick_plantadas(delta: float) -> void:
 		var celda := Terreno3D.celda_de(pos)
 		if not Terreno3D.bloqueada(celda) and not Terreno3D.es_agua(celda):
 			Sensacion3D.polvo(_c.mundo, pos, 0.62)
-			Trazos.saltar(_c,pos+Vector3.UP*0.36,true)
+			_brote_visual(pos)
 			_c._crear_enredadera(pos, semilla.frente, semilla.cantidad)
 			PlayLog.event("xiganton_semilla_brota", {"celda": celda})
 		semilla.queue_free()
+
+
+func _brote_visual(pos: Vector3) -> void:
+	var espiral := Trazos.new()
+	_c.mundo.add_child(espiral)
+	espiral.global_position = pos
+	espiral.brotar()
+	Trazos.saltar(_c,pos+Vector3.UP*0.36,true)
 
 
 func _tick_siembra(delta: float) -> void:
@@ -1911,6 +1919,7 @@ func _tick_siembra(delta: float) -> void:
 				_siembra.remove_at(i)
 				continue
 			Sensacion3D.polvo(_c.mundo, pos, 0.52)
+			_brote_visual(pos)
 			_c._crear_enredadera(pos, s.frente, s.n)
 		punto.queue_free()
 		_siembra.remove_at(i)

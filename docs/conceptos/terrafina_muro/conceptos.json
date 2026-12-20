@@ -1,0 +1,59 @@
+{
+ "puzzles": [
+  {
+   "id": "rostro_muro",
+   "titulo": "1 · La sala del rostro: el cofre del nicho alto da el Muro",
+   "nivel": "Cueva de Terra Fina (recorrido del guion, cueva_terrafina_v3)",
+   "sala": 0,
+   "receta": "Lugar único `lugar_sala_cara` (mapa SalaCaraGiamonios.txt): el cofre pasa de `da=brazal_resguardo:1` a `glifo=muro`.",
+   "objetivo": "Dar el Muro en el centro de la cueva, en el cofre más solemne, antes de los puzles que lo piden y del Xigantón.",
+   "antes": "Sala del rostro dormido de Giamonios con su pila; el cofre legendario en un nicho alto al que se sube por escalones.",
+   "solucion": "Subir al nicho y abrir el cofre: se gana el Muro.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: cambiar el `da` del cofre; quitar de aquí la prueba de la guardia (MS-532) y llevar el Brazal a la cabaña."
+  },
+  {
+   "id": "raices_dos",
+   "titulo": "2 · Las raíces que rebrotan, de dos (enseñar el Muro)",
+   "nivel": "Cueva de Terra Fina (recorrido del guion, cueva_terrafina_v3)",
+   "sala": 0,
+   "receta": "`muro_fuego_raices` (cueva, en «ajustes») con 2 raíces y la marca de `b1_cortina_zarzas` (aceptada). Va en el sitio de `tf_guardia_limos`, que pedía la guardia.",
+   "objetivo": "Primer uso del Muro, justo después de ganarlo, con lo mínimo: dos raíces y dónde ponerse.",
+   "antes": "Un paso de dos casillas cerrado por dos raíces secas; delante, una marca en el suelo.",
+   "solucion": "Fuego + muro de 2 glifos desde la marca: las dos raíces arden a la vez y no rebrotan.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que el muro de 2 rayas cubra 2 casillas (hoy cubre 1); la plantilla de 2 raíces con su `; prueba` (solución con muro y `nada_flechas_rapidas`)."
+  },
+  {
+   "id": "dos_braseros",
+   "titulo": "3 · Los dos braseros que se apagan (practicar, cofre común)",
+   "nivel": "Cueva de Terra Fina (recorrido del guion, cueva_terrafina_v3)",
+   "sala": 0,
+   "receta": "`b1_tres_braseros` (aceptada, bosque) pasada a cueva con 2 braseros `dura=1.5`, tótem y cofre común en vez del épico de tinta.",
+   "objetivo": "Volver a usar el Muro sin que el puzle lo pida a gritos, y premiarlo.",
+   "antes": "Ramal con dos braseros apagados juntos contra la pared norte y un tótem a un lado.",
+   "solucion": "Muro de 2 glifos delante de los braseros; el tótem cuenta dos y aparece el cofre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el muro de 2 casillas; la plantilla de cueva con su `; prueba`. Medir que dos flechas seguidas no llegan en 1,5 s."
+  },
+  {
+   "id": "brasero_enredaderas",
+   "titulo": "4 · El brasero tras las enredaderas (examinar, ensayo del Xigantón)",
+   "nivel": "Cueva de Terra Fina (recorrido del guion, cueva_terrafina_v3)",
+   "sala": 0,
+   "receta": "Plantilla nueva de cueva: brasero que abre puerta (`braseros_puerta`, aceptada) y dos `Enredadera3D` del jefe como pieza de puzle.",
+   "objetivo": "Llegar a la arena sabiendo ya qué hacer con las enredaderas del Xigantón, y combinar muro y flecha.",
+   "antes": "Sala con una puerta al norte y su brasero apagado; delante del brasero, dos enredaderas vivas del jefe.",
+   "solucion": "Muro de 2 glifos contra las enredaderas (arden y caen); después, fuego + flecha al brasero.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que `Enredadera3D` se pueda poner como pieza de mapa (hoy solo la saca el jefe), que no reviva y que pare la flecha fuera de la pelea; el muro de 2 casillas."
+  },
+  {
+   "id": "recorrido",
+   "titulo": "5 · Recorrido: dónde va cada puzle del Muro",
+   "nivel": "Cueva de Terra Fina (recorrido del guion, cueva_terrafina_v3)",
+   "sala": 0,
+   "receta": "Receta `cueva_terrafina_v3`: el nodo `guar` pasa a las raíces de dos, un ramal nuevo con los dos braseros y una sala nueva antes del nodo `jefe`.",
+   "objetivo": "Aceptar el orden antes de tocar la receta.",
+   "antes": "Recorrido del guion del 16/12 con el Brazal en el rostro y la sala de la guardia.",
+   "solucion": "Muro en el rostro; enseñar justo después, practicar en un ramal, examinar antes de la arena.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la cueva de la ruta (Cueva_Terrafina) aún es la del 11/12 y no tiene la sala del rostro; esto se monta sobre el recorrido del guion."
+  }
+ ]
+}

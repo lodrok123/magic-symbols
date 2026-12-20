@@ -18108,3 +18108,49 @@ Tras ver la página de Equipo metida en el libro (las 8 mejoras de la revisión 
 - **El libro verde** se queda solo con lo que es anotación: Glifos, Misiones, Mapa, Bestiario y Diario.
 - **Bolsa y Equipo** salen del libro a una pantalla propia con dos pestañas (Bolsa | Equipo), en el estilo oscuro del concepto de Equipo de Pablo. Sustituye a la decisión del 2/12 («que para el menú sea el libro», la bolsa como cinta del libro).
 - La página de Equipo vuelve a la versión de Pablo (la oscura a pantalla completa); la versión en pergamino dentro del libro queda descartada. El brazal compacto del HUD (sin rojo, tira solo con la guardia alzada) y el HUD sin el texto «Sin consumible» se mantienen de momento.
+
+## 20/12/2026 · La demo sigue hasta las ruinas y acaba en el tránsito al pantano; respuestas a «Decide Pablo» · decisión de Pablo (chat)
+Pablo: «De momento Ruinas 02 (unas ruinas con identidad por definir) y el tránsito a pantano serían el final de la demo. Agua se daría después del Canouro y tierra después de Ruinas 01 (Gondemunde).» Y: «Para las preguntas hazme las preguntas aquí y las anotas directamente».
+- **Ruta**, confirmada en el chat: Cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Bosque 03 → Cueva del Canouro (da el agua) → Ruinas 01, Gondemunde (da la tierra) → Ruinas 02 → tránsito al pantano, **fin de la demo**. El Canouro deja de ser el final. El pantano en sí sigue fuera. La identidad de Ruinas 02 está por definir.
+- **Elementos**: fuego desde la cueva, agua tras el Canouro (en la cárcel de Gondemunde) y tierra al acabar Ruinas 01. Hay que quitar la tierra de los hechizos con los que arranca la ruta.
+- **Cofre de Marimanta**: da una **mejora de tinta** en lugar del agua (opción recomendada).
+- **Trazo de Carga (⧖)**: **Z de un trazo** (barra, diagonal, barra); se retoca el icono (opción recomendada).
+- **Copias y Vuelve**: los dos **fuera de la demo** (Copias, al Pantano_01 después).
+- **Pozas del Lago de la Coca**: «Vamos a rediseñar ese combate, de momento aparcado hasta que lleguemos». No se toca nada hasta entonces.
+- **Criba del tablero del 20/12**: las siete tarjetas que parecían hechas (MS-56, 58, 66, 370, 462, 471, 476) pasan a «Hecho».
+- Por la ruta nueva, las tarjetas de ruinas, agua y tierra que la criba de esta mañana había apartado a «Fuera de la ruta» vuelven a «Por hacer».
+
+
+## 20/12/2026 · El Brazal pasa a la cabaña y el Muro a la Cueva de Terra Fina · decisión de Pablo (chat)
+Pablo: «Voy a modificar donde se obtiene el brazalete, ahora se obtendrá antes de la pelea con el canouro en la cabaña del guardabosques. El muro se va a obtener en la cueva de terrafina. El objetivo es añadir riqueza visual al combate con el xiganton.»
+- **Brazal del Resguardo**: se gana en la cabaña del guardabosques (Bosque 03), antes de la Cueva del Canouro. Deja de estar en la sala del rostro de la cueva. La primera prueba de la guardia (las 3 rachas) va con él.
+- **Muro**: se gana en la Cueva de Terra Fina, antes del Xigantón (el jefe ya reacciona al muro de fuego: aturdido, sin poder beber de la charca, enredaderas quemadas). El Bosque 01 deja de darlo y se queda con el rebote.
+- Pide revisar qué puzles de muro añadir a la cueva: propuesta en `docs/PROPUESTA_MURO_TERRAFINA_2026-12-20.md` (sin decidir). Aviso: con 2 huecos en la cueva, el muro mide 2 casillas como mucho hasta el cofre del Xigantón.
+
+## 20/12/2026 · Muro de 2 glifos en la cueva y en la pelea con el Xigantón · decisión de Pablo (chat, pregunta «Muro en la cueva: con 2 huecos solo mide 1 casilla»)
+Medido: con 2 rayas el muro de fuego ocupaba 1 casilla (solo daba anchos impares: 1, 1, 3). Pablo: «Puedes usar muros de 2 glifos. Con eso sería suficiente para la pelea; ajusta los puzzles en consecuencia (reduciendo cantidades o distancias)».
+- En la cueva y en la pelea, el muro es de 2 glifos. Los puzles de muro de la cueva van con 2 piezas (2 raíces, 2 braseros, 2 enredaderas) en vez de 3.
+- Interpretación de Claude: un muro de 2 rayas debe cubrir 2 casillas (hoy cubre 1). Falta cambiar el ancho en el código (tarjeta «Mover el Brazal a la cabaña y el Muro a la cueva»).
+
+## 20/12/2026 · Muro de ancho par: la casilla de más sale hacia el lado más cercano · decisión de Pablo (chat)
+Pregunta: con 2 rayas el muro cubre 2 casillas, ¿hacia qué lado sale la segunda? Pablo: «Hacia el lado más cercano». Es decir, hacia el lado que la jugadora tiene más cerca dentro de su casilla. El muro mide tantas casillas como rayas (1, 2, 3…).
+
+## 20/12/2026 · Borde del bosque legible: orla y seto de poco detalle · decisión de Pablo (chat)
+Propuesta de Claude: marcar el borde de la masa `#` (que bloquea la casilla entera) con una orla de matas y helechos en la línea de choque (docs/BORDE_NATURAL_LEGIBLE.md). Pablo: «Vamos a probar como dices. Sí, yo usaría setos con poco detalle para rellenar huecos. Así es más legible dónde se puede pasar y dónde no». Hecho: seto liso y continuo detrás de la orla, en todos los bosques (`_cierre_borde` en prueba_test2.gd). Falta que Pablo lo vea jugando.
+
+## 20/12/2026 · Los hechizos pasan por encima del decorado bajo · decisión de Pablo (chat, tarjeta «Hechizos: ¿pasan por encima de los helechos, raíces y matas bajas?»)
+Tras la revisión de colisiones fantasma de los hechizos, casi todos los choques en el aire que quedaban eran objetos bajos (helechos, raíces, matas) por debajo de la altura de vuelo (0,9 u). Opciones: A) el decorado bajo no para los hechizos, B) todo lo que se ve los para, C) bajar la flecha. Pablo: «Yes, fly over» (opción A, la recomendada). Lo reactivo (zarzas, arbustos que arden, hierbas que se recogen) sigue recibiéndolos.
+
+
+## 20/12/2026 · Pruebas poco fiables al día y cuatro decisiones que salieron de ellas · decisión de Pablo (chat)
+Pablo: «Revisa los test que tienen resultados poco fiables y actualiza sus parámetros para que sean útiles.» Commits 942d8c67c y 407e9251b; solo se cambió lo esperado cuando lo explica una decisión vigente.
+- **Andar de 1,12 u/s**: los topes de tiempo a pie salen ahora de la velocidad real (`s_andando` en escenario_base). Pasan lostcave_puzles, puzles_tierra, subir_sin_salto y camara_puertas.
+- **prueba_reglas_glifos**: reloj del juego en vez del de pared; ida del muro y alcance del haz según el 18/12; ancho del muro = rayas (17/12).
+- **Embarcadero**: fallaba a ratos porque el arquero disparaba durante el precalentado; arquero quieto y esperas a la condición (3 de 3 sin fallos en condiciones de batería).
+- **prueba_cueva_terrafina** lee el mapa como está (arena del Xigantón a mano); **prueba_niveles_cueva_ruinas** con umbrales de las ruinas de interior y CuevaPrueba aparte (no pasa de 30 min).
+- **prueba_hechizo_golden**: no se regraba. Sus dorados son del 23/11 y difieren en muchos campos que el 18/12 no explica (permanencia, semiejes, anclado, muro por geometría…): hay que repasarlos antes.
+Decisiones de Pablo a las dudas que salieron:
+- **Muro con flecha sin ᛃ**: **sigue hasta el final** de su vuelo, golpeando y empujando lo que cruza, y se planta allí. Hoy se para en el primer enemigo (cambio en curso de otra sesión en hechizo_vivo.gd): hay que corregirlo.
+- **Trampa dragón**: su chorro mantiene **su propio alcance** (`alcance=`, 3-6) aunque el haz de la jugadora mida 4; el dibujo tiene que llegar hasta donde hiere.
+- **Botón T5**: la ventana pasa de 8 a **11,5 s** (proporcional al andar). Hecho.
+- **Cámara de salas**: suelta el foco a **3,15 u/s** (antes 4,5). Hecho.

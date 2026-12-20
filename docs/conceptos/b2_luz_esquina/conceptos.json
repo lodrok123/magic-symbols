@@ -1,0 +1,15 @@
+{
+  "puzzles": [
+    {
+      "id": "b2_luz_esquina",
+      "titulo": "La luz que dobla la esquina",
+      "nivel": "Bosque 02 · Después del apostadero",
+      "sala": 1,
+      "receta": "b2_luz_esquina · Una brecha baja, una pared lisa al fondo y un farol móvil a la derecha.",
+      "objetivo": "Enciende el farol sin entrar en la ruina. El premio aparece en el exterior.",
+      "antes": "El tabique tapa la vía. Desde la brecha se ve la pared del fondo. El farol se desplaza a la derecha del tabique.",
+      "solucion": "Fuego + Flecha + Rebote + Buscar. Desde la brecha apunta al fondo, un poco a la derecha. La flecha regresa por el otro lado del tabique y sigue al farol.",
+      "reutilizacion_y_trabajo_pendiente": "Para jugar abre tools/probar_luz_esquina.cmd. Alt+1 lleva a la entrada. Intro abre la revisión del puzle."
+    }
+  ]
+}

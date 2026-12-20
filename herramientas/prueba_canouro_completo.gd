@@ -29,10 +29,17 @@ func _escenario() -> void:
 	c = g.jefe
 	j = jugador as Jugador3D
 	j.vida = 100
+	for i in 700:
+		if not g.guarida.entrada: break
+		await avanzar(1)
+	_ok("El Canouro termina su presentación",not g.guarida.entrada and g.despierto and not c.quieto,str(g.actuacion.usados))
+	_ok("Los cuatro gestos de la guarida", [30,31,32,33].all(func(n):return g.actuacion.usados.has(n)))
+	_ok("La cámara A vuelve a la jugadora",root.get_camera_3d()==maqueta.get("_camara") and not j.bloqueado)
 	_ok("El jefe mide un 70 % más que el modelo anterior", is_equal_approx(c.pj.alto_modelo()*c.pj.scale.y,Guion.ALTO_JEFE*1.7) and is_equal_approx(c.altura,c._col.shape.height),str([c.altura,c._col.shape.height,c._col.shape.radius]))
+	_ok("Biblioteca de Blender",g.actuacion.nombres.size()==33 and not c._marcha.active and not c.pj.arbol().active)
 	await avanzar_s(0.7)
 	var tiro := lanzador.lanzar_pagina_ya(0,j.position,(c.position-j.position).normalized())
-	await avanzar_s(1.3)
+	await avanzar_s(1.72)
 	_ok("El velo se traga la flecha sin daño ni campo persistente",tiro and c.health==g.VIDA and g.cuenta.has("absorcion") and lanzador._zonas_v2.is_empty(),str([g.cuenta,lanzador._zonas_v2.size()]))
 	_ok("Piel de jefe y postura activas",not g.aspecto.pieles.is_empty() and g.aspecto.pose!=null)
 	await foto("entrada")
@@ -57,7 +64,7 @@ func _escenario() -> void:
 	await avanzar_s(Guion.PREPARAR_SALTO-0.7)
 	_ok("Último aviso antes del salto",g.cuenta.has("impulso") and g.paso==P.FIJA and g.t>0.0)
 	await avanzar_s(1.60)
-	_ok("Emboscada fallida daña y vuelve", j.vida < antes and g.cuenta.has("emboscada"),str([antes,j.vida,g.cuenta]))
+	_ok("Emboscada fallida daña y vuelve", j.vida == antes-14 and g.cuenta.get("golpe_suelo",0)==1 and g.cuenta.has("emboscada"),str([antes,j.vida,g.cuenta]))
 	_ok("Regresa al exterior",await esperar(P.PATRULLA,4))
 	_ok("Prepara segunda emboscada",await esperar(P.FIJA,9))
 	var r := g.exteriores[g._indice]
@@ -79,11 +86,18 @@ func _escenario() -> void:
 	_ok("Desaparece el aviso al cegar",not g._cuenta_salto.visible and not g._aro_objetivo.visible)
 	await avanzar_s(0.65)
 	await foto("caida")
+	_ok("El destello evita un segundo impacto",g.cuenta.get("golpe_suelo",0)==1 and not g.remolino.visible)
 	_ok("El velo deja ver los ojos reales",c._niebla.ojos.all(func(o): return not o.visible))
+	# Desde la orilla el brasero interior intercepta la flecha. Probar daño con tiro despejado.
+	colocar_jugador(Guion.CENTRO)
+	await avanzar_s(.12)
 	var vida_antes := c.health
-	lanzador.lanzar_pagina_ya(0,j.position,(c.position-j.position).normalized())
-	await avanzar_s(0.9)
-	_ok("El fuego real hiere al caer sin saltarse la fase", c.health < vida_antes and c.health > 56.0,str(c.health))
+	var fuego := lanzador.lanzar_pagina_ya(0,j.position,(c.position-j.position).normalized())
+	# Medir el impacto real, incluida la duración del vuelo desde el centro.
+	var limite := reloj.t + 2.45
+	while reloj.t < limite and c.health==vida_antes and g.paso==P.CAIDO:
+		await avanzar(1)
+	_ok("El fuego real hiere al caer sin saltarse la fase",fuego and c.health < vida_antes and c.health > 56.0 and c._cv2.expuesto(),str(c.health))
 	if salida.is_empty():
 		await _orilla()
 	if g.fase == 2:
@@ -95,25 +109,52 @@ func _escenario() -> void:
 		return
 	_ok("Los once restos no se reencienden",g.rotas.keys().all(func(b):return not b.tiene_papel("fuente_fuego")))
 	colocar_jugador(Vector2i(9,8))
+	_ok("Seguimiento de la carga",await esperar(P.APUNTA,5) and g.trazado.guia.visible)
 	_ok("Primera carga",await esperar(P.FIJA_CARGA,6))
+	_ok("Rumbo marcado antes del muro",g.t>1.65 and g.trazado.guia.visible)
+	var rumbo_inicial := g._frente
+	var vida_inicio := j.vida
 	await avanzar_s(0.25)
 	var salio := lanzador.lanzar_pagina_ya(1,j.position,(c.position-j.position).normalized())
 	await avanzar_s(0.35)
 	print("MURO ",g._muros()," rumbo ",c.position," ",j.position," ",g._hasta)
 	await foto("muro")
+	_ok("Aviso de salida con rumbo bloqueado",await esperar(P.CORRE,2.5) and g.cuenta.get("aviso_carga",0)==1 and g._frente.is_equal_approx(rumbo_inicial))
 	var choca := await esperar(P.DERRAPE,2.5)
 	_ok("Muro real detiene la carga",salio and choca,str(g.cuenta))
 	if choca:
-		_ok("Aún protegido durante el derrape",not c._cv2.expuesto())
+		_ok("Impacto único sin guía ni daño a la jugadora",not g.trazado.guia.visible and g.cuenta.get("impacto_muro",0)==1 and (g._hasta-g._desde).dot(rumbo_inicial)<0.0 and j.vida==vida_inicio)
+		_ok("Aún protegido durante la caída",not c._cv2.expuesto())
+		await avanzar_s(0.17)
+		_ok("El pecho cede antes del retroceso",g.actuacion.actual==25 and g.actuacion.current_animation_position>0.12)
+		await avanzar_s(0.31)
+		_ok("El muro lo lanza hacia atrás antes de tocar tierra",g.actuacion.actual==25 and g.actuacion.current_animation_position>0.36 and (c.position-g._desde).dot(rumbo_inicial)<-0.8)
+		# Muestrear al contacto, sin acumular redondeos de varios avances.
+		for fotograma in 45:
+			if g.paso!=P.DERRAPE or g._toco_suelo:
+				break
+			await avanzar(1)
+		_ok("El hombro baja antes de la grupa",g.actuacion.actual==25 and g.actuacion.current_animation_position<0.95,str([g.t,g.actuacion.current_animation_position]))
 		await esperar(P.ATURDIDO,1.0)
-		_ok("3,5 s desde fin del derrape, quemadura",c.health<56 and c._cv2._t_niebla>3.38,str([c.health,c._cv2._t_niebla]))
+		_ok("Apoya el hombro una vez y queda en la arena",g.cuenta.get("hombro",0)==1 and g._dentro(c.position))
+		_ok("3,5 s desde la caída, quemadura",c.health<56 and c._cv2._t_niebla>3.38,str([c.health,c._cv2._t_niebla]))
 		await avanzar_s(0.4)
 		await foto("quemado")
+		_ok("Cae de costado y arde mientras es vulnerable",g.actuacion.actual==26 and g.trazado.llamas[0].visible and c._cv2.expuesto())
 	if c.muerto:
 		_ok("El muro no lo mata de un golpe",false)
 		return
+	await avanzar_s(1.71)
+	var intento := g.actuacion.current_animation_position
+	await avanzar_s(0.31)
+	_ok("Cede el primer apoyo sin perder la vulnerabilidad",g.actuacion.actual==27 and intento<0.8 and g.actuacion.current_animation_position>intento+0.13 and c._cv2.expuesto())
+	_ok("Recupera el velo antes de tambalearse",await esperar(P.TAMBALEO,2.0) and not c._cv2.expuesto())
+	await avanzar_s(0.33)
+	_ok("Paso lateral sin aviso de carga",g.actuacion.actual==28 and not g.trazado.guia.visible)
 	await esperar(P.DISTANCIA,7)
+	_ok("Se levanta sin llamas",g.actuacion.actual==10 and not g.trazado.llamas[0].visible)
 	_ok("El muro se consume y no mata por pulsos",not c.muerto and c.health >= 43.9,str(c.health))
+	_ok("Choque, derribo, incorporación y tambaleo en Blender",[25,26,27,28].all(func(n):return g.actuacion.usados.has(n)))
 	var s: Dictionary = g.sueltos[0]
 	if is_instance_valid(s.nodo):
 		s.nodo.recoger()
@@ -125,6 +166,7 @@ func _escenario() -> void:
 	var activa := await esperar(P.ATURDIDO,2.0)
 	_ok("Lanzamiento de G disipa y cancela la carga",enviada and activa and g.cuenta.has("mota"),str([Estado.i().lanzable_elegido(),g.cuenta]))
 	if activa:
+		_ok("La mota cancela el aviso",not g.trazado.guia.visible and g.cuenta.get("tambaleo",0)==1)
 		_ok("Ventana breve por mota",c._cv2.expuesto() and c._cv2._t_niebla<=2.0)
 		await foto("mota")
 		if salida.is_empty():
@@ -132,6 +174,7 @@ func _escenario() -> void:
 		c.receive_damage(999)
 		await avanzar_s(1.0)
 		_ok("Muerte sin segunda carga",g.terminada and g.paso==P.FINAL and not g._segunda)
+	print("ANIMACIONES ",g.actuacion.usados if is_instance_valid(g.actuacion) else {})
 	print("EVENTOS ",g.cuenta)
 
 func _orilla() -> void:

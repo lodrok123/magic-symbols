@@ -157,11 +157,13 @@ func _pintar() -> void:
 	var t: String = "PLAYTEST · Alt + número = ir a la sala · Intro = revisar · Alt+0 = siguiente pendiente\n"
 	for s in salas:
 		t += "%s %s Alt+%d · %d. %s\n" % ["▶" if (s["rect"] as Rect2i).has_point(aqui) else "  ", String(MARCAS.get(estado_de(s), "○")), int(s["n"]), int(s["n"]), String(s["titulo"])]
+	if salas.size() == 1:
+		t = "Alt+1 · Ir a la sala    Intro · Revisar"
 	_hud.text = t.strip_edges(false, true)
 	if _panel != null:
 		var vp: Vector2 = get_viewport().get_visible_rect().size
 		_panel.reset_size()
-		_panel.position = Vector2(vp.x - _panel.size.x - 16.0, vp.y * 0.36)
+		_panel.position = Vector2(vp.x - _panel.size.x - 16.0, vp.y * 0.36 if salas.size() > 1 else 48.0)
 
 
 ## En `_input` (antes que nadie): los números sueltos son las páginas del libro y se las quedaba el lanzador. Con Alt (o en el teclado numérico) es el atajo,

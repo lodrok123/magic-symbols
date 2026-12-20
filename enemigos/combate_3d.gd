@@ -472,6 +472,8 @@ var _dir_huida: Vector3 = Vector3.ZERO
 var _t_atasco: float = 0.0              ## 21/11: s seguidos avanzando casi nada
 var _forzar_ruta: float = 0.0           ## 21/11: s que le quedan siguiendo la ruta por casillas tras atascarse
 var costra: float = 0.0                 ## 21/11 (triángulo de la demo): s que le quedan con costra de tierra cocida; tierra o golpe F encima = ROTO (ver COSTRA_S)
+var _mareo: MeshInstance3D
+var _aturdido_por_rayo := false
 var stun_timer: float = 0.0
 var interrupcion: float = 0.0
 var _quemaba: bool = false               ## 16/12: ardía en el fotograma anterior (para sacudirse el fuego solo al prenderse; `_animar`)
@@ -1603,7 +1605,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		texto("¡Débil!", COLORES.get(debil, Color.WHITE), 0.28)
 		Sensacion3D.ping_debil(self)                  # tarea D: el ping (y el flash de pantalla de un fotograma, con veda)
 	elif mult < 1.0 and base > 0.0:
-		texto("Resiste", Color(0.7, 0.7, 0.7), 0.28)
+		FeedbackReaccion3D.resistir(self, altura, direccion)
 		Sensacion3D.golpe_sordo(self)                 # tarea D: el golpe grave y apagado de lo que resiste
 
 	if bool(dec["veneno"]):           # el veneno no hace nada a un elemental (no tiene carne); se queda el más largo / fuerte
@@ -1618,6 +1620,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		push(d, ROTO_EMPUJE, true)                # B1: cae aunque el golpe no empuje (el viento ya empujó por `Lanzador3D._golpear`)
 	if bool(dec["aturde"]):
 		_aturdir(maxf(hechizo.aturde, SOFOCADO_ATURDE_S if bool(dec["sofocado"]) else 0.0))
+		_aturdido_por_rayo = el == "rayo"
 	if dano > 0.0:
 		_num_golpe = true
 		_num_elemento = el
@@ -1678,6 +1681,7 @@ func _vecino_llamarada() -> Combate3D:
 
 
 func _aturdir(segundos: float) -> void:
+	_aturdido_por_rayo = false
 	if stun_timer <= 0.0:
 		_reaccionar(Mundo3D.R_ATURDIDO)                    # solo al empezar: volver a aturdir a uno ya aturdido no es un cambio
 	stun_timer = segundos
@@ -4058,6 +4062,11 @@ func _dibujar_estado(delta: float) -> void:
 	# Con la vida llena la barra no se ve (solo el rombo de su debilidad); aparece con el primer daño. El elemental ya las tiene ocultas.
 	# 1/12: el goblin asesino oculto (AsesinoSigilo) no enseña barra, rombo, nombre ni iconos: lo delatarían.
 	var oculto_sigilo: bool = _sigilo != null and _sigilo.oculto() and not muerto
+	if stun_timer <= 0.0:
+		_aturdido_por_rayo = false
+	if stun_timer > 0.0 or _mareo != null:
+		var alto_mareo := altura + (0.63 if health < vida_max or _barra_t > 0.0 else 0.32)
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, alto_mareo + _salto_y, 0.0 if oculto_sigilo or muerto else stun_timer, delta)
 	if not elemental and not muerto:
 		var ver: bool = (fr < 0.999 or _barra_destello > 0.0) and not oculto_sigilo
 		for n in [_barra_fondo, _barra_perdida, _barra_vida]:
@@ -4159,6 +4168,9 @@ func _actualizar_iconos_estado(barra_visible: bool) -> void:
 	if _iconos_estado.is_empty():
 		return
 	var activos: Array = estados_activos() if (not muerto and not elemental and (ICONOS_ESTADO_SIEMPRE or barra_visible)) else []
+	# El reloj de aturdimiento también se usa para los golpes físicos. Solo el rayo lleva la E.
+	if not _aturdido_por_rayo and not activos.is_empty() and activos.back()["id"] == "electrificado":
+		activos.pop_back()
 	var n: int = mini(activos.size(), MAX_ICONOS_ESTADO)
 	for i in range(_iconos_estado.size()):
 		var h: Dictionary = _iconos_estado[i]
@@ -4794,6 +4806,8 @@ func _morir(ahogado: bool = false) -> void:
 	if quemando > 0.0:
 		_reaccionar(Mundo3D.R_APAGADO_AGUA if ahogado else Mundo3D.R_CONSUMIDO)     # muere ardiendo: que se corten las llamas del cuerpo (el agua las apaga)
 	muerto = true
+	if _mareo != null:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 0.0, 0.0, 0.0)
 	_fase_empuje = FASE_NINGUNA                       # muerto o hundido en pleno vuelo: no se levanta
 	_t_fase_empuje = 0.0
 	se_hundio = ahogado

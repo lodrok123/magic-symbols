@@ -307,6 +307,8 @@ func _cerrar_bocas(rapida: bool) -> void:
 		e.inmune_fuego = true
 		e.preparar(fx as Vfx3D if fx is Vfx3D else null, ANCHO_CIERRE, "bloqueo")
 		vides.append(e)
+		if is_instance_valid(frontera) and e.position.distance_to(boca_principal)<0.1:
+			e.visible = false
 		_eventos.append([t_fin_verja, func() -> void:
 			if is_instance_valid(e):
 				e.brotar()])                            # el matorral remata cuando la verja está casi cerrada
@@ -339,6 +341,14 @@ func _luz_boca(g: Array, paso: float) -> void:
 ## La verja de una boca: VERJA_N raíces a lo ancho (en X si las casillas se reparten en X, si no en Z), alternando izquierda y derecha hacia el centro.
 func _verja(g: Array, paso: float) -> void:
 	var cen: Vector3 = _centro_boca(g)
+	if is_instance_valid(frontera) and g.size()==1 and cen.is_equal_approx(boca_principal):
+		var haz := preload("res://enemigos/raiz_frontera.gd").new()
+		_maqueta.add_child(haz)
+		haz.position = cen
+		haz.rotation.y = PI*0.5
+		haz.crecer(1.13)
+		raices_verja.append(haz)
+		return
 	var lo := Vector2(1.0e9, 1.0e9)
 	var hi := Vector2(-1.0e9, -1.0e9)
 	for c in g:

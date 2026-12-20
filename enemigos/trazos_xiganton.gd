@@ -122,7 +122,7 @@ func fisura(inicio: Vector3, k: float) -> void:
 	var color := Color(0.52,1,0.025,1.0-smoothstep(0.48,1.0,k))
 	var previo := origen
 	for i in range(1,15):
-		var u := minf(i/14.0,k*2.7)
+		var u := minf(i/14.0,k*1.14)
 		var p := origen.lerp(Vector3.UP*0.14,u) + lado*0.13*sin(36.0*u)
 		var v := lado*(0.21-0.09*u)
 		_tramo(previo,p,v,v,color)
@@ -132,8 +132,34 @@ func fisura(inicio: Vector3, k: float) -> void:
 			var eje := (punta-p).cross(Vector3.UP)*0.17
 			_tramo(p,punta,eje,Vector3.ZERO,color)
 		previo = p
-		if u>=k*2.7:
+		if u>=k*1.14:
 			break
+	_trazos.surface_end()
+
+
+## El remolino recoge la punta del tirante y acompaña la salida de la vid.
+func brotar() -> void:
+	var tw := create_tween()
+	tw.tween_method(_espiral,0.0,1.0,0.53)
+	tw.tween_callback(queue_free)
+
+
+func _espiral(k: float) -> void:
+	_abrir()
+	for n in 3:
+		var previo := Vector3.ZERO
+		var ancho := Vector3.ZERO
+		for i in 23:
+			var u := i/22.0
+			var h := u*(1.0-pow(1.0-k,3.0))
+			var a := n*TAU/3.0+h*4.8+k*2.4
+			var radial := Vector3(cos(a),0,sin(a))
+			var p := radial*(0.78-0.44*h)+Vector3.UP*(0.09+1.23*h)
+			var v := radial*0.15*sin(PI*u)
+			if i>0:
+				_tramo(previo,p,ancho,v,Color(0.57,1.0,0.032,1.0-smoothstep(0.19,0.96,k)))
+			previo = p
+			ancho = v
 	_trazos.surface_end()
 
 

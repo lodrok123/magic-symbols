@@ -9,11 +9,22 @@ uniform float fuego = 0.0;
 uniform float tension = 0.0;
 uniform vec3 impacto;
 uniform vec3 cabeza;
+uniform vec3 direccion;
+uniform float mueca = 0.;
 varying vec3 mundo;
 varying vec3 normal_mundo;
 
 void vertex() {
 	mundo = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+	if(mueca>0.){
+		vec3 cara=mundo-cabeza;
+		float labio=smoothstep(.04,.19,dot(cara,direccion))*(1.-smoothstep(.24,.50,length(cara)));
+		float lado=dot(cara,cross(direccion,vec3(0.,1.,0.)));
+		mundo.y+=mueca*labio*(.025+.055*smoothstep(-.05,.11,lado));
+		if(labio>0.001){
+			VERTEX=(inverse(MODEL_MATRIX)*vec4(mundo,1.)).xyz;
+		}
+	}
 	normal_mundo = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 void fragment() {
@@ -36,7 +47,7 @@ void fragment() {
 	float brasa = exp(-1.6*distance(mundo,impacto));
 	color += fuego*velo*vec3(2.8,0.51,0.055)*brasa*(marca*2.+borde+0.55);
 	float ojos = (1.-smoothstep(0.26,0.48,distance(mundo,cabeza)))*smoothstep(0.32,0.78,min(min(base.r,base.g),base.b));
-	color += ojos*vec3(1.45,2.,2.8)*(1.+tension*1.6);
+	color += ojos*vec3(1.45,2.,2.8)*(1.+tension*1.6)*(1.-0.38*mueca);
 	ALBEDO = color;
 	ALPHA = 1.0;
 }

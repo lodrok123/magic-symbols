@@ -68,8 +68,11 @@ static func prever(lanzador: Lanzador3D, datos: Dictionary, origen: Vector3, dir
 		return res                                           # el lanzamiento se negaría: no pasa nada
 	var rune: RuneData = datos["rune"]
 	var cas: float = Terreno3D.casilla
-	var vivo: Dictionary = HechizoVivo.prever(h, lanzador, origen, dir)
+	var espera := lanzador.espera_guia_buscar(h,datos["receta"]) if h.busca > 0.0 else 0.0
+	var vivo: Dictionary = HechizoVivo.prever(h, lanzador, origen, dir, espera)
 	ultimo_recorrido = {"caminos": vivo.get("caminos", []), "fines": vivo["fines"], "causas": vivo["causas"], "volumenes": vivo.get("volumenes", [])}
+	if vivo.has("contactos"):
+		ultimo_recorrido["contactos"] = vivo["contactos"]
 
 	# 1 · A quién llega el golpe (una entrada por objeto; si le llega varias veces, `golpes` lo cuenta).
 	var vistos: Dictionary = {}
@@ -144,6 +147,13 @@ static func prever_rapido(lanzador: Lanzador3D, datos: Dictionary, origen: Vecto
 	var receta: Variant = datos.get("receta")
 	var clave: Array = [receta.get_instance_id() if receta != null else 0, snappedf(origen.x, 0.02), snappedf(origen.y, 0.02), snappedf(origen.z, 0.02),
 		snappedf(dir.x, 0.02), snappedf(dir.z, 0.02), lanzador.cambios_hechizo.hash()]
+	# Dos direcciones dentro del mismo grado pueden pasar por lados opuestos de la brecha.
+	var h := datos.get("hechizo") as Hechizo
+	if h != null and (h.rebotes > 0 or h.busca > 0.0):
+		clave = [lanzador.get_instance_id(), h.get_instance_id(), origen, dir, lanzador.cambios_hechizo.hash(), Engine.physics_ticks_per_second]
+	if h != null and h.busca > 0.0:
+		clave.append(Engine.get_physics_frames())
+		clave.append(lanzador.modo_lanzar)
 	var ahora: int = Time.get_ticks_msec()
 	if clave == _rapida_clave and ahora - _rapida_ms < edad_max_ms:
 		ultimo_recorrido = _rapida_recorrido
@@ -262,6 +272,8 @@ static func _enemigo(g: Combate3D, h: Hechizo, rune: RuneData, dir: Vector3, pun
 
 static func _pieza(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, h: Hechizo = null) -> Dictionary:
 	var celda: Vector2i = Terreno3D.celda_de((obj as Node3D).global_position) if obj is Node3D else Vector2i.ZERO
+	if obj is Reactivo3D and obj._vaiven.size() > 1 and h != null and h.busca > 0.0:
+		celda = Terreno3D.celda_de(punto)
 	var extra: Dictionary = {"golpes": 1}
 	var reaccion: String = ""
 	if obj is Lava3D:

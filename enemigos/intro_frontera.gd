@@ -80,12 +80,11 @@ func _luz() -> void:
 	for i in 4:
 		var mi := MeshInstance3D.new()
 		var q := QuadMesh.new()
-		q.size = Vector2.ONE*(1.16 if i<2 else 1.06)
+		q.size = Vector2.ONE*(1.52 if i<2 else 1.04)
 		mi.mesh = q
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var m := ShaderMaterial.new()
-		m.shader = Shader.new()
-		m.shader.code = SELLO
+		m.shader = preload("res://enemigos/sello_frontera.gdshader")
 		mi.material_override = m
 		add_child(mi)
 		_sellos.append(mi)
@@ -104,7 +103,7 @@ func _luz() -> void:
 			mat.shader.code = ROCA
 			piedra.material_override = mat
 			add_child(piedra)
-			piedra.global_position = _c.global_position+_lado*(2.68 if i==2 else -2.68)-_frente*0.52+Vector3.UP*0.77
+			piedra.global_position = _c.global_position+_lado*(2.29 if i==2 else -2.29)-_frente*0.52+Vector3.UP*0.77
 			piedra.rotation.y = atan2(_frente.x,_frente.z)
 			mi.global_position = piedra.global_position+_frente*0.75+Vector3.UP*0.21
 			var hilo := MeshInstance3D.new()
@@ -162,7 +161,7 @@ func _pulso() -> void:
 	j.poner_luces(j._luces,energia)
 	if is_instance_valid(j.corteza):
 		j.corteza._piel.set_shader_parameter("orden_moura",_t if _t<4.4 else -1.0)
-	_sellos[0].global_position = j.secuencia.boca_principal+Vector3(1.16,1.02,0)
+	_sellos[0].global_position = j.secuencia.boca_principal+Vector3(0.59,1.12,0)
 	_sellos[1].global_position = _puerta.global_position+Vector3(0,1.35,0.6)
 	for i in 4:
 		var sello := _sellos[i]
@@ -172,7 +171,12 @@ func _pulso() -> void:
 		sello.visible = fuerza>0.001
 		if sello.visible:
 			sello.look_at(_cam.global_position,Vector3.UP,true)
-			sello.material_override.set_shader_parameter("fuerza",fuerza)
+			var mat := sello.material_override as ShaderMaterial
+			mat.set_shader_parameter("fuerza",fuerza)
+			mat.set_shader_parameter("trazo",smoothstep(inicio,inicio+0.48,_t))
+			mat.set_shader_parameter("giro",(_t-inicio)*0.46)
+			var golpe := 0.79 if i==0 else (IMPACTO if i==1 else 2.26)
+			mat.set_shader_parameter("pulso",1.0-smoothstep(0.0,0.28,absf(_t-golpe)))
 	_fondo.material_override.set_shader_parameter("salida",smoothstep(8.65,9.95,_t))
 	_brillo.light_energy = 3.2*(1.0-smoothstep(8.5,9.95,_t))
 	for i in 2:
@@ -200,8 +204,8 @@ func _camara() -> void:
 		var ojo := puerta+Vector3(11.25-k*0.6,4.35,5.55-k*0.62)
 		var hasta_sello := (puerta+u*1.35-ojo).normalized()
 		var hasta_pies := (_c.jugador.global_position-ojo).normalized()
-		var eje := hasta_sello.slerp(hasta_pies,0.57)
-		_mirar(ojo,ojo+eje,40)
+		var eje := hasta_sello.slerp(hasta_pies,0.495)
+		_mirar(ojo,ojo+eje,45)
 	elif _t<3.0:
 		var k := smoothstep(1.3,3.0,_t)
 		_mirar(base+f*(8.0-3.25*k)+u*(2.5-1.1*k)+x*(0.6-k*0.6),base+u*1.27-f*0.52,34.0-7.0*k)
@@ -225,55 +229,12 @@ func _camara() -> void:
 ## su propio puzle y el director retira las ramas al morir el defensor.
 func _sellar_salida(instantaneo: bool) -> void:
 	var j := _c._jefe_elem
-	var madera := ShaderMaterial.new()
-	madera.shader = Shader.new()
-	madera.shader.code = "shader_type spatial;\n"+TiranteEnredadera3D.MADERA+"""
-	void fragment(){
-		vec3 nm;
-		vec3 piel = vetas(UV*vec2(1.0,2.0),nm);
-		NORMAL_MAP=nm;
-		ALBEDO=piel;
-		EMISSION=piel*0.19;
-		ROUGHNESS=0.93;
-	}"""
-	TiranteEnredadera3D.vestir_madera(madera)
-	var grupo := Node3D.new()
+	var grupo := preload("res://enemigos/raiz_frontera.gd").new()
 	grupo.name = "SelloMouros"
 	_c.mundo.add_child(grupo)
 	j.secuencia.raices_verja.append(grupo)
 	grupo.global_position = _puerta.global_position+Vector3.BACK*0.42
-	for n in 6:
-		var tallo := CylinderMesh.new()
-		tallo.bottom_radius = 0.097 if n<4 else 0.06
-		tallo.top_radius = 0.028
-		tallo.radial_segments = 14
-		tallo.rings = 27
-		var m := MeshInstance3D.new()
-		var signo := 1.0 if n%2==0 else -1.0
-		var arrays := tallo.get_mesh_arrays()
-		var puntos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normales: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		var giro := Basis(Vector3.BACK,signo*(0.62 if n<2 else 0.29))
-		for i in puntos.size():
-			var p := puntos[i]
-			var k := 0.5+p.y/tallo.height
-			p.y = 0.0
-			p = giro*p
-			p.x += signo*(0.85-k*(1.68 if n<2 else 0.42+0.12*n)+0.085*sin(k*9.0+n))
-			p.y += k*(2.25 if n<4 else 1.65)
-			p.z += 0.085*sin(k*11+n*2.7)+n*0.024
-			puntos[i] = p
-			normales[i] = giro*normales[i]
-		arrays[Mesh.ARRAY_VERTEX] = puntos
-		arrays[Mesh.ARRAY_NORMAL] = normales
-		var malla := ArrayMesh.new()
-		malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		m.mesh = malla
-		m.material_override = madera
-		grupo.add_child(m)
-		if not instantaneo:
-			m.scale.y = 0.005
-			m.create_tween().tween_property(m,"scale:y",1.0,0.38).set_delay(0.04*n).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	grupo.crecer(0.0 if instantaneo else 0.65)
 
 
 func avanzar(delta: float) -> bool:
@@ -488,24 +449,6 @@ void fragment(){
 	float d = abs(UV.x-0.5+0.09*sin(22.0*UV.y)+0.04*sin(58.0*UV.y));
 	ALBEDO = vec3(0.49,1.0,0.082);
 	ALPHA = exp(-12.0*d)*smoothstep(1.35,1.65,t)*(1.0-smoothstep(2.3,2.8,t))*(0.48+0.52*sin(t*16.0-k*38.0));
-}
-"""
-const SELLO := """
-shader_type spatial;
-render_mode unshaded,blend_add,cull_disabled,depth_draw_never;
-uniform float fuerza=0.0;
-void fragment(){
-	vec2 p = (UV-0.5)*2.0;
-	float r=length(p);
-	float a=atan(p.y,p.x);
-	float aro=min(abs(r-0.88),abs(r-0.78));
-	float marcas=max(abs(r-0.83)-0.055,0.92-cos(a*24.0));
-	float rombo=abs(abs(p.x)*1.5+abs(p.y)-0.39);
-	float nudo=abs(r-0.56-0.109*cos(a*3.0+0.48));
-	nudo=min(nudo,abs(r-0.57+0.10*cos(a*3.0+0.48)));
-	float d=min(min(aro,marcas),min(rombo,nudo));
-	ALBEDO=vec3(0.56,0.99,0.26)*(0.31+1.2*exp(-abs(d)*64.0));
-	ALPHA=fuerza*(1.0-smoothstep(0.006,0.039,d));
 }
 """
 const ONDA := """

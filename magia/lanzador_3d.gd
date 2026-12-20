@@ -1597,7 +1597,11 @@ func usar_pocion() -> void:
 		jugador.call("usar_pocion")
 
 
+var _periodo_imagen := 0.0
+
 func _process(delta: float) -> void:
+	if Engine.time_scale > 0.0 and delta > 0.0:
+		_periodo_imagen = delta / Engine.time_scale
 	if libro_abierto() and hay_combate_que_impide_libro():
 		# 5/11: empezó el combate con el libro abierto: se cierra sin lanzar la página (el lanzamiento rápido sigue en 1/2/3).
 		libro.call("cerrar_sin_lanzar")
@@ -2019,6 +2023,24 @@ func retardo_total(elemento: String) -> float:
 	return float(t[0]) + float(t[1]) + float(t[2])
 
 
+## La animación libera la flecha en el primer fotograma que alcanza el instante.
+## Al soltar se restaura la escala previa al apuntado. El farol sigue en marcha.
+func espera_guia_buscar(h: Hechizo, receta: Receta3D) -> float:
+	if not modo_lanzar or not conjuro_activo:
+		return 0.0
+	var t := retardo_total(h.elemento)
+	if conjuro_escala > 0.0 and jugador != null and not usa_conjuro_ual(receta,h.elemento):
+		var id := CastPoints.variacion_de_hechizo(h, String(receta.geo().get("nombre","")))
+		var instante := float(CastPoints.datos(id).get("t_disparo",0.0))
+		if instante > 0.0:
+			t = instante * CastPoints.escala_tiempo(h.elemento)
+	var frame := _periodo_imagen * (_ts_antes if _ts_antes > 0.0 else 1.0)
+	var tick := 1.0 / Engine.physics_ticks_per_second
+	if frame > tick * 1.5 and frame < 0.1:
+		t = ceilf(t / frame - 0.0001) * frame
+	return t
+
+
 ## La secuencia. Usa temporizadores que respetan la pausa y el `time_scale` (como todo lo del mundo).
 func _conjurar(datos: Dictionary, origen: Vector3, dir: Vector3, tiempos: Array) -> void:
 	var rune: RuneData = datos["rune"]
@@ -2281,6 +2303,13 @@ func _salida_de_mano(hechizo: Hechizo, origen: Vector3) -> Vector3:
 	# valía apartarla en el plano. La Cueva (enlace y muro de C2) depende de ese arco.
 	if hechizo.gravedad > 0.0:
 		return Vector3.ZERO
+	if hechizo.rebotes > 0 or hechizo.busca > 0.0:
+		# La animación de soltar puede cambiar de mano tras apuntar. Solo la imagen
+		# sale del hueso. La simulación conserva el origen y altura de la guía.
+		if c != celda_de(origen):
+			return Vector3.ZERO
+		var base := Vector3(origen.x, Terreno3D.y_pies(c) + hechizo.altura_salida * Terreno3D.casilla, origen.z)
+		return mano - base
 	hechizo.altura_salida = maxf(mano.y - Terreno3D.y_pies(c), 0.0) / Terreno3D.casilla
 	if c != celda_de(origen):
 		return Vector3.ZERO                               # la mano asoma a otra casilla (junto a un muro): solo la altura, el punto se queda en la suya
@@ -2709,12 +2738,14 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		var rec: float = paso
 		var choca_celda: bool = false
 		var celda_sola: bool = false                     # lo que corta es una casilla sólida (no una barrera)
+		var celda_choque: Vector2i = Vector2i(-99999, -99999)   # 20/12/2026: cuál
 		var refleja_vol: bool = false                    # lo que corta es un volumen con solidez y rebote, sin desplazamiento (R3)
 		while rec <= restante:
 			var q: Vector3 = pos + d * rec
 			var cq: Vector2i = celda_de(q)
 			if cq != previa:
-				if celda_solida(cq, nivel):
+				if celda_solida(cq, nivel) and not _hueco_de_trazo(cq, q, d, nivel):
+					celda_choque = cq
 					dist_celda = maxf(rec - paso * 0.5, 0.0)
 					var dx: int = cq.x - previa.x
 					var dz: int = cq.y - previa.y
@@ -2745,6 +2776,10 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 				continue
 			if float(h["dist"]) > alcance_golpes:
 				break
+			# 20/12/2026 (revisión de colisiones fantasma): pasado el borde de la casilla sólida solo recibe el golpe lo que está DENTRO de ella. Antes el área de un objeto de la casilla
+			# siguiente (un brasero pegado detrás de una pared) asomaba en ese tramo de 1,05 casillas y se encendía a través del muro.
+			if HechizoVivo.CHOQUE_POR_FORMA and celda_sola and float(h["dist"]) > dist_celda + 0.01 and obj is Node3D and celda_de((obj as Node3D).global_position) != celda_choque:
+				continue
 			ya[obj] = true
 			if obj.has_method("bloquea_proyectiles") and bool(obj.call("bloquea_proyectiles", self)):
 				parada = float(h["dist"])
@@ -2793,6 +2828,28 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		break
 
 	return {"tramos": tramos, "fin": pos}
+
+
+## 20/12/2026 (revisión de colisiones fantasma, `HechizoVivo.CHOQUE_POR_FORMA`): ¿cruza el trazo (haz, volumen que viaja) la casilla sólida `c` por un hueco? Sí si lo que la ocupa
+## tiene forma conocida (decorado, árbol, piedra, muro de ruina, brasero), no cierra un paso de puzle y la recta desde `q` no toca esa forma antes de salir de la casilla.
+## Es la misma regla que el proyectil (`HechizoVivo._seguir_tramo`): se choca con el modelo, no con la casilla.
+func _hueco_de_trazo(c: Vector2i, q: Vector3, d: Vector3, nivel: int) -> bool:
+	if not HechizoVivo.CHOQUE_POR_FORMA or nivel != 0 or Terreno3D.fuente == null:
+		return false
+	if not Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c) or not HechizoVivo.forma_conocida(c):
+		return false
+	if HechizoVivo.celda_cierra_paso(c):
+		return false
+	var entra: Vector2i = celda_de(q - d * 0.3)
+	var s: float = 0.0
+	while s < Terreno3D.casilla * 1.5:
+		var pt: Vector3 = q + d * s
+		if celda_de(pt) != c:
+			return HechizoVivo.cruza_pared(c, entra, celda_de(pt), s)   # en la pared «#» solo se recorta una esquina
+		if HechizoVivo.toca_forma(c, pt):
+			return false
+		s += 0.08
+	return true
 
 
 ## ¿Hay una barrera VIVA (de las nuestras: corro, muro) en este punto, a un nivel que la salta o no?
@@ -4117,16 +4174,35 @@ class GeometriaV2 extends RefCounted:
 	## Los lados se miden en el eje de la rejilla más cercano a la perpendicular del tiro, así un muro algo torcido sigue siendo una fila.
 	const MURO_A_REJILLA: bool = true
 
+	## 20/12/2026 (Pablo: «Puedes usar muros de 2 glifos» y «hacia el lado más cercano»): el muro mide a lo ancho TANTAS CASILLAS COMO RAYAS (1, 2, 3, 4…), no solo anchos impares
+	## (antes 2 rayas = 1 casilla y 4-5 rayas = 3). Con un número par, la casilla de más sale hacia el lado que quien lanza tiene más cerca dentro de su casilla (`lado_par_muro`).
+	## Las rayas se deducen del semieje X (base + 0,50 + 0,25 · (n − 1); ver `Sigils.semieje_horizontal_v2`).
+	static func ancho_muro_casillas(sx: float) -> int:
+		var resto: float = sx - Sigils.RADIO_BASE_V2
+		if resto < Sigils.PASO_ANCHO_V2 - 0.01:
+			return 1
+		if not Sigils.EJE_DECRECIENTE_ACTIVO:
+			return maxi(1, roundi(resto / Sigils.PASO_ANCHO_V2))
+		return maxi(1, 1 + roundi((resto - Sigils.PASO_ANCHO_V2) / Sigils.PASO_LUEGO_V2))
+
+	## +1 o −1 sobre `lat`: el lado de la casilla `c0` donde está `o` (en casillas). En el centro exacto, +1.
+	static func lado_par_muro(o: Vector2, c0: Vector2i, lat: Vector2i) -> int:
+		var rel: Vector2 = o - (Vector2(c0) + Vector2(0.5, 0.5))
+		return 1 if rel.dot(Vector2(lat)) >= 0.0 else -1
+
 	static func _celdas_muro_rejilla(sx: float, sz: float, avance: float, _o: Vector2, d: Vector2, c0: Vector2i) -> Array:
 		var fwd: Vector2i = Vector2i(int(signf(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, int(signf(d.y)))
 		var cf: Vector2i = c0 + fwd * maxi(1, roundi(avance))      # la casilla de delante de la suya, esté donde esté dentro de ella y aunque apunte algo torcida
 		var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
-		var kx: int = int(floorf(sx + 0.001))
+		var n: int = ancho_muro_casillas(sx)
+		var lado: int = lado_par_muro(_o, c0, lat) if n % 2 == 0 else 1
+		var i0: int = -((n - 1) >> 1) if n % 2 == 1 else -((n >> 1) - 1)
+		var i1: int = (n - 1) >> 1 if n % 2 == 1 else n >> 1
 		var kz: int = int(floorf(sz + 0.001))
 		var salida: Array = []
 		for j in range(-kz, kz + 1):
-			for i in range(-kx, kx + 1):
-				var c: Vector2i = cf + lat * i + fwd * j
+			for i in range(i0, i1 + 1):
+				var c: Vector2i = cf + lat * (i * lado) + fwd * j
 				if c != c0 and not salida.has(c):
 					salida.append(c)
 		if salida.is_empty():
@@ -4441,6 +4517,15 @@ class MuroFuego:
 		centro = pie + normal * maxf(GeometriaV2.adelanto(h.geo()), 0.0) * cas
 		if h.semieje_z > h.semieje_x:
 			normal = normal.cross(Vector3.UP)
+		elif GeometriaV2.MURO_A_REJILLA and GeometriaV2.ancho_muro_casillas(h.semieje_x) % 2 == 0:
+			# 20/12/2026: un muro de ancho PAR se planta entre sus dos casillas centrales (las de `_celdas_muro_rejilla`, hacia el lado más cercano), no centrado en quien lanza.
+			var c0: Vector2i = Terreno3D.celda_de(pie)
+			var fwd: Vector2i = Vector2i(int(signf(normal.x)), 0) if absf(normal.x) >= absf(normal.z) else Vector2i(0, int(signf(normal.z)))
+			var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
+			var lado: int = GeometriaV2.lado_par_muro(Vector2(pie.x, pie.z) / cas, c0, lat)
+			var cf: Vector2i = c0 + fwd * maxi(1, roundi(GeometriaV2.adelanto(h.geo())))
+			centro = Terreno3D.centro_de(cf, pie.y) + Vector3(lat.x, 0.0, lat.y) * (0.5 * lado * cas)
+			normal = Vector3(fwd.x, 0.0, fwd.y)
 		largo = maxf(h.semieje_x, h.semieje_z) * cas
 		fondo = minf(h.semieje_x, h.semieje_z) * cas + 0.04  # ondulación del borde de la llama
 		alto = h.semieje_y * cas

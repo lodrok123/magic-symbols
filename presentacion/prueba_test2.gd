@@ -4281,6 +4281,155 @@ func _arbol_de_muro(h: int, c: Vector2i = Vector2i(-1, -1)) -> String:
 	return arbol if arbol != "" else "pino"
 
 
+## ---- 20/12/2026 · BORDE NATURAL LEGIBLE (Pablo: «integra para crear muros naturales algo para que sea legible dónde es transitable y dónde no; revisa
+## cómo lo hacen otros juegos para que sea natural») ----
+## La masa `#` del bosque bloquea su casilla ENTERA (2,3 u), pero lo que se veía era un árbol por casilla movido al azar: entre tronco y tronco se veía suelo
+## y el choque llegaba antes que el modelo (la «colisión fantasma» del borde; ver docs/BORDE_NATURAL_LEGIBLE.md). Como en los juegos de vista alta (el seto
+## o el acantilado de Zelda que marca su casilla, la roca y la raíz de borde de Hob o Tunic), cada CARA de la masa que da a suelo pisable lleva una CINTA DE
+## CIERRE: piezas del papel `cierre_borde` (matas densas, helechos grandes y raíces, ~0,8 u) seguidas a lo largo de la cara, con su FRENTE en la línea
+## de la casilla, que es justo donde para la jugadora. Solo cambia lo que se ve: la colisión sigue siendo la casilla. No va al horneado (`_registro`):
+## sale de las letras en cada carga, también en los niveles horneados.
+## `MS_CIERRE_BORDE=0` lo apaga (para comparar).
+var cierre_borde: bool = OS.get_environment("MS_CIERRE_BORDE") != "0"
+const CIERRE_POR_CARA: int = 3            ## piezas por cara de casilla (2,3 u): con piezas de ~0,9-1,2 u se solapan y no queda hueco
+const CIERRE_DENTRO: float = 0.9          ## fracción del radio en planta que la pieza se mete hacia la masa: el resto asoma justo hasta la línea
+const CIERRE_JITTER: float = 0.12         ## u de desorden a lo largo de la cara
+var _radios_planta: Dictionary = {}
+var n_cierre: int = 0                     ## piezas de cierre puestas (para las pruebas y la medida)
+
+
+## Radio en planta (mitad del lado mayor de su caja) de la pieza `id` a escala 1.
+func _radio_planta(id: String) -> float:
+	if _radios_planta.has(id):
+		return float(_radios_planta[id])
+	var caja := AABB()
+	var primero: bool = true
+	for parte in _plantilla(id):
+		var m: Mesh = (parte as Array)[0] as Mesh
+		if m == null:
+			continue
+		var a: AABB = ((parte as Array)[1] as Transform3D) * m.get_aabb()
+		caja = a if primero else caja.merge(a)
+		primero = false
+	var r: float = 0.0 if primero else 0.5 * maxf(caja.size.x, caja.size.z)
+	_radios_planta[id] = r
+	return r
+
+
+## ¿Se anda por la casilla `q` (para decidir qué caras de la masa llevan cinta)? Suelo del mapa que no es muro, agua ni vacío.
+func _pisable_para_borde(q: Vector2i) -> bool:
+	if not _en_mapa(q):
+		return false
+	var l: String = _letra(q)
+	return l != "#" and l != " " and not _es_agua(l)
+
+
+## La cinta de cierre de la casilla de masa `c` (ver arriba). Solo el bosque: la cueva, el pantano y las ruinas tienen su propia pared.
+func _cierre_borde(c: Vector2i) -> void:
+	if not cierre_borde or not decorado_por_lotes or estilo != "bosque" or _interior():
+		return
+	var centro: Vector3 = _centro_celda(c, ALTO)
+	var caras: Array = []
+	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+		if _pisable_para_borde(c + d):
+			caras.append(d)
+	for d in caras:
+		var dd: Vector2i = d
+		var normal := Vector3(float(dd.x), 0.0, float(dd.y))              # hacia el suelo
+		var tangente := Vector3(-float(dd.y), 0.0, float(dd.x))
+		for k in range(CIERRE_POR_CARA):
+			var h: int = _hash(c.x * 4 + dd.x + 2, c.y * 4 + dd.y + 2, 9100 + k * 31)
+			var id: String = _del_papel_en("cierre_borde", h >> 2, c)
+			if id == "" or not _tiene_plantilla(id):
+				continue
+			var escala: float = 0.9 + float(h % 21) / 100.0                # uniforme (nada de estirar: «assets sin deformar»)
+			var r: float = _radio_planta(id) * escala
+			var a_lo_largo: float = ((float(k) + 0.5) / float(CIERRE_POR_CARA) - 0.5) * S + (float((h >> 5) % 25) / 24.0 - 0.5) * 2.0 * CIERRE_JITTER
+			# Las esquinas: si la cara vecina también da a suelo, la pieza del extremo se queda dentro de la casilla (no invade la otra cara).
+			a_lo_largo = clampf(a_lo_largo, -S * 0.5 + r * 0.6, S * 0.5 - r * 0.6)
+			var p: Vector3 = centro + normal * (S * 0.5 - r * CIERRE_DENTRO) + tangente * a_lo_largo
+			var giro: float = float((h >> 9) % 360)
+			var t := Transform3D(Basis(Vector3.UP, deg_to_rad(giro)).scaled(Vector3.ONE * escala), p)
+			if not _lotes.has(id):
+				_lotes[id] = []
+			(_lotes[id] as Array).append(t)
+			if SOMBRA_CONTACTO.has(id):
+				var rs: float = float(SOMBRA_CONTACTO[id]) * escala
+				_sombras.append(Transform3D(Basis.IDENTITY.scaled(Vector3(rs * 2.0, 1.0, rs * 1.7)), Vector3(p.x, Y_DECAL - 0.005, p.z)))
+			n_cierre += 1
+		# 20/12 (Pablo: «usaría setos con poco detalle para rellenar huecos; así es más legible dónde se puede pasar y dónde no»): detrás de la orla,
+		# un SETO continuo de bultos lisos a lo largo de toda la cara. No es el `seto_seco` (ese es de puzle y se quema: enseñaría que el borde arde).
+		if seto_borde:
+			for j in range(SETO_BULTOS):
+				var hs: int = _hash(c.x * 4 + dd.x + 2, c.y * 4 + dd.y + 2, 9300 + j * 17)
+				var largo: float = ((float(j) + 0.5) / float(SETO_BULTOS) - 0.5) * S
+				var ancho: float = S / float(SETO_BULTOS) * 0.75 + float(hs % 9) / 100.0          # semieje a lo largo: se solapan con el vecino
+				var alto: float = SETO_ALTO * 0.5 * (0.9 + float((hs >> 4) % 21) / 100.0)
+				var fondo: float = SETO_FONDO * 0.5
+				var ps: Vector3 = centro + normal * (S * 0.5 - fondo - SETO_RETRANQUEO) + tangente * largo
+				ps.y = ALTO + alto * 0.7
+				var base := Basis(-tangente, Vector3.UP, normal)          # (-t) × arriba = normal: base directa, sin espejo
+				_setos.append(Transform3D(base.scaled(Vector3(ancho, alto, fondo)), ps))
+
+
+## 20/12 · el seto de poco detalle del borde (ver `_cierre_borde`). `MS_SETO_BORDE=0` lo apaga.
+var seto_borde: bool = OS.get_environment("MS_SETO_BORDE") != "0"
+const SETO_BULTOS: int = 3                ## bultos por cara de casilla
+const SETO_ALTO: float = 0.85             ## u (la chibi mide ~1: le llega por el pecho, se lee «no pasa» y no tapa)
+const SETO_FONDO: float = 0.9             ## u hacia dentro de la masa
+const SETO_RETRANQUEO: float = 0.08       ## u que el frente se queda detrás de la línea, para que la orla asome delante
+const SETO_COLOR_PIE: Color = Color(0.10, 0.20, 0.09)
+const SETO_COLOR_COPA: Color = Color(0.27, 0.45, 0.17)
+var _setos: Array[Transform3D] = []
+
+
+## Todos los bultos de seto en un solo MultiMesh (una llamada de dibujo).
+func _construir_setos() -> void:
+	if _setos.is_empty():
+		return
+	var esfera := SphereMesh.new()
+	esfera.radius = 1.0
+	esfera.height = 2.0
+	esfera.radial_segments = 14
+	esfera.rings = 7
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode diffuse_lambert_wrap, specular_disabled;
+uniform vec3 pie : source_color;
+uniform vec3 copa : source_color;
+varying vec3 pos_mundo;
+varying float alto_local;
+void vertex() {
+	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	alto_local = VERTEX.y;
+}
+float ruido(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment() {
+	float t = smoothstep(-0.6, 0.9, alto_local);
+	float n = mix(ruido(pos_mundo.xz * 2.1), ruido(pos_mundo.xz * 2.1 + 0.5), 0.5);
+	ALBEDO = mix(pie, copa, t) * (0.9 + 0.2 * n);
+	ROUGHNESS = 1.0;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("pie", SETO_COLOR_PIE)
+	mat.set_shader_parameter("copa", SETO_COLOR_COPA)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = esfera
+	mm.instance_count = _setos.size()
+	for i in range(_setos.size()):
+		mm.set_instance_transform(i, _setos[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "setos_borde"
+	mi.multimesh = mm
+	mi.material_override = mat
+	_props.add_child(mi)
+	_n_lotes += 1
+
+
 ## ¿La casilla de muro `c` toca (en las 8 direcciones) una casilla que no es muro? Fuera del mapa cuenta como muro.
 func _borde_de_muro(c: Vector2i) -> bool:
 	for dy in range(-1, 2):
@@ -4906,6 +5055,7 @@ func _construir_lotes() -> void:
 						mis.material_override = mi.material_override
 						_props.add_child(mis)
 						mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_construir_setos()
 	_construir_sombras()
 
 
@@ -5253,7 +5403,25 @@ var _trampas_pared_leidas: bool = false
 ## trampas de pared, casillas con pieza): la casilla entera, como antes. Lo llama Terreno3D.calcular_huellas (que antes las borra).
 const HUELLA_PASO: float = 0.23          ## u entre círculos a lo largo de un tramo
 var _huellas_atrezo: Dictionary = {}     ## 7/12: casilla `#` -> [Vector3(x, z, radio)] de las piezas `; atrezo … bloquea=si` puestas en su franja
+## 20/12/2026 (Pablo: «todas las colisiones deben ser visibles, relativas al modelo»): las piezas `; atrezo … bloquea=si` en una casilla de SUELO bloqueaban la
+## casilla entera (2,3 u) aunque fueran una mesa o un barril: no son lotes ni tienen `celda`, así que la fuente no encontraba su forma. [casilla, nodo].
+var _atrezo_suelo: Array = []
 func huellas_muros() -> int:
+	# 20/12: cada atrezo sólido de suelo dice «esta casilla la bloqueo yo» (Terreno3D.bloquear_celda con su nodo): la jugadora choca con el casco de SU modelo;
+	# hechizos, enemigos y rutas siguen viendo la casilla. Aquí y no al montarla: la fuente de solidez aún no existe cuando se lee el mapa.
+	for e in _atrezo_suelo:
+		if is_instance_valid(e[1]) and (e[1] as Node3D).is_inside_tree():
+			Terreno3D.bloquear_celda(e[0] as Vector2i, e[1] as Node3D)
+	# 20/12: los NPC quietos (el guardabosques `m`, la librera `M`…) bloqueaban su casilla ENTERA en los mapas de letras (BosqueCabana (12,33)). Ahora, como en
+	# los horneados (`_poner_contorno`), solo el círculo de RADIO_CONTORNO_NPC en sus pies.
+	for npc in _npcs_contorno:
+		if is_instance_valid(npc):
+			var pn: Vector3 = (npc as Node3D).global_position
+			var cn: Vector2i = _celda_de(pn)
+			if Terreno3D.bloqueada(cn) and _letra(cn) != "#":
+				if not Terreno3D.huellas.has(cn):
+					Terreno3D.huellas[cn] = []
+				(Terreno3D.huellas[cn] as Array).append(Vector3(pn.x, pn.z, RADIO_CONTORNO_NPC))
 	if not _ruinas_ss():
 		return 0
 	_contrafuerte_ss(Vector2i(-1, -1))
@@ -5537,8 +5705,11 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 				k += maxf(radio_at, 0.1)
 		else:
 			_bloquear(c)
+	var en_suelo_solido: bool = bloquea_at and _letra(c) != "#"
 	if id.begins_with("lost_") or id.begins_with("ss_"):
 		var puesta: Node3D = _poner_escena(id, c, xf, false)
+		if puesta != null and en_suelo_solido:
+			_atrezo_suelo.append([c, puesta])
 		if puesta != null and sin_cuerpo:
 			for cuerpo in puesta.find_children("*", "CollisionObject3D", true, false):
 				(cuerpo as Node).queue_free()
@@ -5578,6 +5749,8 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 			for cuerpo in n.find_children("*", "CollisionObject3D", true, false):
 				(cuerpo as Node).queue_free()
 		_props.add_child(n)
+		if en_suelo_solido:
+			_atrezo_suelo.append([c, n])
 		return
 	push_warning("atrezo: no está la pieza «%s»" % id)
 
@@ -5719,10 +5892,12 @@ func _colocar_letras() -> void:
 						# (de siempre: arbusto o roca grande a partes iguales, por `h % 2`; con `decorado_bioma`, también arbustos y rocas con musgo del pack)
 						var menor: String = _del_papel_en("masa_menor", h, c)
 						_poner(menor if menor != "" else ("arbusto" if h % 2 == 0 else "roca_grande"), c, ALTO, true)
+						_cierre_borde(c)          # 20/12: borde natural legible (la cinta de rocas y raíces en las caras que dan a suelo)
 					else:
 						# Toda casilla de pared lleva un árbol: antes 1 de cada 4 quedaba sin modelo y era un hueco que parecía
 						# paso pero bloqueaba (pared invisible). Juego, 2026-10-06.
 						_poner(_arbol_de_muro(h, c), c, ALTO, true)
+						_cierre_borde(c)
 				"~":
 					_bloqueadas[c] = true
 					if h % 9 == 0:
@@ -6534,7 +6709,14 @@ func _instanciar_nivel() -> void:
 				# 17/12/2026 (Bosque 01 horneado para el ajuste fino): los árboles y rocas de Pure Nature (`pn_*`) bloquean pero su escena no trae `cuerpo`.
 				# Antes solo se avisaba y en el horneado se atravesaban; ahora bloquean su casilla, IGUAL que con las letras (`_poner`: `_bloqueadas[c]`),
 				# que es lo que se jugó. Si se mueven en el editor, bloquean donde queden.
-				_bloqueadas[_celda_de(p)] = true
+				# 20/12/2026 (Pablo: «todas las colisiones deben ser visibles, relativas al modelo; nada por grid»): con cuerpo medido sobre su modelo (`_poner_colision`,
+				# el tronco del árbol, el contorno de la roca), como las piezas de los marcadores; la casilla sigue contando para hechizos y enemigos (grupo «bloquea»).
+				# Solo si la pieza no tiene casco que medir (más baja que ColisionPieza.ALTO_MIN_SOLIDO) se queda la casilla entera de antes.
+				var cp_n: Vector2i = _celda_de(p)
+				_bloqueadas[cp_n] = true
+				if not Pieza3D.cascos_colision(id_pedido).is_empty():
+					_celdas_pieza[cp_n] = true
+					_poner_colision(id_pedido, t)
 		if (id.begins_with("ss_") or id.begins_with("lost_")) and _instanciar_escena_pack(id, t) != null:
 			colocadas += 1      # 17/12: las piezas de pack (`; ss`, vestido de ruinas) se montan como con las letras (`_poner_escena`): mismo material, musgo y transparencia
 			continue

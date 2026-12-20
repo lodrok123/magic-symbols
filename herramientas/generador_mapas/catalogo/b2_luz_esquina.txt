@@ -1,0 +1,33 @@
+; catalogo b2_luz_esquina
+; titulo La luz que dobla la esquina
+; tipo premio
+; necesita fuego+flecha+rebote+buscar
+; validacion pendiente
+; pide fuego, flecha, rebote y buscar
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; B4. Una sola brecha baja. El farol queda de costado al salir y dentro del cono tras el choque.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: reinicia br | reposo 0 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7 | abre cofre
+; prueba solucion B: reinicia br | reposo 0.25 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7
+; prueba solucion C: reinicia br | reposo 0.5 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7
+; prueba solucion D: reinicia br | reposo 0.75 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7
+; prueba solucion E: reinicia br | reposo 0 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7 | abre cofre
+; prueba solucion F: reinicia br | reposo 0.25 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7
+; prueba control_0: reinicia br | golpe fuego 5:0 con flecha+buscar+buscar desde 4:4 | nunca br encendido | durante 8
+; prueba control_1: reinicia br | golpe fuego 5:0 con flecha+rebote desde 4:4 | nunca br encendido | durante 8
+; prueba control_2: reinicia br | golpe fuego 5:0 con flecha+flecha+flecha desde 4:4 | nunca br encendido | durante 8
+##########
+#........#
+#........#
+####.#...#
+#....#.T.#
+#....#####
+#........#
+..........
+; muros_ruina 0 0 9 5
+; pieza mv0 decorado 4 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza br brasero 7 4 ruta=8,4 vel=2.5
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 8 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

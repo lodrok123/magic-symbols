@@ -1666,6 +1666,9 @@ var _vaiven: Array[Vector3] = []           ## puntos del recorrido (en el espaci
 var _vaiven_vel: float = VAIVEN_VEL_DEFECTO
 var _vaiven_i: int = 0                     ## punto al que se dirige
 var _vaiven_sentido: int = 1               ## +1 ida, -1 vuelta
+var _vaiven_bloqueo_propio: bool = false    ## 20/12: la casilla bloqueada en la que está es suya (el bloqueo viaja con él)
+var _vaiven_bloqueo_decidido: bool = false
+var _vaiven_mueve_bloqueo: bool = false
 
 
 ## `celdas`: la casilla de nacimiento y las de la ruta, en orden. Se llama una vez, al montar el nivel (Puzle3D). Conserva la altura que ya tiene.
@@ -1679,6 +1682,7 @@ func configurar_vaiven(celdas: Array, vel: float = VAIVEN_VEL_DEFECTO) -> void:
 		q.y = 0.0
 		_vaiven.append(position + q)
 	_vaiven_vel = maxf(vel, 0.1)
+	_vaiven_bloqueo_decidido = false      # si la casilla de salida es suya se mira al salir de ella (Puzle3D la bloquea después de montarlo)
 	_vaiven_i = 1
 	_vaiven_sentido = 1
 	set_physics_process(true)
@@ -1691,17 +1695,68 @@ func reiniciar_vaiven() -> void:
 	position = _vaiven[0]
 	_vaiven_i = 1
 	_vaiven_sentido = 1
-	celda = Terreno3D.celda_de(position)
+	_vaiven_a_celda(Terreno3D.celda_de(position))
+
+
+## La guía copia la posición y el destino. Leer la vía nunca desplaza el nodo ni sus bloqueos.
+func siguiente_vaiven(i: int, sentido: int) -> Vector2i:
+	if i + sentido < 0 or i + sentido >= _vaiven.size():
+		sentido = -sentido
+	return Vector2i(i + sentido, sentido)
+
+
+class PrevisionVaiven:
+	var farol: Reactivo3D
+	var local: Vector3
+	var meta: Vector2i
+	var mundo: Vector3
+	var base: Transform3D
+	var bloquea: bool
+
+	func _init(b: Reactivo3D) -> void:
+		farol = b
+		local = b.position
+		meta = Vector2i(b._vaiven_i,b._vaiven_sentido)
+		base = b.global_transform * b.transform.affine_inverse()
+		mundo = b.global_position
+		bloquea = b._vaiven_bloqueo_propio if b._vaiven_bloqueo_decidido else (Terreno3D.bloqueada(b.celda) and Terreno3D.letra_de(b.celda) != "#")
+
+	func avanzar(dt: float) -> void:
+		var destino := farol._vaiven[meta.x]
+		local = local.move_toward(destino, farol._vaiven_vel * dt)
+		if local.distance_to(destino) <= VAIVEN_COTA_U:
+			meta = farol.siguiente_vaiven(meta.x,meta.y)
+		mundo = base * local
 
 
 func _mover_vaiven(delta: float) -> void:
 	var meta: Vector3 = _vaiven[_vaiven_i]
 	position = position.move_toward(meta, _vaiven_vel * delta)
 	if position.distance_to(meta) <= VAIVEN_COTA_U:
-		if _vaiven_i + _vaiven_sentido < 0 or _vaiven_i + _vaiven_sentido >= _vaiven.size():
-			_vaiven_sentido = -_vaiven_sentido
-		_vaiven_i += _vaiven_sentido
-	celda = Terreno3D.celda_de(position)            # `celda` sigue al brasero (lo que lo busque por casilla lo encuentra donde está)
+		var siguiente := siguiente_vaiven(_vaiven_i, _vaiven_sentido)
+		_vaiven_i = siguiente.x
+		_vaiven_sentido = siguiente.y
+	_vaiven_a_celda(Terreno3D.celda_de(position))      # `celda` sigue al brasero (lo que lo busque por casilla lo encuentra donde está)
+
+
+## 20/12/2026 (Pablo: «evitar colisiones fantasma»): el bloqueo de su casilla viaja con él. Antes la casilla de salida seguía bloqueada ENTERA al irse (su
+## forma ya no estaba ahí): un muro invisible en el sitio de partida (BosqueProto02, (66,62)). Solo si la casilla de salida la bloqueaba él (se mira al salir
+## de ella: Puzle3D la bloquea después de montarlo), y nunca encima de otro bloqueo.
+func _vaiven_a_celda(nueva: Vector2i) -> void:
+	if nueva == celda:
+		return
+	if not _vaiven_bloqueo_decidido:
+		_vaiven_bloqueo_decidido = true
+		_vaiven_mueve_bloqueo = Terreno3D.bloqueada(celda) and Terreno3D.letra_de(celda) != "#"
+		_vaiven_bloqueo_propio = _vaiven_mueve_bloqueo
+	if _vaiven_mueve_bloqueo:
+		if _vaiven_bloqueo_propio and Terreno3D.bloqueada(celda):
+			Terreno3D.liberar_celda(celda)
+		_vaiven_bloqueo_propio = false
+		if Terreno3D.en_mapa(nueva) and not Terreno3D.bloqueada(nueva):
+			Terreno3D.bloquear_celda(nueva)
+			_vaiven_bloqueo_propio = true
+	celda = nueva
 
 
 ## --- Brasero con relé (Fase 14.6) ---
