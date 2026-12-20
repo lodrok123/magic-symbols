@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://escenas/ruinas01_mundo.gd" id="1_mundo"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[node name="PruebaRuinas01" type="Node3D"]
+script = ExtResource("1_mundo")
+fuego_nuevo = true
+nivel = "Ruinas_01"
+estilo = "ruinas"
+zona_luz = "ruinas"
+agua_fisica = true
+agua_corre = false
+kit = "pruebas"
+camara_por_sala = false
+usar_escena = false
+modo_inicial = 1
+precalentar_al_inicio = false
+adornos_en_claros = false
+hierba_en_matas = false
+detalle_en_bloques = false
+bordes_blandos = false
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")

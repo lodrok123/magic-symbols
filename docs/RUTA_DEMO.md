@@ -14,7 +14,7 @@ La ruta decidida tiene nueve tramos. Hoy se juegan los seis primeros: de Ruinas 
 | 4 | `MonteSumicio` | `escenas/PruebaMonteSumicio.tscn` | `a_guardabosques` | `BosqueCabana:desde_sumicio` | se juega |
 | 5 | `BosqueCabana`: Bosque 03 (del Guardabosques), con la cabaña dentro. Diseño nuevo en `docs/CONCEPTO_BOSQUE03_2026-12-19.md` | `escenas/PruebaBosqueCabana.tscn` | `a_salida_2`, al norte de la cabaña | `PtCanouroJefe:inicio` | se juega |
 | 6 | `PtCanouroJefe`: Cueva del Canouro | `escenas/PruebaPtCanouroJefe.tscn` | — (falta la salida) | Ruinas 01 | se juega; **de momento aquí sale «Fin de la demo»** (`nucleo/fin_demo.gd`) |
-| 7 | Ruinas 01, **Gondemunde**: el agua en la quinta celda de la cárcel, la tierra en la cima de la Torre da Hedra | `escenas/PruebaRuinasGondemunde.tscn` (estudio) | el umbral de la Mourindade, que abre el primer uso de la tierra | Ruinas 02 | **no jugable**: es un estudio con su propio control, sin la jugadora del juego ni salidas |
+| 7 | `Ruinas_01`: Ruinas 01, **Gondemunde**; el agua en la quinta celda de la cárcel, la tierra en la cima de la Torre da Hedra | `escenas/PruebaRuinas01.tscn` (el estudio dentro del juego, `escenas/ruinas01_mundo.gd`) | `a_ruinas02`, en el patio (más adelante, el umbral de la Mourindade, que abre el primer uso de la tierra) | `Ruinas_02:desde_ruinas01` | **se juega suelto** desde el 20/12 (`tools\probar_ruinas01.cmd`): llegada, barrio, cárcel y patio, sin puzles; aún no está en `RUTA_DEMO` |
 | 8 | Ruinas 02, identidad **por definir**; da posición y permanencia | — | — | tránsito al pantano | **no existe** |
 | 9 | Tránsito al pantano, **final de la demo** | — | — | «Fin de la demo» | **no existe** |
 
@@ -26,7 +26,7 @@ La ruta decidida tiene nueve tramos. Hoy se juegan los seis primeros: de Ruinas 
 
 Por orden; cada paso es una tarjeta del tablero.
 
-1. **Gondemunde dentro del juego** (paso 2 de `docs/Gondemunde_inventario_escenas.md`): cambiar el control propio del estudio por la jugadora del juego (Lanzador3D, libro, tinta, estados del suelo), darle una entrada `desde_canouro` y una salida hacia Ruinas 02, y darlo de alta en `Niveles.ESCENAS`. Sus puzles pasan antes por el laboratorio de conceptos.
+1. **Gondemunde dentro del juego**: hecho el 20/12 para la parte baja. `Ruinas_01` monta el estudio (`escenas/gondemunde.gd` con `incrustado`) sobre un mapa plano (`mundo/datos_nivel/mapas/Ruinas_01.txt`) con la jugadora, el libro y la cámara del juego; los topes del estudio son la colisión (capa de lo sólido). Entrada `desde_canouro`, salida `a_ruinas02`. Lo comprueba `herramientas/prueba_ruinas01.gd`. Falta: la luz (hoy la zona «ruinas» del juego, no la tarde del estudio), la Torre da Hedra (la rampa sube 10,7 m y está cerrada abajo) y los puzles, que pasan antes por el laboratorio de conceptos.
 2. **Del Canouro a Gondemunde**: una salida en la Cueva del Canouro que solo se abre al vencer al jefe (la cueva sale a la ladera de las ruinas). Entonces el «Fin de la demo» deja de salir al caer el Canouro: la pantalla se mueve al tránsito al pantano.
 3. **El agua en la cárcel y la tierra en la torre**: cofres con `sello=agua` y `sello=tierra`. Hasta que existan, la ruta no da ni agua ni tierra.
 4. **Ruinas 02**: primero su identidad (tarjeta «Ruinas 02: proponer su identidad»), luego el nivel.

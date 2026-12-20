@@ -45,6 +45,7 @@ const ESCENAS: Dictionary = {
 	"CuevaTerrafinaPrototipo01": "res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn",
 	"Bosque01Prototipo01": "res://escenas/Bosque01C.tscn",
 	"Bosque02Prototipo01": "res://escenas/PruebaBosque02Prototipo01.tscn",     # 19/12: prototipo del Bosque 02 (lote bosque02_prototipo); aún fuera de la ruta
+	"Ruinas_01": "res://escenas/PruebaRuinas01.tscn",     # 20/12: Gondemunde dentro del juego (escenas/ruinas01_mundo.gd); aún fuera de la ruta
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
@@ -74,7 +75,8 @@ const HECHIZOS_RUTA: Dictionary = {
 
 ## 17/12/2026 (Pablo, kit del Bosque 01: «empezar en la cueva con 2 huecos»): niveles de prueba que NO están en la ruta pero se juegan con el kit de un nivel de ella
 ## (`Lanzador3D.progresion_de`). Solo el kit: lo demás de la ruta (salidas, teclas de prueba) no cambia. La cueva prototipo del 16/12 hace de Cueva de Terra Fina.
-const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina"}
+## 20/12: Ruinas 01 (Gondemunde) se juega con el libro con el que se sale del Canouro hasta que entre en RUTA_DEMO.
+const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina", "Ruinas_01": "PtCanouroJefe"}
 
 
 ## ¿Es un nivel de la ruta de la demo?

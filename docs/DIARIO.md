@@ -18173,3 +18173,12 @@ Aplica la decisión de Pablo del 20/12 (ruta hasta el tránsito al pantano; agua
 - docs/RUTA_DEMO.md reescrito: los nueve tramos con su estado y «Lo que falta para jugar hasta el pantano». `Niveles.RUTA_DEMO` no se amplía todavía: Gondemunde es un estudio con su propio control (sin la jugadora del juego ni salidas) y Ruinas 02 y el tránsito no existen. De momento el «Fin de la demo» sigue al caer el Canouro.
 - Puzles del tramo de solo fuego que piden agua o tierra (por `; necesita`): Bosque 02 (dos_riegos, riega_pulsador, lugar_muino_ribera) y Bosque 03 (escondite_muro, braseros_orden, estatuas_sellos). Tarjeta en el tablero; sin comprobar si alguno corta el camino.
 - Siguientes pasos en el tablero: Gondemunde dentro del juego; salida del Canouro a Gondemunde y mover el final; Ruinas 02 (identidad).
+
+## 20/12/2026 · Ruinas 01: Gondemunde dentro del juego
+
+Pablo: «Primer gondemunde como ruinas 01».
+- Nivel nuevo `Ruinas_01` (`escenas/PruebaRuinas01.tscn`, `escenas/ruinas01_mundo.gd`, mapa `mundo/datos_nivel/mapas/Ruinas_01.txt`), dado de alta en `Niveles.ESCENAS` y con el libro de salir del Canouro (`KIT_COMO_RUTA`). Aún no está en `RUTA_DEMO`.
+- El estudio (`escenas/gondemunde.gd`) tiene un modo `incrustado`: sin cámara, luz ni jugadora propias, y sus topes en la capa de lo sólido, que es lo que leen la jugadora, los hechizos y los enemigos (solidez por colisión). El mapa es una rejilla plana sin dibujar; la columna 9 va centrada en el eje del camino porque, con un borde de casilla en el eje, las jambas de la puerta de la cárcel (2,7 m) cerraban el paso.
+- Se va a pie de la entrada (`desde_canouro`) al patio, por el portón, el barrio y la cárcel; la salida `a_ruinas02` del patio lleva a Ruinas 02, que aún no existe. La rampa de la Torre da Hedra queda cerrada abajo: sube 10,7 m y el juego no tiene esas alturas.
+- La luz es la de la zona «ruinas» del juego, más verde y plana que la tarde del estudio (`gondemunde_luz.gd`): pendiente de que Pablo lo vea.
+- `herramientas/prueba_ruinas01.gd`: 0 fallos. Fotos en `Documents/magic-symbols/revision_ruinas01_2026-12-20/` (`herramientas/captura_ruinas01.gd`). Para jugarlo: `tools\probar_ruinas01.cmd`. Sin jugar a mano.

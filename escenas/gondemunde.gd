@@ -28,11 +28,21 @@ var ambiente:=Environment.new()
 var sol:=DirectionalLight3D.new()
 var luz_recorrido:=preload("res://escenas/gondemunde_luz.gd").new()
 
+## 20/12/2026 (Pablo: «primero Gondemunde como Ruinas 01»): `incrustado` = montado dentro de un nivel del juego (escenas/ruinas01_mundo.gd). Entonces
+## no pone cámara, luz ni jugadora propias: la jugadora, el libro y la cámara son los del juego, y la luz la da la zona del nivel. Sus topes pasan a
+## la capa de lo sólido (Terreno3D.CAPA_SOLIDO), que es lo que leen la jugadora, los hechizos y los enemigos. La rampa de la Torre da Hedra queda
+## cerrada abajo: el juego no tiene alturas de 10 m y la torre es la zona final, que se monta después.
+var incrustado:=false
+var jugador:Node3D
+
 func _ready():
 	Ocluso3D.preparar()
 	rng.seed=581
 	add_child(masa)
-	_iluminar()
+	if incrustado:
+		masa.collision_layer=1|Terreno3D.CAPA_SOLIDO
+	else:
+		_iluminar()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_via()
 	_entrada()
@@ -46,6 +56,9 @@ func _ready():
 	_patio()
 	_acabado()
 	_fin("Patio")
+	if incrustado:
+		_montar_en_juego()
+		return
 	add_child(luz_recorrido)
 	luz_recorrido.preparar(ambiente,sol)
 	add_child(mid)
@@ -71,6 +84,50 @@ func _ready():
 	add_child(entorno)
 	entorno.preparar(mid)
 	_seguir()
+
+## Lo que hace el estudio cuando va dentro del juego (`incrustado`): el surtidor, el sonido y la puerta del sello siguen a la jugadora del juego.
+func _montar_en_juego():
+	manual=false
+	cierre.disabled=true          # la solidez del juego se mide una vez: el portón no puede cerrar el paso a medias
+	# La rampa de la torre, cerrada abajo (la torre se monta más adelante).
+	var pie:=Hedra.RAMPA*Vector3(0,0,Hedra.INICIO-.2)
+	var tope_rampa:=_tope(pie.x,pie.z,3.4,.5)
+	tope_rampa.rotation.y=Hedra.GIRO
+	_manantial()
+	# El sonido del sitio mide desde `mid.position`, en el espacio del estudio: un nodo que copia ahí a la jugadora del juego.
+	sombra_jugador.name="PosicionJugadora"
+	add_child(sombra_jugador)
+	sombra_jugador.position=_pos_jugador()
+	var entorno:=preload("res://escenas/gondemunde_ambiente.gd").new()
+	add_child(entorno)
+	entorno.preparar(sombra_jugador)
+
+var sombra_jugador:=Node3D.new()
+
+## La posición de la jugadora del juego en el espacio del estudio.
+func _pos_jugador()->Vector3:
+	return to_local(jugador.global_position) if is_instance_valid(jugador) else Vector3(0,.045,30)
+
+func _process(dt:float):
+	if not incrustado or mecanismos.size()<2:
+		return
+	var p:=_pos_jugador()
+	sombra_jugador.position=p
+	abierto=move_toward(abierto,1. if p.z<28.36 else 0.,dt*.53)
+	for i in 2:
+		mecanismos[i].mover(abierto)
+		puerta[i].rotation.y=(1. if i==0 else -1.)*smoothstep(.508,1.,abierto)*1.49
+	audio_sello.seguir(self,abierto,cierre.position*Vector3(1,0,1))
+	var camara:=get_viewport().get_camera_3d()
+	if camara==null:
+		return
+	var z:=to_local(camara.global_position).z
+	var frontal:=z>22.08 or p.z>23.75
+	secciones.Portada.visible=frontal
+	for hoja in puerta: hoja.visible=frontal
+	_corte(secciones.Carcel,p.z> -4.18)
+	for i in 5: _corte(secciones["Boveda"+str(i)],z> -5.43-i*3.13+4.57)
+	_corte(secciones.ArcoPatio,p.z> -20.1)
 
 func _animar(marcha:bool):
 	andar=marcha
@@ -578,7 +635,7 @@ func _agua(nombre:String,centro:Vector3,celdas:Vector2i,paso_m:float,profundidad
 func _manantial():
 	var gotas:=Elementos.crear_gotas()
 	gotas.name="Surtidor"
-	gotas.camara=cam
+	gotas.camara=get_viewport().get_camera_3d() if incrustado else cam
 	add_child(gotas)
 	gotas.chorro_fisico(Vector3(3.116,1.108,16.91),Vector3.LEFT,.15,.76,.072,-1.,1.28,false)
 	gotas.chorro_fisico(Vector3(2.605,.207,16.43),Vector3.LEFT,.094,.155,.05,-1.,.51,false)
