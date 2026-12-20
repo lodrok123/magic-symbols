@@ -62,17 +62,18 @@ static func vapor(padre: Node3D, tipo: int) -> void:
 		var m := MeshInstance3D.new()
 		m.mesh = QuadMesh.new()
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.position = CENTROS[tipo] + Vector3((j-1)*[0.11,0.09,0.17][tipo],0,0)
+		m.position = CENTROS[tipo]
 		m.scale = Vector3.ONE * [0.85,0.76,1.04][tipo]
 		m.extra_cull_margin = 2.0
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://presentacion/vfx/shaders/vapor_brasero.gdshader")
 		mat.render_priority = 5
-		mat.set_shader_parameter("ruido", RUIDO)
+		mat.set_shader_parameter("ruido", preload("res://assets/vfx/lelu_noise/T_CloudNoise_Tiled.png"))
 		mat.set_shader_parameter("fase", 1.37*tipo+2.18*j)
+		mat.set_shader_parameter("lado", float(j-1))
 		mat.set_shader_parameter("edad", 0.0)
 		m.material_override = mat
 		padre.add_child(m)
 		var t := m.create_tween()
-		t.tween_property(mat,"shader_parameter/edad",1.0,0.69+0.11*j).set_delay(0.09*j)
+		t.tween_property(mat,"shader_parameter/edad",1.0,1.16 if j == 1 else 0.77 + 0.06*j).set_delay(0.085 if j == 1 else 0.018*j)
 		t.tween_callback(m.queue_free)
