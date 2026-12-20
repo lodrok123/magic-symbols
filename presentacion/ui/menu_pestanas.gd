@@ -498,7 +498,7 @@ func cambiar_filtro(i: int = -1) -> void:
 	_sel = -1
 	_refrescar(false)
 	if abierta:
-		Sfx.play_ui("ui_tick")
+		Sfx.play_ui("ui_cambiar")
 	if _chips != null:
 		_chips.queue_redraw()
 
@@ -508,7 +508,7 @@ func cambiar_orden() -> void:
 	orden = (orden + 1) % ORDENES.size()
 	_refrescar(false)
 	if abierta:
-		Sfx.play_ui("ui_tick")
+		Sfx.play_ui("ui_cambiar")
 
 
 ## ¿Lleva el punto de «nuevo» el objeto `id`? (llegó y aún no lo has elegido).
@@ -859,7 +859,9 @@ func cambiar_pestana(i: int) -> void:
 		_equipo_directo = false
 	_mostrar_pagina()
 	if pestana != antes and abierta and is_inside_tree():
-		if es_libro(antes) == es_libro():
+		if not es_libro(antes) and not es_libro():
+			Sfx.play_ui("ui_cambiar" if pestana == INDICE_VESTUARIO else "ui_volver")
+		elif es_libro(antes) and es_libro():
 			Sfx.play_ui("pagina", DB_PAGINA)        # M2: dentro de la misma pantalla es pasar de página
 		else:
 			Sfx.play_ui("libro_abre" if es_libro() else "bolsa")      # 20/12: del libro a la bolsa (o al revés) se cambia de pantalla
@@ -985,6 +987,7 @@ func _input(event: InputEvent) -> void:
 	if abierta and _cambio != "" and k.is_action("pausa"):
 		get_viewport().set_input_as_handled()
 		_cancelar_cambio()
+		Sfx.play_ui("ui_volver")
 		return
 	if abierta and pestana == INDICE_VESTUARIO and _pag_vest.tecla(k.keycode):
 		get_viewport().set_input_as_handled()
@@ -1425,7 +1428,7 @@ func _elegir(i: int, sonar: bool = true) -> void:
 			h.queue_redraw()
 	_mover_anillo()
 	if cambia and sonar and abierta:
-		Sfx.play_ui("ui_tick")
+		Sfx.play_ui("ui_tick", -23.0)
 	if sonar and abierta:
 		_marcar_visto(_sel)
 	if _detalle != null:

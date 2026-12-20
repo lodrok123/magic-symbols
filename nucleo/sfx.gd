@@ -220,6 +220,9 @@ static var CATALOGO: Dictionary = {
 	"recoger":    {"validado": true, "f": ["kenney_recoger_0.ogg"], "f_sint": ["recoger.wav"], "db": -11.9382, "tono": 0.0},   # variante 1, −20 % de amplitud (bajada provisional)
 	"golpe_ui":   {"f": ["golpe_ui.wav"],   "db": -8.0,  "tono": 0.0},
 	"comprar":    {"validado": true, "f": ["kenney_comprar_0.ogg"], "f_sint": ["comprar.wav"], "db": -9.9382, "tono": 0.0},   # variante 1, −20 % de amplitud
+	# Dos clics breves del mismo juego de muestras que ui_tick.
+	"ui_cambiar": {"f": ["kenney_clic_2.ogg"], "db": -18.0, "tono": 0.0, "pitch": 0.93},
+	"ui_volver":  {"f": ["kenney_clic_3.ogg"], "db": -21.0, "tono": 0.0, "pitch": 0.82},
 	"ui_tick":    {"validado": true, "f": ["kenney_clic_1.ogg"], "f_sint": ["ui_tick.wav"], "db": -20.0, "tono": 0.0},   # clic 2 de la escucha (índice de archivo 1)
 	"ui_equipar": {"validado": true, "f": ["kenney_equipar_1.ogg"], "f_sint": ["ui_equipar.wav"], "db": -12.0, "tono": 0.0},   # 25/11: variante 2 aprobada
 	# 31/10 (gamefeel tarea U): el barrido al vaciar la página del grimorio y el tono suave de la vuelta tras morir (audio/gen_sfx_interfaz.py).
@@ -582,9 +585,14 @@ static func play_ui(nombre: String, db: float = INF, tono: float = 0.0) -> void:
 	if arbol == null or arbol.root == null:
 		return
 	var ahora: int = Time.get_ticks_msec()
-	if ahora - int(_ultima.get(nombre, -9999)) < VEDA_MS:
+	# Al reconstruir una lista puede entrar el ratón en otra casilla.
+	# Evita ese segundo clic sin bloquear una confirmación tras un movimiento.
+	if nombre == "ui_tick" and ahora - int(_ultima.get("clic_menu", -9999)) < VEDA_MS:
 		return
-	_ultima[nombre] = ahora
+	var clave := "clic_menu" if nombre in ["ui_cambiar", "ui_volver"] else nombre
+	if ahora - int(_ultima.get(clave, -9999)) < VEDA_MS:
+		return
+	_ultima[clave] = ahora
 	var cfg: Dictionary = CATALOGO[nombre]
 	var flujo: AudioStream = load(CARPETA + String(archivos_de(cfg).pick_random()))
 	if flujo == null:

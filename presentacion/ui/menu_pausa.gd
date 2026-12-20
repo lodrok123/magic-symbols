@@ -99,6 +99,7 @@ class OpcionesHud extends Control:
 	func modificar(paso: int) -> void:
 		MenuPausa.hud[fila] = posmod(MenuPausa.hud[fila]+paso,MenuPausa.HUD_FILAS[fila].size()-1)
 		MenuPausa.guardar_ajustes()
+		Sfx.play_ui("ui_cambiar")
 		queue_redraw()
 
 	func _gui_input(ev: InputEvent) -> void:
@@ -112,14 +113,18 @@ class OpcionesHud extends Control:
 
 	func tecla(k: Key) -> void:
 		match k:
-			KEY_DOWN: fila = (fila+1)%6
-			KEY_UP: fila = (fila+5)%6
+			KEY_DOWN, KEY_UP:
+				fila = posmod(fila + (1 if k == KEY_DOWN else -1), MenuPausa.HUD_FILAS.size())
+				Sfx.play_ui("ui_tick", -23.0)
 			KEY_LEFT: modificar(-1)
 			KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: modificar(1)
 			KEY_R:
 				MenuPausa.hud.fill(0)
 				MenuPausa.guardar_ajustes()
+				Sfx.play_ui("ui_cambiar")
 			KEY_ESCAPE:
+				if get_parent().abierta:
+					Sfx.play_ui("ui_volver")
 				hide()
 				get_parent()._panel.show()
 		queue_redraw()
