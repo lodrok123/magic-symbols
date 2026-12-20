@@ -1734,6 +1734,7 @@ func _ready() -> void:
 	vfx_estado.y_pies = func(c: Vector2i) -> float: return Terreno3D.y_pies(c)
 	if _velo != null and not _ya_precalentado:
 		vfx_estado.precalentar(_jugador.position)       # detrás del velo de «Preparando efectos…»: compila los siete efectos antes de jugar
+		CalentadorShaders.calentar(self)                # 20/12: y TODOS los shaders del juego (carga, estela, impactos, calor…), un cuadradito de cada uno
 	# 20/10 (entrada 203): el efecto por ELEMENTO vuelve a mandar. VfxElemento3D escucha lo mismo que VfxEstado3D (el `HechizoVivo` que entra en el
 	# lanzador y `hechizo_v2`) y cuelga del HechizoVivo las piezas de VfxKit3D del elemento. VfxEstado3D (por estado de la materia) se queda APAGADO hasta
 	# validarlo elemento por elemento (F8 lo enciende y apaga), para que no se dibuje encima del de elemento.
