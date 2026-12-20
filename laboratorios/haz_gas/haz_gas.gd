@@ -37,6 +37,8 @@ var _target_base: Vector3 = Vector3(-1.2, 2.0, 0.0)
 ## EN EL JUEGO (HazGasJuego): sin escena de la demo, sin HUD, sin cámara propia ni teclas; el obstáculo es el CAMPO de sólidos reales (obstaculo «campo»,
 ## primitivas en coordenadas del dominio: `prims_dom`, 12 floats cada una, ver solido.glsl) y el nodo se coloca con `colocar`.
 var modo_juego: bool = false
+## 21/12/2026: true = en el juego también se carga la jugadora de la demo (escondida) como antes. false = no se carga (ver `_jugadora_atacante`).
+const ATACANTE_EN_JUEGO: bool = false
 var prims_dom: PackedFloat32Array = PackedFloat32Array()
 
 ## params.js makeParams (valores de la demo)
@@ -1267,6 +1269,13 @@ func _figura(reach: float, mat: Material) -> Node3D:
 ## El atacante: la jugadora del juego (Pj3D, 1,8 m como la silueta de la demo, con el material de silueta) junto a la boquilla mirando al escudo.
 ## Si no carga el modelo, la silueta de cápsulas de la demo (figure(-1)).
 func _jugadora_atacante(mat: Material) -> Node3D:
+	if modo_juego and not ATACANTE_EN_JUEGO:
+		# 21/12/2026 (tirón de 300 a 800 ms al crearse cada haz de agua o fuego en el bosque): en el juego `_aplicar_dibujo` esconde este nodo (y con él toda la jugadora
+		# de la demo), pero cargarla (Pj3D, el modelo con su esqueleto y su AnimationPlayer) costaba ~250 ms cada vez. Se queda un nodo vacío con el mismo nombre.
+		var vacio: Node3D = Node3D.new()
+		vacio.name = "Atacante"
+		add_child(vacio)
+		return vacio
 	var noz: Vector3 = params["nozzle"]
 	var pj: Pj3D = Pj3D.new()
 	pj.name = "Atacante"

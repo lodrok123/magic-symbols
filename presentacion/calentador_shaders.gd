@@ -90,7 +90,33 @@ func _ready() -> void:
 		add_child(mi)
 		_mallas.append(mi)
 	_colocar()
+	_encender_sonda()
 	print("CalentadorShaders: %d shaders delante de la cámara" % _mallas.size())
+
+
+## 21/12/2026 · SONDAS DE REFLEJO (tirón de ~100 ms en la cueva al cruzar por primera vez el borde de su ReflectionProbe, hacia la arena del Xigantón: 235
+## pipelines de superficie y 164 de especialización y ningún nodo nuevo; con la sonda oculta no hay tirón; herramientas/medir_tirones_andar.gd). Lo que cae dentro de
+## una sonda de reflejo se dibuja con otra versión de su material, que se compila la primera vez que algo entra en ella. Si el nivel tiene alguna sonda, mientras dura
+## el velo se enciende otra, temporal, que cubre todo el nivel, para que todo estrene esa versión detrás del velo. Se borra con el calentador y no queda en el nivel.
+## Interruptor: false vuelve a como estaba.
+const SONDA_TEMPORAL: bool = true
+const LADO_SONDA_TEMPORAL: float = 4000.0
+var _sonda: ReflectionProbe = null
+
+
+func _encender_sonda() -> void:
+	if not SONDA_TEMPORAL or not is_inside_tree():
+		return
+	if get_tree().root.find_children("*", "ReflectionProbe", true, false).is_empty():
+		return
+	_sonda = ReflectionProbe.new()
+	_sonda.name = "SondaTemporalCalentador"
+	_sonda.size = Vector3.ONE * LADO_SONDA_TEMPORAL
+	_sonda.update_mode = ReflectionProbe.UPDATE_ONCE
+	add_child(_sonda)
+	var cam: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
+	if cam != null:
+		_sonda.global_position = cam.global_position
 
 
 ## Delante de la cámara activa, a 1 m, en una rejilla pequeña: dentro de la vista, tapado por el velo.

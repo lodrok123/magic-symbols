@@ -156,7 +156,27 @@ func _al_terminar(causa: String, pos: Vector3, _normal: Vector3, material: Strin
 	print("@@PRIMER   el hechizo termina: %s en %s (casilla %s), material «%s»" % [causa, str(pos.snapped(Vector3(0.01, 0.01, 0.01))), str(Terreno3D.celda_de(pos)), material])
 
 
+var _sin_terminado: String = ""     ## «sin_terminado=texto»: desconecta de `terminado` los oyentes cuyo objeto o método contenga el texto («todos» = todos); para buscar quién tarda
+
 func _al_nodo_lanzador(n: Node) -> void:
+	if n is HechizoVivo and _sin_terminado != "":
+		_desconectar.call_deferred(n)
+	if n is HechizoVivo and not (n as HechizoVivo).terminado.is_connected(_al_terminar):
+		(n as HechizoVivo).terminado.connect(_al_terminar)
+
+
+func _desconectar(n: Node) -> void:
+	if n is HechizoVivo and _sin_terminado != "":
+		for c in (n as HechizoVivo).terminado.get_connections():
+			var cb: Callable = c["callable"]
+			var rotulo: String = "%s::%s" % [str(cb.get_object()), cb.get_method()]
+			if cb.get_method() == "_al_terminar" and cb.get_object() == self:
+				continue
+			if _sin_terminado == "todos" or rotulo.contains(_sin_terminado):
+				print("@@PRIMER desconecto de terminado: ", rotulo)
+				(n as HechizoVivo).terminado.disconnect(cb)
+			else:
+				print("@@PRIMER oyente de terminado que se queda: ", rotulo)
 	if n is HechizoVivo and not (n as HechizoVivo).terminado.is_connected(_al_terminar):
 		(n as HechizoVivo).terminado.connect(_al_terminar)
 
@@ -216,6 +236,8 @@ func _escenario() -> void:
 			vueltas = int(a.substr(8))
 		elif a.begins_with("salida="):
 			salida = a.substr(7)
+		elif a.begins_with("sin_terminado="):
+			_sin_terminado = a.substr(14)
 		elif a == "sin_calentador":
 			CalentadorShaders.ACTIVO = false
 		elif a == "frio":

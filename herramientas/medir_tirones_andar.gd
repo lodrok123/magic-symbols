@@ -45,6 +45,48 @@ func _escenario() -> void:
 			root.get_camera_3d().add_child(q)
 			q.position = Vector3(0, 0, -1)
 		await avanzar_s(0.3)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("ocultar="):
+			# diagnóstico: oculta todos los nodos de esa clase (o de ese nombre de raíz, con «raiz:Nombre») para ver si el tirón desaparece
+			var n_oc: int = 0
+			if a.begins_with("ocultar=raiz:"):
+				var raiz: Node = maqueta.find_child(a.substr(13), true, false)
+				if raiz is Node3D:
+					(raiz as Node3D).visible = false
+					n_oc = 1
+			else:
+				for nd in root.find_children("*", a.substr(8), true, false):
+					(nd as Node3D).visible = false
+					n_oc += 1
+			print("@@ANDAR ocultos %d (%s)" % [n_oc, a.substr(8)])
+	if OS.get_cmdline_user_args().has("ensayo_sol") or OS.get_cmdline_user_args().has("ensayo_camara"):
+		# diagnóstico: durante 4 fotogramas agranda lo que ve el sol (distancia de sombra) o la cámara (tamaño/alcance) y lo deja como estaba
+		var sol: DirectionalLight3D = maqueta.get("_sol") as DirectionalLight3D
+		var cam: Camera3D = root.get_viewport().get_camera_3d()
+		var d0: float = sol.directional_shadow_max_distance if sol != null else 0.0
+		var tam0: float = cam.size
+		var far0: float = cam.far
+		if OS.get_cmdline_user_args().has("ensayo_sol") and sol != null:
+			sol.directional_shadow_max_distance = 400.0
+		if OS.get_cmdline_user_args().has("ensayo_camara"):
+			cam.size = tam0 * 6.0
+			cam.far = far0 * 6.0
+		print("@@ANDAR ensayo: sol %.1f→%.1f · cámara size %.1f far %.1f (proyección %d)" % [d0, sol.directional_shadow_max_distance if sol != null else 0.0, cam.size, cam.far, cam.projection])
+		for i in 4:
+			await process_frame
+		if sol != null:
+			sol.directional_shadow_max_distance = d0
+		cam.size = tam0
+		cam.far = far0
+		await avanzar_s(1.0)
+	if OS.get_cmdline_user_args().has("sin_sombras_luces"):
+		# diagnóstico: ¿el tirón son las sombras de las luces puntuales? (apaga la sombra de todas)
+		var apagadas: int = 0
+		for l in root.find_children("*", "Light3D", true, false):
+			if (l as Light3D).shadow_enabled and not (l is DirectionalLight3D):
+				(l as Light3D).shadow_enabled = false
+				apagadas += 1
+		print("@@ANDAR luces puntuales con la sombra apagada: %d" % apagadas)
 	node_added.connect(func(n: Node): _nacidos.append(n))
 	colocar_jugador(ruta[0])
 	await avanzar_s(2.0)
