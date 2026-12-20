@@ -18193,3 +18193,7 @@ Decisión (Pablo, chat 20/12): «Sí, el punto 1» de docs/rendimiento/propuesta
 
 Hecho (commit a48167c72): presentacion/calentador_shaders.gd dibuja detrás del velo «Preparando efectos…» un cuadradito con cada shader del juego (151 .gdshader y los de apuntar hechos en código) y los retiene para toda la sesión. Medido con la caché de shaders vacía (medir_primer_hechizo.gd -- frio, que añade un comentario a cada shader para que la caché no lo reconozca): Bosque 01, primer apuntar 77 → 48 ms y primer lanzamiento 41 → 18 ms; cueva 69 → 59 y 33 → 25 ms. Con la caché llena el primer hechizo ya estaba en unos 50 ms. Quedan unos pipelines de dibujo la primera vez (variantes de malla). Encontrado de paso: el fotograma de 3,6-4 s del Bosque 01 es física, no shaders: generate_triangle_mesh() en formas_hechizo.gd la primera vez que un hechizo da en un muro (código sin commit de otra sesión; tarjeta en Por hacer).
 
+## 20/12/2026 · Punto 2 de la optimización (reutilizar nodos de los hechizos): medido, no compensa
+
+Pablo: «sigue con el paso 2». Medido con herramientas/medir_piezas_fuego.gd (nueva) y medir_apuntar_desglose.gd en el Bosque 01 con la caché caliente: apuntar ~6 ms de CPU; la bola de fuego nace en 1,7 ms, carga 1,9, suelta 0,3 e impacta 1,0, sin fotogramas por encima del normal. La piscina de nodos ahorraría 2-3 ms por hechizo: no se hace. Lo que sigue costando al lanzar está en el choque contra muros (formas_hechizo.gd) y en la lógica del lanzador, con cambios sin commit de otra sesión.
+
