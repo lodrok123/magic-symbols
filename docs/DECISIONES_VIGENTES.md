@@ -35,6 +35,7 @@
 - **Primer libro** (17/12): 4 elementos y 7 glifos (flecha, haz, muro, raido, suelo, rebote, buscar). Huecos: la cueva empieza con 2 por página y el Xigantón da el tercero.
 - **Glifos que se ganan en la ruta** (17/12 y 20/12): cueva = fuego, flecha, haz y **muro** (desde el 20/12, para que el combate del Xigantón lo use); Bosque 01 = rebote (mitad); Bosque 02 = buscar; Bosque 03 = suelo y, en la cabaña, **Carga** (⧖, legado de Leonardo, 19/12); Ruinas 02 = posición y permanencia. **Trazo de Carga** (20/12): una **Z de un trazo** (barra, diagonal, barra); el icono se retoca para que sea esa Z.
 - **Casteo** (9/12 y 17/12): el libro se queda abierto y el gatillo es el dedo; entre lanzamientos el libro sigue 1,5 s en la mano y luego vuelve a la cadera.
+- **Dibujar** (21/12): un trazo aceptado vale entero; la calidad del trazo no cambia el hechizo, solo el brillo y el sonido. La flecha vale con un solo gancho. El libro escribe el gesto al levantar la pluma si ya no puede ser otra runa conocida, y del sello pasa solo al primer hueco. No hay imán, ni límite de tiempo, ni recetas para elegir de una lista.
 - **Categorías del libro** (8/12): sellos en Básicos y Reacciones; glifos en Forma, Lugar, Viaje, Tiempo y Eco.
 - **Posición** (11/12): será una runa del futhark sin uso; la propone Claude.
 
@@ -99,6 +100,7 @@
 
 | Antes | Ahora | Desde |
 |---|---|---|
+| Un trazo torcido acorta la duración del hechizo (`QUALITY_MIN` 0,6) | La calidad del trazo no resta nada | 21/12 |
 | Brazal del Resguardo en el cofre de la sala del rostro de la cueva, con la prueba de la guardia dentro | Brazal en la cabaña del guardabosques, antes del Canouro | 20/12 |
 | El Muro se gana en el primer tercio del Bosque 01 (piedra del muro) | El Muro se gana en la Cueva de Terra Fina, antes del Xigantón | 20/12 |
 | La demo acaba al vencer al Canouro; ruinas fuera de la ruta | La demo sigue por Ruinas 01 (Gondemunde) y Ruinas 02 y acaba en el tránsito al pantano | 20/12 |

@@ -182,7 +182,10 @@ static func flotar(actual: Vector2, objetivo: Vector2, delta: float) -> Vector2:
 ## QUALITY_MIN es el factor con el trazo justo en el límite de ser aceptado; un
 ## trazo limpio da 1.0. El factor multiplica la duración de lo que se queda y el
 ## alcance del muro y de la flecha.
-const QUALITY_MIN: float = 0.6
+##
+## 21/12/2026 (Pablo aceptó la idea 6 de PROPUESTA_DIBUJO_SATISFACTORIO): 1.0 = la calidad YA NO RESTA. Un trazo aceptado vale entero; antes (0.6) una runa algo torcida
+## duraba hasta un 40 % menos sin que nada lo dijera. Lo bien dibujado se celebra con brillo y sonido en el libro, no con números. Para volver a lo de antes: 0.6.
+const QUALITY_MIN: float = 1.0
 
 ## Cuánto dura un hechizo quieto normal. Levitación suma sobre esto.
 const BASE_LIFETIME: float = 1.5

@@ -18249,6 +18249,19 @@ Pablo (chat, 20/12): «Ejecuta todo lo urgente revisa que las pasadas de rendimi
 - **Bosque 02 (BosqueProto02):** fuera rocas_dos_placas (cat5), puente_aliviadero (cat8) y peso_y_brasero (cat13). **Bosque 03 (BosqueCabana):** fuera puente_aliviadero (cat3) y dragon_brasero (cat7).
 - **Arroyos:** donde estaba el puente hay ahora agua y un vado de piedras de dos casillas. **Cofres:** los de cat5, cat13 y cat7 se quedan, al alcance, como se hizo en c41b104c2.
 - **Pruebas con 0 fallos:** prueba_ruta_solo_fuego (cueva, b2 y b3; el modo cueva es nuevo), prueba_ruta_demo y prueba_terrafina_magia. recorrido_terrafina_c pasa los dos pasos abiertos y se atasca en (75,6), dentro de la arena del Xigantón, que es posterior a ese recorrido. Las plantillas del catálogo no se han tocado. Sin commit.
+## 21/12/2026 · Dibujar hechizos con gusto: las tres tandas hechas (Pablo: «Ejecuta en secuencia las tres tandas»)
+
+Propuesta y porqués en docs/PROPUESTA_DIBUJO_SATISFACTORIO_2026-12-21.md. Todo en el libro verde (`LibroRojo`).
+
+- **Decisión (idea 6): la calidad del trazo ya no resta.** Un trazo aceptado vale entero (`Sigils.QUALITY_MIN` 0,6 → 1,0). Los hechizos dibujados con mal pulso duran más que antes; los limpios, igual. Lo bien dibujado se celebra con brillo y sonido, sin ventaja.
+- **Tanda 1, que obedezca:** la flecha vale con un solo gancho y el fuego redondeado también vale; el gesto se escribe al levantar la pluma cuando ya no puede ser otra runa conocida (si puede, espera los 0,75 s de siempre); tras el sello se pasa solo al primer hueco; se dibuja, y se borra con clic derecho, en toda la página izquierda.
+- **Tanda 2, que dé gusto:** tinta con grosor según la velocidad, que se seca, y el sonido de la pluma; el trazo se endereza y vuela a su hueco, donde se queda con la letra de la jugadora (se guarda en la partida); cada glifo suena una nota más arriba y el contorno se enciende con el color del elemento; si falla, se pinta en rojo el tramo que estorba y en puntos el que falta («Casi «Viaja»: endereza lo rojo»).
+- **Tanda 3, que se vea qué hace:** bajo la rueda, las casillas del hechizo vistas desde arriba; con el ratón sobre una nota o sobre un hueco escrito, qué casillas y cuánta tinta añade; al cerrar, la runa vuela a la mano.
+- **Arreglado de paso:** volver a dibujar el sello que ya había decía «No reconocido»; ahora se acepta y se queda la letra nueva.
+- **Archivos nuevos:** presentacion/ui/tinta_viva.gd, casillas_hechizo.gd y runa_a_la_mano.gd. **Interruptores** en `LibroRojo`: CIERRE_AL_SOLTAR, SALTO_A_GLIFOS, VUELO, ESQUEMA, RUNA_A_LA_MANO.
+- **Pruebas:** prueba_dibujo_satisfactorio (las tres tandas, con eventos de ratón) y prueba_casillas_hechizo (30 recetas: el esquema del libro coincide casilla a casilla con la previsión del juego; el haz y el muro que viaja no se pueden comparar ahí), 0 fallos. prueba_libro_demo cambia una línea: tras el sello se pasa a Glifos.
+- Sin jugar por Pablo y sin commit.
+
 ## 22/12/2026 · Integración: la Fraga de Cailiag y el brillo de las gemas (encargos de Pablo del 21/12 a Codex)
 
 Pablo (chat, 22/12): «integres todos los sistemas nuevos al juego… siempre la versión aprobada más actualizada… commit y push». Esta entrada recoge lo que se hizo en Codex y no estaba anotado.

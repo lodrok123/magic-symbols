@@ -231,8 +231,63 @@ func volcar_paginas() -> void:
 		if p.get("hijo") is Dictionary and (String((p["hijo"] as Dictionary).get("elemento", "")) != "" or ((p["hijo"] as Dictionary).get("glifos", []) as Array).any(func(g): return String(g) != "")):
 			d["hijo"] = (p["hijo"] as Dictionary).duplicate(true)
 			d["condicion"] = String(p.get("condicion", "al_impactar"))
+		var letras: Dictionary = _letras_guardables(p, String(d["elemento"]), String(d.get("elemento2", "")))
+		if not letras.is_empty():
+			d["letras"] = letras
 		lista.append(d)
 	Repertoire.paginas = lista
+
+
+## --- LA LETRA DE LA JUGADORA (21/12/2026, tanda 2 de PROPUESTA_DIBUJO_SATISFACTORIO) ---
+## Cada sello y cada glifo escritos en el libro verde se quedan en su hueco con el trazo de la jugadora (enderezado) y no con la runa de imprenta. Es solo dibujo: el hechizo no lo mira y no
+## entra en la clave del resumen. En la página: `letras` = {clave: {s: símbolo, t: [[x, y, x, y…]] con el lado mayor de 1}}, con clave «sello», «sello2» o la dirección del glifo. Una letra
+## cuyo símbolo ya no es el que hay escrito no se pinta (sale la runa de siempre). En `Repertoire.paginas` va por orden de glifo, porque al cargar los huecos se vuelven a repartir.
+
+## Tono del `sello_ok` del próximo trazo aceptado (0 = el de siempre). Lo pone el libro: cada glifo de la página suena una nota más arriba.
+var tono_acierto: float = 0.0
+
+
+static func clave_letra(dir: Vector2) -> String:
+	return "%d,%d" % [roundi(dir.x * 100.0), roundi(dir.y * 100.0)]
+
+
+func poner_letra(clave: String, simbolo: String, trazos: Array) -> void:
+	var p: Dictionary = pages[page]
+	if not (p.get("letras") is Dictionary):
+		p["letras"] = {}
+	(p["letras"] as Dictionary)[clave] = {"s": simbolo, "t": trazos}
+	volcar_paginas()
+
+
+## La letra guardada de `clave` si es la de `simbolo`; [] si no hay (se pinta la runa de imprenta).
+func letra(clave: String, simbolo: String, indice: int = -1) -> Array:
+	return _letra_en(pages[page if indice < 0 else indice], clave, simbolo)
+
+
+static func _letra_en(p: Dictionary, clave: String, simbolo: String) -> Array:
+	var letras: Variant = p.get("letras")
+	if simbolo == "" or not (letras is Dictionary) or not (letras as Dictionary).has(clave):
+		return []
+	var l: Dictionary = letras[clave]
+	return l["t"] as Array if String(l["s"]) == simbolo else []
+
+
+static func _letras_guardables(p: Dictionary, e1: String, e2: String) -> Dictionary:
+	var res: Dictionary = {}
+	for par in [["sello", e1], ["sello2", e2]]:
+		var t: Array = _letra_en(p, String(par[0]), String(par[1]))
+		if not t.is_empty():
+			res[par[0]] = t.duplicate(true)
+	var glifos: Array = []
+	var alguna: bool = false
+	for c in (p["components"] as Array):
+		for s in (c["sigils"] as Array):
+			var t: Array = _letra_en(p, clave_letra(c["direction"]), String(s))
+			alguna = alguna or not t.is_empty()
+			glifos.append(t.duplicate(true))
+	if alguna:
+		res["glifos"] = glifos
+	return res
 
 
 ## H16 (22/11): el nombre de la página `indice` (-1 = la activa): el que puso la jugadora o, si no, el automático de su receta (`NombreHechizo`). "" si está vacía.
@@ -301,6 +356,12 @@ func cargar_paginas() -> void:
 		else:
 			p.erase("hijo")
 			p.erase("condicion")
+		var guardadas: Dictionary = src["letras"] if src.get("letras") is Dictionary else {}
+		var letras_glifos: Array = guardadas["glifos"] if guardadas.get("glifos") is Array else []
+		var letras: Dictionary = {}
+		for par in [["sello", e1], ["sello2", e2]]:
+			if guardadas.get(par[0]) is Array and String(par[1]) != "":
+				letras[par[0]] = {"s": String(par[1]), "t": (guardadas[par[0]] as Array).duplicate(true)}
 		var n: int = 0
 		for g in (src.get("glifos", []) as Array):
 			if limite > 0 and n >= limite:
@@ -308,7 +369,13 @@ func cargar_paginas() -> void:
 			var comp: Dictionary = _component_en(p, _sector_de_orden(n))
 			(comp["sigils"] as Array).append(String(g))
 			(comp["quality"] as Array).append(1.0)
+			if n < letras_glifos.size() and letras_glifos[n] is Array and not (letras_glifos[n] as Array).is_empty():
+				letras[clave_letra(comp["direction"])] = {"s": String(g), "t": (letras_glifos[n] as Array).duplicate(true)}
 			n += 1
+		if letras.is_empty():
+			p.erase("letras")
+		else:
+			p["letras"] = letras
 	_resumenes = [{}, {}, {}]
 	_cargando = false
 
@@ -567,7 +634,7 @@ func _add_sigil_gesture(strokes: Array, sector: Vector2) -> void:
 		if Repertoire.linea_activa() and Sigils.is_known("linea"):
 			var nombre_raya: String = _nombre_linea()
 			if Repertoire.sigil_active(Sigils.repertorio_de(nombre_raya)):
-				Sfx.play(self, "sello_ok")
+				Sfx.play(self, "sello_ok", tono_acierto)
 			PlayLog.event("trazo", {"tipo": "glifo", "nombre": "linea", "margen": 9.99, "calidad": 1.0, "girado": false, "raya": true})
 			add_sigil(sector, nombre_raya, 1.0)
 		else:
@@ -595,7 +662,7 @@ func _add_sigil_gesture(strokes: Array, sector: Vector2) -> void:
 		if not Repertoire.sigil_active(result["name"]):
 			_refuse_locked("sello", result["name"])
 			return
-		Sfx.play(self, "sello_ok")
+		Sfx.play(self, "sello_ok", tono_acierto)
 		PlayLog.event("trazo", {"tipo": "glifo", "nombre": result["name"],
 			"margen": snappedf(result["margin"], 0.01),
 			"calidad": snappedf(result.get("quality", 1.0), 0.01),
@@ -748,7 +815,7 @@ func _add_element(strokes: Array) -> void:
 	# Un elemento nuevo sustituye al anterior: solo hay uno por hechizo,
 	# y así rectificar es simplemente volver a dibujarlo.
 	# (Libro avanzado: hay dos medallones y el tercero sustituye al más antiguo; lo resuelve `_poner_sello`.)
-	Sfx.play(self, "sello_ok")
+	Sfx.play(self, "sello_ok", tono_acierto)
 	_poner_sello(rune, _calidad_elemento)
 	PlayLog.event("trazo", {"tipo": "elemento", "nombre": gesture_name,
 		"calidad": snappedf(_calidad_elemento, 0.01), "metodo": METODO_TRAZO})
@@ -1242,6 +1309,7 @@ func clear_sequence() -> void:
 	current_components.clear()
 	undo_history.clear()
 	stroke_points.clear()
+	pages[page].erase("letras")
 	_actualizar_resumen(page)
 
 
