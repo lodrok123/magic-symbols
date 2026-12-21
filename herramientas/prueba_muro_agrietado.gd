@@ -42,9 +42,10 @@ func _initialize() -> void:
 	var veces: Array = [0]
 	mu.roto.connect(func() -> void: veces[0] += 1)
 	_ok("1 bloquea su casilla", Terreno3D.bloqueada(Vector2i(2, 4)))
-	_ok("1 solo reacciona a la tierra", mu.spell_reacts(tierra) and not mu.spell_reacts(fuego))
+	# 21/12 (choque térmico en cualquier muro, prueba_quimica_entorno §5): el fuego ya no lo ignora, lo pone al rojo; pero solo con fuego no se agrieta ni se rompe.
+	_ok("1 reacciona a la tierra y al fuego", mu.spell_reacts(tierra) and mu.reaccion_a(fuego) == "calienta")
 	mu.on_spell_hit(fuego)
-	_ok("1 el fuego no le hace nada", mu.recibidos == 0 and not mu.roto_ya)
+	_ok("1 el fuego solo no lo agrieta", mu.recibidos == 0 and not mu.roto_ya)
 	mu.on_spell_hit(tierra)
 	_ok("1 un golpe de tierra lo agrieta pero no lo rompe", mu.recibidos == 1 and not mu.roto_ya and mu.grietas > MuroAgrietado3D.GRIETAS_INICIO)
 	mu.on_spell_hit(tierra)

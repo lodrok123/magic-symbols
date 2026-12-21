@@ -18285,3 +18285,14 @@ Pablo (chat, 22/12): «integres todos los sistemas nuevos al juego… siempre la
 - **Pruebas:** prueba_formas_interaccion.gd nueva, a 0; escenario_puzles_fuego a 0. Los fallos de previsión de hechizos, materia_v2 y arquero del jarrón salen igual en 40d25db17, sin estos cambios.
 - **Arreglo de paso:** hechizo_vivo.gd (`_golpes_del_camino`) daba error si la pieza desaparecía entre el trazo y el golpe.
 - **Para quien programe:** `Materia.gesto(h)` da la forma. Los golpes de zona no llevan el Hechizo: usa `Lanzador3D.gesto_del_golpe(h)`. Una pieza que no sea Reactivo3D necesita el grupo `HechizoVivo.GRUPO_TOCABLE` para que la alcancen el toque y el muro.
+
+## 22/12/2026 · Química del entorno: revisión y mejoras (encargo de Pablo del 21/12, montaje de Claude)
+
+- **Encargo (chat):** revisar el sistema de química, detectar mejoras e implementarlas, con ideas de otros juegos y pensando en bosque, ruinas y cueva. Detalle, tabla y fuentes: docs/QUIMICA_ENTORNO_2026-12-21.md.
+- **Bosque, R2 montada** (decisión de Pablo del 17/12, «la tabla manda»): seto, tronco y barril responden lo que dice su material en los 13 casos D01–D13. Regados no prenden durante 12 s; el primer fuego solo los seca. El viento mece el seto y sigue.
+- **Cueva y bosque:** una llama del mapa o un enemigo que arde prende el gas, y el gas ardiendo prende arbustos, barriles y enemigos. La explosión del barril prende lo inflamable, el gas y la hierba de su radio, pero no enciende braseros.
+- **Ruinas y cueva:** el muro agrietado normal sufre choque térmico (fuego y después agua o frío). Vale por dos golpes de tierra. También con el agua de una tinaja o un jarrón rotos.
+- **Fallo arreglado de paso:** la roca térmica dejaba su luz encendida al romperse.
+- **Puzles:** 44 plantillas con setos, troncos, barriles, muros o gas jugadas con el comprobador: ninguna se rompe por esto. Tres fallan igual sin la química nueva: lf_sello_enfria A y vuelta_al_sello A siempre, y emboscada_goblins a veces (6 de 12 sin ella, 7 de 12 con ella). No se han pasado b2_jabali_arquero ni verraco_entre_columnas, ni las tres rechazadas.
+- **Pruebas:** nuevas prueba_quimica_entorno y prueba_muestrario_quimica, 0 fallos. Siete pruebas que exigían la regla vieja piden ahora la nueva. El resto de la batería falla solo en lo que ya fallaba.
+- **Para jugarlo:** `tools\probar_muestrario_reactivos.cmd quimica`. Se apaga con la variable de entorno MS_QUIMICA=0.

@@ -150,7 +150,7 @@ const PAPELES_VALIDOS: Array = [
 	P_SE_CONSUME, P_DEJA_PRODUCTO, P_POR_PARTES,
 ]
 ## RF04: todas las reacciones que `reaccion_a` puede devolver (las lee el validador: una parte no puede cambiar hacia una reacción que no existe).
-const REACCIONES: Array = ["activa", "apaga", "aviva", "brota", "calienta", "congela", "derrite", "enciende", "enreda", "escarcha", "hiela", "libera", "moja", "prende", "seca", "vaporiza"]
+const REACCIONES: Array = ["activa", "agita", "apaga", "astilla", "aviva", "brota", "calienta", "chamusca", "congela", "crece", "derrite", "enciende", "enreda", "escarcha", "hiela", "libera", "moja", "prende", "seca", "vaporiza"]
 ## RF04: las PARTES de cada tipo, por orden de prioridad (formato en objetos/partes_reactivo.gd). Solo cuentan con el papel `por_partes`.
 ##   cuenco · `contenido`: la columna sobre el agua (lo que cae en la boca: una zona, algo que llueve). Reacciona como siempre.
 ##          · `recipiente`: la pared de piedra (un tiro de lado). El calor ya no revienta el agua: calienta la piedra, que se ve al rojo unos segundos.
@@ -197,6 +197,12 @@ const CONGELADO_S: float = 6.0             ## s que el hielo deja congelado un `
 const ENREDADO_S: float = 8.0              ## s que la naturaleza traba lo activable y lo sacudible (más que el hielo: la enredadera no se rompe con calor suave, pero el fuego la libera)
 const ESCARCHA_S: float = 6.0              ## s de escarcha del hielo sobre metal (no conduce ni se activa) o tela (la cuerda no cae aunque arda; ver Cuerda3D)
 const CALIENTE_S: float = 3.0              ## s que el magma deja al rojo el metal: no se puede activar
+## 21/12/2026 (R2 de Pablo, 17/12: «la tabla manda»): los tipos que responden lo que dice la tabla de su material (`Materia.reaccion`). Ver `_tabla_manda`.
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+const TABLA_MANDA: PackedStringArray = ["seto", "tronco"]
+const ARDE_ASTILLADO_X: float = 0.5        ## la leña astillada por la tierra arde el doble de rápido (menos tiempo de llama y paso abierto antes)
+const CHAMUSCA_K: float = 0.45             ## cuánto se ve quemado el tronco que chamusca un rayo (no llega a arder)
+const COLOR_ASTILLA: Color = Color(1.0, 0.86, 0.66)
 const DOSIS_CALOR_MOJADO: int = 2          ## calores seguidos que pide prender algo `mojable` MOJADO (el primero lo seca); seco prende al primero. El magma salta la dosis
 ## Vapor de un recipiente (`hace_vapor`): marca su casilla y las 8 de alrededor (radio 1) y sigue humeando. Una casilla de vapor vive `EstadosSuelo3D.VAPOR_S` (4 s) y cada marcado le renueva el reloj:
 ## con VAPOR_MARCADOS marcados, uno cada VAPOR_INTERVALO_S s, la nube dura (VAPOR_MARCADOS - 1) * VAPOR_INTERVALO_S + VAPOR_S = 7 s. El tope global (`MAX_CASILLAS_VIVAS["vapor"]` = 20) no se toca: son 9 casillas.
@@ -302,6 +308,7 @@ const CONGELADO_VFX_RADIO: float = 0.45
 var _enredado_s: float = 0.0         ## R2: s que le quedan enredado
 var _escarcha_s: float = 0.0         ## R2: s de escarcha (hielo sobre metal / tela)
 var _caliente_s: float = 0.0         ## R2: s al rojo (magma sobre metal)
+var astillado: bool = false          ## 21/12 (tabla de la madera): la tierra lo ha abierto en astillas; arde ARDE_ASTILLADO_X veces lo suyo
 var _lleno_agua: bool = false        ## `hace_vapor`: el recipiente tiene agua (la pone `brotar`, la quita `_vaporizar`). La tinaja no lo usa: vierte y se queda vacía
 var _humedad_visual: float = 0.0    ## secado de la piedra del recipiente; no es el papel mecánico mojable
 var _vapor_faltan: int = 0           ## `hace_vapor`: marcados de vapor que le quedan por hacer
@@ -717,6 +724,9 @@ func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 	var previa: Variant = _reaccion_previa(m)
 	if previa != null:
 		return String(previa)
+	var tabla: Variant = _tabla_manda(m)
+	if tabla != null:
+		return String(tabla)
 	var r: String = _reaccion_papeles(m)
 	return r if r != "" else _respaldo_material(m)
 
@@ -738,6 +748,27 @@ func _reaccion_previa(m: Dictionary) -> Variant:
 		return "enreda" if _material_dice(m) == "enreda" else null
 	if elem == "magma" and tiene_papel(P_INFLAMABLE) and estado == EstadoObj.SANO and not helada:
 		return "prende"
+	return null
+
+
+## 21/12/2026 · R2, decisión de Pablo del 17/12: en el seto y el tronco SANOS manda la tabla de su material, no los papeles. null = la tabla no cambia nada aquí y
+## siguen los papeles (prender, secar, la leña `mojable` de los puzles, que ya hacía lo mismo). Lo que arde también sigue en los papeles: coincide con la tabla.
+##   seto: agua → crece (se moja y reverdece) · hielo → congela · viento → agita · rayo → nada      tronco: agua → moja · hielo → escarcha · tierra → astilla · rayo → chamusca
+func _tabla_manda(m: Dictionary) -> Variant:
+	if not TABLA_MANDA.has(tipo) or estado != EstadoObj.SANO or helada or not tiene_papel(P_INFLAMABLE) or not QUIMICA.vale("tabla_manda"):
+		return null
+	if _escarcha_s > 0.0 and Materia.calienta(m):
+		return "derrite"
+	var r: String = _material_dice(m)
+	match r:
+		"crece", "moja":
+			return null if tiene_papel(P_MOJABLE) else r
+		"astilla":
+			return "" if astillado else r
+		"congela", "escarcha", "agita", "chamusca":
+			return r
+		"":
+			return "" if Materia.conduce(m) else null
 	return null
 
 
@@ -835,6 +866,7 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		"congela":
 			_poner_congelado(true)
 		"derrite":
+			_escarcha_s = 0.0
 			_poner_congelado(false)
 		"enreda":
 			_poner_enredado(true)
@@ -859,6 +891,7 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		"prende":
 			if esta_mojado() and String(Materia.de(hechizo if hechizo != null else rune_data).get("elemento", "")) == "magma":
 				_secar_lena()                                    # R2: el magma es calor fuerte: se salta la dosis y quita la humedad en el mismo golpe
+			_escarcha_s = 0.0                                    # 21/12: con escarcha no se prende por contagio, pero este golpe la ha fundido (tela, magma)
 			ignite(Lanzador3D.ultimo_impacto)
 		"apaga":
 			if tiene_papel(P_INFLAMABLE):
@@ -871,12 +904,20 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 				_actualizar_conductor()
 				set_process(true)
 				return
-			_dosis_calor = 0
-			if _mojado_s <= 0.0:
-				_reaccionar(Mundo3D.R_MOJADO)                  # solo si estaba seco: regar lo ya mojado solo alarga el tiempo, no es un cambio
-			_mojado_s = T_MOJADO
-			PiezaFuego3D.mojado(visual, true)       # capa húmeda del Pipeline (diario 109); se quita al secarse, en `_process`
-			set_process(true)
+			_mojar_lena()
+		"crece":
+			_mojar_lena()
+			_reverdecer()
+		"agita":
+			_feedback_visual("hoja", Color(0.45, 0.62, 0.28), 6)
+		"astilla":
+			astillado = true
+			_tinte_estado()
+			_feedback_visual("astilla", Color(0.72, 0.52, 0.32), 10)
+		"chamusca":
+			_k = maxf(_k, _quemado_v)
+			_animar_k(maxf(_k, CHAMUSCA_K))
+			_feedback_visual("astilla", Color(0.16, 0.12, 0.10), 6)
 		"aviva":
 			_contagiar(CONTAGIO_VIENTO, direccion)
 		"enciende":
@@ -936,6 +977,9 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	var previa: Variant = _reaccion_previa(m)           # R2: enredado, congelado, naturaleza, magma (lo mismo que decide `reaccion_a`)
 	if previa != null:
 		return String(previa) != ""
+	var tabla: Variant = _tabla_manda(m)
+	if tabla != null:
+		return not String(tabla) in ["", "agita"]       # el viento mece el seto y sigue: `on_spell_hit` lo sacude, pero no lo para
 	if _spell_reacts_papeles(m):
 		return true
 	return _respaldo_material(m) != ""
@@ -1158,7 +1202,7 @@ func calentar(segundos: float, elemento_haz: String) -> void:
 			_avivar()
 	elif tiene_papel(P_INFLAMABLE):
 		if estado == EstadoObj.ARDIENDO and rebrote_familia.is_empty():
-			var extra: float = minf(segundos * CALOR_LENA, float(_num_combustible()[0]) * 0.5 - _calor_extra)
+			var extra: float = minf(segundos * CALOR_LENA, t_arder() * 0.5 - _calor_extra)
 			if extra > 0.0:
 				_calor_extra += extra
 				_t += extra
@@ -1206,7 +1250,44 @@ func _fin_avivado() -> void:
 ## --- Objetos que arden ---
 
 func can_burn() -> bool:
-	return tiene_papel(P_INFLAMABLE) and estado == EstadoObj.SANO and not esta_mojado() and not helada and _congelado_s <= 0.0
+	return tiene_papel(P_INFLAMABLE) and estado == EstadoObj.SANO and not esta_mojado() and not helada and _congelado_s <= 0.0 and _escarcha_s <= 0.0
+
+
+## Segundos que tarda ESTA pieza en consumirse (la fila de su tipo; astillada, la mitad).
+func t_arder() -> float:
+	return float(_num_combustible()[0]) * (ARDE_ASTILLADO_X if astillado else 1.0)
+
+
+## El agua empapa la leña sana: no prende durante T_MOJADO s.
+func _mojar_lena() -> void:
+	_dosis_calor = 0
+	if _mojado_s <= 0.0:
+		_reaccionar(Mundo3D.R_MOJADO)                  # solo si estaba seco: regar lo ya mojado solo alarga el tiempo, no es un cambio
+	_mojado_s = T_MOJADO
+	PiezaFuego3D.mojado(visual, true)       # capa húmeda del Pipeline (diario 109); se quita al secarse, en `_process`
+	set_process(true)
+
+
+## 21/12 (tabla de lo vegetal: «crece»): el seto regado reverdece. Si se había apagado a medio quemar, pierde lo chamuscado y vuelve a tener toda su leña.
+func _reverdecer() -> void:
+	if _clave_carbonizacion() != "":
+		Flags.i().quitar(_clave_carbonizacion())
+	if _combustion != null and _combustion.progreso > 0.0:
+		_combustion.reiniciar()
+	_k = maxf(_k, _quemado_v)
+	if _k > 0.0:
+		_animar_k(0.0)
+	_feedback_visual("hoja", Color(0.38, 0.68, 0.24), 8)
+
+
+## Una sacudida corta del modelo y unos trocitos que saltan (la respuesta de lo que cambia sin arder).
+func _feedback_visual(pieza: String, color: Color, cuantas: int) -> void:
+	if visual == null or not is_inside_tree():
+		return
+	var fb = preload("res://presentacion/feedback_objeto_3d.gd")
+	fb.sacudir(visual, 0.05)
+	if get_parent() is Node3D:
+		fb.rafaga(get_parent(), global_position + Vector3.UP * 0.6, pieza, color, cuantas, 1.6)
 
 
 ## R2: quita la humedad de la leña (el calor la seca; el magma, además, prende en el mismo golpe).
@@ -1256,6 +1337,8 @@ func _tinte_estado() -> void:
 		_pintar_tinte(1.0, COLOR_ENREDO)
 	elif _caliente_s > 0.0:
 		_pintar_tinte(1.0, COLOR_AL_ROJO)
+	elif astillado:
+		_pintar_tinte(1.0, COLOR_ASTILLA)
 	else:
 		_pintar_tinte(0.0)
 
@@ -1307,7 +1390,7 @@ func _montar_combustion() -> void:
 		if not guardado.is_empty(): _combustion.restaurar_carbonizacion(guardado)
 		if estado == EstadoObj.ARDIENDO:
 			_combustion.prender()
-			_combustion.actualizar(maxf(previo,_t/maxf(float(_num_combustible()[0]),0.01)))
+			_combustion.actualizar(maxf(previo,_t/maxf(t_arder(),0.01)))
 
 func _clave_carbonizacion() -> String:
 	return clave_carbonizacion if clave_carbonizacion!="" else (flag_consumido+".carbonizacion" if flag_consumido!="" else "")
@@ -1368,15 +1451,15 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	if _hay_comun():
-		_poner_quemado(clampf(_t / maxf(float(_num_combustible()[0]), 0.01), 0.0, 1.0))
+		_poner_quemado(clampf(_t / maxf(t_arder(), 0.01), 0.0, 1.0))
 	if _combustion != null:
-		_combustion.actualizar(_t / maxf(float(_num_combustible()[0]),0.01))
+		_combustion.actualizar(_t / maxf(t_arder(),0.01))
 		_guardar_carbonizacion()
 	_t_contagio += delta
 	if _t_contagio >= INTERVALO_CONTAGIO:
 		_t_contagio = 0.0
 		_contagiar(CONTAGIO, Vector3.ZERO)
-	if _t >= float(_num_combustible()[0]):
+	if _t >= t_arder():
 		if not rebrote_familia.is_empty() and not _familia_prendio_junta():
 			_rebrotar()
 		elif not tiene_papel(P_SE_CONSUME):

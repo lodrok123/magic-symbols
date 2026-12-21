@@ -63,7 +63,8 @@
 - **Conexiones** (16/12): el surco solo para el agua; el fuego va sin línea; la cuerda solo en puzles de peso; el resto, solo cerrojo. Interruptor de agua = embudo + flotador (7/12).
 - **Placas que abren rejas** (11/12): en todos los niveles, con un mecanismo que se entienda a simple vista.
 - **Trampa dragón** (20/12): su chorro mantiene su propio alcance (`alcance=`, 3-6), aunque el haz de la jugadora mida 4. La ventana del botón de la sala T5 es de 11,5 s (proporcional al andar de 1,12 u/s).
-- **Reactivos** (17/12): manda la tabla general de materiales, aunque cambie puzles ya aceptados. Se revisan jugando, no con fotos (12/12).
+- **Reactivos** (17/12): manda la tabla general de materiales, aunque cambie puzles ya aceptados. Se revisan jugando, no con fotos (12/12). Montado el 22/12 en seto, tronco y barril.
+- **Química del entorno** (22/12, montada y sin jugar por Pablo; `docs/QUIMICA_ENTORNO_2026-12-21.md`): las llamas prenden el gas y el gas prende lo que cubre; la explosión del barril prende lo inflamable, pero no enciende braseros; cualquier muro agrietado se parte con fuego y después agua.
 - **Receptor de pulso** (17/12): lee el estado «vibra» venga de donde venga.
 
 ## 5. Combate y enemigos

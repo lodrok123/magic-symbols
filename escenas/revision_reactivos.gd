@@ -90,12 +90,20 @@ func _leer() -> void:
 	var a: Variant = JSON.parse_string(FileAccess.get_file_as_string(TANDA + "/analisis.json")) if FileAccess.file_exists(TANDA + "/analisis.json") else null
 	if a is Dictionary:
 		analisis = (a as Dictionary).get("puzles", {})
-	if OS.get_cmdline_user_args().has("formas"):          # 21/12: las variantes por FORMA del hechizo; sin demostración (hay que probar) y con veredicto propio (f_…)
-		var fj: Variant = JSON.parse_string(FileAccess.get_file_as_string(FORMAS))
-		if fj is Dictionary:
-			fichas = (fj as Dictionary).get("piezas", [])
+	# 21/12: `-- solo=q_` enseña solo los sellos que empiezan así (una entrega nueva), sin tener que buscarlos entre los demás.
+	for a_solo in OS.get_cmdline_user_args():
+		if a_solo.begins_with("solo="):
+			fichas = []
 			analisis = {}
-			demo_activa = false
+			for n in sellos:
+				if String(n).begins_with(a_solo.trim_prefix("solo=")):
+					fichas.append({"id": n, "titulo": String(n).trim_prefix("q_").replace("_", " ").capitalize(), "antes": ""})
+		elif a_solo == "formas":          # 21/12: las variantes por FORMA del hechizo; sin demostración (hay que probar) y con veredicto propio (f_…)
+			var fj: Variant = JSON.parse_string(FileAccess.get_file_as_string(FORMAS))
+			if fj is Dictionary:
+				fichas = (fj as Dictionary).get("piezas", [])
+				analisis = {}
+				demo_activa = false
 	if fichas.is_empty():          # sin tanda generada: el orden del muestrario, sin textos
 		for n in sellos:
 			fichas.append({"id": n, "titulo": n, "antes": ""})

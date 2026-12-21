@@ -308,10 +308,12 @@ static func _pieza(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, h: H
 		reaccion = (obj as Rompible3D).reaccion_a(rune, h)       # 21/12: con toque, el jarrón se llena
 	elif obj is Colmena3D:
 		reaccion = (obj as Colmena3D).reaccion_a(rune, h)
-	elif obj is Barril3D:
-		reaccion = (obj as Barril3D).reaccion_a(rune, h)
 	elif obj is Reactivo3D:
 		reaccion = (obj as Reactivo3D).reaccion_a(rune, h)
+		if reaccion == "crece":
+			reaccion = "reverdece"               # 21/12: «crece» es el limo que engorda, y su rótulo avisa en rojo
+	elif obj is Barril3D:
+		reaccion = (obj as Barril3D).reaccion_a(rune, h)
 	else:
 		reaccion = "activa"                              # una pieza con `spell_reacts` y sin tabla de nombres propia (pulsador, compuerta, cristal…): reacciona y se activa
 	if reaccion == "":

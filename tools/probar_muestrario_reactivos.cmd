@@ -13,6 +13,8 @@ set "TANDA="
 rem   probar_muestrario_reactivos.cmd revisar  abre la tanda «reactivos» en el laboratorio de conceptos (Aceptado / A cambiar / Rechazado; J = antes/despues)
 if /i "%~1"=="revisar" set "ESCENA=res://laboratorios/LabRevisionConceptos.tscn"
 if /i "%~1"=="revisar" set "TANDA=-- res://docs/conceptos/reactivos"
+rem   probar_muestrario_reactivos.cmd quimica  solo las siete piezas de la quimica del entorno (21/12/2026)
+if /i "%~1"=="quimica" set "TANDA=-- solo=q_"
 rem   probar_muestrario_reactivos.cmd formas   las variantes por FORMA del hechizo: toque, flecha y haz sostenido (21/12/2026)
 if /i "%~1"=="formas" set "TANDA=-- formas"
 set "GODOT=%GODOT_EXE%"

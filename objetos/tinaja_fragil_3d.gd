@@ -137,7 +137,7 @@ func romper() -> void:
 		Mundo3D.aplicar_accion(AccionElemental.nueva("agua", punto, 0.0, VOLUMEN / maxf(1, alcanzadas.size())))
 	var vistos: Dictionary = {}
 	var agua: Hechizo = agua_sin_dano()
-	for grupo in ["combate3d", "reactivo3d", "barriles_polvora"]:
+	for grupo in ["combate3d", "reactivo3d", "barriles_polvora", MuroAgrietado3D.GRUPO_MURO]:
 		for n in get_tree().get_nodes_in_group(grupo):
 			if not (n is Node3D) or n == self or vistos.has(n) or not n.has_method("on_spell_hit"):
 				continue

@@ -19,6 +19,19 @@ extends Area3D
 
 signal explota(punto: Vector3, radio: float)
 
+## 21/12/2026 (R2 de Pablo, 17/12: «la tabla manda»): el barril es de MADERA y responde como dice `Materia.reaccion`. `reaccion_a` decide; `spell_reacts`,
+## `on_spell_hit` y la previsión del hechizo la leen, así que no pueden discrepar.
+##   agua → moja (T_MOJADO s sin poder prender; el primer fuego solo lo seca)   ·   hielo → escarcha (ESCARCHA_S s; el fuego la derrite)
+##   tierra → astilla (la mecha se parte: explota en la mitad de tiempo)          ·   encendido: agua o hielo lo apagan y el viento aviva la mecha (le queda la mitad)
+##   rayo y fuego → lo encienden, como siempre (es pólvora: basta una chispa)
+## Mojado o con escarcha tampoco lo encienden un seto que arde, el gas ni la explosión de otro barril (esta última lo deja seco): regar uno corta la cadena.
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+const T_MOJADO: float = Reactivo3D.T_MOJADO
+const ESCARCHA_S: float = Reactivo3D.ESCARCHA_S
+const MECHA_X: float = 0.5                  ## lo que deja de mecha astillarlo o avivarla
+const TINTE_MOJADO: Color = Color(0.52, 0.50, 0.55)
+const TINTE_ESCARCHA: Color = Color(0.72, 0.88, 1.0)
+
 const T_MECHA: float = 1.2
 const RADIO: float = 2.6                ## u (algo más de una casilla): la roca de al lado, no la de dos más allá
 const ALTO: float = 0.95
@@ -64,6 +77,9 @@ var dano_jugadora: float = DANO_JUGADORA
 var t_mecha: float = T_MECHA
 var encendido: bool = false
 var explotado: bool = false
+var mojado_s: float = 0.0                ## s que le quedan empapado
+var escarcha_s: float = 0.0              ## s que le quedan con escarcha
+var astillado: bool = false              ## la tierra le ha partido la mecha
 var roto_ya: bool = false                ## = explotado (CargarObjeto3D lo pregunta: un cogible roto ya no se coge)
 var en_brazos: bool = false              ## la jugadora lo lleva o va en el aire (CargarObjeto3D): sin casilla y sin colisión
 var _sin_celda: bool = false             ## su casilla ya no la bloquea él
@@ -222,7 +238,7 @@ func _actualizar_mecha() -> void:
 	if _mecha == null:
 		return
 	var largo: float = CORDON_LARGO * escala_modelo()
-	var f: float = lerpf(0.08, 1.0, mecha_restante()) if encendido else 1.0
+	var f: float = (lerpf(0.08, 1.0, mecha_restante()) if encendido else 1.0) * (MECHA_X if astillado else 1.0)
 	(_mecha.mesh as CylinderMesh).height = largo * f
 	_mecha.position.y = alto - 0.02 + largo * f * 0.5
 	var y_punta: float = alto - 0.02 + largo * f
@@ -244,7 +260,7 @@ var _t_fuego: float = 0.0
 
 
 func _vigilar_fuego(delta: float) -> void:
-	if encendido or explotado or not is_inside_tree():
+	if encendido or explotado or not is_inside_tree() or not puede_prender():
 		return
 	_t_fuego += delta
 	if _t_fuego < CADA_FUEGO:
@@ -263,8 +279,6 @@ func _vigilar_fuego(delta: float) -> void:
 ## --- Contrato con los hechizos ---
 
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
-	if rune_data == null or explotado:
-		return
 	match reaccion_a(rune_data, hechizo):
 		"prende":
 			encender()
@@ -273,9 +287,30 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 			PlayLog.event("variante_forma", {"objeto": "barril", "gesto": "toque", "efecto": "mecha_larga"})
 		"apaga":
 			apagar()
+		"seca", "derrite":
+			_secar()
+		"moja":
+			if mojado_s <= 0.0:
+				Mundo3D.avisar_reaccion(Mundo3D.R_MOJADO, _centro(), self)
+			mojado_s = T_MOJADO
+			_pintar_reposo()
+			_trocitos("gota", Color(0.5, 0.75, 0.9), 8)
+		"escarcha":
+			escarcha_s = ESCARCHA_S
+			_pintar_reposo()
+			_trocitos("escarcha", Color(0.6, 0.82, 0.95), 8)
+		"astilla":
+			astillado = true
+			t_mecha *= MECHA_X
+			_actualizar_mecha()
+			_trocitos("astilla", Color(0.72, 0.52, 0.32), 10)
+		"aviva":
+			_t *= MECHA_X
+			_trocitos("astilla", Color(1.0, 0.38, 0.07), 8)
 
 
-## 21/12 (por la FORMA): el toque de fuego que lo prendería le deja la «mecha_larga».
+## 21/12: qué le haría este hechizo AHORA, sin tocarlo: «prende», «apaga», «seca», «derrite», «moja», «escarcha», «astilla», «aviva» o «» (nada).
+## 21/12 (por la FORMA): el toque de fuego que lo prendería le deja la «mecha_larga». Lo demás no cambia: la tabla de la madera sigue mandando.
 func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 	var r: String = _reaccion_madera(rune_data, hechizo)
 	if r == "prende" and Lanzador3D.gesto_del_golpe(hechizo) == "toque" and Materia.via(Materia.de(hechizo if hechizo != null else rune_data)) == "fuego":
@@ -283,20 +318,85 @@ func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 	return r
 
 
-## Qué le haría este hechizo sin mirar su forma: «prende», «apaga» o «» (nada).
 func _reaccion_madera(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 	if rune_data == null or explotado:
 		return ""
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
-	if Materia.calienta(m) or Materia.conduce(m):
-		return "" if encendido else "prende"
-	return "apaga" if encendido and Materia.riega(m) else ""
+	if not QUIMICA.vale("tabla_manda"):
+		if Materia.calienta(m) or Materia.conduce(m):
+			return "" if encendido else "prende"
+		return "apaga" if encendido and Materia.riega(m) else ""
+	if Materia.calienta(m) and not encendido:
+		if escarcha_s > 0.0:
+			return "derrite"
+		return "seca" if mojado_s > 0.0 else "prende"
+	if Materia.conduce(m):
+		return "prende" if not encendido and puede_prender() else ""
+	var r: String = Materia.reaccion(m, "madera", {"mojado": mojado_s > 0.0, "ardiendo": encendido, "helado": escarcha_s > 0.0})
+	if r == "astilla" and astillado:
+		return ""
+	return r if r in ["moja", "escarcha", "astilla", "apaga", "aviva"] else ""
+
+
+## ¿Lo encendería una llama vecina? No si está empapado o con escarcha.
+func puede_prender() -> bool:
+	return not encendido and not explotado and mojado_s <= 0.0 and escarcha_s <= 0.0
+
+
+## Una llama del entorno (gas que arde) lo toca: lo enciende solo si puede prender.
+func calentar_mecha() -> void:
+	if puede_prender():
+		encender()
 
 
 ## 21/12 («el haz calienta»): sostener el haz de fuego sobre el barril encendido le come la mecha.
 func calentar(segundos: float, elemento: String) -> void:
 	if encendido and not explotado and elemento == "fuego":
 		_t -= segundos * CALOR_MECHA
+
+
+func _secar() -> void:
+	if mojado_s > 0.0:
+		Mundo3D.avisar_reaccion(Mundo3D.R_SECADO, _centro(), self)
+	mojado_s = 0.0
+	escarcha_s = 0.0
+	_pintar_reposo()
+	if get_parent() is Node3D and is_inside_tree():
+		VfxPuzle3D.vapor(get_parent() as Node3D, _centro(), 0.8)
+
+
+func _centro() -> Vector3:
+	return (global_position if is_inside_tree() else position) + Vector3.UP * alto * 0.6
+
+
+func _trocitos(que: String, color: Color, cuantos: int) -> void:
+	if is_inside_tree() and get_parent() is Node3D:
+		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(), _centro(), que, color, cuantos, 1.6)
+
+
+## La madera sin arder: su color, más oscura empapada y azulada con escarcha.
+func _pintar_reposo() -> void:
+	if _mat == null or encendido:
+		return
+	var base: Color = Color.WHITE if _modelo_ok else COLOR_MADERA
+	if escarcha_s > 0.0:
+		base *= TINTE_ESCARCHA
+	elif mojado_s > 0.0:
+		base *= TINTE_MOJADO
+	_mat.albedo_color = Color(base.r, base.g, base.b)
+
+
+## Los relojes de la humedad y la escarcha.
+func _avanzar_estados(delta: float) -> void:
+	if mojado_s <= 0.0 and escarcha_s <= 0.0:
+		return
+	var antes: bool = mojado_s > 0.0
+	mojado_s = maxf(0.0, mojado_s - delta)
+	escarcha_s = maxf(0.0, escarcha_s - delta)
+	if antes and mojado_s <= 0.0:
+		Mundo3D.avisar_reaccion(Mundo3D.R_SECADO, _centro(), self)
+	if mojado_s <= 0.0 or escarcha_s <= 0.0:
+		_pintar_reposo()
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
@@ -320,7 +420,9 @@ func encender(mecha: float = -1.0) -> void:
 	if encendido or explotado:
 		return
 	encendido = true
-	_t_total = mecha if mecha > 0.0 else t_mecha
+	mojado_s = 0.0
+	escarcha_s = 0.0
+	_t_total = (mecha * (MECHA_X if astillado else 1.0)) if mecha > 0.0 else t_mecha
 	_t = _t_total
 	# 13/11 (inventario SFX): antes no sonaba. 6/12 revisión SFX N04: el crepitar (1,3 s) suena EN BUCLE mientras arde la mecha (el pequeño
 	# arde 2,4 s) y se corta al apagarse o al explotar; sigue al barril si lo llevan en brazos o vuela. Se pide una vez, al encender.
@@ -399,7 +501,11 @@ func _quitar_chispas() -> void:
 
 
 ## Una explosión vecina lo enciende (cadena): arde su mecha entera y explota T_MECHA s después, con su propio aviso.
+## 21/12: empapado o con escarcha la explosión solo lo seca (regar un barril corta la cadena).
 func recibir_explosion(_punto: Vector3) -> void:
+	if not encendido and not puede_prender():
+		_secar()
+		return
 	encender()
 
 
@@ -439,6 +545,7 @@ func _quitar_aviso() -> void:
 
 
 func _process(delta: float) -> void:
+	_avanzar_estados(delta)
 	_vigilar_fuego(delta)
 	if not encendido or explotado:
 		return
@@ -538,6 +645,7 @@ func _explotar() -> void:
 		if is_instance_valid(n) and n != self and n is Barril3D and not (n as Barril3D).explotado and (n as Barril3D).global_position.distance_to(punto) <= radio:
 			(n as Barril3D).recibir_explosion(punto)
 	_danar(punto)
+	QUIMICA.explosion(get_tree(), punto, radio)      # 21/12: y su fuego prende lo inflamable, el gas y la hierba del radio
 	_quitar_aviso()
 	_quitar_chispas()
 	explota.emit(punto, radio)
@@ -580,6 +688,10 @@ func _danar(punto: Vector3) -> void:
 		elif (n as Object).has_method("receive_damage"):
 			(n as Object).call("receive_damage", dano_enemigo)
 		golpeados.append(n)
+	for n in get_tree().get_nodes_in_group("verraco"):        # 22/12: el jabalí no es un Combate3D y la explosión no le hacía nada
+		if n is Verraco3D and is_instance_valid(n) and _en_area(n as Node3D, punto):
+			(n as Verraco3D).recibir_explosion(punto, dano_enemigo)
+			golpeados.append(n)
 	var j: Node3D = _jugadora()
 	if j != null and _en_area(j, punto):
 		jugadora_alcanzada = true
