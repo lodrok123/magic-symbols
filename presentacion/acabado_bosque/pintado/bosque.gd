@@ -83,7 +83,8 @@ func iniciar(scene, paint):
 	}
 	void fragment(){
 		vec3 c=COLOR.rgb;
-		if(OUTPUT_IS_SRGB==false)c=pow(c,vec3(2.2));
+		// Sin el max, pow da NaN en algunos vértices y el bloom lo convierte en manchas blancas.
+		if(OUTPUT_IS_SRGB==false)c=pow(max(c,vec3(.001)),vec3(2.2));
 		float edge=smoothstep(.08,.38,mundo.y-1.035);
 		c*=.77+.34*edge;
 		if(fase>=4)c+=vec3(.11,.12,.021)*edge*(.5+.5*sin(mundo.x*.76+mundo.z*.49-reloj*.83));
