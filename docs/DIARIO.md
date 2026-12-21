@@ -18249,3 +18249,16 @@ Pablo (chat, 20/12): «Ejecuta todo lo urgente revisa que las pasadas de rendimi
 - **Bosque 02 (BosqueProto02):** fuera rocas_dos_placas (cat5), puente_aliviadero (cat8) y peso_y_brasero (cat13). **Bosque 03 (BosqueCabana):** fuera puente_aliviadero (cat3) y dragon_brasero (cat7).
 - **Arroyos:** donde estaba el puente hay ahora agua y un vado de piedras de dos casillas. **Cofres:** los de cat5, cat13 y cat7 se quedan, al alcance, como se hizo en c41b104c2.
 - **Pruebas con 0 fallos:** prueba_ruta_solo_fuego (cueva, b2 y b3; el modo cueva es nuevo), prueba_ruta_demo y prueba_terrafina_magia. recorrido_terrafina_c pasa los dos pasos abiertos y se atasca en (75,6), dentro de la arena del Xigantón, que es posterior a ese recorrido. Las plantillas del catálogo no se han tocado. Sin commit.
+## 22/12/2026 · Integración: la Fraga de Cailiag y el brillo de las gemas (encargos de Pablo del 21/12 a Codex)
+
+Pablo (chat, 22/12): «integres todos los sistemas nuevos al juego… siempre la versión aprobada más actualizada… commit y push». Esta entrada recoge lo que se hizo en Codex y no estaba anotado.
+
+- **Fraga de Cailiag** (storyboard de Pablo, Fraga-de-Cailiag.pdf): es el nombre de los tres bosques de la ruta. Descartadas las ideas del storyboard que Codex proponía descartar («estoy de acuerdo con ellas»).
+  - **Bosque 01, el Sotobosque:** cementerio con loberno al oeste de la entrada, raposas de piedra donde se guarda (REZAR), pan que evita una muerte, ingredientes y horno, Mouro Viajero, refugio de cazadores y rama oeste con la raíz de Giamonios. Fuera los tres braseros del cofre (cats4).
+  - **Bosque 02, camino de Monte Sumicio:** el vakamulo (jabalí de madera), el muíño con horno, el campamento rateiro y el falso peaje de Tipi y Collo en el portón, que ahora se abre con `fraga.muralla.permiso` y no con la nota del Biosbardo.
+  - **Biosbardo y acceso al Bosque 03** («Implementa el evento del Biosbardo y el acceso al bosque 03 siguiendo el storyboard»): con el saco, en la valla de la mano roja, anochece, Mid recita la rima y los tablones saltan. Se llega a un puesto abandonado del Bosque 03.
+  - **Cámara A** en los tres bosques («ajuste la camara a la camara A») y al menos tres huecos de glifo en los bosques 01 y 02 (`Mejoras.minimo_huecos_ruta`).
+  - El nivel horneado del Bosque 01 no se regeneró: solo se quitaron 219 árboles del borde y 3 marcadores donde se abren los claros.
+- **Acabado del bosque** (`fraga_luz.gd`, `arboleda_fraga.gd`, `patina_materiales.gd`): copas, sombras y suelo según el concepto. Pablo: «En las ruinas de momento me quedaba como estabamos antes. El resto si aprecio mejora», «Integra los cambios de la cabaña […] Aplica también esta dirección al resto de bosques». Entra la versión entregada a las 00:22 del 22/12; la siguiente pasada (menos focos de luz, troncos más visibles) sigue en marcha. Se apaga con MS_FRAGA_LUZ=0.
+- **Brazal:** el elemento activo se mueve dentro de la gema central, más lento y suave, con el brillo de antes («Lo haria mas sutil con el brillo de las gemas que teniamos antes»).
+- **Pruebas:** prueba_fraga, prueba_biosbardo y prueba_huecos_fraga, 0 fallos; prueba_ruta_demo, 0 fallos de la cueva al Canouro (con la máquina cargada su tope de 120 s por viaje se queda corto). Sin jugar entera por Pablo.

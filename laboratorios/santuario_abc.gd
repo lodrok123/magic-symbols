@@ -152,8 +152,9 @@ func _ready() -> void:
 		else:
 			pz.nodo("a_salida_1").destino = "Cueva_Terrafina:llegada_m1"
 			Niveles.registrar("Cueva_Terrafina","res://laboratorios/PasadizoNatural.tscn")
-		nivel.cp_elev = 66.
-		nivel.cp_fov = 46.
+		if nivel.cp_modo == 2:
+			nivel.cp_elev = 66.
+			nivel.cp_fov = 46.
 		nivel._camara_salto = true
 	else:
 		var c := Vector2i(23,32)
@@ -208,7 +209,8 @@ func _ready() -> void:
 	recorrido.text = "›  Bifurcación    ·    Ctrl+7"
 	recorrido.pressed.connect(func(): ver_tramo(vista+1))
 	salto.pressed.connect(viajar)
-	nivel.cp_dist = 14.5 if desde_terrafina else 12.
+	if not desde_terrafina or nivel.cp_modo == 2:
+		nivel.cp_dist = 14.5 if desde_terrafina else 12.
 	boton.pressed.connect(alternar)
 	poner(2)
 	listo = true
@@ -272,8 +274,8 @@ func _process(_delta: float) -> void:
 		var apertura := smoothstep(0.,6.,87.5-pj.z/Terreno3D.casilla)
 		nivel.cp_elev = lerpf(66.,57.,apertura)
 		cam.global_position = pj + Vector3.UP*.45 + cam.global_basis.z*nivel.cp_dist
-		if modo==2:
-			boca.actualizar(pj,cam)
+	if listo and desde_terrafina and modo==2:
+		boca.actualizar(nivel._jugador.global_position,nivel._camara)
 	if listo and modo==2:
 		vestido.actualizar(nivel._jugador.global_position,nivel._camara)
 		var llamas := 0

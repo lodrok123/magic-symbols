@@ -31,7 +31,7 @@
 #,v...........,,####,~,############,.,####,##...###ccc###RRggggg...##...##~..#######
 #~~............,##,,..,#############,#######....###ccc###Rgg##gg...##...##...#######
 #~~..RRRRRRR....#,.,~v######################....###ccc###,,#####...##...##...#######
-#,,g.RRRRRRRm...#,~~.v################,,,,,g....##...c.##,######...##...##...#######
+#,,g.RRRRRRR....#,~~.v################,,,,,g....##...c.##,######...##...##...#######
 ###ggRRRRRRRgggg,.~~,################,,,,ggg....##...c.#########...##...##...#######
 ###.g...gg.....g~~,,################,,gggggg.............#######...##...##..########
 ##,......gg....vRg,,,#########,,,,##,gggggg,##...........########...........########
@@ -81,6 +81,8 @@
 ; pieza inicio entrada 49 64
 ; pieza a_salida_1 salida 49 66 a=MonteSumicio:desde_guardabosques
 ; pieza desde_sumicio entrada 49 64
+; pieza desde_fraga entrada 49 64 mira=n
+; pieza fr_torre decorado 4 38 modelo=torre_guardabosques
 ; pieza a_salida_2 salida 15 8 a=PtCanouroJefe:inicio
 ; 20/12 (DECISIONES_VIGENTES §2: Bosque 03 = suelo): cofre legendario del glifo, en el claro de la entrada
 ; pieza b3_cofre_suelo cofre 51 59 modelo=legendario glifo=suelo abierto=bosquecabana.suelo.cofre da=oro:40+pocion:1
@@ -164,3 +166,6 @@
 ; zona 45,3..57,14 bosque mezcla=0.5 nombre=claro_7 rotulo=El_calvero_de_los_goblins botin=bosque
 ; zona 3,28..15,41 bosque mezcla=0.5 nombre=pz_lugar_cabana_guardabosques rotulo=La_cabaña_del_guardabosques botin=bosque
 ; zona 64,26..76,38 bosque mezcla=0.5 nombre=pz_dragon_brasero botin=bosque
+; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.
+; pieza fis_barril_c1 barril 49 8
+; pieza fis_barril_e1 barril 14 13

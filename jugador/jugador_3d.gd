@@ -850,7 +850,10 @@ func _actualizar_aguante(delta: float, zona: Array) -> void:
 	for e in ["calor", "frio"]:
 		prot[e] = zona.has(e) and protegida(e)
 	var r: Dictionary = EstadoZona3D.paso_aguante(aguante, delta, zona, prot, esta_mojada() or nadando)
-	aguante = float(r["valor"])
+	if float(r["valor"]) > aguante and has_meta("fraga_frio"):
+		aguante = lerpf(aguante, float(r["valor"]), 0.65)
+	else:
+		aguante = float(r["valor"])
 	var activo: bool = bool(r["en_zona"]) or aguante < AGUANTE_MAX
 	if float(r["dano"]) > 0.0 and not muerto:
 		_acum_dano_aguante += float(r["dano"])
@@ -1185,6 +1188,12 @@ func posicion_punto_cast(origen: String, dir: Vector3) -> Vector3:
 
 
 func _morir() -> void:
+	if has_meta("fraga_pan") and get_meta("fraga_pan").call():
+		return
+	_muerte_definitiva()
+
+
+func _muerte_definitiva() -> void:
 	TiempoBruja.terminar(lanz)
 	_t_roll = 0.0
 	_t_pegar = 0.0

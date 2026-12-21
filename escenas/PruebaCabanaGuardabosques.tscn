@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://escenas/guardabosques_cabana_3d.gd" id="3_gb"]
 [ext_resource type="Script" path="res://escenas/puesto_guardabosques_3d.gd" id="4_pu"]
 
+[ext_resource type="Script" path="res://presentacion/acabado_bosque/patina_materiales.gd" id="arte_fraga"]
+
 [node name="PruebaCabanaGuardabosques" type="Node3D"]
 script = ExtResource("1_poc")
 fuego_nuevo = true
@@ -25,3 +27,6 @@ script = ExtResource("3_gb")
 
 [node name="PuestoGuardabosques" type="Node" parent="."]
 script = ExtResource("4_pu")
+
+[node name="MaterialesCabana" type="Node" parent="."]
+script = ExtResource("arte_fraga")
