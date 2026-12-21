@@ -305,7 +305,11 @@ static func _pieza(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, h: H
 	elif obj is MuroAgrietado3D:
 		reaccion = (obj as MuroAgrietado3D).reaccion_a(rune, h)
 	elif obj is Rompible3D:
-		reaccion = "rompe"
+		reaccion = (obj as Rompible3D).reaccion_a(rune, h)       # 21/12: con toque, el jarrón se llena
+	elif obj is Colmena3D:
+		reaccion = (obj as Colmena3D).reaccion_a(rune, h)
+	elif obj is Barril3D:
+		reaccion = (obj as Barril3D).reaccion_a(rune, h)
 	elif obj is Reactivo3D:
 		reaccion = (obj as Reactivo3D).reaccion_a(rune, h)
 	else:

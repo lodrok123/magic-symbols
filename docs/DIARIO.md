@@ -18275,3 +18275,13 @@ Pablo (chat, 22/12): «integres todos los sistemas nuevos al juego… siempre la
 - **Acabado del bosque** (`fraga_luz.gd`, `arboleda_fraga.gd`, `patina_materiales.gd`): copas, sombras y suelo según el concepto. Pablo: «En las ruinas de momento me quedaba como estabamos antes. El resto si aprecio mejora», «Integra los cambios de la cabaña […] Aplica también esta dirección al resto de bosques». Entra la versión entregada a las 00:22 del 22/12; la siguiente pasada (menos focos de luz, troncos más visibles) sigue en marcha. Se apaga con MS_FRAGA_LUZ=0.
 - **Brazal:** el elemento activo se mueve dentro de la gema central, más lento y suave, con el brillo de antes («Lo haria mas sutil con el brillo de las gemas que teniamos antes»).
 - **Pruebas:** prueba_fraga, prueba_biosbardo y prueba_huecos_fraga, 0 fallos; prueba_ruta_demo, 0 fallos de la cueva al Canouro (con la máquina cargada su tope de 120 s por viaje se queda corto). Sin jugar entera por Pablo.
+
+## 21-22/12/2026 · La forma del hechizo cambia lo que pasa (Claude, encargo de Pablo)
+
+- **Encargo (chat, 21/12):** un mundo reactivo que invite a preguntarse «¿qué pasa si hago…?»; no basta con que algo reaccione, tiene que responder distinto según la forma. Plan primero y una propuesta montada.
+- **Plan:** docs/PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md. Medido: ninguna de las 17 piezas distinguía la forma, y el toque y el muro quieto no hacían nada en siete.
+- **Montado (espera a Pablo):** toque = con cuidado, flecha = golpe, haz sostenido = calor que se acumula. Jarrón (se llena de brasas o de agua), barril (mecha de 3,2 / 1,6 / 0,4 s), colmena (ahumada da el panal), brasero (avivado 20 s), seto, tronco, caja y seta. Ningún mapa ni plantilla cambia.
+- **Para jugarlo:** tools/probar_muestrario_reactivos.cmd formas.
+- **Pruebas:** prueba_formas_interaccion.gd nueva, a 0; escenario_puzles_fuego a 0. Los fallos de previsión de hechizos, materia_v2 y arquero del jarrón salen igual en 40d25db17, sin estos cambios.
+- **Arreglo de paso:** hechizo_vivo.gd (`_golpes_del_camino`) daba error si la pieza desaparecía entre el trazo y el golpe.
+- **Para quien programe:** `Materia.gesto(h)` da la forma. Los golpes de zona no llevan el Hechizo: usa `Lanzador3D.gesto_del_golpe(h)`. Una pieza que no sea Reactivo3D necesita el grupo `HechizoVivo.GRUPO_TOCABLE` para que la alcancen el toque y el muro.

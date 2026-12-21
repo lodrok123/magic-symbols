@@ -1129,6 +1129,80 @@ func recoger_helado() -> bool:
 	return true
 
 
+## --- 21/12 · EL HAZ SOSTENIDO CALIENTA (docs/PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md) ---
+## Lo llama `Lanzador3D._calentar_tocados` mientras se SOSTIENE el haz de fuego sobre la pieza. No abre nada que una flecha no abra: acelera o aviva lo que el fuego ya hacía.
+##  · brasero o fogata encendidos: T_AVIVA s de calor los AVIVAN (más llama y más luz durante AVIVADO_S). Solo alumbra: no enciende a los vecinos.
+##  · leña mojada: cada T_SECA s la seca y luego la prende. Con una flecha hay que volver a lanzar.
+##  · leña ardiendo: se consume antes, como mucho en la mitad de tiempo. La que rebrota en familia no se acelera (su puzle va por tiempos).
+const T_AVIVA: float = 0.8
+const AVIVADO_S: float = 20.0
+const AVIVADO_LUZ: float = 1.7
+const AVIVADO_LLAMA: float = 1.35
+const T_SECA: float = 0.5
+const CALOR_LENA: float = 1.5
+var avivado: bool = false
+var _calor_haz: float = 0.0
+var _calor_extra: float = 0.0            ## s que el calor le ha quitado ya a la leña que arde
+var _tw_aviva: Tween = null
+var _rango_luz: float = 0.0
+
+func calentar(segundos: float, elemento_haz: String) -> void:
+	if elemento_haz != "fuego":
+		return
+	if tiene_papel(P_FUENTE_FUEGO):
+		if not is_lit or avivado:
+			return
+		_calor_haz += segundos
+		if _calor_haz >= T_AVIVA:
+			_calor_haz = 0.0
+			_avivar()
+	elif tiene_papel(P_INFLAMABLE):
+		if estado == EstadoObj.ARDIENDO and rebrote_familia.is_empty():
+			var extra: float = minf(segundos * CALOR_LENA, float(_num_combustible()[0]) * 0.5 - _calor_extra)
+			if extra > 0.0:
+				_calor_extra += extra
+				_t += extra
+		elif estado == EstadoObj.SANO:
+			_calor_haz += segundos
+			if _calor_haz < T_SECA:
+				return
+			_calor_haz = 0.0
+			if esta_mojado():
+				_secar_lena()
+			elif can_burn():
+				ignite()
+
+
+func _avivar() -> void:
+	if avivado or not is_lit or _luz == null or not is_instance_valid(_luz):
+		return
+	avivado = true
+	_rango_luz = _luz.omni_range
+	_luz.light_energy = 1.1 * mult_luz * AVIVADO_LUZ       # LuzTitila3D la toma como base nueva
+	_luz.omni_range = _rango_luz * AVIVADO_LUZ
+	if _llama != null and is_instance_valid(_llama):
+		create_tween().tween_property(_llama, "scale", Vector3.ONE * AVIVADO_LLAMA, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sfx.play(self, "fuego")
+	PlayLog.event("variante_forma", {"objeto": tipo, "gesto": "haz", "efecto": "aviva"})
+	_tw_aviva = create_tween()
+	_tw_aviva.tween_interval(AVIVADO_S)
+	_tw_aviva.tween_callback(_fin_avivado)
+
+
+func _fin_avivado() -> void:
+	if _tw_aviva != null and _tw_aviva.is_valid():
+		_tw_aviva.kill()
+	_tw_aviva = null
+	if not avivado:
+		return
+	avivado = false
+	if _luz != null and is_instance_valid(_luz):
+		_luz.light_energy = 1.1 * mult_luz
+		_luz.omni_range = _rango_luz
+	if _llama != null and is_instance_valid(_llama):
+		create_tween().tween_property(_llama, "scale", Vector3.ONE, 0.6)
+
+
 ## --- Objetos que arden ---
 
 func can_burn() -> bool:
@@ -1250,6 +1324,7 @@ func ignite(_desde: Vector3 = Vector3.INF) -> void:
 	is_lit = true
 	_reaccionar(Mundo3D.R_PRENDIDO)
 	_t = 0.0
+	_calor_extra = 0.0
 	_t_contagio = 0.0
 	var d: Array = _num_combustible()
 	if _combustion != null:
@@ -1507,6 +1582,7 @@ func _ver_ardiendo(si: bool) -> void:
 
 
 func _quitar_fuego() -> void:
+	_fin_avivado()
 	Sfx3D.parar(_snd_fuego)
 	_snd_fuego = null
 	if _llama != null and is_instance_valid(_llama):

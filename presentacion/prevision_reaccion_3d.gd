@@ -71,6 +71,11 @@ const ESTILO: Dictionary = {
 	"escarcha": ["Escarcha", Color(0.8, 0.95, 1.0)],
 	"calienta_cera": ["Mantén el haz para fundir la cera", Color("ffcf61")],
 	"calienta": ["Al rojo", Color(1.0, 0.45, 0.2)],
+	# 21/12: lo que cambia por la FORMA (el toque va con cuidado).
+	"llena_brasas": ["Llena de brasas", Color(1.0, 0.42, 0.16)],
+	"llena_agua": ["Llena de agua", Color(0.35, 0.65, 1.0)],
+	"mecha_larga": ["Mecha larga", Color(1.0, 0.6, 0.2)],
+	"ahuma": ["Ahúma", Color(0.82, 0.82, 0.80)],
 	"electrifica": ["Electrifica", Color(1.0, 0.92, 0.3)],     # B3: el rayo sobre una casilla mojada
 	"descarga": ["Descarga", Color(1.0, 0.92, 0.3)],           # B5: el rayo que cruza el charco de un hechizo de agua descarga sobre toda la zona (el mismo amarillo eléctrico que «Electrocuta»)
 }

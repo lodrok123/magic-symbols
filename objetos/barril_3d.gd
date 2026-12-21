@@ -44,6 +44,11 @@ const DANO_ENEMIGO_PEQUENO: float = 20.0
 const EMPUJE_ENEMIGO_PEQUENO: float = 4500.0
 const DANO_JUGADORA_PEQUENO: float = 12.0
 const T_MECHA_PEQUENO: float = 2.4
+## 21/12 (docs/PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md): la forma del fuego decide la mecha. El TOQUE la prende por la punta (larga: da tiempo a apartarse o a llevarse el pequeño), la
+## flecha y el muro como siempre, y SOSTENER el haz la come: cada segundo de calor le quita `CALOR_MECHA` s de más.
+const T_MECHA_TOQUE: float = 3.2
+const T_MECHA_TOQUE_PEQUENO: float = 4.4
+const CALOR_MECHA: float = 2.0
 const COGIBLE: String = "barril_pequeno"             ## la fila de CargarObjeto3D.COGIBLES
 
 const CORDON_LARGO: float = 0.22        ## u: lo que sobresale la mecha de la tapa (×escala en el pequeño)
@@ -63,6 +68,7 @@ var roto_ya: bool = false                ## = explotado (CargarObjeto3D lo pregu
 var en_brazos: bool = false              ## la jugadora lo lleva o va en el aire (CargarObjeto3D): sin casilla y sin colisión
 var _sin_celda: bool = false             ## su casilla ya no la bloquea él
 var _t: float = 0.0
+var _t_total: float = T_MECHA           ## s de la mecha que arde ahora (la suya, o la larga del toque)
 var _cuerpo: Node3D = null               ## el modelo (o el cilindro de las primitivas)
 var _modelo_ok: bool = false             ## true = dibujado con el modelo de Meshy
 var _mat: StandardMaterial3D = null
@@ -102,6 +108,7 @@ func escala_modelo() -> float:
 func _ready() -> void:
 	_configurar()
 	add_to_group(GRUPO_BARRILES)
+	add_to_group(HechizoVivo.GRUPO_TOCABLE)      # 21/12: el toque y el muro quieto también lo alcanzan
 	if pequeno:
 		add_to_group("cogible")
 		set_meta("cogible", COGIBLE)
@@ -207,7 +214,7 @@ func _poner_mecha() -> void:
 func mecha_restante() -> float:
 	if not encendido:
 		return 0.0 if explotado else 1.0
-	return clampf(_t / t_mecha, 0.0, 1.0)
+	return clampf(_t / _t_total, 0.0, 1.0)
 
 
 ## Acorta el cordón y baja la punta (chispas y luz) según lo que queda.
@@ -258,20 +265,42 @@ func _vigilar_fuego(delta: float) -> void:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if rune_data == null or explotado:
 		return
+	match reaccion_a(rune_data, hechizo):
+		"prende":
+			encender()
+		"mecha_larga":
+			encender(T_MECHA_TOQUE_PEQUENO if pequeno else T_MECHA_TOQUE)
+			PlayLog.event("variante_forma", {"objeto": "barril", "gesto": "toque", "efecto": "mecha_larga"})
+		"apaga":
+			apagar()
+
+
+## 21/12 (por la FORMA): el toque de fuego que lo prendería le deja la «mecha_larga».
+func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
+	var r: String = _reaccion_madera(rune_data, hechizo)
+	if r == "prende" and Lanzador3D.gesto_del_golpe(hechizo) == "toque" and Materia.via(Materia.de(hechizo if hechizo != null else rune_data)) == "fuego":
+		return "mecha_larga"
+	return r
+
+
+## Qué le haría este hechizo sin mirar su forma: «prende», «apaga» o «» (nada).
+func _reaccion_madera(rune_data: RuneData, hechizo: Hechizo = null) -> String:
+	if rune_data == null or explotado:
+		return ""
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
 	if Materia.calienta(m) or Materia.conduce(m):
-		encender()
-	elif encendido and Materia.riega(m):
-		apagar()
+		return "" if encendido else "prende"
+	return "apaga" if encendido and Materia.riega(m) else ""
+
+
+## 21/12 («el haz calienta»): sostener el haz de fuego sobre el barril encendido le come la mecha.
+func calentar(segundos: float, elemento: String) -> void:
+	if encendido and not explotado and elemento == "fuego":
+		_t -= segundos * CALOR_MECHA
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
-	if rune_data == null or explotado:
-		return false
-	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
-	if Materia.calienta(m) or Materia.conduce(m):
-		return not encendido
-	return encendido and Materia.riega(m)
+	return reaccion_a(rune_data, hechizo) != ""
 
 
 func carried_element() -> RuneData:
@@ -286,11 +315,13 @@ func punto_activacion() -> Vector3:
 	return to_global(Vector3(0.0, alto, 0.0))
 
 
-func encender() -> void:
+## `mecha` > 0: esos segundos en vez de los suyos (la mecha larga del toque).
+func encender(mecha: float = -1.0) -> void:
 	if encendido or explotado:
 		return
 	encendido = true
-	_t = t_mecha
+	_t_total = mecha if mecha > 0.0 else t_mecha
+	_t = _t_total
 	# 13/11 (inventario SFX): antes no sonaba. 6/12 revisión SFX N04: el crepitar (1,3 s) suena EN BUCLE mientras arde la mecha (el pequeño
 	# arde 2,4 s) y se corta al apagarse o al explotar; sigue al barril si lo llevan en brazos o vuela. Se pide una vez, al encender.
 	_parar_sonido_mecha()
@@ -419,7 +450,7 @@ func _process(delta: float) -> void:
 		_sonido_mecha.set("global_position", global_position)    # el crepitar viaja con el barril (en brazos o por el aire)
 	if aviso != null:
 		_colocar_aviso()
-		aviso.actualizar(1.0 - clampf(_t / t_mecha, 0.0, 1.0), delta)
+		aviso.actualizar(1.0 - clampf(_t / _t_total, 0.0, 1.0), delta)
 	if _t <= 0.0:
 		_explotar()
 

@@ -18,6 +18,9 @@ extends Area3D
 ##   · VIENTO  como antes: cae el panal, sin abejas (la manera limpia).
 ##   · FUEGO   como antes: arde el panal en el árbol, nube de veneno y nada de panal.
 ##
+## 21/12 (docs/PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md): la forma del FUEGO cuenta. El TOQUE no la quema, la AHÚMA: las abejas se calman y el panal cae entero, sin enjambre ni veneno
+## (la manera limpia para quien aún no tiene viento). La flecha, el haz y el muro la queman, como siempre.
+##
 ## Es un reactivo de hechizos como el resto (capa `Lanzador3D.CAPA_REACTIVO`, `on_spell_hit` / `spell_reacts` / `carried_element` / `nivel_altura`).
 
 signal panal_cae
@@ -89,6 +92,7 @@ func _ready() -> void:
 	collision_mask = 0
 	collision_layer = Lanzador3D.CAPA_REACTIVO
 	add_to_group("colmena")
+	add_to_group(HechizoVivo.GRUPO_TOCABLE)      # 21/12: el toque y el muro quieto también la alcanzan
 	var forma := CollisionShape3D.new()
 	var esfera := SphereShape3D.new()
 	esfera.radius = RADIO_HIT
@@ -188,14 +192,34 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 			if _arbol != null:
 				caer_panal("tierra", direccion)
 		"fuego":
-			arder(Lanzador3D.ultimo_impacto)
+			if Lanzador3D.gesto_del_golpe(hechizo) == "toque":
+				ahumar(direccion)
+			else:
+				arder(Lanzador3D.ultimo_impacto)
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
+	return reaccion_a(rune_data, hechizo) != ""
+
+
+## 21/12: qué le haría este hechizo, con el nombre que enseña la previsión. "" = nada.
+func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 	if rune_data == null or estado != "colgada":
-		return false
+		return ""
 	var e: String = Materia.via(Materia.de(hechizo if hechizo != null else rune_data))
-	return e == "viento" or e == "fuego" or (e == "tierra" and _arbol != null)
+	if e == "fuego":
+		return "ahuma" if Lanzador3D.gesto_del_golpe(hechizo) == "toque" else "arde"
+	return "activa" if e == "viento" or (e == "tierra" and _arbol != null) else ""
+
+
+## 21/12: el toque de fuego echa humo, las abejas se duermen y el panal cae entero (el botín del viento).
+func ahumar(direccion: Vector3 = Vector3.ZERO) -> void:
+	if estado != "colgada":
+		return
+	if is_inside_tree():
+		JarronCargado.nube_humo(get_tree(), global_position + Vector3(0.0, _alto * 0.5, _frente), 0.7, 0.9)
+	caer_panal("humo", direccion)
+	PlayLog.event("variante_forma", {"objeto": "colmena", "gesto": "toque", "efecto": "ahuma"})
 
 
 func carried_element() -> RuneData:

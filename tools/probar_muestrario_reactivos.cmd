@@ -13,6 +13,8 @@ set "TANDA="
 rem   probar_muestrario_reactivos.cmd revisar  abre la tanda «reactivos» en el laboratorio de conceptos (Aceptado / A cambiar / Rechazado; J = antes/despues)
 if /i "%~1"=="revisar" set "ESCENA=res://laboratorios/LabRevisionConceptos.tscn"
 if /i "%~1"=="revisar" set "TANDA=-- res://docs/conceptos/reactivos"
+rem   probar_muestrario_reactivos.cmd formas   las variantes por FORMA del hechizo: toque, flecha y haz sostenido (21/12/2026)
+if /i "%~1"=="formas" set "TANDA=-- formas"
 set "GODOT=%GODOT_EXE%"
 if not exist "%GODOT%" set "GODOT="
 if not defined GODOT if exist "%~dp0godot_local.txt" set /p "GODOT="<"%~dp0godot_local.txt"
