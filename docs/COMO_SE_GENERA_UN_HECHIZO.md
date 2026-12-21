@@ -149,7 +149,7 @@ Lo que pasa **después** de que el hechizo toque algo. Dos mundos distintos: lo 
 
 `mundo/estados_suelo_3d.gd` (`EstadosSuelo3D`, datos puros). Cada casilla puede tener **varios estados a la vez** (mojada y electrificada, por ejemplo): mojada, helada, quemada, electrificada, vapor, escombro, segada… Cada uno guarda además **su intensidad** (0 a 1) y **su caducidad** en segundos.
 
-Lo importante es **cómo se decide el paso de un estado a otro**: con una **tabla** (`TRANSICIONES`), no con `if` encadenados. Cada fila dice «con esta acción, si la casilla está así, quita esto y pon esto». Por ejemplo: dos aguas hielan; el agua sobre quemada deja mojada y vapor; el calor sobre helada deja charco y vapor; el magma sobre mojada deja escombro y vapor, que es la costra. Hay otra tabla, `AL_CADUCAR`, para lo que queda cuando un estado se acaba: una helada que caduca deja la casilla mojada.
+Lo importante es **cómo se decide el paso de un estado a otro**: con una **tabla** (`TRANSICIONES`), no con `if` encadenados. Cada fila dice «con esta acción, si la casilla está así, quita esto y pon esto». Por ejemplo: el frío sobre mojada la hiela; el agua sobre quemada deja mojada y vapor; el calor sobre helada deja charco y vapor; el magma sobre mojada deja escombro y vapor, que es la costra. Hay otra tabla, `AL_CADUCAR`, para lo que queda cuando un estado se acaba: una helada que caduca deja la casilla mojada.
 
 Quien dibuja (la hierba, el suelo, el agua, los VFX) **no guarda su copia**: pregunta aquí o escucha `Mundo3D.casilla_cambio`. Hay una imagen de estado, un píxel por casilla, que leen todos.
 

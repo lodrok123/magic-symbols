@@ -681,7 +681,7 @@ func _sala_5() -> void:
 	colocar_jugador(Vector2i(4, 14))
 	jugador.set("vida", 100.0)
 	await avanzar_s(0.5)
-	# --- FUEGO (antes que el agua: un agua a menos de 2 casillas de la hierba la deja «mojada» 8 s de reloj de pared y no prende) ---
+	# --- FUEGO (antes que el agua: un agua a menos de 2 casillas de la hierba la deja «mojada» 8 s de juego y no prende) ---
 	var f: Vector2i = LabPlaytestEoW3D.SALA5_FUEGO
 	var salio_f: bool = await _disparo_a("fuego", f)
 	var t_q: float = 0.0

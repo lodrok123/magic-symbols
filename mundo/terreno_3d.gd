@@ -32,14 +32,14 @@ static var estados: EstadosSuelo3D = EstadosSuelo3D.new()
 
 
 ## ¿Tiene la casilla el ESTADO «helada»? Es el dato que leen las reglas de puzle y la imagen del suelo. Vale tanto para el hielo sobre agua
-## (que se pisa) como para la escarcha del suelo (dos aguas, un hielo sobre tierra). Para saber si hay hielo en el que PISAR, resbalar o
+## (que se pisa) como para la escarcha del suelo (un hielo sobre tierra; desde el 21/12 dos aguas ya no hielan). Para saber si hay hielo en el que PISAR, resbalar o
 ## que cubra el agua, preguntar a `hielo_fisico`.
 static func helada(c: Vector2i) -> bool:
 	return estados.tiene(c, EstadosSuelo3D.HELADA)
 
 
 ## ¿Hay hielo de verdad en la casilla (agua helada que se pisa)? Es `helada` MENOS la escarcha del suelo, que no cambia cómo se anda ni a qué
-## altura se pisa (21/10: sin esta distinción, helar suelo con dos aguas lo habría hundido hasta la altura del agua y lo habría vuelto
+## altura se pisa (21/10: sin esta distinción, helar el suelo lo habría hundido hasta la altura del agua y lo habría vuelto
 ## «no agua» para el rayo). Todo lo físico (pisable, y_pies, sobre_hielo, cubre_hielo, es_agua, cabe) pregunta aquí.
 static func hielo_fisico(c: Vector2i) -> bool:
 	return estados.tiene(c, EstadosSuelo3D.HELADA) and not estados.es_escarcha(c)

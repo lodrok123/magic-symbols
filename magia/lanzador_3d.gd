@@ -32,7 +32,7 @@ extends Grimorio
 ##
 ## DÓNDE ESTÁ EL SUELO: no es un Area3D. Cada hechizo marca el suelo llamando a Vfx3D.lanzar(elemento, origen, destino)
 ## UNA vez por casilla; el impacto del Vfx3D llega a PruebaTest2._al_impactar (ESTADOS_SUELO.md). Por eso aquí NO se
-## llama nunca a _al_impactar a mano: un agua dos veces sobre la misma casilla la helaría.
+## llama nunca a _al_impactar a mano: un impacto repetido aplicaría dos veces su transición de estado.
 
 ## --- Capas de física del Test 3 ---
 const CAPA_REACTIVO: int = 1 << 8    ## capa 9: lo que implementa on_spell_hit

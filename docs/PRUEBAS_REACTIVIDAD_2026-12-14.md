@@ -86,7 +86,7 @@ Godot 4.7.2, sin interfaz, 30 fps fijos, límite de 5400 fotogramas y APPDATA ai
 |---|---:|---:|---|
 | [Contacto de fuego](../output/auditoria_zelda_avanzada/prueba_contacto_fuego.log) | 21 | 0 | Contacto frente a proximidad, papel mojable, receptor seco y controles |
 | [Partida entera](../output/auditoria_zelda_avanzada/prueba_partida_entera.log) | 24 | 0 | Tiempo restante del suelo, escarcha, exclusión del hielo de agua y lectura anterior |
-| [IA y obstáculos](../output/auditoria_zelda_avanzada/prueba_ia_fuego_obstaculos.log) | 27 | 1 | La entidad evita el fuego. El plazo de llegada en el claro abierto falla |
+| [IA y obstáculos](../output/auditoria_zelda_avanzada/prueba_ia_fuego_obstaculos.log) | 27 | 1 | La entidad evita el fuego. El plazo de llegada en el claro abierto falla. **14/12:** plazo de 60 s andando, decidido con Pablo; pasa 29/0 y llega a los 40,9 s |
 | [Conjuntos mecánicos](../output/auditoria_zelda_avanzada/prueba_conjuntos_mecanicos.log) | 49 | 0 | Equilibrio, topes, agua en tránsito, montaje y rearme |
 | [Laboratorio agua y vapor](../output/auditoria_zelda_avanzada/prueba_agua_vapor_completo.log) | 25 | 0 | Balance experimental, versiones de textura, partículas y superficie |
 | **Serie avanzada** | **146** | **1** | Cinco escenarios nuevos. Sin contar los de la primera serie |
@@ -111,6 +111,8 @@ Godot 4.7.2, sin interfaz, 30 fps fijos, límite de 5400 fotogramas y APPDATA ai
 |---|---:|---:|---:|
 | [Botín](../output/auditoria_zelda_avanzada/prueba_botin.log) | 81 | 0 | 0 |
 | [Síntesis](../output/auditoria_zelda_avanzada/prueba_sintesis.log) | 120 | 7 | 1 |
+
+> **14/12:** contrato acordado con Pablo (mochila 12, +4 y máximo 24; la capucha oculta el pelo que la pueda atravesar). Con las expectativas ajustadas, la prueba pasa 130/0.
 
 La prueba de botín confirma el caso unitario de seda, las alternativas del seto quemado y que la telaraña quemada no concede carbón. Incluye una consulta deliberada de tabla inexistente. No cubre la transferencia de dos productos de una sola pieza con aceptación parcial seguida de recarga.
 
