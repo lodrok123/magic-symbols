@@ -178,6 +178,12 @@ func _ready() -> void:
 	cartel.visible = comparar
 	listo = true
 	poner(6)
+	# El laboratorio conserva sus comparaciones P1–P5. La partida usa el acabado completo.
+	if not comparar and OS.get_environment("MS_BOSQUE_V9") != "0":
+		var acabado := preload("res://presentacion/acabado_bosque/pintado/bosque.gd").new()
+		acabado.name = "BosqueV9"
+		add_child(acabado)
+		acabado.iniciar(lugar, self)
 
 func _guardar(mat: ShaderMaterial, codigo: String) -> void:
 	var sh := Shader.new()
