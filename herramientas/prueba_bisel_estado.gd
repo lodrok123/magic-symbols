@@ -188,14 +188,13 @@ func _estado_igual() -> void:
 	var hierba: Vector2i = LabPlaytestEoW3D.SALA5_FUEGO
 	lanzador.marcar_celda("agua", suelo)
 	lanzador.marcar_celda("hielo", Vector2i(2, 14))
-	lanzador.marcar_celda("agua", Vector2i(3, 13))
-	lanzador.marcar_celda("agua", Vector2i(3, 13))
+	lanzador.marcar_celda("hielo", Vector2i(3, 13))      # 21/12/2026: dos aguas ya no hielan; el hielo de verdad hiela
 	lanzador.marcar_celda("fuego", hierba)
 	await avanzar_s(8.0)
 	var est: Image = Terreno3D.estados.imagen()
 	var e: EstadosSuelo3D = Terreno3D.estados
 	_ok("5.1 mojada en el suelo del agua: el estado Y su píxel G", e.tiene(suelo, "mojada") and est.get_pixelv(suelo).g >= 0.5)
-	_ok("5.2 helada (hielo, y dos aguas) en el estado Y su píxel B", e.tiene(Vector2i(2, 14), "helada") and e.tiene(Vector2i(3, 13), "helada") and est.get_pixelv(Vector2i(2, 14)).b >= 0.5 and est.get_pixelv(Vector2i(3, 13)).b >= 0.5)
+	_ok("5.2 helada (hielo) en el estado Y su píxel B", e.tiene(Vector2i(2, 14), "helada") and e.tiene(Vector2i(3, 13), "helada") and est.get_pixelv(Vector2i(2, 14)).b >= 0.5 and est.get_pixelv(Vector2i(3, 13)).b >= 0.5)
 	_ok("5.3 quemada: la hierba que arde acaba en el estado Y en su píxel R", e.tiene(hierba, "quemada") and est.get_pixelv(hierba).r >= 0.5, str(est.get_pixelv(hierba)))
 	# El avance del círculo quemado (visual) no es un hecho: sube la imagen sin tocar `tiene`.
 	var cv := Vector2i(7, 7)

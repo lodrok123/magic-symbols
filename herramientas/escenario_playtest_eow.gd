@@ -11,7 +11,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   · 3  sala 3 · escudo (A5): disparo de frente bloqueado, por la espalda y de lado pasa, el fuego lo prende y consume y después el de frente llega.
 ##   · 4  sala 4 · caminos (D2): sin helar no hay ruta; con una casilla helada la ruta rodea la pared, sube la terraza de 1 nivel (la de 2 no) y cruza el hielo; tecla X; tierra de 1 nivel no
 ##        es muro, de 2 niveles sí (la ruta cambia sola); el goblin de verdad recorre cada ruta. El olfato del lab (SALA4_OLFATO) y el hielo/tierra son lo que se mide aparte.
-##   · 5  sala 5 · suelo y condiciones (B1+C2): puerta A (3 mojadas Y brasero apagado), B (O y NO con hielo/fuego), C y D (plantilla `$`), dos aguas hielan; el agua/hielo/fuego de verdad escriben mojada/helada/quemada SIN ayuda del lab (el puente de estados se retiró el 21/10).
+##   · 5  sala 5 · suelo y condiciones (B1+C2): puerta A (3 mojadas Y brasero apagado), B (O y NO con hielo/fuego), C y D (plantilla `$`), dos aguas ya NO hielan (21/12/2026: la casilla sigue mojada); el agua/hielo/fuego de verdad escriben mojada/helada/quemada SIN ayuda del lab (el puente de estados se retiró el 21/10).
 ##   · 6  sala 6 · sala cerrada (C3+C1): entrar la cierra, tres goblins (uno hundido con viento) la abren y aparece el cofre, E lo abre, M guarda, el lab se RECARGA como con R (partida nueva)
 ##        y F devuelve el cofre abierto y la sala sin cerrarse.
 ##   · 7  sala 7 · final integrado: vía limpia (escudo: bloqueado/prendido/consumido; arquero con flecha ardiendo; setos; hundido; el cofre aparece) y vía «quemando la hierba» (el cofre NO aparece).
@@ -739,9 +739,9 @@ func _sala_5() -> void:
 		var r: bool = z.cumple_expr(expr_a)
 		br.apagar_llama()
 		return not r).call())
-	# Dos aguas hielan: la segunda deja la casilla helada y YA NO mojada.
+	# 21/12/2026 (Pablo): dos aguas ya NO hielan; la segunda deja la casilla mojada (en la demo no hay hielo con agua).
 	await _disparo_a("agua", dos)
-	_ok("5.10 un segundo agua sobre una casilla mojada la HIELA y deja de estar mojada (B1: dos aguas hielan)", _estado(dos, "helada") and not _estado(dos, "mojada") and not z.cumple_expr(expr_a), "helada %s mojada %s" % [str(_estado(dos, "helada")), str(_estado(dos, "mojada"))])
+	_ok("5.10 un segundo agua sobre una casilla mojada NO la hiela: sigue mojada y la puerta A sigue cumpliéndose", _estado(dos, "mojada") and not _estado(dos, "helada") and z.cumple_expr(expr_a), "helada %s mojada %s" % [str(_estado(dos, "helada")), str(_estado(dos, "mojada"))])
 	# --- PUERTA B: O y NO ---
 	var expr_b: Array = z.puzle("s5_abre_b")["si_expr"]
 	var h: Vector2i = LabPlaytestEoW3D.SALA5_HIELO

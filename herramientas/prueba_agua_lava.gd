@@ -222,7 +222,8 @@ func _suelo() -> void:
 	e.aplicar(s, "agua")
 	_ok("2.1 agua sobre seco = mojada", e.tiene(s, "mojada") and not e.tiene(s, "helada"))
 	e.aplicar(s, "agua")
-	_ok("2.2 dos aguas hielan", e.tiene(s, "helada") and not e.tiene(s, "mojada"))
+	_ok("2.2 dos aguas NO hielan (21/12/2026): sigue mojada", e.tiene(s, "mojada") and not e.tiene(s, "helada"))
+	e.aplicar(s, "frio")
 	r = e.aplicar(s, "agua")
 	_ok("2.3 agua sobre helada: nada", not bool(r["cambio"]) and e.tiene(s, "helada"))
 	var q := Vector2i(15, 14)
@@ -242,7 +243,7 @@ func _suelo() -> void:
 	e.aplicar(m, "agua")
 	_ok("2.6 pegajosa y mojada + agua: se lava y sigue mojada", e.tiene(m, "mojada") and not e.tiene(m, "pegajosa") and not e.tiene(m, "helada"))
 	e.aplicar(m, "agua")
-	_ok("2.7 ... y la agua siguiente ya hiela, como siempre", e.tiene(m, "helada") and not e.tiene(m, "mojada"))
+	_ok("2.7 ... y la agua siguiente ya NO hiela (21/12/2026): sigue mojada", e.tiene(m, "mojada") and not e.tiene(m, "helada"))
 	# El rótulo y el resto de filas con «sin pegajosa» no cambian.
 	_ok("2.8 sin baba, la fila de agua sobre seco es la de siempre", String(e.fila_para(Vector2i(2, 2), "agua").get("rotulo", "")) == "")
 
