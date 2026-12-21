@@ -9,7 +9,7 @@ var kit := ""
 var anterior := Vector3.ZERO
 var fotos := false
 var numero := 0
-var ruta := [[9,50,"Entrada"],[9,48],[10,48],[10,46,"Desvío al este"],[13,46],[13,44,"Cruce de la vagoneta"],[10,44],[10,43,"Vía","vag"],[10,44],[13,44],[13,41,"Giro hacia la galería"],[18,41,"Primer umbral"],[20,41,"Entrada a la galería"],[22,41],[22,40],[25,40],[25,38,"Galería"],[27,38],[27,37],[30,37,"Camino hacia el relé"],[30,32],[31,32,"Relé","rele"],[38,32,"Fin de la fila"],[38,30,"Segundo umbral"],[40,30],[43,30],[43,29],[44,29,"Giro hacia el norte"],[44,27],[45,27,"Dos braseros","izq"],[47,27,"Segunda posición","der"],[48,27],[48,25,"Tercer umbral"],[50,25],[51,25],[51,22,"Cruce del cristal"],[55,22,"Entrada al cristal"],[55,19],[53,19,"Cristal dormido","gema"],[55,19],[55,22],[59,22,"Corredor lateral"],[59,16,"Cuarto umbral"],[61,16,"Sala del tesoro"],[61,13],[61,10],[64,10,"Galería superior"],[64,9],[67,9],[67,8,"Paso final"],[70,8],[73,8,"Boca de salida"],[74,8],[74,6],[76,6,"Hacia el bosque"],[76,7,"Última losa"],[76,8]]
+var ruta := [[9,50,"Entrada"],[9,48],[10,48],[10,46,"Desvío al este"],[13,46],[13,44,"Cruce de la vagoneta"],[10,44],[10,43,"Vía","vag"],[10,44],[13,44],[13,41,"Giro hacia la galería"],[18,41,"Primer umbral"],[20,41,"Entrada a la galería"],[22,41],[22,40],[25,40],[25,38,"Galería"],[27,38],[27,37],[30,37,"Camino hacia la sala vacía"],[30,32],[38,32],[38,30,"Segundo umbral"],[40,30],[43,30],[43,29],[44,29,"Giro hacia el norte"],[44,27],[45,27,"Dos braseros","izq"],[47,27,"Segunda posición","der"],[48,27],[48,25,"Tercer umbral"],[50,25],[51,25],[51,22],[55,22],[59,22,"Corredor lateral"],[59,16,"Cuarto umbral"],[61,16,"Sala del tesoro"],[61,13],[61,10],[64,10,"Galería superior"],[64,9],[67,9],[67,8,"Paso final"],[70,8],[73,8,"Boca de salida"],[74,8],[74,6],[76,6,"Hacia el bosque"],[76,7,"Última losa"],[76,8]]
 func _equipo() -> String:
 	return str(Repertoire.active_elements())+str(Repertoire.active_sigils())
 func _salida(destino:String) -> void:
@@ -50,7 +50,7 @@ func _escenario() -> void:
 	anterior=jugador.position
 	process_frame.connect(_registro)
 	pz.nodo("a_salida_2").usada.connect(_salida)
-	for i in 4:
+	for i in [0,2]:      # 21/12: los pasos 1 y 3 ya no tienen puerta
 		_ok("Cierre inicial "+str(i),Terreno3D.bloqueada(lab.PUERTAS[i]))
 	for punto in ruta:
 		var meta:=Vector2i(punto[0],punto[1])
@@ -143,8 +143,8 @@ func andar(c:Vector2i) -> bool:
 	return false
 
 func resolver(id:String) -> bool:
-	var n:=["vag","rele","izq","der","gema"].find(id)
-	var puerta:Vector2i=lab.PUERTAS[[0,1,2,2,3][n]]
+	var n:=["vag","izq","der"].find(id)
+	var puerta:Vector2i=lab.PUERTAS[[0,2,2][n]]
 	var ok:=Terreno3D.bloqueada(puerta)
 	if id=="vag":
 		_tecla(KEY_W,true)
@@ -156,7 +156,7 @@ func resolver(id:String) -> bool:
 		await avanzar(27)
 		ok=ok and pz.nodo("cats2_placa").activo
 	else:
-		var c:Vector2i=[Vector2i.ZERO,Vector2i(31,30),Vector2i(45,25),Vector2i(47,25),Vector2i(53,17)][n]
+		var c:Vector2i=[Vector2i.ZERO,Vector2i(45,25),Vector2i(47,25)][n]
 		lanzador.select_page(0)
 		lanzador.clear_sequence()
 		lanzador.place_element("fuego")
@@ -174,8 +174,6 @@ func resolver(id:String) -> bool:
 				break
 		if id=="izq":
 			ok=ok and pz.nodo("cats9_luz_b").is_lit and not pz.nodo("cats9_luz_a").is_lit
-		if id=="gema":
-			ok=ok and pz.nodo("cats12_receptor").activo
 		await avanzar(9)
 	ok=ok and Terreno3D.bloqueada(puerta)==(id=="izq")
 	_ok("Mecanismo "+id,ok,str(puerta))

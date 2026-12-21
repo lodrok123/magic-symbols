@@ -1,0 +1,66 @@
+{
+ "fecha": "2026-12-21",
+ "autor": "Claude",
+ "titulo": "Criba del 21/12: siete rediseños con varias soluciones",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Cada puzle tiene tres soluciones con hechizos o ideas distintas, y las piezas se comportan como en el mundo real. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. Nada montado ni medido todavía.",
+ "puzles": {
+  "vagoneta_lena": {
+   "existe": "Vagoneta que se empuja y toma curvas (vagoneta_pista, aceptada), setos que arden, brasero encendido, fuego que calienta con el haz.",
+   "falta": "La carga de leña (arde y contagia) y la barricada con aguante. Las dos sirven para más salas.",
+   "riesgo": "La solución B es gratis. Si se descubre sin querer, el puzle se pasa sin entenderlo: el brasero tiene que verse antes de empujar.",
+   "mejora": "Que la leña encendida ilumine la sala mientras rueda: la recompensa es verla pasar.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "estacas_madera": {
+   "existe": "Setos que arden, rocas que se empujan, pinchos con daño. El comportamiento de quemarse es el del seto.",
+   "falta": "El modelo de estaca y que la roca la parta.",
+   "riesgo": "Si el fuego salta de una estaca a otra, una sola flecha quema todo y la forma deja de importar. Tienen que estar separadas y no contagiarse.",
+   "mejora": "Que las quemadas dejen un tocón negro: se lee qué forma tuvo tu hechizo.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "saco_y_roca": {
+   "existe": "Pesos colgantes: cesta, cubo, balanza y contrapeso, con rocas y agua (peso_colgante_3d.gd). La cuerda ya se quema.",
+   "falta": "El saco de arena y que la balanza reste su peso al vaciarse.",
+   "riesgo": "La roca no puede quedarse encajada contra una pared: dejar una casilla libre alrededor, para no repetir el atasco de rocas_dos_placas.",
+   "mejora": "Que la arena caiga en chorro y la balanza suba despacio, no de golpe.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "arbol_raices": {
+   "existe": "El tronco que cae y se queda de puente (tronco_puente_3d.gd) y raíces que arden. El jabalí ya choca y se aturde.",
+   "falta": "Hoy el tronco cae con un fuego en su base. Hay que atarlo a las dos raíces y avisarle del choque del jabalí.",
+   "riesgo": "Que caiga siempre hacia el arroyo: la inclinación tiene que verse desde la cámara del juego.",
+   "mejora": "Al quemar la primera raíz, el árbol cruje y se vence un poco: dice que falta la otra.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "dragon_losa": {
+   "existe": "El chorro ya quema cuerdas y setos y ya se tapa con una roca (roca_tapa_chorro). La cuerda que suelta algo al romperse también.",
+   "falta": "La losa sobre la boca del dragón.",
+   "riesgo": "La cuerda tiene que verse entera, del poste a la losa, a lo largo del pasillo. Si no, la solución B parece casualidad.",
+   "mejora": "Una marca de hollín en la roca, del lado del dragón: dice que el fuego llega hasta ahí.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "globo_cabana": {
+   "existe": "Cuerda con polea que levanta rejas, cuerdas que se queman, brasero y hogar, calor que se acumula con el haz.",
+   "falta": "La pieza globo entera (modelo, subida, bajada); el saco es el mismo del puzle 3. Se parece a «El sequeiro de las castañas» de la tanda del Bosque 03: montar uno de los dos.",
+   "riesgo": "«¿Por qué no arde la lona?» Se resuelve con lona oscura encerada y el hogar de piedra debajo: el blanco es el hogar. Falta medir que el suelo de fuego dure lo bastante.",
+   "mejora": "Ver el globo hincharse con luz por dentro. Sin lastre puede quedarse arriba: al volver, dice que pasaste.",
+   "coste": "grande",
+   "recomendacion": "aceptar"
+  },
+  "torre_llena": {
+   "existe": "Pozo con plataforma que flota, compuerta atada (gm_molino), cuencas con volumen, tierra que hace subir el agua (tierra_sube_agua, aceptada).",
+   "falta": "Que una roca normal también desplace el agua. Hoy está hecho para la piedra de tierra.",
+   "riesgo": "Si el pozo rebosa con la cisterna y las rocas a la vez, que no se quede sin salida: un rebosadero a la altura de la cornisa.",
+   "mejora": "Marcas de humedad en la pared del pozo: dicen hasta dónde llegó el agua antes.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  }
+ }
+}

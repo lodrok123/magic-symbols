@@ -30,7 +30,7 @@ func _escenario() -> void:
 	_ok("Sin colisiones añadidas",lab.decor.find_children("*","CollisionObject3D",true,false).is_empty())
 	pz = maqueta.get_node("Puzles")
 	print("KIT ",Repertoire.active_elements(),Repertoire.active_sigils())
-	for c in lab.PUERTAS:
+	for c in [lab.PUERTAS[0],lab.PUERTAS[2]]:
 		_ok("Cerrada "+str(c),Terreno3D.bloqueada(c))
 	_ok("C inicial",lab.modo==1)
 	await sitio(10,43)
@@ -44,10 +44,6 @@ func _escenario() -> void:
 		_tecla(KEY_W,false)
 		await avanzar(24)
 	await paso(1)
-	await sitio(31,32)
-	await tiro("fuego",Vector2i(31,30))
-	await avance(2,201)
-	await paso(2)
 	await sitio(45,27)
 	await tiro("fuego",Vector2i(45,25))
 	await avance(3,81)
@@ -55,10 +51,6 @@ func _escenario() -> void:
 	await tiro("fuego",Vector2i(47,25))
 	await avance(3,78)
 	await paso(3)
-	await sitio(53,19)
-	await tiro("fuego",Vector2i(53,17))
-	await avance(4,148)
-	await paso(4)
 
 var pz
 func sitio(x:int,z:int) -> void:
@@ -81,10 +73,10 @@ func tiro(elemento:String,destino:Vector2i) -> void:
 
 func estado() -> String:
 	var s:=str(pz.nodo("cats2_vag").celda)+" "
-	for id in ["cats5_a","cats5_b","cats5_c","cats5_d","cats9_luz_a","cats9_luz_b"]:
+	for id in ["cats9_luz_a","cats9_luz_b"]:
 		s += "F" if pz.nodo(id).is_lit else "."
-	for i in 4:
-		s+="+" if pz.nodo("puerta_"+str(i+1)).abierta else "-"
+	for i in [1,3]:
+		s+="+" if pz.nodo("puerta_"+str(i)).abierta else "-"
 	return s
 func avance(n:int,k:int) -> void:
 	var ultimo:=""

@@ -67,7 +67,6 @@ var guia:ImageTexture
 var tramo := -1
 # Ramales visuales: quedan fuera de la generación de muros del eje.
 const VIA := [Vector2i(12,44),Vector2i(11,44),Vector2i(10,44),Vector2i(10,43),Vector2i(10,42)]
-const VETA := [Vector2i(55,21),Vector2i(55,20),Vector2i(55,19),Vector2i(54,19),Vector2i(53,19)]
 var guias := []
 var eje := {}
 var anclas := []
@@ -100,7 +99,7 @@ func _ready() -> void:
 	for z in 55:
 		for x in 83:
 			var c := Vector2i(x,z)
-			var v := 1. if eje.has(c) else (.84 if c in VIA or c in VETA else 0.)
+			var v := 1. if eje.has(c) else (.84 if c in VIA else 0.)
 			if mapa[z][x]!="#":
 				img.set_pixel(x,z,Color(v,1.,0.))
 	guia = ImageTexture.create_from_image(img)
@@ -332,16 +331,16 @@ func _construir() -> void:
 	var piso := RELIEVE.new()
 	decor.add_child(piso)
 	var trazado := eje.duplicate()
-	for c in VIA+VETA:
+	for c in VIA:
 		assert(mapa[c.y][c.x]==".")
 		trazado[c]=true
 	piso.calzada(trazado)
-	# El ámbar de la vía y el azul del cristal ceden protagonismo al abrir la puerta.
-	for f in [[12,44,0,2.4],[10,43,0,1.7],[55,21,3,2.9],[55,19,3,2.2],[53,19,3,1.31]]:
+	# El ámbar de la vía cede protagonismo al abrir la puerta. (21/12: el azul del cristal se fue con su puzle.)
+	for f in [[12,44,0,2.4],[10,43,0,1.7]]:
 		var luz := OmniLight3D.new()
 		decor.add_child(luz)
 		luz.position=Terreno3D.centro_de(Vector2i(f[0],f[1]),Terreno3D.alto_suelo+1.86)
-		luz.light_color=Color("ffb559" if f[2]==0 else "76d8ff")
+		luz.light_color=Color("ffb559")
 		luz.light_energy=f[3]
 		luz.light_specular=.05
 		luz.omni_range=4.52
@@ -360,7 +359,7 @@ func _construir() -> void:
 		# La hoja conserva su animación y su colisión. El arco entero ocultaría
 		# la hoja desde arriba, por eso en C sólo quedan los arranques de piedra.
 		var puerta = get_parent().get_node("Puzles").nodo("puerta_"+str(PUERTAS.find(c)+1))
-		var dintel = puerta.get_node_or_null("marco")
+		var dintel = puerta.get_node_or_null("marco") if puerta!=null else null      # 21/12: en (39,30) y (60,16) ya no hay hoja, solo el paso
 		if dintel!=null:
 			cambio(dintel,"visible",false)
 		var luz := OmniLight3D.new()
@@ -415,13 +414,10 @@ func _process(_dt:float) -> void:
 		var cam:Camera3D = lugar._camara
 		var centro := pj
 		if modo==1:
-			# Al acercarse, el encuadre incluye el destino de la vía o la fila completa.
+			# Al acercarse, el encuadre incluye el destino de la vía.
 			var cel := Vector2(pj.x,pj.z)/Terreno3D.casilla-Vector2(.5,.5)
 			var via := (1.-smoothstep(.62,2.1,absf(cel.x-10.)))*(1.-smoothstep(2.15,3.55,absf(cel.y-41.)))
-			var fila := (1.-smoothstep(3.12,4.7,absf(cel.x-34.)))*(1.-smoothstep(1.12,2.32,absf(cel.y-31.)))
 			centro.z -= clampf(cel.y-41.,-.6,1.94)*via*Terreno3D.casilla
-			centro.x -= clampf(cel.x-34.,-2.36,2.36)*fila*Terreno3D.casilla
-			centro.z -= clampf(cel.y-31.,-.58,.85)*fila*Terreno3D.casilla
 		# 19/12: durante la presentación de un jefe (guion) o con el jefe en pantalla, manda el encuadre de la cámara (lab_camara_perspectiva_3d `_jefe_en_encuadre`).
 		var dist_cam:float = lugar.cp_dist
 		if maxf(float(lugar.get("_k_guion")), float(lugar.get("_k_tambien"))) > 0.:

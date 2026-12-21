@@ -1,0 +1,81 @@
+{
+ "puzzles": [
+  {
+   "id": "vagoneta_lena",
+   "titulo": "1 · La vagoneta de leña",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Sustituye a `rele_braseros` (se resuelve solo en 4,9 s) o al botón de magia de la vagoneta de la cueva.",
+   "objetivo": "Que la jugadora vea que el fuego puede viajar encima de algo.",
+   "antes": "Una sala con una vía en curva. Al fondo, la salida tapada con troncos; un brasero encendido pegado a la vía.",
+   "solucion": "Prender la vagoneta y empujarla, hacerla pasar junto al brasero, o quemar los troncos con el haz sostenido.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: vagoneta con carga que arde y prende lo que toca; una barricada que solo cae con fuego sostenido."
+  },
+  {
+   "id": "estacas_madera",
+   "titulo": "2 · Las estacas de madera",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Sustituye a los pinchos que se apagan al encender un brasero (t3_pinchos, tr_pinchos_fila, tr_pinchos_paso y los cb_ y cd_).",
+   "objetivo": "Que la forma del hechizo cambie el hueco que se abre: a lo largo, a lo ancho o a golpes.",
+   "antes": "Un pasillo de dos casillas de ancho y tres de fondo lleno de estacas de madera.",
+   "solucion": "Haz a lo largo, muro a lo ancho, o la roca por delante.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza estaca, que arde, se parte con una roca y hace daño al tocarla."
+  },
+  {
+   "id": "saco_y_roca",
+   "titulo": "3 · Los sacos y la cesta",
+   "nivel": "Bosque 02",
+   "sala": 0,
+   "receta": "Sustituye a `peso_y_brasero` (la reja deja pasar el fuego y la roca sobra) y a `rocas_dos_placas` (se atasca si empiezas por la roca pequeña).",
+   "objetivo": "Pensar en la balanza y no en la lista de pasos.",
+   "antes": "Un claro con una viga: a un lado dos sacos de arena, al otro una cesta atada a la reja. Dos rocas sueltas.",
+   "solucion": "Dos jugadas cualesquiera entre quemar sacos y echar rocas.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el saco que se vacía al arder, como contrapeso de la balanza que ya existe."
+  },
+  {
+   "id": "arbol_raices",
+   "titulo": "4 · El árbol que sujetan las raíces",
+   "nivel": "Bosque 02",
+   "sala": 0,
+   "receta": "Sustituye a `puente_aliviadero` (Bosque 02 y 03) y a `puente_cuerda`: «parece que surgirá un puente de la nada».",
+   "objetivo": "Cruzar un arroyo con algo que ya estaba ahí.",
+   "antes": "Arroyo de dos casillas. En esta orilla, un árbol seco inclinado sobre el agua y sujeto por dos raíces.",
+   "solucion": "Soltar las dos raíces de una en una, de una vez con el haz, o dejar que el jabalí embista el árbol.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: las dos raíces como sujeción del tronco y que el jabalí lo tumbe."
+  },
+  {
+   "id": "dragon_losa",
+   "titulo": "5 · El dragón y la losa colgada",
+   "nivel": "Bosque 03",
+   "sala": 0,
+   "receta": "Sustituye a `dragon_brasero`, donde encender un brasero apaga un dragón.",
+   "objetivo": "Usar el peligro como herramienta.",
+   "antes": "Una cabeza de dragón de piedra echa fuego por un pasillo que hay que cruzar. En la línea del chorro, una roca y, detrás, un poste.",
+   "solucion": "Tapar el chorro con la roca, quitarla para que él mismo queme la cuerda, o quemar la cuerda a la sombra de la roca.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la losa colgada que cae y tapa la boca."
+  },
+  {
+   "id": "globo_cabana",
+   "titulo": "6 · El globo del guardabosques",
+   "nivel": "Bosque 03",
+   "sala": 0,
+   "receta": "Objeto nuevo. Ocupa el sitio de `cofre_balsa` en el Bosque 03, que allí solo se resuelve quemando un tapón de hielo.",
+   "objetivo": "Un solo objeto que responde distinto a cada glifo: golpe, calor seguido o fuego que se queda.",
+   "antes": "Patio de la cabaña. Un globo de lona encerada sobre un hogar bajo, con dos sacos de arena; una cuerda va del globo a la reja.",
+   "solucion": "Calentar con el haz y correr, dejar suelo de fuego en el hogar, o quitarle el lastre y darle un solo golpe de calor.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el globo, que sube según el calor y el lastre, baja despacio y tira de la reja."
+  },
+  {
+   "id": "torre_llena",
+   "titulo": "7 · La torre que se llena como quieras",
+   "nivel": "Gondemunde",
+   "sala": 0,
+   "receta": "Mejora `gm_ascensor_flotador`, que hoy se resuelve con un toque de agua al embudo.",
+   "objetivo": "Llegar arriba con agua propia, con la del sitio o con piedras.",
+   "antes": "Base de la torre: pozo con plataforma de tablas, cisterna encima cerrada por una compuerta atada, dos rocas.",
+   "solucion": "Haz de agua, quemar la soga de la cisterna, o rocas al pozo y un poco de agua.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: subir la marca de llenado para que un toque no baste y añadir la cisterna y las rocas."
+  }
+ ]
+}

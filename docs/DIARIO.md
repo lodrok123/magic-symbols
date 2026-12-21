@@ -18235,3 +18235,17 @@ Pablo (chat, 20/12): «Ejecuta todo lo urgente revisa que las pasadas de rendimi
   - **Calentador, intro del Xigantón, dormir enemigos y haz de gas:** no tocan lo que se ve.
   - **Sonda temporal:** deja diferencias de 1/255 en una casilla dentro de la sonda (invisibles).
 - **Tablero:** la ruta solo con fuego está en «Para probar»; la pregunta del raido, en «Decide Pablo».
+
+## 21/12/2026 · Criterio para aceptar o descartar puzles (Pablo) y criba del catálogo (Claude)
+
+- **Decisión de Pablo (chat).** Un puzle se acepta si tiene varias soluciones, si pide diseñar el hechizo para llegar a ellas y si admite soluciones creativas. Se descarta si no es lógico a simple vista, si algún objeto no se comporta como debería en el mundo, si un objeto mágico no se intuye o si abusa del mismo glifo. Se pueden crear objetos nuevos que cumplan lo mismo.
+- **Criba:** docs/REVISION_PUZLES_2026-12-21.md. De 218 puzles, pasan 53, son lección 19, hay que rehacer 85 y sobran 61. En la ruta, de 31 huecos: 6, 5, 13 y 7. Es propuesta: no se ha tocado ninguna plantilla, mapa ni validación.
+- **Medido en el motor (17 puzles):** rele_braseros se resuelve solo; contrafuego se salta tirando al barril; peso_y_brasero se abre a través de la reja; rocas_dos_placas se queda sin solución si la roca pequeña entra primero.
+- **Tanda criba_2112** del laboratorio de conceptos: siete rediseños con tres soluciones cada uno. Sin montar y sin decidir.
+
+## 21/12/2026 · Los siete puzles «fuera» de la criba salen de la ruta (Pablo: «Quítalos»)
+
+- **Cueva de Terra Fina:** fuera rele_braseros (cats5) y cristal_receptor (cats12), con las puertas que abrían (39,30 y 60,16): paso libre. laboratorios/lectura_terrafina.gd y pasadizo_natural.gd ya no cuentan con esas piezas (sin ese cambio el vestido del nivel se rompía); fuera también la luz azul y el camino de losas al cristal y el encuadre de la fila de braseros.
+- **Bosque 02 (BosqueProto02):** fuera rocas_dos_placas (cat5), puente_aliviadero (cat8) y peso_y_brasero (cat13). **Bosque 03 (BosqueCabana):** fuera puente_aliviadero (cat3) y dragon_brasero (cat7).
+- **Arroyos:** donde estaba el puente hay ahora agua y un vado de piedras de dos casillas. **Cofres:** los de cat5, cat13 y cat7 se quedan, al alcance, como se hizo en c41b104c2.
+- **Pruebas con 0 fallos:** prueba_ruta_solo_fuego (cueva, b2 y b3; el modo cueva es nuevo), prueba_ruta_demo y prueba_terrafina_magia. recorrido_terrafina_c pasa los dos pasos abiertos y se atasca en (75,6), dentro de la arena del Xigantón, que es posterior a ese recorrido. Las plantillas del catálogo no se han tocado. Sin commit.

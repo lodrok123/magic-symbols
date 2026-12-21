@@ -47,8 +47,8 @@
 #############..........gg#########............~.~~~,,,,#####.#.......#..#############gg#########
 ############...........g##########...........#.,,,~.~~~,##g..#.......#.##############gggv#######
 #############..........##########,....#...#...####,,~~ggggg............############,.gggv..#####
-#############cccccccccc###########.............####RRgggggg............############...ggv..#####
-###########cccccccccccc############...T........ggggRRggg######.......#.###########....ggg...####
+#############~~~RR~~~~~###########.............####RRgggggg............############...ggv..#####
+###########~~~~~RR~~~~~############...T........ggggRRggg######.......#.###########....ggg...####
 ##########,............############............ggRRRg,,#####..........############..xxxxxxx..###
 ##########,............############...#...#....,,~.,########....##.....###########.vxotgg.x...##
 #############..........############............gR~,#########ggg,###ggg############.vx.ggg.x...##
@@ -68,8 +68,8 @@
 #################v,,ggg###########.......##########,,~~,ggg#####............####################
 ################......##################.#########,~~#############........######################
 ###############.......##################..########,,~#.........###....##########################
-##############################.####T####...ggg##v,,,,#.........#.gggg###########################
-############.####.####.#######.####.####...gggggggggg#.........#.ggg############################
+##############################.#########...ggg##v,,,,#.........#.gggg###########################
+############.####.####.#######.#########...gggggggggg#.........#.ggg############################
 ############.####.####.#######.##.....##...gggggggggg#.........#.gg#############################
 ############.####.####.#######.##.....##...######,,,g#~R~~~~~~~#.g##############################
 ############.##.....##.#######.##.....##...#######,,,#~R~~R~~~~#.###############################
@@ -173,11 +173,8 @@
 ; pieza cat4_lb3 loberno 65 47
 ; pieza cat4_vg vigia 63 46 de=61,44..69,50 flag=bosqueproto02.cat4.lugar.limpio sale=no
 ; pieza cat4_cofre cofre 65 43 modelo=epico abre_si=flag.bosqueproto02.cat4.lugar.limpio abierto=bosqueproto02.cat4.lugar.cofre da=oro:60+tonico_tinta:1
-; pieza cat5_pb pulsador 17 71 modo=presencia peso=2
-; pieza cat5_pa pulsador 17 72 modo=presencia peso=1
-; pieza cat5_rm roca_empujable 16 75 tam=mediana
-; pieza cat5_rp roca_empujable 18 75 tam=pequena
-; pieza cat5_cofre cofre 19 76 aparece_si=cat5_pa.activo+cat5_pb.activo abierto=bosqueproto02.cat5.cofre da=oro:40+pocion:1
+; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera rocas_dos_placas (cat5), puente_aliviadero (cat8: ahora arroyo con vado de piedras en 16-17,49-50) y peso_y_brasero (cat13). Los cofres de cat5 y cat13 quedan al alcance
+; pieza cat5_cofre cofre 19 76 abierto=bosqueproto02.cat5.cofre da=oro:40+pocion:1
 ; pieza cat6_roca roca_empujable 49 26 tam=pequena
 ; pieza cat6_seto seto 50 26
 ; pieza cat6_placa pulsador 51 26 modo=presencia peso=1
@@ -191,11 +188,6 @@
 ; pieza cat7_desague cuenca 32 11 fijo=0.02
 ; pieza cat7_balsa balsa 32 7 ruta=31,7+30,7+30,8+30,9 cofre=cat7_cofre calado=0.5 vel=1.5
 ; pieza cat7_cofre cofre 32 7 abierto=bosqueproto02.cat7.cofre da=oro:40
-; pieza cat8_cauce cuenca 13 49 celdas=13,49..22,50 nivel=0.4
-; pieza cat8_tapon compuerta 12 50 abre_con=fuego tarda=8
-; pieza cat8_desague cuenca 11 50 fijo=0.02
-; pieza cat8_puente puente 16 49 celdas=16,49..16,50
-; pieza cat8_cuerda cuerda 16 51 sostiene=cat8_puente
 ; pieza cat9_luces contador 72 24 de=70,24+74,24+72,26 modelo=totem
 ; pieza cat10_cofre cofre 60 7 abierto=bosqueproto02.cat10.cofre da=oro:30+pocion:1
 ; pieza cat10_muro muro 60 8 golpes=2
@@ -208,14 +200,7 @@
 ; pieza cat12_vag vagoneta 27 35 rieles=24,33..27,33+27,34..27,35
 ; pieza cat12_placa pulsador 24 33 modo=presencia peso=3
 ; pieza cat12_cofre cofre 25 35 aparece_si=cat12_placa.activo abierto=bosqueproto02.cat12.cofre da=oro:40
-; pieza cat13_br brasero 35 70
-; pieza cat13_verja puerta 35 71 modelo=reja
-; pieza cat13_roca roca_empujable 34 73 tam=pequena
-; pieza cat13_placa pulsador 37 73 modo=presencia peso=1
-; puzle cat13_abre cuando=cat13_placa.pulsado hace=cat13_verja.abrir
-; puzle cat13_cierra cuando=cat13_placa.soltado hace=cat13_verja.cerrar
-; puzle cat13_marca cuando=cat13_br.encendido hace=flag.poner(bosqueproto02.cat13.hecho)
-; pieza cat13_cofre cofre 37 74 aparece_si=flag.bosqueproto02.cat13.hecho abierto=bosqueproto02.cat13.cofre da=oro:40+pocion:1
+; pieza cat13_cofre cofre 37 74 abierto=bosqueproto02.cat13.cofre da=oro:40+pocion:1
 ; pieza cat14_br brasero 66 62 ruta=67,62+68,62+69,62+70,62+71,62+72,62 vel=2.5
 ; puzle cat14_marca cuando=cat14_br.encendido hace=flag.poner(bosqueproto02.cat14.hecho)
 ; pieza cat14_cofre cofre 71 66 aparece_si=flag.bosqueproto02.cat14.hecho abierto=bosqueproto02.cat14.cofre da=oro:40+pocion:1
