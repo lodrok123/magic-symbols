@@ -18296,3 +18296,13 @@ Pablo (chat, 22/12): «integres todos los sistemas nuevos al juego… siempre la
 - **Puzles:** 44 plantillas con setos, troncos, barriles, muros o gas jugadas con el comprobador: ninguna se rompe por esto. Tres fallan igual sin la química nueva: lf_sello_enfria A y vuelta_al_sello A siempre, y emboscada_goblins a veces (6 de 12 sin ella, 7 de 12 con ella). No se han pasado b2_jabali_arquero ni verraco_entre_columnas, ni las tres rechazadas.
 - **Pruebas:** nuevas prueba_quimica_entorno y prueba_muestrario_quimica, 0 fallos. Siete pruebas que exigían la regla vieja piden ahora la nueva. El resto de la batería falla solo en lo que ya fallaba.
 - **Para jugarlo:** `tools\probar_muestrario_reactivos.cmd quimica`. Se apaga con la variable de entorno MS_QUIMICA=0.
+
+## 22/12/2026 · El mapa que enseña Marimanta: natural y de base en todos los niveles
+
+Pablo (chat, 22/12): «Integra para que el mapa sea natural. Crealo de base para cuando Marimanta te da la habilidad».
+
+- **Lectura del encargo:** la habilidad es la cartografía, que se desbloquea con el encargo de Marimanta (`EncargoMarimanta.RECIBIDO`).
+- **Natural:** la página Mapa del libro ya no pinta cuadros. `presentacion/ui/mapa_tinta.gdshader` pone la acuarela y los contornos redondos sobre la propia hoja; `pagina_mapa.gd` dibuja a pluma los árboles, la hierba, las piedras, la senda de Mid, los nombres de los lugares vistos, las salidas y a Mid. En cueva y ruinas, roca rayada en vez de árboles. El dibujo encoge hasta que cabe lo descubierto y salta la varilla del lomo sin perder casillas. Las salas de puzle no se rotulan (su nombre cuenta la solución).
+- **De base:** antes solo se apuntaba en BosqueProto02 y en las ruinas de interior. Desde que Marimanta lo enseña, se dibuja cualquier nivel con mapa de letras (`_cartografiar_nivel` en la maqueta). Antes de ella no se apunta nada, y lo andado hasta entonces no se rellena. En Monte Sumicio se ve el mapa de la Fraga.
+- La meta del 45 % y el encargo no cambian. El texto de Marimanta decía «tecla I y Q/E»; ahora dice «tecla M».
+- **Pruebas:** prueba_mapa_natural (nueva), prueba_encargo_marimanta y prueba_interfaz_libro / _a / _bolsa, 0 fallos. Fotos: `herramientas/captura_mapa_libro.gd`. Sin jugar por Pablo.

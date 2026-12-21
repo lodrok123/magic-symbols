@@ -93,6 +93,7 @@
 ## 7. Interfaz
 
 - **Dos pantallas** (20/12): el **libro verde** es solo lo que tiene sentido como anotación: Glifos, Misiones, Mapa, Bestiario y Diario, con sus cintas. **Lo que llevas** (Bolsa y Equipo: atuendos y Brazal del Resguardo) sale del libro a una pantalla propia con dos pestañas, Bolsa | Equipo, en el estilo oscuro del concepto de Equipo de Pablo. La I la abre.
+- **Mapa** (22/12): dibujo natural, a tinta y acuarela sobre la hoja del libro, no cuadros. Lo enseña Marimanta con su encargo y desde entonces vale para todos los niveles; antes no se apunta nada (salvo en las ruinas de interior, que van libres desde el 3/12).
 - La página de Equipo es la versión de Pablo (la oscura a pantalla completa), no la metida en el libro (20/12).
 
 ---

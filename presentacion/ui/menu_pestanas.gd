@@ -58,6 +58,7 @@ const CINTA_ANCHO: float = 86.0
 const CINTA_SEP: float = 8.0
 const CINTA_ASOMA: float = 30.0                    ## lo que sobresale por encima del borde del libro (la elegida, 10 más)
 const CUERPO_TAM: Vector2 = Vector2(764.0, 322.0)
+const MAPA_RECT: Rect2 = Rect2(0.0, -64.0, 764.0, 412.0)      ## 22/12: la página del Mapa (px del cuerpo): sube junto al título y baja hasta las teclas
 const COLUMNAS: int = 8                            ## 2/12 (tanda 2): el zurrón, 8 × 3 = Estado.CAPACIDAD_MAX (24)
 const FILAS: int = 3
 const TAM_HUECO: float = 58.0
@@ -234,7 +235,8 @@ func _ready() -> void:
 	_cuerpo.add_child(_pag_best)
 	_pag_mapa = PaginaMapa.new()
 	_pag_mapa.menu = self
-	_pag_mapa.size = CUERPO_TAM
+	_pag_mapa.position = MAPA_RECT.position            # 22/12: el mapa usa la hoja entera, no solo el cuerpo
+	_pag_mapa.size = MAPA_RECT.size
 	_pag_mapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cuerpo.add_child(_pag_mapa)
 	add_child(_solapa)

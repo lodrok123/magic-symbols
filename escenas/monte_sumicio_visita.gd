@@ -667,7 +667,7 @@ const ENCARGO: Array = [
 	"Marimanta · Por lo que dice tu grimorio, te faltan cuatro asignaturas para el Nivel I: Historia, Botánica y Herboristería, Orientación y Cuaderno de Campo, y Competencia Rúnica.",
 	"Marimanta · En Terra Fina te enseñaron a leer, a dibujar y a activar runas básicas, pero Pedro Chosco nunca te dejó hacer trabajo de campo en la Fraga.",
 	"Marimanta · Empieza por ahí. Baja a la Fraga y haz su mapa: con que cartografíes algo más de la mitad del bosque me basta. Junto a la subida, identifica una planta y registra una criatura. Luego vuelve.",
-	"Marimanta · Toma este cuaderno de campo. Se irá llenando conforme andes. (Se desbloquea la pestaña Mapa: tecla I y Q/E.)",
+	"Marimanta · Toma este cuaderno de campo. Se irá llenando conforme andes. (Se desbloquea el Mapa: tecla M.)",
 ]
 const RECORDATORIO := "Marimanta · El mapa de la Fraga, la planta y la criatura del sendero norte. Y nada de trampas: los mapas de la torre están prohibidos hasta el Nivel I."
 const ENTREGA: Array = [
