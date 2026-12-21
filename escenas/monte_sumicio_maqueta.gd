@@ -44,7 +44,7 @@ const Atrezo = preload("res://escenas/monte_sumicio_atrezo.gd")
 func montar() -> void:
 	_tope_anterior = Jugador3D.tope_niveles_nivel
 	Jugador3D.tope_niveles_nivel = 4             # 12/12: el cerro de la Torre está a planta 8 (4 niveles); se sube por la escalinata
-	Jugador3D.sube_saltando_nivel = true        # 11/12 (MS-360): el pueblo se hizo para subir sus terrazas saltando; hasta que tenga rampas, aquí se sigue subiendo así
+	Jugador3D.sube_saltando_nivel = false       # 20/12 (MS-360): el pueblo ya se anda sin saltar (relieve de medio escalón por casilla y escalinata a la Torre); fuera la subida de un salto
 	_montada = true
 	var plantas: Dictionary[Vector2i, int] = {}
 	for u in suelo.get_used_cells():
@@ -73,7 +73,41 @@ func montar() -> void:
 	var entrada := SalidaNivel3D.EntradaNivel3D.new()
 	entrada.preparar(celda(inicio), "desde_fraga", "n")
 	get_parent().add_child(entrada)
+	_salida_fraga()
 	_salida_guardabosques()
+
+
+## 19/12/2026 (Pablo: «enlaza el bosque 02 de forma natural con Monte Sumicio»): se llega SUBIENDO por el camino de tierra (desde_fraga, mirando al norte) y se vuelve
+## BAJÁNDOLO: la fila de casillas al sur de InicioFraga es una salida que se pisa (antes era «[E] Volver a la Fraga» en mitad del camino). Lleva al Bosque 02 del que
+## se vino (`destino_fraga`): el prototipo del 19/12 (su llegada `llegada_sumicio`, al final de la subida tras el portón de leño) o, si no, el de la ruta de la demo.
+const DESTINO_FRAGA := "BosqueProto02:desde_proto02"      ## 16/12 (ruta de la demo): la vuelta a la Fraga por defecto (era Bosque_02:desde_sumicio)
+const DESTINO_FRAGA_PROTOTIPO := "Bosque02Prototipo01:llegada_sumicio"
+var salida_fraga: SalidaNivel3D = null
+
+## El Bosque 02 al que se vuelve: el último nivel desde el que se viajó a Monte Sumicio, si es el prototipo del Bosque 02; si no (o tras cargar una partida dentro), el de la ruta.
+static func destino_fraga() -> String:
+	for i in range(Niveles.viajes.size() - 1, -1, -1):
+		var v: Dictionary = Niveles.viajes[i]
+		if String(v.get("a", "")) == "MonteSumicio":
+			return DESTINO_FRAGA_PROTOTIPO if String(v.get("de", "")) == "Bosque02Prototipo01" else DESTINO_FRAGA
+	return DESTINO_FRAGA
+
+
+func _salida_fraga() -> void:
+	var c0 := celda(inicio)
+	var cs: Array = []
+	for dx in [-1, 0, 1]:
+		var c: Vector2i = c0 + Vector2i(dx, 1)
+		if Terreno3D.en_mapa(c) and not Terreno3D.bloqueada(c):
+			cs.append(c)
+	if cs.is_empty():
+		push_warning("MonteSumicio: no hay sitio para la bajada al Bosque 02 al sur de InicioFraga")
+		return
+	salida_fraga = SalidaNivel3D.new()
+	salida_fraga.name = "a_fraga"
+	salida_fraga.rotulo = "Bosque_02"
+	salida_fraga.preparar(cs, destino_fraga(), SalidaNivel3D.MODO_PISAR, false, get_parent())
+	get_parent().add_child(salida_fraga)
 	_sembrar_vegetacion.call_deferred()      # con el suelo ya vestido (rampas) y la hierba del nivel creada
 
 

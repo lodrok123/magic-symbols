@@ -34,6 +34,7 @@ func _escenario() -> void:
 	lanzador.cast_page(0)
 	await avanzar(2)
 	var th: Node3D = tj._carga
+	_ok("E el haz conserva su aro de carga", lanzador.has_node("AroCarga"))
 	_ok("E haz de fuego: apuntando hay carga en la mano", th != null and bool(th.call("esta_cargando")))
 	await avanzar_s(0.6)
 	var datos_h: Dictionary = lanzador._preparado
@@ -85,6 +86,11 @@ func _un_elemento(el: String) -> void:
 		lanzador._cancelar_modo()
 		return
 	_ok("A %s: está cargando, en la mano" % el, bool(t.call("esta_cargando")) and t.global_position.distance_to(lanzador._pos_mano()) < 0.05, "dist %.3f" % t.global_position.distance_to(lanzador._pos_mano()))
+	if el == "fuego":
+		var visual := t.get_node("Carga/Convergencia")
+		_ok("A fuego: solo chispas en la mano", visual.has_node("Chispas") and visual.get_child_count() == 1 and not lanzador.has_node("AroCarga"))
+		var tinta := maqueta.find_child("TintaConjuro3D", true, false) as TintaConjuro3D
+		_ok("A fuego: sin círculo de glifos sobre el libro", tinta != null and not tinta.glifos_visibles())
 	var ts: float = Engine.time_scale
 	var t_real: float = 0.0
 	var p_ini: float = float(t.call("progreso_carga"))

@@ -663,7 +663,70 @@ func caer() -> void:
 static func mojado(nodo: Node, si: bool) -> void:
 	if nodo == null:
 		return
-	poner_capa(nodo, capa_mojada() if si else null)
+	var goteo := nodo.get_node_or_null("GoteoMadera")
+	if not si:
+		poner_capa(nodo, null)
+		if goteo != null:
+			nodo.remove_child(goteo)
+			goteo.queue_free()
+		return
+	if goteo != null:
+		return # El segundo golpe de agua solo renueva el reloj de la pieza.
+	var capa := ShaderMaterial.new()
+	capa.shader = preload("res://presentacion/vfx/shaders/mojado.gdshader")
+	poner_capa(nodo, capa)
+	if nodo is Node3D and nodo.is_inside_tree():
+		capa.set_shader_parameter("entrada", 0.0)
+		nodo.create_tween().tween_property(capa, "shader_parameter/entrada", 1.0, 0.45)
+		_goteo_madera(nodo as Node3D)
+
+
+## Una tanda de gotas por pieza. Las posiciones se eligen en la malla al mojarse.
+static func _goteo_madera(visual: Node3D) -> void:
+	var mallas := visual.find_children("*", "MeshInstance3D", true, false)
+	if visual is MeshInstance3D:
+		mallas.append(visual)
+	var puntos: Array[Vector3] = []
+	var alturas: Array[float] = []
+	var inv := visual.global_transform.affine_inverse()
+	for hijo in mallas:
+		var m := hijo as MeshInstance3D
+		if m.mesh == null or not m.visible or m.mesh.get_surface_count() == 0:
+			continue
+		var vertices: PackedVector3Array = m.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var tf := inv * m.global_transform
+		for i in mini(48, vertices.size()):
+			var idx := int(fposmod(0.618034 * i, 1.0) * vertices.size())
+			var pos := tf * vertices[idx]
+			var altura := (visual.global_basis * pos).y
+			if altura < 0.22:
+				continue
+			puntos.append(pos)
+			alturas.append(altura)
+			if puntos.size() == 16:
+				break
+		if puntos.size() == 16:
+			break
+	if puntos.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = puntos.size()
+	for i in puntos.size():
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, puntos[i]))
+		mm.set_instance_custom_data(i, Color(alturas[i],0,0))
+	var gotas := MultiMeshInstance3D.new()
+	gotas.name = "GoteoMadera"
+	gotas.multimesh = mm
+	gotas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gotas.extra_cull_margin = 3.0
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://presentacion/vfx/shaders/goteo.gdshader")
+	mat.render_priority = 3
+	gotas.material_override = mat
+	visual.add_child(gotas)
 
 
 const ALFA_MOJADO: float = 0.38

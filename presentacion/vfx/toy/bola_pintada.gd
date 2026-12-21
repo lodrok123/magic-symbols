@@ -25,7 +25,7 @@ static func montar(padre: Node3D, radio: float, vertical: float) -> void:
 		for i in 6:
 			filamentos.set_instance_transform(i, Transform3D.IDENTITY)
 			filamentos.set_instance_custom_data(i, Color(float(i)/6.0, fposmod(i*0.618,1.0), 1.0 if i%2 == 0 else 0.0, 1.0))
-		filamentos.custom_aabb = AABB(Vector3(-2,-2,-2), Vector3(4,4,14))
+		filamentos.custom_aabb = AABB(Vector3(-4,-4,-2), Vector3(8,8,14))
 		# La séptima malla une las lenguas al núcleo cuando se estiran.
 		filamentos.set_instance_transform(6, Transform3D.IDENTITY)
 		filamentos.set_instance_custom_data(6, Color(0,0,0,0))
@@ -39,6 +39,7 @@ static func montar(padre: Node3D, radio: float, vertical: float) -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://presentacion/vfx/toy/bola_pintada.gdshader")
 		mat.set_shader_parameter("lengua", parte == manto)
+		mat.set_shader_parameter("cometa", 0.0)
 		mat.set_shader_parameter("ruido", preload("res://assets/vfx/lelu_noise/T_PerlinNoise_Tiled.png"))
 		mat.set_shader_parameter("fibra", preload("res://assets/vfx/lelu_noise/T_Noise1_tiled.png"))
 		mat.render_priority = 1 if parte == manto else 0

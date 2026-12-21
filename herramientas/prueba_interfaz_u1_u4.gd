@@ -122,9 +122,9 @@ func _u3_misiones() -> void:
 	_ok("3 activar: la línea se ve con su texto", hud.visible and hud.text.contains("Prueba U3"), hud.text)
 	var tw: Variant = hud.get("_tw")
 	_ok("3 activar: tween vivo de la línea", tw is Tween and (tw as Tween).is_valid() and (tw as Tween).is_running())
-	_ok("3 activar: la línea parte desplazada a la izquierda y destellando (>1)", hud.position.x < MisionHud.POS.x - 1.0 and hud.modulate.r > 1.2, "%s %s" % [hud.position, hud.modulate])
+	_ok("3 activar: la línea parte desplazada a la izquierda y destellando (>1)", hud.position.x < hud.destino.x - 1.0 and hud.modulate.r > 1.2, "%s %s" % [hud.position, hud.modulate])
 	await avanzar(int(ceil(MisionHud.T_DESTELLO_S * 30.0)) + 4)
-	_ok("3 activar: llega a su sitio y recupera su color", hud.position.is_equal_approx(MisionHud.POS) and hud.modulate.is_equal_approx(Color.WHITE), "%s %s" % [hud.position, hud.modulate])
+	_ok("3 activar: llega a su sitio y recupera su color", hud.position.is_equal_approx(hud.destino) and hud.modulate.is_equal_approx(Color.WHITE), "%s %s" % [hud.position, hud.modulate])
 	_ok("3 activar: no suena el acierto ni la moneda", Sfx.veces("mision_completada") == 0 and Sfx.veces("moneda") == 0)
 
 	await _pausa()
@@ -156,9 +156,9 @@ func _u3_misiones() -> void:
 	Sfx.vaciar_registro()
 	await _pausa()
 	m.activar("u3c")
-	hud.position = MisionHud.POS
+	hud.position = hud.destino
 	_ok("3 ACTIVA=false: activar suena logro_pista", Sfx.veces("logro_pista") == 1)
-	_ok("3 ACTIVA=false: sin tween ni deslizamiento ni destello", hud.get("_tw") == null and hud.position.is_equal_approx(MisionHud.POS) and hud.modulate.is_equal_approx(Color.WHITE), "%s %s" % [hud.position, hud.modulate])
+	_ok("3 ACTIVA=false: sin tween ni deslizamiento ni destello", hud.get("_tw") == null and hud.position.is_equal_approx(hud.destino) and hud.modulate.is_equal_approx(Color.WHITE), "%s %s" % [hud.position, hud.modulate])
 	await _pausa()
 	m.objetivo_hecho("u3c", 0)
 	_ok("3 ACTIVA=false: el objetivo suena objetivo_cumplido", Sfx.veces("objetivo_cumplido") == 1)

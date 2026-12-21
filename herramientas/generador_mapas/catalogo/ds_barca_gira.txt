@@ -1,0 +1,23 @@
+; catalogo ds_barca_gira
+; titulo La barca que gira
+; tipo paso
+; necesita tierra
+; validacion ajustes
+; solo_mano si
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; pide cruzar el remanso
+###########
+#.........#
+#.........#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#.........#
+#.........#
+...........
+; pieza toma pulsador 2 8 modo=presencia peso=1 pista=tierra
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:75

@@ -160,6 +160,19 @@ func celda_jugador() -> Vector2i:
 	return Terreno3D.celda_de(jugador.position)
 
 
+## 20/12/2026 · TOPES DE TIEMPO ANDANDO. Los topes de tiempo de los trayectos a pie se escribieron con el andar de `VEL_ANDAR` de la maqueta (1,6 u/s).
+## Desde el 15/12 la jugadora intermedia anda más despacio (`Jugador3D.montar`: VEL_ANDAR × Pj3D.RITMO_ANDAR_INT = 1,12 u/s) y el mismo trayecto tarda más.
+## Un tope es distancia / velocidad × (1 + margen); con la misma distancia y el mismo margen proporcional, el tope a la velocidad de ahora es
+## tope_viejo × VEL_ANDAR / velocidad real. `s_andando(tope_viejo)` hace esa cuenta con la velocidad que lleva el jugador de verdad (`_vel_andar`),
+## así que si el andar vuelve a cambiar, el tope le sigue solo. No afloja nada: es el mismo margen, medido en la velocidad real.
+func s_andando(s_a_vel_andar: float) -> float:
+	var vel: float = float(jugador.get("_vel_andar")) if jugador != null and jugador.get("_vel_andar") != null else 0.0
+	var k: Dictionary = (maqueta.get_script() as Script).get_script_constant_map() if maqueta != null and maqueta.get_script() != null else {}
+	if vel <= 0.0 or not k.has("VEL_ANDAR"):
+		return s_a_vel_andar
+	return s_a_vel_andar * float(k["VEL_ANDAR"]) / vel
+
+
 ## Anda de verdad hacia una casilla con `Input.parse_input_event` (teclas WASD, que es lo que lee Jugador3D), hasta llegar a menos
 ## de `tol` casillas o agotar `max_s`. Como el movimiento sigue a la cámara, antes mide hacia dónde empuja W y hacia dónde D
 ## (0,3 s cada una) y reparte las teclas según eso. Devuelve true si llegó.

@@ -235,6 +235,10 @@ static func cargar(ranura: int = -1) -> Dictionary:
 	Repertoire.desde_dic(_dic(d.get("grimorio", {})))
 	recetas_conocidas = _cadenas(d.get("recetas_conocidas", []))
 	Flags.i().desde_dic({"estados": _dic(d.get("estados", {})), "flags": _dic(d.get("flags", {}))})
+	# Los cofres abiertos antes de incorporar las gemas no se pueden volver a abrir.
+	for i in Estado.GEMAS.size():
+		if Flags.i().tiene(Estado.COFRES_GEMAS[i]) and not Estado.i().engarzada(i):
+			Estado.i().agregar(Estado.GEMAS[i])
 	Misiones.i().desde_dic(_dic(d.get("misiones", {})))
 	Estadisticas.desde_dic(d.get("estadisticas", {}))      # A3: un archivo v2 no la trae = ceros
 	mundo = _dic(d.get("mundo", {})).duplicate(true)

@@ -10,7 +10,7 @@ Estas obras exigen citar al autor (CC BY 4.0). Es la parte que no se puede quita
 
 - Sonido de hechizos: «Magic Spell Full Pack», de Leonardo Calvo (www.leonardocalvocomposer.com), licencia CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Archivos `audio/lc_*.ogg` y `audio/lc_*.wav`. Texto de atribución recomendado: «Magic Spell Full Pack, de Leonardo Calvo (CC BY 4.0); sonidos recortados y pasados a mono». Los archivos están modificados (recortados, pasados a mono, mezclados con otros en algunos casos): hay que decirlo, como arriba.
 
-Condicional: las animaciones o modelos de Meshy con el plan gratuito son CC BY 4.0 (ver «Licencia sin documentar»: no consta qué plan se usó).
+Meshy no exige atribución: el plan es de pago (Pablo, MS-348, 11/12/2026).
 
 ## Arte 3D
 
@@ -21,7 +21,7 @@ Condicional: las animaciones o modelos de Meshy con el plan gratuito son CC BY 4
 - Pure Nature, de BK (Fab; piezas `pn_*`): siete packs (Asian Valley, Fantasy Forest, Islands, Jungle, Meadows, Mountains y Savanna), 579 piezas. Licencia estándar de Fab. Fuera de git (`arte/pure_nature/LEEME.md`).
 - Stylized Rocks - Stones, de lala_vfx (LeLu): pack gratuito; `arte/rocas_lelu/`. El autor permite su uso; la propia nota del repo dice que hay que comprobar la página de descarga si se redistribuye fuera del juego.
 - Kenney (https://kenney.nl, Kenney Vleugels), CC0: Mini Forest, Rune Pack, UI Pack Adventure y Fantasy UI Borders, en `assets/kenney_*`.
-- Modelos y piezas generados con Meshy (`arte/meshy/`, `arte/modelos/`, `arte/suelo_meshy/`, `arte/equipo/`): obras propias de Pablo generadas con la herramienta. Condiciones según el plan de Meshy (ver «Licencia sin documentar»).
+- Modelos y piezas generados con Meshy (`arte/meshy/`, `arte/modelos/`, `arte/suelo_meshy/`, `arte/equipo/`): obras propias de Pablo generadas con la herramienta. Plan de pago, sin atribución obligatoria (MS-348).
 
 ## Texturas
 
@@ -62,15 +62,20 @@ No hay archivos `.ttf` ni `.otf` en el repositorio: el juego usa la fuente por d
 - Blender, con el addon RockForm (ver «Licencia sin documentar» sobre el addon).
 - Unreal Engine 5, solo para exportar los packs de Fab a FBX y texturas (los assets resultantes llevan la licencia de cada pack).
 
+## Licencias confirmadas por Pablo (MS-348, 11/12/2026)
+
+Pablo: «Todas las licencias han sido adquiridas con normalidad, no hay problema en su uso». Cubre estos cuatro casos, que antes estaban en «Licencia sin documentar»:
+
+- Pack Provencal («Fantasy Provencal», Leartes Studios; `arte/provencal/`, piezas `prov_*`): licencia adquirida. No exige atribución por lo que consta; el contrato no está copiado en el repo.
+- Pack «SH assets» (`arte/sh_assets/`, piezas `sh_*`, 64 objetos de atrezo y la casa; Monte Sumicio los usa), flores incluidas (`flor_amarilla`, `flor_blanca`, `rosal`, flor en espiga y lirios): licencia adquirida. El autor sigue sin anotar en `arte/sh_assets/LEEME.md`.
+- Audio de los vídeos de referencia facilitados por Pablo: `agua_flujo_referencia_loop.wav` (y `rev_llenado.wav`), `madera_rotura.wav` (y `elemental_aviso.wav`, `elemental_enredadera_fin.wav`), `derrumbe_piedra_muerte.wav` (y `tierra_fin.wav`) y `elemental_beber_loop.wav`: uso confirmado.
+- Plan de Meshy: de pago («adquiridas con normalidad»), así que los modelos y animaciones de Meshy no exigen atribución.
+
 ## Licencia sin documentar
 
 No se ha encontrado la licencia o el autor en el repo ni en los documentos. Antes de publicar el juego hay que aclararlo o sustituir el contenido.
 
-- Pack Provencal («Fantasy Provencal», Leartes Studios; `arte/provencal/`, piezas `prov_*`): el repo solo dice autor/origen (`tabla_provencal.gd`), no qué licencia ni contrato. No se ha encontrado el contrato de compra. Pablo debe confirmarlo (probablemente un contrato de Cosmos de Leartes como el de Lost Cave, pero no consta).
-- Pack «SH assets» (`arte/sh_assets/`, piezas `sh_*`, 64 objetos de atrezo y la casa; Monte Sumicio los usa): «Licencia y autor: sin identificar» (`arte/sh_assets/LEEME.md`). Incluye las flores (`flor_amarilla`, `flor_blanca`, `rosal`, flor en espiga y lirios): su origen tampoco consta, así que quedan igual que el resto del pack hasta que Pablo diga de dónde sale el `.blend`.
-- Referencias de audio facilitadas por Pablo en vídeo, autor y licencia originales no identificados: `agua_flujo_referencia_loop.wav` (y `rev_llenado.wav`, derivado; la propia nota dice que hay que aclararlo o cambiarlo antes de publicar), `madera_rotura.wav` (y derivados: `elemental_aviso.wav`, `elemental_enredadera_fin.wav`), `derrumbe_piedra_muerte.wav` (y `tierra_fin.wav`) y `elemental_beber_loop.wav`.
 - Maullidos y ronroneo `oga_gato_*`: página de OpenGameArt citada, autor sin anotar.
-- Plan de Meshy: no consta si los modelos y animaciones se generaron con plan gratuito (CC BY 4.0, exige atribuir) o de pago (sin atribución). Si fue gratuito, hay que citar a Meshy.
 - Esqueleto y animaciones de lobo `Wolf-Blender-2.82a` (esqueleto «alemán»): origen y licencia sin anotar.
 - Dataset de clips Mixamo (Linzhan/Mixamo-Animations-Characters) usado para elegir clips: su licencia propia no está anotada; los clips son de Mixamo (condiciones de Adobe, arriba).
 - Shaders Norn adaptados a Godot (`presentacion/elementos/norn/`, commit e057f26b961dcdab327f138689d92c53608f4272) y texturas «Epic Toon FX» que enlazan sus prefabs: no consta repositorio, autor ni licencia.
@@ -81,6 +86,6 @@ No se ha encontrado la licencia o el autor en el repo ni en los documentos. Ante
 ## Lo que exige atribución, resumen
 
 1. Obligatorio: Leonardo Calvo, Magic Spell Full Pack, CC BY 4.0. Texto: «Magic Spell Full Pack, de Leonardo Calvo (CC BY 4.0); sonidos recortados y pasados a mono».
-2. Condicional: Meshy, si se usó el plan gratuito (CC BY 4.0).
+2. Meshy: no hace falta (plan de pago, MS-348).
 3. Cortesía (no obligatoria): Kenney, Quaternius, Sonniss y sus librerías, LeLu VFX, OpenGameArt y Freesound.
 4. Copia del aviso de licencia MIT: REEBOO Labs (reeboo_hit_spark) y lejrimostfa (haz de gas); los textos están en los archivos de licencia indicados arriba y deben acompañar a la distribución del código.

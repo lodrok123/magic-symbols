@@ -1,0 +1,76 @@
+{
+  "puzzles": [
+    {
+      "id": "gm_caldera",
+      "titulo": "La caldera del baño",
+      "nivel": "Gondemunde · Subida",
+      "sala": 1,
+      "receta": "agua + fuego + flecha",
+      "objetivo": "Agua en las dos pilas y fuego en el centro",
+      "antes": "Riega cada boca por separado y enciende el hogar desde un lateral.",
+      "solucion": "Prueba a encender primero el hogar y regar en diagonal sin apagarlo. El frente de agua recto solo alcanzó una boca en la prueba.",
+      "lugar": "En los baños, dos bocas de refrigeración escalonadas protegen el hogar.",
+      "reutilizacion_y_trabajo_pendiente": "¿El hogar cambia el orden en que decides regar las pilas?"
+    },
+    {
+      "id": "gm_acequia_ciega",
+      "titulo": "La acequia ciega",
+      "nivel": "Gondemunde · Subida",
+      "sala": 2,
+      "receta": "agua + flecha + rebote | fuego + flecha + agua",
+      "objetivo": "Riega la pila del rincón",
+      "antes": "Quema la amarra exterior y entra por la verja para mojar la pila.",
+      "solucion": "Desde la tronera, rebota el agua en la pared interior. Puedes dejar la verja cerrada.",
+      "lugar": "En la cárcel queda un ramal tapiado con una tronera y una verja de servicio.",
+      "reutilizacion_y_trabajo_pendiente": "¿Se ve la tronera antes de quemar la cuerda?"
+    },
+    {
+      "id": "gm_aljibes",
+      "titulo": "Los aljibes gemelos",
+      "nivel": "Gondemunde · Subida",
+      "sala": 3,
+      "receta": "fuego + flecha | agua + haz",
+      "objetivo": "Sube el agua de los dos aljibes",
+      "antes": "Llena cada vaso con el Haz de Agua o libera solo la toma que te falte.",
+      "solucion": "Prueba a cortar los dos cabos escalonados con una única descarga ancha de fuego.",
+      "lugar": "Las dos tomas de la torre quedaron atadas junto a los aljibes.",
+      "reutilizacion_y_trabajo_pendiente": "¿Apuntas al depósito o a las amarras?"
+    },
+    {
+      "id": "gm_archivo",
+      "titulo": "El archivo hundido",
+      "nivel": "Gondemunde · Regreso",
+      "sala": 4,
+      "receta": "tierra + suelo | tierra + suelo + flecha",
+      "objetivo": "Llega al archivo al otro lado de la grieta",
+      "antes": "Deja tierra sobre el pedal para abrir la reja del paso estrecho.",
+      "solucion": "Construye tu propia pasarela hacia el archivo con Tierra, Suelo y Flecha.",
+      "lugar": "En el archivo se ha hundido la galería. Una losa de presión gobierna la escalera lateral.",
+      "reutilizacion_y_trabajo_pendiente": "¿Cruzas por la losa o pruebas a construir sobre el vacío?"
+    },
+    {
+      "id": "gm_aliviadero",
+      "titulo": "El último palmo",
+      "nivel": "Gondemunde · Regreso",
+      "sala": 5,
+      "receta": "agua + haz | tierra",
+      "objetivo": "Pisa la placa al desbordar el canal",
+      "antes": "Pisa la placa y arroja tierra a la poza hasta que el agua pase al canal.",
+      "solucion": "Prueba a dejar una losa en la placa y alimenta la poza con el Haz de Agua desde otra posición.",
+      "lugar": "La válvula de retorno necesita peso en la orilla cuando entra agua al canal.",
+      "reutilizacion_y_trabajo_pendiente": "¿Puedes soltar la placa y dejar que la tierra haga tu trabajo?"
+    },
+    {
+      "id": "gm_darsena",
+      "titulo": "La dársena partida",
+      "nivel": "Gondemunde · Regreso",
+      "sala": 6,
+      "receta": "agua + flecha | tierra + suelo + flecha",
+      "objetivo": "Cruza hasta el embarcadero del fondo",
+      "antes": "Riega el embudo para devolver el agua al dique y hacer flotar las tablas.",
+      "solucion": "Tiende losas de Tierra por la grieta seca. Compara qué le pasa a esa misma página sobre el agua.",
+      "lugar": "El embarcadero tiene dos tramos caídos. Uno conserva sus tablas en el agua y el otro ha quedado en seco.",
+      "reutilizacion_y_trabajo_pendiente": "¿Se distinguen la sima seca y las tablas hundidas desde la entrada?"
+    }
+  ]
+}

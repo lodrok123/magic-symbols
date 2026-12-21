@@ -66,3 +66,22 @@ func _escenario() -> void:
 	_ok("vaciar las celdas apaga persistencia sin esperar a la caducidad", not audio_v.playing)
 	vaciada.queue_free()
 	await process_frame
+
+	# Al cerrar el árbol, la voz puede salir antes que los dos dueños.
+	var a := Node3D.new()
+	var b2 := Node3D.new()
+	lanzador.mundo.add_child(a)
+	lanzador.mundo.add_child(b2)
+	var familia := RefCounted.new()
+	var consultas := [0]
+	var compartida := SonidoPersistencia3D.registrar(a,"agua",familia)
+	SonidoPersistencia3D.registrar(b2,"agua",familia,func() -> Vector3:
+		consultas[0] += 1
+		return b2.global_position)
+	var previas: int = consultas[0]
+	compartida.get_parent().remove_child(compartida)
+	a.free()
+	_ok("la voz fuera del árbol no vuelve a consultar posiciones", previas > 0 and consultas[0] == previas)
+	_ok("la voz retirada detiene el bucle y sale del registro", not compartida._audio.playing and not SonidoPersistencia3D._grupos.has(compartida._clave))
+	b2.free()
+	compartida.free()

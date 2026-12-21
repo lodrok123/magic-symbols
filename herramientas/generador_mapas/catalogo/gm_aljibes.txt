@@ -1,0 +1,31 @@
+; catalogo gm_aljibes
+; titulo Los aljibes gemelos
+; tipo premio
+; necesita fuego+flecha | agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cofre.abierto
+; diseno Gondemunde · Subida. Las dos tomas de la torre quedaron atadas junto a los aljibes.
+; alternativa A Llena cada vaso con el Haz de Agua o libera solo la toma que te falte.
+; alternativa B Prueba a cortar los dos cabos escalonados con una única descarga ancha de fuego.
+###########
+#..cc.cc..#
+#..cc.cc..#
+#.........#
+#.........#
+#.........#
+#.........#
+...........
+; pieza oeste cuenca 3 1 celdas=3,1..4,2
+; pieza este cuenca 6 1 celdas=6,1..7,2
+; pieza a manantial 3 1 caudal=3 volumen=0 rampa=no inicia=no
+; pieza b manantial 7 1 caudal=3 volumen=0 rampa=no inicia=no
+; pieza na nivel 4 2 objetivo=0.25
+; pieza nb nivel 6 2 objetivo=0.25
+; pieza izq cuerda 4 3
+; pieza der cuerda 5 4
+; puzle da cuando=izq.rota hace=a.abrir_cauce(3,30)
+; puzle db cuando=der.rota hace=b.abrir_cauce(3,30)
+; pieza cofre cofre 9 3 abre_si=na.alcanzado+nb.alcanzado abierto=$NIVEL.$ID.cofre da=oro:35

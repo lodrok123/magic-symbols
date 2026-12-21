@@ -122,6 +122,34 @@ func _tabla() -> void:
 					if p.x < -0.001 or p.x > 1.001 or p.y < -0.001 or p.y > 1.001:
 						guia_ok = false
 	_ok("1 la guía visible cabe en su caja de 1×1 para todos los glifos", guia_ok)
+	# 19/12/2026 (revisión de la chuleta): la guía es la runa (GUIA_RUNAS) y, leída tramo a tramo, da su trazo de la tabla.
+	var no_cuadran: PackedStringArray = []
+	for clave in TrazosRectos.GUIA_RUNAS:
+		var partes: PackedStringArray = []
+		for trazo in TrazosRectos.GUIA_RUNAS[clave]:
+			var dirs: PackedStringArray = []
+			for i in range((trazo as Array).size() - 1):
+				dirs.append(TrazosRectos.NOMBRES_DIR[TrazosRectos.direccion_de(Vector2(trazo[i + 1]) - Vector2(trazo[i]))])
+			partes.append(",".join(dirs))
+		if "|".join(partes) != String(clave):
+			no_cuadran.append("%s → %s" % [clave, "|".join(partes)])
+	_ok("1 cada runa de la guía se lee como su trazo de la tabla", no_cuadran.is_empty(), str(no_cuadran))
+	var sin_runa: PackedStringArray = []
+	for tabla in [TrazosRectos.ELEMENTOS, TrazosRectos.SELLOS]:
+		for nombre in tabla:
+			if not TrazosRectos.GUIA_RUNAS.has(String(tabla[nombre])):
+				sin_runa.append(String(nombre))
+	_ok("1 todos los glifos con trazo tienen su runa en la guía", sin_runa.is_empty(), str(sin_runa))
+	# Ninguna guía de varios trazos amontona dos trazos iguales encima (lo que hacía que ᚨ buscar se viera como ᚾ hielo).
+	var encima: PackedStringArray = []
+	for tabla in [TrazosRectos.ELEMENTOS, TrazosRectos.SELLOS]:
+		for nombre in tabla:
+			var lineas: Array = TrazosRectos.guia_polilineas(String(tabla[nombre]))
+			for i in range(lineas.size()):
+				for j in range(i + 1, lineas.size()):
+					if (lineas[i] as PackedVector2Array) == (lineas[j] as PackedVector2Array):
+						encima.append(String(nombre))
+	_ok("1 ninguna guía pinta dos trazos uno encima del otro", encima.is_empty(), str(encima))
 
 
 ## --- Lectura de direcciones ---

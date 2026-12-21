@@ -1680,7 +1680,7 @@ lo que es diseño nuevo, en `docs/DISENO_FUTURO.md`):
   `prueba_test2.gd` («es solo visual»).
 - **Consola limpia**: centralizar los `print()` en `PlayLog` o tras una
   constante `DEPURAR` (tarea 1.4).
-- **Arte pendiente**: `docs/ASSETS_PENDIENTES.md` y `docs/QA_ARTE.md`
+- **Arte pendiente**: `docs/ASSETS_PENDIENTES.md`
   (en parte de la era 2D); el presupuesto de triángulos por decidir, en
   `arte/meshy/PRESUPUESTO.md` (el árbol que se ve y los personajes).
 - **Validar jugando lo de la revisión EoW**: la fuerza del resaltado (hoy

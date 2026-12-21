@@ -246,7 +246,8 @@ func _fundido() -> float:
 func _poner(_delta: float) -> void:
 	var f: float = _fundido()
 	if _mat != null:
-		_mat.set_shader_parameter("intensidad", f)
+		var cobertura := float(objetivo.get_meta(&"intensidad_capa_fuego", 1.0)) if is_instance_valid(objetivo) else 1.0
+		_mat.set_shader_parameter("intensidad", f * cobertura)
 	if _luz != null and is_instance_valid(_luz):
 		var n: float = _ruido.get_noise_1d((_t + _fase) * LUZ_RUIDO_HZ) * 0.5 + 0.5          # 0..1, no es un seno
 		_luz.light_energy = LUZ_ENERGIA * f * (1.0 - LUZ_PARPADEO + 2.0 * LUZ_PARPADEO * n)

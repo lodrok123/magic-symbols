@@ -121,7 +121,7 @@ void fragment() {
 ##    recibe `amb_sombra_pers` (global de Ambiente3D; frío/cálido según la zona) × `piso_sombra`.
 ##  - MATCAP: textura de esfera PROCEDURAL (`textura_matcap()`, un lóbulo suave arriba-izquierda; ver su comentario) indexada por la normal en espacio de
 ##    vista. Se suma como emisión proporcional al color (no lava el color) con `matcap_intensidad`: el brillo ancho de plástico de juguete.
-##  - `plano` = 1 (modo_luz 0 del laboratorio): sin luz, sin matcap, color puro (equivale al UNSHADED de antes).
+##  - `plano` = 1 (modo_luz 0 del laboratorio): sin luz directa, sin matcap, color puro salvo en la jugadora pintada (equivale al UNSHADED de antes).
 const CODIGO_JUGUETE: String = """
 shader_type spatial;
 render_mode cull_back, specular_disabled, diffuse_lambert;
@@ -137,20 +137,226 @@ global uniform vec4 amb_sombra_pers;   // lo que llega a la sombra del personaje
 uniform float piso_sombra : hint_range(0.0, 1.0) = 0.3;
 uniform float brillo_luz : hint_range(0.3, 1.5) = 0.85;
 uniform float plano = 0.0;
+uniform bool jugadora_pintada = false;
+uniform bool piel_suave = false;
+uniform bool tela_canesu = false;
+uniform bool tela_pintada = false;
+
+// Manchas alargadas en las UV de la prenda. El filtro evita parpadeos
+// cuando el tamaño de la pincelada cae por debajo de un píxel.
+float pincel_tela(vec2 uv_tela) {
+	vec2 q = vec2(uv_tela.x + 0.26*uv_tela.y,uv_tela.y)*vec2(54.0,138.0);
+	float detalle = 1.0-smoothstep(0.7,3.0,length(fwidth(q)));
+	float trazo = sin(q.y+1.6*sin(q.x)) * cos(0.71*q.x-0.31*q.y);
+	return detalle*trazo;
+}
+uniform bool rostro_elfa = false;
+
+// Coordenadas del atlas original de jugadora_intermedia. El detalle se desvanece a distancia.
+float velo(vec2 p, vec2 radio) {
+	vec2 q = p / radio;
+	return exp(-dot(q,q));
+}
+vec3 detalle_elfa(vec3 col, vec2 uv) {
+	vec2 p = uv * 2048.0;
+	vec2 mejilla = p.x < 1250.0 ? p - vec2(1186.,1927.) : p - vec2(1319.,1980.);
+	float rubor = velo(mejilla,vec2(27.,16.)) + 0.40 * velo(p-vec2(1256.,1952.),vec2(11.,9.));
+	col *= vec3(1.,1.,1.) + rubor * vec3(0.035,-0.235,-0.143);
+	float detalle = 1.0-smoothstep(3.,11.,length(fwidth(p)));
+	vec2 q = vec2(abs(mejilla.x),mejilla.y);
+	float pecas = velo(q-vec2(9.,0.),vec2(1.7)) + velo(mejilla-vec2(-2.,4.),vec2(1.8)) + velo(mejilla-vec2(4.,-4.),vec2(1.4));
+	col *= 1.0 - 0.37 * detalle * pecas;
+	vec2 labio = p - vec2(1241.,1985.);
+	labio.y -= labio.x * 0.40;
+	col *= vec3(1.) - vec3(.09,.38,.30)*velo(labio,vec2(21.,5.));
+	vec2 iris = p.x < 1250. ? p-vec2(1201.,1883.) : p-vec2(1337.,1937.);
+	col += detalle * vec3(.96,.95,.89) * velo(iris-vec2(-5.,-7.),vec2(3.2));
+	return col;
+}
+// El color de partida incluye los bordados. La pincelada se fija a las UV al animar.
+vec3 pintar_jugadora(vec3 col, vec3 sin_sombra, vec4 t, vec2 uv, vec3 n) {
+	float l = dot(n,normalize(vec3(-0.54,0.73,0.42)));
+	float pinc = pincel_tela(uv*2.7)+0.56*pincel_tela(uv*5.6+0.12)+0.35*pincel_tela(uv*11.4);
+	float grano = pinc*0.048;
+	float valor_p = l+grano;
+	float ancho = 0.195;
+	float luz_p = smoothstep(-ancho,ancho,valor_p+0.14);
+	float alta = smoothstep(0.52-ancho,0.52+ancho,valor_p);
+	if (piel_suave) {
+		vec3 base = sin_sombra;
+		float pelo = 0.0;
+		if (rostro_elfa) {
+			base = detalle_elfa(base,uv);
+			pelo = (1.0-smoothstep(0.31,0.48,t.g/max(t.r,0.001)))*smoothstep(0.12,0.35,t.r);
+		}
+		float mascara = smoothstep(0.24,0.58,base.r)*(1.0-smoothstep(0.74,0.96,base.g/max(base.r,0.01)));
+		vec3 plano_piel = mix(base,vec3(1.,0.692,0.532),mascara*0.33);
+		vec3 sombra = vec3(0.77,0.49,0.49);
+		vec3 paleta = mix(sombra,vec3(1.0,0.94,0.91),luz_p);
+		paleta *= 1.0+(alta-0.4)*0.08+grano*0.35;
+		float cara_luz = smoothstep(-0.59,-0.07,l+grano*0.42);
+		vec3 cara_tono=mix(vec3(0.84,0.61,0.57),vec3(1.05,0.99,0.94),cara_luz);
+		cara_tono *= 1.0+grano*0.20+(alta-0.45)*0.06;
+		col = plano_piel*(rostro_elfa ? cara_tono : paleta);
+		if (rostro_elfa) {
+			vec2 px = uv*2048.;
+			vec2 mej = px.x<1250.?px-vec2(1186.,1927.):px-vec2(1319.,1980.);
+			float rub = velo(mej,vec2(32.,17.));
+			col *= vec3(1.0)+vec3(0.055,-0.28,-0.15)*rub*0.85;
+			// Coordenadas faciales enderezadas a partir de los centros de los iris.
+			vec2 d = px-vec2(1269.,1910.);
+			vec2 f = vec2(dot(d,vec2(.93,.37)),dot(d,vec2(-.37,.93)));
+			float cara = 1.-smoothstep(.80,1.,length(f/vec2(145.,128.)));
+			float fleco = smoothstep(-36.,-6.,f.x)* (1.-smoothstep(-102.,-56.,f.y-0.65*f.x+8.*sin(f.x*.043)));
+			float lateral = smoothstep(68.,110.,f.x+0.32*f.y);
+			float barbilla = smoothstep(69.,93.,f.y);
+			float sombra_uv = cara*max(fleco*.76,max(lateral,barbilla));
+			col *= vec3(1.055,1.04,1.02)-sombra_uv*vec3(.12,.29,.26);
+			vec2 ojo = px.x<1250.?px-vec2(1201.,1883.):px-vec2(1337.,1937.);
+			vec2 iris = vec2(dot(ojo,vec2(.93,.37)),dot(ojo,vec2(-.37,.93)));
+			float cerca = 1.-smoothstep(3.,10.,length(fwidth(px)));
+			float interior = 1.-smoothstep(.74,1.,length(iris/vec2(19.,23.)));
+			float arco = velo(iris-vec2(0.,12.),vec2(13.,6.))*interior;
+			col *= 1.-.24*velo(iris-vec2(0.,-13.),vec2(28.,9.));
+			col += vec3(.34,.14,.026)*arco;
+			col += cerca*vec3(1.,.94,.76)*(0.88*velo(ojo-vec2(-5.,-7.),vec2(3.8))+0.60*velo(iris-vec2(8.,8.),vec2(1.9)));
+			// Mechones cobrizos con menos contraste en las hendiduras.
+			grano=pinc*0.068;
+			valor_p=l+grano;
+			ancho=0.17;
+			luz_p=smoothstep(-ancho,ancho,valor_p+.14);
+			alta=smoothstep(.52-ancho,.52+ancho,valor_p);
+			float rel = clamp((t.g-texture(albedo_tex,uv,2.1).g)*3.2,-0.23,0.20);
+			vec3 pigmento = mix(vec3(0.50,0.24,0.36),vec3(0.90,0.77,0.73),luz_p);
+			pigmento = mix(pigmento,vec3(1.15,1.14,0.95),alta);
+			vec3 pelo_p = sin_sombra*pigmento*(1.0+grano+rel*1.5);
+			float banda = smoothstep(0.46,0.53,valor_p)*(1.0-smoothstep(0.63,0.73,valor_p));
+			pelo_p += vec3(0.26,0.15,0.055)*banda;
+			vec3 aclarado=sin_sombra*vec3(1.16,1.08,.96)+vec3(.039,.015,.007);
+			pelo_p=mix(pelo_p,aclarado,(.22+.14*(1.-luz_p)));
+			pelo_p+=vec3(.055,.027,.009)*(1.-.55*alta);
+			col=mix(col,pelo_p,pelo);
+		}
+	} else {
+		vec3 tinte=mix(vec3(0.53,0.50,0.66),vec3(1.02,1.02,1.0),luz_p);
+		tinte+=vec3(0.26,0.21,0.12)*alta*0.8;
+		col=mix(col,sin_sombra*tinte*(1.0+grano),0.72)*1.40;
+		col+=sqrt(max(col,vec3(0.)))*vec3(.11,.145,.076);
+	}
+	return col;
+}
+// El índice cero deja intactos a los personajes sin pintura de sumicio.
+uniform int sumicio = 0;
+const int GUERRERO = 1;
+const int ESPADACHIN = 2;
+const int ARQUERO = 3;
+const int ASESINO = 4;
+const int CHAMAN = 5;
+
+vec3 pintar_sumicio(vec3 col, vec4 t, vec2 uv, vec3 n) {
+	float L=dot(n,normalize(vec3(-.57,.72,.44)));
+	float trazo=pincel_tela(uv*1.52)+.62*pincel_tela(uv*3.25)+.27*pincel_tela(uv*6.6);
+	float valor=dot(t.rgb,vec3(.30,.59,.11));
+	vec3 bajo=texture(albedo_tex,uv,1.8).rgb;
+	float borde=clamp(dot(t.rgb-bajo,vec3(.55,1.1,.35)),-.12,.12);
+	vec3 rgb=pow(max(t.rgb,vec3(.00001)),vec3(.4545));
+	float verde=smoothstep(.15,.26,rgb.g-rgb.b)*smoothstep(.45,.7,rgb.g)*smoothstep(-.13,-.035,rgb.g-rgb.r);
+	float piel=verde;
+	float blanco=smoothstep(.68,.94,rgb.b)*smoothstep(.75,.92,rgb.g);
+	float calido=smoothstep(.06,.17,rgb.r-rgb.g)*(1.-piel);
+	float corte=L+.08*trazo+.61*borde;
+	float medio=smoothstep(-.27,-.015,corte);
+	float alto=smoothstep(.38,.62,corte);
+	vec3 osc=vec3(.48,.37,.45);
+	vec3 pigmento=mix(osc,vec3(.98,.91,.89),medio);
+	pigmento=mix(pigmento,vec3(1.22,1.13,1.02),alto);
+	vec3 tejido=col*pigmento*(1.+.055*trazo+.52*borde);
+	tejido+=sqrt(col)*vec3(.052,.04,.035)*medio;
+	tejido=mix(tejido,col*mix(vec3(.68,.63,.74),vec3(1.,.98,.93),smoothstep(-.38,.49,L))*(1.+.018*trazo),blanco);
+	float brillo=smoothstep(.39,.55,corte)*(1.-smoothstep(.65,.84,corte));
+	vec3 pelo=col*mix(vec3(.59,.38,.43),vec3(1.15,.97,.86),smoothstep(-.26,.08,corte));
+	pelo*=1.+alto*.20+.085*trazo+.62*borde;
+	pelo+=vec3(.12,.061,.025)*brillo*smoothstep(-.07,.08,borde+.033*trazo);
+	if (sumicio == GUERRERO || sumicio == ESPADACHIN) {
+		tejido=mix(tejido,pelo,.79*calido);
+	}else if(sumicio == ARQUERO){
+		tejido*=mix(vec3(1.),vec3(.79,.81,.92),calido);
+	}else{
+		tejido*=mix(vec3(1.),vec3(1.14,.91,.95),smoothstep(.01,.13,rgb.b-rgb.g+.09));
+	}
+	float suave=smoothstep(-.44,.08,L+trazo*.029);
+	vec3 carne=col*mix(vec3(.54,.62,.40),vec3(.96,1.03,.82),suave);
+	carne+=alto*vec3(.055,.037,.008);
+	float oreja=smoothstep(.11,.2,rgb.r-rgb.g)*smoothstep(.73,.88,rgb.r)*smoothstep(.40,.58,rgb.b);
+	tejido=mix(tejido,col*vec3(1.03,.72,.65),oreja);
+	col=mix(tejido,carne,piel);
+	col=mix(col,t.rgb,.11+.14*float(sumicio == CHAMAN));
+	if(sumicio == ASESINO) col*=vec3(1.09,1.04,1.08);
+	vec3 acento=vec3(1.);
+	if(sumicio == GUERRERO) acento=vec3(1.34,.77,.57);
+	if(sumicio == ESPADACHIN) acento=vec3(.69,.87,1.32);
+	if(sumicio == ARQUERO) acento=vec3(.52,1.10,.99);
+	if(sumicio == ASESINO) acento=vec3(1.28,.56,.67);
+	if(sumicio == CHAMAN) acento=vec3(1.24,1.06,.65);
+	float tinte_ropa=smoothstep(.04,.17,rgb.r-rgb.b)*(1.-piel)*(1.-blanco);
+	col*=mix(vec3(1.),acento,tinte_ropa*.61);
+	if(sumicio == ESPADACHIN || sumicio == ARQUERO){
+		float v=dot(col,vec3(.30,.58,.12));
+		vec3 azulado=sumicio == ESPADACHIN?vec3(.58,.93,1.40):vec3(.40,1.17,.82);
+		col=mix(col,azulado*v,tinte_ropa*(sumicio == ESPADACHIN?.34:.53));
+	}
+	if(sumicio == ARQUERO) col*=mix(vec3(1.),vec3(1.25,1.24,1.15),tinte_ropa);
+	col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.035);
+	col=max(col,vec3(0.));
+	float reflejo=smoothstep(.65,.86,valor)*smoothstep(.10,.40,borde*4.)*(1.-smoothstep(2.,6.,length(fwidth(uv*1024.))));
+	col+=vec3(.055,.05,.04)*reflejo;
+	return col;
+}
+
 void fragment() {
 	vec4 t = tiene_tex ? texture(albedo_tex, UV) : vec4(1.0);
 	vec3 col = t.rgb * albedo_color.rgb;
-	vec2 mc = NORMAL.xy * vec2(0.5, -0.5) + 0.5;
-	float hl = texture(matcap, mc).r;
-	vec3 brillo = mix(col, vec3(1.0), 0.35) * hl * matcap_intensidad * (1.0 - plano);
-	ALBEDO = col * (1.0 - plano);
+	if (sumicio != 0 && tiene_tex) {
+		col = pintar_sumicio(col, t, UV, normalize(mat3(INV_VIEW_MATRIX)*NORMAL));
+	}
+	vec3 sin_sombra = col;
+	vec3 rebote_tela = vec3(0.0);
+	if (tela_pintada) {
+		// El volumen sigue la orientación del tejido en el mundo al mover la cámara.
+		vec3 normal_mundo = normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+		float trazo = pincel_tela(UV);
+		float valor = dot(normal_mundo,normalize(vec3(-0.43,0.79,0.46))) + 0.09*trazo;
+		float medio = smoothstep(-0.32,-0.05,valor);
+		float claro = smoothstep(0.36,0.62,valor);
+		vec3 tono_tela = mix(vec3(0.80,0.88,1.08),vec3(1.04,1.05,1.04),medio);
+		tono_tela = mix(tono_tela,vec3(1.31,1.20,1.06),claro);
+		col *= mix(tono_tela*(1.0+0.052*trazo),vec3(1.0),plano);
+		// Luz de relleno teñida por el propio paño, sin reflejo blanco de plástico.
+		rebote_tela = sqrt(max(col,vec3(0.0))) * mix(vec3(0.039,0.053,0.076),vec3(0.105,0.081,0.049),claro);
+	} else if (tela_canesu) {
+		float pliegue = dot(normalize(NORMAL), normalize(vec3(-0.45,0.65,0.75)));
+		col *= 0.60 + 0.52 * smoothstep(-0.28, 1.0, pliegue);
+	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	EMISSION = col * plano + brillo + emision.rgb * emision_energia;
+	if (jugadora_pintada) {
+		col = pintar_jugadora(col, sin_sombra, t, UV, normalize(mat3(INV_VIEW_MATRIX)*NORMAL));
+		ALBEDO = col * (piel_suave ? 0.30 : 0.60);
+		EMISSION = col * (piel_suave ? 0.62 : 0.44) + emision.rgb * emision_energia;
+	} else {
+		vec2 mc = NORMAL.xy * vec2(0.5, -0.5) + 0.5;
+		float hl = texture(matcap, mc).r;
+		vec3 brillo = mix(col, vec3(1.0), 0.35) * hl * matcap_intensidad * (1.0 - plano);
+		ALBEDO = col * (1.0 - plano);
+		EMISSION = col * plano + brillo + rebote_tela * (1.0-plano) + emision.rgb * emision_energia;
+	}
 }
 void light() {
 	float w = dot(NORMAL, LIGHT) * 0.5 + 0.5;
 	float tono = 0.5 * smoothstep(0.15, 0.40, w) + 0.5 * smoothstep(0.55, 0.80, w);
+	if (piel_suave) {
+		tono = 0.75; // El sombreado facial ya está pintado en el fragmento.
+	}
 	float lit = tono * ATTENUATION;
 	vec3 pasos = mix(amb_sombra_pers.rgb * piso_sombra, vec3(brillo_luz), lit);
 	DIFFUSE_LIGHT += LIGHT_COLOR / PI * pasos * (1.0 - plano);

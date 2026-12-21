@@ -24,8 +24,6 @@
 ; pieza monton_paja decorado 4 4 modelo=paja escala=2.6 dx=0.35 dz=0 solido=si
 ; pieza helecho_a decorado 7 6 modelo=lost_fern_a escala=1.8
 ; pieza helecho_b decorado 4 7 modelo=lost_fern_a dx=-0.2 dz=0.2 escala=1.8
-; pieza helecho_c decorado 7 4 modelo=lost_fern_a dx=0.2 escala=1.8
+; pieza glifo cofre 6 5 modelo=legendario glifo=buscar abierto=lugarapostadero.lugar.glifo
 ; pieza farol brasero 3 5
-; puzle luz cuando=farol.encendido hace=flag.poner(lugarapostadero.lugar.luz)
-; pieza nota cofre 5 5 aparece_si=flag.lugarapostadero.lugar.luz abierto=lugarapostadero.lugar.nota da=oro:15
-; puzle leida cuando=nota.abierto hace=flag.poner(global.biosbardo.nota)
+; pieza nota nota 7 4 nido=si titulo=Notas_del_biosbardo flag=global.biosbardo.nota texto=«Canto_al_alba_junto_al_portón_de_leño_y_duermo_en_el_apostadero._Quien_lea_esto,_que_suba_a_Sumicio_y_lo_cuente.»_/_Las_notas_del_biosbardo._Los_guardias_del_portón_las_esperan.

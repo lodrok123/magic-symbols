@@ -1,0 +1,26 @@
+; catalogo ds_puente_torcido
+; titulo El puente torcido
+; tipo paso
+; necesita fuego+flecha
+; validacion aceptado
+; solo_mano si
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; pide quemar las dos cuerdas
+###########
+#.........#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#.........#
+#....##...#
+#....##...#
+#.........#
+...........
+; pieza puente puente 5 3 celdas=5,3+5,2 estilo=levadizo cuerda_a=ca cuerda_b=cb tendido_si=flag.$NIVEL.$ID.puente
+; pieza ca cuerda 4 4
+; pieza cb cuerda 7 4
+; puzle cae_a cuando=ca.rota si=cb.rota hace=puente.tender
+; puzle cae_b cuando=cb.rota si=ca.rota hace=puente.tender
+; puzle marca cuando=puente.tendido hace=flag.poner($NIVEL.$ID.puente)
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:40

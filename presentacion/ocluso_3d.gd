@@ -123,6 +123,7 @@ uniform float seta_agua = 0.0;
 uniform float seta_resonante = 0.0;
 uniform float obj_mojado = 0.0;
 uniform float obj_hielo = 0.0;
+uniform float obj_frente_hielo = 1.0;
 uniform float obj_calor = 0.0;
 uniform float obj_energia = 0.0;
 uniform float obj_agotado = 0.0;
@@ -227,6 +228,10 @@ float rafaga_muelle(float d, vec4 r, vec4 p, float alcance) {
 	return r.w * m * (1.0 - smoothstep(alcance * 0.3, alcance, d));
 }
 
+instance uniform float mata_id = 0.0;
+instance uniform vec4 mata_impacto = vec4(0.0);
+instance uniform vec4 mata_pie = vec4(0.0);
+varying float mojado_mata;
 void vertex() {
 	if (seta_contraccion > 0.0 && caja_y.y > 0.0001) {
 		float copa = smoothstep(0.30, 0.65, (VERTEX.y - caja_y.x) / caja_y.y);
@@ -296,6 +301,26 @@ void vertex() {
 		float k = smoothstep(0.0, 1.0, disolver);
 		VERTEX.xz *= 1.0 - 0.30 * k * hc;
 		VERTEX.y = mix(VERTEX.y, caja_y.x, 0.45 * k * hc);
+	}
+	mojado_mata = 0.0;
+	if (mata_id > 0.5 && abs(mata_id - float(INSTANCE_ID + 1)) < 0.5) {
+		vec3 p_mata = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float escala_mata = max(0.1, mata_pie.w / 1.32);
+		vec3 mata_rama = (p_mata - mata_pie.xyz) / escala_mata;
+		vec3 mata_frente = mata_pie.xyz - mata_impacto.xyz;
+		vec2 mata_rumbo = mata_frente.xz / max(length(mata_frente.xz), 0.01);
+		float mata_dist = length((p_mata - mata_impacto.xyz)*vec3(1.,.79,.73)) / escala_mata;
+		float mata_edad = max(0.,mata_impacto.w-.145*max(0.,mata_dist-.31));
+		float mata_onda = sin(mata_rama.x*8.+mata_rama.z*4.)*cos(mata_rama.y*9.-mata_rama.z*6.);
+		float mata_peso = smoothstep(.04,1.14,mata_rama.y);
+		float mata_fuerza = 1.-smoothstep(.38,1.65,mata_dist)*.76;
+		mojado_mata = smoothstep(0.,.32,mata_edad)*mata_fuerza*(1.-smoothstep(3.,8.,mata_edad))*(.91+.09*mata_onda);
+		float mata_latido = sin((11.+mata_onda*1.35)*mata_edad)*exp(-3.9*mata_edad)*mata_fuerza;
+		float mata_temblor = sin(mata_edad*16.+mata_rama.z)*sin(mata_edad*10.)*exp(-3.45*mata_edad);
+		vec3 mata_impulso = vec3(.49*mata_rumbo.x+.28*mata_rama.x,-.14,.49*mata_rumbo.y+.1*mata_rama.z);
+		vec3 mata_flexion = mata_peso*(mata_impulso*mata_latido+vec3(.035*mata_onda,.075*mata_onda,.03)*mata_temblor);
+		mata_flexion.y -= mojado_mata*(.035+.055*length(mata_rama.xz))*smoothstep(.02,.56,mata_rama.y);
+		VERTEX += inverse(mat3(MODEL_MATRIX)) * (mata_flexion * escala_mata);
 	}
 }
 
@@ -432,8 +457,19 @@ void fragment() {
 		float altura_obj = caja_y.y > 0.0001 ? clamp((vy-caja_y.x)/caja_y.y,0.0,1.0) : 0.5;
 		float humedo = 1.0-smoothstep(obj_mojado-0.15,obj_mojado+0.12,altura_obj+trama*0.1);
 		a.rgb *= 1.0-0.22*humedo*obj_mojado;
-		float escarcha = smoothstep(0.20,0.65,trama)*obj_hielo;
-		a.rgb = mix(a.rgb,vec3(0.62,0.8,0.91),escarcha*0.65);
+		if (obj_hielo > 0.0) {
+			// Frente irregular de abajo arriba. Las facetas quedan fijas en la pieza.
+			vec3 cristal = voronoi(po * 3.65);
+			float altura = altura_obj + (cristal.x-0.5)*0.13 + (trama-0.5)*0.08;
+			float avance = obj_frente_hielo * 1.38 - 0.18 - altura;
+			float capa = smoothstep(-0.06,0.06,avance) * smoothstep(0.0,0.16,obj_hielo);
+			float arista = 1.0 - smoothstep(0.008,0.068,cristal.z);
+			float filo = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),2.0);
+			float filo_helado = 1.0-smoothstep(0.0,0.11,abs(avance));
+			vec3 azul = mix(vec3(0.035,0.27,0.45),vec3(0.35,0.77,0.98),0.68*cristal.x+0.32*trama);
+			a.rgb = mix(a.rgb,azul,0.68*capa);
+			brillo_extra += vec3(0.45,0.85,1.0)*capa*(0.07+0.19*arista+0.42*filo+0.83*filo_helado);
+		}
 		float gris = dot(a.rgb,vec3(0.2126,0.7152,0.0722));
 		a.rgb = mix(a.rgb,vec3(gris*0.55),obj_agotado*0.8*(1.0-obj_frutos_vacios));
 		brillo_extra += vec3(1.0,0.12,0.015)*obj_calor*(0.35+trama*0.4);
@@ -460,9 +496,15 @@ void fragment() {
 	SPECULAR = mix(SPECULAR, 0.9, seta_copa * seta_agua);
 	ROUGHNESS = mix(ROUGHNESS, 0.38, seta_copa * seta_hielo);
 	ROUGHNESS = mix(ROUGHNESS,0.22,obj_mojado*0.8);
-	ROUGHNESS = mix(ROUGHNESS,0.48,obj_hielo*0.7);
+	ROUGHNESS = mix(ROUGHNESS,0.24,smoothstep(0.0,0.22,obj_hielo)*obj_frente_hielo);
 	EMISSION = emision.rgb * emision_energia * texture(tex_emision, uv).rgb + brillo_extra;
 
+	if (mojado_mata > 0.0) {
+		ALBEDO *= mix(vec3(1.),vec3(.48,.72,.84),mojado_mata);
+		ROUGHNESS = mix(ROUGHNESS,.32,mojado_mata);
+		float brillo_mata = pow(max(0.,dot(NORMAL,normalize(vec3(-.28,.45,.82)))),26.);
+		EMISSION += vec3(.28,.49,.5)*mojado_mata*brillo_mata;
+	}
 	if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS) {
 		// Todo en espacio de cámara: el círculo es de pantalla y el radio va en metros (ortogonal o perspectiva).
 		vec3 pv = (VIEW_MATRIX * vec4(oc_jugador.xyz, 1.0)).xyz;

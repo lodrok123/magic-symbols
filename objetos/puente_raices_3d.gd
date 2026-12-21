@@ -119,6 +119,8 @@ var _ancla: Node3D = null                ## el anclaje (estilo zarcillos), si se
 var _uniones: Array = []                 ## los zarcillos que unen cada anillo con el borde del tejido (también están en `_anillos`)
 var _anillos: Array = []                 ## los anillos del anclaje provisional (Node3D con escala 0 hasta cerrarse)
 var anclaje_cerrado: bool = false
+const TejidoVivo = preload("res://objetos/tejido_vivo.gd")
+var _tejido: TejidoVivo
 var _t_anclaje: float = 0.0
 
 
@@ -154,10 +156,21 @@ func preparar(celdas: Array, centros: Array, y_tope: float, y_agua: float, fx: V
 			mat.set_shader_parameter("rugosidad", 0.88)
 			mat.set_shader_parameter("especular", 0.2)
 			mat.set_shader_parameter("energia_borde", 3.4)
-			_montar_zarcillos(cuerpo, mat, i, d)
+			# El tejido continuo se prepara cuando se conoce el recorrido completo.
 		else:
 			_montar_ramas(cuerpo, mat, i * 7 + c.x * 3 + c.y)
 		_tramos.append({"celda": c, "centro": p, "dir": d, "raiz": raiz, "cuerpo": cuerpo, "mat": mat})
+	if zarcillos and not _tramos.is_empty():
+		var rumbo: Vector3 = _tramos[0].dir
+		if _tramos.all(func(t): return t.dir == rumbo):
+			_tejido = TejidoVivo.new()
+			add_child(_tejido)
+			_tejido.preparar(_tramos, CASILLA, _y_final() + 0.09, lado_nudo(rumbo))
+			losa_lista.connect(_activar_perfil, CONNECT_ONE_SHOT)
+		else:
+			for i in _tramos.size():
+				var tramo: Dictionary = _tramos[i]
+				_montar_zarcillos(tramo.cuerpo, tramo.mat, i, tramo.dir)
 
 
 ## Sentido del tramo `i`: hacia la casilla siguiente (el último, el mismo que el anterior); con una sola, `dir_txt` (por defecto hacia +z, el sur del mapa). Siempre un eje (±x o ±z).
@@ -199,6 +212,9 @@ func tender(_desde: Vector3 = Vector3.INF) -> void:
 	tendido = true
 	if _hilo != null:
 		_hilo.viajar(_dura_hilo)
+	if _tejido != null:
+		_tender_tejido()
+		return
 	for i in range(_tramos.size()):
 		_secuencia(_tramos[i] as Dictionary, i, i == _tramos.size() - 1)
 
@@ -217,7 +233,43 @@ func tender_ya() -> void:
 		_orientar(d)
 		losa_lista.emit(d["celda"] as Vector2i)
 	_cerrar_anclaje(false)
+	if _tejido != null:
+		_tejido.avanzar(TejidoVivo.FIN)
+		_tejido.brotar(false)
 	_poner_hojas(false)
+
+
+## Un frente compartido evita saltos entre casillas. Se habilita el paso
+## cuando el último cruce transversal de esa sección ya está tejido.
+func _activar_perfil(_celda: Vector2i) -> void:
+	_tejido.add_to_group("paso_zarcillos")
+
+
+func _tender_tejido() -> void:
+	var tw := create_tween()
+	tw.tween_interval(_dura_hilo + RETRASO_INICIAL_ZARCILLOS)
+	tw.tween_callback(_sonar_crece)
+	var anterior := TejidoVivo.INICIO
+	var avance := TejidoVivo.LONGITUD / float(_tramos.size())
+	for i in _tramos.size():
+		var tramo: Dictionary = _tramos[i]
+		tramo.raiz.visible = true
+		tramo.cuerpo.position.y = _y_final()
+		_orientar(tramo)
+		var corte := avance * (i + 1) + 0.73
+		if i == _tramos.size() - 1:
+			corte = TejidoVivo.FIN
+		tw.tween_callback(_salpicar.bind(tramo.centro))
+		tw.tween_method(_tejido.avanzar, anterior, corte, (corte - anterior) / avance * 0.405)
+		tw.tween_callback(tramo.mat.set_shader_parameter.bind("frente", 2.0))
+		tw.tween_callback(losa_lista.emit.bind(tramo.celda))
+		anterior = corte
+	if _ancla != null:
+		tw.tween_callback(_cerrar_anclaje.bind(true))
+		tw.tween_interval(_t_anclaje)
+	tw.tween_callback(_tejido.brotar.bind(true))
+	tw.tween_callback(_poner_hojas.bind(true))
+	tw.tween_callback(completo.emit)
 
 
 func _secuencia(l: Dictionary, i: int, ultima: bool) -> void:

@@ -886,7 +886,8 @@ static func reaccion_grande(e: Node3D, texto: String, color: Color, pos: Vector3
 	cuenta["reaccion"] = int(cuenta["reaccion"]) + 1
 	var mundo: Variant = e.get("mundo")
 	var en: Node = mundo as Node if mundo is Node else e.get_parent()
-	Combate3D.flotante(en, pos, texto, color, ESCALA_ROTULO)
+	if not texto.is_empty():
+		Combate3D.flotante(en, pos, texto, color, ESCALA_ROTULO)
 	Sfx.play(e, "reaccion_grande")
 	for n in e.get_tree().get_nodes_in_group("combate3d"):
 		if is_instance_valid(n) and not bool((n as Object).get("muerto")) and (n as Object).has_method("_iniciar_hitstop"):
@@ -1244,6 +1245,8 @@ static func carga(lanz: Lanzador3D, elemento: String) -> void:
 	if lanz == null or not lanz.is_inside_tree():
 		return
 	cuenta["carga"] = int(cuenta["carga"]) + 1
+	if elemento == "fuego" and VfxToyJuego.carga_solo_chispas(lanz._preparado.get("hechizo") as Hechizo):
+		return
 	var a := AroCarga.new()
 	a.name = "AroCarga"
 	a.lanz = lanz
@@ -1251,6 +1254,34 @@ static func carga(lanz: Lanzador3D, elemento: String) -> void:
 	a.color = Vfx3D.COLOR.get(elemento, Color.WHITE)
 	a.visible = ACTIVA
 	lanz.add_child(a)
+
+
+## 18/12/2026 (tirón al apuntar, medir_apuntar_desglose.gd): crear el aro costaba ~8 ms CADA vez que se entraba a apuntar. No era la malla: Godot borra el shader
+## de un StandardMaterial3D cuando deja de usarlo el último material con esas opciones, y como el aro anterior ya se había ido, cada aro nuevo lo volvía a compilar.
+## `_mat_carga` se queda vivo (y con él su shader); cada aro lleva una copia (su alfa se anima), que solo cambia colores. El toro se genera una vez y se comparte.
+static var _toro: TorusMesh = null
+static var _mat_carga: StandardMaterial3D = null
+
+
+static func material_carga() -> StandardMaterial3D:
+	if _mat_carga == null:
+		_mat_carga = StandardMaterial3D.new()
+		_mat_carga.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_mat_carga.emission_enabled = true
+		_mat_carga.emission_energy_multiplier = 2.0
+		_mat_carga.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mat_carga.get_rid()                     # que monte ya su shader (si no, no retiene nada)
+	return _mat_carga
+
+
+static func toro_carga() -> TorusMesh:
+	if _toro == null:
+		_toro = TorusMesh.new()
+		_toro.inner_radius = 0.9
+		_toro.outer_radius = 1.0
+		_toro.rings = 24
+		_toro.ring_segments = 8
+	return _toro
 
 
 static func carga_fin(lanz: Lanzador3D) -> void:
@@ -1275,19 +1306,10 @@ class AroCarga extends MeshInstance3D:
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		top_level = true
-		var m := TorusMesh.new()
-		m.inner_radius = 0.9
-		m.outer_radius = 1.0
-		m.rings = 24
-		m.ring_segments = 8
-		mesh = m
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mesh = Sensacion3D.toro_carga()
+		var mat: StandardMaterial3D = Sensacion3D.material_carga().duplicate() as StandardMaterial3D
 		mat.albedo_color = color.lerp(Color.WHITE, 0.25)
-		mat.emission_enabled = true
 		mat.emission = color
-		mat.emission_energy_multiplier = 2.0
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material_override = mat
 		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# Fuego conserva su ruta de ConjuroVfx3D/FasesFuego3D. Los otros

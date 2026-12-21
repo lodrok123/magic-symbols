@@ -28,7 +28,7 @@ func _initialize() -> void:
 	var l: Array = _e.limos
 	await _foto("fila_juego")
 	# Primeros planos frontales (cámara del juego cerrada sobre cada limo, 60° de inclinación = la del juego).
-	var cercas: Array = [["neutro", 0], ["fuego", 1], ["agua", 2], ["tierra", 8], ["hielo", 9], ["rayo", 10], ["viento", 11]]
+	var cercas: Array = [["neutro", 0], ["fuego", 1], ["agua", 2], ["tierra", 8], ["hielo", 9], ["rayo", 10], ["viento", 11], ["sonido", 12], ["naturaleza", 13]]
 	for par in cercas:
 		_e.enfocar(l[par[1]].global_position + Vector3(0, 0.3, 0), 1.7, 60.0)
 		await _esperar(0.45)
@@ -49,8 +49,8 @@ func _initialize() -> void:
 
 
 func _tres_cuartos(limo: Node3D, tam: float) -> void:
-	var dir: Vector3 = Vector3(0.45, -0.38, -0.8).normalized()
-	var foco: Vector3 = limo.global_position + Vector3(0, 0.3, 0)
+	var dir: Vector3 = Vector3(-0.34, -0.31, -0.88).normalized()
+	var foco: Vector3 = limo.global_position + Vector3(0, 0.39, 0)
 	_e.camara.size = tam
 	_e.camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), foco - dir * 40.0)
 	await _esperar(0.45)
@@ -65,12 +65,12 @@ func _hoja(l: Array) -> void:
 			ocultos.append(c)
 	if _env != null:
 		_env.background_color = Color(0.99, 0.965, 0.93)
-	var casillas: Array = [["Neutro", 0], ["Fuego", 1], ["Agua", 2], ["Tierra", 8], ["Viento", 11], ["Hielo", 9], ["Rayo", 10], ["Grande (fuego)", 6], ["Congelado", 4]]
+	var casillas: Array = [["Neutro", 0], ["Fuego", 1], ["Agua", 2], ["Tierra", 8], ["Viento", 11], ["Hielo", 9], ["Rayo", 10], ["Sonido", 12], ["Naturaleza", 13]]
 	var imgs: Array = []
 	for cs in casillas:
 		for lm in l:
 			(lm as Node3D).visible = (lm == l[cs[1]])
-		await _tres_cuartos(l[cs[1]], 3.1 if cs[1] == 6 else 1.9)      # el grande, más lejos para que se vea entero
+		await _tres_cuartos(l[cs[1]], 2.26)
 		await process_frame
 		var im: Image = root.get_viewport().get_texture().get_image()
 		var w: int = im.get_width()

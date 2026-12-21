@@ -529,11 +529,17 @@ class FuenteCasillas extends FuenteSolidez:
 	func es_parcial(c: Vector2i, con_objetos: bool = false) -> bool:
 		if not bloquea(c):
 			return false
-		if Terreno3D.huellas.has(c):
+		if Terreno3D.huellas.has(c) or Terreno3D.huellas_poli.has(c):
 			return true
 		return con_objetos and _es_objeto(c) and not _formas_de(c).is_empty()
 	func choca_punto(c: Vector2i, p: Vector3) -> bool:
 		var hay_forma: bool = false
+		if Terreno3D.huellas_poli.has(c):
+			hay_forma = true                         # 20/12: los cascos del modelo de las piezas (ver Terreno3D.huellas_poli)
+			var p2 := Vector2(p.x, p.z)
+			for poli in (Terreno3D.huellas_poli[c] as Array):
+				if _toca_poligono(p2, poli as PackedVector2Array):
+					return true
 		if Terreno3D.huellas.has(c):
 			hay_forma = true
 			for h in (Terreno3D.huellas[c] as Array):
@@ -1163,8 +1169,32 @@ static func realce_en(p: Vector3) -> float:
 	return terreno + mejor
 
 
+## 20/12/2026 (Pablo: «evitar que haya colisiones fantasma; todas las colisiones deben ser visibles, relativas al modelo»): en los mapas de letras el decorado
+## chocaba con un CÍRCULO de radio la mitad del lado mayor de la caja del modelo ENTERO (copa incluida) + MARGEN_HUELLA: un árbol de copa ancha paraba a la
+## jugadora a 1,5-2 u de su tronco, un tronco tumbado de 2,5 × 0,6 u lo hacía a 1,25 u por su lado estrecho, y las piezas que se atraviesan (arbustos, hierba)
+## ponían su círculo en las casillas bloqueadas vecinas. Ahora cada pieza pone los MISMOS cascos medidos sobre su modelo a la altura del cuerpo que usan los
+## niveles horneados (`Pieza3D.cascos_colision`: el tronco de los árboles, el contorno del resto). Polígonos en planta, en el mundo: Vector2i -> Array de PackedVector2Array.
+## El círculo de antes queda solo para una pieza marcada como que bloquea y sin casco (más baja que ColisionPieza.ALTO_MIN_SOLIDO).
+static var huellas_poli: Dictionary = {}
+
+
+## Los cascos de la pieza `id` en la transformación `tr`, como polígonos convexos cerrados en planta (mundo).
+static func _poligonos_pieza(id: String, tr: Transform3D) -> Array:
+	var res: Array = []
+	for nube in Pieza3D.cascos_colision(id):
+		var p2 := PackedVector2Array()
+		for v in (nube as PackedVector3Array):
+			var w: Vector3 = tr * v
+			p2.append(Vector2(w.x, w.z))
+		var casco: PackedVector2Array = Geometry2D.convex_hull(p2)
+		if casco.size() >= 4:
+			res.append(casco)
+	return res
+
+
 static func calcular_huellas(p_mundo: Node3D) -> int:
 	huellas.clear()
+	huellas_poli.clear()
 	jambas.clear()
 	realces.clear()
 	var lotes: Variant = p_mundo.get("_lotes")
@@ -1184,12 +1214,16 @@ static func calcular_huellas(p_mundo: Node3D) -> int:
 			primero = false
 		if primero:
 			continue
+		var traspasable: bool = ColisionPieza.modo(String(id)) == "ninguna"
 		for t in ((lotes as Dictionary)[id] as Array):
 			var tr: Transform3D = t
 			var c: Vector2i = celda_de(tr.origin)
 			var esc: float = tr.basis.get_scale().x
 			var centro: Vector3 = tr * caja.get_center()
 			var r: float = 0.5 * maxf(caja.size.x, caja.size.z) * esc
+			# 20/12: la forma con la que choca la pieza (ver `huellas_poli`). Una pieza que se atraviesa solo choca si el mapa la pidió sólida (su casilla bloqueada).
+			var propia: bool = bloqueada(c) and letra_de(c) != "#" and letra_de(c) != "~"
+			var polis: Array = [] if (traspasable and not propia) else _poligonos_pieza(String(id), tr)
 			if ColisionPieza.REALCE.has(String(id)):
 				var alto_r: float = (caja.position.y + caja.size.y) * tr.basis.get_scale().y * float(ColisionPieza.REALCE[String(id)])
 				for dy2 in range(-1, 2):
@@ -1198,13 +1232,22 @@ static func calcular_huellas(p_mundo: Node3D) -> int:
 						if not realces.has(q2):
 							realces[q2] = []
 						(realces[q2] as Array).append(Vector4(centro.x, centro.z, r * 0.9, alto_r))
+			if polis.is_empty() and not propia:
+				continue                         # nada sólido que poner (se atraviesa o se pisa) y no es la pieza de su casilla
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):
 					var q := c + Vector2i(dx, dy)
 					if bloqueada(q) and letra_de(q) != "#" and letra_de(q) != "~":
-						if not huellas.has(q):
-							huellas[q] = []
-						(huellas[q] as Array).append(Vector3(centro.x, centro.z, r))
+						if not polis.is_empty():
+							if not huellas_poli.has(q):
+								huellas_poli[q] = []
+							(huellas_poli[q] as Array).append_array(polis)
+						elif q == c:
+							if not huellas.has(q):
+								huellas[q] = []
+							(huellas[q] as Array).append(Vector3(centro.x, centro.z, r))
+						else:
+							continue
 						n += 1
 	# 3/12/2026: el mundo puede añadir huellas propias (las ruinas: el muro fino del pack por el eje de su casilla `#`; ver PruebaTest2.huellas_muros).
 	if p_mundo.has_method("huellas_muros"):
@@ -1256,7 +1299,7 @@ static func pisable(c: Vector2i, nivel: int, sube: bool, max_nivel: int, nada: b
 
 
 ## ¿Se ven dos puntos? Las casillas sólidas del mapa y las torres de tierra cortan la vista.
-static func linea_libre(a: Vector3, b: Vector3) -> bool:
+static func linea_libre(a: Vector3, b: Vector3, transparentes: Dictionary = {}) -> bool:
 	var d: Vector3 = b - a
 	d.y = 0.0
 	var largo: float = d.length()
@@ -1273,7 +1316,7 @@ static func linea_libre(a: Vector3, b: Vector3) -> bool:
 		var c: Vector2i = celda_de(a + u * rec)
 		if c != previa:
 			var l: String = letra_de(c)
-			if not en_mapa(c) or (l != "~" and bloqueada(c)) or altura_en(c) > nivel_vista or cubre_hielo(c):
+			if not en_mapa(c) or (l != "~" and bloqueada(c) and not transparentes.has(c)) or altura_en(c) > nivel_vista or cubre_hielo(c):
 				return false
 			previa = c
 		rec += paso

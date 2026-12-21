@@ -157,12 +157,18 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 				VfxReaccion3D.llamarada(padre, punto, esc)
 		"llamas_cuerpo": VfxReaccion3D.llamas_cuerpo(cuerpo, esc)
 		"llamas_flecha": VfxReaccion3D.llamas_flecha(cuerpo)
-		"apagar_vapor": VfxReaccion3D.apagar_vapor(padre, punto, cuerpo, esc)
+		"apagar_vapor":
+			# El apagado ya levanta vapor antes del aviso de ceguera.
+			if nombre != "cegado" or not cuerpo is Combate3D:
+				VfxReaccion3D.apagar_vapor(padre, punto, cuerpo, esc)
 		"apagar_soplo": VfxReaccion3D.apagar_soplo(padre, punto, cuerpo, esc)
 		"ceniza": VfxReaccion3D.ceniza(padre, punto, esc)
 		"mojar": VfxReaccion3D.mojar(padre, punto, esc)
 		"secar": VfxReaccion3D.secar(padre, punto, esc)
-		"escarcha": VfxReaccion3D.escarcha(padre, punto, esc)
+		"escarcha":
+			# La rotura de combate ya expulsa fragmentos. Evita volver a formar hielo al romperlo.
+			if nombre != "roto" or not cuerpo is Combate3D:
+				VfxReaccion3D.escarcha(padre, punto, esc)
 		"derretir": VfxReaccion3D.derretir(padre, punto, esc)
 		"descarga": VfxReaccion3D.descarga(padre, punto, esc)
 		"hundimiento": VfxReaccion3D.hundimiento(padre, punto, esc, dura_hundimiento(cuerpo))
@@ -171,12 +177,14 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 		"escudo_golpe": VfxReaccion3D.escudo_golpe(padre, punto, Vector3.UP, esc)
 		"escudo_roto": VfxReaccion3D.escudo_roto(padre, punto, false, esc)
 		"raices":
-			# R3: el corro de raíces del elemental, apretado a los pies del sujetado y dura lo que el enraizado (la mitad si estaba seco: ver `Combate3D.ENRAIZADO_S`).
-			var raices: RaicesElemental3D = RaicesElemental3D.avisar(padre, punto, 0.9 * esc, 0.05)
-			raices.brotar(Combate3D.ENRAIZADO_S)
-			raices.cerrar_sobre(punto)
-			# 6/11: y la plantita de `naturaleza.png` naciendo a sus pies (sin bucle: nace y se queda lo que dura el enraizado, luego se va).
-			ARTE_ENTORNO.brote(padre, punto, 0.5 * esc, Combate3D.ENRAIZADO_S)
+			# Combate3D ajusta sus raíces al estado real, incluido el doble de duración al mojarse.
+			if not cuerpo is Combate3D:
+				# R3: el corro de raíces del elemental, apretado a los pies del sujetado y dura lo que el enraizado (la mitad si estaba seco: ver `Combate3D.ENRAIZADO_S`).
+				var raices: RaicesElemental3D = RaicesElemental3D.avisar(padre, punto, 0.9 * esc, 0.05)
+				raices.brotar(Combate3D.ENRAIZADO_S)
+				raices.cerrar_sobre(punto)
+				# 6/11: y la plantita de `naturaleza.png` naciendo a sus pies (sin bucle: nace y se queda lo que dura el enraizado, luego se va).
+				ARTE_ENTORNO.brote(padre, punto, 0.5 * esc, Combate3D.ENRAIZADO_S)
 	var sfx: String = String(fila.get("sfx", ""))
 	if sfx != "":
 		var origen: Node = cuerpo if cuerpo != null and cuerpo.is_inside_tree() else padre

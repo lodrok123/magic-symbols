@@ -42,7 +42,10 @@ static var DEPURACION_EN_DEMO: bool = false
 
 
 ## ¿Responden ahora las teclas de prueba? Sí fuera de los kits de demo, o si `DEPURACION_EN_DEMO`.
+## 18/12/2026 (MS-76): en la build de la demo (preset «Windows (demo)», característica `demo`) nunca, en ningún nivel.
 static func teclas_de_prueba() -> bool:
+	if OS.has_feature("demo"):
+		return false
 	return DEPURACION_EN_DEMO or not kit_de_demo
 
 

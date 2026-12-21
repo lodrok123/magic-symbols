@@ -64,7 +64,7 @@
 ; pieza t5_cofre cofre 7 15 aparece_si=t5_fondo.activo|t5_placa.activo da=oro:20
 ; pieza t5_boton pulsador 2 12 modo=magia
 ; pieza t5_placa pulsador 6 12 modo=presencia
-; puzle t5_boton_apaga cuando=t5_boton.pulsado hace=t5_trampa.apagar(8)
+; puzle t5_boton_apaga cuando=t5_boton.pulsado hace=t5_trampa.apagar(11.5)
 ; --- T6 BLOQUE DE ENLACE (x 9..15, y 11..17): el cristal (9,12) solo late cuando le da un hechizo (cada=0); su veta (10..11, 12) y (13..14, 12) tiene un HUECO en (12,12) que solo conduce con un bloque de tierra encima. Al otro lado, el receptor
 ; ---   (15,12) pide un pulso de TIERRA y abre la puerta (12,14) (detras, un cofre). Hace falta el bloque sobre el hueco (tierra + barrera desde (12,11)) Y un hechizo de TIERRA al cristal (tierra + flecha desde (9,13)): con fuego el pulso llega pero el receptor
 ; ---   no lo acepta, sin bloque el pulso se para en el hueco. El pulso de la propia jugadora (tierra + flecha + ᚱ) lanzado sobre la veta tambien vale. Vias: boton ! (10,13) activa el receptor · placa @ (14,13) abre la puerta.

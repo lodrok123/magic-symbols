@@ -4,6 +4,7 @@ extends Node
 ##   F6  rearmar y repetir: cofre cerrado con su columna, jugadora recolocada y glifo SIN entregar (sin reiniciar)
 ##   F7  PAUSA_AL_FINAL on/off   (fase 2: escritura trazo a trazo y una sola pausa al final / pausa tras el travelling e inscripción de golpe, como antes)
 ##   F8  ANTICIPACION_B2 on/off  (temblor + empujón + estallido / apertura de antes)
+##   F9 alterna entre reliquia con transcripción y la ceremonia original para la siguiente apertura.
 ##   Esc salta la ceremonia (solo desde la 2.ª vez, como en el juego)
 ## No ensucia nada: la ceremonia va con `modo_prueba = false` (es la REAL: flags, glifo, botín), pero Flags/Estado nacen vacíos al arrancar y NADIE los guarda (solo
 ## los puntos de guardado llaman a `Partida.guardar`, que esta escena no tiene). Al cerrar la ventana no queda nada; F6 deshace flags y glifo de este cofre.
@@ -18,6 +19,41 @@ var _jugador: Node3D = null
 var _z: Puzle3D = null
 var _tesoro: Puzle3D.CofrePuzle = null
 var _rotulo: Label = null
+var reliquia_activa := true
+const Reliquia = preload("res://laboratorios/reliquia_pulso.gd")
+
+func _al_entrar(n: Node) -> void:
+	if n is SecuenciaCofreLegendario3D and reliquia_activa:
+		_montar_reliquia.call_deferred(n)
+
+func _montar_reliquia(n: SecuenciaCofreLegendario3D) -> void:
+	if not is_instance_valid(n) or not n.activa:
+		return
+	Reliquia.montar(n)
+	_rotulo.hide()
+	_lanzador.capa_ui.hide()
+	_jugador.hud_eow.hide()
+	n.terminada.connect(_volver_al_juego, CONNECT_ONE_SHOT)
+
+func _volver_al_juego() -> void:
+	_rotulo.show()
+	_lanzador.capa_ui.show()
+	_jugador.hud_eow.show()
+
+func _restaurar_salida() -> void:
+	var pared := _z.nodo("salida") as ParedHuecaPulso3D
+	if pared == null or not pared.abierta:
+		return
+	Flags.i().quitar(pared.flag)
+	pared.abierta = false
+	pared._t_abrir = -1.0
+	pared.position.y = pared._y0
+	pared.visible = true
+	if is_instance_valid(pared._modelo):
+		pared._modelo.position.x = 0.0
+	pared._bloquear(true)
+	pared.set_process(true)
+
 
 
 func _ready() -> void:
@@ -46,6 +82,7 @@ func _ready() -> void:
 		return
 	for e in get_tree().get_nodes_in_group("combate3d"):
 		(e as Combate3D).quieto = true
+	_tesoro.child_entered_tree.connect(_al_entrar)
 	_rotulo_crear()
 	_poner_paginas()
 	var receptor: ReceptorPulso3D = _z.nodo("ante_cofre") as ReceptorPulso3D
@@ -80,6 +117,9 @@ func _rearmar() -> void:
 			s.cancelar()
 		s.queue_free()
 	_tesoro.secuencia = null
+	for pista in get_tree().get_nodes_in_group(PistaGlifo.GRUPO):
+		pista.queue_free()
+	_restaurar_salida()
 	if _tesoro.flag_abierto != "":
 		Flags.i().quitar(_tesoro.flag_abierto)
 	Flags.i().quitar(Puzle3D.FLAG_GLIFO_GANADO + _tesoro.glifo)
@@ -97,7 +137,9 @@ func _rotulo_crear() -> void:
 	capa.layer = 100
 	add_child(capa)
 	_rotulo = Label.new()
-	_rotulo.position = Vector2(10, 6)
+	_rotulo.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_rotulo.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_rotulo.position.y = 8
 	_rotulo.add_theme_font_size_override("font_size", 13)
 	_rotulo.add_theme_color_override("font_color", Color(1, 0.95, 0.7))
 	_rotulo.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -109,8 +151,8 @@ func _rotulo_crear() -> void:
 func _actualizar_rotulo() -> void:
 	if _rotulo == null:
 		return
-	_rotulo.text = "COFRE LEGENDARIO · E abre · F6 rearmar y repetir · F7 pausa al final: %s · F8 anticipación: %s" % [
-		"sí" if CeremoniaCofre3D.PAUSA_AL_FINAL else "no", "sí" if CeremoniaCofre3D.ANTICIPACION_B2 else "no"]
+	_rotulo.text = "E  Abrir   ·   F6  Reiniciar   ·   F7  Pausa %s   ·   F8  Anticipación %s   ·   F9  Reliquia %s" % [
+		"sí" if CeremoniaCofre3D.PAUSA_AL_FINAL else "no", "sí" if CeremoniaCofre3D.ANTICIPACION_B2 else "no", "sí" if reliquia_activa and CeremoniaCofre3D.PAUSA_AL_FINAL else "no"]
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -119,6 +161,11 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	match (ev as InputEventKey).keycode:
 		KEY_F6:
 			_rearmar()
+		KEY_F9:
+			reliquia_activa = not reliquia_activa
+			if reliquia_activa:
+				CeremoniaCofre3D.PAUSA_AL_FINAL = true
+			_actualizar_rotulo()
 		KEY_F7:
 			CeremoniaCofre3D.PAUSA_AL_FINAL = not CeremoniaCofre3D.PAUSA_AL_FINAL
 			_actualizar_rotulo()

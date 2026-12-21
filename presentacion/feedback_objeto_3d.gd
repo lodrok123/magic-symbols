@@ -9,6 +9,9 @@ var caja: AABB
 var _arcos: MeshInstance3D
 var _reloj: float = 0.0
 var _fase: float = 0.0
+var _frente_hielo := 0.0
+var _bornes := 0.0
+const DESCARGA := preload("res://presentacion/vfx/shaders/descarga_objeto.gdshader")
 var copiar_materiales: bool = false
 
 static func instalar(dueno: Node3D, visual: Node3D, copiar: bool = false) -> Node3D:
@@ -55,6 +58,12 @@ func montar(visual: Node3D) -> void:
 	set_process(false)
 
 func estado(mojado: float = 0.0, hielo: float = 0.0, calor: float = 0.0, energia: float = 0.0, agotado: float = 0.0) -> void:
+	if hielo <= 0.0:
+		_frente_hielo = 0.0
+	elif valores.hielo <= 0.0:
+		_poner_frente(0.0)
+	if energia > 0.0 and valores.energia <= 0.0:
+		_reloj = 0.0
 	var entradas := [mojado,hielo,calor,energia,agotado]
 	var claves := ["mojado","hielo","calor","energia","agotado"]
 	for i in claves.size():
@@ -64,43 +73,89 @@ func estado(mojado: float = 0.0, hielo: float = 0.0, calor: float = 0.0, energia
 		_arcos = MeshInstance3D.new()
 		_arcos.name = "DescargasObjeto"
 		_arcos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.albedo_color = color_energia
-		m.emission_enabled = true
-		m.emission = color_energia
-		m.emission_energy_multiplier = 0.8
-		_arcos.material_override = m
+		var mat := ShaderMaterial.new()
+		mat.shader = DESCARGA
+		mat.set_shader_parameter("color_arco", color_energia)
+		_arcos.material_override = mat
+		_arcos.mesh = ImmediateMesh.new()
 		add_child(_arcos)
+		var nexo := get_parent() as NexoRayo3D
+		if nexo != null:
+			_bornes = nexo._pieza._borne_x if nexo._pieza != null else NexoRayo3D.RADIO + 0.1
 	if _arcos != null:
 		_arcos.visible = energia > 0.0
-		_arcos.material_override.albedo_color = color_energia*(0.25+0.75*sqrt(valores.energia))
-		_arcos.material_override.emission_energy_multiplier = 0.8*sqrt(valores.energia)
-	set_process(energia>0.0)
+		(_arcos.material_override as ShaderMaterial).set_shader_parameter("intensidad",sqrt(valores.energia))
+	set_process(energia > 0.0 or (hielo > 0.0 and _frente_hielo < 1.0))
+
+
+func _poner_frente(f: float) -> void:
+	_frente_hielo = f
+	for m in materiales:
+		m.set_shader_parameter("obj_frente_hielo", f)
+
 
 func marcar_frutos_vacios() -> void:
 	for m in materiales: m.set_shader_parameter("obj_frutos_vacios",1.0)
 
 func _process(delta: float) -> void:
+	if valores.hielo > 0.0 and _frente_hielo < 1.0:
+		_poner_frente(minf(1.0, _frente_hielo + delta / 0.44))
+		if _frente_hielo >= 1.0 and valores.energia <= 0.0:
+			set_process(false)
+	if _arcos == null or valores.energia <= 0.0:
+		return
 	_fase += delta
 	_reloj -= delta
-	if _arcos == null or valores.energia <= 0.0 or _reloj>0.0: return
-	_reloj = lerpf(0.32,0.12,valores.energia)
-	var mesh := ImmediateMesh.new()
+	if _reloj > 0.0:
+		return
+	_reloj = lerpf(0.25, 0.105, valores.energia)
+	var mesh := _arcos.mesh as ImmediateMesh
+	mesh.clear_surfaces()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var centro: Vector3 = caja.get_center()
-	var tam: float = maxf(caja.size.length()*0.35,0.12)
-	for arco in (3 if valores.energia>0.25 else 1):
-		var angulo: float = _fase*3.1+arco*TAU/3.0
-		var a: Vector3 = centro+Vector3(cos(angulo)*tam,caja.size.y*0.25,sin(angulo)*tam)
-		for i in 5:
-			var b: Vector3 = a+Vector3(sin(i*5.0+_fase*17.0)*tam*0.18,-tam*0.16,cos(i*4.0+arco)*tam*0.15)
-			var lateral: Vector3 = (b-a).cross(Vector3.FORWARD).normalized()*maxf(0.004,tam*0.012)
-			for v in [a-lateral,a+lateral,b+lateral,a-lateral,b+lateral,b-lateral]: mesh.surface_add_vertex(v)
-			a = b
+	var cam := get_viewport().get_camera_3d()
+	var vista := global_basis.inverse() * cam.global_basis.z if cam != null else Vector3.BACK
+	var centro := caja.get_center()
+	var tam := clampf(caja.size.length()*0.32,0.16,1.6)
+	var ancho := clampf(0.060*tam,0.024,0.066)
+	if _bornes > 0.0:
+		# La descarga conecta los extremos reales de la pila y se bifurca hacia el agua.
+		var punta := Vector3(centro.x,caja.end.y,centro.z)
+		var cima := punta + Vector3.UP * (0.28 + 0.10*sin(_fase*18.0))
+		_trazar(mesh, punta-Vector3.RIGHT*_bornes,cima,vista,ancho,0.0)
+		_trazar(mesh, cima,punta+Vector3.RIGHT*_bornes,vista,ancho,2.1)
+		_trazar(mesh, cima,centro+Vector3(sin(_fase*20.0)*0.27,0.12,0.05),vista,ancho*0.62,3.8)
+	else:
+		# En los demás objetos, abrazar el volumen en vez de continuar bajo el suelo.
+		for i in (3 if valores.energia>0.25 else 1):
+			var a := _fase*2.7 + i*TAU/3.0
+			var inicio := centro + Vector3(cos(a)*caja.size.x,0.8*caja.size.y,sin(a)*caja.size.z)*0.5
+			var medio := centro + Vector3(cos(a+0.36)*caja.size.x,0.0,sin(a+0.36)*caja.size.z)*0.62
+			var fin := centro + Vector3(cos(a+0.9)*caja.size.x,-0.75*caja.size.y,sin(a+0.9)*caja.size.z)*0.48
+			_trazar(mesh,inicio,medio,vista,ancho,a)
+			_trazar(mesh,medio,fin,vista,ancho,a+1.5)
 	mesh.surface_end()
-	_arcos.mesh = mesh
+
+
+func _trazar(mesh: ImmediateMesh, inicio: Vector3, fin: Vector3, vista: Vector3, ancho: float, fase: float) -> void:
+	var eje := fin-inicio
+	var lateral := eje.cross(vista).normalized()
+	if lateral.length_squared() < 0.01:
+		lateral = Vector3.RIGHT
+	var a := inicio
+	var extremo := lateral * ancho
+	for i in range(1,7):
+		var u := i/6.0
+		var salto := sin(i*8.75+fase*9.0+_fase*43.0)
+		var b := inicio.lerp(fin,u) + lateral * (salto*eje.length()*0.16*sin(u*PI))
+		var siguiente := lateral * ancho * (1.0+0.24*salto)
+		for j in [0,1,2,0,2,3]:
+			var izq: bool = j == 0 or j == 3
+			var lado := -1.0 if izq else 1.0
+			mesh.surface_set_uv(Vector2(0.0 if izq else 1.0,u if j >= 2 else u-1.0/6.0))
+			mesh.surface_add_vertex(b+siguiente*lado if j >= 2 else a+extremo*lado)
+		a = b
+		extremo = siguiente
+
 
 static func sacudir(visual: Node3D, fuerza: float = 0.10) -> void:
 	var anterior: Variant = visual.get_meta("feedback_sacudida") if visual.has_meta("feedback_sacudida") else null

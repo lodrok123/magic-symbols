@@ -1,0 +1,31 @@
+; catalogo gm_ascensor_flotador
+; titulo La torre se sube llenándola
+; tipo paso
+; necesita agua+flecha
+; bioma ruinas
+; espejo no
+; entrada s
+; bocas n
+; validacion pendiente
+; pide agua
+; resuelto rj.abierta
+; diseno 19/12/2026 · Gondemunde, T2. La Torre da Hedra era el depósito de agua de la ciudadela: su pozo interior está seco y la plataforma de tablas, caída en el fondo. Agua al EMBUDO de la torre: abre el caño, el pozo se llena y las tablas suben con el agua; cuando quedan a ras se pisan y la reja de la planta de arriba se abre. Aproximación: la subida de verdad (ascensor flotante, MS-522) no existe; aquí el «subir» es que las tablas lleguen a ras (pieza `puente_tablas`, 15/12) y abran la salida. Llenado como `lab_vaso_ancho`.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua embudo desde 5:6 | espera tablas a_ras | espera rj abierta | max 150 | cruza 5:6 a 3:0
+; prueba nada: nunca tablas a_ras | durante 8
+; prueba nada_fuego: golpe fuego embudo desde 5:6 | nunca tablas a_ras | durante 8
+###R###
+#.....#
+#ccccc#
+#ccccc#
+#ccccc#
+#.....#
+#.....#
+.......
+; pieza rj puerta 3 0 modelo=reja
+; pieza pozo cuenca 1 2 celdas=1,2..5,4
+; pieza cano manantial 1 2 caudal=3 volumen=0 rampa=no inicia=no
+; pieza tablas puente_tablas 3 4 celdas=3,4+3,3+3,2 margen=0.2
+; pieza embudo pulsador 5 5 modo=agua rearme=2
+; puzle llena cuando=embudo.pulsado hace=cano.abrir_cauce(3,140)
+; puzle abre cuando=tablas.a_ras hace=rj.abrir

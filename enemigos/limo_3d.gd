@@ -25,7 +25,7 @@ signal crecio(tamano: float)
 signal curado(cantidad: float)
 signal dividido(hijos: Array)                 ## D3: se partió; los limos que dejó
 
-const ELEMENTOS: PackedStringArray = ["fuego", "agua", "hielo", "rayo", "tierra", "viento"]
+const ELEMENTOS: PackedStringArray = ["fuego", "agua", "hielo", "rayo", "tierra", "viento", "sonido", "naturaleza"]
 const VIDA: float = 30.0                    ## 29/10 (DANO_Y_TINTA): 60 → 30
 const DANO: float = 15.0
 const MULT_DANO_GRANDE: float = 2.0
@@ -92,7 +92,8 @@ static func crear(p_mundo: Node3D, pos: Vector3, p_elemento: String = "", p_gran
 	l.mundo = p_mundo
 	l.position = pos
 	l.casa = pos
-	l.elemento = p_elemento if ELEMENTOS.has(p_elemento) else ""
+	var el := p_elemento.strip_edges().to_lower().trim_prefix("limo_").trim_prefix("lesma_")
+	l.elemento = el if ELEMENTOS.has(el) else ""
 	l.grande = p_grande and l.elemento != ""
 	l.pequeno = p_pequeno and not l.grande
 	p_mundo.add_child(l, true)
@@ -125,12 +126,11 @@ func _ready() -> void:
 	snd_paso = ""                            # 2/11 (tarea R): el limo repta, sin pisadas
 	cuerpo = LimoVisual3D.new()
 	cuerpo.name = String(name) + "_cuerpo"
-	mundo.add_child(cuerpo)
+	# Nacer teñida no es una absorción. También vale para hijos y reintentos.
+	cuerpo.elemento = elemento
+	cuerpo.tamano = _tam()
 	cuerpo.position = position
-	if elemento != "":
-		cuerpo.cargar(elemento)
-	if grande or pequeno:
-		cuerpo.tamano = _tam()
+	mundo.add_child(cuerpo)
 	altura = _alto()
 	var forma := CapsuleShape3D.new()
 	forma.radius = _radio_limo()
@@ -148,6 +148,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_apagar_preparacion()
 	# Lo quitan de la escena sin morir (el vigía de una sala ya limpia, cambio de nivel): el cuerpo se va con él. Muriendo, el cuerpo acaba su animación y se borra solo.
 	if bloque != null and is_instance_valid(bloque):
 		bloque.deshacer()                                    # D3: su bloque no se queda solo en el mundo
@@ -299,7 +300,7 @@ func prever_golpe(hechizo: Hechizo, dir: Vector3, empuje_previo: Dictionary = {}
 func absorber(el: String, acc: String, cura: float = CURA_MIN, origen: String = "hechizo") -> void:
 	if muerto:
 		return
-	var col: Color = Pulso3D.color_de(el)
+	var col: Color = LimoVisual3D.color_de(el)
 	var curada: float = 0.0
 	match acc:
 		"tine":
@@ -385,11 +386,11 @@ func _al_crecer() -> void:
 
 ## Nombre y rombo de la barra: del color de su elemento (sin teñir, blanco).
 func _rotular() -> void:
-	nombre = "Limo" + (" grande" if grande else (" pequeño" if pequeno else "")) + ((" de " + elemento) if elemento != "" else "")
+	nombre = "Lesma" + (" grande" if grande else (" pequeña" if pequeno else "")) + ((" de " + elemento) if elemento != "" else "")
 	if _nombre_etiqueta != null:
 		_nombre_etiqueta.text = nombre
 	if _marca_debil != null:
-		_marca_debil.modulate = Pulso3D.color_de(elemento) if elemento != "" else Color.WHITE
+		_marca_debil.modulate = LimoVisual3D.color_de(elemento) if elemento != "" else Color.WHITE
 
 
 ## =====================================================================================================
@@ -434,7 +435,7 @@ func dividirse(origen: String = "hechizo") -> bool:
 	var celdas: Array = _celdas_para_hijos()
 	if celdas.size() < N_HIJOS:
 		return false
-	var col: Color = Pulso3D.color_de(elemento) if elemento != "" else Color.WHITE
+	var col: Color = LimoVisual3D.color_de(elemento) if elemento != "" else Color.WHITE
 	hijos = []
 	for c in celdas:
 		var h: Limo3D = Limo3D.crear(mundo, Terreno3D.centro_de(c as Vector2i, Terreno3D.y_pies(c as Vector2i)), elemento, false, not grande)
@@ -862,6 +863,91 @@ func _distancia_libre(dir: Vector3, maximo: float) -> float:
 	return hecho
 
 
+# Una sola elección por elemento. Los demás usan su patrón de ImpactoLesma.
+const ANILLOS := {
+	"fuego": preload("res://enemigos/anillo_fuego_lesma.gd"),
+	"agua": preload("res://enemigos/anillo_agua_lesma.gd"),
+	"tierra": preload("res://enemigos/anillo_tierra_lesma.gd"),
+}
+const ImpactoLesma = preload("res://enemigos/impacto_lesma.gd")
+const EstelaMundo = preload("res://presentacion/vfx/toy/estela_mundo_toy.gd")
+# El emisor sigue el centro deformado y se elimina al aterrizar o interrumpirse.
+# Las partículas ya desprendidas terminan su vida en coordenadas del mundo.
+class EmisorLesma extends Node3D:
+	var proyectil := true
+
+var _emisor: EmisorLesma
+var _carga_visual: MeshInstance3D
+var _estela_visual: MeshInstance3D
+var _recorrido := PackedVector3Array()
+var _tiempo_muestra := 0.0
+
+
+func _sonido_lesma(fase: String, extra: float = 0.0) -> void:
+	var variante := elemento if elemento != "" else "neutra"
+	var tono := 0.86 if grande else (1.18 if pequeno else 1.0)
+	Sfx3D.play(self, "lesma_"+variante+"_"+fase, extra, tono)
+
+
+func _huella_lesma(pos: Vector3, escala: float, duracion: float, carga: bool = false, impacto: bool = false) -> void:
+	var tinta := LimoVisual3D.color_de(elemento) if elemento != "" else Color("5244af")
+	if elemento == "agua":
+		tinta = LimoVisual3D.PALETA_AGUA.SOMERO
+	elif elemento == "tierra":
+		tinta = TierraToy.COLOR_PUA
+	var efecto := ImpactoLesma.crear(mundo,pos,radio_golpe()*escala,int(LimoVisual3D.PATRONES.get(elemento,0)),tinta,duracion,carga,impacto)
+	if carga:
+		_carga_visual = efecto
+
+
+func _cerrar_estela() -> void:
+	if is_instance_valid(_emisor):
+		_emisor.proyectil = false
+		_emisor.queue_free()
+		_emisor = null
+
+
+func _apagar_preparacion() -> void:
+	_cerrar_estela()
+	if is_instance_valid(_carga_visual):
+		_carga_visual.queue_free()
+		_carga_visual = null
+	if is_instance_valid(_estela_visual):
+		_estela_visual.hide()
+
+
+func _seguir_estela(delta: float, inicio: bool) -> void:
+	if inicio and _accion == "acometida" and elemento in ["fuego","agua","tierra"] and EstelaMundo.activa:
+		_emisor = EmisorLesma.new()
+		cuerpo._squash.add_child(_emisor)
+		_emisor.position = Vector3(0,0.24,0)
+		mundo.add_child(EstelaMundo.crear(_emisor,elemento,(0.28 if elemento == "fuego" else 0.21)*_tam()))
+	if is_instance_valid(_emisor):
+		return
+	var centro := cuerpo._squash.to_global(Vector3(0,0.25,0))
+	if inicio:
+		if _estela_visual == null:
+			_estela_visual = ImpactoLesma.estela(cuerpo)
+		_estela_visual.global_transform = Transform3D(Basis.IDENTITY,centro)
+		_recorrido.resize(13)
+		_recorrido.fill(Vector3.ZERO)
+		_tiempo_muestra = 0.0
+		var m := _estela_visual.material_override as ShaderMaterial
+		m.set_shader_parameter("tinta",LimoVisual3D.color_de(elemento) if elemento != "" else Color("5141ba"))
+		m.set_shader_parameter("tipo",int(LimoVisual3D.PATRONES.get(elemento,0)))
+		m.set_shader_parameter("tam",_tam()*(1.15 if _accion=="acometida" else 0.76))
+		_estela_visual.show()
+	if _estela_visual == null or not _estela_visual.visible:
+		return
+	_tiempo_muestra += delta
+	while _tiempo_muestra >= 1.0/60.0:
+		_tiempo_muestra -= 1.0/60.0
+		for i in range(12,0,-1):
+			_recorrido[i] = _recorrido[i-1]
+	_recorrido[0] = centro-_estela_visual.global_position
+	(_estela_visual.material_override as ShaderMaterial).set_shader_parameter("muestras",_recorrido)
+
+
 func _empezar_brinco(dir: Vector3) -> void:
 	var dist: float = _distancia_libre(dir, BRINCO_CASILLAS * Terreno3D.casilla * _mult_salto())
 	if dist < 0.25:
@@ -889,13 +975,26 @@ func _empezar_acometida() -> void:
 	_t_accion = 0.0
 	_golpe_hecho = false
 	acometidas += 1
+	_sonido_lesma("carga")
+	_huella_lesma(position,0.95,T_AVISO_ACOMETIDA,true)
 	cuerpo.position = position
-	cuerpo.saltar(dir, dist, _mult_salto(), T_AVISO_ACOMETIDA)
+	cuerpo.saltar(dir, dist, _mult_salto(), T_AVISO_ACOMETIDA, true)
 	PlayLog.event("limo_acomete", {"dist": snappedf(dist, 0.01), "grande": grande, "elemento": elemento})
 
 
 func _seguir_accion(delta: float) -> void:
+	var previo := _t_accion
 	_t_accion += delta
+	var prepara := T_AVISO_ACOMETIDA if _accion == "acometida" else LimoVisual3D.T_PREPARA
+	var despega := previo < prepara and _t_accion >= prepara
+	if despega:
+		_sonido_lesma("salto",2.0 if _accion == "acometida" else 0.0)
+	if _t_accion >= prepara:
+		_seguir_estela(delta,despega)
+	var fin := prepara + LimoVisual3D.T_AIRE
+	if _accion == "brinco" and previo < fin and _t_accion >= fin:
+		_sonido_lesma("caida")
+		_huella_lesma(cuerpo.position - Vector3.UP*(cuerpo.position.y-position.y),0.50,0.32)
 	position.x = cuerpo.position.x                          # mientras salta (y en el fotograma en que acaba) manda el cuerpo: ya se comprobó que el camino es libre
 	position.z = cuerpo.position.z
 	if _accion == "acometida" and not _golpe_hecho and _t_accion >= T_AVISO_ACOMETIDA + LimoVisual3D.T_AIRE:
@@ -905,14 +1004,27 @@ func _seguir_accion(delta: float) -> void:
 		position.z = _punto_golpe.z
 		_aterrizar_golpe()
 	if not cuerpo.en_salto:
+		_apagar_preparacion()
 		_descanso = DESCANSO_ACOMETIDA if _accion == "acometida" else PAUSA_BRINCO
 		_accion = ""
 
 
 ## Cae: si ella está dentro del círculo del aviso, 15 (30 de grande) y el retroceso leve hacia fuera.
 func _aterrizar_golpe() -> void:
-	Sfx3D.play(self, "limo_golpe")     # 13/11 (inventario SFX): antes no sonaba
-	Sensacion3D.polvo(mundo, _punto_golpe, Sensacion3D.POLVO_CAIDA * (1.3 if grande else 1.0))     # gamefeel lote 2: el golpe contra el suelo levanta polvo
+	_cerrar_estela()
+	# Las figuras de impacto de los hechizos son visuales. Se ajustan al área avisada.
+	var anillo: GDScript = ANILLOS.get(elemento)
+	if anillo != null:
+		var efecto: Node3D = anillo.new()
+		efecto.set("radio", radio_golpe())
+		efecto.position = _punto_golpe
+		mundo.add_child(efecto)
+		efecto.call("lanzar")
+	else:
+		_huella_lesma(_punto_golpe, 1.0, 0.73 if elemento == "rayo" else 0.96, false, true)
+	_sonido_lesma("golpe")
+	if elemento not in ["agua","tierra"]:
+		Sensacion3D.polvo(mundo, _punto_golpe, Sensacion3D.POLVO_CAIDA * (1.3 if grande else 1.0))     # gamefeel lote 2: el golpe contra el suelo levanta polvo
 	if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
 		return
 	var rel: Vector3 = jugador.position - _punto_golpe
@@ -957,6 +1069,7 @@ func _elemento_a_la_jugadora() -> String:
 
 ## Golpeado, congelado, aturdido o empujado: el brinco o la acometida se cortan (y su aviso, si aún no había caído).
 func _cortar_accion() -> void:
+	_apagar_preparacion()
 	if _accion != "":
 		if cuerpo != null and is_instance_valid(cuerpo) and cuerpo.en_salto:
 			position.x = cuerpo.position.x
@@ -970,6 +1083,13 @@ func _cortar_accion() -> void:
 func push(direccion: Vector3, fuerza: float, suelo: bool = false, dano: float = -1.0, debil: bool = false) -> void:
 	_cortar_accion()
 	super(direccion, fuerza, suelo, dano, debil)
+
+
+func receive_damage(cantidad: float, desde_nivel: int = 0) -> void:
+	var antes := health
+	super(cantidad, desde_nivel)
+	if health < antes and not muerto and is_instance_valid(cuerpo):
+		cuerpo.expresar_dano()
 
 
 func _reaccion_visual(el: String) -> void:
@@ -998,6 +1118,13 @@ func _morir(ahogado: bool = false) -> void:
 		if n != null:
 			(n as Node3D).visible = false
 	PlayLog.event("goblin_muere", {"nombre": nombre, "celda": [Terreno3D.celda_de(position).x, Terreno3D.celda_de(position).y], "ahogado": ahogado})
+	# Los identificadores originales conservan las cargas de partidas anteriores.
+	var esencia: String = {"fuego":"esencia_resina","agua":"esencia_rocio","tierra":"esencia_baba"}.get(elemento,"")
+	if esencia != "":
+		if Estado.i().agregar(esencia)>0:
+			texto("+1 " + Objetos.nombre(esencia),Guardia.INFUSIONES[esencia]["color"],0.26)
+		else:
+			Botin.soltar(mundo,position,[{"que":esencia,"n":1}],jugador)
 	Estado.i().enemigo_muerto.emit(Vector2(position.x, position.z), nombre)
 	Sensacion3D.muerte(self)                                 # gamefeel lote 2
 	if snd_muere != "" and Sfx3D.CATALOGO.has(snd_muere):

@@ -128,9 +128,52 @@ func lanzar(elemento: String, pie_origen: Vector3, pie_destino: Vector3, radio: 
 	_proyectil(elemento, pie_origen + alto, pie_destino + alto, pie_destino.y, radio / 0.22)
 
 
+## Ascuas del prototipo Rebrote. Solo las casillas de hierba usan esta silueta.
+const ASCUAS_HIERBA := preload("res://presentacion/vfx/shaders/ascuas_hierba.gdshader")
+const RUIDO_ASCUAS := preload("res://assets/vfx/lelu_noise/T_PerlinNoise_Tiled.png")
+
+func _ascuas_hierba(raiz: Node3D, n: int, radio: float, esc: float) -> void:
+	var fase := raiz.global_position.x * 2.31 + raiz.global_position.z * 1.48
+	for i in range(n + 1):
+		var pie := i == n
+		var m := MeshInstance3D.new()
+		if pie:
+			var plano := PlaneMesh.new()
+			plano.size = Vector2.ONE * radio * (1.75 + esc)
+			m.mesh = plano
+			m.position.y = 0.028
+		else:
+			var alto := (1.34 + 0.37 * sin(fase * 4.1 + 2.13 * i) + 0.16 * cos(fase + i)) * esc
+			m.mesh = QuadMesh.new()
+			m.scale = Vector3(alto * 0.89, alto, 1.0)
+			m.position = Vector3((i - 0.5 * (n - 1)) * radio * 0.64, alto * 0.42, radio * 0.45 * sin(i * 2.18 + fase))
+		var mat := ShaderMaterial.new()
+		mat.shader = ASCUAS_HIERBA
+		mat.set_shader_parameter("ruido", RUIDO_ASCUAS)
+		mat.set_shader_parameter("fase", fmod(fase, TAU) + 2.19 * i)
+		mat.set_shader_parameter("suelo", pie)
+		mat.set_shader_parameter("agua", 0.0)
+		mat.set_shader_parameter("final_fuego", 0.0)
+		mat.set_shader_parameter("fuerza", 0.0)
+		mat.render_priority = -1 if pie else 1
+		m.material_override = mat
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		raiz.add_child(m)
+		m.create_tween().tween_property(mat, "shader_parameter/fuerza", 1.0, 0.12)
+
+
+
+func llamas_hierba(suelo: Vector3, esc: float, radio: float) -> Node3D:
+	return _crear_llamas(suelo, esc, radio, 0, true)
+
+
 ## Llamas que siguen ardiendo hasta que se llama a `apagar(nodo)`: la hierba que arde en la maqueta.
 ## `esc` 0,5 = llamita (prendiendo), 1 = ardiendo; `radio` = media anchura de la zona que arde.
 func llamas(suelo: Vector3, esc: float, radio: float, lenguas: int = 0) -> Node3D:
+	return _crear_llamas(suelo, esc, radio, lenguas, false)
+
+
+func _crear_llamas(suelo: Vector3, esc: float, radio: float, lenguas: int, hierba: bool) -> Node3D:
 	var raiz := Node3D.new()
 	raiz.position = suelo
 	add_child(raiz)
@@ -141,7 +184,10 @@ func llamas(suelo: Vector3, esc: float, radio: float, lenguas: int = 0) -> Node3
 	var n: int = 1 if not completa else (3 if esc > 0.7 else 2)
 	if lenguas > 0:
 		n = lenguas      # 6.15: un fuego sencillo (hoguera, antorcha, brasero) lleva UNA lengua (`lenguas` = 1)
-	_lenguas(raiz, n, radio, 0.5 * esc, 0.72 * esc, 0.22, int(suelo.x * 7.0 + suelo.z * 13.0))
+	if hierba:
+		_ascuas_hierba(raiz, n, radio, esc)
+	else:
+		_lenguas(raiz, n, radio, 0.5 * esc, 0.72 * esc, 0.22, int(suelo.x * 7.0 + suelo.z * 13.0))
 	if esc > 0.7 and completa:
 		var b := _particulas("brasa", 4, 1.4, 0.8, 0.1, true, COLOR["fuego"], Vector3(0.0, -0.3, 0.0))
 		_caja_emision(b, radio, Vector3(0.0, 0.3, 0.0))
@@ -396,6 +442,32 @@ func _caja_emision(gp: GPUParticles3D, radio: float, desplazado: Vector3) -> voi
 	pm.direction = Vector3.UP
 	pm.spread = 14.0
 	gp.position = desplazado
+
+
+## La regla ya apagó la hierba. Solo queda recoger las lenguas y disipar el calor.
+func apagar_hierba_con_agua(raiz: Node3D, intensidad: float) -> void:
+	if not raiz.is_inside_tree():
+		raiz.queue_free()
+		return
+	var salida := raiz.create_tween().set_parallel()
+	for hijo in raiz.get_children():
+		if hijo is GPUParticles3D:
+			hijo.emitting = false
+		elif hijo is OmniLight3D:
+			hijo.visible = false
+		elif hijo is MeshInstance3D:
+			var duracion := 0.13 + 0.08 * absf(sin(hijo.position.x * 4.0 + hijo.position.z))
+			var mat := hijo.material_override as ShaderMaterial
+			if mat != null and mat.shader == ASCUAS_HIERBA:
+				salida.tween_property(mat, "shader_parameter/agua", 1.0, duracion)
+			else:
+				salida.tween_property(hijo, "scale", hijo.scale * Vector3(0.18, 0.02, 0.18), duracion).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	salida.tween_interval(0.24)
+	salida.chain().tween_callback(raiz.queue_free)
+	# Solo presentación. La nube no genera un segundo impacto ni un estado de suelo.
+	if CalidadPresentacion.permite("vapor"):
+		var nube := ARTE_ENTORNO.vapor_emisor(self, raiz.position + Vector3.UP * 0.22, intensidad, false, 0.34)
+		nube.speed_scale = 1.65
 
 
 ## Deja de emitir y borra las llamas cuando se apagan las partículas.
@@ -1739,6 +1811,7 @@ func chispas_mano(elemento: String, esc: float = 1.0) -> GPUParticles3D:
 	pm.emission_sphere_radius = 0.06 * esc
 	gp.local_coords = false
 	gp.emitting = true
+	_retener_shader("chispas_mano", pm)
 	return gp
 
 
@@ -2294,6 +2367,35 @@ func _estela(padre: Node3D, nombre: String, n: int, vida: float, tam: float, adi
 	gp.emitting = true
 
 
+## 18/12/2026 (tirón al apuntar: `chispas_mano` costaba ~5,7 ms por llamada): la curva de tamaño es siempre la misma y los degradados se repiten (un color por
+## forma y elemento). Hornear sus texturas en cada efecto era lo caro. Ahora se hornean una vez y se comparten; nadie las cambia después de `_particulas`.
+static var _curva_tex: CurveTexture = null
+static var _rampas: Dictionary = {}
+
+
+static func _curva_particulas() -> CurveTexture:
+	if _curva_tex == null:
+		var curva := Curve.new()
+		curva.max_value = 2.0
+		curva.add_point(Vector2(0.0, 0.4))
+		curva.add_point(Vector2(0.18, 1.0))
+		curva.add_point(Vector2(0.75, 0.9))
+		curva.add_point(Vector2(1.0, 0.0))
+		_curva_tex = CurveTexture.new()
+		_curva_tex.curve = curva
+	return _curva_tex
+
+
+static func _rampa_particulas(grad: Gradient) -> GradientTexture1D:
+	var clave: String = "%s|%s" % [grad.offsets, grad.colors]
+	var gt: GradientTexture1D = _rampas.get(clave) as GradientTexture1D
+	if gt == null:
+		gt = GradientTexture1D.new()
+		gt.gradient = grad
+		_rampas[clave] = gt
+	return gt
+
+
 ## Emisor de partículas 3D: cada una es una malla de Formas3D (`nombre` = el histórico del sprite que sustituye; ver FORMA_DE).
 ## `tam` = tamaño de la pieza en unidades. `aditivo` y `frames` ya no hacen nada (sin brillo aditivo ni tiras de fotogramas):
 ## se conservan para no cambiar quién llama. Las llamas pasan por tres tonos planos; el resto, por un tono del color pedido.
@@ -2314,15 +2416,7 @@ func _particulas(nombre: String, n: int, vida: float, vel: float, tam: float, _a
 	pm.angle_max = 180.0
 	pm.angular_velocity_min = -90.0
 	pm.angular_velocity_max = 90.0
-	var curva := Curve.new()
-	curva.max_value = 2.0
-	curva.add_point(Vector2(0.0, 0.4))
-	curva.add_point(Vector2(0.18, 1.0))
-	curva.add_point(Vector2(0.75, 0.9))
-	curva.add_point(Vector2(1.0, 0.0))
-	var ct := CurveTexture.new()
-	ct.curve = curva
-	pm.scale_curve = ct
+	pm.scale_curve = _curva_particulas()
 	var grad := Gradient.new()
 	if forma == "llama":
 		# El color de la llama lo da el degradado de su malla (base → punta); en el tiempo solo se apaga suave.
@@ -2336,9 +2430,7 @@ func _particulas(nombre: String, n: int, vida: float, vel: float, tam: float, _a
 		var tinte: Color = _tinte(forma, color)
 		grad.offsets = PackedFloat32Array([0.0, 1.0])
 		grad.colors = PackedColorArray([tinte, tinte])
-	var gt := GradientTexture1D.new()
-	gt.gradient = grad
-	pm.color_ramp = gt
+	pm.color_ramp = _rampa_particulas(grad)
 	var gp := GPUParticles3D.new()
 	gp.amount = n
 	gp.lifetime = vida
@@ -2346,7 +2438,21 @@ func _particulas(nombre: String, n: int, vida: float, vel: float, tam: float, _a
 	gp.draw_pass_1 = Formas3D.malla(forma)
 	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gp.visibility_aabb = AABB(Vector3(-5, -3, -5), Vector3(10, 10, 10))
+	_retener_shader("particulas", pm)
 	return gp
+
+
+## 18/12/2026: Godot borra el shader de un ParticleProcessMaterial (igual que el de un StandardMaterial3D) cuando se va el último material con esas opciones, y el
+## siguiente efecto igual lo vuelve a compilar (5–13 ms, medido en las motas del libro al apuntar). Una copia por tipo de efecto, guardada aquí, lo mantiene vivo.
+## `tipo` = las opciones que cambian el shader (todas las de `_particulas` son iguales; quien añade forma de emisión, p. ej. `chispas_mano`, lleva la suya).
+static var _shaders_retenidos: Dictionary = {}
+
+
+static func _retener_shader(tipo: String, pm: ParticleProcessMaterial) -> void:
+	if not _shaders_retenidos.has(tipo):
+		var copia: ParticleProcessMaterial = pm.duplicate() as ParticleProcessMaterial
+		copia.get_rid()                          # sin esto la copia no llega a montar su shader y no retiene nada (medido)
+		_shaders_retenidos[tipo] = copia
 
 
 func _luz(p: Vector3, color: Color, energia: float, rango: float, dura: float) -> void:
@@ -2443,9 +2549,9 @@ func _temblor(fuerza: float, direccion: Vector3 = Vector3.ZERO, dura: float = -1
 ## (0,1 s), con unas chispas y un fogonazo de luz. Pública: `vfx.golpe_estrella(enemigo.global_position + Vector3(0, 0.6, 0), "fuego")`.
 ## `esc` la agranda (p. ej. 1,5 en un crítico). Va aparte de `chispazo` (0,3–0,6 s, para objetos): esta es cortísima para que
 ## acompañe al destello y al aplastamiento del enemigo sin taparlos.
-func golpe_estrella(p: Vector3, elemento: String, esc: float = 1.0, dura: float = 0.1) -> void:
-	var c: Color = COLOR.get(elemento, Color.WHITE)
-	var e: MeshInstance3D = _pieza("destello", self, 0.5 * esc * escala, c.lerp(Color.WHITE, 0.45))
+func golpe_estrella(p: Vector3, elemento: String, esc: float = 1.0, dura: float = 0.1, tinte: Color = Color.TRANSPARENT) -> void:
+	var c: Color = tinte if tinte.a>0.0 else COLOR.get(elemento, Color.WHITE)
+	var e: MeshInstance3D = _pieza("destello", self, 0.5 * esc * escala, c.lerp(Color.WHITE, 0.12 if tinte.a>0.0 else 0.45))
 	e.position = p
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null:

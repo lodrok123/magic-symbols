@@ -1,0 +1,31 @@
+; catalogo gm_calabozo_inundado
+; titulo El calabozo inundado
+; tipo premio
+; necesita fuego+flecha
+; bioma ruinas
+; espejo no
+; validacion pendiente
+; pide fuego
+; resuelto cofre.aparecido
+; diseno 19/12/2026 · Gondemunde, C8. El sótano de la cárcel se inundó cuando se tapió el desagüe: el calabozo (3 × 3) está lleno hasta 0,45 u y la placa que abría la celda del fondo quedó bajo el agua. Junto al tapiado del desagüe hay un barril del aceite de las lámparas. Fuego al barril: explota, el tapiado salta y el calabozo se vacía hacia el desagüe (`tarda=12`: es el reloj del puzle). Con el fondo seco se baja hasta la placa y aparece el cofre. Es `dique_pozo_placa` (27/11, cueva, con tierra) pasado a la cárcel con el barril de `presa_barril` (aceptado): en Gondemunde no hay tierra hasta la torre.
+; prueba mapa ancho=70 alto=60 sala_min=4 sala_max=7 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego barril desde 4:6 | espera dique abierta | espera cuenca pozo todas_bajo 0.25 | max 45 | cruza 5:5 a 6:3 | espera cofre cerrado | max 50 | abre cofre
+; prueba nada: nunca cuenca pozo bajo 0.3 | durante 15
+; prueba nada_agua: golpe agua barril desde 4:6 | nunca cuenca pozo bajo 0.3 | durante 15
+; prueba nada_cofre: nunca cofre cerrado | durante 4
+###########
+###########
+#####ccc###
+##cccccc###
+##...ccc###
+##.........
+##.........
+...........
+; pieza pozo cuenca 5 2 celdas=5,2..7,4 nivel=0.45
+; pieza dique compuerta 4 3 modelo=muro abre_con=explosion estrecha=no tarda=12 vertical=no
+; pieza canal cuenca 3 3
+; pieza desague cuenca 2 3 fijo=0.02
+; pieza barril barril 4 4
+; pieza placa pulsador 6 3 modo=presencia
+; pieza cofre cofre 4 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; puzle premio cuando=placa.pulsado hace=flag.poner($NIVEL.$ID.hecho)

@@ -1,0 +1,22 @@
+; catalogo tierra_muro_sima
+; titulo El muro que cae a la sima
+; tipo paso
+; necesita tierra+linea+flecha
+; papel ensena linea
+; validacion aceptado
+; pide tierra, muro y flecha (dos veces)
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; diseno 19/12/2026 · Tanda tierra_identidad, lámina 2, ACEPTADA por Pablo. Una sima de dos casillas de hondo. El muro de tierra lanzado con flecha PESA: al pasar sobre la sima cae
+;  dentro y rellena la primera fila; el segundo muro pasa por encima de lo rellenado y cae en la siguiente. Con dos muros se cruza.
+; prueba solucion A: golpe tierra 3:2 con linea_z+flecha desde 3:5 | reposo 1.5 | golpe tierra 3:2 con linea_z+flecha desde 3:5 | reposo 1 | cruza 3:5 a 3:1 | abre cofre desde 5:2 | max 10
+###.###
+#.....#
+#_____#
+#_____#
+#.....#
+#.....#
+###.###
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:15

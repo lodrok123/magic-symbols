@@ -5,7 +5,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_camara_puertas.gd
 ## Anda de verdad (teclas) de una sala a la vecina por una puerta N-S y por otra E-O de PruebaPtTabiques y por una puerta de PruebaPtNuevos1 (un nivel «pagina» normal) y comprueba:
 ##   · el desplazamiento de la cámara por fotograma, desde que la jugadora llega a 3 casillas de la puerta hasta 4 casillas dentro de la sala nueva, no pasa de `TOPE_VECES` × el paso normal de
-##     la jugadora (el que mide la propia prueba andando por la sala, ~0,053 u/fotograma);
+##     la jugadora (el que mide la propia prueba andando por la sala: ~0,053 u/fotograma con el andar de 1,6 u/s; ~0,037 desde el 15/12, con 1,12 u/s);
 ##   · el zoom no cambia a trompicones (no pasa de `TOPE_ZOOM` por fotograma);
 ##   · pasados 3 s de la llegada, la cámara está en la sala nueva (`sala_camara_actual`), su límite es el de esa sala y el encuadre cabe en él.
 ## Los niveles se leen de mundo/datos_nivel/mapas (PtTabiques y PtNuevos1, que ya existen); no escribe nada.
@@ -66,7 +66,13 @@ func _cruzar(nombre: String, vertical: bool) -> void:
 	await avanzar(90)
 	_reg = []
 	_grab = true
-	var llego: bool = await mover_hacia(hasta, 14.0, 0.4)
+	# 20/12: el tope de 14 s para las 10 casillas se pensó para el andar de 1,6 u/s y no dejaba margen: 9,6 casillas en línea recta son 13,8 s,
+	# más los 0,6 s en que `mover_hacia` mide hacia dónde empuja cada tecla. Ahora sale de la distancia y de la velocidad real del jugador
+	# (1,12 u/s desde el 15/12) con un 25 % para las correcciones de rumbo, que no se acortan con la velocidad. Lo que mide la prueba es la cámara, no el paso.
+	var tol: float = 0.4
+	var vel: float = float(jugador.get("_vel_andar")) if jugador.get("_vel_andar") != null and float(jugador.get("_vel_andar")) > 0.0 else 1.12
+	var tope_s: float = (float((hasta - desde).length()) - tol) * Terreno3D.casilla / vel * 1.25 + 0.6
+	var llego: bool = await mover_hacia(hasta, tope_s, tol)
 	_grab = false
 	process_frame.disconnect(enganche)
 	# tramo que cuenta: de 3 casillas antes de la puerta a 4 dentro de la sala nueva
@@ -85,14 +91,18 @@ func _cruzar(nombre: String, vertical: bool) -> void:
 			ultimo = i
 			break
 	paso_normal.sort()
-	var normal: float = float(paso_normal[paso_normal.size() / 2]) if not paso_normal.is_empty() else 0.053
+	# 20/12: si no hay muestras, el paso de reserva ya no es el 0,053 fijo (1,6 u/s ÷ 30 fps, el andar antiguo): sale de la velocidad real de la jugadora
+	# (`_vel_andar`, 1,12 u/s desde el 15/12) por la duración media de un fotograma medida por el reloj de la prueba.
+	var paso_reserva: float = float(jugador.get("_vel_andar")) * reloj.t / maxf(float(reloj.fotogramas), 1.0)
+	var normal: float = float(paso_normal[paso_normal.size() / 2]) if not paso_normal.is_empty() else paso_reserva
 	var mx: float = 0.0
 	var mx_zoom: float = 0.0
 	for i in range(maxi(primero, 1), ultimo + 1):
 		mx = maxf(mx, (_reg[i][0] as Vector3).distance_to(_reg[i - 1][0]))
 		mx_zoom = maxf(mx_zoom, absf(float(_reg[i][1]) - float(_reg[i - 1][1])))
-	_ok("%s: llega al otro lado andando" % etiqueta, llego and primero >= 0, "llego=%s primero=%d" % [str(llego), primero])
-	print("MEDIDA %s: paso normal de la jugadora %.3f u/fotograma; máximo de la cámara %.3f u/fotograma (%.1f veces); máximo cambio de zoom %.4f; %d fotogramas" % [etiqueta, normal, mx, mx / normal, mx_zoom, ultimo - primero + 1])
+	_ok("%s: llega al otro lado andando" % etiqueta, llego and primero >= 0, "llego=%s primero=%d, acaba en %s (meta %s) con %d fotogramas grabados" % [str(llego), primero, str(celda_jugador()), str(hasta), _reg.size()])
+	print("MEDIDA %s: paso normal de la jugadora %.3f u/fotograma (%s); máximo de la cámara %.3f u/fotograma (%.1f veces); máximo cambio de zoom %.4f; %d fotogramas" % [etiqueta, normal,
+		("mediana de %d muestras" % paso_normal.size()) if not paso_normal.is_empty() else "sin muestras: de _vel_andar", mx, mx / normal, mx_zoom, ultimo - primero + 1])
 	_ok("%s: la cámara no pasa de %.0f × el paso normal por fotograma (tope %.3f u, máximo %.3f)" % [etiqueta, TOPE_VECES, TOPE_VECES * normal, mx], mx <= TOPE_VECES * normal)
 	_ok("%s: el zoom no da saltos (máximo %.4f por fotograma)" % [etiqueta, mx_zoom], mx_zoom <= TOPE_ZOOM)
 	# al final, encuadrando la sala nueva

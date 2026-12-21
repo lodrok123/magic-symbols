@@ -1,0 +1,44 @@
+{
+  "lote": "revision_siete_caminos",
+  "descripcion": "Dos maneras de resolver un mismo mecanismo. Pruebas independientes.",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtSieteCaminos",
+      "base": "prueba",
+      "kit": "pruebas",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 3,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "bosque",
+        "luz": "bosque",
+        "kit": "pruebas",
+        "runas": "fuego,agua,suelo,posicion,permanencia,tierra,flecha,haz,muro,rebote,buscar",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "camara_a": true,
+        "titulo_nivel": "Siete caminos"
+      },
+      "receta_de": "revision_siete_caminos",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://laboratorios/siete_caminos.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "lote": "revision_haz_por_elemento",
+  "descripcion": "18/12/2026: los cinco puzles de agua y tierra de la tanda haz_por_elemento (aceptados por Pablo en el chat) montados como plantillas hz_*, para las fotos del nivel 2 y para jugarlos sueltos.",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtHazElementos",
+      "base": "prueba",
+      "kit": "pruebas",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 3,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "ruinas",
+        "luz": "ruinas",
+        "kit": "pruebas",
+        "runas": "fuego,agua,tierra,flecha,linea",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "camara_a": true,
+        "titulo_nivel": "Revisión: el haz con agua (llenar) y con tierra (púas)"
+      },
+      "receta_de": "revision_haz_por_elemento",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

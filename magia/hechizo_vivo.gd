@@ -139,7 +139,8 @@ const HAZ_PUNTA_Y_U: float = 0.1           ## RAYO: altura sobre el suelo (u) de
 ## ATRAVIESA enemigos. Los demás haces (agua, tierra, hielo, rayo) se CORTAN en el PRIMER enemigo vivo de su recorrido: solo ese recibe el golpe y el estado, el dibujo acaba en su cara con su impacto
 ## y lo que hay detrás (otros enemigos, casillas, objetos) no se toca. A false, el haz de antes (todos atraviesan). El corte se fija al nacer el haz: golpea UNA vez, en ese instante.
 const HAZ_CORTA_EN_ENEMIGO: bool = true
-const HAZ_ATRAVIESA_ENEMIGOS: PackedStringArray = ["fuego", "viento", "magma"]
+## 18/12/2026 (Pablo acepta la lámina «Los limos en fila»: «las púas golpean a LOS TRES y los empujan»): la TIERRA también atraviesa: sus púas recorren el suelo y golpean a toda la fila.
+const HAZ_ATRAVIESA_ENEMIGOS: PackedStringArray = ["fuego", "viento", "magma", "tierra"]
 const HAZ_CORTE_COLA_U: float = 0.6        ## un objeto (no enemigo) a esta distancia de la cara del corte, o menos, aún recibe el golpe (su radio de contacto)
 ## 10/12/2026 (Pablo, «La vena recta»): el haz de FUEGO y de MAGMA atraviesa las matas (casillas con un `seto` sin consumir) y las prende a su paso, igual que ya atraviesa a los enemigos
 ## (`HAZ_ATRAVIESA_ENEMIGOS`). Es una regla del elemento, no del sostén: vale para el haz instantáneo y para el sostenido. El resto de elementos se para en el seto como siempre; paredes, rocas,
@@ -156,6 +157,8 @@ class Linaje extends RefCounted:
 	var ajeno: bool = false
 
 var linaje: Linaje = null
+var _hundidas: Dictionary = {}                  ## 19/12: casillas de agua donde ya se hundió la tierra de este hechizo (`TierraHundida`, una vez por casilla)
+var _cota_borde: float = INF                    ## 19/12: cota del borde a la que el muro de tierra rellena la sima en que cae (`_cae_en_sima`)
 var proyectil: bool = false                ## ¿se mueve? (velocidad > 0)
 var activo: bool = false                   ## proyectil en vuelo
 var motivo_fin: String = ""                ## «golpe» | «muro» | «suelo» | «alcance» | «tiempo» | «frenado» | «retorno»
@@ -177,8 +180,8 @@ var manual: bool = false                   ## true = no avanza solo (las pruebas
 var _max_recorrido: float = 0.0
 var quedandose: bool = false              ## true mientras dura su `permanencia` (ya se paró o llegó, y todavía no desaparece)
 var _t_viaje: float = 0.0                  ## s hasta que el volumen que viaja llega o choca (0 = no viaja)
-## Gamefeel lote 2 (29/10): el ARRANQUE (Sensacion3D.factor_arranque). Solo en la ida del primer tramo de un proyectil que se mueve, y solo en el vuelo de verdad
-## (`_physics_process`): `paso` con su dt (las pruebas y la previsión) no lo nota. El dibujo lee `factor_arranque` para estirarse.
+## La guía de Rebote comparte el arranque del vuelo real. El dibujo lee factor_arranque para estirarse.
+var _mano_visual := Vector3.ZERO             ## La animación acompaña la salida sin desplazar el recorrido de Rebote.
 var t_arranque: float = 0.0                ## s de juego desde que salió (deja de contar al acabar el arranque)
 var factor_arranque: float = 1.0           ## el factor de velocidad de este fotograma (1 = su velocidad)
 var _radio_u: float = 0.0                  ## radio con que el proyectil acierta AHORA (u); con `crece` sube en vuelo hasta `_radio_pleno_u`
@@ -211,6 +214,19 @@ var _parando: bool = false                  ## dentro de `_parar_en_muro`: los g
 var _tramo_mirado: bool = false            ## ya pasó junto al centro sin tocar y miró si tocará más adelante
 var _aplazados: Dictionary = {}             ## instance_id -> objeto: los golpes que habría dado antes de entrar; se dan al llegar (o al acabar por otra causa)
 var _sitio_logico: Vector3 = Vector3.INF    ## el sitio del que salen la materia y los finales cuando hubo último tramo (INF = `p`, como siempre)
+## ---- 20/12/2026 · CHOQUE POR FORMA (Pablo: «detecta colisiones fantasma con los distintos hechizos y formas; elimínalas por sistema») ----
+## Medido con herramientas/prueba_fantasmas_hechizos.gd. Tres reglas, para todo proyectil:
+##   · una ESQUINA solo cierra si las dos casillas de la diagonal son sólidas (pasar junto a la esquina de una casilla no es chocar);
+##   · lo que REBOTA entra en la casilla de forma conocida y rebota en el modelo, no en el borde de la casilla;
+##   · si la recta no toca el modelo y la casilla no cierra un paso de puzle (`celda_cierra_paso`), el proyectil CRUZA la casilla por el hueco.
+## false = como antes.
+static var CHOQUE_POR_FORMA: bool = true    ## (static var: la prueba de fantasmas lo apaga con «antes» para comparar)
+var _tramo_por_x: bool = false              ## entró al último tramo por una cara perpendicular a X
+var _tramo_por_z: bool = false
+var _cruzando: Vector2i = SIN_TRAMO         ## casilla sólida que está cruzando por un hueco (no lo vuelve a parar mientras esté dentro)
+## 20/12/2026 · Revisión de colisiones fantasma (herramientas/prueba_fantasmas_hechizos.gd): POR QUÉ se paró o rebotó. Solo informa; nada lo lee para decidir.
+var motivo_choque: String = ""
+var rebotes_vistos: Array = []              ## [punto, motivo] de cada rebote
 
 var lanz: Lanzador3D = null               ## quien lo conjuró: presta trazar, golpear, marcar suelo, construir tierra y los registros
 var h: Hechizo = null                      ## la definición (no se toca)
@@ -221,7 +237,10 @@ var estado: String = "campo"
 var casillas: int = 0                      ## cuántas manifestaciones ocupó al nacer (lo que devolvía `_materializar_v2`)
 ## 10/12 (HAZ SOSTENIDO): lo que dejó el último haz materializado: {tocados: ids ya golpeados, celdas: {celda: true} ya cubiertas, largo_cas: lo que mide de verdad}. `Lanzador3D` lo recoge para encadenar los pasos.
 var haz_resultado: Dictionary = {}
+var receptores_calor: Dictionary = {}     ## Solo este trazo, incluso si ya cobró el golpe inicial. id → celda.
 var _haz_estado: Dictionary = {}            ## 10/12: no vacío = paso de un haz sostenido (ver `crear`): {tocados, celdas, vida}
+var _celda_tope := SIN_TRAMO
+var _trazo_completo := false
 var golpes_camino: Array = []              ## lo que tocó el último `camino`: [{obj, punto, dir, desde}] (los golpes se dan cuando llega el volumen)
 var _pendientes: int = 0                   ## eventos retardados por cumplir
 var _nacido: bool = false
@@ -377,7 +396,90 @@ func _exit_tree() -> void:
 ##   causas  [String] por qué se detuvo (golpe · muro · suelo · alcance · tiempo · frenado)    rebotes  cuántos rebotes dio en total
 ## NO cubre (se anota en la previsión): los eventos del hechizo (hijos, explosión en área `radio_explosion`, `al_golpear`…), los pulsos periódicos de las zonas, el empuje del gas a los enemigos ni los momentos
 ## de los glifos (el pulso de ᚱ). Un proyectil con `retorna` se prevé solo en la ida.
-static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir: Vector3) -> Dictionary:
+## Solo para la trayectoria en seco. El reloj de la vía avanza en ticks de mundo,
+## independiente de la aceleración de salida y de la renovación del alcance al rebotar.
+const PrevisionEnemigo = preload("res://magia/prevision_enemigo.gd")
+var _enemigos_previstos: Dictionary = {}
+var _antes_del_tiro: Array = []
+var _despues_del_tiro: Array = []
+var _vias: Dictionary = {}
+
+func _prever_moviles(espera_s: float, dt: float) -> void:
+	for b in lanz.get_tree().get_nodes_in_group(Reactivo3D.GRUPO_BRASERO):
+		if b is Reactivo3D and b._vaiven.size() > 1 and b.is_physics_processing() and b.can_process():
+			var via := Reactivo3D.PrevisionVaiven.new(b)
+			for k in range(roundi(espera_s / dt)):
+				via.avanzar(dt)
+			_vias[b] = via
+	for g in lanz.get_tree().get_nodes_in_group("combate3d"):
+		if not g is Combate3D or g.muerto or not g.can_process() or not g.is_physics_processing():
+			continue
+		var copia := PrevisionEnemigo.new(g)
+		if copia.mueve:
+			for k in range(roundi(espera_s / dt)):
+				copia.avanzar(dt)
+			_enemigos_previstos[g] = copia
+			# Cada proyectil es hijo del lanzador. A igual prioridad física
+			# el árbol decide si ve al enemigo antes o después de su paso.
+			if g.process_physics_priority < 0 or (g.process_physics_priority == 0 and not g.is_greater_than(lanz)):
+				_antes_del_tiro.append(copia)
+			else:
+				_despues_del_tiro.append(copia)
+
+
+func _pos_objeto(obj: Node3D) -> Vector3:
+	if _enemigos_previstos.has(obj):
+		return _enemigos_previstos[obj].mundo
+	return _vias[obj].mundo if _vias.has(obj) else obj.global_position
+
+
+func _solida_vuelo(c: Vector2i) -> bool:
+	if not _vias.is_empty():
+		for b in _vias:
+			var via: Reactivo3D.PrevisionVaiven = _vias[b]
+			if via.bloquea:
+				if Lanzador3D.celda_de(via.mundo) == c:
+					return true
+				if b.celda == c:
+					return Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c)
+	return Lanzador3D.celda_solida(c, 0)
+
+
+## Mantener el rayo del mundo para el resto. La caja del farol viaja con él en la copia.
+func _areas_vuelo(espacio: PhysicsDirectSpaceState3D, inicio: Vector3, dir: Vector3, largo: float) -> Array:
+	var hits := lanz._rayo_areas(espacio, inicio, dir, largo)
+	if _vias.is_empty() and _enemigos_previstos.is_empty():
+		return hits
+	for i in range(hits.size()-1,-1,-1):
+		if _vias.has(hits[i]["obj"]) or _enemigos_previstos.has(hits[i]["obj"]):
+			hits.remove_at(i)
+	# Consultar la cápsula real desde el segmento trasladado. Así no queda
+	# una segunda diana en la posición que ocupaba antes de disparar.
+	for g: Combate3D in _enemigos_previstos:
+		var prevista: Vector3 = _enemigos_previstos[g].mundo
+		var margen := largo + maxf(2.0,g.altura)
+		if inicio.distance_squared_to(prevista) > margen * margen:
+			continue
+		for hit in lanz._rayo_areas(espacio,inicio + (g.global_position - prevista),dir,largo):
+			if hit["obj"] == g:
+				hits.append(hit)
+				break
+	for b: Reactivo3D in _vias:
+		var forma := b._forma_cuerpo
+		if forma == null or forma.disabled or not forma.shape is BoxShape3D or b.collision_layer == 0:
+			continue
+		var tf := forma.global_transform
+		tf.origin += _pos_objeto(b) - b.global_position
+		var inv := tf.affine_inverse()
+		var tam := (forma.shape as BoxShape3D).size
+		var punto: Variant = AABB(-tam * 0.5,tam).intersects_segment(inv * inicio, inv * (inicio + dir * largo))
+		if punto != null:
+			hits.append({"obj":b,"dist":inicio.distance_to(tf * (punto as Vector3))})
+	hits.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a["dist"] < b["dist"])
+	return hits
+
+
+static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir: Vector3, espera_s: float = 0.0) -> Dictionary:
 	var res: Dictionary = {"golpes": [], "suelo": [], "fines": [], "causas": [], "rebotes": 0, "caminos": [], "volumenes": [], "cruces": []}     # B5: cruces = lo que haría el proyectil al pasar por zonas de otro hechizo · caminos (28/10, apuntado): los puntos del vuelo de cada copia, para dibujarlo
 	if hechizo == null or lanzador == null or lanzador.mundo == null or not lanzador.is_inside_tree():
 		return res
@@ -402,14 +504,42 @@ static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir:
 			v._iniciar_proyectil(origen, salida["dir"], salida["desvio"])
 			var camino: PackedVector3Array = [v.p]
 			var pasos: int = 0
-			while v.activo and not v.volviendo and pasos < PASOS_MAX_SECO:
-				v.paso(PASO_SECO_S)
+			# En una esquina un paso largo puede cambiar la cara de choque.
+			# Repetir la física desde la suelta, sin la cámara lenta de apuntado.
+			var preciso := hechizo.rebotes > 0 or hechizo.busca > 0.0
+			var dt := 1.0 / Engine.physics_ticks_per_second if preciso else PASO_SECO_S
+			var limite := ceili(Hechizo.LIM_VIDA_S / dt) + 2 if preciso else PASOS_MAX_SECO
+			var contactos := PackedVector3Array()
+			if hechizo.busca > 0.0:
+				v._prever_moviles(espera_s + hechizo.retardo, dt)
+			while v.activo and not v.volviendo and pasos < limite:
+				if preciso:
+					for farol in v._vias:
+						v._vias[farol].avanzar(dt)
+					for enemigo in v._antes_del_tiro:
+						enemigo.avanzar(dt)
+					v._paso_vuelo(dt)
+					for enemigo in v._despues_del_tiro:
+						enemigo.avanzar(dt)
+				else:
+					v.paso(dt)
 				pasos += 1
-				camino.append(v.p)
+				var choque := contactos.size() < v.rebotes_vistos.size()
+				if choque:
+					contactos.append(v.rebotes_vistos.back()[0])
+				# Aligerar la cinta sin saltarse ninguna esquina.
+				if not v.activo and hechizo.busca > 0.0 and v.prevision["causa"] == "golpe" and camino[-1] != v._p_previa:
+					camino.append(v._p_previa)
+				if not preciso or choque or pasos % 3 == 0 or not v.activo or v.volviendo:
+					camino.append(v.p)
+			if preciso:
+				if not res.has("contactos"):
+					res["contactos"] = []
+				res["contactos"].append(contactos)
 			if v.activo and v.prevision["fin"] == Vector3.INF:
 				v.prevision["fin"] = v.p                                # volvía (`retorna`) o no acabó: se queda donde llegó la ida
 				v.prevision["causa"] = "retorna" if v.volviendo else "tiempo"
-			if v.prevision["fin"] != Vector3.INF and camino[camino.size() - 1] != v.prevision["fin"] and v._sitio_logico == Vector3.INF:      # 13/12/2026: con último tramo el camino ya acaba en el modelo (el `fin` lógico queda atrás, en el borde)
+			if v.prevision["fin"] != Vector3.INF and camino[camino.size() - 1] != v.prevision["fin"] and v._sitio_logico == Vector3.INF and not (hechizo.busca > 0.0 and v.prevision["causa"] == "golpe"):      # 13/12/2026: con último tramo el camino ya acaba en el modelo (el `fin` lógico queda atrás, en el borde)
 				camino.append(v.prevision["fin"])
 			(res["caminos"] as Array).append(camino)
 		elif hechizo.haz:
@@ -557,7 +687,7 @@ func _materializar(origen: Vector3, dir: Vector3) -> int:
 				vida = maxf(ocupacion_s + (h.permanencia if float(ev["t"]) >= float(ev["fin"]) - 0.001 else 0.0), h.intervalo)
 		elif vida_total > 0.0:
 			vida = vida_total
-		var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas_ev, "niveles": niveles, "vida": vida,
+		var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas_ev, "niveles": niveles, "vida": vida, "suelo_muro": suelo,
 			"origen": origen if pos.is_equal_approx(Vector2(origen.x, origen.z)) else Vector3(pos.x, origen.y, pos.y),
 			"dir": dir3, "estado": estado, "fraccion": copias * float(celdas_ev.size()) / float(maxi(todas.size(), 1)),
 			"tocados": tocados_vuelta if vuelta else tocados, "golpes": ev.get("golpes", [])}
@@ -660,10 +790,44 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var ya_tocados: Dictionary = (_haz_estado["tocados"] as Dictionary) if paso_sostenido else {}       # 10/12: en un paso sostenido, lo ya golpeado no se vuelve a golpear
 	var marcados_corte: Array = []                 # 10/12: los que el corte da por «tocados» sin haberlos golpeado: no cuentan como golpeados para el paso siguiente
 	var cortes: Array = []
+	var objetivo_corte: Node3D
+	var suelo: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else origen.y
+	var d3 := Vector3(d2.x, 0.0, d2.y)
+	var en_bosque: bool = is_instance_valid(Terreno3D.mundo_s) and Terreno3D.mundo_s.get("estilo") == "bosque"
+	# Las casillas y el barrido dan candidatos. Resolver una sola vez por
+	# paso antes del corte, del daño por casilla y de los efectos.
+	var impactos := {}
+	var omitidos := {}
+	if en_bosque and lanz != null and lanz.is_inside_tree():
+		var inicio := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y)
+		var radio := Hechizo.HAZ_ANCHO * cas * 0.5 * HazGas.escala_de(h)
+		var longitud := o2.distance_to(fin2)
+		if elemento == "tierra":
+			# Las púas nacen del suelo y ocupan su altura, no la de la mano.
+			radio = TierraToy.REF_HAZ.y * 0.5
+			inicio.y = suelo + radio
+		var zona_haz := {}
+		for cel in celdas:
+			zona_haz[cel] = true
+		var candidatos := nodos_en(lanz, "combate3d", zona_haz)
+		for gp in golpes_total:
+			if is_instance_valid(gp.obj) and gp.obj is Combate3D and not candidatos.has(gp.obj):
+				candidatos.append(gp.obj)
+		for ob in candidatos:
+			if not ob is Combate3D or not is_instance_valid(ob.pj) or ob.pj.id == "":
+				continue
+			var id: int = ob.get_instance_id()
+			var choque := _interseccion_haz(ob, inicio, d3, longitud, radio)
+			if choque.is_empty():
+				omitidos[id] = true
+			else:
+				impactos[id] = choque
+		if not omitidos.is_empty():
+			golpes_total = golpes_total.filter(func(gp: Dictionary) -> bool: return is_instance_valid(gp.obj) and not omitidos.has(gp.obj.get_instance_id()))
 	if HAZ_CORTA_EN_ENEMIGO and not HAZ_ATRAVIESA_ENEMIGOS.has(elemento) and lanz != null and lanz.is_inside_tree():
-		var pe: Dictionary = _haz_primer_enemigo(celdas, golpes_total, o2, d2)
+		var pe: Dictionary = _haz_primer_enemigo(celdas, golpes_total, o2, d2, impactos, omitidos)
 		if not pe.is_empty():
-			var corte_m: float = maxf(float(pe["d"]) - Combate3D.RADIO_CUERPO_ENEMIGO, HAZ_CORTE_MIN_U)
+			var corte_m: float = maxf(float(pe["d"]), HAZ_CORTE_MIN_U)
 			if corte_m < o2.distance_to(fin2):
 				segmentos = _haz_recortar(segmentos, o2, d2, corte_m)
 				fin2 = o2 + d2 * corte_m
@@ -686,18 +850,39 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 					if n != pe["obj"] and not ya_tocados.has(n.get_instance_id()):
 						ya_tocados[n.get_instance_id()] = true
 						marcados_corte.append(n.get_instance_id())
+				objetivo_corte = pe.obj
 				cortes.append(Vector2(fin2.x, fin2.y))
 	golpes_camino = golpes_total
 	var largo: float = o2.distance_to(fin2)
 	_celdas_volumen = celdas
-	var suelo: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else origen.y
-	var d3 := Vector3(d2.x, 0.0, d2.y)
-	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * HAZ_BOCA_U                # de donde sale: la altura de la mano de una flecha, un poco por delante
+	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * minf(HAZ_BOCA_U, maxf(0.0, largo - HAZ_CORTE_MIN_U))                # de donde sale: la altura de la mano de una flecha, un poco por delante
 	# 13/12/2026 (solo el dibujo): si el haz se paró contra la casilla de un objeto de forma conocida, se VE llegar hasta su modelo (el recorrido, las casillas y los golpes no cambian).
+	var bosque: Dictionary = {}
 	var fin_vis: Vector2 = fin2
+	# El ajuste de la última casilla de suelo puede acortar un trazo que
+	# agotó su alcance sin tocar nada. No lanzar un impacto sobre el río.
+	if en_bosque and _trazo_completo and _celda_tope == SIN_TRAMO and cortes.is_empty() and not topes.is_empty() and (topes.back() as Vector2).is_equal_approx(fin2):
+		topes.pop_back()
+		fin_vis = o2 + d2 * h.alcance_haz * cas
+	# El fuego atraviesa el seto. Sus entradas intermedias no son paredes
+	# para el gas cuando hay una pieza sólida inmediatamente detrás.
+	if en_bosque and AFINAR_IMPACTO and CHOQUE_POR_FORMA and cortes.is_empty() and not celdas_matas.is_empty() and h.perfora == 0 and _celda_tope != SIN_TRAMO and not celdas_matas.has(_celda_tope):
+		topes = [fin2]
 	if AFINAR_IMPACTO and cortes.is_empty() and not topes.is_empty() and (topes.back() as Vector2).distance_to(fin2) < 0.01:
-		fin_vis = _haz_fin_visual(fin2, d2)
-		topes[topes.size() - 1] = fin_vis
+		if CHOQUE_POR_FORMA and _celda_tope != SIN_TRAMO and not celda_cierra_paso(_celda_tope):
+			bosque = FormasHechizo.contacto_bosque(_celda_tope, Vector3(fin2.x, mano.y, fin2.y), d3, h.alcance_haz * cas - largo)
+		if bosque.is_empty() and CHOQUE_POR_FORMA and _celda_tope != SIN_TRAMO:
+			var borde := Vector3(fin2.x, mano.y, fin2.y)
+			bosque = FormasHechizo.contacto_objeto(_celda_tope, mano, d3, borde, h.alcance_haz * cas - (mano - Vector3(o2.x, mano.y, o2.y)).length(), golpes_total)
+		if bosque.is_empty():
+			fin_vis = _haz_fin_visual(fin2, d2)
+		else:
+			# La chispa toca la malla, el eje no gira ni cambia los golpes.
+			fin_vis = o2 + d2 * (Vector2(bosque.punto.x, bosque.punto.z) - o2).dot(d2)
+		if not bosque.is_empty() and bosque.normal == Vector3.ZERO:
+			topes.pop_back()
+		else:
+			topes[topes.size() - 1] = fin_vis
 	var punta := Vector3(fin_vis.x, suelo + HAZ_PUNTA_Y_U, fin_vis.y)                                                    # y acaba a ras del suelo, como el lanzallamas de siempre
 	var vida_vfx: float = float(_haz_estado["vida"]) if paso_sostenido else Hechizo.HAZ_DURA_S + h.permanencia       # 10/12: un paso intermedio del haz sostenido se ve poco (el siguiente lo sustituye)
 	if seco:
@@ -707,6 +892,63 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		"elevacion": h.elevacion, "separacion": h.separacion, "dispersion": h.dispersion, "gravedad": h.gravedad,
 		"haz": {"desde": mano, "hasta": punta, "ancho": Hechizo.HAZ_ANCHO * cas, "alcance": h.alcance_haz, "largo": o2.distance_to(fin_vis),
 			"choques": _haz_choques(topes, golpes_total, o2, d2, mano.y, cortes)}}
+	if not bosque.is_empty():
+		var hz: Dictionary = volumen.haz
+		for cm in celdas_matas:
+			bosque.celdas[cm] = true
+		hz["bosque"] = bosque
+		for ch in hz.choques:
+			if ch.tipo == "muro" and ch.punto.is_equal_approx(Vector3(fin_vis.x, mano.y, fin_vis.y)):
+				ch.punto = bosque.punto
+				ch.normal = bosque.normal
+	# Los impactos visuales usan el cuerpo elegido por la lógica. Las casillas,
+	# los eventos y los puntos de daño permanecen intactos.
+	var contactos: Dictionary = {}
+	if en_bosque and lanz != null and lanz.is_inside_tree():
+		var hz: Dictionary = volumen.haz
+		if not omitidos.is_empty():
+			hz["omitidos"] = omitidos
+		if objetivo_corte != null:
+			for ch in hz.choques:
+				if ch.get("corte", false):
+					if impactos.has(objetivo_corte.get_instance_id()):
+						ch.merge(impactos[objetivo_corte.get_instance_id()], true)
+					else:
+						_ajustar_contacto_haz(ch, objetivo_corte, mano, d3)
+					contactos[objetivo_corte.get_instance_id()] = ch.punto
+		else:
+			var zona := {}
+			for cel in celdas:
+				zona[cel] = true
+			var cuerpos := nodos_en(lanz, "combate3d", zona)
+			for gp in golpes_total:
+				var ob: Node = gp.obj
+				if is_instance_valid(ob) and ob.is_in_group("combate3d") and not fuera_de_juego(ob) and not cuerpos.has(ob):
+					cuerpos.append(ob)
+			var lista: Array = []
+			for ob in cuerpos:
+				if omitidos.has(ob.get_instance_id()):
+					continue
+				var ch := {"tipo": "enemigo"}
+				if impactos.has(ob.get_instance_id()):
+					ch.merge(impactos[ob.get_instance_id()], true)
+				else:
+					_ajustar_contacto_haz(ch, ob, mano, d3)
+				if ch.has("punto"):
+					contactos[ob.get_instance_id()] = ch.punto
+					lista.append(ch)
+			if not lista.is_empty():
+				lista.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.punto - mano).dot(d3) < (b.punto - mano).dot(d3))
+				if elemento == "agua" and not ya_tocados.has(lista.front().cuerpo_id):
+					hz["roce"] = lista.front()
+				elif elemento == "fuego":
+					hz["brasas"] = lista.filter(func(ch: Dictionary) -> bool: return not ya_tocados.has(ch.cuerpo_id)).slice(0, HAZ_MAX_CHOQUES_VFX)
+				hz.choques = hz.choques.filter(func(ch: Dictionary) -> bool: return ch.tipo != "enemigo")
+				for ch in lista:
+					if hz.choques.size() < HAZ_MAX_CHOQUES_VFX:
+						hz.choques.append(ch)
+	if seco:
+		prevision["haz_vfx"] = volumen.haz
 	if not seco:
 		if not paso_sostenido:
 			lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), origen)
@@ -714,13 +956,14 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var celdas_hechas: Dictionary = (_haz_estado["celdas"] as Dictionary) if paso_sostenido else {}
 	var celdas_nuevas: Array = celdas.filter(func(c: Variant) -> bool: return not celdas_hechas.has(c))      # 10/12: la marca de suelo (quemado, mojado…) solo en las casillas que el paso gana
 	var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas, "celdas_nuevas": celdas_nuevas, "niveles": 1, "vida": vida_vfx, "origen": origen, "dir": d3, "estado": estado,
-		"fraccion": 1.0, "tocados": ya_tocados, "golpes": golpes_camino.duplicate()}
+		"fraccion": 1.0, "tocados": ya_tocados, "contactos_haz": contactos, "omitidos_haz": omitidos, "golpes": golpes_camino.duplicate()}
 	_golpes_del_camino(ctx)
 	if not seco and lanz != null and lanz.is_inside_tree():
 		_haz_antorchas_pared(ctx)
 	_materia_haz(ctx)
 	if not seco and elemento == "tierra" and lanz != null:
 		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
+		_haz_empuja_rocas(c0, d2)
 	for id_marcado in marcados_corte:
 		ya_tocados.erase(id_marcado)                    # 10/12: lo que el corte solo dio por tocado sigue pudiendo recibir el golpe si el haz llega a él más adelante
 	for c in celdas:
@@ -958,7 +1201,7 @@ func _haz_fin_visual(fin: Vector2, d: Vector2) -> Vector2:
 	while c == aqui and s0 < cas * 0.4:
 		s0 += 0.05
 		c = Terreno3D.celda_de(Vector3(fin.x + d.x * s0, 0.0, fin.y + d.y * s0))
-	if c == aqui or not Terreno3D.en_mapa(c) or not Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c) or not Terreno3D.es_parcial(c, true):
+	if c == aqui or not Terreno3D.en_mapa(c) or not Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c) or not forma_conocida(c):
 		return fin
 	var centro: Vector3 = Terreno3D.centro_de(c, 0.0)
 	var mejor: Vector2 = fin
@@ -968,8 +1211,10 @@ func _haz_fin_visual(fin: Vector2, d: Vector2) -> Vector2:
 		var q: Vector2 = fin + d * s
 		if Terreno3D.celda_de(Vector3(q.x, 0.0, q.y)) != c:
 			break
-		if Terreno3D.choca_huella(c, Vector3(q.x, 0.0, q.y)):
-			return q
+		if toca_forma(c, Vector3(q.x, 0.0, q.y)):
+			# Avanzar solo sobre el eje del haz, sin girarlo al rozar una esquina.
+			var cara := FormasHechizo.superficie(c, q, MARGEN_FORMA_U)
+			return q + d * maxf(0.0, (cara - q).dot(d))
 		var dc: float = q.distance_to(Vector2(centro.x, centro.z))
 		if dc < mejor_d:
 			mejor_d = dc
@@ -1036,9 +1281,118 @@ func _haz_celdas(segmentos: Array, c0: Vector2i) -> Array:
 	return celdas
 
 
+const RADIO_TRONCO_HAZ := 0.18  # fracción de la altura del elemental de bosque
+
+## Tres centros en la pose actual. El modelo incluye salto y respingo,
+## ausentes en la cápsula de navegación. Sin esqueleto se usa la cápsula.
+static func postura_loberno(ob: Combate3D) -> PackedVector3Array:
+	var postura := PackedVector3Array()
+	if not is_instance_valid(ob.pj) or ob.pj.id != "loberno" or not ob.pj.is_inside_tree():
+		return postura
+	for hueso in ["Back", "Torso2", "Head"]:
+		var tr: Variant = ob.pj.hueso_ahora(hueso)
+		if not tr is Transform3D or not tr.origin.is_finite():
+			return PackedVector3Array()
+		postura.append(tr.origin)
+	return postura
+
+
+## Barrido de un segmento con grosor contra la postura actual.
+## El punto devuelto está sobre la piel, no en el centro del haz.
+static func _interseccion_haz(ob: Combate3D, inicio: Vector3, dir: Vector3, largo: float, grosor: float) -> Dictionary:
+	var pose := postura_loberno(ob)
+	var radio := ob.altura * 0.24
+	if pose.is_empty():
+		var centro := ob.global_position + Vector3.UP * ob.altura * 0.5
+		radio = Combate3D.RADIO_CUERPO_ENEMIGO
+		var alto := ob.altura
+		if is_instance_valid(ob._col) and ob._col.shape is CapsuleShape3D:
+			var forma := ob._col.shape as CapsuleShape3D
+			radio = forma.radius * ob._col.global_basis.x.length()
+			alto = forma.height * ob._col.global_basis.y.length()
+			centro = ob._col.global_position
+		if ob.pj.id == "elemental_bosque":
+			radio = minf(radio, ob.altura * RADIO_TRONCO_HAZ)
+		centro += ob.pj.global_position - ob.global_position
+		var mitad := maxf(0.0, alto * 0.5 - radio)
+		pose = PackedVector3Array([centro - Vector3.UP * mitad, centro + Vector3.UP * mitad])
+	var mejor := {}
+	var fin := inicio + dir * largo
+	var limite := (radio + grosor) * (radio + grosor)
+	for i in range(1, pose.size()):
+		var a := pose[i - 1]
+		var b := pose[i]
+		var par := Geometry3D.get_closest_points_between_segments(inicio, fin, a, b)
+		if par[0].distance_squared_to(par[1]) > limite:
+			continue
+		# La distancia a una cápsula es convexa. Acotar la primera entrada
+		# hasta el mínimo evita saltarse una cabeza en tiros oblicuos.
+		var izq := 0.0
+		var der := (par[0] - inicio).dot(dir)
+		for _paso in range(12):
+			var medio := (izq + der) * 0.5
+			var q := inicio + dir * medio
+			if q.distance_squared_to(Geometry3D.get_closest_point_to_segment(q, a, b)) <= limite:
+				der = medio
+			else:
+				izq = medio
+		var eje := inicio + dir * der
+		var cuerpo := Geometry3D.get_closest_point_to_segment(eje, a, b)
+		var normal := (eje - cuerpo).normalized()
+		if normal.is_zero_approx():
+			normal = -dir
+		var punto := cuerpo + normal * radio
+		var d := clampf((punto - inicio).dot(dir), 0.0, largo)
+		if mejor.is_empty() or d < float(mejor.d):
+			mejor = {"punto": punto, "normal": normal, "d": d, "cuerpo_id": ob.get_instance_id()}
+	return mejor
+
+
+## Punto de entrada sobre la cápsula vertical. Si solo roza la casilla,
+## tomar el costado más cercano y mantener la dirección de juego.
+static func _ajustar_contacto_haz(ch: Dictionary, ob: Node3D, mano: Vector3, dir: Vector3) -> void:
+	if not ob is Combate3D or not is_instance_valid(ob._col) or not ob._col.shape is CapsuleShape3D:
+		return
+	var col: CollisionShape3D = ob._col
+	var forma := col.shape as CapsuleShape3D
+	var radio := forma.radius * col.global_basis.x.length()
+	# La cápsula del elemental incluye los brazos y las ramas. En el
+	# tronco la sección visible es más estrecha a la altura de la mano.
+	if is_instance_valid(ob.pj) and ob.pj.id == "elemental_bosque":
+		radio = minf(radio, ob.altura * RADIO_TRONCO_HAZ)
+	var mitad := maxf(0.0, forma.height * col.global_basis.y.length() * 0.5 - radio)
+	var centro := col.global_position
+	var lado := dir.cross(Vector3.UP)
+	var pose := postura_loberno(ob)
+	if not pose.is_empty():
+		# Aproximación por secciones del lomo, pecho y cabeza. Priorizar la
+		# primera superficie alcanzable desde la mano, incluso de costado.
+		var mejor := INF
+		for i in range(5):
+			var p := pose[i >> 1].lerp(pose[mini(2, (i >> 1) + 1)], (i % 2) * 0.5)
+			var r: float = ob.altura * (0.20 if i == 4 else 0.24)
+			var avance := (p - mano).dot(dir)
+			if avance < 0.0:
+				continue
+			var fuera := maxf(0.0, absf((p - mano).dot(lado)) - r)
+			var coste := avance + 4.0 * fuera + absf(p.y - mano.y)
+			if coste < mejor:
+				mejor = coste
+				centro = p
+				radio = r
+				mitad = 0.0
+	var lateral := clampf((mano - centro).dot(lado), -radio, radio)
+	var frente := sqrt(maxf(0.0, radio * radio - lateral * lateral))
+	centro.y = clampf(mano.y, centro.y - mitad, centro.y + mitad)
+	var offset := lado * lateral - dir * frente
+	ch.punto = centro + offset
+	ch.normal = offset.normalized()
+	ch.cuerpo_id = ob.get_instance_id()
+
+
 ## 21/11: el primer enemigo vivo (grupo combate3d) tocado por el haz: el que está en una de sus casillas o lo cruzó el barrido (`golpes`), el de menor distancia a lo largo de la recta.
 ## Devuelve {obj, d} (d en m desde `o2` en la dirección `d2`) o vacío. Los que quedan detrás de la mano no cuentan.
-func _haz_primer_enemigo(celdas: Array, golpes: Array, o2: Vector2, d2: Vector2) -> Dictionary:
+func _haz_primer_enemigo(celdas: Array, golpes: Array, o2: Vector2, d2: Vector2, impactos: Dictionary = {}, omitidos: Dictionary = {}) -> Dictionary:
 	var cand: Dictionary = {}
 	var en_celdas: Dictionary = {}
 	for c in celdas:
@@ -1052,10 +1406,23 @@ func _haz_primer_enemigo(celdas: Array, golpes: Array, o2: Vector2, d2: Vector2)
 			cand[ob.get_instance_id()] = ob
 	var mejor: Dictionary = {}
 	for id in cand:
+		if omitidos.has(id):
+			continue
 		var n3: Node3D = cand[id] as Node3D
+		if impactos.has(id):
+			var distancia: float = impactos[id].d
+			if mejor.is_empty() or distancia < float(mejor.d):
+				mejor = {"obj": n3, "d": distancia}
+			continue
 		var d: float = (Vector2(n3.global_position.x, n3.global_position.z) - o2).dot(d2)
 		if d < -0.3:
 			continue
+		# La casilla decide a quién alcanza. La cara depende del radio real y del desplazamiento lateral.
+		var radio := Combate3D.RADIO_CUERPO_ENEMIGO
+		if n3 is Combate3D and is_instance_valid(n3._col) and n3._col.shape is CapsuleShape3D:
+			radio = (n3._col.shape as CapsuleShape3D).radius * n3._col.global_basis.x.length()
+		var lateral := (Vector2(n3.global_position.x, n3.global_position.z) - o2).cross(d2)
+		d -= sqrt(maxf(0.0, radio * radio - lateral * lateral))
 		if mejor.is_empty() or d < float(mejor["d"]):
 			mejor = {"obj": n3, "d": d}
 	return mejor
@@ -1183,6 +1550,26 @@ func _hay_mata_en(c: Vector2i) -> bool:
 	return false
 
 
+## 18/12/2026 · LAS PÚAS EMPUJAN LA FILA (Pablo acepta la lámina «Las dos rocas en fila»): el haz de tierra empuja una casilla, A LA VEZ, todas las rocas empujables
+## (`BloqueEmpujable3D`) que haya en su línea dentro de su alcance, en la dirección cardinal del haz. Las rocas no paran a las púas (van por el suelo); una pared, sí.
+## Cada paso del haz sostenido vuelve a empujar las que ya se han parado. Una flecha de tierra no empuja rocas (golpea lo primero; las rocas solo las mueve el viento).
+func _haz_empuja_rocas(c0: Vector2i, d2: Vector2) -> int:
+	var dir: Vector2i = BloqueEmpujable3D.dir_cardinal(Vector3(d2.x, 0.0, d2.y))
+	if dir == Vector2i.ZERO:
+		return 0
+	var fila: Array = []
+	for k in range(1, int(round(h.alcance_haz)) + 1):
+		var c: Vector2i = c0 + dir * k
+		if not Terreno3D.en_mapa(c):
+			break
+		var b: BloqueEmpujable3D = BloqueEmpujable3D.en(c)
+		if b != null:
+			fila.append(b)
+		elif Terreno3D.bloqueada(c):
+			break
+	return BloqueEmpujable3D.empujar_fila(fila, dir, lanz)        # 19/12: con el lanzador, la roca que tiene agua delante se hunde (tierra_identidad, lámina 0)
+
+
 ## Lo que el haz hace en sus casillas (RAYO): la ENERGÍA es la descarga de siempre (recorre el agua y los conductores y golpea a todo lo que haya); el resto marca el estado de suelo que deja el
 ## elemento (`deja`) y golpea UNA vez a cada enemigo y reactivo de las casillas, como un impacto de ese elemento (`_contacto` → `Lanzador3D._golpear`: daño, estados, empuje del viento…).
 func _materia_haz(ctx: Dictionary) -> int:
@@ -1301,15 +1688,28 @@ func _anillo_tierra(s: Lanzador3D.SolidezV2, ctx: Dictionary) -> void:
 	tw.tween_property(pivote, "scale:y", 0.05, ANILLO_BAJA_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
+## Los contactos de un paso se resuelven después de recortar la trayectoria.
+## Sólo las piezas con la interfaz térmica reciben tiempo. La celda permite descartar
+## un receptor que se aleje entre dos trazados sin repetir el barrido cada fotograma.
+func _registrar_calor(obj: Node) -> void:
+	if not obj is Node3D or not obj.has_method("calentar") or obj.get_method_argument_count("calentar") != 2:
+		return
+	receptores_calor[obj.get_instance_id()] = Terreno3D.celda_de((obj as Node3D).global_position)
+
+
 ## Lo que el desplazamiento tocó por el camino (`trazar`: objetos que reaccionan y paran el trazo): un golpe a cada uno, una vez.
 func _golpes_del_camino(ctx: Dictionary) -> void:
 	var tocados: Dictionary = ctx["tocados"]
 	for gp in ctx["golpes"]:
 		var obj: Node = gp["obj"]
-		if not is_instance_valid(obj) or tocados.has(obj.get_instance_id()):
+		if not is_instance_valid(obj):
+			continue
+		if not seco and not _haz_estado.is_empty():
+			_registrar_calor(obj)
+		if tocados.has(obj.get_instance_id()):
 			continue
 		tocados[obj.get_instance_id()] = true
-		_golpear(obj, gp["dir"], gp["punto"], gp["desde"])
+		_golpear(obj, gp["dir"], gp["punto"], gp["desde"], ctx.get("contactos_haz", {}).get(obj.get_instance_id(), Vector3.INF))
 
 
 ## 7/12/2026 («La fila que se apaga», `haz_fila_braseros`): la antorcha de pared (brasero `modelo=pared`, BraseroPack) está colgada DENTRO del muro, fuera
@@ -1326,7 +1726,7 @@ func _haz_antorchas_pared(ctx: Dictionary) -> void:
 		if not celdas.has(obj.get("celda")):
 			continue
 		tocados[obj.get_instance_id()] = true
-		_golpear(obj, ctx["dir"], (obj as Node3D).global_position, ctx["origen"])
+		_golpear(obj, ctx["dir"], (obj as Node3D).global_position, ctx["origen"], ctx.get("contactos_haz", {}).get(obj.get_instance_id(), Vector3.INF))
 
 
 ## Golpe de contacto de los estados que no lo dan en su materia: a cada reactivo y enemigo de las casillas, una vez por hechizo.
@@ -1337,10 +1737,14 @@ func _contacto(ctx: Dictionary, grupos: Array = ["reactivo3d", "combate3d"]) -> 
 		celdas[c] = true
 	for grupo in grupos:
 		for obj in nodos_en(lanz, grupo, celdas):
-			if tocados.has(obj.get_instance_id()) or fuera_de_juego(obj):
+			if fuera_de_juego(obj) or ctx.get("omitidos_haz", {}).has(obj.get_instance_id()):
+				continue
+			if not seco and not _haz_estado.is_empty():
+				_registrar_calor(obj)
+			if tocados.has(obj.get_instance_id()):
 				continue
 			tocados[obj.get_instance_id()] = true
-			_golpear(obj, ctx["dir"], (obj as Node3D).global_position, ctx["origen"])
+			_golpear(obj, ctx["dir"], (obj as Node3D).global_position, ctx["origen"], ctx.get("contactos_haz", {}).get(obj.get_instance_id(), Vector3.INF))
 
 
 ## Las tandas de casillas de TODO el hechizo, en orden de tiempo: [{t, celdas, pos: Vector2, dir: Vector2}]. Las casillas de cada tanda son las
@@ -1386,9 +1790,52 @@ func eventos_de(geo: Dictionary, origen: Vector2, d: Vector2) -> Array:
 			if adel_m > 0.0:
 				for paso_r in recorrido:
 					paso_r["p"] = (paso_r["p"] as Vector2) - (paso_r["d"] as Vector2) * adel_m
+			# 19/12/2026 (tierra_identidad, lámina 2 «El muro que cae a la sima», aceptada): el muro de TIERRA que viaja PESA: en cuanto pasa sobre una sima cae dentro y ahí acaba su
+			# viaje (la rellena: `_materia_solido`). Si ya nace sobre la sima, no viaja. Un segundo muro pasa por encima de lo rellenado y cae en la fila siguiente.
+			var cayo: bool = _cae_en_sima(eventos, primero_copia)
+			if cayo:
+				recorrido = []
 			for j in range(recorrido.size()):
 				var paso: Dictionary = recorrido[j]
+				var antes_ev: int = eventos.size()
 				_evento(eventos, ya, geo, 1.0, paso["p"], paso["d"], t0 + float(j + 1) / vel, sigue, i)
+				if _cae_en_sima(eventos, antes_ev):
+					recorrido = recorrido.slice(0, j + 1)
+					cayo = true
+					break
+			# El trazo (`camino`) se corta en el BORDE de la sima (el vacío lo para): si el muro de tierra acaba justo delante de una, da un paso más y cae dentro.
+			if not cayo and h.elemento == "tierra" and h.solidez > 0.0:
+				var ult: Dictionary = recorrido.back() if not recorrido.is_empty() else {"p": o, "d": di}
+				# Sigue por encima de lo ya rellenado (losas de tierra) hasta la primera casilla de sima; si topa con otra cosa, nada.
+				for k_mas in range(1, 4):
+					var p_mas: Vector2 = (ult["p"] as Vector2) + (ult["d"] as Vector2) * cas * float(k_mas)
+					var antes_mas: int = eventos.size()
+					_evento(eventos, ya, geo, 1.0, p_mas, ult["d"], t0 + float(recorrido.size() + 1) / vel, sigue, i)
+					if _cae_en_sima(eventos, antes_mas):
+						recorrido.append({"p": p_mas, "d": ult["d"]})
+						break
+					# (las posiciones del trazo van algo por detrás del cuerpo: el primer paso extra puede caer aún en la casilla de antes, firme)
+					# 20/12: SOLO por encima de losas de tierra (antes bastaba con «no sólida» y el muro seguía 3 casillas por el suelo normal: lo cazó prueba_reglas_glifos).
+					var previas: Array = []
+					if k_mas == 1 and antes_mas > 0:
+						previas = ((eventos[antes_mas - 1] as Dictionary).get("ocupa", (eventos[antes_mas - 1] as Dictionary)["celdas"]) as Array)
+					var sobre_losas: bool = eventos.size() > antes_mas
+					var alguna_losa: bool = false
+					for k_ev in range(antes_mas, eventos.size()):
+						for c_ev in ((eventos[k_ev] as Dictionary).get("ocupa", (eventos[k_ev] as Dictionary)["celdas"]) as Array):
+							var ce: Vector2i = c_ev
+							if Terreno3D.plataformas_tierra.has(ce):
+								alguna_losa = true
+							elif not previas.has(ce):
+								sobre_losas = false
+					if sobre_losas and not alguna_losa and k_mas == 1:
+						eventos.resize(antes_mas)          # el paso extra cayó aún en la casilla de antes: no se repite su materia, solo se mira la siguiente
+						continue
+					if sobre_losas and alguna_losa:
+						recorrido.append({"p": p_mas, "d": ult["d"]})
+						continue
+					eventos.resize(antes_mas)
+					break
 			if not golpes_camino.is_empty():
 				var fin: Dictionary = recorrido.back() if not recorrido.is_empty() else {"p": o, "d": di}
 				eventos.append({"t": t0 + float(recorrido.size()) / vel, "celdas": [], "pos": fin["p"], "dir": fin["d"], "golpes": golpes_camino.duplicate()})
@@ -1475,6 +1922,22 @@ func _evento(eventos: Array, ya: Dictionary, geo: Dictionary, s: float, pos: Vec
 		eventos.append({"t": t, "celdas": nuevas, "pos": pos, "dir": d})
 
 
+## 19/12/2026 (tierra_identidad, lámina 2): ¿algún evento desde `desde` pone TIERRA sólida sobre una casilla de sima (vacío sin losa)? Entonces el muro cae ahí. Apunta la cota del
+## borde (los pies de quien lanza, en el momento de lanzar) a la que quedará el relleno.
+func _cae_en_sima(eventos: Array, desde: int) -> bool:
+	if h == null or h.elemento != "tierra" or lanz == null or h.solidez <= 0.0:
+		return false
+	for k in range(desde, eventos.size()):
+		var ev: Dictionary = eventos[k]
+		for c in (ev.get("ocupa", ev["celdas"]) as Array):
+			var cc: Vector2i = c
+			if Terreno3D.en_mapa(cc) and Terreno3D.es_vacio(cc) and not Terreno3D.plataformas_tierra.has(cc):
+				if _cota_borde == INF:
+					_cota_borde = (lanz.jugador as Node3D).global_position.y if lanz.jugador != null else Terreno3D.alto_suelo
+				return true
+	return false
+
+
 ## Las casillas del volumen (a su escala entera) centrado en `pos` mirando a `d`, sin las que quedan fuera del mapa: lo que ocupa en ese paso de su ruta.
 func _celdas_del_volumen(geo: Dictionary, pos: Vector2, d: Vector2) -> Array:
 	var r: Array = []
@@ -1511,6 +1974,8 @@ func camino(origen: Vector2, d: Vector2, viaja: float, rebotes: int, atraviesa: 
 	var cas: float = Terreno3D.casilla
 	var res: Array = []
 	golpes_camino = []
+	_celda_tope = SIN_TRAMO
+	_trazo_completo = false
 	if lanz.mundo == null:
 		for k in range(1, int(floorf(viaja)) + 1):
 			res.append({"p": origen + d * cas * float(k), "d": d})
@@ -1522,6 +1987,7 @@ func camino(origen: Vector2, d: Vector2, viaja: float, rebotes: int, atraviesa: 
 	var recorrido: float = 0.0
 	var siguiente: float = cas
 	for tramo in tr["tramos"]:
+		_celda_tope = tramo.get("celda_choque", SIN_TRAMO)
 		var a: Vector3 = tramo["desde"]
 		var b: Vector3 = tramo["hasta"]
 		var largo: float = a.distance_to(b)
@@ -1536,6 +2002,7 @@ func camino(origen: Vector2, d: Vector2, viaja: float, rebotes: int, atraviesa: 
 	# Si el trazo se cortó entre dos casillas (un objeto, una pared), el volumen llega hasta ese punto: ahí es donde «impacta».
 	var fin3: Vector3 = tr["fin"]
 	var fin2 := Vector2(fin3.x, fin3.z)
+	_trazo_completo = origen.distance_to(fin2) >= viaja * cas - 0.001
 	var hacia_atras := Vector2(((tr["tramos"] as Array).back() as Dictionary)["dir"].x, ((tr["tramos"] as Array).back() as Dictionary)["dir"].z)
 	for _k in range(8):                                   # `trazar` acaba unos centímetros DENTRO de la casilla sólida que lo para: el volumen se queda delante
 		if not Lanzador3D.celda_solida(Lanzador3D.celda_de(Vector3(fin2.x, 0.0, fin2.y)), 0):
@@ -1571,6 +2038,23 @@ func _materia_solido(ctx: Dictionary) -> int:
 			opc["sfx_persistencia"] = true
 			opc["sfx_linaje"] = linaje
 			opc.merge(perfil_solido(cc, ctx))
+			# 19/12/2026 (lámina 0 de tierra_identidad): la tierra no cuaja en el agua, SE HUNDE a la vista (una vez por casilla y hechizo: el muro que viaja pasa por muchas).
+			# 19/12/2026 (lámina 2): sobre la SIMA el muro de tierra cae y la RELLENA: una losa pisable a la cota del borde, que dura lo que una losa del tramo.
+			if String(ctx["elemento"]) == "tierra" and Lanzador3D.en_mapa(cc) and Terreno3D.es_vacio(cc) and not Terreno3D.plataformas_tierra.has(cc) and not lanz.losa_en_camino(cc):
+				var cota: float = _cota_borde if _cota_borde != INF else ((lanz.jugador as Node3D).global_position.y if lanz.jugador != null else Terreno3D.alto_suelo)
+				var una: Array[Vector2i] = [cc]
+				lanz.levantar_plataforma_tierra(una, maxf(GlifoSuelo.vida_de(GlifoSuelo.Caso.PLATAFORMA_TIERRA, h), GlifoSuelo.RELLENO_SIMA_MIN_S), cota, GlifoSuelo.TRAMO_EMERGE_S)
+				GlifoSuelo.efecto_asentar(lanz, cc, cota)
+				if lanz.mundo is Node3D:
+					VfxPuzle3D.polvo(lanz.mundo as Node3D, Terreno3D.centro_de(cc, cota) + Vector3(0.0, 0.1, 0.0), 0.8)
+				PlayLog.event("muro_tierra_rellena_sima", {"celda": [cc.x, cc.y]})
+				puestos += 1
+				continue
+			if String(ctx["elemento"]) == "tierra" and Lanzador3D.en_mapa(cc) and Lanzador3D.es_agua(cc) and not lanz.pozas_tapables.has(cc) and not Terreno3D.plataformas_tierra.has(cc):
+				if not _hundidas.has(cc):
+					_hundidas[cc] = true
+					TierraHundida.hundir(lanz, cc, Terreno3D.casilla * 0.8, "losa")
+				continue
 			for _k in range(int(ctx["niveles"])):
 				if lanz.construir_tierra(cc, true, opc):
 					puestos += 1
@@ -1720,6 +2204,8 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	var z := Lanzador3D.ZonaV2.new()
 	z.lanz = lanz
 	z.ajena = linaje != null and linaje.ajeno
+	if h.muro_geo:
+		z.set_meta("muro_geo", true)   # Distinguir la pared del toque en el encuentro del Canouro.
 	z.sin_dano_propio = h.muro_geo or h.toque          # 27/11 (experimental: muro por geometría): el muro que lanzas no te quema a ti. 7/12/2026 (Pablo: «revisa que el fuego propio no dañe»): el TOQUE básico tampoco, ni cuando nace a tus pies (pared delante) ni si entras en su casilla
 	z.rune = rune
 	z.elemento = String(ctx["elemento"])
@@ -1728,11 +2214,19 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	z.vida = maxf(_vida(ctx, 0.0), h.intervalo)
 	z.intervalo = h.intervalo
 	z.dano_periodico = h.dano_periodico
+	if h.toque:
+		z.set_meta("toque", true)
+	if Lanzador3D.MuroFuego.aplica(h) and not bool(ctx.get("impacto", false)):
+		var pie := z.origen
+		pie.y = float(ctx.get("suelo_muro", pie.y))
+		z.muro = Lanzador3D.MuroFuego.new(h, pie, z.dir)
 	z.metodo_pulso = String(PULSO_V2.get(String(ctx["estado"]), ""))
 	z.tocados = ctx["tocados"]                              # compartido con el resto de tandas del hechizo: el golpe entero llega una vez
 	for c in ctx["celdas"]:
 		z.celdas[c] = true
-		if rune.deja != "":
+		if rune.deja != "" and z.muro != null:
+			z._marcas[c] = true
+		elif rune.deja != "":
 			_marcar(z.elemento, c as Vector2i)    # el estado de suelo (quemado…) se marca al nacer, una vez por casilla
 	var l: Lanzador3D = lanz                               # el callback no puede capturar `self` (este nodo se borra al acabar sus eventos) ni el lanzador (puede morir antes que la zona)
 	l.mundo.add_child(z)
@@ -1791,21 +2285,43 @@ static func pulsar(metodo: String, lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -
 
 
 ## PULSO DE PLASMA: el golpe entero a quien entra (los reactivos arden una vez); a los que siguen dentro, un trozo del daño.
-static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
-	var d: Vector3 = z.dir
-	# 28/10 (Gruta Batida): también lo inflamable que no es Reactivo3D (la cuerda que sostiene un puente, un barril): la llama que nace encima lo prende.
-	var objetos: Array = nodos_en(lanzador, "reactivo3d", z.celdas)
-	for obj in nodos_en(lanzador, Reactivo3D.GRUPO_ARDE, z.celdas):
-		if not objetos.has(obj) and obj.has_method("on_spell_hit"):
-			objetos.append(obj)
-	for obj in objetos:
-		if z.tocados.has(obj.get_instance_id()):
+static func _en_plasma(l: Lanzador3D, z: Lanzador3D.ZonaV2, grupo: String) -> Array:
+	if z.muro == null:
+		return nodos_en(l, grupo, z.celdas)
+	var dentro: Array = []
+	for n in l.get_tree().get_nodes_in_group(grupo):
+		if not n is Node3D or fuera_de_juego(n):
 			continue
-		z.tocados[obj.get_instance_id()] = true
-		lanzador._golpear(obj, z.rune, d, (obj as Node3D).global_position, 0, false, z.origen)
-	for e in nodos_en(lanzador, "combate3d", z.celdas):
+		var radio := 0.0
+		var alto := 0.0
+		if n is Combate3D:
+			radio = n._radio_cuerpo()
+			alto = n.altura
+		elif n is Reactivo3D and is_instance_valid(n._forma_cuerpo) and n._forma_cuerpo.shape is BoxShape3D:
+			var caja := (n._forma_cuerpo.shape as BoxShape3D).size
+			radio = minf(caja.x, caja.z) * 0.5
+			alto = caja.y
+		if z.toca_muro(n.global_position, radio, alto):
+			dentro.append(n)
+	return dentro
+
+
+static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2, solo_cuerpos: bool = false) -> void:
+	if z.muro != null and z.tramo <= 0.0:
+		return
+	if not solo_cuerpos:
+		_objetos_plasma(lanzador, z)
+		if z.muro != null:
+			return
+	var d: Vector3 = z.dir
+	for e in _en_plasma(lanzador, z, "combate3d"):
 		if not is_instance_valid(e) or bool(e.get("muerto")):
 			continue
+		if z.muro != null:
+			var id: int = e.get_instance_id()
+			if z.edad < float(z._siguiente.get(id, 0.0)):
+				continue
+			z._siguiente[id] = z.edad + z.intervalo - 0.00001
 		if z.tocados.has(e.get_instance_id()):
 			# El impacto que el escudo paró deja su zona, y sus pulsos entran por aquí directos a `receive_damage` (no por `on_spell_hit`): sin esta
 			# consulta el escudo ardiendo no protegía de su propio campo de llamas (el goblin perdía 10 cada 0,25 s). Si el escudo cubre de frente, no hay daño.
@@ -1823,6 +2339,21 @@ static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
 		var quitado: float = golpe_propio(lanzador, z.celdas, z.elemento, z.edad, not z.avisada_jugadora)
 		if quitado > 0.0:
 			z.avisada_jugadora = true
+
+
+static func _objetos_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
+	var d: Vector3 = z.dir
+	# 28/10 (Gruta Batida): también lo inflamable que no es Reactivo3D (la cuerda que sostiene un puente, un barril): la llama que nace encima lo prende.
+	var objetos: Array = _en_plasma(lanzador, z, "reactivo3d")
+	for obj in _en_plasma(lanzador, z, Reactivo3D.GRUPO_ARDE):
+		if not objetos.has(obj) and obj.has_method("on_spell_hit"):
+			objetos.append(obj)
+	for obj in objetos:
+		if z.tocados.has(obj.get_instance_id()):
+			continue
+		z.tocados[obj.get_instance_id()] = true
+		lanzador._golpear(obj, z.rune, d, (obj as Node3D).global_position, 0, false, z.origen)
+
 
 
 ## B7: el daño de una zona o descarga de TU hechizo sobre ti, si estás dentro de sus `celdas` y ya pasó la gracia (`edad_s` desde que lanzaste). Va por `Jugador3D.dano_ambiental` (invulnerabilidad,
@@ -1888,10 +2419,10 @@ func _descarga(ctx: Dictionary, area: Dictionary) -> int:
 	var tocados: Dictionary = ctx["tocados"]
 	for grupo in ["reactivo3d", "combate3d"]:
 		for obj in nodos_en(lanz, grupo, area):
-			if tocados.has(obj.get_instance_id()):
+			if tocados.has(obj.get_instance_id()) or ctx.get("omitidos_haz", {}).has(obj.get_instance_id()):
 				continue
 			tocados[obj.get_instance_id()] = true
-			_golpear(obj, d, (obj as Node3D).global_position, ctx["origen"])
+			_golpear(obj, d, (obj as Node3D).global_position, ctx["origen"], ctx.get("contactos_haz", {}).get(obj.get_instance_id(), Vector3.INF))
 	if not seco and String(ctx["elemento"]) == "rayo" and not (linaje != null and linaje.ajeno):
 		# B7: si pisas el agua o el conductor que recorre tu propia descarga, te llega (una vez: la descarga es instantánea)
 		golpe_propio(lanz, area, "rayo", float(Time.get_ticks_msec() - _t_creado_ms) / 1000.0)
@@ -1968,15 +2499,22 @@ func _solidez_sigue(ctx: Dictionary, solidez: float, refleja: bool) -> void:
 ## =====================================================================================================
 
 ## El golpe del hechizo a un objeto: lo da el lanzador (con ESTE Hechizo, así un enemigo recibe sus campos) y después saltan `al_golpear` y, si lo mata, `al_matar`.
-func _golpear(obj: Node, dir: Vector3, punto: Vector3, desde: Vector3) -> void:
+func _golpear(obj: Node, dir: Vector3, punto: Vector3, desde: Vector3, contacto_vfx: Vector3 = Vector3.INF) -> void:
 	if seco:
 		(prevision["golpes"] as Array).append({"obj": obj, "dir": dir, "punto": punto, "desde": desde})
 		return
+	var cuerpo := obj as Combate3D
+	var anterior := Vector3.INF
+	if cuerpo != null:
+		anterior = cuerpo.contacto_haz
+		cuerpo.contacto_haz = contacto_vfx if h.haz else Vector3.INF
 	lanz._golpear(obj, data, dir, punto, 0, false, desde, h)
+	if is_instance_valid(cuerpo):
+		cuerpo.contacto_haz = anterior
 	if not _juice_impacto and obj is Combate3D:
 		_juice_impacto = true
 		Sensacion3D.juice_hechizo(h.nivel_potencia, true, lanz)        # E1 (6/11): temblor e hitstop del impacto según su potencia, solo al dar a un enemigo
-	_tras_golpe(obj, punto, dir)
+	_tras_golpe(obj, punto, dir, contacto_vfx)
 
 
 ## 28/10 · A2: marcar el suelo de una casilla con el estado de un elemento (`Lanzador3D.marcar_celda`); en seco solo se anota.
@@ -2007,9 +2545,9 @@ func _materia_seca(ctx: Dictionary) -> int:
 	return (ctx["celdas"] as Array).size()
 
 
-func _tras_golpe(obj: Node, punto: Vector3, dir: Vector3) -> void:
+func _tras_golpe(obj: Node, punto: Vector3, dir: Vector3, contacto_vfx: Vector3 = Vector3.INF) -> void:
 	if h.efecto_impacto != "":
-		lanz.vfx_hechizo.emit(h.efecto_impacto, punto, elemento)
+		lanz.vfx_hechizo.emit(h.efecto_impacto, contacto_vfx if contacto_vfx != Vector3.INF else punto, elemento)
 	disparar_evento("al_golpear", punto, dir, {"obj": obj})
 	if is_instance_valid(obj) and obj.get("muerto") == true:
 		disparar_evento("al_matar", punto, dir, {"obj": obj})
@@ -2305,7 +2843,10 @@ func _iniciar_proyectil(origen: Vector3, dir: Vector3, desvio: Vector3 = Vector3
 	# 24/10: sale de la mano de la jugadora (Lanzador3D._salida_de_mano), no del centro de sus pies. Un hechizo `en_punto` NO: nace donde apunta (ESPEC §1.2) y sumarle el desplazamiento de
 	# la mano lo sacaba de la mano en vez del punto (auditoría D-5, «barrera + flecha»).
 	if lanz != null and not h.en_punto and lanz.get("desplaza_mano") is Vector3:
-		p += lanz.get("desplaza_mano") as Vector3
+		if h.rebotes > 0 or h.busca > 0.0:
+			_mano_visual = lanz.desplaza_mano
+		else:
+			p += lanz.desplaza_mano
 	p += desvio
 	var d: Vector3 = dir.normalized() if dir.length() > 0.001 else Vector3.RIGHT
 	v = d * h.velocidad * Terreno3D.casilla                    # el Hechizo habla en m/s; aquí se pasa a u/s (ESPEC §0.1)
@@ -2323,7 +2864,7 @@ func _iniciar_proyectil(origen: Vector3, dir: Vector3, desvio: Vector3 = Vector3
 	for a in (h.eventos.get("al_viajar", []) as Array):
 		_viaja_sig.append(maxf(float((a as Dictionary).get("cada", 1.0)), 0.1) * Terreno3D.casilla)
 	if is_inside_tree():
-		global_position = p
+		global_position = p + _mano_visual
 	if seco:
 		return 1                                       # la previsión no espera: simula desde que arranca
 	if h.retardo > 0.0 and h.profundidad == 0:
@@ -2334,8 +2875,12 @@ func _iniciar_proyectil(origen: Vector3, dir: Vector3, desvio: Vector3 = Vector3
 	return 1
 
 
-func _physics_process(delta: float) -> void:
+func _paso_vuelo(delta: float) -> void:
 	paso(delta * _arranque(delta))
+
+
+func _physics_process(delta: float) -> void:
+	_paso_vuelo(delta)
 	avanzar_volumen(delta)                                 # 3/11 (R3/R4): orbes y pilar que alza; un proyectil no pasa por aquí
 
 
@@ -2392,6 +2937,8 @@ func paso(dt: float) -> void:
 		return
 	if is_inside_tree():
 		global_position = p
+		if _mano_visual != Vector3.ZERO and rebotes_usados == 0 and edad < 0.12:
+			global_position += _mano_visual * (1.0 - smoothstep(0.0, 0.12, edad))
 	if _tramo_celda != SIN_TRAMO:
 		_rastro()                                      # 13/12/2026: en el último tramo solo vuela hasta el modelo; cruces, golpes y alcance ya se decidieron en el borde
 		return
@@ -2430,22 +2977,28 @@ func _choca_enemigos() -> bool:
 
 ## Mueve el punto `v·dt`. Si entra en una casilla sólida (o toca el suelo), rebota si le quedan rebotes y si no, acaba. Devuelve false si ha acabado.
 func _avanzar(dt: float) -> bool:
+	_normal_muro = Vector3.ZERO
+	_cara_modelo = Vector3.INF
+	_normal_golpe = Vector3.ZERO
 	_p_previa = p
 	var nuevo: Vector3 = p + v * dt
 	if _choca_mundo():
 		# 24/10 (D-6): el volumen con SOLIDEZ de otro hechizo (muro, barrera) para al proyectil igual que a `trazar` (`_barrera_en`, la misma consulta, no una copia): gasta un rebote si le quedan y, si
 		# la solidez refleja (barrera + rebote), se devuelve UNA vez. Nunca la de su propio lanzamiento (`linaje`): la flecha de «barrera + flecha» levanta su muro al pararse y sus hermanas vuelan junto a él.
 		if lanz != null and lanz._barrera_en(nuevo, 0, linaje):
+			var entrada_barrera := v
 			var devuelve: bool = lanz._solidez_refleja_en(nuevo, linaje) and not _reflejado
 			if rebotes_usados < h.rebotes or devuelve:
+				rebotes_vistos.append([p, "barrera"])
 				v.x = -v.x
 				v.z = -v.z
 				if rebotes_usados < h.rebotes:
-					_rebotar()
+					_rebotar(v - entrada_barrera)
 				else:
 					_reflejado = true
 				return true
 			_contacto_celdas = [Lanzador3D.celda_de(nuevo)]
+			motivo_choque = "barrera"
 			_terminar_o_volver("muro")
 			return false
 		# 6/11 (B3): el escombro del suelo (`EstadosSuelo3D.bloquea_proyectil`) para al proyectil al ENTRAR en su casilla. Solo al entrar (celda distinta de la actual): si no, el que nace encima
@@ -2454,20 +3007,62 @@ func _avanzar(dt: float) -> bool:
 		var c_esc: Vector2i = Lanzador3D.celda_de(nuevo)
 		if c_esc != c_ant and Lanzador3D.en_mapa(c_esc) and Terreno3D.estados != null and Terreno3D.estados.bloquea_proyectil(c_esc):
 			_contacto_celdas = [c_esc]
+			motivo_choque = "escombro"
 			_terminar_o_volver("muro")
 			return false
 		if _tramo_celda != SIN_TRAMO:
 			return _seguir_tramo(nuevo)
-		var sol_x: bool = Lanzador3D.celda_solida(Lanzador3D.celda_de(Vector3(nuevo.x, p.y, p.z)), 0)
-		var sol_z: bool = Lanzador3D.celda_solida(Lanzador3D.celda_de(Vector3(p.x, p.y, nuevo.z)), 0)
-		var sol_n: bool = Lanzador3D.celda_solida(Lanzador3D.celda_de(nuevo), 0)
+		return _paso_mundo(nuevo)
+	return _paso_mundo(nuevo)
+
+
+## El choque con el mundo de un paso (casillas sólidas, suelo) y el avance. Lo llama `_avanzar` y, cuando el proyectil sale por un hueco de la casilla que cruzaba, `_seguir_tramo`.
+func _paso_mundo(nuevo: Vector3) -> bool:
+	if _choca_mundo():
+		if _cruzando != SIN_TRAMO and Lanzador3D.celda_de(p) != _cruzando:
+			_cruzando = SIN_TRAMO                          # 20/12/2026: ya salió de la casilla de decorado que cruzaba por un hueco
+		var c_x: Vector2i = Lanzador3D.celda_de(Vector3(nuevo.x, p.y, p.z))
+		var c_z: Vector2i = Lanzador3D.celda_de(Vector3(p.x, p.y, nuevo.z))
+		var c_nn: Vector2i = Lanzador3D.celda_de(nuevo)
+		var sol_x: bool = c_x != _cruzando and _solida_vuelo(c_x)
+		var sol_z: bool = c_z != _cruzando and _solida_vuelo(c_z)
+		var sol_n: bool = c_nn != _cruzando and _solida_vuelo(c_nn)
+		if CHOQUE_POR_FORMA and not sol_n and not (sol_x and sol_z and c_x != c_z):
+			# 20/12/2026 (revisión de colisiones fantasma): el proyectil es un punto que pasa JUNTO a la esquina de una casilla sólida, sin entrar en ella. Antes eso lo paraba
+			# (o lo hacía rebotar) en el aire: 297 de 321 choques de esquina del muestrario eran fantasma. Solo cierra la esquina si las DOS casillas de la diagonal son sólidas.
+			sol_x = false
+			sol_z = false
 		if sol_x or sol_z or sol_n:
+			var c_n0: Vector2i = Lanzador3D.celda_de(nuevo)
+			if CHOQUE_POR_FORMA and sol_n and _afinable(c_n0, true) and not (rebotes_usados < h.rebotes and (celda_cierra_paso(c_n0) or Terreno3D.letra_de(c_n0) == "#") and not _recta_toca(c_n0, p)):
+				# (lo que aún rebota y no va a tocar el modelo de una pared «#» o de lo que cierra un paso rebota en el borde de la casilla, como siempre: no se cuela por el hueco
+				#  de la pared de la capilla de la laxe; prueba_laxe_rebote, caso 3)
+				# 20/12/2026: también lo que REBOTA entra en la casilla y rebota en el modelo (antes, en el borde de la casilla: rebotes en el aire).
+				_entrar_tramo(c_n0, [c_n0], nuevo, c_x == c_n0, c_z == c_n0)
+				return _seguir_tramo(nuevo)
+			# Cara de entrada. Mantener el proyectil en el lado libre para que pueda regresar.
+			var entrada_muro := v
+			var celda_previa := Terreno3D.celda_de(p)
+			if sol_n and c_nn != celda_previa and (c_x == c_nn or c_z == c_nn or not (sol_x or sol_z)):
+				var libre := p
+				var dentro := nuevo
+				for _i in range(10):
+					var medio := libre.lerp(dentro, 0.5)
+					if Terreno3D.celda_de(medio) == c_nn:
+						dentro = medio
+					else:
+						libre = medio
+				var cara := Terreno3D.celda_de(libre) - c_nn
+				_normal_muro = Vector3(cara.x, 0, cara.y).normalized()
+				recorrido += Vector2(libre.x - p.x, libre.z - p.z).length()
+				p = libre
 			if rebotes_usados < h.rebotes:
+				rebotes_vistos.append([p, _motivo_celda(sol_x, sol_z, sol_n, nuevo)])
 				if sol_x or not sol_z:
 					v.x = -v.x
 				if sol_z or not sol_x:
 					v.z = -v.z
-				_rebotar()
+				_rebotar(v - entrada_muro)
 				return true
 			# Un reactivo (pulsador, brasero, tótem…) o un enemigo en la casilla SÓLIDA contra la que choca también recibe el golpe: su casilla bloquea, así que el
 			# proyectil nunca llegaría a su radio. Es lo que hacía la flecha de siempre (tocaba lo que había en la casilla donde paraba).
@@ -2487,6 +3082,7 @@ func _avanzar(dt: float) -> bool:
 				var c_de: Vector2i = Lanzador3D.celda_de(p)
 				_tramo_suelo = Lanzador3D.y_pies(c_de) if Lanzador3D.en_mapa(c_de) else p.y - 1.0
 				return _seguir_tramo(nuevo)
+			motivo_choque = _motivo_celda(sol_x, sol_z, sol_n, nuevo)
 			_parar_en_muro(solidas, p, v.normalized())
 			return false
 		var c: Vector2i = Lanzador3D.celda_de(nuevo)
@@ -2495,16 +3091,33 @@ func _avanzar(dt: float) -> bool:
 			suelo_destino = Terreno3D.y_superficie(nuevo)
 		var alcanza_relieve := Terreno3D.perfil_relieve.is_valid() and not Terreno3D.es_agua(c)
 		if (v.y < 0.0 or alcanza_relieve) and Lanzador3D.en_mapa(c) and nuevo.y < suelo_destino + 0.05:
-			if rebotes_usados < h.rebotes:
-				nuevo.y = suelo_destino + 0.05
-				if alcanza_relieve:
-					v = v.bounce(Terreno3D.normal_relieve_en(nuevo))
+			# Resolver el cruce en el segmento, sin dejar el impacto un paso por encima del suelo.
+			var aire := p
+			var tierra := nuevo
+			for _i in range(10):
+				var medio := aire.lerp(tierra, 0.5)
+				var cm := Terreno3D.celda_de(medio)
+				if not Terreno3D.en_mapa(cm):
+					aire = medio
+					continue
+				var altura := Terreno3D.y_superficie(medio) if Terreno3D.perfil_relieve.is_valid() else Lanzador3D.y_pies(cm)
+				if medio.y < altura + 0.05:
+					tierra = medio
 				else:
-					v.y = absf(v.y)
-				p = nuevo
-				_rebotar()
+					aire = medio
+			recorrido += Vector2(tierra.x - p.x, tierra.z - p.z).length()
+			p = tierra
+			c = Terreno3D.celda_de(p)
+			p.y = Terreno3D.y_superficie(p) if Terreno3D.perfil_relieve.is_valid() else Lanzador3D.y_pies(c)
+			if rebotes_usados < h.rebotes:
+				var normal := _normal_de_fin("suelo", v.normalized())
+				rebotes_vistos.append([p, "suelo"])
+				v = v.bounce(normal) if v.dot(normal) < 0.0 else v
+				p.y += 0.05
+				_rebotar(normal)
 				return true
 			_contacto_celdas = [c]
+			motivo_choque = "suelo"
 			_terminar_o_volver("suelo")
 			return false
 	# El alcance se mide en el SUELO (lo que marca el anillo de casillas): un arco (`impulso_salida`) recorre más en 3D y, contado así, se acababa en el aire.
@@ -2521,17 +3134,58 @@ func _parar_en_muro(celdas: Array, desde: Vector3, dir: Vector3) -> void:
 		return
 	_parando = true                                    # ya está parando: lo que toque ahora se golpea, no se aplaza
 	_golpear_celdas(celdas)
+	if CHOQUE_POR_FORMA:
+		_solo_en_celdas = celdas                     # 20/12/2026: solo lo que está DENTRO de las casillas que lo pararon, no lo de detrás cuya área asoma
 	_golpes_areas(desde, desde + dir * Terreno3D.casilla * 1.05)         # lo que hay DENTRO de la casilla sólida (un pulsador, una antorcha…)
+	_solo_en_celdas = []
 	_contacto_celdas = celdas.duplicate()
 	_terminar_o_volver("muro")
 
 
+## 20/12/2026 · Para la revisión de colisiones fantasma: qué clase de casilla lo paró o lo hizo rebotar.
+func _motivo_celda(sol_x: bool, sol_z: bool, sol_n: bool, nuevo: Vector3) -> String:
+	var c: Vector2i = Lanzador3D.celda_de(nuevo)
+	if not sol_n:
+		return "esquina"
+	if sol_x and sol_z and Lanzador3D.celda_de(Vector3(nuevo.x, p.y, p.z)) != Lanzador3D.celda_de(Vector3(p.x, p.y, nuevo.z)):
+		return "esquina"
+	if not Terreno3D.en_mapa(c):
+		return "fuera_mapa"
+	if Terreno3D.cubre_hielo(c):
+		return "hielo"
+	if not Terreno3D.bloqueada(c):
+		return "altura"
+	if Terreno3D.letra_de(c) == "#" and not forma_conocida(c):
+		return "pared_terreno"
+	if not forma_conocida(c):
+		return "casilla_sin_forma"
+	if Terreno3D.altura_en(c) >= 1:
+		return "casilla_alta"
+	if h.retorna or volviendo or rebotes_usados < h.rebotes:
+		return "casilla_rebota"
+	return "casilla"
+
+
+static func _nombre_obj(obj: Object) -> String:
+	if obj is Reactivo3D:
+		return String((obj as Reactivo3D).tipo)
+	var sc: Script = obj.get_script() as Script
+	if sc != null and sc.get_global_name() != &"":
+		return String(sc.get_global_name())
+	return String((obj as Node).name) if obj is Node else "?"
+
+
 ## 13/12/2026 · ¿Puede este proyectil volar su último tramo dentro de la casilla sólida `c`? Solo si lo que la cierra es un objeto de forma conocida (no un bloque de tierra, una cornisa ni un
-## hielo gordo: esos llenan la casilla) y el proyectil ni rebota ni vuelve (esos giran en el borde, como siempre).
-func _afinable(c: Vector2i) -> bool:
-	if not AFINAR_IMPACTO or h.retorna or volviendo or rebotes_usados < h.rebotes or Terreno3D.fuente == null:
+## hielo gordo: esos llenan la casilla) y el proyectil no vuelve. `con_rebote` (20/12/2026, CHOQUE_POR_FORMA): lo que rebota también entra, y rebota en el modelo.
+func _afinable(c: Vector2i, con_rebote: bool = false) -> bool:
+	if not AFINAR_IMPACTO or h.retorna or volviendo or Terreno3D.fuente == null:
 		return false
-	return Terreno3D.bloqueada(c) and Terreno3D.altura_en(c) < 1 and not Terreno3D.cubre_hielo(c) and Terreno3D.es_parcial(c, true)
+	if rebotes_usados < h.rebotes and not con_rebote:
+		return false
+	for b in _vias:
+		if _vias[b].bloquea and Lanzador3D.celda_de(_vias[b].mundo) == c:
+			return forma_conocida(b.celda)
+	return Terreno3D.bloqueada(c) and Terreno3D.altura_en(c) < 1 and not Terreno3D.cubre_hielo(c) and forma_conocida(c)
 
 
 ## ¿Toca el proyectil, con su centro en `q`, la forma de lo que ocupa la casilla `c`?
@@ -2539,15 +3193,113 @@ func _toca_modelo(c: Vector2i, q: Vector3) -> bool:
 	var d := Vector3(v.x, 0.0, v.z)
 	if d.length() > 0.001:
 		q += d.normalized() * maxf(_radio_u - MARGEN_FORMA_U, 0.0)
+	# La huella que conoce Terreno3D está en el presente. Trasladar la
+	# consulta a esa huella en vez de mover al farol durante el apuntado.
+	for b in _vias:
+		if _vias[b].bloquea and Lanzador3D.celda_de(_vias[b].mundo) == c:
+			return toca_forma(b.celda, q + (b.global_position - _vias[b].mundo))
+	return toca_forma(c, q)
+
+
+## 20/12/2026 · ¿Se conoce la forma de lo que ocupa la casilla sólida `c`? La de los objetos y piezas (`Terreno3D.es_parcial`) o, en una pared `#` de un mapa de letras,
+## la de su decorado (`FormasHechizo`, solo para hechizos). Lo usan el proyectil, el haz y `Lanzador3D.trazar`: una sola regla para todas las formas.
+static func forma_conocida(c: Vector2i) -> bool:
+	if Terreno3D.es_parcial(c, true):
+		return true
+	return CHOQUE_POR_FORMA and Terreno3D.letra_de(c) == "#" and FormasHechizo.tiene(c)
+
+
+## ¿Toca el punto `q` la forma de lo que ocupa `c`? (con el margen de siempre: el radio del cuerpo de la jugadora, `MARGEN_FORMA_U`)
+static func toca_forma(c: Vector2i, q: Vector3) -> bool:
+	if CHOQUE_POR_FORMA and Terreno3D.letra_de(c) == "#" and not Terreno3D.es_parcial(c, true) and FormasHechizo.tiene(c):
+		return FormasHechizo.toca(c, q, MARGEN_FORMA_U)
+	if CHOQUE_POR_FORMA and FormasHechizo.tiene_bajo(c):
+		return FormasHechizo.toca_sin_bajo(c, q)           # 20/12 (Pablo): el decorado bajo (helechos, raíces, matas) se sobrevuela
 	return Terreno3D.choca_huella(c, q)
 
 
+## 20/12/2026 · Entra en la casilla sólida `c` (de forma conocida) para volar dentro hasta tocar su modelo. `por_x` / `por_z`: entra por una cara perpendicular a X / a Z (la que se refleja si rebota).
+func _entrar_tramo(c: Vector2i, celdas: Array, _nuevo: Vector3, por_x: bool, por_z: bool) -> void:
+	_tramo_celda = c
+	_tramo_celdas = celdas
+	_tramo_desde = p
+	_tramo_dir = v.normalized()
+	_tramo_mirado = false
+	_tramo_por_x = por_x
+	_tramo_por_z = por_z
+	_sitio_logico = p
+	var c_de: Vector2i = Lanzador3D.celda_de(p)
+	_tramo_suelo = Lanzador3D.y_pies(c_de) if Lanzador3D.en_mapa(c_de) else p.y - 1.0
+
+
+## 20/12/2026 · ¿Puede un hechizo cruzar la casilla sólida `c` (sin tocar su modelo) entrando desde `entra` y saliendo a `sale`? Las que no son pared «#», sí.
+## La pared «#» es pared por diseño (el muro de la ruina, la masa del bosque): por sus huecos solo se pasa RECORTANDO UNA ESQUINA (entra y sale por dos caras vecinas,
+## hacia una casilla que no es pared). Así la flecha que roza la esquina del muro no se para en el aire (rv26_barril_muro B), y la que atraviesa el muro de la ruina
+## por un hueco entre piezas no llega a lo que solo se alcanza rebotando (lm_muro_esquina nd_*: la recta cruza casi una casilla de muro, 2 u).
+## `cuerda`: cuánto recorre la recta dentro de `c` (u). Recortar la esquina es pasar menos de CUERDA_ESQUINA de casilla.
+const CUERDA_ESQUINA: float = 0.3
+static func cruza_pared(c: Vector2i, entra: Vector2i, sale: Vector2i, cuerda: float) -> bool:
+	if Terreno3D.letra_de(c) != "#":
+		return true
+	if not Terreno3D.en_mapa(sale) or Terreno3D.letra_de(sale) == "#":
+		return false
+	return absi(sale.x - entra.x) == 1 and absi(sale.y - entra.y) == 1 and cuerda <= Terreno3D.casilla * CUERDA_ESQUINA
+
+
+## La regla de `cruza_pared` para el último tramo del proyectil: entra donde empezó el tramo y sale por donde lo lleva su recta desde `q`.
+func _cruza_pared_desde(c: Vector2i, q: Vector3) -> bool:
+	if Terreno3D.letra_de(c) != "#":
+		return true
+	var d := Vector3(v.x, 0.0, v.z)
+	if d.length() < 0.001:
+		return false
+	d = d.normalized()
+	var s: float = 0.0
+	while s < Terreno3D.casilla * 2.0:
+		var pt: Vector3 = q + d * s
+		var cq: Vector2i = Lanzador3D.celda_de(pt)
+		if cq != c:
+			var cuerda: float = Vector2(pt.x - _tramo_desde.x, pt.z - _tramo_desde.z).length()
+			return cruza_pared(c, Lanzador3D.celda_de(_tramo_desde), cq, cuerda)
+		s += 0.05
+	return false
+
+
+## 20/12/2026 · ¿Cierra la casilla `c` un paso de puzle (seto, bloque, puerta, muro rompible, barril…)? Esas paran el proyectil aunque pase junto al modelo, como siempre: los puzles
+## cuentan con ellas. El decorado, los árboles, las piedras, los muros de ruina y los braseros no: se cruzan por sus huecos (la misma regla que la franja anti-colarse de la jugadora).
+static func celda_cierra_paso(c: Vector2i) -> bool:
+	var f: Terreno3D.FuenteSolidez = Terreno3D.fuente
+	if f == null:
+		return true
+	for forma in f._formas_de(c):
+		if f._cierra_paso(forma as Dictionary):
+			return true
+	return false
+
+
+## Sale del último tramo sin tocar el modelo: sigue volando (cruza la casilla por su hueco). Los golpes aplazados de esa casilla no se dan: no tocó a nadie.
+func _cruzar_hueco() -> void:
+	_cruzando = _tramo_celda
+	_tramo_celda = SIN_TRAMO
+	_sitio_logico = Vector3.INF
+	_aplazados = {}
+
+
 ## Un paso del último tramo. Acaba (devuelve false) al tocar el modelo, al ir a salir de la casilla, al llegar al suelo o, si su recta no toca el modelo, al pasar junto al centro de la casilla.
+## 20/12/2026 (CHOQUE_POR_FORMA): al tocar el modelo, lo que rebota rebota AHÍ; y si la recta no toca el modelo y la casilla no cierra un paso de puzle, sigue volando por el hueco.
 func _seguir_tramo(nuevo: Vector3) -> bool:
 	var c: Vector2i = _tramo_celda
 	var llega: bool = false
-	if Lanzador3D.celda_de(nuevo) != c or nuevo.y < _tramo_suelo + 0.05:
-		llega = true                                   # nunca sale de la casilla que lo paró ni se hunde en el suelo: acaba donde está
+	var cruza: bool = CHOQUE_POR_FORMA and not celda_cierra_paso(c) and _cruza_pared_desde(c, nuevo)
+	if nuevo.y < _tramo_suelo + 0.05:
+		motivo_choque = "tramo_suelo"
+		llega = true                                   # no se hunde en el suelo: acaba donde está
+	elif Lanzador3D.celda_de(nuevo) != c:
+		if cruza:
+			_cruzar_hueco()                            # sale por el otro lado sin haber tocado nada
+			return _paso_mundo(nuevo)
+		motivo_choque = "tramo_sale"
+		llega = true                                   # nunca sale de la casilla que lo paró: acaba donde está
 	elif _toca_modelo(c, nuevo):
 		var a: Vector3 = p
 		var b: Vector3 = nuevo
@@ -2557,13 +3309,43 @@ func _seguir_tramo(nuevo: Vector3) -> bool:
 				b = m
 			else:
 				a = m
+		if CHOQUE_POR_FORMA and _vias.is_empty() and not celda_cierra_paso(c):
+			var centro := Vector2(b.x, b.z)
+			var frente := centro + Vector2(v.x, v.z).normalized() * maxf(_radio_u - MARGEN_FORMA_U, 0.0)
+			var cara := FormasHechizo.superficie(c, frente, MARGEN_FORMA_U)
+			if not cara.is_equal_approx(frente) and (cara - centro).dot(Vector2(v.x, v.z)) >= 0.0:
+				_cara_modelo = Vector3(cara.x, b.y, cara.y)
+				_normal_muro = (b - _cara_modelo).normalized()
+		if CHOQUE_POR_FORMA and rebotes_usados < h.rebotes:
+			recorrido += Vector2(a.x - p.x, a.z - p.z).length()
+			p = a
+			var entrada_modelo := v
+			rebotes_vistos.append([_cara_modelo if _cara_modelo != Vector3.INF else p, "modelo"])
+			if _tramo_por_x or not _tramo_por_z:
+				v.x = -v.x
+			if _tramo_por_z or not _tramo_por_x:
+				v.z = -v.z
+			_cruzando = c                              # sale de la casilla por donde entró sin volver a chocar con ella
+			_tramo_celda = SIN_TRAMO
+			_sitio_logico = Vector3.INF
+			_aplazados = {}                            # rebotar no golpea lo que hay dentro, como el rebote de siempre
+			_rebotar(v - entrada_modelo)
+			return true
 		nuevo = b
 		llega = true
+		motivo_choque = "modelo"
 	elif not _tramo_mirado:
 		var centro: Vector3 = Terreno3D.centro_de(c, 0.0)
 		if Vector2(centro.x - nuevo.x, centro.z - nuevo.z).dot(Vector2(v.x, v.z)) <= 0.0:
 			_tramo_mirado = true                       # ya se aleja del centro sin haber tocado: si su recta no toca el modelo más adelante, acaba aquí, junto a él
 			llega = not _tocara(c, nuevo)
+			if llega and cruza:
+				_cruzar_hueco()                        # su recta no toca el modelo: sigue por el hueco
+				recorrido += Vector2(nuevo.x - p.x, nuevo.z - p.z).length()
+				p = nuevo
+				return true
+			if llega:
+				motivo_choque = "tramo_pasa_junto"
 	if not llega or Lanzador3D.celda_de(nuevo) == c:
 		recorrido += Vector2(nuevo.x - p.x, nuevo.z - p.z).length()
 		p = nuevo
@@ -2573,6 +3355,26 @@ func _seguir_tramo(nuevo: Vector3) -> bool:
 		global_position = p
 	_tramo_celda = SIN_TRAMO
 	_parar_en_muro(_tramo_celdas, _tramo_desde, _tramo_dir)
+	return false
+
+
+## 20/12/2026 · ¿Toca el modelo de `c` la recta del proyectil desde `desde` (fuera de la casilla), entre que entra en ella y que sale?
+func _recta_toca(c: Vector2i, desde: Vector3) -> bool:
+	var d := Vector3(v.x, 0.0, v.z)
+	if d.length() < 0.001:
+		return false
+	d = d.normalized()
+	var s: float = 0.0
+	var dentro: bool = false
+	while s < Terreno3D.casilla * 3.0:
+		var q: Vector3 = desde + d * s
+		if Lanzador3D.celda_de(q) == c:
+			dentro = true
+			if _toca_modelo(c, q):
+				return true
+		elif dentro:
+			return false
+		s += 0.08
 	return false
 
 
@@ -2598,9 +3400,9 @@ func _tocara(c: Vector2i, desde: Vector3) -> bool:
 func _aplazar(obj: Node) -> bool:
 	if _parando or not (obj is Node3D) or obj is Combate3D or _tramo_celda != SIN_TRAMO:
 		return false
-	var c: Vector2i = Lanzador3D.celda_de((obj as Node3D).global_position)
+	var c: Vector2i = Lanzador3D.celda_de(_pos_objeto(obj as Node3D))
 	var aqui: Vector2i = Lanzador3D.celda_de(p)
-	if c == aqui or not Lanzador3D.en_mapa(c) or not Lanzador3D.celda_solida(c, 0) or not _afinable(c):
+	if c == aqui or not Lanzador3D.en_mapa(c) or not _solida_vuelo(c) or not _afinable(c):
 		return false
 	var d := Vector3(v.x, 0.0, v.z)
 	if d.length() < 0.001:
@@ -2629,14 +3431,181 @@ func _dar_aplazados() -> void:
 			continue
 		golpeados[(obj as Object).get_instance_id()] = true
 		golpes_dados += 1
-		_golpear(obj as Node, v.normalized(), (obj as Node3D).global_position, p)
+		_golpear_en_vuelo(obj as Node3D)
 		if not volviendo and golpes_dados > h.perfora:
-			_sitio_golpe = (obj as Node3D).global_position
+			_sitio_golpe = _pos_objeto(obj as Node3D)
 			_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
 			_bebido = _lo_bebe(obj)
+			motivo_choque = "golpe_aplazado:" + _nombre_obj(obj)
 			_terminar_o_volver("golpe")
 			return
-		_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
+		_sonar_impacto_vuelo("golpe", _pos_objeto(obj as Node3D))
+
+
+## ---- 20/12/2026 · EL GOLPE LLEGA AL MODELO (revisión de colisiones fantasma) ----
+## El área de muchos objetos es mayor que su modelo (la de un recolectable es la de recogerlo; la de una caldera, un brote o un nexo, una caja de casilla): el
+## proyectil los golpeaba y se paraba en el aire, hasta más de 1 u antes de tocarlos. Ahora, si al entrar en su área el proyectil aún no toca la planta del modelo
+## (la caja de sus mallas visibles), el golpe espera: se da al tocarla o, si la recta no llega a tocarla, en el punto más cercano (nunca se pierde un golpe que antes se daba).
+## Los enemigos no esperan (su radio ya es su cuerpo). Los objetos sin mallas (nubes, vapor) tampoco.
+static var GOLPE_EN_MODELO: bool = true
+const MARGEN_MODELO_U: float = 0.1           ## u de más con que se da por tocada la planta del modelo
+const LADO_MAX_MODELO_U: float = 6.0          ## una malla más ancha que esto no es el cuerpo del objeto (un suelo, un charco grande)
+var _pend_modelo: Dictionary = {}             ## instance_id -> [obj, distancia del paso anterior]
+var _solo_en_celdas: Array = []              ## mientras para contra casillas sólidas: solo se golpea lo que está en ellas
+var _normal_golpe := Vector3.ZERO
+var _normal_muro := Vector3.ZERO
+var _cara_modelo := Vector3.INF
+var _p_impacto: Vector3 = Vector3.INF         ## dónde se VE el impacto de un golpe: el punto del modelo del objeto más cercano al proyectil (INF = `p`)
+static var _cajas_modelo: Dictionary = {}     ## instance_id -> [Transform3D global del objeto, Rect2 en planta (x, z)] (Rect2() vacío = sin mallas)
+
+
+## La caja (mundo) de las mallas visibles de `obj`. AABB de tamaño 0 si no tiene.
+static func caja_modelo(obj: Node3D) -> AABB:
+	planta_modelo(obj)
+	var e: Array = _cajas_modelo.get(obj.get_instance_id(), [])
+	return e[2] if e.size() > 2 else AABB()
+
+
+## La planta (x, z) de las mallas visibles de `obj`, en el mundo. Rect2 de tamaño 0 si no tiene.
+static func planta_modelo(obj: Node3D) -> Rect2:
+	var id: int = obj.get_instance_id()
+	var tf: Transform3D = obj.global_transform
+	if _cajas_modelo.has(id) and (_cajas_modelo[id] as Array)[0] == tf:
+		return (_cajas_modelo[id] as Array)[1]
+	var r := Rect2()
+	var caja3 := AABB()
+	var hay: bool = false
+	var pila: Array = [obj]
+	while not pila.is_empty():
+		var n: Node = pila.pop_back()
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).visible:
+			var caja: AABB = (n as MeshInstance3D).global_transform * (n as MeshInstance3D).mesh.get_aabb()
+			if caja.size.x <= LADO_MAX_MODELO_U and caja.size.z <= LADO_MAX_MODELO_U:
+				var r2 := Rect2(caja.position.x, caja.position.z, caja.size.x, caja.size.z)
+				r = r2 if not hay else r.merge(r2)
+				caja3 = caja if not hay else caja3.merge(caja)
+				hay = true
+		if n is Combate3D and n != obj:
+			continue
+		for h2 in n.get_children():
+			pila.append(h2)
+	if _cajas_modelo.size() > 4096:
+		_cajas_modelo.clear()
+	_cajas_modelo[id] = [tf, r if hay else Rect2(), caja3 if hay else AABB()]
+	return r if hay else Rect2()
+
+
+## Fijar el contacto antes de que el daño mueva al enemigo o añada mallas de estado.
+## Los eventos y la materia conservan su ancla lógica, también cuando perfora.
+func _golpear_en_vuelo(obj: Node3D) -> void:
+	_normal_golpe = Vector3.ZERO
+	_p_impacto = _punto_en_modelo(obj) if (not volviendo and golpes_dados > h.perfora) or h.efecto_impacto != "" else Vector3.INF
+	_golpear(obj, v.normalized(), _pos_objeto(obj), p, _p_impacto)
+
+
+## El punto de la caja del modelo de `obj` más cercano al proyectil (INF si no tiene mallas): donde se dibuja el impacto de un golpe.
+func _punto_en_modelo(obj: Node3D) -> Vector3:
+	if not GOLPE_EN_MODELO or obj == null:
+		return Vector3.INF
+	# Las mallas de estados (p. ej. fuego al recibir el golpe) aparecen después
+	# del contacto. En los enemigos el impacto visual se posa en la cápsula del cuerpo.
+	if obj is Combate3D and is_instance_valid(obj._col) and obj._col.shape is CapsuleShape3D:
+		var capsula := obj._col.shape as CapsuleShape3D
+		var tf: Transform3D = obj._col.global_transform
+		tf.origin += _pos_objeto(obj) - obj.global_position
+		var local: Vector3 = tf.affine_inverse() * p
+		var eje := maxf(0.0, capsula.height * 0.5 - capsula.radius)
+		var centro := Vector3(0,clampf(local.y,-eje,eje),0)
+		var radial := local - centro
+		# Si el paso acabó dentro, usar el lado de entrada, incluso al atravesar el eje.
+		if radial.length_squared() < capsula.radius * capsula.radius:
+			var entrada := tf.affine_inverse() * _p_previa
+			var interior := local
+			for _i in range(10):
+				var medio := entrada.lerp(interior, 0.5)
+				var eje_medio := Vector3(0, clampf(medio.y, -eje, eje), 0)
+				if medio.distance_squared_to(eje_medio) < capsula.radius * capsula.radius:
+					interior = medio
+				else:
+					entrada = medio
+			centro = Vector3(0, clampf(entrada.y, -eje, eje), 0)
+			radial = entrada - centro
+		if radial.is_zero_approx():
+			radial = tf.basis.inverse() * (-v)
+		if radial.is_zero_approx():
+			radial = Vector3.RIGHT
+		_normal_golpe = (tf.basis.inverse().transposed() * radial).normalized()
+		return tf * (centro + radial.normalized() * capsula.radius)
+	var b: AABB = caja_modelo(obj)
+	if _vias.has(obj) or _enemigos_previstos.has(obj):
+		b.position += _pos_objeto(obj) - obj.global_position
+	if b.size == Vector3.ZERO:
+		return Vector3.INF
+	return Vector3(clampf(p.x, b.position.x, b.end.x), clampf(p.y, b.position.y, b.end.y), clampf(p.z, b.position.z, b.end.z))
+
+
+## Distancia en planta del centro del proyectil a la planta del modelo de `obj` (0 dentro; -1 si no se sabe: sin mallas).
+func _dist_modelo(obj: Node3D, q: Vector3) -> float:
+	var r: Rect2 = planta_modelo(obj)
+	if _vias.has(obj):
+		q -= _pos_objeto(obj) - obj.global_position
+	if r.size == Vector2.ZERO:
+		return -1.0
+	var dx: float = maxf(maxf(r.position.x - q.x, 0.0), q.x - r.end.x)
+	var dz: float = maxf(maxf(r.position.y - q.z, 0.0), q.z - r.end.y)
+	return Vector2(dx, dz).length()
+
+
+## ¿Espera el golpe a `obj` (aún no toca su modelo)? Si espera, lo apunta en `_pend_modelo` y `_dar_pendientes_modelo` lo dará.
+func _esperar_modelo(obj: Node) -> bool:
+	if not GOLPE_EN_MODELO or _parando or not (obj is Node3D) or obj is Combate3D or _tramo_celda != SIN_TRAMO:
+		return false
+	var id: int = obj.get_instance_id()
+	if _pend_modelo.has(id):
+		return true
+	var d: float = _dist_modelo(obj as Node3D, p)
+	if d < 0.0 or d <= _radio_u + MARGEN_MODELO_U:
+		return false
+	_pend_modelo[id] = [obj, d]
+	return true
+
+
+## Da los golpes que esperaban al modelo: al tocarlo, o al empezar a alejarse de él (ya pasó por el punto más cercano). `todos`: al acabar, los que queden.
+func _dar_pendientes_modelo(todos: bool = false) -> void:
+	if _pend_modelo.is_empty():
+		return
+	for id in _pend_modelo.keys():
+		if not activo:
+			return
+		if not _pend_modelo.has(id):
+			continue
+		var e: Array = _pend_modelo[id]
+		var obj: Object = e[0]
+		if not is_instance_valid(obj) or golpeados.has(id) or fuera_de_juego(obj):
+			_pend_modelo.erase(id)
+			continue
+		var d: float = _dist_modelo(obj as Node3D, p)
+		if not todos and d > _radio_u + MARGEN_MODELO_U and d < float(e[1]) - 0.001:
+			e[1] = d
+			continue
+		_pend_modelo.erase(id)
+		golpeados[id] = true
+		golpes_dados += 1
+		_golpear_en_vuelo(obj as Node3D)
+		if not volviendo and golpes_dados > h.perfora:
+			_sitio_golpe = _pos_objeto(obj as Node3D)
+			_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
+			_bebido = _lo_bebe(obj)
+			motivo_choque = "golpe_modelo:" + _nombre_obj(obj)
+			_terminar_o_volver("golpe")
+			return
+		_sonar_impacto_vuelo("golpe", _pos_objeto(obj as Node3D))
+
+
+const VaporRio = preload("res://mundo/vapor_material_3d.gd")
+
+func _flecha_sobre_rio() -> bool:
+	return elemento == "fuego" and h.glifos.has("flecha") and lanz.get_meta("flechas_sobre_rio",false)
 
 
 ## Los objetos que no están en los grupos (pulsadores, antorchas, barriles, compuertas, tótems…) son Area3D en la capa reactiva: se encuentran con un rayo del tramo
@@ -2651,29 +3620,40 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 	var c: Vector2i = Lanzador3D.celda_de(desde)
 	var y: float = desde.y if (h.gravedad != 0.0 or absf(v.y) > 0.01) else ((Lanzador3D.y_pies(c) + Terreno3D.ALTO_NIVEL * 0.5) if Terreno3D.en_mapa(c) else desde.y)
 	var espacio: PhysicsDirectSpaceState3D = lanz.mundo.get_world_3d().direct_space_state
-	for hit in lanz._rayo_areas(espacio, Vector3(desde.x, y, desde.z), plano / largo, largo):
+	for hit in _areas_vuelo(espacio, Vector3(desde.x, y, desde.z), plano / largo, largo):
 		var obj: Node = hit["obj"]
 		if not is_instance_valid(obj) or golpeados.has(obj.get_instance_id()):
 			continue
+		if not _solo_en_celdas.is_empty() and obj is Node3D and not _solo_en_celdas.has(Lanzador3D.celda_de(_pos_objeto(obj as Node3D))):
+			continue
 		if obj.has_method("bloquea_proyectiles") and bool(obj.call("bloquea_proyectiles", lanz)):
 			if obj is Node3D:
-				_contacto_celdas = [Lanzador3D.celda_de((obj as Node3D).global_position)]
+				_contacto_celdas = [Lanzador3D.celda_de(_pos_objeto(obj as Node3D))]
+			motivo_choque = "bloquea_proyectiles:" + _nombre_obj(obj)
 			_terminar_o_volver("muro")
 			return
 		if not obj.has_method("on_spell_hit") or fuera_de_juego(obj):
 			continue
+		# La nube de vapor ocupa una caja más alta que la flecha. No cuenta como blanco en este encuentro.
+		if obj is VaporRio and _flecha_sobre_rio() and Terreno3D.letra_de(Terreno3D.celda_de(obj.global_position)) == "~":
+			continue
+		if obj.has_method("acepta_proyectil") and not obj.call("acepta_proyectil", elemento):
+			continue
+		if _esperar_modelo(obj):
+			continue                                   # 20/12/2026: su área llega antes que su modelo: el golpe se da al tocar el modelo
 		if _aplazar(obj):
 			continue                                   # 13/12/2026: su área asoma de la casilla en la que va a entrar: el golpe se da al tocar el modelo
 		golpeados[obj.get_instance_id()] = true
 		golpes_dados += 1
-		_golpear(obj, v.normalized(), (obj as Node3D).global_position, p)
+		_golpear_en_vuelo(obj as Node3D)
 		if not volviendo and golpes_dados > h.perfora:
-			_sitio_golpe = (obj as Node3D).global_position
+			_sitio_golpe = _pos_objeto(obj as Node3D)
 			_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
 			_bebido = _lo_bebe(obj)
+			motivo_choque = "golpe_area:" + _nombre_obj(obj)
 			_terminar_o_volver("golpe")
 			return
-		_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
+		_sonar_impacto_vuelo("golpe", _pos_objeto(obj as Node3D))
 
 
 ## Golpea (una vez por objeto y tramo) a los reactivos y enemigos cuya casilla está en `celdas`. Solo se usa al chocar con una casilla sólida.
@@ -2684,14 +3664,14 @@ func _golpear_celdas(celdas: Array) -> void:
 		for obj in lanz.get_tree().get_nodes_in_group(grupo):
 			if fuera_de_juego(obj) or golpeados.has((obj as Object).get_instance_id()):
 				continue
-			if not celdas.has(Lanzador3D.celda_de((obj as Node3D).global_position)):
+			if not celdas.has(Lanzador3D.celda_de(_pos_objeto(obj as Node3D))):
 				continue
 			golpeados[(obj as Object).get_instance_id()] = true
 			golpes_dados += 1
-			_golpear(obj, v.normalized(), (obj as Node3D).global_position, p)
+			_golpear(obj, v.normalized(), _pos_objeto(obj as Node3D), p)
 
 
-func _rebotar() -> void:
+func _rebotar(normal: Vector3 = Vector3.ZERO) -> void:
 	_sonar_impacto_vuelo("golpe")
 	rebotes_usados += 1
 	if REBOTE_RENUEVA_ALCANCE:
@@ -2700,7 +3680,7 @@ func _rebotar() -> void:
 	if seco:
 		prevision["rebotes"] = int(prevision.get("rebotes", 0)) + 1
 		return                                         # `al_rebotar` son acciones (hijos, sonidos): en seco no
-	rebotado.emit(p, v.normalized())                   # A1: para el dibujo (la velocidad ya está reflejada: apunta hacia fuera de lo que rebotó)
+	rebotado.emit(_cara_modelo if _cara_modelo != Vector3.INF else p, normal.normalized() if not normal.is_zero_approx() else v.normalized())
 	disparar_evento("al_rebotar", p, v.normalized())
 
 
@@ -2719,7 +3699,7 @@ func _buscar(dt: float) -> void:
 			continue
 		if e.has_method("apuntable") and not e.apuntable():
 			continue                                    # 6/11: el canouro con niebla no se deja fijar
-		var a: Vector3 = (e as Node3D).global_position + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
+		var a: Vector3 = _pos_objeto(e as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
 		var dist: float = a.length()
 		if dist < 0.01 or dist > BUSCA_ALCANCE_CAS * Terreno3D.casilla or dir.dot(a / dist) < cos_cono:
 			continue
@@ -2734,7 +3714,7 @@ func _buscar(dt: float) -> void:
 			continue
 		if b.reaccion_a(data, h) != "enciende":
 			continue
-		var ab: Vector3 = (b as Node3D).global_position + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
+		var ab: Vector3 = _pos_objeto(b as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
 		var dist_b: float = ab.length()
 		if dist_b < 0.01 or dist_b > BUSCA_ALCANCE_CAS * Terreno3D.casilla or dir.dot(ab / dist_b) < cos_cono:
 			continue
@@ -2771,12 +3751,22 @@ func _cruzar_zonas() -> void:
 	if lanz == null or not lanz.is_inside_tree() or not CRUCES.has(elemento):
 		return
 	var c: Vector2i = Lanzador3D.celda_de(p)
+	# El viento puede tocar el muro después de entrar en la casilla.
+	if elemento == "viento":
+		for z: Lanzador3D.ZonaV2 in lanz._zonas_v2:
+			if is_instance_valid(z) and z.muro != null and not z.is_queued_for_deletion() and z.toca_muro(p, _radio_u, _radio_u):
+				_cruce(CRUCES["viento"]["fuego"], c, [z])
+				return
 	if c == _celda_cruce:
 		return
 	_celda_cruce = c
 	if not Lanzador3D.en_mapa(c):
 		return
 	var zonas: Dictionary = zonas_en(lanz, c)
+	if elemento == "viento" and zonas.has("fuego"):
+		zonas["fuego"] = zonas["fuego"].filter(func(z: Lanzador3D.ZonaV2) -> bool: return z.muro == null)
+		if zonas["fuego"].is_empty():
+			zonas.erase("fuego")
 	var fila: Dictionary = CRUCES[elemento]
 	for otro in fila:
 		if zonas.has(otro):
@@ -2847,6 +3837,9 @@ func _descargar_en_zona(zonas: Array) -> void:
 
 ## Los objetos que toca el proyectil en su posición: enemigos y reactivos a menos de radio + RADIO_ENEMIGO_U (en planta) y dentro de la ventana vertical. Uno por objeto y tramo.
 func _golpes_del_paso() -> void:
+	_dar_pendientes_modelo()
+	if not activo:
+		return
 	_golpes_areas(_p_previa, p)
 	if not activo:
 		return
@@ -2857,23 +3850,26 @@ func _golpes_del_paso() -> void:
 					return
 				if fuera_de_juego(obj) or golpeados.has((obj as Object).get_instance_id()):
 					continue
-				var c: Vector3 = (obj as Node3D).global_position + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0)
+				var c: Vector3 = _pos_objeto(obj as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0)
 				var plano: Vector3 = c - p
 				plano.y = 0.0
 				if plano.length() > _radio_u + RADIO_ENEMIGO_U or absf(c.y - p.y) > _radio_u + VENTANA_Y_U:
 					continue
+				if _esperar_modelo(obj):
+					continue                                   # 20/12/2026: su área llega antes que su modelo: el golpe se da al tocar el modelo
 				if _aplazar(obj):
 					continue                               # 13/12/2026: igual que en `_golpes_areas`
 				golpeados[(obj as Object).get_instance_id()] = true
 				golpes_dados += 1
-				_golpear(obj, v.normalized(), (obj as Node3D).global_position, p)
+				_golpear_en_vuelo(obj as Node3D)
 				if not volviendo and golpes_dados > h.perfora:
-					_sitio_golpe = (obj as Node3D).global_position
+					_sitio_golpe = _pos_objeto(obj as Node3D)
 					_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
 					_bebido = _lo_bebe(obj)
+					motivo_choque = "golpe_radio:" + _nombre_obj(obj)
 					_terminar_o_volver("golpe")
 					return
-				_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
+				_sonar_impacto_vuelo("golpe", _pos_objeto(obj as Node3D))
 	if lanz != null and not seco and h.golpea_lanzador and not volviendo and not _golpeo_lanzador and edad > SEGURIDAD_S and lanz.jugador != null and is_instance_valid(lanz.jugador):
 		var al_j: Vector3 = _pos_lanzador() - p
 		al_j.y = 0.0
@@ -2955,6 +3951,10 @@ func _sonar_impacto_vuelo(causa: String, en: Vector3 = Vector3.INF) -> void:
 func _terminar(causa: String) -> void:
 	if not activo:
 		return
+	if not _pend_modelo.is_empty():
+		_dar_pendientes_modelo(true)          # 20/12/2026: acaba antes de llegar al modelo de lo que esperaba: el golpe se da ahora, como antes
+		if not activo:
+			return
 	if not _aplazados.is_empty():
 		_dar_aplazados()                               # 13/12/2026: acaba por otra causa antes de entrar en la casilla del objeto: el golpe aplazado se da ahora (puede acabarlo de «golpe»)
 		if not activo:
@@ -2962,6 +3962,15 @@ func _terminar(causa: String) -> void:
 	activo = false
 	_parar_sonido_vuelo()
 	motivo_fin = causa
+	if causa == "muro" and _cara_modelo != Vector3.INF:
+		p = _cara_modelo  # _sitio_logico conserva el borde para materia y finales.
+	if causa == "golpe" and _p_impacto != Vector3.INF:
+		# 20/12/2026: el impacto de un golpe se VE en el modelo del objeto (una planta o un brote están por debajo del vuelo: antes estallaba en el aire encima). La materia y los finales salen de donde estaba.
+		if _sitio_logico == Vector3.INF:
+			_sitio_logico = p
+		p = _p_impacto
+	if is_inside_tree():
+		global_position = p
 	# 13/12/2026: con último tramo, `p` es donde se VE el impacto (la superficie del modelo) y `p_log` el sitio de siempre (el borde de la casilla), del que salen la materia y los finales.
 	var p_log: Vector3 = _sitio_logico if _sitio_logico != Vector3.INF else p
 	var dir_fin: Vector3 = v.normalized() if v.length() > 0.001 else Vector3.RIGHT
@@ -2976,8 +3985,21 @@ func _terminar(causa: String) -> void:
 		quedandose = false
 		_revisar_fin()
 		return
+	# En un objeto con contorno, p_log puede quedar en la casilla libre
+	# anterior. Si la copa detuvo la bola, no depositar allí agua o plasma.
+	var copa: Dictionary = {}
+	var bola_basica := elemento in ["agua", "fuego"] and h.glifos == {"flecha": 1} and h.semiejes.is_equal_approx(Vector3.ONE * Sigils.RADIO_BASE_V2)
+	if bola_basica and causa == "muro" and lanz != null and is_instance_valid(lanz.mundo) and lanz.mundo.has_method("contacto_arbusto"):
+		copa = lanz.mundo.call("contacto_arbusto", p, _contacto_celdas)
+		if not copa.is_empty():
+			p_log = p
 	if not seco:
 		_sonar_impacto_vuelo(causa)
+		if causa in ["suelo", "muro", "golpe"] and elemento == "agua" and h.glifos == {"flecha": 1} and lanz != null and is_instance_valid(lanz.mundo) and lanz.mundo.has_method("impacto_arbusto_agua"):
+			if not copa.is_empty():
+				lanz.mundo.call("impacto_arbusto_agua", p, copa)
+			elif causa != "muro" or not bola_basica:
+				lanz.mundo.call("impacto_arbusto_agua", p)
 		terminado.emit(causa, p, _normal_de_fin(causa, dir_fin), _material_de_fin(causa))      # A1: el VFX recibe el fin con su normal y su material
 	if (causa == "muro" or causa == "suelo") and not seco and lanz != null:
 		Sensacion3D.impacto_mundo(lanz, p, dir_fin, h.elemento, _radio_u, causa)      # gamefeel lote 4: parar contra el mundo se nota
@@ -2985,12 +4007,14 @@ func _terminar(causa: String) -> void:
 	if causa != "retorno":
 		# el sitio del impacto es donde se para; si lo paró un golpe, donde está lo golpeado (un goblin en el agua se hiela con su casilla, no la de antes)
 		var sitio: Vector3 = _sitio_golpe if (causa == "golpe" and _sitio_golpe != Vector3.INF) else p_log
-		if not (causa == "golpe" and _bebido):
+		if copa.is_empty() and not (causa == "golpe" and _bebido):
 			_aplicar_materia_en_el_sitio(sitio, dir_fin)    # 7/12/2026 (Pablo): lo que se bebe la materia (el embudo, el agua) no la deja en el suelo de alrededor
 		if seco:
 			prevision["fin"] = sitio
 			prevision["causa"] = causa
 			return                                      # momentos y finales son efectos: en seco no
+		if causa == "suelo" and elemento in ["agua", "fuego"] and lanz != null and is_instance_valid(lanz.mundo) and lanz.mundo.has_method("impacto_bola_hierba"):
+			lanz.mundo.call("impacto_bola_hierba", h, sitio)
 		# MOMENTO «final» (ᚱ + flecha = el pulso sale donde choca, sin caso especial). 29/10 (Pablo): si se paró CONTRA algo (pared, barrera, objeto, enemigo, suelo), sale
 		# de la SUPERFICIE DE CONTACTO (la casilla tocada más la de delante, donde está), no de todo el volumen; así entra en la veta o el agua que ha tocado. Si llegó a su alcance sin tocar nada, del volumen.
 		celdas_final = celdas_de_contacto(sitio, dir_fin)
@@ -3006,11 +4030,15 @@ func _terminar(causa: String) -> void:
 	_revisar_fin()
 
 
-## A1: la normal (hacia fuera) de lo que paró al proyectil, solo para el dibujo: suelo = arriba; muro = la contraria al eje horizontal dominante de la velocidad (las paredes son de casilla); golpe y demás = contra la marcha.
+## Normal de la superficie para el dibujo. Sin geometría se usa la dirección de llegada.
 func _normal_de_fin(causa: String, dir_fin: Vector3) -> Vector3:
+	if causa == "golpe" and not _normal_golpe.is_zero_approx():
+		return _normal_golpe
 	if causa == "suelo":
-		return Vector3.UP
+		return Terreno3D.normal_relieve_en(p) if Terreno3D.perfil_relieve.is_valid() and not Terreno3D.es_agua(Terreno3D.celda_de(p)) else Vector3.UP
 	if causa == "muro":
+		if not _normal_muro.is_zero_approx():
+			return _normal_muro
 		if _sitio_logico != Vector3.INF and Vector2(dir_fin.x, dir_fin.z).length() > 0.001:
 			return Vector3(-dir_fin.x, 0.0, -dir_fin.z).normalized()      # 13/12/2026: paró contra el modelo de un objeto (no contra la cara recta de una casilla): de cara a quien lo lanzó
 		return Vector3(-signf(dir_fin.x), 0.0, 0.0) if absf(dir_fin.x) >= absf(dir_fin.z) else Vector3(0.0, 0.0, -signf(dir_fin.z))
@@ -3037,6 +4065,9 @@ func _aplicar_materia_en_el_sitio(pos: Vector3, dir: Vector3) -> void:
 	if elemento == "tierra" and h.permanencia <= 0.0 and float(props.get("solidez", 0.0)) <= 0.0:
 		return
 	var celdas: Array = _celdas_en(pos, dir)
+	if _flecha_sobre_rio():
+		# Si se agota el alcance en el aire, no depositar plasma en el cauce inferior.
+		celdas = celdas.filter(func(c: Vector2i) -> bool: return Terreno3D.letra_de(c) != "~")
 	if celdas.is_empty():
 		return
 	var niveles: int = Lanzador3D.GeometriaV2.niveles(g)

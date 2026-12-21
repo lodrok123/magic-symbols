@@ -1,0 +1,201 @@
+##################
+##################
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#####RRRRRRRR#####
+#######g##########
+#######.##########
+#######.##########
+#######.##########
+#######.##########
+#######g##########
+#######R##########
+####.......#######
+####..#c#..#######
+####..#cc#.#######
+####..#cc#.#######
+####.......#######
+####.......#######
+#######.##########
+#######g##########
+#######.##########
+#####.....########
+#####.....########
+#####     ########
+#####     ########
+#####     ########
+#####     ########
+#####.....########
+#####.....########
+#######.##########
+#######g##########
+###.......########
+###.......########
+###       ########
+###.......########
+###.......########
+###.......########
+######.###########
+######g###########
+######R###########
+##.........#######
+##.........#######
+##.........#######
+##.........#######
+##.........#######
+######.###########
+######g###########
+######.###########
+####.....#########
+####.....#########
+####     #########
+####.....#########
+####.....#########
+######.###########
+######g###########
+######.###########
+###  ...  ########
+###  .W.  ########
+###  ...  ########
+###  .W.  ########
+###  ...  ########
+###.......########
+###.......########
+######.###########
+######g###########
+######.###########
+####.....#########
+####.....#########
+####     #########
+####.....#########
+####.....#########
+######.###########
+######g###########
+######.###########
+####.....#########
+####     #########
+####     #########
+####.....#########
+####.....#########
+######.###########
+######g###########
+######.###########
+####.....#########
+####.....#########
+####     #########
+####.....#########
+####.....#########
+######.###########
+######g###########
+######.###########
+#####....#########
+#####....#########
+#####    #~~~~####
+#####    #~~~~####
+#####.........####
+#####.........####
+#########.########
+#########g########
+#####...........##
+#####...........##
+#####...........##
+#####...........##
+#####.....S.....##
+#####...........##
+#####...........##
+#####...........##
+#####...........##
+#####...........##
+##################
+##################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-20. Nivel «PtTierra», 18 × 118, algoritmo «recorrido», semilla 3.
+;  13 salas, 12 puertas, 2 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtTierra.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"ruinas","metodo":"fractal","n_salas":3,"nombre":"PtTierra","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"La tierra: peso y camino sobre el vacío"},{"id":"s1","plantilla":"tierra_regla_agua","tipo":"puzle"},{"id":"s2","plantilla":"tierra_piedra_encaja","tipo":"puzle"},{"id":"s3","plantilla":"tierra_muro_sima","tipo":"puzle"},{"id":"s4","plantilla":"tierra_rocas_sima","tipo":"puzle"},{"id":"s5","plantilla":"tierra_empujar_sima","tipo":"puzle"},{"id":"s6","plantilla":"tierra_columna_puente","tipo":"puzle"},{"id":"s7","plantilla":"tierra_balanza","tipo":"puzle"},{"id":"s8","plantilla":"tierra_ascensor","tipo":"puzle"},{"id":"s9","plantilla":"tierra_losa_viaja","tipo":"puzle"},{"id":"s10","plantilla":"tierra_sube_agua","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"s6","de":"s5"},{"a":"s7","de":"s6"},{"a":"s8","de":"s7"},{"a":"s9","de":"s8"},{"a":"s10","de":"s9"},{"a":"tesoro","de":"s10"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,tierra,flecha,linea,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Tierra: peso y camino sobre el vacío, nunca sobre el agua","titulos_claros":"","v":2}
+;
+; zona 1,1..16,116 ruinas mezcla=0.8 rotulo=Tierra:_peso_y_camino_sobre_el_vacío,_nunca_sobre_el_agua
+;
+; camara 5,106..15,115
+; camara 5,97..13,104
+; camara 4,89..8,95
+; camara 4,81..8,87
+; camara 4,73..8,79
+; camara 3,63..9,71
+; camara 4,55..8,61
+; camara 2,47..10,53
+; camara 3,39..9,45
+; camara 5,28..9,37
+; camara 4,19..10,26
+; camara 5,2..12,12
+; camara 7,14..7,17
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 17 117
+; boquete 4.1 25.2 0.87
+; boquete 9.2 9.0 0.53
+; boquete 13.0 108.1 0.50
+; boquete 6.2 68.7 0.61
+; boquete 5.4 78.2 0.65
+; boquete 7.3 26.2 0.54
+; boquete 2.2 51.7 0.74
+; boquete 6.8 40.2 0.63
+; boquete 6.9 51.1 0.90
+; boquete 9.2 1.8 0.70
+; boquete 4.0 57.1 0.53
+; boquete 8.2 47.6 0.66
+; boquete 2.9 48.3 0.80
+; boquete 7.7 111.6 1.04
+; boquete 7.6 102.4 0.62
+; boquete 5.9 96.1 0.58
+; boquete 5.2 43.8 0.66
+; boquete 4.9 2.3 0.65
+; boquete 7.2 59.3 0.78
+; boquete 9.2 35.9 0.91
+; boquete 6.2 89.1 0.89
+; boquete 10.1 20.2 0.63
+; boquete 5.8 12.0 0.80
+;
+; pieza inicio entrada 10 110
+; pieza cats1_cofre cofre 7 98 abierto=pttierra.cats1.cofre da=oro:20
+; pieza cats2_cofre cofre 8 90 abierto=pttierra.cats2.cofre da=oro:15
+; pieza cats3_cofre cofre 8 82 abierto=pttierra.cats3.cofre da=oro:15
+; pieza cats4_roca roca_empujable 6 77
+; pieza cats4_cofre cofre 8 74 abierto=pttierra.cats4.cofre da=oro:20
+; pieza cats5_vg vigia 3 64 de=3,64..9,70 flag=pttierra.cats5.limpio
+; pieza cats5_cofre cofre 8 69 aparece_si=flag.pttierra.cats5.limpio abierto=pttierra.cats5.cofre da=oro:25
+; pieza cats6_col columna 6 59 cae=n golpes=1 sima=si flag=pttierra.cats6.columna
+; pieza cats6_cofre cofre 8 56 abierto=pttierra.cats6.cofre da=oro:15
+; pieza cats7_rj puerta 6 47 modelo=reja
+; pieza cats7_bz colgante 7 50 tipo=balanza en=4,50 lado=n justa=0.3 pesa=2
+; puzle cats7_abre cuando=cats7_bz.equilibrada hace=cats7_rj.abrir
+; puzle cats7_cierra cuando=cats7_bz.desequilibrada hace=cats7_rj.cerrar
+; pieza cats8_asc ascensor 6 41 plato=6,42 pide=1 niveles=1 cornisa=3,39..9,40
+; pieza cats8_cofre cofre 8 39 abierto=pttierra.cats8.cofre modelo=epico da=oro:25
+; pieza cats9_cofre cofre 9 29 abierto=pttierra.cats9.cofre da=oro:15
+; pieza cats10_rj puerta 7 19 modelo=reja
+; pieza cats10_estanque cuenca 7 22 celdas=7,22..8,23 nivel=0.4
+; pieza cats10_canal cuenca 7 21 fondo=0.6
+; pieza cats10_nv nivel 7 21 objetivo=0.03
+; puzle cats10_abre cuando=cats10_nv.alcanzado hace=cats10_rj.abrir
+; pieza tesoro cofre 8 7 abierto=pttierra.tesoro.cofre da=oro:60+pocion:1
+; zona 4,97..14,104 ruinas mezcla=0.5 nombre=pt_tierra_regla_agua rotulo=1._La_regla_sobre_la_sima_sí_sobre_el_agua_no
+; zona 3,89..9,95 ruinas mezcla=0.5 nombre=pt_tierra_piedra_encaja rotulo=2._La_piedra_que_se_encaja
+; zona 3,81..9,87 ruinas mezcla=0.5 nombre=pt_tierra_muro_sima rotulo=3._El_muro_que_cae_a_la_sima
+; zona 3,73..9,79 ruinas mezcla=0.5 nombre=pt_tierra_rocas_sima rotulo=4._Rocas_a_la_sima
+; zona 2,63..10,71 ruinas mezcla=0.5 nombre=pt_tierra_empujar_sima rotulo=5._Empujar_a_la_sima
+; zona 3,55..9,61 ruinas mezcla=0.5 nombre=pt_tierra_columna_puente rotulo=6._La_columna_que_cae_de_puente
+; zona 2,47..10,53 ruinas mezcla=0.5 nombre=pt_tierra_balanza rotulo=7._La_balanza_nivelada
+; zona 3,39..9,45 ruinas mezcla=0.5 nombre=pt_tierra_ascensor rotulo=8._El_ascensor_de_contrapeso
+; zona 4,28..10,37 ruinas mezcla=0.5 nombre=pt_tierra_losa_viaja rotulo=9._La_losa_que_te_lleva
+; zona 3,19..11,26 ruinas mezcla=0.5 nombre=pt_tierra_sube_agua rotulo=10._La_tierra_no_cruza_el_agua_la_sube

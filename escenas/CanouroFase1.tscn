@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/lab_camara_perspectiva_3d.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://presentacion/luz_portatil_cueva.gd" id="3_luz"]
+[ext_resource type="Script" path="res://escenas/canouro_fase_1.gd" id="4_jefe"]
+
+[node name="CanouroFase1" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "CanouroFase1"
+estilo = "bosque"
+zona_luz = "cueva"
+agua_fisica = true
+agua_corre = false
+kit = "canouro_fuego"
+camara_por_sala = false
+usar_escena = false
+indice_escena = 3
+modo_inicial = 1
+
+[node name="LuzPortatilCueva" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.91, 0.72, 1)
+light_energy = 0.8
+light_specular = 0.0
+shadow_enabled = true
+omni_attenuation = 0.48
+script = ExtResource("3_luz")
+radio_base = 2.4
+ambiente_oscuro = 0.22
+sol_oscuro = 0.22
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="CanouroJefe" type="Node" parent="."]
+script = ExtResource("4_jefe")
+fin_de_demo = false

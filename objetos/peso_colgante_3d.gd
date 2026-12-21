@@ -85,6 +85,18 @@ var carga: float = 0.0                     ## lo que pesa lo que lleva ahora (pr
 var carga_otra: float = 0.0
 var flag_estado: String = ""             ## R9: bandera donde se guarda ("" = no se guarda)
 var dosis: int = 0                       ## R9: hechizos de agua para llenar el cubo (0 = el agua no lo llena, como siempre)
+## 18/12/2026 (Pablo: «con agua, llenar de agua un sitio»; lámina «El cubo del contrapeso»): `chorro=<s>` en un cubo = segundos de HAZ DE AGUA SOSTENIDO que lo llenan
+## (`llenar_chorro`, lo llama `Lanzador3D` en cada paso del sostén). 0 = el haz no lo llena. Un golpe suelto (flecha, haz sin sostener) no lo llena: sostener = llenar.
+var chorro: float = 0.0
+## 18/12/2026 · LA BALANZA JUSTA (lámina «La balanza justa», aceptada): en una `balanza`, `chorro=<s>` pone una TINAJA en el platillo de aquí que el haz de agua sostenido llena
+## (llena pesa `agua`); `pesa=<n>` es una pesa de piedra FIJA en el otro platillo (no se empuja: así no se puede vaciar la balanza a mano); `justa=<margen>` cambia la regla de la reja:
+## ya no cuelga de la cuerda, la abre la señal `equilibrada` (los dos platillos pesan lo mismo ± `justa`) y la cierra `desequilibrada`. Si te pasas, el fuego evapora agua (`EVAPORA`).
+var justa: float = 0.0
+var pesa: float = 0.0
+var equilibrada: bool = false
+signal equilibrio(si: bool)
+const EVAPORA: float = 0.3                ## fracción de tinaja que quita un golpe de fuego
+var _pesa_vis: Node3D = null
 var hecho: bool = false                  ## R9: ya tiró alguna vez en esta partida (calzado)
 var alto: bool = false                   ## 15/12 (Pablo: «no debería funcionar porque no está en alto»): `alto=si` en una cesta: cuelga a H_ALTO y baja SUBE_REJA hasta el suelo, 1:1 con la reja (sin torno). Arriba no le entran rocas empujadas; abajo sí.
 var piedras: int = 0                     ## cesta `alto=si`: piedras que le ha echado la tierra (1 de peso cada una, hasta MAX_PIEDRAS); el agua la vacía. Como la balsa con `carga=si`.
@@ -147,12 +159,16 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 		lado = dirs.get(String(p["lado"]), lado)
 	flag_estado = String(p.get("flag", ""))
 	dosis = int(p.get("dosis", 0))
+	chorro = float(p.get("chorro", 0.0)) if (tipo == "cubo" or tipo == "balanza") else 0.0
+	justa = float(p.get("justa", 0.0)) if tipo == "balanza" else 0.0
+	pesa = float(p.get("pesa", 0.0)) if tipo == "balanza" else 0.0
 	_restaurar()
 	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
 
 
 func _ready() -> void:
 	add_to_group(Reactivo3D.GRUPO_ARDE)
+	add_to_group("plato_peso")         # 20/12: la piedra de la tierra sola se queda en sus platillos (`plato_en`)
 	monitoring = false
 	monitorable = true
 	collision_mask = 0
@@ -172,7 +188,7 @@ func _ready() -> void:
 		forma_cesta.shape = caja_cesta
 		forma_cesta.position = Vector3(0.0, 1.1, 0.0)
 		add_child(forma_cesta)
-	if tipo == "cubo" and dosis > 0:
+	if (tipo == "cubo" and dosis > 0) or chorro > 0.0:
 		# R9: el cubo que se llena con hechizos se golpea en el CUBO (donde se apunta), no solo en el poste, que queda detrás.
 		var forma_cubo := CollisionShape3D.new()
 		var caja_cubo := BoxShape3D.new()
@@ -205,6 +221,17 @@ func _ready() -> void:
 		_plataforma_b = _montar_plataforma()
 		_plataforma_b.name = "PlatilloB"
 		_plataforma_b.position = o
+		if pesa > 0.0:
+			_pesa_vis = _caja_m(Vector3(0.7, 0.5, 0.7), _mat_piedra, _plataforma_b)       # la pesa fija, labrada en piedra
+			_pesa_vis.name = "Pesa"
+			_pesa_vis.position = Vector3(0.0, 0.3, 0.0)
+	if tipo == "balanza" and chorro > 0.0 and _plataforma != null:
+		var tinaja: Node3D = _montar_cubo()         # la misma pieza que el cubo (duelas, aros y el agua aprobada), más pequeña, sobre el platillo
+		remove_child(tinaja)
+		_plataforma.add_child(tinaja)
+		tinaja.name = "Tinaja"
+		tinaja.scale = Vector3.ONE * 0.75
+		tinaja.position = Vector3(0.0, 0.05, 0.0)
 	sistema.gravedad = G_JUEGO
 	sistema.recorrido = SUBE_REJA if tipo == "contrapeso" or alto else CARRERA_CARGA
 	sistema.relacion_c = RELACION_TORNO
@@ -224,7 +251,7 @@ func enlazar(pz: Object) -> void:
 			if obj == null or not is_instance_valid(obj.get("nodo")):
 				continue
 			var nodo: Node = obj.get("nodo")
-			if mio and String(obj.get("tipo")) == "puerta" and not _objetivos.has(nodo):
+			if mio and justa <= 0.0 and String(obj.get("tipo")) == "puerta" and not _objetivos.has(nodo):      # la balanza justa no cuelga la reja: la abren sus señales
 				_objetivos.append(nodo)
 				nodo.set("colgada", true)
 			if String(ad.get("id", "")) == String(name) and ["soltar", "llenar"].has(String(ad.get("accion", ""))):
@@ -297,6 +324,19 @@ func verter(fraccion: float = -1.0) -> float:
 		_t_agua = -gotea
 	_guardar()
 	return cabe
+
+
+## 18/12/2026 · El haz de agua SOSTENIDO llena el cubo: cada paso del sostén vierte `segundos / chorro` de cubo (lleno en `chorro` s). Lo llama `Lanzador3D._llenar_con_haz`.
+func llenar_chorro(segundos: float, elemento: String) -> void:
+	if chorro <= 0.0 or rota_ya or _arde_t >= 0.0 or elemento != "agua":
+		return
+	if tipo == "balanza":
+		var cabe: float = clampf(segundos / chorro, 0.0, 1.0 - nivel_agua)
+		nivel_agua += cabe
+		agua_recibida += cabe
+		return
+	if tipo == "cubo":
+		verter(segundos / chorro)
 
 
 ## R9: la salida de recuperación. Vacía el cubo y devuelve el agua que tenía (fracción de cubo).
@@ -373,6 +413,13 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if tipo == "balanza" and chorro > 0.0 and not arde and Materia.calienta(m):
+		if nivel_agua > 0.0:
+			var quita: float = minf(nivel_agua, EVAPORA)       # 18/12: si te pasas, el fuego evapora agua de la tinaja
+			nivel_agua -= quita
+			agua_goteada += quita
+			Sfx.play(self, "agua")
+		return
 	if alto and not rota_ya and _arde_t < 0.0:
 		if Materia.golpea(m):
 			if piedras < MAX_PIEDRAS:
@@ -397,6 +444,8 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if tipo == "balanza" and chorro > 0.0 and not arde and Materia.calienta(m):
+		return nivel_agua > 0.0
 	if alto and not rota_ya and _arde_t < 0.0:
 		if Materia.golpea(m):
 			return piedras < MAX_PIEDRAS
@@ -471,6 +520,18 @@ func _romper() -> void:
 		suelta.emit()
 
 
+## 20/12/2026 (tierra_identidad, láminas 5 y 6, F4): el platillo de `c` (o null). La piedra de la tierra sola que cae en él se queda y pesa 1
+## (`PiedraTierra._posar_en_plato`), colgada de este nodo para bajar con él. Solo la cesta y la balanza tienen platillo donde posarla.
+func plato_en(c: Vector2i) -> Node3D:
+	if tipo != "cesta" and tipo != "balanza":
+		return null
+	if c == celda:
+		return _plataforma
+	if tipo == "balanza" and c == otra:
+		return _plataforma_b
+	return null
+
+
 # ---------------------------------------------------------------------------------------------------------------------------------------
 #  Física
 # ---------------------------------------------------------------------------------------------------------------------------------------
@@ -506,12 +567,12 @@ func _poner_masas() -> void:
 			sistema.relacion = 1.0
 			sistema.retenido = not suelto
 		"balanza":
-			carga = peso_en(celda)
-			carga_otra = peso_en(otra)
+			carga = peso_en(celda) + (nivel_agua * agua_peso if chorro > 0.0 else 0.0)
+			carga_otra = peso_en(otra) + pesa
 			sistema.masa_a = MASA_PLATAFORMA + carga
 			sistema.masa_b = MASA_PLATAFORMA + carga_otra
 			sistema.relacion = 1.0
-			sistema.masa_c = maxf(pide - MARGEN_PESO, 0.0) / RELACION_TORNO     # el torno de la reja va en el eje de la polea de aquí
+			sistema.masa_c = 0.0 if justa > 0.0 else maxf(pide - MARGEN_PESO, 0.0) / RELACION_TORNO     # el torno de la reja va en el eje de la polea de aquí (la balanza justa no lleva reja en la cuerda)
 		_:
 			carga = float(piedras) + peso_en(celda) + (nivel_agua * agua_peso if tipo == "cubo" else 0.0) + lastre + (ayuda_peso if ayudando else 0.0)      # R9: el calce de un mecanismo ya hecho
 			sistema.masa_a = MASA_PLATAFORMA + carga
@@ -570,6 +631,11 @@ func _process(delta: float) -> void:
 		_reja_v = 0.0
 		reja_sube = _subida_reja()
 	# señales
+	if justa > 0.0 and not rota_ya:
+		var eq: bool = absf(carga - carga_otra) <= justa
+		if eq != equilibrada:
+			equilibrada = eq
+			equilibrio.emit(eq)
 	if not rota_ya:
 		if not tirando and bajada >= 0.98:
 			tirando = true
@@ -598,7 +664,7 @@ func _process(delta: float) -> void:
 	_llevar_encima(celda, _altura_a())
 	if tipo == "balanza":
 		_llevar_encima(otra, _altura_b())
-	if absf(bajada - antes) > 0.0001 or not _montado or tipo == "cubo" or _arde_t >= 0.0 or rota_ya or absf(reja_sube - _reja_dibujada) > 0.0001:
+	if absf(bajada - antes) > 0.0001 or not _montado or tipo == "cubo" or chorro > 0.0 or _arde_t >= 0.0 or rota_ya or absf(reja_sube - _reja_dibujada) > 0.0001:
 		_dibujar()
 		_montado = true
 
@@ -968,6 +1034,10 @@ func _dibujar() -> void:
 				lineas.append([Vector3(0.0, h, 0.0) + e, gancho])
 			if not rota_ya:
 				lineas.append([tope_polea, gancho + Vector3(0.0, 0.09, 0.0)])
+			if tipo == "balanza" and _agua != null:          # 18/12: la tinaja de la balanza justa
+				_agua.visible = nivel_agua > 0.01
+				_agua.scale = Vector3(1.0, maxf(nivel_agua * 0.62, 0.001), 1.0)
+				_agua.position = Vector3(0.0, 0.06 + nivel_agua * 0.31, 0.0)
 			if tipo == "balanza" and _plataforma_b != null:
 				var hb: float = _altura_b()
 				var ob: Vector3 = _plataforma_b.position

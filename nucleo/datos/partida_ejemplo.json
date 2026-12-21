@@ -25,6 +25,7 @@
     "pigmento": "azul_arcano",
     "pigmento_s": 0.0
   },
+  "tiendas": {},
   "bolsa": {
     "oro": 143,
     "capacidad": 12,
@@ -38,6 +39,9 @@
       "tunica": 1,
       "llave": 1
     },
+    "favoritos": ["baya"],
+    "usos_morral": {"pocion": 2},
+    "receta_fijada": "infusion_brezo",
     "bolsillo": ["pocion", "", "", ""],
     "bolsillo_vistos": ["pocion"],
     "claves_vistas": ["llave"]

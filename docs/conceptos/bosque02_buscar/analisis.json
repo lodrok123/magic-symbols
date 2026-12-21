@@ -1,0 +1,18 @@
+{
+ "fecha": "2026-12-19",
+ "autor": "Claude",
+ "titulo": "Bosque 02: el farol detrás de la ventana",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Rediseño de Pablo del 19/12: ventana en el muro de delante, farol al fondo. Plano de arriba en casillas, el norte arriba; la J es dónde ponerse. Tecla J: fotos del juego.",
+ "puzles": {
+  "farol_ruina": {
+   "existe": "Brasero con `ruta` y `vel` (el farol que no para), buscar con cono, `; muros_ruina`, murete `bajo=si`.",
+   "falta": "Modelo de farol colgado de una viga (hoy sale el brasero de pie). Decidir si va en el último tercio del Bosque 02, tras el apostadero.",
+   "riesgo": "Buscar no alarga el vuelo (flecha + flecha + buscar llega a 3 casillas): con la nave de 3 de fondo ya no llega, por eso es de 2. Flecha + buscar + buscar llega a 2 y no alcanza: aquí más ᚨ no ayuda, choca con la regla de que más glifos imanten más. El muro con ventanas es alto y el de delante sale recortado (pared sur): se distingue, pero sobresale.",
+   "mejora": "Que el farol cuelgue de una viga y se balancee: explica solo por qué se mueve una casilla.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  }
+ }
+}

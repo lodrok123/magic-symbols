@@ -1,0 +1,50 @@
+{
+ "fecha": "2026-12-20",
+ "autor": "Claude",
+ "titulo": "Cueva de Terra Fina: puzles del Muro",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "El Muro se gana en la cueva (decisión de Pablo, 20/12) y es de 2 glifos: los puzles van con 2 piezas. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. «Aceptado» = se monta así; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "rostro_muro": {
+   "existe": "La sala como lugar único (SalaCaraGiamonios.txt) con su cofre legendario; cofres con `glifo=muro` (b1_piedra_muro lo usa en el Bosque 01).",
+   "falta": "Cambiar el premio del cofre. El nicho alto (MS-532) sigue pendiente: pide altura +1 o una pieza de escalera.",
+   "riesgo": "Ninguno de diseño. Si el nicho alto no llega a tiempo, el cofre en el suelo vale igual.",
+   "mejora": "Que al abrirlo el chorro de la pila se aparte un instante y deje ver una línea de fuego en vertical tallada en la pared: el dibujo del glifo en la propia sala.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "raices_dos": {
+   "existe": "Pieza `seto … rebrota=$ID`, la plantilla de cueva `muro_fuego_raices` y la cortina del bosque con la marca en el suelo (aceptada el 17/12).",
+   "falta": "El muro de 2 casillas en el código. Hoy 2 rayas dan 1 casilla (medido el 20/12): el puzle no se puede resolver hasta cambiarlo.",
+   "riesgo": "Un muro de 2 no tiene centro. Hay que fijar hacia qué lado sale la segunda casilla; si no, se lanza bien y prende una sola raíz. La marca de 2 casillas debe coincidir con esa regla.",
+   "mejora": "Que la raíz que rebrota lo haga con un chasquido y un brote verde visible: se entiende que hay que quemarlas juntas sin texto.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "dos_braseros": {
+   "existe": "`b1_tres_braseros` aceptada, braseros con `dura`, contador `modelo=totem`, cofres comunes `tabla:cofre_pequeno`.",
+   "falta": "La plantilla de cueva y el muro de 2 casillas.",
+   "riesgo": "Con solo 2 braseros, dos flechas muy rápidas podrían bastar (el comprobador mide 1 s entre flechas, más duro que lo real). Si pasa, bajar `dura` a 1,2 s.",
+   "mejora": "Que los braseros se vean ya humeando (recién apagados): se entiende que se apagan solos antes de probar.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "brasero_enredaderas": {
+   "existe": "Enredaderas del jefe (`Enredadera3D`, `EnlaceEnredadera` es un reactivo que para la flecha y el muro las quema: `elemental_jefe.gd` §6), aviso «¡Enredadera!», `braseros_puerta` aceptada.",
+   "falta": "Pieza de mapa `enredadera` (hoy solo la crea el jefe en `_brotar_enredaderas`), su `; prueba` y el muro de 2 casillas.",
+   "riesgo": "Fuera del jefe la enredadera puede depender de él (curarle, el texto del aviso). Hay que separarla. Si el haz también las quema, el puzle se salta con el haz: está bien (es línea), pero entonces no examina solo el muro.",
+   "mejora": "Usar las mismas enredaderas y el mismo sonido que en la arena: el reconocimiento al llegar al jefe es el premio.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "recorrido": {
+   "existe": "Receta `cueva_terrafina_v3` con el rostro, la sala central y la vena recta; la arena del Xigantón con charcas y enredaderas.",
+   "falta": "El muro de 2 casillas; tres plantillas nuevas de cueva; quitar `tf_guardia_limos`.",
+   "riesgo": "La cueva gana dos glifos seguidos (muro en el centro, haz al final): la vena recta y la sala central deben seguir pidiendo el haz para que no se olvide.",
+   "mejora": "Que la arena del Xigantón tenga una marca de 2 casillas delante de cada charca, como la de los puzles: se entiende sin texto que el muro ahí le impide beber.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  }
+ }
+}

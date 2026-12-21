@@ -6,7 +6,7 @@
  "niveles": [
   {
    "nombre": "Cueva_Terrafina",
-   "descripcion": "Boca → vagoneta → galería de los gatopedros → relé de braseros → pasillo → dos braseros → pasillo → cristal dormido → cofre de la línea → sala de la salida (Bosque_01). Ramales: vagoneta contra el muro, savia, muro hueco con la página del grimorio, pista de las dos piedras.",
+   "descripcion": "Boca → vagoneta → galería de los gatopedros → relé de braseros → pasillo → dos braseros → pasillo → cristal dormido → cofre de la línea → sala de la salida (Bosque_01). Ramales: vagoneta contra el muro, savia, muro hueco con la página del grimorio, pista de las dos piedras. 19/12/2026 (Pablo): la sala de la salida es la arena del Xigantón (su cofre da el tercer hueco), RETOCADA A MANO en el .txt: regenerar la pierde.",
    "parametros": {
     "algoritmo": "recorrido",
     "semilla": 2,

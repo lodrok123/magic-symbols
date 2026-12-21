@@ -1,0 +1,36 @@
+{
+  "tanda": "El enemigo como parte del hechizo",
+  "actualizado": "2026-12-20 18:26:09",
+  "puzles": {
+    "peaje": {
+      "decision": "rechazado",
+      "comentario": "Dificil de implementar con un goblin que no estara estatico.",
+      "fecha": "2026-12-20 18:14:11"
+    },
+    "arquero": {
+      "decision": "rechazado",
+      "comentario": "lo veo poco divertido y no permite una actitud activa en el jugador.",
+      "fecha": "2026-12-20 18:17:47"
+    },
+    "prensa": {
+      "decision": "rechazado",
+      "comentario": "No como puzzle principal sino como un efecto secundario.",
+      "fecha": "2026-12-20 18:24:12"
+    },
+    "limo": {
+      "decision": "rechazado",
+      "comentario": "Prefiero enfoques activos no pasivos. Que exista la opcion no significa que solo sea launica opcion.",
+      "fecha": "2026-12-20 18:25:31"
+    },
+    "molino": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-20 18:25:46"
+    },
+    "impacto": {
+      "decision": "aceptado",
+      "comentario": "Como sala de combate puede funcionar.",
+      "fecha": "2026-12-20 18:26:09"
+    }
+  }
+}

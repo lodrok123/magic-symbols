@@ -133,10 +133,10 @@ enum Fase { CRECIDA = 1, PRENDIENDO = 2, ARDIENDO = 3, CENIZAS = 4 }
 const MAX_ARDIENDO: int = 60         ## casillas de hierba encendidas a la vez; más allá no se propaga
 const MAX_FX_HIERBA: int = 24        ## de ellas, las que llevan partículas (el resto solo oscurece el suelo)
 const T_PRENDIENDO: float = 1.0      ## s en PRENDIENDO antes de ARDIENDO (IGNITE_TIME)
-const T_ARDIENDO: float = 5.0        ## s ardiendo antes de CENIZAS (BURN_TIME); R sube lineal en ese tiempo
+const T_ARDIENDO: float = 9.0        ## s ardiendo antes de CENIZAS (BURN_TIME); R sube lineal en ese tiempo
 const FRENTE_VEL: float = 0.5        ## casillas/s a las que crece el frente de contagio (32 px/s ÷ 64)
 const FRENTE_MIN: float = 0.4        ## a partir de aquí el frente puede prender (26 px)
-const T_SALTO: float = 0.6           ## s que espera una casilla encendida antes de contagiar a una vecina (6.9a)
+const T_SALTO: float = 3.15           ## s que espera una casilla encendida antes de contagiar a una vecina (6.9a)
 const FRENTE_MAX: float = 1.7        ## y se acaba aquí (SPREAD_RADIUS 110 px)
 const CONO_VIENTO: float = 3.6       ## alcance del viento sobre hierba ardiendo (230 px)
 const T_PISADO: float = 2.0          ## s que tarda en levantarse la hierba pisada (solo aspecto)
@@ -1372,6 +1372,8 @@ var _mojada: Dictionary = {}             ## Vector2i -> s de `_reloj_hierba` has
 var _reloj_hierba: float = 0.0           ## s de juego (se para con la pausa y sigue la escala de tiempo)
 const T_MOJADA_S: float = 8.0
 const RADIO_APAGAR: int = 2               ## el agua apaga en un cuadrado de (2r+1) casillas, no solo en la del impacto
+const FrenteFuego := preload("res://presentacion/vfx/frente_fuego.gd")
+var _frente_fuego: FrenteFuego
 var _hf: Dictionary = {}                  ## Vector2i -> {fase, t, v, frente, contagia, fx}: hierba que no es FINA
 var _pisadas: Dictionary = {}             ## casillas con pisado > 0 (se levantan solas)
 var _mundo: Mundo3D = null                ## 13/10 (M2): el mundo vivo. «¿Está helada?» ya no se guarda aquí: `Terreno3D.helada(c)`
@@ -1732,6 +1734,7 @@ func _ready() -> void:
 	vfx_estado.y_pies = func(c: Vector2i) -> float: return Terreno3D.y_pies(c)
 	if _velo != null and not _ya_precalentado:
 		vfx_estado.precalentar(_jugador.position)       # detrás del velo de «Preparando efectos…»: compila los siete efectos antes de jugar
+		CalentadorShaders.calentar(self)                # 20/12: y TODOS los shaders del juego (carga, estela, impactos, calor…), un cuadradito de cada uno
 	# 20/10 (entrada 203): el efecto por ELEMENTO vuelve a mandar. VfxElemento3D escucha lo mismo que VfxEstado3D (el `HechizoVivo` que entra en el
 	# lanzador y `hechizo_v2`) y cuelga del HechizoVivo las piezas de VfxKit3D del elemento. VfxEstado3D (por estado de la materia) se queda APAGADO hasta
 	# validarlo elemento por elemento (F8 lo enciende y apaga), para que no se dibuje encima del de elemento.
@@ -2312,6 +2315,11 @@ func _antes_de_cargar_partida() -> void:
 
 func _construir_suelo(dibujar: bool = true) -> void:
 	# Mapa de tipos para el shader.
+	if is_instance_valid(_frente_fuego):
+		if is_instance_valid(_hierba):
+			_hierba.actualizar_ceniza(PackedVector4Array())
+		_frente_fuego.queue_free()
+		_frente_fuego = null
 	_germinadas.clear()       # un mapa nuevo empieza sin germinaciones de la partida anterior
 	_rc_tipo = {}
 	_rc_enlosada = {}
@@ -3206,7 +3214,7 @@ func _construir_orillas() -> void:
 		caja.surface_set_material(0, m)
 		_multimalla(caja, franjas)
 	if not piedras.is_empty():
-		var roca: Mesh = (Formas3D.instancia("piedra", Color(0.7, 0.66, 0.6), 1.0) as MeshInstance3D).mesh
+		var roca: Mesh = Formas3D.malla("piedra")
 		_multimalla(roca, piedras)
 
 
@@ -4113,7 +4121,10 @@ func _pieza(id: String, con_variantes: bool = true) -> Node3D:
 
 
 ## 14.2 (c): las piezas de Meshy que se salen de la paleta se tiñen hacia ella (Paleta3D.PIEZAS: lo medido y a qué color se acercan).
+const ArbustoAgua = preload("res://presentacion/arbusto_agua.gd")
+
 func _a_paleta(n: Node3D, id: String) -> Node3D:
+	ArbustoAgua.registrar(n, id)
 	if n != null:
 		var t: Color = Paleta3D.tinte_de_pieza(id)
 		if t != Color.WHITE:
@@ -4269,6 +4280,155 @@ func _arbol_de_muro(h: int, c: Vector2i = Vector2i(-1, -1)) -> String:
 		return borde if borde != "" else "pino"
 	var arbol: String = _del_papel_en("arbol_masa", h >> 3, c)
 	return arbol if arbol != "" else "pino"
+
+
+## ---- 20/12/2026 · BORDE NATURAL LEGIBLE (Pablo: «integra para crear muros naturales algo para que sea legible dónde es transitable y dónde no; revisa
+## cómo lo hacen otros juegos para que sea natural») ----
+## La masa `#` del bosque bloquea su casilla ENTERA (2,3 u), pero lo que se veía era un árbol por casilla movido al azar: entre tronco y tronco se veía suelo
+## y el choque llegaba antes que el modelo (la «colisión fantasma» del borde; ver docs/BORDE_NATURAL_LEGIBLE.md). Como en los juegos de vista alta (el seto
+## o el acantilado de Zelda que marca su casilla, la roca y la raíz de borde de Hob o Tunic), cada CARA de la masa que da a suelo pisable lleva una CINTA DE
+## CIERRE: piezas del papel `cierre_borde` (matas densas, helechos grandes y raíces, ~0,8 u) seguidas a lo largo de la cara, con su FRENTE en la línea
+## de la casilla, que es justo donde para la jugadora. Solo cambia lo que se ve: la colisión sigue siendo la casilla. No va al horneado (`_registro`):
+## sale de las letras en cada carga, también en los niveles horneados.
+## `MS_CIERRE_BORDE=0` lo apaga (para comparar).
+var cierre_borde: bool = OS.get_environment("MS_CIERRE_BORDE") != "0"
+const CIERRE_POR_CARA: int = 3            ## piezas por cara de casilla (2,3 u): con piezas de ~0,9-1,2 u se solapan y no queda hueco
+const CIERRE_DENTRO: float = 0.9          ## fracción del radio en planta que la pieza se mete hacia la masa: el resto asoma justo hasta la línea
+const CIERRE_JITTER: float = 0.12         ## u de desorden a lo largo de la cara
+var _radios_planta: Dictionary = {}
+var n_cierre: int = 0                     ## piezas de cierre puestas (para las pruebas y la medida)
+
+
+## Radio en planta (mitad del lado mayor de su caja) de la pieza `id` a escala 1.
+func _radio_planta(id: String) -> float:
+	if _radios_planta.has(id):
+		return float(_radios_planta[id])
+	var caja := AABB()
+	var primero: bool = true
+	for parte in _plantilla(id):
+		var m: Mesh = (parte as Array)[0] as Mesh
+		if m == null:
+			continue
+		var a: AABB = ((parte as Array)[1] as Transform3D) * m.get_aabb()
+		caja = a if primero else caja.merge(a)
+		primero = false
+	var r: float = 0.0 if primero else 0.5 * maxf(caja.size.x, caja.size.z)
+	_radios_planta[id] = r
+	return r
+
+
+## ¿Se anda por la casilla `q` (para decidir qué caras de la masa llevan cinta)? Suelo del mapa que no es muro, agua ni vacío.
+func _pisable_para_borde(q: Vector2i) -> bool:
+	if not _en_mapa(q):
+		return false
+	var l: String = _letra(q)
+	return l != "#" and l != " " and not _es_agua(l)
+
+
+## La cinta de cierre de la casilla de masa `c` (ver arriba). Solo el bosque: la cueva, el pantano y las ruinas tienen su propia pared.
+func _cierre_borde(c: Vector2i) -> void:
+	if not cierre_borde or not decorado_por_lotes or estilo != "bosque" or _interior():
+		return
+	var centro: Vector3 = _centro_celda(c, ALTO)
+	var caras: Array = []
+	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+		if _pisable_para_borde(c + d):
+			caras.append(d)
+	for d in caras:
+		var dd: Vector2i = d
+		var normal := Vector3(float(dd.x), 0.0, float(dd.y))              # hacia el suelo
+		var tangente := Vector3(-float(dd.y), 0.0, float(dd.x))
+		for k in range(CIERRE_POR_CARA):
+			var h: int = _hash(c.x * 4 + dd.x + 2, c.y * 4 + dd.y + 2, 9100 + k * 31)
+			var id: String = _del_papel_en("cierre_borde", h >> 2, c)
+			if id == "" or not _tiene_plantilla(id):
+				continue
+			var escala: float = 0.9 + float(h % 21) / 100.0                # uniforme (nada de estirar: «assets sin deformar»)
+			var r: float = _radio_planta(id) * escala
+			var a_lo_largo: float = ((float(k) + 0.5) / float(CIERRE_POR_CARA) - 0.5) * S + (float((h >> 5) % 25) / 24.0 - 0.5) * 2.0 * CIERRE_JITTER
+			# Las esquinas: si la cara vecina también da a suelo, la pieza del extremo se queda dentro de la casilla (no invade la otra cara).
+			a_lo_largo = clampf(a_lo_largo, -S * 0.5 + r * 0.6, S * 0.5 - r * 0.6)
+			var p: Vector3 = centro + normal * (S * 0.5 - r * CIERRE_DENTRO) + tangente * a_lo_largo
+			var giro: float = float((h >> 9) % 360)
+			var t := Transform3D(Basis(Vector3.UP, deg_to_rad(giro)).scaled(Vector3.ONE * escala), p)
+			if not _lotes.has(id):
+				_lotes[id] = []
+			(_lotes[id] as Array).append(t)
+			if SOMBRA_CONTACTO.has(id):
+				var rs: float = float(SOMBRA_CONTACTO[id]) * escala
+				_sombras.append(Transform3D(Basis.IDENTITY.scaled(Vector3(rs * 2.0, 1.0, rs * 1.7)), Vector3(p.x, Y_DECAL - 0.005, p.z)))
+			n_cierre += 1
+		# 20/12 (Pablo: «usaría setos con poco detalle para rellenar huecos; así es más legible dónde se puede pasar y dónde no»): detrás de la orla,
+		# un SETO continuo de bultos lisos a lo largo de toda la cara. No es el `seto_seco` (ese es de puzle y se quema: enseñaría que el borde arde).
+		if seto_borde:
+			for j in range(SETO_BULTOS):
+				var hs: int = _hash(c.x * 4 + dd.x + 2, c.y * 4 + dd.y + 2, 9300 + j * 17)
+				var largo: float = ((float(j) + 0.5) / float(SETO_BULTOS) - 0.5) * S
+				var ancho: float = S / float(SETO_BULTOS) * 0.75 + float(hs % 9) / 100.0          # semieje a lo largo: se solapan con el vecino
+				var alto: float = SETO_ALTO * 0.5 * (0.9 + float((hs >> 4) % 21) / 100.0)
+				var fondo: float = SETO_FONDO * 0.5
+				var ps: Vector3 = centro + normal * (S * 0.5 - fondo - SETO_RETRANQUEO) + tangente * largo
+				ps.y = ALTO + alto * 0.7
+				var base := Basis(-tangente, Vector3.UP, normal)          # (-t) × arriba = normal: base directa, sin espejo
+				_setos.append(Transform3D(base.scaled(Vector3(ancho, alto, fondo)), ps))
+
+
+## 20/12 · el seto de poco detalle del borde (ver `_cierre_borde`). `MS_SETO_BORDE=0` lo apaga.
+var seto_borde: bool = OS.get_environment("MS_SETO_BORDE") != "0"
+const SETO_BULTOS: int = 3                ## bultos por cara de casilla
+const SETO_ALTO: float = 0.85             ## u (la chibi mide ~1: le llega por el pecho, se lee «no pasa» y no tapa)
+const SETO_FONDO: float = 0.9             ## u hacia dentro de la masa
+const SETO_RETRANQUEO: float = 0.08       ## u que el frente se queda detrás de la línea, para que la orla asome delante
+const SETO_COLOR_PIE: Color = Color(0.10, 0.20, 0.09)
+const SETO_COLOR_COPA: Color = Color(0.27, 0.45, 0.17)
+var _setos: Array[Transform3D] = []
+
+
+## Todos los bultos de seto en un solo MultiMesh (una llamada de dibujo).
+func _construir_setos() -> void:
+	if _setos.is_empty():
+		return
+	var esfera := SphereMesh.new()
+	esfera.radius = 1.0
+	esfera.height = 2.0
+	esfera.radial_segments = 14
+	esfera.rings = 7
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode diffuse_lambert_wrap, specular_disabled;
+uniform vec3 pie : source_color;
+uniform vec3 copa : source_color;
+varying vec3 pos_mundo;
+varying float alto_local;
+void vertex() {
+	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	alto_local = VERTEX.y;
+}
+float ruido(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment() {
+	float t = smoothstep(-0.6, 0.9, alto_local);
+	float n = mix(ruido(pos_mundo.xz * 2.1), ruido(pos_mundo.xz * 2.1 + 0.5), 0.5);
+	ALBEDO = mix(pie, copa, t) * (0.9 + 0.2 * n);
+	ROUGHNESS = 1.0;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("pie", SETO_COLOR_PIE)
+	mat.set_shader_parameter("copa", SETO_COLOR_COPA)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = esfera
+	mm.instance_count = _setos.size()
+	for i in range(_setos.size()):
+		mm.set_instance_transform(i, _setos[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "setos_borde"
+	mi.multimesh = mm
+	mi.material_override = mat
+	_props.add_child(mi)
+	_n_lotes += 1
 
 
 ## ¿La casilla de muro `c` toca (en las 8 direcciones) una casilla que no es muro? Fuera del mapa cuenta como muro.
@@ -4876,6 +5036,7 @@ func _construir_lotes() -> void:
 				if parte[2] != null:
 					mi.material_override = parte[2] as Material
 				_props.add_child(mi)
+				ArbustoAgua.registrar(mi, String(id))
 				_n_lotes += 1
 				# Bloque 4 EoW: la sombra de árboles y pinos la proyecta una copia REDUCIDA (MallaReducida3D) que no se ve; el árbol de verdad ya no la
 				# proyecta. Medido en el Bosque: la pasada de sombra dibujaba ≈ 3,8 M de triángulos de 4,35 M por fotograma.
@@ -4895,6 +5056,7 @@ func _construir_lotes() -> void:
 						mis.material_override = mi.material_override
 						_props.add_child(mis)
 						mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_construir_setos()
 	_construir_sombras()
 
 
@@ -5178,6 +5340,8 @@ func _enlosada(q: Vector2i) -> bool:
 
 
 func _muro_de_ruina(q: Vector2i) -> bool:
+	if _en_muros_ruina(q) and _muretes_ruina.has(q):
+		return true          # 19/12: un murete (`decorado … bajo=si`) dentro de `; muros_ruina` cuenta como muro para sus VECINAS: el muro llega hasta él sin media casilla de hueco (él no se viste: no es `#`)
 	return _en_mapa(q) and _letra(q) == "#" and (estilo == "ruinas" or _en_muros_ruina(q))
 
 
@@ -5185,6 +5349,7 @@ func _muro_de_ruina(q: Vector2i) -> bool:
 ## Los `#` de ese rectángulo de casillas se visten con los muros del pack de ruinas (los mismos del estilo «ruinas») aunque el mapa sea un bosque: el árbol no dice «aquí rebota», el muro sí.
 ## Solo cambia lo que se ve: la casilla sigue siendo pared entera. Sin el pack generado, se quedan como árboles.
 var _rect_muros_ruina: Array = []
+var _muretes_ruina: Dictionary = {}       ## 19/12: casillas de los `decorado … bajo=si` (ventanas, muretes) del mapa
 var _muros_ruina_leidos: bool = false
 
 
@@ -5199,6 +5364,8 @@ func _en_muros_ruina(q: Vector2i) -> bool:
 					var a := Vector2i(mini(int(t[1]), int(t[3])), mini(int(t[2]), int(t[4])))
 					var b := Vector2i(maxi(int(t[1]), int(t[3])), maxi(int(t[2]), int(t[4])))
 					_rect_muros_ruina.append(Rect2i(a, b - a + Vector2i.ONE))
+				elif t.size() >= 5 and t[0] == "pieza" and t[2] == "decorado" and t.has("bajo=si"):
+					_muretes_ruina[Vector2i(int(t[3]), int(t[4]))] = true
 	for r in _rect_muros_ruina:
 		if (r as Rect2i).has_point(q):
 			return true
@@ -5237,7 +5404,25 @@ var _trampas_pared_leidas: bool = false
 ## trampas de pared, casillas con pieza): la casilla entera, como antes. Lo llama Terreno3D.calcular_huellas (que antes las borra).
 const HUELLA_PASO: float = 0.23          ## u entre círculos a lo largo de un tramo
 var _huellas_atrezo: Dictionary = {}     ## 7/12: casilla `#` -> [Vector3(x, z, radio)] de las piezas `; atrezo … bloquea=si` puestas en su franja
+## 20/12/2026 (Pablo: «todas las colisiones deben ser visibles, relativas al modelo»): las piezas `; atrezo … bloquea=si` en una casilla de SUELO bloqueaban la
+## casilla entera (2,3 u) aunque fueran una mesa o un barril: no son lotes ni tienen `celda`, así que la fuente no encontraba su forma. [casilla, nodo].
+var _atrezo_suelo: Array = []
 func huellas_muros() -> int:
+	# 20/12: cada atrezo sólido de suelo dice «esta casilla la bloqueo yo» (Terreno3D.bloquear_celda con su nodo): la jugadora choca con el casco de SU modelo;
+	# hechizos, enemigos y rutas siguen viendo la casilla. Aquí y no al montarla: la fuente de solidez aún no existe cuando se lee el mapa.
+	for e in _atrezo_suelo:
+		if is_instance_valid(e[1]) and (e[1] as Node3D).is_inside_tree():
+			Terreno3D.bloquear_celda(e[0] as Vector2i, e[1] as Node3D)
+	# 20/12: los NPC quietos (el guardabosques `m`, la librera `M`…) bloqueaban su casilla ENTERA en los mapas de letras (BosqueCabana (12,33)). Ahora, como en
+	# los horneados (`_poner_contorno`), solo el círculo de RADIO_CONTORNO_NPC en sus pies.
+	for npc in _npcs_contorno:
+		if is_instance_valid(npc):
+			var pn: Vector3 = (npc as Node3D).global_position
+			var cn: Vector2i = _celda_de(pn)
+			if Terreno3D.bloqueada(cn) and _letra(cn) != "#":
+				if not Terreno3D.huellas.has(cn):
+					Terreno3D.huellas[cn] = []
+				(Terreno3D.huellas[cn] as Array).append(Vector3(pn.x, pn.z, RADIO_CONTORNO_NPC))
 	if not _ruinas_ss():
 		return 0
 	_contrafuerte_ss(Vector2i(-1, -1))
@@ -5521,8 +5706,11 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 				k += maxf(radio_at, 0.1)
 		else:
 			_bloquear(c)
+	var en_suelo_solido: bool = bloquea_at and _letra(c) != "#"
 	if id.begins_with("lost_") or id.begins_with("ss_"):
 		var puesta: Node3D = _poner_escena(id, c, xf, false)
+		if puesta != null and en_suelo_solido:
+			_atrezo_suelo.append([c, puesta])
 		if puesta != null and sin_cuerpo:
 			for cuerpo in puesta.find_children("*", "CollisionObject3D", true, false):
 				(cuerpo as Node).queue_free()
@@ -5541,7 +5729,11 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 		var ruta: String = String(plantilla) % id
 		if not ResourceLoader.exists(ruta):
 			continue
-		var n: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
+		var paquete_at: PackedScene = _escenas_pieza.get(ruta) as PackedScene      # 20/12: retenida, como las de pack (comparten malla y material entre copias)
+		if paquete_at == null:
+			paquete_at = load(ruta) as PackedScene
+			_escenas_pieza[ruta] = paquete_at
+		var n: Node3D = paquete_at.instantiate() as Node3D
 		n.transform = xf
 		if transparencia_jugador:
 			for h in n.find_children("*", "MeshInstance3D", true, false):
@@ -5551,9 +5743,15 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 				for s in range(mi.mesh.get_surface_count()):
 					var m: Material = mi.get_active_material(s)
 					if m != null and not (m is ShaderMaterial):
-						var conv_at: Material = Ocluso3D.convertir(m.duplicate() as Material)
-						if estilo == "ruinas":
-							ESTILO_COMUN.aplicar(conv_at, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: materiales unificados
+						# 20/12 (optimización, punto 3): como en `_instanciar_escena_pack`, una conversión por (material, malla, pieza) para todas las copias.
+						var clave_at: String = "%d|%d|%s" % [m.get_instance_id(), mi.mesh.get_instance_id(), id]
+						var conv_at: Material = _conv_pieza.get(clave_at) as Material
+						if conv_at == null:
+							conv_at = Ocluso3D.convertir(m.duplicate() as Material)
+							if estilo == "ruinas":
+								ESTILO_COMUN.aplicar(conv_at, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: materiales unificados
+							if COMPARTIR_MATERIALES_PIEZA:
+								_conv_pieza[clave_at] = conv_at
 						mi.set_surface_override_material(s, conv_at)
 		if sin_sombra:
 			for h in n.find_children("*", "GeometryInstance3D", true, false):
@@ -5562,6 +5760,8 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 			for cuerpo in n.find_children("*", "CollisionObject3D", true, false):
 				(cuerpo as Node).queue_free()
 		_props.add_child(n)
+		if en_suelo_solido:
+			_atrezo_suelo.append([c, n])
 		return
 	push_warning("atrezo: no está la pieza «%s»" % id)
 
@@ -5593,6 +5793,9 @@ func _paredes_ss(c: Vector2i) -> bool:
 ## de cada copia por el de `Ocluso3D` (que solo se queda con las texturas de color y normal), el material y las texturas de AO/rugosidad de la pieza se quedaban sin dueño, se liberaban y la copia
 ## siguiente los volvía a leer del disco y a subir a la GPU: un nivel de ruinas de 76 × 66 (3.700 piezas) gastaba 43 s y hasta 8 GB de RAM solo en esto. Con la escena guardada, sus recursos se cargan una vez.
 var _escenas_pieza: Dictionary = {}
+## 20/12: material ya convertido de cada (material de origen, malla, pieza): ver `_instanciar_escena_pack`. El interruptor vuelve a una copia por pieza (A/B).
+var _conv_pieza: Dictionary = {}
+static var COMPARTIR_MATERIALES_PIEZA: bool = true
 func _poner_escena(id: String, c: Vector2i, t: Transform3D, bloquea: bool) -> Node3D:
 	_registro.append([id, c, t, bloquea, "marcador" if _en_marcador else "decor"])
 	if _modo_escena or (_modo_nivel and not _en_marcador):
@@ -5623,13 +5826,21 @@ func _instanciar_escena_pack(id: String, t: Transform3D) -> Node3D:
 				if m is ShaderMaterial:
 					continue          # 2/12: el material maestro del pack (piedra_stylescape.gdshader) ya trae el círculo de transparencia: se queda tal cual (y compartido)
 				if m != null:
-					var conv: Material = Ocluso3D.convertir(m.duplicate() as Material)
-					if id.begins_with("ss_") and String(n.get_meta("categoria", "")) == "muro" and conv is ShaderMaterial:      # 25/11: el musgo, solo en los muros (no en losas, hiedra ni cajas)
-						var caja: AABB = mi.mesh.get_aabb()
-						(conv as ShaderMaterial).set_shader_parameter("musgo_ruina", MUSGO_SS)
-						(conv as ShaderMaterial).set_shader_parameter("musgo_altura", Vector2(caja.position.y, caja.size.y))
-					elif estilo == "ruinas" and not id.begins_with("ss_"):
-						ESTILO_COMUN.aplicar(conv, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: Lost Cave se acerca al material del pack
+					# 20/12 (optimización, punto 3): la conversión depende solo del material de origen, la malla y la pieza: se hace UNA vez y la
+					# comparten todas las copias (la cueva tenía un material distinto por pieza). Lo que cambia una pieza suelta (quemarse, romperse)
+					# ya hace su propia copia (Reactivo3D, CombustionObjeto3D); el tinte de piedra marca el material y no lo tiñe dos veces.
+					var clave_conv: String = "%d|%d|%s" % [m.get_instance_id(), mi.mesh.get_instance_id(), id]
+					var conv: Material = _conv_pieza.get(clave_conv) as Material
+					if conv == null:
+						conv = Ocluso3D.convertir(m.duplicate() as Material)
+						if id.begins_with("ss_") and String(n.get_meta("categoria", "")) == "muro" and conv is ShaderMaterial:      # 25/11: el musgo, solo en los muros (no en losas, hiedra ni cajas)
+							var caja: AABB = mi.mesh.get_aabb()
+							(conv as ShaderMaterial).set_shader_parameter("musgo_ruina", MUSGO_SS)
+							(conv as ShaderMaterial).set_shader_parameter("musgo_altura", Vector2(caja.position.y, caja.size.y))
+						elif estilo == "ruinas" and not id.begins_with("ss_"):
+							ESTILO_COMUN.aplicar(conv, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: Lost Cave se acerca al material del pack
+						if COMPARTIR_MATERIALES_PIEZA:
+							_conv_pieza[clave_conv] = conv
 					mi.set_surface_override_material(s, conv)
 	_props.add_child(n)
 	return n
@@ -5665,6 +5876,11 @@ func _colocar_letras() -> void:
 	# 26/11: el decorado suelto de los claros (antes la lista `decor` de aquí: arbusto, arbusto con flores, piedras y setas) sale de la tabla, papel `decor_claro`.
 	# Con `decorado_bioma`, además, ni una pieza suelta sobre la casilla de una pieza de puzle (cofre, jarrón, brasero…): las del pack son más grandes que las piedrecitas de siempre.
 	var casillas_puzle: Dictionary = {}
+	var reglas := get_node_or_null("Reglas")
+	if reglas != null and reglas.has_method("celdas_reservadas_decorado"):
+		for reservada: Vector2i in reglas.call("celdas_reservadas_decorado"):
+			casillas_puzle[reservada] = true
+			_sin_hierba[reservada] = true
 	if decorado_bioma:
 		for q in _celdas_puzle_del_mapa():
 			casillas_puzle[q] = true
@@ -5698,10 +5914,12 @@ func _colocar_letras() -> void:
 						# (de siempre: arbusto o roca grande a partes iguales, por `h % 2`; con `decorado_bioma`, también arbustos y rocas con musgo del pack)
 						var menor: String = _del_papel_en("masa_menor", h, c)
 						_poner(menor if menor != "" else ("arbusto" if h % 2 == 0 else "roca_grande"), c, ALTO, true)
+						_cierre_borde(c)          # 20/12: borde natural legible (la cinta de rocas y raíces en las caras que dan a suelo)
 					else:
 						# Toda casilla de pared lleva un árbol: antes 1 de cada 4 quedaba sin modelo y era un hueco que parecía
 						# paso pero bloqueaba (pared invisible). Juego, 2026-10-06.
 						_poner(_arbol_de_muro(h, c), c, ALTO, true)
+						_cierre_borde(c)
 				"~":
 					_bloqueadas[c] = true
 					if h % 9 == 0:
@@ -6513,7 +6731,14 @@ func _instanciar_nivel() -> void:
 				# 17/12/2026 (Bosque 01 horneado para el ajuste fino): los árboles y rocas de Pure Nature (`pn_*`) bloquean pero su escena no trae `cuerpo`.
 				# Antes solo se avisaba y en el horneado se atravesaban; ahora bloquean su casilla, IGUAL que con las letras (`_poner`: `_bloqueadas[c]`),
 				# que es lo que se jugó. Si se mueven en el editor, bloquean donde queden.
-				_bloqueadas[_celda_de(p)] = true
+				# 20/12/2026 (Pablo: «todas las colisiones deben ser visibles, relativas al modelo; nada por grid»): con cuerpo medido sobre su modelo (`_poner_colision`,
+				# el tronco del árbol, el contorno de la roca), como las piezas de los marcadores; la casilla sigue contando para hechizos y enemigos (grupo «bloquea»).
+				# Solo si la pieza no tiene casco que medir (más baja que ColisionPieza.ALTO_MIN_SOLIDO) se queda la casilla entera de antes.
+				var cp_n: Vector2i = _celda_de(p)
+				_bloqueadas[cp_n] = true
+				if not Pieza3D.cascos_colision(id_pedido).is_empty():
+					_celdas_pieza[cp_n] = true
+					_poner_colision(id_pedido, t)
 		if (id.begins_with("ss_") or id.begins_with("lost_")) and _instanciar_escena_pack(id, t) != null:
 			colocadas += 1      # 17/12: las piezas de pack (`; ss`, vestido de ruinas) se montan como con las letras (`_poner_escena`): mismo material, musgo y transparencia
 			continue
@@ -7233,6 +7458,8 @@ func _grupo_adornos(c: Vector2i, ocupado: Dictionary) -> void:
 	for id0 in _lotes:
 		tam_lotes[id0] = (_lotes[id0] as Array).size()
 	var n_pos0: int = _adornos_pos.size()
+	var setas_antes := _adornos_setas
+	var piedras_antes := _adornos_piedras
 	for i in range(n):
 		var ang: float = rng.randf() * TAU
 		var d: float = rng.randf_range(0.0, 0.5) if i > 0 else 0.0
@@ -7240,6 +7467,9 @@ func _grupo_adornos(c: Vector2i, ocupado: Dictionary) -> void:
 			d = rng.randf_range(0.35, float(ADORNOS["radio_grupo"])) if i >= int(ADORNOS["grandes"]) else rng.randf_range(0.0, 0.3) * float(i)
 		var p := Vector3(centro.x + cos(ang) * d, ALTO, centro.z + sin(ang) * d)
 		var cc: Vector2i = _celda_de(p)
+		# La dispersión de una piedra puede llevarla fuera de la casilla del grupo.
+		if not _en_mapa(cc) or _bloqueadas.has(cc) or _sin_hierba.has(cc) or _celdas_pieza.has(cc):
+			continue
 		if _letra(cc) == "v" or _letra(cc) == ",":
 			if _mata_hierba(p.x, p.z) > MATA_MAX_ADORNO:
 				continue
@@ -7284,10 +7514,8 @@ func _grupo_adornos(c: Vector2i, ocupado: Dictionary) -> void:
 		while _adornos_pos.size() > n_pos0:
 			_adornos_pos.pop_back()
 		_n_adornos -= puestos
-		if marcado:
-			_adornos_piedras -= puestos
-		else:
-			_adornos_setas = maxi(_adornos_setas - puestos, 0)      # (aprox.: en un grupo de setas puede ir alguna piedrecita)
+		_adornos_piedras = piedras_antes
+		_adornos_setas = setas_antes
 
 
 ## Casilla (Vector2i) -> Array[Vector2] (x, z) de todo lo que ya hay puesto: decorado de lotes, el registro de `_poner`, marcadores del editor, las casillas de las
@@ -7537,7 +7765,97 @@ func _al_impacto_mundo(punto: Vector3, elemento: String, _radio: float) -> void:
 				_agua_render.hielo_desde(punto)
 
 
+const CAPACIDAD_EVAPORAR := 0.62
+const SECADO_POR_SEGUNDO := 0.34
+var _calor_pendiente: Dictionary = {}
+
+
+func humedad_hierba(c: Vector2i) -> float:
+	if float(_mojada.get(c, 0.0)) <= _reloj_hierba:
+		return 0.0
+	return _hierba.humedad_actual(c) if is_instance_valid(_hierba) else 1.0
+
+
+func hierba_empapada(p: Vector3) -> bool:
+	return humedad_hierba(_celda_de(p)) >= CAPACIDAD_EVAPORAR
+
+
+func _calentar_hierba(c: Vector2i, punto: Vector3, grado: float) -> void:
+	if _calor_pendiente.has(c) or not is_instance_valid(_hierba) or _hierba.con_escarcha(c):
+		return
+	var pie := punto + Vector3.UP * 0.15
+	var prende := grado < CAPACIDAD_EVAPORAR
+	_calor_pendiente[c] = {"grado": grado, "t": 0.0, "pie": pie, "prende": prende}
+	if CalidadPresentacion.permite("vapor"):
+		var nube := ARTE_ENTORNO.vapor_emisor(_fx, pie, 0.38 + grado * 0.65, false, 0.22 + grado * 0.11)
+		nube.speed_scale = 1.5
+	if prende:
+		FrenteFuego.brasas(_fx, pie)
+	else:
+		VfxPuzle3D._emisor(_fx, pie, "gota", 12, 0.52, 0.049, 1.9, {"color": Color(0.74,0.87,0.91,0.77), "gravedad": -5.8, "abanico": 67.0, "radio_emision": 0.16})
+
+
+func _evaporar_hierba(dt: float) -> void:
+	for c: Vector2i in _calor_pendiente.keys():
+		var d: Dictionary = _calor_pendiente[c]
+		if not is_instance_valid(_hierba) or not _es_hierba(c) or _hierba.con_escarcha(c):
+			_calor_pendiente.erase(c)
+			continue
+		var previo: float = d.t
+		var t := previo + dt
+		d.t = t
+		if d.prende:
+			for pulso: float in [0.4, 0.83, 1.2]:
+				if previo < pulso and t >= pulso:
+					FrenteFuego.brasas(_fx, d.pie)
+		elif previo < 0.33 and t >= 0.33 and CalidadPresentacion.permite("vapor"):
+			var nube := ARTE_ENTORNO.vapor_emisor(_fx, d.pie + Vector3(0.16,0.02,-0.1), 0.7, false, 0.31)
+			nube.speed_scale = 1.34
+		var evaporada := minf(t * SECADO_POR_SEGUNDO, CAPACIDAD_EVAPORAR)
+		_hierba.limitar_humedad(c, maxf(0.0, float(d.grado) - evaporada))
+		if evaporada < minf(float(d.grado), CAPACIDAD_EVAPORAR):
+			continue
+		_calor_pendiente.erase(c)
+		if d.prende:
+			_mojada.erase(c)
+			Terreno3D.estados.poner(c, EstadosSuelo3D.MOJADA, false)
+			if prever_hierba("fuego", c) == "prende":
+				_poner_fase(c, Fase.PRENDIENDO)
+				if is_instance_valid(_frente_fuego):
+					_frente_fuego.inicio_bola(c)
+
+
+
 ## Hierba (§1.2, §4.2). Sin entrada en _hf = FINA.
+## El proyectil ya ha aplicado su materia. El agua simulada no marca la hierba por sí sola.
+func contacto_arbusto(punto: Vector3, celdas: Array) -> Dictionary:
+	if _precalentando or celdas.is_empty():
+		return {}
+	return ArbustoAgua.contacto(self, punto, celdas)
+
+
+func impacto_arbusto_agua(punto: Vector3, blanco: Dictionary = {}) -> void:
+	if not _precalentando:
+		ArbustoAgua.impacto(self, punto, blanco)
+
+
+func impacto_bola_hierba(h: Hechizo, punto: Vector3) -> void:
+	var c := _celda_de(punto)
+	if _precalentando or not _en_mapa(c) or not _es_hierba(c):
+		return
+	if h.elemento == "agua":
+		_al_impactar("agua", punto)
+	elif h.elemento == "fuego" and h.glifos == {"flecha": 1} and h.semiejes.is_equal_approx(Vector3.ONE * Sigils.RADIO_BASE_V2):
+		var grado := humedad_hierba(c)
+		if grado > 0.0:
+			_calentar_hierba(c, punto, grado)
+			return
+		# El plasma ya ha prendido la casilla. No reiniciar un fuego anterior.
+		var d: Dictionary = _hf.get(c, {})
+		if d.get("fase") == Fase.PRENDIENDO and d["t"] == 0.0 and is_instance_valid(d.get("fx")):
+			_frente_fuego.inicio_bola(c)
+
+
 func _impacto_en_hierba(elemento: String, c: Vector2i) -> void:
 	match prever_hierba(elemento, c):
 		"prende":
@@ -7593,15 +7911,19 @@ func _puede_prender(c: Vector2i) -> bool:
 	return float(_mojada.get(c, 0.0)) <= _reloj_hierba
 
 
-func _quitar_fx(c: Vector2i) -> void:
+func _quitar_fx(c: Vector2i, vapor_agua: float = 0.0) -> void:
 	if _hf.has(c):
 		var fx: Variant = (_hf[c] as Dictionary).get("fx")
 		if fx != null and is_instance_valid(fx):
-			_fx.apagar(fx as Node3D)
+			if vapor_agua > 0.0:
+				_fx.apagar_hierba_con_agua(fx as Node3D, vapor_agua)
+			else:
+				_fx.apagar(fx as Node3D)
 		(_hf[c] as Dictionary)["fx"] = null
 
 
 func _poner_fase(c: Vector2i, fase: int) -> void:
+	_calor_pendiente.erase(c)
 	var viejo: Dictionary = _hf.get(c, {})
 	# Tope: una GPU integrada no aguanta medio mapa en llamas (el 6/10 se congeló). Más allá de MAX_ARDIENDO casillas encendidas a la
 	# vez no se propaga más; más allá de MAX_FX_HIERBA siguen ardiendo (quemado en el suelo) pero sin partículas.
@@ -7617,8 +7939,14 @@ func _poner_fase(c: Vector2i, fase: int) -> void:
 	_quitar_fx(c)
 	var d: Dictionary = {"fase": fase, "t": 0.0, "v": 0.0, "frente": float(viejo.get("frente", 0.0)),
 		"contagia": bool(viejo.get("contagia", true)), "fx": null}
+	if fase == Fase.ARDIENDO and viejo.get("fase") == Fase.PRENDIENDO:
+		d["edad_fuego"] = float(viejo.get("edad_fuego", 0.0))
 	if con_fx < MAX_FX_HIERBA:
-		d["fx"] = _fx.llamas(_centro_celda(c, ALTO), 0.5 if fase == Fase.PRENDIENDO else 1.0, S * 0.32)
+		d["fx"] = _fx.llamas_hierba(_centro_celda(c, ALTO), 0.5 if fase == Fase.PRENDIENDO else 1.0, S * 0.32)
+		if not is_instance_valid(_frente_fuego):
+			_frente_fuego = FrenteFuego.new()
+			_fx.add_child(_frente_fuego)
+		_frente_fuego.encender(c, d["fx"])
 	_hf[c] = d
 	if _hierba != null:
 		_hierba.set_crecida(c, 0.0)       # deja de ser alta: se achicharra
@@ -7634,6 +7962,7 @@ func _apagar_area(c: Vector2i, punto: Vector3, con_hielo: bool = false) -> void:
 			var q := Vector2i(x, y)
 			if not _en_mapa(q) or not _es_hierba(q):
 				continue
+			_calor_pendiente.erase(q)
 			_mojada[q] = hasta
 			if _hierba != null:
 				var k: float = 1.0 - 0.6 * float(maxi(absi(x - c.x), absi(y - c.y))) / float(maxi(RADIO_APAGAR, 1))
@@ -7644,7 +7973,10 @@ func _apagar_area(c: Vector2i, punto: Vector3, con_hielo: bool = false) -> void:
 			if _hf.has(q):
 				var f: int = int((_hf[q] as Dictionary)["fase"])
 				if f == Fase.PRENDIENDO or f == Fase.ARDIENDO or f == Fase.CENIZAS:
-					_apagar(q)
+					var vapor := 0.0
+					if not con_hielo and f != Fase.CENIZAS:
+						vapor = 0.95 if f == Fase.ARDIENDO else 0.56
+					_apagar(q, vapor)
 	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE):
 		var o: Reactivo3D = n as Reactivo3D
 		if o == null or o.estado != Reactivo3D.EstadoObj.ARDIENDO:
@@ -7655,8 +7987,10 @@ func _apagar_area(c: Vector2i, punto: Vector3, con_hielo: bool = false) -> void:
 			o._apagar()
 
 
-func _apagar(c: Vector2i) -> void:
-	_quitar_fx(c)
+func _apagar(c: Vector2i, vapor_agua: float = 0.0) -> void:
+	if vapor_agua > 0.0 and is_instance_valid(_frente_fuego):
+		_frente_fuego.enfriar(c)
+	_quitar_fx(c, vapor_agua)
 	_hf.erase(c)
 	_poner_quemado(c, 1.0 if _rastrojo != null and _rastrojo.hay(c) else 0.0)       # una casilla segada no vuelve a crecer
 	if _hierba != null:
@@ -7706,7 +8040,9 @@ func _avanzar_estado(dt: float) -> void:
 		# Contagio por frente: un círculo que crece desde la casilla; prende la primera hierba que toque y se acaba.
 		# 6.9a: el fuego salta solo a las 4 vecinas (sin diagonales) y espera T_SALTO s tras prender antes de contagiar.
 		# R1: antes de contagiar se pregunta al material (`propaga_fuego`): la hierba propaga; la madera arde sola y no pasa el fuego a la vecina.
-		if bool(d["contagia"]) and float(d["t"]) >= T_SALTO and Terreno3D.estados.propaga_fuego(c):
+		# El reloj de contagio sigue corriendo al pasar de PRENDIENDO a ARDIENDO.
+		d["edad_fuego"] = float(d.get("edad_fuego", 0.0)) + dt
+		if bool(d["contagia"]) and float(d["edad_fuego"]) >= T_SALTO and Terreno3D.estados.propaga_fuego(c):
 			d["frente"] = maxf(float(d["frente"]) + dt * FRENTE_VEL, 1.0)   # las vecinas están a 1: alcanzable ya
 			var fr: float = float(d["frente"])
 			if fr > FRENTE_MAX:
@@ -7757,6 +8093,8 @@ func _avanzar_estado(dt: float) -> void:
 		var fq2: int = int((_hf[q] as Dictionary)["fase"]) if _hf.has(q) else 0
 		if fq2 == 0 or fq2 == Fase.CRECIDA:
 			_poner_fase(q, Fase.PRENDIENDO)
+			if is_instance_valid(_frente_fuego):
+				_frente_fuego.inicio_bola(q)
 	# Lo pisado se levanta solo (baja en T_PISADO s). Mojado y helado no caducan (§4.4.5).
 	var libres: Array[Vector2i] = []
 	for c in _pisadas:
@@ -8312,6 +8650,8 @@ func _adelanto_muerto_paso() -> Vector3:
 
 func _process(delta: float) -> void:
 	_reloj_hierba += delta
+	if not _calor_pendiente.is_empty():
+		_evaporar_hierba(delta)
 	_dt_camara = delta
 	_cartografiar_ruinas(delta)      # 3/12: el mapa de las ruinas se dibuja andando
 	_actualizar_pozos(delta)
@@ -8348,6 +8688,10 @@ func _process(delta: float) -> void:
 		var t0: int = Time.get_ticks_usec()
 		_avanzar_estado(delta)
 		_ms_estado = lerpf(_ms_estado, float(Time.get_ticks_usec() - t0) / 1000.0, 0.1)
+	if is_instance_valid(_frente_fuego) and (not _frente_fuego.origenes.is_empty() or not _frente_fuego.uniones.is_empty() or not _frente_fuego.pendientes.is_empty()):
+		_frente_fuego.actualizar(delta, _hf)
+	if is_instance_valid(_frente_fuego) and is_instance_valid(_hierba):
+		_frente_fuego.actualizar_hierba(_hierba)
 	if _pisado_sucio:
 		_tex_pisado.update(_img_pisado)      # update() reutiliza la textura en GPU; create_from_image la recrearía
 		_pisado_sucio = false
@@ -8365,6 +8709,9 @@ func _process(delta: float) -> void:
 		# el bosque no cambie de aspecto delante del jugador. Tope de 20 s por si no terminara.
 		var acabado_hecho: bool = _acabado_bosque == null or _acabado_bosque.hecho or _t_velo > 20.0
 		if _f_velo > 10 and (_t_velo >= PRECALENTAR or _ya_precalentado) and acabado_hecho:
+			# 20/12: la tabla de formas de las paredes `#` de los hechizos (el primer choque con un muro tardaba 3,7 a 5,9 s en el Bosque 01) se hace AHORA, con el
+			# nivel ya montado entero (como cuando se hacía en el primer choque) y todavía tapado por el velo.
+			FormasHechizo.precalentar()
 			_velo.queue_free()
 			_velo = null
 			_fx.limpiar_restos()      # 7/12: sin esto los cristales de hielo del precalentado se veían en el punto de aparición

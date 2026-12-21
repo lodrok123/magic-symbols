@@ -10,18 +10,32 @@ const POS: Vector2 = Vector2(14.0, 110.0)     ## bajo vida y frascos+tinta (HudE
 var _m: Misiones = null
 
 
+var _breve := false
+var _modo := -1
+var _tamano := -1
+var destino := POS
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = POS
 	add_theme_font_size_override("font_size", 13)
 	add_theme_color_override("font_color", Color(0.98, 0.95, 0.85, 0.92))
 	add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	add_theme_constant_override("outline_size", 5)
+	add_theme_constant_override("outline_size", 0)
+	add_theme_font_override("font",TemaInterfaz.fuente())
+	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var placa := BolsaUI._caja(Color("162e29e6"),Color("958869"),1,12)
+	BolsaUI._margenes(placa,49,10,12,10)
+	add_theme_stylebox_override("normal",placa)
+	draw.connect(func(): BolsaUI.ArteMorral.dibujar(self,"hoja_grimorio",Vector2(25,size.y/2),34))
+	get_viewport().size_changed.connect(_colocar)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_enganchar()
 
 
 func _process(_delta: float) -> void:
+	if _modo!=MenuPausa.hud[1] or _tamano!=MenuPausa.hud[5] or _breve!=_es_breve():
+		_pintar()
 	if _m != Misiones.i():
 		_enganchar()
 
@@ -76,14 +90,14 @@ func _animar_entrada() -> void:
 	if _tw != null and _tw.is_valid():
 		_tw.kill()
 	_tw = null
-	position = POS
+	position = destino
 	modulate = Color.WHITE
 	if not Sensacion3D.ACTIVA or not is_inside_tree():
 		return
-	position = POS + Vector2(-DESPLAZA_PX, 0.0)
+	position = destino + Vector2(-DESPLAZA_PX, 0.0)
 	modulate = Color(COLOR_DESTELLO.r, COLOR_DESTELLO.g, COLOR_DESTELLO.b, 0.0)
 	_tw = create_tween().set_ignore_time_scale(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
-	_tw.tween_property(self, "position", POS, T_ENTRA_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tw.tween_property(self, "position", destino, T_ENTRA_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tw.tween_property(self, "modulate", Color.WHITE, T_DESTELLO_S).set_ease(Tween.EASE_OUT)    # el destello: nace brillante y translúcido, acaba en su color
 
 
@@ -97,5 +111,23 @@ func _on_seguida(_id: String) -> void:
 
 func _pintar() -> void:
 	var t: String = _m.linea_hud() if _m != null else ""
-	text = ("◆ " + t) if t != "" else ""
-	visible = t != ""
+	_breve = _es_breve()
+	text = t.get_slice(" · ",1) if _breve and t.contains(" · ") else t.replace(" · ","\n")
+	visible = t!="" and MenuPausa.hud[1]!=2
+	_modo = MenuPausa.hud[1]
+	_tamano = MenuPausa.hud[5]
+	add_theme_font_size_override("font_size",18 if _tamano else 15)
+	_colocar()
+
+
+func _es_breve() -> bool:
+	var hud := get_tree().get_first_node_in_group("hud_eow") as HudEoW
+	return MenuPausa.hud[1]==0 and hud!=null and hud.en_combate()
+
+
+func _colocar() -> void:
+	var vista := get_viewport_rect().size
+	size = Vector2(minf(344,vista.x*0.34),0)
+	destino = Vector2(vista.x-size.x-18,16)
+	if _tw == null or not _tw.is_running():
+		position = destino

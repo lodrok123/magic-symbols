@@ -354,7 +354,7 @@
 				"tesoro": false,
 				"kit": "proto_bosques",
 				"sala_jefe": "jefe_elemental",
-				"salida_a": "BosqueProto01:desde_proto02=desde_proto01,MonteSumicio:desde_fraga=desde_proto02",
+				"salida_a": "Bosque01Prototipo01:llegada_b2=desde_proto01,MonteSumicio:desde_fraga=desde_proto02",
 				"lados_salida": "o,n",
 				"semilla": 3
 			},

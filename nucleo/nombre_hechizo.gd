@@ -11,7 +11,7 @@ extends RefCounted
 ## Si la jugadora pone el suyo (`Grimorio.renombrar_pagina`), manda el suyo; vacío vuelve al automático.
 
 const LARGO_MAX: int = 18                         ## caracteres que admite un nombre propio
-const ALCANCE_UNA_FLECHA: float = 2.0             ## `distancia_max` con un solo ᛇ: a partir de ahí es «largo»
+const ALCANCE_UNA_FLECHA: float = 4.0            ## `distancia_max` con un solo ᛇ: a partir de ahí es «largo»
 
 ## forma -> [texto, género («m»/«f»), plural]
 const FORMAS: Dictionary = {

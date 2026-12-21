@@ -76,6 +76,10 @@ static func temporal(padre: Node3D, elemento: String, posicion: Vector3, vida: f
 	timer.start()
 
 func _actualizar(con_final: bool = false) -> void:
+	# Al cerrar, la voz puede salir de la raíz antes de que los dueños
+	# emitan tree_exiting. Ya no hay posición global ni audio que actualizar.
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
 	var centro := Vector3.ZERO
 	for i in range(_duenos.size() - 1, -1, -1):
 		var reg: Dictionary = _duenos[i]

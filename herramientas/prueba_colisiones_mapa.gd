@@ -27,6 +27,7 @@ extends "res://herramientas/escenario_base.gd"
 ##
 ## Qué NO mira: agua, vacío y escalones de terreno (se ven; los decide `Terreno3D.pisable`), ni hechizos/flechas/goblins (van por casillas).
 
+const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const MAPAS: PackedStringArray = ["PruebaBosque01", "PruebaBosque02", "PruebaCueva", "PruebaCuevaAgua", "PruebaCuevaResonante", "PruebaGrutaBatida",
 	"PruebaPantano", "PruebaPatioChaman", "PruebaSalaChaman", "PruebaSalaEmpuje", "PruebaSalaGolem", "PruebaSalaLimo"]
 
@@ -58,20 +59,25 @@ func _escenario() -> void:
 		lista = MAPAS
 	for nombre in lista:
 		var ruta: String = "res://escenas/%s.tscn" % String(nombre).trim_suffix(".tscn")
+		var usar_escena: bool = true
+		if not ResourceLoader.exists(ruta) and Niveles.existe(String(nombre)):
+			# 20/12: los niveles del generador y de la ruta (Bosque01Prototipo01, Cueva_Terrafina…): su escena de nivel; el horneado si lo hay, si no las letras.
+			ruta = Exportador.ruta_escena(String(nombre))
+			usar_escena = HorneadorNivel.existe_nivel(String(nombre))
 		if not ResourceLoader.exists(ruta):
 			_ok("existe %s" % ruta, false)
 			continue
-		await _mapa(ruta)
+		await _mapa(ruta, usar_escena)
 
 
-func _mapa(ruta: String) -> void:
+func _mapa(ruta: String, usar_escena: bool = true) -> void:
 	print("")
 	print("##### %s" % ruta.get_file())
 	_vis.clear()
 	_macizo.clear()
 	_inst.clear()
 	_cache.clear()
-	await cargar(ruta, true)
+	await cargar(ruta, usar_escena)
 	if maqueta == null or jugador == null:
 		return
 	var n_esp: int = 0

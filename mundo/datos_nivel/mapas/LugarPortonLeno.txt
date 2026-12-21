@@ -42,3 +42,5 @@
 ; pieza flor_a decorado 9 8 modelo=lost_violetflowercluster escala=4
 ; pieza flor_b decorado 3 6 modelo=lost_violetflowercluster dx=0.3 escala=4
 ; pieza porton puerta 7 3 modelo=llave llave=global.biosbardo.nota abierto=lugarportonleno.lugar.porton
+; pieza guardia_a pnj 6 4 quien=guardia nombre=Guardia mira=s dice=Alto._Nadie_sube_a_Monte_Sumicio_sin_las_notas_del_biosbardo._/_¿Que_qué_es_un_biosbardo?_Un_pájaro_muy_listo:_escribe_dónde_canta_y_lo_guarda_en_su_nido,_en_el_árbol_del_apostadero._/_Tráenos_esas_notas_y_te_abrimos. si=global.biosbardo.nota luego=¿Las_traes?_¡Pues_sí_que_existía_el_biosbardo!_Pasa,_el_portón_es_tuyo.
+; pieza guardia_b pnj 8 4 quien=guardia nombre=Guardia mira=s dice=No_le_hagas_mucho_caso..._aunque_sin_las_notas_no_se_abre._/_El_nido_está_en_el_árbol_del_fondo_del_apostadero,_detrás_del_saco. si=global.biosbardo.nota luego=Mira_tú._Nunca_nadie_había_vuelto_con_las_notas.

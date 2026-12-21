@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/PruebaBosque01Prototipo01.tscn" id="1"]
+[ext_resource type="Script" path="res://laboratorios/santuario_abc.gd" id="2"]
+
+[node name="Bosque01" instance=ExtResource("1")]
+modo_inicial = 2
+
+[node name="Entorno" type="Node" parent="."]
+script = ExtResource("2")
+desde_terrafina = true
+ruta_principal = true
+

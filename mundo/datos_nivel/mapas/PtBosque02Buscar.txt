@@ -1,0 +1,63 @@
+###############################
+###############################
+###########.........###########
+###########.#######.###########
+###########.#.T...#.###########
+###########.#.....#.###########
+###########.##.####.#RRRRRRRR##
+###########.#.....#.gRRRRRRRR##
+###########.#.....#.#RRRRRRRR##
+###########.#.....#.#RRRRRRRR##
+###########.........#RRRRRRRR##
+###########.........#RRRRRRRR##
+############g########RRRRRRRR##
+##.............######RRRRRRRR##
+##.###########.######RRRRRRRR##
+##.###########.######RRRRRRRR##
+##.##......T##.######RRRRRRRR##
+##.##.......##.################
+##.##.......##.################
+##.##.......##.################
+##.##.......##.################
+##.............################
+##.............################
+#############g#################
+#########...........###########
+#########...........###########
+#########...........###########
+#########...........###########
+#########.....S.....###########
+#########...........###########
+#########...........###########
+#########...........###########
+#########...........###########
+#########...........###########
+###############################
+###############################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-19. Nivel «PtBosque02Buscar», 31 × 36, algoritmo «recorrido», semilla 3.
+;  4 salas, 3 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtBosque02Buscar.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"bosque","metodo":"fractal","n_salas":3,"nombre":"PtBosque02Buscar","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Bosque 02: buscar"},{"id":"s1","plantilla":"buscar_farol_movil","tipo":"puzle"},{"id":"s2","plantilla":"b2_farol_ruina","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"tesoro","de":"s2"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,flecha,rebote,buscar","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: Bosque 02, el farol que se balancea en la ruina","titulos_claros":"","v":2}
+;
+; zona 1,1..29,34 bosque mezcla=0.8 rotulo=Revisión:_Bosque_02,_el_farol_que_se_balancea_en_la_ruina
+;
+; camara 9,24..19,33
+; camara 2,13..14,22
+; camara 11,2..19,11
+; camara 21,6..28,16
+;
+; pieza inicio entrada 14 28
+; pieza cats1_br brasero 11 16 ruta=10,16+9,16+8,16+7,16+6,16+5,16 vel=2.5
+; puzle cats1_marca cuando=cats1_br.encendido hace=flag.poner(ptbosque02buscar.cats1.hecho)
+; pieza cats1_cofre cofre 6 20 aparece_si=flag.ptbosque02buscar.cats1.hecho abierto=ptbosque02buscar.cats1.cofre da=oro:40+pocion:1
+; pieza cats2_mv0 decorado 14 6 modelo=ss_wall_windows_01 bajo=si
+; pieza cats2_br brasero 14 4 ruta=15,4 vel=2.5
+; puzle cats2_marca cuando=cats2_br.encendido hace=flag.poner(ptbosque02buscar.cats2.hecho)
+; pieza cats2_cofre cofre 17 9 modelo=epico aparece_si=flag.ptbosque02buscar.cats2.hecho abierto=ptbosque02buscar.cats2.cofre da=fragmento_tintero:1
+; muros_ruina 12 3 18 6
+; pieza tesoro cofre 24 11 abierto=ptbosque02buscar.tesoro.cofre da=oro:60+pocion:1
+; zona 2,13..14,22 bosque mezcla=0.5 nombre=pt_buscar_farol_movil rotulo=1._El_farol_que_no_para
+; zona 11,2..19,11 bosque mezcla=0.5 nombre=pt_b2_farol_ruina rotulo=2._El_farol_detrás_de_la_ventana

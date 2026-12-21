@@ -17928,3 +17928,310 @@ Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado
 - 17/12/2026 · Pablo: «para evitar este problema, diseña una prueba al hornear el nivel de que el camino sea transitable de principio al final». Hecho: herramientas/prueba_camino_transitable.gd carga la escena y anda el suelo por una rejilla fina (0,25 u) con la misma pregunta que mueve a la jugadora (Jugador3D._puede_estar), dando por resueltos solo los puzles que cierran pasos (setos, puertas, puentes, muros rompibles, bloques…; el decorado, braseros y cofres siguen como en el juego). Falla si no se llega a una salida, cofre o claro que el generador da por alcanzable, y dice dónde se corta. Lotes.exportar_lote la lanza en cada nivel que escribe (opción sin_camino para saltarla) y el botón Exportar del generador también; unos 50 s por nivel. Con las colisiones de antes falla en la laxe del prototipo; con las de ahora pasan Bosque01Prototipo01, BosqueProto01 y CuevaTerrafinaPrototipo01.
 
 - 17/12/2026 · Playtest 3 del prototipo del Bosque 01: el nivel entero en 5:51 sin atascos. Decisión de Pablo: «vamos a ponerlo en editable para el ajuste fino». Hecho: horneado en mundo/datos_nivel/Nivel_Bosque01Prototipo01.tscn (suelo, árboles del borde, decorado, marcadores); el juego abre ese. Pablo lo ajusta en el editor (tools/editar_bosque01_prototipo.cmd); los puzles, las zonas y la cámara siguen en mapas/Bosque01Prototipo01.txt. El lote ya no lo regenera (el exportador se niega con un horneado). Tres fallos que solo salían al hornear: (1) HorneadorNivel.ruta_pieza no buscaba las piezas `pn_*` en arte/pure_nature/piezas (2300 árboles y rocas sin colocar); (2) en un nivel horneado, una pieza que bloquea sin `cuerpo` (los árboles de Pure Nature) solo daba aviso y se atravesaba: ahora bloquea su casilla, como con las letras; las piezas `ss_`/`lost_` se montan con `_instanciar_escena_pack`, igual que con las letras; (3) Terreno3D.activar_fuente_nodos creaba una fuente nueva sin los nodos apuntados con su forma (peñas y fitas de los lugares), y esas casillas volvían a ser muro invisible entero: ahora la fuente nueva los hereda (`heredar_formas`). prueba_camino_transitable prueba el horneado si existe (y `--todas` lista todas las casillas sueltas); prueba_niveles_bosque acepta `-- --horneado`. Camino a pie idéntico al de las letras (884 casillas, las mismas 28 sueltas).
+
+
+- 18/12/2026 · MS-76, proceso de la demo jugable (Pablo, chat: «vamos a definir el proceso para preparar una demo jugable cuando llegue el momento»). docs/PROCESO_DEMO.md y tools/preparar_demo.cmd (herramientas/preparar_demo.py): comprobaciones previas (plantillas 4.7.2, preset, packs fuera de git, créditos y licencias sin documentar, commit, disco), exportación release, prueba de humo de cada nivel de la ruta en la build, LEEME/CREDITOS y zip. export_presets.cfg pasa a git (sin claves); fuera arte/comparativa_bosque y arte/conceptos. En la build (característica demo) no responde ninguna tecla de prueba. Medido con --export-pack: .pck de 4,98 GB, unos 25 min. Sin build completa: faltan las plantillas de exportación en esta máquina. Commit 1101a1dc1.
+
+
+## 18/12/2026 · Bosque 02: sin canouros, jabalíes para el muro · decisión de Pablo (chat, sobre la propuesta docs/CONCEPTO_BOSQUE02_2026-12-18.md)
+Pablo: «no pongas canouros vamos a reservarlo para el jefe. Pon jabalies que potencian el uso de muro». En el Bosque 02 no sale ningún canouro: es enemigo exclusivo de la Cueva del Canouro. El enemigo nuevo del bosque es el jabalí (Verraco3D), que embiste en recta y se aturde contra lo sólido; se combate poniéndole un muro delante. Falta comprobar si el muro de fuego lo para hoy (se para contra una SolidezV2 de la jugadora). El resto de la propuesta sigue pendiente de su revisión.
+
+- 18/12/2026 · Jabalí con barda de madera (Pablo, chat: «usa la versión con madera para el jabali»). Verraco3D.BARDA_POR_DEFECTO pasa de «piedra» a «madera» (débil al fuego, el único sello de la demo). En el reparto de enemigos del bosque del generador (ENEMIGOS_POR_BIOMA["bosque"]), el jabalí de piedra pasa a ser de madera, en la misma fila para no mover el reparto. La de piedra sigue con `barda=piedra` (plantillas jabali_barda_piedra y verraco_entre_columnas, PtCombate2 y los biomas cueva y pantano). Pruebas: prueba_generador_verraco 0 fallos; escenario_verraco y prueba_generador_regresion dan 1 fallo cada una (D1 del goblin empujado y PtCombate2), que ya daban sin este cambio. Sin commit. Antes, el mismo día, prueba_jabali_muro_fuego.gd: el muro de fuego no lo para ni lo prende (0 SolidezV2, quemado 0 s aun con barda de madera); queda pendiente de la decisión de Pablo.
+
+- 18/12/2026 · Siguiente paso de la demo (Pablo, chat, sobre el playtest de toda la ruta, MS-78): «Todavía no, tenemos cueva Terra Fina y bosque 01. Ahora habría que diseñar bosque 02 y bosque 03 (con la cabaña del guardabosques integrada).» El playtest del recorrido completo espera; la cabaña del guardabosques deja de ser un lugar aparte y va dentro del Bosque 03. Tarjeta «Diseñar Bosque 02 y Bosque 03».
+
+- 18/12/2026 · Quick wins, grupo 2 (Pablo: «Haz el grupo 2»), commit 3a34df11c: caer a una sima quita 10 de vida (MS-361); los arqueros solo tensan si salen en pantalla; tierra con suelo cubre la lava con roca, y rio_lava se resuelve también así (MS-480); brasa_y_agua con limo de fuego sin coraza (MS-479); PatioChaman con flags del nivel; capacidad del primer libro ya no provisional. Medición de tirones (herramientas/medir_tirones.gd): el tirón que más se repite es entrar a apuntar, de 70 a 140 ms cada vez (aro de carga, libro y FuegoToy de la mano). Los materiales de la cueva (4.318) y la falta de visibility_range no dan tirones.
+
+
+## 18/12/2026 · Haz y flecha: la flecha golpea y el haz calienta · decisión de Pablo (chat, tarjeta «Formas de hechizo: un uso claro para cada una»)
+Pablo: «Quiero distinguir las formas para que claramente todas tienen un uso»; «mi duda principal es haz y flecha, las dos pegan horizontalmente». Ante la propuesta (docs/PROPUESTA_USOS_FORMAS_2026-12-18.md, sección «Haz o flecha»): «Vale, la regla».
+- **Regla:** la FLECHA GOLPEA (impacto único que empuja, lejos, toca lo primero que encuentra, se tuerce con rebote y buscar, te deja moverte) y el HAZ CALIENTA (contacto continuo que acumula efecto, cerca, toca todo lo de la línea, recto, te deja quieta mientras lo sostienes).
+- **Piezas por material:** metal o piedra = golpe → flecha (campana, gong, diana, palanca, mazo); cera, hielo o resina = calor seguido → haz (sello que solo cede tras unos segundos de calor).
+- Hoy las dos llegan a 6 casillas (el haz sostenido, a 10). Acortar el haz (2 a 4) y alargar la flecha es la forma de aplicar la regla, pero cambia los números del 18/10 y del 10/12: se mide antes qué puzles aceptados dependen del haz largo. Las piezas nuevas de golpe y de calor pasan por el laboratorio de conceptos.
+- El resto de la propuesta (un verbo por forma para toque, muro, muro que avanza, suelo, pulso y piedra; flecha que se para en lo primero) sigue sin decidir.
+
+## 18/12/2026 · Haz sostenido: deja de alargarse y calienta · decisión de Pablo (chat, pregunta «Haz sostenido: ¿deja de alargarse y pasa a calentar?»)
+Pablo: «Sí, que caliente» (opción A). Aplica la regla «la flecha golpea, el haz calienta» del mismo día.
+- El haz se queda en **2 a 4 casillas** (una ᛁ = 2, dos o más = 4). Mantenerlo pulsado **ya no lo alarga**: lo mantiene encendido, sigue cobrando tinta y su efecto se acumula (calor).
+- Medido antes (soluciones de las plantillas y mapas de los prototipos): todos los puzles de haz de la ruta caben en 2 a 4 (vena recta 2, sala central 2, vereda de las zarzas 2, antorchas del tronco 4). Solo «La fila que se apaga» (haz_fila_braseros, 8 antorchas) dependía del haz que crecía hasta 10: se rehace (4 antorchas que se apagan antes, o antorchas de cera que piden calor seguido), pasando antes por el laboratorio de conceptos.
+- Las piezas que acumulan calor (sello de cera, hielo grueso, tapón de resina) son nuevas y también pasan por el laboratorio.
+
+- 18/12/2026 · Dos variantes del jabalí con nombre propio (Pablo, chat: «crea dos variantes del verraco una con madera y otra con piedra. Así distingues versiones»). En las plantillas se escriben `jabali_madera` y `jabali_piedra` (alias de `verraco` con la barda fija, Puzle3D.ALIAS_TIPO y VARIANTE_CLAVES); ponerles otra `barda` da aviso. Están en el espejo de piezas del generador. `verraco` a secas sigue valiendo (madera por defecto). Sin commit.
+
+## 18/12/2026 · Buscar imanta, y más glifos imantan más · decisión de Pablo (chat, sobre el puzle de buscar del Bosque 02)
+Pablo: «Buscar debe imantar, más glifos deberían mejorar la imantación de la búsqueda. Tenlo en cuenta».
+- Buscar no se debilita para que salga un puzle: se descarta cambiarlo (opción D de la pregunta del puzle de buscar del Bosque 02).
+- Hoy ya es así: cada ᚨ suma al giro (540°/s por glifo, HechizoVivo.GIRO_BASE × busca) y abre el cono (±60°, ±90° y ±120° con 1, 2 y 3 glifos, BUSCA_COS_POR_NIVEL). El alcance al que ve un blanco (BUSCA_ALCANCE_CAS, 6 casillas) no crece con más glifos.
+- Los puzles de buscar se diseñan con esta regla: más ᚨ tiene que ayudar, nunca estorbar.
+
+
+### 18/12/2026 — Decisión de Pablo: el haz no suma distancia y la flecha llega a 4
+
+Pablo (chat, tras la tanda haz_y_flecha): «haz no debería sumar distancia, por otro lado sí haz que flecha llegue a distancia 4». Respuestas a la duda:
+- **Haz**: mide siempre 4 casillas. Más ᛁ no lo alargan: dan más calor (×1 con una ᛁ, ×2 con dos, ×3 con tres) cuando se sostiene. `Hechizo.HAZ_ALCANCE_BASE` 4, `HAZ_ALCANCE_POR_GLIFO` 0, `HAZ_CALOR_POR_GLIFO` 1.
+- **Flecha**: una flecha = 4 casillas, +1 por cada flecha más, tope 8 (`Sigils.GLIFOS["flecha"]` desde 3, tope 8; `Hechizo.TOPE_VUELO_FLECHA` 8). Es la propuesta de la lámina 7.
+- Pendiente: repasar los puzles de rebote del Bosque 01 y buscar_farol_movil con la flecha larga.
+
+
+### 18/12/2026 — Decisión de Pablo: qué hace el haz con cada elemento
+
+Pablo (chat): «Para el haz: con fuego, acumulación de calor; con agua, llenar de agua un sitio; con tierra, púas como ahora; viento: ráfaga (por definir). Hay que definir los puzzles en base a eso. También permite el lanzamiento sostenido para esta forma.»
+- **Fuego**: el haz sostenido acumula calor (`calentar(segundos, elemento)`, ya hecho).
+- **Agua**: el haz sostenido echa agua y LLENA un sitio (cubo, foso, tinaja…). Hoy el haz de agua solo moja el suelo: falta que vierta.
+- **Tierra**: púas como ahora (recorren el suelo, golpean y empujan todo lo de la línea).
+- **Viento**: ráfaga, por definir.
+- El haz se puede sostener con todos los elementos: sostener = más de lo mismo.
+- Los puzles se definen con esa regla: tanda `docs/conceptos/haz_por_elemento` en el laboratorio de conceptos.
+
+## 18/12/2026 · Puzle de buscar del Bosque 02: farol en vía · decisión de Pablo (chat, pregunta «Puzle de buscar del Bosque 02» del tablero)
+Pablo eligió la opción A: «A: farol en vía».
+- El blanco es un farol que va y viene por una vía dentro de la ruina. Con flecha + rebote + buscar se enciende en cualquier momento; sin buscar hay que acertar el momento.
+- Se descartan B (antorcha quieta) y C (enemigo escondido) para este puzle.
+
+
+### 18/12/2026 — Decisión de Pablo: aceptado lo de agua y tierra de la tanda haz_por_elemento
+
+Pablo (chat): «Aceptado lo de agua y tierra, impleméntalos». Aceptadas las láminas 1-5 (cubo del contrapeso, cofre en el foso, balanza justa, dos rocas en fila, limos en fila) y la regla del haz sostenido para el agua y la tierra. Sin veredicto: el manantial helado (6), la ráfaga de viento (7).
+- Agua: el haz de agua sostenido LLENA. Gancho `llenar_chorro(segundos, elemento)` (cubo con `chorro=`, tinaja de la balanza) y vertido en la simulación del agua en las casillas más hondas de su recorrido (`Lanzador3D._llenar_con_haz`, `Hechizo.HAZ_AGUA_U3_S` = 4 u³/s).
+- Tierra: las púas ATRAVIESAN enemigos (cambia la regla del 21/11, en la que solo el fuego, el viento y el magma atravesaban), empujan a la vez todas las rocas de su línea (`BloqueEmpujable3D.empujar_fila`) y, sostenidas, vuelven a empujar en cada paso (`Lanzador3D._empujar_con_puas`, sin daño).
+- Balanza justa: `justa=`, `pesa=` y `chorro=` en la balanza; la reja la abren las señales `equilibrada` / `desequilibrada`.
+- Plantillas: hz_cubo_contrapeso, hz_foso_cofre, hz_balanza_justa, hz_rocas_en_fila, hz_limos_al_agua.
+
+## 19/12/2026 · Más ᚨ y el alcance: no es un problema · decisión de Pablo (chat, pregunta «¿Buscar debería alargar el vuelo con cada ᚨ?»)
+Pablo: «con flecha + buscar + buscar no es un problema si la solución es flecha + flecha + buscar».
+- Buscar no alarga el vuelo: cada ᚨ ocupa el hueco de una flecha. Elegir entre alcance (flechas) e imán (ᚨ) es parte del puzle.
+- La regla del 18/12 («más ᚨ imanta más») vale para el imán, no para el alcance. No se cambia el código.
+
+## 19/12/2026 · Portón de leño: guardias del portón con conversación y la nota en un nido · decisión de Pablo (chat, prototipo del Bosque 02)
+Pablo: «habría que entonces generar los guardias con la conversación. Habría que poner en un nido el papel para leerlo».
+- Dos guardias de Sumicio junto al portón piden las notas del biosbardo y dicen dónde están; con la nota leída dicen otra cosa.
+- Las notas son un papel en un nido, al pie de un árbol del apostadero, que se lee con E (ya no salen de un cofre al encender el farol).
+- Piezas nuevas de mapa `pnj` y `nota` (objetos/habla_3d.gd); en los textos «_» es un espacio y « / » pasa a otra caja.
+
+## 19/12/2026 · La subida a Monte Sumicio: el Bosque 02 y Monte Sumicio enlazados por un camino · petición de Pablo (chat)
+Pablo: «Enlaza el bosque 02 de forma natural con monte sumicio. Crea un camino hacia monte sumicio que enlace naturalmente con el otro nivel».
+- Prototipo del Bosque 02: tras el portón de leño, la senda sube unas 20 casillas al norte (lugar `b2_subida_sumicio`, mapa LugarSubidaSumicio.txt, escrito a mano) y la salida, con rótulo «Monte Sumicio», está en la boca de arriba; se pisa. Antes la salida estaba pegada al portón.
+- Generador: desde hoy un nodo `salida` de receta puede llevar `plantilla` (un lugar con `; salida_en` y `; llegada`); la sala mide lo que el lugar y lleva su título.
+- Monte Sumicio: se llega al pie del camino de tierra mirando al norte y se vuelve BAJÁNDOLO (salida `a_fraga` al sur de InicioFraga, rótulo «Bosque 02»); se quita «[E] Volver a la Fraga». Vuelve al Bosque 02 del que se vino: al prototipo (llegada_sumicio, arriba de la subida) o, si no, a BosqueProto02 de la ruta.
+- Prueba: herramientas/prueba_subida_sumicio.gd (ida y vuelta andando).
+
+
+## 19/12/2026 · Bosque 03: acceso, cabaña, papeles y final · petición de Pablo (chat)
+Pablo: «Vamos a diseñar el bosque 03. El acceso debería ser por un camino secundario desde monte sumicio. Dentro de ahí al norte estará la cabaña y habrá varios puzles para buscar unos papeles diciendo la historia del guardabosques. El final será dentro de la cabaña donde te dirán de ir a la cueva del canouro.»
+- Al Bosque 03 (el del Guardabosques) se entra por una senda secundaria de Monte Sumicio, no por la losa con rótulo de hoy (`a_guardabosques`).
+- La cabaña está al norte. Los puzles del bosque dan papeles que cuentan la historia del guardabosques (Leonardo).
+- El nivel acaba DENTRO de la cabaña, que manda a la Cueva del Canouro. Sustituye a lo de la hoja ZONAS (pelea con el Canouro fuera de la cabaña): la pelea es en la cueva.
+- Propuesta de Claude en docs/CONCEPTO_BOSQUE03_2026-12-19.md (y el plano .html), pendiente de Pablo. Duda abierta en el tablero: quién manda a Mid a la cueva dentro de la cabaña.
+
+## 19/12/2026 · Bosque 03: jabalíes de madera, limos no de fuego y puzles sin flecha · decisión de Pablo (chat)
+Pablo: «Enemigos de esta zona jabalies con madera y limos elementales (no de fuego). Crea puzzles acordes a la zona evitan que se tengan que usar flecha.»
+- Enemigos del Bosque 03: jabalíes de madera y limos elementales de agua y de tierra, ninguno de fuego. Salen los goblins asesinos de la hoja ZONAS (y el puzle «Los que no se ven» de la propuesta).
+- Los puzles del Bosque 03 no piden flecha: se resuelven con toque, haz, muro y suelo. El muíño de la ribera (agua + dos flechas) se sustituye por «El muíño seco» (agua + haz sostenido).
+- Tanda docs/conceptos/bosque03_leonardo en el laboratorio de conceptos (tools\revisar_conceptos_bosque03.cmd): puente de zarcillos con semilla, la trampa en la senda, el muíño seco, la leñera que no se apaga, el arcón de las colmenas y el jabalí y el suelo (épico), más el orden. Pendiente de veredicto.
+
+## 19/12/2026 · El agua se da después del Canouro; el Bosque 03 sin puzles de agua · decisión de Pablo (chat)
+Pablo: «Vale elimina puzzles de tematica agua. Vamos a dar agua despues del canouro.»
+- El sello de agua se gana después del Canouro. Deja de darlo Marimanta al entregar el encargo de la Fraga (Monte Sumicio). Tarjeta «Agua después del Canouro: quitarla de Sumicio y de la ruta» en Por hacer.
+- El Bosque 03 no tiene puzles de agua: salen el puente de zarcillos, el muíño seco y la leñera que no se apaga. Quedan la trampa en la senda, el arcón de las colmenas y el jabalí y el suelo (épico). El arroyo de la entrada se cruza por una pontella sin puzle. Lo que decía la hoja ZONAS del puente que se alimenta con agua queda sustituido.
+- Propuesta y tanda rehechas (docs/CONCEPTO_BOSQUE03_2026-12-19.md, docs/conceptos/bosque03_leonardo).
+- **19/12/2026 · Decisión de Pablo (chat): el arco de los tres bosques.** «Bosque 01 - uso de los glifos, Bosque 02 - combinarlos, Bosque 03 y canouro transformacion elemental del escenario y dominio del fuego en un escenario.» En el Bosque 03 cada puzle deja el escenario cambiado y el cambio persiste; entra el contrafuego (P6) en la tanda `bosque03_leonardo`. Las recompensas se cruzan con este arco (pregunta en «Decide Pablo»: qué glifo da la cabaña).
+
+- **19/12/2026 · Decisión de Pablo (chat): Carga en la cabaña, Crecer reservado.** «crecer vamos a reservarlo. Podemos meter carga.» El glifo Carga (⧖ retardo) es el legado de Leonardo en la cabaña del Bosque 03; Crecer (ᚷ) no entra en la demo por ahora. Siguen sin zona Copias y Vuelve (pregunta en «Decide Pablo»).
+
+## 19/12/2026 · Limpieza de documentación desactualizada (Claude)
+Pablo (chat): «analiza la documentación existente si hay documentación desactualizada eliminala». Borrados con `git rm` (se recuperan desde el historial de git) 29 documentos de `docs/`:
+- **Superados por la ruta del 16/12 (ya llevaban el aviso «Superado»):** `PLAN_BOSQUE_02.md`, `PUZLES_DEMO_RUTA_2026-11-20.md`, `PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md`, `PLAN_HECHIZOS_2026-11-22.md`, `NIVELES_BOSQUE_2026-11-26.md`.
+- **Versiones intermedias de pilotos de arte (vigentes: bosque V7–V9, cueva V5; se conservan cueva V3 y ruinas V1 porque tienen tarjeta activa):** `PILOTO_ARTE_V3_2026-12-05.md`, `PILOTO_ARTE_V4_2026-12-05.md`, `PILOTO_ARTE_V5_2026-12-05.md`, `PILOTO_ARTE_V6_2026-12-05.md`, `ANALISIS_PILOTO_ARTE_V3_2026-12-05.md`, `PILOTO_BOSQUE_ANTIGUO_V2_2026-12-05.md`, `PILOTO_CUEVA_V1_2026-12-06.md`, `PILOTO_CUEVA_V2_2026-12-06.md`, `PILOTO_CUEVA_V4_2026-12-07.md`.
+- **Decisiones contrarias: el juego se queda en Godot (1/11), no hay migración a 2D, la visión de arte anterior ya se retiró, la barrera salió del juego (8/12):** `MIGRACION_UNREAL_COSTE_2026-11-01.md`, `PLAN_PASTEL.md`, `RETIRADA_ARTE_ANTERIOR.md`, `GRUTA_PERMANENCIA.md`.
+- **Encargos, listas y planes de octubre ya cumplidos o superados, y el asesoramiento del 2/11:** `CAMBIOS_JUEGO_PENDIENTES.md`, `ASSETS_FALTANTES.md`, `ENCARGO_JUEGO_ESTADOS.md`, `ENCARGOS_LIMPIEZA.md`, `LIMPIEZA.md`, `LIMPIEZA_2026-10-30.md`, `PLAN_HOMOGENEIZAR_ARTE.md`, `EXPERIMENTOS_ESTILO.md`, `QA_ARTE.md`, `REVISIONES_PENDIENTES_2026-11-18.md`, `DIRECCION_2026-11-02.md`.
+- **Se conservan** aunque sean viejos: los que tienen tarjeta activa en el tablero; los que el código cita como explicación de algo que sigue vivo (`PLAN_TRES_FRENTES`, `PLAN_ACCION_TEST2`, `FASE14_PRESENTACION`); las tandas y validaciones de SFX (no está comprobado que las segundas versiones las cubran enteras); estudios, análisis de referencias y conceptos (son material de consulta, no instrucciones). Las menciones a los borrados que quedan en documentos antiguos y en comentarios de código se dejan como historia.
+- Enlaces arreglados en README.md, ARQUITECTURA.md, docs/CONTEXTO.md, GDD.md, LEEME.md, PROPIETARIOS.md, DECISIONES_VIGENTES.md y arte/meshy/PROMPTS_FALTANTES.md. CONTEXTO y README apuntan ahora a DECISIONES_VIGENTES en lugar de DIRECCION_2026-11-02.
+
+
+## 19/12/2026 · Ruinas de Gondemunde: después del Canouro, aquí se gana el agua · decisión de Pablo (chat)
+Pablo, sobre la propuesta de hub (docs/Gondemunde_inventario_escenas.md): «En la historia esto vendria despues del canouro por tanto aqui se obtendría agua. Por tanto puede haber un inventario de puzzles acorde. El objetivo es que se sientan naturales por el abandono del sitio (por ejemplo, activar un mecanismo que llene un pozo). [...] Las zonas grandes podrian ser la carcel y la torre el resto seran zonas pequeñas acotadas.»
+- Las ruinas de Gondemunde (Ruinas 01) van en la historia **después del Canouro**, y es aquí donde se gana el **sello de agua**. Concreta el «agua después del Canouro» del mismo día.
+- Los puzles de Gondemunde usan agua y salen del abandono del sitio: reparar o volver a poner en marcha lo que dejó de funcionar (llenar el pozo, hacer correr la acequia, el molino).
+- Estructura: Gondemunde es un hub; las **zonas grandes son la cárcel y la torre (da Hedra)**; el resto son zonas pequeñas y acotadas.
+- Inventario de puzles propuesto por Claude: docs/Gondemunde_inventario_puzles.md (pendiente de Pablo; antes de montar nada, cada puzle pasa por el laboratorio de conceptos).
+
+## 19/12/2026 · El Xigantón entra en la Cueva de Terra Fina de la ruta · decisión de Pablo (chat)
+Pablo: «Integra dentro de terrafina el xiganton. Con el tercer hueco igual.»
+- La sala de la salida de Cueva_Terrafina (la de la ruta) pasa a ser la **arena del Xigantón** (10 × 10, 71,3..80,12). La salida al Bosque 01 queda tras una puerta que se abre al vencerlo.
+- Su cofre legendario da lo mismo que en el prototipo: savia, **engarce_glifo (el tercer hueco)**, oro y pociones. El tercer hueco se gana, por tanto, al salir de la cueva y antes del Bosque 01.
+- El mapa está retocado a mano (la receta no tiene nodo jefe): regenerarlo pierde la arena. Entregado para jugar con tools/probar_xiganton_cueva.cmd; sustituye a MS-211.
+
+- **19/12/2026 · Decisión de Pablo (chat): la tierra es la gran recompensa de la Torre da Hedra.** «vale pero vamos a hacer que la gran recompensa de la torre da hedra sea tierra. El resto sera con agua y fuego». Con el «vale» acepta el inventario de puzles de Gondemunde (docs/Gondemunde_inventario_puzles.md) y la recomendación de la pregunta «¿dónde se gana el agua?»: el **agua se gana en la quinta celda de la cárcel**, la torre es el antiguo depósito que se sube llenándolo y se abre con las tres obras (molino, pozo, antorchas). El **sello de tierra** se gana en la cima de la torre, al final de Ruinas 01. Todos los puzles de Gondemunde antes de la cima se resuelven solo con **fuego y agua**. Concreta el «la tierra se da en las ruinas» del 17/12.
+
+
+## 19/12/2026 · Bosque 03: una trampilla en la cabaña lleva a la Cueva del Canouro; la historia de Leonardo acaba en su túnel · decisión de Pablo (chat)
+Pablo: «Dentro de la cabaña del guardabosques vamos a encontrar una trampilla que va a trasladar a la cueva del canouro. El objetivo de esta parte es recolectar la historia y en el final de la historia se revelara que ha estado excavando un tunel a la madriguera de la bestia.» Antes, sobre la torre de vigilancia nueva: «Vamos a dejar una hoja ahi busquemos hacerlo transitable.»
+- Contesta la pregunta «Bosque 03: ¿quién manda a Mid a la cueva del Canouro dentro de la cabaña?»: **nadie en persona**. Dentro de la cabaña hay una **trampilla** que lleva a la Cueva del Canouro.
+- El objetivo del Bosque 03 es **reunir la historia de Leonardo** (sus papeles). La última hoja revela que Leonardo **estaba excavando un túnel hasta la madriguera de la bestia**: la trampilla es la boca de ese túnel.
+- La **torre de vigilancia** del puesto se hace **transitable** (se sube) y arriba hay **una hoja** de la historia.
+
+
+## 19/12/2026 · Identidad de la tierra: peso y camino sobre el vacío; en el agua se hunde (cruzar agua = hielo) · decisión de Pablo (chat)
+Pablo: «Vamos a ir puliendo tierra. […] con tierra añadiría los conceptos de pesos y movimientos por el escenario (poder pasar precipicios) bloqueando la posibilidad de pasar por masas de agua para reservar esa interacción a hielo.» Ante la propuesta de Claude: «Sí, al lab».
+- Lema: **la tierra es masa: pesa, empuja y aguanta; tiende camino sobre el vacío, nunca sobre el agua.**
+- **Todo lo que crea la tierra se hunde en el agua** (losa, tramo, muro, piedra que levita), con burbujas y turbio, y el libro lo explica. No deja paso ni en agua poco honda. Sí desplaza el agua (sube el nivel). Cruzar agua queda para el hielo.
+- **Precipicios**: el tramo de tierra (tierra + suelo + flecha) solo sobre sima o foso seco. El «puente = suelo + tierra» del mapa conceptual (28/11) queda limitado al vacío.
+- **Peso**: la tierra es lo único que pesa al instante (el agua pesa llenando, el fuego no pesa).
+- Las ideas de puzle (piedra que se encaja, muro que se vuelca, rellenar la sima con púas, derribar, balanza, ascensor de contrapeso, losa que viaja, empujar a la sima) pasan por el laboratorio de conceptos: tanda `docs/conceptos/tierra_identidad`.
+
+
+## 19/12/2026 · Tanda tierra_identidad: las diez láminas aceptadas · decisión de Pablo (lab de conceptos y chat)
+Pablo marcó en el laboratorio las diez láminas de `docs/conceptos/tierra_identidad` como **aceptadas**, sin comentarios, y en el chat: «todos los usos aceptados prepara el montaje».
+- Se montan: la regla del agua (la tierra se hunde y lo explica), la piedra que se encaja, el muro que cae a la sima, las rocas a la sima con el haz, la columna que cae de puente, la balanza nivelada, el ascensor de contrapeso, **la losa que te lleva** (Claude recomendaba aparcarla: Pablo la acepta), el combate de empujar a la sima y la tierra que sube el agua (esta, cuando haya agua, tras Gondemunde).
+- La excepción de las pozas de la Coca no recibió comentario: sigue sin decidir.
+
+## 19/12/2026 · El Xigantón de la cueva usa su animación y su arena · decisión de Pablo (chat)
+Pablo: «Recuerda que para el xiganton (antiguo elemental del bosque) hay una animación y un setting, revísalo.»
+- El jefe se llama otra vez **Xigantón** (ElementalJefe.NOMBRE). «Elemental del bosque» pasa a «Ya no vale».
+- La arena de Cueva_Terrafina ya no usa la letra G (un elemental normal): usa la pieza `elemental_jefe` con `secuencia=si aparicion=sentado`, es decir, la presentación sentado y el despertar tramo a tramo de MS-207, y el combate con fases, charcas y muro de fuego.
+- El escenario es el de PtJefeElemental: arena redonda de 10, dos charcas, ocho braseros y las tres columnas de MS-206. Como se entra por el oeste, la presentación salta por cercanía (radio 16 u) y cierra la boca oeste con enredaderas.
+- La cámara de la cueva (la de los pilotos, modo B) no obedecía al guion de la presentación ni mantenía al jefe en pantalla; ahora sí, sin girar (lab_camara_perspectiva_3d.gd y pasadizo_natural.gd).
+
+
+### 19/12/2026 · Decisión: sobre el agua la tierra sale y se desvanece (veredicto de F1, MS de «Tierra F1»)
+Pablo, tras jugar la sala de la regla en PtTierra: «Haría que se generara la misma plataforma pero que se desvaneciera». Sobre el agua la tierra ya no se hunde: sale la misma losa que sobre la sima y se desvanece sin llegar a pisarse (aviso «La tierra se deshace en el agua: el agua pide hielo»). Vale para el tramo, el muro y la piedra; las rocas empujadas siguen hundiéndose y vuelven a su sitio. Montado en `magia/tierra_hundida.gd` (`_montar_losa`).
+
+## 19/12/2026 · La Cueva de Terra Fina de la ruta pasa a la cámara A · decisión de Pablo (chat)
+Pablo, tras jugar al Xigantón: «probado, cambia la cámara a la cámara A».
+- TerrafinaC (la cueva de la ruta) arranca en la **cámara A** (persecución), como el resto de lo que se juega. Antes forzaba la B (`modo_inicial = 2`).
+- Los ajustes del Pasadizo (inclinación 66°, distancia 14,5, fov 46) solo se aplican en la B. La A usa los suyos (36°, 7, 55).
+- Con la A, la presentación del Xigantón se ve en primer plano y, en el combate, la cámara encuadra al jefe y a la jugadora.
+
+
+## 20/12/2026 · La interfaz se parte en dos: el libro para anotar, y Bolsa | Equipo aparte · decisión de Pablo (chat)
+Tras ver la página de Equipo metida en el libro (las 8 mejoras de la revisión de menús): «volvería a la versión anterior. Vamos a dividir la interfaz entre la parte del libro (lo que tendría sentido ser una anotación como mapas, glifos, etc.) y lo otro como el traje». A la pregunta de dónde va la Bolsa: «fuera, con Equipo».
+- **El libro verde** se queda solo con lo que es anotación: Glifos, Misiones, Mapa, Bestiario y Diario.
+- **Bolsa y Equipo** salen del libro a una pantalla propia con dos pestañas (Bolsa | Equipo), en el estilo oscuro del concepto de Equipo de Pablo. Sustituye a la decisión del 2/12 («que para el menú sea el libro», la bolsa como cinta del libro).
+- La página de Equipo vuelve a la versión de Pablo (la oscura a pantalla completa); la versión en pergamino dentro del libro queda descartada. El brazal compacto del HUD (sin rojo, tira solo con la guardia alzada) y el HUD sin el texto «Sin consumible» se mantienen de momento.
+
+## 20/12/2026 · La demo sigue hasta las ruinas y acaba en el tránsito al pantano; respuestas a «Decide Pablo» · decisión de Pablo (chat)
+Pablo: «De momento Ruinas 02 (unas ruinas con identidad por definir) y el tránsito a pantano serían el final de la demo. Agua se daría después del Canouro y tierra después de Ruinas 01 (Gondemunde).» Y: «Para las preguntas hazme las preguntas aquí y las anotas directamente».
+- **Ruta**, confirmada en el chat: Cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Bosque 03 → Cueva del Canouro (da el agua) → Ruinas 01, Gondemunde (da la tierra) → Ruinas 02 → tránsito al pantano, **fin de la demo**. El Canouro deja de ser el final. El pantano en sí sigue fuera. La identidad de Ruinas 02 está por definir.
+- **Elementos**: fuego desde la cueva, agua tras el Canouro (en la cárcel de Gondemunde) y tierra al acabar Ruinas 01. Hay que quitar la tierra de los hechizos con los que arranca la ruta.
+- **Cofre de Marimanta**: da una **mejora de tinta** en lugar del agua (opción recomendada).
+- **Trazo de Carga (⧖)**: **Z de un trazo** (barra, diagonal, barra); se retoca el icono (opción recomendada).
+- **Copias y Vuelve**: los dos **fuera de la demo** (Copias, al Pantano_01 después).
+- **Pozas del Lago de la Coca**: «Vamos a rediseñar ese combate, de momento aparcado hasta que lleguemos». No se toca nada hasta entonces.
+- **Criba del tablero del 20/12**: las siete tarjetas que parecían hechas (MS-56, 58, 66, 370, 462, 471, 476) pasan a «Hecho».
+- Por la ruta nueva, las tarjetas de ruinas, agua y tierra que la criba de esta mañana había apartado a «Fuera de la ruta» vuelven a «Por hacer».
+
+
+## 20/12/2026 · El Brazal pasa a la cabaña y el Muro a la Cueva de Terra Fina · decisión de Pablo (chat)
+Pablo: «Voy a modificar donde se obtiene el brazalete, ahora se obtendrá antes de la pelea con el canouro en la cabaña del guardabosques. El muro se va a obtener en la cueva de terrafina. El objetivo es añadir riqueza visual al combate con el xiganton.»
+- **Brazal del Resguardo**: se gana en la cabaña del guardabosques (Bosque 03), antes de la Cueva del Canouro. Deja de estar en la sala del rostro de la cueva. La primera prueba de la guardia (las 3 rachas) va con él.
+- **Muro**: se gana en la Cueva de Terra Fina, antes del Xigantón (el jefe ya reacciona al muro de fuego: aturdido, sin poder beber de la charca, enredaderas quemadas). El Bosque 01 deja de darlo y se queda con el rebote.
+- Pide revisar qué puzles de muro añadir a la cueva: propuesta en `docs/PROPUESTA_MURO_TERRAFINA_2026-12-20.md` (sin decidir). Aviso: con 2 huecos en la cueva, el muro mide 2 casillas como mucho hasta el cofre del Xigantón.
+
+## 20/12/2026 · Muro de 2 glifos en la cueva y en la pelea con el Xigantón · decisión de Pablo (chat, pregunta «Muro en la cueva: con 2 huecos solo mide 1 casilla»)
+Medido: con 2 rayas el muro de fuego ocupaba 1 casilla (solo daba anchos impares: 1, 1, 3). Pablo: «Puedes usar muros de 2 glifos. Con eso sería suficiente para la pelea; ajusta los puzzles en consecuencia (reduciendo cantidades o distancias)».
+- En la cueva y en la pelea, el muro es de 2 glifos. Los puzles de muro de la cueva van con 2 piezas (2 raíces, 2 braseros, 2 enredaderas) en vez de 3.
+- Interpretación de Claude: un muro de 2 rayas debe cubrir 2 casillas (hoy cubre 1). Falta cambiar el ancho en el código (tarjeta «Mover el Brazal a la cabaña y el Muro a la cueva»).
+
+## 20/12/2026 · Muro de ancho par: la casilla de más sale hacia el lado más cercano · decisión de Pablo (chat)
+Pregunta: con 2 rayas el muro cubre 2 casillas, ¿hacia qué lado sale la segunda? Pablo: «Hacia el lado más cercano». Es decir, hacia el lado que la jugadora tiene más cerca dentro de su casilla. El muro mide tantas casillas como rayas (1, 2, 3…).
+
+## 20/12/2026 · Borde del bosque legible: orla y seto de poco detalle · decisión de Pablo (chat)
+Propuesta de Claude: marcar el borde de la masa `#` (que bloquea la casilla entera) con una orla de matas y helechos en la línea de choque (docs/BORDE_NATURAL_LEGIBLE.md). Pablo: «Vamos a probar como dices. Sí, yo usaría setos con poco detalle para rellenar huecos. Así es más legible dónde se puede pasar y dónde no». Hecho: seto liso y continuo detrás de la orla, en todos los bosques (`_cierre_borde` en prueba_test2.gd). Falta que Pablo lo vea jugando.
+
+## 20/12/2026 · Los hechizos pasan por encima del decorado bajo · decisión de Pablo (chat, tarjeta «Hechizos: ¿pasan por encima de los helechos, raíces y matas bajas?»)
+Tras la revisión de colisiones fantasma de los hechizos, casi todos los choques en el aire que quedaban eran objetos bajos (helechos, raíces, matas) por debajo de la altura de vuelo (0,9 u). Opciones: A) el decorado bajo no para los hechizos, B) todo lo que se ve los para, C) bajar la flecha. Pablo: «Yes, fly over» (opción A, la recomendada). Lo reactivo (zarzas, arbustos que arden, hierbas que se recogen) sigue recibiéndolos.
+
+
+## 20/12/2026 · Pruebas poco fiables al día y cuatro decisiones que salieron de ellas · decisión de Pablo (chat)
+Pablo: «Revisa los test que tienen resultados poco fiables y actualiza sus parámetros para que sean útiles.» Commits 942d8c67c y 407e9251b; solo se cambió lo esperado cuando lo explica una decisión vigente.
+- **Andar de 1,12 u/s**: los topes de tiempo a pie salen ahora de la velocidad real (`s_andando` en escenario_base). Pasan lostcave_puzles, puzles_tierra, subir_sin_salto y camara_puertas.
+- **prueba_reglas_glifos**: reloj del juego en vez del de pared; ida del muro y alcance del haz según el 18/12; ancho del muro = rayas (17/12).
+- **Embarcadero**: fallaba a ratos porque el arquero disparaba durante el precalentado; arquero quieto y esperas a la condición (3 de 3 sin fallos en condiciones de batería).
+- **prueba_cueva_terrafina** lee el mapa como está (arena del Xigantón a mano); **prueba_niveles_cueva_ruinas** con umbrales de las ruinas de interior y CuevaPrueba aparte (no pasa de 30 min).
+- **prueba_hechizo_golden**: no se regraba. Sus dorados son del 23/11 y difieren en muchos campos que el 18/12 no explica (permanencia, semiejes, anclado, muro por geometría…): hay que repasarlos antes.
+Decisiones de Pablo a las dudas que salieron:
+- **Muro con flecha sin ᛃ**: **sigue hasta el final** de su vuelo, golpeando y empujando lo que cruza, y se planta allí. Hoy se para en el primer enemigo (cambio en curso de otra sesión en hechizo_vivo.gd): hay que corregirlo.
+- **Trampa dragón**: su chorro mantiene **su propio alcance** (`alcance=`, 3-6) aunque el haz de la jugadora mida 4; el dibujo tiene que llegar hasta donde hiere.
+- **Botón T5**: la ventana pasa de 8 a **11,5 s** (proporcional al andar). Hecho.
+- **Cámara de salas**: suelta el foco a **3,15 u/s** (antes 4,5). Hecho.
+
+20/12 (Claude). **Lote de arreglos rápidos sin intervención** (Pablo: «Sí, el lote rápido», tras la revisión de pendientes). Cada uno con su commit y su prueba:
+- **Trampa dragón** (decisión de Pablo de arriba): el chorro pide su largo con `haz_alcance_fijo` = `alcance` (3-6) en `objetos/trampa_dragon_3d.gd`; ya no pasa por el haz de 4 de la jugadora. prueba_trampas_pared: 3.3-3.6 pasan; quedan 6.4, 6.6 y 7.3 (trampa de flechas). Commit e68d5c58d.
+- **Carga = Z** (decisión del 20/12): «R,DL,R» en `TrazosRectos.SELLOS` y en la guía; icono `art/ui/glyphs/retardo.png` redibujado como Z. prueba_trazos_rectos 0 fallos. Commit fb33a3508.
+- **Créditos**: Provencal, pack SH, audio de referencia y plan de Meshy pasan a «Licencias confirmadas» (MS-348); `nucleo/datos/creditos.txt` regenerado. Commit a1e9676cd.
+- **Monte Sumicio sin subida de un salto** (MS-360): fuera `sube_saltando_nivel` en la maqueta. Pruebas igual que antes. Commit cae32e355.
+- **rebote_brasero_pared**: la ventana de la capilla son dos muretes bajos (una sima `_` corta el vuelo del hechizo). Paso nuevo `no_cruza` en comprobar_puzles_agua; 16 de 16. Commit 809c442dd; tanda montados regenerada (0a216723d).
+- **prueba_niveles_bosque**: los dos trozos que un «\n» escrito a mano metía en un comentario se ejecutan; «sin puzles se llega a todos los claros» queda como aviso hasta decidir qué exigir en niveles lineales. Commit c49cf9b2c.
+- Ya estaban hechos y se cierran en el tablero: MS-523 (hoja cb_*), cb_grieta_pila_placa (cuerda por el aire), MS-393 (vestido), MS-416 (mezcla), MS-454 (musgo y madera, commit fdd6e5883: pasa a «Para revisar»).
+- No eran rápidos: MS-336 (falta una señal común de diálogo, jefe y muerte para el ducking) y los registros de playtest (esperan el veredicto de la auditoría de persistencia; hoy 21.109 archivos, 246 MB).
+
+## 20/12/2026 · Ruta de la demo hasta el pantano: primer paso (solo fuego hasta el Canouro, Marimanta da un tintero)
+
+Aplica la decisión de Pablo del 20/12 (ruta hasta el tránsito al pantano; agua tras el Canouro, tierra tras Ruinas 01).
+- `Niveles.HECHIZOS_RUTA` (nucleo/niveles.gd): la cueva ya no da la tierra. Toda la ruta jugable, hasta el Canouro, arranca con `["fuego"]`. prueba_ruta_demo: 0 fallos.
+- El cofre de Marimanta en Sumicio (escenas/monte_sumicio_visita.gd) da un **tintero** entero (`Mejoras.subir("tinta_tintero")`, +20 de tinta máxima) en vez del sello de agua, y su diálogo lo dice. El flag `cofre_agua` conserva el nombre por las partidas guardadas. prueba_encargo_marimanta y prueba_recorrido_sumicio, ajustadas.
+- docs/RUTA_DEMO.md reescrito: los nueve tramos con su estado y «Lo que falta para jugar hasta el pantano». `Niveles.RUTA_DEMO` no se amplía todavía: Gondemunde es un estudio con su propio control (sin la jugadora del juego ni salidas) y Ruinas 02 y el tránsito no existen. De momento el «Fin de la demo» sigue al caer el Canouro.
+- Puzles del tramo de solo fuego que piden agua o tierra (por `; necesita`): Bosque 02 (dos_riegos, riega_pulsador, lugar_muino_ribera) y Bosque 03 (escondite_muro, braseros_orden, estatuas_sellos). Tarjeta en el tablero; sin comprobar si alguno corta el camino.
+- Siguientes pasos en el tablero: Gondemunde dentro del juego; salida del Canouro a Gondemunde y mover el final; Ruinas 02 (identidad).
+
+## 20/12/2026 · Ruinas 01: Gondemunde dentro del juego
+
+Pablo: «Primer gondemunde como ruinas 01».
+- Nivel nuevo `Ruinas_01` (`escenas/PruebaRuinas01.tscn`, `escenas/ruinas01_mundo.gd`, mapa `mundo/datos_nivel/mapas/Ruinas_01.txt`), dado de alta en `Niveles.ESCENAS` y con el libro de salir del Canouro (`KIT_COMO_RUTA`). Aún no está en `RUTA_DEMO`.
+- El estudio (`escenas/gondemunde.gd`) tiene un modo `incrustado`: sin cámara, luz ni jugadora propias, y sus topes en la capa de lo sólido, que es lo que leen la jugadora, los hechizos y los enemigos (solidez por colisión). El mapa es una rejilla plana sin dibujar; la columna 9 va centrada en el eje del camino porque, con un borde de casilla en el eje, las jambas de la puerta de la cárcel (2,7 m) cerraban el paso.
+- Se va a pie de la entrada (`desde_canouro`) al patio, por el portón, el barrio y la cárcel; la salida `a_ruinas02` del patio lleva a Ruinas 02, que aún no existe. La rampa de la Torre da Hedra queda cerrada abajo: sube 10,7 m y el juego no tiene esas alturas.
+- La luz es la de la zona «ruinas» del juego, más verde y plana que la tarde del estudio (`gondemunde_luz.gd`): pendiente de que Pablo lo vea.
+- `herramientas/prueba_ruinas01.gd`: 0 fallos. Fotos en `Documents/magic-symbols/revision_ruinas01_2026-12-20/` (`herramientas/captura_ruinas01.gd`). Para jugarlo: `tools\probar_ruinas01.cmd`. Sin jugar a mano.
+
+## 20/12/2026 · Rendimiento: propuesta de optimización sin tocar el aspecto
+
+Pablo: «Revisa el rendimiento en general… Busca técnicas aplicables para optimizarlo». Entregado docs/rendimiento/propuesta_optimizacion_2026-12-20.md (para revisar). La media cumple los 60 fps; lo que falla son los tirones de la primera vez (compilación de materiales) y los de crear nodos en cada hechizo. Orden propuesto: compilar todo detrás del velo de carga, piscina de nodos de los hechizos, uniformes por instancia en Ocluso3D, dormir enemigos lejanos, carga en segundo plano. La medición de la tarde (output/tirones/ruta_2026-12-20/) tiene la GPU contaminada por otras sesiones con Godot abiertos; hay que repetirla con la máquina libre. Sin cambios de código.
+
+## 20/12/2026 · Calentador de shaders (punto 1 de la propuesta de optimización)
+
+Decisión (Pablo, chat 20/12): «Sí, el punto 1» de docs/rendimiento/propuesta_optimizacion_2026-12-20.md.
+
+Hecho (commit a48167c72): presentacion/calentador_shaders.gd dibuja detrás del velo «Preparando efectos…» un cuadradito con cada shader del juego (151 .gdshader y los de apuntar hechos en código) y los retiene para toda la sesión. Medido con la caché de shaders vacía (medir_primer_hechizo.gd -- frio, que añade un comentario a cada shader para que la caché no lo reconozca): Bosque 01, primer apuntar 77 → 48 ms y primer lanzamiento 41 → 18 ms; cueva 69 → 59 y 33 → 25 ms. Con la caché llena el primer hechizo ya estaba en unos 50 ms. Quedan unos pipelines de dibujo la primera vez (variantes de malla). Encontrado de paso: el fotograma de 3,6-4 s del Bosque 01 es física, no shaders: generate_triangle_mesh() en formas_hechizo.gd la primera vez que un hechizo da en un muro (código sin commit de otra sesión; tarjeta en Por hacer).
+
+## 20/12/2026 · Punto 2 de la optimización (reutilizar nodos de los hechizos): medido, no compensa
+
+Pablo: «sigue con el paso 2». Medido con herramientas/medir_piezas_fuego.gd (nueva) y medir_apuntar_desglose.gd en el Bosque 01 con la caché caliente: apuntar ~6 ms de CPU; la bola de fuego nace en 1,7 ms, carga 1,9, suelta 0,3 e impacta 1,0, sin fotogramas por encima del normal. La piscina de nodos ahorraría 2-3 ms por hechizo: no se hace. Lo que sigue costando al lanzar está en el choque contra muros (formas_hechizo.gd) y en la lógica del lanzador, con cambios sin commit de otra sesión.
+
+## 20/12/2026 · Materiales compartidos entre piezas iguales (punto 3 de la optimización)
+
+Pablo: «Sí, el punto 3». Commit 737e2bd99. Cada pieza de pack o atrezo convertía su propia copia del material común (Ocluso3D); ahora la conversión se guarda por (material de origen, malla, pieza) y la comparten todas las copias. TerrafinaC: 2.313 → 242 materiales distintos y 30-36 % menos llamadas de dibujo; cueva prototipo: 4.318 → 318. Fotos iguales salvo lo animado. Interruptor PruebaTest2.COMPARTIR_MATERIALES_PIEZA; A/B con herramientas/captura_materiales_compartidos.gd.
+
+## 20/12/2026 · Enemigos lejanos dormidos (punto 4 de la optimización)
+
+Pablo: «Sí, el punto 4». Commit 89a457e02. Un enemigo que patrulla tranquilo a más de 16 u y fuera de cámara (30 % de margen) deja de pensar y animarse; despierta con ruido, golpe, estados o al acercarse ella. Bosque 01: física 6,9 → 3,6 ms y proceso 16,8 → 13,6 ms; TerrafinaC: 4,7 → 2,9 y 15,2 → 11,1 ms. Interruptor Combate3D.DORMIR_LEJANOS. No cambia el aspecto.
+
+## 20/12/2026 · Intro del Xigantón sin pausa de shaders (punto 5 de la optimización)
+
+Pablo: «ok punto 5». Commit f47a41821. La pausa al entrar en la guarida venía de intro_frontera.gd, que creaba seis shaders desde texto en un fotograma; ahora uno por código, compartido y calentado tras el velo (CalentadorShaders). preparar(): 80 → 13-20 ms; fotograma de entrada 165-296 → 90-125 ms. Queda anotada en el tablero una ráfaga de ~100 ms al primer paso en la cueva. La propuesta del 20/12 queda cerrada: 1, 3, 4 y 5 hechos; 2 no compensa; 6 no hace falta.
+
+
+
+## 21/12/2026 · Pulido urgente: ruta solo con fuego, errores, tirones y revisión visual del rendimiento (Claude)
+
+Pablo (chat, 20/12): «Ejecuta todo lo urgente revisa que las pasadas de rendimiento no hayan afectado a la calidad visual». Son los puntos 1 a 4 del listado docs/PULIDO_2026-12-20.html.
+
+- **Puntos 1 y 2, la ruta** (commit c41b104c2). Todo estaba ya decidido; no hubo preguntas.
+  - **Bosque 02:** riega_pulsador → braseros_premio; dos_riegos → barril_muro; muíño de la ribera seco, con un vado hasta su cofre.
+  - **Bosque 03:** estatuas_sellos → b1_antorchas_tronco; braseros_orden → piedra_premio; escondite_muro sin muro.
+  - Las cuatro plantillas están aceptadas en el laboratorio. Los mapas se editaron a mano, sin regenerar.
+  - **HECHIZOS_RUTA:** la cueva da fuego, flecha, haz, muro y raido. Rebote, buscar y suelo salen de cofres de su nivel: laxe del Bosque 01, entrada del Bosque 02 y entrada del Bosque 03.
+  - **Brazal:** cofre legendario en el patio de la cabaña, porque aún no tiene interior. En la ruta la guardia no sube sin él (Guardia.REQUIERE_BRAZAL_EN_RUTA).
+  - **Bosque 01:** la piedra del muro (cats5) pasa a cofre común, sin engarce.
+  - **Muro con flecha sin ᛃ:** prueba_reglas_glifos da 0 fallos, gracias al trabajo sin commit de hechizo_vivo.gd (colisiones por forma).
+- **Punto 3, errores.** El del limo (Limo3D._construir_barra) y el cuelgue de prueba_colisiones_mapa en BosqueCabana ya no se reproducen. prueba_ruta_demo da 0 fallos y 0 SCRIPT ERROR. La prueba del Bosque 02 con 20 fallos es la del Bosque 02 antiguo (PruebaBosque02.tscn), que no está en la ruta.
+- **Punto 4, tirones** (commit dc777f6c4 y una parte sin commit). Medido con la máquina libre:
+  - **Primer hechizo contra un muro del bosque:** de 3,6-5,9 s a 91 ms. La causa era FormasHechizo._preparar, no generate_triangle_mesh. Ahora se hace tras el velo (FormasHechizo.precalentar). Va encima de las colisiones por forma, sin commit, y se confirmará con ellas.
+  - **Cueva, al cruzar la ReflectionProbe de la arena:** de 81-107 ms a 0 tirones de más de 50 ms, con una sonda temporal tras el velo (CalentadorShaders.SONDA_TEMPORAL).
+  - **HazGas:** ya no carga la jugadora escondida; _montar_escena de 280 a 85 ms.
+  - Quedan el primer apuntado (58-73 ms), la entrada de la arena (90 ms) y crear un HazGas (300-500 ms).
+- **Revisión visual de las pasadas de rendimiento.**
+  - **Materiales compartidos:** A/B en 5 casillas de TerrafinaC y Bosque01C, comparado con dos pasadas iguales sin compartir. Las diferencias (viento, pétalos, antorchas, el rótulo a medio fundir) están dentro del ruido: hasta 22 % de píxeles en el ruido y como mucho 19,6 % en el A/B. Fotos en output/ab_visual_pasadas.
+  - **Revisado en el código:** ninguna pieza cambia por su cuenta un material compartido. El quemado, el disolver y los reactivos sacan su copia; caja_y y viento_desde dependen de la malla, que forma parte de la clave.
+  - **Calentador, intro del Xigantón, dormir enemigos y haz de gas:** no tocan lo que se ve.
+  - **Sonda temporal:** deja diferencias de 1/255 en una casilla dentro de la sonda (invisibles).
+- **Tablero:** la ruta solo con fuego está en «Para probar»; la pregunta del raido, en «Decide Pablo».

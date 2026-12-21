@@ -10,7 +10,7 @@ cute rounded chunky shapes, clean readable silhouette, soft cel shading, matte, 
 single object, centered, no base, no ground plane, no background, no outline, no black lines.
 ```
 
-Al refinar: **target poly count** el de `docs/ASSETS_FALTANTES.md` (entre paréntesis en cada título) y
+Al refinar: **target poly count** el que va entre paréntesis en cada título y
 textura propia. Al bajar: `meshy\entrada\<id>.glb` → `INTEGRAR_PIEZAS.cmd` → `CatalogoAssets` tecla H.
 
 ---

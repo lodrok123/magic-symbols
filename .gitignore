@@ -9,8 +9,9 @@
 # por defecto y, peor, genera uid distintos — y las escenas referencian
 # por uid, así que se romperían las referencias.
 
-# Rutas y claves de firma de la máquina donde se exporta.
-export_presets.cfg
+# export_presets.cfg SÍ viaja desde el 18/12/2026 (MS-76): el preset «Windows (demo)» no lleva claves ni rutas
+# absolutas, y sin él la build no se puede repetir en otra máquina. Si algún día lleva firma o cifrado, la clave va
+# en variables de entorno (GODOT_SCRIPT_ENCRYPTION_KEY), nunca en este archivo.
 
 # --- Lo que NO cabe o NO debe ir en GitHub (5/10/2026) ---
 # GitHub rechaza archivos de más de 100 MB; el .exe de Godot mide 181 MB

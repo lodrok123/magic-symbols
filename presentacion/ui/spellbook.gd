@@ -584,6 +584,12 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey and not event.echo \
 				and _pagina_de_tecla(event) >= 0:
 			var caster := _spellcaster()
+			# El inventario usa los números para inspeccionar las esencias.
+			if caster is Lanzador3D and caster.menu != null and caster.menu.abierta:
+				return
+			# Con la guardia alzada, la HUD del brazal recibe las teclas de esencia.
+			if caster is Lanzador3D and (caster as Lanzador3D).jugador is Jugador3D and event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4] and ((caster as Lanzador3D).jugador as Jugador3D).guardia_alzada():
+				return
 			if caster:
 				if event.pressed:
 					caster.pulsar_pagina(_pagina_de_tecla(event))

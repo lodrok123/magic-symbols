@@ -1,0 +1,43 @@
+{
+	"lote": "bosque02_prototipo",
+	"descripcion": "19/12/2026 (Pablo: «crea la primera propuesta prototipo para bosque 02»). PROTOTIPO del Bosque 02 (receta bosque02_prototipo, kit bosque02). Nivel nuevo: no toca BosqueProto02 ni la ruta.",
+	"script": "herramientas/crear_bosque02_prototipo.gd",
+	"comun": {},
+	"niveles": [
+		{
+			"nombre": "Bosque02Prototipo01",
+			"descripcion": "Prototipo del 19/12: primer jabalí (muro) → claro de la ruina (ramal: farol detrás de la ventana, épico de tinta) → esquina del chamán → cruce (ramal: apostadero, da buscar y la nota) → farol que no para → jabalí y arquero → la caza (ramal: foxo, épico de vida) → portón de leño → Monte Sumicio.",
+			"kit": "bosque02",
+			"parametros": {
+				"algoritmo": "recorrido",
+				"semilla": 5.0,
+				"ancho": 0.0,
+				"alto": 0.0,
+				"tamano_auto": true,
+				"estilo": "bosque",
+				"luz": "bosque",
+				"paredes": "kit",
+				"kit": "bosque02",
+				"runas": "fuego,flecha,haz,muro,rebote",
+				"solo_aceptados": false,
+				"puzles": 0.0,
+				"enemigos": 0.0,
+				"arqueros": 35.0,
+				"jarrones": 1.0,
+				"braseros": 0.0,
+				"charcas": 0.0,
+				"decorado": true,
+				"terreno": true,
+				"acabado": true,
+				"camara_sala": true,
+				"camara_a": true,
+				"rotulo": true,
+				"tesoro": false,
+				"titulo_nivel": "Bosque 02 (prototipo 19/12)",
+				"rotulos_claros": true
+			},
+			"receta_de": "bosque02_prototipo",
+			"anadidos": []
+		}
+	]
+}

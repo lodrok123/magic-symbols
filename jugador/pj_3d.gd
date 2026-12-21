@@ -91,6 +91,10 @@ const SINONIMOS: Dictionary = {
 	# UAL 2 (25/11; ClipsFamilia.FUENTE_CLIPS_UAL2): abrir un cofre pequeño (Cofre3D) y romper con la mano algo que se saca (aún sin objeto que lo pida).
 	"abrir_cofre_pequeno": ["ual_abrircofrepequeno"],
 	"romper_objeto": ["ual_romper"],
+	# 18/12/2026: el salto de UAL (ClipsFamilia.FUENTE_CLIPS_UAL): despegue (una vez), en el aire (bucle) y aterrizaje (una vez). Los pide Jugador3D._animar_salto.
+	"salto_inicio": ["ual_saltoinicio"],
+	"salto_aire": ["ual_saltoaire"],
+	"salto_caer": ["ual_saltocae"],
 }
 
 ## Segundo del clip (a velocidad 1) en que ocurre lo que el Juego sincroniza con él: en `abrir_cofre`, las manos llegan abajo, a la tapa (el clip recortado empieza 0,8 s después
@@ -355,7 +359,7 @@ const IDS_JUGADORA: Array = ["woodland_wanderer", "chibi_elf", "chibi_test", "ju
 ## el uniforme de Monte Sumicio (`piernas`, `capa`, `capucha`; 11/11) y el atuendo del lobo se compran a la librera y se ponen desde el Vestuario del menú.
 const ROPA_POR_DEFECTO: Dictionary = {
 	"jugadora_base": ["tunica", "capa_verde", "capucha_verde"],
-	"jugadora_intermedia": ["tunica_campana_int", "capelina_campana_int"],      # 3/12: el atuendo de viaje de la jugadora nueva (túnica de campana y capelina)
+	"jugadora_intermedia": ["aventurera_int"],
 }
 ## Ropa FIJA (3/12): prendas que el personaje lleva SIEMPRE debajo de todo y que no cuentan como ropa puesta: ni se quitan (`quitar_ropa`), ni salen en
 ## `ropa_puesta` (no se guardan en la partida ni las toca el Vestuario). La jugadora nueva es un cuerpo descalzo en ropa interior: su camisa, pantalón y botas.
@@ -377,6 +381,7 @@ var _huesos_ahora: Dictionary = {}            ## nombre pedido -> índice de hue
 
 func cargar(p_id: String) -> bool:
 	id = p_id
+	_atuendo_vigente = false
 	var ruta: String = "res://arte/modelos/%s.glb" % glb_de(id)
 	if not ResourceLoader.exists(ruta):
 		push_warning("Pj3D: falta %s. Ejecuta poc_25d\\COPIAR_MODELOS.cmd y abre Godot para que lo importe." % ruta)
@@ -430,8 +435,16 @@ func cargar(p_id: String) -> bool:
 	for rol in (RAIZ_ANULADA.get(id, []) as Array):
 		_anular_raiz(String(rol))
 	_crear_proporcion()
+	if id == "jugadora_intermedia":
+		var sk_pelo := _esqueleto()
+		var pelo := preload("res://jugador/pelo_suelto_3d.gd").new()
+		pelo.name = "PeloSuelto"
+		sk_pelo.add_child(pelo)
+		pelo.preparar(sk_pelo, casteo_libro_activo)
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
+	if id == "jugadora_base":
+		_ajustar_resguardo(true)
 	for prenda in (ROPA_FIJA.get(id, []) as Array):
 		poner_ropa(String(prenda))
 	vestir_por_defecto()
@@ -525,7 +538,13 @@ func poner_ropa(prenda_id: String) -> bool:
 	# 3/12: cada prenda está encajada para UN cuerpo (ropa.json «cuerpo»; sin él, jugadora_base). La del otro cuerpo no se pone: saldría deformada o invisible.
 	if (String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) == "jugadora_intermedia") != (glb_de(id) == "jugadora_intermedia"):
 		return false
-	return Ropa3D.poner(_modelo, prenda_id, _preparar_materiales) != null
+	var puesta := Ropa3D.poner(_modelo, prenda_id, _preparar_materiales) != null
+	if puesta and prenda_id in ["aventurera_int", "teja_int", "loberno_int", "tunica_campana_int", "chaleco_rojo_int"]:
+		_ajustar_resguardo(true)
+	if puesta:
+		_atuendo_vigente = false
+		_actualizar_pelo_suelto()
+	return puesta
 
 
 ## Pone la ropa de serie del personaje (ROPA_POR_DEFECTO). La usa `cargar` y, al leer una partida, quien se quede sin nada puesto (3/12: una partida guardada
@@ -540,6 +559,31 @@ func quitar_ropa(prenda_id: String) -> void:
 		return
 	if _modelo != null:
 		Ropa3D.quitar(_modelo, prenda_id)
+		_atuendo_vigente = false
+		if prenda_id in ["aventurera_int", "teja_int", "loberno_int", "tunica_campana_int", "chaleco_rojo_int"]:
+			_ajustar_resguardo(false)
+		_actualizar_pelo_suelto()
+
+
+func _actualizar_pelo_suelto() -> void:
+	if id != "jugadora_intermedia":
+		return
+	var sk := _esqueleto()
+	var pelo := sk.get_node_or_null("PeloSuelto") if sk != null else null
+	if pelo != null:
+		var prendas := ropa_puesta()
+		pelo.call("activar", prendas.has("aventurera_int") or prendas.has("teja_int") or prendas.has("loberno_int") or prendas.has("capa_roja_v2_int"))
+
+
+# El imán se consulta por cada pieza de botín. Evitar recorrer el esqueleto por fotograma.
+var _atuendo_vigente := false
+var _atuendo_cache := ""
+
+func atuendo_actual() -> String:
+	if not _atuendo_vigente:
+		_atuendo_cache = Atuendos.puesto(self)
+		_atuendo_vigente = true
+	return _atuendo_cache
 
 
 ## Ids de las prendas que lleva puestas.
@@ -590,9 +634,112 @@ func teñir_baston(color: Color, energia: float = 0.0) -> void:
 func reequipar() -> void:
 	for p in _equipo:
 		if is_instance_valid(p) and p.get_parent() is BoneAttachment3D:
-			p.get_parent().free()
+			var anclaje := p.get_parent()
+			if id in SUMICIOS:
+				# Conservar los materiales hasta que el renderizador termine el fotograma.
+				anclaje.hide()
+				anclaje.queue_free()
+			else:
+				anclaje.free()
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
+	if id in ["jugadora_intermedia","jugadora_base"]:
+		_ajustar_resguardo(true)
+
+
+## En la manga corta se ve el tubo entero. Sus aros en el GLB están inclinados respecto de Y.
+## Alinear su eje y el frente de la piedra con el antebrazo sin cambiar la pose de guardia.
+func _ajustar_resguardo(vestida: bool) -> void:
+	var br := pieza_equipo(Equipo3D.BRAZAL_ID)
+	if br == null:
+		return
+	if not br.has_meta("encaje_original"):
+		br.set_meta("encaje_original", br.transform)
+	var original: Transform3D = br.get_meta("encaje_original")
+	if not vestida:
+		br.transform = original
+		_ceñir_manga(Transform3D.IDENTITY,false)
+		return
+	var tubo := Equipo3D.Engarces.tubo()
+	var brazo := Vector3(-0.10, 1.0, 0.0).normalized()
+	var costado := brazo.cross(Vector3(-1, 0, 0.42)).normalized()
+	var destino := Basis(brazo, deg_to_rad(55.0)) * Basis(costado, brazo, costado.cross(brazo))
+	var escala := original.basis.get_scale().y
+	# El cuero abraza la manga sin alargar la pieza ni desplazar los engarces.
+	var prendas := ropa_puesta()
+	var radio := 1.19
+	if prendas.has("tunica_campana_int"):
+		radio = 1.86
+	elif prendas.has("chaleco_rojo_int"):
+		radio = 1.48
+	var forma := Basis.from_scale(Vector3(radio,1.19,radio)*escala)
+	br.transform = Transform3D(destino * forma * tubo.transposed(), Vector3(-0.014, 0.091, 0.0) * escala)
+	if id == "jugadora_intermedia":
+		_ceñir_manga(br.transform*Transform3D(tubo,Vector3.ZERO),prendas.has("tunica_campana_int") or prendas.has("chaleco_rojo_int"))
+
+
+# La muñeca de la partida y la del inventario parten del mismo patrón sin deformar.
+func _ceñir_manga(tubo: Transform3D, ajustar: bool) -> void:
+	for nodo in _modelo.find_children("*","MeshInstance3D",true,false):
+		var mi := nodo as MeshInstance3D
+		var prenda := String(mi.get_meta("ropa_id",""))
+		if prenda not in ["tunica_campana_int","conjunto_int"] or mi.skin == null:
+			continue
+		if not mi.has_meta("patron_manga"):
+			mi.set_meta("patron_manga",mi.mesh)
+		var original := mi.get_meta("patron_manga") as ArrayMesh
+		if not ajustar:
+			mi.mesh = original
+			continue
+		var enlace := -1
+		for i in mi.skin.get_bind_count():
+			if String(mi.skin.get_bind_name(i)).ends_with("LeftForeArm"):
+				enlace = i
+				break
+		if enlace<0:
+			continue
+		var a_local := tubo.affine_inverse()*mi.skin.get_bind_pose(enlace)
+		var a_modelo := a_local.affine_inverse()
+		var nueva := ArrayMesh.new()
+		for s in original.get_surface_count():
+			var a := original.surface_get_arrays(s)
+			var zona := original.surface_get_name(s)
+			var vertices: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var pesos: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var paso := int(pesos.size()/vertices.size())
+			if prenda=="tunica_campana_int" or zona in ["camisa_brazo","Conjunto2"]:
+				for j in vertices.size():
+					var p := a_local*vertices[j]
+					var radio := Vector2(p.x,p.z).length()
+					if absf(p.y)>0.084 or radio>0.10 or vertices[j].x<0.15:
+						continue
+					var k := 1.0-smoothstep(0.046,0.084,absf(p.y))
+					var factor := lerpf(1.0,minf(1.0,(0.021 if prenda=="conjunto_int" else 0.024)/maxf(radio,0.0001)),k)
+					vertices[j] = a_modelo*Vector3(p.x*factor,p.y,p.z*factor)
+					# El puño ceñido acompaña el giro del antebrazo.
+					var menor := j*paso
+					for b in range(menor,menor+paso):
+						if indices[b]==enlace:
+							menor = b
+							break
+						if pesos[b]<pesos[menor]:
+							menor = b
+					var suma := 1.0-pesos[menor] if indices[menor]!=enlace else 1.0
+					if indices[menor]!=enlace:
+						pesos[menor] = 0.0
+						indices[menor] = enlace
+					for b in range(j*paso,(j+1)*paso):
+						pesos[b] *= (1.0-k)/maxf(0.001,suma)
+					pesos[menor] += k
+				a[Mesh.ARRAY_VERTEX] = vertices
+				a[Mesh.ARRAY_BONES] = indices
+				a[Mesh.ARRAY_WEIGHTS] = pesos
+			nueva.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a,[],{},Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if paso==8 else 0)
+			nueva.surface_set_name(s,zona)
+			nueva.surface_set_material(s,original.surface_get_material(s))
+		mi.mesh = nueva
+
 
 
 ## Cambia el grimorio de la elfa (1 botánico, 2 rúnico, 3 legendario) y la vuelve a equipar.
@@ -719,7 +866,12 @@ func _rol_por_defecto() -> String:
 
 ## Fija el rol visual: el color del rim (`color_rim` alfa 0 = el de serie del rol) y si lleva silueta a través de paredes.
 func set_rol_visual(rol: String, color_rim: Color = Color(0, 0, 0, 0)) -> void:
+	var cambio := rol_visual != rol
 	rol_visual = rol
+	if cambio and id in SUMICIOS:
+		for par in _juguete:
+			par[1].set_shader_parameter("sumicio", SUMICIOS[id] if rol == "enemigo" else 0)
+		_pintar_equipo_sumicio()
 	if _rim_mat == null:
 		return
 	var c: Color = color_rim
@@ -770,6 +922,7 @@ func _acumular_caja(n: Node, acum: Transform3D) -> void:
 
 ## Copia los materiales (sin metal: sin reflejos se ve negro) para poder alternar luz plana y suave.
 func _preparar_materiales(modelo: Node3D) -> void:
+	var pintada := glb_de(id) == "jugadora_intermedia"
 	var mallas: Array[Node] = modelo.find_children("*", "MeshInstance3D", true, false)
 	for n in mallas:
 		var mi: MeshInstance3D = n as MeshInstance3D
@@ -798,6 +951,17 @@ func _preparar_materiales(modelo: Node3D) -> void:
 				# (Combate3D le escribe el tinte; sincronizar_juguete() lo pasa al shader). Las de alfa (pelo, hojas) conservan su StandardMaterial3D.
 				if material_juguete and copia.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and copia.cull_mode != BaseMaterial3D.CULL_FRONT:
 					var sm: ShaderMaterial = MaterialPersonaje3D.juguete(copia)
+					# Las zonas de recorte de capuchas incluyen triángulos del cuello y las orejas.
+					var zona: String = mi.mesh.surface_get_name(s)
+					var cabeza: bool = zona == "piel" or zona.begins_with("pelo_fuera_")
+					sm.set_shader_parameter("jugadora_pintada", pintada)
+					if pintada and (cabeza or zona in ["piel_cuerpo", "brazo_resguardo"]):
+						sm.set_shader_parameter("piel_suave", true)
+						sm.set_shader_parameter("rostro_elfa", cabeza)
+						sm.set_shader_parameter("brillo_luz", 0.66)
+					elif mi.mesh.surface_get_name(s) in ["oliva_canesu", "cuello_lino", "broche_jade", "vivo_oro", "teja_cruzada", "panuelo", "lino_marfil", "bandolera"]:
+						sm.set_shader_parameter("tela_canesu", true)
+						sm.set_shader_parameter("matcap_intensidad", 0.10)
 					sm.next_pass = copia.next_pass
 					_juguete.append([copia, sm, [copia.albedo_color, copia.emission_enabled, copia.emission, copia.emission_energy_multiplier, copia.shading_mode]])
 					mi.set_surface_override_material(s, sm)
@@ -813,6 +977,46 @@ func _preparar_materiales(modelo: Node3D) -> void:
 func _marcar_equipo() -> void:
 	for pieza in _equipo:
 		_marcar_pieza(pieza)
+	if rol_visual == "enemigo" and id in SUMICIOS:
+		_pintar_equipo_sumicio()
+
+
+## Índices del shader de MaterialPersonaje3D. El mismo modelo puede aparecer como NPC.
+const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_archer_chibi": 3, "goblin_asesino": 4, "goblin_chaman": 5}
+
+func _pintar_equipo_sumicio() -> void:
+	var enemigo := rol_visual == "enemigo"
+	for pieza in _equipo:
+		var tipo := str(pieza.get_meta("equipo_id", ""))
+		if tipo == "espada_goblin":
+			pieza.rotation_degrees = Equipo3D.GARROTE_GIRO_GUERRERO_REVISION if enemigo else Equipo3D.GARROTE_GIRO
+		var mallas := pieza.find_children("*", "MeshInstance3D", true, false)
+		if pieza is MeshInstance3D:
+			mallas.append(pieza)
+		for nodo in mallas:
+			var mi := nodo as MeshInstance3D
+			if mi.mesh == null or "orbe" in str(mi.name).to_lower():
+				continue
+			for i in mi.mesh.get_surface_count():
+				var base := mi.get_active_material(i) as StandardMaterial3D
+				if base == null or base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					continue
+				if not enemigo:
+					if base.has_meta("original_sumicio"):
+						mi.set_surface_override_material(i, base.get_meta("original_sumicio"))
+					continue
+				var mat := base.duplicate() as StandardMaterial3D
+				mat.set_meta("original_sumicio", base)
+				var metal := tipo in ["espada_goblin", "daga_goblin", "flecha"]
+				mat.albedo_color = Color("b8e3ff") if metal else Color("ffc98b")
+				mat.emission_enabled = true
+				mat.emission = Color(0.14, 0.28, 0.43) if metal else Color(0.155, 0.066, 0.029)
+				if id == "goblin_archer_chibi":
+					mat.albedo_color = Color("ffe0a6")
+					mat.emission = Color(0.42, 0.21, 0.062)
+				mat.emission_texture = mat.albedo_texture
+				mat.emission_energy_multiplier = 0.53 if mat.albedo_texture != null else 0.12
+				mi.set_surface_override_material(i, mat)
 
 
 ## Lo mismo para una pieza suelta: las del equipo fijo y las que se cogen con la mano (`equipar`: el libro abierto al conjurar, una poción).
@@ -1249,12 +1453,24 @@ const EQUIPO_OCULTO_EN: Dictionary = {
 	"goblin_asesino": {"daga_goblin": ["drown"]},
 }
 
+var _flecha_soltada := false
+
+
 func _actualizar_equipo_solo_en() -> void:
 	var reglas: Dictionary = EQUIPO_SOLO_EN.get(id, {})
 	var ocultas: Dictionary = EQUIPO_OCULTO_EN.get(id, {})
 	if reglas.is_empty() and ocultas.is_empty():
 		return
 	var libre: bool = _arbol == null or not _arbol.active
+	if id == "goblin_archer_chibi":
+		var tiempo := -1.0
+		if not libre and estado_anim() == "atacar":
+			tiempo = _arbol.posicion() + _desde_frac * 1.56
+		elif libre and _ap != null and _ap.assigned_animation == "TensarSostenido":
+			tiempo = _ap.current_animation_position
+		if libre or estado_anim() != "atacar":
+			_flecha_soltada = false
+		_alinear_tiro(tiempo)
 	for p in _equipo:
 		if not is_instance_valid(p):
 			continue
@@ -1267,7 +1483,62 @@ func _actualizar_equipo_solo_en() -> void:
 			var en_estado: bool = estado_anim() in (reglas[pieza] as Array)
 			if en_estado and estado_anim() == "atacar" and _arbol.largo() > 0.0 and _desde_frac + (_arbol.posicion() / _arbol.largo()) * (1.0 - _desde_frac) >= momento_golpe("attack"):   # 5/12: _desde_frac = el arquero empieza el clip más adelante
 				en_estado = false
-			p.visible = libre or en_estado
+			p.visible = libre or (en_estado and not _flecha_soltada)
+
+
+# Los anclajes originales corresponden a ArcheryShot. En TensarSostenido
+# la muñeca derecha gira casi 90 grados respecto al eje del disparo.
+func _alinear_tiro(tiempo: float) -> void:
+	var arco: Node3D
+	var flecha: Node3D
+	for p in _equipo:
+		if not is_instance_valid(p):
+			continue
+		match p.get_meta("equipo_id", ""):
+			"arco": arco = p
+			"flecha": flecha = p
+	if arco == null or flecha == null:
+		return
+	if tiempo < 0.0 and not arco.has_meta("anclaje_reposo"):
+		return
+	for p in [arco, flecha]:
+		if not p.has_meta("anclaje_reposo"):
+			p.set_meta("anclaje_reposo", p.transform)
+		p.transform = p.get_meta("anclaje_reposo")
+		if tiempo < 0.0:
+			p.remove_meta("anclaje_reposo")
+	if tiempo < 0.0:
+		return
+	var izq: Node3D = arco.get_parent()
+	var der: Node3D = flecha.get_parent()
+	var puno := izq.to_global(Vector3(0.009, 0.094, -0.026))
+	var cola := der.to_global(Vector3(-0.009, 0.085, -0.026))
+	var escala := izq.global_basis.y.length()
+	var arriba := global_basis.y.normalized()
+	var eje := (puno + arriba * 0.065 * escala - cola).normalized()
+	if eje.cross(arriba).length_squared() < 0.001:
+		return
+	var lado := arriba.cross(eje).normalized()
+	var vertical := eje.cross(lado)
+	# Inclinar las palas separa la silueta del torso desde la cámara alta.
+	var inclinacion := lerpf(-18.0, -48.0, smoothstep(0.55, 0.91, tiempo))
+	var base_arco := Basis(eje, deg_to_rad(inclinacion)) * Basis(-eje, vertical, lado)
+	base_arco = base_arco.scaled_local(Vector3(1.2, 1.55, 2.65) * escala)
+	var armado := Transform3D(base_arco, puno - base_arco.x * 0.28)
+	arco.global_transform = arco.global_transform.interpolate_with(armado, smoothstep(0.41, 0.71, tiempo))
+	var base_flecha := Basis(lado, eje, -vertical).scaled_local(Vector3(2.0, 1.95, 2.0) * escala)
+	var cargada := Transform3D(base_flecha, cola + base_flecha.y * 0.30)
+	flecha.global_transform = flecha.global_transform.interpolate_with(cargada, smoothstep(0.32, 0.73, tiempo))
+
+
+# El efecto de combate puede adelantarse un fotograma al árbol de animación.
+func soltar_flecha_visual(respaldo: Vector3) -> Vector3:
+	for p in _equipo:
+		if is_instance_valid(p) and p.get_meta("equipo_id", "") == "flecha" and p.has_meta("anclaje_reposo"):
+			_flecha_soltada = true
+			p.visible = false
+			return p.global_position
+	return respaldo
 
 
 func _process(delta: float) -> void:
@@ -2797,7 +3068,7 @@ const MEZCLA_CLIPS: float = 0.15
 ## Velocidad propia de algunos roles (1 = original), además de la que pida quien llama. 10/10 (Pablo): la voltereta al DOBLE de velocidad.
 ## El clip se reproduce entero, solo que en la mitad de tiempo; `duracion(rol)` ya devuelve lo que dura de verdad (el Juego la usa para
 ## el tiempo y la distancia de la voltereta).
-const VEL_CLIP: Dictionary = {"roll": 2.0}
+const VEL_CLIP: Dictionary = {"roll": 2.0, "salto_inicio": 1.5, "salto_caer": 1.6}   # 18/12: el salto dura ~0,76 s en el aire (VEL_SALTO 8,4, GRAVEDAD 22): despegue y aterrizaje más vivos
 
 
 ## 5/12: `desde` = fracción (0..1) del clip por la que EMPIEZA a reproducirse (0 = desde el principio). Lo usa el arquero (`Combate3D.ARQUERO_CLIP_INICIO`) para saltarse el alzar el arco.
@@ -2917,12 +3188,13 @@ func duracion(nombre: String) -> float:
 ## 15/12/2026 (Pablo: «la voltereta es muy rápida, parece a cámara rápida»): el clip de Mixamo (Stand_To_Roll, 2,37 s) trae 0,5 s de pie antes de
 ## agacharse y otros 0,5 s ya levantada; meterlo entero en los 0,5 s de la voltereta (DUR_VOLTERETA, decisión del 6/12) lo ponía a ×4,7. Se reproduce
 ## solo el tramo que rueda (de agacharse a levantarse, 1,25 s): la voltereta dura lo mismo y el gesto va a ×2,5. Segundos del clip: (desde, hasta).
-const RECORTE_CLIP: Dictionary = {"mixamo_voltereta": Vector2(0.55, 1.80)}
+const RECORTE_CLIP: Dictionary = {"mixamo_voltereta": Vector2(0.55, 1.80),
+	"ual_saltocae": Vector2(0.0, 0.8)}      # 18/12: el aterrizaje de UAL ya está de pie a los 0,8 s (cadera 0,9); el resto es quieta
 
 
 ## El tramo del clip que se reproduce para ese rol (Vector2.ZERO = entero).
 func _recorte(nombre: String, clip: String) -> Vector2:
-	if nombre != "roll" or _ap == null or not RECORTE_CLIP.has(clip.to_lower()):
+	if (nombre != "roll" and nombre != "salto_caer") or _ap == null or not RECORTE_CLIP.has(clip.to_lower()):
 		return Vector2.ZERO
 	var r: Vector2 = RECORTE_CLIP[clip.to_lower()]
 	return Vector2(r.x, minf(r.y, _ap.get_animation(clip).length))

@@ -89,6 +89,7 @@ const GRIMORIO_INTERMEDIA_ESCALA: Vector3 = Vector3(0.8, 0.8, 0.8)
 ## 0,022–0,027, antebrazo de 0,151) y 0,107 de largo. Va en el antebrazo IZQUIERDO (el del libro: la derecha ataca, la izquierda defiende), con la boca de abajo
 ## en la muñeca y la de arriba bajo la manga de campana. En el espacio de LeftForeArm (Mixamo: +Y hacia la mano, +Z hacia el pulgar, la palma a +X en la
 ## izquierda): +Y del brazal = +Y del hueso y la piedra (+Z) hacia −X, el dorso de la muñeca. Giro Y −90°: X→+Z, Z→−X.
+const Engarces = preload("res://jugador/engarces.gd")
 const BRAZAL_ID: String = "brazal_resguardo"
 ## 10/12: 0,095 → 0,125 (3 cm hacia la mano): la manga de campana llega a la muñeca y lo tapaba entero; así la boca de abajo y la piedra asoman.
 const BRAZAL_POS: Vector3 = Vector3(0.0, 0.125, 0.0)
@@ -194,6 +195,7 @@ const EQUIPO: Dictionary = {
 	# herramientas/medidas_jugadora_integrada.gd; ver GRIMORIO_JUGADORA_*).
 	"jugadora_base": [
 		["grimorio", "Hips", GRIMORIO_JUGADORA_POS, GRIMORIO_JUGADORA_GIRO],
+		[BRAZAL_ID, "LeftForeArm", BRAZAL_POS, BRAZAL_GIRO],
 	],
 	# 3/12: la jugadora de proporción intermedia. Su esqueleto copia los ejes de hueso de jugadora_base (tools/autorig_jugadora_intermedia.py) y su .glb mide lo mismo
 	# (1,7): el mismo punto de la cadera. Sin afinar a ojo: su cadera es más estrecha.
@@ -329,6 +331,8 @@ static func pieza(id: String) -> Node3D:
 	if id == "grimorio" and ResourceLoader.exists(CARPETA + "grimorio_%d.glb" % nivel_grimorio):
 		var g: Node3D = (load(CARPETA + "grimorio_%d.glb" % nivel_grimorio) as PackedScene).instantiate() as Node3D
 		g.name = "grimorio"
+		if nivel_grimorio == 1:
+			preload("res://presentacion/equipo_pintado_3d.gd").aplicar(g,false)
 		return g
 	if id == BASTON_CHAMAN_ID:
 		return BastonChaman3D.crear()
@@ -338,7 +342,11 @@ static func pieza(id: String) -> Node3D:
 	if ResourceLoader.exists(ruta):
 		var ps: PackedScene = load(ruta) as PackedScene
 		if ps != null:
-			return ps.instantiate() as Node3D
+			var modelo := ps.instantiate() as Node3D
+			if id == BRAZAL_ID:
+				preload("res://presentacion/equipo_pintado_3d.gd").aplicar(modelo,true)
+				Engarces.montar(modelo)
+			return modelo
 	var de_biblioteca: Node3D = _de_biblioteca(id)
 	if de_biblioteca != null:
 		return de_biblioteca

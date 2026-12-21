@@ -1949,7 +1949,7 @@ func _paso1b() -> void:
 	await _asentar()
 	var limo: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return o.has("anadido") and String(o["tipo"]) == "limo")
 	d = _ui.call("describir_en", limo.get("c", Vector2i(-1, -1)))
-	_ok(String(d["nombre"]) == "Limo de agua" and String(d["icono"]) == "limo_agua" and String(d["origen"]) == "mano" and String(d["origen_dicho"]).contains("añadido"),
+	_ok(String(d["nombre"]) == "Lesma de agua" and String(d["icono"]) == "limo_agua" and String(d["origen"]) == "mano" and String(d["origen_dicho"]).contains("añadido"),
 		"…un limo de agua añadido a mano: «%s», icono «%s», «%s»" % [String(d["nombre"]), String(d["icono"]), String(d["origen_dicho"])])
 	var cofre: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return o.has("anadido") and String(o["tipo"]) == "cofre_comun")
 	d = _ui.call("describir_en", cofre.get("c", Vector2i(-1, -1)))

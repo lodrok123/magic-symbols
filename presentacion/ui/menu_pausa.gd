@@ -20,6 +20,7 @@ const FILAS: Array = [
 	{"id": "interfaz", "texto": "Volumen de la interfaz", "tipo": "volumen", "bus": "Interfaz"},
 	{"id": "sensacion", "texto": "Sensación", "tipo": "interruptor"},
 	{"id": "controles", "texto": "Controles", "tipo": "submenu"},
+	{"id":"hud","texto":"Información en pantalla","tipo":"submenu"},
 	{"id": "creditos", "texto": "Créditos", "tipo": "submenu"},
 	{"id": "reiniciar", "texto": "Reiniciar nivel", "tipo": "peligro"},
 	{"id": "menu", "texto": "Salir al menú principal", "tipo": "peligro"},
@@ -68,6 +69,85 @@ var _filas: Array = []                          ## por fila: {panel, etiqueta, v
 static var _cargado: bool = false
 
 
+const HUD_FILAS := [
+	["Vida y tinta", "Siempre visibles", "Según el contexto"],
+	["Objetivo de misión", "Breve en combate", "Completo", "Oculto"],
+	["Páginas de hechizos", "Según el contexto", "Siempre visibles"],
+	["Atajos del brazal", "Al alzar la guardia", "Siempre visibles"],
+	["Nombre del consumible", "Al cambiar", "Siempre visible", "Oculto"],
+	["Texto del HUD", "Normal", "Grande"]
+]
+const HUD_CLAVES := ["vida", "objetivo", "paginas", "brazal", "consumible", "texto"]
+static var hud := [0,0,0,0,0,0]
+var opciones := OpcionesHud.new()
+
+class OpcionesHud extends Control:
+	var fila := 0
+
+	func _ready() -> void:
+		size = Vector2(740,548)
+		visible = false
+		pivot_offset = size/2
+		get_viewport().size_changed.connect(colocar)
+		colocar()
+
+	func colocar() -> void:
+		var vista := get_viewport_rect().size
+		position = (vista-size)/2
+		scale = Vector2.ONE*minf(1.0,minf(vista.x/760,vista.y/568))
+
+	func modificar(paso: int) -> void:
+		MenuPausa.hud[fila] = posmod(MenuPausa.hud[fila]+paso,MenuPausa.HUD_FILAS[fila].size()-1)
+		MenuPausa.guardar_ajustes()
+		Sfx.clic_menu("ui_cambiar")
+		queue_redraw()
+
+	func _gui_input(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT:
+			var indice := floori((ev.position.y-130)/48)
+			if indice>=0 and indice<6:
+				fila = indice
+				modificar(-1 if ev.position.x<445 else 1)
+			elif ev.position.y>465:
+				tecla(KEY_R if ev.position.x<370 else KEY_ESCAPE)
+
+	func tecla(k: Key) -> void:
+		match k:
+			KEY_DOWN, KEY_UP:
+				fila = posmod(fila + (1 if k == KEY_DOWN else -1), MenuPausa.HUD_FILAS.size())
+				Sfx.clic_menu("ui_tick", -23.0)
+			KEY_LEFT: modificar(-1)
+			KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: modificar(1)
+			KEY_R:
+				MenuPausa.hud.fill(0)
+				MenuPausa.guardar_ajustes()
+				Sfx.clic_menu("ui_cambiar")
+			KEY_ESCAPE:
+				if get_parent().abierta:
+					Sfx.clic_menu("ui_volver")
+				hide()
+				get_parent()._panel.show()
+		queue_redraw()
+
+	func _draw() -> void:
+		var f := TemaInterfaz.fuente()
+		var luz := Color("f5ebd6")
+		var oro := Color("efd4a0")
+		draw_texture_rect_region(preload("res://art/ui/morral.png"),Rect2(Vector2.ZERO,size),Rect2(1,628,624,625))
+		draw_string(f,Vector2(0,66),"OPCIONES    /    INTERFAZ",1,740,14,oro)
+		draw_string(f,Vector2(0,105),"Información en pantalla",1,740,30,luz)
+		for i in MenuPausa.HUD_FILAS.size():
+			var d: Array = MenuPausa.HUD_FILAS[i]
+			var y := 130+48*i
+			if i==fila:
+				BolsaUI._caja(Color("506454"),oro,1,7).draw(get_canvas_item(),Rect2(54,y,632,45))
+			draw_string(f,Vector2(76,y+29),d[0],0,320,18,luz)
+			draw_string(f,Vector2(373,y+29),"‹     "+str(d[1+MenuPausa.hud[i]])+"     ›",1,304,18,oro)
+		draw_string(f,Vector2(0,445),"La vida crítica y la guardia rota se muestran siempre.",1,740,16,luz)
+		draw_string(f,Vector2(0,493),"[R]   Restablecer                         [Esc]   Volver",1,740,17,oro)
+
+
+
 func _ready() -> void:
 	layer = 31
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -112,6 +192,7 @@ func _ready() -> void:
 	Controles.registrar()
 	_construir_controles()
 	_construir_creditos()
+	add_child(opciones)
 	_refrescar()
 
 
@@ -260,12 +341,15 @@ static func guardar_ajustes() -> bool:
 			c.set_value("volumen", String(d["id"]), volumen_bus_de(String(d["bus"])))
 	c.set_value("sensacion", "activa", Sensacion3D.ACTIVA)
 	Controles.escribir(c)                          # B1: [controles] (solo lo que difiere de fábrica)
+	for i in HUD_CLAVES.size():
+		c.set_value("hud",HUD_CLAVES[i],hud[i])
 	return c.save(RUTA_AJUSTES) == OK
 
 
 ## Lee `RUTA_AJUSTES` y lo aplica (buses y Sensacion3D.ACTIVA). Sin archivo no toca nada. Devuelve true si había.
 static func cargar_ajustes() -> bool:
 	_cargado = true
+	hud.fill(0)
 	var c := ConfigFile.new()
 	if c.load(RUTA_AJUSTES) != OK:
 		return false
@@ -274,6 +358,8 @@ static func cargar_ajustes() -> bool:
 			_aplicar_bus(String(d["bus"]), clampf(float(c.get_value("volumen", String(d["id"]))), VOL_MIN_DB, VOL_MAX_DB))
 	if c.has_section_key("sensacion", "activa"):
 		Sensacion3D.ACTIVA = bool(c.get_value("sensacion", "activa"))
+	for i in HUD_CLAVES.size():
+		hud[i] = clampi(int(c.get_value("hud",HUD_CLAVES[i],0)),0,HUD_FILAS[i].size()-2)
 	Controles.leer(c)                              # B1: las teclas remapeadas valen desde el arranque
 	return true
 
@@ -302,6 +388,8 @@ func cerrar() -> void:
 		return
 	abierta = false
 	confirmando = ""
+	if opciones.visible:
+		opciones.tecla(KEY_ESCAPE)
 	_salir_de_controles()
 	if _pausado_por_mi and is_inside_tree():
 		get_tree().paused = false
@@ -384,7 +472,7 @@ func _elegir(i: int, sonar: bool = true) -> void:
 		confirmando = ""
 		fila = i
 		if sonar and abierta:
-			Sfx.play_ui("ui_tick")
+			Sfx.clic_menu("ui_tick")
 	_refrescar()
 
 
@@ -413,7 +501,7 @@ func ajustar(dir: int) -> void:
 		Sfx.play_ui("no_puedes_ui")
 		return
 	s.value = nuevo
-	Sfx.play_ui("ui_tick")
+	Sfx.clic_menu("ui_tick")
 
 
 ## Enter / clic: Continuar cierra, el interruptor se invierte, Reiniciar y Salir piden confirmación (un segundo Enter confirma), el deslizador no se acciona («no puedes»).
@@ -427,7 +515,10 @@ func accion() -> void:
 			_alternar_sensacion()
 		"submenu":
 			Sfx.play_ui("ui_equipar")
-			if String(d["id"]) == "creditos":
+			if d.id == "hud":
+				_panel.hide()
+				opciones.show()
+			elif String(d["id"]) == "creditos":
 				abrir_creditos()
 			else:
 				abrir_controles()
@@ -437,7 +528,7 @@ func accion() -> void:
 			var id: String = String(d["id"])
 			if confirmando != id:
 				confirmando = id
-				Sfx.play_ui("ui_tick")
+				Sfx.clic_menu("ui_tick")
 				_refrescar()
 				return
 			Sfx.play_ui("ui_equipar")
@@ -502,14 +593,14 @@ func _escape() -> void:
 	if en_controles:
 		if capturando:
 			capturando = false
-			Sfx.play_ui("ui_tick")
+			Sfx.clic_menu("ui_tick")
 			_refrescar_controles()
 		else:
 			cerrar_controles()
 		return
 	if confirmando != "":
 		confirmando = ""
-		Sfx.play_ui("ui_tick")
+		Sfx.clic_menu("ui_tick")
 		_refrescar()
 	else:
 		cerrar()
@@ -593,7 +684,7 @@ func cerrar_controles() -> void:
 	if not en_controles:
 		return
 	_salir_de_controles()
-	Sfx.play_ui("ui_tick")
+	Sfx.clic_menu("ui_tick")
 	_refrescar()
 
 
@@ -622,7 +713,7 @@ func ctrl_elegir(i: int, sonar: bool = true) -> void:
 	if i != ctrl_fila:
 		ctrl_fila = i
 		if sonar and abierta:
-			Sfx.play_ui("ui_tick")
+			Sfx.clic_menu("ui_tick")
 	_refrescar_controles()
 
 
@@ -640,7 +731,7 @@ func ctrl_accion() -> void:
 			aviso_controles = "Pulsa la tecla o el botón del ratón nuevo para «%s» (Esc cancela)" % Controles.texto(id_c)
 		else:
 			aviso_controles = "Pulsa la tecla nueva para «%s» (Esc cancela)" % Controles.texto(id_c)
-		Sfx.play_ui("ui_tick")
+		Sfx.clic_menu("ui_tick")
 	elif ctrl_fila == n:
 		Controles.restaurar()
 		guardar_ajustes()
@@ -830,7 +921,7 @@ func cerrar_creditos() -> void:
 	if not en_creditos:
 		return
 	_salir_de_controles()
-	Sfx.play_ui("ui_tick")
+	Sfx.clic_menu("ui_tick")
 	_refrescar()
 
 
@@ -895,6 +986,10 @@ func _input(event: InputEvent) -> void:
 		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:
+		return
+	if abierta and opciones.visible:
+		get_viewport().set_input_as_handled()
+		opciones.tecla(KEY_ESCAPE if k.is_action("pausa") else k.keycode)
 		return
 	if abierta and en_controles and capturando:        # B1: la tecla que se pulsa es la nueva (con Ctrl o Alt puestos también: Ctrl solo se puede asignar así)
 		get_viewport().set_input_as_handled()

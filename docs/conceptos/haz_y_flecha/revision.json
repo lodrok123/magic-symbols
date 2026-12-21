@@ -1,0 +1,41 @@
+{
+  "tanda": "Haz y flecha: la flecha golpea, el haz calienta",
+  "actualizado": "2026-12-18 19:21:02",
+  "puzles": {
+    "fila_que_se_apaga": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-18 19:18:09"
+    },
+    "sello_de_cera": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-18 19:18:16"
+    },
+    "mazo_golpear_o_quemar": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-18 19:18:38"
+    },
+    "campana_del_barranco": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-18 19:20:34"
+    },
+    "escudo_de_madera": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-18 19:20:48"
+    },
+    "dos_ritos": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-18 19:20:57"
+    },
+    "regla_flecha_larga": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-18 19:21:02"
+    }
+  }
+}

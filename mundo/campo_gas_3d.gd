@@ -73,35 +73,103 @@ func paso(delta: float) -> void:
 		_avanzar(0.1)
 
 
+## 20/12 (rendimiento): mismo cálculo, en el mismo orden y con las mismas operaciones que la versión celda a celda
+## (resultado idéntico al bit), pero sin crear Vector3i ni llamar a indice()/dentro() por vecino: los vecinos van por
+## desplazamiento de índice, el borde por comparación y los seis vecinos desenrollados. Unas 6 veces más rápido
+## (prueba: herramientas/prueba_campo_gas_identico.gd).
 func _avanzar(dt: float) -> void:
-	siguiente = concentracion.duplicate()
+	var con: PackedFloat32Array = concentracion
+	var sig: PackedFloat32Array = con.duplicate()
+	var blq: PackedByteArray = bloqueada
+	var tx: int = tam.x
+	var ty: int = tam.y
+	var tz: int = tam.z
+	var paso_y: int = tx
+	var paso_z: int = tx * ty
+	var con_flujo: bool = flujo_local.is_valid()
+	# Arrastre por dirección (orden de DIRECCIONES: +x, −x, +y, −y, +z, −z), como maxf(0, aire·d) del original.
+	var a0: float = maxf(0.0, viento.x)
+	var a1: float = maxf(0.0, -viento.x)
+	var a2: float = maxf(0.0, viento.y)
+	var a3: float = maxf(0.0, -viento.y)
+	var a4: float = maxf(0.0, viento.z)
+	var a5: float = maxf(0.0, -viento.z)
 	var cambio: bool = false
-	for z in range(tam.z):
-		for y in range(tam.y):
-			for x in range(tam.x):
-				var c := Vector3i(x, y, z)
-				var i: int = indice(c)
-				var valor: float = concentracion[i]
-				if valor <= 0.000001 or bloqueada[i] != 0: continue
+	var i: int = -1
+	for z in range(tz):
+		for y in range(ty):
+			for x in range(tx):
+				i += 1
+				var valor: float = con[i]
+				if valor <= 0.000001 or blq[i] != 0: continue
 				var restante: float = valor
-				var aire: Vector3 = flujo_local.call(centro_celda(c)) if flujo_local.is_valid() else viento
-				for d in DIRECCIONES:
-					var vecino: Vector3i = c + d
-					if not dentro(vecino) or bloqueada[indice(vecino)] != 0: continue
-					var j: int = indice(vecino)
-					var difusion: float = maxf(0.0, valor - concentracion[j]) * dt * 0.65
-					var arrastre: float = maxf(0.0, aire.dot(Vector3(d))) * valor * dt / lado * 0.4
-					var cantidad: float = minf(restante, difusion + arrastre)
-					siguiente[i] -= cantidad
-					siguiente[j] += cantidad
-					restante -= cantidad
-					cambio = cambio or cantidad > 0.000001
-	for i in range(siguiente.size()):
-		var disuelto: float = siguiente[i] * (1.0 - exp(-disipacion * dt))
+				if con_flujo:
+					var aire: Vector3 = flujo_local.call(centro_celda(Vector3i(x, y, z)))
+					a0 = maxf(0.0, aire.dot(Vector3(1, 0, 0)))
+					a1 = maxf(0.0, aire.dot(Vector3(-1, 0, 0)))
+					a2 = maxf(0.0, aire.dot(Vector3(0, 1, 0)))
+					a3 = maxf(0.0, aire.dot(Vector3(0, -1, 0)))
+					a4 = maxf(0.0, aire.dot(Vector3(0, 0, 1)))
+					a5 = maxf(0.0, aire.dot(Vector3(0, 0, -1)))
+				# Los seis vecinos en el orden de DIRECCIONES (+x, −x, +y, −y, +z, −z), desenrollados.
+				if x + 1 < tx:
+					var j: int = i + 1
+					if blq[j] == 0:
+						var cantidad: float = minf(restante, maxf(0.0, valor - con[j]) * dt * 0.65 + a0 * valor * dt / lado * 0.4)
+						sig[i] -= cantidad
+						sig[j] += cantidad
+						restante -= cantidad
+						if cantidad > 0.000001: cambio = true
+				if x > 0:
+					var j: int = i - 1
+					if blq[j] == 0:
+						var cantidad: float = minf(restante, maxf(0.0, valor - con[j]) * dt * 0.65 + a1 * valor * dt / lado * 0.4)
+						sig[i] -= cantidad
+						sig[j] += cantidad
+						restante -= cantidad
+						if cantidad > 0.000001: cambio = true
+				if y + 1 < ty:
+					var j: int = i + paso_y
+					if blq[j] == 0:
+						var cantidad: float = minf(restante, maxf(0.0, valor - con[j]) * dt * 0.65 + a2 * valor * dt / lado * 0.4)
+						sig[i] -= cantidad
+						sig[j] += cantidad
+						restante -= cantidad
+						if cantidad > 0.000001: cambio = true
+				if y > 0:
+					var j: int = i - paso_y
+					if blq[j] == 0:
+						var cantidad: float = minf(restante, maxf(0.0, valor - con[j]) * dt * 0.65 + a3 * valor * dt / lado * 0.4)
+						sig[i] -= cantidad
+						sig[j] += cantidad
+						restante -= cantidad
+						if cantidad > 0.000001: cambio = true
+				if z + 1 < tz:
+					var j: int = i + paso_z
+					if blq[j] == 0:
+						var cantidad: float = minf(restante, maxf(0.0, valor - con[j]) * dt * 0.65 + a4 * valor * dt / lado * 0.4)
+						sig[i] -= cantidad
+						sig[j] += cantidad
+						restante -= cantidad
+						if cantidad > 0.000001: cambio = true
+				if z > 0:
+					var j: int = i - paso_z
+					if blq[j] == 0:
+						var cantidad: float = minf(restante, maxf(0.0, valor - con[j]) * dt * 0.65 + a5 * valor * dt / lado * 0.4)
+						sig[i] -= cantidad
+						sig[j] += cantidad
+						restante -= cantidad
+						if cantidad > 0.000001: cambio = true
+	var k_dis: float = 1.0 - exp(-disipacion * dt)
+	for n in range(sig.size()):
+		var s: float = sig[n]
+		if s == 0.0: continue                      # 0 · k = 0 y max(0, 0) = 0: nada que disolver ni que contar
+		var disuelto: float = s * k_dis
 		perdida += disuelto
-		siguiente[i] = maxf(0.0, siguiente[i] - disuelto)
+		sig[n] = maxf(0.0, s - disuelto)
 		cambio = cambio or disuelto > 0.000001
-	concentracion = siguiente
+	siguiente = sig
+	concentracion = sig
 	if cambio: version += 1
 
 

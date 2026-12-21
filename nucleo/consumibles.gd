@@ -187,6 +187,7 @@ func usar(id: String) -> bool:
 			if not _efecto_generico(id, ef):
 				_rechazar("Eso no se usa así")
 				return false
+	_est().registrar_uso(id)
 	_tras_gastar(id)
 	return true
 

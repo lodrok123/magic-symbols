@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/CuevaTerraFina.tscn" id="1"]
+[ext_resource type="Script" path="res://laboratorios/pasadizo_natural.gd" id="2"]
+
+[node name="CuevaTerraFina" instance=ExtResource("1")]
+modo_inicial = 1
+
+[node name="Pasadizo" type="Node" parent="."]
+script = ExtResource("2")
+ruta_principal = true
+

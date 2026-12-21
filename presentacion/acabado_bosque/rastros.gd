@@ -69,7 +69,7 @@ func pisar(p: Vector2, lado: int) -> void:
 	poner(pie,0,_dir_paso)
 
 ## Un hechizo que golpea (Vfx3D.impacto). Devuelve false si el elemento no deja marca.
-func impacto(p: Vector2, elemento: String) -> bool:
+func impacto(p: Vector2, elemento: String, edad_inicial: float = 0.0) -> bool:
 	if not DE_ELEMENTO.has(elemento):
 		return false
 	var modo: int = DE_ELEMENTO[elemento]
@@ -79,7 +79,7 @@ func impacto(p: Vector2, elemento: String) -> bool:
 		var marca := datos.get_pixel(i,0)
 		if int(marca.a) == modo and tiempo-marca.b < 3.0 and Vector2(marca.r,marca.g).distance_to(p) < 0.4:
 			return false
-	poner(p,modo)
+	poner(p,modo,Vector2.RIGHT,edad_inicial)
 	return true
 
 func muestra(centro: Vector2, vista: int) -> void:

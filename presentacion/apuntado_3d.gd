@@ -436,8 +436,17 @@ func mostrar(recorrido: Dictionary, origen: Vector3, dir: Vector3, largo: float,
 			_cinta(sm, _a_ras(c), true)
 			con_sombra = true
 		if motivo == "":
-			for q in quiebres(c):
-				rebotes_dibujados.append(q)
+			# El imán puede curvar la cinta. Solo el choque real merece rombo.
+			var contactos: Array = recorrido.get("contactos", [])
+			if k < contactos.size():
+				var puntos: PackedVector3Array = contactos[k]
+				if bajar_vuelo_recto and _vuela_alto(caminos_dibujados[k]) and _vuelo_plano(caminos_dibujados[k]):
+					puntos = _a_ras(puntos)
+				for punto in puntos:
+					rebotes_dibujados.append(punto)
+			else:
+				for q in quiebres(c):
+					rebotes_dibujados.append(q)
 	_mat_cinta.set_shader_parameter("largo", largo_max)
 	_mat_tenue.set_shader_parameter("largo", largo_max)
 	_mat_sombra.set_shader_parameter("largo", largo_max)

@@ -347,6 +347,31 @@ func enfriar_en(c: Vector2i, via: String = VIA_AGUA) -> void:
 		apagada.emit()
 
 
+## 18/12/2026 (MS-480, Pablo en el laboratorio de conceptos el 8/12: «también podemos aceptar tierra como solución si pones un suelo»): TIERRA + SUELO sobre una casilla de lava la cubre
+## de roca pisable. Solo esa casilla (el agua enfría también las cuatro vecinas) y con la misma regla de `vuelve`: es una costra, no un puente. La llama `GlifoSuelo` (toque y tramo).
+const VIA_TIERRA: String = "tierra"
+
+func cubrir_con_tierra(c: Vector2i) -> bool:
+	if not _lava.has(c):
+		return false
+	_enfriar(c, VIA_TIERRA)
+	if _lava.is_empty():
+		is_lit = false
+		apagada.emit()
+	return true
+
+
+## La lava que tiene la casilla `c` ahora mismo como lava (no roca ni puente), o null. Las lavas están en el grupo «lava3d».
+static func en(c: Vector2i) -> Lava3D:
+	var arbol := Engine.get_main_loop() as SceneTree
+	if arbol == null:
+		return null
+	for n in arbol.get_nodes_in_group("lava3d"):
+		if n is Lava3D and (n as Lava3D).es_lava(c):
+			return n as Lava3D
+	return null
+
+
 ## --- Por dentro ---
 
 func _enfria(m: Dictionary) -> bool:

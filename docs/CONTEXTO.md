@@ -1,6 +1,6 @@
 # Magic Symbols: contexto del proyecto
 
-**FUENTE DE VERDAD de cómo se trabaja.** Qué es el juego: `docs/GDD.md`. Dónde está hoy: `docs/DIRECCION_2026-11-02.md`.
+**FUENTE DE VERDAD de cómo se trabaja.** Qué es el juego: `docs/GDD.md`. Qué está decidido hoy: `docs/DECISIONES_VIGENTES.md`. La ruta de la demo: `docs/RUTA_DEMO.md`. Las tareas: el tablero (`Documents\magic-symbols\tablero`).
 
 | documento | cuenta |
 |---|---|
@@ -8,7 +8,7 @@
 | `docs/CONTEXTO.md` (este) | cómo se trabaja, vocabulario |
 | `ARQUITECTURA.md` | lo que el código hace hoy, con el porqué (partes de la era 2D desfasadas: `docs/DECISIONES_CHATS.md` §2) |
 | `docs/DISENO_FUTURO.md` | lo que se quiere que haga, con coste y decisiones pendientes |
-| `docs/DIRECCION_2026-11-02.md` | el asesoramiento más reciente: lo maduro, lo verde y seis direcciones |
+| `docs/DECISIONES_VIGENTES.md` | lo decidido hoy, con la tabla «Ya no vale»: manda sobre los demás |
 | `docs/PENDIENTES.md`, `docs/DECISIONES_CHATS.md` | tareas abiertas y decisiones de Pablo |
 | `docs/PROPIETARIOS.md` | qué contexto toca qué archivo |
 
@@ -71,7 +71,7 @@ Repositorio `lodrok123/magic-symbols` (privado). Copias de trabajo conocidas: `E
 
 ## Estado
 
-Ver `docs/GDD.md` (estado en cinco líneas) y `docs/DIRECCION_2026-11-02.md` §1 (el detalle). Tareas abiertas: `docs/PENDIENTES.md`. Lo que cada sesión hizo: `docs/DIARIO.md`.
+Ver `docs/DECISIONES_VIGENTES.md` (lo decidido hoy) y `docs/RUTA_DEMO.md` (la ruta de la demo). Tareas abiertas: el tablero (`docs/PENDIENTES.md` es anterior y ya está importado). Lo que cada sesión hizo: `docs/DIARIO.md`.
 
 ---
 
@@ -92,10 +92,10 @@ La voz del personaje: primera persona, frases cortas, humor seco, se le nota que
 | `docs/PROPIETARIOS.md` | quién toca qué archivo; contratos entre contextos |
 | `ARQUITECTURA.md` | lo que el código hace hoy |
 | `docs/DISENO_FUTURO.md` | lo que se quiere hacer |
-| `docs/DIRECCION_2026-11-02.md` | dónde está el proyecto |
+| `docs/DECISIONES_VIGENTES.md` | lo decidido hoy |
 | `docs/PLAN_VFX_ELEMENTOS.md` | pilares y plan de VFX y estado del mundo |
 | `docs/PLAN_ARREGLOS.md` | tareas con responsable y fase |
-| `docs/NUEVOS_SISTEMAS.md`, `docs/ESTADOS_SUELO.md`, `docs/TEST2_CONCLUSIONES.md`, `docs/QA_ARTE.md` | referencia del Juego |
+| `docs/NUEVOS_SISTEMAS.md`, `docs/ESTADOS_SUELO.md`, `docs/TEST2_CONCLUSIONES.md` | referencia del Juego |
 | `docs/ARTE.md`, `docs/ASSETS_PENDIENTES.md` | referencia del arte (`ARTE.md` §1 y §2 vigentes; el resto es de la era 2D) |
 
 `docs/DIARIO.md` no se sube: se lee del disco, porque cambia cada sesión. `docs/ANIMACION.md` y `docs/PERSONAJE.md` describen el animador 2D antiguo: históricos.

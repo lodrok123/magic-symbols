@@ -252,7 +252,8 @@ func _sujetar_recursos() -> void:
 	if not _sujetos_de.has("_impacto"):
 		_sujetos_de["_impacto"] = true
 		for v in ImpactoFuegoToy.Variante.values():
-			var imp: Node3D = ImpactoFuegoToy.crear(v, Vector3.UP, 0.5)
+			var imp := ImpactoFuegoToy.crear(v, Vector3.UP, 0.5)
+			imp.de_proyectil = true
 			raiz.add_child(imp)
 			_recoger_materiales(imp, _sujetos)
 		TintaConjuro3D.polvo(raiz, Vector3.ZERO)
@@ -383,7 +384,6 @@ static func _instancia(elemento: String) -> Node3D:
 			t.set("normal_arriba", TierraToy.NORMAL_ARRIBA_JUEGO)     # 12/11: con el sol casi vertical del juego las púas se veían oscuras contra la hierba (en el lab, no)
 		_:
 			t = FuegoToy.new()
-			(t as FuegoToy).bola_3d = elemento == "fuego"
 	t.set("casilla", Terreno3D.casilla)
 	return t
 
@@ -427,8 +427,22 @@ static func _radio_carga(h: Hechizo) -> float:
 	if h == null:
 		return 0.3
 	if h.proyectil:
-		return maxf(h.semiejes_vuelo.x, h.semiejes_vuelo.z) * Terreno3D.casilla
+		var e := FuegoToy.semiejes_visuales_vuelo(h)
+		return maxf(e.x, e.z) * Terreno3D.casilla
 	return clampf(maxf(h.semieje_x, h.semieje_z) * Terreno3D.casilla, 0.15, CARGA_RADIO_MAX)
+
+
+## El proyectil de fuego concentra las chispas sin los aros genéricos de mano y libro.
+static func carga_solo_chispas(h: Hechizo) -> bool:
+	return h != null and h.elemento == "fuego" and h.proyectil and not h.haz and usa_toy("fuego")
+
+
+static func _cargar_en_mano(t: Node3D, h: Hechizo, dur: float) -> void:
+	var r := _radio_carga(h)
+	if t is FuegoToy and carga_solo_chispas(h):
+		(t as FuegoToy).empezar_carga(dur, r, true)
+	else:
+		t.call("empezar_carga", dur, r)
 
 
 # 7/12: entra / sale el modo de apuntar del Lanzador3D.
@@ -467,9 +481,7 @@ func _empezar_carga_apuntando() -> void:
 	var t: Node3D = _nuevo(elemento)
 	_colgar(t)
 	t.global_position = _pos_mano_lanzador()
-	if t is FuegoToy and (t as FuegoToy).bola_3d:
-		(t as FuegoToy).carga_bola_visible = h != null and h.proyectil and not h.haz
-	t.call("empezar_carga", CARGA_APUNTAR_S * maxf(Engine.time_scale, 0.05), _radio_carga(h))      # el apuntado va a cámara lenta: se llena en CARGA_APUNTAR_S reales
+	_cargar_en_mano(t, h, CARGA_APUNTAR_S * maxf(Engine.time_scale, 0.05))      # el apuntado va a cámara lenta: se llena en CARGA_APUNTAR_S reales
 	_carga = t
 	_carga_el = elemento
 	_carga_apuntando = true
@@ -496,13 +508,10 @@ func _empezar_carga(elemento: String, pos: Vector3) -> void:
 	if _lanzador != null and _lanzador.has_method("tiempos_conjuro"):
 		t_forma = float((_lanzador.call("tiempos_conjuro", elemento) as Array)[2])
 	var dur: float = maxf(t_forma + carga_s, CARGA_MIN_S)
-	var r: float = _radio_carga(h)
 	var t: Node3D = _nuevo(elemento)
 	_colgar(t)
 	t.global_position = pos
-	if t is FuegoToy and (t as FuegoToy).bola_3d:
-		(t as FuegoToy).carga_bola_visible = h != null and h.proyectil and not h.haz
-	t.call("empezar_carga", dur, r)
+	_cargar_en_mano(t, h, dur)
 	_carga = t
 	_carga_el = elemento
 	cargas += 1
@@ -589,8 +598,6 @@ func _proyectil(ref: WeakRef) -> void:
 		if _con_luz.size() > 64:
 			_con_luz.clear()
 		_con_luz[lin] = true
-	if t is FuegoToy:
-		(t as FuegoToy).rapidez_bola(hv.v.length())
 	_sigue.append({"toy": weakref(t), "hv": weakref(hv), "ruta": [], "t": 0.0})
 	hv.terminado.connect(_al_terminar.bind(weakref(t)), CONNECT_ONE_SHOT)
 	hv.rebotado.connect(_al_rebotar.bind(weakref(t)))
@@ -628,8 +635,6 @@ func _orientar_tras_rebote(t: Node3D) -> void:
 			var hv: HechizoVivo = (s["hv"] as WeakRef).get_ref() as HechizoVivo
 			if hv != null and is_instance_valid(hv):
 				_orientar(t, hv.v)
-				if t is FuegoToy:
-					(t as FuegoToy).rapidez_bola(hv.v.length())
 
 
 ## El HechizoVivo desaparece sin haber dicho `terminado` (cambio de nivel, lo libera una prueba): el toy se apaga donde esté.
@@ -662,8 +667,6 @@ func _process(delta: float) -> void:
 			if hv.activo:
 				t.global_position = hv.global_position
 				_orientar(t, hv.v)
-				if t is FuegoToy:
-					(t as FuegoToy).rapidez_bola(hv.v.length())
 				if hv._radio_u < hv._radio_pleno_u and hv._radio_pleno_u > 0.0:
 					t.scale = Vector3.ONE * clampf(hv._radio_u / hv._radio_pleno_u, 0.05, 1.0)      # `crece`: nace pequeño y llega a su tamaño en vuelo
 				else:
@@ -771,6 +774,22 @@ func _en_hechizo(_estado: String, elemento: String, g: Dictionary, origen: Vecto
 		return
 	if g.has("estalla"):
 		vida = clampf(float((g["estalla"] as Dictionary)["t"]), VIDA_MIN, VIDA_MAX)      # 3/11 (R5): la bola de agua que crece estalla cuando dice la lógica
+	if Lanzador3D.MuroFuego.aplica(hv.h):
+		var total := 0
+		for ev in g.get("eventos", []):
+			if total >= SITIOS_MAX:
+				break
+			var pos2: Vector2 = ev["pos"]
+			var dir2: Vector2 = ev["dir"]
+			var orientacion := Vector3(dir2.x, 0, dir2.y).normalized()
+			var muro := Lanzador3D.MuroFuego.new(hv.h, Vector3(pos2.x, suelo, pos2.y), orientacion)
+			var crear := _muro_fijo.bind(hv.h, muro.centro, orientacion, float(g["vida_total"]), total > 0)
+			if float(ev["t"]) > 0.0:
+				get_tree().create_timer(float(ev["t"]), false).timeout.connect(crear)
+			else:
+				crear.call()
+			total += 1
+		return
 	var sitios: Array = []
 	var ruta: Array = []
 	for e in (g.get("eventos", []) as Array):
@@ -829,6 +848,12 @@ func _huella(g: Dictionary, centro: Vector3, d: Vector3) -> Vector2:
 	return Vector2(maxf(semi + cas * 0.6, cas * 1.75), maxf(delante + cas * 0.6, cas * 2.0))
 
 
+func _muro_fijo(h: Hechizo, centro: Vector3, d: Vector3, vida: float, sin_luz: bool) -> void:
+	var t := _volumen("fuego", h, centro, d, vida)
+	if sin_luz and t != null:
+		_sin_luz(t)
+
+
 func _volumen(elemento: String, h: Hechizo, pie: Vector3, d: Vector3, vida: float, huella: Vector2 = Vector2.ZERO) -> Node3D:
 	if _vivos >= MAX_VIVOS:
 		return null
@@ -843,8 +868,11 @@ func _volumen(elemento: String, h: Hechizo, pie: Vector3, d: Vector3, vida: floa
 	t.global_position = pos
 	t.look_at(pos + d, Vector3.UP)                 # el X del muro queda de lado al tiro
 	t.rotate_y(float(FuegoToy.describir(h, Terreno3D.casilla)["giro_y"]))
-	t.call("lanzar", -1.0)
-	_expira_en(t, vida)
+	if Lanzador3D.MuroFuego.aplica(h):
+		t.call("lanzar", vida)   # el repliegue ocurre dentro de la vida de la zona
+	else:
+		t.call("lanzar", -1.0)
+		_expira_en(t, vida)
 	return t
 
 
@@ -1030,7 +1058,6 @@ func _haz(elemento: String, h: Hechizo, hz: Dictionary, suelo: float, vida: floa
 		return
 	var desde: Vector3 = hz["desde"] as Vector3
 	var hasta: Vector3 = hz["hasta"] as Vector3
-	var largo: float = maxf(float(hz.get("largo", desde.distance_to(hasta))), 0.3)
 	var t: Node3D = _nuevo(elemento)
 	t.call("desde_hechizo", h)
 	# Integración 10/11: el haz de TIERRA nace a los pies (origen) con su alto fijo (REF_HAZ); el resto, de la mano. Los choques (9/11) se pasan a TODOS los toys que los
@@ -1043,6 +1070,7 @@ func _haz(elemento: String, h: Hechizo, hz: Dictionary, suelo: float, vida: floa
 	if "escala_haz" in t:
 		t.set("escala_haz", k)
 	var al: Vector3 = Vector3(hasta.x - inicio.x, 0.0, hasta.z - inicio.z)
+	var largo := maxf(al.length(), 0.3)  # desde la boca real del toy hasta la punta en planta
 	var chq: Array = _choques_locales(hz.get("choques", []) as Array, inicio, al)
 	var hielo: HieloToy = t as HieloToy
 	if hielo != null:
@@ -1072,6 +1100,16 @@ func _haz(elemento: String, h: Hechizo, hz: Dictionary, suelo: float, vida: floa
 	elif elemento == "agua" and t is AguaToy and _haz_con_gas(h, hz, suelo, vida, "agua"):
 		HazGasJuego.ocultar_toy(t)           # 10/11: el gas en modo agua dibuja el chorro, la lámina y las gotas; el AguaToy sigue vivo pero no se ve
 		HazAdornosToy.poner(t.get_parent(), hz, elemento, vida, suelo, origen)      # 25/11: rocío y vaho en la mano, salpicadura y espuma donde choca
+	elif elemento == "agua" and t is AguaToy:
+		# Sin gas disponible, el cono del toy también debe alcanzar al
+		# enemigo durante el retroceso. Anclar la boca a la mano.
+		for ch in hz.get("choques", []):
+			if ch.has("cuerpo_id") and ch.get("corte", false):
+				if ap_n != null and ap_n.has_animation("nacer"):
+					ap_n.speed_scale = maxf(ap_n.speed_scale, ap_n.get_animation("nacer").length / 0.12)
+				var seguir := t.create_tween()
+				seguir.tween_method(_agua_sobre_cuerpo.bind(t, ch.cuerpo_id, desde, al.normalized(), largo, alto), 0.0, 1.0, vida)
+				break
 	elif elemento == "viento" and _haz_con_gas(h, hz, suelo, vida, "viento"):
 		HazGasJuego.ocultar_toy(t)           # 11/11: el gas en modo viento dibuja la hélice de bruma, el polvo y las hojas (ajuste vfx_haz_gas_viento, encendido de serie desde el 11/11)
 	elif elemento == "rayo" and _haz_con_gas(h, hz, suelo, vida, "rayo"):
@@ -1083,6 +1121,26 @@ func _haz(elemento: String, h: Hechizo, hz: Dictionary, suelo: float, vida: floa
 ## 10/11: el de AGUA igual, con el gas en modo agua y su propio ajuste `magic_symbols/vfx_haz_gas_agua`; si no, el AguaToy HAZ de siempre. El tope es de los dos juntos.
 ## Solo dibuja: lo que hace el haz (daño, alcance, ticks, choques) lo sigue decidiendo HechizoVivo.
 var gas: HazGasJuego = null
+
+
+static func _agua_sobre_cuerpo(_t: float, toy: AguaToy, id: int, mano: Vector3, dir: Vector3, largo: float, alto: float) -> void:
+	var ob := instance_from_id(id) as Combate3D
+	if not is_instance_valid(ob) or not ob.is_inside_tree() or ob.muerto or not is_instance_valid(toy):
+		return
+	var ch := {}
+	HechizoVivo._ajustar_contacto_haz(ch, ob, mano, dir)
+	if not ch.has("punto"):
+		return
+	var a: Vector3 = ch.punto - mano
+	var d := a.dot(dir)
+	if d < 0.2 or d > largo + 1.35 or absf(a.dot(dir.cross(Vector3.UP))) > 0.45:
+		return
+	var cel := Terreno3D.celda_de(ch.punto)
+	if not Terreno3D.en_mapa(cel) or Terreno3D.celda_solida(cel, 0):
+		return
+	var base := Basis.looking_at(a.normalized(), Vector3.UP)
+	base.z *= a.length() / largo
+	toy.global_transform = Transform3D(base, mano - base.y * alto)
 
 
 func _haz_con_gas(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String = "fuego") -> bool:

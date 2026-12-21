@@ -127,3 +127,205 @@ static func _dibujar(padre: Node3D, pos: Vector3, col: Color, radio: float) -> v
 	var tw2: Tween = disco.create_tween()
 	tw2.tween_property(md, "albedo_color:a", 0.0, T_DESTELLO).set_ease(Tween.EASE_OUT)
 	tw2.tween_callback(disco.queue_free)
+
+
+## Una lámina por reacción. La resistencia es un instante y el mareo usa el reloj del enemigo.
+static func _lamina(dueno: Node3D, nombre: String, tam: Vector2, shader: Shader = preload("res://presentacion/vfx/shaders/respuesta_golpe.gdshader")) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nombre
+	mi.mesh = QuadMesh.new()
+	mi.scale = Vector3(tam.x, tam.y, 1.0)
+	mi.extra_cull_margin = tam.x
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("edad", 0.0)
+	mat.render_priority = 6
+	mi.material_override = mat
+	dueno.add_child(mi)
+	return mi
+
+
+static func resistir(dueno: Node3D, altura: float, direccion: Vector3) -> void:
+	if not dueno.is_inside_tree():
+		return
+	var previo := dueno.get_node_or_null("GolpeResistido")
+	if previo != null:
+		previo.free()
+	var mi := _lamina(dueno, "GolpeResistido", Vector2.ONE * clampf(altura*1.95, 1.4, 3.2))
+	mi.position.y = altura*0.52
+	var mat := mi.material_override as ShaderMaterial
+	mat.set_shader_parameter("origen", -direccion.normalized() if direccion.length_squared() > 0.0001 else Vector3.RIGHT)
+	var tw := mi.create_tween()
+	tw.tween_property(mat, "shader_parameter/edad", 0.46, 0.46)
+	tw.tween_callback(mi.queue_free)
+
+
+static func mareo(dueno: Node3D, mi: MeshInstance3D, alto: float, restante: float, delta: float) -> MeshInstance3D:
+	if restante <= 0.0:
+		if is_instance_valid(mi):
+			mi.visible = false
+			mi.queue_free()
+		return null
+	if not is_instance_valid(mi):
+		mi = _lamina(dueno, "Mareo", Vector2(1.0,0.51)*clampf(alto*0.90,0.86,1.50))
+		(mi.material_override as ShaderMaterial).set_shader_parameter("aturdido", true)
+	mi.position.y = alto
+	var mat := mi.material_override as ShaderMaterial
+	var edad := float(mat.get_shader_parameter("edad")) + delta
+	mat.set_shader_parameter("edad", edad)
+	mat.set_shader_parameter("fuerza", smoothstep(0.0,0.08,edad)*smoothstep(0.0,0.14,restante))
+	return mi
+
+
+enum Impacto { DEBIL, BLOQUEO, HIELO, COSTRA }
+
+## Fijo en el punto de contacto aunque el golpe desplace al enemigo.
+static func impacto(dueno: Node3D, tipo: Impacto, altura: float, frente: Vector3 = Vector3.RIGHT) -> void:
+	if not dueno.is_inside_tree():
+		return
+	var bloqueo := tipo == Impacto.BLOQUEO
+	var tam := clampf(altura, 0.8, 1.65) * (1.55 if bloqueo else (2.05 if tipo == Impacto.DEBIL else 2.65))
+	var mi := _lamina(dueno, "Impacto", Vector2.ONE * tam, preload("res://presentacion/vfx/shaders/impacto_combate.gdshader"))
+	mi.top_level = true
+	mi.scale = Vector3(tam, tam, 1.0)
+	mi.global_position = dueno.global_position + Vector3.UP * (0.0 if bloqueo else altura * 0.52)
+	var mat := mi.material_override as ShaderMaterial
+	mat.set_shader_parameter("tipo", tipo)
+	mat.set_shader_parameter("frente", frente)
+	var tw := mi.create_tween()
+	tw.tween_property(mat, "shader_parameter/edad", 1.0, 0.58 if tipo >= Impacto.HIELO else 0.4)
+	tw.tween_callback(mi.queue_free)
+
+
+## Une los dos puntos que resolvió el golpe. La caída o el empuje posterior no arrastran el arco.
+static func salto(desde: Combate3D, hasta: Combate3D, fuego: bool) -> void:
+	if not desde.is_inside_tree() or not hasta.is_inside_tree():
+		return
+	var a := desde.global_position + Vector3.UP * desde.altura * 0.56
+	var b := hasta.global_position + Vector3.UP * hasta.altura * 0.56
+	var mi := _lamina(desde, "SaltoElemental", Vector2.ONE, preload("res://presentacion/vfx/shaders/salto_elemental.gdshader"))
+	mi.top_level = true
+	mi.global_position = a
+	mi.extra_cull_margin = a.distance_to(b) + 1.0
+	var mat := mi.material_override as ShaderMaterial
+	mat.set_shader_parameter("trayecto", b-a)
+	mat.set_shader_parameter("fuego", fuego)
+	var tw := mi.create_tween()
+	tw.tween_property(mat, "shader_parameter/edad", 1.0, 0.46 if fuego else 0.34)
+	tw.tween_callback(mi.queue_free)
+
+
+## El secado ya produce una bocanada central. Los chorros radiales dejan libre la silueta.
+static func vapor_caliente(dueno: Node3D, altura: float) -> void:
+	if not dueno.is_inside_tree():
+		return
+	var humo := VfxReaccion3D.HumoToy.new()
+	humo.name = "VaporCaliente"
+	dueno.add_child(humo)
+	humo.top_level = true
+	humo.global_position = dueno.global_position + Vector3.UP * 0.12
+	var k := clampf(altura, 0.85, 1.5)
+	humo.montar(10, {"mundo": false, "vida": 0.88, "tam_ini": 0.22*k, "tam_fin": 0.72*k})
+	for i in 10:
+		var radial := Vector3.RIGHT.rotated(Vector3.UP, float(i)*TAU/10.0)
+		humo.emitir(radial*0.24*k, (radial*0.72 + Vector3.UP*(1.15 if i%2 else 1.8))*k)
+	humo.create_tween().tween_interval(1.2).finished.connect(humo.queue_free)
+
+
+static func ceguera(dueno: Node3D, mi: MeshInstance3D, altura: float, salto_y: float, restante: float, delta: float) -> MeshInstance3D:
+	if restante <= 0.0:
+		if is_instance_valid(mi):
+			mi.hide()
+			mi.queue_free()
+		return null
+	if not is_instance_valid(mi):
+		mi = _lamina(dueno, "VeloOjos", Vector2(1.28, 0.59)*clampf(altura, 0.84, 1.6), preload("res://presentacion/vfx/shaders/velo_ojos.gdshader"))
+	mi.position.y = altura*0.87 + salto_y
+	var mat := mi.material_override as ShaderMaterial
+	var edad := float(mat.get_shader_parameter("edad")) + delta
+	mat.set_shader_parameter("edad", edad)
+	mat.set_shader_parameter("fuerza", smoothstep(0.0,0.12,edad)*smoothstep(0.0,0.23,restante))
+	return mi
+
+
+enum Rastro { VENENO, PATINA, LAVADO, ASCUAS, CHOQUE }
+
+static func _retirar(mi: GeometryInstance3D) -> void:
+	if is_instance_valid(mi):
+		mi.hide()
+		mi.queue_free()
+
+
+static func _avanzar(mi: GeometryInstance3D, restante: float, delta: float) -> void:
+	var mat := mi.material_override as ShaderMaterial
+	var edad := float(mat.get_shader_parameter("edad")) + delta
+	mat.set_shader_parameter("edad", edad)
+	mat.set_shader_parameter("fuerza", smoothstep(0.0, 0.13, restante))
+
+
+static func atadura(c: Combate3D, mi: MultiMeshInstance3D, restante: float, delta: float) -> MultiMeshInstance3D:
+	if restante <= 0.0:
+		_retirar(mi)
+		return null
+	if not is_instance_valid(mi):
+		var tallo := CylinderMesh.new()
+		tallo.radial_segments = 7
+		tallo.rings = 16
+		tallo.height = 1.0
+		var m := MultiMesh.new()
+		m.transform_format = MultiMesh.TRANSFORM_3D
+		m.mesh = tallo
+		m.instance_count = 7
+		for i in m.instance_count:
+			m.set_instance_transform(i, Transform3D.IDENTITY)
+		mi = MultiMeshInstance3D.new()
+		mi.multimesh = m
+		mi.name = "Atadura"
+		mi.extra_cull_margin = 1.0
+		mi.scale = Vector3.ONE * clampf(c.altura, 0.8, 2.0)
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://presentacion/vfx/shaders/atadura.gdshader")
+		mat.set_shader_parameter("carbon", 0.0)
+		mat.set_shader_parameter("edad", 0.0)
+		mi.material_override = mat
+		c.add_child(mi)
+	_avanzar(mi, restante, delta)
+	return mi
+
+
+static func carbonizar(mi: MultiMeshInstance3D) -> void:
+	if not is_instance_valid(mi):
+		return
+	mi.top_level = true
+	var tw := mi.create_tween()
+	tw.tween_property(mi.material_override, "shader_parameter/carbon", 1.0, 0.32)
+	tw.tween_callback(mi.queue_free)
+
+
+static func rastro(c: Combate3D, mi: MeshInstance3D, tipo: Rastro, restante: float, delta: float, dir: Vector3 = Vector3.RIGHT) -> MeshInstance3D:
+	if restante <= 0.0:
+		_retirar(mi)
+		return null
+	if not is_instance_valid(mi):
+		mi = _lamina(c, "Rastro", Vector2.ONE * clampf(c.altura, 0.84, 1.75) * 2.2, preload("res://presentacion/vfx/shaders/rastro_estado.gdshader"))
+		var mat := mi.material_override as ShaderMaterial
+		mat.set_shader_parameter("tipo", tipo)
+		mat.set_shader_parameter("direccion", dir)
+	mi.position.y = c.altura * 0.53 if tipo == Rastro.VENENO else 0.06
+	_avanzar(mi, restante, delta)
+	return mi
+
+
+static func rafaga(c: Combate3D, tipo: Rastro, dir: Vector3 = Vector3.RIGHT) -> void:
+	if not c.is_inside_tree():
+		return
+	var mi := rastro(c, null, tipo, 1.0, 0.0, dir)
+	mi.top_level = true
+	var altura := clampf(c.altura, 0.8, 1.75)
+	mi.global_position = c.global_position + Vector3.UP * altura * (0.18 if tipo == Rastro.ASCUAS else 0.5)
+	if tipo == Rastro.CHOQUE:
+		mi.global_position += dir * altura * 0.37
+	var tw := mi.create_tween()
+	tw.tween_property(mi.material_override, "shader_parameter/edad", 1.0, 0.55)
+	tw.tween_callback(mi.queue_free)

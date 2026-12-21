@@ -6,7 +6,8 @@ extends Node3D
 ##   · PARA los proyectiles enemigos que la alcanzan: `Contacto.flecha_en` (flechas de goblin y de trampa) y `BolaVeneno3D` (bola del chamán) le preguntan `Lanzador3D.piedra_contiene(p)`, igual que a la
 ##     burbuja y a la guardia. No se pisa ni bloquea a la jugadora (no tiene cuerpo físico). No para golpes cuerpo a cuerpo ni el aliento del dragón.
 ##   · Dura lo que dura la tierra (`persiste` de su runa + `permanencia`); los últimos `Lanzador3D.AVISO_CADUCA` s parpadea. Al acabar CAE al suelo, DAÑA a los enemigos de la casilla donde cae
-##     (el golpe de tierra de siempre: `Lanzador3D._golpear`) y se ROMPE en cascotes (`ImpactoTierraToy`, GOLPE). No se queda ni pesa en placas.
+##     (el golpe de tierra de siempre: `Lanzador3D._golpear`) y se ROMPE en cascotes (`ImpactoTierraToy`, GOLPE). No se queda ni pesa en placas
+##     (20/12: salvo en un PLATO de balanza, cesta o ascensor, donde se queda y pesa 1: `_posar_en_plato`).
 ##   · Una sola piedra viva a la vez: si se lanza otra, la anterior cae.
 ## La lógica avanza con `Lanzador3D._avanzar_caducidades` (el reloj del juego: determinista, lo miden las pruebas). Aquí solo hay lógica y dibujo; todo lo ajustable son estas constantes.
 
@@ -23,7 +24,7 @@ const GIRO_RAD_S: float = 0.5                   ## giro lento sobre sí misma (r
 const INCLINACION_RAD: float = 0.12             ## cuánto se ladea al balancearse (rad)
 const RADIO_ROTURA_CAS: float = 0.55            ## radio (casillas) del impacto de tierra que la rompe en cascotes
 
-enum Estado { SIGUE, CAE, ROTA }
+enum Estado { SIGUE, CAE, ROTA, POSADA }        # POSADA (20/12): se quedó en un plato y pesa (`_posar_en_plato`)
 
 var estado: int = Estado.SIGUE
 var lanz: Lanzador3D = null
@@ -64,7 +65,7 @@ func objetivo() -> Vector3:
 
 ## ¿Está `p` dentro de la piedra (lo que para a un proyectil enemigo)? Solo mientras no se haya roto.
 func contiene(p: Vector3) -> bool:
-	return estado != Estado.ROTA and (p - global_position).length() <= RADIO_BLOQUEO_U
+	return (estado == Estado.SIGUE or estado == Estado.CAE) and (p - global_position).length() <= RADIO_BLOQUEO_U
 
 
 ## Hace caer la piedra ya (la sustituye otra, o se acabó el tiempo). Si ya cae o está rota, no hace nada.
@@ -126,13 +127,33 @@ func _balancear() -> void:
 func _suelo_bajo(p: Vector3) -> float:
 	var c: Vector2i = Terreno3D.celda_de(p)
 	var base: float = Terreno3D.y_pies(c) if (Terreno3D.en_mapa(c) and not Terreno3D.es_vacio(c)) else _y_base
+	if _sobre_agua(c):
+		base = Terreno3D.superficie_agua(c)          # 19/12: sobre el agua se para en la superficie y ahí se hunde (`TierraHundida`)
 	return base + TAMANO_U * 0.5
+
+
+## 19/12/2026 (lámina 0 de tierra_identidad): ¿cae sobre agua de verdad (ni losa encima ni poza de la Coca)? Entonces se hunde en vez de romperse.
+func _sobre_agua(c: Vector2i) -> bool:
+	if not Terreno3D.en_mapa(c) or Terreno3D.plataformas_tierra.has(c) or not Terreno3D.es_agua(c):
+		return false
+	return lanz == null or not is_instance_valid(lanz) or not lanz.pozas_tapables.has(c)
 
 
 ## Llegó al suelo: el golpe de tierra de siempre a los enemigos de la casilla, los cascotes y fuera.
 func _romper() -> void:
 	estado = Estado.ROTA
 	var c: Vector2i = Terreno3D.celda_de(global_position)
+	if _sobre_agua(c):
+		TierraHundida.hundir(lanz if (lanz != null and is_instance_valid(lanz)) else null, c, TAMANO_U, "losa")
+		PlayLog.event("piedra_tierra_hundida", {"celda": [c.x, c.y]})
+		if lanz != null and is_instance_valid(lanz):
+			lanz.piedra_rota(self)
+		queue_free()
+		return
+	if _encajar(c):
+		return
+	if _posar_en_plato(c):
+		return
 	var pie: Vector3 = Terreno3D.centro_de(c, global_position.y - TAMANO_U * 0.5)
 	if lanz != null and is_instance_valid(lanz) and lanz.is_inside_tree() and hechizo != null and hechizo.fuente != null and Terreno3D.en_mapa(c):
 		var hd: Hechizo = hechizo.copiar()
@@ -151,6 +172,81 @@ func _romper() -> void:
 	PlayLog.event("piedra_tierra_rota", {"celda": [c.x, c.y], "golpeados": dano_hecho})
 	if lanz != null and is_instance_valid(lanz):
 		lanz.piedra_rota(self)
+	queue_free()
+
+
+## 19/12/2026 (tierra_identidad, lámina 1 «La piedra que se encaja», aceptada): si cae sobre una casilla de SIMA (vacío), se ENCAJA en el hueco y queda de paso: una losa de tierra
+## a la cota del borde (los pies de la jugadora), que dura lo que una losa del tramo y se deshace igual. Devuelve true si se encajó (entonces ya no daña ni se rompe).
+func _encajar(c: Vector2i) -> bool:
+	if lanz == null or not is_instance_valid(lanz) or not lanz.is_inside_tree() or hechizo == null:
+		return false
+	if not Terreno3D.en_mapa(c) or not Terreno3D.es_vacio(c) or Terreno3D.plataformas_tierra.has(c) or lanz.losa_en_camino(c):
+		return false
+	var celdas: Array[Vector2i] = [c]
+	lanz.levantar_plataforma_tierra(celdas, maxf(GlifoSuelo.vida_de(GlifoSuelo.Caso.PLATAFORMA_TIERRA, hechizo), GlifoSuelo.RELLENO_SIMA_MIN_S), _y_base, GlifoSuelo.TRAMO_EMERGE_S)   # la losa baja del tramo, no el escalón
+	GlifoSuelo.efecto_asentar(lanz, c, _y_base)
+	if get_parent() is Node3D:
+		VfxPuzle3D.polvo(get_parent() as Node3D, Terreno3D.centro_de(c, _y_base) + Vector3(0.0, 0.1, 0.0), 0.7)
+	lanz._sonar_fase_v2("impacto", "tierra", "abajo", Terreno3D.centro_de(c, _y_base))
+	PlayLog.event("piedra_tierra_encaja", {"celda": [c.x, c.y]})
+	estado = Estado.ROTA
+	lanz.piedra_rota(self)
+	queue_free()
+	return true
+
+
+## 20/12/2026 (tierra_identidad, láminas 5 «La balanza nivelada» y 6 «El ascensor de contrapeso», aceptadas): si cae en un PLATO (de una balanza, una cesta o el
+## ascensor: nodos del grupo «plato_peso» con `plato_en(c)`), se QUEDA en él y PESA 1 (grupo `peso`) durante VIDA_EN_PLATO_S; los últimos segundos parpadea y se
+## deshace en cascotes. Va colgada del plato, así que sube y baja con él. En cualquier otro sitio sigue rompiéndose al caer, como siempre.
+const VIDA_EN_PLATO_S: float = 12.0
+var peso_valor: int = 1
+var _resta_plato: float = 0.0
+
+func _posar_en_plato(c: Vector2i) -> bool:
+	if not is_inside_tree():
+		return false
+	var nodo_plato: Node3D = null
+	for p in get_tree().get_nodes_in_group("plato_peso"):
+		if is_instance_valid(p) and p.has_method("plato_en"):
+			var n: Variant = p.call("plato_en", c)
+			if n is Node3D and is_instance_valid(n):
+				nodo_plato = n as Node3D
+				break
+	if nodo_plato == null:
+		return false
+	estado = Estado.POSADA
+	visible = true
+	reparent(nodo_plato, true)
+	position = Vector3(0.0, TAMANO_U * 0.45, 0.0)
+	if _visual != null:
+		_visual.position = Vector3.ZERO
+	add_to_group("peso")
+	_resta_plato = VIDA_EN_PLATO_S
+	set_process(true)
+	if lanz != null and is_instance_valid(lanz) and lanz.mundo is Node3D:
+		VfxPuzle3D.polvo(lanz.mundo as Node3D, global_position - Vector3(0.0, TAMANO_U * 0.3, 0.0), 0.5)
+	if lanz != null and is_instance_valid(lanz):
+		lanz._sonar_fase_v2("impacto", "tierra", "abajo", global_position)
+		lanz.piedra_rota(self)
+	PlayLog.event("piedra_tierra_en_plato", {"celda": [c.x, c.y]})
+	return true
+
+
+func _process(delta: float) -> void:
+	if estado != Estado.POSADA:
+		return
+	_resta_plato -= delta
+	visible = _resta_plato > Lanzador3D.AVISO_CADUCA or int(_resta_plato * 6.0) % 2 == 0
+	if _resta_plato > 0.0:
+		return
+	estado = Estado.ROTA
+	remove_from_group("peso")
+	var mundo: Node = lanz.mundo if (lanz != null and is_instance_valid(lanz)) else null
+	if mundo != null:
+		var cascotes: Node3D = ImpactoTierraToy.crear(ImpactoTierraToy.Variante.GOLPE, Vector3.UP, Terreno3D.casilla * RADIO_ROTURA_CAS * 0.6)
+		mundo.add_child(cascotes)
+		cascotes.global_position = global_position - Vector3(0.0, TAMANO_U * 0.45, 0.0)
+	PlayLog.event("piedra_tierra_plato_deshecha", {"celda": [Terreno3D.celda_de(global_position).x, Terreno3D.celda_de(global_position).y]})
 	queue_free()
 
 

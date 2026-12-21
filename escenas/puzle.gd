@@ -135,6 +135,7 @@ extends Node
 ##              roca estilizada que se EMPUJA igual que el `bloque` de piedra (mismo clip, mismo tacto, una casilla por empujón, no tiende vetas) pero pesa lo suyo: mediana 2, pequeña 1 (bloque de
 ##              piedra 3). Modelo `roca_est[_musgo|_magma]_<forma>` (mediana) o `piedra_est[…]_<forma>` (pequeña); `forma` fuera del tamaño pedido = el de por defecto. Mismas señales y condiciones que `bloque`.
 ##              Las rocas GRANDES (roca_est_0 y 4) siguen siendo muro: no se piden aquí. Una placa `pulsador modo=presencia peso=<n>` solo se pisa con ≥ n de peso encima (la jugadora no cuenta)
+##   cofre      cera=<dosis de fuego sostenido> con abierto=<flag> guarda la fusión en <flag>.cera. Tras abrir se lee papel=<texto> con titulo=<texto> y lectura=<flag>.
 ##   cofre      aparece_si=<expresión de si=> (siempre)  abierto=<flag>  modelo=legendario|epico   CofrePuzle (C3): un Cofre3D (arte/piezas/cofre.tscn) en x,y. Con `abierto` ya puesta al
 ##              montar nace ABIERTO; si no, oculto hasta que `aparece_si` se cumpla (se reevalúa cada 0,2 s y al cambiar cualquier flag) y
 ##              entonces APARECE cerrado (con efecto; si ya se cumplía al montar, sin efecto). El jugador lo abre con E a ≤ 2,7 u; al acabar
@@ -158,7 +159,7 @@ extends Node
 ##              8/12 `arde=si` (PUENTE EN LLAMAS, objetos/puente_arde_3d.gd; ignora `estilo`): tablero de madera que YA arde: se pisa desde el principio pero quema (el estado «quemada» de la jugadora; prende a los enemigos) hasta que
 ##              un golpe de AGUA o frío (flecha, línea o el toque del sello a su casilla) lo apaga; entonces `tendido` (= `apagado`) y se cruza sin daño. `reaviva=<s>`: con un brasero encendido a ≤ 2,5 casillas vuelve a arder a los `s` s
 ##              de apagado (señal `reavivado`). Condiciones `apagado` | `ardiendo`; acción `tender` = apagar.
-##   limo      elemento=fuego|agua|hielo|rayo|tierra|viento (sin teñir)  grande=si (no)   Limo3D (E1, 28/10): el limo elemental. Persigue a brincos y salta encima (15; 30 de grande),
+##   limo      elemento=fuego|agua|hielo|rayo|tierra|viento|sonido|naturaleza (sin teñir)  grande=si (no)   Limo3D (E1, 28/10): el limo elemental. Persigue a brincos y salta encima (15; 30 de grande),
 ##              se tiñe del primer elemento que le llega (hechizo o casilla), con su elemento otra vez crece y, grande, su elemento lo cura. Es un Combate3D: el vigía lo cuenta
 ##              (su casilla de partida es la de la pieza). No bloquea su casilla
 ##   golem      quieto=si (no)                                                      Golem3D (E3, 28/10): el gólem de piedra. De pie nada le hace daño; persigue lento y golpea con aviso (30 y empuje); tras el
@@ -238,6 +239,7 @@ extends Node
 ##              Si el nivel no existe todavía, avisa en consola y en pantalla y no hace nada
 ##   entrada    mira=n|e|s|o (hacia dentro)                                          EntradaNivel3D: el punto de llegada de otro nivel; el ID de la pieza es su nombre (`a=Cueva:desde_bosque`).
 ##              La jugadora aparece en su casilla mirando a `mira` o, sin ella, hacia donde hay más suelo libre seguido. Es también su punto de reaparición. No dibuja ni bloquea
+##   colmena    vacia=si deja solo el banco, sin panal ni abejas.
 ##   colmena    arbol=si|no (si; 13/12: trae su árbol, TIERRA en el tronco la tira con abejas) Colmena3D (F1, 29/10): colgada de un árbol. VIENTO: cae el panal (`panal` 1–2, una vez: flag `<nivel>.colmena.<id>`). FUEGO: arde, nube de
 ##              veneno 3 s y nada de panal. Primitivas hasta que haya pieza. Señales `cae_panal`, `arde`; condición `colgada`|`vacia`
 ##   nube_veneno  vida=<s> (6; 0 = permanente)  radio=<casillas> (1)                 NubeVeneno3D (F4, 29/10): una nube de veneno con vida propia. Envenena a quien esté dentro (2 de vida/s y 3 s después; el antídoto, la capucha de musgo y el
@@ -263,6 +265,10 @@ extends Node
 ##              TornoMarchas3D (16/12, concepto `torno_marchas`): torno de DOS MARCHAS movido por un molino. E en la palanca cambia de rápida (1:1) a lenta
 ##              (piñón engranado: fuerza × 2, velocidad ÷ 2). TIERRA al torno: cuña que no deja bajar la reja; AGUA la saca. La reja de `cuando=<id>.arriba
 ##              hace=<reja>.abrir` sube con el tambor. Señales `arriba`, `abajo`, `lenta`, `rapida`, `cuna`; condiciones `arriba`|`abajo`, `lenta`|`rapida`, `calzado`; acción `cambiar_marcha`.
+##   ascensor   plato=x,y (la casilla de al lado)  pide=<peso> (1)  niveles=<n> (1)  cornisa=<casillas> (ninguna)
+##              PlataformaContrapeso3D (20/12, tierra_identidad lámina 6, F4): plataforma de madera que LLEVA a la jugadora, atada a un plato: con `pide` de peso
+##              en el plato (tierra de un hechizo 1, la piedra de la tierra sola que cae en él 1, rocas 1/2/3) sube `niveles`; sin él baja despacio.
+##              `cornisa=` levanta esas casillas a +`niveles`. Señales `arriba`, `abajo`; condiciones `arriba`|`abajo`.
 ##   nido       (sin claves)                                                        Nido3D (F1): el viento suelta una `pluma`, como mucho cada 45 s. Señal `suelta`
 ##   bancal     flag=<nivel.sala.hecho> (obligatoria)                                Tierra o arena. Agua (o agua → naturaleza) germina la casilla y guarda la flag. 23/11: basta el agua, decisión de la demo.
 ##              Señal `germino`; condiciones `germinado` y `pendiente`. La flag restaura la hierba al volver al mapa.
@@ -410,7 +416,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"jarron": "roto", "caja": "roto", "salida": "usada",
 	"columna": "cae", "estatuas": "completa", "estalagmita": "cae", "geoda": "explota", "bloque": "movido", "roca_empujable": "movido", "vagoneta": "movido", "aguja": "cambia",
 	"guardian": "levanta", "puente": "tendido", "trampa_dragon": "escupe", "trampa_flechas": "dispara",
-	"colmena": "cae_panal", "nube_veneno": "disipada", "respiradero": "exhala", "balsa": "atraca", "secuencia": "completa", "mural": "limpio", "nido": "suelta", "musgo": "recogida", "helecho_cueva": "recogida", "seta_palida": "recogida",
+	"colmena": "cae_panal", "nube_veneno": "disipada", "respiradero": "exhala", "balsa": "atraca", "secuencia": "completa", "mural": "limpio", "nido": "suelta", "pnj": "leida", "nota": "leida", "musgo": "recogida", "helecho_cueva": "recogida", "seta_palida": "recogida",
 	"flor": "recogida", "raiz": "recogida", "lavanda": "recogida", "bayas": "recogida", "helecho": "recogida", "flor_silvestre": "recogida",
 	"tronco_resina": "recogida", "ramas": "recogida", "bejin": "recogida", "brote_chispa": "recogida", "cristal_escarcha": "recogida",      # 7/12: cinco recogibles con E
 	"rebusca": "recogida",      # 10/12: el montón de rebusca (objetos del suelo sin planta propia; ver Recolectable3D)
@@ -419,6 +425,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"mecanismo": "golpea",
 	"colgante": "tira",
 	"torno": "arriba",      # 16/12: torno de dos marchas (TornoMarchas3D)
+	"ascensor": "arriba",      # 20/12: ascensor de contrapeso (PlataformaContrapeso3D)
 	"vena": "llena", "tintero": "escrito",      # 10/12: la sala de la vena recta
 }
 ## Señal de usuario → [señal de Godot, cuántos argumentos trae, filtro]: un filtro `true`/`false` deja pasar solo ese valor del primer argumento.
@@ -438,6 +445,7 @@ const SENALES: Dictionary = {
 	"puente_tablas": {"a_ras": ["cambia", 1, true], "cae": ["cambia", 1, false]},        # 15/12: puente de tablas que el agua levanta
 	"mazo_colgado": {"golpea": ["golpea", 1, null], "caido": ["caido_ahora", 0, null]},        # 15/12: mazo colgado (tanda fisica_totk)
 	"torno": {"arriba": ["arriba", 0, null], "abajo": ["abajo", 0, null], "lenta": ["marcha", 1, true], "rapida": ["marcha", 1, false], "cuna": ["cuna", 1, true]},        # 16/12: torno de dos marchas
+	"ascensor": {"arriba": ["arriba", 0, null], "abajo": ["abajo", 0, null]},        # 20/12: ascensor de contrapeso
 	"tinaja_fragil": {"derramada": ["derramada", 0, null]},
 	"barril_almacen": {"abierto": ["apertura_cambiada", 1, true], "cerrado": ["apertura_cambiada", 1, false]},
 	"caldera": {"abollada": ["danada", 0, null]},
@@ -489,11 +497,12 @@ const SENALES: Dictionary = {
 	"nube_veneno": {"disipada": ["disipada", 0, null]},
 	"respiradero": {"exhala": ["exhala", 0, null], "apagado": ["apagado", 0, null], "prende": ["prende", 0, null], "se_apaga_llama": ["se_apaga_llama", 0, null]},
 	"mecanismo": {"golpea": ["golpea", 0, null], "atascada": ["atasco_cambio", 1, true], "libre": ["atasco_cambio", 1, false]},
-	"colgante": {"tira": ["tira", 0, null], "suelta": ["suelta", 0, null], "rota": ["rota", 0, null], "primera_vez": ["primera_vez", 0, null]},        # R9: `primera_vez` sale una vez por partida (con flag=)
+	"colgante": {"tira": ["tira", 0, null], "suelta": ["suelta", 0, null], "rota": ["rota", 0, null], "primera_vez": ["primera_vez", 0, null], "equilibrada": ["equilibrio", 1, true], "desequilibrada": ["equilibrio", 1, false]},        # R9: `primera_vez` sale una vez por partida (con flag=)
 	"balsa": {"atraca": ["atraca", 0, null], "flota": ["a_flote", 1, true], "se_hunde": ["a_flote", 1, false], "cargada": ["carga_cambia", 1, true], "descargada": ["carga_cambia", 1, false], "suelta_roca": ["roca_descargada", 1, null]},
 	"secuencia": {"completa": ["completa", 0, null], "falla": ["falla", 0, null], "acierta": ["acierta", 2, null]},
 	"mural": {"limpio": ["limpio", 0, null]},
 	"nido": {"suelta": ["suelta", 0, null]},
+	"pnj": {"leida": ["leida", 0, null]}, "nota": {"leida": ["leida", 0, null]},      # 19/12: Habla3D
 	"bancal": {"germino": ["germino", 0, null]},
 	"musgo": {"recogida": ["recogido", 1, null]},
 	"helecho_cueva": {"recogida": ["recogido", 1, null]},
@@ -521,6 +530,7 @@ const CONDICIONES: Dictionary = {
 	"puente_tablas": {"a_ras": ["a_ras", true], "colgando": ["a_ras", false]},
 	"mazo_colgado": {"caido": ["caido", true], "colgado": ["caido", false]},
 	"torno": {"arriba": ["en_lo_alto", true], "abajo": ["en_lo_alto", false], "lenta": ["lenta", true], "rapida": ["lenta", false], "calzado": ["puesta_cuna", true]},
+	"ascensor": {"arriba": ["en_lo_alto", true], "abajo": ["en_el_suelo", true]},
 	"tinaja_fragil": {"rota": ["rota", true], "entera": ["rota", false]},
 	"tinaja": {"mira_n": ["lado", "n"], "mira_e": ["lado", "e"], "mira_s": ["lado", "s"], "mira_o": ["lado", "o"]},      # 15/12: hacia dónde vierte (tinaja con `vuelca=si`)
 	"barril_almacen": {"abierto": ["abierto", true], "cerrado": ["abierto", false]},
@@ -558,7 +568,7 @@ const CONDICIONES: Dictionary = {
 	"colmena": {"colgada": ["colgada", true], "vacia": ["colgada", false]},
 	"respiradero": {"activo": ["activo", true], "apagado": ["activo", false], "ardiendo": ["ardiendo", true]},
 	"mecanismo": {"atascada": ["atascada_ya", true], "libre": ["atascada_ya", false], "activa": ["activa", true], "apagada": ["activa", false], "golpeando": ["golpeando", true]},
-	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true], "hecho": ["hecho", true]},
+	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true], "hecho": ["hecho", true], "equilibrada": ["equilibrada", true]},
 	"goblin": {"ardiendo": ["quemando", true], "apagado": ["quemando", false], "ciego": ["cegado", true], "derrotado": ["muerto", true]},      # 8/12: los resuelve `_cumple` aparte (ver `_estado_goblin`): `quemando` es un reloj, no un bool
 	"balsa": {"atracada": ["atracada", true], "en_ruta": ["atracada", false], "a_flote": ["flota", true], "hundida": ["flota", false], "cargada": ["cargada", true], "vacia": ["cargada", false], "con_roca": ["lleva_roca", true], "sin_roca": ["lleva_roca", false]},
 	"secuencia": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
@@ -634,7 +644,10 @@ const ACCIONES: Dictionary = {
 	"vena": {"llenar": 0}, "tintero": {"usar": 0},      # 10/12: la sala de la vena recta (`llenar` ya lo despacha `_ejecutar` con el de los pesos colgantes; `usar` con el de la salida)
 }
 ## Otros nombres de un tipo de pieza (se normalizan al leer la línea: la pieza queda con el tipo de la derecha, así que condiciones, acciones y señales son las suyas). 18/11: `seta_veneno` = `respiradero`.
-const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
+const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero", "jabali_madera": "verraco", "jabali_piedra": "verraco"}
+## 18/12/2026 (Pablo: «crea dos variantes del verraco una con madera y otra con piedra. Así distingues versiones»): las VARIANTES fijan claves de su tipo.
+## `; pieza j jabali_madera x y` = `verraco … barda=madera` (débil al fuego) · `jabali_piedra` = `barda=piedra` (débil a la tierra). Una línea que pida otra cosa avisa.
+const VARIANTE_CLAVES: Dictionary = {"jabali_madera": {"barda": "madera"}, "jabali_piedra": {"barda": "piedra"}}
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
 	"logica": {"modo": "s:y|o|no|reloj|orden", "entradas": "expr", "minimo": "f", "memoria": "b", "flag": "flag", "dura": "f", "demora": "f"},      # 16/12: Logica3D
@@ -646,6 +659,7 @@ const CLAVES: Dictionary = {
 	"puente_tablas": {"celdas": "celdas", "margen": "f"},        # 15/12: `celdas` desde la orilla del anclaje; se pisa con el agua a `margen` u del borde (0,15)
 	"mazo_colgado": {"arde": "b"},        # 15/12: `arde=no`: el fuego no suelta el amarre
 	"torno": {"molino": "id", "pide": "f", "ayuda": "f", "lado": "s:n|e|s|o"},        # 16/12: torno de dos marchas
+	"ascensor": {"plato": "celdas", "pide": "f", "niveles": "f", "cornisa": "celdas"},        # 20/12: ascensor de contrapeso (PlataformaContrapeso3D)
 	"tinaja_fragil": {},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f", "niebla": "b"},      # 15/12: `niebla=si` = su vapor es una pantalla que corta la vista
@@ -675,7 +689,7 @@ const CLAVES: Dictionary = {
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
 	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},
-	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas"},
+	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas", "cera": "f", "papel": "texto", "titulo": "texto", "lectura": "flag"},
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
 	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b", "riego": "f"},
@@ -691,7 +705,7 @@ const CLAVES: Dictionary = {
 	"brote_chispa": {"coge_si": "expr", "rebrota": "f"}, "cristal_escarcha": {"coge_si": "expr", "rebrota": "f"},
 	"rebusca": {"coge_si": "expr", "rebrota": "f", "bioma": "s:bosque|ruinas|cueva|pantano"},      # 10/12: montón de rebusca; `bioma=` elige el loot de suelo
 	"nenufar": {"coge_si": "expr", "rebrota": "f"}, "espadana": {"coge_si": "expr", "rebrota": "f"},
-	"colmena": {"arbol": "s:si|no", "solido": "b"},
+	"colmena": {"arbol": "s:si|no", "solido": "b", "vacia": "b"},
 	"baba": {"seca":"b"},
 	"condensador": {"agua":"f","capacidad":"f"},
 	"liquidos": {"agua":"f","aceite":"f","salmuera":"f"},
@@ -702,14 +716,16 @@ const CLAVES: Dictionary = {
 	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f", "carga": "b", "roca": "s:mediana|pequena"},        # 15/12: `carga=si`: la tierra la carga (cala más) y el agua la descarga
 	"viga_baja": {"limite": "f", "eje": "s:x|z"},        # 15/12: solo pasa la balsa que cala `limite` o más (0,26); `eje=z`: la viga va de norte a sur
 	"vado": {"limite": "f"},        # 15/12: solo pasa la balsa que cala `limite` o menos (0,24)
-	"colgante": {"alto": "b", "tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f"},        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
+	"colgante": {"alto": "b", "tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f", "chorro": "f", "justa": "f", "pesa": "f"},      # 18/12: chorro= (cubo o tinaja de la balanza que llena el haz de agua sostenido) · justa=/pesa= (la balanza justa)        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
+	"pnj": {"quien": "s:guardia|vecino", "nombre": "texto", "dice": "texto", "si": "flag", "luego": "texto", "mira": "s:n|e|s|o"},      # 19/12: persona que habla con E (objetos/habla_3d.gd)
+	"nota": {"texto": "texto", "titulo": "texto", "flag": "flag", "nido": "b"},      # 19/12: papel que se lee con E; `nido=si`, en un nido de un árbol (objetos/habla_3d.gd)
 	"arbol": {"modelo": "s:arbol_redondo|arbol_redondo_2|pino|pino_2", "talable": "b", "rebrota": "f"},      # 15/12: `rebrota=<s>` del riego del tocón al árbol nuevo (90; 0 = no rebrota)
 	"cristal": {"cada": "f", "alcance": "f"},
 	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "f", "mineral": "b"},
-	"columna": {"golpes": "f", "cae": "s:n|e|s|o", "puente": "id", "largo": "f", "flag": "flag", "jefe": "b"},
+	"columna": {"golpes": "f", "cae": "s:n|e|s|o", "puente": "id", "largo": "f", "flag": "flag", "jefe": "b", "sima": "b"},
 	"estalagmita": {"cae": "s:n|e|s|o", "flag": "flag"},
 	"geoda": {"flag": "flag", "escala": "f", "cerca": "f"},
 	"bloque": {"material": "s:piedra|hielo", "conductor": "b", "atado": "b"},     # 16/12: `atado=si`: con cuerda, se empuja al vacío y cuelga        # RF08: `conductor=si`: parado, su casilla lleva la corriente
@@ -726,7 +742,7 @@ const CLAVES: Dictionary = {
 	"entrada": {"mira": "s:n|e|s|o"},
 	"guardian": {"en": "celdas", "cada": "f", "elemento": "s:fuego|agua|hielo|tierra|rayo|viento", "cerca": "f", "roto": "b"},
 	"puente": {"celdas": "celdas", "estilo": "s:losas|raices|zarcillos|barro|levadizo", "tendido_si": "expr", "dir": "s:n|e|s|o", "arde": "b", "reaviva": "f", "cuerda_a": "id", "cuerda_b": "id"},
-	"limo": {"elemento": "s:fuego|agua|hielo|rayo|tierra|viento", "grande": "b", "coraza": "s:barro|brasa"},
+	"limo": {"elemento": "s:fuego|agua|hielo|rayo|tierra|viento|sonido|naturaleza", "grande": "b", "coraza": "s:barro|brasa"},
 	"golem": {"quieto": "b"},
 	"gatopedro": {},
 	"goblin_escudo": {"quieto": "b"},
@@ -834,6 +850,13 @@ class BlancoBancal extends Area3D:
 		return 1
 
 
+## La boca intercepta solo el agua. El resto de hechizos y la jugadora
+## conservan el paso libre por esta casilla.
+class BocaSurco extends BlancoBancal:
+	func acepta_proyectil(elemento: String) -> bool:
+		return elemento == "agua" and is_instance_valid(bancal) and not bancal.get("germinado")
+
+
 class BancalPuzle extends Node3D:
 	signal germino
 	signal quemado                             ## 13/12: el fuego quemó el tocón vivo (vuelve a estar pendiente)
@@ -920,6 +943,7 @@ uniform vec3 vivo : source_color = vec3(0.494, 0.62, 0.271);
 uniform vec2 salida = vec2(0.0, 1.0);
 uniform float radio = 0.46;
 uniform float densidad = 5.5;
+uniform float proximidad = 0.0;
 uniform float savia = 0.0;
 varying vec2 pxz;
 vec2 h2(vec2 i) {
@@ -930,7 +954,15 @@ float venas(vec2 x) {
 	w += 0.5 * vec2(sin(w.y * 3.1 + TIME * 0.1), cos(w.x * 2.7));
 	return abs(sin(w.x * 2.0 + sin(w.y * 1.3) * 1.4)) * 0.55;
 }
+varying vec3 relieve;
+float grano_piedra(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+	return mix(mix(h2(i).x, h2(i+vec2(1.,0.)).x, f.x),
+		mix(h2(i+vec2(0.,1.)).x,h2(i+vec2(1.)).x,f.x),f.y);
+}
 void vertex() {
+	relieve = NORMAL;
 	pxz = VERTEX.xz;
 }
 void fragment() {
@@ -945,8 +977,15 @@ void fragment() {
 	vec3 raiz = mix(dormido, vivo, vivo_k) * tono * 0.55;
 	vec3 c = mix(vec3(0.025, 0.05, 0.045), raiz, v) + vec3(0.25, 0.35, 0.1) * banda * v;
 	c = mix(c, vec3(0.03, 0.07, 0.09), smoothstep(0.5, 0.95, r));
-	ALBEDO = c;
-	ALPHA = 1.0 - smoothstep(0.45, 0.98, r);
+	float lado = dot(normalize(relieve), normalize(vec3(-0.54,0.65,-0.52)));
+	float mineral = grano_piedra(p*5.)*0.39 + grano_piedra(p*16.)*0.23 + grano_piedra(p*55.)*0.23 + grano_piedra(p*145.)*0.15;
+	vec3 piedra = mix(vec3(0.058,0.035,0.022),vec3(0.285,0.182,0.096),smoothstep(0.15,0.87,mineral));
+	piedra *= (0.62+0.56*lado)*(1.-0.50*smoothstep(0.57,1.1,length(p-vec2(-.055,.23))));
+	float surco = max(UV.x,UV.y*0.77);
+	piedra *= 1.0-0.90*surco;
+	vec3 brillo = vec3(0.045,0.52,0.68)*proximidad;
+	piedra += brillo*(smoothstep(0.24,0.86,UV.x)+0.105*UV.y);
+	ALBEDO = mix(piedra,c,0.13+0.39*savia);
 }
 """
 	## Raices de conexion: tubos con el UV.x a lo largo (0 en el fondo, 1 en el nudo); despiertan donde `savia` ha pasado.
@@ -1065,6 +1104,8 @@ void fragment() {
 		elif con_surco:
 			ARTE_ENTORNO.sin_brote[celda] = true
 			_montar_surco()
+			if not germinado:
+				_montar_boca()
 		if germinado:
 			Terreno3D.estados.poner_material(celda, "hierba")
 		else:
@@ -1085,6 +1126,13 @@ void fragment() {
 			return
 		if ardiendo:
 			return
+		if con_surco and _mat_fondo != null:
+			var pj := Puzle3D.jugador_nodo(get_tree(), get_tree().current_scene)
+			var cerca := 0.0
+			if pj != null:
+				var hacia := pj.global_position - _agua_hueco.global_position
+				cerca = 1.0 - smoothstep(1.75, 3.55, Vector2(hacia.x, hacia.z).length())
+			_mat_fondo.set_shader_parameter("proximidad", cerca)
 		_t_mira -= delta
 		if _t_mira > 0.0:
 			return
@@ -1101,6 +1149,24 @@ void fragment() {
 	var _blanco: Area3D = null
 	var _combustion: Node3D = null
 	var _rescoldo: Node3D = null               ## las últimas llamas, que se apagan solas (el agua las quita ya)
+
+	func _montar_boca() -> void:
+		var boca := BocaSurco.new()
+		boca.name = "boca_surco"
+		boca.bancal = self
+		boca.monitoring = false
+		boca.collision_mask = 0
+		boca.collision_layer = Lanzador3D.CAPA_REACTIVO
+		boca.position = _agua_hueco.position
+		var forma := CollisionShape3D.new()
+		var hueco := CylinderShape3D.new()
+		hueco.radius = HUECO_RADIO * 0.72
+		hueco.height = HUECO_LABIO_Y + 0.15
+		forma.position.y = hueco.height * 0.5 - HUECO_Y
+		forma.shape = hueco
+		boca.add_child(forma)
+		_blanco = boca
+		add_child(boca)
 
 	func _montar_blanco() -> void:
 		var m0: String = Terreno3D.estados.material_de(celda) if Terreno3D.estados != null else "tierra"
@@ -1121,6 +1187,8 @@ void fragment() {
 		add_child(_blanco)
 
 	func reacciona_a_via(via: String) -> bool:
+		if con_surco:
+			return via == "agua" and not germinado
 		if ardiendo:
 			return false
 		return (via == "agua" and not germinado) or (via == "fuego" and germinado)
@@ -1130,7 +1198,7 @@ void fragment() {
 			return
 		if via == "agua":
 			Terreno3D.estados.poner_material(celda, "hierba")
-			if is_inside_tree() and get_parent() is Node3D:
+			if not con_surco and is_inside_tree() and get_parent() is Node3D:
 				VfxPuzle3D.salpicadura(get_parent() as Node3D, global_position + Vector3(0.0, 0.5, 0.0), 1.0)
 			if is_instance_valid(_rescoldo):
 				_rescoldo.queue_free()
@@ -1242,6 +1310,11 @@ void fragment() {
 		germinado = true
 		Flags.i().poner(flag)
 		if con_surco:
+			if is_instance_valid(_blanco):
+				_blanco.set_deferred("collision_layer", 0)
+			var fondo := _mat_fondo
+			var luz := float(fondo.get_shader_parameter("proximidad"))
+			create_tween().tween_method(func(v: float): fondo.set_shader_parameter("proximidad", v), luz, 0.0, T_AGUA)
 			_germinar_surco()          # `germino` sale cuando el nudo empieza a abrirse
 			return
 		if con_tocon:
@@ -1389,16 +1462,10 @@ void fragment() {
 		_agua_hueco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_agua_hueco.visible = false
 		add_child(_agua_hueco)
-		var disco_f := CylinderMesh.new()
-		disco_f.top_radius = HUECO_RADIO * HUECO_FONDO_ESCALA
-		disco_f.bottom_radius = disco_f.top_radius
-		disco_f.height = 0.005
-		disco_f.radial_segments = 96
-		disco_f.rings = 1
 		_mat_fondo = _material_fondo()
 		_fondo_hueco = MeshInstance3D.new()
 		_fondo_hueco.name = "fondo_hueco"
-		_fondo_hueco.mesh = disco_f
+		_fondo_hueco.mesh = preload("res://objetos/fondo_surco.gd").malla()
 		_fondo_hueco.material_override = _mat_fondo
 		_fondo_hueco.position = _piedra.position + Vector3(HUECO_CENTRO.x + HUECO_FONDO_DESPLAZA.x, HUECO_FONDO_Y, HUECO_CENTRO.y + HUECO_FONDO_DESPLAZA.y)
 		_fondo_hueco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1498,8 +1565,8 @@ void fragment() {
 		var radio: float = HUECO_RADIO * HUECO_FONDO_ESCALA * 0.8
 		var escala: Vector3 = Vector3(HUECO_FORMA.x, 1.0, HUECO_FORMA.y)
 		var zm := ZarcilloMalla.new()
-		var y: float = f.y + 0.02
-		var inicio: Vector3 = f + h * radio * 0.7 * escala
+		var y: float = f.y - 0.026  # Bajo el punto más profundo del grabado.
+		var inicio: Vector3 = f + h * radio * 0.9 * escala
 		inicio.y = y
 		var base_ang: float = atan2(-h.z, -h.x)           # hacia el lado opuesto a la boca
 		for k in range(N_RAICES_FONDO):
@@ -1559,8 +1626,8 @@ void fragment() {
 		var h: Vector3 = Vector3(boca.x - c.x, 0.0, boca.z - c.z).normalized()
 		var escala: Vector3 = Vector3(HUECO_FORMA.x, 1.0, HUECO_FORMA.y)
 		var r0: float = RAIZ_PRINCIPAL_RADIO.x
-		var inicio: Vector3 = _fondo_hueco.position + h * (HUECO_RADIO * HUECO_FONDO_ESCALA * 0.8) * 0.7 * escala      # = el de las raices del fondo
-		inicio.y = _fondo_hueco.position.y + 0.02
+		var inicio: Vector3 = _fondo_hueco.position + h * (HUECO_RADIO * HUECO_FONDO_ESCALA * 0.8) * 0.9 * escala      # = el de las raices del fondo
+		inicio.y = _fondo_hueco.position.y - 0.026
 		var lado: Vector3 = Vector3(-h.z, 0.0, h.x)
 		var claves: Array = [inicio + h * 0.05]
 		# pared interior: sube desde el fondo hasta cerca del labio, pegada a ella, serpenteando un poco
@@ -2445,6 +2512,10 @@ class CerrojoPuzle extends Node3D:
 ## PIDEN estados (ocultar / aparecer / abrir / poner_estado). Estados: oculto → cerrado → abierto. `ctrl` es un objeto con esa API (el Cofre3D real, o uno
 ## falso en una prueba). Sin modelo o sin tapa que animar (arte sin importar) el cofre funciona igual, solo que sin dibujo.
 class CofrePuzle extends Node3D:
+	const SelloCera = preload("res://objetos/sello_cera_3d.gd")
+	var cera: SelloCera
+	var papel: Habla3D
+	var _nota: Dictionary = {}
 	signal aparecido
 	signal abierto
 	var celda: Vector2i = Vector2i.ZERO
@@ -2499,6 +2570,25 @@ class CofrePuzle extends Node3D:
 				_capa0 = _cuerpo.collision_layer
 		_poner_estado("oculto")                  # sin parpadeo: hasta `arrancar` (con todas las piezas montadas) no se sabe cuál toca
 
+	func configurar_sello(p: Dictionary) -> void:
+		if p.has("cera"):
+			cera = SelloCera.new()
+			cera.name = "Cera"
+			cera.preparar(float(p.cera), flag_abierto + ".cera", modelo)
+			add_child(cera)
+		if p.has("papel"):
+			_nota = {"texto": p.papel, "titulo": p.get("titulo", ""), "flag": p.get("lectura", "")}
+
+	func _mostrar_papel() -> void:
+		if _nota.is_empty() or papel != null:
+			return
+		papel = Habla3D.new()
+		papel.name = "Papel"
+		papel.en_cofre = true
+		papel.preparar("nota", celda, _nota)
+		papel.position = Vector3(0, 0.62, 0.15)
+		add_child(papel)
+
 	## Segunda pasada: ya están todas las piezas, así que `aparece_si` se puede evaluar. Una partida cargada manda: `abierto` puesta = nace abierto.
 	func arrancar() -> void:
 		iniciado = true
@@ -2514,6 +2604,9 @@ class CofrePuzle extends Node3D:
 
 	func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
 		var puesta: bool = valor != null and not (valor is bool and valor == false)
+		if cera != null and nombre == cera.bandera:
+			cera.actualizar(not es_oculto, es_abierto)
+			return
 		if nombre == flag_abierto and puesta and not es_abierto:
 			_poner_estado("abierto")             # la partida se cargó DESPUÉS de montar el nivel
 		else:
@@ -2530,6 +2623,10 @@ class CofrePuzle extends Node3D:
 		if modelo != null:
 			modelo.visible = not es_oculto       # Cofre3D.ocultar() no hace nada sin tapa: se asegura aquí
 		_colision(not es_oculto)
+		if cera != null:
+			cera.actualizar(not es_oculto, es_abierto)
+		if es_abierto:
+			_mostrar_papel()
 		_columna_actualizar()
 
 	## Colisión del jugador (la casilla) y del cuerpo del modelo: solo existen mientras el cofre existe.
@@ -2573,6 +2670,8 @@ class CofrePuzle extends Node3D:
 		es_oculto = false
 		es_cerrado = true
 		_colision(true)
+		if cera != null:
+			cera.actualizar(true, false)
 		# 30/11 (Pablo: «cuando aparezca un cofre la cámara se mueve momentáneamente al cofre», como Link's Awakening): el estado lógico cambia YA (la colisión, la señal, las pruebas), pero el
 		# EFECTO (pop del modelo, destello, columna de luz, logro «cofre_aparece» con su aviso) lo hace `ViajeCamaraCofre` cuando la cámara ya ha llegado, o al instante si el cofre está a la vista,
 		# lejísimos, el viaje está apagado o no hay cámara (pruebas con un mundo falso). Un solo punto para todos los cofres del motor de puzles. Ver presentacion/viaje_camara_cofre.gd.
@@ -2596,7 +2695,7 @@ class CofrePuzle extends Node3D:
 	func abrir() -> bool:
 		if not es_cerrado or _abriendo:
 			return false
-		if not sellado_cumplido():
+		if not sellado_cumplido() or not _cabe_premio():
 			return false
 		if (glifo != "" or calidad in ["epico", "legendario"]) and ctrl != null:
 			# El cofre que da un glifo: lo abre la secuencia (cámara, luz, tapa, glifo, libro). Ella llama a `Cofre3D.abrir` a su hora.
@@ -2608,6 +2707,11 @@ class CofrePuzle extends Node3D:
 			_preparar_contenido()
 			if not _contenido_preparado.is_empty():
 				secuencia.objeto_presentado = str(_contenido_preparado[0].get("que", "oro"))
+			for premio in _contenido_preparado:
+				var indice := Estado.GEMAS.find(premio.get("que",""))
+				if indice>=0 and not Estado.i().engarzada(indice):
+					secuencia.gema = indice
+					break
 			secuencia.calidad = calidad if calidad != "" else "legendario"
 			secuencia.reto = reto
 			secuencia.reto_en = reto_en
@@ -2649,7 +2753,21 @@ class CofrePuzle extends Node3D:
 
 	## ¿Se cumple `abre_si`? (vacío = sí).
 	func sellado_cumplido() -> bool:
+		if cera != null and not cera.fundida:
+			return false
 		return expr_abre.is_empty() or puzle == null or bool(puzle.call("cumple_expr", expr_abre))
+
+	## El arcón de cera con un premio fijo sigue disponible si no cabe en la bolsa.
+	func _cabe_premio() -> bool:
+		if cera == null or da.size() != 1 or da[0].has("tabla"):
+			return true
+		var id := String(da[0].que)
+		if id == "oro" or Estado.i().sitio_para(id) >= int(da[0].n):
+			return true
+		var lz := get_tree().get_first_node_in_group("spellcaster")
+		if lz != null and lz.has_method("avisar"):
+			lz.call("avisar", "Haz sitio en la mochila para recoger el premio.", Color("ffdb83"))
+		return false
 
 	## `da=`: el botín del cofre, UNA vez, al acabar de abrirse (un cofre que nace ya abierto no vuelve a dar). Oro y lo que quepa en la mochila (lo que no cabe se queda y se avisa).
 	## Devuelve lo que entró: [{que, n}].
@@ -2708,12 +2826,17 @@ class CofrePuzle extends Node3D:
 			LaminaGlifo.mostrar(self, sello, true, true)          # 23/11: la ficha del sello nuevo (pausa y se cierra con E/clic)
 
 	func _al_abrirse() -> void:
+		# La mochila puede llenarse mientras se mueve la tapa.
+		if not _cabe_premio():
+			_poner_estado("cerrado")
+			return
 		_abriendo = false
 		es_cerrado = false
 		es_abierto = true                         # antes de poner la flag: su aviso no debe tomarse por una carga de partida
 		_columna_actualizar()                     # apaga la columna de luz
 		if calidad != "" and Objetos.CALIDADES.has(calidad) and get_parent() is Node3D and is_inside_tree():
 			VfxCalidad3D.motas(get_parent() as Node3D, global_position + Vector3(0.0, 1.0, 0.0), Objetos.CALIDADES[calidad]["color"], MOTAS_APERTURA, 1.4, 0.1, 2.0, 0.5)
+		_mostrar_papel()
 		botin_dado = dar_botin()
 		_dar_sello()
 		if flag_abierto != "":
@@ -2746,7 +2869,10 @@ class CofrePuzle extends Node3D:
 			# Sellado: se ve pero no se abre. El aviso dice que algo tiene que despertarlo (el receptor y el pulso, PLAN §8).
 			var lz: Node = get_tree().get_first_node_in_group("spellcaster")
 			if lz != null and lz.has_method("avisar"):
-				lz.call("avisar", TXT_COFRE_SELLADO, Color(0.7, 0.85, 1.0))
+				var texto := TXT_COFRE_SELLADO
+				if cera != null and not cera.fundida:
+					texto = "Cera. Lanza un haz de fuego y vuelve a mantener pulsada la misma tecla."
+				lz.call("avisar", texto, Color(0.7, 0.85, 1.0))
 			get_viewport().set_input_as_handled()
 			return
 		if abrir():
@@ -3104,6 +3230,12 @@ static func _leer_pieza(p: PackedStringArray, n: int, l: String, por_id: Diction
 			bien = false
 			continue
 		pz.p[kv[0]] = v[1]
+	var fijas: Dictionary = VARIANTE_CLAVES.get(p[2], {})
+	for k in fijas:
+		if pz.p.has(k) and String(pz.p[k]) != String(fijas[k]):
+			_aviso_linea(avisos, n, l, "«%s» ya lleva %s=%s: no se le puede poner %s=%s" % [p[2], k, fijas[k], k, pz.p[k]])
+			bien = false
+		pz.p[k] = fijas[k]
 	if bien and tipo == "bancal" and not pz.p.has("flag"):
 		_aviso_linea(avisos, n, l, "el bancal necesita flag=<nivel.sala.hecho>")
 		return null
@@ -3181,6 +3313,8 @@ static func _valor(tipo: String, t: String) -> Array:
 		if not _id_valido(t):
 			return [false, null, "tiene que ser un nombre (letras, cifras y «_»)"]
 		return [true, t, ""]
+	if tipo == "texto":
+		return [true, t.replace("_", " "), ""]      # 19/12: frases de Habla3D: «_» = espacio (en la línea, los espacios separan claves)
 	if tipo == "destino":
 		var pd: PackedStringArray = Niveles.partir(t)
 		if pd.is_empty() or not _id_valido(pd[0]) or not _id_valido(pd[1]):
@@ -3656,6 +3790,8 @@ func _casilla_valida(pz: Pieza, c: Vector2i) -> bool:
 			_avisar_pieza(pz, "la trampa de %s da a un muro (la casilla %s es «%s»): `mira` tiene que apuntar a suelo" % [c, c + d, delante])
 			return false
 		return true
+	if letra == " " and pz.tipo == "ascensor":
+		return true                     # 20/12: el ascensor de contrapeso sube desde el fondo de una zanja (su tabla hace de suelo)
 	if letra == "#" or letra == " ":
 		_avisar_pieza(pz, "la casilla %s es un muro" % c)
 		return false
@@ -3790,6 +3926,12 @@ func _crear(pz: Pieza) -> void:
 			tm.preparar(pz.celda, pz.p)
 			cont.add_child(tm)
 			pz.nodo = tm
+		"ascensor":
+			var asc := PlataformaContrapeso3D.new()
+			asc.name = pz.id
+			asc.preparar(pz.celda, pz.p)
+			cont.add_child(asc)
+			pz.nodo = asc
 		"mazo_colgado":
 			var mz := MazoColgado3D.new()
 			mz.name = pz.id
@@ -4201,6 +4343,10 @@ func _crear(pz: Pieza) -> void:
 			cf.preparar(pz.celda, pz.exprs.get("aparece_si", []), String(pz.p.get("abierto", "")), self, mundo,
 				String(ESCENAS_COFRE_CUEVA.get(String(pz.p.get("modelo", "")), ESCENA_COFRE)), pz.exprs.get("abre_si", []), String(pz.p.get("glifo", "")))
 			cf.da = pz.p.get("da", [])
+			if pz.p.has("cera") and (float(pz.p.cera) <= 0.0 or cf.flag_abierto == ""):
+				_avisar_pieza(pz, "La cera pide una dosis positiva y abierto=<flag>")
+			else:
+				cf.configurar_sello(pz.p)
 			cf.sello = String(pz.p.get("sello", ""))
 			cf.gasta = bool(pz.p.get("gasta", false))
 			cf.reto = String(pz.p.get("reto", ""))
@@ -4481,7 +4627,9 @@ func _crear(pz: Pieza) -> void:
 			var co: MuroAgrietado3D = ColumnaJefe3D.new() if bool(pz.p.get("jefe", false)) else MuroAgrietado3D.new()      # 2/12 (Pablo, MS-206): `jefe=si` = la columna del puzle del jefe elemental (la tumba su puñetazo)
 			co.name = pz.id
 			co.como_columna(String(pz.p.get("cae", "s")))
-			if pz.p.has("puente"):
+			if bool(pz.p.get("sima", false)):
+				co.como_puente_sima(String(pz.p.get("flag", "")))     # 19/12 (tierra_identidad, lámina 4): cae de puente sobre una zanja de sima; la tumban la tierra y el pulso
+			elif pz.p.has("puente"):
 				var lava_p: Lava3D = nodo(String(pz.p["puente"])) as Lava3D
 				if lava_p == null:
 					_avisar_pieza(pz, "la columna-puente necesita «puente=<id de una lava>» definida ANTES en el archivo (no hay lava «%s»)" % String(pz.p["puente"]))
@@ -4639,6 +4787,7 @@ func _crear(pz: Pieza) -> void:
 			var cm := Colmena3D.new()
 			cm.name = pz.id
 			cm.con_arbol = String(pz.p.get("arbol", "si")) != "no"      # 13/12: cuelga de un árbol propio (el golpe de tierra en el tronco la tira)
+			cm.vacia_inicial = bool(pz.p.get("vacia", false))
 			cm.preparar(pz.celda, nivel)
 			cont.add_child(cm)
 			pz.nodo = cm
@@ -4673,6 +4822,12 @@ func _crear(pz: Pieza) -> void:
 			ba2.mundo_ref = mundo as Node
 			cont.add_child(ba2)
 			pz.nodo = ba2
+		"pnj", "nota":
+			var hb := Habla3D.new()       # 19/12: persona que habla / papel que se lee (objetos/habla_3d.gd)
+			hb.name = pz.id
+			hb.preparar(pz.tipo, pz.celda, pz.p)
+			cont.add_child(hb)
+			pz.nodo = hb
 		"nido":
 			var nd2 := Nido3D.new()
 			nd2.name = pz.id

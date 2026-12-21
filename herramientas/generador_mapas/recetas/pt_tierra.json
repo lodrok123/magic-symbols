@@ -1,0 +1,76 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "La tierra: peso y camino sobre el vacío"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "tierra_regla_agua"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "tierra_piedra_encaja"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "tierra_muro_sima"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "tierra_rocas_sima"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "tierra_empujar_sima"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "tierra_columna_puente"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "tierra_balanza"
+    },
+    {
+      "id": "s8",
+      "tipo": "puzle",
+      "plantilla": "tierra_ascensor"
+    },
+    {
+      "id": "s9",
+      "tipo": "puzle",
+      "plantilla": "tierra_losa_viaja"
+    },
+    {
+      "id": "s10",
+      "tipo": "puzle",
+      "plantilla": "tierra_sube_agua"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {"de": "inicio", "a": "s1"},
+    {"de": "s1", "a": "s2"},
+    {"de": "s2", "a": "s3"},
+    {"de": "s3", "a": "s4"},
+    {"de": "s4", "a": "s5"},
+    {"de": "s5", "a": "s6"},
+    {"de": "s6", "a": "s7"},
+    {"de": "s7", "a": "s8"},
+    {"de": "s8", "a": "s9"},
+    {"de": "s9", "a": "s10"},
+    {"de": "s10", "a": "tesoro"}
+  ]
+}

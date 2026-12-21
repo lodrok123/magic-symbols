@@ -1,0 +1,23 @@
+; catalogo ds_campana_leonardo
+; titulo La campana de Leonardo
+; tipo combate
+; necesita fuego+muro
+; validacion aceptado
+; solo_mano si
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; pide quemar el cabo
+#########
+#.......#
+#.......#
+##.....##
+##.....##
+##.....##
+#.......#
+#.......#
+.........
+; pieza jabali verraco 4 1 mira=s barda=madera
+; pieza cabo cuerda 2 4
+; puzle toca cuando=cabo.rota hace=flag.poner($NIVEL.$ID.toca)
+; pieza cofre cofre 6 6 aparece_si=flag.$NIVEL.$ID.toca abierto=$NIVEL.$ID.cofre da=oro:50

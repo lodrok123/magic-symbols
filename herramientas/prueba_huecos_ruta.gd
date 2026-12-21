@@ -26,7 +26,7 @@ func _initialize() -> void:
 	Estado.i().mejoras["huecos_glifo"] = 1
 	Mejoras.aplicar_todas(null, false)
 	_ok("2 con el engarce del elemental: 3 huecos", Repertoire.max_sigils_per_page == 3, str(Repertoire.max_sigils_per_page))
-	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "BosqueProto01")
+	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "Bosque01Prototipo01")
 	_ok("3 al viajar al Bosque 01 se conservan los 3", Repertoire.max_sigils_per_page == 3, str(Repertoire.max_sigils_per_page))
 	Lanzador3D.aplicar_progresion("demo")
 	_ok("4 fuera de la ruta, regla del 10/11: base 6 y un engarce no cambia nada", Repertoire.max_sigils_per_page == 6 and not Repertoire.engarce_suma, str(Repertoire.max_sigils_per_page))

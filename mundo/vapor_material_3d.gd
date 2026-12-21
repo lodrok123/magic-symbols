@@ -10,6 +10,7 @@ var sim: AguaSim3D
 var visual: Node
 var cantidad_inicial: float = 0.0
 var bloqueador: Callable
+var bloqueo_terreno: bool = false   ## el bloqueador es el del terreno (solo depende de la columna x, z)
 
 static func crear(padre: Node, pos: Vector3, cantidad: float, simulacion: AguaSim3D, guardado: Dictionary = {}) -> Node:
 	if guardado.is_empty() and cantidad>0:
@@ -23,6 +24,7 @@ static func crear(padre: Node, pos: Vector3, cantidad: float, simulacion: AguaSi
 		nube.bloqueador = func(p: Vector3) -> bool:
 			var c: Vector2i = Terreno3D.celda_de(p)
 			return not Terreno3D.en_mapa(c) or p.y < Terreno3D.y_pies(c)-0.02
+		nube.bloqueo_terreno = true      # _ready puede consultarlo por columnas (mismo cálculo que el bloqueador de arriba)
 	if not guardado.is_empty() and not nube.cargar(guardado):
 		nube.free()
 		return null
@@ -47,7 +49,28 @@ func _ready() -> void:
 	if campo.concentracion.is_empty():
 		campo.configurar(Vector3i(12,12,12),0.35,Vector3(-2.1,-0.3,-2.1))
 		campo.disipacion = 0.04
-		if bloqueador.is_valid():
+		if bloqueador.is_valid() and bloqueo_terreno:
+			# 20/12 (rendimiento): el bloqueador del terreno solo depende de la columna (x, z) para saber la casilla y su
+			# suelo: se consulta una vez por columna (144) en vez de por celda (1728). Mismo resultado y mismo orden de bloqueo.
+			var en_mapa: PackedByteArray = PackedByteArray()
+			var suelo: PackedFloat64Array = PackedFloat64Array()      # 64 bits: compara igual que y_pies(c) - 0.02
+			en_mapa.resize(campo.tam.x * campo.tam.z)
+			suelo.resize(campo.tam.x * campo.tam.z)
+			for z in range(campo.tam.z):
+				for x in range(campo.tam.x):
+					var p0: Vector3 = global_position + campo.origen + (Vector3(Vector3i(x, 0, z)) + Vector3.ONE * 0.5) * campo.lado
+					var cc: Vector2i = Terreno3D.celda_de(p0)
+					var dentro: bool = Terreno3D.en_mapa(cc)
+					en_mapa[z * campo.tam.x + x] = 1 if dentro else 0
+					suelo[z * campo.tam.x + x] = Terreno3D.y_pies(cc) - 0.02 if dentro else 0.0
+			for z in range(campo.tam.z):
+				for y in range(campo.tam.y):
+					for x in range(campo.tam.x):
+						var c := Vector3i(x,y,z)
+						var indice_columna: int = z * campo.tam.x + x
+						var p: Vector3 = global_position + campo.origen + (Vector3(c)+Vector3.ONE*0.5)*campo.lado
+						if en_mapa[indice_columna] == 0 or p.y < suelo[indice_columna]: campo.bloquear(c,true)
+		elif bloqueador.is_valid():
 			for z in range(campo.tam.z):
 				for y in range(campo.tam.y):
 					for x in range(campo.tam.x):

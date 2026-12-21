@@ -1,0 +1,37 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Bosque 02: buscar"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "buscar_farol_movil"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "b2_farol_ruina"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "tesoro"
+    }
+  ]
+}

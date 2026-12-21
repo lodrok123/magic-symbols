@@ -250,11 +250,12 @@ func _se_para() -> void:
 
 	# 30/10 (playtest de Pablo): ᚦ perforar sin flecha deja ATRAVESAR `perfora` casillas sólidas: fuego + ᛁ×4 + ᚦ atraviesa una pared de 1 casilla y quema lo que hay detrás;
 	# con una pared de 2 casillas y un solo ᚦ se para en ella como siempre; con dos ᚦ la atraviesa.
-	for caso in [[[Vector2i(8, 8)], 0, false], [[Vector2i(8, 8)], 1, true], [[Vector2i(8, 8), Vector2i(9, 8)], 1, false], [[Vector2i(8, 8), Vector2i(9, 8)], 2, true]]:
+	# 18/12/2026: el haz ya no pasa de 4 casillas (antes 6); la pared y el enemigo se acercan (antes pared en 8-9 y enemigo en 10, a 5 casillas de la salida en 5): así se sigue midiendo el perforar y no el alcance.
+	for caso in [[[Vector2i(6, 8)], 0, false], [[Vector2i(6, 8)], 1, true], [[Vector2i(6, 8), Vector2i(7, 8)], 1, false], [[Vector2i(6, 8), Vector2i(7, 8)], 2, true]]:
 		_montar()
 		for b in (caso[0] as Array):
 			_m._bloqueadas[b] = true
-		var detras_p: Combate3D = _enemigo(Vector2i(10, 8))
+		var detras_p: Combate3D = _enemigo(Vector2i(8, 8))
 		var vt_p: float = detras_p.health
 		var glifos_p: Dictionary = {"linea_x": 4}
 		if int(caso[1]) > 0:

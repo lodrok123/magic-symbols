@@ -21,6 +21,7 @@ const MEZCLA_HIERBA_SUMICIO := AcabadoSuelo.MEZCLA_HIERBA
 
 
 ## 12/12/2026 · fase 1 del pueblo: humo, niebla, montes, color de pallozas, empedrado de granito y luz (interruptor `Aspecto.activo`).
+const Aldea = preload("res://escenas/monte_sumicio_aldea.gd")
 const Aspecto = preload("res://escenas/monte_sumicio_aspecto.gd")
 ## 12/12/2026: corrales con animales fuera de la empalizada, en la subida (y un jabalí manso que pasea).
 const Corrales = preload("res://escenas/monte_sumicio_corrales.gd")
@@ -120,6 +121,14 @@ func _antes_de_cargar_partida() -> void:
 	jugador.position = inicio
 	jugador.pj.position = inicio
 	jugador.puntos_inicio = inicio
+	var oficios := preload("res://escenas/monte_sumicio_oficios.gd").new()
+	oficios.name = "Oficios"
+	add_child(oficios)
+	oficios.montar(jugador)
+	var aldea := Aldea.new()
+	aldea.name = "Zocalos"
+	add_child(aldea)
+	aldea.montar($Maqueta)
 
 
 func _retirar_base_visual_torre() -> void:
@@ -182,6 +191,7 @@ func _vestir_suelo() -> void:
 	if ResourceLoader.exists(SUELO + "empedrado_sumicio.png"):
 		_mat_suelo.set_shader_parameter("t_piedra", _tex(SUELO + "empedrado_sumicio.png"))
 	Aspecto.suelo(_mat_suelo)
+	Aldea.suelo(_mat_suelo,$Maqueta.casas())
 	# Una malla aparte con la cara de arriba de cada columna (la biblioteca del GridMap no se toca).
 	var suelo: GridMap = $Maqueta.suelo
 	var lib := _laterales_del_terreno(suelo)

@@ -113,7 +113,7 @@ func _alcanza_sin_epicos(r: Dictionary) -> bool:
 
 func _recetas_una_a_una() -> void:
 	var filas: int = BD.recetas().size()
-	_ok("1 la tabla trae 40 recetas", filas == 40, str(filas))      # 30/11: cinco recetas de lanzables; sus efectos se implementan aparte
+	_ok("1 la tabla trae 44 recetas", filas == 44, str(filas))      # 30/11: cinco recetas de lanzables; sus efectos se implementan aparte
 	# Bolsa vacía: ninguna sale (todas piden algo).
 	var ninguna: bool = true
 	for id in BD.recetas():
@@ -122,6 +122,11 @@ func _recetas_una_a_una() -> void:
 	_ok("1 con la bolsa vacía no sale ninguna receta", ninguna)
 	# Bolsa rica.
 	_bolsa_rica()
+	for gema in Estado.GEMAS:
+		var rid := String(gema).replace("gema_", "esencia_")
+		var bloqueo := Sintesis.puede(rid,Sintesis.sugerir(rid))
+		_ok("1 sin %s no se prepara %s" % [gema,rid],not bloqueo.ok and bloqueo.motivo=="gema")
+		Estado.i().agregar(gema)
 	var mal: PackedStringArray = []
 	var con_epico: PackedStringArray = []
 	for id in BD.recetas():
@@ -141,7 +146,7 @@ func _recetas_una_a_una() -> void:
 			if not bool(Sintesis.puede(String(id), el)["ok"]):
 				mal.append("%s no sale ni con un núcleo de eco" % id)
 			con_epico.append(String(id))
-	_ok("1 las 29 recetas son posibles justo como dice su requiere", mal.is_empty(), str(mal))
+	_ok("1 las 44 recetas son posibles justo como dice su requiere", mal.is_empty(), str(mal))
 	_ok("1 la única que pide un épico a mano es la de raro sin ancla (11/11: defensa_2; las de páginas y frascos ya no existen)", con_epico.size() == 1 and con_epico[0] == "defensa_2", str(con_epico))
 	# Los límites de una receta concreta: pocion = vital>=3.
 	Estado.nuevo()

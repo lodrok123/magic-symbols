@@ -1,0 +1,114 @@
+{
+ "puzzles": [
+  {
+   "id": "regla_agua",
+   "titulo": "0 · La regla: sobre la sima sí, sobre el agua no",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "No es un puzle: es la sala de muestra de la regla, para que Pablo acepte cómo se ve el «no» en el agua.",
+   "objetivo": "Que la jugadora entienda a la primera que la tierra no cruza el agua, sin un rechazo mudo.",
+   "antes": "Dos salas gemelas: una sima y un río del mismo ancho, cada una con algo al otro lado.",
+   "solucion": "Sobre la sima, el tramo de tierra; sobre el agua, nada: las losas se hunden y se explica por qué.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el hundimiento visible (hoy el tramo se corta sin más con «la tierra no cuaja sobre el agua») y quitar la excepción de las pozas de la Coca, o decidir que se queda."
+  },
+  {
+   "id": "piedra_encaja",
+   "titulo": "1 · La piedra que se encaja (tierra sola)",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Plantilla nueva pequeña: grieta de 1 casilla `_` a lo ancho y cofre detrás.",
+   "objetivo": "Primer uso de la tierra para moverse por el escenario, con el hechizo más básico.",
+   "antes": "Una grieta de una casilla corta la sala de lado a lado; el cofre está al otro lado.",
+   "solucion": "Tierra sola mirando a la grieta: la piedra levita encima, cae, se encaja y se cruza por ella.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que la piedra que cae sobre una casilla de sima se quede como suelo (hoy cae y daña) y cuánto dura encajada."
+  },
+  {
+   "id": "muro_relleno",
+   "titulo": "2 · El muro que cae a la sima (tierra + muro + flecha)",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Plantilla nueva: sima de 2 filas a lo ancho de la sala y cofre detrás.",
+   "objetivo": "Darle al muro de tierra un uso de peso, no solo de cerrar paso.",
+   "antes": "Una sima de dos filas de hondo corta la sala; al otro lado, un cofre.",
+   "solucion": "Tierra + muro + flecha dos veces hacia la sima: cada muro cae y rellena una fila de tres casillas.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que el muro que viaja, al pasar por encima del vacío, caiga y se convierta en suelo de tierra."
+  },
+  {
+   "id": "rellenar_sima",
+   "titulo": "3 · Rocas a la sima (tierra + haz: púas que empujan)",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Plantilla nueva con dos rocas empujables (`roca`, como en PruebaSalaEmpuje) y una sima de dos filas.",
+   "objetivo": "Que el empuje de la tierra mueva el escenario, no solo enemigos.",
+   "antes": "Una reja al fondo, una sima de dos filas delante y dos rocas sueltas en línea con la entrada.",
+   "solucion": "Haz de tierra desde detrás de las rocas: caen a la sima una tras otra y rellenan el paso.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que la roca empujada que cae a una casilla de vacío la rellene (se queda como suelo) y que el haz empuje rocas, no solo enemigos."
+  },
+  {
+   "id": "derribar_columna",
+   "titulo": "4 · La columna que cae de puente (tierra + flecha)",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Plantilla nueva con una columna agrietada que cae hacia donde la golpean y deja casillas pisables (bandera de persistencia).",
+   "objetivo": "Transformar el escenario con el peso: lo que se derriba se queda derribado.",
+   "antes": "Una sima de tres filas; en el borde, una columna de ruina agrietada; detrás, un cofre épico.",
+   "solucion": "Flecha de tierra a la columna: cae a lo largo de la sima y se cruza por encima.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza de la columna que cae (hay una parecida: «Árbol que la tierra derriba», RF09) y que deje un puente pisable."
+  },
+  {
+   "id": "balanza",
+   "titulo": "5 · La balanza nivelada (peso que se cuenta)",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Plantilla nueva: balanza con dos platos unidos por cuerda (regla: la cuerda solo en puzles de peso) y reja con `abre_si` nivelada.",
+   "objetivo": "Un puzle de peso que pide pensar cuánto, no solo poner algo encima.",
+   "antes": "Una reja al fondo; delante, una balanza de dos platos: uno abajo con una piedra, el otro arriba y vacío.",
+   "solucion": "Poner dos cargas de tierra en el plato vacío: la balanza se nivela y abre la reja.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la balanza (dos placas de peso enlazadas) y que cada forma de tierra cuente 1."
+  },
+  {
+   "id": "ascensor_contrapeso",
+   "titulo": "6 · El ascensor de contrapeso (peso y altura)",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Plantilla nueva: plataforma que sube a +1 con un contrapeso; cornisa +1 con cofre.",
+   "objetivo": "Unir peso y altura: la tierra como la forma de subir.",
+   "antes": "Una cornisa a +1 que no se sube; abajo, una plataforma de madera y, a su lado, un plato colgado de la misma cuerda.",
+   "solucion": "De pie en la plataforma, tierra sola hacia el plato: baja con el peso y la plataforma sube.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la plataforma que sube con la jugadora encima (alturas −1/0/+1/+2 ya existen) y su cuerda."
+  },
+  {
+   "id": "losa_viaja",
+   "titulo": "7 · La losa que te lleva (tierra + suelo + flecha, montada)",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Glifo o variante nueva del tramo; necesita una plataforma móvil que lleve a la jugadora.",
+   "objetivo": "Probar si moverse montada sobre la tierra aporta algo que el tramo no da.",
+   "antes": "Una sima de cuatro filas; al otro lado, un cofre.",
+   "solucion": "La losa nace bajo los pies y cruza con la jugadora encima.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: todo. Primero un caso en el lab de físicas (laboratorios/fisicas/casos.json)."
+  },
+  {
+   "id": "empujar_sima",
+   "titulo": "8 · Combate: a la sima con las púas",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Sala de combate con una sima detrás de los enemigos (cornisa de goblins).",
+   "objetivo": "Dar a la tierra un papel propio en combate (tarjeta «Dar a agua y tierra un papel propio en combate»).",
+   "antes": "Una cornisa estrecha con una sima al fondo; los enemigos salen al encuentro desde allí.",
+   "solucion": "Esperar a que se pongan en fila con la sima detrás y lanzar el haz de tierra: caen.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que los enemigos que caen a la sima mueran o desaparezcan (hoy la sima es solo de la jugadora) y salas que lo inviten."
+  },
+  {
+   "id": "desplazar_agua",
+   "titulo": "9 · La tierra no cruza el agua: la sube",
+   "nivel": "Tierra: peso y camino sobre el vacío (zonas después de ganar la tierra)",
+   "sala": 0,
+   "receta": "Plantilla nueva: estanque cerrado, canal más alto y rueda (como el molino de Gondemunde).",
+   "objetivo": "Un uso de la tierra con el agua que respeta la regla: pesa sin cruzar.",
+   "antes": "Un estanque cerrado entre piedras; un canal seco más alto sale de él hacia una rueda parada.",
+   "solucion": "Tierra sola al estanque dos veces: el nivel sube, rebosa por el canal y mueve la rueda.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que la tierra hundida sume volumen al agua de la simulación (AguaSim3D) y que se vea cómo sube."
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+################################
+################################
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+######################RRRRRRRR##
+##########################g#####
+##################...........###
+##################.#########.###
+##################.#########.###
+##################.#.......#.###
+##################.#.......#.###
+##################.#..T....#.###
+##################.#.......#.###
+##################.#.......#.###
+##################.#.......#.###
+##################...........###
+##################...........###
+########################g#######
+##############...........#######
+##############.#########.#######
+##############.#########.#######
+##############.#.......#.#######
+##############.#.......#.#######
+##############.#..T....#.#######
+##############.#.......#.#######
+##############.#.......#.#######
+##############.#.......#.#######
+##############...........#######
+##############...........#######
+##############g#################
+####...........#################
+####.#########.#################
+####.#########.#################
+####.#.......#.#################
+####.#.......#.#################
+####.#..T....#.#################
+####.#.......#.#################
+####.#.......#.#################
+####.#.......#.#################
+####...........#################
+####...........#################
+######g#########################
+##...........###################
+##...........###################
+##...........###################
+##...........###################
+##.....S.....###################
+##...........###################
+##...........###################
+##...........###################
+##...........###################
+##...........###################
+################################
+################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-20. Nivel «PtGotera», 32 × 62, algoritmo «recorrido», semilla 3.
+;  5 salas, 4 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtGotera.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"bosque","metodo":"fractal","n_salas":3,"nombre":"PtGotera","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"La gotera"},{"id":"s1","plantilla":"b2_gotera_viajera","tipo":"puzle"},{"id":"s2","plantilla":"b2_gotera_viajera","tipo":"puzle"},{"id":"s3","plantilla":"b2_gotera_viajera","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"tesoro","de":"s3"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,flecha,haz,muro,rebote,buscar,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"La gotera","titulos_claros":"","v":2}
+;
+; zona 1,1..30,60 bosque mezcla=0.8 rotulo=La_gotera
+;
+; camara 2,50..12,59
+; camara 4,38..14,48
+; camara 14,26..24,36
+; camara 18,14..28,24
+; camara 22,2..29,12
+;
+; pieza inicio entrada 7 54
+; pieza cats1_gotera trampa_dragon 8 40 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
+; pieza cats1_brasero brasero 8 43
+; pieza cats1_cuerda cuerda 9 44
+; pieza cats1_cofre cofre 11 43 abre_si=cats1_brasero.encendido abierto=ptgotera.cats1.cofre da=oro:35+pocion:1
+; puzle cats1_corta cuando=cats1_cuerda.rota hace=cats1_gotera.apagar
+; pieza cats2_gotera trampa_dragon 18 28 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
+; pieza cats2_brasero brasero 18 31
+; pieza cats2_cuerda cuerda 19 32
+; pieza cats2_cofre cofre 21 31 abre_si=cats2_brasero.encendido abierto=ptgotera.cats2.cofre da=oro:35+pocion:1
+; puzle cats2_corta cuando=cats2_cuerda.rota hace=cats2_gotera.apagar
+; pieza cats3_gotera trampa_dragon 22 16 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
+; pieza cats3_brasero brasero 22 19
+; pieza cats3_cuerda cuerda 23 20
+; pieza cats3_cofre cofre 25 19 abre_si=cats3_brasero.encendido abierto=ptgotera.cats3.cofre da=oro:35+pocion:1
+; puzle cats3_corta cuando=cats3_cuerda.rota hace=cats3_gotera.apagar
+; pieza tesoro cofre 25 7 abierto=ptgotera.tesoro.cofre da=oro:60+pocion:1
+; zona 4,38..14,48 bosque mezcla=0.5 nombre=pt_b2_gotera_viajera rotulo=1._La_gotera
+; zona 14,26..24,36 bosque mezcla=0.5 nombre=pt_b2_gotera_viajera rotulo=2._La_gotera
+; zona 18,14..28,24 bosque mezcla=0.5 nombre=pt_b2_gotera_viajera rotulo=3._La_gotera

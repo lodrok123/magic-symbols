@@ -1,0 +1,32 @@
+; catalogo gm_tres_obras
+; titulo Las tres obras: la puerta de la Torre da Hedra
+; tipo paso
+; necesita fuego+flecha+agua
+; bioma ruinas
+; espejo no
+; entrada s
+; bocas n
+; validacion pendiente
+; pide fuego y agua
+; resuelto rj.abierta
+; diseno 19/12/2026 · Gondemunde, H3 (metapuzle). La puerta de la torre tiene un marco con TRES cerrojos sumicios, uno por obra que vuelve a funcionar: la antorcha de la cárcel (brasero), el pozo (la pila de agua) y la rueda del molino (molino en su acequia). En el juego cada obra está en su zona; aquí, para validar el marco, las tres en la misma sala. El marco es la pieza `logica` modo=y con memoria (cada cerrojo se queda echado: la rueda puede pararse después). Fuego al brasero, agua a la pila y agua a la rueda, en cualquier orden.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego br desde 2:3 | golpe agua pila desde 6:3 | golpe agua molino desde 6:3 | espera rj abierta | max 8 | cruza 4:4 a 4:0
+; prueba solucion B: golpe agua molino desde 6:3 | golpe agua pila desde 6:3 | golpe fuego br desde 2:3 | espera rj abierta | max 8
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_dos: golpe fuego br desde 2:3 | golpe agua pila desde 6:3 | nunca rj abierta | durante 6
+; prueba nada_sin_fuego: golpe agua pila desde 6:3 | golpe agua molino desde 6:3 | nunca rj abierta | durante 6
+####R####
+#T.....c#
+#.......#
+#.......#
+#.......#
+#.......#
+.........
+; pieza rj puerta 4 0 modelo=reja
+; pieza br brasero 1 1 $MODELO
+; pieza acequia cuenca 7 1 nivel=0.3 fijo=0.3
+; pieza molino molino 7 1 umbral=0.3
+; pieza pila pulsador 7 4 modo=agua
+; pieza cierre logica 4 0 modo=y memoria=si entradas=br.encendido+pila.activo+molino.girando flag=$NIVEL.$ID.obras
+; puzle abre cuando=cierre.activado hace=rj.abrir

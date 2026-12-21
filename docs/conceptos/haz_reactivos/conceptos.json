@@ -1,0 +1,92 @@
+{
+ "puzzles": [
+  {
+   "id": "seto_empapado",
+   "titulo": "1 · El seto empapado (fuego: secar y luego arder)",
+   "nivel": "Demo (fuego, agua y tierra): cueva, bosque o ruinas según la pieza",
+   "sala": 0,
+   "receta": "Seto `mojable=si` (`Reactivo3D` de tipo seto) que empieza empapado; el gancho de calor del haz sostenido (`calentar(segundos, elemento)`).",
+   "objetivo": "Dar al calor del haz un paso intermedio visible (secar) en una pieza que ya existe y se entiende sola.",
+   "antes": "Un pasillo estrecho al norte tapado por un seto que gotea; detrás asoma un cofre.",
+   "solucion": "Fuego + haz al seto y mantener ≈ 2,5 s: se seca y arde; el paso queda libre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el estado «empapado» de inicio en el seto y que el calor acumulado lo seque antes de prender."
+  },
+  {
+   "id": "babas_en_fila",
+   "titulo": "2 · El pasillo de baba (fuego seca, tierra rompe)",
+   "nivel": "Demo (fuego, agua y tierra): cueva, bosque o ruinas según la pieza",
+   "sala": 0,
+   "receta": "Baba (`baba`: el fuego la seca, la tierra rompe la seca) y el haz de fuego y el de púas, que tocan todo lo de su línea.",
+   "objetivo": "Usar dos páginas de haz seguidas sobre la misma fila: la flecha no llega a las de detrás.",
+   "antes": "Un pasillo de una casilla con tres tapones de baba verde uno tras otro; al fondo, el cofre.",
+   "solucion": "Fuego + haz por el pasillo (secas las tres) y luego tierra + haz (rotas las tres).",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: comprobar que el haz seca y rompe cada baba de la línea, que la baba seca vuelva a ablandarse a los ≈ 15 s y la plantilla con `; prueba`."
+  },
+  {
+   "id": "molino_sube_reja",
+   "titulo": "3 · El molino que sube la reja (agua: mantener)",
+   "nivel": "Demo (fuego, agua y tierra): cueva, bosque o ruinas según la pieza",
+   "sala": 0,
+   "receta": "Molino de agua (`Molino3D`, `molino_partes hechizo=si`: un golpe de agua lo engrana) con el torno de la reja; el haz de agua sostenido como chorro.",
+   "objetivo": "Que el agua sostenida sirva también para mover mecanismos, no solo para llenar.",
+   "antes": "Una poza en medio de la sala con un molino parado; su eje sale hasta el pórtico de la reja.",
+   "solucion": "Agua + haz a las palas y mantener ≈ 3 s: la reja sube hasta el pestillo y se queda.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que el haz de agua sostenido empuje la rueda como una corriente (por paso) y que el molino enrolle la reja con pestillo arriba."
+  },
+  {
+   "id": "bancales_en_fila",
+   "titulo": "4 · Las tres raíces del puente (agua: regar la fila)",
+   "nivel": "Demo (fuego, agua y tierra): cueva, bosque o ruinas según la pieza",
+   "sala": 0,
+   "receta": "Bancales (`bancal`: el agua los hace germinar) y el puente de raíces (`puente ... estilo=raices tendido_si=…`), como en raiz_sedienta.",
+   "objetivo": "Llevar el «toda la fila a la vez» al agua con piezas que ya tienen plantilla.",
+   "antes": "Una sima ancha; en la orilla de este lado, tres bancales con semilla en fila; el cofre, enfrente.",
+   "solucion": "Agua + haz a lo largo de los bancales: germinan los tres y el puente cruza la sima.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la condición «los tres germinados» del puente y que un bancal solo se marchite si los otros no brotan en ≈ 4 s."
+  },
+  {
+   "id": "respiraderos_en_fila",
+   "titulo": "5 · El pasillo de las setas venenosas (agua: apagar la fila)",
+   "nivel": "Demo (fuego, agua y tierra): cueva, bosque o ruinas según la pieza",
+   "sala": 0,
+   "receta": "Respiraderos (`respiradero`: el agua los apaga y vuelven solos; el fuego prende su gas), en el pasillo de una casilla.",
+   "objetivo": "Un paso de travesía con el haz de agua: toda la fila apagada da una ventana para pasar.",
+   "antes": "Un pasillo largo con tres setas verdes que se hinchan y sueltan nubes por turnos.",
+   "solucion": "Agua + haz por el pasillo: las tres se apagan unos 5 s; cruzar andando.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: medir que el haz apaga las tres, ajustar el tiempo apagado (≈ 5 s) y la plantilla con `; prueba` (con flecha cuesta vida)."
+  },
+  {
+   "id": "cristales_a_la_vez",
+   "titulo": "6 · Los tres cristales a la vez (haz: simultáneo)",
+   "nivel": "Demo (fuego, agua y tierra): cueva, bosque o ruinas según la pieza",
+   "sala": 0,
+   "receta": "Cristales (`cristal`: laten con cualquier golpe) y una regla de Puzle3D que pide los tres latiendo a la vez.",
+   "objetivo": "Enseñar en limpio que el haz toca toda la línea a la vez, sin depender del elemento.",
+   "antes": "Una sala con tres cristales en columna delante de la reja; al tocarlos se iluminan un instante.",
+   "solucion": "Cualquier elemento + haz por la columna: laten juntos y la reja sube.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la condición «laten a la vez» (ventana de 1 s) y comprobar que el agua no se para en el primero."
+  },
+  {
+   "id": "tinajas_al_canal",
+   "titulo": "7 · Las tinajas del canal (tierra: volcar la fila)",
+   "nivel": "Demo (fuego, agua y tierra): cueva, bosque o ruinas según la pieza",
+   "sala": 0,
+   "receta": "Tinajas que la tierra vuelca hacia donde golpeas (`tinaja vuelca=si canal=…`), un canal y un cuenco o nivel que abre la reja.",
+   "objetivo": "Que el haz de púas tenga otro verbo con reactivos: volcar, y encadenar con el agua.",
+   "antes": "Un canal seco que baja hacia un cuenco junto a la reja; encima del canal, tres tinajas en fila.",
+   "solucion": "Tierra + haz a lo largo de las tinajas: las tres se vuelcan, el agua llega al cuenco y la reja sube.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que las púas vuelquen todas las tinajas de la línea, que el agua de las tres sume en el cuenco y que la flecha no baste."
+  },
+  {
+   "id": "cortina_de_vapor",
+   "titulo": "8 · La cortina de vapor (fuego: cuanto más, más dura)",
+   "nivel": "Demo (fuego, agua y tierra): cueva, bosque o ruinas según la pieza",
+   "sala": 0,
+   "receta": "Caldera de niebla (`caldera niebla=si`: el fuego la calienta y suelta niebla al enfriarse) y la trampa de flechas.",
+   "objetivo": "Que el calor acumulado se mida en tiempo de ayuda: cuanto más sostienes, más dura la niebla.",
+   "antes": "Un pasillo que cruza una fila barrida por una trampa de flechas; junto a la trampa, una caldera de hierro.",
+   "solucion": "Fuego + haz a la caldera ≈ 2 s; la niebla tapa la fila y se cruza sin que dispare.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que la niebla dure según el calor acumulado y que la trampa no dispare dentro de la niebla."
+  }
+ ]
+}

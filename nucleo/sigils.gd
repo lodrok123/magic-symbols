@@ -397,7 +397,7 @@ const GLIFOS: Dictionary = {
 	# La flecha (18/10, diseño de Pablo): el 1.er glifo la pone en marcha (velocidad 4 u/s) y da 2 casillas de alcance; cada glifo SUCESIVO suma 1 casilla (solo alcance, la velocidad no cambia).
 	"flecha": {"cuenta_dano": false, "repertorio": "flecha", "cooldown": 1.0, "tinta": {"por_glifo": 2.0, "tope": 8.0}, "momento": "continuo", "paso": 3, "modificadores": [
 		{"campo": "velocidad", "op": "fija", "valor": "@velocidad_flecha"},
-		{"campo": "distancia_max", "op": "suma", "valor": 1.0, "tope": 6.0, "desde": 1.0},
+		{"campo": "distancia_max", "op": "suma", "valor": 1.0, "tope": 8.0, "desde": 3.0},      # 18/12/2026 (Pablo: «haz que flecha llegue a distancia 4»; +1 por flecha, tope 8): una flecha = 4 casillas. Antes desde 1 (= 2) y tope 6.
 			{"campo": "impulso_salida", "op": "suma", "valor": IMPULSO_POR_FLECHA_V2, "salta": 1}]},
 	# La barrera (18/10): solidez 1 · 1,5^n (tope 3). 30/10 (playtest de Pablo, «mejor que no sea apuntable, más intuitivo»): YA NO nace donde apuntas (sin `en_punto`): nace en el lanzador y lo rodea, como antes del 18/10;
 	# los sólidos quietos (tierra, hielo) siguen naciendo donde apuntas por `Hechizo.SOLIDO_QUIETO_EN_PUNTO` (un bloque no puede nacer bajo la jugadora). Cada glifo sucesivo suma 1 s de PERMANENCIA (salta 1; antes iba a `persiste`, ESPEC_HECHIZO §0.3). Ya NO hay radio mínimo: el tamaño lo ponen solo los ejes X/Y/Z. 23/11 (Pablo): ya no rodea; la barrera que nace en la mano es un MURO DELANTE (`MURO_*_MIN_V2`) y toda barrera dura `BARRERA_DURA_BASE_S`.

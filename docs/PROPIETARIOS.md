@@ -45,7 +45,7 @@ Ambos pueden ser usados indistintivamente.
 | `laboratorios/` (parte) | `lab_agua_3d.gd`, `LabAgua3D.tscn` |
 | Shaders del suelo | el sombreado del suelo de la maqueta (`CODIGO_SUELO` en `presentacion/prueba_test2.gd`, con `presentacion/albedos_3d.gd` y la lámina de tiras de `arte/suelo_meshy/`): lo actualiza Pablo |
 | `tools/` (parte) | `podar_gestos.py`, `grafo.py`, `pruebas.cmd`, `limpieza_mover.ps1`, `reorganizar.ps1` |
-| `docs/` (parte) | `NUEVOS_SISTEMAS.md`, `TEST2_CONCLUSIONES.md`, `QA_ARTE.md`, `ESTADOS_SUELO.md`, `LIMPIEZA.md`, `ARQUITECTURA_MODULAR.md`, `ENCARGOS_LIMPIEZA.md` |
+| `docs/` (parte) | `NUEVOS_SISTEMAS.md`, `TEST2_CONCLUSIONES.md`, `ESTADOS_SUELO.md`, `ARQUITECTURA_MODULAR.md` |
 **No toca**: nada de la sección 2. Si necesita un dato de la maqueta, lo pide
 como método de la fachada (`Mundo3D` / `Terreno3D`) en el diario; **nunca**
 `get("_algo")` ni `call("_algo")` sobre nodos del Pipeline.
@@ -183,10 +183,9 @@ Las firmas **no cambian sin entrada en el diario**.
 | `docs/ARQUITECTURA_MODULAR.md` | capas, contratos y plan M1–M5 | Juego escribe, Pipeline lee |
 | `docs/DISENO_FUTURO.md` | lo que se quiere, con prioridad P0–P3 | Pablo |
 | `docs/PLAN_ARREGLOS.md` | **el único plan**: tareas, responsable, casilla | Pablo |
-| `docs/LIMPIEZA.md`, `docs/ENCARGOS_LIMPIEZA.md` | catálogo y encargos de la limpieza del 13/10 (se integran en el plan y se retiran cuando acabe) | Juego |
 | `docs/DIARIO.md` | lo que un contexto le dice al otro | los dos escriben |
 | `docs/CONTEXTO.md`, `docs/Estructura del codigo/`, este archivo | reglas y diseño | Pablo |
-| `docs/NUEVOS_SISTEMAS.md`, `docs/TEST2_CONCLUSIONES.md`, `docs/QA_ARTE.md` | referencia del Juego | Juego |
+| `docs/NUEVOS_SISTEMAS.md`, `docs/TEST2_CONCLUSIONES.md` | referencia del Juego | Juego |
 | `docs/ASSETS_PENDIENTES.md`, `docs/ARTE.md` | referencia del Pipeline | Pipeline |
 | `docs/ESTADOS_SUELO.md` | contrato de reglas del suelo | Juego escribe, Pipeline lee |
 | `docs/maqueta_3d/LEEME.md` | estado de la maqueta 3D y reparto para M5 | Pipeline |

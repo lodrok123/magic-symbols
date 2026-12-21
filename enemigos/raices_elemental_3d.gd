@@ -28,7 +28,7 @@ var _mancha: MeshInstance3D = null
 
 
 ## Saca el aviso de raíces en `centro` (radio `p_radio`, `p_t` s hasta que brotan). `en` = el nodo del que cuelga (el mundo).
-static func avisar(en: Node, centro: Vector3, p_radio: float, p_t: float) -> RaicesElemental3D:
+static func avisar(en: Node, centro: Vector3, p_radio: float, p_t: float, jefe: bool = false) -> RaicesElemental3D:
 	var n := RaicesElemental3D.new()
 	n.radio = p_radio
 	n.t_aviso = maxf(p_t, 0.05)
@@ -37,11 +37,31 @@ static func avisar(en: Node, centro: Vector3, p_radio: float, p_t: float) -> Rai
 	var c: Vector2i = Terreno3D.celda_de(centro)
 	var y: float = Terreno3D.y_pies(c) if Terreno3D.en_mapa(c) else centro.y
 	n.position = Vector3(centro.x, y, centro.z)
-	n._construir()
+	n._construir(jefe)
 	return n
 
 
-func _construir() -> void:
+func _construir(jefe: bool = false) -> void:
+	var garra: ShaderMaterial
+	if jefe:
+		garra = ShaderMaterial.new()
+		garra.shader = Shader.new()
+		garra.shader.code = "shader_type spatial;\n" + TiranteEnredadera3D.MADERA + """
+		void vertex(){
+			float t = VERTEX.y+0.5;
+			VERTEX.xz *= 1.24 + 0.12*sin(11.0*t);
+			VERTEX.x += 0.095*sin(4.0*t) - 0.17*t*t*t;
+			VERTEX.z += 0.072*sin(6.28*t);
+		}
+		void fragment(){
+			vec3 nm;
+			vec3 veta = vetas(UV,nm);
+			NORMAL_MAP = nm;
+			ALBEDO = veta;
+			EMISSION = veta*0.27 + vec3(0.49,0.11,0.024)*(1.0-smoothstep(0.0,0.34,UV.y));
+			ROUGHNESS = 0.89;
+		}"""
+		TiranteEnredadera3D.vestir_madera(garra)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = COLOR_RAIZ
 	mat.roughness = 1.0
@@ -72,11 +92,11 @@ func _construir() -> void:
 		cono.top_radius = 0.0
 		cono.bottom_radius = 0.11 if i % 3 == 0 else 0.08
 		cono.height = 1.0
-		cono.radial_segments = 6
-		cono.rings = 1
+		cono.radial_segments = 28 if jefe else 6
+		cono.rings = 20 if jefe else 1
 		var mi := MeshInstance3D.new()
 		mi.mesh = cono
-		mi.material_override = mat
+		mi.material_override = garra if jefe else mat
 		mi.position = Vector3(0.0, 0.5, 0.0)                         # la base del cono a ras del pivote
 		pivote.add_child(mi)
 		add_child(pivote)

@@ -2,7 +2,7 @@ class_name EncargoMarimanta
 extends RefCounted
 ## El primer encargo de la Maestre Marimanta (Monte-Sumicio.pptx, «Hacia el bosque» y Nivel I): trabajo de campo en el
 ## sendero norte de la Fraga (Bosque 02). Lo da Marimanta tras entregar el uniforme; se hace junto a la salida norte de
-## Bosque 02 y se cierra hablando otra vez con ella, que abre el cofre legendario con la runa de agua.
+## Bosque 02 y se cierra hablando otra vez con ella, que abre el cofre legendario (desde el 20/12 da un tintero; el agua se gana tras el Canouro).
 ## Todo vive en flags (sobreviven al cambio de nivel y al guardado); la misión del diario se DERIVA de ellas.
 
 const MISION := "sumicio_encargo_campo"

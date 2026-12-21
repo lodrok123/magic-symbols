@@ -18,6 +18,7 @@ var salida := SALIDA
 var torre := false
 @onready var camara: Camera3D = $Camara
 var _montada := false
+var _detalle := 0.0
 @onready var _tapa := get_node_or_null("Cofre/Tapa") as Node3D
 var _tapa_cerrada: Transform3D
 
@@ -91,8 +92,17 @@ func _encuadrar() -> void:
 	# En la referencia los cinco módulos ocupan el ancho y el suelo entre muros, tres quintos.
 	var ancho_palloza := Terreno3D.casilla * 5.0
 	# En panorámico se puede recortar el exterior, con margen vertical para la salida.
-	var alto_minimo := Terreno3D.casilla * 3.85
-	camara.size = maxf(ancho_palloza / maxf(aspecto, 0.01), alto_minimo)
+	var alto_minimo := Terreno3D.casilla * 5.08
+	camara.size = maxf(ancho_palloza / maxf(aspecto, 0.01), alto_minimo - 2.44 * _detalle)
+
+
+## Al entrar se ve el umbral por encima de la barra del libro. En el Ástrago
+## acercamos la cámara al oficio y a su interlocutor sin cambiar los controles.
+func seguir_en_casa(z:float, delta:float, inmediato:=false) -> void:
+	var objetivo:=1.-smoothstep(-1.5,2.1,z)
+	_detalle=objetivo if inmediato else lerpf(_detalle,objetivo,1.-exp(-5.*delta))
+	camara.position.z=10.-1.55*_detalle
+	_encuadrar()
 
 
 func contiene(c: Vector2i) -> bool:

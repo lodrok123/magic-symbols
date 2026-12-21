@@ -59,6 +59,7 @@ var _t_fundido_hilo: float = -1.0         ## s desde que llegó la gota (-1 = no
 var _atras: Vector3 = Vector3.ZERO        ## desplazamiento del punto de control del arco hacia atrás del cuerpo
 var _t_ruido: float = 0.0
 # Aros de la muñeca
+var _solo_chispas := false
 var _aros: Node3D = null
 var _aro_a: MeshInstance3D = null
 var _aro_b: MeshInstance3D = null
@@ -160,6 +161,7 @@ static func _material_aditivo(color: Color, con_color_vertice: bool = false) -> 
 func _arrancar_voluta(elemento: String, desde: Vector3) -> void:
 	var p: Dictionary = perfil_tinta(elemento)
 	limpiar()
+	_solo_chispas = _lanzador is Lanzador3D and VfxToyJuego.carga_solo_chispas((_lanzador as Lanzador3D).conjuro_actual.get("hechizo") as Hechizo)
 	_desde = desde
 	_t_ruido = 0.0
 	var t: Array = [0.1, 0.25, 0.1]
@@ -246,7 +248,8 @@ func _actualizar_voluta(delta: float) -> void:
 	if _viajando and _k >= 1.0:
 		_viajando = false
 		_t_fundido_hilo = 0.0
-		_montar_aros()
+		if not _solo_chispas:
+			_montar_aros()
 	# Persistencia y recogida: tras T_PERSISTE_HILO el extremo del libro avanza hacia la mano (u0: 0 → 1) mientras baja el alfa.
 	var u0: float = 0.0
 	var alfa: float = 1.0
@@ -411,6 +414,9 @@ func _montar_glifos() -> void:
 
 func _actualizar_glifos(delta: float) -> void:
 	var quiere: bool = _apuntando()
+	if quiere and _lanzador is Lanzador3D and VfxToyJuego.carga_solo_chispas((_lanzador as Lanzador3D)._preparado.get("hechizo") as Hechizo):
+		quiere = false
+		_glifos_alfa = 0.0
 	if not quiere and _glifos_alfa <= 0.0:
 		if is_instance_valid(_glifos) and _glifos.visible:
 			_glifos.visible = false

@@ -1,0 +1,25 @@
+; catalogo ds_cornisa_vuelta
+; titulo La cornisa de vuelta
+; tipo premio
+; necesita fuego+flecha
+; validacion rechazado
+; solo_mano si
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; pide encender el brasero
+#############
+#...........#
+#........##.#
+###..#...##.#
+#....#.T.##.#
+#....######.#
+#...........#
+.............
+; muros_ruina 0 0 9 5
+; pieza mv1 decorado 3 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza mv0 decorado 4 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza br brasero 7 4
+; pieza vista jarron 11 1
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 7 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

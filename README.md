@@ -58,7 +58,7 @@ Documentos:
 - **`docs/GDD.md`**: qué juego es y qué está decidido.
 - **`ARQUITECTURA.md`**: lo que el código hace hoy, con el porqué (partes de la era 2D están desfasadas, ver `docs/DECISIONES_CHATS.md` §2).
 - **`docs/DISENO_FUTURO.md`**: lo que se quiere hacer.
-- **`docs/DIRECCION_2026-11-02.md`**: dónde está el proyecto y por dónde seguir.
+- **`docs/DECISIONES_VIGENTES.md`**: lo decidido hoy y lo que ya no vale.
 - **`docs/PROPIETARIOS.md`**: quién toca qué.
 - **`docs/CONTEXTO.md`**: cómo se trabaja.
 

@@ -1,6 +1,8 @@
 class_name Combate3D
 extends Area3D
 
+const ImpactoSumicio := preload("res://presentacion/impacto_sumicio.gd")
+
 ## COMBATE EN 3D Y LA IA DEL GOBLIN GUERRERO (4.3). Dueño: Juego.
 ##
 ## Es la tabla de debilidades, efectos y botín que nació en el 2D (ya propia de este archivo, no hereda de nada) más la IA de `goblin_guerrero.gd`, en un
@@ -254,7 +256,7 @@ const ARQUERO_FIJO_ALCANCE: float = 20.0        ## u: un arquero de puesto (`fij
 static var ARQUERO_FIJO_RAFAGA: float = 1.0     ## × la velocidad de la animación de disparo de un arquero de puesto. Antes const 1,6 (ciclo ≈ 3,4 s en vez de ≈ 4,9). 5/12: 1,0 porque VEL_ANIM_ARQUERO ya es ×4,4 el de antes y el de puesto hereda lo mismo que el normal
 const SUAVIZADO_VEL_JUGADOR: float = 0.3        ## cuánto pesa cada fotograma en la velocidad estimada del jugador (para apuntar con adelanto)
 const DANO_FLECHA: float = 12.0
-static var VEL_FLECHA: float = 14.0              ## 5/12: u/s de la flecha. Antes `const` 9,0
+static var VEL_FLECHA: float = 11.5             ## u/s, también para el adelanto y el aviso de impacto
 ## 6/12 (Pablo, revisión de animaciones: «Este enemigo no debería ponerse a correr. Sino defender una posición y disparar. Como mucho desplazamiento andando»):
 ## el arquero nunca usa el clip de correr; donde la IA pide `v_base("run")` (acercarse, huir del fuego, recolocarse) anda a este múltiplo de su andar.
 const ARQUERO_PASO_MAX: float = 1.6
@@ -472,6 +474,12 @@ var _dir_huida: Vector3 = Vector3.ZERO
 var _t_atasco: float = 0.0              ## 21/11: s seguidos avanzando casi nada
 var _forzar_ruta: float = 0.0           ## 21/11: s que le quedan siguiendo la ruta por casillas tras atascarse
 var costra: float = 0.0                 ## 21/11 (triángulo de la demo): s que le quedan con costra de tierra cocida; tierra o golpe F encima = ROTO (ver COSTRA_S)
+var _mareo: MeshInstance3D
+var _velo_ojos: MeshInstance3D
+var _raices_pies: MultiMeshInstance3D
+var _burbujas: MeshInstance3D
+var _derrape: MeshInstance3D
+var _aturdido_por_rayo := false
 var stun_timer: float = 0.0
 var interrupcion: float = 0.0
 var _quemaba: bool = false               ## 16/12: ardía en el fotograma anterior (para sacudirse el fuego solo al prenderse; `_animar`)
@@ -488,6 +496,9 @@ var casa: Vector3 = Vector3.ZERO
 var muerto: bool = false
 var se_hundio: bool = false              ## murió ahogado (cae al agua), no por daño: sin botín
 var _punto_hundido: Vector3 = Vector3.ZERO   ## dónde se hundió (en la superficie), para el aviso y la animación
+var cayo_a_sima: bool = false              ## 19/12 (tierra_identidad, lámina 8): murió cayendo a una sima (empujado al vacío); va con `se_hundio` (sin botín) pero sin agua
+const CAIDA_SIMA_U: float = 7.0            ## u que baja el cuerpo al caer a la sima antes de desaparecer
+const CAIDA_SIMA_S: float = 0.75           ## s que tarda
 var duracion_hundimiento: float = 0.0    ## s que dura el hundimiento real (el clip de ahogarse o TIEMPO_HUNDIMIENTO); 0 = aún no se ha hundido. Burbujas y sonido la copian
 ## 13/12 (canouro jefe, `escenas/pt_canouro_jefe_glifos.gd`): IA de encargo. Si es válida y devuelve true, este fotograma manda ella sobre huir del fuego, ver y perseguir
 ## (no sobre aturdido, congelado, `quieto` ni un ataque a medias). Recibe (delta, vel).
@@ -512,6 +523,10 @@ var _pos_jug_prev: Vector3 = Vector3.ZERO
 var _vel_jug: Vector3 = Vector3.ZERO    ## velocidad del jugador estimada por el arquero de puesto (u/s)
 
 var _direccion: float = 1.0
+# Último paso admitido por las colisiones. El arquero puede caminar de espaldas.
+var tick_marcha: int = -1
+var velocidad_marcha := Vector3.ZERO
+var tick_patrulla: int = -1
 var _ruta: Array[Vector2i] = []         ## D2: ruta por casillas (Caminos3D) que sigue cuando no hay línea recta libre; vacía = va derecho
 var _ruta_meta: Vector2i = Vector2i(-9999, -9999)   ## casilla a la que se calculó
 var _revision_pasos := -1                ## 15/12 (puentes): revisión de Caminos3D con la que se calculó la ruta
@@ -544,6 +559,8 @@ var _squash: Vector3 = Vector3.ONE      ## factor de aplastamiento aplicado ahor
 var _tw_squash: Tween = null
 var _tw_salto: Tween = null
 var _t_elev: float = 0.0                ## 3/11 (R4): s que le quedan elevado por un pilar que crece (`elevar`); al acabar baja solo
+# Contacto del haz durante la llamada síncrona a on_spell_hit.
+var contacto_haz: Vector3 = Vector3.INF
 var _salto_y: float = 0.0               ## u de salto visual sobre el suelo (solo se suma a pj.position)
 ## 15/10 (gamefeel de la barra): la barra solo se ve tras recibir daño; al golpe, el relleno se pone BLANCO un instante y el trozo perdido
 ## se queda en blanco `RETARDO_PERDIDA` s antes de vaciarse, para que se vea cuánto ha quitado el golpe.
@@ -590,6 +607,7 @@ var _t_conjuro: float = 0.0             ## lo que queda del brillo / conjuro
 var _vides: Array = []                  ## Enredadera3D vinculadas
 ## ELEMENTAL V2 (6/11). Estado de las reglas nuevas:
 var _cd_raices: float = ELEM_RAICES_CD_INICIAL    ## recarga de las raíces bajo la jugadora
+var _segundo_agarre := false
 var _t_raices: float = 0.0              ## > 0 = hay un círculo de raíces avisando: s que faltan para que broten
 var _centro_raices: Vector3 = Vector3.ZERO
 var _aviso_raices: AvisoAtaque3D = null
@@ -634,9 +652,11 @@ const ALTO_BARRA: float = 0.09
 ## G1 de PLAN_COMBATE (22/11, morir y reintentar): la RECETA de este enemigo tal como está al empezar el encuentro (lo justo para volver a crearlo igual con `recrear`).
 ## {} si es un tipo que no se sabe recrear (mouro, Santa Compaña, gatopedro): esos no se reponen.
 func receta() -> Dictionary:
-	if pj == null or not is_instance_valid(pj):
+	# La lesma tiene cuerpo procedural y no necesita un Pj3D para reaparecer.
+	var lesma := self is Limo3D
+	if not lesma and not is_instance_valid(pj):
 		return {}
-	var r: Dictionary = {"id": pj.id, "casa": casa, "nombre_nodo": String(name), "nombre": nombre, "debil": debil, "resiste": resiste, "fijo": fijo, "quieto": quieto,
+	var r: Dictionary = {"id": "limo" if lesma else pj.id, "casa": casa, "nombre_nodo": String(name), "nombre": nombre, "debil": debil, "resiste": resiste, "fijo": fijo, "quieto": quieto,
 		"premia_tinta": premia_tinta, "suelta_recogibles": suelta_recogibles, "puestos_disparo": puestos_disparo.duplicate(), "puesto_cubierto": puesto_cubierto,
 		"escudo": escudo != null and is_instance_valid(escudo), "coraza": coraza.material if coraza != null and is_instance_valid(coraza) else ""}
 	var guion: Script = get_script()
@@ -723,13 +743,14 @@ const T_PARED_ATURDE: float = 0.5
 var choques_pared: int = 0                     ## pruebas
 
 func _chocar_pared() -> void:
+	var direccion_choque := _empuje.normalized()
 	var v: float = _empuje.length()
 	var dano: float = DANO_PARED_MAX * clampf(v / V_PARED_REF, 0.0, 1.0)
 	choques_pared += 1
 	_empuje = Vector3.ZERO
 	stun_timer = maxf(stun_timer, T_PARED_ATURDE)
 	_cancelar_ataque()
-	texto("¡Contra la pared!", Color(0.8, 0.75, 0.6), 0.28)
+	FeedbackReaccion3D.rafaga(self, FeedbackReaccion3D.Rastro.CHOQUE, direccion_choque)
 	Sensacion3D.golpe_sordo(self)
 	if Sensacion3D.ACTIVA and mundo != null:
 		Sensacion3D.polvo(mundo, _pos_mundo(), Sensacion3D.POLVO_CAIDA)
@@ -824,8 +845,9 @@ func olvidar_pelea() -> void:
 
 
 ## Crea el combate de `modelo` y lo cuelga del mundo.
-static func equipar(modelo: Pj3D, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D) -> Combate3D:
-	var c := Combate3D.new()
+static func equipar(modelo: Pj3D, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D, c: Combate3D = null) -> Combate3D:
+	if c == null:
+		c = Combate3D.new()
 	c.name = "Combate_" + modelo.id
 	c.pj = modelo
 	# A2: los enemigos usan un grafo de animación reducido (idle, andar, correr, atacar, lanzar, golpeado, muerto): lo que no está ahí no se reproduce.
@@ -1039,7 +1061,7 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 		r["escudo"] = true
 		escudo.bloqueos += 1
 		escudo.bloqueado.emit(global_position + Vector3(0.0, altura * 0.5, 0.0))
-		texto("Bloqueado", Color(0.75, 0.8, 0.9), 0.28)
+		escudo.mostrar_bloqueo()
 	elif escudo != null and is_instance_valid(escudo):
 		escudo.cubrirse(d)          # 21/11: un golpe F por la espalda también lo hace girarse a cubrirse
 	# Se interrumpe aunque no llegue a volar: el golpe le corta el ataque y la carga (como un hechizo con daño).
@@ -1051,10 +1073,12 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 	var roto: bool = (congelado > 0.0 or costra > 0.0) and not parado
 	if roto:
 		r["roto"] = true
+		var era_costra := costra > 0.0
 		congelado = 0.0
 		costra = 0.0
 		dano *= Dano.X_ROTO
-		_aviso_roto()
+		_mostrar_rotura(era_costra)
+		_reaccionar(Mundo3D.R_ROTO)
 	if empujable_golpe:
 		var f: float = fuerza * (factor_escudo if parado else 1.0)
 		r["v0"] = v0_de_empuje(f, true)
@@ -1136,11 +1160,11 @@ func v0_de_empuje(fuerza: float, suelo: bool = false, dano: float = -1.0, debil:
 ## 28/10 · A2: adónde llegaría este enemigo con los empujones `empujes` (Vector3 = dirección × v0, los que sumaría `push` a `_empuje`), SIN moverlo. Repite el bucle de `_ia`
 ## (`_mover_paso` con `empujado = true`, y el lerp de DECAIMIENTO_EMPUJE) con la misma `_puede_estar` (que mira desde la posición simulada), a pasos de `dt`. Si el cuerpo entra en
 ## agua honda, `_ajustar_al_suelo` lo hundiría en ese mismo fotograma: ahí se para y `hundira` es true. Devuelve {destino: Vector3, recorrido: float (u), hundira: bool, celda_agua}.
-func prever_empuje(empujes: Array, dt: float = 1.0 / 60.0) -> Dictionary:
+func prever_empuje(empujes: Array, dt: float = 1.0 / 60.0, desde: Vector3 = Vector3.INF) -> Dictionary:
 	var e := Vector3.ZERO
 	for v in empujes:
 		e += v as Vector3
-	var pos: Vector3 = position
+	var pos: Vector3 = position if desde == Vector3.INF else desde
 	var res: Dictionary = {"destino": pos, "recorrido": 0.0, "hundira": false, "celda_agua": Vector2i(-9999, -9999)}
 	var c_ini: Vector2i = Terreno3D.celda_de(pos)
 	var recorrido: float = 0.0
@@ -1246,6 +1270,8 @@ func _empezar_empujado(d: Vector3, v0: float) -> void:
 ## =====================================================================================================
 
 func multiplicador(elemento: String) -> float:
+	if _jefe_elem != null and elemento == "fuego":
+		return ElementalJefe.RESISTENCIA_FUEGO
 	if elemento == "":
 		return 1.0
 	if elemento == debil:
@@ -1321,7 +1347,6 @@ func patinar(dir: Vector3 = Vector3.ZERO) -> bool:
 		d = Vector3(0.0, 0.0, 1.0)
 	_dir_patina = d.normalized()
 	patina = T_PATINA
-	texto("Patina", Color(0.75, 0.95, 1.0), 0.4)
 	return true
 
 
@@ -1473,6 +1498,16 @@ func decidir_golpe(hechizo: Hechizo) -> Dictionary:
 	r["base"] = hechizo.dano * hechizo.potencia * x + suma_x
 	r["bruto"] = Dano.bruto(hechizo.dano, hechizo.potencia, x, float(r["mult"]), suma_x)
 	r["dano"] = Dano.aplicar(hechizo.dano, hechizo.potencia, x, float(r["mult"]), float(corteza["defensa"]), suma_x) * float(corteza["mult"])
+	if _jefe_elem != null and _jefe_elem.acierta_nucleo(hechizo, _dir_decision):
+		if _jefe_elem.aspirando():
+			r["corta_aliento"] = true
+			r["dano"] = ElementalJefe.TOPE_CORTEZA
+		else:
+			r["dano"] = ceilf(vida_max * ElementalJefe.DANO_NUCLEO)
+			r["mult"] = MULT_DEBIL
+			r["nucleo"] = true
+	elif _jefe_elem != null and el == "fuego" and float(r["bruto"]) > 0.0:
+		r["dano"] = clampf(float(r["dano"]), 1.0, ElementalJefe.TOPE_CORTEZA)
 	return r
 
 
@@ -1524,6 +1559,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	congelado = float(dec["congelado"])
 	if float(dec["costra"]) > 0.0 and costra <= 0.0:
 		texto_grande("¡Costra!", COLOR_COSTRA)
+	var era_costra := costra > 0.0
 	costra = float(dec["costra"])
 	if bool(dec["sofocado"]):
 		texto_grande("¡Sofocado!", COLOR_SOFOCADO)
@@ -1531,11 +1567,12 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		texto("Empapado: muy lento", Color(0.55, 0.7, 0.85), 0.55)
 	if float(dec["cegado"]) > 0.0:
 		cegado = maxf(cegado, float(dec["cegado"]))
-		texto("Ciego", Color(0.8, 0.85, 0.9), 0.55)
 	if float(dec["enraizado"]) > enraizado:
-		texto_grande("¡Enraizado!", COLOR_ENRAIZADO)
+		Sensacion3D.reaccion_grande(self, "", COLOR_ENRAIZADO, position)
 	elif bool(dec["raices_quemadas"]):
-		texto("Raíces quemadas", COLOR_LLAMARADA, 0.55)
+		FeedbackReaccion3D.carbonizar(_raices_pies)
+		_raices_pies = null
+		FeedbackReaccion3D.rafaga(self, FeedbackReaccion3D.Rastro.ASCUAS)
 	enraizado = float(dec["enraizado"])
 	if float(dec["lento"]) >= 0.0:
 		lento = float(dec["lento"])
@@ -1543,17 +1580,19 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		interrupcion = float(dec["interrumpe"])
 		_carga = 0.0
 	if bool(dec["vapor"]):
-		texto_grande("¡Vapor!", Color(0.85, 0.9, 1.0))
+		FeedbackReaccion3D.vapor_caliente(self, altura)
+		Sensacion3D.reaccion_grande(self, "", Color.WHITE, position)
 		if Terreno3D.estados != null and is_inside_tree():
 			Terreno3D.estados.mantener(Terreno3D.celda_de(position), EstadosSuelo3D.VAPOR)      # 21/11: la nube que deja en su casilla corta la vista (`_ve`)
 	if bool(dec["roto"]):
-		texto_grande("¡Roto!", COLOR_ROTO)
+		_mostrar_rotura(era_costra)
 	var vecino_llama: Variant = dec.get("llamarada", null)
 	if vecino_llama != null and is_instance_valid(vecino_llama):
-		texto_grande("¡Llamarada!", COLOR_LLAMARADA)
+		# El salto visual de fuego se reserva para el futuro glifo Propagar. El viento conserva el contagio.
+		Sensacion3D.reaccion_grande(self, "", COLOR_LLAMARADA, position)
 		(vecino_llama as Combate3D).prender_por_contacto(float(dec["quemando"]))      # la misma quemadura que lleva (refrescada a LLAMARADA_QUEMA_MIN como mínimo)
 	if bool(dec["arco"]):
-		texto_grande("¡Descarga!", COLORES["rayo"])
+		Sensacion3D.reaccion_grande(self, "", COLORES["rayo"], position)
 		_arco_cercano(base * 0.5, float(dec["alcance_arco"]))
 	elif el == "hielo" and (estaba_mojado or bool(dec["regado"])) and congelado > 0.0:
 		texto_grande("¡Congelado!", COLORES.get("hielo", Color(0.6, 0.9, 1.0)))
@@ -1567,16 +1606,27 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	var dano: float = float(dec["dano"])
 	if elemental and el == "fuego" and _potenciado:
 		_encoger()                             # el fuego le quita lo que le dio el agua
-	if mult > 1.0:
-		texto("¡Débil!", COLORES.get(debil, Color.WHITE), 0.28)
+	if dec.get("corta_aliento", false):
+		_jefe_elem.interrumpir_aliento()
+	elif dec.get("nucleo", false):
+		_jefe_elem.herir_nucleo()
+		texto_grande("¡Núcleo!", COLOR_LLAMARADA)
+		Sensacion3D.ping_debil(self)
+	elif _jefe_elem != null and el == "fuego":
+		if _jefe_elem.estado == ElementalJefe.Modo.BEBIENDO and hechizo.proyectil and int(hechizo.glifos.get("flecha", 0)) > 0:
+			_jefe_elem.cortar_bebida()
+		elif _jefe_elem._cd_texto <= 0.0:
+			_jefe_elem._cd_texto = 1.5
+			texto("¡Quema las raíces!" if not _jefe_elem.de_rodillas() else "Corteza", Color(0.91, 0.76, 0.46), 0.35)
+		Sensacion3D.golpe_sordo(self)
+	elif mult > 1.0:
+		FeedbackReaccion3D.impacto(self, FeedbackReaccion3D.Impacto.DEBIL, altura)
 		Sensacion3D.ping_debil(self)                  # tarea D: el ping (y el flash de pantalla de un fotograma, con veda)
 	elif mult < 1.0 and base > 0.0:
-		texto("Resiste", Color(0.7, 0.7, 0.7), 0.28)
+		FeedbackReaccion3D.resistir(self, altura, direccion)
 		Sensacion3D.golpe_sordo(self)                 # tarea D: el golpe grave y apagado de lo que resiste
 
 	if bool(dec["veneno"]):           # el veneno no hace nada a un elemental (no tiene carne); se queda el más largo / fuerte
-		if envenenado <= 0.0:
-			texto("Veneno", Color(0.55, 0.9, 0.35), 0.28)
 		envenenado = maxf(envenenado, hechizo.veneno)
 		_dps_veneno = maxf(_dps_veneno, hechizo.veneno_dps)
 	var d := Vector3(direccion.x, 0.0, direccion.z)
@@ -1586,11 +1636,14 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		push(d, ROTO_EMPUJE, true)                # B1: cae aunque el golpe no empuje (el viento ya empujó por `Lanzador3D._golpear`)
 	if bool(dec["aturde"]):
 		_aturdir(maxf(hechizo.aturde, SOFOCADO_ATURDE_S if bool(dec["sofocado"]) else 0.0))
+		_aturdido_por_rayo = el == "rayo"
 	if dano > 0.0:
 		_num_golpe = true
 		_num_elemento = el
 		_num_debil = mult > 1.0
 		receive_damage(dano)
+		if dec.get("nucleo", false) and not muerto:
+			_jefe_elem._ocultar_nucleo()
 		_num_golpe = false
 		var hs: float = Sensacion3D.hitstop_de(dano, mult > 1.0)
 		_hitstop_compartido(hs)
@@ -1611,10 +1664,11 @@ func _reaccionar(nombre: String, punto: Variant = null) -> void:
 	Mundo3D.avisar_reaccion(nombre, p, self)
 
 
-## B1: el hielo salta en pedazos (rótulo y aviso para el efecto, el feedback y la tinta). El daño y el empujón los pone quien lo llama.
-func _aviso_roto() -> void:
-	texto_grande("¡Roto!", COLOR_ROTO)
-	_reaccionar(Mundo3D.R_ROTO)
+## El aviso R_ROTO lo emite cada vía de daño una sola vez.
+func _mostrar_rotura(era_costra: bool) -> void:
+	var tipo := FeedbackReaccion3D.Impacto.COSTRA if era_costra else FeedbackReaccion3D.Impacto.HIELO
+	FeedbackReaccion3D.impacto(self, tipo, altura)
+	Sensacion3D.reaccion_grande(self, "", COLOR_ROTO, position + Vector3.UP * altura)
 
 
 ## B2: el vecino más cercano que prendería una LLAMARADA del viento de `_dir_decision` (cono de ±LLAMARADA_SEMIANGULO°, a ≤ LLAMARADA_ALCANCE u), o null. Decisión pura:
@@ -1644,6 +1698,7 @@ func _vecino_llamarada() -> Combate3D:
 
 
 func _aturdir(segundos: float) -> void:
+	_aturdido_por_rayo = false
 	if stun_timer <= 0.0:
 		_reaccionar(Mundo3D.R_ATURDIDO)                    # solo al empezar: volver a aturdir a uno ya aturdido no es un cambio
 	stun_timer = segundos
@@ -1668,8 +1723,8 @@ func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE) -> void:
 			dmin = dd
 			mejor = n as Combate3D
 	if mejor != null:
+		FeedbackReaccion3D.salto(self, mejor, false)
 		mejor.receive_damage(dano)
-		mejor.texto("¡Descarga!", COLORES["rayo"])
 
 
 func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
@@ -1683,6 +1738,10 @@ func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
 		if cantidad <= 0.0:
 			return
 	Estadisticas.dano_hecho(minf(cantidad, health))     # A3: el daño que de verdad quita (no pasa de la vida que quedaba)
+	if _num_golpe and not continuo and is_instance_valid(pj) and pj.id in Pj3D.SUMICIOS:
+		var dir := position - jugador.position if is_instance_valid(jugador) else Vector3.RIGHT
+		var punto := contacto_haz if contacto_haz != Vector3.INF else global_position + Vector3.UP * 0.48
+		_trazo_impacto(self, punto, dir, _num_elemento, minf(cantidad, health) / maxf(vida_max, 1.0))
 	health -= cantidad
 	_barra_t = TIEMPO_BARRA
 	if not _num_golpe:
@@ -1786,6 +1845,8 @@ static func flotante(en: Node, pos: Vector3, txt: String, color: Color, escala: 
 func _physics_process(delta: float) -> void:
 	if muerto or pj == null or not is_instance_valid(pj):
 		return
+	if DORMIR_LEJANOS and _dormido_lejos(delta):
+		return
 	if _t_elev > 0.0:
 		_t_elev -= delta
 		if _t_elev <= 0.0:
@@ -1823,11 +1884,78 @@ func _physics_process(delta: float) -> void:
 		# `_ajustar_al_suelo` puede haberlo ahogado (`_hundirse` → `_morir(true)`, que ya pidió el clip `drown`): seguir con `_animar` pediría `idle`
 		# y lo pisaría, y `pj.position` pelearía con el tween que lo hunde. Muerto, esta pasada se acaba aquí.
 		return
+	# La IA pide un paso completo, pero una pared puede detenerlo o dejar pasar solo un eje.
+	# Usar el recorrido aceptado para la animación, sin alterar la ruta ni el empuje.
+	if moviendo > 0 and pj.id in Pj3D.SUMICIOS and _fase_empuje == FASE_NINGUNA:
+		if tick_marcha != Engine.get_physics_frames():
+			moviendo = 0
+		else:
+			_v_avance = velocidad_marcha.length()
 	_dt_anim = delta
 	_animar()
 	_sonar_pasos()
 	pj.position = position + Vector3(0.0, _salto_y, 0.0) + respingo
 	_dibujar_estado(delta)
+
+
+## 20/12/2026 (optimización, punto 4) · ENEMIGOS LEJANOS DORMIDOS. Un enemigo que patrulla tranquilo, a más de DIST_DORMIR u de la jugadora y fuera
+## de cámara (con margen), deja de pensar, de moverse y de animarse (su modelo se para) hasta que algo cambia. Lo mira cada T_MIRAR_DORMIR s; dormido
+## sigue notando el suelo (corriente, ascuas…) y despierta con cualquier golpe, ruido, estado o en cuanto ella se acerca o él entra en cámara.
+## En el Bosque 01, 9 enemigos lejos costaban ~3 ms de física y ~5 ms de proceso por fotograma (herramientas/medir_enemigos_lejanos.gd).
+static var DORMIR_LEJANOS: bool = true
+static var DIST_DORMIR: float = 16.0
+const T_MIRAR_DORMIR: float = 0.25
+const MARGEN_CAMARA_DORMIR: float = 0.3          ## fracción de pantalla que se añade por cada lado: lo que está a punto de entrar ya está despierto
+var dormido: bool = false
+var _t_dormir: float = 0.0
+var _modo_pj_despierto: int = Node.PROCESS_MODE_INHERIT
+
+func _dormido_lejos(delta: float) -> bool:
+	_t_dormir -= delta
+	if _t_dormir > 0.0 and (not dormido or _sigue_tranquilo()):
+		return dormido
+	_t_dormir = T_MIRAR_DORMIR * randf_range(0.8, 1.2)     # repartidos: no miran todos en el mismo fotograma
+	if dormido:
+		_reaccion_suelo()                          # el suelo bajo sus pies sigue contando (puede aturdirlo o quemarlo: eso lo despierta abajo)
+	var toca: bool = _sigue_tranquilo() and jugador != null and is_instance_valid(jugador) and _dist(jugador.position) > DIST_DORMIR and not _cerca_de_camara()
+	if toca != dormido:
+		_poner_dormido(toca)
+	return dormido
+
+
+## Nada en marcha: patrulla sin objetivo ni estados, golpes, ataques o empujes a medias. Lo raro (jefes, IA de encargo) no duerme nunca.
+func _sigue_tranquilo() -> bool:
+	return estado == "patrulla" and objetivo == null and _jefe_elem == null and not ia_propia.is_valid() and not saliendo and plantado <= 0.0 \
+		and cebo_t <= 0.0 and _empuje.length() <= 0.1 and _fase_empuje == FASE_NINGUNA and quemando <= 0.0 and congelado <= 0.0 and envenenado <= 0.0 \
+		and mojado <= 0.0 and patina <= 0.0 and enraizado <= 0.0 and stun_timer <= 0.0 and interrupcion <= 0.0 and _hitstop <= 0.0 and _ataque <= 0.0 \
+		and _carga <= 0.0 and not _golpe_pendiente and _t_elev <= 0.0 and (_salto == null or not _salto.activo()) and not arde_siempre
+
+
+func _cerca_de_camara() -> bool:
+	if not is_inside_tree():
+		return true
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return true
+	var p: Vector3 = global_position + Vector3(0.0, altura * 0.5, 0.0)
+	if cam.is_position_behind(p):
+		return false
+	var tam: Vector2 = get_viewport().get_visible_rect().size
+	var s: Vector2 = cam.unproject_position(p)
+	var m: Vector2 = tam * MARGEN_CAMARA_DORMIR
+	return s.x >= -m.x and s.y >= -m.y and s.x <= tam.x + m.x and s.y <= tam.y + m.y
+
+
+func _poner_dormido(si: bool) -> void:
+	dormido = si
+	if pj == null or not is_instance_valid(pj):
+		return
+	if si:
+		_modo_pj_despierto = pj.process_mode
+		pj.process_mode = Node.PROCESS_MODE_DISABLED     # la animación se queda en su pose (está fuera de cámara)
+	else:
+		pj.process_mode = _modo_pj_despierto as Node.ProcessMode
+		_t_dormir = T_MIRAR_DORMIR
 
 
 ## 2/11 (tarea R): las pisadas del enemigo. No hay evento de apoyo en los clips, así que suenan POR DISTANCIA recorrida (cada `zancada_sonido` u, que es una pisada de las del clip `walk`).
@@ -1874,6 +2002,26 @@ func _fin_hitstop() -> void:
 
 ## Aplastamiento (no al elemental: su tamaño lo lleva el tween del agua con `set_alto`, que pisaría el factor) y salto visual del viento y la tierra.
 func _reaccion_visual(el: String) -> void:
+	# La pausa del impacto inmoviliza al enemigo. Al terminar, conservar la
+	# altura del salto interrumpido y aterrizar mientras retrocede.
+	var caida := false
+	if contacto_haz != Vector3.INF and _salto != null and _salto.activo() and interrupcion > 0.0:
+		var alto := _salto_y
+		var volando := _salto.fase == LobernoSalto.Fase.VUELO
+		var baja := _salto.recorrido > 0.55 * _salto.largo
+		_cancelar_ataque()
+		if volando and alto > 0.01:
+			caida = true
+			if _tw_salto != null and _tw_salto.is_valid():
+				_tw_salto.kill()
+			_salto_y = alto
+			var impulso := -0.5 if baja else (1.35 if SALTO_ELEMENTOS.has(el) else 0.35)
+			var gravedad := 23.0
+			var duracion := (impulso + sqrt(impulso * impulso + 2.0 * gravedad * alto)) / gravedad
+			_tw_salto = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+			_tw_salto.tween_interval(maxf(_hitstop, 0.0))
+			_tw_salto.tween_method(func(t: float) -> void: _salto_y = maxf(0.0, alto + impulso * t - 0.5 * gravedad * t * t), 0.0, duracion, duracion)
+			_tw_salto.tween_callback(func() -> void: _salto_y = 0.0)
 	if not elemental and pj != null and is_instance_valid(pj):
 		_cancelar_squash()
 		var esc: Vector3 = Vector3.ONE.lerp(SQUASH_ESCALA, _k_golpe)     # tarea P: el aplastamiento sigue a la fuerza del empujón
@@ -1881,7 +2029,7 @@ func _reaccion_visual(el: String) -> void:
 		_tw_squash = create_tween()
 		_tw_squash.tween_method(_poner_squash, esc, Vector3.ONE, SQUASH_TIEMPO) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if SALTO_ELEMENTOS.has(el) and _fase_empuje == FASE_NINGUNA:      # lanzado por el aire, el saltito de viento/tierra sobra
+	if not caida and SALTO_ELEMENTOS.has(el) and _fase_empuje == FASE_NINGUNA:      # lanzado por el aire, el saltito de viento/tierra sobra
 		if _tw_salto != null and _tw_salto.is_valid():
 			_tw_salto.kill()
 		_tw_salto = create_tween()
@@ -1902,10 +2050,10 @@ func _impacto_visual(el: String, debil: bool, dir: Vector3 = Vector3.ZERO) -> vo
 	if not (fx is Vfx3D) or not is_inside_tree():
 		return
 	if Sensacion3D.ACTIVA and Vector2(dir.x, dir.z).length() > 0.01:
-		(fx as Vfx3D).golpe_direccional(global_position + Vector3(0.0, 0.55, 0.0), dir, el, 1.4 if debil else 1.0)
+		(fx as Vfx3D).golpe_direccional(contacto_haz if contacto_haz != Vector3.INF else global_position + Vector3(0.0, 0.55, 0.0), dir, el, (1.4 if debil else 1.0) * (k_temblor if contacto_haz != Vector3.INF else 1.0))
 	if not Vfx3D.ELEMENTOS.has(el):
 		return
-	(fx as Vfx3D).golpe_estrella(global_position + Vector3(0.0, 0.6, 0.0), el, 1.5 if debil else 1.0)
+	(fx as Vfx3D).golpe_estrella(contacto_haz if contacto_haz != Vector3.INF else global_position + Vector3(0.0, 0.6, 0.0), el, (1.5 if debil else 1.0) * (0.62 if contacto_haz != Vector3.INF and _salto != null else 1.0))
 	# Tarea C2/C3: débil = TEMBLOR_DEBIL tal cual; si no, TEMBLOR_GOLPE × la fuerza del empujón con tope TEMBLOR_MAX. `temblor_golpe` junta los de un mismo fotograma en el mayor.
 	var t_temblor: float = TEMBLOR_DEBIL if debil else minf(TEMBLOR_GOLPE * k_temblor, TEMBLOR_MAX)
 	Sensacion3D.temblor_golpe(fx as Vfx3D, t_temblor)
@@ -1969,7 +2117,8 @@ func _efectos(delta: float) -> void:
 			_tick_fuego = 0.5
 			_num_elemento = "fuego"
 			_dano_continuo = true
-			receive_damage(ELEM_IGNITE if elemental else 3.0 * multiplicador("fuego"))       # 5/12: el tic respeta `debil` (x1,5) y `resiste` (x0,75) como el impacto
+			var tic := ELEM_IGNITE if elemental else 3.0 * multiplicador("fuego")
+			receive_damage(tic * ElementalJefe.RESISTENCIA_FUEGO if _jefe_elem != null else tic)       # 5/12: el tic respeta `debil` (x1,5) y `resiste` (x0,75) como el impacto
 			_dano_continuo = false
 			if muerto:
 				return
@@ -2025,8 +2174,6 @@ func inmune_a(estado: String) -> bool:
 func envenenar(dps: float, segundos: float) -> bool:
 	if muerto or inmune_a("veneno"):
 		return false
-	if envenenado <= 0.0:
-		texto("Veneno", Color(0.55, 0.9, 0.35), 0.28)
 	envenenado = maxf(envenenado, segundos)
 	_dps_veneno = maxf(_dps_veneno, dps)
 	return true
@@ -2040,7 +2187,7 @@ func lavar_veneno() -> bool:
 	envenenado = 0.0
 	_dps_veneno = 0.0
 	_tick_veneno = 0.0
-	texto("Lavado", Color(0.4, 0.65, 1.0), 0.28)
+	FeedbackReaccion3D.rafaga(self, FeedbackReaccion3D.Rastro.LAVADO)
 	return true
 
 
@@ -2400,6 +2547,12 @@ func _ia(delta: float) -> void:
 			d.y = 0.0
 			if d.length() > 0.05:
 				mirada = d.normalized()
+			if _jefe_elem != null and estado == "persigue" and _jefe_elem.puede_aspirar(d.length()):
+				_jefe_elem.iniciar_aliento()
+				return
+			if _jefe_elem != null and estado == "persigue" and _jefe_elem.puede_barrer(d.length()):
+				_jefe_elem.iniciar_barrido()
+				return
 			if elemental and estado == "persigue" and _quiere_conjurar(d.length()):
 				moviendo = 0
 				_conjurar()
@@ -2419,6 +2572,10 @@ func _ia(delta: float) -> void:
 			if estado == "persigue" and _en_rango and not (_rodea_muros() and lanz.muro_entre(position, meta)):
 				moviendo = 0
 				_atacar(delta)
+			elif _jefe_elem != null and _jefe_elem.anclado():
+				moviendo = 0
+				_carga = 0.0
+				_jefe_elem._parar_pesado()
 			elif d.length() > 0.3:
 				_carga = 0.0
 				moviendo = 2 if vel > 0.8 and not elemental else 1       # el elemental anda siempre (enfurecido, 0,91 pasaría el umbral y pondría el clip de correr, que no tiene)
@@ -2553,6 +2710,7 @@ func _ia_cebo(delta: float, vel: float) -> void:
 
 
 func _patrullar(delta: float, vel: float) -> void:
+	tick_patrulla = Engine.get_physics_frames()
 	_carga = 0.0
 	moviendo = 1
 	mirada = Vector3(_direccion, 0.0, 0.0)
@@ -2628,7 +2786,7 @@ func _atacar(delta: float) -> void:
 		if not cortes_c.is_empty():
 			_avisar_carga(PREPARAR_GOLPE, VEL_ANIM_GUERRERO, float(cortes_c[0]), _conectar_corte)
 		else:
-			_avisar_carga(PREPARAR_GOLPE, VEL_ANIM_GUERRERO, MOMENTO_GOLPE_GUERRERO, _conectar)
+			_avisar_carga(PREPARAR_GOLPE, VEL_ANIM_GUERRERO, _momento_arma(), _conectar)
 	if _carga >= PREPARAR_GOLPE:
 		_carga = 0.0
 		if elemental:
@@ -2646,10 +2804,35 @@ func _atacar(delta: float) -> void:
 			for k in range(1, cortes.size()):
 				get_tree().create_timer(total * float(cortes[k]), false).timeout.connect(_efecto_ataque.bind(_ataque_id, _conectar_corte))
 			return
-		_iniciar_ataque(VEL_ANIM_GUERRERO, MOMENTO_GOLPE_GUERRERO, _conectar)
+		_iniciar_ataque(VEL_ANIM_GUERRERO, _momento_arma(), _conectar)
+
+
+## LeftSlash con espada alcanza el frente al 23 % del clip. Aviso y daño usan la misma marca.
+func _momento_arma() -> float:
+	return 0.23 if pj != null and pj.id == "goblin_espadachin" else MOMENTO_GOLPE_GUERRERO
 
 
 ## El arquero mantiene la distancia: se acerca hasta ARQUERO_ALCANCE, retrocede dentro de ARQUERO_MIN y dispara en medio.
+## 18/12/2026 (Pablo, 17/12: «los arqueros solo disparan si están en pantalla», también los de puesto; los lobernos no cambian): un arquero no tensa ni dispara si no sale en la
+## cámara. El normal se acerca hasta verse; el de puesto espera. `ARQUERO_MARGEN_PANTALLA` = fracción del borde de la pantalla que no cuenta (que se le vea entero, no asomando).
+static var ARQUERO_SOLO_EN_PANTALLA: bool = true
+const ARQUERO_MARGEN_PANTALLA: float = 0.04
+
+func _en_pantalla() -> bool:
+	if not ARQUERO_SOLO_EN_PANTALLA or not is_inside_tree():
+		return true
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return true
+	var p: Vector3 = global_position + Vector3(0.0, altura * 0.5, 0.0)
+	if cam.is_position_behind(p):
+		return false
+	var tam: Vector2 = get_viewport().get_visible_rect().size
+	var s: Vector2 = cam.unproject_position(p)
+	var m: Vector2 = tam * ARQUERO_MARGEN_PANTALLA
+	return s.x >= m.x and s.y >= m.y and s.x <= tam.x - m.x and s.y <= tam.y - m.y
+
+
 func _ia_arquero(delta: float, vel: float) -> void:
 	var d: Vector3 = jugador.position - position
 	d.y = 0.0
@@ -2668,7 +2851,8 @@ func _ia_arquero(delta: float, vel: float) -> void:
 		_arq_acercando = false
 	elif dist >= ARQUERO_MIN * ARQUERO_HISTERESIS:
 		_arq_retrocede = false
-	if _arq_acercando:
+	var acercarse_a_verse: bool = not _arq_acercando and not _arq_retrocede and not _en_pantalla()     # 18/12: fuera de pantalla no dispara; se acerca hasta verse
+	if _arq_acercando or acercarse_a_verse:
 		_carga = 0.0
 		moviendo = 2 if vel > 0.8 else 1
 		_v_avance = v_base("run") * vel
@@ -2747,6 +2931,9 @@ func _ia_arquero_fijo(delta: float) -> void:
 	if not ve:
 		objetivo = null
 		_carga = 0.0
+		return
+	if not _en_pantalla():
+		_carga = 0.0                                # 18/12: el de puesto tampoco dispara fuera de pantalla; espera a que la cámara lo enseñe
 		return
 	if objetivo == null:
 		flotante(mundo, position + Vector3(0, altura + ALTO_BARRA_EXTRA, 0), "!", Color(1, 0.85, 0.2))
@@ -3010,6 +3197,17 @@ func _quitar_linea() -> void:
 	_linea = null
 
 
+# El frente del clip es +Z. También los puestos deben girar en parado.
+func _encarar_tiro(punto: Vector3) -> void:
+	var rumbo := punto - _origen_flecha()
+	rumbo.y = 0.0
+	if rumbo.length_squared() < 0.000001:
+		return
+	mirada = rumbo.normalized()
+	if is_instance_valid(pj):
+		pj.mirar(mirada, 1.0)
+
+
 func _origen_flecha() -> Vector3:
 	return position + Vector3(0.0, altura * 0.65, 0.0)
 
@@ -3024,6 +3222,8 @@ func _apunte_vivo() -> Vector3:
 
 ## La línea se fijó: desde ahora la flecha va a ese punto y el círculo del destino se queda allí (cae donde la suelte, cuando llegue).
 func _al_fijar_apunte(punto: Vector3) -> void:
+	if arquero:
+		_encarar_tiro(punto)
 	_apunte_es_fijo = true
 	_apunte_fijado = punto
 	if _aviso != null and is_instance_valid(_aviso) and jugador != null and is_instance_valid(jugador):
@@ -3034,6 +3234,10 @@ func _al_fijar_apunte(punto: Vector3) -> void:
 
 ## Golpe, parálisis, hielo o muerte: la animación se corta y el golpe/flecha pendiente ya no sale.
 func _cancelar_ataque() -> void:
+	if _jefe_elem != null and _jefe_elem.en_aliento():
+		_jefe_elem.cancelar_aliento()
+	if _jefe_elem != null and _jefe_elem._id_barrido >= 0:
+		_jefe_elem.cancelar_barrido()
 	if _salto != null:
 		_salto.cancelar()                          # 5/12: le cortan el salto del loberno (idempotente)
 	if _golpe_pendiente:
@@ -3059,7 +3263,10 @@ func _soltar_flecha() -> void:
 	var apunte_fijo: bool = _apunte_es_fijo
 	var apunte: Vector3 = _apunte_fijado
 	_apunte_es_fijo = false
-	_quitar_linea()                                             # la flecha sale: la línea se apaga detrás
+	# El aviso ignora la profundidad y taparía el tiro frontal durante su fundido.
+	if is_instance_valid(_linea):
+		_linea.visible = false
+	_quitar_linea()
 	if not puestos_disparo.is_empty():
 		_volver_a_cubierto = true
 		_espera_cubierto = 1.4
@@ -3074,6 +3281,7 @@ func _soltar_flecha() -> void:
 		return
 	var origen: Vector3 = _origen_flecha()
 	var destino: Vector3 = apunte if apunte_fijo else _apunte_vivo()
+	_encarar_tiro(destino)
 	var bloqueada: bool = not Terreno3D.linea_libre(position, jugador.position)
 	var t_vuelo: float = maxf(origen.distance_to(destino) / VEL_FLECHA, 0.1)
 	if _aviso != null and is_instance_valid(_aviso):
@@ -3085,6 +3293,8 @@ func _soltar_flecha() -> void:
 	mundo.add_child(flecha)
 	flecha.position = origen
 	flecha.look_at(destino, Vector3.UP)
+	if pj != null:
+		_ajustar_salida_visual(flecha, pj.soltar_flecha_visual(flecha.global_position))
 	flecha.set_meta("tirador", self)          # 5/12 (guardia): quien la tira; una guardia perfecta se la DEVUELVE
 	Sfx3D.play(self, "arco")     # 13/11 (inventario SFX): antes no sonaba
 	var t: float = t_vuelo
@@ -3154,6 +3364,24 @@ func _flecha_toca_fuego(p: Vector3) -> bool:
 	return false
 
 
+# El dibujo sale de la mano y converge con la trayectoria sin mover la colisión.
+static func _ajustar_salida_visual(flecha: Node3D, centro: Vector3) -> void:
+	var ajuste := flecha.to_local(centro)
+	if ajuste.length_squared() > 0.36 or ajuste.is_zero_approx():
+		return
+	var salida := flecha.create_tween().set_parallel()
+	for hijo in flecha.get_children():
+		if hijo is Node3D:
+			var reposo: Vector3 = hijo.position
+			hijo.position += ajuste
+			if hijo is EstelaFlecha3D:
+				# La cola crece detrás del culatín sin cruzar la cara al soltar.
+				hijo.scale.z = 0.01
+				hijo.position.z += LARGO_FLECHA * 0.495
+				salida.tween_property(hijo, "scale:z", 1.0, 0.085)
+			salida.tween_property(hijo, "position", reposo, 0.085)
+
+
 ## El proyectil del arquero: la flecha de verdad (`arte/equipo/flecha.glb`, la misma que lleva en la mano: 0,6 de largo, punta hacia +Y, centrada)
 ## dentro de una raíz que vuela con `look_at` (mira por −Z). La pieza va girada −90° en X para que su +Y salga por el −Z de la raíz, y escalada
 ## para medir LARGO_FLECHA en el mundo (lo que medía la caja de antes), midiendo el GLB por su AABB por si cambia. Si el GLB faltara, caja marrón de respaldo.
@@ -3161,7 +3389,7 @@ func _crear_flecha() -> Node3D:
 	var raiz := Node3D.new()
 	raiz.name = "FlechaGoblin"
 	raiz.set_meta("flecha_goblin", true)
-	raiz.add_child(EstelaFlecha3D.crear(LARGO_FLECHA * 0.5))     # 21/11: la estela clara detrás (Pablo: «quiero que las flechas sean visibles»)
+	raiz.add_child(EstelaFlecha3D.crear(LARGO_FLECHA * 0.5, 0.95, 0.14, Color("bcefff"), 0.96) if arquero else EstelaFlecha3D.crear(LARGO_FLECHA * 0.5))     # 21/11: la estela clara detrás (Pablo: «quiero que las flechas sean visibles»)
 	var pieza: Node3D = Equipo3D.pieza("flecha")
 	if pieza == null:
 		var mi := MeshInstance3D.new()
@@ -3176,9 +3404,54 @@ func _crear_flecha() -> Node3D:
 		return raiz
 	var largo: float = _largo_y(pieza)
 	var k: float = LARGO_FLECHA / largo if largo > 0.001 else 1.0
-	pieza.transform = Transform3D(Basis.from_euler(Vector3(-PI * 0.5, 0.0, 0.0)).scaled(Vector3.ONE * k), Vector3.ZERO)
+	pieza.transform = Transform3D(Basis.from_euler(Vector3(-PI * 0.5, 0.0, 0.0)).scaled_local((Vector3(1.75, 1.0, 1.75) if arquero else Vector3.ONE) * k), Vector3.ZERO)
+	if arquero:
+		_contraste_flecha(pieza)
 	raiz.add_child(pieza)
 	return raiz
+
+
+# Coordenadas de flecha.glb: la punta está en +Y. Alternar valores claros
+# y oscuros deja ver la dirección tanto sobre hierba como sobre piedra.
+# El fuego sustituye el material completo al prender.
+static var _material_flecha: ShaderMaterial
+
+static func _contraste_flecha(pieza: Node3D) -> void:
+	for malla: MeshInstance3D in pieza.find_children("*", "MeshInstance3D", true, false):
+		if _material_flecha == null:
+			var base := malla.get_active_material(0) as StandardMaterial3D
+			if base == null:
+				continue
+			var shader := Shader.new()
+			shader.code = """
+shader_type spatial;
+render_mode unshaded;
+uniform sampler2D madera : source_color;
+varying float eje;
+void vertex() {
+	eje = VERTEX.y;
+}
+void fragment() {
+	vec3 original = texture(madera, UV).rgb;
+	float frente = max(dot(normalize(NORMAL), VIEW), 0.0);
+	vec3 luz = vec3(0.56, 0.86, 1.0);
+	vec3 oscuro = vec3(0.009, 0.018, 0.048);
+	vec3 color = mix(oscuro, luz, smoothstep(0.33, 0.62, frente));
+	if (eje > 0.115) {
+		color = oscuro + original * 0.38;
+		if (eje > 0.245 || (eje < 0.173 && eje > 0.15)) {
+			color += luz * 0.85;
+		}
+	} else if (eje < -0.125) {
+		color = original * 0.55 + luz * 0.22;
+	}
+	ALBEDO = color;
+}
+"""
+			_material_flecha = ShaderMaterial.new()
+			_material_flecha.shader = shader
+			_material_flecha.set_shader_parameter("madera", base.albedo_texture)
+		malla.material_override = _material_flecha
 
 
 ## Largo en Y (en el espacio local de `pieza`) de la unión de las AABB de sus mallas.
@@ -3249,7 +3522,7 @@ func _flecha_llega(flecha: Node3D, destino: Vector3, bloqueada: bool) -> void:
 	var dx: float = jugador.position.x - destino.x
 	var dz: float = jugador.position.z - destino.z
 	if Vector2(dx, dz).length() <= RADIO_IMPACTO_FLECHA and absf(jugador.position.y + 0.8 - destino.y) < Terreno3D.ALTO_NIVEL:
-		jugador.recibir_dano(DANO_FLECHA, position)
+		golpe_sumicio(jugador, DANO_FLECHA, position, "fuego" if ardiendo else "flecha")
 		if ardiendo:
 			# A2: el impacto de una flecha ardiendo QUEMA. El jugador aún no tiene quemadura propia: si algún día define `quemar(segundos)`, se llama aquí.
 			if jugador.has_method("quemar"):
@@ -3260,6 +3533,27 @@ func _flecha_llega(flecha: Node3D, destino: Vector3, bloqueada: bool) -> void:
 
 func _conectar_corte() -> void:
 	_conectar(true)
+
+
+## Comparar la vida antes y después excluye esquivas, guardia, invulnerabilidad y barreras.
+static func golpe_sumicio(j: Jugador3D, cantidad: float, desde: Vector3, tipo: String) -> void:
+	var antes := j.vida
+	j.recibir_dano(cantidad, desde)
+	if tipo != "" and j.vida < antes:
+		_trazo_impacto(j, j.global_position + Vector3.UP * 0.53, j.position - desde, tipo, (antes - j.vida) / maxf(Estado.i().vida_max, 1.0))
+
+
+static func _trazo_impacto(blanco: Node3D, punto: Vector3, dir: Vector3, tipo: String, fraccion: float) -> void:
+	if fraccion <= 0.0 or not blanco.is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	var cam := blanco.get_viewport().get_camera_3d()
+	if cam == null or not cam.is_position_in_frustum(punto):
+		return
+	var ahora := Engine.get_physics_frames()
+	if ahora < int(blanco.get_meta("siguiente_trazo", 0)):
+		return
+	blanco.set_meta("siguiente_trazo", ahora + maxi(1, roundi(Engine.physics_ticks_per_second * 0.10)))
+	ImpactoSumicio.new().iniciar(blanco, punto, dir, tipo, fraccion, Sensacion3D.ACTIVA)
 
 
 func _conectar(corte_frontal: bool = false) -> void:
@@ -3277,7 +3571,10 @@ func _conectar(corte_frontal: bool = false) -> void:
 		var lado: float = absf(rel.dot(Vector3(-mirada.z, 0.0, mirada.x)))
 		en_alcance = delante >= 0.0 and delante <= RANGO_ATAQUE + 0.5 and lado <= ANCHO_CORTE_ASESINO
 	if en_alcance and absf(jugador.position.y - position.y) < Terreno3D.ALTO_NIVEL * 0.9:
-		jugador.recibir_dano(DANO_GOLPE, position)
+		var tipo := ""
+		if is_instance_valid(pj) and pj.id in Pj3D.SUMICIOS:
+			tipo = "espada" if pj.id == "goblin_espadachin" else ("dagas" if pj.id == "goblin_asesino" else "maza")
+		golpe_sumicio(jugador, DANO_GOLPE, position, tipo)
 
 
 func _dist(p: Vector3) -> float:
@@ -3655,7 +3952,7 @@ func _ve(radio: float) -> bool:
 	if _jefe_elem != null and _jefe_elem.columna_que_la_esconde() != null:
 		motivo_no_ve = ""
 		return true                                     # 2/12 (Pablo, MS-206): ve a la jugadora escondida tras una columna del puzle (si no, la perdería de vista y no pegaría)
-	if not Terreno3D.linea_libre(position, jugador.position):
+	if not Terreno3D.linea_libre(position, jugador.position) and (_jefe_elem == null or not _jefe_elem.ve_tras_raices(jugador.position)):
 		motivo_no_ve = "pared"
 		return false
 	if CoberturaVapor.oculta(position, jugador.position):
@@ -3680,6 +3977,9 @@ func _mover_paso(paso: Vector3, empujado: bool = false, por_ruta: bool = false) 
 			continue
 		var destino: Vector3 = position + vv
 		if _puede_estar(destino, empujado, por_ruta):
+			if not empujado and get_physics_process_delta_time() > 0.0:
+				tick_marcha = Engine.get_physics_frames()
+				velocidad_marcha = vv / get_physics_process_delta_time()
 			position.x = destino.x
 			position.z = destino.z
 			return true
@@ -3701,6 +4001,9 @@ func _puede_estar_desde(desde: Vector3, p: Vector3, empujado: bool = false, por_
 	# A3: un cuerpo EMPUJADO entra en el agua honda no helada (no hay suelo que lo frene: por eso se hunde en `_ajustar_al_suelo`). Con sus piernas, nunca:
 	# por eso esta salida va antes de las comprobaciones de suelo y solo existe con `empujado`. Misma regla de agua que el jugador usa para nadar (`_es_agua_honda`).
 	if empujado and c != Terreno3D.celda_de(desde) and _es_agua_honda(c):
+		return true
+	# 19/12/2026 (tierra_identidad, lámina 8 «Empujar a la sima», aceptada): igual con la SIMA: un cuerpo empujado entra en el vacío y cae (`_ajustar_al_suelo`). Jefes y gólem, no.
+	if empujado and c != Terreno3D.celda_de(desde) and _es_sima(c) and _cae_a_sima():
 		return true
 	if elemental and not _cabe_con_cuerpo(p, desde):
 		return false
@@ -3759,8 +4062,21 @@ func _es_agua_honda(c: Vector2i) -> bool:
 	return Terreno3D.agua_sim == null or Terreno3D.agua_sim.se_nada_en(c)
 
 
+## 19/12/2026 (lámina 8): casilla de SIMA: vacío del mapa sin losa ni relleno encima.
+func _es_sima(c: Vector2i) -> bool:
+	return Terreno3D.en_mapa(c) and Terreno3D.es_vacio(c) and not Terreno3D.plataformas_tierra.has(c)
+
+
+## ¿Este cuerpo cae a la sima si lo empujan? Todos menos el elemental (también el jefe) y el gólem, que se plantan en el borde.
+func _cae_a_sima() -> bool:
+	return not elemental and _jefe_elem == null and not (self is Golem3D)
+
+
 func _ajustar_al_suelo(delta: float) -> void:
 	var c: Vector2i = Terreno3D.celda_de(position)
+	if _es_sima(c) and _cae_a_sima():
+		_caer_a_sima(c)
+		return
 	if Terreno3D.es_agua(c):
 		# A3: agua honda sin hielo bajo los pies (lo empujaron, el hielo se derritió, el agua subió): se hunde. El hielo sigue sosteniendo (con él `es_agua` es falso).
 		if _es_agua_honda(c):
@@ -3796,6 +4112,8 @@ func _avanzar_empujado(delta: float) -> void:
 
 
 func _animar() -> void:
+	if _jefe_elem != null and (_jefe_elem.de_rodillas() or _jefe_elem.en_aliento() or _jefe_elem._id_barrido >= 0):
+		return
 	pj.ritmo = ritmo()          # un solo punto: Pj3D multiplica por él todos los clips que no pidan lo contrario
 	if _fase_empuje != FASE_NINGUNA:
 		anim_orden = ""                 # el "hit" de este mismo golpe no pisa el vuelo
@@ -3837,6 +4155,9 @@ func _animar() -> void:
 			pj.jugar(orden)
 		if orden == "hit":
 			_t_anim = maxf(_t_anim, 0.35 / ritmo())
+	# Seguir el mismo blanco que la flecha, incluido el adelanto, hasta la fijación.
+	if arquero and (_carga > 0.0 or (_ataque > 0.0 and _golpe_pendiente)):
+		_encarar_tiro(_apunte_fijado if _apunte_es_fijo else _apunte_vivo())
 	if _t_anim > 0.0:
 		return
 	if congelado > 0.0:
@@ -4022,6 +4343,12 @@ func _aplicar_tinte(c: Color) -> void:
 			m.albedo_color = Color(b.r * c.r, b.g * c.g, b.b * c.b, b.a)
 
 
+func _actualizar_rastros(delta: float, ocultar: bool) -> void:
+	_raices_pies = FeedbackReaccion3D.atadura(self, _raices_pies, 0.0 if ocultar else enraizado, delta)
+	_burbujas = FeedbackReaccion3D.rastro(self, _burbujas, FeedbackReaccion3D.Rastro.VENENO, 0.0 if ocultar else envenenado, delta)
+	_derrape = FeedbackReaccion3D.rastro(self, _derrape, FeedbackReaccion3D.Rastro.PATINA, 0.0 if ocultar else patina, delta, _dir_patina)
+
+
 func _dibujar_estado(delta: float) -> void:
 	var c: Color = tinte
 	if congelado > 0.0:
@@ -4031,7 +4358,9 @@ func _dibujar_estado(delta: float) -> void:
 		c = c.lerp(TINTE_ARDIENDO if ArdiendoToy.envuelve(self) else Color(1.5, 0.7, 0.4), 0.5 + 0.3 * sin(Time.get_ticks_msec() * 0.02))
 	elif mojado > 0.0:
 		c = c.lerp(Color(0.6, 0.75, 1.2), 0.45)
-	if _t_conjuro > 0.0:                      # brillo sutil que lo cura
+	if _jefe_elem != null and _jefe_elem.fase == 3 and not is_instance_valid(_jefe_elem.corteza):
+		c = c.lerp(Color(0.74 + 0.14 * sin(Time.get_ticks_msec() * 0.005), 0.24, 0.10), 0.72)
+	elif _t_conjuro > 0.0:
 		c = c.lerp(Color(0.8, 1.55, 0.85), 0.35 + 0.15 * sin(Time.get_ticks_msec() * 0.012))
 	_aplicar_tinte(c)
 	if _destello > 0.0:
@@ -4054,12 +4383,30 @@ func _dibujar_estado(delta: float) -> void:
 	# Con la vida llena la barra no se ve (solo el rombo de su debilidad); aparece con el primer daño. El elemental ya las tiene ocultas.
 	# 1/12: el goblin asesino oculto (AsesinoSigilo) no enseña barra, rombo, nombre ni iconos: lo delatarían.
 	var oculto_sigilo: bool = _sigilo != null and _sigilo.oculto() and not muerto
+	if stun_timer <= 0.0:
+		_aturdido_por_rayo = false
+	if enraizado > 0.0 or envenenado > 0.0 or patina > 0.0 or _raices_pies != null or _burbujas != null or _derrape != null:
+		_actualizar_rastros(delta, oculto_sigilo or muerto)
+	if cegado > 0.0 or _velo_ojos != null:
+		_velo_ojos = FeedbackReaccion3D.ceguera(self, _velo_ojos, altura, _salto_y, 0.0 if oculto_sigilo or muerto else cegado, delta)
+	if stun_timer > 0.0 or _mareo != null:
+		var alto_mareo := altura + (0.63 if health < vida_max or _barra_t > 0.0 else 0.32)
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, alto_mareo + _salto_y, 0.0 if oculto_sigilo or muerto else stun_timer, delta)
 	if not elemental and not muerto:
 		var ver: bool = (fr < 0.999 or _barra_destello > 0.0) and not oculto_sigilo
 		for n in [_barra_fondo, _barra_perdida, _barra_vida]:
 			(n as Node3D).visible = ver
 	if _sigilo != null:
 		_marca_debil.visible = not oculto_sigilo
+	if _salto != null:
+		# La información de combate no debe tapar al loberno durante el vuelo.
+		var y_barra := altura + ALTO_BARRA_EXTRA + _salto_y
+		for pieza in [_barra_fondo, _barra_vida, _barra_perdida, _marca_debil]:
+			pieza.position.y = y_barra
+		_nombre_etiqueta.position.y = y_barra + 0.14
+		for icono in _iconos_estado:
+			icono.letra.position.y = y_barra - ICONO_BAJADA
+			icono.barra.position.y = y_barra - ICONO_BAJADA - 0.1
 	_nombre_etiqueta.visible = _barra_t > 0.0 and not elemental and not oculto_sigilo
 	_actualizar_iconos_estado(not elemental and (fr < 0.999 or _barra_destello > 0.0) and not oculto_sigilo)
 	if elemental:
@@ -4093,7 +4440,7 @@ func _construir_barra() -> void:
 	_marca_debil.position = Vector3(ANCHO_BARRA * 0.5 + 0.13, alto, 0.0)
 	add_child(_marca_debil)
 	_nombre_etiqueta = Label3D.new()
-	_nombre_etiqueta.text = nombre
+	_nombre_etiqueta.text = "Loberno" if pj != null and pj.id == "loberno" and nombre == "Goblin guerrero" else nombre
 	_nombre_etiqueta.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_nombre_etiqueta.no_depth_test = true
 	_nombre_etiqueta.pixel_size = 0.0035
@@ -4155,6 +4502,9 @@ func _actualizar_iconos_estado(barra_visible: bool) -> void:
 	if _iconos_estado.is_empty():
 		return
 	var activos: Array = estados_activos() if (not muerto and not elemental and (ICONOS_ESTADO_SIEMPRE or barra_visible)) else []
+	# El reloj de aturdimiento también se usa para los golpes físicos. Solo el rayo lleva la E.
+	if not _aturdido_por_rayo and not activos.is_empty() and activos.back()["id"] == "electrificado":
+		activos.pop_back()
 	var n: int = mini(activos.size(), MAX_ICONOS_ESTADO)
 	for i in range(_iconos_estado.size()):
 		var h: Dictionary = _iconos_estado[i]
@@ -4262,12 +4612,18 @@ func _k_puno() -> float:
 
 
 ## --- AGUA: lo cura y lo agranda una sola vez ---
+func _limite_cura_elemental() -> float:
+	return _jefe_elem.limite_cura() if _jefe_elem != null else vida_max
+
+
 func _agua_elemental() -> void:
 	if ELEMENTAL_V2:
 		_t_regado = ELEM_REGADO_VENTANA            # ELEMENTAL V2: queda regado: un golpe de hielo en los próximos s lo congela (decidir_golpe)
-	health = minf(vida_max, health + ELEM_CURA_AGUA)
+	var recuperada := minf(ELEM_CURA_AGUA, maxf(0.0, _limite_cura_elemental() - health))
+	health += recuperada
 	_barra_t = TIEMPO_BARRA
-	texto("+%d" % int(ELEM_CURA_AGUA), Color(0.5, 1.0, 0.6))
+	if recuperada >= 1.0:
+		texto("+%d" % int(recuperada), Color(0.5, 1.0, 0.6))
 	PlayLog.event("elemental_agua", {"vida": snappedf(health, 0.1), "crece": not _ya_crecio})
 	if _ya_crecio:
 		return
@@ -4302,7 +4658,7 @@ func _efectos_elemental(delta: float) -> void:
 	_cd_conjuro = maxf(0.0, _cd_conjuro - delta)
 	_t_conjuro = maxf(0.0, _t_conjuro - delta)
 	var cura: float = 0.0
-	if _t_conjuro > 0.0:
+	if _t_conjuro > 0.0 and _jefe_elem == null:
 		cura += ELEM_CURA_CONJURO
 	var vivas: Array = []
 	for v in _vides:
@@ -4315,8 +4671,8 @@ func _efectos_elemental(delta: float) -> void:
 				if (e.global_position - position).length() > ELEM_VINCULO:
 					e.deshacer()                 # se ha alejado demasiado de quien la conjuró
 	_vides = vivas
-	if cura > 0.0 and health < vida_max:
-		health = minf(vida_max, health + cura * delta)
+	if cura > 0.0 and health < _limite_cura_elemental():
+		health = minf(_limite_cura_elemental(), health + cura * delta)
 	if ELEMENTAL_V2:
 		_t_regado = maxf(0.0, _t_regado - delta)
 		_tirantes_elemental()
@@ -4330,7 +4686,7 @@ func _efectos_elemental(delta: float) -> void:
 
 ## ELEMENTAL V2 · 2. ¿Está enfurecido? Mientras arde (y solo mientras): ×ELEM_FURIA_VEL de velocidad, ×ELEM_FURIA_DESCANSO de descanso entre puñetazos y su puñetazo prende la hierba.
 func enfurecido() -> bool:
-	return ELEMENTAL_V2 and elemental and quemando > 0.0 and not muerto
+	return ELEMENTAL_V2 and elemental and (quemando > 0.0 or (_jefe_elem != null and _jefe_elem.fase == 3)) and not muerto
 
 
 ## ELEMENTAL V2 · 6. Su puñetazo lo ha parado la barrera de la jugadora: se queda aturdido ELEM_BARRERA_ATURDE s. Es el único aturdimiento que admite (`_ia` lo respeta con `_aturdido_v2`).
@@ -4347,7 +4703,7 @@ func _tirantes_elemental() -> void:
 	var vivos: Dictionary = {}
 	if not muerto:
 		for v in _vides:
-			if is_instance_valid(v) and (v as Enredadera3D).fase == Enredadera3D.Fase.VIVA and (_jefe_elem == null or not _jefe_elem.enredadera_cortada(v)):       # 1/12 (jefe): sin tirante si un muro de fuego corta la cura
+			if is_instance_valid(v) and (v.fase == Enredadera3D.Fase.VIVA or (_jefe_elem != null and v.fase == Enredadera3D.Fase.BROTANDO)) and (_jefe_elem == null or not _jefe_elem.enredadera_cortada(v)):       # 1/12 (jefe): sin tirante si un muro de fuego corta la cura
 				vivos[(v as Node).get_instance_id()] = v
 	for id in _tirantes.keys():
 		if not vivos.has(id) or not is_instance_valid(_tirantes[id]):
@@ -4391,20 +4747,26 @@ func _quiere_raices() -> bool:
 	if objetivo == null or estado != "persigue" or congelado > 0.0 or stun_timer > 0.0 or _fase_empuje != FASE_NINGUNA or _hitstop > 0.0:
 		return false
 	var dist: float = _dist(jugador.position)
-	return dist > ELEM_RAICES_DIST_MIN and dist <= RADIO_SOLTAR and _ve(RADIO_SOLTAR)
+	var minimo := ELEM_RAICES_DIST_MIN
+	if _jefe_elem != null and (_jefe_elem.fase >= 2 or _jefe_elem.anclado()):
+		minimo = 4.5
+	return dist > minimo and dist <= RADIO_SOLTAR and _ve(RADIO_SOLTAR)
 
 
 ## Marca el círculo bajo los pies de la jugadora AHORA (donde está, no donde irá: hay que moverse). No para al elemental: sigue andando.
-func _lanzar_raices() -> void:
-	_cd_raices = ELEM_RAICES_CD * (_jefe_elem.k_raices_cd() if _jefe_elem != null else 1.0)       # 1/12 (jefe): en F3 la mitad
+func _lanzar_raices(repite: bool = false) -> void:
+	_segundo_agarre = not repite and _jefe_elem != null and _jefe_elem.fase == 2
+	if not repite:
+		_cd_raices = ELEM_RAICES_CD * (_jefe_elem.k_raices_cd() if _jefe_elem != null else 1.0)       # 1/12 (jefe): en F3 la mitad
 	_t_raices = ELEM_RAICES_AVISO
 	_centro_raices = Vector3(jugador.position.x, Terreno3D.y_pies(Terreno3D.celda_de(jugador.position)), jugador.position.z)
 	raices_lanzadas += 1
 	_quitar_raices_vis()
 	_aviso_raices = AvisoAtaque3D.circulo(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO, self)
 	_aviso_raices.marcar_imparable()                       # 5/12: las raíces brotan del suelo: atraviesan la guardia (morado)
-	_raices_vis = RaicesElemental3D.avisar(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO)
-	texto("¡Raíces!", Color(0.85, 0.55, 0.3), 0.3)
+	_raices_vis = RaicesElemental3D.avisar(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO, _jefe_elem != null)
+	if not repite:
+		texto("¡Agarre!" if _jefe_elem != null else "¡Raíces!", Color(0.85, 0.55, 0.3), 0.3)
 	PlayLog.event("elemental_raices", {"distancia": snappedf(_dist(jugador.position), 0.1)})
 
 
@@ -4429,9 +4791,14 @@ func _brotar_raices() -> void:
 			_raices_vis.cerrar_sobre(jugador.position)
 	_raices_vis = null
 	PlayLog.event("elemental_raices_brotan", {"atrapada": atrapada})
+	if _segundo_agarre and not atrapada and _jefe_elem.fase == 2 and is_instance_valid(jugador) and not jugador.muerto and _dist(jugador.position) <= RADIO_SOLTAR:
+		_lanzar_raices(true)
+	else:
+		_segundo_agarre = false
 
 
 func _cancelar_raices() -> void:
+	_segundo_agarre = false
 	_t_raices = 0.0
 	if _aviso_raices != null and is_instance_valid(_aviso_raices):
 		_aviso_raices.cancelar()
@@ -4450,7 +4817,10 @@ func _golpe_elemental() -> void:
 	if muerto or jugador == null or not is_instance_valid(jugador):
 		return
 	Sfx3D.play(self, "elemental_golpe_suelo")     # EB04: variante 1 aprobada.
-	Sensacion3D.temblor_cuerpo_grande(self)     # 22/11 (C17, Mystralia O9): el cuerpo grande golpea el suelo
+	if _jefe_elem != null:
+		_jefe_elem.sacudir(0.14)
+	else:
+		Sensacion3D.temblor_cuerpo_grande(self)     # 22/11 (C17, Mystralia O9): el cuerpo grande golpea el suelo
 	_descanso = maxf(_descanso, _ataque + 0.65)
 	var f: Vector3 = Vector3(mirada.x, 0.0, mirada.z)
 	f = f.normalized() if f.length() > 0.01 else Vector3(0, 0, 1)
@@ -4508,6 +4878,8 @@ func _prender_hierba_golpe(f: Vector3, k: float) -> void:
 
 ## --- CONJURO: enredaderas delante, vinculadas a él ---
 func _quiere_conjurar(dist: float) -> bool:
+	if _jefe_elem != null and _jefe_elem.hay_siembra():
+		return false
 	if _cd_conjuro > 0.0 or _ataque > 0.0 or _descanso > 0.0:
 		return false
 	if dist < ELEM_CONJURO_MIN or dist > ELEM_CONJURO_MAX:
@@ -4530,55 +4902,75 @@ func _conjurar() -> void:
 	_t_conjuro = dur
 	anim_orden = "cast"
 	_ataque_id += 1
-	get_tree().create_timer(dur * ELEM_MOMENTO_CONJURO, false).timeout.connect(_efecto_ataque.bind(_ataque_id, _brotar_enredaderas))
+	if _jefe_elem != null:
+		_jefe_elem.animar_siembra(dur)
+		_brotar_enredaderas(dur * ELEM_MOMENTO_CONJURO)
+	else:
+		get_tree().create_timer(dur * ELEM_MOMENTO_CONJURO, false).timeout.connect(_efecto_ataque.bind(_ataque_id, _brotar_enredaderas))
 	PlayLog.event("elemental_conjura", {"duracion": snappedf(dur, 0.01)})
 
 
-func _brotar_enredaderas() -> void:
+func _brotar_enredaderas(aviso: float = 0.0) -> void:
 	if muerto:
 		return
 	var f: Vector3 = Vector3(mirada.x, 0.0, mirada.z)
 	f = f.normalized() if f.length() > 0.01 else Vector3(0, 0, 1)
 	var der: Vector3 = Vector3(-f.z, 0.0, f.x)
-	var fx: Variant = mundo.get("_fx")
 	var n: int = clampi(_jefe_elem.n_enredaderas(ELEM_NUM_ENREDADERAS) if _jefe_elem != null else ELEM_NUM_ENREDADERAS, 1, 3)       # 1/12 (jefe): F3 saca tres
+	var ocupadas: Dictionary = {}
 	for i in range(n):
-		var lateral: float = (float(i) - float(n - 1) * 0.5) * 1.6
+		var lateral: float = (float(i) - float(n - 1) * 0.5) * (Terreno3D.casilla if _jefe_elem != null else 1.6)
 		var p: Vector3 = position + f * (ELEM_ALTO_REF + 0.35 * float(i % 2)) * _k_ref() + der * lateral
 		if _jefe_elem != null:
 			p = _jefe_elem.punto_enredadera(i, n, p)         # 1/12 (jefe): en F3, en fila a lo largo de la recta él-jugadora (INF = no cabe)
+			if p != Vector3.INF:
+				p = _jefe_elem.sitio_raiz(p, ocupadas)
 			if p == Vector3.INF:
 				continue
 		var c: Vector2i = Terreno3D.celda_de(p)
 		if not Terreno3D.en_mapa(c) or Terreno3D.es_agua(c) or Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) > 0:
 			continue
-		var e := Enredadera3D.new()
-		e.sfx_elemental = true
-		e.sfx_elemental_db = -linear_to_db(float(n))     # Una tanda de tres no triplica la amplitud.
-		mundo.add_child(e)
-		e.position = Vector3(p.x, Terreno3D.y_pies(c), p.z)
-		e.rotation.y = atan2(-f.x, -f.z)         # su largo (eje X local) queda de lado, cortando el paso
-		e.preparar(fx as Vfx3D, 1.6)
-		var enlace := EnlaceEnredadera.new()
-		enlace.vid = e
-		enlace.dueno = self
-		enlace.celda = c
-		e.add_child(enlace)
-		e.brotada.connect(enlace.al_brotar)
-		e.ardiendo.connect(_enredadera_arde)
-		e.foco.connect(_foco_enredadera.bind(e))
-		e.quemada.connect(enlace.liberar)
-		e.deshecha.connect(enlace.liberar)
-		e.brotar()
-		_vides.append(e)
-	PlayLog.event("elemental_enredaderas", {"n": _vides.size()})
+		p.y = Terreno3D.y_pies(c)
+		if _jefe_elem != null and aviso > 0.0:
+			_jefe_elem.anticipar_brote(p, f, n, aviso)
+		else:
+			_crear_enredadera(p, f, n)
+	if aviso <= 0.0:
+		PlayLog.event("elemental_enredaderas", {"n": _vides.size()})
+
+
+func _crear_enredadera(p: Vector3, f: Vector3, n: int) -> void:
+	var fx: Variant = mundo.get("_fx")
+	var c := Terreno3D.celda_de(p)
+	var e := Enredadera3D.new()
+	e.sfx_elemental = true
+	e.sfx_elemental_db = -linear_to_db(float(n))     # Una tanda de tres no triplica la amplitud.
+	mundo.add_child(e)
+	e.position = Vector3(p.x, Terreno3D.y_pies(c), p.z)
+	e.rotation.y = atan2(-f.x, -f.z)         # su largo (eje X local) queda de lado, cortando el paso
+	e.preparar(fx as Vfx3D, 1.6)
+	var enlace := EnlaceEnredadera.new()
+	enlace.vid = e
+	enlace.dueno = self
+	enlace.celda = c
+	e.add_child(enlace)
+	e.brotada.connect(enlace.al_brotar)
+	e.ardiendo.connect(_enredadera_arde.bind(e), CONNECT_ONE_SHOT)
+	if _jefe_elem != null:
+		e.ardiendo.connect(enlace.liberar)
+	e.foco.connect(_foco_enredadera.bind(e))
+	e.quemada.connect(enlace.liberar)
+	e.deshecha.connect(enlace.liberar)
+	e.brotar()
+	_vides.append(e)
 
 
 ## Quemar su enredadera le duele a él (D3).
-func _enredadera_arde() -> void:
+func _enredadera_arde(vid: Enredadera3D) -> void:
 	if muerto:
 		return
-	if _jefe_elem != null and _jefe_elem.al_arder_enredadera():
+	if _jefe_elem != null:
+		_jefe_elem.al_arder_enredadera(vid)
 		return                                          # 1/12 (jefe): la enredadera es su defensa, no su punto débil: quemarla no le quita vida
 	texto("¡Su enredadera arde!", COLORES["fuego"], 0.3)
 	receive_damage(ELEM_DANO_ENREDADERA_ARDE)
@@ -4729,6 +5121,17 @@ func _hundirse(c: Vector2i) -> void:
 	_morir(true)
 
 
+## 19/12/2026 (lámina 8): cae a la SIMA en la casilla `c`: muere como ahogado (sin botín, sin cuerpo en el suelo), pero cayendo al vacío en vez de hundirse en el agua.
+func _caer_a_sima(c: Vector2i) -> void:
+	if muerto:
+		return
+	cayo_a_sima = true
+	_punto_hundido = Vector3(position.x, position.y, position.z)
+	_empuje = Vector3.ZERO
+	PlayLog.event("enemigo_cae_sima", {"nombre": nombre, "celda": [c.x, c.y]})
+	_morir(true)
+
+
 ## `ahogado`: muere en el agua (A3): sin botín, no cae tumbado sino que se hunde bajo la superficie, avisa a Mundo3D para las burbujas y emite `hundido`.
 func _morir(ahogado: bool = false) -> void:
 	if muerto:
@@ -4737,6 +5140,13 @@ func _morir(ahogado: bool = false) -> void:
 	if quemando > 0.0:
 		_reaccionar(Mundo3D.R_APAGADO_AGUA if ahogado else Mundo3D.R_CONSUMIDO)     # muere ardiendo: que se corten las llamas del cuerpo (el agua las apaga)
 	muerto = true
+	_actualizar_rastros(0.0, true)
+	if is_instance_valid(_velo_ojos):
+		_velo_ojos.hide()
+		_velo_ojos.queue_free()
+		_velo_ojos = null
+	if _mareo != null:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 0.0, 0.0, 0.0)
 	_fase_empuje = FASE_NINGUNA                       # muerto o hundido en pleno vuelo: no se levanta
 	_t_fase_empuje = 0.0
 	se_hundio = ahogado
@@ -4772,12 +5182,13 @@ func _morir(ahogado: bool = false) -> void:
 			variante = ""
 		if variante != "" and Sensacion3D.ACTIVA:
 			completo = _cupo_muerte_vfx()
+	var derrumbe := _jefe_elem != null and is_instance_valid(_jefe_elem.corteza) and not ahogado
 	var dur_hundir: float = 0.0
 	if ahogado:
 		dur_hundir = _animar_ahogo()
 	elif variante == "rayo" and completo:
 		pj.set_velocidad_animacion(0.0)                   # rígido: ni clip `death`, la pose del golpe se queda congelada (el AnimationPlayer del árbol, a velocidad 0)
-	else:
+	elif not derrumbe:
 		Jugador3D.una_vez(pj, "death")
 	if not elemental:
 		Sfx3D.play(self, snd_muere)
@@ -4795,7 +5206,11 @@ func _morir(ahogado: bool = false) -> void:
 		salida = _muerte_elemental(variante, completo)
 	_soltar_botin()
 	var tw: Tween = create_tween()
-	tw.tween_interval(1.4)
+	if derrumbe:
+		tw.tween_interval(ElementalJefe.FIN_MUERTE)
+		tw.tween_callback(_retirar_cuerpo)
+		return
+	tw.tween_interval(float(get_meta("espera_retirada",1.4)))
 	var esc0: Vector3 = pj.scale
 	match salida:
 		"desmorona":                                       # fuego: primero se hunde en altura y luego se queda en nada a lo ancho (0,2 + 0,15 s: lo mismo que el encogido de siempre)
@@ -4808,10 +5223,13 @@ func _morir(ahogado: bool = false) -> void:
 			tw.parallel().tween_property(pj, "position", pj.position + _dir_empuje_muerte() * 0.5, 0.35)
 		_:
 			tw.tween_property(pj, "scale", esc0 * 0.01, 0.35)
-	tw.tween_callback(func() -> void:
-		if is_instance_valid(pj):
-			pj.queue_free()
-		queue_free())
+	tw.tween_callback(_retirar_cuerpo)
+
+
+func _retirar_cuerpo() -> void:
+	if is_instance_valid(pj):
+		pj.queue_free()
+	queue_free()
 
 
 ## =====================================================================================================
@@ -5189,6 +5607,9 @@ static func rebote_hundimiento(p: float) -> float:
 ## baja el modelo bajo el agua durante `duracion` s con la curva de arriba. El nodo no se libera hasta que acaba.
 ## Se mueve el modelo y no este nodo: `_physics_process` ya no corre (muerto) y es el que copiaba la posición. Sin botín.
 func _hundir_modelo(duracion: float) -> void:
+	if cayo_a_sima:
+		_caer_modelo_sima()
+		return
 	texto_grande("¡Hundido!", COLORES["agua"], 0.1)
 	duracion_hundimiento = maxf(duracion, 0.1)         # lo lee el Pipeline (`ReaccionesVfx3D.dura_hundimiento`): burbujas y sonido duran lo que el cuerpo tarda en bajar
 	if Mundo3D.actual != null:
@@ -5206,6 +5627,23 @@ func _hundir_modelo(duracion: float) -> void:
 		if is_instance_valid(modelo):
 			modelo.position.y = lerpf(y_ini, y_fin, perfil_hundimiento(p)) + rebote_hundimiento(p),
 		0.0, 1.0, maxf(duracion, 0.1))
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(pj):
+			pj.queue_free()
+		queue_free())
+
+
+## 19/12/2026 (lámina 8): la caída a la sima: «¡Al vacío!», el cuerpo baja acelerando `CAIDA_SIMA_U` u y encoge; sin burbujas ni aviso de agua. Emite `hundido` como el ahogado.
+func _caer_modelo_sima() -> void:
+	texto_grande("¡Al vacío!", COLORES["tierra"] if COLORES.has("tierra") else Color(0.75, 0.55, 0.3), 0.1)
+	duracion_hundimiento = CAIDA_SIMA_S
+	hundido.emit(self)
+	if pj == null or not is_instance_valid(pj):
+		queue_free()
+		return
+	var tw: Tween = create_tween()
+	tw.tween_property(pj, "position:y", pj.position.y - CAIDA_SIMA_U, CAIDA_SIMA_S).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(pj, "scale", pj.scale * 0.6, CAIDA_SIMA_S)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(pj):
 			pj.queue_free()
@@ -5436,7 +5874,7 @@ class Botin3D extends MeshInstance3D:
 		var hacia: Vector3 = jugador.position + Vector3(0.0, 0.8, 0.0) - position
 		var d: float = Vector2(hacia.x, hacia.z).length()
 		var misma_altura: bool = absf(jugador.position.y - _base_y) < 1.4
-		if Sensacion3D.ACTIVA and misma_altura and (imantada or d < RADIO_IMAN):
+		if Sensacion3D.ACTIVA and misma_altura and (imantada or d < jugador.radio_botin(RADIO_IMAN)):
 			imantada = true
 			_vel = minf(VEL_IMAN_MAX, _vel + ACEL_IMAN * delta)
 			var paso: float = minf(_vel * delta, hacia.length())
@@ -5445,13 +5883,13 @@ class Botin3D extends MeshInstance3D:
 				_coger()
 			return
 		position.y = _base_y + sin(_t * 3.0) * _amp_bote
-		if d < RADIO_COGER and misma_altura:
+		if d < jugador.radio_botin(RADIO_COGER) and misma_altura:
 			_coger()
 
 	func _cerca_para_iman() -> bool:
 		if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
 			return false
-		return Vector2(jugador.position.x - position.x, jugador.position.z - position.z).length() < RADIO_IMAN and absf(jugador.position.y - _base_y) < 1.4
+		return Vector2(jugador.position.x - position.x, jugador.position.z - position.z).length() < jugador.radio_botin(RADIO_IMAN) and absf(jugador.position.y - _base_y) < 1.4
 
 	## §11.5: cuánto de este recogible cabe ahora en su barra (la tinta o la vida que le falta a ella); el oro, todo.
 	func cabe() -> float:

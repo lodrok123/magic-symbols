@@ -1,0 +1,28 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "La luz que dobla la esquina"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "b2_luz_esquina"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "tesoro"
+    }
+  ]
+}

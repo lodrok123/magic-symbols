@@ -66,6 +66,7 @@ const ROTULO_SOBRECARGA: String = "¡Sobrecarga!"
 ## (mantener la tecla de la página para apuntar, soltar para lanzar). Si, MIENTRAS el haz se ve (`HAZ_DURA_S` + permanencia), se vuelve a pulsar y MANTENER esa misma tecla, el haz sigue saliendo en la misma
 ## dirección y se alarga hasta `HAZ_SOSTENIDO_MAX` casillas; soltar lo corta. Cuesta `HAZ_SOSTENIDO_TINTA_S` × el coste de la página por segundo, dura como mucho `HAZ_SOSTENIDO_MAX_S` s y la jugadora
 ## se queda quieta con la mano al frente (golpe, libro abierto o cualquier bloqueo lo cortan). Las casillas nuevas reciben el golpe del elemento UNA vez; las ya cubiertas no se repiten. La sobrecarga no cambia.
+## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»): con `HAZ_SOSTENIDO_CRECE` = 0 ya no se alarga; CALIENTA durante el contacto pagado (`_calentar_tocados`).
 const AVISO_HAZ_SIN_TINTA: String = "Sin tinta: el haz se corta"
 const MARGEN_PASO_HAZ_S: float = 0.15          ## s extra que se ve un paso intermedio del haz sostenido por encima de `HAZ_SOSTENIDO_PASO_S` (que no parpadee entre uno y el siguiente)
 const COLOR_ROTULO_SOBRECARGA: Color = Color(1.0, 0.82, 0.25)
@@ -158,6 +159,9 @@ const PROGRESIONES: Dictionary = {
 	# 17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): el kit con el que se ENTRA al Bosque 01 según el kit del 17/12
 	# (lo ganado en la cueva: fuego, flecha y haz, y el tercer hueco del Xigantón). El muro y el rebote los dan sus cofres legendarios dentro del nivel. Nivel: Bosque01Prototipo01.
 	"bosque01": {"sellos": ["fuego"], "glifos": ["flecha", "haz"],
+		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
+	# 19/12/2026 (prototipo del Bosque 02, docs/CONCEPTO_BOSQUE02_2026-12-18.md): se llega con lo del Bosque 01 (muro y rebote); buscar se gana en el apostadero.
+	"bosque02": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote"],
 		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
 	"canouro_fuego": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
@@ -693,6 +697,39 @@ func _ready() -> void:
 	cargar_paginas()      # Grimorio._ready ya las leyó, pero ANTES de la progresión: con otro libro los huecos no coincidían
 	if agua_con_fisica and mundo != null:
 		montar_agua_sim()
+	_precalentar_apuntado.call_deferred()
+
+
+## 18/12/2026 (tirón al apuntar, medir_apuntar_desglose.gd): la PRIMERA vez que se apunta en un nivel, `_crear_marcadores` costaba ~80 ms (Apuntado3D, la
+## previsión de reacciones, los discos y la imagen del cursor estrenándose). Se estrenan aquí, mientras carga el nivel: se crean y se quitan en el mismo
+## fotograma, sin llegar a verse ni a tocar el cursor (`_poner_cursor` no se llama). Tampoco deja nada en el registro de partida.
+func _precalentar_apuntado() -> void:
+	if mundo == null or not is_instance_valid(mundo) or not mundo.is_inside_tree() or modo_lanzar or not PRECALENTAR_APUNTADO:
+		return
+	var prep: Dictionary = _preparado
+	var cursor_antes: String = cursor_puesto
+	_preparado = {}
+	var clave_cursor: String = "%s|%s" % [Apuntado3D.color_de("", Color.WHITE).to_html(), false]
+	cursor_puesto = clave_cursor                  # que `_crear_marcadores` no cambie el cursor
+	_crear_marcadores(Color.WHITE)
+	if cursor_puesto != clave_cursor and cursor_antes == "" and DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(null)       # (si aun así lo cambió, se devuelve el del sistema)
+	cursor_puesto = cursor_antes
+	Sensacion3D.toro_carga()
+	for m in [_marca_origen, _marca_flecha, _marca_alcance, _marca_radio_minimo, _apuntado, _vista_reaccion]:
+		if m != null and is_instance_valid(m):
+			(m as Node3D).visible = false
+			(m as Node).queue_free()
+	_marca_origen = null
+	_marca_flecha = null
+	_marca_alcance = null
+	_marca_radio_minimo = null
+	_apuntado = null
+	_vista_reaccion = null
+	_preparado = prep
+
+## Interruptor del precalentado (las pruebas que cuentan nodos del mundo pueden apagarlo).
+static var PRECALENTAR_APUNTADO: bool = true
 
 
 ## Qué progresión toca (11.15): PROGRESION_FORZADA si no está vacía; si no, el `kit` del mundo (si lo tiene y no está vacío); si no,
@@ -701,8 +738,9 @@ func _ready() -> void:
 ## 16/12/2026 (Pablo: «un solo lote que crezca a lo largo de la ruta»): un nivel de la ruta de la demo (`Niveles.RUTA_DEMO`) no usa el `kit` de su escena sino
 ## `PREFIJO_RUTA + <nivel>`, que es lo que da `Niveles.hechizos_ruta`. Las pruebas que sustituyen el kit de la escena (`sustituir_kit`) siguen mandando.
 const PREFIJO_RUTA: String = "ruta_demo:"
-## PROVISIONAL (16/12, pregunta a Pablo en el tablero): el primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro)
-## y la ruta suma 7 (flecha, haz, muro, raido, suelo, rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él.
+## El primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro) y la ruta suma 7 (flecha, haz, muro, raido, suelo,
+## rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él. 17/12 (Pablo: «No hay problema entre los distintos glifos
+## que hay y los huecos disponibles»): capacidad 4 sellos y 7 glifos, ya no provisional.
 const CAPACIDAD_RUTA_DEMO: Array = [4, 7]
 ## 17/12/2026 (Pablo, kit del Bosque 01): la ruta empieza con 2 huecos de glifo por página y cada engarce abre uno más (el elemental de la cueva da el primero:
 ## `jefe_da` del lote de la cueva). Fuera de la ruta sigue la regla del 10/11 (los engarces fijan el total: máx(base, 1 + engarces)); ver `Mejoras._fijar_huecos`.
@@ -1262,6 +1300,9 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 ## lanza hacia donde está el ratón; clic derecho o Esc cancelan sin cobrar y soltar después ya no hace nada. Un toque corto lanza igual. Mientras dura, otra página se ignora.
 ## Con `lanzamiento_inteligente` pulsar lanza al instante hacia el ratón, sin indicador. Si la página no se puede lanzar (recarga, tinta…) avisa y no entra en nada.
 func pulsar_pagina(indice: int) -> void:
+	# 20/12 (F5) · LA LOSA QUE TE LLEVA: pulsar otra vez la página del tramo recién lanzado monta a la jugadora en una losa (ver `montar_losa`).
+	if not _losa_ventana.is_empty() and not modo_lanzar and indice == int(_losa_ventana["pagina"]) and montar_losa():
+		return
 	# 10/12 · HAZ SOSTENIDO: mientras el haz de ESTA página se ve, pulsarla otra vez no apunta: lo sostiene. Con otra página, o sosteniendo, se ignora.
 	if not _haz_sost.is_empty() and not modo_lanzar:
 		if bool(_haz_sost["activo"]):
@@ -1556,7 +1597,11 @@ func usar_pocion() -> void:
 		jugador.call("usar_pocion")
 
 
+var _periodo_imagen := 0.0
+
 func _process(delta: float) -> void:
+	if Engine.time_scale > 0.0 and delta > 0.0:
+		_periodo_imagen = delta / Engine.time_scale
 	if libro_abierto() and hay_combate_que_impide_libro():
 		# 5/11: empezó el combate con el libro abierto: se cierra sin lanzar la página (el lanzamiento rápido sigue en 1/2/3).
 		libro.call("cerrar_sin_lanzar")
@@ -1648,7 +1693,7 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 func _empezar_haz_sostenido() -> bool:
 	if jugador != null and (String(jugador.call("motivo_corte_haz")) != "" or libro_abierto()):
 		return false
-	if tinta != null and tinta.actual + 1e-4 < float(_haz_sost["coste_s"]) * get_process_delta_time():
+	if tinta != null and tinta.actual <= 0.0 and float(_haz_sost["coste_s"]) > 0.0:
 		return false
 	_haz_sost["activo"] = true
 	PlayLog.event("haz_sostenido_empieza", {"pagina": int(_haz_sost["pagina"]) + 1})
@@ -1670,23 +1715,38 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 	if motivo != "":
 		_terminar_haz_sostenido(motivo)
 		return
-	var paga: float = float(_haz_sost["coste_s"]) * delta
-	if tinta != null:
-		if tinta.actual + 1e-4 < paga:
-			_terminar_haz_sostenido("tinta")
-			return
-		tinta.actual = maxf(0.0, tinta.actual - paga)         # cobro continuo: no pasa por `gastar` (que gasta frascos y pigmento de carga con cada llamada)
+	# El coste, el gesto y la dosis comparten el intervalo efectivamente sostenido.
+	var dt := minf(delta, maxf(0.0, Hechizo.HAZ_SOSTENIDO_MAX_S - float(_haz_sost["t"])))
+	var coste := float(_haz_sost["coste_s"])
+	var sin_tinta := tinta != null and coste > 0.0 and tinta.actual <= coste * dt
+	if sin_tinta:
+		dt = maxf(0.0, tinta.actual / coste)
+	if tinta != null and dt > 0.0:
+		tinta.actual = maxf(0.0, tinta.actual - coste * dt)
 		tinta._espera = Tinta.ESPERA_TRAS_GASTAR
 		tinta.cambiada.emit()
-	if jugador != null:
-		jugador.call("mantener_haz_sostenido", delta)
-	_haz_sost["t"] = float(_haz_sost["t"]) + delta
-	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * delta, Hechizo.HAZ_SOSTENIDO_MAX)
-	_haz_sost["t_paso"] = float(_haz_sost["t_paso"]) - delta
-	if float(_haz_sost["t_paso"]) <= 0.0:
-		_haz_sost["t_paso"] = Hechizo.HAZ_SOSTENIDO_PASO_S
-		_emitir_paso_haz(false)
-	if float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S:
+	if jugador != null and dt > 0.0:
+		jugador.call("mantener_haz_sostenido", dt)
+	_haz_sost["t"] = float(_haz_sost["t"]) + dt
+	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * dt, Hechizo.HAZ_SOSTENIDO_MAX)
+	# El trazo se renueva cada cuarto de segundo. Repartir el fotograma que
+	# cruza un límite conserva el sobrante y evita regalar calor al pulsar.
+	var pendiente := dt
+	while pendiente > 0.0000001:
+		if float(_haz_sost["t_paso"]) <= 0.0000001:
+			_haz_sost["t_paso"] = maxf(0.001, Hechizo.HAZ_SOSTENIDO_PASO_S)
+			_emitir_paso_haz(false)
+			_llenar_con_haz(Hechizo.HAZ_SOSTENIDO_PASO_S)
+			_empujar_con_puas()
+		var tramo := minf(pendiente, float(_haz_sost["t_paso"]))
+		_haz_sost["t_paso"] = float(_haz_sost["t_paso"]) - tramo
+		pendiente -= tramo
+		_calentar_tocados(tramo)
+		if _haz_sost.is_empty():
+			return
+	if sin_tinta:
+		_terminar_haz_sostenido("tinta")
+	elif float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S - 0.0000001:
 		_terminar_haz_sostenido("tope")
 
 
@@ -1697,8 +1757,84 @@ func _emitir_paso_haz(final: bool) -> void:
 	var estado: Dictionary = _haz_sost["estado"]
 	estado["vida"] = (Hechizo.HAZ_DURA_S + hz.permanencia) if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
 	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
+	_haz_sost["receptores_calor"] = paso.receptores_calor
 	if not paso.haz_resultado.is_empty():
 		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
+
+
+## Solo el contacto vigente aporta calor. El historial de daño sigue intacto.
+func _calentar_tocados(segundos: float) -> void:
+	var receptores: Dictionary = _haz_sost.get("receptores_calor", {})
+	if receptores.is_empty():
+		return
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	var calor := segundos * (1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0)))
+	for id in receptores:
+		var obj := instance_from_id(int(id)) as Node3D
+		if not is_instance_valid(obj) or not obj.is_inside_tree() or obj.is_queued_for_deletion() or HechizoVivo.fuera_de_juego(obj):
+			continue
+		if Terreno3D.celda_de(obj.global_position) == receptores[id]:
+			obj.call("calentar", calor, hz.elemento)
+
+
+## 18/12/2026 · EL HAZ DE AGUA LLENA (Pablo: «con agua, llenar de agua un sitio»; láminas «El cubo del contrapeso» y «El cofre en el foso»). En cada paso del sostén:
+##   · lo que el haz ya tocó y tenga `llenar_chorro(segundos, elemento)` (el cubo con `chorro=`) recibe los segundos del paso;
+##   · y echa `Hechizo.HAZ_AGUA_U3_S` u³/s en la simulación del agua, repartidos entre las casillas MÁS HONDAS de su recorrido, solo si son más bajas que el suelo de la
+##     jugadora (un foso, una cuenca, un hoyo): sobre suelo llano no echa nada (moja, como siempre). Cada ᛁ de más multiplica, como el calor.
+func _llenar_con_haz(segundos: float) -> void:
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	var elemento: String = String(hz.elemento)
+	if elemento != "agua":
+		return
+	var mult: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0))
+	var estado: Dictionary = _haz_sost.get("estado", {})
+	for id in (estado.get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj.has_method("llenar_chorro"):
+			obj.call("llenar_chorro", segundos * mult, elemento)
+	if Terreno3D.agua_sim == null:
+		return
+	var c0: Vector2i = Terreno3D.celda_de(_haz_sost["origen"] as Vector3)
+	var y0: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else (_haz_sost["origen"] as Vector3).y
+	var hondas: Array = []
+	var y_min: float = y0 - HAZ_AGUA_HONDO_U
+	for c in (estado.get("celdas", {}) as Dictionary).keys():
+		var cc: Vector2i = c
+		if cc == c0 or not Terreno3D.en_mapa(cc):
+			continue
+		var y: float = Terreno3D.y_pies(cc)
+		if y < y_min - 0.05:
+			y_min = y
+			hondas = [cc]
+		elif absf(y - y_min) <= 0.05:
+			hondas.append(cc)
+	if hondas.is_empty():
+		return
+	var vol: float = Hechizo.HAZ_AGUA_U3_S * segundos * mult / float(hondas.size())
+	for c in hondas:
+		Terreno3D.agua_sim.anadir(Terreno3D.centro_de(c as Vector2i, Terreno3D.y_pies(c as Vector2i)), vol)
+	vertido_haz += vol * float(hondas.size())
+
+## 18/12/2026 · LAS PÚAS SOSTENIDAS SIGUEN EMPUJANDO (Pablo acepta la regla del haz sostenido: «tierra: cada paso vuelve a empujar lo de la línea»). En cada paso del sostén
+## de un haz de tierra, los enemigos que ya tocó y siguen vivos reciben otro empujón en la dirección del haz, SIN daño (`HAZ_PUAS_EMPUJE_PASO` de su `fuerza_golpe`). Las rocas de la
+## línea las vuelve a empujar el propio paso (`HechizoVivo._haz_empuja_rocas`).
+func _empujar_con_puas() -> void:
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	if String(hz.elemento) != "tierra":
+		return
+	var d: Vector3 = _haz_sost["dir"] as Vector3
+	d = Vector3(d.x, 0.0, d.z)
+	if d.length() < 0.001:
+		return
+	d = d.normalized()
+	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
+			obj.call("push", d, hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)
+
+const HAZ_PUAS_EMPUJE_PASO: float = 0.5   ## fracción de la `fuerza_golpe` de la tierra con que empuja cada paso de las púas sostenidas (sin daño)
+const HAZ_AGUA_HONDO_U: float = 0.2     ## u: una casilla del recorrido es «honda» (recibe el agua del haz) si su suelo está al menos esto por debajo del de la jugadora
+var vertido_haz: float = 0.0             ## u³ que ha echado el haz de agua sostenido en la simulación (las pruebas)
 
 
 ## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.
@@ -1900,6 +2036,24 @@ func retardo_total(elemento: String) -> float:
 	return float(t[0]) + float(t[1]) + float(t[2])
 
 
+## La animación libera la flecha en el primer fotograma que alcanza el instante.
+## Al soltar se restaura la escala previa al apuntado. El farol sigue en marcha.
+func espera_guia_buscar(h: Hechizo, receta: Receta3D) -> float:
+	if not modo_lanzar or not conjuro_activo:
+		return 0.0
+	var t := retardo_total(h.elemento)
+	if conjuro_escala > 0.0 and jugador != null and not usa_conjuro_ual(receta,h.elemento):
+		var id := CastPoints.variacion_de_hechizo(h, String(receta.geo().get("nombre","")))
+		var instante := float(CastPoints.datos(id).get("t_disparo",0.0))
+		if instante > 0.0:
+			t = instante * CastPoints.escala_tiempo(h.elemento)
+	var frame := _periodo_imagen * (_ts_antes if _ts_antes > 0.0 else 1.0)
+	var tick := 1.0 / Engine.physics_ticks_per_second
+	if frame > tick * 1.5 and frame < 0.1:
+		t = ceilf(t / frame - 0.0001) * frame
+	return t
+
+
 ## La secuencia. Usa temporizadores que respetan la pausa y el `time_scale` (como todo lo del mundo).
 func _conjurar(datos: Dictionary, origen: Vector3, dir: Vector3, tiempos: Array) -> void:
 	var rune: RuneData = datos["rune"]
@@ -2086,6 +2240,9 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	var n: int = lanzar_hechizo(hechizo, origen, dir)
 	desplaza_mano = Vector3.ZERO
 	_haz_sost = {}
+	_losa_ventana = {}
+	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo):
+		_abrir_ventana_losa(indice, hechizo, dir)       # 20/12 (F5): volver a pulsar la página monta la losa que te lleva
 	if bool(datos.get("haz_sostenible", false)) and hechizo != null and hechizo.haz and _vivo_reciente != null and is_instance_valid(_vivo_reciente):
 		_abrir_ventana_haz(datos, hechizo, origen, dir, _vivo_reciente)
 	var n_glifos: int = maxi(1, (datos["glifos"] as Array).size()) if datos.get("glifos") is Array else 1      # tarea C1: cuántos glifos lleva la receta (la cámara retrocede más con más)
@@ -2159,6 +2316,13 @@ func _salida_de_mano(hechizo: Hechizo, origen: Vector3) -> Vector3:
 	# valía apartarla en el plano. La Cueva (enlace y muro de C2) depende de ese arco.
 	if hechizo.gravedad > 0.0:
 		return Vector3.ZERO
+	if hechizo.rebotes > 0 or hechizo.busca > 0.0:
+		# La animación de soltar puede cambiar de mano tras apuntar. Solo la imagen
+		# sale del hueso. La simulación conserva el origen y altura de la guía.
+		if c != celda_de(origen):
+			return Vector3.ZERO
+		var base := Vector3(origen.x, Terreno3D.y_pies(c) + hechizo.altura_salida * Terreno3D.casilla, origen.z)
+		return mano - base
 	hechizo.altura_salida = maxf(mano.y - Terreno3D.y_pies(c), 0.0) / Terreno3D.casilla
 	if c != celda_de(origen):
 		return Vector3.ZERO                               # la mano asoma a otra casilla (junto a un muro): solo la altura, el punto se queda en la suya
@@ -2587,12 +2751,14 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		var rec: float = paso
 		var choca_celda: bool = false
 		var celda_sola: bool = false                     # lo que corta es una casilla sólida (no una barrera)
+		var celda_choque: Vector2i = Vector2i(-99999, -99999)   # 20/12/2026: cuál
 		var refleja_vol: bool = false                    # lo que corta es un volumen con solidez y rebote, sin desplazamiento (R3)
 		while rec <= restante:
 			var q: Vector3 = pos + d * rec
 			var cq: Vector2i = celda_de(q)
 			if cq != previa:
-				if celda_solida(cq, nivel):
+				if celda_solida(cq, nivel) and not _hueco_de_trazo(cq, q, d, nivel):
+					celda_choque = cq
 					dist_celda = maxf(rec - paso * 0.5, 0.0)
 					var dx: int = cq.x - previa.x
 					var dz: int = cq.y - previa.y
@@ -2623,6 +2789,10 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 				continue
 			if float(h["dist"]) > alcance_golpes:
 				break
+			# 20/12/2026 (revisión de colisiones fantasma): pasado el borde de la casilla sólida solo recibe el golpe lo que está DENTRO de ella. Antes el área de un objeto de la casilla
+			# siguiente (un brasero pegado detrás de una pared) asomaba en ese tramo de 1,05 casillas y se encendía a través del muro.
+			if HechizoVivo.CHOQUE_POR_FORMA and celda_sola and float(h["dist"]) > dist_celda + 0.01 and obj is Node3D and celda_de((obj as Node3D).global_position) != celda_choque:
+				continue
 			ya[obj] = true
 			if obj.has_method("bloquea_proyectiles") and bool(obj.call("bloquea_proyectiles", self)):
 				parada = float(h["dist"])
@@ -2653,6 +2823,8 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		var fin: Vector3 = pos + d * parada
 		var tramo: Dictionary = {"desde": pos, "hasta": fin, "dir": d, "golpes": golpes, "rune": rune_act,
 			"elemento": Objetos.elemento_de(rune_act), "hechizo": hechizo if not cargado else null}
+		if choca_celda and celda_sola:
+			tramo["celda_choque"] = celda_choque
 		tramos.append(tramo)
 		restante -= parada
 		if cortado and (choca_celda or rebota_zona) and (rebotes > 0 or (refleja_vol and not reflejado)) and normal != Vector3.ZERO and restante > 0.3:
@@ -2671,6 +2843,28 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		break
 
 	return {"tramos": tramos, "fin": pos}
+
+
+## 20/12/2026 (revisión de colisiones fantasma, `HechizoVivo.CHOQUE_POR_FORMA`): ¿cruza el trazo (haz, volumen que viaja) la casilla sólida `c` por un hueco? Sí si lo que la ocupa
+## tiene forma conocida (decorado, árbol, piedra, muro de ruina, brasero), no cierra un paso de puzle y la recta desde `q` no toca esa forma antes de salir de la casilla.
+## Es la misma regla que el proyectil (`HechizoVivo._seguir_tramo`): se choca con el modelo, no con la casilla.
+func _hueco_de_trazo(c: Vector2i, q: Vector3, d: Vector3, nivel: int) -> bool:
+	if not HechizoVivo.CHOQUE_POR_FORMA or nivel != 0 or Terreno3D.fuente == null:
+		return false
+	if not Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c) or not HechizoVivo.forma_conocida(c):
+		return false
+	if HechizoVivo.celda_cierra_paso(c):
+		return false
+	var entra: Vector2i = celda_de(q - d * 0.3)
+	var s: float = 0.0
+	while s < Terreno3D.casilla * 1.5:
+		var pt: Vector3 = q + d * s
+		if celda_de(pt) != c:
+			return HechizoVivo.cruza_pared(c, entra, celda_de(pt), s)   # en la pared «#» solo se recorta una esquina
+		if HechizoVivo.toca_forma(c, pt):
+			return false
+		s += 0.08
+	return true
 
 
 ## ¿Hay una barrera VIVA (de las nuestras: corro, muro) en este punto, a un nivel que la salta o no?
@@ -3243,7 +3437,7 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 			# 28/11 (playtest de Pablo en el Lago de la Coca: «¿por qué aparece esto?»): un muro de tierra lanzado ENTERO sobre agua salía, cobraba y dibujaba una cúpula marrón con rocas
 			# flotando, sin ningún bloque debajo (la tierra no cuaja en el agua) y con su solidez puesta. Si no tiene ni una casilla donde apoyarse, se rechaza antes de cobrar.
 			if casillas_muro > 0 and en_agua == casillas_muro and h.elemento == "tierra" and not POZAS_CON_MURO:
-				return "la tierra no cuaja sobre el agua"
+				return TierraHundida.AVISO            # 19/12 (tierra_identidad): el mismo texto que cuando se hunde a la vista
 		return ""
 	if h.en_punto:
 		var lejos: Vector3 = origen - (jugador as Node3D).position
@@ -3433,6 +3627,44 @@ func losa_en_camino(c: Vector2i) -> bool:
 
 ## Tramos de tierra + suelo + flecha que están CRECIENDO (ronda 4): {h, pasos, i, t, base, dura, grupo, paso, dir3, polvo, c0}. La casilla `i` sale cuando `t` llega a `i × GlifoSuelo.TRAMO_PASO_S`.
 var _tramos: Array[Dictionary] = []
+
+## 20/12/2026 · LA LOSA QUE TE LLEVA (tierra_identidad, lámina 7, F5; ver `LosaMontada`): lanzado el tramo (tierra + suelo + flecha), volver a pulsar su página antes de
+## VENTANA_LOSA_S monta a la jugadora en una losa que nace bajo sus pies y cruza el vacío. El resto del tramo que aún no ha salido se cancela.
+const VENTANA_LOSA_S: float = 0.8
+var _losa_ventana: Dictionary = {}           ## {"pagina", "t", "h", "dir"} mientras se puede montar
+var losa_montada: LosaMontada = null
+
+
+func _abrir_ventana_losa(indice: int, h: Hechizo, dir: Vector3) -> void:
+	_losa_ventana = {"pagina": indice, "t": VENTANA_LOSA_S, "h": h.copiar(), "dir": dir}
+
+
+## Monta la losa ya (la llama `pulsar_pagina` con la ventana abierta; también las pruebas). Devuelve false si no se puede (ya hay una, la jugadora no está en suelo…).
+func montar_losa() -> bool:
+	if _losa_ventana.is_empty() or (losa_montada != null and is_instance_valid(losa_montada)) or jugador == null:
+		return false
+	var h: Hechizo = _losa_ventana["h"]
+	var dir: Vector3 = _losa_ventana["dir"]
+	_losa_ventana = {}
+	if _tramos.size() > 0:
+		var tr: Dictionary = _tramos.back()
+		tr["i"] = (tr["pasos"] as Array).size()     # el resto del tramo no sale: lo sustituye la losa
+	losa_montada = LosaMontada.crear(self, h, dir)
+	return losa_montada != null
+
+
+func losa_montada_acabada(l: LosaMontada) -> void:
+	if losa_montada == l:
+		losa_montada = null
+
+
+func _avanzar_losa_montada(delta: float) -> void:
+	if not _losa_ventana.is_empty():
+		_losa_ventana["t"] = float(_losa_ventana["t"]) - delta
+		if float(_losa_ventana["t"]) <= 0.0:
+			_losa_ventana = {}
+	if losa_montada != null and is_instance_valid(losa_montada):
+		losa_montada.avanzar(delta)
 
 
 func iniciar_tramo(tramo: Dictionary) -> void:
@@ -3722,6 +3954,7 @@ func _recalcular(c: Vector2i) -> void:
 
 func _avanzar_caducidades(delta: float) -> void:
 	_avanzar_tramos(delta)
+	_avanzar_losa_montada(delta)
 	_avanzar_plataformas_tierra(delta)
 	if _piedra_tierra != null and is_instance_valid(_piedra_tierra):
 		_piedra_tierra.avanzar(delta)
@@ -3957,16 +4190,35 @@ class GeometriaV2 extends RefCounted:
 	## Los lados se miden en el eje de la rejilla más cercano a la perpendicular del tiro, así un muro algo torcido sigue siendo una fila.
 	const MURO_A_REJILLA: bool = true
 
+	## 20/12/2026 (Pablo: «Puedes usar muros de 2 glifos» y «hacia el lado más cercano»): el muro mide a lo ancho TANTAS CASILLAS COMO RAYAS (1, 2, 3, 4…), no solo anchos impares
+	## (antes 2 rayas = 1 casilla y 4-5 rayas = 3). Con un número par, la casilla de más sale hacia el lado que quien lanza tiene más cerca dentro de su casilla (`lado_par_muro`).
+	## Las rayas se deducen del semieje X (base + 0,50 + 0,25 · (n − 1); ver `Sigils.semieje_horizontal_v2`).
+	static func ancho_muro_casillas(sx: float) -> int:
+		var resto: float = sx - Sigils.RADIO_BASE_V2
+		if resto < Sigils.PASO_ANCHO_V2 - 0.01:
+			return 1
+		if not Sigils.EJE_DECRECIENTE_ACTIVO:
+			return maxi(1, roundi(resto / Sigils.PASO_ANCHO_V2))
+		return maxi(1, 1 + roundi((resto - Sigils.PASO_ANCHO_V2) / Sigils.PASO_LUEGO_V2))
+
+	## +1 o −1 sobre `lat`: el lado de la casilla `c0` donde está `o` (en casillas). En el centro exacto, +1.
+	static func lado_par_muro(o: Vector2, c0: Vector2i, lat: Vector2i) -> int:
+		var rel: Vector2 = o - (Vector2(c0) + Vector2(0.5, 0.5))
+		return 1 if rel.dot(Vector2(lat)) >= 0.0 else -1
+
 	static func _celdas_muro_rejilla(sx: float, sz: float, avance: float, _o: Vector2, d: Vector2, c0: Vector2i) -> Array:
 		var fwd: Vector2i = Vector2i(int(signf(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, int(signf(d.y)))
 		var cf: Vector2i = c0 + fwd * maxi(1, roundi(avance))      # la casilla de delante de la suya, esté donde esté dentro de ella y aunque apunte algo torcida
 		var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
-		var kx: int = int(floorf(sx + 0.001))
+		var n: int = ancho_muro_casillas(sx)
+		var lado: int = lado_par_muro(_o, c0, lat) if n % 2 == 0 else 1
+		var i0: int = -((n - 1) >> 1) if n % 2 == 1 else -((n >> 1) - 1)
+		var i1: int = (n - 1) >> 1 if n % 2 == 1 else n >> 1
 		var kz: int = int(floorf(sz + 0.001))
 		var salida: Array = []
 		for j in range(-kz, kz + 1):
-			for i in range(-kx, kx + 1):
-				var c: Vector2i = cf + lat * i + fwd * j
+			for i in range(i0, i1 + 1):
+				var c: Vector2i = cf + lat * (i * lado) + fwd * j
 				if c != c0 and not salida.has(c):
 					salida.append(c)
 		if salida.is_empty():
@@ -4259,6 +4511,56 @@ static func colocar_barreras(p_mundo: Node3D) -> int:
 	return n
 
 
+## Franja del muro de fuego fijo. El aviso, el brote y la retirada comparten reloj con FuegoToy.
+class MuroFuego:
+	const AVISO := 0.34
+	const BROTE := 0.36
+	const FINAL := 0.8
+	var centro: Vector3
+	var normal: Vector3
+	var largo: float
+	var fondo: float
+	var alto: float
+
+	static func aplica(h: Hechizo) -> bool:
+		return h.elemento == "fuego" and h.muro_geo and not h.viaja and h.solidez <= 0.0 and h.crece <= 0.0 and maxf(h.semieje_x, h.semieje_z) >= 2.0 * minf(h.semieje_x, h.semieje_z) - 0.0001
+
+	func _init(h: Hechizo, pie: Vector3, direccion: Vector3) -> void:
+		var cas := Terreno3D.casilla
+		normal = Vector3(direccion.x, 0, direccion.z).normalized()
+		if normal.is_zero_approx():
+			normal = Vector3.RIGHT
+		centro = pie + normal * maxf(GeometriaV2.adelanto(h.geo()), 0.0) * cas
+		if h.semieje_z > h.semieje_x:
+			normal = normal.cross(Vector3.UP)
+		elif GeometriaV2.MURO_A_REJILLA and GeometriaV2.ancho_muro_casillas(h.semieje_x) % 2 == 0:
+			# 20/12/2026: un muro de ancho PAR se planta entre sus dos casillas centrales (las de `_celdas_muro_rejilla`, hacia el lado más cercano), no centrado en quien lanza.
+			var c0: Vector2i = Terreno3D.celda_de(pie)
+			var fwd: Vector2i = Vector2i(int(signf(normal.x)), 0) if absf(normal.x) >= absf(normal.z) else Vector2i(0, int(signf(normal.z)))
+			var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
+			var lado: int = GeometriaV2.lado_par_muro(Vector2(pie.x, pie.z) / cas, c0, lat)
+			var cf: Vector2i = c0 + fwd * maxi(1, roundi(GeometriaV2.adelanto(h.geo())))
+			centro = Terreno3D.centro_de(cf, pie.y) + Vector3(lat.x, 0.0, lat.y) * (0.5 * lado * cas)
+			normal = Vector3(fwd.x, 0.0, fwd.y)
+		largo = maxf(h.semieje_x, h.semieje_z) * cas
+		fondo = minf(h.semieje_x, h.semieje_z) * cas + 0.04  # ondulación del borde de la llama
+		alto = h.semieje_y * cas
+
+	# Frente del shader fuego_lelu: la sección empieza a contar al levantar ~un tercio de su altura.
+	func alcance(edad: float, restante: float) -> float:
+		var abre := 1.35 * (edad - AVISO) / BROTE - 0.13
+		var queda := 1.13 - 1.35 * (1.0 - restante / FINAL)
+		return largo * clampf(minf(abre, queda), 0.0, 1.0)
+
+	func toca(p: Vector3, radio: float, tramo: float, altura: float = 0.0) -> bool:
+		if tramo <= 0.0 or p.y > centro.y + alto or p.y + altura < centro.y - 0.10:
+			return false
+		var q := p - centro
+		var dx := maxf(absf(q.dot(normal.cross(Vector3.UP))) - tramo, 0.0)
+		var dz := maxf(absf(q.dot(normal)) - fondo, 0.0)
+		return dx * dx + dz * dz <= radio * radio
+
+
 ## Zona de una receta V2 con pulsos (plasma, gas, campo): vive `vida` s y cada `intervalo` llama al pulso de su estado (HechizoVivo.pulsar).
 class ZonaV2 extends Node3D:
 	var lanz: Lanzador3D = null
@@ -4268,6 +4570,26 @@ class ZonaV2 extends Node3D:
 	var origen: Vector3 = Vector3.ZERO
 	var celdas: Dictionary = {}          ## Vector2i -> true
 	var vida: float = 1.0
+	var muro: MuroFuego
+	var tramo := 0.0
+	var _siguiente: Dictionary = {}
+	var _marcas: Dictionary = {}
+
+	func toca_muro(p: Vector3, radio: float = 0.0, altura: float = 0.0) -> bool:
+		return muro.toca(p, radio, tramo, altura) if muro != null else celdas.has(Terreno3D.celda_de(p))
+
+	func _actualizar_muro() -> void:
+		tramo = muro.alcance(edad, vida)
+		if tramo <= 0.0 or not is_instance_valid(lanz):
+			return
+		for c in _marcas.keys():
+			var p := Terreno3D.centro_de(c, muro.centro.y)
+			if toca_muro(p, Terreno3D.casilla * 0.5):
+				lanz.marcar_celda(elemento, c)
+				_marcas.erase(c)
+		# La entrada de un cuerpo no debe esperar al siguiente pulso de daño.
+		HechizoVivo.pulso_plasma(lanz, self, true)
+
 	var metodo_pulso: String = ""
 	var intervalo: float = 0.25          ## s entre pulsos (el `intervalo` del Hechizo)
 	var dano_periodico: float = 0.0      ## puntos/s del pulso de plasma (el `dano_periodico` del Hechizo)
@@ -4286,6 +4608,8 @@ class ZonaV2 extends Node3D:
 	func avanzar(delta: float) -> void:
 		vida -= delta
 		edad += delta
+		if muro != null:
+			_actualizar_muro()
 		_acum += delta
 		while _acum >= intervalo and vida > 0.0:
 			_acum -= intervalo

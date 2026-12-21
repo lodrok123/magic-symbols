@@ -10,7 +10,7 @@
 ##############.....,,########################......ggg...##############.........####
 ############W,....v....######################...A.vgggg...############..........####
 ##########,,......vv...######################W....vgggggg,############.#############
-##########,......vv....######################......ggWgggggg#########..#.......#.###
+##########,......vv....######################......ggWgggggg#########..#TTTT...#.###
 ###########............#######################.....gg.ggggggggggg####..#.......#.###
 ###########vv....gg.....#######################....gg..gggggggggggggg..#.......#..,#
 ############.....gg.....#######################,,,,gg,,,#gggg,#gggggg..####.####..##
@@ -50,12 +50,12 @@
 ######.......###############,,,vgggg,###########################,vv,gggg##gg##,#####
 ##...........###################,ggg,#############################v,,...........####
 ##............###################,ggg###############################,............###
-#,............####################gggg###############################............###
-####...........####################ggg###############################....T...T...###
-####ccccccccccc#####################ggg#############################v.............##
-##ccccccccccccc#####################ggggg,####,,..##################,.............,#
-##.............,#####################ggggg,,,,...vv.,###############,.............,#
-####...........########################gggg,vvv..vv...#########,,gggg....T...T....##
+#,............####################gggg###############################....#####...###
+####...........####################ggg###############################....##.##...###
+####ccccccccccc#####################ggg#############################v....##.##....##
+##ccccccccccccc#####################ggggg,####,,..##################,....##.##....,#
+##.............,#####################ggggg,,,,...vv.,###############,....##.##....,#
+####...........########################gggg,vvv..vv...#########,,gggg....##.##....##
 #####.........##########################gggggvvv.......####,,gggggggg............###
 #####........############################ggggggv.......##gggggggggg,##.........#####
 #######.....###############################gggggg....gggggggggg###v###.........#####
@@ -82,8 +82,12 @@
 ; pieza a_salida_1 salida 49 66 a=MonteSumicio:desde_guardabosques
 ; pieza desde_sumicio entrada 49 64
 ; pieza a_salida_2 salida 15 8 a=PtCanouroJefe:inicio
+; 20/12 (DECISIONES_VIGENTES §2: Bosque 03 = suelo): cofre legendario del glifo, en el claro de la entrada
+; pieza b3_cofre_suelo cofre 51 59 modelo=legendario glifo=suelo abierto=bosquecabana.suelo.cofre da=oro:40+pocion:1
 ; zona 3,28..15,41 bosque mezcla=0.8 rotulo=La_cabaña_del_guardabosques botin=bosque
 ; pieza cat1_cab_casa decorado 8 31 modelo=cabana_guardabosques
+; 20/12: el Brazal del Resguardo se gana en la cabaña del guardabosques (antes del Canouro). Cofre legendario en el patio de pizarra, frente a la casa; pasa al interior cuando exista
+; pieza cat1_cab_cofre_brazal cofre 10 33 modelo=legendario abierto=bosquecabana.cabana.brazal.cofre da=brazal_resguardo:1
 ; pieza cat1_cab_lenera decorado 10 32 modelo=lenera_pizarra dx=0.2 dz=0.55
 ; pieza cat1_cab_castano decorado 15 31 modelo=castano_trasmocho
 ; pieza cat1_cab_cancela decorado 13 34 modelo=cancela_madera
@@ -110,8 +114,13 @@
 ; pieza cat1_cab_arbusto decorado 14 37 modelo=arbusto_flores
 ; pieza cat1_cab_abedul1 decorado 5 40 modelo=abedul_amarillo
 ; pieza cat1_cab_tocon_roca decorado 12 40 modelo=tocon_roca
-; pieza cat2_estatuas estatuas 72 12 celdas=72,12+75,12+78,12 secuencia=fuego,agua,tierra flag=bosquecabana.cat2.estatuas
-; pieza cat2_cofre cofre 75 14 modelo=epico aparece_si=flag.bosquecabana.cat2.estatuas abierto=bosquecabana.cat2.cofre da=oro:50+fragmento_savia:1
+; pieza cat2_bt1 brasero 75 12 dura=2 modelo=pared
+; pieza cat2_bt2 brasero 74 12 dura=2 modelo=pared
+; pieza cat2_bt3 brasero 73 12 dura=2 modelo=pared
+; pieza cat2_bt4 brasero 72 12 dura=2 modelo=pared
+; pieza cat2_luces contador 77 13 de=75,12+74,12+73,12+72,12 modelo=totem
+; muros_ruina 72 11 78 11
+; pieza cat2_cofre cofre 78 12 modelo=epico aparece_si=cat2_luces.todos abierto=bosquecabana.cat2.cofre da=oro:50+fragmento_savia:1
 ; pieza cat3_cauce cuenca 4 54 celdas=4,54..14,55 nivel=0.4
 ; pieza cat3_tapon compuerta 3 55 abre_con=fuego tarda=8
 ; pieza cat3_desague cuenca 2 55 fijo=0.02
@@ -125,11 +134,14 @@
 ; pieza cat4_desague cuenca 53 34 fijo=0.02
 ; pieza cat4_balsa balsa 53 30 ruta=52,30+51,30+51,31+51,32 cofre=cat4_cofre calado=0.5 vel=1.5
 ; pieza cat4_cofre cofre 53 30 abierto=bosquecabana.cat4.cofre da=oro:40
-; pieza cat5_orden secuencia 75 56 de=77,53+73,57+77,57+73,53 flag=bosquecabana.cat5.orden
-; pieza cat5_mural mural 75 55 de=77,53+73,57+77,57+73,53 flag=bosquecabana.cat5.mural
-; pieza cat5_cofre cofre 75 54 aparece_si=flag.bosquecabana.cat5.orden abierto=bosquecabana.cat5.cofre da=oro:40+pocion:1
-; pieza cat6_muro muro 30 43 golpes=2
+; pieza cat5_placa pulsador 75 53 modo=presencia peso=3
+; pieza cat5_bloque bloque 75 55 material=piedra
+; puzle cat5_marca cuando=cat5_placa.pulsado hace=flag.poner(bosquecabana.cat5.hecho)
+; pieza cat5_cofre cofre 77 58 aparece_si=flag.bosquecabana.cat5.hecho abierto=bosquecabana.cat5.cofre da=oro:40+pocion:1
 ; pieza cat6_cofre cofre 30 42 abierto=bosquecabana.cat6.cofre da=tabla:cofre_pequeno
+; pieza b3_colmena_i colmena 29 44 arbol=no solido=si vacia=si
+; pieza b3_colmena_d colmena 34 44 arbol=no solido=si vacia=si
+; pieza b3_arcon_cera cofre 32 44 cera=1.5 abierto=bosquecabana.arcon.cofre da=panal:1 titulo=Leonardo_·_Papel_4 lectura=bosquecabana.leonardo.papel4 papel=Marimanta_me_ha_prohibido_volver_a_la_cabaña._Dice_que_el_Canouro_ya_sabe_dónde_duermo._Volveré_una_vez_más._La_llave,_donde_siempre:_bajo_el_castaño.
 ; pieza cat7_dragon trampa_dragon 68 32 mira=e ciclo=90,1 alcance=3
 ; pieza cat7_brasero brasero 71 31 dura=3
 ; pieza cat7_cofre cofre 69 30 abierto=bosquecabana.cat7.cofre da=oro:35+pocion:1

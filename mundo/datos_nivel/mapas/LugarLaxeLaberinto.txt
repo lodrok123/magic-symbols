@@ -2,7 +2,7 @@
 ##################
 ##################
 #########.....####
-####RT##.T...T.###
+####RT##.T....T###
 ####RR#........###
 ####RRR...RRR..###
 ####RRR...RRR..###
@@ -23,7 +23,7 @@
 ; pieza pena_f0 decorado 11 4 modelo=roca_est_musgo_0 giro=-0 escala=1.4
 ; pieza pena_f1 decorado 12 4 modelo=roca_est_musgo_4 giro=-20 escala=1.4
 ; pieza pena_f2 decorado 10 4 modelo=roca_est_musgo_2 giro=20 escala=1.4
-; pieza pena_f3 decorado 13 5 modelo=roca_est_musgo_2 giro=-45 escala=1.4
+; pieza pena_f3 decorado 13 5 modelo=roca_est_musgo_2 giro=-45 escala=0.8 dx=1.36 dz=0.7
 ; pieza pena_f4 decorado 9 5 modelo=roca_est_musgo_4 giro=45 escala=1.4
 ; pieza pena_f5 decorado 14 6 modelo=roca_est_musgo_0 giro=-80 escala=1.4
 ; pieza pena_f6 decorado 8 6 modelo=roca_est_musgo_2 giro=80 escala=1.4
@@ -35,7 +35,7 @@
 ; pieza pena_f12 decorado 10 10 modelo=roca_est_musgo_2 giro=160 escala=1.4
 ; pieza laberinto decorado 11 7 modelo=calca_petroglifo_suelo escala=3
 ; pieza cofre cofre 11 7 modelo=legendario glifo=rebote abierto=lugarlaxelaberinto.lugar.cofre
-; pieza br_o brasero 13 4 encendido=si
+; pieza br_o brasero 14 4 encendido=si
 ; pieza br_e brasero 9 4 encendido=si
 ; pieza murete_a decorado 6 6 modelo=ss_wall_dmg_02 giro=-90 bajo=si
 ; pieza murete_b decorado 6 7 modelo=ss_wall_dmg_02 giro=-90 bajo=si

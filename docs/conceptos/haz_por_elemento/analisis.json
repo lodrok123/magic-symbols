@@ -1,0 +1,74 @@
+{
+ "fecha": "2026-12-18",
+ "autor": "Claude",
+ "titulo": "El haz según el elemento: calor, llenar, púas y ráfaga",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Tres de agua (llenar: cubo, foso, balanza), dos de tierra (púas: rocas y limos en fila), un examen de fuego + agua, las opciones de la ráfaga y la regla del haz sostenido. El fuego tiene sus láminas en la tanda haz_y_flecha. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. «Aceptado» = se monta así; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "cubo_contrapeso": {
+   "existe": "El cubo colgante con `llenar()` / `verter()` y el sistema de poleas (aceptado en el banco de conjuntos mecánicos, 8/12), rejas, el gancho por paso del haz sostenido.",
+   "falta": "Un gancho de LLENAR por paso (como `calentar`): `llenar(segundos, elemento)` que el haz de agua sostenido llame; que el cubo se llene por fracciones y se vea el nivel.",
+   "riesgo": "Si se llena de golpe con un haz corto, sostener no se aprende: que pida ≈ 2 s. El agujero del cubo (para que la flecha no valga) no se debe ver como un fallo.",
+   "mejora": "Que el agua rebose un poco cuando ya está lleno: se ve que ya basta.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "foso_del_cofre": {
+   "existe": "`AguaSim3D` (agua con volumen que llena huecos, `llenar_casilla`), las cuencas y la balsa de `cofre_balsa`, el agua aprobada de las piezas.",
+   "falta": "El vertido del haz de agua en la simulación (volumen por paso del sostén) y que la caja flotante siga el nivel.",
+   "riesgo": "El coste de la simulación si el foso es grande: 3 × 3 casillas como mucho. Que el agua del haz no inunde la sala si se apunta fuera del foso (se va por el suelo y se seca).",
+   "mejora": "Que se oiga el agua caer y cambie el tono al subir el nivel.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "balanza_justa": {
+   "existe": "La balanza y el sistema de poleas (rv_balanza), tinajas, el gancho por paso del haz sostenido.",
+   "falta": "Llenar por fracciones; que el fuego evapore algo (o vaciarla volcándola); la regla de igualdad con margen.",
+   "riesgo": "Si el margen es estrecho, frustra. Que la aguja de la balanza se vea grande, y que se pueda vaciar para volver a empezar.",
+   "mejora": "Un fiel con dos marcas en el pórtico: entre las dos, la reja sube.",
+   "coste": "medio",
+   "recomendacion": "a cambiar (decidir si va en la demo o después)"
+  },
+  "fila_de_rocas": {
+   "existe": "El haz de púas (tierra, empuja con `fuerza_golpe` la más alta, perfora), rocas empujables, placas, rejas con varias placas.",
+   "falta": "Medir cuánto mueve el haz a cada roca (una casilla) y que empuje también a la de atrás; reinicio de las rocas; plantilla y `; prueba`.",
+   "riesgo": "Si las púas empujan la primera roca contra la segunda antes de moverla, se atascan: tienen que moverse juntas. Hay que medirlo en el juego.",
+   "mejora": "Que las púas dejen un surco que se ve un momento: se lee por dónde han ido.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "limos_al_agua": {
+   "existe": "El haz de púas que perfora y empuja, limos, agua honda (`~`).",
+   "falta": "Qué pasa con un enemigo empujado al agua (hoy se queda en el borde o nada) y que los limos vengan en fila.",
+   "riesgo": "Los limos no van en fila solos: si se abren, el haz pierde su sentido. Un pasillo estrecho los alinea.",
+   "mejora": "Que las púas suban más altas en el enemigo que golpean: se ve a quién ha tocado.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "manantial_helado": {
+   "existe": "Manantiales y surcos (`abrir_cauce` reabre manantiales), el gancho de calor del haz, la simulación de agua.",
+   "falta": "El tapón de hielo (pieza de calor), el foso con caja flotante (lámina 2) y el reloj del surco que se hiela.",
+   "riesgo": "Depende de las láminas 1 y 2: va después en el recorrido. El hielo es una reacción, no un elemento de la demo: aquí es solo un material del mundo.",
+   "mejora": "Que el surco humee cuando el agua corre por él después de fundir: se ve que el calor sigue.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "viento_rafaga": {
+   "existe": "El haz de viento dibujado (VFX aceptado), el gancho por paso del haz sostenido.",
+   "falta": "Elegir el verbo; luego la veleta o el molino y lo ligero que se empuja.",
+   "riesgo": "Si la ráfaga empuja igual que las púas de tierra, los dos haces se parecen: la ráfaga solo mueve lo ligero y no hace daño.",
+   "mejora": "Que la ráfaga levante polvo y hojas del suelo por donde pasa.",
+   "coste": "pequeño (decidir), medio (montar)",
+   "recomendacion": "a cambiar (elige A, B o C en el comentario)"
+  },
+  "regla_haz_sostenido": {
+   "existe": "El haz sostenido en el lanzamiento rápido con todos los elementos, y su gancho de calor (`Lanzador3D._calentar_tocados`).",
+   "falta": "El gancho de llenar (agua), que las púas empujen en cada paso (tierra) y la ráfaga (viento).",
+   "riesgo": "Púas que empujan en cada paso pueden mandar una roca muy lejos en 3 s: que empuje solo lo que sigue en la línea y pare en lo que bloquea.",
+   "mejora": "Un sonido distinto por elemento mientras se sostiene (chisporroteo, chorro, crujido, silbido).",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  }
+ }
+}

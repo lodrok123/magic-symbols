@@ -1,0 +1,27 @@
+; catalogo tierra_losa_viaja
+; titulo La losa que te lleva
+; tipo paso
+; necesita tierra+suelo+flecha
+; papel ensena tierra
+; validacion aceptado
+; pide lanzar el tramo desde la orilla y volver a pulsar su página: la losa sale bajo los pies y cruza la sima con la jugadora encima
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; diseno 20/12/2026 · Tanda tierra_identidad, lámina 7, ACEPTADA por Pablo (F5). Una sima de cuatro filas y un cofre al otro lado. El tramo solo (2 casillas sin líneas) no
+;  llega; lanzado y vuelto a pulsar, una losa nace bajo los pies y cruza recta con la jugadora encima hasta la otra orilla, donde se deshace (`LosaMontada`).
+;  Con líneas el tramo también cruza: la losa es el atajo vistoso, no la única salida.
+; prueba solucion A: golpe tierra 3:6 con suelo+flecha desde 3:7 sostener 5 | cruza 3:2 a 5:2 | abre cofre desde 5:2 | max 12
+; prueba nada: golpe tierra 3:6 con suelo+flecha desde 3:7 | reposo 1 | nunca cofre abierto | durante 3
+###.###
+#.....#
+#.....#
+#_____#
+#_____#
+#_____#
+#_____#
+#.....#
+#.....#
+###.###
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:15

@@ -1,0 +1,82 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Siete caminos"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "ds_puente_torcido"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "ds_guardia_claro"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "ds_escolta"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "ds_campana_leonardo"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "ds_cubo_rajado"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "ds_contrapeso_prestado"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "ds_barca_gira"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "s7"
+    },
+    {
+      "de": "s7",
+      "a": "tesoro"
+    }
+  ]
+}

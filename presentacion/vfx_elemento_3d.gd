@@ -176,6 +176,15 @@ class Proyectil extends Seguidor:
 		tw.parallel().tween_property(bola, "scale", Vector3.ONE * 0.3, Sensacion3D.T_ESTELA_VIVE)
 		tw.tween_callback(bola.queue_free)
 
+	## El impacto puede ocurrir entre dos fotogramas, justo antes de liberar el hechizo.
+	func al_terminar(_causa: String, punto: Vector3, _normal: Vector3, _material: String) -> void:
+		if not is_inside_tree():
+			return
+		ultima = global_transform
+		ultima.origin = punto
+		_parado = true
+		al_pararse(hv_ref.get_ref())
+
 	## ¿Está parado? (la prueba lo lee)
 	func parado() -> bool:
 		return _parado
@@ -381,6 +390,7 @@ func _dibujar_proyectil(ref: WeakRef) -> void:
 	seg.cola = _recoger_cola(seg, el)
 	if hv.h.gravedad > 0.0:
 		seg.seguir_direccion(d)      # el agua sale en arco: sus cintas siguen a la velocidad (el fuego, sin gravedad, no entra)
+	hv.terminado.connect(seg.al_terminar, CONNECT_ONE_SHOT)
 	hv.tree_exiting.connect(seg.al_pararse.bind(hv), CONNECT_ONE_SHOT)      # antes de `_soltar_al_irse`: si el HechizoVivo se libera en el mismo cuadro en que se para, el impacto no se pierde
 	_soltar_al_irse(seg, hv, 0.35)
 
@@ -557,7 +567,10 @@ func _borrar(ref: WeakRef) -> void:
 
 
 func _soltar_al_irse(nodo: Node3D, hv: HechizoVivo, fundido: float) -> void:
-	hv.tree_exiting.connect(_soltar.bind(weakref(nodo), fundido), CONNECT_ONE_SHOT)
+	# Un mismo hechizo puede crear varias raíces. Godot no distingue los
+	# argumentos de bind al comparar conexiones a la misma señal.
+	var ref := weakref(nodo) as WeakRef
+	hv.tree_exiting.connect(func() -> void: _soltar(ref, fundido), CONNECT_ONE_SHOT)
 
 
 ## El HechizoVivo se va: el dibujo pasa a colgar del mundo, donde estaba, y se apaga en `fundido` s. Reparent INMEDIATO (no diferido): al acabar el
@@ -567,7 +580,11 @@ func _soltar(ref: WeakRef, fundido: float) -> void:
 	if nodo == null or not is_instance_valid(nodo) or _mundo == null or not is_instance_valid(_mundo):
 		return
 	var donde: Transform3D = (nodo as Seguidor).ultima if nodo is Seguidor else Transform3D.IDENTITY
-	nodo.reparent(_mundo, false)
+	# Al cerrar el nivel el mundo puede estar recorriendo sus hijos. El gestor
+	# conserva las colas en coordenadas globales solo mientras siga en escena.
+	if not is_inside_tree() or _mundo.is_queued_for_deletion():
+		return
+	nodo.reparent(self if nodo is Proyectil else _mundo, false)
 	if nodo is Seguidor and not nodo.top_level:
 		nodo.global_transform = donde
 	_mundo.get_tree().create_timer(fundido, false).timeout.connect(_borrar.bind(weakref(nodo)))

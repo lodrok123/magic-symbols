@@ -84,6 +84,8 @@ static func partir(nivel: int) -> Dictionary:
 	if not ResourceLoader.exists(ruta):
 		return {}
 	var raiz: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
+	if nivel == 1:
+		preload("res://presentacion/equipo_pintado_3d.gd").aplicar(raiz,false)
 	var mallas: Array = raiz.find_children("*", "MeshInstance3D", true, false)
 	if mallas.is_empty():
 		raiz.free()
@@ -117,8 +119,15 @@ static func partir(nivel: int) -> Dictionary:
 			nor[i] = (bn * nor[i]).normalized()
 
 	var d: Dictionary = {}
-	d["tapa_der"] = _recortar(v, nor, uv, idx, 1.0, mat)
-	d["tapa_izq"] = _recortar(v, nor, uv, idx, -1.0, mat)
+	# La cinta botánica sale de la contratapa y se curva cruzando z=0
+	# fuera del bloque de hojas. Separar las tapas sin partir la cinta.
+	var corte := PackedFloat32Array()
+	corte.resize(v.size())
+	for i in v.size():
+		var desvio := 0.044*smoothstep(0.134,0.158,-v[i].y) if nivel==1 else 0.0
+		corte[i] = v[i].z-desvio
+	d["tapa_der"] = _recortar(v, nor, uv, idx, 1.0, mat, corte)
+	d["tapa_izq"] = _recortar(v, nor, uv, idx, -1.0, mat, corte)
 	# La página: un rectángulo del lomo al borde de las tapas. Por dentro cada grimorio está hecho distinto (en el 1 el canto de las hojas
 	# no llega al plano del medio, en el 2 la correa cruza por dentro, en el 3 las hojas son láminas sueltas), así que no se saca del corte
 	# (probado el 9/12) sino de las tapas: los vértices que miran a ±Z, con percentiles para no contar plumas ni hojas.
@@ -143,7 +152,7 @@ static func partir(nivel: int) -> Dictionary:
 	while yf < y_max:
 		tramos.append([yf, x_lomo, x_canto])
 		yf += FILA
-	var mat_pag := _material_pagina()
+	var mat_pag := _material_pagina(nivel == 1)
 	d["pagina_der"] = _hoja(tramos, x_lomo, x_canto, y_min, y_max, 1.0, mat_pag)
 	d["pagina_izq"] = _hoja(tramos, x_lomo, x_canto, y_min, y_max, -1.0, mat_pag)
 	d["bisagra"] = Vector3(x_lomo, (y_min + y_max) * 0.5, 0.0)
@@ -154,8 +163,8 @@ static func partir(nivel: int) -> Dictionary:
 	return d
 
 
-## Se queda con la parte de cada triángulo que está del lado `lado` del plano z = 0 (lado·z ≥ 0), cortando los que lo cruzan.
-static func _recortar(v: PackedVector3Array, nor: PackedVector3Array, uv: PackedVector2Array, idx: PackedInt32Array, lado: float, mat: Material) -> ArrayMesh:
+## Se queda con la parte de cada triángulo que está del lado `lado` del corte entre tapas, cortando los que lo cruzan.
+static func _recortar(v: PackedVector3Array, nor: PackedVector3Array, uv: PackedVector2Array, idx: PackedInt32Array, lado: float, mat: Material, corte: PackedFloat32Array) -> ArrayMesh:
 	var ov := PackedVector3Array()
 	var on := PackedVector3Array()
 	var ou := PackedVector2Array()
@@ -168,9 +177,9 @@ static func _recortar(v: PackedVector3Array, nor: PackedVector3Array, uv: Packed
 		var a: int = idx[t]
 		var b: int = idx[t + 1]
 		var c: int = idx[t + 2]
-		var da: float = lado * v[a].z
-		var db: float = lado * v[b].z
-		var dc: float = lado * v[c].z
+		var da: float = lado * corte[a]
+		var db: float = lado * corte[b]
+		var dc: float = lado * corte[c]
 		if da >= 0.0 and db >= 0.0 and dc >= 0.0:
 			for i: int in [a, b, c]:
 				ov.append(v[i])
@@ -198,7 +207,6 @@ static func _recortar(v: PackedVector3Array, nor: PackedVector3Array, uv: Packed
 			if (d0 >= 0.0) != (d1 >= 0.0):
 				var f: float = d0 / (d0 - d1)
 				var p: Vector3 = v[i0].lerp(v[i1], f)
-				p.z = 0.0
 				pv.append(p)
 				pn.append(nor[i0].lerp(nor[i1], f).normalized() if con_n else Vector3.ZERO)
 				pu.append(uv[i0].lerp(uv[i1], f) if con_uv else Vector2.ZERO)
@@ -260,11 +268,12 @@ static func _hoja(tramos: Array, x_lomo: float, x_canto: float, y0: float, y1: f
 	return am
 
 
-static func _material_pagina() -> ShaderMaterial:
+static func _material_pagina(botanico: bool = false) -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
 render_mode cull_disabled;
+uniform bool botanico = false;
 uniform vec3 papel : source_color = vec3(0.87, 0.78, 0.60);
 uniform vec3 sombra_lomo : source_color = vec3(0.55, 0.42, 0.28);
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -274,10 +283,30 @@ void fragment() {
 	float borde = smoothstep(0.0, 0.05, u.y) * smoothstep(0.0, 0.05, 1.0 - u.y) * smoothstep(0.0, 0.04, 1.0 - u.x);
 	float grano = 0.96 + 0.04 * h(floor(u * vec2(90.0, 120.0)));
 	vec3 c = mix(sombra_lomo, papel, lomo) * mix(0.82, 1.0, borde) * grano;
+	if (botanico) {
+		// El margen exterior de ambas páginas mira hacia u.x=1.
+		vec2 p = vec2(1.0-u.x,min(u.y,1.0-u.y)*1.32);
+		float aa = max(fwidth(p.x),fwidth(p.y));
+		float detalle = 1.0-smoothstep(0.018,0.065,aa);
+		float agua = sin(17.0*u.x+3.0*sin(12.0*u.y))*sin(38.0*u.y-9.0*u.x);
+		c *= vec3(1.0,1.02,1.08)*(1.0+0.026*agua);
+		float margen = min(p.x,p.y);
+		float linea = (1.0-smoothstep(0.002,0.003+aa,abs(margen-0.069)))*smoothstep(0.06,0.18,u.x);
+		float rombo = abs(p.x-0.07)+abs(p.y-0.07);
+		float oro = 1.0-smoothstep(0.021,0.025+aa,rombo);
+		vec2 q = p-vec2(0.119);
+		vec2 hoja = vec2(q.x+q.y,q.x-q.y);
+		float oliva = 1.0-smoothstep(0.84,1.0+aa*10.0,length(hoja/vec2(0.069,0.026)));
+		vec2 rama = vec2(min(p.x,p.y)-0.098,max(p.x,p.y)-0.181);
+		oliva = max(oliva,1.0-smoothstep(0.84,1.0+aa*10.0,length(rama/vec2(0.013,0.042))));
+		c = mix(c,vec3(0.37,0.18,0.044),max(oro,0.62*linea)*detalle);
+		c = mix(c,vec3(0.19,0.22,0.075),oliva*detalle*0.84);
+	}
 	ALBEDO = c;
 	ROUGHNESS = 0.92;
 }
 """
 	var m := ShaderMaterial.new()
 	m.shader = sh
+	m.set_shader_parameter("botanico",botanico)
 	return m

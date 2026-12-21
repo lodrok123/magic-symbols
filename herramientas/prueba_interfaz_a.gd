@@ -87,8 +87,16 @@ func _probar() -> void:
 	_tecla(m, KEY_R)
 	_ok("3 R otra vez: «cantidad», la pila mayor primero", m.orden_id() == "cantidad" and _zurron(m)[0] == "baya", str(_zurron(m)))
 	_tecla(m, KEY_R)
+	_ok("3 R muestra las adquisiciones recientes",m.orden_id()=="recientes")
+	e.agregar("seta",1)
+	_ok("3 recoger otra unidad mueve la pila al principio",_zurron(m)[0]=="seta")
+	_tecla(m,KEY_R)
+	_ok("3 favoritos",m.orden_id()=="favoritos")
+	_tecla(m,KEY_R)
+	_ok("3 más usados",m.orden_id()=="usados")
+	_tecla(m,KEY_R)
 	_ok("3 y R vuelve a «tipo»", m.orden_id() == "tipo")
-	_ok("3 el pie dice el orden", m._pie_huecos.text.contains("orden: tipo"), m._pie_huecos.text)
+	_ok("3 la capacidad sigue visible",m._pie_huecos.text.contains("3 / 12"),m._pie_huecos.text)
 
 	# 4 · nuevo
 	_ok("4 lo que ya llevabas al montar no es nuevo", not m.es_nuevo("baya") and not m.hay_nuevo())
@@ -164,7 +172,7 @@ func _probar() -> void:
 
 	# 8 · pie común
 	_ok("8 el pie común", TemaInterfaz.pie([["Esc", "cerrar"], ["Enter", "usar"]]) == "[Esc] cerrar   [Enter] usar")
-	_ok("8 el inventario usa el pie común con F, R y X", m.pista().contains("[F] filtrar") and m.pista().contains("[R] ordenar") and m.pista().contains("[X] sacar"), m.pista())
+	_ok("8 el pie ofrece sacar el consumible del bolsillo",m.pista().contains("[F] Filtrar") and m.pista().contains("[R] Ordenar") and m.pista().contains("[X] Sacar"),m.pista())
 
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
