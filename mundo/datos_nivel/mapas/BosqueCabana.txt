@@ -139,6 +139,9 @@
 ; puzle cat5_marca cuando=cat5_placa.pulsado hace=flag.poner(bosquecabana.cat5.hecho)
 ; pieza cat5_cofre cofre 77 58 aparece_si=flag.bosquecabana.cat5.hecho abierto=bosquecabana.cat5.cofre da=oro:40+pocion:1
 ; pieza cat6_cofre cofre 30 42 abierto=bosquecabana.cat6.cofre da=tabla:cofre_pequeno
+; pieza b3_colmena_i colmena 29 44 arbol=no solido=si vacia=si
+; pieza b3_colmena_d colmena 34 44 arbol=no solido=si vacia=si
+; pieza b3_arcon_cera cofre 32 44 cera=1.5 abierto=bosquecabana.arcon.cofre da=panal:1 titulo=Leonardo_·_Papel_4 lectura=bosquecabana.leonardo.papel4 papel=Marimanta_me_ha_prohibido_volver_a_la_cabaña._Dice_que_el_Canouro_ya_sabe_dónde_duermo._Volveré_una_vez_más._La_llave,_donde_siempre:_bajo_el_castaño.
 ; pieza cat7_dragon trampa_dragon 68 32 mira=e ciclo=90,1 alcance=3
 ; pieza cat7_brasero brasero 71 31 dura=3
 ; pieza cat7_cofre cofre 69 30 abierto=bosquecabana.cat7.cofre da=oro:35+pocion:1

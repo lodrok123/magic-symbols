@@ -128,6 +128,10 @@ void fragment(){
 		}else{
 			col=mix(vec3(0.42,1.28,0.047),vec3(0.055,0.29,0.012),borde)+brillo*vec3(0.93,1.,0.44);
 			a=lente*(vuelo<0.?0.98:0.83);
+			if(tipo==5){
+				col=mix(vec3(0.46,0.25,0.12),vec3(0.18,0.09,0.04),borde)+0.26*brillo;
+				a*=1.-smoothstep(0.01,0.29,vuelo);
+			}
 		}
 	}
 	ALBEDO=col;

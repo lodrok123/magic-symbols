@@ -1,0 +1,64 @@
+{
+  "titulo": "Siete caminos · Una página que evoluciona",
+  "juego": false,
+  "autor": "Codex",
+  "etiqueta_recomendacion": "Prueba",
+  "puzles": {
+    "ds_puente_torcido": {
+      "existe": "Avanza por separado hasta cada lado del murete. Quema un cabo con cada Flecha.",
+      "mejora": "Desde el lateral izquierdo, traza un Haz de fuego a lo largo de las dos cuerdas.",
+      "falta": "Las amarras están alineadas a la misma profundidad en esta versión.",
+      "riesgo": "Que el Haz pase desapercibido.",
+      "coste": "Prototipo jugable",
+      "recomendacion": "probar"
+    },
+    "ds_guardia_claro": {
+      "riesgo": "Que la carga del farol pase inadvertida.",
+      "coste": "Prototipo jugable",
+      "recomendacion": "probar",
+      "existe": "Busca un tiro limpio hacia cada brasero fijo y dispara por separado.",
+      "mejora": "Levanta un Muro de fuego sobre la ruta del farol. Al pasar por la llama, llevará fuego a los dos extremos.",
+      "falta": "Prueba también a encender el farol con una flecha."
+    },
+    "ds_escolta": {
+      "existe": "Deja que pase la carga y dispara a mano por el hueco.",
+      "mejora": "El Muro de fuego quema flechas normales. También puedes dejar pasar al jabalí, colocarte entre él y el arquero y esquivar la carga de vuelta.",
+      "falta": "El jabalí recibe la guía en esta escena. Su carga futura no se anticipa en la cinta.",
+      "riesgo": "Que siempre compense tirar a mano.",
+      "coste": "Prototipo jugable",
+      "recomendacion": "probar"
+    },
+    "ds_campana_leonardo": {
+      "existe": "Conserva el Muro. Colócalo al iniciarse la carga, justo bajo la campana.",
+      "mejora": "Planta Fuego + Suelo bajo la campana y apártate hacia el sur. La carga dispara la trampa.",
+      "falta": "El contacto con la barda se mide por proximidad. La campana es provisional.",
+      "riesgo": "Que no se entienda la altura del cabo.",
+      "coste": "Prototipo jugable",
+      "recomendacion": "probar"
+    },
+    "ds_cubo_rajado": {
+      "existe": "Sostén Agua + Haz sobre el pozo varias veces. Puedes conservar el agua de cada intento.",
+      "mejora": "Apunta al cubo. Un Haz apenas cubre la grieta. Con dos, el cubo baja y abre la cisterna.",
+      "falta": "El porcentaje sustituye al chorro visible de la fuga.",
+      "riesgo": "Que la fuga parezca un fallo.",
+      "coste": "Prototipo jugable",
+      "recomendacion": "probar"
+    },
+    "ds_contrapeso_prestado": {
+      "existe": "Empuja la piedra por el carril derecho hasta el plato. Pisa la cabina para soltar el freno.",
+      "mejora": "Desde la cabina, coloca Tierra + Suelo + Posición + Permanencia sobre el plato.",
+      "falta": "El carril es plano y la vuelta con B es provisional.",
+      "riesgo": "Que la roca se salga del carril.",
+      "coste": "Prototipo jugable",
+      "recomendacion": "probar"
+    },
+    "ds_barca_gira": {
+      "existe": "Camina sobre la barca cuando atraque. También puedes pulsar B entre los postes para esperar a bordo en cuanto llegue.",
+      "mejora": "Pon peso en la toma seca de la izquierda. La siguiente parada en la orilla sur durará más. Puedes volver desde la otra orilla.",
+      "falta": "La barca sigue una ruta circular programada y desembarca sola.",
+      "riesgo": "Que esperar sea siempre más rápido.",
+      "coste": "Prototipo jugable",
+      "recomendacion": "probar"
+    }
+  }
+}

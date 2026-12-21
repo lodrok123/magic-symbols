@@ -1767,6 +1767,17 @@ func _animar_tamano(delta: float) -> void:
 var _acometida := false
 var _lado_paso := 1.0
 
+## Fracción horizontal que comparten la animación y la guía de Buscar.
+func avance_salto(u: float) -> float:
+	match elemento:
+		"fuego": return u*u if _acometida else pow(u,1.4)
+		"agua": return smoothstep(0.0,1.0,u)
+		"tierra": return smoothstep(0.0,0.76,u) if _acometida else u
+		"hielo": return 1.0-pow(1.0-u,2.1) if _acometida else smoothstep(0.0,1.0,u)
+		"rayo": return smoothstep(0.34,0.90,u) if _acometida else 0.52*smoothstep(0.04,0.32,u)+0.48*smoothstep(0.53,0.86,u)
+	return u
+
+
 func _animar_salto() -> void:
 	var ataque := _acometida
 	var carga := clampf(_te / _salto_prep,0.0,1.0)
@@ -1776,7 +1787,7 @@ func _animar_salto() -> void:
 	var impulso := ALTO_SALTO*_salto_alto*lerpf(1.0,0.6,_g)
 	var tensar := carga*carga*(1.0-smoothstep(0.0,0.24,u))
 	var altura := aire
-	var avance := u
+	var avance := avance_salto(u)
 	var giro := 0.0
 	var cabeceo := 0.0
 	var balanceo := 0.0
@@ -1788,7 +1799,6 @@ func _animar_salto() -> void:
 	match elemento:
 		"fuego":
 			# Ascuas a ras de suelo y cabezazo de cometa.
-			avance = u*u if ataque else pow(u,1.4)
 			altura *= 0.52 if ataque else 0.63
 			cabeceo = -0.32*tensar + aire*(0.89 if ataque else 0.45)
 			estirar = 1.66 if ataque else 1.38
@@ -1797,7 +1807,6 @@ func _animar_salto() -> void:
 		"agua":
 			# Oleaje lateral. La cresta se recoge antes de romper.
 			altura *= (1.0-0.44*pulso) if ataque else 0.36
-			avance = smoothstep(0.0,1.0,u)
 			balanceo = 0.43*pulso*_lado_paso
 			lateral = _lado_paso*0.19*aire
 			cabeceo = -0.26*tensar - (0.78 if ataque else 0.32)*pulso
@@ -1806,7 +1815,6 @@ func _animar_salto() -> void:
 		"tierra":
 			# Paso corto y pesado. En ataque se suspende arriba y cae a plomo.
 			altura = (1.0-pow(abs(2.0*u-1.0),3.7))*1.28 if ataque else 0.25*aire
-			avance = smoothstep(0.0,0.76,u) if ataque else u
 			fondo = 0.47
 			estirar = 0.98
 			aterrizaje = 0.59
@@ -1823,7 +1831,6 @@ func _animar_salto() -> void:
 		"hielo":
 			# Patinaje y embestida de punta con frenada seca.
 			altura *= 0.20 if ataque else 0.095
-			avance = 1.0-pow(1.0-u,2.1) if ataque else smoothstep(0.0,1.0,u)
 			cabeceo = -0.22*tensar + (0.47 if ataque else 0.14)*aire
 			balanceo = 0.20*aire*_lado_paso
 			fondo = 0.82
@@ -1831,7 +1838,6 @@ func _animar_salto() -> void:
 			aterrizaje = 0.20
 		"rayo":
 			# Dos impulsos al perseguir, un solo latigazo al atacar.
-			avance = smoothstep(0.34,0.90,u) if ataque else 0.52*smoothstep(0.04,0.32,u)+0.48*smoothstep(0.53,0.86,u)
 			altura = aire*0.36 if ataque else absf(pulso)*0.20
 			lateral = 0.145*sin(4.0*PI*u)*aire
 			cabeceo = 0.97*aire if ataque else 0.46*absf(pulso)

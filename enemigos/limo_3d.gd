@@ -1118,6 +1118,13 @@ func _morir(ahogado: bool = false) -> void:
 		if n != null:
 			(n as Node3D).visible = false
 	PlayLog.event("goblin_muere", {"nombre": nombre, "celda": [Terreno3D.celda_de(position).x, Terreno3D.celda_de(position).y], "ahogado": ahogado})
+	# Los identificadores originales conservan las cargas de partidas anteriores.
+	var esencia: String = {"fuego":"esencia_resina","agua":"esencia_rocio","tierra":"esencia_baba"}.get(elemento,"")
+	if esencia != "":
+		if Estado.i().agregar(esencia)>0:
+			texto("+1 " + Objetos.nombre(esencia),Guardia.INFUSIONES[esencia]["color"],0.26)
+		else:
+			Botin.soltar(mundo,position,[{"que":esencia,"n":1}],jugador)
 	Estado.i().enemigo_muerto.emit(Vector2(position.x, position.z), nombre)
 	Sensacion3D.muerte(self)                                 # gamefeel lote 2
 	if snd_muere != "" and Sfx3D.CATALOGO.has(snd_muere):

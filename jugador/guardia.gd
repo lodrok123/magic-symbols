@@ -77,7 +77,7 @@ static var SONIDO_INFUSION_FIN: String = "infusion_fin"   ## P05 A: la infusión
 const ESENCIAS := ["esencia_resina", "esencia_baba", "esencia_humo", "esencia_rocio"]
 const INFUSIONES: Dictionary = {
 	"esencia_resina": {"efecto": "ardiente", "color": Color("#FF792D")},
-	"esencia_baba": {"efecto": "pegajosa", "color": Color("#95E64A")},
+	"esencia_baba": {"efecto": "tierra", "color": Color("#EBAD59")},
 	"esencia_humo": {"efecto": "velada", "color": Color("#C299FF")},
 	"esencia_rocio": {"efecto": "humeda", "color": Color("#45F8E3")},
 	"bomba_resina": {"efecto": "ardiente", "color": Color(1.0, 0.55, 0.22)},
@@ -299,6 +299,8 @@ func infundir(id: String = "") -> bool:
 		_no_puedes("Eso no se puede poner en la guardia")
 		return false
 	var indice := Engarces.EFECTOS.find(INFUSIONES[obj]["efecto"])
+	if indice<0 and INFUSIONES[obj]["efecto"]=="pegajosa":
+		indice = 1
 	if indice>=0 and not Estado.i().engarzada(indice):
 		_no_puedes("Falta la "+Objetos.nombre(Estado.GEMAS[indice]).to_lower()+" legendaria")
 		return false
@@ -728,7 +730,7 @@ func _recibir(cantidad: float, desde: Vector3, es_proyectil: bool, quien: String
 			_efecto_infusion(desde, es_proyectil)
 		PlayLog.event("guardia_perfecta", {"dano": snappedf(cantidad, 0.1), "quien": nombre, "t": snappedf(t_arriba, 0.01), "aguante": snappedf(aguante, 0.1)})
 		return R_PERFECTA
-	aguante -= cantidad
+	aguante -= cantidad * (0.65 if infusion == "humeda" else 1.0)
 	paradas += 1
 	if es_proyectil:
 		PlayLog.event("guardia_para", {"dano": snappedf(cantidad, 0.1), "aguante": snappedf(maxf(aguante, 0.0), 0.1), "quien": nombre})
@@ -746,7 +748,8 @@ func _efecto_parada(desde: Vector3, contacto: Vector3) -> void:
 	Sensacion3D.golpe_bloqueado(j)                  # destello azulado, rótulo «Bloqueado» y un temblor mínimo (los de cualquier protección)
 	_sonido("escudo_golpe")
 	_chispa(_impacto_hoja(contacto if contacto != Vector3.ZERO else desde, false))
-	_empujar_jugadora(desde, EMPUJE_MULT)
+	if infusion != "tierra":
+		_empujar_jugadora(desde, EMPUJE_MULT)
 
 
 func _efecto_perfecta(desde: Vector3, es_proyectil: bool, contacto: Vector3) -> void:
@@ -1194,6 +1197,7 @@ func _dibujar_cortes() -> void:
 const FX_ROTURA := preload("res://jugador/rotura_elemental.gdshader")
 const EFECTOS_ROTURA := {
 	"ardiente": [84,2.4,"fuego_impacto",1.14,-3.0],
+	"tierra": [32,2.4,"tierra_impacto",0.9,-4.0],
 	"pegajosa": [34,3.2,"salpicadura",0.73,-5.5],
 	"velada": [18,2.7,"viento_impacto",0.84,-5.0],
 	"humeda": [60,4.2,"chapoteo",1.22,-2.0],
@@ -1220,7 +1224,7 @@ func _dispersar_infusion(c: Node3D, efecto: String) -> void:
 		var h := azar.randf_range(0.10,0.93)
 		var k := azar.randf()
 		var suelo := 0.0
-		if efecto in ["pegajosa","humeda"]:
+		if efecto in ["pegajosa","humeda","tierra"]:
 			var alcance := radios.x*sqrt(1.0-h*h)+0.56+1.64*k
 			var fin := origen*(Vector3(cos(a),0,sin(a))*alcance)
 			suelo = Terreno3D.y_pies(Terreno3D.celda_de(fin))-origen.origin.y
@@ -1256,10 +1260,15 @@ func _rotura_visual(c: Node3D, efecto: String) -> void:
 		return
 	Sfx.play(j,SONIDO_ROTA,0.0,-7.0)
 	var tipo: int = ELEMENTOS.get(efecto,0)
+	if tipo==5:
+		Sfx.play(j,"tierra_impacto",0.78,-5.0)
+		return
 	if tipo==0:
 		return
 	var duracion: float = VIDA_COLAPSO[tipo]
-	if tipo!=1:
+	if tipo==2:
+		Sfx.play(j,"burbuja_rota",0.78,-10.0)
+	elif tipo!=1:
 		Sfx.play(j,Engarces.SONIDOS[tipo-1],Engarces.TONOS[tipo-1],-10.0)
 	var lote := MultiMesh.new()
 	lote.transform_format = MultiMesh.TRANSFORM_3D
@@ -1300,6 +1309,8 @@ func _quitar_visual(ya: bool, rota: bool = false) -> void:
 		return
 	_hilo.queue_free()
 	var c := _cupula
+	_materia = null
+	_edad_materia = 2.0
 	_cupula = null
 	c.name = "AbanicoRetirada"
 	if ya or not c.is_inside_tree():
@@ -1339,8 +1350,8 @@ func _quitar_visual(ya: bool, rota: bool = false) -> void:
 var _hilo: MeshInstance3D
 var _ancla: Vector3
 var _t_hilo := 0.0
-const TINTES := {"": Color(0.20,0.59,1.0), "ardiente": Color(1.,0.38,0.08), "pegajosa": Color(0.48,0.98,0.15), "velada": Color(0.69,0.50,0.98), "humeda": Color(0.05,0.98,0.89)}
-const ELEMENTOS := {"":0,"ardiente":1,"pegajosa":2,"velada":3,"humeda":4}
+const TINTES := {"": Color(0.20,0.59,1.0), "ardiente": Color(1.,0.38,0.08), "tierra": Color(0.94,0.65,0.29), "pegajosa": Color(0.48,0.98,0.15), "velada": Color(0.69,0.50,0.98), "humeda": Color(0.05,0.98,0.89)}
+const ELEMENTOS := {"":0,"ardiente":1,"pegajosa":2,"velada":3,"humeda":4,"tierra":5}
 
 func _crear_hilo() -> void:
 	_hilo = MeshInstance3D.new()
@@ -1419,9 +1430,15 @@ func _impacto_hoja(desde: Vector3, perfecta: bool) -> Vector3:
 	_marcar_impacto()
 	_t_hilo = 0.21
 	_apertura = 1.0
-	_hojas[i].set_shader_parameter("edad",0.0)
-	_hojas[i].set_shader_parameter("golpe",_ancla)
-	_hojas[i].set_shader_parameter("fuerza",1.9 if perfecta else 1.0)
+	_edad_materia = 0.0
+	if SONIDO_LESMA.has(infusion):
+		Sfx3D.play(j,"lesma_"+SONIDO_LESMA[infusion]+"_golpe",-3.0,1.08)
+	for panel in _hojas:
+		if panel != _hojas[i] and not SONIDO_LESMA.has(infusion):
+			continue
+		panel.set_shader_parameter("edad",0.0)
+		panel.set_shader_parameter("golpe",_ancla)
+		panel.set_shader_parameter("fuerza",1.9 if perfecta else 1.0)
 	_actualizar_visual(0.0)
 	return _cupula.transform * _ancla
 
@@ -1532,6 +1549,53 @@ func _cerrar_envio() -> void:
 		_rastro.hide()
 
 
+const MATERIA := preload("res://jugador/materia_brazal.gdshader")
+const SONIDO_LESMA := {"ardiente":"fuego","humeda":"agua","tierra":"tierra"}
+var _materia: MultiMeshInstance3D
+var _edad_materia := 2.0
+
+func _actualizar_materia(delta: float, edad_envio: float) -> void:
+	_edad_materia += delta
+	if not SONIDO_LESMA.has(infusion) or edad_envio < VUELO:
+		if is_instance_valid(_materia):
+			_materia.visible = false
+		return
+	if not is_instance_valid(_materia):
+		# Una llamada de dibujo para toda la materia de la cúpula.
+		var pieza := SphereMesh.new()
+		pieza.radius = 1.0
+		pieza.height = 2.0
+		pieza.radial_segments = 5
+		pieza.rings = 2
+		var lote := MultiMesh.new()
+		lote.transform_format = MultiMesh.TRANSFORM_3D
+		lote.use_custom_data = true
+		lote.mesh = pieza
+		lote.instance_count = 64
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 2701
+		for i in lote.instance_count:
+			lote.set_instance_transform(i,Transform3D.IDENTITY)
+			lote.set_instance_custom_data(i,Color(i*2.399963,-0.46+1.40*i/lote.instance_count,rng.randf(),rng.randf()))
+		_materia = MultiMeshInstance3D.new()
+		_materia.name = "MateriaBrazal"
+		_materia.multimesh = lote
+		_materia.extra_cull_margin = 2.0
+		_materia.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var material := ShaderMaterial.new()
+		material.shader = MATERIA
+		material.set_shader_parameter("rotura",0.0)
+		_materia.material_override = material
+		_cupula.add_child(_materia)
+	_materia.visible = true
+	var mat := _materia.material_override as ShaderMaterial
+	mat.set_shader_parameter("elemento",ELEMENTOS[infusion])
+	mat.set_shader_parameter("tiempo",_t_visual)
+	mat.set_shader_parameter("apertura",minf(_apertura,(edad_envio-VUELO)/0.48))
+	mat.set_shader_parameter("golpe",_ancla)
+	mat.set_shader_parameter("edad",_edad_materia)
+
+
 func _actualizar_visual(delta: float) -> void:
 	_destello = maxf(0.0, _destello - delta / maxf(T_DESTELLO, 0.01))
 	if not is_instance_valid(_cupula):
@@ -1554,6 +1618,7 @@ func _actualizar_visual(delta: float) -> void:
 		_material_red.set_shader_parameter("apertura",_apertura)
 		_material_red.set_shader_parameter("desgaste",clampf((0.55-fraccion())/0.55,0.0,1.0))
 	var edad_envio := _t_visual-_envio-Engarces.VIAJE
+	_actualizar_materia(delta,edad_envio)
 	_dibujar_envio(edad_envio,tono)
 	for i in _hojas.size():
 		var m := _hojas[i]

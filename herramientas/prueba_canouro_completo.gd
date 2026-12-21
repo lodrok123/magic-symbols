@@ -29,9 +29,18 @@ func _escenario() -> void:
 	c = g.jefe
 	j = jugador as Jugador3D
 	j.vida = 100
+	var sk := c.pj._esqueleto()
+	var jaw := sk.find_bone("Jaw")
+	var roer := 0.0
+	var gesto := 0.0
 	for i in 700:
 		if not g.guarida.entrada: break
 		await avanzar(1)
+		if jaw>=0:
+			var apertura := rad_to_deg(sk.get_bone_rest(jaw).basis.get_rotation_quaternion().angle_to(sk.get_bone_pose_rotation(jaw)))
+			if g.actuacion.actual==30: roer=maxf(roer,apertura)
+			if g.actuacion.actual==32: gesto=maxf(gesto,apertura)
+	_ok("Mandíbula y dentición",jaw>=0 and roer>10 and gesto>20 and c.pj.find_child("Denticion",true,false)!=null,str([jaw,roer,gesto]))
 	_ok("El Canouro termina su presentación",not g.guarida.entrada and g.despierto and not c.quieto,str(g.actuacion.usados))
 	_ok("Los cuatro gestos de la guarida", [30,31,32,33].all(func(n):return g.actuacion.usados.has(n)))
 	_ok("La cámara A vuelve a la jugadora",root.get_camera_3d()==maqueta.get("_camara") and not j.bloqueado)
@@ -100,11 +109,26 @@ func _escenario() -> void:
 	_ok("El fuego real hiere al caer sin saltarse la fase",fuego and c.health < vida_antes and c.health > 56.0 and c._cv2.expuesto(),str(c.health))
 	if salida.is_empty():
 		await _orilla()
+		_ok("Sin reinicios continuos de herida",g.actuacion.usados.get(8,0)<=5,str(g.actuacion.usados.get(8,0)))
 	if g.fase == 2:
 		c.receive_damage(999)
 	await avanzar_s(0.2)
 	_ok("Umbral 35",g.fase==3 and c.health==56,str([g.fase,c.health]))
-	_ok("Destruye 11 y suelta cuatro motas",await esperar(P.DISTANCIA,15) and g.rotas.size()==11 and g.sueltos.size()==4,str(g.cuenta))
+	_ok("El rugido anticipa la rotura",g.paso==P.FURIA and g.actuacion.actual==12 and not maqueta.get("encuadre_salto").is_empty())
+	var en_plano:=true
+	var muestras:=0
+	var limite_rotura:=reloj.t+17.
+	while reloj.t<limite_rotura and g.paso!=P.DISTANCIA:
+		if g.paso in [P.BARRIDO,P.ROTURA]:
+			muestras+=1
+			var cam:=root.get_camera_3d()
+			var p:=c.global_position+Vector3.UP
+			if cam!=null and DisplayServer.get_name()!="headless":
+				en_plano=en_plano and not cam.is_position_behind(p) and root.get_visible_rect().has_point(cam.unproject_position(p))
+			en_plano=en_plano and maqueta.get("encuadre_salto").size()>4
+		await avanzar(1)
+	_ok("Canouro en cuadro durante la rotura",en_plano and muestras>30,str(muestras))
+	_ok("Destruye 11 y suelta cuatro motas",g.paso==P.DISTANCIA and g.rotas.size()==11 and g.sueltos.size()==4,str(g.cuenta))
 	if g.sueltos.size()!=4:
 		return
 	_ok("Los once restos no se reencienden",g.rotas.keys().all(func(b):return not b.tiene_papel("fuente_fuego")))
@@ -124,37 +148,63 @@ func _escenario() -> void:
 	_ok("Muro real detiene la carga",salio and choca,str(g.cuenta))
 	if choca:
 		_ok("Impacto único sin guía ni daño a la jugadora",not g.trazado.guia.visible and g.cuenta.get("impacto_muro",0)==1 and (g._hasta-g._desde).dot(rumbo_inicial)<0.0 and j.vida==vida_inicio)
-		_ok("Aún protegido durante la caída",not c._cv2.expuesto())
+		_ok("Aún protegido durante la frenada",not c._cv2.expuesto())
 		await avanzar_s(0.17)
 		_ok("El pecho cede antes del retroceso",g.actuacion.actual==25 and g.actuacion.current_animation_position>0.12)
 		await avanzar_s(0.31)
-		_ok("El muro lo lanza hacia atrás antes de tocar tierra",g.actuacion.actual==25 and g.actuacion.current_animation_position>0.36 and (c.position-g._desde).dot(rumbo_inicial)<-0.8)
+		_ok("El muro lo lanza hacia atrás hasta el primer apoyo",g.actuacion.actual==25 and g.actuacion.current_animation_position>0.36 and (c.position-g._desde).dot(rumbo_inicial)<-0.8)
 		# Muestrear al contacto, sin acumular redondeos de varios avances.
 		for fotograma in 45:
 			if g.paso!=P.DERRAPE or g._toco_suelo:
 				break
 			await avanzar(1)
-		_ok("El hombro baja antes de la grupa",g.actuacion.actual==25 and g.actuacion.current_animation_position<0.95,str([g.t,g.actuacion.current_animation_position]))
+		_ok("Frena con las patas delanteras",g.actuacion.actual==25 and g.actuacion.current_animation_position<0.95,str([g.t,g.actuacion.current_animation_position]))
+		var altura_min := 1.0
+		var lateral := sk.global_basis.x.normalized()
+		var inicio_pasos := c.global_position
+		var derecha := sk.find_bone("FrontLowerLeg.R")
+		var izquierda := sk.find_bone("FrontLowerLeg.L")
+		var pie_d := Vector3.ZERO
+		var deriva_d := 0.0
+		for fotograma in 50:
+			if g.paso!=P.DERRAPE: break
+			var cruz := sk.get_bone_global_pose(sk.find_bone("Torso3")).origin
+			var patas := maxf(sk.get_bone_global_pose(sk.find_bone("FrontLowerLeg.L")).origin.y,sk.get_bone_global_pose(sk.find_bone("FrontLowerLeg.R")).origin.y)
+			altura_min=minf(altura_min,cruz.y-patas)
+			var frame := g.actuacion.current_animation_position*30.
+			if frame>=20. and frame<=26.:
+				var p := sk.to_global(sk.get_bone_global_pose(derecha).origin)
+				if pie_d==Vector3.ZERO: pie_d=p
+				deriva_d=maxf(deriva_d,p.distance_to(pie_d))
+			await avanzar(1)
+		_ok("El pecho queda por encima de ambas patas durante el apoyo",altura_min>0.04 and altura_min<1.,str(altura_min))
 		await esperar(P.ATURDIDO,1.0)
-		_ok("Apoya el hombro una vez y queda en la arena",g.cuenta.get("hombro",0)==1 and g._dentro(c.position))
-		_ok("3,5 s desde la caída, quemadura",c.health<56 and c._cv2._t_niebla>3.38,str([c.health,c._cv2._t_niebla]))
-		await avanzar_s(0.4)
+		_ok("Marca el primer apoyo una vez y queda en la arena",g.cuenta.get("apoyo_delantero",0)==1 and g._dentro(c.position))
+		_ok("3,5 s desde la frenada, quemadura",c.health<56 and c._cv2._t_niebla>3.38,str([c.health,c._cv2._t_niebla]))
+		var avance := (c.global_position-inicio_pasos).dot(lateral)
+		_ok("El primer paso continúa la frenada",avance>.19 and g.cuenta.get("paso_lateral",0)==1 and pie_d!=Vector3.ZERO,str([avance,deriva_d]))
+		var pie_i := sk.to_global(sk.get_bone_global_pose(izquierda).origin)
+		await avanzar_s(.43)
 		await foto("quemado")
-		_ok("Cae de costado y arde mientras es vulnerable",g.actuacion.actual==26 and g.trazado.llamas[0].visible and c._cv2.expuesto())
+		_ok("Jadea de pie y arde mientras es vulnerable",g.actuacion.actual==26 and g.trazado.llamas[0].visible and c._cv2.expuesto())
+		await avanzar_s(.75)
+		var deriva_i := pie_i.distance_to(sk.to_global(sk.get_bone_global_pose(izquierda).origin))
+		var viaje := inicio_pasos.distance_to(c.global_position)
+		_ok("Dos pasos con apoyos fijos",g.cuenta.get("paso_lateral",0)==2 and deriva_i<.045 and deriva_d<.045 and viaje>.42,str([deriva_i,deriva_d,viaje]))
 	if c.muerto:
 		_ok("El muro no lo mata de un golpe",false)
 		return
-	await avanzar_s(1.71)
+	await avanzar_s(.93)
 	var intento := g.actuacion.current_animation_position
 	await avanzar_s(0.31)
-	_ok("Cede el primer apoyo sin perder la vulnerabilidad",g.actuacion.actual==27 and intento<0.8 and g.actuacion.current_animation_position>intento+0.13 and c._cv2.expuesto())
+	_ok("Se recompone sin perder la vulnerabilidad",g.actuacion.actual==27 and intento<0.8 and g.actuacion.current_animation_position>intento+0.13 and c._cv2.expuesto())
 	_ok("Recupera el velo antes de tambalearse",await esperar(P.TAMBALEO,2.0) and not c._cv2.expuesto())
 	await avanzar_s(0.33)
-	_ok("Paso lateral sin aviso de carga",g.actuacion.actual==28 and not g.trazado.guia.visible)
+	_ok("Balanceo sin aviso de carga",g.actuacion.actual==28 and not g.trazado.guia.visible)
 	await esperar(P.DISTANCIA,7)
-	_ok("Se levanta sin llamas",g.actuacion.actual==10 and not g.trazado.llamas[0].visible)
+	_ok("Reanuda la marcha sin llamas",g.actuacion.actual==10 and not g.trazado.llamas[0].visible)
 	_ok("El muro se consume y no mata por pulsos",not c.muerto and c.health >= 43.9,str(c.health))
-	_ok("Choque, derribo, incorporación y tambaleo en Blender",[25,26,27,28].all(func(n):return g.actuacion.usados.has(n)))
+	_ok("Choque, jadeo, guardia y tambaleo en Blender",[25,26,27,28].all(func(n):return g.actuacion.usados.has(n)))
 	var s: Dictionary = g.sueltos[0]
 	if is_instance_valid(s.nodo):
 		s.nodo.recoger()
@@ -174,6 +224,10 @@ func _escenario() -> void:
 		c.receive_damage(999)
 		await avanzar_s(1.0)
 		_ok("Muerte sin segunda carga",g.terminada and g.paso==P.FINAL and not g._segunda)
+		await avanzar_s(2.15)
+		_ok("Derrota en cámara",is_instance_valid(g.actuacion) and g.actuacion.actual==29 and not maqueta.get("encuadre_salto").is_empty())
+		await avanzar_s(1.45)
+		_ok("La cámara vuelve tras la caída",g.cuenta.get("fin_derrota",0)==1 and maqueta.get("encuadre_salto").is_empty())
 	print("ANIMACIONES ",g.actuacion.usados if is_instance_valid(g.actuacion) else {})
 	print("EVENTOS ",g.cuenta)
 
@@ -208,7 +262,7 @@ func _variantes() -> void:
 	await esperar(P.DISTANCIA,7)
 	colocar_jugador(Guion.CENTRO)
 	await esperar(P.FRENA,8)
-	_ok("Carga y garra",g.cuenta.has("garra_final"),str(g.cuenta))
+	_ok("Carga y garra con aviso propio",g.cuenta.has("garra_final") and g._mensaje.contains("Zarpazo"),str(g.cuenta))
 	_ok("Reaparecen las motas",g.sueltos.all(func(s):return is_instance_valid(s.nodo)))
 	c.health = 16.0
 	await esperar(P.DISTANCIA,5)

@@ -1,0 +1,44 @@
+{
+  "lote": "revision_gm_cauces",
+  "descripcion": "Gondemunde · Los cauces",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtGmCauces",
+      "base": "prueba",
+      "kit": "pruebas",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 3,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "ruinas",
+        "luz": "ruinas",
+        "kit": "pruebas",
+        "runas": "fuego,agua,tierra,flecha,haz,muro,raido,suelo,rebote,buscar,retardo",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "camara_a": true,
+        "titulo_nivel": "Gondemunde · Los cauces"
+      },
+      "receta_de": "revision_gm_cauces",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://laboratorios/gm_cauces.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

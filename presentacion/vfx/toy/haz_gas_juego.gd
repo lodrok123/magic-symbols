@@ -45,6 +45,9 @@ var creados: int = 0
 var reusados: int = 0
 var rechazados: int = 0
 var _mundo: Node3D = null
+# La punta y la boquilla avanzan con el delta de la escena. El gas del
+# borde también, aunque la primera compilación tarde más que el disparo.
+var _ms_bosque := 0.0
 var _gases: Array = []                         ## [{g: HazGas, desde: Vector3, dir: Vector3, d_tope: float, fin_haz: int ms, fin_todo: int ms, est: PackedFloat32Array, firma: int, tope: Dictionary}]
 var _cam: Camera3D = null
 var _comp_previo: Compositor = null
@@ -100,23 +103,56 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 		return null
 	dir = dir.normalized()
 	var tope: Dictionary = tope_de(hz, desde, dir)
+	# En el bosque el límite del gas es el contacto medido, incluso en
+	# un hueco donde termina el trazo sin salpicadura de impacto.
+	if hz.has("bosque") and (tope.is_empty() or tope.punto.is_equal_approx(hz.bosque.punto)):
+		var p: Vector3 = hz.bosque.punto
+		tope = {"d": (p - desde).dot(dir), "punto": p, "normal": hz.bosque.normal, "bosque": hz.bosque.celdas.duplicate()}
+	elif tope.has("cuerpo_id"):
+		# La casilla del enemigo no es una pared. Cerrar a la distancia del contacto.
+		tope.bosque = {}
+	if tope.has("bosque"):
+		# La trayectoria ya ha resuelto la línea libre hasta la superficie.
+		var pasos := maxi(1, ceili(desde.distance_to(tope.punto) / 0.1))
+		for paso in range(pasos):
+			var celda := Terreno3D.celda_de(desde.lerp(tope.punto, float(paso) / pasos))
+			if Terreno3D.en_mapa(celda) and not Terreno3D.cubre_hielo(celda) and Terreno3D.altura_en(celda) == 0:
+				tope.bosque[celda] = true
 	var d_tope: float = float(tope.get("d", -1.0))
-	var ahora: int = Time.get_ticks_msec()
+	var simulado := hz.has("omitidos") or tope.has("bosque") or (hz.get("choques", []) as Array).any(func(c: Dictionary) -> bool: return c.has("cuerpo_id"))
+	var ahora: int = int(_ms_bosque) if simulado else Time.get_ticks_msec()
 	var cas: float = Terreno3D.casilla
 	var k: float = HazGas.escala_de(h) if h != null else HazGas.ESCALA_MAX
 	for e in _gases:
 		var g0: HazGas = e["g"]
 		if not is_instance_valid(g0) or String(e.get("elemento", "fuego")) != elemento:
 			continue
+		if simulado != e.simulado or tope.get("cuerpo_id", 0) != e.tope.get("cuerpo_id", 0):
+			continue
+		if (tope.has("bosque") or e.tope.has("bosque")) and (not tope.has("bosque") or not e.tope.has("bosque") or tope.punto.distance_to(e.tope.punto) > 0.1):
+			continue
 		if (e["desde"] as Vector3).distance_to(desde) < REUSO_DIST_CAS * cas and rad_to_deg((e["dir"] as Vector3).angle_to(dir)) < REUSO_ANG_DEG \
 				and absf(float(e["d_tope"]) - d_tope) < REUSO_TOPE_CAS * cas and absf(float(e.get("k", 1.0)) - k) < 0.01:      # 12/11: y del mismo tamaño (HazGas.escala_de)
 			e["fin_haz"] = ahora + int(maxf(vida, 0.3) * 1000.0)
 			e["fin_todo"] = int(e["fin_haz"]) + int(APAGADO_S * 1000.0)
+			e["omitidos"] = hz.get("omitidos", {})
 			e["extra"] = hz.get("cuerpos_solidos", [])
 			g0.chorro(true)
 			_rayo_al_lanzar(g0, e, hz, vida)
 			reusados += 1
 			return g0
+	# Dar prioridad al impacto nuevo frente a una estela que lleva
+	# medio segundo apagada. Nunca cortar otro chorro activo.
+	if _gases.size() >= MAX_INSTANCIAS and tope.has("cuerpo_id") and elemento == "agua":
+		for i in range(_gases.size()):
+			var viejo: Dictionary = _gases[i]
+			var reloj := int(_ms_bosque) if viejo.simulado else Time.get_ticks_msec()
+			if reloj - int(viejo.fin_haz) >= 500:
+				if is_instance_valid(viejo.g):
+					viejo.g.queue_free()
+				_gases.remove_at(i)
+				_n_efectos = -1  # cambia la identidad del efecto aunque el total sea el mismo
+				break
 	if _gases.size() >= MAX_INSTANCIAS:
 		rechazados += 1
 		return null
@@ -132,10 +168,20 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 		rechazados += 1
 		return null
 	g.colocar(desde, dir, suelo)
-	var e2: Dictionary = {"g": g, "desde": desde, "dir": dir, "d_tope": d_tope, "fin_haz": ahora + int(maxf(vida, 0.3) * 1000.0), "tope": tope, "suelo": suelo,
+	if tope.has("bosque") and tope.normal != Vector3.ZERO and (elemento == "fuego" or (tope.has("cuerpo_id") and d_tope >= 0.25)):
+		# La simulación apunta algo más allá de la cara para que el chorro
+		# se abra. Conservar ese fondo, ajustando la altura y el lateral.
+		var local := g.to_local(tope.punto)
+		var boquilla: Vector3 = g.params.nozzle
+		var objetivo: Vector3 = g.params.target
+		var escala := (objetivo.x - boquilla.x) / minf(-0.01, local.x - boquilla.x)
+		g._target_base = boquilla.lerp(local, escala)
+		g.params.target = g._target_base
+	var e2: Dictionary = {"simulado": simulado, "g": g, "desde": desde, "dir": dir, "d_tope": d_tope, "fin_haz": ahora + int(maxf(vida, 0.3) * 1000.0), "tope": tope, "suelo": suelo,
 		"elemento": elemento, "k": k}
 	e2["fin_todo"] = int(e2["fin_haz"]) + int(APAGADO_S * 1000.0)
 	e2["est"] = primitivas_estaticas(g, tope, dir, suelo, desde.y + AGUA_TOPE_SOBRE_MANO_CAS * cas if elemento == "agua" else -INF)
+	e2["omitidos"] = hz.get("omitidos", {})
 	e2["firma"] = -1
 	e2["extra"] = hz.get("cuerpos_solidos", [])              # 28/11: cuerpos que solo son obstáculo de este haz (la jugadora, en el chorro de la Coca)
 	_gases.append(e2)
@@ -156,13 +202,20 @@ func _rayo_al_lanzar(g: HazGas, e: Dictionary, hz: Dictionary, vida: float) -> v
 	var nodos: Array = []
 	for ch in (hz.get("choques", []) as Array):
 		var tipo: String = String((ch as Dictionary).get("tipo", ""))
-		if tipo == "muro" or nodos.size() >= 2:
+		if nodos.size() >= 2:
+			break
+		if ch.has("cuerpo_id"):
+			var cuerpo := instance_from_id(ch.cuerpo_id) as Node3D
+			if is_instance_valid(cuerpo) and cuerpo.is_inside_tree() and not nodos.has(cuerpo):
+				nodos.append(cuerpo)
+			continue
+		if tipo == "muro" or (tipo == "objeto" and hz.has("bosque")):
 			continue
 		var p: Vector3 = (ch as Dictionary)["punto"]
 		var mejor: Node3D = null
 		var d_mejor: float = Terreno3D.casilla * 1.2
 		for n in get_tree().get_nodes_in_group("combate3d"):
-			if n is Node3D and (n as Node3D).is_inside_tree() and not nodos.has(n):
+			if n is Node3D and (n as Node3D).is_inside_tree() and not nodos.has(n) and not hz.get("omitidos", {}).has(n.get_instance_id()):
 				var dd: float = Vector2((n as Node3D).global_position.x - p.x, (n as Node3D).global_position.z - p.z).length()
 				if dd < d_mejor:
 					d_mejor = dd
@@ -187,6 +240,10 @@ func _cuerpos_rayo(e: Dictionary) -> void:
 		if col is CollisionShape3D and is_instance_valid(col) and (col as CollisionShape3D).shape is CapsuleShape3D:
 			radio = ((col as CollisionShape3D).shape as CapsuleShape3D).radius * (col as Node3D).global_basis.get_scale().x
 			centro = (col as Node3D).global_position
+		if n is Combate3D:
+			var pose := HechizoVivo.postura_loberno(n)
+			if not pose.is_empty():
+				centro = pose[1]
 		var cd: Vector3 = inv * centro
 		var lo: Vector3 = g.mundo_lo
 		var hi: Vector3 = g.mundo_lo + g.mundo_tam
@@ -201,7 +258,10 @@ static func tope_de(hz: Dictionary, desde: Vector3, dir: Vector3) -> Dictionary:
 	for ch in (hz.get("choques", []) as Array):
 		if String((ch as Dictionary).get("tipo", "")) == "muro":
 			var p: Vector3 = (ch as Dictionary)["punto"]
-			return {"d": Vector3(p.x - desde.x, 0.0, p.z - desde.z).dot(dir), "punto": p, "normal": (ch as Dictionary)["normal"]}
+			var tope := {"d": Vector3(p.x - desde.x, 0.0, p.z - desde.z).dot(dir), "punto": p, "normal": (ch as Dictionary)["normal"]}
+			if ch.has("cuerpo_id"):
+				tope.cuerpo_id = ch.cuerpo_id
+			return tope
 	return {}
 
 
@@ -213,7 +273,10 @@ static func cfg_de(h: Hechizo, hz: Dictionary, suelo: float, tope: Dictionary) -
 	var alcance: float = maxf(float(d["x"]) * 2.0, float(hz.get("largo", 0.0)))
 	var c: Dictionary = {"largo": maxf(alcance, 0.5), "ancho": float(d["z"]), "alto": maxf(desde.y - suelo, 0.2), "juego": true, "tam": cas * 0.5,
 		"escala": float(d.get("escala", 1.0))}      # 12/11: tamaño del haz (HazGas.escala_de); el ancho ya llega × k
-	if tope.is_empty():
+	if tope.is_empty() or (tope.has("bosque") and tope.normal == Vector3.ZERO):
+		if not tope.is_empty():
+			alcance = maxf(0.5, float(tope.d))
+			c["largo"] = alcance
 		c["obstaculo"] = "nada"
 		c["dist"] = alcance
 	else:
@@ -253,6 +316,8 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 	for cz in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			var c: Vector2i = Vector2i(cx, cz)
+			if tope.has("bosque") and tope.bosque.has(c):
+				continue
 			var y1: float
 			if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Terreno3D.cubre_hielo(c):
 				y1 = suelo + alto_b
@@ -268,7 +333,13 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 	if not tope.is_empty():
 		var p: Vector3 = tope["punto"]
 		var cel: Vector2i = Terreno3D.celda_de(p + dir * cas * 0.3)
-		if Terreno3D.en_mapa(cel) and not Terreno3D.celda_solida(cel, 0):
+		if tope.has("bosque"):
+			# Una lámina fina dejaba al solver volver a encender el chorro detrás
+			# del tronco. Cerrar el dominio desde la cara tocada hasta su fondo.
+			if tope.normal != Vector3.ZERO:
+				var fondo := g.mundo_tam.length() * g.metros_por_unidad
+				_caja(r, inv, p + dir * fondo * 0.5, Vector3(fondo * 0.5, fondo, fondo), dir, dir.cross(Vector3.UP))
+		elif Terreno3D.en_mapa(cel) and not Terreno3D.celda_solida(cel, 0):
 			# el haz se paró contra algo que no es una casilla (una barrera ᛜ): una pared fina en el punto del choque
 			var perp: Vector3 = dir.cross(Vector3.UP).normalized()
 			_caja(r, inv, Vector3(p.x, suelo + 0.6 * cas * 0.5, p.z) + dir * cas * 0.1, Vector3(cas * 0.1, 0.6 * cas * 0.5 + cas * 0.5, cas * 0.6), dir, perp)
@@ -277,7 +348,7 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 
 ## Lo que se mueve: enemigos (cápsulas) y bloques empujables (cajas) dentro del dominio.
 ## `extra` (28/11, el chorro de la Coca): cuerpos que solo cuentan para ESTE haz (la jugadora, cuando el haz es de un enemigo: en sus propios haces no puede ser un obstáculo, nacen en su mano).
-static func primitivas_dinamicas(g: HazGas, mundo: Node, extra: Array = []) -> PackedFloat32Array:
+static func primitivas_dinamicas(g: HazGas, mundo: Node, extra: Array = [], contacto: Dictionary = {}, omitidos: Dictionary = {}) -> PackedFloat32Array:
 	var r: PackedFloat32Array = PackedFloat32Array()
 	if mundo == null or not mundo.is_inside_tree():
 		return r
@@ -299,6 +370,8 @@ static func primitivas_dinamicas(g: HazGas, mundo: Node, extra: Array = []) -> P
 		var bc: Vector3 = inv * (centro_c + Vector3(0, media_c, 0))
 		r.append_array([ac.x, ac.y, ac.z, 1.0, bc.x, bc.y, bc.z, radio_c / g.metros_por_unidad, 0, 0, 0, 0])
 	for n in mundo.get_tree().get_nodes_in_group("combate3d"):
+		if omitidos.has(n.get_instance_id()):
+			continue
 		if not (n is Node3D) or not (n as Node3D).is_inside_tree():
 			continue
 		var radio: float = Combate3D.RADIO_CUERPO_ENEMIGO
@@ -310,15 +383,28 @@ static func primitivas_dinamicas(g: HazGas, mundo: Node, extra: Array = []) -> P
 			radio = cs.radius * (col as Node3D).global_basis.get_scale().x
 			alto = cs.height * (col as Node3D).global_basis.get_scale().y
 			centro = (col as Node3D).global_position
+		if n is Combate3D and is_instance_valid(n.pj) and n.pj.id == "elemental_bosque" and contacto.has("bosque"):
+			radio = minf(radio, n.altura * HechizoVivo.RADIO_TRONCO_HAZ)
 		var cd: Vector3 = inv * centro
 		if cd.x < lo.x or cd.x > hi.x or cd.z < lo.z or cd.z > hi.z:
 			continue
+		if n is Combate3D:
+			var pose := HechizoVivo.postura_loberno(n)
+			if not pose.is_empty():
+				var lomo: Vector3 = inv * pose[0]
+				var cabeza: Vector3 = inv * pose[2]
+				r.append_array([lomo.x, lomo.y, lomo.z, 1.0, cabeza.x, cabeza.y, cabeza.z, n.altura * 0.24 / g.metros_por_unidad, 0, 0, 0, 0])
+				continue
 		var media: float = maxf(alto * 0.5 - radio, 0.0)
 		var a: Vector3 = inv * (centro - Vector3(0, media, 0))
 		var b: Vector3 = inv * (centro + Vector3(0, media, 0))
 		r.append_array([a.x, a.y, a.z, 1.0, b.x, b.y, b.z, radio / g.metros_por_unidad, 0, 0, 0, 0])
 	for n in mundo.get_tree().get_nodes_in_group("empujable"):
 		if not (n is Node3D):
+			continue
+		# La cara medida ya detiene el chorro. La caja de empuje es más
+		# ancha y cortaría la llama antes de llegar al punto de las chispas.
+		if contacto.has("bosque") and contacto.normal != Vector3.ZERO and contacto.bosque.has(n.get("celda")):
 			continue
 		var caja: CollisionShape3D = null
 		for k in (n as Node).find_children("*", "CollisionShape3D", true, false):
@@ -350,7 +436,7 @@ static func _caja(r: PackedFloat32Array, inv: Transform3D, cen: Vector3, semi: V
 
 func _actualizar_dinamicas(e: Dictionary, forzar: bool) -> void:
 	var g: HazGas = e["g"]
-	var din: PackedFloat32Array = primitivas_dinamicas(g, _mundo, e.get("extra", []) as Array)
+	var din: PackedFloat32Array = primitivas_dinamicas(g, _mundo, e.get("extra", []) as Array, e.tope, e.omitidos)
 	var firma: int = 0
 	for i in din.size():
 		firma = (firma * 31 + int(round(din[i] * 20.0))) & 0x7FFFFFFF
@@ -363,18 +449,55 @@ func _actualizar_dinamicas(e: Dictionary, forzar: bool) -> void:
 	g.rehacer_solido()
 
 
-func _process(_delta: float) -> void:
-	var ahora: int = Time.get_ticks_msec()
+# Solo el dibujo del agua acompaña el retroceso. Nunca volver a golpear,
+# perseguir fuera de la franja o pasar una pieza del escenario.
+func _seguir_agua(e: Dictionary) -> void:
+	var ob := instance_from_id(e.tope.cuerpo_id) as Combate3D
+	if not is_instance_valid(ob) or ob.muerto or not ob.is_inside_tree():
+		return
+	var g: HazGas = e.g
+	var desde: Vector3 = e.desde
+	var dir: Vector3 = e.dir
+	var ch := {}
+	HechizoVivo._ajustar_contacto_haz(ch, ob, desde, dir)
+	if not ch.has("punto"):
+		return
+	var p: Vector3 = ch.punto
+	var d := (p - desde).dot(dir)
+	if d < 0.25 or d > minf(e.d_tope + 1.35, g.haz_cfg.largo) or absf((p - desde).dot(dir.cross(Vector3.UP))) > 0.45:
+		return
+	if p.distance_squared_to(e.tope.punto) < 0.0025:
+		return
+	var c := Terreno3D.celda_de(p)
+	if not Terreno3D.en_mapa(c) or Terreno3D.celda_solida(c, 0):
+		return
+	var local := g.to_local(p)
+	var boquilla: Vector3 = g.params.nozzle
+	var fondo: float = float(g.haz_der.target.x) + float(g.haz_der.d_u)
+	var escala := (local.x + fondo - boquilla.x) / minf(-0.01, local.x - boquilla.x)
+	g._target_base = boquilla.lerp(local, escala)
+	g.params.target = g._target_base
+	e.tope.punto = p
+	e.est = primitivas_estaticas(g, e.tope, dir, e.suelo, desde.y + AGUA_TOPE_SOBRE_MANO_CAS * Terreno3D.casilla)
+	e.firma = -1
+
+
+func _process(delta: float) -> void:
+	_ms_bosque += delta * 1000.0
+	var reloj_real: int = Time.get_ticks_msec()
 	var quedan: Array = []
 	for e in _gases:
 		var g: HazGas = e["g"]
 		if not is_instance_valid(g):
 			continue
+		var ahora: int = int(_ms_bosque) if e.simulado else reloj_real
 		if ahora >= int(e["fin_todo"]):
 			g.queue_free()
 			continue
 		if ahora >= int(e["fin_haz"]) and float(g.params["beamOn"]) > 0.5:
 			g.chorro(false)
+		if ahora < int(e.fin_haz) and e.elemento == "agua" and e.tope.has("cuerpo_id"):
+			_seguir_agua(e)
 		_actualizar_dinamicas(e, false)
 		if e.has("cuerpos"):
 			_cuerpos_rayo(e)

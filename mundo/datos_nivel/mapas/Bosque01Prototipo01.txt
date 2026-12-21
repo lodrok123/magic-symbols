@@ -40,15 +40,15 @@
 #############..........#################
 #############..........#################
 #############..........#################
-#############.....W....#################
-#############..........#################
-##################g#####################
-##################.#####################
-##################.#####################
-##################.#####################
-##################.#####################
-##################g#####################
-#################...####################
+#############.....W....####.........####
+#############..........####~~~~~~~~~####
+##################g########~~~~~~~~~####
+##################.########.........####
+##################.########....##...####
+##################.########....##...####
+##################.########.........####
+##################g########.........####
+#################...###########.########
 #################zzz########.......#####
 #################...########.T...T.#####
 ###############.......######.......#####
@@ -226,3 +226,13 @@
 ; zona 2,11..13,20 bosque mezcla=0.5 nombre=pz_b1_antorcha_oculta rotulo=La_antorcha_escondida_tras_la_ruina
 ; zona 5,2..13,9 bosque mezcla=0.5 nombre=pz_b1_doble_rebote rotulo=La_antorcha_de_los_dos_rebotes
 ; zona 30,4..37,9 bosque mezcla=0.5 nombre=claro_14 rotulo=El_paso_al_segundo_bosque
+
+; camara 27,42..35,49
+; zona 27,42..35,49 bosque mezcla=0.5 nombre=pz_ds_puente_torcido rotulo=El_puente_torcido
+; pieza torcido_puente puente 31 44 celdas=31,44+31,43 estilo=levadizo cuerda_a=torcido_ca cuerda_b=torcido_cb tendido_si=flag.bosque01prototipo01.torcido.puente
+; pieza torcido_ca cuerda 30 45
+; pieza torcido_cb cuerda 33 45
+; puzle torcido_cae_a cuando=torcido_ca.rota si=torcido_cb.rota hace=torcido_puente.tender
+; puzle torcido_cae_b cuando=torcido_cb.rota si=torcido_ca.rota hace=torcido_puente.tender
+; puzle torcido_marca cuando=torcido_puente.tendido hace=flag.poner(bosque01prototipo01.torcido.puente)
+; pieza torcido_cofre cofre 31 42 abierto=bosque01prototipo01.torcido.cofre da=oro:40

@@ -621,7 +621,7 @@ func _flecha_veneno_llega(flecha: Node3D, destino: Vector3) -> void:
 	var dx: float = jugador.position.x - destino.x
 	var dz: float = jugador.position.z - destino.z
 	if Vector2(dx, dz).length() <= RADIO_IMPACTO_FLECHA and absf(jugador.position.y + 0.8 - destino.y) < Terreno3D.ALTO_NIVEL:
-		jugador.recibir_dano(DANO_FLECHA_VENENO, position)
+		golpe_sumicio(jugador, DANO_FLECHA_VENENO, position, "veneno")
 		jugador.envenenar_pila()
 
 

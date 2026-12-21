@@ -25,6 +25,7 @@ var dice: String = ""
 var si_flag: String = ""
 var luego: String = ""
 var mira: String = "s"
+var en_cofre := false                     ## El cofre ya bloquea la casilla de la nota.
 var flag: String = ""
 var nido: bool = false
 var veces: int = 0                          ## veces que se ha hablado o leído (las pruebas)
@@ -54,7 +55,8 @@ func _ready() -> void:
 		_poner_persona()
 	else:
 		_poner_nota()
-	Terreno3D.bloquear_celda(celda)
+	if not en_cofre:
+		Terreno3D.bloquear_celda(celda)
 	_rotulo = Label3D.new()
 	_rotulo.text = "E · hablar" if tipo == "pnj" else "E · leer"
 	_rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED

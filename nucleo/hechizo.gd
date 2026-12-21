@@ -99,9 +99,8 @@ static var HAZ_AGUA_U3_S: float = 4.0
 const HAZ_ALCANCE_MAX: float = 4.0            ## casillas (≤ LIM_DISTANCIA): dos ᛁ = «haz de 4 casillas»
 ## 10/12/2026 · HAZ SOSTENIDO: si vuelves a pulsar y MANTIENES la tecla de su página mientras se ve, el haz sigue saliendo (a costa de tinta por segundo y de quedarte quieta).
 ## Solo en el lanzamiento rápido (el mismo ámbito que la sobrecarga). Las reglas de `Lanzador3D._avanzar_haz_sostenido`; aquí los números (static var: las pruebas y el laboratorio los afinan).
-## 18/12/2026 (decisión de Pablo, DIARIO): sostener YA NO ALARGA el haz (antes crecía 4 casillas/s hasta 10): lo mantiene con el largo de sus ᛁ y CALIENTA lo que toca. Cada paso
-## del sostén (`HAZ_SOSTENIDO_PASO_S`) llama a `calentar(segundos, elemento)` en cada cosa que el haz ya tocó y lo tenga (`Lanzador3D._calentar_tocados`): las piezas de calor
-## (sello de cera, hielo grueso…) acumulan ahí. Lo de antes vuelve con CRECE = 4 y MAX = 10.
+## Sostener conserva el alcance inicial. Cada trazado renueva los receptores de calor.
+## calentar(segundos, elemento) recibe solo tiempo pagado en contacto, escalado por los glifos de línea.
 static var HAZ_SOSTENIDO_CRECE: float = 0.0         ## casillas/s que se alarga el haz mientras se sostiene (0 = no se alarga)
 static var HAZ_SOSTENIDO_MAX: float = 4.0           ## casillas: el largo pedido nunca pasa de aquí, vengan las ᛁ que vengan (las ᛁ solo fijan el largo de salida)
 static var HAZ_SOSTENIDO_TINTA_S: float = 0.5       ## fracción del coste de la página (sin sobrecarga) que se cobra por segundo sostenido

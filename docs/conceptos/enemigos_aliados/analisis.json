@@ -1,0 +1,55 @@
+{
+  "titulo": "El enemigo como parte del hechizo",
+  "juego": false,
+  "etiqueta_recomendacion": "Propuesta para prototipar",
+  "puzles": {
+    "peaje": {
+      "existe": "El Muro viajero empuja y las placas de presencia admiten goblins.",
+      "falta": "Ajustar la distancia de empuje y enclavar el rastrillo al coincidir las dos pisadas.",
+      "riesgo": "Si mueren los dos, quedan dos cajas a los lados. Evitar que el daño los elimine antes de pisar.",
+      "mejora": "Que la primera losa haga subir media reja y dibuje qué falta. Probar si alguien ensancha la pared por iniciativa propia.",
+      "coste": "bajo",
+      "recomendacion": "cambiar"
+    },
+    "arquero": {
+      "existe": "El arquero fija el tiro. Las flechas pueden prenderse en una llama y el contacto distingue flechas normales y ardientes.",
+      "falta": "Ajustar el tiempo de tensado, la altura del brasero y la separación para que el Muro no queme el cabo. El cabo debe arder por contacto y la red rasgarse si recibe una flecha.",
+      "riesgo": "La red rota deja el premio en el camino largo. Aunque caigan ambos arqueros, queda el tiro desde el saliente.",
+      "mejora": "Primero se ve una flecha normal clavada junto a la red. La primera flecha incendiada deja una estela legible.",
+      "coste": "medio",
+      "recomendacion": "aceptar"
+    },
+    "prensa": {
+      "existe": "El jabalí frena ante un muro anticipado y choca contra uno tardío. Suelo puede prender la barda en el laboratorio.",
+      "falta": "La placa debe reconocer al jabalí y acumular tiempo bajo peso. Comparar la duración del aturdimiento con el recorrido de la prensa.",
+      "riesgo": "Si pierde la barda o cae, devuelve el jabalí al corral al tirar de la cuerda de rearme. Conserva el progreso de la hoja.",
+      "mejora": "Que se lea una palabra más con cada pasada. Con un buen frenazo se revela todo el texto de una vez.",
+      "coste": "medio",
+      "recomendacion": "cambiar"
+    },
+    "limo": {
+      "existe": "El limo afín crece. Su salto gana un 30 % de alcance y su daño se duplica.",
+      "falta": "Transmitir la fuerza del aterrizaje a la tapa y medir el canal entre ambos alcances. El limo pequeño tiene paso por el lateral.",
+      "riesgo": "Si el grande falla y cae al agua, el sumidero devuelve otro. Impedir que el jugador necesite esperar un ciclo largo.",
+      "mejora": "Enseñar el círculo de caída corto antes de alimentarlo y dejar que se vea cómo crece después.",
+      "coste": "medio",
+      "recomendacion": "aceptar"
+    },
+    "molino": {
+      "existe": "El jabalí prolonga su embestida sobre suelo mojado hasta cuatro casillas extra.",
+      "falta": "Validar qué huella mojada deja cada página e introducir una cuña que responda al choque. Justificar la presencia del animal en la zona del molino.",
+      "riesgo": "Si una sola gota siempre basta, el Haz pierde sentido. Añadir marcas al suelo y rearmar al animal si falla.",
+      "mejora": "Dejar una marca de pezuñas donde acaba la carga en seco. Al mojar el suelo, esa misma marca permite comparar el recorrido.",
+      "coste": "medio",
+      "recomendacion": "cambiar"
+    },
+    "impacto": {
+      "existe": "Carga entre Flecha y Muro crea una segunda forma al impacto. También admite Haz como segunda forma.",
+      "falta": "Probar dos bocas que sobresalgan hacia el centro. Los trazos del plano indican dirección, no alcance. Ajustar el hueco y el Muro hijo a la huella real.",
+      "riesgo": "Si cae el guardia, queda la solución oblicua. Si el Muro viajero cabe por el hueco, aceptar el hallazgo y comparar su coste.",
+      "mejora": "Hacer visible la diferencia entre impactar en el guardia, la reja y el fondo. Probar un patrullero sin escudo antes de añadir defensas.",
+      "coste": "alto",
+      "recomendacion": "aceptar"
+    }
+  }
+}

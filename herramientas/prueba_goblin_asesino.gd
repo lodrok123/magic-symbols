@@ -8,7 +8,7 @@ const ID: String = "goblin_asesino"
 const ALTO_ESPERADO: float = 0.85         ## u de juego (el de ALTO_PJ en PruebaTest2: la familia goblin)
 const TOL_ALTO: float = 0.05              ## ±5 %
 ## Rol -> clip que debe resolver.
-const ROLES: Dictionary = {"idle": "idle", "walk": "walk", "run": "run", "attack": "PunaladaDoble", "ataque_cruzado": "AtaqueDoble", "hit": "hit", "death": "death", "drown": "drowning",
+const ROLES: Dictionary = {"idle": "idle", "walk": "walk", "run": "run", "attack": "PunaladaDoble", "ataque_cruzado": "AtaqueDoble", "hit": "kim_golpe", "death": "kim_morir", "drown": "drowning",
 	"empujado": "Empujado", "levantarse": "Levantarse", "guardia": "guardia", "paso_lado": "paso_lado"}
 const DURACION_ATAQUE: Vector2 = Vector2(0.8, 1.0)     ## s: lo pedido por Pablo
 const SEPARACION_CORTES_MIN: float = 0.1               ## fracción del clip entre el primer corte y el segundo
@@ -549,5 +549,6 @@ func _combate() -> void:
 			var t_esp: float = total * float(cortes[k])
 			_ok(absf(t_real - t_esp) <= 0.08, "golpe %d a los %.2f s (esperado %.2f s = %.2f del clip)" % [k + 1, t_real, t_esp, float(cortes[k])])
 	g.queue_free()
+	jug.free()
 	modelo.queue_free()
 	await process_frame

@@ -247,3 +247,85 @@ static func ceguera(dueno: Node3D, mi: MeshInstance3D, altura: float, salto_y: f
 	mat.set_shader_parameter("edad", edad)
 	mat.set_shader_parameter("fuerza", smoothstep(0.0,0.12,edad)*smoothstep(0.0,0.23,restante))
 	return mi
+
+
+enum Rastro { VENENO, PATINA, LAVADO, ASCUAS, CHOQUE }
+
+static func _retirar(mi: GeometryInstance3D) -> void:
+	if is_instance_valid(mi):
+		mi.hide()
+		mi.queue_free()
+
+
+static func _avanzar(mi: GeometryInstance3D, restante: float, delta: float) -> void:
+	var mat := mi.material_override as ShaderMaterial
+	var edad := float(mat.get_shader_parameter("edad")) + delta
+	mat.set_shader_parameter("edad", edad)
+	mat.set_shader_parameter("fuerza", smoothstep(0.0, 0.13, restante))
+
+
+static func atadura(c: Combate3D, mi: MultiMeshInstance3D, restante: float, delta: float) -> MultiMeshInstance3D:
+	if restante <= 0.0:
+		_retirar(mi)
+		return null
+	if not is_instance_valid(mi):
+		var tallo := CylinderMesh.new()
+		tallo.radial_segments = 7
+		tallo.rings = 16
+		tallo.height = 1.0
+		var m := MultiMesh.new()
+		m.transform_format = MultiMesh.TRANSFORM_3D
+		m.mesh = tallo
+		m.instance_count = 7
+		for i in m.instance_count:
+			m.set_instance_transform(i, Transform3D.IDENTITY)
+		mi = MultiMeshInstance3D.new()
+		mi.multimesh = m
+		mi.name = "Atadura"
+		mi.extra_cull_margin = 1.0
+		mi.scale = Vector3.ONE * clampf(c.altura, 0.8, 2.0)
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://presentacion/vfx/shaders/atadura.gdshader")
+		mat.set_shader_parameter("carbon", 0.0)
+		mat.set_shader_parameter("edad", 0.0)
+		mi.material_override = mat
+		c.add_child(mi)
+	_avanzar(mi, restante, delta)
+	return mi
+
+
+static func carbonizar(mi: MultiMeshInstance3D) -> void:
+	if not is_instance_valid(mi):
+		return
+	mi.top_level = true
+	var tw := mi.create_tween()
+	tw.tween_property(mi.material_override, "shader_parameter/carbon", 1.0, 0.32)
+	tw.tween_callback(mi.queue_free)
+
+
+static func rastro(c: Combate3D, mi: MeshInstance3D, tipo: Rastro, restante: float, delta: float, dir: Vector3 = Vector3.RIGHT) -> MeshInstance3D:
+	if restante <= 0.0:
+		_retirar(mi)
+		return null
+	if not is_instance_valid(mi):
+		mi = _lamina(c, "Rastro", Vector2.ONE * clampf(c.altura, 0.84, 1.75) * 2.2, preload("res://presentacion/vfx/shaders/rastro_estado.gdshader"))
+		var mat := mi.material_override as ShaderMaterial
+		mat.set_shader_parameter("tipo", tipo)
+		mat.set_shader_parameter("direccion", dir)
+	mi.position.y = c.altura * 0.53 if tipo == Rastro.VENENO else 0.06
+	_avanzar(mi, restante, delta)
+	return mi
+
+
+static func rafaga(c: Combate3D, tipo: Rastro, dir: Vector3 = Vector3.RIGHT) -> void:
+	if not c.is_inside_tree():
+		return
+	var mi := rastro(c, null, tipo, 1.0, 0.0, dir)
+	mi.top_level = true
+	var altura := clampf(c.altura, 0.8, 1.75)
+	mi.global_position = c.global_position + Vector3.UP * altura * (0.18 if tipo == Rastro.ASCUAS else 0.5)
+	if tipo == Rastro.CHOQUE:
+		mi.global_position += dir * altura * 0.37
+	var tw := mi.create_tween()
+	tw.tween_property(mi.material_override, "shader_parameter/edad", 1.0, 0.55)
+	tw.tween_callback(mi.queue_free)

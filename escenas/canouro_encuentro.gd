@@ -1,5 +1,14 @@
 extends "res://escenas/canouro_fase_1.gd"
 ## Encuentro completo. El mapa y el kit pertenecen a la prueba, no a la ruta de la demo.
+const Impactos = preload("res://presentacion/canouro_impactos.gd")
+const DURACION_CAIDA := 3.7
+var _fin_t := 0.
+var _panorama: Array = []
+var _reposo_rotura := 0.
+var _garra_final := false
+var _freno := Vector3.ZERO
+var _fin_freno := Vector3.ZERO
+var _paso_caza := 0.
 const Camara = preload("res://laboratorios/lab_camara_perspectiva_3d.gd")
 const Aspecto = preload("res://presentacion/canouro_aspecto.gd")
 const PREPARAR_SALTO := 3.6
@@ -12,13 +21,15 @@ var _retirando := false
 const AVISO_CARGA := 0.55
 var trazado := preload("res://presentacion/canouro_carga.gd").new()
 var _aviso_carga := false
-var _derribado := false
+var _quemado_por_muro := false
 # Tiempo desde que el pecho alcanza la barrera. La grupa sigue avanzando.
-const CONTACTO := 0.235
-const VUELO_GOLPE := 0.47
-const CAIDA_MURO := 1.04
+const CONTACTO := 0.16
+const VUELO_GOLPE := 0.31
+const RECUPERACION_MURO := 1.066667
 const EQUILIBRIO := 1.30
 var _toco_suelo := false
+var _apoyos := 0
+var _base_pasos := Vector3.ZERO
 var remolino := preload("res://presentacion/canouro_remolino.gd").new()
 var _ultimo_aviso := false
 var _cuenta_salto: MeshInstance3D
@@ -43,7 +54,7 @@ const EXP_MURO := 3.5
 const EXP_MOTA := 2.0
 const DORADO := Color(1.0,0.68,0.18)
 enum Paso {INICIO, RETIRADA, SALTO, PATRULLA, AMAGO, RUGIDO, FIJA, CEGADO, GARRA, CAIDO,
-	BARRIDO, ROTURA, DISTANCIA, APUNTA, FIJA_CARGA, CORRE, FRENA, DERRAPE, ATURDIDO, FINAL, TAMBALEO}
+	BARRIDO, ROTURA, DISTANCIA, APUNTA, FIJA_CARGA, CORRE, FRENA, DERRAPE, ATURDIDO, FINAL, TAMBALEO, FURIA, RESUELLO}
 var fase := 1
 var paso := Paso.INICIO
 var t := 0.0
@@ -101,6 +112,10 @@ class Bestia extends Guardian:
 			return
 		super.golpe(h,dir)
 
+	func _elemento_letal() -> String:
+		# La secuencia de derrota gestiona su propio material.
+		return ""
+
 	func _rango_ataque() -> float:
 		return DISTANCIA_GARRA
 
@@ -122,6 +137,7 @@ class Bestia extends Guardian:
 
 func _equipar_jefe(pj: Pj3D, jug: Jugador3D) -> Combate3D:
 	var b := Bestia.new()
+	b.set_meta("espera_retirada",DURACION_CAIDA+.38)
 	b.minimo = LIMITE
 	# Antes de equipar para que el esqueleto, los ojos, la niebla y la cápsula compartan escala.
 	pj.set_escala(pj.scale.y * TAMANO_JEFE)
@@ -264,8 +280,9 @@ func _absorber_fuego(dir: Vector3) -> void:
 		return
 	_tiempo_absorbe = 0.38
 	aspecto.absorber(dir)
+	Impactos.velo(_m,jefe.global_position+Vector3.UP*1.03,aspecto.frente,true)
 	_evento("absorcion")
-	if fase==1 and jefe._ataque<=0.:actuacion.gesto(5,.56)
+	if fase==1 and jefe._ataque<=0.:actuacion.gesto(5,.67)
 
 func _postura(dt: float) -> void:
 	_tiempo_absorbe = maxf(0.0,_tiempo_absorbe-dt)
@@ -391,13 +408,13 @@ func _oleada() -> void:
 	_m.add_child(aro)
 	aro.global_position = jefe.position + Vector3.UP * 0.15
 	var tw := aro.create_tween().set_parallel()
-	tw.tween_property(aro,"scale",Vector3(32,5,32),1.0)
+	tw.tween_property(aro,"scale",Vector3(16,2,16),1.0)
 	tw.tween_property(mat,"albedo_color:a",0.0,1.0)
 	tw.chain().tween_callback(aro.queue_free)
 
 func _physics_process(dt: float) -> void:
 	if _fin:
-		if is_instance_valid(actuacion) and actuacion.actual==29: actuacion.mover(dt)
+		_cerrar_derrota(dt)
 		return
 	if not is_instance_valid(_jug) and not terminada:
 		super._physics_process(dt)
@@ -415,14 +432,22 @@ func _physics_process(dt: float) -> void:
 	var preparado := paso==Paso.FIJA
 	var vuelo := paso==Paso.SALTO and _siguiente in [Paso.GARRA,Paso.CAIDO]
 	var anticipa := paso==Paso.PATRULLA and _aro_objetivo.visible and _reloj > 1.6
-	if fase==2 and (preparado or anticipa or vuelo or _retirando):
+	if not _panorama.is_empty():
+		_m.set("encuadre_salto",_panorama)
+	elif fase==2 and paso in [Paso.PATRULLA,Paso.AMAGO,Paso.RUGIDO] and not anticipa:
+		var guia:=jefe.global_position
+		_m.set("encuadre_salto",[guia,guia+Vector3.UP*3.4,guia+jefe.mirada*1.8])
+	elif fase==2 and (preparado or anticipa or vuelo or _retirando):
 		var origen := _orilla_emboscada if _retirando else (_desde if vuelo else jefe.position)
 		_m.set("encuadre_salto",[origen,origen+Vector3.UP*3.1,exteriores[_indice].global_position,origen.lerp(_jug.position,0.5)+Vector3.UP*5.2])
 	else:
 		_m.set("encuadre_salto",[])
 	remolino.mover(dt,jefe.global_position,1.0-t/PREPARAR_SALTO if preparado else -1.0)
 	_postura(dt)
-	_contraluz.light_energy = 0.85 if jefe._cv2.expuesto() else (2.3 if preparado else 0.28 if fase == 2 else 0.46)
+	_contraluz.light_energy = 0.85 if jefe._cv2.expuesto() else (2.3 if preparado else 1.18 if fase == 2 else 0.46)
+	if not _panorama.is_empty():
+		_contraluz.light_energy=4.2
+		for mat in aspecto.pieles: mat.set_shader_parameter("orilla",1.65)
 	if _dentro(_jug.position):
 		_ultimo_suelo = _jug.position
 	else:
@@ -438,6 +463,11 @@ func _physics_process(dt: float) -> void:
 			if r.is_lit:
 				r.apagar_llama()
 		super._physics_process(dt)
+		if _tiempo_absorbe>0. and not jefe._cv2.expuesto():
+			_hud.text="I. Arrogancia   ·   La niebla devora el fuego"
+		if en_luz:
+			Impactos.velo(_m,jefe.position+Vector3.UP,jefe.mirada,false)
+			_flash(jefe.position,Color("d4afff"))
 		actuacion.combatir(self,"INICIO","",dt)
 		return
 	if fase == 1:
@@ -458,7 +488,27 @@ func _physics_process(dt: float) -> void:
 		if fase==3:
 			_senalar_carga()
 		actuacion.combatir(self,Paso.keys()[paso],Paso.keys()[_siguiente],dt)
+		if (paso==Paso.DERRAPE and actuacion.actual==25) or (paso==Paso.ATURDIDO and _quemado_por_muro and actuacion.actual==26):
+			_pasos_laterales()
 		_presentar(dt)
+
+# C25 y C26 comparten una trayectoria de 30 fps. El cambio de estado cae en el fotograma 32.
+func _pasos_laterales() -> void:
+	var sk := jefe.pj._esqueleto()
+	var f := actuacion.current_animation_position*30.+(20. if actuacion.actual==26 else -12.)
+	if actuacion.actual==25:
+		_base_pasos=jefe.global_position
+	var x := .112*smoothstep(2.,15.,f)+.077*smoothstep(15.,32.,f)
+	var destino := _base_pasos+sk.global_basis.x*x
+	if _dentro(destino):
+		jefe.global_position=destino
+	while _apoyos<2 and f>=[12.,27.][_apoyos]:
+		var pata := sk.find_bone("FrontLowerLeg.L" if _apoyos==0 else "FrontLowerLeg.R")
+		var p := sk.to_global(sk.get_bone_global_pose(pata).origin)
+		p.y=jefe.global_position.y
+		VfxPuzle3D.polvo(_m,p,.34 if _apoyos==0 else .25)
+		_apoyos+=1
+		_evento("paso_lateral")
 
 func _perseguir(dt: float, vel: float) -> bool:
 	if not _jug.muerto and _salto_corto <= 0.0 and _plano(jefe.position,_jug.position) > 7.0 and not jefe._cv2.expuesto():
@@ -466,7 +516,18 @@ func _perseguir(dt: float, vel: float) -> bool:
 		_salto_corto = 7.0
 
 		_evento("salto_corto")
-	return super._perseguir(dt,vel * (1.9 if _impulso > 0.0 else 1.0))
+	_paso_caza+=dt
+	if _tiempo_absorbe>.04 and not jefe._cv2.expuesto() and jefe._ataque<=0.:
+		jefe.moviendo=0
+		_mirar(_jug.position)
+		return true
+	var ritmo:=.98+.15*sin(_paso_caza*4.4)+.14*(1.-smoothstep(2.2,5.,_plano(jefe.position,_jug.position)))
+	return super._perseguir(dt,vel * (1.9 if _impulso > 0.0 else ritmo))
+
+func _zarpazo() -> void:
+	super._zarpazo()
+	if is_instance_valid(jefe._aviso):
+		Impactos.garras(jefe._aviso,jefe.position,_frente,alcance_garra,ancho_garra,AVISO)
 
 func _impacto() -> void:
 	if not jefe.muerto and not terminada:
@@ -475,12 +536,16 @@ func _impacto() -> void:
 
 func _final() -> void:
 	_fin = true
-	if is_instance_valid(actuacion) and not _jug.muerto: actuacion.tocar(29,1.31)
+	_panorama.clear()
+	if is_instance_valid(actuacion) and not _jug.muerto:
+		actuacion.tocar(29,DURACION_CAIDA,.13)
+		_foco.global_position=jefe.global_position
+	else:
+		_m.call("camara_dejar_de_ver",_foco)
 	_m.set("encuadre_salto",[])
 	remolino.hide()
 	trazado.hide()
-	_derribado = false
-	_m.call("camara_dejar_de_ver",_foco)
+	_quemado_por_muro = false
 	terminada = true
 	paso = Paso.FINAL
 	if is_instance_valid(jefe):
@@ -494,10 +559,36 @@ func _final() -> void:
 		if is_instance_valid(tr.nodo):
 			tr.nodo.queue_free()
 	_rastro.clear()
-	aspecto.acabar()
+	if _jug.muerto: aspecto.acabar()
 	presentacion.ocultar_barra()
-	_hud.text = "El Canouro ha caído." if not _jug.muerto else "El Canouro te ha vencido."
+	_hud.text = "" if not _jug.muerto else "El Canouro te ha vencido."
 	_evento("fin")
+
+func _cerrar_derrota(dt: float) -> void:
+	if _jug.muerto or _fin_t>=4.:
+		return
+	_fin_t+=dt
+	if is_instance_valid(actuacion) and actuacion.actual==29:
+		actuacion.mover(dt)
+		var p:=jefe.global_position
+		_m.set("encuadre_salto",[p,p+Vector3.UP*2.35])
+		if _fin_t>=.26 and _fin_t-dt<.26:
+			Impactos.velo(_m,p+Vector3.UP,jefe.mirada,true)
+		if _fin_t>=1.13 and _fin_t-dt<1.13:
+			Impactos.velo(_m,p+Vector3.UP,jefe.mirada,false)
+		if _fin_t>=2.55 and _fin_t-dt<2.55:
+			VfxPuzle3D.polvo(_m,p,.86)
+			_hud.text="El Canouro ha caído."
+		for mat in aspecto.pieles:
+			mat.set_shader_parameter("velo",.83*smoothstep(0.,.86,_fin_t)*(1.-smoothstep(.86,1.37,_fin_t)))
+			mat.set_shader_parameter("fuego",0.)
+			mat.set_shader_parameter("apagado",smoothstep(2.36,3.55,_fin_t))
+		_contraluz.light_energy=1.6*(1.-smoothstep(2.45,3.6,_fin_t))
+	if _fin_t>=4.:
+		_m.set("encuadre_salto",[])
+		_m.call("camara_dejar_de_ver",_foco)
+		aspecto.acabar()
+		_evento("fin_derrota")
 
 func _presentar(dt: float) -> void:
 	presentacion.fijar_vida(jefe.health / VIDA)
@@ -507,9 +598,9 @@ func _presentar(dt: float) -> void:
 	if _tiempo_absorbe > 0.0 and paso not in [Paso.FIJA,Paso.APUNTA,Paso.FIJA_CARGA,Paso.CORRE,Paso.DERRAPE]:
 		msg = "El velo absorbe el fuego"
 	if cv.expuesto():
-		msg = ("¡Derribado!   ·   Ataca con fuego   %.1f s" if _derribado else "Sin velo   ·   Ataca con fuego   %.1f s") % cv._t_niebla
-	if _derribado and cv.expuesto() and t<1.10:
-		msg = "Se levanta · Aún vulnerable   %.1f s" % cv._t_niebla
+		msg = ("¡Quemado!   ·   Ataca con fuego   %.1f s" if _quemado_por_muro else "Sin velo   ·   Ataca con fuego   %.1f s") % cv._t_niebla
+	if _quemado_por_muro and cv.expuesto() and t<1.10:
+		msg = "En guardia · Aún vulnerable   %.1f s" % cv._t_niebla
 	if fase == 3 and not sueltos.is_empty():
 		var cantidad := Estado.i().cuenta(OBJETO_MOTE)
 		if cantidad > 0 and not _mota_equipada:
@@ -724,7 +815,7 @@ func _patrullar(dt: float) -> void:
 				_aro_objetivo.visible = true
 				_aro_objetivo.material_override.albedo_color = Color(0.52,0.68,0.95)
 				_mensaje = "Sigue el aro azul. Espera al destello dorado."
-			if _avanzar(destino,7.8,dt):
+			if _avanzar(destino,7.8+1.36*sin(_reloj*4.2),dt):
 				if _reloj >= 2.85:
 					_preparar_salto()
 				else:
@@ -796,13 +887,20 @@ func _furia() -> void:
 	fase = 3
 	_cancelar()
 	_velo()
-	_oleada()
+	_estado(Paso.FURIA,1.34,"El Canouro se vuelve contra la luz")
+	_panorama=[_pos(CENTRO)]
+	for r in exteriores:
+		_panorama.append(r.global_position+Vector3.UP*1.6)
+		_panorama.append(r.global_position)
+	_mirar(_jug.position)
+	_evento("furia")
+
+func _iniciar_barrido() -> void:
 	_indice = _cercana(jefe.position)
 	# Comenzar por el extremo más próximo y recorrer una vez la U entera.
 	_indice = 0 if _indice <= 3 else 6
 	_sentido = 1 if _indice == 0 else -1
 	_saltar(_puesto(_indice),Paso.BARRIDO)
-	_evento("furia")
 
 func _barrer() -> void:
 	_estado(Paso.BARRIDO,0.0,"El Canouro rompe las antorchas")
@@ -811,7 +909,9 @@ func _barrer() -> void:
 		_cola_rotura.reverse()
 
 func _romper(r: Reactivo3D) -> void:
-	actuacion.gesto(18,.34)
+	actuacion.gesto(18,.38)
+	_reposo_rotura=.145
+	Impactos.brasas(_m,r.global_position,jefe.mirada)
 	r.apagar_llama()
 	rotas[r] = true
 	r.papeles = PackedStringArray(["-fuente_fuego"])
@@ -844,7 +944,10 @@ func _romper(r: Reactivo3D) -> void:
 
 func _destruir(dt: float) -> void:
 	var r := _cola_rotura.front() as Reactivo3D
-	if not _avanzar(r.global_position,16.0,dt):
+	if _reposo_rotura>0.:
+		_reposo_rotura-=dt
+		return
+	if not _avanzar(r.global_position,15.4,dt):
 		return
 	_romper(r)
 	_cola_rotura.pop_front()
@@ -865,8 +968,14 @@ func _destruir(dt: float) -> void:
 	else:
 
 
-		(jefe as Bestia).minimo = 0.0
-		_alejar()
+		_panorama.clear()
+		_estado(Paso.RESUELLO,.95,"Recoge las motas de luz")
+		_mirar(_jug.position)
+
+func _poner_mote(c: Vector2i) -> BotinObjeto3D:
+	var n:=super._poner_mote(c)
+	if is_instance_valid(n): Impactos.mota(n)
+	return n
 
 func _motas(dt: float) -> void:
 	for s in sueltos:
@@ -886,6 +995,8 @@ func _motas(dt: float) -> void:
 				m.obj.queue_free()
 			_segunda = false
 			_exponer(EXP_MOTA)
+			Impactos.velo(_m,jefe.position+Vector3.UP,jefe.mirada,false)
+			_flash(jefe.position+Vector3.UP,Color("fff1a6"))
 			_estado(Paso.ATURDIDO,EXP_MOTA)
 			_evento("mota")
 
@@ -894,7 +1005,7 @@ func _al_caer_mote(_res: Dictionary, l: Lanzable3D) -> void:
 	_vestir_mote.call_deferred(l)
 
 func _alejar() -> void:
-	_derribado = false
+	_quemado_por_muro = false
 	_velo()
 	_segunda = false
 	_carga += 1
@@ -907,19 +1018,19 @@ func _alejar() -> void:
 		_hasta = _seguro(_jug.position - lejos.normalized()*10.0)
 	_estado(Paso.DISTANCIA,2.4,"Recoge motas en los restos o prepara el muro")
 
-func _poner_caida() -> void:
+func _mostrar_quemadura() -> void:
 	var cae := paso==Paso.DERRAPE
-	var herido := paso==Paso.ATURDIDO and _derribado
+	var herido := paso==Paso.ATURDIDO and _quemado_por_muro
 	var k := 1.-t/duracion if cae else 0.
 	var seg := duracion-t if cae else 0.
 	if cae or herido:
-		var intensidad := lerpf(0.16,0.91,smoothstep(0.06,0.40,seg)) if cae else (0.50+0.50*t/EXP_MURO)*smoothstep(0.,0.62,t)
+		var intensidad := lerpf(0.19,0.69,smoothstep(0.05,0.40,seg)) if cae else (0.50+0.50*t/EXP_MURO)*smoothstep(0.,0.62,t)
 		trazado.arder(jefe.global_position,_frente,aspecto.pose.lomo if aspecto.pose!=null else PackedVector3Array(),intensidad)
 	elif trazado.rescoldo.light_energy>0.:
 		trazado.arder(jefe.global_position,_frente,PackedVector3Array(),0.)
 
 func _senalar_carga() -> void:
-	_poner_caida()
+	_mostrar_quemadura()
 	if paso == Paso.APUNTA:
 		trazado.marcar(jefe.position,_fin_carga(jefe.position,jefe.mirada),RADIO_CARGA,false,1.-t/duracion,0.)
 		_contraluz.light_energy = 1.4
@@ -937,7 +1048,7 @@ func _senalar_carga() -> void:
 		trazado.guia.hide()
 
 func _apuntar() -> void:
-	_estado(Paso.APUNTA,0.9 if _segunda else 1.4,"Te sigue · Prepara el muro")
+	_estado(Paso.APUNTA,0.9 if _segunda else 1.4,"¡Segunda carga!" if _segunda else "Te sigue · Prepara el muro")
 
 	Sfx3D.play(jefe,"verraco_carga")
 	VfxPuzle3D.polvo(_m,jefe.position,0.85)
@@ -977,6 +1088,16 @@ func _muros() -> Dictionary:
 
 func _embestir(dt: float) -> void:
 	match paso:
+		Paso.FURIA:
+			if t<=.93 and t+dt>.93:
+				_oleada()
+				Impactos.velo(_m,jefe.position+Vector3.UP,jefe.mirada,false)
+			if t<=0.: _iniciar_barrido()
+		Paso.RESUELLO:
+			_mirar(_jug.position)
+			if t<=0.:
+				(jefe as Bestia).minimo=0.
+				_alejar()
 		Paso.BARRIDO,Paso.ROTURA:
 			_destruir(dt)
 		Paso.DISTANCIA:
@@ -1003,6 +1124,14 @@ func _embestir(dt: float) -> void:
 		Paso.CORRE:
 			_correr(dt)
 		Paso.FRENA:
+			if not _garra_final:
+				var freno:=clampf((duracion-t)/.52,0.,1.)
+				jefe.position=_freno.lerp(_fin_freno,1.-pow(1.-freno,3.))
+				if _variante==1 and not _segunda and not _golpeado:
+					var v:=_jug.position-jefe.position
+					v.y=0.
+					if v.length_squared()>.01:
+						jefe.mirada=_frente.rotated(Vector3.UP,_frente.signed_angle_to(v.normalized(),Vector3.UP)*smoothstep(.2,1.,freno)*.72)
 			if t <= 0.0:
 				if _variante == 1 and not _segunda and not _golpeado:
 					_segunda = true
@@ -1014,24 +1143,25 @@ func _embestir(dt: float) -> void:
 			var fr := 1.-t/duracion
 			var seg := duracion-t
 			var aire := clampf((seg-CONTACTO)/VUELO_GOLPE,0.,1.)
-			var patina := clampf((seg-CONTACTO-VUELO_GOLPE)/(CAIDA_MURO-CONTACTO-VUELO_GOLPE),0.,1.)
-			# Vuelo casi uniforme. La fricción entra al apoyar el hombro.
-			var avance := 0.08*smoothstep(0.,0.12,seg)*(1.-smoothstep(CONTACTO,0.38,seg))
-			jefe.position = _desde.lerp(_hasta,0.79*aire+0.21*patina*(2.-patina))
+			var patina := clampf((seg-CONTACTO-VUELO_GOLPE)/.15,0.,1.)
+			# Vuelo casi uniforme. La fricción entra al apoyar las patas delanteras.
+			var avance := 0.12*smoothstep(0.,0.075,seg)*(1.-smoothstep(CONTACTO,0.28,seg))
+			jefe.position = _desde.lerp(_hasta,0.84*aire*(1.18-0.18*aire)+0.16*(1.-pow(1.-patina,2.)))
 			if _dentro(jefe.position+_frente*avance):
 				jefe.position += _frente*avance
 			if not _toco_suelo and aire>=1.:
 				_toco_suelo = true
-				_evento("hombro")
-				VfxPuzle3D.polvo(_m,jefe.position+_frente*0.52,0.57)
-				Sfx3D.play(jefe,"escudo_golpe",-5.,0.58)
+				_evento("apoyo_delantero")
+				VfxPuzle3D.polvo(_m,jefe.position+_frente*0.64,0.48)
+				Sfx3D.play(jefe,"escudo_golpe",-10.,0.85)
 			for mat in aspecto.pieles:
-				mat.set_shader_parameter("velo",1.-smoothstep(0.56,CAIDA_MURO,seg))
-				mat.set_shader_parameter("impacto",jefe.position+Vector3.UP)
-				var punzada := pow(sin(PI*clampf((seg-.06)/.25,0.,1.)),2.)+0.71*pow(sin(PI*clampf((seg-.32)/.25,0.,1.)),2.)
+				mat.set_shader_parameter("velo",1.-smoothstep(0.56,RECUPERACION_MURO,seg))
+				mat.set_shader_parameter("impacto",jefe.position+Vector3.UP*lerpf(1.25,0.91,aire)+_frente*.54)
+				var punzada := pow(sin(PI*clampf((seg-.035)/.23,0.,1.)),2.)+0.71*pow(sin(PI*clampf((seg-.30)/.26,0.,1.)),2.)
 				mat.set_shader_parameter("fuego",0.17*sin(PI*fr)+0.56*punzada)
 			if t <= 0.0:
-				_derribado = true
+				_base_pasos=jefe.global_position
+				_quemado_por_muro = true
 				_exponer(EXP_MURO)
 				_estado(Paso.ATURDIDO,EXP_MURO)
 
@@ -1039,25 +1169,16 @@ func _embestir(dt: float) -> void:
 				(jefe as Bestia).quemadura_muro(FUEGO_MURO)
 		Paso.ATURDIDO:
 			if t <= 0.0:
-				if _derribado:
-					_derribado = false
+				if _quemado_por_muro:
+					_quemado_por_muro = false
 					_velo()
 					_estado(Paso.TAMBALEO,EQUILIBRIO,"Se tambalea · Prepara el muro")
 
-					_desde = jefe.position
-					var lateral := Vector3.UP.cross(_frente)
-					_hasta = _desde+lateral*0.42
-					if not _dentro(_hasta):
-						_hasta = _desde
 					_evento("tambaleo")
 				else:
 					_alejar()
 		Paso.TAMBALEO:
-			var s := duracion-t
 			_contraluz.light_energy = 1.7
-			jefe.position = _desde.lerp(_hasta,smoothstep(0.19,0.56,s))
-			if s>=0.56 and s-dt<0.56:
-				VfxPuzle3D.polvo(_m,jefe.position+_frente*0.75,0.38)
 			if t<=0.0:
 				_alejar()
 
@@ -1098,14 +1219,15 @@ func _correr(dt: float) -> void:
 			# El impulso del muro lo devuelve por tierra firme con una ligera desviación lateral.
 			_desde = jefe.position
 			_hasta = _desde
-			var expulsion := (-_frente+Vector3.UP.cross(_frente)*0.13).normalized()
+			var expulsion := (-_frente+Vector3.UP.cross(_frente)*0.33).normalized()
 			for i in 16:
-				var p := _hasta+expulsion*0.1375
+				var p := _hasta+expulsion*0.116
 				if not _dentro(p):
 					break
 				_hasta = p
+			_apoyos=0
 			_toco_suelo = false
-			_estado(Paso.DERRAPE,CAIDA_MURO,"¡El muro rompe el velo!")
+			_estado(Paso.DERRAPE,RECUPERACION_MURO,"¡El muro rompe el velo!")
 			_tiempo_absorbe = 0.0
 			_evento("impacto_muro")
 
@@ -1125,14 +1247,25 @@ func _correr(dt: float) -> void:
 			em.draw_pass_1.material = aspecto.vapor
 			_m.add_child(em)
 			em.global_position = jefe.position + Vector3.UP*0.15
+			Impactos.estela(em,_frente)
 			_rastro.append({"nodo":em,"t":2.4,"activo":true})
 		if llegado or t <= 0.0:
 			VfxPuzle3D.polvo(_m,jefe.position,1.2)
-			_estado(Paso.FRENA,0.68,"El Canouro recupera el equilibrio")
+			_garra_final=false
+			_freno=jefe.position
+			_fin_freno=_freno
+			for i in 6:
+				var punto:=_fin_freno+_frente*.14
+				if not _dentro(punto): break
+				_fin_freno=punto
+			_estado(Paso.FRENA,0.68,"¡Va a girar!" if _variante==1 and not _segunda and not _golpeado else "El Canouro recupera el equilibrio")
 			if _variante == 2 and _plano(jefe.position,_jug.position) < alcance_garra:
 				_mirar(_jug.position)
+				_garra_final=true
+				_mensaje="¡Zarpazo! Esquiva de lado"
 				_zarpazo()
 				t = AVISO + 0.5
+				duracion=t
 				_evento("garra_final")
 			return
 

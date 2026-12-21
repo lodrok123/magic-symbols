@@ -39,7 +39,7 @@ piedra_repique	Piedra de repique	lanzable	resonante>=2,proteccion>=2	mineral_vet
 ovillo_raices	Ovillo de raíces	lanzable	tierra>=2,agua>=2,proteccion>=2	raiz_hinchada	0	ovillo_raices:1	alquimista,hoguera	al tener los ingredientes	30/11: raíz hinchada + seda; una unidad; lanzamiento pendiente
 saquito_vendaval	Saquito de vendaval	lanzable	viento>=5	pluma	0	saquito_vendaval:1	alquimista,hoguera	al tener los ingredientes	30/11: dos esporas + una pluma; una unidad; lanzamiento pendiente
 semilla_imantada	Semilla imantada	lanzable	tierra>=2,electrico>=5,resonante>=3	raiz_magnetica	0	semilla_imantada:1	alquimista,hoguera	al tener los ingredientes	30/11: raíz magnética + cristal cargado; una unidad; lanzamiento pendiente
-esencia_resina	Esencia de resina	consumible	calor>=3,tinta>=2	resina	0	esencia_resina:1	alquimista,hoguera	tener:gema_resina	Resina y carbón
-esencia_baba	Esencia de baba	consumible	toxico>=2,vital>=1	baba_limo	0	esencia_baba:1	alquimista,hoguera	tener:gema_baba	Baba de lesma y musgo de cueva
+esencia_resina	Esencia de fuego	consumible	calor>=3,tinta>=2	resina	0	esencia_resina:1	alquimista,hoguera	tener:gema_resina	Resina y carbón
+esencia_baba	Esencia de tierra	consumible	toxico>=2,vital>=1	baba_limo	0	esencia_baba:1	alquimista,hoguera	tener:gema_baba	Baba de lesma y musgo de cueva
 esencia_humo	Esencia de humo	consumible	viento>=3,vital>=1	esporas	0	esencia_humo:1	alquimista,hoguera	tener:gema_humo	Esporas y pluma
-esencia_rocio	Esencia de rocío	consumible	agua>=3,tinta>=1	raiz_hinchada	0	esencia_rocio:1	alquimista,hoguera	tener:gema_rocio	Raíz hinchada y musgo de cueva
+esencia_rocio	Esencia de agua	consumible	agua>=3,tinta>=1	raiz_hinchada	0	esencia_rocio:1	alquimista,hoguera	tener:gema_rocio	Raíz hinchada y musgo de cueva

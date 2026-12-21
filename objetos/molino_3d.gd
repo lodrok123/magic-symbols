@@ -24,6 +24,7 @@ extends Area3D
 ## Se dibuja solo (eje + rueda de palas que gira de verdad): el modelo bueno lo pondrá el Pipeline encima con `visual`.
 
 signal girando(si: bool)
+signal impulso_pala
 
 const T_IMPULSO: float = 6.0            ## s que gira tras un hechizo de agua (con `hechizo=si`)
 const VEL_MAX: float = 3.0              ## rad/s: tope de la rueda y velocidad a la que la lleva un hechizo de agua
@@ -632,6 +633,7 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		_signo_impulso = s
 	else:
 		_w_golpe = s * EMPUJON
+		impulso_pala.emit()
 
 
 ## RF04: la parte del molino en la que cae un punto del mundo ("" si no se sabe el punto o no cae en ninguna). Marco: el centro de la rueda, con X a lo largo del eje, sin el giro de la rueda.

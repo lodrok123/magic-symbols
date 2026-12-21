@@ -61,14 +61,15 @@ void vertex(){
 		float lengua=smoothstep(0.54,0.86,ascua);
 		float k=fundir*smoothstep(0.,0.17,UV.y);
 
-		VERTEX+=k*esfera*(0.042*lengua+0.007*(ascua-0.5)+0.08*impacto);
-		VERTEX.y+=k*lengua*lengua*0.036;
+		VERTEX+=k*esfera*(0.094*lengua+0.007*(ascua-0.5)+0.08*impacto);
+		VERTEX.y+=k*lengua*lengua*0.116;
 	}else if(elemento==2){
 		relieve=0.024*sin(ola+2.6*t+esfera.y*5.)+impacto*0.13*sin(edad*23.);
 	}else if(elemento==3){
 		relieve=0.030*sin(4.*a+4.3*t+12.*esfera.y);
 	}else if(elemento==4){
-		relieve=0.017*sin(4.*a+2.7*t+esfera.y*8.);
+		float frente_agua=distance(esfera,golpe)-edad*1.72;
+		VERTEX+=esfera*fundir*(0.022*sin(4.*a+2.7*t+esfera.y*8.)+0.098*fuerza*exp(-edad*3.-abs(frente_agua)*5.)*sin(29.*frente_agua));
 	}
 	orilla*=smoothstep(0.,0.15,UV.y);
 	radial=normalize(MODELVIEW_NORMAL_MATRIX*vec3(esfera.x,esfera.y*(1.+0.235*fundir),esfera.z));
@@ -227,7 +228,7 @@ void fragment(){
 		float corona=orbe*(0.51+0.93*llama+0.36*rugosidad);
 		float anillo=1.-smoothstep(0.004,0.014+fwidth(UV.y),UV.y);
 		float pie=exp(-UV.y*45.);
-		float chispa=golpe_local*(1.1+2.6*fuego)+pulso*onda*1.45;
+		float chispa=2.2*exp(-abs(d-edad*1.6)*19.)*pulso*(0.2+llama)+golpe_local*(1.1+2.6*fuego)+pulso*onda*1.45;
 		float intensidad=corona+1.23*anillo+chispa;
 		ALBEDO=vec3(1.,0.146,0.006)*(0.64+fuego*1.38+halo*0.9+pie);
 		ALBEDO+=vec3(2.62,1.06,0.18)*intensidad+vec3(0.96,0.47,0.048)*fuego*fuego;
@@ -235,7 +236,14 @@ void fragment(){
 		alpha=0.016+0.65*fuego+0.61*halo+0.86*intensidad+0.37*pie+frente;
 		alpha*=mix(0.17+0.83*desgarro,1.,smoothstep(0.05,0.26,cara)+anillo);
 	}
-	if(elemento>=2){
+	if(elemento==5){
+		float halo=pow(fresnel,3.);
+		float polvo=ruido3(esfera*17.+vec3(0.,-tiempo*0.49,0.));
+		float fractura=1.-smoothstep(0.004,0.048,abs(polvo-0.58));
+		ALBEDO=vec3(0.44,0.23,0.095)+vec3(1.48,0.86,0.24)*(halo+aro+golpe_local*(1.+fractura));
+		alpha=0.018+0.37*halo+0.4*aro+golpe_local*(0.34+fractura)+0.085*fractura;
+	}
+	if(elemento>=2 && elemento<=4){
 		// El limbo y el círculo inferior comparten perfil con la resina.
 		vec3 n=normalize(esfera);
 		float cara=abs(dot(normalize(radial),VIEW));
@@ -301,7 +309,7 @@ void fragment(){
 			interior=0.36*ola+0.17*rizo+0.14*luz_agua;
 			reflejo=vec3(0.36,0.82,1.)*(ola+0.48*rizo+0.56*luz_agua);
 			brillo_borde*=0.80+0.36*luz_agua;
-			golpe_fx=0.22*golpe_local+2.1*pulso*pow(max(0.,cos(29.*(d-edad*1.65))),5.);
+			golpe_fx=0.22*golpe_local+1.9*fuerza*exp(-edad*2.7-abs(d-edad*1.72)*3.)*pow(max(0.,cos(32.*(d-edad*1.72))),5.);
 		}
 		ALBEDO=profundo*(0.73+interior+halo+pie)+vivo*(brillo_borde+golpe_fx)+reflejo;
 		alpha=0.024+interior+0.59*halo+0.82*(brillo_borde+golpe_fx)+0.38*pie+frente;
@@ -322,7 +330,7 @@ void fragment(){
 		ALBEDO += energia*(1.55*velo+1.04*borde_luz)+vec3(0.27*onda_luz+0.42*borde_luz);
 		alpha += 0.39*velo+0.64*borde_luz;
 	}
-	if (elemento!=0 && carga>=0.055 && carga<1.57) {
+	if (elemento!=0 && elemento!=5 && carga>=0.055 && carga<1.57) {
 		vec4 rastro = estela_elemental(UV,carga,sentido,hoja,elemento,clamp(pixel,0.003,0.013));
 		ALBEDO += rastro.rgb;
 		alpha += rastro.a;

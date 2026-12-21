@@ -1,0 +1,24 @@
+; catalogo gm_caldera
+; titulo La caldera del baño
+; tipo premio
+; necesita agua+fuego+flecha
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cofre.abierto
+; diseno Gondemunde · Subida. En los baños, dos bocas de refrigeración escalonadas protegen el hogar.
+; alternativa A Riega cada boca por separado y enciende el hogar desde un lateral.
+; alternativa B Prueba a encender primero el hogar y regar en diagonal sin apagarlo. El frente de agua recto solo alcanzó una boca en la prueba.
+#########
+#.......#
+#...T...#
+#.......#
+#.......#
+#.......#
+#.......#
+.........
+; pieza izq pulsador 3 4 modo=agua
+; pieza der pulsador 4 3 modo=agua
+; pieza hogar brasero 4 2
+; pieza cofre cofre 1 4 abre_si=izq.activo+der.activo+hogar.encendido abierto=$NIVEL.$ID.cofre da=oro:35

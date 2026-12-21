@@ -1058,7 +1058,6 @@ func _haz(elemento: String, h: Hechizo, hz: Dictionary, suelo: float, vida: floa
 		return
 	var desde: Vector3 = hz["desde"] as Vector3
 	var hasta: Vector3 = hz["hasta"] as Vector3
-	var largo: float = maxf(float(hz.get("largo", desde.distance_to(hasta))), 0.3)
 	var t: Node3D = _nuevo(elemento)
 	t.call("desde_hechizo", h)
 	# Integración 10/11: el haz de TIERRA nace a los pies (origen) con su alto fijo (REF_HAZ); el resto, de la mano. Los choques (9/11) se pasan a TODOS los toys que los
@@ -1071,6 +1070,7 @@ func _haz(elemento: String, h: Hechizo, hz: Dictionary, suelo: float, vida: floa
 	if "escala_haz" in t:
 		t.set("escala_haz", k)
 	var al: Vector3 = Vector3(hasta.x - inicio.x, 0.0, hasta.z - inicio.z)
+	var largo := maxf(al.length(), 0.3)  # desde la boca real del toy hasta la punta en planta
 	var chq: Array = _choques_locales(hz.get("choques", []) as Array, inicio, al)
 	var hielo: HieloToy = t as HieloToy
 	if hielo != null:
@@ -1100,6 +1100,16 @@ func _haz(elemento: String, h: Hechizo, hz: Dictionary, suelo: float, vida: floa
 	elif elemento == "agua" and t is AguaToy and _haz_con_gas(h, hz, suelo, vida, "agua"):
 		HazGasJuego.ocultar_toy(t)           # 10/11: el gas en modo agua dibuja el chorro, la lámina y las gotas; el AguaToy sigue vivo pero no se ve
 		HazAdornosToy.poner(t.get_parent(), hz, elemento, vida, suelo, origen)      # 25/11: rocío y vaho en la mano, salpicadura y espuma donde choca
+	elif elemento == "agua" and t is AguaToy:
+		# Sin gas disponible, el cono del toy también debe alcanzar al
+		# enemigo durante el retroceso. Anclar la boca a la mano.
+		for ch in hz.get("choques", []):
+			if ch.has("cuerpo_id") and ch.get("corte", false):
+				if ap_n != null and ap_n.has_animation("nacer"):
+					ap_n.speed_scale = maxf(ap_n.speed_scale, ap_n.get_animation("nacer").length / 0.12)
+				var seguir := t.create_tween()
+				seguir.tween_method(_agua_sobre_cuerpo.bind(t, ch.cuerpo_id, desde, al.normalized(), largo, alto), 0.0, 1.0, vida)
+				break
 	elif elemento == "viento" and _haz_con_gas(h, hz, suelo, vida, "viento"):
 		HazGasJuego.ocultar_toy(t)           # 11/11: el gas en modo viento dibuja la hélice de bruma, el polvo y las hojas (ajuste vfx_haz_gas_viento, encendido de serie desde el 11/11)
 	elif elemento == "rayo" and _haz_con_gas(h, hz, suelo, vida, "rayo"):
@@ -1111,6 +1121,26 @@ func _haz(elemento: String, h: Hechizo, hz: Dictionary, suelo: float, vida: floa
 ## 10/11: el de AGUA igual, con el gas en modo agua y su propio ajuste `magic_symbols/vfx_haz_gas_agua`; si no, el AguaToy HAZ de siempre. El tope es de los dos juntos.
 ## Solo dibuja: lo que hace el haz (daño, alcance, ticks, choques) lo sigue decidiendo HechizoVivo.
 var gas: HazGasJuego = null
+
+
+static func _agua_sobre_cuerpo(_t: float, toy: AguaToy, id: int, mano: Vector3, dir: Vector3, largo: float, alto: float) -> void:
+	var ob := instance_from_id(id) as Combate3D
+	if not is_instance_valid(ob) or not ob.is_inside_tree() or ob.muerto or not is_instance_valid(toy):
+		return
+	var ch := {}
+	HechizoVivo._ajustar_contacto_haz(ch, ob, mano, dir)
+	if not ch.has("punto"):
+		return
+	var a: Vector3 = ch.punto - mano
+	var d := a.dot(dir)
+	if d < 0.2 or d > largo + 1.35 or absf(a.dot(dir.cross(Vector3.UP))) > 0.45:
+		return
+	var cel := Terreno3D.celda_de(ch.punto)
+	if not Terreno3D.en_mapa(cel) or Terreno3D.celda_solida(cel, 0):
+		return
+	var base := Basis.looking_at(a.normalized(), Vector3.UP)
+	base.z *= a.length() / largo
+	toy.global_transform = Transform3D(base, mano - base.y * alto)
 
 
 func _haz_con_gas(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String = "fuego") -> bool:

@@ -66,7 +66,7 @@ const ROTULO_SOBRECARGA: String = "¡Sobrecarga!"
 ## (mantener la tecla de la página para apuntar, soltar para lanzar). Si, MIENTRAS el haz se ve (`HAZ_DURA_S` + permanencia), se vuelve a pulsar y MANTENER esa misma tecla, el haz sigue saliendo en la misma
 ## dirección y se alarga hasta `HAZ_SOSTENIDO_MAX` casillas; soltar lo corta. Cuesta `HAZ_SOSTENIDO_TINTA_S` × el coste de la página por segundo, dura como mucho `HAZ_SOSTENIDO_MAX_S` s y la jugadora
 ## se queda quieta con la mano al frente (golpe, libro abierto o cualquier bloqueo lo cortan). Las casillas nuevas reciben el golpe del elemento UNA vez; las ya cubiertas no se repiten. La sobrecarga no cambia.
-## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»): con `HAZ_SOSTENIDO_CRECE` = 0 ya no se alarga; en cada paso CALIENTA lo que tocó (`_calentar_tocados`).
+## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»): con `HAZ_SOSTENIDO_CRECE` = 0 ya no se alarga; CALIENTA durante el contacto pagado (`_calentar_tocados`).
 const AVISO_HAZ_SIN_TINTA: String = "Sin tinta: el haz se corta"
 const MARGEN_PASO_HAZ_S: float = 0.15          ## s extra que se ve un paso intermedio del haz sostenido por encima de `HAZ_SOSTENIDO_PASO_S` (que no parpadee entre uno y el siguiente)
 const COLOR_ROTULO_SOBRECARGA: Color = Color(1.0, 0.82, 0.25)
@@ -1693,7 +1693,7 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 func _empezar_haz_sostenido() -> bool:
 	if jugador != null and (String(jugador.call("motivo_corte_haz")) != "" or libro_abierto()):
 		return false
-	if tinta != null and tinta.actual + 1e-4 < float(_haz_sost["coste_s"]) * get_process_delta_time():
+	if tinta != null and tinta.actual <= 0.0 and float(_haz_sost["coste_s"]) > 0.0:
 		return false
 	_haz_sost["activo"] = true
 	PlayLog.event("haz_sostenido_empieza", {"pagina": int(_haz_sost["pagina"]) + 1})
@@ -1715,26 +1715,38 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 	if motivo != "":
 		_terminar_haz_sostenido(motivo)
 		return
-	var paga: float = float(_haz_sost["coste_s"]) * delta
-	if tinta != null:
-		if tinta.actual + 1e-4 < paga:
-			_terminar_haz_sostenido("tinta")
-			return
-		tinta.actual = maxf(0.0, tinta.actual - paga)         # cobro continuo: no pasa por `gastar` (que gasta frascos y pigmento de carga con cada llamada)
+	# El coste, el gesto y la dosis comparten el intervalo efectivamente sostenido.
+	var dt := minf(delta, maxf(0.0, Hechizo.HAZ_SOSTENIDO_MAX_S - float(_haz_sost["t"])))
+	var coste := float(_haz_sost["coste_s"])
+	var sin_tinta := tinta != null and coste > 0.0 and tinta.actual <= coste * dt
+	if sin_tinta:
+		dt = maxf(0.0, tinta.actual / coste)
+	if tinta != null and dt > 0.0:
+		tinta.actual = maxf(0.0, tinta.actual - coste * dt)
 		tinta._espera = Tinta.ESPERA_TRAS_GASTAR
 		tinta.cambiada.emit()
-	if jugador != null:
-		jugador.call("mantener_haz_sostenido", delta)
-	_haz_sost["t"] = float(_haz_sost["t"]) + delta
-	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * delta, Hechizo.HAZ_SOSTENIDO_MAX)
-	_haz_sost["t_paso"] = float(_haz_sost["t_paso"]) - delta
-	if float(_haz_sost["t_paso"]) <= 0.0:
-		_haz_sost["t_paso"] = Hechizo.HAZ_SOSTENIDO_PASO_S
-		_emitir_paso_haz(false)
-		_calentar_tocados(Hechizo.HAZ_SOSTENIDO_PASO_S)
-		_llenar_con_haz(Hechizo.HAZ_SOSTENIDO_PASO_S)
-		_empujar_con_puas()
-	if float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S:
+	if jugador != null and dt > 0.0:
+		jugador.call("mantener_haz_sostenido", dt)
+	_haz_sost["t"] = float(_haz_sost["t"]) + dt
+	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * dt, Hechizo.HAZ_SOSTENIDO_MAX)
+	# El trazo se renueva cada cuarto de segundo. Repartir el fotograma que
+	# cruza un límite conserva el sobrante y evita regalar calor al pulsar.
+	var pendiente := dt
+	while pendiente > 0.0000001:
+		if float(_haz_sost["t_paso"]) <= 0.0000001:
+			_haz_sost["t_paso"] = maxf(0.001, Hechizo.HAZ_SOSTENIDO_PASO_S)
+			_emitir_paso_haz(false)
+			_llenar_con_haz(Hechizo.HAZ_SOSTENIDO_PASO_S)
+			_empujar_con_puas()
+		var tramo := minf(pendiente, float(_haz_sost["t_paso"]))
+		_haz_sost["t_paso"] = float(_haz_sost["t_paso"]) - tramo
+		pendiente -= tramo
+		_calentar_tocados(tramo)
+		if _haz_sost.is_empty():
+			return
+	if sin_tinta:
+		_terminar_haz_sostenido("tinta")
+	elif float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S - 0.0000001:
 		_terminar_haz_sostenido("tope")
 
 
@@ -1745,23 +1757,24 @@ func _emitir_paso_haz(final: bool) -> void:
 	var estado: Dictionary = _haz_sost["estado"]
 	estado["vida"] = (Hechizo.HAZ_DURA_S + hz.permanencia) if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
 	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
+	_haz_sost["receptores_calor"] = paso.receptores_calor
 	if not paso.haz_resultado.is_empty():
 		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
 
 
-## 18/12/2026 · EL HAZ CALIENTA: cada cosa que el haz sostenido ya tocó (`tocados` del paso, ids de instancia) y tenga `calentar(segundos: float, elemento: String)` recibe los
-## `segundos` de este paso. Así una pieza de calor (sello de cera, hielo grueso…) sabe cuánto tiempo seguido la tiene el haz; una flecha nunca la llama. Lo que no lo tiene no cambia.
+## Solo el contacto vigente aporta calor. El historial de daño sigue intacto.
 func _calentar_tocados(segundos: float) -> void:
-	var estado: Dictionary = _haz_sost.get("estado", {})
+	var receptores: Dictionary = _haz_sost.get("receptores_calor", {})
+	if receptores.is_empty():
+		return
 	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
-	var elemento: String = String(hz.elemento)
-	# 18/12/2026 (Pablo: «más ᛁ = más calor»): el haz ya no se alarga con las ᛁ; cada ᛁ de más multiplica el calor.
-	var calor: float = segundos * (1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0)))
-	for id in (estado.get("tocados", {}) as Dictionary).keys():
-		var obj: Object = instance_from_id(int(id))
-		# Solo las piezas de calor: `calentar(segundos, elemento)`. Hay otras con `calentar()` sin argumentos (muro agrietado, blender) o con una casilla (coca), que no son esto.
-		if obj != null and is_instance_valid(obj) and obj.has_method("calentar") and obj.get_method_argument_count("calentar") == 2:
-			obj.call("calentar", calor, elemento)
+	var calor := segundos * (1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0)))
+	for id in receptores:
+		var obj := instance_from_id(int(id)) as Node3D
+		if not is_instance_valid(obj) or not obj.is_inside_tree() or obj.is_queued_for_deletion() or HechizoVivo.fuera_de_juego(obj):
+			continue
+		if Terreno3D.celda_de(obj.global_position) == receptores[id]:
+			obj.call("calentar", calor, hz.elemento)
 
 
 ## 18/12/2026 · EL HAZ DE AGUA LLENA (Pablo: «con agua, llenar de agua un sitio»; láminas «El cubo del contrapeso» y «El cofre en el foso»). En cada paso del sostén:
@@ -2810,6 +2823,8 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		var fin: Vector3 = pos + d * parada
 		var tramo: Dictionary = {"desde": pos, "hasta": fin, "dir": d, "golpes": golpes, "rune": rune_act,
 			"elemento": Objetos.elemento_de(rune_act), "hechizo": hechizo if not cargado else null}
+		if choca_celda and celda_sola:
+			tramo["celda_choque"] = celda_choque
 		tramos.append(tramo)
 		restante -= parada
 		if cortado and (choca_celda or rebota_zona) and (rebotes > 0 or (refleja_vol and not reflejado)) and normal != Vector3.ZERO and restante > 0.3:

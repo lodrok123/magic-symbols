@@ -1,0 +1,22 @@
+; catalogo ds_escolta
+; titulo El escolta
+; tipo combate
+; necesita fuego+flecha
+; validacion ajustes
+; solo_mano si
+; resuelto vg.todos_derrotados
+; bioma bosque
+; espejo no
+; pide derrotar al arquero
+###########
+##...A...##
+##.......##
+##.......##
+##.......##
+##.#...#.##
+##.......##
+##.......##
+...........
+; pieza jabali verraco 5 3 mira=s vida=90 barda=madera
+; pieza vg vigia 2 1 de=2,1..8,7 flag=$NIVEL.$ID.arq puesto=si
+; pieza cofre cofre 5 2 aparece_si=flag.$NIVEL.$ID.arq abierto=$NIVEL.$ID.cofre da=oro:60

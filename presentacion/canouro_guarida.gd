@@ -13,6 +13,7 @@ var capas: Array[CanvasLayer] = []
 var candil := OmniLight3D.new()
 var cartel := CanvasLayer.new()
 var pista := Label.new()
+var agarre := Vector3.ZERO
 var presa:=Node3D.new()
 var silueta := Node3D.new()
 var bloqueada := false
@@ -156,7 +157,7 @@ func avanzar(g,dt: float) -> bool:
 	var jefe: Combate3D=g.jefe
 	# Suelta el hueso antes de levantar el hocico.
 	var caida:=clampf((t-2.37)/.32,0.,1.)
-	presa.rotation.z=(.47+.042*sin(t*10.47))*(1.-caida*caida)+.085*sin(PI*clampf((t-2.69)/.16,0.,1.))
+	presa.rotation.z=(.39+.055*sin(t*10.47))*(1.-caida*caida)+.085*sin(PI*clampf((t-2.69)/.16,0.,1.))
 	var velado:=smoothstep(4.67,5.86,t)
 	var gesto:=smoothstep(3.66,4.03,t)*(1.-smoothstep(4.37,4.88,t))
 	var giro:=smoothstep(2.42,4.77,t)
@@ -169,11 +170,22 @@ func avanzar(g,dt: float) -> bool:
 		Sfx3D.play(jefe,"verraco_carga",-7.,.77)
 	g.actuacion.tocar(id,0.,.16)
 	g.actuacion.mover(dt)
+	# Punto bajo los incisivos en coordenadas de reposo de la malla.
+	if t < 2.37:
+		var sk := jefe.pj._esqueleto()
+		var punto := Vector3(-.035,.322,.523)
+		var cabeza := sk.find_bone("Head")
+		var mandibula := sk.find_bone("Jaw")
+		var arriba := sk.get_bone_global_pose(cabeza)*sk.get_bone_global_rest(cabeza).affine_inverse()*punto
+		var abajo := sk.get_bone_global_pose(mandibula)*sk.get_bone_global_rest(mandibula).affine_inverse()*punto
+		agarre = silueta.to_local(sk.to_global(arriba.lerp(abajo,.54))) - presa.basis * Vector3(.415,0.,-.142)
+	var suelo := Vector3(-.47,.063,.20)
+	presa.position = agarre.lerp(suelo,caida*caida)
+	presa.position.y = maxf(suelo.y,presa.position.y)
 	g.aspecto.actualizar(dt,gesto,0.,0.,1.,1)
 	for mat in g.aspecto.pieles:
 		mat.set_shader_parameter("velo",1.)
 		mat.set_shader_parameter("mueca",gesto)
-		mat.set_shader_parameter("direccion",jefe.mirada)
 	g.aspecto.vapor.set_shader_parameter("densidad",velado*1.4)
 	g.aspecto.vapor.set_shader_parameter("ribete",velado*0.45)
 	if t>5.48 and not titulado:
@@ -186,8 +198,9 @@ func avanzar(g,dt: float) -> bool:
 	var acerca:=smoothstep(0.,3.85,t)
 	var retirada:=smoothstep(4.4,6.38,t)
 	var volver:=smoothstep(6.10,DURACION,t)
-	var vista:=p+Vector3(5.18,1.45,3.32).lerp(Vector3(.82,1.61,3.24),acerca)+Vector3(1.45,.42,2.38)*retirada
-	var centro:=p+Vector3(.52,.56,1.30).lerp(Vector3(0.,1.31,1.11),smoothstep(2.,3.67,t))
+	var vista:=p+Vector3(4.14,1.04,2.77).lerp(Vector3(1.39,1.40,2.64),acerca)+Vector3(2.42,.66,2.7)*retirada
+	vista+=Vector3(-1.28,.17,.35)*smoothstep(3.66,4.76,t)
+	var centro:=p+Vector3(.54,.44,1.35).lerp(Vector3(.02,1.31,1.21),smoothstep(2.,3.67,t))
 	centro+=Vector3(0.,-.10,-.54)*retirada
 	cam.global_position=vista
 	cam.look_at(centro)

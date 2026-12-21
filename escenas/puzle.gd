@@ -135,6 +135,7 @@ extends Node
 ##              roca estilizada que se EMPUJA igual que el `bloque` de piedra (mismo clip, mismo tacto, una casilla por empujón, no tiende vetas) pero pesa lo suyo: mediana 2, pequeña 1 (bloque de
 ##              piedra 3). Modelo `roca_est[_musgo|_magma]_<forma>` (mediana) o `piedra_est[…]_<forma>` (pequeña); `forma` fuera del tamaño pedido = el de por defecto. Mismas señales y condiciones que `bloque`.
 ##              Las rocas GRANDES (roca_est_0 y 4) siguen siendo muro: no se piden aquí. Una placa `pulsador modo=presencia peso=<n>` solo se pisa con ≥ n de peso encima (la jugadora no cuenta)
+##   cofre      cera=<dosis de fuego sostenido> con abierto=<flag> guarda la fusión en <flag>.cera. Tras abrir se lee papel=<texto> con titulo=<texto> y lectura=<flag>.
 ##   cofre      aparece_si=<expresión de si=> (siempre)  abierto=<flag>  modelo=legendario|epico   CofrePuzle (C3): un Cofre3D (arte/piezas/cofre.tscn) en x,y. Con `abierto` ya puesta al
 ##              montar nace ABIERTO; si no, oculto hasta que `aparece_si` se cumpla (se reevalúa cada 0,2 s y al cambiar cualquier flag) y
 ##              entonces APARECE cerrado (con efecto; si ya se cumplía al montar, sin efecto). El jugador lo abre con E a ≤ 2,7 u; al acabar
@@ -238,6 +239,7 @@ extends Node
 ##              Si el nivel no existe todavía, avisa en consola y en pantalla y no hace nada
 ##   entrada    mira=n|e|s|o (hacia dentro)                                          EntradaNivel3D: el punto de llegada de otro nivel; el ID de la pieza es su nombre (`a=Cueva:desde_bosque`).
 ##              La jugadora aparece en su casilla mirando a `mira` o, sin ella, hacia donde hay más suelo libre seguido. Es también su punto de reaparición. No dibuja ni bloquea
+##   colmena    vacia=si deja solo el banco, sin panal ni abejas.
 ##   colmena    arbol=si|no (si; 13/12: trae su árbol, TIERRA en el tronco la tira con abejas) Colmena3D (F1, 29/10): colgada de un árbol. VIENTO: cae el panal (`panal` 1–2, una vez: flag `<nivel>.colmena.<id>`). FUEGO: arde, nube de
 ##              veneno 3 s y nada de panal. Primitivas hasta que haya pieza. Señales `cae_panal`, `arde`; condición `colgada`|`vacia`
 ##   nube_veneno  vida=<s> (6; 0 = permanente)  radio=<casillas> (1)                 NubeVeneno3D (F4, 29/10): una nube de veneno con vida propia. Envenena a quien esté dentro (2 de vida/s y 3 s después; el antídoto, la capucha de musgo y el
@@ -687,7 +689,7 @@ const CLAVES: Dictionary = {
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
 	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},
-	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas"},
+	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas", "cera": "f", "papel": "texto", "titulo": "texto", "lectura": "flag"},
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
 	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b", "riego": "f"},
@@ -703,7 +705,7 @@ const CLAVES: Dictionary = {
 	"brote_chispa": {"coge_si": "expr", "rebrota": "f"}, "cristal_escarcha": {"coge_si": "expr", "rebrota": "f"},
 	"rebusca": {"coge_si": "expr", "rebrota": "f", "bioma": "s:bosque|ruinas|cueva|pantano"},      # 10/12: montón de rebusca; `bioma=` elige el loot de suelo
 	"nenufar": {"coge_si": "expr", "rebrota": "f"}, "espadana": {"coge_si": "expr", "rebrota": "f"},
-	"colmena": {"arbol": "s:si|no", "solido": "b"},
+	"colmena": {"arbol": "s:si|no", "solido": "b", "vacia": "b"},
 	"baba": {"seca":"b"},
 	"condensador": {"agua":"f","capacidad":"f"},
 	"liquidos": {"agua":"f","aceite":"f","salmuera":"f"},
@@ -2510,6 +2512,10 @@ class CerrojoPuzle extends Node3D:
 ## PIDEN estados (ocultar / aparecer / abrir / poner_estado). Estados: oculto → cerrado → abierto. `ctrl` es un objeto con esa API (el Cofre3D real, o uno
 ## falso en una prueba). Sin modelo o sin tapa que animar (arte sin importar) el cofre funciona igual, solo que sin dibujo.
 class CofrePuzle extends Node3D:
+	const SelloCera = preload("res://objetos/sello_cera_3d.gd")
+	var cera: SelloCera
+	var papel: Habla3D
+	var _nota: Dictionary = {}
 	signal aparecido
 	signal abierto
 	var celda: Vector2i = Vector2i.ZERO
@@ -2564,6 +2570,25 @@ class CofrePuzle extends Node3D:
 				_capa0 = _cuerpo.collision_layer
 		_poner_estado("oculto")                  # sin parpadeo: hasta `arrancar` (con todas las piezas montadas) no se sabe cuál toca
 
+	func configurar_sello(p: Dictionary) -> void:
+		if p.has("cera"):
+			cera = SelloCera.new()
+			cera.name = "Cera"
+			cera.preparar(float(p.cera), flag_abierto + ".cera", modelo)
+			add_child(cera)
+		if p.has("papel"):
+			_nota = {"texto": p.papel, "titulo": p.get("titulo", ""), "flag": p.get("lectura", "")}
+
+	func _mostrar_papel() -> void:
+		if _nota.is_empty() or papel != null:
+			return
+		papel = Habla3D.new()
+		papel.name = "Papel"
+		papel.en_cofre = true
+		papel.preparar("nota", celda, _nota)
+		papel.position = Vector3(0, 0.62, 0.15)
+		add_child(papel)
+
 	## Segunda pasada: ya están todas las piezas, así que `aparece_si` se puede evaluar. Una partida cargada manda: `abierto` puesta = nace abierto.
 	func arrancar() -> void:
 		iniciado = true
@@ -2579,6 +2604,9 @@ class CofrePuzle extends Node3D:
 
 	func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
 		var puesta: bool = valor != null and not (valor is bool and valor == false)
+		if cera != null and nombre == cera.bandera:
+			cera.actualizar(not es_oculto, es_abierto)
+			return
 		if nombre == flag_abierto and puesta and not es_abierto:
 			_poner_estado("abierto")             # la partida se cargó DESPUÉS de montar el nivel
 		else:
@@ -2595,6 +2623,10 @@ class CofrePuzle extends Node3D:
 		if modelo != null:
 			modelo.visible = not es_oculto       # Cofre3D.ocultar() no hace nada sin tapa: se asegura aquí
 		_colision(not es_oculto)
+		if cera != null:
+			cera.actualizar(not es_oculto, es_abierto)
+		if es_abierto:
+			_mostrar_papel()
 		_columna_actualizar()
 
 	## Colisión del jugador (la casilla) y del cuerpo del modelo: solo existen mientras el cofre existe.
@@ -2638,6 +2670,8 @@ class CofrePuzle extends Node3D:
 		es_oculto = false
 		es_cerrado = true
 		_colision(true)
+		if cera != null:
+			cera.actualizar(true, false)
 		# 30/11 (Pablo: «cuando aparezca un cofre la cámara se mueve momentáneamente al cofre», como Link's Awakening): el estado lógico cambia YA (la colisión, la señal, las pruebas), pero el
 		# EFECTO (pop del modelo, destello, columna de luz, logro «cofre_aparece» con su aviso) lo hace `ViajeCamaraCofre` cuando la cámara ya ha llegado, o al instante si el cofre está a la vista,
 		# lejísimos, el viaje está apagado o no hay cámara (pruebas con un mundo falso). Un solo punto para todos los cofres del motor de puzles. Ver presentacion/viaje_camara_cofre.gd.
@@ -2661,7 +2695,7 @@ class CofrePuzle extends Node3D:
 	func abrir() -> bool:
 		if not es_cerrado or _abriendo:
 			return false
-		if not sellado_cumplido():
+		if not sellado_cumplido() or not _cabe_premio():
 			return false
 		if (glifo != "" or calidad in ["epico", "legendario"]) and ctrl != null:
 			# El cofre que da un glifo: lo abre la secuencia (cámara, luz, tapa, glifo, libro). Ella llama a `Cofre3D.abrir` a su hora.
@@ -2719,7 +2753,21 @@ class CofrePuzle extends Node3D:
 
 	## ¿Se cumple `abre_si`? (vacío = sí).
 	func sellado_cumplido() -> bool:
+		if cera != null and not cera.fundida:
+			return false
 		return expr_abre.is_empty() or puzle == null or bool(puzle.call("cumple_expr", expr_abre))
+
+	## El arcón de cera con un premio fijo sigue disponible si no cabe en la bolsa.
+	func _cabe_premio() -> bool:
+		if cera == null or da.size() != 1 or da[0].has("tabla"):
+			return true
+		var id := String(da[0].que)
+		if id == "oro" or Estado.i().sitio_para(id) >= int(da[0].n):
+			return true
+		var lz := get_tree().get_first_node_in_group("spellcaster")
+		if lz != null and lz.has_method("avisar"):
+			lz.call("avisar", "Haz sitio en la mochila para recoger el premio.", Color("ffdb83"))
+		return false
 
 	## `da=`: el botín del cofre, UNA vez, al acabar de abrirse (un cofre que nace ya abierto no vuelve a dar). Oro y lo que quepa en la mochila (lo que no cabe se queda y se avisa).
 	## Devuelve lo que entró: [{que, n}].
@@ -2778,12 +2826,17 @@ class CofrePuzle extends Node3D:
 			LaminaGlifo.mostrar(self, sello, true, true)          # 23/11: la ficha del sello nuevo (pausa y se cierra con E/clic)
 
 	func _al_abrirse() -> void:
+		# La mochila puede llenarse mientras se mueve la tapa.
+		if not _cabe_premio():
+			_poner_estado("cerrado")
+			return
 		_abriendo = false
 		es_cerrado = false
 		es_abierto = true                         # antes de poner la flag: su aviso no debe tomarse por una carga de partida
 		_columna_actualizar()                     # apaga la columna de luz
 		if calidad != "" and Objetos.CALIDADES.has(calidad) and get_parent() is Node3D and is_inside_tree():
 			VfxCalidad3D.motas(get_parent() as Node3D, global_position + Vector3(0.0, 1.0, 0.0), Objetos.CALIDADES[calidad]["color"], MOTAS_APERTURA, 1.4, 0.1, 2.0, 0.5)
+		_mostrar_papel()
 		botin_dado = dar_botin()
 		_dar_sello()
 		if flag_abierto != "":
@@ -2816,7 +2869,10 @@ class CofrePuzle extends Node3D:
 			# Sellado: se ve pero no se abre. El aviso dice que algo tiene que despertarlo (el receptor y el pulso, PLAN §8).
 			var lz: Node = get_tree().get_first_node_in_group("spellcaster")
 			if lz != null and lz.has_method("avisar"):
-				lz.call("avisar", TXT_COFRE_SELLADO, Color(0.7, 0.85, 1.0))
+				var texto := TXT_COFRE_SELLADO
+				if cera != null and not cera.fundida:
+					texto = "Cera. Lanza un haz de fuego y vuelve a mantener pulsada la misma tecla."
+				lz.call("avisar", texto, Color(0.7, 0.85, 1.0))
 			get_viewport().set_input_as_handled()
 			return
 		if abrir():
@@ -4287,6 +4343,10 @@ func _crear(pz: Pieza) -> void:
 			cf.preparar(pz.celda, pz.exprs.get("aparece_si", []), String(pz.p.get("abierto", "")), self, mundo,
 				String(ESCENAS_COFRE_CUEVA.get(String(pz.p.get("modelo", "")), ESCENA_COFRE)), pz.exprs.get("abre_si", []), String(pz.p.get("glifo", "")))
 			cf.da = pz.p.get("da", [])
+			if pz.p.has("cera") and (float(pz.p.cera) <= 0.0 or cf.flag_abierto == ""):
+				_avisar_pieza(pz, "La cera pide una dosis positiva y abierto=<flag>")
+			else:
+				cf.configurar_sello(pz.p)
 			cf.sello = String(pz.p.get("sello", ""))
 			cf.gasta = bool(pz.p.get("gasta", false))
 			cf.reto = String(pz.p.get("reto", ""))
@@ -4727,6 +4787,7 @@ func _crear(pz: Pieza) -> void:
 			var cm := Colmena3D.new()
 			cm.name = pz.id
 			cm.con_arbol = String(pz.p.get("arbol", "si")) != "no"      # 13/12: cuelga de un árbol propio (el golpe de tierra en el tronco la tira)
+			cm.vacia_inicial = bool(pz.p.get("vacia", false))
 			cm.preparar(pz.celda, nivel)
 			cont.add_child(cm)
 			pz.nodo = cm

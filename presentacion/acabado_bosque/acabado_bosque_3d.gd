@@ -138,7 +138,7 @@ var _impactos_oidos := false
 var costa_previa: Mesh
 var costa_curva: Mesh
 var talud: ShaderMaterial
-var cantos := MultiMeshInstance3D.new()
+var cantos: MultiMeshInstance3D
 var reloj := 2.75
 var listo := false
 ## true al terminar el montaje, salga bien o no (el velo de carga lo espera).
@@ -188,8 +188,10 @@ func _montar() -> void:
 	_antes_de_preparar()
 	t0 = Time.get_ticks_msec()
 	var mapa := ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, _bytes_mapa))
+	cantos = MultiMeshInstance3D.new()
 	if not puntos.is_empty():
 		_agrupar_cantos(puntos)
+	bosque.add_child(cantos)
 	marcas.append("mapa %d" % (Time.get_ticks_msec() - t0))
 	bosque.add_child(diorama)
 	diorama.preparar(bosque._camara, capa_diorama)
@@ -582,7 +584,7 @@ func _agrupar_cantos(puntos: Dictionary) -> void:
 		mm.set_instance_transform(i, piezas[i])
 		mm.set_instance_color(i, Color("605b52").lerp(Color("ac9976"), rng.randf()))
 	cantos.multimesh = mm
-	bosque.add_child(cantos)
+
 
 
 ## Sobre los bytes RGBA del mapa (antes get/set_pixel: el mismo resultado, más rápido).

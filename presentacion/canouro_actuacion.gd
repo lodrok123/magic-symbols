@@ -1,17 +1,36 @@
 extends AnimationPlayer
-## Reproduce las acciones locales de Blender en el esqueleto original, sin segunda malla.
+## Las animaciones y los dientes comparten el esqueleto del jefe.
+const CUERPO = preload("res://presentacion/canouro_mandibula.res")
 const LIB = preload("res://presentacion/canouro_acciones.res")
 var actual := -1
 var usados := {}
 var nombres := {}
 var restante := 0.0
 var previo := ""
+var espera_herida:=0.
 var vida := 0.0
 var garra := 0
 var arbol: AnimationTree
 
 func montar(c: Combate3D) -> void:
 	var sk := c.pj._esqueleto()
+	var mandibula := sk.add_bone("Jaw")
+	sk.set_bone_parent(mandibula,sk.find_bone("Head"))
+	sk.set_bone_rest(mandibula,CUERPO.get_meta("articulacion"))
+	sk.reset_bone_pose(mandibula)
+	for pieza in c._niebla.cuerpo:
+		if pieza.material_overlay==null: continue
+		var base: Material = pieza.get_active_material(0)
+		pieza.mesh=CUERPO
+		pieza.skin=CUERPO.get_meta("enlace")
+		pieza.set_surface_override_material(0,base)
+		var boca:=MeshInstance3D.new()
+		boca.name="Denticion"
+		boca.mesh=CUERPO.get_meta("denticion")
+		boca.skin=CUERPO.get_meta("dental")
+		pieza.add_child(boca)
+		boca.skeleton=boca.get_path_to(sk)
+		break
 	sk.add_child(self)
 	root_node = NodePath("..")
 	callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -53,8 +72,10 @@ func combatir(g, estado: String, destino: String, dt: float) -> void:
 	restante=maxf(0.,restante-dt)
 	var tiempo: float=g.t
 	var dur: float=g.duracion
-	if c.health<vida and estado in ["INICIO","CAIDO","CEGADO"] and c._cv2.expuesto():
+	espera_herida=maxf(0.,espera_herida-dt)
+	if c.health<vida and espera_herida<=0. and restante<=0. and (estado!="CAIDO" or dur-tiempo>=1.17) and estado in ["INICIO","CAIDO","CEGADO"] and c._cv2.expuesto():
 		gesto(8,0.40)
+		espera_herida=.95
 	vida=c.health
 	if nuevo and estado not in ["INICIO","FRENA"]:
 		restante=0.
@@ -69,7 +90,8 @@ func combatir(g, estado: String, destino: String, dt: float) -> void:
 				tocar(14,0.46)
 			else:
 				tocar(2 if c.moviendo>0 else 1)
-		"RETIRADA": tocar(12,dur)
+		"RETIRADA","FURIA": tocar(12,dur)
+		"RESUELLO": tocar(7)
 		"SALTO": tocar(16 if destino=="CAIDO" else (14 if destino=="GARRA" else 9),dur,0.065)
 		"PATRULLA": tocar(10)
 		"AMAGO": tocar(11,dur)
@@ -83,14 +105,13 @@ func combatir(g, estado: String, destino: String, dt: float) -> void:
 		"APUNTA": tocar(23 if g._segunda else 19,dur)
 		"FIJA_CARGA": tocar(20,dur)
 		"CORRE": tocar(21,0.50,0.045)
-		"FRENA": tocar(22,dur)
+		"FRENA": tocar(7 if g._garra_final else 22,dur)
 		"DERRAPE": tocar(25,dur,0.035)
 		"ATURDIDO":
-			if g._derribado:
+			if g._quemado_por_muro:
 				if tiempo>1.76667: tocar(26,0.,0.035)
 				else: tocar(27,1.76667,0.045)
 			else:
 				tocar(24 if dur-tiempo<0.69 else 7)
 		"TAMBALEO": tocar(28,dur)
 	mover(dt)
-

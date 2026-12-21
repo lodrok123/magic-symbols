@@ -1,0 +1,81 @@
+{
+  "puzzles": [
+    {
+      "id": "ds_puente_torcido",
+      "titulo": "El puente torcido",
+      "sala": 1,
+      "nivel": "Bosque 01",
+      "objetivo": "Baja el puente soltando las dos amarras.",
+      "antes": "Avanza por separado hasta cada lado del murete. Quema un cabo con cada Flecha.",
+      "solucion": "Desde el lateral izquierdo, traza un Haz de fuego a lo largo de las dos cuerdas.",
+      "receta": "Fuego + Haz",
+      "reutilizacion_y_trabajo_pendiente": "Las amarras están alineadas a la misma profundidad en esta versión."
+    },
+    {
+      "id": "ds_guardia_claro",
+      "titulo": "La mecha viajera",
+      "nivel": "Bosque 01",
+      "sala": 2,
+      "objetivo": "Enciende los dos braseros de los extremos del claro.",
+      "antes": "Busca un tiro limpio hacia cada brasero fijo y dispara por separado.",
+      "solucion": "Levanta un Muro de fuego sobre la ruta del farol. Al pasar por la llama, llevará fuego a los dos extremos.",
+      "receta": "Fuego + Muro",
+      "reutilizacion_y_trabajo_pendiente": "Prueba también a encender el farol con una flecha."
+    },
+    {
+      "id": "ds_escolta",
+      "titulo": "El escolta",
+      "sala": 3,
+      "nivel": "Bosque 02",
+      "objetivo": "Derriba al arquero. El jabalí también atrae a Buscar.",
+      "antes": "Deja que pase la carga y dispara a mano por el hueco.",
+      "solucion": "El Muro de fuego quema flechas normales. También puedes dejar pasar al jabalí, colocarte entre él y el arquero y esquivar la carga de vuelta.",
+      "receta": "Fuego + Muro y Flecha + Buscar",
+      "reutilizacion_y_trabajo_pendiente": "El jabalí recibe la guía en esta escena. Su carga futura no se anticipa en la cinta."
+    },
+    {
+      "id": "ds_campana_leonardo",
+      "titulo": "La campana de Leonardo",
+      "sala": 4,
+      "nivel": "Bosque 03",
+      "objetivo": "Haz arder la barda al pasar bajo la campana.",
+      "antes": "Conserva el Muro. Colócalo al iniciarse la carga, justo bajo la campana.",
+      "solucion": "Planta Fuego + Suelo bajo la campana y apártate hacia el sur. La carga dispara la trampa.",
+      "receta": "Fuego + Suelo",
+      "reutilizacion_y_trabajo_pendiente": "El contacto con la barda se mide por proximidad. La campana es provisional."
+    },
+    {
+      "id": "ds_cubo_rajado",
+      "titulo": "El cubo rajado",
+      "sala": 5,
+      "nivel": "Gondemunde",
+      "objetivo": "Llena el pozo del claustro.",
+      "antes": "Sostén Agua + Haz sobre el pozo varias veces. Puedes conservar el agua de cada intento.",
+      "solucion": "Apunta al cubo. Un Haz apenas cubre la grieta. Con dos, el cubo baja y abre la cisterna.",
+      "receta": "Agua + Haz ×2",
+      "reutilizacion_y_trabajo_pendiente": "El porcentaje sustituye al chorro visible de la fuga."
+    },
+    {
+      "id": "ds_contrapeso_prestado",
+      "titulo": "El contrapeso prestado",
+      "sala": 6,
+      "nivel": "Ruinas 02",
+      "objetivo": "Sube al balcón del cofre.",
+      "antes": "Empuja la piedra por el carril derecho hasta el plato. Pisa la cabina para soltar el freno.",
+      "solucion": "Desde la cabina, coloca Tierra + Suelo + Posición + Permanencia sobre el plato.",
+      "receta": "Tierra + Suelo + Posición + Permanencia",
+      "reutilizacion_y_trabajo_pendiente": "El carril es plano y la vuelta con B es provisional."
+    },
+    {
+      "id": "ds_barca_gira",
+      "titulo": "La barca que gira",
+      "sala": 7,
+      "nivel": "Pantano",
+      "objetivo": "Cruza desde el muelle de postes dorados.",
+      "antes": "Camina sobre la barca cuando atraque. También puedes pulsar B entre los postes para esperar a bordo en cuanto llegue.",
+      "solucion": "Pon peso en la toma seca de la izquierda. La siguiente parada en la orilla sur durará más. Puedes volver desde la otra orilla.",
+      "receta": "Tierra + Suelo + Permanencia",
+      "reutilizacion_y_trabajo_pendiente": "La barca sigue una ruta circular programada y desembarca sola."
+    }
+  ]
+}

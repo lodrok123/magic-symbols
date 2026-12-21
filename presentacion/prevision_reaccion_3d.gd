@@ -69,6 +69,7 @@ const ESTILO: Dictionary = {
 	"enraiza": ["¡Enraizado!", Color(0.45, 0.7, 0.25)],      # R3: la naturaleza sujeta al enemigo con raíces
 	"libera": ["Libera", Color(1.0, 0.6, 0.3)],
 	"escarcha": ["Escarcha", Color(0.8, 0.95, 1.0)],
+	"calienta_cera": ["Mantén el haz para fundir la cera", Color("ffcf61")],
 	"calienta": ["Al rojo", Color(1.0, 0.45, 0.2)],
 	"electrifica": ["Electrifica", Color(1.0, 0.92, 0.3)],     # B3: el rayo sobre una casilla mojada
 	"descarga": ["Descarga", Color(1.0, 0.92, 0.3)],           # B5: el rayo que cruza el charco de un hechizo de agua descarga sobre toda la zona (el mismo amarillo eléctrico que «Electrocuta»)

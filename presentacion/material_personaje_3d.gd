@@ -245,9 +245,80 @@ vec3 pintar_jugadora(vec3 col, vec3 sin_sombra, vec4 t, vec2 uv, vec3 n) {
 	}
 	return col;
 }
+// El índice cero deja intactos a los personajes sin pintura de sumicio.
+uniform int sumicio = 0;
+const int GUERRERO = 1;
+const int ESPADACHIN = 2;
+const int ARQUERO = 3;
+const int ASESINO = 4;
+const int CHAMAN = 5;
+
+vec3 pintar_sumicio(vec3 col, vec4 t, vec2 uv, vec3 n) {
+	float L=dot(n,normalize(vec3(-.57,.72,.44)));
+	float trazo=pincel_tela(uv*1.52)+.62*pincel_tela(uv*3.25)+.27*pincel_tela(uv*6.6);
+	float valor=dot(t.rgb,vec3(.30,.59,.11));
+	vec3 bajo=texture(albedo_tex,uv,1.8).rgb;
+	float borde=clamp(dot(t.rgb-bajo,vec3(.55,1.1,.35)),-.12,.12);
+	vec3 rgb=pow(max(t.rgb,vec3(.00001)),vec3(.4545));
+	float verde=smoothstep(.15,.26,rgb.g-rgb.b)*smoothstep(.45,.7,rgb.g)*smoothstep(-.13,-.035,rgb.g-rgb.r);
+	float piel=verde;
+	float blanco=smoothstep(.68,.94,rgb.b)*smoothstep(.75,.92,rgb.g);
+	float calido=smoothstep(.06,.17,rgb.r-rgb.g)*(1.-piel);
+	float corte=L+.08*trazo+.61*borde;
+	float medio=smoothstep(-.27,-.015,corte);
+	float alto=smoothstep(.38,.62,corte);
+	vec3 osc=vec3(.48,.37,.45);
+	vec3 pigmento=mix(osc,vec3(.98,.91,.89),medio);
+	pigmento=mix(pigmento,vec3(1.22,1.13,1.02),alto);
+	vec3 tejido=col*pigmento*(1.+.055*trazo+.52*borde);
+	tejido+=sqrt(col)*vec3(.052,.04,.035)*medio;
+	tejido=mix(tejido,col*mix(vec3(.68,.63,.74),vec3(1.,.98,.93),smoothstep(-.38,.49,L))*(1.+.018*trazo),blanco);
+	float brillo=smoothstep(.39,.55,corte)*(1.-smoothstep(.65,.84,corte));
+	vec3 pelo=col*mix(vec3(.59,.38,.43),vec3(1.15,.97,.86),smoothstep(-.26,.08,corte));
+	pelo*=1.+alto*.20+.085*trazo+.62*borde;
+	pelo+=vec3(.12,.061,.025)*brillo*smoothstep(-.07,.08,borde+.033*trazo);
+	if (sumicio == GUERRERO || sumicio == ESPADACHIN) {
+		tejido=mix(tejido,pelo,.79*calido);
+	}else if(sumicio == ARQUERO){
+		tejido*=mix(vec3(1.),vec3(.79,.81,.92),calido);
+	}else{
+		tejido*=mix(vec3(1.),vec3(1.14,.91,.95),smoothstep(.01,.13,rgb.b-rgb.g+.09));
+	}
+	float suave=smoothstep(-.44,.08,L+trazo*.029);
+	vec3 carne=col*mix(vec3(.54,.62,.40),vec3(.96,1.03,.82),suave);
+	carne+=alto*vec3(.055,.037,.008);
+	float oreja=smoothstep(.11,.2,rgb.r-rgb.g)*smoothstep(.73,.88,rgb.r)*smoothstep(.40,.58,rgb.b);
+	tejido=mix(tejido,col*vec3(1.03,.72,.65),oreja);
+	col=mix(tejido,carne,piel);
+	col=mix(col,t.rgb,.11+.14*float(sumicio == CHAMAN));
+	if(sumicio == ASESINO) col*=vec3(1.09,1.04,1.08);
+	vec3 acento=vec3(1.);
+	if(sumicio == GUERRERO) acento=vec3(1.34,.77,.57);
+	if(sumicio == ESPADACHIN) acento=vec3(.69,.87,1.32);
+	if(sumicio == ARQUERO) acento=vec3(.52,1.10,.99);
+	if(sumicio == ASESINO) acento=vec3(1.28,.56,.67);
+	if(sumicio == CHAMAN) acento=vec3(1.24,1.06,.65);
+	float tinte_ropa=smoothstep(.04,.17,rgb.r-rgb.b)*(1.-piel)*(1.-blanco);
+	col*=mix(vec3(1.),acento,tinte_ropa*.61);
+	if(sumicio == ESPADACHIN || sumicio == ARQUERO){
+		float v=dot(col,vec3(.30,.58,.12));
+		vec3 azulado=sumicio == ESPADACHIN?vec3(.58,.93,1.40):vec3(.40,1.17,.82);
+		col=mix(col,azulado*v,tinte_ropa*(sumicio == ESPADACHIN?.34:.53));
+	}
+	if(sumicio == ARQUERO) col*=mix(vec3(1.),vec3(1.25,1.24,1.15),tinte_ropa);
+	col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.035);
+	col=max(col,vec3(0.));
+	float reflejo=smoothstep(.65,.86,valor)*smoothstep(.10,.40,borde*4.)*(1.-smoothstep(2.,6.,length(fwidth(uv*1024.))));
+	col+=vec3(.055,.05,.04)*reflejo;
+	return col;
+}
+
 void fragment() {
 	vec4 t = tiene_tex ? texture(albedo_tex, UV) : vec4(1.0);
 	vec3 col = t.rgb * albedo_color.rgb;
+	if (sumicio != 0 && tiene_tex) {
+		col = pintar_sumicio(col, t, UV, normalize(mat3(INV_VIEW_MATRIX)*NORMAL));
+	}
 	vec3 sin_sombra = col;
 	vec3 rebote_tela = vec3(0.0);
 	if (tela_pintada) {

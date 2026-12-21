@@ -10,6 +10,7 @@ extends SceneTree
 ##   · con el enemigo pegado a la mano el haz no desaparece (HAZ_CORTE_MIN_U).
 
 class MundoFalso extends Node3D:
+	var estilo := ""
 	var _lado: int = 20
 	var _helada: Dictionary = {}
 	var _bloqueadas: Dictionary = {}
@@ -51,6 +52,7 @@ func _initialize() -> void:
 	_con_muro()
 	_muerto_y_lado()
 	_pegado()
+	_contacto_bosque()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 
@@ -235,3 +237,31 @@ func _pegado() -> void:
 	_lanzar(_hz("agua", {"linea_x": 3}))
 	var largo: float = _largo(_vol())
 	_ok("4 un enemigo pegado a la mano: recibe el golpe (%.0f→%.1f) y el haz no se queda en nada (%.2f u ≥ %.1f)" % [v, e.health, largo, HechizoVivo.HAZ_CORTE_MIN_U - 0.1], e.health < v and largo >= HechizoVivo.HAZ_CORTE_MIN_U - 0.1)
+
+# En bosque el haz de una casilla puede rozar un cuerpo con el eje descentrado.
+# El punto de daño no debe cambiar y el VFX debe identificar a la misma criatura.
+func _contacto_bosque() -> void:
+	for el in ["agua", "rayo", "fuego", "viento"]:
+		for desplazamiento in [0.0, 0.56]:
+			_montar()
+			_m.estilo = "bosque"
+			var e := _enemigo(Vector2i(5, 8))
+			e.position.z += desplazamiento
+			var segundo := _enemigo(Vector2i(7, 8))  # Fuera de la salpicadura adyacente del rayo.
+			var vida := e.health
+			var v2 := segundo.health
+			var corta := not HechizoVivo.HAZ_ATRAVIESA_ENEMIGOS.has(el)
+			_lanzar(_hz(el, {"linea_x": 1}))
+			var caso := "%s lateral %.2f" % [el, desplazamiento]
+			var impactos: Array = _vol().haz.choques.filter(func(c: Dictionary) -> bool: return c.get("cuerpo_id", 0) == e.get_instance_id())
+			_ok(caso + " identifica el cuerpo una sola vez", impactos.size() == 1)
+			_ok(caso + " respeta la regla de corte", _hay_corte(_vol()) == corta and (not corta or segundo.health == v2))
+			if el != "viento":
+				_ok(caso + " alcanza al primero", e.health < vida)
+			if impactos.size() != 1:
+				continue
+			var ch: Dictionary = impactos.front()
+			var radio: float = e._col.shape.radius
+			var dif: Vector3 = ch.punto - e._col.global_position
+			_ok(caso + " contacto en la superficie de la cápsula", is_equal_approx(Vector2(dif.x, dif.z).length(), radio) and absf(dif.y) <= maxf(0.0, e._col.shape.height * 0.5 - radio) + 0.001)
+			_ok(caso + " normal hacia fuera", is_equal_approx(ch.normal.length(), 1.0) and ch.normal.dot(dif) > 0.0)

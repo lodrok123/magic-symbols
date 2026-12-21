@@ -97,7 +97,7 @@ func actualizar(dt: float, tension: float, fatiga: float, vuelo: float, alerta: 
 	var punto := jefe.pj.global_position + Vector3.UP*1.1 + frente*(0.5+calor*0.68)
 	calor = maxf(calor-dt*1.48,0.0) if cubierto else 0.0
 	luz.global_position = punto
-	luz.light_energy = calor*calor*2.6
+	luz.light_energy = calor*calor*.24
 	for i in chispas.size():
 		var a := i*2.4 + (1.-calor)*2.5
 		var k := clampf(calor*1.28-float(i%4)*0.085,0.,1.)
@@ -109,13 +109,15 @@ func actualizar(dt: float, tension: float, fatiga: float, vuelo: float, alerta: 
 			chispa.scale = Vector3.ONE*(0.45+0.85*k)
 	for mat in pieles:
 		mat.set_shader_parameter("velo",oscuridad)
-		mat.set_shader_parameter("fuego",calor)
+		mat.set_shader_parameter("fuego",0.)
+		mat.set_shader_parameter("absorcion",calor)
+		mat.set_shader_parameter("orilla",1. if fase==2 else 0.)
 		mat.set_shader_parameter("impacto",punto)
 		mat.set_shader_parameter("tension",tension)
 		if velo.ojos.size() >= 2:
 			mat.set_shader_parameter("cabeza",velo.ojos[0].global_position.lerp(velo.ojos[1].global_position,0.5))
-	vapor.set_shader_parameter("densidad",velo.densidad*(0.94 if fase==1 else (0.78 if fase==2 else 0.53)) + calor*0.5)
-	vapor.set_shader_parameter("fuego",calor)
+	vapor.set_shader_parameter("densidad",velo.densidad*(0.94 if fase==1 else (0.78 if fase==2 else 0.53)) + calor*1.7)
+	vapor.set_shader_parameter("fuego",0.)
 	vapor.set_shader_parameter("impacto",punto)
 	for ojo in velo.ojos:
 		ojo.visible = pieles.is_empty() and oscuridad>0.3

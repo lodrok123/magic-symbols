@@ -3214,7 +3214,7 @@ func _construir_orillas() -> void:
 		caja.surface_set_material(0, m)
 		_multimalla(caja, franjas)
 	if not piedras.is_empty():
-		var roca: Mesh = (Formas3D.instancia("piedra", Color(0.7, 0.66, 0.6), 1.0) as MeshInstance3D).mesh
+		var roca: Mesh = Formas3D.malla("piedra")
 		_multimalla(roca, piedras)
 
 
@@ -8709,6 +8709,9 @@ func _process(delta: float) -> void:
 		# el bosque no cambie de aspecto delante del jugador. Tope de 20 s por si no terminara.
 		var acabado_hecho: bool = _acabado_bosque == null or _acabado_bosque.hecho or _t_velo > 20.0
 		if _f_velo > 10 and (_t_velo >= PRECALENTAR or _ya_precalentado) and acabado_hecho:
+			# 20/12: la tabla de formas de las paredes `#` de los hechizos (el primer choque con un muro tardaba 3,7 a 5,9 s en el Bosque 01) se hace AHORA, con el
+			# nivel ya montado entero (como cuando se hacía en el primer choque) y todavía tapado por el velo.
+			FormasHechizo.precalentar()
 			_velo.queue_free()
 			_velo = null
 			_fx.limpiar_restos()      # 7/12: sin esto los cristales de hielo del precalentado se veían en el punto de aparición

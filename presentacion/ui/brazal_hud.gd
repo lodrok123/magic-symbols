@@ -6,7 +6,7 @@ extends Control
 ##   · solo con la guardia alzada, o `T_ABIERTO` s tras un cambio: los cuatro huecos (1–4) en una tira de pergamino, y el nombre de la activa.
 ## Nombres: «gema» = cada hueco (1–4); «esencia» = lo que se gasta. Sin texto fijo.
 const BRAZAL := preload("res://arte/iconos/brazal_resguardo.png")
-const NOMBRES := ["Resina","Baba","Humo","Rocío"]
+const NOMBRES := ["Fuego","Tierra","Humo","Agua"]
 const T_ABIERTO := 2.5                             ## s que siguen a la vista los huecos tras un cambio
 const RADIO := 34.0
 const CENTRO := Vector2(48, 72)

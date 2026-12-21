@@ -13,6 +13,7 @@ func _escenario() -> void:
 	await cargar("res://escenas/PruebaArenaCombate.tscn", true)
 	if maqueta == null or lanzador == null:
 		return
+	Sensacion3D.ACTIVA = true  # Esta prueba mide la pose con los efectos activos, independientemente de los ajustes guardados.
 	var z: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
 	for id in ["escudo_a", "escudo_b", "coraza_arena", "limo_brasa_arena"]:
 		var n: Node = z.nodo(id) if z != null else null

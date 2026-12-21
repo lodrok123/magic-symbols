@@ -20,11 +20,17 @@ func _jefe_en_encuadre(base: Vector3, pies: Vector3, dt: float, snap: bool) -> f
 		var tx := ty * ventana.x / ventana.y
 		var separacion: Vector3 = encuadre_salto[0]-pies
 		var centro := pies.lerp(encuadre_salto[0],0.5-clampf(separacion.dot(h)*0.005,-0.10,0.10))+Vector3.UP*1.12
+		if encuadre_salto.size()>4:
+			centro=encuadre_salto[0]+Vector3.UP*.85
 		var d := maxf(cp_dist*1.28,normal)
 		# Límites del campo visual con margen para el HUD y el arco del salto.
 		for punto in encuadre_salto + [pies,pies+Vector3.UP*1.6]:
 			var p: Vector3 = eje.transposed()*(punto-centro)
 			d = maxf(d,p.z+maxf((absf(p.x)+1.55)/(tx*0.86),(absf(p.y)+0.85)/(ty*0.73)))
+		# Solo la derrota usa dos puntos. La panorámica mantiene la orientación de A.
+		if encuadre_salto.size()==2:
+			centro=encuadre_salto[0]+Vector3.UP*.95
+			d=cp_dist*1.25
 		var seguir := 1.0 if _apertura==0.0 else k
 		_centro_salto = _centro_salto.lerp(centro,seguir)
 		_dist_salto = lerpf(_dist_salto,d,seguir)
@@ -37,4 +43,3 @@ func _jefe_en_encuadre(base: Vector3, pies: Vector3, dt: float, snap: bool) -> f
 
 func horizonte() -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP,deg_to_rad(_yaw_vista))*_adelanto_encuadre(cp_elev+_elev_extra)
-

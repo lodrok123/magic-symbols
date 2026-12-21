@@ -634,7 +634,13 @@ func teñir_baston(color: Color, energia: float = 0.0) -> void:
 func reequipar() -> void:
 	for p in _equipo:
 		if is_instance_valid(p) and p.get_parent() is BoneAttachment3D:
-			p.get_parent().free()
+			var anclaje := p.get_parent()
+			if id in SUMICIOS:
+				# Conservar los materiales hasta que el renderizador termine el fotograma.
+				anclaje.hide()
+				anclaje.queue_free()
+			else:
+				anclaje.free()
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
 	if id in ["jugadora_intermedia","jugadora_base"]:
@@ -860,7 +866,12 @@ func _rol_por_defecto() -> String:
 
 ## Fija el rol visual: el color del rim (`color_rim` alfa 0 = el de serie del rol) y si lleva silueta a través de paredes.
 func set_rol_visual(rol: String, color_rim: Color = Color(0, 0, 0, 0)) -> void:
+	var cambio := rol_visual != rol
 	rol_visual = rol
+	if cambio and id in SUMICIOS:
+		for par in _juguete:
+			par[1].set_shader_parameter("sumicio", SUMICIOS[id] if rol == "enemigo" else 0)
+		_pintar_equipo_sumicio()
 	if _rim_mat == null:
 		return
 	var c: Color = color_rim
@@ -966,6 +977,46 @@ func _preparar_materiales(modelo: Node3D) -> void:
 func _marcar_equipo() -> void:
 	for pieza in _equipo:
 		_marcar_pieza(pieza)
+	if rol_visual == "enemigo" and id in SUMICIOS:
+		_pintar_equipo_sumicio()
+
+
+## Índices del shader de MaterialPersonaje3D. El mismo modelo puede aparecer como NPC.
+const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_archer_chibi": 3, "goblin_asesino": 4, "goblin_chaman": 5}
+
+func _pintar_equipo_sumicio() -> void:
+	var enemigo := rol_visual == "enemigo"
+	for pieza in _equipo:
+		var tipo := str(pieza.get_meta("equipo_id", ""))
+		if tipo == "espada_goblin":
+			pieza.rotation_degrees = Equipo3D.GARROTE_GIRO_GUERRERO_REVISION if enemigo else Equipo3D.GARROTE_GIRO
+		var mallas := pieza.find_children("*", "MeshInstance3D", true, false)
+		if pieza is MeshInstance3D:
+			mallas.append(pieza)
+		for nodo in mallas:
+			var mi := nodo as MeshInstance3D
+			if mi.mesh == null or "orbe" in str(mi.name).to_lower():
+				continue
+			for i in mi.mesh.get_surface_count():
+				var base := mi.get_active_material(i) as StandardMaterial3D
+				if base == null or base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					continue
+				if not enemigo:
+					if base.has_meta("original_sumicio"):
+						mi.set_surface_override_material(i, base.get_meta("original_sumicio"))
+					continue
+				var mat := base.duplicate() as StandardMaterial3D
+				mat.set_meta("original_sumicio", base)
+				var metal := tipo in ["espada_goblin", "daga_goblin", "flecha"]
+				mat.albedo_color = Color("b8e3ff") if metal else Color("ffc98b")
+				mat.emission_enabled = true
+				mat.emission = Color(0.14, 0.28, 0.43) if metal else Color(0.155, 0.066, 0.029)
+				if id == "goblin_archer_chibi":
+					mat.albedo_color = Color("ffe0a6")
+					mat.emission = Color(0.42, 0.21, 0.062)
+				mat.emission_texture = mat.albedo_texture
+				mat.emission_energy_multiplier = 0.53 if mat.albedo_texture != null else 0.12
+				mi.set_surface_override_material(i, mat)
 
 
 ## Lo mismo para una pieza suelta: las del equipo fijo y las que se cogen con la mano (`equipar`: el libro abierto al conjurar, una poción).
@@ -1402,12 +1453,24 @@ const EQUIPO_OCULTO_EN: Dictionary = {
 	"goblin_asesino": {"daga_goblin": ["drown"]},
 }
 
+var _flecha_soltada := false
+
+
 func _actualizar_equipo_solo_en() -> void:
 	var reglas: Dictionary = EQUIPO_SOLO_EN.get(id, {})
 	var ocultas: Dictionary = EQUIPO_OCULTO_EN.get(id, {})
 	if reglas.is_empty() and ocultas.is_empty():
 		return
 	var libre: bool = _arbol == null or not _arbol.active
+	if id == "goblin_archer_chibi":
+		var tiempo := -1.0
+		if not libre and estado_anim() == "atacar":
+			tiempo = _arbol.posicion() + _desde_frac * 1.56
+		elif libre and _ap != null and _ap.assigned_animation == "TensarSostenido":
+			tiempo = _ap.current_animation_position
+		if libre or estado_anim() != "atacar":
+			_flecha_soltada = false
+		_alinear_tiro(tiempo)
 	for p in _equipo:
 		if not is_instance_valid(p):
 			continue
@@ -1420,7 +1483,62 @@ func _actualizar_equipo_solo_en() -> void:
 			var en_estado: bool = estado_anim() in (reglas[pieza] as Array)
 			if en_estado and estado_anim() == "atacar" and _arbol.largo() > 0.0 and _desde_frac + (_arbol.posicion() / _arbol.largo()) * (1.0 - _desde_frac) >= momento_golpe("attack"):   # 5/12: _desde_frac = el arquero empieza el clip más adelante
 				en_estado = false
-			p.visible = libre or en_estado
+			p.visible = libre or (en_estado and not _flecha_soltada)
+
+
+# Los anclajes originales corresponden a ArcheryShot. En TensarSostenido
+# la muñeca derecha gira casi 90 grados respecto al eje del disparo.
+func _alinear_tiro(tiempo: float) -> void:
+	var arco: Node3D
+	var flecha: Node3D
+	for p in _equipo:
+		if not is_instance_valid(p):
+			continue
+		match p.get_meta("equipo_id", ""):
+			"arco": arco = p
+			"flecha": flecha = p
+	if arco == null or flecha == null:
+		return
+	if tiempo < 0.0 and not arco.has_meta("anclaje_reposo"):
+		return
+	for p in [arco, flecha]:
+		if not p.has_meta("anclaje_reposo"):
+			p.set_meta("anclaje_reposo", p.transform)
+		p.transform = p.get_meta("anclaje_reposo")
+		if tiempo < 0.0:
+			p.remove_meta("anclaje_reposo")
+	if tiempo < 0.0:
+		return
+	var izq: Node3D = arco.get_parent()
+	var der: Node3D = flecha.get_parent()
+	var puno := izq.to_global(Vector3(0.009, 0.094, -0.026))
+	var cola := der.to_global(Vector3(-0.009, 0.085, -0.026))
+	var escala := izq.global_basis.y.length()
+	var arriba := global_basis.y.normalized()
+	var eje := (puno + arriba * 0.065 * escala - cola).normalized()
+	if eje.cross(arriba).length_squared() < 0.001:
+		return
+	var lado := arriba.cross(eje).normalized()
+	var vertical := eje.cross(lado)
+	# Inclinar las palas separa la silueta del torso desde la cámara alta.
+	var inclinacion := lerpf(-18.0, -48.0, smoothstep(0.55, 0.91, tiempo))
+	var base_arco := Basis(eje, deg_to_rad(inclinacion)) * Basis(-eje, vertical, lado)
+	base_arco = base_arco.scaled_local(Vector3(1.2, 1.55, 2.65) * escala)
+	var armado := Transform3D(base_arco, puno - base_arco.x * 0.28)
+	arco.global_transform = arco.global_transform.interpolate_with(armado, smoothstep(0.41, 0.71, tiempo))
+	var base_flecha := Basis(lado, eje, -vertical).scaled_local(Vector3(2.0, 1.95, 2.0) * escala)
+	var cargada := Transform3D(base_flecha, cola + base_flecha.y * 0.30)
+	flecha.global_transform = flecha.global_transform.interpolate_with(cargada, smoothstep(0.32, 0.73, tiempo))
+
+
+# El efecto de combate puede adelantarse un fotograma al árbol de animación.
+func soltar_flecha_visual(respaldo: Vector3) -> Vector3:
+	for p in _equipo:
+		if is_instance_valid(p) and p.get_meta("equipo_id", "") == "flecha" and p.has_meta("anclaje_reposo"):
+			_flecha_soltada = true
+			p.visible = false
+			return p.global_position
+	return respaldo
 
 
 func _process(delta: float) -> void:

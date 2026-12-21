@@ -29,6 +29,7 @@ extends RefCounted
 ## Un proyectil con `retorna` se prevé solo en la ida.
 
 ## Prioridad de las reacciones de un enemigo para elegir la principal (la primera que aparece).
+const SelloCera = preload("res://objetos/sello_cera_3d.gd")
 const PRIORIDAD_ENEMIGO: PackedStringArray = ["bloquea", "muere", "divide", "bloque", "crece", "cura", "tine", "hunde", "lava", "resbala", "nucleo", "electrocuta", "rompe_x2", "llamarada", "congela", "derrite", "enraiza", "prende", "moja", "seca", "apaga", "ciega", "aturde", "empuja", "ralentiza", "golpe", "piedra", "inmune"]
 ## Qué aviso de `Combate3D.decidir_golpe` (catálogo de Mundo3D.REACCIONES) es qué reacción del indicador.
 const DE_AVISO: Dictionary = {Mundo3D.R_ELECTROCUTADO: "electrocuta", Mundo3D.R_PRENDIDO: "prende", Mundo3D.R_APAGADO_AGUA: "apaga", Mundo3D.R_SECADO: "seca", Mundo3D.R_MOJADO: "moja", Mundo3D.R_CONGELADO: "congela",
@@ -231,6 +232,15 @@ static func _enemigo(g: Combate3D, h: Hechizo, rune: RuneData, dir: Vector3, pun
 		return {}
 	var previo: Dictionary = Lanzador3D.empuje_de_golpe(g, rune, dir, punto, false, desde, h)
 	var pg: Dictionary = g.prever_golpe(h, dir, previo)
+	var impacto := g.position
+	if h.busca > 0.0 and h.proyectil:
+		impacto = punto
+		if not pg["empuje"].is_empty() and not impacto.is_equal_approx(g.position):
+			var fuerzas: Array = []
+			for em in pg["empujes"]:
+				fuerzas.append((em["dir"] as Vector3) * float(em["v0"]))
+			pg["empuje"] = g.prever_empuje(fuerzas,1.0 / Engine.physics_ticks_per_second,impacto)
+			pg["cae_al_agua"] = pg["empuje"]["hundira"]
 	var cas: float = Terreno3D.casilla
 	var lista: Array = []
 	var empuje: Dictionary = pg["empuje"] as Dictionary
@@ -265,8 +275,8 @@ static func _enemigo(g: Combate3D, h: Hechizo, rune: RuneData, dir: Vector3, pun
 		return {}                                        # nada que enseñar (un viento que no lo mueve, un golpe sin daño ni estado)
 	lista.sort_custom(func(a: String, b: String) -> bool: return PRIORIDAD_ENEMIGO.find(a) < PRIORIDAD_ENEMIGO.find(b))
 	var extra: Dictionary = {"reacciones": lista, "dano": float(pg["dano"]), "cubierto": bool(pg["cubierto"]), "escudo": String(pg["escudo"]),
-		"hundira": hunde, "lava": bool(pg.get("cae_en_lava", false)), "golpes": 1, "empuje_u": float(empuje.get("recorrido", 0.0)), "destino": (empuje["destino"] as Vector3) if not empuje.is_empty() else g.position}
-	return {"que": "enemigo", "nodo": g, "celda": Terreno3D.celda_de(g.position), "reaccion": String(lista[0]),
+		"hundira": hunde, "lava": bool(pg.get("cae_en_lava", false)), "golpes": 1, "empuje_u": float(empuje.get("recorrido", 0.0)), "destino": (empuje["destino"] as Vector3) if not empuje.is_empty() else impacto}
+	return {"que": "enemigo", "nodo": g, "celda": Terreno3D.celda_de(impacto), "reaccion": String(lista[0]),
 		"mult": 1.0 if bool(pg["cubierto"]) else float(pg["mult"]), "extra": extra}
 
 
@@ -290,6 +300,8 @@ static func _pieza(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, h: H
 		reaccion = String(r["reaccion"])
 		extra["destino"] = r["destino"]
 		extra["dir"] = r["dir"]
+	elif obj is SelloCera:
+		reaccion = "calienta_cera"   # spell_reacts ya comprobó el haz. Fundir depende del tiempo.
 	elif obj is MuroAgrietado3D:
 		reaccion = (obj as MuroAgrietado3D).reaccion_a(rune, h)
 	elif obj is Rompible3D:

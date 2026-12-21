@@ -283,8 +283,11 @@ func _r1_sola_y_contraejemplos() -> void:
 		var h: Hechizo = _hz(el, {"barrera": 1, "linea_x": 2, "flecha": 1})
 		var e_medio: Enemigo = _enemigo(2.0)
 		await process_frame
+		# Medir antes de crear la solidez, como en la prueba de ida y vuelta.
+		var prep := HechizoVivo.preparar(h, _l)
+		var evs: Array = prep.eventos_de(h.geo(), Vector2(_origen().x, _origen().z), Vector2.RIGHT)
+		prep.free()
 		var hv: HechizoVivo = _lanzar(h)
-		var evs: Array = hv.eventos_de(h.geo(), Vector2(_origen().x, _origen().z), Vector2.RIGHT)
 		_ok("%s R1 sin ᛃ · la ruta no tiene vuelta (%d pasos) y la copia tiene un solo hechizo vivo" % [el, evs.size()], evs.filter(func(e: Dictionary) -> bool: return bool(e.get("vuelta", false))).is_empty() and (evs[0] as Dictionary).has("ocupa"))
 		# Decisión del 18/12: haz fijo 4, flecha 4 (+1, tope 8). Antes se miraba a los 1,5 s fijos y en ORIGEN_C + 3 (el vuelo de 2 casillas);
 		# ahora el muro se planta en c_nace + distancia_max y se mira un cuarto de paso después del último paso de la ruta, como en _r1_r2.
@@ -293,7 +296,7 @@ func _r1_sola_y_contraejemplos() -> void:
 		var paso_s: float = float((evs[1] as Dictionary)["t"]) - float((evs[0] as Dictionary)["t"]) if evs.size() > 1 else 0.5
 		await _hasta(float((evs[evs.size() - 1] as Dictionary)["t"]) + 0.25 * paso_s)
 		var plantada: Dictionary = _solidas(hv)
-		_ok("%s R1 sin ᛃ · el muro llegó al final %s, golpeó una vez (%d) y SE PLANTA allí (solidez en %s, como la barrera de ᛜ + ᛇ de siempre)" % [el, str(c_plantada), e_medio.golpes.size(), str(plantada.keys())], e_medio.golpes.size() == 1 and plantada.size() == 1 and plantada.has(c_plantada))
+		_ok("%s R1 sin ᛃ · el muro llegó al final %s, golpeó una vez (%d) y SE PLANTA allí (solidez en %s, como la barrera de ᛜ + ᛇ de siempre)" % [el, str(c_plantada), e_medio.golpes.size(), str(plantada.keys())], e_medio.golpes.size() == 1 and plantada.size() == 2 and plantada.has(c_plantada) and plantada.has(c_plantada + Vector2i.DOWN))
 		var vida_r1: float = maxf(h.persiste + h.permanencia, HechizoVivo.VIDA_MIN_SOLIDEZ_V2)       # 23/11: toda barrera dura su base (Sigils.BARRERA_DURA_BASE_S); antes 2 s
 		await _hasta(1.5 + vida_r1 + 1.0)
 		_ok("%s R1 sin ᛃ · …y se deshace al acabar su vida (persiste + permanencia = %.1f s, mínimo 2 s)" % [el, vida_r1], _solidas(hv).is_empty())

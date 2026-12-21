@@ -39,8 +39,8 @@ const Joyas = preload("res://jugador/engarces.gd")
 const BR = preload("res://arte/iconos/brazal_resguardo.png")
 const ORO := Color("c6ad82")
 const LUZ := Color("f5ebd6")
-const NOMBRES = ["Resina","Baba","Humo","Rocío"]
-const EFECTOS = ["Las flechas rebotan en llamas.","Atrapa flechas y ralentiza al atacante.","Disuelve flechas y oculta al bloquear.","Apaga flechas y moja al atacante."]
+const NOMBRES = ["Fuego","Tierra","Humo","Agua"]
+const EFECTOS = ["Las flechas rebotan en llamas.","Bloquea sin retroceder.","Disuelve flechas y oculta al bloquear.","Amortigua golpes y apaga flechas."]
 ## 20/12 (Pablo: el libro solo para anotaciones; «lo otro, como el traje», aparte): esta pantalla es LO QUE LLEVAS, con dos pestañas, Bolsa | Equipo.
 const PAGINAS = [0,4]
 var menu

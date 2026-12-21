@@ -1,0 +1,27 @@
+; catalogo gm_aliviadero
+; titulo El último palmo
+; tipo premio
+; necesita agua+haz | tierra
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cofre.abierto
+; diseno Gondemunde · Regreso. La válvula de retorno necesita peso en la orilla cuando entra agua al canal.
+; alternativa A Pisa la placa y arroja tierra a la poza hasta que el agua pase al canal.
+; alternativa B Prueba a dejar una losa en la placa y alimenta la poza con el Haz de Agua desde otra posición.
+#########
+#.......#
+#..#c#..#
+#..#cc#.#
+#..#cc#.#
+#.......#
+#.......#
+.........
+; pieza poza cuenca 4 3 celdas=4,3..5,4 nivel=0.4
+; pieza canal cuenca 4 2 fondo=0.6
+; pieza alto nivel 4 2 objetivo=0.03
+; pieza placa pulsador 4 5 modo=presencia
+; puzle pisa cuando=placa.pulsado si=alto.alcanzado hace=flag.poner($NIVEL.$ID.vertio)
+; puzle marca cuando=alto.alcanzado si=placa.activo hace=flag.poner($NIVEL.$ID.vertio)
+; pieza cofre cofre 1 3 abre_si=flag.$NIVEL.$ID.vertio abierto=$NIVEL.$ID.cofre da=oro:35

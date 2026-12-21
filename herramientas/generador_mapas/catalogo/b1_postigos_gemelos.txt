@@ -1,0 +1,33 @@
+; catalogo b1_postigos_gemelos
+; titulo Los postigos gemelos
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; pide prender las dos copas antes de que se apague la primera
+; Cruzar la puntería desde una copa hacia la opuesta. Dos flechas desde la orilla o un muro de dos que viaja. Guardar la coincidencia en la reja.
+; prueba solucion muro: golpe fuego 4:1 con flecha+linea_z+linea_z desde 3:4 | espera rj abierta | max 6 | abre cofre
+; prueba solucion otro_lado: golpe fuego 3:1 con flecha+linea_z+linea_z desde 4:4 | espera rj abierta | max 6
+; prueba solucion manual: golpe fuego ba con flecha desde 3:4 | reposo 1.4 | golpe fuego bb con flecha desde 4:4 | espera rj abierta | max 6
+; prueba nada_estrecho: golpe fuego 3:1 con flecha+linea_z desde 3:4 | nunca rj abierta | durante 5
+; prueba nada_tarde: golpe fuego ba con flecha desde 3:4 | reposo 5 | golpe fuego bb con flecha desde 4:4 | nunca rj abierta | durante 6
+##########
+#..TT.#.##
+#.....#R##
+##...##.##
+#........#
+#........#
+..........
+; muros_ruina 0 0 9 3
+; pieza m1 decorado 2 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza m2 decorado 3 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza m3 decorado 4 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza ba brasero 3 1 dura=3
+; pieza bb brasero 4 1 dura=3
+; pieza rj puerta 7 2 modelo=reja abierto=$NIVEL.$ID.hecho
+; pieza cierre logica 7 2 modo=y memoria=si entradas=ba.encendido+bb.encendido flag=$NIVEL.$ID.dos
+; puzle abre cuando=cierre.activado hace=rj.abrir
+; pieza cofre cofre 7 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

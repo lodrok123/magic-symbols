@@ -52,6 +52,7 @@ var _t_nube: float = 0.0
 var _panal: Node3D
 var _combustion: Node3D
 var _caida: Tween
+var vacia_inicial := false                ## El banco ya se saqueó antes de llegar al claro.
 var con_arbol: bool = true               ## cuelga de un árbol propio (clave `arbol=no` de la pieza: suelta, como antes del 13/12)
 var via_caida: String = ""               ## por qué vía cayó el panal (viento | tierra); "" si no ha caído
 var enjambres: int = 0                   ## enjambres que ha soltado (las pruebas)
@@ -108,7 +109,7 @@ func _ready() -> void:
 		_combustion.cantidad_focos = 5
 		_combustion.copiar_materiales = true
 		_combustion.montar(_panal,false)
-	if nivel != "" and Flags.i().tiene(flag()):
+	if vacia_inicial or (nivel != "" and Flags.i().tiene(flag())):
 		_dejar_vacia(false)
 	set_process(false)
 

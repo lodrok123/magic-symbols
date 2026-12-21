@@ -1,18 +1,21 @@
 extends Node3D
 ## En coordenadas del tubo, independientes del ajuste de la manga.
-const COLORES = [Color("ff7315"), Color("a4dd24"), Color("bb57ff"), Color("21e5ff")]
-const EFECTOS = ["ardiente","pegajosa","velada","humeda"]
+const COLORES = [Color("ff7315"), Color("e3a34e"), Color("bb57ff"), Color("21e5ff")]
+const EFECTOS = ["ardiente","tierra","velada","humeda"]
 var piedras: Array[StandardMaterial3D] = []
 var luz := OmniLight3D.new()
 var activo := -1
 var central: StandardMaterial3D
+const INTERIOR := preload("res://jugador/interior_brazal.gdshader")
+var _interior: ShaderMaterial
+var _pasada_original: Material
 var _nacar := Color.WHITE
 var _emision_base := Color.BLACK
 var _energia_base := 0.0
 var _emite := false
 
 # El efecto es visual. La infusión sigue vigente desde que se gasta la carga.
-const SONIDOS := ["fuego_carga","burbuja_rota","siseo_apagado","agua_carga"]
+const SONIDOS := ["fuego_carga","tierra_carga","siseo_apagado","agua_carga"]
 const TONOS := [1.32,0.78,1.30,1.29]
 const VIAJE := 0.44
 const FIN := 0.72
@@ -176,6 +179,11 @@ static func _material_piedra(raiz: Node) -> StandardMaterial3D:
 func _vincular(pieza: Node3D) -> void:
 	central = _material_piedra(pieza)
 	if central != null:
+		_pasada_original = central.next_pass
+		_interior = ShaderMaterial.new()
+		_interior.shader = INTERIOR
+		_interior.render_priority = 1
+		_interior.next_pass = _pasada_original
 		_nacar = central.albedo_color
 		_emite = central.emission_enabled
 		_emision_base = central.emission
@@ -275,6 +283,16 @@ func iluminar(indice: int, tiempo: float) -> void:
 		piedras[activo].emission_energy_multiplier = 2.15 + 0.65*pulso
 		luz.light_energy = 0.38 + 0.125* pulso
 	_animar(tiempo)
+	if _interior != null:
+		var elemental := activo in [0,1,3]
+		var pasada: Material = _interior if elemental else _pasada_original
+		if central.next_pass != pasada:
+			central.next_pass = pasada
+		if elemental:
+			_interior.set_shader_parameter("elemento",activo)
+			_interior.set_shader_parameter("reloj",tiempo)
+			_interior.set_shader_parameter("entrada",smoothstep(0.61,1.0,fase))
+			_interior.set_shader_parameter("pulso",llegada)
 
 # Posiciones sobre el icono del brazal de 256 px, orientado hacia la izquierda.
 static func dibujar_icono(panel: CanvasItem, textura: Texture2D, rect: Rect2, activa: int) -> void:

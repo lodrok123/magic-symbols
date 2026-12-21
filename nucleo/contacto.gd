@@ -120,6 +120,22 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 			return acc_b
 		_detener(flecha, acc_b, p, anterior, mundo)
 		return acc_b
+	# El Muro de fuego es una zona de plasma, sin SolidezV2.
+	# Muestrear el vuelo evita saltarse una lámina entre dos fotogramas.
+	if proyectil == "flecha":
+		for zona: Lanzador3D.ZonaV2 in lanz._zonas_v2:
+			if not is_instance_valid(zona) or zona.is_queued_for_deletion() or zona.vida <= 0.0:
+				continue
+			if zona.elemento != "fuego" or not zona.has_meta("muro_geo"):
+				continue
+			var pasos := maxi(1, ceili(anterior.distance_to(p) / 0.12))
+			for i in range(pasos + 1):
+				var cruce := anterior.lerp(p, float(i) / pasos)
+				if zona.toca_muro(cruce, 0.06):
+					var efecto := accion(zona.elemento, proyectil)
+					_anotar(zona.elemento, proyectil, efecto)
+					_detener(flecha, efecto, cruce, anterior, mundo)
+					return efecto
 	# 2) Una barrera (SolidezV2). La de viento con su cara de desvío ya la resuelve quien llama (`_desviar_flecha`).
 	var s: Lanzador3D.SolidezV2 = lanz.solidez_en(p)
 	if s == null:
