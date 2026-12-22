@@ -74,10 +74,39 @@ func _correr() -> void:
 	_ok("4.1b el umbral está cerrado de entrada (no se llega a la fila 0)", not alcanzables.has(Vector2i(9, 0)))
 	var sellos: Array = Array(Repertoire.active_elements())
 	_ok("4.2 el libro es el de salir del Canouro (solo fuego)", sellos == ["fuego"], str(sellos))
+	# 22/12/2026 (partida de Gondemunde): con la reja cerrada se viajaba al pantano con solo arrimarse a los barrotes, porque la salida ocupa la casilla de la reja.
+	var tocada: Vector2i = await _arrimar_a_la_reja(j)
+	_ok("4.1e arrimada a la reja cerrada pisa su casilla (si no, esta prueba no mira nada)", tocada == Vector2i(9, 0), str(tocada))
+	var sigue: bool = is_instance_valid(sa) and is_instance_valid(j) and int(sa.get("veces")) == 0
+	_ok("4.1f y no se viaja", sigue)
+	if not sigue:
+		_fin()                               # el nivel ya se está descargando: lo que queda no se puede mirar
+		return
+	for n in 3:
+		(escena.get_node("Puzles") as Puzle3D).nodo("rj_u%d" % (n + 1)).call("abrir")
+	for _k in range(30):
+		await physics_frame
+	_ok("4.1g con la reja abierta, en el mismo sitio, sí se viaja", not is_instance_valid(sa) or int(sa.get("veces")) > 0)
 	_fin()
 
 
 const Gondemunde_Hedra = preload("res://escenas/gondemunde_hedra.gd")
+
+
+## Lleva a la jugadora desde (9,1) hacia el norte hasta donde el juego la deja estar, y espera a que la salida la mire.
+func _arrimar_a_la_reja(j: Node3D) -> Vector2i:
+	j.global_position = Terreno3D.centro_de(Vector2i(9, 1), j.global_position.y)
+	for _k in range(12):
+		await physics_frame
+	for _k in range(80):
+		var p: Vector3 = j.global_position + Vector3(0.0, 0.0, -0.05)
+		if not bool(j.call("_puede_estar", p)):
+			break
+		j.global_position = p
+	var tocada: Vector2i = Terreno3D.celda_de(j.global_position)
+	for _k in range(30):
+		await physics_frame
+	return tocada
 
 
 func _a_pie(desde: Vector2i) -> Dictionary:

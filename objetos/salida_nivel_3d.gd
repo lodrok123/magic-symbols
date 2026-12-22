@@ -92,8 +92,17 @@ func _process(delta: float) -> void:
 	if not dentro:
 		armada = true
 		return
-	if armada and modo == MODO_PISAR:
+	if armada and modo == MODO_PISAR and not _puerta_cerrada(c):
 		usar()
+
+
+## ¿Hay una puerta cerrada en esa casilla? 22/12/2026 (partida de Gondemunde): la reja se roza por su forma, así que arrimada a los barrotes la jugadora ya pisa la casilla;
+## con la salida en la misma casilla que la reja (Ruinas_01 `a_transito`, PtCanouroJefe `a_ruinas01`) se cruzaba cerrada.
+func _puerta_cerrada(c: Vector2i) -> bool:
+	for p in get_tree().get_nodes_in_group("e_puerta"):
+		if is_instance_valid(p) and p.get("celda") == c and not bool(p.get("abierta")):
+			return true
+	return false
 
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -112,6 +121,8 @@ func cerca() -> bool:
 	if j == null:
 		return false
 	for c in celdas:
+		if _puerta_cerrada(c as Vector2i):
+			continue
 		var d: Vector3 = j.global_position - Terreno3D.centro_de(c as Vector2i, j.global_position.y)
 		d.y = 0.0
 		if d.length() <= ALCANCE_USAR:
