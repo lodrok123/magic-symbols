@@ -1,4 +1,4 @@
-extends "res://laboratorios/ruinas_rebote.gd"
+extends "res://presentacion/ruinas_rebote.gd"
 ## Estudio transitable de Ruinas. Gondemunde, láminas 1, 18–28, 39–50 y 68–70.
 ## Conserva el desgaste y la talla de los santuarios C. Norte hacia -Z.
 const PIEDRA=Color(.33,.31,.251)

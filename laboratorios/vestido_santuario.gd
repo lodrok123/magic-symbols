@@ -194,7 +194,7 @@ void vertex(){
 	pos_roca = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	normal_roca = normalize(MODEL_NORMAL_MATRIX*NORMAL);
 }
-""" + preload("res://laboratorios/ruinas_rebote.gd").PATINA + """
+""" + preload("res://presentacion/ruinas_rebote.gd").PATINA + """
 void fragment(){
 	vec3 fuente = textura_roca ? texture(roca_color,UV).rgb : vec3(.32,.29,.26);
 	float valor = dot(fuente,vec3(.30,.57,.13));
@@ -266,7 +266,7 @@ func _recorrido() -> void:
 	_foco(7,6,2.8,"ffcf87",4.62,1.1)
 
 func _ruina(id:int) -> void:
-	var fabrica := preload("res://laboratorios/ruinas_rebote.gd").new()
+	var fabrica := preload("res://presentacion/ruinas_rebote.gd").new()
 	actual.add_child(fabrica)
 	fabrica.montar(id)
 

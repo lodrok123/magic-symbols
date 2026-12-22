@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dxs2ehlx7880r"
+path="res://.godot/imported/divergencia.glsl-47be36c45cd2214ed9c71d0ebc56fdd0.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/divergencia.glsl"
+dest_files=["res://.godot/imported/divergencia.glsl-47be36c45cd2214ed9c71d0ebc56fdd0.res"]
+
+[params]
+

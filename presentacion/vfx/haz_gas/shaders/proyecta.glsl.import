@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://d3ojiqybriocg"
+path="res://.godot/imported/proyecta.glsl-ec089aa7f8a90b20618e450e67d40b5f.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/proyecta.glsl"
+dest_files=["res://.godot/imported/proyecta.glsl-ec089aa7f8a90b20618e450e67d40b5f.res"]
+
+[params]
+

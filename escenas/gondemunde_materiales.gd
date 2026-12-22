@@ -19,7 +19,7 @@ uniform bool rotor=false;
 uniform sampler2D madera : source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D corteza : source_color,repeat_enable,filter_linear_mipmap;
 void vertex(){fibra=VERTEX;mundo=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
-"""+preload("res://laboratorios/ruinas_rebote.gd").PATINA+"""
+"""+preload("res://presentacion/ruinas_rebote.gd").PATINA+"""
 void fragment(){
 	vec3 p=rotor?fibra:mundo;
 	vec3 n=normalize(NORMAL);

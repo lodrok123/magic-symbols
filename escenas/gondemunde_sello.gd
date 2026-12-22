@@ -18,7 +18,7 @@ uniform float avance=0.;
 uniform float apagado=0.;
 varying vec3 local;
 void vertex(){local=VERTEX;}
-""" + preload("res://laboratorios/ruinas_rebote.gd").PATINA + """
+""" + preload("res://presentacion/ruinas_rebote.gd").PATINA + """
 void fragment(){
 	vec3 p=local;
 	float nube=mancha_roca(p*4.3);

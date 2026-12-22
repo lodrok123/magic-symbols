@@ -5,7 +5,7 @@ extends RefCounted
 ## Sin `class_name` (se precarga): `const RaizGiamonios = preload("res://presentacion/raiz_giamonios.gd")`.
 ##   RaizGiamonios.vestir(nodo_de_la_raiz, alto_en_u)
 
-const SAVIA := preload("res://laboratorios/identidad_cueva/savia_venas.gdshader")
+const SAVIA := preload("res://presentacion/savia_venas.gdshader")
 const CARMESI := Color(0.86, 0.07, 0.13)          ## la savia de la vena y del tintero (objetos/vena_savia_3d.gd)
 const CARMESI_CLARO := Color(1.0, 0.36, 0.30)
 

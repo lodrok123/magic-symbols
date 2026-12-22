@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://c4l3rmky2amb5"
+path="res://.godot/imported/rizo.glsl-effa269f7cdcd217aac046428b449654.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/rizo.glsl"
+dest_files=["res://.godot/imported/rizo.glsl-effa269f7cdcd217aac046428b449654.res"]
+
+[params]
+

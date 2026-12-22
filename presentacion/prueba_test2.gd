@@ -320,15 +320,15 @@ func _ready() -> void:
 		# acabado de bosque. No va en los pilotos (llevan su propio suelo y su pintura de prueba) ni si la escena ya trae su nodo «Pintura» (el lab).
 		# MS_ESTILO_PINTADO=0 o estilo_pintado = false lo dejan como antes.
 		if estilo_pintado and get("_v4") == null and get_node_or_null("Pintura") == null and OS.get_environment("MS_ESTILO_PINTADO") != "0":
-			var pintura: Node = preload("res://laboratorios/bosque_01_pintado.gd").new()
+			var pintura: Node = preload("res://presentacion/acabado_bosque/pintado/bosque_01_pintado.gd").new()
 			pintura.name = "Pintura"
 			pintura.comparar = false
 			add_child(pintura)
 	# 17/12 (Pablo: «que de base los niveles de bosque se implementen así»): árboles por distancia en modo Rápido. Cerca de la cámara, calidad
-	# normal; lejos, LOD basto y sin sombra. Ver laboratorios/piloto_gen/arboles_por_distancia.gd. ARBOLES_DISTANCIA=0 lo deja como antes (para medir).
+	# normal; lejos, LOD basto y sin sombra. Ver presentacion/acabado_bosque/arboles_por_distancia.gd. ARBOLES_DISTANCIA=0 lo deja como antes (para medir).
 	if arboles_por_distancia and estilo == "bosque" and paredes_cueva == "" and not ruinas_completas and not ruinas_interior \
 			and get_node_or_null("ArbolesPorDistancia") == null:
-		var arboles: Node = preload("res://laboratorios/piloto_gen/arboles_por_distancia.gd").new()
+		var arboles: Node = preload("res://presentacion/acabado_bosque/arboles_por_distancia.gd").new()
 		arboles.name = "ArbolesPorDistancia"
 		add_child(arboles)
 	_crono("resto de _ready")

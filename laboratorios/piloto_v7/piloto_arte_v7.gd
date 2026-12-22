@@ -5,7 +5,7 @@ extends "res://laboratorios/piloto_v6/piloto_arte_v6.gd"
 ## corros de una especie dominante y calzada en tramos. Su guion original queda al lado como `piloto_arte_v7_otra_sesion.gd.txt`.
 ## El agua sigue protegida: nada de aquí toca su sol, sus materiales ni lo sumergido.
 
-const V7 := "res://laboratorios/piloto_v7/"
+const V7 := "res://presentacion/estilo_comun/"    ## los shaders v7_* y el estilo común viven ya en presentacion/estilo_comun/
 const V7M := "res://arte/piloto_v7/"
 ## Capa de render de las masas de dosel (solo dan sombra, y solo al sol de la tarde: el sol del agua no las ve).
 const CAPA_DOSEL: int = 1 << 3
@@ -523,7 +523,7 @@ func _familia_de(ruta: String, tipo: String) -> String:
 
 
 ## Estilo común de packs (docs/COHERENCIA_VISUAL_PACKS_2026-12-06.md). La variable de entorno V7_SIN_ESTILO lo apaga para comparar.
-const ESTILO := preload("res://laboratorios/piloto_v7/estilo_comun.gd")
+const ESTILO := preload("res://presentacion/estilo_comun/estilo_comun.gd")
 var ESTILO_PILOTO := not OS.has_environment("V7_SIN_ESTILO")
 var _estilo_cambiados := 0
 

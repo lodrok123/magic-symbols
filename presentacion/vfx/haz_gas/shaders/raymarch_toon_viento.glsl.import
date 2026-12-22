@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cu832b0q5ew4g"
+path="res://.godot/imported/raymarch_toon_viento.glsl-0a69266bb4dc77aae79b7da2de2be5f5.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/raymarch_toon_viento.glsl"
+dest_files=["res://.godot/imported/raymarch_toon_viento.glsl-0a69266bb4dc77aae79b7da2de2be5f5.res"]
+
+[params]
+

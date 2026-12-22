@@ -544,7 +544,7 @@ var _camara_dof: CameraAttributesPractical = null
 ## (no en cueva ni ruinas). Con el diorama (V10) encendido, sustituye al tilt-shift y a la viñeta. false = el bosque de antes.
 @export var acabado_bosque: bool = true
 
-## 17/12: estilo pintado de serie en los bosques con acabado (laboratorios/bosque_01_pintado.gd). False = como antes.
+## 17/12: estilo pintado de serie en los bosques con acabado (presentacion/acabado_bosque/pintado/bosque_01_pintado.gd). False = como antes.
 @export var estilo_pintado: bool = true
 
 var _acabado_bosque = null      # presentacion/acabado_bosque/acabado_bosque_3d.gd

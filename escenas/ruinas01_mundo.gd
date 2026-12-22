@@ -1,4 +1,4 @@
-extends "res://laboratorios/lab_camara_perspectiva_3d.gd"
+extends "res://presentacion/camara_perspectiva_3d.gd"
 ## RUINAS 01 · GONDEMUNDE (20/12/2026, Pablo: «primero Gondemunde como Ruinas 01»). El estudio de Gondemunde (escenas/gondemunde.gd) dentro de un
 ## nivel del juego: jugadora, libro, tinta, hechizos y viajes de verdad. El mapa (mundo/datos_nivel/mapas/Ruinas_01.txt) es una rejilla plana sin
 ## dibujar: suelo, muros y casas los pone el estudio, y lo que choca lo mide la solidez por colisión (sus topes van en Terreno3D.CAPA_SOLIDO).

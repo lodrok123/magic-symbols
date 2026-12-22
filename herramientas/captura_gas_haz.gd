@@ -1,6 +1,6 @@
 extends SceneTree
 
-## CAPTURAS del PORT de la demo de gas (laboratorios/haz_gas/, Mayús+F12 del LabVfxComparativa3D). NECESITA VENTANA (compute shaders):
+## CAPTURAS del PORT de la demo de gas (presentacion/vfx/haz_gas/, Mayús+F12 del LabVfxComparativa3D). NECESITA VENTANA (compute shaders):
 ##   godot --path . --resolution 1280x720 --script res://herramientas/captura_gas_haz.gd -- [carpeta] [casos: esfera,muro] [vistas: demo,cerca,contra,juego] [tiempos: 1,3,6] [calidad: low] [paleta: pablo|demo]
 ## Escribe <carpeta>/<caso>_<vista>_<t>s.png (t = segundos de simulación desde que se enciende) y <caso>_<vista>_apagado.png (1,5 s tras apagar el chorro con ESPACIO).
 ## Vistas (en coordenadas de la demo): demo = la cámara inicial de main.js; cerca = baja y cerca del choque (como demo_ref/demo_4 y demo_6); contra = desde detrás de la jugadora

@@ -2,7 +2,7 @@ class_name HazGasJuego
 extends Node
 
 ## EL HAZ DE GAS TOON EN EL JUEGO (9/11/2026; Pablo: «¿cómo podemos implementarlo en cualquier situación, es decir cuando choque con un sólido?»). El dibujo del haz de fuego
-## (ᚲ + ᛁ…) y del chorro del dragón con la SIMULACIÓN de gas del port de la demo (laboratorios/haz_gas/, HazGas en modo_juego + toon) contra los sólidos REALES del nivel.
+## (ᚲ + ᛁ…) y del chorro del dragón con la SIMULACIÓN de gas del port de la demo (presentacion/vfx/haz_gas/, HazGas en modo_juego + toon) contra los sólidos REALES del nivel.
 ## «La lógica decide, el VFX representa»: este nodo solo DIBUJA lo que HechizoVivo ya ha calculado (desde, hasta, largo, choques) y no toca daño, alcance ni ticks.
 ##
 ## CAMPO DE SÓLIDOS (`primitivas`): en coordenadas del dominio, la lista de primitivas que solido.glsl convierte en distancia con signo:

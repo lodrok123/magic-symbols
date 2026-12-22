@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dy8r1r6t4yrci"
+path="res://.godot/imported/luz_difunde.glsl-c0e929c376d55b80cb13bb44a54054f0.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/luz_difunde.glsl"
+dest_files=["res://.godot/imported/luz_difunde.glsl-c0e929c376d55b80cb13bb44a54054f0.res"]
+
+[params]
+

@@ -286,7 +286,7 @@ static func aspecto_piloto(p: Dictionary) -> bool:
 ## 16/12/2026 (Pablo: «recuerda usarlo con cámara A»): CÁMARA A sin aspecto piloto. Parámetro opcional `camara_a: true` (no está en `parametros_defecto()`:
 ## los mapas que ya existen no cambian), en cualquier estilo. La escena usa el guion del laboratorio de cámara (hereda de la maqueta: el nivel se monta
 ## igual) y arranca en la cámara A (persecución), como la sala del Canouro. Con el aspecto piloto no hace falta: ya arranca en A.
-const GUION_CAMARA_A: String = "res://laboratorios/lab_camara_perspectiva_3d.gd"
+const GUION_CAMARA_A: String = "res://presentacion/camara_perspectiva_3d.gd"
 static func camara_a(p: Dictionary) -> bool:
 	return bool(p.get("camara_a", false)) and not aspecto_piloto(p)
 

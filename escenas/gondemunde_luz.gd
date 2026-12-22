@@ -39,7 +39,7 @@ func _filtro():
 	mat.shader=Shader.new()
 	mat.shader.code="""shader_type spatial;
 	render_mode cull_disabled;
-	"""+preload("res://laboratorios/ruinas_rebote.gd").PATINA+"""
+	"""+preload("res://presentacion/ruinas_rebote.gd").PATINA+"""
 	void fragment(){
 		vec2 p=(UV-.5)*vec2(15.,17.);
 		float borde=abs(p.x+.33*p.y)+.23*abs(p.y);

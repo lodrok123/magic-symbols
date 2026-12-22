@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## CAPTURAS COMPARADAS DE LA CÁMARA EN PERSPECTIVA (4/12/2026): `laboratorios/lab_camara_perspectiva_3d.gd` en dos niveles (BosqueGen01 y CuevaPrueba),
+## CAPTURAS COMPARADAS DE LA CÁMARA EN PERSPECTIVA (4/12/2026): `presentacion/camara_perspectiva_3d.gd` en dos niveles (BosqueGen01 y CuevaPrueba),
 ## dos puntos por nivel (la entrada y la sala del primer puzle) y, en cada punto, una foto por modo con su preajuste principal:
 ##   ORTO (cámara actual) · A1 (persecución elevada) · B1 (perspectiva con giro fijo) · A1 con cielo y niebla.
 ## También imprime los fps aproximados, dónde caen en pantalla los pies y la cabeza de la jugadora, y a qué distancia cae el centro de la pantalla.
