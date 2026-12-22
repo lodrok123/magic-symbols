@@ -54,6 +54,9 @@ func _prueba() -> void:
 	while not f.listo: await process_frame
 	comprobar(current_scene.nivel=="BosqueProto02" and f.salida_puesto!=null and Terreno3D.celda_de(f.j.position).distance_to(Vector2i(71,14))<2,"Valla abierta al volver")
 	f._usar("guardias")
-	comprobar(f._n("saco")==0 and not paused,"Sin duplicar saco")
+	# Desde el 22/12 los guardias hablan en una conversación con voz, que pausa el juego hasta cerrarla.
+	comprobar(f._n("saco")==0 and paused and is_instance_valid(f.conversacion),"Sin duplicar saco")
+	f._cerrar()
+	comprobar(not paused and f.conversacion==null,"Al cerrar la conversación sigue el juego")
 	print("BIOSBARDO FIN ",fallos)
 	quit(fallos)

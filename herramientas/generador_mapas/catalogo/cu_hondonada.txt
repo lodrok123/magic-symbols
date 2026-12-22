@@ -1,0 +1,36 @@
+; catalogo cu_hondonada
+; titulo La hondonada
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto pl.activo
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 3
+; diseno Una báscula en el fondo de una hondonada pide cuatro: hace falta todo. Las rocas se quedan abajo; el barril coge velocidad y pasa de largo si no tiene contra qué parar. (pesos y rampas, 22/12/2026)
+; alternativa A: La roca grande primero, de tope; el barril contra ella, y la pequeña al final.
+; alternativa B: Las dos rocas primero y el barril contra ellas.
+#############
+######.######
+######.######
+...gg...gg...
+...gg...gg...
+...gg...gg...
+.............
+.............
+.............
+; muros_ruina 5 0 7 2 cierra
+; desnivel 0 3 2 5
+; rampa 3 3 4 5 o
+; rampa 8 3 9 5 e
+; desnivel 10 3 12 5
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:60
+; pieza rj puerta 6 2 modelo=reja
+; pieza rg roca_empujable 1 4 tam=mediana
+; pieza rp roca_empujable 10 5 tam=pequena
+; pieza ba barril 11 4
+; pieza pl pulsador 6 4 modo=presencia peso=4 bandeja=5,4..7,4
+; puzle abre cuando=pl.pulsado hace=rj.abrir
+; puzle cierra cuando=pl.soltado hace=rj.cerrar

@@ -543,6 +543,12 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if recogido_ya:
 		regar()
 		return
+	if arde_t > 0.0:
+		apagar_fuego(_via(rune_data, hechizo) != "tierra")
+		return
+	if _estalla(rune_data, hechizo):
+		estallar()
+		return
 	var via: String = _via(rune_data,hechizo)
 	var nuevo: String = String(_tabla()[via])
 	objeto = nuevo
@@ -579,6 +585,63 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 
 const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+## 22/12 (química): qué apaga lo que arde. El agua o el frío (`agua_apaga_piezas`) y, sin vapor, la tierra (`tierra_sofoca`). Lo que ya se ha hecho carbón o ámbar sigue siéndolo.
+func _apaga(rune_data: RuneData, hechizo: Hechizo = null) -> bool:
+	if arde_t <= 0.0:
+		return false
+	var via: String = _via(rune_data, hechizo)
+	return (via in ["agua", "hielo"] and QUIMICA.vale("agua_apaga_piezas")) or (via == "tierra" and QUIMICA.vale("tierra_sofoca"))
+
+
+func esta_ardiendo() -> bool:
+	return arde_t > 0.0
+
+
+func apagar_fuego(con_agua: bool = true) -> bool:
+	if arde_t <= 0.0 or not QUIMICA.vale("agua_apaga_piezas" if con_agua else "tierra_sofoca"):
+		return false
+	arde_t = 0.0
+	if _combustion != null:
+		_combustion.carbonizar()
+		_combustion.apagar()
+	Sfx.play(self, "agua" if con_agua else "tierra")
+	Mundo3D.avisar_reaccion(Mundo3D.R_APAGADO_AGUA if con_agua else Mundo3D.R_CONSUMIDO, global_position + Vector3(0.0, 0.3, 0.0), self)
+	set_process(not coge_si.is_empty() or _rebrotando or brillo > 0.0)
+	return true
+
+
+## 22/12 (química, `bejin_estalla`): el bejín maduro revienta con el fuego o con un golpe de tierra y suelta sus esporas: los enemigos de dentro te pierden de vista, como con la bomba de humo.
+## Se pierde el bejín: o te lo guardas o lo usas.
+const ESPORAS_RADIO: float = 1.8        ## casillas
+const ESPORAS_S: float = 3.5
+const ESPORAS_COLOR: Dictionary = {"claro": Color(0.93, 0.86, 0.55), "sombra": Color(0.70, 0.58, 0.30), "viejo": Color(0.60, 0.52, 0.34), "opacidad": 0.85}
+var estallidos: int = 0
+
+func _estalla(rune_data: RuneData, hechizo: Hechizo = null) -> bool:
+	return planta == "bejin" and not recogido_ya and disponible and _via(rune_data, hechizo) in ["fuego", "tierra"] and QUIMICA.vale("bejin_estalla")
+
+
+func estallar() -> void:
+	if recogido_ya or not is_inside_tree():
+		return
+	estallidos += 1
+	recogido_ya = true
+	collision_layer = 0
+	if _visual != null:
+		_visual.visible = false
+	var lanz: Node = get_tree().get_first_node_in_group("spellcaster")
+	var j: Node3D = lanz.get("jugador") as Node3D if lanz != null else null
+	var ciegos: int = Lanzables._humo(get_tree(), j, global_position, ESPORAS_RADIO, ESPORAS_S)
+	JarronCargado.nube_humo(get_tree(), global_position, ESPORAS_RADIO * Terreno3D.casilla, ESPORAS_S, ESPORAS_COLOR)
+	Sfx.play(self, "panal_cae")
+	QUIMICA._apuntar("bejin_estalla", global_position, maxi(1, ciegos))
+	if rebrota > 0.0:
+		_t = 0.0
+		_plazo = rebrota
+		_rebrotando = true
+		set_process(true)
+
+
 ## 22/12 · Química del entorno: el fuego del mundo (hierba, arbusto, gas, explosión) le hace lo mismo que un hechizo de fuego: la seta se asa, las ramas dan carbón, la resina arde.
 func recibir_fuego(desde: Vector3, _causa: String) -> bool:
 	if recogido_ya or not spell_reacts(QUIMICA.FUEGO):
@@ -630,6 +693,10 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 		return disponible and not regada and Materia.riega(Materia.de(hechizo if hechizo != null else rune_data))
 	if rune_data == null or recogido_ya or not disponible or planta == REBUSCA:
 		return false
+	if arde_t > 0.0:
+		return _apaga(rune_data, hechizo)
+	if _estalla(rune_data, hechizo):
+		return true
 	var base: String = String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
 	var admite_paso: bool = objeto == base or (planta == "seta" and objeto == OBJETO_MADURO)
 	return admite_paso and _tabla().has(_via(rune_data, hechizo))

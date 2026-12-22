@@ -389,7 +389,8 @@
     "var:hierba_en_matas",
     "var:adornos_en_claros",
     "var:detalle_en_bloques",
-    "var:camara_zona_muerta"
+    "var:camara_zona_muerta",
+    "const:CUESTAS"
    ]
   },
   {

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://herramientas/probar_identidad_dibujo.gd" id="1_prb"]
+
+[node name="ProbarIdentidadDibujo" type="Node"]
+script = ExtResource("1_prb")

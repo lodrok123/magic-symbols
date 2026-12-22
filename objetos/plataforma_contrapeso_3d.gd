@@ -32,6 +32,7 @@ var celda: Vector2i = Vector2i.ZERO
 var plato: Vector2i = Vector2i(0, 1)
 var pide: float = 1.0
 var niveles: int = 1
+var vel_sube: float = VEL_SUBE       ## 22/12: `vel=` de la pieza (más despacio, si hay que llegar corriendo a subirse)
 var cornisa: Array[Vector2i] = []
 var base_y: float = 0.0              ## suelo del plato (y la tabla en reposo, menos ALTO_TABLA)
 var subida: float = 0.0              ## u que ha subido la tabla
@@ -54,6 +55,7 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 	plato = (en[0] as Vector2i) if en is Array and (en as Array).size() > 0 else celda + Vector2i(0, 1)
 	pide = maxf(float(p.get("pide", 1.0)), 0.1)
 	niveles = maxi(int(p.get("niveles", 1)), 1)
+	vel_sube = clampf(float(p.get("vel", VEL_SUBE)), 0.1, 4.0)
 	cornisa.clear()
 	var co: Variant = p.get("cornisa", [])
 	if co is Array:
@@ -112,7 +114,7 @@ func _process(delta: float) -> void:
 		_espera = maxf(0.0, _espera - delta)
 	var antes: float = subida
 	if sube:
-		subida = minf(recorrido(), subida + VEL_SUBE * delta)
+		subida = minf(recorrido(), subida + vel_sube * delta)
 	elif _espera <= 0.0:
 		subida = maxf(0.0, subida - VEL_BAJA * delta)
 	if subida != antes:

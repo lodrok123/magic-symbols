@@ -194,10 +194,14 @@ func _ready() -> void:
 		_instanciar_escena()
 	_colocar_empujables()
 	_crono("canal, agua, extras, nivel, empujables")
+	CUESTAS.leer(HorneadorNivel.ruta_mapa(nivel))
+	if CUESTAS.activo:                      # 22/12: la báscula y el ascensor, sin hierba entre los tablones (solo aquí: en los demás mapas movería el reparto de plantas)
+		_sin_hierba.merge(CUESTAS.limpias)
 	_sembrar_adornos()
 	_sembrar_riqueza_suelo()
 	_sembrar_exterior_ruinas()      # 3/12: vegetación baja sobre la masa de muro de las ruinas de interior
 	_crono("adornos")
+	CUESTAS.subir_decorado(self)      # 22/12: el decorado de las terrazas y las rampas, a la altura de su suelo
 	_construir_lotes()
 	_crono("lotes")
 	if _contacto_tex != null:
@@ -247,6 +251,7 @@ func _ready() -> void:
 	# El panel de comparación de arte (`_contacto_aviso`) ya no se pinta: las teclas de esas variantes siguen vivas, pero sin rótulo en pantalla.
 	_precalentar(capa)
 	Jugador3D.montar(self)
+	CUESTAS.montar(self)              # 22/12: después de la jugadora, que reinicia el terreno
 	# 16/10 (T6b): el VFX del conjuro (voluta del libro a la mano y forma en la mano, por elemento). Escucha `conjuro_fase` del Lanzador3D del Juego.
 	ConjuroVfx3D.conectar(get_node_or_null("Lanzador3D"), self)
 	# 18/10 (H5): el VFX por ESTADO de la receta V2 (VfxEstado3D, diario 155/162). Escucha `hechizo_v2` y dibuja el volumen X·Y·Z según el estado del
@@ -331,6 +336,7 @@ func _ready() -> void:
 		var arboles: Node = preload("res://presentacion/acabado_bosque/arboles_por_distancia.gd").new()
 		arboles.name = "ArbolesPorDistancia"
 		add_child(arboles)
+	RunasGastadas3D.montar(self)          # 22/12: las runas de la jugadora, gastadas en los muros de ruina y en el suelo de la cueva; solo ambiente
 	_crono("resto de _ready")
 
 ## 13/10 (M5): los datos del mapa en Terreno3D son estáticos y sobreviven a esta escena: al salir se sueltan, o el nivel siguiente

@@ -667,13 +667,16 @@ func _ajustar_resguardo(vestida: bool) -> void:
 	var escala := original.basis.get_scale().y
 	# El cuero abraza la manga sin alargar la pieza ni desplazar los engarces.
 	var prendas := ropa_puesta()
-	var radio := 1.19
+	# Holgura para el antebrazo descubierto al flexionar el codo.
+	var radio := 1.34 if prendas.has("aventurera_int") else 1.19
 	if prendas.has("tunica_campana_int"):
 		radio = 1.86
 	elif prendas.has("chaleco_rojo_int"):
 		radio = 1.48
 	var forma := Basis.from_scale(Vector3(radio,1.19,radio)*escala)
 	br.transform = Transform3D(destino * forma * tubo.transposed(), Vector3(-0.014, 0.091, 0.0) * escala)
+	if prendas.has("aventurera_int"):
+		br.position += destino * forma * Vector3(-0.003, 0.0, 0.004)
 	if id == "jugadora_intermedia":
 		_ceñir_manga(br.transform*Transform3D(tubo,Vector3.ZERO),prendas.has("tunica_campana_int") or prendas.has("chaleco_rojo_int"))
 

@@ -246,6 +246,7 @@ func _crear_pulsador(pz: Pieza, cont: Node) -> void:
 	b.name = pz.id
 	b.modelo = String(pz.p.get("modelo", ""))
 	b.peso_min = maxi(0, int(pz.p.get("peso", 0)))
+	b.bandeja = pz.p.get("bandeja", []) as Array      # 22/12: báscula de varias casillas
 	b.solo_pisada = bool(pz.p.get("pisada", false))      # 8/12: la tierra encima no la pulsa (solo una pisada)
 	b.pista = pz.p.get("pista", []) as Array
 	b.ruido_casillas = float(pz.p.get("ruido", Pulsador3D.RUIDO_CAMPANA))

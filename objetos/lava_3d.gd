@@ -424,6 +424,8 @@ func _enfriar(c: Vector2i, via: String = VIA_AGUA) -> void:
 	var p: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 	if get_parent() is Node3D:
 		VfxPuzle3D.vapor(get_parent() as Node3D, p + Vector3(0.0, 0.2, 0.0), 1.0)
+	if via != VIA_TIERRA:
+		preload("res://mundo/quimica_agua_3d.gd").humear(p + Vector3(0.0, 0.5, 0.0), self)
 	Sfx.play(self, "congelar")
 	enfriada.emit(c)
 
@@ -482,9 +484,18 @@ func _mas_cercana(c: Vector2i) -> Vector2i:
 	return mejor
 
 
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+
 func _prender_vecinos() -> void:
 	var s: float = Terreno3D.casilla
-	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE) + get_tree().get_nodes_in_group("explosionable"):
+	# 22/12: los barriles están en GRUPO_BARRILES; se buscaban en «explosionable», que es de cajas, jarrones y cofres, y la lava nunca los encendía. Y a las piezas de la química les llega como cualquier otro fuego.
+	var barriles: Array = get_tree().get_nodes_in_group(Barril3D.GRUPO_BARRILES) if QUIMICA.vale("lava_prende") else []
+	if not _lava.is_empty() and QUIMICA.vale("lava_prende"):
+		QUIMICA._avisar_piezas(get_tree(), func(p: Vector3) -> bool:
+			var c: Vector2i = _mas_cercana(Terreno3D.celda_de(p))
+			var h: Vector3 = Terreno3D.centro_de(c, 0.0) - p
+			return Vector2(h.x, h.z).length() <= (0.5 + ALCANCE_FUEGO) * s and absf(p.y - Terreno3D.y_pies(c)) <= Terreno3D.ALTO_NIVEL * 0.75, global_position, "lava")
+	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE) + barriles:
 		if not is_instance_valid(n) or not (n is Node3D) or n == self:
 			continue
 		var cn: Vector2i = Terreno3D.celda_de((n as Node3D).global_position)
@@ -497,7 +508,7 @@ func _prender_vecinos() -> void:
 			continue
 		if n.has_method("ignite") and not bool(n.get("is_lit")):
 			n.call("ignite")
-		elif n is Barril3D and not (n as Barril3D).encendido and not (n as Barril3D).explotado:
+		elif n is Barril3D and (n as Barril3D).puede_prender():
 			(n as Barril3D).encender()
 
 

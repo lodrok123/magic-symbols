@@ -400,6 +400,10 @@ func _mover_paso(paso: Vector3, empujado: bool = false, por_ruta: bool = false) 
 				velocidad_marcha = vv / get_physics_process_delta_time()
 			position.x = destino.x
 			position.z = destino.z
+			if empujado and Choques.CAIDAS and _cae_desde == -INF and _cae_a_sima() and position.y - Terreno3D.y_superficie(position) > Choques.H_CAIDA:
+				_cae_desde = position.y               # 22/12: lo han tirado por el borde de una terraza
+				_vy_cae = 0.0
+				_dir_cae = vv.normalized()
 			return true
 	return false
 
@@ -441,6 +445,14 @@ func _puede_estar_desde(desde: Vector3, p: Vector3, empujado: bool = false, por_
 		var nc: int = Terreno3D.altura_en(c)
 		if absi(nc - nivel) <= Caminos3D.SALTO_MAX and Terreno3D.pisable(c, nc, false, nc, false, parcial):
 			return true
+	# 22/12/2026 (caídas): a un cuerpo empujado no lo para el borde de una terraza.
+	if empujado and Choques.CAIDAS and _cae_a_sima():
+		var abajo: int = Terreno3D.altura_en(c)
+		if desde.y - Terreno3D.y_superficie(p) > Choques.H_CAIDA and Terreno3D.pisable(c, abajo, false, abajo, false, parcial):
+			return true
+	# 22/12/2026 (cuestas): por la rampa se cambia de nivel andando, y un empujón también lo sube por ella.
+	if Cuestas.activo and absf(Terreno3D.y_superficie(p) - desde.y) <= 0.6 and Terreno3D.pisable(c, Terreno3D.altura_en(c), false, Terreno3D.altura_en(c), false, parcial):
+		return true
 	if not Terreno3D.pisable(c, nivel, false, nivel, false, parcial):
 		return false
 	# Un escalón (del puente al suelo) se sube; un bloque no.
@@ -499,11 +511,36 @@ func _ajustar_al_suelo(delta: float) -> void:
 		objetivo = null
 		return
 	var suelo := Terreno3D.y_superficie(position) if Terreno3D.perfil_relieve.is_valid() else Terreno3D.y_pies(c)
+	if _cae_desde > -INF:
+		_caer_de_nivel(suelo, delta)
+		return
 	if Terreno3D.altura_en(c) > 0:
 		# Le han levantado un bloque debajo: sube con él
 		position.y = suelo
 		return
 	position.y = move_toward(position.y, suelo, 6.0 * delta)
+
+## 22/12/2026 (caídas, `Choques.CAIDAS`): lo han tirado por el borde de una terraza. Cae con la gravedad de la jugadora; abajo se hace daño por cada nivel, se queda aturdido y
+## le hace daño a quien tuviera debajo.
+func _caer_de_nivel(suelo: float, delta: float) -> void:
+	_vy_cae += Choques.G_CAIDA * delta
+	stun_timer = maxf(stun_timer, 0.1)
+	position.y = maxf(position.y - _vy_cae * delta, suelo)
+	if position.y > suelo + 0.001:
+		return
+	var h: float = _cae_desde - suelo
+	_cae_desde = -INF
+	_vy_cae = 0.0
+	var n: int = Choques.niveles(h)
+	if n < 1:
+		return
+	caidas_nivel += 1
+	stun_timer = maxf(stun_timer, Choques.T_ATURDE_CAIDA)
+	_cancelar_ataque()
+	Choques.suena_caida(self, 1)
+	var dados: int = Choques.aplastar(self, position, 1, h, _dir_cae)
+	PlayLog.event("enemigo_cae", {"nombre": nombre, "niveles": n, "aplasta": dados})
+	receive_damage(Choques.DANO_CAIDA * float(n))
 
 ## Busca a la jugadora y su lanzador por grupo (antes copiada igual en anima_compana, chaman, golem, limo y mouro_espectro).
 func _buscar_jugador() -> void:

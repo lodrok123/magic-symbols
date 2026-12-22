@@ -411,6 +411,8 @@ const OSCURO_INTERIOR: Color = Color(0.04, 0.04, 0.042)      ## 2/12: neutro (la
 
 const CamaraSalas = preload("res://presentacion/camara_salas.gd")
 
+const CUESTAS = preload("res://mundo/cuestas_3d.gd")     # 22/12: terrazas y rampas del mapa (`; desnivel`, `; rampa`); sin esas líneas no hace nada
+
 var _salas_camara: Array[Rect2i] = []
 
 var _sala_camara: int = -1

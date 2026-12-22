@@ -1,14 +1,12 @@
 extends Node3D
 ## En coordenadas del tubo, independientes del ajuste de la manga.
 const COLORES = [Color("ff7315"), Color("e3a34e"), Color("bb57ff"), Color("21e5ff")]
+const TINTES_NACAR := [Color("dc6040"),Color("c99a47"),Color("9966ca"),Color("32b8ce")]
 const EFECTOS = ["ardiente","tierra","velada","humeda"]
 var piedras: Array[StandardMaterial3D] = []
 var luz := OmniLight3D.new()
 var activo := -1
 var central: StandardMaterial3D
-const INTERIOR := preload("res://jugador/interior_brazal.gdshader")
-var _interior: ShaderMaterial
-var _pasada_original: Material
 var _nacar := Color.WHITE
 var _emision_base := Color.BLACK
 var _energia_base := 0.0
@@ -109,18 +107,18 @@ func _animar(tiempo: float) -> void:
 			_punto(i,base.position,0.01,Color.BLACK,0.0)
 			continue
 		var pulso := 0.5+0.5*sin(tiempo*2.6+i*1.7)
-		var intensidad := 0.12+0.07*pulso
+		var intensidad := 0.055+0.025*pulso
 		_bordes[i].emission = COLORES[i].lerp(Color("ffd992"),0.38)
-		_bordes[i].emission_energy_multiplier = 0.30+0.15*pulso
-		_punto(i,base.position+base.basis.z*0.006,0.032,COLORES[i],intensidad+(0.21 if activo==i else 0.0))
+		_bordes[i].emission_energy_multiplier = 0.14+0.05*pulso
+		_punto(i,base.position+base.basis.z*0.006,0.032,COLORES[i],intensidad+(0.11 if activo==i else 0.0))
 	_luces.visible_instance_count = 32 if viaja else 4
 	if activo < 0:
 		return
 	var color: Color = COLORES[activo]
 	if central!=null:
-		central.albedo_color = previo.lerp(_nacar*color,smoothstep(0.69,1.0,fase))
-		central.emission = color
-		central.emission_energy_multiplier = 0.24*smoothstep(0.68,1.0,fase)+llegada*0.82
+		central.albedo_color = previo.lerp(_nacar.lerp(_nacar*TINTES_NACAR[activo],0.66),smoothstep(0.36,1.0,fase))
+		central.emission = TINTES_NACAR[activo]
+		central.emission_energy_multiplier = 0.085*smoothstep(0.50,1.0,fase)+llegada*0.21
 	if not viaja:
 		return
 	var fuerza := smoothstep(0.0,0.07,edad)*(1.0-smoothstep(VIAJE,0.59,edad))
@@ -129,9 +127,9 @@ func _animar(tiempo: float) -> void:
 		var u := clampf(fase-k*0.59,0.0,1.0)
 		_punto(4+i,_ruta(u),0.011-0.006*k,color,fuerza*(1.0-k)*0.68)
 	var punta := _ruta(fase)
-	_punto(22,punta,0.033,color,fuerza,1.0)
+	_punto(22,punta,0.023,color,fuerza,1.0)
 	_punto(23,punta,0.044,color,fuerza*0.31)
-	_punto(24,_centro,0.061,color,llegada*0.59,0.48)
+	_punto(24,_centro,0.038,color,llegada*0.16,0.48)
 	for i in 7:
 		var u := clampf(fase-float(i)*0.06,0.0,1.0)
 		var ang := 2.4*i+u*5.2
@@ -179,11 +177,6 @@ static func _material_piedra(raiz: Node) -> StandardMaterial3D:
 func _vincular(pieza: Node3D) -> void:
 	central = _material_piedra(pieza)
 	if central != null:
-		_pasada_original = central.next_pass
-		_interior = ShaderMaterial.new()
-		_interior.shader = INTERIOR
-		_interior.render_priority = 1
-		_interior.next_pass = _pasada_original
 		_nacar = central.albedo_color
 		_emite = central.emission_enabled
 		_emision_base = central.emission
@@ -204,10 +197,10 @@ func corte(padre: Node3D, r: float, arriba: float, h: float, z: float, color: Co
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.metallic = metal
-	mat.roughness = 0.22
+	mat.roughness = 0.16
 	mat.emission_enabled = true
 	mat.emission = color
-	mat.emission_energy_multiplier = 0.22
+	mat.emission_energy_multiplier = 0.16
 	_marcar_local(mat)
 	m.material = mat
 	var mi := MeshInstance3D.new()
@@ -270,9 +263,9 @@ func iluminar(indice: int, tiempo: float) -> void:
 			central.albedo_color = _nacar * COLORES[indice] if indice >= 0 else _nacar
 			central.emission_enabled = indice >= 0 or _emite
 			central.emission = COLORES[indice] if indice >= 0 else _emision_base
-			central.emission_energy_multiplier = 0.24 if indice >= 0 else _energia_base
+			central.emission_energy_multiplier = 0.085 if indice >= 0 else _energia_base
 		for i in 4:
-			piedras[i].emission_energy_multiplier = 0.22
+			piedras[i].emission_energy_multiplier = 0.16
 		luz.visible = activo >= 0
 		if luz.visible:
 			var base := get_child(activo) as Node3D
@@ -280,20 +273,9 @@ func iluminar(indice: int, tiempo: float) -> void:
 			luz.light_color = COLORES[activo]
 	if activo >= 0:
 		var pulso := sin(tiempo*4.2)
-		piedras[activo].emission_energy_multiplier = 2.15 + 0.65*pulso
-		luz.light_energy = 0.38 + 0.125* pulso
+		piedras[activo].emission_energy_multiplier = 0.62 + 0.10*pulso
+		luz.light_energy = 0.14 + 0.025*pulso
 	_animar(tiempo)
-	if _interior != null:
-		var elemental := activo in [0,1,3]
-		var pasada: Material = _interior if elemental else _pasada_original
-		if central.next_pass != pasada:
-			central.next_pass = pasada
-		if elemental:
-			_interior.set_shader_parameter("elemento",activo)
-			_interior.set_shader_parameter("reloj",tiempo)
-			_interior.set_shader_parameter("entrada",smoothstep(0.61,1.0,fase))
-			_interior.set_shader_parameter("pulso",llegada)
-
 # Posiciones sobre el icono del brazal de 256 px, orientado hacia la izquierda.
 static func dibujar_icono(panel: CanvasItem, textura: Texture2D, rect: Rect2, activa: int) -> void:
 	panel.draw_texture_rect(textura,rect,false)

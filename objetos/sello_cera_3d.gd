@@ -50,10 +50,20 @@ func actualizar(presente: bool, abierto: bool) -> void:
 	_refrescar()
 
 func spell_reacts(_runa: RuneData, _dir: Vector3, h: Hechizo = null) -> bool:
-	return visible and not fundida and h != null and h.haz and h.elemento == "fuego"
+	return visible and not fundida and h != null and ((h.haz and h.elemento == "fuego") or _la_enfria(h))
+
+## 22/12 (química, `agua_enfria_cera`): el agua o el frío cuajan de golpe la cera a medio fundir.
+func _la_enfria(h: Hechizo) -> bool:
+	return calor > 0.0 and Materia.via(Materia.de(h)) in ["agua", "hielo"] and preload("res://mundo/quimica_entorno_3d.gd").vale("agua_enfria_cera")
 
 func on_spell_hit(_runa: RuneData, _dir: Vector3, h: Hechizo = null) -> void:
-	if not fundida and h != null and not h.haz:
+	if not fundida and h != null and _la_enfria(h):
+		calor = 0.0
+		_espera = 0.0
+		_refrescar()
+		VfxReaccion3D.vapor(self, global_position + Vector3(0.0, 0.7, 0.0), 0.9)
+		Sfx.play(self, "agua")
+	elif not fundida and h != null and not h.haz:
 		Sfx.play(self, "golpe_sordo")
 
 func calentar(segundos: float, elemento: String) -> void:

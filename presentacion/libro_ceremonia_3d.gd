@@ -187,6 +187,70 @@ func escribir(guia: Array, progreso: float, color: Color, con_punta: bool) -> Ve
 	return pagina.to_global(punta_pos)
 
 
+## --- La runa punteada que repasa la jugadora (22/12/2026) ---
+const PUNTOS_PASO := 0.055                   ## (cajas de 1×1) entre punto y punto
+var _puntos: MeshInstance3D = null
+
+
+## Los puntos de la guía sobre la página, con el primero de cada trazo más gordo (por ahí se empieza). `alfa` 0 los quita.
+func puntear(guia: Array, alfa: float) -> void:
+	if pagina == null:
+		return
+	if _puntos == null and alfa > 0.0:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for linea: PackedVector2Array in guia:
+			var resto := 0.0
+			for j in range(1, linea.size()):
+				var largo: float = linea[j].distance_to(linea[j - 1])
+				var d: float = resto
+				while d <= largo:
+					_disco(st, _pto(linea[j - 1].lerp(linea[j], d / maxf(largo, 0.0001))), 0.013 if j == 1 and d == 0.0 else 0.0055)
+					d += PUNTOS_PASO
+				resto = d - largo
+		_puntos = MeshInstance3D.new()
+		_puntos.mesh = st.commit()
+		_puntos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_puntos.material_override = m
+		pagina.add_child(_puntos)
+		_puntos.position.y = 0.005
+	if _puntos != null:
+		_puntos.visible = alfa > 0.0
+		(_puntos.material_override as StandardMaterial3D).albedo_color = Color(ESCRITURA_TINTA, 0.62 * alfa)
+
+
+static func _disco(st: SurfaceTool, c: Vector3, r: float) -> void:
+	for i in 10:
+		var a: float = TAU * i / 10.0
+		var b: float = TAU * (i + 1) / 10.0
+		st.add_vertex(c)
+		st.add_vertex(c + Vector3(cos(a), 0, sin(a)) * r)
+		st.add_vertex(c + Vector3(cos(b), 0, sin(b)) * r)
+
+
+## La punta luminosa en un sitio de la caja: dónde toca seguir. (Llamar después de `escribir`, que la apaga.)
+func marcar(p: Vector2, color: Color, escala: float) -> void:
+	if _punta == null:
+		escribir([PackedVector2Array([p, p])], 0.0, color, false)
+	_punta.visible = true
+	_punta.scale = Vector3.ONE * escala
+	(_punta.material_override as StandardMaterial3D).albedo_color = color
+	_punta.position = _pto(p) + Vector3(0, 0.012, 0)
+
+
+## Dónde cae en la caja 1×1 de la escritura un rayo del mundo (el del ratón); null si no toca el plano de la página.
+func punto_de_rayo(origen: Vector3, dir: Vector3) -> Variant:
+	var corte: Variant = Plane(pagina.global_basis.y.normalized(), pagina.global_position).intersects_ray(origen, dir)
+	if corte == null:
+		return null
+	var l: Vector3 = pagina.to_local(corte)
+	return Vector2(l.x, l.z) / ESCRITURA_LADO + Vector2(0.5, 0.5)
+
+
 ## Destello breve al cerrar el último trazo: f de 0 a 1 (0 = nada, se apaga solo al llegar a 1).
 func destello(f: float, color: Color) -> void:
 	if pagina == null:

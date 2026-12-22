@@ -1,0 +1,82 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Pesos y rampas"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "cu_calzo"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "cu_vallecito"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "cu_caida"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "cu_no_sube"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "cu_contrapeso"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "cu_hondonada"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "cu_cornisa"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "s7"
+    },
+    {
+      "de": "s7",
+      "a": "tesoro"
+    }
+  ]
+}

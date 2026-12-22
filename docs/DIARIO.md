@@ -18393,6 +18393,7 @@ Pablo: «Revisa los errores y fugas de memoria que tiene el proyecto, busca solu
 
 Pablo (chat, 22/12), sobre la entrega del mapa que enseña Marimanta: «Vale, se queda». Queda aceptado el estilo de la página Mapa. Aún no se ha visto en partida.
 
+
 ## 22/12/2026 · El barril pequeño vuelve a su sitio
 
 Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explotar donde no debía.
@@ -18401,6 +18402,15 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - El que la jugadora deja a mano en otra casilla se queda allí, aunque se aleje: puede estar pisando una placa.
 - Pruebas: 12 casos nuevos (16) en `prueba_barril_explosion`, 0 fallos; `prueba_choques`, `prueba_golpe_cuerpo`, `prueba_quimica_entorno` y `prueba_formas_interaccion`, 0 fallos. En «El barril que hay que llevar», gastarlo mal, esperar y resolverlo funciona.
 - `prueba_jarron_cargado` da 2 fallos (E6 y E7, el arquero no tensa el arco). Con el código anterior de `cargar_objeto_3d.gd` falla igual: no viene de este cambio.
+
+## 22/12/2026 — SFX: melodía de sala y puzle resueltos (Pablo elige la B, arpa y flauta)
+
+- **DECISIÓN de Pablo (22/12):** «B, arpa y flauta», entre las tres familias de output/resolucion_sfx_2026-12-22/index.html. Montada en el juego, idéntica a la que escuchó.
+- **Cómo suena:** cada enemigo vencido da una nota del arpegio (`nota_caida_0..4`; varios a la vez suenan seguidos). Con el último, tras 0,45 s, la melodía (`resolucion_sala`), y a los 1,9 s se abre la reja. La flag y el cofre no esperan: solo la reja. Los puzles dan la corta (`resolucion_puzle`).
+- **Criterio propio, sin confirmar con Pablo:** un enemigo suelto conserva las cuerdas de siempre; una pieza que se abre y se cierra da la melodía solo la primera vez y luego el sonido breve; una melodía no se pisa con otra. El brasero del linde y el fin de nivel siguen con los suyos.
+- **Dónde:** `presentacion/logros_3d.gd` (`sonar_sala`, `nota_caida`, `espera_reja`, `_sfx_puzle`; ajustes `RESPIRO_SALA` y `ESPERA_REJA`), `sensacion_3d.gd` (`muerte`), `CerrojoPuzle.abrir` en `escenas/puzle.gd`. Sonidos propios: `audio/gen_sfx_resolucion.py`.
+- **Comprobado en la sala 7 del Bosque 01** (enemigos quitados por código): nota, melodía a +0,48 s y reja a +1,85 s; melodía a −15,5 LUFS, pico −4,7 dB. Falta que Pablo lo juegue.
+- **Pruebas:** prueba_resolucion_sala.gd nueva, a 0. prueba_logros cambia el orden esperado: la reja va después del cofre. De las otras pruebas de sonido, salas y logros, las que fallan ya fallaban; prueba_bosque_02_recorrido da los mismos 20 fallos con y sin el cambio. escenario_playtest_eow se cuelga en el paso 1.8 también sin él (tarjeta en «Por hacer»), así que ahí la sala cerrada queda sin comprobar.
 
 ## 22/12/2026 · La química se queda, y once puzles que la usan
 
@@ -18414,14 +18424,27 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - **Descartado:** un prado que queme dos sogas a la vez. El fuego de la hierba pasa a una sola casilla vecina cada vez y se acaba en el primer objeto que prende.
 - **Pruebas:** prueba_quimica_entorno (con el caso del jarrón), prueba_gotera y prueba_recoger_lanzar, 0 fallos. prueba_jarron_cargado, los dos del arquero que ya fallaban. El cuelgue de escenario_playtest_eow pasa igual con `MS_QUIMICA=0`: no viene de la química.
 
-## 22/12/2026 — SFX: melodía de sala y puzle resueltos (Pablo elige la B, arpa y flauta)
+### 22/12/2026 · Sonidos estridentes o sintéticos: 8 cambiados y 10 en lámina
+Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; si tienes dudas apártalos para una pregunta con una lámina de revisión».
+- **Medido:** 268 claves (energía entre 2 y 6 kHz, tonalidad, nivel en partida y si el archivo sale de un generador). Criterio: se cambia lo que Pablo no había aprobado y tiene equivalente grabado claro; lo que él eligió o quedó pendiente va a la lámina.
+- **Hallazgo:** el «ping» de debilidad que Pablo retiró (R01) seguía sonando en cada reacción por `FeedbackReaccion3D.SONIDO`, subido hasta 4,5 kHz.
+- **Cambiados:** toque de reacción (clave nueva `reaccion_tono`), `aturdido`, `dano` (4 tomas), `empujado` (3 tomas), `pira`, gota de tinta (clave nueva `gota_tinta`), `golpe_sordo` (3 tomas) y `compuerta_madera`. La reja de hierro pasa a clave propia, `reja_hierro`, con el sonido de siempre.
+- **En la lámina:** trinos, voz al hablar (P10), tinta máxima (R09), brasero de la linde (N13), salida del arco (R06), chorro de la tinaja, aviso de ataque con el cuerpo, bisagra del cofre, secado (N02) y reja.
+- **Sin tocar por estar aprobados aunque midan agudos:** aviso de rayo, pinchos, página, comprar, impactos y flecha de rayo.
+- **Pruebas:** feedback_combate, catalogo_reacciones, sonidos_grabados, sfx_validados, sfx_volumen_cerca, sensacion, sensacion_3, ping_debil (cambiado el dB esperado de `golpe_sordo`), golpe_cuerpo, logros, resolucion_sala y sfx_revision_objetos: 0 fallos. Siguen en rojo, con los mismos fallos de antes, sonidos_grabados_2, sensacion_2, sensacion_4, ajustes_sfx y oclusion_sfx.
+- Nadie los ha oído: están elegidos por medidas y espectrograma. Lámina: `output/sfx_estridentes_2026-12-22/index.html`. Sin commit.
 
-- **DECISIÓN de Pablo (22/12):** «B, arpa y flauta», entre las tres familias de output/resolucion_sfx_2026-12-22/index.html. Montada en el juego, idéntica a la que escuchó.
-- **Cómo suena:** cada enemigo vencido da una nota del arpegio (`nota_caida_0..4`; varios a la vez suenan seguidos). Con el último, tras 0,45 s, la melodía (`resolucion_sala`), y a los 1,9 s se abre la reja. La flag y el cofre no esperan: solo la reja. Los puzles dan la corta (`resolucion_puzle`).
-- **Criterio propio, sin confirmar con Pablo:** un enemigo suelto conserva las cuerdas de siempre; una pieza que se abre y se cierra da la melodía solo la primera vez y luego el sonido breve; una melodía no se pisa con otra. El brasero del linde y el fin de nivel siguen con los suyos.
-- **Dónde:** `presentacion/logros_3d.gd` (`sonar_sala`, `nota_caida`, `espera_reja`, `_sfx_puzle`; ajustes `RESPIRO_SALA` y `ESPERA_REJA`), `sensacion_3d.gd` (`muerte`), `CerrojoPuzle.abrir` en `escenas/puzle.gd`. Sonidos propios: `audio/gen_sfx_resolucion.py`.
-- **Comprobado en la sala 7 del Bosque 01** (enemigos quitados por código): nota, melodía a +0,48 s y reja a +1,85 s; melodía a −15,5 LUFS, pico −4,7 dB. Falta que Pablo lo juegue.
-- **Pruebas:** prueba_resolucion_sala.gd nueva, a 0. prueba_logros cambia el orden esperado: la reja va después del cofre. De las otras pruebas de sonido, salas y logros, las que fallan ya fallaban; prueba_bosque_02_recorrido da los mismos 20 fallos con y sin el cambio. escenario_playtest_eow se cuelga en el paso 1.8 también sin él (tarjeta en «Por hacer»), así que ahí la sala cerrada queda sin comprobar.
+### 22/12/2026 · El dibujo como identidad: tus runas fuera del libro
+Pablo (chat): «Es mejor lanzar un resumen del hechizo si quiero se salga para cada pagina el nombre que la jugadora e ha puesto al hechizo para identificarlo» y «Si a reforzar la identidad».
+- **Decisión:** abajo, cada página enseña el nombre de su hechizo, las tres a la vez (no el dibujo de la receta). Y sí a las cinco ideas de identidad de docs/PROPUESTA_DIBUJO_IDENTIDAD_2026-12-22.md. Las otras de claridad (un solo nombre por runa, la runa donde actúa) no están aprobadas.
+- **Nombres:** `page_hud.gd`; en la pausa, «Nombres de hechizos: En cada página / Solo la elegida».
+- **Lanzas lo que has escrito:** al apuntar y al lanzar salen las runas de la página, con la letra de la jugadora (`presentacion/vfx/runas_tinta_3d.gd`). El fuego que sale volando sigue sin círculo.
+- **La runa nueva la dibuja ella:** en el cofre legendario se repasa con el ratón sobre puntos; con E se escribe sola. Queda guardada con su letra.
+- **El libro recuerda:** hoja «Tus hechizos» con los 12 últimos lanzados. Se puede poner uno de guía punteada para volver a dibujarlo; no lo escribe solo. Se guarda en la partida (`grimorio.recordados`; una partida anterior empieza sin recuerdos).
+- **El mundo usa las mismas runas:** gastadas en el enlosado de Gondemunde, el suelo de las cuevas y los muros de ruina (`runas_gastadas_3d.gd`; `MS_RUNAS_MUNDO=0` las quita). Solo ambientan. **En los cofres se probó y se quitó:** no se leen entre los herrajes.
+- **La ruta te pide reescribir:** solo propuesta, docs/PROPUESTA_RUTA_REESCRIBIR_2026-12-22.md. Nada montado.
+- **Pruebas:** prueba_dibujo_identidad (nueva), libro, partida, cofre, ruinas01, xiganton_cueva_ruta y ruta_demo, 0 fallos. Fallan igual con los archivos de antes: cast_fase_a (2), partida_menu (4) y ruta_solo_fuego (4). También siguen en rojo, con los fallos ya conocidos, capacidad_libro (2) y libro_rojo (2).
+- Sin comprobar: nadie lo ha jugado con ratón y no se ha medido el coste en la gráfica de las runas del mundo. Para probar: tools/probar_identidad_dibujo.cmd. Sin commit.
 
 ## 22/12/2026 — Tres puzles de física montados en el Bosque 02
 
@@ -18447,16 +18470,6 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - **Resultado con la principal fusionada (b4dc18b8c):** los ocho niveles bien; ruta, recorridos de Gondemunde, Canouro y Sumicio, 0 fallos. Todo sin ventana, salvo las capturas.
 - **Build ligera:** medido qué usa la ruta (1,91 de 5,22 GB) y qué se puede excluir (2,61 GB seguros). `preparar_demo --ligera` está preparado, sin exportar ni probar.
 
-### 22/12/2026 · Sonidos estridentes o sintéticos: 8 cambiados y 10 en lámina
-Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; si tienes dudas apártalos para una pregunta con una lámina de revisión».
-- **Medido:** 268 claves (energía entre 2 y 6 kHz, tonalidad, nivel en partida y si el archivo sale de un generador). Criterio: se cambia lo que Pablo no había aprobado y tiene equivalente grabado claro; lo que él eligió o quedó pendiente va a la lámina.
-- **Hallazgo:** el «ping» de debilidad que Pablo retiró (R01) seguía sonando en cada reacción por `FeedbackReaccion3D.SONIDO`, subido hasta 4,5 kHz.
-- **Cambiados:** toque de reacción (clave nueva `reaccion_tono`), `aturdido`, `dano` (4 tomas), `empujado` (3 tomas), `pira`, gota de tinta (clave nueva `gota_tinta`), `golpe_sordo` (3 tomas) y `compuerta_madera`. La reja de hierro pasa a clave propia, `reja_hierro`, con el sonido de siempre.
-- **En la lámina:** trinos, voz al hablar (P10), tinta máxima (R09), brasero de la linde (N13), salida del arco (R06), chorro de la tinaja, aviso de ataque con el cuerpo, bisagra del cofre, secado (N02) y reja.
-- **Sin tocar por estar aprobados aunque midan agudos:** aviso de rayo, pinchos, página, comprar, impactos y flecha de rayo.
-- **Pruebas:** feedback_combate, catalogo_reacciones, sonidos_grabados, sfx_validados, sfx_volumen_cerca, sensacion, sensacion_3, ping_debil (cambiado el dB esperado de `golpe_sordo`), golpe_cuerpo, logros, resolucion_sala y sfx_revision_objetos: 0 fallos. Siguen en rojo, con los mismos fallos de antes, sonidos_grabados_2, sensacion_2, sensacion_4, ajustes_sfx y oclusion_sfx.
-- Nadie los ha oído: están elegidos por medidas y espectrograma. Lámina: `output/sfx_estridentes_2026-12-22/index.html`. Sin commit.
-
 ## 22/12/2026 — Sonidos estridentes: Pablo contesta la lámina y queda aplicado
 
 - **DECISIÓN de Pablo (22/12, lámina de las 10 dudas):** trinos B «trino que cae»; voz al hablar A «frase corta de actriz»; tinta máxima B «kalimba que sube»; brasero de la linde A «kalimba»; salida del arco A «madera y aire»; aviso con el cuerpo B «tela que se tensa»; secado B «soplo suave»; reja A «hierro que cae». **Se dejan los actuales** en el chorro de la tinaja y la bisagra del cofre.
@@ -18466,6 +18479,14 @@ Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; s
 - **Arreglado de paso:** `ambiente_zona.gd` cogía los trinos de «f» sin mirar qué archivo toca, así que el trino nuevo no habría sonado.
 - **Pruebas:** `prueba_sfx_validados` comprueba ahora las elecciones y la tanda de tinta. Pasadas 16 pruebas de sonido, combate y recogibles: 15 a 0. `prueba_sonidos_grabados_2` sigue con su fallo de antes (pasos del gólem).
 - **Falta:** oír en partida la recogida de tinta, que no estaba en la lámina. Sin commit.
+
+### 22/12/2026 · Bosque 01: el sitio que pide reescribir ya se ve
+Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir (docs/PROPUESTA_RUTA_REESCRIBIR_2026-12-22.md).
+- **Qué pasaba:** en la antorcha de los dos rebotes se veían las dos ventanas de la ruina, pero la antorcha estaba a oscuras: no se sabía que hacía falta otro hechizo.
+- **Cambio:** solo la luz que ya tenía encima (`laboratorios/vestido_santuario.gd`, `_foco(11,4…)`): más baja, delante y más viva. El nivel horneado y el puzle, igual. Bajar el muro de delante se probó y se quitó: no mejoraba nada.
+- **Medido en el nivel real, un tiro cada 3° desde seis casillas:** con dos rebotes la encienden 18 de 354 tiros; con flecha + rebote, lo que se trae de la antorcha de al lado, 3 de 354 (201-204° desde (8,6) y (9,6)). Lo que se lleva casi no vale, pero no bloquea.
+- **Pruebas:** prueba_bosque01_dos_rebotes (nueva) y las plantillas b1_doble_rebote y b1_antorcha_oculta en el comprobador, 0 fallos. prueba_bosque01_prototipo da 8, en una escena que no carga esta luz.
+- Para jugarlo: tools/probar_dos_rebotes.cmd. Sin jugar por Pablo y sin commit.
 
 ## 22/12/2026 · Los tres puntos flojos de los puzles de química, arreglados
 

@@ -166,66 +166,31 @@ func cornisa(h:float,largo:float,frente:float,semilla:int) -> void:
 	_cerrar()
 
 # Nudos secos de una trenza. El seto original conserva el fuego.
+const ZARZAS = [
+	preload("res://arte/ambar/01_Zarza0.res"),
+	preload("res://arte/ambar/01_Zarza1.res"),
+	preload("res://arte/ambar/01_Zarza2.res")
+]
+
 func zarzal(indice:int,total:int) -> void:
-	_inicio(751+indice+71*total)
-	var medio := Terreno3D.casilla*.5
-	for rama in 6:
-		var fase := rama*TAU/6.
-		var radio := .09+.055*sin(fase)+.038
-		var corteza := Color(.106,.042,.018).lerp(Color(.43,.205,.048),rng.randf_range(.04,.77))
-		var seccion := []
-		for i in 25:
-			var u := i/24.
-			var a := u*TAU+fase
-			var x := lerpf(-medio,medio,u)
-			var nudo := pow(sin(PI*u),2.)
-			var eje := Vector3(x,.28+.58*nudo+.31*sin(a*2.)+.07*cos(a)+.18*nudo*sin(.9+2.7*indice),.25*cos(a*2.)+.23*sin(a))
-			if (indice==0 or total==2) and u<.28:
-				eje.y *= u/.28
-			if (indice==total-1 or total==2) and u>.72:
-				eje.y *= (1.-u)/.28
-			var aro := []
-			for j in 7:
-				var b := j*TAU/7.
-				aro.append(eje+Vector3(0,cos(b),sin(b))*radio*(1.+.21*sin(a*3.)))
-			if i>0:
-				for j in 7:
-					var k := (j+1)%7
-					_cara(seccion[j],seccion[k],aro[k],aro[j],corteza)
-			seccion = aro
-			if i%6==3 and i>4 and i<20:
-				var punta := eje+Vector3(rng.randf_range(-.39,.38),rng.randf_range(.23,.54),.22)
-				_raiz(eje,punta,.071)
-				for k in 4:
-					var p := punta.lerp(eje,k*.17)
-					var lado := 1. if k%2==0 else -1.
-					_hoja(p,p+Vector3(lado*.19,.16,.12),Vector3(-lado*.055,.064,.03),Color(.78,.32,.045).lerp(Color(.45,.13,.017),rng.randf()))
-	if total==2:
-		# La segunda raíz se alza por detrás de la primera.
-		for lado in [-1,1]:
-			var hombro := Vector3(.06,.68,.0)
-			var pie := Vector3(-.25 if indice==0 else .25,.08,lado*1.18)
-			_raiz(hombro,pie,.25)
-			_raiz(Vector3(-.25,.84,.0),pie+Vector3(-.49,0,0),.146)
-			for j in 6:
-				var p := hombro.lerp(pie,.11*j)
-				_hoja(p,p+Vector3(.14,.26,.18*lado),Vector3(-.11,.04,.04),Color(.61,.26,.035))
-	for i in 12:
-		var az := i*2.39
-		var p := Vector3(.115*cos(az),.97+.19*sin(az),.48)
-		var d := Vector3(cos(az)*.34,sin(az)*.42,.22)
-		_hoja(p,p+d,Vector3(-sin(az),cos(az),0)*.115,Color(.98,.61,.104).lerp(Color(.69,.31,.028),rng.randf()))
-	for lado in [-1,1]:
-		_raiz(Vector3(0,.66,.14),Vector3(lado*.83,.0,.58),.16)
-	_cerrar()
+	var variante := (indice + total) % ZARZAS.size()
+	var pieza := MeshInstance3D.new()
+	pieza.mesh = ZARZAS[variante]
+	pieza.position.y = -.015
+	# El paso de dos casillas discurre en Z. Mantener el pivote del reactivo.
+	if total == 2:
+		pieza.rotation.y = PI*.5 - rotation.y
+		pieza.position.x = -.42 if indice == 0 else .42
+	elif indice == 3:
+		pieza.scale.x = -1.
+	add_child(pieza)
 	var sh := Shader.new()
 	sh.code = CORTEZA
-	for i in 2:
-		var mat := ShaderMaterial.new()
-		mat.shader = sh
-		mat.set_shader_parameter("hoja",float(i))
-		get_child(i).material_override = mat
-		calor.append(mat)
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("pintura",pieza.mesh.surface_get_material(0).albedo_texture)
+	pieza.material_override = mat
+	calor.append(mat)
 	resplandor = OmniLight3D.new()
 	add_child(resplandor)
 	resplandor.position = Vector3(0,1.42,.56)
@@ -241,12 +206,12 @@ var edad := 0.
 const CORTEZA := """
 shader_type spatial;
 render_mode cull_disabled;
-uniform float hoja;
+uniform sampler2D pintura : source_color,filter_linear_mipmap,repeat_disable;
 uniform float arde;
 varying vec3 local;
 void vertex(){
 	local = VERTEX;
-	VERTEX.x += .014*hoja*sin(TIME*1.6+VERTEX.y*6.);
+	VERTEX.x += .012*smoothstep(.35,1.55,VERTEX.y)*sin(TIME*1.6+VERTEX.y*6.);
 }
 void fragment(){
 	if(!FRONT_FACING){ NORMAL = -NORMAL; }
@@ -254,9 +219,10 @@ void fragment(){
 	float centro = 1.-smoothstep(.14,.86,abs(local.x));
 	float pulso = .87+.13*sin(TIME*14.+local.x*8.);
 	float rescoldo = arde*(.13+.87*centro)*pulso;
-	ALBEDO = COLOR.rgb*mix(.72+.18*fibra,1.09,hoja)*(1.-arde*.78);
+	vec3 pigmento = texture(pintura,UV).rgb;
+	ALBEDO = pigmento*(1.-arde*.82);
 	ROUGHNESS = .91;
-	EMISSION = COLOR.rgb*hoja*centro*.24*(1.-arde)+vec3(1.,.205,.009)*rescoldo*(1.15+fibra+hoja*1.28);
+	EMISSION = pigmento*.29*(1.-arde)+vec3(1.,.152,.008)*rescoldo*(1.18+fibra);
 }
 """
 
@@ -291,4 +257,3 @@ func ribera(semilla:int,largo:float) -> void:
 	_raiz(Vector3(-largo*.7,.11,-.19),Vector3(largo*.52,.015,.42),.095)
 	_helecho(Vector3(-largo*.68,.03,-.21),.55)
 	_cerrar()
-

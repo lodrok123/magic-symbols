@@ -255,7 +255,8 @@ func _recorrido() -> void:
 	_grupo()
 	_alfeizar(7,5,false)
 	_alfeizar(8,5,false)
-	_foco(11,4,2.66,"ffbf71",4.4,1.44)
+	# 22/12: con la noche más oscura, desde 2,66 u de alto ya no marcaba el cuenco y no se sabía que había otra antorcha. Baja y delante: se ve a la vez que las ventanas.
+	_foco(11,4,1.85,"ffbf71",3.6,5.2).position.z += .9
 	_ruina(2)
 	_pieza("musgo_colgante",8.91,3.14,1.74,1.01,.72,0,1.17)
 

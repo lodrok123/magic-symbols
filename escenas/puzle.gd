@@ -280,7 +280,7 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##              TornoMarchas3D (16/12, concepto `torno_marchas`): torno de DOS MARCHAS movido por un molino. E en la palanca cambia de rápida (1:1) a lenta
 ##              (piñón engranado: fuerza × 2, velocidad ÷ 2). TIERRA al torno: cuña que no deja bajar la reja; AGUA la saca. La reja de `cuando=<id>.arriba
 ##              hace=<reja>.abrir` sube con el tambor. Señales `arriba`, `abajo`, `lenta`, `rapida`, `cuna`; condiciones `arriba`|`abajo`, `lenta`|`rapida`, `calzado`; acción `cambiar_marcha`.
-##   ascensor   plato=x,y (la casilla de al lado)  pide=<peso> (1)  niveles=<n> (1)  cornisa=<casillas> (ninguna)
+##   ascensor   plato=x,y (la casilla de al lado)  pide=<peso> (1)  niveles=<n> (1)  cornisa=<casillas> (ninguna)  vel=<u/s al subir> (1)
 ##              PlataformaContrapeso3D (20/12, tierra_identidad lámina 6, F4): plataforma de madera que LLEVA a la jugadora, atada a un plato: con `pide` de peso
 ##              en el plato (tierra de un hechizo 1, la piedra de la tierra sola que cae en él 1, rocas 1/2/3) sube `niveles`; sin él baja despacio.
 ##              `cornisa=` levanta esas casillas a +`niveles`. Señales `arriba`, `abajo`; condiciones `arriba`|`abajo`.

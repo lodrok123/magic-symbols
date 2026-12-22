@@ -72,12 +72,12 @@ static var _cargado: bool = false
 const HUD_FILAS := [
 	["Vida y tinta", "Siempre visibles", "Según el contexto"],
 	["Objetivo de misión", "Breve en combate", "Completo", "Oculto"],
-	["Páginas de hechizos", "Según el contexto", "Siempre visibles"],
+	["Nombres de hechizos", "En cada página", "Solo la elegida"],          # 22/12/2026 (Pablo): cada página lleva su nombre siempre
 	["Atajos del brazal", "Al alzar la guardia", "Siempre visibles"],
 	["Nombre del consumible", "Al cambiar", "Siempre visible", "Oculto"],
 	["Texto del HUD", "Normal", "Grande"]
 ]
-const HUD_CLAVES := ["vida", "objetivo", "paginas", "brazal", "consumible", "texto"]
+const HUD_CLAVES := ["vida", "objetivo", "nombres_paginas", "brazal", "consumible", "texto"]
 static var hud := [0,0,0,0,0,0]
 var opciones := OpcionesHud.new()
 

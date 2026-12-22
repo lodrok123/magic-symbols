@@ -7031,7 +7031,19 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			if espejo:
 				x0 = tw - 1 - int(mr[2])
 				x1 = tw - 1 - int(mr[0])
-			lineas.append("; muros_ruina %d %d %d %d" % [x0 + sitio.x, int(mr[1]) + sitio.y, x1 + sitio.x, int(mr[3]) + sitio.y])
+			lineas.append("; muros_ruina %d %d %d %d%s" % [x0 + sitio.x, int(mr[1]) + sitio.y, x1 + sitio.x, int(mr[3]) + sitio.y, " cierra" if mr.size() > 4 and bool(mr[4]) else ""])
+		for rl in e.get("relieve", []):
+			# 22/12/2026: las rampas y los desniveles de la plantilla (`mundo/cuestas_3d.gd`)
+			var xa: int = mini(int(rl[1]), int(rl[3]))
+			var xb: int = maxi(int(rl[1]), int(rl[3]))
+			var fin_rl: String = String(rl[5])
+			if espejo:
+				var xt: int = xa
+				xa = tw - 1 - xb
+				xb = tw - 1 - xt
+				if String(rl[0]) == "rampa":
+					fin_rl = {"e": "o", "o": "e"}.get(fin_rl.left(1), fin_rl.left(1)) + fin_rl.substr(1)
+			lineas.append(("; %s %d %d %d %d %s" % [rl[0], xa + sitio.x, int(rl[2]) + sitio.y, xb + sitio.x, int(rl[4]) + sitio.y, fin_rl]).strip_edges())
 	if String(e["tipo"]) == "salida" and String(e["activa"]).contains("."):
 		var act: PackedStringArray = String(e["activa"]).split(".")
 		var aid: String = inst + "_" + act[0]
@@ -7126,7 +7138,7 @@ func _linea_de_catalogo(l: String, e: Dictionary, sitio: Vector2i, inst: String,
 		if kv.size() != 2:
 			continue
 		var valor: String = kv[1]
-		if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa"].has(kv[0]) or valor.contains("casilla("):
+		if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja"].has(kv[0]) or valor.contains("casilla("):
 			var res: String = ""
 			var desde: int = 0
 			for m in pares.search_all(valor):
@@ -9069,7 +9081,7 @@ func _linea_de_lugar(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv
 				if kv.size() != 2:
 					continue
 				var valor: String = kv[1]
-				if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa"].has(kv[0]) or valor.contains("casilla("):
+				if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja"].has(kv[0]) or valor.contains("casilla("):
 					valor = mover_pares.call(valor)
 				for id in locales:
 					var er: RegEx = RegEx.create_from_string("(?<![A-Za-z0-9_.])" + String(id) + "(?![A-Za-z0-9_])")
@@ -9081,7 +9093,7 @@ func _linea_de_lugar(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv
 		"zona", "camara":
 			if t.size() > 1:
 				t[1] = mover_pares.call(t[1])
-		"techo", "muros_ruina":      # 12/12: `; muros_ruina x0 y0 x1 y1` (los `#` de ese rectángulo, con muros rectos de ruina) se traslada como el techo
+		"techo", "muros_ruina", "rampa", "desnivel":      # 12/12: `; muros_ruina x0 y0 x1 y1` (los `#` de ese rectángulo, con muros rectos de ruina) se traslada como el techo
 			if t.size() >= 5:
 				var x0: int = clampi(t[1].to_int() + d.x, marco.position.x, marco.end.x - 1)
 				var y0: int = clampi(t[2].to_int() + d.y, marco.position.y, marco.end.y - 1)

@@ -27,6 +27,7 @@ signal explota(punto: Vector3, radio: float)
 ##   rayo y fuego → lo encienden, como siempre (es pólvora: basta una chispa)
 ## Mojado o con escarcha tampoco lo encienden un seto que arde, el gas ni la explosión de otro barril (esta última lo deja seco): regar uno corta la cadena.
 const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+const CUESTAS = preload("res://mundo/cuestas_3d.gd")
 const T_MOJADO: float = Reactivo3D.T_MOJADO
 const ESCARCHA_S: float = Reactivo3D.ESCARCHA_S
 const MECHA_X: float = 0.5                  ## lo que deja de mecha astillarlo o avivarla
@@ -107,7 +108,7 @@ func preparar(p_celda: Vector2i, p_pequeno: bool = false) -> void:
 	celda_mapa = p_celda
 	pequeno = p_pequeno
 	_configurar()
-	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
+	position = Terreno3D.centro_de(celda, CUESTAS.y_centro(celda))
 	Terreno3D.bloquear_celda(celda)
 
 
@@ -537,7 +538,7 @@ func _colocar_aviso() -> void:
 ## Altura del suelo bajo `p` (la de la casilla; si está fuera del mapa, la propia).
 func _y_suelo(p: Vector3) -> float:
 	var c: Vector2i = Terreno3D.celda_de(p)
-	return Terreno3D.y_pies(c) if Terreno3D.en_mapa(c) else p.y
+	return CUESTAS.y_en(p) if Terreno3D.en_mapa(c) else p.y
 
 
 func _quitar_aviso() -> void:
@@ -589,7 +590,7 @@ func al_soltar(punto: Vector3) -> void:
 	_sin_celda = false
 	celda = Terreno3D.celda_de(punto)
 	rotation = Vector3.ZERO
-	global_position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
+	global_position = Terreno3D.centro_de(celda, CUESTAS.y_centro(celda))
 	collision_layer = Lanzador3D.CAPA_REACTIVO
 	Terreno3D.bloquear_celda(celda)
 
