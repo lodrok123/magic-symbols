@@ -147,7 +147,7 @@ func _escenario() -> void:
 
 	_ir("q_resina_rio")
 	var orilla: Reactivo3D = _nodo("q_resina_rio_b") as Reactivo3D
-	var arb: Reactivo3D = _en(1, 2)
+	var arb: Reactivo3D = _en(0, 2)
 	_ok("9 el jarrón de resina tirado al río deja una mancha ardiendo", await _hasta(func() -> bool: return not get_nodes_in_group("mancha_resina").is_empty(), 16.0))
 	await avanzar_s(0.8)
 	_ok("9 en medio del río aún no llega a la otra orilla", not orilla.is_lit)

@@ -40,7 +40,7 @@ func _dormido_lejos(delta: float) -> bool:
 func _sigue_tranquilo() -> bool:
 	return estado == "patrulla" and objetivo == null and _jefe_elem == null and not ia_propia.is_valid() and not saliendo and plantado <= 0.0 \
 		and cebo_t <= 0.0 and _empuje.length() <= 0.1 and _fase_empuje == FASE_NINGUNA and quemando <= 0.0 and congelado <= 0.0 and envenenado <= 0.0 \
-		and mojado <= 0.0 and patina <= 0.0 and enraizado <= 0.0 and stun_timer <= 0.0 and interrupcion <= 0.0 and _hitstop <= 0.0 and _ataque <= 0.0 \
+		and mojado <= 0.0 and patina <= 0.0 and enraizado <= 0.0 and costra <= 0.0 and lento <= 0.0 and stun_timer <= 0.0 and interrupcion <= 0.0 and _hitstop <= 0.0 and _ataque <= 0.0 \
 		and _carga <= 0.0 and not _golpe_pendiente and _t_elev <= 0.0 and (_salto == null or not _salto.activo()) and not arde_siempre
 
 func _cerca_de_camara() -> bool:

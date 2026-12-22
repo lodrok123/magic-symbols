@@ -18496,3 +18496,22 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **El polvorín y La mecha de dos puntas:** si explota el barril del cofre, el cofre revienta. Queda chamuscado, con la tapa volcada al lado, tablas y ceniza, y un aviso dice que se ha perdido el premio. Es la clave `fragil=si` de la pieza `cofre` (condición y señal `roto`); los demás cofres aguantan como siempre. Vuelve entero, con su barril, al entrar otra vez en el nivel.
 - **Los setos secos** son algo más pajizos y llevan hojas ocres en las ramas y a sus pies, que se tuestan y desaparecen con el seto. Vale para todos los niveles con setos secos, no solo para estos.
 - **Pruebas:** los once `qe_*` en el comprobador y `prueba_quimica_entorno` (casos 11 y 12 nuevos), 0 fallos. Niveles PtQuimicaBosque y PtQuimicaRuinas regenerados, fotos y láminas nuevas. Sin jugar por Pablo.
+
+## 22/12/2026 · Diálogos sin voces: murmullo y cuadros de texto
+
+- **DECISIÓN de Pablo (chats del 22/12):** a Codex, «No es necesario que incluyas voces de momento utiliza un murmullo sutil para las conversaciones y cuadros de texto»; a Claude, «Las voces son provisionales probablemente usemos un ruido de fondo o murmullo para evitar voces. Porque sino complejiza el proyecto».
+- **Estado:** Codex ya cambió las cinco voces de Tipi y Collo por murmullos sin palabras (`arte/porton_fraga/*.wav`, en 0d33e1581). Las voces de Windows no llegaron a entrar en git. `conversacion.gd` sigue usando el sonido como reloj de los gestos y la cámara.
+- **Abierto:** esos murmullos están hechos por código, y la regla del mismo día es «sonidos grabados, no por código». Falta que Pablo los escuche.
+- **Aclaración:** el mensaje de 0d33e1581 dice «conversación con voces»; lo que contiene son esos murmullos.
+- **Origen:** modelos en `docs/CREDITOS.md`, murmullos en `audio/LICENCIAS.md`. Falta confirmar de dónde salen tres imágenes de referencia.
+
+## 22/12/2026 · Química: el agua del mapa y tres reacciones más
+
+- **Pablo (chat, 22/12):** «Arregla pruebas que fallan y ajustalas. Cuando acabes e inspirado en el zelda totk y sus sistemas vamos a implementar mas cosas del sistema de quimica del juego. Crea tambien interacciones de agua con otros elementos. Buscamos un sistema lo más rico posible.»
+- **Once reglas nuevas**, cada una con su interruptor (`docs/QUIMICA_ENTORNO_2026-12-21.md`, «El agua»): la inundación apaga y empapa, quien arde se apaga al pisar agua, apagar con agua levanta vapor que tapa la vista, la llama seca lo mojado, la resina flota ardiendo y se empuja, el agua apaga ramas y cajas, se lleva el veneno y cuaja la cera; la tierra sofoca, la lava prende lo de al lado y el bejín revienta en esporas.
+- **Archivos:** `mundo/quimica_agua_3d.gd` y `objetos/mancha_resina_3d.gd` (nuevos). El primer estado entró en 0d33e1581, que lo recogió a medias; lo que faltaba va en el commit de esta entrada.
+- **Muestrario:** siete sellos más (9 a 15) en `tools\probar_muestrario_reactivos.cmd quimica`. Las demostraciones saben ahora coger y lanzar un objeto.
+- **Arreglado en el juego de paso:** un enemigo lejano con costra o ralentizado ya no se duerme con el estado puesto (`Combate3D._sigue_tranquilo`).
+- **Pruebas puestas al día:** vena_recta_haz, ventaja_escenario, jarron_cargado, recoger_lanzar, cofres_cueva, triangulo_demo, reacciones_entorno_enemigo, materia_reactivos_3 y bd, todas a 0. `prueba_colisiones_mapa` mide primero la ruta de la demo y ya cuenta los edificios de Gondemunde, que antes no veía (9.132 puntos falsos).
+- **Sin arreglar:** previsión con hielo y con hierba (`prueba_prevision_hechizo` 7, `prueba_prevision_reaccion` 1; ya tenían tarjeta), y lo que la prueba de colisiones encuentra en los mapas.
+- Sin jugar por Pablo.

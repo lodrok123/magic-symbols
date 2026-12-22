@@ -357,8 +357,8 @@ s("q_tronco_astillado", "tronco", filas=filas((1, 3, 1, 3, "l"), (5, 3, 5, 3, "l
 s("q_incendio", "seto", extra=["; pieza q_incendio_s seta 2 3", "; pieza q_incendio_r ramas 3 2", "; pieza q_incendio_c caja 2 2"], demo=["fuego", "esperar:6"],
   probar="BOSQUE. Fuego (1) solo al arbusto: el incendio asa la seta, hace carbón de las ramas y quema la caja de al lado.")
 # 22/12, segunda tanda: el agua (`mundo/quimica_agua_3d.gd`).
-s("q_resina_rio", "jarron", "contenido=resina", filas=filas((2, 0, 4, 6, "~"), (1, 2, 1, 2, "z"), (1, 3, 1, 3, "T")), pieza=(6, 2), obj=(2, 3), desde=(6, 3),
-  extra=["; pieza q_resina_rio_b brasero 1 3"], demo=["coger:q_resina_rio", "esperar:1.6", "lanzar:2,3", "esperar:2", "ir:5,3", "agua:2,3", "esperar:2.5", "ir:5,5", "agua:2,3", "esperar:4"],
+s("q_resina_rio", "jarron", "contenido=resina", filas=filas((1, 0, 2, 6, "~"), (0, 2, 0, 2, "z"), (0, 3, 0, 3, "T")), pieza=(5, 2), obj=(1, 3), desde=(5, 3),
+  extra=["; pieza q_resina_rio_b brasero 0 3"], demo=["coger:q_resina_rio", "esperar:1.6", "lanzar:1,3", "esperar:2", "ir:3,3", "agua:1,3", "esperar:2.5", "ir:3,5", "agua:1,3", "esperar:4"],
   probar="Coge (E) el jarrón de resina y tíralo (E) al río: flota ardiendo. Empújalo con agua (2) hacia la otra orilla: enciende el brasero; empújalo de lado y prende el arbusto. Con tierra (3) se hunde.")
 s("q_inundacion", "brasero", "encendido=si", filas=filas((5, 5, 5, 5, "z"), (3, 0, 3, 1, "c")), obj=(1, 4), desde=(3, 6),
   extra=["; pieza q_inundacion_m manantial 3 0 caudal=6 volumen=70 rampa=no inicia=no", "; pieza q_inundacion_c cuenca 3 1 celdas=3,1..3,1"],
