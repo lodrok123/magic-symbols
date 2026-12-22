@@ -18475,3 +18475,53 @@ Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; s
 - **El polvorín y La mecha de dos puntas:** si explota el barril del cofre, el cofre revienta. Queda chamuscado, con la tapa volcada al lado, tablas y ceniza, y un aviso dice que se ha perdido el premio. Es la clave `fragil=si` de la pieza `cofre` (condición y señal `roto`); los demás cofres aguantan como siempre. Vuelve entero, con su barril, al entrar otra vez en el nivel.
 - **Los setos secos** son algo más pajizos y llevan hojas ocres en las ramas y a sus pies, que se tuestan y desaparecen con el seto. Vale para todos los niveles con setos secos, no solo para estos.
 - **Pruebas:** los once `qe_*` en el comprobador y `prueba_quimica_entorno` (casos 11 y 12 nuevos), 0 fallos. Niveles PtQuimicaBosque y PtQuimicaRuinas regenerados, fotos y láminas nuevas. Sin jugar por Pablo.
+
+## 22/12/2026 · Playtest de la demo: dónde acaba la primera ronda, orden del storyboard e hitos
+
+- **DECISIÓN de Pablo (chat):** «Sí, la primera ronda acaba en Monte Sumicio (despues de derrotar al canouro)». Contesta a la tarjeta «Playtest: ¿espera a Gondemunde o acaba en Monte Sumicio?» (sin número).
+- **DECISIÓN de Pablo (chat):** «Revisa el storyboard los eventos principales (leonardo y la estructura en general). El objetivo es que la demo los integre». El orden pasa a ser el del storyboard: el Canouro, antes de Monte Sumicio.
+- **DECISIÓN de Pablo (chat):** «Busquemos que los puzzles tengan soluciones que busquen que crees hechizos determinados y te diseñes tu mismo las soluciones. Evita el que haya formas muy dominantes».
+- **Gondemunde** espera a su propio storyboard: «Preparare un segundo storyboard con los eventos principales de gondemunde».
+- **Lectura de Claude, no contestada por Pablo:** el Brazal tras el Canouro y el camino a Gondemunde desde Monte Sumicio, por seguir ese orden. Las dos preguntas siguen abiertas en el tablero.
+- **Hitos:** nueve, del 0 (base) al 8 (la ronda), uno por tramo, en `PLAN_PLAYTEST_DEMO_2026-12-22.md`.
+
+## 22/12/2026 · Las builds de la demo y zona opcional
+
+- **DECISIÓN de Pablo (chat):** «De monte sumicio los eventos iran a ruinas 02 con un arte y estilo por definir. Despues opcionalmente esta la zona del cementerio mouro con la coca del lago. Puedes partir las build jugables en eso. De ruinas 02 y al pasarlas iriamos a pantano y eso seria el final de la demo.»
+- **Queda así:** build 1, de la cueva a Monte Sumicio; Ruinas 02 y el pantano, después; el Cementerio Mouro con la Coca, opcional.
+- **Abierto:** Pablo no menciona Gondemunde (Ruinas 01), donde hoy se ganan el agua y la tierra. Preguntado en el chat y en el tablero.
+
+## 22/12/2026 · Seis glifos como máximo por hechizo; el repertorio, sin tope
+
+- **DECISIÓN de Pablo (chat):** «el maximo de glifos sera 6 para controlar lo procedurar. Pero los glifos usables seran mucho más iremos creando conforme jugablemente tengan sentido»
+- **Lectura de Claude, dicha a Pablo:** 6 es el máximo por hechizo (los seis espacios del Grimorio Botánico, storyboard p. 8), no los que se conocen. Cierra la tarjeta «¿Sube el libro de la ruta de 7 a 8 glifos para que quepa Carga?».
+- **Sin cambiar:** los huecos se siguen ganando (cueva con 2, el Xigantón da el tercero).
+- **Pendiente en código:** `Lanzador3D.CAPACIDAD_RUTA_DEMO` sigue en [4, 7]. Entra en el hito 0.
+
+## 22/12/2026 · Categorías en la chuleta y una sola forma por hechizo
+
+- **DECISIÓN de Pablo (chat):** «Si podemos ir clasificando lso hechizos en distintas categorias. Para que tengan sentido en las chuletas. Estableceria la prohibicion de que 2 glifos geometricos no coexisten»
+- **Glifos:** se aplican las cinco categorías del 8/12 (Forma, Lugar, Viaje, Tiempo, Eco). Hoy el libro los agrupa de otra manera (`FAMILIA_FORMA` y `FAMILIA_POTENCIA` en `presentacion/ui/libro_rojo.gd`), con la flecha dentro de Forma.
+- **Prohibición:** dos glifos de Forma distintos no coexisten. Hoy solo está puesta para haz y muro (`Sigils.LINEAS_SIN_MEZCLA`), y solo en el libro. Repetir el mismo sigue valiendo (Pablo, 1/12: «puedes poner 2 líneas pero no línea + muro»).
+- **Hechizos (propuesta de Claude):** con una sola forma, cada hechizo cae en una categoría sin ambigüedad: Haz, Muro, Suelo, Flecha o Toque, en ese orden de prioridad.
+- **Pendiente:** crecer es de Forma y está reservado, fuera de la demo. Con esta regla no podría agrandar un haz ni un muro; se decide cuando entre.
+- **Mirado (por texto, sin ejecutar):** ninguna receta de las plantillas ni de los rediseños del día junta haz y muro.
+
+## 22/12/2026 · Gondemunde, entre Monte Sumicio y Ruinas 02
+
+- **DECISIÓN de Pablo (chat):** «Sí, Gondemunde va antes de Ruinas 02». La ruta queda: … Canouro → Monte Sumicio → Gondemunde → Ruinas 02 → pantano (final), con el Cementerio Mouro como zona opcional.
+- Cierra las tarjetas «¿Gondemunde sigue entre Monte Sumicio y Ruinas 02?» y «¿Por dónde se va a Gondemunde si el Canouro va antes de Monte Sumicio?»: se va desde Monte Sumicio.
+
+## 22/12/2026 · La build sale con la «Sensación» encendida
+
+- **DECISIÓN de Pablo (chat):** «Sí, encendida», a la pregunta de si la build del playtest lleva encendida la «Sensación» de los golpes (`Sensacion3D.ACTIVA`).
+- El valor de fábrica ya es encendido: no cambia el código. En los ajustes de Pablo está apagada (última escritura, 16/12); para el ensayo tiene que encenderla en la pausa.
+
+## 22/12/2026 · Los puzles no fuerzan la solución
+
+- **DECISIÓN de Pablo (chat):** «El objetivo de los puzzles es que puedan tener varias soluciones, el hechizo que crees pueda ser variado, no hace falta forzar soluciones. El sistema funcionará bien cuando admita varias soluciones y aparezcan soluciones que en el diseño no se hayan contemplado. Entonces eso significará que el diseño funciona.»
+- Retira tres reglas que había propuesto Claude ese mismo día para el playtest: que fuego + flecha a secas no resuelva, que una solución tenga que ser compuesta y el tope de un tercio por forma. «Evita formas muy dominantes» sigue en pie: se consigue con más caminos.
+- Encargo del mismo mensaje: revisar la física y la química para integrarlas con los puzles.
+- **Pablo lo completa a continuación (chat):** «busquemos también que el proyecto admita, o sea, no tenga formas dominantes, es decir, que no todo se resuelva con flecha o todo se resuelva con A. El objetivo es que se diseñe la solución. Por tanto, la forma, o sea, la física, la química y los propios hechizos en sí tienen que estar armonizados para que admita tanto varias soluciones como para que admita que se diseñe la solución. Así es como sería la forma en la que el sistema podríamos decir que funciona.»
+- Las dos condiciones van juntas: varias soluciones y ninguna forma que barra. El equilibrio se busca en el sistema (hechizos, física y química), no puzle a puzle.
+- **Pablo, curva de complejidad (chat, 22/12):** «De cara a la cueva no hay problema en que los puzzles sean más sencillos. Al final es el principio de la demo […]. La cosa sería ir integrando poco a poco conforme se vayan adquiriendo más glifos y haya más complejidad, ir añadiendo también complejidad en las soluciones. Esa sería lo que haría que el proyecto sea muy rico.»

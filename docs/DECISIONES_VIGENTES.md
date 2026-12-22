@@ -13,6 +13,10 @@
 ## 1. Alcance de la demo y ruta
 
 - **Ruta** (20/12): Cueva de Terra Fina (nivel inicial) → Bosque 01 → Bosque 02 → Monte Sumicio → Bosque 03 (el del Guardabosques, con la cabaña dentro) → Cueva del Canouro → **Ruinas 01 (Gondemunde)** → **Ruinas 02** (ruinas con identidad por definir) → **tránsito al pantano**, que es el **final de la demo**. El pantano en sí queda fuera. Desde el 22/12 se juega entera salvo Ruinas 02, que no existe: Gondemunde lleva directamente al tránsito al pantano, donde sale «Fin de la demo» (montado, sin jugar por Pablo). Qué falta y en qué orden: `docs/RUTA_DEMO.md`.
+- **Orden del storyboard** (22/12, rama `playtest/demo-01`): … Bosque 02 → el puesto de Leonardo (Bosque 03) → Cueva del Canouro → Bosque 02, muralla → **Monte Sumicio** → Gondemunde → tránsito al pantano. El Canouro va antes de Monte Sumicio. Sustituye al orden del punto anterior donde choquen.
+- **Primera ronda del playtest** (22/12): acaba en Monte Sumicio, después de vencer al Canouro. Gondemunde entra en la segunda, con el storyboard que prepara Pablo. No cambia la ruta de la demo. Plan por hitos: `Documents\magic-symbols\PLAN_PLAYTEST_DEMO_2026-12-22.md`.
+- **Builds de la demo** (22/12): la 1 llega a Monte Sumicio; la 2 es Gondemunde (Ruinas 01), al que se va desde Monte Sumicio; la 3, Ruinas 02 (arte y estilo por definir) y, al pasarlas, el pantano, que es el **final de la demo**. El **Cementerio Mouro con la Coca del lago** es una zona **opcional**.
+- **Puzles sin formas dominantes** (22/12): que pidan crear hechizos determinados y diseñar uno mismo la solución. Se mira en cada puzle y en el nivel entero.
 - **Foco** (16/12): hacer los niveles de la cueva y los bosques de la demo e integrarlo todo. Lo lateral (reactividad, física, animación, pilotos) espera a que la ruta se juegue entera. El playtest de la ruta completa espera a tener los bosques 02 y 03 (18/12).
 - **Arco de los tres bosques** (19/12): Bosque 01 = usar los glifos; Bosque 02 = combinarlos; Bosque 03 y Canouro = transformación elemental del escenario y dominio del fuego (cada puzle deja el escenario cambiado y el cambio persiste).
 - **Elementos de la demo** (20/12): fuego desde la cueva; **agua después del Canouro** (en la cárcel de Gondemunde) y **tierra al acabar Ruinas 01** (en la cima de la Torre da Hedra). Hasta el Canouro se juega solo con fuego. Desde el 20/12 la ruta arranca solo con fuego (`Niveles.HECHIZOS_RUTA`) y el cofre de Marimanta da un tintero (+20 de tinta máxima) en vez del agua. Viento, hielo, rayo, magma y naturaleza no entran (18/11).
@@ -32,11 +36,16 @@
 - **Identidad de la tierra** (19/12): pesa, empuja y aguanta; tiende camino sobre el vacío, **nunca sobre el agua**. Todo lo que crea se hunde en el agua (no deja paso ni en agua poco honda) y la desplaza; cruzar agua es del hielo. El tramo de tierra + suelo + flecha solo vale sobre sima o foso seco. Es lo único que pesa al instante. Las diez láminas de `docs/conceptos/tierra_identidad` están aceptadas (19/12), también la losa que te lleva; la de subir el agua espera a que haya agua.
 - **Con qué chocan los hechizos** (20/12): con el modelo que se ve, no con la casilla. El **decorado bajo** (helechos, raíces, matas, musgo) no los para: pasan por encima. Lo reactivo (zarzas, arbustos que arden, hierbas que se recogen) sí los recibe. Una pared «#» solo se cruza recortando una esquina.
 - **Fuego amigo apagado** (17/12): los hechizos de la jugadora no la dañan.
-- **Primer libro** (17/12): 4 elementos y 7 glifos (flecha, haz, muro, raido, suelo, rebote, buscar). Huecos: la cueva empieza con 2 por página y el Xigantón da el tercero.
+- **Glifos por hechizo y repertorio** (22/12): un hechizo lleva **6 glifos como máximo**, para controlar lo procedural. Los glifos que se pueden aprender y usar no tienen tope: se crearán más, según tengan sentido al jugar.
+- **Primer libro** (17/12): 4 elementos; en la primera ronda, ocho glifos (flecha, haz, muro, raido, suelo, rebote, buscar y Carga). Huecos por página: la cueva empieza con 2 por página y el Xigantón da el tercero.
 - **Glifos que se ganan en la ruta** (17/12 y 20/12): cueva = fuego, flecha, haz y **muro** (desde el 20/12, para que el combate del Xigantón lo use); Bosque 01 = rebote (mitad); Bosque 02 = buscar; Bosque 03 = suelo y, en la cabaña, **Carga** (⧖, legado de Leonardo, 19/12); Ruinas 02 = posición y permanencia. **Trazo de Carga** (20/12): una **Z de un trazo** (barra, diagonal, barra); el icono se retoca para que sea esa Z.
 - **Casteo** (9/12 y 17/12): el libro se queda abierto y el gatillo es el dedo; entre lanzamientos el libro sigue 1,5 s en la mano y luego vuelve a la cadera.
 - **Dibujar** (21/12): un trazo aceptado vale entero; la calidad del trazo no cambia el hechizo, solo el brillo y el sonido. La flecha vale con un solo gancho. El libro escribe el gesto al levantar la pluma si ya no puede ser otra runa conocida, y del sello pasa solo al primer hueco. No hay imán, ni límite de tiempo, ni recetas para elegir de una lista.
-- **Categorías del libro** (8/12): sellos en Básicos y Reacciones; glifos en Forma, Lugar, Viaje, Tiempo y Eco.
+- **Categorías del libro** (8/12 y 22/12): sellos en Básicos y Reacciones; glifos en Forma, Lugar, Viaje, Tiempo y Eco. La chuleta se ordena así, y todo glifo nuevo nace con su categoría.
+- **Puzles que se dejan resolver** (22/12): varias soluciones y hechizos variados, sin forzar ninguna. Una solución que el diseño no contempló es la señal de que funciona; solo se tapa lo que rompe la progresión o deja sin salida. Y sin formas dominantes: ni la flecha ni ninguna otra lo resuelve todo. Se consigue armonizando hechizos, física y química para que haya que diseñar la solución, no con «solo acepta X».
+- **La riqueza de los puzles crece con la ruta** (22/12): la cueva puede ser sencilla; conforme se ganan glifos se añade complejidad a las soluciones.
+- **Sensación de los golpes** (22/12): la build del playtest sale con ella encendida (valor de fábrica).
+- **Una sola forma por hechizo** (22/12): dos glifos geométricos distintos (categoría Forma) no coexisten. Amplía a toda la categoría el «Haz o Muro» del 10/12. Repetir el mismo sí vale (muro de dos o tres rayas).
 - **Posición** (11/12): será una runa del futhark sin uso; la propone Claude.
 
 ## 3. Niveles
@@ -108,6 +117,7 @@
 
 | Antes | Ahora | Desde |
 |---|---|---|
+| Bosque 02 → Monte Sumicio → Bosque 03 → Canouro | Bosque 02 → puesto de Leonardo → Canouro → Monte Sumicio (storyboard) | 22/12 |
 | La fanfarria (o una gota) en cada gota de tinta | Un sonido de recoger muy sutil por tanda | 22/12 |
 | Tinta máxima: brillo cristalino, solo con animación (6/12); trinos y secado, los de siempre (6/12) | Kalimba que sube; trino grabado; soplo suave | 22/12 |
 | Un trazo torcido acorta la duración del hechizo (`QUALITY_MIN` 0,6) | La calidad del trazo no resta nada | 21/12 |
@@ -132,6 +142,7 @@
 | Goblins asesinos en el Bosque 03 (hoja ZONAS) | Jabalíes de madera y limos de agua y de tierra | 19/12 |
 | Notas del biosbardo dentro de un cofre al encender el farol | Nota en un nido, se lee con E | 19/12 |
 | «[E] Volver a la Fraga» en Monte Sumicio | Se vuelve bajando el camino al Bosque 02 | 19/12 |
+| Tope de 7 glifos conocidos en la ruta (17/12) | Sin tope de glifos conocidos; 6 como máximo por hechizo | 22/12 |
 | Capacidad de la ruta provisional | 7 glifos, decidido | 17/12 |
 | El tercer hueco de glifo como recompensa del Bosque 01 | Lo da el Elemental del bosque en la cueva | 17/12 |
 | Colisiones por rejilla (franja anti-colarse en todo) | Cada cosa con su modelo | 17/12 |
