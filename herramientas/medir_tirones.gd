@@ -107,6 +107,8 @@ func _escenario() -> void:
 	if maqueta == null:
 		print("@@TIRONES no carga ", escena)
 		return
+	while jugador != null and not jugador.puede_lanzar() and Time.get_ticks_msec() - t_carga < 180000:          # 22/12: `cargar` espera al velo 30 s como mucho
+		await process_frame
 	print("@@TIRONES %s: carga %.1f s" % [escena.get_file(), (Time.get_ticks_msec() - t_carga) / 1000.0])
 	jugador.set("vida", 99999.0)
 	Repertoire.unlock_sigil("flecha")

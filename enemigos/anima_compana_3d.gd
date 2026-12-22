@@ -379,6 +379,11 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
+## 22/12: maldiciendo o con la cruz no se duerme aunque esté lejos y fuera de cámara (se quedaba congelado a medias; ver Combate3D._dormido_lejos).
+func _sigue_tranquilo() -> bool:
+	return super() and not maldiciendo and not recogiendo and not alzando
+
+
 func _ia(delta: float) -> void:
 	_cd_toque = maxf(0.0, _cd_toque - delta)
 	_cd_mal = maxf(0.0, _cd_mal - delta)

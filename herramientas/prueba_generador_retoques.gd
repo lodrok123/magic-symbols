@@ -253,7 +253,7 @@ func _b_quitados() -> void:
 			if not dentro and suelto.is_empty():
 				suelto = o
 	for ar in areas:
-		var en_area: Array = (m0["objetos"] as Array).filter(func(o: Dictionary) -> bool: return ENEMIGOS.has(String(o["tipo"])) and (ar[1] as Array).has(o["c"]))
+		var en_area: Array = (m0["objetos"] as Array).filter(func(o: Dictionary) -> bool: return ENEMIGOS.has(String(o["tipo"])) and (ar[1] as Array).has(o["c"]) and String(g0.id_estable(o)).contains(":"))          # los que pone el generador («x,y:tipo»); los de una plantilla de puzle llevan su id y no se quitan sueltos
 		if en_area.size() >= 2 and vigiados.is_empty():
 			vigiados = en_area
 	_ok(not jarron.is_empty() and not suelto.is_empty() and not vigiados.is_empty(), "B0 hay un jarrón, un enemigo suelto y un vigía con dos o más")

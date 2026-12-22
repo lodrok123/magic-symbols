@@ -60,8 +60,9 @@ func montar(pj: Pj3D) -> bool:
 	if _shader == null:
 		var codigo := MaterialPersonaje3D.CODIGO_JUGUETE
 		codigo = codigo.replace("void fragment() {",FUNCIONES+"\nvoid fragment() {")
-		var salida := "EMISSION = col * plano + brillo + emision.rgb * emision_energia;"
+		var salida := "EMISSION = col * plano + brillo + rebote_tela * (1.0-plano) + emision.rgb * emision_energia;"
 		if not codigo.contains(salida):
+			push_error("Corteza del Xigantón: ha cambiado la línea de EMISSION de MaterialPersonaje3D.CODIGO_JUGUETE y ya no se puede montar")
 			return false
 		_shader = Shader.new()
 		_shader.code = codigo.replace(salida,salida+ACABADO)

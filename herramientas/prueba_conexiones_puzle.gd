@@ -58,7 +58,10 @@ func _correr() -> void:
 	for id in esperado.keys():
 		ok(por_id.has(id) and String(por_id[id].contenido) == String(esperado[id]), "%s lleva %s" % [id, esperado[id]])
 	for c in raiz.conexiones:
-		ok(c.total > 0.5 and c.total < 30.0, "%s: surco de %.1f m" % [c.fuente_id, c.total])
+		if String(c.contenido) == "fuego":          # 16/12 (decisión de Pablo): el surco es solo para el agua; el fuego va sin señal, solo cerrojo
+			ok(c.total <= 0.01, "%s: el fuego no lleva surco (%.1f m)" % [c.fuente_id, c.total])
+		else:
+			ok(c.total > 0.5 and c.total < 30.0, "%s: surco de %.1f m" % [c.fuente_id, c.total])
 		ok(not c.cumplida or c.fuente_id == "cats2_brasa", "%s: en reposo no está cumplida" % c.fuente_id)
 	# 1) Brasero y pila: la pila llena la columna; el cerrojo de agua se abre aunque la reja siga cerrada sin el brasero.
 	var pila: Pulsador3D = puzle.nodo("cats1_pila") as Pulsador3D
