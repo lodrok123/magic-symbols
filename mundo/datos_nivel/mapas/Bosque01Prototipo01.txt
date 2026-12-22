@@ -50,44 +50,44 @@
 ##################g########.........####
 #################...###########.########
 #################zzz########.......#####
-#################...########.T...T.#####
+#################...########.......#####
 ###############.......######.......#####
-###############.......######...T...#####
 ###############.......######.......#####
-###################g#########g##########
-#############...........#####.##########
-#############.###...###.#####.##########
-#############.###...###.#####g##########
-#############.##.....##.#...........####
-#############.#.......#.#.#########.####
-#############.#.......#.#.....TTTT..####
-#############.##.....##.#...........####
-#############...........#...........####
-#############...........#...........####
+###############.......######.......#####
+########.....######g#########g##########
+#######.................#####.##########
+######........###...###.#####.##########
+#####.........###...###.#####g##########
+#####.........##.....##.#...........####
+#####.........#.......#.#.#########.####
+#####.........#.......#.#.....TTTT..####
+#####.........##.....##.#...........####
+######..................#...........####
+#######.................#...........####
 #######################g####g###########
-######################..........########
-######################..........########
-######################..........########
-######################..........########
-######################..........########
-######################..........########
-######################..........########
-######################..........########
+###################~............########
+##################.~............########
+##################..~...........########
+##################..~...........########
+##################..~...........########
+##################.~............########
+##################.~............########
+###################~............########
 #############################g##########
 #############################.##########
 #############################z##########
 #############################z##########
 #############################.##########
-###########################.....########
-###########################.....########
-###############################g########
-###########################........#####
-###########################........#####
-###########################........#####
-###########################........#####
-###########################...S....#####
-###########################........#####
-###########################........#####
+################..........#.....########
+###############...........#.....########
+##############............#####g########
+##############............#........#####
+##############............#........#####
+##############.....................#####
+##############.....................#####
+##############................S....#####
+###############....................#####
+################..........#........#####
 ########################################
 ########################################
 ; ======================================================================================================================
@@ -97,16 +97,17 @@
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":35,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":0.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"bosque01","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"Bosque01Prototipo01","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"a":"Cueva_Terrafina:llegada_m1","camino":"principal","id":"boca","tam":[8,7],"tipo":"inicio","titulo":"La salida de la cueva"},{"camino":"principal","id":"vereda","plantilla":"b1_vereda_zarzas","tipo":"puzle","titulo":"La vereda de las zarzas"},{"camino":"principal","id":"limos","tam":[10,8],"tipo":"libre","titulo":"El claro de los limos"},{"camino":"ramal","id":"tronco","plantilla":"b1_antorchas_tronco","tipo":"puzle","titulo":"Las cuatro antorchas del tronco"},{"camino":"ramal","id":"braseros","plantilla":"braseros_premio","tipo":"puzle","titulo":"Tres braseros y un cofre"},{"camino":"principal","id":"piedra","plantilla":"b1_piedra_muro","tipo":"puzle","titulo":"La piedra del muro"},{"camino":"principal","id":"cortina","plantilla":"b1_cortina_zarzas","tipo":"puzle","titulo":"La cortina de zarzas"},{"camino":"principal","id":"emboscada","tam":[10,8],"tipo":"combate","titulo":"La emboscada"},{"camino":"ramal","id":"santuario","plantilla":"b1_tres_braseros","tipo":"puzle","titulo":"Los tres braseros del santuario"},{"camino":"ramal","id":"contrafuego","plantilla":"contrafuego","tipo":"puzle","titulo":"Contrafuego"},{"camino":"principal","da":"rebote","id":"laxe","plantilla":"lugar_laxe_laberinto","tipo":"lugar","titulo":"La laxe del laberinto"},{"camino":"ramal","id":"oculta","plantilla":"b1_antorcha_oculta","tipo":"puzle","titulo":"La antorcha escondida tras la ruina"},{"camino":"ramal","id":"doble","plantilla":"b1_doble_rebote","tipo":"puzle","titulo":"La antorcha de los dos rebotes"},{"camino":"principal","id":"chaman","tam":[10,9],"tipo":"combate","titulo":"El corro del chamán"},{"a":"BosqueProto02:desde_proto01","camino":"principal","id":"salida","llegada":"llegada_b2","tipo":"salida","titulo":"Hacia el Bosque 02"}],"nota":"17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): PROTOTIPO del Bosque 01 con el kit del 17/12. Se entra con fuego, flecha y haz (3 huecos). Primer tercio: haz (vereda) y el épico de vida (antorchas del tronco); la piedra del muro da el MURO y la cortina es su primer uso; el épico de tinta (tres braseros) tras la emboscada. A mitad, la laxe da el REBOTE; tras ella, las dos antorchas de rebote (únicas salas con muros de ruina para rebotar). Enemigos: limos de agua y tierra en el claro, goblins en la emboscada y goblins con chamán al final (añadidos del lote).","uniones":[{"a":"vereda","de":"boca"},{"a":"limos","de":"vereda"},{"a":"tronco","de":"limos"},{"a":"braseros","de":"tronco"},{"a":"piedra","de":"limos"},{"a":"cortina","de":"piedra"},{"a":"emboscada","de":"cortina"},{"a":"santuario","de":"emboscada"},{"a":"contrafuego","de":"santuario"},{"a":"laxe","de":"emboscada"},{"a":"oculta","de":"laxe"},{"a":"doble","de":"oculta"},{"a":"chaman","de":"laxe"},{"a":"salida","de":"chaman"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"fuego,flecha,haz","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":9,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Bosque 01","titulos_claros":"","v":2}
-; anadidos enemigo|limo_agua||24,68 enemigo|limo_agua||29,71 enemigo|limo_tierra||27,69 enemigo|chaman||21,10 enemigo|limo_tierra||23,14
+; anadidos enemigo|limo_agua||24,68 enemigo|limo_agua||29,71 enemigo|limo_tierra||27,69 enemigo|asesino||21,10
 ;
-; zona 1,1..38,90 bosque mezcla=0.8 rotulo=Bosque_01
+; zona 1,1..38,90 bosque mezcla=0.8 rotulo=Fraga_de_Cailiag
 ;
 ; camara 27,83..34,89
+; camara 14,80..26,89
 ; camara 27,76..31,81
-; camara 22,67..31,74
+; camara 18,67..31,74
 ; camara 25,60..35,65
 ; camara 28,51..34,55
-; camara 13,57..23,65
+; camara 5,56..23,65
 ; camara 15,50..21,55
 ; camara 13,36..22,43
 ; camara 19,27..27,34
@@ -162,15 +163,12 @@
 ; pieza cats3_luces contador 28 63 de=33,62+32,62+31,62+30,62 modelo=totem
 ; pieza cats3_cofre cofre 27 62 modelo=epico aparece_si=cats3_luces.todos abierto=bosque01prototipo01.cats3.cofre da=fragmento_savia:1
 ; muros_ruina 26 61 34 61
-; pieza cats4_luces contador 31 52 de=33,52+29,52+31,54 modelo=totem
-; pieza cats4_premio cofre 31 53 aparece_si=flag.bosque01prototipo01.cats4.hecho abierto=bosque01prototipo01.cats4.cofre da=oro:40
-; puzle cats4_listo cuando=cats4_luces.todos hace=flag.poner(bosque01prototipo01.cats4.hecho)
 ; pieza cats5_fita_a decorado 16 60 modelo=roca_est_musgo_0 giro=30 escala=1.3
 ; pieza cats5_fita_b decorado 20 60 modelo=roca_est_musgo_4 giro=-30 escala=1.3
 ; pieza cats5_fita_c decorado 15 62 modelo=roca_est_musgo_2 giro=80 escala=1.3
 ; pieza cats5_fita_d decorado 21 62 modelo=roca_est_musgo_0 giro=-80 escala=1.3
 ; pieza cats5_petroglifo decorado 18 61 modelo=calca_petroglifo_suelo escala=2.4
-; pieza cats5_cofre cofre 18 61 abierto=bosque01prototipo01.cats5.cofre da=oro:40+pocion:1
+; pieza cats5_cofre cofre 18 61 abierto=bosque01prototipo01.cats5.cofre da=oro:40+pocion:1+gema_resina:1
 ; pieza cats5_helecho_a decorado 17 59 modelo=lost_fern_a escala=1.6
 ; pieza cats5_helecho_b decorado 19 59 modelo=lost_fern_a giro=90 escala=1.6
 ; pieza cats6_ra seto 17 51 rebrota=cats6
@@ -205,20 +203,18 @@
 ; pieza cerrojo_13 cerrojo 16 17 celdas=16,17+25,9 sala=15,8..24,16 hasta=bosque01prototipo01.sala_13.limpia
 ; puzle abre_13 cuando=vigia_13.todos_derrotados hace=cerrojo_13.abrir
 ; pieza jarron_s0_1 jarron 34 83 botin=oro
-; pieza jarron_s2_1 jarron 30 67 botin=oro
 ; pieza jarron_s7_1 jarron 16 36 botin=oro
 ; pieza jarron_s13_1 jarron 19 8 botin=oro
 ; pieza jarron_s14_1 jarron 33 4 botin=oro
 ; pieza enemigo_m1 limo 24 68 elemento=agua
 ; pieza enemigo_m2 limo 29 71 elemento=agua
 ; pieza enemigo_m3 limo 27 69 elemento=tierra
-; pieza enemigo_m4 chaman 21 10
-; pieza enemigo_m5 limo 23 14 elemento=tierra
+; pieza enemigo_m4 asesino 21 10
 ; zona 27,83..34,89 bosque mezcla=0.5 nombre=claro_0 rotulo=La_entrada
 ; zona 27,76..31,81 bosque mezcla=0.5 nombre=pz_b1_vereda_zarzas rotulo=La_vereda_de_las_zarzas
 ; zona 25,60..35,65 bosque mezcla=0.5 nombre=pz_b1_antorchas_tronco rotulo=Las_cuatro_antorchas_del_tronco
-; zona 28,51..34,55 bosque mezcla=0.5 nombre=pz_braseros_premio rotulo=Tres_braseros_y_un_cofre
-; zona 13,57..23,65 bosque mezcla=0.5 nombre=pz_b1_piedra_muro rotulo=La_piedra_del_muro
+; zona 28,51..34,55 bosque mezcla=0.5 nombre=pz_braseros_premio rotulo=Refugio_de_cazadores
+; zona 5,56..23,65 bosque mezcla=0.5 nombre=pz_b1_piedra_muro rotulo=La_raíz_de_Giamonios
 ; zona 15,50..21,55 bosque mezcla=0.5 nombre=pz_b1_cortina_zarzas rotulo=La_cortina_de_zarzas
 ; zona 19,27..27,34 bosque mezcla=0.5 nombre=pz_b1_tres_braseros rotulo=Los_tres_braseros_del_santuario
 ; zona 19,18..27,25 bosque mezcla=0.5 nombre=pz_contrafuego rotulo=Contrafuego_setos_y_barril
@@ -236,3 +232,18 @@
 ; puzle torcido_cae_b cuando=torcido_cb.rota si=torcido_ca.rota hace=torcido_puente.tender
 ; puzle torcido_marca cuando=torcido_puente.tendido hace=flag.poner(bosque01prototipo01.torcido.puente)
 ; pieza torcido_cofre cofre 31 42 abierto=bosque01prototipo01.torcido.cofre da=oro:40
+; zona 14,80..26,89 bosque mezcla=0.5 nombre=fr_cementerio rotulo=O_camposanto
+; pieza fr_loberno loberno 18 84
+; pieza fr_tienda decorado 30 52 modelo=campamento_tienda
+; pieza fr_cazo decorado 33 53 modelo=campamento_cazo
+; pieza fr_mesa decorado 10 60 modelo=prov_crate_01
+; pieza fr_libro decorado 10 60 modelo=lost_book_a escala=3 dz=0.6
+; pieza fr_banco decorado 8 63 modelo=banco_castano
+; pieza fr_saco decorado 15 40 modelo=lost_bag_a
+; pieza fr_carga decorado 33 64 modelo=lost_bag_c
+; pieza fr_leno decorado 29 42 modelo=tronco_seco escala=4
+; pieza fr_cuenco decorado 17 62 modelo=cuenco_piedra escala=2
+; pieza fr_arca decorado 25 24 modelo=prov_crate_01
+; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.
+; pieza fis_barril_7 barril 17 41
+; pieza fis_barril_13 barril 17 14

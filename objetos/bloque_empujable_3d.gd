@@ -114,6 +114,8 @@ var _mundo: Node = null
 var _t_perdido: float = 0.0
 var _t_vigilar: float = 0.0
 var vel: float = 0.0                    ## u/s actuales del bloque
+const Choques = preload("res://nucleo/choques_3d.gd")
+var _vel_lento: float = VEL_EMPUJE      ## 21/12: u/s de crucero de la piedra y la roca en ESTE movimiento (más si sale de un golpe: `golpear`)
 var acoplado: bool = false              ## la jugadora va pegada a él (Jugador3D pone su posición con la del bloque)
 var _s: float = 0.0                     ## u recorridas dentro de la casilla en curso
 var _x_total: float = 0.0               ## u recorridas desde que empezó el movimiento
@@ -518,6 +520,16 @@ func _jugadora_en(c: Vector2i) -> bool:
 	return Terreno3D.celda_de(quien.global_position) == c
 
 
+## 21/12/2026 (choques, `nucleo/choques_3d.gd`): lo mueve un GOLPE (un cuerpo lanzado, una explosión): una casilla, como un empujón, pero sale de golpe y más deprisa.
+func golpear(dir: Vector2i) -> bool:
+	if not empujar(dir):
+		return false
+	if moviendo and _es_lento():
+		_vel_lento = Choques.VEL_ROCA_GOLPE
+		vel = _vel_lento
+	return true
+
+
 ## Lo empuja en `dir`. false si no puede o ya se está moviendo. `con_jugadora`: la empuja Jugador3D, que va PEGADA a él mientras `acoplado` (ella pone su posición con la del bloque).
 ## Perfil de la piedra: arranca desde 0 durante `T_ARRANQUE` s hasta `VEL_EMPUJE`, sigue a esa velocidad y solo frena (`T_FRENADO` s) al final de una casilla si ya nadie aprieta o la
 ## siguiente no está libre; si sigue apretando y hay sitio, ENCADENA la siguiente casilla sin parar. El hielo arranca igual (media casilla pegado a ella) y luego se suelta y resbala a `VEL_HIELO`.
@@ -531,6 +543,18 @@ func empujar(dir: Vector2i, con_jugadora: bool = false, impulso: bool = false, e
 			empujones += 1
 			rellenar_sima(hueco)
 			return true
+		# 21/12 (choques): y contra el agua se hunde, como con las púas (`empujar_fila`), y vuelve a su casilla del mapa. Las pozas que se tapan con muro, no.
+		if Choques.ROCA_AGUA and Terreno3D.en_mapa(hueco) and Terreno3D.es_agua(hueco) and not Terreno3D.plataformas_tierra.has(hueco) and not _hay_enemigo(hueco):
+			var lz: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+			if lz == null or not lz.pozas_tapables.has(hueco):
+				empujones += 1
+				hundirse_en_agua(hueco, lz)
+				return true
+	# 22/12 (choques): un jarrón o una caja no para a una roca: la rompe al pasar.
+	if Choques.ROMPE and is_inside_tree() and not moviendo and not hundido_en_lava and not en_sima and material != "hielo" and absi(dir.x) + absi(dir.y) == 1:
+		for n in get_tree().get_nodes_in_group("rompible"):
+			if n is Rompible3D and is_instance_valid(n) and not (n as Rompible3D).roto_ya and not (n as Rompible3D).en_brazos and (n as Rompible3D).celda == celda + dir:
+				(n as Rompible3D).golpear(global_position)
 	if moviendo or not (puede_moverse(dir) or (en_tren and _puede_en_tren(dir))):
 		return false
 	empujones += 1
@@ -539,6 +563,7 @@ func empujar(dir: Vector2i, con_jugadora: bool = false, impulso: bool = false, e
 	_t_perdido = 0.0
 	_con_jugadora = con_jugadora
 	acoplado = con_jugadora
+	_vel_lento = VEL_EMPUJE
 	vel = 0.0
 	_x_total = 0.0
 	if impulso and not _es_lento():
@@ -624,7 +649,7 @@ func _process(delta: float) -> void:
 func _mover(dt: float) -> void:
 	var S: float = Terreno3D.casilla
 	var piedra: bool = _es_lento()
-	var obj: float = VEL_EMPUJE if (piedra or _x_total < MEDIA_CASILLA * S) else VEL_HIELO
+	var obj: float = _vel_lento if piedra else (VEL_EMPUJE if _x_total < MEDIA_CASILLA * S else VEL_HIELO)
 	if _frenando:
 		vel = maxf(sqrt(maxf(2.0 * _a_freno * (S - _s), 0.0)), VEL_MIN)      # deceleración constante: la velocidad sale de lo que queda hasta el centro
 	elif vel < obj:

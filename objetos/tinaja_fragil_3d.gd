@@ -135,18 +135,7 @@ func romper() -> void:
 	for c in alcanzadas:
 		var punto: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 		Mundo3D.aplicar_accion(AccionElemental.nueva("agua", punto, 0.0, VOLUMEN / maxf(1, alcanzadas.size())))
-	var vistos: Dictionary = {}
-	var agua: Hechizo = agua_sin_dano()
-	for grupo in ["combate3d", "reactivo3d", "barriles_polvora"]:
-		for n in get_tree().get_nodes_in_group(grupo):
-			if not (n is Node3D) or n == self or vistos.has(n) or not n.has_method("on_spell_hit"):
-				continue
-			vistos[n] = true
-			if not alcanzadas.has(Terreno3D.celda_de(n.global_position)) or absf(n.global_position.y - global_position.y) > Terreno3D.ALTO_NIVEL * 0.5:
-				continue
-			# Cada receptor conserva su regla: barro se ablanda, brasa se rompe,
-			# madera mojada no prende y un limo de agua absorbe el agua.
-			n.on_spell_hit(AGUA, n.global_position - global_position, agua)
+	preload("res://mundo/quimica_entorno_3d.gd").mojar(get_tree(), alcanzadas, global_position, AGUA, agua_sin_dano(), self)
 	derramada.emit()
 
 

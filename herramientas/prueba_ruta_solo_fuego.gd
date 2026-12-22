@@ -6,6 +6,9 @@ extends "res://herramientas/escenario_base.gd"
 ##   -- b3   Bosque 03 (BosqueCabana): estatuas_sellos → las cuatro antorchas del tronco (cat2, fuego + haz, sin flecha); braseros_orden → el peso de la piedra (cat5, sin
 ##           hechizos); escondite_muro sin muro (cat6); cofre del glifo de suelo; cofre legendario del Brazal en el patio de la cabaña; y sin el Brazal no hay guardia.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_ruta_solo_fuego.gd -- b2
+##   -- cueva   Cueva de Terra Fina (TerrafinaC): sin rele_braseros (cats5) ni cristal_receptor (cats12) y sin las puertas que abrían; se llega andando a la arena.
+## 21/12/2026 (Pablo: «Quítalos», criba de puzles): b2 y b3 miran además que los puzles quitados no dejan piezas sueltas, que los arroyos se cruzan por el
+## vado y que los cofres que guardaban se ven y se alcanzan.
 ## Acaba con «FALLOS: n».
 
 var pz: Puzle3D
@@ -44,10 +47,72 @@ func _escenario() -> void:
 	kit_de_pruebas = false
 	var a: PackedStringArray = OS.get_cmdline_user_args()
 	var cual: String = a[0] if a.size() > 0 else "b2"
-	if cual == "b3":
+	if cual == "cueva":
+		await _cueva()
+	elif cual == "b3":
 		await _b3()
 	else:
 		await _b2()
+
+
+## Casillas a las que se llega andando desde `desde` con el nivel tal como está ahora (de lado, sin diagonales).
+func _alcance(desde: Vector2i) -> Dictionary:
+	var vistas: Dictionary = {desde: true}
+	var cola: Array[Vector2i] = [desde]
+	while not cola.is_empty():
+		var c: Vector2i = cola.pop_back()
+		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var q: Vector2i = c + d
+			if not vistas.has(q) and Terreno3D.en_mapa(q) and not Terreno3D.bloqueada(q):
+				vistas[q] = true
+				cola.append(q)
+	return vistas
+
+
+func _al_lado(v: Dictionary, c: Vector2i) -> bool:
+	for d in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		if v.has(c + d):
+			return true
+	return false
+
+
+func _sin_piezas(ids: Array) -> void:
+	var quedan: Array = ids.filter(func(id: String) -> bool: return pz.pieza(id) != null)
+	_ok("no queda ninguna pieza de los puzles quitados", quedan.is_empty(), str(quedan))
+
+
+func _cofre_libre(id: String, v: Dictionary) -> void:
+	var c: Node = pz.nodo(id)
+	_ok("%s: el cofre se ve y se llega andando" % id, c != null and not c.es_oculto and _al_lado(v, pz.pieza(id).celda))
+
+
+func _vado(si: Array, no: Vector2i) -> void:
+	var libres: Array = si.filter(func(c: Vector2i) -> bool: return not Terreno3D.bloqueada(c))
+	_ok("el vado se pisa y el resto del arroyo no", libres.size() == si.size() and Terreno3D.bloqueada(no), "%d de %d" % [libres.size(), si.size()])
+
+
+func _cueva() -> void:
+	await _preparar("res://escenas/TerrafinaC.tscn")
+	var lab: Node = maqueta.get_node_or_null("Pasadizo")
+	if lab == null:
+		for n in maqueta.get_children():
+			if n.get("lab_listo") != null:
+				lab = n
+	for _i in range(900):
+		if lab != null and bool(lab.get("lab_listo")):
+			break
+		await process_frame
+	_ok("el vestido de la cueva (pasadizo y lectura) termina de montarse", lab != null and bool(lab.get("lab_listo")))
+	await avanzar(30)
+	_sin_piezas(["cats5_a", "cats5_b", "cats5_c", "cats5_d", "cats5_luces", "cats12_cristal", "cats12_veta", "cats12_receptor", "puerta_2", "puerta_4"])
+	_ok("los pasos del relé y del cristal están abiertos", not Terreno3D.bloqueada(Vector2i(39, 30)) and not Terreno3D.bloqueada(Vector2i(60, 16)))
+	_ok("las otras dos puertas siguen cerradas", Terreno3D.bloqueada(Vector2i(19, 41)) and Terreno3D.bloqueada(Vector2i(49, 25)))
+	var v: Dictionary = _alcance(celda_jugador())
+	_ok("sin la vagoneta no se pasa de la primera puerta", not v.has(Vector2i(22, 41)))
+	v = _alcance(Vector2i(22, 41))
+	_ok("de la galería se llega a los dos braseros, y ahí para la puerta 3", v.has(Vector2i(45, 27)) and not v.has(Vector2i(51, 25)))
+	v = _alcance(Vector2i(51, 25))
+	_ok("pasada la puerta 3 se llega al cofre del haz y a la boca de la arena", _al_lado(v, pz.pieza("cofre_m1").celda) and v.has(Vector2i(70, 8)))
 
 
 func _preparar(escena: String) -> void:
@@ -63,6 +128,12 @@ func _preparar(escena: String) -> void:
 
 func _b2() -> void:
 	await _preparar("res://escenas/PruebaBosqueProto02.tscn")
+	_sin_piezas(["cat5_pa", "cat5_pb", "cat5_rm", "cat5_rp", "cat8_cauce", "cat8_tapon", "cat8_puente", "cat8_cuerda", "cat13_br", "cat13_verja", "cat13_roca", "cat13_placa"])
+	_vado([Vector2i(16, 49), Vector2i(16, 50), Vector2i(17, 49), Vector2i(17, 50)], Vector2i(20, 49))
+	var v: Dictionary = _alcance(celda_jugador())
+	_ok("cat8: se llega a las dos orillas del arroyo", v.has(Vector2i(16, 48)) and v.has(Vector2i(16, 51)))
+	_cofre_libre("cat5_cofre", v)
+	_cofre_libre("cat13_cofre", v)
 	# cat9 · tres braseros y un cofre (antes: el pulsador de agua)
 	_ok("cat9: el cofre empieza oculto y no queda el pulsador de agua", pz.nodo("cofre_m1").es_oculto and pz.nodo("cat9_placa") == null)
 	await _tira("fuego", ["flecha"], Vector2i(70, 26), Vector3.FORWARD)
@@ -89,6 +160,11 @@ func _b2() -> void:
 
 func _b3() -> void:
 	await _preparar("res://escenas/PruebaBosqueCabana.tscn")
+	_sin_piezas(["cat3_cauce", "cat3_tapon", "cat3_desague", "cat3_puente", "cat3_cuerda", "cat7_dragon", "cat7_brasero"])
+	_vado([Vector2i(8, 54), Vector2i(8, 55), Vector2i(9, 54), Vector2i(9, 55)], Vector2i(12, 54))
+	var v: Dictionary = _alcance(celda_jugador())
+	_ok("cat3: se llega a las dos orillas del arroyo", v.has(Vector2i(8, 53)) and v.has(Vector2i(8, 56)))
+	_cofre_libre("cat7_cofre", v)
 	# cat2 · las cuatro antorchas del tronco, con el haz (sin flecha)
 	_ok("cat2: el cofre épico empieza oculto y ya no hay estatuas", pz.nodo("cat2_cofre").es_oculto and pz.nodo("cat2_estatuas") == null)
 	await _tira("fuego", ["flecha"], Vector2i(76, 12), Vector3.LEFT)

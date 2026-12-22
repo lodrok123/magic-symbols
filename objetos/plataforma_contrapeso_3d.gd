@@ -98,23 +98,9 @@ func _exit_tree() -> void:
 
 
 ## Lo que pesa lo que hay en el plato: como la placa de peso (rocas por su `peso_valor`, otro «peso» 1) más 1 si hay tierra de un hechizo.
+const Peso = preload("res://nucleo/peso_3d.gd")
 func peso_en_plato() -> float:
-	if not is_inside_tree():
-		return 0.0
-	var total: float = 0.0
-	var tierra: bool = false
-	for n in get_tree().get_nodes_in_group("peso"):
-		if n is Node3D and is_instance_valid(n) and not (n as Node).is_queued_for_deletion() and Terreno3D.celda_de((n as Node3D).global_position) == plato:
-			total += float(n.get("peso_valor")) if n.get("peso_valor") != null else 1.0
-			tierra = tierra or String(n.name).begins_with("PlataformaTierra") or String(n.name).begins_with("BloqueTierra")
-	if not tierra:
-		for grupo in ["spellcaster", "player"]:
-			var lanz: Node = get_tree().get_first_node_in_group(grupo)
-			if lanz != null and lanz.has_method("hay_tierra_en"):
-				if bool(lanz.call("hay_tierra_en", plato)):
-					total += 1.0
-				break
-	return total
+	return float(Peso.en_casilla(get_tree(), plato)) if is_inside_tree() else 0.0      # 22/12: la cuenta común
 
 
 func _process(delta: float) -> void:

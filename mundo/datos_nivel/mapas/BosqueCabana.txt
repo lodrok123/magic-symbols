@@ -29,9 +29,9 @@
 ###,vv,,v,,,,,,vg####,~,##########,~,~vv#,~..#..#########,.~~,~~~~........~~.####,##
 ###vv.......,,,,g###,..,##########,.~.,##,.,##..##########RgggRR.~~#######~..#######
 #,v...........,,####,~,############,.,####,##...###ccc###RRggggg...##...##~..#######
-#~~............,##,,..,#############,#######....###ccc###Rgg##gg...##..T##...#######
+#~~............,##,,..,#############,#######....###ccc###Rgg##gg...##...##...#######
 #~~..RRRRRRR....#,.,~v######################....###ccc###,,#####...##...##...#######
-#,,g.RRRRRRRm...#,~~.v################,,,,,g....##...c.##,######...##...##...#######
+#,,g.RRRRRRR....#,~~.v################,,,,,g....##...c.##,######...##...##...#######
 ###ggRRRRRRRgggg,.~~,################,,,,ggg....##...c.#########...##...##...#######
 ###.g...gg.....g~~,,################,,gggggg.............#######...##...##..########
 ##,......gg....vRg,,,#########,,,,##,gggggg,##...........########...........########
@@ -52,8 +52,8 @@
 ##............###################,ggg###############################,............###
 #,............####################gggg###############################....#####...###
 ####...........####################ggg###############################....##.##...###
-####ccccccccccc#####################ggg#############################v....##.##....##
-##ccccccccccccc#####################ggggg,####,,..##################,....##.##....,#
+####~~~~RR~~~~~#####################ggg#############################v....##.##....##
+##~~~~~~RR~~~~~#####################ggggg,####,,..##################,....##.##....,#
 ##.............,#####################ggggg,,,,...vv.,###############,....##.##....,#
 ####...........########################gggg,vvv..vv...#########,,gggg....##.##....##
 #####.........##########################gggggvvv.......####,,gggggggg............###
@@ -81,6 +81,8 @@
 ; pieza inicio entrada 49 64
 ; pieza a_salida_1 salida 49 66 a=MonteSumicio:desde_guardabosques
 ; pieza desde_sumicio entrada 49 64
+; pieza desde_fraga entrada 49 64 mira=n
+; pieza fr_torre decorado 4 38 modelo=torre_guardabosques
 ; pieza a_salida_2 salida 15 8 a=PtCanouroJefe:inicio
 ; 20/12 (DECISIONES_VIGENTES §2: Bosque 03 = suelo): cofre legendario del glifo, en el claro de la entrada
 ; pieza b3_cofre_suelo cofre 51 59 modelo=legendario glifo=suelo abierto=bosquecabana.suelo.cofre da=oro:40+pocion:1
@@ -121,11 +123,7 @@
 ; pieza cat2_luces contador 77 13 de=75,12+74,12+73,12+72,12 modelo=totem
 ; muros_ruina 72 11 78 11
 ; pieza cat2_cofre cofre 78 12 modelo=epico aparece_si=cat2_luces.todos abierto=bosquecabana.cat2.cofre da=oro:50+fragmento_savia:1
-; pieza cat3_cauce cuenca 4 54 celdas=4,54..14,55 nivel=0.4
-; pieza cat3_tapon compuerta 3 55 abre_con=fuego tarda=8
-; pieza cat3_desague cuenca 2 55 fijo=0.02
-; pieza cat3_puente puente 8 54 celdas=8,54..8,55
-; pieza cat3_cuerda cuerda 8 56 sostiene=cat3_puente
+; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera puente_aliviadero (cat3: ahora arroyo con vado de piedras en 8-9,54-55) y dragon_brasero (cat7). El cofre de cat7 queda al alcance
 ; pieza cat4_foso cuenca 51 30 celdas=51,30..53,32 nivel=0.35 estable=si
 ; pieza cat4_manantial manantial 51 30 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat4_riego pulsador 50 34 modo=agua rearme=2
@@ -142,10 +140,7 @@
 ; pieza b3_colmena_i colmena 29 44 arbol=no solido=si vacia=si
 ; pieza b3_colmena_d colmena 34 44 arbol=no solido=si vacia=si
 ; pieza b3_arcon_cera cofre 32 44 cera=1.5 abierto=bosquecabana.arcon.cofre da=panal:1 titulo=Leonardo_·_Papel_4 lectura=bosquecabana.leonardo.papel4 papel=Marimanta_me_ha_prohibido_volver_a_la_cabaña._Dice_que_el_Canouro_ya_sabe_dónde_duermo._Volveré_una_vez_más._La_llave,_donde_siempre:_bajo_el_castaño.
-; pieza cat7_dragon trampa_dragon 68 32 mira=e ciclo=90,1 alcance=3
-; pieza cat7_brasero brasero 71 31 dura=3
 ; pieza cat7_cofre cofre 69 30 abierto=bosquecabana.cat7.cofre da=oro:35+pocion:1
-; puzle cat7_apaga cuando=cat7_brasero.encendido hace=cat7_dragon.apagar(4)
 ; pieza jarron_1 jarron 55 60 botin=zona
 ; pieza jarron_2 jarron 50 56 botin=zona
 ; pieza jarron_3 jarron 43 56 botin=zona
@@ -171,3 +166,6 @@
 ; zona 45,3..57,14 bosque mezcla=0.5 nombre=claro_7 rotulo=El_calvero_de_los_goblins botin=bosque
 ; zona 3,28..15,41 bosque mezcla=0.5 nombre=pz_lugar_cabana_guardabosques rotulo=La_cabaña_del_guardabosques botin=bosque
 ; zona 64,26..76,38 bosque mezcla=0.5 nombre=pz_dragon_brasero botin=bosque
+; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.
+; pieza fis_barril_c1 barril 49 8
+; pieza fis_barril_e1 barril 14 13

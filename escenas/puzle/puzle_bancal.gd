@@ -382,8 +382,7 @@ void fragment() {
 			var c: Node3D = _combustion
 			_rescoldo = c
 			if is_inside_tree():
-				get_tree().create_timer(0.9).timeout.connect(func() -> void:
-					if is_instance_valid(c): c.queue_free())
+				get_tree().create_timer(0.9).timeout.connect(c.queue_free)
 			else:
 				c.queue_free()
 			_combustion = null
@@ -480,11 +479,8 @@ void fragment() {
 			if fx != null and is_instance_valid(fx):
 				var efectos: Array = [fx.esporas(global_position + Vector3(0.0, 0.6, 0.0)),
 					fx.destellos(global_position + Vector3(0.0, 0.9, 0.0), Vfx3D.COLOR.get("naturaleza", Color(0.45, 0.8, 0.3)))]
-				var vfx: Vfx3D = fx
-				get_tree().create_timer(1.2).timeout.connect(func() -> void:        # esporas y destellos se quedan emitiendo: los suelta quien los pide
-					for ef in efectos:
-						if is_instance_valid(vfx) and is_instance_valid(ef):
-							vfx.apagar(ef as Node3D))
+				for ef: Node3D in efectos:
+					ef.create_tween().tween_callback(fx.apagar.bind(ef)).set_delay(1.2)        # esporas y destellos se quedan emitiendo: los suelta quien los pide
 
 	# ------------------------------------------------------------------ modelo=surco ------------------------------------------------------------------
 
@@ -944,9 +940,6 @@ void fragment() {
 		if fx != null and is_instance_valid(fx):
 			var centro: Vector3 = _nudo.global_position + Vector3(0.0, 0.3, 0.0)
 			var efectos: Array = [fx.esporas(centro), fx.destellos(centro + Vector3(0.0, 0.2, 0.0), Vfx3D.COLOR.get("naturaleza", Color(0.45, 0.8, 0.3)))]
-			var vfx: Vfx3D = fx
-			get_tree().create_timer(1.2).timeout.connect(func() -> void:
-				for ef in efectos:
-					if is_instance_valid(vfx) and is_instance_valid(ef):
-						vfx.apagar(ef as Node3D))
+			for ef: Node3D in efectos:
+				ef.create_tween().tween_callback(fx.apagar.bind(ef)).set_delay(1.2)
 		germino.emit()

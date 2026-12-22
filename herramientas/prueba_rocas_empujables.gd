@@ -115,7 +115,8 @@ func _t_sec_1() -> void:
 	m._props.add_child(rb)
 	await process_frame
 	_ok("1.2 contra un muro (#) la mediana no se mueve", not contra_muro.puede_moverse(Vector2i(-1, 0)) and not contra_muro.empujar(Vector2i(-1, 0)) and contra_muro.celda == Vector2i(1, 2) and not contra_muro.moviendo)
-	_ok("1.2 hacia el agua honda (7,7) la pequeña no se mueve", not junto_agua.puede_moverse(Vector2i(1, 0)) and not junto_agua.empujar(Vector2i(1, 0)) and junto_agua.celda == Vector2i(6, 7))
+	# 21/12/2026 (choques, docs/PROPUESTA_FISICA_2026-12-21.md): antes no cedía; ahora se hunde, como con las púas, y vuelve a su casilla (aquí, la del principio).
+	_ok("1.2 hacia el agua honda (7,7) la pequeña se hunde y vuelve a su casilla", not junto_agua.puede_moverse(Vector2i(1, 0)) and junto_agua.empujar(Vector2i(1, 0)) and junto_agua.hundimientos == 1 and junto_agua.celda == Vector2i(6, 7))
 	_ok("1.2 contra otra roca la mediana no se mueve (ni la pequeña hacia atrás)", not ra.empujar(Vector2i(1, 0)) and not rb.empujar(Vector2i(-1, 0)) and ra.celda == Vector2i(3, 9) and rb.celda == Vector2i(4, 9))
 	_ok("1.2 y no cede a una diagonal ni a un vector nulo", not ra.puede_moverse(Vector2i(1, 1)) and not ra.puede_moverse(Vector2i.ZERO))
 	_ok("1.2 la pequeña (4,9) sí puede ir al este, y entonces la mediana ya puede seguirla", rb.empujar(Vector2i(1, 0)))

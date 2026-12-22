@@ -49,7 +49,7 @@ const TABLA: Dictionary = {
 	# Lo que más veces se verá: acierto claro pero breve.
 	"puzle_resuelto":   {"sfx": "puzle_resuelto", "motas": 22, "anillo": 1.9, "luz": 1.6, "color": ORO, "texto": "¡Puzle resuelto!", "texto_dura": 2.2, "radial": 0.2},
 	# Sala cerrada: pausa de impacto al caer el último enemigo y un pequeño acercamiento.
-	"sala_limpia":      {"sfx": "logro_acierto", "motas": 18, "anillo": 2.8, "luz": 1.2, "color": BLANCO_CALIDO, "texto": "Sala despejada", "texto_dura": 2.2, "hitstop": 0.08, "zoom": 0.10, "radial": 0.5},
+	"sala_limpia":      {"sfx": "sala_limpia", "motas": 18, "anillo": 2.8, "luz": 1.2, "color": BLANCO_CALIDO, "texto": "Sala despejada", "texto_dura": 2.2, "hitstop": 0.08, "zoom": 0.10, "radial": 0.5},
 	"cofre_aparece":    {"sfx": "logro_brillo", "motas": 16, "anillo": 1.3, "luz": 1.2, "color": ORO},
 	"cofre_abierto":    {"sfx": "cofre_revelado", "motas": 36, "anillo": 2.3, "luz": 2.2, "color": ORO, "texto": "¡Cofre abierto!", "texto_dura": 2.4, "radial": 0.3},
 	# Una puerta de sala que se abre: su sonido de siempre y un polvillo de luz; el texto lo da «sala_limpia», que ocurre en el mismo instante.
@@ -102,6 +102,26 @@ static func _al_logro(nombre: String, punto: Vector3, nodo: Node = null) -> void
 	reproducir(nombre, punto, nodo, _fx)
 
 
+## 22/12 (revisión de SFX en partida): dónde suena cada cosa. Un logro que resuelve algo entero suena en el oído de la jugadora: se tiene que oír siempre, esté donde esté lo
+## resuelto. Los demás, en su pieza, y si no la hay, en el punto del logro (antes, en la raíz de los efectos: el origen del mapa, donde no se oía).
+const EN_EL_OIDO: Array = ["puzle_resuelto", "sala_limpia", "nivel_completado"]
+const VEDA_SALA_MS: int = 3000                   ## el fin de una sala lo avisan el vigía (aquí) y el fin del combate (`Sensacion3D`): suena una sola vez
+static var _ms_sala: int = -99999
+
+
+## El sonido de «sala despejada», en el oído de la jugadora y una sola vez aunque lo pidan dos. false = ya había sonado.
+static func sonar_sala(origen: Node3D) -> bool:
+	if origen == null or not is_instance_valid(origen) or not origen.is_inside_tree():
+		return false
+	var ahora: int = Time.get_ticks_msec()
+	if ahora - _ms_sala < VEDA_SALA_MS:
+		return false
+	_ms_sala = ahora
+	var oido: Variant = Sfx3D._pos_oyente(origen)
+	Sfx.play_en(origen, String(TABLA["sala_limpia"]["sfx"]), oido as Vector3 if oido != null else origen.global_position)
+	return true
+
+
 ## Hace la respuesta: sonido, destello, rótulo, hitstop y zoom. Devuelve la fila resuelta más lo que se ha hecho de verdad
 ## (`hizo_texto`, `hizo_hitstop`, `hizo_zoom`, `hizo_sfx`, `hizo_vfx`); {} si el logro no está en la tabla.
 static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_fx: Node3D = null) -> Dictionary:
@@ -132,7 +152,12 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 				fila["sfx"] = "brasero_linde_resuelto"
 	for clave in ["sfx", "sfx2"]:
 		if String(fila[clave]) != "":
-			Sfx.play(origen, String(fila[clave]))
+			if nombre == "sala_limpia":
+				sonar_sala(padre)
+			else:
+				var donde: Vector3 = (origen as Node3D).global_position if origen != padre else punto
+				var oido: Variant = Sfx3D._pos_oyente(padre) if nombre in EN_EL_OIDO else null
+				Sfx.play_en(origen, String(fila[clave]), oido as Vector3 if oido != null else donde)
 			fila["hizo_sfx"] = true
 	if int(fila["motas"]) > 0:
 		VfxKit3D.oro_motas(padre, punto, int(fila["motas"]), VIDA_MOTAS, TAM_MOTAS, VEL_MOTAS, false, false, 0.25, Vector3.UP, 70.0)

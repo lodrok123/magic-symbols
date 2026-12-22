@@ -3,11 +3,21 @@
 [ext_resource type="PackedScene" path="res://escenas/PruebaBosque01Prototipo01.tscn" id="1"]
 [ext_resource type="Script" path="res://laboratorios/santuario_abc.gd" id="2"]
 
+[ext_resource type="Script" path="res://escenas/fraga_cailiag.gd" id="fraga"]
+
+[ext_resource type="Script" path="res://presentacion/acabado_bosque/fraga_luz.gd" id="luz_fraga"]
+
 [node name="Bosque01" instance=ExtResource("1")]
-modo_inicial = 2
+modo_inicial = 1
 
 [node name="Entorno" type="Node" parent="."]
 script = ExtResource("2")
 desde_terrafina = true
 ruta_principal = true
 
+
+[node name="Fraga" type="Node3D" parent="."]
+script = ExtResource("fraga")
+
+[node name="FragaLuz" type="Node" parent="."]
+script = ExtResource("luz_fraga")

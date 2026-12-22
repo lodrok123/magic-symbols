@@ -1500,7 +1500,7 @@ func _colocar_pieza_arte(id: String, cont: Node, nombre: String, pos: Vector3, g
 	if mundo is Object and bool((mundo as Object).get("transparencia_jugador")):
 		for h in n.find_children("*", "MeshInstance3D", true, false):
 			var mi: MeshInstance3D = h as MeshInstance3D
-			if mi.mesh == null:
+			if mi.mesh == null or mi.material_override != null:      # con material_override (la empalizada) la copia no se ve, y al quitar la pieza el motor da «Parameter "material" is null»
 				continue
 			for s in range(mi.mesh.get_surface_count()):
 				var m: Material = mi.get_active_material(s)

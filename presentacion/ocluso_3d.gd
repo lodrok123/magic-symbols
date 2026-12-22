@@ -822,7 +822,11 @@ static var _inicio_copa: Dictionary = {}    ## malla -> fracción de su altura d
 static func inicio_copa(malla: Mesh) -> float:
 	if malla == null:
 		return 0.0
-	var clave: int = malla.get_instance_id()
+	# 22/12: por la malla de ORIGEN (`origen_de`), no por el id de la copia: cada nivel hace copias nuevas y con su id se volvía a calcular todo y se acumulaba.
+	# Una malla hecha en el juego, sin origen conocido, lo lleva apuntado ella misma y se va con ella.
+	var clave: String = origen_de(malla)
+	if clave == "" and malla.has_meta(&"inicio_copa"):
+		return float(malla.get_meta(&"inicio_copa"))
 	if _inicio_copa.has(clave):
 		return _inicio_copa[clave]
 	var caja: AABB = malla.get_aabb()
@@ -860,8 +864,17 @@ static func inicio_copa(malla: Mesh) -> float:
 				desde = float(r) / RODAJAS
 				break
 		desde = minf(desde, 0.7)
-	_inicio_copa[clave] = desde
+	if clave == "":
+		malla.set_meta(&"inicio_copa", desde)
+	else:
+		_inicio_copa[clave] = desde
 	return desde
+
+
+## 22/12: la ruta de la malla de la que sale `malla` (la suya, o la que le apuntó quien la copió en el meta `malla_origen`). "" = hecha en el juego, sin archivo.
+## Vale de clave para lo que solo depende de la GEOMETRÍA y se quiere guardar entre niveles. Quien cambie los vértices de una copia tiene que quitarle el meta.
+static func origen_de(malla: Mesh) -> String:
+	return String(malla.get_meta(&"malla_origen", malla.resource_path)) if malla != null else ""
 
 
 ## W5 (2/11): la pieza se aparta de la jugadora (`fuerza` 0 = no, 1 = arbusto). Pone también la caja de la malla (la altura: el pie no se mueve). Como el viento, solo en el material común.
@@ -935,8 +948,8 @@ static func malla_con_hueco(malla: Mesh) -> Mesh:
 	if not _listo or malla == null:
 		return malla
 	var res: Mesh = malla.duplicate() as Mesh
-	# 29/11: de qué malla sale la copia (su ruta, o su id si va dentro de otra escena): MallaReducida3D guarda por ella el cálculo de la malla de sombra.
-	res.set_meta("malla_origen", malla.resource_path if malla.resource_path != "" else str(malla.get_instance_id()))
+	# 29/11: de qué malla sale la copia: MallaReducida3D guarda por ella el cálculo de la malla de sombra.
+	res.set_meta(&"malla_origen", origen_de(malla))
 	for i in range(res.get_surface_count()):
 		var mat: Material = res.surface_get_material(i)
 		if mat != null:

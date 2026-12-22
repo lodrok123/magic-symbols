@@ -29,6 +29,13 @@ static var CONTENIDOS: Dictionary = {
 	"humo": {"nombre": "humo", "color": Color(0.604, 0.604, 0.580), "objeto": "bomba_humo"},
 }
 
+## 21/12 (docs/PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md, «el toque llena, la flecha rompe»): lo que solo se consigue JUGANDO, tocando un jarrón vacío con el sello de fuego. No es un
+## `contenido=` de mapa (por eso no está en CONTENIDOS). Al romperse prende su casilla y lo que haya en ella, sin daño propio (la bomba de resina sí hace daño).
+const BRASAS: String = "brasas"
+const FILA_BRASAS: Dictionary = {"nombre": "brasas", "color": Color(1.0, 0.30, 0.06), "objeto": ""}
+## Qué deja dentro el toque de cada elemento en un jarrón VACÍO.
+const LLENA: Dictionary = {"fuego": BRASAS, "agua": "agua"}
+
 # La marca visible (PROVISIONAL, hasta que haya un modelo de jarrón tapado): un aro y un tapón de primitivas, del color del contenido, encima de la boca. No toca el modelo (nada se estira).
 static var MARCA_ALTO_K: float = 0.96        ## altura del aro sobre la base, como fracción del alto del jarrón (`Rompible3D._alto`)
 static var MARCA_RADIO_ARO: float = 0.27     ## u: radio medio del aro (la boca del jarrón mide ~0,3)
@@ -42,12 +49,36 @@ static func valido(contenido: String) -> bool:
 
 ## Cómo se dice el contenido en la pista de proximidad («resina»); "" si no es un contenido.
 static func nombre_de(contenido: String) -> String:
-	return String((CONTENIDOS[contenido] as Dictionary).get("nombre", "")) if CONTENIDOS.has(contenido) else ""
+	return String(fila_de(contenido).get("nombre", ""))
+
+
+## La fila de un contenido, venga del mapa o del toque ({} si no existe).
+static func fila_de(contenido: String) -> Dictionary:
+	if contenido == BRASAS:
+		return FILA_BRASAS
+	return CONTENIDOS.get(contenido, {}) as Dictionary
+
+
+## Lo que hace un TOQUE de `elemento` a un jarrón con `contenido`: «llena_brasas», «llena_agua», «apaga» (agua sobre brasas), «vapor» (fuego sobre agua), «rompe» (fuego sobre resina:
+## revienta) o "" (nada: el humo y la baba van tapados).
+static func toque(contenido: String, elemento: String) -> String:
+	if not LLENA.has(elemento):
+		return "rompe"
+	match contenido:
+		"":
+			return "llena_%s" % String(LLENA[elemento])
+		BRASAS:
+			return "apaga" if elemento == "agua" else ""
+		"agua":
+			return "vapor" if elemento == "fuego" else ""
+		"resina":
+			return "rompe" if elemento == "fuego" else ""
+	return ""
 
 
 ## Cuelga del jarrón `raiz` la marca del color de `contenido` (aro + tapón de primitivas, sin tocar el modelo). Devuelve el nodo.
 static func poner_marca(raiz: Node3D, contenido: String, alto: float) -> Node3D:
-	var color: Color = (CONTENIDOS[contenido] as Dictionary)["color"]
+	var color: Color = fila_de(contenido)["color"]
 	var marca := Node3D.new()
 	marca.name = "marca_contenido"
 	marca.position = Vector3(0.0, alto * MARCA_ALTO_K, 0.0)
@@ -67,6 +98,17 @@ static func poner_marca(raiz: Node3D, contenido: String, alto: float) -> Node3D:
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 0.6
+	if contenido == BRASAS:
+		mat.emission_energy_multiplier = 1.4
+		var luz := OmniLight3D.new()                # el jarrón de brasas alumbra: en brazos sirve de farol
+		luz.name = "luz_brasas"
+		luz.light_color = Color(1.0, 0.45, 0.18)
+		luz.light_energy = 0.9
+		luz.omni_range = 3.6
+		luz.shadow_enabled = false
+		luz.position = Vector3(0.0, 0.35, 0.0)
+		marca.add_child(luz)
+		LuzTitila3D.aplicar(luz, 0.6)
 	var aro := MeshInstance3D.new()
 	var toro := TorusMesh.new()
 	toro.inner_radius = MARCA_RADIO_ARO - MARCA_GROSOR_ARO
@@ -92,10 +134,17 @@ static func poner_marca(raiz: Node3D, contenido: String, alto: float) -> Node3D:
 ## `arbol`: el árbol de la escena · `jugador`: la jugadora (para el humo y la resina) · `causa`: «lanzado», «golpe» o «en_brazos».
 static func romper_en(arbol: SceneTree, contenido: String, punto: Vector3, jugador: Node3D, causa: String) -> Dictionary:
 	var res: Dictionary = {"contenido": contenido, "causa": causa, "efecto": "", "enemigos": 0}
-	if arbol == null or not CONTENIDOS.has(contenido):
+	if arbol == null or fila_de(contenido).is_empty():
 		return res
-	var fila: Dictionary = CONTENIDOS[contenido]
-	if contenido == "agua":
+	Lanzador3D.ultimo_gesto = ""                  # lo que sale del jarrón ya no es el toque o la flecha que lo rompió
+	var fila: Dictionary = fila_de(contenido)
+	if contenido == BRASAS:
+		var lanz_b: Node = arbol.get_first_node_in_group("spellcaster")
+		if lanz_b != null and lanz_b.has_method("impacto_filtrado"):
+			lanz_b.call("impacto_filtrado", "fuego", punto)
+		res["efecto"] = "brasas"
+		res["objetos"] = Lanzables._objetos(arbol, "fuego", [Terreno3D.celda_de(punto)], Vector3.ZERO, 1.0)
+	elif contenido == "agua":
 		var d: Dictionary = derramar(arbol, punto)
 		res["efecto"] = "derrame"
 		res["enemigos"] = int(d["enemigos"])
@@ -166,20 +215,6 @@ static func derramar(arbol: SceneTree, punto: Vector3) -> Dictionary:
 	for c in alcanzadas:
 		var p: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 		Mundo3D.aplicar_accion(AccionElemental.nueva("agua", p, 0.0, Tinaja.VOLUMEN / maxf(1, alcanzadas.size())))
-	var vistos: Dictionary = {}
-	var agua: Hechizo = Tinaja.agua_sin_dano()
-	var enemigos: int = 0
-	var recibieron: int = 0
-	for grupo in ["combate3d", "reactivo3d", "barriles_polvora"]:
-		for n in arbol.get_nodes_in_group(grupo):
-			if not (n is Node3D) or vistos.has(n) or not n.has_method("on_spell_hit"):
-				continue
-			vistos[n] = true
-			if not alcanzadas.has(Terreno3D.celda_de(n.global_position)) or absf(n.global_position.y - punto.y) > Terreno3D.ALTO_NIVEL * 0.5:
-				continue
-			# Cada receptor conserva su regla (barro se ablanda, brasa se rompe, madera mojada no prende, un limo de agua absorbe el agua).
-			n.on_spell_hit(Tinaja.AGUA, n.global_position - punto, agua)
-			recibieron += 1
-			if grupo == "combate3d":
-				enemigos += 1
-	return {"celdas": alcanzadas.size(), "alcanzados": recibieron, "enemigos": enemigos}
+	var res: Dictionary = preload("res://mundo/quimica_entorno_3d.gd").mojar(arbol, alcanzadas, punto, Tinaja.AGUA, Tinaja.agua_sin_dano())
+	res["celdas"] = alcanzadas.size()
+	return res

@@ -28,7 +28,7 @@
 ##.#...#.#########.......########.##########.....##################################
 ##.#...#.###########g############g##########g######################################
 ##.#...#.###########.#########.........#.....######################################
-##.##.##.###########.#########.T.T.T.T.g.....######################################
+##.##.##.###########.#########.........g.....######################################
 ##.##.##.###########.#########.........############################################
 ##.......###########.#########.........############################################
 #######g############g#########g####################################################
@@ -95,11 +95,7 @@
 ; pieza cats3_vag vagoneta 5 28 rieles=5,26..5,28 sentido=n
 ; pieza cats3_boton pulsador 6 26 modo=magia rearme=1
 ; puzle cats3_lanza cuando=cats3_boton.pulsado hace=cats3_vag.rodar
-; pieza cats5_a brasero 31 30 rele=cats5_b modelo=cueva
-; pieza cats5_b brasero 33 30 rele=cats5_c modelo=cueva
-; pieza cats5_c brasero 35 30 rele=cats5_d modelo=cueva
-; pieza cats5_d brasero 37 30 dura=6 modelo=cueva
-; pieza cats5_luces contador 34 31 de=31,30+37,30 modelo=totem
+; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera rele_braseros (cats5) y cristal_receptor (cats12) con las puertas que abrían (39,30 y 60,16): paso libre
 ; pieza cats6_luces contador 30 21 de=32,21+28,21+30,23 modelo=totem
 ; pieza cats6_premio cofre 30 22 aparece_si=flag.cueva_terrafina.cats6.hecho abierto=cueva_terrafina.cats6.cofre da=fragmento_savia:1+oro:40 modelo=epico
 ; puzle cats6_listo cuando=cats6_luces.todos hace=flag.poner(cueva_terrafina.cats6.hecho)
@@ -116,9 +112,6 @@
 ; pieza cats10_verja puerta 40 20 modelo=reja
 ; puzle cats10_abre cuando=cats10_pa.pulsado hace=cats10_verja.abrir
 ; pieza cats10_cofre cofre 42 21 modelo=epico aparece_si=cats10_pa.activo+cats10_pb.activo abierto=cueva_terrafina.cats10.cofre da=tabla:cofre_pequeno
-; pieza cats12_cristal cristal 53 17 cada=0
-; pieza cats12_veta veta 54 17 celdas=54,17..56,17
-; pieza cats12_receptor receptor 57 17 elemento=fuego flag=cueva_terrafina.cats12.fuego
 ; pieza a_salida_2 salida 76 1 a=Bosque01Prototipo01:inicio
 ; pieza llegada_m1 entrada 75 3
 ; 19/12/2026 (Pablo: «Integra dentro de terrafina el xiganton. Con el tercer hueco igual»): la sala de la salida es ahora la arena del Elemental del bosque (el «Xigantón» de Pablo)
@@ -145,9 +138,7 @@
 ; pieza jefe1_columna_este columna 78 7 jefe=si
 ; pieza jefe1_columna_sur columna 78 9 jefe=si
 ; pieza puerta_1 puerta 19 41
-; pieza puerta_2 puerta 39 30
 ; pieza puerta_3 puerta 49 25
-; pieza puerta_4 puerta 60 16
 ; pieza tesoro cofre 64 15 abierto=cueva_terrafina.tesoro.cofre da=oro:60+pocion:1
 ; pieza brasero_s0_1 brasero 11 52 luz=2.4 modelo=cueva
 ; pieza jarron_s0_1 jarron 8 46 botin=pocion
@@ -165,12 +156,8 @@
 ; pieza enemigo_m4 gatopedro 64 9
 ; puzle resuelve_puerta_1 cuando=cats2_placa.pulsado hace=flag.poner(cueva_terrafina.puerta_1.abierta)
 ; puzle abre_puerta_1 cuando=flag.cueva_terrafina.puerta_1.abierta hace=puerta_1.abrir
-; puzle resuelve_puerta_2 cuando=cats5_luces.todos hace=flag.poner(cueva_terrafina.puerta_2.abierta)
-; puzle abre_puerta_2 cuando=flag.cueva_terrafina.puerta_2.abierta hace=puerta_2.abrir
 ; puzle resuelve_puerta_3 cuando=cats9_luces.todos hace=flag.poner(cueva_terrafina.puerta_3.abierta)
 ; puzle abre_puerta_3 cuando=flag.cueva_terrafina.puerta_3.abierta hace=puerta_3.abrir
-; puzle resuelve_puerta_4 cuando=cats12_receptor.activado hace=flag.poner(cueva_terrafina.puerta_4.abierta)
-; puzle abre_puerta_4 cuando=flag.cueva_terrafina.puerta_4.abierta hace=puerta_4.abrir
 ; zona 8,46..11,52 cueva mezcla=0.5 nombre=claro_0 rotulo=La_entrada
 ; zona 7,37..13,44 cueva mezcla=0.5 nombre=pz_vagoneta_pista
 ; zona 2,22..8,32 cueva mezcla=0.5 nombre=pz_vagoneta_boton

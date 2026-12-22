@@ -50,6 +50,7 @@ func _ready() -> void:
 	collision_mask = 0
 	collision_layer = Lanzador3D.CAPA_REACTIVO
 	add_to_group("nido")
+	add_to_group(HechizoVivo.GRUPO_TOCABLE)      # 21/12: el toque y el muro quieto también lo alcanzan
 	var forma := CollisionShape3D.new()
 	var esfera := SphereShape3D.new()
 	esfera.radius = RADIO_HIT

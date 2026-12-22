@@ -386,6 +386,9 @@ static func desde_dic(d: Dictionary) -> void:
 				if (p as Dictionary).get("hijo") is Dictionary:
 					pag["hijo"] = ((p as Dictionary)["hijo"] as Dictionary).duplicate(true)
 					pag["condicion"] = String((p as Dictionary).get("condicion", "al_impactar"))
+				# 21/12/2026: la letra de la jugadora en cada hueco (`Grimorio.poner_letra`). Una partida sin ella no gana la clave: sale la runa de imprenta.
+				if (p as Dictionary).get("letras") is Dictionary:
+					pag["letras"] = ((p as Dictionary)["letras"] as Dictionary).duplicate(true)
 				paginas.append(pag)
 	# El libro y lo descubierto. Una partida anterior a la fase 2 no trae estas claves: se queda lo que hubiera (el libro lo fija entonces la progresión del nivel).
 	if d.has("libro"):

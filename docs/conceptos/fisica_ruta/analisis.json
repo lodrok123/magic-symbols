@@ -1,0 +1,26 @@
+{
+ "fecha": "2026-12-22",
+ "autor": "Claude",
+ "titulo": "Física en la ruta: dos puzles de barriles",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Solo fuego, golpe F y empujar. Las reglas ya están en el juego y probadas; las salas no están montadas ni medidas. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final.",
+ "puzles": {
+  "polvora_rodante": {
+   "existe": "Todo: barril que rueda con F (22/12), mecha según la forma del fuego (21/12), muro agrietado que cae con la explosión. Medido en una sala de pruebas: con la mecha larga recorre las cinco casillas; con la normal explota antes de llegar.",
+   "falta": "Montar la sala. No hace falta ningún modelo.",
+   "riesgo": "La B es la más fácil y puede tapar a las otras. No estorba: la A y la C son más rápidas, y sirven de ensayo para el combate.",
+   "mejora": "Un surco de rodadura en el suelo, del barril al muro: dice que por ahí ha rodado otro antes.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "tope_placa": {
+   "existe": "Barril que rueda y pesa, roca que se empuja, placa de peso, goblins que pesan (22/12).",
+   "falta": "Montar la sala y comprobar que, cuando el barril solo pasa por encima, la reja vuelve a cerrarse.",
+   "riesgo": "La B es la de siempre y puede bastar. La C es un atajo de combate, no la solución principal.",
+   "mejora": "Que la roca llegue a la casilla de tope pero no a la placa (un tocón en medio): así la idea nueva es la que abre.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  }
+ }
+}

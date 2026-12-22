@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://laboratorios/piloto_gen/piloto_arte_gen.gd" id="1_poc"]
 [ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
 
+[ext_resource type="Script" path="res://presentacion/acabado_bosque/fraga_luz.gd" id="arte_fraga"]
+
 [node name="PruebaBosquePiloto01" type="Node3D"]
 script = ExtResource("1_poc")
 fuego_nuevo = true
@@ -19,3 +21,6 @@ metadata/generador_mapas = true
 
 [node name="Puzles" type="Node" parent="."]
 script = ExtResource("2_pz")
+
+[node name="FragaLuz" type="Node" parent="."]
+script = ExtResource("arte_fraga")

@@ -21,12 +21,18 @@ extends Area3D
 ## ROCA TÉRMICA (F14, 20/11, `; pieza <id> muro <x> <y> termica=si [calor=<s>]`): el mismo bloque pero que los golpes de tierra y las explosiones NO rompen. El fuego la pone al rojo `calor` s (8 por defecto; emisión rojo-naranja, nunca amarillo, y una luz cálida)
 ## y el agua (o el frío) mientras sigue caliente la parte de golpe, con vapor: choque térmico. Fría, el agua no le hace nada. Señales `calienta`, `se_enfria`, `roto`; condiciones `caliente`|`fria`; acción `calentar`.
 ##
+## CHOQUE TÉRMICO EN CUALQUIER MURO (21/12/2026): el muro agrietado normal también es piedra. El fuego lo pone al rojo (lo mismo que la roca térmica, CALOR_DEFECTO s) y el
+## agua o el frío mientras sigue al rojo le abren la grieta de golpe, con vapor: vale por `QUIMICA.CHOQUE_GOLPES` golpes de tierra (2). El muro de serie (2 golpes) se rompe; el que
+## pide 3 o más aguanta y se agrieta, así que `golpes=<n>` sigue mandando sobre lo que cuesta. La tierra y la explosión lo rompen como siempre. Las columnas, no.
+##
 ## Se coloca desde un mapa con `; pieza <id> muro <x> <y> [golpes=<n>]` o `; pieza <id> columna <x> <y> [golpes=<n>] [cae=n|e|s|o]` (escenas/puzle.gd) o con `preparar` desde código.
 
 signal roto
 signal calienta                         ## la roca TÉRMICA se pone al rojo (un hechizo de fuego)
 signal se_enfria                        ## … y se le pasa el calor sin que el agua la haya partido
 
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+const GRUPO_MURO: String = "muro_agrietado3d"     ## el agua derramada (tinaja, jarrón) los busca por aquí
 const ALTO: float = 1.6
 const GRIETAS_INICIO: float = 0.3       ## las que tiene sin tocar
 const T_DESHACER: float = 0.7
@@ -284,13 +290,38 @@ func _golpe_termico(rune_data: RuneData, hechizo: Hechizo = null) -> void:
 		"calienta":
 			calentar()
 		"parte":
-			romper()
+			if termica:
+				romper()
+			else:
+				_choque()
+
+
+## ¿Es piedra que sufre el choque térmico? La roca térmica siempre; el muro normal desde el 21/12 (regla `choque_muros`); las columnas no.
+func sufre_choque() -> bool:
+	return termica or (not por_pulso and QUIMICA.vale("choque_muros"))
+
+
+## El choque térmico en el muro normal: varios golpes de tierra de una vez, con vapor. Si aguanta, se queda frío y más agrietado.
+func _choque() -> void:
+	recibidos += QUIMICA.CHOQUE_GOLPES
+	calor_s = 0.0
+	caliente = false
+	if is_inside_tree() and get_parent() is Node3D:
+		VfxPuzle3D.vapor(get_parent() as Node3D, global_position + Vector3(0.0, 0.8, 0.0), 1.8)
+	if flag_dano != "": Flags.i().poner(flag_dano, mini(recibidos, golpes))
+	if recibidos >= golpes:
+		romper()
+	else:
+		_agrietar(float(recibidos) / float(golpes))
 
 
 ## Pone al rojo la roca térmica `calor_dura` s (otra vez, si ya lo estaba). También es la acción `calentar` del mapa.
 func calentar() -> void:
-	if not termica or roto_ya:
+	if not sufre_choque() or roto_ya:
 		return
+	if _luz_calor == null and is_inside_tree():
+		_poner_luz_calor()
+	set_process(true)
 	var estaba: bool = caliente
 	calor_s = calor_dura
 	caliente = true
@@ -303,7 +334,7 @@ func calentar() -> void:
 
 ## Cada fotograma de la roca térmica: cuenta el calor y lleva el rojo (`calor_visual`) hacia lo que toca (sube en T_CALENTAR s; en los últimos FUNDIDO_CALOR_S s baja poco a poco).
 func _process(delta: float) -> void:
-	if not termica or roto_ya:
+	if roto_ya:
 		return
 	if caliente:
 		calor_s = maxf(calor_s - delta, 0.0)
@@ -314,6 +345,8 @@ func _process(delta: float) -> void:
 	var paso: float = delta / T_CALENTAR if objetivo > calor_visual else delta / FUNDIDO_CALOR_S
 	calor_visual = move_toward(calor_visual, objetivo, paso)
 	_poner_calor_visual(calor_visual)
+	if not termica and not caliente and calor_visual <= 0.0:
+		set_process(false)                  # el muro normal solo cuenta mientras está al rojo
 
 
 func _poner_calor_visual(v: float) -> void:
@@ -360,7 +393,9 @@ func _ready() -> void:
 	if por_pulso:
 		add_to_group(Pulso3D.GRUPO_PULSABLE)
 		add_to_group("explosionable")        # 26/10: la geoda explosiva (GeodaPulso3D) también la tumba
-	elif not termica:
+	else:
+		add_to_group(GRUPO_MURO)
+	if not por_pulso and not termica:
 		add_to_group("explosionable")             # la roca térmica NO: ni una explosión la rompe (solo el choque de calor y frío)
 	if por_pulso and flag != "" and Flags.i().tiene(flag):
 		_nacer_caida.call_deferred()
@@ -447,14 +482,21 @@ func _poner_disolver(v: float) -> void:
 ## --- Contrato con los hechizos ---
 
 ## 28/10 · A2 (previsión): qué le haría este hechizo AHORA, sin tocarlo: «rompe» (el golpe que falta), «agrieta» (otro golpe de tierra, pero aún no cae) o «» (no le toca). `on_spell_hit` aplica esto.
+## 21/12: también «calienta» (al rojo) y el choque térmico («rompe» o «agrieta»), que la previsión no enseñaba ni en la roca térmica.
 func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
+	if sufre_choque():
+		match _reaccion_termica(rune_data, hechizo):
+			"calienta":
+				return "calienta"
+			"parte":
+				return "rompe" if termica or recibidos + QUIMICA.CHOQUE_GOLPES >= golpes else "agrieta"
 	if termica or (por_pulso and not sobre_sima) or rune_data == null or roto_ya or not Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data)):
 		return ""
 	return "rompe" if recibidos + 1 >= golpes else "agrieta"
 
 
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
-	if termica:
+	if sufre_choque() and _reaccion_termica(rune_data, hechizo) != "":
 		_golpe_termico(rune_data, hechizo)
 		return
 	if reaccion_a(rune_data, hechizo) == "":
@@ -468,8 +510,10 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
+	if sufre_choque() and _reaccion_termica(rune_data, hechizo) != "":
+		return true
 	if termica:
-		return rune_data != null and not roto_ya and _reaccion_termica(rune_data, hechizo) != ""
+		return false
 	return (not por_pulso or sobre_sima) and rune_data != null and not roto_ya and Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data))
 
 
@@ -510,6 +554,9 @@ func romper() -> void:
 	roto_ya = true
 	if flag_dano != "": Flags.i().poner(flag_dano,golpes)
 	collision_layer = 0                     # el nodo se queda (los puzles lo consultan), pero ya no se golpea
+	if _luz_calor != null:                  # 21/12: la luz del calor se quedaba encendida sobre la casilla vacía
+		_luz_calor.queue_free()
+		_luz_calor = null
 	remove_from_group("explosionable")
 	Terreno3D.liberar_celda(celda)
 	if modelo_id == "roca_est_1" and not por_pulso:

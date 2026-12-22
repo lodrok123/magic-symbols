@@ -89,15 +89,15 @@ void fragment(){
 	vec2 p=cristal;
 	float r=length(p);
 	vec2 q=p*(0.82+0.18*r*r)+0.065*NORMAL.xy;
+
+	float t=reloj*0.52;
 	vec3 c;
-	if(elemento==0){c=llama(q,reloj);}
-	else if(elemento==3){c=ola(q,reloj);}
-	else{c=roca(q,reloj);}
-	float brillo=pow(max(0.,dot(NORMAL,normalize(vec3(-0.38,0.54,0.77)))),32.);
-	float bisel=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
-	c*=1.-0.68*smoothstep(0.72,1.04,r);
-	c+=vec3(0.42,0.38,0.31)*bisel+vec3(0.95,0.98,1.)*brillo*0.86;
-	c+=vec3(0.53,0.49,0.39)*exp(-45.*abs(r-0.91));
-	ALBEDO=c*(1.+0.34*pulso);
-	ALPHA=entrada;
+	if(elemento==0){c=llama(q,t);}
+	else if(elemento==3){c=ola(q,t);}
+	else{c=roca(q,t);}
+	// Conservar el reflejo, el bisel y la emisión de la piedra original.
+	float centro=1.-smoothstep(0.52,0.98,r);
+	float cara=smoothstep(0.18,0.72,dot(NORMAL,VIEW));
+	ALBEDO=min(c,vec3(1.12));
+	ALPHA=entrada*centro*cara*(0.43-0.18*pulso);
 }

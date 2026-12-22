@@ -26,6 +26,7 @@ extends RefCounted
 ## Cambiar de bando es copiar un archivo y tocar una línea de CATALOGO.
 
 const CARPETA: String = "res://audio/"
+const Voz3D := preload("res://nucleo/voz_3d.gd")      ## 22/12: el reproductor 3D cuyo volumen de cerca es el del catálogo
 
 ## nombre lógico -> archivos, volumen en dB y cuánto varía el tono.
 ##
@@ -91,9 +92,9 @@ static var CATALOGO: Dictionary = {
 		"db": -14.0, "tono": 0.08},
 	# 25/11: apertura variante 1 aprobada.
 	"puerta_abre":   {"validado": true, "f": ["puerta_abre_0.ogg"],
-		"db": -5.0, "tono": 0.05},
+		"db": -8.0, "tono": 0.05},   # 22/12: −3 dB, al reequilibrar el conjunto
 	"puerta_cierra": {"validado": true, "f": ["puerta_cierra_1.ogg"],
-		"db": -9.0, "tono": 0.05},   # 25/11: variante 2 aprobada, 3 dB más baja
+		"db": -14.0, "tono": 0.05},   # 25/11: variante 2 aprobada, 3 dB más baja   # 22/12: −5 dB, era lo más fuerte de todo lo medido en partida
 	"libro_abre":    {"validado": true, "f": ["libro_abre.ogg"], "f_sn": ["sn_libro_abre_0.ogg"],   "db": -7.0, "tono": 0.04},
 	"libro_cierra":  {"validado": true, "f": ["libro_cierra.ogg"], "db": -7.0, "tono": 0.04},
 	# 25/11 (Pablo): recortes cortos del tramo 50–55 s; un único sonido por hoja.
@@ -472,7 +473,7 @@ const VEDA_MS: int = 70
 static var _ultima: Dictionary = {}
 
 ## 7/12 (mezcla A): distancia (u) más allá de la cual un sonido 3D de `play`/`bucle` ya no se oye. Antes no tenía tope (se oía a cualquier distancia);
-## el volumen cerca no cambia (unit_size sigue en el de Godot). A 40 u ya va unos 12 dB por debajo. Sfx3D corta a 22 u con otra curva.
+## el volumen de cerca lo pone Voz3D (22/12: el del catálogo + REFUERZO; unit_size sigue en el de Godot). A 40 u ya va unos 12 dB por debajo. Sfx3D corta a 22 u con otra curva.
 static var ALCANCE_3D: float = 40.0
 const PODAR_VEDA_A: int = 400        ## 7/12: con más claves que esto, `_ultima` se poda de las viejas (cada emisor 3D deja la suya)
 
@@ -538,7 +539,7 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 	_anotar(nombre, db_de(nombre) + db_extra, tono)
 
 	# M4: el origen puede ser un nodo 3D (Lanzador3D, Grimorio) o uno 2D (el libro, el 2D que aún queda). 3D → reproductor 3D.
-	var p: Node = AudioStreamPlayer3D.new() if origen is Node3D else AudioStreamPlayer2D.new()
+	var p: Node = Voz3D.new() if origen is Node3D else AudioStreamPlayer2D.new()
 	p.set("stream", flujo)
 	p.set("volume_db", db_de(nombre) + db_extra)
 	var v: float = float(cfg["tono"])
@@ -669,7 +670,7 @@ static func bucle(origen: Node, nombre: String, tono: float = 1.0) -> Node:
 	if flujo == null:
 		return null
 	_anotar(nombre, db_de(nombre), tono)
-	var p: Node = AudioStreamPlayer3D.new() if origen is Node3D else AudioStreamPlayer2D.new()
+	var p: Node = Voz3D.new() if origen is Node3D else AudioStreamPlayer2D.new()
 	p.set("stream", flujo)
 	p.set("volume_db", db_de(nombre))
 	p.set("pitch_scale", tono)
@@ -728,11 +729,14 @@ static func llenado(origen: Node, nivel: float) -> void:
 	if origen == null or not is_instance_valid(origen):
 		return
 	var id: int = origen.get_instance_id()
-	var p: Node = _llenando.get(id) as Node if _llenando.has(id) else null
-	if p == null or not is_instance_valid(p):
+	var p: Node = _llenando[id] if is_instance_valid(_llenando.get(id)) else null      # se mira antes de asignarlo: tocar un nodo ya liberado da error
+	if p == null:
 		p = bucle(origen, "llenado")
 		if p == null:
 			return
+		for k in _llenando.keys():                       # los que se fueron con su nivel antes de que su reloj los quitara
+			if not is_instance_valid(_llenando[k]):
+				_llenando.erase(k)
 		_llenando[id] = p
 		var t := Timer.new()
 		t.name = "Sigue"

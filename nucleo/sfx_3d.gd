@@ -82,11 +82,12 @@ const CATALOGO: Dictionary = {
 	# en la hierba, barro y grava en la tierra, piedra y grava en la roca y madera en los puentes. Pocas tomas por suelo: la variación la pone el
 	# tono (±10 %). Volumen bajo a propósito (Pablo: «muy fuerte, un sonido sutil»): se ajusta de oído aquí. Las sintetizadas suaves
 	# (paso_suave_*, tools/gen_pasos_suaves.py) siguen en audio/ por si se prefieren.
-	"paso_hierba": {"validado": true, "f": ["oga_paso_hojas_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
-	"paso_tierra": {"validado": true, "f": ["oga_paso_barro_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
-	"paso_roca": {"validado": true, "f": ["oga_paso_grava_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 2 aprobada
+	"paso_hierba": {"validado": true, "f": ["oga_paso_hojas_0.ogg"], "db": -8.5, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
+	"paso_tierra": {"validado": true, "f": ["oga_paso_barro_0.ogg"], "db": -8.5, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
+	"paso_roca": {"validado": true, "f": ["oga_paso_grava_0.ogg"], "db": -8.5, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 2 aprobada
+	# 22/12 (Voz3D): de −16 a −8,5 para que las cuatro pisadas suenen igual que hasta ahora en partida (antes el motor las subía 13 dB).
 	# 25/11: variante 2 de madera aprobada.
-	"paso_madera": {"validado": true, "f": ["oga_paso_madera_1.ogg"], "db": -16.0, "tono": 0.08,
+	"paso_madera": {"validado": true, "f": ["oga_paso_madera_1.ogg"], "db": -8.5, "tono": 0.08,
 		"unidad": 3.0, "alcance": 10.0},
 	# 10/11: «f_sn» = voces de criatura del lote GDC 2026 de Sonniss (subidas de tono al cocerlas: de orco a goblin). Solo suenan si los archivos están en esta máquina (`Sfx.archivos_de`).
 	"goblin_grito": {"validado": true, "f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_goblin_grito_2.ogg"],
@@ -221,7 +222,7 @@ static func play(origen: Node3D, nombre: String, db_extra: float = 0.0, tono_mul
 	if s == null:
 		return
 	Sfx._anotar(nombre, float(Sfx.AJUSTES.get(nombre, cfg.get("db", -6.0))) + db_extra, 0.0)      # para las pruebas (solo cuenta con Sfx.REGISTRAR)
-	var p := AudioStreamPlayer3D.new()
+	var p: AudioStreamPlayer3D = Sfx.Voz3D.new()
 	p.stream = s
 	p.volume_db = float(Sfx.AJUSTES.get(nombre, cfg.get("db", -6.0))) + db_extra      # S1: el ajuste en vivo (Sfx.AJUSTES) manda sobre el catálogo
 	var t: float = float(cfg.get("tono", 0.0))
@@ -271,7 +272,7 @@ static func ambiente(origen: Node3D, nombre: String) -> AudioStreamPlayer3D:
 	var s: AudioStream = bucle(nombre)
 	if s == null:
 		return null
-	var p := AudioStreamPlayer3D.new()
+	var p: AudioStreamPlayer3D = Sfx.Voz3D.new()
 	p.stream = s
 	p.volume_db = float(Sfx.AJUSTES.get(nombre, cfg.get("db", -8.0)))
 	p.unit_size = float(cfg.get("unidad", UNIDAD))

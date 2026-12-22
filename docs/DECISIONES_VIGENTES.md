@@ -1,4 +1,4 @@
-# Decisiones vigentes de Magic Symbols (al 20/12/2026)
+# Decisiones vigentes de Magic Symbols (al 21/12/2026)
 
 **Qué es esto.** Lo que Pablo ha decidido y sigue valiendo hoy, por tema, en una sola página. Sirve para no volver a preguntar ni a trabajar sobre decisiones que ya se cambiaron.
 
@@ -35,6 +35,7 @@
 - **Primer libro** (17/12): 4 elementos y 7 glifos (flecha, haz, muro, raido, suelo, rebote, buscar). Huecos: la cueva empieza con 2 por página y el Xigantón da el tercero.
 - **Glifos que se ganan en la ruta** (17/12 y 20/12): cueva = fuego, flecha, haz y **muro** (desde el 20/12, para que el combate del Xigantón lo use); Bosque 01 = rebote (mitad); Bosque 02 = buscar; Bosque 03 = suelo y, en la cabaña, **Carga** (⧖, legado de Leonardo, 19/12); Ruinas 02 = posición y permanencia. **Trazo de Carga** (20/12): una **Z de un trazo** (barra, diagonal, barra); el icono se retoca para que sea esa Z.
 - **Casteo** (9/12 y 17/12): el libro se queda abierto y el gatillo es el dedo; entre lanzamientos el libro sigue 1,5 s en la mano y luego vuelve a la cadera.
+- **Dibujar** (21/12): un trazo aceptado vale entero; la calidad del trazo no cambia el hechizo, solo el brillo y el sonido. La flecha vale con un solo gancho. El libro escribe el gesto al levantar la pluma si ya no puede ser otra runa conocida, y del sello pasa solo al primer hueco. No hay imán, ni límite de tiempo, ni recetas para elegir de una lista.
 - **Categorías del libro** (8/12): sellos en Básicos y Reacciones; glifos en Forma, Lugar, Viaje, Tiempo y Eco.
 - **Posición** (11/12): será una runa del futhark sin uso; la propone Claude.
 
@@ -43,6 +44,7 @@
 - **Cueva de Terra Fina** (10/12 y 16/12): línea recta con ramales, medio cueva natural y medio ruinas (las ruinas solo en el camino principal). Sala del rostro con un cofre legendario en un nicho alto; desde el 20/12 el Brazal ya no se gana aquí (va a la cabaña) y el **Muro** se gana en la cueva (qué cofre y qué puzles: propuesta `docs/PROPUESTA_MURO_TERRAFINA_2026-12-20.md`, sin decidir). En la cueva y en la pelea el muro es **de 2 glifos** y sus puzles van con 2 piezas (20/12); un muro de 2 rayas cubre 2 casillas, y la segunda sale hacia el lado que la jugadora tiene más cerca dentro de su casilla (20/12). El jefe se llama **Xigantón** (desde el 19/12; antes «Elemental del bosque») y va al final. La cueva de la ruta (TerrafinaC) se juega con la cámara A desde el 19/12. Desde el 19/12 la sala de la salida de la cueva de la ruta es su arena, la de PtJefeElemental (redonda de 10, dos charcas, ocho braseros, tres columnas de MS-206), con la presentación sentado y el despertar de MS-207; la puerta al Bosque 01 abre al vencerlo y su cofre da el tercer hueco. Puzles pequeños = cofre común. Épicos y legendarios = colocados a mano. Fragmento de tinta: 3 = una mejora de tinta (como la savia).
 - **Bosque 01** (17/12): solo fuego. Rebote a la mitad; el muro ya llega de la cueva (20/12). Dos épicos: vida (antorchas del tronco, haz) y tinta (tres braseros, muro). Enemigos: limos de agua y de tierra (el fuego les hace ×2 y no los parte) y goblins neutros (sin resistir fuego ni ser débiles al agua). Muros físicos solo tras el rebote. El prototipo horneado `Bosque01Prototipo01` es para el ajuste fino de Pablo: no se regenera.
 - **Bosque 02** (18-19/12): sin canouros. El enemigo nuevo es el jabalí de madera, que se para con un muro. Puzle de buscar = farol que va y viene en una vía. En el portón de leño, guardias de Sumicio que hablan, y la nota en un nido que se lee con E. Se sube a Monte Sumicio por un camino natural (lugar `b2_subida_sumicio`). Encargo de Marimanta: meta del 45 % del mapa, helecho y nido en dos claros (11/12).
+- **Fraga de Cailiag** (21/12, storyboard de Pablo): nombre de los tres bosques de la ruta. Los tres van con la cámara A. Al Bosque 03 se entra también desde el Bosque 02, por la valla de la mano roja, tras el ritual del Biosbardo. El portón a Monte Sumicio lo abren Tipi y Collo (el falso peaje), no la nota del nido.
 - **Monte Sumicio** (19/12): se llega por la subida desde el Bosque 02 y se vuelve bajándola (ya no hay «[E] Volver a la Fraga»). **El cofre legendario de Marimanta da una mejora de tinta** en lugar del agua (20/12); ya está en el código (20/12): da un tintero, +20 de tinta máxima.
 - **Bosque 03, el del Guardabosques** (18-19/12): la cabaña va dentro, al norte. Se entra por una senda secundaria desde Monte Sumicio. Los puzles dan papeles con la historia de Leonardo, el guardabosques. El nivel acaba **dentro de la cabaña**, que te manda a la Cueva del Canouro. Enemigos: jabalíes de madera y limos de agua y de tierra, sin goblins asesinos. **Puzles sin flecha y sin agua.** A la cueva se baja por una **trampilla dentro de la cabaña**: es la boca del túnel que Leonardo cavaba hasta la madriguera del Canouro, y eso lo revela la última hoja de su historia. Reunir esa historia es el objetivo del nivel. En la cabaña se gana el **Brazal del Resguardo**, antes de la pelea con el Canouro (20/12). La **torre de vigilancia** del puesto se sube y arriba hay una hoja (19/12).
 - **Cueva del Canouro**: ya no es el final de la demo (20/12); tras ella vienen las ruinas. El canouro es enemigo exclusivo de esa cueva (18/12).
@@ -54,21 +56,27 @@
 ## 4. Puzles
 
 - Todo puzle nuevo se valida antes en el laboratorio de conceptos (8/12). Solo se monta lo aceptado.
+- **Criterio de aceptación** (21/12): varias soluciones, diseñar el hechizo para alcanzarlas y soluciones creativas. **Fuera** lo que no sea lógico a simple vista, los objetos que no se comporten como en el mundo, los objetos mágicos que no se intuyan y el abuso del mismo glifo. Las soluciones tienen que poder hacerse **con los glifos y huecos que hay en ese punto de la ruta** (22/12).
+- **Fuera de la ruta** (criba del 21/12): `rele_braseros`, `cristal_receptor`, `rocas_dos_placas`, `puente_aliviadero`, `peso_y_brasero` y `dragon_brasero`. No volver a ponerlos.
 - Principios R1–R5 adoptados (16/12; `docs/PRINCIPIOS_PUZLES_2026-12-16.md`).
 - **Fuego**: alrededor del 50 % se resuelve con flecha de fuego y el resto pide otra cosa (11/12).
 - **Conexiones** (16/12): el surco solo para el agua; el fuego va sin línea; la cuerda solo en puzles de peso; el resto, solo cerrojo. Interruptor de agua = embudo + flotador (7/12).
 - **Placas que abren rejas** (11/12): en todos los niveles, con un mecanismo que se entienda a simple vista.
 - **Trampa dragón** (20/12): su chorro mantiene su propio alcance (`alcance=`, 3-6), aunque el haz de la jugadora mida 4. La ventana del botón de la sala T5 es de 11,5 s (proporcional al andar de 1,12 u/s).
-- **Reactivos** (17/12): manda la tabla general de materiales, aunque cambie puzles ya aceptados. Se revisan jugando, no con fotos (12/12).
+- **Reactivos** (17/12): manda la tabla general de materiales, aunque cambie puzles ya aceptados. Se revisan jugando, no con fotos (12/12). Montado el 22/12 en seto, tronco y barril.
+- **Química del entorno** (22/12, montada y sin jugar por Pablo; `docs/QUIMICA_ENTORNO_2026-12-21.md`): las llamas prenden el gas y el gas prende lo que cubre; la explosión del barril prende lo inflamable, pero no enciende braseros; cualquier muro agrietado se parte con fuego y después agua. El incendio (hierba y arbustos) asa setas y prende ramas, resina, cajas y colmenas de al lado. Sin atajos nuevos en la ruta (comprobación automática). Una pieza nueva entra con el grupo `quimica3d` y `recibir_fuego`.
 - **Receptor de pulso** (17/12): lee el estado «vibra» venga de donde venga.
 
 ## 5. Combate y enemigos
 
 - **Defensa = guardia** (8/12), con el objeto **Brazal del Resguardo** (9/12), que se gana en la cabaña del guardabosques (20/12). Pose de guardia con el brazo izquierdo adelante (10/12).
+- **Gemas del Brazal** (21/12): cada elemento necesita su gema, que es el contenedor de la esencia; se incrustan hasta 4. Primero fuego, agua y tierra. El total de gemas (8 a 12) está sin decidir. El interior animado, sutil y con el brillo de las gemas de siempre.
 - **Los enemigos salen al encuentro** y se ven antes de pelear, salvo emboscadas y jefes (11/12).
 - **Arqueros**: solo disparan si están en pantalla (17/12).
 - **Sima**: caer quita un daño pequeño y te devuelve al borde. Un foso −1 con fondo no hace daño (17/12).
 - **Alturas**: a +1 se sube con rampa o con hechizo, no saltando (11/12).
+- **Choques** (21/12, montado y sin jugar): lo que sale despedido empuja lo que toca. Un enemigo lanzado golpea a otro (hasta 8 de daño a cada uno) y mueve la roca pequeña; la mediana, solo con un empujón muy fuerte. La explosión aparta las rocas una casilla. Lo lanzado con G choca con muros y puertas cerradas y cae delante. La roca empujada andando al agua se hunde y vuelve a su casilla. El bloque de piedra solo se mueve con las manos o con tierra, como antes. La flecha de tierra que empuja rocas espera: la tierra llega tras Gondemunde.
+- **Física en el juego** (22/12, Pablo: «Prepara el sistema de fisicas para ser usado en el juego, no solo en laboratorios»; montado y sin jugar): el barril golpeado (F, un enemigo lanzado o el jabalí) rueda hasta 8 casillas; encendido, explota al chocar; si se pierde o se abandona, vuelve a su sitio. El jabalí aparta enemigos al embestir y la explosión le daña la barda. Barriles, enemigos y jabalí pesan en placas, platos y cestas; la jugadora no. Barriles en seis sitios de combate de la ruta. Los puzles nuevos pasan antes por el laboratorio (`docs/conceptos/fisica_ruta`).
 - **Golpe F**: hoy no tiene uso; hay que buscarle uno o una alternativa (11/12).
 - **Gólem**: su combate está por definir (el clip de ataque se descarta).
 - **Avisos de ataque**: estilo «tinta», lo parable en naranja (11/12).
@@ -78,14 +86,18 @@
 - El juego se queda en **Godot** (1/11).
 - **Colisiones sin rejilla** (17/12): cada cosa choca con su modelo; la franja anti-colarse solo en lo que cierra un paso de puzle.
 - **Borde de la masa del bosque** (20/12): se marca con un seto continuo de poco detalle y una orla de matas y helechos, con el frente en la línea donde para la jugadora. Nada de rocas grises claras para cerrar. Está en prueba, falta jugarlo.
+- **Dirección del bosque** (21-22/12): copas, sombras y suelo según el concepto de la Fraga, en todos los bosques y en la cabaña. **Las ruinas se quedan como estaban.** Se sigue iterando: estética de cuento que contraste con las partes oscuras de la historia.
 - **Árboles por distancia, modo Rápido** de serie en los bosques (17/12).
 - Assets **sin deformar** (2/12) y **sin decimar** (5/12).
 - Libro verde (el más reciente) por defecto en todo (10/12).
 - Licencias de créditos: todas adquiridas con normalidad (11/12). Hay que citar a Leonardo Calvo (CC BY 4.0).
+- **Volumen de los sonidos** (22/12): en partida mandan los dB del catálogo (`nucleo/sfx.gd`, `nucleo/sfx_3d.gd`), con el mismo refuerzo de cerca para todos (`nucleo/voz_3d.gd`). Un reproductor 3D nuevo se crea con `Sfx.Voz3D`, no con `AudioStreamPlayer3D`.
+- **Sala despejada** (22/12): suena una sola vez y siempre se oye. El sonido nuevo de resolución, al estilo Zelda, está por elegir; mientras, las cuerdas suaves del 6/12.
 
 ## 7. Interfaz
 
 - **Dos pantallas** (20/12): el **libro verde** es solo lo que tiene sentido como anotación: Glifos, Misiones, Mapa, Bestiario y Diario, con sus cintas. **Lo que llevas** (Bolsa y Equipo: atuendos y Brazal del Resguardo) sale del libro a una pantalla propia con dos pestañas, Bolsa | Equipo, en el estilo oscuro del concepto de Equipo de Pablo. La I la abre.
+- **Mapa** (22/12): dibujo natural, a tinta y acuarela sobre la hoja del libro, no cuadros. Lo enseña Marimanta con su encargo y desde entonces vale para todos los niveles; antes no se apunta nada (salvo en las ruinas de interior, que van libres desde el 3/12).
 - La página de Equipo es la versión de Pablo (la oscura a pantalla completa), no la metida en el libro (20/12).
 
 ---
@@ -94,6 +106,7 @@
 
 | Antes | Ahora | Desde |
 |---|---|---|
+| Un trazo torcido acorta la duración del hechizo (`QUALITY_MIN` 0,6) | La calidad del trazo no resta nada | 21/12 |
 | Brazal del Resguardo en el cofre de la sala del rostro de la cueva, con la prueba de la guardia dentro | Brazal en la cabaña del guardabosques, antes del Canouro | 20/12 |
 | El Muro se gana en el primer tercio del Bosque 01 (piedra del muro) | El Muro se gana en la Cueva de Terra Fina, antes del Xigantón | 20/12 |
 | La demo acaba al vencer al Canouro; ruinas fuera de la ruta | La demo sigue por Ruinas 01 (Gondemunde) y Ruinas 02 y acaba en el tránsito al pantano | 20/12 |

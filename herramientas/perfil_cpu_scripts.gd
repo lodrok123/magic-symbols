@@ -231,7 +231,7 @@ func _desglose() -> void:
 		elif ruta == "res://presentacion/prueba_test2.gd":
 			print("@@DESGLOSE prueba_test2")
 			_t("  _process entero", func(): nodo.call("_process", dt))
-			for m in ["_cartografiar_ruinas", "_actualizar_pozos", "_vigilar_alturas", "_avanzar_estado"]:
+			for m in ["_cartografiar_nivel", "_actualizar_pozos", "_vigilar_alturas", "_avanzar_estado"]:
 				if nodo.has_method(m):
 					_t("  " + m, func(): nodo.call(m, dt))
 			for m in ["_colocar_camara", "_actualizar_diorama", "_subir_estado_juego", "_actualizar_hud", "_objetivo_foco"]:

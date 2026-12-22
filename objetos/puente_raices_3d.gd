@@ -467,11 +467,8 @@ func _poner_hojas(animar: bool) -> void:
 		if animar and _fx != null and is_instance_valid(_fx):
 			efectos.append(_fx.esporas(Vector3(c.x, _y_tope + 0.2, c.z)))
 	if not efectos.is_empty() and is_inside_tree():
-		var vfx: Vfx3D = _fx
-		get_tree().create_timer(1.2).timeout.connect(func() -> void:        # las esporas se quedan emitiendo: las suelta quien las pide
-			for ef in efectos:
-				if is_instance_valid(vfx) and is_instance_valid(ef):
-					vfx.apagar(ef as Node3D))
+		for ef: Node3D in efectos:
+			ef.create_tween().tween_callback(_fx.apagar.bind(ef)).set_delay(1.2)        # las esporas se quedan emitiendo: las suelta quien las pide
 
 
 # ------------------------------------------------------------------ estilo zarcillos ------------------------------------------------------------------
@@ -804,7 +801,4 @@ func _cerrar_anclaje(animar: bool) -> void:
 		n += 1
 	if animar and _fx != null and is_instance_valid(_fx) and is_inside_tree():
 		var ef: Node3D = _fx.destellos(to_global(_ancla.position) + Vector3(0.0, 0.7, 0.0), _color)
-		var vfx: Vfx3D = _fx
-		get_tree().create_timer(1.0).timeout.connect(func() -> void:
-			if is_instance_valid(vfx) and is_instance_valid(ef):
-				vfx.apagar(ef))
+		ef.create_tween().tween_callback(_fx.apagar.bind(ef)).set_delay(1.0)

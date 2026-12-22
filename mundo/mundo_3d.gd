@@ -37,6 +37,7 @@ const LOGROS: PackedStringArray = ["paso_puzle", "puzle_resuelto", "sala_limpia"
 ## Se avisa UNA vez por cambio real de estado, nunca por fotograma. «bloqueado» lo añadió el Pipeline para el escudo; lo emite `Escudo3D` (A5) cuando para un disparo de frente.
 ## C1 (2/11, lote 3): UN SOLO NOMBRE por reacción. Los nombres son estas constantes (`Mundo3D.R_*`); `Combate3D`, `Reactivo3D`, `Escudo3D`, `EstadoZona3D`… las usan en vez de escribir el texto a mano
 ## (prueba_catalogo_reacciones). El texto de cada una es el de siempre: la tabla del Pipeline (`ReaccionesVfx3D`) sigue buscando por el mismo nombre.
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
 const R_PRENDIDO: String = "prendido"
 const R_APAGADO_AGUA: String = "apagado_agua"
 const R_APAGADO_VIENTO: String = "apagado_viento"    ## hoy nadie lo emite: el viento lleva la llama, no la apaga (medido en prueba_catalogo_reacciones)
@@ -97,6 +98,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	estados.avanzar(delta)
 	avanzar_iluminadas(delta)
+	QUIMICA.avanzar(delta, get_tree())       # 21/12: el gas prende con las llamas del mapa y pasa el fuego
 	# R8 (15/12): la pista de viento. El decorado (hierba, copas) apunta hacia donde empuja el vendaval de la casilla de la jugadora. Solo presentación.
 	if EstadoZona3D.actual != null:
 		if _jug_microclima == null or not is_instance_valid(_jug_microclima):

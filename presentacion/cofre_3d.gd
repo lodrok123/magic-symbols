@@ -390,10 +390,10 @@ func _girar_tapa() -> void:
 	var borde: Vector3 = caja.position + Vector3(caja.size.x * 0.5, caja.size.y * 0.92, caja.size.z * 0.5)
 	_motas_color(self, borde, 44, 0.95, 0.085, 2.4, false, false, minf(caja.size.x, caja.size.z) * 0.3, Vector3.UP, 32.0)
 	var continuo: GPUParticles3D = _motas_color(self, borde, 36, 0.7, 0.07, 1.6, false, true, minf(caja.size.x, caja.size.z) * 0.32, Vector3.UP, 28.0)
-	get_tree().create_timer(dura * 0.9, false).timeout.connect(func() -> void:
-		if is_instance_valid(continuo):
-			continuo.emitting = false
-			get_tree().create_timer(1.0, false).timeout.connect(continuo.queue_free))
+	if continuo != null:                     # el retraso es de las propias motas: si se van antes con el cofre, no salta
+		var tc: Tween = continuo.create_tween()
+		tc.tween_property(continuo, "emitting", false, 0.0).set_delay(dura * 0.9)
+		tc.tween_callback(continuo.queue_free).set_delay(1.0)
 	_cubierta_color(self, caja.position + Vector3(caja.size.x * 0.5, caja.size.y * 0.9, caja.size.z * 0.5),
 			caja.size.x * 1.15, caja.size.z * 1.15, dura + MARGEN_VFX)
 	if _luz != null:
