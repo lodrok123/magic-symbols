@@ -498,6 +498,11 @@ func _empezar_surgir() -> void:
 	PlayLog.event("mouro_surge", {"celda": [c.x, c.y]})
 
 
+## 22/12: agarrando o recién vuelto no se duerme aunque esté lejos y fuera de cámara (se quedaba congelado a medias; ver Combate3D._dormido_lejos).
+func _sigue_tranquilo() -> bool:
+	return super() and not _atacando and t_despertar <= 0.0
+
+
 func _ia(delta: float) -> void:
 	if _empuje.length() > 0.1:
 		_mover_paso(_empuje * delta, true)

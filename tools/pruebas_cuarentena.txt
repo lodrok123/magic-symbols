@@ -2,125 +2,102 @@
 # Formato:  nombre ; tarjeta del tablero ; motivo
 # Origen: bateria completa del 12-13/12/2026 (docs/pruebas/bateria_2026-12-12.csv). 'MS-?' = sin tarjeta propia todavia:
 # van en la tarjeta 'Rojas de la bateria del 12/12 sin tarjeta propia'. Al arreglar una, borrala de aqui.
-prueba_ajustes_sfx ; MS-? ; mal, 1 fallos
-prueba_albedos ; MS-43 ; mal, 2 fallos
-prueba_apuntado ; MS-? ; mal, 1 fallos
-prueba_arte_entorno ; MS-? ; mal (error de codigo), 1 fallos, 1 errores de codigo
-prueba_asistencia ; MS-? ; mal, 3 fallos
-prueba_ataques_avisados ; MS-424 ; mal, 1 fallos
-prueba_barrido_hechizos ; MS-43 ; mal, 2 fallos
-prueba_bd ; MS-? ; mal, 4 fallos
-prueba_bloque_b_enemigo ; MS-? ; mal, 3 fallos
-prueba_bolsa ; MS-303 ; mal, 1 fallos
-prueba_bosque_02_recorrido ; MS-43 ; mal, 20 fallos
-prueba_bugs_logicos ; MS-? ; mal, 2 fallos
-prueba_camara_cuevas ; MS-? ; mal, 6 fallos
-prueba_capacidad_libro ; MS-? ; mal (+error de codigo), 2 fallos, 2 errores de codigo
-prueba_carga_impacto_toy ; MS-? ; mal, 1 fallos
-prueba_catalogo_hechizos ; MS-? ; mal, 1 fallos
-prueba_chaman_combate ; MS-199 ; mal, 12 fallos
-prueba_colision_contorno ; MS-? ; mal, 2 fallos
-prueba_colisiones_mapa ; MS-? ; mal, 21 fallos
-prueba_colisiones_proporcion ; MS-? ; mal, 4 fallos
-prueba_combates_rehechos ; MS-? ; mal, 1 fallos
-prueba_conjuro_ual ; MS-? ; sin resultado
-prueba_construccion_unica ; MS-? ; mal, 1 fallos
-prueba_corrales_sumicio ; MS-? ; sin resultado
-prueba_cueva_gen ; MS-466 ; mal, 2 fallos
-prueba_cueva_recorrido ; MS-538 ; mal, 2 fallos
-prueba_empujado_goblin ; MS-? ; mal, 2 fallos
-prueba_escalinata_sumicio ; MS-? ; sin resultado
-prueba_escritura_hud ; MS-303 ; mal, 1 fallos
-prueba_escudo_barrera ; MS-? ; mal, 1 fallos
-prueba_estela_mundo ; MS-? ; sin resultado
-prueba_fases_fuego ; MS-? ; mal, 3 fallos
+prueba_ajustes_sfx ; MS-? ; mal, 1 fallos (22/12)
+prueba_albedos ; MS-43 ; mal, 2 fallos (22/12)
+prueba_apuntado ; MS-? ; mal, 1 fallos (22/12)
+prueba_arte_entorno ; MS-? ; mal, 0 fallos, 1 errores de codigo (22/12)
+prueba_asistencia ; MS-? ; mal, 3 fallos (22/12)
+prueba_ataques_avisados ; MS-424 ; mal, 1 fallos (22/12)
+prueba_barrido_hechizos ; MS-43 ; mal, 2 fallos (22/12: no acaba en 6 min)
+prueba_bloque_b_enemigo ; MS-? ; mal, 6 fallos (22/12)
+prueba_bolsa ; MS-303 ; mal, 1 fallos (22/12)
+prueba_bosque_02_recorrido ; MS-43 ; mal, 20 fallos (22/12)
+prueba_bugs_logicos ; MS-? ; mal, 2 fallos (22/12)
+prueba_capacidad_libro ; MS-? ; mal, 2 fallos, 2 errores de codigo (22/12)
+prueba_carga_impacto_toy ; MS-? ; mal, 4 fallos (22/12)
+prueba_catalogo_hechizos ; MS-? ; mal, 1 fallos (22/12)
+prueba_colision_contorno ; MS-? ; mal, 2 fallos (22/12)
+prueba_colisiones_mapa ; MS-? ; mal, 21 fallos (22/12: no acaba en 6 min)
+prueba_colisiones_proporcion ; MS-? ; mal, 4 fallos (22/12)
+prueba_combates_rehechos ; MS-? ; mal, 1 fallos (22/12)
+prueba_conjuro_ual ; MS-? ; mal, 0 fallos, 1 errores de codigo (22/12)
+prueba_construccion_unica ; MS-? ; mal, 1 fallos (22/12)
+prueba_cueva_gen ; MS-466 ; mal, 5 fallos (22/12)
+prueba_cueva_recorrido ; MS-538 ; mal, 4 fallos (22/12)
+prueba_empujado_goblin ; MS-? ; mal, 2 fallos (22/12)
+prueba_escritura_hud ; MS-303 ; mal, 1 fallos (22/12)
+prueba_fases_fuego ; MS-? ; mal, 3 fallos (22/12)
+prueba_fantasmas_hechizos ; MS-? ; choques con aire (22/12): flecha 4 % cueva, 10 % Bosque 01, 5 % Bosque 02; haz 10 %, 28 %, 11 %
 prueba_flecha_agua_revision ; MS-43 ; sin resultado
-prueba_galeria_ual ; MS-? ; sin resultado
-prueba_generador_asesino ; MS-? ; mal, 2 fallos
-prueba_generador_densidad ; MS-409 ; mal, 2 fallos
-prueba_generador_fuentes ; MS-? ; mal (error de codigo), 1 fallos, 7 errores de codigo
-prueba_generador_lotes ; MS-289 ; mal, 66 fallos
+prueba_generador_asesino ; MS-? ; mal, 4 fallos (22/12)
+prueba_generador_densidad ; MS-409 ; mal, 1 fallos (22/12)
+prueba_generador_fuentes ; MS-? ; mal, 2 fallos (22/12)
+prueba_generador_lotes ; MS-289 ; mal, 107 fallos, 2 errores de codigo (22/12)
 prueba_generador_mapas ; MS-238 ; mal, 326 fallos
-prueba_generador_objetos ; MS-? ; mal (error de codigo), 1 fallos, 38 errores de codigo
+prueba_generador_objetos ; MS-? ; mal, 2 fallos (22/12)
 prueba_generador_regresion ; MS-302 ; mal, 22 fallos
-prueba_generados_al_dia ; MS-291 ; mal, 1 fallos
-prueba_gestos_raido_permanencia ; MS-? ; mal, 1 fallos
-prueba_glifos_dibujables ; MS-534 ; mal, 8 fallos
-prueba_golpe ; MS-43 ; mal, 1 fallos
-prueba_gremio_sumicio ; MS-? ; sin resultado
-prueba_haz_gas_viento_rayo ; MS-? ; mal (sale con -1073741819), 1 fallos
-prueba_haz_tamano ; MS-? ; mal (sale con -1073741819), 1 fallos
+prueba_generados_al_dia ; MS-291 ; mal, 23 fallos (22/12)
+prueba_gestos_raido_permanencia ; MS-? ; mal, 1 fallos (22/12)
+prueba_glifos_dibujables ; MS-534 ; mal, 9 fallos (22/12)
+prueba_golpe ; MS-43 ; mal, 1 fallos (22/12)
+prueba_haz_tamano ; MS-? ; sale con -1073741819, 0 fallos (22/12)
 prueba_hechizo_golden ; MS-43 ; mal, 126506 fallos
-prueba_hierba_matas ; MS-386 ; mal, 1 fallos
-prueba_ia_fuego_obstaculos ; MS-430 ; mal, 1 fallos
-prueba_impactos_effekseer ; MS-? ; sin resultado
-prueba_input_map ; MS-387 ; mal, 1 fallos
-prueba_interfaz_u1_u4 ; MS-43 ; mal, 4 fallos
-prueba_interfaz_u5_u8 ; MS-? ; mal, 11 fallos
-prueba_inventario_venta_almacen ; MS-? ; mal (error de codigo), 1 fallos, 6 errores de codigo
-prueba_joints ; MS-? ; mal, 1 fallos
-prueba_jugadora_intermedia ; MS-285 ; mal (error de codigo), 1 fallos, 6 errores de codigo
-prueba_lab_fuego_modelos ; MS-? ; mal (sin final), 1 fallos, 1 errores de codigo
-prueba_lab_humanoide ; MS-? ; mal, 8 fallos
-prueba_lab_jugadora ; MS-? ; mal (+error de codigo), 4 fallos, 8 errores de codigo
-prueba_libro_avanzado ; MS-? ; mal, 21 fallos
-prueba_libro_rojo ; MS-429 ; mal, 2 fallos
-prueba_magma_haz_juego ; MS-? ; mal, 3 fallos
-prueba_materia_reactivos_3 ; MS-? ; mal (error de codigo), 1 fallos, 1 errores de codigo
-prueba_mochila_sensacion ; MS-303 ; mal, 3 fallos
-prueba_muro_agua_delante ; MS-43 ; mal, 1 fallos
-prueba_muros_alineacion ; MS-? ; mal, 1 fallos
-prueba_niveles_bosque ; MS-251 ; mal, 16 fallos
-prueba_niveles_cueva_ruinas ; MS-251 ; mal, 6 fallos
-prueba_oclusion_sfx ; MS-? ; mal, 1 fallos
-prueba_partida ; MS-? ; mal, 1 fallos
-prueba_pasar_pagina ; MS-? ; mal, 2 fallos
-prueba_presion_goblin ; MS-? ; mal, 3 fallos
-prueba_prevision_hechizo ; MS-43 ; mal, 3 fallos
-prueba_proto_bosques ; MS-251 ; mal, 8 fallos
-prueba_prototipo_30_ruinas ; MS-? ; mal, 6 fallos
-prueba_prototipo_anidado ; MS-? ; mal, 2 fallos
-prueba_puzles_concepto ; MS-? ; mal, 6 fallos
-prueba_reaccion_seta ; MS-? ; mal, 3 fallos
-prueba_reacciones_entorno_enemigo ; MS-? ; mal, 3 fallos
-prueba_receta_v2 ; MS-? ; mal, 1 fallos
-prueba_relieve_v5 ; MS-? ; sin resultado
-prueba_ritmo_goblin ; MS-? ; mal, 8 fallos
-prueba_rocas_empujables ; MS-? ; mal, 5 fallos
-prueba_ropa_capa ; MS-? ; mal, 5 fallos
-prueba_ruinas_assets_demo ; MS-? ; mal, 1 fallos
-prueba_ruinas_glifos ; MS-? ; mal, 2 fallos
-prueba_sfx_aprobados ; MS-? ; mal, 2 fallos
-prueba_sintesis ; MS-? ; mal, 7 fallos
-prueba_soluciones_ruinas ; MS-? ; mal (sin final), 5 fallos
-prueba_sonidos_grabados_2 ; MS-? ; mal, 1 fallos
-prueba_tabla_decorado ; MS-? ; mal, 1 fallos
-prueba_tamano_proyectil ; MS-? ; mal, 1 fallos
-prueba_textos_objetos ; MS-? ; mal, 4 fallos
-prueba_torre_plantas ; MS-66 ; sin resultado, 1 errores de codigo
-prueba_trampas_pared ; MS-? ; mal, 3 fallos
-prueba_variantes_vegetacion ; MS-? ; sin resultado
-prueba_vasos_comunicantes ; MS-283 ; mal (error de codigo), 1 fallos, 4 errores de codigo
-escenario_bosque_01_v01 ; MS-385 ; mal, 3 fallos
-escenario_catalogo_nuevos ; MS-? ; mal, 1 fallos
-escenario_coca_lago ; MS-? ; mal, 1 fallos
-escenario_coca_sin_agua ; MS-43 ; mal, 1 fallos
-escenario_cueva_completa ; MS-? ; mal (+error de codigo), 6 fallos, 1 errores de codigo
-escenario_cueva_pulso ; MS-385 ; mal, 2 fallos
-escenario_cueva_resonante ; MS-385 ; mal, 3 fallos
-escenario_enlace_puzle_cofre ; MS-? ; mal (error de codigo), 1 fallos, 1 errores de codigo
-escenario_gruta_batida ; MS-385 ; mal, 4 fallos
-escenario_lab_geometrias ; MS-? ; mal, 1 fallos
-escenario_lab_hechizos ; MS-? ; mal, 5 fallos
-escenario_lab_recetas ; MS-? ; mal, 5 fallos
-escenario_libro ; MS-? ; mal, 3 fallos
-escenario_muerte ; MS-? ; mal, 1 fallos
-escenario_orilla_natural ; MS-? ; mal, 1 fallos
-escenario_playtest_eow ; MS-? ; mal (sin final), 3 fallos
-escenario_puzles_fuego_nuevos_muro ; MS-? ; mal, 1 fallos
-escenario_puzles_fuego_tanda2 ; MS-? ; mal, 2 fallos
-escenario_revision_zona_blender ; MS-? ; mal (error de codigo), 1 fallos, 38 errores de codigo
+prueba_ia_fuego_obstaculos ; MS-430 ; mal, 1 fallos (22/12)
+prueba_input_map ; MS-387 ; mal, 2 fallos (22/12)
+prueba_interfaz_u1_u4 ; MS-43 ; mal, 4 fallos (22/12)
+prueba_interfaz_u5_u8 ; MS-? ; mal, 12 fallos (22/12)
+prueba_inventario_venta_almacen ; MS-? ; mal, 0 fallos, 12 errores de codigo (22/12)
+prueba_joints ; MS-? ; mal, 1 fallos (22/12)
+prueba_jugadora_intermedia ; MS-285 ; mal, 2 fallos, 1 errores de codigo (22/12)
+prueba_lab_fuego_modelos ; MS-? ; mal (sin final), 1 fallos, 1 errores de codigo (22/12: no acaba en 6 min)
+prueba_lab_humanoide ; MS-? ; mal, 6 fallos (22/12)
+prueba_lab_jugadora ; MS-? ; mal, 4 fallos, 1 errores de codigo (22/12)
+prueba_libro_avanzado ; MS-? ; mal, 21 fallos (22/12)
+prueba_libro_rojo ; MS-429 ; mal, 2 fallos (22/12)
+prueba_magma_haz_juego ; MS-? ; mal, 3 fallos (22/12)
+prueba_mochila_sensacion ; MS-303 ; mal, 10 fallos (22/12)
+prueba_muro_agua_delante ; MS-43 ; mal, 1 fallos (22/12)
+prueba_niveles_bosque ; MS-251 ; mal, 16 fallos (22/12: no acaba en 6 min)
+prueba_niveles_cueva_ruinas ; MS-251 ; mal, 6 fallos (22/12: no acaba en 6 min)
+prueba_oclusion_sfx ; MS-? ; mal, 1 fallos (22/12)
+prueba_pasar_pagina ; MS-? ; mal, 2 fallos (22/12)
+prueba_presion_goblin ; MS-? ; mal, 3 fallos (22/12)
+prueba_prevision_hechizo ; MS-43 ; mal, 8 fallos (22/12)
+prueba_proto_bosques ; MS-251 ; mal, 8 fallos (22/12: no acaba en 6 min)
+prueba_prototipo_30_ruinas ; MS-? ; mal, 6 fallos (22/12)
+prueba_prototipo_anidado ; MS-? ; mal, 2 fallos (22/12)
+prueba_puzles_concepto ; MS-? ; mal, 7 fallos, 1 errores de codigo (22/12)
+prueba_receta_v2 ; MS-? ; mal, 18 fallos (22/12)
+prueba_relieve_v5 ; MS-? ; sin resultado (22/12: no acaba en 6 min)
+prueba_ropa_capa ; MS-? ; mal, 5 fallos, 1 errores de codigo (22/12)
+prueba_ruinas_assets_demo ; MS-? ; mal, 1 fallos (22/12)
+prueba_ruinas_glifos ; MS-? ; mal, 2 fallos (22/12)
+prueba_sfx_aprobados ; MS-? ; mal, 2 fallos (22/12: no acaba en 6 min)
+prueba_soluciones_ruinas ; MS-? ; mal (sin final), 5 fallos (22/12: no acaba en 6 min)
+prueba_sonidos_grabados_2 ; MS-? ; mal, 1 fallos (22/12)
+prueba_tabla_decorado ; MS-? ; mal, 1 fallos (22/12)
+prueba_textos_objetos ; MS-? ; mal, 6 fallos (22/12)
+prueba_trampas_pared ; MS-? ; mal, 3 fallos (22/12)
+prueba_vasos_comunicantes ; MS-283 ; mal, 0 fallos, 1 errores de codigo (22/12)
+escenario_bosque_01_v01 ; MS-385 ; mal, 8 fallos (22/12)
+escenario_catalogo_nuevos ; MS-? ; mal, 1 fallos (22/12)
+escenario_coca_lago ; MS-? ; mal, 2 fallos (22/12)
+escenario_coca_sin_agua ; MS-43 ; mal, 1 fallos (22/12)
+escenario_cueva_completa ; MS-? ; mal, 7 fallos, 1 errores de codigo (22/12)
+escenario_cueva_pulso ; MS-385 ; mal, 2 fallos (22/12)
+escenario_cueva_resonante ; MS-385 ; mal, 3 fallos (22/12)
+escenario_gruta_batida ; MS-385 ; mal, 3 fallos (22/12)
+escenario_lab_geometrias ; MS-? ; mal, 1 fallos (22/12)
+escenario_lab_hechizos ; MS-? ; mal, 5 fallos (22/12: no acaba en 6 min)
+escenario_lab_recetas ; MS-? ; mal, 5 fallos (22/12: no acaba en 6 min)
+escenario_libro ; MS-? ; mal, 4 fallos (22/12)
+escenario_muerte ; MS-? ; mal, 1 fallos (22/12)
+escenario_orilla_natural ; MS-? ; mal, 1 fallos (22/12: no acaba en 6 min)
+escenario_playtest_eow ; MS-? ; mal (sin final), 3 fallos (22/12: no acaba en 6 min)
+escenario_puzles_fuego_nuevos_muro ; MS-? ; mal, 1 fallos (22/12)
+escenario_puzles_fuego_tanda2 ; MS-? ; mal, 1 fallos (22/12)
+escenario_revision_zona_blender ; MS-? ; mal, 0 fallos, 1 errores de codigo (22/12)
 escenario_sala_golem ; MS-487 ; mal, 1 fallos
-escenario_sala_limo ; MS-? ; mal, 4 fallos
-escenario_sintesis ; MS-? ; mal, 2 fallos
-escenario_verraco ; MS-? ; mal, 1 fallos
+escenario_sala_limo ; MS-? ; mal, 4 fallos (22/12)
+escenario_sintesis ; MS-? ; mal, 2 fallos (22/12)
+escenario_verraco ; MS-? ; mal, 1 fallos (22/12)

@@ -54,6 +54,7 @@ func _hasta(cond: Callable, tope: float) -> bool:
 
 
 func _escenario() -> void:
+	Engine.set_meta("revision_solo", "q_")
 	Flags.nuevo()
 	Estado.nuevo()
 	const REV = preload("res://escenas/revision_reactivos.gd")

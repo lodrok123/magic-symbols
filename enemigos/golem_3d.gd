@@ -610,6 +610,11 @@ func _physics_process(delta: float) -> void:
 		pj.position -= Vector3(sin(pj.rotation.y), 0.0, cos(pj.rotation.y)) * _hips_adv
 
 
+## 22/12: resbalando, tumbado o a medio golpe no se duerme aunque esté lejos y fuera de cámara (se quedaba congelado a medias; ver Combate3D._dormido_lejos).
+func _sigue_tranquilo() -> bool:
+	return super() and g_estado == "armado"
+
+
 func _ia(delta: float) -> void:
 	_t_estado += delta
 	_t_texto = maxf(0.0, _t_texto - delta)

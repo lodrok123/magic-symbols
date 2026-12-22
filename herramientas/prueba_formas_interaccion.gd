@@ -142,6 +142,10 @@ func _cuanto(pieza: String, forma: String, elemento: String = "fuego") -> float:
 		await process_frame
 	var t: float = reloj.t - t0
 	await _quitar(n)
+	# Que se apague este fuego antes de la pieza siguiente: el haz sostenido (nadie lo suelta aquí) seguía vivo y la prendía antes de que le llegara su toque.
+	var fin: float = reloj.t + 12.0
+	while reloj.t < fin and lanzador.get_children().any(func(h: Node) -> bool: return h is HechizoVivo and not h.is_queued_for_deletion()):
+		await avanzar_s(0.2)
 	return t
 
 

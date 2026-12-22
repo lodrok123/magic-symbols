@@ -91,7 +91,10 @@ func _leer() -> void:
 	if a is Dictionary:
 		analisis = (a as Dictionary).get("puzles", {})
 	# 21/12: `-- solo=q_` enseña solo los sellos que empiezan así (una entrega nueva), sin tener que buscarlos entre los demás.
-	for a_solo in OS.get_cmdline_user_args():
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.is_empty() and Engine.has_meta("revision_solo"):          # lo pone la prueba cuando se lanza sin argumentos
+		args = PackedStringArray(["solo=" + String(Engine.get_meta("revision_solo"))])
+	for a_solo in args:
 		if a_solo.begins_with("solo="):
 			fichas = []
 			analisis = {}
