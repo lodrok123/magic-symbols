@@ -18306,3 +18306,9 @@ Pablo (chat, 22/12): «Integra para que el mapa sea natural. Crealo de base para
 - **De base:** antes solo se apuntaba en BosqueProto02 y en las ruinas de interior. Desde que Marimanta lo enseña, se dibuja cualquier nivel con mapa de letras (`_cartografiar_nivel` en la maqueta). Antes de ella no se apunta nada, y lo andado hasta entonces no se rellena. En Monte Sumicio se ve el mapa de la Fraga.
 - La meta del 45 % y el encargo no cambian. El texto de Marimanta decía «tecla I y Q/E»; ahora dice «tecla M».
 - **Pruebas:** prueba_mapa_natural (nueva), prueba_encargo_marimanta y prueba_interfaz_libro / _a / _bolsa, 0 fallos. Fotos: `herramientas/captura_mapa_libro.gd`. Sin jugar por Pablo.
+
+## 22/12/2026 · La gema de fuego vuelve al cofre del muro (Bosque 01)
+
+- **Fallo:** al dejar ese cofre sin glifo ni engarce (c41b104c2, 20/12) se quitó también `gema_resina`. `Estado.COFRES_GEMAS`, la pista del inventario y fuentes.tsv seguían diciendo que la daba, y al recargar la partida aparecía sola en la mochila.
+- **Arreglo:** `da=oro:40+pocion:1+gema_resina:1`. El cofre sigue siendo común. Probado abriéndolo en el nivel.
+- **Pasillo de las raíces (29,76):** se pasa por la izquierda (hueco de ~0,9 u), pero yendo recto por el centro la jugadora se engancha con la colisión de la pieza de la derecha. Sin arreglar: tarjeta en el tablero.

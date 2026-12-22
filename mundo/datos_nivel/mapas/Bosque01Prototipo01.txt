@@ -168,7 +168,7 @@
 ; pieza cats5_fita_c decorado 15 62 modelo=roca_est_musgo_2 giro=80 escala=1.3
 ; pieza cats5_fita_d decorado 21 62 modelo=roca_est_musgo_0 giro=-80 escala=1.3
 ; pieza cats5_petroglifo decorado 18 61 modelo=calca_petroglifo_suelo escala=2.4
-; pieza cats5_cofre cofre 18 61 abierto=bosque01prototipo01.cats5.cofre da=oro:40+pocion:1
+; pieza cats5_cofre cofre 18 61 abierto=bosque01prototipo01.cats5.cofre da=oro:40+pocion:1+gema_resina:1
 ; pieza cats5_helecho_a decorado 17 59 modelo=lost_fern_a escala=1.6
 ; pieza cats5_helecho_b decorado 19 59 modelo=lost_fern_a giro=90 escala=1.6
 ; pieza cats6_ra seto 17 51 rebrota=cats6
