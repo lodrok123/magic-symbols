@@ -27,12 +27,12 @@ Es donde más importa. De los 31 huecos de puzle, pasan 6, son lección 5, hay q
 |---|---|---|---|
 | `vagoneta_pista` | Lección | Enseña la vagoneta | — |
 | `vagoneta_boton` | Rehacer | Bien en la plantilla (palanca). En el mapa de la cueva sigue el botón de magia | Cambiar ya el botón de magia por la palanca |
-| `rele_braseros` | Fuera | Medido: una flecha al primero y esperar 4,9 s. Se resuelve solo | **1 · La vagoneta de leña** |
+| `rele_braseros` | Fuera | Medido: una flecha al primero y esperar 4,9 s. Se resuelve solo | **2 · El barril que hay que llevar** o 7 · La vagoneta de leña |
 | `braseros_premio` | Rehacer | Medido: tres flechas y fuera, 0,9 s. Un cofre que aparece de la nada | — |
-| `barril_muro` | Rehacer | Se lee a la primera, pero es una flecha a un barril a la vista. Falta un motivo para pensar el hechizo | **2 · Las estacas de madera** |
+| `barril_muro` | Rehacer | Se lee a la primera, pero es una flecha a un barril a la vista. Falta un motivo para pensar el hechizo | **2 · El barril que hay que llevar** |
 | `braseros_puerta` | Lección | Medido: dos flechas, 1 s. Vale solo como primer hechizo del juego | — |
 | `pista_dos_piedras` | Rehacer | Sokoban corto y bien leído. No cabe ningún hechizo | — |
-| `cristal_receptor` | Fuera | Medido: el receptor es de fuego y el fuego directo no lo activa. Hay que adivinar el cristal | Quitar; aquí puede ir la 1 o la 2 |
+| `cristal_receptor` | Fuera | Medido: el receptor es de fuego y el fuego directo no lo activa. Hay que adivinar el cristal | **1 · El dragón que abre su propia reja** |
 
 ### Bosque 01
 
@@ -45,21 +45,21 @@ Es donde más importa. De los 31 huecos de puzle, pasan 6, son lección 5, hay q
 | `b1_tres_braseros` | Pasa | Medido: además del muro vale flecha + raido (1,1 s) | — |
 | `b1_vereda_zarzas` | Lección | Solo el haz. Medido: ni el muro que avanza ni el pulso lo pasan | — |
 | `braseros_premio` | Rehacer | Medido: tres flechas y fuera, 0,9 s. Un cofre que aparece de la nada | `b1_postigos_gemelos` (ya existe) |
-| `contrafuego` | Rehacer | Medido: se tira directo al barril (1,7 s) y los setos sobran. Tapar ese tiro con una ruina | Tapar el tiro directo al barril |
+| `contrafuego` | Rehacer | Medido: se tira directo al barril (1,7 s) y los setos sobran. Tapar ese tiro con una ruina | **3 · La mecha de zarza** |
 
 ### Bosque 02 (BosqueProto02, provisional)
 
 | Puzle | Veredicto | Por qué | Qué pondría |
 |---|---|---|---|
-| `rocas_dos_placas` | Fuera | Si metes primero la roca pequeña no tiene arreglo sin recargar (medido) | **3 · Los sacos y la cesta** |
-| `roca_tras_seto` | Rehacer | Medido: se quema el seto o se rodea sin magia. El fuego sobra | `b2_luz_prestada` (ya existe) |
+| `rocas_dos_placas` | Fuera | Si metes primero la roca pequeña no tiene arreglo sin recargar (medido) | 9 · Los sacos y la cesta |
+| `roca_tras_seto` | Rehacer | Medido: se quema el seto o se rodea sin magia. El fuego sobra | **4 · El peso tras la ventana** |
 | `cofre_balsa` | Rehacer | Subir el agua o vaciar el foso es de lo mejor. Sobra el tapón de hielo en un bosque templado | Quitar: sin agua en el libro solo queda quemar un hielo |
-| `puente_aliviadero` | Fuera | «Surge de la nada» (Pablo). Tapón de hielo además. Lo sustituye el tronco con raíces | **4 · El árbol que sujetan las raíces** |
+| `puente_aliviadero` | Fuera | «Surge de la nada» (Pablo). Tapón de hielo además. Lo sustituye el tronco con raíces | 10 · El árbol que sujetan las raíces |
 | `braseros_premio` | Rehacer | Medido: tres flechas y fuera, 0,9 s. Un cofre que aparece de la nada | `b2_luz_esquina` (ya existe) |
 | `barril_muro` | Rehacer | Se lee a la primera, pero es una flecha a un barril a la vista. Falta un motivo para pensar el hechizo | `b2_farol_ruina` (ya existe) |
 | `gotera_brasero` | Pasa | Cuerda o techo de tierra (en su prueba). Medido hoy: también un muro de fuego, o encender y correr. El mejor del proyecto | — |
 | `vagoneta_curva` | Rehacer | Empujar una vagoneta. Es el cuarto puzle de empujar del Bosque 02 | — |
-| `peso_y_brasero` | Fuera | Medido: el muro y el pulso atraviesan la reja y la roca sobra (cofre en 0,6 s) | **3 · Los sacos y la cesta** (solo en uno de los dos sitios) |
+| `peso_y_brasero` | Fuera | Medido: el muro y el pulso atraviesan la reja y la roca sobra (cofre en 0,6 s) | 9 · Los sacos y la cesta (solo en uno de los dos sitios) |
 | `buscar_farol_movil` | Pasa | Medido: buscar, un muro en la vía o el haz sostenido en la vía. De los mejores | — |
 
 ### Bosque 03 (BosqueCabana, provisional)
@@ -67,10 +67,10 @@ Es donde más importa. De los 31 huecos de puzle, pasan 6, son lección 5, hay q
 | Puzle | Veredicto | Por qué | Qué pondría |
 |---|---|---|---|
 | `b1_antorchas_tronco` | Lección | Solo el haz. Medido: con dos muros o muro + flecha no sale; sí desde los dos extremos | Repetido del Bosque 01 |
-| `puente_aliviadero` | Fuera | «Surge de la nada» (Pablo). Tapón de hielo además. Lo sustituye el tronco con raíces | Repetido del Bosque 02: quitar |
-| `cofre_balsa` | Rehacer | Subir el agua o vaciar el foso es de lo mejor. Sobra el tapón de hielo en un bosque templado | **6 · El globo del guardabosques** |
-| `piedra_premio` | Rehacer | Una roca a una placa | — |
-| `dragon_brasero` | Fuera | Encender un brasero apaga un dragón. Medido: el haz lo hace en 0,3 s sin pensar | **5 · El dragón y la losa colgada** |
+| `puente_aliviadero` | Fuera | «Surge de la nada» (Pablo). Tapón de hielo además. Lo sustituye el tronco con raíces | **6 · El puente de las dos sogas** |
+| `cofre_balsa` | Rehacer | Subir el agua o vaciar el foso es de lo mejor. Sobra el tapón de hielo en un bosque templado | **5 · Dos entradas** |
+| `piedra_premio` | Rehacer | Una roca a una placa | **5 · Dos entradas** (solo en uno de los dos sitios) |
+| `dragon_brasero` | Fuera | Encender un brasero apaga un dragón. Medido: el haz lo hace en 0,3 s sin pensar | Quitar: el dragón va en la cueva |
 
 ## Lo que he medido en el juego
 
@@ -99,19 +99,36 @@ He lanzado en el motor soluciones que la plantilla no declara:
 
 Uso de los glifos en las soluciones escritas del catálogo: flecha 136, suelo 39, muro 27, haz 21, raido 14, rebote 9, buscar 7. Hay 60 puzles que se resuelven solo con flecha.
 
-## Siete rediseños para validar
+## Los flojos, rehechos (22/12/2026)
 
-Están en el laboratorio de conceptos, tanda `criba_2112`. Cada uno tiene tres soluciones distintas. Nada está montado ni medido.
+Once láminas en el laboratorio de conceptos, tanda `criba_2112`. Cada una dice qué glifos hay en ese punto de la ruta y cuántos huecos pide cada solución.
 
-| Puzle | Soluciones | Objeto nuevo | Coste |
+### Seis salas con piezas que ya existen, medidas en el juego
+
+| Puzle | Sustituye a | Glifos que hay ahí | Soluciones medidas | No lo resuelve |
+|---|---|---|---|---|
+| 1 · El dragón que abre su propia reja | `cristal_receptor` (cueva) | Fuego, 2 huecos | Apartar la roca y que el dragón queme la soga 5,9 s · flecha 3,7 s · haz 1,9 s | No hacer nada |
+| 2 · El barril que hay que llevar | `barril_muro` (cueva y Bosque 02) | Fuego, 2 huecos | Dejarlo al pie y toque, flecha, haz, muro o pulso (2,4 a 5,6 s) · encenderlo y mandarlo rodando | Fuego al muro, o al barril donde está |
+| 3 · La mecha de zarza | `contrafuego` (Bosque 01) | Fuego, 3 huecos | Haz 2,2 s · flecha y flecha 4,1 s · entrar y tocar la segunda zarza | Una sola flecha |
+| 4 · El peso tras la ventana | `roca_tras_seto`, `rocas_dos_placas` (Bosque 02) | + rebote y buscar | Flecha + rebote 4,9 s · la roca a la placa 13,8 s | Tres flechas, haz, pulso, muro que viaja, buscar |
+| 5 · Dos entradas | `piedra_premio`, `cofre_balsa` (Bosque 03) | Sin flecha | Haz al mazo por la ventana 0,9 s · muro de dos a las zarzas 4,1 s | Quemar una sola zarza |
+| 6 · El puente de las dos sogas | `puente_aliviadero` (Bosque 03) | Sin flecha | Haz de lado 1,7 s · un toque a cada soga | Una sola soga; a nado |
+
+Los puzles 4, 5 y 6 tienen dos soluciones, no tres. No he encontrado otra que respete los glifos de su nivel.
+
+### Cinco conceptos con un objeto nuevo, sin medir
+
+| Puzle | Dónde | Objeto nuevo | Coste |
 |---|---|---|---|
-| 1 · La vagoneta de leña | Prenderla y empujar · pasarla junto al brasero · haz sostenido a los troncos | Carga que arde y barricada | medio |
-| 2 · Las estacas de madera | Haz a lo largo · muro a lo ancho · empujar la roca | Estaca que arde | pequeño |
-| 3 · Los sacos y la cesta | Dos rocas · quemar dos sacos · una y uno | Saco de arena | medio |
-| 4 · El árbol que sujetan las raíces | Flecha a cada raíz · haz a las dos · que embista el jabalí | Raíces que sujetan el tronco | medio |
-| 5 · El dragón y la losa colgada | Tapar con la roca · quitarla y que queme él la cuerda · quemarla tú | Losa colgada | medio |
-| 6 · El globo del guardabosques | Haz y correr · suelo de fuego · soltar el lastre | Globo de aire caliente | grande |
-| 7 · La torre que se llena como quieras | Haz de agua · quemar la soga de la cisterna · rocas al pozo | Ninguno | pequeño |
+| 7 · La vagoneta de leña | Cueva | Carga que arde y barricada | medio |
+| 8 · Las estacas de madera | Cueva | Estaca que arde | pequeño |
+| 9 · Los sacos y la cesta | Bosque 02 | Saco de arena | medio |
+| 10 · El árbol que sujetan las raíces | Bosque 02 o 03 | Raíces que sujetan el tronco | medio |
+| 11 · La torre que se llena como quieras | Gondemunde, tras el agua | Ninguno | pequeño |
+
+Retirados de la tanda: «El dragón y la losa colgada» y «El globo del guardabosques». Pedían flecha en el Bosque 03, que se juega sin ella.
+
+**Aviso sobre la cueva:** el cofre `cofre_m1` (64,14) da el glifo del haz, que ya se tiene desde el principio.
 
 Ya existen y pasan la criba sin construir nada, solo con fuego: `b1_postigos_gemelos`, `b2_farol_ruina`, `b2_gotera_viajera`, `b2_luz_esquina`, `b2_luz_prestada` y `lf_secreto_sombras`. Están pendientes de que los valides. Los que usan buscar van después del cofre que lo da.
 

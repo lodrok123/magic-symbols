@@ -1,11 +1,59 @@
 {
- "fecha": "2026-12-21",
+ "fecha": "2026-12-22",
  "autor": "Claude",
- "titulo": "Criba del 21/12: siete rediseños con varias soluciones",
- "juego": false,
+ "titulo": "Puzles flojos rehechos con los glifos de cada nivel",
+ "juego": true,
  "etiqueta_recomendacion": "Claude recomienda",
- "nota": "Cada puzle tiene tres soluciones con hechizos o ideas distintas, y las piezas se comportan como en el mundo real. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. Nada montado ni medido todavía.",
+ "nota": "Del 1 al 6: montados con piezas que ya existen y medidos en el juego; con la tecla J se ven las fotos. Del 7 al 11: conceptos con un objeto nuevo, sin medir. Cada lámina dice qué glifos hay en ese punto de la ruta y cuántos huecos pide cada solución. Plano de arriba en casillas, el norte arriba.",
  "puzles": {
+  "cu_dragon_piedra": {
+   "existe": "Todo: dragón, roca, peso colgado con su soga y reja. Montado y medido en el juego.",
+   "falta": "Nada. Al quitar la roca, el chorro cruza el pasillo: para volver hay que esperar a que pare (quita 20 de vida si te pilla).",
+   "riesgo": "La vía B es fácil si ya estás detrás de la roca. Lo compensa que ahí se aprende que la roca es un escudo.",
+   "mejora": "Hollín en la cara de la roca que mira al dragón.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "cu_barril_mano": {
+   "existe": "Todo. El barril pequeño se coge, se lanza y, desde hoy, rueda con el golpe F.",
+   "falta": "Que el barril pequeño vuelva a salir si explota donde no debía. Hoy no vuelve, y el cofre se pierde: hay que arreglarlo antes de montarlo.",
+   "riesgo": "Es el más sencillo de los seis: en todas las vías hay que mover el barril.",
+   "mejora": "Dos muros agrietados y un solo barril: elegir cuál abres.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "b1_mecha_zarza": {
+   "existe": "Todo. Medido: con una sola flecha no pasa nada en 10 s.",
+   "falta": "Nada para montarlo. En el Bosque 01 oficial las ruinas y las raíces ya son estas piezas.",
+   "riesgo": "Las raíces se confunden con la hierba en la foto. Ponerlas sobre tierra desnuda ayudaría a leer la mecha.",
+   "mejora": "Un reguero de hojas secas pintado en el hueco: dice que ahí faltaba zarza.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "b2_peso_lejos": {
+   "existe": "Todo. Medido: el rebote entra con dos punterías distintas; tres flechas, haz, pulso, muro que viaja y buscar no.",
+   "falta": "Una tercera vía. No la he encontrado con el libro del Bosque 02.",
+   "riesgo": "La roca encajada contra una pared no tiene vuelta atrás: dejar una casilla libre alrededor, o que vuelva a su sitio.",
+   "mejora": "Que la soga se vea entera por encima del muro: es lo que une la reja con el peso.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "b3_dos_entradas": {
+   "existe": "Todo. El mazo que cae cuando se quema su soga está aceptado; las raíces que rebrotan ya se usan en el Bosque 01.",
+   "falta": "Nada. Con flecha + muro también se alcanza el mazo (1,9 s), pero la flecha queda fuera de este nivel.",
+   "riesgo": "La ventana tiene que leerse como sitio desde donde tirar. En el Bosque 02 ya se enseña con el farol.",
+   "mejora": "Limpiar de hierba la fila de las zarzas: en la foto se confunden con el prado.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "b3_dos_sogas": {
+   "existe": "Todo. Medido que no se cruza a nado y que una soga sola no basta.",
+   "falta": "Nada.",
+   "riesgo": "Es fácil: vale porque está en el camino obligatorio. Hace el mismo papel que «El árbol que sujetan las raíces»: poner uno en cada bosque, o solo el que prefieras.",
+   "mejora": "El puente cruje y cede un palmo al romper la primera soga.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
   "vagoneta_lena": {
    "existe": "Vagoneta que se empuja y toma curvas (vagoneta_pista, aceptada), setos que arden, brasero encendido, fuego que calienta con el haz.",
    "falta": "La carga de leña (arde y contagia) y la barricada con aguante. Las dos sirven para más salas.",
@@ -36,22 +84,6 @@
    "riesgo": "Que caiga siempre hacia el arroyo: la inclinación tiene que verse desde la cámara del juego.",
    "mejora": "Al quemar la primera raíz, el árbol cruje y se vence un poco: dice que falta la otra.",
    "coste": "medio",
-   "recomendacion": "aceptar"
-  },
-  "dragon_losa": {
-   "existe": "El chorro ya quema cuerdas y setos y ya se tapa con una roca (roca_tapa_chorro). La cuerda que suelta algo al romperse también.",
-   "falta": "La losa sobre la boca del dragón.",
-   "riesgo": "La cuerda tiene que verse entera, del poste a la losa, a lo largo del pasillo. Si no, la solución B parece casualidad.",
-   "mejora": "Una marca de hollín en la roca, del lado del dragón: dice que el fuego llega hasta ahí.",
-   "coste": "medio",
-   "recomendacion": "aceptar"
-  },
-  "globo_cabana": {
-   "existe": "Cuerda con polea que levanta rejas, cuerdas que se queman, brasero y hogar, calor que se acumula con el haz.",
-   "falta": "La pieza globo entera (modelo, subida, bajada); el saco es el mismo del puzle 3. Se parece a «El sequeiro de las castañas» de la tanda del Bosque 03: montar uno de los dos.",
-   "riesgo": "«¿Por qué no arde la lona?» Se resuelve con lona oscura encerada y el hogar de piedra debajo: el blanco es el hogar. Falta medir que el suelo de fuego dure lo bastante.",
-   "mejora": "Ver el globo hincharse con luz por dentro. Sin lastre puede quedarse arriba: al volver, dice que pasaste.",
-   "coste": "grande",
    "recomendacion": "aceptar"
   },
   "torre_llena": {

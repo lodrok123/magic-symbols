@@ -1,0 +1,29 @@
+; catalogo cu_dragon_piedra
+; titulo El dragon y la piedra
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide empujar o fuego
+; resuelto rj.abierta
+; espejo no
+; solo_mano si
+; prueba mapa ancho=64 alto=54 sala_min=5 sala_max=9 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: empuja ro s 1 | espera rj abierta | max 12 | reposo 2 | cruza 5:3 a 5:2
+; prueba solucion B: golpe fuego cp con flecha desde 5:4 | espera rj abierta | max 6
+; prueba solucion C: golpe fuego cp con linea_x desde 5:4 | espera rj abierta | max 6
+; prueba nada: nunca rj abierta | durante 8
+##########
+#####.####
+#####.####
+####..####
+###...cc.#
+####..####
+#........#
+#........#
+..........
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza rj puerta 5 2 modelo=reja
+; pieza dr trampa_dragon 2 4 mira=e ciclo=2.0,2.0 alcance=6 elemento=fuego
+; pieza ro roca_empujable 4 4 tam=mediana
+; pieza cp colgante 8 4 tipo=contrapeso lado=e
+; puzle abre cuando=cp.tira hace=rj.abrir

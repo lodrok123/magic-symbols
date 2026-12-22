@@ -1,0 +1,29 @@
+; catalogo b1_mecha_zarza
+; titulo La mecha de zarza
+; tipo paso
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto muro.roto
+; espejo no
+; solo_mano si
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 4:5 con linea_x desde 6:5 | espera muro roto | max 8 | reposo 5 | cruza 6:5 a 2:5 | cruza 2:5 a 2:2
+; prueba solucion B: golpe fuego 4:5 con flecha desde 6:5 | reposo 6 | golpe fuego 2:5 con flecha desde 6:5 | espera muro roto | max 14
+; prueba nada_una_flecha: golpe fuego 4:5 con flecha desde 6:5 | nunca muro roto | durante 10
+; bioma bosque
+##########
+##.#######
+##.#######
+##.#.....#
+##z#.....#
+##z.z....#
+####.....#
+..........
+; muros_ruina 1 0 4 6
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:60
+; pieza muro muro 2 2 golpes=6
+; pieza ba barril 2 3
+; pieza za seto 4 5
+; pieza zb seto 2 5
+; pieza zc seto 2 4

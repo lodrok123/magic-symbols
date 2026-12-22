@@ -1,0 +1,23 @@
+; catalogo cu_barril_mano
+; titulo El barril de mano
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego y cargar
+; resuelto muro.roto
+; espejo no
+; solo_mano si
+; prueba mapa ancho=64 alto=54 sala_min=5 sala_max=9 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba nada_donde_esta: golpe fuego bp con flecha desde 1:4 | nunca muro roto | durante 5
+; prueba nada_al_muro: golpe fuego muro con flecha desde 4:4 | nunca muro roto | durante 5
+#########
+####.####
+####.####
+##.....##
+#.......#
+#.......#
+#.......#
+.........
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza muro muro 4 2 golpes=6
+; pieza bp barril 1 6 tam=pequeno

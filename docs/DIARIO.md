@@ -18356,3 +18356,13 @@ Pablo (chat, 22/12): «Prepara el sistema de fisicas para ser usado en el juego,
 - **Mejora para la demo (solo con fuego):** la hierba y los arbustos que arden asan las setas, hacen carbón de las ramas y prenden la resina, las cajas y las colmenas de al lado. La hierba ardiendo prende también el gas.
 - **Para ampliar:** una puerta común (grupo `quimica3d` y `recibir_fuego`), una tabla de reglas con interruptor por regla y por nivel, el derrame de agua en un solo sitio y una línea `quimica` en el registro de la partida. Cómo se usa: docs/QUIMICA_ENTORNO_2026-12-21.md, «Añadir una interacción».
 - **Pruebas:** prueba_quimica_entorno y prueba_muestrario_quimica (ocho salas), 0 fallos; siete plantillas de puzle con jarrones, tinajas, cajas o arbustos, 0 fallos. De 29 pruebas de esas piezas, las que fallan y tocan la química (bosque_02_recorrido, jarron_cargado, loot_biomas, interfaz_u5_u8) dan los mismos fallos con MS_QUIMICA=0.
+
+## 22/12/2026 · Los puzles más flojos, rehechos con los glifos de cada nivel
+
+Pablo (chat): «Prepara revisiones mejoradas de los puzzles que estuvieran mas flojos. Acuerdate de que tienen que ser consecuentes con los glifos disponibles».
+
+- Tanda `docs/conceptos/criba_2112` rehecha: seis salas con piezas que ya existen (plantillas en `criba_2112/plantillas`, fuera del catálogo oficial; fotos en `criba_2112/juego`) y cinco conceptos con objeto nuevo.
+- Medido en el motor: las soluciones de las seis salas y los atajos que no deben valer. Tiempos en `docs/REVISION_PUZLES_2026-12-21.md`.
+- Retirados `dragon_losa` y `globo_cabana`: pedían flecha en el Bosque 03.
+- **Aprendido:** abrir la reja no basta como prueba. En «Dos entradas» se abría, pero nadie podía llegar a ella; las pruebas llevan ahora un `cruza` hasta el premio.
+- **Falta:** el visto bueno de Pablo. El barril pequeño que explota no vuelve a salir: hay que arreglarlo antes de montar «El barril que hay que llevar». Nada montado en la ruta.

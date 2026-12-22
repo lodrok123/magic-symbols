@@ -56,7 +56,7 @@
 ## 4. Puzles
 
 - Todo puzle nuevo se valida antes en el laboratorio de conceptos (8/12). Solo se monta lo aceptado.
-- **Criterio de aceptación** (21/12): varias soluciones, diseñar el hechizo para alcanzarlas y soluciones creativas. **Fuera** lo que no sea lógico a simple vista, los objetos que no se comporten como en el mundo, los objetos mágicos que no se intuyan y el abuso del mismo glifo.
+- **Criterio de aceptación** (21/12): varias soluciones, diseñar el hechizo para alcanzarlas y soluciones creativas. **Fuera** lo que no sea lógico a simple vista, los objetos que no se comporten como en el mundo, los objetos mágicos que no se intuyan y el abuso del mismo glifo. Las soluciones tienen que poder hacerse **con los glifos y huecos que hay en ese punto de la ruta** (22/12).
 - **Fuera de la ruta** (criba del 21/12): `rele_braseros`, `cristal_receptor`, `rocas_dos_placas`, `puente_aliviadero`, `peso_y_brasero` y `dragon_brasero`. No volver a ponerlos.
 - Principios R1–R5 adoptados (16/12; `docs/PRINCIPIOS_PUZLES_2026-12-16.md`).
 - **Fuego**: alrededor del 50 % se resuelve con flecha de fuego y el resto pide otra cosa (11/12).
