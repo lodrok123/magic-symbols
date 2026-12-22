@@ -17,7 +17,7 @@
 ##   +fuentes=6                      casillas de tiro por objetivo (poda: una por cada grupo dirección × distancia).      +alcance=7   distancia máxima de tiro, en casillas.
 ##   +barrido=30 +fuentes_barrido=6  solo para recetas con REBOTE: además de apuntar a los objetivos, se lanza cada `barrido` grados desde esas casillas (0 = sin barrido).
 ##   +recetas=a;b                    solo esas recetas (por ejemplo «fuego+flecha;fuego+flecha+rebote+rebote»; «fuego» = el sello solo).
-##   +sostenido                      las recetas con haz se lanzan también con la tecla mantenida 1,5 s (haz largo). Por defecto no.
+##   +sostenido[=2.5]                las recetas con haz se lanzan también con la tecla mantenida esos segundos (haz largo). Por defecto no.
 ##   +forzar                         medir aunque la plantilla pida runas que la etapa no tiene.       +etiqueta=nombre   para los archivos de salida (por defecto, la etapa).
 ## Salida (carpeta `output/matriz_dominio/`): resultados_<etiqueta>.json (acumula entre pasadas), matriz_<etiqueta>.csv (larga), matriz_ancha_<etiqueta>.csv y resumen_<etiqueta>.md.
 ##
@@ -55,6 +55,7 @@ var m_barrido: float = 30.0
 var m_fuentes_barrido: int = 6
 var m_filtro_recetas: Array = []
 var m_sostenido: bool = false
+var m_sostener_s: float = 2.5                          ## 22/12/2026: antes 1,5 s, y la balanza de Gondemunde pide unos 2 (el juego deja sostener 3)
 var m_forzar: bool = false
 var m_n_montaje: int = 0
 var m_resultados: Dictionary = {}                       ## cid → entrada (se vuelca a JSON tras cada puzle)
@@ -117,7 +118,10 @@ func _leer_argumentos() -> Array:
 			"barrido": m_barrido = v.to_float()
 			"fuentes_barrido": m_fuentes_barrido = v.to_int()
 			"recetas": m_filtro_recetas = Array(v.split(";", false))
-			"sostenido": m_sostenido = true
+			"sostenido":
+				m_sostenido = true
+				if v != "":
+					m_sostener_s = v.to_float()
 			"forzar": m_forzar = true
 			"archivo": archivo = v
 			"etiqueta": m_etiqueta = v
@@ -201,6 +205,9 @@ func _puzle(cid: String, e: Dictionary) -> void:
 	if _premio_ok():
 		ent["estado"] = "trivial"
 		ent["motivo"] = "el premio ya se cumple sin lanzar nada"
+		if especial and not _cofre_a_mano():   # a la vista pero en una balsa o tras un foso: verlo no es haberlo resuelto (gs_lavadoiro)
+			ent["estado"] = "no_medible"
+			ent["motivo"] = "el cofre está a la vista, pero no se llega andando: la matriz no sabe medir cómo se alcanza"
 		return
 	_preparar_blancos(ent)
 	if m_objetivos.is_empty():
@@ -293,12 +300,24 @@ func _preparar_blancos(ent: Dictionary) -> void:
 				if _pisa(c):
 					m_alcanzables[c] = true
 		ent["motivo"] = "la entrada no llega andando a la plantilla: se tomaron como alcanzables todas sus casillas pisables"
+	# 22/12/2026 (fallo y arreglo de la sesión de Gondemunde): el generador cierra con una puerta la boca de las salas `; tipo premio` y daba «no» en falso, porque
+	# casi no se tiraba. Se suma lo que se anda desde la fila de entrada de la plantilla.
+	m_alcanzables.merge(_alcanzables_dentro())
 	ent["blancos"] = m_objetivos.size()
 	ent["alcanzables"] = m_alcanzables.size()
 
 
-func _alcanzables() -> Dictionary:
-	var ini: Vector2i = celda_jugador()
+## Lo que se anda desde la fila de entrada de la plantilla, con la puerta del generador ya pasada.
+func _alcanzables_dentro() -> Dictionary:
+	var res: Dictionary = {}
+	for x in range(_tw):
+		var c0: Vector2i = _c(x, _th - 2)
+		if _pisa(c0) and not res.has(c0):
+			res.merge(_alcanzables(c0))
+	return res
+
+
+func _alcanzables(ini: Vector2i = celda_jugador()) -> Dictionary:
 	var vistos: Dictionary = {ini: true}
 	var cola: Array = [ini]
 	var i: int = 0
@@ -312,6 +331,17 @@ func _alcanzables() -> Dictionary:
 			vistos[n] = true
 			cola.append(n)
 	return vistos
+
+
+func _cofre_a_mano() -> bool:
+	var anda: Dictionary = _alcanzables()
+	anda.merge(_alcanzables_dentro())
+	var c: Vector2i = _z.pieza(m_prem_id).celda
+	for dx in range(-1, 2):
+		for dy in range(-1, 2):
+			if anda.has(c + Vector2i(dx, dy)):
+				return true
+	return false
 
 
 ## ¿Se cumple el premio de la plantilla? Un cofre cuenta cuando está a la vista y sin sellar (se confirma con E al declarar el sí).
@@ -475,7 +505,7 @@ func _dist_blancos(c: Vector2i) -> float:
 func _tirar(rc: Dictionary, objetivo: Vector2i, desde: Vector2i) -> int:
 	var g: Dictionary = {"elem": String(rc["elem"]), "glifos": rc["glifos"], "fijo": true, "desde": desde, "celda": objetivo, "txt": "%s → %s" % [str(desde), str(objetivo)]}
 	if rc.get("sost", false):
-		g["sostener"] = 1.5
+		g["sostener"] = m_sostener_s
 	if m_t_ini < 0.0:
 		m_t_ini = reloj.t
 	var err: String = await _golpear(g)
