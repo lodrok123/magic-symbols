@@ -29,6 +29,8 @@ game = [
     'LAB_INTERACCIONES.cmd','laboratorios/Interacciones.tscn','laboratorios/interacciones.gd',
     'mundo/estados_suelo_3d.gd','mundo/reacciones_suelo_3d.gd','magia/lanzador_3d.gd',
     'presentacion/prevision_reaccion_3d.gd','escenas/puzle.gd',
+    'escenas/puzle/puzle_datos.gd','escenas/puzle/puzle_bancal.gd','escenas/puzle/puzle_clases.gd',
+    'escenas/puzle/puzle_lector.gd','escenas/puzle/puzle_reglas.gd','escenas/puzle/puzle_piezas.gd',
     'LAB_VIADUCTO.cmd','laboratorios/ElViaducto.tscn','laboratorios/el_viaducto.gd',
     'nucleo/materiales/elemento_estructural.gd','objetos/mecanismos/viaducto.gd',
     'LAB_FUNDICION.cmd','laboratorios/LaFundicion.tscn','laboratorios/la_fundicion.gd',

@@ -274,7 +274,11 @@ func _initialize() -> void:
 
 	# 9 · El parser de Puzle3D conoce reto / reto_en, y el Lanzador3D real tiene la señal que oye la pista.
 	var claves: Variant = null
-	var mapa_const: Dictionary = (load("res://escenas/puzle.gd") as GDScript).get_script_constant_map()
+	var mapa_const: Dictionary = {}   # 21/12/2026: puzle.gd hereda sus constantes de escenas/puzle/*.gd; se recorre la cadena de scripts base
+	var sc_puzle: Script = load("res://escenas/puzle.gd") as GDScript
+	while sc_puzle != null:
+		mapa_const.merge(sc_puzle.get_script_constant_map())
+		sc_puzle = sc_puzle.get_base_script()
 	for k in mapa_const:
 		var v: Variant = mapa_const[k]
 		if v is Dictionary and (v as Dictionary).has("brasero") and (v as Dictionary).has("cofre"):

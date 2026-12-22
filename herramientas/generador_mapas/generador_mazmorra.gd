@@ -9653,20 +9653,34 @@ static func _script_puzle() -> Script:
 	return _puzle_gd
 
 
+## Las constantes de escenas/puzle.gd INCLUIDAS las de sus capas base (21/12/2026: el script se partió en una cadena de herencia en
+## escenas/puzle/; `get_script_constant_map()` solo da las del propio script).
+static func _constantes_puzle() -> Dictionary:
+	var todas: Dictionary = {}
+	var sc: Script = _script_puzle()
+	while sc != null:
+		var propias: Dictionary = sc.get_script_constant_map()
+		for k in propias:
+			if not todas.has(k):
+				todas[k] = propias[k]
+		sc = sc.get_base_script()
+	return todas
+
+
 static func _tabla_claves() -> Dictionary:
-	return _script_puzle().get_script_constant_map().get("CLAVES", {})
+	return _constantes_puzle().get("CLAVES", {})
 
 
 ## Las claves que admite un tipo de pieza y su clase («f», «b», «celdas», «s:a|b», «id», «flag», «da»…), tal como las lee el juego (Puzle3D.CLAVES, con sus
 ## alias de tipo). {} si el tipo no existe.
 static func esquema_claves(tipo: String) -> Dictionary:
-	var alias: Dictionary = _script_puzle().get_script_constant_map().get("ALIAS_TIPO", {})
+	var alias: Dictionary = _constantes_puzle().get("ALIAS_TIPO", {})
 	return (_tabla_claves().get(String(alias.get(tipo, tipo)), {}) as Dictionary).duplicate()
 
 
 ## "" si `clave=valor` vale para una pieza de ese tipo (la clave existe y el valor es de su clase, con el mismo lector que el juego: `Puzle3D._valor`); si no, por qué.
 static func validar_clave(tipo: String, clave: String, valor: String) -> String:
-	var alias: Dictionary = _script_puzle().get_script_constant_map().get("ALIAS_TIPO", {})
+	var alias: Dictionary = _constantes_puzle().get("ALIAS_TIPO", {})
 	var tabla: Dictionary = _tabla_claves()
 	var tipo_n: String = String(alias.get(tipo, tipo))
 	if not tabla.has(tipo_n):
