@@ -22,7 +22,8 @@ const VIDA_PRUEBA: float = 61.0            ## la vida con la que se guarda (meno
 const FLAG_PRUEBA: String = "pruebaruta.guardado.hecho"
 const VALOR_FLAG_PRUEBA: int = 7
 const S_ABRIR_COFRE: float = 8.0           ## s de juego esperando a que acabe la tapa del cofre
-const S_BOTIN_ASENTADO: float = 3.0        ## s de juego tras abrir el cofre hasta que el botín está en la mochila
+const FOTOGRAMAS_FORMAS: int = 260         ## fotogramas para que Terreno3D encuentre las formas de los objetos (los mismos que espera la clase de arriba)
+const S_BOTIN_ASENTADO: float = 3.0       ## s de juego tras abrir el cofre hasta que el botín está en la mochila
 const TOLERANCIA_VIDA: float = 2.0
 
 var _fase: String = "inicio"               ## para el hilo vigilante: dónde se quedó
@@ -37,6 +38,7 @@ var _entradas_vivas: Array = []            ## [{nombre, celda}] de los nodos `en
 var _celda_inicio: Vector2i = Vector2i(-1, -1)
 var _especiales: Dictionary = {}           ## id del cofre con glifo, sello u objeto clave → por qué
 var _especiales_fallan: int = 0
+var _avisados: Dictionary = {}             ## casillas de paso estrecho ya avisadas
 var _arenas_de_jefe: Array = []            ## Rect2i: arenas cuyo jefe cierra su boca al despertar y la abre al caer; la prueba no lo mata, así que desde dentro no se mide lo de fuera
 var _salidas_vivas: Array = []             ## [{id, destino}] de los nodos `salida_nivel`
 
@@ -48,6 +50,8 @@ func _escenario() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("tope="):
 			tope_s = a.substr(5).to_int()
+		elif a.begins_with("tapar="):
+			pass                                     # lo lee `_casilla_a_tapar`
 		elif a == "sin_camino":
 			con_camino = false
 		elif not a.begins_with("-"):
@@ -478,50 +482,173 @@ func _preparar_nivel(nombre: String) -> void:
 		if e != null:
 			Niveles.colocar(maqueta, e)
 			await avanzar(5)
-	var plano: Dictionary = _bfs(celda_jugador(), true)
 	if _entrada_pendiente != "":
 		for arena in _arenas_de_jefe:
 			if (arena as Rect2i).has_point(celda_jugador()):
 				print("AVISO 3 %s desde %s: la entrada está dentro de la arena de un jefe (%s): su boca se abre al caer el jefe y la prueba no lo mata; no se mide el camino hacia fuera desde aquí" % [nombre, _run_etiqueta, str(arena)])
 				return
+	# 22/12 (Bosque 01): si se llega lo dice el andar fino con las colisiones de verdad y los puzles abiertos, no el plano por casillas (`Terreno3D.bloqueada` da por cerrada
+	# una casilla entera que solo roza la colisión de una pieza: el pasillo seguía abierto por un lado).
+	var tapada: Vector2i = _casilla_a_tapar()
+	if tapada.x >= 0:
+		Terreno3D.bloquear_celda_completa(tapada)
+		print("      PRUEBA DE CORTE: la casilla %s se tapa a propósito (`tapar=`); tiene que salir un FALLO" % str(tapada))
+	var abre: Dictionary = _casillas_que_abre_un_puzle()
+	var filas: PackedStringArray = _m["filas"]
+	for y in range(filas.size()):
+		for x in range(filas[y].length()):
+			if filas[y][x] != "#" and filas[y][x] != "~":
+				var c0: Vector2i = Vector2i(x, y)
+				Terreno3D.es_parcial(c0, true)                # las formas de los objetos se buscan al preguntar: se piden todas y se espera
+				Terreno3D.es_parcial(c0 + Vector2i(1, 0), true)
+				Terreno3D.es_parcial(c0 + Vector2i(0, 1), true)
+	await avanzar(FOTOGRAMAS_FORMAS)
+	var pisadas: Dictionary = _andar_fino(abre)
 	if _salida_ruta != "":
 		var c: Vector2i = _celda_de_salida(_salida_ruta)
-		var llega: bool = c.x >= 0 and (plano.has(c) or _junto(plano, c))
-		_ok("3 %s desde %s: el plano da por alcanzable la salida de la ruta «%s»" % [nombre, _run_etiqueta, _salida_ruta], llega, "salida en %s · %d casillas alcanzables" % [str(c), plano.size()])
-		if not llega:
-			print("      el plano (con todas las piezas de puzle abiertas) se corta junto a: %s" % str(_borde_del_plano(plano)))
+		var llega: bool = c.x >= 0 and (pisadas.has(c) or _junto(pisadas, c))
+		_ok("3 %s desde %s: a pie, con las colisiones de verdad, se llega a la salida de la ruta «%s»" % [nombre, _run_etiqueta, _salida_ruta], llega, "salida en %s · %d casillas pisadas" % [str(c), pisadas.size()])
+		if llega:
+			_avisar_pasos_estrechos(nombre, pisadas, abre, c)
 	for id in _especiales:
 		var nodo: Node = null
 		for cf in get_nodes_in_group("e_cofre"):
 			if is_instance_valid(cf) and String(cf.name) == id:
 				nodo = cf
 		var cc: Vector2i = nodo.get("celda") if nodo != null else Vector2i(-1, -1)
-		var en_plano: bool = nodo != null and (plano.has(cc) or _junto(plano, cc))
-		if not en_plano:
+		var llega_c: bool = nodo != null and (pisadas.has(cc) or _junto(pisadas, cc))
+		if not llega_c:
 			_especiales_fallan += 1
-		_ok("4 %s desde %s: el plano da por alcanzable el cofre «%s» (%s)" % [nombre, _run_etiqueta, id, _especiales[id]], en_plano, "cofre en %s" % str(cc))
+		_ok("4 %s desde %s: a pie se llega al cofre «%s» (%s)" % [nombre, _run_etiqueta, id, _especiales[id]], llega_c, "cofre en %s" % str(cc))
+		if llega_c:
+			_avisar_pasos_estrechos(nombre, pisadas, abre, cc)
 
 
-## Dónde se corta el plano: casillas con suelo (por las letras) que tocan una casilla del plano y no entran en él, con la letra, si se pisa y si hay una pieza de `; pieza`. Las 12 primeras.
-func _borde_del_plano(plano: Dictionary) -> Array:
-	var piezas: Dictionary = {}
-	for o in _m["objetos"]:
-		piezas[o["c"]] = String(o["tipo"])
+## `tapar=x,y` en la línea de órdenes: casilla que se cierra entera a propósito para ver que la prueba falla cuando de verdad no se cabe.
+func _casilla_a_tapar() -> Vector2i:
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("tapar="):
+			var xy: PackedStringArray = String(a).substr(6).split(",")
+			if xy.size() == 2:
+				return Vector2i(xy[0].to_int(), xy[1].to_int())
+	return Vector2i(-1, -1)
+
+
+## Las casillas que cierra una pieza de puzle (las de CIERRAN, sus `celdas=` y el suelo con letra propia): se dan por abiertas en TODO el mapa, no solo donde llega el plano.
+func _casillas_que_abre_un_puzle() -> Dictionary:
+	var abre: Dictionary = {}
+	for linea in _m["lineas"]:
+		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
+			abre[Vector2i(t[3].to_int(), t[4].to_int())] = true
+			for kp in range(5, t.size()):
+				if t[kp].begins_with("celdas="):
+					for par in t[kp].substr(7).split("+", false):
+						var xy: PackedStringArray = par.split(",")
+						if xy.size() == 2:
+							abre[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
 	var filas: PackedStringArray = _m["filas"]
-	var r: Array = []
-	for c in plano:
-		for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
-			var v: Vector2i = c + d
-			if plano.has(v) or v.x < 0 or v.y < 0 or v.y >= filas.size() or v.x >= filas[v.y].length():
+	for y in range(filas.size()):
+		for x in range(filas[y].length()):
+			var l: String = filas[y][x]
+			if l != "#" and l != "~" and l != " " and not ".,gvRSmT".contains(l):
+				abre[Vector2i(x, y)] = true
+	return abre
+
+
+## La rejilla fina de la clase de arriba (PASO u) desde donde está la jugadora, pero sin el plano por casillas: lo único que la corta es `Jugador3D._puede_estar` (las casillas de
+## puzle abiertas se pasan sin preguntar, como allí). Devuelve las casillas pisadas.
+func _andar_fino(abre: Dictionary) -> Dictionary:
+	var filas: PackedStringArray = _m["filas"]
+	var p0: Vector3 = jugador.position
+	var vistos: Dictionary = {_k(p0): true}
+	var cola: Array = [p0]
+	var pisadas: Dictionary = {Terreno3D.celda_de(p0): true}
+	var i: int = 0
+	while i < cola.size():
+		var q: Vector3 = cola[i]
+		i += 1
+		for d in DIRS:
+			var p := Vector3(q.x + (d as Vector2).x * PASO, q.y, q.z + (d as Vector2).y * PASO)
+			var k: Vector2i = _k(p)
+			if vistos.has(k):
 				continue
-			var l: String = filas[v.y][v.x]
-			if l != "#" and l != "~" and l != " ":
-				var viva: String = String(Terreno3D.mapa[v.y])[v.x] if Terreno3D.mapa.size() > v.y and String(Terreno3D.mapa[v.y]).length() > v.x else "?"
-				var cual: String = "%s «%s» viva «%s» pisable %s bloqueada %s pieza %s" % [str(v), l, viva, str(_pisable(v)), str(Terreno3D.bloqueada(v)), piezas.get(v, "no")]
-				if not r.has(cual):
-					r.append(cual)
-	r.sort()
-	return r.slice(0, 40)
+			var c: Vector2i = Terreno3D.celda_de(p)
+			if c.x < 0 or c.y < 0 or c.y >= filas.size() or c.x >= filas[c.y].length() or filas[c.y][c.x] == "#" or filas[c.y][c.x] == "~":
+				vistos[k] = true
+				continue
+			p.y = Terreno3D.y_pies(c)
+			var vale: bool = abre.has(c) and not _pisable(c)
+			if not vale:
+				jugador.position = q
+				vale = bool(jugador.call("_puede_estar", p))
+			if vale:
+				vistos[k] = true
+				pisadas[c] = true
+				cola.append(p)
+	jugador.position = p0
+	return pisadas
+
+
+## AVISO (no fallo) si en el camino de casillas hasta `meta` hay un paso que yendo recto, de centro a centro, deja a la jugadora parada: se cruza, pero no por el medio
+## (Bosque 01, pasillo de (29,76): se pasa a medio paso a la izquierda). Dice la casilla y la pieza del mapa más cercana.
+func _avisar_pasos_estrechos(nombre: String, pisadas: Dictionary, abre: Dictionary, meta: Vector2i) -> void:
+	var inicio: Vector2i = celda_jugador()
+	var previo: Dictionary = {inicio: inicio}
+	var cola: Array = [inicio]
+	var i: int = 0
+	var fin: Vector2i = Vector2i(-1, -1)
+	while i < cola.size() and fin.x < 0:
+		var c: Vector2i = cola[i]
+		i += 1
+		if c == meta or c.distance_to(meta) <= 1.0:
+			fin = c
+			break
+		for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+			if pisadas.has(c + d) and not previo.has(c + d):
+				previo[c + d] = c
+				cola.append(c + d)
+	if fin.x < 0:
+		return
+	var camino: Array = [fin]
+	while camino[0] != inicio:
+		camino.push_front(previo[camino[0]])
+	var p_guardada: Vector3 = jugador.position
+	for n in range(1, camino.size()):
+		var a: Vector2i = camino[n - 1]
+		var b: Vector2i = camino[n]
+		if _avisados.has(b) or (abre.has(b) and not _pisable(b)):
+			continue
+		var desde: Vector3 = Terreno3D.centro_de(a, Terreno3D.y_pies(a))
+		var hasta: Vector3 = Terreno3D.centro_de(b, Terreno3D.y_pies(b))
+		var largo: float = desde.distance_to(hasta)
+		var q: Vector3 = desde
+		var parada: bool = false
+		for paso in range(1, int(ceil(largo / PASO)) + 1):
+			var p: Vector3 = desde.move_toward(hasta, minf(float(paso) * PASO, largo))
+			p.y = Terreno3D.y_pies(Terreno3D.celda_de(p))
+			jugador.position = q
+			if not bool(jugador.call("_puede_estar", p)):
+				parada = true
+				break
+			q = p
+		if parada:
+			_avisados[b] = true
+			print("AVISO 3 %s desde %s: yendo recto por el centro la jugadora se queda parada en %s (de %s a %s); se pasa de lado. Estorba: %s" % [nombre, _run_etiqueta, str(Terreno3D.celda_de(q)), str(a), str(b), _pieza_cercana(b)])
+	jugador.position = p_guardada
+
+
+## La pieza del mapa (`; pieza`) más cercana a una casilla, a una casilla o menos; si no hay, lo dice (será decorado del nivel horneado).
+func _pieza_cercana(c: Vector2i) -> String:
+	var mejor: String = "ninguna pieza del .txt a una casilla o menos (decorado o colisión del nivel horneado)"
+	var d_mejor: int = 2
+	for o in _m["objetos"]:
+		var oc: Vector2i = o["c"]
+		var d: int = maxi(absi(oc.x - c.x), absi(oc.y - c.y))
+		if d < d_mejor:
+			d_mejor = d
+			mejor = "%s «%s» en %s" % [String(o["tipo"]), String(o["id"]), str(oc)]
+	return mejor
 
 
 func _celda_de_salida(id: String) -> Vector2i:
