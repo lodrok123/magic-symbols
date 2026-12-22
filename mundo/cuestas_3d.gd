@@ -99,6 +99,10 @@ static func limpiar() -> void:
 	rampas.clear()
 
 
+static func sin_plantas(c: Vector2i) -> bool:
+	return activo and (rampas.has(c) or limpias.has(c))
+
+
 static func es_rampa(c: Vector2i) -> bool:
 	return rampas.has(c)
 
@@ -174,8 +178,38 @@ static func subir_decorado(maqueta: Node3D) -> void:
 		t.origin.y += alza(t.origin)
 		sombras[i] = t
 	for n in (maqueta.get("_props") as Node).get_children():
-		if n is Node3D and not n is MultiMeshInstance3D:
+		if n is MultiMeshInstance3D:
+			if String(n.name).begins_with("rc_"):
+				_subir_losas((n as MultiMeshInstance3D).multimesh)
+		elif n is Node3D and _es_cascote(n as Node3D):
+			n.queue_free()          # rodando por la terraza, una caja de adorno (no choca) parece que va a parar el barril
+		elif n is Node3D:
 			(n as Node3D).position.y += alza((n as Node3D).position)
+
+
+## Ruinas: caja, cascote o piedra suelta del vestido (`paredes_stylescape.adornos_suelo`) en una terraza o una rampa.
+static func _es_cascote(n: Node3D) -> bool:
+	var id: String = n.scene_file_path.get_file()
+	if not (id.begins_with("ss_crate") or id.begins_with("ss_rubble") or id.begins_with("ss_stone")):
+		return false
+	var c: Vector2i = Terreno3D.celda_de(n.position)
+	return rampas.has(c) or terrazas.has(c)
+
+
+## Ruinas: las losas del pack (una por casilla, `RuinasCompletas._losas_por_lotes`) suben a su terraza o se tumban sobre su cuesta. Se inclinan sin estirarse en planta: el dibujo casa con el del llano.
+static func _subir_losas(mm: MultiMesh) -> void:
+	for i in mm.instance_count:
+		var t: Transform3D = mm.get_instance_transform(i)
+		var c: Vector2i = Terreno3D.celda_de(t.origin)
+		if not rampas.has(c) and not terrazas.has(c):
+			continue
+		var y: float = alza(t.origin)
+		if rampas.has(c):
+			var d: Vector2i = rampas[c][0]
+			var pend: float = (float(rampas[c][2]) - float(rampas[c][1])) / Terreno3D.casilla
+			t.basis = Basis(Vector3(1.0, float(d.x) * pend, 0.0), Vector3.UP, Vector3(0.0, float(d.y) * pend, 1.0)) * t.basis
+		t.origin.y += y
+		mm.set_instance_transform(i, t)
 
 
 static func _subidas(ts: Array) -> Array:
@@ -236,13 +270,51 @@ func _construir() -> void:
 #  Peso en la cuesta
 # ---------------------------------------------------------------------------------------------------------------------
 
+## La mancha redonda de debajo de los pies, tumbada sobre la cuesta (plana, media mancha se hundía en ella).
+func _inclinar_sombras() -> void:
+	var quienes: Array = get_tree().get_nodes_in_group("combate3d")
+	var lz: Node = get_tree().get_first_node_in_group("spellcaster")
+	if lz != null and lz.get("jugador") != null:
+		quienes.append(lz.get("jugador"))
+	for q in quienes:
+		if not is_instance_valid(q) or not is_instance_valid(q.get("pj")):
+			continue
+		var s: Variant = (q.get("pj") as Node).get("_sombra")
+		if not is_instance_valid(s):
+			continue
+		var mancha: Node3D = s as Node3D
+		var c: Vector2i = Terreno3D.celda_de(mancha.global_position)
+		var en_cuesta: bool = rampas.has(c)
+		if not en_cuesta and not mancha.has_meta("cuesta"):
+			continue
+		var n := Vector3.UP
+		if en_cuesta:
+			var pend: float = (float(rampas[c][2]) - float(rampas[c][1])) / Terreno3D.casilla
+			n = Vector3(-float(subida(c).x) * pend, 1.0, -float(subida(c).y) * pend).normalized()
+			mancha.set_meta("cuesta", true)
+		else:
+			mancha.remove_meta("cuesta")
+		mancha.global_basis = Basis(Quaternion(Vector3.UP, n)) * Basis.from_scale(mancha.global_basis.get_scale())
+
+
+## El margen de la sombra del sol está puesto para suelo llano: en una cuesta la sombra de la jugadora salía agujereada. Con menos margen, entera (medido: sin manchas en lo llano).
+func _afinar_sol() -> void:
+	for n in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+		var sol := n as DirectionalLight3D
+		if sol.shadow_enabled:
+			sol.shadow_bias = minf(sol.shadow_bias, 0.02)
+			sol.shadow_normal_bias = minf(sol.shadow_normal_bias, 0.6)
+
+
 func _process(delta: float) -> void:
+	_inclinar_sombras()
 	_t -= delta
 	if _t > 0.0:
 		return
 	_t = T_VIGILAR
 	if not _asentado:
 		_asentado = true
+		_afinar_sol()
 		_asentar()
 	_vigilar()
 
@@ -327,12 +399,22 @@ func _dibujar() -> void:
 	pared.name = "Pared"
 	add_child(pared)
 	pared.construir(lados, estilo if estilo in ParedAltura3D.BIOMAS else "bosque", mat, Terreno3D.alto_suelo, Terreno3D.ALTO_NIVEL, s)
+	if estilo == "ruinas":
+		_piedra_de_ruina(pared)
 	var st_flanco := SurfaceTool.new()
 	st_flanco.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for c in rampas:
 		_flancos(st_flanco, c)
 		_piedras_de_flanco(pared, c)
 	_malla("Flancos", st_flanco, pared.mat_pared)
+
+
+## Con la luz de las ruinas, el ladrillo del corte salía casi blanco y liso, y los sillares, pardos: aquí van con el gris de los muros de la sala.
+static func _piedra_de_ruina(pared: ParedAltura3D) -> void:
+	pared.mat_pared.set_shader_parameter("tinte", Vector3(0.48, 0.54, 0.84))
+	pared.mat_pared.set_shader_parameter("contraste", 3.4)
+	pared.mat_pared.set_shader_parameter("musgo", 0.08)
+	pared.mat_pieza.set_shader_parameter("tinte", Vector3(1.10, 1.18, 1.22))
 
 
 func _malla(nombre: String, st: SurfaceTool, mat: Material) -> void:

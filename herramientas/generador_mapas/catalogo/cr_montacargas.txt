@@ -1,0 +1,29 @@
+; catalogo cr_montacargas
+; titulo El montacargas
+; tipo premio
+; necesita tierra
+; validacion pendiente
+; pide tierra
+; resuelto el.arriba
+; espejo no
+; solo_mano si
+; bioma ruinas
+; dificultad 3
+; diseno Ruinas 02. El montacargas pide dos de peso en el plato, y el peso tiene que llegar cuando ella ya está subida. La tierra dura un rato y luego se deshace: eso también sirve. (rampas y pesos en ruinas, 22/12/2026)
+; alternativa A: La piedra pequeña en el plato, subirse y soltar encima una piedra de tierra.
+; alternativa B: Un muro de tierra al pie de la rampa sujeta la piedra grande; subirse y esperar a que se deshaga.
+############
+#...####...#
+#...gg##...#
+#...gg.....#
+............
+............
+............
+............
+; desnivel 1 1 3 3
+; rampa 4 2 5 3 o
+; desnivel 8 1 10 3 2
+; pieza el ascensor 7 3 plato=6,3 pide=2 niveles=2 vel=0.6
+; pieza cofre cofre 9 2 abierto=$NIVEL.$ID.cofre da=oro:60
+; pieza rg roca_empujable 3 3 tam=mediana
+; pieza rp roca_empujable 9 6 tam=pequena

@@ -1,0 +1,81 @@
+{
+ "puzzles": [
+  {
+   "id": "cu_calzo",
+   "titulo": "1 · El calzo",
+   "nivel": "PtCuestas",
+   "sala": 1,
+   "receta": "Nuevo.",
+   "objetivo": "Ver que en una cuesta las cosas bajan solas si nada las sujeta.",
+   "antes": "Una rampa de tierra con una roca a medias, un seto seco debajo y una placa de peso al pie.",
+   "solucion": "Quemar el seto, o sacar la roca de lado.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cu_vallecito",
+   "titulo": "2 · El vallecito",
+   "nivel": "PtCuestas",
+   "sala": 2,
+   "receta": "Nuevo.",
+   "objetivo": "Usar la bajada para coger la fuerza que hace falta para subir.",
+   "antes": "Dos terrazas enfrentadas con un valle estrecho en medio, un barril a un lado y el muro agrietado al otro.",
+   "solucion": "Mandar el barril desde lo alto, encendido o no.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cu_caida",
+   "titulo": "3 · Desde arriba",
+   "nivel": "PtCuestas",
+   "sala": 3,
+   "receta": "Nuevo.",
+   "objetivo": "Descubrir que un barril encendido no aguanta la caída.",
+   "antes": "Una terraza con un barril cerca del borde y, justo debajo, un muro agrietado.",
+   "solucion": "Tirarlo encendido, o apagado y devolverlo.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cu_no_sube",
+   "titulo": "4 · Lo que pesa no sube",
+   "nivel": "PtCuestas",
+   "sala": 4,
+   "receta": "Nuevo.",
+   "objetivo": "Sumar pesos: ninguna de las dos cosas basta sola.",
+   "antes": "Una terraza con una báscula de madera al fondo, un barril a media altura y dos rocas abajo, junto a la rampa.",
+   "solucion": "Juntar la roca pequeña y el barril en la báscula, en el orden que se quiera.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cu_contrapeso",
+   "titulo": "5 · El contrapeso",
+   "nivel": "PtCuestas",
+   "sala": 5,
+   "receta": "Nuevo.",
+   "objetivo": "Conseguir que el peso llegue cuando ella ya está encima.",
+   "antes": "Una rampa que acaba en el plato de una plataforma de contrapeso, una roca pequeña, dos jarrones y el cofre en una terraza de dos niveles.",
+   "solucion": "Correr más que la roca, o calzarla con un jarrón y romperlo de lejos.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cu_hondonada",
+   "titulo": "6 · La hondonada",
+   "nivel": "PtCuestas",
+   "sala": 6,
+   "receta": "Nuevo.",
+   "objetivo": "Pensar en qué orden bajan las cosas y qué para a qué.",
+   "antes": "Una hondonada con una terraza a cada lado: una roca grande a un lado; al otro, un barril y una roca pequeña.",
+   "solucion": "Bajar los tres pesos a la báscula sin que el barril se pase.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cu_cornisa",
+   "titulo": "7 · La cornisa (combate)",
+   "nivel": "PtCuestas",
+   "sala": 7,
+   "receta": "Nuevo.",
+   "objetivo": "Usar la altura como arma.",
+   "antes": "Una cornisa larga con una rampa a un lado, dos goblins arriba, uno abajo, una roca y un barril.",
+   "solucion": "Empujarlos, aplastarlos o volarlos: el combate normal también vale.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  }
+ ]
+}

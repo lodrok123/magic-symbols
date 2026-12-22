@@ -1,0 +1,50 @@
+{
+ "fecha": "2026-12-22",
+ "autor": "Claude",
+ "titulo": "Rampas y pesos en las ruinas",
+ "juego": true,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Cuatro para Gondemunde y uno para Ruinas 02, montados en PtCuestasRuinas (tecla J: fotos del juego; tools\\probar_puzles_cuestas_ruinas.cmd para jugarlos). Plano visto desde arriba, en casillas, con el norte arriba.",
+ "puzles": {
+  "cr_bancales": {
+   "existe": "Montado en PtCuestasRuinas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas_ruinas, 0 fallos). Sin jugar todavía. Solo pide empujar: sirve antes de tener el agua.",
+   "falta": "Jugarlo.",
+   "riesgo": "Empujar la piedra es lento. La A son unas 5 casillas y la B, unas 14.",
+   "mejora": "Si la B se hace larga, acortar el bancal de abajo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cr_calle": {
+   "existe": "Montado en PtCuestasRuinas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas_ruinas, 0 fallos). Sin jugar todavía.",
+   "falta": "Jugarlo.",
+   "riesgo": "En la B, el momento bueno dura unas cuatro décimas (golpear entre 0,6 y 0,8 s después de prender). El barril vuelve si se pierde.",
+   "mejora": "Si la B sale injusta, alargar un poco la explosión contra ese muro.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cr_patio": {
+   "existe": "Montado en PtCuestasRuinas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas_ruinas, 0 fallos). Sin jugar todavía. La piedra grande quita 16 de 50, la pequeña unos 6 y el barril 33. Lo que cae de arriba ya no lo para el escudo.",
+   "falta": "Jugarlo. La pelea entera no está probada, solo cada caída y la salida del cofre.",
+   "riesgo": "El guerrero no espera debajo. Lo normal será tirar una o dos piedras y rematar a mano.",
+   "mejora": "Si las piedras se quedan cortas, subir el daño de aplastar.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cr_tolva": {
+   "existe": "Montado en PtCuestasRuinas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas_ruinas, 0 fallos). Sin jugar todavía. Con flecha hacen falta tres disparos para llenar el cubo.",
+   "falta": "Jugarlo.",
+   "riesgo": "Va después de la quinta celda: necesita el agua. El cubo gotea y la reja vuelve a bajar, pero el barril ya ha salido.",
+   "mejora": "Que un caño de la bodega pueda llenarlo: ver el análisis del agua.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "cr_montacargas": {
+   "existe": "Montado en PtCuestasRuinas y comprobado en el nivel con empujones, golpes y hechizos reales (prueba_cuestas_ruinas, 0 fallos). Sin jugar todavía. En la B sobran unos 3 s corriendo.",
+   "falta": "Jugarlo.",
+   "riesgo": "En la A hay que esperar unos 8 s con la piedra de tierra en el aire. La mecánica viene de «El contrapeso» (PtCuestas).",
+   "mejora": "Si la espera aburre, dejar que la piedra se suelte antes al volver a pulsar.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  }
+ }
+}

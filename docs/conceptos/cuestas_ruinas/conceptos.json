@@ -1,0 +1,59 @@
+{
+ "puzzles": [
+  {
+   "id": "cr_bancales",
+   "titulo": "1 · Los bancales",
+   "nivel": "PtCuestasRuinas",
+   "sala": 1,
+   "receta": "Nuevo.",
+   "objetivo": "Leer un terreno de tres alturas: lo pesado solo sabe bajar.",
+   "antes": "Gondemunde, terrazas. Dos bancales con una rampa cada uno, una piedra arriba, la losa de peso al pie y una reja.",
+   "solucion": "Bajar la piedra por los escalones o por la rampa.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cr_calle",
+   "titulo": "2 · La calle de los toneles",
+   "nivel": "PtCuestasRuinas",
+   "sala": 2,
+   "receta": "Nuevo.",
+   "objetivo": "Parar algo que rueda en el sitio justo.",
+   "antes": "Gondemunde, barrio. Un barril en lo alto de una calle, un muro agrietado a un lado, una piedra suelta y un socavón al final.",
+   "solucion": "Ponerle un tope al barril, o contar la mecha.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cr_patio",
+   "titulo": "3 · El patio hundido (combate)",
+   "nivel": "PtCuestasRuinas",
+   "sala": 3,
+   "receta": "Nuevo.",
+   "objetivo": "Usar la altura contra quien se cubre de frente.",
+   "antes": "Gondemunde, cárcel. Un patio con dos goblins de escudo y un guerrero, y una muralla a la que se sube por detrás.",
+   "solucion": "Tirarles lo que hay en el borde, o pelear en el paso.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cr_tolva",
+   "titulo": "4 · La tolva",
+   "nivel": "PtCuestasRuinas",
+   "sala": 4,
+   "receta": "Nuevo.",
+   "objetivo": "Que el agua sirva por lo que pesa, no por mojar.",
+   "antes": "Gondemunde, bodega. Una rampa cerrada por una reja, con un barril detrás, un cubo colgado y un muro al otro lado de la calle.",
+   "solucion": "Llenar el cubo, o partir el muro con fuego y agua.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "cr_montacargas",
+   "titulo": "5 · El montacargas (Ruinas 02)",
+   "nivel": "PtCuestasRuinas",
+   "sala": 5,
+   "receta": "Nuevo.",
+   "objetivo": "Contar con que la tierra dura un rato: a veces interesa que se acabe.",
+   "antes": "Ruinas 02. Una rampa que acaba en el plato de un montacargas, una piedra grande arriba, otra pequeña abajo y el cofre en una torre baja.",
+   "solucion": "Hacer que el peso llegue cuando ella ya está subida.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  }
+ ]
+}

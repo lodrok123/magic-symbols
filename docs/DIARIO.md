@@ -18516,6 +18516,34 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Sin arreglar:** previsión con hielo y con hierba (`prueba_prevision_hechizo` 7, `prueba_prevision_reaccion` 1; ya tenían tarjeta), y lo que la prueba de colisiones encuentra en los mapas.
 - Sin jugar por Pablo.
 
+## 22/12/2026 · Pesos, rampas y caídas: el terreno con desniveles y siete puzles
+
+- **Pablo (chat, 22/12):** «Prepara puzzles que aprovechen sistemas de pesos y rampas. Prepara los sistemas y el terreno para aprovechar desniveles y rampas» y «Prepara tambien el proyecto para admitir caidas por desnivel y un sistema de fisicas a varios niveles».
+- **Cómo se escribe en un mapa:** `; desnivel x0 y0 x1 y1 [n]` (terraza), `; rampa x0 y0 x1 y1 <n|s|e|o> [nivel]` y `; caidas`. Sin esas líneas ningún nivel cambia de aspecto. Lo hace `mundo/cuestas_3d.gd`; el generador lleva las tres a las plantillas.
+- **El peso en una cuesta:** barriles y rocas bajan solos si nada los sujeta. Un barril necesita carrerilla para subir un nivel. Empujando solo se sube la roca pequeña. Un seto, un jarrón o la propia jugadora hacen de calzo.
+- **Báscula:** una placa de peso puede ocupar varias casillas (`bandeja=x,y..x,y`) y enciende una piedra por cada peso.
+- **Caídas:** la jugadora, un nivel sin daño; desde dos, 8 por nivel a partir del segundo, y nunca la mata. Un enemigo empujado por un borde pierde 10 por nivel y queda aturdido 0,9 s. Una roca o un barril aplastan a quien esté debajo (8 × peso × niveles). Un barril encendido explota al caer. Lo que cae y se deja atrás vuelve a su sitio. Interruptor: `Choques.CAIDAS`.
+- **Magia entre niveles:** los hechizos siguen el suelo por la rampa y al subir o bajar un nivel; dos niveles de golpe los paran. El haz no sube a una terraza más alta.
+- **Siete puzles** (plantillas `cu_*`, nivel PtCuestas): el calzo, el vallecito, desde arriba, lo que pesa no sube, el contrapeso, la hondonada y la cornisa (combate). Solo fuego y flecha, dos soluciones cada uno. No están en la ruta: pasan antes por el laboratorio (`docs/conceptos/cuestas`).
+- **Pruebas:** `prueba_cuestas` nueva, 0 fallos en sus nueve partes. De 43 pruebas del juego repetidas, fallan las que ya fallaban: `prueba_empujado_goblin` (2), `prueba_generador_regresion`, `prueba_generador_mapas`, `prueba_fantasmas_hechizos` (los mismos 142 choques con aire en la cueva antes y después) y `prueba_conexiones_puzle` (1). `prueba_rocas_empujables` da 5 porque busca la balanza del Bosque 02 doce filas más arriba de donde está hoy.
+- **Sin comprobar:** el coste en milisegundos y la línea de apuntado cuando el blanco está en otro nivel. Sin jugar por Pablo.
+
+## 22/12/2026 · Pesos, rampas y caídas en ruinas: cinco puzles para Gondemunde y Ruinas 02
+
+- **Pablo (chat, 22/12):** «Crea puzzles que aprovechen eso vamos a aprovechar el bioma ruinas y gondemunde para añadir ese concepto».
+- **Cinco puzles** (plantillas `cr_*`, nivel PtCuestasRuinas, láminas en `docs/conceptos/cuestas_ruinas`): los bancales (solo empujar, tres alturas), la calle de los toneles, el patio hundido (combate), la tolva (con agua) y el montacargas (con tierra). Dos o tres soluciones cada uno, con ideas distintas; ninguno pide la flecha.
+- **Aspecto:** en ruinas, el corte de la terraza es de ladrillo y la tapa y la rampa llevan las mismas losas que el suelo. Las cajas y cascotes de adorno ya no salen en terrazas ni rampas.
+- **Regla nueva:** lo que cae desde arriba no lo para el escudo (`Choques.aplastar`).
+- **Pruebas:** `prueba_cuestas_ruinas` (nueva), `prueba_cuestas`, choques, barril_explosion, pesos_colgantes, contorno_altura, empuje_masa y puzles_fisica: 0 fallos.
+- **Medido:** en la calle, golpear el barril vale entre 0,6 y 0,8 s después de encenderlo de un toque. En el montacargas, el muro de tierra deja unos 3,3 s de margen.
+- **Falta:** jugarlos, la pelea entera del patio y ponerlos en su nivel. No se ha tocado Gondemunde (otra sesión, espera el storyboard).
+
+## 22/12/2026 · Puzles de agua: análisis para Gondemunde y Ruinas 02
+
+- **Pablo (chat, 22/12):** «analiza si podemos pulir más los puzzles para agua ya que los vamos a necesitar para goundemounde y ruinas 02».
+- **Análisis** en `docs/ANALISIS_PUZLES_AGUA_GONDEMUNDE_2026-12-22.md`; nada montado. La pila de agua solo mira si se ha mojado, así que todos los hechizos valen igual. El vaso con marca y dos pilas que se mojan a la vez sí distinguen: la flecha no llega.
+- **Propone** retocar cuatro salas de Gondemunde y seis puzles para Ruinas 02 («el agua que baja»), con lo que falta de sistema. Sin decidir por Pablo.
+
 ## 22/12/2026 · Estructura del código: las capas ya están en la rama principal
 
 - **Decisión de Pablo (chat, 22/12):** «Sí, júntala». `claude/estructura-codigo` fusionada en `demo/puzles-por-bioma` (9a55061e9).
