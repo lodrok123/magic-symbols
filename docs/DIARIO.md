@@ -18565,3 +18565,14 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Se entiende así:** de la cueva de Terra Fina a Gondemunde, incluida. Ruinas 02 y el tránsito al pantano se aparcan sin borrar nada; las tres identidades de Ruinas 02 quedan guardadas para cuando se retome.
 - **Qué cambia:** el final de la build pasa a ser la salida de Gondemunde (`HiloDemo.FIN_DE_LA_BUILD` = «Ruinas_01»); Monte Sumicio, de reserva. Gondemunde entra en la rama `playtest/demo-01` cuando su sesión guarde lo que tiene a medias.
 - **Sigue pendiente de Pablo:** el segundo storyboard, con los eventos de Gondemunde.
+
+## 22/12/2026 · Dos peleas en la Prisión Moura
+
+- **DECISIÓN de Pablo (chat):** «Sí, dos peleas». Con enemigos y plantillas ya aceptados: dos guerreros y un arquero en la nave del aljibe (Carga y tirador) y uno o dos limos de fuego con el último guardia (Brasa y agua). Hasta hoy había un solo goblin en todo Gondemunde.
+- **Última reja de Gondemunde:** se cruzaba cerrada con solo arrimarse a los barrotes (visto en una partida del 22/12). La salida ya no se dispara si hay una puerta cerrada en su casilla.
+
+## 22/12/2026 · Cuatro reglas nuevas de física y química para los puzles
+
+- **DECISIÓN de Pablo (chat):** «Sí, móntalas», a la propuesta de `Documents\magic-symbols\FISICA_Y_QUIMICA_EN_LOS_PUZLES_2026-12-22.html`: 1) todo lo que reacciona al fuego contesta a cualquier forma, aunque no baste; 2) el calor se acumula y se escapa, y la cera se derrite con cualquier fuego que dure; 3) una sola llama: el fuego del mundo prende cuerda, barril y brasero apagado, pero un brasero no enciende a otro ni la explosión enciende braseros; 4) una caja y un jarrón lleno pesan 1, como una roca pequeña.
+- **Cómo:** de una en una, cada una con su interruptor y medida antes y después.
+- **Aparte, sin confirmar por Pablo:** Claude da por sustituido el «50 % del fuego con flecha» (11/12) por «sin formas dominantes» (22/12).
