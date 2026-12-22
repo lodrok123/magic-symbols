@@ -18446,3 +18446,23 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - **Pruebas nuevas:** `tools/pruebas_ruta.cmd` (una por nivel), prueba_ruinas01_recorrido (A, B, C, andando y sin recolocar), prueba_solidez_sumicio. prueba_recorrido_sumicio sigue ya la ruta de hoy.
 - **Resultado con la principal fusionada (b4dc18b8c):** los ocho niveles bien; ruta, recorridos de Gondemunde, Canouro y Sumicio, 0 fallos. Todo sin ventana, salvo las capturas.
 - **Build ligera:** medido qué usa la ruta (1,91 de 5,22 GB) y qué se puede excluir (2,61 GB seguros). `preparar_demo --ligera` está preparado, sin exportar ni probar.
+
+### 22/12/2026 · Sonidos estridentes o sintéticos: 8 cambiados y 10 en lámina
+Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; si tienes dudas apártalos para una pregunta con una lámina de revisión».
+- **Medido:** 268 claves (energía entre 2 y 6 kHz, tonalidad, nivel en partida y si el archivo sale de un generador). Criterio: se cambia lo que Pablo no había aprobado y tiene equivalente grabado claro; lo que él eligió o quedó pendiente va a la lámina.
+- **Hallazgo:** el «ping» de debilidad que Pablo retiró (R01) seguía sonando en cada reacción por `FeedbackReaccion3D.SONIDO`, subido hasta 4,5 kHz.
+- **Cambiados:** toque de reacción (clave nueva `reaccion_tono`), `aturdido`, `dano` (4 tomas), `empujado` (3 tomas), `pira`, gota de tinta (clave nueva `gota_tinta`), `golpe_sordo` (3 tomas) y `compuerta_madera`. La reja de hierro pasa a clave propia, `reja_hierro`, con el sonido de siempre.
+- **En la lámina:** trinos, voz al hablar (P10), tinta máxima (R09), brasero de la linde (N13), salida del arco (R06), chorro de la tinaja, aviso de ataque con el cuerpo, bisagra del cofre, secado (N02) y reja.
+- **Sin tocar por estar aprobados aunque midan agudos:** aviso de rayo, pinchos, página, comprar, impactos y flecha de rayo.
+- **Pruebas:** feedback_combate, catalogo_reacciones, sonidos_grabados, sfx_validados, sfx_volumen_cerca, sensacion, sensacion_3, ping_debil (cambiado el dB esperado de `golpe_sordo`), golpe_cuerpo, logros, resolucion_sala y sfx_revision_objetos: 0 fallos. Siguen en rojo, con los mismos fallos de antes, sonidos_grabados_2, sensacion_2, sensacion_4, ajustes_sfx y oclusion_sfx.
+- Nadie los ha oído: están elegidos por medidas y espectrograma. Lámina: `output/sfx_estridentes_2026-12-22/index.html`. Sin commit.
+
+## 22/12/2026 — Sonidos estridentes: Pablo contesta la lámina y queda aplicado
+
+- **DECISIÓN de Pablo (22/12, lámina de las 10 dudas):** trinos B «trino que cae»; voz al hablar A «frase corta de actriz»; tinta máxima B «kalimba que sube»; brasero de la linde A «kalimba»; salida del arco A «madera y aire»; aviso con el cuerpo B «tela que se tensa»; secado B «soplo suave»; reja A «hierro que cae». **Se dejan los actuales** en el chorro de la tinaja y la bisagra del cofre.
+- **Los ocho ya cambiados:** vale a todos. De la gota de tinta: «No hace falta en cada gota. Eliminalo un sonido de recoger muy sutil funcionaria».
+- **Tinta:** fuera `gota_tinta` y su archivo. Clave nueva `recoger_tinta`: la recogida ya aprobada (`kenney_recoger_0`), 6 dB por debajo de la gota de la lámina. Suena la primera de cada tanda; las que llegan con menos de 0,9 s entre una y otra callan (`Combate3D.Botin3D.TANDA_TINTA_MS`).
+- **Catálogo:** 15 claves marcadas `validado`, al nivel que tenían en la lámina. La voz se ha vuelto a sacar de la grabación original porque la muestra de la lámina tenía poca resolución; es el mismo fragmento.
+- **Arreglado de paso:** `ambiente_zona.gd` cogía los trinos de «f» sin mirar qué archivo toca, así que el trino nuevo no habría sonado.
+- **Pruebas:** `prueba_sfx_validados` comprueba ahora las elecciones y la tanda de tinta. Pasadas 16 pruebas de sonido, combate y recogibles: 15 a 0. `prueba_sonidos_grabados_2` sigue con su fallo de antes (pasos del gólem).
+- **Falta:** oír en partida la recogida de tinta, que no estaba en la lámina. Sin commit.

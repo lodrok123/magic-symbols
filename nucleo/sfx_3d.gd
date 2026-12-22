@@ -108,8 +108,8 @@ const CATALOGO: Dictionary = {
 	# 25/11: variante 3 de maullido aprobada.
 	"gato_maullido": {"validado": true, "f": ["oga_gato_maullido_2.ogg"], "f_sint": ["gato_maullido_0.ogg", "gato_maullido_1.ogg"],
 		"db": -9.0, "tono": 0.08},
-	"conversacion_voz": {"f": ["conversacion_voz_0.ogg", "conversacion_voz_1.ogg", "conversacion_voz_2.ogg"],
-		"db": -10.0, "tono": 0.06},
+	"conversacion_voz": {"validado": true, "f_sn": ["sn_conversacion_voz_0.ogg"], "f": ["conversacion_voz_0.ogg", "conversacion_voz_1.ogg", "conversacion_voz_2.ogg"],
+		"db": -10.5, "tono": 0.06},   # 22/12 (Pablo, lámina de estridentes): frase corta de actriz
 	# 13/11 (Pipeline, inventario de SFX): estos cuatro se pedían por `Sfx3D.play` y solo estaban en `Sfx.CATALOGO`, así que NO SONABAN: el mazazo y la muerte del gólem
 	# («derrumbe»), el «Piedra» del gólem y la runa del ritual del chamán («escudo_golpe») y el «ding» de la esquiva perfecta («sello_ok»). Mismos archivos y dB que en Sfx.
 	"derrumbe":     {"f": ["derrumbe.wav"], "f_sn": ["sn_derrumbe_0.ogg"], "db": -7.0, "tono": 0.10},
@@ -134,7 +134,7 @@ const CATALOGO: Dictionary = {
 	"veneno_bola":   {"validado": true, "f": ["limo_golpe.wav"], "f_lc": ["lc_veneno_bola_0.ogg"], "db": -9.0, "tono": 0.08},   # 30/11: caso 78, variante 1   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	"veneno_charco": {"validado": true, "f": ["limo_muere.wav"], "f_lc": ["lc_veneno_bola_1.ogg"], "db": -12.0, "tono": 0.03, "base": 0.85},   # 25/11: caso 21 variante 2 destinada al impacto; 3 dB menos, conserva tono grave
 	"raices_brotan": {"validado": true, "f": ["derrumbe.wav"], "f_lc": ["lc_raices_brotan_1.ogg"], "db": -8.0, "tono": 0.06},
-	"arco":         {"f": ["arco.wav"], "db": -6.0, "tono": 0.08},                                        # el arquero suelta la flecha (antes «arco» estaba en Sfx y nadie lo pedía)   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
+	"arco": {"validado": true, "f_lc": ["lc_arco_0.ogg"], "f": ["arco.wav"], "db": -5.6, "tono": 0.08},   # 22/12 (Pablo, lámina de estridentes): madera y aire. El arquero suelta la flecha (y la trampa de flechas)
 	# 24/11 (Pablo: «sonido metálico al circular»): la VAGONETA (Vagoneta3D). «junta» = el traqueteo de la rueda al pasar cada junta de raíl (una por casilla);
 	# «choque» = el golpe de hierro al chocar rodando; «chirrido» queda solo en curvas. Junta seca propia, choque Kenney (CC0).
 	# 25/11: junta seca y corta, sin cola de campana.

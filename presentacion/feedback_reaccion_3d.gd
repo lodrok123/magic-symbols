@@ -17,7 +17,7 @@ static var ALFA_ANILLO: float = 0.95
 static var ALFA_DESTELLO: float = 0.55         ## opacidad del disco que parpadea en el centro
 static var T_DESTELLO: float = 0.14            ## s que dura ese disco
 static var ALTO_SUELO: float = 0.09            ## u sobre los pies: lo justo para que no se funda con el suelo
-static var SONIDO: String = "ping_debil"       ## PENDIENTE DE SONIDO PROPIO: no hay un tintineo de «reacción»; se reutiliza el de debilidad cambiando el tono por familia (TONOS)
+static var SONIDO: String = "reaccion_tono"    ## 22/12: toque propio (kalimba); antes reutilizaba `ping_debil`, que Pablo había retirado (R01). El tono cambia por familia (FAMILIAS)
 
 ## aviso de `Mundo3D.REACCIONES` -> [clave de PrevisionReaccion3D.ESTILO, peso del anillo, tono del tintineo (0 = sin sonido: la reacción es frecuente y suave)].
 const FAMILIAS: Dictionary = {

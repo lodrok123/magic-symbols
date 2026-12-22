@@ -5785,6 +5785,8 @@ class Botin3D extends MeshInstance3D:
 	const COLOR_VETA: Color = Color("D9A55B")             ## las vetas doradas de la savia
 	const COLOR_BROTE: Color = Color(0.36, 0.66, 0.27)    ## el brote verde de la savia
 	const T_PARPADEO: float = 2.0                          ## s finales en que parpadea
+	const TANDA_TINTA_MS: int = 900                        ## 22/12: las gotas recogidas con menos de esto entre una y otra son la misma tanda y suenan una sola vez
+	static var _ultima_tinta_ms: int = -100000             ## cuándo se recogió la última gota
 	const GRUPO_VIDA: String = "recogible_vida"           ## §11.4: los de vida vivos (la curación pendiente los suma)
 	var tipo: String = TIPO_ORO
 	var valor: float = 0.0                                 ## tinta o vida que da (el oro usa `cantidad`)
@@ -6029,7 +6031,11 @@ class Botin3D extends MeshInstance3D:
 				if t != null:
 					t.recuperar(entra)
 				Combate3D.flotante(get_parent(), position + Vector3(0, 0.5, 0), "+%d tinta" % int(round(entra)), get_meta("color", Color(0.3, 0.55, 1.0)) as Color)     # 24/11: la gota ya no lleva malla propia
-				Sfx.play(self, "tinta_sube", 0.0, -12.0)      # 22/12: por cada gota, 12 dB menos que al subir la tinta máxima (la misma fanfarria)
+				# 22/12 (Pablo: «no hace falta en cada gota; un sonido de recoger muy sutil»): suena la primera de cada tanda y las que llegan seguidas callan.
+				var ahora: int = Time.get_ticks_msec()
+				if ahora - _ultima_tinta_ms > TANDA_TINTA_MS:
+					Sfx.play(self, "recoger_tinta")
+				_ultima_tinta_ms = ahora
 			else:
 				if jugador != null and is_instance_valid(jugador):
 					jugador.curar(entra)
