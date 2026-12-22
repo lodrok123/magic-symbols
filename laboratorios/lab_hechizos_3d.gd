@@ -895,7 +895,7 @@ func guardar() -> bool:
 ## La tabla lista para pegar en el código (la imprime P). Devuelve el texto.
 func tabla_texto() -> String:
 	var t: PackedStringArray = []
-	t.append("# F3 Impacto · constantes de enemigos/combate_3d.gd (y, con «S:», de presentacion/sensacion_3d.gd)")
+	t.append("# F3 Impacto · constantes de enemigos/combate/combate_datos.gd (cadena de capas de Combate3D; y, con «S:», de presentacion/sensacion_3d.gd)")
 	for e in IMPACTO:                                  # (los «dB:» no: se vuelcan con su propia entrada «dB:imprimir ajustes», en formato de catálogo)
 		var n: String = String(e["n"])
 		var base: float = float(impacto_inicial.get(n, 0.0))

@@ -42,7 +42,7 @@ game = [
     'objetos/flotador_3d.gd','objetos/mecanismos/pista_montana.gd',
     'LAB_PUENTES.cmd','laboratorios/PasosDelRio.tscn','laboratorios/pasos_del_rio.gd',
     'jugador/apoyo_movil.gd','objetos/mecanismos/puente_navegable.gd',
-    'mundo/caminos_3d.gd','enemigos/combate_3d.gd','herramientas/prueba_caminos.gd',
+    'mundo/caminos_3d.gd','enemigos/combate_3d.gd','enemigos/combate/combate_datos.gd','enemigos/combate/combate_estados.gd','enemigos/combate/combate_danio.gd','enemigos/combate/combate_movimiento.gd','enemigos/combate/combate_elemental.gd','enemigos/combate/combate_empuje.gd','enemigos/combate/combate_ia_ataques.gd','enemigos/combate/combate_visual.gd','enemigos/combate/combate_muerte.gd','herramientas/prueba_caminos.gd',
     'LAB_VIENTO.cmd','laboratorios/CanalDelViento.tscn','laboratorios/canal_del_viento.gd',
     'mundo/aire_compartido.gd','objetos/mecanismos/banco_viento.gd',
     'presentacion/vela_viento_3d.gd','laboratorios/embarcadero.gd',
