@@ -18496,3 +18496,10 @@ Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; s
 - **Pruebas:** las tres salas y el recorrido a pie (orden A), 0 fallos. Faltan el visto bueno de Pablo en el laboratorio y jugarlo.
 - **Lagar, segunda vuelta (22/12):** se había quedado con una sola forma de agua. La cuba pierde agua siempre (`fuga=` en `colgante`) y se abre con haz sostenido, con dos golpes de agua a medio segundo o con la piedra. Una flecha suelta, o repetida desde la misma página, no basta. 0 fallos en la sala, en el recorrido de las casas y en las dos pruebas de piezas colgantes.
 - **Balanza medida (22/12):** se abre con el haz de agua sostenido 1,75 o 2 s; con 1,5, 2,25 y 2,5 s, no. El haz abre entonces 11 de 12 salas, no 10.
+
+## 22/12/2026 · El agua se gana en Monte Sumicio, después del Canouro
+
+- **Pablo (chat, 22/12):** «vamos a hacer que el agua se obtenga en monte sumicio despues del canouro. Asi tenemos mas tiempo y creamos en goundemounde directamente los puzzles para agua.»
+- **Sustituye** a la quinta celda de Gondemunde como sitio del agua.
+- **Gondemunde (hecho en esta rama):** arranca con fuego y agua (`Niveles.HECHIZOS_RUTA`). La quinta celda se queda sin cofre: su premio sale del reparto de recompensas de toda la demo. El molino se puede hacer al entrar.
+- **Monte Sumicio (sin hacer aquí):** la entrega la monta la sesión del playtest, que está cambiando ese nivel. Tiene que ir en un paso obligatorio y poner `global.sello.agua`.

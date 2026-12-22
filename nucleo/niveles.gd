@@ -85,6 +85,9 @@ const HECHIZOS_RUTA: Dictionary = {
 	#   · buscar: Bosque 02, cofre legendario del claro de la entrada (BosqueProto02, b2_cofre_buscar).
 	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (BosqueCabana, b3_cofre_suelo).
 	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "raido"]},
+	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
+	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).
+	"Ruinas_01": {"sellos": ["agua"]},
 }
 
 

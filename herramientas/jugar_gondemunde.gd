@@ -1,6 +1,6 @@
 ﻿extends SceneTree
-## 22/12/2026 · Para jugar Gondemunde y sus subniveles sueltos, con lo que se lleva en la ruta: los tres glifos de cofre de los bosques (rebote, buscar, suelo) y, dentro de la prisión, las casas
-## o la torre, además el agua. Las partidas van a una carpeta aparte: no toca las de verdad. Lo abre tools\probar_gondemunde.cmd.
+## 22/12/2026 · Para jugar Gondemunde y sus subniveles sueltos, con lo que se lleva en la ruta: los tres glifos de cofre de los bosques (rebote, buscar, suelo). El fuego y el agua
+## los pone la ruta (Niveles.HECHIZOS_RUTA). Las partidas van a una carpeta aparte: no toca las de verdad. Lo abre tools\probar_gondemunde.cmd.
 ##   godot --path . --script res://herramientas/jugar_gondemunde.gd -- [casas | bodega | lavadoiro | lagar | prision | torre]
 const DESTINO: Dictionary = {"casas": ["GondCasas", "en_horno"], "horno": ["GondCasas", "en_horno"], "bodega": ["GondCasas", "en_bodega"], "lavadoiro": ["GondCasas", "en_lavadoiro"],
 	"lagar": ["GondCasas", "en_lagar"], "prision": ["GondPrision", "desde_celda"], "torre": ["GondTorre", "inicio"]}
@@ -24,7 +24,6 @@ func _abrir() -> void:
 	if not d.is_empty():
 		nivel = d[0]
 		Niveles.entrada_pendiente = d[1]
-		Flags.i().poner("global.sello.agua")
 		Flags.i().poner("ruinas01.celda5.abierta")
 		if nivel == "GondTorre":
 			for o in ["pozo", "antorchas", "molino"]:

@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## 21-22/12/2026 · GONDEMUNDE DE PUNTA A PUNTA, A PIE, CON HECHIZOS REALES Y VIAJANDO DE VERDAD ENTRE SUS NIVELES (Ruinas_01, GondCasas, GondPrision, GondTorre).
-## Con el libro de la ruta (solo fuego al entrar): se enciende el corredor (dos braseros abren la quinta celda), se coge el sello de agua, se baja por la trampilla a la Prisión Moura y se
+## Con el libro de la ruta (fuego y agua al entrar: el agua se gana en Monte Sumicio): se enciende el corredor (dos braseros abren la quinta celda), se baja por la trampilla a la Prisión Moura y se
 ## devuelven sus tres ramales al aljibe (se guarda y se recarga a mitad), se sale al claustro con el pozo lleno, se hacen las antorchas y el molino, se sube la Torre de Hedra, se coge el sello
 ## de tierra, se tiende la pasarela de la cima, se baja con la grúa, se pone tierra en la placa del umbral y se pisa la salida. Al final se guarda, se vacía y se recarga.
 ##   -- C   solo la vuelta a la cueva del Canouro (a_canouro)     -- A   prisión → antorchas → molino     -- B   antorchas → molino → prisión     -- T   solo la torre (obras puestas a mano)
@@ -36,25 +36,25 @@ func _escenario() -> void:
 	if orden == "C":
 		await _canouro()
 		return
-	_ok("0.1 el libro de entrada es el de la ruta: solo fuego", Array(Repertoire.active_elements()) == ["fuego"], str(Repertoire.active_elements()))
+	_ok("0.1 el libro de entrada es el de la ruta: fuego y agua", Array(Repertoire.active_elements()) == ["fuego", "agua"], str(Repertoire.active_elements()))
 	print("   glifos de entrada: ", Repertoire.active_sigils())
 	if orden == "H":
 		await _casas()
 	elif orden == "T":
-		Flags.i().poner("global.sello.agua")
 		Flags.i().poner("ruinas01.obras.pozo")
 		Flags.i().poner("ruinas01.obras.antorchas")
 		Flags.i().poner("ruinas01.obras.molino")
 		await _torre()
 	else:
-		await _quinta_celda()
 		if orden == "A":
+			await _quinta_celda()
 			await _prision()
 			await _antorchas()
 			await _molino(false)
 		else:
+			await _molino(true)          # 22/12: se llega con agua, así que el molino se puede hacer nada más entrar, sin haber pisado la cárcel
+			await _quinta_celda()
 			await _antorchas()
-			await _molino(true)
 			await _prision()
 		await _torre()
 		await _umbral()
@@ -353,8 +353,7 @@ func _flag(f: String) -> bool:
 
 func _quinta_celda() -> void:
 	var rj: Node = pz.nodo("rj_celda")
-	var cofre: Node = pz.nodo("cofre_agua")
-	_ok("1.1 la reja de la quinta celda está cerrada y el cofre dentro", rj != null and not bool(rj.get("abierta")) and cofre != null)
+	_ok("1.1 la reja de la quinta celda está cerrada y la trampilla dentro", rj != null and not bool(rj.get("abierta")) and pz.nodo("a_prision") != null)
 	var d_celda: Vector2i = Vector2i(10, 8)
 	_ok("1.2 la casilla de la reja está bloqueada y la del cofre, no es llegable aún", Terreno3D.bloqueada(d_celda) and _camino(Vector2i(9, 28), Vector2i(13, 8)).is_empty())
 	# Los cuatro braseros del corredor: los dos de la puerta primero.
@@ -368,14 +367,8 @@ func _quinta_celda() -> void:
 	_ok("1.5 con los dos braseros de la puerta, la reja sube", bool(b.get("is_lit")) and await _esperar(func(): return bool(rj.get("abierta")), 3.0))
 	_ok("1.6 la reja abierta deja un camino a la celda", not _camino(celda_jugador(), Vector2i(13, 8)).is_empty())
 	_ok("1.7 la flag de la reja queda puesta", _flag("ruinas01.celda5.abierta"))
-	_ok("1.8 antes del cofre, sin agua", not Repertoire.active_elements().has("agua"))
 	_ok("1.9 se entra a la celda andando, por encima de la trampilla, sin que se dispare", await _andar(Vector2i(12, 8), 14.0) and _nivel() == "Ruinas_01", str(celda_jugador()))
-	_ok("1.10 el cofre se abre y da el sello de agua", bool(cofre.call("abrir")))
-	await _esperar(func(): return bool(cofre.get("es_abierto")), 6.0)
-	await _cerrar_laminas()
-	await _libre_tras_cofre("1.cofre agua", cofre as Node3D)
-	_ok("1.11 el sello de agua está en el libro y la flag global puesta", Repertoire.active_elements().has("agua") and _flag("global.sello.agua"), str(Repertoire.active_elements()))
-	_ok("1.12 el cofre queda abierto y con su flag", bool(cofre.get("es_abierto")) and _flag("ruinas01.celda5.cofre"))
+	_ok("1.10 la celda no da ningún sello: se sigue con fuego y agua", Array(Repertoire.active_elements()) == ["fuego", "agua"], str(Repertoire.active_elements()))
 	_ok("1.13 se sale de la celda a pie", await _andar(Vector2i(9, 9), 14.0))
 
 
@@ -521,15 +514,13 @@ func _agua_a_la_pila(cp: Vector2i) -> void:
 # ---------------------------------------------------------------------------------------------------------------------
 
 ## La torre entera, planta a planta, y la bajada con la grúa.
-## Orden H: las cuatro casas del barrio, solo con fuego. Se entra con E desde la calle, se sale andando y se vuelve a la misma puerta.
+## Orden H: las cuatro casas del barrio (con fuego o empujando, y el lagar con dos golpes de agua). Se entra con E desde la calle, se sale andando y se vuelve a la misma puerta.
 ## El horno y el lavadoiro se resuelven aquí con una flecha; el barril de la bodega y la piedra del lagar, en prueba_gondemunde_salas.gd.
 func _casas() -> void:
 	for c in [["horno", Vector2i(7, 17), Vector2i(7, 9)], ["bodega", Vector2i(12, 17), Vector2i(21, 9)],
 			["lagar", Vector2i(7, 20), Vector2i(21, 23)], ["lavadoiro", Vector2i(11, 20), Vector2i(7, 23)]]:
 		var id: String = c[0]
 		await _andar(c[1], 20.0)
-		if id == "lagar":
-			Flags.i().poner("global.sello.agua")          # el lagar se prueba como quien vuelve con agua (el libro la lee al montar el nivel)
 		await _usar_e()
 		_ok("7.%s con E se entra en la casa" % id, _nivel() == "GondCasas" and _celda_a_menos(c[2], 1), "%s %s" % [_nivel(), str(celda_jugador())])
 		if _nivel() != "GondCasas":
@@ -805,7 +796,7 @@ func _guardar_y_recargar() -> void:
 	var rueda: Node = estudio.get_node_or_null("MolinoAcequia")
 	_ok("5.5 la rueda gira, la acequia corre y el pozo está lleno", bool(rueda.get("gira")) and float(obras.get("pozo_nivel")) >= .99)
 	_ok("5.6 las zarzas ya no están", pz.nodo("za") == null or not is_instance_valid(pz.nodo("za")))
-	_ok("5.7 la reja de la quinta celda y el cofre del agua siguen abiertos", bool(pz.nodo("rj_celda").get("abierta")) and bool(pz.nodo("cofre_agua").get("es_abierto")))
+	_ok("5.7 la reja de la quinta celda sigue abierta", bool(pz.nodo("rj_celda").get("abierta")))
 	_ok("5.8 los braseros del corredor siguen encendidos", await _esperar(func(): return bool(pz.nodo("ant_a").get("is_lit")) and bool(pz.nodo("ant_d").get("is_lit")), 3.0))
 	_ok("5.11 el umbral sigue abierto", bool(pz.nodo("rj_u1").get("abierta")) and bool(pz.nodo("rj_u3").get("abierta")))
 	_ok("5.12 el libro tiene fuego, agua y tierra", Repertoire.active_elements().has("agua") and Repertoire.active_elements().has("tierra"), str(Repertoire.active_elements()))

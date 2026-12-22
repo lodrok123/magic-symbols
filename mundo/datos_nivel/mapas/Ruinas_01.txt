@@ -41,6 +41,7 @@
 ; 22/12/2026: las plantas de la torre, la cárcel vieja y las casas son niveles aparte (GondTorre, GondPrision, GondCasas: herramientas/montar_gondemunde.py).
 ; zona 0,0..14,32 ruinas mezcla=0 rotulo=Gondemunde
 ; pieza desde_canouro entrada 9 28 mira=n
+; pieza desde_sumicio entrada 9 28 mira=n
 ; pieza a_canouro salida 9 29 a=PtCanouroJefe:desde_ruinas01 celdas=8,29+9,29+10,29 rotulo=Canouro
 
 ; ---- LA QUINTA CELDA (corredor de la cárcel, lado este, cuarta puerta) ----
@@ -53,7 +54,7 @@
 ; pieza luces_todas contador 10 13 de=8,7+8,9+8,11+10,12
 ; pieza rj_celda puerta 10 8 modelo=reja giro=90 abierto=ruinas01.celda5.abierta
 ; puzle abre_celda cuando=luces_celda.todos hace=rj_celda.abrir
-; pieza cofre_agua cofre 13 8 modelo=legendario sello=agua abierto=ruinas01.celda5.cofre
+; (22/12: aquí iba el cofre del sello de agua, en 13,8. El agua se gana en Monte Sumicio; el premio de la celda, si lo hay, sale del reparto de recompensas de la demo.)
 ; puzle obra_antorchas cuando=luces_todas.todos hace=flag.poner(ruinas01.obras.antorchas)
 
 ; ---- OBRA 1 · EL MOLINO: fuego + haz a las dos zarzas de la acequia (b1_vereda_zarzas) y agua a la pila ----

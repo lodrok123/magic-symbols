@@ -42,6 +42,7 @@ func _correr() -> void:
 	_ok("1.4 la jugadora del juego está en la entrada (9,28)", j != null and celda_j.distance_to(Vector2(9, 28)) <= 1.5, str(celda_j))
 	var e: Node = Niveles._entrada(self, "desde_canouro")
 	_ok("1.5 hay entrada «desde_canouro»", e != null)
+	_ok("1.5b hay entrada «desde_sumicio» (22/12: se llega desde Monte Sumicio)", Niveles._entrada(self, "desde_sumicio") != null)
 	var suelo_local: float = estudio.to_local(j.global_position).y if j != null else -9.0
 	_ok("1.6 los pies de la jugadora a la altura del suelo del estudio", absf(suelo_local - 0.045) < 0.25, "%.3f" % suelo_local)
 
@@ -73,7 +74,7 @@ func _correr() -> void:
 	_ok("4.1d al llegar a la entrada no se dispara sola (0 viajes)", sc != null and int(sc.get("veces")) == 0)
 	_ok("4.1b el umbral está cerrado de entrada (no se llega a la fila 0)", not alcanzables.has(Vector2i(9, 0)))
 	var sellos: Array = Array(Repertoire.active_elements())
-	_ok("4.2 el libro es el de salir del Canouro (solo fuego)", sellos == ["fuego"], str(sellos))
+	_ok("4.2 el libro es el de llegar a Gondemunde: fuego y agua", sellos == ["fuego", "agua"], str(sellos))
 	_fin()
 
 

@@ -765,7 +765,7 @@ func _puerta_celda(sello:bool):
 		taller.marca(tr,Vector3(0,1.27,.652),.47)
 
 ## 21/12/2026 (ruta hasta el pantano, bloque 2): la quinta celda se puede entrar. Es la 4.ª puerta del lado este (z = -16,32), la que cae en el centro de una casilla del
-## mapa (fila 8). Dentro, el cofre con el sello de agua; la reja de la puerta la pone el mapa (pieza `rj_celda`). Solo en modo `incrustado`: el estudio suelto no cambia.
+## mapa (fila 8). Dentro, la trampilla que baja a la prisión (22/12: el agua ya no se gana aquí, sino en Monte Sumicio); la reja de la puerta la pone el mapa (pieza `rj_celda`). Solo en modo `incrustado`: el estudio suelto no cambia.
 const CELDA_QUINTA:=3
 const CELDA_Z:=-16.32        ## z de la puerta de la quinta celda
 const CELDA_X0:=3.3          ## cara interior del muro de la cárcel, hacia el este

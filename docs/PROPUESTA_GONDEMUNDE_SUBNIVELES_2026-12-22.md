@@ -19,11 +19,12 @@ Reglas que siguen todas las salas:
 
 ```
 barrio ── 4 puertas (E) ──► casas ──► vuelve a la misma puerta
-corredor ─► quinta celda (sello de agua) ── trampilla (E) ──► PRISIÓN MOURA ──► aljibe ──► claustro, con el pozo ya lleno
+corredor ─► quinta celda ── trampilla (E) ──► PRISIÓN MOURA ──► aljibe ──► claustro, con el pozo ya lleno
 pozo + antorchas + molino ──► puerta de la TORRE DE HEDRA ──► cima (sello de tierra) ── grúa ──► calle ──► umbral
 ```
 
-- La trampilla está en la celda donde se gana el agua: lo primero que se hace con ella es bajar a usarla.
+- Se llega con agua: se gana en Monte Sumicio, tras el Canouro (Pablo, 22/12). Por eso el molino, junto a la entrada, se puede hacer nada más llegar, y las tres obras van en cualquier orden.
+- La quinta celda ya no da el agua: es la bajada a la prisión. No tiene cofre hasta que se decida el reparto de recompensas de la demo.
 - Devolver el agua a la prisión **es** la obra del pozo. Antes esa obra era echar agua a un cubo en el claustro.
 - Los braseros encendidos del corredor se recuerdan al entrar y salir de un subnivel.
 
@@ -36,7 +37,7 @@ pozo + antorchas + molino ──► puerta de la TORRE DE HEDRA ──► cima (
 | El lavadoiro | a medio llenar, el arcón va en una batea | llenar el caño · llenarlo con el haz · quemar la soga y vaciarlo | 35 de oro y poción |
 | El lagar | desmontado: nadie carga la viga | llenar la cuba más deprisa de lo que pierde (haz sostenido o dos golpes de agua seguidos) · empujar la piedra debajo | 45 de oro y poción |
 
-Las cuatro se pueden abrir al llegar, solo con fuego o empujando. Quien vuelva con agua tiene además la otra manera en la bodega, el lavadoiro y el lagar.
+Las cuatro se pueden abrir con fuego o empujando. La bodega, el lavadoiro y el lagar tienen además su manera con agua. El horno es la única sin agua: es la casa del fuego.
 
 ## La Prisión Moura: tres ramales hacia un aljibe
 

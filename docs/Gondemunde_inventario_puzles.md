@@ -4,6 +4,8 @@ Propuesta de Claude, 19/12/2026, para que la revise Pablo. Acompaña a `docs/Gon
 
 **Lo que fija Pablo (19/12):** las ruinas van después del Canouro y aquí se gana el **agua**. Los puzles tienen que salir **del abandono del sitio**, por ejemplo activar un mecanismo que llena un pozo. Hay dos zonas grandes, **la cárcel y la torre**; el resto son zonas pequeñas y acotadas.
 
+**Cambio del 22/12 (Pablo):** el agua ya no se gana en la quinta celda, sino en Monte Sumicio, después del Canouro. A Gondemunde se llega con ella. Lo de abajo que habla de «sin agua hasta la quinta celda» ya no vale.
+
 **Lo que añade Pablo (19/12, más tarde):** la **gran recompensa de la Torre da Hedra es la tierra**. Todo lo demás se resuelve con **agua y fuego**. Con el «vale» quedan aceptados: el agua en la quinta celda, la torre como depósito que se sube llenándola y el metapuzle de las tres obras.
 
 **Con qué llega la jugadora:** fuego y los 8 glifos de la ruta (flecha, haz, muro, raido, suelo, rebote, buscar y carga). **La tierra todavía no.** Lo que hace el agua según lo decidido:
