@@ -2,7 +2,7 @@ extends SceneTree
 ## 20/12/2026 · RUINAS 01 (GONDEMUNDE) DENTRO DEL JUEGO (escenas/ruinas01_mundo.gd). Carga el nivel como lo carga un viaje y mira:
 ## 1) que el estudio está incrustado (sin cámara ni jugadora propias) y la jugadora del juego en la entrada; 2) que manda la solidez por colisión y
 ## los muros del estudio bloquean; 3) que a pie se va de la entrada a la salida del patio (por el portón, el barrio y la cárcel) y que la rampa de
-## la torre está cerrada; 4) la salida a Ruinas 02 y el libro (el de salir del Canouro: solo fuego). Pinta el mapa de lo que se pisa.
+## la torre está cerrada; 4) la salida al tránsito del pantano (detrás del umbral) y el libro (el de salir del Canouro: solo fuego). Pinta el mapa de lo que se pisa.
 ##   godot --headless --path . --fixed-fps 30 --script res://herramientas/prueba_ruinas01.gd
 
 const ESPERA_MS: int = 120000
@@ -60,9 +60,18 @@ func _correr() -> void:
 
 	var sa: Node = null
 	for s in get_nodes_in_group("salida_nivel"):
-		if is_instance_valid(s) and String(s.name) == "a_ruinas02":
+		if is_instance_valid(s) and String(s.name) == "a_transito":
 			sa = s
-	_ok("4.1 hay salida a Ruinas 02", sa != null and String(sa.get("destino")) == "Ruinas_02:desde_ruinas01", String(sa.get("destino")) if sa else "")
+	# 21/12/2026 (bloque 2 de la ruta): la salida ya no va a Ruinas 02 sino al tránsito al pantano; está detrás del umbral (reja cerrada).
+	_ok("4.1 hay salida al tránsito del pantano", sa != null and String(sa.get("destino")) == "TransitoPantano:desde_ruinas01", String(sa.get("destino")) if sa else "")
+	# 21/12/2026: la vuelta a la cueva del Canouro, en el extremo sur, detrás de la entrada: nace desarmada, no se dispara al llegar.
+	var sc: Node = null
+	for s2 in get_nodes_in_group("salida_nivel"):
+		if is_instance_valid(s2) and String(s2.name) == "a_canouro":
+			sc = s2
+	_ok("4.1c hay salida de vuelta a la cueva del Canouro", sc != null and String(sc.get("destino")) == "PtCanouroJefe:desde_ruinas01", String(sc.get("destino")) if sc else "")
+	_ok("4.1d al llegar a la entrada no se dispara sola (0 viajes)", sc != null and int(sc.get("veces")) == 0)
+	_ok("4.1b el umbral está cerrado de entrada (no se llega a la fila 0)", not alcanzables.has(Vector2i(9, 0)))
 	var sellos: Array = Array(Repertoire.active_elements())
 	_ok("4.2 el libro es el de salir del Canouro (solo fuego)", sellos == ["fuego"], str(sellos))
 	_fin()
@@ -93,7 +102,7 @@ func _fila_pisada(v: Dictionary, fila: int) -> bool:
 
 func _pintar(v: Dictionary) -> void:
 	print("   mapa (o = a pie, # = bloqueada, . = libre sin llegar):")
-	for y in range(32):
+	for y in range(49):
 		var s := "   %2d " % y
 		for x in range(15):
 			var c := Vector2i(x, y)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://escenas/ruinas01_mundo.gd" id="1_mundo"]
 [ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://escenas/ruinas01_reservas.gd" id="3_res"]
 
 [node name="PruebaRuinas01" type="Node3D"]
 script = ExtResource("1_mundo")
@@ -23,3 +24,6 @@ bordes_blandos = false
 
 [node name="Puzles" type="Node" parent="."]
 script = ExtResource("2_pz")
+
+[node name="Reglas" type="Node" parent="."]
+script = ExtResource("3_res")
