@@ -437,4 +437,6 @@ func montar(jugador:Node3D) -> void:
 	_ronda("VigiaDeLaTorre",1,1.08,1.21,[
 		[26.65,28.8,1.6,-95],[27.7,29.65],[27.8,31.9,2.1,95],[26.85,32.45],
 		[25.3,31.4],[23.9,31.25],[21.4,29.1,1.6,-95],[22.25,27.35],[24.8,26.8,2.1,180],[26.1,27.2]],Color("905643"))
+	for rojo in [false,true]:
+		preload("res://escenas/guarnicion_sumicio.gd").new().montar(self,rojo)
 	print("OFICIOS ",turnos.size()," puestos y enseres ",piezas)

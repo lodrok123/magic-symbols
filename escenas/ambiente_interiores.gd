@@ -1,6 +1,7 @@
 extends Node3D
 ## Decoración no sólida. Se monta después de medir los muebles originales.
 ## Los objetos utilizables, sus anclas y los colliders viven en las escenas editables.
+const Taller=preload("res://escenas/taller_interiores.gd")
 const LINO=preload("res://arte/modelos/ropa_int_teja_lino_marfil_tejido.png")
 const ROCA=preload("res://arte/suelo_meshy/empedrado_sumicio_granito.png")
 const VETA=preload("res://arte/texturas_madera/corteza_metasequoia_128.jpg")
@@ -24,12 +25,13 @@ static func vestir(raiz:Node3D,id:int) -> void:
 	arte.sala=raiz
 	arte.indice=id
 	arte.rng.seed=515+id
-	arte.tono=["a54027","ad7840","81365d","347065","31504a","76312b","43567d","345942","3c4a69","78304d"][id]
+	arte.tono=["a54027","ad7840","81365d","347065","31504a","883531","305d51","265145","28585a","7d2c38"][id]
 	if id<5:
 		arte._casa()
 	else:
 		arte._torre(id-5)
 	preload("res://escenas/atrezo_interiores_sumicio.gd").montar(arte,id)
+	Taller.montar(arte,id)
 
 static func ambiente(cam:Camera3D) -> void:
 	var en:=Environment.new()
@@ -111,16 +113,11 @@ func _vela(p:Vector3,h:=.25,energia:=1.25) -> void:
 	_palo(p,p+Vector3.UP*.055,.12,HIERRO)
 	_palo(p+Vector3.UP*.045,p+Vector3.UP*h,.058,CREMA)
 	_bola(p+Vector3.UP*(h+.062),Vector3(.073,.135,.073),"ffcb63",true)
-	_luz(p+Vector3.UP*(h+.19),"ffb452",energia,1.8)
+	_luz(p+Vector3.UP*(h+.19),"ffbb76",energia,1.8)
 
 func _lampara(p:Vector3) -> void:
-	_caja(p+Vector3.UP*.19,Vector3(.32,.08,.32),HIERRO)
-	_caja(p-Vector3.UP*.19,Vector3(.31,.065,.31),HIERRO)
-	_bola(p,Vector3(.26,.39,.26),"ffbf62",true)
-	for i in [-1,1]:
-		for j in [-1,1]:
-			_caja(p+Vector3(.105*i,0,.105*j),Vector3(.025,.38,.025),HIERRO)
-	_luz(p+Vector3(0,-.17,.23),"ffb159",2.4,3.35)
+	Taller.pieza(self,"Farol",p-Vector3.UP*.291,Vector3(0,.697,0))
+	_luz(p+Vector3(0,-.17,.23),"ffc282",1.71,3.35)
 
 func _alfombra(p:Vector3,an:float,fo:float,c:String) -> void:
 	_caja(p,Vector3(an,.017,fo),c,LINO)
@@ -130,8 +127,14 @@ func _alfombra(p:Vector3,an:float,fo:float,c:String) -> void:
 		_caja(p+Vector3((an*.5-.07)*lado,.012,0),Vector3(.036,.005,fo-.07),OCRE,LINO)
 		for j in range(13):
 			_caja(p+Vector3((j-6)*an/14.,0,fo*.5*lado),Vector3(.027,.011,.13),CREMA,LINO)
+	var r:=minf(an,fo)*.147
 	for j in [-1,0,1]:
-		_caja(p+Vector3(an*.22*j,.013,0),Vector3(.16,.006,.16),OCRE,LINO,.785)
+		var centro:=p+Vector3(an*.254*j,.012,0)
+		var lado:float=r*(1. if j==0 else .58)
+		for giro in [0.,PI*.25]:
+			_caja(centro+Vector3.UP*giro*.002,Vector3(lado,.007,lado),OCRE,LINO,giro)
+		_caja(centro+Vector3.UP*.006,Vector3(lado*.65,.006,lado*.65),c,LINO,.785)
+		_caja(centro+Vector3.UP*.011,Vector3(lado*.34,.006,lado*.34),CREMA,LINO,.785)
 
 func _altura(path:String) -> Vector3:
 	var mi:=sala.get_node(path) as MeshInstance3D
@@ -139,10 +142,8 @@ func _altura(path:String) -> Vector3:
 	return Vector3(caja.get_center().x,caja.end.y,caja.get_center().z)
 
 func _barro(p:Vector3,h:float,c:String) -> void:
-	_bola(p+Vector3.UP*h*.41,Vector3(.68,.81,.68)*h,c)
-	_palo(p+Vector3.UP*(h*.62),p+Vector3.UP*(h*.94),h*.17,c)
-	_palo(p+Vector3.UP*(h*.9),p+Vector3.UP*h,h*.21,c)
-	_palo(p+Vector3.UP*h,p+Vector3.UP*(h+.006),h*.145,HIERRO)
+	var modelo:="Elixir" if c in ["4a856c","49736b","638064"] and h<.47 else "Jarra"
+	Taller.pieza(self,modelo,p,Vector3(0,h,0),sin(p.x+p.z)*.58)
 
 func _ramo(p:Vector3,h:float,col:String) -> void:
 	_palo(p,p-Vector3.UP*h,.014,"a29751")
@@ -207,6 +208,9 @@ func _estante_lateral(lado:int,botica:bool) -> void:
 	# Los estantes quedan adosados al borde interior del muro curvo.
 	for j in 3:
 		var a:=lado*(1.55+j*.25)
+		if not botica and j==1:
+			Taller.pieza(self,"Librero",Vector3(sin(a)*4.65,.012,-cos(a)*4.65),Vector3(1.195,1.66,.47),-a)
+			continue
 		var d:=Vector3(sin(a),0,-cos(a))
 		var der:=Vector3(cos(a),0,sin(a))
 		_caja(d*4.86+Vector3.UP*.85,Vector3(1.19,1.58,.12),"805134",VETA,-a)
@@ -290,7 +294,7 @@ func _casa() -> void:
 	match indice:
 		0:
 			_brasas(Vector3(2.22,.47,-2.94),.65)
-			_luz(Vector3(2.11,1.02,-2.65),"ff8032",3.15,2.7)
+			_luz(Vector3(2.11,1.02,-2.65),"ff8539",1.17,2.7)
 			_bola(Vector3(2.27,.56,-2.99),Vector3(.46,.19,.15),"ff8733",true)
 			_alfombra(Vector3(.03,.349,-1.81),1.51,.81,tono)
 			_balda(Vector3(.22,1.43,-4.55),1.87,false)
@@ -302,11 +306,6 @@ func _casa() -> void:
 				var p:=Vector3(rng.randf_range(-3.92,-1.48),.036,rng.randf_range(.62,2.88))
 				if p.length()<4.25:
 					_caja(p,Vector3(.027,.016,rng.randf_range(.17,.52)),["cb9a49","e3b45e","9f7144"][i%3],null,rng.randf_range(-PI,PI))
-			for j in 3:
-				var p:=Vector3(-.68+j*.66,.63,-4.25)
-				_caja(p,Vector3(.61,.58,.68),"c9994b",LINO)
-				for k in [-1,1]:
-					_caja(p+Vector3(k*.19,0,0),Vector3(.034,.6,.7),"73502b")
 			_alfombra(Vector3(.33,.349,-1.69),1.81,.92,tono)
 			_luz(Vector3(-2.57,2.08,1.85),"ffc97c",2.05,3.65)
 			_luz(Vector3(2.,2.,-3.1),"a0ccff",1.65,3.9)
@@ -318,8 +317,6 @@ func _casa() -> void:
 				var p:=Vector3(.53+i*.377,1.98,-4.3+i*.122)
 				_bola(p-Vector3.UP*.48,Vector3(.28,1.+.23*sin(i*1.6),.26),colores[i])
 				_caja(p-Vector3.UP*.33,Vector3(.29,.048,.28),CREMA,LINO)
-			for i in 9:
-				_caja(Vector3(3.36,.71+i*.073,-2.1),Vector3(.09,.073,.79),colores[(i/2)%6],LINO)
 			_luz(Vector3(2.38,2.28,-2.4),"ffd3b3",2.9,3.8)
 		3:
 			# La tarima antigua de la tienda flotaba por encima de los pies y del umbral.
@@ -399,6 +396,11 @@ func _arco(x:float,n:int) -> void:
 	_caja(Vector3(x,.63,-5.47),Vector3(2.07,.145,.45),"bfaf95",ROCA)
 	_caja(Vector3(x,1.44,-5.52),Vector3(.042,1.58,.04),HIERRO)
 	_caja(Vector3(x,1.94,-5.52),Vector3(1.56,.04,.04),HIERRO)
+	for lado in [-1,1]:
+		_caja(Vector3(x+lado*.19,2.132,-5.493),Vector3(.038,.554,.044),"88552b").rotation.z=lado*.785
+		_caja(Vector3(x+lado*.19,1.748,-5.493),Vector3(.038,.554,.044),"88552b").rotation.z=-lado*.785
+	_caja(Vector3(x,1.94,-5.465),Vector3(.148,.148,.055),"c1823c").rotation.z=.785
+	_caja(Vector3(x,1.94,-5.424),Vector3(.096,.096,.033),"236652").rotation.z=.785
 	_luz(Vector3(x,2.37,-4.75),["fff0cd","ff9955","abedce","839fff","ff9466"][n],2.,4.2)
 
 func _torre(n:int) -> void:
@@ -446,13 +448,12 @@ func _torre(n:int) -> void:
 		var lado:float=signf(pie.x)
 		_lampara(pie+Vector3(.84*lado,.85,0))
 		_palo(pie+Vector3(.84*lado,0,0),pie+Vector3(.84*lado,.76,0),.062,NOGAL)
-		_luz(pie+Vector3(0,1.09,0),"ffda8b",1.24,2.4)
+		_luz(pie+Vector3(0,1.16,.33),"ffda8b",.73,2.4)
 	_luz(Vector3(0,3.85,1.3),["ffdfb0","e4b587","b5e0cb","8aacf8","e4b1b8"][n],3.05,9.)
 	match n:
 		0:
-			_luz(Vector3(.6,2.6,-3.2),"ffda93",2.5,4.8)
-			for i in 3:
-				_balda(Vector3(-4.46,.56+.52*i,-5.46),1.69,true)
+			_luz(Vector3(.6,2.6,-3.2),"ffda93",2.11,4.8)
+			Taller.pieza(self,"Librero",Vector3(-4.51,.03,-5.43),Vector3(1.724,2.38,.473))
 			_enredadera(Vector3(-1.5,3.04,-5.25),1.13)
 			_enredadera(Vector3(3.43,3.04,-5.25),1.48)
 			_alfombra(Vector3(0,.056,2.56),1.46,1.55,tono)
@@ -460,16 +461,15 @@ func _torre(n:int) -> void:
 			for j in 5:
 				var suf:="" if j==0 else str(j+1)
 				var p:=_altura("Muebles/Puesto"+str(j+1)+"/Pupitre"+suf)
-				_vela(p+Vector3(-.15,0,-.17),.22+j*.023)
-			for i in 3:
-				_balda(Vector3(2.88,.55+.54*i,-5.5),1.94,true)
+				p.y=.527
+				_vela(p+Vector3(-.224,0,-.154),.156+j*.011,.6)
+			Taller.pieza(self,"Librero",Vector3(2.88,.029,-5.43),Vector3(1.92,2.44,.5))
 			for j in 6:
 				_ramo(Vector3(-5.+.24*j,1.89,-5.45),.8+(j%3)*.17,"859252")
-			_luz(Vector3(.2,1.6,-3.86),"ffd086",1.55,2.62)
+			_luz(Vector3(.335,1.813,-3.53),"ffdcad",.528,2.62)
 		2:
 			for x in [-4.36,.41,4.86]:
-				for i in 5:
-					_balda(Vector3(x,.31+.53*i,-5.45),1.3 if x>4 else 1.85,true)
+				Taller.pieza(self,"Librero",Vector3(x,.029,-5.43),Vector3(1.344 if x>4 else 1.916,2.854,.511))
 			for x in [-3.26,-1.23,1.63,3.91]:
 				_enredadera(Vector3(x,3.05,-5.2),rng.randf_range(1.11,2.28))
 			var archivo:=sala.get_node("Estanteria/ArmarioMapas") as Node3D
@@ -479,20 +479,19 @@ func _torre(n:int) -> void:
 			_luz(Vector3(-2.1,1.84,-4.2),"90aeff",1.94,3.35)
 			_luz(Vector3(-2.,1.62,4.06),"ffc37a",2.2,2.8)
 			_luz(Vector3(2.,2.,-3.48),"8faaff",1.15,4.1)
+			_luz(Vector3(1.58,2.02,4.01),"91b9ff",1.67,4.52)
 			for x in [-3.34,.27,4.1]:
 				_lampara(Vector3(x,1.44,-5.33))
-			_alfombra(Vector3(-2.25,.056,3.37),1.39,.8,"496f53")
+			_alfombra(Vector3(-2.25,.056,3.37),1.39,.8,"27605b")
 			for j in 3:
 				_caja(Vector3(.95+.22*j,1.62,-5.44),Vector3(.24,.91,.16),"4e6d5e",LINO).rotation.z=(j-1)*.14
 			_balda(Vector3(.36,2.18,-5.46),1.64,true)
 		4:
 			_luz(Vector3(.18,2.,-3.29),"ffdaaa",.81,4.18)
-			for j in 3:
-				_balda(Vector3(-4.4,1.04+j*.55,-5.45),1.73,true)
+			Taller.pieza(self,"Librero",Vector3(-4.42,.03,-5.41),Vector3(1.842,2.8,.51))
 			for x in [-.94,1.64]:
 				_lampara(Vector3(x,1.71,-5.31))
 			for j in 5:
 				_palo(Vector3(1.02+j*.112,1.,-5.41),Vector3(1.02+j*.112,2.83,-5.41),.085,"70283c",LINO)
 			_enredadera(Vector3(3.82,3.,-5.34),1.21)
 			_alfombra(Vector3(0,.06,2.89),2.5,2.28,tono)
-

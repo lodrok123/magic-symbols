@@ -122,12 +122,17 @@ func _casa(casa:Node3D,maq) -> void:
 		if absf(p.y-casa.global_position.y)>.33:
 			continue
 		_laja(p,rng.randf_range(.3,.68),rng.randf_range(.29,.55),rng.randf_range(.095,.26),a,Color("aaa98e").lightened(rng.randf_range(.01,.32)))
+		# Mantener el musgo y los helechos por debajo de las jardineras del frente.
+		var bajo_ventana:=cos(a)>.26
 		if sin(a*3.1+casa.position.x)>.03:
 			_planta("roca_musgo_p",p+lado*.13,.78,.15,a)
 			if i%2==0:
-				_planta("helecho_ancho",p+lado*.26,rng.randf_range(.55,1.08),rng.randf_range(.29,.62),a)
+				_planta("helecho_ancho",p+lado*.26,rng.randf_range(.55,1.08),rng.randf_range(.29,.62)*(.48 if bajo_ventana else 1.),a)
 		if i%5==1:
-			_planta("musgo_colgante",p-lado*.05+Vector3.UP*.35,.68,.57,a)
+			if bajo_ventana:
+				_planta("musgo_colgante",p-lado*.05+Vector3.UP*.12,.49,.241,a)
+			else:
+				_planta("musgo_colgante",p-lado*.05+Vector3.UP*.35,.68,.57,a)
 
 func montar(maq) -> void:
 	rng.seed=8201
