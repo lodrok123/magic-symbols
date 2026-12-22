@@ -34,7 +34,8 @@ piezas `.tscn`. La cámara es **ortogonal, fija a 60°**, y gira en pasos de
 
 | escena | qué es |
 |---|---|
-| `escenas/PruebaBosque.tscn` | **escena principal** (`project.godot`): el Bosque |
+| `escenas/Arranque.tscn` | **escena principal** (`project.godot`): de aquí sale el juego |
+| `escenas/PruebaBosque.tscn` | el Bosque, la escena principal hasta que llegó `Arranque` |
 | `escenas/PruebaBosque01.tscn`, `PruebaJugabilidadBosque*.tscn`, `PruebaNivelBosque.tscn` | variantes del Bosque 01 (nivel horneado en `mundo/datos_nivel/Nivel_Bosque_01.tscn`) |
 | `escenas/PruebaTest2.tscn`, `PruebaJugabilidad3D.tscn`, `PruebaNivelPruebas3D.tscn` | el laboratorio de elementos, el mapa de jugabilidad y el de una pieza de cada |
 | `escenas/PruebaTitan.tscn`, `PruebaTerraFina.tscn` | pruebas de escala y de terreno |
@@ -58,6 +59,47 @@ clase `PruebaTest2`) con otro nivel.
 > laboratorios `VfxLab*`, con losas de 128×64 y personajes en atlas de 8
 > direcciones. La prueba de septiembre había consolidado el isométrico; el
 > paso a 3D lo reemplazó (`docs/DECISIONES_CHATS.md` §2).
+
+---
+
+## Mapa del código (22/12/2026)
+
+### Los tres archivos grandes, en capas
+
+La maqueta, los puzles y el combate eran tres scripts de entre 5.800 y
+9.400 líneas. Cada uno es ahora una **cadena de herencia**: cada capa
+`extends` la anterior y el archivo de siempre queda al final, con su ruta,
+su `class_name` y su ciclo de vida. Para quien los usa no cambia nada.
+
+| archivo | capas (de la más baja a la más alta) |
+|---|---|
+| `escenas/puzle.gd` (`Puzle3D`) | `escenas/puzle/`: `datos`, `bancal`, `clases` (puerta, vigía, cerrojo, cofre), `lector` (el texto del `.txt`), `reglas`, `piezas` (una función `_crear_<tipo>` por pieza) |
+| `presentacion/prueba_test2.gd` (`PruebaTest2`) | `presentacion/maqueta/`: `datos`, `shaders`, `rejilla_suelo`, `cauce`, `orilla_hielo`, `decorado_reactivos`, `cueva_ruinas`, `letras_nivel`, `personajes_hierba`, `estado_suelo`, `camara`, `bosque_agua` |
+| `enemigos/combate_3d.gd` (`Combate3D`) | `enemigos/combate/`: `datos`, `estados`, `danio`, `movimiento`, `elemental`, `empuje`, `ia_ataques`, `visual`, `muerte` |
+
+- **Dónde va lo nuevo.** Todas las constantes, variables y `@export` van en
+  la capa `datos`. Una función va en la capa de su tema. Una capa puede usar
+  lo de las de debajo; si necesita llamar a una función de más arriba, la
+  declara `@abstract` con la misma firma.
+- **Leer constantes o código desde fuera.** `get_script_constant_map()` y
+  `source_code` solo devuelven lo del último archivo. Se usa
+  `ConstantesGuion.de(script)` y `ConstantesGuion.fuente(script)`
+  (`nucleo/constantes_guion.gd`), que recorren toda la cadena.
+- **Volver a trocear.** `tools/trocear_gd.py` con el `reparto_*.json` de cada
+  carpeta rehace las capas desde el archivo entero. Sirve para fusionar una
+  rama que todavía lo tenga sin partir: se toma su versión del archivo, se
+  relanza la herramienta y se para si aparece algo sin capa asignada.
+
+### El juego no depende de los laboratorios
+
+`escenas/`, `jugador/`, `mundo/`, `enemigos/`, `objetos/`, `presentacion/`,
+`magia/` y `nucleo/` no cargan nada de `laboratorios/` ni de
+`herramientas/`. Lo vigila `herramientas/prueba_capas.gd`, en la batería
+rápida, con una lista corta de excepciones (escenas de prueba y pilotos).
+Lo que un laboratorio aporta al juego se muda a su carpeta de juego:
+`tools/mudar_rutas.py` mueve el archivo y corrige las rutas según
+`tools/mudanzas_laboratorios.json`, y se puede repetir después de fusionar
+una rama que use las rutas viejas.
 
 ---
 
@@ -837,8 +879,8 @@ elemento; lo que falta está en `docs/DISENO_FUTURO.md`.
 
 #### `Combate3D` — un nodo para todos
 
-`enemigos/combate_3d.gd` es un `Area3D` que lleva **en un solo archivo**
-la IA, la vida, la tabla de debilidades, los efectos y el botín. Se cuelga
+`enemigos/combate_3d.gd` es un `Area3D` que lleva **en un solo nodo**
+(repartido en capas, ver *Mapa del código*) la IA, la vida, la tabla de debilidades, los efectos y el botín. Se cuelga
 **junto a** un modelo `Pj3D`, que no sabe nada de IA, con
 `Combate3D.equipar(modelo, mundo, jugador, lanz)`. Es hermano del modelo,
 no hijo: así su posición es la del mundo, y cada fotograma se la copia al
@@ -1028,7 +1070,7 @@ reglas:
 | `kit` | `"pruebas"` da todo el repertorio |
 | `fuego_nuevo`, `vitrina_vfx`, `usar_escena` | variantes de presentación |
 
-Por ejemplo, `PruebaBosque.tscn` (la escena principal) pone el nivel
+Por ejemplo, `PruebaBosque.tscn` pone el nivel
 `Bosque` con las reglas `bosque`. `PruebaBosque01.tscn` pone `Bosque_01`
 y le cuelga dos nodos hijos, *Reglas* (`bosque_01_3d.gd`) y *Puzles*
 (`puzle.gd`).
@@ -1665,15 +1707,16 @@ lo que es diseño nuevo, en `docs/DISENO_FUTURO.md`):
 - **El viento ya no arrastra elementos**: `trazar` calcula la carga, pero
   `HechizoVivo` no la usa (ver la Historia de *Las piezas del sistema*).
   Decidir si se recupera o se retira `carried_element`.
-- **Partir la maqueta** (`prueba_test2.gd`, 5 600 líneas) según la M5 de
-  `docs/ARQUITECTURA_MODULAR.md`, y quitarle las lecturas de constantes
-  de nivel y de privados (ver *Niveles*).
+- **Quitarle a la maqueta** las lecturas de constantes de nivel y de
+  privados (ver *Niveles*). Partida en capas ya está desde el 22/12.
+- **Partir `magia/lanzador_3d.gd`**, el script de juego más grande que
+  queda entero.
 - **Bugs conocidos**: el jugador se salta el muro estando elevado; el
   arquero recibe daño de más del circuito tras morir (tarea 1.2 del plan).
 - **Restos que confunden**: el indicador de voltereta de `page_hud.gd`
   busca un método que ya no existe (y rotula «Espacio» en vez de `Ctrl`);
   el loberno hereda nombre y debilidades del guerrero; `Estado` no se
-  guarda y `Estado.nuevo()` no lo llama nadie; `spellcaster.gd`, los
+  guarda y `Estado.nuevo()` no lo llama nadie; los
   campos de sprites de `RuneData` y `Lanzador3D._barrido` / `_una_ola`
   son código muerto. Hay comentarios desfasados en `hechizo.gd` («aún no
   lo lee nadie»), en la cabecera de `lanzador_3d.gd` y en la de
