@@ -1,4 +1,4 @@
-﻿class_name ConstantesGuion
+class_name ConstantesGuion
 extends RefCounted
 ## Las constantes (y el texto) de un script INCLUIDAS las de sus scripts base.
 ##
