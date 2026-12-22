@@ -103,10 +103,10 @@
 ; pieza en_lavadoiro entrada 7 23 mira=n
 ; pieza sale_lavadoiro salida 7 24 a=Ruinas_01:casa_lavadoiro marca=si
 
-; ---- EL LAGAR (gs_lagar) · La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso. ----
+; ---- EL LAGAR (gs_lagar) · La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso, y las duelas están abiertas: lo que no llega a chorro se escurre. ----
 ; pieza cat4_cofre cofre 21 18 abierto=gondcasas.gs_lagar.cofre da=oro:45+pocion:1
 ; pieza cat4_rj puerta 21 19 modelo=reja abierto=gondcasas.gs_lagar.puerta
-; pieza cat4_cuba colgante 19 21 tipo=cubo pide=2 dosis=3 chorro=1.8 lado=n
+; pieza cat4_cuba colgante 19 21 tipo=cubo pide=2 chorro=1.8 lado=n
 ; pieza cat4_ro roca_empujable 22 21 tam=mediana
 ; puzle cat4_abre cuando=cat4_cuba.tira hace=cat4_rj.abrir
 ; atrezo tinaja_ruina 25 20 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64

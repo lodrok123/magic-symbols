@@ -6,7 +6,7 @@
 ###....#..##.......###ccccccccc##.......###
 ###....#..##....#..###ccccccccc##.......###
 ###....#..##....#..###ccccccccc##.......###
-###.......##....##R###.........##.......###
+###.......##....#zz###.........##.......###
 ###....#####........##.........##.......###
 ###.###########.######.#.....#.#####.######
 ###R###########R######.........#####R######
@@ -30,11 +30,11 @@
 ; techo -1 -1 44 28
 ; zona 1,1..41,25 mazmorra_techada mezcla=0.8 rotulo=Prisión_Moura
 
-; ---- LAS TRES PILAS DE LA GUARDIA (gs_tres_pilas) · La reja de la guardia bebía de tres pilas a la vez. Ahora pierden el agua: a los ocho segundos están secas. ----
+; ---- LAS TRES PILAS DE LA GUARDIA (gs_tres_pilas) · La reja de la guardia bebía de tres pilas a la vez. Están agrietadas: el agua les dura segundo y medio, así que hay que mojarlas a la vez. ----
 ; pieza cat1_rj puerta 3 11 modelo=reja abierto=gondprision.gs_tres_pilas.puerta
-; pieza cat1_pa pulsador 5 14 modo=agua rearme=8
-; pieza cat1_pb pulsador 6 14 modo=agua rearme=8
-; pieza cat1_pc pulsador 7 14 modo=agua rearme=8
+; pieza cat1_pa pulsador 5 14 modo=agua rearme=1.5
+; pieza cat1_pb pulsador 6 14 modo=agua rearme=1.5
+; pieza cat1_pc pulsador 7 14 modo=agua rearme=1.5
 ; pieza cat1_cierre logica 3 11 modo=y entradas=cat1_pa.activo+cat1_pb.activo+cat1_pc.activo
 ; puzle cat1_abre cuando=cat1_cierre.activado hace=cat1_rj.abrir
 ; atrezo lost_toolshelf 2 15 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
@@ -92,13 +92,12 @@
 ; atrezo lost_rope_a 17 12
 ; boquete 15.5 16 0.9
 
-; ---- LA ACEQUIA TAPIADA (gs_acequia) · Al hacer las celdas tapiaron la toma de agua. Queda una pared rota y una verja de servicio atada. ----
+; ---- LA ACEQUIA TAPIADA (gs_acequia) · Al hacer las celdas tapiaron la toma de agua. Queda una pared rota, y las raíces han cerrado el paso de servicio: si no arden todas a la vez, rebrotan. ----
 ; muros_ruina 16 2 20 8
 ; pieza cat4_ventana decorado 16 5 modelo=ss_wall_dmg_02 giro=-90 bajo=si
 ; pieza cat4_pila pulsador 18 3 modo=agua
-; pieza cat4_cabo cuerda 12 6
-; pieza cat4_rj puerta 18 8 modelo=reja
-; puzle cat4_abre cuando=cat4_cabo.rota hace=cat4_rj.abrir
+; pieza cat4_ra seto 17 8 rebrota=raices_acequia
+; pieza cat4_rb seto 18 8 rebrota=raices_acequia
 ; puzle cat4_ramal cuando=cat4_pila.pulsado hace=flag.poner(gondprision.gs_acequia.ramal)
 ; pieza cat4_cofre cofre 13 3 aparece_si=flag.gondprision.gs_acequia.ramal abierto=gondprision.gs_acequia.cofre da=oro:50+pocion:1
 ; atrezo lost_box_a 11 3 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53

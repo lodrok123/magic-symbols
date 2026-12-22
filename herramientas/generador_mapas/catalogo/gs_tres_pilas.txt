@@ -1,21 +1,21 @@
 ; catalogo gs_tres_pilas
 ; titulo Las tres pilas de la guardia
 ; tipo paso
-; necesita agua+muro | agua+flecha
+; necesita agua+muro | agua+haz
 ; bioma ruinas
 ; espejo no
 ; solo_mano si
 ; validacion pendiente
 ; resuelto rj.abierta
-; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). La reja de la guardia bebía de tres pilas a la vez. Ahora pierden el agua: a los ocho segundos están secas. Abandono: seco. Agua: muro ancho. Lo escribe herramientas/montar_gondemunde.py.
+; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). La reja de la guardia bebía de tres pilas a la vez. Están agrietadas: el agua les dura segundo y medio, así que hay que mojarlas a la vez. Abandono: seco. Agua: muro ancho. Lo escribe herramientas/montar_gondemunde.py.
 ; alternativa A Un muro de agua de tres casillas las llena todas a la vez.
-; alternativa B Tres flechas de agua seguidas, antes de que se seque la primera.
+; alternativa B Un haz de agua desde el costado, que atraviese las tres.
 ; prueba solucion A: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera rj abierta | max 5 | cruza 4:6 a 1:0
-; prueba solucion B: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | espera rj abierta | max 5
+; prueba solucion B: golpe agua pa con linea_x desde 2:3 | espera rj abierta | max 5
 ; prueba nada: nunca rj abierta | durante 4
 ; prueba nada_una: golpe agua pa con flecha desde 3:5 | nunca rj abierta | durante 5
 ; prueba nada_corto: golpe agua 4:3 con linea_z desde 4:4 | nunca rj abierta | durante 4
-; prueba nada_lento: golpe agua pa con flecha desde 3:5 | reposo 9 | golpe agua pb con flecha desde 4:5 | reposo 9 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4
+; prueba nada_flechas: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4
 ; prueba nada_fuego: golpe fuego 4:3 con linea_z+linea_z+linea_z desde 4:4 | nunca rj abierta | durante 4
 #R#######
 #.......#
@@ -27,8 +27,8 @@
 #.......#
 ####.####
 ; pieza rj puerta 1 0 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza pa pulsador 3 3 modo=agua rearme=8
-; pieza pb pulsador 4 3 modo=agua rearme=8
-; pieza pc pulsador 5 3 modo=agua rearme=8
+; pieza pa pulsador 3 3 modo=agua rearme=1.5
+; pieza pb pulsador 4 3 modo=agua rearme=1.5
+; pieza pc pulsador 5 3 modo=agua rearme=1.5
 ; pieza cierre logica 1 0 modo=y entradas=pa.activo+pb.activo+pc.activo
 ; puzle abre cuando=cierre.activado hace=rj.abrir

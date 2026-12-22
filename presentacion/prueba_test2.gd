@@ -2335,6 +2335,8 @@ func _construir_suelo(dibujar: bool = true) -> void:
 				t = 1       # 16/10 (Pablo): la orilla de arena va SIEMPRE alrededor del agua (solo el color del suelo: la hierba y su fuego no cambian)
 			if not _rc_tipo.is_empty() and _rc_tipo.has(Vector2i(x, y)) and not (_interior() and int(_rc_tipo[Vector2i(x, y)]) == 0):
 				t = int(_rc_tipo[Vector2i(x, y)])         # (2/12: en interior no asoma hierba por las losas que faltan)
+			if t == 0 and estilo == "ruinas" and _interior() and _letra(Vector2i(x, y)) == "z":
+				t = 2       # 22/12 (Gondemunde, la acequia): bajo las raíces secas de un interior hay tierra, no césped
 			img.set_pixel(x, y, Color(1.0 if t == 0 else 0.0, 1.0 if t == 1 else 0.0, 1.0 if t == 2 else 0.0, 1.0 if t == 3 else 0.0))
 	_img_mapa = img
 	_img_zona_v = null

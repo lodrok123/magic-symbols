@@ -111,9 +111,9 @@ solucion C: golpe agua 3:2 con linea_x desde 3:5 sostener 3.5 | espera balsa atr
 nada: nunca alcanzable cofre | durante 8
 nada_fuego: golpe fuego riego con flecha desde 4:6 | nunca alcanzable cofre | durante 10''')
 
-sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='agua+haz | agua+flecha | -', forma='haz (llenar a chorro)', resuelto='rj.abierta',
-     abandono='desmontado', que='La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso.',
-     alternativas=['Llenar la cuba con un haz de agua sostenido, o con tres flechas.', 'Empujar la piedra del lagar debajo del gancho.'],
+sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='agua+haz | -', forma='haz (llenar a chorro)', resuelto='rj.abierta',
+     abandono='desmontado', que='La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso, y las duelas están abiertas: lo que no llega a chorro se escurre.',
+     alternativas=['Llenar la cuba con un haz de agua sostenido.', 'Empujar la piedra del lagar debajo del gancho.'],
      plano='''
 #########
 ####.####
@@ -126,12 +126,12 @@ sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='agua+haz | agua+fle
      piezas='''
 ; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza cuba colgante 2 4 tipo=cubo pide=2 dosis=3 chorro=1.8 lado=n
+; pieza cuba colgante 2 4 tipo=cubo pide=2 chorro=1.8 lado=n
 ; pieza ro roca_empujable 5 4 tam=mediana
 ; puzle abre cuando=cuba.tira hace=rj.abrir''',
      pruebas='''
 solucion A: golpe agua cuba con linea_x desde 2:6 sostener 2.4 | espera rj abierta | max 8 | abre cofre
-solucion A2: golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | espera rj abierta | max 8
+nada_flechas: golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | nunca rj abierta | durante 6
 solucion B: empuja ro o 3 | espera rj abierta | max 16 | abre cofre
 nada: nunca rj abierta | durante 5
 nada_una: golpe agua cuba con flecha desde 2:6 | nunca rj abierta | durante 6
@@ -165,9 +165,9 @@ nada: nunca rj abierta | durante 5
 nada_poco: golpe agua bz con linea_x desde 3:5 sostener 0.8 | nunca rj abierta | durante 4
 nada_pasarse: golpe agua bz con linea_x desde 3:5 sostener 2.9 | reposo 1.0 | nunca rj abierta | durante 4''')
 
-sala('gs_acequia', titulo='La acequia tapiada', tipo='premio', necesita='agua+flecha+rebote | fuego+flecha+agua', forma='rebote', resuelto='pila.activo', ramal='oeste',
-     abandono='tapiado', que='Al hacer las celdas tapiaron la toma de agua. Queda una pared rota y una verja de servicio atada.',
-     alternativas=['Por el hueco de la pared rota, el agua rebota en el fondo y entra en la pila.', 'Quemar el cabo de la verja y entrar a mojarla.'],
+sala('gs_acequia', titulo='La acequia tapiada', tipo='premio', necesita='agua+flecha+rebote | agua+haz | fuego+muro', forma='rebote', resuelto='pila.activo', ramal='oeste',
+     abandono='tapiado', que='Al hacer las celdas tapiaron la toma de agua. Queda una pared rota, y las raíces han cerrado el paso de servicio: si no arden todas a la vez, rebrotan.',
+     alternativas=['Por el hueco de la pared rota, el agua rebota en el fondo y entra en la pila.', 'Un haz de agua en diagonal por la pared rota.', 'Quemar las dos raíces a la vez con un muro de fuego y entrar a mojarla.'],
      plano='''
 ##########
 #....#..##
@@ -175,28 +175,27 @@ sala('gs_acequia', titulo='La acequia tapiada', tipo='premio', necesita='agua+fl
 #.......##
 #....#..##
 #....#..##
-#....##R##
+#....#zz##
 #........#
 ####.#####''',
      piezas='''
 ; muros_ruina 5 0 9 6
 ; pieza ventana decorado 5 3 modelo=ss_wall_dmg_02 giro=-90 bajo=si
 ; pieza pila pulsador 7 1 modo=agua
-; pieza cabo cuerda 1 4
-; pieza rj puerta 7 6 modelo=reja
-; puzle abre cuando=cabo.rota hace=rj.abrir
+; pieza ra seto 6 6 rebrota=raices_acequia
+; pieza rb seto 7 6 rebrota=raices_acequia
 ; puzle ramal cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
 ; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1''',
      pruebas='''
 solucion A: golpe agua 6:5 con flecha+rebote desde 4:2 | espera pila activo | max 6 | abre cofre
-solucion B: golpe fuego cabo con flecha desde 3:4 | espera cabo rota | espera rj abierta | max 6 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre
+solucion B: golpe fuego 7:6 con linea_z+linea_z+linea_z desde 7:7 | espera ra consumido | espera rb consumido | max 8 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre
 nada: nunca pila activo | durante 5
 nada_sin_rebote: golpe agua 7:6 con flecha+flecha+flecha desde 4:2 | nunca pila activo | durante 5
-nada_cabo: golpe agua cabo con flecha desde 3:4 | nunca rj abierta | durante 5''')
+nada_flecha_fuego: golpe fuego rb con flecha desde 7:7 | reposo 1.2 | golpe fuego ra con flecha desde 6:7 | nunca ra consumido | durante 6''')
 
-sala('gs_tres_pilas', titulo='Las tres pilas de la guardia', tipo='paso', necesita='agua+muro | agua+flecha', forma='muro ancho', resuelto='rj.abierta',
-     abandono='seco', que='La reja de la guardia bebía de tres pilas a la vez. Ahora pierden el agua: a los ocho segundos están secas.',
-     alternativas=['Un muro de agua de tres casillas las llena todas a la vez.', 'Tres flechas de agua seguidas, antes de que se seque la primera.'],
+sala('gs_tres_pilas', titulo='Las tres pilas de la guardia', tipo='paso', necesita='agua+muro | agua+haz', forma='muro ancho', resuelto='rj.abierta',
+     abandono='seco', que='La reja de la guardia bebía de tres pilas a la vez. Están agrietadas: el agua les dura segundo y medio, así que hay que mojarlas a la vez.',
+     alternativas=['Un muro de agua de tres casillas las llena todas a la vez.', 'Un haz de agua desde el costado, que atraviese las tres.'],
      plano='''
 #R#######
 #.......#
@@ -209,18 +208,18 @@ sala('gs_tres_pilas', titulo='Las tres pilas de la guardia', tipo='paso', necesi
 ####.####''',
      piezas='''
 ; pieza rj puerta 1 0 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza pa pulsador 3 3 modo=agua rearme=8
-; pieza pb pulsador 4 3 modo=agua rearme=8
-; pieza pc pulsador 5 3 modo=agua rearme=8
+; pieza pa pulsador 3 3 modo=agua rearme=1.5
+; pieza pb pulsador 4 3 modo=agua rearme=1.5
+; pieza pc pulsador 5 3 modo=agua rearme=1.5
 ; pieza cierre logica 1 0 modo=y entradas=pa.activo+pb.activo+pc.activo
 ; puzle abre cuando=cierre.activado hace=rj.abrir''',
      pruebas='''
 solucion A: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera rj abierta | max 5 | cruza 4:6 a 1:0
-solucion B: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | espera rj abierta | max 5
+solucion B: golpe agua pa con linea_x desde 2:3 | espera rj abierta | max 5
 nada: nunca rj abierta | durante 4
 nada_una: golpe agua pa con flecha desde 3:5 | nunca rj abierta | durante 5
 nada_corto: golpe agua 4:3 con linea_z desde 4:4 | nunca rj abierta | durante 4
-nada_lento: golpe agua pa con flecha desde 3:5 | reposo 9 | golpe agua pb con flecha desde 4:5 | reposo 9 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4
+nada_flechas: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4
 nada_fuego: golpe fuego 4:3 con linea_z+linea_z+linea_z desde 4:4 | nunca rj abierta | durante 4''')
 
 

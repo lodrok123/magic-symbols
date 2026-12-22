@@ -63,7 +63,7 @@
   "lugar": "barrio",
   "pruebas": [
    "solucion A: golpe agua cuba con linea_x desde 2:6 sostener 2.4 | espera rj abierta | max 8 | abre cofre",
-   "solucion A2: golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | espera rj abierta | max 8",
+   "nada_flechas: golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | nunca rj abierta | durante 6",
    "solucion B: empuja ro o 3 | espera rj abierta | max 16 | abre cofre",
    "nada: nunca rj abierta | durante 5",
    "nada_una: golpe agua cuba con flecha desde 2:6 | nunca rj abierta | durante 6",
@@ -82,11 +82,11 @@
   "lugar": "Prisión Moura",
   "pruebas": [
    "solucion A: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera rj abierta | max 5 | cruza 4:6 a 1:0",
-   "solucion B: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | espera rj abierta | max 5",
+   "solucion B: golpe agua pa con linea_x desde 2:3 | espera rj abierta | max 5",
    "nada: nunca rj abierta | durante 4",
    "nada_una: golpe agua pa con flecha desde 3:5 | nunca rj abierta | durante 5",
    "nada_corto: golpe agua 4:3 con linea_z desde 4:4 | nunca rj abierta | durante 4",
-   "nada_lento: golpe agua pa con flecha desde 3:5 | reposo 9 | golpe agua pb con flecha desde 4:5 | reposo 9 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4",
+   "nada_flechas: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4",
    "nada_fuego: golpe fuego 4:3 con linea_z+linea_z+linea_z desde 4:4 | nunca rj abierta | durante 4"
   ]
  },
@@ -139,10 +139,10 @@
   "lugar": "Prisión Moura",
   "pruebas": [
    "solucion A: golpe agua 6:5 con flecha+rebote desde 4:2 | espera pila activo | max 6 | abre cofre",
-   "solucion B: golpe fuego cabo con flecha desde 3:4 | espera cabo rota | espera rj abierta | max 6 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre",
+   "solucion B: golpe fuego 7:6 con linea_z+linea_z+linea_z desde 7:7 | espera ra consumido | espera rb consumido | max 8 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre",
    "nada: nunca pila activo | durante 5",
    "nada_sin_rebote: golpe agua 7:6 con flecha+flecha+flecha desde 4:2 | nunca pila activo | durante 5",
-   "nada_cabo: golpe agua cabo con flecha desde 3:4 | nunca rj abierta | durante 5"
+   "nada_flecha_fuego: golpe fuego rb con flecha desde 7:7 | reposo 1.2 | golpe fuego ra con flecha desde 6:7 | nunca ra consumido | durante 6"
   ]
  },
  {

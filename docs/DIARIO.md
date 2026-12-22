@@ -18486,3 +18486,11 @@ Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; s
 - **Arreglado de paso:** los braseros encendidos del corredor se apagaban al salir de Gondemunde y volver; ahora se recuerdan.
 - **Pruebas:** 68 de soluciones y casos que no deben funcionar, 0 fallos. Recorrido a pie en los dos órdenes, llegada desde el Canouro y casas: 0 fallos, sin teletransportes. Regresión: `prueba_ruinas01`, `prueba_nivel_ruta` (Ruinas_01 y BosqueCabana), `prueba_huecos_ruta` y `prueba_ruta_demo`, 0 fallos.
 - **Falta:** que lo juegue Pablo, y el visto bueno de las quince salas en el laboratorio (tanda `gondemunde_subniveles`). El storyboard de Gondemunde que prepara Pablo puede cambiar lo que pasa entre salas.
+
+## 22/12/2026 · Gondemunde: tres salas cambian de reactivo para que no domine la flecha
+
+- **Pablo (chat de la sesión del playtest, 22/12):** «No es necesario rehacer la sala puedes probar a cambiar el punto de contacto por ejemplo con un reactivo que necesite un contacto mas extendido para haz por ejemplo».
+- **Cambiadas:** lagar (cuba que solo se llena a chorro), tres pilas (agrietadas, 1,5 s) y acequia (raíces que rebrotan en vez de verja con cabo).
+- **Medido:** la flecha sola pasa de abrir 7 de 12 salas a 5. El haz abre 10 de 12, antes y después: es la forma que más domina. Tabla en la propuesta.
+- **De paso:** en los interiores de ruina, bajo las raíces secas hay tierra y no césped (`presentacion/prueba_test2.gd`).
+- **Pruebas:** las tres salas y el recorrido a pie (orden A), 0 fallos. Faltan el visto bueno de Pablo en el laboratorio y jugarlo.

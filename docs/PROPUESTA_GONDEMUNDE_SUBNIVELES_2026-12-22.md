@@ -34,7 +34,7 @@ pozo + antorchas + molino ──► puerta de la TORRE DE HEDRA ──► cima (
 | El horno comunal | atrancado: falta la manivela | quemar el cabo del contrapeso · empujar la piedra a la losa | 35 de oro y poción |
 | La bodega hundida | sellada por el derrumbe | barril al muro y prenderlo · calentar la piedra y echarle agua | 40 de oro y tónico de tinta |
 | El lavadoiro | a medio llenar, el arcón va en una batea | llenar el caño · llenarlo con el haz · quemar la soga y vaciarlo | 35 de oro y poción |
-| El lagar | desmontado: nadie carga la viga | llenar la cuba con un haz o tres flechas · empujar la piedra debajo | 45 de oro y poción |
+| El lagar | desmontado: nadie carga la viga | llenar la cuba con un haz sostenido · empujar la piedra debajo | 45 de oro y poción |
 
 Las cuatro se pueden abrir al llegar, solo con fuego o empujando. Quien vuelva con agua tiene además la otra manera en la bodega, el lavadoiro y el lagar.
 
@@ -44,10 +44,10 @@ Los tres ramales que llenaban el aljibe están cortados. Cada uno llena un terci
 
 | Ramal | Sala | Qué le pasa | Forma de agua | Otra manera |
 |---|---|---|---|---|
-| Norte | Las tres pilas de la guardia | se secan en 8 s | **muro** de tres casillas | tres flechas seguidas |
+| Norte | Las tres pilas de la guardia | agrietadas: se secan en 1,5 s | **muro** de tres casillas | un haz desde el costado |
 | Norte | La cañería enterrada | toma tras barrotes soldados | **pulso** por debajo | barril al tabique y regar la pila |
 | Oeste | La balanza del carcelero | falta contrapeso | **haz** con medida: soltar a tiempo | una piedra que pesa lo mismo |
-| Oeste | La acequia tapiada | la taparon con las celdas | **rebote** por la pared rota | quemar el cabo de la verja |
+| Oeste | La acequia tapiada | la taparon con las celdas | **rebote** por la pared rota | quemar a la vez las raíces del paso |
 | Este | El último guardia | goblin que arde desde el incendio | **suelo**: trampa de vapor | apagarlo con una flecha y pelear |
 | Este | Las bocas de fuego | lo único que aún funciona | **flecha** para apagarlas 8 s y cruzar | tapar una con la piedra |
 
@@ -65,33 +65,48 @@ La cima es a cielo abierto, con luz de atardecer: es el único sitio con sol de 
 
 ## Lo que conviene mirar al jugar
 
-- **El pozo de la escalera** tiene una sola idea (agua al embudo). Lo dejé sencillo porque presenta la torre.
+- **El pozo de la escalera** tiene una sola idea (agua al embudo), pero vale casi cualquier forma de agua. Lo dejé sencillo porque presenta la torre.
 - **La cima**: quien no cogió el glifo «suelo» en el Bosque 03 consigue la tierra, pero no cruza a la grúa ni al cofre épico; baja por la escalera.
-- **Las tres pilas**: el muro pide tres huecos de glifo. En la ruta se llega con tres (el del elemental de la cueva); si no, valen las flechas.
-- Los números fáciles de tocar: 8 s de las pilas y de las bocas de fuego, y el margen de la balanza.
+- **Las tres pilas**: el muro pide tres huecos de glifo. En la ruta se llega con tres (el del elemental de la cueva); si no, vale el haz de lado.
+- Los números fáciles de tocar: 1,5 s de las pilas, 8 s de las bocas de fuego, y el margen de la balanza.
 
-## Reparto de glifos: la flecha domina
+## Reparto de formas, medido
 
-Criterio de Pablo (22/12): los puzles piden diseñar hechizos determinados y ninguna forma domina. **Tal como está, no se cumple.** Once de las catorce salas de puzle se abren usando solo flechas de fuego o de agua, aunque la solución pensada sea otra.
+Criterio de Pablo (22/12): varias soluciones sin forzar ninguna, y ninguna forma que lo resuelva todo. Sobre estas salas: «No es necesario rehacer la sala puedes probar a cambiar el punto de contacto por ejemplo con un reactivo que necesite un contacto mas extendido para haz por ejemplo».
 
-| Sala | Solución pensada | ¿Basta con flechas? | Sin hechizo o con objeto |
-|---|---|---|---|
-| Horno | fuego + flecha | sí | piedra a la losa |
-| Bodega | barril y fuego + flecha | sí, una de fuego y otra de agua | |
-| Lavadoiro | agua + haz | sí, una de agua o una de fuego | |
-| Lagar | agua + haz | sí, tres de agua | piedra bajo el gancho |
-| Tres pilas | agua + muro ×3 | sí, tres de agua | |
-| Cañería | agua + flecha + pulso | con el barril | barril al tabique y flecha |
-| Balanza | agua + haz con medida | sin medir | piedra que pesa lo mismo |
-| Acequia | agua + flecha + rebote | sí, una de fuego y otra de agua | |
-| Último guardia | agua + suelo | sí, una de agua y pelear | |
-| Bocas de fuego | agua + flecha | sí | la piedra ahorra una |
-| Pozo | agua + flecha | sí, es la única probada | |
-| Tapón de cal | fuego y agua + flecha | sí | cántaro o caño |
-| Dos tomas | agua + haz, o agua + muro ×3 | no | |
-| Hiedra | agua, toque | sí | cántaro |
+Tres salas han cambiado de reactivo. El plano es el mismo, salvo el paso de servicio de la acequia, que ahora mide dos casillas:
 
-La cima pide tierra + suelo + flecha y es opcional. Las etiquetas `necesita` del pozo y de las bocas nombran también el haz, pero esa vía no está probada.
+- **Lagar:** la cuba tiene las duelas abiertas y solo se llena con el haz de agua sostenido. Las tres flechas ya no valen; la piedra, sí.
+- **Tres pilas:** están agrietadas y guardan el agua 1,5 s, en vez de 8. Hay que mojarlas casi a la vez: muro ancho, o haz desde el costado.
+- **Acequia:** la verja con su cabo es ahora un paso de dos raíces que rebrotan si no arden juntas: muro de fuego. El agua entra también con rebote, con buscar o con el haz por la pared rota.
+
+Qué abre cada sala **lanzando un solo hechizo, repetido** (`matriz_dominio_puzles.gd`, de la rama `playtest/demo-01`, 22/12):
+
+| Sala | Toque | Flecha | Haz | Muro | Flecha+pulso | Flecha+rebote | Flecha+buscar |
+|---|---|---|---|---|---|---|---|
+| Horno | fuego | fuego | fuego | – | fuego | fuego | – |
+| Bodega | – | – | – | – | – | – | – |
+| Lagar, antes | – | agua | agua | – | agua | agua | agua |
+| **Lagar, ahora** | – | – | agua | – | – | – | – |
+| Tres pilas, antes | agua | agua | agua | agua | agua | agua | agua |
+| **Tres pilas, ahora** | agua | – | agua | agua | – | – | – |
+| Balanza | – | – | – | – | – | – | – |
+| Acequia, antes | – | – | agua | – | – | agua | agua |
+| **Acequia, ahora** | – | – | agua | – | – | agua | agua |
+| Último guardia | fuego | fuego | fuego | – | fuego | fuego agua | agua |
+| Bocas de fuego | agua | agua | agua | agua | agua | agua | agua |
+| Pozo | agua | agua | agua | agua | agua | agua | agua |
+| Tapón de cal | – | – | fuego | – | fuego | – | – |
+| Dos tomas | agua | – | agua | agua | – | – | – |
+| Hiedra | agua | agua | agua | agua | agua | agua | agua |
+
+Lectura:
+
+- La flecha sola abría 7 de las 12 salas medidas y ahora abre 5. Contando fuego y agua por turnos, pasa de 11 a 8 de las 14 (bodega, cal y lavadoiro caen así).
+- **El haz domina más que la flecha:** abre 10 de las 12, igual que antes del cambio. El siguiente paso no puede ser poner más contactos de haz.
+- Las pilas de agua aceptan casi cualquier contacto de agua; por eso el pozo, las bocas de fuego y la hiedra salen con todo.
+
+Límites: no mide empujar ni llevar cosas, ni dos hechizos distintos. Por eso la bodega sale vacía. La balanza pide sostener el haz unos 2 s y la herramienta sostiene 1,5. El lavadoiro y la cañería no se pueden medir con ella. El toque abre las tres pilas repitiéndolo deprisa; no sé si una persona llega a ese ritmo.
 
 ## Dónde está cada cosa
 
