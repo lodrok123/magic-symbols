@@ -18504,3 +18504,14 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Abierto:** esos murmullos están hechos por código, y la regla del mismo día es «sonidos grabados, no por código». Falta que Pablo los escuche.
 - **Aclaración:** el mensaje de 0d33e1581 dice «conversación con voces»; lo que contiene son esos murmullos.
 - **Origen:** modelos en `docs/CREDITOS.md`, murmullos en `audio/LICENCIAS.md`. Falta confirmar de dónde salen tres imágenes de referencia.
+
+## 22/12/2026 · Química: el agua del mapa y tres reacciones más
+
+- **Pablo (chat, 22/12):** «Arregla pruebas que fallan y ajustalas. Cuando acabes e inspirado en el zelda totk y sus sistemas vamos a implementar mas cosas del sistema de quimica del juego. Crea tambien interacciones de agua con otros elementos. Buscamos un sistema lo más rico posible.»
+- **Once reglas nuevas**, cada una con su interruptor (`docs/QUIMICA_ENTORNO_2026-12-21.md`, «El agua»): la inundación apaga y empapa, quien arde se apaga al pisar agua, apagar con agua levanta vapor que tapa la vista, la llama seca lo mojado, la resina flota ardiendo y se empuja, el agua apaga ramas y cajas, se lleva el veneno y cuaja la cera; la tierra sofoca, la lava prende lo de al lado y el bejín revienta en esporas.
+- **Archivos:** `mundo/quimica_agua_3d.gd` y `objetos/mancha_resina_3d.gd` (nuevos). El primer estado entró en 0d33e1581, que lo recogió a medias; lo que faltaba va en el commit de esta entrada.
+- **Muestrario:** siete sellos más (9 a 15) en `tools\probar_muestrario_reactivos.cmd quimica`. Las demostraciones saben ahora coger y lanzar un objeto.
+- **Arreglado en el juego de paso:** un enemigo lejano con costra o ralentizado ya no se duerme con el estado puesto (`Combate3D._sigue_tranquilo`).
+- **Pruebas puestas al día:** vena_recta_haz, ventaja_escenario, jarron_cargado, recoger_lanzar, cofres_cueva, triangulo_demo, reacciones_entorno_enemigo, materia_reactivos_3 y bd, todas a 0. `prueba_colisiones_mapa` mide primero la ruta de la demo y ya cuenta los edificios de Gondemunde, que antes no veía (9.132 puntos falsos).
+- **Sin arreglar:** previsión con hielo y con hierba (`prueba_prevision_hechizo` 7, `prueba_prevision_reaccion` 1; ya tenían tarjeta), y lo que la prueba de colisiones encuentra en los mapas.
+- Sin jugar por Pablo.
