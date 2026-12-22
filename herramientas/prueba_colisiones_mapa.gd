@@ -28,7 +28,9 @@ extends "res://herramientas/escenario_base.gd"
 ## Qué NO mira: agua, vacío y escalones de terreno (se ven; los decide `Terreno3D.pisable`), ni hechizos/flechas/goblins (van por casillas).
 
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
-const MAPAS: PackedStringArray = ["PruebaBosque01", "PruebaBosque02", "PruebaCueva", "PruebaCuevaAgua", "PruebaCuevaResonante", "PruebaGrutaBatida",
+## 22/12/2026: primero la ruta de la demo (lo que se juega); después los mapas antiguos que siguen en el repo.
+const MAPAS: PackedStringArray = ["Bosque01C", "TerrafinaC", "PruebaBosqueProto02", "PruebaMonteSumicio", "PruebaBosqueCabana", "PruebaPtCanouroJefe", "PruebaRuinas01", "PruebaTransitoPantano",
+	"PruebaBosque01", "PruebaBosque02", "PruebaCueva", "PruebaCuevaAgua", "PruebaCuevaResonante", "PruebaGrutaBatida",
 	"PruebaPantano", "PruebaPatioChaman", "PruebaSalaChaman", "PruebaSalaEmpuje", "PruebaSalaGolem", "PruebaSalaLimo"]
 
 const PASO: float = 0.15                 ## rejilla de muestreo del suelo (u)
@@ -39,6 +41,14 @@ const DENTRO_CELDAS: int = 2             ## un punto está «bien dentro» de un
 const BANDA_MIN: float = 0.12
 const BANDA_MAX: float = 1.6
 const LADO_MAX_MALLA: float = 16.0       ## una malla suelta más ancha que esto es terreno, agua o cielo: no es un objeto
+## 22/12/2026 · Los edificios de los lugares hechos a mano van fundidos en mallas de 20 a 70 u (Gondemunde: Patio, Viviendas, Alas, Portada…): son muros, no terreno. Sin contarlos, todo
+## muro de Ruinas_01 salía como «muro invisible» (9.132 puntos «junto a nada»). Cuentan las hijas de estos nodos que levantan ALTO_EDIFICIO o más (su camino no llega) y las piezas altas de hasta LADO_MAX_PIEZA.
+const EDIFICIOS: Array = ["Gondemunde"]
+const ALTO_EDIFICIO: float = 3.0
+const LADO_MAX_PIEZA: float = 25.0
+## Partes de un mapa que NO se miden: filas del mapa desde la que se indica. Ruinas_01: la 30 es el tope de detrás de la salida al Canouro y de la 33 a la 54 están las cuatro salas de la
+## Torre da Hedra, que no se ven hasta entrar (sus modelos están ocultos al cargar): esas salas hay que mirarlas jugando.
+const SIN_MEDIR_DESDE: Dictionary = {"Ruinas_01": 30}
 const GRUPOS_MAX: int = 30               ## líneas FALLO por mapa y tipo; el resto se resume
 ## 12/11 (Pablo): los arbustos pueden atravesarse (son hojas: se apartan al pasar). No cuentan para SE ATRAVIESA; donde el nivel los marca sólidos siguen chocando con su contorno.
 const TRASPASABLES: Array = ["arbusto", "arbusto_flores", "arbusto_otono", "arbusto_bayas", "seto_seco"]
@@ -227,15 +237,25 @@ func _planta_mallas(n: Node) -> int:
 		var gt: Transform3D = mi.global_transform
 		var caja: AABB = gt * mi.mesh.get_aabb()
 		var c: Vector2i = Terreno3D.celda_de(caja.get_center())
-		if Terreno3D.en_mapa(c) and caja.size.x <= LADO_MAX_MALLA and caja.size.z <= LADO_MAX_MALLA:
+		var lado: float = maxf(caja.size.x, caja.size.z)
+		var ancha: bool = lado > LADO_MAX_MALLA
+		var edificio: bool = mi.get_parent() != null and EDIFICIOS.has(String(mi.get_parent().name))
+		if Terreno3D.en_mapa(c) and (not ancha or (caja.size.y >= ALTO_EDIFICIO and (edificio or lado <= LADO_MAX_PIEZA))):
 			# en una casilla bloqueada que el terreno eleva (la terraza de una cascada: `y_pies` es su tapa) el cuerpo de quien choca está abajo, a ras del suelo normal
 			var suelo: float = _suelo_de(c)
 			if caja.position.y + caja.size.y > suelo + BANDA_MIN and caja.position.y < suelo + BANDA_MAX:
 				var tris := PackedVector3Array()
 				for v in mi.mesh.get_faces():
 					tris.append(gt * v)
-				var h: Dictionary = _rellenar(_cubiertas(tris, suelo + BANDA_MIN, suelo + BANDA_MAX))
+				var cascara: Dictionary = _cubiertas(tris, suelo + BANDA_MIN, suelo + BANDA_MAX, 900 if ancha else 80)
+				var h: Dictionary = _rellenar(cascara)
 				for k in h:
+					# el interior de una malla ancha puede ser un patio: solo es macizo donde no se puede estar
+					if ancha and not cascara.has(k):
+						var q := Vector3(((k as Vector2i).x + 0.5) * CELDA, 0.0, ((k as Vector2i).y + 0.5) * CELDA)
+						var cq: Vector2i = Terreno3D.celda_de(q)
+						if not Terreno3D.en_mapa(cq) or _choca(q, cq) == 0:
+							continue
 					_vis[k] = true
 				if not h.is_empty():
 					cuenta += 1
@@ -266,7 +286,7 @@ func _fina(p: Vector3) -> Vector2i:
 
 
 ## Casillas finas que cubren los triángulos recortados a y ∈ [y0, y1] (en el espacio en que vengan los triángulos).
-func _cubiertas(tris: PackedVector3Array, y0: float, y1: float) -> Dictionary:
+func _cubiertas(tris: PackedVector3Array, y0: float, y1: float, pasos_max: int = 80) -> Dictionary:
 	var res: Dictionary = {}
 	var rec: PackedVector3Array = ColisionPieza._recortar(tris, y0, y1)
 	var i: int = 0
@@ -276,7 +296,7 @@ func _cubiertas(tris: PackedVector3Array, y0: float, y1: float) -> Dictionary:
 		var c: Vector3 = rec[i + 2]
 		i += 3
 		var lado: float = maxf(maxf(Vector2(a.x - b.x, a.z - b.z).length(), Vector2(b.x - c.x, b.z - c.z).length()), Vector2(c.x - a.x, c.z - a.z).length())
-		var n: int = clampi(int(ceil(lado / (CELDA * 0.5))), 1, 80)
+		var n: int = clampi(int(ceil(lado / (CELDA * 0.5))), 1, pasos_max)
 		for u in range(n + 1):
 			for v in range(n + 1 - u):
 				res[_fina(a + (b - a) * (float(u) / n) + (c - a) * (float(v) / n))] = true
@@ -403,7 +423,7 @@ func _muestrear(nivel: String) -> void:
 			if not Terreno3D.en_mapa(c) or Terreno3D.es_vacio(c):
 				img.set_pixel(ix, iz, Color(0.0, 0.0, 0.0))
 				continue
-			if _sala_oculta(c):
+			if _sala_oculta(c) or c.y >= int(SIN_MEDIR_DESDE.get(nivel, 1 << 30)):
 				img.set_pixel(ix, iz, Color(0.0, 0.0, 0.0))
 				continue
 			if Terreno3D.letra_de(c) == "~" and not Terreno3D.hielo_fisico(c):

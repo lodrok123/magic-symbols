@@ -1,0 +1,36 @@
+; catalogo cu_no_sube
+; titulo Lo que pesa no sube
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto pl.activo
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 2
+; diseno Una báscula en lo alto pide dos de peso. La roca grande pesa dos, pero no hay quien la suba; la pequeña sube, y arriba espera un barril. (pesos y rampas, 22/12/2026)
+; alternativa A: Subir la roca pequeña y mandar el barril contra ella.
+; alternativa B: Mandar antes el barril al fondo y arrimarle la roca.
+#############
+##.##########
+##.##########
+............#
+............#
+.....gg......
+.....gg......
+.............
+.............
+.............
+; muros_ruina 1 0 3 2 cierra
+; muros_ruina 12 2 12 4
+; desnivel 0 1 11 4
+; rampa 5 5 6 6 n
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza rj puerta 2 2 modelo=reja
+; pieza ba barril 4 3
+; pieza rg roca_empujable 9 8 tam=mediana
+; pieza rp roca_empujable 6 7 tam=pequena
+; pieza pl pulsador 10 3 modo=presencia peso=2 bandeja=10,3..11,3
+; puzle abre cuando=pl.pulsado hace=rj.abrir
+; puzle cierra cuando=pl.soltado hace=rj.cerrar

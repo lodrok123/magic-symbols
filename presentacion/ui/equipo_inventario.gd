@@ -753,8 +753,11 @@ class Inspeccion extends GuardiaBrazo3D:
 			"atuendo_teja", "atuendo_lobo":
 				brazo.x = 0.42
 				antebrazo.y += 0.13
-		brazo = brazo.lerp(Vector3(0.38,-0.52,1.25),detalle)
-		antebrazo = antebrazo.lerp(Vector3(-0.88,0.42,0.63),detalle)
+		# La manga corta debe verse de perfil al inspeccionar la muñeca.
+		var corta := atuendo == "atuendo_aventurera"
+		var destino := Vector3(0.13,-1.0,1.14) if corta else Vector3(0.38,-0.52,1.25)
+		brazo = brazo.lerp(destino,detalle)
+		antebrazo = antebrazo.lerp(Vector3(-0.88,-0.39,0.90) if corta else Vector3(-0.88,0.42,0.63),detalle)
 		for par in [[_brazo,_antebrazo,brazo],[_antebrazo,_mano,antebrazo]]:
 			var h: int = par[0]
 			var dir: Vector3 = par[2].normalized()

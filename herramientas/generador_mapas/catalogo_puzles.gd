@@ -132,7 +132,7 @@ const GLIFOS_EXTRA: Array[String] = ["guardia"]
 static func es_runa(g: String) -> bool:
 	return GestureLibrary.ELEMENTS.has(g) or GestureLibrary.SIGILS.has(g) or GLIFOS_EXTRA.has(g)
 ## 3/12: las líneas `;` de un mapa que se trasladan con un lugar `desde_mapa` (ver `resolver_lugar`).
-const LINEAS_LUGAR: Array[String] = ["pieza", "puzle", "zona", "camara", "techo", "boquete", "ss", "atrezo", "muestrario_ss", "giro", "nombre", "marcador", "decorado", "muros_ruina"]
+const LINEAS_LUGAR: Array[String] = ["pieza", "puzle", "zona", "camara", "techo", "boquete", "ss", "atrezo", "muestrario_ss", "giro", "nombre", "marcador", "decorado", "muros_ruina", "rampa", "desnivel"]
 ## Las que se reconocen pero NO se pueden trasladar (se cuentan en `no_trasladadas`).
 const LINEAS_LUGAR_NO: Array[String] = ["azar_suelo", "generador", "plano", "retoques", "enlaces", "puzles", "movidos", "anadidos", "apariciones"]
 const VALIDACIONES: Array[String] = ["pendiente", "ajustes", "aceptado", "rechazado"]
@@ -456,7 +456,14 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 					if mr.size() >= 4:
 						if not e.has("muros_ruina"):
 							e["muros_ruina"] = []
-						(e["muros_ruina"] as Array).append([mr[0].to_int(), mr[1].to_int(), mr[2].to_int(), mr[3].to_int()])
+						(e["muros_ruina"] as Array).append([mr[0].to_int(), mr[1].to_int(), mr[2].to_int(), mr[3].to_int(), mr.has("cierra")])
+				"rampa", "desnivel":
+					# 22/12/2026 (cuestas): `; rampa x0 y0 x1 y1 <n|s|e|o>` y `; desnivel x0 y0 x1 y1 [n]` de la plantilla (`mundo/cuestas_3d.gd`). El generador las traslada y las refleja.
+					var rl: PackedStringArray = resto.split(" ", false)
+					if rl.size() >= 4:
+						if not e.has("relieve"):
+							e["relieve"] = []
+						(e["relieve"] as Array).append([p[0], rl[0].to_int(), rl[1].to_int(), rl[2].to_int(), rl[3].to_int(), " ".join(rl.slice(4))])
 			continue
 		(e["filas"] as Array).append(l)
 	var ancho: int = 0
@@ -565,7 +572,7 @@ static func necesita_dicho(e: Dictionary) -> String:
 ##   · puente.celdas es «orden»: el sentido de cada tramo sale de una casilla a la siguiente (`PuenteRaices3D._direccion`).
 const ESPEJO_PIEZAS: Dictionary = {
 	"aguja": {"a": "dir", "b": "dir", "tronco": "dir"},
-	"ascensor": {"plato": "celdas", "pide": "nada", "niveles": "nada", "cornisa": "celdas"},       # 20/12: ascensor de contrapeso
+	"ascensor": {"plato": "celdas", "pide": "nada", "niveles": "nada", "cornisa": "celdas", "vel": "nada"},       # 20/12: ascensor de contrapeso
 	"atril": {"pagina": "nada", "permite": "nada", "auto": "nada", "sala": "celdas", "hasta": "nada"},       # 5/12: atril de préstamo (objetos/atril_prestamo_3d.gd)
 	"balsa": {"carga": "nada", "ruta": "orden", "cofre": "nada", "calado": "nada", "vel": "nada", "roca": "nada"},
 	"puente_tablas": {"celdas": "orden", "margen": "nada"},
@@ -618,7 +625,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada", "cuerda_a": "nada", "cuerda_b": "nada"},
 	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
 	"logica": {"modo": "nada", "entradas": "expr", "minimo": "nada", "memoria": "nada", "flag": "nada", "dura": "nada", "demora": "nada"},       # 16/12: Logica3D (sin cuerpo; sus entradas se reflejan como un si=)
-	"pulsador": {"goblins": "nada", "eco": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
+	"pulsador": {"goblins": "nada", "eco": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "bandeja": "celdas", "pista": "nada", "pisada": "nada"},
 	"receptor": {"elemento": "nada", "flag": "nada", "rearme": "nada"},
 	"respiradero": {"cada": "nada", "vida": "nada", "radio": "nada", "crece": "nada", "dir": "dir", "desfase": "nada", "agua": "nada", "quema": "nada", "arde": "nada"},
 	"roca_empujable": {"tam": "nada", "variante": "nada", "forma": "nada"},
@@ -827,6 +834,8 @@ static func _reflejar_casillas_expr(v: String, tw: int) -> String:
 ## 5/12/2026 · REGLA R1 (Pablo): VENTAJA DE ESCENARIO. Todo combate lleva en su sala al menos un elemento que la jugadora puede usar a su favor, de doble filo y opcional (nunca la
 ## única salida). Esta tabla dice, por bioma, qué cuenta como ventaja: `piezas` (el tipo de `; pieza <id> <tipo> …`), `letras` (en el plano, dentro de la sala: `z` seto seco, `v` hierba
 ## alta que arde, `~` agua) y `colocar`: las piezas SENCILLAS (sin claves obligatorias) que el generador puede añadir solo a una sala de relleno (etapa 7, parámetro `ventaja_escenario`).
+## 22/12: también cuenta la SIMA (`_`) en cualquier bioma: desde el 19/12 un enemigo empujado al vacío cae y muere. El agua y la sima cuentan aunque estén en el BORDE de la sala (pegadas a la zona
+## de su vigía): se tira a los enemigos a ellas, no se pisan.
 ## Además cuenta como ventaja una COLUMNA o pilar: una `#` dentro de la sala con suelo a los dos lados (cobertura contra arqueros; lo sólido contra el jabalí).
 ## `analizar_texto` da ERROR a una plantilla `; tipo combate` sin ninguna (ver `ventajas_de_plantilla`). Sin `; bioma` en la plantilla vale la unión de todos.
 const VENTAJAS_DE_ESCENARIO: Dictionary = {
@@ -899,6 +908,9 @@ static func ventajas_de_plantilla(texto: String) -> Array:
 				var nom: String = {"z": "seto (z)", "v": "hierba alta (v)", "~": "agua (~)"}.get(ch, ch)
 				if not res.has(nom):
 					res.append(nom)
+			elif ch == "_":
+				if not res.has("sima (_)"):
+					res.append("sima (_)")
 			elif ch == "#":
 				var izq: bool = _hay_suelo_en(filas, x, y, -1, 0, de)
 				var der: bool = _hay_suelo_en(filas, x, y, 1, 0, de)
@@ -907,6 +919,15 @@ static func ventajas_de_plantilla(texto: String) -> Array:
 				if (izq and der) or (arr and aba):
 					if not res.has("columna"):
 						res.append("columna")
+	# 22/12: el agua honda o la sima pegadas a la sala (la fila de fuera de la zona del vigía) también sirven: ahí se empuja a los enemigos.
+	for y in range(de.position.y - 1, de.end.y + 1):
+		for x in range(de.position.x - 1, de.end.x + 1):
+			if de.has_point(Vector2i(x, y)) or y < 0 or y >= filas.size() or x < 0 or x >= String(filas[y]).length():
+				continue
+			var borde: String = String(filas[y])[x]
+			var nombre: String = "sima (_)" if borde == "_" else ("agua (~)" if borde == "~" and letras_ok.contains("~") else "")
+			if nombre != "" and not res.has(nombre):
+				res.append(nombre)
 	return res
 
 
@@ -926,7 +947,7 @@ static func _hay_suelo_en(filas: Array, x: int, y: int, dx: int, dy: int, sala: 
 ## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
 ## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
 const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
-	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "llegada", "salida_en", "da", "papel", "muros_ruina"]
+	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "llegada", "salida_en", "da", "papel", "muros_ruina", "rampa", "desnivel"]
 const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
 ## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
 const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV_"      # 16/12: `_` = sima (vacío)

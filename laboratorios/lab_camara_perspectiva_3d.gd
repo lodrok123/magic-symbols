@@ -725,7 +725,7 @@ func _ui_abierta() -> bool:
 		return false
 	# 4/12: antes miraba `.visible`, pero el libro y el menú son Control que están SIEMPRE visibles (se abren por dentro): el lab creía que
 	# había algo abierto, no capturaba el ratón y Z/C no giraban. Se pregunta por su estado de abierto.
-	if _cp_lanz.libro_abierto() or _cp_lanz.libro_nuevo_abierto() or get_tree().paused:
+	if _cp_lanz.libro_abierto() or _cp_lanz.libro_nuevo_abierto() or get_tree().paused or get_tree().has_group(CeremoniaCofre3D.GRUPO_DIBUJO):          # 22/12: la runa del cofre la repasa ella con el ratón
 		return true
 	return _cp_lanz.menu != null and _cp_lanz.menu.abierta
 

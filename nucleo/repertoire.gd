@@ -301,6 +301,30 @@ static func reset_to_p0() -> void:
 ## `Partida.guardar` toma las páginas de `extra["paginas"]` si el nivel las da, y si no, de aquí. Al cargar se dejan aquí para que el libro las lea.
 static var paginas: Array = []
 
+## 22/12/2026 (Pablo: «sí a reforzar la identidad»): LO QUE EL LIBRO RECUERDA. Las recetas que la jugadora ha lanzado, la última primero, con su nombre y su letra: páginas con el mismo formato que
+## `paginas` y siempre `nombre`. Se guardan con la partida. El libro las enseña («Tus hechizos») para volver a dibujarlas; no se escriben solas en una página.
+static var recordados: Array = []
+const MAX_RECORDADOS: int = 12
+
+
+static func clave_receta(p: Dictionary) -> String:
+	return "%s|%s|%s" % [String(p.get("elemento", "")), String(p.get("elemento2", "")), "+".join(PackedStringArray(p.get("glifos", [])))]
+
+
+static func recordar(p: Dictionary, nombre: String) -> void:
+	if String(p.get("elemento", "")) == "":
+		return
+	var e: Dictionary = {"elemento": String(p["elemento"]), "glifos": (p.get("glifos", []) as Array).duplicate(), "nombre": nombre}
+	if String(p.get("elemento2", "")) != "":
+		e["elemento2"] = String(p["elemento2"])
+	if p.get("letras") is Dictionary:
+		e["letras"] = (p["letras"] as Dictionary).duplicate(true)
+	var clave: String = clave_receta(e)
+	recordados = recordados.filter(func(o: Dictionary) -> bool: return clave_receta(o) != clave)
+	recordados.push_front(e)
+	if recordados.size() > MAX_RECORDADOS:
+		recordados.resize(MAX_RECORDADOS)
+
 
 ## --- EL LIBRO COMO OBJETO (libro avanzado, fase 2, 6/11/2026; docs/LIBRO_AVANZADO_2026-11-06.md §4) ---
 ## `libro_conseguido`: el libro lo ha dado la aventura (cofre), no la progresión del nivel. Persiste. Mientras sea true, `Lanzador3D.aplicar_progresion` NO debe
@@ -353,7 +377,7 @@ static func derivado_descubierto(id: String) -> bool:
 
 static func a_dic() -> Dictionary:
 	return {"sellos": Array(_elements), "glifos": Array(_sigils), "paginas": paginas.duplicate(true),
-		"libro": libro, "libro_conseguido": libro_conseguido, "derivados": Array(derivados_descubiertos)}
+		"libro": libro, "libro_conseguido": libro_conseguido, "derivados": Array(derivados_descubiertos), "recordados": recordados.duplicate(true)}
 
 
 ## Sustituye sellos (elementos) y glifos conocidos y las páginas. Una clave que falte deja ESO como está (el repertorio de partida lo pone el nivel).
@@ -367,6 +391,11 @@ static func desde_dic(d: Dictionary) -> void:
 		for g in d.get("glifos", Array(_sigils)):
 			gl.append(String(g))
 		set_active(el, gl)
+	if d.has("recordados") or d.has("paginas"):            # una partida anterior al 22/12 no trae la clave: empieza sin recuerdos, no con los de otra
+		recordados = []
+		for r in d.get("recordados", []):
+			if r is Dictionary and String((r as Dictionary).get("elemento", "")) != "" and (r as Dictionary).get("glifos") is Array and recordados.size() < MAX_RECORDADOS:
+				recordados.append((r as Dictionary).duplicate(true))
 	if d.has("paginas"):
 		paginas = []
 		for p in d["paginas"]:

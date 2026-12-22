@@ -16,6 +16,24 @@ const SUELO := """
 		vec2 filo_f=abs(fract(huella_f)-.5);
 		float trazo_f=1.-smoothstep(.44,.55,max(max(filo_f.x,filo_f.y),.72*(filo_f.x+filo_f.y)));
 		float brocha_f=(tinta_f-.5)*trazo_f;
+		// La orilla invade la senda en lenguas de hierba, dejando libre el centro.
+		vec2 ondula_f=vec2(sin(pm_real.y*.89+pm_real.x*.32),cos(pm_real.x*.78-pm_real.y*.31));
+		vec2 quiebro_f=.47*ondula_f+.78*(mancha2.rg-.5)+.28*(punta2.rg-.5);
+		vec2 muestra_f=u7+quiebro_f/(celda*lado);
+		vec4 terreno_f=texture(mapa,muestra_f);
+		float via_f=max(texture(lab_mapa,muestra_f).g,terreno_f.b+terreno_f.g);
+		// El tapiz vegetal solo avanza desde un margen de hierba cercano.
+		vec2 radio_f=vec2(1.02/lado,0.);
+		float orilla_f=max(max(texture(mapa,muestra_f+radio_f).r,texture(mapa,muestra_f-radio_f).r),
+			max(texture(mapa,muestra_f+radio_f.yx).r,texture(mapa,muestra_f-radio_f.yx).r));
+		float lim_f=max(max(via_f,camino3+w.g),max(sol_l,sf7.b));
+		float lengua_f=.26*sin(pm_real.x*1.17+pm_real.y*.94)+.21*cos(pm_real.y*1.63-pm_real.x*.86);
+		float tierra_f=max(via_f,.88*sol_l)+lengua_f+.62*(pincel_f-.52)+.23*brocha_f;
+		float borde_f=smoothstep(.18,.67,lim_f)*(1.-smoothstep(.41,.89,tierra_f));
+		float erosion_f=orilla_f+.75*lengua_f+.7*(mancha2.g-.5)+.46*brocha_f;
+		float invade_f=smoothstep(.51,1.08,erosion_f)*smoothstep(.2,.72,w.g+w.b);
+		borde_f=max(borde_f,invade_f);
+		paso_f=mix(paso_f,smoothstep(.29,.83,tierra_f),.76*smoothstep(.16,.54,lim_f))*(1.-.84*invade_f);
 		float mancha_f=.36+.19*sin(pm_real.x*1.35-pm_real.y*.82)
 			+.18*sin(pm_real.y*1.92+pm_real.x*.54)+.63*(pincel_f-.44)+.16*grano_s+.25*brocha_f;
 		// Desfase por la inclinación del sol entre las copas y el camino.
@@ -33,7 +51,16 @@ const SUELO := """
 		base_f *= mix(vec3(.65,.75,.93),santuario_f ? vec3(1.69,1.39,1.04) : vec3(1.11,1.05,1.),sol_f);
 		base_f*=mix(vec3(.71,.81,.94),vec3(1.),ventana_f);
 		base_f*=mix(vec3(.64,.83,1.08),vec3(1.),sol_fraga);
-		pintura7 = mix(pintura7,base_f,seco_f);
+		vec3 ribazo_f=mix(vec3(.021,.069,.042),vec3(.113,.198,.039),smoothstep(.26,.65,pincel_f+.34*brocha_f));
+		base_f=mix(base_f,ribazo_f*(.79+.69*sol_f),borde_f*.94);
+		float guijo_f=smoothstep(.89,.97,tinta_f)*trazo_f*paso_f;
+		base_f=mix(base_f,vec3(.23,.18,.12)*(.75+.72*sol_f),guijo_f*.52);
+		if(torcido_f){
+			base_f=mix(base_f*vec3(.53,.44,.53),vec3(.05,.037,.075),.28);
+			rebote_f*=vec3(.64,.45,.69);
+			sol_f*=.32;
+		}
+		pintura7 = mix(pintura7,base_f,mix(seco_f,1.,invade_f*seco_f));
 		EMISSION+=(1.-sol_fraga)*seco_f*seco2*paso_f*vec3(.009,.015,.022)*huella_luz_f;
 		EMISSION+=sol_fraga*seco2*seco_f*rebote_f*huella_luz_f*(1.-.75*sol_f)*(santuario_f ? 1. : .19);
 		EMISSION+=sol_fraga*seco2*seco_f*paso_f*sol_f*vec3(.405,.252,.058)*(.81+brocha_f)*(santuario_f ? 1. : .09);
@@ -68,12 +95,28 @@ const AIRE := """
 	float penumbra_f=1.-smoothstep(.36,.77,c.g);
 	c*=mix(vec3(1.),vec3(.82,.91,.99),penumbra_f*dia_f);
 	c *= mix(vec3(1.05,1.04,1.),vec3(1.12,1.13,1.00),verde_f);
+	if(torcido_f){
+		float luma_f=dot(c,vec3(.28,.61,.11));
+		float ambar_f=smoothstep(.13,.4,c.r-c.b)*smoothstep(.6,.9,c.r);
+		vec3 sombra_f=mix(vec3(.039,.023,.082),vec3(.32,.43,.48),smoothstep(.09,.78,luma_f));
+		c=mix(mix(sombra_f,c*vec3(.74,.76,.93),.49),c*vec3(.94,.77,.58),ambar_f);
+	}
 """
 @export_enum("Fraga húmeda", "Otoño", "Bruma fría") var paleta := 0:
 	set(valor):
 		paleta=clampi(valor,0,2)
 		if has_node("Arboleda"):
 			get_node("Arboleda").paleta(paleta)
+
+@export var retorcido:=false:
+	set(valor):
+		retorcido=valor
+		_aplicar_forma()
+
+func _aplicar_forma() -> void:
+	if _material:_material.set_shader_parameter("torcido_f",retorcido)
+	if _pantalla:_pantalla.set_shader_parameter("torcido_f",retorcido)
+	if has_node("Arboleda"):get_node("Arboleda").cambiar_forma(retorcido)
 
 func _ready() -> void:
 	if OS.get_environment("MS_FRAGA_LUZ") == "0":
@@ -90,6 +133,7 @@ func _ready() -> void:
 		if not entorno.listo:return
 	if nivel.has_node("Pintura/BosqueV9"):
 		_aplicar(nivel,entorno)
+		_aplicar_forma()
 	if DisplayServer.get_name() == "headless":return
 	if nivel.nivel=="BosqueCabana" and not nivel.has_node("MaterialesCabana"):
 		var casa:=preload("res://presentacion/acabado_bosque/patina_materiales.gd").new()
@@ -139,7 +183,7 @@ func _aplicar(nivel,entorno) -> void:
 		return
 	var sh := Shader.new()
 	var bloque:=("bool santuario_f=true;" if entorno else RUTA)+SUELO
-	var codigo:=suelo.shader.code.replace("shader_type spatial;","shader_type spatial; uniform float sol_fraga = 0.;").replace(marca,bloque+marca)
+	var codigo:=suelo.shader.code.replace("shader_type spatial;","shader_type spatial; uniform float sol_fraga = 0.; uniform bool torcido_f=false;").replace(marca,bloque+marca)
 	if nivel.nivel=="BosqueCabana":
 		codigo=codigo.replace("shader_type spatial;","shader_type spatial; uniform vec2 centro_casa;").replace("ALBEDO = col * brillo",PATIO+"ALBEDO = col * brillo")
 		codigo=codigo.replace("NORMAL_MAP_DEPTH = fuerza *","NORMAL_MAP_DEPTH = mix(1.,.09,suelo_casa) * fuerza *")
@@ -168,7 +212,7 @@ func _aplicar(nivel,entorno) -> void:
 		mat.shader = cache[previo]
 	var pantalla: ShaderMaterial = pintura.pantalla
 	var color := Shader.new()
-	color.code = pantalla.shader.code.replace("shader_type canvas_item;","shader_type canvas_item; uniform float dia_f;").replace("COLOR = vec4(clamp(c,",AIRE+"COLOR = vec4(clamp(c,").replace("haz*paso*0.065","haz*paso*0.105")
+	color.code = pantalla.shader.code.replace("shader_type canvas_item;","shader_type canvas_item; uniform float dia_f; uniform bool torcido_f=false;").replace("COLOR = vec4(clamp(c,",AIRE+"COLOR = vec4(clamp(c,").replace("haz*paso*0.065","haz*paso*0.105")
 	pantalla.shader = color
 	_pantalla = pantalla
 	_actualizar_sol()
@@ -227,3 +271,4 @@ func _montar_arboleda(nivel:Node) -> void:
 	add_child(bosque)
 	bosque.montar(nivel)
 	bosque.paleta(paleta)
+	_aplicar_forma()

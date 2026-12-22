@@ -167,9 +167,18 @@ func _dibujar() -> void:
 ## `placa_peso`. El hundimiento, el brillo y la vuelta los hace la propia pieza (sus estados); el sonido y los rótulos siguen siendo los de aquí.
 ## `USAR_PIEZA = false` vuelve a los cilindros. Las pruebas sin modelos (`PiezaPuzle3D.usar_modelos = false`) tampoco pasan por aquí.
 const USAR_PIEZA: bool = true
+## 22/12/2026 · BÁSCULA (`bandeja=<casillas>`, con `peso=`): la placa de peso ocupa varias casillas y suma lo que haya en todas. Se dibuja con `bandeja_peso_3d.gd`.
+var bandeja: Array = []
+var _bandeja: Node3D = null
+var _peso_visto: int = -1
 var _pieza: PiezaPuzle3D = null
 func _dibujar_pieza() -> bool:
 	if modo == "presencia" and peso_min > 0:
+		if not bandeja.is_empty():
+			_bandeja = (load("res://objetos/bandeja_peso_3d.gd") as GDScript).new()
+			add_child(_bandeja)
+			_bandeja.call("montar", bandeja, celda, peso_min)
+			return true
 		if not ResourceLoader.exists(PLACA_PESO):
 			return false
 		_cuerpo = (load(PLACA_PESO) as PackedScene).instantiate() as Node3D
@@ -779,7 +788,13 @@ func _process(delta: float) -> void:
 				# algo encima que pesa menos de lo que pide: se avisa UNA vez («POCO PESO») y se vuelve a avisar si luego se quita y se pone otra cosa
 				var p: int = peso_en_casilla()
 				var ligero: bool = p > 0 and p < peso_min
-				if ligero and not _avisado_ligero:
+				if _bandeja != null:
+					if p != _peso_visto:
+						_bandeja.call("poner_peso", p)
+						if p > maxi(_peso_visto, 0) and p < peso_min:
+							Sfx.play(self, "placa_hunde", 0.7)
+						_peso_visto = p
+				elif ligero and not _avisado_ligero:
 					_rotulo("POCO PESO (%d de %d)" % [p, peso_min], Color(1.0, 0.85, 0.6))
 				_avisado_ligero = ligero
 		return
@@ -843,7 +858,17 @@ func _agua_que_entra() -> bool:
 ## 22/12: la cuenta es la común (`nucleo/peso_3d.gd`): también pesan un barril (1) y un enemigo (1).
 const Peso = preload("res://nucleo/peso_3d.gd")
 func peso_en_casilla() -> int:
-	return Peso.en_casilla(get_tree(), celda) if is_inside_tree() else 0
+	if bandeja.is_empty() or not is_inside_tree():
+		return Peso.en_casilla(get_tree(), celda) if is_inside_tree() else 0
+	var total: int = 0
+	for c in bandeja:
+		total += Peso.en_casilla(get_tree(), c)
+	return total
+
+
+## ¿Pisa esta placa la casilla `c`? (la suya, o cualquiera de su bandeja).
+func cubre(c: Vector2i) -> bool:
+	return c == celda or bandeja.has(c)
 
 
 ## ¿Hay tierra de un hechizo en la casilla de la placa? Lo sabe el lanzador (`Lanzador3D.hay_tierra_en`).

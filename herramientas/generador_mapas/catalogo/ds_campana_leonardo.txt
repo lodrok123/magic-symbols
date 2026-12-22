@@ -1,6 +1,6 @@
 ; catalogo ds_campana_leonardo
 ; titulo La campana de Leonardo
-; tipo combate
+; tipo premio
 ; necesita fuego+muro
 ; validacion aceptado
 ; solo_mano si

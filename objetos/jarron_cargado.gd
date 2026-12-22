@@ -150,6 +150,8 @@ static func romper_en(arbol: SceneTree, contenido: String, punto: Vector3, jugad
 		res["enemigos"] = int(d["enemigos"])
 		res["celdas"] = int(d["celdas"])
 		res["alcanzados"] = int(d["alcanzados"])
+	elif contenido == "resina" and preload("res://mundo/quimica_agua_3d.gd").verter_resina(arbol, punto):
+		res["efecto"] = "flota"                    # 22/12: sobre el agua la resina no prende la casilla: flota ardiendo y se la lleva la corriente
 	else:
 		var lanz: Node = arbol.get_first_node_in_group("spellcaster")
 		var r: Dictionary = Lanzables.aplicar(arbol, lanz, jugador, String(fila["objeto"]), punto)
@@ -171,7 +173,8 @@ static func romper_en(arbol: SceneTree, contenido: String, punto: Vector3, jugad
 
 ## 13/12: la NUBE DE HUMO que se ve al romperse el jarrón de humo: bocanadas grises de humo toon (el mismo módulo del polvo y el viento) que llenan un disco de
 ## `radio` u durante `dura` s y luego se deshacen. Solo presentación. Devuelve el nodo (grupo `nube_humo_jarron`; meta `bocanadas` = las emitidas).
-static func nube_humo(arbol: SceneTree, punto: Vector3, radio: float, dura: float) -> Node3D:
+## 22/12: `aspecto` cambia los colores (el vapor de la química usa la misma nube, blanca).
+static func nube_humo(arbol: SceneTree, punto: Vector3, radio: float, dura: float, aspecto: Dictionary = {}) -> Node3D:
 	if arbol == null:
 		return null
 	var padre: Node = arbol.current_scene if arbol.current_scene != null else arbol.root
@@ -183,7 +186,7 @@ static func nube_humo(arbol: SceneTree, punto: Vector3, radio: float, dura: floa
 	var humo: Node3D = HumoToy.new()
 	raiz.add_child(humo)
 	humo.montar(120, {"mundo": false, "claro": Color(0.84, 0.84, 0.82), "sombra": Color(0.55, 0.55, 0.57), "viejo": Color(0.46, 0.46, 0.48),
-		"tam_ini": 0.8, "tam_fin": 2.1, "vida": 2.4, "deriva": Vector3(0.0, 0.22, 0.0), "opacidad": 0.92})
+		"tam_ini": 0.8, "tam_fin": 2.1, "vida": 2.4, "deriva": Vector3(0.0, 0.22, 0.0), "opacidad": 0.92}.merged(aspecto, true))
 	raiz.set_meta("bocanadas", 0)
 	var dado := RandomNumberGenerator.new()
 	dado.seed = int(absf(punto.x) * 131.0 + absf(punto.z) * 17.0) + 7

@@ -36,6 +36,8 @@
 - **Glifos que se ganan en la ruta** (17/12 y 20/12): cueva = fuego, flecha, haz y **muro** (desde el 20/12, para que el combate del Xigantón lo use); Bosque 01 = rebote (mitad); Bosque 02 = buscar; Bosque 03 = suelo y, en la cabaña, **Carga** (⧖, legado de Leonardo, 19/12); Ruinas 02 = posición y permanencia. **Trazo de Carga** (20/12): una **Z de un trazo** (barra, diagonal, barra); el icono se retoca para que sea esa Z.
 - **Casteo** (9/12 y 17/12): el libro se queda abierto y el gatillo es el dedo; entre lanzamientos el libro sigue 1,5 s en la mano y luego vuelve a la cadera.
 - **Dibujar** (21/12): un trazo aceptado vale entero; la calidad del trazo no cambia el hechizo, solo el brillo y el sonido. La flecha vale con un solo gancho. El libro escribe el gesto al levantar la pluma si ya no puede ser otra runa conocida, y del sello pasa solo al primer hueco. No hay imán, ni límite de tiempo, ni recetas para elegir de una lista.
+- **El dibujo fuera del libro** (22/12): abajo, cada página enseña el nombre de su hechizo, las tres a la vez. Al apuntar y lanzar salen las runas de la página con la letra de la jugadora (el fuego que vuela, sin círculo). La runa nueva del cofre legendario la dibuja ella, o se escribe sola con E. El libro recuerda los últimos hechizos lanzados y sirven de guía, no de botón. El mundo lleva las mismas runas gastadas, solo de ambiente y no en los cofres.
+- **La ruta pide reescribir** (22/12): un sitio por nivel donde conviene un cuarto hechizo, que se ve antes de tirar y nunca bloquea. Pablo aprobó empezar por el Bosque 01 (la antorcha de los dos rebotes); los demás niveles son propuesta (`PROPUESTA_RUTA_REESCRIBIR_2026-12-22.md`).
 - **Categorías del libro** (8/12): sellos en Básicos y Reacciones; glifos en Forma, Lugar, Viaje, Tiempo y Eco.
 - **Posición** (11/12): será una runa del futhark sin uso; la propone Claude.
 
@@ -110,6 +112,8 @@
 |---|---|---|
 | La fanfarria (o una gota) en cada gota de tinta | Un sonido de recoger muy sutil por tanda | 22/12 |
 | Tinta máxima: brillo cristalino, solo con animación (6/12); trinos y secado, los de siempre (6/12) | Kalimba que sube; trino grabado; soplo suave | 22/12 |
+| Abajo solo dice su nombre la página elegida | El nombre en las tres páginas | 22/12 |
+| La runa nueva la escribe sola el cofre legendario | La dibuja la jugadora; con E se escribe sola | 22/12 |
 | Un trazo torcido acorta la duración del hechizo (`QUALITY_MIN` 0,6) | La calidad del trazo no resta nada | 21/12 |
 | Brazal del Resguardo en el cofre de la sala del rostro de la cueva, con la prueba de la guardia dentro | Brazal en la cabaña del guardabosques, antes del Canouro | 20/12 |
 | El Muro se gana en el primer tercio del Bosque 01 (piedra del muro) | El Muro se gana en la Cueva de Terra Fina, antes del Xigantón | 20/12 |

@@ -356,6 +356,26 @@ s("q_tronco_astillado", "tronco", filas=filas((1, 3, 1, 3, "l"), (5, 3, 5, 3, "l
 # 22/12: la puerta común del fuego (`QUIMICA.GRUPO`): lo que arde alcanza a lo que tiene al lado.
 s("q_incendio", "seto", extra=["; pieza q_incendio_s seta 2 3", "; pieza q_incendio_r ramas 3 2", "; pieza q_incendio_c caja 2 2"], demo=["fuego", "esperar:6"],
   probar="BOSQUE. Fuego (1) solo al arbusto: el incendio asa la seta, hace carbón de las ramas y quema la caja de al lado.")
+# 22/12, segunda tanda: el agua (`mundo/quimica_agua_3d.gd`).
+s("q_resina_rio", "jarron", "contenido=resina", filas=filas((2, 0, 4, 6, "~"), (1, 2, 1, 2, "z"), (1, 3, 1, 3, "T")), pieza=(6, 2), obj=(2, 3), desde=(6, 3),
+  extra=["; pieza q_resina_rio_b brasero 1 3"], demo=["coger:q_resina_rio", "esperar:1.6", "lanzar:2,3", "esperar:2", "ir:5,3", "agua:2,3", "esperar:2.5", "ir:5,5", "agua:2,3", "esperar:4"],
+  probar="Coge (E) el jarrón de resina y tíralo (E) al río: flota ardiendo. Empújalo con agua (2) hacia la otra orilla: enciende el brasero; empújalo de lado y prende el arbusto. Con tierra (3) se hunde.")
+s("q_inundacion", "brasero", "encendido=si", filas=filas((5, 5, 5, 5, "z"), (3, 0, 3, 1, "c")), obj=(1, 4), desde=(3, 6),
+  extra=["; pieza q_inundacion_m manantial 3 0 caudal=6 volumen=70 rampa=no inicia=no", "; pieza q_inundacion_c cuenca 3 1 celdas=3,1..3,1"],
+  demo=["accion:q_inundacion_m.abrir_cauce", "esperar:14"],
+  probar="No hay que lanzar nada: el manantial rebosa e inunda la sala. Cuando el agua llega al brasero lo apaga, con vapor, y empapa el arbusto: ya no prende.")
+s("q_apagar", "ramas", extra=["; pieza q_apagar_b ramas 1 3", "; pieza q_apagar_c caja 5 3"],
+  demo=["fuego:3,3", "agua:3,3", "ir:1,5", "fuego:1,3", "tierra:1,3", "ir:5,5", "fuego:5,3", "esperar:0.6", "agua:5,3", "esperar:3"],
+  probar="Prende (1) las ramas y apágalas: con agua (2) sale vapor; con tierra (3) se ahogan sin él. Prende la caja y riégala: queda chamuscada pero entera.")
+s("q_gas_lavado", "nube_veneno", "vida=600 radio=1.6", demo=["agua", "esperar:2.5"],
+  probar="CUEVA. Agua (2) a la nube de veneno: se la lleva y puedes pasar. Antes solo la quitaban el viento y el fuego.")
+s("q_bejin", "bejin", extra=["; pieza q_bejin_b bejin 5 3"], demo=["fuego", "esperar:3", "ir:5,5", "tierra:5,3", "esperar:4"],
+  probar="BOSQUE. Fuego (1) o tierra (3) al bejín: revienta en una nube de esporas y los enemigos que haya dentro te pierden de vista. Pierdes el bejín.")
+s("q_vapor", "brasero", "encendido=si", demo=["agua", "esperar:5"],
+  probar="Agua (2) al brasero encendido: sube una nube de vapor de una casilla a cada lado que dura 4 s y tapa la vista de los enemigos.")
+s("q_llama_seca", "brasero", "encendido=si", filas=filas((2, 3, 2, 3, "z"), (6, 3, 6, 3, "z")), pieza=(1, 3), obj=(2, 3), desde=(2, 5),
+  demo=["agua:2,3", "ir:6,5", "agua:6,3", "ir:4,5", "esperar:6"],
+  probar="Riega (2) los dos arbustos. El que está pegado al brasero se seca en unos 4 s; el otro tarda 12.")
 
 
 def _mover(linea, ox, oy):

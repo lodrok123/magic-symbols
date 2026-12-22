@@ -127,7 +127,7 @@ func mata(centro:Vector3,r:Vector3,rasgo:float):
 		if i%3==0:
 			lejos.append_array(PackedInt32Array([b,b+1,b+2,b,b+2,b+3]))
 
-func crear(nombre:String,alto:float)->ArrayMesh:
+func crear(nombre:String,alto:float,torcido:=false)->ArrayMesh:
 	rng.seed=nombre.hash()
 	vertices.clear()
 	normales.clear()
@@ -143,9 +143,9 @@ func crear(nombre:String,alto:float)->ArrayMesh:
 	else:
 		var curva:=Vector3(cos(giro),0,sin(giro))
 		var ancho:=1.17 if nombre.contains("BigTree") else (.84 if nombre.contains("Elm") else 1.)
-		var c1:=v*.92+curva*.19
-		var c2:=v*1.64-curva*.045
-		var c3:=v*2.48+curva*.12
+		var c1:=v*.92+curva*(.41 if torcido else .19)
+		var c2:=v*1.64-curva*(.24 if torcido else .045)
+		var c3:=v*2.48+curva*(.32 if torcido else .12)
 		rama([-v*.21, v*.23,c1,c2,c3,v*3.75],[.50,.34,.25,.21,.15,.035],9)
 		var fin_tronco := indices.size()
 		for i in 6:
@@ -175,15 +175,26 @@ func crear(nombre:String,alto:float)->ArrayMesh:
 			var nieto:=punta-lado*.47*signo+d*.33-v*.23
 			rama([codo,hijo-v*.20-d*.11,hijo],[.086,.053,.012],6)
 			rama([horquilla,nieto-d*.17-v*.14,nieto],[.058,.031,.009],5)
+			if torcido and i%3!=1:
+				# Horquilla sin follaje y dos espolones que vuelven hacia el tronco.
+				var gancho:=punta+d*.46+v*(.59+.24*signo)+lado*signo*.28
+				var pico:=gancho-d*.18+v*.49-lado*.24
+				rama([punta,punta+d*.45+v*.11,gancho,pico,pico+d*.21+v*.12],[.077,.059,.042,.026,.004],6)
+				rama([gancho,gancho+lado*.32-d*.08,gancho+lado*.55+v*.32],[.039,.021,.004],5)
+				rama([nieto,nieto+d*.38+v*.08,nieto+d*.45+v*.43,nieto+d*.71+v*.51],[.049,.03,.021,.004],5)
+				if i%2==0:continue
 			if i%2==0:
 				var ramita:=codo+d*.51+lado*.42*signo+v*.03
 				rama([codo,ramita-d*.21-v*.085,ramita],[.043,.031,.008],5)
 				mata(ramita,Vector3(.34,.21,.33),.47)
 			var tinte:=rng.randf_range(.2,.82)
+			if torcido:
+				mata(hijo,Vector3(.51,.28,.46),tinte*.74)
+				continue
 			mata(punta,Vector3(.78*ancho,.51,.77*ancho)*fuerza,tinte)
 			mata(hijo,Vector3(.55,.41,.58),tinte*.86)
 			mata(nieto,Vector3(.43,.285,.4),tinte*.73)
-		mata(v*3.82+curva*.27,Vector3(.93,.65,.81),.65)
+		mata(v*3.82+curva*.27,Vector3(.93,.65,.81)*(.65 if torcido else 1.),.65)
 		mata(v*3.68-curva*.54,Vector3(.68,.54,.73),.52)
 	for i in vertices.size():
 		var p:=vertices[i]
@@ -217,6 +228,7 @@ uniform vec3 medio:source_color;
 uniform vec3 claro:source_color;
 uniform vec3 punta:source_color;
 uniform float dia=1.;
+uniform bool torcido_f=false;
 uniform sampler2D vecinos:filter_nearest,repeat_disable;
 varying vec3 mundo;
 varying vec3 normal_real;
@@ -247,7 +259,16 @@ void vertex(){
 	float copa_f=smoothstep(.22,2.1,altura);
 	vec2 inclinacion_f=vec2(cos(azar*31.),sin(azar*31.));
 	vec2 deriva_f=((vecindad.rg*2.-1.)*.48+inclinacion_f*.28)*copa_f;
-	VERTEX.z*=.82+azar*.14;
+	// Un porte por ejemplar, estable en los lotes de cerca y de lejos.
+	float porte_f=fract(azar*13.47);
+	float ancho_f=porte_f<.33 ? .83 : (porte_f<.7 ? 1.13 : 1.);
+	float alto_f=porte_f<.33 ? 1.14 : (porte_f<.7 ? .91 : 1.);
+	float giro_f=(torcido_f ? .37 : .095)*sin(altura*1.53+azar*6.28)*copa_f;
+	mat2 torsion_f=mat2(vec2(cos(giro_f),sin(giro_f)),vec2(-sin(giro_f),cos(giro_f)));
+	VERTEX.xy=torsion_f*VERTEX.xy*mix(1.,ancho_f,copa_f);
+	NORMAL.xy=torsion_f*NORMAL.xy;
+	VERTEX.xy+=copa_f*inclinacion_f*((torcido_f ? .44 : .15)*sin(altura*2.24)+.14*altura*(porte_f-.5));
+	VERTEX.z*=(.82+azar*.14)*alto_f;
 	VERTEX.z+=(.24+.19*sin(azar*23.))*copa_f;
 	VERTEX.xy*=(.72+.115*azar)*mix(1.,.94-.11*vecindad.b+.102*cos(azar*41.),copa_f);
 	VERTEX+=inverse(mat3(MODEL_MATRIX))*vec3(deriva_f.x,0.,deriva_f.y);
@@ -320,7 +341,9 @@ void fragment(){
 		col=mix(vec3(.032,.023,.025),vec3(.37,.162,.062),smoothstep(.15,.83,l));
 		col=mix(col,profundo,.5*smoothstep(.48,.89,grano.r+n.y*.32));
 		col+=vec3(.127,.068,.018)*smoothstep(.38,.57,sol)*smoothstep(.19,.62,veta.g);
-		col*=vec3(1.10,1.07,1.02);
+		float musgo_f=smoothstep(.33,.64,.59*brocha.r+.41*grano.g+.15*n.y+.18*azar);
+		col=mix(col,vec3(.108,.20,.041),musgo_f*.53);
+		col*=mix(vec3(.82,.89,1.09),vec3(1.32,1.06,.77),azar);
 		col+=vec3(.11,.055,.009)*claro_l*dia*smoothstep(.01,.56,sol);
 		if(COLOR.a<.5){
 			col=texture(corteza_ambar,UV).rgb*vec3(1.09,1.02,.96);
@@ -330,6 +353,11 @@ void fragment(){
 	}
 	col=mix(col*vec3(.48,.73,1.1),col,dia);
 	col*=mix(vec3(.69,.84,.96),vec3(1.),mix(1.,claro_l,dia));
+	if(torcido_f){
+		vec3 fria_f=mix(vec3(.009,.013,.039),vec3(.067,.162,.148),smoothstep(.24,.74,luz));
+		fria_f=mix(fria_f,vec3(.51,.224,.069),smoothstep(.78,.97,luz));
+		col=COLOR.r<.5 ? col*vec3(.62,.54,.88)+vec3(.013,.006,.02) : fria_f;
+	}
 	ALBEDO=col;
 	ROUGHNESS=.95;
 	EMISSION=col*(.075+.65*dia)*mix(.62,1.17,smoothstep(.27,.85,luz));
@@ -491,3 +519,23 @@ func _vecinos(lotes:Array) -> ImageTexture:
 		mapa.set_pixel(posmod(id.x,lado),posmod(id.y,lado),Color(.5+.5*fuerza.x,.5+.5*fuerza.y,minf(1.,carga),1.))
 	print("Vecindad ",juntos," / ",centros.size()," textura ",lado)
 	return ImageTexture.create_from_image(mapa)
+
+# La variante sombría solo se construye cuando se pide.
+var retorcidos:={}
+var oscuro:=false
+func cambiar_forma(valor:bool) -> void:
+	material.set_shader_parameter("torcido_f",valor)
+	if oscuro==valor:return
+	oscuro=valor
+	for mm in originales:
+		var base:Mesh=originales[mm]
+		var clave:=base.resource_name
+		if valor and not retorcidos.has(clave):
+			retorcidos[clave]=crear(clave,base.get_aabb().end.z,true)
+		mm.mesh=retorcidos[clave] if valor else modelos[clave]
+	vertices.clear()
+	normales.clear()
+	tonos.clear()
+	uv.clear()
+	indices.clear()
+	lejos.clear()

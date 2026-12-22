@@ -10,9 +10,12 @@ extends Node
 ##   · TOPE_CASILLAS ....................................... se queda sin fuerza
 ## ENCENDIDO explota donde choca (como el pequeño lanzado): toque de fuego + F = bomba que rueda. Si pasa junto a algo que arde se enciende solo (`Barril3D._vigilar_fuego`).
 ## Nunca deja un puzle sin salida: el barril del mapa que explota o se pierde lejos de su casilla vuelve a ella; el que se queda tirado, también, cuando la jugadora se aleja.
+## CUESTAS (22/12/2026, `mundo/cuestas_3d.gd`; solo en los mapas con `; rampa` o `; desnivel`): el barril lleva su velocidad encima. Bajando la gana, subiendo la pierde y en llano se
+## frena como siempre. Si no le llega para subir, se para y vuelve rodando. Un golpe F no sube un nivel; un golpe más una bajada, sí. Por un borde sin rampa, cae.
 ## Es un nodo hijo del barril; se crea con el primer golpe. Se usa con `preload` (sin class_name).
 
 const Choques = preload("res://nucleo/choques_3d.gd")
+const Cuestas = preload("res://mundo/cuestas_3d.gd")
 const VEL: float = 5.0                       ## u/s al salir (la jugadora corre a menos: lo ve irse)
 const VEL_FIN: float = 1.6                   ## u/s con la que llega a su última casilla
 const TOPE_CASILLAS: int = 8
@@ -23,6 +26,8 @@ const T_VUELVE: float = 3.0                  ## s que tarda en volver el que se 
 const T_VUELVE_EXPLOTADO: float = 12.0       ## s que tarda en volver el que explotó fuera de su casilla
 const T_ABANDONADO: float = 8.0              ## s lejos de la jugadora hasta que el que quedó fuera de su sitio vuelve
 const LEJOS_CASILLAS: float = 7.0
+const VEL_SUELTO: float = 0.6                ## u/s con la que echa a rodar solo el que se queda sin calzo en una rampa
+const TOPE_CUESTAS: int = 60                 ## casillas de una tirada con cuestas (por si un mapa lo dejara dando vueltas)
 
 var b: Barril3D = null
 var origen: Vector2i = Vector2i.ZERO         ## su casilla del mapa
@@ -41,6 +46,11 @@ var _tocados: Array = []
 var _t_volver: float = -1.0
 var _t_lejos: float = 0.0
 var _t_mirar: float = 0.0
+var _v: float = 0.0                          ## u/s ahora (solo con cuestas; en llano sale de lo recorrido)
+var _vy: float = 0.0                         ## u/s de caída por un borde sin rampa
+var _y_cae: float = 0.0                      ## desde dónde cae
+var caidas: int = 0                          ## bordes por los que ha caído (las pruebas)
+var vueltas: int = 0                         ## veces que se ha dado la vuelta en una cuesta en esta tirada (las pruebas)
 
 
 ## Le dan un golpe a `barril` hacia `d` (cardinal). false si no puede salir: no se mueve nada.
@@ -48,6 +58,35 @@ static func golpear(barril: Barril3D, d: Vector2i) -> bool:
 	if not Choques.RODAR or barril == null or not is_instance_valid(barril) or not barril.is_inside_tree() or barril.explotado or barril.en_brazos or absi(d.x) + absi(d.y) != 1:
 		return false
 	return bool(_crear(barril).call("_empezar", d))
+
+
+## Se queda sin nada que lo sujete en una rampa: echa a rodar solo hacia `d` (cuesta abajo). false si algo lo sujeta.
+static func soltar(barril: Barril3D, d: Vector2i) -> bool:
+	if not Choques.RODAR or not Choques.CUESTAS or sujeto(barril, barril.celda + d):
+		return false
+	var r: Node = de(barril)
+	if r != null and bool(r.get("rodando")):
+		return false
+	r = _crear(barril)
+	if not bool(r.call("_empezar", d)):
+		return false
+	r.set("_v", VEL_SUELTO)
+	return true
+
+
+## ¿Hay algo en `c` que calce a un barril parado? A diferencia de `_que_hay`, no rompe nada: un jarrón o una caja también lo sujetan.
+static func sujeto(barril: Barril3D, c: Vector2i) -> bool:
+	if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Cuestas.escalon(barril.celda, c) > Cuestas.ESCALON:
+		return true
+	var arbol: SceneTree = barril.get_tree()
+	for n in arbol.get_nodes_in_group("rompible"):
+		if n is Rompible3D and is_instance_valid(n) and not (n as Rompible3D).roto_ya and not (n as Rompible3D).en_brazos and (n as Rompible3D).celda == c:
+			return true
+	for n in arbol.get_nodes_in_group("combate3d"):
+		if n is Combate3D and not (n as Combate3D).muerto and Terreno3D.celda_de((n as Combate3D).global_position) == c:
+			return true
+	var j: Node3D = barril._jugadora()
+	return j != null and Terreno3D.celda_de(j.global_position) == c
 
 
 static func _crear(barril: Barril3D) -> Node:
@@ -73,7 +112,12 @@ static func de(barril: Barril3D) -> Node:
 func _empezar(d: Vector2i) -> bool:
 	if rodando:
 		return false
+	if Cuestas.es_rampa(b.celda) and d != Cuestas.subida(b.celda) and d != -Cuestas.subida(b.celda):
+		d = -Cuestas.subida(b.celda)                   # golpeado de lado en una rampa: se va cuesta abajo
 	dir = d
+	_v = VEL
+	_vy = 0.0
+	vueltas = 0
 	recorridas = 0
 	_tocados.clear()
 	_ultima = false
@@ -111,12 +155,17 @@ func _que_hay(c: Vector2i, ref: Vector2i) -> String:
 		return "vacio"
 	if Terreno3D.es_agua(c):                             # el agua honda cuenta como bloqueada: se mira antes
 		return "agua"
-	if Terreno3D.bloqueada(c) or Terreno3D.celda_solida(c, Terreno3D.altura_en(c)) or Terreno3D.altura_en(c) > Terreno3D.altura_en(ref):
+	if Terreno3D.bloqueada(c) or Terreno3D.celda_solida(c, Terreno3D.altura_en(c)) or _sube_de_golpe(c, ref):
 		return "muro"
 	var lz: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
 	if lz != null and lz.solidez_en(Terreno3D.centro_de(c, Terreno3D.y_pies(c) + 0.6)) != null:
 		return "muro"
 	return ""
+
+
+## ¿Hay un escalón de subida entre `ref` y `c`? Con cuestas se mira el borde: de lo alto de una rampa a la terraza no lo hay, y contra el costado de una rampa sí.
+func _sube_de_golpe(c: Vector2i, ref: Vector2i) -> bool:
+	return Cuestas.escalon(ref, c) > Cuestas.ESCALON if Cuestas.caidas else Terreno3D.altura_en(c) > Terreno3D.altura_en(ref)
 
 
 ## Reserva la casilla a la que va antes de moverse: nadie se cuela.
@@ -157,6 +206,9 @@ func _process(delta: float) -> void:
 
 
 func _rodar(delta: float) -> void:
+	if Cuestas.caidas:
+		_rodar_cuestas(delta)
+		return
 	var S: float = Terreno3D.casilla
 	var v: float = lerpf(VEL, VEL_FIN, clampf((float(recorridas) + _s / S) / float(TOPE_CASILLAS), 0.0, 1.0))
 	_s += v * delta
@@ -169,9 +221,12 @@ func _rodar(delta: float) -> void:
 		_tocar_gente()
 		if b.explotado:
 			return
-	if f < 1.0:
-		return
-	# En el centro de la casilla nueva.
+	if f >= 1.0:
+		_llegar(recorridas + 1 >= TOPE_CASILLAS)
+
+
+## En el centro de la casilla nueva. `sin_fuerza`: aquí se le acaba.
+func _llegar(sin_fuerza: bool) -> void:
 	if Terreno3D.es_vacio(_destino) and not Terreno3D.plataformas_tierra.has(_destino):
 		_perderse("vacio")
 		return
@@ -185,9 +240,14 @@ func _rodar(delta: float) -> void:
 	if _ultima:
 		_parar(paro)
 		return
-	if recorridas >= TOPE_CASILLAS:
+	if sin_fuerza:
 		_parar("cansado")
 		return
+	if Cuestas.activo:
+		for n in get_tree().get_nodes_in_group("plato_peso"):
+			if n.has_method("plato_en") and n.call("plato_en", b.celda) != null:
+				_parar("plato")                        # el brocal del plato de un contrapeso recoge lo que rueda
+				return
 	var sig: Vector2i = b.celda + dir
 	var que: String = _que_hay(sig, b.celda)
 	if que == "barril":
@@ -199,6 +259,75 @@ func _rodar(delta: float) -> void:
 		_parar("muro")
 	else:
 		_apuntar(sig)
+
+
+## Con cuestas: la velocidad es la que lleva. En llano pierde lo mismo por casilla que siempre; en la rampa, lo que suba o baje.
+func _rodar_cuestas(delta: float) -> void:
+	var S: float = Terreno3D.casilla
+	var a: Vector3 = Terreno3D.centro_de(b.celda)
+	var z: Vector3 = Terreno3D.centro_de(_destino)
+	var p0: Vector3 = a.lerp(z, clampf(_s / S, 0.0, 1.0))
+	var paso: float = maxf(_v, 0.25) * delta
+	var p1: Vector3 = a.lerp(z, clampf((_s + paso) / S, 0.0, 1.0))
+	var en_rampa: bool = Cuestas.es_rampa(Terreno3D.celda_de(p1)) or Cuestas.es_rampa(Terreno3D.celda_de(p0))
+	var y1: float = Cuestas.y_en(p1)
+	var caida: bool = _vy > 0.0 or b.global_position.y - y1 > Cuestas.ESCALON
+	if en_rampa and not caida:
+		var v2: float = _v * _v - 2.0 * Cuestas.G * (y1 - Cuestas.y_en(p0))
+		if v2 <= 0.04:
+			_dar_la_vuelta()
+			return
+		_v = sqrt(v2)
+	elif not caida:
+		_v = maxf(_v - (VEL - VEL_FIN) / (float(TOPE_CASILLAS) * S) * paso, 0.25)
+	_s += paso
+	_giro += paso / _radio()
+	if caida:                                              # ha pasado un borde sin rampa
+		if _vy <= 0.0:
+			_y_cae = b.global_position.y
+		_vy += Choques.G_CAIDA * delta
+		p1.y = maxf(b.global_position.y - _vy * delta, y1)
+		if p1.y <= y1 + 0.001:
+			b.global_position = p1
+			_tocar_tierra()
+			if b.explotado:
+				return
+	else:
+		p1.y = y1
+	b.global_position = p1
+	if not _ultima:
+		_tocar_gente()
+		if b.explotado:
+			return
+	if _s >= S:
+		_llegar(recorridas + 1 >= TOPE_CUESTAS or (_v <= VEL_FIN + 0.02 and not Cuestas.es_rampa(_destino)))
+
+
+## Llega al suelo de abajo: aplasta lo que haya y, encendido, explota.
+func _tocar_tierra() -> void:
+	var h: float = _y_cae - b.global_position.y
+	_vy = 0.0
+	caidas += 1
+	Choques.suena_caida(b, 1)
+	var dados: int = Choques.aplastar(b, b.global_position, 1, h, Vector3(dir.x, 0.0, dir.y))
+	PlayLog.event("barril_cae", {"celda": [b.celda.x, b.celda.y], "niveles": Choques.niveles(h), "aplasta": dados, "encendido": b.encendido})
+	if b.encendido and Choques.CAIDAS and Choques.niveles(h) >= 1:
+		_explotar_aqui()
+
+
+## No le llega para subir: se para un instante y vuelve por donde venía. La casilla que tenía reservada delante pasa a ser la suya.
+func _dar_la_vuelta() -> void:
+	var c: Vector2i = b.celda
+	b.celda = _destino
+	_destino = c
+	_s = maxf(Terreno3D.casilla - _s, 0.0)
+	dir = -dir
+	_giro = -_giro
+	_eje = dir
+	_v = 0.0
+	_ultima = false
+	_tocados.clear()
+	vueltas += 1
 
 
 func _pasar_golpe(c: Vector2i) -> void:
@@ -241,17 +370,22 @@ func _tocar_gente() -> void:
 
 func _delante(p: Vector3, d: Vector3, radio: float) -> bool:
 	var v: Vector3 = p - b.global_position
-	if absf(v.y) > 1.2:
+	if absf(v.y) > (0.8 if _vy <= 0.0 else 1.2):
 		return false
 	v.y = 0.0
 	return v.length() <= RADIO_CUERPO + radio + 0.1 and v.dot(d) > -0.1
 
 
 func _parar(que: String) -> void:
+	if _vy > 0.0:                                          # algo lo para a media caída: acaba de caer aquí
+		b.global_position.y = Cuestas.y_en(b.global_position)
+		_tocar_tierra()
+		if b.explotado:
+			return
 	paro = que
 	rodando = false
 	_t_lejos = 0.0
-	b.global_position = Terreno3D.centro_de(b.celda, Terreno3D.y_pies(b.celda))
+	b.global_position = Terreno3D.centro_de(b.celda, Cuestas.y_centro(b.celda))
 	if que in ["muro", "barril"]:
 		Sfx.play(b, "escudo_golpe", 0.8)
 		if b.get_parent() is Node3D:
@@ -328,7 +462,7 @@ func _volver() -> void:
 	b.astillado = false
 	b.celda = origen
 	b._sin_celda = false
-	b.global_position = Terreno3D.centro_de(origen, Terreno3D.y_pies(origen))
+	b.global_position = Terreno3D.centro_de(origen, Cuestas.y_centro(origen))
 	Terreno3D.bloquear_celda(origen)
 	b.collision_layer = Lanzador3D.CAPA_REACTIVO
 	b.visible = true

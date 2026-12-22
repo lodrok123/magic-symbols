@@ -2,6 +2,7 @@ extends Node3D
 ## La Fraga comparte la partida normal. Los ingredientes de campo y las hojas viajan
 ## en Flags para no ocupar la rueda de combate ni los huecos de equipo de Mid.
 const Arte = preload("res://escenas/fraga_arte.gd")
+const RaposaFX = preload("res://arte/raposa/raposa.gd")
 const B1 := "Bosque01Prototipo01"
 const B2 := "BosqueProto02"
 const B3 := "BosqueCabana"
@@ -46,6 +47,8 @@ var listo := false
 var capa: CanvasLayer
 var pista: Label
 var aviso: Label
+const Conversacion = preload("res://arte/porton_fraga/conversacion.gd")
+var conversacion: Conversacion
 var panel: PanelContainer
 var opciones: VBoxContainer
 var t_aviso := 0.0
@@ -73,7 +76,13 @@ func _marca(x: int,y: int,tipo: String) -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
 	n.position = _p(x,y)
-	Arte.montar(n,tipo)
+	if tipo == "raposa":
+		# En Boca y Laxe se reaparece en el centro de la casilla.
+		if nivel == B1:
+			n.position.z -= 1.0
+		RaposaFX.vigilia(n)
+	else:
+		Arte.montar(n,tipo)
 	return n
 
 func _iniciar() -> void:
@@ -181,6 +190,11 @@ func _rezar(id: String,manual := true) -> void:
 	if not Partida.guardar(slot,extra):
 		_decir("La Raposa no ha podido guardar la partida. Vuelve a rezar.")
 		return
+	if objetos.has(id):
+		var fx := RaposaFX.confirmar(objetos[id][0])
+		if manual:
+			j.mirar_hacia(objetos[id][0].global_position-j.global_position)
+			RaposaFX.gesto(j,fx,false)
 	Partida.autoguardar(get_tree(),"raposa",extra)
 	if manual:
 		_decir("Deus te leve a porto salvo.   ·   "+String(r[3])+"   ·   Guardado")
@@ -217,6 +231,9 @@ func _salvar(comer: bool) -> void:
 	j._t_inv = 2.0
 	j.vida_cambiada.emit(j.vida,Estado.i().vida_max)
 	Partida.autoguardar(get_tree(),"pan_bendito")
+	var altura := j.pj.alto_modelo() * j.pj.scale.y if is_instance_valid(j.pj) else 1.0
+	var fx := RaposaFX.renacer(j,altura)
+	RaposaFX.gesto(j,fx,true)
 	_decir("El pan bendito te ha devuelto el aliento.")
 
 func _receta(plato: String) -> bool:
@@ -295,12 +312,16 @@ func _usar(id: String) -> void:
 			Misiones.i().objetivo_hecho("fraga_refugio",0)
 			_decir("Bajo el alero se oye la lluvia. No hay humo en la chimenea. Nadie responde.",6)
 		"guardias":
-			if _tiene("puesto","abierto"):
-				_decir("Tipi   —   ¿Qué ha sido ese estruendo en el puesto?")
-				return
-			_peaje()
-			_abrir("El peaje del Biosbardo","Collo   —   ¿Entrar en Monte Sumicio? Tráenos un Biosbardo.\nTipi   —   Es un pájaro azulado del tamaño de una gallina gorda. Toma el saco. De noche, déjalo junto a la mano roja y recita...\n\n"+RIMA)
-			_boton("Volver al puesto",_cerrar)
+			var abierto := _tiene("puesto","abierto")
+			if not abierto:
+				_peaje()
+			raton = Input.mouse_mode
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			get_tree().paused = true
+			conversacion = Conversacion.new()
+			add_child(conversacion)
+			conversacion.salir.connect(_cerrar)
+			conversacion.iniciar(self,abierto,RIMA)
 		"mano":
 			if salida_puesto:
 				salida_puesto.usar()
@@ -399,6 +420,9 @@ func _boton(texto: String,cb: Callable) -> void:
 		boton.grab_focus()
 
 func _cerrar() -> void:
+	if is_instance_valid(conversacion):
+		conversacion.terminar()
+		conversacion = null
 	panel.hide()
 	Input.mouse_mode = raton
 	get_tree().paused = false

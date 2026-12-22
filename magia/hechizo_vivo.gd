@@ -445,7 +445,7 @@ func _solida_vuelo(c: Vector2i) -> bool:
 				if Lanzador3D.celda_de(via.mundo) == c:
 					return true
 				if b.celda == c:
-					return Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c)
+					return Terreno3D.altura_magia(c) >= 1 or Terreno3D.cubre_hielo(c)
 	return Lanzador3D.celda_solida(c, 0)
 
 
@@ -1205,7 +1205,7 @@ func _haz_fin_visual(fin: Vector2, d: Vector2) -> Vector2:
 	while c == aqui and s0 < cas * 0.4:
 		s0 += 0.05
 		c = Terreno3D.celda_de(Vector3(fin.x + d.x * s0, 0.0, fin.y + d.y * s0))
-	if c == aqui or not Terreno3D.en_mapa(c) or not Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c) or not forma_conocida(c):
+	if c == aqui or not Terreno3D.en_mapa(c) or not Terreno3D.bloqueada(c) or Terreno3D.altura_magia(c) >= 1 or Terreno3D.cubre_hielo(c) or not forma_conocida(c):
 		return fin
 	var centro: Vector3 = Terreno3D.centro_de(c, 0.0)
 	var mejor: Vector2 = fin
@@ -2112,7 +2112,7 @@ func _materia_liquido(ctx: Dictionary) -> int:
 		return 0
 	var libres: Array = []
 	for c in ctx["celdas"]:
-		if not Lanzador3D.bloqueada(c as Vector2i) and Lanzador3D.altura_en(c as Vector2i) < 1:
+		if not Lanzador3D.bloqueada(c as Vector2i) and Terreno3D.altura_magia(c as Vector2i) < 1:
 			libres.append(c)
 	if libres.is_empty():
 		return 0
@@ -2156,7 +2156,7 @@ func _casillas_agua_delante(libres: Array, dir: Vector3) -> Array:
 	for c in libres:
 		var p: Vector3 = Terreno3D.centro_de(c as Vector2i) + d * cas * float(MURO_AGUA_ADELANTO_CAS)
 		var q: Vector2i = Terreno3D.celda_de(p)
-		if not Lanzador3D.en_mapa(q) or Lanzador3D.bloqueada(q) or Lanzador3D.altura_en(q) >= 1:
+		if not Lanzador3D.en_mapa(q) or Lanzador3D.bloqueada(q) or Terreno3D.altura_magia(q) >= 1:
 			q = c as Vector2i
 		if not res.has(q):
 			res.append(q)
@@ -2987,12 +2987,30 @@ func _choca_enemigos() -> bool:
 	return h.choca_con == 0 or (h.choca_con & Hechizo.CHOCA_ENEMIGOS) != 0
 
 
+## 22/12/2026 (cuestas): lo que vuela recto sigue el terreno. Guarda sobre el suelo la altura con la que salió: sube con la rampa, se levanta antes de llegar al corte de una terraza de un
+## nivel y baja al pasar el borde (como mucho a 45°). Más alto que un nivel, el corte lo para.
+const MIRA_TERRENO: float = 1.15             ## u por delante que mira el suelo
+var _alto_terreno: float = -1.0
+
+func _seguir_terreno(dt: float) -> void:
+	var plano := Vector3(v.x, 0.0, v.z)
+	var aqui: float = Terreno3D.suelo_magia(p)
+	if _alto_terreno < 0.0:
+		_alto_terreno = maxf(p.y - aqui, 0.2)
+	var delante: float = Terreno3D.suelo_magia(p + plano.normalized() * MIRA_TERRENO)
+	if delante - aqui > Terreno3D.ALTO_NIVEL * 1.2:
+		delante = aqui
+	p.y = move_toward(p.y, maxf(aqui, delante) + _alto_terreno, plano.length() * dt)
+
+
 ## Mueve el punto `v·dt`. Si entra en una casilla sólida (o toca el suelo), rebota si le quedan rebotes y si no, acaba. Devuelve false si ha acabado.
 func _avanzar(dt: float) -> bool:
 	_normal_muro = Vector3.ZERO
 	_cara_modelo = Vector3.INF
 	_normal_golpe = Vector3.ZERO
 	_p_previa = p
+	if h.gravedad == 0.0 and absf(v.y) < 0.01 and not Terreno3D.terrazas_suelo.is_empty():
+		_seguir_terreno(dt)
 	var nuevo: Vector3 = p + v * dt
 	if _choca_mundo():
 		# 24/10 (D-6): el volumen con SOLIDEZ de otro hechizo (muro, barrera) para al proyectil igual que a `trazar` (`_barrera_en`, la misma consulta, no una copia): gasta un rebote si le quedan y, si
@@ -3031,6 +3049,11 @@ func _avanzar(dt: float) -> bool:
 ## El choque con el mundo de un paso (casillas sólidas, suelo) y el avance. Lo llama `_avanzar` y, cuando el proyectil sale por un hueco de la casilla que cruzaba, `_seguir_tramo`.
 func _paso_mundo(nuevo: Vector3) -> bool:
 	if _choca_mundo():
+		if not Terreno3D.terrazas_suelo.is_empty() and p.y < Terreno3D.suelo_magia(nuevo) - 0.3:      # 22/12: el corte de una terraza que no ha podido subir
+			motivo_choque = "terraza"
+			_contacto_celdas = [Lanzador3D.celda_de(p)]
+			_terminar_o_volver("muro")
+			return false
 		if _cruzando != SIN_TRAMO and Lanzador3D.celda_de(p) != _cruzando:
 			_cruzando = SIN_TRAMO                          # 20/12/2026: ya salió de la casilla de decorado que cruzaba por un hueco
 		var c_x: Vector2i = Lanzador3D.celda_de(Vector3(nuevo.x, p.y, p.z))
@@ -3092,7 +3115,7 @@ func _paso_mundo(nuevo: Vector3) -> bool:
 				_tramo_mirado = false
 				_sitio_logico = p
 				var c_de: Vector2i = Lanzador3D.celda_de(p)
-				_tramo_suelo = Lanzador3D.y_pies(c_de) if Lanzador3D.en_mapa(c_de) else p.y - 1.0
+				_tramo_suelo = Lanzador3D.y_pies(c_de) if Lanzador3D.en_mapa(c_de) and Terreno3D.terrazas_suelo.is_empty() else p.y - 1.0
 				return _seguir_tramo(nuevo)
 			motivo_choque = _motivo_celda(sol_x, sol_z, sol_n, nuevo)
 			_parar_en_muro(solidas, p, v.normalized())
@@ -3171,7 +3194,7 @@ func _motivo_celda(sol_x: bool, sol_z: bool, sol_n: bool, nuevo: Vector3) -> Str
 		return "pared_terreno"
 	if not forma_conocida(c):
 		return "casilla_sin_forma"
-	if Terreno3D.altura_en(c) >= 1:
+	if Terreno3D.altura_magia(c) >= 1:
 		return "casilla_alta"
 	if h.retorna or volviendo or rebotes_usados < h.rebotes:
 		return "casilla_rebota"
@@ -3197,7 +3220,7 @@ func _afinable(c: Vector2i, con_rebote: bool = false) -> bool:
 	for b in _vias:
 		if _vias[b].bloquea and Lanzador3D.celda_de(_vias[b].mundo) == c:
 			return forma_conocida(b.celda)
-	return Terreno3D.bloqueada(c) and Terreno3D.altura_en(c) < 1 and not Terreno3D.cubre_hielo(c) and forma_conocida(c)
+	return Terreno3D.bloqueada(c) and Terreno3D.altura_magia(c) < 1 and not Terreno3D.cubre_hielo(c) and forma_conocida(c)
 
 
 ## ¿Toca el proyectil, con su centro en `q`, la forma de lo que ocupa la casilla `c`?
@@ -3241,7 +3264,7 @@ func _entrar_tramo(c: Vector2i, celdas: Array, _nuevo: Vector3, por_x: bool, por
 	_tramo_por_z = por_z
 	_sitio_logico = p
 	var c_de: Vector2i = Lanzador3D.celda_de(p)
-	_tramo_suelo = Lanzador3D.y_pies(c_de) if Lanzador3D.en_mapa(c_de) else p.y - 1.0
+	_tramo_suelo = Lanzador3D.y_pies(c_de) if Lanzador3D.en_mapa(c_de) and Terreno3D.terrazas_suelo.is_empty() else p.y - 1.0
 
 
 ## 20/12/2026 · ¿Puede un hechizo cruzar la casilla sólida `c` (sin tocar su modelo) entrando desde `entra` y saliendo a `sale`? Las que no son pared «#», sí.
@@ -3631,6 +3654,8 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 		return
 	var c: Vector2i = Lanzador3D.celda_de(desde)
 	var y: float = desde.y if (h.gravedad != 0.0 or absf(v.y) > 0.01) else ((Lanzador3D.y_pies(c) + Terreno3D.ALTO_NIVEL * 0.5) if Terreno3D.en_mapa(c) else desde.y)
+	if not Terreno3D.terrazas_suelo.is_empty() and h.gravedad == 0.0:
+		y = Terreno3D.suelo_magia(desde) + Terreno3D.ALTO_NIVEL * 0.5      # 22/12: en una rampa, sobre el suelo inclinado
 	var espacio: PhysicsDirectSpaceState3D = lanz.mundo.get_world_3d().direct_space_state
 	for hit in _areas_vuelo(espacio, Vector3(desde.x, y, desde.z), plano / largo, largo):
 		var obj: Node = hit["obj"]

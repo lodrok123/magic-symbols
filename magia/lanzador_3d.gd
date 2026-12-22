@@ -904,8 +904,8 @@ func construir_interfaz() -> void:
 	_guia.visible = false
 	capa_ui.add_child(_guia)
 	_guia.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_guia.offset_top = -120.0
-	_guia.offset_bottom = -90.0
+	_guia.offset_top = -152.0                  # 22/12: por encima de los nombres de las páginas, que ocupan hasta dos líneas
+	_guia.offset_bottom = -122.0
 	_guia.offset_left = -420.0
 	_guia.offset_right = 420.0
 
@@ -2263,6 +2263,8 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 			"previsto": snappedf(float(t[0]) + float(t[1]) + float(t[2]), 0.01), "retardo": snappedf(retardo, 0.01), "interrumpido": false})
 	PlayLog3D.manifestaciones(n, forma, elemento)
 	Estadisticas.contar_lanzamiento(indice + 1, String(datos.get("elemento_nombre", elemento)), datos["glifos"] if datos.get("glifos") is Array else [])      # M1 (22/11): por página y por receta
+	if indice >= 0 and indice < Repertoire.paginas.size() and indice != prestamo_indice and not prestamo_en_curso:
+		Repertoire.recordar(Repertoire.paginas[indice], nombre_pagina(indice))          # 22/12: el libro recuerda lo que ha lanzado
 	glifos_lanzados.emit((datos["glifos"] as Array).duplicate() if datos.get("glifos") is Array else [])
 	lanzado.emit(elemento, forma, n)
 
@@ -2760,7 +2762,7 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 			var q: Vector3 = pos + d * rec
 			var cq: Vector2i = celda_de(q)
 			if cq != previa:
-				if celda_solida(cq, nivel) and not _hueco_de_trazo(cq, q, d, nivel):
+				if (celda_solida(cq, nivel) or _corte_de_terraza(pos, cq)) and not _hueco_de_trazo(cq, q, d, nivel):
 					celda_choque = cq
 					dist_celda = maxf(rec - paso * 0.5, 0.0)
 					var dx: int = cq.x - previa.x
@@ -2854,7 +2856,7 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 func _hueco_de_trazo(c: Vector2i, q: Vector3, d: Vector3, nivel: int) -> bool:
 	if not HechizoVivo.CHOQUE_POR_FORMA or nivel != 0 or Terreno3D.fuente == null:
 		return false
-	if not Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c) or not HechizoVivo.forma_conocida(c):
+	if not Terreno3D.bloqueada(c) or Terreno3D.altura_magia(c) >= 1 or Terreno3D.cubre_hielo(c) or not HechizoVivo.forma_conocida(c):
 		return false
 	if HechizoVivo.celda_cierra_paso(c):
 		return false
@@ -2932,6 +2934,11 @@ func normal_rebote_flecha(p: Vector3) -> Vector3:
 		if is_instance_valid(s) and s.contiene(p):
 			return s.normal_flecha if not s.retraida() else Vector3.ZERO
 	return Vector3.ZERO
+
+
+## 22/12/2026 (cuestas): un haz va recto: no sube a una terraza más alta que el suelo del que sale.
+static func _corte_de_terraza(desde: Vector3, c: Vector2i) -> bool:
+	return not Terreno3D.terrazas_suelo.is_empty() and int(Terreno3D.terrazas_suelo.get(c, 0)) > int(Terreno3D.terrazas_suelo.get(celda_de(desde), 0))
 
 
 ## Algo AJENO (la flecha de un goblin) está en `p`: si un volumen con solidez lo contiene, lo para y aguanta `dano`. Devuelve true si lo ha parado.

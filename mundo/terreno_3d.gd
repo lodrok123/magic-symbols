@@ -1024,6 +1024,20 @@ static func superficie_agua(c: Vector2i) -> float:
 	return y_pies(c)
 
 
+## 22/12/2026 (cuestas, `mundo/cuestas_3d.gd`): cuántos niveles de cada casilla son TERRENO (terraza), no un bloque de tierra. Vacío en los niveles sin `; desnivel`. La magia sigue el terreno:
+## una terraza no la para, un bloque levantado sí (`altura_magia`).
+static var terrazas_suelo: Dictionary = {}
+
+
+static func altura_magia(c: Vector2i) -> int:
+	return altura_en(c) if terrazas_suelo.is_empty() else altura_en(c) - int(terrazas_suelo.get(c, 0))
+
+
+## El suelo del terreno en `p` (terraza y cuesta), sin contar bloques, agua ni piedras: lo que sigue un proyectil sin gravedad.
+static func suelo_magia(p: Vector3) -> float:
+	return alto_suelo + float(int(terrazas_suelo.get(celda_de(p), 0))) * ALTO_NIVEL + relieve_terreno_en(p)
+
+
 ## Lo sólido para un hechizo que vuela a nivel `nivel`: el mapa (árboles, muros, objetos) o una torre de tierra.
 static func celda_solida(c: Vector2i, nivel: int) -> bool:
 	if not en_mapa(c):
@@ -1033,6 +1047,8 @@ static func celda_solida(c: Vector2i, nivel: int) -> bool:
 		return true                          # 12/12: un MURETE (`bajas`) cierra el paso a pie pero los hechizos le pasan por encima
 	if cubre_hielo(c):
 		return true                          # 11.13: un hielo gordo para proyectiles
+	if not terrazas_suelo.is_empty():
+		return altura_magia(c) >= 1
 	return altura_en(c) >= 1 + nivel
 
 
@@ -1357,6 +1373,7 @@ static func configurar(p_mundo: Node3D) -> void:
 	y_puentes.clear()
 	realces_terreno.clear()
 	perfil_relieve = Callable()
+	terrazas_suelo = {}
 	rampas_acotadas.clear()
 	estados.limpiar()                    # nivel nuevo: ni hielo ni electricidad de antes
 	estados.olvidar_materiales()         # B4: ni los materiales de la pieza `; material` del nivel anterior (`limpiar` no los toca: también corre al cargar una partida)

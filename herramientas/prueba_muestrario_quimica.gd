@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## 21/12/2026: los ocho sellos «q_» del muestrario (química del entorno) EN EL MAPA DE VERDAD y con SU demostración automática: lo mismo que ve Pablo al llegar a cada uno con
+## 21/12/2026 (y 22/12, el agua): los quince sellos «q_» del muestrario (química del entorno) EN EL MAPA DE VERDAD y con SU demostración automática: lo mismo que ve Pablo al llegar a cada uno con
 ## tools\probar_muestrario_reactivos.cmd quimica. Los hechizos los lanza el Lanzador3D (no se llama a `on_spell_hit` a mano).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_muestrario_quimica.gd -- solo=q_
 ## Con ventana y `-- solo=q_ fotos=<carpeta>` guarda una foto de cada sello en su momento.
@@ -68,7 +68,7 @@ func _escenario() -> void:
 	if _z == null or _rev == null:
 		return
 	await _hasta(func() -> bool: return _z.listo and _rev._listo, 60.0)
-	_ok("0 con «solo=q_» la revisión enseña los ocho sellos de química", _rev.piezas.size() == 8, str(_rev.piezas.size()))
+	_ok("0 con «solo=q_» la revisión enseña los quince sellos de química", _rev.piezas.size() == 15, str(_rev.piezas.size()))
 
 	_ir("q_gas_mecha")
 	var lejos: Reactivo3D = _en(5, 3)
@@ -144,3 +144,61 @@ func _escenario() -> void:
 	_ok("8 asa la seta y hace carbón de las ramas", await _hasta(func() -> bool: return seta.objeto == "seta_asada" and ramas.objeto == "carbon", 4.0), "%s, %s" % [seta.objeto, ramas.objeto])
 	await avanzar_s(4.0)
 	await _foto("incendio_despues")
+
+	_ir("q_resina_rio")
+	var orilla: Reactivo3D = _nodo("q_resina_rio_b") as Reactivo3D
+	var arb: Reactivo3D = _en(1, 2)
+	_ok("9 el jarrón de resina tirado al río deja una mancha ardiendo", await _hasta(func() -> bool: return not get_nodes_in_group("mancha_resina").is_empty(), 16.0))
+	await avanzar_s(0.8)
+	_ok("9 en medio del río aún no llega a la otra orilla", not orilla.is_lit)
+	await _foto("resina_flota")
+	_ok("9 empujada con agua, enciende el brasero y el arbusto de enfrente", await _hasta(func() -> bool: return orilla.is_lit and _ha_ardido(arb), 12.0), "brasero %s" % orilla.is_lit)
+	await _foto("resina_orilla")
+
+	_ir("q_inundacion")
+	var bi: Reactivo3D = _nodo("q_inundacion") as Reactivo3D
+	var ai: Reactivo3D = _en(5, 5)
+	await avanzar_s(1.0)
+	_ok("10 el brasero empieza encendido", bi.is_lit)
+	_ok("10 la inundación lo apaga", await _hasta(func() -> bool: return not bi.is_lit, 22.0))
+	await _foto("inundacion")
+	_ok("10 y empapa el arbusto", await _hasta(func() -> bool: return ai.esta_mojado(), 10.0))
+
+	_ir("q_apagar")
+	var r1: Recolectable3D = _nodo("q_apagar") as Recolectable3D
+	var r2: Recolectable3D = _nodo("q_apagar_b") as Recolectable3D
+	var cj: Rompible3D = _nodo("q_apagar_c") as Rompible3D
+	_ok("11 las ramas arden", await _hasta(func() -> bool: return r1.arde_t > 0.0, 10.0))
+	_ok("11 el agua las apaga antes de tiempo", await _hasta(func() -> bool: return r1.arde_t <= 0.0, 2.8))
+	await _hasta(func() -> bool: return r2.arde_t > 0.0, 8.0)
+	_ok("11 y la tierra las otras", await _hasta(func() -> bool: return r2.arde_t <= 0.0 and r2.objeto == "carbon", 2.8))
+	_ok("11 la caja prende", await _hasta(func() -> bool: return cj.ardiendo, 10.0))
+	_ok("11 y regada se salva", await _hasta(func() -> bool: return not cj.ardiendo, 3.0) and not cj.roto_ya)
+	await avanzar_s(0.3)
+	await _foto("caja_salvada")
+
+	_ir("q_gas_lavado")
+	var nu: NubeVeneno3D = _nodo("q_gas_lavado") as NubeVeneno3D
+	_ok("12 el agua se lleva la nube", await _hasta(func() -> bool: return not is_instance_valid(nu), 12.0))
+
+	_ir("q_bejin")
+	var j1: Recolectable3D = _nodo("q_bejin") as Recolectable3D
+	var j2: Recolectable3D = _nodo("q_bejin_b") as Recolectable3D
+	_ok("13 el fuego revienta el bejín", await _hasta(func() -> bool: return j1.estallidos == 1, 12.0))
+	await avanzar_s(0.8)
+	await _foto("bejin")
+	_ok("13 y la tierra el otro", await _hasta(func() -> bool: return j2.estallidos == 1, 12.0))
+
+	_ir("q_vapor")
+	var bv: Reactivo3D = _nodo("q_vapor") as Reactivo3D
+	var cv: Vector2i = Terreno3D.celda_de(bv.global_position)
+	_ok("14 el agua apaga el brasero y deja vapor alrededor", await _hasta(func() -> bool: return not bv.is_lit and Terreno3D.estados.tiene(cv + Vector2i(1, 0), EstadosSuelo3D.VAPOR), 12.0))
+	await avanzar_s(0.9)
+	await _foto("vapor")
+
+	_ir("q_llama_seca")
+	var se1: Reactivo3D = _en(2, 3)
+	var se2: Reactivo3D = _en(6, 3)
+	_ok("15 los dos arbustos se mojan", await _hasta(func() -> bool: return se2.esta_mojado(), 14.0))
+	_ok("15 el del brasero se seca y el otro sigue mojado", await _hasta(func() -> bool: return not se1.esta_mojado(), 6.0) and se2.esta_mojado())
+	await _foto("llama_seca")

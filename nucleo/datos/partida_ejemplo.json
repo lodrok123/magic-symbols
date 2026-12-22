@@ -62,7 +62,8 @@
     ],
     "libro": "bosque",
     "libro_conseguido": false,
-    "derivados": []
+    "derivados": [],
+    "recordados": [{"elemento": "fuego", "glifos": ["flecha"], "nombre": "Flecha de fuego"}]
   },
   "recetas_conocidas": ["pocion", "infusion_brezo", "tonico_tinta", "vida_1"],
   "estados": {

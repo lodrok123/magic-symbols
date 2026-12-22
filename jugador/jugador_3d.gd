@@ -350,6 +350,7 @@ const RADIO_AGUA_CASILLAS: int = AguaCorriente3D.RADIO_CASILLAS   ## a cuántas 
 const DB_AGUA: float = -8.0                  ## volumen del río con el agua pegada (estimado, no medido en el juego)
 var _dist_paso: float = 0.0
 const ApoyosPie = preload("res://jugador/apoyos_pie.gd")
+const CUESTAS = preload("res://mundo/cuestas_3d.gd")                    # 22/12: las rampas del mapa (`; rampa`)
 var apoyos := ApoyosPie.new()
 var pasos_por_fase := true
 signal pisada(lado: int, punto: Vector3, correr: bool, superficie: String)
@@ -2110,12 +2111,19 @@ func _es_pared(q: Vector3, centro: Vector3) -> bool:
 		return false                     # objetos con contorno (barriles, rompibles…): ya los mira su huella
 	if Terreno3D.es_vacio(cq) or Terreno3D.es_agua(cq):
 		return false                     # precipicio y agua no son pared: el centro decide (se cae o no se entra)
-	if not Terreno3D.pisable(cq, Terreno3D.altura_en(cc), true, maxi(MAX_NIVELES_SUBIBLES, tope_niveles_nivel), nado_permitido, false):
+	if not Terreno3D.pisable(cq, _nivel_en(cc), true, maxi(MAX_NIVELES_SUBIBLES, tope_niveles_nivel), nado_permitido, false):
 		return true
 	var extra: float = 0.0
 	if Terreno3D.es_hueco_cauce(cc) and not Terreno3D.es_hueco_cauce(cq):
 		extra = Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)
-	return Terreno3D.y_pies(cq) > _y_entrada_max(extra)
+	return Terreno3D.y_pies(cq) + CUESTAS.altura(q) > _y_entrada_max(extra)
+
+
+## El nivel desde el que pisa en la casilla `c` (la suya). 22/12: sobre una plataforma que sube (el contrapeso), el que marca su altura, no el del suelo de debajo.
+func _nivel_en(c: Vector2i) -> int:
+	if Terreno3D.plataformas_tierra.has(c):
+		return maxi(Terreno3D.altura_en(c), roundi((float(Terreno3D.plataformas_tierra[c]) - Terreno3D.alto_suelo) / Terreno3D.ALTO_NIVEL))
+	return Terreno3D.altura_en(c)
 
 
 func _puede_estar_centro(p: Vector3) -> bool:
@@ -2134,16 +2142,30 @@ func _puede_estar_centro(p: Vector3) -> bool:
 		return Terreno3D.en_mapa(c) or Terreno3D.plataformas_tierra.has(c)
 	if parcial and Terreno3D.choca_huella(c, p):
 		return false
-	var nivel: int = Terreno3D.altura_en(actual)
+	var nivel: int = _nivel_en(actual)
 	if not Terreno3D.pisable(c, nivel, true, maxi(MAX_NIVELES_SUBIBLES, tope_niveles_nivel), nado_permitido or nadando, parcial):
 		return false
 	if nadando:
 		return Terreno3D.altura_en(c) == 0          # del agua solo se sale a suelo llano
-	var y_dest: float = Terreno3D.y_pies(c)
+	var y_dest: float = Terreno3D.y_pies(c) + CUESTAS.altura(p)      # 22/12: una rampa no se sube por el costado
 	var extra: float = 0.0
 	if Terreno3D.es_hueco_cauce(actual) and not Terreno3D.es_hueco_cauce(c):
 		extra = Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)   # 15/10: de una cuenca vacía se sale trepando el borde (un pozo de 0,94 u). 22/10: igual del cauce hondo
 	return y_dest <= _y_entrada_max(extra)
+
+
+const Choques = preload("res://nucleo/choques_3d.gd")
+var caidas_con_dano: int = 0                 ## (las pruebas)
+
+
+## 22/12/2026 (caídas, `Choques.CAIDAS`): un nivel se salta sin más; desde dos, duele. Nunca la mata.
+func _duele_la_caida(h: float) -> void:
+	var n: int = Choques.niveles(h)
+	if not Choques.CAIDAS or n < 2 or vida <= 1.0:
+		return
+	caidas_con_dano += 1
+	PlayLog.event("caida_jugadora", {"niveles": n})
+	recibir_dano(minf(Choques.DANO_CAIDA_ELLA * float(n - 1), vida - 1.0), position, true)
 
 
 func _vertical(delta: float, salto: bool) -> void:
@@ -2208,6 +2230,8 @@ func _vertical(delta: float, salto: bool) -> void:
 			en_suelo = true
 			if agua:
 				_cambiar_nado(true)
+			else:
+				_duele_la_caida(_y_apoyo - suelo)
 	if en_suelo:
 		_y_apoyo = position.y                  # 11/12 (MS-360): el suelo del despegue, para no subir a +1 saltando
 	_salto_antes = salto

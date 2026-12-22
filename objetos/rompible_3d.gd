@@ -206,7 +206,31 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hech
 				return
 	if tipo == "caja" and not ardiendo and Materia.via(Materia.de(_hechizo if _hechizo != null else rune_data)) == "fuego" and prender_fuego():
 		return
+	if _apaga(rune_data, _hechizo):
+		apagar_fuego()
+		return
 	romper()
+
+
+## 22/12 (química, `agua_apaga_piezas`): el agua o el frío apagan la caja que arde; queda chamuscada, entera, y puede volver a prender. Antes la rompían.
+func _apaga(rune_data: RuneData, hechizo: Hechizo) -> bool:
+	return ardiendo and _via(rune_data, hechizo) in ["agua", "hielo"] and preload("res://mundo/quimica_entorno_3d.gd").vale("agua_apaga_piezas")
+
+
+func esta_ardiendo() -> bool:
+	return ardiendo and not roto_ya
+
+
+func apagar_fuego() -> bool:
+	if not esta_ardiendo() or not preload("res://mundo/quimica_entorno_3d.gd").vale("agua_apaga_piezas"):
+		return false
+	ardiendo = false
+	_arde_t = 0.0
+	if _combustion != null:
+		_combustion.apagar()
+	Sfx.play(self, "agua")
+	Mundo3D.avisar_reaccion(Mundo3D.R_APAGADO_AGUA, global_position + Vector3(0.0, 0.5, 0.0), self)
+	return true
 
 
 ## 22/12 · Química del entorno: la caja prende con el fuego de al lado (hierba, arbusto, gas). El jarrón no: es barro.
@@ -267,6 +291,8 @@ func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 		return JarronCargado.toque(contenido, _via(rune_data, hechizo))
 	if tipo == "caja" and not ardiendo and _via(rune_data, hechizo) == "fuego":
 		return "arde"
+	if _apaga(rune_data, hechizo):
+		return "apaga"
 	return "rompe"
 
 
@@ -356,6 +382,9 @@ func al_coger() -> bool:
 	return true
 
 
+const Cuestas = preload("res://mundo/cuestas_3d.gd")
+
+
 ## Lo deja ENTERO en `punto` (suelo): ocupa la casilla de ese punto como cualquier rompible. La flag de roto no cambia (si el nivel se recarga vuelve a su sitio de origen).
 func al_soltar(punto: Vector3) -> void:
 	if roto_ya or not en_brazos:
@@ -364,7 +393,7 @@ func al_soltar(punto: Vector3) -> void:
 	_sin_celda = false
 	celda = Terreno3D.celda_de(punto)
 	rotation = Vector3.ZERO
-	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
+	position = Terreno3D.centro_de(celda, Cuestas.y_centro(celda))      # 22/12: en una rampa, sobre el suelo inclinado
 	collision_layer = Lanzador3D.CAPA_REACTIVO
 	add_to_group("explosionable")
 	Terreno3D.bloquear_celda(celda)

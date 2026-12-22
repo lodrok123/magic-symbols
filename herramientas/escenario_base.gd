@@ -54,7 +54,22 @@ func _initialize() -> void:
 	await process_frame
 	await _escenario()
 	print("FALLOS: %d" % _fallos)
+	await _soltar_precargas()
 	quit(1 if _fallos > 0 else 0)
+
+
+## 22/12: cada salida pide leer su nivel vecino en segundo plano (`Niveles.precargar`). Si la prueba se cerraba a media lectura, el motor la cortaba y salían errores rojos de piezas que están
+## bien («Could not preload… sumicio_oficios_*.res»). Se olvida lo que no ha empezado y se espera a que acabe lo que se está leyendo (como mucho 60 s de pared).
+func _soltar_precargas() -> void:
+	Niveles._por_precargar.clear()
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000:
+		var leyendo: bool = false
+		for ruta in Niveles._vecinas:
+			leyendo = leyendo or ResourceLoader.load_threaded_get_status(String(ruta)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		if not leyendo:
+			return
+		await process_frame
 
 
 ## Lo rellena cada escenario.

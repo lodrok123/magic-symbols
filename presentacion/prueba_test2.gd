@@ -1175,6 +1175,7 @@ const OSCURO_INTERIOR: Color = Color(0.04, 0.04, 0.042)      ## 2/12: neutro (la
 ## justo para que la sala ENTERA (la línea `; camara` del mapa) quepa en pantalla, sea cual sea la forma de la ventana. Para arenas de jefe: nada se sale por un borde, esté donde esté la jugadora.
 @export var camara_encuadra_sala: bool = false
 const CamaraSalas = preload("res://presentacion/camara_salas.gd")
+const CUESTAS = preload("res://mundo/cuestas_3d.gd")     # 22/12: terrazas y rampas del mapa (`; desnivel`, `; rampa`); sin esas líneas no hace nada
 var _salas_camara: Array[Rect2i] = []
 var _sala_camara: int = -1
 var _limites_mapa_cam := Rect2()
@@ -1670,10 +1671,14 @@ func _ready() -> void:
 		_instanciar_escena()
 	_colocar_empujables()
 	_crono("canal, agua, extras, nivel, empujables")
+	CUESTAS.leer(HorneadorNivel.ruta_mapa(nivel))
+	if CUESTAS.activo:                      # 22/12: la báscula y el ascensor, sin hierba entre los tablones (solo aquí: en los demás mapas movería el reparto de plantas)
+		_sin_hierba.merge(CUESTAS.limpias)
 	_sembrar_adornos()
 	_sembrar_riqueza_suelo()
 	_sembrar_exterior_ruinas()      # 3/12: vegetación baja sobre la masa de muro de las ruinas de interior
 	_crono("adornos")
+	CUESTAS.subir_decorado(self)      # 22/12: el decorado de las terrazas y las rampas, a la altura de su suelo
 	_construir_lotes()
 	_crono("lotes")
 	if _contacto_tex != null:
@@ -1723,6 +1728,7 @@ func _ready() -> void:
 	# El panel de comparación de arte (`_contacto_aviso`) ya no se pinta: las teclas de esas variantes siguen vivas, pero sin rótulo en pantalla.
 	_precalentar(capa)
 	Jugador3D.montar(self)
+	CUESTAS.montar(self)              # 22/12: después de la jugadora, que reinicia el terreno
 	# 16/10 (T6b): el VFX del conjuro (voluta del libro a la mano y forma en la mano, por elemento). Escucha `conjuro_fase` del Lanzador3D del Juego.
 	ConjuroVfx3D.conectar(get_node_or_null("Lanzador3D"), self)
 	# 18/10 (H5): el VFX por ESTADO de la receta V2 (VfxEstado3D, diario 155/162). Escucha `hechizo_v2` y dibuja el volumen X·Y·Z según el estado del
@@ -1807,6 +1813,7 @@ func _ready() -> void:
 		var arboles: Node = preload("res://laboratorios/piloto_gen/arboles_por_distancia.gd").new()
 		arboles.name = "ArbolesPorDistancia"
 		add_child(arboles)
+	RunasGastadas3D.montar(self)          # 22/12: las runas de la jugadora, gastadas en los muros de ruina y en el suelo de la cueva; solo ambiente
 	_crono("resto de _ready")
 
 
@@ -3490,7 +3497,7 @@ func _subir_estado_juego() -> void:
 ## Cada 0,5 s mira si cambió `Terreno3D.alturas` (lo escribe el nivel —TerraFina3D— DESPUÉS de que la maqueta se monte, y la maqueta no pinta
 ## las terrazas: las pinta él) y, si cambió, rehace el borde blando de los escalones. Sondeo y no señal: es dato estático sin aviso.
 func _vigilar_alturas(delta: float) -> void:
-	if not bordes_blandos or _mat_lado_suelo == null:
+	if not bordes_blandos or _mat_lado_suelo == null or CUESTAS.activo:      # 22/12: con cuestas, el corte lo dibuja ParedAltura3D
 		return
 	_t_alturas += delta
 	if _t_alturas < 0.5:
@@ -3760,6 +3767,8 @@ func _sembrar_hierba() -> void:
 	_hierba.albedos_eow = albedos_eow       # albedos
 	_hierba.procedural = detalle_en_bloques  # 6/11: matojos distintos entre sí y siembra agrupada (calvas y densidad por ruido)
 	_hierba.casilla = S
+	if CUESTAS.activo:
+		_hierba.alza = CUESTAS.alza
 	add_child(_hierba)
 	var matas: Callable = _mata_hierba if (hierba_en_matas and _solo_zona_v()) else Callable()     # 5/11: macizos con claros (ver _mata_hierba)
 	if matas.is_valid() and detalle_en_bloques and _mat_suelo != null:

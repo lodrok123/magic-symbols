@@ -461,6 +461,7 @@ var _quad_tarjeta: QuadMesh = null
 var _quad_flor: QuadMesh = null
 var _zona: Rect2 = Rect2()
 var _y: float = 0.0
+var alza: Callable = Callable()             ## 22/12 (cuestas): u que sube el suelo en un punto; vacío = suelo llano, como siempre
 var _peso: Callable
 var _bloques: Dictionary = {}              ## Vector2i -> Node3D con los MultiMesh del bloque (briznas, tarjetas, flores)
 var _pendientes: Array[Vector2i] = []
@@ -700,11 +701,15 @@ func _crear_bloque(b: Vector2i) -> void:
 	_stats[b] = {"matojos": n_m, "tarjetas": n_t, "flores": n_f, "triangulos": tris, "casillas": acc["casillas"], "huella": acc["huella"]}
 	# Caja del bloque: el rectángulo + 1 u de margen (el viento y las tarjetas que miran a la cámara sobresalen).
 	var caja := AABB(Vector3(rect.position.x - 1.0, _y - 0.5, rect.position.y - 1.0),
-		Vector3(rect.size.x + 2.0, 2.5, rect.size.y + 2.0))
+		Vector3(rect.size.x + 2.0, 2.5 if not alza.is_valid() else 6.0, rect.size.y + 2.0))
 	for h in padre.get_children():
 		(h as MultiMeshInstance3D).custom_aabb = caja
 	_aplicar_modo(padre)
 	Caminar3D.decorar_bloque(self, padre, rect, _y)       # W5 (2/11): hojas bajo los árboles y motas/luciérnagas; hijos del bloque, se liberan con él
+
+
+func _y_en(x: float, z: float) -> float:
+	return _y + float(alza.call(Vector3(x, 0.0, z))) if alza.is_valid() else _y
 
 
 ## La siembra de UNA casilla (briznas, tarjetas y flores), con su semilla, recortada al rectángulo del bloque. Acumula en `acc`.
@@ -782,7 +787,7 @@ func _sembrar_casilla(c: Vector2i, rect: Rect2, acc: Dictionary) -> void:
 				var k2: float = float(_alto.call(x, z))
 				s *= k2
 				s_a *= k2
-			matojos.append(Transform3D(base.scaled(Vector3(s_a, s, s_a)), Vector3(x, _y, z)))
+			matojos.append(Transform3D(base.scaled(Vector3(s_a, s, s_a)), Vector3(x, _y_en(x, z), z)))
 			tintes_m.append(tinte)
 			casillas[c] = int(casillas[c]) + 1
 			huella = hash([huella, snappedf(x, 0.001), snappedf(z, 0.001), snappedf(s, 0.001)])
@@ -815,7 +820,7 @@ func _sembrar_casilla(c: Vector2i, rect: Rect2, acc: Dictionary) -> void:
 					s2 *= lerpf(alto_claro, alto_centro, m2)
 				if _alto.is_valid():
 					s2 *= float(_alto.call(x2, z2))
-				trs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(s2, s2, s2)), Vector3(x2, _y, z2)))
+				trs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(s2, s2, s2)), Vector3(x2, _y_en(x2, z2), z2)))
 				var v2: float = 0.92 + rng.randf() * 0.14
 				# Los dibujos con flor (0 y 1) salen menos que los de solo hierba (2 y 3).
 				var celda: float = [0.0, 1.0, 2.0, 2.0, 3.0, 3.0, 3.0][rng.randi() % 7]
@@ -836,7 +841,7 @@ func _sembrar_casilla(c: Vector2i, rect: Rect2, acc: Dictionary) -> void:
 		if not rect.has_point(Vector2(x3, z3)) or r_m < 0.35 or r_w < 0.85:
 			continue            # las flores crecen dentro de las matas, no sueltas en el claro
 		for k in range(n_grupo):
-			var p := Vector3(x3 + rng.randf_range(-0.18, 0.18), _y + 0.07 + rng.randf() * 0.05,
+			var p := Vector3(x3 + rng.randf_range(-0.18, 0.18), _y_en(x3, z3) + 0.07 + rng.randf() * 0.05,
 				z3 + rng.randf_range(-0.18, 0.18))
 			var sf: float = 0.15 + rng.randf() * 0.06
 			var bf := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.3, 0.3))

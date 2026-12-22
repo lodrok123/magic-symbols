@@ -115,6 +115,11 @@ var _t_perdido: float = 0.0
 var _t_vigilar: float = 0.0
 var vel: float = 0.0                    ## u/s actuales del bloque
 const Choques = preload("res://nucleo/choques_3d.gd")
+const Cuestas = preload("res://mundo/cuestas_3d.gd")
+const VEL_CUESTA: float = 2.4           ## 22/12: u/s de una roca que se va sola cuesta abajo
+const VEL_CAE: float = 3.4              ## u/s hacia delante mientras cae por un borde
+var caidas: int = 0                    ## bordes por los que ha caído (las pruebas)
+const VEL_SUBE: float = 0.75            ## u/s de una roca pequeña empujada cuesta arriba (en llano, VEL_EMPUJE)
 var _vel_lento: float = VEL_EMPUJE      ## 21/12: u/s de crucero de la piedra y la roca en ESTE movimiento (más si sale de un golpe: `golpear`)
 var acoplado: bool = false              ## la jugadora va pegada a él (Jugador3D pone su posición con la del bloque)
 var _s: float = 0.0                     ## u recorridas dentro de la casilla en curso
@@ -151,7 +156,7 @@ func preparar(p_celda: Vector2i, p_material: String = "piedra", mundo: Node = nu
 		variante = p_variante
 		peso_valor = int(RocasEstilizadas.PESO_TAM[tam])
 		id_modelo = _id_de_roca(p_forma)
-	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
+	position = Terreno3D.centro_de(celda, Cuestas.y_centro(celda))
 	Terreno3D.bloquear_celda(celda)
 	_registrar(celda)
 
@@ -471,14 +476,49 @@ func _casilla_libre(c: Vector2i, ref: Vector2i) -> bool:
 		return not (_ocupadas.has(c) and _ocupadas[c] != self) and not _hay_enemigo(c) and not _jugadora_en(c)
 	if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Terreno3D.es_agua(c):
 		return false
-	# Una barrera de tierra (altura ≥ 1) o una cornisa: otro nivel. No se sube ni se cae.
-	if Terreno3D.altura_en(c) != Terreno3D.altura_en(ref):
+	# Una barrera de tierra (altura ≥ 1) o una cornisa: otro nivel. No se sube ni se cae. 22/12: con cuestas en el mapa, se sube por la rampa (la pequeña) y se cae por el borde.
+	if Cuestas.caidas:
+		if not _paso_de_cuesta(c, ref):
+			return false
+	elif Terreno3D.altura_en(c) != Terreno3D.altura_en(ref):
 		return false
 	if _ocupadas.has(c) and _ocupadas[c] != self:
 		return false
-	if _hay_enemigo(c) or _jugadora_en(c):
+	if Choques.CAIDAS and _cae(ref, c):                                  # lo que haya abajo no la sostiene: le cae encima
+		return true
+	if _hay_enemigo(c) or _jugadora_en(c) or _ella_la_sujeta(ref, c):
 		return false
 	return true
+
+
+## 22/12 (cuestas): la va subiendo y se queda pegada debajo, aún dentro de la casilla `ref`: la sujeta con el cuerpo, no le pasa por encima.
+func _ella_la_sujeta(ref: Vector2i, c: Vector2i) -> bool:
+	if not Cuestas.activo or not _jugadora_en(ref):
+		return false
+	var j: Node3D = get_tree().get_first_node_in_group("spellcaster").get("jugador") as Node3D if get_tree().get_first_node_in_group("spellcaster") != null else null
+	if j == null:
+		return false
+	var a: Vector3 = j.global_position - Terreno3D.centro_de(ref)
+	return a.x * float(c.x - ref.x) + a.z * float(c.y - ref.y) > Terreno3D.casilla * 0.2
+
+
+## ¿De `ref` a `c` hay un borde sin rampa por el que cae?
+func _cae(ref: Vector2i, c: Vector2i) -> bool:
+	return Cuestas.caidas and Cuestas.escalon(ref, c) < -Choques.H_CAIDA
+
+
+## 22/12/2026 (cuestas): ¿se puede llevar esta roca de `ref` a su vecina `c`? Un escalón de subida, nunca. Cuesta arriba, solo la roca pequeña. Cuesta abajo y por un borde, todas.
+func _paso_de_cuesta(c: Vector2i, ref: Vector2i) -> bool:
+	if Cuestas.escalon(ref, c) > Cuestas.ESCALON:
+		return false
+	var d: Vector2i = c - ref
+	var sube: bool = (Cuestas.es_rampa(c) and Cuestas.subida(c) == d) or (Cuestas.es_rampa(ref) and Cuestas.subida(ref) == d)
+	return not sube or (peso_valor <= Cuestas.PESO_SUBE and material != "hielo")
+
+
+## ¿Va cuesta abajo? Entonces no hace falta que nadie apriete: sigue hasta el llano.
+func _cuesta_abajo() -> bool:
+	return Cuestas.activo and moviendo and Cuestas.es_rampa(_destino) and Cuestas.subida(_destino) == -_dir
 
 
 func _hay_enemigo(c: Vector2i) -> bool:
@@ -638,7 +678,7 @@ func _process(delta: float) -> void:
 	if _t_vigilar > 0.0:
 		return
 	_t_vigilar = 0.25
-	if _perdido() and not _sirviendo():
+	if (_perdido() or _abajo_y_lejos()) and not _sirviendo():
 		_t_perdido += 0.25
 		if _t_perdido >= T_PERDIDO:
 			_reaparecer()
@@ -650,7 +690,17 @@ func _mover(dt: float) -> void:
 	var S: float = Terreno3D.casilla
 	var piedra: bool = _es_lento()
 	var obj: float = _vel_lento if piedra else (VEL_EMPUJE if _x_total < MEDIA_CASILLA * S else VEL_HIELO)
-	if _frenando:
+	if piedra and Cuestas.es_rampa(celda if _s < S * 0.5 else _destino):
+		if Cuestas.subida(celda if _s < S * 0.5 else _destino) == _dir:
+			obj = VEL_SUBE
+		else:
+			obj = VEL_CUESTA
+			_con_jugadora = false                 # se le va de las manos
+	var cae: bool = piedra and _cae(celda, _destino)
+	if cae and _s > S * 0.5:                      # el centro ha pasado el borde: ya no la empuja nadie
+		vel = maxf(vel, VEL_CAE)
+		_con_jugadora = false
+	elif _frenando:
 		vel = maxf(sqrt(maxf(2.0 * _a_freno * (S - _s), 0.0)), VEL_MIN)      # deceleración constante: la velocidad sale de lo que queda hasta el centro
 	elif vel < obj:
 		var acel: float = VEL_EMPUJE / T_ARRANQUE if obj <= VEL_EMPUJE else (VEL_HIELO - VEL_EMPUJE) / T_SUELTA_HIELO
@@ -664,12 +714,20 @@ func _mover(dt: float) -> void:
 		var t_f: float = T_FRENADO if piedra else T_FRENADO_HIELO
 		if _s + vel * dt * 1.5 >= S - vel * t_f * 0.5:
 			_decidido = true
-			if not (_libre_mas_alla() and (not piedra or _sostenido())):
+			if not cae and not (_libre_mas_alla() and (not piedra or _sostenido() or _cuesta_abajo())):
 				_frenando = true
 				_a_freno = vel * vel / (2.0 * maxf(S - _s, 0.02))
 	if _s >= S - 0.0005:
 		var resto: float = maxf(_s - S, 0.0)
+		var h: float = -Cuestas.escalon(celda, _destino) if cae else 0.0
 		_acabar_casilla()
+		if cae:
+			_parar()
+			caidas += 1
+			Choques.suena_caida(self, peso_valor)
+			var dados: int = Choques.aplastar(self, global_position, peso_valor, h, Vector3(_dir.x, 0.0, _dir.y))
+			PlayLog.event("roca_cae", {"celda": [celda.x, celda.y], "niveles": Choques.niveles(h), "peso": peso_valor, "aplasta": dados})
+			return
 		if atado and Terreno3D.es_vacio(celda):
 			_empezar_caida()
 			return
@@ -699,6 +757,9 @@ func _colocar() -> void:
 	var f: float = clampf(_s / Terreno3D.casilla, 0.0, 1.0)
 	position = a + d * _s
 	position.y = a.y if (atado and Terreno3D.es_vacio(_destino)) else lerpf(a.y, Terreno3D.y_pies(_destino), f)
+	if Cuestas.caidas:
+		# por un borde sin rampa no baja hasta que su centro lo pasa; en lo demás, el suelo que pisa
+		position.y = Cuestas.y_en(position) if Cuestas.escalon(celda, _destino) > -Cuestas.ESCALON else lerpf(Cuestas.y_lado(celda, _dir), Cuestas.y_centro(_destino), clampf((f - 0.5) * 2.4, 0.0, 1.0) ** 2)
 
 
 func _acabar_casilla() -> void:
@@ -752,7 +813,7 @@ func _parar() -> void:
 	acoplado = false
 	moviendo = false
 	ultimo_paro = celda
-	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
+	position = Terreno3D.centro_de(celda, Cuestas.y_centro(celda))
 	_registrar(celda)
 	if _sonido != null:
 		Sfx3D.parar(_sonido)
@@ -817,6 +878,8 @@ static func dir_cardinal(v: Vector3) -> Vector2i:
 
 ## ¿Ya no hay manera de moverlo? Hace falta, en alguna dirección, casilla libre delante Y sitio detrás donde plantarse. Lo temporal (una barrera de tierra) no cuenta como pared.
 func _perdido() -> bool:
+	if Cuestas.activo and Cuestas.es_rampa(celda):      # 22/12: en una cuesta solo está sujeta: en cuanto se quite el calzo, baja
+		return false
 	for d in DIRS:
 		if _libre_de_obra(celda + d) and _libre_de_obra(celda - d):
 			return false
@@ -826,7 +889,7 @@ func _perdido() -> bool:
 func _libre_de_obra(c: Vector2i) -> bool:
 	if not Terreno3D.en_mapa(c) or Terreno3D.es_agua(c):
 		return false
-	if Terreno3D.altura_en(c) >= 1:
+	if Terreno3D.altura_en(c) >= 1 and not (Cuestas.caidas and Cuestas.escalon(celda, c) <= Cuestas.ESCALON):
 		return Terreno3D.altura_en(c) == Terreno3D.altura_en(celda)      # una barrera de tierra pasa: lo que la hace pared es otra cosa
 	if Terreno3D.bloqueada(c):
 		return false
@@ -834,13 +897,26 @@ func _libre_de_obra(c: Vector2i) -> bool:
 
 
 ## ¿Está donde tiene que estar? Sobre el hueco de una veta (piedra) o sobre una placa de presencia.
+## 22/12 (cuestas y caídas): se ha quedado en un nivel más bajo que el suyo y ella se ha ido: nadie la va a subir. Vuelve a su sitio, como el barril que rodó.
+func _abajo_y_lejos() -> bool:
+	if not Cuestas.caidas or Cuestas.y_centro(celda) > Cuestas.y_centro(origen) - Choques.H_CAIDA:
+		return false
+	var lz: Node = get_tree().get_first_node_in_group("spellcaster")
+	var j: Node3D = lz.get("jugador") as Node3D if lz != null else null
+	return j != null and Vector2(j.global_position.x - global_position.x, j.global_position.z - global_position.z).length() > 7.0 * Terreno3D.casilla
+
+
 func _sirviendo() -> bool:
+	if is_inside_tree():
+		for n in get_tree().get_nodes_in_group("plato_peso"):
+			if n.has_method("plato_en") and n.call("plato_en", celda) != null:
+				return true
 	if material == "piedra" and Pulso3D.enlaces.has(celda):
 		return true
 	var padre: Node = get_parent()
 	if padre != null:
 		for n in padre.get_children():
-			if n is Pulsador3D and (n as Pulsador3D).celda == celda and (n as Pulsador3D).modo == "presencia":
+			if n is Pulsador3D and (n as Pulsador3D).cubre(celda) and (n as Pulsador3D).modo == "presencia":
 				return true
 	return false
 
@@ -855,7 +931,7 @@ func _reaparecer() -> void:
 	Terreno3D.liberar_celda(viejo)
 	_olvidar(viejo)
 	celda = origen
-	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
+	position = Terreno3D.centro_de(celda, Cuestas.y_centro(celda))
 	Terreno3D.bloquear_celda(celda)
 	_registrar(celda)
 	_t_perdido = 0.0
@@ -952,7 +1028,7 @@ func _volver_del_hundimiento() -> void:
 		return
 	hundido_en_lava = false
 	celda = origen
-	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
+	position = Terreno3D.centro_de(celda, Cuestas.y_centro(celda))
 	Terreno3D.bloquear_celda(celda)
 	_registrar(celda)
 	collision_layer = Lanzador3D.CAPA_REACTIVO

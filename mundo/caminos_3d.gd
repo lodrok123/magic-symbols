@@ -148,15 +148,24 @@ static func recta_andable(a: Vector3, b: Vector3) -> bool:
 
 ## ¿Se puede pasar de `a` a `b` (vecinas, en ocho direcciones)? Solo mira la altura y, en diagonal, que no corte una esquina: la solidez de
 ## `b` y de las dos casillas del lado la pone `transitable`.
+## 22/12/2026 (cuestas): con rampas en el mapa las alturas se cuentan en cuartos de nivel, para que un enemigo suba por la rampa y no por el corte de la terraza.
+const Cuestas = preload("res://mundo/cuestas_3d.gd")
+static var _salto: int = SALTO_MAX
+
+
+static func _alto(c: Vector2i) -> int:
+	return Cuestas.cuartos(c) if Cuestas.activo else Terreno3D.altura_en(c)
+
+
 static func arista_ok(a: Vector2i, b: Vector2i) -> bool:
-	if absi(Terreno3D.altura_en(a) - Terreno3D.altura_en(b)) > SALTO_MAX:
+	if absi(_alto(a) - _alto(b)) > _salto:
 		return false
 	if a.x != b.x and a.y != b.y:
 		# Diagonal: el paso por cualquiera de las dos casillas del lado ha de ser también posible (no se rasca una esquina).
 		for m: Vector2i in [Vector2i(b.x, a.y), Vector2i(a.x, b.y)]:
 			if not transitable(m) \
-					or absi(Terreno3D.altura_en(a) - Terreno3D.altura_en(m)) > SALTO_MAX \
-					or absi(Terreno3D.altura_en(m) - Terreno3D.altura_en(b)) > SALTO_MAX:
+					or absi(_alto(a) - _alto(m)) > _salto \
+					or absi(_alto(m) - _alto(b)) > _salto:
 				return false
 	return true
 
@@ -168,6 +177,7 @@ static func arista_ok(a: Vector2i, b: Vector2i) -> bool:
 ## Reconstruye la rejilla entera. Cuesta ~lado² comprobaciones de casilla: solo al cambiar de nivel.
 func reconstruir() -> void:
 	reconstrucciones += 1
+	_salto = 2 if Cuestas.activo else SALTO_MAX
 	_lado = Terreno3D.lado_del_mapa()
 	if _lado <= 0:
 		_a = null
@@ -280,7 +290,7 @@ func _actualizar_componentes() -> void:
 					if vx < 0 or vx >= lado:
 						continue
 					var v: int = vy * lado + vx
-					if _comp[v] != 0 or _solida[v] == 1 or absi(nu - _nivel[v]) > SALTO_MAX:
+					if _comp[v] != 0 or _solida[v] == 1 or absi(nu - _nivel[v]) > _salto:
 						continue
 					if dx != 0 and dy != 0:
 						var m1: int = uy * lado + vx
@@ -290,7 +300,7 @@ func _actualizar_componentes() -> void:
 						var n1: int = _nivel[m1]
 						var n2: int = _nivel[m2]
 						var nv: int = _nivel[v]
-						if absi(nu - n1) > SALTO_MAX or absi(n1 - nv) > SALTO_MAX or absi(nu - n2) > SALTO_MAX or absi(n2 - nv) > SALTO_MAX:
+						if absi(nu - n1) > _salto or absi(n1 - nv) > _salto or absi(nu - n2) > _salto or absi(n2 - nv) > _salto:
 							continue
 					_comp[v] = etiqueta
 					_cola_comp.append(v)
@@ -302,7 +312,11 @@ func _volcar_niveles() -> void:
 	_nivel.fill(0)
 	for c: Vector2i in Terreno3D.alturas:
 		if c.x >= 0 and c.y >= 0 and c.x < _lado and c.y < _lado:
-			_nivel[c.y * _lado + c.x] = int(Terreno3D.alturas[c])
+			_nivel[c.y * _lado + c.x] = _alto(c)
+	if Cuestas.activo:
+		for c: Vector2i in Cuestas.rampas:
+			if c.x >= 0 and c.y >= 0 and c.x < _lado and c.y < _lado:
+				_nivel[c.y * _lado + c.x] = _alto(c)
 
 
 ## ¿Vale la ruta del A* nativo con la regla de altura? Mismo criterio que `arista_ok` en cada paso, pero leyendo la solidez del espejo `_solida` (sin recorrer
@@ -313,18 +327,18 @@ func _ruta_vale_con_alturas(p: Array[Vector2i]) -> bool:
 	for i in range(p.size() - 1):
 		var a: Vector2i = p[i]
 		var b: Vector2i = p[i + 1]
-		var na: int = Terreno3D.altura_en(a)
-		var nb: int = Terreno3D.altura_en(b)
-		if absi(na - nb) > SALTO_MAX:
+		var na: int = _alto(a)
+		var nb: int = _alto(b)
+		if absi(na - nb) > _salto:
 			return false
 		if a.x != b.x and a.y != b.y:
 			var m1 := Vector2i(b.x, a.y)
 			var m2 := Vector2i(a.x, b.y)
 			if _solida[m1.y * _lado + m1.x] == 1 or _solida[m2.y * _lado + m2.x] == 1:
 				return false
-			var n1: int = Terreno3D.altura_en(m1)
-			var n2: int = Terreno3D.altura_en(m2)
-			if absi(na - n1) > SALTO_MAX or absi(n1 - nb) > SALTO_MAX or absi(na - n2) > SALTO_MAX or absi(n2 - nb) > SALTO_MAX:
+			var n1: int = _alto(m1)
+			var n2: int = _alto(m2)
+			if absi(na - n1) > _salto or absi(n1 - nb) > _salto or absi(na - n2) > _salto or absi(n2 - nb) > _salto:
 				return false
 	return true
 
@@ -380,7 +394,7 @@ func _buscar_con_alturas(desde: Vector2i, hasta: Vector2i) -> Array[Vector2i]:
 				if _solida[v] == 1:
 					continue
 				var nv: int = _nivel[v]
-				if absi(nu - nv) > SALTO_MAX:
+				if absi(nu - nv) > _salto:
 					continue
 				var coste: float = 1.0
 				if dx != 0 and dy != 0:
@@ -391,7 +405,7 @@ func _buscar_con_alturas(desde: Vector2i, hasta: Vector2i) -> Array[Vector2i]:
 						continue
 					var n1: int = _nivel[m1]
 					var n2: int = _nivel[m2]
-					if absi(nu - n1) > SALTO_MAX or absi(n1 - nv) > SALTO_MAX or absi(nu - n2) > SALTO_MAX or absi(n2 - nv) > SALTO_MAX:
+					if absi(nu - n1) > _salto or absi(n1 - nv) > _salto or absi(nu - n2) > _salto or absi(n2 - nv) > _salto:
 						continue
 					coste = COSTE_DIAGONAL
 				var ng: float = gu + coste

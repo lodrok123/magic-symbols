@@ -8,6 +8,7 @@ var _vuelo_terminado := false
 signal recompensa_lista
 signal terminada
 
+const TintaViva = preload("res://presentacion/ui/tinta_viva.gd")
 const FLAG_VISTA := "global.cofre.legendario_visto"
 const T_FIN := 5.35
 const T_TRAVELLING := 0.85
@@ -67,6 +68,17 @@ const ESTALLIDO_ALCANCE := 8.0
 ## FASE 2 (6.º encargo): una sola pausa, al FINAL. Sale la runa → travelling → se abre el libro → la runa vuela a la página → se ESCRIBE trazo a trazo → PAUSA (lámina con nombre y descripción + Continuar)
 ## → libro al cinto y vuelta al juego. A false: pausa tras el travelling e inscripción de golpe, como antes. Independiente de ANTICIPACION_B2. Solo legendario con glifo.
 static var PAUSA_AL_FINAL := true
+## 22/12/2026 (Pablo: «sí a reforzar la identidad»): LA RUNA NUEVA LA DIBUJA ELLA. Con el libro abierto la cámara se acerca a la página, la runa sale punteada y se repasa con el ratón (pulsado). No se puede
+## fallar: solo avanza lo que va cerca de los puntos, se puede soltar y seguir, y cada trazo vale empezado por cualquiera de sus dos puntas. Queda con SU letra, también en la página donde se equipa.
+## Con la tecla de interactuar (o sin tocar el ratón en T_OCIOSA) se escribe sola, como antes. A false: siempre sola.
+static var DIBUJA_LA_JUGADORA := true
+const GRUPO_DIBUJO := "dibujando_runa"           ## mientras dibuja: el modo de cámara A suelta el ratón
+const TOLERANCIA := 0.20                         ## (caja de 1×1) lo que se puede alejar la pluma de los puntos
+const VENTANA_AVANCE := 0.30                     ## cuánto recorrido puede adelantarse de una vez (cortar una esquina vale; saltarse un trazo, no)
+const ENDEREZA := 0.35                           ## lo que se acerca su tinta a la guía: su pulso se ve, el temblor no
+const T_ACERCA := 0.55                           ## s que tarda la cámara en llegar a la página
+const PAGINA_EN_PANTALLA := 0.46                 ## parte del alto de la pantalla que ocupa la caja de la runa
+const T_OCIOSA := 20.0
 const T_LIBRO_ABRE := 0.30 * RITMO               ## s que tarda el libro en abrirse tras el travelling (el vuelo empieza al acabar)
 const T_VUELO_RUNA := 0.40 * RITMO               ## s de vuelo de la runa hasta la página (libro + vuelo = 0,7 s tras el travelling)
 const T_ESCRITURA := 1.1 * RITMO                 ## s que tarda en escribirse la runa, trazo a trazo
@@ -176,6 +188,19 @@ var _mid_final := Vector3.ZERO                      ## dónde acaba Mid (tras el
 var _guia: Array = []                                ## trazos del glifo en el orden en que se dibuja (vacío = sin datos: se funde como antes)
 var escritura := 0.0                                ## 0..1 lo escrito de la runa (las pruebas)
 var _pausa_fin := false
+var dibujo := ""                                    ## "" · "dibujando" · "suyo" (la acabó ella) · "sola" (se escribe sola)
+var dibujo_en_prueba := false                       ## las pruebas lo encienden: con `modo_prueba` o sin ventana se escribe sola
+var _trazo_i := 0                                   ## por qué trazo de `_guia` va
+var _trazo_s := 0.0                                 ## y cuánto lleva recorrido de él
+var _mios: Array = []                               ## [PackedVector2Array] lo dibujado por ella, un trazo por cada uno de la guía
+var _pluma_abajo := false
+var _pluma_q := Vector2.ZERO
+var _pluma_px := 0.0                                ## recorrido desde el último fotograma (para el sonido)
+var _pluma_sonido: AudioStreamPlayer = null
+var _t_dibujo := 0.0
+var _t_sin_pluma := 0.0
+var _acerca := 0.0                                  ## 0..1 la cámara sobre la página
+var _aviso_dibujo: CanvasLayer = null
 var _recentrado := Vector3.ZERO                     ## 7/12: desplazamiento (en el plano de la cámara) que lleva el centro del encuadre al cofre durante la anticipación
 var _luces: Array = []                              ## 7/12: [luz, energía base, última escrita] de las luces cercanas que se atenúan en la penumbra
 var _empuje_dir := Vector3.BACK
@@ -202,7 +227,7 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 	_pausa_fin = PAUSA_AL_FINAL and not glifo.is_empty()
 	if _pausa_fin:
 		var texto: String = TrazosRectos.texto_guia(glifo, false)
-		_guia = TrazosRectos.guia_polilineas(texto) if texto != "" else []
+		_guia = TrazosRectos.guia_polilineas(texto).duplicate() if texto != "" else []
 	_anticipa = ANTICIPACION_B2 and not glifo.is_empty() and not usar_mixamo and not efectos_reducidos and ctrl != null and _cam != null
 	if _anticipa:
 		process_priority = 1000          # se procesa DESPUÉS de la jugadora: su _vertical (gravedad/suelo) no se come el arco del empujón
@@ -444,6 +469,17 @@ func _process(delta: float) -> void:
 		confirma = escribe_fin
 		presentacion_en = escribe_fin + T_DESTELLO
 		fin = (_t_continuar if _continuado else presentacion_en) + T_REGRESO
+		if dibujo == "" and t >= inscribe and _puede_dibujar():
+			_empezar_dibujo()
+		if dibujo == "dibujando":
+			t = inscribe                                 # el reloj de la ceremonia espera; `escritura` la lleva ella
+			_paso_dibujo(delta)
+			if dibujo == "suyo":
+				t = escribe_fin
+			elif dibujo == "sola":
+				t = inscribe + escritura * T_ESCRITURA       # sigue por donde iba
+		elif dibujo != "":
+			_acerca = 1.0 - smoothstep(escribe_fin, presentacion_en, t)
 	if not _continuado and t >= presentacion_en:
 		t = maxf(tiempo_anterior, presentacion_en)
 	_actualizar_travelling(sale, fin)
@@ -506,9 +542,21 @@ func _process(delta: float) -> void:
 			if t >= inscribe:
 				fase = "regreso" if (_pausa_fin and _continuado) else "inscripcion"
 				var tinta_v: float = smoothstep(inscribe, inscribe + 0.18, t)
-				if _pausa_fin:
+				if _pausa_fin and not (dibujo in ["dibujando", "suyo"]):
 					escritura = clampf((t - inscribe) / T_ESCRITURA, 0.0, 1.0)
-				if _pausa_fin and not _guia.is_empty():
+				if dibujo in ["dibujando", "suyo"]:
+					# la tinta es la suya y se queda: no se funde con el glifo de imprenta
+					if dibujo == "dibujando":
+						fase = "dibujo"
+					tinta_v = 0.0
+					_runa.visible = false
+					_libro.escribir(_mios, 1.0, _color, false)
+					_libro.puntear(_guia, 1.0 if dibujo == "dibujando" else 1.0 - smoothstep(escribe_fin, escribe_fin + T_DESTELLO, t))
+					if dibujo == "dibujando":
+						_libro.marcar(_punto_guia(_trazo_i, _trazo_s), _color, 1.15 + 0.35 * sin(_t_dibujo * 6.0))
+					elif not efectos_reducidos:
+						_libro.destello(clampf((t - escribe_fin) / T_DESTELLO, 0.0, 1.0), _color)
+				elif _pausa_fin and not _guia.is_empty():
 					# escritura trazo a trazo: la tinta sigue el orden del trazo; al acabar se funde con el glifo pintado durante el destello
 					tinta_v = smoothstep(escribe_fin, escribe_fin + T_DESTELLO, t)
 					_runa.visible = false
@@ -872,6 +920,7 @@ func _confirmar() -> void:
 		Flags.i().poner(Puzle3D.FLAG_GLIFO_GANADO + glifo)
 		if glifo_nuevo:
 			pagina_equipada = _equipar()
+			_guardar_letra()
 	if not glifo.is_empty():
 		glifo_escrito.emit()
 	recompensa_lista.emit()
@@ -920,6 +969,7 @@ func _restaurar() -> void:
 	if _restaurado:
 		return
 	_restaurado = true
+	_cerrar_dibujo()
 	if is_instance_valid(_cam_juego):
 		_cam_juego.make_current()
 		_cam = _cam_juego
@@ -959,6 +1009,7 @@ func cancelar() -> void:
 
 func _exit_tree() -> void:
 	_limpiar_gema()
+	_cerrar_dibujo()
 	if activa:
 		# 7/12: al cerrar el juego con la ceremonia en marcha, la entrega (recompensa_lista → CofrePuzle._al_abrirse) creaba las motas de apertura con un add_child
 		# sobre un padre que está quitando hijos («Parent node is busy…»). Se entrega igual (botín y flags), pero sin motas.
@@ -975,12 +1026,20 @@ func _exit_tree() -> void:
 func _input(ev: InputEvent) -> void:
 	if not activa:
 		return
+	if dibujo == "dibujando" and ev is InputEventMouse:
+		_raton_dibujo(ev)
+		get_viewport().set_input_as_handled()
+		return
 	var nueva: bool = false
 	if ev is InputEventKey:
 		nueva = ev.pressed and not ev.echo and (ev.keycode in [KEY_E, KEY_ENTER, KEY_SPACE] or ev.is_action_pressed("interactuar") or ev.is_action_pressed("ui_accept"))
 	elif ev is InputEventJoypadButton:
 		nueva = ev.pressed and (ev.button_index == JOY_BUTTON_A or ev.is_action_pressed("ui_accept") or ev.is_action_pressed("interactuar"))
-	if esperando_input and nueva and _pulsar_continuar():
+	if dibujo == "dibujando" and nueva:
+		dibujo = "sola"
+		_cerrar_dibujo()
+		get_viewport().set_input_as_handled()
+	elif esperando_input and nueva and _pulsar_continuar():
 		get_viewport().set_input_as_handled()
 	elif not esperando_input and saltable and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE:
 		if saltar():
@@ -1083,8 +1142,194 @@ func _actualizar_travelling(sale: float, fin: float) -> void:
 	_cam.size = lerpf(tam, _tam0, regreso)
 	_cam.h_offset = lerpf(_h0, 0.0, k * (1.0 - regreso))
 	_cam.v_offset = lerpf(_v0, 0.0, k * (1.0 - regreso))
+	if _acerca > 0.0 and _libro != null and is_instance_valid(_libro.pagina):
+		# Solo se traslada (el libro toma su giro de la cámara): la página al centro, a la distancia que da PAGINA_EN_PANTALLA.
+		var alto: float = LibroCeremonia3D.ESCRITURA_LADO * ESCALA_LIBRO / PAGINA_EN_PANTALLA
+		var dist: float = alto * 0.5 / tan(deg_to_rad(_cam.fov * 0.5)) if _cam.projection == Camera3D.PROJECTION_PERSPECTIVE else 2.0
+		var sobre: Vector3 = _libro.pagina.global_position + _cam.global_basis.z.normalized() * dist
+		_cam.global_position = _cam.global_position.lerp(sobre, _acerca)
+		_cam.size = lerpf(_cam.size, alto, _acerca)
 	if _libro != null and not _continuado:
 		_libro.global_basis = _cam.global_basis * Basis(Vector3.RIGHT, PI * 0.33)
+
+## ---- La runa la dibuja ella (22/12/2026) ----
+
+func _puede_dibujar() -> bool:
+	return DIBUJA_LA_JUGADORA and not _guia.is_empty() and _libro != null and is_instance_valid(_cam) and not saltada \
+		and (dibujo_en_prueba or (not modo_prueba and DisplayServer.get_name() != "headless"))
+
+
+func _empezar_dibujo() -> void:
+	dibujo = "dibujando"
+	fase = "dibujo"
+	add_to_group(GRUPO_DIBUJO)
+	_mios.clear()
+	for i in range(_guia.size()):
+		_guia[i] = (_guia[i] as PackedVector2Array).duplicate()          # se les puede dar la vuelta: que no sean las de la caché de guías
+		_mios.append(PackedVector2Array())
+	_aviso_dibujo = CanvasLayer.new()
+	_aviso_dibujo.layer = 80
+	add_child(_aviso_dibujo)
+	var l := Label.new()
+	l.text = "Mantén pulsado el ratón y sigue los puntos\n%s: que se escriba sola" % Controles.texto_teclas("interactuar")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", TemaInterfaz.fuente())
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_outline_color", Color(0.13, 0.09, 0.06, 0.9))
+	l.add_theme_constant_override("outline_size", 6)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aviso_dibujo.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)          # arriba: abajo están las páginas del HUD
+	l.offset_left = -420
+	l.offset_right = 420
+	l.offset_top = 98
+	l.offset_bottom = 166
+
+
+func _cerrar_dibujo() -> void:
+	if is_in_group(GRUPO_DIBUJO):
+		remove_from_group(GRUPO_DIBUJO)
+	_pluma_abajo = false
+	TintaViva.parar_pluma(_pluma_sonido)
+	_pluma_sonido = null
+	if is_instance_valid(_aviso_dibujo):
+		_aviso_dibujo.queue_free()
+	_aviso_dibujo = null
+	if dibujo != "suyo" and _libro != null and is_instance_valid(_libro):
+		_libro.puntear(_guia, 0.0)
+
+
+func _paso_dibujo(delta: float) -> void:
+	_t_dibujo += delta
+	_acerca = smoothstep(0.0, 1.0, minf(_t_dibujo / T_ACERCA, 1.0)) if not efectos_reducidos else 1.0
+	_pluma_sonido = TintaViva.sonar_pluma(self, _pluma_sonido, _pluma_px / maxf(delta, 0.001), delta)
+	_pluma_px = 0.0
+	_t_sin_pluma = 0.0 if _pluma_abajo else _t_sin_pluma + delta
+	if _trazo_i >= _guia.size():
+		dibujo = "suyo"
+		escritura = 1.0
+		_cerrar_dibujo()
+	elif _t_sin_pluma > T_OCIOSA:
+		dibujo = "sola"
+		_cerrar_dibujo()
+
+
+func _raton_dibujo(ev: InputEventMouse) -> void:
+	var q: Variant = _libro.punto_de_rayo(_cam.project_ray_origin(ev.position), _cam.project_ray_normal(ev.position))
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_pluma_abajo = (ev as InputEventMouseButton).pressed
+		if _pluma_abajo and q != null:
+			_pluma_q = q
+			_repasar(q)
+	elif ev is InputEventMouseMotion and _pluma_abajo and q != null:
+		_pluma_px += (ev as InputEventMouseMotion).relative.length()
+		var n: int = maxi(1, ceili(_pluma_q.distance_to(q) / 0.03))          # un ratón rápido salta: se recorre lo de en medio
+		for i in range(1, n + 1):
+			_repasar(_pluma_q.lerp(q, float(i) / n))
+		_pluma_q = q
+
+
+## La pluma pasa por `p` (caja de 1×1): avanza por la guía si va cerca de lo que toca.
+func _repasar(p: Vector2) -> void:
+	if _trazo_i >= _guia.size():
+		return
+	var mio: PackedVector2Array = _mios[_trazo_i]
+	if mio.is_empty():
+		_elegir_trazo(p)
+	var linea: PackedVector2Array = _guia[_trazo_i]
+	var largo: float = LibroCeremonia3D.longitud_guia([linea])
+	if _trazo_s < 0.15 and linea[0].distance_to(linea[linea.size() - 1]) < 0.15 and _cerca_desde(p, linea, true) < _cerca_desde(p, linea, false) - 0.04:
+		linea.reverse()                                  # una runa cerrada (las dos puntas juntas) y ha tirado para el otro lado
+		_guia[_trazo_i] = linea
+		_trazo_s = 0.0
+	var mejor: float = -1.0
+	var d_mejor: float = TOLERANCIA
+	var s: float = _trazo_s
+	while s <= minf(_trazo_s + (VENTANA_AVANCE if not mio.is_empty() else 0.06), largo) + 0.0001:
+		var d: float = p.distance_to(_punto_guia(_trazo_i, s))
+		if d < d_mejor:
+			d_mejor = d
+			mejor = s
+		s += 0.02
+	if mejor < 0.0:
+		return
+	_trazo_s = maxf(_trazo_s, mejor)
+	var puesto: Vector2 = p.lerp(_punto_guia(_trazo_i, mejor), ENDEREZA)
+	if not mio.is_empty():
+		puesto = mio[mio.size() - 1].lerp(puesto, 0.6)          # suaviza el temblor del ratón
+	if mio.is_empty() or mio[mio.size() - 1].distance_to(puesto) > 0.016:
+		mio.append(puesto)
+		_mios[_trazo_i] = mio
+	if _trazo_s >= largo - 0.05:
+		_trazo_i += 1
+		_trazo_s = 0.0
+		Sfx.play(cofre, "trazo")
+	var hecho: float = _trazo_s
+	for i in range(_trazo_i):
+		hecho += LibroCeremonia3D.longitud_guia([_guia[i]])
+	escritura = clampf(hecho / maxf(LibroCeremonia3D.longitud_guia(_guia), 0.001), 0.0, 1.0)
+
+
+## Empieza un trazo: el que quede con una punta más cerca de la pluma, en cualquier orden y por cualquiera de las dos.
+func _elegir_trazo(p: Vector2) -> void:
+	var mejor: float = INF
+	var cual: int = _trazo_i
+	var vuelta: bool = false
+	for j in range(_trazo_i, _guia.size()):
+		var l: PackedVector2Array = _guia[j]
+		for fin_l in [false, true]:
+			var d: float = p.distance_to(l[l.size() - 1] if fin_l else l[0]) + (0.0 if j == _trazo_i and not fin_l else 0.02)          # a igualdad, el que toca y por donde toca
+			if d < mejor:
+				mejor = d
+				cual = j
+				vuelta = fin_l
+	if mejor > TOLERANCIA:
+		return
+	var elegida: PackedVector2Array = _guia[cual]
+	_guia[cual] = _guia[_trazo_i]
+	if vuelta:
+		elegida.reverse()
+	_guia[_trazo_i] = elegida
+	_trazo_s = 0.0
+
+
+## Lo cerca que pasa de `p` el primer tramo de la línea (o el último, `del_final`).
+func _cerca_desde(p: Vector2, linea: PackedVector2Array, del_final: bool) -> float:
+	var l: PackedVector2Array = linea.duplicate()
+	if del_final:
+		l.reverse()
+	var menor: float = INF
+	var s: float = 0.0
+	for j in range(1, l.size()):
+		menor = minf(menor, p.distance_to(Geometry2D.get_closest_point_to_segment(p, l[j - 1], l[j])))
+		s += l[j].distance_to(l[j - 1])
+		if s > VENTANA_AVANCE:
+			break
+	return menor
+
+
+func _punto_guia(i: int, s: float) -> Vector2:
+	if i >= _guia.size():
+		return Vector2(0.5, 0.5)
+	var linea: PackedVector2Array = _guia[i]
+	for j in range(1, linea.size()):
+		var largo: float = linea[j].distance_to(linea[j - 1])
+		if s <= largo:
+			return linea[j - 1].lerp(linea[j], s / maxf(largo, 0.0001))
+		s -= largo
+	return linea[linea.size() - 1]
+
+
+## Lo que ha dibujado es la letra de esa runa en la página donde se ha equipado (`equipar_glifo_nuevo` la deja seleccionada).
+func _guardar_letra() -> void:
+	if dibujo != "suyo" or pagina_equipada < 0 or not (_lanz is Grimorio):
+		return
+	var g := _lanz as Grimorio
+	for comp in (g.pages[pagina_equipada]["components"] as Array):
+		for s in (comp["sigils"] as Array):
+			if Sigils.repertorio_de(String(s)) == Sigils.repertorio_de(glifo) and g.page == pagina_equipada:
+				g.poner_letra(Grimorio.clave_letra(comp["direction"]), String(s), TintaViva.a_numeros(TintaViva.normalizar(_mios.filter(func(t2: PackedVector2Array) -> bool: return t2.size() >= 2))))
+
 
 ## Espiral en coordenadas polares: el centro es el personaje, no la cámara.
 func _pose_orbita(k: float) -> Transform3D:
