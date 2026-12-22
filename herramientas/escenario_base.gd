@@ -42,6 +42,7 @@ var lanzador: Lanzador3D = null
 var jugador: Node3D = null       ## Jugador3D
 var reloj: Reloj = null
 var _fallos: int = 0
+var _dichos: int = 0            ## cuántas comprobaciones se han hecho
 var _avisos: int = 0
 ## 22/11 (PLAN_HECHIZOS §2.2b): las escenas de la ruta de la demo llevan ya `kit = "demo_inicio"` (fuego, ᛇ y ᛜ), y los escenarios se escribieron con el kit de pruebas
 ## (los 6 elementos). `cargar` sustituye ese kit por «pruebas», como estaban antes. Un escenario que quiera el arranque REAL de la demo pone esto a false antes de `cargar`.
@@ -53,6 +54,9 @@ var estilo_forzado: String = ""
 func _initialize() -> void:
 	await process_frame
 	await _escenario()
+	# 22/12/2026: una prueba que se rompía nada más empezar acababa en «FALLOS: 0» (tres de Gondemunde pasaron así en falso). Una prueba que no comprueba nada es un fallo.
+	if _dichos == 0 and _fallos == 0 and String((get_script() as Script).resource_path).get_file().begins_with("prueba_"):
+		_ok("la prueba ha comprobado algo", false, "ninguna comprobación: mira si hay un error de script más arriba")
 	print("FALLOS: %d" % _fallos)
 	await _soltar_precargas()
 	quit(1 if _fallos > 0 else 0)
@@ -82,6 +86,7 @@ func _escenario() -> void:
 # ---------------------------------------------------------------------------------------------------------------------
 
 func _ok(nombre: String, bien: bool, info: String = "") -> void:
+	_dichos += 1
 	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
 	if not bien:
 		_fallos += 1
