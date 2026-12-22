@@ -71,7 +71,8 @@ func _nombres() -> void:
 # ---------------------------------------------------------------------------------------------------------------------
 
 func _tabla_de_flags() -> void:
-	var si: Array = [["bosque01prototipo01.cats3.cofre", true], ["ptcanourojefe.jefe.hecho", true], ["ruinas01.torre.reja_p1", true], ["ruinas01.obras.antorchas", true],
+	var si: Array = [["bosque01prototipo01.cats3.cofre", true], ["ptcanourojefe.jefe.hecho", true], ["ruinas01.umbral.abierto", true], ["ruinas01.obras.antorchas", true],
+		["gondtorre.gs_pozo.puerta", true], ["gondtorre.gs_cima.tierra", true], ["gondtorre.gs_hiedra.riego", true], ["gondprision.gs_acequia.ramal", true],      # los subniveles de Gondemunde
 		["bosqueproto02.jefe1.limpio", true], ["cueva_terrafina.puerta_1.abierta", true], ["x.y.z", "abierto"], ["x.y.z", "derrotado"]]
 	var no: Array = [["fraga.viaje.proteccion", 180], ["fraga.viaje.proteccion", true], ["fraga.bolsa.pan", 3], ["x.y.cofre", false], ["x.y.z", "agua:0.200"],
 		["cartografia.bosque.visto", "00ff"], ["x.y.cofre", 0], ["solo.dos", true]]

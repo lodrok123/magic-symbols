@@ -46,8 +46,8 @@ const LADO_MAX_MALLA: float = 16.0       ## una malla suelta más ancha que esto
 const EDIFICIOS: Array = ["Gondemunde"]
 const ALTO_EDIFICIO: float = 3.0
 const LADO_MAX_PIEZA: float = 25.0
-## Partes de un mapa que NO se miden: filas del mapa desde la que se indica. Ruinas_01: la 30 es el tope de detrás de la salida al Canouro y de la 33 a la 54 están las cuatro salas de la
-## Torre da Hedra, que no se ven hasta entrar (sus modelos están ocultos al cargar): esas salas hay que mirarlas jugando.
+## Partes de un mapa que NO se miden: filas del mapa desde la que se indica. Ruinas_01: de la 30 a la 32 (la última) es el tope de detrás de la salida al Canouro.
+## Las salas de la Torre da Hedra ya no están en este mapa: son el nivel GondTorre (22/12/2026).
 const SIN_MEDIR_DESDE: Dictionary = {"Ruinas_01": 30}
 const GRUPOS_MAX: int = 30               ## líneas FALLO por mapa y tipo; el resto se resume
 ## 12/11 (Pablo): los arbustos pueden atravesarse (son hojas: se apartan al pasar). No cuentan para SE ATRAVIESA; donde el nivel los marca sólidos siguen chocando con su contorno.

@@ -77,7 +77,9 @@ static var mundo: Dictionary = {}
 ## cambia cada segundo.
 const AGRUPAR_FLAGS_S: float = 2.0
 ## Último tramo del nombre de una flag (`nivel.sala.<final>`) que marca algo ganado o resuelto.
-const FLAG_FINALES: PackedStringArray = ["cofre", "hecho", "hecha", "limpia", "limpio", "abierto", "abierta", "salida", "premio", "resuelto", "resuelta", "vencido", "derrotado", "puente"]
+## 22/12/2026 (fusión con Gondemunde): puerta, ramal, riego y tierra son las rejas, las tomas del aljibe, la hiedra y el sello de sus subniveles; sin ellos, resolver esas salas no guardaba.
+const FLAG_FINALES: PackedStringArray = ["cofre", "hecho", "hecha", "limpia", "limpio", "abierto", "abierta", "salida", "premio", "resuelto", "resuelta", "vencido", "derrotado", "puente",
+	"puerta", "ramal", "riego", "tierra"]
 ## La sala (segundo tramo) de las obras de las ruinas y del jefe: cualquier flag booleana suya cuenta (reja_baja, cuba_baja, antorchas…).
 const FLAG_SALAS: PackedStringArray = ["jefe", "obras", "molino", "torre", "pozo"]
 ## Estados en cadena que dicen «resuelto» (Flags guarda «abierto», «roto», «derrotado»… como texto).
