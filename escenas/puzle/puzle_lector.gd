@@ -665,12 +665,7 @@ static func _logro(nombre: String, nodo: Node = null) -> void:
 		return
 	var f: int = Engine.get_process_frames()
 	var repetido: bool = _logro_en.has(nombre) and f - int(_logro_en[nombre]) <= VENTANA_LOGRO
-	# 22/12/2026 (playtest, regla 3): el diario apunta cada logro (también el repetido, marcado) para saber CÓMO se resolvió cada puzle; lo lee metricas_partida.py. Un evento por logro: nada por fotograma.
-	var nivel_actual: String = ""
-	if PlayLog3D.instancia != null and is_instance_valid(PlayLog3D.instancia) and PlayLog3D.instancia.mundo != null:
-		var vn: Variant = PlayLog3D.instancia.mundo.get("nivel")
-		nivel_actual = str(vn) if vn != null else ""
-	PlayLog.event("puzle_logro", {"senal": nombre, "pieza": String(nodo.name) if nodo != null else "", "clase": nodo.get_class() if nodo != null else "", "nivel": nivel_actual, "repetido": repetido})
+	_apuntar_logro(nombre, nodo, repetido)
 	if repetido:
 		return
 	_logro_en[nombre] = f
@@ -679,6 +674,56 @@ static func _logro(nombre: String, nodo: Node = null) -> void:
 		var n3: Node3D = nodo as Node3D
 		punto = (n3.global_position if n3.is_inside_tree() else n3.position) + Vector3(0.0, 1.0, 0.0)
 	Mundo3D.avisar_logro(nombre, punto, nodo)
+
+## 22/12/2026 (playtest, regla 3): el diario apunta cada logro (también el repetido, marcado) para saber CÓMO se resolvió cada sala; lo lee metricas_partida.py.
+## `sala` = la zona donde está la PIEZA: el campo `zona` de siempre es la de la jugadora, que muchas veces lo resuelve desde fuera. Solo se mira al haber logro, nada por fotograma.
+static func _apuntar_logro(nombre: String, nodo: Node, repetido: bool) -> void:
+	# Las rejas de un cerrojo se llaman «puerta_x_y» en todos los niveles: vale más el nombre del cerrojo.
+	var pieza: Node = nodo.get_parent() if nodo is PuertaPuzle and nodo.get_parent() is CerrojoPuzle else nodo
+	var datos: Dictionary = {"senal": nombre, "pieza": String(pieza.name) if pieza != null else "", "nivel": "", "sala": "", "repetido": repetido}
+	var maqueta: Node = PlayLog3D.instancia.mundo if is_instance_valid(PlayLog3D.instancia) else null
+	if is_instance_valid(maqueta):
+		datos["nivel"] = str(maqueta.get("nivel")) if maqueta.get("nivel") != null else ""
+		var zonas: Zonas3D = maqueta.get_node_or_null("Zonas3D") as Zonas3D
+		if zonas != null and nodo is Node3D and nodo.is_inside_tree():
+			var sala: Dictionary = zonas.zona_en(Terreno3D.celda_de((nodo as Node3D).global_position))
+			datos["sala"] = String(sala.get("nombre", ""))
+			var pesa: Dictionary = _lo_que_pesa(maqueta.get("_props") as Node, nodo.get_tree(), zonas, sala) if not repetido and not sala.is_empty() else {}
+			if not pesa.is_empty():
+				datos["pesa"] = pesa
+	PlayLog.event("puzle_logro", datos)
+
+## Qué hay encima de cada placa pisada de la sala: {placa: [lo que pesa]}. Empujar una roca andando no lo apunta ningún otro evento.
+static func _lo_que_pesa(piezas: Node, arbol: SceneTree, zonas: Zonas3D, sala: Dictionary) -> Dictionary:
+	var res: Dictionary = {}
+	if piezas == null:
+		return res
+	var placas: Dictionary = {}                      # casilla -> nombre de la placa
+	for n in piezas.get_children():                  # las piezas cuelgan todas de `_props` (`_contenedor`): sin recorrer el árbol entero
+		var pu: Pulsador3D = n as Pulsador3D
+		if pu != null and pu.modo == "presencia" and pu.activo and is_same(zonas.zona_en(pu.celda), sala):
+			for c in [pu.celda] + pu.bandeja:
+				placas[c] = String(pu.name)
+	if placas.is_empty():
+		return res
+	var vistos: Array = []
+	for grupo in ["peso", "barriles_polvora", "rompible", "combate3d", "verraco"]:
+		for n in arbol.get_nodes_in_group(grupo):
+			if not n is Node3D or n in vistos or n.get("roto_ya") == true or n.get("explotado") == true or n.get("en_brazos") == true or n.get("muerto") == true:
+				continue
+			vistos.append(n)
+			if grupo == "rompible" and n is Rompible3D and (n as Rompible3D).tipo == "jarron" and (n as Rompible3D).contenido == "":
+				continue                                 # un jarrón vacío no pesa (Peso3D)
+			var c: Vector2i = Terreno3D.celda_de((n as Node3D).global_position)
+			if placas.has(c):
+				var guion: Script = n.get_script() as Script
+				var clase: String = String(guion.get_global_name()) if guion != null else ""
+				var que: String = String(n.get("tipo")) if grupo == "rompible" else (clase if clase != "" else String(n.name))
+				(res.get_or_add(placas[c], []) as Array).append(que)
+	var j: Node3D = jugador_nodo(arbol, null)
+	if j != null and placas.has(Terreno3D.celda_de(j.global_position)):
+		(res.get_or_add(placas[Terreno3D.celda_de(j.global_position)], []) as Array).append("jugadora")
+	return res
 
 ## El lado (n, e, s, o como Vector2i) en el que queda `c` visto desde `origen`; ZERO si es la misma casilla.
 static func _lado_hacia(origen: Vector2i, c: Vector2i) -> Vector2i:
