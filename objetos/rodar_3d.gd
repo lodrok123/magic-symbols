@@ -12,7 +12,8 @@ extends Node
 ## Nunca deja un puzle sin salida: el barril del mapa que explota o se pierde lejos de su casilla vuelve a ella; el que se queda tirado, también, cuando la jugadora se aleja.
 ## CUESTAS (22/12/2026, `mundo/cuestas_3d.gd`; solo en los mapas con `; rampa` o `; desnivel`): el barril lleva su velocidad encima. Bajando la gana, subiendo la pierde y en llano se
 ## frena como siempre. Si no le llega para subir, se para y vuelve rodando. Un golpe F no sube un nivel; un golpe más una bajada, sí. Por un borde sin rampa, cae.
-## 22/12/2026: el barril grande de un puzle (`Barril3D.repone`) también vuelve a los 12 s si explota sin haberse movido, salvo que su puzle ya esté resuelto (`Barril3D.resuelto`) al cumplirse el plazo.
+## 22/12/2026: el barril grande de un puzle (`Barril3D.repone`) también vuelve a los 12 s si explota sin haberse movido, salvo que su puzle ya esté resuelto (`Barril3D.resuelto`): entonces espera,
+## y si deja de estarlo (una reja que se vuelve a cerrar), vuelve.
 ## Es un nodo hijo del barril; se crea con el primer golpe. Se usa con `preload` (sin class_name).
 
 const Choques = preload("res://nucleo/choques_3d.gd")
@@ -183,9 +184,8 @@ func _process(delta: float) -> void:
 	if _t_volver >= 0.0:
 		_t_volver -= delta
 		if _t_volver < 0.0:
-			if b.explotado and b.repone and b.resuelto():      # 22/12: el puzle se resolvió mientras tanto: ya no hace falta
-				_t_volver = -1.0
-				set_process(false)
+			if b.explotado and b.repone and b.resuelto():      # 22/12: ya no hace falta. Se vuelve a mirar cada segundo: una reja con placa se puede cerrar otra vez
+				_t_volver = 1.0
 				return
 			_volver()
 		return
@@ -464,7 +464,10 @@ func _volver() -> void:
 	b.encendido = false
 	b.mojado_s = 0.0
 	b.escarcha_s = 0.0
+	if b.astillado:                                      # 22/12: si no, cada vuelta tras un golpe de tierra dejaba la mecha a la mitad
+		b.t_mecha /= Barril3D.MECHA_X
 	b.astillado = false
+	b.prendio = ""
 	b.celda = origen
 	b._sin_celda = false
 	b.global_position = Terreno3D.centro_de(origen, Cuestas.y_centro(origen))
@@ -491,6 +494,9 @@ func _ocupada(c: Vector2i) -> bool:
 		return true
 	for n in get_tree().get_nodes_in_group("combate3d"):
 		if n is Combate3D and not (n as Combate3D).muerto and Terreno3D.celda_de((n as Combate3D).global_position) == c:
+			return true
+	for n in get_tree().get_nodes_in_group("verraco"):        # 22/12: el jabalí no es un Combate3D
+		if n is Verraco3D and (n as Verraco3D).fase != Verraco3D.Fase.MUERTO and Terreno3D.celda_de((n as Verraco3D).global_position) == c:
 			return true
 	return false
 

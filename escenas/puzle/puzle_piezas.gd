@@ -289,12 +289,22 @@ func _crear_barril(pz: Pieza, cont: Node) -> void:
 	ba.name = pz.id
 	ba.preparar(pz.celda, String(pz.p.get("tam", "normal")) == "pequeno")
 	ba.vuelve = ba.pequeno      # 22/12: si explota donde no debía, reaparece en su casilla
-	# 22/12: el grande de un puzle también vuelve (12 s) aunque no se haya movido; no el de los combates (`fis_barril_*`: «no abren nada»).
+	# 22/12: el grande de un puzle también vuelve (12 s) aunque no se haya movido; el de una pelea, no.
 	ba.id_pieza = pz.id
 	ba.puzle = self
-	ba.repone = not ba.pequeno and not pz.id.begins_with("fis_")
+	ba.repone = not ba.pequeno and not _barril_de_pelea(pz)
 	cont.add_child(ba)
 	pz.nodo = ba
+
+## 22/12/2026: el barril de una pelea no se repone (serían bombas sin fin). Son los `fis_barril_*` y los de una sala con vigía en su mismo bloque (los limos de la cueva, `cats12_b1`).
+func _barril_de_pelea(pz: Pieza) -> bool:
+	if pz.id.begins_with("fis_"):
+		return true
+	var bloque: String = pz.id.get_slice("_", 0)
+	for otra in _orden:
+		if (otra as Pieza).tipo == "vigia" and (otra as Pieza).id.get_slice("_", 0) == bloque:
+			return true
+	return false
 
 func _crear_puente_tablas(pz: Pieza, cont: Node) -> void:
 	var pt := PuenteTablas3D.new()

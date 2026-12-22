@@ -73,7 +73,7 @@ var celda: Vector2i = Vector2i.ZERO
 var celda_mapa: Vector2i = Vector2i.ZERO ## la casilla en la que lo puso el mapa (`preparar`)
 var vuelve: bool = false                 ## true = al explotar reaparece en `celda_mapa` (lo pone `Puzle3D` al pequeño del mapa)
 ## 22/12/2026 (propuesta de la Fraga, regla 1 «lo gastado vuelve»): el barril GRANDE de un puzle reaparece en su casilla a los 12 s de explotar aunque no se haya movido, salvo que su puzle ya esté resuelto.
-## Lo marca `Puzle3D` al crearlo (no a los `fis_barril_*` de los combates). `puzle` y `id_pieza` solo sirven para saber si está resuelto.
+## Lo marca `Puzle3D` al crearlo (no a los de una pelea: `fis_barril_*` y salas con vigía). `puzle` y `id_pieza` solo sirven para saber si está resuelto.
 var repone: bool = false
 var puzle: Variant = null
 var id_pieza: String = ""
@@ -476,6 +476,7 @@ func encender(mecha: float = -1.0) -> void:
 
 func apagar() -> void:
 	encendido = false
+	prendio = ""
 	_parar_sonido_mecha()
 	if _mat != null:
 		_mat.emission_enabled = false
@@ -543,7 +544,8 @@ func recibir_explosion(_punto: Vector3) -> void:
 	if not encendido and not puede_prender():
 		_secar()
 		return
-	prendio = "explosion"
+	if not encendido:                   # 22/12: si ya ardía, el registro conserva quién lo encendió
+		prendio = "explosion"
 	encender()
 
 
