@@ -5403,9 +5403,7 @@ func _particulas_muerte(el: String, con_cuerpo: bool) -> void:
 			if fx != null:
 				fx.ceniza(p)
 				var l: Node3D = fx.llamas(position, 0.5, 0.3)
-				get_tree().create_timer(0.8).timeout.connect(func() -> void:
-					if is_instance_valid(l):
-						l.queue_free())
+				get_tree().create_timer(0.8).timeout.connect(l.queue_free)
 		"agua":
 			if fx != null:
 				fx.salpicadura(position, 1.2)

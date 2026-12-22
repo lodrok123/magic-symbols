@@ -729,11 +729,14 @@ static func llenado(origen: Node, nivel: float) -> void:
 	if origen == null or not is_instance_valid(origen):
 		return
 	var id: int = origen.get_instance_id()
-	var p: Node = _llenando.get(id) as Node if _llenando.has(id) else null
-	if p == null or not is_instance_valid(p):
+	var p: Node = _llenando[id] if is_instance_valid(_llenando.get(id)) else null      # se mira antes de asignarlo: tocar un nodo ya liberado da error
+	if p == null:
 		p = bucle(origen, "llenado")
 		if p == null:
 			return
+		for k in _llenando.keys():                       # los que se fueron con su nivel antes de que su reloj los quitara
+			if not is_instance_valid(_llenando[k]):
+				_llenando.erase(k)
 		_llenando[id] = p
 		var t := Timer.new()
 		t.name = "Sigue"

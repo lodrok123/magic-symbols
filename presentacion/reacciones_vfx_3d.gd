@@ -196,7 +196,8 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 				var p: Node = Sfx.bucle(origen, sfx, float(fila.get("tono", 1.0)))
 				if p != null:
 					_bucles[cuerpo.get_instance_id()] = p
-					cuerpo.tree_exiting.connect(func() -> void: _cortar_bucle(cuerpo))   # si el nodo se libera ardiendo, el crepitar se va con él
+					if not cuerpo.tree_exiting.is_connected(_cortar_bucle.bind(cuerpo)):      # una vez por cuerpo: con una lambda se sumaba otra cada vez que volvía a arder
+						cuerpo.tree_exiting.connect(_cortar_bucle.bind(cuerpo))   # si el nodo se libera ardiendo, el crepitar se va con él
 		else:
 			Sfx.play(origen, sfx, float(fila.get("tono", 0.0)))
 	return fila

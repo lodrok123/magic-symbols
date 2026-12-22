@@ -370,9 +370,7 @@ func _al_cerrar_ajustes() -> void:
 	var viejo: MenuPausa = ajustes
 	ajustes = null
 	if is_inside_tree():
-		get_tree().create_timer(MenuPausa.T_S + 0.05, true, false, true).timeout.connect(func() -> void:
-			if is_instance_valid(viejo):
-				viejo.queue_free())
+		get_tree().create_timer(MenuPausa.T_S + 0.05, true, false, true).timeout.connect(viejo.queue_free)
 	else:
 		viejo.queue_free()
 

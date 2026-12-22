@@ -4,6 +4,8 @@ extends RefCounted
 static var vivos: Array[WeakRef] = []
 
 static func registrar(pieza: Node) -> void:
+	for ref in vivos.duplicate():                    # las piezas de los niveles que se dejaron: solo se limpiaban al guardar o restaurar
+		if ref.get_ref() == null: vivos.erase(ref)
 	vivos.append(weakref(pieza))
 	var nivel: Dictionary = Partida.mundo.get(pieza.nivel_material,{})
 	var datos: Variant = nivel.get("materiales",{})

@@ -857,8 +857,7 @@ func _apagar_quemado() -> void:
 	_lenguas_quemado.clear()
 	if _brasas_quemado != null and is_instance_valid(_brasas_quemado):
 		_brasas_quemado.emitting = false
-		var b: GPUParticles3D = _brasas_quemado
-		get_tree().create_timer(1.2, false).timeout.connect(func() -> void: if is_instance_valid(b): b.queue_free())
+		get_tree().create_timer(1.2, false).timeout.connect(_brasas_quemado.queue_free)
 	_brasas_quemado = null
 	_mat_quemado = null
 

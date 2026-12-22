@@ -142,8 +142,9 @@ const ALTO_EJE: float = 0.32
 static var _cache_partes: Dictionary = {}
 
 static func _partir_malla(m: Mesh) -> Dictionary:
-	if _cache_partes.has(m.resource_path + str(m.get_instance_id())):
-		return _cache_partes[m.resource_path + str(m.get_instance_id())]
+	var clave: String = m.resource_path if m.resource_path != "" else str(m.get_instance_id())      # 22/12: con el id pegado a la ruta no acertaba nunca en el nivel siguiente
+	if _cache_partes.has(clave):
+		return _cache_partes[clave]
 	var caja_idx := PackedInt32Array()
 	var ruedas: Array = []
 	var radio: float = 0.2
@@ -157,7 +158,7 @@ static func _partir_malla(m: Mesh) -> Dictionary:
 		else:
 			caja_idx.append_array(isla["idx"])
 	var res: Dictionary = {"caja": MallaIslas.malla_de(m, caja_idx), "ruedas": ruedas, "radio": radio}
-	_cache_partes[m.resource_path + str(m.get_instance_id())] = res
+	_cache_partes[clave] = res
 	return res
 
 

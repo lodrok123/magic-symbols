@@ -4960,7 +4960,9 @@ func _mallas_de(n: Node, acum: Transform3D, res: Array) -> void:
 			if mi.get_surface_override_material(i) != null:
 				con_nodo = true
 		if con_nodo:
+			var origen: String = Ocluso3D.origen_de(malla)
 			malla = malla.duplicate() as Mesh
+			malla.set_meta(&"malla_origen", origen)       # 22/12: la copia pierde la ruta, y con ella las cachés por malla no acertaban entre niveles
 			for i in range(malla.get_surface_count()):
 				var m: Material = mi.get_surface_override_material(i)
 				if m != null:
@@ -5738,7 +5740,7 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 		if transparencia_jugador:
 			for h in n.find_children("*", "MeshInstance3D", true, false):
 				var mi: MeshInstance3D = h as MeshInstance3D
-				if mi.mesh == null:
+				if mi.mesh == null or mi.material_override != null:      # tapado por el general: la copia no se vería
 					continue
 				for s in range(mi.mesh.get_surface_count()):
 					var m: Material = mi.get_active_material(s)
@@ -5819,7 +5821,7 @@ func _instanciar_escena_pack(id: String, t: Transform3D) -> Node3D:
 	if transparencia_jugador:
 		for h in n.find_children("*", "MeshInstance3D", true, false):
 			var mi: MeshInstance3D = h as MeshInstance3D
-			if mi.mesh == null:
+			if mi.mesh == null or mi.material_override != null:      # tapado por el general: la copia no se vería
 				continue
 			for s in range(mi.mesh.get_surface_count()):
 				var m: Material = mi.get_active_material(s)

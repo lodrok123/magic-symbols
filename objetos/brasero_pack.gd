@@ -77,9 +77,7 @@ static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: 
 		_liberar_casilla(mundo, br, celda)
 		if br.is_inside_tree():
 			for espera in [0.3, 1.5]:
-				br.get_tree().create_timer(float(espera)).timeout.connect(func() -> void:
-					if is_instance_valid(br):
-						_liberar_casilla(mundo, br, celda))
+				br.create_tween().tween_callback(_liberar_casilla.bind(mundo, br, celda)).set_delay(float(espera))      # del brasero: si se va antes, no salta
 	return true
 
 
@@ -96,9 +94,11 @@ static func _al_cambiar_llama(encendida: bool, br: Reactivo3D) -> void:
 	estrechar_llama(br.get("_llama") as Node3D)
 	# el pilar se construye (y se reconstruye) un poco después de encenderse: se repasa
 	for espera in [0.05, 0.3, 1.0]:
-		br.get_tree().create_timer(float(espera)).timeout.connect(func() -> void:
-			if is_instance_valid(br):
-				estrechar_llama(br.get("_llama") as Node3D))
+		br.create_tween().tween_callback(_estrechar_la_de.bind(br)).set_delay(float(espera))      # del brasero: si se va antes, no salta
+
+
+static func _estrechar_la_de(br: Reactivo3D) -> void:
+	estrechar_llama(br.get("_llama") as Node3D)
 
 
 ## Quita de una llama (FuegoToy) las capas que no caben en el cesto. Devuelve cuántas ha quitado.

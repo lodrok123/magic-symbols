@@ -56,10 +56,8 @@ static func hundir(lanz: Lanzador3D, c: Vector2i, tam_u: float = 0.9, forma: Str
 	t._montar(tam_u, forma)
 	if forma == "losa":
 		GlifoSueloVfx.anillo_losa(mundo, en, Terreno3D.casilla)      # sale como la de la sima…
-		var m3: Node3D = mundo as Node3D
-		t.get_tree().create_timer(GlifoSuelo.TRAMO_EMERGE_S + T_SOSTIENE).timeout.connect(func() -> void:
-			if is_instance_valid(m3):
-				VfxPuzle3D.salpicadura(m3, en + Vector3(0.0, 0.05, 0.0), 0.5, COLOR_GOTAS))   # …y el agua la deshace
+		mundo.create_tween().tween_callback(VfxPuzle3D.salpicadura.bind(mundo as Node3D, en + Vector3(0.0, 0.05, 0.0), 0.5, COLOR_GOTAS)) \
+				.set_delay(GlifoSuelo.TRAMO_EMERGE_S + T_SOSTIENE)   # …y el agua la deshace
 		Sfx.play(t, "salpicadura")
 		return t
 	VfxPuzle3D.salpicadura(mundo as Node3D, en + Vector3(0.0, 0.05, 0.0), 0.8, COLOR_GOTAS)
