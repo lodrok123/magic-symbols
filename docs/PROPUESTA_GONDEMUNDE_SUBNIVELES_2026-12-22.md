@@ -70,6 +70,29 @@ La cima es a cielo abierto, con luz de atardecer: es el único sitio con sol de 
 - **Las tres pilas**: el muro pide tres huecos de glifo. En la ruta se llega con tres (el del elemental de la cueva); si no, valen las flechas.
 - Los números fáciles de tocar: 8 s de las pilas y de las bocas de fuego, y el margen de la balanza.
 
+## Reparto de glifos: la flecha domina
+
+Criterio de Pablo (22/12): los puzles piden diseñar hechizos determinados y ninguna forma domina. **Tal como está, no se cumple.** Once de las catorce salas de puzle se abren usando solo flechas de fuego o de agua, aunque la solución pensada sea otra.
+
+| Sala | Solución pensada | ¿Basta con flechas? | Sin hechizo o con objeto |
+|---|---|---|---|
+| Horno | fuego + flecha | sí | piedra a la losa |
+| Bodega | barril y fuego + flecha | sí, una de fuego y otra de agua | |
+| Lavadoiro | agua + haz | sí, una de agua o una de fuego | |
+| Lagar | agua + haz | sí, tres de agua | piedra bajo el gancho |
+| Tres pilas | agua + muro ×3 | sí, tres de agua | |
+| Cañería | agua + flecha + pulso | con el barril | barril al tabique y flecha |
+| Balanza | agua + haz con medida | sin medir | piedra que pesa lo mismo |
+| Acequia | agua + flecha + rebote | sí, una de fuego y otra de agua | |
+| Último guardia | agua + suelo | sí, una de agua y pelear | |
+| Bocas de fuego | agua + flecha | sí | la piedra ahorra una |
+| Pozo | agua + flecha | sí, es la única probada | |
+| Tapón de cal | fuego y agua + flecha | sí | cántaro o caño |
+| Dos tomas | agua + haz, o agua + muro ×3 | no | |
+| Hiedra | agua, toque | sí | cántaro |
+
+La cima pide tierra + suelo + flecha y es opcional. Las etiquetas `necesita` del pozo y de las bocas nombran también el haz, pero esa vía no está probada.
+
 ## Dónde está cada cosa
 
 - `herramientas/montar_gondemunde.py`: la única fuente de las quince salas y los tres niveles (planos, piezas, pruebas y vestido). Los mapas `Gond*.txt` no se editan a mano.
