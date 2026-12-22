@@ -393,8 +393,13 @@ static func entrar(arbol: SceneTree, ruta: String) -> void:
 ## La escena nueva ya está en el árbol: espera a que esté lista, pone a la jugadora en su entrada y levanta el fundido.
 static func _llegar(arbol: SceneTree, nueva: Node, negro: ColorRect) -> void:
 	var t0: int = Time.get_ticks_msec()
+	var medir: bool = OS.get_environment("MS_MEDIR_MONTAJE") == "1"
 	while Time.get_ticks_msec() - t0 < ESPERA_MAX_MS and not _lista(arbol, nueva):
+		var t_f: int = Time.get_ticks_msec()
 		await arbol.process_frame
+		if medir and Time.get_ticks_msec() - t_f > 250:
+			print("[viaje]     fotograma de %d ms: guiones %d, física %d" % [Time.get_ticks_msec() - t_f,
+				roundi(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0), roundi(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)])
 	_marca_viaje("esperar a que esté lista")
 	_preparar_choques()
 	var e: Node = _entrada(arbol, entrada_pendiente)
