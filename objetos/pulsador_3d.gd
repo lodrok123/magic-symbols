@@ -903,6 +903,8 @@ func _alguien_encima() -> bool:
 				return true
 	if not solo_pisada and is_inside_tree() and Peso.Choques.PESO_COMUN and Peso.barriles_en(get_tree(), celda) > 0:
 		return true                       # 22/12: un barril encima también la pisa
+	if not solo_pisada and is_inside_tree() and Peso.Quimica.vale(Peso.REGLA_PESO_CAJAS) and Peso.rompibles_en(get_tree(), celda) > 0:
+		return true                       # 22/12 (regla `peso_cajas`): una caja o un jarrón lleno también; si no, la placa sin peso era la única que no los sentía
 	if not solo_pisada and _tierra_de_hechizo():
 		return true                       # 6/12: cualquier tierra en la casilla la pisa (ver `peso_en_casilla`)
 	for grupo in ["spellcaster", "player"]:

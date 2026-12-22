@@ -7,7 +7,9 @@ extends SceneTree
 ##   2 · placa de peso 1: la caja la pisa al dejarla y la suelta al quitarla; el jarrón vacío no; el lleno sí; en brazos encima, no; rota encima, se suelta.
 ##   3 · plato del ascensor (`PlataformaContrapeso3D`) y cesta de cuerda (`PesoColgante3D`): la misma cuenta.
 ##   4 · el interruptor: apagada la regla (global, por nivel o con MS_QUIMICA_SIN) todo vuelve a pesar 0 y la placa se suelta; encendida otra vez, vuelve.
-##   5 · lo de antes sigue igual: la roca, el barril y la tierra pesan lo mismo con la regla encendida o apagada.
+##   5 · lo de antes sigue igual: la roca y el barril pesan lo mismo con la regla encendida o apagada.
+##   6 · la caja en el plato y en la cesta; la placa SIN peso (la pisa la caja, no el jarrón vacío; `pisada=si`, no); MS_QUIMICA_SIN; y la caja que arde encima pesa hasta que se consume.
+## En el nivel de verdad, con la jugadora cogiendo y dejando el jarrón: `prueba_peso_cajas_nivel.gd`.
 
 const MundoFalso = preload("res://herramientas/prueba_puzle.gd").MundoFalso
 const Peso = preload("res://nucleo/peso_3d.gd")
@@ -80,6 +82,7 @@ func _prueba() -> void:
 		"; pieza resina jarron 6 5 contenido=resina",
 		"; pieza roca roca_empujable 6 4 tam=pequena",
 		"; pieza barril barril 6 3",
+		"; pieza libre pulsador 4 2 modo=presencia",
 	])
 	var z := Puzle3D.new()
 	root.add_child(z)
@@ -214,4 +217,51 @@ func _prueba() -> void:
 	Quimica.apagadas[REGLA] = true
 	_ok("5.1 la roca y el barril pesan lo mismo con la regla apagada", Peso.en_casilla(self, c_roca) == con_roca and Peso.en_casilla(self, c_barril) == con_barril and con_roca == 1 and con_barril == 1)
 	Quimica.apagadas.erase(REGLA)
+
+	print("--- 6. la caja en plato y cesta, la placa sin peso, el entorno y la caja que arde")
+	_llevar_a(nueva, c_plato)
+	await _lectura()
+	_ok("6.1 la caja en el plato carga 1", asc.peso_en_plato() == 1.0 and asc.carga == 1.0)
+	nueva.al_coger()
+	await _lectura()
+	_ok("6.2 …y al quitarla, 0", asc.peso_en_plato() == 0.0)
+	nueva.al_soltar(_pos(c_plato))
+	nueva.al_coger()
+	resina.al_coger()
+	resina.al_soltar(_pos(Vector2i(6, 5)))
+	nueva.al_soltar(_pos(c_cesta))
+	_ok("6.3 la caja en la cesta pesa 1", cesta.peso_en(c_cesta) == 1.0)
+	var libre: Pulsador3D = z.nodo("libre") as Pulsador3D
+	var c_libre := Vector2i(4, 2)
+	_ok("6.4 la placa sin peso está suelta", not libre.activo and libre.peso_min == 0)
+	_llevar_a(nueva, c_libre)
+	await _lectura()
+	_ok("6.5 la caja también pisa la placa sin peso (como el barril)", libre.activo)
+	libre.solo_pisada = true
+	await _lectura()
+	_ok("6.6 …pero no la que solo siente a quien la pisa (`pisada=si`)", not libre.activo)
+	libre.solo_pisada = false
+	await _lectura()
+	Quimica.apagadas[REGLA] = true
+	await _lectura()
+	_ok("6.7 con la regla apagada, la placa sin peso no siente la caja (lo de antes)", not libre.activo)
+	Quimica.apagadas.erase(REGLA)
+	nueva.al_coger()
+	vacio.vaciar()
+	_llevar_a(vacio, c_libre)
+	await _lectura()
+	_ok("6.8 un jarrón vacío no pisa la placa sin peso", not libre.activo)
+	var sin_antes: String = OS.get_environment("MS_QUIMICA_SIN")
+	OS.set_environment("MS_QUIMICA_SIN", "peso_cajas, gas_prende")
+	var del_entorno: Dictionary = Quimica._apagadas_de_entorno()
+	OS.set_environment("MS_QUIMICA_SIN", sin_antes)
+	_ok("6.9 MS_QUIMICA_SIN apaga las reglas que nombra y ninguna más", del_entorno.size() == 2 and del_entorno.has(REGLA) and del_entorno.has("gas_prende"), str(del_entorno))
+	nueva.al_soltar(_pos(c_placa))
+	await _lectura()
+	var prende: bool = nueva.prender_fuego()
+	await _lectura()
+	_ok("6.10 la caja que arde encima sigue pisando la placa", prende and nueva.ardiendo and placa.activo)
+	for i in ceili(Rompible3D.T_ARDE_CAJA * 30.0) + 30:
+		await process_frame
+	_ok("6.11 …hasta que se consume: entonces la suelta", nueva.quemada and nueva.roto_ya and not placa.activo)
 	print("TIEMPO: %.0f ms" % (Time.get_ticks_msec() - t0))
