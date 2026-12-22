@@ -1,4 +1,5 @@
 extends RefCounted
+const Roble:=preload("res://escenas/roble_sumicio.gd")
 ## Modelos del taller de Monte Sumicio, con el origen en el pie y frente +Z.
 ## Se montan tras medir el mobiliario. Los nodos de juego siguen en sus escenas.
 const AJUAR := preload("res://arte/interiores_monte/ajuar.glb")
@@ -10,10 +11,16 @@ static func pieza(padre: Node3D, tipo: String, pie: Vector3, medidas: Vector3, g
 		for coleccion in [AJUAR, OFICIOS]:
 			var grupo: Node = coleccion.instantiate()
 			for parte: MeshInstance3D in grupo.find_children("*","MeshInstance3D",true,false):
-				catalogo[String(parte.name)] = parte.mesh
+				var labrado:=parte.name in ["Banco","Taburete","Telar","Atril","Pupitre","Silla","Librero","Cama","Sillon","Armilar","Farol","Armero","Biombo","Mostrador","Baston","Velador"]
+				var forma:=parte.mesh.duplicate() as ArrayMesh if labrado else parte.mesh as ArrayMesh
+				catalogo[String(parte.name)] = forma
 				for i in parte.mesh.get_surface_count():
 					var material := parte.mesh.surface_get_material(i) as StandardMaterial3D
 					if material:
+						if labrado and i==0:
+							material=material.duplicate() as StandardMaterial3D
+							Roble.pulir(material)
+							forma.surface_set_material(i,material)
 						material.vertex_color_use_as_albedo = true
 						material.vertex_color_is_srgb = false
 						material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC

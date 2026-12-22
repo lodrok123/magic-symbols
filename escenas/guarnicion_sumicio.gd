@@ -1,4 +1,5 @@
 extends Node3D
+const Roble:=preload("res://escenas/roble_sumicio.gd")
 ## Dos escenas de oficio. Sólo mallas, clips de reposo y las placas sanas.
 ## No instancia el enemigo, su lógica, sus áreas, sus efectos ni sus grupos.
 const JABALI:=preload("res://arte/modelos/jabali.glb")
@@ -130,7 +131,10 @@ func _malla(padre:Node3D,id:String)->MeshInstance3D:
 		var material:=m.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
 		material.vertex_color_use_as_albedo=true
 		material.vertex_color_is_srgb=false
+		if id=="Caballete":Roble.pulir(material)
 		m.material_override=Ocluso3D.convertir(material)
+	elif id in ["lomera","flanquera","testera"]:
+		Roble.barda(m)
 	padre.add_child(m)
 	return m
 

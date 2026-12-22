@@ -1,4 +1,5 @@
 extends Node3D
+const Roble:=preload("res://escenas/roble_sumicio.gd")
 ## Oficios de la aldea. Los actores de misión siguen bajo el control de Visita.
 const Persona = preload("res://arte/piezas/sumicio/sumiciu.tscn")
 const Corrales = preload("res://escenas/monte_sumicio_corrales.gd")
@@ -6,7 +7,8 @@ const Atrezo = preload("res://escenas/monte_sumicio_atrezo.gd")
 var turnos: Array[Dictionary] = []
 var mid: Node3D
 var materiales := {}
-var madera := Color("75442c")
+var madera := Color("ad6636")
+var ceras:Dictionary={}
 var hierro := Color("3b3330")
 var rng := RandomNumberGenerator.new()
 var atrezo = Atrezo.new()
@@ -146,7 +148,16 @@ func _malla(padre:Node3D, forma:Mesh, pos:Vector3, color:Color, brillo:=false) -
 func _tabla(p:Node3D, centro:Vector3, tam:Vector3, color:Color) -> MeshInstance3D:
 	var b:=BoxMesh.new()
 	b.size=tam
-	return _malla(p,b,centro,color)
+	var pieza:=_malla(p,b,centro,color)
+	if color in [hierro,Color("766f61"),Color("dbbe82"),Color("d4ae71")]:
+		return pieza
+	pieza.mesh=Roble.tabla(b,centro.dot(Vector3(81.4,11.3,25.9)))
+	if not ceras.has(color):
+		var barniz:=pieza.material_override.duplicate() as StandardMaterial3D
+		Roble.pulir(barniz)
+		ceras[color]=barniz
+	pieza.material_override=ceras[color]
+	return pieza
 
 func _macizo(p:Node3D,centro:Vector3,tam:Vector3) -> void:
 	var cuerpo:=StaticBody3D.new()

@@ -1,4 +1,5 @@
 extends Node3D
+const Roble:=preload("res://escenas/roble_sumicio.gd")
 ## Arte exclusivo del exterior de Monte Sumicio. Las colisiones siguen siendo las del nivel.
 const KIT := preload("res://arte/cumbre_sumicio/oficios.glb")
 const PALLOZAS := preload("res://arte/cumbre_sumicio/pallozas_roble.glb")
@@ -32,6 +33,12 @@ func montar(escena:Node3D) -> void:
 			if pigmento!=null:
 				pigmento.vertex_color_use_as_albedo=true
 				pigmento.vertex_color_is_srgb=false
+		if m.name in ["Caixon","Froita","Cuba","Varal"]:
+			var forma:=m.mesh.duplicate() as ArrayMesh
+			var acabado:=forma.surface_get_material(0).duplicate() as StandardMaterial3D
+			Roble.pulir(acabado)
+			forma.surface_set_material(0,acabado)
+			piezas[String(m.name)]=forma
 	kit.free()
 	print("Cumbre piezas ",piezas.keys())
 	piedra=StandardMaterial3D.new()
@@ -466,12 +473,15 @@ func _cargar_pallozas() -> void:
 		for i in forma.get_surface_count():
 			var base:=forma.surface_get_material(i) as StandardMaterial3D
 			if base==null:continue
-			if not tintes.has(base):
+			var labrado:=m.name in ["Casa","PuertaMiel","PuertaGranza"]
+			var clave:=[base,labrado]
+			if not tintes.has(clave):
 				var tinta:=base.duplicate() as StandardMaterial3D
 				tinta.vertex_color_use_as_albedo=true
 				tinta.vertex_color_is_srgb=false
-				tintes[base]=Ocluso3D.convertir(tinta)
-			forma.surface_set_material(i,tintes[base])
+				if labrado:Roble.pulir(tinta)
+				tintes[clave]=Ocluso3D.convertir(tinta)
+			forma.surface_set_material(i,tintes[clave])
 		piezas[String(m.name)]=forma
 	kit.free()
 
