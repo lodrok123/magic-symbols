@@ -145,6 +145,11 @@ func _antes_de_cargar_partida() -> void:
 	aldea.name = "Zocalos"
 	add_child(aldea)
 	aldea.montar($Maqueta)
+	if Escalinata.activo and Aspecto.activo and not OS.get_cmdline_user_args().has("sumicio-clasico"):
+		var cumbre:=preload("res://escenas/monte_sumicio_cumbre.gd").new()
+		cumbre.name="Cumbre"
+		$AspectoSumicio.add_child(cumbre)
+		cumbre.montar.call_deferred(self)
 
 
 func _retirar_base_visual_torre() -> void:
@@ -208,6 +213,9 @@ func _vestir_suelo() -> void:
 		_mat_suelo.set_shader_parameter("t_piedra", _tex(SUELO + "empedrado_sumicio.png"))
 	Aspecto.suelo(_mat_suelo)
 	Aldea.suelo(_mat_suelo,$Maqueta.casas())
+	# Las rampas laterales del GridMap quedan debajo de los nuevos sillares.
+	if Escalinata.activo and Aspecto.activo and not OS.get_cmdline_user_args().has("sumicio-clasico"):
+		_mat_suelo.shader.code=_mat_suelo.shader.code.replace("vec2 aldea=pm.xz;", "vec2 aldea=pm.xz; if(abs(pm.x-24.15)<1.17 && pm.z>18.4 && pm.z<27.6){discard;}")
 	# Una malla aparte con la cara de arriba de cada columna (la biblioteca del GridMap no se toca).
 	var suelo: GridMap = $Maqueta.suelo
 	var lib := _laterales_del_terreno(suelo)
@@ -247,3 +255,28 @@ func _vestir_suelo() -> void:
 	if pendientes:
 		pendientes.material_juego = _mat_suelo
 		pendientes.construir()     # ya con el nivel en su sitio: las rampas se apuntan en Terreno3D para los pies
+
+# Sólo el exterior del Monte. Los planos de las casas, la torre y los guiones conservan su propia cámara.
+func _colocar_camara() -> void:
+	super._colocar_camara()
+	if _camara==null or _jugador==null or not is_inside_tree():return
+	if _guion_activo or not Escalinata.activo or not Aspecto.activo or OS.get_cmdline_user_args().has("sumicio-clasico"):
+		_camara.projection=Camera3D.PROJECTION_ORTHOGONAL
+		return
+	diorama_fuerza=.012
+	var z:=_foco.z
+	var eje:=lerpf(24.15,26.45,smoothstep(29.,41.,z))-4.6*smoothstep(53.,68.,z)
+	var centro:=1.-smoothstep(1.79,6.62,absf(_foco.x-eje))
+	var abierto:=smoothstep(15.7,29.7,z)*centro
+	var perspectiva:=abierto*(1.-.46*smoothstep(39.,53.,z))
+	var angulo:=clampf(lerpf(46.,17.,perspectiva)+INCLINACION-_incl,15.,74.)
+	var adelante:=lerpf(3.,12.25,perspectiva)
+	var distancia:=lerpf(7.7,7.36,perspectiva)*clampf(_tam_camara/6.,.67,1.67)
+	var eje_cam:=Basis(Vector3.UP,deg_to_rad(_giro_cam))
+	var ojo:=_foco+eje_cam*Vector3(0,sin(deg_to_rad(angulo)),cos(deg_to_rad(angulo)))*distancia
+	var mira:=eje_cam*Vector3(0,-sin(deg_to_rad(angulo-adelante)),-cos(deg_to_rad(angulo-adelante)))
+	_camara.projection=Camera3D.PROJECTION_PERSPECTIVE
+	_camara.fov=lerpf(45.,62.5,perspectiva)
+	_camara.near=.08
+	_camara.far=270.
+	_camara.transform=Transform3D(Basis.looking_at(mira,Vector3.UP),ojo)

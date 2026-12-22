@@ -9,9 +9,7 @@ const LIBRO = preload("res://arte/lostcave/piezas/lost_book_g.tscn")
 const TARRO = preload("res://arte/lostcave/piezas/lost_bottle_b.tscn")
 const VERDE = preload("res://arte/lostcave/piezas/lost_bottle_d.tscn")
 const AMBAR = preload("res://arte/lostcave/piezas/lost_bottle_f.tscn")
-const TABURETE = preload("res://arte/piezas/prov_stool.tscn")
-const BANCO = preload("res://arte/piezas/prov_bench.tscn")
-const ANFORA = preload("res://arte/piezas/prov_jar_01.tscn")
+const Taller = preload("res://escenas/taller_interiores.gd")
 const TRIGO = preload("res://arte/pure_nature/piezas/pn_meadows_wheat.tscn")
 const CALDERA = preload("res://arte/meshy/blender_interacciones/caldera_abollada.glb")
 
@@ -71,7 +69,7 @@ func _vestir(arte, id: int) -> void:
 		0: # Iria. Hogar y molienda
 			_poner(CALDERA, Vector3(-1.68,.706,-2.75), .72, -.12)
 			_grano(Vector3(1.09,.333,-4.04), -.99)
-			_poner(ANFORA, Vector3(-3.55,.333,-2.14), .34, .6)
+			Taller.pieza(self,"Jarra",Vector3(-3.55,.333,-2.14),Vector3(.441,0,0),.6)
 			var mesa: Vector3 = arte._altura("Muebles/MesaPan")
 			arte.sala.get_node("Muebles/Cesto").hide()
 			_oficio(HOGAZAS,mesa+Vector3(.281,-.018,.038),.542,-.07)
@@ -91,11 +89,12 @@ func _vestir(arte, id: int) -> void:
 			_oficio(LANAS,Vector3(.819,.333,-2.786),.681,.27)
 			arte._luz(Vector3(1.38,1.77,-2.49),"ffdfbe",.61,2.34)
 			var banco := Vector3(1.31,.333,-3.73)
-			banco.y += _poner(BANCO, banco, 1.53, -.34)
+			Taller.pieza(self,"Banco",banco,Vector3(1.53,.39,.39),-.34)
+			banco.y += .383
 			for i in 3:
 				_poner([VERDE, AMBAR, TARRO][i], banco+Vector3.RIGHT.rotated(Vector3.UP,-.34)*(.29*i-.5), [.17,.19,.24][i])
-			_poner(TABURETE, Vector3(3.71,.333,-1.37), .53, -.42)
-			_poner(ANFORA, Vector3(2.42,.333,-3.34), .32)
+			Taller.pieza(self,"Taburete",Vector3(3.71,.333,-1.37),Vector3(.53,.439,0), -.42)
+			Taller.pieza(self,"Jarra",Vector3(2.42,.333,-3.34),Vector3(.32,0,0))
 			_poner(TARRO, Vector3(2.11,.333,-3.17), .26)
 		3: # Tienda. El remolino de síntesis queda despejado
 			var mesa: Vector3 = arte._altura("Sintesis/MesaSintesis")
@@ -107,8 +106,8 @@ func _vestir(arte, id: int) -> void:
 			_poner(AMBAR, caja+Vector3(-.1,0,.04), .16)
 			_botica(arte)
 			_grano(Vector3(-3.95,.016,-.71), 1)
-			_poner(ANFORA, Vector3(3.91,.016,-.63), .37, -.5)
-			_poner(ANFORA, Vector3(3.5,.016,-.64), .26, .8)
+			Taller.pieza(self,"Jarra",Vector3(3.91,.016,-.63),Vector3(.37,0,0), -.5)
+			Taller.pieza(self,"Jarra",Vector3(3.5,.016,-.64),Vector3(.26,0,0), .8)
 		4: # Gremio. Zona de reparación detrás del armero
 			_gremio(arte)
 			_poner(BASTIDOR, Vector3(.91,.333,-3.79), 1.72, -.14)
@@ -119,25 +118,24 @@ func _vestir(arte, id: int) -> void:
 			_aula(arte)
 			_libros(arte._altura("Muebles/MesaLectura")+Vector3(.65,0,-.08), 3, -.35)
 			_libros(arte._altura("Muebles/MesaLectura3")+Vector3(-.62,0,.05), 2, .22)
-			_poner(TABURETE, Vector3(-3.48,.03,-4.42), .53, .27)
+			Taller.pieza(self,"Taburete",Vector3(-3.48,.03,-4.42),Vector3(.53,.439,0), .27)
 		6:
 			_herbario(arte)
 			for i in [1,3,4]:
 				var suf := "" if i == 1 else str(i)
 				var pupitre: Vector3 = arte._altura("Muebles/Puesto%d/Pupitre%s" % [i,suf])
-				_libros(pupitre+Vector3(.19,0,-.09), 1+i%3, -.4)
+				pupitre.y = .526
+				_libros(pupitre+Vector3(.119,0,-.075), 1+i%3, -.4)
 		7:
 			_libros(arte._altura("Muebles/MesaLectura")+Vector3(-.51,0,-.12), 4, -.28)
 			_archivo(arte)
 		8: # Celdas. Ajuar junto a las cabeceras, lejos de la cama de descanso
 			_ajuar(arte)
 			_poner(SACO, Vector3(3.64,.03,-4.71), .56, .34)
-			_poner(TABURETE, Vector3(4.21,.03,-4.62), .48)
+			Taller.pieza(self,"Taburete",Vector3(4.21,.03,-4.62),Vector3(.48,.439,0))
 		9:
 			_maestre(arte)
 
-const LILA = preload("res://arte/piezas/sumicio/flor_lila.tscn")
-const CREMA = preload("res://arte/piezas/sumicio/flor_crema.tscn")
 const BRONCE = "c48c42"
 const ROBLE = "9c6036"
 const OSCURO = "593825"
@@ -193,27 +191,18 @@ func _botica(a) -> void:
 	_oficio(MORTERO,mesa+Vector3(.252,0,-.139),.401,.12)
 	for lado in [-1,1]:
 		var maceta: Vector3 = Vector3(lado*3.42,.025,2.38)
-		a._barro(maceta,.61,"638064" if lado<0 else "ac7347")
-		_poner(CREMA if lado<0 else LILA,maceta+Vector3.UP*.47,.88)
+		Taller.pieza(self,"Lavanda",maceta,Vector3(.874,0,0),lado*.65)
 		a._luz(maceta+Vector3(-lado*.48,1.22,-.12),"ffd999",.66,1.62)
 	a._luz(mesa+Vector3(0,1.14,.36),"ffe6ae",.86,2.3)
 
 func _gremio(a) -> void:
 	# La caja y el tablero originales determinan tanto el contacto como la interacción.
 	var mesa: Vector3 = a._altura("Obrador/Pieza3")
-	var base := a.sala.get_node("Obrador/Pieza") as MeshInstance3D
-	base.material_override = a._mat("885131",a.VETA)
-	for j in 6:
-		a._caja(mesa+Vector3((j-2.5)*.216,-.44,.311),Vector3(.208,.661,.037),"aa6135" if j%2 else "92532f",a.VETA)
+	for tabla in a.sala.get_node("Obrador").get_children():
+		if tabla is MeshInstance3D:
+			tabla.hide()
+	Taller.pieza(self,"Mostrador",Vector3(mesa.x,.328,mesa.z),Vector3(1.782,mesa.y-.307,.742))
 	a._luz(mesa+Vector3(.23,-.27,.99),"ffd293",.78,1.64)
-	a.sala.get_node("Obrador/Pieza3").material_override = a._mat(ROBLE,a.VETA)
-	for i in range(4,8):
-		a.sala.get_node("Obrador/Pieza"+str(i)).hide()
-	a._caja(mesa+Vector3.UP*.012,Vector3(1.37,.019,.69),"295842",a.LINO)
-	for lado in [-1,1]:
-		a._caja(mesa+Vector3(.66*lado,.025,0),Vector3(.022,.008,.68),BRONCE)
-		a._caja(mesa+Vector3(.74*lado,-.44,.307),Vector3(.119,.72,.069),ROBLE,a.VETA)
-		a._bola(mesa+Vector3(.74*lado,-.22,.348),Vector3.ONE*.064,BRONCE)
 	_oficio(BALANZA,mesa+Vector3(.444,.024,.116),.847,.085)
 	# El paño llegó inclinado en ambos ejes. Apoyar la cara inferior, sin aplanar las joyas.
 	var paño := _oficio(MUESTRARIO,mesa+Vector3(-.351,.024,-.063),.659)
@@ -241,12 +230,6 @@ func _gremio(a) -> void:
 				a._caja(bulto+Vector3(k*.234,0,0),Vector3(.061,.5,.56), "c79151" if i==1 else OSCURO,a.VETA)
 			a._caja(bulto,Vector3(.858,.032,.563),"cda064")
 	a._luz(pie+Vector3(.43,1.94,1.01),"ffbd7e",1.18,2.5)
-	var panel := a.sala.get_node("Armero/Pieza") as MeshInstance3D
-	panel.material_override = a._mat(OSCURO,a.VETA)
-	for lado in [-1,1]:
-		a._caja(Vector3(.85+.7*lado,1.27,-2.92),Vector3(.115,1.25,.17),ROBLE,a.VETA)
-	for y in [.85,1.7]:
-		a._caja(Vector3(.85,y,-2.91),Vector3(1.64,.095,.17),ROBLE,a.VETA)
 	a._luz(Vector3(.91,2.09,-2.31),"ffd89e",.94,1.82)
 
 # Escuela de la Torre Verde. Atrezo sin colisiones ni emisión de objetos de misión.
@@ -382,4 +365,3 @@ func _maestre(a) -> void:
 	_libros(superficie+Vector3(.95,0,-.164),3,-.24)
 	_poner(VERDE,superficie+Vector3(-.41,0,.095),.16)
 	a._luz(superficie+Vector3(-.73,.88,.58),"bde1f3",.45,1.62)
-

@@ -67,15 +67,9 @@ func _alta(planta: int, actor: Node3D, pasos: Array) -> void:
 	libro.name="CuadernoDeClase"
 	actor.add_child(libro)
 	libro.visible=false
-	var color: String = ["813f32","386342","354b71","733843","4c3064"][planta]
-	for lado in [-1,1]:
-		var mitad := Node3D.new()
-		libro.add_child(mitad)
-		mitad.rotation.z=.16*lado
-		_caja(mitad,Vector3(.099*lado,-.026,0),Vector3(.205,.021,.255),color)
-		_caja(mitad,Vector3(.097*lado,0,0),Vector3(.189,.033,.234),"f4d395")
-		for j in 4:
-			_caja(mitad,Vector3(.103*lado,.017,-.068+j*.042),Vector3(.12 if j<3 else .075,.002,.009),"966139")
+	# La página que gira y la pluma siguen animadas sobre el cuaderno.
+	var volumen := preload("res://escenas/taller_interiores.gd").pieza(libro,"Cuaderno",Vector3.ZERO,Vector3(.41,0,0),PI)
+	volumen.position.y = -.002
 	var pagina := Node3D.new()
 	libro.add_child(pagina)
 	_caja(pagina,Vector3(.182/2,0,0),Vector3(.182,.005,.227),"ffe3ab")
@@ -266,4 +260,3 @@ func _trazo(r: Dictionary,t: float,peso: float) -> void:
 	r.pose.izquierda=Vector3(.2,.48,.15)
 	r.pose.inclinar=-.2
 	r.pose.giro=-fin.x*.25
-
