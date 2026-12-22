@@ -21,1067 +21,1331 @@ func _crear(pz: Pieza) -> void:
 			return
 	match pz.tipo:
 		"baba", "condensador", "liquidos":
-			var material = preload("res://objetos/material_puzle_3d.gd").new()
-			material.name=pz.id
-			material.preparar(pz.celda,nivel,pz.id,pz.tipo,pz.p)
-			cont.add_child(material)
-			pz.nodo=material
+			_crear_baba(pz, cont)
 		"bancal":
-			var material: String = Terreno3D.estados.material_de(pz.celda)
-			if material not in ["tierra", "arena"]:
-				_avisar_pieza(pz, "un bancal necesita tierra o arena, hay «%s»" % material)
-				return
-			var bancal := BancalPuzle.new()
-			bancal.name = pz.id
-			bancal.celda = pz.celda
-			bancal.flag = String(pz.p["flag"])
-			bancal.con_tocon = String(pz.p.get("modelo", "")) == "tocon"
-			bancal.con_surco = String(pz.p.get("modelo", "")) == "surco"
-			bancal.dir_txt = String(pz.p.get("dir", "s"))
-			if bancal.con_tocon or bancal.con_surco:
-				var fx_b: Variant = (mundo as Object).get("_fx") if mundo is Object else null
-				bancal.fx = fx_b as Vfx3D
-			cont.add_child(bancal)
-			pz.nodo = bancal
+			_crear_bancal(pz, cont)
 		"logica":
-			# 16/12: las entradas son UN grupo de condiciones unidas con «+» (la lógica dice cómo se combinan; «|» no vale aquí).
-			var ex_l: Array = pz.exprs.get("entradas", [])
-			if ex_l.size() != 1 or (ex_l[0] as Array).is_empty():
-				_avisar_pieza(pz, "la lógica necesita entradas=<cond>+<cond>+… (sin «|»: cómo se combinan lo dice modo=)")
-				return
-			var lg := Logica3D.new()
-			lg.name = pz.id
-			lg.minimo = maxi(0, int(pz.p.get("minimo", 0)))
-			lg.memoria = bool(pz.p.get("memoria", false))
-			lg.flag = String(pz.p.get("flag", ""))
-			lg.dura = maxf(float(pz.p.get("dura", lg.dura)), 0.1)
-			lg.demora = maxf(float(pz.p.get("demora", 0.0)), 0.0)
-			lg.preparar(self, pz.celda, String(pz.p.get("modo", "y")), ex_l[0] as Array)
-			cont.add_child(lg)
-			pz.nodo = lg
+			_crear_logica(pz, cont)
 		"pulsador":
-			var b := Pulsador3D.new()
-			b.name = pz.id
-			b.modelo = String(pz.p.get("modelo", ""))
-			b.peso_min = maxi(0, int(pz.p.get("peso", 0)))
-			b.solo_pisada = bool(pz.p.get("pisada", false))      # 8/12: la tierra encima no la pulsa (solo una pisada)
-			b.pista = pz.p.get("pista", []) as Array
-			b.ruido_casillas = float(pz.p.get("ruido", Pulsador3D.RUIDO_CAMPANA))
-			b.preparar(pz.celda, String(pz.p.get("modo", "magia")), float(pz.p.get("rearme", 0.0)))
-			cont.add_child(b)
-			pz.nodo = b
+			_crear_pulsador(pz, cont)
 		"compuerta":
-			var k := Compuerta3D.new()
-			k.name = pz.id
-			k.estrecha = bool(pz.p.get("estrecha", true))
-			k.modelo = String(pz.p.get("modelo", ""))
-			k.caudal = maxf(float(pz.p.get("caudal", 0.0)), 0.0)
-			k.tarda = maxf(float(pz.p.get("tarda", 0.0)), 0.0)
-			k.preparar(pz.celda, bool(pz.p.get("abierta", false)), String(pz.p.get("abre_con", "")), String(pz.p.get("cierra_con", "")), bool(pz.p["vertical"]) if pz.p.has("vertical") else null)
-			cont.add_child(k)
-			pz.nodo = k
+			_crear_compuerta(pz, cont)
 		"nivel":
-			var d := NivelAgua3D.new()
-			d.name = pz.id
-			d.preparar(pz.celda, float(pz.p.get("objetivo", 0.45)), float(pz.p.get("banda", 0.0)), bool(pz.p.get("invertido", false)))
-			cont.add_child(d)
-			pz.nodo = d
+			_crear_nivel(pz, cont)
 		"molino":
-			var mo := Molino3D.new()
-			mo.name = pz.id
-			mo.hechizo = bool(pz.p.get("hechizo", true))
-			mo.atasco = bool(pz.p.get("atasco", false))       # 8/12: el eje de resina (lámina de fuego del bosque, 9)
-			mo.vapor = bool(pz.p.get("vapor", false))         # 8/12: el molinillo de vapor (lámina de fuego del bosque, 10)
-			mo.partes = bool(pz.p.get("partes", false))
-			mo.cuenco_dir = ({"n": Vector2i(0, -1), "e": Vector2i(1, 0), "s": Vector2i(0, 1), "o": Vector2i(-1, 0)} as Dictionary).get(String(pz.p.get("cuenco", "")), Vector2i.ZERO)      # 8/12: lado del cuenco (playtest del 10)
-			mo.preparar(pz.celda, float(pz.p.get("umbral", 0.3)), bool(pz.p.get("vertical", true)))
-			cont.add_child(mo)
-			pz.nodo = mo
+			_crear_molino(pz, cont)
 		"barril":
-			var ba := Barril3D.new()
-			ba.name = pz.id
-			ba.preparar(pz.celda, String(pz.p.get("tam", "normal")) == "pequeno")
-			cont.add_child(ba)
-			pz.nodo = ba
+			_crear_barril(pz, cont)
 		"puente_tablas":
-			var pt := PuenteTablas3D.new()
-			pt.name = pz.id
-			pt.preparar(pz.p.get("celdas", [pz.celda]), float(pz.p.get("margen", 0.0)))
-			cont.add_child(pt)
-			pz.nodo = pt
+			_crear_puente_tablas(pz, cont)
 		"viga_baja", "vado":
-			var ob := ObstaculoBalsa3D.new()
-			ob.name = pz.id
-			ob.preparar(pz.celda, "viga" if pz.tipo == "viga_baja" else "vado", float(pz.p.get("limite", 0.0)), String(pz.p.get("eje", "x")) == "x")
-			cont.add_child(ob)
-			pz.nodo = ob
+			_crear_viga_baja(pz, cont)
 		"torno":
-			var tm := TornoMarchas3D.new()
-			tm.name = pz.id
-			tm.preparar(pz.celda, pz.p)
-			cont.add_child(tm)
-			pz.nodo = tm
+			_crear_torno(pz, cont)
 		"ascensor":
-			var asc := PlataformaContrapeso3D.new()
-			asc.name = pz.id
-			asc.preparar(pz.celda, pz.p)
-			cont.add_child(asc)
-			pz.nodo = asc
+			_crear_ascensor(pz, cont)
 		"mazo_colgado":
-			var mz := MazoColgado3D.new()
-			mz.name = pz.id
-			mz.arde = bool(pz.p.get("arde", true))
-			mz.preparar(pz.celda)
-			cont.add_child(mz)
-			pz.nodo = mz
+			_crear_mazo_colgado(pz, cont)
 		"tinaja_fragil":
-			var ti := preload("res://objetos/tinaja_fragil_3d.gd").new()
-			ti.name = pz.id
-			ti.preparar(pz.celda)
-			cont.add_child(ti)
-			pz.nodo = ti
+			_crear_tinaja_fragil(pz, cont)
 		"seta":
-			var se := Recolectable3D.new()
-			se.name = pz.id
-			se.madura = bool(pz.p.get("madura", false))
-			se.riego = float(pz.p.get("riego", 0.0))
-			se.preparar(pz.celda, String(pz.p.get("variante", "")), float(pz.p.get("rebrota", 0.0)), mundo as Node)
-			cont.add_child(se)
-			pz.nodo = se
+			_crear_seta(pz, cont)
 		"zona_recolectables":
 			_montar_recolectables_azar(pz, cont)
 		"alga", "basalto", "musgo", "helecho_cueva", "seta_palida", "flor", "raiz", "lavanda", "bayas", "helecho", "flor_silvestre", "nenufar", "espadana", "tronco_resina", "ramas", "bejin", "brote_chispa", "cristal_escarcha", "rebusca":
-			# Materiales de la Cueva (docs/MATERIALES_CUEVA.md): un Recolectable3D que solo existe mientras se cumple `coge_si`.
-			# 11/11: y las plantas del bosque (REVISION_OBJETOS_SINTESIS §4): flor (de luna), raíz, lavanda, bayas, helecho y flor silvestre. Un elemento lanzado
-			# antes transforma las que tienen tabla (flor y raíz: Objetos.PLANTAS), como la seta.
-			var ma := Recolectable3D.new()
-			ma.name = pz.id
-			ma.coge_si = pz.exprs.get("coge_si", [])
-			ma.puzle = self
-			if pz.tipo == "rebusca":
-				ma.bioma = String(pz.p.get("bioma", "bosque"))      # 10/12: de qué `loot_<bioma>_suelo` saca sus restos
-			ma.preparar(pz.celda, "", float(pz.p.get("rebrota", 0.0)), mundo as Node, pz.tipo)
-			cont.add_child(ma)
-			pz.nodo = ma
+			_crear_alga(pz, cont)
 		"lava":
-			var lv := Lava3D.new()
-			lv.name = pz.id
-			lv.preparar(pz.p.get("celdas", [pz.celda]), float(pz.p.get("vuelve", 0.0)))
-			cont.add_child(lv)
-			pz.nodo = lv
+			_crear_lava(pz, cont)
 		"muro":
-			# modelo=roca_est_1 usa las variantes de Blender y recuerda sus golpes.
-			var mu := MuroAgrietado3D.new()
-			mu.name = pz.id
-			mu.preparar(pz.celda, int(pz.p.get("golpes", 2)), mundo as Node)
-			mu.modelo_id=String(pz.p.get("modelo","muro_agrietado"))
-			if mu.modelo_id=="roca_est_1": mu.flag_dano=String(pz.p.get("flag",Rompible3D._limpio(nivel)+".roca."+Rompible3D._limpio(pz.id)))
-			if bool(pz.p.get("termica", false)):
-				mu.como_termica(float(pz.p.get("calor", MuroAgrietado3D.CALOR_DEFECTO)))      # F14: roca térmica (fuego la pone al rojo, el agua en caliente la parte)
-			cont.add_child(mu)
-			pz.nodo = mu
+			_crear_muro(pz, cont)
 		"caldera", "barril_almacen":
-			var actor=preload("res://objetos/interaccion_blender_3d.gd").new()
-			actor.name=pz.id
-			actor.preparar(pz.celda,pz.tipo,String(pz.p.get("flag",Rompible3D._limpio(nivel)+"."+pz.tipo+"."+Rompible3D._limpio(pz.id))))
-			actor.rotation.y=deg_to_rad(float(pz.p.get("giro",0)))
-			if pz.tipo=="caldera": actor.niebla=bool(pz.p.get("niebla",false))
-			cont.add_child(actor)
-			pz.nodo=actor
+			_crear_caldera(pz, cont)
 		"bloque":
-			var bq := BloqueEmpujable3D.new()
-			bq.name = pz.id
-			bq.preparar(pz.celda, String(pz.p.get("material", "piedra")), mundo as Node)
-			bq.conductor = bool(pz.p.get("conductor", false))
-			bq.atado = bool(pz.p.get("atado", false))
-			cont.add_child(bq)
-			pz.nodo = bq
+			_crear_bloque(pz, cont)
 		"roca_empujable":
-			var rq := BloqueEmpujable3D.new()
-			rq.name = pz.id
-			rq.preparar(pz.celda, "roca", mundo as Node, String(pz.p.get("tam", "mediana")), String(pz.p.get("variante", "")), int(pz.p.get("forma", -1)))
-			rq.atado = bool(pz.p.get("atado", false))
-			cont.add_child(rq)
-			pz.nodo = rq
+			_crear_roca_empujable(pz, cont)
 		"vagoneta":
-			# 24/11: la vagoneta en raíles (objetos/vagoneta_3d.gd). Sin `rieles` sería un bloque normal: se avisa.
-			if not pz.p.has("rieles"):
-				_avisar_pieza(pz, "la vagoneta necesita su vía: rieles=<casillas>")
-				return
-			var vg := Vagoneta3D.new()
-			vg.name = pz.id
-			vg.preparar_via(pz.celda, pz.p["rieles"] as Array, String(pz.p.get("sentido", "")), mundo as Node)
-			cont.add_child(vg)
-			pz.nodo = vg
+			_crear_vagoneta(pz, cont)
 		"aguja":
-			var ag := Aguja3D.new()
-			ag.name = pz.id
-			ag.preparar(pz.celda, String(pz.p.get("a", "n")), String(pz.p.get("b", "e")), String(pz.p.get("tronco", "")))
-			cont.add_child(ag)
-			pz.nodo = ag
+			_crear_aguja(pz, cont)
 		"brote":
-			var br := BroteRegable3D.new()
-			br.name = pz.id
-			br.nivel = nivel
-			br.preparar(pz.celda, String(pz.p.get("planta", "bayas")), float(pz.p.get("crece", 0.0)), mundo as Node)
-			cont.add_child(br)
-			pz.nodo = br
+			_crear_brote(pz, cont)
 		"cable":
-			var hasta: Array = pz.p.get("hasta", []) as Array
-			if hasta.is_empty():
-				_avisar_pieza(pz, "el cable necesita su otro contacto: hasta=<x,y>")
-				return
-			var cb := CableRayo3D.new()
-			cb.name = pz.id
-			cb.preparar(pz.celda, hasta[0] as Vector2i, bool(pz.p.get("cortado", false)))
-			cont.add_child(cb)
-			pz.nodo = cb
+			_crear_cable(pz, cont)
 		"nexo":
-			var nx := NexoRayo3D.new()
-			nx.name = pz.id
-			nx.preparar(pz.celda)
-			cont.add_child(nx)
-			pz.nodo = nx
+			_crear_nexo(pz, cont)
 		"puerta":
-			var pu := PuertaPuzle.new()
-			pu.name = pz.id
-			pu.preparar(pz.celda, String(pz.p.get("modelo", "")), mundo as Node)
-			pu.atasca = bool(pz.p.get("atasca", false))        # 8/12: con tierra en su casilla no acaba de cerrarse (lámina de tierra 4)
-			if pz.p.has("giro"):
-				pu.rotation.y = deg_to_rad(float(pz.p["giro"]))        # 28/10: girarla a mano (una reja entre dos casillas libres)
-			cont.add_child(pu)
-			var abierto_flag: String = String(pz.p.get("abierto", pz.p.get("flag", "")))        # `flag=` es otro nombre de `abierto=`
-			if pz.p.has("llave"):
-				pu.configurar_llave(String(pz.p["llave"]), bool(pz.p.get("gasta", false)), abierto_flag)
-			elif pz.p.has("gasta"):
-				_avisar_pieza(pz, "«gasta=» solo vale con «llave=<flag>»")
-			elif abierto_flag != "":
-				pu.recordar(abierto_flag)        # 16/12: puerta sin llave que recuerda que se abrió (ver PuertaPuzle.recordar)
-			pz.nodo = pu
+			_crear_puerta(pz, cont)
 		"jarron", "caja":
-			# `celdas=` pone uno en cada casilla (el primero es la pieza; los demás se llaman <id>_2, <id>_3…). `modelo=caja` en un jarrón lo vuelve caja.
-			var tipo_r: String = "caja" if pz.tipo == "jarron" and String(pz.p.get("modelo", "")) == "caja" else pz.tipo
-			var otro: bool = bool(pz.p.get("alto" if pz.tipo == "jarron" else "pequena", false))
-			var cs: Array = pz.p.get("celdas", [pz.celda])
-			for i in range(cs.size()):
-				var ro := Rompible3D.new()
-				ro.name = pz.id if i == 0 else "%s_%d" % [pz.id, i + 1]
-				if String(pz.p.get("modelo", "")).begins_with("anfora_"):
-					ro.modelo_forzado = String(pz.p.get("modelo", ""))       # 8/11: las anforas de la lamina Ancient Artifact (rompibles como el jarron)
-				# 6/12: `contenido=resina|agua|baba|humo` (JarronCargado): un jarrón cargado no suelta botín salvo que el mapa pida `botin=`.
-				var contenido_p: String = String(pz.p.get("contenido", "")) if pz.tipo == "jarron" and tipo_r == "jarron" else ""
-				var botin_p: String = String(pz.p.get("botin", Rompible3D.BOTIN_NADA if contenido_p != "" else Rompible3D.BOTIN_ORO))
-				ro.contenido = contenido_p
-				ro.preparar(cs[i] as Vector2i, tipo_r, botin_p, int(pz.p.get("cantidad", 0.0)), otro, nivel, mundo as Node)
-				cont.add_child(ro)
-				if i == 0:
-					pz.nodo = ro
-				pz.nodos.append(ro)
+			_crear_jarron(pz, cont)
 		"salida":
-			var destino: String = String(pz.p.get("a", ""))
-			if destino == "" and pz.p.has("escena") and pz.p.has("entrada"):
-				destino = "%s:%s" % [Niveles.nivel_de(String(pz.p["escena"])), String(pz.p["entrada"])]      # la otra forma: escena=<Nivel o escena> entrada=<nombre>
-			if destino == "":
-				_avisar_pieza(pz, "la salida necesita «a=<Nivel>:<entrada>» (o «escena=<Nivel>» y «entrada=<nombre>»)")
-				return
-			var sa := SalidaNivel3D.new()
-			sa.name = pz.id
-			sa.rotulo=String(pz.p.get("rotulo",""))
-			sa.preparar(pz.p.get("celdas", [pz.celda]), destino, String(pz.p.get("modo", SalidaNivel3D.MODO_PISAR)), bool(pz.p.get("marca", true)), mundo as Node)
-			cont.add_child(sa)
-			pz.nodo = sa
+			_crear_salida(pz, cont)
 		"entrada":
-			var en := SalidaNivel3D.EntradaNivel3D.new()
-			en.name = pz.id
-			en.preparar(pz.celda, pz.id, String(pz.p.get("mira", "")))
-			cont.add_child(en)
-			pz.nodo = en
+			_crear_entrada(pz, cont)
 		"trampa_dragon":
-			var td := TrampaDragon3D.new()
-			td.name = pz.id
-			var ciclo_d: Array = pz.p.get("ciclo", [TrampaDragon3D.ENCENDIDA_DEFECTO, TrampaDragon3D.APAGADA_DEFECTO])
-			td.preparar(pz.celda, String(pz.p.get("mira", "s")), String(pz.p.get("elemento", "fuego")), clampi(int(pz.p.get("alcance", TrampaDragon3D.ALCANCE_DEFECTO)), TrampaDragon3D.ALCANCE_MIN, TrampaDragon3D.ALCANCE_MAX), mundo as Node)
-			td.preparar_ciclo(float(ciclo_d[0]), float(ciclo_d[1]), float(pz.p.get("desfase", 0.0)))
-			td.apaga_con_agua = bool(pz.p.get("agua", true))
-			td.cerca = float(pz.p.get("cerca", 0.0))
-			cont.add_child(td)
-			pz.nodo = td
+			_crear_trampa_dragon(pz, cont)
 		"trampa_flechas":
-			var tf := TrampaFlechas3D.new()
-			tf.name = pz.id
-			tf.preparar(pz.celda, String(pz.p.get("mira", "s")), String(pz.p.get("elemento", "fuego")), clampi(int(pz.p.get("alcance", TrampaFlechas3D.ALCANCE_DEFECTO)), 1, 8), mundo as Node)
-			tf.preparar_ciclo(float(pz.p.get("cada", TrampaFlechas3D.CADA_DEFECTO)), float(pz.p.get("desfase", 0.0)), float(pz.p.get("vel", TrampaFlechas3D.VEL_DEFECTO)))
-			tf.apaga_con_agua = bool(pz.p.get("agua", true))
-			tf.cerca = float(pz.p.get("cerca", 0.0))
-			if bool(pz.p.get("exenta", false)):
-				tf.como_exenta()                  # tótem: de pie en una casilla de suelo, no metido en un muro
-			cont.add_child(tf)
-			pz.nodo = tf
+			_crear_trampa_flechas(pz, cont)
 		"verraco":
-			var vr := Verraco3D.new()
-			vr.name = pz.id
-			cont.add_child(vr)
-			vr.preparar(pz.celda, String(pz.p.get("mira", "s")), float(pz.p.get("vida", Verraco3D.VIDA)), mundo as Node, String(pz.p.get("barda", "")))
-			pz.nodo = vr
+			_crear_verraco(pz, cont)
 		"coca":
-			var cc := Coca3D.new()
-			cc.name = pz.id
-			cont.add_child(cc)
-			var pozas_c: Array = pz.p.get("pozas", [pz.celda])
-			var bajio_c: Array = pz.p.get("bajio", [pz.celda])
-			cc.preparar(pozas_c, (bajio_c[0] if not bajio_c.is_empty() else pz.celda) as Vector2i, float(pz.p.get("vida", Coca3D.VIDA)), mundo as Node,
-				pz.p.get("huecos", []) as Array, pz.p.get("inunda", []) as Array, pz.p.get("huecos3", []) as Array)
-			if String(pz.p.get("modo", "")) == "sin_agua":
-				cc.activar_sin_agua(pz.p.get("cano", []) as Array)      # 30/11: la variante «déjala sin agua» (CocaSinAgua)
-			pz.nodo = cc
+			_crear_coca(pz, cont)
 		"dragon_jefe":
-			var dj := DragonJefe3D.new()
-			dj.name = pz.id
-			dj.preparar_jefe(pz.celda, String(pz.p.get("mira", "s")), clampi(int(pz.p.get("alcance", DragonJefe3D.ALCANCE_DEFECTO)), 3, 8), float(pz.p.get("cerca", DragonJefe3D.CERCA_DEFECTO)),
-				float(pz.p.get("vida", DragonJefe3D.VIDA)), String(pz.p.get("nombre", "")), String(pz.p.get("epiteto", "")), mundo as Node)
-			cont.add_child(dj)
-			pz.nodo = dj
+			_crear_dragon_jefe(pz, cont)
 		"emisor":
-			var em := EmisorRayo3D.new()
-			em.name = pz.id
-			cont.add_child(em)
-			em.preparar(mundo, pz.celda)
-			pz.nodo = em
+			_crear_emisor(pz, cont)
 		"cuenca":
-			_abrir_celdas(celdas)
-			if pz.p.has("fondo"):
-				# 26/11: el fondo de la simulación sube `fondo` u (Terreno3D.fondos_elevados): abierta a una cuenca de fondo normal, se vacía entera en ella.
-				for c in celdas:
-					Terreno3D.fondos_elevados[c] = maxf(float(pz.p["fondo"]), 0.0)
-					Terreno3D.agua_sim.refrescar_casilla(c as Vector2i)
-			var nivel_llenado: float = float(pz.p.get("nivel", -1.0))
-			if nivel_llenado >= 0.0:
-				for c in celdas:
-					Terreno3D.agua_sim.llenar_casilla(c as Vector2i, _fondo(c as Vector2i) + nivel_llenado)
-			if pz.p.has("fijo"):
-				var f: Variant = pz.p["fijo"]
-				var prof: float = nivel_llenado if f is bool else float(f)
-				if prof < 0.0:
-					_avisar_pieza(pz, "«fijo=si» necesita «nivel=<u>»")
-				else:
-					for c in celdas:
-						Terreno3D.agua_sim.fijar_nivel(c as Vector2i, _fondo(c as Vector2i) + prof)
-			if bool(pz.p.get("bordes", false)):
-				_poner_bordes(celdas)
-			if bool(pz.p.get("estable", false)) and not celdas.is_empty():
-				# 2/12: vaso estable (AguaSim3D.vaso_estable). Va al final: la región se calcula con las paredes y el fondo ya puestos (y se recalcula sola si cambian).
-				Terreno3D.agua_sim.vaso_estable(celdas[0] as Vector2i, true, float(pz.p.get("tau", AguaSim3D.VASO_TAU)))
+			_crear_cuenca(pz, celdas)
 		"manantial":
-			if bool(pz.p.get("sin_piedra", false)):
-				_ocultar_piedra_canal(celdas, cont)
-			if pz.p.has("bloque"):
-				if float(pz.p.get("terraza", 0.0)) > 0.0:
-					_levantar_terraza(pz.p["bloque"] as Array, float(pz.p["terraza"]), cont, bool(pz.p.get("pilares", false)), float(pz.p.get("espuma", 0.0)))
-				if bool(pz.p.get("pilares", false)):
-					_forma_cortinas(pz.p["bloque"] as Array)
-				else:
-					_forma_ancha(pz.p["bloque"] as Array)
-			if bool(pz.p.get("inicia", true)):
-				_abrir_cauce(pz, [])
+			_crear_manantial(pz, cont, celdas)
 		"tinaja":
-			var t: Reactivo3D = _reactivo("surtidor", pz.celda)
-			if t == null:
-				_avisar_pieza(pz, "no hay tinaja de la maqueta en %s (letra «u»)" % pz.celda)
-				return
-			t.sin_arroyo()           # la maqueta no le da su arroyo propio: el cauce lo abre una regla (`abrir_cauce`)
-			t.fijar_lado()
-			if bool(pz.p.get("vuelca", false)):
-				t.vuelca = true
-				for cv in (pz.p.get("canal", []) as Array):
-					var lv: Vector2i = _lado_hacia(pz.celda, cv as Vector2i)
-					if lv != Vector2i.ZERO and not t.lados_vertido.has(lv):
-						t.lados_vertido.append(lv)
-			pz.nodo = t
+			_crear_tinaja(pz)
 		"totem":
-			var to: Reactivo3D = _reactivo("totem", pz.celda)
-			if to == null:
-				_avisar_pieza(pz, "no hay tótem de la maqueta en %s (letra «i»)" % pz.celda)
-				return
-			pz.nodo = to
+			_crear_totem(pz)
 		"brasero":
-			var br: Reactivo3D = _reactivo("brasero", pz.celda)
-			if br == null:
-				_avisar_pieza(pz, "no hay brasero de la maqueta en %s (letra «T»)" % pz.celda)
-				return
-			br.mult_luz = maxf(float(pz.p.get("luz", 1.0)), 0.1)
-			br.enciende_por_hierba = bool(pz.p.get("por_hierba", false))
-			br.solo_mecha = br.enciende_por_hierba and bool(pz.p.get("solo_mecha", false))      # 17/12: solo lo enciende la mecha, no una flecha de lleno
-			if pz.p.has("sombra"):
-				# 8/12 (lámina de fuego del bosque, 11 «el secreto de las sombras»): tres rocas empujables hacen de figuras (`figuras`); encendido, sus sombras
-				# caen en el muro y, cuando encajan en los huecos tallados del `molde`, sale la flecha de sombra y se pone `flag` (objetos/sombra_pista_3d.gd).
-				var sp := SombraPista3D.new()
-				sp.name = pz.id + "_sombra"
-				sp.preparar(pz.celda, String(pz.p["sombra"]), br, pz.p.get("figuras", []) as Array, pz.p.get("molde", []) as Array, String(pz.p.get("flag", "")))
-				cont.add_child(sp)
-			if pz.p.has("ruta"):
-				br.configurar_vaiven([pz.celda] + (pz.p["ruta"] as Array), float(pz.p.get("vel", Reactivo3D.VAIVEN_VEL_DEFECTO)))     # 28/11: el farol que no para (va y viene por la ruta)
-			if br.enciende_por_hierba:
-				br.add_to_group(Reactivo3D.GRUPO_ARDE)
-			if String(pz.p.get("modelo", "")) == "cueva":
-				# 24/10 (tercera tanda): el brasero de la Cueva (`brasero_cueva`, 0,9 de alto) en vez del del Bosque (1,4). Solo cambia el modelo: sigue siendo el mismo Reactivo3D, con su luz, su
-				# pulso de fuego y su caja de acierto; la llama y la luz bajan a la altura del cuenco nuevo.
-				var raiz_b: Node3D = (mundo as Object).call("_pieza", "brasero_cueva") as Node3D if mundo is Object and (mundo as Object).has_method("_pieza") else null
-				if raiz_b != null and raiz_b.get_child_count() > 0:
-					var modelo_b: Node3D = raiz_b.get_child(0) as Node3D
-					raiz_b.remove_child(modelo_b)
-					raiz_b.free()
-					br.cambiar_visual(modelo_b, [0.80, 0.55, 0.12, 0.95])
-			elif String(pz.p.get("modelo", "")) in ["pie", "pared"]:
-				# 3/12: brasero de pie o antorcha de PARED del pack Fantasy Environment (objetos/brasero_pack.gd). La de pared deja la casilla libre.
-				BraseroPack.vestir(br, String(pz.p["modelo"]), mundo as Object, pz.celda)
-			elif String(pz.p.get("modelo", "")) == "juego" and br.has_meta("modelo_pack"):
-				_avisar_pieza(pz, "modelo=juego todavía no deshace el brasero del pack en un nivel de ruinas")
-			if bool(pz.p.get("encendido", false)):
-				br.call_deferred("encender_llama")          # 26/11: nace ardiendo (la luz de una sala de puzle que no es de fuego: la balanza)
-			pz.nodo = br
+			_crear_brasero(pz, cont)
 		"seto":
-			var se: Reactivo3D = _reactivo("seto", pz.celda)
-			if se == null:
-				_avisar_pieza(pz, "no hay seto de la maqueta en %s (letra «z»)" % pz.celda)
-				return
-			se.mojable = bool(pz.p.get("mojable", false))
-			if pz.p.has("rebrota"):
-				# 7/12: las raíces que rebrotan. Todas las del mismo grupo comparten el MISMO Array (guardado en el contenedor de este nivel), no pasan la llama
-				# y solo se consumen si prenden juntas (Reactivo3D._familia_prendio_junta).
-				var clave_fam: String = "rebrote_" + String(pz.p["rebrota"])
-				if not cont.has_meta(clave_fam):
-					cont.set_meta(clave_fam, [])
-				var familia: Array = cont.get_meta(clave_fam)
-				familia.append(se)
-				se.rebrote_familia = familia
-				se.rebrote_ventana = maxf(float(pz.p.get("ventana", Reactivo3D.REBROTE_VENTANA)), 0.1)      # 10/12: `ventana=<s>` (defecto 1 s: los setos de siempre no cambian)
-				se._fijar_papel(Reactivo3D.P_PROPAGA_LLAMA, false)
-			se.consumido.connect(func(_c: Vector2i) -> void: pz.set_meta("consumido", true))
-			pz.nodo = se
+			_crear_seto(pz, cont)
 		"contador":
-			if not pz.p.has("de"):
-				_avisar_pieza(pz, "el contador necesita «de=<casillas>» (lo que cuenta)")
-				return
-			var lista: Array = []
-			for c in (pz.p["de"] as Array):
-				var o: Node = _encendible_en(c as Vector2i)
-				if o == null:
-					_avisar_pieza(pz, "no hay nada que arda en %s (brasero, fogata, seto…)" % (c as Vector2i))
-				else:
-					lista.append(o)
-			if lista.is_empty():
-				return
-			var ct := ContadorReactivos3D.new()
-			ct.name = pz.id
-			ct.modelo = String(pz.p.get("modelo", ""))         # 24/11: `modelo=totem` = el tótem del pack que enciende un símbolo por brasero
-			ct.preparar(lista, int(pz.p.get("minimo", 0)), pz.celda)
-			cont.add_child(ct)
-			pz.nodo = ct
-			if bool(pz.p.get("solido", false)):
-				_cuerpo_jugadora(ct)
-			# Respuesta positiva: subir sin completar = «vas bien»; completar = puzle resuelto. `previos` guarda la cuenta anterior (la señal solo trae la nueva).
-			var previos: Array = [ct.encendidos]
-			ct.cambio.connect(func(enc: int, _total: int) -> void:
-				if enc > int(previos[0]) and enc < ct.minimo:
-					Puzle3D._logro("paso_puzle", ct)
-				previos[0] = enc)
-			ct.todos.connect(func(si: bool) -> void:
-				if si:
-					Puzle3D._logro("puzle_resuelto", ct))
+			_crear_contador(pz, cont)
 		"cuerda":
-			var cu := Cuerda3D.new()
-			cu.name = pz.id
-			cu.preparar(pz.celda, null)
-			cont.add_child(cu)
-			pz.nodo = cu
+			_crear_cuerda(pz, cont)
 		"vigia":
-			if not pz.p.has("de"):
-				_avisar_pieza(pz, "el vigía necesita «de=<casillas>» (la casilla de partida de los enemigos que vigila)")
-				return
-			var vg := VigiaPuzle.new()
-			vg.name = pz.id
-			vg.preparar(pz.p["de"], String(pz.p.get("flag", "")))
-			vg.puesto = bool(pz.p.get("puesto", false))
-			vg.carga = bool(pz.p.get("carga", false))
-			vg.sale = bool(pz.p.get("sale", true))         # 11/12 (MS-341): de serie salen a la vista; `sale=no` en emboscadas
-			vg.debil = String(pz.p.get("debil", ""))
-			vg.resiste = String(pz.p.get("resiste", ""))
-			vg.aviso.connect(_avisar)
-			cont.add_child(vg)
-			if vg.completo:
-				vg.retirar_enemigos()              # sala ya limpia: no se repuebla al volver (de otro nivel o de una partida guardada)
-			pz.nodo = vg
+			_crear_vigia(pz, cont)
 		"cerrojo":
-			if not pz.p.has("celdas"):
-				_avisar_pieza(pz, "el cerrojo necesita «celdas=<casillas>» (las puertas de la sala)")
-				return
-			var cj := CerrojoPuzle.new()
-			cj.name = pz.id
-			cont.add_child(cj)
-			cj.preparar(pz.p["celdas"], pz.p.get("sala", []), String(pz.p.get("hasta", "")), mundo)
-			pz.nodo = cj
+			_crear_cerrojo(pz, cont)
 		"atril":
-			# 5/12: atril de préstamo. Sin `pagina` ni `permite` no hace nada: se avisa.
-			if not pz.p.has("pagina") and not pz.p.has("permite"):
-				_avisar_pieza(pz, "el atril necesita «pagina=<sello>+<glifo>…» (presta una página) o «permite=<sello>,…» (restringe los sellos)")
-				return
-			var at := AtrilPrestamo3D.new()
-			at.name = pz.id
-			at.preparar(pz.celda, String(pz.p.get("pagina", "")), pz.p.get("permite", []), bool(pz.p.get("auto", false)), pz.p.get("sala", []), String(pz.p.get("hasta", "")), mundo)
-			cont.add_child(at)
-			pz.nodo = at
+			_crear_atril(pz, cont)
 		"cofre":
-			var cf := CofrePuzle.new()
-			cf.name = pz.id
-			cont.add_child(cf)
-			cf.calidad = String(pz.p.get("modelo", ""))      # `modelo=epico|legendario` es también su calidad (columna de luz y motas de su color)
-			cf.preparar(pz.celda, pz.exprs.get("aparece_si", []), String(pz.p.get("abierto", "")), self, mundo,
-				String(ESCENAS_COFRE_CUEVA.get(String(pz.p.get("modelo", "")), ESCENA_COFRE)), pz.exprs.get("abre_si", []), String(pz.p.get("glifo", "")))
-			cf.da = pz.p.get("da", [])
-			if pz.p.has("cera") and (float(pz.p.cera) <= 0.0 or cf.flag_abierto == ""):
-				_avisar_pieza(pz, "La cera pide una dosis positiva y abierto=<flag>")
-			else:
-				cf.configurar_sello(pz.p)
-			cf.sello = String(pz.p.get("sello", ""))
-			cf.gasta = bool(pz.p.get("gasta", false))
-			cf.reto = String(pz.p.get("reto", ""))
-			if pz.p.has("reto_en") and (pz.p["reto_en"] as Array).size() > 0:
-				cf.reto_en = (pz.p["reto_en"] as Array)[0]
-				if (pz.p["reto_en"] as Array).size() > 1:
-					_avisar_pieza(pz, "reto_en=: solo vale UNA casilla (se usa la primera)")
-			if cf.gasta and not pz.p.has("abre_si"):
-				_avisar_pieza(pz, "«gasta=si» solo vale con «abre_si=tener.<objeto>» (no hay nada que gastar)")
-			pz.nodo = cf
+			_crear_cofre(pz, cont)
 		"cristal":
-			var cr := CristalPulso3D.new()
-			cr.name = pz.id
-			cr.nivel = nivel
-			cr.preparar(pz.celda, float(pz.p.get("cada", CristalPulso3D.CADA_DEFECTO)), int(pz.p.get("alcance", Pulso3D.ALCANCE_DEFECTO)), mundo as Node)
-			cont.add_child(cr)
-			pz.nodo = cr
+			_crear_cristal(pz, cont)
 		"guardian":
-			if not pz.p.has("en"):
-				_avisar_pieza(pz, "el guardián necesita «en=<casillas>» (sus marcas: dónde levanta la barrera)")
-				return
-			var gu := GuardianBarrera3D.new()
-			gu.name = pz.id
-			gu.preparar(pz.celda, pz.p["en"], float(pz.p.get("cada", 0.0)), String(pz.p.get("elemento", "fuego")), float(pz.p.get("cerca", 0.0)), bool(pz.p.get("roto", false)), mundo as Node)
-			cont.add_child(gu)
-			pz.nodo = gu
+			_crear_guardian(pz, cont)
 		"limo":
-			# E1 (28/10): el limo se cuelga del MUNDO (como los Combate3D de los goblins), no del decorado: su cuerpo es hermano suyo y se mueve por el nivel.
-			var cel_l: Vector2i = pz.celda
-			var li: Limo3D = Limo3D.crear(mundo as Node3D, Terreno3D.centro_de(cel_l, Terreno3D.y_pies(cel_l)), String(pz.p.get("elemento", "")), bool(pz.p.get("grande", false)))
-			li.name = pz.id
-			pz.nodo = li
-			if String(pz.p.get("coraza", "")) != "":
-				CorazaElemento3D.equipar(li, String(pz.p.get("coraza", "")))      # B1 (22/11): limo de fuego con costra de brasa (`coraza=brasa`)
+			_crear_limo(pz)
 		"goblin_coraza":
-			# B1 de PLAN_COMBATE (22/11): un guerrero (el modelo del goblin con escudo, sin escudo) con una coraza de elemento sobre todo el cuerpo.
-			var cel_k: Vector2i = pz.celda
-			var lz_k: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
-			var jug_k: Jugador3D = lz_k.jugador as Jugador3D if lz_k != null else null
-			var gk: Combate3D = null
-			if (mundo as Node3D).has_method("_personaje"):
-				var mod_k: Pj3D = (mundo as Node3D).call("_personaje", ["goblin_warrior_chibi"], Terreno3D.centro_de(cel_k, Terreno3D.y_pies(cel_k)))
-				if mod_k != null:
-					var lista_k: Variant = (mundo as Node3D).get("_goblins")
-					if lista_k is Array:
-						(lista_k as Array).append(mod_k)
-					gk = Combate3D.equipar(mod_k, mundo as Node3D, jug_k, lz_k)
-			if gk == null:
-				_avisar_pieza(pz, "el goblin con coraza no tiene modelo (goblin_warrior_chibi.glb)")
-				return
-			CorazaElemento3D.equipar(gk, String(pz.p.get("coraza", "barro")))
-			gk.quieto = bool(pz.p.get("quieto", false))
-			gk.name = pz.id
-			pz.nodo = gk
+			_crear_goblin_coraza(pz)
 		"goblin":
-			# 8/12 (lámina de agua 18 «la trampa de vapor»): un goblin guerrero PLANO como pieza (los de letra `W` no se pueden marcar), con `ardiendo=si`: nace ardiendo y no se consume (`Combate3D.arde_siempre`)
-			# hasta que algo lo apague. Misma construcción que el goblin con coraza, sin coraza.
-			var cel_g2: Vector2i = pz.celda
-			var lz_g2: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
-			var jug_g2: Jugador3D = lz_g2.jugador as Jugador3D if lz_g2 != null else null
-			var gg: Combate3D = null
-			if (mundo as Node3D).has_method("_personaje"):
-				var mod_g2: Pj3D = (mundo as Node3D).call("_personaje", ["goblin_warrior_chibi"], Terreno3D.centro_de(cel_g2, Terreno3D.y_pies(cel_g2)))
-				if mod_g2 != null:
-					var lista_g2: Variant = (mundo as Node3D).get("_goblins")
-					if lista_g2 is Array:
-						(lista_g2 as Array).append(mod_g2)
-					gg = Combate3D.equipar(mod_g2, mundo as Node3D, jug_g2, lz_g2)
-			if gg == null:
-				_avisar_pieza(pz, "el goblin no tiene modelo (goblin_warrior_chibi.glb)")
-				return
-			gg.quieto = bool(pz.p.get("quieto", false))
-			if bool(pz.p.get("ardiendo", false)):
-				gg.arde_siempre = true
-				gg.quemando = Combate3D.ARDE_SIEMPRE_MIN_S
-			gg.name = pz.id
-			pz.nodo = gg
+			_crear_goblin(pz)
 		"goblin_escudo":
-			# 21/11: guerrero + Escudo3D, colgado del MUNDO como el gólem (Puzle3D crea sus piezas después de que el Jugador3D equipe los goblins de letra).
-			var cel_e: Vector2i = pz.celda
-			# 22/11 (A1 de PLAN_COMBATE): sin jugador ni lanzador el goblin no veía a nadie (`Combate3D._ve` con jugador null) y nunca atacaba. Se buscan como el gólem (`Golem3D._buscar_jugador`).
-			var lz_e: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
-			var jug_e: Jugador3D = lz_e.jugador as Jugador3D if lz_e != null else null
-			var ge: Combate3D = Escudo3D.invocar_goblin_escudo(mundo as Node3D, Terreno3D.centro_de(cel_e, Terreno3D.y_pies(cel_e)), jug_e, lz_e)
-			if ge == null:
-				_avisar_pieza(pz, "el goblin con escudo no tiene modelo (goblin_warrior_chibi.glb)")
-				return
-			ge.quieto = bool(pz.p.get("quieto", false))
-			ge.name = pz.id
-			pz.nodo = ge
+			_crear_goblin_escudo(pz)
 		"golem":
-			# E3 (28/10): como el limo, el gólem se cuelga del MUNDO (su modelo Pj3D es hermano suyo). Si falta el modelo, avisa y no sale.
-			var cel_g: Vector2i = pz.celda
-			var go: Golem3D = Golem3D.invocar_golem(mundo as Node3D, Terreno3D.centro_de(cel_g, Terreno3D.y_pies(cel_g)))
-			if go == null:
-				_avisar_pieza(pz, "el gólem no tiene modelo (golem_piedra_rig.glb)")
-				return
-			go.quieto = bool(pz.p.get("quieto", false))
-			go.name = pz.id
-			pz.nodo = go
+			_crear_golem(pz)
 		"gatopedro":
-			# 24/11 (Pablo: gatopedros en la cueva): el de Terra Fina, colgado del MUNDO como el gólem. Necesita jugadora y lanzador para verla y huir;
-			# se buscan como el goblin con escudo. Sin el modelo `lince` avisa y no sale.
-			var cel_gp: Vector2i = pz.celda
-			var lz_gp: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
-			var jug_gp: Jugador3D = lz_gp.jugador as Jugador3D if lz_gp != null else null
-			var gp: Gatopedro3D = Gatopedro3D.invocar(mundo as Node3D, jug_gp, lz_gp, Terreno3D.centro_de(cel_gp, Terreno3D.y_pies(cel_gp))) if mundo is Node3D and mundo.has_method("_personaje") else null
-			if gp == null:
-				_avisar_pieza(pz, "el gatopedro no se ha podido crear (falta el modelo «lince» o el mundo no monta personajes)")
-				return
-			gp.name = pz.id
-			pz.nodo = gp
+			_crear_gatopedro(pz)
 		"chaman":
-			# E2 (28/10): el chamán goblin, colgado del MUNDO como el gólem. Escuda a los goblins que tenga cerca y tira bolas de veneno desde lejos.
-			var cel_c: Vector2i = pz.celda
-			var ch: Chaman3D = Chaman3D.invocar_chaman(mundo as Node3D, Terreno3D.centro_de(cel_c, Terreno3D.y_pies(cel_c)))
-			if ch == null:
-				_avisar_pieza(pz, "el chamán no tiene modelo (goblin_chaman_rig.glb)")
-				return
-			ch.quieto = bool(pz.p.get("quieto", false))
-			ch.name = pz.id
-			pz.nodo = ch
+			_crear_chaman(pz)
 		"asesino":
-			# 1/12 (Pablo: el goblin asesino en el generador): `Combate3D.invocar_asesino`, colgado del MUNDO como el goblin con escudo (necesita jugadora y lanzador para verla y atacar).
-			# Es un Combate3D: el vigía lo cuenta. Sin su modelo sale un goblin guerrero (lo decide invocar_asesino).
-			var cel_as: Vector2i = pz.celda
-			var lz_as: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
-			var jug_as: Jugador3D = lz_as.jugador as Jugador3D if lz_as != null else null
-			var asn: Combate3D = Combate3D.invocar_asesino(mundo as Node3D, jug_as, lz_as, Terreno3D.centro_de(cel_as, Terreno3D.y_pies(cel_as))) if mundo is Node3D and mundo.has_method("_personaje") else null
-			if asn == null:
-				_avisar_pieza(pz, "el goblin asesino no se ha podido crear (faltan sus modelos «goblin_asesino» y «goblin_warrior_chibi» o el mundo no monta personajes)")
-				return
-			asn.quieto = bool(pz.p.get("quieto", false))
-			asn.name = pz.id
-			pz.nodo = asn
+			_crear_asesino(pz)
 		"loberno":
-			# 5/12 (Pablo: un enemigo agresivo que cierre distancia): `Combate3D.invocar_loberno`, colgado del MUNDO como el asesino. Salta (se agazapa 0,55 s con aviso rojo, vuela 0,35 s, 16 de daño, vendido 1,2 s).
-			# Es un Combate3D: el vigía lo cuenta y el reintento (G1) lo repone. Sin su modelo (emberheart.glb) avisa y no sale.
-			var cel_lb: Vector2i = pz.celda
-			var lz_lb: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
-			var jug_lb: Jugador3D = lz_lb.jugador as Jugador3D if lz_lb != null else null
-			var lb: Combate3D = Combate3D.invocar_loberno(mundo as Node3D, jug_lb, lz_lb, Terreno3D.centro_de(cel_lb, Terreno3D.y_pies(cel_lb))) if mundo is Node3D and mundo.has_method("_personaje") else null
-			if lb == null:
-				_avisar_pieza(pz, "el loberno no se ha podido crear (falta el modelo «loberno» o el mundo no monta personajes)")
-				return
-			lb.quieto = bool(pz.p.get("quieto", false))
-			lb.name = pz.id
-			pz.nodo = lb
+			_crear_loberno(pz)
 		"elemental_jefe":
-			# 1/12 (Pablo, jefe al salir de Cueva_Terrafina): `Combate3D.invocar_elemental_jefe`, colgado del MUNDO como el asesino. Rótulo con `epiteto` y `nombre` (los «_» son espacios;
-			# de serie «Guardián de la frontera» / «Gigantón»), tres fases y charcas del mapa. Es un Combate3D: el vigía lo cuenta.
-			var cel_ej: Vector2i = pz.celda
-			var lz_ej: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
-			var jug_ej: Jugador3D = lz_ej.jugador as Jugador3D if lz_ej != null else null
-			var ej: Combate3D = Combate3D.invocar_elemental_jefe(mundo as Node3D, jug_ej, lz_ej, Terreno3D.centro_de(cel_ej, Terreno3D.y_pies(cel_ej)), String(pz.p.get("epiteto", "")), String(pz.p.get("nombre", ""))) if mundo is Node3D and mundo.has_method("_personaje") else null
-			if ej == null:
-				_avisar_pieza(pz, "el elemental jefe no se ha podido crear (falta el modelo «elemental_bosque» o el mundo no monta personajes)")
-				return
-			ej.quieto = bool(pz.p.get("quieto", false))
-			ej.name = pz.id
-			pz.nodo = ej
-			if bool(pz.p.get("secuencia", false)) and ej._jefe_elem != null:
-				# 1/12 (Pablo): presentación de jefe. Va DESPUÉS de `quieto` (la secuencia lo deja quieto y lo suelta al abrir). La flag «presentación vista» es por nivel y pieza.
-				var op_seq: Dictionary = {"cierra": pz.p.get("cierra", []), "aparicion": String(pz.p.get("aparicion", "suelo")), "clave": SecuenciaJefe.nombre_flag("%s_%s" % [nivel, pz.id])}
-				if pz.p.has("fila"):
-					op_seq["fila"] = int(pz.p["fila"])
-				if pz.p.has("radio"):
-					op_seq["radio"] = float(pz.p["radio"])
-				ej._jefe_elem.configurar_secuencia(op_seq)
+			_crear_elemental_jefe(pz)
 		"mamoa":
-			# E4: el brocal del que vuelve el mouro. Sin su modelo avisa pero funciona igual (la lógica de tapada/abierta no depende del dibujo). Cuelga del decorado, como las demás piezas fijas.
-			if not ResourceLoader.exists(Mamoa3D.BROCAL):
-				_avisar_pieza(pz, "la mámoa no tiene modelo (brocal_pozo.glb)")
-			var mm: Mamoa3D = Mamoa3D.crear(mundo as Node3D, pz.celda, bool(pz.p.get("agrietada", false)), bool(pz.p.get("tapada", false)), cont)
-			mm.name = pz.id
-			pz.nodo = mm
+			_crear_mamoa(pz, cont)
 		"mouro":
-			# E4: como el chamán, colgado del MUNDO. La mámoa se le asigna en `_enlazar` (ya están todas las piezas: puede estar declarada después).
-			var cel_m: Vector2i = pz.celda
-			var mo: MouroEspectro3D = MouroEspectro3D.crear(mundo as Node3D, Terreno3D.centro_de(cel_m, Terreno3D.y_pies(cel_m)))
-			if mo == null:
-				_avisar_pieza(pz, "el mouro no tiene modelo (fantasma_elfo_rig.glb)")
-				return
-			mo.quieto = bool(pz.p.get("quieto", false))
-			mo.name = pz.id
-			pz.nodo = mo
+			_crear_mouro(pz)
 		"compana":
-			# E5: la procesión (un nodo del MUNDO) con sus ánimas. Sale de la casilla de la pieza; el camino (si lo hay) se valida casilla a casilla y la pieza se antepone si no es su primera casilla.
-			var camino_c: Array = []
-			camino_c.append(pz.celda)
-			for cc in (pz.p.get("camino", []) as Array):
-				if cc != pz.celda:
-					if not _casilla_valida(pz, cc as Vector2i):
-						return
-					camino_c.append(cc)
-			var sc: SantaCompana3D = SantaCompana3D.crear(mundo as Node3D, camino_c if camino_c.size() > 1 else [], int(pz.p.get("animas", SantaCompana3D.N_ANIMAS_DEFECTO)), pz.celda)
-			if sc == null:
-				_avisar_pieza(pz, "la Santa Compaña no tiene modelo (santa_compana_rig.glb)")
-				return
-			sc.name = pz.id
-			pz.nodo = sc
+			_crear_compana(pz)
 		"puente":
-			# 28/10 (Gruta Batida): las losas rúnicas de PuenteReactivo3D sobre el agua de `celdas`, plegadas hasta `tender` (una regla o la cuerda que lo sostiene).
-			# Cada losa que sube vuelve su casilla un puente «b» que se pisa.
-			var celdas_p: Array = pz.p.get("celdas", [pz.celda])
-			var centros_p: Array = []
-			for c in celdas_p:
-				centros_p.append(Terreno3D.centro_de(c as Vector2i, Terreno3D.alto_agua))
-			var fx_p: Variant = (mundo as Object).get("_fx") if mundo is Object else null
-			var al_lista: Callable = func(c: Vector2i) -> void:
-				Terreno3D.poner_letra(c, "b")
-				Terreno3D.liberar_celda(c)
-			if bool(pz.p.get("arde", false)):
-				# 8/12 (lámina de agua 5 «el puente en llamas»): un puente de madera que YA arde y quema al que lo cruza hasta que un golpe de agua lo apaga (objetos/puente_arde_3d.gd).
-				# Se pisa desde el principio (las casillas son puente «b» ya), así que aquí se conecta `losa_lista` y se llama a `arrancar`.
-				var pa := PuenteArde3D.new()
-				pa.name = pz.id
-				pa.reaviva = float(pz.p.get("reaviva", 0.0))
-				cont.add_child(pa)
-				pa.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua, fx_p as Vfx3D)
-				pa.losa_lista.connect(al_lista)
-				pa.arrancar()
-				pz.nodo = pa
-			elif String(pz.p.get("estilo", "losas")) == "levadizo":
-				if not _vano_recto(celdas_p):
-					_avisar_pieza(pz, "el puente levadizo necesita dos o más celdas consecutivas en línea recta, desde la bisagra")
-					return
-				var pl := preload("res://objetos/puente_levadizo_3d.gd").new()
-				pl.name = pz.id
-				pl.preparar(celdas_p)
-				pl.losa_lista.connect(al_lista)
-				cont.add_child(pl)
-				pz.nodo = pl
-			elif String(pz.p.get("estilo", "losas")) == "barro":
-				# 8/12 (lámina de fuego del bosque, 12 «el paso de barro»): tierra lo moldea, fuego lo cuece y entonces se pisa (objetos/puente_barro_3d.gd).
-				var pb := PuenteBarro3D.new()
-				pb.name = pz.id
-				cont.add_child(pb)
-				pb.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua)
-				pb.losa_lista.connect(al_lista)
-				pz.nodo = pb
-			elif String(pz.p.get("estilo", "losas")) in ["raices", "zarcillos"]:
-				# 23/11: el puente de raíces / de zarcillos (misma interfaz que las losas). Crece desde la primera casilla de `celdas`.
-				var pq := PuenteRaices3D.new()
-				pq.name = pz.id
-				pq.zarcillos = String(pz.p.get("estilo", "")) == "zarcillos"
-				cont.add_child(pq)
-				pq.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua, fx_p as Vfx3D, Vfx3D.COLOR.get("naturaleza", Color(0.45, 0.8, 0.3)), String(pz.p.get("dir", "")))
-				pq.losa_lista.connect(al_lista)
-				if pq.zarcillos:
-					# El ANCLAJE va en la casilla que sigue al último tramo (en su sentido). Solo decorado, y solo si es suelo andable: con pared (o agua, o fuera del mapa) no se pone y se avisa.
-					var dd: Vector3 = pq.direccion_final()
-					var c_fin: Vector2i = (celdas_p.back() as Vector2i) + Vector2i(int(roundf(dd.x)), int(roundf(dd.z)))
-					var letra_fin: String = Terreno3D.letra_de(c_fin)
-					if letra_fin in ["#", "~", ""] or Terreno3D.bloqueada(c_fin):
-						_avisar_pieza(pz, "zarcillos: la casilla de llegada %s no es suelo libre («%s»): el puente queda sin anclaje" % [str(c_fin), letra_fin])
-					else:
-						pq.montar_anclaje(Terreno3D.centro_de(c_fin, Terreno3D.y_pies(c_fin)))
-				pz.nodo = pq
-			else:
-				var pr := PuenteReactivo3D.new()
-				pr.name = pz.id
-				cont.add_child(pr)
-				pr.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua, fx_p as Vfx3D, Vfx3D.COLOR.get("fuego", Color(1.0, 0.6, 0.2)))
-				pr.losa_lista.connect(al_lista)
-				pz.nodo = pr
+			_crear_puente(pz, cont)
 		"veta":
-			var ve := VetaPulso3D.new()
-			ve.name = pz.id
-			# 27/10: un hueco que también está en `celdas` es veta normal y conduce sin bloque: el puzle del enlace queda resuelto solo.
-			for c in pz.p.get("enlaces", []):
-				if (pz.p.get("celdas", [pz.celda]) as Array).has(c):
-					_avisar_pieza(pz, "la casilla %s está en «celdas» y en «enlaces»: conduciría sin bloque de tierra" % str(c))
-			ve.preparar(pz.p.get("celdas", [pz.celda]), pz.p.get("enlaces", []), float(pz.p.get("aturde", 0.0)), bool(pz.p.get("mineral", false)), nivel)
-			cont.add_child(ve)
-			pz.nodo = ve
+			_crear_veta(pz, cont)
 		"columna":
-			var co: MuroAgrietado3D = ColumnaJefe3D.new() if bool(pz.p.get("jefe", false)) else MuroAgrietado3D.new()      # 2/12 (Pablo, MS-206): `jefe=si` = la columna del puzle del jefe elemental (la tumba su puñetazo)
-			co.name = pz.id
-			co.como_columna(String(pz.p.get("cae", "s")))
-			if bool(pz.p.get("sima", false)):
-				co.como_puente_sima(String(pz.p.get("flag", "")))     # 19/12 (tierra_identidad, lámina 4): cae de puente sobre una zanja de sima; la tumban la tierra y el pulso
-			elif pz.p.has("puente"):
-				var lava_p: Lava3D = nodo(String(pz.p["puente"])) as Lava3D
-				if lava_p == null:
-					_avisar_pieza(pz, "la columna-puente necesita «puente=<id de una lava>» definida ANTES en el archivo (no hay lava «%s»)" % String(pz.p["puente"]))
-					return
-				co.como_puente(lava_p, float(pz.p.get("largo", 2.0)), String(pz.p.get("flag", "")))
-			elif pz.p.has("flag"):
-				co.flag = String(pz.p["flag"])
-			co.preparar(pz.celda, int(pz.p.get("golpes", 2)), mundo as Node)
-			cont.add_child(co)
-			pz.nodo = co
+			_crear_columna(pz, cont)
 		"estalagmita":
-			var eg := EstalagmitaPulso3D.new()
-			eg.name = pz.id
-			eg.preparar(pz.celda, String(pz.p.get("cae", "")), String(pz.p.get("flag", "")), mundo as Node)
-			cont.add_child(eg)
-			pz.nodo = eg
+			_crear_estalagmita(pz, cont)
 		"geoda":
-			var ge := GeodaPulso3D.new()
-			ge.name = pz.id
-			ge.preparar(pz.celda, String(pz.p.get("flag", "")), float(pz.p.get("escala", 1.0)), mundo as Node, float(pz.p.get("cerca", 0.0)))
-			cont.add_child(ge)
-			pz.nodo = ge
+			_crear_geoda(pz, cont)
 		"estatuas":
-			if not pz.p.has("celdas") or not pz.p.has("secuencia") or (pz.p["celdas"] as Array).size() != (pz.p["secuencia"] as Array).size():
-				_avisar_pieza(pz, "las estatuas necesitan «celdas=<casillas>» y «secuencia=<elementos>» con el mismo número de cada (una estatua por casilla)")
-				return
-			var es := EstatuasPulso3D.new()
-			es.name = pz.id
-			es.preparar(pz.p["celdas"], pz.p["secuencia"], String(pz.p.get("flag", "")), mundo as Node)
-			cont.add_child(es)
-			pz.nodo = es
+			_crear_estatuas(pz, cont)
 		"secuencia":
-			# 20/11 (F15): los braseros que hay que encender EN ORDEN (`de=` = sus casillas, en ese orden). Un fallo los apaga todos; al acabar pone la flag y emite `completa` (objetos/secuencia_braseros_3d.gd).
-			if not pz.p.has("de"):
-				_avisar_pieza(pz, "la secuencia necesita «de=<casillas de los braseros, en el orden en que se encienden>»")
-				return
-			var lista_sq: Array = []
-			for c_sq in (pz.p["de"] as Array):
-				var o_sq: Node = _encendible_en(c_sq as Vector2i)
-				if o_sq == null or String(o_sq.get("tipo")) != "brasero":
-					_avisar_pieza(pz, "no hay un brasero en %s (la secuencia pide braseros: letra «T»)" % (c_sq as Vector2i))
-					return
-				lista_sq.append(o_sq)
-			if bool(pz.p.get("muescas", false)):
-				# 3/12 (activadores legibles): el orden A LA VISTA: cada brasero lleva en el pie tantas muescas como su turno (1, 2, 3;
-				# arte/meshy/activadores/piezas/brasero_muescas_N). Sin el GLB, el brasero se queda como estaba.
-				for i_sq in range(mini(lista_sq.size(), 3)):
-					var pie_sq: Node3D = Pulsador3D.activador("brasero_muescas_%d" % (i_sq + 1))
-					if pie_sq != null:
-						var envol_sq := Node3D.new()
-						envol_sq.add_child(pie_sq)
-						Pulsador3D.encajar(pie_sq, 0.95)
-						(lista_sq[i_sq] as Reactivo3D).cambiar_visual(envol_sq, [1.02, 0.6, 0.15, 1.15])
-			var sq := SecuenciaBraseros3D.new()
-			sq.name = pz.id
-			sq.preparar(lista_sq, pz.p["de"], String(pz.p.get("flag", "")))
-			sq.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda))
-			cont.add_child(sq)
-			pz.nodo = sq
+			_crear_secuencia(pz, cont)
 		"mural":
-			# 20/11 (F15): una losa en el suelo tapada de barro; el agua (casilla mojada) la limpia y deja ver el plano numerado de `de=` (objetos/mural_puzle_3d.gd).
-			var mur := MuralPuzle3D.new()
-			mur.name = pz.id
-			mur.preparar(pz.celda, pz.p.get("de", []), String(pz.p.get("flag", "")))
-			cont.add_child(mur)
-			pz.nodo = mur
+			_crear_mural(pz, cont)
 		"receptor":
-			var rc := ReceptorPulso3D.new()
-			rc.name = pz.id
-			rc.preparar(pz.celda, String(pz.p.get("elemento", "")), String(pz.p.get("flag", "")), float(pz.p.get("rearme", 0.0)), mundo as Node)
-			cont.add_child(rc)
-			pz.nodo = rc
+			_crear_receptor(pz, cont)
 		"prisma":
-			var pr := PrismaPulso3D.new()
-			pr.name = pz.id
-			pr.preparar(pz.celda, String(pz.p.get("dir", PrismaPulso3D.DIR_DEFECTO)), mundo as Node)
-			cont.add_child(pr)
-			pz.nodo = pr
+			_crear_prisma(pz, cont)
 		"decorado":
-			# 24/10 (tercera tanda): una pieza de adorno sin mecánica (la geoda de C3, las estalagmitas de C4…): solo el modelo, en su casilla, a ras de suelo. No bloquea.
-			var modelo_dec: String = String(pz.p["modelo"]) if pz.p.has("modelo") else ""
-			var clasicos: PackedStringArray = String((CLAVES["decorado"] as Dictionary)["modelo"]).substr(9).split("|")
-			var dec: Node3D = null
-			var pos_dec: Vector3 = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda) - 0.02) \
-					+ Vector3(float(pz.p.get("dx", 0.0)), 0.0, float(pz.p.get("dz", 0.0))) * Terreno3D.casilla
-			if modelo_dec != "" and not (modelo_dec in clasicos) and _pieza_arte_existe(modelo_dec):
-				# 7/11: una pieza de arte/piezas fuera de la lista cerrada (las prov_*): la ESCENA tal cual (ya a su medida y con su colision), no la copia normalizada de la maqueta.
-				dec = _colocar_pieza_arte(modelo_dec, cont, pz.id, pos_dec, float(pz.p.get("giro", 0.0)), Vector3.ONE * float(pz.p.get("escala", 1.0)))
-			else:
-				dec = _colocar_pieza(modelo_dec, cont, pz.id, pos_dec, float(pz.p.get("giro", 0.0)), Vector3.ONE * float(pz.p.get("escala", 1.0)))
-			if dec == null:
-				_avisar_pieza(pz, "decorado necesita «modelo=<pieza>» y que la pieza exista")
-				return
-			if bool(pz.p.get("bajo", false)):
-				# 12/12: `bajo=si` = un MURETE: su casilla no se cruza a pie, pero los hechizos le pasan por encima (`Terreno3D.bajas`).
-				Terreno3D.bloquear_celda(pz.celda)
-				Terreno3D.bajas[pz.celda] = true
-			if bool(pz.p.get("solido", false)):
-				_cuerpo_jugadora(dec)
-			pz.nodo = dec
+			_crear_decorado(pz, cont)
 		"rostro":
-			# 10/12: el rostro dormido de Giamonios con su chorro y su pila (objetos/rostro_giamonios_3d.gd). Solo vale `lado=n`.
-			var ro := RostroGiamonios3D.new()
-			ro.name = pz.id
-			ro.preparar(pz.celda, String(pz.p.get("lado", "n")), float(pz.p.get("escala", 1.0)), bool(pz.p.get("agua", true)), float(pz.p.get("dx", 0.0)))
-			cont.add_child(ro)
-			pz.nodo = ro
+			_crear_rostro(pz, cont)
 		"vena":
-			# 10/12: el canal de savia de la sala de la vena recta (objetos/vena_savia_3d.gd).
-			var ve := VenaSavia3D.new()
-			ve.name = pz.id
-			ve.preparar(pz.celda, int(float(pz.p.get("largo", 4.0))), String(pz.p.get("dir", "e")), bool(pz.p.get("llena", false)))
-			cont.add_child(ve)
-			pz.nodo = ve
+			_crear_vena(pz, cont)
 		"tintero":
-			# 10/12: el tintero de savia (objetos/tintero_savia_3d.gd). La vena se enlaza en `_enlazar`.
-			var tn := TinteroSavia3D.new()
-			tn.name = pz.id
-			tn.preparar(pz.celda, String(pz.p.get("glifo", "")), String(pz.p.get("abierto", "")), mundo)
-			cont.add_child(tn)
-			pz.nodo = tn
+			_crear_tintero(pz, cont)
 		"muestrario":
-			# 27/11: sala muestrario de un pack (objetos/muestrario_piezas_3d.gd): cada pieza en su fila, a escala del juego, con su id en un rótulo que mira a la cámara. No bloquea nada (salvo lo que ya bloquee la propia pieza).
-			var cas_mu: float = Terreno3D.casilla
-			var plan_mu: Dictionary = MUESTRARIO.plan(String(pz.p.get("pack", "ss")), String(pz.p.get("grupo", "")), float(pz.p.get("ancho", 12.0)) * cas_mu)
-			var raiz_mu := Node3D.new()
-			raiz_mu.name = pz.id
-			cont.add_child(raiz_mu)
-			var esq_mu: Vector3 = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda) - 0.02) - Vector3(cas_mu * 0.5, 0.0, cas_mu * 0.5)
-			for it_mu in (plan_mu["piezas"] as Array):
-				var d_mu: Dictionary = it_mu
-				_colocar_pieza_arte(String(d_mu["id"]), raiz_mu, "m_" + String(d_mu["id"]), esq_mu + Vector3(float(d_mu["x"]), 0.0, float(d_mu["z"])), 0.0, Vector3.ONE)
-				_rotulo_muestrario(raiz_mu, String(d_mu["id"]), esq_mu + Vector3(float(d_mu["rx"]), 0.12, float(d_mu["rz"])), false)
-			for cab_mu in (plan_mu["cabeceras"] as Array):
-				_rotulo_muestrario(raiz_mu, String((cab_mu as Dictionary)["texto"]), esq_mu + Vector3(float((cab_mu as Dictionary)["x"]), 0.12, float((cab_mu as Dictionary)["z"])), true)
-			if float(plan_mu["fondo"]) > float(pz.p.get("alto", 8.0)) * cas_mu:
-				_avisar_pieza(pz, "el muestrario no cabe: pide %.1f casillas de alto y la pieza dice alto=%s" % [float(plan_mu["fondo"]) / cas_mu, str(pz.p.get("alto", 8.0))])
-			# `luz` (por defecto sí en la cueva: `lc` y `kit`; las ruinas se ven a la luz del día): una rejilla de luces blancas sin sombra, cada 5 casillas, para poder JUZGAR las piezas (la cueva del juego está casi a oscuras).
-			if bool(pz.p.get("luz", String(pz.p.get("pack", "ss")) != "ss")):
-				var paso_l: float = 5.0 * cas_mu
-				var n_x: int = maxi(1, int(ceil(float(pz.p.get("ancho", 12.0)) * cas_mu / paso_l)))
-				var n_y: int = maxi(1, int(ceil(float(pz.p.get("alto", 8.0)) * cas_mu / paso_l)))
-				for ly in range(n_y):
-					for lx in range(n_x):
-						var luz_mu := OmniLight3D.new()
-						luz_mu.light_color = Color(1.0, 0.96, 0.88)
-						luz_mu.light_energy = 1.7
-						luz_mu.omni_range = paso_l * 1.1
-						luz_mu.light_specular = 0.0
-						luz_mu.shadow_enabled = false
-						luz_mu.position = esq_mu + Vector3((float(lx) + 0.5) * paso_l, 4.0, (float(ly) + 0.5) * paso_l)
-						raiz_mu.add_child(luz_mu)
-			pz.nodo = raiz_mu
+			_crear_muestrario(pz, cont)
 		"colmena":
-			var cm := Colmena3D.new()
-			cm.name = pz.id
-			cm.con_arbol = String(pz.p.get("arbol", "si")) != "no"      # 13/12: cuelga de un árbol propio (el golpe de tierra en el tronco la tira)
-			cm.vacia_inicial = bool(pz.p.get("vacia", false))
-			cm.preparar(pz.celda, nivel)
-			cont.add_child(cm)
-			pz.nodo = cm
-			if bool(pz.p.get("solido", false)) and not cm.con_arbol:
-				_cuerpo_jugadora(cm)      # 14/12: la colmena suelta en su banco (el cortín): la jugadora choca con el banco, que se queda aunque el panal caiga o arda
+			_crear_colmena(pz, cont)
 		"nube_veneno":
-			# F4: una nube de veneno (vida en s, 0 = permanente; radio en casillas). Cuelga del contenedor de piezas y se registra sola en EstadoZona3D.
-			var nb: NubeVeneno3D = NubeVeneno3D.crear(cont, Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda)), float(pz.p.get("vida", 6.0)), float(pz.p.get("radio", 1.0)))
-			nb.name = pz.id
-			pz.nodo = nb
+			_crear_nube_veneno(pz, cont)
 		"respiradero":
-			# 18/11: la seta venenosa (antes reja; alias `seta_veneno`) que exhala una nube de veneno cada `cada` s y la extiende en `crece` s (objetos/respiradero_3d.gd). Cuelga del contenedor de piezas; las nubes que suelta, también.
-			var rp := Respiradero3D.new()
-			rp.name = pz.id
-			rp.preparar(pz.celda, float(pz.p.get("cada", Respiradero3D.CADA_DEFECTO)), float(pz.p.get("vida", Respiradero3D.VIDA_DEFECTO)), float(pz.p.get("radio", Respiradero3D.RADIO_DEFECTO)),
-				String(pz.p.get("dir", "")), float(pz.p.get("desfase", 0.0)), mundo as Node)
-			rp.apaga_con_agua = bool(pz.p.get("agua", true))
-			rp.crece = maxf(float(pz.p.get("crece", Respiradero3D.CRECE_DEFECTO)), 0.0)
-			rp.quema_s = maxf(float(pz.p.get("quema", Respiradero3D.QUEMA_DEFECTO)), 0.0)
-			rp.arde_s = maxf(float(pz.p.get("arde", Respiradero3D.ARDE_DEFECTO)), 0.1)
-			cont.add_child(rp)
-			pz.nodo = rp
+			_crear_respiradero(pz, cont)
 		"balsa":
-			# 18/11: plataforma que flota cuando el agua de su casilla llega a `calado` y deriva por la `ruta` hasta el muelle (objetos/balsa_3d.gd). El cofre que lleva se le pone en `_enlazar`.
-			var ba2 := Balsa3D.new()
-			ba2.name = pz.id
-			var ruta_b: Array = [pz.celda]
-			ruta_b.append_array(pz.p.get("ruta", []))
-			ba2.preparar(ruta_b, float(pz.p.get("calado", Balsa3D.CALADO_DEFECTO)), float(pz.p.get("vel", Balsa3D.VEL_DEFECTO)))
-			ba2.admite_carga = bool(pz.p.get("carga", false))
-			ba2.roca_tam = String(pz.p.get("roca", ""))        # 15/12 (escora): lleva una roca que la tierra hace rodar a la casilla vecina
-			ba2.mundo_ref = mundo as Node
-			cont.add_child(ba2)
-			pz.nodo = ba2
+			_crear_balsa(pz, cont)
 		"pnj", "nota":
-			var hb := Habla3D.new()       # 19/12: persona que habla / papel que se lee (objetos/habla_3d.gd)
-			hb.name = pz.id
-			hb.preparar(pz.tipo, pz.celda, pz.p)
-			cont.add_child(hb)
-			pz.nodo = hb
+			_crear_pnj(pz, cont)
 		"nido":
-			var nd2 := Nido3D.new()
-			nd2.name = pz.id
-			nd2.preparar(pz.celda)
-			cont.add_child(nd2)
-			pz.nodo = nd2
+			_crear_nido(pz, cont)
 		"arbol":
-			# F1: un árbol que se SACUDE con el golpe F (papel `sacudible` de Reactivo3D). Modelo de la maqueta (`_pieza`) o, sin él, un tronco y una copa de primitivas.
-			var vis_a: Node3D = null
-			var id_a: String = String(pz.p.get("modelo", "arbol_redondo"))
-			if mundo is Object and (mundo as Object).has_method("_pieza"):
-				vis_a = (mundo as Object).call("_pieza", id_a) as Node3D
-			if vis_a == null:
-				vis_a = _arbol_primitivo()
-			# RF09 (14/12): `talable=si` = tres golpes de tierra lo derriban y deja tocón y tronco (objetos/arbol_talable_3d.gd). Sin la clave, el árbol de siempre.
-			var ar: Reactivo3D = null
-			if bool(pz.p.get("talable", false)):
-				var at := ArbolTalable3D.new()
-				at.nivel = nivel
-				at.rebrota_s = float(pz.p.get("rebrota", ArbolTalable3D.REBROTA_S))
-				if mundo != null and (mundo as Object).has_method("_al_tender_losa"):
-					at.al_flotar = func(c_f: Vector2i) -> void: (mundo as Object).call("_al_tender_losa", c_f)
-				if mundo is Object and (mundo as Object).has_method("_pieza"):
-					at.modelos = func(id_m: String) -> Node3D: return (mundo as Object).call("_pieza", id_m) as Node3D
-				if mundo is Object and (mundo as Object).has_method("_nuevo_reactivo"):
-					at.fabrica_tronco = func(c_t: Vector2i, p_t: Vector3, m_t: Node3D) -> Reactivo3D:
-						return (mundo as Object).call("_nuevo_reactivo", "tronco", c_t, p_t, m_t, "") as Reactivo3D
-				ar = at
-			else:
-				ar = Reactivo3D.new()
-			ar.name = pz.id
-			ar.add_child(vis_a)
-			var fx_a: Variant = (mundo as Object).get("_fx") if mundo is Object else null
-			ar.preparar("arbol", pz.celda, "", fx_a as Vfx3D, vis_a)
-			ar.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda))
-			cont.add_child(ar)
-			Terreno3D.bloquear_celda(pz.celda)
-			pz.nodo = ar
+			_crear_arbol(pz, cont)
 		"mecanismo":
-			# 2/12: los mecanismos de las ruinas (objetos/trampa_mecanica_ruinas.gd) como pieza: atasco por peso, golpe que rompe y la prensa que pisa.
-			var mc: Node3D = MECANISMO_RUINAS.new()
-			mc.name = pz.id
-			mc.call("preparar", String(pz.p.get("tipo", "pinchos")), pz.celda, null, {"dir": String(pz.p.get("dir", "e")), "cada": float(pz.p.get("cada", 2.4)),
-				"desfase": float(pz.p.get("desfase", 0.0)), "largo": int(pz.p.get("largo", 2)), "dura": float(pz.p.get("dura", 0.65))})
-			cont.add_child(mc)
-			pz.nodo = mc
+			_crear_mecanismo(pz, cont)
 		"colgante":
-			# 7/12 (decisión de Pablo): pesos colgando con cuerdas por el aire (objetos/peso_colgante_3d.gd). La reja que levanta se enlaza en `_enlazar`.
-			var pc := PesoColgante3D.new()
-			pc.name = pz.id
-			pc.preparar(pz.celda, pz.p)
-			cont.add_child(pc)
-			pz.nodo = pc
+			_crear_colgante(pz, cont)
 		"pared_hueca":
-			var ph := ParedHuecaPulso3D.new()
-			ph.name = pz.id
-			ph.preparar(pz.celda, String(pz.p.get("flag", "")), mundo as Node, String(pz.p.get("mira", "")))
-			cont.add_child(ph)
-			pz.nodo = ph
+			_crear_pared_hueca(pz, cont)
+
+func _crear_baba(pz: Pieza, cont: Node) -> void:
+	var material = preload("res://objetos/material_puzle_3d.gd").new()
+	material.name=pz.id
+	material.preparar(pz.celda,nivel,pz.id,pz.tipo,pz.p)
+	cont.add_child(material)
+	pz.nodo=material
+
+func _crear_bancal(pz: Pieza, cont: Node) -> void:
+	var material: String = Terreno3D.estados.material_de(pz.celda)
+	if material not in ["tierra", "arena"]:
+		_avisar_pieza(pz, "un bancal necesita tierra o arena, hay «%s»" % material)
+		return
+	var bancal := BancalPuzle.new()
+	bancal.name = pz.id
+	bancal.celda = pz.celda
+	bancal.flag = String(pz.p["flag"])
+	bancal.con_tocon = String(pz.p.get("modelo", "")) == "tocon"
+	bancal.con_surco = String(pz.p.get("modelo", "")) == "surco"
+	bancal.dir_txt = String(pz.p.get("dir", "s"))
+	if bancal.con_tocon or bancal.con_surco:
+		var fx_b: Variant = (mundo as Object).get("_fx") if mundo is Object else null
+		bancal.fx = fx_b as Vfx3D
+	cont.add_child(bancal)
+	pz.nodo = bancal
+
+func _crear_logica(pz: Pieza, cont: Node) -> void:
+	# 16/12: las entradas son UN grupo de condiciones unidas con «+» (la lógica dice cómo se combinan; «|» no vale aquí).
+	var ex_l: Array = pz.exprs.get("entradas", [])
+	if ex_l.size() != 1 or (ex_l[0] as Array).is_empty():
+		_avisar_pieza(pz, "la lógica necesita entradas=<cond>+<cond>+… (sin «|»: cómo se combinan lo dice modo=)")
+		return
+	var lg := Logica3D.new()
+	lg.name = pz.id
+	lg.minimo = maxi(0, int(pz.p.get("minimo", 0)))
+	lg.memoria = bool(pz.p.get("memoria", false))
+	lg.flag = String(pz.p.get("flag", ""))
+	lg.dura = maxf(float(pz.p.get("dura", lg.dura)), 0.1)
+	lg.demora = maxf(float(pz.p.get("demora", 0.0)), 0.0)
+	lg.preparar(self, pz.celda, String(pz.p.get("modo", "y")), ex_l[0] as Array)
+	cont.add_child(lg)
+	pz.nodo = lg
+
+func _crear_pulsador(pz: Pieza, cont: Node) -> void:
+	var b := Pulsador3D.new()
+	b.name = pz.id
+	b.modelo = String(pz.p.get("modelo", ""))
+	b.peso_min = maxi(0, int(pz.p.get("peso", 0)))
+	b.solo_pisada = bool(pz.p.get("pisada", false))      # 8/12: la tierra encima no la pulsa (solo una pisada)
+	b.pista = pz.p.get("pista", []) as Array
+	b.ruido_casillas = float(pz.p.get("ruido", Pulsador3D.RUIDO_CAMPANA))
+	b.preparar(pz.celda, String(pz.p.get("modo", "magia")), float(pz.p.get("rearme", 0.0)))
+	cont.add_child(b)
+	pz.nodo = b
+
+func _crear_compuerta(pz: Pieza, cont: Node) -> void:
+	var k := Compuerta3D.new()
+	k.name = pz.id
+	k.estrecha = bool(pz.p.get("estrecha", true))
+	k.modelo = String(pz.p.get("modelo", ""))
+	k.caudal = maxf(float(pz.p.get("caudal", 0.0)), 0.0)
+	k.tarda = maxf(float(pz.p.get("tarda", 0.0)), 0.0)
+	k.preparar(pz.celda, bool(pz.p.get("abierta", false)), String(pz.p.get("abre_con", "")), String(pz.p.get("cierra_con", "")), bool(pz.p["vertical"]) if pz.p.has("vertical") else null)
+	cont.add_child(k)
+	pz.nodo = k
+
+func _crear_nivel(pz: Pieza, cont: Node) -> void:
+	var d := NivelAgua3D.new()
+	d.name = pz.id
+	d.preparar(pz.celda, float(pz.p.get("objetivo", 0.45)), float(pz.p.get("banda", 0.0)), bool(pz.p.get("invertido", false)))
+	cont.add_child(d)
+	pz.nodo = d
+
+func _crear_molino(pz: Pieza, cont: Node) -> void:
+	var mo := Molino3D.new()
+	mo.name = pz.id
+	mo.hechizo = bool(pz.p.get("hechizo", true))
+	mo.atasco = bool(pz.p.get("atasco", false))       # 8/12: el eje de resina (lámina de fuego del bosque, 9)
+	mo.vapor = bool(pz.p.get("vapor", false))         # 8/12: el molinillo de vapor (lámina de fuego del bosque, 10)
+	mo.partes = bool(pz.p.get("partes", false))
+	mo.cuenco_dir = ({"n": Vector2i(0, -1), "e": Vector2i(1, 0), "s": Vector2i(0, 1), "o": Vector2i(-1, 0)} as Dictionary).get(String(pz.p.get("cuenco", "")), Vector2i.ZERO)      # 8/12: lado del cuenco (playtest del 10)
+	mo.preparar(pz.celda, float(pz.p.get("umbral", 0.3)), bool(pz.p.get("vertical", true)))
+	cont.add_child(mo)
+	pz.nodo = mo
+
+func _crear_barril(pz: Pieza, cont: Node) -> void:
+	var ba := Barril3D.new()
+	ba.name = pz.id
+	ba.preparar(pz.celda, String(pz.p.get("tam", "normal")) == "pequeno")
+	cont.add_child(ba)
+	pz.nodo = ba
+
+func _crear_puente_tablas(pz: Pieza, cont: Node) -> void:
+	var pt := PuenteTablas3D.new()
+	pt.name = pz.id
+	pt.preparar(pz.p.get("celdas", [pz.celda]), float(pz.p.get("margen", 0.0)))
+	cont.add_child(pt)
+	pz.nodo = pt
+
+func _crear_viga_baja(pz: Pieza, cont: Node) -> void:
+	var ob := ObstaculoBalsa3D.new()
+	ob.name = pz.id
+	ob.preparar(pz.celda, "viga" if pz.tipo == "viga_baja" else "vado", float(pz.p.get("limite", 0.0)), String(pz.p.get("eje", "x")) == "x")
+	cont.add_child(ob)
+	pz.nodo = ob
+
+func _crear_torno(pz: Pieza, cont: Node) -> void:
+	var tm := TornoMarchas3D.new()
+	tm.name = pz.id
+	tm.preparar(pz.celda, pz.p)
+	cont.add_child(tm)
+	pz.nodo = tm
+
+func _crear_ascensor(pz: Pieza, cont: Node) -> void:
+	var asc := PlataformaContrapeso3D.new()
+	asc.name = pz.id
+	asc.preparar(pz.celda, pz.p)
+	cont.add_child(asc)
+	pz.nodo = asc
+
+func _crear_mazo_colgado(pz: Pieza, cont: Node) -> void:
+	var mz := MazoColgado3D.new()
+	mz.name = pz.id
+	mz.arde = bool(pz.p.get("arde", true))
+	mz.preparar(pz.celda)
+	cont.add_child(mz)
+	pz.nodo = mz
+
+func _crear_tinaja_fragil(pz: Pieza, cont: Node) -> void:
+	var ti := preload("res://objetos/tinaja_fragil_3d.gd").new()
+	ti.name = pz.id
+	ti.preparar(pz.celda)
+	cont.add_child(ti)
+	pz.nodo = ti
+
+func _crear_seta(pz: Pieza, cont: Node) -> void:
+	var se := Recolectable3D.new()
+	se.name = pz.id
+	se.madura = bool(pz.p.get("madura", false))
+	se.riego = float(pz.p.get("riego", 0.0))
+	se.preparar(pz.celda, String(pz.p.get("variante", "")), float(pz.p.get("rebrota", 0.0)), mundo as Node)
+	cont.add_child(se)
+	pz.nodo = se
+
+func _crear_alga(pz: Pieza, cont: Node) -> void:
+	# Materiales de la Cueva (docs/MATERIALES_CUEVA.md): un Recolectable3D que solo existe mientras se cumple `coge_si`.
+	# 11/11: y las plantas del bosque (REVISION_OBJETOS_SINTESIS §4): flor (de luna), raíz, lavanda, bayas, helecho y flor silvestre. Un elemento lanzado
+	# antes transforma las que tienen tabla (flor y raíz: Objetos.PLANTAS), como la seta.
+	var ma := Recolectable3D.new()
+	ma.name = pz.id
+	ma.coge_si = pz.exprs.get("coge_si", [])
+	ma.puzle = self
+	if pz.tipo == "rebusca":
+		ma.bioma = String(pz.p.get("bioma", "bosque"))      # 10/12: de qué `loot_<bioma>_suelo` saca sus restos
+	ma.preparar(pz.celda, "", float(pz.p.get("rebrota", 0.0)), mundo as Node, pz.tipo)
+	cont.add_child(ma)
+	pz.nodo = ma
+
+func _crear_lava(pz: Pieza, cont: Node) -> void:
+	var lv := Lava3D.new()
+	lv.name = pz.id
+	lv.preparar(pz.p.get("celdas", [pz.celda]), float(pz.p.get("vuelve", 0.0)))
+	cont.add_child(lv)
+	pz.nodo = lv
+
+func _crear_muro(pz: Pieza, cont: Node) -> void:
+	# modelo=roca_est_1 usa las variantes de Blender y recuerda sus golpes.
+	var mu := MuroAgrietado3D.new()
+	mu.name = pz.id
+	mu.preparar(pz.celda, int(pz.p.get("golpes", 2)), mundo as Node)
+	mu.modelo_id=String(pz.p.get("modelo","muro_agrietado"))
+	if mu.modelo_id=="roca_est_1": mu.flag_dano=String(pz.p.get("flag",Rompible3D._limpio(nivel)+".roca."+Rompible3D._limpio(pz.id)))
+	if bool(pz.p.get("termica", false)):
+		mu.como_termica(float(pz.p.get("calor", MuroAgrietado3D.CALOR_DEFECTO)))      # F14: roca térmica (fuego la pone al rojo, el agua en caliente la parte)
+	cont.add_child(mu)
+	pz.nodo = mu
+
+func _crear_caldera(pz: Pieza, cont: Node) -> void:
+	var actor=preload("res://objetos/interaccion_blender_3d.gd").new()
+	actor.name=pz.id
+	actor.preparar(pz.celda,pz.tipo,String(pz.p.get("flag",Rompible3D._limpio(nivel)+"."+pz.tipo+"."+Rompible3D._limpio(pz.id))))
+	actor.rotation.y=deg_to_rad(float(pz.p.get("giro",0)))
+	if pz.tipo=="caldera": actor.niebla=bool(pz.p.get("niebla",false))
+	cont.add_child(actor)
+	pz.nodo=actor
+
+func _crear_bloque(pz: Pieza, cont: Node) -> void:
+	var bq := BloqueEmpujable3D.new()
+	bq.name = pz.id
+	bq.preparar(pz.celda, String(pz.p.get("material", "piedra")), mundo as Node)
+	bq.conductor = bool(pz.p.get("conductor", false))
+	bq.atado = bool(pz.p.get("atado", false))
+	cont.add_child(bq)
+	pz.nodo = bq
+
+func _crear_roca_empujable(pz: Pieza, cont: Node) -> void:
+	var rq := BloqueEmpujable3D.new()
+	rq.name = pz.id
+	rq.preparar(pz.celda, "roca", mundo as Node, String(pz.p.get("tam", "mediana")), String(pz.p.get("variante", "")), int(pz.p.get("forma", -1)))
+	rq.atado = bool(pz.p.get("atado", false))
+	cont.add_child(rq)
+	pz.nodo = rq
+
+func _crear_vagoneta(pz: Pieza, cont: Node) -> void:
+	# 24/11: la vagoneta en raíles (objetos/vagoneta_3d.gd). Sin `rieles` sería un bloque normal: se avisa.
+	if not pz.p.has("rieles"):
+		_avisar_pieza(pz, "la vagoneta necesita su vía: rieles=<casillas>")
+		return
+	var vg := Vagoneta3D.new()
+	vg.name = pz.id
+	vg.preparar_via(pz.celda, pz.p["rieles"] as Array, String(pz.p.get("sentido", "")), mundo as Node)
+	cont.add_child(vg)
+	pz.nodo = vg
+
+func _crear_aguja(pz: Pieza, cont: Node) -> void:
+	var ag := Aguja3D.new()
+	ag.name = pz.id
+	ag.preparar(pz.celda, String(pz.p.get("a", "n")), String(pz.p.get("b", "e")), String(pz.p.get("tronco", "")))
+	cont.add_child(ag)
+	pz.nodo = ag
+
+func _crear_brote(pz: Pieza, cont: Node) -> void:
+	var br := BroteRegable3D.new()
+	br.name = pz.id
+	br.nivel = nivel
+	br.preparar(pz.celda, String(pz.p.get("planta", "bayas")), float(pz.p.get("crece", 0.0)), mundo as Node)
+	cont.add_child(br)
+	pz.nodo = br
+
+func _crear_cable(pz: Pieza, cont: Node) -> void:
+	var hasta: Array = pz.p.get("hasta", []) as Array
+	if hasta.is_empty():
+		_avisar_pieza(pz, "el cable necesita su otro contacto: hasta=<x,y>")
+		return
+	var cb := CableRayo3D.new()
+	cb.name = pz.id
+	cb.preparar(pz.celda, hasta[0] as Vector2i, bool(pz.p.get("cortado", false)))
+	cont.add_child(cb)
+	pz.nodo = cb
+
+func _crear_nexo(pz: Pieza, cont: Node) -> void:
+	var nx := NexoRayo3D.new()
+	nx.name = pz.id
+	nx.preparar(pz.celda)
+	cont.add_child(nx)
+	pz.nodo = nx
+
+func _crear_puerta(pz: Pieza, cont: Node) -> void:
+	var pu := PuertaPuzle.new()
+	pu.name = pz.id
+	pu.preparar(pz.celda, String(pz.p.get("modelo", "")), mundo as Node)
+	pu.atasca = bool(pz.p.get("atasca", false))        # 8/12: con tierra en su casilla no acaba de cerrarse (lámina de tierra 4)
+	if pz.p.has("giro"):
+		pu.rotation.y = deg_to_rad(float(pz.p["giro"]))        # 28/10: girarla a mano (una reja entre dos casillas libres)
+	cont.add_child(pu)
+	var abierto_flag: String = String(pz.p.get("abierto", pz.p.get("flag", "")))        # `flag=` es otro nombre de `abierto=`
+	if pz.p.has("llave"):
+		pu.configurar_llave(String(pz.p["llave"]), bool(pz.p.get("gasta", false)), abierto_flag)
+	elif pz.p.has("gasta"):
+		_avisar_pieza(pz, "«gasta=» solo vale con «llave=<flag>»")
+	elif abierto_flag != "":
+		pu.recordar(abierto_flag)        # 16/12: puerta sin llave que recuerda que se abrió (ver PuertaPuzle.recordar)
+	pz.nodo = pu
+
+func _crear_jarron(pz: Pieza, cont: Node) -> void:
+	# `celdas=` pone uno en cada casilla (el primero es la pieza; los demás se llaman <id>_2, <id>_3…). `modelo=caja` en un jarrón lo vuelve caja.
+	var tipo_r: String = "caja" if pz.tipo == "jarron" and String(pz.p.get("modelo", "")) == "caja" else pz.tipo
+	var otro: bool = bool(pz.p.get("alto" if pz.tipo == "jarron" else "pequena", false))
+	var cs: Array = pz.p.get("celdas", [pz.celda])
+	for i in range(cs.size()):
+		var ro := Rompible3D.new()
+		ro.name = pz.id if i == 0 else "%s_%d" % [pz.id, i + 1]
+		if String(pz.p.get("modelo", "")).begins_with("anfora_"):
+			ro.modelo_forzado = String(pz.p.get("modelo", ""))       # 8/11: las anforas de la lamina Ancient Artifact (rompibles como el jarron)
+		# 6/12: `contenido=resina|agua|baba|humo` (JarronCargado): un jarrón cargado no suelta botín salvo que el mapa pida `botin=`.
+		var contenido_p: String = String(pz.p.get("contenido", "")) if pz.tipo == "jarron" and tipo_r == "jarron" else ""
+		var botin_p: String = String(pz.p.get("botin", Rompible3D.BOTIN_NADA if contenido_p != "" else Rompible3D.BOTIN_ORO))
+		ro.contenido = contenido_p
+		ro.preparar(cs[i] as Vector2i, tipo_r, botin_p, int(pz.p.get("cantidad", 0.0)), otro, nivel, mundo as Node)
+		cont.add_child(ro)
+		if i == 0:
+			pz.nodo = ro
+		pz.nodos.append(ro)
+
+func _crear_salida(pz: Pieza, cont: Node) -> void:
+	var destino: String = String(pz.p.get("a", ""))
+	if destino == "" and pz.p.has("escena") and pz.p.has("entrada"):
+		destino = "%s:%s" % [Niveles.nivel_de(String(pz.p["escena"])), String(pz.p["entrada"])]      # la otra forma: escena=<Nivel o escena> entrada=<nombre>
+	if destino == "":
+		_avisar_pieza(pz, "la salida necesita «a=<Nivel>:<entrada>» (o «escena=<Nivel>» y «entrada=<nombre>»)")
+		return
+	var sa := SalidaNivel3D.new()
+	sa.name = pz.id
+	sa.rotulo=String(pz.p.get("rotulo",""))
+	sa.preparar(pz.p.get("celdas", [pz.celda]), destino, String(pz.p.get("modo", SalidaNivel3D.MODO_PISAR)), bool(pz.p.get("marca", true)), mundo as Node)
+	cont.add_child(sa)
+	pz.nodo = sa
+
+func _crear_entrada(pz: Pieza, cont: Node) -> void:
+	var en := SalidaNivel3D.EntradaNivel3D.new()
+	en.name = pz.id
+	en.preparar(pz.celda, pz.id, String(pz.p.get("mira", "")))
+	cont.add_child(en)
+	pz.nodo = en
+
+func _crear_trampa_dragon(pz: Pieza, cont: Node) -> void:
+	var td := TrampaDragon3D.new()
+	td.name = pz.id
+	var ciclo_d: Array = pz.p.get("ciclo", [TrampaDragon3D.ENCENDIDA_DEFECTO, TrampaDragon3D.APAGADA_DEFECTO])
+	td.preparar(pz.celda, String(pz.p.get("mira", "s")), String(pz.p.get("elemento", "fuego")), clampi(int(pz.p.get("alcance", TrampaDragon3D.ALCANCE_DEFECTO)), TrampaDragon3D.ALCANCE_MIN, TrampaDragon3D.ALCANCE_MAX), mundo as Node)
+	td.preparar_ciclo(float(ciclo_d[0]), float(ciclo_d[1]), float(pz.p.get("desfase", 0.0)))
+	td.apaga_con_agua = bool(pz.p.get("agua", true))
+	td.cerca = float(pz.p.get("cerca", 0.0))
+	cont.add_child(td)
+	pz.nodo = td
+
+func _crear_trampa_flechas(pz: Pieza, cont: Node) -> void:
+	var tf := TrampaFlechas3D.new()
+	tf.name = pz.id
+	tf.preparar(pz.celda, String(pz.p.get("mira", "s")), String(pz.p.get("elemento", "fuego")), clampi(int(pz.p.get("alcance", TrampaFlechas3D.ALCANCE_DEFECTO)), 1, 8), mundo as Node)
+	tf.preparar_ciclo(float(pz.p.get("cada", TrampaFlechas3D.CADA_DEFECTO)), float(pz.p.get("desfase", 0.0)), float(pz.p.get("vel", TrampaFlechas3D.VEL_DEFECTO)))
+	tf.apaga_con_agua = bool(pz.p.get("agua", true))
+	tf.cerca = float(pz.p.get("cerca", 0.0))
+	if bool(pz.p.get("exenta", false)):
+		tf.como_exenta()                  # tótem: de pie en una casilla de suelo, no metido en un muro
+	cont.add_child(tf)
+	pz.nodo = tf
+
+func _crear_verraco(pz: Pieza, cont: Node) -> void:
+	var vr := Verraco3D.new()
+	vr.name = pz.id
+	cont.add_child(vr)
+	vr.preparar(pz.celda, String(pz.p.get("mira", "s")), float(pz.p.get("vida", Verraco3D.VIDA)), mundo as Node, String(pz.p.get("barda", "")))
+	pz.nodo = vr
+
+func _crear_coca(pz: Pieza, cont: Node) -> void:
+	var cc := Coca3D.new()
+	cc.name = pz.id
+	cont.add_child(cc)
+	var pozas_c: Array = pz.p.get("pozas", [pz.celda])
+	var bajio_c: Array = pz.p.get("bajio", [pz.celda])
+	cc.preparar(pozas_c, (bajio_c[0] if not bajio_c.is_empty() else pz.celda) as Vector2i, float(pz.p.get("vida", Coca3D.VIDA)), mundo as Node,
+		pz.p.get("huecos", []) as Array, pz.p.get("inunda", []) as Array, pz.p.get("huecos3", []) as Array)
+	if String(pz.p.get("modo", "")) == "sin_agua":
+		cc.activar_sin_agua(pz.p.get("cano", []) as Array)      # 30/11: la variante «déjala sin agua» (CocaSinAgua)
+	pz.nodo = cc
+
+func _crear_dragon_jefe(pz: Pieza, cont: Node) -> void:
+	var dj := DragonJefe3D.new()
+	dj.name = pz.id
+	dj.preparar_jefe(pz.celda, String(pz.p.get("mira", "s")), clampi(int(pz.p.get("alcance", DragonJefe3D.ALCANCE_DEFECTO)), 3, 8), float(pz.p.get("cerca", DragonJefe3D.CERCA_DEFECTO)),
+		float(pz.p.get("vida", DragonJefe3D.VIDA)), String(pz.p.get("nombre", "")), String(pz.p.get("epiteto", "")), mundo as Node)
+	cont.add_child(dj)
+	pz.nodo = dj
+
+func _crear_emisor(pz: Pieza, cont: Node) -> void:
+	var em := EmisorRayo3D.new()
+	em.name = pz.id
+	cont.add_child(em)
+	em.preparar(mundo, pz.celda)
+	pz.nodo = em
+
+func _crear_cuenca(pz: Pieza, celdas: Array) -> void:
+	_abrir_celdas(celdas)
+	if pz.p.has("fondo"):
+		# 26/11: el fondo de la simulación sube `fondo` u (Terreno3D.fondos_elevados): abierta a una cuenca de fondo normal, se vacía entera en ella.
+		for c in celdas:
+			Terreno3D.fondos_elevados[c] = maxf(float(pz.p["fondo"]), 0.0)
+			Terreno3D.agua_sim.refrescar_casilla(c as Vector2i)
+	var nivel_llenado: float = float(pz.p.get("nivel", -1.0))
+	if nivel_llenado >= 0.0:
+		for c in celdas:
+			Terreno3D.agua_sim.llenar_casilla(c as Vector2i, _fondo(c as Vector2i) + nivel_llenado)
+	if pz.p.has("fijo"):
+		var f: Variant = pz.p["fijo"]
+		var prof: float = nivel_llenado if f is bool else float(f)
+		if prof < 0.0:
+			_avisar_pieza(pz, "«fijo=si» necesita «nivel=<u>»")
+		else:
+			for c in celdas:
+				Terreno3D.agua_sim.fijar_nivel(c as Vector2i, _fondo(c as Vector2i) + prof)
+	if bool(pz.p.get("bordes", false)):
+		_poner_bordes(celdas)
+	if bool(pz.p.get("estable", false)) and not celdas.is_empty():
+		# 2/12: vaso estable (AguaSim3D.vaso_estable). Va al final: la región se calcula con las paredes y el fondo ya puestos (y se recalcula sola si cambian).
+		Terreno3D.agua_sim.vaso_estable(celdas[0] as Vector2i, true, float(pz.p.get("tau", AguaSim3D.VASO_TAU)))
+
+func _crear_manantial(pz: Pieza, cont: Node, celdas: Array) -> void:
+	if bool(pz.p.get("sin_piedra", false)):
+		_ocultar_piedra_canal(celdas, cont)
+	if pz.p.has("bloque"):
+		if float(pz.p.get("terraza", 0.0)) > 0.0:
+			_levantar_terraza(pz.p["bloque"] as Array, float(pz.p["terraza"]), cont, bool(pz.p.get("pilares", false)), float(pz.p.get("espuma", 0.0)))
+		if bool(pz.p.get("pilares", false)):
+			_forma_cortinas(pz.p["bloque"] as Array)
+		else:
+			_forma_ancha(pz.p["bloque"] as Array)
+	if bool(pz.p.get("inicia", true)):
+		_abrir_cauce(pz, [])
+
+func _crear_tinaja(pz: Pieza) -> void:
+	var t: Reactivo3D = _reactivo("surtidor", pz.celda)
+	if t == null:
+		_avisar_pieza(pz, "no hay tinaja de la maqueta en %s (letra «u»)" % pz.celda)
+		return
+	t.sin_arroyo()           # la maqueta no le da su arroyo propio: el cauce lo abre una regla (`abrir_cauce`)
+	t.fijar_lado()
+	if bool(pz.p.get("vuelca", false)):
+		t.vuelca = true
+		for cv in (pz.p.get("canal", []) as Array):
+			var lv: Vector2i = _lado_hacia(pz.celda, cv as Vector2i)
+			if lv != Vector2i.ZERO and not t.lados_vertido.has(lv):
+				t.lados_vertido.append(lv)
+	pz.nodo = t
+
+func _crear_totem(pz: Pieza) -> void:
+	var to: Reactivo3D = _reactivo("totem", pz.celda)
+	if to == null:
+		_avisar_pieza(pz, "no hay tótem de la maqueta en %s (letra «i»)" % pz.celda)
+		return
+	pz.nodo = to
+
+func _crear_brasero(pz: Pieza, cont: Node) -> void:
+	var br: Reactivo3D = _reactivo("brasero", pz.celda)
+	if br == null:
+		_avisar_pieza(pz, "no hay brasero de la maqueta en %s (letra «T»)" % pz.celda)
+		return
+	br.mult_luz = maxf(float(pz.p.get("luz", 1.0)), 0.1)
+	br.enciende_por_hierba = bool(pz.p.get("por_hierba", false))
+	br.solo_mecha = br.enciende_por_hierba and bool(pz.p.get("solo_mecha", false))      # 17/12: solo lo enciende la mecha, no una flecha de lleno
+	if pz.p.has("sombra"):
+		# 8/12 (lámina de fuego del bosque, 11 «el secreto de las sombras»): tres rocas empujables hacen de figuras (`figuras`); encendido, sus sombras
+		# caen en el muro y, cuando encajan en los huecos tallados del `molde`, sale la flecha de sombra y se pone `flag` (objetos/sombra_pista_3d.gd).
+		var sp := SombraPista3D.new()
+		sp.name = pz.id + "_sombra"
+		sp.preparar(pz.celda, String(pz.p["sombra"]), br, pz.p.get("figuras", []) as Array, pz.p.get("molde", []) as Array, String(pz.p.get("flag", "")))
+		cont.add_child(sp)
+	if pz.p.has("ruta"):
+		br.configurar_vaiven([pz.celda] + (pz.p["ruta"] as Array), float(pz.p.get("vel", Reactivo3D.VAIVEN_VEL_DEFECTO)))     # 28/11: el farol que no para (va y viene por la ruta)
+	if br.enciende_por_hierba:
+		br.add_to_group(Reactivo3D.GRUPO_ARDE)
+	if String(pz.p.get("modelo", "")) == "cueva":
+		# 24/10 (tercera tanda): el brasero de la Cueva (`brasero_cueva`, 0,9 de alto) en vez del del Bosque (1,4). Solo cambia el modelo: sigue siendo el mismo Reactivo3D, con su luz, su
+		# pulso de fuego y su caja de acierto; la llama y la luz bajan a la altura del cuenco nuevo.
+		var raiz_b: Node3D = (mundo as Object).call("_pieza", "brasero_cueva") as Node3D if mundo is Object and (mundo as Object).has_method("_pieza") else null
+		if raiz_b != null and raiz_b.get_child_count() > 0:
+			var modelo_b: Node3D = raiz_b.get_child(0) as Node3D
+			raiz_b.remove_child(modelo_b)
+			raiz_b.free()
+			br.cambiar_visual(modelo_b, [0.80, 0.55, 0.12, 0.95])
+	elif String(pz.p.get("modelo", "")) in ["pie", "pared"]:
+		# 3/12: brasero de pie o antorcha de PARED del pack Fantasy Environment (objetos/brasero_pack.gd). La de pared deja la casilla libre.
+		BraseroPack.vestir(br, String(pz.p["modelo"]), mundo as Object, pz.celda)
+	elif String(pz.p.get("modelo", "")) == "juego" and br.has_meta("modelo_pack"):
+		_avisar_pieza(pz, "modelo=juego todavía no deshace el brasero del pack en un nivel de ruinas")
+	if bool(pz.p.get("encendido", false)):
+		br.call_deferred("encender_llama")          # 26/11: nace ardiendo (la luz de una sala de puzle que no es de fuego: la balanza)
+	pz.nodo = br
+
+func _crear_seto(pz: Pieza, cont: Node) -> void:
+	var se: Reactivo3D = _reactivo("seto", pz.celda)
+	if se == null:
+		_avisar_pieza(pz, "no hay seto de la maqueta en %s (letra «z»)" % pz.celda)
+		return
+	se.mojable = bool(pz.p.get("mojable", false))
+	if pz.p.has("rebrota"):
+		# 7/12: las raíces que rebrotan. Todas las del mismo grupo comparten el MISMO Array (guardado en el contenedor de este nivel), no pasan la llama
+		# y solo se consumen si prenden juntas (Reactivo3D._familia_prendio_junta).
+		var clave_fam: String = "rebrote_" + String(pz.p["rebrota"])
+		if not cont.has_meta(clave_fam):
+			cont.set_meta(clave_fam, [])
+		var familia: Array = cont.get_meta(clave_fam)
+		familia.append(se)
+		se.rebrote_familia = familia
+		se.rebrote_ventana = maxf(float(pz.p.get("ventana", Reactivo3D.REBROTE_VENTANA)), 0.1)      # 10/12: `ventana=<s>` (defecto 1 s: los setos de siempre no cambian)
+		se._fijar_papel(Reactivo3D.P_PROPAGA_LLAMA, false)
+	se.consumido.connect(func(_c: Vector2i) -> void: pz.set_meta("consumido", true))
+	pz.nodo = se
+
+func _crear_contador(pz: Pieza, cont: Node) -> void:
+	if not pz.p.has("de"):
+		_avisar_pieza(pz, "el contador necesita «de=<casillas>» (lo que cuenta)")
+		return
+	var lista: Array = []
+	for c in (pz.p["de"] as Array):
+		var o: Node = _encendible_en(c as Vector2i)
+		if o == null:
+			_avisar_pieza(pz, "no hay nada que arda en %s (brasero, fogata, seto…)" % (c as Vector2i))
+		else:
+			lista.append(o)
+	if lista.is_empty():
+		return
+	var ct := ContadorReactivos3D.new()
+	ct.name = pz.id
+	ct.modelo = String(pz.p.get("modelo", ""))         # 24/11: `modelo=totem` = el tótem del pack que enciende un símbolo por brasero
+	ct.preparar(lista, int(pz.p.get("minimo", 0)), pz.celda)
+	cont.add_child(ct)
+	pz.nodo = ct
+	if bool(pz.p.get("solido", false)):
+		_cuerpo_jugadora(ct)
+	# Respuesta positiva: subir sin completar = «vas bien»; completar = puzle resuelto. `previos` guarda la cuenta anterior (la señal solo trae la nueva).
+	var previos: Array = [ct.encendidos]
+	ct.cambio.connect(func(enc: int, _total: int) -> void:
+		if enc > int(previos[0]) and enc < ct.minimo:
+			Puzle3D._logro("paso_puzle", ct)
+		previos[0] = enc)
+	ct.todos.connect(func(si: bool) -> void:
+		if si:
+			Puzle3D._logro("puzle_resuelto", ct))
+
+func _crear_cuerda(pz: Pieza, cont: Node) -> void:
+	var cu := Cuerda3D.new()
+	cu.name = pz.id
+	cu.preparar(pz.celda, null)
+	cont.add_child(cu)
+	pz.nodo = cu
+
+func _crear_vigia(pz: Pieza, cont: Node) -> void:
+	if not pz.p.has("de"):
+		_avisar_pieza(pz, "el vigía necesita «de=<casillas>» (la casilla de partida de los enemigos que vigila)")
+		return
+	var vg := VigiaPuzle.new()
+	vg.name = pz.id
+	vg.preparar(pz.p["de"], String(pz.p.get("flag", "")))
+	vg.puesto = bool(pz.p.get("puesto", false))
+	vg.carga = bool(pz.p.get("carga", false))
+	vg.sale = bool(pz.p.get("sale", true))         # 11/12 (MS-341): de serie salen a la vista; `sale=no` en emboscadas
+	vg.debil = String(pz.p.get("debil", ""))
+	vg.resiste = String(pz.p.get("resiste", ""))
+	vg.aviso.connect(_avisar)
+	cont.add_child(vg)
+	if vg.completo:
+		vg.retirar_enemigos()              # sala ya limpia: no se repuebla al volver (de otro nivel o de una partida guardada)
+	pz.nodo = vg
+
+func _crear_cerrojo(pz: Pieza, cont: Node) -> void:
+	if not pz.p.has("celdas"):
+		_avisar_pieza(pz, "el cerrojo necesita «celdas=<casillas>» (las puertas de la sala)")
+		return
+	var cj := CerrojoPuzle.new()
+	cj.name = pz.id
+	cont.add_child(cj)
+	cj.preparar(pz.p["celdas"], pz.p.get("sala", []), String(pz.p.get("hasta", "")), mundo)
+	pz.nodo = cj
+
+func _crear_atril(pz: Pieza, cont: Node) -> void:
+	# 5/12: atril de préstamo. Sin `pagina` ni `permite` no hace nada: se avisa.
+	if not pz.p.has("pagina") and not pz.p.has("permite"):
+		_avisar_pieza(pz, "el atril necesita «pagina=<sello>+<glifo>…» (presta una página) o «permite=<sello>,…» (restringe los sellos)")
+		return
+	var at := AtrilPrestamo3D.new()
+	at.name = pz.id
+	at.preparar(pz.celda, String(pz.p.get("pagina", "")), pz.p.get("permite", []), bool(pz.p.get("auto", false)), pz.p.get("sala", []), String(pz.p.get("hasta", "")), mundo)
+	cont.add_child(at)
+	pz.nodo = at
+
+func _crear_cofre(pz: Pieza, cont: Node) -> void:
+	var cf := CofrePuzle.new()
+	cf.name = pz.id
+	cont.add_child(cf)
+	cf.calidad = String(pz.p.get("modelo", ""))      # `modelo=epico|legendario` es también su calidad (columna de luz y motas de su color)
+	cf.preparar(pz.celda, pz.exprs.get("aparece_si", []), String(pz.p.get("abierto", "")), self, mundo,
+		String(ESCENAS_COFRE_CUEVA.get(String(pz.p.get("modelo", "")), ESCENA_COFRE)), pz.exprs.get("abre_si", []), String(pz.p.get("glifo", "")))
+	cf.da = pz.p.get("da", [])
+	if pz.p.has("cera") and (float(pz.p.cera) <= 0.0 or cf.flag_abierto == ""):
+		_avisar_pieza(pz, "La cera pide una dosis positiva y abierto=<flag>")
+	else:
+		cf.configurar_sello(pz.p)
+	cf.sello = String(pz.p.get("sello", ""))
+	cf.gasta = bool(pz.p.get("gasta", false))
+	cf.reto = String(pz.p.get("reto", ""))
+	if pz.p.has("reto_en") and (pz.p["reto_en"] as Array).size() > 0:
+		cf.reto_en = (pz.p["reto_en"] as Array)[0]
+		if (pz.p["reto_en"] as Array).size() > 1:
+			_avisar_pieza(pz, "reto_en=: solo vale UNA casilla (se usa la primera)")
+	if cf.gasta and not pz.p.has("abre_si"):
+		_avisar_pieza(pz, "«gasta=si» solo vale con «abre_si=tener.<objeto>» (no hay nada que gastar)")
+	pz.nodo = cf
+
+func _crear_cristal(pz: Pieza, cont: Node) -> void:
+	var cr := CristalPulso3D.new()
+	cr.name = pz.id
+	cr.nivel = nivel
+	cr.preparar(pz.celda, float(pz.p.get("cada", CristalPulso3D.CADA_DEFECTO)), int(pz.p.get("alcance", Pulso3D.ALCANCE_DEFECTO)), mundo as Node)
+	cont.add_child(cr)
+	pz.nodo = cr
+
+func _crear_guardian(pz: Pieza, cont: Node) -> void:
+	if not pz.p.has("en"):
+		_avisar_pieza(pz, "el guardián necesita «en=<casillas>» (sus marcas: dónde levanta la barrera)")
+		return
+	var gu := GuardianBarrera3D.new()
+	gu.name = pz.id
+	gu.preparar(pz.celda, pz.p["en"], float(pz.p.get("cada", 0.0)), String(pz.p.get("elemento", "fuego")), float(pz.p.get("cerca", 0.0)), bool(pz.p.get("roto", false)), mundo as Node)
+	cont.add_child(gu)
+	pz.nodo = gu
+
+func _crear_limo(pz: Pieza) -> void:
+	# E1 (28/10): el limo se cuelga del MUNDO (como los Combate3D de los goblins), no del decorado: su cuerpo es hermano suyo y se mueve por el nivel.
+	var cel_l: Vector2i = pz.celda
+	var li: Limo3D = Limo3D.crear(mundo as Node3D, Terreno3D.centro_de(cel_l, Terreno3D.y_pies(cel_l)), String(pz.p.get("elemento", "")), bool(pz.p.get("grande", false)))
+	li.name = pz.id
+	pz.nodo = li
+	if String(pz.p.get("coraza", "")) != "":
+		CorazaElemento3D.equipar(li, String(pz.p.get("coraza", "")))      # B1 (22/11): limo de fuego con costra de brasa (`coraza=brasa`)
+
+func _crear_goblin_coraza(pz: Pieza) -> void:
+	# B1 de PLAN_COMBATE (22/11): un guerrero (el modelo del goblin con escudo, sin escudo) con una coraza de elemento sobre todo el cuerpo.
+	var cel_k: Vector2i = pz.celda
+	var lz_k: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+	var jug_k: Jugador3D = lz_k.jugador as Jugador3D if lz_k != null else null
+	var gk: Combate3D = null
+	if (mundo as Node3D).has_method("_personaje"):
+		var mod_k: Pj3D = (mundo as Node3D).call("_personaje", ["goblin_warrior_chibi"], Terreno3D.centro_de(cel_k, Terreno3D.y_pies(cel_k)))
+		if mod_k != null:
+			var lista_k: Variant = (mundo as Node3D).get("_goblins")
+			if lista_k is Array:
+				(lista_k as Array).append(mod_k)
+			gk = Combate3D.equipar(mod_k, mundo as Node3D, jug_k, lz_k)
+	if gk == null:
+		_avisar_pieza(pz, "el goblin con coraza no tiene modelo (goblin_warrior_chibi.glb)")
+		return
+	CorazaElemento3D.equipar(gk, String(pz.p.get("coraza", "barro")))
+	gk.quieto = bool(pz.p.get("quieto", false))
+	gk.name = pz.id
+	pz.nodo = gk
+
+func _crear_goblin(pz: Pieza) -> void:
+	# 8/12 (lámina de agua 18 «la trampa de vapor»): un goblin guerrero PLANO como pieza (los de letra `W` no se pueden marcar), con `ardiendo=si`: nace ardiendo y no se consume (`Combate3D.arde_siempre`)
+	# hasta que algo lo apague. Misma construcción que el goblin con coraza, sin coraza.
+	var cel_g2: Vector2i = pz.celda
+	var lz_g2: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+	var jug_g2: Jugador3D = lz_g2.jugador as Jugador3D if lz_g2 != null else null
+	var gg: Combate3D = null
+	if (mundo as Node3D).has_method("_personaje"):
+		var mod_g2: Pj3D = (mundo as Node3D).call("_personaje", ["goblin_warrior_chibi"], Terreno3D.centro_de(cel_g2, Terreno3D.y_pies(cel_g2)))
+		if mod_g2 != null:
+			var lista_g2: Variant = (mundo as Node3D).get("_goblins")
+			if lista_g2 is Array:
+				(lista_g2 as Array).append(mod_g2)
+			gg = Combate3D.equipar(mod_g2, mundo as Node3D, jug_g2, lz_g2)
+	if gg == null:
+		_avisar_pieza(pz, "el goblin no tiene modelo (goblin_warrior_chibi.glb)")
+		return
+	gg.quieto = bool(pz.p.get("quieto", false))
+	if bool(pz.p.get("ardiendo", false)):
+		gg.arde_siempre = true
+		gg.quemando = Combate3D.ARDE_SIEMPRE_MIN_S
+	gg.name = pz.id
+	pz.nodo = gg
+
+func _crear_goblin_escudo(pz: Pieza) -> void:
+	# 21/11: guerrero + Escudo3D, colgado del MUNDO como el gólem (Puzle3D crea sus piezas después de que el Jugador3D equipe los goblins de letra).
+	var cel_e: Vector2i = pz.celda
+	# 22/11 (A1 de PLAN_COMBATE): sin jugador ni lanzador el goblin no veía a nadie (`Combate3D._ve` con jugador null) y nunca atacaba. Se buscan como el gólem (`Golem3D._buscar_jugador`).
+	var lz_e: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+	var jug_e: Jugador3D = lz_e.jugador as Jugador3D if lz_e != null else null
+	var ge: Combate3D = Escudo3D.invocar_goblin_escudo(mundo as Node3D, Terreno3D.centro_de(cel_e, Terreno3D.y_pies(cel_e)), jug_e, lz_e)
+	if ge == null:
+		_avisar_pieza(pz, "el goblin con escudo no tiene modelo (goblin_warrior_chibi.glb)")
+		return
+	ge.quieto = bool(pz.p.get("quieto", false))
+	ge.name = pz.id
+	pz.nodo = ge
+
+func _crear_golem(pz: Pieza) -> void:
+	# E3 (28/10): como el limo, el gólem se cuelga del MUNDO (su modelo Pj3D es hermano suyo). Si falta el modelo, avisa y no sale.
+	var cel_g: Vector2i = pz.celda
+	var go: Golem3D = Golem3D.invocar_golem(mundo as Node3D, Terreno3D.centro_de(cel_g, Terreno3D.y_pies(cel_g)))
+	if go == null:
+		_avisar_pieza(pz, "el gólem no tiene modelo (golem_piedra_rig.glb)")
+		return
+	go.quieto = bool(pz.p.get("quieto", false))
+	go.name = pz.id
+	pz.nodo = go
+
+func _crear_gatopedro(pz: Pieza) -> void:
+	# 24/11 (Pablo: gatopedros en la cueva): el de Terra Fina, colgado del MUNDO como el gólem. Necesita jugadora y lanzador para verla y huir;
+	# se buscan como el goblin con escudo. Sin el modelo `lince` avisa y no sale.
+	var cel_gp: Vector2i = pz.celda
+	var lz_gp: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+	var jug_gp: Jugador3D = lz_gp.jugador as Jugador3D if lz_gp != null else null
+	var gp: Gatopedro3D = Gatopedro3D.invocar(mundo as Node3D, jug_gp, lz_gp, Terreno3D.centro_de(cel_gp, Terreno3D.y_pies(cel_gp))) if mundo is Node3D and mundo.has_method("_personaje") else null
+	if gp == null:
+		_avisar_pieza(pz, "el gatopedro no se ha podido crear (falta el modelo «lince» o el mundo no monta personajes)")
+		return
+	gp.name = pz.id
+	pz.nodo = gp
+
+func _crear_chaman(pz: Pieza) -> void:
+	# E2 (28/10): el chamán goblin, colgado del MUNDO como el gólem. Escuda a los goblins que tenga cerca y tira bolas de veneno desde lejos.
+	var cel_c: Vector2i = pz.celda
+	var ch: Chaman3D = Chaman3D.invocar_chaman(mundo as Node3D, Terreno3D.centro_de(cel_c, Terreno3D.y_pies(cel_c)))
+	if ch == null:
+		_avisar_pieza(pz, "el chamán no tiene modelo (goblin_chaman_rig.glb)")
+		return
+	ch.quieto = bool(pz.p.get("quieto", false))
+	ch.name = pz.id
+	pz.nodo = ch
+
+func _crear_asesino(pz: Pieza) -> void:
+	# 1/12 (Pablo: el goblin asesino en el generador): `Combate3D.invocar_asesino`, colgado del MUNDO como el goblin con escudo (necesita jugadora y lanzador para verla y atacar).
+	# Es un Combate3D: el vigía lo cuenta. Sin su modelo sale un goblin guerrero (lo decide invocar_asesino).
+	var cel_as: Vector2i = pz.celda
+	var lz_as: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+	var jug_as: Jugador3D = lz_as.jugador as Jugador3D if lz_as != null else null
+	var asn: Combate3D = Combate3D.invocar_asesino(mundo as Node3D, jug_as, lz_as, Terreno3D.centro_de(cel_as, Terreno3D.y_pies(cel_as))) if mundo is Node3D and mundo.has_method("_personaje") else null
+	if asn == null:
+		_avisar_pieza(pz, "el goblin asesino no se ha podido crear (faltan sus modelos «goblin_asesino» y «goblin_warrior_chibi» o el mundo no monta personajes)")
+		return
+	asn.quieto = bool(pz.p.get("quieto", false))
+	asn.name = pz.id
+	pz.nodo = asn
+
+func _crear_loberno(pz: Pieza) -> void:
+	# 5/12 (Pablo: un enemigo agresivo que cierre distancia): `Combate3D.invocar_loberno`, colgado del MUNDO como el asesino. Salta (se agazapa 0,55 s con aviso rojo, vuela 0,35 s, 16 de daño, vendido 1,2 s).
+	# Es un Combate3D: el vigía lo cuenta y el reintento (G1) lo repone. Sin su modelo (emberheart.glb) avisa y no sale.
+	var cel_lb: Vector2i = pz.celda
+	var lz_lb: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+	var jug_lb: Jugador3D = lz_lb.jugador as Jugador3D if lz_lb != null else null
+	var lb: Combate3D = Combate3D.invocar_loberno(mundo as Node3D, jug_lb, lz_lb, Terreno3D.centro_de(cel_lb, Terreno3D.y_pies(cel_lb))) if mundo is Node3D and mundo.has_method("_personaje") else null
+	if lb == null:
+		_avisar_pieza(pz, "el loberno no se ha podido crear (falta el modelo «loberno» o el mundo no monta personajes)")
+		return
+	lb.quieto = bool(pz.p.get("quieto", false))
+	lb.name = pz.id
+	pz.nodo = lb
+
+func _crear_elemental_jefe(pz: Pieza) -> void:
+	# 1/12 (Pablo, jefe al salir de Cueva_Terrafina): `Combate3D.invocar_elemental_jefe`, colgado del MUNDO como el asesino. Rótulo con `epiteto` y `nombre` (los «_» son espacios;
+	# de serie «Guardián de la frontera» / «Gigantón»), tres fases y charcas del mapa. Es un Combate3D: el vigía lo cuenta.
+	var cel_ej: Vector2i = pz.celda
+	var lz_ej: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+	var jug_ej: Jugador3D = lz_ej.jugador as Jugador3D if lz_ej != null else null
+	var ej: Combate3D = Combate3D.invocar_elemental_jefe(mundo as Node3D, jug_ej, lz_ej, Terreno3D.centro_de(cel_ej, Terreno3D.y_pies(cel_ej)), String(pz.p.get("epiteto", "")), String(pz.p.get("nombre", ""))) if mundo is Node3D and mundo.has_method("_personaje") else null
+	if ej == null:
+		_avisar_pieza(pz, "el elemental jefe no se ha podido crear (falta el modelo «elemental_bosque» o el mundo no monta personajes)")
+		return
+	ej.quieto = bool(pz.p.get("quieto", false))
+	ej.name = pz.id
+	pz.nodo = ej
+	if bool(pz.p.get("secuencia", false)) and ej._jefe_elem != null:
+		# 1/12 (Pablo): presentación de jefe. Va DESPUÉS de `quieto` (la secuencia lo deja quieto y lo suelta al abrir). La flag «presentación vista» es por nivel y pieza.
+		var op_seq: Dictionary = {"cierra": pz.p.get("cierra", []), "aparicion": String(pz.p.get("aparicion", "suelo")), "clave": SecuenciaJefe.nombre_flag("%s_%s" % [nivel, pz.id])}
+		if pz.p.has("fila"):
+			op_seq["fila"] = int(pz.p["fila"])
+		if pz.p.has("radio"):
+			op_seq["radio"] = float(pz.p["radio"])
+		ej._jefe_elem.configurar_secuencia(op_seq)
+
+func _crear_mamoa(pz: Pieza, cont: Node) -> void:
+	# E4: el brocal del que vuelve el mouro. Sin su modelo avisa pero funciona igual (la lógica de tapada/abierta no depende del dibujo). Cuelga del decorado, como las demás piezas fijas.
+	if not ResourceLoader.exists(Mamoa3D.BROCAL):
+		_avisar_pieza(pz, "la mámoa no tiene modelo (brocal_pozo.glb)")
+	var mm: Mamoa3D = Mamoa3D.crear(mundo as Node3D, pz.celda, bool(pz.p.get("agrietada", false)), bool(pz.p.get("tapada", false)), cont)
+	mm.name = pz.id
+	pz.nodo = mm
+
+func _crear_mouro(pz: Pieza) -> void:
+	# E4: como el chamán, colgado del MUNDO. La mámoa se le asigna en `_enlazar` (ya están todas las piezas: puede estar declarada después).
+	var cel_m: Vector2i = pz.celda
+	var mo: MouroEspectro3D = MouroEspectro3D.crear(mundo as Node3D, Terreno3D.centro_de(cel_m, Terreno3D.y_pies(cel_m)))
+	if mo == null:
+		_avisar_pieza(pz, "el mouro no tiene modelo (fantasma_elfo_rig.glb)")
+		return
+	mo.quieto = bool(pz.p.get("quieto", false))
+	mo.name = pz.id
+	pz.nodo = mo
+
+func _crear_compana(pz: Pieza) -> void:
+	# E5: la procesión (un nodo del MUNDO) con sus ánimas. Sale de la casilla de la pieza; el camino (si lo hay) se valida casilla a casilla y la pieza se antepone si no es su primera casilla.
+	var camino_c: Array = []
+	camino_c.append(pz.celda)
+	for cc in (pz.p.get("camino", []) as Array):
+		if cc != pz.celda:
+			if not _casilla_valida(pz, cc as Vector2i):
+				return
+			camino_c.append(cc)
+	var sc: SantaCompana3D = SantaCompana3D.crear(mundo as Node3D, camino_c if camino_c.size() > 1 else [], int(pz.p.get("animas", SantaCompana3D.N_ANIMAS_DEFECTO)), pz.celda)
+	if sc == null:
+		_avisar_pieza(pz, "la Santa Compaña no tiene modelo (santa_compana_rig.glb)")
+		return
+	sc.name = pz.id
+	pz.nodo = sc
+
+func _crear_puente(pz: Pieza, cont: Node) -> void:
+	# 28/10 (Gruta Batida): las losas rúnicas de PuenteReactivo3D sobre el agua de `celdas`, plegadas hasta `tender` (una regla o la cuerda que lo sostiene).
+	# Cada losa que sube vuelve su casilla un puente «b» que se pisa.
+	var celdas_p: Array = pz.p.get("celdas", [pz.celda])
+	var centros_p: Array = []
+	for c in celdas_p:
+		centros_p.append(Terreno3D.centro_de(c as Vector2i, Terreno3D.alto_agua))
+	var fx_p: Variant = (mundo as Object).get("_fx") if mundo is Object else null
+	var al_lista: Callable = func(c: Vector2i) -> void:
+		Terreno3D.poner_letra(c, "b")
+		Terreno3D.liberar_celda(c)
+	if bool(pz.p.get("arde", false)):
+		# 8/12 (lámina de agua 5 «el puente en llamas»): un puente de madera que YA arde y quema al que lo cruza hasta que un golpe de agua lo apaga (objetos/puente_arde_3d.gd).
+		# Se pisa desde el principio (las casillas son puente «b» ya), así que aquí se conecta `losa_lista` y se llama a `arrancar`.
+		var pa := PuenteArde3D.new()
+		pa.name = pz.id
+		pa.reaviva = float(pz.p.get("reaviva", 0.0))
+		cont.add_child(pa)
+		pa.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua, fx_p as Vfx3D)
+		pa.losa_lista.connect(al_lista)
+		pa.arrancar()
+		pz.nodo = pa
+	elif String(pz.p.get("estilo", "losas")) == "levadizo":
+		if not _vano_recto(celdas_p):
+			_avisar_pieza(pz, "el puente levadizo necesita dos o más celdas consecutivas en línea recta, desde la bisagra")
+			return
+		var pl := preload("res://objetos/puente_levadizo_3d.gd").new()
+		pl.name = pz.id
+		pl.preparar(celdas_p)
+		pl.losa_lista.connect(al_lista)
+		cont.add_child(pl)
+		pz.nodo = pl
+	elif String(pz.p.get("estilo", "losas")) == "barro":
+		# 8/12 (lámina de fuego del bosque, 12 «el paso de barro»): tierra lo moldea, fuego lo cuece y entonces se pisa (objetos/puente_barro_3d.gd).
+		var pb := PuenteBarro3D.new()
+		pb.name = pz.id
+		cont.add_child(pb)
+		pb.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua)
+		pb.losa_lista.connect(al_lista)
+		pz.nodo = pb
+	elif String(pz.p.get("estilo", "losas")) in ["raices", "zarcillos"]:
+		# 23/11: el puente de raíces / de zarcillos (misma interfaz que las losas). Crece desde la primera casilla de `celdas`.
+		var pq := PuenteRaices3D.new()
+		pq.name = pz.id
+		pq.zarcillos = String(pz.p.get("estilo", "")) == "zarcillos"
+		cont.add_child(pq)
+		pq.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua, fx_p as Vfx3D, Vfx3D.COLOR.get("naturaleza", Color(0.45, 0.8, 0.3)), String(pz.p.get("dir", "")))
+		pq.losa_lista.connect(al_lista)
+		if pq.zarcillos:
+			# El ANCLAJE va en la casilla que sigue al último tramo (en su sentido). Solo decorado, y solo si es suelo andable: con pared (o agua, o fuera del mapa) no se pone y se avisa.
+			var dd: Vector3 = pq.direccion_final()
+			var c_fin: Vector2i = (celdas_p.back() as Vector2i) + Vector2i(int(roundf(dd.x)), int(roundf(dd.z)))
+			var letra_fin: String = Terreno3D.letra_de(c_fin)
+			if letra_fin in ["#", "~", ""] or Terreno3D.bloqueada(c_fin):
+				_avisar_pieza(pz, "zarcillos: la casilla de llegada %s no es suelo libre («%s»): el puente queda sin anclaje" % [str(c_fin), letra_fin])
+			else:
+				pq.montar_anclaje(Terreno3D.centro_de(c_fin, Terreno3D.y_pies(c_fin)))
+		pz.nodo = pq
+	else:
+		var pr := PuenteReactivo3D.new()
+		pr.name = pz.id
+		cont.add_child(pr)
+		pr.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua, fx_p as Vfx3D, Vfx3D.COLOR.get("fuego", Color(1.0, 0.6, 0.2)))
+		pr.losa_lista.connect(al_lista)
+		pz.nodo = pr
+
+func _crear_veta(pz: Pieza, cont: Node) -> void:
+	var ve := VetaPulso3D.new()
+	ve.name = pz.id
+	# 27/10: un hueco que también está en `celdas` es veta normal y conduce sin bloque: el puzle del enlace queda resuelto solo.
+	for c in pz.p.get("enlaces", []):
+		if (pz.p.get("celdas", [pz.celda]) as Array).has(c):
+			_avisar_pieza(pz, "la casilla %s está en «celdas» y en «enlaces»: conduciría sin bloque de tierra" % str(c))
+	ve.preparar(pz.p.get("celdas", [pz.celda]), pz.p.get("enlaces", []), float(pz.p.get("aturde", 0.0)), bool(pz.p.get("mineral", false)), nivel)
+	cont.add_child(ve)
+	pz.nodo = ve
+
+func _crear_columna(pz: Pieza, cont: Node) -> void:
+	var co: MuroAgrietado3D = ColumnaJefe3D.new() if bool(pz.p.get("jefe", false)) else MuroAgrietado3D.new()      # 2/12 (Pablo, MS-206): `jefe=si` = la columna del puzle del jefe elemental (la tumba su puñetazo)
+	co.name = pz.id
+	co.como_columna(String(pz.p.get("cae", "s")))
+	if bool(pz.p.get("sima", false)):
+		co.como_puente_sima(String(pz.p.get("flag", "")))     # 19/12 (tierra_identidad, lámina 4): cae de puente sobre una zanja de sima; la tumban la tierra y el pulso
+	elif pz.p.has("puente"):
+		var lava_p: Lava3D = nodo(String(pz.p["puente"])) as Lava3D
+		if lava_p == null:
+			_avisar_pieza(pz, "la columna-puente necesita «puente=<id de una lava>» definida ANTES en el archivo (no hay lava «%s»)" % String(pz.p["puente"]))
+			return
+		co.como_puente(lava_p, float(pz.p.get("largo", 2.0)), String(pz.p.get("flag", "")))
+	elif pz.p.has("flag"):
+		co.flag = String(pz.p["flag"])
+	co.preparar(pz.celda, int(pz.p.get("golpes", 2)), mundo as Node)
+	cont.add_child(co)
+	pz.nodo = co
+
+func _crear_estalagmita(pz: Pieza, cont: Node) -> void:
+	var eg := EstalagmitaPulso3D.new()
+	eg.name = pz.id
+	eg.preparar(pz.celda, String(pz.p.get("cae", "")), String(pz.p.get("flag", "")), mundo as Node)
+	cont.add_child(eg)
+	pz.nodo = eg
+
+func _crear_geoda(pz: Pieza, cont: Node) -> void:
+	var ge := GeodaPulso3D.new()
+	ge.name = pz.id
+	ge.preparar(pz.celda, String(pz.p.get("flag", "")), float(pz.p.get("escala", 1.0)), mundo as Node, float(pz.p.get("cerca", 0.0)))
+	cont.add_child(ge)
+	pz.nodo = ge
+
+func _crear_estatuas(pz: Pieza, cont: Node) -> void:
+	if not pz.p.has("celdas") or not pz.p.has("secuencia") or (pz.p["celdas"] as Array).size() != (pz.p["secuencia"] as Array).size():
+		_avisar_pieza(pz, "las estatuas necesitan «celdas=<casillas>» y «secuencia=<elementos>» con el mismo número de cada (una estatua por casilla)")
+		return
+	var es := EstatuasPulso3D.new()
+	es.name = pz.id
+	es.preparar(pz.p["celdas"], pz.p["secuencia"], String(pz.p.get("flag", "")), mundo as Node)
+	cont.add_child(es)
+	pz.nodo = es
+
+func _crear_secuencia(pz: Pieza, cont: Node) -> void:
+	# 20/11 (F15): los braseros que hay que encender EN ORDEN (`de=` = sus casillas, en ese orden). Un fallo los apaga todos; al acabar pone la flag y emite `completa` (objetos/secuencia_braseros_3d.gd).
+	if not pz.p.has("de"):
+		_avisar_pieza(pz, "la secuencia necesita «de=<casillas de los braseros, en el orden en que se encienden>»")
+		return
+	var lista_sq: Array = []
+	for c_sq in (pz.p["de"] as Array):
+		var o_sq: Node = _encendible_en(c_sq as Vector2i)
+		if o_sq == null or String(o_sq.get("tipo")) != "brasero":
+			_avisar_pieza(pz, "no hay un brasero en %s (la secuencia pide braseros: letra «T»)" % (c_sq as Vector2i))
+			return
+		lista_sq.append(o_sq)
+	if bool(pz.p.get("muescas", false)):
+		# 3/12 (activadores legibles): el orden A LA VISTA: cada brasero lleva en el pie tantas muescas como su turno (1, 2, 3;
+		# arte/meshy/activadores/piezas/brasero_muescas_N). Sin el GLB, el brasero se queda como estaba.
+		for i_sq in range(mini(lista_sq.size(), 3)):
+			var pie_sq: Node3D = Pulsador3D.activador("brasero_muescas_%d" % (i_sq + 1))
+			if pie_sq != null:
+				var envol_sq := Node3D.new()
+				envol_sq.add_child(pie_sq)
+				Pulsador3D.encajar(pie_sq, 0.95)
+				(lista_sq[i_sq] as Reactivo3D).cambiar_visual(envol_sq, [1.02, 0.6, 0.15, 1.15])
+	var sq := SecuenciaBraseros3D.new()
+	sq.name = pz.id
+	sq.preparar(lista_sq, pz.p["de"], String(pz.p.get("flag", "")))
+	sq.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda))
+	cont.add_child(sq)
+	pz.nodo = sq
+
+func _crear_mural(pz: Pieza, cont: Node) -> void:
+	# 20/11 (F15): una losa en el suelo tapada de barro; el agua (casilla mojada) la limpia y deja ver el plano numerado de `de=` (objetos/mural_puzle_3d.gd).
+	var mur := MuralPuzle3D.new()
+	mur.name = pz.id
+	mur.preparar(pz.celda, pz.p.get("de", []), String(pz.p.get("flag", "")))
+	cont.add_child(mur)
+	pz.nodo = mur
+
+func _crear_receptor(pz: Pieza, cont: Node) -> void:
+	var rc := ReceptorPulso3D.new()
+	rc.name = pz.id
+	rc.preparar(pz.celda, String(pz.p.get("elemento", "")), String(pz.p.get("flag", "")), float(pz.p.get("rearme", 0.0)), mundo as Node)
+	cont.add_child(rc)
+	pz.nodo = rc
+
+func _crear_prisma(pz: Pieza, cont: Node) -> void:
+	var pr := PrismaPulso3D.new()
+	pr.name = pz.id
+	pr.preparar(pz.celda, String(pz.p.get("dir", PrismaPulso3D.DIR_DEFECTO)), mundo as Node)
+	cont.add_child(pr)
+	pz.nodo = pr
+
+func _crear_decorado(pz: Pieza, cont: Node) -> void:
+	# 24/10 (tercera tanda): una pieza de adorno sin mecánica (la geoda de C3, las estalagmitas de C4…): solo el modelo, en su casilla, a ras de suelo. No bloquea.
+	var modelo_dec: String = String(pz.p["modelo"]) if pz.p.has("modelo") else ""
+	var clasicos: PackedStringArray = String((CLAVES["decorado"] as Dictionary)["modelo"]).substr(9).split("|")
+	var dec: Node3D = null
+	var pos_dec: Vector3 = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda) - 0.02) \
+			+ Vector3(float(pz.p.get("dx", 0.0)), 0.0, float(pz.p.get("dz", 0.0))) * Terreno3D.casilla
+	if modelo_dec != "" and not (modelo_dec in clasicos) and _pieza_arte_existe(modelo_dec):
+		# 7/11: una pieza de arte/piezas fuera de la lista cerrada (las prov_*): la ESCENA tal cual (ya a su medida y con su colision), no la copia normalizada de la maqueta.
+		dec = _colocar_pieza_arte(modelo_dec, cont, pz.id, pos_dec, float(pz.p.get("giro", 0.0)), Vector3.ONE * float(pz.p.get("escala", 1.0)))
+	else:
+		dec = _colocar_pieza(modelo_dec, cont, pz.id, pos_dec, float(pz.p.get("giro", 0.0)), Vector3.ONE * float(pz.p.get("escala", 1.0)))
+	if dec == null:
+		_avisar_pieza(pz, "decorado necesita «modelo=<pieza>» y que la pieza exista")
+		return
+	if bool(pz.p.get("bajo", false)):
+		# 12/12: `bajo=si` = un MURETE: su casilla no se cruza a pie, pero los hechizos le pasan por encima (`Terreno3D.bajas`).
+		Terreno3D.bloquear_celda(pz.celda)
+		Terreno3D.bajas[pz.celda] = true
+	if bool(pz.p.get("solido", false)):
+		_cuerpo_jugadora(dec)
+	pz.nodo = dec
+
+func _crear_rostro(pz: Pieza, cont: Node) -> void:
+	# 10/12: el rostro dormido de Giamonios con su chorro y su pila (objetos/rostro_giamonios_3d.gd). Solo vale `lado=n`.
+	var ro := RostroGiamonios3D.new()
+	ro.name = pz.id
+	ro.preparar(pz.celda, String(pz.p.get("lado", "n")), float(pz.p.get("escala", 1.0)), bool(pz.p.get("agua", true)), float(pz.p.get("dx", 0.0)))
+	cont.add_child(ro)
+	pz.nodo = ro
+
+func _crear_vena(pz: Pieza, cont: Node) -> void:
+	# 10/12: el canal de savia de la sala de la vena recta (objetos/vena_savia_3d.gd).
+	var ve := VenaSavia3D.new()
+	ve.name = pz.id
+	ve.preparar(pz.celda, int(float(pz.p.get("largo", 4.0))), String(pz.p.get("dir", "e")), bool(pz.p.get("llena", false)))
+	cont.add_child(ve)
+	pz.nodo = ve
+
+func _crear_tintero(pz: Pieza, cont: Node) -> void:
+	# 10/12: el tintero de savia (objetos/tintero_savia_3d.gd). La vena se enlaza en `_enlazar`.
+	var tn := TinteroSavia3D.new()
+	tn.name = pz.id
+	tn.preparar(pz.celda, String(pz.p.get("glifo", "")), String(pz.p.get("abierto", "")), mundo)
+	cont.add_child(tn)
+	pz.nodo = tn
+
+func _crear_muestrario(pz: Pieza, cont: Node) -> void:
+	# 27/11: sala muestrario de un pack (objetos/muestrario_piezas_3d.gd): cada pieza en su fila, a escala del juego, con su id en un rótulo que mira a la cámara. No bloquea nada (salvo lo que ya bloquee la propia pieza).
+	var cas_mu: float = Terreno3D.casilla
+	var plan_mu: Dictionary = MUESTRARIO.plan(String(pz.p.get("pack", "ss")), String(pz.p.get("grupo", "")), float(pz.p.get("ancho", 12.0)) * cas_mu)
+	var raiz_mu := Node3D.new()
+	raiz_mu.name = pz.id
+	cont.add_child(raiz_mu)
+	var esq_mu: Vector3 = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda) - 0.02) - Vector3(cas_mu * 0.5, 0.0, cas_mu * 0.5)
+	for it_mu in (plan_mu["piezas"] as Array):
+		var d_mu: Dictionary = it_mu
+		_colocar_pieza_arte(String(d_mu["id"]), raiz_mu, "m_" + String(d_mu["id"]), esq_mu + Vector3(float(d_mu["x"]), 0.0, float(d_mu["z"])), 0.0, Vector3.ONE)
+		_rotulo_muestrario(raiz_mu, String(d_mu["id"]), esq_mu + Vector3(float(d_mu["rx"]), 0.12, float(d_mu["rz"])), false)
+	for cab_mu in (plan_mu["cabeceras"] as Array):
+		_rotulo_muestrario(raiz_mu, String((cab_mu as Dictionary)["texto"]), esq_mu + Vector3(float((cab_mu as Dictionary)["x"]), 0.12, float((cab_mu as Dictionary)["z"])), true)
+	if float(plan_mu["fondo"]) > float(pz.p.get("alto", 8.0)) * cas_mu:
+		_avisar_pieza(pz, "el muestrario no cabe: pide %.1f casillas de alto y la pieza dice alto=%s" % [float(plan_mu["fondo"]) / cas_mu, str(pz.p.get("alto", 8.0))])
+	# `luz` (por defecto sí en la cueva: `lc` y `kit`; las ruinas se ven a la luz del día): una rejilla de luces blancas sin sombra, cada 5 casillas, para poder JUZGAR las piezas (la cueva del juego está casi a oscuras).
+	if bool(pz.p.get("luz", String(pz.p.get("pack", "ss")) != "ss")):
+		var paso_l: float = 5.0 * cas_mu
+		var n_x: int = maxi(1, int(ceil(float(pz.p.get("ancho", 12.0)) * cas_mu / paso_l)))
+		var n_y: int = maxi(1, int(ceil(float(pz.p.get("alto", 8.0)) * cas_mu / paso_l)))
+		for ly in range(n_y):
+			for lx in range(n_x):
+				var luz_mu := OmniLight3D.new()
+				luz_mu.light_color = Color(1.0, 0.96, 0.88)
+				luz_mu.light_energy = 1.7
+				luz_mu.omni_range = paso_l * 1.1
+				luz_mu.light_specular = 0.0
+				luz_mu.shadow_enabled = false
+				luz_mu.position = esq_mu + Vector3((float(lx) + 0.5) * paso_l, 4.0, (float(ly) + 0.5) * paso_l)
+				raiz_mu.add_child(luz_mu)
+	pz.nodo = raiz_mu
+
+func _crear_colmena(pz: Pieza, cont: Node) -> void:
+	var cm := Colmena3D.new()
+	cm.name = pz.id
+	cm.con_arbol = String(pz.p.get("arbol", "si")) != "no"      # 13/12: cuelga de un árbol propio (el golpe de tierra en el tronco la tira)
+	cm.vacia_inicial = bool(pz.p.get("vacia", false))
+	cm.preparar(pz.celda, nivel)
+	cont.add_child(cm)
+	pz.nodo = cm
+	if bool(pz.p.get("solido", false)) and not cm.con_arbol:
+		_cuerpo_jugadora(cm)      # 14/12: la colmena suelta en su banco (el cortín): la jugadora choca con el banco, que se queda aunque el panal caiga o arda
+
+func _crear_nube_veneno(pz: Pieza, cont: Node) -> void:
+	# F4: una nube de veneno (vida en s, 0 = permanente; radio en casillas). Cuelga del contenedor de piezas y se registra sola en EstadoZona3D.
+	var nb: NubeVeneno3D = NubeVeneno3D.crear(cont, Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda)), float(pz.p.get("vida", 6.0)), float(pz.p.get("radio", 1.0)))
+	nb.name = pz.id
+	pz.nodo = nb
+
+func _crear_respiradero(pz: Pieza, cont: Node) -> void:
+	# 18/11: la seta venenosa (antes reja; alias `seta_veneno`) que exhala una nube de veneno cada `cada` s y la extiende en `crece` s (objetos/respiradero_3d.gd). Cuelga del contenedor de piezas; las nubes que suelta, también.
+	var rp := Respiradero3D.new()
+	rp.name = pz.id
+	rp.preparar(pz.celda, float(pz.p.get("cada", Respiradero3D.CADA_DEFECTO)), float(pz.p.get("vida", Respiradero3D.VIDA_DEFECTO)), float(pz.p.get("radio", Respiradero3D.RADIO_DEFECTO)),
+		String(pz.p.get("dir", "")), float(pz.p.get("desfase", 0.0)), mundo as Node)
+	rp.apaga_con_agua = bool(pz.p.get("agua", true))
+	rp.crece = maxf(float(pz.p.get("crece", Respiradero3D.CRECE_DEFECTO)), 0.0)
+	rp.quema_s = maxf(float(pz.p.get("quema", Respiradero3D.QUEMA_DEFECTO)), 0.0)
+	rp.arde_s = maxf(float(pz.p.get("arde", Respiradero3D.ARDE_DEFECTO)), 0.1)
+	cont.add_child(rp)
+	pz.nodo = rp
+
+func _crear_balsa(pz: Pieza, cont: Node) -> void:
+	# 18/11: plataforma que flota cuando el agua de su casilla llega a `calado` y deriva por la `ruta` hasta el muelle (objetos/balsa_3d.gd). El cofre que lleva se le pone en `_enlazar`.
+	var ba2 := Balsa3D.new()
+	ba2.name = pz.id
+	var ruta_b: Array = [pz.celda]
+	ruta_b.append_array(pz.p.get("ruta", []))
+	ba2.preparar(ruta_b, float(pz.p.get("calado", Balsa3D.CALADO_DEFECTO)), float(pz.p.get("vel", Balsa3D.VEL_DEFECTO)))
+	ba2.admite_carga = bool(pz.p.get("carga", false))
+	ba2.roca_tam = String(pz.p.get("roca", ""))        # 15/12 (escora): lleva una roca que la tierra hace rodar a la casilla vecina
+	ba2.mundo_ref = mundo as Node
+	cont.add_child(ba2)
+	pz.nodo = ba2
+
+func _crear_pnj(pz: Pieza, cont: Node) -> void:
+	var hb := Habla3D.new()       # 19/12: persona que habla / papel que se lee (objetos/habla_3d.gd)
+	hb.name = pz.id
+	hb.preparar(pz.tipo, pz.celda, pz.p)
+	cont.add_child(hb)
+	pz.nodo = hb
+
+func _crear_nido(pz: Pieza, cont: Node) -> void:
+	var nd2 := Nido3D.new()
+	nd2.name = pz.id
+	nd2.preparar(pz.celda)
+	cont.add_child(nd2)
+	pz.nodo = nd2
+
+func _crear_arbol(pz: Pieza, cont: Node) -> void:
+	# F1: un árbol que se SACUDE con el golpe F (papel `sacudible` de Reactivo3D). Modelo de la maqueta (`_pieza`) o, sin él, un tronco y una copa de primitivas.
+	var vis_a: Node3D = null
+	var id_a: String = String(pz.p.get("modelo", "arbol_redondo"))
+	if mundo is Object and (mundo as Object).has_method("_pieza"):
+		vis_a = (mundo as Object).call("_pieza", id_a) as Node3D
+	if vis_a == null:
+		vis_a = _arbol_primitivo()
+	# RF09 (14/12): `talable=si` = tres golpes de tierra lo derriban y deja tocón y tronco (objetos/arbol_talable_3d.gd). Sin la clave, el árbol de siempre.
+	var ar: Reactivo3D = null
+	if bool(pz.p.get("talable", false)):
+		var at := ArbolTalable3D.new()
+		at.nivel = nivel
+		at.rebrota_s = float(pz.p.get("rebrota", ArbolTalable3D.REBROTA_S))
+		if mundo != null and (mundo as Object).has_method("_al_tender_losa"):
+			at.al_flotar = func(c_f: Vector2i) -> void: (mundo as Object).call("_al_tender_losa", c_f)
+		if mundo is Object and (mundo as Object).has_method("_pieza"):
+			at.modelos = func(id_m: String) -> Node3D: return (mundo as Object).call("_pieza", id_m) as Node3D
+		if mundo is Object and (mundo as Object).has_method("_nuevo_reactivo"):
+			at.fabrica_tronco = func(c_t: Vector2i, p_t: Vector3, m_t: Node3D) -> Reactivo3D:
+				return (mundo as Object).call("_nuevo_reactivo", "tronco", c_t, p_t, m_t, "") as Reactivo3D
+		ar = at
+	else:
+		ar = Reactivo3D.new()
+	ar.name = pz.id
+	ar.add_child(vis_a)
+	var fx_a: Variant = (mundo as Object).get("_fx") if mundo is Object else null
+	ar.preparar("arbol", pz.celda, "", fx_a as Vfx3D, vis_a)
+	ar.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda))
+	cont.add_child(ar)
+	Terreno3D.bloquear_celda(pz.celda)
+	pz.nodo = ar
+
+func _crear_mecanismo(pz: Pieza, cont: Node) -> void:
+	# 2/12: los mecanismos de las ruinas (objetos/trampa_mecanica_ruinas.gd) como pieza: atasco por peso, golpe que rompe y la prensa que pisa.
+	var mc: Node3D = MECANISMO_RUINAS.new()
+	mc.name = pz.id
+	mc.call("preparar", String(pz.p.get("tipo", "pinchos")), pz.celda, null, {"dir": String(pz.p.get("dir", "e")), "cada": float(pz.p.get("cada", 2.4)),
+		"desfase": float(pz.p.get("desfase", 0.0)), "largo": int(pz.p.get("largo", 2)), "dura": float(pz.p.get("dura", 0.65))})
+	cont.add_child(mc)
+	pz.nodo = mc
+
+func _crear_colgante(pz: Pieza, cont: Node) -> void:
+	# 7/12 (decisión de Pablo): pesos colgando con cuerdas por el aire (objetos/peso_colgante_3d.gd). La reja que levanta se enlaza en `_enlazar`.
+	var pc := PesoColgante3D.new()
+	pc.name = pz.id
+	pc.preparar(pz.celda, pz.p)
+	cont.add_child(pc)
+	pz.nodo = pc
+
+func _crear_pared_hueca(pz: Pieza, cont: Node) -> void:
+	var ph := ParedHuecaPulso3D.new()
+	ph.name = pz.id
+	ph.preparar(pz.celda, String(pz.p.get("flag", "")), mundo as Node, String(pz.p.get("mira", "")))
+	cont.add_child(ph)
+	pz.nodo = ph
 
 ## 1/12 · RECOLECTABLES AL AZAR: sortea el reparto de la pieza `zona_recolectables` (azar de verdad en cada carga; `RecolectablesAzar.semilla_forzada` >= 0 lo fija) y monta cada elegido con el
 ## camino de siempre (`_crear` de una pieza de planta), SIN registrarlo entre las piezas del mapa (`rec_azar_N` no es enlazable ni estable entre cargas). `pz.nodo` es un marcador vacío.

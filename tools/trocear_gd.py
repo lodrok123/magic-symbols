@@ -350,7 +350,7 @@ def partir_match(argv):
     eol = '\r\n' if '\r\n' in crudo else '\n'
     L = crudo.replace('\r\n', '\n').split('\n')
 
-    ini = next((i for i, l in enumerate(L) if re.match(r'^(static )?func ' + re.escape(a.funcion) + r'\\(', l)), None)
+    ini = next((i for i, l in enumerate(L) if re.match(r'^(static )?func ' + re.escape(a.funcion) + r'\(', l)), None)
     if ini is None:
         sys.exit('no encuentro la funcion')
     # el cuerpo acaba en la ultima linea con sangria antes de la siguiente declaracion de columna 0 (los comentarios de columna 0 no cuentan)
