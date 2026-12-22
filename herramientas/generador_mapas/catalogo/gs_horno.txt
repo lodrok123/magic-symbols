@@ -1,0 +1,31 @@
+; catalogo gs_horno
+; titulo El horno comunal
+; tipo premio
+; necesita fuego+flecha | -
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). La puerta de hierro del horno está bajada. La manivela se perdió; el contrapeso sigue atado a su poste. Abandono: atrancado. Agua: fuego o a mano. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Quemar el cabo que sujeta el contrapeso.
+; alternativa B Empujar la piedra de moler hasta la losa del pestillo.
+; prueba solucion A: golpe fuego cp con flecha desde 2:6 | espera cp tirando | espera rj abierta | max 10 | abre cofre
+; prueba solucion B: empuja ro e 2 | espera placa activo | espera rj abierta | max 10 | abre cofre
+; prueba nada: nunca rj abierta | durante 5
+; prueba nada_agua: golpe agua cp con flecha desde 2:6 | nunca rj abierta | durante 5
+#########
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza cp colgante 2 4 tipo=contrapeso lado=n
+; pieza placa pulsador 6 5 modo=presencia peso=1
+; pieza ro roca_empujable 4 5 tam=pequena
+; puzle suelta cuando=placa.pulsado hace=cp.soltar
+; puzle abre cuando=cp.tira hace=rj.abrir

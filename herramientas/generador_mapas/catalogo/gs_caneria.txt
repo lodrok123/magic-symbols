@@ -1,0 +1,35 @@
+; catalogo gs_caneria
+; titulo La cañería enterrada
+; tipo premio
+; necesita agua+flecha+raido | fuego+flecha+agua
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto toma.activado
+; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). La toma quedó tras unos barrotes soldados. La cañería de piedra pasa por debajo y sigue entera. Abandono: sellado. Agua: pulso (raido). Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Un pulso de agua sobre la cañería corre por debajo de los barrotes.
+; alternativa B Reventar el tabique flojo con el barril y regar la pila de dentro.
+; prueba solucion A: golpe agua 4:3 con flecha+raido desde 2:3 | espera toma activo | max 6 | abre cofre
+; prueba solucion B: lleva ba 4:6 desde 3:6 | golpe fuego 4:6 con flecha desde 1:6 | espera tabique roto | max 8 | cruza 3:6 a 6:6 | golpe agua pila con flecha desde 7:6 | espera pila activo | max 5
+; prueba nada: nunca toma activo | durante 5
+; prueba nada_flecha: golpe agua barrotes con flecha+flecha desde 3:2 | nunca toma activo | durante 5
+; prueba nada_fuego: golpe fuego 4:3 con flecha+raido desde 2:3 | nunca toma activo | durante 5
+#########
+#....#..#
+#.......#
+#....#..#
+#....#..#
+#....#..#
+#.......#
+#....####
+#.#######
+; pieza veta veta 4 3 celdas=4,3+4,2+5,2+6,2
+; pieza barrotes puerta 5 2 modelo=reja
+; pieza toma receptor 7 2 elemento=agua flag=$NIVEL.$ID.pulso
+; pieza tabique muro 5 6 golpes=2
+; pieza ba barril 1 1 tam=pequeno
+; pieza pila pulsador 7 4 modo=agua
+; puzle ramal_a cuando=toma.activado hace=flag.poner($NIVEL.$ID.ramal)
+; puzle ramal_b cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
+; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+tonico_tinta:1

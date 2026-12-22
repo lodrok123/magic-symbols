@@ -1,0 +1,78 @@
+# Gondemunde: los subniveles (22/12/2026)
+
+Pedido de Pablo: salas pequeñas con recompensa rápida en las zonas abiertas, y dos zonas grandes, la **Prisión Moura** y la **Torre de Hedra**. Los puzles son mecanismos y lugares olvidados que el tiempo ha dejado inservibles. Los principales son de agua y cada uno usa una forma distinta. La tierra se gana en la torre.
+
+Está montado en la rama `claude/gondemunde-subniveles`. Se juega con `tools\probar_gondemunde.cmd`.
+
+## La idea
+
+Gondemunde se quedó sin agua y todo lo que movía el agua se paró. **Nada está cerrado con llave: está seco, tapiado, atascado o desmontado.** La jugadora no resuelve cerraduras, repara un sitio. Cada arreglo cambia algo que se ve: el pozo del claustro sube, las tablas flotan, la hiedra reverdece.
+
+Reglas que siguen todas las salas:
+
+1. Se ve qué era el mecanismo y por qué no va.
+2. Lo que abre la reja está unido a ella por un canal, una cuerda o un peso.
+3. Hay más de una manera, con ideas distintas. Las excepciones se dicen abajo.
+4. Ningún camino obligatorio pide un glifo que se pueda haber dejado atrás (rebote, suelo y buscar salen de cofres).
+
+## Cómo se une a Gondemunde
+
+```
+barrio ── 4 puertas (E) ──► casas ──► vuelve a la misma puerta
+corredor ─► quinta celda (sello de agua) ── trampilla (E) ──► PRISIÓN MOURA ──► aljibe ──► claustro, con el pozo ya lleno
+pozo + antorchas + molino ──► puerta de la TORRE DE HEDRA ──► cima (sello de tierra) ── grúa ──► calle ──► umbral
+```
+
+- La trampilla está en la celda donde se gana el agua: lo primero que se hace con ella es bajar a usarla.
+- Devolver el agua a la prisión **es** la obra del pozo. Antes esa obra era echar agua a un cubo en el claustro.
+- Los braseros encendidos del corredor se recuerdan al entrar y salir de un subnivel.
+
+## Las casas del barrio: una idea y un cofre
+
+| Casa | Qué le pasa | Maneras de abrirla | Cofre |
+|---|---|---|---|
+| El horno comunal | atrancado: falta la manivela | quemar el cabo del contrapeso · empujar la piedra a la losa | 35 de oro y poción |
+| La bodega hundida | sellada por el derrumbe | barril al muro y prenderlo · calentar la piedra y echarle agua | 40 de oro y tónico de tinta |
+| El lavadoiro | a medio llenar, el arcón va en una batea | llenar el caño · llenarlo con el haz · quemar la soga y vaciarlo | 35 de oro y poción |
+| El lagar | desmontado: nadie carga la viga | llenar la cuba con un haz o tres flechas · empujar la piedra debajo | 45 de oro y poción |
+
+Las cuatro se pueden abrir al llegar, solo con fuego o empujando. Quien vuelva con agua tiene además la otra manera en la bodega, el lavadoiro y el lagar.
+
+## La Prisión Moura: tres ramales hacia un aljibe
+
+Los tres ramales que llenaban el aljibe están cortados. Cada uno llena un tercio y se hacen en cualquier orden. Con los tres, las tablas quedan a ras, se cruza y se sale al claustro.
+
+| Ramal | Sala | Qué le pasa | Forma de agua | Otra manera |
+|---|---|---|---|---|
+| Norte | Las tres pilas de la guardia | se secan en 8 s | **muro** de tres casillas | tres flechas seguidas |
+| Norte | La cañería enterrada | toma tras barrotes soldados | **pulso** por debajo | barril al tabique y regar la pila |
+| Oeste | La balanza del carcelero | falta contrapeso | **haz** con medida: soltar a tiempo | una piedra que pesa lo mismo |
+| Oeste | La acequia tapiada | la taparon con las celdas | **rebote** por la pared rota | quemar el cabo de la verja |
+| Este | El último guardia | goblin que arde desde el incendio | **suelo**: trampa de vapor | apagarlo con una flecha y pelear |
+| Este | Las bocas de fuego | lo único que aún funciona | **flecha** para apagarlas 8 s y cruzar | tapar una con la piedra |
+
+## La Torre de Hedra: el depósito de la ciudadela, en cinco plantas
+
+| Planta | Qué le pasa | Cómo se sube |
+|---|---|---|
+| 1 · El pozo de la escalera | la escalera flotaba y el pozo está seco | llenar el pozo por el embudo: las tablas suben |
+| 2 · El tapón de cal | la cal cegó la puerta | calentarla y enfriarla: con el caño tapado, con agua propia o con el cántaro |
+| 3 · Las dos tomas | se abrían entre dos personas | ponerse a un lado y atravesar las dos con un **haz**, o un muro ancho |
+| 4 · La hiedra de la escalera | la escalera cayó y la hiedra está seca | regar las raíces (**toque**, flecha o cántaro): la hiedra tiende el paso |
+| 5 · La cima | la grúa de los constructores, al otro lado de un hueco | **aquí se gana la tierra**; con ella se tiende la pasarela a la grúa y a un cofre épico |
+
+La cima es a cielo abierto, con luz de atardecer: es el único sitio con sol de los tres.
+
+## Lo que conviene mirar al jugar
+
+- **El pozo de la escalera** tiene una sola idea (agua al embudo). Lo dejé sencillo porque presenta la torre.
+- **La cima**: quien no cogió el glifo «suelo» en el Bosque 03 consigue la tierra, pero no cruza a la grúa ni al cofre épico; baja por la escalera.
+- **Las tres pilas**: el muro pide tres huecos de glifo. En la ruta se llega con tres (el del elemental de la cueva); si no, valen las flechas.
+- Los números fáciles de tocar: 8 s de las pilas y de las bocas de fuego, y el margen de la balanza.
+
+## Dónde está cada cosa
+
+- `herramientas/montar_gondemunde.py`: la única fuente de las quince salas y los tres niveles (planos, piezas, pruebas y vestido). Los mapas `Gond*.txt` no se editan a mano.
+- `herramientas/prueba_gondemunde_salas.gd`: prueba las soluciones y los casos que no deben funcionar, en su nivel.
+- `herramientas/prueba_ruinas01_recorrido.gd`: Gondemunde entera a pie, viajando entre los niveles.
+- `docs/conceptos/gondemunde_subniveles/`: la tanda del laboratorio, con plano y fotos de cada sala.

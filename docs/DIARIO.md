@@ -18475,3 +18475,14 @@ Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; s
 - **El polvorín y La mecha de dos puntas:** si explota el barril del cofre, el cofre revienta. Queda chamuscado, con la tapa volcada al lado, tablas y ceniza, y un aviso dice que se ha perdido el premio. Es la clave `fragil=si` de la pieza `cofre` (condición y señal `roto`); los demás cofres aguantan como siempre. Vuelve entero, con su barril, al entrar otra vez en el nivel.
 - **Los setos secos** son algo más pajizos y llevan hojas ocres en las ramas y a sus pies, que se tuestan y desaparecen con el seto. Vale para todos los niveles con setos secos, no solo para estos.
 - **Pruebas:** los once `qe_*` en el comprobador y `prueba_quimica_entorno` (casos 11 y 12 nuevos), 0 fallos. Niveles PtQuimicaBosque y PtQuimicaRuinas regenerados, fotos y láminas nuevas. Sin jugar por Pablo.
+
+## 22/12/2026 · Gondemunde: las casas, la Prisión Moura y la Torre de Hedra
+
+- **Pablo (chat, 22/12):** «Monta los subniveles de goundemounde. Detecta zonas abiertas con pequeños puzzles y crea salas con recompensa rapida. Despues hay dos zonas mas grandes la prision moura y la torre ded hedra […] mecanismos o lugares olvidados que debido al tiempo no son funcionales […] Los puzzles principales seran de tematica agua […] aprovechen las distintas formas y glifos para agua. En la torre de hedra se conseguira la tierra.»
+- **Montado:** tres niveles que cuelgan de Gondemunde (`GondCasas`, `GondPrision`, `GondTorre`) con quince salas. Propuesta: `docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md`.
+- **Cambia la obra del pozo:** ya no es echar agua a un cubo en el claustro, sino devolver el agua a la prisión y llenar su aljibe. La trampilla está en la quinta celda, donde se gana el agua.
+- **Cambia la torre:** sus plantas salen de Ruinas_01 a un nivel propio, con cinco salas nuevas.
+- **Fuente única:** `herramientas/montar_gondemunde.py`. Los mapas `Gond*.txt` no se editan a mano.
+- **Arreglado de paso:** los braseros encendidos del corredor se apagaban al salir de Gondemunde y volver; ahora se recuerdan.
+- **Pruebas:** 68 de soluciones y casos que no deben funcionar, 0 fallos. Recorrido a pie en los dos órdenes, llegada desde el Canouro y casas: 0 fallos, sin teletransportes. Regresión: `prueba_ruinas01`, `prueba_nivel_ruta` (Ruinas_01 y BosqueCabana), `prueba_huecos_ruta` y `prueba_ruta_demo`, 0 fallos.
+- **Falta:** que lo juegue Pablo, y el visto bueno de las quince salas en el laboratorio (tanda `gondemunde_subniveles`). El storyboard de Gondemunde que prepara Pablo puede cambiar lo que pasa entre salas.

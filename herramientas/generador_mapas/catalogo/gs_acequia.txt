@@ -1,0 +1,34 @@
+; catalogo gs_acequia
+; titulo La acequia tapiada
+; tipo premio
+; necesita agua+flecha+rebote | fuego+flecha+agua
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto pila.activo
+; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). Al hacer las celdas tapiaron la toma de agua. Queda una pared rota y una verja de servicio atada. Abandono: tapiado. Agua: rebote. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Por el hueco de la pared rota, el agua rebota en el fondo y entra en la pila.
+; alternativa B Quemar el cabo de la verja y entrar a mojarla.
+; prueba solucion A: golpe agua 6:5 con flecha+rebote desde 4:2 | espera pila activo | max 6 | abre cofre
+; prueba solucion B: golpe fuego cabo con flecha desde 3:4 | espera cabo rota | espera rj abierta | max 6 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre
+; prueba nada: nunca pila activo | durante 5
+; prueba nada_sin_rebote: golpe agua 7:6 con flecha+flecha+flecha desde 4:2 | nunca pila activo | durante 5
+; prueba nada_cabo: golpe agua cabo con flecha desde 3:4 | nunca rj abierta | durante 5
+##########
+#....#..##
+#....#..##
+#.......##
+#....#..##
+#....#..##
+#....##R##
+#........#
+####.#####
+; muros_ruina 5 0 9 6
+; pieza ventana decorado 5 3 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza pila pulsador 7 1 modo=agua
+; pieza cabo cuerda 1 4
+; pieza rj puerta 7 6 modelo=reja
+; puzle abre cuando=cabo.rota hace=rj.abrir
+; puzle ramal cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
+; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1

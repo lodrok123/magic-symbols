@@ -1,0 +1,33 @@
+; catalogo gs_balanza
+; titulo La balanza del carcelero
+; tipo paso
+; necesita agua+haz | -
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). Pesaban el pan de los presos contra una pesa de piedra. La reja solo sube si los dos platos pesan lo mismo. Abandono: desmontado. Agua: haz sostenido. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Llenar la tinaja con el haz y soltar a tiempo.
+; alternativa B Si te pasas, el fuego evapora un poco.
+; alternativa C Poner en el plato una piedra que pese lo mismo que la pesa.
+; prueba solucion A: golpe agua bz con linea_x desde 3:5 sostener 2.0 | espera rj abierta | max 4 | cruza 4:4 a 4:0
+; prueba solucion B: golpe agua bz con linea_x desde 3:5 sostener 2.9 | reposo 1.0 | golpe fuego bz con flecha desde 3:5 | espera rj abierta | max 4
+; prueba solucion C: empuja ro e 2 | empuja ro n 3 | espera rj abierta | max 6
+; prueba nada: nunca rj abierta | durante 5
+; prueba nada_poco: golpe agua bz con linea_x desde 3:5 sostener 0.8 | nunca rj abierta | durante 4
+; prueba nada_pasarse: golpe agua bz con linea_x desde 3:5 sostener 2.9 | reposo 1.0 | nunca rj abierta | durante 4
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza rj puerta 4 0 modelo=reja
+; pieza bz colgante 3 2 tipo=balanza en=5,2 lado=n chorro=3 justa=0.3 pesa=2
+; pieza ro roca_empujable 1 5 tam=mediana
+; puzle abre cuando=bz.equilibrada hace=rj.abrir
+; puzle cierra cuando=bz.desequilibrada hace=rj.cerrar

@@ -1,0 +1,169 @@
+{
+ "puzzles": [
+  {
+   "id": "gs_horno",
+   "titulo": "1 · El horno comunal",
+   "nivel": "Gondemunde · barrio",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Forma: fuego o a mano.",
+   "antes": "La puerta de hierro del horno está bajada. La manivela se perdió; el contrapeso sigue atado a su poste. (atrancado)",
+   "solucion": "Quemar el cabo que sujeta el contrapeso. Empujar la piedra de moler hasta la losa del pestillo.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_horno` del catálogo."
+  },
+  {
+   "id": "gs_bodega",
+   "titulo": "2 · La bodega hundida",
+   "nivel": "Gondemunde · barrio",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: fuego y agua.",
+   "antes": "El techo cayó sobre la puerta de la despensa. Queda un barril pequeño de aceite. (sellado)",
+   "solucion": "Llevar el barril al derrumbe y prenderlo de lejos. Calentar la piedra y echarle agua: se parte.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_bodega` del catálogo."
+  },
+  {
+   "id": "gs_lavadoiro",
+   "titulo": "3 · El lavadoiro",
+   "nivel": "Gondemunde · barrio",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: flecha o haz.",
+   "antes": "El lavadero se quedó a medias: la batea con el arcón está varada donde no se llega. (seco)",
+   "solucion": "Regar la pila: el caño llena el lavadero y la batea viene a la orilla. Llenarlo a pulso con el haz. Quemar la soga de la trampilla: el lavadero se vacía y se baja andando.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_lavadoiro` del catálogo."
+  },
+  {
+   "id": "gs_lagar",
+   "titulo": "4 · El lagar",
+   "nivel": "Gondemunde · barrio",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: haz (llenar a chorro).",
+   "antes": "La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso. (desmontado)",
+   "solucion": "Llenar la cuba con un haz de agua sostenido, o con tres flechas. Empujar la piedra del lagar debajo del gancho.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_lagar` del catálogo."
+  },
+  {
+   "id": "gs_tres_pilas",
+   "titulo": "5 · Las tres pilas de la guardia",
+   "nivel": "Gondemunde · Prisión Moura",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: muro ancho.",
+   "antes": "La reja de la guardia bebía de tres pilas a la vez. Ahora pierden el agua: a los ocho segundos están secas. (seco)",
+   "solucion": "Un muro de agua de tres casillas las llena todas a la vez. Tres flechas de agua seguidas, antes de que se seque la primera.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_tres_pilas` del catálogo."
+  },
+  {
+   "id": "gs_caneria",
+   "titulo": "6 · La cañería enterrada",
+   "nivel": "Gondemunde · Prisión Moura",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: pulso (raido).",
+   "antes": "La toma quedó tras unos barrotes soldados. La cañería de piedra pasa por debajo y sigue entera. (sellado)",
+   "solucion": "Un pulso de agua sobre la cañería corre por debajo de los barrotes. Reventar el tabique flojo con el barril y regar la pila de dentro.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_caneria` del catálogo."
+  },
+  {
+   "id": "gs_balanza",
+   "titulo": "7 · La balanza del carcelero",
+   "nivel": "Gondemunde · Prisión Moura",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: haz sostenido.",
+   "antes": "Pesaban el pan de los presos contra una pesa de piedra. La reja solo sube si los dos platos pesan lo mismo. (desmontado)",
+   "solucion": "Llenar la tinaja con el haz y soltar a tiempo. Si te pasas, el fuego evapora un poco. Poner en el plato una piedra que pese lo mismo que la pesa.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_balanza` del catálogo."
+  },
+  {
+   "id": "gs_acequia",
+   "titulo": "8 · La acequia tapiada",
+   "nivel": "Gondemunde · Prisión Moura",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: rebote.",
+   "antes": "Al hacer las celdas tapiaron la toma de agua. Queda una pared rota y una verja de servicio atada. (tapiado)",
+   "solucion": "Por el hueco de la pared rota, el agua rebota en el fondo y entra en la pila. Quemar el cabo de la verja y entrar a mojarla.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_acequia` del catálogo."
+  },
+  {
+   "id": "gs_calefactor",
+   "titulo": "9 · El último guardia",
+   "nivel": "Gondemunde · Prisión Moura",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: suelo (trampa de vapor).",
+   "antes": "El cuerpo de guardia ardió y su último goblin arde todavía. Sigue haciendo la ronda. (apagado a medias)",
+   "solucion": "Plantar agua en el suelo y dejar que la pise: el vapor lo ciega. Apagarlo con una flecha de agua y pelear.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_calefactor` del catálogo."
+  },
+  {
+   "id": "gs_ronda",
+   "titulo": "10 · Las bocas de fuego",
+   "nivel": "Gondemunde · Prisión Moura",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: flecha (apagar a tiempo).",
+   "antes": "Las bocas que guardaban la toma no se apagaron nunca. Barren el paso de lado a lado. (lo único que aún funciona)",
+   "solucion": "Mojar las dos bocas y cruzar antes de que vuelvan a arder. Tapar una con la piedra caída y mojar solo la otra.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_ronda` del catálogo."
+  },
+  {
+   "id": "gs_pozo",
+   "titulo": "11 · El pozo de la escalera",
+   "nivel": "Gondemunde · Torre de Hedra",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: flecha.",
+   "antes": "La escalera flotaba. Sin agua, sus tablas están en el fondo del pozo. (seco)",
+   "solucion": "Agua al embudo: el caño llena el pozo y las tablas suben.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_pozo` del catálogo."
+  },
+  {
+   "id": "gs_cal",
+   "titulo": "12 · El tapón de cal",
+   "nivel": "Gondemunde · Torre de Hedra",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: fuego y agua (choque térmico).",
+   "antes": "La cal ha cegado la puerta de la caldera. Un caño gotea todavía, pero una piedra lo tapa. (atascado)",
+   "solucion": "Apartar la piedra y calentar la cal: el caño la enfría y se parte. Calentarla y echarle agua. Calentarla y romper el cántaro de agua que hay al lado.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_cal` del catálogo."
+  },
+  {
+   "id": "gs_dos_tomas",
+   "titulo": "13 · Las dos tomas",
+   "nivel": "Gondemunde · Torre de Hedra",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: haz (atravesar).",
+   "antes": "Las dos tomas del depósito se abrían a la vez, entre dos personas. Ahora solo estás tú. (atascado)",
+   "solucion": "Ponerse a un lado y atravesar las dos con un solo haz. Un muro de agua tan ancho que moje las dos.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_dos_tomas` del catálogo."
+  },
+  {
+   "id": "gs_hiedra",
+   "titulo": "14 · La hiedra de la escalera",
+   "nivel": "Gondemunde · Torre de Hedra",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: toque.",
+   "antes": "La escalera cayó al depósito. La hiedra que da nombre a la torre está seca, con las raíces en un hueco de piedra. (seco)",
+   "solucion": "Un toque de agua en sus raíces. Una flecha de agua. Romperle encima el cántaro que quedó en el rincón.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_hiedra` del catálogo."
+  },
+  {
+   "id": "gs_cima",
+   "titulo": "15 · La cima",
+   "nivel": "Gondemunde · Torre de Hedra",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Forma: tierra (primer uso).",
+   "antes": "Arriba, el sello de tierra. Al otro lado del suelo caído, la grúa de los constructores todavía baja a la calle. (desmontado)",
+   "solucion": "Tender losas de tierra sobre el hueco. Bajar por donde has subido.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_cima` del catálogo."
+  }
+ ]
+}

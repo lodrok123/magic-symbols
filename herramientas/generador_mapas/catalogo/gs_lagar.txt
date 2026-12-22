@@ -1,0 +1,31 @@
+; catalogo gs_lagar
+; titulo El lagar
+; tipo premio
+; necesita agua+haz | agua+flecha | -
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso. Abandono: desmontado. Agua: haz (llenar a chorro). Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Llenar la cuba con un haz de agua sostenido, o con tres flechas.
+; alternativa B Empujar la piedra del lagar debajo del gancho.
+; prueba solucion A: golpe agua cuba con linea_x desde 2:6 sostener 2.4 | espera rj abierta | max 8 | abre cofre
+; prueba solucion A2: golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | espera rj abierta | max 8
+; prueba solucion B: empuja ro o 3 | espera rj abierta | max 16 | abre cofre
+; prueba nada: nunca rj abierta | durante 5
+; prueba nada_una: golpe agua cuba con flecha desde 2:6 | nunca rj abierta | durante 6
+; prueba nada_fuego: golpe fuego cuba con flecha desde 2:6 | nunca rj abierta | durante 5
+#########
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza cuba colgante 2 4 tipo=cubo pide=2 dosis=3 chorro=1.8 lado=n
+; pieza ro roca_empujable 5 4 tam=mediana
+; puzle abre cuando=cuba.tira hace=rj.abrir

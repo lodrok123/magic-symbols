@@ -769,7 +769,7 @@ func _puerta_celda(sello:bool):
 const CELDA_QUINTA:=3
 const CELDA_Z:=-16.32        ## z de la puerta de la quinta celda
 const CELDA_X0:=3.3          ## cara interior del muro de la cárcel, hacia el este
-const CELDA_X1:=7.75         ## cara interior del muro del fondo
+const CELDA_X1:=10.05        ## cara interior del muro del fondo (22/12: una casilla más al este: la trampilla de la prisión va delante del cofre)
 
 ## La puerta abierta: arco, jambas y dintel, sin barrotes ni panel. Lo que dibujaría la puerta cerrada se dibuja igualmente, 40 m bajo el suelo, para que el
 ## estado de la semilla al acabar sea el mismo que con la puerta de siempre (el resto de la cárcel y el patio no se barajan).
@@ -798,6 +798,18 @@ func _celda_quinta():
 	_muro(CELDA_X1+.25,zc+1.5,3.6+.9+3.,7.,.5,PI*.5,GRIS)     # 21/12: tan alto como el muro del patio y alargado hacia la cámara, para que ni por encima ni por el extremo se vea el césped ni el árbol de fuera
 	_s(CELDA_X0+.55,.07,zc+.5,.9,.14,.7,Color(.4,.31,.12),.3)           # paja del jergón
 	_s(CELDA_X0+1.15,.05,zc+.2,.6,.1,.5,Color(.36,.28,.11),-.5)
+	# 22/12/2026: la trampilla abierta que baja a la Prisión Moura (casilla 11,8 del mapa): hueco negro con marco, escala de mano y la tapa de roble apoyada en el muro del norte.
+	var xt:=4.75
+	_s(xt,.04,zc,1.06,.02,1.06,Color(.008,.008,.007))
+	for lado in [-1,1]:
+		_s(xt+lado*.62,.07,zc,.2,.16,1.44,CAL*.8)
+		_s(xt,.07,zc+lado*.62,1.44,.16,.2,CAL*.8)
+		_s(xt+lado*.24,.2,zc-.42,.07,.62,.07,ROBLE)
+	for k in 2:
+		_s(xt,.12+k*.26,zc-.42,.5,.05,.05,ROBLE)
+	_s(xt,.62,zc-1.17,1.12,1.16,.09,ROBLE)
+	_s(xt,.36,zc-1.11,1.0,.09,.05,HIERRO)
+	_s(xt,.9,zc-1.11,1.0,.09,.05,HIERRO)
 	for k in 2:
 		_s(CELDA_X1-.12,1.15+k*.55,zc-.45+k*.9,.14,.14,.14,HIERRO)       # argollas de los grilletes
 		_s(CELDA_X1-.26,.75+k*.5,zc-.45+k*.9,.1,.8,.08,HIERRO,0,.2)

@@ -1,0 +1,138 @@
+#################################################
+#################################################
+#################################################
+#######.################.########################
+#######.#############.......#####################
+####.......##########       #####################
+#####~~~~~###########.......#####################
+#####~~~~~###########.......#####################
+####.......##########.......#####################
+####.......##########.......#####################
+####.......#############.########################
+#######.#########################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#######.################################.########
+#######R################################R########
+####.......#########.....############.......#####
+#####ccccc##########........#########.......#####
+#####ccccc##########.....############.......#####
+#####ccccc##########.....############.......#####
+####.......#########.....############.......#####
+####...S...#########.....############.......#####
+#######.##############.#################.########
+#################################################
+#################################################
+#################################################
+; LA TORRE DE HEDRA (el depósito de agua de la ciudadela) · ESTE ARCHIVO LO ESCRIBE herramientas/montar_gondemunde.py: los cambios se hacen allí.
+; Propuesta: docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md. Se juega con escenas/PruebaGondTorre.tscn.
+; techo -1 13 50 33
+; techo -1 -1 15 12
+
+; ---- EL POZO DE LA ESCALERA (gs_pozo) · La escalera flotaba. Sin agua, sus tablas están en el fondo del pozo. ----
+; pieza cat1_rj puerta 7 21 modelo=reja abierto=gondtorre.gs_pozo.puerta
+; pieza cat1_pozo cuenca 5 23 celdas=5,23..9,25
+; pieza cat1_cano manantial 5 23 caudal=8 volumen=0 rampa=no inicia=no
+; pieza cat1_tablas puente_tablas 7 25 celdas=7,25+7,24+7,23 margen=0.2
+; pieza cat1_embudo pulsador 9 26 modo=agua rearme=2
+; puzle cat1_llena cuando=cat1_embudo.pulsado hace=cat1_cano.abrir_cauce(8,75)
+; puzle cat1_marca cuando=cat1_embudo.pulsado hace=flag.poner(gondtorre.gs_pozo.lleno)
+; puzle cat1_abre cuando=cat1_tablas.a_ras hace=cat1_rj.abrir
+; atrezo tinaja_ruina 3 26 dx=0.80 dz=0.00 giro=87 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 3 26 dx=0.80 dz=1.15 giro=88 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 3 27 dx=0.80 dz=0.00 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo lost_box_a 11 27 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_farol_pared 5 21 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 9 21 dz=0.42 dy=0.45
+; atrezo ss_hangingivy_02 8 21 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_03 10 21 dz=0.40 dy=1.2 escala=0.9
+; atrezo raices_musgo 4 22 dx=-0.4 dz=-0.4 escala=0.7 sombra=no
+; atrezo lost_fern_a 10 22 dx=0.4 dz=-0.3
+; atrezo calca_triquetra_suelo 7 27
+; boquete 7.5 24 1.1
+; zona 3,20..11,28 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
+
+; ---- EL TAPÓN DE CAL (gs_cal) · La cal ha cegado la puerta de la caldera. Un caño gotea todavía, pero una piedra lo tapa. ----
+; pieza cat2_muro muro 25 23 golpes=2
+; pieza cat2_go trampa_dragon 19 23 mira=e ciclo=1.5,5 alcance=6 elemento=agua agua=no
+; pieza cat2_ro roca_empujable 21 23 tam=mediana
+; pieza cat2_ti jarron 24 24 contenido=agua
+; atrezo lost_bag_a 19 25 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_bag_a 19 25 dx=0.46 dz=0.92 giro=88 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_bag_a 19 26 dx=0.46 dz=0.00 giro=89 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_box_a 19 27 dx=0.46 dz=-0.92 giro=90 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_box_a 19 27 dx=0.46 dz=0.00 giro=91 bloquea=si r=0.27 ancho=0.53
+; atrezo tinaja_ruina 25 26 dx=-0.80 dz=0.00 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 26 dx=-0.80 dz=1.15 giro=-87 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo sh_farol_pared 21 21 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 23 21 dz=0.42 dy=0.45
+; atrezo ss_hangingivy_04 24 21 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_rubble_01 24 22 dx=0.4 dz=-0.4 escala=0.7
+; boquete 22 25 0.9
+; zona 19,20..28,28 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
+
+; ---- LAS DOS TOMAS (gs_dos_tomas) · Las dos tomas del depósito se abrían a la vez, entre dos personas. Ahora solo estás tú. ----
+; pieza cat3_rj puerta 40 21 modelo=reja abierto=gondtorre.gs_dos_tomas.puerta
+; pieza cat3_ta pulsador 39 24 modo=agua rearme=0.9
+; pieza cat3_tb pulsador 41 24 modo=agua rearme=0.9
+; pieza cat3_cierre logica 40 21 modo=y entradas=cat3_ta.activo+cat3_tb.activo
+; puzle cat3_abre cuando=cat3_cierre.activado hace=cat3_rj.abrir
+; atrezo lost_toolshelf 36 24 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
+; atrezo lost_bag_a 36 25 dx=0.46 dz=0.46 giro=88 bloquea=si r=0.16 ancho=0.53
+; atrezo tinaja_ruina 44 23 dx=-0.80 dz=0.00 giro=-91 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 44 24 dx=-0.80 dz=-1.15 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo lost_box_a 44 26 dx=-0.46 dz=0.00 giro=-89 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_box_a 44 26 dx=-0.46 dz=0.92 giro=-88 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_farol_pared 38 21 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 42 21 dz=0.42 dy=0.45
+; atrezo ss_hangingivy_02 39 21 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_05 43 21 dz=0.40 dy=1.2 escala=0.9
+; atrezo raices_musgo 37 22 dx=-0.4 dz=-0.4 escala=0.7 sombra=no
+; atrezo calca_triquetra_suelo 40 27
+; atrezo lost_smallgroundcover 43 27 dx=0.3
+; boquete 40.5 25 1.0
+; zona 36,20..44,28 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
+
+; ---- LA HIEDRA DE LA ESCALERA (gs_hiedra) · La escalera cayó al depósito. La hiedra que da nombre a la torre está seca, con las raíces en un hueco de piedra. ----
+; pieza cat4_hueco bancal 6 8 flag=gondtorre.gs_hiedra.riego modelo=surco dir=n
+; pieza cat4_trama puente 7 7 celdas=7,7+7,6 estilo=zarcillos dir=n tendido_si=flag.gondtorre.gs_hiedra.riego
+; pieza cat4_cantaro jarron 4 10 contenido=agua
+; puzle cat4_crece cuando=cat4_hueco.germino hace=cat4_trama.tender
+; atrezo tinaja_ruina 11 9 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 11 9 dx=-0.80 dz=1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo sh_farol_pared 5 4 dz=0.42 dy=0.45 luz=si
+; atrezo ss_hangingivy_02 9 4 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_03 10 4 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_05 4 4 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_04 8 4 dz=0.40 dy=1.2 escala=0.9
+; atrezo lost_fern_a 4 5 dx=-0.4 dz=-0.4
+; atrezo lost_fern_a 10 8 dx=0.4
+; atrezo lost_fern_a 4 8 dx=-0.4
+; atrezo raices_musgo 10 10 dx=0.4 dz=0.4 escala=0.7 sombra=no
+; atrezo calca_triquetra_suelo 7 10
+; boquete 7.5 7 1.1
+; zona 3,3..11,11 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
+
+; ---- LA CIMA (gs_cima) · Arriba, el sello de tierra. Al otro lado del suelo caído, la grúa de los constructores todavía baja a la calle. ----
+; pieza cat5_cofre_tierra cofre 24 7 modelo=legendario sello=tierra abierto=gondtorre.gs_cima.tierra
+; pieza cat5_premio cofre 22 4 modelo=epico abierto=gondtorre.gs_cima.cofre da=fragmento_savia:1
+; atrezo estandarte_trisquel 22 3 dz=0.42
+; atrezo estandarte_trisquel 26 3 dz=0.42
+; atrezo calca_trisquel_suelo 24 8
+; atrezo hojas_caidas 21 9
+; atrezo lost_fern_a 27 9 dx=0.4 dz=0.3
+; atrezo lost_fern_a 21 6 dx=-0.4
+; atrezo ss_rubble_01 27 4 dx=0.4 giro=30 escala=0.8
+; atrezo raices_musgo 21 4 dx=-0.4 escala=0.7 sombra=no
+; zona 20,3..28,10 atardecer mezcla=0.8 rotulo=Torre_de_Hedra
+
+; ---- ENTRADA, ESCALERAS (las lleva escenas/escaleras_planta.gd) Y LA GRÚA QUE BAJA A LA CALLE ----
+; pieza inicio entrada 7 27 mira=n
+; pieza a_calle salida 7 28 a=Ruinas_01:desde_torre
+; pieza a_calle_grua salida 24 3 a=Ruinas_01:desde_torre

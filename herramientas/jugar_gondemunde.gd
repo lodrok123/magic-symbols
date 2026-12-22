@@ -1,0 +1,32 @@
+﻿extends SceneTree
+## 22/12/2026 · Para jugar Gondemunde y sus subniveles sueltos, con lo que se lleva en la ruta: los tres glifos de cofre de los bosques (rebote, buscar, suelo) y, dentro de la prisión, las casas
+## o la torre, además el agua. Las partidas van a una carpeta aparte: no toca las de verdad. Lo abre tools\probar_gondemunde.cmd.
+##   godot --path . --script res://herramientas/jugar_gondemunde.gd -- [casas | bodega | lavadoiro | lagar | prision | torre]
+const DESTINO: Dictionary = {"casas": ["GondCasas", "en_horno"], "horno": ["GondCasas", "en_horno"], "bodega": ["GondCasas", "en_bodega"], "lavadoiro": ["GondCasas", "en_lavadoiro"],
+	"lagar": ["GondCasas", "en_lagar"], "prision": ["GondPrision", "desde_celda"], "torre": ["GondTorre", "inicio"]}
+
+
+func _initialize() -> void:
+	_abrir.call_deferred()
+
+
+func _abrir() -> void:
+	Partida.carpeta = "user://partidas_probar_gondemunde/"
+	Partida.ruta_flags_v1 = Partida.carpeta + "flags.json"
+	Partida.ruta_misiones_v1 = Partida.carpeta + "misiones.json"
+	Flags.nuevo()
+	Estado.nuevo()
+	for g in ["rebote", "buscar", "suelo"]:
+		Flags.i().poner("global.glifo." + g)
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var d: Array = DESTINO.get(args[0].to_lower() if args.size() > 0 else "", [])
+	var nivel: String = "Ruinas_01"
+	if not d.is_empty():
+		nivel = d[0]
+		Niveles.entrada_pendiente = d[1]
+		Flags.i().poner("global.sello.agua")
+		Flags.i().poner("ruinas01.celda5.abierta")
+		if nivel == "GondTorre":
+			for o in ["pozo", "antorchas", "molino"]:
+				Flags.i().poner("ruinas01.obras." + o)
+	change_scene_to_file(Niveles.escena_de(nivel))

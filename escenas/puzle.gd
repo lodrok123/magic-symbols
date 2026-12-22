@@ -739,7 +739,7 @@ const CLAVES: Dictionary = {
 	"pared_hueca": {"flag": "flag", "mira": "s:n|e|s|o"},
 	"jarron": {"botin": "botin", "cantidad": "f", "alto": "b", "celdas": "celdas", "modelo": "s:caja|jarron|anfora_asas_a|anfora_asas_b", "contenido": "s:resina|agua|baba|humo"},
 	"caja": {"botin": "botin", "cantidad": "f", "pequena": "b", "celdas": "celdas"},
-	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b", "rotulo":"nombre"},
+	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b", "rotulo":"nombre", "alcance": "f"},
 	"entrada": {"mira": "s:n|e|s|o"},
 	"guardian": {"en": "celdas", "cada": "f", "elemento": "s:fuego|agua|hielo|tierra|rayo|viento", "cerca": "f", "roto": "b"},
 	"puente": {"celdas": "celdas", "estilo": "s:losas|raices|zarcillos|barro|levadizo", "tendido_si": "expr", "dir": "s:n|e|s|o", "arde": "b", "reaviva": "f", "cuerda_a": "id", "cuerda_b": "id"},
@@ -4140,6 +4140,7 @@ func _crear(pz: Pieza) -> void:
 			var sa := SalidaNivel3D.new()
 			sa.name = pz.id
 			sa.rotulo=String(pz.p.get("rotulo",""))
+			sa.alcance = float(pz.p.get("alcance", SalidaNivel3D.ALCANCE_USAR))
 			sa.preparar(pz.p.get("celdas", [pz.celda]), destino, String(pz.p.get("modo", SalidaNivel3D.MODO_PISAR)), bool(pz.p.get("marca", true)), mundo as Node)
 			cont.add_child(sa)
 			pz.nodo = sa
