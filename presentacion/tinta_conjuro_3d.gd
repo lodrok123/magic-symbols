@@ -32,6 +32,17 @@ static var RADIO_GLIFOS: float = 0.32                        ## 9/12, pasada 3 (
 static var ALTO_GLIFOS: float = 0.30                         ## 9/12, pasada 2 (antes 0,12): cuánto flota sobre la página
 static var ENERGIA_GLIFOS: float = 0.3                       ## 9/12, pasada 3 (antes 0,7): más tenue
 
+## 22/12/2026 (Pablo: «sí a reforzar la identidad»): LANZAS LO QUE HAS ESCRITO. Sobre el libro flotan el sello y los glifos de la página, con la letra de la jugadora y cada uno en su hueco, desde que se
+## apunta hasta el disparo. Van dentro del círculo de siempre; con el proyectil de fuego, que desde el 20/12 no lleva círculos, van solas. `runas_propias` = false: el círculo genérico con marcas.
+static var runas_propias: bool = true
+static var ENERGIA_RUNAS: float = 0.75                       ## opacidad (con el mismo latido que el círculo)
+static var GROSOR_RUNAS: float = 0.022                       ## u
+static var CIRCULO_CON_RUNAS: float = 0.30                   ## el círculo baja a esta opacidad cuando lleva las runas dentro: mandan ellas
+static var ALTO_RUNAS: float = 0.66                          ## u sobre la página (el círculo genérico, ALTO_GLIFOS): con la cámara a la espalda la cabeza tapaba el sello
+static var CARA_A_CAMARA: float = 0.55                       ## 0 = tumbadas sobre la página, 1 = de cara a la cámara (el círculo genérico, 0,3)
+const T_ESCRIBE_RUNAS: float = 0.30                          ## s reales en escribirse solas al empezar a apuntar
+const T_MAX_CONJURO: float = 1.5                             ## si el disparo no llega, las runas se van
+
 const SEGMENTOS_HILO: int = 12
 const ALTO_ARCO_TINTA: float = 0.55                          ## 9/12, pasada 2 (antes 0,25): el arco pasa por encima del hombro
 const ATRAS_ARCO: float = 0.15                               ## 9/12, pasada 2: y algo hacia atrás del cuerpo (opuesto a la dirección de lanzamiento)
@@ -71,6 +82,11 @@ var _glifos: MeshInstance3D = null
 var _glifos_mat: ShaderMaterial = null
 var _glifos_alfa: float = 0.0
 var _t_glifos: float = 0.0
+# Las runas de la página sobre el libro
+var _runas: RunasTinta3D = null
+var _runas_alfa: float = 0.0
+var _runas_escritas: float = 0.0
+var _t_conjurando: float = -1.0           ## s desde la fase «runa» de un conjuro; -1 = ninguno
 
 
 ## El perfil de la tinta de un elemento. HOY es el genérico para todos: es el gancho para variarla por elemento más adelante (color, núcleo, ancho, ruido, radios de los aros).
@@ -96,10 +112,12 @@ func _al_fase(fase: String, elemento: String, posicion: Vector3) -> void:
 	match fase:
 		"runa":
 			limpiar()
+			_t_conjurando = 0.0
 		"voluta":
 			if activo:
 				_arrancar_voluta(elemento, posicion)
 		"disparo":
+			_t_conjurando = -1.0
 			_disparo()
 
 
@@ -140,6 +158,10 @@ func aros_vivos() -> bool:
 
 func glifos_visibles() -> bool:
 	return is_instance_valid(_glifos) and _glifos.visible
+
+
+func runas_visibles() -> bool:
+	return is_instance_valid(_runas) and _runas_alfa > 0.0
 
 
 # ------------------------------------------------------------------ materiales
@@ -401,7 +423,7 @@ func _montar_glifos() -> void:
 	_glifos_mat.set_shader_parameter("color", COLOR_TINTA)
 	_glifos_mat.set_shader_parameter("mota", COLOR_NUCLEO)
 	_glifos_mat.set_shader_parameter("progreso", 1.0)
-	_glifos_mat.set_shader_parameter("marcas", 12.0)
+	_glifos_mat.set_shader_parameter("marcas", 0.0 if runas_propias else 12.0)
 	_glifos_mat.set_shader_parameter("alfa", 0.0)
 	_glifos_mat.set_shader_parameter("destello", ENERGIA_GLIFOS)
 	_glifos = MeshInstance3D.new()
@@ -428,20 +450,61 @@ func _actualizar_glifos(delta: float) -> void:
 	_glifos.visible = _glifos_alfa > 0.0
 	if not _glifos.visible:
 		return
-	# Flota sobre la página, tumbada y algo inclinada hacia la cámara.
-	var pos: Vector3 = (_lanzador.call("pos_libro") as Vector3) + Vector3(0.0, ALTO_GLIFOS, 0.0)
+	_glifos.global_transform = _sobre_la_pagina()
+	_glifos_mat.set_shader_parameter("giro", _t_glifos * 0.9)
+	_glifos_mat.set_shader_parameter("alfa", _glifos_alfa * (CIRCULO_CON_RUNAS if runas_propias else 1.0) * (0.65 + 0.35 * sin(_t_glifos * 6.0)))
+
+
+## Flota sobre la página, tumbada y algo inclinada hacia la cámara. `derecha`: su arriba es el arriba de la pantalla (las runas se leen).
+func _sobre_la_pagina(derecha: bool = false) -> Transform3D:
+	var pos: Vector3 = (_lanzador.call("pos_libro") as Vector3) + Vector3(0.0, ALTO_RUNAS if runas_propias else ALTO_GLIFOS, 0.0)
 	var normal: Vector3 = Vector3.UP
 	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() and get_viewport() != null else null
 	if cam != null:
 		var a_cam: Vector3 = (cam.global_position - pos).normalized()
-		normal = (Vector3.UP * 0.7 + a_cam * 0.3).normalized()
+		normal = Vector3.UP.lerp(a_cam, CARA_A_CAMARA if runas_propias else 0.3).normalized()
 	# El quad mira a +Z: se lleva su +Z a `normal`.
 	var ref: Vector3 = Vector3.FORWARD if absf(normal.dot(Vector3.FORWARD)) < 0.98 else Vector3.RIGHT
 	var x: Vector3 = ref.cross(normal).normalized()
+	if derecha and cam != null:
+		x = cam.global_basis.y.cross(normal).normalized()
 	var y: Vector3 = normal.cross(x).normalized()
-	_glifos.global_transform = Transform3D(Basis(x, y, normal), pos)
-	_glifos_mat.set_shader_parameter("giro", _t_glifos * 0.9)
-	_glifos_mat.set_shader_parameter("alfa", _glifos_alfa * (0.65 + 0.35 * sin(_t_glifos * 6.0)))
+	return Transform3D(Basis(x, y, normal), pos)
+
+
+func _pagina_que_lanza() -> int:
+	var lz := _lanzador as Lanzador3D
+	return lz._pagina_rapida if lz._pagina_rapida >= 0 else int(lz._preparado.get("indice", lz.page))
+
+
+func _actualizar_runas(delta: float) -> void:
+	var real: float = delta / maxf(Engine.time_scale, 0.05)            # apuntando, el mundo va a cámara lenta; la tinta no
+	if _t_conjurando >= 0.0:
+		_t_conjurando += delta
+		if _t_conjurando > T_MAX_CONJURO:
+			_t_conjurando = -1.0
+	var quiere: bool = runas_propias and _lanzador is Lanzador3D and (_apuntando() or (activo and _t_conjurando >= 0.0 and is_instance_valid(_runas)))
+	if quiere and not is_instance_valid(_runas):
+		var polis: Array = RunasTinta3D.componer(RunasTinta3D.de_pagina(_lanzador as Grimorio, _pagina_que_lanza()))
+		if polis.is_empty():
+			return
+		_runas = RunasTinta3D.crear(polis, RADIO_GLIFOS * 0.86, GROSOR_RUNAS, true)
+		_runas.dar("color", COLOR_TINTA)
+		_runas.dar("punta", COLOR_NUCLEO)
+		_runas_alfa = 0.0
+		_runas_escritas = 0.0
+		add_child(_runas)
+	if not is_instance_valid(_runas):
+		return
+	_runas_alfa = move_toward(_runas_alfa, 1.0 if quiere else 0.0, real / T_FUNDIDO_GLIFOS)
+	if not quiere and _runas_alfa <= 0.0:
+		_runas.queue_free()
+		_runas = null
+		return
+	_runas_escritas = minf(_runas_escritas + real / T_ESCRIBE_RUNAS, 1.0)
+	_runas.global_transform = _sobre_la_pagina(true)
+	_runas.dar("progreso", _runas_escritas)
+	_runas.dar("alfa", _runas_alfa * ENERGIA_RUNAS * (0.85 + 0.15 * sin(_t_ruido * 6.0)))
 
 
 func _process(delta: float) -> void:
@@ -451,6 +514,7 @@ func _process(delta: float) -> void:
 	_actualizar_voluta(delta)
 	_actualizar_aros(delta)
 	_actualizar_glifos(delta)
+	_actualizar_runas(delta)
 
 
 # ------------------------------------------------------------------ polvo de tinta del cierre

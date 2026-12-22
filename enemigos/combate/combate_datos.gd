@@ -1088,6 +1088,16 @@ var choques_pared: int = 0                     ## pruebas
 ## enemigo se paran ahí y se reparten el golpe; si se para en seco contra lo sólido, choca (`con_pared` = false: solo decae, como el chamán y el espectro).
 const Choques = preload("res://nucleo/choques_3d.gd")
 
+const Cuestas = preload("res://mundo/cuestas_3d.gd")
+
+var _cae_desde: float = -INF                  ## 22/12 (caídas): altura del borde por el que lo han tirado; -INF = no está cayendo
+
+var _vy_cae: float = 0.0
+
+var _dir_cae: Vector3 = Vector3.ZERO
+
+var caidas_nivel: int = 0                      ## pruebas: caídas de un nivel a otro
+
 var choques_cuerpo: int = 0                    ## pruebas: veces que ha chocado, lanzado, contra otro enemigo
 
 var _t_choque_cuerpo: float = 0.0              ## s que le quedan sin volver a hacerse daño chocando con otro

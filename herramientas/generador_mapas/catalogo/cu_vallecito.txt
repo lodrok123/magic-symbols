@@ -1,0 +1,31 @@
+; catalogo cu_vallecito
+; titulo El vallecito
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto mu.roto
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 2
+; diseno El muro agrietado está al otro lado de un vallecito. Un golpe no basta para subir la cuesta de enfrente: hace falta la carrerilla de la bajada. (pesos y rampas, 22/12/2026)
+; alternativa A: Toque de fuego y golpe desde lo alto: cruza y explota contra el muro.
+; alternativa B: Golpe sin encender: se queda junto al muro. Luego, flecha.
+#############
+########.####
+########.####
+...gg.gg.####
+...gg.gg.####
+.............
+.............
+.............
+; muros_ruina 7 0 9 2 cierra
+; muros_ruina 9 3 9 4
+; desnivel 0 3 2 4
+; rampa 3 3 4 4 o
+; rampa 6 3 7 4 e
+; desnivel 8 1 8 4
+; pieza cofre cofre 8 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza mu muro 8 2 golpes=6
+; pieza ba barril 2 3

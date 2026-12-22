@@ -14,6 +14,14 @@ extends RefCounted
 ##   jarron_prende     22/12: el jarrón de brasas o de resina prende lo que TOCA al romperse. Antes solo valía para lo que había en la casilla donde caía, y lanzado
 ##                     contra un seto se rompe en la de delante: la resina ardía a sus pies y el seto ni se enteraba.
 ##
+##   22/12, segunda tanda (el agua; lo que mira el mapa está en `quimica_agua_3d.gd` y se explica allí): agua_inunda, agua_empapa, apagar_humea, llama_seca, resina_flota. Y en cada pieza:
+##   agua_apaga_piezas   el agua (o el frío) apaga las ramas, la resina y la caja que arden; antes nada las paraba y la caja se rompía.
+##   tierra_sofoca       la tierra apaga las ramas y la resina que arden, sin vapor.
+##   agua_lava_gas       el agua se lleva la nube de veneno (no la permanente de un mapa), arda o no.
+##   agua_enfria_cera    el agua enfría de golpe el sello de cera a medio fundir.
+##   lava_prende         la lava enciende los barriles y alcanza a las piezas de al lado (setas, ramas, cajas). Antes buscaba los barriles en un grupo que no es el suyo.
+##   bejin_estalla       el bejín revienta con fuego o un golpe de tierra: una nube de esporas en la que los enemigos te pierden de vista.
+##
 ## CÓMO SE AÑADE UNA PIEZA O UNA INTERACCIÓN NUEVA (22/12, docs/QUIMICA_ENTORNO_2026-12-21.md, «Añadir una interacción»):
 ##   1. Una PIEZA nueva: `add_to_group(QUIMICA.GRUPO)` y un método `recibir_fuego(desde: Vector3, causa: String) -> bool` (true si le ha hecho algo). Ya la alcanzan la
 ##      explosión, el gas que arde, la hierba y los arbustos, sin tocar este archivo. El agua derramada le llega sola por `on_spell_hit`.
@@ -37,6 +45,17 @@ const REGLAS: Dictionary = {
 	"choque_muros": "fuego y después agua o frío parten el muro agrietado",
 	"fuego_cuece": "la hierba y los arbustos que arden alcanzan a las piezas de al lado",
 	"jarron_prende": "el jarrón de brasas o de resina prende lo que toca al romperse",
+	"agua_inunda": "el agua que cubre el suelo apaga y moja lo que hay en él",
+	"agua_empapa": "quien arde se apaga al entrar en el agua, y el enemigo que la pisa sale mojado",
+	"apagar_humea": "apagar un fuego con agua o enfriar lava levanta vapor que corta la vista",
+	"llama_seca": "un brasero o una fogata secan antes lo mojado que tienen al lado",
+	"resina_flota": "la resina que cae al agua flota ardiendo y se la lleva la corriente",
+	"agua_apaga_piezas": "el agua apaga las ramas, la resina y la caja que arden",
+	"tierra_sofoca": "la tierra apaga las ramas y la resina que arden",
+	"agua_lava_gas": "el agua se lleva la nube de veneno",
+	"agua_enfria_cera": "el agua enfría la cera a medio fundir",
+	"lava_prende": "la lava enciende los barriles y alcanza a las piezas de al lado",
+	"bejin_estalla": "el bejín revienta con fuego o tierra en una nube de esporas que ciega",
 }
 ## nivel -> [reglas que no valen allí]. Para quitar un atajo de un nivel sin tocar la regla en los demás.
 static var SIN_EN_NIVEL: Dictionary = {}
@@ -183,7 +202,12 @@ static func mojar(arbol: SceneTree, celdas: Array, punto: Vector3, runa: RuneDat
 	var res: Dictionary = {"alcanzados": 0, "enemigos": 0}
 	for grupo in ["combate3d", "reactivo3d", "barriles_polvora", MuroAgrietado3D.GRUPO_MURO, GRUPO]:
 		for n in arbol.get_nodes_in_group(grupo):
-			if not (n is Node3D) or n == salvo or vistos.has(n) or not n.has_method("on_spell_hit") or (n is Rompible3D):
+			if n is Rompible3D:
+				# La caja sana no se rompe con un derrame; la que arde se apaga.
+				if (n as Rompible3D).ardiendo and celdas.has(Terreno3D.celda_de((n as Node3D).global_position)) and (n as Rompible3D).apagar_fuego():
+					res["alcanzados"] += 1
+				continue
+			if not (n is Node3D) or n == salvo or vistos.has(n) or not n.has_method("on_spell_hit"):
 				continue
 			vistos[n] = true
 			if not celdas.has(Terreno3D.celda_de(n.global_position)) or absf(n.global_position.y - punto.y) > Terreno3D.ALTO_NIVEL * 0.5:
@@ -192,6 +216,9 @@ static func mojar(arbol: SceneTree, celdas: Array, punto: Vector3, runa: RuneDat
 			res["alcanzados"] += 1
 			if grupo == "combate3d":
 				res["enemigos"] += 1
+	for v in NubeVeneno3D.vivas.duplicate():
+		if is_instance_valid(v) and celdas.any(func(c: Vector2i) -> bool: return (v as NubeVeneno3D).cubre_celda(c)) and (v as NubeVeneno3D).lavar():
+			res["alcanzados"] += 1
 	return res
 
 

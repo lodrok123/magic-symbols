@@ -239,6 +239,20 @@ static func quemar_en(punto: Vector3, casillas: float, segundos: float) -> int:
 	return n
 
 
+## 22/12 (química, `agua_lava_gas`): el agua la arrastra al suelo en T_LAVA s, arda o no. La permanente de un mapa no: la quita el viento, como siempre. Devuelve si la ha lavado.
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+const T_LAVA: float = 0.8
+func lavar() -> bool:
+	if _muerta or permanente or vida <= T_LAVA or not QUIMICA.vale("agua_lava_gas"):
+		return false
+	ardiendo = false
+	vida = T_LAVA
+	if is_inside_tree() and get_parent() is Node3D:
+		VfxReaccion3D.vapor(get_parent() as Node3D, _pos() + Vector3(0.0, 0.7, 0.0), 1.8)
+	QUIMICA._apuntar("agua_lava_gas", _pos(), 1)
+	return true
+
+
 # --- Contrato con los hechizos (duck typing, como Colmena3D) ---
 
 ## 13/11 (tarea 11): por propiedades (`Materia.via`): el aire la empuja, el calor la quema.
@@ -249,11 +263,13 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		"fuego":
 			var fila: Dictionary = BD.estado_mundo("veneno")
 			quemar_en(_pos(), float(fila.get("consume_casillas", 1.5)), float(fila.get("consume_s", 4)))
+		"agua":
+			lavar()
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
 	var e: String = Materia.via(Materia.de(hechizo if hechizo != null else rune_data))
-	return not _muerta and (e == "viento" or e == "fuego")
+	return not _muerta and (e == "viento" or e == "fuego" or (e == "agua" and not permanente and vida > T_LAVA and QUIMICA.vale("agua_lava_gas")))
 
 
 func carried_element() -> RuneData:

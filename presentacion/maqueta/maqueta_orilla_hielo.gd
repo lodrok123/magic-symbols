@@ -273,7 +273,7 @@ func _actualizar_cantos_ribera() -> void:
 ## Cada 0,5 s mira si cambió `Terreno3D.alturas` (lo escribe el nivel —TerraFina3D— DESPUÉS de que la maqueta se monte, y la maqueta no pinta
 ## las terrazas: las pinta él) y, si cambió, rehace el borde blando de los escalones. Sondeo y no señal: es dato estático sin aviso.
 func _vigilar_alturas(delta: float) -> void:
-	if not bordes_blandos or _mat_lado_suelo == null:
+	if not bordes_blandos or _mat_lado_suelo == null or CUESTAS.activo:      # 22/12: con cuestas, el corte lo dibuja ParedAltura3D
 		return
 	_t_alturas += delta
 	if _t_alturas < 0.5:
@@ -471,6 +471,8 @@ func _sembrar_hierba() -> void:
 	_hierba.albedos_eow = albedos_eow       # albedos
 	_hierba.procedural = detalle_en_bloques  # 6/11: matojos distintos entre sí y siembra agrupada (calvas y densidad por ruido)
 	_hierba.casilla = S
+	if CUESTAS.activo:
+		_hierba.alza = CUESTAS.alza
 	add_child(_hierba)
 	var matas: Callable = _mata_hierba if (hierba_en_matas and _solo_zona_v()) else Callable()     # 5/11: macizos con claros (ver _mata_hierba)
 	if matas.is_valid() and detalle_en_bloques and _mat_suelo != null:

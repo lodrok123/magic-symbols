@@ -78,18 +78,29 @@ static func montar(p: Node3D, tipo: String) -> void:
 			for i in range(5):
 				parte(p,"bola",Vector3(-.85+i*.35,2.29 if i else 1.92,.31),Vector3(.27,1.37 if i else 1.02,.16),"d32114",.45).rotation.z = .27*(2-i)
 		"tipi","collo":
-			var guardia: Node3D = load("res://arte/piezas/sumicio/sumiciu.tscn").instantiate()
-			guardia.set("oficio",0 if tipo=="tipi" else 1)
-			guardia.set("estatura",1.3 if tipo=="tipi" else 1.17)
-			guardia.set("nombre_visible",tipo.capitalize())
-			guardia.set("ropa",Color("b43928"))
+			var es_tipi := tipo == "tipi"
+			var escena := load("res://arte/porton_fraga/tipi.glb" if es_tipi else "res://arte/porton_fraga/collo.glb") as PackedScene
+			var guardia := escena.instantiate() as Node3D
+			guardia.name = tipo.capitalize()
+			guardia.rotation.y = PI + (.18 if es_tipi else -.04)
+			# Ambos flanquean el camino sin desplazar el punto de interacción del peaje.
+			guardia.position = Vector3(-.84,0,1.08) if es_tipi else Vector3(-1.46,0,-1.22)
+			var uniforme := ShaderMaterial.new()
+			uniforme.shader = preload("res://arte/porton_fraga/guardia.gdshader")
+			for pieza: MeshInstance3D in guardia.find_children("*","MeshInstance3D",true,false):
+				pieza.material_override = uniforme
 			p.add_child(guardia)
-			var alto: float = guardia.get("estatura")
-			parte(p,"cono",Vector3(0,alto+.11,0),Vector3(.74,.58,.74),"a82918").rotation.z = .24 if tipo=="tipi" else -.19
-			var rotulo := guardia.get_node_or_null("Nombre") as Label3D
-			if rotulo:
-				rotulo.pixel_size = .006
-				rotulo.position.y = alto+.61
+			var animador := guardia.find_children("*","AnimationPlayer",true,false)[0] as AnimationPlayer
+			var espera: StringName = &"Espera_Tipi" if es_tipi else &"Espera_Collo"
+			animador.get_animation(espera).loop_mode = Animation.LOOP_LINEAR
+			animador.play(espera)
+			var rotulo := Label3D.new()
+			rotulo.name = "Nombre"
+			rotulo.text = tipo.capitalize()
+			rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			rotulo.pixel_size = .006
+			rotulo.position.y = 1.89 if es_tipi else 1.68
+			guardia.add_child(rotulo)
 		"viajero":
 			parte(p,"cono",Vector3(0,.79,0),Vector3(1.02,1.65,.91),"425f55")
 			parte(p,"bola",Vector3(0,1.55,.04),Vector3(.68,.75,.66),"d39e71")

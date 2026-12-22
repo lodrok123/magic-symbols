@@ -215,6 +215,9 @@ var _prac_trazos: Array = []
 var _prac_trazo: PackedVector2Array = PackedVector2Array()
 var _prac_dibujando: bool = false
 var _prac_cuenta: float = 0.0
+## 22/12/2026: «TUS HECHIZOS» (`Repertoire.recordados`): la receta elegida en el cuaderno y la que se tiene de guía en la página (sus runas, tenues, en los huecos que faltan). {} = ninguna.
+var sel_receta: int = 0
+var guia_receta: Dictionary = {}
 var _cand_clave: String = ""                   ## caché de las notas en vivo: qué trazos se miraron la última vez
 var _cand_vivos: Dictionary = {}               ## id -> true si aún puede salir con lo dibujado
 var _cand_lider: String = ""
@@ -276,6 +279,7 @@ func cerrar(lanzar: bool = false) -> void:
 	TintaViva.parar_pluma(_pluma)
 	_pluma = null
 	catalogo_abierto = false
+	guia_receta = {}
 	_prac_dibujando = false
 	get_tree().paused = false
 	if en_juego():
@@ -600,6 +604,8 @@ func hojas_notas() -> Array:
 	if not modo_demo:
 		salida.append(["union", "Unión"])
 	salida.append(["glifos", "Glifos"])
+	if not Repertoire.recordados.is_empty():
+		salida.append(["tuyos", "Tus hechizos"])
 	return salida
 
 
@@ -1848,6 +1854,12 @@ func _pulsar(nombre: String) -> void:
 				_prac_trazos.clear()
 				prac_resultado = ""
 				_t_practica = 0.0
+			elif nombre.begins_with("receta:"):
+				sel_receta = int(nombre.substr(7))
+			elif nombre == "guia_receta":
+				poner_guia(sel_receta)
+			elif nombre == "sin_guia":
+				guia_receta = {}
 			elif nombre.begins_with("tabc:"):
 				if catalogo_abierto:
 					cuaderno_tab = nombre.substr(5)
@@ -1991,6 +2003,13 @@ func _dibujar_trazado() -> void:
 		if actual != "":
 			guia = Sigils.repertorio_de(actual) if not GestureLibrary.ELEMENTS.has(actual) else actual
 			guia_elem = GestureLibrary.ELEMENTS.has(actual)
+		elif simbolo_de_guia(destino) != "" and _trazos.is_empty() and not _dibujando:
+			# La letra que ella hizo la otra vez, punteada: qué toca aquí y cómo lo escribió.
+			for l_g in _trazos_de_guia(destino):
+				var pg := PackedVector2Array()
+				for q in (l_g as PackedVector2Array):
+					pg.append(cz + q * rz * 1.3)
+				TintaViva.punteada(self, pg, Color(TINTA, 0.40), 2.2)
 	if guia != "":
 		var texto_g: String = TrazosRectos.texto_guia(guia, guia_elem)
 		if texto_g != "":
@@ -2214,6 +2233,8 @@ func _hueco(p: Vector2, radio: float, d: String, nombre: String) -> void:
 		draw_arc(p, radio * 1.18, 0.0, TAU, 48, Color(_c_sel, 0.5), 1.2, true)       # doble borde: no depende solo del color
 	if nombre != "":
 		_simbolo(nombre, p, radio * 0.62, d)
+	else:
+		_dibujar_guia_en(d, p, radio * 0.62)
 
 
 func _alojamiento(p: Vector2, radio: float, d: String, nombre: String) -> void:
@@ -2225,6 +2246,8 @@ func _alojamiento(p: Vector2, radio: float, d: String, nombre: String) -> void:
 		draw_arc(p, radio * 1.1, 0.0, TAU, 64, Color(_c_sel, 0.5), 1.2, true)
 	if nombre != "":
 		_simbolo(nombre, p, radio * 0.62, d)
+	else:
+		_dibujar_guia_en(d, p, radio * 0.62)
 
 
 ## Un símbolo ya escrito (o escribiéndose): mientras la tinta lo escribe, sus trazos a medias; después, la runa de la lámina.
@@ -2678,6 +2701,9 @@ func _dibujar_cuaderno() -> void:
 			y += 52.0
 		_texto(Vector2(c.position.x + mitad * 1.5, c.get_center().y), "La unión se escribe en el conjuro, no se dibuja.", 14, Color(TINTA, 0.6), true, mitad - 40.0)
 		return
+	if cuaderno_tab == "tuyos":
+		_dibujar_recordados(c, y)
+		return
 	var ids: Array = ids_de_tab(cuaderno_tab)
 	var alto: float = clampf((c.end.y - 40.0 - y) / maxf(float(ids.size()), 1.0), 22.0, 40.0)
 	for id in ids:
@@ -2765,10 +2791,10 @@ func _gui_cuaderno(ev: InputEvent) -> void:
 		var mb: InputEventMouseButton = ev
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			for nombre in _botones:
-				if (_botones[nombre] as Rect2).has_point(mb.position) and (String(nombre).begins_with("cat:") or String(nombre).begins_with("tabc:") or nombre == "cerrar_cuaderno" or nombre == "practicar_sel" or nombre == "catalogo"):
+				if (_botones[nombre] as Rect2).has_point(mb.position) and (String(nombre).begins_with("cat:") or String(nombre).begins_with("tabc:") or String(nombre).begins_with("receta:") or nombre == "guia_receta" or nombre == "cerrar_cuaderno" or nombre == "practicar_sel" or nombre == "catalogo"):
 					_pulsar(String(nombre))
 					return
-			if caja_practica().has_point(mb.position) and cuaderno_tab != "union":
+			if caja_practica().has_point(mb.position) and cuaderno_tab != "union" and cuaderno_tab != "tuyos":
 				if not prac_resultado.is_empty() and _prac_trazos.is_empty():
 					prac_resultado = ""
 				_prac_dibujando = true
@@ -2788,6 +2814,100 @@ func _gui_cuaderno(ev: InputEvent) -> void:
 			_prac_trazo.append(p)
 	accept_event()
 	queue_redraw()
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  El libro recuerda tus hechizos (22/12/2026)
+# ---------------------------------------------------------------------------------------------------------------------
+## Lo que ya ha lanzado, con su nombre y su letra. NO es una lista de la que elegir para escribirlo de golpe: «Tenerlo de guía» deja sus runas tenues en los huecos y hay que volver a dibujarlas.
+
+func _dibujar_recordados(c: Rect2, y0: float) -> void:
+	var lista: Array = Repertoire.recordados
+	if lista.is_empty():
+		return
+	sel_receta = clampi(sel_receta, 0, lista.size() - 1)
+	var mitad: float = c.size.x * 0.5
+	var y: float = y0
+	var alto: float = clampf((c.end.y - 30.0 - y) / float(lista.size()), 24.0, 44.0)
+	for i in range(lista.size()):
+		var e: Dictionary = lista[i]
+		var fila := Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto))
+		if i == sel_receta:
+			draw_rect(fila, Color(_c_acento, 0.10))
+		_dibujar_receta(e, Vector2(fila.position.x + alto * 0.5 + 4.0, y + alto * 0.5), alto * 0.46, 1.2)
+		_texto(Vector2(fila.position.x + alto + 16.0, y + alto * 0.5 + 5.0), String(e["nombre"]), 15, TINTA, false, fila.size.x - alto - 24.0)
+		_botones["receta:%d" % i] = fila
+		y += alto
+	var r: Dictionary = lista[sel_receta]
+	var cx: float = c.position.x + mitad * 1.5
+	_texto(Vector2(cx, c.position.y + 74.0), String(r["nombre"]), 24, TINTA, true, mitad - 50.0)
+	var radio: float = minf(c.size.y * 0.27, mitad * 0.34)
+	var centro := Vector2(cx, c.position.y + 98.0 + radio)
+	_dibujar_receta(r, centro, radio, 3.4)
+	var pasos: PackedStringArray = PackedStringArray([_nombre_simbolo(String(r["elemento"]))])
+	for g in (r["glifos"] as Array):
+		pasos.append(verbo_de(Sigils.repertorio_de(String(g))))
+	_texto(Vector2(cx, centro.y + radio + 30.0), " · ".join(pasos), 15, Color(TINTA, 0.75), true, mitad - 50.0)
+	_boton("guia_receta", Rect2(Vector2(cx - 105.0, centro.y + radio + 48.0), Vector2(210.0, 30.0)), "Tenerlo de guía al dibujar")
+
+
+## La página entera en pequeño: su círculo, el sello en el centro y los glifos en su hueco, con la letra de la jugadora.
+func _dibujar_receta(e: Dictionary, centro: Vector2, radio: float, grosor: float) -> void:
+	draw_circle(centro, radio, Color(COLOR_SELLO.get(String(e["elemento"]), TINTA), 0.14))
+	draw_arc(centro, radio, 0.0, TAU, 64, Color(TINTA, 0.45), maxf(grosor * 0.45, 1.0), true)
+	for linea in RunasTinta3D.componer(RunasTinta3D.de_receta(e)):
+		var pts := PackedVector2Array()
+		for q in (linea as PackedVector2Array):
+			pts.append(centro + Vector2(q.x, -q.y) * radio * 0.94)
+		draw_polyline(pts, TINTA, grosor, true)
+
+
+## Pone la receta `i` de guía y el destino en lo primero que falta. Solo enseña: la página no cambia.
+func poner_guia(i: int) -> void:
+	if i < 0 or i >= Repertoire.recordados.size():
+		return
+	guia_receta = (Repertoire.recordados[i] as Dictionary).duplicate(true)
+	catalogo_abierto = false
+	practica = ""
+	for d in _destinos_de_guia():
+		if _simbolo_actual_de(d) == "":
+			elegir_destino(d)
+			break
+	queue_redraw()
+
+
+func _destinos_de_guia() -> Array:
+	var salida: Array = ["nucleo"]
+	for k in range(mini((guia_receta.get("glifos", []) as Array).size(), Grimorio.huecos_abiertos())):
+		salida.append("hueco:%d" % k)
+	return salida
+
+
+## La runa que la guía pide en un destino VACÍO; "" = ninguna.
+func simbolo_de_guia(d: String) -> String:
+	if guia_receta.is_empty() or _simbolo_actual_de(d) != "":
+		return ""
+	if d == "nucleo":
+		return String(guia_receta["elemento"])
+	var gl: Array = guia_receta["glifos"]
+	var k: int = int(d.substr(6)) if d.begins_with("hueco:") else -1
+	return String(gl[k]) if k >= 0 and k < gl.size() else ""
+
+
+func _trazos_de_guia(d: String) -> Array:
+	var runas: Array = RunasTinta3D.de_receta(guia_receta)
+	var k: int = 0 if d == "nucleo" else int(d.substr(6)) + 1
+	return runas[k]["t"] if k < runas.size() else []
+
+
+func _dibujar_guia_en(d: String, p: Vector2, radio: float) -> void:
+	if simbolo_de_guia(d) == "":
+		return
+	for linea in _trazos_de_guia(d):
+		var pts := PackedVector2Array()
+		for q in (linea as PackedVector2Array):
+			pts.append(p + q * _lado_letra(radio))
+		draw_polyline(pts, Color(TINTA, 0.22), 2.0, true)
 
 
 ## Abre el cuaderno en una runa (o en su pestaña).
@@ -2967,5 +3087,7 @@ func _dibujar_botones() -> void:
 	elif _pagina_tiene_dos_sellos():
 		_boton("separar", Rect2(Vector2(x + (w + 10.0) * 3.0, y), Vector2(w, 32.0)), "Separar")
 	_texto(Vector2(x, y - 6.0), "Orden de los glifos:", 11, Color(TINTA, 0.55), false, w * 2.0)
+	if not guia_receta.is_empty():
+		_boton("sin_guia", Rect2(Vector2(l.position.x + 20.0, l.position.y + 56.0), Vector2(110.0, 28.0)), "Quitar guía")
 	if practica != "":
 		_boton("sin_practica", Rect2(Vector2(l.end.x - 140.0, l.position.y + 56.0), Vector2(120.0, 28.0)), "Quitar práctica")

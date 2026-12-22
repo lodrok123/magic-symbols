@@ -538,7 +538,12 @@
     "static var:cuentas",
     "var:suelta_recogibles",
     "var:cuota_botin",
-    "var:es_reposicion"
+    "var:es_reposicion",
+    "const:Cuestas",
+    "var:_cae_desde",
+    "var:_vy_cae",
+    "var:_dir_cae",
+    "var:caidas_nivel"
    ]
   },
   {
@@ -632,7 +637,8 @@
     "func:_es_sima",
     "func:_cae_a_sima",
     "func:_ajustar_al_suelo",
-    "func:_buscar_jugador"
+    "func:_buscar_jugador",
+    "func:_caer_de_nivel"
    ]
   },
   {

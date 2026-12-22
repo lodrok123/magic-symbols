@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://herramientas/probar_dos_rebotes.gd" id="1_prb"]
+
+[node name="ProbarDosRebotes" type="Node"]
+script = ExtResource("1_prb")

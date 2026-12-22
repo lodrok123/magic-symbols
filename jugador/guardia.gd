@@ -1704,8 +1704,8 @@ func _actualizar_brazal(delta: float) -> void:
 	_brazal_mat.emission = color
 	var intensidad := _brazal_luz
 	if infusion!="" and is_instance_valid(_engarces):
-		intensidad *= smoothstep(0.68,1.0,_engarces.fase)
-		intensidad += _engarces.llegada*1.35
+		intensidad *= 0.32*smoothstep(0.50,1.0,_engarces.fase)
+		intensidad += _engarces.llegada*0.28
 	_brazal_mat.emission_energy_multiplier = intensidad
 	# 10/12: una luz pequeña en la piedra, para que el destello se lea desde la cámara del juego (la jugadora ocupa ~100 px; la piedra sola, 2 o 3).
 	if _brazal_omni == null or not is_instance_valid(_brazal_omni):
