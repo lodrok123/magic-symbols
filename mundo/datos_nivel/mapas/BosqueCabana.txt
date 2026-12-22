@@ -47,10 +47,10 @@
 #########,gg############,..........############################,gggg#####ggg########
 #########,gg,############..........############################,,ggggg####gg########
 #######......#############..........############################vvggggg###gg##,#####
-######.......###############,,,vgggg,###########################,vv,gggg##gg##,#####
-##...........###################,ggg,#############################v,,...........####
-##............###################,ggg###############################,............###
-#,............####################gggg###############################....#####...###
+######.......#.#############,,,vgggg,###########################,vv,gggg##gg##,#####
+##...........#.#################,ggg,#############################v,,...........####
+##....z........##################,ggg###############################,............###
+##.............###################gggg###############################....#####...###
 ####...........####################ggg###############################....##.##...###
 ####~~~~RR~~~~~#####################ggg#############################v....##.##....##
 ##~~~~~~RR~~~~~#####################ggggg,####,,..##################,....##.##....,#
@@ -124,6 +124,16 @@
 ; muros_ruina 72 11 78 11
 ; pieza cat2_cofre cofre 78 12 modelo=epico aparece_si=cat2_luces.todos abierto=bosquecabana.cat2.cofre da=oro:50+fragmento_savia:1
 ; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera puente_aliviadero (cat3: ahora arroyo con vado de piedras en 8-9,54-55) y dragon_brasero (cat7). El cofre de cat7 queda al alcance
+; 22/12 (Pablo: «Sí, los dos»): El calzo, en el claro que dejó libre puente_aliviadero. Un seto seco sujeta la roca en la cuesta; la reja se queda abierta (el bosque queda cambiado). Sin flecha
+; desnivel 2 50 4 52
+; rampa 5 50 6 52 o
+; muros_ruina 13 48 15 50 cierra
+; pieza cat3_roca roca_empujable 5 51 tam=mediana
+; pieza cat3_seto seto 6 51
+; pieza cat3_placa pulsador 7 51 modo=presencia peso=2
+; pieza cat3_reja puerta 14 50 modelo=reja abierto=bosquecabana.cat3.reja
+; puzle cat3_abre cuando=cat3_placa.pulsado hace=cat3_reja.abrir
+; pieza cat3_cofre cofre 14 49 abierto=bosquecabana.cat3.cofre da=oro:40+pocion:1
 ; pieza cat4_foso cuenca 51 30 celdas=51,30..53,32 nivel=0.35 estable=si
 ; pieza cat4_manantial manantial 51 30 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat4_riego pulsador 50 34 modo=agua rearme=2

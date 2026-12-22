@@ -18674,3 +18674,11 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 Pregunta: ¿dejo fuera de este playtest las tres salas de cuestas del Bosque 03? Pablo: «busca meterlas bosque 03 es donde vamos a poner la caseta del guardabosques. Ten en cuenta integrar las notas.»
 
 Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos cabañas: la de BosqueCabana, solo por fuera, y la del nivel PuestoLeonardo, con interior, hojas y vigas. Se juntan en el Bosque 03.
+
+## 22/12/2026 · El calzo y la cornisa, en la ruta
+
+- **DECISIÓN de Pablo (chat, 22/12):** «Sí, los dos», a «¿Monto el calzo en el Bosque 03 y la cornisa en el Bosque 02?». Es una excepción a «solo entran arreglos» del plan del playtest. Los otros diez puzles de cuestas siguen fuera de la ruta hasta que los acepte.
+- **Bosque 03 · El calzo** (`BosqueCabana`, claro x2-14, y48-53, donde estaba el puente del aliviadero): un seto seco sujeta una roca en una cuesta. Se quema sin flecha (toque, haz o muro) o se saca la roca de lado; la placa abre la reja del cofre y la reja se queda abierta al volver.
+- **Bosque 02 · La cornisa** (`BosqueProto02`, claro x13-24, y43-48): dos goblins en alto y uno abajo. Se les tira por el borde a golpes, con el barril o con la roca; al vencerlos sale el cofre. El claro se cruza sin subir. Para la terraza se quitaron árboles en x15-22, y43-44.
+- **Arreglado de paso:** en lo alto de una terraza del bosque ahora crece hierba, y los enemigos que nacen en ella están a su altura desde el principio.
+- **Probado** en los dos niveles con `herramientas/prueba_cuestas_bosques.gd`: 0 fallos. Sin jugar. Se juega con `tools/probar_cuestas_bosques.cmd`.
