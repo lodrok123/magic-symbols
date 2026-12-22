@@ -263,7 +263,7 @@ static func _sonido(j: Node, nombre: String, pos: Vector3, db: float, tono: floa
 	Sfx._anotar(nombre, db, tono)
 	if flujo == null:
 		return
-	var p := AudioStreamPlayer3D.new()
+	var p: AudioStreamPlayer3D = Sfx.Voz3D.new()
 	p.stream = flujo
 	p.volume_db = db
 	p.pitch_scale = tono

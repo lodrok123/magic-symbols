@@ -1071,7 +1071,7 @@ class DirectorSensacion extends Node:
 				en_combate = false
 				if todos_caidos and not _vistos.is_empty():
 					Sensacion3D.cuenta["sala_limpia"] = int(Sensacion3D.cuenta["sala_limpia"]) + 1
-					Sfx.play(jugadora, "sala_limpia")
+					Logros3D.sonar_sala(jugadora)            # 22/12: una sola vez, también si el vigía de la sala ya lo ha dado
 				PlayLog.event("combate_acaba", {"limpia": todos_caidos})
 				Estadisticas.acaba_encuentro()
 				_vistos.clear()

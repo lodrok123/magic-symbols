@@ -91,6 +91,8 @@
 - Assets **sin deformar** (2/12) y **sin decimar** (5/12).
 - Libro verde (el más reciente) por defecto en todo (10/12).
 - Licencias de créditos: todas adquiridas con normalidad (11/12). Hay que citar a Leonardo Calvo (CC BY 4.0).
+- **Volumen de los sonidos** (22/12): en partida mandan los dB del catálogo (`nucleo/sfx.gd`, `nucleo/sfx_3d.gd`), con el mismo refuerzo de cerca para todos (`nucleo/voz_3d.gd`). Un reproductor 3D nuevo se crea con `Sfx.Voz3D`, no con `AudioStreamPlayer3D`.
+- **Sala despejada** (22/12): suena una sola vez y siempre se oye. El sonido nuevo de resolución, al estilo Zelda, está por elegir; mientras, las cuerdas suaves del 6/12.
 
 ## 7. Interfaz
 

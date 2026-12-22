@@ -18337,3 +18337,14 @@ Pablo (chat, 22/12): «Prepara el sistema de fisicas para ser usado en el juego,
 - **Puzles:** dos conceptos nuevos en `docs/conceptos/fisica_ruta`, sin montar. Descartado «La roca del otro lado»: empujar a mano era siempre más corto.
 - Interruptores en `Choques` (RODAR, JABALI, PESO_COMUN, ROMPE). En el lab de físicas, la tecla Y compara con lo de antes.
 - **Pruebas:** prueba_choques 60, prueba_golpe_cuerpo 61, prueba_barril_explosion 77, prueba_pesos_colgantes 32, prueba_tierra_peso 15, prueba_formas_interaccion 71, prueba_quimica_entorno 61, prueba_ptcombate2 113, prueba_bloque_enemigos 56, prueba_lab_fisicas 17, prueba_ruta_solo_fuego 16, prueba_ruta_demo 48 y prueba_camino_transitable de los tres niveles, 0 fallos. Siguen en rojo, igual que antes, escenario_verraco D1 (1) y prueba_rocas_empujables (5, del Bosque 02 antiguo). Sin jugar por Pablo.
+
+## 22/12/2026 — SFX: de cerca suena el volumen del catálogo; resolución de sala por elegir (Pablo: «Aplícalo»)
+
+- **DECISIÓN de Pablo (22/12):** aplicar al juego el volumen aprobado y reequilibrar el conjunto. Informe previo: output/revision_sfx_2026-12-21/index.html.
+- **Qué pasaba:** Godot sube un sonido 3D al acercarse hasta `max_db` (+3 por defecto). Todo lo que sonaba en la jugadora salía a +3 dB, pidiera −24 o +19 el catálogo.
+- **Arreglo:** `nucleo/voz_3d.gd` (nuevo), que usan `Sfx.play_en`, `Sfx.bucle`, `Sfx3D.play`, `Sfx3D.ambiente` y `Caminar3D._sonido`. De cerca suena el dB del catálogo + `REFUERZO` (6 dB, igual para todos). Quita también el filtro de distancia de Godot, que apagaba los agudos de lo flojo.
+- **Reequilibrio:** pisadas de −16 a −8,5 (suenan como hasta ahora), puerta_cierra −9 → −14, puerta_abre −5 → −8, gota de tinta 12 dB menos que la fanfarria de tinta máxima.
+- **Sala despejada:** una sola vez aunque la pidan el vigía y el fin del combate (`Logros3D.sonar_sala`); antes el vigía pedía además `logro_acierto`, casi siempre mudo por nacer en el origen del mapa. Sala, puzle y nivel completado suenan en el oído de la jugadora; los demás logros, en su punto y no en el origen del mapa.
+- **Medido (PtCombate2, LUFS momentáneo):** p95 −11,1 → −15,2; máximo −8,6 → −11,5. Avisos de ataque de −39/−27 a −17/−18. Muestras en el limitador: 628 → 9. Combate jugado por un autopiloto; nadie lo ha escuchado.
+- **Pruebas:** prueba_sfx_volumen_cerca.gd nueva, a 0. De las 29 de sonido, logros y sensación, 8 tienen fallos que ya estaban: prueba_sfx_aprobados, _oclusion_sfx, _ajustes_sfx, _sfx_revision_combate, _sonidos_grabados_2, _sensacion_2, _sensacion_4 y _fases_fuego. Siete se repitieron en una copia sin el cambio y fallan igual; la de aprobados se comprobó en el último commit. El resto, a 0.
+- **Por elegir:** el sonido de resolución (Pablo, 22/12: «un sonido satisfactorio de resolución como hace Zelda al resolver un puzle o una sala»). Tres familias en output/resolucion_sfx_2026-12-22/index.html; no están en el juego.

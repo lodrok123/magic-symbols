@@ -6031,7 +6031,7 @@ class Botin3D extends MeshInstance3D:
 				if t != null:
 					t.recuperar(entra)
 				Combate3D.flotante(get_parent(), position + Vector3(0, 0.5, 0), "+%d tinta" % int(round(entra)), get_meta("color", Color(0.3, 0.55, 1.0)) as Color)     # 24/11: la gota ya no lleva malla propia
-				Sfx.play(self, "tinta_sube")
+				Sfx.play(self, "tinta_sube", 0.0, -12.0)      # 22/12: por cada gota, 12 dB menos que al subir la tinta máxima (la misma fanfarria)
 			else:
 				if jugador != null and is_instance_valid(jugador):
 					jugador.curar(entra)
