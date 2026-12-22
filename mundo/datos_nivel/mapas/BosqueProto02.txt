@@ -272,6 +272,8 @@
 ; pieza fr_muro73 decorado 73 11 modelo=empalizada_sumicio solido=si
 ; pieza fr_muro74 decorado 74 11 modelo=empalizada_sumicio solido=si
 ; pieza fr_muro75 decorado 75 11 modelo=empalizada_sumicio solido=si
+; 22/12/2026 (hilo de la demo, hito 6: la vuelta a la muralla): un guerrero goblin en el claro entre la valla del puesto y los guardias, a >=6 casillas de ambos y con el claro ancho para rodearlo: su golpe avisa y se puede parar, el primer uso de la guardia. Solo sale con el Brazalete (fraga_cailiag.gd lo retira si no lo hay).
+; pieza fr_vuelta_goblin goblin 77 13
 ; pieza fr_olla decorado 57 72 modelo=campamento_cazo
 ; puzle fr_armadura cuando=fr_caza_este.derrotado hace=flag.poner(fraga.caza.acorazado)
 ; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.

@@ -14,6 +14,8 @@ func _prueba() -> void:
 	Partida.carpeta = "user://prueba_fraga_%d" % Time.get_ticks_usec()
 	Partida.AUTOGUARDADO_EN_HEADLESS = true
 	Partida.nueva()
+	if not Niveles.existe(HiloDemo.N_PUESTO):
+		Niveles.registrar(HiloDemo.N_PUESTO,"res://escenas/PuestoLeonardo.tscn")      # mientras no tenga su fila en Niveles.ESCENAS
 	create_timer(300,true).timeout.connect(func(): quit(99))
 	var inicial: Node = load(Niveles.escena_de("BosqueProto02")).instantiate()
 	root.add_child(inicial)
@@ -37,18 +39,18 @@ func _prueba() -> void:
 	comprobar(not paused and CicloDia3D.es_noche() and f.salida_puesto!=null and f._n("saco")==0,"Ritual en partida anterior")
 	f._usar("mano")
 	while Niveles.en_curso: await process_frame
-	comprobar(current_scene.nivel=="BosqueCabana","Entrada Bosque 03")
-	if current_scene.nivel!="BosqueCabana":
+	# 22/12/2026 (hilo de la demo): la mano roja lleva al puesto de Leonardo, no al Bosque 03. Lo que pasa dentro lo mira prueba_puesto_leonardo.gd.
+	comprobar(current_scene.nivel==HiloDemo.N_PUESTO,"Entrada al puesto de Leonardo")
+	if current_scene.nivel!=HiloDemo.N_PUESTO:
 		quit(1)
 		return
-	f = current_scene.get_node("Fraga")
-	while not f.listo: await process_frame
-	comprobar(Terreno3D.celda_de(f.j.position).distance_to(Vector2i(49,64))<2,"Llegada al sendero")
+	var entrada: Node = Niveles._entrada(self,HiloDemo.ENTRADA_DESDE_FRAGA)
+	var jug: Node3D = Niveles._jugador(self)
+	comprobar(entrada!=null and Terreno3D.celda_de(jug.position).distance_to(entrada.celda)<2,"Llegada por la valla")
 	comprobar(current_scene.cp_modo==1 and current_scene.cp_preset==3,"Cámara A4")
+	for i in 60: await process_frame
 	comprobar(Misiones.i().estado("fraga_refugio")=="activa","Buscar refugio")
-	f._usar("refugio3")
-	comprobar(Misiones.i().estado("fraga_refugio")=="completa","Puesto")
-	comprobar(f.pz.nodo("a_salida_1").usar(),"Salida al bosque 02")
+	comprobar(current_scene.get_node("Puzles").nodo(HiloDemo.SALIDA_BOSQUE).usar(),"Salida al bosque 02")
 	while Niveles.en_curso: await process_frame
 	f = current_scene.get_node("Fraga")
 	while not f.listo: await process_frame
