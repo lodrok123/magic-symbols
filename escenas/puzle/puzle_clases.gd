@@ -368,7 +368,9 @@ class PuertaPuzle extends Node3D:
 			_vigilando = false
 		Sfx.play(self, "puerta_abre" if si else "puerta_cierra")     # 13/11 (inventario SFX): antes no sonaba
 		if si:
-			Terreno3D.liberar_celda(celda)
+			# 22/12/2026: con una roca dentro la casilla es de la roca, que la libera al salir (soltarla aquí dejaba atravesar la roca y, tras otro cierre, la reja)
+			if BloqueEmpujable3D.en(celda) == null:
+				Terreno3D.liberar_celda(celda)
 		else:
 			Terreno3D.bloquear_celda(celda)
 		if not colgada:

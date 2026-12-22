@@ -2,6 +2,7 @@ extends "res://herramientas/escenario_base.gd"
 ## 22/12/2026 · «Una reja cerrada, cierra; una abierta, se ve abierta» (propuesta de equilibrio, regla 2, experimento E11). Mira a la vez lo que se ve (la altura de la hoja)
 ## y lo que se puede hacer (la jugadora pasa: `Jugador3D._puede_estar`; la casilla bloqueada), no solo `abierta`.
 ##   1. Reja con una roca dentro (con y sin `atasca=si`): al sacar la roca, la reja sigue cerrando la casilla.
+##      También si se abre y se vuelve a cerrar con la roca dentro (rc), y nunca encima de la jugadora (rp) ni de un enemigo (re): espera a que salgan.
 ##   2. Reja colgada de una cesta con `abierto=<flag>` ya puesta (nivel vuelto a montar): la hoja no baja y la casilla está libre.
 ##   3. Reja colgada SIN flag: sube y baja con el peso, y cierra cuando baja.
 ## Monta un mapa temporal de salas aisladas por muros y lo borra al acabar.
@@ -13,7 +14,8 @@ const NOMBRE: String = "prueba_puertas_cierran"
 const RUTA_M: String = "res://mundo/datos_nivel/mapas/prueba_puertas_cierran.txt"
 const RUTA_E: String = "res://escenas/prueba_puertas_cierran.tscn"
 const FLAG: String = "prueba_puertas_cierran.cf.abierta"
-const SALAS: Array = ["ini", "ra", "rn", "cf", "cs"]
+const SALAS: Array = ["ini", "ra", "rn", "rc", "rp", "re", "cf", "cs"]
+const CON_ROCA: Array = ["ra", "rn", "rc", "rp", "re"]
 
 var _z: Puzle3D = null
 var _donde: Dictionary = {}     ## sala → esquina de dentro (celda)
@@ -34,7 +36,7 @@ func _escribir_nivel() -> void:
 		var id: String = SALAS[i]
 		var o := Vector2i(2 + i * (W + 2), 2)
 		_donde[id] = o
-		var col_reja: int = 5 if id in ["ra", "rn"] else 10
+		var col_reja: int = 5 if id in CON_ROCA else 10
 		for y in H:
 			var f: String = "R".repeat(W)
 			if id != "ini" and y != 4:
@@ -44,8 +46,10 @@ func _escribir_nivel() -> void:
 		match id:
 			"ra":
 				ps = ["rj puerta 5 4 modelo=reja atasca=si", "ro roca_empujable 6 4 tam=pequena"]
-			"rn":
+			"rn", "rc", "rp":
 				ps = ["rj puerta 5 4 modelo=reja", "ro roca_empujable 6 4 tam=pequena"]
+			"re":
+				ps = ["rj puerta 5 4 modelo=reja", "ro roca_empujable 6 4 tam=pequena", "en goblin 11 1 quieto=si"]
 			"cf":
 				ps = ["rj puerta 10 4 modelo=reja abierto=" + FLAG, "cs colgante 8 2 tipo=cesta pide=3 lado=n", "r1 roca_empujable 2 6 tam=pequena"]
 			"cs":
@@ -109,6 +113,9 @@ func _escenario() -> void:
 		jugador.set("vida", 99999.0)
 		await _roca("ra")
 		await _roca("rn")
+		await _roca_reabierta()
+		await _roca_con_alguien("rp")
+		await _roca_con_alguien("re")
 		await _colgada_con_flag()
 		await _colgada_sin_flag()
 	_borrar_nivel()
@@ -128,8 +135,8 @@ func _sube(rj: Node) -> float:
 	return losa.position.y - float(rj.get("_y0")) if losa != null else -99.0
 
 
-## 1. La roca entra en el hueco de la reja abierta, la reja se cierra con ella dentro y luego sale la roca.
-func _roca(sala: String) -> void:
+## La roca entra en el hueco de la reja abierta.
+func _calzar(sala: String) -> void:
 	var rj: Node = _nd(sala, "rj")
 	var ro: BloqueEmpujable3D = _nd(sala, "ro") as BloqueEmpujable3D
 	var cv: Vector2i = _p(sala, 5, 4)
@@ -140,6 +147,14 @@ func _roca(sala: String) -> void:
 	ro.empujar(Vector2i(-1, 0), true)
 	await avanzar_s(3.0)
 	_ok("%s: la roca queda en el hueco de la reja" % sala, ro.celda == cv, "celda %s" % str(ro.celda - cv))
+
+
+## 1. Con la roca dentro, la reja se cierra y luego sale la roca.
+func _roca(sala: String) -> void:
+	await _calzar(sala)
+	var rj: Node = _nd(sala, "rj")
+	var ro: BloqueEmpujable3D = _nd(sala, "ro") as BloqueEmpujable3D
+	var cv: Vector2i = _p(sala, 5, 4)
 	rj.call("poner", false)
 	await avanzar_s(2.0)
 	colocar_jugador(_p(sala, 2, 4))
@@ -150,6 +165,63 @@ func _roca(sala: String) -> void:
 	_ok("%s: reja cerrada tras salir la roca: no abierta, casilla bloqueada y la jugadora no pasa" % sala,
 		not bool(rj.get("abierta")) and Terreno3D.bloqueada(cv) and not _pasa(cv), "abierta %s · bloqueada %s · pasa %s" % [str(rj.get("abierta")), str(Terreno3D.bloqueada(cv)), str(_pasa(cv))])
 	_ok("%s: la hoja está abajo (se ve cerrada)" % sala, absf(_sube(rj)) < 0.05 or float(rj.get("_t_atasco")) == 0.0 and _sube(rj) < 0.6, "hoja %.2f u sobre el cierre" % _sube(rj))
+
+
+## 1 b. Cerrar, abrir y volver a cerrar con la roca dentro: abierta, la roca sigue siendo un obstáculo; al salir ella, la reja cierra.
+func _roca_reabierta() -> void:
+	await _calzar("rc")
+	var rj: Node = _nd("rc", "rj")
+	var ro: BloqueEmpujable3D = _nd("rc", "ro") as BloqueEmpujable3D
+	var cv: Vector2i = _p("rc", 5, 4)
+	rj.call("poner", false)
+	await avanzar_s(1.5)
+	rj.call("poner", true)
+	await avanzar_s(1.5)
+	_ok("rc: al abrir con la roca dentro, la roca no se atraviesa", bool(rj.get("abierta")) and Terreno3D.bloqueada(cv), "abierta %s · bloqueada %s" % [str(rj.get("abierta")), str(Terreno3D.bloqueada(cv))])
+	rj.call("poner", false)
+	await avanzar_s(1.5)
+	colocar_jugador(_p("rc", 2, 4))
+	await avanzar(3)
+	ro.empujar(Vector2i(1, 0), true)
+	await avanzar_s(3.0)
+	_ok("rc: cerrada por segunda vez, al salir la roca la reja cierra el paso", ro.celda != cv and not bool(rj.get("abierta")) and Terreno3D.bloqueada(cv) and not _pasa(cv), "roca en %s · bloqueada %s · pasa %s" % [str(ro.celda - cv), str(Terreno3D.bloqueada(cv)), str(_pasa(cv))])
+	rj.call("poner", true)
+	await avanzar_s(1.0)
+	_ok("rc: y al abrirla después, se pasa", not Terreno3D.bloqueada(cv) and _pasa(cv), "bloqueada %s" % str(Terreno3D.bloqueada(cv)))
+
+
+## 1 c. Con la jugadora (rp) o un enemigo (re) en el hueco cuando la roca termina de salir, la casilla sigue libre hasta que se va.
+func _roca_con_alguien(sala: String) -> void:
+	await _calzar(sala)
+	var rj: Node = _nd(sala, "rj")
+	var ro: BloqueEmpujable3D = _nd(sala, "ro") as BloqueEmpujable3D
+	var cv: Vector2i = _p(sala, 5, 4)
+	rj.call("poner", false)
+	await avanzar_s(1.0)
+	colocar_jugador(_p(sala, 2, 4))
+	await avanzar(3)
+	ro.empujar(Vector2i(1, 0), true)
+	var en: Node3D = _nd(sala, "en") as Node3D if sala == "re" else null
+	if en != null:
+		en.set("health", 999.0)
+		en.global_position = Terreno3D.centro_de(cv, Terreno3D.y_pies(cv))
+		en.set("casa", en.global_position)
+	else:
+		colocar_jugador(cv)
+	for i in 6:
+		await avanzar_s(0.5)
+		if en != null:                      # que siga en el hueco: aquí no se mide su IA
+			en.global_position = Terreno3D.centro_de(cv, Terreno3D.y_pies(cv))
+	await avanzar(1)
+	var dentro: Node3D = en if en != null else jugador as Node3D
+	_ok("%s: con alguien en el hueco la reja no se le cierra encima" % sala, ro.celda != cv and Terreno3D.celda_de(dentro.global_position) == cv and not Terreno3D.bloqueada(cv), "roca en %s · él en %s · bloqueada %s" % [str(ro.celda - cv), str(Terreno3D.celda_de(dentro.global_position) - cv), str(Terreno3D.bloqueada(cv))])
+	if en != null:
+		en.global_position = Terreno3D.centro_de(_p(sala, 11, 1), Terreno3D.y_pies(_p(sala, 11, 1)))
+		en.set("casa", en.global_position)
+	else:
+		_ok("rp: y puede salir andando", await mover_hacia(_p(sala, 3, 4), 6.0, 0.4), str(Terreno3D.celda_de(jugador.global_position) - cv))
+	await avanzar_s(0.5)
+	_ok("%s: cuando se va, la reja cierra el paso" % sala, Terreno3D.bloqueada(cv) and not _pasa(cv), "bloqueada %s · pasa %s" % [str(Terreno3D.bloqueada(cv)), str(_pasa(cv))])
 
 
 ## 2. Colgada con `abierto=<flag>` puesta al montar: hoja arriba y casilla libre, con el peso en reposo.
