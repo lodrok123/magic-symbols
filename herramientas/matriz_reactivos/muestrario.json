@@ -3415,11 +3415,11 @@
    "params": "contenido=resina",
    "sin_pieza": false,
    "obj": [
-    43,
+    42,
     124
    ],
    "desde": [
-    47,
+    46,
     124
    ],
    "origen": [
@@ -3430,13 +3430,13 @@
    "demo": [
     "coger:q_resina_rio",
     "esperar:1.6",
-    "lanzar:2,3",
+    "lanzar:1,3",
     "esperar:2",
-    "ir:5,3",
-    "agua:2,3",
+    "ir:3,3",
+    "agua:1,3",
     "esperar:2.5",
-    "ir:5,5",
-    "agua:2,3",
+    "ir:3,5",
+    "agua:1,3",
     "esperar:4"
    ],
    "libro": []

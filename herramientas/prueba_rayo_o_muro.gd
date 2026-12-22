@@ -121,8 +121,8 @@ func _escenario() -> void:
 	var alcances: Array = []
 	for n in range(1, 5):
 		alcances.append(Hechizo.construir(Grimorio.FIRE_RUNE, {"linea_x": n}).alcance_haz)
-	# 22/12/2026: la prueba pedía 2 · 4 · 6 · 6, pero desde el 18/12 (2b1bfcfa4, DECISIONES_VIGENTES «el haz, cerca») el Haz llega a 4 casillas fijas con cualquier número de ᛁ.
-	_ok("6 el rayo mide 4 m con 1..4 ᛁ (alcance fijo desde el 18/12)", alcances == [4.0, 4.0, 4.0, 4.0], str(alcances))
+	# 18/12 (decisión de Pablo): el haz mide siempre 4 casillas; más ᛁ dan calor al sostenerlo, no alcance.
+	_ok("6 el rayo mide siempre 4 casillas con 1..4 ᛁ", alcances == [4.0, 4.0, 4.0, 4.0], str(alcances))
 
 	# 7 · El mensaje sale por el mismo aviso del libro que los demás rechazos (`feedback_text`, que dibuja el Spellbook y recoge el libro rojo).
 	_pagina_limpia()

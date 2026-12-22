@@ -127,7 +127,7 @@ func _escenario() -> void:
 	_jugadora(Vector2i(12, 4))
 	var r0: int = _ch.rituales
 	t = 0.0
-	while t < 12.0 and _ch.c_estado != "ritual":
+	while t < 20.0 and _ch.c_estado != "ritual":          # empieza lejos de los aliados: tiene que ir hasta ellos andando
 		await avanzar_s(0.2)
 		t += 0.2
 	_ok("3.1 empieza otro ritual", _ch.c_estado == "ritual" and _ch.rituales == r0 + 1)

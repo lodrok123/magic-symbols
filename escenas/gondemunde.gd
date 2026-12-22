@@ -36,6 +36,12 @@ var luz_recorrido:=preload("res://escenas/gondemunde_luz.gd").new()
 var incrustado:=false
 var jugador:Node3D
 
+## 22/12/2026: incrustado no mete en el árbol la cámara, la luz ni la jugadora del estudio; al irse el nivel hay que soltarlas (quedaban 5 nodos vivos por visita).
+func _exit_tree():
+	for n in [cam,mid,elfa,sol,luz_recorrido]:
+		if is_instance_valid(n) and n.get_parent()==null:
+			n.queue_free()
+
 func _ready():
 	Ocluso3D.preparar()
 	rng.seed=581

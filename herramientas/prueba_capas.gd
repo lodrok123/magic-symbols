@@ -20,7 +20,7 @@ const SALTAR_RUTAS_VIEJAS: Array = ["res://tools/mudar_rutas.py", "res://tools/m
 ## [archivo (admite * y ?), dependencia (ruta res:// o clase; admite * y ?), motivo]
 const EXCEPCIONES: Array = [
 	["escenas/Bosque01C.tscn", "laboratorios/santuario_abc.gd", "escena de prueba (santuario ABC), cadena de pilotos"],
-	["escenas/ProbarCofreLegendario.tscn", "herramientas/probar_cofre_legendario.gd", "escena de prueba del cofre; su guion es una herramienta"],
+	["escenas/Probar*.tscn", "herramientas/probar_*.gd", "escenas para probar una entrega (cofre, dos rebotes, dibujo…); su guion es una herramienta"],
 	["escenas/PruebaAguaReferencia.tscn", "laboratorios/agua_efecto_referencia/*", "escena de prueba del agua de referencia"],
 	["escenas/PruebaBosquePiloto01.tscn", "laboratorios/piloto_gen/piloto_arte_gen.gd", "escena de prueba: piloto de arte generado"],
 	["escenas/PruebaDemoNovedades.tscn", "laboratorios/piloto_gen/piloto_arte_gen.gd", "escena de prueba: piloto de arte generado"],

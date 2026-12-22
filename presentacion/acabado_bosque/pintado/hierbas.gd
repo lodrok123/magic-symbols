@@ -1,4 +1,5 @@
 extends Node3D
+const Cuestas = preload("res://mundo/cuestas_3d.gd")      # 22/12: nada crece en una rampa ni entre los tablones de una báscula
 var rng := RandomNumberGenerator.new()
 var st := SurfaceTool.new()
 var up := Vector3.UP
@@ -75,7 +76,7 @@ func plant(scene,data:Dictionary,ao:Image,first:Vector2i,paso:int):
 				if minf(p.x,p.z)<.3 or maxf(p.x,p.z)>width-.3:continue
 				var cell:=Vector2i(floori(p.x/2.3),floori(p.z/2.3))
 				p.y=Terreno3D.y_pies(cell)
-				if absf(p.y-1.035)>.01 or scene._letra(cell) in ["~","b","#"]:continue
+				if absf(p.y-1.035)>.01 or scene._letra(cell) in ["~","b","#"] or Cuestas.sin_plantas(cell):continue
 				var uv:=Vector2(p.x,p.z)/width
 				var w:=mask.get_pixelv(Vector2i(uv*Vector2(mask.get_size())))
 				var cover:=lab.get_pixelv(Vector2i(uv*Vector2(lab.get_size())))

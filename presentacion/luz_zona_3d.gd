@@ -337,6 +337,10 @@ static func cajas_sondas(hay_agua: Callable, ancho: int, alto: int, regiones: Ar
 
 ## Crea las sondas de `cajas` (casillas de lado `casilla` u), una por caja, horneadas una vez. Devuelve las sondas.
 static func sondas_por_cajas(padre: Node, cajas: Array, casilla: float, intensidad: float = 0.8) -> Array:
+	# 22/12/2026: el atlas de reflejos reserva memoria de vídeo por hueco (unos 7,7 MB cada uno) haya sonda o no; el proyecto tiene 24 (eran 64). Uno es del calentador.
+	var huecos: int = int(ProjectSettings.get_setting("rendering/reflections/reflection_atlas/reflection_count", 64)) - 1
+	if cajas.size() > huecos:
+		push_warning("LuzZona3D: %d sondas de reflejo y el atlas tiene sitio para %d: subir rendering/reflections/reflection_atlas/reflection_count" % [cajas.size(), huecos])
 	var sondas: Array = []
 	var n: int = 0
 	for c in cajas:

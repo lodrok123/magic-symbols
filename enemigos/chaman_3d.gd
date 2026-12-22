@@ -242,6 +242,11 @@ func _sitio_ritual(grupo: Array) -> Dictionary:
 ##  Fotograma e IA
 ## =====================================================================================================
 
+## 22/12: a mitad de un ritual o de lanzar no se duerme aunque esté lejos y fuera de cámara (se quedaba congelado a medias; ver Combate3D._dormido_lejos).
+func _sigue_tranquilo() -> bool:
+	return super() and c_estado == "vigila"
+
+
 func _ia(delta: float) -> void:
 	_t_estado += delta
 	_cd_ritual = maxf(0.0, _cd_ritual - delta)

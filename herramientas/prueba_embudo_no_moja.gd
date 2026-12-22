@@ -63,7 +63,7 @@ func _escenario() -> void:
 		var antes: Array = _mojadas(celda)
 		var veces0: int = pila.veces
 		var salio: bool = lanzar_a_celda("agua", ["flecha"], celda, desde)
-		await avanzar_s(2.5)
+		await avanzar_s(5.0)          # la flecha recorre sus 4 casillas en unos 2,6 s: antes se miraba con ella aún en el aire
 		print("      %s en %s, tiro desde %s, salió=%s, veces %d -> %d" % [id, celda, desde, salio, veces0, pila.veces])
 		var nuevas: Array = _mojadas(celda).filter(func(c): return not antes.has(c))
 		_ok("1 %s: la flecha de agua llena el embudo" % id, pila.veces > veces0, "activo=%s" % pila.activo)
@@ -84,6 +84,6 @@ func _escenario() -> void:
 	if suelo.x > -900:
 		var antes2: Array = _mojadas(suelo)
 		lanzar_a_celda("agua", ["flecha"], suelo, _desde(suelo, 2))
-		await avanzar_s(2.5)
+		await avanzar_s(5.0)          # la flecha recorre sus 4 casillas en unos 2,6 s: antes se miraba con ella aún en el aire
 		var nuevas2: Array = _mojadas(suelo).filter(func(c): return not antes2.has(c))
 		_ok("3 referencia: la flecha al suelo desnudo sí moja (%d casillas)" % nuevas2.size(), nuevas2.size() >= 1, str(nuevas2))

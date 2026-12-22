@@ -67,7 +67,12 @@ static func aplastar(quien: Node3D, punto: Vector3, peso: int, h: float, dir: Ve
 		if c == null or c == quien or not is_instance_valid(c) or c.muerto or not _debajo(c.global_position, punto):
 			continue
 		c.stun_timer = maxf(c.stun_timer, T_ATURDE_CAIDA)
-		c.recibir_golpe_cuerpo(dir if dir.length() > 0.01 else Vector3(0, 0, 1), dano, EMPUJE_APLASTA)
+		var hacia: Vector3 = dir if dir.length() > 0.01 else Vector3(0, 0, 1)
+		if c.escudo_cubre(hacia):                       # viene de arriba: el escudo que lleva delante no lo cubre
+			c.push(hacia, EMPUJE_APLASTA, true)
+			c.receive_damage(dano)
+		else:
+			c.recibir_golpe_cuerpo(hacia, dano, EMPUJE_APLASTA)
 		dados += 1
 	for o in quien.get_tree().get_nodes_in_group("rompible"):
 		var ro := o as Rompible3D

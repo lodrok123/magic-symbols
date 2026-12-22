@@ -457,6 +457,7 @@ static func entrar(arbol: SceneTree, ruta: String, congelar: bool = false, con_j
 	var t0: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < ESPERA_MAX_MS and (arbol.current_scene == null or arbol.current_scene == vieja or (con_jugadora and not _lista(arbol, arbol.current_scene))):
 		await arbol.process_frame
+	_preparar_choques()
 	for _i in range(FOTOGRAMAS_ASENTAR):
 		await arbol.process_frame
 	if OS.get_environment("MS_MEDIR_MONTAJE") == "1":
@@ -470,9 +471,15 @@ static func entrar(arbol: SceneTree, ruta: String, congelar: bool = false, con_j
 ## La escena nueva ya está en el árbol: espera a que esté lista, pone a la jugadora en su entrada y levanta el fundido.
 static func _llegar(arbol: SceneTree, nueva: Node, negro: ColorRect) -> void:
 	var t0: int = Time.get_ticks_msec()
+	var medir: bool = OS.get_environment("MS_MEDIR_MONTAJE") == "1"
 	while Time.get_ticks_msec() - t0 < ESPERA_MAX_MS and not _lista(arbol, nueva):
+		var t_f: int = Time.get_ticks_msec()
 		await arbol.process_frame
+		if medir and Time.get_ticks_msec() - t_f > 250:
+			print("[viaje]     fotograma de %d ms: guiones %d, física %d" % [Time.get_ticks_msec() - t_f,
+				roundi(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0), roundi(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)])
 	_marca_viaje("esperar a que esté lista")
+	_preparar_choques()
 	var e: Node = _entrada(arbol, entrada_pendiente)
 	if e != null and _jugador(arbol) != null:
 		colocar(nueva, e)
@@ -497,6 +504,13 @@ static func _llegar(arbol: SceneTree, nueva: Node, negro: ColorRect) -> void:
 	negro.get_parent().queue_free()
 
 
+## 22/12/2026: la tabla de choques de los hechizos (FormasHechizo), con la pantalla aún en negro. Los niveles con velo la hacen detrás de él; los que no lo llevan (Monte
+## Sumicio, Ruinas 01) la dejaban para el primer hechizo que tocaba una pared, y el juego se paraba. Si ya está hecha no cuesta nada.
+static func _preparar_choques() -> void:
+	FormasHechizo.precalentar()
+	_marca_viaje("tabla de choques de hechizos")
+
+
 ## ¿Está montado lo que hace falta para colocar a la jugadora? Jugadora y lanzador, velo de precalentado levantado y todos los Puzle3D de la escena con sus piezas.
 static func _lista(arbol: SceneTree, nueva: Node) -> bool:
 	if not is_instance_valid(nueva) or _jugador(arbol) == null or nueva.get("_velo") != null:
@@ -504,7 +518,10 @@ static func _lista(arbol: SceneTree, nueva: Node) -> bool:
 	for pz in nueva.find_children("*", "Puzle3D", true, false):
 		if not bool((pz as Object).get("listo")):
 			return false
-	return true
+	# 22/12/2026: y el acabado de bosque montado. En los niveles sin velo propio (Monte Sumicio) el negro se levantaba antes: el bosque cambiaba de aspecto delante de
+	# la jugadora y el montaje daba un tirón ya en juego.
+	var acabado: Object = nueva.get("_acabado_bosque") as Object
+	return acabado == null or bool(acabado.get("hecho"))
 
 
 static func _jugador(arbol: SceneTree) -> Node:

@@ -11,6 +11,9 @@ func _flags() -> Dictionary:
 
 
 func _escenario() -> void:
+	if OS.get_cmdline_user_args().is_empty():          # la batería la lanza sin nivel: no hay nada que comparar
+		print("SIN NIVEL: no comprueba nada; se usa desde herramientas/atajos_quimica.py")
+		return
 	kit_de_pruebas = false
 	Flags.nuevo()
 	Estado.nuevo()

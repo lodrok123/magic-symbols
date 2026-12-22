@@ -44,8 +44,9 @@ func _escenario() -> void:
 	# 3 · Lo demás de la sala
 	var cofre_l: Node = _z.nodo("cofre_legendario")
 	var cofre_p: Node = _z.nodo("cofre_pequeno")
-	_ok("3 están el cofre legendario (vacío, premio pendiente), el pequeño y el brasero", cofre_l != null and cofre_p != null and _z.nodo("brasero_sala") != null)
-	_ok("3 el legendario no da nada todavía", cofre_l != null and (cofre_l.get("da") as Array).is_empty())
+	_ok("3 están el cofre legendario, el pequeño y el brasero", cofre_l != null and cofre_p != null and _z.nodo("brasero_sala") != null)
+	# El premio ya está puesto en el mapa (SalaCaraGiamonios y la cueva de la ruta): el brazal de resguardo.
+	_ok("3 el legendario da el brazal de resguardo", cofre_l != null and str(cofre_l.get("da")).contains("brazal_resguardo"), str(cofre_l.get("da")) if cofre_l != null else "")
 	_ok("3 el pequeño sí da su oro y su poción", cofre_p != null and not (cofre_p.get("da") as Array).is_empty())
 	var c: Vector2i = celda_jugador()
 	_ok("3 la jugadora empieza en la puerta del oeste (1,4)", c == Vector2i(1, 4), str(c))

@@ -421,6 +421,25 @@ func _t_hondonada() -> void:
 	_ok("6.2 solución A: grande, barril y pequeña", bool(rj.get("abierta")), "%s %s %s" % [str(_l(rg.celda)), str(_l(b.celda)), str(_l(rp.celda))])
 	print("   abierta ", rj.get("abierta"), " cofre ", z.nodo(id + "cofre"), " cerrado ", z.nodo(id + "cofre").get("es_cerrado"))
 	_ok("6.3 se llega andando al cofre", await _llega(_p(4, 6), _p(4, 3)) and await mover_hacia(_p(6, 3), 8.0, 0.3) and await mover_hacia(_p(6, 2), 8.0, 0.12) and await _abre(id + "cofre", 6.0), str(_l(celda_jugador())))
+	await _t_hondonada_b()
+
+
+func _t_hondonada_b() -> void:
+	await _sala(6, "hondonada")
+	var rg: BloqueEmpujable3D = _roca("rg")
+	var rp: BloqueEmpujable3D = _roca("rp")
+	var b: Barril3D = _b(id + "ba")
+	await _arrastra(rg, E, 2)
+	await avanzar_s(5.0)
+	await _arrastra(rp, O, 1)
+	await avanzar_s(5.0)
+	await _arrastra(rp, O, 1)
+	await _arrastra(rp, N, 1)
+	await avanzar_s(1.0)
+	await _golpe(b, O)
+	await _hasta_parar(b, 16.0)
+	await avanzar_s(1.0)
+	_ok("6.4 solución B: las dos rocas y el barril el último", bool(z.nodo(id + "rj").get("abierta")), "%s %s %s" % [str(_l(rg.celda)), str(_l(rp.celda)), str(_l(b.celda))])
 
 
 # --- caídas de enemigos, rocas y barriles --------------------------------------------------------------------------------
