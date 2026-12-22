@@ -38,6 +38,7 @@ var _entradas_vivas: Array = []            ## [{nombre, celda}] de los nodos `en
 var _celda_inicio: Vector2i = Vector2i(-1, -1)
 var _especiales: Dictionary = {}           ## id del cofre con glifo, sello u objeto clave → por qué
 var _especiales_fallan: int = 0
+var _pisadas_enlaces: Dictionary = {}      ## casillas que se pisan contando los enlaces reales del nivel (`_con_enlaces`); vacío si el nivel no tiene
 var _avisados: Dictionary = {}             ## casillas de paso estrecho ya avisadas
 var _arenas_de_jefe: Array = []            ## Rect2i: arenas cuyo jefe cierra su boca al despertar y la abre al caer; la prueba no lo mata, así que desde dentro no se mide lo de fuera
 var _salidas_vivas: Array = []             ## [{id, destino}] de los nodos `salida_nivel`
@@ -503,7 +504,8 @@ func _preparar_nivel(nombre: String) -> void:
 				Terreno3D.es_parcial(c0 + Vector2i(1, 0), true)
 				Terreno3D.es_parcial(c0 + Vector2i(0, 1), true)
 	await avanzar(FOTOGRAMAS_FORMAS)
-	var pisadas: Dictionary = _andar_fino(abre)
+	var pisadas: Dictionary = await _con_enlaces(_andar_fino(abre), abre)
+	_pisadas_enlaces = pisadas if maqueta.get_node_or_null("ObrasGondemunde") != null else {}
 	if _salida_ruta != "":
 		var c: Vector2i = _celda_de_salida(_salida_ruta)
 		var llega: bool = c.x >= 0 and (pisadas.has(c) or _junto(pisadas, c))
@@ -523,6 +525,52 @@ func _preparar_nivel(nombre: String) -> void:
 		if llega_c:
 			_avisar_pasos_estrechos(nombre, pisadas, abre, cc)
 
+
+func _se_pisa_origen(pisadas: Dictionary, abre: Dictionary, c: Vector2i) -> bool:
+	if pisadas.has(c):
+		return true
+	for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+		if abre.has(c + d) and (pisadas.has(c + d) or pisadas.has(c + d * 2)):
+			return true
+	return false
+
+
+## 22/12/2026 · Zonas que se unen sin andar (Ruinas 01: las plantas de la torre se unen por las escaleras y por la puerta con las tres obras hechas). Un nodo del nivel con `enlaces()`
+## ([{desde, a, abierto}]) dice cuáles son, y esta prueba usa los REALES: desde lo ya pisado, cada enlace abierto cuyo `desde` se pisa lleva a la casilla `a`, y de allí se anda
+## con las mismas colisiones, hasta que no salen casillas nuevas. El origen cuenta como pisado si se pisa él o si pegada a él hay una pieza cerrada (reja, que el plano da por abierta) y se pisa esa casilla o la de al otro lado: el tramo de escalera queda justo detrás de una reja que el plano da por abierta. NO vale cualquier vecina: las salas de la torre están una sobre otra en el mapa y sus bordes se tocan sin comunicarse. Si un enlace se rompe, lo de al otro lado deja de alcanzarse y la prueba falla.
+## `-romper-escalera` en la línea de órdenes borra a propósito un enlace de escalera (la prueba de que esto detecta una escalera rota).
+func _con_enlaces(pisadas: Dictionary, abre: Dictionary) -> Dictionary:
+	var nodo: Node = maqueta.get_node_or_null("ObrasGondemunde") if maqueta != null else null
+	if nodo == null or not nodo.has_method("enlaces"):
+		return pisadas
+	if nodo.has_method("completar_obras"):
+		nodo.call("completar_obras")            # los puzles de las obras se dan por resueltos (los juega prueba_ruinas01_recorrido.gd)
+		await avanzar(5)
+	if OS.get_cmdline_user_args().has("-romper-escalera"):
+		var disp: Dictionary = nodo.get("_disparos")
+		for c in disp.keys():
+			if String((disp[c] as Dictionary)["texto"]) == "Subir" and String((disp[c] as Dictionary)["a"]) == "p2":
+				disp.erase(c)
+				print("      PRUEBA DE CORTE: se rompe a propósito la escalera de la casilla %s (de p1 a p2); tiene que salir un FALLO" % str(c))
+	var p0: Vector3 = jugador.position
+	var hecho: Dictionary = {}
+	var cambio: bool = true
+	while cambio:
+		cambio = false
+		for e in (nodo.call("enlaces") as Array):
+			var d: Dictionary = e
+			var a: Vector2i = d["a"]
+			if not bool(d["abierto"]) or hecho.has(a) or not _se_pisa_origen(pisadas, abre, d["desde"] as Vector2i):
+				continue
+			hecho[a] = true
+			jugador.position = Terreno3D.centro_de(a, Terreno3D.y_pies(a))
+			var nuevas: Dictionary = _andar_fino(abre)
+			for k in nuevas:
+				pisadas[k] = true
+			cambio = true
+	jugador.position = p0
+	print("      enlaces usados (%d): %s" % [hecho.size(), str(hecho.keys())])
+	return pisadas
 
 ## `tapar=x,y` en la línea de órdenes: casilla que se cierra entera a propósito para ver que la prueba falla cuando de verdad no se cabe.
 func _casilla_a_tapar() -> Vector2i:
@@ -651,6 +699,13 @@ func _pieza_cercana(c: Vector2i) -> String:
 	return mejor
 
 
+func _celda_de_objeto(id: String) -> Vector2i:
+	for o in _m["objetos"]:
+		if String(o["id"]) == id:
+			return o["c"]
+	return Vector2i(-1, -1)
+
+
 func _celda_de_salida(id: String) -> Vector2i:
 	for s in get_nodes_in_group("salida_nivel"):
 		if is_instance_valid(s) and String(s.name) == id and not (s.get("celdas") as Array).is_empty():
@@ -724,6 +779,16 @@ func _ok(nombre: String, bien: bool, info: String = "") -> void:
 		var cosas: Array = []
 		for r in rx.search_all(info):
 			cosas.append(r.get_string(1))
+		# 22/12: lo que solo se alcanza por un enlace real (escalera o puerta de la torre) lo ha andado ya `_con_enlaces`, con las mismas colisiones: si se rompe el enlace, vuelve a fallar.
+		var sin_enlace: Array = []
+		for cosa in cosas:
+			var oc: Vector2i = _celda_de_objeto(String(cosa).get_slice(" ", 1))
+			if oc.x >= 0 and not _pisadas_enlaces.is_empty() and (_pisadas_enlaces.has(oc) or _junto(_pisadas_enlaces, oc)):
+				continue
+			sin_enlace.append(cosa)
+		if not bien and not cosas.is_empty() and sin_enlace.is_empty():
+			bien = true
+		cosas = sin_enlace
 		if bien:
 			super._ok("3 %s desde %s: a pie, con las colisiones de verdad, se llega a cada salida, cofre y claro que el plano da por alcanzable" % [_nivel_actual, _run_etiqueta], true)
 		elif cosas.is_empty():

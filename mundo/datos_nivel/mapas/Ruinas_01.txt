@@ -41,12 +41,18 @@
    ,      ,    
    ,           
    ,           
- ,,,,,  ,,,,,  
- T,T,T  ,,,,,  
- ,,,,,  ,,,,,  
- ,,,,,  ,,,,,  
- ,,,,,  ,,,,,  
-   ,      ,    
+ ,,,,,         
+ T,T,T         
+ ,,,,,         
+ ,,,,,         
+ ,,,,,         
+   ,           
+        ,,,,,  
+        ,,,,,  
+        ,,,,,  
+        ,,,,,  
+        ,,,,,  
+          ,    
 ; Ruinas 01 · Gondemunde (20/12/2026, Pablo: «primero Gondemunde como Ruinas 01»). Lo hace escenas/ruinas01_mundo.gd.
 ; El suelo y los muros son los del estudio (escenas/gondemunde.gd, incrustado): este mapa da la rejilla, las piezas de puzle y las salas de la torre. Lo que choca lo mide la
 ; solidez por colisión (los topes del estudio en la capa de lo sólido). La columna 9 va centrada en x = 0 del estudio y la fila 0 en z = -36 (casilla de 2,3).
@@ -54,8 +60,8 @@
 ; (C6, la cuba de la torre y el pozo), b1_vereda_zarzas (las zarzas de la acequia), cb_contrapeso_mazo (la placa de tierra del umbral). Las flags de las obras las pone
 ; el mapa y las lee escenas/gondemunde_obras.gd (cambios visibles, puerta de la torre, plantas).
 ; `, suelo (camino; no se siembran arbustos como en ´.´) · S inicio · T brasero · z zarza · ' ' macizo
-; Filas 33-48: las cuatro salas de la Torre da Hedra (7 × 8 casillas, dos por fila, detrás de la cámara del camino). Fila 32: relleno.
-; zona 0,0..14,48 ruinas mezcla=0 rotulo=Gondemunde
+; Filas 33-54: las cuatro salas de la Torre da Hedra (7 × 8 casillas; baja y p1, p2 y la cima a lo lejos, detrás de la cámara del camino). Fila 32: relleno.
+; zona 0,0..14,54 ruinas mezcla=0 rotulo=Gondemunde
 ; pieza desde_canouro entrada 9 28 mira=n
 ; pieza a_canouro salida 9 29 a=PtCanouroJefe:desde_ruinas01 celdas=8,29+9,29+10,29 rotulo=Canouro
 
@@ -109,6 +115,6 @@
 ; pieza ba_p2 brasero 1 44 rele=bb_p2
 ; pieza bb_p2 brasero 3 44 rele=bc_p2
 ; pieza bc_p2 brasero 5 44 dura=6
-; pieza luces_p2 contador 3 46 de=1,44+5,44 modelo=totem
+; pieza luces_p2 contador 5 46 de=1,44+5,44 modelo=totem
 ; puzle abre_p2 cuando=luces_p2.todos hace=rj_p2.abrir
-; pieza cofre_tierra cofre 10 43 modelo=legendario sello=tierra abierto=ruinas01.cima.cofre
+; pieza cofre_tierra cofre 10 49 modelo=legendario sello=tierra abierto=ruinas01.cima.cofre

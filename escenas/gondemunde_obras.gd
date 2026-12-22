@@ -31,6 +31,7 @@ const COLOR_ABIERTO:=Color(.35,1.0,.78)
 const BRASEROS:Array[String]=["ant_a","ant_b","ant_c","ant_d"]
 const DESPLAZAR:={"ant_a":-1.75,"ant_b":-1.75,"ant_c":-1.75,"ant_d":1.75}      ## x a la que se acercan al muro del corredor (las casillas son más anchas que el pasillo)
 const ZARZAS:Array[String]=["za","zb"]
+const PIEZAS_SALA:={"baja":["rj_baja","cb_baja"],"p1":["rj_p1","br_p1","pila_p1","cierre_p1"],"p2":["rj_p2","ba_p2","bb_p2","bc_p2","luces_p2"],"cima":["cofre_tierra"]}      ## piezas del mapa de cada sala (solo se ven con la jugadora dentro)
 const X_ACEQUIA:=3.08                   ## x del estudio por donde corre la acequia
 
 var estudio:Node3D
@@ -51,6 +52,7 @@ var _luces_cerrojo:Array[OmniLight3D]=[]
 var _recorrido:=.3
 var _abierta_puerta:=false
 var _disparos:Dictionary={}              ## casilla → [planta de llegada, casilla de llegada] (escaleras)
+var _rotulos:Dictionary={}               ## casilla → rótulo «Subir/Bajar/Salir» de la escalera
 var veces_planta:int=0                   ## cuántos cambios de planta se han hecho (las pruebas)
 
 
@@ -290,6 +292,7 @@ func _construir_escaleras():
 		rotulo.position=Torre.centro(c.x,c.y)+Vector3(0,.5,0)
 		rotulo.name="Escalera_%d_%d"%[c.x,c.y]
 		estudio.add_child(rotulo)
+		_rotulos[c]=rotulo
 
 
 func _construir_velo():
@@ -312,9 +315,33 @@ func dentro_de_la_torre()->bool:
 	return _celda_jugador().y>=FILA_TORRE
 
 
+## Solo se VE la planta donde está la jugadora (y ninguna en la calle, donde no se ven): desde la cima no puede asomar otra sala. Es solo la vista: choques y lógica siguen donde estaban.
+## Se pone en cada pasada de _vigilar y justo al llegar (con el negro del fundido), así que vale también al cargar y al morir, que solo cambian la casilla.
+func _ver_planta():
+	var salas:Dictionary=estudio.get_meta("torre_salas",{})
+	var ids:Array[String]=["baja","p1","p2","cima"]
+	var aqui:=planta()
+	for c in _rotulos:
+		var rot:=_rotulos[c] as Node3D
+		if is_instance_valid(rot):
+			rot.visible=(_planta_de(c)==aqui)
+	for i in ids.size():
+		var ver:bool=(i==aqui)
+		for n in (salas.get(ids[i],[]) as Array):
+			if is_instance_valid(n) and (n as Node3D).visible!=ver:
+				(n as Node3D).visible=ver
+		for id in (PIEZAS_SALA[ids[i]] as Array):
+			var p:=pz.nodo(id) as Node3D if pz!=null else null
+			if p!=null and is_instance_valid(p) and p.visible!=ver:
+				p.visible=ver
+
+
 ## La planta donde está: -1 fuera, 0 baja, 1, 2 y 3 la cima.
 func planta()->int:
-	var c:=_celda_jugador()
+	return _planta_de(_celda_jugador())
+
+
+func _planta_de(c:Vector2i)->int:
 	if c.y<FILA_TORRE:
 		return -1
 	var ids:Array[String]=["baja","p1","p2","cima"]
@@ -325,11 +352,34 @@ func planta()->int:
 	return -1
 
 
+## Los enlaces REALES entre zonas del mapa que no se andan: las escaleras (_disparos) y la puerta de la torre (solo con las tres obras hechas). Los usa herramientas/prueba_nivel_ruta.gd para saber qué se alcanza a pie.
+## [{desde: casilla que se pisa, a: casilla a la que lleva, abierto: ¿vale ahora?}]
+func enlaces()->Array:
+	var r:Array=[]
+	for c in _disparos:
+		var d:Dictionary=_disparos[c]
+		if String(d.a)=="fuera":
+			var p:=Torre.puerta_pos()+Hedra.RAMPA.basis*Vector3(0,0,SALIDA_PUERTA)
+			r.append({"desde":c,"a":Terreno3D.celda_de(estudio.to_global(Vector3(p.x,0.,p.z))),"abierto":true})
+		else:
+			r.append({"desde":c,"a":d.llega,"abierto":true})
+	r.append({"desde":Terreno3D.celda_de(estudio.to_global(Torre.puerta_pos())+Vector3(0,0,.9)),"a":Torre.casilla("baja",Torre.COL_C,6),"abierto":_abierta_puerta})
+	return r
+
+
+## Da por hechas las tres obras (las pruebas de camino suponen resueltos los puzles: aquí se juegan en prueba_ruinas01_recorrido.gd).
+func completar_obras():
+	for f in OBRAS:
+		Flags.i().poner(f)
+
+
 func puerta_abierta()->bool:
 	return _abierta_puerta
 
 
 func _vigilar():
+	if is_instance_valid(jugador):
+		_ver_planta()
 	if en_transicion or not is_instance_valid(jugador):
 		return
 	var c:=_celda_jugador()
@@ -384,6 +434,7 @@ func _ir_a(p:Vector3,mira:Vector3):
 		if pj!=null:
 			pj.position=p
 		jugador.position=p
+		_ver_planta()
 		if jugador.has_method("mirar_hacia"):
 			jugador.call("mirar_hacia",mira)
 		if pj!=null and pj.has_method("mirar"):

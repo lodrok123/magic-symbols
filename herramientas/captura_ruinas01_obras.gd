@@ -17,8 +17,9 @@ func _correr() -> void:
 	var args := OS.get_cmdline_user_args()
 	carpeta = args[0] if args.size() > 0 else "user://capturas_ruinas01_obras"
 	DirAccess.make_dir_recursive_absolute(carpeta)
+	var solo_torre: bool = args.size() > 1 and args[1] == "torre"      # 22/12: `-- <carpeta> torre` rehace solo las fotos de la torre (50, 51 y 55)
 	for viejo in DirAccess.get_files_at(carpeta):
-		if viejo.ends_with(".png"):
+		if viejo.ends_with(".png") and (not solo_torre or viejo.begins_with("5")):
 			DirAccess.remove_absolute(carpeta.path_join(viejo))      # las fotos de antes ya no valen: se rehacen todas
 	Flags.nuevo()
 	var escena: Node = (load("res://escenas/PruebaRuinas01.tscn") as PackedScene).instantiate()
@@ -34,41 +35,42 @@ func _correr() -> void:
 	_ocultar_ui(root)
 	for e in get_nodes_in_group("combate3d"):
 		e.queue_free()
-	# 1 · la celda
-	await _foto("01_corredor_antes", Vector2i(9, 9))
-	await _foto("02_celda_cerrada", Vector2i(9, 8))
-	Flags.i().poner("ruinas01.celda5.abierta")
-	await _foto("03_celda_abierta_desde_el_corredor", Vector2i(9, 8))
-	await _foto("04_celda_dentro", Vector2i(11, 8))
-	await _foto("05_celda_cofre", Vector2i(12, 8))
-	# 2 · el molino
-	await _foto("10_molino_antes", Vector2i(9, 20))
-	Flags.i().poner("ruinas01.molino.zarzas")
-	Flags.i().poner("ruinas01.obras.molino")
-	await _foto("11_molino_despues", Vector2i(9, 20))
-	await _foto("12_pila_despues", Vector2i(9, 23))
-	# 3 · el pozo
-	await _foto("20_pozo_antes", Vector2i(9, 4))
-	Flags.i().poner("ruinas01.obras.pozo")
-	await _foto("21_pozo_despues", Vector2i(9, 4), 240)
-	# 4 · las antorchas
-	await _foto("30_antorchas_antes", Vector2i(9, 10))
-	Flags.i().poner("ruinas01.obras.antorchas")
-	await _foto("31_antorchas_despues", Vector2i(9, 10), 150)
-	# 5 · la puerta de la torre: 0, 1, 2 y 3 cerrojos
-	Flags.i().quitar("ruinas01.obras.molino")
-	Flags.i().quitar("ruinas01.obras.pozo")
-	Flags.i().quitar("ruinas01.obras.antorchas")
-	var pp: Vector3 = Torre.puerta_pos()
-	var c_puerta: Vector2i = Terreno3D.celda_de(estudio().to_global(pp + Vector3(0, 0, 1.0)))
-	print("celda de la puerta ", c_puerta)
-	await _foto("40_puerta_0_obras", c_puerta, 60)
-	Flags.i().poner("ruinas01.obras.molino")
-	await _foto("41_puerta_1_obra", c_puerta, 60)
-	Flags.i().poner("ruinas01.obras.pozo")
-	await _foto("42_puerta_2_obras", c_puerta, 60)
-	Flags.i().poner("ruinas01.obras.antorchas")
-	await _foto("43_puerta_3_obras_abierta", Vector2i(c_puerta.x, c_puerta.y + 1), 150)      # una casilla más atrás: a menos de 1,9 u de la hoja la puerta te mete en la torre
+	if not solo_torre:
+		# 1 · la celda
+		await _foto("01_corredor_antes", Vector2i(9, 9))
+		await _foto("02_celda_cerrada", Vector2i(9, 8))
+		Flags.i().poner("ruinas01.celda5.abierta")
+		await _foto("03_celda_abierta_desde_el_corredor", Vector2i(9, 8))
+		await _foto("04_celda_dentro", Vector2i(11, 8))
+		await _foto("05_celda_cofre", Vector2i(12, 8))
+		# 2 · el molino
+		await _foto("10_molino_antes", Vector2i(9, 20))
+		Flags.i().poner("ruinas01.molino.zarzas")
+		Flags.i().poner("ruinas01.obras.molino")
+		await _foto("11_molino_despues", Vector2i(9, 20))
+		await _foto("12_pila_despues", Vector2i(9, 23))
+		# 3 · el pozo
+		await _foto("20_pozo_antes", Vector2i(9, 4))
+		Flags.i().poner("ruinas01.obras.pozo")
+		await _foto("21_pozo_despues", Vector2i(9, 4), 240)
+		# 4 · las antorchas
+		await _foto("30_antorchas_antes", Vector2i(9, 10))
+		Flags.i().poner("ruinas01.obras.antorchas")
+		await _foto("31_antorchas_despues", Vector2i(9, 10), 150)
+		# 5 · la puerta de la torre: 0, 1, 2 y 3 cerrojos
+		Flags.i().quitar("ruinas01.obras.molino")
+		Flags.i().quitar("ruinas01.obras.pozo")
+		Flags.i().quitar("ruinas01.obras.antorchas")
+		var pp: Vector3 = Torre.puerta_pos()
+		var c_puerta: Vector2i = Terreno3D.celda_de(estudio().to_global(pp + Vector3(0, 0, 1.0)))
+		print("celda de la puerta ", c_puerta)
+		await _foto("40_puerta_0_obras", c_puerta, 60)
+		Flags.i().poner("ruinas01.obras.molino")
+		await _foto("41_puerta_1_obra", c_puerta, 60)
+		Flags.i().poner("ruinas01.obras.pozo")
+		await _foto("42_puerta_2_obras", c_puerta, 60)
+		Flags.i().poner("ruinas01.obras.antorchas")
+		await _foto("43_puerta_3_obras_abierta", Vector2i(c_puerta.x, c_puerta.y + 1), 150)      # una casilla más atrás: a menos de 1,9 u de la hoja la puerta te mete en la torre
 	# 6 · la torre por dentro
 	for sala in ["baja", "p1", "p2", "cima"]:
 		var o: Vector2i = Torre.SALAS[sala]
@@ -78,13 +80,14 @@ func _correr() -> void:
 			await _foto("51_torre_%s_reja_abierta" % sala, Vector2i(o.x + Torre.COL_C, o.y + 3), 100)
 	Flags.i().poner("ruinas01.cima.cofre")
 	await _foto("55_cima_cofre_abierto", Vector2i(Torre.SALAS["cima"].x + Torre.COL_C, Torre.SALAS["cima"].y + 4), 100)
-	# 7 · el umbral
-	for id in ["rj_u1", "rj_u2", "rj_u3"]:
-		var rn: Node3D = pz.nodo(id) as Node3D
-		print("reja %s: pos %s visible %s abierta %s hijos %d" % [id, str(rn.global_position), str(rn.is_visible_in_tree()), str(rn.get("abierta")), rn.get_child_count()])
-	await _foto("60_umbral_cerrado", Vector2i(9, 2), 60)
-	Flags.i().poner("ruinas01.umbral.abierto")
-	await _foto("61_umbral_abierto", Vector2i(9, 2), 120)
+	if not solo_torre:
+		# 7 · el umbral
+		for id in ["rj_u1", "rj_u2", "rj_u3"]:
+			var rn: Node3D = pz.nodo(id) as Node3D
+			print("reja %s: pos %s visible %s abierta %s hijos %d" % [id, str(rn.global_position), str(rn.is_visible_in_tree()), str(rn.get("abierta")), rn.get_child_count()])
+		await _foto("60_umbral_cerrado", Vector2i(9, 2), 60)
+		Flags.i().poner("ruinas01.umbral.abierto")
+		await _foto("61_umbral_abierto", Vector2i(9, 2), 120)
 	quit()
 
 

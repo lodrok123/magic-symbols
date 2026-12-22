@@ -14,12 +14,12 @@ const PIEDRA=Color(.33,.31,.251)
 const CAL=Color(.55,.475,.342)
 const GRIS=Color(.285,.266,.207)
 const NEGRO=Color(.02,.02,.018)
-## id → [columna del mapa de la esquina, fila]. Dos salas de 7 columnas por fila de salas.
+## id → [columna del mapa de la esquina, fila]. Dos salas de 7 columnas por fila de salas, y la cima en la esquina del fondo (22/12: lo más lejos del estudio que cabe en el mapa, para que desde allí arriba no se vea su borde de césped; el mapa llega a la fila 54).
 const SALAS:={
 	"baja":Vector2i(0,33),
 	"p1":Vector2i(7,33),
 	"p2":Vector2i(0,41),
-	"cima":Vector2i(7,41),
+	"cima":Vector2i(7,47),
 }
 ## Puerta de la torre, en el sistema de la rampa (z local hacia la calle, la torre al norte).
 const PUERTA_Z:=29.45
@@ -31,6 +31,7 @@ const ALTO_S:=8
 const ALTO_PARAPETO:=1.15               ## u: parapeto de la cima
 
 var m:Node3D
+var salas:Dictionary={}                 ## id de sala → nodos que la dibujan (solo la vista: los choques y la lógica no se tocan)
 
 ## El centro de la casilla (c, r) del mapa en el espacio del estudio.
 static func centro(c:int,r:int)->Vector3:
@@ -54,10 +55,16 @@ func montar(estudio:Node3D):
 	m._fin("TorrePuerta")
 	m.set("tr",Transform3D.IDENTITY)
 	for id in SALAS:
+		var n0:int=m.get_child_count()
 		_sala(id)
-	m._fin("TorreInterior")
+		m._fin("TorreInterior_"+id)
+		var nodos:Array=[]
+		for k in range(n0,m.get_child_count()):
+			nodos.append(m.get_child(k))
+		salas[id]=nodos          # lo que dibuja esta sala (la sección y sus luces y piezas): escenas/gondemunde_obras.gd enseña solo la de la planta donde está la jugadora
 	m.set("tr",antes)
 	m.rng.state=estado
+	m.set_meta("torre_salas",salas)
 
 ## Jambas, dintel y cornisa de la puerta, con tres huecos para los cerrojos (los pone la obra, encendidos o apagados).
 func _marco_puerta():
