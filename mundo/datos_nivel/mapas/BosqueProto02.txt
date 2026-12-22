@@ -41,11 +41,11 @@
 ##########gggg,,#######.......####ggg##,.~,ggg#################.....###########,v...gg...,######
 ###########ggg,,#######......#####gggg##,~~ggg################.......##########vv...gg..,#######
 ###########vggg,#######,ggg,#######gggg,#,~Rg###################...#############v,..gg.#########
-############ggg,#######ggg,#########ggg,,,gRR##################.....##.#############ggg#########
-#############.....#####ggg##########...........############..#..ccc..#.#############ggg#########
+############ggg........ggg,#########ggg,,,gRR##################.....##.#############ggg#########
+#############......W.W.ggg##########...........############..#..ccc..#.#############ggg#########
 #############..........gg###########........~~.v,,,#########.#..ccc..#..#############gg#########
 #############..........gg#########............~.~~~,,,,#####.#.......#..#############gg#########
-############...........g##########...........#.,,,~.~~~,##g..#.......#.##############gggv#######
+############........W..g##########...........#.,,,~.~~~,##g..#.......#.##############gggv#######
 #############..........##########,....#...#...####,,~~ggggg............############,.gggv..#####
 #############~~~RR~~~~~###########.............####RRgggggg............############...ggv..#####
 ###########~~~~~RR~~~~~############...T........ggggRRggg######.......#.###########....ggg...####
@@ -174,6 +174,13 @@
 ; pieza cat4_vg vigia 63 46 de=61,44..69,50 flag=bosqueproto02.cat4.lugar.limpio sale=no
 ; pieza cat4_cofre cofre 65 43 modelo=epico abre_si=flag.bosqueproto02.cat4.lugar.limpio abierto=bosqueproto02.cat4.lugar.cofre da=oro:60+tonico_tinta:1
 ; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera rocas_dos_placas (cat5), puente_aliviadero (cat8: ahora arroyo con vado de piedras en 16-17,49-50) y peso_y_brasero (cat13). Los cofres de cat5 y cat13 quedan al alcance
+; 22/12 (Pablo: «Sí, los dos»): La cornisa, en el claro que dejó libre puente_aliviadero. Combate en alto: a los de arriba les duele caer por el borde; la roca y el barril ayudan
+; desnivel 15 43 22 45
+; rampa 15 46 16 47 n
+; pieza cat8_barril barril 16 44
+; pieza cat8_roca roca_empujable 20 45 tam=mediana
+; pieza cat8_vigia vigia 22 48 de=13,42..24,48 flag=bosqueproto02.cat8.limpio
+; pieza cat8_cofre cofre 18 43 aparece_si=flag.bosqueproto02.cat8.limpio abierto=bosqueproto02.cat8.cofre da=oro:50
 ; 22/12: La poza. El muro esta al lado del camino del barril y al final hay agua: pararlo con la roca, acertar con la mecha o hacerlo pasar junto a la zarza ardiendo
 ; pieza cat5_barril barril 20 75
 ; pieza cat5_zarza seto 17 76
