@@ -18554,3 +18554,14 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Pablo lo completa a continuación (chat):** «busquemos también que el proyecto admita, o sea, no tenga formas dominantes, es decir, que no todo se resuelva con flecha o todo se resuelva con A. El objetivo es que se diseñe la solución. Por tanto, la forma, o sea, la física, la química y los propios hechizos en sí tienen que estar armonizados para que admita tanto varias soluciones como para que admita que se diseñe la solución. Así es como sería la forma en la que el sistema podríamos decir que funciona.»
 - Las dos condiciones van juntas: varias soluciones y ninguna forma que barra. El equilibrio se busca en el sistema (hechizos, física y química), no puzle a puzle.
 - **Pablo, curva de complejidad (chat, 22/12):** «De cara a la cueva no hay problema en que los puzzles sean más sencillos. Al final es el principio de la demo […]. La cosa sería ir integrando poco a poco conforme se vayan adquiriendo más glifos y haya más complejidad, ir añadiendo también complejidad en las soluciones. Esa sería lo que haría que el proyecto sea muy rico.»
+- **Pablo, cómo equilibrar sin rehacer salas (chat, 22/12):** «No es necesario rehacer la sala puedes probar a cambiar el punto de contacto por ejemplo con un reactivo que necesite un contacto mas extendido para haz por ejemplo»
+- **Pablo, piezas nuevas si las métricas lo avalan (chat, 22/12):** «Si vemos que encaja y funciona y vemos un uso variado de soluciones en las metricas entonces creanos piezas que hagan entender al jugador "necesito aqui un haz"»
+- **Pablo, dónde se gana el agua (chat de Gondemunde, 22/12):** «vamos a hacer que el agua se obtenga en monte sumicio despues del canouro. Asi tenemos mas tiempo y creamos en goundemounde directamente los puzzles para agua.» Sustituye a «el agua, en la quinta celda de Gondemunde» (20/12).
+- **Pablo, dónde acaba la demo (chat, 22/12):** «el objetivo sigue siendo que acabemos en el pantano si conseguimos implementar goundemounde y ruinas 02» El final se podrá mover con un solo ajuste.
+
+## 22/12/2026 · La demo se monta y se pule hasta Gondemunde
+
+- **DECISIÓN de Pablo (chat):** «vamos a montar y pulir hasta goundemounde.»
+- **Se entiende así:** de la cueva de Terra Fina a Gondemunde, incluida. Ruinas 02 y el tránsito al pantano se aparcan sin borrar nada; las tres identidades de Ruinas 02 quedan guardadas para cuando se retome.
+- **Qué cambia:** el final de la build pasa a ser la salida de Gondemunde (`HiloDemo.FIN_DE_LA_BUILD` = «Ruinas_01»); Monte Sumicio, de reserva. Gondemunde entra en la rama `playtest/demo-01` cuando su sesión guarde lo que tiene a medias.
+- **Sigue pendiente de Pablo:** el segundo storyboard, con los eventos de Gondemunde.
