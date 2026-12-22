@@ -18382,3 +18382,9 @@ Pablo: «Revisa los errores y fugas de memoria que tiene el proyecto, busca solu
 - **santuario.gd** no compilaba (CONSEJOS se buscaba en otro archivo). prueba_compila: 0 fallos.
 - **Reglas que quedan:** no usar get_instance_id() de una malla, material o shader como clave de una variable estática; un retraso que solo tiene sentido mientras viva un nodo se cuelga de ese nodo (nodo.create_tween()).
 - **Pruebas:** 47 pasadas. Cinco en rojo, y las cinco fallan igual con el código anterior: prueba_materia_v2, prueba_trayectorias, prueba_conexiones_puzle, prueba_partida_menu y prueba_linde_santuario (tarjeta en «Por hacer»).
+
+## 22/12/2026 · Composición del bosque: árboles más separados y luz en menos puntos (encargo de Pablo a Codex)
+
+- Pablo (Codex, 22/12): «Prueba a separar un poco más los árboles para que se vean mejor los troncos y concentra la luz en menos puntos […] Buscamos una estetica de cuento que pueda confrontarse con partes mas oscuras de la historia».
+- **Montado** (`arboleda_fraga.gd`, `fraga_luz.gd`): copas que buscan hueco entre sus vecinas, menos reflejos amarillos, sombras hacia el azul petróleo y noche con menos luz en las hojas. Raíces y colisiones no cambian. Las ruinas, tampoco.
+- Comparador de Codex: 72 capturas de los tres bosques. Pablo aún no ha dado veredicto de esta pasada.

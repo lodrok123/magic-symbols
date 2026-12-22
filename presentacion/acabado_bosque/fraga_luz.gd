@@ -18,7 +18,11 @@ const SUELO := """
 		float brocha_f=(tinta_f-.5)*trazo_f;
 		float mancha_f=.36+.19*sin(pm_real.x*1.35-pm_real.y*.82)
 			+.18*sin(pm_real.y*1.92+pm_real.x*.54)+.63*(pincel_f-.44)+.16*grano_s+.25*brocha_f;
-		float sol_f=smoothstep(.49,.74,mancha_f+.12*paso_f);
+		// Desfase por la inclinación del sol entre las copas y el camino.
+		vec2 luz_xz=pm_real+vec2(2.4,-1.65);
+		float ventana_f=smoothstep(.34,1.12,sin(luz_xz.x*.61-luz_xz.y*.41)+.57*cos(luz_xz.y*.93+luz_xz.x*.28));
+		float sol_f=smoothstep(.55,.78,mancha_f+.14*paso_f)*mix(.075,.91,ventana_f);
+		sol_f*=mix(.12,1.,sol_fraga);
 		// Rebote difuso en la tierra para que el camino siga visible a contraluz.
 		float huella_luz_f=.76+.72*brocha_f+.24*(mancha2.r-.44);
 		vec3 rebote_f=mix(vec3(.008,.025,.009),vec3(.102,.054,.022),paso_f);
@@ -26,8 +30,11 @@ const SUELO := """
 		vec3 ocre_f = mix(vec3(.109,.058,.031),vec3(.36,.185,.071),smoothstep(.31,.60,pincel_f+.22*brocha_f));
 		vec3 hierba_f = pintura7*vec3(.89,1.14,.91)+vec3(.007,.021,.012);
 		vec3 base_f = mix(hierba_f,ocre_f,paso_f*.78)*(1.+.53*brocha_f);
-		base_f *= mix(vec3(.68,.77,.94),santuario_f ? vec3(1.69,1.39,1.04) : vec3(1.11,1.05,1.),sol_f);
+		base_f *= mix(vec3(.65,.75,.93),santuario_f ? vec3(1.69,1.39,1.04) : vec3(1.11,1.05,1.),sol_f);
+		base_f*=mix(vec3(.71,.81,.94),vec3(1.),ventana_f);
+		base_f*=mix(vec3(.64,.83,1.08),vec3(1.),sol_fraga);
 		pintura7 = mix(pintura7,base_f,seco_f);
+		EMISSION+=(1.-sol_fraga)*seco_f*seco2*paso_f*vec3(.009,.015,.022)*huella_luz_f;
 		EMISSION+=sol_fraga*seco2*seco_f*rebote_f*huella_luz_f*(1.-.75*sol_f)*(santuario_f ? 1. : .19);
 		EMISSION+=sol_fraga*seco2*seco_f*paso_f*sol_f*vec3(.405,.252,.058)*(.81+brocha_f)*(santuario_f ? 1. : .09);
 		EMISSION += sol_fraga*seco2*seco_f*sol_f*base_f*(santuario_f ? vec3(1.16,.93,.34) : vec3(.19,.132,.066));
@@ -46,8 +53,8 @@ const AIRE := """
 	float abertura_f = fract((centro_bosque.x-.31*centro_bosque.y)*.038);
 	float eje_f = (sesgo_f-.23)*1.8+abertura_f;
 	float franja_f = abs(fract(eje_f)-.5);
-	float rayos_f = (1.-smoothstep(.025,.16,franja_f))*.085
-		+(1.-smoothstep(.005,.032,abs(franja_f-.072)))*.042;
+	float rayos_f = (1.-smoothstep(.025,.16,franja_f))*.058
+		+(1.-smoothstep(.005,.032,abs(franja_f-.072)))*.024;
 	c += (1.-c)*vec3(1.,.79,.32)*rayos_f*(1.-smoothstep(.0,.68,SCREEN_UV.y))*dia_f;
 	float verde_f = smoothstep(.0,.11,c.g-c.r);
 	float bajo_f = 1.-smoothstep(.16,.42,c.g);
@@ -55,7 +62,11 @@ const AIRE := """
 	c += (vec3(-.009,.014,-.006)*bajo_f-vec3(.019,.017,.056)*velo_f)*dia_f;
 	c += (c-vec3(.24,.26,.23))*.074*dia_f;
 	float oro_f = smoothstep(.12,.36,c.g-c.b)*smoothstep(.40,.81,c.g);
-	c += oro_f*vec3(.04,.045,-.075);
+	c += oro_f*vec3(.04,.045,-.075)*dia_f;
+	c=mix(c*vec3(.84,.92,1.03),c,dia_f);
+	// Reservar el amarillo para los acentos, enfriar las medias tintas.
+	float penumbra_f=1.-smoothstep(.36,.77,c.g);
+	c*=mix(vec3(1.),vec3(.82,.91,.99),penumbra_f*dia_f);
 	c *= mix(vec3(1.05,1.04,1.),vec3(1.12,1.13,1.00),verde_f);
 """
 @export_enum("Fraga húmeda", "Otoño", "Bruma fría") var paleta := 0:

@@ -194,6 +194,7 @@ uniform vec3 medio:source_color;
 uniform vec3 claro:source_color;
 uniform vec3 punta:source_color;
 uniform float dia=1.;
+uniform sampler2D vecinos:filter_nearest,repeat_disable;
 varying vec3 mundo;
 varying vec3 normal_real;
 varying float azar;
@@ -217,8 +218,16 @@ void vertex(){
 	float distancia=length(mix(a,b,t)-ojo.xy);
 	despeje=(1.-smoothstep(.42,.82,distancia))*smoothstep(-.4,.04,mix(pie.z,alto.z,t)-ojo.z);
 	
-	VERTEX.z*=.78+azar*.14;
-	VERTEX.xy*=.72+.115*azar;
+	// Las raíces se quedan en su celda. La horquilla se abre hacia el hueco libre.
+	vec2 celda_f=mod(floor(origen.xz*3.),vec2(textureSize(vecinos,0)));
+	vec3 vecindad=texelFetch(vecinos,ivec2(celda_f),0).rgb;
+	float copa_f=smoothstep(.22,2.1,altura);
+	vec2 inclinacion_f=vec2(cos(azar*31.),sin(azar*31.));
+	vec2 deriva_f=((vecindad.rg*2.-1.)*.48+inclinacion_f*.28)*copa_f;
+	VERTEX.z*=.82+azar*.14;
+	VERTEX.z+=(.24+.19*sin(azar*23.))*copa_f;
+	VERTEX.xy*=(.72+.115*azar)*mix(1.,.94-.11*vecindad.b+.102*cos(azar*41.),copa_f);
+	VERTEX+=inverse(mat3(MODEL_MATRIX))*vec3(deriva_f.x,0.,deriva_f.y);
 	VERTEX.xy+=.049*altura*vec2(cos(azar*6.),sin(azar*6.));
 	mundo=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	normal_real=normalize(MODEL_NORMAL_MATRIX*NORMAL);
@@ -260,6 +269,8 @@ void fragment(){
 	luz+=.074*sin(mundo.x*2.5+mundo.z*2.4)+.07*(grano.g-.4);
 	float hueco=sin(mundo.x*.98-mundo.z*.69)+.56*cos(mundo.x*.52+mundo.z*1.35);
 	luz+=.004+.14*hueco+.16*smoothstep(.22,.82,sol)*dia;
+	float claro_l=smoothstep(.12,1.04,sin(mundo.x*.61-mundo.z*.41)+.57*cos(mundo.z*.93+mundo.x*.28));
+	luz+=mix(-.212,.032,claro_l)*dia-.095*(1.-dia);
 	float hoja_ext=1.-smoothstep(.80,.95,COLOR.r);
 	luz+=.034*hoja_ext-.018*(1.-hoja_ext);
 	// Los extremos captan el sol, la base recibe luz reflejada.
@@ -286,11 +297,15 @@ void fragment(){
 		col=mix(vec3(.032,.023,.025),vec3(.37,.162,.062),smoothstep(.15,.83,l));
 		col=mix(col,profundo,.5*smoothstep(.48,.89,grano.r+n.y*.32));
 		col+=vec3(.127,.068,.018)*smoothstep(.38,.57,sol)*smoothstep(.19,.62,veta.g);
-		luz=.69;
+		col*=vec3(1.10,1.07,1.02);
+		col+=vec3(.11,.055,.009)*claro_l*dia*smoothstep(.01,.56,sol);
+		luz=.72;
 	}
+	col=mix(col*vec3(.48,.73,1.1),col,dia);
+	col*=mix(vec3(.69,.84,.96),vec3(1.),mix(1.,claro_l,dia));
 	ALBEDO=col;
 	ROUGHNESS=.95;
-	EMISSION=col*(.12+.62*dia)*mix(.62,1.17,smoothstep(.27,.85,luz));
+	EMISSION=col*(.075+.65*dia)*mix(.62,1.17,smoothstep(.27,.85,luz));
 }
 """
 func montar(lugar):
@@ -319,6 +334,7 @@ func montar(lugar):
 				modelos[k]=crear(k,orig.get_aabb().end.z)
 			originales[mm]=orig
 			mm.mesh=modelos[k]
+	material.set_shader_parameter("vecinos",_vecinos(lotes.originales))
 	print("Arboleda: ",modelos.size()," mallas compartidas en ",originales.size()," lotes")
 	vertices.clear()
 	normales.clear()
@@ -403,3 +419,47 @@ func _process(_delta:float):
 		material.set_shader_parameter("dia",k)
 		ultimo=k
 var ultimo:=-1.
+
+# Calculado una vez con las posiciones originales. Los lotes cercanos y lejanos
+# consultan la misma dirección aunque cambie la distancia a la cámara.
+func _vecinos(lotes:Array) -> ImageTexture:
+	var grupos:={}
+	var centros:={}
+	var alcance:=2.8
+	var limite:=0.
+	for nodo in lotes:
+		var mm:MultiMesh=nodo.multimesh
+		if not originales.has(mm):continue
+		for i in mm.instance_count:
+			var p:Vector3=nodo.global_transform*mm.get_instance_transform(i).origin
+			var xz:=Vector2(p.x,p.z)
+			var id:=Vector2i((xz*3.).floor())
+			if centros.has(id):continue
+			centros[id]=xz
+			limite=maxf(limite,maxf(absf(id.x),absf(id.y)))
+			var g:=Vector2i((xz/alcance).floor())
+			if not grupos.has(g):grupos[g]=[]
+			grupos[g].append(xz)
+	var lado:=clampi(nearest_po2(ceili(limite)+12),64,2048)
+	var mapa:=Image.create(lado,lado,false,Image.FORMAT_RGBA8)
+	mapa.fill(Color(.5,.5,0.))
+	var juntos:=0
+	for id in centros:
+		var p:Vector2=centros[id]
+		var g:=Vector2i((p/alcance).floor())
+		var fuerza:=Vector2.ZERO
+		var carga:=0.
+		for dx in range(-1,2):
+			for dz in range(-1,2):
+				for otro in grupos.get(g+Vector2i(dx,dz),[]):
+					var d:Vector2=p-otro
+					var r:=d.length()
+					if r<.01 or r>=alcance:continue
+					var peso:=1.-smoothstep(.55,alcance,r)
+					fuerza+=d*(peso/r)
+					carga+=peso
+		fuerza=fuerza.limit_length(1.)
+		if carga>.2:juntos+=1
+		mapa.set_pixel(posmod(id.x,lado),posmod(id.y,lado),Color(.5+.5*fuerza.x,.5+.5*fuerza.y,minf(1.,carga),1.))
+	print("Vecindad ",juntos," / ",centros.size()," textura ",lado)
+	return ImageTexture.create_from_image(mapa)
