@@ -18570,6 +18570,34 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Sin arreglar:** previsión con hielo y con hierba (`prueba_prevision_hechizo` 7, `prueba_prevision_reaccion` 1; ya tenían tarjeta), y lo que la prueba de colisiones encuentra en los mapas.
 - Sin jugar por Pablo.
 
+## 22/12/2026 · Gondemunde: las casas, la Prisión Moura y la Torre de Hedra
+
+- **Pablo (chat, 22/12):** «Monta los subniveles de goundemounde. Detecta zonas abiertas con pequeños puzzles y crea salas con recompensa rapida. Despues hay dos zonas mas grandes la prision moura y la torre ded hedra […] mecanismos o lugares olvidados que debido al tiempo no son funcionales […] Los puzzles principales seran de tematica agua […] aprovechen las distintas formas y glifos para agua. En la torre de hedra se conseguira la tierra.»
+- **Montado:** tres niveles que cuelgan de Gondemunde (`GondCasas`, `GondPrision`, `GondTorre`) con quince salas. Propuesta: `docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md`.
+- **Cambia la obra del pozo:** ya no es echar agua a un cubo en el claustro, sino devolver el agua a la prisión y llenar su aljibe. La trampilla está en la quinta celda, donde se gana el agua.
+- **Cambia la torre:** sus plantas salen de Ruinas_01 a un nivel propio, con cinco salas nuevas.
+- **Fuente única:** `herramientas/montar_gondemunde.py`. Los mapas `Gond*.txt` no se editan a mano.
+- **Arreglado de paso:** los braseros encendidos del corredor se apagaban al salir de Gondemunde y volver; ahora se recuerdan.
+- **Pruebas:** 68 de soluciones y casos que no deben funcionar, 0 fallos. Recorrido a pie en los dos órdenes, llegada desde el Canouro y casas: 0 fallos, sin teletransportes. Regresión: `prueba_ruinas01`, `prueba_nivel_ruta` (Ruinas_01 y BosqueCabana), `prueba_huecos_ruta` y `prueba_ruta_demo`, 0 fallos.
+- **Falta:** que lo juegue Pablo, y el visto bueno de las quince salas en el laboratorio (tanda `gondemunde_subniveles`). El storyboard de Gondemunde que prepara Pablo puede cambiar lo que pasa entre salas.
+
+## 22/12/2026 · Gondemunde: tres salas cambian de reactivo para que no domine la flecha
+
+- **Pablo (chat de la sesión del playtest, 22/12):** «No es necesario rehacer la sala puedes probar a cambiar el punto de contacto por ejemplo con un reactivo que necesite un contacto mas extendido para haz por ejemplo».
+- **Cambiadas:** lagar (cuba que solo se llena a chorro), tres pilas (agrietadas, 1,5 s) y acequia (raíces que rebrotan en vez de verja con cabo).
+- **Medido:** la flecha sola pasa de abrir 7 de 12 salas a 5. El haz abre 10 de 12, antes y después: es la forma que más domina. Tabla en la propuesta.
+- **De paso:** en los interiores de ruina, bajo las raíces secas hay tierra y no césped (`presentacion/prueba_test2.gd`).
+- **Pruebas:** las tres salas y el recorrido a pie (orden A), 0 fallos. Faltan el visto bueno de Pablo en el laboratorio y jugarlo.
+- **Lagar, segunda vuelta (22/12):** se había quedado con una sola forma de agua. La cuba pierde agua siempre (`fuga=` en `colgante`) y se abre con haz sostenido, con dos golpes de agua a medio segundo o con la piedra. Una flecha suelta, o repetida desde la misma página, no basta. 0 fallos en la sala, en el recorrido de las casas y en las dos pruebas de piezas colgantes.
+- **Balanza medida (22/12):** se abre con el haz de agua sostenido 1,75 o 2 s; con 1,5, 2,25 y 2,5 s, no. El haz abre entonces 11 de 12 salas, no 10.
+
+## 22/12/2026 · El agua se gana en Monte Sumicio, después del Canouro
+
+- **Pablo (chat, 22/12):** «vamos a hacer que el agua se obtenga en monte sumicio despues del canouro. Asi tenemos mas tiempo y creamos en goundemounde directamente los puzzles para agua.»
+- **Sustituye** a la quinta celda de Gondemunde como sitio del agua.
+- **Gondemunde (hecho en esta rama):** arranca con fuego y agua (`Niveles.HECHIZOS_RUTA`). La quinta celda se queda sin cofre: su premio sale del reparto de recompensas de toda la demo. El molino se puede hacer al entrar.
+- **Monte Sumicio (sin hacer aquí):** la entrega la monta la sesión del playtest, que está cambiando ese nivel. Tiene que ir en un paso obligatorio y poner `global.sello.agua`.
+
 ## 22/12/2026 · La demo se monta y se pule hasta Gondemunde
 
 - **DECISIÓN de Pablo (chat):** «vamos a montar y pulir hasta goundemounde.»
@@ -18622,6 +18650,16 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Cómo queda:** `escenas/puzle.gd`, `presentacion/prueba_test2.gd` y `enemigos/combate_3d.gd` conservan ruta y `class_name`, pero su código está en capas: `escenas/puzle/`, `presentacion/maqueta/` y `enemigos/combate/`. Se edita la capa, no el archivo de siempre. Mapa en `ARQUITECTURA.md`.
 - **Laboratorios:** el juego ya no depende de `laboratorios/` ni de `herramientas/`; lo vigila `herramientas/prueba_capas.gd`. Fuera unos 420 archivos sin uso (`git log --diff-filter=D` para recuperarlos).
 - **Probado:** 100 pruebas comparadas con las de antes. El único fallo nuevo es de `prueba_estados_mundo` (espera que el agua no afecte a la nube de veneno, y la química del 22/12 lo cambió). Sin jugar.
+
+## 22/12/2026 · Gondemunde: notas del playtest de Pablo
+- **Pablo (chat, 22/12):** del lagar, «No hay un bloqueo fisico el puzzle es ignorable» y «El puzzle no se entiende»; del lavadoiro, «El agua no llena el segundo estanque», «Lo mejor seria que al llenar los vasos un sensor de nivel sea lo que active el cofre» y «El embudo no tiene proposito aqui»; de la Prisión Moura, «el agua deberia llegar hasta los sensores de nivel de agua» y «Este puzzle de pesos descartado. Vamos a buscar uno de tematica agua»; y «Faltarian mas salas de puzzles por implementar».
+- **Causa de los saltos:** en las ruinas de muro fino quedaba medio metro libre a cada lado de cada reja. `RuinasCompletas.remata` alarga el muro (visible y con choque) hasta la pieza que cierra. Vale para todos los niveles con `ruinas_completas`. Las repisas de media casilla junto a agua o vacío llevan pilastra.
+- **Prueba nueva:** `prueba_gondemunde_cierres.gd` recorre cada sala a 0,2 u con el choque real de la jugadora. Antes, 17 fallos; ahora, 0. Las pruebas por casillas no lo veían.
+- **Lavadoiro** rehecho (dos pilas, soga, dos sensores). **Lagar** rehecho sin peso colgado: la cuerda quedaba fuera de la pantalla con la cámara A. Pila seca con marca, tres tinajas que se rompen y surco a la reja. `tinaja_fragil` admite `vierte=n|e|s|o` y `volumen=`. **Aljibe** con tres marcas, una por ramal.
+- **`NivelAgua3D`**, el sensor de nivel, se dibuja ahora como pilar con marca y flotador, en todo el juego. Las conexiones de puzle admiten un sensor de nivel como origen de un surco.
+- **`; suelo_entero`** en el mapa: las ruinas no quitan losas. Evita las manchas de tierra dentro de las casas.
+- **Balanza descartada.** La sustituye `gs_desague`, «El paso inundado», montada sin validar para no dejar cortado el ramal oeste.
+- **Seis salas nuevas**, solo láminas: `docs/conceptos/gondemunde_salas2`.
 
 ## 22/12/2026 · Brazal: gemas nacaradas, sin el elemento animado dentro
 

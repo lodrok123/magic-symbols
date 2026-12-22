@@ -257,6 +257,8 @@ static func contenido_de(fuente: Object, cond: String) -> String:
 			return "agua" if n != null and String(n.get("modo")) == "agua" else "cadena"
 		"brasero":
 			return "fuego" if cond == "encendido" else "agua"
+		"nivel":
+			return "agua"        # 22/12 (Pablo, el lavadoiro: «que al llenar los vasos un sensor de nivel sea lo que active»): el estanque lleno hasta la marca rebosa por el surco
 		"receptor":
 			return "pulso"
 	return "cadena"
@@ -471,7 +473,8 @@ class Conexion extends Node3D:
 				lado_usado[clave_l] = lado
 			piso = ((logica as Object).call("terminos") as Array).size() - 1 - turno
 		var jamba: float = PuertaPuzle_ancho() + 0.25
-		var es_columna: bool = _pulsador != null
+		var de_nivel: bool = String(fuente.get("tipo")) == "nivel"
+		var es_columna: bool = _pulsador != null or de_nivel
 		_normal = normal
 		_meshy = AcueductoMeshy.hay("surco_recto") and AcueductoMeshy.hay("surco_codo") and (not es_columna or AcueductoMeshy.hay("columna") and AcueductoMeshy.hay("flotador"))
 		var pie: Vector3 = centro + a * lado * (jamba + (0.2 if es_columna else 0.0)) + normal * (0.45 if es_columna else 0.32)
@@ -486,13 +489,16 @@ class Conexion extends Node3D:
 			entrada_col = t_base * t_mod * AcueductoMeshy.v3(mc["entrada"])
 			entrada_col.y = pie.y
 		# Camino por casillas libres del activador a la de delante de la puerta.
-		camino = ConexionesPuzle3D._camino(c_src, delante, ocupadas)
+		camino = ConexionesPuzle3D._camino(c_src, delante, ocupadas, de_nivel)
 		if camino.is_empty():
 			camino = [c_src, delante]
 		var pts: Array = []
 		for k in range(camino.size()):
 			var cc: Vector2i = camino[k]
 			pts.append(Terreno3D.centro_de(cc, Terreno3D.y_pies(cc) + 0.01))
+		if de_nivel and pts.size() >= 2:
+			# el surco del nivel empieza en el borde del estanque (entre su casilla, que está honda, y la primera seca), a la altura del suelo
+			pts[0] = Vector3(((pts[0] as Vector3).x + (pts[1] as Vector3).x) * 0.5, (pts[1] as Vector3).y, ((pts[0] as Vector3).z + (pts[1] as Vector3).z) * 0.5)
 		# Del centro de la casilla de delante al pie del cerrojo (en L, pegado al muro).
 		var ultimo: Vector3 = pts[pts.size() - 1]
 		var fin: Vector3 = entrada_col if entrada_col != Vector3.INF else pie
@@ -516,7 +522,7 @@ class Conexion extends Node3D:
 					pts = por_t
 		# Sale del borde del activador, no de su centro (el embudo de Meshy ya lo pone en la boca de su caño).
 		var con_cano: bool = _pulsador != null and (_pulsador as Object).get("_embudo_modelo") != null
-		if pts.size() >= 2 and not con_cano and _t_base == null:      # (con T, el principio ya es el de la primera)
+		if pts.size() >= 2 and not con_cano and not de_nivel and _t_base == null:      # (con T, el principio ya es el de la primera)
 			var d0: Vector3 = (pts[1] - pts[0])
 			if d0.length() > 0.6:
 				pts[0] = pts[0] + d0.normalized() * 0.45
@@ -1858,7 +1864,7 @@ class Conexion extends Node3D:
 
 
 ## Camino más corto por casillas libres (4 vecinas). `ocupadas`: casillas con piezas, que se evitan salvo el principio y el final.
-static func _camino(desde: Vector2i, hasta: Vector2i, ocupadas: Dictionary) -> Array:
+static func _camino(desde: Vector2i, hasta: Vector2i, ocupadas: Dictionary, en_seco: bool = false) -> Array:
 	if desde == hasta:
 		return [desde]
 	var previo: Dictionary = {desde: desde}
@@ -1873,6 +1879,8 @@ static func _camino(desde: Vector2i, hasta: Vector2i, ocupadas: Dictionary) -> A
 			if previo.has(n):
 				continue
 			if absi(n.x - desde.x) + absi(n.y - desde.y) > MAX_CASILLAS * 2:
+				continue
+			if en_seco and (Terreno3D.letra_de(n) == "c" or Terreno3D.letra_de(n) == "~"):
 				continue
 			if n != hasta and (Terreno3D.bloqueada(n) or ocupadas.has(n) or Terreno3D.letra_de(n) == "#"):
 				continue

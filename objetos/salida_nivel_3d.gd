@@ -31,6 +31,7 @@ var _mundo: Node = null
 var _t: float = 0.0
 var _marca: bool = true
 var rotulo: String = ""
+var alcance: float = ALCANCE_USAR               ## u: a cuánto vale E en ESTA salida (`alcance=` en el mapa; 22/12: una trampilla junto a un cofre no puede robarle la E)
 
 
 func preparar(p_celdas: Array, p_destino: String, p_modo: String, p_marca: bool, p_mundo: Node) -> void:
@@ -125,7 +126,7 @@ func cerca() -> bool:
 			continue
 		var d: Vector3 = j.global_position - Terreno3D.centro_de(c as Vector2i, j.global_position.y)
 		d.y = 0.0
-		if d.length() <= ALCANCE_USAR:
+		if d.length() <= alcance:
 			return true
 	return false
 

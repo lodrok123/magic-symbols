@@ -1,0 +1,32 @@
+; catalogo gs_ronda
+; titulo Las bocas de fuego
+; tipo premio
+; necesita agua+flecha | agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto pila.activo
+; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). Las bocas que guardaban la toma no se apagaron nunca. Barren el paso de lado a lado. Abandono: lo único que aún funciona. Agua: flecha (apagar a tiempo). Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Mojar las dos bocas y cruzar antes de que vuelvan a arder.
+; alternativa B Tapar una con la piedra caída y mojar solo la otra.
+; prueba solucion A: reposo 4 | golpe agua boca_a con flecha desde 2:6 | reposo 0.8 | cruza 2:6 a 3:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5 | abre cofre
+; prueba solucion B: reposo 4 | empuja ro n 1 | cruza 6:6 a 6:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5
+; prueba nada: reposo 4 | cruza 6:6 a 6:2 con_dano
+; prueba nada_solo_piedra: reposo 4 | empuja ro n 1 | cruza 6:6 a 6:2 con_dano
+; prueba nada_fuego: reposo 4 | golpe fuego boca_a con flecha desde 2:6 | cruza 6:6 a 6:4 con_dano
+#########
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza boca_a trampa_dragon 0 5 mira=e ciclo=90,3 alcance=6
+; pieza boca_b trampa_dragon 0 3 mira=e ciclo=90,3 alcance=6
+; pieza ro roca_empujable 5 6 tam=mediana
+; pieza pila pulsador 5 1 modo=agua
+; puzle ramal cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
+; pieza cofre cofre 3 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1

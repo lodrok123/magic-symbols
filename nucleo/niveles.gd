@@ -47,6 +47,10 @@ const ESCENAS: Dictionary = {
 	"Bosque01Prototipo01": "res://escenas/Bosque01C.tscn",
 	"Bosque02Prototipo01": "res://escenas/PruebaBosque02Prototipo01.tscn",     # 19/12: prototipo del Bosque 02 (lote bosque02_prototipo); aún fuera de la ruta
 	"Ruinas_01": "res://escenas/PruebaRuinas01.tscn",     # 20/12: Gondemunde dentro del juego (escenas/ruinas01_mundo.gd); 21/12: ya en la ruta
+	# 22/12: los subniveles de Gondemunde (herramientas/montar_gondemunde.py): cuatro casas del barrio, la Prisión Moura y la Torre de Hedra.
+	"GondCasas": "res://escenas/PruebaGondCasas.tscn",
+	"GondPrision": "res://escenas/PruebaGondPrision.tscn",
+	"GondTorre": "res://escenas/PruebaGondTorre.tscn",
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
@@ -81,6 +85,9 @@ const HECHIZOS_RUTA: Dictionary = {
 	#   · buscar: Bosque 02, cofre legendario del claro de la entrada (BosqueProto02, b2_cofre_buscar).
 	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (BosqueCabana, b3_cofre_suelo).
 	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "raido"]},
+	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
+	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).
+	"Ruinas_01": {"sellos": ["agua"]},
 }
 
 
@@ -90,8 +97,13 @@ const HECHIZOS_RUTA: Dictionary = {
 const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina"}
 
 
+## 22/12/2026: subniveles que cuelgan de un nivel de la ruta (se entra y se sale por él). Son de la ruta (mismos hechizos, sin teclas de prueba) sin ser un tramo de `RUTA_DEMO`.
+const SUBNIVELES: Dictionary = {"GondCasas": "Ruinas_01", "GondPrision": "Ruinas_01", "GondTorre": "Ruinas_01"}
+
+
 ## ¿Es un nivel de la ruta de la demo?
 static func en_ruta(nivel: String) -> bool:
+	nivel = String(SUBNIVELES.get(nivel, nivel))
 	if nivel == "":
 		return false
 	for t in RUTA_DEMO:
@@ -104,6 +116,7 @@ static func en_ruta(nivel: String) -> bool:
 static func hechizos_ruta(nivel: String) -> Dictionary:
 	if not en_ruta(nivel):
 		return {}
+	nivel = String(SUBNIVELES.get(nivel, nivel))
 	var orden: Array = [String(RUTA_DEMO[0][0])]
 	for t in RUTA_DEMO:
 		orden.append(String(t[2]).get_slice(SEPARADOR, 0))
@@ -142,6 +155,9 @@ const NOMBRES_VISIBLES: Dictionary = {
 	"PuestoLeonardo": "Puesto del guardabosques",      # los dos del hilo nuevo (`HiloDemo`): aún no están en la ruta
 	"CuevaCanouro": "Cueva del Canouro",
 	"Ruinas_01": "Ruinas de Gondemunde",
+	"GondCasas": "Casas de Gondemunde",               # los tres subniveles (`SUBNIVELES`), con el nombre que llevan en el mapa (Cartografia.NOMBRES)
+	"GondPrision": "Prisión Moura",
+	"GondTorre": "Torre de Hedra",
 	"TransitoPantano": "Camino al pantano",
 }
 
@@ -257,7 +273,9 @@ static func _viaje(mundo: Node, nivel: String, entrada: String) -> void:
 	var negro: ColorRect = _velo(arbol)
 	# Tercera tanda (2/11): ANTES del fundido de salida, el autoguardado (ranura «auto», apuntando a la entrada del nivel nuevo) y el resumen del nivel que se deja (A2, A4).
 	Partida.autoguardar(arbol, "nivel", {"mapa_actual": nivel, "entrada": entrada, "punto": Partida.PUNTO_VIAJE})
-	ResumenNivel.mostrar(arbol, origen, Estadisticas.cerrar_nivel())
+	# 22/12: entre un nivel y sus subniveles (entrar en una casa y salir) no se cierra el nivel: las cifras se suman y el resumen sale al dejar el sitio entero.
+	if String(SUBNIVELES.get(origen, origen)) != String(SUBNIVELES.get(nivel, nivel)):
+		ResumenNivel.mostrar(arbol, origen, Estadisticas.cerrar_nivel())
 	await _fundir(negro, 1.0)
 	_t_negro = Time.get_ticks_msec()
 	entrada_pendiente = entrada

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/camara_perspectiva_3d.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://escenas/escaleras_planta.gd" id="3_esc"]
+
+[node name="PruebaGondTorre" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "GondTorre"
+estilo = "ruinas"
+zona_luz = "mazmorra_techada"
+agua_fisica = true
+agua_corre = false
+kit = "demo_inicio"
+ruinas_exterior_vegetal = false
+modo_inicial = 1
+ruinas_completas = true
+ruinas_interior = true
+ruinas_muros_gruesos = true
+ruinas_corte_pared_sur = 2.0
+camara_por_sala = false
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="Escaleras" type="Node3D" parent="."]
+script = ExtResource("3_esc")
+pares = PackedStringArray("7,20>22,27:n:Subir", "22,28>7,22:s:Bajar", "26,23>40,27:n:Subir", "40,28>24,23:o:Bajar", "40,20>7,10:n:Subir", "7,11>40,22:s:Bajar", "7,3>24,9:n:Subir", "24,10>7,4:s:Bajar")

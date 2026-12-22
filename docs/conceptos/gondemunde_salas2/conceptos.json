@@ -1,0 +1,70 @@
+{
+ "puzzles": [
+  {
+   "id": "gt_vigas",
+   "titulo": "1 · La pasarela y las raíces (el agua protege)",
+   "nivel": "Gondemunde · Torre de Hedra, entre las dos tomas y la hiedra",
+   "sala": 0,
+   "receta": "Recoge T3 del inventario del 19/12 («primero mojar, luego quemar»). Pariente de `contrafuego` (aceptado).",
+   "objetivo": "El agua no llena nada: protege lo que no quieres que arda.",
+   "antes": "Pasarela de tablas sobre un vacío y, pegadas a su final, raíces secas que tapan la puerta.",
+   "solucion": "Mojar las tablas y quemar, o quemar y apagar a tiempo.",
+   "reutilizacion_y_trabajo_pendiente": "Falta: Una pasarela de tablas que arda y vuelva al recargar la sala. Medir si da tiempo a la vía B."
+  },
+  {
+   "id": "gt_cocinas",
+   "titulo": "2 · Las cocinas (el agua abre camino)",
+   "nivel": "Gondemunde · Prisión Moura, puerta nueva en la galería sur",
+   "sala": 0,
+   "receta": "C7 del inventario. Usa `brasa_y_agua` y `cb_brasa_placa_pinchos` (aceptados).",
+   "objetivo": "Elegir la forma del hechizo por el camino que deja, con un enemigo que aprieta.",
+   "antes": "Cocina de la prisión con tres filas de brasas y un limo de fuego que las reaviva. El cofre, detrás.",
+   "solucion": "Franja de muros, avanzar a flechas, o eliminar al limo y apagar con calma.",
+   "reutilizacion_y_trabajo_pendiente": "Falta: Que las brasas vecinas y el limo reaviven las apagadas a los 6 s."
+  },
+  {
+   "id": "gt_caldera",
+   "titulo": "3 · La caldera de la torre (agua y fuego hacen vapor)",
+   "nivel": "Gondemunde · Torre de Hedra, planta nueva sobre el tapón de cal",
+   "sala": 0,
+   "receta": "T4 del inventario. Sale de `lf_molinillo_vapor`, que solo pide fuego.",
+   "objetivo": "Combinar los dos elementos en vez de usarlos por turnos.",
+   "antes": "Una caldera con su hogar, un caño de cobre, una rueda y la reja, en fila y a la vista contra el fondo.",
+   "solucion": "Llenar y encender la caldera, o hacer vapor bajo la rueda.",
+   "reutilizacion_y_trabajo_pendiente": "Falta: Que la caldera empiece vacía y haya que llenarla, y que la nube de vapor del suelo empuje la rueda."
+  },
+  {
+   "id": "gt_tronco",
+   "titulo": "4 · El tronco a la deriva (el agua arrastra)",
+   "nivel": "Gondemunde · Exterior, la acequia del molino",
+   "sala": 0,
+   "receta": "Nuevo. Une el flotador con corriente y la compuerta atada.",
+   "objetivo": "Mover una cosa con el agua, no llenar.",
+   "antes": "Acequia ancha con un tronco encallado, una compuerta atada arriba y un desagüe tapado abajo.",
+   "solucion": "Soltar la acequia, empujar el tronco con agua propia o vaciar el canal.",
+   "reutilizacion_y_trabajo_pendiente": "Falta: Que el tronco se detenga en los sillares y se pueda pisar. Medir si el agua propia hace corriente bastante para la vía B."
+  },
+  {
+   "id": "gt_vaso",
+   "titulo": "5 · El vaso del aljibero (medir)",
+   "nivel": "Gondemunde · Barrio, quinta puerta: la casa del aljibero",
+   "sala": 0,
+   "receta": "Mejora `lm_ni_una_gota` (lámina de Pablo del 8/12, pendiente), con el sensor nuevo de flotador.",
+   "objetivo": "La medida justa que tenía la balanza, pero con agua y sin pesos.",
+   "antes": "Casa pequeña: un vaso de piedra con dos marcas de bronce, su desagüe y una losa.",
+   "solucion": "Contar toques, o pasarse y bajar el nivel con la losa o con fuego.",
+   "reutilizacion_y_trabajo_pendiente": "Falta: Pintar la segunda marca en el sensor y que el fuego evapore el vaso."
+  },
+  {
+   "id": "gt_arbol",
+   "titulo": "6 · El árbol del claustro (el agua hace crecer)",
+   "nivel": "Gondemunde · Claustro de Gondemunde, a la vista desde el principio",
+   "sala": 0,
+   "receta": "H4 del inventario (árbol joven de Giamonios).",
+   "objetivo": "Una recompensa que se ve en el centro del nivel y lo cambia para siempre.",
+   "antes": "El árbol seco del claustro, un derrumbe y un cofre al otro lado.",
+   "solucion": "Regar con cualquier forma, llevar el agua en el cántaro o dejar que rebose el pozo.",
+   "reutilizacion_y_trabajo_pendiente": "Falta: El árbol que pasa de seco a florido, y decidir el sitio exacto en el claustro."
+  }
+ ]
+}

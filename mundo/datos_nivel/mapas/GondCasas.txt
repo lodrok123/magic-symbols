@@ -1,0 +1,130 @@
+#############################
+#############################
+#############################
+#############################
+#######.############...######
+#######R#############.#######
+####.......#######.......####
+####.......#######.......####
+####.......#######.......####
+####...S...#######.......####
+#######.#############.#######
+#############################
+#############################
+#############################
+#############################
+#############################
+#############################
+#############################
+#####.#################.#####
+#####R#################R#####
+####....ccc#######.......####
+####....ccc#######..cc...####
+####.....c.#######..cc...####
+####....ccc#######.......####
+####....ccc##########.#######
+#######.#####################
+#############################
+#############################
+; LAS CASAS DE GONDEMUNDE (salas de recompensa rápida del barrio) · ESTE ARCHIVO LO ESCRIBE herramientas/montar_gondemunde.py: los cambios se hacen allí.
+; Propuesta: docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md. Se juega con escenas/PruebaGondCasas.tscn.
+; suelo_entero
+; techo -1 -1 30 29
+
+; ---- EL HORNO COMUNAL (gs_horno) · La puerta de hierro del horno está bajada. La manivela se perdió; el contrapeso sigue atado a su poste. ----
+; pieza cat1_cofre cofre 7 4 abierto=gondcasas.gs_horno.cofre da=oro:35+pocion:1
+; pieza cat1_rj puerta 7 5 modelo=reja abierto=gondcasas.gs_horno.puerta
+; pieza cat1_cp colgante 5 7 tipo=contrapeso lado=n
+; pieza cat1_placa pulsador 9 8 modo=presencia peso=1
+; pieza cat1_ro roca_empujable 7 8 tam=pequena
+; puzle cat1_suelta cuando=cat1_placa.pulsado hace=cat1_cp.soltar
+; puzle cat1_abre cuando=cat1_cp.tira hace=cat1_rj.abrir
+; atrezo lost_toolshelf 10 5 dx=0.00 dz=0.62 giro=-3 escala=0.80 bloquea=si r=0.47 ancho=1.20
+; atrezo lost_bag_a 3 8 dx=0.46 dz=0.00 giro=88 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_bag_a 3 8 dx=0.46 dz=0.92 giro=89 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_bag_a 3 9 dx=0.46 dz=0.00 giro=90 bloquea=si r=0.16 ancho=0.53
+; atrezo tinaja_ruina 3 6 dx=0.80 dz=0.00 giro=91 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 3 7 dx=0.80 dz=-1.15 giro=92 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo lost_box_a 11 6 dx=-0.46 dz=0.00 giro=-87 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_box_a 11 6 dx=-0.46 dz=0.92 giro=-86 bloquea=si r=0.27 ancho=0.53
+; atrezo tinaja_ruina 11 9 dx=-0.80 dz=0.00 giro=-94 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo sh_farol_pared 9 5 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 5 5 dz=0.42 dy=0.45
+; atrezo jarron_roto 10 9 giro=70 sombra=no
+; atrezo ss_rubble_01 4 9 dx=-0.3 dz=0.4 escala=0.7
+; boquete 7.5 8 0.9
+; zona 3,3..11,10 mazmorra_techada mezcla=0.8 rotulo=El_horno_comunal
+; pieza en_horno entrada 7 9 mira=n
+; pieza sale_horno salida 7 10 a=Ruinas_01:casa_horno marca=si
+
+; ---- LA BODEGA HUNDIDA (gs_bodega) · El techo cayó sobre la puerta de la despensa. Queda un barril pequeño de aceite. ----
+; pieza cat2_cofre cofre 21 4 abierto=gondcasas.gs_bodega.cofre da=oro:40+tonico_tinta:1
+; pieza cat2_muro muro 21 5 golpes=2
+; pieza cat2_ba barril 18 9 tam=pequeno
+; atrezo tinaja_ruina 17 6 dx=0.80 dz=0.00 giro=87 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 17 7 dx=0.80 dz=-1.15 giro=88 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 17 7 dx=0.80 dz=0.00 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 6 dx=-0.80 dz=0.00 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 7 dx=-0.80 dz=-1.15 giro=-89 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 7 dx=-0.80 dz=0.00 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 7 dx=-0.80 dz=1.15 giro=-87 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 8 dx=-0.80 dz=0.00 giro=-86 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo lost_box_a 24 5 dx=0.00 dz=0.46 giro=-4 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_box_a 24 5 dx=-0.92 dz=0.46 giro=-3 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_brokenbox_a 25 9 dx=-0.46 dz=0.00 giro=-92 bloquea=si r=0.20 ancho=0.40
+; atrezo sh_farol_pared 23 5 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 19 5 dz=0.42 dy=0.45
+; atrezo jarron_roto 19 6 giro=155 sombra=no
+; atrezo jarron_roto 23 8 giro=20 sombra=no
+; boquete 21.5 8 0.9
+; zona 17,3..25,10 mazmorra_techada mezcla=0.8 rotulo=La_bodega_hundida
+; pieza en_bodega entrada 21 9 mira=n
+; pieza sale_bodega salida 21 10 a=Ruinas_01:casa_bodega marca=si
+
+; ---- EL LAVADOIRO (gs_lavadoiro) · Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. ----
+; pieza cat3_cofre cofre 5 18 abierto=gondcasas.gs_lavadoiro.cofre da=oro:35+pocion:1
+; pieza cat3_rj puerta 5 19 modelo=reja abierto=gondcasas.gs_lavadoiro.puerta
+; pieza cat3_alta cuenca 8 20 celdas=8,20..10,21 nivel=0.6
+; pieza cat3_baja cuenca 8 23 celdas=8,23..10,24
+; pieza cat3_tapa compuerta 9 22 vertical=no
+; pieza cat3_soga cuerda 8 22
+; pieza cat3_na nivel 8 20 objetivo=0.33
+; pieza cat3_nb nivel 8 23 objetivo=0.33
+; pieza cat3_cierre logica 5 19 modo=y entradas=cat3_na.alcanzado+cat3_nb.alcanzado
+; puzle cat3_suelta cuando=cat3_soga.rota hace=cat3_tapa.abrir
+; puzle cat3_abre cuando=cat3_cierre.activado hace=cat3_rj.abrir
+; atrezo tinaja_ruina 3 24 dx=0.80 dz=0.00 giro=90 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo sh_farol_pared 7 19 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 10 19 dz=0.42 dy=0.45
+; atrezo lost_smallgroundcover 4 24 dx=-0.4
+; boquete 9 21.5 1.1
+; zona 3,17..11,25 mazmorra_techada mezcla=0.8 rotulo=El_lavadoiro
+; pieza en_lavadoiro entrada 7 24 mira=n
+; pieza sale_lavadoiro salida 7 25 a=Ruinas_01:casa_lavadoiro marca=si
+
+; ---- EL LAGAR (gs_lagar) · La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen tres tinajas llenas de la última vendimia. ----
+; pieza cat4_cofre cofre 23 18 abierto=gondcasas.gs_lagar.cofre da=oro:45+pocion:1
+; pieza cat4_rj puerta 23 19 modelo=reja abierto=gondcasas.gs_lagar.puerta
+; pieza cat4_lagar cuenca 20 21 celdas=20,21..21,22 estable=si
+; pieza cat4_ma nivel 21 22 objetivo=0.38
+; pieza cat4_t1 tinaja_fragil 20 20 vierte=s volumen=3.2
+; pieza cat4_t2 tinaja_fragil 21 20 vierte=s volumen=3.2
+; pieza cat4_t3 tinaja_fragil 19 21 vierte=e volumen=3.2
+; puzle cat4_abre cuando=cat4_ma.alcanzado hace=cat4_rj.abrir
+; atrezo tinaja_ruina 25 20 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 21 dx=-0.80 dz=-1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 22 dx=-0.80 dz=0.00 giro=-91 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 25 23 dx=-0.80 dz=-1.15 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo lost_box_a 17 23 dx=0.46 dz=0.00 giro=91 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_brokenbox_a 17 23 dx=0.46 dz=-1.15 giro=92 bloquea=si r=0.20 ancho=0.40
+; atrezo lost_bag_a 24 19 dx=0.00 dz=0.46 giro=3 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_bag_a 24 19 dx=-0.92 dz=0.46 giro=4 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_bag_a 24 19 dx=0.92 dz=0.46 giro=-4 bloquea=si r=0.16 ancho=0.53
+; atrezo sh_farol_pared 23 19 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 18 19 dz=0.42 dy=0.45
+; atrezo jarron_roto 23 23 giro=40 sombra=no
+; atrezo ss_rubble_01 24 23 dx=0.3 dz=0.4 escala=0.7
+; boquete 21.5 22 0.9
+; zona 17,17..25,24 mazmorra_techada mezcla=0.8 rotulo=El_lagar
+; pieza en_lagar entrada 21 23 mira=n
+; pieza sale_lagar salida 21 24 a=Ruinas_01:casa_lagar marca=si

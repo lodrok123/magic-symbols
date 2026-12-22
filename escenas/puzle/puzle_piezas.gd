@@ -335,6 +335,8 @@ func _crear_mazo_colgado(pz: Pieza, cont: Node) -> void:
 func _crear_tinaja_fragil(pz: Pieza, cont: Node) -> void:
 	var ti := preload("res://objetos/tinaja_fragil_3d.gd").new()
 	ti.name = pz.id
+	ti.vierte = {"n": Vector2i.UP, "e": Vector2i.RIGHT, "s": Vector2i.DOWN, "o": Vector2i.LEFT}.get(String(pz.p.get("vierte", "")), Vector2i.ZERO)
+	ti.volumen = float(pz.p.get("volumen", 2.0))
 	ti.preparar(pz.celda)
 	cont.add_child(ti)
 	pz.nodo = ti
@@ -498,6 +500,7 @@ func _crear_salida(pz: Pieza, cont: Node) -> void:
 	var sa := SalidaNivel3D.new()
 	sa.name = pz.id
 	sa.rotulo=String(pz.p.get("rotulo",""))
+	sa.alcance = float(pz.p.get("alcance", SalidaNivel3D.ALCANCE_USAR))
 	sa.preparar(pz.p.get("celdas", [pz.celda]), destino, String(pz.p.get("modo", SalidaNivel3D.MODO_PISAR)), bool(pz.p.get("marca", true)), mundo as Node)
 	cont.add_child(sa)
 	pz.nodo = sa
