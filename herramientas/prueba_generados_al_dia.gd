@@ -98,8 +98,10 @@ func _leer_escena(texto: String) -> Dictionary:
 func _nombres_maqueta(ruta: String = MAQUETA) -> Dictionary:
 	var r: Dictionary = {}
 	var s: Script = load(ruta) as Script
-	for p in s.get_script_property_list():
-		r[String(p["name"])] = true
+	while s != null:   # 22/12/2026: la maqueta es una cadena de capas: se recorren los scripts base
+		for p in s.get_script_property_list():
+			r[String(p["name"])] = true
+		s = s.get_base_script()
 	return r
 
 

@@ -9656,15 +9656,7 @@ static func _script_puzle() -> Script:
 ## Las constantes de escenas/puzle.gd INCLUIDAS las de sus capas base (21/12/2026: el script se partió en una cadena de herencia en
 ## escenas/puzle/; `get_script_constant_map()` solo da las del propio script).
 static func _constantes_puzle() -> Dictionary:
-	var todas: Dictionary = {}
-	var sc: Script = _script_puzle()
-	while sc != null:
-		var propias: Dictionary = sc.get_script_constant_map()
-		for k in propias:
-			if not todas.has(k):
-				todas[k] = propias[k]
-		sc = sc.get_base_script()
-	return todas
+	return ConstantesGuion.de(_script_puzle())
 
 
 static func _tabla_claves() -> Dictionary:
