@@ -40,25 +40,32 @@ const ESCENAS: Dictionary = {
 	"TerraFina": "res://escenas/PruebaTerraFina.tscn",                # 11/12: el tutorial, primer nivel de la ruta
 	"BosqueProto01": "res://escenas/PruebaBosqueProto01.tscn",
 	"BosqueProto02": "res://escenas/PruebaBosqueProto02.tscn",
-	"PtCanouroJefe": "res://escenas/PruebaPtCanouroJefe.tscn",        # 16/12: la Cueva del Canouro, final de la demo
+	"PtCanouroJefe": "res://escenas/PruebaPtCanouroJefe.tscn",        # 16/12: la Cueva del Canouro (21/12: ya no es el final: sale a Ruinas 01 al vencer al jefe)
+	"TransitoPantano": "res://escenas/PruebaTransitoPantano.tscn",    # 21/12: el paseo de las ruinas a la ciénaga, final de la demo (escenas/transito_pantano.gd)
 	# La cueva de pruebas sigue aislada. Bosque 01 usa su mapa horneado y el acabado C.
 	"CuevaTerrafinaPrototipo01": "res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn",
 	"Bosque01Prototipo01": "res://escenas/Bosque01C.tscn",
 	"Bosque02Prototipo01": "res://escenas/PruebaBosque02Prototipo01.tscn",     # 19/12: prototipo del Bosque 02 (lote bosque02_prototipo); aún fuera de la ruta
-	"Ruinas_01": "res://escenas/PruebaRuinas01.tscn",     # 20/12: Gondemunde dentro del juego (escenas/ruinas01_mundo.gd); aún fuera de la ruta
+	"Ruinas_01": "res://escenas/PruebaRuinas01.tscn",     # 20/12: Gondemunde dentro del juego (escenas/ruinas01_mundo.gd); 21/12: ya en la ruta
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
 ## 16/12/2026 · LA RUTA DE LA DEMO (Pablo, chat del 16/12: «cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»). Sustituye a la del 11/12,
 ## que empezaba en el nivel TerraFina. Cada tramo: [nivel, salida que lleva al siguiente (id de pieza o de nodo), destino].
 ## Terrafina y Bosque 01 usan los entornos C. Bosque 02 sigue siendo el prototipo.
-## BosqueCabana (sala 8 del generador). La demo acaba al vencer al Canouro (`FinDemo`). La comprueba herramientas/prueba_ruta_demo.gd.
+## BosqueCabana (sala 8 del generador).
+## 21/12/2026: la ruta sigue más allá del Canouro. La salida de la cueva (portón del norte) solo se abre al vencer al jefe y lleva a Ruinas 01 (Gondemunde); de allí, un paseo
+## corto (TransitoPantano) hasta el borde de la ciénaga, donde sale «Fin de la demo» (`FinDemo`, escenas/transito_pantano.gd). Ruinas 02 aún no existe (identidad sin decidir):
+## cuando exista va ENTRE las dos últimas filas: Ruinas_01 → Ruinas_02:desde_ruinas01 y Ruinas_02 → TransitoPantano (la salida `a_ruinas02` de Ruinas 01 ya está en su mapa).
+## La comprueba herramientas/prueba_ruta_demo.gd.
 const RUTA_DEMO: Array = [
 	["Cueva_Terrafina", "a_salida_2", "Bosque01Prototipo01:inicio"],
 	["Bosque01Prototipo01", "a_salida_2", "BosqueProto02:desde_proto01"],
 	["BosqueProto02", "a_salida_2", "MonteSumicio:desde_fraga"],
 	["MonteSumicio", "a_guardabosques", "BosqueCabana:desde_sumicio"],
 	["BosqueCabana", "a_salida_2", "PtCanouroJefe:inicio"],                 # la boca de la cueva, al norte de la cabaña
+	["PtCanouroJefe", "a_ruinas01", "Ruinas_01:desde_canouro"],             # el portón del norte: cerrado hasta vencer al Canouro (flag ptcanourojefe.jefe.hecho)
+	["Ruinas_01", "a_transito", "TransitoPantano:desde_ruinas01"],          # la pone el mapa de Ruinas 01 (bloque de Gondemunde); Ruinas 02 irá entre esta fila y la anterior
 ]
 ## 16/12/2026 · LOS HECHIZOS DE LA RUTA (Pablo: «un solo lote que crezca a lo largo de la ruta»). Lo que cada nivel AÑADE al repertorio; un nivel de la ruta arranca con
 ## todo lo de los niveles anteriores más lo suyo (`hechizos_ruta`), así nada desaparece al viajar. Lo que se gana en cofres (`glifo=`, `sello=`) se suma encima, como siempre.
@@ -79,8 +86,8 @@ const HECHIZOS_RUTA: Dictionary = {
 
 ## 17/12/2026 (Pablo, kit del Bosque 01: «empezar en la cueva con 2 huecos»): niveles de prueba que NO están en la ruta pero se juegan con el kit de un nivel de ella
 ## (`Lanzador3D.progresion_de`). Solo el kit: lo demás de la ruta (salidas, teclas de prueba) no cambia. La cueva prototipo del 16/12 hace de Cueva de Terra Fina.
-## 20/12: Ruinas 01 (Gondemunde) se juega con el libro con el que se sale del Canouro hasta que entre en RUTA_DEMO.
-const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina", "Ruinas_01": "PtCanouroJefe"}
+## 21/12: Ruinas 01 ya está en RUTA_DEMO y no necesita entrada aquí.
+const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina"}
 
 
 ## ¿Es un nivel de la ruta de la demo?

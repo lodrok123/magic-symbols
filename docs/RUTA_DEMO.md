@@ -4,7 +4,7 @@ Decisión de Pablo (chat, 20/12): «De momento Ruinas 02 (unas ruinas con identi
 
 ## Recorrido
 
-La ruta decidida tiene nueve tramos. Hoy se juegan los seis primeros: de Ruinas 01 en adelante no hay nivel jugable todavía (ver «Lo que falta»). La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre esta.
+La ruta decidida tiene nueve tramos. Desde el 21/12 se juegan siete de principio a fin (de la cueva de Terra Fina al tránsito al pantano) y falta Ruinas 02, que irá entre Ruinas 01 y el tránsito (ver «Lo que falta»). La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre esta.
 
 | # | Nivel (`Niveles.ESCENAS`) | Escena | Sale por | Llega a | Estado |
 |---|---|---|---|---|---|
@@ -13,10 +13,10 @@ La ruta decidida tiene nueve tramos. Hoy se juegan los seis primeros: de Ruinas 
 | 3 | `BosqueProto02`: Bosque 02, **provisional**, con el encargo de Marimanta | `escenas/PruebaBosqueProto02.tscn` | `a_salida_2` | `MonteSumicio:desde_fraga` | se juega |
 | 4 | `MonteSumicio` | `escenas/PruebaMonteSumicio.tscn` | `a_guardabosques` | `BosqueCabana:desde_sumicio` | se juega |
 | 5 | `BosqueCabana`: Bosque 03 (del Guardabosques), con la cabaña dentro. Diseño nuevo en `docs/CONCEPTO_BOSQUE03_2026-12-19.md` | `escenas/PruebaBosqueCabana.tscn` | `a_salida_2`, al norte de la cabaña | `PtCanouroJefe:inicio` | se juega |
-| 6 | `PtCanouroJefe`: Cueva del Canouro | `escenas/PruebaPtCanouroJefe.tscn` | — (falta la salida) | Ruinas 01 | se juega; **de momento aquí sale «Fin de la demo»** (`nucleo/fin_demo.gd`) |
-| 7 | `Ruinas_01`: Ruinas 01, **Gondemunde**; el agua en la quinta celda de la cárcel, la tierra en la cima de la Torre da Hedra | `escenas/PruebaRuinas01.tscn` (el estudio dentro del juego, `escenas/ruinas01_mundo.gd`) | `a_ruinas02`, en el patio (más adelante, el umbral de la Mourindade, que abre el primer uso de la tierra) | `Ruinas_02:desde_ruinas01` | **se juega suelto** desde el 20/12 (`tools\probar_ruinas01.cmd`): llegada, barrio, cárcel y patio, sin puzles; aún no está en `RUTA_DEMO` |
-| 8 | Ruinas 02, identidad **por definir**; da posición y permanencia | — | — | tránsito al pantano | **no existe** |
-| 9 | Tránsito al pantano, **final de la demo** | — | — | «Fin de la demo» | **no existe** |
+| 6 | `PtCanouroJefe`: Cueva del Canouro | `escenas/PruebaPtCanouroJefe.tscn` | `a_ruinas01`: el portón de la pared del norte (casilla 6,1), cerrado hasta vencer al jefe | `Ruinas_01:desde_canouro` | se juega (21/12). Al caer el jefe se guarda la flag `ptcanourojefe.jefe.hecho`, el portón se abre y se enciende la luz de fuera. Con la flag puesta (volver desde Ruinas 01, cargar partida) no hay jefe ni presentación y el portón nace abierto. Vuelta desde Gondemunde: entrada `desde_ruinas01`, justo al sur del portón |
+| 7 | `Ruinas_01`: Ruinas 01, **Gondemunde**; el agua en la quinta celda de la cárcel, la tierra en la cima de la Torre da Hedra | `escenas/PruebaRuinas01.tscn` (el estudio dentro del juego, `escenas/ruinas01_mundo.gd`) | `a_transito` (hoy; cuando exista Ruinas 02, `a_ruinas02`, en el patio y más adelante el umbral de la Mourindade, que abre el primer uso de la tierra) | `TransitoPantano:desde_ruinas01` | en la ruta desde el 21/12 (`tools\probar_ruinas01.cmd` la abre suelta): llegada, barrio, cárcel y patio, sin puzles. La salida `a_transito` la pone el mapa de Ruinas 01 |
+| 8 | Ruinas 02, identidad **por definir**; da posición y permanencia | — | — | tránsito al pantano | **no existe** (irá entre Ruinas 01 y el tránsito) |
+| 9 | `TransitoPantano`: tránsito al pantano, **final de la demo** | `escenas/PruebaTransitoPantano.tscn` + `escenas/transito_pantano.gd` (mapa `TransitoPantano.txt`, lo escribe `herramientas/generar_transito_pantano.py`) | el borde de la ciénaga (casillas 7..11, 4..6) | «Fin de la demo» (`nucleo/fin_demo.gd`) | se juega (21/12): ~33 casillas casi rectas (unos 70 s a 1,12 u/s), de las ruinas (losas, muros caídos) al barro, la ciénaga con un canal con pasarela y la bruma que va a más; dos grupos de dos goblins; sin puzles. `tools\probar_final_ruta.cmd` arranca en la cueva del Canouro |
 
 - Hay vueltas atrás: de cada bosque al anterior, de Sumicio a Bosque 02 (`DESTINO_FRAGA`) y del Guardabosques a Sumicio.
 - El nivel `TerraFina` (el tutorial del 11/12) sale de la ruta. La cueva ya no tiene salida hacia él.
@@ -27,11 +27,11 @@ La ruta decidida tiene nueve tramos. Hoy se juegan los seis primeros: de Ruinas 
 Por orden; cada paso es una tarjeta del tablero.
 
 1. **Gondemunde dentro del juego**: hecho el 20/12 para la parte baja. `Ruinas_01` monta el estudio (`escenas/gondemunde.gd` con `incrustado`) sobre un mapa plano (`mundo/datos_nivel/mapas/Ruinas_01.txt`) con la jugadora, el libro y la cámara del juego; los topes del estudio son la colisión (capa de lo sólido). Entrada `desde_canouro`, salida `a_ruinas02`. Lo comprueba `herramientas/prueba_ruinas01.gd`. Falta: la luz (hoy la zona «ruinas» del juego, no la tarde del estudio), la Torre da Hedra (la rampa sube 10,7 m y está cerrada abajo) y los puzles, que pasan antes por el laboratorio de conceptos.
-2. **Del Canouro a Gondemunde**: una salida en la Cueva del Canouro que solo se abre al vencer al jefe (la cueva sale a la ladera de las ruinas). Entonces el «Fin de la demo» deja de salir al caer el Canouro: la pantalla se mueve al tránsito al pantano.
+2. **Del Canouro a Gondemunde**: hecho el 21/12 (portón del norte, flag de victoria, vuelta). El «Fin de la demo» ya no sale al caer el Canouro sino en el tránsito al pantano.
 3. **El agua en la cárcel y la tierra en la torre**: cofres con `sello=agua` y `sello=tierra`. Hasta que existan, la ruta no da ni agua ni tierra.
 4. **Ruinas 02**: primero su identidad (tarjeta «Ruinas 02: proponer su identidad»), luego el nivel.
-5. **El tránsito al pantano**: un tramo corto de salida de las ruinas hacia la ciénaga, con la pantalla de «Fin de la demo» al final. El pantano en sí queda fuera.
-6. `herramientas/prueba_ruta_demo.gd` sigue la tabla: al añadir cada tramo, mirará solo que se llega y, al final, que sale el «Fin de la demo» en el último nivel.
+5. **El tránsito al pantano**: hecho el 21/12 (`TransitoPantano`, ver la tabla). El pantano en sí queda fuera. Pendiente de Pablo: si el tramo largo (~70 s) y los dos grupos de goblins le van; los modelos de pantano que aún son postes (`; hueco` de `Pantano.txt`) no se usan aquí.
+6. `herramientas/prueba_ruta_demo.gd` sigue la tabla: mira que se llega a cada nivel, que la salida del Canouro solo se usa tras vencerlo, que el «Fin de la demo» sale al llegar al borde de la ciénaga, la vuelta a la cueva con el jefe vencido y que guardar y cargar en el tránsito, Ruinas 01 y la cueva dejan a la jugadora donde toca. Cuando exista Ruinas 02, ponerla entre las dos últimas filas de `RUTA_DEMO`.
 
 ## Hechizos: un solo lote que crece
 
