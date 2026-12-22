@@ -745,6 +745,8 @@ var choques_pared: int = 0                     ## pruebas
 func _chocar_pared() -> void:
 	var direccion_choque := _empuje.normalized()
 	var v: float = _empuje.length()
+	if Choques.ROCAS:
+		_mover_roca(direccion_choque, v)
 	var dano: float = DANO_PARED_MAX * clampf(v / V_PARED_REF, 0.0, 1.0)
 	choques_pared += 1
 	_empuje = Vector3.ZERO
@@ -757,6 +759,115 @@ func _chocar_pared() -> void:
 	PlayLog.event("choque_pared", {"nombre": nombre, "v": snappedf(v, 0.1), "dano": snappedf(dano, 0.1)})
 	if dano > 0.0 and not muerto:
 		receive_damage(dano)
+
+
+## 21/12/2026 · CHOQUES (`nucleo/choques_3d.gd`, tanda 1 de la propuesta de física). El fotograma del empuje, para todos los que se empujan: avanza, y si por el camino toca a otro
+## enemigo se paran ahí y se reparten el golpe; si se para en seco contra lo sólido, choca (`con_pared` = false: solo decae, como el chamán y el espectro).
+const Choques = preload("res://nucleo/choques_3d.gd")
+var choques_cuerpo: int = 0                    ## pruebas: veces que ha chocado, lanzado, contra otro enemigo
+var _t_choque_cuerpo: float = 0.0              ## s que le quedan sin volver a hacerse daño chocando con otro
+
+func _paso_empuje(delta: float, con_pared: bool = true) -> void:
+	_t_choque_cuerpo = maxf(_t_choque_cuerpo - delta, 0.0)
+	if _empuje.length() <= 0.1:
+		return
+	var paso: Vector3 = _empuje * delta
+	var choque: Dictionary = _cuerpo_en_camino(position, paso, _empuje, _gente_cerca(position, paso.length()))
+	if not choque.is_empty():
+		paso *= float(choque["u"])
+	var se_movio: bool = _mover_paso(paso, true)          # empujado: SÍ puede acabar en el agua honda (y hundirse); andando por su cuenta, no
+	if not choque.is_empty():
+		_chocar_cuerpo(choque["otro"] as Combate3D, choque["dir"] as Vector3, float(choque["v"]))
+	elif con_pared and not se_movio and _empuje.length() >= V_CHOQUE_PARED and CHOQUE_PARED:
+		_chocar_pared()                          # D1 (22/11): se para en seco contra lo sólido
+	_empuje = _empuje.lerp(Vector3.ZERO, clampf(DECAIMIENTO_EMPUJE * delta, 0.0, 1.0))
+
+
+## El primer enemigo que toca al dar `paso` desde `desde` con la velocidad `e`: {otro, u (fracción del paso), dir (de este al otro, en el plano), v (u/s con que se acercan)} o {}.
+## Cuenta la velocidad de los dos: los que salen juntos del mismo empujón no chocan entre ellos.
+## `gente` = los que pueden estar en medio (`_gente_cerca`), para no buscarlos en cada paso de la previsión.
+func _cuerpo_en_camino(desde: Vector3, paso: Vector3, e: Vector3, gente: Array) -> Dictionary:
+	var r: Dictionary = {}
+	for n in gente:
+		var otro: Combate3D = n
+		if absf(otro.position.y - desde.y) > maxf(altura, otro.altura):
+			continue
+		var u: float = Choques.toque(desde, paso, otro.position, _radio_cuerpo() + otro._radio_cuerpo())
+		if u == INF or (not r.is_empty() and u >= float(r["u"])):
+			continue
+		var d: Vector3 = otro.position - (desde + paso * u)
+		d.y = 0.0
+		if d.length() < 0.01:
+			continue
+		d = d.normalized()
+		var v: float = (e - otro._empuje).dot(d)
+		if v > Choques.V_TOCA:
+			r = {"otro": otro, "u": u, "dir": d, "v": v}
+	return r
+
+
+## Los enemigos vivos con los que podría chocar sin alejarse más de `alcance` de `desde`.
+func _gente_cerca(desde: Vector3, alcance: float) -> Array:
+	var r: Array = []
+	if not Choques.GENTE or not is_inside_tree():
+		return r
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		if n == self or not (n is Combate3D) or n is Gatopedro3D or (n as Combate3D).muerto:
+			continue                                         # el gato se aparta: no paga los golpes de los demás
+		var otro: Combate3D = n
+		var tope: float = alcance + _radio_cuerpo() + otro._radio_cuerpo()
+		if Vector2(otro.position.x - desde.x, otro.position.z - desde.z).length_squared() <= tope * tope:
+			r.append(otro)
+	return r
+
+
+## ¿No lo mueve nadie? (el gólem, un ánima en su fila, uno agarrado por raíces): para el que llega es una pared.
+func _plantado() -> bool:
+	return enraizado > 0.0 or not empujable_golpe or self is Golem3D
+
+
+func _chocar_cuerpo(otro: Combate3D, dir: Vector3, v: float) -> void:
+	choques_cuerpo += 1
+	var fuerte: bool = v >= Choques.V_DANO
+	if otro._plantado():
+		if fuerte and CHOQUE_PARED:
+			_empuje = dir * v
+			_chocar_pared()
+		else:
+			_empuje -= dir * maxf(_empuje.dot(dir), 0.0)
+		return
+	var rep: Dictionary = Choques.reparto(v, masa, otro.masa)
+	_empuje -= dir * float(rep["pierde"])
+	otro.push(dir, float(rep["gana"]) * maxf(otro.masa, 0.05) / (MULT_EMPUJE * ESCALA_EMPUJE))      # por `push`: cada enemigo reacciona a su manera (el limo corta su salto)
+	if not fuerte:
+		return
+	var dano: float = Choques.DANO_MAX * clampf(v / V_PARED_REF, 0.0, 1.0)
+	FeedbackReaccion3D.rafaga(self, FeedbackReaccion3D.Rastro.CHOQUE, dir)
+	Sensacion3D.golpe_sordo(self)
+	PlayLog.event("choque_cuerpo", {"nombre": nombre, "otro": otro.nombre, "v": snappedf(v, 0.1), "dano": snappedf(dano, 0.1)})
+	for c in [self, otro]:
+		(c as Combate3D)._doler_choque(dano)
+
+
+func _doler_choque(dano: float) -> void:
+	if muerto or _t_choque_cuerpo > 0.0:
+		return
+	_t_choque_cuerpo = Choques.T_ENTRE_DANOS
+	stun_timer = maxf(stun_timer, Choques.T_ATURDE)
+	_cancelar_ataque()
+	receive_damage(dano)
+
+
+## Lanzado contra una roca empujable: si lleva fuerza de sobra para su peso, la roca sale una casilla en esa dirección (y cae a la sima o al agua como siempre).
+func _mover_roca(dir: Vector3, v: float) -> void:
+	var d: Vector2i = BloqueEmpujable3D.dir_cardinal(dir)
+	var b: BloqueEmpujable3D = BloqueEmpujable3D.en(Terreno3D.celda_de(position) + d)
+	if b != null and is_instance_valid(b) and b.material == "roca" and Choques.mueve_roca(v, masa, b.peso_valor):
+		b.golpear(d)
+		return
+	for n in get_tree().get_nodes_in_group(Barril3D.GRUPO_BARRILES) if is_inside_tree() else []:      # 22/12: y un barril sale rodando
+		if n is Barril3D and is_instance_valid(n) and (n as Barril3D).celda == Terreno3D.celda_de(position) + d:
+			preload("res://objetos/rodar_3d.gd").golpear(n as Barril3D, d)
 
 
 ## G2 de PLAN_COMBATE (22/11): ¿entra en el reparto de fichas de ataque (`CoordinadorEncuentro`)? Los goblins de cuerpo a cuerpo y los arqueros que se mueven; no el elemental,
@@ -1169,9 +1280,17 @@ func prever_empuje(empujes: Array, dt: float = 1.0 / 60.0, desde: Vector3 = Vect
 	var c_ini: Vector2i = Terreno3D.celda_de(pos)
 	var recorrido: float = 0.0
 	var n: int = 0
+	var gente: Array = _gente_cerca(pos, e.length() / DECAIMIENTO_EMPUJE + 0.5)      # 21/12: quién puede estar en medio, una sola vez
 	while e.length() > 0.1 and n < 600:
 		n += 1
 		var paso: Vector3 = e * dt
+		var choque: Dictionary = _cuerpo_en_camino(pos, paso, e, gente) if not gente.is_empty() else {}      # 21/12: la misma regla que `_paso_empuje`: el choque con otro lo frena
+		if not choque.is_empty():
+			paso *= float(choque["u"])
+			var contra: Combate3D = choque["otro"]
+			var dc: Vector3 = choque["dir"]
+			res["choca_con"] = contra
+			e -= dc * (maxf(e.dot(dc), 0.0) if contra._plantado() else float(Choques.reparto(float(choque["v"]), masa, contra.masa)["pierde"]))
 		for v in [paso, Vector3(paso.x, 0.0, 0.0), Vector3(0.0, 0.0, paso.z)]:
 			var vv: Vector3 = v
 			if vv.length() < 0.0001:
@@ -2400,11 +2519,7 @@ func _investigar_impacto(delta: float, vel: float) -> void:
 func _ia(delta: float) -> void:
 	_ruido_t = maxf(0.0, _ruido_t - delta)
 	# Retroceso por golpes (decae solo)
-	if _empuje.length() > 0.1:
-		var se_movio: bool = _mover_paso(_empuje * delta, true)          # empujado: SÍ puede acabar en el agua honda (y hundirse); andando por su cuenta, no
-		if not se_movio and _empuje.length() >= V_CHOQUE_PARED and CHOQUE_PARED:
-			_chocar_pared()                          # D1 (22/11): se para en seco contra lo sólido
-		_empuje = _empuje.lerp(Vector3.ZERO, clampf(DECAIMIENTO_EMPUJE * delta, 0.0, 1.0))
+	_paso_empuje(delta)
 	if patina > 0.0 and not muerto:
 		# ᛒ suelo: patina. Sin tracción: desliza hacia donde iba, cada vez más despacio; ni anda ni ataca ni carga mientras tanto. Como el empuje, va antes de los demás estados (un quieto también resbala).
 		patina = maxf(patina - delta, 0.0)

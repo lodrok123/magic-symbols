@@ -258,4 +258,3 @@
 ; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.
 ; pieza fis_barril_j1 barril 81 38
 ; pieza fis_barril_j2 barril 87 38
-; pieza fis_barril_camp barril 87 55

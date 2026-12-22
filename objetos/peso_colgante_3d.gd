@@ -538,23 +538,9 @@ func plato_en(c: Vector2i) -> Node3D:
 
 ## Lo que pesa lo que hay en una casilla: lo del grupo `peso` (`peso_valor`; roca pequeña 1, mediana 2, bloque 3) y la tierra de un hechizo
 ## (1), como la placa de peso (Pulsador3D.peso_en_casilla).
+const Peso = preload("res://nucleo/peso_3d.gd")
 func peso_en(c: Vector2i) -> float:
-	if not is_inside_tree():
-		return 0.0
-	var total: float = 0.0
-	var tierra: bool = false
-	for n in get_tree().get_nodes_in_group("peso"):
-		if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == c:
-			total += float(n.get("peso_valor")) if n.get("peso_valor") != null else 1.0
-			tierra = tierra or String(n.name).begins_with("PlataformaTierra") or String(n.name).begins_with("BloqueTierra")
-	if not tierra:
-		for grupo in ["spellcaster", "player"]:
-			var lanz: Node = get_tree().get_first_node_in_group(grupo)
-			if lanz != null and lanz.has_method("hay_tierra_en"):
-				if bool(lanz.call("hay_tierra_en", c)):
-					total += 1.0
-				break
-	return total
+	return float(Peso.en_casilla(get_tree(), c)) if is_inside_tree() else 0.0      # 22/12: la cuenta común
 
 
 ## Pone las masas del sistema según lo que cuelga ahora de cada cuerda (la reja se reduce a una masa equivalente en la carga).

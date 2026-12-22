@@ -646,6 +646,8 @@ func _explotar() -> void:
 			(n as Barril3D).recibir_explosion(punto)
 	_danar(punto)
 	QUIMICA.explosion(get_tree(), punto, radio)      # 21/12: y su fuego prende lo inflamable, el gas y la hierba del radio
+	if Choques.EXPLOSION:
+		_apartar_rocas(punto)
 	_quitar_aviso()
 	_quitar_chispas()
 	explota.emit(punto, radio)
@@ -697,6 +699,25 @@ func _danar(punto: Vector3) -> void:
 		jugadora_alcanzada = true
 		if (j as Object).has_method("recibir_dano"):
 			(j as Object).call("recibir_dano", dano_jugadora, punto, true)     # respeta su invulnerabilidad y empuja desde `punto`; 5/12: la explosión atraviesa la guardia
+
+
+## 21/12/2026 (choques, `nucleo/choques_3d.gd`): aparta una casilla las rocas al alcance, hacia fuera del barril. Las que quedan en diagonal no: no se sabría hacia dónde van.
+## Ni las vagonetas ni el bloque de piedra (pesan 3).
+const Choques = preload("res://nucleo/choques_3d.gd")
+var rocas_apartadas: int = 0             ## (las pruebas)
+
+func _apartar_rocas(punto: Vector3) -> void:
+	var c: Vector2i = Terreno3D.celda_de(punto)
+	var tope: int = Choques.PESO_EXPLOSION_PEQUENO if pequeno else Choques.PESO_EXPLOSION
+	for n in get_tree().get_nodes_in_group("empujable"):
+		var b := n as BloqueEmpujable3D
+		if b == null or not is_instance_valid(b) or b.material != "roca" or b.peso_valor > tope or not _alcanza_a(b, punto):
+			continue
+		var d: Vector2i = b.celda - c
+		if (d.x == 0) == (d.y == 0):
+			continue
+		if b.golpear(d.sign()):
+			rocas_apartadas += 1
 
 
 func _en_area(n: Node3D, punto: Vector3) -> bool:

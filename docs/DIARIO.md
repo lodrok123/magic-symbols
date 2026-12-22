@@ -18312,3 +18312,28 @@ Pablo (chat, 22/12): «Integra para que el mapa sea natural. Crealo de base para
 - **Fallo:** al dejar ese cofre sin glifo ni engarce (c41b104c2, 20/12) se quitó también `gema_resina`. `Estado.COFRES_GEMAS`, la pista del inventario y fuentes.tsv seguían diciendo que la daba, y al recargar la partida aparecía sola en la mochila.
 - **Arreglo:** `da=oro:40+pocion:1+gema_resina:1`. El cofre sigue siendo común. Probado abriéndolo en el nivel.
 - **Pasillo de las raíces (29,76):** se pasa por la izquierda (hueco de ~0,9 u), pero yendo recto por el centro la jugadora se engancha con la colisión de la pieza de la derecha. Sin arreglar: tarjeta en el tablero.
+
+## 21/12/2026 · Física: tanda 1, choques (decisión de Pablo y montaje de Claude)
+
+- **Decisión de Pablo (chat):** «Haz la tanda 1» de docs/PROPUESTA_FISICA_2026-12-21.md, sin esperar a terminar la ruta. Las tandas 2 a 4 (rodar, peso común, flecha de tierra y tacto) esperan a que la ruta se juegue entera.
+- **Montado** (nucleo/choques_3d.gd, con un interruptor por regla y `todos(v)`):
+  - **Enemigo contra enemigo:** el lanzado choca, los dos se frenan según su peso y pierden hasta 8 de vida cada uno. Los que salen juntos del mismo empujón no chocan entre ellos. Contra uno que no se puede empujar, es como una pared. La previsión del empuje lo tiene en cuenta.
+  - **Enemigo contra roca:** la pequeña sale una casilla; la mediana, solo con un empujón muy fuerte; el bloque de piedra, nunca.
+  - **Explosión:** aparta una casilla las rocas en línea recta con el barril. El barril grande mueve la pequeña y la mediana; el pequeño, solo la pequeña. En 1119 mapas con piezas no hay ningún barril a 3 casillas o menos de una roca, así que no cambia ningún puzle montado.
+  - **Lo lanzado con G:** choca con muros y puertas cerradas y cae en la casilla de delante. Por encima de rocas y barriles pasa.
+  - **Roca al agua:** empujada andando se hunde y vuelve a su casilla, como ya hacía con las púas. Antes no cedía.
+- **Laboratorio de físicas:** caso `choques` (mapa LabChoques). La Y alterna las reglas nuevas y las de antes.
+- **Prueba:** herramientas/prueba_choques.gd. La 1.2 de prueba_rocas_empujables pedía que la roca no cediera hacia el agua y se ha cambiado a la regla nueva.
+- Sin jugar y sin commit.
+
+## 22/12/2026 · Física en el juego: barriles que ruedan, jabalí y peso común
+
+Pablo (chat, 22/12): «Prepara el sistema de fisicas para ser usado en el juego, no solo en laboratorios. Integra de momento lo más util y aprovecha el sistema para que se puedan mejorar las interacciones del juego (puzzles y enemigos)». Contesta también a la tarjeta de la propuesta de las seis reglas.
+
+- **Barril que rueda** (`objetos/rodar_3d.gd`): lo mandan el golpe F, un enemigo lanzado contra él y la embestida del jabalí. Hasta 8 casillas en línea recta. Rompe jarrones, le pasa el golpe a otro barril, y a un enemigo le quita 8 y lo empuja. Encendido explota donde choca. En agua o sima se pierde y vuelve a su sitio a los 3 s; si explotó lejos de su casilla, a los 12 s; abandonado, a los 8 s de alejarse la jugadora.
+- **Jabalí:** aparta a los enemigos que pilla en la embestida (15 de daño), hace rodar barriles y mueve rocas. La explosión le daña la barda como un golpe de su debilidad y lo aturde; sin barda, le quita 35. Antes no le hacía nada.
+- **Peso común** (`nucleo/peso_3d.gd`): una sola cuenta para placas, contrapesos y cuerdas. Barril 1, enemigo 1 (2 o 3 si es grande), jabalí 3, jugadora 0. En la ruta no hay ninguna placa que se resuelva sola con esto.
+- **En la ruta:** seis barriles que no abren nada, en los mapas `.txt`: Bosque 01, salas 7 y 13; Bosque 02, dos en la sala del jabalí; cabaña, la emboscada y el calvero de los goblins. El del campamento del 02 se quitó: tapaba el paso junto a la hoguera.
+- **Puzles:** dos conceptos nuevos en `docs/conceptos/fisica_ruta`, sin montar. Descartado «La roca del otro lado»: empujar a mano era siempre más corto.
+- Interruptores en `Choques` (RODAR, JABALI, PESO_COMUN, ROMPE). En el lab de físicas, la tecla Y compara con lo de antes.
+- **Pruebas:** prueba_choques 60, prueba_golpe_cuerpo 61, prueba_barril_explosion 77, prueba_pesos_colgantes 32, prueba_tierra_peso 15, prueba_formas_interaccion 71, prueba_quimica_entorno 61, prueba_ptcombate2 113, prueba_bloque_enemigos 56, prueba_lab_fisicas 17, prueba_ruta_solo_fuego 16, prueba_ruta_demo 48 y prueba_camino_transitable de los tres niveles, 0 fallos. Siguen en rojo, igual que antes, escenario_verraco D1 (1) y prueba_rocas_empujables (5, del Bosque 02 antiguo). Sin jugar por Pablo.
