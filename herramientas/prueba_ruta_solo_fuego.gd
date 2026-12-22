@@ -9,6 +9,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   -- cueva   Cueva de Terra Fina (TerrafinaC): sin rele_braseros (cats5) ni cristal_receptor (cats12) y sin las puertas que abrían; se llega andando a la arena.
 ## 21/12/2026 (Pablo: «Quítalos», criba de puzles): b2 y b3 miran además que los puzles quitados no dejan piezas sueltas, que los arroyos se cruzan por el
 ## vado y que los cofres que guardaban se ven y se alcanzan.
+## 22/12/2026 (Pablo: «Monta puzzles integrando la fisica»): cat5, cat10 y cat13 son ahora los tres puzles de barriles; sus soluciones las prueba prueba_puzles_fisica.gd.
 ## Acaba con «FALLOS: n».
 
 var pz: Puzle3D
@@ -128,12 +129,12 @@ func _preparar(escena: String) -> void:
 
 func _b2() -> void:
 	await _preparar("res://escenas/PruebaBosqueProto02.tscn")
-	_sin_piezas(["cat5_pa", "cat5_pb", "cat5_rm", "cat5_rp", "cat8_cauce", "cat8_tapon", "cat8_puente", "cat8_cuerda", "cat13_br", "cat13_verja", "cat13_roca", "cat13_placa"])
+	_sin_piezas(["cat5_pa", "cat5_pb", "cat5_rm", "cat5_rp", "cat8_cauce", "cat8_tapon", "cat8_puente", "cat8_cuerda", "cat13_br"])
 	_vado([Vector2i(16, 49), Vector2i(16, 50), Vector2i(17, 49), Vector2i(17, 50)], Vector2i(20, 49))
 	var v: Dictionary = _alcance(celda_jugador())
 	_ok("cat8: se llega a las dos orillas del arroyo", v.has(Vector2i(16, 48)) and v.has(Vector2i(16, 51)))
-	_cofre_libre("cat5_cofre", v)
-	_cofre_libre("cat13_cofre", v)
+	for id in ["cat5_cofre", "cat13_cofre"]:
+		_ok("%s: el cofre está y, sin resolver su puzle, no se llega andando" % id, pz.nodo(id) != null and not _al_lado(v, pz.pieza(id).celda))
 	# cat9 · tres braseros y un cofre (antes: el pulsador de agua)
 	_ok("cat9: el cofre empieza oculto y no queda el pulsador de agua", pz.nodo("cofre_m1").es_oculto and pz.nodo("cat9_placa") == null)
 	await _tira("fuego", ["flecha"], Vector2i(70, 26), Vector3.FORWARD)
@@ -143,14 +144,20 @@ func _b2() -> void:
 	_ok("cat9: con los tres braseros encendidos sale el cofre", pz.nodo("cat9_luces").completo and not pz.nodo("cofre_m1").es_oculto)
 	# cat10 · barril contra el muro (antes: dos pulsadores de agua a la vez)
 	_ok("cat10: el muro agrietado está entero y el cofre, detrás", not pz.nodo("cat10_muro").roto_ya and pz.nodo("cat10_barril") != null and pz.nodo("cat10_cofre") != null and pz.nodo("cat10_riego_a") == null)
-	var salio10: bool = await _tira("fuego", ["flecha"], Vector2i(60, 12), Vector3.FORWARD)
+	var br: Barril3D = pz.nodo("cat10_barril")
+	var salio10: bool = await _tira("fuego", [], br.celda + Vector2i.DOWN, Vector3.FORWARD, 0.0)      # el toque: mecha larga
+	for _k in range(90):
+		if br.encendido:
+			break
+		await process_frame
+	GolpeCuerpo.impactar(jugador, Vector3.FORWARD)
 	for _k in range(20):                      # la mecha del barril tarda unos segundos
-		if pz.nodo("cat10_barril").explotado:
+		if br.explotado:
 			break
 		await avanzar_s(0.5)
 	await avanzar_s(1.0)
-	_ok("cat10: la flecha de fuego prende el barril y rompe el muro", pz.nodo("cat10_barril").explotado and pz.nodo("cat10_muro").roto_ya,
-		"salió %s · barril explotado %s encendido %s · muro roto %s · jugador %s" % [str(salio10), str(pz.nodo("cat10_barril").explotado), str(pz.nodo("cat10_barril").encendido), str(pz.nodo("cat10_muro").roto_ya), str(celda_jugador())])
+	_ok("cat10: el toque de fuego y el golpe mandan el barril encendido y rompe el muro", br.explotado and pz.nodo("cat10_muro").roto_ya,
+		"salió %s · explotado %s · muro roto %s · jugador %s" % [str(salio10), str(br.explotado), str(pz.nodo("cat10_muro").roto_ya), str(celda_jugador())])
 	# cat2 · el muíño de la ribera sin agua
 	_ok("cat2: ya no hay compuerta, rueda ni puente y el cofre está", pz.nodo("cat2_compuerta") == null and pz.nodo("cat2_molino") == null and pz.nodo("cat2_puente") == null and pz.nodo("cat2_cofre") != null)
 	# buscar

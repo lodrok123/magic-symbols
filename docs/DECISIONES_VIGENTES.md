@@ -64,7 +64,7 @@
 - **Placas que abren rejas** (11/12): en todos los niveles, con un mecanismo que se entienda a simple vista.
 - **Trampa dragón** (20/12): su chorro mantiene su propio alcance (`alcance=`, 3-6), aunque el haz de la jugadora mida 4. La ventana del botón de la sala T5 es de 11,5 s (proporcional al andar de 1,12 u/s).
 - **Reactivos** (17/12): manda la tabla general de materiales, aunque cambie puzles ya aceptados. Se revisan jugando, no con fotos (12/12). Montado el 22/12 en seto, tronco y barril.
-- **Química del entorno** (Pablo, 22/12: «Se queda»; `docs/QUIMICA_ENTORNO_2026-12-21.md`): las llamas prenden el gas y el gas prende lo que cubre; la explosión del barril prende lo inflamable, pero no enciende braseros; cualquier muro agrietado se parte con fuego y después agua. El incendio (hierba y arbustos) asa setas y prende ramas, resina, cajas y colmenas de al lado. Sin atajos nuevos en la ruta (comprobación automática). Una pieza nueva entra con el grupo `quimica3d` y `recibir_fuego`. Once puzles que la usan (`qe_*`), montados en los niveles PtQuimica* y sin validar: no van a niveles oficiales hasta que Pablo los acepte.
+- **Química del entorno** (Pablo, 22/12: «Se queda»; `docs/QUIMICA_ENTORNO_2026-12-21.md`): las llamas prenden el gas y el gas prende lo que cubre; la explosión del barril prende lo inflamable, pero no enciende braseros; cualquier muro agrietado se parte con fuego y después agua. El incendio (hierba y arbustos) asa setas y prende ramas, resina, cajas y colmenas de al lado. Sin atajos nuevos en la ruta (comprobación automática). Una pieza nueva entra con el grupo `quimica3d` y `recibir_fuego`. Once puzles que la usan (`qe_*`), montados en los niveles PtQuimica* y sin validar: no van a niveles oficiales hasta que Pablo los acepte. Un cofre con `fragil=si` revienta con una explosión y pierde el premio; los demás aguantan. Un pretil (`decorado … pretil=si`) para los hechizos y deja pasar lo que se lanza.
 - **Receptor de pulso** (17/12): lee el estado «vibra» venga de donde venga.
 
 ## 5. Combate y enemigos
@@ -76,7 +76,7 @@
 - **Sima**: caer quita un daño pequeño y te devuelve al borde. Un foso −1 con fondo no hace daño (17/12).
 - **Alturas**: a +1 se sube con rampa o con hechizo, no saltando (11/12).
 - **Choques** (21/12, montado y sin jugar): lo que sale despedido empuja lo que toca. Un enemigo lanzado golpea a otro (hasta 8 de daño a cada uno) y mueve la roca pequeña; la mediana, solo con un empujón muy fuerte. La explosión aparta las rocas una casilla. Lo lanzado con G choca con muros y puertas cerradas y cae delante. La roca empujada andando al agua se hunde y vuelve a su casilla. El bloque de piedra solo se mueve con las manos o con tierra, como antes. La flecha de tierra que empuja rocas espera: la tierra llega tras Gondemunde.
-- **Física en el juego** (22/12, Pablo: «Prepara el sistema de fisicas para ser usado en el juego, no solo en laboratorios»; montado y sin jugar): el barril golpeado (F, un enemigo lanzado o el jabalí) rueda hasta 8 casillas; encendido, explota al chocar; si se pierde o se abandona, vuelve a su sitio. El jabalí aparta enemigos al embestir y la explosión le daña la barda. Barriles, enemigos y jabalí pesan en placas, platos y cestas; la jugadora no. Barriles en seis sitios de combate de la ruta. Los puzles nuevos pasan antes por el laboratorio (`docs/conceptos/fisica_ruta`).
+- **Física en el juego** (22/12, Pablo: «Prepara el sistema de fisicas para ser usado en el juego, no solo en laboratorios»; montado y sin jugar): el barril golpeado (F, un enemigo lanzado o el jabalí) rueda hasta 8 casillas; encendido, explota al chocar; si se pierde o se abandona, vuelve a su sitio. El jabalí aparta enemigos al embestir y la explosión le daña la barda. Barriles, enemigos y jabalí pesan en placas, platos y cestas; la jugadora no. Barriles en seis sitios de combate de la ruta. Tres puzles de barriles montados en el Bosque 02 (Pablo, 22/12: «Monta puzzles integrando la fisica»; sin jugar): la corredoira de la pólvora (cat10), el claro de los tocones (cat13) y la poza (cat5); se prueban con `tools/probar_puzles_fisica.cmd`. Los siguientes pasan antes por el laboratorio (`docs/conceptos/fisica_ruta`).
 - **Golpe F**: hoy no tiene uso; hay que buscarle uno o una alternativa (11/12).
 - **Gólem**: su combate está por definir (el clip de ataque se descarta).
 - **Avisos de ataque**: estilo «tinta», lo parable en naranja (11/12).
@@ -93,6 +93,8 @@
 - Licencias de créditos: todas adquiridas con normalidad (11/12). Hay que citar a Leonardo Calvo (CC BY 4.0).
 - **Volumen de los sonidos** (22/12): en partida mandan los dB del catálogo (`nucleo/sfx.gd`, `nucleo/sfx_3d.gd`), con el mismo refuerzo de cerca para todos (`nucleo/voz_3d.gd`). Un reproductor 3D nuevo se crea con `Sfx.Voz3D`, no con `AudioStreamPlayer3D`.
 - **Sala y puzle resueltos** (22/12, Pablo eligió la B): arpa y flauta. Una nota por enemigo vencido, la melodía con el último de la sala o del grupo y después se abre la reja; los puzles, la versión corta. Un enemigo suelto conserva las cuerdas del 6/12.
+- **Sonidos grabados, no por código** (22/12, lámina contestada): trinos «trino que cae», voz «frase corta de actriz», tinta máxima y brasero de la linde con kalimba, arco «madera y aire», aviso con el cuerpo «tela que se tensa», secado «soplo suave», reja «hierro que cae»; aprobados también toque de reacción, aturdido, daño, empujón, consumido por el fuego, golpe sordo y hoja de madera. Se quedan como estaban el chorro de la tinaja y la bisagra del cofre.
+- **Recoger tinta** (22/12): no suena en cada gota; un sonido de recoger muy sutil, una vez por tanda.
 
 ## 7. Interfaz
 
@@ -106,6 +108,8 @@
 
 | Antes | Ahora | Desde |
 |---|---|---|
+| La fanfarria (o una gota) en cada gota de tinta | Un sonido de recoger muy sutil por tanda | 22/12 |
+| Tinta máxima: brillo cristalino, solo con animación (6/12); trinos y secado, los de siempre (6/12) | Kalimba que sube; trino grabado; soplo suave | 22/12 |
 | Un trazo torcido acorta la duración del hechizo (`QUALITY_MIN` 0,6) | La calidad del trazo no resta nada | 21/12 |
 | Brazal del Resguardo en el cofre de la sala del rostro de la cueva, con la prueba de la guardia dentro | Brazal en la cabaña del guardabosques, antes del Canouro | 20/12 |
 | El Muro se gana en el primer tercio del Bosque 01 (piedra del muro) | El Muro se gana en la Cueva de Terra Fina, antes del Xigantón | 20/12 |

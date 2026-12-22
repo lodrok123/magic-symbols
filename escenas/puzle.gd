@@ -75,6 +75,7 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##                                                                                   `canal` es el cauce que llena (la primera casilla recibe el agua)
 ##   totem                                                                           el tótem de la MAQUETA (letra «i»), enlazado por casilla
 ##   decorado   modelo=<pieza> (obligatoria)  giro=<grados> (0)  escala=<x> (1)         24/10: una pieza de ADORNO sin mecánica en su casilla (geoda_resonante, estalagmita_resonante…). No bloquea. 13/12: `solido=si` = la jugadora choca con el contorno de su modelo (solo ella: ver `_cuerpo_jugadora`); también vale en `contador`.
+##              22/12: `bajo=si` = murete (no se cruza a pie, los hechizos pasan por encima); `pretil=si` = al revés: para también los hechizos, y solo lo sobrevuela lo que se LANZA (jarrones, barril pequeño).
 ##              dx=<casillas> dz=<casillas> (0)  24/11: la corre desde el centro de su casilla (las rocas de pared de LostCave van medio fuera del suelo, sobre la oscuridad)
 ##              27/10: también estalagmitas_a|b, cueva_pared_baja, boca_cueva, llave_pequena, bloque_enlace, roca_musgosa, raices_musgo, rocas_salpicadura, helechos_cueva, musgo_colgante
 ##   rostro     lado=n (n; solo vale n) escala=<x> (1) agua=si|no (si) dx=<casillas> (0)   10/12: el ROSTRO DORMIDO de Giamonios (objetos/rostro_giamonios_3d.gd): el modelo metido en la pared del norte, con su chorro de agua y su pila, vetas de savia en la barba y sus luces.
@@ -153,7 +154,7 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##   cofre      aparece_si=<expresión de si=> (siempre)  abierto=<flag>  modelo=legendario|epico   CofrePuzle (C3): un Cofre3D (arte/piezas/cofre.tscn) en x,y. Con `abierto` ya puesta al
 ##              montar nace ABIERTO; si no, oculto hasta que `aparece_si` se cumpla (se reevalúa cada 0,2 s y al cambiar cualquier flag) y
 ##              entonces APARECE cerrado (con efecto; si ya se cumplía al montar, sin efecto). El jugador lo abre con E a ≤ 2,7 u; al acabar
-##              de abrirse pone la flag `abierto`. Sin `aparece_si` nace cerrado
+##              de abrirse pone la flag `abierto`. 22/12: `fragil=si` = una explosión que lo alcance cerrado lo revienta y se pierde el premio (condición y señal `roto`). Sin `aparece_si` nace cerrado
 ##   cristal    cada=<s> (3)  alcance=<casillas> (12)                                CristalPulso3D (el pulso resonante, PLAN_PULSO_RESONANTE §4): EMISOR. Late (suelta un Pulso3D desde su
 ##              casilla) cada `cada` s (0 = solo al golpearlo) y cuando le da un hechizo (el pulso lleva su elemento). Modelo `cristal_resonante`. Bloquea su casilla
 ##   guardian   en=<lista> (obligatoria)  cada=<s> (0)  elemento=fuego|… (fuego)  cerca=<casillas> (0)  roto=si (no)   GuardianBarrera3D (28/10, Gruta Batida): un tótem que levanta

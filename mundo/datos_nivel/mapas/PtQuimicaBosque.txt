@@ -26,8 +26,8 @@
 ##########.###########.##
 ##########.##.##.zzz##.##
 ##########.##.##~~~~##.##
-##########.#....~~~~##.##
-##########.#....~~~~.#.##
+##########.#...#~~~~~#.##
+##########.#...#.....#.##
 ##########.#.........#.##
 ##########.#.........#.##
 ##########.............##
@@ -103,11 +103,16 @@
 ; muros_ruina 5 36 15 39
 ; pieza cats3_cofre cofre 13 26 abierto=ptquimicabosque.cats3.cofre da=oro:40
 ; pieza cats3_rj puerta 13 27 modelo=reja
+; pieza cats3_p5 decorado 16 29 modelo=ss_wall_half_04 dz=0.38 pretil=si
+; pieza cats3_p6 decorado 17 29 modelo=ss_wall_half_04 dz=0.38 pretil=si
+; pieza cats3_p7 decorado 18 29 modelo=ss_wall_half_04 dz=0.38 pretil=si
+; pieza cats3_p8 decorado 19 29 modelo=ss_wall_half_04 dz=0.38 pretil=si
+; pieza cats3_p9 decorado 20 29 modelo=ss_wall_half_04 dz=0.38 pretil=si
 ; pieza cats3_cp colgante 16 26 tipo=contrapeso lado=n
 ; pieza cats3_ja jarron 12 31 contenido=resina
 ; pieza cats3_jb jarron 13 31 botin=nada
 ; puzle cats3_abre cuando=cats3_cp.tira hace=cats3_rj.abrir
-; muros_ruina 11 25 15 27
+; muros_ruina 11 25 15 29
 ; pieza cats4_re tronco_resina 15 17
 ; pieza cats4_za seto 15 18 rebrota=cats4 ventana=3
 ; pieza cats4_zb seto 16 17 rebrota=cats4 ventana=3

@@ -579,7 +579,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"caja": {"botin": "nada", "cantidad": "nada", "pequena": "nada", "celdas": "orden"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "nada"},
 	"chaman": {"quieto": "nada"},
-	"cofre": {"aparece_si": "expr", "abierto": "nada", "modelo": "nada", "abre_si": "expr", "glifo": "nada", "sello": "nada", "da": "nada", "gasta": "nada", "reto": "nada", "reto_en": "no"},
+	"cofre": {"aparece_si": "expr", "abierto": "nada", "modelo": "nada", "abre_si": "expr", "glifo": "nada", "sello": "nada", "da": "nada", "gasta": "nada", "reto": "nada", "reto_en": "no", "fragil": "nada"},
 	"columna": {"golpes": "nada", "cae": "dir", "puente": "nada", "largo": "nada", "flag": "nada", "jefe": "nada", "sima": "nada"},
 	# Las rutas mantienen su orden al reflejarse; las referencias a mámoas son ids, no coordenadas.
 	"compana": {"animas": "nada", "camino": "orden"},

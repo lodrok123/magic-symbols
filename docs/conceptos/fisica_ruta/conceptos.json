@@ -2,25 +2,36 @@
  "puzzles": [
   {
    "id": "polvora_rodante",
-   "titulo": "1 · La pólvora que rueda",
-   "nivel": "Bosque 01",
+   "titulo": "1 · La corredoira de la pólvora",
+   "nivel": "Bosque 02",
    "sala": 0,
-   "receta": "Sala nueva. Mejora los sitios donde el barril ya está pegado al muro y solo hay que encenderlo (cats9 en el Bosque 01, cat10 en el 02).",
+   "receta": "Donde el barril nacía pegado al muro y solo había que encenderlo.",
    "objetivo": "Descubrir que un barril se puede mandar a otro sitio.",
-   "antes": "Una sala con un barril a la izquierda y un muro agrietado a la derecha, a cinco casillas y en la misma línea.",
-   "solucion": "Hacerlo rodar y encenderlo cuando convenga: antes con la mecha larga, al final con un fuego cruzado, o ya parado.",
-   "reutilizacion_y_trabajo_pendiente": "Nada nuevo: barril que rueda, muro agrietado y glifos de la ruta ya existen. Falta montar la sala."
+   "antes": "Una senda de tierra con el barril a cuatro casillas de un muro agrietado, dentro de un recinto de ruina.",
+   "solucion": "Hacerlo rodar y encenderlo cuando convenga: antes con la mecha larga, al vuelo, o ya parado.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
   },
   {
    "id": "tope_placa",
-   "titulo": "2 · Que pare donde toca",
+   "titulo": "2 · El claro de los tocones",
    "nivel": "Bosque 02",
    "sala": 0,
-   "receta": "Sala nueva. No sustituye a nada.",
+   "receta": "El puzle de peso y brasero, que Pablo mandó quitar el 21/12.",
    "objetivo": "Pensar dónde se para algo que rueda antes de golpearlo.",
-   "antes": "Un claro con una placa de peso en medio, un barril en su línea junto a la pared y una roca pequeña suelta.",
-   "solucion": "Poner la roca de tope detrás de la placa, usar la roca como peso, o parar el barril con el goblin.",
-   "reutilizacion_y_trabajo_pendiente": "Nada nuevo. La placa tiene que seguir pisada con el peso encima, no abrir con un toque al pasar."
+   "antes": "Un claro con una placa de peso, un barril en su línea, una roca pequeña y tres tocones.",
+   "solucion": "Poner la roca de tope detrás de la placa, usar la roca como peso, o llevar el barril de tocón en tocón.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
+  },
+  {
+   "id": "poza_mecha",
+   "titulo": "3 · La poza",
+   "nivel": "Bosque 02",
+   "sala": 0,
+   "receta": "Las rocas de las dos placas, que Pablo mandó quitar el 21/12.",
+   "objetivo": "Hacer que algo pase en el sitio y en el momento justos.",
+   "antes": "Una senda junto a un muro agrietado que termina en una poza, con una roca y una zarza seca al lado.",
+   "solucion": "Parar el barril con la roca, medir la mecha, o que lo encienda la zarza al pasar.",
+   "reutilizacion_y_trabajo_pendiente": "Montado. Falta que Pablo lo juegue."
   }
  ]
 }

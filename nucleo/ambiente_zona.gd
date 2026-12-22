@@ -199,7 +199,7 @@ func _paso_pajaros(dt: float, toca: bool) -> void:
 	if cfg.is_empty():
 		return
 	Sfx._anotar(SONIDO_PAJAROS, Sfx.db_de(SONIDO_PAJAROS), 1.0)
-	var flujo: AudioStream = load(Sfx.CARPETA + String((cfg["f"] as Array).pick_random())) as AudioStream
+	var flujo: AudioStream = load(Sfx.CARPETA + String(Sfx.archivos_de(cfg).pick_random())) as AudioStream
 	if flujo == null:
 		return
 	if _pajaros == null or not is_instance_valid(_pajaros):

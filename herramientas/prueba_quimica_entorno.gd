@@ -3,7 +3,8 @@ extends "res://herramientas/escenario_base.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_quimica_entorno.gd
 ## 1 seto y tronco (la tabla de su material manda) · 2 barril · 3 el gas es una mecha · 4 la explosión prende · 5 choque térmico en el muro normal ·
 ## 6 el agua de una tinaja llega a todo eso · 7 con la regla apagada, lo de antes · 8 la previsión dice lo que pasa · 9 (22/12) la puerta común: el incendio, la explosión y el gas
-## alcanzan a setas, ramas, cajas y colmenas, y una regla se puede apagar en un solo nivel · 10 (22/12) el jarrón de fuego prende lo que toca.
+## alcanzan a setas, ramas, cajas y colmenas, y una regla se puede apagar en un solo nivel · 10 (22/12) el jarrón de fuego prende lo que toca ·
+## 11 (22/12) el cofre `fragil=si` revienta con una explosión y los demás no · 12 (22/12) la hojarasca del seto seco se tuesta y se va con él.
 
 const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
 const TINAJA = preload("res://objetos/tinaja_fragil_3d.gd")
@@ -84,6 +85,8 @@ func _escenario() -> void:
 	await _tinaja()
 	await _puerta_comun()
 	_jarron()
+	await _cofre_fragil()
+	await _hojarasca()
 	await _apagada()
 	_prevision()
 
@@ -419,6 +422,74 @@ func _jarron() -> void:
 	QUIMICA.apagadas.erase("jarron_prende")
 	JarronCargado.romper_en(self, JarronCargado.BRASAS, q + alto, jugador, "lanzado")
 	_ok("10 el de brasas también prende lo que toca", _arde(s1))
+
+
+func _cofre(c: Vector2i, fragil: bool) -> Puzle3D.CofrePuzle:
+	var cf := Puzle3D.CofrePuzle.new()
+	maqueta.add_child(cf)
+	cf.preparar(c, [], "", null, maqueta, "res://arte/piezas/cofre.tscn")
+	cf.da = [{"que": "oro", "n": 7}]
+	cf.fragil = fragil
+	cf.add_to_group("explosionable")
+	cf.arrancar()
+	return cf
+
+
+func _cofre_fragil() -> void:
+	var c: Vector2i = _celdas_mapa()[0]
+	var oro: int = Estado.i().oro
+	var duro := _cofre(c, false)
+	duro.recibir_explosion(duro.global_position + Vector3(-2.3, 0.0, 0.0))
+	_ok("11 un cofre normal aguanta la explosión", duro.es_cerrado and not duro.es_roto and duro.restos == null)
+	duro._colision(false)
+	duro.queue_free()
+	await avanzar(2)
+	var cf := _cofre(c, true)
+	var avisos: Array = [0]
+	cf.reventado.connect(func() -> void: avisos[0] += 1)
+	cf.recibir_explosion(cf.global_position + Vector3(-2.3, 0.0, 0.0))
+	cf.recibir_explosion(cf.global_position + Vector3(-2.3, 0.0, 0.0))
+	await avanzar_s(4.0)
+	_ok("11 el frágil revienta una sola vez y ya no se abre", cf.es_roto and not cf.es_cerrado and avisos[0] == 1 and not cf.abrir())
+	_ok("11 no da el premio", Estado.i().oro == oro and cf.botin_dado.is_empty())
+	_ok("11 se ve roto: el modelo entero se esconde y quedan cuerpo y tapa sueltos", not cf.modelo.visible and cf.restos != null and cf.restos.get("cuerpo") != null and cf.restos.get("tapa") != null)
+	_ok("11 la casilla sigue cerrada", Terreno3D.bloqueada(c))
+	var tapa: Node3D = cf.restos.get("tapa")
+	_ok("11 la tapa acaba en el suelo, ni flotando ni hundida", absf(_suelo_de(tapa) - cf.global_position.y) < 0.05, "%.3f" % (_suelo_de(tapa) - cf.global_position.y))
+	cf._colision(false)
+	cf.queue_free()
+	await avanzar(2)
+
+
+## Lo más bajo de las mallas de `n`, en el mundo.
+func _suelo_de(n: Node3D) -> float:
+	var y: float = INF
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for v in mi.mesh.get_faces():
+			y = minf(y, (mi.global_transform * v).y)
+	return y
+
+
+func _hojarasca() -> void:
+	var s := Reactivo3D.new()
+	var modelo: Node3D = (load("res://arte/piezas/seto_seco.tscn") as PackedScene).instantiate() as Node3D
+	s.preparar("seto", Vector2i(-50, -50), "", lanzador.fx, modelo)
+	if modelo.get_parent() == null:
+		s.add_child(modelo)
+	maqueta.add_child(s)
+	s.global_position = _sitio()
+	await avanzar(2)
+	var h: MeshInstance3D = s.get("_hojarasca")
+	_ok("12 el seto seco trae su hojarasca", h != null and h.visible and h.mesh != null)
+	if h == null:
+		return
+	var caja: AABB = h.mesh.get_aabb()
+	_ok("12 cabe en su casilla", caja.size.x < 2.9 and caja.size.z < 2.9 and caja.position.y > -0.1, str(caja))
+	s.ignite()
+	await avanzar_s(1.5)
+	_ok("12 se tuesta al arder", (h.material_override as StandardMaterial3D).albedo_color.r < 0.8)
+	await avanzar_s(12.0)
+	_ok("12 y se va con el seto", not is_instance_valid(h))
 
 
 func _apagada() -> void:

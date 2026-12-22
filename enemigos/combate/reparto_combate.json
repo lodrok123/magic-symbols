@@ -631,7 +631,8 @@
     "func:_es_agua_honda",
     "func:_es_sima",
     "func:_cae_a_sima",
-    "func:_ajustar_al_suelo"
+    "func:_ajustar_al_suelo",
+    "func:_buscar_jugador"
    ]
   },
   {

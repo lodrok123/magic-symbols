@@ -61,7 +61,7 @@ const SENALES: Dictionary = {
 	"seto": {"consumido": ["consumido", 1, null]},
 	"vigia": {"todos_derrotados": ["todos_derrotados", 0, null]},
 	"cerrojo": {"cerrado": ["cambio", 1, true], "abierto": ["cambio", 1, false]},
-	"cofre": {"aparecido": ["aparecido", 0, null], "abierto": ["abierto", 0, null]},
+	"cofre": {"aparecido": ["aparecido", 0, null], "abierto": ["abierto", 0, null], "roto": ["reventado", 0, null]},
 	"muro": {"roto": ["roto", 0, null], "calienta": ["calienta", 0, null], "se_enfria": ["se_enfria", 0, null]},
 	"lava": {"enfriada": ["enfriada", 1, null], "apagada": ["apagada", 0, null]},
 	"seta": {"recogida": ["recogido", 1, null]},
@@ -144,7 +144,7 @@ const CONDICIONES: Dictionary = {
 	"seto": {"ardiendo": ["is_lit", true], "consumido": ["consumido", true]},        # 7/12: `consumido` lo resuelve `_cumple` aparte (el nodo ya no existe)
 	"vigia": {"todos": ["completo", true], "quedan": ["completo", false]},
 	"cerrojo": {"cerrado": ["cerrado", true], "abierto": ["cerrado", false]},
-	"cofre": {"oculto": ["es_oculto", true], "cerrado": ["es_cerrado", true], "abierto": ["es_abierto", true]},
+	"cofre": {"oculto": ["es_oculto", true], "cerrado": ["es_cerrado", true], "abierto": ["es_abierto", true], "roto": ["es_roto", true]},
 	"muro": {"roto": ["roto_ya", true], "entero": ["roto_ya", false], "caliente": ["caliente", true], "fria": ["caliente", false]},
 	"lava": {"activa": ["is_lit", true], "apagada": ["is_lit", false]},
 	"seta": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
@@ -271,7 +271,7 @@ const CLAVES: Dictionary = {
 	"nexo": {},
 	"cable": {"hasta": "celdas", "cortado": "b"},
 	"brote": {"planta": "s:bayas|flor|lavanda|helecho|flor_silvestre", "crece": "f"},        # R8: brote que se riega y da UNA cosecha (objetos/brote_regable_3d.gd)        # RF08: cable de dos contactos (la casilla de la pieza y `hasta=x,y`)
-	"puerta": {"modelo": "s:llave|reja", "giro": "f", "llave": "flag", "gasta": "b", "abierto": "flag", "flag": "flag", "atasca": "b"},      # 8/12: `atasca=si`: la tierra en su casilla la atasca al cerrar
+	"puerta": {"modelo": "s:llave|reja", "giro": "f", "cuerda": "s:directa", "llave": "flag", "gasta": "b", "abierto": "flag", "flag": "flag", "atasca": "b"},      # 8/12: `atasca=si`: la tierra en su casilla la atasca al cerrar
 	"emisor": {},
 	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b", "estable": "b", "tau": "f"},
 	"manantial": {"caudal": "f", "volumen": "f", "rampa": "b", "inicia": "b", "celdas": "celdas", "sin_piedra": "b", "bloque": "celdas", "terraza": "f", "pilares": "b", "espuma": "f"},
@@ -279,7 +279,7 @@ const CLAVES: Dictionary = {
 	"totem": {},
 	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "solo_mecha": "b", "encendido": "b", "ruta": "celdas", "vel": "f", "sombra": "s:n|e|s|o", "figuras": "celdas", "molde": "celdas", "flag": "flag"},
 	# 27/10: todo el kit de la Cueva se puede poner de adorno desde el mapa (estalagmitas, pared baja, boca, llave, bloque de enlace, rocas y raíces con musgo)
-	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f", "bajo": "b", "solido": "b"},      # 12/12: `bajo=si` = murete: cierra el paso a pie, los hechizos pasan por encima
+	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f", "bajo": "b", "pretil": "b", "solido": "b"},      # 12/12: `bajo=si` = murete: cierra el paso a pie, los hechizos pasan por encima
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
 	"muestrario": {"pack": "s:ss|lc|kit", "grupo": "nombre", "ancho": "f", "alto": "f", "luz": "b", "celdas": "celdas"},
 	# 10/12: el rostro de Giamonios (objetos/rostro_giamonios_3d.gd); `dx` en casillas
@@ -294,7 +294,7 @@ const CLAVES: Dictionary = {
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
 	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},
-	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas", "cera": "f", "papel": "texto", "titulo": "texto", "lectura": "flag"},
+	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas", "cera": "f", "papel": "texto", "titulo": "texto", "lectura": "flag", "fragil": "b"},
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
 	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b", "riego": "f"},

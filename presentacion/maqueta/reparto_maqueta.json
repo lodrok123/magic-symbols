@@ -780,7 +780,10 @@
     "func:_poner_escena",
     "func:_instanciar_escena_pack",
     "func:poner_piedra_calida",
-    "func:_junto_a_pared"
+    "func:_junto_a_pared",
+    "var:_rect_ruina_cierra",
+    "var:_pasos_ruina",
+    "func:_en_paso_cerrado"
    ]
   },
   {

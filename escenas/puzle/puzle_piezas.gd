@@ -769,6 +769,9 @@ func _crear_cofre(pz: Pieza, cont: Node) -> void:
 		cf.configurar_sello(pz.p)
 	cf.sello = String(pz.p.get("sello", ""))
 	cf.gasta = bool(pz.p.get("gasta", false))
+	cf.fragil = bool(pz.p.get("fragil", false))
+	if cf.fragil:
+		cf.add_to_group("explosionable")
 	cf.reto = String(pz.p.get("reto", ""))
 	if pz.p.has("reto_en") and (pz.p["reto_en"] as Array).size() > 0:
 		cf.reto_en = (pz.p["reto_en"] as Array)[0]
@@ -1173,6 +1176,10 @@ func _crear_decorado(pz: Pieza, cont: Node) -> void:
 		# 12/12: `bajo=si` = un MURETE: su casilla no se cruza a pie, pero los hechizos le pasan por encima (`Terreno3D.bajas`).
 		Terreno3D.bloquear_celda(pz.celda)
 		Terreno3D.bajas[pz.celda] = true
+	elif bool(pz.p.get("pretil", false)):
+		# 22/12: `pretil=si` = lo contrario: para a quien camina y a los hechizos, pero un jarrón lanzado le pasa por encima (`Terreno3D.pretiles`).
+		Terreno3D.bloquear_celda(pz.celda, dec)
+		Terreno3D.pretiles[pz.celda] = Pieza3D._caja(dec, Transform3D.IDENTITY).size.y
 	if bool(pz.p.get("solido", false)):
 		_cuerpo_jugadora(dec)
 	pz.nodo = dec

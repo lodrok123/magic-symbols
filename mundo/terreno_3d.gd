@@ -81,6 +81,9 @@ static var plataformas_tierra: Dictionary = {}  ## Casilla → cota de la superf
 ## 12/12/2026 (la laxe del laberinto, Pablo: «Sí, con Rebote»): casillas con un MURETE (pieza `decorado … bajo=si`): bloqueadas para quien camina, pero NO sólidas para los hechizos
 ## (`celda_solida`): la flecha pasa por encima. Es la «ventana» que faltaba: el vacío hace de pared en el bosque y el agua apaga la flecha de fuego.
 static var bajas: Dictionary = {}
+## 22/12/2026: casillas con un PRETIL (pieza `decorado … pretil=si`), lo contrario de un murete `bajas`: a la altura de la mano para los hechizos como cualquier pared, pero lo que se
+## LANZA desde encima de la cabeza (`CargarObjeto3D._volar`) le pasa por arriba. Vector2i → altura (u) por encima del suelo de la casilla.
+static var pretiles: Dictionary = {}
 ## Altura a la que se pisa una casilla de puente «b» cuando el puente NO es una losa a ras del agua (el tronco-puente: se anda sobre
 ## su cara de arriba, 0,35 u por encima de la orilla). Vector2i -> y. Sin entrada, la «b» de siempre (alto_agua + 0,12).
 static var y_puentes: Dictionary = {}
@@ -1342,6 +1345,7 @@ static func configurar(p_mundo: Node3D) -> void:
 	alturas_temporales.clear()
 	plataformas_tierra.clear()
 	bajas.clear()
+	pretiles.clear()
 	permanentes.clear()
 	y_puentes.clear()
 	realces_terreno.clear()

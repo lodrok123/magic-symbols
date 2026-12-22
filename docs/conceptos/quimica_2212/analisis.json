@@ -57,8 +57,8 @@
   "qe_jarron_orilla": {
    "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "Con el haz se pasa sin tocar los jarrones. Si se quiere que el jarrón sea obligado, hay que ponerlo antes de tener el haz.",
-   "mejora": "Mejora `lf_jarron_une_llamas`: el agua corta la flecha y el jarrón tiene sentido.",
+   "riesgo": "Que se entienda que por encima del pretil sí se puede lanzar: mide la mitad que un muro.",
+   "mejora": "Mejora `lf_jarron_une_llamas`: el pretil corta la flecha y el haz, y el jarrón tiene sentido.",
    "coste": "hecho",
    "recomendacion": "aceptar"
   },
@@ -81,7 +81,7 @@
   "qe_polvorin": {
    "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "Si explota el barril del cofre, el cofre no se abre y hay que reiniciar la sala. Falta que el cofre se vea roto.",
+   "riesgo": "Si explota el barril del cofre, el cofre revienta y se pierde el premio hasta volver a entrar en el nivel.",
    "mejora": "Nuevo.",
    "coste": "hecho",
    "recomendacion": "aceptar"
@@ -89,7 +89,7 @@
   "qe_mecha_tres": {
    "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "Lo mojado dura 12 s: si se tarda, la mecha se seca y hay que volver a mojar.",
+   "riesgo": "Lo mojado dura 12 s: si se tarda, la mecha se seca y hay que volver a mojar. Si explota el barril, el cofre revienta y se pierde el premio.",
    "mejora": "Mejora `lf_mecha_bifurcada`: ahora mojar el barril también vale, porque lo mojado no arde.",
    "coste": "hecho",
    "recomendacion": "aceptar"

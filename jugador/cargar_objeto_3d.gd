@@ -561,8 +561,10 @@ func _volar(v: Dictionary, delta: float) -> bool:
 	return false
 
 
-## ¿Tapa el paso la casilla `c`? Lo sólido (pared, árbol, bloque, otro jarrón) sí; el agua se sobrevuela.
-func _tapa_el_paso(c: Vector2i, _nivel: int, _y: float) -> bool:
+## ¿Tapa el paso la casilla `c`? Lo sólido (pared, árbol, bloque, otro jarrón) sí; el agua se sobrevuela, y un pretil (`Terreno3D.pretiles`) también si se pasa por encima de él.
+func _tapa_el_paso(c: Vector2i, _nivel: int, y: float) -> bool:
+	if Terreno3D.pretiles.has(c) and y > Terreno3D.y_pies(c) + float(Terreno3D.pretiles[c]):
+		return false
 	return not Terreno3D.es_agua(c) and Terreno3D.bloqueada(c)
 
 

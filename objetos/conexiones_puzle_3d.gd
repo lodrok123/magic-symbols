@@ -420,6 +420,8 @@ class Conexion extends Node3D:
 	var _arena_eje: Vector3 = Vector3.ZERO     ## el eje del vidrio (x, z)
 	var reloj_frac: float = 0.0                ## 0..1 lo que le queda al reloj (para las pruebas)
 
+	var _cuerda_directa: bool = false          ## 22/12: `puerta … cuerda=directa`: de la placa a la reja por el aire, sin postes de giro (el del claro de los tocones caía en el carril del barril)
+
 	func preparar(pz: Object, fuente: Object, p_cond: String, objetivo: Object, ocupadas: Dictionary, lado_usado: Dictionary, i: int, n: int) -> void:
 		puzle = pz
 		fuente_id = String(fuente.get("id"))
@@ -430,6 +432,7 @@ class Conexion extends Node3D:
 		if String(fuente.get("tipo")) == "pulsador" and contenido == "agua":
 			_pulsador = fuente.get("nodo")
 		_fuente_nodo = fuente.get("nodo") as Node3D
+		_cuerda_directa = String((objetivo.get("p") as Dictionary).get("cuerda", "")) == "directa"
 		var c_src: Vector2i = fuente.get("celda")
 		var c_obj: Vector2i = objetivo.get("celda")
 		var puerta: Node3D = objetivo.get("nodo") as Node3D
@@ -1352,6 +1355,8 @@ class Conexion extends Node3D:
 		var suelo: Array = pts.slice(0, pts.size() - 1)
 		while suelo.size() >= 2 and absf(((suelo[suelo.size() - 1] as Vector3) - (suelo[suelo.size() - 2] as Vector3)).normalized().y) > 0.9:
 			suelo.pop_back()                   # sin la subida vertical por el marco
+		if _cuerda_directa and suelo.size() > 2:
+			suelo = [suelo[0], suelo[suelo.size() - 1]]
 		_cuerda = ESTRUCTURA_CUERDA.new()
 		_cuerda.name = "EstructuraCuerda"
 		add_child(_cuerda)

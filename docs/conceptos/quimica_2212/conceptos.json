@@ -71,10 +71,10 @@
    "titulo": "7 · La resina a la otra orilla",
    "nivel": "Bosque 02",
    "sala": 0,
-   "receta": "Mejora `lf_jarron_une_llamas`: el agua corta la flecha y el jarrón tiene sentido.",
-   "objetivo": "El fuego se puede llevar dentro de algo.",
-   "antes": "La soga de la reja está al otro lado del agua, junto a unos setos. La flecha de fuego se apaga sobre el agua. Hay un jarrón de resina y otro vacío.",
-   "solucion": "Resina: Lanzar el jarrón de resina a los setos. Brasas: Tocar con fuego el jarrón vacío, que se llena de brasas, y lanzarlo. El haz: No se apaga en el agua y llega justo.",
+   "receta": "Mejora `lf_jarron_une_llamas`: el pretil corta la flecha y el haz, y el jarrón tiene sentido.",
+   "objetivo": "El fuego se puede llevar dentro de algo, y lo que se lanza pasa por encima de lo que para un hechizo.",
+   "antes": "La soga de la reja está al otro lado del agua, junto a unos setos. Un pretil de piedra cierra la orilla: la flecha y el haz chocan en él. Hay un jarrón de resina y otro vacío.",
+   "solucion": "Resina: Lanzar el jarrón de resina a los setos. Brasas: Tocar con fuego el jarrón vacío, que se llena de brasas, y lanzarlo.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_jarron_orilla` del catálogo."
   },
   {

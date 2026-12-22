@@ -1,0 +1,38 @@
+extends "res://escenas/atajos_playtest.gd"
+## 22/12/2026: para probar los tres puzles de física del Bosque 02 sin cruzar el nivel. Alt+1, Alt+2 y Alt+3 llevan a cada sala (escena PruebaPuzlesFisica,
+## tools\\probar_puzles_fisica.cmd). El nivel es el de la ruta (BosqueProto02): no hay copia del mapa. Sin panel de revisión: el veredicto va en el tablero.
+
+const SALAS: Array = [
+	[1, "La corredoira de la pólvora", Rect2i(58, 9, 5, 7)],
+	[2, "El claro de los tocones", Rect2i(32, 71, 9, 7)],
+	[3, "La poza", Rect2i(14, 74, 9, 5)]]
+
+
+func _leer() -> void:
+	for k in SALAS:
+		salas.append({"n": k[0], "titulo": k[1], "nombre": "fisica_%d" % int(k[0]), "rect": k[2]})
+	var capa := CanvasLayer.new()
+	capa.layer = 6
+	add_child(capa)
+	_panel = PanelContainer.new()
+	var fondo := StyleBoxFlat.new()
+	fondo.bg_color = Color(0.05, 0.04, 0.04, 0.72)
+	fondo.set_corner_radius_all(6)
+	fondo.set_content_margin_all(10)
+	_panel.add_theme_stylebox_override("panel", fondo)
+	capa.add_child(_panel)
+	_hud = Label.new()
+	_hud.add_theme_font_size_override("font_size", 15)
+	_hud.add_theme_color_override("font_color", Color(1.0, 0.93, 0.72))
+	_panel.add_child(_hud)
+	_pintar()
+
+
+func _pintar() -> void:
+	var aqui: Dictionary = sala_actual()
+	var t: String = "FÍSICA · F golpea el barril\n"
+	for s in salas:
+		t += "%s Alt+%d · %s\n" % ["▶" if not aqui.is_empty() and int(aqui["n"]) == int(s["n"]) else "  ", int(s["n"]), String(s["titulo"])]
+	_hud.text = t.strip_edges(false, true)
+	_panel.reset_size()
+	_panel.position = Vector2(get_viewport().get_visible_rect().size.x - _panel.size.x - 16.0, 48.0)

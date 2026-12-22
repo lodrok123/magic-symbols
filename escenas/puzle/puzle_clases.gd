@@ -721,6 +721,10 @@ class CofrePuzle extends Node3D:
 	var _nota: Dictionary = {}
 	signal aparecido
 	signal abierto
+	signal reventado
+	var fragil: bool = false                     ## fragil=si (22/12): una explosión que lo alcance lo revienta y se pierde lo que tenía
+	var es_roto: bool = false
+	var restos: Node3D = null                    ## lo que queda de él (objetos/cofre_roto_3d.gd)
 	var celda: Vector2i = Vector2i.ZERO
 	var sella_paso: bool = false                 ## 17/12: un cofre no cierra pasos; la jugadora choca solo con su modelo (FuenteSolidez._cierra_paso)
 	var expr: Array = []                         ## aparece_si= (vacío = siempre)
@@ -805,12 +809,48 @@ class CofrePuzle extends Node3D:
 			_poner_estado("cerrado")             # ya se cumplía al montar: sin efecto de aparición
 		Flags.i().flag_cambio.connect(_al_cambiar_flag)
 
+	## 22/12 (`fragil=si`): lo llama quien explota cerca (Barril3D, grupo «explosionable»). Cerrado y a la vista: revienta, no da nada y no vuelve a abrirse en esta visita (al recargar el
+	## nivel vuelve entero, con su barril). Abriéndose o ya abierto, el premio ya es de la jugadora: no le pasa nada.
+	func recibir_explosion(punto: Vector3) -> void:
+		if not fragil or not es_cerrado or _abriendo:
+			return
+		es_cerrado = false
+		es_roto = true
+		remove_from_group("e_cofre")
+		remove_from_group("explosionable")
+		_columna_actualizar()
+		if modelo != null and is_inside_tree():
+			restos = (load("res://objetos/cofre_roto_3d.gd") as GDScript).new() as Node3D
+			add_child(restos)
+			restos.call("montar", modelo, _hacia_libre(global_position - punto))
+			modelo.visible = false               # el cuerpo de choque sigue: queda el cofre roto en su casilla
+		Sfx.play(self, "derrumbe", 1.25)
+		var lz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
+		if lz != null and lz.has_method("avisar"):
+			lz.call("avisar", "El cofre ha reventado: se ha perdido lo que guardaba", Color(1.0, 0.72, 0.5))
+		reventado.emit()
+
+	## La tapa cae hacia la casilla libre que más se aleje de la explosión (nunca dentro de una pared).
+	func _hacia_libre(lejos: Vector3) -> Vector3:
+		var mejor := Vector3(0.0, 0.0, 1.0)
+		var nota: float = -INF
+		for d: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+			var c: Vector2i = celda + d
+			if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c):
+				continue
+			var v := Vector3(d.x, 0.0, d.y)
+			var n: float = v.dot(lejos.normalized())
+			if n > nota:
+				nota = n
+				mejor = v
+		return mejor
+
 	func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
 		var puesta: bool = valor != null and not (valor is bool and valor == false)
 		if cera != null and nombre == cera.bandera:
 			cera.actualizar(not es_oculto, es_abierto)
 			return
-		if nombre == flag_abierto and puesta and not es_abierto:
+		if nombre == flag_abierto and puesta and not es_abierto and not es_roto:
 			_poner_estado("abierto")             # la partida se cargó DESPUÉS de montar el nivel
 		else:
 			_revisar()

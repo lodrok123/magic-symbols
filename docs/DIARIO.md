@@ -18423,6 +18423,19 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - **Comprobado en la sala 7 del Bosque 01** (enemigos quitados por código): nota, melodía a +0,48 s y reja a +1,85 s; melodía a −15,5 LUFS, pico −4,7 dB. Falta que Pablo lo juegue.
 - **Pruebas:** prueba_resolucion_sala.gd nueva, a 0. prueba_logros cambia el orden esperado: la reja va después del cofre. De las otras pruebas de sonido, salas y logros, las que fallan ya fallaban; prueba_bosque_02_recorrido da los mismos 20 fallos con y sin el cambio. escenario_playtest_eow se cuelga en el paso 1.8 también sin él (tarjeta en «Por hacer»), así que ahí la sala cerrada queda sin comprobar.
 
+## 22/12/2026 — Tres puzles de física montados en el Bosque 02
+
+- **DECISIÓN de Pablo (22/12):** «Monta puzzles integrando la fisica, si tienes que modificar terreno para que sean naturales puedes hacerlo.» Vale como visto bueno a los conceptos de `docs/conceptos/fisica_ruta`; «La poza» es nueva y no había pasado antes por el laboratorio.
+- **Dónde:** `BosqueProto02`, el nivel de la ruta. Solo fuego, golpe F y empujar; ninguno necesita enemigos.
+  - **La corredoira de la pólvora** (cat10; sustituye al barril pegado al muro): senda recta, barril a cuatro casillas de un muro agrietado. Toque y F; F y flecha después; o flecha al vuelo.
+  - **El claro de los tocones** (cat13; el cofre estaba libre desde el 21/12): placa que mantiene subida la reja. Roca de tope y F; la roca a la placa; o carambola de tres golpes entre tocones.
+  - **La poza** (cat5; el cofre estaba libre desde el 21/12): el barril pasa junto al muro y acaba en el agua. Roca de tope y flecha; contar la mecha (0,8 a 1,1 s entre el toque y el F); o prender la zarza para que lo encienda al pasar.
+- **Terreno:** sendas de tierra, un claro ampliado, tocones y una poza. No hay cuestas: el bosque no tiene rampas.
+- **Piezas del mapa nuevas, optativas:** `; muros_ruina x0 y0 x1 y1 cierra` (el muro llega hasta el muro agrietado o la reja, sin media casilla de hueco) y `puerta … cuerda=directa` (cuerda por el aire sin poste de giro, que caía en el carril del barril). Ningún otro nivel las usa.
+- **Descartado al medir:** en la poza, la flecha al barril en marcha (lo alcanza pasado el muro), el muro de fuego (se apaga antes de rodear el barril) y una hoguera (los braseros no prenden barriles).
+- **Pruebas:** `prueba_puzles_fisica.gd` nueva, 62 comprobaciones a 0: cada solución, los atajos que no deben valer y que ningún cofre se abre sin resolver. `prueba_ruta_solo_fuego` puesta al día (describía las salas viejas). Ruta de la demo, camino a pie del Bosque 02, choques y conexiones combinadas, a 0. `prueba_conexiones_puzle` da 1 fallo (cats1_br): pide surco en un brasero y desde el 16/12 el fuego no lleva línea. `prueba_proto_bosques` da 18 fallos: es del 10/12 y compara con lo que sacaba el generador, no con los mapas de hoy, retocados a mano; los dos de «no se llega andando» se miraron aparte y sí se llega (la entrada del jefe tarda unos segundos).
+- **Falta:** que Pablo lo juegue (`tools/probar_puzles_fisica.cmd`, Alt+1 a Alt+3).
+
 ## 22/12/2026 — La ruta de la demo se juega hasta el tránsito al pantano (rama claude/ruta-pantano)
 
 - **Qué hay:** ocho niveles seguidos, de la cueva de Terra Fina al borde de la ciénaga, donde sale «Fin de la demo». Falta Ruinas 02 (identidad sin decidir), que irá entre Gondemunde y el tránsito. Pablo aún no lo ha jugado.
@@ -18433,3 +18446,32 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - **Pruebas nuevas:** `tools/pruebas_ruta.cmd` (una por nivel), prueba_ruinas01_recorrido (A, B, C, andando y sin recolocar), prueba_solidez_sumicio. prueba_recorrido_sumicio sigue ya la ruta de hoy.
 - **Resultado con la principal fusionada (b4dc18b8c):** los ocho niveles bien; ruta, recorridos de Gondemunde, Canouro y Sumicio, 0 fallos. Todo sin ventana, salvo las capturas.
 - **Build ligera:** medido qué usa la ruta (1,91 de 5,22 GB) y qué se puede excluir (2,61 GB seguros). `preparar_demo --ligera` está preparado, sin exportar ni probar.
+
+### 22/12/2026 · Sonidos estridentes o sintéticos: 8 cambiados y 10 en lámina
+Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; si tienes dudas apártalos para una pregunta con una lámina de revisión».
+- **Medido:** 268 claves (energía entre 2 y 6 kHz, tonalidad, nivel en partida y si el archivo sale de un generador). Criterio: se cambia lo que Pablo no había aprobado y tiene equivalente grabado claro; lo que él eligió o quedó pendiente va a la lámina.
+- **Hallazgo:** el «ping» de debilidad que Pablo retiró (R01) seguía sonando en cada reacción por `FeedbackReaccion3D.SONIDO`, subido hasta 4,5 kHz.
+- **Cambiados:** toque de reacción (clave nueva `reaccion_tono`), `aturdido`, `dano` (4 tomas), `empujado` (3 tomas), `pira`, gota de tinta (clave nueva `gota_tinta`), `golpe_sordo` (3 tomas) y `compuerta_madera`. La reja de hierro pasa a clave propia, `reja_hierro`, con el sonido de siempre.
+- **En la lámina:** trinos, voz al hablar (P10), tinta máxima (R09), brasero de la linde (N13), salida del arco (R06), chorro de la tinaja, aviso de ataque con el cuerpo, bisagra del cofre, secado (N02) y reja.
+- **Sin tocar por estar aprobados aunque midan agudos:** aviso de rayo, pinchos, página, comprar, impactos y flecha de rayo.
+- **Pruebas:** feedback_combate, catalogo_reacciones, sonidos_grabados, sfx_validados, sfx_volumen_cerca, sensacion, sensacion_3, ping_debil (cambiado el dB esperado de `golpe_sordo`), golpe_cuerpo, logros, resolucion_sala y sfx_revision_objetos: 0 fallos. Siguen en rojo, con los mismos fallos de antes, sonidos_grabados_2, sensacion_2, sensacion_4, ajustes_sfx y oclusion_sfx.
+- Nadie los ha oído: están elegidos por medidas y espectrograma. Lámina: `output/sfx_estridentes_2026-12-22/index.html`. Sin commit.
+
+## 22/12/2026 — Sonidos estridentes: Pablo contesta la lámina y queda aplicado
+
+- **DECISIÓN de Pablo (22/12, lámina de las 10 dudas):** trinos B «trino que cae»; voz al hablar A «frase corta de actriz»; tinta máxima B «kalimba que sube»; brasero de la linde A «kalimba»; salida del arco A «madera y aire»; aviso con el cuerpo B «tela que se tensa»; secado B «soplo suave»; reja A «hierro que cae». **Se dejan los actuales** en el chorro de la tinaja y la bisagra del cofre.
+- **Los ocho ya cambiados:** vale a todos. De la gota de tinta: «No hace falta en cada gota. Eliminalo un sonido de recoger muy sutil funcionaria».
+- **Tinta:** fuera `gota_tinta` y su archivo. Clave nueva `recoger_tinta`: la recogida ya aprobada (`kenney_recoger_0`), 6 dB por debajo de la gota de la lámina. Suena la primera de cada tanda; las que llegan con menos de 0,9 s entre una y otra callan (`Combate3D.Botin3D.TANDA_TINTA_MS`).
+- **Catálogo:** 15 claves marcadas `validado`, al nivel que tenían en la lámina. La voz se ha vuelto a sacar de la grabación original porque la muestra de la lámina tenía poca resolución; es el mismo fragmento.
+- **Arreglado de paso:** `ambiente_zona.gd` cogía los trinos de «f» sin mirar qué archivo toca, así que el trino nuevo no habría sonado.
+- **Pruebas:** `prueba_sfx_validados` comprueba ahora las elecciones y la tanda de tinta. Pasadas 16 pruebas de sonido, combate y recogibles: 15 a 0. `prueba_sonidos_grabados_2` sigue con su fallo de antes (pasos del gólem).
+- **Falta:** oír en partida la recogida de tinta, que no estaba en la lámina. Sin commit.
+
+## 22/12/2026 · Los tres puntos flojos de los puzles de química, arreglados
+
+- **Pablo (chat, 22/12):** «Arregla los puntos flojos que comentas».
+- **La resina a la otra orilla (`qe_jarron_orilla`):** el haz ya no la resuelve. Un pretil de piedra cierra la orilla: la flecha y el haz chocan en él y el jarrón lanzado le pasa por encima. Medido con flecha, haz y haz sostenido desde cinco sitios: ninguno la abre; los dos jarrones, sí.
+- **Pieza nueva para otros puzles:** `decorado … pretil=si` (`Terreno3D.pretiles`). Es lo contrario de `bajo=si`: para a pie y a los hechizos, y solo lo sobrevuela lo que se lanza.
+- **El polvorín y La mecha de dos puntas:** si explota el barril del cofre, el cofre revienta. Queda chamuscado, con la tapa volcada al lado, tablas y ceniza, y un aviso dice que se ha perdido el premio. Es la clave `fragil=si` de la pieza `cofre` (condición y señal `roto`); los demás cofres aguantan como siempre. Vuelve entero, con su barril, al entrar otra vez en el nivel.
+- **Los setos secos** son algo más pajizos y llevan hojas ocres en las ramas y a sus pies, que se tuestan y desaparecen con el seto. Vale para todos los niveles con setos secos, no solo para estos.
+- **Pruebas:** los once `qe_*` en el comprobador y `prueba_quimica_entorno` (casos 11 y 12 nuevos), 0 fallos. Niveles PtQuimicaBosque y PtQuimicaRuinas regenerados, fotos y láminas nuevas. Sin jugar por Pablo.

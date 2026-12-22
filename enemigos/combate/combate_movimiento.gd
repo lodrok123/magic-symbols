@@ -505,7 +505,6 @@ func _ajustar_al_suelo(delta: float) -> void:
 		return
 	position.y = move_toward(position.y, suelo, 6.0 * delta)
 
-
 ## Busca a la jugadora y su lanzador por grupo (antes copiada igual en anima_compana, chaman, golem, limo y mouro_espectro).
 func _buscar_jugador() -> void:
 	if not is_inside_tree():
