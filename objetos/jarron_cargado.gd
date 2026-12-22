@@ -163,6 +163,8 @@ static func romper_en(arbol: SceneTree, contenido: String, punto: Vector3, jugad
 			var ef: Dictionary = Objetos.efecto(String(fila["objeto"]))
 			nube_humo(arbol, punto, float(ef.get("radio", 2.0)) * Terreno3D.casilla, float(ef.get("dura", 4.0)))
 			res["nube"] = true
+	if contenido == BRASAS or contenido == "resina":
+		res["prendidos"] = preload("res://mundo/quimica_entorno_3d.gd").jarron(arbol, punto)
 	PlayLog.event("jarron_cargado", {"contenido": contenido, "causa": causa, "enemigos": res["enemigos"]})
 	return res
 

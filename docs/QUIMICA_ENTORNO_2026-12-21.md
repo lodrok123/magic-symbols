@@ -67,6 +67,26 @@ Fuentes: [GDC 2017 en Engadget](https://www.engadget.com/2017/03/12/breath-of-th
 - Plantillas jugadas con el comprobador automático: ver el resultado en `docs/DIARIO.md` (22/12).
 - **Atajos en la ruta** (`python herramientas/atajos_quimica.py`): carga los seis niveles, explota sus barriles, quema su hierba y sus arbustos con y sin la química, y compara qué casillas, flags y braseros cambian. Con los enemigos parados y sin el agua ni la tierra, el estado final es el mismo en los seis: **ningún atajo nuevo**. En el Bosque 01 la explosión del contrafuego quema además sus propias zarzas; la puerta la abre la explosión igual que antes.
 
+## Puzles que la usan (22/12)
+
+Once plantillas `qe_*`, con dos o tres soluciones medidas cada una. Se juegan con `tools/probar_quimica_puzles.cmd` y se validan con `tools/revisar_conceptos_quimica.cmd`.
+
+| Bioma | Puzle | Qué usa |
+|---|---|---|
+| Cueva | El aliento de la seta | la nube crece hasta la soga y la quema al arder |
+| Cueva | La galería cortada | la nube une los dos tramos de una mecha |
+| Cueva | Una sola chispa | el gas que arde prende el gas que toca |
+| Cueva | El barril empapado | lo mojado hay que secarlo antes |
+| Bosque | La mecha bajo la gotera | lo mojado es un cortafuegos |
+| Bosque | Pólvora tras la ventana | seto, barril, soga: la explosión quema |
+| Bosque | La resina a la otra orilla | el jarrón de resina o de brasas prende lo que toca |
+| Bosque | Las zarzas que se tapan | la resina arde más que las zarzas y las une |
+| Ruinas | El muro al rojo | choque térmico con tres aguas distintas |
+| Ruinas | El polvorín | mojar un barril corta la cadena |
+| Ruinas | La mecha de dos puntas | mojar la rama o el barril |
+
+**El jarrón de fuego** (regla `jarron_prende`): el de resina y el de brasas prenden lo que tocan al romperse, a menos de una casilla, aunque revienten en lo alto de un seto. El agua no los apaga por el camino: es la forma de cruzarla con fuego.
+
 ## Añadir una interacción
 
 1. **Una pieza nueva:** `add_to_group(QUIMICA.GRUPO)` y un método `recibir_fuego(desde: Vector3, causa: String) -> bool`. Ya la alcanzan la explosión, el gas, la hierba y los arbustos. El agua derramada le llega por `on_spell_hit`.

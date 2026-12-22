@@ -1,0 +1,36 @@
+; catalogo qe_aliento_seta
+; titulo El aliento de la seta
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto rj.abierta
+; espejo no
+; solo_mano si
+; bioma cueva
+; dificultad 2
+; diseno El contrapeso de la reja cuelga tras una esquina: no se le puede apuntar. La seta venenosa del pasillo echa su nube cada 10 s y, al crecer, la nube llega a la soga. Encenderla con la nube grande prende la soga. (química del entorno, 22/12/2026)
+; alternativa A: Esperar a que la nube crezca y prenderla con una flecha.
+; alternativa B: Colarse entre dos bocanadas y tocar la soga.
+; alternativa C: Cruzar la esquina con el haz.
+; prueba mapa ancho=64 alto=54 sala_min=5 sala_max=9 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: reposo 6 | golpe fuego sv con flecha desde 8:5 | espera rj abierta | max 6 | abre cofre
+; prueba solucion B: golpe fuego cp con ninguno desde 7:1 | espera rj abierta | max 6 | abre cofre
+; prueba solucion C: reposo 7 | golpe fuego sv con linea_x desde 8:5 | espera rj abierta | max 6
+; prueba nada_sin_nube: reposo 4.5 | golpe fuego sv con flecha desde 8:5 | nunca rj abierta | durante 3
+; prueba nada_raido: golpe fuego 6:3 con raido desde 6:4 | nunca rj abierta | durante 5
+; prueba nada_muro: golpe fuego 6:3 con linea_z desde 6:4 | nunca rj abierta | durante 5
+; prueba nada: nunca rj abierta | durante 15
+###########
+##.###...##
+##.#####.##
+#.........#
+#.........#
+#.........#
+#.........#
+...........
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza rj puerta 2 2 modelo=reja
+; pieza cp colgante 6 1 tipo=contrapeso lado=n
+; pieza sv respiradero 8 1 cada=10 vida=7 radio=2.3 crece=2.5 desfase=9 quema=0.6 arde=4
+; puzle abre cuando=cp.tira hace=rj.abrir

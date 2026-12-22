@@ -11,7 +11,9 @@ extends TrampaPared3D
 ##
 ## Ciclo: `ciclo=<encendida>,<apagada>` en s (2,0 y 1,5 por defecto) y `desfase=<s>` (en qué punto del ciclo empieza; 0 = empieza en reposo). El ciclo se cuenta desde el INICIO del descanso: reposo → aviso (los
 ## últimos AVISO_S s del descanso) → fuego → reposo… Sin descanso (`apagada` = 0) escupe siempre; sin fuego (`encendida` = 0) no escupe nunca.
-## 20/11 (F16): con `elemento=agua` el chorro es una GOTERA: moja y apaga lo que arde (un brasero) pero NO hiere a la jugadora (`_tick`). La cabeza sigue dibujándose igual (brasas y humo en el aviso: no se ha tocado el dibujo).
+## 20/11 (F16): con `elemento=agua` el chorro es una GOTERA: moja y apaga lo que arde (un brasero) pero NO hiere a la jugadora (`_tick`). La cabeza se dibujaba igual que la de fuego.
+## 22/12: la gotera se ve de AGUA (`_vestir_de_agua`): la misma cabeza en piedra gris verdosa, con la boca y la luz azules, gotas en vez de brasas y sin humo. Antes un dragón rojo con
+## brasas echaba agua, y la jugadora no podía saber a simple vista cuál moja y cuál quema.
 ## Dibujo: primitivas (losa, boca de cueva, cuello de 5 bolas, cabeza con mandíbula articulada). Pieza `trampa_dragon` en el mapa; dueño: Juego.
 
 signal escupe                      ## empieza a echar fuego
@@ -199,7 +201,55 @@ func _construir_modelo() -> bool:
 	boca.add_child(_brasas)
 	_humo = _particulas(Color(0.34, 0.31, 0.30, 0.5), Color(0.2, 0.19, 0.19, 0.0), 8, 1.1, 0.2, Vector3(0.0, 1.0, 0.4), 30.0, 0.3, 0.7, Vector3(0.0, 0.45, 0.0))
 	boca.add_child(_humo)
+	if elemento == "agua":
+		_vestir_de_agua()
 	return true
+
+
+const COLOR_AGUA: Color = Color(0.35, 0.72, 0.95)
+const TINTE_FUENTE: Color = Color(0.74, 0.84, 0.82)       ## sobre la textura en gris: piedra de fuente con verdín
+const FUENTE_PX: int = 512                                ## lado de la textura en gris (la cabeza ocupa poco en pantalla)
+static var _gris: Dictionary = {}                         ## textura original -> la misma en gris; se hace una vez por partida
+
+## La cabeza que echa agua: piedra de fuente, no dragón de fuego. Solo el dibujo.
+func _vestir_de_agua() -> void:
+	_brillo.albedo_color = COLOR_AGUA
+	_brillo.emission = COLOR_AGUA
+	if _luz != null:
+		_luz.light_color = COLOR_AGUA
+	_humo.visible = false
+	var padre: Node = _brasas.get_parent()
+	_brasas.queue_free()
+	_brasas = _particulas(Color(0.62, 0.86, 1.0, 0.9), Color(0.35, 0.65, 0.95, 0.0), 10, 0.5, 0.05, Vector3(0.0, 0.1, 1.0), 12.0, 0.3, 0.9, Vector3(0.0, -6.0, 0.0))
+	padre.add_child(_brasas)
+	for n in _modelo.find_children("*", "MeshInstance3D", true, false):
+		var malla: MeshInstance3D = n as MeshInstance3D
+		for i in range(malla.mesh.get_surface_count() if malla.mesh != null else 0):
+			var m: BaseMaterial3D = malla.get_active_material(i) as BaseMaterial3D
+			if m == null:
+				continue
+			m = m.duplicate() as BaseMaterial3D
+			m.albedo_texture = _en_gris(m.albedo_texture)
+			m.albedo_color = TINTE_FUENTE
+			m.emission_enabled = false
+			malla.set_surface_override_material(i, m)
+
+
+static func _en_gris(t: Texture2D) -> Texture2D:
+	if t == null:
+		return null
+	if not _gris.has(t):
+		var im: Image = t.get_image()
+		if im == null:
+			return t                               # sin pantalla (pruebas) no hay imagen que leer
+		if im.is_compressed():
+			im.decompress()
+		im.resize(FUENTE_PX, FUENTE_PX)
+		im.convert(Image.FORMAT_RGB8)
+		im.adjust_bcs(1.45, 0.9, 0.0)
+		im.generate_mipmaps()
+		_gris[t] = ImageTexture.create_from_image(im)
+	return _gris[t]
 
 
 ## a: todo lo que sale por delante de la losa (dentro del arco); b: la cabeza (por delante y por arriba del codo del cuello); c: la quijada (por debajo de la boca, en la parte de delante de la cabeza).

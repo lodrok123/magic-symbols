@@ -1,0 +1,40 @@
+; catalogo qe_jarron_orilla
+; titulo La resina a la otra orilla
+; tipo paso
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto rj.abierta
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 2
+; fuente lf_jarron_une_llamas
+; diseno La flecha de fuego se apaga al cruzar el agua, y la soga está en la otra orilla junto a unos setos. Hay que mandar el fuego dentro de un jarrón, o usar el haz, que no se apaga en el agua. (química del entorno, 22/12/2026)
+; alternativa A: Lanzar el jarrón de resina a los setos.
+; alternativa B: Llenar de brasas el jarrón vacío con el toque de fuego y lanzarlo.
+; alternativa C: El haz de fuego sí pasa por encima del agua y llega a los setos.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: lanza ja 7:1 desde 7:5 | espera rj abierta | max 8 | abre cofre
+; prueba solucion B: golpe fuego jb con ninguno desde 2:7 | lanza jb 7:1 desde 7:5 | espera rj abierta | max 8
+; prueba solucion C: golpe fuego 7:4 con linea_x desde 7:5 | espera rj abierta | max 8
+; prueba nada_haz_esquina: golpe fuego 5:3 con linea_x desde 4:3 | nunca rj abierta | durante 8
+; prueba nada_vacio: lanza jb 7:1 desde 7:5 | nunca rj abierta | durante 8
+; prueba nada_muro: golpe fuego 7:4 con linea_z desde 7:5 | nunca rj abierta | durante 8
+; prueba nada_nado: no_cruza 9:4 a 5:1
+; prueba nada: nunca rj abierta | durante 6
+###########
+##.##.zzz##
+##.##~~~~##
+#....~~~~##
+#....~~~~.#
+#.........#
+#.........#
+...........
+; muros_ruina 0 0 4 2
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza rj puerta 2 2 modelo=reja
+; pieza cp colgante 5 1 tipo=contrapeso lado=n
+; pieza ja jarron 1 6 contenido=resina
+; pieza jb jarron 2 6 botin=nada
+; puzle abre cuando=cp.tira hace=rj.abrir

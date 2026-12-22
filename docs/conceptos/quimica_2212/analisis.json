@@ -1,0 +1,98 @@
+{
+ "fecha": "2026-12-22",
+ "autor": "Claude",
+ "titulo": "Puzles con la química del entorno",
+ "juego": true,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Los once están montados y medidos. Con la tecla J se ven las fotos del juego; para jugarlos, tools\\probar_quimica_puzles.cmd. Plano de arriba en casillas, el norte arriba.",
+ "puzles": {
+  "qe_aliento_seta": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Que no se vea que la nube alcanza la soga: hay que mirar si el borde de la nube se lee con la cámara del juego.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_galeria_cortada": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Si se quema solo el primer tramo sigue habiendo salida (entrar a encender el segundo), así que no se puede quedar sin solución.",
+   "mejora": "Mejora `tf_galeria_minera`: ahora la mecha tiene un corte y hay que mirar el ritmo de la seta.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_pasillo_setas": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es fácil a propósito: va bien como primera lección, antes de los otros dos.",
+   "mejora": "Mejora `setas_veneno`: premia mirar antes de disparar.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_barril_goteras": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "El ritmo de la gotera deja unos 5 s: si se hace corto jugando, se alarga con un número.",
+   "mejora": "Mejora `barril_muro`, que se pasaba con una flecha sin pensar.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_mecha_gotera": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Hay que encender cuando el chorro no cae: si coincide, se apaga y se vuelve a intentar.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_polvora_ventana": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es de los sencillos: sirve para presentar la reacción en cadena en el primer bosque.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_jarron_orilla": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Con el haz se pasa sin tocar los jarrones. Si se quiere que el jarrón sea obligado, hay que ponerlo antes de tener el haz.",
+   "mejora": "Mejora `lf_jarron_une_llamas`: el agua corta la flecha y el jarrón tiene sentido.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_zarzas_resina": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "La zarza que rebrota tiene que verse volver, para que se entienda que faltaba la otra.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_muro_rojo": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Son tres aguas para una idea; si parece demasiado regalado, se quita la tinaja.",
+   "mejora": "Mejora `choque_termico`: el agua puede ser tuya, de la tinaja o de la fuente.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_polvorin": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Si explota el barril del cofre, el cofre no se abre y hay que reiniciar la sala. Falta que el cofre se vea roto.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "qe_mecha_tres": {
+   "existe": "Todo. Está montado con piezas del juego y cada solución está medida en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Lo mojado dura 12 s: si se tarda, la mecha se seca y hay que volver a mojar.",
+   "mejora": "Mejora `lf_mecha_bifurcada`: ahora mojar el barril también vale, porque lo mojado no arde.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  }
+ }
+}

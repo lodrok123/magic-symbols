@@ -18401,3 +18401,15 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - El que la jugadora deja a mano en otra casilla se queda allí, aunque se aleje: puede estar pisando una placa.
 - Pruebas: 12 casos nuevos (16) en `prueba_barril_explosion`, 0 fallos; `prueba_choques`, `prueba_golpe_cuerpo`, `prueba_quimica_entorno` y `prueba_formas_interaccion`, 0 fallos. En «El barril que hay que llevar», gastarlo mal, esperar y resolverlo funciona.
 - `prueba_jarron_cargado` da 2 fallos (E6 y E7, el arquero no tensa el arco). Con el código anterior de `cargar_objeto_3d.gd` falla igual: no viene de este cambio.
+
+## 22/12/2026 · La química se queda, y once puzles que la usan
+
+- **DECISIÓN de Pablo (chat, 22/12):** «Se queda. Diseña integraciones acordes y mejora puzzles existentes con este enfoque. Cuando diseñes al menos unos 10 nuevos o mejores existentes has commit y prepara salas para probar». La química del entorno queda aceptada en el juego.
+- **Once puzles (plantillas `qe_*`), seis mejoran uno que ya existía.** Cueva: El aliento de la seta, La galería cortada (`tf_galeria_minera`), Una sola chispa (`setas_veneno`), El barril empapado (`barril_muro`). Bosque: La mecha bajo la gotera, Pólvora tras la ventana, La resina a la otra orilla (`lf_jarron_une_llamas`), Las zarzas que se tapan. Gondemunde: El muro al rojo (`choque_termico`), El polvorín, La mecha de dos puntas (`lf_mecha_bifurcada`). Las plantillas originales no se han tocado.
+- **Cada uno tiene dos o tres soluciones medidas en el motor** y pruebas de lo que no debe resolverlo (`comprobar_puzles_agua.gd`): 0 fallos en los once. No están en ningún nivel oficial: esperan el veredicto de Pablo.
+- **Para jugarlos:** `tools/probar_quimica_puzles.cmd` (niveles PtQuimicaCueva, PtQuimicaBosque y PtQuimicaRuinas, lote `revision_quimica`). En el laboratorio de conceptos: `tools/revisar_conceptos_quimica.cmd`, tanda `docs/conceptos/quimica_2212`.
+- **Fallo encontrado al diseñarlos:** un jarrón de resina o de brasas lanzado contra un seto no lo prendía, porque se rompe en la casilla de delante. Regla nueva `jarron_prende`: prende lo que toca; lo mojado y lo de más allá, no.
+- **La gotera se ve de agua:** la cabeza que echa agua es de piedra gris, con la boca azul y gotas. Antes era el mismo dragón rojo con brasas que el de fuego. Vale también para `gotera_brasero`.
+- **El comprobador sabe cargar objetos:** pasos `lleva` y `lanza`.
+- **Descartado:** un prado que queme dos sogas a la vez. El fuego de la hierba pasa a una sola casilla vecina cada vez y se acaba en el primer objeto que prende.
+- **Pruebas:** prueba_quimica_entorno (con el caso del jarrón), prueba_gotera y prueba_recoger_lanzar, 0 fallos. prueba_jarron_cargado, los dos del arquero que ya fallaban. El cuelgue de escenario_playtest_eow pasa igual con `MS_QUIMICA=0`: no viene de la química.

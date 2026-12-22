@@ -1,0 +1,125 @@
+{
+ "puzzles": [
+  {
+   "id": "qe_aliento_seta",
+   "titulo": "1 · El aliento de la seta",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "El gas lleva el fuego a donde no se puede apuntar.",
+   "antes": "La soga de la reja cuelga tras una esquina, sin tiro. En el pasillo, una seta echa su nube cada 10 s; crece y llega a la soga.",
+   "solucion": "Una chispa a tiempo: Esperar a que la nube crezca y prenderla con una flecha: el gas quema la soga. Colarse: Pasar entre dos bocanadas y tocar la soga. El haz: Como la flecha, con el haz.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_aliento_seta` del catálogo."
+  },
+  {
+   "id": "qe_galeria_cortada",
+   "titulo": "2 · La galería cortada",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Mejora `tf_galeria_minera`: ahora la mecha tiene un corte y hay que mirar el ritmo de la seta.",
+   "objetivo": "Una mecha rota se arregla con gas.",
+   "antes": "Una mecha de raíces va hacia el barril, pero le falta un tramo. En el hueco hay una seta venenosa.",
+   "solucion": "Un solo fuego: Encender la mecha para que llegue cuando la nube tapa el hueco: el gas pasa el fuego al otro lado. Dos fuegos: Quemar el primer tramo, entrar y encender el segundo. El haz: Para cualquiera de los dos tramos.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_galeria_cortada` del catálogo."
+  },
+  {
+   "id": "qe_pasillo_setas",
+   "titulo": "3 · Una sola chispa",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Mejora `setas_veneno`: premia mirar antes de disparar.",
+   "objetivo": "El gas que arde prende el gas que toca.",
+   "antes": "Un pasillo con dos setas venenosas y el cofre al fondo. Cruzar con las nubes hace daño.",
+   "solucion": "Una a una: Quemar cada nube con su flecha y pasar. De una vez: Esperar a que las dos nubes se toquen: una chispa quema las dos.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_pasillo_setas` del catálogo."
+  },
+  {
+   "id": "qe_barril_goteras",
+   "titulo": "4 · El barril empapado",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Mejora `barril_muro`, que se pasaba con una flecha sin pensar.",
+   "objetivo": "Lo mojado hay que secarlo antes de que arda.",
+   "antes": "El barril y el muro agrietado de siempre, pero una gotera lo moja cada 5 s.",
+   "solucion": "Dos fuegos: El primero lo seca y el segundo lo enciende, entre gota y gota. Cortar el agua: Quemar la cuerda de la gotera y esperar a que se seque. Tapar el chorro: Empujar la roca hasta ponerla delante.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_barril_goteras` del catálogo."
+  },
+  {
+   "id": "qe_mecha_gotera",
+   "titulo": "5 · La mecha bajo la gotera",
+   "nivel": "Bosque 02",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Lo mojado es un cortafuegos; tres formas de vencerlo.",
+   "antes": "Una mecha de setos llega hasta el barril. Una fuente la moja por el medio y el fuego se para ahí.",
+   "solucion": "Cortar el agua: Quemar la cuerda de la fuente, esperar a que seque y encender la mecha. Saltarse lo mojado: El haz prende lo que hay al otro lado del tramo mojado. Secarlo: Quemar el primer tramo, acercarse y dar dos fuegos seguidos al seto mojado.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_mecha_gotera` del catálogo."
+  },
+  {
+   "id": "qe_polvora_ventana",
+   "titulo": "6 · Pólvora tras la ventana",
+   "nivel": "Bosque 01",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "La explosión también quema: seto, barril, soga.",
+   "antes": "Una ruina sin puerta. Por la ventana se ven un seto, un barril y la soga que sujeta la reja del cofre.",
+   "solucion": "La cadena: Flecha al seto: prende el barril y la explosión quema la soga. Directo al barril: En diagonal por la ventana. El haz: Por la ventana, al seto.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_polvora_ventana` del catálogo."
+  },
+  {
+   "id": "qe_jarron_orilla",
+   "titulo": "7 · La resina a la otra orilla",
+   "nivel": "Bosque 02",
+   "sala": 0,
+   "receta": "Mejora `lf_jarron_une_llamas`: el agua corta la flecha y el jarrón tiene sentido.",
+   "objetivo": "El fuego se puede llevar dentro de algo.",
+   "antes": "La soga de la reja está al otro lado del agua, junto a unos setos. La flecha de fuego se apaga sobre el agua. Hay un jarrón de resina y otro vacío.",
+   "solucion": "Resina: Lanzar el jarrón de resina a los setos. Brasas: Tocar con fuego el jarrón vacío, que se llena de brasas, y lanzarlo. El haz: No se apaga en el agua y llega justo.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_jarron_orilla` del catálogo."
+  },
+  {
+   "id": "qe_zarzas_resina",
+   "titulo": "8 · Las zarzas que se tapan",
+   "nivel": "Bosque 03",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "La resina arde mucho más que una zarza: es la que guarda el fuego.",
+   "antes": "Dos zarzas a los lados de una esquina. Quemar una no vale: vuelve a crecer. Entre las dos, un tronco con resina.",
+   "solucion": "La resina: El haz a través de la primera zarza hasta el tronco, que arde de sobra y prende la segunda. Las dos a la vez: Haz a la segunda por encima del murete y toque a la primera enseguida. Un solo hechizo: Haz con pulso a la primera, tras el haz a la segunda.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_zarzas_resina` del catálogo."
+  },
+  {
+   "id": "qe_muro_rojo",
+   "titulo": "9 · El muro al rojo",
+   "nivel": "Gondemunde",
+   "sala": 0,
+   "receta": "Mejora `choque_termico`: el agua puede ser tuya, de la tinaja o de la fuente.",
+   "objetivo": "Caliente y luego agua: el muro se parte.",
+   "antes": "Un muro agrietado, una tinaja de agua a su lado y una gotera que apunta al muro, tapada por una roca.",
+   "solucion": "La gotera: Apartar la roca, calentar el muro y dejar que el agua lo parta. La tinaja: Calentar el muro y romper la tinaja. Agua propia: Fuego y enseguida agua.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_muro_rojo` del catálogo."
+  },
+  {
+   "id": "qe_polvorin",
+   "titulo": "10 · El polvorín",
+   "nivel": "Gondemunde",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Antes de encender, mirar a dónde llega el fuego.",
+   "antes": "Un barril junto al muro del cofre. Pero de él sale una fila de barriles y zarzas que acaba en otro barril, pegado al cofre.",
+   "solucion": "Cortar la cadena: Mojar el barril del medio y encender el del muro. Sin pólvora: Calentar el muro y echarle agua.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_polvorin` del catálogo."
+  },
+  {
+   "id": "qe_mecha_tres",
+   "titulo": "11 · La mecha de dos puntas",
+   "nivel": "Gondemunde",
+   "sala": 0,
+   "receta": "Mejora `lf_mecha_bifurcada`: ahora mojar el barril también vale, porque lo mojado no arde.",
+   "objetivo": "Decidir por dónde no debe pasar el fuego.",
+   "antes": "Una mecha de zarzas con dos ramas: una quema la soga que abre la reja, la otra llega al barril pegado al cofre.",
+   "solucion": "Mojar la rama: Agua en la mecha, en el lado del barril, y encender el otro. Mojar el barril: Con la madera empapada, la llama no lo enciende.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y medido. Plantilla `qe_mecha_tres` del catálogo."
+  }
+ ]
+}
