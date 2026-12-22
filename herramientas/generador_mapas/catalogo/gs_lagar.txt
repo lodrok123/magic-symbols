@@ -28,8 +28,8 @@
 ; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
 ; pieza rj puerta 6 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza lagar cuenca 3 4 celdas=3,4..4,5 estable=si
-; pieza ma nivel 4 5 objetivo=0.32
-; pieza t1 tinaja_fragil 3 3 vierte=s volumen=2.5
-; pieza t2 tinaja_fragil 4 3 vierte=s volumen=2.5
-; pieza t3 tinaja_fragil 2 4 vierte=e volumen=2.5
+; pieza ma nivel 4 5 objetivo=0.38
+; pieza t1 tinaja_fragil 3 3 vierte=s volumen=3.2
+; pieza t2 tinaja_fragil 4 3 vierte=s volumen=3.2
+; pieza t3 tinaja_fragil 2 4 vierte=e volumen=3.2
 ; puzle abre cuando=ma.alcanzado hace=rj.abrir

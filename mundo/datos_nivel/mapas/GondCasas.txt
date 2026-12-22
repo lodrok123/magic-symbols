@@ -106,10 +106,10 @@
 ; pieza cat4_cofre cofre 23 18 abierto=gondcasas.gs_lagar.cofre da=oro:45+pocion:1
 ; pieza cat4_rj puerta 23 19 modelo=reja abierto=gondcasas.gs_lagar.puerta
 ; pieza cat4_lagar cuenca 20 21 celdas=20,21..21,22 estable=si
-; pieza cat4_ma nivel 21 22 objetivo=0.32
-; pieza cat4_t1 tinaja_fragil 20 20 vierte=s volumen=2.5
-; pieza cat4_t2 tinaja_fragil 21 20 vierte=s volumen=2.5
-; pieza cat4_t3 tinaja_fragil 19 21 vierte=e volumen=2.5
+; pieza cat4_ma nivel 21 22 objetivo=0.38
+; pieza cat4_t1 tinaja_fragil 20 20 vierte=s volumen=3.2
+; pieza cat4_t2 tinaja_fragil 21 20 vierte=s volumen=3.2
+; pieza cat4_t3 tinaja_fragil 19 21 vierte=e volumen=3.2
 ; puzle cat4_abre cuando=cat4_ma.alcanzado hace=cat4_rj.abrir
 ; atrezo tinaja_ruina 25 20 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo tinaja_ruina 25 21 dx=-0.80 dz=-1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64

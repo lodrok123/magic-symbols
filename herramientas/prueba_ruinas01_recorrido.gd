@@ -535,7 +535,7 @@ func _casas() -> void:
 			await _golpe("fuego", ["flecha"], _en("gs_lagar", 3, 3), _en("gs_lagar", 5, 3))
 			await avanzar_s(4.0)
 			_ok("7.lagar con dos tinajas rotas todavía falta", not bool(_pza("gs_lagar", "rj").get("abierta")), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
-			await _golpe("fuego", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 3))
+			await _golpe("fuego", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 6))
 			_ok("7.lagar la tercera llega a la marca y abre la reja", await _esperar(func(): return bool(_pza("gs_lagar", "rj").get("abierta")), 8.0), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
 		elif id == "lavadoiro":
 			_ok("7.lavadoiro antes no se llega al arcón", _a_mano(_pza("gs_lavadoiro", "cofre")) > 2.7, "%.1f u" % _a_mano(_pza("gs_lavadoiro", "cofre")))

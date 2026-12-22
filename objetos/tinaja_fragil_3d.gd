@@ -145,7 +145,8 @@ func romper() -> void:
 	preload("res://enemigos/audicion_sala.gd").emitir(self, "tinaja", global_position, 4.0)
 	if _visual != null:
 		_visual.hide()
-	alcanzadas = celdas_del_derrame(celda)
+	# La grande lo vuelca todo en la pila: si mojara también sus pies, romperla con fuego dejaría una nube de vapor que para el siguiente hechizo.
+	alcanzadas = [celda + vierte] if vierte != Vector2i.ZERO else celdas_del_derrame(celda)
 	for c in alcanzadas:
 		var punto: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 		Mundo3D.aplicar_accion(AccionElemental.nueva("agua", punto, 0.0, VOLUMEN / maxf(1, alcanzadas.size())))
