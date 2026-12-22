@@ -87,6 +87,12 @@ Once plantillas `qe_*`, con dos o tres soluciones medidas cada una. Se juegan co
 
 **El jarrón de fuego** (regla `jarron_prende`): el de resina y el de brasas prenden lo que tocan al romperse, a menos de una casilla, aunque revienten en lo alto de un seto. El agua no los apaga por el camino: es la forma de cruzarla con fuego.
 
+**El pretil** (`decorado … modelo=ss_wall_half_04 pretil=si`): para a pie y a los hechizos, y deja pasar por encima lo que se lanza. Sirve para que un jarrón sea la única forma de llevar algo al otro lado. Es lo contrario del murete `bajo=si`.
+
+**El cofre frágil** (`cofre … fragil=si`): una explosión que lo alcance cerrado lo revienta y se pierde el premio. Condición y señal `roto`. Se dibuja en `objetos/cofre_roto_3d.gd`. Sustituye a `abre_si=!barril.explotado`, que dejaba el cofre entero y cerrado sin explicación.
+
+**El seto seco** lleva hojas ocres (`objetos/hojarasca_seto_3d.gd`) para que se distinga de lo verde, que no arde igual. `ACTIVA = false` las quita.
+
 ## Añadir una interacción
 
 1. **Una pieza nueva:** `add_to_group(QUIMICA.GRUPO)` y un método `recibir_fuego(desde: Vector3, causa: String) -> bool`. Ya la alcanzan la explosión, el gas, la hierba y los arbustos. El agua derramada le llega por `on_spell_hit`.

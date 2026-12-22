@@ -576,6 +576,8 @@ func _ready() -> void:
 	add_child(forma)
 	_forma_cuerpo = forma                       # A2: `toca_punto` mide contra esta caja
 	_recoger_materiales()
+	if tipo == "seto":
+		_montar_hojarasca()
 	if tiene_papel(P_INFLAMABLE):
 		_montar_combustion()
 		add_to_group(GRUPO_ARDE)
@@ -2800,6 +2802,23 @@ func _physics_process(delta: float) -> void:
 	_ceder_placa(_jugadora_encima())
 
 
+## 22/12/2026 (se distinguía poco entre los helechos): el seto seco, más pajizo y con hojas ocres en las ramas y a sus pies (`objetos/hojarasca_seto_3d.gd`).
+const PAJIZO: Color = Color(1.12, 1.02, 0.8)      ## multiplica el color del modelo
+const HOJARASCA = preload("res://objetos/hojarasca_seto_3d.gd")
+var _hojarasca: MeshInstance3D = null
+
+
+func _montar_hojarasca() -> void:
+	if visual == null or not HOJARASCA.ACTIVA or not is_inside_tree():
+		return
+	for m in _mats:
+		m[1] = (m[1] as Color) * PAJIZO
+	_pintar_tinte(0.0)
+	_hojarasca = HOJARASCA.new()
+	add_child(_hojarasca)
+	_hojarasca.call("preparar", visual, celda.x * 7 + celda.y * 13)
+
+
 ## --- Materiales: cada objeto trae sus copias, para tintar uno sin tocar a los demás ---
 
 func _recoger_materiales() -> void:
@@ -2878,6 +2897,8 @@ func _hay_comun() -> bool:
 ## `quemado` 0..1 en los materiales comunes; lo que no lo es (sprites, materiales transparentes) conserva el tinte uniforme de antes.
 func _poner_quemado(v: float) -> void:
 	_quemado_v = v
+	if _hojarasca != null:
+		_hojarasca.call("tostar", v)
 	for m in _mats:
 		if Ocluso3D.es_comun(m[0] as Material):
 			Ocluso3D.poner_quemado(m[0] as Material, v)
@@ -2889,6 +2910,8 @@ func _poner_quemado(v: float) -> void:
 
 func _poner_disolver(v: float) -> void:
 	_disolver_v = v
+	if _hojarasca != null:
+		_hojarasca.visible = v < 0.35
 	for m in _mats:
 		Ocluso3D.poner_disolver(m[0] as Material, v)
 

@@ -27,6 +27,7 @@ base.CASILLAS.update({
     "y": ((178, 120, 66), "tocon", "tronco con resina: arde mucho rato"),
     "Y": (SUELO, "jarron", "jarrón"),
     "T": (SUELO, "tinaja", "tinaja de agua"),
+    "L": (SUELO, "pretil", "pretil: para los hechizos; lo lanzado pasa"),
 })
 _simbolo_antes = base.simbolo
 
@@ -45,6 +46,8 @@ def simbolo(d, cx, cy, s, t):
     elif s in ("jarron", "tinaja"):
         d.ellipse([cx - r * 0.8, cy - r * 0.7, cx + r * 0.8, cy + r], fill=(196, 110, 60) if s == "jarron" else (70, 120, 190), outline=tinta, width=2)
         d.rectangle([cx - r * 0.45, cy - r * 1.1, cx + r * 0.45, cy - r * 0.6], fill=(150, 80, 44) if s == "jarron" else (120, 170, 220), outline=tinta)
+    elif s == "pretil":
+        d.rectangle([cx - t * 0.5, cy + t * 0.12, cx + t * 0.5, cy + t * 0.34], fill=(150, 144, 134), outline=tinta, width=2)
     else:
         _simbolo_antes(d, cx, cy, s, t)
 
@@ -53,7 +56,7 @@ base.simbolo = simbolo
 
 ## tipo de pieza de la plantilla -> letra de la lámina
 PIEZA = {"cofre": "C", "muro": "M", "barril": "q", "trampa_dragon": "d", "roca_empujable": "o", "cuerda": "c", "puerta": "P", "colgante": "Q",
-         "respiradero": "t", "seto": "r", "tronco_resina": "y", "jarron": "Y", "tinaja_fragil": "T", "decorado": "n"}
+         "respiradero": "t", "seto": "r", "tronco_resina": "y", "jarron": "Y", "tinaja_fragil": "T", "decorado": "n", "pretil": "L"}
 
 
 def plano_de(pid):
@@ -63,7 +66,7 @@ def plano_de(pid):
         for l in f.read().split("\n"):
             m = re.match(r"; pieza \S+ (\S+) (\d+) (\d+)", l)
             if m:
-                piezas.append((m.group(1), int(m.group(2)), int(m.group(3))))
+                piezas.append(("pretil" if "pretil=si" in l else m.group(1), int(m.group(2)), int(m.group(3))))
             elif l and not l.startswith(";"):
                 filas.append([{"z": "r"}.get(c, c) for c in l])
     for tipo, x, y in piezas:
@@ -119,12 +122,11 @@ PUZLES = [
       ("Directo al barril", "En diagonal por la ventana.", ((9, 5.6), (7.3, 1.5))), ("El haz", "Por la ventana, al seto.", None)],
      "Nuevo.", "La explosión también quema: seto, barril, soga.", "Es de los sencillos: sirve para presentar la reacción en cadena en el primer bosque."),
     ("qe_jarron_orilla", "7 · La resina a la otra orilla", "Bosque 02", "Fuego con flecha, haz, muro, pulso, rebote y buscar.",
-     "La soga de la reja está al otro lado del agua, junto a unos setos. La flecha de fuego se apaga sobre el agua. Hay un jarrón de resina y otro vacío.",
+     "La soga de la reja está al otro lado del agua, junto a unos setos. Un pretil de piedra cierra la orilla: la flecha y el haz chocan en él. Hay un jarrón de resina y otro vacío.",
      [("Resina", "Lanzar el jarrón de resina a los setos.", ((7, 5), (7, 1.5))),
-      ("Brasas", "Tocar con fuego el jarrón vacío, que se llena de brasas, y lanzarlo.", ((2, 6), (5.6, 1.6))),
-      ("El haz", "No se apaga en el agua y llega justo.", ((8, 5), (8, 1.5)))],
-     "Mejora `lf_jarron_une_llamas`: el agua corta la flecha y el jarrón tiene sentido.", "El fuego se puede llevar dentro de algo.",
-     "Con el haz se pasa sin tocar los jarrones. Si se quiere que el jarrón sea obligado, hay que ponerlo antes de tener el haz."),
+      ("Brasas", "Tocar con fuego el jarrón vacío, que se llena de brasas, y lanzarlo.", ((6, 5), (6, 1.5)))],
+     "Mejora `lf_jarron_une_llamas`: el pretil corta la flecha y el haz, y el jarrón tiene sentido.", "El fuego se puede llevar dentro de algo, y lo que se lanza pasa por encima de lo que para un hechizo.",
+     "Que se entienda que por encima del pretil sí se puede lanzar: mide la mitad que un muro."),
     ("qe_zarzas_resina", "8 · Las zarzas que se tapan", "Bosque 03", "Fuego con haz, muro, pulso, rebote, buscar y suelo. Sin flecha.",
      "Dos zarzas a los lados de una esquina. Quemar una no vale: vuelve a crecer. Entre las dos, un tronco con resina.",
      [("La resina", "El haz a través de la primera zarza hasta el tronco, que arde de sobra y prende la segunda.", ((3, 5.4), (3, 2.4))),
@@ -139,13 +141,13 @@ PUZLES = [
      "Un barril junto al muro del cofre. Pero de él sale una fila de barriles y zarzas que acaba en otro barril, pegado al cofre.",
      [("Cortar la cadena", "Mojar el barril del medio y encender el del muro.", ((4, 6.6), (4, 3.6))),
       ("Sin pólvora", "Calentar el muro y echarle agua.", ((2, 6.6), (2, 3.6)))],
-     "Nuevo.", "Antes de encender, mirar a dónde llega el fuego.", "Si explota el barril del cofre, el cofre no se abre y hay que reiniciar la sala. Falta que el cofre se vea roto."),
+     "Nuevo.", "Antes de encender, mirar a dónde llega el fuego.", "Si explota el barril del cofre, el cofre revienta y se pierde el premio hasta volver a entrar en el nivel."),
     ("qe_mecha_tres", "11 · La mecha de dos puntas", "Gondemunde", "Fuego y agua, sin tierra todavía.",
      "Una mecha de zarzas con dos ramas: una quema la soga que abre la reja, la otra llega al barril pegado al cofre.",
      [("Mojar la rama", "Agua en la mecha, en el lado del barril, y encender el otro.", ((5, 6.6), (5, 4.6))),
       ("Mojar el barril", "Con la madera empapada, la llama no lo enciende.", ((7, 6.6), (7, 2.6)))],
      "Mejora `lf_mecha_bifurcada`: ahora mojar el barril también vale, porque lo mojado no arde.", "Decidir por dónde no debe pasar el fuego.",
-     "Lo mojado dura 12 s: si se tarda, la mecha se seca y hay que volver a mojar."),
+     "Lo mojado dura 12 s: si se tarda, la mecha se seca y hay que volver a mojar. Si explota el barril, el cofre revienta y se pierde el premio."),
 ]
 
 

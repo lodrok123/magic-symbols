@@ -102,12 +102,12 @@
 ; pieza cats1_go trampa_dragon 3 40 mira=e ciclo=1.5,5 alcance=6 elemento=agua agua=no
 ; pieza cats1_ro roca_empujable 5 40 tam=mediana
 ; pieza cats1_ti tinaja_fragil 8 41
-; pieza cats2_cofre cofre 6 27 abre_si=!cats2_bc.explotado abierto=ptquimicaruinas.cats2.cofre da=oro:60
+; pieza cats2_cofre cofre 6 27 fragil=si abierto=ptquimicaruinas.cats2.cofre da=oro:60
 ; pieza cats2_muro muro 6 29 golpes=2
 ; pieza cats2_ba barril 7 29
 ; pieza cats2_bb barril 8 29
 ; pieza cats2_bc barril 7 27
-; pieza cats3_cofre cofre 20 17 abre_si=!cats3_ba.explotado abierto=ptquimicaruinas.cats3.cofre da=oro:60+pocion:1
+; pieza cats3_cofre cofre 20 17 fragil=si abierto=ptquimicaruinas.cats3.cofre da=oro:60+pocion:1
 ; pieza cats3_rj puerta 20 18 modelo=reja
 ; pieza cats3_cp colgante 15 16 tipo=contrapeso lado=n
 ; pieza cats3_ba barril 19 17

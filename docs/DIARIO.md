@@ -18466,3 +18466,12 @@ Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; s
 - **Arreglado de paso:** `ambiente_zona.gd` cogía los trinos de «f» sin mirar qué archivo toca, así que el trino nuevo no habría sonado.
 - **Pruebas:** `prueba_sfx_validados` comprueba ahora las elecciones y la tanda de tinta. Pasadas 16 pruebas de sonido, combate y recogibles: 15 a 0. `prueba_sonidos_grabados_2` sigue con su fallo de antes (pasos del gólem).
 - **Falta:** oír en partida la recogida de tinta, que no estaba en la lámina. Sin commit.
+
+## 22/12/2026 · Los tres puntos flojos de los puzles de química, arreglados
+
+- **Pablo (chat, 22/12):** «Arregla los puntos flojos que comentas».
+- **La resina a la otra orilla (`qe_jarron_orilla`):** el haz ya no la resuelve. Un pretil de piedra cierra la orilla: la flecha y el haz chocan en él y el jarrón lanzado le pasa por encima. Medido con flecha, haz y haz sostenido desde cinco sitios: ninguno la abre; los dos jarrones, sí.
+- **Pieza nueva para otros puzles:** `decorado … pretil=si` (`Terreno3D.pretiles`). Es lo contrario de `bajo=si`: para a pie y a los hechizos, y solo lo sobrevuela lo que se lanza.
+- **El polvorín y La mecha de dos puntas:** si explota el barril del cofre, el cofre revienta. Queda chamuscado, con la tapa volcada al lado, tablas y ceniza, y un aviso dice que se ha perdido el premio. Es la clave `fragil=si` de la pieza `cofre` (condición y señal `roto`); los demás cofres aguantan como siempre. Vuelve entero, con su barril, al entrar otra vez en el nivel.
+- **Los setos secos** son algo más pajizos y llevan hojas ocres en las ramas y a sus pies, que se tuestan y desaparecen con el seto. Vale para todos los niveles con setos secos, no solo para estos.
+- **Pruebas:** los once `qe_*` en el comprobador y `prueba_quimica_entorno` (casos 11 y 12 nuevos), 0 fallos. Niveles PtQuimicaBosque y PtQuimicaRuinas regenerados, fotos y láminas nuevas. Sin jugar por Pablo.

@@ -61,6 +61,7 @@ extends Node
 ##                                                                                   `canal` es el cauce que llena (la primera casilla recibe el agua)
 ##   totem                                                                           el tótem de la MAQUETA (letra «i»), enlazado por casilla
 ##   decorado   modelo=<pieza> (obligatoria)  giro=<grados> (0)  escala=<x> (1)         24/10: una pieza de ADORNO sin mecánica en su casilla (geoda_resonante, estalagmita_resonante…). No bloquea. 13/12: `solido=si` = la jugadora choca con el contorno de su modelo (solo ella: ver `_cuerpo_jugadora`); también vale en `contador`.
+##              22/12: `bajo=si` = murete (no se cruza a pie, los hechizos pasan por encima); `pretil=si` = al revés: para también los hechizos, y solo lo sobrevuela lo que se LANZA (jarrones, barril pequeño).
 ##              dx=<casillas> dz=<casillas> (0)  24/11: la corre desde el centro de su casilla (las rocas de pared de LostCave van medio fuera del suelo, sobre la oscuridad)
 ##              27/10: también estalagmitas_a|b, cueva_pared_baja, boca_cueva, llave_pequena, bloque_enlace, roca_musgosa, raices_musgo, rocas_salpicadura, helechos_cueva, musgo_colgante
 ##   rostro     lado=n (n; solo vale n) escala=<x> (1) agua=si|no (si) dx=<casillas> (0)   10/12: el ROSTRO DORMIDO de Giamonios (objetos/rostro_giamonios_3d.gd): el modelo metido en la pared del norte, con su chorro de agua y su pila, vetas de savia en la barba y sus luces.
@@ -139,7 +140,7 @@ extends Node
 ##   cofre      aparece_si=<expresión de si=> (siempre)  abierto=<flag>  modelo=legendario|epico   CofrePuzle (C3): un Cofre3D (arte/piezas/cofre.tscn) en x,y. Con `abierto` ya puesta al
 ##              montar nace ABIERTO; si no, oculto hasta que `aparece_si` se cumpla (se reevalúa cada 0,2 s y al cambiar cualquier flag) y
 ##              entonces APARECE cerrado (con efecto; si ya se cumplía al montar, sin efecto). El jugador lo abre con E a ≤ 2,7 u; al acabar
-##              de abrirse pone la flag `abierto`. Sin `aparece_si` nace cerrado
+##              de abrirse pone la flag `abierto`. 22/12: `fragil=si` = una explosión que lo alcance cerrado lo revienta y se pierde el premio (condición y señal `roto`). Sin `aparece_si` nace cerrado
 ##   cristal    cada=<s> (3)  alcance=<casillas> (12)                                CristalPulso3D (el pulso resonante, PLAN_PULSO_RESONANTE §4): EMISOR. Late (suelta un Pulso3D desde su
 ##              casilla) cada `cada` s (0 = solo al golpearlo) y cuando le da un hechizo (el pulso lleva su elemento). Modelo `cristal_resonante`. Bloquea su casilla
 ##   guardian   en=<lista> (obligatoria)  cada=<s> (0)  elemento=fuego|… (fuego)  cerca=<casillas> (0)  roto=si (no)   GuardianBarrera3D (28/10, Gruta Batida): un tótem que levanta
@@ -461,7 +462,7 @@ const SENALES: Dictionary = {
 	"seto": {"consumido": ["consumido", 1, null]},
 	"vigia": {"todos_derrotados": ["todos_derrotados", 0, null]},
 	"cerrojo": {"cerrado": ["cambio", 1, true], "abierto": ["cambio", 1, false]},
-	"cofre": {"aparecido": ["aparecido", 0, null], "abierto": ["abierto", 0, null]},
+	"cofre": {"aparecido": ["aparecido", 0, null], "abierto": ["abierto", 0, null], "roto": ["reventado", 0, null]},
 	"muro": {"roto": ["roto", 0, null], "calienta": ["calienta", 0, null], "se_enfria": ["se_enfria", 0, null]},
 	"lava": {"enfriada": ["enfriada", 1, null], "apagada": ["apagada", 0, null]},
 	"seta": {"recogida": ["recogido", 1, null]},
@@ -543,7 +544,7 @@ const CONDICIONES: Dictionary = {
 	"seto": {"ardiendo": ["is_lit", true], "consumido": ["consumido", true]},        # 7/12: `consumido` lo resuelve `_cumple` aparte (el nodo ya no existe)
 	"vigia": {"todos": ["completo", true], "quedan": ["completo", false]},
 	"cerrojo": {"cerrado": ["cerrado", true], "abierto": ["cerrado", false]},
-	"cofre": {"oculto": ["es_oculto", true], "cerrado": ["es_cerrado", true], "abierto": ["es_abierto", true]},
+	"cofre": {"oculto": ["es_oculto", true], "cerrado": ["es_cerrado", true], "abierto": ["es_abierto", true], "roto": ["es_roto", true]},
 	"muro": {"roto": ["roto_ya", true], "entero": ["roto_ya", false], "caliente": ["caliente", true], "fria": ["caliente", false]},
 	"lava": {"activa": ["is_lit", true], "apagada": ["is_lit", false]},
 	"seta": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
@@ -674,7 +675,7 @@ const CLAVES: Dictionary = {
 	"totem": {},
 	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "solo_mecha": "b", "encendido": "b", "ruta": "celdas", "vel": "f", "sombra": "s:n|e|s|o", "figuras": "celdas", "molde": "celdas", "flag": "flag"},
 	# 27/10: todo el kit de la Cueva se puede poner de adorno desde el mapa (estalagmitas, pared baja, boca, llave, bloque de enlace, rocas y raíces con musgo)
-	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f", "bajo": "b", "solido": "b"},      # 12/12: `bajo=si` = murete: cierra el paso a pie, los hechizos pasan por encima
+	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f", "bajo": "b", "pretil": "b", "solido": "b"},      # 12/12: `bajo=si` = murete: cierra el paso a pie, los hechizos pasan por encima
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
 	"muestrario": {"pack": "s:ss|lc|kit", "grupo": "nombre", "ancho": "f", "alto": "f", "luz": "b", "celdas": "celdas"},
 	# 10/12: el rostro de Giamonios (objetos/rostro_giamonios_3d.gd); `dx` en casillas
@@ -689,7 +690,7 @@ const CLAVES: Dictionary = {
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
 	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},
-	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas", "cera": "f", "papel": "texto", "titulo": "texto", "lectura": "flag"},
+	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas", "cera": "f", "papel": "texto", "titulo": "texto", "lectura": "flag", "fragil": "b"},
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
 	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b", "riego": "f"},
@@ -2524,6 +2525,10 @@ class CofrePuzle extends Node3D:
 	var _nota: Dictionary = {}
 	signal aparecido
 	signal abierto
+	signal reventado
+	var fragil: bool = false                     ## fragil=si (22/12): una explosión que lo alcance lo revienta y se pierde lo que tenía
+	var es_roto: bool = false
+	var restos: Node3D = null                    ## lo que queda de él (objetos/cofre_roto_3d.gd)
 	var celda: Vector2i = Vector2i.ZERO
 	var sella_paso: bool = false                 ## 17/12: un cofre no cierra pasos; la jugadora choca solo con su modelo (FuenteSolidez._cierra_paso)
 	var expr: Array = []                         ## aparece_si= (vacío = siempre)
@@ -2608,12 +2613,48 @@ class CofrePuzle extends Node3D:
 			_poner_estado("cerrado")             # ya se cumplía al montar: sin efecto de aparición
 		Flags.i().flag_cambio.connect(_al_cambiar_flag)
 
+	## 22/12 (`fragil=si`): lo llama quien explota cerca (Barril3D, grupo «explosionable»). Cerrado y a la vista: revienta, no da nada y no vuelve a abrirse en esta visita (al recargar el
+	## nivel vuelve entero, con su barril). Abriéndose o ya abierto, el premio ya es de la jugadora: no le pasa nada.
+	func recibir_explosion(punto: Vector3) -> void:
+		if not fragil or not es_cerrado or _abriendo:
+			return
+		es_cerrado = false
+		es_roto = true
+		remove_from_group("e_cofre")
+		remove_from_group("explosionable")
+		_columna_actualizar()
+		if modelo != null and is_inside_tree():
+			restos = (load("res://objetos/cofre_roto_3d.gd") as GDScript).new() as Node3D
+			add_child(restos)
+			restos.call("montar", modelo, _hacia_libre(global_position - punto))
+			modelo.visible = false               # el cuerpo de choque sigue: queda el cofre roto en su casilla
+		Sfx.play(self, "derrumbe", 1.25)
+		var lz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
+		if lz != null and lz.has_method("avisar"):
+			lz.call("avisar", "El cofre ha reventado: se ha perdido lo que guardaba", Color(1.0, 0.72, 0.5))
+		reventado.emit()
+
+	## La tapa cae hacia la casilla libre que más se aleje de la explosión (nunca dentro de una pared).
+	func _hacia_libre(lejos: Vector3) -> Vector3:
+		var mejor := Vector3(0.0, 0.0, 1.0)
+		var nota: float = -INF
+		for d: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+			var c: Vector2i = celda + d
+			if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c):
+				continue
+			var v := Vector3(d.x, 0.0, d.y)
+			var n: float = v.dot(lejos.normalized())
+			if n > nota:
+				nota = n
+				mejor = v
+		return mejor
+
 	func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
 		var puesta: bool = valor != null and not (valor is bool and valor == false)
 		if cera != null and nombre == cera.bandera:
 			cera.actualizar(not es_oculto, es_abierto)
 			return
-		if nombre == flag_abierto and puesta and not es_abierto:
+		if nombre == flag_abierto and puesta and not es_abierto and not es_roto:
 			_poner_estado("abierto")             # la partida se cargó DESPUÉS de montar el nivel
 		else:
 			_revisar()
@@ -4356,6 +4397,9 @@ func _crear(pz: Pieza) -> void:
 				cf.configurar_sello(pz.p)
 			cf.sello = String(pz.p.get("sello", ""))
 			cf.gasta = bool(pz.p.get("gasta", false))
+			cf.fragil = bool(pz.p.get("fragil", false))
+			if cf.fragil:
+				cf.add_to_group("explosionable")
 			cf.reto = String(pz.p.get("reto", ""))
 			if pz.p.has("reto_en") and (pz.p["reto_en"] as Array).size() > 0:
 				cf.reto_en = (pz.p["reto_en"] as Array)[0]
@@ -4734,6 +4778,10 @@ func _crear(pz: Pieza) -> void:
 				# 12/12: `bajo=si` = un MURETE: su casilla no se cruza a pie, pero los hechizos le pasan por encima (`Terreno3D.bajas`).
 				Terreno3D.bloquear_celda(pz.celda)
 				Terreno3D.bajas[pz.celda] = true
+			elif bool(pz.p.get("pretil", false)):
+				# 22/12: `pretil=si` = lo contrario: para a quien camina y a los hechizos, pero un jarrón lanzado le pasa por encima (`Terreno3D.pretiles`).
+				Terreno3D.bloquear_celda(pz.celda, dec)
+				Terreno3D.pretiles[pz.celda] = Pieza3D._caja(dec, Transform3D.IDENTITY).size.y
 			if bool(pz.p.get("solido", false)):
 				_cuerpo_jugadora(dec)
 			pz.nodo = dec
