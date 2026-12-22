@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/lab_camara_perspectiva_3d.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[ext_resource type="Script" path="res://escenas/fraga_cailiag.gd" id="fraga"]
+[ext_resource type="Script" path="res://escenas/atajos_puzles_fisica.gd" id="atajos"]
+
+[node name="PruebaPuzlesFisica" type="Node3D"]
+script = ExtResource("1_poc")
+modo_inicial = 1
+fuego_nuevo = true
+nivel = "BosqueProto02"
+estilo = "bosque"
+zona_luz = "bosque"
+agua_fisica = true
+agua_corre = false
+kit = "bosque02"
+decorado_bioma = true
+riqueza_suelo = true
+semilla_decorado = 3
+camara_por_sala = true
+metadata/generador_mapas = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="Fraga" type="Node3D" parent="."]
+script = ExtResource("fraga")
+
+[node name="AtajosPuzlesFisica" type="Node" parent="."]
+script = ExtResource("atajos")

@@ -5344,6 +5344,8 @@ func _enlosada(q: Vector2i) -> bool:
 func _muro_de_ruina(q: Vector2i) -> bool:
 	if _en_muros_ruina(q) and _muretes_ruina.has(q):
 		return true          # 19/12: un murete (`decorado … bajo=si`) dentro de `; muros_ruina` cuenta como muro para sus VECINAS: el muro llega hasta él sin media casilla de hueco (él no se viste: no es `#`)
+	if _pasos_ruina.has(q) and _en_paso_cerrado(q):
+		return true          # 22/12: lo mismo con un muro agrietado o una puerta, si el rectángulo lleva `cierra`
 	return _en_mapa(q) and _letra(q) == "#" and (estilo == "ruinas" or _en_muros_ruina(q))
 
 
@@ -5353,6 +5355,17 @@ func _muro_de_ruina(q: Vector2i) -> bool:
 var _rect_muros_ruina: Array = []
 var _muretes_ruina: Dictionary = {}       ## 19/12: casillas de los `decorado … bajo=si` (ventanas, muretes) del mapa
 var _muros_ruina_leidos: bool = false
+## 22/12/2026 (puzles de física del Bosque 02): `; muros_ruina x0 y0 x1 y1 cierra`. El muro va por el centro de su casilla y dejaba media casilla de hueco a cada lado
+## del muro agrietado o de la reja que cierra el recinto: parecía que se podía pasar. Con `cierra`, las piezas `muro` y `puerta` de dentro cuentan como muro para sus vecinas.
+var _rect_ruina_cierra: Array = []
+var _pasos_ruina: Dictionary = {}
+
+
+func _en_paso_cerrado(q: Vector2i) -> bool:
+	for r in _rect_ruina_cierra:
+		if (r as Rect2i).has_point(q):
+			return true
+	return false
 
 
 func _en_muros_ruina(q: Vector2i) -> bool:
@@ -5366,6 +5379,10 @@ func _en_muros_ruina(q: Vector2i) -> bool:
 					var a := Vector2i(mini(int(t[1]), int(t[3])), mini(int(t[2]), int(t[4])))
 					var b := Vector2i(maxi(int(t[1]), int(t[3])), maxi(int(t[2]), int(t[4])))
 					_rect_muros_ruina.append(Rect2i(a, b - a + Vector2i.ONE))
+					if t.has("cierra"):
+						_rect_ruina_cierra.append(Rect2i(a, b - a + Vector2i.ONE))
+				elif t.size() >= 5 and t[0] == "pieza" and (t[2] == "muro" or t[2] == "puerta"):
+					_pasos_ruina[Vector2i(int(t[3]), int(t[4]))] = true
 				elif t.size() >= 5 and t[0] == "pieza" and t[2] == "decorado" and t.has("bajo=si"):
 					_muretes_ruina[Vector2i(int(t[3]), int(t[4]))] = true
 	for r in _rect_muros_ruina:

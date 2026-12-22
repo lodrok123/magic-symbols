@@ -2,7 +2,9 @@
 """Tanda de conceptos «fisica_ruta» (22/12/2026): puzles para la ruta que usan la física nueva (choques, rodar y peso común).
 
 Pablo (chat, 22/12): «aprovecha el sistema para que se puedan mejorar las interacciones del juego (puzzles y enemigos)». Solo fuego, varias soluciones
-activas, y los enemigos nunca como única solución (su veredicto de `enemigos_aliados`, 20/12). Usa el dibujo de tanda_conceptos_criba_2112.py.
+activas, y los enemigos nunca como única solución (su veredicto de `enemigos_aliados`, 20/12). El mismo día: «Monta puzzles integrando la fisica, si
+tienes que modificar terreno para que sean naturales puedes hacerlo». Los tres están montados en BosqueProto02 y las láminas dibujan lo montado; las fotos
+del nivel 2 las hace herramientas/captura_puzles_fisica.gd y las soluciones las comprueba herramientas/prueba_puzles_fisica.gd. Usa el dibujo de tanda_conceptos_criba_2112.py.
 Genera docs/conceptos/fisica_ruta: conceptos.json, analisis.json y <id>.jpg. No pisa revision.json.
     python herramientas/tanda_conceptos_fisica_ruta.py
 Abrir: tools\\revisar_conceptos_fisica_ruta.cmd
@@ -21,7 +23,7 @@ base.CASILLAS.update({
     "b": (SUELO, "barril", "barril de pólvora"),
     "a": (SUELO, "placa", "placa de peso"),
     "M": ((150, 140, 128), "grieta", "muro agrietado"),
-    "g": (SUELO, "goblin", "goblin"),
+    "t": (SUELO, "tocon", "tocón (no se mueve)"),
 })
 _anterior = base.simbolo
 
@@ -38,10 +40,9 @@ def simbolo(d, cx, cy, s, t):
         d.rectangle([cx - r * 0.6, cy - r * 0.6, cx + r * 0.6, cy + r * 0.6], outline=T, width=1)
     elif s == "grieta":
         d.line([cx - r, cy - r, cx - r * 0.1, cy - r * 0.2, cx - r * 0.4, cy + r * 0.3, cx + r * 0.7, cy + r], fill=T, width=3)
-    elif s == "goblin":
-        d.ellipse([cx - r * 0.6, cy - r * 0.6, cx + r * 0.6, cy + r * 0.6], fill=(120, 150, 80), outline=T, width=2)
-        d.line([cx - r, cy - r * 0.5, cx - r * 0.5, cy], fill=T, width=2)
-        d.line([cx + r, cy - r * 0.5, cx + r * 0.5, cy], fill=T, width=2)
+    elif s == "tocon":
+        d.ellipse([cx - r * 0.8, cy - r * 0.8, cx + r * 0.8, cy + r * 0.8], fill=(150, 104, 62), outline=T, width=2)
+        d.ellipse([cx - r * 0.4, cy - r * 0.4, cx + r * 0.4, cy + r * 0.4], outline=T, width=1)
     else:
         _anterior(d, cx, cy, s, t)
 
@@ -51,60 +52,89 @@ A, B, C = criba.A_COL, criba.B_COL, criba.C_COL
 criba.PUZLES.clear()
 puzle = criba.puzle
 
-puzle("polvora_rodante", "1 · La pólvora que rueda", "Bosque 01",
-      ["##########",
-       "#.......##",
-       "#.......##",
-       "#.b.....M.",
-       "#.......##",
-       "#.......##",
-       "#..J....##",
-       "#####.####"],
-      [("Qué se ve", ["Un muro agrietado y un barril enfrente, a", "cinco casillas. El fuego no parte el muro."]),
-       ("A · Mecha larga", ["Toque de fuego y golpe F enseguida: rueda", "encendido y explota contra el muro."]),
-       ("B · Sin prisa", ["Golpe F y nada más: el barril se queda", "pegado al muro. Luego, flecha de lejos."]),
-       ("C · Que se prenda solo", ["Muro de fuego cruzado cerca del final: el", "barril lo atraviesa y llega encendido."]),
-       ("Lo que enseña fallar", ["Con una flecha antes del golpe, la mecha es", "corta: explota a mitad de camino."])],
-      [((1.6, 2.7), (6.8, 2.7), A), ((3, 5.6), (6.7, 3.5), B), ((6, 1.6), (6, 4.4), C)],
-      [(A, "A · toque de fuego y golpe F"), (B, "B · flecha cuando ya está parado"), (C, "C · muro de fuego que cruza")],
-      "Sala nueva. Mejora los sitios donde el barril ya está pegado al muro y solo hay que encenderlo (cats9 en el Bosque 01, cat10 en el 02).",
-      "Descubrir que un barril se puede mandar a otro sitio.",
-      "Una sala con un barril a la izquierda y un muro agrietado a la derecha, a cinco casillas y en la misma línea.",
-      "Hacerlo rodar y encenderlo cuando convenga: antes con la mecha larga, al final con un fuego cruzado, o ya parado.",
-      "Nada nuevo: barril que rueda, muro agrietado y glifos de la ruta ya existen. Falta montar la sala.",
-      {"existe": "Todo: barril que rueda con F (22/12), mecha según la forma del fuego (21/12), muro agrietado que cae con la explosión. Medido en una "
-                 "sala de pruebas: con la mecha larga recorre las cinco casillas; con la normal explota antes de llegar.",
-       "falta": "Montar la sala. No hace falta ningún modelo.",
-       "riesgo": "La B es la más fácil y puede tapar a las otras. No estorba: la A y la C son más rápidas, y sirven de ensayo para el combate.",
-       "mejora": "Un surco de rodadura en el suelo, del barril al muro: dice que por ahí ha rodado otro antes.",
-       "coste": "pequeño", "recomendacion": "aceptar"})
+PRUEBA = "Comprobado en el nivel con golpes, empujones y hechizos reales (prueba_puzles_fisica, 0 fallos). Sin jugar todavía."
 
-puzle("tope_placa", "2 · Que pare donde toca", "Bosque 02",
-      ["#####P#####",
-       "#.........#",
-       "#....o....#",
-       "#.........#",
-       "#b....a...#",
-       "#.........#",
-       "#...J...g.#",
-       "#####.#####"],
-      [("Qué se ve", ["Un barril y una placa en la misma línea. Si", "lo golpeas, pasa por encima y sigue."]),
-       ("A · Ponerle un tope", ["Empujar la roca hasta detrás de la placa y", "hacer rodar el barril: se queda encima."]),
-       ("B · La roca de peso", ["Llevar la roca a la placa. Pide más pasos,", "y no arrinconarla."]),
-       ("C · Con el goblin", ["El barril se para donde lo golpea. Atraerlo", "a la placa y mandarle el barril."]),
-       ("Lo que enseña fallar", ["Sin tope, el barril cruza la placa, la reja", "se mueve y vuelve a cerrarse."])],
-      [((1, 3.6), (5.6, 3.6), A), ((5.3, 2.2), (7, 3.6), A), ((5, 2.5), (5.8, 4.4), B), ((8, 5.7), (6.3, 4.6), C)],
-      [(A, "A · roca detrás y barril"), (B, "B · la roca a la placa"), (C, "C · el goblin hace de tope")],
-      "Sala nueva. No sustituye a nada.",
+puzle("polvora_rodante", "1 · La corredoira de la pólvora", "Bosque 02",
+      ["###.###",
+       "###C###",
+       "###M###",
+       "###.###",
+       "##...##",
+       "##...##",
+       "##...##",
+       "##.b.##",
+       "##.J.##",
+       "##...##"],
+      [("Qué se ve", ["Una senda recta con un barril y, al fondo, un", "muro agrietado. El fuego solo no lo parte."]),
+       ("A · Mecha larga", ["Toque de fuego y golpe F: rueda encendido y", "explota contra el muro."]),
+       ("B · Sin prisa", ["Golpe F y nada más: el barril se queda", "pegado al muro. Luego, flecha de lejos."]),
+       ("C · Al vuelo", ["Golpe F y flecha cuando ya va llegando."]),
+       ("Lo que enseña fallar", ["Con una flecha antes del golpe, la mecha es", "corta: explota a mitad de camino."])],
+      [((3.5, 7.2), (3.5, 3.4), A), ((2.6, 7.4), (2.8, 3.6), B), ((4.4, 7.4), (4.2, 4.2), C)],
+      [(A, "A · toque de fuego y golpe F"), (B, "B · flecha cuando ya está parado"), (C, "C · flecha al vuelo")],
+      "Donde el barril nacía pegado al muro y solo había que encenderlo.",
+      "Descubrir que un barril se puede mandar a otro sitio.",
+      "Una senda de tierra con el barril a cuatro casillas de un muro agrietado, dentro de un recinto de ruina.",
+      "Hacerlo rodar y encenderlo cuando convenga: antes con la mecha larga, al vuelo, o ya parado.",
+      "Montado. Falta que Pablo lo juegue.",
+      {"existe": PRUEBA + " Con el toque se puede tardar hasta 0,7 s en golpear.",
+       "falta": "Jugarlo.",
+       "riesgo": "La B es la más fácil y puede tapar a las otras. Sirve de ensayo: las otras dos valen para los barriles de los combates.",
+       "mejora": "Ninguna antes de jugarlo.",
+       "coste": "hecho", "recomendacion": "aceptar"})
+
+puzle("tope_placa", "2 · El claro de los tocones", "Bosque 02",
+      ["###C####...",
+       "###.##.....",
+       "..#P#.o....",
+       ".....t.....",
+       ".b...a.....",
+       "...........",
+       "...........",
+       "......t....",
+       ".t........."],
+      [("Qué se ve", ["Una placa que mantiene subida la reja, un", "barril en su línea, una roca y tres tocones."]),
+       ("A · Ponerle un tope", ["Empujar la roca hasta detrás de la placa y", "golpear el barril: se queda encima."]),
+       ("B · La roca de peso", ["Llevar la roca a la placa rodeando el tocón."]),
+       ("C · Carambola", ["Sin roca: tres golpes, al sur, al este y al", "norte. Cada tocón lo para."]),
+       ("Lo que enseña fallar", ["Sin tope, el barril cruza la placa y la reja", "se vuelve a cerrar."])],
+      [((1.6, 4.5), (4.9, 4.5), A), ((6.5, 3.1), (6.5, 5.4), B), ((1.3, 5.2), (1.3, 6.8), C), ((1.8, 7.3), (5, 7.3), C), ((5.4, 6.8), (5.4, 5.2), C)],
+      [(A, "A · roca de tope y barril"), (B, "B · la roca a la placa"), (C, "C · carambola entre tocones")],
+      "El puzle de peso y brasero, que Pablo mandó quitar el 21/12.",
       "Pensar dónde se para algo que rueda antes de golpearlo.",
-      "Un claro con una placa de peso en medio, un barril en su línea junto a la pared y una roca pequeña suelta.",
-      "Poner la roca de tope detrás de la placa, usar la roca como peso, o parar el barril con el goblin.",
-      "Nada nuevo. La placa tiene que seguir pisada con el peso encima, no abrir con un toque al pasar.",
-      {"existe": "Barril que rueda y pesa, roca que se empuja, placa de peso, goblins que pesan (22/12).",
-       "falta": "Montar la sala y comprobar que, cuando el barril solo pasa por encima, la reja vuelve a cerrarse.",
-       "riesgo": "La B es la de siempre y puede bastar. La C es un atajo de combate, no la solución principal.",
-       "mejora": "Que la roca llegue a la casilla de tope pero no a la placa (un tocón en medio): así la idea nueva es la que abre.",
-       "coste": "pequeño", "recomendacion": "aceptar"})
+      "Un claro con una placa de peso, un barril en su línea, una roca pequeña y tres tocones.",
+      "Poner la roca de tope detrás de la placa, usar la roca como peso, o llevar el barril de tocón en tocón.",
+      "Montado. Falta que Pablo lo juegue.",
+      {"existe": PRUEBA + " Pisar la placa ella misma no vale.",
+       "falta": "Jugarlo.",
+       "riesgo": "La hierba del claro es alta y puede tapar la roca o un tocón.",
+       "mejora": "Si no se ven los tocones, bajar la hierba alrededor.",
+       "coste": "hecho", "recomendacion": "aceptar"})
+
+puzle("poza_mecha", "3 · La poza", "Bosque 02",
+      ["#####C######",
+       "##~~#M#....#",
+       "#~~~......b.",
+       "#~~~..r.....",
+       "##~~o.......",
+       "####........"],
+      [("Qué se ve", ["El barril rueda por una senda que acaba en", "agua. El muro agrietado está a un lado."]),
+       ("A · Pararlo", ["Empujar la roca hasta la senda: el barril se", "queda junto al muro. Luego, flecha."]),
+       ("B · Contar la mecha", ["Toque de fuego, esperar un momento y F: que", "explote justo al pasar."]),
+       ("C · La zarza", ["Prender la zarza y golpear: el barril se", "enciende al pasar a su lado."]),
+       ("Lo que enseña fallar", ["Al agua y mojado. Vuelve a su sitio a los", "tres segundos."])],
+      [((4.5, 3.9), (4.5, 2.7), A), ((9.9, 2.3), (5.9, 2.3), B), ((9.9, 2.8), (6.9, 2.8), C)],
+      [(A, "A · roca de tope y flecha"), (B, "B · toque, esperar y golpe"), (C, "C · encendido por la zarza")],
+      "Las rocas de las dos placas, que Pablo mandó quitar el 21/12.",
+      "Hacer que algo pase en el sitio y en el momento justos.",
+      "Una senda junto a un muro agrietado que termina en una poza, con una roca y una zarza seca al lado.",
+      "Parar el barril con la roca, medir la mecha, o que lo encienda la zarza al pasar.",
+      "Montado. Falta que Pablo lo juegue.",
+      {"existe": PRUEBA + " La B vale si se espera entre 0,8 y 1,1 s antes del golpe; con 0,5 o 1,4 no llega o se pasa.",
+       "falta": "Jugarlo.",
+       "riesgo": "La B pide buen tiempo. Una flecha al barril en marcha no sirve: tarda en llegar y lo alcanza ya pasado el muro.",
+       "mejora": "Si la B resulta injusta, acercar el barril una casilla.",
+       "coste": "hecho", "recomendacion": "aceptar"})
 
 
 def main():
@@ -118,10 +148,10 @@ def main():
     with open(os.path.join(DEST, "conceptos.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"puzzles": conceptos}, f, ensure_ascii=False, indent=1)
     with open(os.path.join(DEST, "analisis.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"fecha": "2026-12-22", "autor": "Claude", "titulo": "Física en la ruta: dos puzles de barriles", "juego": False,
+        json.dump({"fecha": "2026-12-22", "autor": "Claude", "titulo": "Física en la ruta: tres puzles de barriles", "juego": False,
                    "etiqueta_recomendacion": "Claude recomienda",
-                   "nota": "Solo fuego, golpe F y empujar. Las reglas ya están en el juego y probadas; las salas no están montadas ni medidas. Plano de "
-                           "arriba en casillas, el norte arriba; esquema, no el aspecto final.",
+                   "nota": "Solo fuego, golpe F y empujar. Los tres están montados en el Bosque 02 (tecla J: fotos del juego). "
+                           "Plano visto desde arriba, en casillas, con el norte arriba.",
                    "puzles": analisis}, f, ensure_ascii=False, indent=1)
     print("Tanda en", DEST, "·", len(conceptos), "láminas")
 

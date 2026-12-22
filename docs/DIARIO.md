@@ -18423,6 +18423,19 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - **Comprobado en la sala 7 del Bosque 01** (enemigos quitados por código): nota, melodía a +0,48 s y reja a +1,85 s; melodía a −15,5 LUFS, pico −4,7 dB. Falta que Pablo lo juegue.
 - **Pruebas:** prueba_resolucion_sala.gd nueva, a 0. prueba_logros cambia el orden esperado: la reja va después del cofre. De las otras pruebas de sonido, salas y logros, las que fallan ya fallaban; prueba_bosque_02_recorrido da los mismos 20 fallos con y sin el cambio. escenario_playtest_eow se cuelga en el paso 1.8 también sin él (tarjeta en «Por hacer»), así que ahí la sala cerrada queda sin comprobar.
 
+## 22/12/2026 — Tres puzles de física montados en el Bosque 02
+
+- **DECISIÓN de Pablo (22/12):** «Monta puzzles integrando la fisica, si tienes que modificar terreno para que sean naturales puedes hacerlo.» Vale como visto bueno a los conceptos de `docs/conceptos/fisica_ruta`; «La poza» es nueva y no había pasado antes por el laboratorio.
+- **Dónde:** `BosqueProto02`, el nivel de la ruta. Solo fuego, golpe F y empujar; ninguno necesita enemigos.
+  - **La corredoira de la pólvora** (cat10; sustituye al barril pegado al muro): senda recta, barril a cuatro casillas de un muro agrietado. Toque y F; F y flecha después; o flecha al vuelo.
+  - **El claro de los tocones** (cat13; el cofre estaba libre desde el 21/12): placa que mantiene subida la reja. Roca de tope y F; la roca a la placa; o carambola de tres golpes entre tocones.
+  - **La poza** (cat5; el cofre estaba libre desde el 21/12): el barril pasa junto al muro y acaba en el agua. Roca de tope y flecha; contar la mecha (0,8 a 1,1 s entre el toque y el F); o prender la zarza para que lo encienda al pasar.
+- **Terreno:** sendas de tierra, un claro ampliado, tocones y una poza. No hay cuestas: el bosque no tiene rampas.
+- **Piezas del mapa nuevas, optativas:** `; muros_ruina x0 y0 x1 y1 cierra` (el muro llega hasta el muro agrietado o la reja, sin media casilla de hueco) y `puerta … cuerda=directa` (cuerda por el aire sin poste de giro, que caía en el carril del barril). Ningún otro nivel las usa.
+- **Descartado al medir:** en la poza, la flecha al barril en marcha (lo alcanza pasado el muro), el muro de fuego (se apaga antes de rodear el barril) y una hoguera (los braseros no prenden barriles).
+- **Pruebas:** `prueba_puzles_fisica.gd` nueva, 62 comprobaciones a 0: cada solución, los atajos que no deben valer y que ningún cofre se abre sin resolver. `prueba_ruta_solo_fuego` puesta al día (describía las salas viejas). Ruta de la demo, camino a pie del Bosque 02, choques y conexiones combinadas, a 0. `prueba_conexiones_puzle` da 1 fallo (cats1_br): pide surco en un brasero y desde el 16/12 el fuego no lleva línea. `prueba_proto_bosques` da 18 fallos: es del 10/12 y compara con lo que sacaba el generador, no con los mapas de hoy, retocados a mano; los dos de «no se llega andando» se miraron aparte y sí se llega (la entrada del jefe tarda unos segundos).
+- **Falta:** que Pablo lo juegue (`tools/probar_puzles_fisica.cmd`, Alt+1 a Alt+3).
+
 ## 22/12/2026 — La ruta de la demo se juega hasta el tránsito al pantano (rama claude/ruta-pantano)
 
 - **Qué hay:** ocho niveles seguidos, de la cueva de Terra Fina al borde de la ciénaga, donde sale «Fin de la demo». Falta Ruinas 02 (identidad sin decidir), que irá entre Gondemunde y el tránsito. Pablo aún no lo ha jugado.
