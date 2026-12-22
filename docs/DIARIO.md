@@ -18497,6 +18497,14 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Los setos secos** son algo más pajizos y llevan hojas ocres en las ramas y a sus pies, que se tuestan y desaparecen con el seto. Vale para todos los niveles con setos secos, no solo para estos.
 - **Pruebas:** los once `qe_*` en el comprobador y `prueba_quimica_entorno` (casos 11 y 12 nuevos), 0 fallos. Niveles PtQuimicaBosque y PtQuimicaRuinas regenerados, fotos y láminas nuevas. Sin jugar por Pablo.
 
+## 22/12/2026 · Diálogos sin voces: murmullo y cuadros de texto
+
+- **DECISIÓN de Pablo (chats del 22/12):** a Codex, «No es necesario que incluyas voces de momento utiliza un murmullo sutil para las conversaciones y cuadros de texto»; a Claude, «Las voces son provisionales probablemente usemos un ruido de fondo o murmullo para evitar voces. Porque sino complejiza el proyecto».
+- **Estado:** Codex ya cambió las cinco voces de Tipi y Collo por murmullos sin palabras (`arte/porton_fraga/*.wav`, en 0d33e1581). Las voces de Windows no llegaron a entrar en git. `conversacion.gd` sigue usando el sonido como reloj de los gestos y la cámara.
+- **Abierto:** esos murmullos están hechos por código, y la regla del mismo día es «sonidos grabados, no por código». Falta que Pablo los escuche.
+- **Aclaración:** el mensaje de 0d33e1581 dice «conversación con voces»; lo que contiene son esos murmullos.
+- **Origen:** modelos en `docs/CREDITOS.md`, murmullos en `audio/LICENCIAS.md`. Falta confirmar de dónde salen tres imágenes de referencia.
+
 ## 22/12/2026 · Playtest de la demo: dónde acaba la primera ronda, orden del storyboard e hitos
 
 - **DECISIÓN de Pablo (chat):** «Sí, la primera ronda acaba en Monte Sumicio (despues de derrotar al canouro)». Contesta a la tarjeta «Playtest: ¿espera a Gondemunde o acaba en Monte Sumicio?» (sin número).
