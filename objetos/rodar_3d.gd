@@ -36,6 +36,7 @@ var _ultima: bool = false                    ## tras tocar a alguien acaba la ca
 var _giro: float = 0.0                       ## rad que ha rodado
 var _eje: Vector2i = Vector2i(1, 0)          ## hacia dónde rodó (para pintarlo tumbado)
 var _tumbado: bool = false
+var _ha_rodado: bool = false                 ## solo vuelve por abandono el que se movió rodando: el que la jugadora dejó a mano (en una placa) se queda
 var _tocados: Array = []
 var _t_volver: float = -1.0
 var _t_lejos: float = 0.0
@@ -46,14 +47,23 @@ var _t_mirar: float = 0.0
 static func golpear(barril: Barril3D, d: Vector2i) -> bool:
 	if not Choques.RODAR or barril == null or not is_instance_valid(barril) or not barril.is_inside_tree() or barril.explotado or barril.en_brazos or absi(d.x) + absi(d.y) != 1:
 		return false
+	return bool(_crear(barril).call("_empezar", d))
+
+
+static func _crear(barril: Barril3D) -> Node:
 	var r: Node = de(barril)
 	if r == null:
 		r = (load("res://objetos/rodar_3d.gd") as GDScript).new()
 		r.name = "rodar"
 		r.set("b", barril)
-		r.set("origen", barril.celda)
+		r.set("origen", barril.celda_mapa if barril.vuelve else barril.celda)      # el pequeño pudo llegar hasta aquí en brazos
 		barril.add_child(r)
-	return bool(r.call("_empezar", d))
+	return r
+
+
+## El barril pequeño del mapa (`Barril3D.vuelve`) acaba de explotar, en el suelo, en brazos o en el aire: vuelve a su casilla a los `T_VUELVE_EXPLOTADO` s. No hace falta que haya rodado.
+static func volver_tras_explotar(barril: Barril3D) -> void:
+	_crear(barril).set_process(true)
 
 
 static func de(barril: Barril3D) -> Node:
@@ -75,6 +85,7 @@ func _empezar(d: Vector2i) -> bool:
 	if que == "muro":
 		return false                                   # pegado a la pared: ni se mueve ni explota
 	rodando = true
+	_ha_rodado = true
 	_t_volver = -1.0
 	_tumbado = true
 	if _eje != d:
@@ -132,14 +143,14 @@ func _process(delta: float) -> void:
 		if rodando:                                      # se le acabó la mecha a mitad de camino
 			_soltar_destino()
 			rodando = false
-		if not b.pequeno and Terreno3D.celda_de(b.global_position) != origen:
+		if b.vuelve or (not b.pequeno and Terreno3D.celda_de(b.global_position) != origen):
 			_t_volver = T_VUELVE_EXPLOTADO
 		else:
 			set_process(false)
 		return
 	if rodando:
 		_rodar(minf(delta, 0.1))
-	else:
+	elif _ha_rodado:
 		_vigilar_abandono(delta)
 	if _tumbado and not b.explotado and _t_volver < 0.0:
 		_pintar()
@@ -305,6 +316,10 @@ func _volver() -> void:
 		return
 	_t_volver = -1.0
 	_t_lejos = 0.0
+	_ha_rodado = false
+	b.en_brazos = false
+	b.rotation = Vector3.ZERO
+	b.scale = Vector3.ONE
 	b.explotado = false
 	b.roto_ya = false
 	b.encendido = false

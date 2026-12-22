@@ -180,7 +180,7 @@ puzle("cu_barril_mano", "2 · El barril que hay que llevar", "Cueva de Terra Fin
       "Dejarlo al pie y encenderlo (toque, flecha, haz, muro o pulso, cada uno con su mecha), o encenderlo lejos y mandarlo rodando.",
       "Nada: todas las piezas existen.",
       {"existe": "Todo. El barril pequeño se coge, se lanza y, desde hoy, rueda con el golpe F.",
-       "falta": "Que el barril pequeño vuelva a salir si explota donde no debía. Hoy no vuelve, y el cofre se pierde: hay que arreglarlo antes de montarlo.",
+       "falta": "Nada. Si el barril explota donde no debía, vuelve a su sitio a los 12 segundos.",
        "riesgo": "Es el más sencillo de los seis: en todas las vías hay que mover el barril.",
        "mejora": "Dos muros agrietados y un solo barril: elegir cuál abres.",
        "coste": "pequeño", "recomendacion": "aceptar"})

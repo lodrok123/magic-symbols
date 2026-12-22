@@ -18392,3 +18392,12 @@ Pablo: «Revisa los errores y fugas de memoria que tiene el proyecto, busca solu
 ## 22/12/2026 · Decisión: el mapa del libro se queda a tinta y acuarela
 
 Pablo (chat, 22/12), sobre la entrega del mapa que enseña Marimanta: «Vale, se queda». Queda aceptado el estilo de la página Mapa. Aún no se ha visto en partida.
+
+## 22/12/2026 · El barril pequeño vuelve a su sitio
+
+Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explotar donde no debía.
+
+- El barril pequeño puesto por el mapa (`Barril3D.vuelve`, lo pone `escenas/puzle.gd`) reaparece en su casilla a los 12 s de explotar: en el suelo, en brazos o en el aire. El creado suelto se borra, como antes.
+- El que la jugadora deja a mano en otra casilla se queda allí, aunque se aleje: puede estar pisando una placa.
+- Pruebas: 12 casos nuevos (16) en `prueba_barril_explosion`, 0 fallos; `prueba_choques`, `prueba_golpe_cuerpo`, `prueba_quimica_entorno` y `prueba_formas_interaccion`, 0 fallos. En «El barril que hay que llevar», gastarlo mal, esperar y resolverlo funciona.
+- `prueba_jarron_cargado` da 2 fallos (E6 y E7, el arquero no tensa el arco). Con el código anterior de `cargar_objeto_3d.gd` falla igual: no viene de este cambio.
