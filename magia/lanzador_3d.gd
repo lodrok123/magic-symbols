@@ -798,6 +798,9 @@ static func aplicar_progresion(nombre: String) -> String:
 	var clave: String = nombre if ruta or PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
 	var p: Dictionary = progresion(clave)
 	Repertoire.max_pages = int(p["paginas"])
+	# El acceso directo y una partida sin el cofre del Xigantón deben poder hacer el muro triple.
+	# Es un mínimo del nivel, no otra mejora. El primer engarce de la cueva cubre ese mismo hueco.
+	Mejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "BosqueCabana"] else 0
 	Repertoire.engarce_suma = ruta           # 17/12: en la ruta cada engarce suma un hueco a la base (HUECOS_RUTA_DEMO)
 	# El libro avanzado se gana jugando (cofre → `Repertoire.cambiar_libro`): si ya se tiene, el nivel no lo pisa con su
 	# lámina ni con sus huecos base. Sin esto, una partida cargada con el avanzado volvía al «bosque» al montar el nivel.
@@ -2984,6 +2987,8 @@ func _rayo_areas(espacio: PhysicsDirectSpaceState3D, pos: Vector3, d: Vector3, l
 func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: int, atrae: bool, desde: Vector3, hechizo: Hechizo = null) -> bool:
 	if obj == null or not is_instance_valid(obj) or rune == null:
 		return false
+	if hechizo != null:
+		ultimo_gesto = Materia.gesto(hechizo)      # 21/12: sin Hechizo (el pulso de una zona) lo ha puesto ya `HechizoVivo._golpe_de_zona`
 	# 12/10 (Pablo): lo activable se activa en SU punto (el cuenco de la antorcha, la boca de la tinaja…), no donde roza la caja.
 	var activable: bool = obj.has_method("punto_activacion")
 	if activable:
@@ -3012,7 +3017,15 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 		obj.call("on_spell_hit", rune, dir)
 	ultimo_impacto = Vector3.INF
 	ultimo_nivel = 0
+	ultimo_gesto = ""
 	return reacciona
+
+
+## 21/12: la FORMA del golpe que está recibiendo un objeto (`Materia.gesto`). Con el Hechizo delante manda él (la previsión pregunta sin golpear); sin él, la del golpe en curso.
+static var ultimo_gesto: String = ""
+
+static func gesto_del_golpe(hechizo: Hechizo) -> String:
+	return Materia.gesto(hechizo) if hechizo != null else ultimo_gesto
 
 
 ## H6: ¿declara el método `metodo` de `obj` un tercer argumento (el `hechizo`)? Se mira UNA vez por script y método (la lista de métodos es cara); un objeto sin script no lo admite.
@@ -3471,7 +3484,7 @@ func _hay_algo_que_reacciona_en(c: Vector2i) -> bool:
 		return true
 	if not is_inside_tree():
 		return false
-	for grupo in ["reactivo3d", Reactivo3D.GRUPO_ARDE, "combate3d", HechizoVivo.GRUPO_TOCA_AGUA]:
+	for grupo in ["reactivo3d", Reactivo3D.GRUPO_ARDE, "combate3d", HechizoVivo.GRUPO_TOCA_AGUA, HechizoVivo.GRUPO_TOCABLE]:
 		for n in get_tree().get_nodes_in_group(grupo):
 			if is_instance_valid(n) and n is Node3D and celda_de((n as Node3D).global_position) == c:
 				return true

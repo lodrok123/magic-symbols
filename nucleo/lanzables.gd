@@ -82,6 +82,7 @@ static func lanzar(mundo: Node3D, lanz: Node, jugador: Node3D, id: String, desde
 	p.jugador = jugador
 	p.desde = desde
 	p.hasta = destino(desde, hacia)
+	p.mirar_muros()                    # 21/12 (choques): si hay un muro en medio, choca y cae delante
 	mundo.add_child(p)
 	PlayLog.event("lanzable", {"objeto": id, "celda": [Terreno3D.celda_de(p.hasta).x, Terreno3D.celda_de(p.hasta).y]})
 	return p

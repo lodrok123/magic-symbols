@@ -206,7 +206,7 @@ static func _firma(m: Material) -> String:
 		var sh: Shader = (m as ShaderMaterial).shader
 		if sh == null:
 			return ""
-		return "S:" + (sh.resource_path if sh.resource_path != "" else str(sh.get_instance_id()))
+		return "S:" + (sh.resource_path if sh.resource_path != "" else _huella_codigo(sh))
 	if not (m is BaseMaterial3D or m is ParticleProcessMaterial):
 		return ""
 	var partes: PackedStringArray = PackedStringArray([m.get_class()])
@@ -219,6 +219,14 @@ static func _firma(m: Material) -> String:
 			TYPE_OBJECT:
 				partes.append("1" if m.get(p["name"]) != null else "0")
 	return "|".join(partes)
+
+
+## 22/12/2026: la huella del código de un shader hecho en el juego (sin archivo). Con el id de instancia de antes, los shaders que cada nivel crea de nuevo (suelo, agua,
+## hierba…) entraban otra vez en cada carga y no salían nunca: 418 por cada ida y vuelta entre dos niveles (herramientas/medir_fugas.gd). Se calcula una vez por shader.
+static func _huella_codigo(sh: Shader) -> String:
+	if not sh.has_meta(&"huella_codigo"):
+		sh.set_meta(&"huella_codigo", sh.code.md5_text())
+	return String(sh.get_meta(&"huella_codigo"))
 
 
 ## 16/12/2026 · TIRONES AL LANZAR (Pablo: «hay pequeños tirones de vez en cuando»). Cada toy carga sus shaders y texturas con `load()` y crea sus

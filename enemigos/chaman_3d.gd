@@ -259,9 +259,7 @@ func _ia(delta: float) -> void:
 	_cd_bola = maxf(0.0, _cd_bola - delta)
 	_cd_flecha = maxf(0.0, _cd_flecha - delta)
 	_seguir_quietud(delta)
-	if _empuje.length() > 0.1:
-		_mover_paso(_empuje * delta, true)
-		_empuje = _empuje.lerp(Vector3.ZERO, clampf(DECAIMIENTO_EMPUJE * delta, 0.0, 1.0))
+	_paso_empuje(delta, false)
 	if _fase_empuje != FASE_NINGUNA or stun_timer > 0.0 or congelado > 0.0 or interrupcion > 0.0:
 		if stun_timer > 0.0:
 			stun_timer -= delta

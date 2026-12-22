@@ -1,0 +1,41 @@
+; catalogo qe_mecha_gotera
+; titulo La mecha bajo la gotera
+; tipo paso
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto muro.roto
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 3
+; diseno Una mecha de setos lleva a la pólvora, con el centro siempre mojado por una gotera: el fuego se para ahí. (química del entorno, 22/12/2026)
+; alternativa A: Quemar la cuerda que corta la gotera, esperar a que seque y encender la mecha.
+; alternativa B: El haz, que pasa por encima del tramo mojado.
+; alternativa C: Quemar el primer tramo, acercarse y secar el centro con dos golpes seguidos.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego cu con flecha desde 8:7 | reposo 14 | golpe fuego 7:3 con flecha desde 9:3 | espera muro roto | max 14 | abre cofre
+; prueba solucion B: reposo 1.5 | golpe fuego 7:3 con linea_x desde 8:3 | espera muro roto | max 14
+; prueba solucion C: golpe fuego 7:3 con flecha desde 9:3 | reposo 12 | golpe fuego 6:3 con flecha desde 8:3, fuego 6:3 con flecha desde 8:3 | espera muro roto | max 14
+; prueba nada_nado: no_cruza 8:4 a 2:3
+; prueba nada_haz_agua: golpe fuego 7:4 con linea_x+linea_x desde 8:4 | nunca muro roto | durante 8
+; prueba nada_haz_muro: golpe fuego 3:5 con linea_x+linea_x desde 3:6 | nunca muro roto | durante 8
+; prueba nada_raido: golpe fuego 7:3 con raido desde 8:3 | nunca muro roto | durante 14
+; prueba nada_muro: golpe fuego 7:3 con linea_z desde 8:3 | nunca muro roto | durante 14
+; prueba nada_flecha: golpe fuego 7:3 con flecha desde 9:3 | nunca muro roto | durante 16
+###########
+##.########
+##.########
+##.zzzzz..#
+##~~~~~~..#
+########..#
+#.........#
+#.........#
+...........
+; muros_ruina 0 0 9 5
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza muro muro 2 2 golpes=6
+; pieza ba barril 2 3
+; pieza go trampa_dragon 6 2 mira=s ciclo=1.0,5 alcance=3 elemento=agua agua=no
+; pieza cu cuerda 8 5
+; puzle corta cuando=cu.rota hace=go.apagar

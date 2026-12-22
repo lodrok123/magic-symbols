@@ -4960,7 +4960,9 @@ func _mallas_de(n: Node, acum: Transform3D, res: Array) -> void:
 			if mi.get_surface_override_material(i) != null:
 				con_nodo = true
 		if con_nodo:
+			var origen: String = Ocluso3D.origen_de(malla)
 			malla = malla.duplicate() as Mesh
+			malla.set_meta(&"malla_origen", origen)       # 22/12: la copia pierde la ruta, y con ella las cachés por malla no acertaban entre niveles
 			for i in range(malla.get_surface_count()):
 				var m: Material = mi.get_surface_override_material(i)
 				if m != null:
@@ -5738,7 +5740,7 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 		if transparencia_jugador:
 			for h in n.find_children("*", "MeshInstance3D", true, false):
 				var mi: MeshInstance3D = h as MeshInstance3D
-				if mi.mesh == null:
+				if mi.mesh == null or mi.material_override != null:      # tapado por el general: la copia no se vería
 					continue
 				for s in range(mi.mesh.get_surface_count()):
 					var m: Material = mi.get_active_material(s)
@@ -5819,7 +5821,7 @@ func _instanciar_escena_pack(id: String, t: Transform3D) -> Node3D:
 	if transparencia_jugador:
 		for h in n.find_children("*", "MeshInstance3D", true, false):
 			var mi: MeshInstance3D = h as MeshInstance3D
-			if mi.mesh == null:
+			if mi.mesh == null or mi.material_override != null:      # tapado por el general: la copia no se vería
 				continue
 			for s in range(mi.mesh.get_surface_count()):
 				var m: Material = mi.get_active_material(s)
@@ -8474,15 +8476,24 @@ func _ruinas_mapa_y_camara() -> void:
 		encargo.name = "EncargoMarimanta"
 		encargo.set_script(load("res://escenas/encargo_marimanta_bosque.gd"))
 		add_child(encargo)
+	# 22/12/2026 (Pablo: «créalo de base para cuando Marimanta te da la habilidad»): el mapa se prepara en TODOS los niveles; solo se apunta desde que ella
+	# lo enseña (Cartografia.desbloqueado). El bosque del encargo lo prepara y lo registra su propio nodo; en Monte Sumicio se sigue viendo la Fraga.
+	if nivel in Cartografia.SIN_MAPA:
+		if Cartografia.alto() == 0:
+			Cartografia.preparar_desde_mapa(Cartografia.NIVEL_ENCARGO)
+	elif nivel != Cartografia.NIVEL_ENCARGO and not Cartografia.preparar_desde_mapa(nivel):
+		Cartografia.preparar(nivel, PackedStringArray())        # sin mapa de letras: la página lo dice, en vez de enseñar el del nivel anterior
+	if estilo == "ruinas" and Cartografia.nivel == nivel:
+		Cartografia.bioma = "ruinas"
 	if not _interior():
 		return
 	camara_por_sala = false
 	camara_zona_muerta = Vector2.ZERO
-	Cartografia.preparar_desde_mapa(nivel)
 
 
-func _cartografiar_ruinas(delta: float) -> void:
-	if not Cartografia.libre or _jugador == null:
+## 22/12: en cualquier nivel (antes, solo en las ruinas de interior). `Cartografia.nivel == nivel` evita apuntar en el mapa de otra zona (Monte Sumicio).
+func _cartografiar_nivel(delta: float) -> void:
+	if _jugador == null or Cartografia.nivel != nivel or nivel == Cartografia.NIVEL_ENCARGO or not Cartografia.desbloqueado():
 		return
 	_t_carto -= delta
 	if _t_carto <= 0.0:
@@ -8653,7 +8664,7 @@ func _process(delta: float) -> void:
 	if not _calor_pendiente.is_empty():
 		_evaporar_hierba(delta)
 	_dt_camara = delta
-	_cartografiar_ruinas(delta)      # 3/12: el mapa de las ruinas se dibuja andando
+	_cartografiar_nivel(delta)       # 3/12 en las ruinas, 22/12 en todos: el mapa se dibuja andando
 	_actualizar_pozos(delta)
 	_vigilar_alturas(delta)
 	if _jugador != null:

@@ -29,6 +29,14 @@ static var _vistas := 0
 static var libre: bool = false
 
 
+## 22/12/2026 (Pablo: «que el mapa sea natural; créalo de base para cuando Marimanta te da la habilidad»): el mapa vale para CUALQUIER nivel con mapa de letras,
+## no solo para el bosque del encargo. Antes de Marimanta no se apunta nada; desde que lo enseña, cada nivel que se pisa se dibuja (lo engancha la maqueta).
+## `bioma` dice cómo se dibuja la masa «#»: árboles en el bosque, rayado de roca en la cueva, muros en las ruinas. Sale de la primera línea `; zona` del mapa.
+const SIN_MAPA: Array = ["MonteSumicio"]        ## su mapa de letras es solo la planta de referencia (se edita en la escena): allí se sigue viendo la Fraga
+static var bioma: String = "bosque"
+static var lugares: Array = []                  ## [{"zona": Rect2i, "nombre": String}]: los rótulos del nivel que merecen nombre en el mapa
+
+
 static func desbloqueado() -> bool:
 	return libre or EncargoMarimanta.recibido()
 
@@ -50,6 +58,8 @@ static func preparar(p_nivel: String, p_letras: PackedStringArray, p_salidas: Ar
 	nivel = p_nivel
 	letras = p_letras
 	salidas = p_salidas
+	bioma = "bosque"
+	lugares = []
 	jugador = Vector2i(-1, -1)
 	var n := ancho() * alto()
 	_visto = _leer(_clave(nivel, "visto"), n)
@@ -71,6 +81,8 @@ static func preparar_desde_mapa(p_nivel: String) -> bool:
 		return false
 	var filas := PackedStringArray()
 	var sal: Array = []
+	var lug: Array = []
+	var bio: String = ""
 	for l in FileAccess.get_file_as_string(ruta).replace("\r", "").split("\n"):
 		if l.begins_with(";"):
 			var t := l.split(" ", false)
@@ -78,14 +90,63 @@ static func preparar_desde_mapa(p_nivel: String) -> bool:
 				for p in t:
 					if p.begins_with("a="):
 						var destino := p.trim_prefix("a=").get_slice(":", 0)
-						sal.append({"celda": Vector2i(int(t[4]), int(t[5])), "nombre": NOMBRES.get(destino, destino)})
+						sal.append({"celda": Vector2i(int(t[4]), int(t[5])), "nombre": nombre_de(destino)})
+			elif t.size() >= 4 and t[1] == "zona":
+				if bio == "":
+					bio = t[3]                 # la primera zona es la del nivel entero
+				else:
+					_apuntar_lugar(lug, t)
 		elif l != "" and filas.size() < 400:
 			filas.append(l)
 	preparar(p_nivel, filas, sal)
+	bioma = bio if bio in ["cueva", "ruinas"] else "bosque"
+	lugares = lug
 	return true
 
 
-const NOMBRES: Dictionary = {"MonteSumicio": "Monte Sumicio", "Cueva": "La Cueva"}
+## Un rótulo del mapa (`; zona x0,y0..x1,y1 tipo nombre=… rotulo=…`). Fuera las salas de puzle (`pz_…`: su rótulo cuenta la solución), la entrada y los pasos a
+## otro nivel (ya llevan el nombre de su salida) y los repetidos.
+static func _apuntar_lugar(lista: Array, t: PackedStringArray) -> void:
+	var rotulo: String = ""
+	for p in t:
+		if p.begins_with("nombre=pz_"):
+			return
+		if p.begins_with("rotulo=") or p.begins_with("titulo="):
+			rotulo = p.get_slice("=", 1).replace("_", " ")
+	if rotulo == "" or rotulo.begins_with("La entrada") or rotulo.begins_with("El paso a"):
+		return
+	for l in lista:
+		if String(l["nombre"]) == rotulo:
+			return
+	var a: PackedStringArray = t[2].get_slice("..", 0).split(",")
+	var b: PackedStringArray = t[2].get_slice("..", 1).split(",")
+	if a.size() == 2 and b.size() == 2:
+		var p0 := Vector2i(int(a[0]), int(a[1]))
+		lista.append({"zona": Rect2i(p0, Vector2i(int(b[0]), int(b[1])) - p0 + Vector2i.ONE), "nombre": rotulo})
+
+
+const NOMBRES: Dictionary = {"MonteSumicio": "Monte Sumicio", "Cueva": "La Cueva", "Cueva_Terrafina": "Cueva de Terra Fina", "Bosque01Prototipo01": "Bosque 01",
+	"BosqueProto01": "Bosque 01", "BosqueProto02": "Bosque 02", "Bosque02Prototipo01": "Bosque 02", "BosqueCabana": "Senda del guardabosques",
+	"PtCanouroJefe": "Cueva del Canouro", "Ruinas_01": "Gondemunde"}
+
+
+## El nombre que se lee en el mapa (el del nivel o el de una salida).
+static func nombre_de(n: String) -> String:
+	return String(NOMBRES.get(n, n.replace("_", " ")))
+
+
+## ¿Se ha visto bastante de un lugar como para ponerle nombre? (un tercio de lo que se pisa en él)
+static func lugar_visto(zona: Rect2i) -> bool:
+	var total: int = 0
+	var vistas: int = 0
+	for y in range(zona.position.y, zona.end.y):
+		for x in range(zona.position.x, zona.end.x):
+			var c := Vector2i(x, y)
+			if cuenta(c):
+				total += 1
+				if visto(c):
+					vistas += 1
+	return total > 0 and vistas * 3 >= total
 
 
 static func letra(c: Vector2i) -> String:

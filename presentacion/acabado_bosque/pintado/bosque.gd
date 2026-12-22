@@ -101,6 +101,8 @@ func iniciar(scene, paint):
 	}
 	void fragment(){ALBEDO=COLOR.rgb*1.3;ALPHA=.72;}"""
 	listo=true
+	if DisplayServer.get_name() != "headless":
+		_instalar_fraga.call_deferred()
 	_process(0.)
 
 func _process(delta:float):
@@ -256,3 +258,14 @@ func subdivide7():
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,mesh.surface_get_arrays(1))
 		out.surface_set_material(1,mesh.surface_get_material(1))
 		mm.mesh=out
+
+# El acabado se activa desde el bioma, también para los mapas regenerados.
+func _instalar_fraga():
+	if not is_instance_valid(current_scene) or current_scene.has_node("FragaLuz"):
+		return
+	var mapa := String(current_scene.nivel)
+	if not (mapa.begins_with("Bosque") or (mapa.begins_with("Pt") and mapa.contains("Bosque"))):
+		return
+	var luz_fraga := preload("res://presentacion/acabado_bosque/fraga_luz.gd").new()
+	luz_fraga.name = "FragaLuz"
+	current_scene.add_child(luz_fraga)

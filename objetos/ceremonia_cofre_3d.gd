@@ -1165,8 +1165,7 @@ func _mostrar_pista() -> void:
 		var celda: Variant = reto_en if reto_en is Vector2i else null
 		pista = PistaGlifo.crear(_lanz, glifo, pagina_equipada, reto, celda)
 	else:
-		var lz: Node = _lanz
-		var tecla: String = Controles.texto_teclas("libro")
-		get_tree().create_timer(2.4).timeout.connect(func():
-			if is_instance_valid(lz) and lz.has_method("avisar"):
-				lz.call("avisar", "Escríbelo en el libro (%s)" % tecla, Color(1.0, 0.9, 0.6)))
+		if _lanz.has_method("avisar"):
+			# Del lanzador, no de la ceremonia (que ya se está yendo); si el nivel se cierra antes, no salta. Corre también en pausa, como el temporizador de antes.
+			_lanz.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS) \
+					.tween_callback(_lanz.call.bind("avisar", "Escríbelo en el libro (%s)" % Controles.texto_teclas("libro"), Color(1.0, 0.9, 0.6))).set_delay(2.4)

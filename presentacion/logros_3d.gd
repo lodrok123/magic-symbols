@@ -47,9 +47,9 @@ const TABLA: Dictionary = {
 	# Suave: un tono de «pista» y un pulso pequeño. Sin texto: no debe interrumpir.
 	"paso_puzle":       {"sfx": "logro_pista", "motas": 5, "anillo": 0.9, "color": CELESTE},
 	# Lo que más veces se verá: acierto claro pero breve.
-	"puzle_resuelto":   {"sfx": "puzle_resuelto", "motas": 22, "anillo": 1.9, "luz": 1.6, "color": ORO, "texto": "¡Puzle resuelto!", "texto_dura": 2.2, "radial": 0.2},
+	"puzle_resuelto":   {"sfx": "resolucion_puzle", "motas": 22, "anillo": 1.9, "luz": 1.6, "color": ORO, "texto": "¡Puzle resuelto!", "texto_dura": 2.2, "radial": 0.2},
 	# Sala cerrada: pausa de impacto al caer el último enemigo y un pequeño acercamiento.
-	"sala_limpia":      {"sfx": "logro_acierto", "motas": 18, "anillo": 2.8, "luz": 1.2, "color": BLANCO_CALIDO, "texto": "Sala despejada", "texto_dura": 2.2, "hitstop": 0.08, "zoom": 0.10, "radial": 0.5},
+	"sala_limpia":      {"sfx": "resolucion_sala", "motas": 18, "anillo": 2.8, "luz": 1.2, "color": BLANCO_CALIDO, "texto": "Sala despejada", "texto_dura": 2.2, "hitstop": 0.08, "zoom": 0.10, "radial": 0.5},
 	"cofre_aparece":    {"sfx": "logro_brillo", "motas": 16, "anillo": 1.3, "luz": 1.2, "color": ORO},
 	"cofre_abierto":    {"sfx": "cofre_revelado", "motas": 36, "anillo": 2.3, "luz": 2.2, "color": ORO, "texto": "¡Cofre abierto!", "texto_dura": 2.4, "radial": 0.3},
 	# Una puerta de sala que se abre: su sonido de siempre y un polvillo de luz; el texto lo da «sala_limpia», que ocurre en el mismo instante.
@@ -102,6 +102,99 @@ static func _al_logro(nombre: String, punto: Vector3, nodo: Node = null) -> void
 	reproducir(nombre, punto, nodo, _fx)
 
 
+## 22/12 (revisión de SFX en partida): dónde suena cada cosa. Un logro que resuelve algo entero suena en el oído de la jugadora: se tiene que oír siempre, esté donde esté lo
+## resuelto. Los demás, en su pieza, y si no la hay, en el punto del logro (antes, en la raíz de los efectos: el origen del mapa, donde no se oía).
+const EN_EL_OIDO: Array = ["puzle_resuelto", "sala_limpia", "nivel_completado"]
+const VEDA_SALA_MS: int = 3000                   ## el fin de una sala lo avisan el vigía (aquí) y el fin del combate (`Sensacion3D`): suena una sola vez
+static var _ms_sala: int = -99999
+
+## 22/12 (Pablo eligió la B, arpa y flauta): cada enemigo vencido da una nota del arpegio; con el último de una sala o de un grupo, tras un respiro, llega la melodía entera, y la reja
+## se abre cuando la melodía ya ha resuelto. Un enemigo suelto se queda con las cuerdas de siempre (`sala_limpia`): la melodía es para lo que cuesta. Todo en s reales (hay cámara lenta).
+static var RESPIRO_SALA: float = 0.45            ## del último enemigo a la melodía
+static var ESPERA_REJA: float = 1.9              ## del último enemigo a que se abra la reja (0 = a la vez)
+const NOTAS_CAIDA: int = 5                       ## nota_caida_0…4; con más enemigos, vuelve a empezar
+const RESPIRO_NOTA_MS: int = 100                 ## de la muerte a su nota
+const ENTRE_NOTAS_MS: int = 90                   ## varios a la vez: suenan en arpegio, no en acorde
+const OLVIDO_NOTAS_MS: int = 20000
+const VEDA_PUZLE_MS: int = 2500                  ## un contador que se completa y la reja que abre son el mismo puzle
+static var _sala_pendiente: bool = false
+static var _sala_completa: bool = false
+static var _n_nota: int = 0
+static var _ms_nota: int = -99999
+static var _ms_puzle: int = -99999
+
+
+## El sonido de «sala despejada», en el oído de la jugadora y una sola vez aunque lo pidan dos. false = ya había sonado.
+## `completa` = sala o grupo: la melodía; si no, un enemigo suelto: las cuerdas. Si lo piden los dos durante el respiro, gana la melodía.
+static func sonar_sala(origen: Node3D, completa: bool = true) -> bool:
+	if origen == null or not is_instance_valid(origen) or not origen.is_inside_tree():
+		return false
+	var ahora: int = Time.get_ticks_msec()
+	if _sala_pendiente:
+		_sala_completa = _sala_completa or completa
+		return false
+	if ahora - _ms_sala < VEDA_SALA_MS and (_sala_completa or not completa):
+		return false
+	_ms_sala = ahora
+	_sala_pendiente = true
+	_sala_completa = completa
+	_n_nota = 0
+	_en(origen, RESPIRO_SALA, Callable(Logros3D, "_suena_sala").bind(origen.get_instance_id()))
+	return true
+
+
+## Lo que tiene que esperar la reja de la sala que se acaba de resolver (s reales). 0 si no hay melodía de sala por sonar.
+static func espera_reja() -> float:
+	return ESPERA_REJA if _sala_pendiente and _sala_completa and Time.get_ticks_msec() - _ms_sala < VEDA_SALA_MS else 0.0
+
+
+static func _suena_sala(id: int) -> void:
+	_sala_pendiente = false
+	_ms_sala = Time.get_ticks_msec()
+	_al_oido(id, String(TABLA["sala_limpia"]["sfx"]) if _sala_completa else "sala_limpia")
+
+
+## Un enemigo cae y aún quedan otros: su nota (la llama `Sensacion3D.muerte`).
+static func nota_caida(origen: Node3D) -> void:
+	if origen == null or not is_instance_valid(origen) or not origen.is_inside_tree():
+		return
+	var ahora: int = Time.get_ticks_msec()
+	if ahora - _ms_nota > OLVIDO_NOTAS_MS:
+		_n_nota = 0
+	var cuando: int = maxi(ahora + RESPIRO_NOTA_MS, _ms_nota + ENTRE_NOTAS_MS)
+	_ms_nota = cuando
+	_en(origen, float(cuando - ahora) / 1000.0, Callable(Logros3D, "_al_oido").bind(origen.get_instance_id(), "nota_caida_%d" % (_n_nota % NOTAS_CAIDA)))
+	_n_nota += 1
+
+
+## Toca `nombre` en el oído de la jugadora. Va por id y no por nodo: si el nivel ha cambiado durante la espera, no suena ni retiene nada.
+static func _al_oido(id: int, nombre: String) -> void:
+	var origen: Node3D = instance_from_id(id) as Node3D
+	if origen == null or not origen.is_inside_tree():
+		return
+	var oido: Variant = Sfx3D._pos_oyente(origen)
+	Sfx.play_en(origen, nombre, oido as Vector3 if oido != null else origen.global_position)
+
+
+## Temporizador en s reales: ni la cámara lenta ni la pausa (el viaje de la cámara al cofre) lo frenan.
+static func _en(origen: Node3D, s: float, que: Callable) -> void:
+	origen.get_tree().create_timer(s, true, false, true).timeout.connect(que, CONNECT_ONE_SHOT)
+
+
+## Qué suena al resolver un puzle: la melodía corta la primera vez que lo da cada pieza; si se vuelve a abrir (una reja con placa), el sonido breve de antes. "" = nada: acaba de
+## sonar otra melodía y se pisarían.
+static func _sfx_puzle(nodo: Node) -> String:
+	var ahora: int = Time.get_ticks_msec()
+	if _sala_pendiente or ahora - _ms_sala < VEDA_SALA_MS or ahora - _ms_puzle < VEDA_PUZLE_MS:
+		return ""
+	if nodo != null and is_instance_valid(nodo):
+		if nodo.has_meta("melodia_dada"):
+			return "puzle_resuelto"
+		nodo.set_meta("melodia_dada", true)
+	_ms_puzle = ahora
+	return "resolucion_puzle"
+
+
 ## Hace la respuesta: sonido, destello, rótulo, hitstop y zoom. Devuelve la fila resuelta más lo que se ha hecho de verdad
 ## (`hizo_texto`, `hizo_hitstop`, `hizo_zoom`, `hizo_sfx`, `hizo_vfx`); {} si el logro no está en la tabla.
 static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_fx: Node3D = null) -> Dictionary:
@@ -130,9 +223,16 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 				fila["sfx"] = "brasero_linde_paso"
 			"puzle_resuelto":
 				fila["sfx"] = "brasero_linde_resuelto"
+	if String(fila["sfx"]) == "resolucion_puzle":
+		fila["sfx"] = _sfx_puzle(nodo)
 	for clave in ["sfx", "sfx2"]:
 		if String(fila[clave]) != "":
-			Sfx.play(origen, String(fila[clave]))
+			if nombre == "sala_limpia":
+				sonar_sala(padre)
+			else:
+				var donde: Vector3 = (origen as Node3D).global_position if origen != padre else punto
+				var oido: Variant = Sfx3D._pos_oyente(padre) if nombre in EN_EL_OIDO else null
+				Sfx.play_en(origen, String(fila[clave]), oido as Vector3 if oido != null else donde)
 			fila["hizo_sfx"] = true
 	if int(fila["motas"]) > 0:
 		VfxKit3D.oro_motas(padre, punto, int(fila["motas"]), VIDA_MOTAS, TAM_MOTAS, VEL_MOTAS, false, false, 0.25, Vector3.UP, 70.0)

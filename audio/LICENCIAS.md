@@ -1,5 +1,9 @@
 # De dónde sale cada sonido
 
+## Resolución de sala y puzle (22/12/2026)
+
+`resolucion_sala.ogg`, `resolucion_puzle.ogg` y `nota_caida_0..4.ogg`: melodía y síntesis propias (`audio/gen_sfx_resolucion.py`), sin muestras. Elegidas por Pablo entre tres familias.
+
 ## Prototipo de avisos naturales (1/12/2026)
 
 Pendientes de validación auditiva en partida. `sn_aviso_goblin_respiro.wav`: recorte de `CREAHmn_Violent Humanoid Creature Exhale Short 4_SNDBTS_VB-SE.wav`, SoundBits Vox Bestiae, lote Sonniss GDC 2026. `sn_aviso_limo_compresion.wav`: `OBJTape_VelcroSqueeze01_InMotionAudio_Velcro.wav`, InMotionAudio, y textura invertida de `sn_limo_golpe_0.ogg` (Epic Stock Media, mismo lote). Ambos conservan la exclusión de publicación como recursos sueltos. `aviso_golem_roce.wav`: derivado del arrastre de piedra CC0 de kdd ya documentado. `aviso_natural_respaldo.wav`: copia del aviso sintetizado propio con −13 dB. Recortes, ajustes y mediciones en `output/prueba_avisos_naturales_2026-12-01/preparar.py` y `propuestas.json`.

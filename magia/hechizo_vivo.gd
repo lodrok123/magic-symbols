@@ -112,6 +112,10 @@ const CONTACTO_V2: PackedStringArray = ["solido", "liquido", "campo"]
 ## 13/11: Area3D reactivas que NO son Reactivo3D (el pulsador de agua, la barrera de fuego `B` del mapa) y que el agua de un volumen líquido (agua + ᛜ) debe tocar por contacto, como las toca la flecha
 ## de agua (su misma regla, por Materia, en su `on_spell_hit`/`spell_reacts`). Solo el estado líquido las busca: una barrera de tierra o fuego no pulsa ni apaga nada más de lo que ya hace.
 const GRUPO_TOCA_AGUA: String = "toca_agua"
+## 21/12: objetos que reaccionan y NO son Reactivo3D (jarrón, caja, barril, planta, colmena, nido). La flecha y el haz los tocaban con su rayo; el toque y el muro quieto, que
+## golpean por casillas, no los encontraban. Entran en todos los contactos por casilla.
+const GRUPO_TOCABLE: String = "toca_hechizo"
+const GRUPOS_CONTACTO: Array = ["reactivo3d", "combate3d", GRUPO_TOCABLE]
 const VIDA_MIN_SOLIDEZ_V2: float = 2.0    ## s que dura la solidez de lo que no persiste (agua, rayo)
 
 ## --- HC4 (18/10; HECHIZO_CLASE §2.2 y §2.3): el hechizo que SE MUEVE y los eventos ---
@@ -1623,7 +1627,7 @@ func _vivir(ctx: Dictionary, solidez: float, refleja: bool) -> int:
 	if (ctx["celdas"] as Array).is_empty():
 		return 0
 	if CONTACTO_V2.has(String(ctx["estado"])) or vuelta:
-		_contacto(ctx, ["reactivo3d", "combate3d", GRUPO_TOCA_AGUA] if String(ctx["estado"]) == "liquido" else ["reactivo3d", "combate3d"])                                    # R2: en la vuelta TODOS los estados golpean lo que cruzan (en la ida los de zona lo hacen por su pulso)
+		_contacto(ctx, GRUPOS_CONTACTO + [GRUPO_TOCA_AGUA] if String(ctx["estado"]) == "liquido" else GRUPOS_CONTACTO)                                    # R2: en la vuelta TODOS los estados golpean lo que cruzan (en la ida los de zona lo hacen por su pulso)
 	if vuelta:
 		return 0                                           # …pero sin repetir la materia
 	if seco:
@@ -1701,9 +1705,9 @@ func _registrar_calor(obj: Node) -> void:
 func _golpes_del_camino(ctx: Dictionary) -> void:
 	var tocados: Dictionary = ctx["tocados"]
 	for gp in ctx["golpes"]:
-		var obj: Node = gp["obj"]
-		if not is_instance_valid(obj):
+		if not is_instance_valid(gp["obj"]):          # 22/12: antes de asignarlo con tipo; la pieza puede haber desaparecido entre el trazo y el golpe
 			continue
+		var obj: Node = gp["obj"]
 		if not seco and not _haz_estado.is_empty():
 			_registrar_calor(obj)
 		if tocados.has(obj.get_instance_id()):
@@ -1730,7 +1734,7 @@ func _haz_antorchas_pared(ctx: Dictionary) -> void:
 
 
 ## Golpe de contacto de los estados que no lo dan en su materia: a cada reactivo y enemigo de las casillas, una vez por hechizo.
-func _contacto(ctx: Dictionary, grupos: Array = ["reactivo3d", "combate3d"]) -> void:
+func _contacto(ctx: Dictionary, grupos: Array = GRUPOS_CONTACTO) -> void:
 	var tocados: Dictionary = ctx["tocados"]
 	var celdas: Dictionary = {}
 	for c in ctx["celdas"]:
@@ -2216,6 +2220,7 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	z.dano_periodico = h.dano_periodico
 	if h.toque:
 		z.set_meta("toque", true)
+	z.set_meta("gesto", Materia.gesto(h))
 	if Lanzador3D.MuroFuego.aplica(h) and not bool(ctx.get("impacto", false)):
 		var pie := z.origen
 		pie.y = float(ctx.get("suelo_muro", pie.y))
@@ -2345,15 +2350,22 @@ static func _objetos_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
 	var d: Vector3 = z.dir
 	# 28/10 (Gruta Batida): también lo inflamable que no es Reactivo3D (la cuerda que sostiene un puente, un barril): la llama que nace encima lo prende.
 	var objetos: Array = _en_plasma(lanzador, z, "reactivo3d")
-	for obj in _en_plasma(lanzador, z, Reactivo3D.GRUPO_ARDE):
-		if not objetos.has(obj) and obj.has_method("on_spell_hit"):
-			objetos.append(obj)
+	for grupo in [Reactivo3D.GRUPO_ARDE, GRUPO_TOCABLE]:
+		for obj in _en_plasma(lanzador, z, grupo):
+			if not objetos.has(obj) and obj.has_method("on_spell_hit"):
+				objetos.append(obj)
 	for obj in objetos:
 		if z.tocados.has(obj.get_instance_id()):
 			continue
 		z.tocados[obj.get_instance_id()] = true
-		lanzador._golpear(obj, z.rune, d, (obj as Node3D).global_position, 0, false, z.origen)
+		_golpe_de_zona(lanzador, z, obj, d)
 
+
+## 21/12: el golpe de una zona a un objeto. La zona no lleva el Hechizo, solo su forma (meta `gesto`, `_abrir_zona`): se deja dicha para que el objeto la lea (`Lanzador3D.gesto_del_golpe`).
+static func _golpe_de_zona(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2, obj: Node, d: Vector3) -> void:
+	Lanzador3D.ultimo_gesto = String(z.get_meta("gesto", ""))
+	lanzador._golpear(obj, z.rune, d, (obj as Node3D).global_position, 0, false, z.origen)
+	Lanzador3D.ultimo_gesto = ""
 
 
 ## B7: el daño de una zona o descarga de TU hechizo sobre ti, si estás dentro de sus `celdas` y ya pasó la gracia (`edad_s` desde que lanzaste). Va por `Jugador3D.dano_ambiental` (invulnerabilidad,
@@ -2379,11 +2391,11 @@ static func pulso_gas(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
 			e.call("push", z.dir, Lanzador3D.FUERZA_EMPUJE * z.rune.empuje * z.intervalo)
 			if sopla:
 				VfxToyJuego.aura_viento(e, maxf(0.65, z.intervalo + 0.22))
-	for obj in nodos_en(lanzador, "reactivo3d", z.celdas):
+	for obj in nodos_en(lanzador, "reactivo3d", z.celdas) + nodos_en(lanzador, GRUPO_TOCABLE, z.celdas):
 		if z.tocados.has(obj.get_instance_id()):
 			continue
 		z.tocados[obj.get_instance_id()] = true
-		lanzador._golpear(obj, z.rune, z.dir, (obj as Node3D).global_position, 0, false, z.origen)
+		_golpe_de_zona(lanzador, z, obj, z.dir)
 
 
 ## PULSO DE CAMPO: ralentiza (el `lento` de Combate3D dura un poco más que el pulso, así no parpadea entre uno y otro).
@@ -2536,7 +2548,7 @@ func _materia_seca(ctx: Dictionary) -> int:
 		"plasma":
 			_contacto(ctx)
 		"gas":
-			_contacto(ctx, ["reactivo3d"])
+			_contacto(ctx, ["reactivo3d", GRUPO_TOCABLE])
 		"liquido":
 			return (ctx["celdas"] as Array).size()         # el agua no marca casillas: va a la simulación del agua (`_materia_liquido`), que aquí no se corre
 	if rune != null and rune.deja != "":

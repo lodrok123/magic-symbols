@@ -840,20 +840,10 @@ func _agua_que_entra() -> bool:
 
 ## 5/11/2026 · PLACA DE PESO (`peso_min` > 0, docs/ROCAS_EMPUJABLES_2026-11-05.md): lo que hay en su casilla del grupo `peso` suma su `peso_valor` (roca pequeña 1, mediana 2, bloque de piedra 3;
 ## cualquier otro «peso», p. ej. el bloque de tierra del hechizo, vale 1). Se pisa con `peso_min` o más. La jugadora y `cuerpos` NO cuentan: la placa pide carga, no presencia.
+## 22/12: la cuenta es la común (`nucleo/peso_3d.gd`): también pesan un barril (1) y un enemigo (1).
+const Peso = preload("res://nucleo/peso_3d.gd")
 func peso_en_casilla() -> int:
-	var total: int = 0
-	if not is_inside_tree():
-		return 0
-	var tierra_contada: bool = false
-	for n in get_tree().get_nodes_in_group("peso"):
-		if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
-			total += int(n.get("peso_valor")) if n.get("peso_valor") != null else 1
-			tierra_contada = tierra_contada or String(n.name).begins_with("PlataformaTierra") or String(n.name).begins_with("BloqueTierra")
-	# 6/12/2026 (Pablo: «toda tierra que esté en esa casilla hará de peso»): la tierra que no es un nodo «peso» en ESTA casilla también pesa 1: la capa de
-	# tierra + suelo a los pies, el muro de tierra (línea) y la casilla de en medio de un tramo de suelo (su nodo está en el centro del tramo, no aquí).
-	if not tierra_contada and _tierra_de_hechizo():
-		total += 1
-	return total
+	return Peso.en_casilla(get_tree(), celda) if is_inside_tree() else 0
 
 
 ## ¿Hay tierra de un hechizo en la casilla de la placa? Lo sabe el lanzador (`Lanzador3D.hay_tierra_en`).
@@ -886,6 +876,8 @@ func _alguien_encima() -> bool:
 		for n in get_tree().get_nodes_in_group("peso"):
 			if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
 				return true
+	if not solo_pisada and is_inside_tree() and Peso.Choques.PESO_COMUN and Peso.barriles_en(get_tree(), celda) > 0:
+		return true                       # 22/12: un barril encima también la pisa
 	if not solo_pisada and _tierra_de_hechizo():
 		return true                       # 6/12: cualquier tierra en la casilla la pisa (ver `peso_en_casilla`)
 	for grupo in ["spellcaster", "player"]:

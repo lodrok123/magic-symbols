@@ -561,8 +561,11 @@ static func no_puedes(lanz: Lanzador3D, indice: int = -1) -> void:
 		var img: Image = Apuntado3D.imagen_cursor(Apuntado3D.COLOR_NO, true)
 		var tex := ImageTexture.create_from_image(img)
 		Input.set_custom_mouse_cursor(tex, Input.CURSOR_ARROW, Vector2(Apuntado3D.TAM_CURSOR, Apuntado3D.TAM_CURSOR) * 0.5)
+		# Por referencia débil: al salir del nivel el lanzador se libera antes, y entonces el cursor también hay que devolverlo (se quedaba en rojo).
+		var ref: WeakRef = weakref(lanz)
 		lanz.get_tree().create_timer(T_CURSOR_NO, true, false, true).timeout.connect(func() -> void:
-			if is_instance_valid(lanz) and not lanz.modo_lanzar:
+			var l: Lanzador3D = ref.get_ref() as Lanzador3D
+			if l == null or not l.modo_lanzar:
 				Input.set_custom_mouse_cursor(null))
 
 
@@ -854,6 +857,7 @@ static func muerte(e: Node3D) -> bool:
 		if n == e or not is_instance_valid(n) or bool((n as Object).get("muerto")):
 			continue
 		if (n as Node3D).global_position.distance_to(pj_pos) <= RADIO_SALA:
+			Logros3D.nota_caida(j as Node3D)      # 22/12: una nota por enemigo; con el último, la melodía
 			return false
 	cuenta["ultimo"] = int(cuenta["ultimo"]) + 1
 	camara_lenta(e)
@@ -1071,7 +1075,7 @@ class DirectorSensacion extends Node:
 				en_combate = false
 				if todos_caidos and not _vistos.is_empty():
 					Sensacion3D.cuenta["sala_limpia"] = int(Sensacion3D.cuenta["sala_limpia"]) + 1
-					Sfx.play(jugadora, "sala_limpia")
+					Logros3D.sonar_sala(jugadora, _vistos.size() >= 2)      # 22/12: una sola vez, también si el vigía ya lo ha dado; un enemigo suelto no da la melodía
 				PlayLog.event("combate_acaba", {"limpia": todos_caidos})
 				Estadisticas.acaba_encuentro()
 				_vistos.clear()

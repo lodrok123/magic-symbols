@@ -1,0 +1,120 @@
+extends RefCounted
+## Atrezo de la Fraga. Los puntos se colocan con la altura del terreno de cada nivel.
+static func parte(p: Node3D, forma: String, pos: Vector3, tam: Vector3, color: String, brillo := 0.0) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	match forma:
+		"bola":
+			var s := SphereMesh.new()
+			s.radial_segments = 12
+			s.rings = 6
+			n.mesh = s
+		"cono":
+			var k := CylinderMesh.new()
+			k.top_radius = 0
+			k.radial_segments = 8
+			n.mesh = k
+		_:
+			n.mesh = BoxMesh.new()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(color)
+	if brillo > 0.0:
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = brillo
+	n.material_override = m
+	n.position = pos
+	n.scale = tam / Vector3(1, 2 if forma != "caja" else 1, 1)
+	p.add_child(n)
+	return n
+
+static func luz(p: Node3D, color: String, h: float, alcance: float) -> void:
+	var l := OmniLight3D.new()
+	l.position.y = h
+	l.light_color = Color(color)
+	l.omni_range = alcance
+	l.light_energy = 1.5
+	p.add_child(l)
+
+static func montar(p: Node3D, tipo: String) -> void:
+	var madera := "68462e"
+	var piedra := "827e67"
+	match tipo:
+		"raposa":
+			parte(p,"bola",Vector3(0,.71,0),Vector3(.74,1.15,.85),"c36429",.72)
+			parte(p,"bola",Vector3(0,1.37,.1),Vector3(.93,.8,.82),"ed8737",.72)
+			parte(p,"bola",Vector3(0,1.24,.43),Vector3(.51,.34,.43),"ffdfa1",.9)
+			parte(p,"bola",Vector3(0,1.28,.65),Vector3.ONE*.15,"251c19")
+			for i in [-1,1]:
+				parte(p,"cono",Vector3(.29*i,1.82,.12),Vector3(.39,.66,.42),"cc5f23",.9).rotation.z = -.25*i
+				parte(p,"bola",Vector3(.2*i,1.46,.46),Vector3.ONE*.11,"fff5c1",3)
+			parte(p,"bola",Vector3(.57,.48,-.04),Vector3(.5,1.46,.48),"ed8737",.8).rotation.z = -.91
+			parte(p,"bola",Vector3(1.05,.89,-.04),Vector3(.34,.62,.34),"ffedc8",1.3).rotation.z = -.69
+			luz(p,"ffad54",1.85,5)
+		"lapida":
+			parte(p,"caja",Vector3(0,.12,0),Vector3(1.45,.24,.8),piedra)
+			parte(p,"caja",Vector3(0,.82,0),Vector3(1,1.25,.42),piedra)
+			parte(p,"bola",Vector3(0,1.4,0),Vector3(1,.82,.41),piedra)
+			parte(p,"caja",Vector3(0,1,.22),Vector3(.1,.66,.06),"464638")
+			parte(p,"caja",Vector3(0,1.13,.22),Vector3(.5,.1,.06),"464638")
+		"caixa":
+			parte(p,"caja",Vector3(0,.48,0),Vector3(1.55,.91,1),madera)
+			parte(p,"caja",Vector3(0,.99,0),Vector3(1.7,.21,1.13),"75bfc4",.45)
+			for i in [-1,1]:
+				parte(p,"caja",Vector3(.52*i,.55,0),Vector3(.12,1.11,1.15),"395463")
+			parte(p,"caja",Vector3(0,.7,.53),Vector3(.26,.26,.08),"99ebef",1.4).rotation.z = PI/4
+		"horno":
+			parte(p,"caja",Vector3(0,.9,0),Vector3(2.4,1.8,1.8),piedra)
+			parte(p,"bola",Vector3(0,1.68,0),Vector3(2.39,1.55,1.8),piedra)
+			parte(p,"caja",Vector3(-.5,2.4,-.23),Vector3(.7,1.6,.7),"625748")
+			parte(p,"caja",Vector3(0,.84,.93),Vector3(1.55,1.17,.12),"302419")
+			for i in range(-2,3):
+				parte(p,"cono",Vector3(i*.21,.65,1.07),Vector3(.41,.84-.2*abs(i),.3),"ff8b38",2.4)
+			luz(p,"ffab53",1.8,7)
+		"mano":
+			parte(p,"caja",Vector3(0,1.85,0),Vector3(3.1,3.7,.3),madera)
+			for i in range(-2,3):
+				parte(p,"caja",Vector3(i*.57,1.86,.19),Vector3(.53,3.7,.14),"966642")
+			parte(p,"bola",Vector3(0,1.59,.31),Vector3(1.33,1.38,.13),"c32218",.5)
+			for i in range(5):
+				parte(p,"bola",Vector3(-.85+i*.35,2.29 if i else 1.92,.31),Vector3(.27,1.37 if i else 1.02,.16),"d32114",.45).rotation.z = .27*(2-i)
+		"tipi","collo":
+			var guardia: Node3D = load("res://arte/piezas/sumicio/sumiciu.tscn").instantiate()
+			guardia.set("oficio",0 if tipo=="tipi" else 1)
+			guardia.set("estatura",1.3 if tipo=="tipi" else 1.17)
+			guardia.set("nombre_visible",tipo.capitalize())
+			guardia.set("ropa",Color("b43928"))
+			p.add_child(guardia)
+			var alto: float = guardia.get("estatura")
+			parte(p,"cono",Vector3(0,alto+.11,0),Vector3(.74,.58,.74),"a82918").rotation.z = .24 if tipo=="tipi" else -.19
+			var rotulo := guardia.get_node_or_null("Nombre") as Label3D
+			if rotulo:
+				rotulo.pixel_size = .006
+				rotulo.position.y = alto+.61
+		"viajero":
+			parte(p,"cono",Vector3(0,.79,0),Vector3(1.02,1.65,.91),"425f55")
+			parte(p,"bola",Vector3(0,1.55,.04),Vector3(.68,.75,.66),"d39e71")
+			parte(p,"cono",Vector3(0,2.06,0),Vector3(.94,.91,.94),"9e7943").rotation.z = .19
+			for i in [-1,1]:
+				parte(p,"bola",Vector3(.14*i,1.58,.34),Vector3.ONE*.09,"302419")
+			parte(p,"caja",Vector3(.63,1,0),Vector3(.08,2,.08),madera)
+			parte(p,"bola",Vector3(.63,2,0),Vector3.ONE*.23,"f9cf76",1.4)
+		"raiz":
+			for i in range(4):
+				parte(p,"bola",Vector3(0,.22,i*.54-1.1),Vector3(2.4,.51,.63),madera).rotation.y = .3*i
+			parte(p,"caja",Vector3(0,.78,0),Vector3(.68,1.4,.66),piedra)
+			for i in [-1,1]:
+				parte(p,"caja",Vector3(.1,.98+.16*i,.35),Vector3(.48,.068,.07),"ffc473",1.6).rotation.z = .68*i
+			luz(p,"ffa854",1.65,4)
+		"cantarela","poliporo","amanita","menta","sabugueiro","anemona":
+			var colores := {"cantarela":"ffb638","poliporo":"ef811f","amanita":"e24230","menta":"81dc95","sabugueiro":"a580d8","anemona":"fff1d1"}
+			for i in range(5):
+				var lado := Vector3(sin(i*2.4),0,cos(i*2.4))*.35
+				var h := .33+.11*(i%3)
+				parte(p,"caja",lado+Vector3.UP*h*.5,Vector3(.08,h,.08),"739153")
+				parte(p,"bola",lado+Vector3.UP*h,Vector3(.45,.22,.45),colores[tipo],.45)
+		"rastro":
+			for i in range(6):
+				parte(p,"bola",Vector3(.29*(1 if i%2 else -1),.035,.52*i-1.4),Vector3(.38,.09,.55),"473723")
+		_:
+			parte(p,"caja",Vector3(0,.75,0),Vector3(.17,1.5,.17),madera)
+			parte(p,"caja",Vector3(0,1.27,0),Vector3(1.3,.57,.16),"b0834c")

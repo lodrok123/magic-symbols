@@ -113,6 +113,9 @@ func _ready() -> void:
 	add_child(forma)
 	add_to_group("rompible")
 	add_to_group("explosionable")
+	add_to_group(HechizoVivo.GRUPO_TOCABLE)   # 21/12: el toque y el muro quieto también lo alcanzan
+	if tipo == "caja":
+		add_to_group(preload("res://mundo/quimica_entorno_3d.gd").GRUPO)      # 22/12: prende con el fuego de al lado (`recibir_fuego`)
 	add_to_group("cogible")                 # 4/11: se puede coger y lanzar (CargarObjeto3D.COGIBLES[tipo])
 	set_meta("cogible", tipo)
 	if nivel != "" and Flags.i().tiene(flag()):
@@ -190,9 +193,31 @@ func _poner_modelo() -> void:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> void:
 	if rune_data == null:
 		return
+	# 21/12: el TOQUE va con cuidado. Un jarrón no se rompe con él: se llena (o se vacía, si lo que lleva y lo que recibe se anulan). La flecha, el haz y el muro lo rompen, como siempre.
+	if _es_toque_de_jarron(rune_data, _hechizo):
+		match reaccion_a(rune_data, _hechizo):
+			"llena_brasas", "llena_agua":
+				llenar(String(JarronCargado.LLENA[_via(rune_data, _hechizo)]))
+				return
+			"apaga", "vapor":
+				vaciar()
+				return
+			"":
+				return
 	if tipo == "caja" and not ardiendo and Materia.via(Materia.de(_hechizo if _hechizo != null else rune_data)) == "fuego" and prender_fuego():
 		return
 	romper()
+
+
+## 22/12 · Química del entorno: la caja prende con el fuego de al lado (hierba, arbusto, gas). El jarrón no: es barro.
+func recibir_fuego(desde: Vector3, _causa: String) -> bool:
+	if tipo != "caja":
+		return false
+	var antes: Vector3 = Lanzador3D.ultimo_impacto
+	Lanzador3D.ultimo_impacto = desde
+	var prendio: bool = prender_fuego()
+	Lanzador3D.ultimo_impacto = antes
+	return prendio
 
 
 ## 13/12: la caja prende. false si no puede arder (ya rota, en brazos, ya ardiendo o sin modelo que quemar): quien llama la rompe como antes.
@@ -231,7 +256,61 @@ func _process(delta: float) -> void:
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
-	return rune_data != null and not roto_ya
+	return reaccion_a(rune_data, _hechizo) != ""
+
+
+## 21/12: qué le haría este hechizo, con el nombre que enseña la previsión. "" = nada (lo atraviesa).
+func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
+	if rune_data == null or roto_ya:
+		return ""
+	if _es_toque_de_jarron(rune_data, hechizo):
+		return JarronCargado.toque(contenido, _via(rune_data, hechizo))
+	if tipo == "caja" and not ardiendo and _via(rune_data, hechizo) == "fuego":
+		return "arde"
+	return "rompe"
+
+
+func _via(rune_data: RuneData, hechizo: Hechizo) -> String:
+	return Materia.via(Materia.de(hechizo if hechizo != null else rune_data))
+
+
+func _es_toque_de_jarron(rune_data: RuneData, hechizo: Hechizo) -> bool:
+	return tipo == "jarron" and JarronCargado.ACTIVO and Lanzador3D.gesto_del_golpe(hechizo) == "toque" and JarronCargado.LLENA.has(_via(rune_data, hechizo))
+
+
+## 21/12: el jarrón pasa a llevar `que` (brasas o agua): marca visible, pista «Coger (brasas)» y su efecto cuando se rompa.
+func llenar(que: String) -> void:
+	if roto_ya or tipo != "jarron" or JarronCargado.fila_de(que).is_empty():
+		return
+	_quitar_marca()
+	contenido = que
+	_marca = JarronCargado.poner_marca(self, contenido, _alto())
+	Sfx.play(self, "agua" if que == "agua" else "fuego")
+	PlayLog.event("variante_forma", {"objeto": "jarron", "gesto": "toque", "efecto": "llena_%s" % que})
+
+
+## 21/12: el agua apaga las brasas y las brasas evaporan el agua: queda vacío y entero.
+func vaciar() -> void:
+	PlayLog.event("variante_forma", {"objeto": "jarron", "gesto": "toque", "efecto": "vacia_%s" % contenido})
+	_quitar_marca()
+	contenido = ""
+	Sfx.play(self, "agua")
+	if get_parent() is Node3D and is_inside_tree():
+		VfxPuzle3D.vapor(get_parent() as Node3D, position + Vector3(0.0, _alto(), 0.0), 0.8)
+
+
+func _quitar_marca() -> void:
+	if _marca != null and is_instance_valid(_marca):
+		remove_child(_marca)
+		_marca.queue_free()
+	_marca = null
+
+
+## 21/12 («el haz calienta»): sostener el haz de fuego sobre la caja que arde la consume antes.
+const CALOR_CAJA: float = 1.5
+func calentar(segundos: float, elemento: String) -> void:
+	if ardiendo and elemento == "fuego":
+		_arde_t -= segundos * CALOR_CAJA
 
 
 func carried_element() -> RuneData:

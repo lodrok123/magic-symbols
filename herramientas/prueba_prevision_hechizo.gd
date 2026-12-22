@@ -672,7 +672,7 @@ func _caso_piezas(oeste: Vector3) -> void:
 	await avanzar_s(2.2)
 	_ok("23 tierra a muro: de verdad se rompe", mu.roto_ya)
 	lanzador.cambios_hechizo = {}
-	# fuego al muro: no reacciona
+	# 21/12 (choque térmico en cualquier muro): el fuego lo pone al rojo; antes no reaccionaba
 	var mu2 := MuroAgrietado3D.new()
 	mu2.preparar(Vector2i(9, 31), 2)
 	maqueta.add_child(mu2)
@@ -680,7 +680,7 @@ func _caso_piezas(oeste: Vector3) -> void:
 	await avanzar(3)
 	datos = _preparar(Vector2i(11, 31), "fuego", ["flecha"])
 	prev = _predecir("24 fuego a un muro agrietado", datos, oeste)
-	_ok("24 fuego a muro agrietado: no reacciona (sin entrada de pieza)", _entrada(prev, "pieza", mu2).is_empty(), _resumen(prev))
+	_ok("24 fuego a muro agrietado: se prevé «calienta»", String(_entrada(prev, "pieza", mu2).get("reaccion", "")) == "calienta", _resumen(prev))
 	lanzador._salir_modo(true)
 	lanzador._preparado = {}
 	_limpiar()

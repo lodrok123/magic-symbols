@@ -1238,8 +1238,7 @@ void fragment() {
 			var c: Node3D = _combustion
 			_rescoldo = c
 			if is_inside_tree():
-				get_tree().create_timer(0.9).timeout.connect(func() -> void:
-					if is_instance_valid(c): c.queue_free())
+				get_tree().create_timer(0.9).timeout.connect(c.queue_free)
 			else:
 				c.queue_free()
 			_combustion = null
@@ -1336,11 +1335,8 @@ void fragment() {
 			if fx != null and is_instance_valid(fx):
 				var efectos: Array = [fx.esporas(global_position + Vector3(0.0, 0.6, 0.0)),
 					fx.destellos(global_position + Vector3(0.0, 0.9, 0.0), Vfx3D.COLOR.get("naturaleza", Color(0.45, 0.8, 0.3)))]
-				var vfx: Vfx3D = fx
-				get_tree().create_timer(1.2).timeout.connect(func() -> void:        # esporas y destellos se quedan emitiendo: los suelta quien los pide
-					for ef in efectos:
-						if is_instance_valid(vfx) and is_instance_valid(ef):
-							vfx.apagar(ef as Node3D))
+				for ef: Node3D in efectos:
+					ef.create_tween().tween_callback(fx.apagar.bind(ef)).set_delay(1.2)        # esporas y destellos se quedan emitiendo: los suelta quien los pide
 
 	# ------------------------------------------------------------------ modelo=surco ------------------------------------------------------------------
 
@@ -1800,11 +1796,8 @@ void fragment() {
 		if fx != null and is_instance_valid(fx):
 			var centro: Vector3 = _nudo.global_position + Vector3(0.0, 0.3, 0.0)
 			var efectos: Array = [fx.esporas(centro), fx.destellos(centro + Vector3(0.0, 0.2, 0.0), Vfx3D.COLOR.get("naturaleza", Color(0.45, 0.8, 0.3)))]
-			var vfx: Vfx3D = fx
-			get_tree().create_timer(1.2).timeout.connect(func() -> void:
-				for ef in efectos:
-					if is_instance_valid(vfx) and is_instance_valid(ef):
-						vfx.apagar(ef as Node3D))
+			for ef: Node3D in efectos:
+				ef.create_tween().tween_callback(fx.apagar.bind(ef)).set_delay(1.2)
 		germino.emit()
 
 
@@ -2423,6 +2416,7 @@ class CerrojoPuzle extends Node3D:
 	var vencido: bool = false                    ## ya se abrió "para siempre": entrar en la sala no lo cierra
 	var _puertas: Array = []
 	var _t: float = 0.0
+	var _t_abrir: float = 0.0                    ## 22/12: s reales que faltan para abrir, mientras suena la melodía de sala resuelta (0 = nada pendiente)
 
 	func preparar(p_celdas: Array, p_sala: Array, p_hasta: String, p_mundo: Variant) -> void:
 		celdas = p_celdas
@@ -2446,9 +2440,15 @@ class CerrojoPuzle extends Node3D:
 			abrir()
 
 	## Abre para siempre (la regla `cuando=vigia.todos_derrotados hace=cerrojo.abrir`). Si nunca llegó a cerrarse, queda "ya vencido" y no cierra.
+	## 22/12: si la sala se acaba de resolver, la reja espera a que la melodía resuelva (`Logros3D.ESPERA_REJA`). Lo que se guarda (la flag, `vencido`) no espera.
 	func abrir() -> void:
 		vencido = true
-		_poner(true)
+		if _t_abrir > 0.0:
+			return
+		if cerrado:
+			_t_abrir = Logros3D.espera_reja()
+		if _t_abrir <= 0.0:
+			_poner(true)
 
 	## G1 (22/11): la jugadora reapareció fuera. Si la sala no está vencida y estaba cerrada, se abre (y se volverá a cerrar al entrar). Devuelve si la abrió.
 	func reiniciar() -> bool:
@@ -2466,6 +2466,7 @@ class CerrojoPuzle extends Node3D:
 		if hasta != "" and Flags.i().tiene(hasta):
 			return
 		vencido = false
+		_t_abrir = 0.0
 		_poner(false)
 
 	func _poner(abiertas: bool) -> void:
@@ -2479,6 +2480,11 @@ class CerrojoPuzle extends Node3D:
 		cambio.emit(cerrado)
 
 	func _process(delta: float) -> void:
+		if _t_abrir > 0.0:
+			_t_abrir -= delta / maxf(Engine.time_scale, 0.05)
+			if _t_abrir <= 0.0:
+				_t_abrir = 0.0
+				_poner(true)
 		_t -= delta
 		if _t > 0.0:
 			return
@@ -3906,6 +3912,7 @@ func _crear(pz: Pieza) -> void:
 			var ba := Barril3D.new()
 			ba.name = pz.id
 			ba.preparar(pz.celda, String(pz.p.get("tam", "normal")) == "pequeno")
+			ba.vuelve = ba.pequeno      # 22/12: si explota donde no debía, reaparece en su casilla
 			cont.add_child(ba)
 			pz.nodo = ba
 		"puente_tablas":
@@ -5179,7 +5186,7 @@ func _colocar_pieza_arte(id: String, cont: Node, nombre: String, pos: Vector3, g
 	if mundo is Object and bool((mundo as Object).get("transparencia_jugador")):
 		for h in n.find_children("*", "MeshInstance3D", true, false):
 			var mi: MeshInstance3D = h as MeshInstance3D
-			if mi.mesh == null:
+			if mi.mesh == null or mi.material_override != null:      # con material_override (la empalizada) la copia no se ve, y al quitar la pieza el motor da «Parameter "material" is null»
 				continue
 			for s in range(mi.mesh.get_surface_count()):
 				var m: Material = mi.get_active_material(s)

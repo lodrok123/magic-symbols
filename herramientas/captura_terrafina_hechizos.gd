@@ -51,20 +51,6 @@ func _escenario() -> void:
 		await foto("1_"+str(i+1))
 	_ok("Placa",pz.nodo("cats2_placa").activo)
 	await paso(1)
-	await sitio(31,32)
-	await foto("2_antes")
-	await tiro("fuego",Vector2i(31,30))
-	await avance(2,36)
-	await foto("2_1")
-	await avance(2,54)
-	await foto("2_2")
-	await avance(2,42)
-	await foto("2_3")
-	await avance(2,42)
-	await foto("2_4")
-	_ok("Relé",pz.nodo("cats5_luces").completo)
-	await avanzar(22)
-	await paso(2)
 	await sitio(45,27)
 	await foto("3_antes")
 	await tiro("fuego",Vector2i(45,25))
@@ -77,15 +63,6 @@ func _escenario() -> void:
 	_ok("Pareja",pz.nodo("cats9_luces").completo)
 	await foto("3_2")
 	await paso(3)
-	await sitio(53,19)
-	await foto("4_antes")
-	await tiro("fuego",Vector2i(53,17))
-	await avance(4,31)
-	await foto("4_1")
-	await avance(4,22)
-	_ok("Receptor",pz.nodo("cats12_receptor").activo)
-	await foto("4_2")
-	await paso(4)
 
 var pz
 func sitio(x:int,z:int) -> void:
@@ -108,10 +85,10 @@ func tiro(elemento:String,destino:Vector2i) -> void:
 
 func estado() -> String:
 	var s:=str(pz.nodo("cats2_vag").celda)+" "
-	for id in ["cats5_a","cats5_b","cats5_c","cats5_d","cats9_luz_a","cats9_luz_b"]:
+	for id in ["cats9_luz_a","cats9_luz_b"]:
 		s += "F" if pz.nodo(id).is_lit else "."
-	for i in 4:
-		s+="+" if pz.nodo("puerta_"+str(i+1)).abierta else "-"
+	for i in [1,3]:
+		s+="+" if pz.nodo("puerta_"+str(i)).abierta else "-"
 	return s
 func avance(n:int,k:int) -> void:
 	var ultimo:=""

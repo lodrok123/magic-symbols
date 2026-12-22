@@ -264,6 +264,7 @@ func _pose() -> void:
 	if _t >= POSE_S:
 		embestidas += 1
 		_hirio = false
+		_apartados.clear()
 		_patinado_u = 0.0
 		_aviso = null                                    # el aviso acaba solo en su instante
 		embiste.emit()
@@ -290,6 +291,8 @@ func _embestir(delta: float) -> void:
 			Combate3D.flotante(get_parent(), global_position + Vector3(0, 1.8, 0), "¡Patina!", Combate3D.COLORES.get("agua", Color.CYAN), 0.9)
 		_queda_u += extra
 		_patinado_u += extra
+	if Choques.JABALI:
+		_apartar_gente()
 	# La jugadora en su camino.
 	var j: Node3D = jugadora()
 	if j != null and not _hirio:
@@ -309,6 +312,58 @@ func _embestir(delta: float) -> void:
 					j.call("push", (lado + dir * 0.5).normalized(), EMPUJE_JUGADORA)
 	if _queda_u <= 0.01:
 		_cambiar(Fase.ACECHA)                            # no chocó: se para y vuelve a acechar
+
+
+## 22/12/2026 (física en el juego, `nucleo/choques_3d.gd`): los demás enemigos no paran la embestida: salen despedidos hacia un lado, una vez por embestida. Atraer al jabalí
+## contra los goblins es una jugada.
+const Choques = preload("res://nucleo/choques_3d.gd")
+const DANO_A_ENEMIGOS: float = 15.0
+const EMPUJE_A_ENEMIGOS: float = 5000.0
+var _apartados: Array = []
+var enemigos_apartados: int = 0               ## pruebas
+
+func _apartar_gente() -> void:
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		var c := n as Combate3D
+		if c == null or not is_instance_valid(c) or c.muerto or _apartados.has(c):
+			continue
+		var d: Vector3 = c.global_position - global_position
+		d.y = 0.0
+		if d.length() > RADIO_CUERPO + c._radio_cuerpo() or d.dot(dir) < -0.1:
+			continue
+		_apartados.append(c)
+		enemigos_apartados += 1
+		var lado := Vector3(-dir.z, 0.0, dir.x)
+		if lado.dot(d) < 0.0:
+			lado = -lado
+		c.recibir_golpe_cuerpo((lado * 0.8 + dir).normalized(), DANO_A_ENEMIGOS, EMPUJE_A_ENEMIGOS)
+		PlayLog.event("verraco_aparta", {"a": c.nombre})
+
+
+## Lo que mueve al estrellarse contra ello: un barril sale rodando (encendido, explota ahí) y una roca, una casilla.
+func _golpear_objeto(punto: Vector3) -> void:
+	var c: Vector2i = Terreno3D.celda_de(punto)
+	var d: Vector2i = BloqueEmpujable3D.dir_cardinal(dir)
+	for n in get_tree().get_nodes_in_group(Barril3D.GRUPO_BARRILES):
+		if n is Barril3D and is_instance_valid(n) and (n as Barril3D).celda == c and not (n as Barril3D).explotado:
+			preload("res://objetos/rodar_3d.gd").golpear(n as Barril3D, d)
+			return
+	var b: BloqueEmpujable3D = BloqueEmpujable3D.en(c)
+	if b != null and is_instance_valid(b) and b.material == "roca":
+		b.golpear(d)
+
+
+## Una explosión de barril que lo alcanza (`Barril3D._danar`). Con barda, cuenta como un golpe de su debilidad (la madera arde, la piedra se parte) y lo aturde; sin ella, le hiere.
+func recibir_explosion(_punto: Vector3, dano: float = 35.0) -> void:
+	if fase == Fase.MUERTO or not Choques.JABALI:
+		return
+	_quitar_aviso()
+	if not sin_armadura:
+		_golpe_debilidad()
+	else:
+		recibir(dano)
+	if fase != Fase.MUERTO:
+		_cambiar(Fase.ATURDIDO)
 
 
 ## Qué hay en `p` que le pare: «muro» (terreno sólido o bloqueado), «barrera» (una SolidezV2 de la jugadora), «agua» (honda) o «» (nada).
@@ -354,6 +409,8 @@ func _chocar(que: String, punto: Vector3) -> void:
 		return
 	choques += 1
 	ultimo_choque = que
+	if que == "muro" and Choques.JABALI:
+		_golpear_objeto(punto)
 	if que == "barrera":
 		var l: Lanzador3D = lanzador()
 		if l != null:
@@ -800,8 +857,7 @@ func _apagar_quemado() -> void:
 	_lenguas_quemado.clear()
 	if _brasas_quemado != null and is_instance_valid(_brasas_quemado):
 		_brasas_quemado.emitting = false
-		var b: GPUParticles3D = _brasas_quemado
-		get_tree().create_timer(1.2, false).timeout.connect(func() -> void: if is_instance_valid(b): b.queue_free())
+		get_tree().create_timer(1.2, false).timeout.connect(_brasas_quemado.queue_free)
 	_brasas_quemado = null
 	_mat_quemado = null
 
