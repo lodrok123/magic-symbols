@@ -87,6 +87,11 @@ static var engarce_suma: bool = false
 static var _desde_mejoras: bool = false      ## true mientras escribe `Mejoras` (no es una base nueva)
 
 
+## 22/12/2026: ¿el nivel que está montado es de la ruta de la demo? (`aplicar_progresion` pone `engarce_suma` solo en ellos.) Lo lee la regla «una sola forma por hechizo» (`Sigils.formas_chocan`).
+static func en_ruta() -> bool:
+	return engarce_suma
+
+
 ## CUÁNTAS PÁGINAS (libros) TIENES. 0 = todas las del Spellcaster. Lo fija cada nivel como `max_sigils_per_page`: el primero
 ## da una sola página, y las demás aparecen cuando la progresión las abre. Lo que no se tiene no se pinta en el libro ni se
 ## puede elegir o lanzar (Spellcaster.PAGES es el máximo posible, no lo que tienes).

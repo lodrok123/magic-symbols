@@ -78,8 +78,12 @@ const OTRAS_FORMAS_ELEMENTOS: Dictionary = {
 	"rayo": ["DL,DR,DL"],
 	"fuego": ["DL,D,DR"],
 }
+##   raido (22/12/2026, playtest «primeros minutos» + contraste): la ᚱ de la guía es de UN trazo con cuatro tramos exactos y fallaba por cómo se dibuja la R de verdad: el palo aparte
+##   y luego el ojo y la pata («D|DR,DL,DR», dos trazos), o un ojo que mete un tramo vertical antes de volver («U,DR,D,DL,DR»). Medido con dibujos simulados: sin estas dos, ᚱ salía entre
+##   el 0 y el 40 % con esas dos maneras de dibujarla. Ninguna choca con las demás (`herramientas/prueba_trazos_rectos.gd`).
 const OTRAS_FORMAS_SELLOS: Dictionary = {
 	"flecha": ["DR,U", "U,DR"],
+	"raido": ["D|DR,DL,DR", "U,DR,D,DL,DR"],
 }
 
 

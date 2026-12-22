@@ -121,7 +121,8 @@ func _escenario() -> void:
 	var alcances: Array = []
 	for n in range(1, 5):
 		alcances.append(Hechizo.construir(Grimorio.FIRE_RUNE, {"linea_x": n}).alcance_haz)
-	_ok("6 el rayo mide 2 · 4 · 6 · 6 m con 1..4 ᛁ", alcances == [2.0, 4.0, 6.0, 6.0], str(alcances))
+	# 22/12/2026: la prueba pedía 2 · 4 · 6 · 6, pero desde el 18/12 (2b1bfcfa4, DECISIONES_VIGENTES «el haz, cerca») el Haz llega a 4 casillas fijas con cualquier número de ᛁ.
+	_ok("6 el rayo mide 4 m con 1..4 ᛁ (alcance fijo desde el 18/12)", alcances == [4.0, 4.0, 4.0, 4.0], str(alcances))
 
 	# 7 · El mensaje sale por el mismo aviso del libro que los demás rechazos (`feedback_text`, que dibuja el Spellbook y recoge el libro rojo).
 	_pagina_limpia()
@@ -157,6 +158,56 @@ func _escenario() -> void:
 	Repertoire.desde_dic({"glifos": ["flecha", "linea"]})
 	_ok("9 una partida vieja con `linea` en sus glifos carga el haz y el muro", Repertoire.sigil_active("haz") and Repertoire.sigil_active("muro"))
 	Repertoire.unlock_sigil("linea")
+
+	# 10 · (22/12/2026, Pablo: «una sola forma por hechizo») la regla lee la tabla de categorías (`Sigils.CATEGORIAS`): dos glifos de FORMA distintos no coexisten, repetir el mismo sí.
+	#      Haz y muro chocan en cualquier nivel; crecer y altura (fuera de la demo, y los laboratorios los mezclan con haz y muro) solo en un nivel de la ruta.
+	var ruta_antes: bool = Repertoire.engarce_suma
+	Repertoire.engarce_suma = false
+	_ok("10 fuera de la ruta, haz y muro chocan", Sigils.formas_chocan("linea_x", "linea_z") and Sigils.formas_chocan("haz", "muro"))
+	_ok("10 fuera de la ruta, crecer y altura siguen mezclándose con haz y muro (laboratorios)", not Sigils.formas_chocan("linea_x", "pulso") and not Sigils.formas_chocan("levitacion", "linea_z"))
+	Repertoire.engarce_suma = true
+	_ok("10 en la ruta, dos formas distintas chocan (haz/crecer, muro/altura, también por el alias levitación, crecer/altura)",
+		Sigils.formas_chocan("linea_x", "pulso") and Sigils.formas_chocan("linea_z", "altura") and Sigils.formas_chocan("levitacion", "linea_x") and Sigils.formas_chocan("pulso", "altura"))
+	_ok("10 repetir la misma forma no choca, y lo que no es de Forma nunca choca",
+		not Sigils.formas_chocan("linea_x", "linea_x") and not Sigils.formas_chocan("pulso", "pulso") and not Sigils.formas_chocan("linea_x", "flecha") and not Sigils.formas_chocan("raido", "suelo") and not Sigils.formas_chocan("barrera", "linea_z"))
+	var max_antes: int = Repertoire.max_glifos
+	var tenia_crecer: bool = Repertoire.sigil_active("pulso")
+	Repertoire.max_glifos = 0
+	Repertoire.unlock_sigil("pulso")
+	_pagina_limpia()
+	lanzador.place_sigil("linea_x")
+	lanzador.place_sigil("pulso")
+	_ok("10 en el libro de un nivel de la ruta, escribir crecer con un haz borra el haz y crecer no entra", Repertoire.sigil_active("pulso") and _cuenta("linea_x") == 0 and _cuenta("pulso") == 0 and _anulaciones.size() == 1 and lanzador.feedback_text == Sigils.AVISO_LINEAS_SIN_MEZCLA,
+		"%s · anulaciones %d · «%s»" % [str(lanzador.current_components), _anulaciones.size(), lanzador.feedback_text])
+	_pagina_limpia()
+	lanzador.place_sigil("pulso")
+	lanzador.place_sigil("pulso")
+	_ok("10 y repetir crecer sí entra", _cuenta("pulso") == 2 and _anulaciones.is_empty())
+	Repertoire.engarce_suma = false
+	_pagina_limpia()
+	lanzador.place_sigil("linea_x")
+	lanzador.place_sigil("pulso")
+	_ok("10 fuera de la ruta, haz y crecer conviven en el libro como antes", _cuenta("linea_x") == 1 and _cuenta("pulso") == 1 and _anulaciones.is_empty())
+	Repertoire.engarce_suma = ruta_antes
+	if not tenia_crecer:
+		Repertoire.lock_sigil("pulso")
+	Repertoire.max_glifos = max_antes
+
+	# 11 · (22/12/2026) ni con el libro sin tope de huecos pasa un hechizo de 6 glifos.
+	Repertoire.max_sigils_per_page = 0
+	_pagina_limpia()
+	for _k in range(Hechizo.MAX_GLIFOS + 2):
+		lanzador.place_sigil("flecha")
+	_ok("11 sin tope de huecos, la página se queda en %d glifos (Hechizo.MAX_GLIFOS)" % Hechizo.MAX_GLIFOS, lanzador.sigils_used() == Hechizo.MAX_GLIFOS, str(lanzador.sigils_used()))
+	# …ni al cargar una partida o una página hecha a mano con ocho.
+	var paginas_antes: Array = Repertoire.paginas.duplicate(true)
+	Repertoire.paginas = [{"elemento": "fuego", "glifos": ["flecha", "flecha", "flecha", "flecha", "flecha", "flecha", "flecha", "flecha"]}]
+	lanzador.cargar_paginas()
+	lanzador.select_page(0)
+	_ok("11 y una página guardada con ocho glifos se carga con %d" % Hechizo.MAX_GLIFOS, lanzador.sigils_used() == Hechizo.MAX_GLIFOS, str(lanzador.sigils_used()))
+	Repertoire.paginas = paginas_antes
+	lanzador.cargar_paginas()
+	Repertoire.max_sigils_per_page = 6
 
 	lanzador.select_page(0)
 	lanzador.clear_sequence()

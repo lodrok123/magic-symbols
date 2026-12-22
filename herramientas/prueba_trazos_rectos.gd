@@ -221,6 +221,10 @@ func _reconocimiento() -> void:
 		for nombre in tabla:
 			for texto in TrazosRectos.formas(tabla, String(nombre)):     # también las OTRAS_FORMAS (rayo vertical)
 				_reconocer_forma(vocab[0], tabla, String(nombre), texto, variantes)
+	# 22/12/2026 (playtest, primeros minutos): la ᚱ también se lee con el palo aparte («D|DR,DL,DR») y con el ojo de un trazo que mete un tramo vertical («U,DR,D,DL,DR»).
+	# Los dos están en OTRAS_FORMAS_SELLOS, así que el bucle de arriba ya los reconoce y `_choques` los separa de las demás; aquí se fija que no se pierdan.
+	var formas_raido: PackedStringArray = TrazosRectos.formas(TrazosRectos.SELLOS, "raido")
+	_ok("3 ᚱ admite la de siempre y las dos formas del playtest (palo aparte, ojo con tramo vertical)", formas_raido.has("U,DR,DL,DR") and formas_raido.has("D|DR,DL,DR") and formas_raido.has("U,DR,D,DL,DR"), str(formas_raido))
 
 
 func _reconocer_forma(vocab: String, tabla: Dictionary, nombre: String, texto: String, variantes: Array) -> void:

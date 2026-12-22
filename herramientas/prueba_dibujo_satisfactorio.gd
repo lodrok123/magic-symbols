@@ -128,7 +128,7 @@ func _tanda_1() -> void:
 	_lr.elegir_destino("hueco:0")
 	await _dibujar(_de_texto("D", c, 120.0)[0])
 	_ok("T1.3 con ᚨ aprendida, un palo solo ESPERA (puede ser el principio de ᚨ)", _glifo_en(0) == "" and _lr._cuenta > 0.0, "%s, cuenta %.2f" % [_glifo_en(0), _lr._cuenta])
-	await _esperar(LibroRojo.PAUSA_GESTO + 0.3)
+	await _esperar(LibroRojo.PAUSA_GESTO_DUDA + 0.3)          # 22/12/2026: con ᚨ conocida el palo espera la pausa larga (antes PAUSA_GESTO), para dar tiempo a pensar el segundo trazo
 	_ok("T1.3 y pasada la pausa es el muro", _glifo_en(0) == "linea_z", str(_lr.glifos_en_huecos()))
 	Repertoire.lock_sigil("buscar")
 	if not Repertoire.sigil_active("suelo"):

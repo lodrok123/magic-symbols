@@ -21,6 +21,7 @@ var _viaje := 1.0
 var _destello := 0.0
 var _t_cambio := -100.0
 var _abierto := false
+var _disponible := false            ## 22/12/2026: ¿había guardia en la última pasada? (al pasar a sí, destello)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -35,10 +36,17 @@ func _ready() -> void:
 
 
 func actualizar(g: Guardia) -> void:
-	if g==null or not Guardia.ACTIVA:
+	# 22/12/2026 (playtest, primeros minutos): en un nivel de la ruta sin el Brazal no hay guardia (`Guardia._activa`), así que tampoco se enseña el círculo ni la «C»:
+	# antes salían desde el primer minuto y pulsarla no hacía nada. Fuera de la ruta `_activa()` vale `ACTIVA`, como hasta ahora.
+	if g==null or not g._activa():
+		_disponible=false
 		visible=false
 		return
 	var antes := _activa
+	if not _disponible:
+		_disponible=true
+		_t_cambio=Time.get_ticks_msec()/1000.0             # el Brazal acaba de estar disponible: el mismo destello que al cambiar de infusión
+		antes=-2                                            # fuerza el repintado de este fotograma
 	_activa=-1
 	var total := 0
 	var cambio := false
