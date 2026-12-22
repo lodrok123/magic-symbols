@@ -90,7 +90,7 @@ Qué abre cada sala **lanzando un solo hechizo, repetido** (`matriz_dominio_puzl
 | **Lagar, ahora** | – | – | agua | – | – | agua | – |
 | Tres pilas, antes | agua | agua | agua | agua | agua | agua | agua |
 | **Tres pilas, ahora** | agua | – | agua | agua | – | – | – |
-| Balanza | – | – | – | – | – | – | – |
+| Balanza | – | – | agua (1,75 a 2 s) | – | – | – | – |
 | Acequia, antes | – | – | agua | – | – | agua | agua |
 | **Acequia, ahora** | – | – | agua | – | – | agua | agua |
 | Último guardia | fuego | fuego | fuego | – | fuego | fuego agua | agua |
@@ -103,10 +103,10 @@ Qué abre cada sala **lanzando un solo hechizo, repetido** (`matriz_dominio_puzl
 Lectura:
 
 - La flecha sola abría 7 de las 12 salas medidas y ahora abre 5. Contando fuego y agua por turnos, pasa de 11 a 8 de las 14 (bodega, cal y lavadoiro caen así).
-- **El haz domina más que la flecha:** abre 10 de las 12, igual que antes del cambio. El siguiente paso no puede ser poner más contactos de haz.
+- **El haz domina más que la flecha:** abre 11 de las 12, igual que antes del cambio. El siguiente paso no puede ser poner más contactos de haz.
 - Las pilas de agua aceptan casi cualquier contacto de agua; por eso el pozo, las bocas de fuego y la hiedra salen con todo.
 
-Límites: no mide empujar ni llevar cosas, ni dos hechizos distintos o de dos páginas seguidas. Por eso no salen en el lagar la piedra ni los dos golpes seguidos (dos flechas a medio segundo, probadas aparte). Su flecha+rebote sale tras 23 lanzamientos: es casualidad más que solución. Por eso la bodega sale vacía. La balanza pide sostener el haz unos 2 s y la herramienta sostiene 1,5. El lavadoiro y la cañería no se pueden medir con ella. El toque abre las tres pilas repitiéndolo deprisa; no sé si una persona llega a ese ritmo.
+Límites: no mide empujar ni llevar cosas, ni dos hechizos distintos o de dos páginas seguidas. Por eso no salen en el lagar la piedra ni los dos golpes seguidos (dos flechas a medio segundo, probadas aparte). Su flecha+rebote sale tras 23 lanzamientos: es casualidad más que solución. Por eso la bodega sale vacía. La balanza pide medir el haz: sale sosteniéndolo 1,75 o 2 s, y no con 1,5, 2,25 ni 2,5 s. El lavadoiro y la cañería no se pueden medir con ella. El toque abre las tres pilas repitiéndolo deprisa; no sé si una persona llega a ese ritmo.
 
 ## Dónde está cada cosa
 
