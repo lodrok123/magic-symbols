@@ -18306,3 +18306,19 @@ Pablo (chat, 22/12): «Integra para que el mapa sea natural. Crealo de base para
 - **De base:** antes solo se apuntaba en BosqueProto02 y en las ruinas de interior. Desde que Marimanta lo enseña, se dibuja cualquier nivel con mapa de letras (`_cartografiar_nivel` en la maqueta). Antes de ella no se apunta nada, y lo andado hasta entonces no se rellena. En Monte Sumicio se ve el mapa de la Fraga.
 - La meta del 45 % y el encargo no cambian. El texto de Marimanta decía «tecla I y Q/E»; ahora dice «tecla M».
 - **Pruebas:** prueba_mapa_natural (nueva), prueba_encargo_marimanta y prueba_interfaz_libro / _a / _bolsa, 0 fallos. Fotos: `herramientas/captura_mapa_libro.gd`. Sin jugar por Pablo.
+
+## 22/12/2026 · Fugas de memoria y errores al cambiar de nivel (encargo de Pablo, rama claude/fugas-memoria)
+
+Pablo: «Revisa los errores y fugas de memoria que tiene el proyecto, busca solucionarlos para mantener el código limpio».
+
+- **Herramienta nueva:** herramientas/medir_fugas.gd. Repite viajes entre niveles o hechizos y mira qué crece: objetos, nodos, huérfanos, memoria y variables estáticas. Modos: `viajes <vueltas> [NivelA,NivelB | ruta]`, `hechizos <rondas>`, `nivel <Nivel>`.
+- **Medida, cueva ↔ Bosque 01, por vuelta:** antes +880 objetos, unos +20 MB y 8 errores «Lambda capture was freed»; ahora +1 objeto, memoria plana y 0 errores.
+- **Ruta entera (seis niveles), solo medida con los arreglos:** +1 objeto y −0,6 MB de la segunda vuelta a la tercera. Los hechizos no fugaban.
+- **Causa principal:** cachés estáticas con el id de instancia como clave. Cada nivel crea copias nuevas, así que la clave no acertaba nunca y la caché crecía. Ahora la clave es la ruta de origen (Ocluso3D.origen_de) o la huella del código del shader, o el dato va en un meta del propio objeto y se va con él (vfx_toy_juego, malla_reducida_3d, ocluso_3d, vagoneta_3d, caminar_3d).
+- **Niveles.gd** guardaba para siempre cada nivel pisado. Ahora solo quedan el nivel en curso y los de sus salidas (_soltar_lejanas).
+- **Pieza3D._indexar** dejaba abiertas las 224 bibliotecas la primera vez que se juega en un equipo (unos 450 MB). Ahora cierra las que solo abre para mirarlas.
+- **Temporizadores:** los retrasos con lambdas que capturaban nodos pasan a tweens del propio nodo o a métodos suyos (brasero, tierra hundida, goblins, jabalí, puente de raíces, puzle, cofre, ceremonia, menú). El cursor rojo de «no puedes» ya no se queda puesto al salir del nivel.
+- **«Parameter "material" is null» al salir de los bosques:** Puzle3D copiaba el material a la superficie de piezas que ya tenían material_override (la empalizada). La copia no se veía y el motor daba 4 errores por pieza al quitarla.
+- **santuario.gd** no compilaba (CONSEJOS se buscaba en otro archivo). prueba_compila: 0 fallos.
+- **Reglas que quedan:** no usar get_instance_id() de una malla, material o shader como clave de una variable estática; un retraso que solo tiene sentido mientras viva un nodo se cuelga de ese nodo (nodo.create_tween()).
+- **Pruebas:** 47 pasadas. Cinco en rojo, y las cinco fallan igual con el código anterior: prueba_materia_v2, prueba_trayectorias, prueba_conexiones_puzle, prueba_partida_menu y prueba_linde_santuario (tarjeta en «Por hacer»).

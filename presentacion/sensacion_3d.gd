@@ -561,8 +561,11 @@ static func no_puedes(lanz: Lanzador3D, indice: int = -1) -> void:
 		var img: Image = Apuntado3D.imagen_cursor(Apuntado3D.COLOR_NO, true)
 		var tex := ImageTexture.create_from_image(img)
 		Input.set_custom_mouse_cursor(tex, Input.CURSOR_ARROW, Vector2(Apuntado3D.TAM_CURSOR, Apuntado3D.TAM_CURSOR) * 0.5)
+		# Por referencia débil: al salir del nivel el lanzador se libera antes, y entonces el cursor también hay que devolverlo (se quedaba en rojo).
+		var ref: WeakRef = weakref(lanz)
 		lanz.get_tree().create_timer(T_CURSOR_NO, true, false, true).timeout.connect(func() -> void:
-			if is_instance_valid(lanz) and not lanz.modo_lanzar:
+			var l: Lanzador3D = ref.get_ref() as Lanzador3D
+			if l == null or not l.modo_lanzar:
 				Input.set_custom_mouse_cursor(null))
 
 

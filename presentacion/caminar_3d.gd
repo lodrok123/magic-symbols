@@ -119,7 +119,7 @@ static var cuenta: Dictionary = {"polvo_paso": 0, "motas": 0, "huellas": 0, "ate
 		"chapoteo": 0, "hojas": 0, "pajaros": 0, "salpica_paso": 0}
 
 static var _tex_pajaro: ImageTexture = null
-static var _arboles: Dictionary = {}              ## id del mundo -> PackedVector3Array con los árboles (piezas «arbol*») de su decorado
+const META_ARBOLES: StringName = &"caminar_arboles"    ## en el mundo: PackedVector3Array con los árboles (piezas «arbol*») de su decorado (22/12: antes, un diccionario estático por id que no se vaciaba)
 static var _ramp_dia: GradientTexture1D = null
 static var _ramp_noche: GradientTexture1D = null
 
@@ -753,9 +753,8 @@ static func es_arbol(id: String) -> bool:
 static func arboles_de(mundo: Object) -> PackedVector3Array:
 	if mundo == null or not is_instance_valid(mundo):
 		return PackedVector3Array()
-	var clave: int = mundo.get_instance_id()
-	if _arboles.has(clave):
-		return _arboles[clave]
+	if mundo.has_meta(META_ARBOLES):
+		return mundo.get_meta(META_ARBOLES)
 	var r := PackedVector3Array()
 	var lotes: Variant = mundo.get("_lotes")
 	if lotes is Dictionary:
@@ -763,7 +762,7 @@ static func arboles_de(mundo: Object) -> PackedVector3Array:
 			if es_arbol(String(id)):
 				for t in ((lotes as Dictionary)[id] as Array):
 					r.append((t as Transform3D).origin)
-	_arboles[clave] = r
+	mundo.set_meta(META_ARBOLES, r)
 	return r
 
 

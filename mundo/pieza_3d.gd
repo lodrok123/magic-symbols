@@ -299,9 +299,15 @@ static func _firma(rutas: Array) -> String:
 static func _indexar(rutas: Array, firma: String) -> void:
 	var indice: Dictionary = {}
 	for r in rutas:
+		var ya_abierta: bool = _abiertas.has(String(r))
 		var b: Node3D = biblioteca(String(r))
 		if b != null:
 			_apuntar(b, String(r), indice, {})
+		# 22/12: las que solo se abren para mirarlas se cierran. La primera partida en cada equipo se quedaba con las 224 en memoria (unos 450 MB) hasta cerrar el juego.
+		if not ya_abierta:
+			_abiertas.erase(String(r))
+			if b != null:
+				b.free()
 	_indice = indice
 	_indice_firma = firma
 	var f: FileAccess = FileAccess.open(RUTA_INDICE, FileAccess.WRITE)
@@ -340,7 +346,7 @@ static func biblioteca(ruta: String) -> Node3D:
 	# vez, después de las escenas que comparten estas bibliotecas.
 	if _abiertas.is_empty():
 		var arbol := Engine.get_main_loop() as SceneTree
-		if arbol != null and arbol.root != null:
+		if arbol != null and arbol.root != null and not arbol.root.tree_exiting.is_connected(_cerrar_bibliotecas):
 			arbol.root.tree_exiting.connect(_cerrar_bibliotecas, CONNECT_ONE_SHOT)
 	_abiertas[ruta] = b
 	return b

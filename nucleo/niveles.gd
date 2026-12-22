@@ -231,6 +231,7 @@ static func _viaje(mundo: Node, nivel: String, entrada: String) -> void:
 	_t_negro = Time.get_ticks_msec()
 	entrada_pendiente = entrada
 	_por_precargar.clear()                         # lo que pedían las salidas del nivel que se deja y no dio tiempo a leer
+	_vecinas = {escena_de(nivel): true}            # las del nivel nuevo las apuntan sus salidas al montarse
 	PlayLog.viaje_en_curso = true
 	var padre: Node = mundo.get_parent()
 	padre.remove_child(mundo)
@@ -248,9 +249,17 @@ static func _viaje(mundo: Node, nivel: String, entrada: String) -> void:
 	en_curso = false
 
 
+## 22/12: suelta las escenas precargadas a las que ya no se puede ir desde aquí. Antes se guardaba para siempre cada nivel pisado, con todos sus modelos y texturas.
+static func _soltar_lejanas() -> void:
+	for ruta: String in _precargadas.keys():
+		if not _vecinas.has(ruta):
+			_precargadas.erase(ruta)
+
+
 ## 13/11 (playtest de Pablo: ~11 s en negro al volver de Monte Sumicio a Bosque 02, unos 5 s de leer la escena del disco). Cada salida pide al
 ## montarse su nivel de destino en segundo plano (`precargar`); al viajar se recoge ya leído. Lo precargado se guarda en `_precargadas` para no soltarlo.
-static var _precargadas: Dictionary = {}           ## ruta -> PackedScene
+static var _precargadas: Dictionary = {}           ## ruta -> PackedScene (solo el nivel en curso y los de sus salidas: `_soltar_lejanas`)
+static var _vecinas: Dictionary = {}               ## rutas del nivel en curso y de las que han pedido sus salidas
 static var _t_negro: int = 0                       ## cuándo quedó la pantalla en negro (MS_MEDIR_MONTAJE)
 static var _t_marca: int = 0
 
@@ -276,6 +285,8 @@ static var _mundo_precarga: Node = null
 
 static func precargar(nivel: String, mundo: Node = null) -> void:
 	var ruta: String = escena_de(nivel)
+	if ruta != "":
+		_vecinas[ruta] = true
 	if ruta == "" or _precargadas.has(ruta) or _por_precargar.has(ruta) or not ResourceLoader.exists(ruta):
 		return
 	if ResourceLoader.load_threaded_get_status(ruta) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
@@ -310,6 +321,10 @@ static func _precarga_diferida() -> void:
 		ResourceLoader.load_threaded_request(ruta, "PackedScene", false)
 		while ResourceLoader.load_threaded_get_status(ruta) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			await arbol.process_frame
+		if ResourceLoader.load_threaded_get_status(ruta) == ResourceLoader.THREAD_LOAD_LOADED:      # se recoge siempre: lo leído y sin recoger se queda en memoria hasta cerrar
+			var leida: PackedScene = ResourceLoader.load_threaded_get(ruta) as PackedScene
+			if _vecinas.has(ruta):
+				_precargadas[ruta] = leida
 	_precarga_en_marcha = false
 
 
@@ -329,6 +344,8 @@ static func _escena_cargada(arbol: SceneTree, ruta: String) -> PackedScene:
 	while estado == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await arbol.process_frame
 		estado = ResourceLoader.load_threaded_get_status(ruta)
+	if _precargadas.has(ruta):                       # la ha recogido `_precarga_diferida` mientras se esperaba
+		return _precargadas[ruta]
 	var ps: PackedScene = ResourceLoader.load_threaded_get(ruta) as PackedScene if estado == ResourceLoader.THREAD_LOAD_LOADED else null
 	if ps == null:
 		ps = load(ruta) as PackedScene
@@ -350,6 +367,7 @@ static func entrar(arbol: SceneTree, ruta: String) -> void:
 	await arbol.process_frame                      # que el negro con su rótulo llegue a pantalla antes de bloquear con la carga
 	_t_negro = Time.get_ticks_msec()
 	var vieja: Node = arbol.current_scene
+	_vecinas = {ruta: true}
 	arbol.change_scene_to_file(ruta)
 	var t0: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < ESPERA_MAX_MS and (arbol.current_scene == null or arbol.current_scene == vieja or not _lista(arbol, arbol.current_scene)):
@@ -358,6 +376,7 @@ static func entrar(arbol: SceneTree, ruta: String) -> void:
 		await arbol.process_frame
 	if OS.get_environment("MS_MEDIR_MONTAJE") == "1":
 		print("[entrar] %s: %d ms en negro" % [ruta.get_file(), Time.get_ticks_msec() - _t_negro])
+	_soltar_lejanas()
 	await _fundir(negro, 0.0)
 	negro.get_parent().queue_free()
 	entrando = false
@@ -385,6 +404,7 @@ static func _llegar(arbol: SceneTree, nueva: Node, negro: ColorRect) -> void:
 		zonas.call("forzar")
 	for _i in range(FOTOGRAMAS_ASENTAR):
 		await arbol.process_frame
+	_soltar_lejanas()
 	_marca_viaje("colocar y asentar")
 	if OS.get_environment("MS_MEDIR_MONTAJE") == "1":      # 13/11: cuánto dura el negro del viaje (para medir los montajes)
 		print("[viaje] %s: %d ms en negro" % [nueva.scene_file_path.get_file(), Time.get_ticks_msec() - _t_negro])
