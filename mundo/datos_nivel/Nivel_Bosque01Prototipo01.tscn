@@ -8898,7 +8898,7 @@ metadata/categoria = "arbol"
 metadata/caja = AABB(-6.5072546, -2.3451905, -6.7035446, 14.362881, 14.837984, 13.618841)
 
 [node name="pn_fantasyforest_bigtree1_11_21" type="Node3D" parent="Borde" unique_id=510333788 instance=ExtResource("21_tg0ul")]
-transform = Transform3D(1.2878871e-08, 0, -1.08, 0, 1.08, 0, 1.08, 0, 1.2878871e-08, 26.795, 1.005, 49.404)
+transform = Transform3D(1.2878871e-08, 0, -1.08, 0, 1.08, 0, 1.08, 0, 1.2878871e-08, 25.645, 1.005, 49.404)
 metadata/id = "pn_fantasyforest_bigtree1"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -8910,7 +8910,7 @@ metadata/categoria = "arbol"
 metadata/caja = AABB(-6.5072546, -2.3451905, -6.7035446, 14.362881, 14.837984, 13.618841)
 
 [node name="pn_fantasyforest_bigtree1_13_21" type="Node3D" parent="Borde" unique_id=735746474 instance=ExtResource("21_tg0ul")]
-transform = Transform3D(-3.8466023e-08, 0, 0.88, 0, 0.88, 0, -0.88, 0, -3.8466023e-08, 30.946499, 1.005, 49.7145)
+transform = Transform3D(-3.8466023e-08, 0, 0.88, 0, 0.88, 0, -0.88, 0, -3.8466023e-08, 32.0965, 1.005, 49.7145)
 metadata/id = "pn_fantasyforest_bigtree1"
 metadata/bloquea = true
 metadata/reactivo = false
