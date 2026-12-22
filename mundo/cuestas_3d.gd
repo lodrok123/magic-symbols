@@ -103,6 +103,11 @@ static func sin_plantas(c: Vector2i) -> bool:
 	return activo and (rampas.has(c) or limpias.has(c))
 
 
+## ¿Crece hierba en esta casilla? En el suelo llano y en lo alto de una terraza del mapa; no en una cuesta ni en otra altura (22/12: las terrazas salían peladas en mitad del bosque).
+static func siembra(c: Vector2i) -> bool:
+	return not sin_plantas(c) and (terrazas.has(c) or absf(Terreno3D.y_pies(c) - 1.035) <= 0.01)
+
+
 static func es_rampa(c: Vector2i) -> bool:
 	return rampas.has(c)
 
@@ -329,6 +334,11 @@ func _asentar() -> void:
 			var c: Vector2i = Terreno3D.celda_de(n3.global_position)
 			if absf(n3.global_position.y - Terreno3D.y_pies(c)) < 0.05:
 				n3.global_position.y = y_centro(c)
+	# Los enemigos nacen a ras del suelo de abajo y, dormidos por lejanía, no subían a su terraza hasta despertar.
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		var e := n as Combate3D
+		if e != null and not e.muerto and (terrazas.has(Terreno3D.celda_de(e.position)) or rampas.has(Terreno3D.celda_de(e.position))):
+			e.position.y = maxf(e.position.y, y_en(e.position))
 
 
 ## Lo que está parado en una rampa se va cuesta abajo en cuanto no tiene nada delante que lo sujete.
