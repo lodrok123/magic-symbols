@@ -18515,3 +18515,10 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Pruebas puestas al día:** vena_recta_haz, ventaja_escenario, jarron_cargado, recoger_lanzar, cofres_cueva, triangulo_demo, reacciones_entorno_enemigo, materia_reactivos_3 y bd, todas a 0. `prueba_colisiones_mapa` mide primero la ruta de la demo y ya cuenta los edificios de Gondemunde, que antes no veía (9.132 puntos falsos).
 - **Sin arreglar:** previsión con hielo y con hierba (`prueba_prevision_hechizo` 7, `prueba_prevision_reaccion` 1; ya tenían tarjeta), y lo que la prueba de colisiones encuentra en los mapas.
 - Sin jugar por Pablo.
+
+## 22/12/2026 · Estructura del código: las capas ya están en la rama principal
+
+- **Decisión de Pablo (chat, 22/12):** «Sí, júntala». `claude/estructura-codigo` fusionada en `demo/puzles-por-bioma` (9a55061e9).
+- **Cómo queda:** `escenas/puzle.gd`, `presentacion/prueba_test2.gd` y `enemigos/combate_3d.gd` conservan ruta y `class_name`, pero su código está en capas: `escenas/puzle/`, `presentacion/maqueta/` y `enemigos/combate/`. Se edita la capa, no el archivo de siempre. Mapa en `ARQUITECTURA.md`.
+- **Laboratorios:** el juego ya no depende de `laboratorios/` ni de `herramientas/`; lo vigila `herramientas/prueba_capas.gd`. Fuera unos 420 archivos sin uso (`git log --diff-filter=D` para recuperarlos).
+- **Probado:** 100 pruebas comparadas con las de antes. El único fallo nuevo es de `prueba_estados_mundo` (espera que el agua no afecte a la nube de veneno, y la química del 22/12 lo cambió). Sin jugar.
