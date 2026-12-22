@@ -528,6 +528,8 @@ func _casas() -> void:
 			["lagar", Vector2i(7, 20), Vector2i(21, 23)], ["lavadoiro", Vector2i(11, 20), Vector2i(7, 23)]]:
 		var id: String = c[0]
 		await _andar(c[1], 20.0)
+		if id == "lagar":
+			Flags.i().poner("global.sello.agua")          # el lagar se prueba como quien vuelve con agua (el libro la lee al montar el nivel)
 		await _usar_e()
 		_ok("7.%s con E se entra en la casa" % id, _nivel() == "GondCasas" and _celda_a_menos(c[2], 1), "%s %s" % [_nivel(), str(celda_jugador())])
 		if _nivel() != "GondCasas":
@@ -537,6 +539,12 @@ func _casas() -> void:
 			await _golpe("fuego", ["flecha"], _pza("gs_horno", "cp").get("celda"), _en("gs_horno", 2, 6))
 			await _esperar(func(): return not _camino(celda_jugador(), _pza("gs_horno", "cofre").get("celda")).is_empty(), 10.0)
 			_ok("7.horno el cabo quemado abre la reja", not _camino(celda_jugador(), _pza("gs_horno", "cofre").get("celda")).is_empty())
+		elif id == "lagar":
+			await _andar(_en("gs_lagar", 2, 6), 10.0)
+			_golpe("agua", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 6))          # sin esperar: la segunda sale 0,5 s después, desde otra página
+			await avanzar_s(0.5)
+			await _golpe("agua", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 6))
+			_ok("7.lagar dos golpes de agua a medio segundo abren la reja", await _esperar(func(): return bool(_pza("gs_lagar", "rj").get("abierta")), 5.0), "dosis %d" % int(_pza("gs_lagar", "cuba").get("dosis_dadas")))
 		elif id == "lavadoiro":
 			_ok("7.lavadoiro antes no se llega al arcón", _a_mano(_pza("gs_lavadoiro", "cofre")) > 2.7, "%.1f u" % _a_mano(_pza("gs_lavadoiro", "cofre")))
 			await _golpe("fuego", ["flecha"], _pza("gs_lavadoiro", "soga").get("celda"), _en("gs_lavadoiro", 6, 6))

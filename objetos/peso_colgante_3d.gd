@@ -71,6 +71,9 @@ var otra: Vector2i = Vector2i(-9999, -9999)       ## el otro platillo (balanza)
 var pide: float = 2.0
 var agua_peso: float = 3.0
 var gotea: float = 0.0
+## 22/12/2026 (Gondemunde, el lagar): `fuga=<s>` en un cubo = duelas abiertas: lleno del todo se vaciaría en `s` segundos, y pierde agua SIEMPRE que no esté tirando (no solo tras llenarse,
+## como `gotea`). Cuenta a qué ritmo llega el agua, no con qué forma: un chorro, varios golpes seguidos, o uno solo si algo más ya pesa en la plataforma. 0 = no pierde (lo de siempre).
+var fuga: float = 0.0
 var arde: bool = false
 var lado: Vector3 = Vector3(1, 0, 0)        ## hacia dónde está el poste desde el centro de la casilla
 
@@ -149,6 +152,7 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 	pide = float(p.get("pide", 1.0 if tipo == "balanza" else 2.0))
 	agua_peso = float(p.get("agua", 3.0))
 	gotea = float(p.get("gotea", 0.0))
+	fuga = maxf(float(p.get("fuga", 0.0)), 0.0) if tipo == "cubo" else 0.0
 	arde = bool(p.get("arde", tipo == "contrapeso"))
 	alto = bool(p.get("alto", false)) and tipo == "cesta"
 	var en: Array = p.get("en", [])
@@ -602,6 +606,10 @@ func _process(delta: float) -> void:
 			nivel_agua = maxf(0.0, nivel_agua - delta * ritmo)
 			if nivel_agua <= 0.0:
 				_t_agua = 0.0
+		if fuga > 0.0 and not tirando and nivel_agua > 0.0:
+			var pierde: float = minf(nivel_agua, delta / fuga)
+			nivel_agua -= pierde
+			agua_goteada += pierde
 	# física del conjunto
 	var antes: float = bajada
 	var v_antes: float = sistema.velocidad

@@ -39,9 +39,9 @@
    "nivel": "Gondemunde · barrio",
    "sala": 0,
    "receta": "Nuevo.",
-   "objetivo": "Agua: haz (llenar a chorro).",
-   "antes": "La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso, y las duelas están abiertas: lo que no llega a chorro se escurre. (desmontado)",
-   "solucion": "Llenar la cuba con un haz de agua sostenido. Empujar la piedra del lagar debajo del gancho.",
+   "objetivo": "Agua: ritmo del agua.",
+   "antes": "La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso, pero tiene las duelas abiertas y el agua se escurre. (desmontado)",
+   "solucion": "Llenarla más deprisa de lo que pierde: un haz de agua sostenido. O varios golpes de agua seguidos, de páginas distintas. Empujar la piedra del lagar debajo del gancho.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_lagar` del catálogo."
   },
   {

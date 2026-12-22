@@ -34,7 +34,7 @@ pozo + antorchas + molino ──► puerta de la TORRE DE HEDRA ──► cima (
 | El horno comunal | atrancado: falta la manivela | quemar el cabo del contrapeso · empujar la piedra a la losa | 35 de oro y poción |
 | La bodega hundida | sellada por el derrumbe | barril al muro y prenderlo · calentar la piedra y echarle agua | 40 de oro y tónico de tinta |
 | El lavadoiro | a medio llenar, el arcón va en una batea | llenar el caño · llenarlo con el haz · quemar la soga y vaciarlo | 35 de oro y poción |
-| El lagar | desmontado: nadie carga la viga | llenar la cuba con un haz sostenido · empujar la piedra debajo | 45 de oro y poción |
+| El lagar | desmontado: nadie carga la viga | llenar la cuba más deprisa de lo que pierde (haz sostenido o dos golpes de agua seguidos) · empujar la piedra debajo | 45 de oro y poción |
 
 Las cuatro se pueden abrir al llegar, solo con fuego o empujando. Quien vuelva con agua tiene además la otra manera en la bodega, el lavadoiro y el lagar.
 
@@ -76,7 +76,7 @@ Criterio de Pablo (22/12): varias soluciones sin forzar ninguna, y ninguna forma
 
 Tres salas han cambiado de reactivo. El plano es el mismo, salvo el paso de servicio de la acequia, que ahora mide dos casillas:
 
-- **Lagar:** la cuba tiene las duelas abiertas y solo se llena con el haz de agua sostenido. Las tres flechas ya no valen; la piedra, sí.
+- **Lagar:** la cuba tiene las duelas abiertas y pierde agua siempre: llena, se vacía en 3,5 s. Cuenta el ritmo, no la forma: vale el haz sostenido, o dos golpes de agua casi seguidos desde páginas distintas. La piedra también vale.
 - **Tres pilas:** están agrietadas y guardan el agua 1,5 s, en vez de 8. Hay que mojarlas casi a la vez: muro ancho, o haz desde el costado.
 - **Acequia:** la verja con su cabo es ahora un paso de dos raíces que rebrotan si no arden juntas: muro de fuego. El agua entra también con rebote, con buscar o con el haz por la pared rota.
 
@@ -87,7 +87,7 @@ Qué abre cada sala **lanzando un solo hechizo, repetido** (`matriz_dominio_puzl
 | Horno | fuego | fuego | fuego | – | fuego | fuego | – |
 | Bodega | – | – | – | – | – | – | – |
 | Lagar, antes | – | agua | agua | – | agua | agua | agua |
-| **Lagar, ahora** | – | – | agua | – | – | – | – |
+| **Lagar, ahora** | – | – | agua | – | – | agua | – |
 | Tres pilas, antes | agua | agua | agua | agua | agua | agua | agua |
 | **Tres pilas, ahora** | agua | – | agua | agua | – | – | – |
 | Balanza | – | – | – | – | – | – | – |
@@ -106,7 +106,7 @@ Lectura:
 - **El haz domina más que la flecha:** abre 10 de las 12, igual que antes del cambio. El siguiente paso no puede ser poner más contactos de haz.
 - Las pilas de agua aceptan casi cualquier contacto de agua; por eso el pozo, las bocas de fuego y la hiedra salen con todo.
 
-Límites: no mide empujar ni llevar cosas, ni dos hechizos distintos. Por eso la bodega sale vacía. La balanza pide sostener el haz unos 2 s y la herramienta sostiene 1,5. El lavadoiro y la cañería no se pueden medir con ella. El toque abre las tres pilas repitiéndolo deprisa; no sé si una persona llega a ese ritmo.
+Límites: no mide empujar ni llevar cosas, ni dos hechizos distintos o de dos páginas seguidas. Por eso no salen en el lagar la piedra ni los dos golpes seguidos (dos flechas a medio segundo, probadas aparte). Su flecha+rebote sale tras 23 lanzamientos: es casualidad más que solución. Por eso la bodega sale vacía. La balanza pide sostener el haz unos 2 s y la herramienta sostiene 1,5. El lavadoiro y la cañería no se pueden medir con ella. El toque abre las tres pilas repitiéndolo deprisa; no sé si una persona llega a ese ritmo.
 
 ## Dónde está cada cosa
 

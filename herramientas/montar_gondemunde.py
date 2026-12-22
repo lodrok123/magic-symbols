@@ -111,9 +111,9 @@ solucion C: golpe agua 3:2 con linea_x desde 3:5 sostener 3.5 | espera balsa atr
 nada: nunca alcanzable cofre | durante 8
 nada_fuego: golpe fuego riego con flecha desde 4:6 | nunca alcanzable cofre | durante 10''')
 
-sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='agua+haz | -', forma='haz (llenar a chorro)', resuelto='rj.abierta',
-     abandono='desmontado', que='La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso, y las duelas están abiertas: lo que no llega a chorro se escurre.',
-     alternativas=['Llenar la cuba con un haz de agua sostenido.', 'Empujar la piedra del lagar debajo del gancho.'],
+sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='agua+haz | agua | -', forma='ritmo del agua', resuelto='rj.abierta',
+     abandono='desmontado', que='La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso, pero tiene las duelas abiertas y el agua se escurre.',
+     alternativas=['Llenarla más deprisa de lo que pierde: un haz de agua sostenido.', 'O varios golpes de agua seguidos, de páginas distintas.', 'Empujar la piedra del lagar debajo del gancho.'],
      plano='''
 #########
 ####.####
@@ -126,7 +126,7 @@ sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='agua+haz | -', form
      piezas='''
 ; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza cuba colgante 2 4 tipo=cubo pide=2 chorro=1.8 lado=n
+; pieza cuba colgante 2 4 tipo=cubo pide=2 agua=3.3 dosis=2 chorro=1 fuga=3.5 lado=n
 ; pieza ro roca_empujable 5 4 tam=mediana
 ; puzle abre cuando=cuba.tira hace=rj.abrir''',
      pruebas='''
