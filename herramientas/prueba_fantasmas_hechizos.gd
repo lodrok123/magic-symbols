@@ -249,7 +249,7 @@ func _medir_forma(mapa: String, h: Hechizo, rotulo: String) -> Array:
 	for y in range(0, lado, _paso):
 		for x in range(0, lado, _paso):
 			var c := Vector2i(x, y)
-			if not Terreno3D.en_mapa(c) or Terreno3D.es_vacio(c) or Terreno3D.es_agua(c) or Terreno3D.celda_solida(c, 0) or Terreno3D.bloqueada(c):
+			if not Terreno3D.en_mapa(c) or Terreno3D.es_vacio(c) or Terreno3D.es_agua(c) or Terreno3D.celda_solida(c, 0) or Terreno3D.bloqueada(c) or _sala_oculta(c):
 				continue
 			origenes.append(c)
 	if origenes.is_empty():
@@ -265,6 +265,7 @@ func _medir_forma(mapa: String, h: Hechizo, rotulo: String) -> Array:
 	var disparos: int = 0
 	var choques: int = 0
 	var atraviesan: Dictionary = {}
+	var terreno_n: Dictionary = {}                ## choques que paró el propio terreno (borde del mundo, relieve): no son fantasmas, se cuentan aparte
 	for c0 in origenes:
 		var origen: Vector3 = Terreno3D.centro_de(c0 as Vector2i, Terreno3D.y_pies(c0 as Vector2i))
 		var y_vuelo: float = origen.y + alto
@@ -299,6 +300,11 @@ func _medir_forma(mapa: String, h: Hechizo, rotulo: String) -> Array:
 				var q: Vector3 = pt[0]
 				var d: float = _dist_vuelo(q)
 				var fantasma: bool = d > radio + HOLGURA_U
+				if fantasma:
+					var terreno: String = _terreno_cerca(q, radio + HOLGURA_U + 0.1)
+					if terreno != "":
+						fantasma = false                       # lo para el propio terreno (el límite del mundo o un escalón del relieve), que no es una pieza con modelo
+						terreno_n[terreno] = int(terreno_n.get(terreno, 0)) + 1
 				if fantasma and _dist_modelo(q, BUSCA_U, 0.0) <= radio + HOLGURA_U:
 					motivo = "(objeto fuera de la franja) " + motivo      # hay modelo ahí, pero no a la altura del vuelo: un objeto bajo o una copa alta
 				var clave: String = motivo.get_slice(":", 0) + ("" if not motivo.contains(":") else ":" + motivo.get_slice(":", 1)) + (" (rebote)" if pt[2] == "rebota" else "")
@@ -322,6 +328,8 @@ func _medir_forma(mapa: String, h: Hechizo, rotulo: String) -> Array:
 	print("      %s · %s: %d disparos, %d choques contra algo, %d FANTASMA (%.0f %%) · vuela a %.2f u, radio %.2f u" % [mapa, rotulo, disparos, choques, n_f,
 		100.0 * n_f / maxf(choques, 1), alto, radio])
 	_resumen.append("%-28s %-22s choques %5d  fantasmas %5d (%3.0f %%)" % [mapa, rotulo, choques, n_f, 100.0 * n_f / maxf(choques, 1)])
+	if not terreno_n.is_empty():
+		print("      aparte, los que paró el terreno y no cuentan como fantasma: %s" % str(terreno_n))
 	var claves: Array = por_motivo.keys()
 	claves.sort_custom(func(a, b): return int(por_motivo[a]["fantasmas"]) > int(por_motivo[b]["fantasmas"]))
 	for cl in claves:
@@ -344,6 +352,35 @@ func _medir_forma(mapa: String, h: Hechizo, rotulo: String) -> Array:
 			txt.append("%s ×%d" % [a, int(atraviesan[a])])
 		print("        atraviesa un modelo macizo (no es fantasma; para mirar): %s" % ", ".join(txt))
 	return filas
+
+
+## 22/12/2026 · ¿Pararon al hechizo, que acaba en `q`, el borde del mundo o el relieve y no un objeto? Mira las casillas de alrededor: una que no está en el mapa o es vacío («borde del
+## mundo»: donde acaba lo pintado, que la jugadora tampoco cruza) o con `altura_en ≥ 1` y sin cuerpo («relieve del terreno»: un escalón o acantilado, que es el propio suelo y no
+## una pieza) a `margen` o menos de `q`. Solo cuentan las casillas libres de cuerpos: lo que bloquea un objeto lo mide el resto de la prueba.
+func _terreno_cerca(q: Vector3, margen: float) -> String:
+	var cq: Vector2i = Terreno3D.celda_de(q)
+	var med: float = Terreno3D.casilla * 0.5
+	var mejor: String = ""
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			if dx == 0 and dz == 0:
+				continue
+			var n: Vector2i = cq + Vector2i(dx, dz)
+			var tipo: String = ""
+			if not Terreno3D.en_mapa(n) or Terreno3D.es_vacio(n):
+				tipo = "borde del mundo"
+			elif Terreno3D.altura_en(n) >= 1 and not Terreno3D.bloqueada(n):
+				tipo = "relieve del terreno"
+			if tipo == "":
+				continue
+			var cen: Vector3 = Terreno3D.centro_de(n, 0.0)
+			var ex: float = maxf(absf(q.x - cen.x) - med, 0.0)
+			var ez: float = maxf(absf(q.z - cen.z) - med, 0.0)
+			if Vector2(ex, ez).length() <= margen:
+				if tipo == "borde del mundo":
+					return tipo
+				mejor = tipo
+	return mejor
 
 
 func _es_enemigo(motivo: String) -> bool:
