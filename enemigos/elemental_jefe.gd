@@ -251,6 +251,9 @@ const POLVO_APARICION: float = 2.2              ## radio del polvo al salir
 const TEMBLOR_APARICION: float = 0.4            ## temblor de cámara al salir (0..1)
 
 var secuencia: SecuenciaJefe = null             ## el director, si la pieza lleva `secuencia=si`
+var op_secuencia: Dictionary = {}                ## 22/12/2026: las opciones con que se configuró la secuencia (para recrear al jefe con ella, y para el punto de reaparición)
+const REAPARECE_CASILLAS: int = 2                ## casillas a las puertas de la arena, hacia fuera, donde reaparece ella
+const REAPARECE_MARGEN: float = 2.0              ## u de más sobre el radio que despierta al jefe
 var modo_aparicion: String = "suelo"            ## «suelo» (sube desde debajo del suelo) o «muerte» (el clip `death` AL REVÉS: de tumbado a de pie)
 var _abierta: bool = false                      ## el combate está abierto (barra visible)
 var _monticulo: Node3D = null
@@ -278,13 +281,35 @@ const T_ALERTA_APERTURA: float = 6.0           ## s tras abrir el combate en los
 ## Activa la secuencia de presentación en este jefe (lo llama la pieza de mapa justo tras crearlo; la jugadora ya no ve a la cámara encuadrarlo hasta que la secuencia lo diga).
 ## `op`: «cierra» (Array de Vector2i: casillas de las bocas a cerrar), «aparicion» («suelo»/«muerte»), «clave» (nombre de la flag de «presentación vista», vacío = «jefes.elemental.presentado»).
 func configurar_secuencia(op: Dictionary) -> SecuenciaJefe:
+	op_secuencia = op.duplicate(true)            # 22/12/2026: la receta (`Combate3D.receta`) la guarda para recrear al jefe con su secuencia tras morir ella
 	_a_camara(false)                             # `nuevo` ya lo apuntó a la cámara: con secuencia no se encuadra hasta abrir el combate
 	modo_aparicion = String(op.get("aparicion", "suelo"))
 	if modo_aparicion != "muerte" and modo_aparicion != "dormido" and modo_aparicion != "sentado":
 		modo_aparicion = "suelo"
 	secuencia = SecuenciaJefe.crear(_c, self, op)
 	secuencia.disparada.connect(_al_disparar_secuencia)
+	secuencia.disparada.connect(_fijar_reaparicion)
 	return secuencia
+
+
+## 22/12/2026: al empezar la presentación, si ella muere reaparece a las puertas de la arena y no en la entrada del nivel (a ~90 u). Es la casilla a REAPARECE_CASILLAS de la primera boca
+## de `cierra`, en el lado contrario al jefe (Cueva_Terrafina: boca (70,8), jefe (77,4) → (68,8), suelo, a ~22,6 u de él: fuera de su radio de 16). Si no es suelo, no cambia nada.
+func _fijar_reaparicion() -> void:
+	var cierra: Array = op_secuencia.get("cierra", []) as Array
+	var j: Variant = _c.jugador
+	if cierra.is_empty() or not (j is Jugador3D) or not is_instance_valid(j):
+		return
+	var boca: Vector2i = cierra[0] as Vector2i
+	var del_jefe: Vector2i = Terreno3D.celda_de(_c.casa)
+	var d: Vector2i = boca - del_jefe
+	var paso: Vector2i = Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
+	var cel: Vector2i = boca + paso * REAPARECE_CASILLAS
+	if not Terreno3D.en_mapa(cel) or Terreno3D.celda_solida(cel, 0):
+		return
+	var p: Vector3 = Terreno3D.centro_de(cel, Terreno3D.y_pies(cel))
+	if Vector2(p.x - _c.casa.x, p.z - _c.casa.z).length() <= maxf(float(op_secuencia.get("radio", 0.0)), Combate3D.RADIO_SOLTAR) + REAPARECE_MARGEN:
+		return                                      # dentro de su radio: la pelea empezaría al reaparecer
+	(j as Jugador3D).puntos_inicio = p
 
 
 ## (anfitrión) Deja al jefe como espera: quieto, sin barra y, si es la primera vez, hundido bajo el suelo con un montículo en su casilla. `corta` = ya se vio la presentación (de pie).
@@ -2230,26 +2255,7 @@ func _dibujar_barrido() -> void:
 	_rama = Node3D.new()
 	_c.add_child(_rama)
 	var corteza := ShaderMaterial.new()
-	corteza.shader = Shader.new()
-	corteza.shader.code = "shader_type spatial;\n" + TiranteEnredadera3D.MADERA + """
-	varying float fibra;
-	void vertex(){
-		float a = atan(VERTEX.z, VERTEX.x);
-		float t = VERTEX.y + 0.5;
-		fibra = 0.5 + 0.5*cos(5.0*a + 4.0*t+sin(t*9.0));
-		VERTEX.xz *= 0.95 + 0.22*fibra + 0.09*sin(17.0*t+a);
-		VERTEX.x += 0.047*sin(6.283*t);
-		VERTEX.z += 0.038*sin(3.14159*t);
-	}
-	void fragment(){
-		float nudo = sin(UV.y*26.0 + 1.8*fibra);
-		vec3 nm;
-		vec3 madera_rama = vetas(UV*vec2(1.0,1.8), nm);
-		NORMAL_MAP = nm;
-		ALBEDO = madera_rama * (0.72+0.49*fibra+0.045*nudo);
-		EMISSION = madera_rama * (0.17+0.16*fibra);
-		ROUGHNESS = 0.91;
-	}"""
+	corteza.shader = _shader_rama()                # 22/12/2026: un Shader compartido y un material por ataque (antes un Shader nuevo, y su compilación, en cada barrido)
 	TiranteEnredadera3D.vestir_madera(corteza)
 	# Espolones y horqueta terminal, en el espacio de la rama (Z de 0 a 1).
 	for tramo in [[Vector3.ZERO, Vector3(0.06,0.10,0.54),0.28,0.19],
@@ -2579,6 +2585,59 @@ func _pose_rodillas(final: bool = false) -> void:
 	_c.pj.animacion_actual = "rodillas"
 
 
+static var _shader_rama_cache: Shader = null
+static var _shader_nucleo_cache: Shader = null
+
+
+## 22/12/2026: la corteza de la rama del barrido. Un solo Shader para todos los ataques (Godot trata cada `Shader.new()` como uno distinto y lo compila de nuevo: tirón en cada aviso).
+static func _shader_rama() -> Shader:
+	if _shader_rama_cache == null:
+		_shader_rama_cache = Shader.new()
+		_shader_rama_cache.code = "shader_type spatial;\n" + TiranteEnredadera3D.MADERA + """
+		varying float fibra;
+		void vertex(){
+			float a = atan(VERTEX.z, VERTEX.x);
+			float t = VERTEX.y + 0.5;
+			fibra = 0.5 + 0.5*cos(5.0*a + 4.0*t+sin(t*9.0));
+			VERTEX.xz *= 0.95 + 0.22*fibra + 0.09*sin(17.0*t+a);
+			VERTEX.x += 0.047*sin(6.283*t);
+			VERTEX.z += 0.038*sin(3.14159*t);
+		}
+		void fragment(){
+			float nudo = sin(UV.y*26.0 + 1.8*fibra);
+			vec3 nm;
+			vec3 madera_rama = vetas(UV*vec2(1.0,1.8), nm);
+			NORMAL_MAP = nm;
+			ALBEDO = madera_rama * (0.72+0.49*fibra+0.045*nudo);
+			EMISSION = madera_rama * (0.17+0.16*fibra);
+			ROUGHNESS = 0.91;
+		}"""
+	return _shader_rama_cache
+
+
+## 22/12/2026: el núcleo que se enseña con el jefe de rodillas (mismo motivo que `_shader_rama`).
+static func _shader_nucleo() -> Shader:
+	if _shader_nucleo_cache == null:
+		_shader_nucleo_cache = Shader.new()
+		_shader_nucleo_cache.code = """shader_type spatial;
+		render_mode unshaded;
+		uniform float latido = 1.0;
+		void fragment(){
+			float luz = clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0);
+			float veta = sin(luz*34.0+2.0*sin(UV.y*26.0)+sin(UV.x*31.416));
+			vec3 piel = mix(vec3(0.55,0.025,0.003),vec3(1.28,0.27,0.016),luz);
+			ALBEDO = mix(piel,vec3(1.8,1.10,0.30),smoothstep(0.62,0.98,luz+0.052*veta));
+			ALBEDO = mix(vec3(0.048,0.023,0.015), ALBEDO, latido);
+		}"""
+	return _shader_nucleo_cache
+
+
+## Los shaders de código de este jefe y de sus ataques, para que el calentador los estrene detrás del velo de carga.
+static func shaders_de_codigo() -> Array[Shader]:
+	var out: Array[Shader] = [_shader_rama(), _shader_nucleo(), RaicesElemental3D.shader_garra(), VientoBosque.shader_aviso()]
+	return out
+
+
 func _mostrar_nucleo() -> void:
 	_nucleo = MeshInstance3D.new()
 	_nucleo.name = "Nucleo"
@@ -2587,17 +2646,7 @@ func _mostrar_nucleo() -> void:
 	esfera.height = esfera.radius * 2.0
 	_nucleo.mesh = esfera
 	var mat := ShaderMaterial.new()
-	mat.shader = Shader.new()
-	mat.shader.code = """shader_type spatial;
-	render_mode unshaded;
-	uniform float latido = 1.0;
-	void fragment(){
-		float luz = clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0);
-		float veta = sin(luz*34.0+2.0*sin(UV.y*26.0)+sin(UV.x*31.416));
-		vec3 piel = mix(vec3(0.55,0.025,0.003),vec3(1.28,0.27,0.016),luz);
-		ALBEDO = mix(piel,vec3(1.8,1.10,0.30),smoothstep(0.62,0.98,luz+0.052*veta));
-		ALBEDO = mix(vec3(0.048,0.023,0.015), ALBEDO, latido);
-	}"""
+	mat.shader = _shader_nucleo()                  # 22/12/2026: compartido (ver `_shader_rama`)
 	_nucleo.material_override = mat
 	_c.add_child(_nucleo)
 	_nucleo.position = (Vector3.UP * 0.39 + _c.mirada * 0.23) * _c.altura
@@ -2680,6 +2729,32 @@ func _ultimo_latido(t: float) -> void:
 	(_nucleo.get_child(0) as OmniLight3D).light_energy = luz*1.55
 
 
+func _apagar_brasas() -> void:
+	for hilo in _brasas:
+		if is_instance_valid(hilo):
+			hilo.queue_free()
+	_brasas.clear()
+
+
+## 22/12/2026: lo llama `Combate3D.retirar` (ella murió y al jefe se le recrea): quita del mundo lo que él colgó allí, sin la animación de muerte. Si no, las semillas plantadas se quedaban
+## en la arena para siempre, porque su reloj lo llevaba él. La roca y el montículo solo se quitan si no llegó a despertar: el nuevo pone los suyos.
+func recoger() -> void:
+	_retirar_plantadas()
+	cancelar_aliento()
+	cancelar_barrido()
+	_cancelar_siembra()
+	_apagar_brasas()
+	if is_instance_valid(_c.pj):
+		_a_camara(false)
+	if _abierta:
+		return
+	for n in [_roca, _monticulo]:
+		if is_instance_valid(n):
+			(n as Node).queue_free()
+	_roca = null
+	_monticulo = null
+
+
 func al_morir() -> void:
 	if _muerto_visto:
 		return
@@ -2695,10 +2770,7 @@ func al_morir() -> void:
 		_muerte_bosque(arrodillado)
 	else:
 		_cerrar_nucleo()
-	for hilo in _brasas:
-		if is_instance_valid(hilo):
-			hilo.queue_free()
-	_brasas.clear()
+	_apagar_brasas()
 	estado = Modo.LIBRE
 	_a_camara(false)
 	if presentacion != null and is_instance_valid(presentacion):

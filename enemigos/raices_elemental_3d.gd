@@ -41,12 +41,14 @@ static func avisar(en: Node, centro: Vector3, p_radio: float, p_t: float, jefe: 
 	return n
 
 
-func _construir(jefe: bool = false) -> void:
-	var garra: ShaderMaterial
-	if jefe:
-		garra = ShaderMaterial.new()
-		garra.shader = Shader.new()
-		garra.shader.code = "shader_type spatial;\n" + TiranteEnredadera3D.MADERA + """
+static var _shader_garra_cache: Shader = null
+
+
+## El shader de las raíces del jefe (22/12/2026: uno solo; también lo estrena el calentador de shaders).
+static func shader_garra() -> Shader:
+	if _shader_garra_cache == null:
+		_shader_garra_cache = Shader.new()
+		_shader_garra_cache.code = "shader_type spatial;\n" + TiranteEnredadera3D.MADERA + """
 		void vertex(){
 			float t = VERTEX.y+0.5;
 			VERTEX.xz *= 1.24 + 0.12*sin(11.0*t);
@@ -61,6 +63,14 @@ func _construir(jefe: bool = false) -> void:
 			EMISSION = veta*0.27 + vec3(0.49,0.11,0.024)*(1.0-smoothstep(0.0,0.34,UV.y));
 			ROUGHNESS = 0.89;
 		}"""
+	return _shader_garra_cache
+
+
+func _construir(jefe: bool = false) -> void:
+	var garra: ShaderMaterial
+	if jefe:
+		garra = ShaderMaterial.new()
+		garra.shader = shader_garra()                  # 22/12/2026: un Shader compartido y un material por aviso (antes un Shader nuevo, y su compilación, en cada aviso)
 		TiranteEnredadera3D.vestir_madera(garra)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = COLOR_RAIZ

@@ -8,6 +8,32 @@ var _cintas := preload("res://enemigos/trazos_xiganton.gd").new()
 var _hojas := MultiMesh.new()
 var _aviso: MeshInstance3D
 var _mat: ShaderMaterial
+static var _shader_aviso_cache: Shader = null
+
+
+## El shader del abanico de aviso, uno solo para todos los alientos (22/12/2026; también lo estrena el calentador de shaders).
+static func shader_aviso() -> Shader:
+	if _shader_aviso_cache == null:
+		_shader_aviso_cache = Shader.new()
+		_shader_aviso_cache.code = """shader_type spatial;
+		render_mode unshaded, cull_disabled, depth_draw_never;
+		uniform float carga;
+		uniform float onda;
+		uniform float radio;
+		uniform float angulo;
+		varying vec2 plano;
+		void vertex(){ plano = VERTEX.xz; }
+		void fragment(){
+			float r = length(plano)/radio;
+			float borde = min(1.0-r, r*(angulo-abs(atan(plano.x,max(0.001,plano.y)))));
+			float linea = 1.0-smoothstep(0.005,0.015,borde);
+			float ola = 1.0-smoothstep(0.0,0.082,abs(onda-r));
+			float anillos = pow(0.5+0.5*cos(30.0*r+25.0*carga),9.0);
+			vec3 tono = mix(vec3(0.38,0.84,0.27),vec3(0.19,1.0,0.75),smoothstep(0.58,1.0,carga));
+			ALBEDO = tono + vec3(0.46,0.76,0.35)*ola;
+			ALPHA = (0.06+0.54*linea+0.10*anillos+0.36*ola)*(1.0-smoothstep(1.0,1.33,onda));
+		}"""
+	return _shader_aviso_cache
 
 
 func preparar(frente: Vector3) -> void:
@@ -24,25 +50,7 @@ func preparar(frente: Vector3) -> void:
 	_aviso.position.y = 0.16
 	_aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mat = ShaderMaterial.new()
-	_mat.shader = Shader.new()
-	_mat.shader.code = """shader_type spatial;
-	render_mode unshaded, cull_disabled, depth_draw_never;
-	uniform float carga;
-	uniform float onda;
-	uniform float radio;
-	uniform float angulo;
-	varying vec2 plano;
-	void vertex(){ plano = VERTEX.xz; }
-	void fragment(){
-		float r = length(plano)/radio;
-		float borde = min(1.0-r, r*(angulo-abs(atan(plano.x,max(0.001,plano.y)))));
-		float linea = 1.0-smoothstep(0.005,0.015,borde);
-		float ola = 1.0-smoothstep(0.0,0.082,abs(onda-r));
-		float anillos = pow(0.5+0.5*cos(30.0*r+25.0*carga),9.0);
-		vec3 tono = mix(vec3(0.38,0.84,0.27),vec3(0.19,1.0,0.75),smoothstep(0.58,1.0,carga));
-		ALBEDO = tono + vec3(0.46,0.76,0.35)*ola;
-		ALPHA = (0.06+0.54*linea+0.10*anillos+0.36*ola)*(1.0-smoothstep(1.0,1.33,onda));
-	}"""
+	_mat.shader = shader_aviso()                  # 22/12/2026: un Shader compartido y un material por ataque (antes un Shader nuevo en cada aliento)
 	_mat.set_shader_parameter("radio", RADIO)
 	_mat.set_shader_parameter("angulo", ANGULO)
 	_aviso.material_override = _mat

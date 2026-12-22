@@ -62,6 +62,8 @@ static func shaders_de_codigo() -> Array[Shader]:
 		out.append(halo)
 	for s in INTRO_FRONTERA.shaders():                   # 20/12 (punto 5): los de la intro del Xigantón (roca, vínculo, fondo, onda)
 		out.append(s as Shader)
+	for s in ElementalJefe.shaders_de_codigo():          # 22/12/2026: raíces, rama del barrido, aliento y núcleo del Xigantón (antes se compilaban en cada ataque)
+		out.append(s)
 	return out
 
 const CARGA_TOY := preload("res://presentacion/vfx/toy/carga_toy.gd")

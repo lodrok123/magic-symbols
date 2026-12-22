@@ -506,6 +506,8 @@ class VigiaPuzle extends Node:
 			# Mientras ella siga en la sala, el arquero que acosa (nace lejos y anda despacio) sigue yendo a donde está ella, hasta tenerla a la vista.
 			# Solo los arqueros: a los de cuerpo a cuerpo no se les renueva, para que el humo y el vapor sigan despistándolos como siempre.
 			for e in vistos:
+				if not is_instance_valid(e):
+					continue                                  # 22/12/2026: un enemigo ya liberado no admite el molde (error «cast a freed object»)
 				var a: Combate3D = e as Combate3D
 				if is_instance_valid(a) and not a.muerto and a.acosa and a.arquero and a.estado != "persigue":
 					if a.objetivo == null:
@@ -517,6 +519,8 @@ class VigiaPuzle extends Node:
 		_cargado = true
 		var n: int = 0
 		for e in vistos:
+			if not is_instance_valid(e):
+				continue                                      # 22/12/2026: ver arriba
 			var c: Combate3D = e as Combate3D
 			if is_instance_valid(c) and not c.muerto and c.objetivo == null and not (c.arquero and c.fijo):
 				c.objetivo = c.jugador
@@ -554,6 +558,8 @@ class VigiaPuzle extends Node:
 		_salido = true
 		var n: int = 0
 		for e in vistos:
+			if not is_instance_valid(e):
+				continue                                      # 22/12/2026: ver `_comprobar_carga`
 			var c: Combate3D = e as Combate3D
 			if not is_instance_valid(c) or c.muerto or c.objetivo != null or c.quieto or (c.arquero and c.fijo) or c.saliendo:
 				continue

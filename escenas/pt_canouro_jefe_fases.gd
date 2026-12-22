@@ -74,6 +74,40 @@ var _ultimo_tramo := Vector3.INF
 var _t_fuego: float = 0.0
 var _mat_rastro: StandardMaterial3D = null
 var _mat_llama: StandardMaterial3D = null
+var _jug_reintento: Jugador3D = null        ## la jugadora a cuya señal `reaparecio` estamos enganchados
+
+
+## 22/12/2026: ella murió y reaparece. El jefe recupera la vida (`olvidar_pelea`) pero la fase solo subía: el segundo intento empezaba en fase 3. Vuelve a fase 1 con su estado limpio.
+## No se le vuelve a dormir: seguiría el rótulo doble y despertaría al instante si ella reaparece cerca (`despierto` se queda como está).
+func _al_reaparecer() -> void:
+	fase = 1
+	_fase_cv2 = -1
+	_en_cadena = 0
+	_t_cadena = 0.0
+	_finta = false
+	_corria = false
+	_ultimo_tramo = Vector3.INF
+	_t_evita = 0.0
+	_t_sofoca = T_SOFOCA_CADA * 0.5
+	_t_ojos = 2.0
+	_t_fuego = 0.0
+	for tr in rastro:
+		if is_instance_valid(tr["nodo"]):
+			(tr["nodo"] as Node).queue_free()
+	rastro.clear()
+	for o in ojos_falsos:
+		if is_instance_valid(o["nodo"]):
+			(o["nodo"] as Node).queue_free()
+	ojos_falsos.clear()
+	if not _sofocando.is_empty() and is_instance_valid(_sofocando["humo"]):
+		(_sofocando["humo"] as Node).queue_free()
+	_sofocando = {}
+	if _g != null:
+		_g.set("t_sin_rescoldos", 0.0)
+		_g.set("texto_extra", "")
+	if _gl != null:
+		_gl.call("reiniciar")                     # el refugio, el ladrón de luz y el velo
+	PlayLog.event("canouro_jefe", {"que": "reintento", "fase": fase})
 
 
 func _ready() -> void:
@@ -112,6 +146,10 @@ func _physics_process(delta: float) -> void:
 	var jug: Jugador3D = jefe.jugador
 	if cv2 == null or jug == null:
 		return
+	if _jug_reintento != jug:
+		_jug_reintento = jug
+		if not jug.reaparecio.is_connected(_al_reaparecer):
+			jug.reaparecio.connect(_al_reaparecer)
 	var fr: float = jefe.health / Guion.VIDA
 	var nueva: int = 1 if fr > UMBRAL_FASE_2 else (2 if fr > UMBRAL_FASE_3 else 3)
 	if nueva > fase:

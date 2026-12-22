@@ -606,6 +606,7 @@ func _colocar_camara() -> void:
 ##     (hasta ZOOM_TAMBIEN_MAX veces la distancia de siempre).
 ## Sin guion ni jefe, todo igual que antes. Deja en `_base_jefe` el punto al que mirar y devuelve la distancia.
 const MEZCLA_GUION_S: float = 1.2
+const DIST_MAX_TAMBIEN: float = 35.0        ## u: más lejos que esto de la jugadora, un nodo de `_camara_tambien` no cuenta para el encuadre (22/12/2026)
 const CABER_TAMBIEN: float = 1.6           ## (1,15 dejaba al jefe cortado arriba y a ella en el borde, medido en la cueva) distancia de cámara por unidad de separación entre la jugadora y el jefe
 var _base_jefe: Vector3 = Vector3.ZERO
 var _dist_jefe: float = 0.0
@@ -630,7 +631,8 @@ func _jefe_en_encuadre(base: Vector3, pies: Vector3, dt: float, snap: bool) -> f
 	# Jefe en pantalla.
 	var vivos: Array[Node3D] = []
 	for n in _camara_tambien:
-		if is_instance_valid(n) and n.is_inside_tree() and n.visible:
+		# 22/12/2026: tope de distancia. Al morir ante el Xigantón ella reaparece a ~90 u del jefe y el punto medio sacaba a la jugadora de plano. Mayor que la arena (diagonal ~32,5 u).
+		if is_instance_valid(n) and n.is_inside_tree() and n.visible and Vector2(n.global_position.x - pies.x, n.global_position.z - pies.z).length() <= DIST_MAX_TAMBIEN:
 			vivos.append(n)
 	var k_t_obj: float = 0.0 if vivos.is_empty() else 1.0
 	if not vivos.is_empty():
@@ -771,8 +773,9 @@ func _dibujar_reticula() -> void:
 
 
 func _cp_actualizar_hud() -> void:
-	_hud_cp.visible = not _hud_oculto
-	if _hud_oculto:
+	# 22/12/2026: el texto de laboratorio solo sale con teclas de prueba (en la build de la demo no; el nodo se queda: otros guiones lo buscan).
+	_hud_cp.visible = not _hud_oculto and Repertoire.teclas_de_prueba()
+	if _hud_oculto or not _hud_cp.visible:
 		return
 	var l1: String
 	if cp_modo == Modo.ORTO:
