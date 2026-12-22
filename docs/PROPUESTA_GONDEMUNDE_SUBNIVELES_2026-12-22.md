@@ -34,20 +34,20 @@ pozo + antorchas + molino ──► puerta de la TORRE DE HEDRA ──► cima (
 |---|---|---|---|
 | El horno comunal | atrancado: falta la manivela | quemar el cabo del contrapeso · empujar la piedra a la losa | 35 de oro y poción |
 | La bodega hundida | sellada por el derrumbe | barril al muro y prenderlo · calentar la piedra y echarle agua | 40 de oro y tónico de tinta |
-| El lavadoiro | a medio llenar, el arcón va en una batea | llenar el caño · llenarlo con el haz · quemar la soga y vaciarlo | 35 de oro y poción |
-| El lagar | desmontado: nadie carga la viga | llenar la cuba más deprisa de lo que pierde (haz sostenido o dos golpes de agua seguidos) · empujar la piedra debajo | 45 de oro y poción |
+| El lavadoiro | la trampilla entre sus dos pilas quedó atada | quemar la soga, que reparte el agua, y añadir la que falta · llenar solo la pila vacía | 35 de oro y poción |
+| El lagar | seco: ya nadie pisa la uva | romper las tres tinajas que quedaron llenas · echar agua propia · un poco de cada cosa | 45 de oro y poción |
 
-Las cuatro se pueden abrir con fuego o empujando. La bodega, el lavadoiro y el lagar tienen además su manera con agua. El horno es la única sin agua: es la casa del fuego.
+El horno, la bodega y el lagar se pueden abrir solo con fuego. El lavadoiro necesita agua. El horno es la única sin agua: es la casa del fuego.
 
 ## La Prisión Moura: tres ramales hacia un aljibe
 
-Los tres ramales que llenaban el aljibe están cortados. Cada uno llena un tercio y se hacen en cualquier orden. Con los tres, las tablas quedan a ras, se cruza y se sale al claustro.
+Los tres ramales que llenaban el aljibe están cortados. Cada uno llena un tercio y se hacen en cualquier orden. El aljibe tiene tres marcas con flotador, una por ramal: el agua sube hasta la siguiente y su remate se enciende. Con la tercera, las tablas quedan a ras, un surco lleva el agua a la reja, se cruza y se sale al claustro.
 
 | Ramal | Sala | Qué le pasa | Forma de agua | Otra manera |
 |---|---|---|---|---|
 | Norte | Las tres pilas de la guardia | agrietadas: se secan en 1,5 s | **muro** de tres casillas | un haz desde el costado |
 | Norte | La cañería enterrada | toma tras barrotes soldados | **pulso** por debajo | barril al tabique y regar la pila |
-| Oeste | La balanza del carcelero | falta contrapeso | **haz** con medida: soltar a tiempo | una piedra que pesa lo mismo |
+| Oeste | El paso inundado | taparon el desagüe: hay agua de más para vadear y de menos para que floten las tablas | **llenar** hasta que floten (haz o muro) | **vaciar** volando el tapiado con el barril |
 | Oeste | La acequia tapiada | la taparon con las celdas | **rebote** por la pared rota | quemar a la vez las raíces del paso |
 | Este | El último guardia | goblin que arde desde el incendio | **suelo**: trampa de vapor | apagarlo con una flecha y pelear |
 | Este | Las bocas de fuego | lo único que aún funciona | **flecha** para apagarlas 8 s y cruzar | tapar una con la piedra |
@@ -69,7 +69,18 @@ La cima es a cielo abierto, con luz de atardecer: es el único sitio con sol de 
 - **El pozo de la escalera** tiene una sola idea (agua al embudo), pero vale casi cualquier forma de agua. Lo dejé sencillo porque presenta la torre.
 - **La cima**: quien no cogió el glifo «suelo» en el Bosque 03 consigue la tierra, pero no cruza a la grúa ni al cofre épico; baja por la escalera.
 - **Las tres pilas**: el muro pide tres huecos de glifo. En la ruta se llega con tres (el del elemental de la cueva); si no, vale el haz de lado.
-- Los números fáciles de tocar: 1,5 s de las pilas, 8 s de las bocas de fuego, y el margen de la balanza.
+- Los números fáciles de tocar: 1,5 s de las pilas, 8 s de las bocas de fuego, y las marcas del lavadoiro y del aljibe.
+
+## Cambios tras el playtest de Pablo (22/12)
+
+- **Se podía saltar salas:** junto a cada reja quedaba medio metro libre a cada lado, y en algunas salas una repisa entre el muro y el agua. Ahora el muro llega hasta la reja y las repisas tienen pilastra. `prueba_gondemunde_cierres.gd` inunda cada sala con el cuerpo de la jugadora y da 0 huecos en las quince.
+- **Lavadoiro:** rehecho. El segundo estanque se llena, sin embudo, y la reja la abren dos sensores de nivel.
+- **Lagar:** rehecho. La cuerda que unía la cuba con la reja pasaba por encima de la pantalla y no se veía la relación. Ahora es una pila seca con su marca, tres tinajas llenas en el borde y un surco hasta la reja, todo a la vista. Sin manchas de tierra en el suelo de los tres niveles.
+- **Sensor de nivel nuevo:** pilar con marca de bronce y flotador de madera que sube con el agua.
+- **Balanza descartada.** Su sitio lo ocupa «El paso inundado», sin validar todavía.
+- **Más salas:** seis láminas en `docs/conceptos/gondemunde_salas2`. No hay nada montado.
+
+La tabla de abajo es anterior a estos cambios: no vale para el lagar, el lavadoiro ni la balanza.
 
 ## Reparto de formas, medido
 

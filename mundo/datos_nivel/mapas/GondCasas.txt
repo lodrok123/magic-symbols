@@ -16,18 +16,19 @@
 #############################
 #############################
 #############################
-######ccc############.#######
-######ccc############R#######
-######ccc#########.......####
-#####...c.########.......####
-#####...c.########.......####
-#####.....########.......####
-#######.#############.#######
-#############################
+#####.#################.#####
+#####R#################R#####
+####....ccc#######.......####
+####....ccc#######..cc...####
+####.....c.#######..cc...####
+####....ccc#######.......####
+####....ccc##########.#######
+#######.#####################
 #############################
 #############################
 ; LAS CASAS DE GONDEMUNDE (salas de recompensa rápida del barrio) · ESTE ARCHIVO LO ESCRIBE herramientas/montar_gondemunde.py: los cambios se hacen allí.
 ; Propuesta: docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md. Se juega con escenas/PruebaGondCasas.tscn.
+; suelo_entero
 ; techo -1 -1 30 29
 
 ; ---- EL HORNO COMUNAL (gs_horno) · La puerta de hierro del horno está bajada. La manivela se perdió; el contrapeso sigue atado a su poste. ----
@@ -80,35 +81,36 @@
 ; pieza en_bodega entrada 21 9 mira=n
 ; pieza sale_bodega salida 21 10 a=Ruinas_01:casa_bodega marca=si
 
-; ---- EL LAVADOIRO (gs_lavadoiro) · El lavadero se quedó a medias: la batea con el arcón está varada donde no se llega. ----
-; pieza cat3_foso cuenca 6 18 celdas=6,18..8,20 nivel=0.35 estable=si
-; pieza cat3_cano manantial 6 18 caudal=1.2 volumen=0 rampa=no inicia=no
-; pieza cat3_riego pulsador 5 22 modo=agua rearme=2
-; pieza cat3_tapa compuerta 8 21 vertical=no
-; pieza cat3_desague cuenca 8 22 fijo=0.02
-; pieza cat3_soga cuerda 9 21
-; pieza cat3_balsa balsa 8 18 ruta=7,18+6,18+6,19+6,20 cofre=cat3_cofre calado=0.5 vel=1.5
-; pieza cat3_cofre cofre 8 18 abierto=gondcasas.gs_lavadoiro.cofre da=oro:35+pocion:1
-; puzle cat3_llena cuando=cat3_riego.pulsado hace=cat3_cano.abrir_cauce(1.2,20)
+; ---- EL LAVADOIRO (gs_lavadoiro) · Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. ----
+; pieza cat3_cofre cofre 5 18 abierto=gondcasas.gs_lavadoiro.cofre da=oro:35+pocion:1
+; pieza cat3_rj puerta 5 19 modelo=reja abierto=gondcasas.gs_lavadoiro.puerta
+; pieza cat3_alta cuenca 8 20 celdas=8,20..10,21 nivel=0.6
+; pieza cat3_baja cuenca 8 23 celdas=8,23..10,24
+; pieza cat3_tapa compuerta 9 22 vertical=no
+; pieza cat3_soga cuerda 8 22
+; pieza cat3_na nivel 8 20 objetivo=0.33
+; pieza cat3_nb nivel 8 23 objetivo=0.33
+; pieza cat3_cierre logica 5 19 modo=y entradas=cat3_na.alcanzado+cat3_nb.alcanzado
 ; puzle cat3_suelta cuando=cat3_soga.rota hace=cat3_tapa.abrir
-; atrezo tinaja_ruina 10 22 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 10 23 dx=-0.80 dz=-1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_bag_a 4 23 dx=0.46 dz=0.00 giro=89 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 5 20 dz=0.42 dy=0.45 luz=si
-; atrezo prov_bench 10 23 dx=-0.5 giro=90
-; atrezo lost_smallgroundcover 5 23 dx=-0.4
-; atrezo raices_musgo 9 22 dx=0.4 escala=0.7 sombra=no
-; boquete 7 19.5 1.0
-; zona 3,17..11,24 mazmorra_techada mezcla=0.8 rotulo=El_lavadoiro
-; pieza en_lavadoiro entrada 7 23 mira=n
-; pieza sale_lavadoiro salida 7 24 a=Ruinas_01:casa_lavadoiro marca=si
+; puzle cat3_abre cuando=cat3_cierre.activado hace=cat3_rj.abrir
+; atrezo tinaja_ruina 3 24 dx=0.80 dz=0.00 giro=90 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo sh_farol_pared 7 19 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 10 19 dz=0.42 dy=0.45
+; atrezo lost_smallgroundcover 4 24 dx=-0.4
+; boquete 9 21.5 1.1
+; zona 3,17..11,25 mazmorra_techada mezcla=0.8 rotulo=El_lavadoiro
+; pieza en_lavadoiro entrada 7 24 mira=n
+; pieza sale_lavadoiro salida 7 25 a=Ruinas_01:casa_lavadoiro marca=si
 
-; ---- EL LAGAR (gs_lagar) · La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso, pero tiene las duelas abiertas y el agua se escurre. ----
-; pieza cat4_cofre cofre 21 18 abierto=gondcasas.gs_lagar.cofre da=oro:45+pocion:1
-; pieza cat4_rj puerta 21 19 modelo=reja abierto=gondcasas.gs_lagar.puerta
-; pieza cat4_cuba colgante 19 21 tipo=cubo pide=2 agua=3.3 dosis=2 chorro=1 fuga=3.5 lado=n
-; pieza cat4_ro roca_empujable 22 21 tam=mediana
-; puzle cat4_abre cuando=cat4_cuba.tira hace=cat4_rj.abrir
+; ---- EL LAGAR (gs_lagar) · La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen tres tinajas llenas de la última vendimia. ----
+; pieza cat4_cofre cofre 23 18 abierto=gondcasas.gs_lagar.cofre da=oro:45+pocion:1
+; pieza cat4_rj puerta 23 19 modelo=reja abierto=gondcasas.gs_lagar.puerta
+; pieza cat4_lagar cuenca 20 21 celdas=20,21..21,22 estable=si
+; pieza cat4_ma nivel 21 22 objetivo=0.32
+; pieza cat4_t1 tinaja_fragil 20 20 vierte=s volumen=2.5
+; pieza cat4_t2 tinaja_fragil 21 20 vierte=s volumen=2.5
+; pieza cat4_t3 tinaja_fragil 19 21 vierte=e volumen=2.5
+; puzle cat4_abre cuando=cat4_ma.alcanzado hace=cat4_rj.abrir
 ; atrezo tinaja_ruina 25 20 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo tinaja_ruina 25 21 dx=-0.80 dz=-1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo tinaja_ruina 25 22 dx=-0.80 dz=0.00 giro=-91 escala=0.42 bloquea=si r=0.32 ancho=0.64

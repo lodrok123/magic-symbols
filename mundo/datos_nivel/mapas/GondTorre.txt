@@ -32,6 +32,7 @@
 #################################################
 ; LA TORRE DE HEDRA (el depósito de agua de la ciudadela) · ESTE ARCHIVO LO ESCRIBE herramientas/montar_gondemunde.py: los cambios se hacen allí.
 ; Propuesta: docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md. Se juega con escenas/PruebaGondTorre.tscn.
+; suelo_entero
 ; techo -1 13 50 33
 ; techo -1 -1 15 12
 
@@ -56,6 +57,10 @@
 ; atrezo lost_fern_a 10 22 dx=0.4 dz=-0.3
 ; atrezo calca_triquetra_suelo 7 27
 ; boquete 7.5 24 1.1
+; atrezo ss_pillar_02 4 23 dx=0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 4 25 dx=0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 10 23 dx=-0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 10 25 dx=-0.72 dz=0.70 bloquea=si r=0.43
 ; zona 3,20..11,28 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
 
 ; ---- EL TAPÓN DE CAL (gs_cal) · La cal ha cegado la puerta de la caldera. Un caño gotea todavía, pero una piedra lo tapa. ----
@@ -117,6 +122,10 @@
 ; atrezo raices_musgo 10 10 dx=0.4 dz=0.4 escala=0.7 sombra=no
 ; atrezo calca_triquetra_suelo 7 10
 ; boquete 7.5 7 1.1
+; atrezo ss_pillar_02 4 6 dx=0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 4 7 dx=0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 10 6 dx=-0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 10 7 dx=-0.72 dz=0.70 bloquea=si r=0.43
 ; zona 3,3..11,11 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
 
 ; ---- LA CIMA (gs_cima) · Arriba, el sello de tierra. Al otro lado del suelo caído, la grúa de los constructores todavía baja a la calle. ----
@@ -130,6 +139,8 @@
 ; atrezo lost_fern_a 21 6 dx=-0.4
 ; atrezo ss_rubble_01 27 4 dx=0.4 giro=30 escala=0.8
 ; atrezo raices_musgo 21 4 dx=-0.4 escala=0.7 sombra=no
+; atrezo ss_pillar_02 20 5 dx=0.72 bloquea=si r=0.43
+; atrezo ss_pillar_02 28 5 dx=-0.72 bloquea=si r=0.43
 ; zona 20,3..28,10 atardecer mezcla=0.8 rotulo=Torre_de_Hedra
 
 ; ---- ENTRADA, ESCALERAS (las lleva escenas/escaleras_planta.gd) Y LA GRÚA QUE BAJA A LA CALLE ----

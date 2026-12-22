@@ -10,15 +10,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import montar_gondemunde as M
 
 DIR = os.path.join(M.RAIZ, 'docs', 'conceptos', M.TANDA)
-ORDEN = ['gs_horno', 'gs_bodega', 'gs_lavadoiro', 'gs_lagar', 'gs_tres_pilas', 'gs_caneria', 'gs_balanza', 'gs_acequia', 'gs_calefactor', 'gs_ronda', 'gs_pozo', 'gs_cal', 'gs_dos_tomas', 'gs_hiedra', 'gs_cima']
+ORDEN = ['gs_horno', 'gs_bodega', 'gs_lavadoiro', 'gs_lagar', 'gs_tres_pilas', 'gs_caneria', 'gs_desague', 'gs_acequia', 'gs_calefactor', 'gs_ronda', 'gs_pozo', 'gs_cal', 'gs_dos_tomas', 'gs_hiedra', 'gs_cima']
 RIESGO = {
     'gs_horno': 'Es el más sencillo: se resuelve en segundos. Vale como puerta de entrada al barrio.',
     'gs_bodega': 'El barril pequeño solo rompe el muro desde la casilla de al lado: hay que ver si se entiende.',
-    'gs_lavadoiro': 'Que se vea que la batea se mueve sola cuando el agua llega a su altura.',
-    'gs_lagar': 'Con flechas se resuelve sin sostener nada; el haz es más rápido.',
+    'gs_lavadoiro': 'Que se entienda que las dos pilas tienen que llegar a su marca, y no solo la vacía.',
+    'gs_lagar': 'Rehecho: antes la cuerda de la cuba pasaba por encima de la pantalla. Es de los más fáciles; un haz de agua sostenido 2 s lo abre de una vez.',
     'gs_tres_pilas': 'Con dos huecos de glifo no se puede hacer el muro de tres casillas: quedan las tres flechas seguidas.',
     'gs_caneria': 'El pulso llega a cuatro casillas: la cañería tiene que leerse como un camino bajo los barrotes.',
-    'gs_balanza': 'La medida justa: si el margen se hace estrecho jugando, es un número (`justa=0.3`).',
+    'gs_desague': 'Sustituye a la balanza, descartada por Pablo el 22/12. Montada sin validar para no dejar cortado el ramal: si no convence, se cambia.',
     'gs_acequia': 'Quien no cogió el rebote en el Bosque 01 usa la verja: no se queda fuera.',
     'gs_calefactor': 'Es combate, no puzle. Un solo goblin.',
     'gs_ronda': 'Las bocas vuelven a arder a los 8 s de mojarlas: hay que ver si da tiempo sin prisas.',
@@ -30,7 +30,7 @@ RIESGO = {
 }
 COL = {'#': (92, 88, 84), '.': (214, 203, 178), 'R': (214, 203, 178), 'c': (96, 140, 176), '~': (70, 130, 190), '_': (24, 22, 26)}
 NOMBRE = {'puerta': ('reja', (70, 60, 90)), 'cofre': ('cofre', (200, 150, 40)), 'pulsador': ('pila', (40, 110, 180)), 'colgante': ('peso', (150, 100, 50)), 'roca_empujable': ('piedra', (120, 110, 100)),
-          'muro': ('tapia', (150, 90, 70)), 'barril': ('barril', (170, 80, 30)), 'manantial': ('caño', (60, 150, 200)), 'compuerta': ('trampilla', (90, 80, 100)), 'cuerda': ('cabo', (160, 130, 70)),
+          'muro': ('tapia', (150, 90, 70)), 'barril': ('barril', (170, 80, 30)), 'manantial': ('caño', (60, 150, 200)), 'compuerta': ('trampilla', (90, 80, 100)), 'cuerda': ('cabo', (160, 130, 70)), 'nivel': ('marca', (150, 110, 60)), 'tinaja_fragil': ('tinaja', (190, 110, 60)),
           'balsa': ('batea', (150, 105, 60)), 'receptor': ('toma', (60, 170, 210)), 'goblin': ('goblin', (180, 60, 40)), 'trampa_dragon': ('boca', (200, 70, 30)), 'jarron': ('cántaro', (190, 110, 60)),
           'bancal': ('raíces', (70, 130, 60)), 'decorado': ('hueco', (130, 125, 120)), 'veta': ('cañería', (80, 160, 200)), 'puente_tablas': ('tablas', (150, 105, 60)), 'puente': ('hiedra', (90, 150, 70))}
 

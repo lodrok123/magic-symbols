@@ -9,6 +9,17 @@
   "h": 8,
   "titulo": "El horno comunal",
   "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: golpe fuego cp con flecha desde 2:6 | espera cp tirando | espera rj abierta | max 10 | abre cofre",
    "solucion B: empuja ro e 2 | espera placa activo | espera rj abierta | max 10 | abre cofre",
@@ -26,6 +37,17 @@
   "h": 8,
   "titulo": "La bodega hundida",
   "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "###...###",
+   "####.####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: lleva ba 4:3 desde 4:4 | golpe fuego 4:3 con flecha desde 4:6 | espera muro roto | max 8 | abre cofre",
    "solucion B: golpe fuego muro con flecha desde 4:4 | golpe agua muro con flecha desde 4:4 | espera muro roto | max 6 | abre cofre",
@@ -40,15 +62,27 @@
   "x": 3,
   "y": 17,
   "w": 9,
-  "h": 8,
+  "h": 9,
   "titulo": "El lavadoiro",
   "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "##.######",
+   "##R######",
+   "#....ccc#",
+   "#....ccc#",
+   "#.....c.#",
+   "#....ccc#",
+   "#....ccc#",
+   "####.####"
+  ],
   "pruebas": [
-   "solucion A: golpe agua riego con flecha desde 4:6 | espera balsa atracada | espera alcanzable cofre | max 30 | abre cofre",
-   "solucion B: golpe fuego soga con flecha desde 6:6 | espera cuenca foso todas_bajo 0.25 | espera alcanzable cofre | max 30 | abre cofre",
-   "solucion C: golpe agua 3:2 con linea_x desde 3:5 sostener 3.5 | espera balsa atracada | espera alcanzable cofre | max 30",
-   "nada: nunca alcanzable cofre | durante 8",
-   "nada_fuego: golpe fuego riego con flecha desde 4:6 | nunca alcanzable cofre | durante 10"
+   "solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | reposo 6 | golpe agua 6:6 con linea_x desde 3:6 sostener 1.5 | espera rj abierta | max 12 | abre cofre",
+   "solucion B: golpe agua 6:6 con linea_x desde 3:6 sostener 3.5 | espera rj abierta | max 12 | abre cofre",
+   "nada: nunca rj abierta | durante 8",
+   "nada_solo_soga: golpe fuego soga con flecha desde 3:5 | nunca rj abierta | durante 20",
+   "nada_poca: golpe agua 6:6 con flecha desde 3:6 | nunca rj abierta | durante 8"
   ]
  },
  {
@@ -61,13 +95,24 @@
   "h": 8,
   "titulo": "El lagar",
   "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "######.##",
+   "######R##",
+   "#.......#",
+   "#..cc...#",
+   "#..cc...#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
-   "solucion A: golpe agua cuba con linea_x desde 2:6 sostener 2.4 | espera rj abierta | max 8 | abre cofre",
-   "nada_flechas: golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | reposo 1.2 | golpe agua cuba con flecha desde 2:6 | nunca rj abierta | durante 6",
-   "solucion B: empuja ro o 3 | espera rj abierta | max 16 | abre cofre",
+   "solucion A: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t1 con flecha desde 1:3 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | espera rj abierta | max 10 | abre cofre",
+   "solucion B: golpe agua 4:5 con linea_x desde 6:5 sostener 2 | espera rj abierta | max 10 | abre cofre",
+   "solucion C: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe agua 4:5 con linea_x desde 6:5 sostener 0.8 | espera rj abierta | max 10 | abre cofre",
    "nada: nunca rj abierta | durante 5",
-   "nada_una: golpe agua cuba con flecha desde 2:6 | nunca rj abierta | durante 6",
-   "nada_fuego: golpe fuego cuba con flecha desde 2:6 | nunca rj abierta | durante 5"
+   "nada_dos: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | nunca rj abierta | durante 8",
+   "nada_poca: golpe agua 4:5 con flecha desde 5:6 | nunca rj abierta | durante 6"
   ]
  },
  {
@@ -80,6 +125,18 @@
   "h": 9,
   "titulo": "Las tres pilas de la guardia",
   "lugar": "Prisión Moura",
+  "tipo": "paso",
+  "plano": [
+   "#R#######",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera rj abierta | max 5 | cruza 4:6 a 1:0",
    "solucion B: golpe agua pa con linea_x desde 2:3 | espera rj abierta | max 5",
@@ -100,6 +157,18 @@
   "h": 9,
   "titulo": "La cañería enterrada",
   "lugar": "Prisión Moura",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "#....#..#",
+   "#.......#",
+   "#....#..#",
+   "#....#..#",
+   "#....#..#",
+   "#.......#",
+   "#....####",
+   "#.#######"
+  ],
   "pruebas": [
    "solucion A: golpe agua 4:3 con flecha+raido desde 2:3 | espera toma activo | max 6 | abre cofre",
    "solucion B: lleva ba 4:6 desde 3:6 | golpe fuego 4:6 con flecha desde 1:6 | espera tabique roto | max 8 | cruza 3:6 a 6:6 | golpe agua pila con flecha desde 7:6 | espera pila activo | max 5",
@@ -109,22 +178,33 @@
   ]
  },
  {
-  "cid": "gs_balanza",
+  "cid": "gs_desague",
   "nivel": "GondPrision",
   "pref": "cat3_",
   "x": 11,
   "y": 11,
   "w": 9,
   "h": 9,
-  "titulo": "La balanza del carcelero",
+  "titulo": "El paso inundado",
   "lugar": "Prisión Moura",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "#.......#",
+   "#.......#",
+   "#ccccccc#",
+   "#ccccccc#",
+   "#.....c.#",
+   "#.....c.#",
+   "#.....c.#",
+   "####.####"
+  ],
   "pruebas": [
-   "solucion A: golpe agua bz con linea_x desde 3:5 sostener 2.0 | espera rj abierta | max 4 | cruza 4:4 a 4:0",
-   "solucion B: golpe agua bz con linea_x desde 3:5 sostener 2.9 | reposo 1.0 | golpe fuego bz con flecha desde 3:5 | espera rj abierta | max 4",
-   "solucion C: empuja ro e 2 | empuja ro n 3 | espera rj abierta | max 6",
-   "nada: nunca rj abierta | durante 5",
-   "nada_poco: golpe agua bz con linea_x desde 3:5 sostener 0.8 | nunca rj abierta | durante 4",
-   "nada_pasarse: golpe agua bz con linea_x desde 3:5 sostener 2.9 | reposo 1.0 | nunca rj abierta | durante 4"
+   "solucion A: golpe fuego ba con flecha desde 2:6 | espera dique abierta | espera cuenca paso todas_bajo 0.2 | max 45 | cruza 3:6 a 4:1",
+   "solucion B: golpe agua 3:4 con linea_x desde 3:6 sostener 2.5 | espera tablas a_ras | max 12 | cruza 4:7 a 4:1",
+   "nada: no_cruza 4:7 a 4:1",
+   "nada_nivel: nunca tablas a_ras | durante 10",
+   "nada_poca: golpe agua 3:4 con flecha desde 3:6 | nunca tablas a_ras | durante 8"
   ]
  },
  {
@@ -137,6 +217,18 @@
   "h": 9,
   "titulo": "La acequia tapiada",
   "lugar": "Prisión Moura",
+  "tipo": "premio",
+  "plano": [
+   "##########",
+   "#....#..##",
+   "#....#..##",
+   "#.......##",
+   "#....#..##",
+   "#....#..##",
+   "#....#zz##",
+   "#........#",
+   "####.#####"
+  ],
   "pruebas": [
    "solucion A: golpe agua 6:5 con flecha+rebote desde 4:2 | espera pila activo | max 6 | abre cofre",
    "solucion B: golpe fuego 7:6 con linea_z+linea_z+linea_z desde 7:7 | espera ra consumido | espera rb consumido | max 8 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre",
@@ -155,6 +247,18 @@
   "h": 9,
   "titulo": "El último guardia",
   "lugar": "Prisión Moura",
+  "tipo": "paso",
+  "plano": [
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "##.....##",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: vida 9999 | cruza 4:8 a 4:6 | golpe agua 4:5 con suelo desde 4:6 | espera ca apagado | max 30 | derrota todos | espera rj abierta | max 6",
    "nada: vida 9999 | nunca rj abierta | durante 5"
@@ -170,6 +274,18 @@
   "h": 9,
   "titulo": "Las bocas de fuego",
   "lugar": "Prisión Moura",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: reposo 4 | golpe agua boca_a con flecha desde 2:6 | reposo 0.8 | cruza 2:6 a 3:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5 | abre cofre",
    "solucion B: reposo 4 | empuja ro n 1 | cruza 6:6 a 6:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5",
@@ -188,6 +304,18 @@
   "h": 9,
   "titulo": "El pozo de la escalera",
   "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "####R####",
+   "#.......#",
+   "##ccccc##",
+   "##ccccc##",
+   "##ccccc##",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: golpe agua embudo con flecha desde 4:7 | espera tablas a_ras | espera rj abierta | max 40 | cruza 4:7 a 4:1",
    "nada: nunca tablas a_ras | durante 6",
@@ -204,6 +332,18 @@
   "h": 9,
   "titulo": "El tapón de cal",
   "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "##########",
+   "##########",
+   "#.....####",
+   "#........#",
+   "#.....####",
+   "#.....####",
+   "#.....####",
+   "#.....####",
+   "###.######"
+  ],
   "pruebas": [
    "solucion A: empuja ro s 1 | golpe fuego muro con flecha desde 5:3 | espera muro roto | max 10 | cruza 4:3 a 6:3",
    "solucion B: golpe fuego muro con flecha desde 4:3 | golpe agua muro con flecha desde 4:3 | espera muro roto | max 6",
@@ -222,6 +362,18 @@
   "h": 9,
   "titulo": "Las dos tomas",
   "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: golpe agua tb con linea_x desde 2:4 | espera rj abierta | max 5 | reposo 2 | cruza 4:6 a 4:1",
    "solucion B: golpe agua 4:4 con linea_z+linea_z+linea_z desde 4:5 | espera rj abierta | max 4",
@@ -239,6 +391,18 @@
   "h": 9,
   "titulo": "La hiedra de la escalera",
   "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "####.####",
+   "#.......#",
+   "##~~~~~##",
+   "##~~~~~##",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: golpe agua hueco con ninguno desde 3:6 | espera trama tendido | max 12 | cruza 4:6 a 4:1",
    "solucion B: golpe agua hueco con flecha desde 3:7 | espera trama tendido | max 12",
@@ -257,6 +421,17 @@
   "h": 8,
   "titulo": "La cima",
   "lugar": "Torre de Hedra",
+  "tipo": "premio",
+  "plano": [
+   "####.####",
+   "#.......#",
+   "#_______#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
   "pruebas": [
    "solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 1.0 | cruza 4:3 a 4:1 | abre premio",
    "nada: no_cruza 4:3 a 4:1"

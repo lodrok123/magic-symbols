@@ -433,10 +433,10 @@ func _prision() -> void:
 	_ok("2.b.7 un muro de agua de tres casillas abre la reja de las pilas", await _esperar(func(): return bool(_pza("gs_tres_pilas", "rj").get("abierta")), 5.0))
 	await _golpe("agua", ["flecha", "raido"], _en("gs_caneria", 4, 3), _en("gs_caneria", 2, 3))
 	_ok("2.b.8 el pulso cruza bajo los barrotes: corre el ramal norte", await _esperar(func(): return _flag("gondprision.gs_caneria.ramal"), 5.0))
-	# Ala oeste: la balanza y la acequia tapiada.
-	var bz: Node3D = _pza("gs_balanza", "bz") as Node3D
-	await _haz("agua", ["linea_x"], _en("gs_balanza", 3, 5), Vector3(0, 0, -1), 2.0, bz)
-	_ok("2.b.9 la balanza en su punto abre la reja", await _esperar(func(): return bool(_pza("gs_balanza", "rj").get("abierta")), 5.0), "agua %.2f" % float(bz.get("nivel_agua")))
+	# Ala oeste: el paso inundado (se llena hasta que flotan las tablas) y la acequia tapiada.
+	var tb: Node3D = _pza("gs_desague", "tablas") as Node3D
+	await _haz("agua", ["linea_x"], _en("gs_desague", 3, 6), Vector3(0, 0, -1), 2.5, tb)
+	_ok("2.b.9 con más agua las tablas del paso inundado quedan a ras", await _esperar(func(): return bool(_pza("gs_desague", "tablas").get("a_ras")), 8.0))
 	await _golpe("agua", ["flecha", "rebote"], _en("gs_acequia", 6, 5), _en("gs_acequia", 4, 2))
 	_ok("2.b.10 la flecha que rebota llena la pila: corre el ramal oeste", await _esperar(func(): return _flag("gondprision.gs_acequia.ramal"), 5.0))
 	# El aljibe.
@@ -514,11 +514,11 @@ func _agua_a_la_pila(cp: Vector2i) -> void:
 # ---------------------------------------------------------------------------------------------------------------------
 
 ## La torre entera, planta a planta, y la bajada con la grúa.
-## Orden H: las cuatro casas del barrio (con fuego o empujando, y el lagar con dos golpes de agua). Se entra con E desde la calle, se sale andando y se vuelve a la misma puerta.
-## El horno y el lavadoiro se resuelven aquí con una flecha; el barril de la bodega y la piedra del lagar, en prueba_gondemunde_salas.gd.
+## Orden H: las cuatro casas del barrio (con fuego o empujando, y el lagar rompiendo sus tinajas). Se entra con E desde la calle, se sale andando y se vuelve a la misma puerta.
+## El horno se resuelve aquí con una flecha; el lavadoiro, con la soga y un poco de agua; el barril de la bodega, en prueba_gondemunde_salas.gd.
 func _casas() -> void:
 	for c in [["horno", Vector2i(7, 17), Vector2i(7, 9)], ["bodega", Vector2i(12, 17), Vector2i(21, 9)],
-			["lagar", Vector2i(7, 20), Vector2i(21, 23)], ["lavadoiro", Vector2i(11, 20), Vector2i(7, 23)]]:
+			["lagar", Vector2i(7, 20), Vector2i(21, 23)], ["lavadoiro", Vector2i(11, 20), Vector2i(7, 24)]]:
 		var id: String = c[0]
 		await _andar(c[1], 20.0)
 		await _usar_e()
@@ -531,34 +531,28 @@ func _casas() -> void:
 			await _esperar(func(): return not _camino(celda_jugador(), _pza("gs_horno", "cofre").get("celda")).is_empty(), 10.0)
 			_ok("7.horno el cabo quemado abre la reja", not _camino(celda_jugador(), _pza("gs_horno", "cofre").get("celda")).is_empty())
 		elif id == "lagar":
-			await _andar(_en("gs_lagar", 2, 6), 10.0)
-			_golpe("agua", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 6))          # sin esperar: la segunda sale 0,5 s después, desde otra página
-			await avanzar_s(0.5)
-			await _golpe("agua", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 6))
-			_ok("7.lagar dos golpes de agua a medio segundo abren la reja", await _esperar(func(): return bool(_pza("gs_lagar", "rj").get("abierta")), 5.0), "dosis %d" % int(_pza("gs_lagar", "cuba").get("dosis_dadas")))
+			await _golpe("fuego", ["flecha"], _en("gs_lagar", 4, 3), _en("gs_lagar", 6, 3))
+			await _golpe("fuego", ["flecha"], _en("gs_lagar", 3, 3), _en("gs_lagar", 5, 3))
+			await avanzar_s(4.0)
+			_ok("7.lagar con dos tinajas rotas todavía falta", not bool(_pza("gs_lagar", "rj").get("abierta")), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
+			await _golpe("fuego", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 3))
+			_ok("7.lagar la tercera llega a la marca y abre la reja", await _esperar(func(): return bool(_pza("gs_lagar", "rj").get("abierta")), 8.0), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
 		elif id == "lavadoiro":
 			_ok("7.lavadoiro antes no se llega al arcón", _a_mano(_pza("gs_lavadoiro", "cofre")) > 2.7, "%.1f u" % _a_mano(_pza("gs_lavadoiro", "cofre")))
-			await _golpe("fuego", ["flecha"], _pza("gs_lavadoiro", "soga").get("celda"), _en("gs_lavadoiro", 6, 6))
-			await avanzar_s(20.0)
-			# el lavadero vacío es un foso: se baja y se sube de verdad, con las teclas
-			var dentro: bool = true
-			for c2 in [Vector2i(6, 5), Vector2i(5, 5), Vector2i(5, 3)]:
-				dentro = await _mover(_en("gs_lavadoiro", c2.x, c2.y), 8.0, 0.35, _cambios()) and dentro
-			_ok("7.lavadoiro sin la soga el foso se vacía y se baja andando", dentro, str(celda_jugador()))
-			for c2 in [Vector2i(5, 2), Vector2i(4, 2), Vector2i(4, 1)]:          # por delante de la batea varada y por su costado
-				await _mover(_en("gs_lavadoiro", c2.x, c2.y), 4.0, 0.35, _cambios())
-				print("   en %s, arcón a %.2f u (alto %.2f)" % [str(celda_jugador()), Vector2(_pza("gs_lavadoiro", "cofre").global_position.x - jugador.global_position.x, _pza("gs_lavadoiro", "cofre").global_position.z - jugador.global_position.z).length(), _pza("gs_lavadoiro", "cofre").global_position.y - jugador.global_position.y])
-			print("   arcón a %.2f u, abierto=%s" % [_pza("gs_lavadoiro", "cofre").global_position.distance_to(jugador.global_position), str(_flag("gondcasas.gs_lavadoiro.cofre"))])
+			await _golpe("fuego", ["flecha"], _pza("gs_lavadoiro", "soga").get("celda"), _en("gs_lavadoiro", 3, 5))
+			await avanzar_s(12.0)
+			_ok("7.lavadoiro el agua pasa a la segunda pila, pero falta", Terreno3D.agua_sim.profundidad_casilla(_en("gs_lavadoiro", 6, 7)) > 0.25 and not bool(_pza("gs_lavadoiro", "rj").get("abierta")), "%.2f u" % Terreno3D.agua_sim.profundidad_casilla(_en("gs_lavadoiro", 6, 7)))
+			await _haz("agua", ["linea_x"], _en("gs_lavadoiro", 3, 6), Vector3(1, 0, 0), 1.5, _pza("gs_lavadoiro", "nb") as Node3D)
+			_ok("7.lavadoiro con las dos marcas cubiertas se abre la reja", await _esperar(func(): return bool(_pza("gs_lavadoiro", "rj").get("abierta")), 10.0))
+			await _andar(_en("gs_lavadoiro", 2, 2), 12.0)
+			await _mover(_en("gs_lavadoiro", 2, 2), 3.0, 0.1, _cambios())
+			print("   en %s (se pide %s), arcón a %.2f u" % [str(celda_jugador()), str(_en("gs_lavadoiro", 2, 2)), _pza("gs_lavadoiro", "cofre").global_position.distance_to(jugador.global_position)])
 			_tecla(KEY_E, true)
 			await avanzar(2)
 			_tecla(KEY_E, false)
 			await avanzar_s(6.0)
 			_cerrar_laminas()
 			_ok("7.lavadoiro con E se abre el arcón", _flag("gondcasas.gs_lavadoiro.cofre"))
-			var fuera: bool = true
-			for c2 in [Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 5), Vector2i(4, 5)]:
-				fuera = await _mover(_en("gs_lavadoiro", c2.x, c2.y), 8.0, 0.35, _cambios()) and fuera
-			_ok("7.lavadoiro y se vuelve a subir", fuera, str(celda_jugador()))
 		await _andar(c[2] + Vector2i(0, 1), 20.0)
 		await _asentar()
 		_ok("7.%s se sale a la misma puerta" % id, _nivel() == "Ruinas_01" and _celda_a_menos(c[1], 1), "%s %s" % [_nivel(), str(celda_jugador())])

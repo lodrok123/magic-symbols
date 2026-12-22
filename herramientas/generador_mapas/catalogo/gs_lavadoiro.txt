@@ -1,36 +1,37 @@
 ; catalogo gs_lavadoiro
 ; titulo El lavadoiro
 ; tipo premio
-; necesita agua+flecha | agua+haz | fuego+flecha
+; necesita agua+haz | agua+muro | agua+flecha
 ; bioma ruinas
 ; espejo no
 ; solo_mano si
 ; validacion pendiente
-; resuelto cofre.abierto
-; diseno 22/12/2026 · Gondemunde, subniveles (barrio). El lavadero se quedó a medias: la batea con el arcón está varada donde no se llega. Abandono: seco. Agua: flecha o haz. Lo escribe herramientas/montar_gondemunde.py.
-; alternativa A Regar la pila: el caño llena el lavadero y la batea viene a la orilla.
-; alternativa B Llenarlo a pulso con el haz.
-; alternativa C Quemar la soga de la trampilla: el lavadero se vacía y se baja andando.
-; prueba solucion A: golpe agua riego con flecha desde 4:6 | espera balsa atracada | espera alcanzable cofre | max 30 | abre cofre
-; prueba solucion B: golpe fuego soga con flecha desde 6:6 | espera cuenca foso todas_bajo 0.25 | espera alcanzable cofre | max 30 | abre cofre
-; prueba solucion C: golpe agua 3:2 con linea_x desde 3:5 sostener 3.5 | espera balsa atracada | espera alcanzable cofre | max 30
-; prueba nada: nunca alcanzable cofre | durante 8
-; prueba nada_fuego: golpe fuego riego con flecha desde 4:6 | nunca alcanzable cofre | durante 10
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. Abandono: seco. Agua: cantidad de agua. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Quemar la soga: el agua se reparte entre las dos pilas y se queda a un palmo de las marcas; añadir la que falta en cualquiera de ellas.
+; alternativa B Dejar la trampilla cerrada y llenar solo la pila vacía.
+; prueba solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | reposo 6 | golpe agua 6:6 con linea_x desde 3:6 sostener 1.5 | espera rj abierta | max 12 | abre cofre
+; prueba solucion B: golpe agua 6:6 con linea_x desde 3:6 sostener 3.5 | espera rj abierta | max 12 | abre cofre
+; prueba nada: nunca rj abierta | durante 8
+; prueba nada_solo_soga: golpe fuego soga con flecha desde 3:5 | nunca rj abierta | durante 20
+; prueba nada_poca: golpe agua 6:6 con flecha desde 3:6 | nunca rj abierta | durante 8
 #########
-###ccc###
-###ccc###
-###ccc###
-##...c.##
-##...c.##
-##.....##
+##.######
+##R######
+#....ccc#
+#....ccc#
+#.....c.#
+#....ccc#
+#....ccc#
 ####.####
-; pieza foso cuenca 3 1 celdas=3,1..5,3 nivel=0.35 estable=si
-; pieza cano manantial 3 1 caudal=1.2 volumen=0 rampa=no inicia=no
-; pieza riego pulsador 2 5 modo=agua rearme=2
-; pieza tapa compuerta 5 4 vertical=no
-; pieza desague cuenca 5 5 fijo=0.02
-; pieza soga cuerda 6 4
-; pieza balsa balsa 5 1 ruta=4,1+3,1+3,2+3,3 cofre=cofre calado=0.5 vel=1.5
-; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
-; puzle llena cuando=riego.pulsado hace=cano.abrir_cauce(1.2,20)
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza rj puerta 2 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza alta cuenca 5 3 celdas=5,3..7,4 nivel=0.6
+; pieza baja cuenca 5 6 celdas=5,6..7,7
+; pieza tapa compuerta 6 5 vertical=no
+; pieza soga cuerda 5 5
+; pieza na nivel 5 3 objetivo=0.33
+; pieza nb nivel 5 6 objetivo=0.33
+; pieza cierre logica 2 2 modo=y entradas=na.alcanzado+nb.alcanzado
 ; puzle suelta cuando=soga.rota hace=tapa.abrir
+; puzle abre cuando=cierre.activado hace=rj.abrir

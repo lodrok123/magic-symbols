@@ -28,9 +28,9 @@
    "nivel": "Gondemunde · barrio",
    "sala": 0,
    "receta": "Nuevo.",
-   "objetivo": "Agua: flecha o haz.",
-   "antes": "El lavadero se quedó a medias: la batea con el arcón está varada donde no se llega. (seco)",
-   "solucion": "Regar la pila: el caño llena el lavadero y la batea viene a la orilla. Llenarlo a pulso con el haz. Quemar la soga de la trampilla: el lavadero se vacía y se baja andando.",
+   "objetivo": "Agua: cantidad de agua.",
+   "antes": "Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. (seco)",
+   "solucion": "Quemar la soga: el agua se reparte entre las dos pilas y se queda a un palmo de las marcas; añadir la que falta en cualquiera de ellas. Dejar la trampilla cerrada y llenar solo la pila vacía.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_lavadoiro` del catálogo."
   },
   {
@@ -39,9 +39,9 @@
    "nivel": "Gondemunde · barrio",
    "sala": 0,
    "receta": "Nuevo.",
-   "objetivo": "Agua: ritmo del agua.",
-   "antes": "La viga del lagar ya no tiene quien la cargue. Su cuba colgada espera peso, pero tiene las duelas abiertas y el agua se escurre. (desmontado)",
-   "solucion": "Llenarla más deprisa de lo que pierde: un haz de agua sostenido. O varios golpes de agua seguidos, de páginas distintas. Empujar la piedra del lagar debajo del gancho.",
+   "objetivo": "Agua: cualquier agua, en cantidad.",
+   "antes": "La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen tres tinajas llenas de la última vendimia. (seco)",
+   "solucion": "Romper las tres tinajas: lo que guardan cae en la pila y la llena hasta la marca. Vale cualquier hechizo. Echar agua propia en la pila. Un poco de cada cosa.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_lagar` del catálogo."
   },
   {
@@ -67,15 +67,15 @@
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_caneria` del catálogo."
   },
   {
-   "id": "gs_balanza",
-   "titulo": "7 · La balanza del carcelero",
+   "id": "gs_desague",
+   "titulo": "7 · El paso inundado",
    "nivel": "Gondemunde · Prisión Moura",
    "sala": 0,
    "receta": "Nuevo.",
-   "objetivo": "Agua: haz sostenido.",
-   "antes": "Pesaban el pan de los presos contra una pesa de piedra. La reja solo sube si los dos platos pesan lo mismo. (desmontado)",
-   "solucion": "Llenar la tinaja con el haz y soltar a tiempo. Si te pasas, el fuego evapora un poco. Poner en el plato una piedra que pese lo mismo que la pesa.",
-   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_balanza` del catálogo."
+   "objetivo": "Agua: vaciar o llenar.",
+   "antes": "Tapiaron el desagüe y el paso se inundó a medias: hay demasiada agua para vadear y poca para que floten las tablas. (atascado)",
+   "solucion": "Vaciarlo: volar el tapiado con el barril de aceite y cruzar por el fondo seco. Llenarlo: echar agua hasta que las tablas queden a ras y cruzar por encima.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_desague` del catálogo."
   },
   {
    "id": "gs_acequia",

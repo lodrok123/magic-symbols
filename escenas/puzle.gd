@@ -40,7 +40,7 @@ extends Node
 ##   nivel      objetivo=<u> (0.45)  banda=<u> (0)  invertido (no)                    NivelAgua3D: lee la profundidad de su casilla
 ##   molino     umbral=<u/s> (0.3)  vertical (si)  hechizo (si)                       Molino3D: gira a ω ∝ corriente en su plano (tope 3 rad/s), con inercia, y se baja al fondo de su casilla (foso, canal, río). `umbral` = corriente que da `girando`. `hechizo=no`: el golpe de agua solo la empuja un instante y NO cuenta para `girando` (solo lo mueve el agua del cauce)
 ##   barril     tam=normal|pequeno (normal)                                           Barril3D. `tam=pequeno`: barril de 0,55 u que la jugadora coge y lanza (radio 1,6, mecha 2,4 s)
-##   tinaja_fragil                                                                  Apoyo de un uso: cualquier hechizo o explosión libera agua sin daño directo en hasta nueve celdas próximas. Moja, ablanda barro y rompe brasa por los contratos existentes. No es la tinaja-fuente `u`.
+##   tinaja_fragil                                                                  Apoyo de un uso: cualquier hechizo o explosión libera agua sin daño directo en hasta nueve celdas próximas. Moja, ablanda barro y rompe brasa por los contratos existentes. No es la tinaja-fuente `u`. 22/12: `vierte=n|e|s|o` + `volumen=<u³>`: tinaja grande, su agua cae en la casilla de ese lado
 ##   nexo                                                                            NexoRayo3D (pila que conduce mojada)
 ##   puerta     modelo=llave (losa)                                                  losa que bloquea su casilla hasta abrirse (PuertaPuzle). `modelo=llave`: el marco
 ##                                                                                   de piedra y la hoja con herrajes (arte/piezas/puerta_llave_*), girados con la pared
@@ -661,7 +661,7 @@ const CLAVES: Dictionary = {
 	"mazo_colgado": {"arde": "b"},        # 15/12: `arde=no`: el fuego no suelta el amarre
 	"torno": {"molino": "id", "pide": "f", "ayuda": "f", "lado": "s:n|e|s|o"},        # 16/12: torno de dos marchas
 	"ascensor": {"plato": "celdas", "pide": "f", "niveles": "f", "cornisa": "celdas"},        # 20/12: ascensor de contrapeso (PlataformaContrapeso3D)
-	"tinaja_fragil": {},
+	"tinaja_fragil": {"vierte": "s:n|e|s|o", "volumen": "f"},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f", "niebla": "b"},      # 15/12: `niebla=si` = su vapor es una pantalla que corta la vista
 	"nexo": {},
@@ -3990,6 +3990,8 @@ func _crear(pz: Pieza) -> void:
 		"tinaja_fragil":
 			var ti := preload("res://objetos/tinaja_fragil_3d.gd").new()
 			ti.name = pz.id
+			ti.vierte = {"n": Vector2i.UP, "e": Vector2i.RIGHT, "s": Vector2i.DOWN, "o": Vector2i.LEFT}.get(String(pz.p.get("vierte", "")), Vector2i.ZERO)
+			ti.volumen = float(pz.p.get("volumen", 2.0))
 			ti.preparar(pz.celda)
 			cont.add_child(ti)
 			pz.nodo = ti

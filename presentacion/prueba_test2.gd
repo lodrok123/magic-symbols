@@ -5413,6 +5413,13 @@ func _adornos_ss(c: Vector2i, l: String) -> void:
 ## 25/11: casillas `#` con una trampa de pared (`; pieza <id> trampa_flechas|trampa_dragon x y mira=…`, sin `exenta=si`) -> hacia dónde mira.
 ## Se lee del mapa del nivel una vez; ahí la maqueta pone un CONTRAFUERTE del pack para que la trampa no flote delante del muro fino.
 var _trampas_pared_ss: Dictionary = {}
+## 22/12/2026 (Pablo, el lagar de Gondemunde: «no hay un bloqueo físico, el puzle es ignorable»): las piezas que CIERRAN un paso entre dos muros finos (una reja, un muro que se
+## rompe, unas raíces). El muro fino de cada casilla vecina solo llega hasta su centro: quedaba media casilla al aire a cada lado de la reja y la jugadora cabía. Ahí va un medio
+## tramo de muro del pack (`RuinasCompletas.remates_cierre`, lo que se ve) y sus círculos en `huellas_muros` (lo que choca): siempre las dos cosas, en los mismos sitios.
+## 22/12/2026 (Pablo, el lagar: una mancha de tierra en mitad del enlosado que «sobra»): `; suelo_entero` en el mapa = no falta ninguna losa (`RuinasCompletas.planificar`).
+var _suelo_entero: bool = false
+const CIERRAN_PASO_SS: PackedStringArray = ["puerta", "muro", "seto", "pared_hueca"]
+var _cierres_ss: Dictionary = {}
 var _celdas_pieza_ss: Dictionary = {}      ## casillas con una pieza del mapa (`; pieza … x y`): ahí no van adornos
 var _trampas_pared_leidas: bool = false
 
@@ -5459,7 +5466,7 @@ func huellas_muros() -> int:
 			var centro: Vector3 = _centro_celda(c, ALTO)
 			var lista: Array = [Vector3(centro.x, centro.z, r)]
 			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if not (PAREDES_SS.se_viste(c + d, es_suelo, es_muro) and PAREDES_SS._tramo_con_suelo(c, d, es_suelo)):
+				if not (PAREDES_SS.se_viste(c + d, es_suelo, es_muro) and PAREDES_SS._tramo_con_suelo(c, d, es_suelo)) and not RuinasCompletas.remata(self, c, d):
 					continue
 				var k: float = HUELLA_PASO
 				while k <= S * 0.5 + 0.001:
@@ -5488,8 +5495,12 @@ func _contrafuerte_ss(c: Vector2i) -> Vector2i:
 		if ruta != "" and FileAccess.file_exists(ruta):
 			for linea in FileAccess.get_file_as_string(ruta).split("\n"):
 				var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
+				if t.size() >= 1 and t[0] == "suelo_entero":
+					_suelo_entero = true
 				if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
 					_celdas_pieza_ss[Vector2i(int(t[3]), int(t[4]))] = true
+					if CIERRAN_PASO_SS.has(t[2]):
+						_cierres_ss[Vector2i(int(t[3]), int(t[4]))] = true
 					if t[2] == "muestrario":
 						# 27/11: una sala muestrario de piezas (`; pieza … muestrario … celdas=x0,y0..x1,y1`): ni escombros ni piedras del decorado automático entre las piezas que se quieren revisar.
 						for k in t:

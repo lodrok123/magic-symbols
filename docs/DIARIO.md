@@ -18503,3 +18503,13 @@ Pablo: «Detecta sonidos estridentes o sintéticos y busca reemplazos acordes; s
 - **Sustituye** a la quinta celda de Gondemunde como sitio del agua.
 - **Gondemunde (hecho en esta rama):** arranca con fuego y agua (`Niveles.HECHIZOS_RUTA`). La quinta celda se queda sin cofre: su premio sale del reparto de recompensas de toda la demo. El molino se puede hacer al entrar.
 - **Monte Sumicio (sin hacer aquí):** la entrega la monta la sesión del playtest, que está cambiando ese nivel. Tiene que ir en un paso obligatorio y poner `global.sello.agua`.
+
+## 22/12/2026 · Gondemunde: notas del playtest de Pablo
+- **Pablo (chat, 22/12):** del lagar, «No hay un bloqueo fisico el puzzle es ignorable» y «El puzzle no se entiende»; del lavadoiro, «El agua no llena el segundo estanque», «Lo mejor seria que al llenar los vasos un sensor de nivel sea lo que active el cofre» y «El embudo no tiene proposito aqui»; de la Prisión Moura, «el agua deberia llegar hasta los sensores de nivel de agua» y «Este puzzle de pesos descartado. Vamos a buscar uno de tematica agua»; y «Faltarian mas salas de puzzles por implementar».
+- **Causa de los saltos:** en las ruinas de muro fino quedaba medio metro libre a cada lado de cada reja. `RuinasCompletas.remata` alarga el muro (visible y con choque) hasta la pieza que cierra. Vale para todos los niveles con `ruinas_completas`. Las repisas de media casilla junto a agua o vacío llevan pilastra.
+- **Prueba nueva:** `prueba_gondemunde_cierres.gd` recorre cada sala a 0,2 u con el choque real de la jugadora. Antes, 17 fallos; ahora, 0. Las pruebas por casillas no lo veían.
+- **Lavadoiro** rehecho (dos pilas, soga, dos sensores). **Lagar** rehecho sin peso colgado: la cuerda quedaba fuera de la pantalla con la cámara A. Pila seca con marca, tres tinajas que se rompen y surco a la reja. `tinaja_fragil` admite `vierte=n|e|s|o` y `volumen=`. **Aljibe** con tres marcas, una por ramal.
+- **`NivelAgua3D`**, el sensor de nivel, se dibuja ahora como pilar con marca y flotador, en todo el juego. Las conexiones de puzle admiten un sensor de nivel como origen de un surco.
+- **`; suelo_entero`** en el mapa: las ruinas no quitan losas. Evita las manchas de tierra dentro de las casas.
+- **Balanza descartada.** La sustituye `gs_desague`, «El paso inundado», montada sin validar para no dejar cortado el ramal oeste.
+- **Seis salas nuevas**, solo láminas: `docs/conceptos/gondemunde_salas2`.

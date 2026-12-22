@@ -25,7 +25,7 @@
   "gs_lavadoiro": {
    "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "Que se vea que la batea se mueve sola cuando el agua llega a su altura.",
+   "riesgo": "Que se entienda que las dos pilas tienen que llegar a su marca, y no solo la vacía.",
    "mejora": "Nuevo.",
    "coste": "hecho",
    "recomendacion": "aceptar"
@@ -33,7 +33,7 @@
   "gs_lagar": {
    "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "Con flechas se resuelve sin sostener nada; el haz es más rápido.",
+   "riesgo": "Rehecho: antes la cuerda de la cuba pasaba por encima de la pantalla. Es de los más fáciles; un haz de agua sostenido 2 s lo abre de una vez.",
    "mejora": "Nuevo.",
    "coste": "hecho",
    "recomendacion": "aceptar"
@@ -54,10 +54,10 @@
    "coste": "hecho",
    "recomendacion": "aceptar"
   },
-  "gs_balanza": {
+  "gs_desague": {
    "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "La medida justa: si el margen se hace estrecho jugando, es un número (`justa=0.3`).",
+   "riesgo": "Sustituye a la balanza, descartada por Pablo el 22/12. Montada sin validar para no dejar cortado el ramal: si no convence, se cambia.",
    "mejora": "Nuevo.",
    "coste": "hecho",
    "recomendacion": "aceptar"

@@ -9,14 +9,14 @@
 ###.......##....#zz###.........##.......###
 ###....#####........##.........##.......###
 ###.###########.######.#.....#.#####.######
-###R###########R######.........#####R######
+###R###########.######.........#####R######
 ###.......##.......###.........##.......###
 ###.......##.......###.........##.......###
-###.......##.......###.#.....#.##.......###
-###.......##.......###.........###.....####
-###.......##.......###.........##.......###
-###.......##.......###.........##.......###
-###.......##.......###.#.....#.##.......###
+###.......##ccccccc###.#.....#.##.......###
+###.......##ccccccc###.........###.....####
+###.......##.....c.###.........##.......###
+###.......##.....c.###.........##.......###
+###.......##.....c.###.#.....#.##.......###
 ######.########.######.........#####.######
 ##..S....................................##
 ##.......................................##
@@ -27,6 +27,7 @@
 ###########################################
 ; LA PRISIÓN MOURA (los calabozos viejos bajo la cárcel) · ESTE ARCHIVO LO ESCRIBE herramientas/montar_gondemunde.py: los cambios se hacen allí.
 ; Propuesta: docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md. Se juega con escenas/PruebaGondPrision.tscn.
+; suelo_entero
 ; techo -1 -1 44 28
 ; zona 1,1..41,25 mazmorra_techada mezcla=0.8 rotulo=Prisión_Moura
 
@@ -72,25 +73,26 @@
 ; atrezo lost_smallgroundcover 3 9
 ; boquete 4.5 7 0.8
 
-; ---- LA BALANZA DEL CARCELERO (gs_balanza) · Pesaban el pan de los presos contra una pesa de piedra. La reja solo sube si los dos platos pesan lo mismo. ----
-; pieza cat3_rj puerta 15 11 modelo=reja
-; pieza cat3_bz colgante 14 13 tipo=balanza en=16,13 lado=n chorro=3 justa=0.3 pesa=2
-; pieza cat3_ro roca_empujable 12 16 tam=mediana
-; puzle cat3_abre cuando=cat3_bz.equilibrada hace=cat3_rj.abrir
-; puzle cat3_cierra cuando=cat3_bz.desequilibrada hace=cat3_rj.cerrar
-; atrezo lost_box_a 11 13 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_bag_a 11 13 dx=0.46 dz=1.15 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_toolshelf 19 14 dx=-0.62 dz=0.00 giro=-91 escala=0.80 bloquea=si r=0.47 ancho=1.20
-; atrezo tinaja_ruina 19 16 dx=-0.80 dz=0.00 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 19 17 dx=-0.80 dz=-1.15 giro=-89 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; ---- EL PASO INUNDADO (gs_desague) · Tapiaron el desagüe y el paso se inundó a medias: hay demasiada agua para vadear y poca para que floten las tablas. ----
+; pieza cat3_paso cuenca 12 14 celdas=12,14..18,15 nivel=0.62
+; pieza cat3_tablas puente_tablas 15 15 celdas=15,15+15,14 margen=0.2
+; pieza cat3_dique compuerta 17 16 modelo=muro abre_con=explosion estrecha=no tarda=6 vertical=no
+; pieza cat3_canal cuenca 17 17
+; pieza cat3_sumidero cuenca 17 18 fijo=0.02
+; pieza cat3_ba barril 16 16
+; atrezo lost_box_a 11 12 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_bag_a 11 13 dx=0.46 dz=0.00 giro=88 bloquea=si r=0.16 ancho=0.53
 ; atrezo sh_farol_pared 17 11 dz=0.42 dy=0.45 luz=si
 ; atrezo sh_farol_pared 13 11 dz=0.42 dy=0.45
 ; atrezo sh_cadena 12 11 dz=0.32 dy=0.75
 ; atrezo sh_cadena 18 11 dz=0.32 dy=0.75
-; atrezo calca_petroglifo_suelo 15 17
-; atrezo ss_rubble_01 18 18 dx=0.4 dz=0.4 escala=0.8
-; atrezo lost_rope_a 17 12
-; boquete 15.5 16 0.9
+; atrezo calca_petroglifo_suelo 14 17
+; atrezo ss_rubble_01 12 18 dx=-0.4 dz=0.4 escala=0.8
+; boquete 15.5 15.5 1.0
+; atrezo ss_pillar_02 11 14 dx=0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 11 15 dx=0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 19 14 dx=-0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 19 15 dx=-0.72 dz=0.70 bloquea=si r=0.43
 
 ; ---- LA ACEQUIA TAPIADA (gs_acequia) · Al hacer las celdas tapiaron la toma de agua. Queda una pared rota, y las raíces han cerrado el paso de servicio: si no arden todas a la vez, rebrotan. ----
 ; muros_ruina 16 2 20 8
@@ -148,7 +150,10 @@
 
 ; ---- EL ALJIBE: cada ramal que vuelve a correr lo llena un tercio; con los tres, las tablas quedan a ras y se sale al claustro ----
 ; pieza vaso cuenca 22 5 celdas=22,5..30,7 estable=si
-; pieza tablas puente_tablas 26 7 celdas=26,7+26,6+26,5 margen=0.2
+; pieza tablas puente_tablas 26 7 celdas=26,7+26,6+26,5 margen=0.1
+; pieza marca_1 nivel 24 7 objetivo=0.28
+; pieza marca_2 nivel 28 7 objetivo=0.58
+; pieza marca_3 nivel 28 5 objetivo=0.84
 ; pieza salida_aljibe puerta 26 3 modelo=reja abierto=gondprision.aljibe.puerta
 ; pieza ramal_1 manantial 22 5 caudal=8 volumen=0 rampa=no inicia=no
 ; puzle corre_1 cuando=flag.gondprision.gs_acequia.ramal hace=ramal_1.abrir_cauce(8,46)
@@ -156,9 +161,13 @@
 ; puzle corre_2 cuando=flag.gondprision.gs_caneria.ramal hace=ramal_2.abrir_cauce(8,46)
 ; pieza ramal_3 manantial 30 5 caudal=8 volumen=0 rampa=no inicia=no
 ; puzle corre_3 cuando=flag.gondprision.gs_ronda.ramal hace=ramal_3.abrir_cauce(8,46)
-; puzle lleno cuando=tablas.a_ras hace=salida_aljibe.abrir y=flag.poner(gondprision.aljibe.lleno)
+; puzle lleno cuando=marca_3.alcanzado hace=salida_aljibe.abrir y=flag.poner(gondprision.aljibe.lleno)
 ; pieza a_claustro salida 26 2 a=Ruinas_01:desde_prision
 ; ---- vestido del aljibe y de la galería ----
+; atrezo ss_pillar_02 21 5 dx=0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 21 7 dx=0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 31 5 dx=-0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 31 7 dx=-0.72 dz=0.70 bloquea=si r=0.43
 ; atrezo sh_farol_pared 23 3 dz=0.42 dy=0.45 luz=si
 ; atrezo sh_farol_pared 29 3 dz=0.42 dy=0.45 luz=si
 ; atrezo calca_espiral_suelo 26 12

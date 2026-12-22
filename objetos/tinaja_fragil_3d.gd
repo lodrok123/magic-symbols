@@ -2,6 +2,8 @@ extends Area3D
 ## Apoyo consumible: cualquier hechizo o explosión rompe el recipiente.
 ## El derrame usa agua de verdad y los contratos del mundo; no reconoce glifos.
 ## Se distingue de la tinaja-fuente `u`: esta se vacía una vez, sin canal ni llave.
+## 22/12/2026 (Gondemunde, el lagar): `vierte=n|e|s|o` + `volumen=<u³>` = una tinaja GRANDE arrimada a una pila: al romperse, su agua cae en la casilla de ese lado (la simulación la
+## reparte). Se dibuja con la tinaja de barro del juego y deja los cascotes. Sin `vierte`, lo de siempre.
 signal derramada
 
 const AGUA: RuneData = preload("res://nucleo/water_rune.tres")
@@ -13,6 +15,9 @@ var rota: bool = false
 var alcanzadas: Array = []
 var _preparada: bool = false
 var _visual: Node3D
+var vierte: Vector2i = Vector2i.ZERO        ## hacia qué casilla vecina cae el agua (cero = tinaja pequeña)
+var volumen: float = 0.0
+const ESCALA_GRANDE: float = 0.78
 
 
 func preparar(c: Vector2i) -> void:
@@ -34,6 +39,15 @@ func _ready() -> void:
 	forma.shape = caja
 	forma.position.y = 0.425
 	add_child(forma)
+	if vierte != Vector2i.ZERO:
+		caja.size = Vector3(0.95, 1.2, 0.95)
+		forma.position.y = 0.6
+		_visual = (load("res://arte/piezas/tinaja_ruina.tscn") as PackedScene).instantiate() as Node3D
+		_visual.scale = Vector3.ONE * ESCALA_GRANDE
+		for cuerpo_f in _visual.find_children("*", "CollisionObject3D", true, false):
+			(cuerpo_f as CollisionObject3D).collision_layer = 0          # choca y recibe golpes esta pieza, no el modelo
+		add_child(_visual)
+		return
 	# Provisional: cerámica azul, boca abierta y agua visible; no se confunde con pólvora.
 	_visual = Node3D.new()
 	add_child(_visual)
@@ -136,6 +150,13 @@ func romper() -> void:
 		var punto: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 		Mundo3D.aplicar_accion(AccionElemental.nueva("agua", punto, 0.0, VOLUMEN / maxf(1, alcanzadas.size())))
 	preload("res://mundo/quimica_entorno_3d.gd").mojar(get_tree(), alcanzadas, global_position, AGUA, agua_sin_dano(), self)
+	if vierte != Vector2i.ZERO and Terreno3D.agua_sim != null:
+		Terreno3D.agua_sim.anadir(Terreno3D.centro_de(celda + vierte), volumen, 0.7)
+		if ResourceLoader.exists("res://arte/piezas/jarron_roto.tscn"):
+			var trozos: Node3D = (load("res://arte/piezas/jarron_roto.tscn") as PackedScene).instantiate() as Node3D
+			for cuerpo_f in trozos.find_children("*", "CollisionObject3D", true, false):
+				(cuerpo_f as CollisionObject3D).collision_layer = 0
+			add_child(trozos)
 	derramada.emit()
 
 

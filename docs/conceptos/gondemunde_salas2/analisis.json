@@ -1,0 +1,58 @@
+{
+ "fecha": "2026-12-22",
+ "autor": "Claude",
+ "titulo": "Gondemunde: seis salas nuevas",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Solo láminas: no hay nada montado ni medido. En ninguna se llena una pila sin más: el agua protege, abre camino, da vapor, arrastra, se mide o hace crecer. Plano de arriba en casillas, el norte arriba.",
+ "puzles": {
+  "gt_vigas": {
+   "existe": "Raíces que arden y pasan el fuego, casillas mojadas que lo paran, vacío y pasarela.",
+   "falta": "Una pasarela de tablas que arda y vuelva al recargar la sala. Medir si da tiempo a la vía B.",
+   "riesgo": "Son dos ideas, no tres. Y si la pasarela cae, tiene que volver sola: es el camino de subida.",
+   "mejora": "Que las tablas mojadas se vean oscuras y goteen.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "gt_cocinas": {
+   "existe": "Brasas que queman y se apagan con agua, limo de fuego al que daña el agua.",
+   "falta": "Que las brasas vecinas y el limo reaviven las apagadas a los 6 s.",
+   "riesgo": "El haz puede abrir un pasillo entero de una vez. Con el pasillo de una casilla y 6 s, hay que correr: medirlo.",
+   "mejora": "Vapor corto al apagar cada brasa.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "gt_caldera": {
+   "existe": "Hogar, caño, rueda de latón con cadena y reja (`lf_molinillo_vapor`). El vapor de agua y fuego ya existe en el suelo.",
+   "falta": "Que la caldera empiece vacía y haya que llenarla, y que la nube de vapor del suelo empuje la rueda.",
+   "riesgo": "Son dos ideas, no tres. Si hiciera falta otra, un cántaro de agua en la sala.",
+   "mejora": "Que se oiga hervir antes de que gire.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "gt_tronco": {
+   "existe": "Troncos que flotan y a los que arrastra la corriente (probado en `prueba_flotador`), compuerta con soga, desagüe con tapón de madera.",
+   "falta": "Que el tronco se detenga en los sillares y se pueda pisar. Medir si el agua propia hace corriente bastante para la vía B.",
+   "riesgo": "Es la más incierta: si el tronco no para siempre en el mismo sitio, falla el cruce.",
+   "mejora": "Que el tronco gire y encaje con un golpe sordo.",
+   "coste": "grande",
+   "recomendacion": "aceptar"
+  },
+  "gt_vaso": {
+   "existe": "Casi todo: vaso, desagüe con losa, sensor con flotador que abre solo dentro de la medida.",
+   "falta": "Pintar la segunda marca en el sensor y que el fuego evapore el vaso.",
+   "riesgo": "Si el margen es estrecho, cansa. Se empieza ancho y se ajusta jugando.",
+   "mejora": "Que el flotador tiemble dentro de la medida.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "gt_arbol": {
+   "existe": "Raíces que al regarlas tienden el paso (la hiedra de la torre), cántaro, pozo que se llena.",
+   "falta": "El árbol que pasa de seco a florido, y decidir el sitio exacto en el claustro.",
+   "riesgo": "Con cualquier agua se resuelve: es una sorpresa agradable, no un reto.",
+   "mejora": "Pájaros y pétalos al volver a pasar.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  }
+ }
+}

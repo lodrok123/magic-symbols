@@ -1,0 +1,32 @@
+; catalogo gs_desague
+; titulo El paso inundado
+; tipo paso
+; necesita fuego+flecha | agua+haz | agua+muro
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto tablas.a_ras
+; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). Tapiaron el desagüe y el paso se inundó a medias: hay demasiada agua para vadear y poca para que floten las tablas. Abandono: atascado. Agua: vaciar o llenar. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Vaciarlo: volar el tapiado con el barril de aceite y cruzar por el fondo seco.
+; alternativa B Llenarlo: echar agua hasta que las tablas queden a ras y cruzar por encima.
+; prueba solucion A: golpe fuego ba con flecha desde 2:6 | espera dique abierta | espera cuenca paso todas_bajo 0.2 | max 45 | cruza 3:6 a 4:1
+; prueba solucion B: golpe agua 3:4 con linea_x desde 3:6 sostener 2.5 | espera tablas a_ras | max 12 | cruza 4:7 a 4:1
+; prueba nada: no_cruza 4:7 a 4:1
+; prueba nada_nivel: nunca tablas a_ras | durante 10
+; prueba nada_poca: golpe agua 3:4 con flecha desde 3:6 | nunca tablas a_ras | durante 8
+####.####
+#.......#
+#.......#
+#ccccccc#
+#ccccccc#
+#.....c.#
+#.....c.#
+#.....c.#
+####.####
+; pieza paso cuenca 1 3 celdas=1,3..7,4 nivel=0.62
+; pieza tablas puente_tablas 4 4 celdas=4,4+4,3 margen=0.2
+; pieza dique compuerta 6 5 modelo=muro abre_con=explosion estrecha=no tarda=6 vertical=no
+; pieza canal cuenca 6 6
+; pieza sumidero cuenca 6 7 fijo=0.02
+; pieza ba barril 5 5
