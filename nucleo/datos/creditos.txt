@@ -14,6 +14,7 @@ Meshy no exige atribución: el plan es de pago (Pablo, MS-348, 11/12/2026).
 · Stylized Rocks - Stones, de lala_vfx (LeLu): pack gratuito; arte/rocas_lelu/. El autor permite su uso; la propia nota del repo dice que hay que comprobar la página de descarga si se redistribuye fuera del juego.
 · Kenney (https://kenney.nl, Kenney Vleugels), CC0: Mini Forest, Rune Pack, UI Pack Adventure y Fantasy UI Borders, en assets/kenney_*.
 · Modelos y piezas generados con Meshy (arte/meshy/, arte/modelos/, arte/suelo_meshy/, arte/equipo/): obras propias de Pablo generadas con la herramienta. Plan de pago, sin atribución obligatoria (MS-348).
+· Tipi, Collo, su saco y la Raposa (arte/porton_fraga/, arte/raposa/): hechos para el proyecto en Blender, por código, con Codex (21 y 22/12/2026). En el registro de esa sesión no constan descargas ni piezas de packs, y los modelos no llevan texturas. Los conceptos se hicieron con el generador de imágenes de Codex.
 
 # Texturas
 · Texturas del terreno (hierba Meadows Grass01 y las capas de arena, tierra, etc. que prepara tools/preparar_suelo_landscape.py): capas del Landscape de Pure Nature, de BK (Fab), licencia estándar de Fab. Fuera de git.
@@ -64,6 +65,7 @@ No se ha encontrado la licencia o el autor en el repo ni en los documentos. Ante
 · Addon RockForm de Blender (instalado con parche propio, herramientas): licencia sin anotar. No viaja con el juego, pero se usa para producir rocas.
 · Pack Fantasy Environment: la nota antigua arte/fantasy_env/LEEME.md aún dice «licencia sin confirmar»; la decisión MS-225 (5/12/2026) la aclara (Fab, estándar). Autor sin anotar.
 · Carpetas assets/kenney_*: sin archivo de licencia dentro; se atribuyen a Kenney (CC0) porque todos los packs de Kenney lo son, pero no hay copia del texto en la carpeta.
+· Tipi y Collo: Pablo adjuntó a Codex tres imágenes de referencia (la raza sumicio, las vistas de Collo y las de Tipi). Su origen no está anotado; falta que Pablo lo confirme. Las imágenes no viajan dentro de los modelos.
 
 # Lo que exige atribución, resumen
 · Obligatorio: Leonardo Calvo, Magic Spell Full Pack, CC BY 4.0. Texto: «Magic Spell Full Pack, de Leonardo Calvo (CC BY 4.0); sonidos recortados y pasados a mono».
