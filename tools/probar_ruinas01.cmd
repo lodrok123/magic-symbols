@@ -1,6 +1,6 @@
 @echo off
-rem Ruinas 01, Gondemunde dentro del juego (20/12/2026): llegada, barrio, carcel y patio con la jugadora, el libro y la camara del juego.
-rem   Sin puzles todavia. La rampa de la Torre da Hedra esta cerrada abajo. La salida del patio lleva a Ruinas 02, que aun no existe.
+rem Ruinas 01, Gondemunde entera (22/12/2026), empezando solo con fuego: agua en la quinta celda, tres obras (molino, pozo, antorchas), Torre da Hedra y tierra.
+rem   La tierra abre el umbral del patio, que lleva al transito al pantano (fin de la demo).
 setlocal EnableExtensions DisableDelayedExpansion
 set "GODOT=%GODOT_EXE%"
 if not defined GODOT if exist "%~dp0godot_local.txt" set /p "GODOT="<"%~dp0godot_local.txt"
