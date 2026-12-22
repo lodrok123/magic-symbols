@@ -18557,3 +18557,11 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Qué cambia:** la gema central ya no enseña fuego, agua o tierra en movimiento; toma un tinte nacarado suave de la esencia activa, con menos brillo. Las esencias, las cuatro gemas y los escudos siguen igual.
 - **También:** más holgura del cuero en el antebrazo de la aventurera (Pablo: «hay huecos raros») y otra postura al inspeccionar la muñeca con manga corta.
 - **Dónde está:** en la rama del juego desde 0d33e1581 (rama de origen `brazal/gemas-nacaradas`, 5764c0f8c). `jugador/interior_brazal.gdshader` se queda sin uso.
+
+## 22/12/2026 · El calzo y la cornisa, en la ruta
+
+- **DECISIÓN de Pablo (chat, 22/12):** «Sí, los dos», a «¿Monto el calzo en el Bosque 03 y la cornisa en el Bosque 02?». Es una excepción a «solo entran arreglos» del plan del playtest. Los otros diez puzles de cuestas siguen fuera de la ruta hasta que los acepte.
+- **Bosque 03 · El calzo** (`BosqueCabana`, claro x2-14, y48-53, donde estaba el puente del aliviadero): un seto seco sujeta una roca en una cuesta. Se quema sin flecha (toque, haz o muro) o se saca la roca de lado; la placa abre la reja del cofre y la reja se queda abierta al volver.
+- **Bosque 02 · La cornisa** (`BosqueProto02`, claro x13-24, y43-48): dos goblins en alto y uno abajo. Se les tira por el borde a golpes, con el barril o con la roca; al vencerlos sale el cofre. El claro se cruza sin subir. Para la terraza se quitaron árboles en x15-22, y43-44.
+- **Arreglado de paso:** en lo alto de una terraza del bosque ahora crece hierba, y los enemigos que nacen en ella están a su altura desde el principio.
+- **Probado** en los dos niveles con `herramientas/prueba_cuestas_bosques.gd`: 0 fallos. Sin jugar. Se juega con `tools/probar_cuestas_bosques.cmd`.
