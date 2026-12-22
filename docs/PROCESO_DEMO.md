@@ -6,7 +6,10 @@
 tools\preparar_demo.cmd            comprueba, exporta, prueba de humo e informe
 tools\preparar_demo.cmd --comprobar solo dice si hoy se podría exportar
 tools\preparar_demo.cmd --zip      además deja el .zip para entregar
+tools\preparar_demo.cmd --ligera   build ligera: sin lo que la ruta no usa (ver §5; sin exportar ni probar a 21/12/2026)
 ```
+
+Para saber de un vistazo si la ruta está sana antes de exportar: `tools\pruebas_ruta.cmd` (una prueba rápida por nivel de la ruta; tabla en `output\pruebas_ruta\<fecha>.md`).
 
 La build sale en `E:\magic-symbols-builds\MagicSymbols_demo_<AAAAMMDD>_<commit>\`, con `MagicSymbols.exe`, `MagicSymbols.pck`, `LEEME.txt` (para quien juega), `CREDITOS.txt`, `informe.txt` y `humo\` (un registro por nivel).
 
@@ -60,6 +63,8 @@ La herramienta no decide si la demo está lista. Estas puertas van antes y las c
   | `arte/modelos` | 0,4 GB |
   | Lost Cave | 0,3 GB |
   | Stylescape HD | 0,3 GB |
+
+  **Build ligera (21/12/2026, sin exportar ni probar).** `python herramientas/recursos_ruta.py` mide qué usa de verdad la ruta (dependencias de las escenas, lo que queda cargado al montar cada nivel y lanzar sus hechizos, y rutas y carpetas escritas en los scripts) y escribe `docs/RECORTE_DEMO_2026-12-21.md`, `docs/recorte_demo/usados.txt` y `docs/recorte_demo/exclusiones.txt`. `tools\preparar_demo.cmd --ligera` exporta con una COPIA del preset que suma lo firme de esa lista al filtro de exclusión (`--con-dudosas` suma también lo dudoso) y se niega a exportar si algo de `usados.txt` cae en lo excluido. Antes de repartir una ligera hay que exportarla, pasar la prueba de humo y jugar la ruta: nadie lo ha hecho todavía.
 
   Ya están fuera `arte/comparativa_bosque` y `arte/conceptos` (unos 0,3 GB), porque solo los usan un laboratorio y una herramienta. Para bajar más, habría que quitar los packs de Pure Nature que la ruta no pisa. El juego carga muchas piezas por nombre, así que no vale exportar «solo las escenas de la ruta»: se recorta por carpetas y se repite la prueba de humo.
 - **Aviso al exportar sin pantalla:** `SHADER ERROR: El uniform global 'oc_jugador' no existe`. Sale con el renderizador vacío de `--headless`. Hay que comprobar en la prueba de humo que en la build no sale.

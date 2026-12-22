@@ -18422,3 +18422,14 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - **Dónde:** `presentacion/logros_3d.gd` (`sonar_sala`, `nota_caida`, `espera_reja`, `_sfx_puzle`; ajustes `RESPIRO_SALA` y `ESPERA_REJA`), `sensacion_3d.gd` (`muerte`), `CerrojoPuzle.abrir` en `escenas/puzle.gd`. Sonidos propios: `audio/gen_sfx_resolucion.py`.
 - **Comprobado en la sala 7 del Bosque 01** (enemigos quitados por código): nota, melodía a +0,48 s y reja a +1,85 s; melodía a −15,5 LUFS, pico −4,7 dB. Falta que Pablo lo juegue.
 - **Pruebas:** prueba_resolucion_sala.gd nueva, a 0. prueba_logros cambia el orden esperado: la reja va después del cofre. De las otras pruebas de sonido, salas y logros, las que fallan ya fallaban; prueba_bosque_02_recorrido da los mismos 20 fallos con y sin el cambio. escenario_playtest_eow se cuelga en el paso 1.8 también sin él (tarjeta en «Por hacer»), así que ahí la sala cerrada queda sin comprobar.
+
+## 22/12/2026 — La ruta de la demo se juega hasta el tránsito al pantano (rama claude/ruta-pantano)
+
+- **Qué hay:** ocho niveles seguidos, de la cueva de Terra Fina al borde de la ciénaga, donde sale «Fin de la demo». Falta Ruinas 02 (identidad sin decidir), que irá entre Gondemunde y el tránsito. Pablo aún no lo ha jugado.
+- **Canouro:** la salida es el portón del norte, cerrado hasta vencer al jefe. Al volver, el jefe no reaparece.
+- **Gondemunde:** agua en la quinta celda, tres obras que se ven y se guardan, Torre da Hedra por plantas y tierra en la cima; la tierra abre el umbral de la Mourindade. Solo plantillas ya aceptadas. En la planta 2, `rele_braseros` va con tres braseros en vez de cuatro porque la sala tiene cinco casillas de ancho. Descartado `b1_tres_braseros`: con los huecos por página de la ruta el muro cubre dos casillas y no llega a los tres (en el comprobador pasa porque agranda el libro).
+- **Las plantas de la torre son salas aparte** del mapa (filas 33-54) unidas por un fundido. Terreno3D no admite filas a partir de la 55.
+- **Monte Sumicio no tenía 460 u² de muro invisible:** la medida buscaba los modelos a la altura del suelo base y el pueblo está en terrazas. Corregida, 0,2 u². Sí había una fuga real por detrás de la tienda del este, ya cerrada.
+- **Pruebas nuevas:** `tools/pruebas_ruta.cmd` (una por nivel), prueba_ruinas01_recorrido (A, B, C, andando y sin recolocar), prueba_solidez_sumicio. prueba_recorrido_sumicio sigue ya la ruta de hoy.
+- **Resultado con la principal fusionada (b4dc18b8c):** los ocho niveles bien; ruta, recorridos de Gondemunde, Canouro y Sumicio, 0 fallos. Todo sin ventana, salvo las capturas.
+- **Build ligera:** medido qué usa la ruta (1,91 de 5,22 GB) y qué se puede excluir (2,61 GB seguros). `preparar_demo --ligera` está preparado, sin exportar ni probar.
