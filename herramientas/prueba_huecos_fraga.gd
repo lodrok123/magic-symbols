@@ -17,7 +17,7 @@ func _prueba() -> void:
 	Partida.nueva()
 	_ver("Cueva_Terrafina",2)
 	_ver("Bosque01Prototipo01",3)
-	var caster = load("res://magia/spellcaster.gd").new()
+	var caster = load("res://magia/grimorio.gd").new()
 	root.add_child(caster)
 	caster.place_element("fuego")
 	for sector in [Vector2.UP,Vector2.LEFT,Vector2.RIGHT]:

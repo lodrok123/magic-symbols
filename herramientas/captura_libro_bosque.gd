@@ -12,7 +12,7 @@ func _init() -> void:
 	Repertoire.max_sigils_per_page = huecos
 	Repertoire.set_active(PackedStringArray(["fuego", "agua"]), PackedStringArray(["flecha", "barrera", "linea"]))
 	root.size = Vector2i(1280, 720)
-	var caster: Node = load("res://magia/spellcaster.gd").new()
+	var caster: Node = load("res://magia/grimorio.gd").new()
 	caster.add_to_group("spellcaster")
 	root.add_child(caster)
 	var libro: Control = load("res://presentacion/ui/spellbook.gd").new()
