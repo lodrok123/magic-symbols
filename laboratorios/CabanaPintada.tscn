@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://escenas/PruebaCabanaGuardabosques.tscn" id="1"]
-[ext_resource type="Script" path="res://laboratorios/piloto_gen/pintura_cabana.gd" id="2"]
+[ext_resource type="Script" path="res://presentacion/acabado_bosque/pintado/pintura_cabana.gd" id="2"]
 
 [node name="PruebaCabanaGuardabosques" instance=ExtResource("1")]
 

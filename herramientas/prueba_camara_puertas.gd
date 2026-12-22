@@ -117,7 +117,7 @@ func _cruzar(nombre: String, vertical: bool) -> void:
 	var actual: int = int(maqueta.call("sala_camara_actual"))
 	_ok("%s: pasados 3 s la cámara está en la sala nueva (la de %s: %d, la cámara tiene %d)" % [etiqueta, str(celda), esperada, actual], esperada >= 0 and actual == esperada)
 	if esperada >= 0:
-		var consts: Dictionary = (maqueta.get_script() as Script).get_script_constant_map()
+		var consts: Dictionary = ConstantesGuion.de(maqueta.get_script() as Script)
 		var lado: float = float(consts["S"])
 		var alto: float = float(consts["ALTO"])
 		var mapa: Rect2 = maqueta.get("_limites_mapa_cam")

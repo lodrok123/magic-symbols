@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://laboratorios/lab_camara_perspectiva_3d.gd" id="1_poc"]
+[ext_resource type="Script" path="res://presentacion/camara_perspectiva_3d.gd" id="1_poc"]
 [ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
 
 [ext_resource type="Script" path="res://escenas/fraga_cailiag.gd" id="fraga"]

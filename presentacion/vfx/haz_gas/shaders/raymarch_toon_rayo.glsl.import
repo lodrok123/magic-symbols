@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://ch02tpedsfn12"
+path="res://.godot/imported/raymarch_toon_rayo.glsl-63fe9c560e5d2a04182b5a3fed1c4f71.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/raymarch_toon_rayo.glsl"
+dest_files=["res://.godot/imported/raymarch_toon_rayo.glsl-63fe9c560e5d2a04182b5a3fed1c4f71.res"]
+
+[params]
+

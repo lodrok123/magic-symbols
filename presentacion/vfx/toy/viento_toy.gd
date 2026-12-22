@@ -84,10 +84,7 @@ const HOJAS_FIG: int = 12
 @export var pies: Vector3 = Vector3(0, -0.7, 0.5)
 @export var altura_suelo: float = 0.7
 
-var _construido: bool = false
-var _pendiente: bool = false
 var _figura_anim: int = -1
-var _silencio: bool = false
 var _est: int = EstadoCarga.NINGUNA
 var _c_t: float = 0.0
 var _c_dur: float = 1.0
@@ -292,14 +289,6 @@ func definir(fig: int, x: float, y: float, z: float, vuela: bool = false) -> voi
 	_silencio = false
 	if _construido:
 		reconstruir()
-
-
-func _pedir() -> void:
-	if _silencio:
-		return
-	if _construido and is_inside_tree() and not _pendiente:
-		_pendiente = true
-		call_deferred("reconstruir")
 
 
 func reconstruir() -> void:

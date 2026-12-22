@@ -1,4 +1,4 @@
-extends "res://laboratorios/lab_camara_perspectiva_3d.gd"
+extends "res://presentacion/camara_perspectiva_3d.gd"
 ## La cámara A conserva giro, puntería y corrección de obstáculos.
 var encuadre_salto: Array = []
 var _apertura := 0.0

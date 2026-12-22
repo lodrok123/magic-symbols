@@ -304,7 +304,7 @@ func _adornos_escena(et: String, r: AguaRender3D) -> int:
 	if ad == null:
 		return 0
 	var n: int = int(ad.get_meta("instancias", 0))
-	var consts: Dictionary = (maqueta.get_script() as Script).get_script_constant_map()
+	var consts: Dictionary = ConstantesGuion.de(maqueta.get_script() as Script)
 	var y_lecho: float = float(consts["ALTO_AGUA"]) - Lanzador3D.LECHO_AGUA
 	var piezas: Array = ad.get_meta("piezas")
 	var mal_base: int = 0

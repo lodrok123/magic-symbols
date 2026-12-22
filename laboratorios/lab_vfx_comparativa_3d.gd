@@ -10,7 +10,7 @@ extends Node3D
 ##          . (punto, 11/11) CHISPAS TIPO REPO (ChispasRepo: rayo, electrificado, brasas de magma) todas sí / todas no · , (coma) un muñeco con cápsula ELECTRIFICADO y una casilla de agua electrificada.
 ## Prueba 2 (fuego toon, docs/PRUEBA2_VFX_TOON_2026-11-01.md): 5 muro de fuego toon · 6 columna toon · 7 bola toon · 9 diez muros toon · RePág / AvPág eligen uno de los diez mandos · + / − lo suben y bajan ·
 ##          Retroceso lo devuelve a su valor de origen · el panel enseña los diez con su valor (el elegido va con «>»). Valen para los muros toon que nazcan después y para el vivo.
-## Mayús+F12: PORT de la demo de gas 3D de three.js (laboratorios/haz_gas/, HazGas): esfera → muro → nada. Dentro: ESPACIO chorro, C cámara, O obstáculo, 1-4 calidad, ratón orbita.
+## Mayús+F12: PORT de la demo de gas 3D de three.js (presentacion/vfx/haz_gas/, HazGas): esfera → muro → nada. Dentro: ESPACIO chorro, C cámara, O obstáculo, 1-4 calidad, ratón orbita.
 ##          Con el elemento en AGUA (Z, antes o con el gas puesto) es el haz de gas en MODO AGUA (10/11): se aplasta contra la esfera o el muro de prueba y se reparte en lámina.
 ## El panel muestra fps, luces y partículas vivas (el mismo recuento que LabVfx3D._luces_y_particulas) y las teclas.
 ## Abrir: laboratorios/LabVfxComparativa3D.tscn y F6. Capturas: herramientas/captura_vfx_comparativa.gd.
@@ -873,7 +873,7 @@ func haz_masa(modo: int) -> void:
 	fuego_param(4)
 
 
-## Mayús+F12: PORT FIEL de la demo de gas de three.js (laboratorios/haz_gas/, HazGas: simulación 3D en compute + raymarch + luz por volúmenes + chispas GPU).
+## Mayús+F12: PORT FIEL de la demo de gas de three.js (presentacion/vfx/haz_gas/, HazGas: simulación 3D en compute + raymarch + luz por volúmenes + chispas GPU).
 ## 0 apagado · 1 contra la esfera escudo de la demo · 2 contra el muro (caja). vista: «demo» (la escena y la cámara de la demo) o «juego» (el dominio escalado con la
 ## boquilla en la mano de la jugadora y la cámara del juego). Mientras está puesto se esconden el suelo, los cubos, el sol y el panel del lab y el entorno pasa a
 ## negro con ACES y glow (como la demo); al quitarlo vuelve todo. F12 sin Mayús sigue siendo la «versión CPU» (bocanadas) para comparar.

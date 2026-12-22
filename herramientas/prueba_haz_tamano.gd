@@ -273,7 +273,7 @@ static func _p90(v: Array) -> float:
 
 ## Sin GPU: la escala por receta, el dominio derivado (radio del chorro y escala de la masa EN METROS) y los toys (radio y choques).
 func _sin_gpu_tamano() -> void:
-	var consts: Dictionary = (load("res://laboratorios/haz_gas/haz_gas.gd") as Script).get_script_constant_map()
+	var consts: Dictionary = (load("res://presentacion/vfx/haz_gas/haz_gas.gd") as Script).get_script_constant_map()
 	if not consts.has("ESCALA_BASE"):
 		_aviso("HazGas no tiene ESCALA_BASE (código de antes): solo se mide")
 		return

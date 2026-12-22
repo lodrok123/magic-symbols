@@ -81,7 +81,7 @@ func _correr() -> void:
 	var escena: String = a[1] if a.size() > 1 else "res://escenas/PruebaBosque01.tscn"
 	var activo: bool = a.size() > 2 and a[2] == "1"
 	Albedos3D.activo = activo
-	var oscurecer: float = float((load("res://presentacion/prueba_test2.gd") as GDScript).get_script_constant_map()["OSCURECER_SUELO"])
+	var oscurecer: float = float(ConstantesGuion.de(load("res://presentacion/prueba_test2.gd") as GDScript)["OSCURECER_SUELO"])
 	print("familia\tnombre\tusos\tcrudo_media\tcrudo_desv\tcrudo_rango\tefec_media\tefec_desv\tefec_p5\tefec_p95\tefec_rango  (luminancia 0-255 sRGB; albedos_eow=%s; brillo del suelo %.2f)" % [str(activo), oscurecer])
 	for par in TEXTURAS_SUELO:
 		var ruta: String = SUELO + str(par[1])

@@ -182,7 +182,7 @@ func celda_jugador() -> Vector2i:
 ## así que si el andar vuelve a cambiar, el tope le sigue solo. No afloja nada: es el mismo margen, medido en la velocidad real.
 func s_andando(s_a_vel_andar: float) -> float:
 	var vel: float = float(jugador.get("_vel_andar")) if jugador != null and jugador.get("_vel_andar") != null else 0.0
-	var k: Dictionary = (maqueta.get_script() as Script).get_script_constant_map() if maqueta != null and maqueta.get_script() != null else {}
+	var k: Dictionary = ConstantesGuion.de(maqueta.get_script() as Script) if maqueta != null and maqueta.get_script() != null else {}
 	if vel <= 0.0 or not k.has("VEL_ANDAR"):
 		return s_a_vel_andar
 	return s_a_vel_andar * float(k["VEL_ANDAR"]) / vel

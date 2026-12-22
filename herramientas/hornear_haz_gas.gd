@@ -1,13 +1,13 @@
 extends SceneTree
 
-## HORNEA los dos recursos fijos del port del gas (laboratorios/haz_gas/, demo lejrimostfa/force-field-vfx-threejs, MIT) con los MISMOS generadores que la demo:
-##   · laboratorios/haz_gas/flujo_48.bin  — src/gas/flow.js bakeFlow(48, 64): ruido SIN DIVERGENCIA (64 ondas a·cos(2π k·x + fase) con a ⟂ k, espectro k^(-5/6)),
+## HORNEA los dos recursos fijos del port del gas (presentacion/vfx/haz_gas/, demo lejrimostfa/force-field-vfx-threejs, MIT) con los MISMOS generadores que la demo:
+##   · presentacion/vfx/haz_gas/flujo_48.bin  — src/gas/flow.js bakeFlow(48, 64): ruido SIN DIVERGENCIA (64 ondas a·cos(2π k·x + fase) con a ⟂ k, espectro k^(-5/6)),
 ##                                            48³ texeles RGBA8 (rgb = campo / pico · 127,5 + 127,5). 442 368 bytes, crudo, se sube tal cual a una textura 3D.
-##   · laboratorios/haz_gas/roca_1024.png — src/render/rock.js bakeRock(1024): altura en 6 octavas de ruido de valor que se repite + normal (rgb) y altura (a).
+##   · presentacion/vfx/haz_gas/roca_1024.png — src/render/rock.js bakeRock(1024): altura en 6 octavas de ruido de valor que se repite + normal (rgb) y altura (a).
 ## Sin ventana (todo CPU):  godot --headless --path . --script res://herramientas/hornear_haz_gas.gd  [-- flujo|roca]
 ## Tarda: flujo ~10-20 s, roca ~30-60 s (GDScript). Solo hace falta repetirlo si se cambian los generadores.
 
-const DIR: String = "res://laboratorios/haz_gas/"
+const DIR: String = "res://presentacion/vfx/haz_gas/"
 
 
 func _initialize() -> void:

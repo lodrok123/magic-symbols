@@ -2,7 +2,7 @@ extends SceneTree
 ## Muestrario de los conjuntos modulares del pueblo de Terra Fina (12/12/2026). NECESITA VENTANA.
 ##   godot --path . --resolution 1600x900 --script res://herramientas/captura_conjuntos_pueblo_terrafina.gd -- <carpeta> [nombre,nombre…]
 ## Una foto por conjunto (de frente en 3/4, con una cápsula roja de 1 u y una casilla blanca de 2,3 u) y una con todos en fila.
-const Conjuntos = preload("res://laboratorios/terra_fina_pueblo/conjuntos_pueblo.gd")
+const Conjuntos = preload("res://presentacion/conjuntos_pueblo.gd")
 
 
 func _initialize() -> void:

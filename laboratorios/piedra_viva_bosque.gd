@@ -1,4 +1,4 @@
-extends "res://laboratorios/ruinas_rebote.gd"
+extends "res://presentacion/ruinas_rebote.gd"
 ## Restos del antiguo camino. La fábrica y las plantas usan el mismo
 ## sistema de coordenadas. Cada paño se apoya en casillas cerradas.
 var hojas := SurfaceTool.new()

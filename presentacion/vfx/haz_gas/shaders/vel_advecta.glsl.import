@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://b4e26o21wg814"
+path="res://.godot/imported/vel_advecta.glsl-3c8813cd5f0c5aeae6cb885d62d18e64.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/vel_advecta.glsl"
+dest_files=["res://.godot/imported/vel_advecta.glsl-3c8813cd5f0c5aeae6cb885d62d18e64.res"]
+
+[params]
+

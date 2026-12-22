@@ -460,15 +460,15 @@ func _caja(n: Node, acum: Transform3D) -> AABB:
 ## Las mismas medidas que la maqueta, para ver las piezas tal como salen allí.
 func _medidas_maqueta() -> Dictionary:
 	var s: Script = load("res://presentacion/prueba_test2.gd") as Script
-	if s != null and s.get_script_constant_map().has("MEDIDA"):
-		return s.get_script_constant_map()["MEDIDA"]
+	if s != null and ConstantesGuion.de(s).has("MEDIDA"):
+		return ConstantesGuion.de(s)["MEDIDA"]
 	return {}
 
 
 func _medidas_ancho() -> Dictionary:
 	var s: Script = load("res://presentacion/prueba_test2.gd") as Script
-	if s != null and s.get_script_constant_map().has("MEDIDA_ANCHO"):
-		return s.get_script_constant_map()["MEDIDA_ANCHO"]
+	if s != null and ConstantesGuion.de(s).has("MEDIDA_ANCHO"):
+		return ConstantesGuion.de(s)["MEDIDA_ANCHO"]
 	return {}
 
 

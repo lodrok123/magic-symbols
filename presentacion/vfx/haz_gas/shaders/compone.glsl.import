@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bau1adnb4m6af"
+path="res://.godot/imported/compone.glsl-3a1b32fa7c2dceae7fb4c708f5ed3cba.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/compone.glsl"
+dest_files=["res://.godot/imported/compone.glsl-3a1b32fa7c2dceae7fb4c708f5ed3cba.res"]
+
+[params]
+

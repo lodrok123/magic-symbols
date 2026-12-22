@@ -42,6 +42,12 @@ var _avance_cabeza: float = -0.12
 const EstelaMundoToy = preload("res://presentacion/vfx/toy/estela_mundo_toy.gd")
 var _em_estela: Node3D = null
 
+## Estado de la reconstrucción de la geometría de las subclases (FuegoToy, AguaToy…): `_construido` lo pone cada una al acabar de construir; `_silencio` apaga `_pedir`
+## mientras `definir` cambia varios ejes de golpe; `_pendiente` es «ya hay una reconstrucción pedida para este fotograma».
+var _construido: bool = false
+var _pendiente: bool = false
+var _silencio: bool = false
+
 
 func _ready() -> void:
 	super._ready()
@@ -245,6 +251,15 @@ func _set_chisporroteo(v: float) -> void:
 
 func _set_luz(v: float) -> void:
 	luz = v
+
+
+## Los setters de los ejes llaman a esto: pide UNA reconstrucción diferida (`reconstruir`, que define cada subclase) si ya está construido y no hay una pendiente.
+func _pedir() -> void:
+	if _silencio:
+		return
+	if _construido and is_inside_tree() and not _pendiente:
+		_pendiente = true
+		call_deferred("reconstruir")
 
 
 ## Mueve SOLO "vida" de los materiales con erosion (1 = entero, 0 = comido), sin tocar "aparicion" ni la escala del cuerpo: lo usa la muerte sin choque (APAGANDO), que ya encoge la bola por su cuenta con _c_escala.

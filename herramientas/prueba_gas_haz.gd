@@ -1,6 +1,6 @@
 extends SceneTree
 
-## PRUEBA del PORT de la demo de gas de three.js (laboratorios/haz_gas/, Mayús+F12 del LabVfxComparativa3D; demo lejrimostfa/force-field-vfx-threejs, MIT).
+## PRUEBA del PORT de la demo de gas de three.js (presentacion/vfx/haz_gas/, Mayús+F12 del LabVfxComparativa3D; demo lejrimostfa/force-field-vfx-threejs, MIT).
 ## Los compute shaders NECESITAN VENTANA (en --headless no hay RenderingDevice):
 ##   godot --path . --resolution 1280x720 --script res://herramientas/prueba_gas_haz.gd            (todo)
 ##   godot --headless --path . --script res://herramientas/prueba_gas_haz.gd                      (solo lo de CPU; lo de GPU se salta con AVISO)

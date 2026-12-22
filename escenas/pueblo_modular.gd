@@ -1,9 +1,9 @@
 extends RefCounted
 ## Montaje modular de Terra Fina. La cuadrícula determina la huella y la altura de cada pieza.
-const Kit = preload("res://laboratorios/terra_fina_pueblo/conjuntos_pueblo.gd")
+const Kit = preload("res://presentacion/conjuntos_pueblo.gd")
 const MODULOS := preload("res://arte/meshy/terra_fina/modulos.glb")
 const LADERA := preload("res://arte/meshy/terra_fina/ladera.glb")
-const CHORRO := preload("res://laboratorios/identidad_cueva/chorro_boca.gdshader")
+const CHORRO := preload("res://presentacion/chorro_boca.gdshader")
 var parcelas: Dictionary = {}
 var ocupadas: Dictionary = {}
 var repisas: Dictionary = {}

@@ -182,17 +182,6 @@ func _exit_tree() -> void:
 		mamoa.salir_mouro(self)
 
 
-func _buscar_jugador() -> void:
-	if not is_inside_tree():
-		return
-	for grupo in ["spellcaster", "player"]:
-		var l: Node = get_tree().get_first_node_in_group(grupo)
-		if l != null and l.get("jugador") is Jugador3D:
-			jugador = l.get("jugador") as Jugador3D
-			lanz = l as Lanzador3D if l is Lanzador3D else jugador.lanz
-			return
-
-
 ## u de su toque (y del círculo del aviso).
 func alcance_toque() -> float:
 	return ALCANCE_TOQUE_CASILLAS * Terreno3D.casilla

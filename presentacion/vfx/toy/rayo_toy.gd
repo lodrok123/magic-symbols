@@ -97,10 +97,7 @@ const LUZ_ENERGIA: float = 1.6          ## energía de la luz con el rayo a plen
 
 var _sello: SelloRayo = null                  ## PILAR y zona (BOLA quieta que estalla en área): el sello circular del suelo (referencia en vídeo: «Ultimate» y «Area of effect»)
 var _sello_cerrado: bool = false
-var _construido: bool = false
-var _pendiente: bool = false
 var _figura_anim: int = -1
-var _silencio: bool = false
 var _est: int = EstadoCarga.NINGUNA
 var _c_t: float = 0.0
 var _c_dur: float = 1.0
@@ -222,14 +219,6 @@ func definir(fig: int, x: float, y: float, z: float, vuela: bool = false) -> voi
 	_silencio = false
 	if _construido:
 		reconstruir()
-
-
-func _pedir() -> void:
-	if _silencio:
-		return
-	if _construido and is_inside_tree() and not _pendiente:
-		_pendiente = true
-		call_deferred("reconstruir")
 
 
 ## Vuelve a hacer la geometría con los ejes actuales (los mandos y la animación se conservan).

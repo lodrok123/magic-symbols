@@ -1,4 +1,4 @@
-extends "res://laboratorios/lab_camara_perspectiva_3d.gd"
+extends "res://presentacion/camara_perspectiva_3d.gd"
 ## PILOTO DE ARTE DE LA CUEVA, V1 (6/12/2026). Lo mismo que se hizo con el bosque (pilotos V3 a V9), ahora en la cueva.
 ##
 ## BASE: la escena de prueba PruebaCuevaTerrafinaLuz tal como quedó aceptada (suelo de la prueba 59, luz «cálida y fría» con antorchas), vista

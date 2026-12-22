@@ -47,7 +47,7 @@ func _cargar_nivel() -> void:
 
 ## Una constante de la maqueta (Object.get no lee constantes).
 func _k(nombre: String) -> Variant:
-	return (_t.get_script() as GDScript).get_script_constant_map()[nombre]
+	return ConstantesGuion.de(_t.get_script() as GDScript)[nombre]
 
 
 func _letra(c: Vector2i) -> String:

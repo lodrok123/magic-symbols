@@ -27,7 +27,7 @@ func _escenario() -> void:
 
 
 func _k(nombre: String) -> Variant:
-	return (_t.get_script() as GDScript).get_script_constant_map()[nombre]
+	return ConstantesGuion.de(_t.get_script() as GDScript)[nombre]
 
 
 func _sembrar(semilla: int, procedural: bool, matas: bool = true) -> Hierba3D:

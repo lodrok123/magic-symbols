@@ -37,7 +37,7 @@ Meshy no exige atribución: el plan es de pago (Pablo, MS-348, 11/12/2026).
 
 # VFX
 · reeboo_hit_spark, de REEBOO Labs, licencia MIT (presentacion/vfx/toy/reeboo_hit_spark/LICENSE).
-· Force Field VFX in three.js, de lejrimostfa (https://github.com/lejrimostfa/force-field-vfx-threejs), licencia MIT: de ahí es el port a Godot de laboratorios/haz_gas/ (laboratorios/haz_gas/LICENSE_force_field_vfx.txt).
+· Force Field VFX in three.js, de lejrimostfa (https://github.com/lejrimostfa/force-field-vfx-threejs), licencia MIT: de ahí es el port a Godot de presentacion/vfx/haz_gas/ (presentacion/vfx/haz_gas/LICENSE_force_field_vfx.txt).
 · Texturas de ruido y rocas de LeLu VFX: ver Texturas y Arte 3D.
 · Kenney Smoke Particles, CC0: ver Texturas.
 
