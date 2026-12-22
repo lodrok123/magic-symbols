@@ -72,7 +72,7 @@
 ## 5. Combate y enemigos
 
 - **Defensa = guardia** (8/12), con el objeto **Brazal del Resguardo** (9/12), que se gana en la cabaña del guardabosques (20/12). Pose de guardia con el brazo izquierdo adelante (10/12).
-- **Gemas del Brazal** (21/12): cada elemento necesita su gema, que es el contenedor de la esencia; se incrustan hasta 4. Primero fuego, agua y tierra. El total de gemas (8 a 12) está sin decidir. El interior animado, sutil y con el brillo de las gemas de siempre.
+- **Gemas del Brazal** (21/12): cada elemento necesita su gema, que es el contenedor de la esencia; se incrustan hasta 4. Primero fuego, agua y tierra. El total de gemas (8 a 12) está sin decidir. La gema central es **nacarada y sutil**, con un tinte suave de la esencia activa y sin el elemento animado dentro (22/12).
 - **Los enemigos salen al encuentro** y se ven antes de pelear, salvo emboscadas y jefes (11/12).
 - **Arqueros**: solo disparan si están en pantalla (17/12).
 - **Sima**: caer quita un daño pequeño y te devuelve al borde. Un foso −1 con fondo no hace daño (17/12).
@@ -151,5 +151,6 @@
 | Cámara que gira de 90° en 90° (GDD del 2/11) | Cámara fija | 4/11 |
 | Seis elementos en el juego (GDD del 2/11) | Demo con fuego; agua tras el Canouro y tierra tras Ruinas 01 | 18/11, 19/12 y 20/12 |
 | Primer libro de 6 glifos (27/10) | 7 glifos | 17/12 |
+| Gema central del Brazal con el elemento en movimiento dentro (21/12) | Gemas nacaradas sutiles, sin animación; esencias y escudos iguales | 22/12 |
 
 El 19/12 se borraron 29 documentos superados, entre ellos los cinco de rutas y kits viejos, los pilotos de arte intermedios, la migración a Unreal y los planes y encargos de octubre. La lista está en la entrada del diario de ese día; siguen en el historial de git. El GDD (`GDD.md`) es del 2/11: vale para la visión, no para los números. Sobre el agua sale la misma losa y se desvanece (veredicto de F1, 19/12); las rocas empujadas se hunden.

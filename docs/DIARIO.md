@@ -18550,3 +18550,10 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Cómo queda:** `escenas/puzle.gd`, `presentacion/prueba_test2.gd` y `enemigos/combate_3d.gd` conservan ruta y `class_name`, pero su código está en capas: `escenas/puzle/`, `presentacion/maqueta/` y `enemigos/combate/`. Se edita la capa, no el archivo de siempre. Mapa en `ARQUITECTURA.md`.
 - **Laboratorios:** el juego ya no depende de `laboratorios/` ni de `herramientas/`; lo vigila `herramientas/prueba_capas.gd`. Fuera unos 420 archivos sin uso (`git log --diff-filter=D` para recuperarlos).
 - **Probado:** 100 pruebas comparadas con las de antes. El único fallo nuevo es de `prueba_estados_mundo` (espera que el agua no afecte a la nube de veneno, y la química del 22/12 lo cambió). Sin jugar.
+
+## 22/12/2026 · Brazal: gemas nacaradas, sin el elemento animado dentro
+
+- **DECISIÓN de Pablo (Codex, 22/12):** «Eliminaria la idea de los elementos y usaria gemas sutiles para las esencias». Alcance, elegido por él: «Solo quitar las animaciones del cristal y conservar las esencias y los escudos actuales». Sobre el resultado: «Me gusta, haz commit y push de los cambios del brazalete».
+- **Qué cambia:** la gema central ya no enseña fuego, agua o tierra en movimiento; toma un tinte nacarado suave de la esencia activa, con menos brillo. Las esencias, las cuatro gemas y los escudos siguen igual.
+- **También:** más holgura del cuero en el antebrazo de la aventurera (Pablo: «hay huecos raros») y otra postura al inspeccionar la muñeca con manga corta.
+- **Dónde está:** en la rama del juego desde 0d33e1581 (rama de origen `brazal/gemas-nacaradas`, 5764c0f8c). `jugador/interior_brazal.gdshader` se queda sin uso.
