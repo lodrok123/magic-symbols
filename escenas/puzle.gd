@@ -2416,6 +2416,7 @@ class CerrojoPuzle extends Node3D:
 	var vencido: bool = false                    ## ya se abrió "para siempre": entrar en la sala no lo cierra
 	var _puertas: Array = []
 	var _t: float = 0.0
+	var _t_abrir: float = 0.0                    ## 22/12: s reales que faltan para abrir, mientras suena la melodía de sala resuelta (0 = nada pendiente)
 
 	func preparar(p_celdas: Array, p_sala: Array, p_hasta: String, p_mundo: Variant) -> void:
 		celdas = p_celdas
@@ -2439,9 +2440,15 @@ class CerrojoPuzle extends Node3D:
 			abrir()
 
 	## Abre para siempre (la regla `cuando=vigia.todos_derrotados hace=cerrojo.abrir`). Si nunca llegó a cerrarse, queda "ya vencido" y no cierra.
+	## 22/12: si la sala se acaba de resolver, la reja espera a que la melodía resuelva (`Logros3D.ESPERA_REJA`). Lo que se guarda (la flag, `vencido`) no espera.
 	func abrir() -> void:
 		vencido = true
-		_poner(true)
+		if _t_abrir > 0.0:
+			return
+		if cerrado:
+			_t_abrir = Logros3D.espera_reja()
+		if _t_abrir <= 0.0:
+			_poner(true)
 
 	## G1 (22/11): la jugadora reapareció fuera. Si la sala no está vencida y estaba cerrada, se abre (y se volverá a cerrar al entrar). Devuelve si la abrió.
 	func reiniciar() -> bool:
@@ -2459,6 +2466,7 @@ class CerrojoPuzle extends Node3D:
 		if hasta != "" and Flags.i().tiene(hasta):
 			return
 		vencido = false
+		_t_abrir = 0.0
 		_poner(false)
 
 	func _poner(abiertas: bool) -> void:
@@ -2472,6 +2480,11 @@ class CerrojoPuzle extends Node3D:
 		cambio.emit(cerrado)
 
 	func _process(delta: float) -> void:
+		if _t_abrir > 0.0:
+			_t_abrir -= delta / maxf(Engine.time_scale, 0.05)
+			if _t_abrir <= 0.0:
+				_t_abrir = 0.0
+				_poner(true)
 		_t -= delta
 		if _t > 0.0:
 			return

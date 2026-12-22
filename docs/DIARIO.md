@@ -18413,3 +18413,12 @@ Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explota
 - **El comprobador sabe cargar objetos:** pasos `lleva` y `lanza`.
 - **Descartado:** un prado que queme dos sogas a la vez. El fuego de la hierba pasa a una sola casilla vecina cada vez y se acaba en el primer objeto que prende.
 - **Pruebas:** prueba_quimica_entorno (con el caso del jarrón), prueba_gotera y prueba_recoger_lanzar, 0 fallos. prueba_jarron_cargado, los dos del arquero que ya fallaban. El cuelgue de escenario_playtest_eow pasa igual con `MS_QUIMICA=0`: no viene de la química.
+
+## 22/12/2026 — SFX: melodía de sala y puzle resueltos (Pablo elige la B, arpa y flauta)
+
+- **DECISIÓN de Pablo (22/12):** «B, arpa y flauta», entre las tres familias de output/resolucion_sfx_2026-12-22/index.html. Montada en el juego, idéntica a la que escuchó.
+- **Cómo suena:** cada enemigo vencido da una nota del arpegio (`nota_caida_0..4`; varios a la vez suenan seguidos). Con el último, tras 0,45 s, la melodía (`resolucion_sala`), y a los 1,9 s se abre la reja. La flag y el cofre no esperan: solo la reja. Los puzles dan la corta (`resolucion_puzle`).
+- **Criterio propio, sin confirmar con Pablo:** un enemigo suelto conserva las cuerdas de siempre; una pieza que se abre y se cierra da la melodía solo la primera vez y luego el sonido breve; una melodía no se pisa con otra. El brasero del linde y el fin de nivel siguen con los suyos.
+- **Dónde:** `presentacion/logros_3d.gd` (`sonar_sala`, `nota_caida`, `espera_reja`, `_sfx_puzle`; ajustes `RESPIRO_SALA` y `ESPERA_REJA`), `sensacion_3d.gd` (`muerte`), `CerrojoPuzle.abrir` en `escenas/puzle.gd`. Sonidos propios: `audio/gen_sfx_resolucion.py`.
+- **Comprobado en la sala 7 del Bosque 01** (enemigos quitados por código): nota, melodía a +0,48 s y reja a +1,85 s; melodía a −15,5 LUFS, pico −4,7 dB. Falta que Pablo lo juegue.
+- **Pruebas:** prueba_resolucion_sala.gd nueva, a 0. prueba_logros cambia el orden esperado: la reja va después del cofre. De las otras pruebas de sonido, salas y logros, las que fallan ya fallaban; prueba_bosque_02_recorrido da los mismos 20 fallos con y sin el cambio. escenario_playtest_eow se cuelga en el paso 1.8 también sin él (tarjeta en «Por hacer»), así que ahí la sala cerrada queda sin comprobar.

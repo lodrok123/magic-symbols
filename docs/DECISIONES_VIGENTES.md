@@ -92,7 +92,7 @@
 - Libro verde (el más reciente) por defecto en todo (10/12).
 - Licencias de créditos: todas adquiridas con normalidad (11/12). Hay que citar a Leonardo Calvo (CC BY 4.0).
 - **Volumen de los sonidos** (22/12): en partida mandan los dB del catálogo (`nucleo/sfx.gd`, `nucleo/sfx_3d.gd`), con el mismo refuerzo de cerca para todos (`nucleo/voz_3d.gd`). Un reproductor 3D nuevo se crea con `Sfx.Voz3D`, no con `AudioStreamPlayer3D`.
-- **Sala despejada** (22/12): suena una sola vez y siempre se oye. El sonido nuevo de resolución, al estilo Zelda, está por elegir; mientras, las cuerdas suaves del 6/12.
+- **Sala y puzle resueltos** (22/12, Pablo eligió la B): arpa y flauta. Una nota por enemigo vencido, la melodía con el último de la sala o del grupo y después se abre la reja; los puzles, la versión corta. Un enemigo suelto conserva las cuerdas del 6/12.
 
 ## 7. Interfaz
 
