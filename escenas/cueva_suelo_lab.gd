@@ -182,7 +182,7 @@ func preparar(reglas: Node) -> void:
 	var env: Environment = _m.get("_env") as Environment
 	_ssao0 = [env.ssao_enabled, env.ssao_intensity, env.ssao_radius, env.ssao_power, env.ssao_detail, env.ssao_light_affect]
 	_cam0 = float(_m.get("_tam_camara"))
-	if not FileAccess.file_exists(TEX + "lab/lajas.png"):
+	if not _hay_tex(TEX + "lab/lajas.png"):
 		push_warning("SueloLab: faltan las texturas (python tools/texturas_suelo_lab_cueva.py)")
 		return
 	_mat = ShaderMaterial.new()
@@ -230,8 +230,31 @@ func preparar(reglas: Node) -> void:
 	aplicar(indice(PRUEBA_INICIAL))
 
 
+## 22/12/2026: ¿existe la textura, como recurso importado (build: el PNG suelto no va en el .pck) o como archivo suelto (editor)?
+static func _hay_tex(ruta: String) -> bool:
+	return ResourceLoader.exists(ruta) or FileAccess.file_exists(ruta)
+
+
+## 22/12/2026: la imagen se saca del recurso importado (vale en la build) y, si no, del archivo suelto. Los .import llevan
+## mipmaps/generate=false y no se tocan (son del repo de Pablo): los mipmaps se generan aquí, o el suelo parpadea.
+static func _imagen_tex(ruta: String) -> Image:
+	var img: Image = null
+	if ResourceLoader.exists(ruta):
+		var t: Texture2D = load(ruta) as Texture2D
+		if t != null:
+			img = t.get_image()
+			if img != null and img.is_compressed():
+				img.decompress()
+	if img == null:
+		img = Image.load_from_file(ProjectSettings.globalize_path(ruta))
+	return img
+
+
 func _tex(ruta: String) -> Texture2D:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(ruta))
+	var img: Image = _imagen_tex(ruta)
+	if img == null:
+		push_warning("SueloLab: no se pudo cargar la textura " + ruta)
+		return null
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
@@ -761,7 +784,7 @@ var _ruido_img: Image = null
 ## El mismo ruido que usa el shader (lab/ruido.png), en (x, z) de mundo / escala + desfase. 0-1.
 func _ruido_en(x: float, z: float, escala: float, desfase: Vector2) -> float:
 	if _ruido_img == null:
-		_ruido_img = Image.load_from_file(ProjectSettings.globalize_path(TEX + "lab/ruido.png"))
+		_ruido_img = _imagen_tex(TEX + "lab/ruido.png")   # 22/12/2026: también en la build
 	var u: float = fposmod(x / escala + desfase.x, 1.0)
 	var v: float = fposmod(z / escala + desfase.y, 1.0)
 	return _ruido_img.get_pixel(int(u * (_ruido_img.get_width() - 1)), int(v * (_ruido_img.get_height() - 1))).r
@@ -1193,6 +1216,8 @@ func _tenir_paredes(color) -> void:
 func _unhandled_input(ev: InputEvent) -> void:
 	var k: InputEventKey = ev as InputEventKey
 	if k == null or not k.pressed or k.echo or not k.alt_pressed:
+		return
+	if not Repertoire.teclas_de_prueba():   # 22/12/2026: Alt+flechas cambia el suelo; fuera de la build
 		return
 	if k.keycode == KEY_RIGHT:
 		aplicar(actual + 1)

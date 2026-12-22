@@ -122,7 +122,7 @@ func _exit_tree() -> void:
 ## Suelo con la piedra del pack. Se carga sin importar (Image.load_from_file): las texturas del pack no van en git.
 func _suelo_pack() -> void:
 	var mat: ShaderMaterial = _m.get("_mat_suelo") as ShaderMaterial
-	if mat == null or not FileAccess.file_exists(SUELO_ROCA):
+	if mat == null or not _hay_textura(SUELO_ROCA):
 		push_warning("CuevaTerrafinaLuz: sin suelo del pack (tools/preparar_suelo_lostcave.py)")
 		return
 	var roca: Texture2D = _textura(SUELO_ROCA)
@@ -131,13 +131,30 @@ func _suelo_pack() -> void:
 	mat.set_shader_parameter("t_piedra", roca)
 	mat.set_shader_parameter("t_camino", tierra)
 	mat.set_shader_parameter("t_tierra", tierra)
-	if FileAccess.file_exists(SUELO_TIERRA_N):
+	if _hay_textura(SUELO_TIERRA_N):
 		mat.set_shader_parameter("normal_tierra", _textura(SUELO_TIERRA_N))
 		mat.set_shader_parameter("usa_normal_tierra", 1.0)
 
 
+## 22/12/2026: en la build el PNG suelto no va en el .pck, solo el importado: se lee el recurso y el archivo suelto queda de reserva.
+## Los .import llevan mipmaps/generate=false (y no se tocan): los mipmaps se generan aquí.
+func _hay_textura(ruta: String) -> bool:
+	return ResourceLoader.exists(ruta) or FileAccess.file_exists(ruta)
+
+
 func _textura(ruta: String) -> Texture2D:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(ruta))
+	var img: Image = null
+	if ResourceLoader.exists(ruta):
+		var t: Texture2D = load(ruta) as Texture2D
+		if t != null:
+			img = t.get_image()
+			if img != null and img.is_compressed():
+				img.decompress()
+	if img == null:
+		img = Image.load_from_file(ProjectSettings.globalize_path(ruta))
+	if img == null:
+		push_warning("CuevaTerrafinaLuz: no se pudo cargar la textura " + ruta)
+		return null
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
@@ -186,7 +203,7 @@ const RELLENO_OSCURO: float = 0.32           ## brillo de la roca bajo los muros
 const RELLENO_ALTO: float = 0.04             ## u sobre el suelo
 func _relleno_muros() -> void:
 	var mapa: PackedStringArray = _m.get("_mapa")
-	if mapa.is_empty() or not FileAccess.file_exists(SUELO_ROCA):
+	if mapa.is_empty() or not _hay_textura(SUELO_ROCA):
 		return
 	var S: float = 2.3
 	var st := SurfaceTool.new()
@@ -382,6 +399,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 	var k: InputEventKey = ev as InputEventKey
 	if k == null or not k.pressed or k.echo:
 		return
+	# 22/12/2026: Ctrl+1..7 teletransporta y Ctrl es la voltereta: fuera de la build.
+	if not Repertoire.teclas_de_prueba():
+		return
 	var num: int = -1
 	if k.keycode >= KEY_0 and k.keycode <= KEY_9:
 		num = int(k.keycode - KEY_0)
@@ -412,6 +432,7 @@ func _montar_hud() -> void:
 func _pintar_hud() -> void:
 	if _hud == null:
 		return
+	_hud.visible = Repertoire.teclas_de_prueba()   # 22/12/2026: el rótulo de luces es de laboratorio
 	var l: Dictionary = LUCES[_actual]
 	_hud.text = "LUZ %s\n%s\nAlt+1…%d luz · Alt+0 siguiente · Ctrl+1…%d salas · K sin decorado · F3 panel" % [
 		String(l["nombre"]), String(l["texto"]), LUCES.size(), SITIOS.size()]

@@ -77,7 +77,13 @@ var destino_original:String
 
 func _ready() -> void:
 	var lugar = get_parent()
+	# 22/12/2026: tope de espera: sin el laboratorio de suelo no se monta y no se queda esperando para siempre. Es más largo que el del piloto (90 s) porque
+	# este reloj empieza antes (el nivel aún se está montando) y espera también a sus capas: en un equipo lento, rendirse antes dejaría la salida sin montar.
+	var t0 := Time.get_ticks_msec()
 	while not lugar.v4_listo or lugar._pc_lab==null or not lugar._pc_lab.listo:
+		if Time.get_ticks_msec() - t0 > 180000:
+			push_warning("PasadizoNatural: el laboratorio de suelo no está listo; el pasadizo no se monta")
+			return
 		await get_tree().process_frame
 	await get_tree().process_frame
 	if lugar.cp_modo==2:      # 19/12 (Pablo, tras jugar al Xigantón: «cambia la cámara a la cámara A»): la ruta arranca en A con sus ajustes; estos son los de B

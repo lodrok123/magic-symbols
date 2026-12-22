@@ -14,12 +14,13 @@ Sale en E:\\magic-symbols-builds\\MagicSymbols_demo_<AAAAMMDD>_<commit>\\ con:
     MagicSymbols.exe + MagicSymbols.pck, LEEME.txt, CREDITOS.txt, informe.txt y humo\\ (un registro por nivel).
 
 Comprobaciones previas (si una es BLOQUEO no exporta; los AVISO se apuntan en el informe):
-    · Godot 4.7.2 del repo y sus plantillas de exportación instaladas.
+    · Godot 4.7.2 (GODOT_EXE, tools/godot_local.txt o tools/) y sus plantillas de exportación instaladas.
     · export_presets.cfg con el preset «Windows (demo)».
     · Los packs que no van en git están en esta máquina (sin ellos la build sale sin esas piezas).
     · Créditos presentes; lo que siga en «Licencia sin documentar» se lista para que Pablo lo decida.
     · Commit: cambios sin confirmar = AVISO (la build no se podría reproducir).
     · Espacio libre en el disco de las builds.
+    · Que no queden archivos temporales PruebaMatDom*/MatDom* (los deja la matriz de dominio de puzles).
     · Con --ligera: que ningún archivo de docs/recorte_demo/usados.txt (lo que la ruta usa) caiga en un patrón de lo excluido. Si cae, BLOQUEO.
 """
 import argparse
@@ -36,7 +37,27 @@ import time
 sys.stdout.reconfigure(encoding="utf-8")
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GODOT = os.path.join(REPO, "tools", "Godot_v4.7.2-stable_win64.exe")
+
+
+def buscar_godot():
+    """22/12/2026: la misma búsqueda que herramientas/pruebas_ruta.py (godot()): GODOT_EXE, tools/godot_local.txt, tools/ del repo.
+    Los .exe no van en git, así que una copia de trabajo (E:\\ms-playtest) no lo trae. Devuelve "" si no lo encuentra (lo dice comprobar())."""
+    exe = os.environ.get("GODOT_EXE", "")
+    if not (exe and os.path.exists(exe)):
+        local = os.path.join(REPO, "tools", "godot_local.txt")
+        exe = open(local, encoding="utf-8").readline().strip().strip('"') if os.path.exists(local) else ""
+    if not (exe and os.path.exists(exe)):
+        exe = os.path.join(REPO, "tools", "Godot_v4.7.2-stable_win64.exe")
+    if not os.path.exists(exe):
+        return ""
+    consola = exe[:-4] + "_console.exe"          # el de consola escribe bien en un archivo
+    return consola if exe.lower().endswith(".exe") and os.path.exists(consola) else exe
+
+
+GODOT = buscar_godot()
+# 22/12/2026: la prueba de humo abre los niveles con el .exe sin consola: el _console es un lanzador que arranca el otro, y al cerrarlo el juego podría
+# quedarse abierto. El registro sale igual (--log-file).
+GODOT_VENTANA = GODOT[:-12] + ".exe" if GODOT.lower().endswith("_console.exe") and os.path.exists(GODOT[:-12] + ".exe") else GODOT
 VERSION_GODOT = "4.7.2.stable"
 PRESET = "Windows (demo)"
 BUILDS = os.path.join(os.path.dirname(REPO), "magic-symbols-builds")
@@ -66,6 +87,11 @@ HUMO_SEGUNDOS = 40
 PATRONES_FALLO = ("SCRIPT ERROR", "ERROR:", "Failed loading resource", "Cannot open file", "Parse Error")
 # Estos no son un aviso: un script que no compila o que falta en el .pck rompe el juego (18/12: el menú no arrancaba y salía solo como aviso).
 PATRONES_SCRIPT_ROTO = ("Parse Error", "Compile Error", "Failed to load script")
+# 22/12/2026: la cueva (primer nivel) salía sin suelo ni piloto en la build y solo avisaba con push_warning: la prueba de humo no lo veía.
+# Estos avisos son FALLO y cada nivel de EXITOS_POR_NIVEL tiene que imprimir sus líneas (cueva_suelo_lab.gd, piloto_cueva_v1.gd, pasadizo_natural.gd).
+AVISOS_QUE_ROMPEN = ("SueloLab: faltan", "sin suelo del pack", "laboratorio de suelo no está listo", "el piloto no se monta", "no se pudo cargar la textura")
+EXITOS_POR_NIVEL = {"Cueva_Terrafina": ("mallas de suelo tapadas", "PilotoCuevaV1:", "TERRA ruta")}
+HUMO_SEGUNDOS_NIVEL = {"Cueva_Terrafina": 150}   # el piloto espera hasta 90 s antes de rendirse
 
 
 class Informe:
@@ -122,13 +148,25 @@ def niveles_de_la_ruta():
     return [(n, escenas.get(n, "")) for n in orden]
 
 
+def archivos_matdom():
+    """Rutas (relativas al repo) de archivos cuyo nombre empieza por PruebaMatDom o MatDom, fuera de las carpetas que el preset no exporta."""
+    hallados = []
+    for raiz, dirs, archivos in os.walk(REPO):
+        if raiz == REPO:
+            dirs[:] = [d for d in dirs if d not in CARPETAS_FUERA]
+        for a in archivos:
+            if a.startswith(("PruebaMatDom", "MatDom")):
+                hallados.append(os.path.relpath(os.path.join(raiz, a), REPO).replace("\\", "/"))
+    return sorted(hallados)
+
+
 def comprobar(inf):
     inf.nota("--- Comprobaciones previas (%s)" % datetime.datetime.now().strftime("%d/%m/%Y %H:%M"))
     # Godot y plantillas
-    if os.path.isfile(GODOT):
-        inf.ok("Godot del repo: " + GODOT)
+    if GODOT and os.path.isfile(GODOT):
+        inf.ok("Godot: " + GODOT)
     else:
-        inf.bloqueo("Falta " + GODOT)
+        inf.bloqueo("No encuentro Godot: pon su ruta en GODOT_EXE o en tools\\godot_local.txt (o el exe en tools\\)")
     plantilla = os.path.join(PLANTILLAS, "windows_release_x86_64.exe")
     if os.path.isfile(plantilla):
         inf.ok("Plantillas de exportación " + VERSION_GODOT)
@@ -167,6 +205,12 @@ def comprobar(inf):
                 inf.aviso("Licencia sin documentar (decide Pablo antes de repartir la build): " + p[:160])
     else:
         inf.bloqueo("Faltan los créditos (nucleo/datos/creditos.txt)")
+    # 22/12/2026: mapas y escenas temporales de la matriz de dominio (herramientas/matriz_dominio_puzles.gd): no son del juego y no se reparten.
+    matdom = archivos_matdom()
+    if matdom:
+        inf.bloqueo("Hay %d archivos PruebaMatDom*/MatDom* en la copia (no se exporta): %s" % (len(matdom), ", ".join(matdom[:5])))
+    else:
+        inf.ok("Sin archivos PruebaMatDom*/MatDom*")
     # Git
     commit = git("rev-parse", "--short", "HEAD") or "sincommit"
     cambios = [l for l in git("status", "--porcelain").splitlines() if l.strip()]
@@ -339,6 +383,11 @@ def humo(inf, exe, destino):
     inf.nota("--- Prueba de humo (%d s por escena; solo dice si carga sin errores, no si se juega bien)" % HUMO_SEGUNDOS)
     carpeta = os.path.join(destino, "humo")
     os.makedirs(carpeta, exist_ok=True)
+    # 22/12/2026: perfil aparte y vacío, como el de quien prueba: los niveles autoguardan y con el perfil de siempre pisarían las partidas de Pablo.
+    perfil = os.path.join(carpeta, "perfil")
+    shutil.rmtree(perfil, ignore_errors=True)
+    os.makedirs(perfil)
+    entorno = dict(os.environ, APPDATA=perfil)
     escenas = [("menu", "")] + [(n, e) for n, e in niveles_de_la_ruta() if e]
     pck = os.path.join(destino, "MagicSymbols.pck")
     for nombre, escena in escenas:
@@ -347,57 +396,118 @@ def humo(inf, exe, destino):
             # 18/12/2026: el .exe release NO deja abrir una escena por la línea de comandos («compiled without support for path overrides»). Los niveles se
             # abren con el Godot del repo cargando el MISMO .pck exportado (`--main-pack`); el menú, con el .exe de verdad. Desde la carpeta de la build, para
             # que no coja el project.godot del repo.
-            args = [GODOT, "--main-pack", pck, "--log-file", log, "--windowed", "--resolution", "1280x720", escena]
+            args = [GODOT_VENTANA, "--main-pack", pck, "--log-file", log, "--windowed", "--resolution", "1280x720", escena]
         else:
             args = [exe, "--log-file", log, "--windowed", "--resolution", "1280x720"]
-        p = subprocess.Popen(args, cwd=destino, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            p.wait(timeout=HUMO_SEGUNDOS)
-            cerrado_solo = True
-        except subprocess.TimeoutExpired:
+        if os.path.isfile(log):
+            os.remove(log)                       # el de una pasada anterior daría por buenas sus líneas
+        # 22/12/2026: un nivel con líneas de éxito exigidas se deja abierto hasta que salgan todas (o hasta su tope), y nunca menos que los demás.
+        exigidas = EXITOS_POR_NIVEL.get(nombre, ())
+        tope = HUMO_SEGUNDOS_NIVEL.get(nombre, HUMO_SEGUNDOS)
+        p = subprocess.Popen(args, cwd=destino, env=entorno, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cerrado_solo = False
+        t0 = time.time()
+        while True:
+            try:
+                p.wait(timeout=2)
+                cerrado_solo = True
+                break
+            except subprocess.TimeoutExpired:
+                pass
+            abierto = time.time() - t0
+            if abierto < HUMO_SEGUNDOS:
+                continue
+            vistas = leer_registro(log)
+            if abierto > tope or all(any(x in l for l in vistas) for x in exigidas):
+                break
+        if not cerrado_solo:
             p.kill()
             p.wait()
-            cerrado_solo = False
-        lineas = open(log, encoding="utf-8", errors="replace").read().splitlines() if os.path.isfile(log) else []
+        lineas = leer_registro(log)
         fallos = [l for l in lineas if any(x in l for x in PATRONES_FALLO)]
         de_script = [l for l in lineas if any(x in l for x in PATRONES_SCRIPT_ROTO)]
+        malos_nivel = [l for l in lineas if any(x in l for x in AVISOS_QUE_ROMPEN)]
+        faltan = [x for x in exigidas if not any(x in l for l in lineas)]
+        otros_avisos = [l for l in lineas if "WARNING" in l and l not in malos_nivel]
         if not lineas:
-            inf.aviso("%s: no dejó registro" % nombre)
+            (inf.bloqueo if exigidas else inf.aviso)("%s: no dejó registro" % nombre)
         elif cerrado_solo and p.returncode != 0:
             inf.bloqueo("%s: se cerró sola con código %s (humo/%s.log)" % (nombre, p.returncode, nombre))
         elif de_script:
             inf.bloqueo("%s: scripts que no compilan o no están en el .pck (%d líneas en humo/%s.log); la primera: %s"
                         % (nombre, len(de_script), nombre, de_script[0][:140]))
+        elif malos_nivel:
+            inf.bloqueo("%s: el nivel avisa de que no se monta (humo/%s.log): %s" % (nombre, nombre, malos_nivel[0][:160]))
+        elif faltan:
+            inf.bloqueo("%s: faltan en el registro las líneas de éxito %s tras %d s (humo/%s.log)" % (
+                nombre, ", ".join("«%s»" % x for x in faltan), tope, nombre))
         elif fallos:
             inf.aviso("%s: %d errores en humo/%s.log; el primero: %s" % (nombre, len(fallos), nombre, fallos[0][:140]))
         else:
-            inf.ok("%s: abre sin errores" % nombre)
+            inf.ok("%s: abre sin errores%s" % (nombre, (" y monta (%s)" % ", ".join(exigidas)) if exigidas else ""))
+        if otros_avisos:
+            inf.aviso("%s: %d líneas WARNING en humo/%s.log; la primera: %s" % (nombre, len(otros_avisos), nombre, otros_avisos[0].strip()[:140]))
 
 
-LEEME = """MAGIC SYMBOLS · DEMO ({fecha}, versión {commit})
+def leer_registro(ruta):
+    """Líneas del registro de Godot (puede estar abierto aún por el juego); [] si no existe o no se puede leer."""
+    try:
+        return open(ruta, encoding="utf-8", errors="replace").read().splitlines() if os.path.isfile(ruta) else []
+    except OSError:
+        return []
 
-Cómo jugar
-  Abre MagicSymbols.exe. No hace falta instalar nada. Teclado y ratón (sin mando todavía).
-  Los controles se pueden ver y cambiar en el menú de opciones.
 
-La ruta
-  {ruta}
+# 22/12/2026: el LEEME es para quien prueba, no para nosotros: sin nombres internos de niveles ni el recorrido (eso va en informe.txt).
+LEEME = """MAGIC SYMBOLS · DEMO (versión 0.1, {fecha}, {commit})
+
+Para abrirlo
+  1. Descomprime TODO el .zip en una carpeta (no lo abras desde dentro del zip).
+     MagicSymbols.exe y MagicSymbols.pck tienen que quedar juntos.
+  2. Abre MagicSymbols.exe. No hace falta instalar nada.
+  3. Windows puede avisar con «Windows protegió su PC», porque el programa no está firmado.
+     Pulsa «Más información» y luego «Ejecutar de todas formas».
+
+Controles (teclado y ratón; todavía sin mando)
+  Moverse: WASD o flechas · Correr: Mayús · Saltar: Espacio · Voltereta: Ctrl
+  Golpe: F · Guardia: C (mantener) o clic derecho · Interactuar: E
+  Hechizos: mantén 1, 2 o 3 (la página del libro), apunta con el ratón y suelta · Libro: T o H
+  Mochila: I · Equipo: B · Misiones: J · Mapa: M · Pausa y ajustes: Esc
+  La lista completa está en «Controles», en el menú de pausa (Esc). Ahí se pueden cambiar las teclas.
 
 Tus partidas nos ayudan
-  El juego guarda un registro de cada partida en:
-    %APPDATA%\\Godot\\app_userdata\\Magic_Symbols\\playtest_logs
-  (pégalo en la barra del Explorador de archivos). Al acabar, comprime esa carpeta y envíala
-  junto con tus notas. Si grabas la pantalla, mejor aún.
+  El juego guarda un registro de cada partida. Al acabar, devuelve las carpetas «playtest_logs» y
+  «logs» que están en:
+    %APPDATA%\\Godot\\app_userdata\\Magic_Symbols
+  Para abrirla, ejecuta abrir_registros.cmd (viene con el juego) o pega esa ruta en la barra del
+  Explorador de archivos. Comprímelas y envíalas junto con tus notas. Si grabas la pantalla, mejor aún.
+  La partida se guarda sola; para empezar de cero, elige «Nueva partida» en el menú.
+
+Marcar un momento
+  Si algo te falla, te confunde o te encanta, apunta la hora y qué ha pasado: con la hora encontramos
+  ese punto en el registro. Si puedes, pulsa también F12: sale un panel con datos de la partida que nos
+  ayuda si grabas la pantalla o haces una captura. Otra vez F12 lo cierra.
 
 Créditos y licencias: CREDITOS.txt
+"""
+
+ABRIR_REGISTROS_CMD = """@echo off
+rem Abre la carpeta donde el juego guarda sus registros y partidas.
+set "CARPETA=%APPDATA%\\Godot\\app_userdata\\Magic_Symbols"
+if not exist "%CARPETA%" (
+  echo Todavia no hay registros: juega primero una partida y vuelve a ejecutar esto.
+  pause
+  exit /b
+)
+explorer "%CARPETA%"
 """
 
 
 def empaquetar(inf, destino, commit, con_zip):
     fecha = datetime.date.today().strftime("%d/%m/%Y")
-    ruta = " → ".join(n for n, _ in niveles_de_la_ruta())
     with open(os.path.join(destino, "LEEME.txt"), "w", encoding="utf-8") as f:
-        f.write(LEEME.format(fecha=fecha, commit=commit, ruta=ruta))
+        f.write(LEEME.format(fecha=fecha, commit=commit))
+    with open(os.path.join(destino, "abrir_registros.cmd"), "w", encoding="ascii", newline="\r\n") as f:
+        f.write(ABRIR_REGISTROS_CMD)
     shutil.copyfile(CREDITOS, os.path.join(destino, "CREDITOS.txt"))
     if con_zip and inf.bloqueos:
         inf.nota("--- No se comprime: hay %d bloqueos (una build con bloqueos no se entrega)" % inf.bloqueos)
