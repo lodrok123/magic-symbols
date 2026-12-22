@@ -290,9 +290,12 @@ def main():
         sys.exit(1)
     base = m.group(1)
     previa = base
+    pendientes = set()  # abstractos heredados que aun no implementa ninguna capa de la cadena
     for ci, capa in enumerate(capas):
         out = []
-        if stubs[ci]:
+        pendientes |= set(stubs[ci])
+        pendientes -= {u.nombre for u in unidades if u.capa == ci and u.tipo == 'func'}
+        if stubs[ci] or pendientes:  # una capa que hereda un @abstract sin implementar tambien tiene que ser @abstract
             out.append('@abstract')
         cab = capa.get('cabecera', '')
         for l in cab.split('\n') if cab else []:
