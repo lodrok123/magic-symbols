@@ -198,6 +198,9 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 					_bucles[cuerpo.get_instance_id()] = p
 					if not cuerpo.tree_exiting.is_connected(_cortar_bucle.bind(cuerpo)):      # una vez por cuerpo: con una lambda se sumaba otra cada vez que volvía a arder
 						cuerpo.tree_exiting.connect(_cortar_bucle.bind(cuerpo))   # si el nodo se libera ardiendo, el crepitar se va con él
+		elif origen == padre:
+			# 22/12/2026: sin cuerpo (o con el cuerpo ya fuera del árbol) el origen es el padre, en 0,0,0: el sonido nacía a decenas de u. Suena en el punto de la reacción.
+			Sfx.play_en(origen, sfx, punto, float(fila.get("tono", 0.0)))
 		else:
 			Sfx.play(origen, sfx, float(fila.get("tono", 0.0)))
 	return fila

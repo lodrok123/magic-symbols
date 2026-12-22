@@ -26,6 +26,11 @@ var _puente_hecho: bool = false
 var avisos_permitidos: Array = []        ## trozos de aviso del generador que no cuentan como fallo (vacío en los niveles de bosque; los de revisión de assets admiten los de la cámara de salas)
 ## 20/12: con algo (el motivo), el .txt NO se compara con lo que regenera el generador: es un mapa retocado a mano que no se debe regenerar (prueba_cueva_terrafina).
 var mapa_a_mano: String = ""
+## 22/12/2026: casillas EXACTAS de suelo que tapa un decorado mayor que su casilla (su colisión sigue la forma del modelo): solo esas dejan de contar como «suelo sólido». Vacío = ninguna.
+var suelo_bajo_modelo: Array[Vector2i] = []
+## 22/12/2026: false = el suelo sólido por casillas solo se AVISA. En un nivel horneado `Terreno3D.bloqueada` cierra la casilla entera que roza un tronco (Bosque 01: 239) y no dice si se
+## pasa; quien lo ponga a false tiene que andar el nivel con las colisiones de verdad (`prueba_nivel_ruta._andar_fino`). Las paredes se exigen siempre.
+var suelo_por_casillas: bool = true
 
 
 func _escenario() -> void:
@@ -146,7 +151,9 @@ func _comprobar_estatico() -> void:
 		print("      1 %s: el .txt NO se compara con el generador (%s)" % [nombre, mapa_a_mano])
 	else:
 		_ok("1 %s: el .txt es exactamente lo que el generador saca de sus parámetros" % nombre, Exportador._sin_fecha(en_disco) == Exportador._sin_fecha(Exportador.texto_mapa(m)))
-	_ok("1 %s: el generador no da errores" % nombre, (m["errores"] as Array).is_empty(), str(m["errores"]))
+	var del_generador: bool = not bool(m.get("leido_del_txt", false))      # 22/12/2026: un plano leído del .txt no trae errores ni avisos del generador: no se da por bueno lo que no se ha mirado
+	if del_generador:
+		_ok("1 %s: el generador no da errores" % nombre, (m["errores"] as Array).is_empty(), str(m["errores"]))
 	var avisos: Array = []
 	for a in m["avisos"]:
 		var permitido: bool = String(a).begins_with("El cofre que ponías en") and String(a).contains("era el sitio válido más cercano")
@@ -154,7 +161,8 @@ func _comprobar_estatico() -> void:
 			permitido = permitido or String(a).contains(String(ok_a))
 		if not permitido:
 			avisos.append(a)
-	_ok("1 %s: sin avisos del generador (salvo el cofre que se corre una casilla de su activador)" % nombre, avisos.is_empty(), str(avisos))
+	if del_generador:
+		_ok("1 %s: sin avisos del generador (salvo el cofre que se corre una casilla de su activador)" % nombre, avisos.is_empty(), str(avisos))
 	# 2 · La escena.
 	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
 	var zonas: Node = maqueta.get_node_or_null("Zonas3D")
@@ -178,8 +186,8 @@ func _comprobar_estatico() -> void:
 	# 27/11: los enemigos que no van por letra (limo, gólem, chamán… en la cueva de los niveles de revisión de assets) se montan desde su `; pieza`: también cuentan (en los niveles de bosque no hay ninguno).
 	for linea_e in m["lineas"]:
 		var te: PackedStringArray = String(linea_e).substr(1).strip_edges().split(" ", false)
-		# 20/12: y el jefe Xigantón de Cueva_Terrafina (19/12), que va por `; pieza … elemental_jefe` y no por la letra G
-		if te.size() >= 5 and te[0] == "pieza" and ["limo", "golem", "chaman", "mouro", "gatopedro", "goblin_escudo", "elemental_jefe"].has(te[2]):
+		# 22/12/2026: y el asesino y el loberno añadidos a mano (el Bosque 01 lleva un asesino en `enemigo_m4`). 20/12: y el jefe Xigantón de Cueva_Terrafina (19/12), que va por `; pieza … elemental_jefe` y no por la letra G
+		if te.size() >= 5 and te[0] == "pieza" and ["limo", "golem", "chaman", "mouro", "gatopedro", "goblin_escudo", "elemental_jefe", "asesino", "loberno"].has(te[2]):
 			letras += 1
 	_ok("2 %s: un enemigo montado por cada W y A del plano (%d)" % [nombre, letras], montados == letras, "%d montados, %d letras, %d en stats" % [montados, letras, int(m["stats"]["enemigos"])])
 	if pz != null:
@@ -215,11 +223,15 @@ func _comprobar_estatico() -> void:
 			if bloqueo_objeto.has(c):
 				continue
 			var ch: String = filas[y][x]
-			if ".,gvR".contains(ch) and Terreno3D.celda_solida(c, 0):
+			if ".,gvR".contains(ch) and Terreno3D.celda_solida(c, 0) and not suelo_bajo_modelo.has(c):
 				mal_suelo += 1
 				cuales.append(c)
 			elif ch == "#" and not Terreno3D.celda_solida(c, 0):
 				mal_pared += 1
+	if not suelo_por_casillas and mal_suelo > 0:
+		_aviso("2 %s: %d casillas de suelo que la rejilla da por sólidas en el horneado (lo que se pisa lo dice el andar fino)" % [nombre, mal_suelo])
+		mal_suelo = 0
+		cuales.clear()
 	_ok("2 %s: el suelo del plano es suelo y las paredes bloquean en el juego" % nombre, mal_suelo == 0 and mal_pared == 0, "%d suelos sólidos %s, %d paredes que no bloquean" % [mal_suelo, str(cuales.slice(0, 6)), mal_pared])
 	var agua: int = 0
 	var agua_ok: int = 0

@@ -12,6 +12,14 @@ extends Node
 ## Se ven con una cámara propia que solo pinta la capa CAPA (las salas, la jugadora y las hojas); la cámara del juego no pinta esa capa,
 ## así que desde fuera las salas no existen. Mientras estás dentro se apagan los soles del exterior (sus sombras caerían en la sala).
 ## Para retocar: las listas SALAS y los muebles de `_montar_cabana` / `_montar_torre`. Las salas en el plano: herramientas/cabana_kit/mapa_cabana.py.
+##
+## 22/12/2026 · EL PUESTO DE LEONARDO (hilo de la demo, nivel `PuestoLeonardo`, mapa de 40 × 42). El mismo motor de salas sirve a las dos escenas, y lo que cambia lo decide `leonardo`
+## (el nivel de la maqueta es HiloDemo.N_PUESTO): tres salas en vez de dos (casa, PISO DE ARRIBA y vigía), de noche, sin trampilla ni alfombra, con un hogar que se abre más tarde
+## y una escalera al piso. La historia (hojas, vigas, flags) NO vive aquí: la lleva `puesto_leonardo.gd`, que habla con este nodo por sus variables (`ocupada`, `hogar_abierto`,
+## `camara_libre`) y sus señales (`entro`, `salio`). Con `leonardo` en false todo es como el 19/12 (CabanaGuardabosques y su prueba herramientas/cabana_kit/prueba_puesto.gd).
+
+signal entro(sala: String)                            ## la jugadora ya está dentro de esa sala (también al cambiar de sala y al cargar una partida dentro)
+signal salio(sala: String)                            ## ya no está en esa sala
 
 const CAPA: int = 20                                  ## capa de render de las salas (1..20)
 const KIT: String = "res://arte/cabana_guardabosques/godot/"
@@ -29,12 +37,31 @@ const SALAS: Dictionary = {
 		"pieza": "cab_torre", "puerta": Vector3(0.0, 0.0, 2.55), "entrar": "E · Subir a la vigía", "salir": "E · Bajar"},
 }
 const TRAMPILLA: Vector2i = Vector2i(5, 25)           ## casilla de la trampilla (la de la pieza cab_trampilla)
+## 22/12/2026 · Las salas del puesto de Leonardo (PuestoLeonardo.txt, filas 38-40 del mapa, rodeadas de masa). La casa lleva la puerta al oeste y la escalera al este; el piso se
+## alcanza SOLO por la escalera (`desde`: de dónde viene y por dónde se vuelve: `vuelve` es la casilla de la casa junto a la escalera, y mira hacia el oeste).
+const SALAS_LEONARDO: Dictionary = {
+	"cabana": {"rect": Rect2i(2, 38, 4, 3), "llega": Vector2i(2, 39), "mira": Vector3.RIGHT,
+		"pieza": "cab_casa", "puerta": Vector3(-2.3, 0.0, 2.55), "entrar": "E · Entrar en la casa", "salir": "E · Salir"},
+	"piso": {"rect": Rect2i(10, 38, 3, 3), "llega": Vector2i(10, 40), "mira": Vector3.FORWARD,
+		"desde": "cabana", "vuelve": Vector2i(4, 39), "mira_vuelta": Vector3.LEFT, "entrar": "E · Subir", "salir": "E · Bajar"},
+	"torre": {"rect": Rect2i(20, 38, 3, 3), "llega": Vector2i(21, 40), "mira": Vector3.FORWARD,
+		"pieza": "cab_torre", "puerta": Vector3(0.0, 0.0, 2.55), "entrar": "E · Subir a la vigía", "salir": "E · Bajar"},
+}
+const ESCALERA: Vector2i = Vector2i(5, 39)            ## casilla de la escalera de la casa al piso (Leonardo)
+const ALCANCE_ESCALERA: float = 1.4                   ## u: a cuánto de esa casilla vale E
+const HOGAR_E: Vector3 = Vector3(-1.7, 0.0, -1.5)     ## donde se pisa para bajar por el hogar, en local de la sala de la casa (delante del fuego)
+const ALCANCE_HOGAR: float = 1.7                      ## u: a cuánto de HOGAR_E vale E
 const CAM_ALTO: float = 7.4
 const CAM_ATRAS: float = 7.2
 const CAM_FOV: float = 42.0
 const BAJO_COPAS: float = 6.0                         ## u: cuánto por debajo del suelo de la vigía nacen los árboles que se ven abajo
 
 var m: Variant = null                                 ## la maqueta (PruebaTest2 y herederos)
+var leonardo: bool = false                            ## ¿es el puesto de Leonardo (nivel PuestoLeonardo)? Se decide al arrancar
+var salas_def: Dictionary = SALAS                     ## las salas de ESTE nivel (SALAS o SALAS_LEONARDO)
+var ocupada: bool = false                             ## una escena manda (las vigas): nada de E, y el reconcilio de salas calla
+var hogar_abierto: bool = false                       ## ¿se puede bajar por el hogar? (lo pone `puesto_leonardo.gd` con la flag de las vigas)
+var camara_libre: bool = false                        ## con true, `_process` no sigue a la jugadora: la cámara de la sala la lleva la escena
 var dentro: String = ""                               ## "" fuera; si no, la clave de SALAS
 var _salas: Dictionary = {}                           ## clave → Node3D de la sala
 var _camara: Camera3D = null
@@ -56,33 +83,50 @@ func _ready() -> void:
 
 func _arrancar() -> void:
 	m = get_parent()
+	leonardo = String((m as Object).get("nivel")) == HiloDemo.N_PUESTO
+	salas_def = SALAS_LEONARDO if leonardo else SALAS
 	_montar_hud()
 	# Las piezas del plano (casa, torre, hojas, trampilla) las monta el nodo Puzles después del _ready de la maqueta.
+	# En el puesto de Leonardo hace falta además la salida del hogar (`a_hogar`) para quitarle su E.
 	var espera: float = 0.0
-	while (m as Node).find_child("cab_casa", true, false) == null and espera < 15.0:
+	while espera < 15.0 and ((m as Node).find_child("cab_casa", true, false) == null or (leonardo and (m as Node).find_child(HiloDemo.SALIDA_HOGAR, true, false) == null)):
 		await get_tree().process_frame
 		espera += get_process_delta_time()
 	_salas["cabana"] = _montar_cabana()
+	if leonardo:
+		_salas["piso"] = _montar_piso()
 	_salas["torre"] = _montar_torre()
 	for k in _salas:
 		(m as Node).add_child(_salas[k])
 		_a_capa(_salas[k])
-	for id in ["cab_hoja_torre", "cab_hoja_final", "cab_trampilla"]:
-		var n: Node = (m as Node).find_child(id, true, false)
-		if n != null:
-			_a_capa(n)
-	var trampilla: Node = (m as Node).find_child("cab_trampilla", true, false)
-	if trampilla != null:
-		trampilla.set_process_unhandled_input(false)      # la E la decide este nodo (la tranca)
+	if leonardo:
+		# 22/12/2026: la salida del hogar la dispara este nodo (cuando las vigas ya han pasado), no su propia E: si no, se bajaría sin ver la escena de las vigas.
+		var hogar: Node = (m as Node).find_child(HiloDemo.SALIDA_HOGAR, true, false)
+		if hogar != null:
+			hogar.set_process_unhandled_input(false)
+	else:
+		for id in ["cab_hoja_torre", "cab_hoja_final", "cab_trampilla"]:
+			var n: Node = (m as Node).find_child(id, true, false)
+			if n != null:
+				_a_capa(n)
+		var trampilla: Node = (m as Node).find_child("cab_trampilla", true, false)
+		if trampilla != null:
+			trampilla.set_process_unhandled_input(false)      # la E la decide este nodo (la tranca)
 	_camara = Camera3D.new()
 	_camara.name = "CamaraSalas"
 	_camara.fov = CAM_FOV
 	_camara.cull_mask = 1 << (CAPA - 1)
 	add_child(_camara)
 	_entornos["cabana"] = _entorno(Color(0.035, 0.028, 0.022), Color(0.62, 0.48, 0.34), 0.55)
-	_entornos["torre"] = _entorno(Color(0.55, 0.66, 0.70), Color(0.50, 0.56, 0.62), 0.55)
+	if leonardo:
+		_entornos["piso"] = _entorno(Color(0.035, 0.028, 0.022), Color(0.62, 0.48, 0.34), 0.40)
+		# 22/12/2026: la vigía de NOCHE (el puesto de Leonardo no tiene día hasta vencer al Canouro): fondo y bruma azul oscuros.
+		_entornos["torre"] = _entorno(Color(0.05, 0.07, 0.11), Color(0.35, 0.45, 0.62), 0.45)
+		(_entornos["torre"] as Environment).fog_light_color = Color(0.05, 0.07, 0.11)
+	else:
+		_entornos["torre"] = _entorno(Color(0.55, 0.66, 0.70), Color(0.50, 0.56, 0.62), 0.55)
+		(_entornos["torre"] as Environment).fog_light_color = Color(0.55, 0.66, 0.70)
 	(_entornos["torre"] as Environment).fog_enabled = true          # las copas de abajo se pierden en la bruma
-	(_entornos["torre"] as Environment).fog_light_color = Color(0.55, 0.66, 0.70)
 	(_entornos["torre"] as Environment).fog_mode = Environment.FOG_MODE_DEPTH
 	(_entornos["torre"] as Environment).fog_depth_begin = 13.0
 	(_entornos["torre"] as Environment).fog_depth_end = 32.0
@@ -90,6 +134,36 @@ func _arrancar() -> void:
 	if cam_juego != null:
 		cam_juego.set_cull_mask_value(CAPA, false)
 	_listo = true
+
+
+## Pasa a la capa de las salas lo que se cuelga de ellas desde fuera (las hojas de `puesto_leonardo.gd`): solo se ve con la cámara de la sala.
+func poner_en_capa(n: Node) -> void:
+	_a_capa(n)
+
+
+## ¿Ya están montadas las salas? (`puesto_leonardo.gd` y las pruebas esperan a esto.)
+func listo() -> bool:
+	return _listo
+
+
+## Un aviso en la franja del puesto (`seg` segundos).
+func decir(texto: String, seg: float) -> void:
+	_decir(texto, seg)
+
+
+## La cámara de las salas (para que una escena la lleve con `camara_libre`).
+func camara_salas() -> Camera3D:
+	return _camara
+
+
+## El nodo de una sala (null si no existe).
+func nodo_sala(k: String) -> Node3D:
+	return _salas.get(k) as Node3D
+
+
+## El Environment de la cámara de una sala (para cambiar su luz: el día tras vencer al Canouro).
+func entorno_de(k: String) -> Environment:
+	return _entornos.get(k) as Environment
 
 
 # ---------------------------------------------------------------------------------------------------------------------- las salas
@@ -153,9 +227,9 @@ func _muros(sala: Node3D, r: Rect2i, puerta_oeste: int = -1, ventanas: bool = fa
 
 
 func _montar_cabana() -> Node3D:
-	var r: Rect2i = SALAS["cabana"]["rect"]
+	var r: Rect2i = salas_def["cabana"]["rect"]
 	var sala := _sala_base("SalaCabana", r, "res://arte/suelo_meshy/madera_torre_sumicio.tres")
-	_muros(sala, r, SALAS["cabana"]["llega"].y - r.position.y, true)
+	_muros(sala, r, salas_def["cabana"]["llega"].y - r.position.y, true)
 	var c: float = Terreno3D.casilla
 	var ax: float = r.size.x * c * 0.5
 	var az: float = r.size.y * c * 0.5
@@ -180,23 +254,40 @@ func _montar_cabana() -> Node3D:
 		[PIEZAS + "barril.tscn", -4.0, 2.75, 0.0, 0.0, true],
 		[PIEZAS + "tinaja_barro.tscn", -4.05, -2.8, 0.0, 0.0, true],
 	]
+	if leonardo:
+		# 22/12/2026: la cama sube al piso y la estantería deja el muro del este a la escalera que sube a él (lado largo 1,6 u; su casilla, ESCALERA, queda libre).
+		muebles = muebles.filter(func(mu: Array) -> bool: return not String(mu[0]).ends_with("torre_cama.res") and not String(mu[0]).ends_with("sumicio_estanteria_despacho.res"))
+		muebles.append([MALLAS + "torre_escalera.res", 3.75, -0.2, 90.0, 1.6, true])
 	for mu in muebles:
 		var n: Node3D = _mueble(sala, String(mu[0]), Vector3(float(mu[1]), 0.0, float(mu[2])), float(mu[3]), float(mu[4]))
 		if n != null and bool(mu[5]):
 			_solido(sala, n)
-	# la trampilla, escondida bajo la alfombra hasta que se lee la última hoja
-	var tr: Vector3 = Terreno3D.centro_de(TRAMPILLA, 0.0) - sala.position
-	tr.y = 0.0
-	_trampilla(sala, tr)
-	var alfombra := MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = Vector2(2.0, 1.6)
-	alfombra.mesh = q
-	alfombra.material_override = load("res://arte/suelo_meshy/alfombra_torre_despacho.tres")
-	alfombra.position = tr + Vector3(0.0, 0.1, 0.0)
-	alfombra.name = "Alfombra"
-	sala.add_child(alfombra)
+	if not leonardo:
+		# la trampilla, escondida bajo la alfombra hasta que se lee la última hoja
+		var tr: Vector3 = Terreno3D.centro_de(TRAMPILLA, 0.0) - sala.position
+		tr.y = 0.0
+		_trampilla(sala, tr)
+		var alfombra := MeshInstance3D.new()
+		var q := PlaneMesh.new()
+		q.size = Vector2(2.0, 1.6)
+		alfombra.mesh = q
+		alfombra.material_override = load("res://arte/suelo_meshy/alfombra_torre_despacho.tres")
+		alfombra.position = tr + Vector3(0.0, 0.1, 0.0)
+		alfombra.name = "Alfombra"
+		sala.add_child(alfombra)
+	else:
+		_hogar_negro(sala)
+		# La vela del escritorio alumbra de verdad (el modelo es solo la vela): se apaga con el Farol cuando aparece el Canouro.
+		var vela := OmniLight3D.new()
+		vela.name = "LuzVela"
+		vela.light_color = Color(1.0, 0.72, 0.38)
+		vela.light_energy = 0.9
+		vela.omni_range = 3.2
+		vela.position = Vector3(1.55, 0.55, -2.8)
+		vela.light_cull_mask = 1 << (CAPA - 1)
+		sala.add_child(vela)
 	var farol := OmniLight3D.new()
+	farol.name = "Farol"
 	farol.light_color = Color(1.0, 0.68, 0.36)
 	farol.light_energy = 1.6
 	farol.omni_range = 8.0
@@ -211,6 +302,62 @@ func _montar_cabana() -> Node3D:
 	fuego.light_cull_mask = 1 << (CAPA - 1)
 	fuego.name = "LuzHogar"
 	sala.add_child(fuego)
+	return sala
+
+
+## 22/12/2026: el hueco negro que queda en el hogar cuando el fuego muere y se puede bajar («detrás de la ceniza, el hogar sigue hacia abajo»). Oculto hasta `hogar_abierto`.
+## Un plano horizontal sobre la fogata, como el hueco de la trampilla de antes.
+func _hogar_negro(sala: Node3D) -> void:
+	var negro := MeshInstance3D.new()
+	negro.name = "HogarNegro"
+	var plano := PlaneMesh.new()
+	plano.size = Vector2(1.1, 0.9)
+	negro.mesh = plano
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.01, 0.008, 0.006)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	negro.material_override = mat
+	negro.position = Vector3(-1.7, 0.3, -2.75)
+	negro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	negro.visible = false
+	sala.add_child(negro)
+
+
+## 22/12/2026 · EL PISO DE ARRIBA (puesto de Leonardo): una habitación pequeña con la cama, un arcón y una vela. Se sube por la escalera de la casa y se baja por la boca de la escalera,
+## como la vigía. La última hoja sale de su cama (hoja V).
+func _montar_piso() -> Node3D:
+	var r: Rect2i = salas_def["piso"]["rect"]
+	var sala := _sala_base("SalaPiso", r, "res://arte/suelo_meshy/madera_torre_sumicio.tres")
+	_muros(sala, r, -1, true)
+	var muebles: Array = [
+		[MALLAS + "torre_cama.res", 2.2, -2.3, 90.0, 2.2, true],
+		[MALLAS + "sumicio_arcon_aprendiz.res", -2.6, -2.8, 0.0, 1.0, true],
+		[MALLAS + "torre_vela.res", 1.0, -2.9, 0.0, 0.3, false],
+	]
+	for mu in muebles:
+		var n: Node3D = _mueble(sala, String(mu[0]), Vector3(float(mu[1]), 0.0, float(mu[2])), float(mu[3]), float(mu[4]))
+		if n != null and bool(mu[5]):
+			_solido(sala, n)
+	var luz := OmniLight3D.new()
+	luz.name = "LuzPiso"
+	luz.light_color = Color(1.0, 0.72, 0.4)
+	luz.light_energy = 0.9
+	luz.omni_range = 6.0
+	luz.position = Vector3(0.6, 1.8, -1.0)
+	luz.light_cull_mask = 1 << (CAPA - 1)
+	sala.add_child(luz)
+	# la boca de la escalera, bajo la casilla de llegada (como en la vigía)
+	var boca := MeshInstance3D.new()
+	boca.name = "BocaEscalera"
+	var negro := StandardMaterial3D.new()
+	negro.albedo_color = Color(0.03, 0.02, 0.015)
+	var qb := PlaneMesh.new()
+	qb.size = Vector2(1.3, 1.0)
+	boca.mesh = qb
+	boca.material_override = negro
+	var llega: Vector3 = Terreno3D.centro_de(salas_def["piso"]["llega"], 0.0) - sala.position
+	boca.position = Vector3(llega.x, 0.02, llega.z + 0.55)
+	sala.add_child(boca)
 	return sala
 
 
@@ -312,7 +459,7 @@ func _trampilla(sala: Node3D, pos: Vector3) -> void:
 
 
 func _montar_torre() -> Node3D:
-	var r: Rect2i = SALAS["torre"]["rect"]
+	var r: Rect2i = salas_def["torre"]["rect"]
 	var sala := _sala_base("SalaTorre", r, "res://arte/suelo_meshy/madera_torre_sumicio.tres")
 	var c: float = Terreno3D.casilla
 	var ax: float = r.size.x * c * 0.5
@@ -336,7 +483,7 @@ func _montar_torre() -> Node3D:
 	qb.size = Vector2(1.3, 1.0)
 	boca.mesh = qb
 	boca.material_override = negro
-	var llega: Vector3 = Terreno3D.centro_de(SALAS["torre"]["llega"], 0.0) - sala.position
+	var llega: Vector3 = Terreno3D.centro_de(salas_def["torre"]["llega"], 0.0) - sala.position
 	boca.position = Vector3(llega.x, 0.02, llega.z + 0.55)
 	sala.add_child(boca)
 	_pon(sala, PIEZAS + "tinaja_barro.tscn", Vector3(ax - 0.5, 0.0, -az + 0.5), 0.0, 0.8)
@@ -346,8 +493,8 @@ func _montar_torre() -> Node3D:
 	for a in copas:
 		_pon(sala, PIEZAS + String(a[0]) + ".tscn", Vector3(float(a[1]), -BAJO_COPAS, float(a[2])), randf() * 360.0, float(a[3]))
 	var sol := DirectionalLight3D.new()
-	sol.light_color = Color(1.0, 0.8, 0.6)
-	sol.light_energy = 1.3
+	sol.light_color = Color(1.0, 0.8, 0.6) if not leonardo else Color(0.62, 0.72, 1.0)       # 22/12/2026: en el puesto de Leonardo la vigía es de noche (la luna)
+	sol.light_energy = 1.3 if not leonardo else 0.5
 	sol.rotation_degrees = Vector3(-38.0, -35.0, 0.0)
 	sol.light_cull_mask = 1 << (CAPA - 1)
 	sol.shadow_enabled = true
@@ -401,24 +548,38 @@ static func _dist(a: Vector3, b: Vector3) -> float:
 
 ## La puerta de fuera de una sala, en el mundo (null si su pieza no está).
 func _puerta(k: String) -> Variant:
-	var pieza: Node3D = (m as Node).find_child(SALAS[k]["pieza"], true, false) as Node3D
-	return pieza.to_global(SALAS[k]["puerta"]) if pieza != null else null
+	var pieza: Node3D = (m as Node).find_child(salas_def[k]["pieza"], true, false) as Node3D
+	return pieza.to_global(salas_def[k]["puerta"]) if pieza != null else null
 
 
-## Lo que hay a tiro de E: ["entrar", sala] | ["salir", sala] | ["trampilla", ""] | [].
+## El punto del mundo donde se pisa para bajar por el hogar (delante del fuego).
+func punto_hogar() -> Vector3:
+	var sala_casa: Node3D = _salas.get("cabana") as Node3D
+	return sala_casa.to_global(HOGAR_E) if sala_casa != null else Vector3.INF
+
+
+## Lo que hay a tiro de E: ["entrar", sala] | ["salir", sala] | ["trampilla", ""] | ["hogar", ""] | [].
+## En el puesto de Leonardo: fuera, solo las salas con pieza (la casa y la vigía; el piso se sube por la escalera); en la casa, el hogar (si `hogar_abierto`) y la escalera; con `ocupada`, nada.
 func a_tiro() -> Array:
 	var j: Node3D = _jugadora()
-	if j == null or not _listo:
+	if j == null or not _listo or ocupada:
 		return []
 	if dentro == "":
-		for k in SALAS:
+		for k in salas_def:
+			if not (salas_def[k] as Dictionary).has("pieza"):
+				continue
 			var p: Variant = _puerta(k)
 			if p != null and _dist(j.global_position, p) <= ALCANCE:
 				return ["entrar", k]
 		return []
+	if leonardo and dentro == "cabana":
+		if hogar_abierto and _dist(j.global_position, punto_hogar()) <= ALCANCE_HOGAR:
+			return ["hogar", ""]
+		if _dist(j.global_position, Terreno3D.centro_de(ESCALERA, 0.0)) <= ALCANCE_ESCALERA:
+			return ["entrar", "piso"]
 	if dentro == "cabana" and _descubierta and _dist(j.global_position, Terreno3D.centro_de(TRAMPILLA)) <= ALCANCE + 0.4:
 		return ["trampilla", ""]
-	if _dist(j.global_position, Terreno3D.centro_de(SALAS[dentro]["llega"])) <= ALCANCE:
+	if _dist(j.global_position, Terreno3D.centro_de(salas_def[dentro]["llega"])) <= ALCANCE:
 		return ["salir", dentro]
 	return []
 
@@ -441,21 +602,50 @@ func _process(delta: float) -> void:
 		var texto: String = ""
 		if not t.is_empty() and not _en_transicion:
 			match String(t[0]):
-				"entrar": texto = SALAS[t[1]]["entrar"]
-				"salir": texto = SALAS[t[1]]["salir"]
+				"entrar": texto = salas_def[t[1]]["entrar"]
+				"salir": texto = salas_def[t[1]]["salir"]
 				"trampilla": texto = "E · Bajar por la trampilla"
+				"hogar": texto = "E · Bajar por el hogar"
 		_aviso.text = texto
+	_reconciliar()
 	if dentro != "":
-		_seguir(delta)
-		if dentro == "cabana" and not _descubierta and Flags.i().tiene(F_HOJA_FINAL):
+		if not camara_libre:
+			_seguir(delta)
+		if not leonardo and dentro == "cabana" and not _descubierta and Flags.i().tiene(F_HOJA_FINAL):
 			descubrir()
+		if leonardo:
+			var negro: Node = (_salas["cabana"] as Node).get_node_or_null("HogarNegro")
+			if negro != null:
+				(negro as Node3D).visible = hogar_abierto
+
+
+## 22/12/2026 · RECONCILIAR LA SALA CON DÓNDE ESTÁ LA JUGADORA. `dentro` solo cambiaba al entrar por la puerta, así que al CARGAR una partida guardada dentro de una sala, o al aparecer
+## en una entrada que cae dentro (la vuelta de la cueva: `desde_cueva`), la jugadora estaba entre las paredes con la cámara del juego (que no pinta las salas) y se veía el bosque.
+## Ahora: si su casilla está en el rectángulo de una sala distinta de `dentro`, se activa esa; si hay una activa y ya no está en ninguna, se desactiva. Calla durante un fundido y
+## durante una escena (`ocupada`).
+func _reconciliar() -> void:
+	if _en_transicion or ocupada:
+		return
+	var j: Node3D = _jugadora()
+	if j == null:
+		return
+	var c: Vector2i = Terreno3D.celda_de(j.global_position)
+	var en: String = ""
+	for k in salas_def:
+		if (salas_def[k]["rect"] as Rect2i).has_point(c):
+			en = k
+			break
+	if en != "" and en != dentro:
+		_activar(en)
+	elif en == "" and dentro != "":
+		_desactivar()
 
 
 func _seguir(delta: float) -> void:
 	var j: Node3D = _jugadora()
 	if j == null:
 		return
-	var r: Rect2i = SALAS[dentro]["rect"]
+	var r: Rect2i = salas_def[dentro]["rect"]
 	var centro: Vector3 = _centro_sala(r)
 	var foco: Vector3 = j.global_position + Vector3.UP * 0.8
 	# en salas pequeñas la cámara apenas se mueve: se queda a medio camino entre la jugadora y el centro
@@ -487,6 +677,7 @@ func usar(t: Array) -> String:
 		"entrar": entrar(String(t[1]))
 		"salir": salir()
 		"trampilla": bajar_trampilla()
+		"hogar": bajar_hogar()
 	return String(t[0])
 
 
@@ -514,48 +705,110 @@ func entrar(k: String) -> void:
 		push_warning("Puesto: no se puede entrar en %s" % k)
 		await _fundir(false)
 		return
-	dentro = k
-	_jugadora_en_capa(true)
-	_soles.clear()
-	for s in (m as Node).find_children("*", "DirectionalLight3D", true, false):
-		if s.visible and not (_salas[k] as Node).is_ancestor_of(s):
-			_soles.append(s)
-			s.visible = false
-	var sol: Node = (_salas[k] as Node).get_node_or_null("SolVigia")
-	if sol != null:
-		sol.visible = true
-	if k == "cabana" and not _descubierta and Flags.i().tiene(F_HOJA_FINAL):
-		descubrir(true)
-	_colocar(SALAS[k]["llega"], SALAS[k]["mira"])
-	_camara.environment = _entornos[k]
-	_camara.global_position = _jugadora().global_position + Vector3(0.0, CAM_ALTO, CAM_ATRAS)
+	_activar(k)
+	_colocar(salas_def[k]["llega"], salas_def[k]["mira"])
 	_seguir(0.0)
-	_camara.make_current()
 	print("PUESTO: dentro de %s · cámara %s en %s · jugadora %s" % [k, get_viewport().get_camera_3d().name, _camara.global_position, _jugadora().global_position])
 	await _fundir(false)
 
 
-func salir() -> void:
+## 22/12/2026: la mitad de `entrar` que no mueve a la jugadora (la usa también `_reconciliar`): marca la sala, enciende lo suyo (capa, luz, cámara y entorno) y apaga el sol de fuera
+## y el ciclo del día, que si no volvía a encender la luna dentro de la casa en cada fotograma.
+func _activar(k: String) -> void:
+	var antes: String = dentro
+	dentro = k
+	_jugadora_en_capa(true)
+	if antes == "":
+		_soles.clear()
+		for s in (m as Node).find_children("*", "DirectionalLight3D", true, false):
+			if s.visible and not _es_de_una_sala(s):
+				_soles.append(s)
+				s.visible = false
+		_ciclo_en_marcha(false)
+	for otra in _salas:
+		var sol_otra: Node = (_salas[otra] as Node).get_node_or_null("SolVigia")
+		if sol_otra != null:
+			sol_otra.visible = otra == k
+	if k == "cabana" and not leonardo and not _descubierta and Flags.i().tiene(F_HOJA_FINAL):
+		descubrir(true)
+	_camara.environment = _entornos[k]
+	_camara.global_position = _jugadora().global_position + Vector3(0.0, CAM_ALTO, CAM_ATRAS)
+	_seguir(0.0)
+	_camara.make_current()
+	if antes != "" and antes != k:
+		salio.emit(antes)
+	entro.emit(k)
+
+
+## ¿Es una luz de una de las salas (el sol de la vigía)? Esas no se apagan al entrar.
+func _es_de_una_sala(luz: Node) -> bool:
+	for k in _salas:
+		if (_salas[k] as Node).is_ancestor_of(luz):
+			return true
+	return false
+
+
+## Lo contrario de `_activar`: vuelve el sol de fuera, el ciclo del día y la cámara del juego. No coloca a la jugadora.
+func _desactivar() -> void:
 	var k: String = dentro
-	await _fundir(true)
 	dentro = ""
 	for s in _soles:
 		if is_instance_valid(s):
 			s.visible = true
 	_soles.clear()
-	var sol: Node = (_salas[k] as Node).get_node_or_null("SolVigia")
-	if sol != null:
-		sol.visible = false
-	var p: Variant = _puerta(k)
-	var pieza: Node3D = (m as Node).find_child(SALAS[k]["pieza"], true, false) as Node3D
-	if p != null:
-		var fuera: Vector3 = (p as Vector3) + pieza.global_basis.z.normalized() * 1.1
-		_colocar(Terreno3D.celda_de(fuera), pieza.global_basis.z.normalized(), fuera)
+	for otra in _salas:
+		var sol_otra: Node = (_salas[otra] as Node).get_node_or_null("SolVigia")
+		if sol_otra != null:
+			sol_otra.visible = false
+	_ciclo_en_marcha(true)
 	_jugadora_en_capa(false)
 	var cam_juego: Camera3D = m.get("_camara") as Camera3D
 	if cam_juego != null:
 		cam_juego.make_current()
+	if k != "":
+		salio.emit(k)
+
+
+## El nodo del ciclo del día (si el nivel lo lleva) deja de actuar mientras se está dentro: sin esto, `aplicar` vuelve a encender la Luna (visible) cada fotograma.
+func _ciclo_en_marcha(si: bool) -> void:
+	var ciclo: Node = (m as Node).get_node_or_null("CicloDia3D")
+	if ciclo != null:
+		ciclo.set_process(si)
+
+
+func salir() -> void:
+	var k: String = dentro
+	await _fundir(true)
+	if (salas_def[k] as Dictionary).has("desde"):
+		# el piso: se baja a la casa, junto a la escalera, sin salir al patio
+		_activar(String(salas_def[k]["desde"]))
+		_colocar(salas_def[k]["vuelve"], salas_def[k]["mira_vuelta"])
+		_seguir(0.0)
+		await _fundir(false)
+		return
+	_desactivar()
+	var p: Variant = _puerta(k)
+	var pieza: Node3D = (m as Node).find_child(salas_def[k]["pieza"], true, false) as Node3D
+	if p != null:
+		var fuera: Vector3 = (p as Vector3) + pieza.global_basis.z.normalized() * 1.1
+		_colocar(Terreno3D.celda_de(fuera), pieza.global_basis.z.normalized(), fuera)
 	await _fundir(false)
+
+
+## 22/12/2026: bajar por el hogar a la guarida del Canouro (la salida `a_hogar` del mapa). Solo con el hogar abierto: si no, no pasa nada (la comprobación va aquí y no solo en
+## `a_tiro`, porque `usar` también lo llaman las pruebas y otros nodos).
+func bajar_hogar() -> void:
+	if not hogar_abierto:
+		return
+	var s: Node = (m as Node).find_child(HiloDemo.SALIDA_HOGAR, true, false)
+	if s == null or not s.has_method("usar"):
+		_decir("El hogar no lleva a ninguna parte (falta la salida %s)." % HiloDemo.SALIDA_HOGAR, 4.0)
+		return
+	await _fundir(true)
+	_t_negro = -30.0                                   # cargando la cueva: el seguro del fundido no debe levantar el negro
+	if not s.call("usar"):
+		_t_negro = 0.0
+		await _fundir(false)
 
 
 func bajar_trampilla() -> void:

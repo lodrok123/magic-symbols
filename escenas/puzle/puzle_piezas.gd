@@ -289,6 +289,10 @@ func _crear_barril(pz: Pieza, cont: Node) -> void:
 	ba.name = pz.id
 	ba.preparar(pz.celda, String(pz.p.get("tam", "normal")) == "pequeno")
 	ba.vuelve = ba.pequeno      # 22/12: si explota donde no debía, reaparece en su casilla
+	# 22/12: el grande de un puzle también vuelve (12 s) aunque no se haya movido; no el de los combates (`fis_barril_*`: «no abren nada»).
+	ba.id_pieza = pz.id
+	ba.puzle = self
+	ba.repone = not ba.pequeno and not pz.id.begins_with("fis_")
 	cont.add_child(ba)
 	pz.nodo = ba
 

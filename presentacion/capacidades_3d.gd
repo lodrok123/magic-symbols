@@ -154,7 +154,8 @@ func poner(si: bool) -> void:
 
 func _input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k != null and k.pressed and not k.echo and k.keycode == KEY_F6 and k.ctrl_pressed:
+	# 22/12/2026: Ctrl+F6 compara con y sin el plan de capacidades; es de laboratorio y en la build no debe responder (como el resto de teclas de prueba).
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F6 and k.ctrl_pressed and Repertoire.teclas_de_prueba():
 		poner(not _encendido)
 		print("Capacidades (plan F0-F6): ", "ENCENDIDAS" if _encendido else "APAGADAS")
 		get_viewport().set_input_as_handled()

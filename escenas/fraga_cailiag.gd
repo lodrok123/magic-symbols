@@ -205,9 +205,12 @@ func _cargar(id: String) -> void:
 		_decir("No se encontró el guardado.")
 		return
 	_cerrar()
+	if Niveles.en_curso or Niveles.entrando:
+		return
 	Partida.nueva()
 	Partida.preparar_carga(slot)
-	get_tree().change_scene_to_file(Niveles.escena_de(RAPS[id][0]))
+	# 22/12/2026: con el fundido y el cartel «Cargando…». `congelar` para este nivel y a la jugadora en el acto: con la partida ya a cero, unas décimas más vivo volvía a rezar y a escribir flags.
+	Niveles.entrar(get_tree(),Niveles.escena_de(RAPS[id][0]),true)
 
 func _ofrecer_pan() -> bool:
 	if decision:

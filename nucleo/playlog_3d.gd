@@ -171,19 +171,34 @@ func _exit_tree() -> void:
 		_captura = null
 	if instancia == self:
 		instancia = null
+		# 22/12/2026: `_ready` apaga el cierre automático para guardar antes de salir. Fuera de un nivel (el menú principal) nadie atiende la X de
+		# la ventana, así que se devuelve a su valor de siempre; si entra un nivel nuevo, su propio `_ready` vuelve a apagarlo.
+		if is_inside_tree():
+			get_tree().set_auto_accept_quit(true)
 
 
 func _notification(que: int) -> void:
 	if que == NOTIFICATION_WM_CLOSE_REQUEST:
-		escribir_resumen()
-		get_tree().quit()
+		cerrar_juego(get_tree())
+
+
+## 22/12/2026: UNA sola salida para «Salir» de la pausa y la X de la ventana. Guarda en la ranura «auto» (`Partida.guardar_al_cerrar`: no durante un viaje ni con
+## la jugadora en el aire, nadando o en pleno combate de jefe), escribe el resumen de métricas y cierra. Antes ninguna de las dos guardaba y un cuelgue o un cierre
+## en la cueva (donde aún no hay ranura) lo perdía todo.
+static func cerrar_juego(arbol: SceneTree) -> void:
+	if arbol == null:
+		return
+	Partida.guardar_al_cerrar(arbol)
+	if instancia != null and is_instance_valid(instancia):
+		instancia.escribir_resumen()
+	arbol.quit()
 
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F12:
 		_panel.visible = not _panel.visible
 		get_viewport().set_input_as_handled()
-	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F10:
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F10 and Repertoire.teclas_de_prueba():      # 22/12/2026: ver colisiones es de laboratorio; F12 se queda
 		_colisiones_visibles = not _colisiones_visibles
 		if _colisiones_visibles:
 			_t_colisiones = 99.0       # redibuja ya

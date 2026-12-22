@@ -129,6 +129,28 @@ const LARGO_MAX_MIRADA: int = 12            ## casillas que se miran en cada dir
 const SEPARADOR: String = ":"
 const TXT_SIN_NIVEL: String = "Este camino todavía no lleva a ningún sitio"
 
+## 22/12/2026: LOS NOMBRES QUE VE QUIEN JUEGA. El identificador del nivel («Bosque01Prototipo01», «PtCanouroJefe») es la clave del guardado y de las escenas y no se toca; esta tabla es solo
+## el texto de «Cargar» en el menú principal y de la tarjeta «Nivel dejado atrás». Uno por cada nivel de `RUTA_DEMO`; el resto cae en su identificador con los «_» cambiados por espacios.
+## Los nombres siguen docs/RUTA_DEMO.md; Pablo los puede cambiar aquí sin tocar nada más.
+const NOMBRES_VISIBLES: Dictionary = {
+	"Cueva_Terrafina": "Cueva de Terra Fina",
+	"Bosque01Prototipo01": "Bosque 01",
+	"BosqueProto02": "Bosque 02",
+	"MonteSumicio": "Monte Sumicio",
+	"BosqueCabana": "Bosque 03",
+	"PtCanouroJefe": "Cueva del Canouro",
+	"PuestoLeonardo": "Puesto del guardabosques",      # los dos del hilo nuevo (`HiloDemo`): aún no están en la ruta
+	"CuevaCanouro": "Cueva del Canouro",
+	"Ruinas_01": "Ruinas de Gondemunde",
+	"TransitoPantano": "Camino al pantano",
+}
+
+
+## El nombre de `nivel` para el jugador (tabla de arriba; si no está, el identificador con espacios). "" si no hay nivel.
+static func nombre_visible(nivel: String) -> String:
+	return String(NOMBRES_VISIBLES.get(nivel, nivel.replace("_", " ")))
+
+
 ## Niveles dados de alta en tiempo de ejecución (`registrar`): para las pruebas y las capturas, que enseñan el viaje con una escena que hace de otra.
 static var registro_extra: Dictionary = {}
 
@@ -204,6 +226,8 @@ static func ir_a(mundo: Node, destino: String) -> bool:
 	if not existe(p[0]):
 		_avisar("el nivel «%s» todavía no existe (hay: %s; escena %s)" % [p[0], ", ".join(ESCENAS.keys()), escena_de(p[0]) if escena_de(p[0]) != "" else "sin fila en Niveles.ESCENAS"])
 		return false
+	if not _escena_leible(p[0]):
+		return false
 	# Antes del autoguardado del viaje: una partida cargada dentro conserva la boca de origen.
 	if p[0] == "Cueva":
 		estado.bosque_retorno_cueva = origen if p[1] == "desde_bosque" and origen in ["Bosque_01_v01", "Bosque_02"] else ""
@@ -246,7 +270,18 @@ static func _viaje(mundo: Node, nivel: String, entrada: String) -> void:
 	await arbol.process_frame
 	await arbol.process_frame
 	_marca_viaje("quitar el nivel viejo")
-	var nueva: Node = (await _escena_cargada(arbol, escena_de(nivel))).instantiate()
+	var leida: PackedScene = await _escena_cargada(arbol, escena_de(nivel))
+	if leida == null:
+		# 22/12/2026: `ir_a` ya comprobó que se podía leer, así que esto es raro (el archivo cambió a mitad del viaje). El nivel viejo ya no está: al menú, con aviso, en vez de un negro sin fin.
+		_avisar("no se pudo leer la escena de «%s»: se vuelve al menú principal" % nivel)
+		en_curso = false
+		PlayLog.viaje_en_curso = false
+		entrada_pendiente = ""
+		vida_pendiente = -1.0
+		negro.get_parent().queue_free()
+		arbol.change_scene_to_file(MenuPausa.RUTA_MENU_PRINCIPAL)
+		return
+	var nueva: Node = leida.instantiate()
 	_marca_viaje("leer e instanciar")
 	padre.add_child(nueva)
 	_marca_viaje("add_child (_ready)")
@@ -328,10 +363,15 @@ static func _precarga_diferida() -> void:
 		ResourceLoader.load_threaded_request(ruta, "PackedScene", false)
 		while ResourceLoader.load_threaded_get_status(ruta) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			await arbol.process_frame
-		if ResourceLoader.load_threaded_get_status(ruta) == ResourceLoader.THREAD_LOAD_LOADED:      # se recoge siempre: lo leído y sin recoger se queda en memoria hasta cerrar
+		var fin: int = ResourceLoader.load_threaded_get_status(ruta)
+		if fin == ResourceLoader.THREAD_LOAD_LOADED:      # se recoge siempre: lo leído y sin recoger se queda en memoria hasta cerrar
 			var leida: PackedScene = ResourceLoader.load_threaded_get(ruta) as PackedScene
-			if _vecinas.has(ruta):
+			if _vecinas.has(ruta) and leida != null:
 				_precargadas[ruta] = leida
+		elif fin == ResourceLoader.THREAD_LOAD_FAILED:
+			# 22/12/2026: una lectura fallida se quedaba dentro de ResourceLoader sin recoger y, mientras tanto, `load()` de esa ruta también devolvía null. Se suelta; al viajar se vuelve a intentar.
+			ResourceLoader.load_threaded_get(ruta)
+			push_warning("Niveles: la precarga de %s falló; se volverá a leer al viajar" % ruta)
 	_precarga_en_marcha = false
 
 
@@ -354,10 +394,30 @@ static func _escena_cargada(arbol: SceneTree, ruta: String) -> PackedScene:
 	if _precargadas.has(ruta):                       # la ha recogido `_precarga_diferida` mientras se esperaba
 		return _precargadas[ruta]
 	var ps: PackedScene = ResourceLoader.load_threaded_get(ruta) as PackedScene if estado == ResourceLoader.THREAD_LOAD_LOADED else null
+	if estado == ResourceLoader.THREAD_LOAD_FAILED:
+		ResourceLoader.load_threaded_get(ruta)           # 22/12/2026: soltar la tarea fallida; si no, `load()` devuelve null mientras siga ahí
 	if ps == null:
-		ps = load(ruta) as PackedScene
-	_precargadas[ruta] = ps
+		ps = load(ruta) as PackedScene                   # el reintento
+	if ps != null:                                       # 22/12/2026: nunca se guarda un null (el viaje llamaba a null.instantiate() con el nivel viejo ya liberado)
+		_precargadas[ruta] = ps
 	return ps
+
+
+## 22/12/2026: ¿se puede leer la escena de `nivel`? Se mira ANTES de empezar el viaje (con el nivel viejo aún en pie). Si una precarga se quedó fallida se suelta y se reintenta con `load()`;
+## si tampoco así, avisa y el viaje no empieza. Lo ya precargado vale tal cual.
+static func _escena_leible(nivel: String) -> bool:
+	var ruta: String = escena_de(nivel)
+	if _precargadas.has(ruta):
+		return true
+	if ResourceLoader.load_threaded_get_status(ruta) != ResourceLoader.THREAD_LOAD_FAILED:
+		return true
+	ResourceLoader.load_threaded_get(ruta)
+	var ps: PackedScene = load(ruta) as PackedScene
+	if ps == null:
+		_avisar("no se pudo leer la escena del nivel «%s» (%s)" % [nivel, ruta])
+		return false
+	_precargadas[ruta] = ps
+	return true
 
 
 ## 29/11: ENTRAR A UN NIVEL DESDE EL MENÚ con el mismo fundido que los viajes. Antes el menú cambiaba de escena a pelo: su último fotograma se quedaba congelado los 10-15 s
@@ -365,19 +425,37 @@ static func _escena_cargada(arbol: SceneTree, ruta: String) -> PackedScene:
 ## (`_lista`: jugadora, velo de precalentado levantado y puzles montados) y se levanta el negro. No coloca a la jugadora (eso lo hace el nivel o la partida cargada).
 static var entrando: bool = false
 
-static func entrar(arbol: SceneTree, ruta: String) -> void:
+## 22/12/2026: la usan también «Reiniciar nivel», «Salir al menú» y cargar en una raposa, que cambiaban de escena a pelo y dejaban la imagen congelada sin cartel.
+##   `congelar`: antes del fundido, la escena vieja se queda quieta (sin proceso) y su jugadora bloqueada: no se mueve, ni envejece, mientras dura el fundido. Hace falta cuando quien llama
+##   ya ha cambiado el estado de la partida (la raposa llama a `Partida.nueva()` antes de cargar: sin esto el nivel viejo seguiría vivo unas décimas con las flags vacías).
+##   `con_jugadora`: false para escenas sin jugadora (el menú principal): la espera a «nivel jugable» se cambia por «la escena ya es otra», o se quedaría 30 s en negro.
+## Quien llama con el árbol en pausa debe despausarlo antes (el fundido va por el árbol).
+static func entrar(arbol: SceneTree, ruta: String, congelar: bool = false, con_jugadora: bool = true) -> void:
 	if entrando or en_curso or arbol == null:
 		return
 	entrando = true
 	var negro: ColorRect = _velo(arbol)
+	if congelar:
+		Engine.time_scale = 1.0                    # como en `_viaje`: quien lo devolvería a 1 (parada de golpe, tiempo bruja) está en la escena que se congela, y el fundido iría a cámara lenta
+		var jug: Node = _jugador(arbol)
+		if jug != null:
+			jug.call("bloquear", true)
+		if arbol.current_scene != null:
+			arbol.current_scene.process_mode = Node.PROCESS_MODE_DISABLED
 	await _fundir(negro, 1.0)
 	await arbol.process_frame                      # que el negro con su rótulo llegue a pantalla antes de bloquear con la carga
 	_t_negro = Time.get_ticks_msec()
 	var vieja: Node = arbol.current_scene
 	_vecinas = {ruta: true}
-	arbol.change_scene_to_file(ruta)
+	if arbol.change_scene_to_file(ruta) != OK:
+		# 22/12/2026: la escena no se puede leer. Sin esto se quedaba 30 s en negro y volvía a una escena congelada: al menú principal, con aviso y sin la carga pendiente.
+		_avisar("no se pudo leer %s: se vuelve al menú principal" % ruta)
+		Partida.continuar = false
+		Partida.ranura_a_cargar = -1
+		con_jugadora = false
+		arbol.change_scene_to_file(MenuPausa.RUTA_MENU_PRINCIPAL)
 	var t0: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < ESPERA_MAX_MS and (arbol.current_scene == null or arbol.current_scene == vieja or not _lista(arbol, arbol.current_scene)):
+	while Time.get_ticks_msec() - t0 < ESPERA_MAX_MS and (arbol.current_scene == null or arbol.current_scene == vieja or (con_jugadora and not _lista(arbol, arbol.current_scene))):
 		await arbol.process_frame
 	for _i in range(FOTOGRAMAS_ASENTAR):
 		await arbol.process_frame

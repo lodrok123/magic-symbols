@@ -15,14 +15,20 @@ var z: Puzle3D = null
 
 
 func _escenario() -> void:
+	if OS.get_cmdline_user_args().has("--solo-vuelve"):      # 22/12: solo la parte 4 (tarda 4 min de más en una máquina cargada); sin el argumento corre todo
+		await _lo_gastado_vuelve()
+		await _lo_gastado_vuelve_otros()
+		return
 	await _nivel()
 	await _sin_resolver()
 	await _corredoira()
 	await _tocones()
 	await _poza()
+	await _lo_gastado_vuelve()
+	await _lo_gastado_vuelve_otros()
 
 
-func _nivel() -> void:
+func _nivel(escena: String = "res://escenas/PruebaBosqueProto02.tscn") -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	if maqueta != null and is_instance_valid(maqueta):      # `cargar` no suelta el nivel anterior y sus barriles seguirian en el grupo
@@ -32,7 +38,7 @@ func _nivel() -> void:
 		vieja.free()
 		maqueta = null
 		await avanzar(5)
-	await cargar("res://escenas/PruebaBosqueProto02.tscn", true)
+	await cargar(escena, true)
 	z = maqueta.get_node("Puzles") as Puzle3D
 	await avanzar_s(1.5)
 
@@ -327,3 +333,108 @@ func _poza() -> void:
 	lanzar_a_celda("fuego", ["flecha"], Vector2i(16, 74), Vector2i(16, 76))
 	await avanzar_s(2.0)
 	_ok("3.10 nada: el fuego contra el muro no lo rompe", not bool(m.get("roto_ya")))
+
+
+# --- 4 · Lo gastado vuelve (22/12/2026, propuesta de la Fraga, regla 1) -----------------------------------------------------
+# El barril grande de un puzle que explota EN SU SITIO (sin haberse movido) vuelve a los 12 s; el de un combate (`fis_barril_*`) no; ninguno vuelve si su puzle ya está resuelto,
+# ni encima de la jugadora, y la vuelta no repite la señal `explota`. Cada explosión deja una línea `barril_explota` en el registro.
+
+const ESPERA_VUELVE: float = 13.0      ## T_VUELVE_EXPLOTADO (12 s) y un segundo de margen
+
+
+## Aparta a la jugadora de la casilla `c` (a unas cuantas casillas, en el primer sitio que se pueda pisar).
+func _lejos(c: Vector2i) -> void:
+	for d in [S * 6, N * 6, E * 6, O * 6, S * 9, N * 9]:
+		var o: Vector2i = c + d
+		if Terreno3D.en_mapa(o) and not Terreno3D.bloqueada(o) and not Terreno3D.es_agua(o) and not Terreno3D.es_vacio(o):
+			colocar_jugador(o)
+			break
+	await avanzar(3)
+
+
+## Prende `b` donde está y espera a que explote; `cuenta[0]` cuenta sus señales `explota`.
+func _gasta(b: Barril3D, cuenta: Array) -> void:
+	await _lejos(b.celda_mapa)
+	b.explota.connect(func(_p: Vector3, _r: float) -> void: cuenta[0] += 1)
+	b.encender()
+	await _hasta_explotar(b)
+	jugador.set("vida", 100.0)
+
+
+func _lo_gastado_vuelve() -> void:
+	print("--- 4. Lo gastado vuelve")
+	await _nivel()
+	for id in ["cat10_barril", "cat13_barril", "cat5_barril"]:
+		var b: Barril3D = _b(id)
+		var origen: Vector2i = b.celda_mapa
+		var cuenta: Array = [0]
+		var antes: int = eventos("barril_explota").size()
+		await _gasta(b, cuenta)
+		_ok("4.1 %s explota en su sitio, sin moverse" % id, b.explotado and cuenta[0] == 1 and Terreno3D.celda_de(b.global_position) == origen and not b.resuelto())
+		var ev: Array = eventos("barril_explota")
+		var ultimo: Dictionary = ev.back() if ev.size() > antes else {}
+		_ok("4.2 %s deja su línea en el registro (casilla, sin moverse, qué lo prendió)" % id, ev.size() == antes + 1 and ultimo.get("celda", []) == [float(origen.x), float(origen.y)] and ultimo.get("movido", true) == false and ultimo.get("id", "") == id and ultimo.has("prendio"), str(ultimo))
+		await avanzar_s(ESPERA_VUELVE)
+		_ok("4.3 %s vuelve a su casilla a los 12 s, entero, y la vuelta no repite «explota»" % id, not b.explotado and b.celda == origen and b._cuerpo.visible and cuenta[0] == 1, "celda %s · explota %d" % [str(b.celda), cuenta[0]])
+	# control: sin la marca (como antes del cambio) el barril quieto no vuelve
+	await _nivel()
+	var c: Barril3D = _b("cat10_barril")
+	c.repone = false
+	await _gasta(c, [0])
+	await avanzar_s(ESPERA_VUELVE)
+	_ok("4.4 control: sin la marca, el barril que explota quieto no vuelve (así era)", c.explotado)
+	# los barriles de los combates no vuelven
+	await _nivel()
+	var f: Barril3D = _b("fis_barril_j1")
+	_ok("4.5 el barril del combate existe y no lleva la marca", f != null and not f.repone)
+	if f != null:
+		await _gasta(f, [0])
+		await avanzar_s(ESPERA_VUELVE)
+		_ok("4.6 el del combate (fis_barril_j1) no vuelve", f.explotado)
+	# no aparece encima de la jugadora
+	await _nivel()
+	var e: Barril3D = _b("cat10_barril")
+	await _gasta(e, [0])
+	colocar_jugador(e.celda_mapa)
+	await avanzar_s(ESPERA_VUELVE)
+	_ok("4.7 con la jugadora en su casilla espera: no aparece encima", e.explotado)
+	await _lejos(e.celda_mapa)
+	await avanzar_s(2.5)
+	_ok("4.8 y vuelve en cuanto ella se aparta", not e.explotado and e.celda == e.celda_mapa)
+	# con el puzle resuelto no vuelve (solución B de la corredoira: parado contra el muro y una flecha)
+	await _nivel()
+	var r: Barril3D = _b("cat10_barril")
+	var m: Node = z.nodo("cat10_muro")
+	await _golpe(r, N)
+	await _hasta_parar(r)
+	lanzar_a_celda("fuego", ["flecha"], r.celda, Vector2i(60, 12))
+	await _hasta_explotar(r)
+	_ok("4.9 resuelto: el muro está roto", bool(m.get("roto_ya")) and r.resuelto())
+	var ev2: Array = eventos("barril_explota")
+	_ok("4.10 el registro dice que se había movido y que lo prendió un hechizo", ev2.size() > 0 and (ev2.back() as Dictionary).get("movido", false) == true and String((ev2.back() as Dictionary).get("prendio", "")).begins_with("hechizo"), str(ev2.back()) if ev2.size() > 0 else "sin línea")
+	await avanzar_s(ESPERA_VUELVE)
+	_ok("4.11 con el puzle resuelto el barril no vuelve", r.explotado)
+
+
+## Los otros dos sitios de la ruta: el contrafuego del Bosque 01 (la puerta se abre con cualquier explosión: está resuelto, no vuelve) y los barriles de la cueva (vuelven salvo que su bloque ya esté resuelto).
+func _lo_gastado_vuelve_otros() -> void:
+	await _nivel("res://escenas/PruebaBosque01Prototipo01.tscn")
+	var b: Barril3D = _b("cats9_barril")
+	if b == null:
+		_ok("4.12 el contrafuego tiene su barril (cats9)", false)
+	else:
+		await _gasta(b, [0])
+		await avanzar_s(ESPERA_VUELVE)
+		var puerta: Variant = z.nodo("cats9_puerta")
+		_ok("4.12 cats9: la explosión abre la puerta, está resuelto y el barril no vuelve", puerta != null and bool(puerta.get("abierta")) and b.explotado, "puerta abierta %s" % str(puerta.get("abierta") if puerta != null else null))
+	await _nivel("res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn")
+	for id in ["cats8_barril", "cats16_barril"]:
+		var cb: Barril3D = _b(id)
+		if cb == null:
+			_ok("4.13 la cueva tiene %s" % id, false)
+			continue
+		await _gasta(cb, [0])
+		var resuelto: bool = cb.resuelto()
+		await avanzar_s(ESPERA_VUELVE)
+		print("  cueva %s: resuelto al explotar %s, vuelve %s" % [id, str(resuelto), str(not cb.explotado)])
+		_ok("4.13 cueva %s: vuelve si su bloque no está resuelto, y si lo está no" % id, (not cb.explotado) == (not resuelto))

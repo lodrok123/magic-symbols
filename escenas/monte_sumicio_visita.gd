@@ -22,6 +22,10 @@ const Maqueta = preload("res://escenas/monte_sumicio_maqueta.gd")
 const Interior = preload("res://escenas/interior_palloza.gd")
 const Mundo = preload("res://presentacion/prueba_test2.gd")
 const ADMISION := "montesumicio.torre.admitida"
+## 22/12/2026: se pone al hablar con el guardia (la cancela se abre). La fase de la visita no se guarda: sin esta flag, guardar entre el guardia y la entrega y continuar dejaba la fase en
+## PORTON con la cancela cerrada y a Mid ya DENTRO del poblado, a ~2,3 u del guardia (fuera de su alcance si queda al otro lado). Con ella, al montar sin ADMISION se arranca en AUDIENCIA con la cancela abierta.
+## Es la flag del hilo de la demo (`HiloDemo.F_GUARDIA_SUMICIO`): el mismo nombre, para que no haya dos flags de lo mismo.
+const PORTON_ABIERTO := "montesumicio.guardia.paso"
 const COFRE_UNIFORME := "montesumicio.torre.uniforme_recogido"
 const VISITA_COMPLETA := "montesumicio.fraga.visita_completa"
 const UNIFORME := "atuendo_sumicio"
@@ -126,6 +130,10 @@ func _montar() -> void:
 	_montar_fundido()
 	if Flags.i().tiene(ADMISION):
 		_fase = Fase.REGRESO if Flags.i().tiene(VISITA_COMPLETA) else Fase.LIBRE
+		_maqueta.abrir_porton()
+		_guardia.position = Maqueta.punto(Maqueta.celda(_maqueta.guardia) + Vector2i.RIGHT)
+	elif Flags.i().tiene(PORTON_ABIERTO):
+		_fase = Fase.AUDIENCIA                  # 22/12/2026: ya habló con el guardia: cancela abierta y camino libre hasta la Maestre
 		_maqueta.abrir_porton()
 		_guardia.position = Maqueta.punto(Maqueta.celda(_maqueta.guardia) + Vector2i.RIGHT)
 	else:
@@ -269,6 +277,7 @@ func _interactuar() -> bool:
 		Fase.PORTON:
 			if _cerca(_maqueta.guardia):
 				_fase = Fase.ESCOLTA
+				Flags.i().poner(PORTON_ABIERTO)
 				_maqueta.abrir_porton(true)      # la cancela se abre a la vista de Mid
 				_espera_cancela = ESPERA_CANCELA
 				_dialogo.text = "Guardia · La Maestre te espera. Ve detrás de mí."

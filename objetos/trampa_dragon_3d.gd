@@ -348,7 +348,8 @@ func _physics_process(delta: float) -> void:
 func _cambiar_fase(nueva: int) -> void:
 	var antes: int = fase
 	fase = nueva
-	if nueva == Fase.AVISO and is_inside_tree():
+	# 22/12/2026: la gotera de agua avisaba con la carga de fuego. Solo suena la de fuego; las demás callan en el aviso hasta que Pablo oiga un sonido propio.
+	if nueva == Fase.AVISO and is_inside_tree() and elemento == "fuego":
 		Sfx.play(self, "fuego_carga")
 	if nueva == Fase.FUEGO:
 		_t_tick = 0.0

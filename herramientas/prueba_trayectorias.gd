@@ -58,7 +58,7 @@ func _limpiar() -> void:
 	var lista: Variant = maqueta.get("_goblins")
 	for n in _creados:
 		if is_instance_valid(n):
-			if lista is Array:
+			if lista is Array and n is Pj3D:          # 22/12/2026: `_goblins` es Array[Pj3D]; con otra clase el motor da un error por cada uno
 				(lista as Array).erase(n)
 			(n as Node).queue_free()
 	_creados.clear()
@@ -137,16 +137,22 @@ func _caso_rebote() -> void:
 	_ok("1 sale un proyectil de verdad", vivo != null)
 	if vivo == null:
 		return
+	# 22/12/2026: el rebote renueva el alcance (REBOTE_RENUEVA_ALCANCE) y la flecha vuela ~3,8 s: seguirla solo 3 s comparaba con un punto de PASO, no con donde se para.
+	# Se sigue hasta su señal `terminado` (que trae el punto final), con tope de LIM_VIDA_S + 1 s.
 	var ultimo: Vector3 = vivo.p
 	var rebotes: int = 0
+	var fin_real: Array = []
+	vivo.terminado.connect(func(_causa: String, pos: Vector3, _normal: Vector3, _material: String) -> void: fin_real.append(pos))
 	var t: float = 0.0
-	while t < 3.0 and is_instance_valid(vivo) and (vivo.activo or t < 0.05):
+	while t < Hechizo.LIM_VIDA_S + 1.0 and fin_real.is_empty() and is_instance_valid(vivo):
 		ultimo = vivo.p
 		rebotes = vivo.rebotes_usados
 		t += await avanzar_s(1.0 / 30.0)
 	if is_instance_valid(vivo):
-		ultimo = vivo.p
 		rebotes = vivo.rebotes_usados
+	if not fin_real.is_empty():
+		ultimo = fin_real[0]
+	_ok("1 el proyectil termina por sí solo (señal terminado)", not fin_real.is_empty(), "%.1f s" % t)
 	_ok("1 el proyectil real rebota", rebotes >= 1, str(rebotes))
 	var err: float = Vector2(ultimo.x - fin_prev.x, ultimo.z - fin_prev.z).length()
 	_ok("1 el punto final previsto cae a ±0,5 casilla del real (%.2f u)" % err, err <= 0.5 * Terreno3D.casilla, "previsto %s · real %s" % [fin_prev, ultimo])

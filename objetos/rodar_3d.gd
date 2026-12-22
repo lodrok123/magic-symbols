@@ -12,6 +12,7 @@ extends Node
 ## Nunca deja un puzle sin salida: el barril del mapa que explota o se pierde lejos de su casilla vuelve a ella; el que se queda tirado, también, cuando la jugadora se aleja.
 ## CUESTAS (22/12/2026, `mundo/cuestas_3d.gd`; solo en los mapas con `; rampa` o `; desnivel`): el barril lleva su velocidad encima. Bajando la gana, subiendo la pierde y en llano se
 ## frena como siempre. Si no le llega para subir, se para y vuelve rodando. Un golpe F no sube un nivel; un golpe más una bajada, sí. Por un borde sin rampa, cae.
+## 22/12/2026: el barril grande de un puzle (`Barril3D.repone`) también vuelve a los 12 s si explota sin haberse movido, salvo que su puzle ya esté resuelto (`Barril3D.resuelto`) al cumplirse el plazo.
 ## Es un nodo hijo del barril; se crea con el primer golpe. Se usa con `preload` (sin class_name).
 
 const Choques = preload("res://nucleo/choques_3d.gd")
@@ -95,7 +96,7 @@ static func _crear(barril: Barril3D) -> Node:
 		r = (load("res://objetos/rodar_3d.gd") as GDScript).new()
 		r.name = "rodar"
 		r.set("b", barril)
-		r.set("origen", barril.celda_mapa if barril.vuelve else barril.celda)      # el pequeño pudo llegar hasta aquí en brazos
+		r.set("origen", barril.celda_mapa if barril.vuelve or barril.repone else barril.celda)      # el pequeño pudo llegar hasta aquí en brazos
 		barril.add_child(r)
 	return r
 
@@ -182,6 +183,10 @@ func _process(delta: float) -> void:
 	if _t_volver >= 0.0:
 		_t_volver -= delta
 		if _t_volver < 0.0:
+			if b.explotado and b.repone and b.resuelto():      # 22/12: el puzle se resolvió mientras tanto: ya no hace falta
+				_t_volver = -1.0
+				set_process(false)
+				return
 			_volver()
 		return
 	if b.en_brazos:                                      # la jugadora lo ha cogido: de pie otra vez
@@ -192,7 +197,7 @@ func _process(delta: float) -> void:
 		if rodando:                                      # se le acabó la mecha a mitad de camino
 			_soltar_destino()
 			rodando = false
-		if b.vuelve or (not b.pequeno and Terreno3D.celda_de(b.global_position) != origen):
+		if b.vuelve or b.repone or (not b.pequeno and Terreno3D.celda_de(b.global_position) != origen):
 			_t_volver = T_VUELVE_EXPLOTADO
 		else:
 			set_process(false)

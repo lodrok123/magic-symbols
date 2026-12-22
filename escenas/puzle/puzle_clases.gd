@@ -99,7 +99,26 @@ class PuertaPuzle extends Node3D:
 			Flags.i().poner(flag_abierto)
 		Puzle3D._logro("puerta_abierta", self)
 
+	## Reja cerrada sobre algo: cada CADA_ATASCO s mira si ya se llevaron lo que había y, sin nadie dentro (jugadora o enemigo), vuelve a bloquear su casilla.
+	var _vigilando: bool = false
+	var _t_vigila: float = 0.0
+
+	func _vigilar_cierre(delta: float) -> void:
+		_t_vigila -= delta
+		if _t_vigila > 0.0:
+			return
+		_t_vigila = CADA_ATASCO
+		if abierta:
+			_vigilando = false
+		elif not Terreno3D.bloqueada(celda) and not _alguien_en_celda():
+			Terreno3D.bloquear_celda(celda)
+			_vigilando = false
+
 	func _process(delta: float) -> void:
+		if _vigilando:
+			_vigilar_cierre(delta)
+			if not _vigilando and not atascada:
+				set_process(llave != "")
 		if atascada:
 			_t_atasco -= delta
 			if _t_atasco <= 0.0:
@@ -285,7 +304,9 @@ class PuertaPuzle extends Node3D:
 
 	func altura_colgada(f: float) -> void:
 		if _losa != null:
-			_losa.position.y = _y0 + PesoColgante3D.SUBE_REJA * clampf(f, 0.0, 1.0)
+			# 22/12/2026: una reja que recuerda `abierto=<flag>` y está abierta se queda arriba aunque el peso esté en reposo (al volver a montar el nivel bajaba a la vista con la casilla libre)
+			var f_hoja: float = 1.0 if (abierta and flag_abierto != "") else clampf(f, 0.0, 1.0)
+			_losa.position.y = _y0 + PesoColgante3D.SUBE_REJA * f_hoja
 
 	## ¿Hay tierra en la casilla de la puerta? La del hechizo (escalón, tramo, bloque: `Lanzador3D.hay_tierra_en`) o algo que pesa (una roca, un bloque de piedra: grupo «peso»).
 	func _hay_tierra_en_celda() -> bool:
@@ -337,7 +358,14 @@ class PuertaPuzle extends Node3D:
 		if not si and atasca and _hay_tierra_en_celda():
 			_atascar()
 			return
+		# 22/12/2026 (E11): si al cerrar hay algo ocupando la casilla (la roca que calza la reja), cuando salga `BloqueEmpujable3D._acabar_casilla` la libera
+		# y la reja, que se ve cerrada, se atraviesa. Se vigila hasta que la casilla quede libre para volver a bloquearla (`_vigilar_cierre`).
+		if not si and Terreno3D.bloqueada(celda):
+			_vigilando = true
+			set_process(true)
 		abierta = si
+		if si:
+			_vigilando = false
 		Sfx.play(self, "puerta_abre" if si else "puerta_cierra")     # 13/11 (inventario SFX): antes no sonaba
 		if si:
 			Terreno3D.liberar_celda(celda)

@@ -72,6 +72,22 @@ static var recetas_conocidas: Array = []
 ## Estados de zona por mapa: {nivel: EstadoZona3D.a_dic()} (tormenta, vendaval y nubes de veneno vivas). Lo rellena el nivel con `extra["mundo"]` al guardar; al cargar queda aquí para que el nivel lo aplique.
 static var mundo: Dictionary = {}
 
+## 22/12/2026: AUTOGUARDADO POR PROGRESO. Además de al viajar y al completar una misión, se autoguarda unos `AGRUPAR_FLAGS_S` s después de que se ponga una flag de cofre abierto, jefe vencido,
+## sala limpia, puzle u obra resuelta (`es_flag_de_progreso`): un cuelgue ya no borra el nivel entero. Varias flags seguidas dan UN guardado. NUNCA con cualquier flag: `fraga.viaje.proteccion`
+## cambia cada segundo.
+const AGRUPAR_FLAGS_S: float = 2.0
+## Último tramo del nombre de una flag (`nivel.sala.<final>`) que marca algo ganado o resuelto.
+const FLAG_FINALES: PackedStringArray = ["cofre", "hecho", "hecha", "limpia", "limpio", "abierto", "abierta", "salida", "premio", "resuelto", "resuelta", "vencido", "derrotado", "puente"]
+## La sala (segundo tramo) de las obras de las ruinas y del jefe: cualquier flag booleana suya cuenta (reja_baja, cuba_baja, antorchas…).
+const FLAG_SALAS: PackedStringArray = ["jefe", "obras", "molino", "torre", "pozo"]
+## Estados en cadena que dicen «resuelto» (Flags guarda «abierto», «roto», «derrotado»… como texto).
+const FLAG_ESTADOS: PackedStringArray = ["abierto", "roto", "derrotado", "hecho"]
+## Cuánto de lejos de una jugadora el jefe cuenta como «combate de jefe» al guardar (la arena del Xigantón mide 23 u).
+const RADIO_JEFE_GUARDAR: float = 40.0
+## true mientras `cargar` reparte las flags: ahí no se programa ningún autoguardado.
+static var cargando: bool = false
+static var _auto_programado: bool = false
+
 static var _segundos_base: float = 0.0           ## lo jugado según el último archivo cargado/guardado
 static var _t0_ms: int = 0                       ## ticks (ms) en los que empezó a contar `_segundos_base`
 
@@ -234,7 +250,9 @@ static func cargar(ranura: int = -1) -> Dictionary:
 		Estado.i().frascos_tinta = clampi(int(td.get("frascos", Tinta.FRASCOS_INICIALES)), 0, Tinta.frascos_max())
 	Repertoire.desde_dic(_dic(d.get("grimorio", {})))
 	recetas_conocidas = _cadenas(d.get("recetas_conocidas", []))
+	cargando = true      # 22/12/2026: `desde_dic` avisa de cada flag; que ninguna de ellas dispare un autoguardado
 	Flags.i().desde_dic({"estados": _dic(d.get("estados", {})), "flags": _dic(d.get("flags", {}))})
+	cargando = false
 	# Los cofres abiertos antes de incorporar las gemas no se pueden volver a abrir.
 	for i in Estado.GEMAS.size():
 		if Flags.i().tiene(Estado.COFRES_GEMAS[i]) and not Estado.i().engarzada(i):
@@ -535,7 +553,86 @@ static func vigilar_misiones() -> void:
 	var m: Misiones = Misiones.i()
 	if not m.mision_completada.is_connected(_al_completar_mision):
 		m.mision_completada.connect(_al_completar_mision)
+	# 22/12/2026: también las flags de progreso (cofre, jefe, puzle, obra). `Flags.nuevo()` crea otra instancia, así que se vuelve a enganchar aquí, que corre en cada `Jugador3D.montar`.
+	var f: Flags = Flags.i()
+	if not f.flag_cambio.is_connected(_al_cambiar_flag):
+		f.flag_cambio.connect(_al_cambiar_flag)
 
 
 static func _al_completar_mision(_id: String) -> void:
 	autoguardar(Engine.get_main_loop() as SceneTree, "mision")
+
+
+## ¿Es una flag que marca progreso de verdad? Un booleano puesto cuyo último tramo o cuya sala está en las listas de arriba, o un estado en cadena «abierto/roto/derrotado/hecho».
+## Los enteros (contadores, `fraga.viaje.proteccion`) y las cadenas de estado continuo («agua:0.4») no cuentan.
+static func es_flag_de_progreso(nombre: String, valor: Variant) -> bool:
+	if valor is String:
+		return FLAG_ESTADOS.has(String(valor))
+	if not (valor is bool) or not bool(valor):
+		return false
+	var trozos: PackedStringArray = nombre.split(".")
+	if trozos.size() < 3:
+		return false
+	return FLAG_FINALES.has(trozos[trozos.size() - 1]) or FLAG_SALAS.has(trozos[1])
+
+
+static func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
+	if cargando or _auto_programado or not AUTOGUARDADO or not es_flag_de_progreso(nombre, valor):
+		return
+	if DisplayServer.get_name() == "headless" and not AUTOGUARDADO_EN_HEADLESS:
+		return
+	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
+	if arbol == null:
+		return
+	_auto_programado = true
+	arbol.create_timer(AGRUPAR_FLAGS_S, false).timeout.connect(_autoguardar_por_flags)      # false: no corre con el árbol en pausa
+
+
+static func _autoguardar_por_flags() -> void:
+	_auto_programado = false
+	autoguardar_seguro(Engine.get_main_loop() as SceneTree, "flag")
+
+
+## 22/12/2026: autoguardar sin los sitios malos. No guarda con un viaje en marcha (`Niveles.en_curso`/`entrando`: el guardado del viaje ya apunta a la entrada del destino y se pisaría) ni con una
+## carga pendiente. Y si la jugadora está en el aire, nadando o ante un jefe despierto, guarda su punto de inicio (la última entrada o raposa) en vez de la posición exacta, porque ese es el
+## sitio donde reaparecería al cargar: en el aire caería, en el agua o en plena arena no tendría sentido. Devuelve lo mismo que `autoguardar`.
+static func autoguardar_seguro(arbol: SceneTree, motivo: String = "", en_pausa: bool = false) -> bool:
+	if arbol == null or Niveles.en_curso or Niveles.entrando or continuar:
+		return false
+	var sobre: Dictionary = {}
+	var lanz: Node = arbol.get_first_node_in_group("spellcaster")
+	var jug: Node = lanz.get("jugador") as Node if lanz != null else null
+	if jug != null and is_instance_valid(jug) and jug.get("puntos_inicio") is Vector3 and posicion_dudosa(arbol, jug, lanz.get("mundo") as Node):
+		sobre["posicion"] = jug.get("puntos_inicio")
+	return autoguardar(arbol, motivo, sobre, en_pausa)
+
+
+## ¿La posición de ahora no sirve para guardar? En el aire, nadando o ante un jefe despierto cerca (el elemental del primer nivel o el Canouro).
+static func posicion_dudosa(arbol: SceneTree, jug: Node, nivel: Node) -> bool:
+	if jug.get("en_suelo") == false or jug.get("nadando") == true:
+		return true
+	var pos: Vector3 = (jug as Node3D).global_position
+	for n in arbol.get_nodes_in_group("combate3d"):
+		if not is_instance_valid(n) or bool(n.get("muerto")) or not (n is Node3D):
+			continue
+		if n.get("_jefe_elem") != null and not _jefe_esperando(n.get("_jefe_elem")) and ((n as Node3D).global_position - pos).length() < RADIO_JEFE_GUARDAR:
+			return true
+	if nivel != null and is_instance_valid(nivel):
+		var jefe: Variant = nivel.get("jefe")
+		if jefe is Node3D and is_instance_valid(jefe) and bool(nivel.get("despierto")) and not bool((jefe as Object).get("muerto")):
+			return true
+	return false
+
+
+## ¿El jefe aún no ha empezado (sigue sentado o dormido, con su presentación sin disparar)? Entonces no hay combate: sin mirarlo, guardar en cualquier sala a menos de 40 u del Xigantón te
+## devolvía a la entrada de la cueva.
+static func _jefe_esperando(je: Variant) -> bool:
+	if not (je is ElementalJefe):
+		return false
+	var seq: SecuenciaJefe = (je as ElementalJefe).secuencia
+	return seq != null and is_instance_valid(seq) and seq.fase == SecuenciaJefe.Fase.ESPERA
+
+
+## 22/12/2026: el guardado de «Salir» y de la X de la ventana (`PlayLog3D.cerrar_juego`), separado del `quit` para poder probarlo. Con el árbol en pausa también guarda.
+static func guardar_al_cerrar(arbol: SceneTree) -> bool:
+	return autoguardar_seguro(arbol, "cerrar", true)
