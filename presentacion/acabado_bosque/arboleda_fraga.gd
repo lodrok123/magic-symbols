@@ -16,6 +16,23 @@ var material := ShaderMaterial.new()
 var originales := {}
 var modelos := {}
 
+const FUSTE: ArrayMesh = preload("res://arte/ambar/02_Fuste.res")
+
+# El pie comparte instancia, descarte de cámara y viento con su copa.
+# Alfa cero identifica el atlas. La lista de índices lejana conserva las raíces simples.
+func _pie_ambar():
+	var datos := FUSTE.surface_get_arrays(0)
+	var pos: PackedVector3Array = datos[Mesh.ARRAY_VERTEX]
+	var nor: PackedVector3Array = datos[Mesh.ARRAY_NORMAL]
+	var tex: PackedVector2Array = datos[Mesh.ARRAY_TEX_UV]
+	var inicio := vertices.size()
+	for i in pos.size():
+		var p := pos[i]
+		p.y = p.y * .83 - .022
+		punto(p,nor[i],tex[i],Color(0,.5,.5,0))
+	for i in datos[Mesh.ARRAY_INDEX]:
+		indices.append(inicio+i)
+
 func punto(p:Vector3,n:Vector3,u:Vector2,c:Color):
 	vertices.append(p)
 	normales.append(n.normalized())
@@ -130,11 +147,16 @@ func crear(nombre:String,alto:float)->ArrayMesh:
 		var c2:=v*1.64-curva*.045
 		var c3:=v*2.48+curva*.12
 		rama([-v*.21, v*.23,c1,c2,c3,v*3.75],[.50,.34,.25,.21,.15,.035],9)
+		var fin_tronco := indices.size()
 		for i in 6:
 			var a:=giro+i*TAU/6.
 			var d:=Vector3(cos(a),0,sin(a))
 			var raiz:=d*rng.randf_range(.32,.54)
 			rama([c1*rng.randf_range(.32,.83),raiz+v*.12,raiz*1.52+curva*.14,raiz*2.35-v*.18],[.16,.135,.074,.014],6)
+		indices.resize(fin_tronco)
+		# La base ensanchada del tronco simple se usa solo a distancia.
+		indices = indices.slice(3 * 9 * 6)
+		_pie_ambar()
 		# Dos alturas de horquillas. Los brotes terminales crecen hacia fuera,
 		# dejando huecos de cielo entre grupos en lugar de una corona esférica.
 		var dominante:=rng.randf_range(.18,.37)
@@ -186,6 +208,7 @@ shader_type spatial;
 render_mode cull_disabled;
 global uniform vec4 oc_jugador;
 global uniform vec4 vi_viento;
+uniform sampler2D corteza_ambar:source_color,filter_linear_mipmap,repeat_disable;
 uniform sampler2D brotes:filter_linear_mipmap,repeat_disable;
 uniform sampler2D trazo: repeat_enable,filter_linear_mipmap;
 uniform vec3 sombra:source_color;
@@ -299,6 +322,10 @@ void fragment(){
 		col+=vec3(.127,.068,.018)*smoothstep(.38,.57,sol)*smoothstep(.19,.62,veta.g);
 		col*=vec3(1.10,1.07,1.02);
 		col+=vec3(.11,.055,.009)*claro_l*dia*smoothstep(.01,.56,sol);
+		if(COLOR.a<.5){
+			col=texture(corteza_ambar,UV).rgb*vec3(1.09,1.02,.96);
+			col*=.95+.13*sol+.06*azar;
+		}
 		luz=.72;
 	}
 	col=mix(col*vec3(.48,.73,1.1),col,dia);
@@ -312,6 +339,7 @@ func montar(lugar):
 	var sh:=Shader.new()
 	sh.code=SH
 	material.shader=sh
+	material.set_shader_parameter("corteza_ambar",FUSTE.surface_get_material(0).albedo_texture)
 	material.set_shader_parameter("trazo",PINCEL)
 	material.set_shader_parameter("brotes",brote())
 	paleta(0)
