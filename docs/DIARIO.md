@@ -18388,3 +18388,7 @@ Pablo: «Revisa los errores y fugas de memoria que tiene el proyecto, busca solu
 - Pablo (Codex, 22/12): «Prueba a separar un poco más los árboles para que se vean mejor los troncos y concentra la luz en menos puntos […] Buscamos una estetica de cuento que pueda confrontarse con partes mas oscuras de la historia».
 - **Montado** (`arboleda_fraga.gd`, `fraga_luz.gd`): copas que buscan hueco entre sus vecinas, menos reflejos amarillos, sombras hacia el azul petróleo y noche con menos luz en las hojas. Raíces y colisiones no cambian. Las ruinas, tampoco.
 - Comparador de Codex: 72 capturas de los tres bosques. Pablo aún no ha dado veredicto de esta pasada.
+
+## 22/12/2026 · Decisión: el mapa del libro se queda a tinta y acuarela
+
+Pablo (chat, 22/12), sobre la entrega del mapa que enseña Marimanta: «Vale, se queda». Queda aceptado el estilo de la página Mapa. Aún no se ha visto en partida.
