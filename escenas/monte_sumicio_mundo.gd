@@ -91,6 +91,7 @@ func _activar_solidez_por_nodos() -> void:
 	var fijos: Dictionary = antes.get("_fijos") if antes != null else {}
 	var sin_sellar: Dictionary = antes.get("contorno_sin_sellado") if antes != null else {}
 	var con_forma := 0
+	var sin_forma: Dictionary = {}
 	for c in _bloqueadas.keys():
 		var lista: Array = fijos.get(c, [])
 		var puestos := 0
@@ -101,11 +102,26 @@ func _activar_solidez_por_nodos() -> void:
 				puestos += 1
 		if puestos == 0:
 			nueva.bloquear_completa(c)
+			sin_forma[_tipo_de_bloqueo(c)] = int(sin_forma.get(_tipo_de_bloqueo(c), 0)) + 1
 		else:
 			con_forma += 1
 			if sin_sellar.has(c):
 				nueva.contorno_sin_sellado[c] = true
-	print("Solidez por colisión: %d casillas tocadas por piezas · %d bloqueos de antes (%d con la forma de su objeto)" % [n, _bloqueadas.size(), con_forma])
+	# 22/12/2026: el mensaje de antes («2658 bloqueos, 3 con forma») parecía decir que casi todo chocaba como casilla entera sin objeto; son vacío, borde e interior.
+	print("Solidez por colisión: %d casillas tocadas por piezas · %d bloqueos de antes: %d con la forma de su objeto, %d vacío fuera de lo pintado, %d borde del mapa, %d muro de interior, %d otros" % [
+		n, _bloqueadas.size(), con_forma, int(sin_forma.get("vacio", 0)), int(sin_forma.get("borde", 0)), int(sin_forma.get("interior", 0)), int(sin_forma.get("otro", 0))])
+
+
+## Solo para el mensaje de consola: de qué es un bloqueo de casilla entera (vacío fuera de lo pintado, borde del mapa, muro de una sala de interior, otro).
+func _tipo_de_bloqueo(c: Vector2i) -> String:
+	if not Terreno3D.en_mapa(c) or Terreno3D.es_vacio(c):
+		return "vacio"
+	for sala in $Interiores.get_children():
+		if sala.has_method("contiene") and sala.contiene(c):
+			return "interior"
+	if c.x <= 0 or c.y <= 0 or c.x >= _lado - 1 or c.y >= _lado - 1:
+		return "borde"
+	return "otro"
 
 
 func _antes_de_cargar_partida() -> void:

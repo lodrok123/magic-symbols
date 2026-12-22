@@ -1,39 +1,120 @@
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-...............
-.........S.....
-...............
-...............
-...............
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,
+,,,,,,,,,,T,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,z,,,,
+,,,,,,,,,,z,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,S,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+   ,      ,    
+   ,      ,    
+ ,,,,,  ,,,,,  
+ ,,,,,  ,T,,,  
+ ,,,,,  ,,,,,  
+ ,,,,,  ,,,,,  
+ ,,,,,  ,,,,,  
+   ,      ,    
+   ,           
+   ,           
+ ,,,,,         
+ T,T,T         
+ ,,,,,         
+ ,,,,,         
+ ,,,,,         
+   ,           
+        ,,,,,  
+        ,,,,,  
+        ,,,,,  
+        ,,,,,  
+        ,,,,,  
+          ,    
 ; Ruinas 01 · Gondemunde (20/12/2026, Pablo: «primero Gondemunde como Ruinas 01»). Lo hace escenas/ruinas01_mundo.gd.
-; El suelo y los muros son los del estudio (escenas/gondemunde.gd, incrustado): este mapa solo da la rejilla plana. Lo que choca lo mide
-; la solidez por colisión (los topes del estudio en la capa de lo sólido). La columna 9 va centrada en x = 0 del estudio y la fila 0 en z = -36.
-; . suelo · S inicio
-; zona 0,0..14,31 ruinas mezcla=0 rotulo=Gondemunde
+; El suelo y los muros son los del estudio (escenas/gondemunde.gd, incrustado): este mapa da la rejilla, las piezas de puzle y las salas de la torre. Lo que choca lo mide la
+; solidez por colisión (los topes del estudio en la capa de lo sólido). La columna 9 va centrada en x = 0 del estudio y la fila 0 en z = -36 (casilla de 2,3).
+; 21/12/2026 (ruta hasta el pantano, bloque 2): ahora se juega. Piezas ya aceptadas (docs/Gondemunde_inventario_puzles.md): braseros_puerta (C1), hz_cubo_contrapeso
+; (C6, la cuba de la torre y el pozo), b1_vereda_zarzas (las zarzas de la acequia), cb_contrapeso_mazo (la placa de tierra del umbral). Las flags de las obras las pone
+; el mapa y las lee escenas/gondemunde_obras.gd (cambios visibles, puerta de la torre, plantas).
+; `, suelo (camino; no se siembran arbustos como en ´.´) · S inicio · T brasero · z zarza · ' ' macizo
+; Filas 33-54: las cuatro salas de la Torre da Hedra (7 × 8 casillas; baja y p1, p2 y la cima a lo lejos, detrás de la cámara del camino). Fila 32: relleno.
+; zona 0,0..14,54 ruinas mezcla=0 rotulo=Gondemunde
 ; pieza desde_canouro entrada 9 28 mira=n
-; pieza a_ruinas02 salida 9 1 a=Ruinas_02:desde_ruinas01 celdas=8,1+9,1+10,1 rotulo=Ruinas_02
+; pieza a_canouro salida 9 29 a=PtCanouroJefe:desde_ruinas01 celdas=8,29+9,29+10,29 rotulo=Canouro
+
+; ---- LA QUINTA CELDA (corredor de la cárcel, lado este, cuarta puerta) ----
+; Cuatro braseros de pie en el corredor. Los dos de la puerta (ant_a, ant_b) abren la reja de la celda (braseros_puerta); los cuatro encendidos son la obra «antorchas».
+; pieza ant_a brasero 8 7
+; pieza ant_b brasero 8 9
+; pieza ant_c brasero 8 11
+; pieza ant_d brasero 10 12
+; pieza luces_celda contador 8 13 de=8,7+8,9
+; pieza luces_todas contador 10 13 de=8,7+8,9+8,11+10,12
+; pieza rj_celda puerta 10 8 modelo=reja giro=90 abierto=ruinas01.celda5.abierta
+; puzle abre_celda cuando=luces_celda.todos hace=rj_celda.abrir
+; pieza cofre_agua cofre 12 8 modelo=legendario sello=agua abierto=ruinas01.celda5.cofre
+; puzle obra_antorchas cuando=luces_todas.todos hace=flag.poner(ruinas01.obras.antorchas)
+
+; ---- OBRA 1 · EL MOLINO: fuego + haz a las dos zarzas de la acequia (b1_vereda_zarzas) y agua a la pila ----
+; pieza za seto 10 19 rebrota=zarzas
+; pieza zb seto 10 20 rebrota=zarzas
+; pieza pila_agua pulsador 9 23 modo=agua
+; puzle molino_zarzas cuando=zb.consumido hace=flag.poner(ruinas01.molino.zarzas)
+; puzle molino_agua cuando=pila_agua.pulsado hace=flag.poner(ruinas01.molino.agua)
+; puzle molino_hecho_a cuando=flag.ruinas01.molino.agua si=flag.ruinas01.molino.zarzas hace=flag.poner(ruinas01.obras.molino)
+; puzle molino_hecho_b cuando=flag.ruinas01.molino.zarzas si=flag.ruinas01.molino.agua hace=flag.poner(ruinas01.obras.molino)
+
+; ---- OBRA 2 · EL POZO DEL CLAUSTRO: el haz de agua llena el cubo (hz_cubo_contrapeso) y el pozo sube ----
+; pieza cb_pozo colgante 10 3 tipo=cubo pide=2 chorro=1.8 lado=n flag=ruinas01.pozo.cubo
+; puzle obra_pozo cuando=cb_pozo.tira hace=flag.poner(ruinas01.obras.pozo)
+
+; ---- EL UMBRAL DE LA MOURINDADE: tierra sobre la placa (cb_contrapeso_mazo, gm_umbral_tierra) y se alza la reja; detrás, la salida del nivel ----
+; pieza peso pulsador 7 2 modo=presencia peso=1
+; pieza rj_u1 puerta 8 0 modelo=reja abierto=ruinas01.umbral.abierto
+; pieza rj_u2 puerta 9 0 modelo=reja abierto=ruinas01.umbral.abierto
+; pieza rj_u3 puerta 10 0 modelo=reja abierto=ruinas01.umbral.abierto
+; puzle abre_umbral cuando=peso.pulsado hace=rj_u1.abrir y=rj_u2.abrir y=rj_u3.abrir
+; pieza a_transito salida 9 0 a=TransitoPantano:desde_ruinas01 celdas=8,0+9,0+10,0 rotulo=Mourindade
+
+; ---- LA TORRE DA HEDRA POR DENTRO (planta baja, dos plantas de paso y la cima) ----
+; pieza rj_baja puerta 3 34 modelo=reja abierto=ruinas01.torre.reja_baja
+; pieza rj_p1 puerta 10 34 modelo=reja abierto=ruinas01.torre.reja_p1
+; pieza rj_p2 puerta 3 42 modelo=reja abierto=ruinas01.torre.reja_p2
+; planta baja · hz_cubo_contrapeso (aceptada): el haz de agua llena la cuba, a un lado para que se vea la reja
+; pieza cb_baja colgante 1 36 tipo=cubo pide=2 chorro=1.8 lado=n flag=ruinas01.torre.cuba_baja
+; puzle abre_baja cuando=cb_baja.tira hace=rj_baja.abrir
+; planta 1 · cb_fuego_y_agua (aceptada): flecha de fuego al brasero y flecha de agua a la pila abren la reja
+; pieza br_p1 brasero 9 36
+; pieza pila_p1 pulsador 11 36 modo=agua rearme=6
+; pieza cierre_p1 logica 10 34 modo=y entradas=br_p1.encendido+pila_p1.activo
+; puzle abre_p1 cuando=cierre_p1.activado hace=rj_p1.abrir
+; planta 2 · rele_braseros (aceptada, cámara C del Bosque 01), con tres braseros en vez de cuatro (la sala tiene 5 casillas de ancho): se prende el primero y el fuego pasa al siguiente 1,5 s después; la señal sale cuando arden el primero y el último a la vez
+; pieza ba_p2 brasero 1 44 rele=bb_p2
+; pieza bb_p2 brasero 3 44 rele=bc_p2
+; pieza bc_p2 brasero 5 44 dura=6
+; pieza luces_p2 contador 5 46 de=1,44+5,44 modelo=totem
+; puzle abre_p2 cuando=luces_p2.todos hace=rj_p2.abrir
+; pieza cofre_tierra cofre 10 49 modelo=legendario sello=tierra abierto=ruinas01.cima.cofre

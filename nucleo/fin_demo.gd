@@ -1,14 +1,17 @@
 class_name FinDemo
 extends RefCounted
-## 16/12/2026 · EL FINAL DE LA DEMO (Pablo: la ruta acaba en la Cueva del Canouro, `Niveles.RUTA_DEMO`). Lo llama el nivel que cierra la demo
-## (hoy `escenas/pt_canouro_jefe.gd`, al caer el Canouro): pone la flag, emite el logro `nivel_completado`, enseña el rótulo grande y,
-## a los `T_A_MENU` s, autoguarda y vuelve al menú principal. Una sola vez por partida (la flag `F_FIN`).
+## 16/12/2026 · EL FINAL DE LA DEMO (`Niveles.RUTA_DEMO`). Lo llama el nivel que cierra la demo: pone la flag, emite el logro `nivel_completado`, enseña el rótulo
+## grande y, a los `T_A_MENU` s, autoguarda y vuelve al menú principal. Una sola vez por partida (la flag `F_FIN`).
+## 21/12/2026: el final ya no es la Cueva del Canouro (la ruta sigue por Ruinas 01). Lo llama `escenas/transito_pantano.gd` al llegar la jugadora al borde de la ciénaga,
+## así que el texto habla de eso y no del jefe.
 ## Sin ventana (las pruebas, `--headless`) no vuelve al menú: la prueba sigue en el nivel y mira la flag y el rótulo.
 
-const F_FIN: String = "demo.ruta.fin"        ## las flags se escriben nivel.sala.hecho (Flags.nombre_valido)
+## las flags se escriben nivel.sala.hecho (Flags.nombre_valido). 21/12/2026: era `demo.ruta.fin`, que las partidas anteriores ya tenían puesta al vencer al Canouro (el final de
+## entonces); con ella el final del tránsito no habría salido nunca. Nombre nuevo = partida vieja sin el final de verdad.
+const F_FIN: String = "demo.transito.fin"
 const T_A_MENU: float = 12.0                ## s entre el rótulo y la vuelta al menú principal
 const TITULO: String = "Fin de la demo"
-const TEXTO: String = "El Canouro ha caído. Gracias por jugar."
+const TEXTO: String = "Ante ti se abre la ciénaga. Gracias por jugar."
 const MOTIVO_AUTOGUARDADO: String = "menu"
 const CAPA: int = 50
 const NOMBRE_CAPA: String = "FinDemo"

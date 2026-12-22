@@ -6,14 +6,16 @@ extends "res://presentacion/camara_perspectiva_3d.gd"
 ## con el borde en el eje: la puerta de la cárcel mide 2,7 m y, con un borde de casilla en el eje, sus jambas tapaban el centro de las dos casillas
 ## del paso (cerrado para hechizos, enemigos y el recorrido). Así el portón, la puerta de la cárcel y el arco del patio caen en una casilla libre.
 ## Primera fase: llegada, barrio, cárcel y patio a pie. La rampa de la Torre da Hedra está cerrada abajo (el juego no tiene alturas de 10 m).
-## Sin puzles todavía: cada uno pasa antes por el laboratorio de conceptos (docs/Gondemunde_inventario_puzles.md).
+## 21/12/2026: con puzles (solo plantillas aceptadas, ver el mapa) y la torre por dentro; los puzles nuevos del inventario esperan al laboratorio de conceptos.
 
 const Gondemunde = preload("res://escenas/gondemunde.gd")
+const Obras = preload("res://escenas/gondemunde_obras.gd")
 const COL_EJE: int = 9
 const Z_NORTE: float = 36.0
 const SUELO_ESTUDIO: float = 0.045      ## cota del suelo del estudio (Hedra.NIVEL)
 
 var estudio: Node3D
+var obras: Node3D
 
 
 ## El suelo lo pone el estudio: la rejilla no se dibuja.
@@ -29,6 +31,10 @@ func _antes_de_cargar_partida() -> void:
 	estudio.jugador = get_node_or_null("Jugador3D") as Node3D
 	estudio.position = origen_estudio()
 	add_child(estudio)
+	# 21/12/2026 (ruta hasta el pantano, bloque 2): las tres obras, la puerta de la torre y sus plantas (escenas/gondemunde_obras.gd).
+	obras = Obras.new()
+	add_child(obras)
+	obras.preparar(estudio, self)
 	_activar_solidez_por_nodos()
 
 

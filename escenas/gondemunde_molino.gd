@@ -78,7 +78,23 @@ func _voz(clip:AudioStream,p:Vector3,db:float,tono:=1.,inicio:=0.)->AudioStreamP
 	voz.play(inicio)
 	return voz
 
+## 21/12/2026 (obras de Gondemunde): dentro del juego la rueda está parada hasta que el molino se arregla (escenas/gondemunde_obras.gd). Suelta, gira siempre.
+var gira:=true
+
 func _process(dt:float):
+	if not gira:
+		if is_instance_valid(ambiente):
+			ambiente.queue_free()
+			ambiente=null
+			cojinete.queue_free()
+			cojinete=null
+		if gotas.visible_instance_count>0:
+			puntos.clear()
+			velocidades.clear()
+			radios.clear()
+			espuma.clear()
+			gotas.visible_instance_count=0
+		return
 	var antes:=angulo
 	# La pala cede parte de la velocidad de la corriente a la carga del eje.
 	angulo+=dt*CORRIENTE*.81/(EJE.y-NIVEL)

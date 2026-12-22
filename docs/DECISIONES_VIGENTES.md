@@ -12,7 +12,7 @@
 
 ## 1. Alcance de la demo y ruta
 
-- **Ruta** (20/12): Cueva de Terra Fina (nivel inicial) → Bosque 01 → Bosque 02 → Monte Sumicio → Bosque 03 (el del Guardabosques, con la cabaña dentro) → Cueva del Canouro → **Ruinas 01 (Gondemunde)** → **Ruinas 02** (ruinas con identidad por definir) → **tránsito al pantano**, que es el **final de la demo**. El pantano en sí queda fuera. Hoy se juega hasta el Canouro, donde aún sale «Fin de la demo»: Gondemunde no está metido en el juego y Ruinas 02 y el tránsito no existen. Qué falta y en qué orden: `docs/RUTA_DEMO.md`.
+- **Ruta** (20/12): Cueva de Terra Fina (nivel inicial) → Bosque 01 → Bosque 02 → Monte Sumicio → Bosque 03 (el del Guardabosques, con la cabaña dentro) → Cueva del Canouro → **Ruinas 01 (Gondemunde)** → **Ruinas 02** (ruinas con identidad por definir) → **tránsito al pantano**, que es el **final de la demo**. El pantano en sí queda fuera. Desde el 22/12 se juega entera salvo Ruinas 02, que no existe: Gondemunde lleva directamente al tránsito al pantano, donde sale «Fin de la demo» (montado, sin jugar por Pablo). Qué falta y en qué orden: `docs/RUTA_DEMO.md`.
 - **Foco** (16/12): hacer los niveles de la cueva y los bosques de la demo e integrarlo todo. Lo lateral (reactividad, física, animación, pilotos) espera a que la ruta se juegue entera. El playtest de la ruta completa espera a tener los bosques 02 y 03 (18/12).
 - **Arco de los tres bosques** (19/12): Bosque 01 = usar los glifos; Bosque 02 = combinarlos; Bosque 03 y Canouro = transformación elemental del escenario y dominio del fuego (cada puzle deja el escenario cambiado y el cambio persiste).
 - **Elementos de la demo** (20/12): fuego desde la cueva; **agua después del Canouro** (en la cárcel de Gondemunde) y **tierra al acabar Ruinas 01** (en la cima de la Torre da Hedra). Hasta el Canouro se juega solo con fuego. Desde el 20/12 la ruta arranca solo con fuego (`Niveles.HECHIZOS_RUTA`) y el cofre de Marimanta da un tintero (+20 de tinta máxima) en vez del agua. Viento, hielo, rayo, magma y naturaleza no entran (18/11).
@@ -64,7 +64,7 @@
 - **Placas que abren rejas** (11/12): en todos los niveles, con un mecanismo que se entienda a simple vista.
 - **Trampa dragón** (20/12): su chorro mantiene su propio alcance (`alcance=`, 3-6), aunque el haz de la jugadora mida 4. La ventana del botón de la sala T5 es de 11,5 s (proporcional al andar de 1,12 u/s).
 - **Reactivos** (17/12): manda la tabla general de materiales, aunque cambie puzles ya aceptados. Se revisan jugando, no con fotos (12/12). Montado el 22/12 en seto, tronco y barril.
-- **Química del entorno** (22/12, montada y sin jugar por Pablo; `docs/QUIMICA_ENTORNO_2026-12-21.md`): las llamas prenden el gas y el gas prende lo que cubre; la explosión del barril prende lo inflamable, pero no enciende braseros; cualquier muro agrietado se parte con fuego y después agua. El incendio (hierba y arbustos) asa setas y prende ramas, resina, cajas y colmenas de al lado. Sin atajos nuevos en la ruta (comprobación automática). Una pieza nueva entra con el grupo `quimica3d` y `recibir_fuego`.
+- **Química del entorno** (Pablo, 22/12: «Se queda»; `docs/QUIMICA_ENTORNO_2026-12-21.md`): las llamas prenden el gas y el gas prende lo que cubre; la explosión del barril prende lo inflamable, pero no enciende braseros; cualquier muro agrietado se parte con fuego y después agua. El incendio (hierba y arbustos) asa setas y prende ramas, resina, cajas y colmenas de al lado. Sin atajos nuevos en la ruta (comprobación automática). Una pieza nueva entra con el grupo `quimica3d` y `recibir_fuego`. Once puzles que la usan (`qe_*`), montados en los niveles PtQuimica* y sin validar: no van a niveles oficiales hasta que Pablo los acepte.
 - **Receptor de pulso** (17/12): lee el estado «vibra» venga de donde venga.
 
 ## 5. Combate y enemigos
@@ -92,12 +92,12 @@
 - Libro verde (el más reciente) por defecto en todo (10/12).
 - Licencias de créditos: todas adquiridas con normalidad (11/12). Hay que citar a Leonardo Calvo (CC BY 4.0).
 - **Volumen de los sonidos** (22/12): en partida mandan los dB del catálogo (`nucleo/sfx.gd`, `nucleo/sfx_3d.gd`), con el mismo refuerzo de cerca para todos (`nucleo/voz_3d.gd`). Un reproductor 3D nuevo se crea con `Sfx.Voz3D`, no con `AudioStreamPlayer3D`.
-- **Sala despejada** (22/12): suena una sola vez y siempre se oye. El sonido nuevo de resolución, al estilo Zelda, está por elegir; mientras, las cuerdas suaves del 6/12.
+- **Sala y puzle resueltos** (22/12, Pablo eligió la B): arpa y flauta. Una nota por enemigo vencido, la melodía con el último de la sala o del grupo y después se abre la reja; los puzles, la versión corta. Un enemigo suelto conserva las cuerdas del 6/12.
 
 ## 7. Interfaz
 
 - **Dos pantallas** (20/12): el **libro verde** es solo lo que tiene sentido como anotación: Glifos, Misiones, Mapa, Bestiario y Diario, con sus cintas. **Lo que llevas** (Bolsa y Equipo: atuendos y Brazal del Resguardo) sale del libro a una pantalla propia con dos pestañas, Bolsa | Equipo, en el estilo oscuro del concepto de Equipo de Pablo. La I la abre.
-- **Mapa** (22/12): dibujo natural, a tinta y acuarela sobre la hoja del libro, no cuadros. Lo enseña Marimanta con su encargo y desde entonces vale para todos los niveles; antes no se apunta nada (salvo en las ruinas de interior, que van libres desde el 3/12).
+- **Mapa** (22/12, aceptado por Pablo): dibujo natural, a tinta y acuarela sobre la hoja del libro, no cuadros. Lo enseña Marimanta con su encargo y desde entonces vale para todos los niveles; antes no se apunta nada (salvo en las ruinas de interior, que van libres desde el 3/12).
 - La página de Equipo es la versión de Pablo (la oscura a pantalla completa), no la metida en el libro (20/12).
 
 ---

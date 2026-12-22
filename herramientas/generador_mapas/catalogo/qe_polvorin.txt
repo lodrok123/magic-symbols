@@ -1,0 +1,32 @@
+; catalogo qe_polvorin
+; titulo El polvorín
+; tipo premio
+; necesita fuego+agua
+; validacion pendiente
+; pide fuego
+; resuelto muro.roto
+; espejo no
+; solo_mano si
+; bioma ruinas
+; dificultad 3
+; diseno El barril que abre el muro está unido por una mecha al que toca el cofre: si llega el fuego, se pierde el botín. (química del entorno, 22/12/2026)
+; alternativa A: Mojar el barril del medio y encender el del muro.
+; alternativa B: No usar la pólvora: calentar el muro y enfriarlo con agua.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua bb con flecha desde 4:6 | golpe fuego ba con flecha desde 3:6 | espera muro roto | max 5 | nunca bc explotado | durante 8 | abre cofre
+; prueba solucion B: golpe fuego muro con flecha desde 2:6 | golpe agua muro con flecha desde 2:6 | espera muro roto | max 5 | nunca bc explotado | durante 4 | abre cofre
+; prueba nada_directo: golpe fuego ba con flecha desde 3:6 | espera bc explotado | max 14
+; prueba nada_paso: no_cruza 2:4 a 2:2
+#########
+##..z####
+##.#z####
+##....###
+#......##
+#......##
+#......##
+.........
+; pieza cofre cofre 2 1 abre_si=!bc.explotado abierto=$NIVEL.$ID.cofre da=oro:60
+; pieza muro muro 2 3 golpes=2
+; pieza ba barril 3 3
+; pieza bb barril 4 3
+; pieza bc barril 3 1

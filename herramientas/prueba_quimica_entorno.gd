@@ -3,7 +3,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_quimica_entorno.gd
 ## 1 seto y tronco (la tabla de su material manda) · 2 barril · 3 el gas es una mecha · 4 la explosión prende · 5 choque térmico en el muro normal ·
 ## 6 el agua de una tinaja llega a todo eso · 7 con la regla apagada, lo de antes · 8 la previsión dice lo que pasa · 9 (22/12) la puerta común: el incendio, la explosión y el gas
-## alcanzan a setas, ramas, cajas y colmenas, y una regla se puede apagar en un solo nivel.
+## alcanzan a setas, ramas, cajas y colmenas, y una regla se puede apagar en un solo nivel · 10 (22/12) el jarrón de fuego prende lo que toca.
 
 const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
 const TINAJA = preload("res://objetos/tinaja_fragil_3d.gd")
@@ -83,6 +83,7 @@ func _escenario() -> void:
 	await _muros()
 	await _tinaja()
 	await _puerta_comun()
+	_jarron()
 	await _apagada()
 	_prevision()
 
@@ -397,6 +398,27 @@ func _puerta_comun() -> void:
 	QUIMICA.SIN_EN_NIVEL = antes
 	QUIMICA.llama_vecina(self, p3, 3.0, "hierba")
 	_ok("9 y al quitarla vuelve", s3.objeto == "seta_asada", s3.objeto)
+
+
+## 22/12: el jarrón de brasas o de resina prende lo que toca, aunque reviente arriba y en la casilla de delante; no lo de más allá ni lo mojado.
+func _jarron() -> void:
+	var p: Vector3 = _sitio()
+	var alto: Vector3 = Vector3(0.0, 2.2, 0.0)
+	var cerca: Reactivo3D = _pieza("seto", p + Vector3(Terreno3D.casilla * 0.55, 0.0, 0.0))
+	var lejos: Reactivo3D = _pieza("seto", p + Vector3(-Terreno3D.casilla * 1.5, 0.0, 0.0))
+	var mojado: Reactivo3D = _pieza("seto", p + Vector3(0.0, 0.0, Terreno3D.casilla * 0.6))
+	mojado.on_spell_hit(_r("water"), Vector3.ZERO)
+	JarronCargado.romper_en(self, "resina", p + alto, jugador, "lanzado")
+	_ok("10 el jarrón de resina prende el seto que toca", _arde(cerca))
+	_ok("10 y no el de casilla y media ni el mojado", not _arde(lejos) and not _arde(mojado))
+	var q: Vector3 = _sitio()
+	var s1: Reactivo3D = _pieza("seto", q + Vector3(Terreno3D.casilla * 0.55, 0.0, 0.0))
+	QUIMICA.apagadas["jarron_prende"] = true
+	JarronCargado.romper_en(self, "resina", q + alto, jugador, "lanzado")
+	_ok("10 con la regla apagada, solo su casilla", not _arde(s1))
+	QUIMICA.apagadas.erase("jarron_prende")
+	JarronCargado.romper_en(self, JarronCargado.BRASAS, q + alto, jugador, "lanzado")
+	_ok("10 el de brasas también prende lo que toca", _arde(s1))
 
 
 func _apagada() -> void:

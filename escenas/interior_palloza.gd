@@ -32,7 +32,30 @@ func montar() -> void:
 	if _tapa != null:
 		_tapa_cerrada = _tapa.transform
 	_montar_colisiones(self)
+	_cerrar_contorno()
 	_ajustar_camara()
+
+
+## 22/12/2026 · La palloza es un muro redondo dentro de una sala de 5×5 casillas: fuera del círculo, hasta el borde de la sala, queda suelo pintado (`_registrar_suelo`). Quien salía por
+## la puerta y rodeaba la choza llegaba al borde de la sala, y si al otro lado había suelo pintado (TiendaEste, a la que toca la columna x = 24 del mapa, rows 26-52) seguía andando
+## por él, fuera de la sala. El contorno de la sala son cuatro tablas finas por dentro de su borde (la forma de la sala, no casillas): no se ven (la sala está oculta), no tocan
+## nada fuera de ella y la choza no cambia.
+const GROSOR_CONTORNO := 0.25            ## fino: la puerta sale hasta el muro redondo (RADIO_MURO) y la tabla empieza detrás, a 5,5 u del centro
+const ALTO_CONTORNO := 2.0
+func _cerrar_contorno() -> void:
+	var medio: float = Terreno3D.casilla * 2.5
+	var cuerpo := StaticBody3D.new()
+	cuerpo.name = "SolidoContorno"
+	cuerpo.collision_layer = Terreno3D.CAPA_SOLIDO
+	cuerpo.collision_mask = 0
+	add_child(cuerpo, true)
+	for lado in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		var caja := BoxShape3D.new()
+		caja.size = Vector3(GROSOR_CONTORNO if lado.x != 0.0 else medio * 2.0, ALTO_CONTORNO, GROSOR_CONTORNO if lado.y != 0.0 else medio * 2.0)
+		var cs := CollisionShape3D.new()
+		cs.shape = caja
+		cs.position = Vector3(lado.x * (medio - GROSOR_CONTORNO * 0.5), ALTO_CONTORNO * 0.45, lado.y * (medio - GROSOR_CONTORNO * 0.5))
+		cuerpo.add_child(cs)
 
 
 func _registrar_suelo() -> void:

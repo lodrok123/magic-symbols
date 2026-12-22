@@ -287,6 +287,7 @@ func _crear_barril(pz: Pieza, cont: Node) -> void:
 	var ba := Barril3D.new()
 	ba.name = pz.id
 	ba.preparar(pz.celda, String(pz.p.get("tam", "normal")) == "pequeno")
+	ba.vuelve = ba.pequeno      # 22/12: si explota donde no debía, reaparece en su casilla
 	cont.add_child(ba)
 	pz.nodo = ba
 

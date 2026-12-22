@@ -181,6 +181,40 @@ func _huella_pieza(base: PackedVector3Array, esc: float, dy: float, modo: String
 	return {"vis": vis.keys(), "macizo": macizo}
 
 
+## 22/12/2026 · El suelo sobre el que está lo que se ve en la casilla `c` (de él cuelga la franja del cuerpo: BANDA_MIN..BANDA_MAX).
+## Una casilla libre: su `y_pies`. Una casilla bloqueada puede ser (a) la tapa de una cascada, que el terreno eleva y bajo la cual el cuerpo está a ras del suelo normal, o (b) una casa o un
+## árbol sobre una terraza (Monte Sumicio, a 2-3 u), cuyo cuerpo está sobre la terraza. Se distinguen mirando el suelo de las casillas libres de alrededor: el de la tapa de cascada es
+## más bajo, el de la terraza es el mismo. Antes (`minf(y_pies, alto_suelo)`) se medía bajo la terraza y toda casa de Sumicio salía como «muro invisible».
+func _suelo_de(c: Vector2i) -> float:
+	var y: float = Terreno3D.y_pies(c)
+	if not Terreno3D.bloqueada(c):
+		return y
+	for radio in range(1, 4):
+		var mejor: float = INF
+		for dz in range(-radio, radio + 1):
+			for dx in range(-radio, radio + 1):
+				if maxi(absi(dx), absi(dz)) != radio:
+					continue
+				var v: Vector2i = c + Vector2i(dx, dz)
+				if Terreno3D.en_mapa(v) and not Terreno3D.es_vacio(v) and not Terreno3D.bloqueada(v) and not Terreno3D.es_agua(v):
+					mejor = minf(mejor, Terreno3D.y_pies(v))
+		if mejor < INF:
+			return minf(y, mejor)
+	return minf(y, Terreno3D.alto_suelo)
+
+
+## 22/12/2026 · ¿Es `c` de una sala de interior que está oculta (Monte Sumicio las esconde hasta entrar: sus modelos no se ven pero sus cuerpos siguen en la física, lejos del pueblo)?
+## Lo que pasa dentro de una sala oculta no es el pueblo: no cuenta como muro invisible ni como disparo fantasma de quien juega en él.
+func _sala_oculta(c: Vector2i) -> bool:
+	var raiz: Node = maqueta.get_node_or_null("Interiores") if maqueta != null else null
+	if raiz == null:
+		return false
+	for sala in raiz.get_children():
+		if sala.has_method("contiene") and not (sala as Node3D).is_visible_in_tree() and bool(sala.call("contiene", c)):
+			return true
+	return false
+
+
 ## Todo lo demás que se dibuja como malla suelta (reactivos, NPC, puertas, cofres, terreno elevado…). Devuelve cuántas cuentan.
 func _planta_mallas(n: Node) -> int:
 	if n == jugador or n == jugador.get("pj"):
@@ -195,7 +229,7 @@ func _planta_mallas(n: Node) -> int:
 		var c: Vector2i = Terreno3D.celda_de(caja.get_center())
 		if Terreno3D.en_mapa(c) and caja.size.x <= LADO_MAX_MALLA and caja.size.z <= LADO_MAX_MALLA:
 			# en una casilla bloqueada que el terreno eleva (la terraza de una cascada: `y_pies` es su tapa) el cuerpo de quien choca está abajo, a ras del suelo normal
-			var suelo: float = minf(Terreno3D.y_pies(c), Terreno3D.alto_suelo) if Terreno3D.bloqueada(c) else Terreno3D.y_pies(c)
+			var suelo: float = _suelo_de(c)
 			if caja.position.y + caja.size.y > suelo + BANDA_MIN and caja.position.y < suelo + BANDA_MAX:
 				var tris := PackedVector3Array()
 				for v in mi.mesh.get_faces():
@@ -367,6 +401,9 @@ func _muestrear(nivel: String) -> void:
 			var p := Vector3((ix + 0.5) * PASO, 0.0, (iz + 0.5) * PASO)
 			var c: Vector2i = Terreno3D.celda_de(p) + lim.position
 			if not Terreno3D.en_mapa(c) or Terreno3D.es_vacio(c):
+				img.set_pixel(ix, iz, Color(0.0, 0.0, 0.0))
+				continue
+			if _sala_oculta(c):
 				img.set_pixel(ix, iz, Color(0.0, 0.0, 0.0))
 				continue
 			if Terreno3D.letra_de(c) == "~" and not Terreno3D.hielo_fisico(c):

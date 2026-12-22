@@ -14,6 +14,7 @@ extends Area3D
 ##   · BARRIL PEQUEÑO (`pequeno` = true; en el mapa `; pieza <id> barril x y tam=pequeno`): el mismo modelo a ×0,58 (0,55 de alto), que la jugadora COGE con E y LANZA con E (CargarObjeto3D, fila
 ##     `barril_pequeno`; se carga sobre la cabeza, no es «ligero»). Radio 1,6 u, daño 20 a enemigos y 12 a la jugadora, mecha de 2,4 s (más larga: hay que poder cogerlo, llevarlo y lanzarlo). Encendido (fuego,
 ##     rayo, otra explosión) la mecha corre también en brazos y en el aire y explota donde esté al acabar —¡también en las manos de la jugadora!— o al chocar (suelo, pared, enemigo), lo que pase antes.
+##     22/12/2026: el pequeño puesto por el mapa (`vuelve`) reaparece en su casilla a los 12 s de explotar (`rodar_3d.gd`): gastarlo mal no deja el puzle sin salida. El creado suelto se borra, como antes.
 ##     Sin encender no explota nunca: lanzado se queda donde cae. Cada barril pequeño es un cogible propio (sin casilla mientras viaja: `al_coger` / `al_soltar`, como Rompible3D).
 ## Qué NO hace: la colmena y otros assets (ver docs/BARRIL_EXPLOSION_2026-11-04.md).
 
@@ -68,6 +69,8 @@ const CORDON_LARGO: float = 0.22        ## u: lo que sobresale la mecha de la ta
 const COLOR_CORDON: Color = Color(0.62, 0.5, 0.34)
 
 var celda: Vector2i = Vector2i.ZERO
+var celda_mapa: Vector2i = Vector2i.ZERO ## la casilla en la que lo puso el mapa (`preparar`)
+var vuelve: bool = false                 ## true = al explotar reaparece en `celda_mapa` (lo pone `Puzle3D` al pequeño del mapa)
 var pequeno: bool = false                ## true = barril pequeño lanzable (ver arriba)
 var radio: float = RADIO                 ## alcance de ESTE barril (RADIO, o RADIO_PEQUENO)
 var alto: float = ALTO
@@ -101,6 +104,7 @@ var _punta: MeshInstance3D = null
 
 func preparar(p_celda: Vector2i, p_pequeno: bool = false) -> void:
 	celda = p_celda
+	celda_mapa = p_celda
 	pequeno = p_pequeno
 	_configurar()
 	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
@@ -670,7 +674,10 @@ func _explotar() -> void:
 	if _luz != null:
 		_luz.light_energy = 0.0
 	collision_layer = 0                                    # el nodo se queda (los puzles y las pruebas lo siguen consultando), pero ya no se golpea
-	if pequeno:
+	if pequeno and vuelve:
+		en_brazos = false      # CargarObjeto3D ve que ha explotado y le suelta las manos
+		(load("res://objetos/rodar_3d.gd") as GDScript).call("volver_tras_explotar", self)
+	elif pequeno:
 		queue_free()      # el pequeño viaja: si la jugadora lo llevaba en brazos, CargarObjeto3D ve que ya no existe y le suelta las manos
 
 

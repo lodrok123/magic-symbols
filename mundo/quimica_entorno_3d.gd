@@ -11,6 +11,8 @@ extends RefCounted
 ##   choque_muros      el muro agrietado normal también sufre el choque térmico (fuego y después agua o frío): vale por CHOQUE_GOLPES golpes de tierra.
 ##   fuego_cuece       22/12: la hierba y los arbustos que arden también alcanzan a las piezas del grupo GRUPO que tienen al lado: la seta se asa, las ramas dan
 ##                     carbón, la resina arde, la caja prende, la colmena se quema. Antes el incendio las rodeaba sin tocarlas.
+##   jarron_prende     22/12: el jarrón de brasas o de resina prende lo que TOCA al romperse. Antes solo valía para lo que había en la casilla donde caía, y lanzado
+##                     contra un seto se rompe en la de delante: la resina ardía a sus pies y el seto ni se enteraba.
 ##
 ## CÓMO SE AÑADE UNA PIEZA O UNA INTERACCIÓN NUEVA (22/12, docs/QUIMICA_ENTORNO_2026-12-21.md, «Añadir una interacción»):
 ##   1. Una PIEZA nueva: `add_to_group(QUIMICA.GRUPO)` y un método `recibir_fuego(desde: Vector3, causa: String) -> bool` (true si le ha hecho algo). Ya la alcanzan la
@@ -34,11 +36,14 @@ const REGLAS: Dictionary = {
 	"explosion_prende": "la explosión del barril prende lo inflamable, el gas y la hierba de su radio",
 	"choque_muros": "fuego y después agua o frío parten el muro agrietado",
 	"fuego_cuece": "la hierba y los arbustos que arden alcanzan a las piezas de al lado",
+	"jarron_prende": "el jarrón de brasas o de resina prende lo que toca al romperse",
 }
 ## nivel -> [reglas que no valen allí]. Para quitar un atajo de un nivel sin tocar la regla en los demás.
 static var SIN_EN_NIVEL: Dictionary = {}
 const GRUPO: String = "quimica3d"      ## las piezas con `recibir_fuego(desde, causa)`: ver la cabecera
 const FUEGO: RuneData = preload("res://nucleo/fire_rune.tres")
+const ALCANCE_JARRON: float = 0.95     ## casillas entre el sitio donde se rompe un jarrón y el centro de lo que prende: lo que tiene delante, no la casilla de más allá
+const JARRON_CAE: float = 2.6           ## u por debajo del golpe a las que aún llega: el jarrón revienta en lo alto de un seto (a 2,2 u) y el fuego le cae encima
 const ALCANCE_VECINA: float = 1.1      ## casillas: la propia y las cuatro de al lado (la hierba que arde)
 
 static var activa: bool = OS.get_environment("MS_QUIMICA") != "0"
@@ -125,6 +130,17 @@ static func explosion(arbol: SceneTree, punto: Vector3, radio: float) -> void:
 	var m: Object = Lanzador3D.mundo_s
 	if m != null and is_instance_valid(m) and m.has_method("_hierba_cerca"):
 		m.call("_hierba_cerca", punto, radio, Vector3.ZERO)
+
+
+## Un jarrón con fuego dentro se rompe en `punto`: prende lo que toca (lo mojado no, como siempre). La llama `JarronCargado.romper_en`. Devuelve a cuántas cosas.
+static func jarron(arbol: SceneTree, punto: Vector3) -> int:
+	if arbol == null or not vale("jarron_prende"):
+		return 0
+	var radio: float = ALCANCE_JARRON * Terreno3D.casilla
+	var n: int = fuego_en(arbol, func(p: Vector3) -> bool:
+		return Vector2(p.x - punto.x, p.z - punto.z).length() <= radio and p.y <= punto.y + Terreno3D.ALTO_NIVEL * 0.75 and p.y >= punto.y - JARRON_CAE, punto, "jarron")
+	_apuntar("jarron_prende", punto, n)
+	return n
 
 
 ## La hierba de la casilla `c` ya arde de verdad (la llama `ReaccionesSuelo3D.sincronizar_hierba`, UNA vez por casilla, al pasar a `quemada`): prende el gas que la cubre y

@@ -187,6 +187,14 @@ static var CATALOGO: Dictionary = {
 	"moneda":           {"f": ["kenney_monedas_0.ogg", "kenney_monedas_1.ogg"], "f_sn": ["sn_moneda_0.ogg", "sn_moneda_1.ogg"], "f_sint": ["moneda.wav"], "db": -14.0, "tono": 0.08},
 	# 29/10 (gamefeel lote 3): la capa de combate (en bucle; la pone Sensacion3D.DirectorSensacion con su propio volumen) y el remate al limpiar la sala.
 	"combate_loop":     {"f": ["combate_loop.wav"],     "db": -17.0, "tono": 0.0},
+	# 22/12 (Pablo eligió la familia B, arpa y flauta): la melodía de sala o de grupo vencido, la corta de puzle y una nota del arpegio por enemigo. `audio/gen_sfx_resolucion.py`. Tono fijo: van afinadas entre sí.
+	"resolucion_sala": {"validado": true, "f": ["resolucion_sala.ogg"], "db": -3.5, "tono": 0.0},
+	"resolucion_puzle": {"validado": true, "f": ["resolucion_puzle.ogg"], "db": -3.5, "tono": 0.0},
+	"nota_caida_0": {"validado": true, "f": ["nota_caida_0.ogg"], "db": -3.5, "tono": 0.0},
+	"nota_caida_1": {"validado": true, "f": ["nota_caida_1.ogg"], "db": -3.5, "tono": 0.0},
+	"nota_caida_2": {"validado": true, "f": ["nota_caida_2.ogg"], "db": -3.5, "tono": 0.0},
+	"nota_caida_3": {"validado": true, "f": ["nota_caida_3.ogg"], "db": -3.5, "tono": 0.0},
+	"nota_caida_4": {"validado": true, "f": ["nota_caida_4.ogg"], "db": -3.5, "tono": 0.0},
 	"sala_limpia": {"validado": true, "f_sn": ["sn_rev_sala_limpia.wav"], "f": ["rev_sala_limpia_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX T01
 	# 29/10 (gamefeel lote 4, Juego; audio/gen_sfx_sensacion.py). El cuerpo que encaja un golpe (`Combate3D.snd_golpe` por familia), la jugadora que lo encaja, el latido
 	# de la vida baja (bucle, `Sensacion3D.DirectorSensacion`), la voltereta, el clic de «ya puedes otra vez», el proyectil contra el mundo y el aro de carga (bucle).

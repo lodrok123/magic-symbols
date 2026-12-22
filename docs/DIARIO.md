@@ -18388,3 +18388,48 @@ Pablo: «Revisa los errores y fugas de memoria que tiene el proyecto, busca solu
 - Pablo (Codex, 22/12): «Prueba a separar un poco más los árboles para que se vean mejor los troncos y concentra la luz en menos puntos […] Buscamos una estetica de cuento que pueda confrontarse con partes mas oscuras de la historia».
 - **Montado** (`arboleda_fraga.gd`, `fraga_luz.gd`): copas que buscan hueco entre sus vecinas, menos reflejos amarillos, sombras hacia el azul petróleo y noche con menos luz en las hojas. Raíces y colisiones no cambian. Las ruinas, tampoco.
 - Comparador de Codex: 72 capturas de los tres bosques. Pablo aún no ha dado veredicto de esta pasada.
+
+## 22/12/2026 · Decisión: el mapa del libro se queda a tinta y acuarela
+
+Pablo (chat, 22/12), sobre la entrega del mapa que enseña Marimanta: «Vale, se queda». Queda aceptado el estilo de la página Mapa. Aún no se ha visto en partida.
+
+## 22/12/2026 · El barril pequeño vuelve a su sitio
+
+Pablo (chat): «Arréglalo», sobre el barril pequeño que se perdía al explotar donde no debía.
+
+- El barril pequeño puesto por el mapa (`Barril3D.vuelve`, lo pone `escenas/puzle.gd`) reaparece en su casilla a los 12 s de explotar: en el suelo, en brazos o en el aire. El creado suelto se borra, como antes.
+- El que la jugadora deja a mano en otra casilla se queda allí, aunque se aleje: puede estar pisando una placa.
+- Pruebas: 12 casos nuevos (16) en `prueba_barril_explosion`, 0 fallos; `prueba_choques`, `prueba_golpe_cuerpo`, `prueba_quimica_entorno` y `prueba_formas_interaccion`, 0 fallos. En «El barril que hay que llevar», gastarlo mal, esperar y resolverlo funciona.
+- `prueba_jarron_cargado` da 2 fallos (E6 y E7, el arquero no tensa el arco). Con el código anterior de `cargar_objeto_3d.gd` falla igual: no viene de este cambio.
+
+## 22/12/2026 · La química se queda, y once puzles que la usan
+
+- **DECISIÓN de Pablo (chat, 22/12):** «Se queda. Diseña integraciones acordes y mejora puzzles existentes con este enfoque. Cuando diseñes al menos unos 10 nuevos o mejores existentes has commit y prepara salas para probar». La química del entorno queda aceptada en el juego.
+- **Once puzles (plantillas `qe_*`), seis mejoran uno que ya existía.** Cueva: El aliento de la seta, La galería cortada (`tf_galeria_minera`), Una sola chispa (`setas_veneno`), El barril empapado (`barril_muro`). Bosque: La mecha bajo la gotera, Pólvora tras la ventana, La resina a la otra orilla (`lf_jarron_une_llamas`), Las zarzas que se tapan. Gondemunde: El muro al rojo (`choque_termico`), El polvorín, La mecha de dos puntas (`lf_mecha_bifurcada`). Las plantillas originales no se han tocado.
+- **Cada uno tiene dos o tres soluciones medidas en el motor** y pruebas de lo que no debe resolverlo (`comprobar_puzles_agua.gd`): 0 fallos en los once. No están en ningún nivel oficial: esperan el veredicto de Pablo.
+- **Para jugarlos:** `tools/probar_quimica_puzles.cmd` (niveles PtQuimicaCueva, PtQuimicaBosque y PtQuimicaRuinas, lote `revision_quimica`). En el laboratorio de conceptos: `tools/revisar_conceptos_quimica.cmd`, tanda `docs/conceptos/quimica_2212`.
+- **Fallo encontrado al diseñarlos:** un jarrón de resina o de brasas lanzado contra un seto no lo prendía, porque se rompe en la casilla de delante. Regla nueva `jarron_prende`: prende lo que toca; lo mojado y lo de más allá, no.
+- **La gotera se ve de agua:** la cabeza que echa agua es de piedra gris, con la boca azul y gotas. Antes era el mismo dragón rojo con brasas que el de fuego. Vale también para `gotera_brasero`.
+- **El comprobador sabe cargar objetos:** pasos `lleva` y `lanza`.
+- **Descartado:** un prado que queme dos sogas a la vez. El fuego de la hierba pasa a una sola casilla vecina cada vez y se acaba en el primer objeto que prende.
+- **Pruebas:** prueba_quimica_entorno (con el caso del jarrón), prueba_gotera y prueba_recoger_lanzar, 0 fallos. prueba_jarron_cargado, los dos del arquero que ya fallaban. El cuelgue de escenario_playtest_eow pasa igual con `MS_QUIMICA=0`: no viene de la química.
+
+## 22/12/2026 — SFX: melodía de sala y puzle resueltos (Pablo elige la B, arpa y flauta)
+
+- **DECISIÓN de Pablo (22/12):** «B, arpa y flauta», entre las tres familias de output/resolucion_sfx_2026-12-22/index.html. Montada en el juego, idéntica a la que escuchó.
+- **Cómo suena:** cada enemigo vencido da una nota del arpegio (`nota_caida_0..4`; varios a la vez suenan seguidos). Con el último, tras 0,45 s, la melodía (`resolucion_sala`), y a los 1,9 s se abre la reja. La flag y el cofre no esperan: solo la reja. Los puzles dan la corta (`resolucion_puzle`).
+- **Criterio propio, sin confirmar con Pablo:** un enemigo suelto conserva las cuerdas de siempre; una pieza que se abre y se cierra da la melodía solo la primera vez y luego el sonido breve; una melodía no se pisa con otra. El brasero del linde y el fin de nivel siguen con los suyos.
+- **Dónde:** `presentacion/logros_3d.gd` (`sonar_sala`, `nota_caida`, `espera_reja`, `_sfx_puzle`; ajustes `RESPIRO_SALA` y `ESPERA_REJA`), `sensacion_3d.gd` (`muerte`), `CerrojoPuzle.abrir` en `escenas/puzle.gd`. Sonidos propios: `audio/gen_sfx_resolucion.py`.
+- **Comprobado en la sala 7 del Bosque 01** (enemigos quitados por código): nota, melodía a +0,48 s y reja a +1,85 s; melodía a −15,5 LUFS, pico −4,7 dB. Falta que Pablo lo juegue.
+- **Pruebas:** prueba_resolucion_sala.gd nueva, a 0. prueba_logros cambia el orden esperado: la reja va después del cofre. De las otras pruebas de sonido, salas y logros, las que fallan ya fallaban; prueba_bosque_02_recorrido da los mismos 20 fallos con y sin el cambio. escenario_playtest_eow se cuelga en el paso 1.8 también sin él (tarjeta en «Por hacer»), así que ahí la sala cerrada queda sin comprobar.
+
+## 22/12/2026 — La ruta de la demo se juega hasta el tránsito al pantano (rama claude/ruta-pantano)
+
+- **Qué hay:** ocho niveles seguidos, de la cueva de Terra Fina al borde de la ciénaga, donde sale «Fin de la demo». Falta Ruinas 02 (identidad sin decidir), que irá entre Gondemunde y el tránsito. Pablo aún no lo ha jugado.
+- **Canouro:** la salida es el portón del norte, cerrado hasta vencer al jefe. Al volver, el jefe no reaparece.
+- **Gondemunde:** agua en la quinta celda, tres obras que se ven y se guardan, Torre da Hedra por plantas y tierra en la cima; la tierra abre el umbral de la Mourindade. Solo plantillas ya aceptadas. En la planta 2, `rele_braseros` va con tres braseros en vez de cuatro porque la sala tiene cinco casillas de ancho. Descartado `b1_tres_braseros`: con los huecos por página de la ruta el muro cubre dos casillas y no llega a los tres (en el comprobador pasa porque agranda el libro).
+- **Las plantas de la torre son salas aparte** del mapa (filas 33-54) unidas por un fundido. Terreno3D no admite filas a partir de la 55.
+- **Monte Sumicio no tenía 460 u² de muro invisible:** la medida buscaba los modelos a la altura del suelo base y el pueblo está en terrazas. Corregida, 0,2 u². Sí había una fuga real por detrás de la tienda del este, ya cerrada.
+- **Pruebas nuevas:** `tools/pruebas_ruta.cmd` (una por nivel), prueba_ruinas01_recorrido (A, B, C, andando y sin recolocar), prueba_solidez_sumicio. prueba_recorrido_sumicio sigue ya la ruta de hoy.
+- **Resultado con la principal fusionada (b4dc18b8c):** los ocho niveles bien; ruta, recorridos de Gondemunde, Canouro y Sumicio, 0 fallos. Todo sin ventana, salvo las capturas.
+- **Build ligera:** medido qué usa la ruta (1,91 de 5,22 GB) y qué se puede excluir (2,61 GB seguros). `preparar_demo --ligera` está preparado, sin exportar ni probar.

@@ -61,7 +61,8 @@ func _initialize() -> void:
 	Logros3D._ms_sala = -99999
 	Logros3D.reproducir("sala_limpia", Vector3(60, 0, 60), null, _mundo)
 	Logros3D.sonar_sala(nodo)
-	_ok("3 «sala_limpia» suena una sola vez", Sfx.veces("sala_limpia") == 1 and Sfx.veces("logro_acierto") == 0, str(Sfx.CONTEO))
+	await create_timer(Logros3D.RESPIRO_SALA + 0.15, true, false, true).timeout
+	_ok("3 «sala_limpia» suena una sola vez", Sfx.veces("resolucion_sala") == 1 and Sfx.veces("sala_limpia") == 0, str(Sfx.CONTEO))
 	p = _ultimo(Voz)
 	_ok("3 y en el oído, no a 85 u", p != null and p.global_position.length() < 2.0, str(p.global_position if p != null else Vector3.INF))
 	Logros3D.reproducir("paso_puzle", Vector3(4, 0, 0), null, _mundo)

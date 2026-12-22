@@ -49,9 +49,22 @@ const COLA_S: float = 2.5                   ## s que sigue sin velo al salir de 
 const OBJETO_MOTE: String = "bulbo_luz"
 const COLOR_MOTE: Color = Color(1.0, 0.62, 0.22)   ## luz cálida, como la antorcha (la fría de las setas no le hace nada)
 
-## 16/12/2026 (ruta de la demo: la Cueva del Canouro es el final): al caer el jefe se cierra la demo (`FinDemo`). false = sala de prueba sin final.
+## 21/12/2026 (la ruta sigue a Ruinas 01): la Cueva del Canouro ya NO es el final. Al caer el jefe se guarda la victoria en la flag `F_VENCIDO`, que abre el portón de la pared
+## norte (regla del mapa PtCanouroJefe.txt) y enciende la luz de fuera. Con la flag ya puesta al montar (volver desde Ruinas 01, cargar partida) no hay jefe ni presentación:
+## el portón nace abierto y la sala queda con sus antorchas apagadas. `fin_de_demo` (el nombre viene del 16/12) = «esta sala lleva la victoria»; false (Canouro.tscn,
+## CanouroFase1.tscn y otras salas de prueba) = sin flag ni portón. El «Fin de la demo» sale ahora al llegar al borde de la ciénaga (escenas/transito_pantano.gd).
+const F_VENCIDO: String = "ptcanourojefe.jefe.hecho"     ## las flags se escriben nivel.sala.hecho (Flags.nombre_valido)
+const CELDA_PORTAL: Vector2i = Vector2i(6, 1)            ## el portón de la salida (pieza `portal_norte` del mapa)
+const LUZ_PORTAL_COLOR: Color = Color(1.0, 0.95, 0.8)    ## el día de fuera
+const LUZ_PORTAL_ENERGIA: float = 2.2
+const LUZ_PORTAL_RADIO: float = 5.5
+const LUZ_PORTAL_ALTO: float = 1.4
+const T_LUZ_PORTAL: float = 2.0                          ## s que tarda en encenderse la luz
 @export var fin_de_demo: bool = true
 var jefe: Combate3D = null
+var vencido_de_antes: bool = false          ## la flag ya estaba puesta al montar: no hay jefe (lo leen las pruebas)
+var luz_portal: OmniLight3D = null
+var _flag_leida: bool = false
 var en_luz: bool = false                   ## lo leen las pruebas
 var con_modelo_propio: bool = false         ## salió con arte/modelos/canouro_jefe.glb
 var motes: Array = []                       ## [{p: Vector3, t: float}] charcos de luz vivos
@@ -95,7 +108,16 @@ func _physics_process(delta: float) -> void:
 	if _m == null:
 		return
 	if jefe == null:
-		_crear_jefe()
+		if not _flag_leida:
+			# Se lee en el primer fotograma y no en `_ready`: al cargar una partida («Continuar») las flags del archivo las pone `Partida.aplicar_continuar`, que corre
+			# en el `_ready` de la escena, DESPUÉS del de sus hijos (medido 22/12: leída en `_ready`, salía el jefe con la victoria guardada).
+			_flag_leida = true
+			vencido_de_antes = fin_de_demo and Flags.i().tiene(F_VENCIDO)
+		if vencido_de_antes:
+			_rescoldos()                          # sin jefe: solo se ve dónde están las antorchas apagadas y se enciende la luz del portón
+			_luz_del_portal()
+		else:
+			_crear_jefe()
 		return
 	t_sin_rescoldos = maxf(0.0, t_sin_rescoldos - delta)
 	_rescoldos()
@@ -108,8 +130,11 @@ func _physics_process(delta: float) -> void:
 		for mat in _marcas:
 			mat.set_shader_parameter("restante", 0.0)
 		_hud.text = "El Canouro ha caído."
-		if fin_de_demo and not FinDemo.terminada():
-			FinDemo.terminar(self, jefe.position + Vector3.UP if is_instance_valid(jefe) else Vector3.ZERO)      # 16/12: esta cueva es el final de la ruta de la demo
+		if fin_de_demo and not Flags.i().tiene(F_VENCIDO):
+			Flags.i().poner(F_VENCIDO)            # 21/12: abre el portón (regla del mapa) y se recuerda al volver o cargar
+			PlayLog.event("canouro_vencido", {})
+		if fin_de_demo:
+			_luz_del_portal()
 		if presentacion != null:
 			presentacion.fijar_vida(0.0)
 			presentacion.ocultar_barra()
@@ -129,6 +154,21 @@ func _physics_process(delta: float) -> void:
 	_hud.text = "%s\nAntorchas: fuego (20 s)   ·   Motes en la bolsa: %d (G)" % ["SIN VELO" if cv2.expuesto() else "con velo", Estado.i().cuenta(OBJETO_MOTE)]
 	if texto_extra != "":
 		_hud.text = texto_extra + "   ·   " + _hud.text
+
+
+## La luz de fuera sobre el portón de la salida: sale despacio y se queda. Se llama cada fotograma una vez vencido el jefe; crea la luz la primera vez.
+func _luz_del_portal() -> void:
+	if luz_portal == null:
+		luz_portal = OmniLight3D.new()
+		luz_portal.name = "LuzPortal"
+		luz_portal.light_color = LUZ_PORTAL_COLOR
+		luz_portal.light_energy = 0.0
+		luz_portal.omni_range = LUZ_PORTAL_RADIO
+		luz_portal.shadow_enabled = false
+		_m.add_child(luz_portal)
+		luz_portal.global_position = Terreno3D.centro_de(CELDA_PORTAL, Terreno3D.y_pies(CELDA_PORTAL)) + Vector3(0.0, LUZ_PORTAL_ALTO, 0.0)
+	var paso: float = LUZ_PORTAL_ENERGIA * get_physics_process_delta_time() / T_LUZ_PORTAL
+	luz_portal.light_energy = minf(luz_portal.light_energy + paso, LUZ_PORTAL_ENERGIA)
 
 
 func _avisos(cv2: CanouroV2) -> void:
@@ -198,7 +238,10 @@ func _poner_mote(c: Vector2i) -> BotinObjeto3D:
 
 ## Cada antorcha lleva su rescoldo (se crea la primera vez); encendida, se oculta: ya alumbra su llama.
 func _rescoldos() -> void:
-	for r in (_m.get("_reactivos") as Array):
+	var reactivos: Variant = _m.get("_reactivos")
+	if not reactivos is Array:
+		return
+	for r in (reactivos as Array):
 		if not is_instance_valid(r) or r.tipo != "brasero":
 			continue
 		var luz: OmniLight3D = (r as Node3D).get_node_or_null("Rescoldo") as OmniLight3D

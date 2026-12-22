@@ -1,0 +1,805 @@
+extends "res://herramientas/prueba_camino_transitable.gd"
+## 21/12/2026 · UNA PRUEBA RÁPIDA POR NIVEL DE LA RUTA. Hay cientos de pruebas y algunas pasan de 25 min: ninguna dice de un vistazo si la ruta está sana. Esta vale para cualquier
+## nivel de `Niveles.RUTA_DEMO` (un nivel por proceso, que si no la escena anterior falsea la siguiente) y mira seis cosas:
+##   1 · monta y queda listo (`Niveles._lista`), con Puzle3D y Zonas3D sin avisos. Los errores de script los ve el corredor (`herramientas/pruebas_ruta.py`) en el registro.
+##   2 · los hechizos del libro son exactamente los de la ruta (`Niveles.hechizos_ruta`): ni uno de menos ni uno de más.
+##   3 · de CADA entrada del nivel (y del punto donde aparece al cargar) se llega andando, con las colisiones de verdad, a la salida de la ruta. Lo hace
+##       `prueba_camino_transitable.gd` (no se copia: esta prueba la hereda y la llama una vez por entrada, colocando antes a la jugadora en ella).
+##   4 · los cofres con glifo, sello u objeto clave existen como nodo y se llega a ellos (lo mismo: lo da el camino).
+##   5 · guardar en mitad del nivel (el autoguardado, que es lo que usa el juego), recargar con «Continuar» y seguir: casilla, vida, flags y cofre abierto.
+##   6 · cada salida lleva a un nivel que existe y a una entrada que existe en él; se mira en el mapa de letras sin montar el destino (y, donde las salidas se crean por código,
+##       como en Monte Sumicio, en los nodos del nivel ya montado y en los textos de sus scripts).
+## La lista de niveles sale siempre de la tabla (`_niveles_de_la_tabla`): si alguien añade un tramo, esta prueba lo acepta sin tocarla.
+## Con tope propio de tiempo (`tope=<s>`, 900 por defecto): un hilo vigila y, si el nivel no acaba, lo dice (FALLO … TOPE DE TIEMPO) y mata el proceso.
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_nivel_ruta.gd -- <Nivel> [tope=<s>] [sin_camino]
+## Acaba con «FALLOS: n». Las partidas van a una carpeta de prueba (no toca las ranuras de Pablo).
+
+const CARPETA_RUTA: String = "user://prueba_nivel_ruta/"
+const TOPE_DEFECTO_S: int = 900            ## s de pared para todo el nivel
+const ESPERA_LISTA_MS: int = 60000         ## ms de pared como tope esperando a que el nivel esté listo
+const PASOS_LEJOS: int = 6                 ## casillas que se aparta la jugadora del arranque para guardar «en mitad del nivel»
+const VIDA_PRUEBA: float = 61.0            ## la vida con la que se guarda (menos que la máxima, para que se note)
+const FLAG_PRUEBA: String = "pruebaruta.guardado.hecho"
+const VALOR_FLAG_PRUEBA: int = 7
+const S_ABRIR_COFRE: float = 8.0           ## s de juego esperando a que acabe la tapa del cofre
+const FOTOGRAMAS_FORMAS: int = 260         ## fotogramas para que Terreno3D encuentre las formas de los objetos (los mismos que espera la clase de arriba)
+const S_BOTIN_ASENTADO: float = 3.0       ## s de juego tras abrir el cofre hasta que el botín está en la mochila
+const TOLERANCIA_VIDA: float = 2.0
+
+var _fase: String = "inicio"               ## para el hilo vigilante: dónde se quedó
+var _fin: bool = false
+var _monto: bool = false                   ## el nivel montó y la fase 1 pudo hacerse
+var _hilo: Thread = null
+var _entrada_pendiente: String = ""        ## entrada donde se coloca a la jugadora al montar para la fase de camino ("" = donde aparece al cargar)
+var _run_etiqueta: String = ""
+var _salida_ruta: String = ""              ## id de la salida de la ruta en este nivel ("" = es el último)
+var _destino_ruta: String = ""
+var _entradas_vivas: Array = []            ## [{nombre, celda}] de los nodos `entrada_nivel` del nivel montado
+var _celda_inicio: Vector2i = Vector2i(-1, -1)
+var _especiales: Dictionary = {}           ## id del cofre con glifo, sello u objeto clave → por qué
+var _especiales_fallan: int = 0
+var _pisadas_enlaces: Dictionary = {}      ## casillas que se pisan contando los enlaces reales del nivel (`_con_enlaces`); vacío si el nivel no tiene
+var _avisados: Dictionary = {}             ## casillas de paso estrecho ya avisadas
+var _arenas_de_jefe: Array = []            ## Rect2i: arenas cuyo jefe cierra su boca al despertar y la abre al caer; la prueba no lo mata, así que desde dentro no se mide lo de fuera
+var _salidas_vivas: Array = []             ## [{id, destino}] de los nodos `salida_nivel`
+
+
+func _escenario() -> void:
+	var nivel: String = ""
+	var tope_s: int = TOPE_DEFECTO_S
+	var con_camino: bool = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("tope="):
+			tope_s = a.substr(5).to_int()
+		elif a.begins_with("tapar="):
+			pass                                     # lo lee `_casilla_a_tapar`
+		elif a == "sin_camino":
+			con_camino = false
+		elif not a.begins_with("-"):
+			nivel = a
+	_hilo = Thread.new()
+	_hilo.start(_vigilar.bind(tope_s))
+	var niveles: Array = _niveles_de_la_tabla()
+	_ok("0 se ha dicho qué nivel comprobar (-- <Nivel>; los de la tabla: %s)" % str(niveles), nivel != "")
+	if nivel != "":
+		_ok("0 %s está en la tabla Niveles.RUTA_DEMO" % nivel, niveles.has(nivel), str(niveles))
+	if nivel != "" and niveles.has(nivel):
+		for t in Niveles.RUTA_DEMO:
+			if String(t[0]) == nivel:
+				_salida_ruta = String(t[1])
+				_destino_ruta = String(t[2])
+		print("      nivel %s · salida de la ruta: %s" % [nivel, ("«%s» → %s" % [_salida_ruta, _destino_ruta]) if _salida_ruta != "" else "ninguna (último de la tabla)"])
+		_ok("0 %s tiene escena (Niveles.ESCENAS)" % nivel, Niveles.existe(nivel), Niveles.escena_de(nivel))
+		if Niveles.existe(nivel):
+			Partida.carpeta = CARPETA_RUTA
+			Partida.continuar = false
+			_vaciar_carpeta()
+			await _fase_montaje(nivel)
+			if con_camino and _monto:
+				await _fase_camino(nivel)
+			elif con_camino:
+				print("AVISO %s: no se sigue con el camino porque el nivel no montó" % nivel)
+	_vaciar_carpeta()
+	Partida.carpeta = Partida.CARPETA_DEFECTO
+	Partida.AUTOGUARDADO_EN_HEADLESS = false
+	Partida.continuar = false
+	_fin = true
+	_hilo.wait_to_finish()
+
+
+## El perro guardián: corre en su hilo (el camino fino es un bucle sin esperas, un temporizador del juego no se oiría).
+func _vigilar(tope_s: int) -> void:
+	var t0: int = Time.get_ticks_msec()
+	while not _fin and Time.get_ticks_msec() - t0 < tope_s * 1000:
+		OS.delay_msec(500)
+	if not _fin:
+		print("FALLO 9 TOPE DE TIEMPO: el nivel no acabó en %d s (se quedó en la fase «%s»)" % [tope_s, _fase])
+		print("FALLOS: %d" % (_fallos + 1))
+		OS.kill(OS.get_process_id())
+
+
+## Los niveles de la ruta, en orden, SALIDOS DE LA TABLA: el primero de cada tramo y el destino del último.
+func _niveles_de_la_tabla() -> Array:
+	var r: Array = []
+	for t in Niveles.RUTA_DEMO:
+		var origen: String = String(t[0])
+		var destino: String = String(t[2]).get_slice(Niveles.SEPARADOR, 0)
+		if origen != "" and not r.has(origen):
+			r.append(origen)
+		if destino != "" and not r.has(destino):
+			r.append(destino)
+	return r
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Fase 1: montar, hechizos, cofres, guardar y salidas
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _fase_montaje(nivel: String) -> void:
+	_fase = "montaje"
+	Flags.nuevo()
+	Estado.nuevo()
+	kit_de_pruebas = false                         # el kit de verdad de cada escena
+	var horneado: bool = HorneadorNivel.existe_nivel(nivel)
+	await cargar(Niveles.escena_de(nivel), horneado)
+	if maqueta == null or jugador == null:
+		return
+	_monto = true
+	# 1 · listo
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < ESPERA_LISTA_MS and not Niveles._lista(self, maqueta):
+		await process_frame
+	_ok("1 %s monta y queda listo (Niveles._lista)" % nivel, Niveles._lista(self, maqueta), "%d ms de pared" % (Time.get_ticks_msec() - t0))
+	var sin_compilar: Array = _scripts_sin_compilar(Niveles.escena_de(nivel))
+	_ok("1 %s: los scripts de su escena compilan" % nivel, sin_compilar.is_empty(), "no compilan: %s" % str(sin_compilar))
+	await avanzar(30)
+	await _preparar_nivel(nivel)
+	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
+	var zonas: Node = maqueta.get_node_or_null("Zonas3D")
+	_ok("1 %s: Puzle3D monta sus piezas sin avisos" % nivel, pz == null or pz.avisos.is_empty(), str(pz.avisos) if pz != null else "")
+	_ok("1 %s: Zonas3D lee sus zonas sin avisos" % nivel, zonas == null or (zonas.get("avisos") as Array).is_empty(), str(zonas.get("avisos")) if zonas != null else "")
+	_celda_inicio = celda_jugador()
+	for e in get_nodes_in_group("entrada_nivel"):
+		if is_instance_valid(e):
+			_entradas_vivas.append({"nombre": String(e.get("nombre")), "celda": e.get("celda")})
+	for s in get_nodes_in_group("salida_nivel"):
+		if is_instance_valid(s):
+			_salidas_vivas.append({"id": String(s.name), "destino": String(s.get("destino"))})
+	print("      aparece en %s · entradas: %s · salidas montadas: %s" % [str(_celda_inicio), str(_entradas_vivas), str(_salidas_vivas)])
+	# 2 · hechizos
+	_fase = "hechizos"
+	_comprobar_hechizos(nivel)
+	# 4 · cofres especiales
+	_fase = "cofres"
+	_comprobar_cofres(nivel, pz)
+	# 6 · salidas
+	_fase = "salidas"
+	_comprobar_salidas(nivel)
+	# 5 · guardar, recargar, seguir
+	_fase = "guardado"
+	await _comprobar_guardado(nivel, horneado)
+	if maqueta != null:
+		maqueta.queue_free()
+		maqueta = null
+		jugador = null
+		await avanzar(6)
+
+
+func _conjunto(v: Variant) -> Array:
+	var r: Array = []
+	for x in v:
+		r.append(String(x))
+	r.sort()
+	return r
+
+
+func _comprobar_hechizos(nivel: String) -> void:
+	var esperado: Dictionary = Niveles.hechizos_ruta(nivel)
+	var ahora: Dictionary = {"sellos": _conjunto(Repertoire.active_elements()), "glifos": _conjunto(Repertoire.active_sigils())}
+	var detalle: Array = []
+	for clave in ["sellos", "glifos"]:
+		var debe: Array = _conjunto(esperado.get(clave, []))
+		var tiene: Array = ahora[clave]
+		var faltan: Array = []
+		var sobran: Array = []
+		for x in debe:
+			if not tiene.has(x):
+				faltan.append(x)
+		for x in tiene:
+			if not debe.has(x):
+				sobran.append(x)
+		if not faltan.is_empty() or not sobran.is_empty():
+			detalle.append("%s: faltan %s, sobran %s" % [clave, str(faltan), str(sobran)])
+	_ok("2 %s: los hechizos del libro son los de la ruta (sellos %s · glifos %s)" % [nivel, str(ahora["sellos"]), str(ahora["glifos"])], detalle.is_empty(), "; ".join(detalle))
+
+
+## Los cofres que dan un glifo, un sello o un objeto clave: se anotan en `_especiales` (el camino los comprueba luego) y se mira que cada uno del mapa existe montado.
+func _comprobar_cofres(nivel: String, pz: Puzle3D) -> void:
+	_especiales.clear()
+	for c in get_nodes_in_group("e_cofre"):
+		if not is_instance_valid(c):
+			continue
+		var da_v: Variant = c.get("da")
+		var por: String = _por_que_especial(String(c.get("glifo")), String(c.get("sello")), da_v if da_v is Array else [])
+		if por != "":
+			_especiales[String(c.name)] = por
+	var faltan: Array = []
+	var del_mapa: int = 0
+	for linea in _m["lineas"]:
+		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if t.size() < 5 or t[0] != "pieza" or t[2] != "cofre":
+			continue
+		var glifo: String = ""
+		var sello: String = ""
+		var da: Array = []
+		for k in range(5, t.size()):
+			if t[k].begins_with("glifo="):
+				glifo = t[k].substr(6)
+			elif t[k].begins_with("sello="):
+				sello = t[k].substr(6)
+			elif t[k].begins_with("da="):
+				for par in t[k].substr(3).split("+", false):
+					da.append({"que": par.get_slice(":", 0)})
+		if _por_que_especial(glifo, sello, da) == "":
+			continue
+		del_mapa += 1
+		var nodo: Node = pz.nodo(t[1]) if pz != null else null
+		if nodo == null or not nodo.is_in_group("e_cofre"):
+			faltan.append(t[1])
+	_ok("4 %s: los %d cofres del mapa con glifo, sello u objeto clave existen montados (en total, con los hechos por código: %d)" % [nivel, del_mapa, _especiales.size()],
+		faltan.is_empty(), "faltan: %s" % str(faltan))
+	if not _especiales.is_empty():
+		print("      cofres especiales: %s" % str(_especiales))
+
+
+func _por_que_especial(glifo: String, sello: String, da: Array) -> String:
+	if glifo != "":
+		return "glifo " + glifo
+	if sello != "":
+		return "sello " + sello
+	for d in da:
+		var id: String = String((d as Dictionary).get("que", ""))
+		if id != "" and Objetos.existe(id) and Objetos.categoria_bd(id) in ["clave", "glifo"]:
+			return "clave " + id
+	return ""
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  6 · salidas y entradas, sin montar el destino
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _comprobar_salidas(nivel: String) -> void:
+	var todas: Dictionary = {}                      # id → destino
+	for s in _salidas_del_mapa(nivel):
+		todas[String(s["id"])] = String(s["destino"])
+	for s in _salidas_vivas:
+		todas[String(s["id"])] = String(s["destino"])
+	_ok("6 %s tiene salidas" % nivel, not todas.is_empty() or _salida_ruta == "", str(todas))
+	var compilados: Dictionary = {}
+	for id in todas:
+		var destino: String = todas[id]
+		var p: PackedStringArray = Niveles.partir(destino)
+		if p.is_empty():
+			_ok("6 %s: la salida «%s» tiene un destino bien escrito (<Nivel>:<entrada>)" % [nivel, id], false, "«%s»" % destino)
+			continue
+		var existe: bool = Niveles.existe(p[0])
+		var como: String = _entrada_existe(p[0], p[1]) if existe else ""
+		_ok("6 %s: la salida «%s» lleva a %s, que existe y tiene la entrada «%s»" % [nivel, id, p[0], p[1]], existe and como != "",
+			"nivel %s · entrada %s" % ["existe" if existe else "NO EXISTE", "no está en ningún sitio" if como == "" else "(" + como + ")"])
+		if existe and not compilados.has(p[0]):
+			var malos: Array = _scripts_sin_compilar(Niveles.escena_de(p[0]))
+			compilados[p[0]] = true
+			_ok("6 %s: los scripts de la escena de %s (el destino de «%s») compilan" % [nivel, p[0], id], malos.is_empty(), "no compilan: %s" % str(malos))
+		if como == "texto de script":
+			print("AVISO 6 %s: la entrada «%s» de %s solo se encontró como texto en sus scripts (las crea el código): no se puede comprobar sin montarlo" % [nivel, p[1], p[0]])
+	if _salida_ruta != "":
+		_ok("6 %s: la salida de la ruta «%s» existe y lleva a %s" % [nivel, _salida_ruta, _destino_ruta], todas.get(_salida_ruta, "") == _destino_ruta, "lleva a «%s»" % todas.get(_salida_ruta, "(no existe)"))
+
+
+## Los scripts de una escena (los `ext_resource` de tipo Script de su .tscn) que no compilan: `load` da null o el script no se puede instanciar. Pasó el 21/12 con Ruinas_01
+## (gondemunde_torre.gd): el nivel de salida monta bien y falla al precargar su destino. El motor ya escribe «SCRIPT ERROR»; esto lo dice con el nombre del script.
+func _scripts_sin_compilar(escena: String) -> Array:
+	var malos: Array = []
+	for l in FileAccess.get_file_as_string(escena).split("\n"):
+		if l.begins_with("[ext_resource") and l.contains("type=\"Script\""):
+			var a: int = l.find("path=\"") + 6
+			var ruta: String = l.substr(a, l.find("\"", a) - a)
+			var s: Script = load(ruta) as Script
+			if s == null or not s.can_instantiate():
+				malos.append(ruta)
+	return malos
+
+
+## Las salidas que dice el mapa de letras: [{id, destino}].
+func _salidas_del_mapa(nivel: String) -> Array:
+	var r: Array = []
+	for linea in FileAccess.get_file_as_string(Exportador.ruta_mapa(nivel)).split("\n"):
+		var s: String = String(linea).strip_edges()
+		if not s.begins_with(";"):
+			continue
+		var t: PackedStringArray = s.substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[2] == "salida":
+			for k in range(5, t.size()):
+				if t[k].begins_with("a="):
+					r.append({"id": t[1], "destino": t[k].substr(2)})
+	return r
+
+
+## ¿Existe la entrada `entrada` en el nivel `nivel`, sin montarlo? Devuelve cómo se supo: «mapa» (su `; pieza <id> entrada`), «nivel horneado» o «texto de script» (las crea el código y el
+## nombre sale escrito entre comillas en un script de su escena); "" si no está.
+func _entrada_existe(nivel: String, entrada: String) -> String:
+	for linea in FileAccess.get_file_as_string(Exportador.ruta_mapa(nivel)).split("\n"):
+		var s: String = String(linea).strip_edges()
+		if not s.begins_with(";"):
+			continue
+		var t: PackedStringArray = s.substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[1] == entrada and t[2] == "entrada":
+			return "mapa"
+	var literal: String = "\"%s\"" % entrada
+	var escena: String = Niveles.escena_de(nivel)
+	if HorneadorNivel.existe_nivel(nivel) and FileAccess.get_file_as_string(HorneadorNivel.ruta(nivel)).contains(literal):
+		return "nivel horneado"
+	var texto: String = FileAccess.get_file_as_string(escena)
+	for l in texto.split("\n"):
+		if l.begins_with("[ext_resource") and l.contains("type=\"Script\""):
+			var a: int = l.find("path=\"") + 6
+			var ruta: String = l.substr(a, l.find("\"", a) - a)
+			if FileAccess.file_exists(ruta) and FileAccess.get_file_as_string(ruta).contains(literal):
+				return "texto de script"
+	return ""
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  5 · guardar, recargar, seguir
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _comprobar_guardado(nivel: String, horneado: bool) -> void:
+	Partida.AUTOGUARDADO_EN_HEADLESS = true
+	var lejos: Vector2i = _casilla_lejos(celda_jugador(), PASOS_LEJOS)
+	colocar_jugador(lejos)
+	await avanzar(3)
+	var donde: Vector2i = celda_jugador()
+	var vida: float = minf(VIDA_PRUEBA, Estado.i().vida_max - 1.0)
+	jugador.set("vida", vida)
+	Flags.i().poner(FLAG_PRUEBA, VALOR_FLAG_PRUEBA)
+	# Un cofre llano (sin glifo, sello ni ceremonia) se abre de verdad: la flag y el botín tienen que sobrevivir.
+	var cofre: Node = _cofre_llano()
+	var flag_cofre: String = ""
+	if cofre == null:
+		print("AVISO 5 %s: no hay un cofre llano cerrado para probar que «cofre abierto» sobrevive al guardado" % nivel)
+	else:
+		flag_cofre = String(cofre.get("flag_abierto"))
+		var empezo: bool = false
+		for _i in range(20):
+			if bool(cofre.call("abrir")):
+				empezo = true
+				break
+			await avanzar_s(0.5)
+		var t_ini: float = reloj.t
+		while empezo and reloj.t - t_ini < S_ABRIR_COFRE and not bool(cofre.get("es_abierto")):
+			await process_frame
+		_ok("5 %s: el cofre «%s» se abre y deja su flag «%s»" % [nivel, cofre.name, flag_cofre], empezo and bool(cofre.get("es_abierto")) and Flags.i().tiene(flag_cofre),
+			"empezó %s · abierto %s · flag %s" % [str(empezo), str(cofre.get("es_abierto")), str(Flags.i().tiene(flag_cofre))])
+	await avanzar_s(S_BOTIN_ASENTADO)            # el botín del cofre llega a la mochila un poco después de abrirse (Bosque01, 22/12: se medía antes y la ranura traía una gema de más)
+	var oro: int = Estado.i().oro
+	var items: Dictionary = Estado.i().items.duplicate(true)
+	var sellos: Array = _conjunto(Repertoire.active_elements())
+	var glifos: Array = _conjunto(Repertoire.active_sigils())
+	_ok("5 %s: guardar en mitad del nivel (autoguardado) escribe la ranura" % nivel, Partida.autoguardar(self, "prueba_nivel_ruta") and Partida.existe(Partida.RANURA_AUTO))
+	var d: Dictionary = Partida.leer(Partida.RANURA_AUTO)
+	var j: Dictionary = d.get("jugadora", {}) if d.get("jugadora", {}) is Dictionary else {}
+	_ok("5 %s: la ranura apunta a este nivel" % nivel, String(j.get("mapa_actual", "")) == nivel, "mapa_actual «%s»" % String(j.get("mapa_actual", "")))
+	# Se tira todo y se recarga por el camino de «Continuar»: preparar_carga + montar el nivel (PruebaTest2 llama a aplicar_continuar).
+	maqueta.queue_free()
+	maqueta = null
+	jugador = null
+	await avanzar(6)
+	Flags.nuevo()
+	Estado.nuevo()
+	Misiones.nuevo()
+	Estadisticas.reiniciar()
+	_ok("5 %s: antes de recargar no queda nada de la partida" % nivel, not Flags.i().tiene(FLAG_PRUEBA) and (Estado.i().oro != oro or oro == 0))
+	Partida.preparar_carga(Partida.RANURA_AUTO)
+	await cargar(Niveles.escena_de(nivel), horneado)
+	if maqueta == null or jugador == null:
+		return
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < ESPERA_LISTA_MS and not Niveles._lista(self, maqueta):
+		await process_frame
+	await avanzar(30)
+	_ok("5 %s: «Continuar» se gastó (un solo uso)" % nivel, not Partida.continuar and Partida.ranura_a_cargar == -1)
+	_ok("5 %s: recargada, la jugadora vuelve a su casilla %s" % [nivel, str(donde)], celda_jugador() == donde, "está en %s" % str(celda_jugador()))
+	_ok("5 %s: recargada, la vida es %.0f" % [nivel, vida], absf(float(jugador.get("vida")) - vida) <= TOLERANCIA_VIDA, "es %.1f" % float(jugador.get("vida")))
+	_ok("5 %s: recargada, la flag de la partida sigue (%s = %d)" % [nivel, FLAG_PRUEBA, VALOR_FLAG_PRUEBA], Flags.i().valor(FLAG_PRUEBA, 0) == VALOR_FLAG_PRUEBA, str(Flags.i().valor(FLAG_PRUEBA, "no está")))
+	_ok("5 %s: recargada, el oro (%d) y la mochila siguen" % [nivel, oro], Estado.i().oro == oro and Estado.i().items == items, "oro %d · mochila %s / %s" % [Estado.i().oro, str(Estado.i().items), str(items)])
+	_ok("5 %s: recargada, el libro tiene los mismos sellos y glifos" % nivel, _conjunto(Repertoire.active_elements()) == sellos and _conjunto(Repertoire.active_sigils()) == glifos,
+		"sellos %s · glifos %s" % [str(_conjunto(Repertoire.active_elements())), str(_conjunto(Repertoire.active_sigils()))])
+	if cofre != null:
+		var otro: Node = _cofre_con_flag(flag_cofre)
+		_ok("5 %s: recargada, el cofre «%s» sigue abierto" % [nivel, cofre.name], otro != null and bool(otro.get("es_abierto")), "es_abierto %s" % (str(otro.get("es_abierto")) if otro != null else "no hay cofre"))
+	await avanzar_s(1.5)
+	_ok("5 %s: y se sigue jugando: la jugadora vive y puede lanzar" % nivel, not bool(jugador.get("muerto")) and jugador.puede_lanzar())
+
+
+func _cofre_llano() -> Node:
+	for c in get_nodes_in_group("e_cofre"):
+		if not is_instance_valid(c) or not bool(c.get("es_cerrado")):
+			continue
+		if String(c.get("flag_abierto")) == "" or String(c.get("glifo")) != "" or String(c.get("sello")) != "" or String(c.get("calidad")) != "" or c.get("cera") != null:
+			continue
+		if bool(c.call("sellado_cumplido")):
+			return c
+	return null
+
+
+func _cofre_con_flag(flag: String) -> Node:
+	for c in get_nodes_in_group("e_cofre"):
+		if is_instance_valid(c) and String(c.get("flag_abierto")) == flag:
+			return c
+	return null
+
+
+## Una casilla que se pisa a `pasos` casillas de `desde` (o la más lejana que haya).
+func _casilla_lejos(desde: Vector2i, pasos: int) -> Vector2i:
+	var visto: Dictionary = {desde: 0}
+	var cola: Array = [desde]
+	var k: int = 0
+	var mejor: Vector2i = desde
+	while k < cola.size():
+		var c: Vector2i = cola[k]
+		k += 1
+		if int(visto[c]) >= pasos:
+			return c
+		for dir in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+			var v: Vector2i = c + dir
+			if not visto.has(v) and Terreno3D.en_mapa(v) and _pisable(v):
+				visto[v] = int(visto[c]) + 1
+				cola.append(v)
+				mejor = v
+	return mejor
+
+
+func _vaciar_carpeta() -> void:
+	var dir_abs: String = ProjectSettings.globalize_path(CARPETA_RUTA)
+	if DirAccess.dir_exists_absolute(dir_abs):
+		for f in DirAccess.get_files_at(dir_abs):
+			DirAccess.remove_absolute(dir_abs.path_join(f))
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  3 · el camino, una vez por entrada (lo hace prueba_camino_transitable.gd)
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _fase_camino(nivel: String) -> void:
+	var corridas: Array = [{"etiqueta": "el punto donde aparece al cargar", "entrada": ""}]
+	for e in _entradas_vivas:
+		var c: Vector2i = e["celda"]
+		if c.distance_to(_celda_inicio) > 1.5:
+			corridas.append({"etiqueta": "la entrada «%s»" % String(e["nombre"]), "entrada": String(e["nombre"])})
+	var primera: bool = true
+	for r in corridas:
+		_fase = "camino desde " + String(r["etiqueta"])
+		_run_etiqueta = String(r["etiqueta"])
+		_entrada_pendiente = String(r["entrada"])
+		await _comprobar(nivel)
+		Partida.carpeta = CARPETA_RUTA
+		if primera and not _especiales.is_empty() and _especiales_fallan == 0:
+			_ok("4 %s: se llega andando a los %d cofres con glifo, sello u objeto clave" % [nivel, _especiales.size()], true, str(_especiales.keys()))
+		primera = false
+	_entrada_pendiente = ""
+
+
+## Tras montar para el camino: se coloca a la jugadora en la entrada que toca y se mira que el plano da por alcanzables la salida de la ruta y los cofres especiales.
+func _preparar_nivel(nombre: String) -> void:
+	await super._preparar_nivel(nombre)
+	if not _fase.begins_with("camino") or maqueta == null or jugador == null:
+		return
+	if _entrada_pendiente != "":
+		var e: Node = null
+		for n in get_nodes_in_group("entrada_nivel"):
+			if is_instance_valid(n) and String(n.get("nombre")) == _entrada_pendiente:
+				e = n
+		_ok("3 %s: la entrada «%s» existe" % [nombre, _entrada_pendiente], e != null)
+		if e != null:
+			Niveles.colocar(maqueta, e)
+			await avanzar(5)
+	if _entrada_pendiente != "":
+		for arena in _arenas_de_jefe:
+			if (arena as Rect2i).has_point(celda_jugador()):
+				print("AVISO 3 %s desde %s: la entrada está dentro de la arena de un jefe (%s): su boca se abre al caer el jefe y la prueba no lo mata; no se mide el camino hacia fuera desde aquí" % [nombre, _run_etiqueta, str(arena)])
+				return
+	# 22/12 (Bosque 01): si se llega lo dice el andar fino con las colisiones de verdad y los puzles abiertos, no el plano por casillas (`Terreno3D.bloqueada` da por cerrada
+	# una casilla entera que solo roza la colisión de una pieza: el pasillo seguía abierto por un lado).
+	var tapada: Vector2i = _casilla_a_tapar()
+	if tapada.x >= 0:
+		Terreno3D.bloquear_celda_completa(tapada)
+		print("      PRUEBA DE CORTE: la casilla %s se tapa a propósito (`tapar=`); tiene que salir un FALLO" % str(tapada))
+	var abre: Dictionary = _casillas_que_abre_un_puzle()
+	var filas: PackedStringArray = _m["filas"]
+	for y in range(filas.size()):
+		for x in range(filas[y].length()):
+			if filas[y][x] != "#" and filas[y][x] != "~":
+				var c0: Vector2i = Vector2i(x, y)
+				Terreno3D.es_parcial(c0, true)                # las formas de los objetos se buscan al preguntar: se piden todas y se espera
+				Terreno3D.es_parcial(c0 + Vector2i(1, 0), true)
+				Terreno3D.es_parcial(c0 + Vector2i(0, 1), true)
+	await avanzar(FOTOGRAMAS_FORMAS)
+	var pisadas: Dictionary = await _con_enlaces(_andar_fino(abre), abre)
+	_pisadas_enlaces = pisadas if maqueta.get_node_or_null("ObrasGondemunde") != null else {}
+	if _salida_ruta != "":
+		var c: Vector2i = _celda_de_salida(_salida_ruta)
+		var llega: bool = c.x >= 0 and (pisadas.has(c) or _junto(pisadas, c))
+		_ok("3 %s desde %s: a pie, con las colisiones de verdad, se llega a la salida de la ruta «%s»" % [nombre, _run_etiqueta, _salida_ruta], llega, "salida en %s · %d casillas pisadas" % [str(c), pisadas.size()])
+		if llega:
+			_avisar_pasos_estrechos(nombre, pisadas, abre, c)
+	for id in _especiales:
+		var nodo: Node = null
+		for cf in get_nodes_in_group("e_cofre"):
+			if is_instance_valid(cf) and String(cf.name) == id:
+				nodo = cf
+		var cc: Vector2i = nodo.get("celda") if nodo != null else Vector2i(-1, -1)
+		var llega_c: bool = nodo != null and (pisadas.has(cc) or _junto(pisadas, cc))
+		if not llega_c:
+			_especiales_fallan += 1
+		_ok("4 %s desde %s: a pie se llega al cofre «%s» (%s)" % [nombre, _run_etiqueta, id, _especiales[id]], llega_c, "cofre en %s" % str(cc))
+		if llega_c:
+			_avisar_pasos_estrechos(nombre, pisadas, abre, cc)
+
+
+func _se_pisa_origen(pisadas: Dictionary, abre: Dictionary, c: Vector2i) -> bool:
+	if pisadas.has(c):
+		return true
+	for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+		if abre.has(c + d) and (pisadas.has(c + d) or pisadas.has(c + d * 2)):
+			return true
+	return false
+
+
+## 22/12/2026 · Zonas que se unen sin andar (Ruinas 01: las plantas de la torre se unen por las escaleras y por la puerta con las tres obras hechas). Un nodo del nivel con `enlaces()`
+## ([{desde, a, abierto}]) dice cuáles son, y esta prueba usa los REALES: desde lo ya pisado, cada enlace abierto cuyo `desde` se pisa lleva a la casilla `a`, y de allí se anda
+## con las mismas colisiones, hasta que no salen casillas nuevas. El origen cuenta como pisado si se pisa él o si pegada a él hay una pieza cerrada (reja, que el plano da por abierta) y se pisa esa casilla o la de al otro lado: el tramo de escalera queda justo detrás de una reja que el plano da por abierta. NO vale cualquier vecina: las salas de la torre están una sobre otra en el mapa y sus bordes se tocan sin comunicarse. Si un enlace se rompe, lo de al otro lado deja de alcanzarse y la prueba falla.
+## `-romper-escalera` en la línea de órdenes borra a propósito un enlace de escalera (la prueba de que esto detecta una escalera rota).
+func _con_enlaces(pisadas: Dictionary, abre: Dictionary) -> Dictionary:
+	var nodo: Node = maqueta.get_node_or_null("ObrasGondemunde") if maqueta != null else null
+	if nodo == null or not nodo.has_method("enlaces"):
+		return pisadas
+	if nodo.has_method("completar_obras"):
+		nodo.call("completar_obras")            # los puzles de las obras se dan por resueltos (los juega prueba_ruinas01_recorrido.gd)
+		await avanzar(5)
+	if OS.get_cmdline_user_args().has("-romper-escalera"):
+		var disp: Dictionary = nodo.get("_disparos")
+		for c in disp.keys():
+			if String((disp[c] as Dictionary)["texto"]) == "Subir" and String((disp[c] as Dictionary)["a"]) == "p2":
+				disp.erase(c)
+				print("      PRUEBA DE CORTE: se rompe a propósito la escalera de la casilla %s (de p1 a p2); tiene que salir un FALLO" % str(c))
+	var p0: Vector3 = jugador.position
+	var hecho: Dictionary = {}
+	var cambio: bool = true
+	while cambio:
+		cambio = false
+		for e in (nodo.call("enlaces") as Array):
+			var d: Dictionary = e
+			var a: Vector2i = d["a"]
+			if not bool(d["abierto"]) or hecho.has(a) or not _se_pisa_origen(pisadas, abre, d["desde"] as Vector2i):
+				continue
+			hecho[a] = true
+			jugador.position = Terreno3D.centro_de(a, Terreno3D.y_pies(a))
+			var nuevas: Dictionary = _andar_fino(abre)
+			for k in nuevas:
+				pisadas[k] = true
+			cambio = true
+	jugador.position = p0
+	print("      enlaces usados (%d): %s" % [hecho.size(), str(hecho.keys())])
+	return pisadas
+
+## `tapar=x,y` en la línea de órdenes: casilla que se cierra entera a propósito para ver que la prueba falla cuando de verdad no se cabe.
+func _casilla_a_tapar() -> Vector2i:
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("tapar="):
+			var xy: PackedStringArray = String(a).substr(6).split(",")
+			if xy.size() == 2:
+				return Vector2i(xy[0].to_int(), xy[1].to_int())
+	return Vector2i(-1, -1)
+
+
+## Las casillas que cierra una pieza de puzle (las de CIERRAN, sus `celdas=` y el suelo con letra propia): se dan por abiertas en TODO el mapa, no solo donde llega el plano.
+func _casillas_que_abre_un_puzle() -> Dictionary:
+	var abre: Dictionary = {}
+	for linea in _m["lineas"]:
+		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
+			abre[Vector2i(t[3].to_int(), t[4].to_int())] = true
+			for kp in range(5, t.size()):
+				if t[kp].begins_with("celdas="):
+					for par in t[kp].substr(7).split("+", false):
+						var xy: PackedStringArray = par.split(",")
+						if xy.size() == 2:
+							abre[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
+	var filas: PackedStringArray = _m["filas"]
+	for y in range(filas.size()):
+		for x in range(filas[y].length()):
+			var l: String = filas[y][x]
+			if l != "#" and l != "~" and l != " " and not ".,gvRSmT".contains(l):
+				abre[Vector2i(x, y)] = true
+	return abre
+
+
+## La rejilla fina de la clase de arriba (PASO u) desde donde está la jugadora, pero sin el plano por casillas: lo único que la corta es `Jugador3D._puede_estar` (las casillas de
+## puzle abiertas se pasan sin preguntar, como allí). Devuelve las casillas pisadas.
+func _andar_fino(abre: Dictionary) -> Dictionary:
+	var filas: PackedStringArray = _m["filas"]
+	var p0: Vector3 = jugador.position
+	var vistos: Dictionary = {_k(p0): true}
+	var cola: Array = [p0]
+	var pisadas: Dictionary = {Terreno3D.celda_de(p0): true}
+	var i: int = 0
+	while i < cola.size():
+		var q: Vector3 = cola[i]
+		i += 1
+		for d in DIRS:
+			var p := Vector3(q.x + (d as Vector2).x * PASO, q.y, q.z + (d as Vector2).y * PASO)
+			var k: Vector2i = _k(p)
+			if vistos.has(k):
+				continue
+			var c: Vector2i = Terreno3D.celda_de(p)
+			if c.x < 0 or c.y < 0 or c.y >= filas.size() or c.x >= filas[c.y].length() or filas[c.y][c.x] == "#" or filas[c.y][c.x] == "~":
+				vistos[k] = true
+				continue
+			p.y = Terreno3D.y_pies(c)
+			var vale: bool = abre.has(c) and not _pisable(c)
+			if not vale:
+				jugador.position = q
+				vale = bool(jugador.call("_puede_estar", p))
+			if vale:
+				vistos[k] = true
+				pisadas[c] = true
+				cola.append(p)
+	jugador.position = p0
+	return pisadas
+
+
+## AVISO (no fallo) si en el camino de casillas hasta `meta` hay un paso que yendo recto, de centro a centro, deja a la jugadora parada: se cruza, pero no por el medio
+## (Bosque 01, pasillo de (29,76): se pasa a medio paso a la izquierda). Dice la casilla y la pieza del mapa más cercana.
+func _avisar_pasos_estrechos(nombre: String, pisadas: Dictionary, abre: Dictionary, meta: Vector2i) -> void:
+	var inicio: Vector2i = celda_jugador()
+	var previo: Dictionary = {inicio: inicio}
+	var cola: Array = [inicio]
+	var i: int = 0
+	var fin: Vector2i = Vector2i(-1, -1)
+	while i < cola.size() and fin.x < 0:
+		var c: Vector2i = cola[i]
+		i += 1
+		if c == meta or c.distance_to(meta) <= 1.0:
+			fin = c
+			break
+		for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+			if pisadas.has(c + d) and not previo.has(c + d):
+				previo[c + d] = c
+				cola.append(c + d)
+	if fin.x < 0:
+		return
+	var camino: Array = [fin]
+	while camino[0] != inicio:
+		camino.push_front(previo[camino[0]])
+	var p_guardada: Vector3 = jugador.position
+	for n in range(1, camino.size()):
+		var a: Vector2i = camino[n - 1]
+		var b: Vector2i = camino[n]
+		if _avisados.has(b) or (abre.has(b) and not _pisable(b)):
+			continue
+		var desde: Vector3 = Terreno3D.centro_de(a, Terreno3D.y_pies(a))
+		var hasta: Vector3 = Terreno3D.centro_de(b, Terreno3D.y_pies(b))
+		var largo: float = desde.distance_to(hasta)
+		var q: Vector3 = desde
+		var parada: bool = false
+		for paso in range(1, int(ceil(largo / PASO)) + 1):
+			var p: Vector3 = desde.move_toward(hasta, minf(float(paso) * PASO, largo))
+			p.y = Terreno3D.y_pies(Terreno3D.celda_de(p))
+			jugador.position = q
+			if not bool(jugador.call("_puede_estar", p)):
+				parada = true
+				break
+			q = p
+		if parada:
+			_avisados[b] = true
+			print("AVISO 3 %s desde %s: yendo recto por el centro la jugadora se queda parada en %s (de %s a %s); se pasa de lado. Estorba: %s" % [nombre, _run_etiqueta, str(Terreno3D.celda_de(q)), str(a), str(b), _pieza_cercana(b)])
+	jugador.position = p_guardada
+
+
+## La pieza del mapa (`; pieza`) más cercana a una casilla, a una casilla o menos; si no hay, lo dice (será decorado del nivel horneado).
+func _pieza_cercana(c: Vector2i) -> String:
+	var mejor: String = "ninguna pieza del .txt a una casilla o menos (decorado o colisión del nivel horneado)"
+	var d_mejor: int = 2
+	for o in _m["objetos"]:
+		var oc: Vector2i = o["c"]
+		var d: int = maxi(absi(oc.x - c.x), absi(oc.y - c.y))
+		if d < d_mejor:
+			d_mejor = d
+			mejor = "%s «%s» en %s" % [String(o["tipo"]), String(o["id"]), str(oc)]
+	return mejor
+
+
+func _celda_de_objeto(id: String) -> Vector2i:
+	for o in _m["objetos"]:
+		if String(o["id"]) == id:
+			return o["c"]
+	return Vector2i(-1, -1)
+
+
+func _celda_de_salida(id: String) -> Vector2i:
+	for s in get_nodes_in_group("salida_nivel"):
+		if is_instance_valid(s) and String(s.name) == id and not (s.get("celdas") as Array).is_empty():
+			return (s.get("celdas") as Array)[0]
+	return Vector2i(-1, -1)
+
+
+## El plano del nivel, SIEMPRE el del .txt tal cual (letras y piezas), no el regenerado: la clase de arriba usa `generar_desde_texto`, y eso no vale para un nivel retocado a mano como
+## Cueva_Terrafina (su cabecera dice «RETOQUE A MANO»: la arena del jefe no está en la receta y el plano regenerado no tenía su puerta). Se añaden las salidas y cofres montados por código.
+## Un nivel sin letras de generador (Sumicio, Canouro) usa lo que tiene Terreno3D. 22/12/2026.
+func _mapa_de(nombre: String) -> Dictionary:
+	var filas: PackedStringArray = PackedStringArray()
+	var lineas: Array = []
+	for linea in FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre)).split("\n"):
+		var s: String = String(linea).trim_suffix("\r")
+		if s.begins_with(";"):
+			lineas.append(s)
+		elif s.strip_edges() != "":
+			filas.append(s)
+	# Con `; generador` o `; plano` las letras del .txt SON el nivel (las mismas que lee la prueba de camino de los bosques: ahí las piezas de puzle tienen su letra y el plano las abre).
+	# `Terreno3D.mapa` ya las trae pasadas a suelo y no sirve para eso (probado el 22/12: dejaba el bosque en 58 casillas). Sin ellas (Sumicio, Canouro) el nivel es el horneado: se usa lo vivo.
+	var con_letras: bool = false
+	for s in lineas:
+		con_letras = con_letras or String(s).begins_with("; generador") or String(s).begins_with("; plano")
+	if not con_letras and Terreno3D.datos_propios and Terreno3D.mapa.size() > 0:
+		filas = Terreno3D.mapa.duplicate()               # lo que de verdad pisa el juego
+	var ancho: int = 0
+	for f in filas:
+		ancho = maxi(ancho, f.length())
+	for i in range(filas.size()):
+		filas[i] = filas[i] + "#".repeat(ancho - filas[i].length())
+	var objetos: Array = []
+	var hay_jefe_que_cierra: bool = false
+	var salas_vigia: Array = []                          # los rectángulos `de=x0,y0..x1,y1` de los vigías (la arena de un jefe)
+	for linea in lineas:
+		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
+			objetos.append({"tipo": t[2], "id": t[1], "c": Vector2i(t[3].to_int(), t[4].to_int())})
+			for k in range(5, t.size()):
+				if t[2] == "elemental_jefe" and t[k].begins_with("cierra="):
+					hay_jefe_que_cierra = true
+				if t[2] == "vigia" and t[k].begins_with("de="):
+					var rx: RegEx = RegEx.create_from_string("^de=(\\d+),(\\d+)\\.\\.(\\d+),(\\d+)$")
+					var mt: RegExMatch = rx.search(t[k])
+					if mt != null:
+						salas_vigia.append(Rect2i(mt.get_string(1).to_int(), mt.get_string(2).to_int(), mt.get_string(3).to_int() - mt.get_string(1).to_int() + 1, mt.get_string(4).to_int() - mt.get_string(2).to_int() + 1))
+	_arenas_de_jefe = salas_vigia if hay_jefe_que_cierra else []
+	for s in get_nodes_in_group("salida_nivel"):
+		if is_instance_valid(s) and not (s.get("celdas") as Array).is_empty():
+			var ya: bool = false
+			for o in objetos:
+				ya = ya or (String(o["tipo"]) == "salida" and String(o["id"]) == String(s.name))
+			if not ya:
+				objetos.append({"tipo": "salida", "id": String(s.name), "c": (s.get("celdas") as Array)[0]})
+	for cf in get_nodes_in_group("e_cofre"):
+		if is_instance_valid(cf):
+			var ya_c: bool = false
+			for o in objetos:
+				ya_c = ya_c or (String(o["tipo"]) == "cofre" and String(o["id"]) == String(cf.name))
+			if not ya_c:
+				objetos.append({"tipo": "cofre", "id": String(cf.name), "c": cf.get("celda")})
+	print("      %s: plano de lo que tiene el juego (%d × %d, %d objetos)" % [nombre, ancho, filas.size(), objetos.size()])
+	return {"filas": filas, "ancho": ancho, "alto": filas.size(), "lineas": lineas, "objetos": objetos, "avisos": [], "errores": []}
+
+
+## La comprobación del camino de la clase de arriba suma un solo `_ok` («a pie se llega a cada salida, cofre y claro»): aquí se desglosa en una línea por cosa a la que NO se
+## llega, con su número de apartado, para que el primer fallo diga qué es.
+func _ok(nombre: String, bien: bool, info: String = "") -> void:
+	if _fase.begins_with("camino") and nombre.contains("a pie (colisiones de verdad"):
+		var rx: RegEx = RegEx.create_from_string("\"([^\"]*)\"")
+		var cosas: Array = []
+		for r in rx.search_all(info):
+			cosas.append(r.get_string(1))
+		# 22/12: lo que solo se alcanza por un enlace real (escalera o puerta de la torre) lo ha andado ya `_con_enlaces`, con las mismas colisiones: si se rompe el enlace, vuelve a fallar.
+		var sin_enlace: Array = []
+		for cosa in cosas:
+			var oc: Vector2i = _celda_de_objeto(String(cosa).get_slice(" ", 1))
+			if oc.x >= 0 and not _pisadas_enlaces.is_empty() and (_pisadas_enlaces.has(oc) or _junto(_pisadas_enlaces, oc)):
+				continue
+			sin_enlace.append(cosa)
+		if not bien and not cosas.is_empty() and sin_enlace.is_empty():
+			bien = true
+		cosas = sin_enlace
+		if bien:
+			super._ok("3 %s desde %s: a pie, con las colisiones de verdad, se llega a cada salida, cofre y claro que el plano da por alcanzable" % [_nivel_actual, _run_etiqueta], true)
+		elif cosas.is_empty():
+			super._ok("3 %s desde %s: a pie NO se llega a todo" % [_nivel_actual, _run_etiqueta], false, info)
+		else:
+			for cosa in cosas:
+				var id: String = String(cosa).get_slice(" ", 1)
+				var especial: bool = String(cosa).begins_with("cofre") and _especiales.has(id)
+				if especial:
+					_especiales_fallan += 1
+				var apartado: String = "4" if String(cosa).begins_with("cofre") else "3"
+				super._ok("%s %s desde %s: a pie NO se llega a %s%s" % [apartado, _nivel_actual, _run_etiqueta, cosa, " (cofre con %s)" % _especiales[id] if especial else ""], false)
+		return
+	super._ok(nombre, bien, info)

@@ -9,6 +9,7 @@ const HIERRO=Color(.042,.046,.048)
 const LATON=Color(.45,.235,.059)
 const Molino=preload("res://escenas/gondemunde_molino.gd")
 const Hedra=preload("res://escenas/gondemunde_hedra.gd")
+const Torre=preload("res://escenas/gondemunde_torre.gd")
 var cam:=Camera3D.new()
 var mid:=CharacterBody3D.new()
 var elfa:=Pj3D.new()
@@ -57,6 +58,7 @@ func _ready():
 	_acabado()
 	_fin("Patio")
 	if incrustado:
+		Torre.new().montar(self)        # 21/12/2026: la puerta de la Torre da Hedra y sus plantas (después de todo lo demás: no baraja la semilla del decorado)
 		_montar_en_juego()
 		return
 	add_child(luz_recorrido)
@@ -104,6 +106,23 @@ func _montar_en_juego():
 
 var sombra_jugador:=Node3D.new()
 
+## 21/12/2026 (obras de Gondemunde, escenas/gondemunde_obras.gd): el molino. Parado, la pila, la acequia, el surtidor y la rueda están secos y quietos; arreglado, todo corre.
+func poner_molino(vivo:bool):
+	for n in ["Pila","LechoPila","Acequia","LechoAcequia","Surtidor"]:
+		var o:=get_node_or_null(n) as Node3D
+		if o!=null:
+			o.visible=vivo
+	var rueda:=get_node_or_null("MolinoAcequia")
+	if rueda!=null:
+		rueda.set("gira",vivo)
+
+## El pozo del claustro: 0 seco (un fondo de barro), 1 lleno hasta el brocal. El agua sube con su posición.
+func poner_pozo(nivel:float):
+	var agua:=get_node_or_null("Pozo") as Node3D
+	if agua!=null:
+		agua.visible=nivel>.02
+		agua.position.y=-.4*(1.-clampf(nivel,0.,1.))
+
 ## La posición de la jugadora del juego en el espacio del estudio.
 func _pos_jugador()->Vector3:
 	return to_local(jugador.global_position) if is_instance_valid(jugador) else Vector3(0,.045,30)
@@ -128,6 +147,8 @@ func _process(dt:float):
 	_corte(secciones.Carcel,p.z> -4.18)
 	for i in 5: _corte(secciones["Boveda"+str(i)],z> -5.43-i*3.13+4.57)
 	_corte(secciones.ArcoPatio,p.z> -20.1)
+	if secciones.has("CeldaFrente"):
+		_corte(secciones.CeldaFrente,not (p.x>CELDA_X0-.3 and absf(p.z-CELDA_Z)<2.2))     # dentro de la quinta celda, su muro del sur no tapa
 
 func _animar(marcha:bool):
 	andar=marcha
@@ -678,13 +699,21 @@ func _penal():
 	_verde(.7,7.65,-4.46)
 	_fin("Carcel")
 	for lado in [-1,1]:
-		_tope(lado*2.88,-13,.69,15.92)
+		if incrustado and lado==1:
+			# 21/12/2026: el tope del lado este se parte en la puerta de la quinta celda (la única que se puede entrar): z = -17,13 y -15,51.
+			_tope(2.88,-19.045,.69,3.83)
+			_tope(2.88,-10.275,.69,10.47)
+		else:
+			_tope(lado*2.88,-13,.69,15.92)
 		for j in 5:
 			var z:float=-6.93-j*3.13
 			var prev:=tr
 			tr=Transform3D(Basis(Vector3.UP,-lado*PI*.5),Vector3(lado*2.94,0,z))
-			_muro(0,0,3.13,4.24,.42,0,SOMBRA)
-			_puerta_celda(j==2 and lado<0)
+			if incrustado and lado==1 and j==CELDA_QUINTA:
+				_puerta_celda_abierta()
+			else:
+				_muro(0,0,3.13,4.24,.42,0,SOMBRA)
+				_puerta_celda(j==2 and lado<0)
 			_muro(-1.178,0,.77,6.6,.59)
 			_muro(1.178,0,.77,6.6,.59)
 			_s(0,4.07,0,3.2,.23,.95,CAL)
@@ -701,6 +730,10 @@ func _penal():
 		for j in 6:
 			_s(lado*rng.randf_range(1.86,2.31),.08,-7.3-j*2.24,.44,.28,.32,GRIS,j,.11)
 	_fin("Celdas")
+	if incrustado:
+		var estado_celda:=rng.state
+		_celda_quinta()
+		rng.state=estado_celda
 	for j in 5:
 		var z:float=-5.43-j*3.13
 		_arco(0,3.48,z,2.21,.36,.48,PIEDRA)
@@ -730,6 +763,54 @@ func _puerta_celda(sello:bool):
 		_s(0,1.27,.562,.47,.47,.107,LATON,0,.785)
 		taller.barra(tr,Vector3(0,1.27,.628),Vector3(.315,.315,.044),HIERRO,Taller.FORJA,.785)
 		taller.marca(tr,Vector3(0,1.27,.652),.47)
+
+## 21/12/2026 (ruta hasta el pantano, bloque 2): la quinta celda se puede entrar. Es la 4.ª puerta del lado este (z = -16,32), la que cae en el centro de una casilla del
+## mapa (fila 8). Dentro, el cofre con el sello de agua; la reja de la puerta la pone el mapa (pieza `rj_celda`). Solo en modo `incrustado`: el estudio suelto no cambia.
+const CELDA_QUINTA:=3
+const CELDA_Z:=-16.32        ## z de la puerta de la quinta celda
+const CELDA_X0:=3.3          ## cara interior del muro de la cárcel, hacia el este
+const CELDA_X1:=7.75         ## cara interior del muro del fondo
+
+## La puerta abierta: arco, jambas y dintel, sin barrotes ni panel. Lo que dibujaría la puerta cerrada se dibuja igualmente, 40 m bajo el suelo, para que el
+## estado de la semilla al acabar sea el mismo que con la puerta de siempre (el resto de la cárcel y el patio no se barajan).
+func _puerta_celda_abierta():
+	var estado:=rng.state
+	var marco:=tr
+	tr=Transform3D(Basis.IDENTITY,Vector3(0,-40,0))*marco
+	_muro(0,0,3.13,4.24,.42,0,SOMBRA)
+	_puerta_celda(false)
+	tr=marco
+	var final:=rng.state
+	rng.state=estado
+	_arco(0,2.12,.39,.75,.22,.46,PIEDRA)
+	for lado in [-1,1]:
+		_s(lado*.82,1.,.38,.21,2.11,.45,PIEDRA)
+	_muro(0,0,3.13,1.69,.42,0,SOMBRA,2.55)
+	rng.state=final
+
+## El cuarto de la quinta celda: suelo de losa, tres muros (el sur, aparte, para poder esconderlo) y poco más. Los topes son la colisión.
+func _celda_quinta():
+	var zc:=CELDA_Z
+	var largo:=CELDA_X1-CELDA_X0
+	var xc:=(CELDA_X0+CELDA_X1)*.5
+	_s(xc,-.07,zc,largo+.6,.2,2.9,PIEDRA*.82,0,.004)
+	_muro(xc,zc-1.55,largo+.6,3.4,.5,0,GRIS)
+	_muro(CELDA_X1+.25,zc+1.5,3.6+.9+3.,7.,.5,PI*.5,GRIS)     # 21/12: tan alto como el muro del patio y alargado hacia la cámara, para que ni por encima ni por el extremo se vea el césped ni el árbol de fuera
+	_s(CELDA_X0+.55,.07,zc+.5,.9,.14,.7,Color(.4,.31,.12),.3)           # paja del jergón
+	_s(CELDA_X0+1.15,.05,zc+.2,.6,.1,.5,Color(.36,.28,.11),-.5)
+	for k in 2:
+		_s(CELDA_X1-.12,1.15+k*.55,zc-.45+k*.9,.14,.14,.14,HIERRO)       # argollas de los grilletes
+		_s(CELDA_X1-.26,.75+k*.5,zc-.45+k*.9,.1,.8,.08,HIERRO,0,.2)
+	_fin("CeldaQuinta")
+	_muro(xc,zc+1.55,largo+.6,3.4,.5,0,GRIS)
+	_fin("CeldaFrente")
+	_tope(xc,zc-1.55,largo+.6,.5)
+	_tope(CELDA_X1+.25,zc,.5,3.6)
+	# El muro del sur (el de la cámara) solo choca hasta la rodilla: el rayo anti-pared de la cámara sale de la cabeza hacia arriba y atrás, y un tope alto la pegaría a la jugadora.
+	var tope_sur:=_tope(xc,zc+1.55,largo+.6,.5)
+	(tope_sur.shape as BoxShape3D).size.y=1.2
+	tope_sur.position.y=.1
+	_luz(Vector3(xc-.6,1.9,zc),"ff9a4a",1.0,5.)
 
 func _anillo(a:float,r:float,h:float,alto:float,fondo:float,c:Color):
 	var marco:=Transform3D(Basis(Vector3.UP,a),Vector3(sin(a)*r,h,-28+cos(a)*r))
@@ -763,7 +844,10 @@ func _patio():
 	_arco(0,3.65,-35,1.48,.46,1.98)
 	_muro(0,-35,3.47,1.84,.93,0,PIEDRA,5.55)
 	# Umbral clausurado de la Mourindade
+	# 21/12/2026 (incrustado): la clausura va en dos secciones aparte (la plancha de hierro del fondo y el portón de roble de delante) para que la reja de la ruta se vea: el roble se oculta siempre y el hierro al abrirse el umbral (escenas/gondemunde_obras.gd). El dibujo y el azar son los mismos.
+	if incrustado: _fin("Claustro0")
 	_s(0,2.95,-35.59,3.74,5.94,.39,HIERRO)
+	if incrustado: _fin("UmbralHierro")
 	for i in 11:
 		taller.pieza(Transform3D(Basis.IDENTITY,Vector3((i-5)*.287,2.22,-34.464)),Vector3(.281,4.51,.16),Color(.067,.043,.027),Taller.ROBLE,rng)
 	for y in [.42,3.83]:
@@ -776,7 +860,13 @@ func _patio():
 	_s(0,2.06,-34.11,.87,.87,.19,LATON,0,.785)
 	_s(0,2.06,-33.99,.53,.53,.094,HIERRO,0,.785)
 	taller.marca(tr,Vector3(0,2.06,-33.936),.87)
-	_tope(0,-34.53,14,1.29)
+	if incrustado:
+		_fin("UmbralRoble")
+		# 21/12/2026: el umbral de la Mourindade se abre (reja de tres casillas en el mapa, cols 8-10): el tope deja libre ese hueco de 6,9 m.
+		_tope(-5.225,-34.53,3.55,1.29)
+		_tope(5.225,-34.53,3.55,1.29)
+	else:
+		_tope(0,-34.53,14,1.29)
 	for i in 22:
 		var a:=TAU*i/22.
 		for j in 3:
@@ -795,7 +885,11 @@ func _patio():
 		_pieza("shd_mossy_grass_02",Vector3(0,.037,-28)+d*1.25,.39+.098*sin(j*4.),ang)
 		if j%4==0:_pieza("shd_fern_01",Vector3(0,.038,-28)+d*1.21,.43,ang)
 	_agua("Pozo",Vector3(0,.42,-28),Vector2i(15,15),.13,.45)
-	_tope(0,-28,2.29,2.29)
+	# 21/12: el brocal solo choca hasta 1,1 u (su altura): con el tope entero (hasta 2,5) el rayo anti-pared de la cámara, que sale de la cabeza de la jugadora
+	# hacia arriba y atrás, daba contra él al estar al norte del pozo y la pegaba a la jugadora.
+	var tope_pozo:=_tope(0,-28,2.29,2.29)
+	(tope_pozo.shape as BoxShape3D).size.y=1.6
+	tope_pozo.position.y=.3
 	_pieza("pn_meadows_oak3",Vector3(3.12,-.14,-29.47),2.22,1.)
 	_tope(3.12,-29.47,.59,.56)
 	for j in 6:

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/camara_perspectiva_3d.gd" id="1_cam"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://escenas/transito_pantano.gd" id="3_tr"]
+
+[node name="PruebaTransitoPantano" type="Node3D"]
+script = ExtResource("1_cam")
+fuego_nuevo = true
+nivel = "TransitoPantano"
+estilo = "pantano"
+zona_luz = "ruinas"
+agua_fisica = true
+agua_corre = false
+radio_transparencia = 1.9
+adornos_en_claros = false
+kit = "demo"
+niebla_agua = true
+camara_por_sala = false
+usar_escena = false
+modo_inicial = 1
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="Transito" type="Node" parent="."]
+script = ExtResource("3_tr")

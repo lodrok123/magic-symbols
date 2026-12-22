@@ -1,0 +1,34 @@
+; catalogo qe_mecha_tres
+; titulo La mecha de dos puntas
+; tipo paso
+; necesita fuego+agua
+; validacion pendiente
+; pide fuego
+; resuelto rj.abierta
+; espejo no
+; solo_mano si
+; bioma ruinas
+; dificultad 3
+; fuente lf_mecha_bifurcada
+; diseno La misma mecha quema la soga de la reja y llega al barril pegado al cofre. (química del entorno, 22/12/2026)
+; alternativa A: Mojar la mecha en la rama del barril y encenderla.
+; alternativa B: Mojar el propio barril: con la madera empapada, la llama no lo enciende.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua 5:4 con flecha desde 5:6 | golpe fuego 1:4 con flecha desde 1:6 | espera rj abierta | max 12 | nunca ba explotado | durante 8 | abre cofre
+; prueba solucion B: golpe agua ba con flecha desde 7:5 | golpe fuego 3:4 con linea_x desde 3:6 | espera rj abierta | max 12 | nunca ba explotado | durante 8 | abre cofre
+; prueba nada_mecha: golpe fuego 1:4 con flecha desde 1:6 | espera ba explotado | max 20
+; prueba nada_haz: golpe fuego 3:4 con linea_x desde 3:6 | espera ba explotado | max 20
+; prueba nada_reja: no_abre cofre desde 7:3
+###########
+###.#######
+###z##z..##
+###z##z..##
+#zzzzzz...#
+#.........#
+#.........#
+...........
+; pieza cofre cofre 8 2 abre_si=!ba.explotado abierto=$NIVEL.$ID.cofre da=oro:60+pocion:1
+; pieza rj puerta 8 3 modelo=reja
+; pieza cp colgante 3 1 tipo=contrapeso lado=n
+; pieza ba barril 7 2
+; puzle abre cuando=cp.tira hace=rj.abrir

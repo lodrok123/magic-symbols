@@ -37,6 +37,8 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##                                      26/11 `sin_dano`: no puede perder vida por el camino (la trampa tiene que estar apagada o tapada) · `con_dano`: TIENE que perder (sin la solución la trampa hiere: prueba de «nada»).
 ##     empuja <pieza> n|e|s|o [veces]   26/11: un empujón (o varios) de verdad a una roca, un bloque o una vagoneta, desde la casilla de atrás (como `r.empujar(dir, true)`).
 ##     usa <pieza> [veces]              26/11: E de verdad junto a la pieza (girar un prisma, cambiar una aguja…).
+##     lleva <pieza> x:y desde x:y      22/12: coge de verdad un jarrón o un barril pequeño (`CargarObjeto3D`), lo lleva a la casilla `desde` y lo DEJA en x:y (la de al lado).
+##     lanza <pieza> x:y desde x:y      22/12: igual, pero lo LANZA desde esa casilla hacia x:y.
 ##     abre <cofre> [desde x:y]         26/11: la jugadora se pone junto al cofre y pulsa E de verdad; el cofre tiene que abrirse (sellado por `abre_si` o sin aparecer, no abre).
 ##     vida <n>                         30/11 (salas de combate): pone la vida de la jugadora en n (9999 = no se muere mientras la sala pelea; es lo mismo que hace `prueba_niveles_bosque` al andar). Va antes de los demás pasos.
 ##     derrota todos                    30/11 (salas de combate): deja fuera de juego a todos los enemigos cuya casilla de partida cae dentro de la plantilla, con el daño de verdad (`receive_damage(10000)`, como
@@ -234,6 +236,11 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 					await avanzar(2)
 					if not cedio:
 						return _fin(r, false, "`empuja`: la pieza «%s» no cede al empujón %d hacia %s (está en %s)" % [String(s["id"]), paso_e + 1, str(s["dir"]), str(nodo.get("celda"))])
+			"lleva", "lanza":
+				var err_c: String = await _cargar_pieza(s)
+				if err_c != "":
+					return _fin(r, false, err_c)
+				t_golpe = reloj.t
 			"usa":
 				var pieza: Node = _z.nodo(String(s["id"]))
 				if pieza == null:
@@ -330,6 +337,41 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 	r["t"] = t_fin
 	var nota: String = ("sin cambio durante %.0f s" % durante) if bool(r["nunca"]) else ("%.1f s (max %.0f)" % [t_fin, tope] if t_fin >= 0.0 else "cruza andando sin nadar")
 	return _fin(r, true, nota)
+
+
+## 22/12: coge la pieza (jarrón, barril pequeño) desde la casilla libre más cercana, se planta en `desde` mirando a `a` y la deja o la lanza. "" si ha ido bien.
+func _cargar_pieza(s: Dictionary) -> String:
+	var pieza: Node3D = _z.nodo(String(s["id"])) as Node3D
+	var manos: CargarObjeto3D = null
+	for n in jugador.find_children("*", "", true, false):
+		if n is CargarObjeto3D:
+			manos = n
+	if pieza == null or manos == null:
+		return "`%s`: no hay pieza «%s» o la jugadora no puede cargar" % [s["k"], s["id"]]
+	var cerca: Array = []
+	var cp: Vector2i = Terreno3D.celda_de(pieza.global_position)
+	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+		cerca.append(cp + d)
+	colocar_jugador(_mas_cerca(pieza.global_position, cerca)["c"] as Vector2i)
+	await avanzar_s(0.4)
+	await _hasta(func() -> bool: return manos.coger(pieza), 3.0)          # tras un hechizo la jugadora tarda un momento en tener las manos libres
+	if await _hasta(func() -> bool: return manos.estado == CargarObjeto3D.Estado.CARGANDO, 4.0) < 0.0:
+		return "`%s`: no se puede coger «%s»" % [s["k"], s["id"]]
+	colocar_jugador(s["desde"] as Vector2i)
+	await avanzar_s(0.3)
+	(jugador as Jugador3D).mirar_hacia(Terreno3D.centro_de(s["a"] as Vector2i, 0.0) - Terreno3D.centro_de(s["desde"] as Vector2i, 0.0))
+	await avanzar(2)
+	if not (manos.lanzar() if String(s["k"]) == "lanza" else manos.soltar()):
+		return "`%s`: no suelta «%s»" % [s["k"], s["id"]]
+	var ultima: Array = [Vector3.ZERO]
+	await _hasta(func() -> bool:
+		if is_instance_valid(pieza):
+			ultima[0] = pieza.global_position
+		return manos.estado == CargarObjeto3D.Estado.LIBRE and (String(s["k"]) == "lleva" or not is_instance_valid(pieza) or bool(pieza.get("roto_ya"))), 4.0)
+	print("   %s: «%s» acaba en %s (casillas desde el origen de la plantilla)" % [s["k"], s["id"], str(((ultima[0] as Vector3) - Terreno3D.centro_de(_o, 0.0)) / Terreno3D.casilla)])
+	if String(s["k"]) == "lleva" and is_instance_valid(pieza) and Terreno3D.celda_de(pieza.global_position) != (s["a"] as Vector2i):
+		return "`lleva`: «%s» acaba en %s y no en %s" % [s["id"], str(Terreno3D.celda_de(pieza.global_position)), str(s["a"])]
+	return ""
 
 
 func _fin(r: Dictionary, ok: bool, nota: String) -> Dictionary:
@@ -449,6 +491,13 @@ func _parsear(cuerpo: String) -> Dictionary:
 					plan["err"] = "«%s»: se escribe `empuja <pieza> n|s|e|o [veces]` (con una pieza de la plantilla)" % p
 					return plan
 				(plan["segs"] as Array).append({"k": "empuja", "id": _id_pieza(t[1]), "dir": dirs[t[2]], "n": (t[3].to_int() if t.size() > 3 else 1)})
+			"lleva", "lanza":
+				var c_a: Variant = _casilla(t[2]) if t.size() > 2 else null
+				var c_d: Variant = _casilla(t[4]) if t.size() > 4 else null
+				if c_a == null or c_d == null or t[3] != "desde" or _id_pieza(t[1]) == "":
+					plan["err"] = "«%s»: se escribe `%s <pieza> x:y desde x:y`" % [p, t[0]]
+					return plan
+				(plan["segs"] as Array).append({"k": t[0], "id": _id_pieza(t[1]), "a": c_a, "desde": c_d})
 			"usa":
 				# usa <pieza> [veces]: E de verdad junto a la pieza (girar un prisma, cambiar una aguja…).
 				if t.size() < 2 or _id_pieza(t[1]) == "":
