@@ -3384,6 +3384,30 @@
     "esperar:5"
    ],
    "libro": []
+  },
+  {
+   "nombre": "q_incendio",
+   "tipo": "seto",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    124
+   ],
+   "desde": [
+    36,
+    126
+   ],
+   "origen": [
+    33,
+    121
+   ],
+   "probar": "BOSQUE. Fuego (1) solo al arbusto: el incendio asa la seta, hace carbón de las ramas y quema la caja de al lado.",
+   "demo": [
+    "fuego",
+    "esperar:6"
+   ],
+   "libro": []
   }
  ],
  "excluidos": {

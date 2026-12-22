@@ -92,6 +92,7 @@ func _ready() -> void:
 	collision_mask = 0
 	collision_layer = Lanzador3D.CAPA_REACTIVO
 	add_to_group("colmena")
+	add_to_group(preload("res://mundo/quimica_entorno_3d.gd").GRUPO)      # 22/12: el fuego del mundo también la quema (`recibir_fuego`)
 	add_to_group(HechizoVivo.GRUPO_TOCABLE)      # 21/12: el toque y el muro quieto también la alcanzan
 	var forma := CollisionShape3D.new()
 	var esfera := SphereShape3D.new()
@@ -220,6 +221,11 @@ func ahumar(direccion: Vector3 = Vector3.ZERO) -> void:
 		JarronCargado.nube_humo(get_tree(), global_position + Vector3(0.0, _alto * 0.5, _frente), 0.7, 0.9)
 	caer_panal("humo", direccion)
 	PlayLog.event("variante_forma", {"objeto": "colmena", "gesto": "toque", "efecto": "ahuma"})
+
+
+## 22/12 · Química del entorno: el incendio, la explosión o el gas ardiendo la queman como la flecha de fuego (nube de veneno y nada de panal).
+func recibir_fuego(desde: Vector3, _causa: String) -> bool:
+	return arder(desde)
 
 
 func carried_element() -> RuneData:

@@ -1725,6 +1725,8 @@ func _contagiar(radio: float, viento: Vector3) -> void:
 			(otro as Reactivo3D).encender_llama()
 		else:
 			otro.ignite(global_position)
+	if not solo_braseros:
+		QUIMICA.llama_vecina(get_tree(), global_position, radio, tipo, viento)      # 22/12: setas, ramas, cajas y colmenas de al lado
 	if hierba_cerca.is_valid() and not solo_braseros:
 		hierba_cerca.call(global_position, radio, viento)
 

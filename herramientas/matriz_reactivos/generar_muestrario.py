@@ -335,7 +335,7 @@ s("tinaja_apaga", "tinaja", "vuelca=si", filas=filas((3, 4, 3, 4, "T")), extra=[
   demo=["tierra", "esperar:1", "agua", "esperar:7"],
   probar="Hay un brasero encendido al sur de la tinaja. Golpe de tierra (3) hacia el sur para girarla y luego riégala (2): al verter apaga el brasero y deja el suelo mojado.")
 
-# 21/12 (química del entorno, docs/QUIMICA_ENTORNO_2026-12-21.md): lo que se cruza entre dos piezas. Los siete empiezan por «q_»: `tools\\probar_muestrario_reactivos.cmd quimica`
+# 21/12 (química del entorno, docs/QUIMICA_ENTORNO_2026-12-21.md): lo que se cruza entre dos piezas. Todos empiezan por «q_»: `tools\\probar_muestrario_reactivos.cmd quimica`
 # enseña solo estos. Al final, para no mover los demás sellos.
 s("q_gas_mecha", "nube_veneno", "vida=600 radio=2.1", filas=filas((0, 3, 1, 3, "z"), (5, 3, 5, 3, "z")), pieza=(3, 3), obj=(0, 3), desde=(0, 5), demo=["fuego", "esperar:8"],
   probar="CUEVA Y BOSQUE. Fuego (1) al arbusto de la punta: pasa al de al lado, prende el gas y el gas lleva la llama al arbusto del otro lado.")
@@ -353,6 +353,9 @@ s("q_cortafuegos", "seto", filas=filas((1, 3, 5, 3, "z")), demo=["agua:3,3", "es
 s("q_tronco_astillado", "tronco", filas=filas((1, 3, 1, 3, "l"), (5, 3, 5, 3, "l")), obj=(1, 3), desde=(1, 5), sin_pieza=True,
   demo=["tierra:1,3", "esperar:1", "fuego:1,3", "ir:5,5", "fuego:5,3", "esperar:5"],
   probar="BOSQUE. Tierra (3) al tronco de la izquierda: se astilla. Quema (1) los dos: el astillado arde en la mitad de tiempo y abre antes el paso.")
+# 22/12: la puerta común del fuego (`QUIMICA.GRUPO`): lo que arde alcanza a lo que tiene al lado.
+s("q_incendio", "seto", extra=["; pieza q_incendio_s seta 2 3", "; pieza q_incendio_r ramas 3 2", "; pieza q_incendio_c caja 2 2"], demo=["fuego", "esperar:6"],
+  probar="BOSQUE. Fuego (1) solo al arbusto: el incendio asa la seta, hace carbón de las ramas y quema la caja de al lado.")
 
 
 def _mover(linea, ox, oy):

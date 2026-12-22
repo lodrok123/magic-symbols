@@ -2,7 +2,7 @@
 
 Encargo de Pablo: revisar el sistema de química, detectar puntos de mejora e implementarlos, con ideas de otros juegos y pensando en bosque, ruinas y cueva.
 
-**Verlo jugando:** `tools\probar_muestrario_reactivos.cmd quimica` (siete piezas con demostración automática).
+**Verlo jugando:** `tools\probar_muestrario_reactivos.cmd quimica` (ocho piezas con demostración automática).
 
 ## Qué fallaba
 
@@ -48,6 +48,12 @@ Fuentes: [GDC 2017 en Engadget](https://www.engadget.com/2017/03/12/breath-of-th
 - La explosión prende lo inflamable, el gas y la hierba de su radio. **No enciende braseros**, para que no resuelva puzles de llama.
 - Las nubes permanentes (aura del Mouro, gas fijo de un mapa) solo arden con un hechizo o una explosión.
 
+### Bosque: el incendio alcanza a lo que tiene al lado (22/12)
+
+- La hierba y los arbustos que arden **asan las setas**, hacen carbón de las ramas, prenden la resina, las cajas y las colmenas de al lado. Antes el fuego las rodeaba sin tocarlas.
+- La hierba ardiendo también prende el gas que la cubre.
+- Es lo que más se verá en la demo, que hasta el Canouro se juega solo con fuego: hay plantas que rebrotan en el Bosque 02 y en tres sitios del Bosque 03.
+
 ### Ruinas y cueva: choque térmico en cualquier muro agrietado
 
 - El fuego lo pone al rojo 8 s. Con agua o frío en ese rato, se parte con vapor.
@@ -59,6 +65,15 @@ Fuentes: [GDC 2017 en Engadget](https://www.engadget.com/2017/03/12/breath-of-th
 
 - Mapas de ruinas y cueva: los muros agrietados normales tapan cofres opcionales. Ninguno es la puerta que pide tierra, así que el choque térmico no salta la progresión.
 - Plantillas jugadas con el comprobador automático: ver el resultado en `docs/DIARIO.md` (22/12).
+- **Atajos en la ruta** (`python herramientas/atajos_quimica.py`): carga los seis niveles, explota sus barriles, quema su hierba y sus arbustos con y sin la química, y compara qué casillas, flags y braseros cambian. Con los enemigos parados y sin el agua ni la tierra, el estado final es el mismo en los seis: **ningún atajo nuevo**. En el Bosque 01 la explosión del contrafuego quema además sus propias zarzas; la puerta la abre la explosión igual que antes.
+
+## Añadir una interacción
+
+1. **Una pieza nueva:** `add_to_group(QUIMICA.GRUPO)` y un método `recibir_fuego(desde: Vector3, causa: String) -> bool`. Ya la alcanzan la explosión, el gas, la hierba y los arbustos. El agua derramada le llega por `on_spell_hit`.
+2. **Una fuente nueva:** de fuego, llama a `QUIMICA.fuego_en(...)` (una zona) o a `QUIMICA.llama_vecina(...)` (lo de al lado). De agua, a `QUIMICA.mojar(...)`.
+3. **Una regla nueva:** una fila en `REGLAS` y preguntar `vale("<regla>")`. Queda con interruptor propio.
+4. **Quitar una regla en un solo nivel:** `SIN_EN_NIVEL = {"BosqueCabana": ["gas_prende"]}`.
+5. **Ver qué pasa en un playtest:** cada reacción escribe una línea `quimica` (regla, casilla y a cuántas cosas alcanza) en `playtest_logs/run_*.jsonl`.
 
 ## Dónde está
 
@@ -72,3 +87,4 @@ Fuentes: [GDC 2017 en Engadget](https://www.engadget.com/2017/03/12/breath-of-th
 - Baba inflamable.
 - Fuego al bejín: fogonazo de esporas.
 - Que el agua de los cauces apague las ascuas.
+- Que la explosión deje ardiendo a los enemigos: hoy solo los hiere. Cambia el daño de los barriles, así que es una decisión de combate.

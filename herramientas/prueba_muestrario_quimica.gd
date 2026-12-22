@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## 21/12/2026: los siete sellos «q_» del muestrario (química del entorno) EN EL MAPA DE VERDAD y con SU demostración automática: lo mismo que ve Pablo al llegar a cada uno con
+## 21/12/2026: los ocho sellos «q_» del muestrario (química del entorno) EN EL MAPA DE VERDAD y con SU demostración automática: lo mismo que ve Pablo al llegar a cada uno con
 ## tools\probar_muestrario_reactivos.cmd quimica. Los hechizos los lanza el Lanzador3D (no se llama a `on_spell_hit` a mano).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_muestrario_quimica.gd -- solo=q_
 ## Con ventana y `-- solo=q_ fotos=<carpeta>` guarda una foto de cada sello en su momento.
@@ -68,7 +68,7 @@ func _escenario() -> void:
 	if _z == null or _rev == null:
 		return
 	await _hasta(func() -> bool: return _z.listo and _rev._listo, 60.0)
-	_ok("0 con «solo=q_» la revisión enseña los siete sellos de química", _rev.piezas.size() == 7, str(_rev.piezas.size()))
+	_ok("0 con «solo=q_» la revisión enseña los ocho sellos de química", _rev.piezas.size() == 8, str(_rev.piezas.size()))
 
 	_ir("q_gas_mecha")
 	var lejos: Reactivo3D = _en(5, 3)
@@ -133,3 +133,14 @@ func _escenario() -> void:
 	await _foto("tronco_astillado")
 	_ok("7 el astillado se consume", await _hasta(func() -> bool: return not is_instance_valid(ti) or ti.estado == Reactivo3D.EstadoObj.CONSUMIDO, 12.0))
 	_ok("7 y el entero también arde", await _hasta(func() -> bool: return _ha_ardido(td), 10.0))
+
+	_ir("q_incendio")
+	var seta: Recolectable3D = _nodo("q_incendio_s") as Recolectable3D
+	var ramas: Recolectable3D = _nodo("q_incendio_r") as Recolectable3D
+	var caja: Rompible3D = _nodo("q_incendio_c") as Rompible3D
+	_ok("8 el arbusto que arde prende la caja", await _hasta(func() -> bool: return caja.ardiendo or caja.quemada, 14.0))
+	await avanzar_s(0.6)
+	await _foto("incendio")
+	_ok("8 asa la seta y hace carbón de las ramas", await _hasta(func() -> bool: return seta.objeto == "seta_asada" and ramas.objeto == "carbon", 4.0), "%s, %s" % [seta.objeto, ramas.objeto])
+	await avanzar_s(4.0)
+	await _foto("incendio_despues")

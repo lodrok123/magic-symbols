@@ -144,6 +144,7 @@ func _ready() -> void:
 	collision_layer = Lanzador3D.CAPA_REACTIVO
 	add_to_group("recolectable")
 	add_to_group(HechizoVivo.GRUPO_TOCABLE)       # 21/12: el toque y el muro quieto también la alcanzan
+	add_to_group(QUIMICA.GRUPO)                   # 22/12: el incendio también la asa (`recibir_fuego`)
 	add_to_group(PistaProximidad.GRUPO)           # gamefeel U6: la pista «[E] Recoger» cuando está a mano
 	PistaProximidad.asegurar(get_tree())
 	if madura:
@@ -575,6 +576,18 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if get_parent() is Node3D:
 		VfxKit3D.oro_motas(get_parent() as Node3D, global_position + Vector3(0.0, 0.4, 0.0), 8, 0.8, 0.1, 1.0, false, false, 0.2, Vector3.UP, 70.0)
 	Sfx.play(self, "sello_ok")
+
+
+const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
+## 22/12 · Química del entorno: el fuego del mundo (hierba, arbusto, gas, explosión) le hace lo mismo que un hechizo de fuego: la seta se asa, las ramas dan carbón, la resina arde.
+func recibir_fuego(desde: Vector3, _causa: String) -> bool:
+	if recogido_ya or not spell_reacts(QUIMICA.FUEGO):
+		return false
+	var antes: Vector3 = Lanzador3D.ultimo_impacto
+	Lanzador3D.ultimo_impacto = desde
+	on_spell_hit(QUIMICA.FUEGO)
+	Lanzador3D.ultimo_impacto = antes
+	return true
 
 
 ## 21/12 («el haz calienta»): la seta asada que sigue bajo el haz sostenido se pasa y queda en CARBÓN. Un toque o una flecha solo la asan.

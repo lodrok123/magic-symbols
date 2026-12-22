@@ -114,6 +114,8 @@ func _ready() -> void:
 	add_to_group("rompible")
 	add_to_group("explosionable")
 	add_to_group(HechizoVivo.GRUPO_TOCABLE)   # 21/12: el toque y el muro quieto también lo alcanzan
+	if tipo == "caja":
+		add_to_group(preload("res://mundo/quimica_entorno_3d.gd").GRUPO)      # 22/12: prende con el fuego de al lado (`recibir_fuego`)
 	add_to_group("cogible")                 # 4/11: se puede coger y lanzar (CargarObjeto3D.COGIBLES[tipo])
 	set_meta("cogible", tipo)
 	if nivel != "" and Flags.i().tiene(flag()):
@@ -205,6 +207,17 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hech
 	if tipo == "caja" and not ardiendo and Materia.via(Materia.de(_hechizo if _hechizo != null else rune_data)) == "fuego" and prender_fuego():
 		return
 	romper()
+
+
+## 22/12 · Química del entorno: la caja prende con el fuego de al lado (hierba, arbusto, gas). El jarrón no: es barro.
+func recibir_fuego(desde: Vector3, _causa: String) -> bool:
+	if tipo != "caja":
+		return false
+	var antes: Vector3 = Lanzador3D.ultimo_impacto
+	Lanzador3D.ultimo_impacto = desde
+	var prendio: bool = prender_fuego()
+	Lanzador3D.ultimo_impacto = antes
+	return prendio
 
 
 ## 13/12: la caja prende. false si no puede arder (ya rota, en brazos, ya ardiendo o sin modelo que quemar): quien llama la rompe como antes.

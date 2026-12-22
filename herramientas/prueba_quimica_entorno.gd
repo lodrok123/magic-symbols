@@ -2,7 +2,8 @@ extends "res://herramientas/escenario_base.gd"
 ## QUÍMICA DEL ENTORNO (21/12/2026, docs/QUIMICA_ENTORNO_2026-12-21.md) sobre la escena real (PruebaBosque), sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_quimica_entorno.gd
 ## 1 seto y tronco (la tabla de su material manda) · 2 barril · 3 el gas es una mecha · 4 la explosión prende · 5 choque térmico en el muro normal ·
-## 6 el agua de una tinaja llega a todo eso · 7 con la regla apagada, lo de antes · 8 la previsión dice lo que pasa.
+## 6 el agua de una tinaja llega a todo eso · 7 con la regla apagada, lo de antes · 8 la previsión dice lo que pasa · 9 (22/12) la puerta común: el incendio, la explosión y el gas
+## alcanzan a setas, ramas, cajas y colmenas, y una regla se puede apagar en un solo nivel.
 
 const QUIMICA = preload("res://mundo/quimica_entorno_3d.gd")
 const TINAJA = preload("res://objetos/tinaja_fragil_3d.gd")
@@ -81,6 +82,7 @@ func _escenario() -> void:
 	await _explosion()
 	await _muros()
 	await _tinaja()
+	await _puerta_comun()
 	await _apagada()
 	_prevision()
 
@@ -328,6 +330,73 @@ func _tinaja() -> void:
 	tj.call("romper")
 	_ok("6 el agua de la tinaja moja el seto y el barril", s.esta_mojado() and b.mojado_s > 0.0)
 	_ok("6 y parte el muro al rojo (sin hechizo de agua)", m.roto_ya)
+
+
+func _planta(que: String, p: Vector3) -> Recolectable3D:
+	var r := Recolectable3D.new()
+	r.preparar(Vector2i(-50, -50), "", 0.0, null, que)
+	maqueta.add_child(r)
+	r.global_position = p
+	return r
+
+
+func _colmena(p: Vector3) -> Colmena3D:
+	var c := Colmena3D.new()
+	c.preparar(Vector2i(-50, -50))
+	maqueta.add_child(c)
+	c.global_position = p
+	return c
+
+
+func _puerta_comun() -> void:
+	# un arbusto que arde asa la seta de al lado y prende las ramas; la de lejos, no
+	var p: Vector3 = _sitio()
+	var seto: Reactivo3D = _pieza("seto", p)
+	var seta: Recolectable3D = _planta("seta", p + Vector3(2.0, 0.0, 0.0))
+	var ramas: Recolectable3D = _planta("ramas", p + Vector3(0.0, 0.0, 2.0))
+	var lejos: Recolectable3D = _planta("seta", p + Vector3(-8.0, 0.0, 0.0))
+	await avanzar(2)
+	seto.ignite()
+	await avanzar_s(2.5)
+	_ok("9 el arbusto que arde asa la seta y hace carbón de las ramas", seta.objeto == "seta_asada" and ramas.objeto == "carbon", "%s, %s" % [seta.objeto, ramas.objeto])
+	_ok("9 la seta de lejos sigue cruda", lejos.objeto != "seta_asada", lejos.objeto)
+	# la explosión quema la colmena, y el gas que suelta arde con lo que siga ardiendo
+	var p2: Vector3 = _sitio()
+	var b: Barril3D = _barril(p2)
+	var col: Colmena3D = _colmena(p2 + Vector3(2.0, 0.0, 0.0))
+	await avanzar(2)
+	b.encender()
+	await avanzar_s(Barril3D.T_MECHA + 0.2)
+	_ok("9 la explosión quema la colmena de su radio", b.explotado and col.estado == "ardiendo", col.estado)
+	# la hierba del nivel que arde: seta en su casilla y gas encima
+	var c: Vector2i = Vector2i(-1, -1)
+	for cc in _celdas_mapa():
+		if cc != Vector2i.ZERO and bool(maqueta.call("_es_hierba", cc)) and not (maqueta.get("_hf") as Dictionary).has(cc) and bool(maqueta.call("_puede_prender", cc)) and not Terreno3D.bloqueada(cc):
+			c = cc
+	_ok("9 hay hierba sin quemar para probar", c.x >= 0)
+	var en: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
+	var s2: Recolectable3D = _planta("seta", en)
+	var n2: NubeVeneno3D = _nube(en, 30.0, 0.8)
+	await avanzar_s(0.5)
+	_ok("9 sin fuego, ni se asa ni arde el gas", s2.objeto != "seta_asada" and is_instance_valid(n2) and not n2.ardiendo)
+	maqueta.call("_hierba_cerca", en, 0.5, Vector3.ZERO)
+	var ardio: bool = false
+	for _i in range(60):
+		await avanzar_s(0.2)
+		ardio = ardio or not is_instance_valid(n2) or n2.ardiendo
+		if ardio and s2.objeto == "seta_asada":
+			break
+	_ok("9 la hierba que arde asa la seta y prende el gas", ardio and s2.objeto == "seta_asada", "%s, gas %s" % [s2.objeto, ardio])
+	# una regla apagada solo en este nivel
+	var antes: Dictionary = QUIMICA.SIN_EN_NIVEL
+	QUIMICA.SIN_EN_NIVEL = {Cartografia.nivel: ["fuego_cuece"]}
+	var p3: Vector3 = _sitio()
+	var s3: Recolectable3D = _planta("seta", p3 + Vector3(1.5, 0.0, 0.0))
+	QUIMICA.llama_vecina(self, p3, 3.0, "hierba")
+	_ok("9 apagada en este nivel, la regla no vale; las demás sí", s3.objeto != "seta_asada" and not QUIMICA.vale("fuego_cuece") and QUIMICA.vale("gas_prende"))
+	QUIMICA.SIN_EN_NIVEL = antes
+	QUIMICA.llama_vecina(self, p3, 3.0, "hierba")
+	_ok("9 y al quitarla vuelve", s3.objeto == "seta_asada", s3.objeto)
 
 
 func _apagada() -> void:

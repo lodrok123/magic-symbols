@@ -215,20 +215,6 @@ static func derramar(arbol: SceneTree, punto: Vector3) -> Dictionary:
 	for c in alcanzadas:
 		var p: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 		Mundo3D.aplicar_accion(AccionElemental.nueva("agua", p, 0.0, Tinaja.VOLUMEN / maxf(1, alcanzadas.size())))
-	var vistos: Dictionary = {}
-	var agua: Hechizo = Tinaja.agua_sin_dano()
-	var enemigos: int = 0
-	var recibieron: int = 0
-	for grupo in ["combate3d", "reactivo3d", "barriles_polvora", MuroAgrietado3D.GRUPO_MURO]:
-		for n in arbol.get_nodes_in_group(grupo):
-			if not (n is Node3D) or vistos.has(n) or not n.has_method("on_spell_hit"):
-				continue
-			vistos[n] = true
-			if not alcanzadas.has(Terreno3D.celda_de(n.global_position)) or absf(n.global_position.y - punto.y) > Terreno3D.ALTO_NIVEL * 0.5:
-				continue
-			# Cada receptor conserva su regla (barro se ablanda, brasa se rompe, madera mojada no prende, un limo de agua absorbe el agua).
-			n.on_spell_hit(Tinaja.AGUA, n.global_position - punto, agua)
-			recibieron += 1
-			if grupo == "combate3d":
-				enemigos += 1
-	return {"celdas": alcanzadas.size(), "alcanzados": recibieron, "enemigos": enemigos}
+	var res: Dictionary = preload("res://mundo/quimica_entorno_3d.gd").mojar(arbol, alcanzadas, punto, Tinaja.AGUA, Tinaja.agua_sin_dano())
+	res["celdas"] = alcanzadas.size()
+	return res
