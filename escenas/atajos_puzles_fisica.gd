@@ -1,19 +1,25 @@
 extends "res://escenas/atajos_playtest.gd"
 ## 22/12/2026: para probar los tres puzles de física del Bosque 02 sin cruzar el nivel. Alt+1, Alt+2 y Alt+3 llevan a cada sala (escena PruebaPuzlesFisica,
 ## tools\\probar_puzles_fisica.cmd). El nivel es el de la ruta (BosqueProto02): no hay copia del mapa. Sin panel de revisión: el veredicto va en el tablero.
-## Alt+4 lleva a La cornisa. Con el nivel BosqueCabana (escena PruebaCuestasBosque03, tools\\probar_cuestas_bosques.cmd), Alt+1 lleva a El calzo.
+## Alt+4 a Alt+6, las tres salas de cuestas. Con el Bosque 03 (escena PruebaCuestasBosque03) o el Bosque 01 (PruebaCuestasBosque01), las suyas: tools\\probar_cuestas_bosques.cmd.
 
 const SALAS: Array = [
 	[1, "La corredoira de la pólvora", Rect2i(58, 9, 5, 7)],
 	[2, "El claro de los tocones", Rect2i(32, 71, 9, 7)],
 	[3, "La poza", Rect2i(14, 74, 9, 5)],
-	[4, "La cornisa", Rect2i(13, 45, 11, 4)]]
-const SALAS_BOSQUE03: Array = [[1, "El calzo", Rect2i(6, 50, 7, 4)]]
+	[4, "La cornisa", Rect2i(13, 45, 11, 4)],
+	[5, "Desde arriba", Rect2i(83, 65, 8, 4)],
+	[6, "El contrapeso", Rect2i(60, 37, 11, 3)]]
+const SALAS_BOSQUE03: Array = [
+	[1, "El calzo", Rect2i(6, 50, 7, 4)],
+	[2, "Lo que pesa no sube", Rect2i(22, 55, 10, 3)],
+	[3, "La hondonada", Rect2i(46, 47, 11, 3)]]
+const SALAS_BOSQUE01: Array = [[1, "El vallecito", Rect2i(25, 38, 11, 3)]]
 
 
 func _leer() -> void:
-	var b03: bool = String(get_parent().get("nivel")) == "BosqueCabana"
-	for k in SALAS_BOSQUE03 if b03 else SALAS:
+	var otras: Dictionary = {"BosqueCabana": SALAS_BOSQUE03, "Bosque01Prototipo01": SALAS_BOSQUE01}
+	for k in otras.get(String(get_parent().get("nivel")), SALAS):
 		salas.append({"n": k[0], "titulo": k[1], "nombre": "fisica_%d" % int(k[0]), "rect": k[2]})
 	var capa := CanvasLayer.new()
 	capa.layer = 6
