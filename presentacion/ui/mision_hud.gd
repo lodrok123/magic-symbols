@@ -38,6 +38,9 @@ func _process(_delta: float) -> void:
 		_pintar()
 	if _m != Misiones.i():
 		_enganchar()
+	# 22/12/2026: el alto se pide cuando el rótulo aún no tiene ancho (una palabra por línea) y no volvía a encoger: con dos líneas o más, al entrar a un nivel la placa llegaba hasta abajo.
+	if size.y > get_combined_minimum_size().y + 1.0:
+		size.y = 0.0
 
 
 func _enganchar() -> void:

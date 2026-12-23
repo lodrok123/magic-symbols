@@ -3,13 +3,15 @@ extends "res://herramientas/escenario_base.gd"
 ## Con el libro de la ruta (fuego y agua al entrar: el agua se gana en Monte Sumicio): se enciende el corredor (dos braseros abren la quinta celda), se baja por la trampilla a la Prisión Moura y se
 ## devuelven sus tres ramales al aljibe (se guarda y se recarga a mitad), se sale al claustro con el pozo lleno, se hacen las antorchas y el molino, se sube la Torre de Hedra, se coge el sello
 ## de tierra, se tiende la pasarela de la cima, se baja con la grúa, se pone tierra en la placa del umbral y se pisa la salida. Al final se guarda, se vacía y se recarga.
-##   -- C   solo la vuelta a la cueva del Canouro (a_canouro)     -- A   prisión → antorchas → molino     -- B   antorchas → molino → prisión     -- T   solo la torre (obras puestas a mano)
+##   -- C   solo la vuelta a Monte Sumicio (a_sumicio)     -- A   prisión → antorchas → molino     -- B   antorchas → molino → prisión     -- T   solo la torre (obras puestas a mano)
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_ruinas01_recorrido.gd -- A
 ## Acaba con «FALLOS: n». Lo que no hace: no mira las imágenes (eso, las capturas) y la salida a TransitoPantano solo se comprueba hasta pisar la salida.
 
 const Torre = preload("res://escenas/gondemunde_torre.gd")
 const RANURA: int = 9
 const CARPETA: String = "user://partidas_prueba_gondemunde/"      ## las partidas de esta prueba (también el autoguardado de los viajes) no tocan las de verdad
+
+static var SALAS: String = OS.get_environment("MS_SALAS") if OS.has_environment("MS_SALAS") else "res://docs/conceptos/gondemunde_subniveles/salas.json"
 
 var pz: Node
 var obras: Node
@@ -26,7 +28,11 @@ func _escenario() -> void:
 	Partida.carpeta = CARPETA
 	Partida.ruta_flags_v1 = CARPETA + "flags.json"
 	Partida.ruta_misiones_v1 = CARPETA + "misiones.json"
-	for s in JSON.parse_string(FileAccess.get_file_as_string("res://docs/conceptos/gondemunde_subniveles/salas.json")):
+	# 22/12/2026: sin este archivo (una copia del repo sin docs/conceptos) la prueba se cortaba aquí y acababa en «FALLOS: 0» sin mirar nada.
+	if not FileAccess.file_exists(SALAS):
+		_ok("0.0 está " + SALAS, false, "sin él no se prueba nada; pasa otra ruta en MS_SALAS")
+		return
+	for s in JSON.parse_string(FileAccess.get_file_as_string(SALAS)):
 		_salas[String(s["cid"])] = s
 	Flags.nuevo()
 	Estado.nuevo()
@@ -724,19 +730,23 @@ func _salir() -> void:
 	_ok("6.0 tras recargar, la salida existe y las rejas del umbral están abiertas", sa != null and not Terreno3D.bloqueada(Vector2i(9, 0)))
 	_ok("6.1 se llega a pie a la fila de la salida", await _andar(Vector2i(9, 1), 30.0), str(celda_jugador()))
 	var viajes: Array = await _pisar_salida(sa, Vector2i(9, 0))
-	_ok("6.2 al pisar la salida se dispara el viaje a TransitoPantano:desde_ruinas01", viajes == ["TransitoPantano:desde_ruinas01"], "viajes %s · existe el nivel destino: %s" % [str(viajes), str(Niveles.existe("TransitoPantano"))])
+	# 22/12/2026 (hito 9): con la build acabando en Ruinas_01 la última reja NO viaja: enseña el final (señal «fin:Ruinas_01», flag demo.ruinas01.fin). Con la del pantano, viaja como antes.
+	if HiloDemo.acaba_en(HiloDemo.FIN_RUINAS01):
+		_ok("6.2 al pisar la salida sale el final de la build y no se viaja", viajes == ["fin:Ruinas_01"] and FinDemo.terminada(HiloDemo.FIN_RUINAS01) and not Niveles.en_curso, "viajes %s" % str(viajes))
+	else:
+		_ok("6.2 al pisar la salida se dispara el viaje a TransitoPantano:desde_ruinas01", viajes == ["TransitoPantano:desde_ruinas01"], "viajes %s · existe el nivel destino: %s" % [str(viajes), str(Niveles.existe("TransitoPantano"))])
 
 
-## La vuelta a la cueva del Canouro (`a_canouro`, extremo sur): al llegar no se dispara sola; al alejarse y volver a pisarla, sí.
+## La vuelta a Monte Sumicio (`a_sumicio`, extremo sur; hasta el 22/12 `a_canouro`, a la sala vieja del Canouro): al llegar no se dispara sola; al alejarse y volver a pisarla, sí.
 func _canouro() -> void:
-	var sa: Node = _salida("a_canouro")
-	_ok("7.0 existe la salida a la cueva del Canouro", sa != null and String(sa.get("destino")) == "PtCanouroJefe:desde_ruinas01", String(sa.get("destino")) if sa else "")
+	var sa: Node = _salida(HiloDemo.SALIDA_SUMICIO)
+	_ok("7.0 existe la salida de vuelta a Monte Sumicio (22/12: ya no a la sala vieja del Canouro)", sa != null and String(sa.get("destino")) == "MonteSumicio:" + HiloDemo.ENTRADA_DESDE_GONDEMUNDE, String(sa.get("destino")) if sa else "")
 	await avanzar_s(3.0)
 	_ok("7.1 al llegar no se dispara sola", int(sa.get("veces")) == 0 and celda_jugador().y >= 28, "veces %d · celda %s" % [int(sa.get("veces")), str(celda_jugador())])
 	_ok("7.2 se anda al norte, fuera de la salida", await _andar(Vector2i(9, 25), 20.0), str(celda_jugador()))
 	_ok("7.3 sin pisarla sigue sin viajar", int(sa.get("veces")) == 0)
 	var viajes: Array = await _pisar_salida(sa, Vector2i(9, 29))
-	_ok("7.4 al volver a pisarla se viaja a PtCanouroJefe:desde_ruinas01", viajes == ["PtCanouroJefe:desde_ruinas01"], "viajes %s · existe el nivel destino: %s" % [str(viajes), str(Niveles.existe("PtCanouroJefe"))])
+	_ok("7.4 al volver a pisarla se viaja a MonteSumicio:desde_gondemunde", viajes == ["MonteSumicio:" + HiloDemo.ENTRADA_DESDE_GONDEMUNDE], "viajes %s · existe el nivel destino: %s" % [str(viajes), str(Niveles.existe("MonteSumicio"))])
 
 ## Un hechizo «nace donde se apunta» (como el comprobador de las plantillas: `golpe <elemento> <casilla> con <glifos> desde <casilla>`): se anda de verdad a `desde`, y se
 ## lanza hacia `objetivo` con el origen en esa casilla.

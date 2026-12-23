@@ -32,6 +32,7 @@ func _initialize() -> void:
 
 
 func _correr() -> void:
+	HiloDemo.fin_de_prueba = HiloDemo.FIN_PANTANO            # 22/12/2026: esta prueba recorre la ruta ENTERA, hasta la ciénaga; con el final en Ruinas_01 la última reja no viaja (eso, prueba_final_gondemunde.gd)
 	Partida.carpeta = CARPETA
 	Partida.ruta_flags_v1 = CARPETA + "flags.json"
 	Partida.ruta_misiones_v1 = CARPETA + "misiones.json"
