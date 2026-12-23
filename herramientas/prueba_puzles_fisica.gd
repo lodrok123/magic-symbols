@@ -168,7 +168,7 @@ func _sin_resolver() -> void:
 
 func _corredoira() -> void:
 	print("--- 1. La corredoira de la pólvora")
-	_ok("1.0 solo están los barriles de este nivel", get_nodes_in_group("barriles_polvora").size() == 6, str(get_nodes_in_group("barriles_polvora").size()))
+	_ok("1.0 solo están los barriles de este nivel", get_nodes_in_group("barriles_polvora").size() == 7, str(get_nodes_in_group("barriles_polvora").size()))
 	var b: Barril3D = _b("cat10_barril")
 	var m: Node = z.nodo("cat10_muro")
 	_ok("1.0 el barril y el muro están en su sitio, a cuatro casillas", b != null and m != null and b.celda == Vector2i(60, 13))
