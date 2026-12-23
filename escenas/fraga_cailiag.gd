@@ -7,6 +7,11 @@ const B1 := "Bosque01Prototipo01"
 const B2 := "BosqueProto02"
 const B3 := "BosqueCabana"
 const PASO := Vector2i(71,11)
+## 22/12/2026 · LA VUELTA A LA MURALLA (hito 6): del puesto se vuelve de mañana, sin lluvia, con un guerrero goblin que estrena la guardia.
+const HORA_MANANA: float = 7.0                 ## la hora a la que amanece la cueva (`canouro_desenlace.gd`): al volver sigue siendo esa mañana
+const CASILLA_VUELTA := Vector2i(71,14)          ## la entrada `desde_puesto` del mapa: aquí se reaparece si se cae en la vuelta
+const AVISO_GUARDIA_U: float = 6.0             ## u: a esta distancia del guerrero se recuerda, una vez, la tecla de la guardia
+const GOBLIN_VUELTA := "fr_vuelta_goblin"      ## pieza del mapa (BosqueProto02.txt); solo se queda si se tiene el Brazalete y no se ha derrotado ya
 const Ritual = preload("res://escenas/ritual_biosbardo.gd")
 var salida_puesto: SalidaNivel3D
 var en_ritual := false
@@ -62,6 +67,9 @@ var proteccion: Node3D
 var cuenta_rocas := 0.0
 var lluvia: GPUParticles3D
 var t_paso := 0.0
+var manana := false                            ## 22/12/2026: el Bosque 02 en la vuelta del puesto (Canouro vencido): de día y sin lluvia
+var goblin_vuelta: Combate3D
+var guardia_dicha := false
 
 func _ready() -> void:
 	nivel = mundo.get("nivel")
@@ -137,6 +145,7 @@ func _iniciar() -> void:
 		var puerta: Node = pz.nodo("cat1_porton")
 		if puerta != null and Flags.i().tiene("bosqueproto02.cat1.lugar.porton"):
 			_poner("muralla","permiso")
+		_vuelta_a_la_muralla()
 	elif nivel == B3:
 		if _tiene("puesto","abierto"):
 			pz.nodo("a_salida_1").destino = "BosqueProto02:desde_puesto"
@@ -154,7 +163,42 @@ func _iniciar() -> void:
 			j.puntos_inicio = _p(r[1],r[2])
 			if String(Flags.i().valor("fraga.viaje.ultima","")) == id:
 				break
-	_llover()
+	# 22/12/2026: en la vuelta se reaparece en la valla del puesto. La Raposa del vado (arriba) mandaba al otro lado del río a quien cayera ante el guerrero.
+	if manana and not Flags.i().tiene(HiloDemo.F_PERMISO):
+		j.puntos_inicio = _p(CASILLA_VUELTA.x,CASILLA_VUELTA.y)
+	# 22/12/2026: por la mañana de la vuelta no llueve.
+	if not manana:
+		_llover()
+
+## 22/12/2026 · LA VUELTA A LA MURALLA (hito 6, primera mitad). Se llega aquí desde el puesto (`desde_puesto`, casilla 71,14) con el Canouro vencido.
+## Todo se decide con las flags del hilo (`HiloDemo`), así que sirve igual si se carga una partida guardada en este nivel.
+func _vuelta_a_la_muralla() -> void:
+	var f: Flags = Flags.i()
+	# Misiones y flecha del hilo (grimorio → guardias → portón): este nivel no las sincronizaba. Como en `canouro_ruta.gd`: un nodo colgado de la maqueta.
+	if mundo.get_node_or_null("HiloDemoNivel") == null:
+		var hilo: Node = preload("res://escenas/hilo_demo_nivel.gd").new()
+		hilo.name = "HiloDemoNivel"
+		mundo.add_child(hilo)
+	# De mañana y sin lluvia: la cueva amanece a las 7 y esa mañana sigue al volver (la hora es estática y viaja en la partida, pero una carga puede traer otra).
+	manana = f.tiene(HiloDemo.F_VENCIDO)
+	if manana and CicloDia3D.es_noche():
+		CicloDia3D.HORA = HORA_MANANA
+	# El portón no tiene llave, tiene dos guardias: sin permiso se calla (al rozarlo decía «Hace falta una llave» y mandaba a buscar una que no existe).
+	# Con el permiso puesto y la hoja cerrada (se cerró el juego entre medias) se abre sola.
+	var puerta: Node = pz.nodo("cat1_porton")
+	if puerta != null and not puerta.abierta:
+		if f.tiene(HiloDemo.F_PERMISO):
+			puerta.abrir_con_llave()
+		else:
+			puerta.set_process(false)
+			puerta.set_process_unhandled_input(false)
+	# El guerrero de la vuelta: el primer golpe que se puede parar con la guardia, que solo se tiene con el Brazalete. Sin él (o si ya cayó) no sale.
+	goblin_vuelta = pz.nodo(GOBLIN_VUELTA) as Combate3D
+	if goblin_vuelta != null and (not f.tiene(HiloDemo.F_BRAZALETE) or _tiene("vuelta","goblin")):
+		goblin_vuelta.retirar()
+		goblin_vuelta = null
+	if manana and f.tiene(HiloDemo.F_GRIMORIO) and not f.tiene(HiloDemo.F_PERMISO):
+		_decir("La Fraga amanece en silencio.\nTipi y Collo siguen en la muralla, al nordeste.",7)
 
 func _poner(grupo: String,id: String,valor: Variant = true) -> void:
 	Flags.i().poner("fraga."+grupo+"."+id,valor)
@@ -316,6 +360,11 @@ func _usar(id: String) -> void:
 			_decir("Bajo el alero se oye la lluvia. No hay humo en la chimenea. Nadie responde.",6)
 		"guardias":
 			var abierto := _tiene("puesto","abierto")
+			# 22/12/2026 (hilo de la demo): con el permiso ya dado no hay nada que hablar; con el grimorio, tercer estado de la conversación.
+			if abierto and Flags.i().tiene(HiloDemo.F_PERMISO):
+				_decir("Tipi   —   La Maestre está en la Torre Verde. No la hagas esperar.",6)
+				return
+			var grimorio: bool = abierto and Flags.i().tiene(HiloDemo.F_GRIMORIO)
 			if not abierto:
 				_peaje()
 			raton = Input.mouse_mode
@@ -323,8 +372,8 @@ func _usar(id: String) -> void:
 			get_tree().paused = true
 			conversacion = Conversacion.new()
 			add_child(conversacion)
-			conversacion.salir.connect(_cerrar)
-			conversacion.iniciar(self,abierto,RIMA)
+			conversacion.salir.connect(_tras_grimorio if grimorio else _cerrar)
+			conversacion.iniciar(self,abierto,RIMA,grimorio)
 		"mano":
 			if salida_puesto:
 				salida_puesto.usar()
@@ -335,12 +384,27 @@ func _usar(id: String) -> void:
 				_boton("Colocar el saco y recitar" if CicloDia3D.es_noche() else "Esperar al anochecer y colocar el saco",_ritual)
 				_boton("Volver más tarde",_cerrar)
 
+## 22/12/2026 · Mid ha enseñado el grimorio (la conversación acabó o se salió con Escape: mostrarlo no se deshace): permiso y portón abierto delante de quien juega.
+## La flag se pone ANTES de abrir y de guardar: si se cierra el juego a medias, no se pierde y basta volver a hablar o tocar el portón.
+func _tras_grimorio() -> void:
+	_cerrar()
+	if Flags.i().tiene(HiloDemo.F_PERMISO):
+		return
+	Flags.i().poner(HiloDemo.F_PERMISO)
+	var puerta: Node = pz.nodo("cat1_porton")
+	if puerta != null and not puerta.abierta:
+		puerta.abrir_con_llave()
+	HiloDemo.sincronizar(nivel)
+	_decir("El portón de Monte Sumicio está abierto.\nLleva el grimorio a la Maestre Marimanta.",6)
+	Partida.autoguardar(get_tree(),"muralla_abierta")
+
 func _abrir_paso() -> void:
 	Terreno3D.liberar_celda(PASO)
-	objetos["mano"][1] = "Entrar en Bosque 03 · Puesto del guardabosques"
+	objetos["mano"][1] = "Entrar en el puesto del guardabosques"
 	salida_puesto = SalidaNivel3D.new()
-	salida_puesto.name = "a_puesto"
-	salida_puesto.preparar([PASO],"BosqueCabana:desde_fraga","pisar",false,mundo)
+	salida_puesto.name = HiloDemo.SALIDA_PUESTO
+	# 22/12/2026 (hilo de la demo): el puesto es su propio nivel (PuestoLeonardo), no el Bosque 03 (BosqueCabana, que sigue existiendo).
+	salida_puesto.preparar([PASO],HiloDemo.N_PUESTO+":"+HiloDemo.ENTRADA_DESDE_FRAGA,"pisar",false,mundo)
 	add_child(salida_puesto)
 
 func _ritual() -> void:
@@ -358,7 +422,7 @@ func _ritual() -> void:
 	_abrir_paso()
 	en_ritual = false
 	_cerrar()
-	_decir("El saco está vacío. Los tablones han saltado hacia fuera.\nCruza la brecha para entrar en Bosque 03.",7)
+	_decir("El saco está vacío. Los tablones han saltado hacia fuera.\nCruza la brecha para entrar en el puesto.",7)
 	Partida.autoguardar(get_tree(),"puesto_abierto")
 
 func _ui() -> void:
@@ -491,7 +555,7 @@ func _llover() -> void:
 
 func _ambiente(dt: float,cel: Vector2i) -> void:
 	var bajo_techo := cerca in ["taller","refugio","molino","refugio3"]
-	var intensa := nivel==B3 or nivel==B1 and cel.y<67 and cel.y>=49 or nivel==B2 and cel.y>=40
+	var intensa := not manana and (nivel==B3 or nivel==B1 and cel.y<67 and cel.y>=49 or nivel==B2 and cel.y>=40)
 	if lluvia:
 		lluvia.position = j.position + Vector3.UP*12
 		lluvia.emitting = not bajo_techo
@@ -534,6 +598,14 @@ func _ambiente(dt: float,cel: Vector2i) -> void:
 		if cuenta_rocas>0:
 			cuenta_rocas -= dt
 			proteccion.visible = cuenta_rocas>0
+		# 22/12/2026: el guerrero de la vuelta, una vez derrotado, no vuelve a salir (como el vakamulo acorazado).
+		if goblin_vuelta != null and (not is_instance_valid(goblin_vuelta) or goblin_vuelta.muerto):
+			_poner("vuelta","goblin")
+			goblin_vuelta = null
+		# La tecla se enseñó en la cueva, sin peligro; aquí se recuerda una vez, cuando va a hacer falta.
+		elif goblin_vuelta != null and not guardia_dicha and is_instance_valid(goblin_vuelta.pj) and goblin_vuelta.pj.position.distance_to(j.position)<AVISO_GUARDIA_U:
+			guardia_dicha = true
+			j.lanz.avisar("Guardia: mantén %s" % Controles.texto_teclas("guardia").get_slice(" / ",0),Color(.75,.9,1))
 		if Flags.i().tiene("global.biosbardo.nota") and not _tiene("viaje","nota"):
 			_poner("viaje","nota")
 			_decir("«Desde la subida a Sumicio verás una mano roja. Nadie responde ya en el puesto.»",6)

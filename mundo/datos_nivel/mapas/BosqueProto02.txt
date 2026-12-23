@@ -31,21 +31,21 @@
 ##vv.vggg...####gggg...........##############......~~.############,............g################
 ##v...ggg...######gg...........###############......~..############.###........gg,.####,,#######
 ##v...vgg.........###..#######..###############.....~..#################...###.ggg.....vvv######
-#,v....ggg.........##..#.....#..###############gg~.~~,#########################gggg.vv.vv#######
-#######ggg.........##..#.....#...###########,,gRR~,,,##########################.ggg.vvvvA#######
-########gg.........##..#.....#...#########,,~~RRg,#############################vvgggvv....######
-########ggg........##..#.....#...########,.~~,gg###############################vvgggg.....######
-########ggg........#...###.###...g######,..,,ggg###############################...gg.g....######
-#########ggg......##...###.###...ggg###,.~,#gggg###############################....ggg....######
-#########gggg########.........##.ggg####,~~,ggg################,,,#############.....gg...,######
+#,v....ggg.........##..#.....#..###############gg~.~~,######.........##########gggg.vv.vv#######
+#######ggg.........##..#.....#...###########,,gRR~,,,#######.........##########.ggg.vvvvA#######
+########gg.........##..#.....#...#########,,~~RRg,##########..ggg......########vvgggvv....######
+########ggg........##..#.....#...########,.~~,gg###########............########vvgggg.....######
+########ggg........#...###.###...g######,..,,ggg###########............########...gg.g....######
+#########ggg......##...###.###...ggg###,.~,#gggg###########............########....ggg....######
+#########gggg########.........##.ggg####,~~,ggg############....,,,.....########.....gg...,######
 ##########gggg,,#######.......####ggg##,.~,ggg#################.....###########,v...gg...,######
 ###########ggg,,#######......#####gggg##,~~ggg################.......##########vv...gg..,#######
 ###########vggg,#######,ggg,#######gggg,#,~Rg###################...#############v,..gg.#########
-############ggg,#######ggg,#########ggg,,,gRR##################.....##.#############ggg#########
-#############.....#####ggg##########...........############..#..ccc..#.#############ggg#########
+############ggg........ggg,#########ggg,,,gRR##################.....##.#############ggg#########
+#############......W.W.ggg##########...........############..#..ccc..#.#############ggg#########
 #############..........gg###########........~~.v,,,#########.#..ccc..#..#############gg#########
-#############..........gg#########............~.~~~,,,,#####.#.......#..#############gg#########
-############...........g##########...........#.,,,~.~~~,##g..#.......#.##############gggv#######
+#############..gg......gg#########............~.~~~,,,,#####.#.......#..#############gg#########
+############...gg...W..g##########...........#.,,,~.~~~,##g..#.......#.##############gggv#######
 #############..........##########,....#...#...####,,~~ggggg............############,.gggv..#####
 #############~~~RR~~~~~###########.............####RRgggggg............############...ggv..#####
 ###########~~~~~RR~~~~~############...T........ggggRRggg######.......#.###########....ggg...####
@@ -59,14 +59,14 @@
 ###################ggg############ggg###########,~Rggg####ggg#####.........####gggg,..vvvvv#####
 ###################vgg###########,ggg##########,.~,gggg###gg,#####...........ggggg##,,....######
 ###################,ggg##########,gg###########,.~,#ggg##ggg,##############..gggg###############
-###################,ggg###########gg############,.~,,ggg#ggg,##############..gg#################
-#####################gg###########gg#############,.~~Rgg,gg#######T......##..g##################
-#####################gg###########gg##############v,,~Rgggg#######.......##..###################
-####################,gg###########gg################,~Rgggg#######.......##..###################
-####################,gg###########.....#############,,~Rggg#######.......##.####################
-##################,,ggg###########......###########,.~~gggg#######.......##.####################
-#################v,,ggg###########.......##########,,~~,ggg#####............####################
-################......##################.#########,~~#############........######################
+###################,ggg###########gg############,.~,,ggg#ggg,##############..gg####.############
+#####################gg###########gg#############,.~~Rgg,gg#######T......##..g#####.############
+#####################gg###########gg##############v,,~Rgggg#######.......##..#.............#####
+####################,gg###########gg################,~Rgggg#######.......##..#.............#####
+####################,gg###########.....#############,,~Rggg#######.......##.##.............#####
+##################,,ggg###########......###########,.~~gggg#######.......##....gg..........#####
+#################v,,ggg###########.......##########,,~~,ggg#####...............gg..........#####
+################......##################.#########,~~#############........####.............#####
 ###############.......#############.####..########,,~#.........###....##########################
 ###################################.##.....ggg##v,,,,#.........#.gggg###########################
 ################################..#.#......gggggggggg#.........#.ggg############################
@@ -174,6 +174,13 @@
 ; pieza cat4_vg vigia 63 46 de=61,44..69,50 flag=bosqueproto02.cat4.lugar.limpio sale=no
 ; pieza cat4_cofre cofre 65 43 modelo=epico abre_si=flag.bosqueproto02.cat4.lugar.limpio abierto=bosqueproto02.cat4.lugar.cofre da=oro:60+tonico_tinta:1
 ; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera rocas_dos_placas (cat5), puente_aliviadero (cat8: ahora arroyo con vado de piedras en 16-17,49-50) y peso_y_brasero (cat13). Los cofres de cat5 y cat13 quedan al alcance
+; 22/12 (Pablo: «Sí, los dos»): La cornisa, en el claro que dejó libre puente_aliviadero. Combate en alto: a los de arriba les duele caer por el borde; la roca y el barril ayudan
+; desnivel 15 43 22 45
+; rampa 15 46 16 47 n
+; pieza cat8_barril barril 16 44
+; pieza cat8_roca roca_empujable 20 45 tam=mediana
+; pieza cat8_vigia vigia 22 48 de=13,42..24,48 flag=bosqueproto02.cat8.limpio
+; pieza cat8_cofre cofre 18 43 aparece_si=flag.bosqueproto02.cat8.limpio abierto=bosqueproto02.cat8.cofre da=oro:50
 ; 22/12: La poza. El muro esta al lado del camino del barril y al final hay agua: pararlo con la roca, acertar con la mecha o hacerlo pasar junto a la zarza ardiendo
 ; pieza cat5_barril barril 20 75
 ; pieza cat5_zarza seto 17 76
@@ -264,6 +271,8 @@
 ; pieza fr_caza_este jabali_madera 84 37 mira=s
 ; zona 10,32..18,38 bosque mezcla=0.5 nombre=fr_caza rotulo=O_vakamulo
 ; zona 67,10..77,15 bosque mezcla=0.5 nombre=fr_valla rotulo=O_posto_abandonado
+; zona 78,60..90,68 bosque mezcla=0.5 nombre=pz_cu_caida rotulo=Desde_arriba botin=bosque
+; zona 59,32..70,39 bosque mezcla=0.5 nombre=pz_cu_contrapeso rotulo=El_contrapeso botin=bosque
 ; pieza fr_muro68 decorado 68 11 modelo=empalizada_sumicio solido=si
 ; pieza fr_muro69 decorado 69 11 modelo=empalizada_sumicio solido=si
 ; pieza fr_muro70 decorado 70 11 modelo=empalizada_sumicio solido=si
@@ -272,8 +281,28 @@
 ; pieza fr_muro73 decorado 73 11 modelo=empalizada_sumicio solido=si
 ; pieza fr_muro74 decorado 74 11 modelo=empalizada_sumicio solido=si
 ; pieza fr_muro75 decorado 75 11 modelo=empalizada_sumicio solido=si
+; 22/12/2026 (hilo de la demo, hito 6: la vuelta a la muralla): un guerrero goblin en el claro entre la valla del puesto y los guardias, a >=6 casillas de ambos y con el claro ancho para rodearlo: su golpe avisa y se puede parar, el primer uso de la guardia. Solo sale con el Brazalete (fraga_cailiag.gd lo retira si no lo hay).
+; pieza fr_vuelta_goblin goblin 77 13
 ; pieza fr_olla decorado 57 72 modelo=campamento_cazo
 ; puzle fr_armadura cuando=fr_caza_este.derrotado hace=flag.poner(fraga.caza.acorazado)
 ; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.
 ; pieza fis_barril_j1 barril 81 38
 ; pieza fis_barril_j2 barril 87 38
+; 22/12 (Pablo: «mete el resto de salas»): Desde arriba (cu_caida)
+; muros_ruina 82 60 84 62 cierra
+; desnivel 78 63 82 65
+; rampa 79 66 80 67 n
+; pieza cat20_cofre cofre 83 61 abierto=bosqueproto02.cat20.cofre da=oro:50
+; pieza cat20_mu muro 83 62 golpes=6
+; pieza cat20_ba barril 80 63
+; 22/12 (Pablo: «mete el resto de salas»): El contrapeso (cu_contrapeso)
+; desnivel 60 33 64 34
+; desnivel 60 35 61 35
+; rampa 62 35 64 35 o
+; desnivel 65 33 68 33 2
+; desnivel 66 34 68 34 2
+; pieza cat21_el ascensor 65 34 plato=65,35 pide=1 niveles=2 vel=0.6
+; pieza cat21_cofre cofre 68 33 abierto=bosqueproto02.cat21.cofre da=oro:40
+; pieza cat21_ro roca_empujable 67 35 tam=pequena
+; pieza cat21_ja jarron 68 38 botin=nada
+; pieza cat21_jb jarron 61 38 botin=nada

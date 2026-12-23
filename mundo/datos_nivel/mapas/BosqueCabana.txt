@@ -40,23 +40,23 @@
 ###,,,,,vgg,,,,v###gggggg............g#################,,ggggv#########ggg,#########
 ###v,,,vggv,v,,v#####gggg...........####################,,gggg#########,gg##########
 #####,,,gg,,,v#########gg...#####...#####################,,gggg########vgg##########
-##########gg###########,,...##.##...######################,,gggg########ggg#########
-##########gg############,...##.##....#######################,gggg#######ggg#########
-##########gg#############............#######################,,gggg#######gg#########
-#########,gg#############...........###########################gggg######ggg########
-#########,gg############,..........############################,gggg#####ggg########
-#########,gg,############..........############################,,ggggg####gg########
-#######......#############..........############################vvggggg###gg##,#####
-######.......###############,,,vgggg,###########################,vv,gggg##gg##,#####
-##...........###################,ggg,#############################v,,...........####
-##............###################,ggg###############################,............###
-#,............####################gggg###############################....#####...###
-####...........####################ggg###############################....##.##...###
-####~~~~RR~~~~~#####################ggg#############################v....##.##....##
-##~~~~~~RR~~~~~#####################ggggg,####,,..##################,....##.##....,#
-##.............,#####################ggggg,,,,...vv.,###############,....##.##....,#
-####...........########################gggg,vvv..vv...#########,,gggg....##.##....##
-#####.........##########################gggggvvv.......####,,gggggggg............###
+##########gg###########,,...##.##...###############.######,,gggg########ggg#########
+##########gg############,...##.##....##############.########,gggg#######ggg#########
+##########gg#############............########...gg...gg...##,,gggg#######gg#########
+#########,gg#############...........#########...gg...gg...#####gggg######ggg########
+#########,gg############,..........##########...gg...gg...#####,gggg#####ggg########
+#########,gg,############..........##########.............#####,,ggggg####gg########
+#######......#############..........#########...................vvggggg###gg##,#####
+######.......#.#############,,,vgggg,########...................,vv,gggg##gg##,#####
+##...gg......#.#######.#########,ggg,#############################v,,...........####
+##...gz........#######.##########,ggg###############################,............###
+##...gg........#####............##gggg###############################....#####...###
+####...........#####............###ggg###############################....##.##...###
+####~~~~RR~~~~~#####.....gg......###ggg#############################v....##.##....##
+##~~~~~~RR~~~~~#####.....gg.........ggggg,####,,..##################,....##.##....,#
+##.............,####.................ggggg,,,,...vv.,###############,....##.##....,#
+####...........#####.............######gggg,vvv..vv...#########,,gggg....##.##....##
+#####.........######.............#######gggggvvv.......####,,gggggggg............###
 #####........############################ggggggv.......##gggggggggg,##.........#####
 #######.....###############################gggggg....gggggggggg###v###.........#####
 ########,v,#################################.gggggggggggggg,,,########...###.#######
@@ -124,6 +124,16 @@
 ; muros_ruina 72 11 78 11
 ; pieza cat2_cofre cofre 78 12 modelo=epico aparece_si=cat2_luces.todos abierto=bosquecabana.cat2.cofre da=oro:50+fragmento_savia:1
 ; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera puente_aliviadero (cat3: ahora arroyo con vado de piedras en 8-9,54-55) y dragon_brasero (cat7). El cofre de cat7 queda al alcance
+; 22/12 (Pablo: «Sí, los dos»): El calzo, en el claro que dejó libre puente_aliviadero. Un seto seco sujeta la roca en la cuesta; la reja se queda abierta (el bosque queda cambiado). Sin flecha
+; desnivel 2 50 4 52
+; rampa 5 50 6 52 o
+; muros_ruina 13 48 15 50 cierra
+; pieza cat3_roca roca_empujable 5 51 tam=mediana
+; pieza cat3_seto seto 6 51
+; pieza cat3_placa pulsador 7 51 modo=presencia peso=2
+; pieza cat3_reja puerta 14 50 modelo=reja abierto=bosquecabana.cat3.reja
+; puzle cat3_abre cuando=cat3_placa.pulsado hace=cat3_reja.abrir
+; pieza cat3_cofre cofre 14 49 abierto=bosquecabana.cat3.cofre da=oro:40+pocion:1
 ; pieza cat4_foso cuenca 51 30 celdas=51,30..53,32 nivel=0.35 estable=si
 ; pieza cat4_manantial manantial 51 30 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat4_riego pulsador 50 34 modo=agua rearme=2
@@ -166,6 +176,33 @@
 ; zona 45,3..57,14 bosque mezcla=0.5 nombre=claro_7 rotulo=El_calvero_de_los_goblins botin=bosque
 ; zona 3,28..15,41 bosque mezcla=0.5 nombre=pz_lugar_cabana_guardabosques rotulo=La_cabaña_del_guardabosques botin=bosque
 ; zona 64,26..76,38 bosque mezcla=0.5 nombre=pz_dragon_brasero botin=bosque
+; zona 20,49..32,58 bosque mezcla=0.5 nombre=pz_cu_no_sube rotulo=Lo_que_pesa_no_sube botin=bosque
+; zona 45,41..57,49 bosque mezcla=0.5 nombre=pz_cu_hondonada rotulo=La_hondonada botin=bosque
 ; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.
 ; pieza fis_barril_c1 barril 49 8
 ; pieza fis_barril_e1 barril 14 13
+; 22/12 (Pablo: «mete el resto de salas»): Lo que pesa no sube (cu_no_sube)
+; muros_ruina 21 49 23 51 cierra
+; muros_ruina 32 51 32 53
+; desnivel 20 50 31 53
+; rampa 25 54 26 55 n
+; pieza cat14_cofre cofre 22 50 abierto=bosquecabana.cat14.cofre da=oro:40
+; pieza cat14_rj puerta 22 51 modelo=reja abierto=bosquecabana.cat14.reja
+; pieza cat14_ba barril 24 52
+; pieza cat14_rg roca_empujable 29 57 tam=mediana
+; pieza cat14_rp roca_empujable 26 56 tam=pequena
+; pieza cat14_pl pulsador 30 52 modo=presencia peso=2 bandeja=30,52..31,52
+; puzle cat14_abre cuando=cat14_pl.pulsado hace=cat14_rj.abrir
+; 22/12 (Pablo: «mete el resto de salas»): La hondonada (cu_hondonada)
+; muros_ruina 50 41 52 43 cierra
+; desnivel 45 44 47 46
+; rampa 48 44 49 46 o
+; rampa 53 44 54 46 e
+; desnivel 55 44 57 46
+; pieza cat15_cofre cofre 51 42 abierto=bosquecabana.cat15.cofre da=oro:60
+; pieza cat15_rj puerta 51 43 modelo=reja abierto=bosquecabana.cat15.reja
+; pieza cat15_rg roca_empujable 46 45 tam=mediana
+; pieza cat15_rp roca_empujable 55 46 tam=pequena
+; pieza cat15_ba barril 56 45
+; pieza cat15_pl pulsador 51 45 modo=presencia peso=4 bandeja=50,45..52,45
+; puzle cat15_abre cuando=cat15_pl.pulsado hace=cat15_rj.abrir

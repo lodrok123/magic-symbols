@@ -4,6 +4,8 @@ Lee un diario de PlayLog (user://playtest_logs/run_*.jsonl) y escribe un resumen
 tiempos por zona, flags conseguidas (cofres, puzles, jefes) y cuándo, hechizos por receta, fallos al lanzar,
 daño recibido y de quién, muertes, enemigos caídos y los ATASCOS (ratos largos en poco sitio sin conseguir nada,
 o la misma receta lanzada muchas veces seguidas sin resultado).
+22/12/2026 (playtest, regla 3): y CÓMO se resolvió cada sala de puzle (evento `puzle_logro`), con una tabla final por nivel. La idea es PROBABLE:
+sale de lo que pasó en los PREVIO_S segundos anteriores, y esos hechos van al lado. Se compara con las «; prueba solucion» de la plantilla de la sala.
 
     python herramientas/metricas_partida.py                 # la última partida jugada (con recorrido)
     python herramientas/metricas_partida.py <run.jsonl>     # una concreta
@@ -15,6 +17,7 @@ import collections
 import glob
 import json
 import os
+import re
 import sys
 
 CARPETA = os.path.join(os.environ.get("APPDATA", ""), "Godot", "app_userdata", "Magic_Symbols", "playtest_logs")
@@ -24,13 +27,18 @@ ATASCO_RADIO = 5         # casillas
 REPITE_N = 6             # la misma receta tantas veces...
 REPITE_S = 60.0          # ...en tantos segundos, en la misma zona, sin flag
 PREVIO_S = 15.0          # 22/12/2026: segundos anteriores a un `puzle_logro` que se miran para suponer cómo se resolvió
-# 22/12/2026: forma de un hechizo según sus glifos (el primero que aparezca); sin ninguno = toque.
-FORMAS = ("haz", "muro", "raido", "flecha", "rebote", "buscar", "perforar", "retorno")
-# Sucesos que apunta el propio juego: «se empujó/rodó algo» y «el mundo hizo algo».
-EVENTOS_EMPUJAR = ("roca_cae", "roca_rellena_sima", "barril_rueda", "columna_puente_sima")
-EVENTOS_MUNDO = ("barril_explota", "mamoa_agrietada", "verraco_agrieta", "coca_muro", "coca_rompe_losas", "ascensor_sube", "ascensor_arriba", "ascensor_abajo")
-EVENTOS_LANZAR = ("cogible_lanzar", "cogible_impacto")
-EVENTOS_F = ("cogible_coger", "cogible_soltar", "gesto")        # F = coger/soltar/abrir: lo único que el diario apunta de la tecla de usar
+MARGEN_S = 0.1           # lo que se apunta en el mismo fotograma que el logro puede ir justo detrás
+CATALOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generador_mapas", "catalogo")
+MAPAS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mundo", "datos_nivel", "mapas")
+GLIFOS = {"linea_x": "haz", "linea": "haz", "linea_z": "muro"}      # ᛁ es dos glifos según la orientación (Grimorio, 10/12)
+# Señales de `puzle_logro` que cierran una sala. `paso_puzle` es «vas bien»; `cofre_abierto` solo cuenta si nada más la cerró (cofre tras un obstáculo).
+CIERRAN = ("puzle_resuelto", "puerta_abierta", "cofre_aparece")
+ACCIONES = ("empujar", "lanzar cosas", "llevar cosas", "F")      # lo que hace el cuerpo, sin hechizo
+EVENTOS_MUNDO = {"barril_explota": "explosión", "columna_puente_sima": "columna caída", "mamoa_agrietada": "mámoa agrietada", "verraco_agrieta": "embestida del jabalí",
+    "coca_muro": "golpe de la Coca", "coca_rompe_losas": "golpe de la Coca", "ascensor_arriba": "ascensor", "jarron_cargado": "jarrón cargado"}
+# Lo que pesa en una placa dice cómo llegó allí: andar empujando una roca no lo apunta ningún otro evento.
+PESA_EMPUJADO = ("BloqueEmpujable3D", "Barril3D", "Vagoneta3D")
+PESA_LLEVADO = ("jarron", "caja")
 
 
 def leer(p):
@@ -129,109 +137,204 @@ def mmss(t):
     return "%d:%02d" % (int(t) // 60, int(t) % 60)
 
 
-def forma_de(e):
-    """Forma de un `cast`: el primer glifo de FORMAS que lleve; si no, el nombre de forma que apunta el juego (x_mano…); sin glifos, toque."""
-    g = e.get("glifos", []) or []
-    for f in FORMAS:
+def forma_de(glifos):
+    """La forma que manda en un hechizo (haz, muro, flecha, rebote…). Sin glifos, toque."""
+    g = [GLIFOS.get(x, x) for x in glifos or []]
+    if g.count("muro") and g.count("muro") >= g.count("haz") and "suelo" not in g:
+        return "muro"
+    if "haz" in g and "flecha" not in g:
+        return "haz"
+    for f in ("suelo", "rebote", "buscar", "perforar", "retorno", "flecha", "raido"):
         if f in g:
             return f
-    return str(e.get("forma", "")) or "toque"
+    return g[0] if g else "toque"
 
 
-def hechos_previos(ev, t_logro):
-    """Lo ocurrido en los PREVIO_S segundos antes de un logro: listas de eventos por clase."""
-    h = {"casts": [], "empujar": [], "mundo": [], "lanzar": [], "f": [], "objetos": []}
-    for e in ev:
-        t = e.get("t", 0)
-        if t > t_logro or t < t_logro - PREVIO_S:
-            continue
+def hechizo(elemento, glifos):
+    return "%s de %s" % (forma_de(glifos), elemento)
+
+
+def hechos_previos(ev, i):
+    """Lo ocurrido en los PREVIO_S segundos antes del suceso `i`. Se recorre hacia atrás y se para donde el reloj vuelve a 0 (partida nueva o cargada)."""
+    t = ev[i].get("t", 0)
+    previos = []
+    for e in reversed(ev[:i]):
+        if e.get("evento") == "inicio_partida" or e.get("t", 0) > t + MARGEN_S or e.get("t", 0) < t - PREVIO_S:
+            break
+        previos.append(e)
+    previos.reverse()
+    for e in ev[i + 1:]:
+        if e.get("evento") == "inicio_partida" or e.get("t", 0) > t + MARGEN_S:
+            break
+        previos.append(e)
+    return previos
+
+
+def idea_probable(previos, pesa):
+    """(acciones, mundo, hechos): lo que hizo la jugadora, lo que hizo el mundo y los hechos en texto. Es una suposición."""
+    casts = [e for e in previos if e.get("evento") == "cast"]
+    acciones = {hechizo(c.get("elemento", "?"), c.get("glifos")) for c in casts}
+    mundo, n, tocado = set(), collections.Counter(), set()
+    for e in previos:
         k = e.get("evento")
-        if k == "cast":
-            h["casts"].append(e)
-        elif k in EVENTOS_EMPUJAR:
-            h["empujar"].append(e)
+        if k == "barril_rueda" or (k == "golpe" and e.get("movidos")) or k in ("roca_cae", "roca_rellena_sima"):
+            n["empujar"] += 1
+        elif k == "golpe" and (e.get("enemigos") or e.get("rompibles")):      # al aire o contra una roca que no cede no resuelve nada
+            n["F"] += 1
+        elif k in ("cogible_lanzar", "lanzable"):
+            n["lanzar cosas"] += 1
+        elif k == "cogible_soltar":
+            n["llevar cosas"] += 1
+        elif k == "quimica":
+            mundo.add("química: %s" % e.get("regla", "?"))
         elif k in EVENTOS_MUNDO:
-            h["mundo"].append(e)
-        elif k in EVENTOS_LANZAR:
-            h["lanzar"].append(e)
-        elif k in EVENTOS_F:
-            h["f"].append(e)
+            mundo.add(EVENTOS_MUNDO[k])
         elif k == "golpe_objeto" and e.get("reacciona"):
-            h["objetos"].append(e)
-    return h
-
-
-def idea_probable(h):
-    """(forma, texto) de la idea PROBABLE: una suposición con lo ocurrido justo antes; los hechos van al lado."""
-    mundo = [e.get("evento") for e in h["mundo"]]
-    if "barril_explota" in mundo:
-        return "mundo", "explosión de un barril"
-    if h["empujar"]:
-        return "empujar", "empujar/rodar " + ", ".join(sorted({e.get("evento", "") for e in h["empujar"]}))
+            tocado.add(str(e.get("objeto", "?")))
+    encima = [q for lista in (pesa or {}).values() for q in lista]
+    if any(q in PESA_EMPUJADO for q in encima):
+        n["empujar"] += 1
+    if any(q in PESA_LLEVADO for q in encima):
+        n["llevar cosas"] += 1
+    acciones |= {k for k in n if n[k]}
+    h = []
+    if casts:
+        rec = collections.Counter("%s+%s" % (c.get("elemento", "?"), "+".join(GLIFOS.get(g, g) for g in c.get("glifos") or []) or "toque") for c in casts)
+        h.append("hechizos " + ", ".join("%s ×%d" % kv for kv in rec.most_common(4)))
+    h += ["%s ×%d" % (k, n[k]) for k in ACCIONES if n[k]]
     if mundo:
-        return "mundo", "cambio del mundo (" + ", ".join(sorted(set(mundo))) + ")"
-    if h["casts"]:
-        recs = sorted({(forma_de(c), c.get("elemento", "?")) for c in h["casts"]})
-        if len(recs) == 1:
-            return recs[0][0], "%s de %s" % recs[0]
-        return "combinada", " + ".join("%s de %s" % r for r in recs)
-    if h["lanzar"]:
-        return "lanzar", "cosa lanzada"
-    if h["f"]:
-        return "F", "usar/coger (F)"
-    return "ninguna", "sin causa visible (pasar o estado del mundo)"
+        h.append("mundo: " + ", ".join(sorted(mundo)))
+    if tocado:
+        h.append("reaccionó: " + ", ".join(sorted(tocado)[:4]))
+    if pesa:
+        h.append("pesa: " + ", ".join("%s en %s" % ("+".join(v), k) for k, v in sorted(pesa.items())))
+    return acciones, mundo, "; ".join(h) or "nada apuntado"
 
 
-def texto_hechos(h):
-    p = []
-    if h["casts"]:
-        p.append("hechizos " + ", ".join("%s+%s" % (c.get("elemento", "?"), "+".join(c.get("glifos", [])) or "toque") for c in h["casts"][-4:]))
-    if h["empujar"]:
-        p.append("empujó %d" % len(h["empujar"]))
-    if h["mundo"]:
-        p.append("mundo " + ", ".join(sorted({e.get("evento", "") for e in h["mundo"]})))
-    if h["lanzar"]:
-        p.append("lanzó %d" % sum(1 for e in h["lanzar"] if e.get("evento") == "cogible_lanzar"))
-    if h["f"]:
-        p.append("F %d" % len(h["f"]))
-    if h["objetos"]:
-        p.append("tocó " + ", ".join(sorted({str(e.get("objeto", "?")) for e in h["objetos"]})[:3]))
-    return "; ".join(p) or "nada registrado"
+def plantilla_en_mapa(nivel, prefijo):
+    """La plantilla de las piezas `<prefijo>_…` de un mapa cuyas zonas no se llaman `pz_…` (Gondemunde): sale de sus flags `<nivel>.gs_<plantilla>.…`. "" = no se sabe."""
+    ruta = os.path.join(MAPAS, nivel + ".txt")
+    if not nivel or not os.path.exists(ruta):
+        return ""
+    with open(ruta, encoding="utf-8") as f:
+        for linea in f:
+            m = re.match(r";\s*(?:pieza|puzle)\s+%s_.*\.(gs_\w+)\." % re.escape(prefijo), linea)
+            if m:
+                return m.group(1)
+    return ""
 
 
-def tabla_logros(ev, declaradas=None):
-    """Tabla del nivel con cada `puzle_logro` (los repetidos del mismo fotograma no cuentan) y una línea de totales.
-    Registros viejos, sin el evento: devuelve [] y quien llama lo dice."""
-    logros = [e for e in ev if e.get("evento") == "puzle_logro" and not e.get("repetido")]
-    if not logros:
-        return []
-    declaradas = declaradas or {}
+def sala_de(e):
+    """La sala de un logro: la zona `pz_<plantilla>` donde está la pieza; sin ella, la plantilla que dice el mapa, el prefijo de la pieza (cats9_puerta -> cats9) o la pieza entera."""
+    zona = str(e.get("sala", ""))
+    if zona.startswith("pz_"):
+        return zona
+    pieza = str(e.get("pieza", ""))
+    m = re.match(r"(cats?\d+)_", pieza)
+    if not m:
+        return pieza or "(sin pieza)"
+    plantilla = plantilla_en_mapa(str(e.get("nivel", "")), m.group(1))
+    return "pz_" + plantilla if plantilla else m.group(1)
+
+
+def es_de_combate(e):
+    """El vigía y el cerrojo de una sala de enemigos avisan igual que un puzle, pero no lo son."""
+    return e.get("senal") == "sala_limpia" or re.match(r"(cerrojo|vigia)_|puerta_\d+_\d+$", str(e.get("pieza", ""))) is not None
+
+
+def declaradas_de(sala, carpeta=CATALOGO):
+    """Las soluciones que declara la plantilla de una sala `pz_<plantilla>`, como conjuntos de acciones. None = no se sabe (sin plantilla o sin soluciones)."""
+    ruta = os.path.join(carpeta, sala[3:] + ".txt")
+    if not sala.startswith("pz_") or not os.path.exists(ruta):
+        return None
+    out = []
+    with open(ruta, encoding="utf-8") as f:
+        for linea in f:
+            m = re.match(r";\s*prueba\s+solucion[^:]*:(.*)", linea)
+            if not m:
+                continue
+            acc = set()
+            for paso in m.group(1).split("|"):
+                w = paso.split()
+                if not w:
+                    continue
+                if w[0] == "golpe" and len(w) > 1:
+                    con = w[w.index("con") + 1] if "con" in w[:-1] else "flecha"      # sin `con`, el comprobador tira una flecha
+                    acc.add(hechizo(w[1], [] if con == "ninguno" else con.split("+")))
+                elif w[0] == "empuja":
+                    acc.add("empujar")
+                elif w[0] == "lanza":
+                    acc.add("lanzar cosas")
+                elif w[0] == "lleva":
+                    acc.add("llevar cosas")
+            if acc and acc not in out:
+                out.append(acc)
+    return out or None
+
+
+def en_plantilla(acciones, sala, carpeta=CATALOGO):
+    dec = declaradas_de(sala, carpeta)
+    if dec is None or not acciones:
+        return "no se sabe"
+    if any(d == acciones for d in dec):
+        return "sí"
+    if any(d < acciones for d in dec):
+        return "sí, con algo más"
+    return "NO; declara: " + " / ".join(" + ".join(sorted(d)) for d in dec[:4])
+
+
+def salas_resueltas(ev, carpeta=CATALOGO):
+    """(filas, combate): una fila por sala de puzle, con su PRIMER cierre, y el conjunto de salas de combate. Los registros viejos no traen el evento: ([], set())."""
+    combate, cierre, cofre = set(), {}, {}
+    for i, e in enumerate(ev):
+        if e.get("evento") != "puzle_logro" or e.get("repetido"):
+            continue
+        sala = sala_de(e)
+        if es_de_combate(e):
+            combate.add(sala)
+        elif sala in combate:
+            continue                      # el cofre o la puerta que premia haberla limpiado
+        elif e.get("senal") in CIERRAN:
+            cierre.setdefault(sala, i)
+        elif e.get("senal") == "cofre_abierto" and re.match(r"pz_|cats?\d+$", sala):
+            cofre.setdefault(sala, i)
     filas = []
-    formas = collections.Counter()
-    ideas = set()
-    tot = {"F": 0, "empujar": 0, "mundo": 0}
-    for e in logros:
-        h = hechos_previos(ev, e.get("t", 0))
-        forma, idea = idea_probable(h)
-        formas[forma] += 1
-        ideas.add(idea)
-        tot["F"] += len(h["f"])
-        tot["empujar"] += len(h["empujar"])
-        tot["mundo"] += len(h["mundo"])
-        pieza = e.get("pieza", "") or "(sin pieza)"
-        if pieza in declaradas:
-            dec = "sí" if idea in declaradas[pieza] else "NO (no estaba declarada)"
-        else:
-            dec = "no se sabe"
-        filas.append("| %s | %s | %s | %s | %s | %s |" % (mmss(e.get("t", 0)), pieza, e.get("senal", "?"), "probable: " + idea, texto_hechos(h), dec))
-    cab = ["- Puzles resueltos (puzle_logro): %d en %d piezas · ideas distintas (probables): %d · reparto por forma: %s · F %d · empujar %d · mundo %d" % (
-        len(logros), len({e.get("pieza", "") for e in logros}), len(ideas), ", ".join("%s %d" % kv for kv in formas.most_common()),
-        tot["F"], tot["empujar"], tot["mundo"]),
-        "", "| Cuándo | Pieza | Señal | Idea | Hechos de los %d s previos | ¿Declarada en la plantilla? |" % int(PREVIO_S), "|---|---|---|---|---|---|"]
-    return cab + filas
+    for sala, i in sorted({**cofre, **cierre}.items(), key=lambda kv: kv[1]):
+        e = ev[i]
+        acciones, mundo, hechos = idea_probable(hechos_previos(ev, i), e.get("pesa"))
+        filas.append({"t": e.get("t", 0), "sala": sala, "senal": e.get("senal", "?"), "pieza": e.get("pieza", ""), "acciones": acciones, "mundo": mundo,
+            "idea": " + ".join(sorted(acciones) + sorted(mundo)) or "sin causa apuntada", "hechos": hechos, "dec": en_plantilla(acciones, sala, carpeta)})
+    return filas, combate
 
 
-def resumen_tramo(t, declaradas=None):
+def tabla_salas(filas):
+    L = ["| Cuándo | Sala | La cerró | Idea probable | Hechos de los %d s previos | ¿En la plantilla? |" % int(PREVIO_S), "|---|---|---|---|---|---|"]
+    for f in filas:
+        L.append("| %s | %s | %s (%s) | %s | %s | %s |" % (mmss(f["t"]), f["sala"], f["pieza"], f["senal"], f["idea"], f["hechos"], f["dec"]))
+    return L
+
+
+def tabla_niveles(por_nivel):
+    """Una fila por nivel (todas sus visitas juntas). En el reparto, cada sala cuenta una vez en cada cosa que intervino; entre paréntesis, donde bastó ella sola."""
+    L = ["| Nivel | Salas resueltas | Ideas distintas | Fuera de la plantilla | Formas | F | Empujar | Mover cosas | Mundo |", "|---|---|---|---|---|---|---|---|---|"]
+    for nivel, filas in por_nivel.items():
+        con, sola = collections.defaultdict(set), collections.defaultdict(set)      # cosa -> salas: repetir una sala (morir, cargar) no la cuenta dos veces
+        for f in filas:
+            cosas = {a.split(" de ")[0] for a in f["acciones"] if a not in ACCIONES} | {a for a in f["acciones"] if a in ACCIONES} | ({"mundo"} if f["mundo"] else set())
+            for x in cosas:
+                con[x].add(f["sala"])
+                if len(cosas) == 1:
+                    sola[x].add(f["sala"])
+        def c(*k):
+            return "%d (%d)" % (len(set().union(*(con[x] for x in k))), len(set().union(*(sola[x] for x in k))))
+        formas = " · ".join("%s %s" % (k, c(k)) for k in sorted(con, key=lambda x: (-len(con[x]), x)) if k not in ACCIONES and k != "mundo") or "ninguna"
+        ideas = {f["idea"] for f in filas if f["acciones"] or f["mundo"]}
+        L.append("| %s | %d | %d | %d | %s | %s | %s | %s | %s |" % (nivel, len({f["sala"] for f in filas}), len(ideas), len({f["sala"] for f in filas if f["dec"].startswith("NO")}),
+            formas, c("F"), c("empujar"), c("lanzar cosas", "llevar cosas"), c("mundo")))
+    return L
+
+
+def resumen_tramo(t):
     ev = t["ev"]
     info = t["info"]
     L = []
@@ -285,13 +388,11 @@ def resumen_tramo(t, declaradas=None):
     err = sum(1 for e in ev if e.get("evento") == "consola" and e.get("tipo") == "error")
     if err:
         L.append("- Errores en consola: %d" % err)
-    # 22/12/2026: cómo se resolvió cada puzle. Los registros anteriores no llevan `puzle_logro`: se dice y se sigue.
-    tl = tabla_logros(ev, declaradas)
-    if tl:
-        L += ["", "### Cómo se resolvieron los puzles (ideas PROBABLES: suposición con lo ocurrido justo antes)", ""] + tl
-    else:
-        hechas = [e for e in ev if e.get("evento") == "flag" and e.get("valor") is True and str(e.get("nombre", "")).endswith(".hecho")]
-        L.append("- Puzles: este registro no trae `puzle_logro` (es anterior a la medición): no se sabe cómo se resolvió nada; flags `.hecho`: %d" % len(hechas))
+    filas, combate = salas_resueltas(ev)
+    if combate:
+        L.append("- Salas de combate limpias: %d" % len(combate))
+    if filas:
+        L += ["", "### Cómo se resolvieron los puzles (idea PROBABLE, con lo ocurrido justo antes)", ""] + tabla_salas(filas)
     return L
 
 
@@ -304,19 +405,22 @@ def main():
             niveles = [e.get("nivel") for e in ev if e.get("evento") == "nivel_info"]
             print("%s  %s  %s" % (os.path.basename(p), mmss(dur), ", ".join(n for n in niveles if n)))
         return
-    sueltos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] != "--declaradas")]
-    p = sueltos[0] if sueltos else ultima_jugada()
+    p = args[0] if args else ultima_jugada()
     if not p or not os.path.exists(p):
         print("No hay partidas con recorrido en", CARPETA)
         return
     ev = leer(p)
-    declaradas = None
-    if "--declaradas" in args:       # 22/12/2026: json {pieza: [idea, ...]} con lo que declara la plantilla; sin él, «no se sabe»
-        with open(args[args.index("--declaradas") + 1], encoding="utf-8") as fd:
-            declaradas = json.load(fd)
     L = ["# Métricas de %s" % os.path.basename(p), ""]
+    por_nivel = {}
     for t in tramos(ev):
-        L += resumen_tramo(t, declaradas) + [""]
+        L += resumen_tramo(t) + [""]
+        filas = salas_resueltas(t["ev"])[0]
+        if filas:
+            por_nivel.setdefault(t["nivel"], []).extend(filas)
+    if por_nivel:
+        L += ["## Puzles por nivel", "", "En cada columna, en cuántas salas intervino; entre paréntesis, en cuántas bastó por sí sola. Andar empujando una roca solo se sabe si acaba en una placa.", ""] + tabla_niveles(por_nivel)
+    elif not any(e.get("evento") == "puzle_logro" for e in ev):
+        L += ["## Puzles por nivel", "", "Sin `puzle_logro` en este registro: o es anterior al 22/12/2026 o no se resolvió ningún puzle. No se sabe cómo se resolvió nada; solo quedan las flags de arriba."]
     txt = "\n".join(L)
     os.makedirs(SALIDA, exist_ok=True)
     destino = os.path.join(SALIDA, os.path.basename(p).replace(".jsonl", ".md"))

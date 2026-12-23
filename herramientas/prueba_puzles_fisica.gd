@@ -15,7 +15,11 @@ var z: Puzle3D = null
 
 
 func _escenario() -> void:
-	if OS.get_cmdline_user_args().has("--solo-vuelve"):      # 22/12: solo la parte 4 (tarda 4 min de más en una máquina cargada); sin el argumento corre todo
+	Niveles._precarga_en_marcha = true      # 22/12: aquí no se viaja: sin leer los niveles vecinos. La lectura en segundo plano de Monte Sumicio se atasca a veces y el `load()` siguiente deja Godot colgado (fallo de la precarga, no de los barriles)
+	if OS.get_cmdline_user_args().has("--solo-revision"):    # 22/12: solo la parte 5
+		await _lo_gastado_vuelve_revision()
+		return
+	if OS.get_cmdline_user_args().has("--solo-vuelve"):      # 22/12: solo la parte 4 (tarda 4 min de más en una máquina cargada); sin argumentos corre todo
 		await _lo_gastado_vuelve()
 		await _lo_gastado_vuelve_otros()
 		return
@@ -26,6 +30,7 @@ func _escenario() -> void:
 	await _poza()
 	await _lo_gastado_vuelve()
 	await _lo_gastado_vuelve_otros()
+	await _lo_gastado_vuelve_revision()
 
 
 func _nivel(escena: String = "res://escenas/PruebaBosqueProto02.tscn") -> void:
@@ -163,7 +168,7 @@ func _sin_resolver() -> void:
 
 func _corredoira() -> void:
 	print("--- 1. La corredoira de la pólvora")
-	_ok("1.0 solo están los barriles de este nivel", get_nodes_in_group("barriles_polvora").size() == 5, str(get_nodes_in_group("barriles_polvora").size()))
+	_ok("1.0 solo están los barriles de este nivel", get_nodes_in_group("barriles_polvora").size() == 7, str(get_nodes_in_group("barriles_polvora").size()))
 	var b: Barril3D = _b("cat10_barril")
 	var m: Node = z.nodo("cat10_muro")
 	_ok("1.0 el barril y el muro están en su sitio, a cuatro casillas", b != null and m != null and b.celda == Vector2i(60, 13))
@@ -414,6 +419,62 @@ func _lo_gastado_vuelve() -> void:
 	_ok("4.10 el registro dice que se había movido y que lo prendió un hechizo", ev2.size() > 0 and (ev2.back() as Dictionary).get("movido", false) == true and String((ev2.back() as Dictionary).get("prendio", "")).begins_with("hechizo"), str(ev2.back()) if ev2.size() > 0 else "sin línea")
 	await avanzar_s(ESPERA_VUELVE)
 	_ok("4.11 con el puzle resuelto el barril no vuelve", r.explotado)
+
+
+## 22/12/2026 (revisión), lo que faltaba: una verja abierta un rato no es un puzle resuelto para siempre; un enemigo o el jabalí en la casilla también lo hacen esperar; el que vuelve trae la mecha
+## entera; la explosión de al lado no cambia quién encendió al que ya ardía; y el barril de una sala de pelea con vigía (los limos de la cueva, cats12) no se repone.
+func _lo_gastado_vuelve_revision() -> void:
+	print("--- 5. Lo gastado vuelve: revisión")
+	await _nivel()
+	var b: Barril3D = _b("cat13_barril")
+	var verja: Node = z.nodo("cat13_verja")
+	verja.call("abrir")
+	b.astillado = true                                       # como lo deja un hechizo de tierra
+	b.t_mecha *= Barril3D.MECHA_X
+	await _gasta(b, [0])
+	await avanzar_s(ESPERA_VUELVE)
+	_ok("5.1 con la verja abierta espera", b.explotado and bool(verja.get("abierta")))
+	verja.call("cerrar")
+	await avanzar_s(2.5)
+	_ok("5.2 y si la verja se vuelve a cerrar, vuelve", not b.explotado and b.celda == b.celda_mapa and not bool(verja.get("abierta")))
+	_ok("5.3 vuelve con la mecha entera", not b.astillado and is_equal_approx(b.t_mecha, Barril3D.T_MECHA), "mecha %.2f s" % b.t_mecha)
+	b.on_spell_hit(Reactivo3D._runa_fuego())
+	b.recibir_explosion(b.global_position)
+	_ok("5.4 ya ardía: la explosión de al lado no cambia quién lo encendió", b.encendido and b.prendio == "hechizo", b.prendio)
+	b.apagar()
+	_ok("5.5 apagado, ya no lo ha encendido nadie", b.prendio == "", b.prendio)
+	var c: Barril3D = _b("cat10_barril")
+	await _gasta(c, [0])
+	var g: Combate3D = null
+	for n in get_nodes_in_group("combate3d"):
+		if n is Combate3D and not (n as Combate3D).muerto:
+			g = n
+			break
+	_ok("5.6 hay un enemigo en el nivel para ponerlo encima", g != null)
+	if g != null:
+		var casa: Vector3 = g.global_position
+		g.process_mode = Node.PROCESS_MODE_DISABLED
+		g.global_position = Terreno3D.centro_de(c.celda_mapa, Terreno3D.y_pies(c.celda_mapa))
+		await avanzar_s(ESPERA_VUELVE)
+		_ok("5.7 con un enemigo en su casilla espera", c.explotado)
+		g.global_position = casa
+	var jab := Verraco3D.new()
+	jab.process_mode = Node.PROCESS_MODE_DISABLED
+	maqueta.add_child(jab)
+	jab.global_position = Terreno3D.centro_de(c.celda_mapa, Terreno3D.y_pies(c.celda_mapa))
+	await avanzar_s(2.5)
+	_ok("5.8 con el jabalí en su casilla también", c.explotado)
+	jab.free()
+	await avanzar_s(2.5)
+	_ok("5.9 y vuelve al quedar libre", not c.explotado and c.celda == c.celda_mapa)
+	await _nivel("res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn")
+	_ok("5.10 los barriles de los muros y de la puerta de la cueva llevan la marca", _b("cats8_barril").repone and _b("cats10_barril").repone and _b("cats16_barril").repone)
+	var v: Barril3D = _b("cats12_b1")
+	_ok("5.11 el de la sala de los limos es de pelea: no la lleva", v != null and not v.repone)
+	if v != null:
+		await _gasta(v, [0])
+		await avanzar_s(ESPERA_VUELVE)
+		_ok("5.12 y no vuelve en mitad de la pelea", v.explotado)
 
 
 ## Los otros dos sitios de la ruta: el contrafuego del Bosque 01 (la puerta se abre con cualquier explosión: está resuelto, no vuelve) y los barriles de la cueva (vuelven salvo que su bloque ya esté resuelto).

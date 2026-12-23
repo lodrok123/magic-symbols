@@ -146,10 +146,7 @@ func saltar(_fin_de_tiempo: bool = false) -> void:
 func _liberar() -> void:
 	if activo == self:
 		activo = null
-	if is_inside_tree():
-		queue_free()
-	else:
-		free()
+	queue_free()                           # 22/12/2026: vale también fuera del árbol; un `free()` a secas da Parse Error en la build exportada y el menú no arrancaba
 
 
 func visible_ahora() -> bool:

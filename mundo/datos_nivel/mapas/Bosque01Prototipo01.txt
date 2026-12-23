@@ -32,13 +32,13 @@
 ##############g####.#.....#.############
 ##############.####.#.....#.############
 ##############.####.........############
-##############.####.........############
-##############g#######g#################
-#############..........#################
-#############..........#################
-#############....A.....#################
-#############..........#################
-#############..........#################
+##############.####.........#####.######
+##############g#######g##########.######
+#############..........##...gg.gg.######
+#############..........##...gg.gg.######
+#############....A.....##.............##
+#############.........................##
+#############.........................##
 #############..........#################
 #############.....W....####.........####
 #############..........####~~~~~~~~~####
@@ -224,6 +224,7 @@
 ; zona 30,4..37,9 bosque mezcla=0.5 nombre=claro_14 rotulo=El_paso_al_segundo_bosque
 
 ; camara 27,42..35,49
+; camara 25,33..37,40
 ; zona 27,42..35,49 bosque mezcla=0.5 nombre=pz_ds_puente_torcido rotulo=El_puente_torcido
 ; pieza torcido_puente puente 31 44 celdas=31,44+31,43 estilo=levadizo cuerda_a=torcido_ca cuerda_b=torcido_cb tendido_si=flag.bosque01prototipo01.torcido.puente
 ; pieza torcido_ca cuerda 30 45
@@ -233,6 +234,7 @@
 ; puzle torcido_marca cuando=torcido_puente.tendido hace=flag.poner(bosque01prototipo01.torcido.puente)
 ; pieza torcido_cofre cofre 31 42 abierto=bosque01prototipo01.torcido.cofre da=oro:40
 ; zona 14,80..26,89 bosque mezcla=0.5 nombre=fr_cementerio rotulo=O_camposanto
+; zona 25,33..37,40 bosque mezcla=0.5 nombre=pz_cu_vallecito rotulo=El_vallecito botin=bosque
 ; pieza fr_loberno loberno 18 84
 ; pieza fr_tienda decorado 30 52 modelo=campamento_tienda
 ; pieza fr_cazo decorado 33 53 modelo=campamento_cazo
@@ -247,3 +249,13 @@
 ; 22/12/2026 (Pablo: física en el juego, no solo en laboratorios): barriles en los combates. F los hace rodar; con un toque de fuego antes, explotan al chocar. No abren nada.
 ; pieza fis_barril_7 barril 17 41
 ; pieza fis_barril_13 barril 17 14
+; 22/12 (Pablo: «mete el resto de salas»): El vallecito (cu_vallecito)
+; muros_ruina 32 33 34 35 cierra
+; muros_ruina 34 36 34 37
+; desnivel 25 36 27 37
+; rampa 28 36 29 37 o
+; rampa 31 36 32 37 e
+; desnivel 33 34 33 37
+; pieza cats21_cofre cofre 33 34 abierto=bosque01prototipo01.cats21.cofre da=oro:40
+; pieza cats21_mu muro 33 35 golpes=6
+; pieza cats21_ba barril 27 36

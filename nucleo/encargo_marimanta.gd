@@ -2,7 +2,9 @@ class_name EncargoMarimanta
 extends RefCounted
 ## El primer encargo de la Maestre Marimanta (Monte-Sumicio.pptx, «Hacia el bosque» y Nivel I): trabajo de campo en el
 ## sendero norte de la Fraga (Bosque 02). Lo da Marimanta tras entregar el uniforme; se hace junto a la salida norte de
-## Bosque 02 y se cierra hablando otra vez con ella, que abre el cofre legendario (desde el 20/12 da un tintero; el agua se gana tras el Canouro).
+## Bosque 02 y se cierra hablando otra vez con ella, que le da el tintero (22/12/2026: el cofre legendario ya no es de este encargo, ver abajo).
+## 22/12/2026 (Pablo: el agua se gana en Monte Sumicio, tras el Canouro): el cofre legendario de Marimanta da el SELLO DE AGUA (`dar_sello_agua`) y aparece al recoger el uniforme; es obligatorio
+## para el camino de Gondemunde. Este encargo pasa a ser OPCIONAL y su premio es el tintero (`dar_tintero`: lo da ella misma al entregarlo; ya no hay cofre para él).
 ## Todo vive en flags (sobreviven al cambio de nivel y al guardado); la misión del diario se DERIVA de ellas.
 
 const MISION := "sumicio_encargo_campo"
@@ -13,7 +15,10 @@ const MAPA := "montesumicio.encargo.mapa"
 const PLANTA := "montesumicio.encargo.planta"
 const CRIATURA := "montesumicio.encargo.criatura"
 const ENTREGADO := "montesumicio.encargo.entregado"
+## 22/12/2026: desde hoy esta flag es «el cofre legendario con el sello de agua está abierto» (antes marcaba el cofre del tintero, que conservaba este nombre desde el 20/12).
 const COFRE_AGUA := "montesumicio.torre.cofre_agua"
+## 22/12/2026: el tintero del trabajo de campo ya está entregado (una sola vez).
+const TINTERO := "montesumicio.encargo.tintero"
 ## Como `global.glifo.<id>` de los cofres: un sello ganado se vuelve a desbloquear al montar cualquier nivel (Puzle3D).
 const SELLO_GANADO := "global.sello."
 
@@ -59,8 +64,8 @@ static func sincronizar() -> void:
 	if not recibido():
 		return
 	if not mi.existe(MISION):
-		mi.definir({"id": MISION, "titulo": "Trabajo de campo", "tipo": "principal",
-			"texto": "Para el Nivel I, Mid debe completar el bestiario y el herbario del grimorio y cartografiar la Fraga de Cailiag. Marimanta le pide empezar por el sendero norte, junto a la subida a Monte Sumicio.",
+		mi.definir({"id": MISION, "titulo": "Trabajo de campo", "tipo": "secundaria",      # 22/12/2026: opcional; su premio es el tintero
+			"texto": "(Opcional.) Para el Nivel I, Mid debe completar el bestiario y el herbario del grimorio y cartografiar la Fraga de Cailiag. Marimanta le pide empezar por el sendero norte, junto a la subida a Monte Sumicio.",
 			"origen": "Maestre Marimanta", "objetivos": TEXTOS_OBJETIVO})
 		mi.activar(MISION)
 	var pc := Cartografia.porcentaje_de(Cartografia.NIVEL_ENCARGO)
@@ -93,6 +98,19 @@ static func anotar(i: int) -> String:
 static func dar_sello_agua() -> void:
 	Flags.i().poner(SELLO_GANADO + "agua")
 	Repertoire.unlock_element("agua")
+
+
+## ¿Tiene ya el sello de agua? (la flag que abre el camino de Gondemunde; la misma que rearma `rearmar_sellos`).
+static func tiene_agua() -> bool:
+	return Flags.i().tiene(SELLO_GANADO + "agua")
+
+
+## El tintero del trabajo de campo (+tinta máxima). Una sola vez: devuelve false si ya se dio. `subio` (por referencia, en el diccionario) dice si la mejora subió o ya estaba al máximo.
+static func dar_tintero() -> Dictionary:
+	if Flags.i().tiene(TINTERO):
+		return {"dado": false, "subio": false}
+	Flags.i().poner(TINTERO)
+	return {"dado": true, "subio": Mejoras.subir(Tinta.MEJORA_TINTERO)}
 
 
 static func rearmar_sellos() -> void:

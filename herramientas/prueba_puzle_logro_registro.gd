@@ -5,6 +5,7 @@ extends SceneTree
 
 class MundoFalso extends Node3D:
 	var nivel: String = "PruebaNivel"
+	var _props: Node3D = null
 
 var _fallos: int = 0
 
@@ -33,6 +34,11 @@ func _eventos(ruta: String) -> Array:
 
 
 func _initialize() -> void:
+	await process_frame                      # hasta el primer fotograma la raíz no está en el árbol y las piezas no tienen posición global
+	Terreno3D.datos_propios = true           # suelo llano de 30 × 30, sin maqueta
+	Terreno3D.mapa = []
+	for _y in 30:
+		Terreno3D.mapa.append(".".repeat(30))
 	PlayLog.event("prueba_puzle_logro")        # abre el diario
 	var ruta: String = PlayLog._file.get_path() if PlayLog._file != null else ""
 	_ok(ruta != "", "el diario está abierto")
@@ -76,18 +82,19 @@ func _sala_y_peso(ruta: String, pieza: Node3D) -> void:
 	zonas.agregar(Rect2i(0, 0, 10, 10), "bosque", {"nombre": "pz_rocas_dos_placas"})
 	zonas.agregar(Rect2i(20, 0, 10, 10), "bosque", {"nombre": "pz_otra"})
 	mundo.add_child(zonas)
+	mundo._props = Node3D.new()
+	root.add_child(mundo._props)
 	var medidor := PlayLog3D.new()
 	medidor.mundo = mundo
 	PlayLog3D.instancia = medidor
 	pieza.position = Terreno3D.centro_de(Vector2i(4, 4), 0.0)
-	var sueltos: Array = [mundo, medidor]
+	var sueltos: Array = [mundo, medidor, mundo._props]
 	for celda in [Vector2i(6, 4), Vector2i(8, 4), Vector2i(22, 4)]:      # pisada en la sala, sin pisar en la sala y pisada en OTRA sala
 		var pu := Pulsador3D.new()
 		pu.name = "placa_%d" % celda.x
 		pu.preparar(celda, "presencia")
-		root.add_child(pu)
+		mundo._props.add_child(pu)
 		pu.activo = celda.x != 8
-		sueltos.append(pu)
 		var roca := Node3D.new()
 		roca.name = "roca_%d" % celda.x
 		roca.add_to_group("peso")
@@ -100,10 +107,13 @@ func _sala_y_peso(ruta: String, pieza: Node3D) -> void:
 	_ok(String(ev.get("sala", "")) == "pz_rocas_dos_placas", "la sala es la zona de la pieza («%s»)" % ev.get("sala", ""))
 	_ok(str(ev.get("pesa", {})) == str({"placa_6": ["roca_6"]}), "dice qué pisa la placa pisada de esa sala, y solo esa (%s)" % ev.get("pesa", {}))
 	# El cerrojo avisa con su primera reja, que se llama «puerta_x_y» en todos los niveles: se apunta el cerrojo.
-	var reja := Node3D.new()
+	var cerrojo := Puzle3D.CerrojoPuzle.new()
+	cerrojo.name = "cerrojo_7"
+	root.add_child(cerrojo)
+	sueltos.append(cerrojo)
+	var reja := Puzle3D.PuertaPuzle.new()
 	reja.name = "puerta_4_4"
-	pieza.name = "cerrojo_7"
-	pieza.add_child(reja)
+	cerrojo.add_child(reja)
 	Puzle3D._logro("cofre_aparece", reja)
 	_ok(String((_eventos(ruta).back() as Dictionary).get("pieza", "")) == "cerrojo_7", "la reja de un cerrojo se apunta con el nombre del cerrojo")
 	PlayLog3D.instancia = null

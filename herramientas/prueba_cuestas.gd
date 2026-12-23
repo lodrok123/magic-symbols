@@ -17,7 +17,7 @@ func _escenario() -> void:
 			await call("_t_" + t)
 
 
-func _nivel() -> void:
+func _nivel(escena: String = "res://escenas/PruebaPtCuestas.tscn") -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	if maqueta != null and is_instance_valid(maqueta):
@@ -27,7 +27,7 @@ func _nivel() -> void:
 		vieja.free()
 		maqueta = null
 		await avanzar(5)
-	await cargar("res://escenas/PruebaPtCuestas.tscn", true)
+	await cargar(escena, true)
 	z = maqueta.get_node("Puzles") as Puzle3D
 	await avanzar_s(1.0)
 
@@ -207,7 +207,7 @@ func _t_vallecito() -> void:
 	lanzar_a_celda("fuego", ["flecha"], b.celda, _p(5, 3))
 	await _hasta_explotar(b)
 	_ok("2.2 solución B: y una flecha desde el fondo del valle lo revienta", bool(mu.get("roto_ya")))
-	_ok("2.3 se llega andando al cofre", await _llega(_p(5, 3), _p(8, 2)) and await _abre(id + "cofre", 6.0), str(_l(celda_jugador())))
+	_ok("2.3 se llega andando al cofre", await _llega(_p(5, 3), _p(8, 3)) and await _llega_desde_aqui(_p(8, 2)) and await _abre(id + "cofre", 6.0), str(_l(celda_jugador())))
 	for espera in [0.1, 0.4, 0.7]:
 		await _sala(2, "vallecito")
 		b = _b(id + "ba")

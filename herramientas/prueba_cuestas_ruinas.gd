@@ -1,19 +1,31 @@
 extends "res://herramientas/prueba_cuestas.gd"
 ## 22/12/2026 (Pablo: «Crea puzzles que aprovechen eso, vamos a aprovechar el bioma ruinas y Gondemunde para añadir ese concepto»).
 ## El nivel de prueba PtCuestasRuinas: cada puzle `cr_*` se resuelve por sus soluciones y no por los atajos tontos. Casillas en coordenadas de la sala, como en su plantilla.
-##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cuestas_ruinas.gd [-- bancales calle patio tolva montacargas]
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cuestas_ruinas.gd [-- nivel=GondLadera bancales calle patio tolva montacargas]
+## Con `nivel=GondLadera`, las mismas salas en el subnivel de la ruta, y que lo resuelto sigue así al volver.
+
+var nivel_ruinas: String = "PtCuestasRuinas"
+var guardar: bool = false
 
 
 func _escenario() -> void:
-	var cuales: PackedStringArray = OS.get_cmdline_user_args()
+	var cuales: PackedStringArray = []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("nivel="):
+			nivel_ruinas = a.trim_prefix("nivel=")
+		else:
+			cuales.append(a)
 	for t in ["bancales", "calle", "patio", "tolva", "montacargas"]:
 		if cuales.is_empty() or cuales.has(t):
 			await call("_t_" + t)
+	if nivel_ruinas == "GondLadera" and (cuales.is_empty() or cuales.has("vuelta")):
+		await _t_vuelta()
 
 
-func _nivel() -> void:
-	Flags.nuevo()
-	Estado.nuevo()
+func _nivel(escena: String = "") -> void:
+	if not guardar:
+		Flags.nuevo()
+		Estado.nuevo()
 	if maqueta != null and is_instance_valid(maqueta):
 		var vieja: Node = maqueta
 		while vieja.get_parent() != null and vieja.get_parent() != root:
@@ -21,7 +33,7 @@ func _nivel() -> void:
 		vieja.free()
 		maqueta = null
 		await avanzar(5)
-	await cargar("res://escenas/PruebaPtCuestasRuinas.tscn", true)
+	await cargar(escena if escena != "" else "res://escenas/Prueba%s.tscn" % nivel_ruinas, true)
 	z = maqueta.get_node("Puzles") as Puzle3D
 	await avanzar_s(1.0)
 
@@ -29,8 +41,8 @@ func _nivel() -> void:
 func _sala(n: int, nombre: String) -> void:
 	await _nivel()
 	id = "cats%d_" % n
-	var re: RegEx = RegEx.create_from_string("; zona (\\d+),(\\d+)\\.\\..*nombre=pt_cr_%s " % nombre)
-	var m: RegExMatch = re.search(FileAccess.get_file_as_string("res://mundo/datos_nivel/mapas/PtCuestasRuinas.txt"))
+	var re: RegEx = RegEx.create_from_string("; zona (\\d+),(\\d+)\\.\\..*nombre=\\w+_%s " % nombre)
+	var m: RegExMatch = re.search(FileAccess.get_file_as_string("res://mundo/datos_nivel/mapas/%s.txt" % nivel_ruinas))
 	o = Vector2i(m.get_string(1).to_int(), m.get_string(2).to_int()) + Vector2i.ONE
 	var malos: Array = z.avisos.filter(func(a: String) -> bool: return a.contains(id))
 	_ok("%s · monta sin avisos" % nombre, malos.is_empty(), str(malos))
@@ -397,3 +409,20 @@ func _t_montacargas() -> void:
 		if _arriba():
 			break
 	_ok("5.7 solución B: el muro de tierra la sujeta hasta que se deshace", montada and _arriba(), "roca %s, ella %s y %.2f, a los %.1f s" % [str(_l(rg.celda)), str(_l(celda_jugador())), _y(), reloj.t - t0])
+
+
+# --- al volver (GondLadera) ----------------------------------------------------------------------------------------------
+
+func _t_vuelta() -> void:
+	print("--- 6. AL VOLVER A LA LADERA")
+	await _nivel()
+	for n in ["inicio", "desde_gondemunde", "a_gondemunde", "sale_arriba"]:
+		_ok("6.0 está %s" % n, z.nodo(n) != null)
+	for n in ["cats1_rj", "cats4_rj"]:
+		z.nodo(n).call("abrir")
+	await avanzar_s(2.0)
+	guardar = true
+	await _nivel()
+	guardar = false
+	for n in ["cats1_rj", "cats4_rj"]:
+		_ok("6.1 %s sigue abierta" % n, bool(z.nodo(n).get("abierta")))

@@ -122,7 +122,8 @@ func grow(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary,win
 				var p:=Vector3(ix+rng.randf(),1.035,iz+rng.randf())
 				if minf(p.x,p.z)<.1 or maxf(p.x,p.z)>scene._lado*2.3-.1:continue
 				var cell:=Vector2i(floori(p.x/2.3),floori(p.z/2.3))
-				if absf(Terreno3D.y_pies(cell)-1.035)>.01 or scene._letra(cell) in ["~","b","#"] or Cuestas.sin_plantas(cell):continue
+				if scene._letra(cell) in ["~","b","#"] or not Cuestas.siembra(cell):continue
+				p.y=Terreno3D.y_pies(cell)
 				var uv:=Vector2i(Vector2(p.x,p.z)*8./2.3)
 				var sf:Color=fields.suelo7.get_pixelv(uv)
 				var prox:Color=fields.prox7.get_pixelv(uv)

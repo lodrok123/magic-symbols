@@ -34,8 +34,17 @@ var cerrar := Button.new()
 var tiempo := 0.0
 var activa := false
 var latencia := 0.0
+## 22/12/2026 · TERCER ESTADO (vuelta del puesto con el grimorio): el texto lo pasa quien juega, no el sonido, y al acabar se sale. Se reutilizan los clips y los
+## murmullos que ya hay (Collo solo tiene «Peaje»; Tipi, «Saco», «Mano», «Rima» y «Puesto»); lo que dice Mid va en el texto, que no es un actor.
+## Tres líneas como mucho: con más, la caja se salía por abajo y no se leía la última. El cuarto dato es el rótulo cuando no habla solo el actor.
+var manual := false
+const TURNOS_GRIMORIO := [
+	["Collo","Peaje","¿Dónde está nuestro Biosbardo, moura?"],
+	["Tipi","Puesto","Mid deja en el suelo el saco vacío, el grimorio y un puño cerrado de azabache, con el pulgar entre los dedos.\nTipi   —   Ese libro es de Leonardo.","Mid y los guardias"],
+	["Tipi","Mano","Mid   —   No hay Biosbardos. Hay huesos.\nCollo deja de sonreír.\nTipi   —   Abre, Collo. La Maestre querrá verlo.","Mid y los guardias"]
+]
 
-func iniciar(fraga: Node, abierto: bool, rima: String) -> void:
+func iniciar(fraga: Node, abierto: bool, rima: String, grimorio := false) -> void:
 	layer = 59
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	turnos = [
@@ -46,6 +55,9 @@ func iniciar(fraga: Node, abierto: bool, rima: String) -> void:
 	]
 	if abierto:
 		turnos = [["Tipi","Puesto","¿Qué ha sido ese estruendo en el puesto?"]]
+	if grimorio:
+		manual = true
+		turnos = TURNOS_GRIMORIO.duplicate(true)
 	toma = get_viewport().get_camera_3d()
 	if toma:
 		cam_inicial = toma.transform
@@ -55,7 +67,7 @@ func iniciar(fraga: Node, abierto: bool, rima: String) -> void:
 	add_child(voz)
 	voz.bus = &"Interfaz"
 	latencia = AudioServer.get_output_latency()
-	voz.finished.connect(siguiente)
+	voz.finished.connect(_sonido_acabado)
 	for nombre in ["Tipi","Collo"]:
 		var actor := fraga.find_child(nombre,true,false) as Node3D
 		actores[nombre] = actor
@@ -85,8 +97,16 @@ func iniciar(fraga: Node, abierto: bool, rima: String) -> void:
 		if nodo is HudEoW:
 			_ocultar(nodo)
 	_subtitulos()
+	if manual:
+		# 22/12/2026: sin «volver»: mostrar el grimorio no se deshace (Escape también lo da por mostrado; lo decide quien escucha `salir`).
+		cerrar.hide()
 	activa = true
 	siguiente()
+
+## El sonido acaba: en las conversaciones de siempre pasa solo al turno siguiente; en la del grimorio se queda leyendo hasta que se pulse.
+func _sonido_acabado() -> void:
+	if not manual:
+		siguiente()
 
 func _ocultar(nodo: Node) -> void:
 	if nodo != null and nodo.visible:
@@ -204,7 +224,7 @@ func siguiente() -> void:
 	_reposo()
 	indice += 1
 	if indice == turnos.size():
-		if turnos.size() == 1:
+		if turnos.size() == 1 or manual:
 			salir.emit()
 			return
 		indice = -1
@@ -214,9 +234,9 @@ func siguiente() -> void:
 		_encuadrar("",0.0)
 		return
 	var turno: Array = turnos[indice]
-	titulo.text = turno[0]
+	titulo.text = turno[3] if turno.size()>3 else turno[0]
 	texto.text = turno[2]
-	avanzar.text = "Siguiente" if indice+1 < turnos.size() else "Terminar"
+	avanzar.text = "Siguiente" if indice+1 < turnos.size() else ("Cruzar la muralla" if manual else "Terminar")
 	pista = animadores[turno[0]]
 	pista.play(turno[1])
 	pista.pause()
