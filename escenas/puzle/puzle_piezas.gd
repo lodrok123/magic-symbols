@@ -337,6 +337,7 @@ func _crear_tinaja_fragil(pz: Pieza, cont: Node) -> void:
 	ti.name = pz.id
 	ti.vierte = {"n": Vector2i.UP, "e": Vector2i.RIGHT, "s": Vector2i.DOWN, "o": Vector2i.LEFT}.get(String(pz.p.get("vierte", "")), Vector2i.ZERO)
 	ti.volumen = float(pz.p.get("volumen", 2.0))
+	ti.cuba = String(pz.p.get("modelo", "")) == "cuba" and ti.vierte != Vector2i.ZERO
 	ti.preparar(pz.celda)
 	cont.add_child(ti)
 	pz.nodo = ti

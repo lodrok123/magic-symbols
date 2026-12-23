@@ -1,0 +1,28 @@
+; catalogo gs_cubo
+; titulo La casa del aljibero
+; tipo premio
+; necesita agua+haz | agua+flecha | agua+muro
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). El cubo del aljibe levantaba la reja con su peso. Se quedó vacío y colgando. Abandono: descargado. Agua: peso del agua. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Llenar el cubo con un haz sostenido.
+; alternativa B Llenarlo a golpes sueltos: con cuatro basta.
+; prueba solucion A: golpe agua cb con linea_x desde 4:5 sostener 2.4 | espera rj abierta | max 6 | abre cofre
+; prueba solucion B: golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | espera rj abierta | max 6 | abre cofre
+; prueba nada: nunca rj abierta | durante 5
+; prueba nada_dos: golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | nunca rj abierta | durante 5
+#########
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza cb colgante 2 4 tipo=cubo pide=2 chorro=1.8 dosis=5 lado=n
+; puzle abre cuando=cb.tira hace=rj.abrir

@@ -193,7 +193,7 @@ func _process(delta: float) -> void:
 	if pj == null:
 		return
 	var z: Dictionary = zona_en(Terreno3D.celda_de(pj.position))
-	if z != actual:
+	if z != actual and not Niveles.en_curso:                 # 23/12: en pleno viaje está un momento en la `S` del mapa: al entrar en el lagar salía el rótulo de la casa de al lado. Al llegar, `forzar`
 		_entrar(z)
 	if _t < 1.0:
 		_t = minf(_t + delta / maxf(_dur, T_MIN_MEZCLA), 1.0)

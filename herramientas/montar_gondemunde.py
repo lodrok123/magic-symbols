@@ -81,10 +81,10 @@ solucion B: golpe fuego muro con flecha desde 4:4 | golpe agua muro con flecha d
 nada: nunca muro roto | durante 5
 nada_fuego: golpe fuego muro con flecha desde 4:4 | nunca muro roto | durante 10''')
 
-sala('gs_lavadoiro', titulo='El lavadoiro', tipo='premio', necesita='agua+haz | agua+muro | agua+flecha', forma='cantidad de agua', resuelto='rj.abierta',
+sala('gs_lavadoiro', titulo='El lavadoiro', tipo='premio', necesita='fuego+flecha | agua+haz', forma='repartir o llenar', resuelto='rj.abierta',
      abandono='seco', que='Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos.',
-     alternativas=['Quemar la soga: el agua se reparte entre las dos pilas y se queda a un palmo de las marcas; añadir la que falta en cualquiera de ellas.',
-                   'Dejar la trampilla cerrada y llenar solo la pila vacía.'],
+     alternativas=['Quemar la soga: el agua de la pila llena se reparte y llega a la marca en las dos.',      # 23/12 (Pablo: «no hay suficiente agua en el puzzle. He forzado el nivel con haz»)
+                   'Dejar la trampilla cerrada y llenar con agua propia la pila vacía.'],
      plano='''
 #########
 ##.######
@@ -98,7 +98,7 @@ sala('gs_lavadoiro', titulo='El lavadoiro', tipo='premio', necesita='agua+haz | 
      piezas='''
 ; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
 ; pieza rj puerta 2 2 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza alta cuenca 5 3 celdas=5,3..7,4 nivel=0.6
+; pieza alta cuenca 5 3 celdas=5,3..7,4 nivel=0.86
 ; pieza baja cuenca 5 6 celdas=5,6..7,7
 ; pieza tapa compuerta 6 5 vertical=no
 ; pieza soga cuerda 5 5
@@ -108,15 +108,14 @@ sala('gs_lavadoiro', titulo='El lavadoiro', tipo='premio', necesita='agua+haz | 
 ; puzle suelta cuando=soga.rota hace=tapa.abrir
 ; puzle abre cuando=cierre.activado hace=rj.abrir''',
      pruebas='''
-solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | reposo 6 | golpe agua 6:6 con linea_x desde 3:6 sostener 1.5 | espera rj abierta | max 12 | abre cofre
+solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | espera rj abierta | max 14 | abre cofre
 solucion B: golpe agua 6:6 con linea_x desde 3:6 sostener 3.5 | espera rj abierta | max 12 | abre cofre
 nada: nunca rj abierta | durante 8
-nada_solo_soga: golpe fuego soga con flecha desde 3:5 | nunca rj abierta | durante 20
 nada_poca: golpe agua 6:6 con flecha desde 3:6 | nunca rj abierta | durante 8''')
 
 sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='- | agua+haz | agua+muro', forma='cualquier agua, en cantidad', resuelto='rj.abierta',
-     abandono='seco', que='La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen tres tinajas llenas de la última vendimia.',
-     alternativas=['Romper las tres tinajas: lo que guardan cae en la pila y la llena hasta la marca. Vale cualquier hechizo.', 'Echar agua propia en la pila.', 'Un poco de cada cosa.'],
+     abandono='seco', que='La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen dos cubas llenas hasta arriba, vencidas hacia ella.',
+     alternativas=['Volcar las dos cubas: cada una llena media pila. Vale cualquier hechizo, y uno ancho o que atraviese vuelca las dos.', 'Echar agua propia en la pila.', 'Un poco de cada cosa.'],
      plano='''
 #########
 ######.##
@@ -131,20 +130,19 @@ sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='- | agua+haz | agua
 ; pieza rj puerta 6 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza lagar cuenca 3 4 celdas=3,4..4,5 estable=si
 ; pieza ma nivel 4 5 objetivo=0.38
-; pieza t1 tinaja_fragil 3 3 vierte=s volumen=3.2
-; pieza t2 tinaja_fragil 4 3 vierte=s volumen=3.2
-; pieza t3 tinaja_fragil 2 4 vierte=e volumen=3.2
+; pieza t1 tinaja_fragil 3 3 vierte=s volumen=5 modelo=cuba
+; pieza t2 tinaja_fragil 4 3 vierte=s volumen=5 modelo=cuba
 ; puzle abre cuando=ma.alcanzado hace=rj.abrir''',
      pruebas='''
-solucion A: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t1 con flecha desde 1:3 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | espera rj abierta | max 10 | abre cofre
-solucion B: golpe agua 4:5 con linea_x desde 6:5 sostener 2 | espera rj abierta | max 10 | abre cofre
-solucion C: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe agua 4:5 con linea_x desde 6:5 sostener 0.8 | espera rj abierta | max 10 | abre cofre
+solucion A: golpe fuego t1 con flecha desde 1:3 | reposo 1.5 | golpe agua t2 con flecha desde 6:3 | espera rj abierta | max 10 | abre cofre
+solucion B: golpe agua 4:5 con linea_x desde 6:5 sostener 2.4 | espera rj abierta | max 10 | abre cofre
+solucion C: golpe fuego t1 con flecha desde 1:3 | reposo 1.5 | golpe agua 4:5 con linea_x desde 6:5 sostener 1.2 | espera rj abierta | max 10 | abre cofre
 nada: nunca rj abierta | durante 5
-nada_dos: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | nunca rj abierta | durante 8
+nada_una: golpe fuego t1 con flecha desde 1:3 | nunca rj abierta | durante 8
 nada_poca: golpe agua 4:5 con flecha desde 5:6 | nunca rj abierta | durante 6''')
 
 # ---- LAS CUATRO CASAS DE LOS LADOS (22/12/2026, Pablo: «añade al resto de casas vacías salas con puzles de temática agua»). Cuatro verbos que no salen en las otras salas:
-#      flotar, aguantar, apagar y medir. «gs_barca» y «gs_forja» usan plantillas que Pablo ya aceptó; «gs_carbonera» y «gs_vaso» salen de sus láminas de agua 5 y 8, sin validar. ----
+#      flotar, aguantar, apagar y medir. «gs_barca» y «gs_forja» usan plantillas que Pablo ya aceptó; «gs_carbonera» sale de su lámina de agua 5, sin validar; la del aljibero, de hz_cubo_contrapeso (aceptada). ----
 # Sale de cofre_balsa y hz_foso_cofre (aceptadas).
 sala('gs_barca', titulo='La casa del barquero', tipo='premio', necesita='agua+flecha | agua+haz | agua+muro', forma='llenar para que flote', resuelto='balsa.atracada',
      abandono='varado', que='El embarcadero de la casa perdió el agua y la barca quedó varada al fondo, con el arcón encima. Con más agua, vuelve sola a su muelle.',
@@ -173,10 +171,11 @@ nada: nunca alcanzable cofre | durante 8
 nada_poca: golpe agua 4:3 con flecha desde 4:6 | nunca balsa a_flote | durante 8
 nada_fuego: golpe fuego pila con flecha desde 3:5 | nunca balsa a_flote | durante 8''')
 
-# Sale de cb_reja_que_se_seca (aceptada). La losa del umbral sujeta la reja mientras alguien la pisa: no se cierra encima ni deja dentro.
+# Sale de cb_reja_que_se_seca (aceptada). 23/12 (playtest de Pablo: «deja la puerta abierta una vez resuelto, porque si no te puedes bloquear»): al pisar el umbral la reja se queda arriba para
+# siempre (flag .puerta). Tuvo que mojar la pila desde dentro para salir. Regla para todas las salas: resuelta una reja, no vuelve a cerrarse.
 sala('gs_forja', titulo='La forja', tipo='premio', necesita='agua+flecha | agua', forma='agua que se escapa', resuelto='cierre.activo',
      abandono='rajado', que='El agua de la pila levantaba la reja. La pila está rajada y se vacía en cinco segundos, y el martinete sigue suelto delante.',
-     alternativas=['Mojar la pila, pasar entre dos golpes del martinete y llegar antes de que se seque.', 'Volver a mojarla para tener otros cinco segundos.'],
+     alternativas=['Mojar la pila, pasar entre dos golpes del martinete y llegar antes de que se seque.', 'Volver a mojarla para tener otros cinco segundos.', 'Una vez cruzado el umbral, la reja se queda arriba.'],
      plano='''
 #########
 ####.####
@@ -194,9 +193,11 @@ sala('gs_forja', titulo='La forja', tipo='premio', necesita='agua+flecha | agua'
 ; pieza mazo mecanismo 4 3 tipo=pendulo dir=e cada=2.8
 ; pieza cierre logica 4 2 modo=o entradas=pila.activo+umbral.activo
 ; puzle abre cuando=cierre.activado hace=rj.abrir
-; puzle cierra cuando=cierre.desactivado hace=rj.cerrar''',
+; puzle cierra cuando=cierre.desactivado si=!flag.$NIVEL.$ID.puerta hace=rj.cerrar
+; puzle queda cuando=umbral.pulsado hace=flag.poner($NIVEL.$ID.puerta)
+; puzle vuelve cuando=flag.$NIVEL.$ID.puerta hace=rj.abrir''',
      pruebas='''
-solucion A: golpe agua pila con flecha desde 4:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre
+solucion A: golpe agua pila con flecha desde 4:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre | reposo 8 | espera rj abierta | cruza 4:2 a 4:5
 solucion B: golpe agua pila con ninguno desde 3:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre
 nada_se_cierra: golpe agua pila con flecha desde 4:5 | espera rj abierta | max 3 | espera rj cerrada | max 9
 nada: nunca rj abierta | durante 4
@@ -231,39 +232,30 @@ nada_orden: golpe agua 4:5 con flecha desde 4:7 | reposo 4 | nunca rj abierta | 
 nada_solo_brasa: golpe agua brasa con flecha desde 4:6 | nunca rj abierta | durante 4
 nada_fuego: golpe fuego 4:5 con flecha desde 4:7 | nunca puente apagado | durante 3''')
 
-# Lámina de agua 8 de Pablo (lm_ni_una_gota).
-sala('gs_vaso', titulo='La casa del aljibero', tipo='premio', necesita='agua | agua+haz', forma='la cantidad justa', resuelto='cierre.activo',
-     abandono='descuadrado', que='El aljibero medía el agua en este vaso y la reja solo cedía con la medida justa. Se quedó vacío. Si se pasa de la marca, la losa abre el desagüe.',
-     alternativas=['Medir a golpes pequeños: cuatro toques llegan a la marca.', 'Llenar de más con el haz y pisar la losa hasta que baje a la marca.'],
+# 23/12/2026: aquí iba «ni una gota» (medir el agua de un vaso). Pablo lo jugó 105 s sin resolverlo: «cambiaría el puzzle, buscar alternativas». Lo sustituye hz_cubo_contrapeso, que ya aceptó
+# (18/12), y además valen los golpes sueltos de agua (dosis=5: cuatro bastan).
+sala('gs_cubo', titulo='La casa del aljibero', tipo='premio', necesita='agua+haz | agua+flecha | agua+muro', forma='peso del agua', resuelto='rj.abierta',
+     abandono='descargado', que='El cubo del aljibe levantaba la reja con su peso. Se quedó vacío y colgando.',
+     alternativas=['Llenar el cubo con un haz sostenido.', 'Llenarlo a golpes sueltos: con cuatro basta.'],
      plano='''
 #########
 ####.####
 ####R####
 #.......#
-#.ccc...#
+#.......#
 #.......#
 #.......#
 ####.####''',
      piezas='''
 ; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
-; pieza rj puerta 4 2 modelo=reja
-; pieza umbral pulsador 4 2 modo=presencia pisada=si
-; pieza vaso cuenca 2 4 celdas=2,4
-; pieza fuga compuerta 3 4 caudal=0.5
-; pieza desague cuenca 4 4 fijo=0.02
-; pieza marca nivel 2 4 objetivo=0.30 banda=0.05
-; pieza losa pulsador 6 5 modo=presencia pisada=si
-; pieza cierre logica 4 2 modo=o entradas=marca.alcanzado+umbral.activo
-; puzle vacia cuando=losa.pulsado hace=fuga.abrir
-; puzle tapa cuando=losa.soltado hace=fuga.cerrar
-; puzle abre cuando=cierre.activado hace=rj.abrir
-; puzle cierra cuando=cierre.desactivado hace=rj.cerrar''',
+; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza cb colgante 2 4 tipo=cubo pide=2 chorro=1.8 dosis=5 lado=n
+; puzle abre cuando=cb.tira hace=rj.abrir''',
      pruebas='''
-solucion A: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | espera marca alcanzado | espera rj abierta | max 4 | abre cofre
-solucion B: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | cruza 6:6 a 6:5 | espera cuenca vaso bajo 0.35 | cruza 6:5 a 4:5 | espera marca alcanzado | espera rj abierta | max 30 | abre cofre
-nada: nunca rj abierta | durante 4
-nada_poco: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 2 | nunca rj abierta | durante 3
-nada_chorro: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | nunca rj abierta | durante 3''')
+solucion A: golpe agua cb con linea_x desde 4:5 sostener 2.4 | espera rj abierta | max 6 | abre cofre
+solucion B: golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | espera rj abierta | max 6 | abre cofre
+nada: nunca rj abierta | durante 5
+nada_dos: golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | nunca rj abierta | durante 5''')
 
 sala('gs_desague', titulo='El paso inundado', tipo='paso', necesita='fuego+flecha | agua+haz | agua+muro', forma='vaciar o llenar', resuelto='tablas.a_ras',
      abandono='atascado', que='Tapiaron el desagüe y el paso se inundó a medias: hay demasiada agua para vadear y poca para que floten las tablas.',
@@ -736,7 +728,7 @@ VESTIDO = {
 ; atrezo lost_bag_a 7 2 dx=-0.92 dz=0.46 giro=4 bloquea=si r=0.16 ancho=0.53
 ; atrezo lost_bag_a 7 2 dx=0.92 dz=0.46 giro=-4 bloquea=si r=0.16 ancho=0.53
 ; atrezo sh_farol_pared 6 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 1 2 dz=0.42 dy=0.45
+; atrezo sh_farol_pared 2 2 dz=0.42 dy=0.45 luz=si
 ; atrezo jarron_roto 6 6 giro=40 sombra=no
 ; atrezo ss_rubble_01 7 6 dx=0.3 dz=0.4 escala=0.7
 ; boquete 4.5 5.0 0.9''',
@@ -772,7 +764,7 @@ VESTIDO = {
 ; atrezo ss_rubble_01 1 3 dx=-0.3 dz=-0.3 escala=0.7
 ; atrezo jarron_roto 7 7 giro=70 sombra=no
 ; boquete 4.5 6.5 0.9''',
-    'gs_vaso': '''
+    'gs_cubo': '''
 ; atrezo tinaja_ruina 8 3 dx=-0.80 dz=0.00 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo tinaja_ruina 8 4 dx=-0.80 dz=-1.15 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo tinaja_ruina 8 4 dx=-0.80 dz=0.00 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
@@ -942,7 +934,7 @@ def casas():
     n = Nivel('GondCasas', 57, 28, 'LAS CASAS DE GONDEMUNDE (salas de recompensa rápida del barrio)')
     n.poner('; techo -1 -1 58 29')
     for cid, ox, oy, ident in (('gs_horno', 3, 3, 'horno'), ('gs_bodega', 17, 3, 'bodega'), ('gs_lavadoiro', 3, 17, 'lavadoiro'), ('gs_lagar', 17, 17, 'lagar'),
-                             ('gs_barca', 31, 3, 'barca'), ('gs_forja', 45, 3, 'forja'), ('gs_carbonera', 31, 17, 'carbonera'), ('gs_vaso', 45, 17, 'aljibero')):
+                             ('gs_barca', 31, 3, 'barca'), ('gs_forja', 45, 3, 'forja'), ('gs_carbonera', 31, 17, 'carbonera'), ('gs_cubo', 45, 17, 'aljibero')):
         n.sala(cid, ox, oy)
         s = SALAS[cid]
         h = len(s['plano'])
@@ -964,29 +956,31 @@ def prision():
     n.sala('gs_calefactor', 32, 11)
     n.sala('gs_ronda', 32, 2)
     AX, AY = 21, 2
-    n.sello(['#####.#####', '#####R#####', '#.........#', '#ccccccccc#', '#ccccccccc#', '#ccccccccc#', '#.........#', '#.........#', '#.#..A..#.#', '#.........#', '#.........#', '#.........#',
+    n.sello(['#####.#####', '#####R#####', '#.........#', '###ccccc###', '###ccccc###', '###ccccc###', '#.........#', '#.........#', '#.#..A..#.#', '#.........#', '#.........#', '#.........#',
              '#.#.....#.#', '#..W...W..#', '#.........#', '#.........#', '#.#.....#.#', '#.........#'], AX, AY)
     def a(x, y):
         return '%d,%d' % (AX + x, AY + y)
     p = 'gondprision.'
     n.poner('', '; ---- EL ALJIBE: cada ramal que vuelve a correr lo llena un tercio; con los tres, las tablas quedan a ras y se sale al claustro ----',
-            '; pieza vaso cuenca %d %d celdas=%s..%s estable=si' % (AX + 1, AY + 3, a(1, 3), a(9, 5)),
-            '; pieza tablas puente_tablas %d %d celdas=%s+%s+%s margen=0.1' % (AX + 5, AY + 5, a(5, 5), a(5, 4), a(5, 3)),
+            # 23/12 (playtest de Pablo: «una forma de resolver esto podría ser usar tu agua para llenar la piscina»): echó ocho hechizos y no se notó, porque eran 27 casillas. Con 15, un haz sostenido
+            # sube el agua a ojos vistas y lo que falte se puede poner a mano; los ramales siguen siendo lo rápido (y lo que tiene los cofres).
+            '; pieza vaso cuenca %d %d celdas=%s..%s estable=si' % (AX + 3, AY + 3, a(3, 3), a(7, 5)),
+            '; pieza tablas puente_tablas %d %d celdas=%s+%s+%s margen=0.18' % (AX + 5, AY + 5, a(5, 5), a(5, 4), a(5, 3)),
             # las tres marcas (Pablo, 22/12: «el agua debería llegar hasta los sensores de nivel»): cada ramal sube el agua hasta la siguiente; la tercera rebosa por el surco hasta la reja
-            '; pieza marca_1 nivel %d %d objetivo=0.28' % (AX + 3, AY + 5), '; pieza marca_2 nivel %d %d objetivo=0.58' % (AX + 7, AY + 5),
-            '; pieza marca_3 nivel %d %d objetivo=0.84' % (AX + 7, AY + 3),
+            '; pieza marca_1 nivel %d %d objetivo=0.28' % (AX + 3, AY + 5), '; pieza marca_2 nivel %d %d objetivo=0.52' % (AX + 7, AY + 5),
+            '; pieza marca_3 nivel %d %d objetivo=0.72' % (AX + 7, AY + 3),
             '; pieza salida_aljibe puerta %d %d modelo=reja abierto=%saljibe.puerta' % (AX + 5, AY + 1, p))
     # La pelea de la nave (Pablo, 22/12: «Sí, dos peleas»): la plantilla «Carga y tirador». Dos guerreros cerca de la puerta y un arquero al fondo. Sin cerrojo: se puede huir. Nacen a
     # tres casillas o más del vaso, y las tablas y la salida quedan libres. La tinaja de resina es la misma ayuda que lleva la plantilla.
     n.poner('; pieza vg_nave vigia %d %d de=%s..%s flag=%saljibe.limpio carga=si' % (AX + 1, AY + 6, a(1, 6), a(9, 16), p),
             '; pieza resina jarron %d %d contenido=resina' % (AX + 1, AY + 15))
-    for i, (cid, x) in enumerate((('gs_acequia', 1), ('gs_caneria', 5), ('gs_ronda', 9))):
+    for i, (cid, x) in enumerate((('gs_acequia', 3), ('gs_caneria', 5), ('gs_ronda', 7))):
         n.poner('; pieza ramal_%d manantial %d %d caudal=8 volumen=0 rampa=no inicia=no' % (i + 1, AX + x, AY + 3),
-                '; puzle corre_%d cuando=flag.%s%s.ramal hace=ramal_%d.abrir_cauce(8,46)' % (i + 1, p, cid, i + 1))
+                '; puzle corre_%d cuando=flag.%s%s.ramal hace=ramal_%d.abrir_cauce(8,26)' % (i + 1, p, cid, i + 1))
     n.poner('; puzle lleno cuando=marca_3.alcanzado hace=salida_aljibe.abrir y=flag.poner(%saljibe.lleno)' % p,
             '; pieza a_claustro salida %d %d a=Ruinas_01:desde_prision' % (AX + 5, AY))
     n.poner('; ---- vestido del aljibe y de la galería ----')
-    n.poner(*['; atrezo ss_pillar_02 %d %d dx=%.2f dz=%.2f bloquea=si r=0.43' % (AX + x, AY + y, 0.72 * s, dz) for x, s in ((0, 1), (10, -1)) for y, dz in ((3, -0.7), (5, 0.7))])
+    n.poner(*['; atrezo ss_pillar_02 %d %d dx=%.2f dz=%.2f bloquea=si r=0.43' % (AX + x, AY + y, 0.72 * s, dz) for x, s in ((2, 1), (8, -1)) for y, dz in ((3, -0.7), (5, 0.7))])
     for x, y in ((2, 1), (8, 1)):
         n.poner('; atrezo sh_farol_pared %d %d dz=0.42 dy=0.45 luz=si' % (AX + x, AY + y))
     n.poner('; atrezo calca_espiral_suelo %d %d' % (AX + 5, AY + 10), '; atrezo calca_petroglifo_suelo %d %d' % (AX + 5, AY + 15),
@@ -1036,7 +1030,7 @@ def torre():
     return n
 
 
-LUGAR = dict(gs_horno='barrio', gs_bodega='barrio', gs_lavadoiro='barrio', gs_lagar='barrio', gs_barca='barrio', gs_forja='barrio', gs_carbonera='barrio', gs_vaso='barrio',
+LUGAR = dict(gs_horno='barrio', gs_bodega='barrio', gs_lavadoiro='barrio', gs_lagar='barrio', gs_barca='barrio', gs_forja='barrio', gs_carbonera='barrio', gs_cubo='barrio',
              gs_desague='Prisión Moura', gs_acequia='Prisión Moura', gs_tres_pilas='Prisión Moura',
              gs_caneria='Prisión Moura', gs_calefactor='Prisión Moura', gs_ronda='Prisión Moura', gs_pozo='Torre de Hedra', gs_cal='Torre de Hedra', gs_dos_tomas='Torre de Hedra',
              gs_hiedra='Torre de Hedra', gs_cima='Torre de Hedra')

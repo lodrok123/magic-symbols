@@ -580,7 +580,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"vado": {"limite": "nada"},
 	"bancal": {"flag": "nada", "modelo": "nada", "dir": "dir"},
 	"barril": {"tam": "nada"},
-	"tinaja_fragil": {},
+	"tinaja_fragil": {"vierte": "dir", "volumen": "nada", "modelo": "nada"},
 	"bloque": {"material": "nada"},
 	"brasero": {"rele": "nada", "espera": "nada", "dura": "nada", "luz": "nada", "modelo": "nada", "por_hierba": "nada", "encendido": "nada", "ruta": "orden", "vel": "nada", "sombra": "dir", "figuras": "orden", "molde": "orden", "flag": "nada"},
 	"caja": {"botin": "nada", "cantidad": "nada", "pequena": "nada", "celdas": "orden"},

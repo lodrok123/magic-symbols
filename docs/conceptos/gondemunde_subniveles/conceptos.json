@@ -28,9 +28,9 @@
    "nivel": "Gondemunde · barrio",
    "sala": 0,
    "receta": "Nuevo.",
-   "objetivo": "Agua: cantidad de agua.",
+   "objetivo": "Agua: repartir o llenar.",
    "antes": "Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. (seco)",
-   "solucion": "Quemar la soga: el agua se reparte entre las dos pilas y se queda a un palmo de las marcas; añadir la que falta en cualquiera de ellas. Dejar la trampilla cerrada y llenar solo la pila vacía.",
+   "solucion": "Quemar la soga: el agua de la pila llena se reparte y llega a la marca en las dos. Dejar la trampilla cerrada y llenar con agua propia la pila vacía.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_lavadoiro` del catálogo."
   },
   {
@@ -40,8 +40,8 @@
    "sala": 0,
    "receta": "Nuevo.",
    "objetivo": "Agua: cualquier agua, en cantidad.",
-   "antes": "La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen tres tinajas llenas de la última vendimia. (seco)",
-   "solucion": "Romper las tres tinajas: lo que guardan cae en la pila y la llena hasta la marca. Vale cualquier hechizo. Echar agua propia en la pila. Un poco de cada cosa.",
+   "antes": "La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen dos cubas llenas hasta arriba, vencidas hacia ella. (seco)",
+   "solucion": "Volcar las dos cubas: cada una llena media pila. Vale cualquier hechizo, y uno ancho o que atraviese vuelca las dos. Echar agua propia en la pila. Un poco de cada cosa.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_lagar` del catálogo."
   },
   {
@@ -63,7 +63,7 @@
    "receta": "Nuevo.",
    "objetivo": "Agua: agua que se escapa.",
    "antes": "El agua de la pila levantaba la reja. La pila está rajada y se vacía en cinco segundos, y el martinete sigue suelto delante. (rajado)",
-   "solucion": "Mojar la pila, pasar entre dos golpes del martinete y llegar antes de que se seque. Volver a mojarla para tener otros cinco segundos.",
+   "solucion": "Mojar la pila, pasar entre dos golpes del martinete y llegar antes de que se seque. Volver a mojarla para tener otros cinco segundos. Una vez cruzado el umbral, la reja se queda arriba.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_forja` del catálogo."
   },
   {
@@ -78,15 +78,15 @@
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_carbonera` del catálogo."
   },
   {
-   "id": "gs_vaso",
+   "id": "gs_cubo",
    "titulo": "8 · La casa del aljibero",
    "nivel": "Gondemunde · barrio",
    "sala": 0,
    "receta": "Nuevo.",
-   "objetivo": "Agua: la cantidad justa.",
-   "antes": "El aljibero medía el agua en este vaso y la reja solo cedía con la medida justa. Se quedó vacío. Si se pasa de la marca, la losa abre el desagüe. (descuadrado)",
-   "solucion": "Medir a golpes pequeños: cuatro toques llegan a la marca. Llenar de más con el haz y pisar la losa hasta que baje a la marca.",
-   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_vaso` del catálogo."
+   "objetivo": "Agua: peso del agua.",
+   "antes": "El cubo del aljibe levantaba la reja con su peso. Se quedó vacío y colgando. (descargado)",
+   "solucion": "Llenar el cubo con un haz sostenido. Llenarlo a golpes sueltos: con cuatro basta.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_cubo` del catálogo."
   },
   {
    "id": "gs_tres_pilas",

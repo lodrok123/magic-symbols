@@ -1,19 +1,18 @@
 ; catalogo gs_lavadoiro
 ; titulo El lavadoiro
 ; tipo premio
-; necesita agua+haz | agua+muro | agua+flecha
+; necesita fuego+flecha | agua+haz
 ; bioma ruinas
 ; espejo no
 ; solo_mano si
 ; validacion pendiente
 ; resuelto rj.abierta
-; diseno 22/12/2026 · Gondemunde, subniveles (barrio). Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. Abandono: seco. Agua: cantidad de agua. Lo escribe herramientas/montar_gondemunde.py.
-; alternativa A Quemar la soga: el agua se reparte entre las dos pilas y se queda a un palmo de las marcas; añadir la que falta en cualquiera de ellas.
-; alternativa B Dejar la trampilla cerrada y llenar solo la pila vacía.
-; prueba solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | reposo 6 | golpe agua 6:6 con linea_x desde 3:6 sostener 1.5 | espera rj abierta | max 12 | abre cofre
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. Abandono: seco. Agua: repartir o llenar. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Quemar la soga: el agua de la pila llena se reparte y llega a la marca en las dos.
+; alternativa B Dejar la trampilla cerrada y llenar con agua propia la pila vacía.
+; prueba solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | espera rj abierta | max 14 | abre cofre
 ; prueba solucion B: golpe agua 6:6 con linea_x desde 3:6 sostener 3.5 | espera rj abierta | max 12 | abre cofre
 ; prueba nada: nunca rj abierta | durante 8
-; prueba nada_solo_soga: golpe fuego soga con flecha desde 3:5 | nunca rj abierta | durante 20
 ; prueba nada_poca: golpe agua 6:6 con flecha desde 3:6 | nunca rj abierta | durante 8
 #########
 ##.######
@@ -26,7 +25,7 @@
 ####.####
 ; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
 ; pieza rj puerta 2 2 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza alta cuenca 5 3 celdas=5,3..7,4 nivel=0.6
+; pieza alta cuenca 5 3 celdas=5,3..7,4 nivel=0.86
 ; pieza baja cuenca 5 6 celdas=5,6..7,7
 ; pieza tapa compuerta 6 5 vertical=no
 ; pieza soga cuerda 5 5

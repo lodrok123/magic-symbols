@@ -7,15 +7,15 @@
 ; solo_mano si
 ; validacion pendiente
 ; resuelto rj.abierta
-; diseno 22/12/2026 · Gondemunde, subniveles (barrio). La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen tres tinajas llenas de la última vendimia. Abandono: seco. Agua: cualquier agua, en cantidad. Lo escribe herramientas/montar_gondemunde.py.
-; alternativa A Romper las tres tinajas: lo que guardan cae en la pila y la llena hasta la marca. Vale cualquier hechizo.
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen dos cubas llenas hasta arriba, vencidas hacia ella. Abandono: seco. Agua: cualquier agua, en cantidad. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Volcar las dos cubas: cada una llena media pila. Vale cualquier hechizo, y uno ancho o que atraviese vuelca las dos.
 ; alternativa B Echar agua propia en la pila.
 ; alternativa C Un poco de cada cosa.
-; prueba solucion A: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t1 con flecha desde 1:3 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | espera rj abierta | max 10 | abre cofre
-; prueba solucion B: golpe agua 4:5 con linea_x desde 6:5 sostener 2 | espera rj abierta | max 10 | abre cofre
-; prueba solucion C: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe agua 4:5 con linea_x desde 6:5 sostener 0.8 | espera rj abierta | max 10 | abre cofre
+; prueba solucion A: golpe fuego t1 con flecha desde 1:3 | reposo 1.5 | golpe agua t2 con flecha desde 6:3 | espera rj abierta | max 10 | abre cofre
+; prueba solucion B: golpe agua 4:5 con linea_x desde 6:5 sostener 2.4 | espera rj abierta | max 10 | abre cofre
+; prueba solucion C: golpe fuego t1 con flecha desde 1:3 | reposo 1.5 | golpe agua 4:5 con linea_x desde 6:5 sostener 1.2 | espera rj abierta | max 10 | abre cofre
 ; prueba nada: nunca rj abierta | durante 5
-; prueba nada_dos: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | nunca rj abierta | durante 8
+; prueba nada_una: golpe fuego t1 con flecha desde 1:3 | nunca rj abierta | durante 8
 ; prueba nada_poca: golpe agua 4:5 con flecha desde 5:6 | nunca rj abierta | durante 6
 #########
 ######.##
@@ -29,7 +29,6 @@
 ; pieza rj puerta 6 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza lagar cuenca 3 4 celdas=3,4..4,5 estable=si
 ; pieza ma nivel 4 5 objetivo=0.38
-; pieza t1 tinaja_fragil 3 3 vierte=s volumen=3.2
-; pieza t2 tinaja_fragil 4 3 vierte=s volumen=3.2
-; pieza t3 tinaja_fragil 2 4 vierte=e volumen=3.2
+; pieza t1 tinaja_fragil 3 3 vierte=s volumen=5 modelo=cuba
+; pieza t2 tinaja_fragil 4 3 vierte=s volumen=5 modelo=cuba
 ; puzle abre cuando=ma.alcanzado hace=rj.abrir

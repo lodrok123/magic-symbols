@@ -77,7 +77,10 @@
 ; pieza rj_u1 puerta 8 0 modelo=reja abierto=ruinas01.umbral.abierto
 ; pieza rj_u2 puerta 9 0 modelo=reja abierto=ruinas01.umbral.abierto
 ; pieza rj_u3 puerta 10 0 modelo=reja abierto=ruinas01.umbral.abierto
-; puzle abre_umbral cuando=peso.pulsado hace=rj_u1.abrir y=rj_u2.abrir y=rj_u3.abrir
+; 23/12 (playtest de Pablo: «no sé el propósito de esta sala»): una sola cuerda, de la losa a la reja del centro; las de los lados suben con ella (tres cuerdas eran siete postes en medio del claustro).
+; puzle abre_umbral cuando=peso.pulsado hace=rj_u2.abrir
+; puzle abre_umbral_lados cuando=flag.ruinas01.umbral.abierto hace=rj_u1.abrir y=rj_u3.abrir
+; atrezo calca_triquetra_suelo 7 2
 ; pieza a_transito salida 9 0 a=TransitoPantano:desde_ruinas01 celdas=8,0+9,0+10,0 rotulo=Mourindade
 
 ; ---- LA TORRE DE HEDRA: la puerta la lleva escenas/gondemunde_obras.gd (tres cerrojos) ----

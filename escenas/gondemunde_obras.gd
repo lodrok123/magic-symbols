@@ -15,6 +15,12 @@ const F_POZO:="ruinas01.obras.pozo"
 const F_ANTORCHAS:="ruinas01.obras.antorchas"
 const F_ZARZAS:="ruinas01.molino.zarzas"
 const F_UMBRAL:="ruinas01.umbral.abierto"
+## 23/12/2026 (playtest de Pablo en el umbral: «no sé el propósito de esta sala»): pisar la losa del peso sin que ceda dice qué le falta y dónde está. Con la tierra ya ganada, solo qué hacer.
+const F_TIERRA:="gondtorre.gs_cima.tierra"
+const AVISO_LOSA_SIN:="La losa no cede: pide el peso de la tierra.\nSu sello está en lo alto de la Torre de Hedra."
+const AVISO_LOSA_CON:="La losa pide más peso que el tuyo:\nponle encima un suelo o un muro de tierra."
+const T_AVISO_LOSA:=5.0
+const REPITE_AVISO_LOSA:=14.0
 const OBRAS:Array[String]=[F_MOLINO,F_POZO,F_ANTORCHAS]
 const F_POZO_VISTO:="ruinas01.obras.pozo_visto"      ## 22/12: el agua sube la primera vez que se ve el pozo después de llenar el aljibe (la obra se hace en otro nivel)
 const NIVEL_TORRE:="GondTorre:inicio"
@@ -46,6 +52,8 @@ var _pestillo_cerrado:Array[Vector3]=[]
 var _luces_cerrojo:Array[OmniLight3D]=[]
 var _recorrido:=.3
 var _abierta_puerta:=false
+var _t_losa:=0.                         ## s hasta que la losa pueda volver a avisar
+var avisos_losa:=0                      ## (las pruebas)
 
 
 func preparar(p_estudio:Node3D,p_mundo:Node):
@@ -292,7 +300,23 @@ func puerta_abierta()->bool:
 	return _abierta_puerta
 
 
+## La jugadora sobre la losa del umbral con la reja cerrada: su peso no basta.
+func _vigilar_losa():
+	_t_losa-=.1
+	if _t_losa>0. or tiene(F_UMBRAL) or not is_instance_valid(jugador):
+		return
+	var losa:=pz.nodo("peso") as Node3D
+	if losa==null or Terreno3D.celda_de(jugador.global_position)!=Terreno3D.celda_de(losa.global_position):
+		return
+	_t_losa=REPITE_AVISO_LOSA
+	avisos_losa+=1
+	var lz:=get_tree().get_first_node_in_group("spellcaster")
+	if lz!=null and lz.has_method("avisar"):
+		lz.call("avisar",AVISO_LOSA_CON if tiene(F_TIERRA) else AVISO_LOSA_SIN,Color(1,.9,.6),Color(0,0,0,.9),T_AVISO_LOSA)
+
+
 func _vigilar():
+	_vigilar_losa()
 	for id in BRASEROS:
 		var b:Node=pz.nodo(id)
 		if b!=null and is_instance_valid(b) and bool(b.get("is_lit")) and not tiene(F_BRASERO+id):

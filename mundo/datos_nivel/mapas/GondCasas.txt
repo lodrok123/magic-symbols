@@ -19,7 +19,7 @@
 #####.#################.###########.#############.#######
 #####R#################R###########R#############R#######
 ####....ccc#######.......#######.......#######.......####
-####....ccc#######..cc...#######~~~~~~~#######.ccc...####
+####....ccc#######..cc...#######~~~~~~~#######.......####
 ####.....c.#######..cc...#######~~~~~~~#######.......####
 ####....ccc#######.......#######.....T.#######.......####
 ####....ccc##########.##########.......##########.#######
@@ -84,7 +84,7 @@
 ; ---- EL LAVADOIRO (gs_lavadoiro) · Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. ----
 ; pieza cat3_cofre cofre 5 18 abierto=gondcasas.gs_lavadoiro.cofre da=oro:35+pocion:1
 ; pieza cat3_rj puerta 5 19 modelo=reja abierto=gondcasas.gs_lavadoiro.puerta
-; pieza cat3_alta cuenca 8 20 celdas=8,20..10,21 nivel=0.6
+; pieza cat3_alta cuenca 8 20 celdas=8,20..10,21 nivel=0.86
 ; pieza cat3_baja cuenca 8 23 celdas=8,23..10,24
 ; pieza cat3_tapa compuerta 9 22 vertical=no
 ; pieza cat3_soga cuerda 8 22
@@ -102,14 +102,13 @@
 ; pieza en_lavadoiro entrada 7 24 mira=n
 ; pieza sale_lavadoiro salida 7 25 a=Ruinas_01:casa_lavadoiro marca=si
 
-; ---- EL LAGAR (gs_lagar) · La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen tres tinajas llenas de la última vendimia. ----
+; ---- EL LAGAR (gs_lagar) · La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen dos cubas llenas hasta arriba, vencidas hacia ella. ----
 ; pieza cat4_cofre cofre 23 18 abierto=gondcasas.gs_lagar.cofre da=oro:45+pocion:1
 ; pieza cat4_rj puerta 23 19 modelo=reja abierto=gondcasas.gs_lagar.puerta
 ; pieza cat4_lagar cuenca 20 21 celdas=20,21..21,22 estable=si
 ; pieza cat4_ma nivel 21 22 objetivo=0.38
-; pieza cat4_t1 tinaja_fragil 20 20 vierte=s volumen=3.2
-; pieza cat4_t2 tinaja_fragil 21 20 vierte=s volumen=3.2
-; pieza cat4_t3 tinaja_fragil 19 21 vierte=e volumen=3.2
+; pieza cat4_t1 tinaja_fragil 20 20 vierte=s volumen=5 modelo=cuba
+; pieza cat4_t2 tinaja_fragil 21 20 vierte=s volumen=5 modelo=cuba
 ; puzle cat4_abre cuando=cat4_ma.alcanzado hace=cat4_rj.abrir
 ; atrezo tinaja_ruina 25 20 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo tinaja_ruina 25 21 dx=-0.80 dz=-1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
@@ -121,7 +120,7 @@
 ; atrezo lost_bag_a 24 19 dx=-0.92 dz=0.46 giro=4 bloquea=si r=0.16 ancho=0.53
 ; atrezo lost_bag_a 24 19 dx=0.92 dz=0.46 giro=-4 bloquea=si r=0.16 ancho=0.53
 ; atrezo sh_farol_pared 23 19 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 18 19 dz=0.42 dy=0.45
+; atrezo sh_farol_pared 19 19 dz=0.42 dy=0.45 luz=si
 ; atrezo jarron_roto 23 23 giro=40 sombra=no
 ; atrezo ss_rubble_01 24 23 dx=0.3 dz=0.4 escala=0.7
 ; boquete 21.5 22 0.9
@@ -160,7 +159,9 @@
 ; pieza cat6_mazo mecanismo 49 6 tipo=pendulo dir=e cada=2.8
 ; pieza cat6_cierre logica 49 5 modo=o entradas=cat6_pila.activo+cat6_umbral.activo
 ; puzle cat6_abre cuando=cat6_cierre.activado hace=cat6_rj.abrir
-; puzle cat6_cierra cuando=cat6_cierre.desactivado hace=cat6_rj.cerrar
+; puzle cat6_cierra cuando=cat6_cierre.desactivado si=!flag.gondcasas.gs_forja.puerta hace=cat6_rj.cerrar
+; puzle cat6_queda cuando=cat6_umbral.pulsado hace=flag.poner(gondcasas.gs_forja.puerta)
+; puzle cat6_vuelve cuando=flag.gondcasas.gs_forja.puerta hace=cat6_rj.abrir
 ; atrezo lost_toolshelf 45 9 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
 ; atrezo lost_box_a 53 6 dx=-0.46 dz=0.00 giro=-88 bloquea=si r=0.27 ancho=0.53
 ; atrezo lost_brokenbox_a 53 7 dx=-0.46 dz=0.00 giro=-91 bloquea=si r=0.20 ancho=0.40
@@ -199,20 +200,11 @@
 ; pieza en_carbonera entrada 35 24 mira=n
 ; pieza sale_carbonera salida 35 25 a=Ruinas_01:casa_carbonera marca=si
 
-; ---- LA CASA DEL ALJIBERO (gs_vaso) · El aljibero medía el agua en este vaso y la reja solo cedía con la medida justa. Se quedó vacío. Si se pasa de la marca, la losa abre el desagüe. ----
-; pieza cat8_cofre cofre 49 18 abierto=gondcasas.gs_vaso.cofre da=oro:45+pocion:1
-; pieza cat8_rj puerta 49 19 modelo=reja
-; pieza cat8_umbral pulsador 49 19 modo=presencia pisada=si
-; pieza cat8_vaso cuenca 47 21 celdas=47,21
-; pieza cat8_fuga compuerta 48 21 caudal=0.5
-; pieza cat8_desague cuenca 49 21 fijo=0.02
-; pieza cat8_marca nivel 47 21 objetivo=0.30 banda=0.05
-; pieza cat8_losa pulsador 51 22 modo=presencia pisada=si
-; pieza cat8_cierre logica 49 19 modo=o entradas=cat8_marca.alcanzado+cat8_umbral.activo
-; puzle cat8_vacia cuando=cat8_losa.pulsado hace=cat8_fuga.abrir
-; puzle cat8_tapa cuando=cat8_losa.soltado hace=cat8_fuga.cerrar
-; puzle cat8_abre cuando=cat8_cierre.activado hace=cat8_rj.abrir
-; puzle cat8_cierra cuando=cat8_cierre.desactivado hace=cat8_rj.cerrar
+; ---- LA CASA DEL ALJIBERO (gs_cubo) · El cubo del aljibe levantaba la reja con su peso. Se quedó vacío y colgando. ----
+; pieza cat8_cofre cofre 49 18 abierto=gondcasas.gs_cubo.cofre da=oro:45+pocion:1
+; pieza cat8_rj puerta 49 19 modelo=reja abierto=gondcasas.gs_cubo.puerta
+; pieza cat8_cb colgante 47 21 tipo=cubo pide=2 chorro=1.8 dosis=5 lado=n
+; puzle cat8_abre cuando=cat8_cb.tira hace=cat8_rj.abrir
 ; atrezo tinaja_ruina 53 20 dx=-0.80 dz=0.00 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo tinaja_ruina 53 21 dx=-0.80 dz=-1.15 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo tinaja_ruina 53 21 dx=-0.80 dz=0.00 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64

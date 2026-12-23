@@ -78,10 +78,9 @@
    "####.####"
   ],
   "pruebas": [
-   "solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | reposo 6 | golpe agua 6:6 con linea_x desde 3:6 sostener 1.5 | espera rj abierta | max 12 | abre cofre",
+   "solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | espera rj abierta | max 14 | abre cofre",
    "solucion B: golpe agua 6:6 con linea_x desde 3:6 sostener 3.5 | espera rj abierta | max 12 | abre cofre",
    "nada: nunca rj abierta | durante 8",
-   "nada_solo_soga: golpe fuego soga con flecha desde 3:5 | nunca rj abierta | durante 20",
    "nada_poca: golpe agua 6:6 con flecha desde 3:6 | nunca rj abierta | durante 8"
   ]
  },
@@ -107,11 +106,11 @@
    "####.####"
   ],
   "pruebas": [
-   "solucion A: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t1 con flecha desde 1:3 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | espera rj abierta | max 10 | abre cofre",
-   "solucion B: golpe agua 4:5 con linea_x desde 6:5 sostener 2 | espera rj abierta | max 10 | abre cofre",
-   "solucion C: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe agua 4:5 con linea_x desde 6:5 sostener 0.8 | espera rj abierta | max 10 | abre cofre",
+   "solucion A: golpe fuego t1 con flecha desde 1:3 | reposo 1.5 | golpe agua t2 con flecha desde 6:3 | espera rj abierta | max 10 | abre cofre",
+   "solucion B: golpe agua 4:5 con linea_x desde 6:5 sostener 2.4 | espera rj abierta | max 10 | abre cofre",
+   "solucion C: golpe fuego t1 con flecha desde 1:3 | reposo 1.5 | golpe agua 4:5 con linea_x desde 6:5 sostener 1.2 | espera rj abierta | max 10 | abre cofre",
    "nada: nunca rj abierta | durante 5",
-   "nada_dos: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | nunca rj abierta | durante 8",
+   "nada_una: golpe fuego t1 con flecha desde 1:3 | nunca rj abierta | durante 8",
    "nada_poca: golpe agua 4:5 con flecha desde 5:6 | nunca rj abierta | durante 6"
   ]
  },
@@ -167,7 +166,7 @@
    "####.####"
   ],
   "pruebas": [
-   "solucion A: golpe agua pila con flecha desde 4:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre",
+   "solucion A: golpe agua pila con flecha desde 4:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre | reposo 8 | espera rj abierta | cruza 4:2 a 4:5",
    "solucion B: golpe agua pila con ninguno desde 3:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre",
    "nada_se_cierra: golpe agua pila con flecha desde 4:5 | espera rj abierta | max 3 | espera rj cerrada | max 9",
    "nada: nunca rj abierta | durante 4",
@@ -206,7 +205,7 @@
   ]
  },
  {
-  "cid": "gs_vaso",
+  "cid": "gs_cubo",
   "nivel": "GondCasas",
   "pref": "cat8_",
   "x": 45,
@@ -221,17 +220,16 @@
    "####.####",
    "####R####",
    "#.......#",
-   "#.ccc...#",
+   "#.......#",
    "#.......#",
    "#.......#",
    "####.####"
   ],
   "pruebas": [
-   "solucion A: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | espera marca alcanzado | espera rj abierta | max 4 | abre cofre",
-   "solucion B: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | cruza 6:6 a 6:5 | espera cuenca vaso bajo 0.35 | cruza 6:5 a 4:5 | espera marca alcanzado | espera rj abierta | max 30 | abre cofre",
-   "nada: nunca rj abierta | durante 4",
-   "nada_poco: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 2 | nunca rj abierta | durante 3",
-   "nada_chorro: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | nunca rj abierta | durante 3"
+   "solucion A: golpe agua cb con linea_x desde 4:5 sostener 2.4 | espera rj abierta | max 6 | abre cofre",
+   "solucion B: golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | espera rj abierta | max 6 | abre cofre",
+   "nada: nunca rj abierta | durante 5",
+   "nada_dos: golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | nunca rj abierta | durante 5"
   ]
  },
  {

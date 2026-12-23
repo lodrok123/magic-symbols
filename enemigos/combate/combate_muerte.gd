@@ -498,24 +498,66 @@ class Botin3D extends MeshInstance3D:
 	var _hasta: Vector3 = Vector3.ZERO
 	var _vel: float = 0.0
 
+	static var _moneda: ArrayMesh = null
+
+	## 23/12/2026 (Pablo: «vamos a ir mejorando el drop del escenario»): la moneda era una esfera aplastada. Ahora es una moneda de canto: disco, cordón en el borde y un trisquel de tres botones
+	## en cada cara. Gira de pie, así que el brillo le recorre la cara.
+	static func malla_moneda() -> ArrayMesh:
+		if _moneda != null:
+			return _moneda
+		var de_canto := Basis(Vector3.RIGHT, PI * 0.5)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var hondo := Color(0.62, 0.36, 0.07)
+		var claro := Color(1.0, 0.80, 0.34)
+		var disco := CylinderMesh.new()
+		disco.top_radius = 0.155
+		disco.bottom_radius = 0.155
+		disco.height = 0.035
+		disco.radial_segments = 24
+		disco.rings = 1
+		_sumar_malla(st, disco, Transform3D(de_canto, Vector3.ZERO), hondo)
+		var cordon := TorusMesh.new()
+		cordon.inner_radius = 0.135
+		cordon.outer_radius = 0.18
+		cordon.rings = 24
+		cordon.ring_segments = 8
+		_sumar_malla(st, cordon, Transform3D(de_canto, Vector3.ZERO), claro)
+		var boton := SphereMesh.new()
+		boton.radius = 0.042
+		boton.height = 0.05
+		boton.radial_segments = 10
+		boton.rings = 5
+		for k in range(3):
+			var a: float = PI * 0.5 + TAU * float(k) / 3.0
+			for cara in [-1.0, 1.0]:
+				_sumar_malla(st, boton, Transform3D(de_canto, Vector3(cos(a) * 0.066, sin(a) * 0.066, 0.016 * float(cara))), claro)
+		_moneda = st.commit()
+		return _moneda
+
+	## `append_from` no lleva color por vértice: se copian los triángulos a mano con el suyo.
+	static func _sumar_malla(st: SurfaceTool, malla: PrimitiveMesh, t: Transform3D, color: Color) -> void:
+		var a: Array = malla.get_mesh_arrays()
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		for i in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
+			st.set_color(color)
+			st.set_normal((t.basis * n[i]).normalized())
+			st.add_vertex(t * v[i])
+
 	static func soltar(p_mundo: Node3D, p_jugador: Jugador3D, p_cantidad: int, pos: Vector3) -> Botin3D:
 		var b := Botin3D.new()
 		b.jugador = p_jugador
 		b.cantidad = p_cantidad
-		var esfera := SphereMesh.new()
-		esfera.radius = 0.16
-		esfera.height = 0.1
-		esfera.radial_segments = 12
-		esfera.rings = 4
 		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(1.0, 0.82, 0.25)
-		m.metallic = 0.6
+		m.vertex_color_use_as_albedo = true               # el campo de la moneda, hondo; cordón y trisquel, claros
+		m.metallic = 0.25
 		m.roughness = 0.35
 		m.emission_enabled = true
-		m.emission = Color(0.9, 0.6, 0.1)
+		m.emission = Color(0.42, 0.22, 0.03)
 		m.emission_energy_multiplier = 0.6
-		esfera.material = m
-		b.mesh = esfera
+		b.mesh = malla_moneda()
+		b.material_override = m
 		b.name = "Oro"
 		b._hasta = pos + Vector3(randf_range(-0.4, 0.4), 0.3, randf_range(0.2, 0.6))
 		b._base_y = pos.y + 0.3
@@ -532,6 +574,7 @@ class Botin3D extends MeshInstance3D:
 	## 6/12: `p_destino` (finito) = donde se queda la gota tras el salto (la tinta en dos gotas); `Vector3.INF` = el sitio al azar de siempre.
 	static func soltar_recogible(p_mundo: Node3D, p_jugador: Jugador3D, p_tipo: String, p_valor: float, pos: Vector3, p_destino: Vector3 = Vector3.INF) -> Botin3D:
 		var b: Botin3D = soltar(p_mundo, p_jugador, 0, pos)
+		b.material_override = null                        # el oro era de la moneda
 		b.tipo = p_tipo
 		b.valor = p_valor
 		b.dura = Combate3D.RECOGIBLE_DURA

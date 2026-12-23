@@ -3,9 +3,9 @@
 ##########################.################
 ###....#..##....#..#######R######.......###
 ###.......##....#..###.........##.......###
-###....#..##.......###ccccccccc##.......###
-###....#..##....#..###ccccccccc##.......###
-###....#..##....#..###ccccccccc##.......###
+###....#..##.......#####ccccc####.......###
+###....#..##....#..#####ccccc####.......###
+###....#..##....#..#####ccccc####.......###
 ###.......##....#zz###.........##.......###
 ###....#####........##.........##.......###
 ###.###########.######.#..A..#.#####.######
@@ -150,27 +150,27 @@
 ; boquete 36.5 6 0.7
 
 ; ---- EL ALJIBE: cada ramal que vuelve a correr lo llena un tercio; con los tres, las tablas quedan a ras y se sale al claustro ----
-; pieza vaso cuenca 22 5 celdas=22,5..30,7 estable=si
-; pieza tablas puente_tablas 26 7 celdas=26,7+26,6+26,5 margen=0.1
+; pieza vaso cuenca 24 5 celdas=24,5..28,7 estable=si
+; pieza tablas puente_tablas 26 7 celdas=26,7+26,6+26,5 margen=0.18
 ; pieza marca_1 nivel 24 7 objetivo=0.28
-; pieza marca_2 nivel 28 7 objetivo=0.58
-; pieza marca_3 nivel 28 5 objetivo=0.84
+; pieza marca_2 nivel 28 7 objetivo=0.52
+; pieza marca_3 nivel 28 5 objetivo=0.72
 ; pieza salida_aljibe puerta 26 3 modelo=reja abierto=gondprision.aljibe.puerta
 ; pieza vg_nave vigia 22 8 de=22,8..30,18 flag=gondprision.aljibe.limpio carga=si
 ; pieza resina jarron 22 17 contenido=resina
-; pieza ramal_1 manantial 22 5 caudal=8 volumen=0 rampa=no inicia=no
-; puzle corre_1 cuando=flag.gondprision.gs_acequia.ramal hace=ramal_1.abrir_cauce(8,46)
+; pieza ramal_1 manantial 24 5 caudal=8 volumen=0 rampa=no inicia=no
+; puzle corre_1 cuando=flag.gondprision.gs_acequia.ramal hace=ramal_1.abrir_cauce(8,26)
 ; pieza ramal_2 manantial 26 5 caudal=8 volumen=0 rampa=no inicia=no
-; puzle corre_2 cuando=flag.gondprision.gs_caneria.ramal hace=ramal_2.abrir_cauce(8,46)
-; pieza ramal_3 manantial 30 5 caudal=8 volumen=0 rampa=no inicia=no
-; puzle corre_3 cuando=flag.gondprision.gs_ronda.ramal hace=ramal_3.abrir_cauce(8,46)
+; puzle corre_2 cuando=flag.gondprision.gs_caneria.ramal hace=ramal_2.abrir_cauce(8,26)
+; pieza ramal_3 manantial 28 5 caudal=8 volumen=0 rampa=no inicia=no
+; puzle corre_3 cuando=flag.gondprision.gs_ronda.ramal hace=ramal_3.abrir_cauce(8,26)
 ; puzle lleno cuando=marca_3.alcanzado hace=salida_aljibe.abrir y=flag.poner(gondprision.aljibe.lleno)
 ; pieza a_claustro salida 26 2 a=Ruinas_01:desde_prision
 ; ---- vestido del aljibe y de la galería ----
-; atrezo ss_pillar_02 21 5 dx=0.72 dz=-0.70 bloquea=si r=0.43
-; atrezo ss_pillar_02 21 7 dx=0.72 dz=0.70 bloquea=si r=0.43
-; atrezo ss_pillar_02 31 5 dx=-0.72 dz=-0.70 bloquea=si r=0.43
-; atrezo ss_pillar_02 31 7 dx=-0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 23 5 dx=0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 23 7 dx=0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 29 5 dx=-0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 29 7 dx=-0.72 dz=0.70 bloquea=si r=0.43
 ; atrezo sh_farol_pared 23 3 dz=0.42 dy=0.45 luz=si
 ; atrezo sh_farol_pared 29 3 dz=0.42 dy=0.45 luz=si
 ; atrezo calca_espiral_suelo 26 12

@@ -35,7 +35,7 @@ const ALCANCE_MAX: int = 6
 
 # --- medidas (u, 1 casilla = 2,3 u) ---
 const LOSA: Vector3 = Vector3(2.0, 2.6, 0.30)       ## ancho, alto, grueso de la losa pegada al muro
-const BOCA_Y: float = 1.20                          ## altura de la boca sobre el suelo
+const BOCA_Y: float = 0.70                          ## altura de la boca sobre el suelo (23/12: era 1,20 y el chorro pasaba por encima de la cabeza de la jugadora)
 const CABEZA_Z_MIN: float = 0.50                    ## la cabeza (su centro) cuando está retraída
 const CABEZA_Z_MAX: float = 1.10                    ## y cuando se lanza a escupir
 const PUNTA_CABEZA: float = 0.60                    ## del centro de la cabeza a la punta del hocico
@@ -167,6 +167,7 @@ func _construir() -> void:
 const MODELO: String = "res://arte/meshy/trampa_dragon.glb"
 const MOD_ESCALA: float = 2.0
 const MOD_HUNDE: float = 0.30
+const MOD_BAJA: float = 0.62                        ## 23/12 (playtest de Pablo: «el haz de fuego sale a veces por arriba de la jugadora»): la losa se mete esto en el suelo; la boca queda a 0,70 u, a la altura del pecho
 const MOD_CUELLO: Vector3 = Vector3(-0.05, 0.0, -0.22)
 const MOD_CABEZA: Vector3 = Vector3(0.06, 0.24, 0.08)
 const MOD_BISAGRA: Vector3 = Vector3(0.12, 0.15, 0.22)
@@ -178,7 +179,7 @@ var _modelo: Node3D = null
 
 ## Del espacio del modelo al de la trampa (+Z hacia fuera de la cara del muro, y desde el suelo).
 static func _de_modelo(p: Vector3) -> Vector3:
-	return Vector3(p.x * MOD_ESCALA, (p.y + 0.5) * MOD_ESCALA, (p.z + 0.5) * MOD_ESCALA - MOD_HUNDE)
+	return Vector3(p.x * MOD_ESCALA, (p.y + 0.5) * MOD_ESCALA - MOD_BAJA, (p.z + 0.5) * MOD_ESCALA - MOD_HUNDE)
 
 
 func _construir_modelo() -> bool:

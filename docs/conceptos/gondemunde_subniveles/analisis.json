@@ -33,7 +33,7 @@
   "gs_lagar": {
    "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "Rehecho: antes la cuerda de la cuba pasaba por encima de la pantalla. Es de los más fáciles; un haz de agua sostenido 2 s lo abre de una vez.",
+   "riesgo": "Las tinajas pasan a ser dos cubas llenas que vuelcan (Pablo, 23/12). Es de los más fáciles; un haz de agua sostenido 2 s lo abre de una vez.",
    "mejora": "Nuevo.",
    "coste": "hecho",
    "recomendacion": "aceptar"
@@ -49,7 +49,7 @@
   "gs_forja": {
    "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "Es «La reja que se seca», ya aceptado. Cinco segundos y un martinete: ver si aprieta sin agobiar.",
+   "riesgo": "Es «La reja que se seca», ya aceptado. Desde el 23/12, al cruzar el umbral la reja se queda arriba.",
    "mejora": "Nuevo.",
    "coste": "hecho",
    "recomendacion": "aceptar"
@@ -62,10 +62,10 @@
    "coste": "hecho",
    "recomendacion": "aceptar"
   },
-  "gs_vaso": {
+  "gs_cubo": {
    "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
    "falta": "Que Pablo lo juegue.",
-   "riesgo": "Sale de la lámina de agua 8 de Pablo, sin veredicto, y es la misma idea que «El vaso del aljibero» de las seis láminas nuevas: con esta sala, aquella sobra.",
+   "riesgo": "Sustituye a «ni una gota», descartada por Pablo el 23/12 tras jugarla. Es «El cubo del contrapeso», ya aceptado; aquí también se llena a golpes sueltos.",
    "mejora": "Nuevo.",
    "coste": "hecho",
    "recomendacion": "aceptar"

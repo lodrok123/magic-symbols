@@ -18677,3 +18677,17 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Medido:** la nave se gana en 7 s con flechas de fuego y en 23 s con flechas de agua, sin contar los golpes recibidos (en la prueba, la jugadora no muere). El guardia, en 13 s con flechas de agua y en 10 s con el haz.
 - **Al aljibero no le vale la flecha:** pasa por encima de un vaso de una casilla. Se llena con cuatro toques, o de más con el haz y vaciando con la losa.
 - **Pruebas:** `prueba_barrio_rellanos` y `prueba_gondemunde_peleas` (nuevas), las ocho casas de seguido andando y los cierres: 0 fallos. Sin jugar por Pablo.
+
+## 23/12/2026 · Gondemunde: segundo playtest de Pablo y lo que cambia
+
+- **Pablo jugó de 2:33 a 3:00** (registro `run_2026-12-23T02-33-23`) y dejó nueve notas. Resolvió siete salas, abandonó una (el aljibero) y no visitó el horno, la bodega, la barca, el molino ni la torre.
+- **DECISIÓN de Pablo:** «Deja la puerta abierta una vez resuelto un puzzle porque sino te puedes bloquear.» En la forja tuvo que mojar la pila desde dentro para salir. Ahora, al pisar el umbral, la reja se queda arriba para siempre. Era la única reja de la ruta de la demo que volvía a cerrarse.
+- **DECISIÓN de Pablo:** el vaso de la medida justa se descarta («cambiaría el puzzle buscar alternativas»): 105 s y cinco hechizos sin resolverlo. En su sitio va `gs_cubo`, que es «El cubo del contrapeso», aceptado el 18/12; aquí el cubo se llena también a golpes sueltos (cuatro).
+- **Lagar** («algo que deje mucha agua de golpe»): las tres tinajas pasan a ser dos cubas de duelas llenas que vuelcan en la pila (`tinaja_fragil … modelo=cuba`). Hacen falta las dos.
+- **Lavadoiro** («no hay suficiente agua en el puzzle»): el agua se quedaba a tres centímetros de las marcas. Con más agua en la pila llena, quemar la soga basta.
+- **Aljibe de la prisión** («usar tu agua para llenar la piscina»): echó ocho hechizos sin que se notara, porque el vaso tenía 27 casillas. Ahora tiene 15 y las marcas están más bajas: se llena con los tres ramales, con agua propia o mezclando.
+- **Bocas de fuego** («a veces el haz sale por arriba de la jugadora»): la boca baja de 1,32 a 0,70 u, en todos los niveles que usan la trampa.
+- **El umbral** («no sé el propósito de esta sala»): pide la tierra de la Torre de Hedra, y nada lo decía. Ahora la losa lo dice al pisarla, lleva una triqueta pintada y una sola cuerda sube las tres rejas.
+- **Gota de tinta y moneda** («esta textura tiene muy mala calidad», «vamos a ir mejorando el drop del escenario»): la gota tiene luz propia, contorno y brillos, y el charco es redondo; la moneda tiene cordón y trisquel. El resto del botín sigue igual.
+- **Fuera de las notas, visto en el registro:** al entrar en el lagar salía antes el rótulo del horno. Corregido en `zonas_3d.gd`: durante el viaje no se cambia de zona.
+- **Rendimiento en esa partida:** 59 fps de media.

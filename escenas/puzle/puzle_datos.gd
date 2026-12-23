@@ -265,7 +265,7 @@ const CLAVES: Dictionary = {
 	"mazo_colgado": {"arde": "b"},        # 15/12: `arde=no`: el fuego no suelta el amarre
 	"torno": {"molino": "id", "pide": "f", "ayuda": "f", "lado": "s:n|e|s|o"},        # 16/12: torno de dos marchas
 	"ascensor": {"plato": "celdas", "pide": "f", "niveles": "f", "cornisa": "celdas", "vel": "f"},        # 20/12: ascensor de contrapeso (PlataformaContrapeso3D)
-	"tinaja_fragil": {"vierte": "s:n|e|s|o", "volumen": "f"},
+	"tinaja_fragil": {"vierte": "s:n|e|s|o", "volumen": "f", "modelo": "s:cuba"},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f", "niebla": "b"},      # 15/12: `niebla=si` = su vapor es una pantalla que corta la vista
 	"nexo": {},

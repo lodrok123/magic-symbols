@@ -2,7 +2,7 @@ extends "res://herramientas/escenario_base.gd"
 ## 22/12/2026 · LAS DOS PELEAS DE LA PRISIÓN MOURA (Pablo: «Sí, dos peleas»): la nave del aljibe (dos guerreros y un arquero) y el último guardia (goblin ardiendo y limo de fuego).
 ## Con el vaso vacío, a medias y lleno: nacen los que tocan, no se ahogan solos ni tapan las tablas, al morir vuelve el encuentro entero, se gana con dos hechizos distintos y,
 ## vencido, no vuelve al recargar.
-##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_gondemunde_peleas.gd [-- vacio | medias | lleno | guardia]
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_gondemunde_peleas.gd [-- vacio | medias | lleno | propia | guardia]
 const RUTA: String = "res://escenas/PruebaGondPrision.tscn"
 const RAMALES: Array = ["gs_acequia", "gs_caneria", "gs_ronda"]
 const F_NAVE: String = "gondprision.aljibe.limpio"
@@ -15,6 +15,8 @@ func _escenario() -> void:
 	for caso in [["vacio", 0], ["medias", 2], ["lleno", 3]]:
 		if solo.is_empty() or solo.has(String(caso[0])):
 			await _nave(String(caso[0]), int(caso[1]))
+	if solo.is_empty() or solo.has("propia"):
+		await _agua_propia()
 	if solo.is_empty() or solo.has("guardia"):
 		await _guardia()
 
@@ -103,6 +105,47 @@ func _nave(nombre: String, ramales: int) -> void:
 		_ok("%s: se gana" % que, t >= 0.0, "%.0f s, quedan %d" % [t, _vivos(v).size()])
 	await _montar(ramales, [F_NAVE])
 	_ok("%s: vencida, no vuelve al cargar" % nombre, _vivos(z.nodo("vg_nave")).is_empty())
+
+
+## 23/12/2026 (playtest de Pablo: «una forma de resolver esto podría ser usar tu agua para llenar la piscina»): haces de agua desde la orilla sur, sin ningún ramal y con dos.
+func _agua_propia() -> void:
+	for ramales in [0, 2]:
+		await _montar(ramales, [F_NAVE])
+		if ramales > 0:
+			await avanzar_s(20.0)
+		colocar_jugador(Vector2i(26, 8))
+		await avanzar(5)
+		var n: int = 0
+		while n < 14 and not Flags.i().tiene("gondprision.aljibe.lleno"):
+			await _haz_agua(2.4)
+			n += 1
+			await avanzar_s(1.5)
+			print("   %d ramales, haz %d: %.2f u" % [ramales, n, Terreno3D.agua_sim.profundidad_casilla(Vector2i(24, 7))])
+		_ok("propia: con %d ramales se llena con haces de agua" % ramales, Flags.i().tiene("gondprision.aljibe.lleno"), "%d haces" % n)
+
+
+func _haz_agua(seg: float) -> void:
+	lanzador.select_page(0)
+	lanzador.clear_sequence()
+	lanzador.place_element("agua")
+	lanzador.place_sigil("linea_x")
+	lanzador.cooldown_left[0] = 0.0
+	lanzador.set("tinta", 100.0)
+	lanzador.cast_page(0)
+	if not lanzador.modo_lanzar:
+		return
+	var datos: Dictionary = lanzador._preparado
+	datos["haz_sostenible"] = true
+	lanzador._salir_modo(true)
+	lanzador._preparado = {}
+	if not lanzador.lanzar_ahora(datos, jugador.position, Vector3(0, 0, -1), false):
+		return
+	for _i in 60:
+		if not lanzador._haz_sost.is_empty() and lanzador._empezar_haz_sostenido():
+			break
+		await avanzar(1)
+	await avanzar_s(seg)
+	lanzador._terminar_haz_sostenido("suelta")
 
 
 func _guardia() -> void:

@@ -549,19 +549,16 @@ func _casas() -> void:
 			_ok("7.horno el cabo quemado abre la reja", not _camino(celda_jugador(), _pza("gs_horno", "cofre").get("celda")).is_empty())
 		elif id == "lagar":
 			await _golpe("fuego", ["flecha"], _en("gs_lagar", 4, 3), _en("gs_lagar", 6, 3))
-			await _golpe("fuego", ["flecha"], _en("gs_lagar", 3, 3), _en("gs_lagar", 5, 3))
 			await avanzar_s(4.0)
-			_ok("7.lagar con dos tinajas rotas todavía falta", not bool(_pza("gs_lagar", "rj").get("abierta")), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
+			_ok("7.lagar con una cuba volcada todavía falta", not bool(_pza("gs_lagar", "rj").get("abierta")), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
 			await _andar(_en("gs_lagar", 5, 6))      # rodeando la pila: con agua no se pisa
-			await _golpe("fuego", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 6))
-			_ok("7.lagar la tercera llega a la marca y abre la reja", await _esperar(func(): return bool(_pza("gs_lagar", "rj").get("abierta")), 8.0), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
+			await _golpe("fuego", ["flecha"], _en("gs_lagar", 3, 3), _en("gs_lagar", 1, 3))
+			_ok("7.lagar la segunda llega a la marca y abre la reja", await _esperar(func(): return bool(_pza("gs_lagar", "rj").get("abierta")), 8.0), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
+			await _andar(_en("gs_lagar", 1, 6))      # y otra vez rodeándola para salir
 		elif id == "lavadoiro":
 			_ok("7.lavadoiro antes no se llega al arcón", _a_mano(_pza("gs_lavadoiro", "cofre")) > 2.7, "%.1f u" % _a_mano(_pza("gs_lavadoiro", "cofre")))
 			await _golpe("fuego", ["flecha"], _pza("gs_lavadoiro", "soga").get("celda"), _en("gs_lavadoiro", 3, 5))
-			await avanzar_s(12.0)
-			_ok("7.lavadoiro el agua pasa a la segunda pila, pero falta", Terreno3D.agua_sim.profundidad_casilla(_en("gs_lavadoiro", 6, 7)) > 0.25 and not bool(_pza("gs_lavadoiro", "rj").get("abierta")), "%.2f u" % Terreno3D.agua_sim.profundidad_casilla(_en("gs_lavadoiro", 6, 7)))
-			await _haz("agua", ["linea_x"], _en("gs_lavadoiro", 3, 6), Vector3(1, 0, 0), 1.5, _pza("gs_lavadoiro", "nb") as Node3D)
-			_ok("7.lavadoiro con las dos marcas cubiertas se abre la reja", await _esperar(func(): return bool(_pza("gs_lavadoiro", "rj").get("abierta")), 10.0))
+			_ok("7.lavadoiro con la soga quemada las dos pilas llegan a la marca y se abre la reja", await _esperar(func(): return bool(_pza("gs_lavadoiro", "rj").get("abierta")), 16.0))
 			await _andar(_en("gs_lavadoiro", 2, 2), 12.0)
 			await _mover(_en("gs_lavadoiro", 2, 2), 3.0, 0.1, _cambios())
 			print("   en %s (se pide %s), arcón a %.2f u" % [str(celda_jugador()), str(_en("gs_lavadoiro", 2, 2)), _pza("gs_lavadoiro", "cofre").global_position.distance_to(jugador.global_position)])
@@ -576,6 +573,16 @@ func _casas() -> void:
 			await _golpe("agua", ["flecha"], _pza("gs_barca", "pila").get("celda"), _en("gs_barca", 3, 5))
 			_ok("7.barca con la pila mojada la barca vuelve al muelle", await _esperar(func(): return bool(_pza("gs_barca", "balsa").get("atracada")), 40.0))
 			_ok("7.barca y el arcón queda a mano", _a_mano(_pza("gs_barca", "cofre")) <= 2.7, "%.1f u" % _a_mano(_pza("gs_barca", "cofre")))
+		elif id == "forja":
+			var rjf: Node = _pza("gs_forja", "rj")
+			await _golpe("agua", ["flecha"], _pza("gs_forja", "pila").get("celda"), _en("gs_forja", 4, 4))
+			_ok("7.forja la pila mojada levanta la reja", await _esperar(func(): return bool(rjf.get("abierta")), 3.0))
+			await _mover(_en("gs_forja", 4, 2), 6.0, 0.3, _cambios())
+			await avanzar_s(9.0)          # 23/12 (Pablo se quedó encerrado): la pila se seca a los 5 s y la reja sigue arriba
+			_ok("7.forja cruzado el umbral, la reja no vuelve a bajar", bool(rjf.get("abierta")) and _flag("gondcasas.gs_forja.puerta"))
+		elif id == "aljibero":
+			await _haz("agua", ["linea_x"], _en("gs_cubo", 4, 5), Vector3(-1, 0, -0.5), 2.4, _pza("gs_cubo", "cb") as Node3D)
+			_ok("7.aljibero el cubo lleno levanta la reja", await _esperar(func(): return bool(_pza("gs_cubo", "rj").get("abierta")), 6.0))
 		elif id == "carbonera":
 			await _golpe("agua", ["flecha"], _pza("gs_carbonera", "brasa").get("celda"), _en("gs_carbonera", 4, 6))
 			await _golpe("agua", ["flecha"], _en("gs_carbonera", 4, 5), _en("gs_carbonera", 4, 7))
@@ -694,6 +701,9 @@ func _umbral() -> void:
 	_ok("4.1 sin tierra no se abre aunque se pise la placa de lado", not _flag("ruinas01.umbral.abierto"))
 	var cp: Vector2i = peso.get("celda")
 	_ok("4.2 se llega a pie junto a la placa", await _andar(Vector2i(cp.x, cp.y + 1), 20.0), str(celda_jugador()))
+	await _andar(cp, 6.0)
+	await avanzar_s(0.5)
+	_ok("4.2b pisar la losa sin que ceda dice qué le falta", int(obras.get("avisos_losa")) == 1 and not bool(rj.get("abierta")), str(obras.get("avisos_losa")))
 	var salio: bool = await _tierra_a(cp, Vector2i(cp.x, cp.y + 1))
 	_ok("4.3 la tierra sale", salio)
 	var abrio_u: bool = await _esperar(func(): return bool(rj.get("abierta")) and bool(pz.nodo("rj_u1").get("abierta")) and bool(pz.nodo("rj_u3").get("abierta")), 6.0)

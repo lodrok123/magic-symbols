@@ -10,16 +10,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import montar_gondemunde as M
 
 DIR = os.path.join(M.RAIZ, 'docs', 'conceptos', M.TANDA)
-ORDEN = ['gs_horno', 'gs_bodega', 'gs_lavadoiro', 'gs_lagar', 'gs_barca', 'gs_forja', 'gs_carbonera', 'gs_vaso', 'gs_tres_pilas', 'gs_caneria', 'gs_desague', 'gs_acequia', 'gs_calefactor', 'gs_ronda', 'gs_pozo', 'gs_cal', 'gs_dos_tomas', 'gs_hiedra', 'gs_cima']
+ORDEN = ['gs_horno', 'gs_bodega', 'gs_lavadoiro', 'gs_lagar', 'gs_barca', 'gs_forja', 'gs_carbonera', 'gs_cubo', 'gs_tres_pilas', 'gs_caneria', 'gs_desague', 'gs_acequia', 'gs_calefactor', 'gs_ronda', 'gs_pozo', 'gs_cal', 'gs_dos_tomas', 'gs_hiedra', 'gs_cima']
 RIESGO = {
     'gs_horno': 'Es el más sencillo: se resuelve en segundos. Vale como puerta de entrada al barrio.',
     'gs_bodega': 'El barril pequeño solo rompe el muro desde la casilla de al lado: hay que ver si se entiende.',
     'gs_lavadoiro': 'Que se entienda que las dos pilas tienen que llegar a su marca, y no solo la vacía.',
-    'gs_lagar': 'Rehecho: antes la cuerda de la cuba pasaba por encima de la pantalla. Es de los más fáciles; un haz de agua sostenido 2 s lo abre de una vez.',
+    'gs_lagar': 'Las tinajas pasan a ser dos cubas llenas que vuelcan (Pablo, 23/12). Es de los más fáciles; un haz de agua sostenido 2 s lo abre de una vez.',
     'gs_barca': 'Es «El cofre que viene a ti» y «El cofre en el foso», ya aceptados, con otra excusa. Que se vea que la barca está en el fondo.',
-    'gs_forja': 'Es «La reja que se seca», ya aceptado. Cinco segundos y un martinete: ver si aprieta sin agobiar.',
+    'gs_forja': 'Es «La reja que se seca», ya aceptado. Desde el 23/12, al cruzar el umbral la reja se queda arriba.',
     'gs_carbonera': 'Sale de la lámina de agua 5 de Pablo, sin veredicto. Se puede cruzar ardiendo, pero la reja no cede hasta que todo está apagado.',
-    'gs_vaso': 'Sale de la lámina de agua 8 de Pablo, sin veredicto, y es la misma idea que «El vaso del aljibero» de las seis láminas nuevas: con esta sala, aquella sobra.',
+    'gs_cubo': 'Sustituye a «ni una gota», descartada por Pablo el 23/12 tras jugarla. Es «El cubo del contrapeso», ya aceptado; aquí también se llena a golpes sueltos.',
     'gs_tres_pilas': 'Con dos huecos de glifo no se puede hacer el muro de tres casillas: quedan las tres flechas seguidas.',
     'gs_caneria': 'El pulso llega a cuatro casillas: la cañería tiene que leerse como un camino bajo los barrotes.',
     'gs_desague': 'Sustituye a la balanza, descartada por Pablo el 22/12. Montada sin validar para no dejar cortado el ramal: si no convence, se cambia.',
