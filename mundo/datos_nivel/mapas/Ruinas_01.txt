@@ -41,8 +41,10 @@
 ; 22/12/2026: las plantas de la torre, la cárcel vieja y las casas son niveles aparte (GondTorre, GondPrision, GondCasas: herramientas/montar_gondemunde.py).
 ; zona 0,0..16,32 ruinas mezcla=0 rotulo=Gondemunde
 ; pieza desde_canouro entrada 9 28 mira=n
-; pieza desde_sumicio entrada 9 28 mira=n
-; pieza a_canouro salida 9 29 a=PtCanouroJefe:desde_ruinas01 celdas=8,29+9,29+10,29 rotulo=Canouro
+; 22/12/2026 (hito 9): la ciudad se llega desde Monte Sumicio (`desde_sumicio`, tres casillas dentro de la salida: antes estaba pegada a ella y un paso atrás viajaba) y por el sur se vuelve a Sumicio
+; (`a_sumicio`, antes `a_canouro` hacia la sala vieja del Canouro). `desde_canouro` se queda por las partidas guardadas allí y las pruebas viejas.
+; pieza desde_sumicio entrada 9 26 mira=n
+; pieza a_sumicio salida 9 29 a=MonteSumicio:desde_gondemunde celdas=8,29+9,29+10,29 rotulo=Monte_Sumicio
 
 ; ---- LA QUINTA CELDA (corredor de la cárcel, lado este, cuarta puerta) ----
 ; Cuatro braseros de pie en el corredor. Los dos de la puerta (ant_a, ant_b) abren la reja de la celda (braseros_puerta); los cuatro encendidos son la obra «antorchas».

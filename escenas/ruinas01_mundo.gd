@@ -10,6 +10,7 @@ extends "res://presentacion/camara_perspectiva_3d.gd"
 
 const Gondemunde = preload("res://escenas/gondemunde.gd")
 const Obras = preload("res://escenas/gondemunde_obras.gd")
+const Fin = preload("res://escenas/ruinas01_fin.gd")
 const COL_EJE: int = 9
 const Z_NORTE: float = 36.0
 const SUELO_ESTUDIO: float = 0.045      ## cota del suelo del estudio (Hedra.NIVEL)
@@ -36,6 +37,10 @@ func _antes_de_cargar_partida() -> void:
 	add_child(obras)
 	obras.preparar(estudio, self)
 	_activar_solidez_por_nodos()
+	# 22/12/2026 (hito 9, Gondemunde): el final de la build al cruzar la última reja. El objetivo escrito lo monta `maqueta_camara.gd` en los cuatro niveles de la ciudad.
+	var fin: Node = Fin.new()
+	fin.name = "FinRuinas01"
+	add_child(fin)
 
 
 ## Dónde va el origen del estudio en el nivel: x = 0 en el centro de la columna COL_EJE, z = -Z_NORTE en el borde norte de la fila 0, y su

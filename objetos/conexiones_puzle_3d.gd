@@ -35,6 +35,7 @@ const ANCHO: float = 0.26                  ## u, ancho del surco
 const ALTO: float = 0.04                   ## u, lo que asoma del suelo
 const SEPARA: float = 0.32                 ## u entre dos surcos que van juntos
 const ALTO_CERROJO: float = 1.05           ## u del suelo al primer cerrojo
+const T_PESTILLO: float = 0.18             ## s que tarda el pestillo en correrse
 const COLOR_SURCO: Color = Color(0.36, 0.34, 0.32)  ## vacío: un poco más oscuro que la losa, sin llamar la atención (regla del documento)
 const COLOR: Dictionary = {
 	"agua": Color(0.32, 0.6, 0.9),
@@ -422,6 +423,12 @@ class Conexion extends Node3D:
 	var _arena_eje: Vector3 = Vector3.ZERO     ## el eje del vidrio (x, z)
 	var reloj_frac: float = 0.0                ## 0..1 lo que le queda al reloj (para las pruebas)
 
+	## 22/12/2026: la reja/compuerta que abre esta conexión y si la fuente es un sensor de nivel (no hay pila): el cerrojo sigue a la reja que recuerda y la columna se llena por nivel.
+	var puerta_objetivo: Object = null
+	var _de_nivel: bool = false
+	var _sujeto: float = 0.0                   ## 0..1: lo que la reja recordada sujeta el pestillo de una placa (la cuerda está floja: sin esto se dibujaba echado con la reja abierta)
+	var _recien_montada: bool = true           ## el primer fotograma: lo que ya estaba abierto aparece abierto, sin «clac» ni recorrido
+
 	var _cuerda_directa: bool = false          ## 22/12: `puerta … cuerda=directa`: de la placa a la reja por el aire, sin postes de giro (el del claro de los tocones caía en el carril del barril)
 
 	func preparar(pz: Object, fuente: Object, p_cond: String, objetivo: Object, ocupadas: Dictionary, lado_usado: Dictionary, i: int, n: int) -> void:
@@ -474,6 +481,8 @@ class Conexion extends Node3D:
 			piso = ((logica as Object).call("terminos") as Array).size() - 1 - turno
 		var jamba: float = PuertaPuzle_ancho() + 0.25
 		var de_nivel: bool = String(fuente.get("tipo")) == "nivel"
+		_de_nivel = de_nivel
+		puerta_objetivo = puerta
 		var es_columna: bool = _pulsador != null or de_nivel
 		_normal = normal
 		_meshy = AcueductoMeshy.hay("surco_recto") and AcueductoMeshy.hay("surco_codo") and (not es_columna or AcueductoMeshy.hay("columna") and AcueductoMeshy.hay("flotador"))
@@ -1672,6 +1681,7 @@ class Conexion extends Node3D:
 
 	func _process(delta: float) -> void:
 		_t += delta
+		var recordada: bool = _reja_recordada()
 		cumplida = puzle != null and bool(puzle.call("_cumple", fuente_id, cond))
 		var vel: float = (VEL_AGUA if contenido == "agua" else VELOCIDAD) * Terreno3D.casilla * delta
 		var antes: float = cabeza
@@ -1722,7 +1732,11 @@ class Conexion extends Node3D:
 			_mat_relleno.emission_energy_multiplier = 1.1 + 0.3 * sin(_t * 9.0)
 		# 7/12 · Cuerda con peso: toda a la vez (`_mover_tiro`); el pestillo del cerrojo sube y baja con ella.
 		if _cuerda != null and _pestillo != null:
-			_pestillo.position = _pestillo_cerrado.lerp(_pestillo_abierto, _tiro)
+			if not recordada:
+				_sujeto = 0.0
+			else:
+				_sujeto = 1.0 if _recien_montada else move_toward(_sujeto, 1.0, delta / T_PESTILLO)
+			_pestillo.position = _pestillo_cerrado.lerp(_pestillo_abierto, maxf(_tiro, _sujeto))
 		# Cadena: se desliza mientras se tensa o se afloja; tensa, clara.
 		if contenido == "cadena" and not _eslabones.is_empty():
 			if absf(cabeza - antes) > 0.0001 or cola > 0.0:
@@ -1744,8 +1758,9 @@ class Conexion extends Node3D:
 				objetivo = clampf(float(logica.call("queda")) / dura_l, 0.0, 1.0) if bool(logica.get("activo")) else 0.0
 				if objetivo > nivel + 0.3:
 					nivel = objetivo                  # se rearma de golpe: vuelve a estar llena
-			elif lleno and _pulsador != null:
-				var rearme: float = float(_pulsador.get("rearme"))
+			elif lleno and (_pulsador != null or _de_nivel):
+				# 22/12/2026: con un sensor de nivel como fuente no hay pila, solo `_de_nivel`: se llena mientras el nivel se cumple y no hay rearme
+				var rearme: float = float(_pulsador.get("rearme")) if _pulsador != null else 0.0
 				# Se llena hasta arriba y, con `rearme`, baja por la fuga en lo que le queda al reloj (7/12: el agua ya no llega al instante;
 				# la fuga empieza cuando el flotador llega arriba y acaba justo al rearmarse).
 				objetivo = 1.0
@@ -1787,19 +1802,32 @@ class Conexion extends Node3D:
 			abrir = bool(logica.get("activo"))
 		elif clavado:
 			abrir = true
+		# 22/12/2026: al volver al nivel la reja nace abierta aunque su condición ya no se cumpla: el cerrojo coincide con la puerta
+		if recordada:
+			abrir = true
 		if abrir != cerrojo_abierto:
 			cerrojo_abierto = abrir
-			if abrir and not _sin_cerrojo:
+			if abrir and not _sin_cerrojo and not _recien_montada:
 				Sfx.play(self, "mecanismo_asienta")       # el «clac» (el cerrojo común suena una vez, no por cada surco)
-			if _pestillo != null and _cuerda == null:
+			if _pestillo != null and _cuerda == null and _recien_montada:
+				_pestillo.position = _pestillo_abierto if abrir else _pestillo_cerrado
+			elif _pestillo != null and _cuerda == null:
 				var tw: Tween = create_tween()
-				tw.tween_property(_pestillo, "position", _pestillo_abierto if abrir else _pestillo_cerrado, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(_pestillo, "position", _pestillo_abierto if abrir else _pestillo_cerrado, T_PESTILLO).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if _boca_mat != null:
 			var col: Color = COLOR[contenido]
 			_boca_mat.emission_enabled = lleno
 			_boca_mat.emission = col
 			_boca_mat.emission_energy_multiplier = 1.4
 			_boca_mat.albedo_color = col if lleno else col.darkened(0.45)
+		_recien_montada = false
+
+	## 22/12/2026: ¿la puerta de esta conexión recuerda (`abierto=<flag>`) que se abrió, y está abierta?
+	func _reja_recordada() -> bool:
+		if puerta_objetivo == null or not is_instance_valid(puerta_objetivo) or not bool(puerta_objetivo.get("abierta")):
+			return false
+		var flag: Variant = puerta_objetivo.get("flag_abierto")
+		return flag != null and str(flag) != ""
 
 	## 16/12 · Pasador (memoria) y clepsidra (reloj).
 	func _logica_visible(_delta: float) -> void:

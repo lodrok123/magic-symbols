@@ -65,12 +65,12 @@ func _correr() -> void:
 			sa = s
 	# 21/12/2026 (bloque 2 de la ruta): la salida ya no va a Ruinas 02 sino al tránsito al pantano; está detrás del umbral (reja cerrada).
 	_ok("4.1 hay salida al tránsito del pantano", sa != null and String(sa.get("destino")) == "TransitoPantano:desde_ruinas01", String(sa.get("destino")) if sa else "")
-	# 21/12/2026: la vuelta a la cueva del Canouro, en el extremo sur, detrás de la entrada: nace desarmada, no se dispara al llegar.
+	# 21/12/2026: la vuelta, en el extremo sur, detrás de la entrada: nace desarmada, no se dispara al llegar. 22/12: ya no va a la sala vieja del Canouro sino a Monte Sumicio (`a_sumicio`).
 	var sc: Node = null
 	for s2 in get_nodes_in_group("salida_nivel"):
-		if is_instance_valid(s2) and String(s2.name) == "a_canouro":
+		if is_instance_valid(s2) and String(s2.name) == HiloDemo.SALIDA_SUMICIO:
 			sc = s2
-	_ok("4.1c hay salida de vuelta a la cueva del Canouro", sc != null and String(sc.get("destino")) == "PtCanouroJefe:desde_ruinas01", String(sc.get("destino")) if sc else "")
+	_ok("4.1c hay salida de vuelta a Monte Sumicio (y no a la sala vieja del Canouro)", sc != null and String(sc.get("destino")) == "MonteSumicio:" + HiloDemo.ENTRADA_DESDE_GONDEMUNDE, String(sc.get("destino")) if sc else "")
 	_ok("4.1d al llegar a la entrada no se dispara sola (0 viajes)", sc != null and int(sc.get("veces")) == 0)
 	_ok("4.1b el umbral está cerrado de entrada (no se llega a la fila 0)", not alcanzables.has(Vector2i(9, 0)))
 	var sellos: Array = Array(Repertoire.active_elements())

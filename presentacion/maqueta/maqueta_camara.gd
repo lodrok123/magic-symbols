@@ -161,6 +161,12 @@ func _ruinas_mapa_y_camara() -> void:
 		encargo.name = "EncargoMarimanta"
 		encargo.set_script(load("res://escenas/encargo_marimanta_bosque.gd"))
 		add_child(encargo)
+	# 23/12/2026 (hito 9): el objetivo escrito de Gondemunde, en la calle y en sus tres plantas. Aquí por lo mismo: a las escenas de casas, prisión y torre las reescribe montar_gondemunde.py.
+	if HiloDemo.GONDEMUNDE_NIVELES.has(nivel) and get_node_or_null("HiloDemoNivel") == null:
+		var hilo := Node.new()
+		hilo.name = "HiloDemoNivel"
+		hilo.set_script(load("res://escenas/hilo_demo_nivel.gd"))
+		add_child(hilo)
 	# 22/12/2026 (Pablo: «créalo de base para cuando Marimanta te da la habilidad»): el mapa se prepara en TODOS los niveles; solo se apunta desde que ella
 	# lo enseña (Cartografia.desbloqueado). El bosque del encargo lo prepara y lo registra su propio nodo; en Monte Sumicio se sigue viendo la Fraga.
 	if nivel in Cartografia.SIN_MAPA:
