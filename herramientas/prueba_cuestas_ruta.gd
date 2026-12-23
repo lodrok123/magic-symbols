@@ -22,7 +22,7 @@ func _escenario() -> void:
 			await call("_t_" + t)
 
 
-func _nivel() -> void:
+func _nivel(_escena: String = "") -> void:
 	if not guardar:
 		Flags.nuevo()
 		Estado.nuevo()

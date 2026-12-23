@@ -18695,3 +18695,11 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Medido:** la nave se gana en 7 s con flechas de fuego y en 23 s con flechas de agua, sin contar los golpes recibidos (en la prueba, la jugadora no muere). El guardia, en 13 s con flechas de agua y en 10 s con el haz.
 - **Al aljibero no le vale la flecha:** pasa por encima de un vaso de una casilla. Se llena con cuatro toques, o de más con el haz y vaciando con la losa.
 - **Pruebas:** `prueba_barrio_rellanos` y `prueba_gondemunde_peleas` (nuevas), las ocho casas de seguido andando y los cierres: 0 fallos. Sin jugar por Pablo.
+
+## 23/12/2026 · Las casas de Gondemunde, en la rama principal, y la puerta de La ladera
+
+- **DECISIÓN de Pablo (chat, 23/12):** «Fusiónalas». `claude/gondemunde-casas` (33aae8799) entra en `demo/puzles-por-bioma`. Trae las ocho casas, la Prisión Moura con sus dos peleas y la Torre de Hedra. Esa rama llevaba dentro parte de `playtest/demo-01`, así que entran también: reintentar en los jefes, glifos por categoría en el libro, la build de la demo, el puesto de Leonardo y arreglos de menús y salidas.
+- **La ladera ya tiene puerta:** un portillo de roble entre dos postes, en el murete del este, delante de la casa del barquero. Se cruza con E y se sale al mismo sitio, por abajo o por arriba. El nivel pasa a ser subnivel de Gondemunde (`Niveles.SUBNIVELES`), con su nombre en el mapa.
+- **La E no se confunde:** la salida está en la casilla de detrás del portillo (15,23) con alcance 2,9, y la puerta del barquero baja de 1,9 a 1,6. En ningún sitio que se pise responden las dos.
+- **Trampa de cámara:** un tope alto (3 u) al sur de la jugadora le pega la cámara a la espalda. El del portillo mide 1,2, como el del pozo del patio.
+- **Pruebas:** `prueba_puerta_ladera` (nueva: ida y vuelta con la tecla) y `prueba_barrio_rellanos`, 0 fallos. Sin jugar por Pablo.

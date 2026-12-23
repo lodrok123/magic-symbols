@@ -97,7 +97,10 @@
 ; pieza casa_carbonera entrada 4 21 mira=e
 ; pieza a_forja salida 3 18 a=GondCasas:en_forja marca=no modo=usar alcance=1.9
 ; pieza casa_forja entrada 4 18 mira=e
-; pieza a_barca salida 15 21 a=GondCasas:en_barca marca=no modo=usar alcance=1.9
+; pieza a_barca salida 15 21 a=GondCasas:en_barca marca=no modo=usar alcance=1.6
 ; pieza casa_barca entrada 14 21 mira=o
 ; pieza a_aljibero salida 15 18 a=GondCasas:en_aljibero marca=no modo=usar alcance=1.9
 ; pieza casa_aljibero entrada 14 18 mira=o
+; 23/12: la subida a La ladera (nivel GondLadera, cinco salas de rampas y caídas), por el portillo del murete del este. La casilla queda detrás del portillo: así la E no choca con la de la puerta del barquero.
+; pieza a_ladera salida 15 23 a=GondLadera:desde_gondemunde marca=no modo=usar alcance=2.9
+; pieza casa_ladera entrada 15 22 mira=n

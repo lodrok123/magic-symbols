@@ -22,7 +22,7 @@ func _escenario() -> void:
 		await _t_vuelta()
 
 
-func _nivel() -> void:
+func _nivel(escena: String = "") -> void:
 	if not guardar:
 		Flags.nuevo()
 		Estado.nuevo()
@@ -33,7 +33,7 @@ func _nivel() -> void:
 		vieja.free()
 		maqueta = null
 		await avanzar(5)
-	await cargar("res://escenas/Prueba%s.tscn" % nivel_ruinas, true)
+	await cargar(escena if escena != "" else "res://escenas/Prueba%s.tscn" % nivel_ruinas, true)
 	z = maqueta.get_node("Puzles") as Puzle3D
 	await avanzar_s(1.0)
 
