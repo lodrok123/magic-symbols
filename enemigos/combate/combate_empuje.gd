@@ -13,7 +13,7 @@ func receta() -> Dictionary:
 	if not lesma and not is_instance_valid(pj):
 		return {}
 	var r: Dictionary = {"id": "limo" if lesma else pj.id, "casa": casa, "nombre_nodo": String(name), "nombre": nombre, "debil": debil, "resiste": resiste, "fijo": fijo, "quieto": quieto,
-		"premia_tinta": premia_tinta, "suelta_recogibles": suelta_recogibles, "puestos_disparo": puestos_disparo.duplicate(), "puesto_cubierto": puesto_cubierto,
+		"premia_tinta": premia_tinta, "suelta_recogibles": suelta_recogibles, "puestos_disparo": puestos_disparo.duplicate(), "puesto_cubierto": puesto_cubierto, "arde_siempre": arde_siempre,
 		"escudo": escudo != null and is_instance_valid(escudo), "coraza": coraza.material if coraza != null and is_instance_valid(coraza) else ""}
 	var guion: Script = get_script()
 	if self is Limo3D:
@@ -87,6 +87,9 @@ static func recrear(r: Dictionary, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz
 	c.suelta_recogibles = bool(r["suelta_recogibles"])
 	c.puestos_disparo.assign(r["puestos_disparo"] as Array)
 	c.puesto_cubierto = r["puesto_cubierto"]
+	if bool(r.get("arde_siempre", false)):           # 22/12: el que nace ardiendo (`goblin ardiendo=si`) vuelve ardiendo
+		c.arde_siempre = true
+		c.quemando = ARDE_SIEMPRE_MIN_S
 	if bool(r["escudo"]):
 		Escudo3D.equipar(c)
 	if String(r["coraza"]) != "":

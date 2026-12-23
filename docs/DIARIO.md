@@ -18692,3 +18692,13 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **La ladera** (`GondLadera`, nivel nuevo colgado de Gondemunde): las cinco salas de ruinas `cr_*` en fila, ninguna cierra el paso. **Falta su puerta en Ruinas_01** (`casa_ladera`): espera a que se fusionen las casas del barrio.
 - **Trampa de un nivel horneado:** `; muros_ruina` no levanta muros; solo se ve lo que hay en `Borde` del `.tscn`. Hay que poner allí las piezas `ss_wall_*` con sus metadatos (`bloquea`).
 - **Probado:** `prueba_cuestas_ruta.gd` (cinco del bosque), `prueba_cuestas_ruinas.gd -- nivel=GondLadera` y `prueba_camino_transitable.gd` en los tres bosques. Sin jugar y sin medir el coste en ms de las nuevas. Se juegan con `tools/probar_cuestas_bosques.cmd`.
+
+## 23/12/2026 · Gondemunde: salas de agua en las cuatro casas vacías y dos peleas en la Prisión Moura
+
+- **Pablo (chat, 22/12):** «añade al resto de casas vacías salas con puzzles de temática agua». Y sobre las peleas de la prisión: «Sí, dos peleas».
+- **Cuatro salas nuevas** en `GondCasas`, montadas por esa petición: la casa del barquero (llenar para que la barca flote) y la forja (el agua se escapa y la reja cae) usan puzles ya aceptados. La carbonera (apagar la brasa y la pasarela) y la casa del aljibero (la medida justa) salen de las láminas de agua 5 y 8 y **siguen sin validar**.
+- **Se llega andando.** Las cuatro casas de los lados estaban detrás de un murete y las dos del este, fuera de la rejilla. Ahora hay dos pasos por lado con su rellano, y `Ruinas_01` tiene 17 columnas. Los peñascos que tapaban la forja y el aljibero están más atrás. El rincón del nordeste lo cierra un murete: antes lo cerraba el borde de la rejilla.
+- **Pelea 1, la nave del aljibe:** dos guerreros y un arquero. **Pelea 2, el último guardia:** el goblin que arde y un limo de fuego; solo con fuego no se gana. Al morir vuelve el encuentro entero y el goblin vuelve ardiendo (`receta`/`recrear` guardan `arde_siempre`).
+- **Medido:** la nave se gana en 7 s con flechas de fuego y en 23 s con flechas de agua, sin contar los golpes recibidos (en la prueba, la jugadora no muere). El guardia, en 13 s con flechas de agua y en 10 s con el haz.
+- **Al aljibero no le vale la flecha:** pasa por encima de un vaso de una casilla. Se llena con cuatro toques, o de más con el haz y vaciando con la losa.
+- **Pruebas:** `prueba_barrio_rellanos` y `prueba_gondemunde_peleas` (nuevas), las ocho casas de seguido andando y los cierres: 0 fallos. Sin jugar por Pablo.

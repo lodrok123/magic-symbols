@@ -401,26 +401,13 @@ func _prision() -> void:
 	var ca: Node = _pza("gs_calefactor", "ca")
 	jugador.set("vida", 100.0)
 	await _andar(_en("gs_calefactor", 4, 6), 40.0)
-	for _k in 4:
-		if float(ca.get("quemando")) <= 0.0:
+	for _k in 6:
+		if not is_instance_valid(ca) or not bool(ca.get("arde_siempre")):
 			break
 		jugador.set("vida", 100.0)
 		await _golpe("agua", ["flecha"], Lanzador3D.celda_de((ca as Node3D).position), celda_jugador())
-	_ok("2.b.4a una flecha de agua apaga al guardia para siempre", float(ca.get("quemando")) <= 0.0 and not bool(ca.get("arde_siempre")))
-	for _k in 12:
-		if ca == null or not is_instance_valid(ca) or _flag("gondprision.gs_calefactor.limpio"):
-			break
-		jugador.set("vida", 100.0)
-		if ca.has_method("recibir_dano"):
-			ca.call("recibir_dano", 9999.0)
-		await avanzar_s(1.0)
-	for e in get_nodes_in_group("combate3d"):
-		if is_instance_valid(e) and e.has_method("matar_todos"):
-			e.call("matar_todos")
-	await _esperar(func(): return _flag("gondprision.gs_calefactor.limpio"), 5.0)
-	if not _flag("gondprision.gs_calefactor.limpio"):
-		print("   (el combate no se juega aquí: prueba_gondemunde_salas.gd; se da por vencido)")
-		Flags.i().poner("gondprision.gs_calefactor.limpio")
+	_ok("2.b.4a la flecha de agua apaga al guardia: ya no arde por sí solo", not is_instance_valid(ca) or not bool(ca.get("arde_siempre")), "arde_siempre %s, quemando %.1f, vida %.0f, a %.1f u" % [str(ca.get("arde_siempre")), float(ca.get("quemando")), float(ca.get("health")), (ca as Node3D).global_position.distance_to(jugador.global_position)] if is_instance_valid(ca) else "muerto")
+	_ok("2.b.4b vencidos el guardia y el limo, se abre su reja", await _vencer(pz.nodo("cat5_vg"), "gondprision.gs_calefactor.limpio"))
 	await avanzar_s(1.5)
 	await _golpe("agua", ["flecha"], _en("gs_ronda", 0, 5), _en("gs_ronda", 2, 6))
 	await _golpe("agua", ["flecha"], _en("gs_ronda", 0, 3), _en("gs_ronda", 3, 4))
@@ -439,13 +426,27 @@ func _prision() -> void:
 	_ok("2.b.9 con más agua las tablas del paso inundado quedan a ras", await _esperar(func(): return bool(_pza("gs_desague", "tablas").get("a_ras")), 8.0))
 	await _golpe("agua", ["flecha", "rebote"], _en("gs_acequia", 6, 5), _en("gs_acequia", 4, 2))
 	_ok("2.b.10 la flecha que rebota llena la pila: corre el ramal oeste", await _esperar(func(): return _flag("gondprision.gs_acequia.ramal"), 5.0))
-	# El aljibe.
+	# El aljibe: primero, la pelea de la nave (se juega en prueba_gondemunde_peleas.gd; aquí se les quita la vida).
+	_ok("2.b.10b se vence a los tres de la nave", await _vencer(pz.nodo("vg_nave"), "gondprision.aljibe.limpio"))
 	_ok("2.b.11 con los tres ramales el aljibe se llena y se abre la salida", await _esperar(func(): return _flag("gondprision.aljibe.lleno"), 60.0))
 	var sa: Vector2i = pz.nodo("a_claustro").get("celdas")[0]
 	await _andar(sa, 60.0)
 	_ok("2.b.12 se cruza por las tablas y se sale al claustro", _nivel() == "Ruinas_01", "%s %s" % [_nivel(), str(celda_jugador())])
 	_ok("2.b.13 el aljibe lleno es la obra del pozo", await _esperar(func(): return _flag("ruinas01.obras.pozo"), 5.0))
 	_ok("2.b.14 el agua del pozo sube hasta el brocal", await _esperar(func(): return float(obras.get("pozo_nivel")) >= .99, 8.0), "%.2f" % float(obras.get("pozo_nivel")))
+
+
+## Quita la vida a los enemigos de un vigía (y a los hijos del limo) hasta que se da por limpio. El combate de verdad se juega en prueba_gondemunde_peleas.gd.
+func _vencer(vigia: Node, flag: String) -> bool:
+	for _k in 15:
+		if _flag(flag):
+			return true
+		jugador.set("vida", 100.0)
+		for e in (vigia.get("vistos") as Array).duplicate():
+			if is_instance_valid(e) and not bool(e.get("muerto")):
+				e.call("receive_damage", 9999.0)
+		await avanzar_s(1.0)
+	return _flag(flag)
 
 
 ## Guarda en un subnivel, lo vacía todo y vuelve a cargarlo en la entrada dicha.
@@ -517,10 +518,26 @@ func _agua_a_la_pila(cp: Vector2i) -> void:
 ## Orden H: las cuatro casas del barrio (con fuego o empujando, y el lagar rompiendo sus tinajas). Se entra con E desde la calle, se sale andando y se vuelve a la misma puerta.
 ## El horno se resuelve aquí con una flecha; el lavadoiro, con la soga y un poco de agua; el barril de la bodega, en prueba_gondemunde_salas.gd.
 func _casas() -> void:
+	var a_lados: bool = OS.get_cmdline_user_args().has("lados")      # -- H lados: solo las cuatro casas de los lados
 	for c in [["horno", Vector2i(7, 17), Vector2i(7, 9)], ["bodega", Vector2i(12, 17), Vector2i(21, 9)],
-			["lagar", Vector2i(7, 20), Vector2i(21, 23)], ["lavadoiro", Vector2i(11, 20), Vector2i(7, 24)]]:
+			["lagar", Vector2i(7, 20), Vector2i(21, 23)], ["lavadoiro", Vector2i(11, 20), Vector2i(7, 24)],
+			["forja", Vector2i(4, 18), Vector2i(49, 9)], ["carbonera", Vector2i(4, 21), Vector2i(35, 24)],
+			["barca", Vector2i(14, 21), Vector2i(35, 9)], ["aljibero", Vector2i(14, 18), Vector2i(49, 23)]]:
 		var id: String = c[0]
-		await _andar(c[1], 20.0)
+		if a_lados and c[1].x != 4 and c[1].x != 14:
+			continue
+		# Las de los lados: el murete ocupa media casilla y la rejilla da por cerradas las de los pasos; se entra y se sale por la senda (columnas 5 y 13) andando con las teclas.
+		var aqui: Vector2i = celda_jugador()
+		if aqui.x <= 4 or aqui.x >= 14:
+			_ok("%s: del rellano anterior a la senda" % id, await _mover(Vector2i(5 if aqui.x <= 4 else 13, 18 if aqui.y <= 18 else 20), 6.0, 0.35, _cambios()))
+		if c[1].x != 4 and c[1].x != 14:
+			await _andar(c[1], 30.0)
+		else:
+			await _andar(Vector2i(5 if c[1].x == 4 else 13, 18 if c[1].y == 18 else 20), 30.0)
+			_ok("7.%s de la senda al rellano" % id, await _mover(c[1], 6.0, 0.35, _cambios()), str(celda_jugador()))
+			var puerta := Vector2i(3 if c[1].x == 4 else 15, c[1].y)
+			_ok("7.%s del rellano a la puerta" % id, await _mover(puerta, 6.0, 0.7, _cambios()))
+			print("   a la puerta de %s: %s (se pide %s)" % [id, str(jugador.global_position), str(Terreno3D.centro_de(puerta, 0.0))])
 		await _usar_e()
 		_ok("7.%s con E se entra en la casa" % id, _nivel() == "GondCasas" and _celda_a_menos(c[2], 1), "%s %s" % [_nivel(), str(celda_jugador())])
 		if _nivel() != "GondCasas":
@@ -535,6 +552,7 @@ func _casas() -> void:
 			await _golpe("fuego", ["flecha"], _en("gs_lagar", 3, 3), _en("gs_lagar", 5, 3))
 			await avanzar_s(4.0)
 			_ok("7.lagar con dos tinajas rotas todavía falta", not bool(_pza("gs_lagar", "rj").get("abierta")), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
+			await _andar(_en("gs_lagar", 5, 6))      # rodeando la pila: con agua no se pisa
 			await _golpe("fuego", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 6))
 			_ok("7.lagar la tercera llega a la marca y abre la reja", await _esperar(func(): return bool(_pza("gs_lagar", "rj").get("abierta")), 8.0), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
 		elif id == "lavadoiro":
@@ -553,6 +571,16 @@ func _casas() -> void:
 			await avanzar_s(6.0)
 			_cerrar_laminas()
 			_ok("7.lavadoiro con E se abre el arcón", _flag("gondcasas.gs_lavadoiro.cofre"))
+		elif id == "barca":
+			_ok("7.barca antes no se llega al arcón", _a_mano(_pza("gs_barca", "cofre")) > 2.7, "%.1f u" % _a_mano(_pza("gs_barca", "cofre")))
+			await _golpe("agua", ["flecha"], _pza("gs_barca", "pila").get("celda"), _en("gs_barca", 3, 5))
+			_ok("7.barca con la pila mojada la barca vuelve al muelle", await _esperar(func(): return bool(_pza("gs_barca", "balsa").get("atracada")), 40.0))
+			_ok("7.barca y el arcón queda a mano", _a_mano(_pza("gs_barca", "cofre")) <= 2.7, "%.1f u" % _a_mano(_pza("gs_barca", "cofre")))
+		elif id == "carbonera":
+			await _golpe("agua", ["flecha"], _pza("gs_carbonera", "brasa").get("celda"), _en("gs_carbonera", 4, 6))
+			await _golpe("agua", ["flecha"], _en("gs_carbonera", 4, 5), _en("gs_carbonera", 4, 7))
+			await avanzar_s(3.0)
+			_ok("7.carbonera todo apagado: la pasarela no se reaviva y la reja cede", bool(_pza("gs_carbonera", "puente").get("tendido")) and bool(_pza("gs_carbonera", "rj").get("abierta")))
 		await _andar(c[2] + Vector2i(0, 1), 20.0)
 		await _asentar()
 		_ok("7.%s se sale a la misma puerta" % id, _nivel() == "Ruinas_01" and _celda_a_menos(c[1], 1), "%s %s" % [_nivel(), str(celda_jugador())])

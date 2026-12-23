@@ -143,6 +143,128 @@ nada: nunca rj abierta | durante 5
 nada_dos: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | nunca rj abierta | durante 8
 nada_poca: golpe agua 4:5 con flecha desde 5:6 | nunca rj abierta | durante 6''')
 
+# ---- LAS CUATRO CASAS DE LOS LADOS (22/12/2026, Pablo: «añade al resto de casas vacías salas con puzles de temática agua»). Cuatro verbos que no salen en las otras salas:
+#      flotar, aguantar, apagar y medir. «gs_barca» y «gs_forja» usan plantillas que Pablo ya aceptó; «gs_carbonera» y «gs_vaso» salen de sus láminas de agua 5 y 8, sin validar. ----
+# Sale de cofre_balsa y hz_foso_cofre (aceptadas).
+sala('gs_barca', titulo='La casa del barquero', tipo='premio', necesita='agua+flecha | agua+haz | agua+muro', forma='llenar para que flote', resuelto='balsa.atracada',
+     abandono='varado', que='El embarcadero de la casa perdió el agua y la barca quedó varada al fondo, con el arcón encima. Con más agua, vuelve sola a su muelle.',
+     alternativas=['Agua a la pila: el caño llena el embarcadero.', 'Echar el agua uno mismo con un haz sostenido.', 'Echarla con varios muros de agua.'],
+     plano='''
+#########
+###ccc###
+###ccc###
+###ccc###
+#.......#
+#.......#
+#.......#
+####.####''',
+     piezas='''
+; pieza foso cuenca 3 1 celdas=3,1..5,3 nivel=0.35 estable=si
+; pieza cano manantial 3 1 caudal=0.8 volumen=0 rampa=no inicia=no
+; pieza pila pulsador 1 5 modo=agua rearme=2
+; pieza balsa balsa 5 1 ruta=4,1+3,1+3,2+3,3 cofre=cofre calado=0.5 vel=1.5
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; puzle llena cuando=pila.pulsado hace=cano.abrir_cauce(0.8,20)''',
+     pruebas='''
+solucion A: golpe agua pila con flecha desde 3:5 | espera balsa atracada | espera alcanzable cofre | max 40 | abre cofre
+solucion B: golpe agua 4:3 con linea_x desde 4:6 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30
+solucion C: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | reposo 1.5 | golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera balsa atracada | espera alcanzable cofre | max 30
+nada: nunca alcanzable cofre | durante 8
+nada_poca: golpe agua 4:3 con flecha desde 4:6 | nunca balsa a_flote | durante 8
+nada_fuego: golpe fuego pila con flecha desde 3:5 | nunca balsa a_flote | durante 8''')
+
+# Sale de cb_reja_que_se_seca (aceptada). La losa del umbral sujeta la reja mientras alguien la pisa: no se cierra encima ni deja dentro.
+sala('gs_forja', titulo='La forja', tipo='premio', necesita='agua+flecha | agua', forma='agua que se escapa', resuelto='cierre.activo',
+     abandono='rajado', que='El agua de la pila levantaba la reja. La pila está rajada y se vacía en cinco segundos, y el martinete sigue suelto delante.',
+     alternativas=['Mojar la pila, pasar entre dos golpes del martinete y llegar antes de que se seque.', 'Volver a mojarla para tener otros cinco segundos.'],
+     plano='''
+#########
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+####.####''',
+     piezas='''
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+tonico_tinta:1
+; pieza rj puerta 4 2 modelo=reja
+; pieza umbral pulsador 4 2 modo=presencia pisada=si
+; pieza pila pulsador 2 4 modo=agua rearme=5
+; pieza mazo mecanismo 4 3 tipo=pendulo dir=e cada=2.8
+; pieza cierre logica 4 2 modo=o entradas=pila.activo+umbral.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir
+; puzle cierra cuando=cierre.desactivado hace=rj.cerrar''',
+     pruebas='''
+solucion A: golpe agua pila con flecha desde 4:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre
+solucion B: golpe agua pila con ninguno desde 3:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre
+nada_se_cierra: golpe agua pila con flecha desde 4:5 | espera rj abierta | max 3 | espera rj cerrada | max 9
+nada: nunca rj abierta | durante 4
+nada_fuego: golpe fuego pila con flecha desde 4:5 | nunca rj abierta | durante 4''')
+
+# Lámina de agua 5 de Pablo (lm_puente_en_llamas), con la brasa que lo vuelve a prender. Cruzar ardiendo no basta: la reja solo cede cuando todo se enfría.
+sala('gs_carbonera', titulo='La carbonera', tipo='premio', necesita='agua | agua+flecha | agua+haz', forma='apagar, y en qué orden', resuelto='cierre.activo',
+     abandono='ardiendo', que='Nadie apagó la carbonera: arde por dentro desde que se fueron. Una brasa vuelve a prender la pasarela, y el calor tiene la reja hinchada en su marco.',
+     alternativas=['Apagar primero la brasa y luego la pasarela.', 'Apagar la pasarela, cruzarla de una carrera y apagar la brasa desde el otro lado.'],
+     plano='''
+#########
+####.####
+####R####
+#.......#
+#~~~~~~~#
+#~~~~~~~#
+#.....T.#
+#.......#
+####.####''',
+     piezas='''
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza puente puente 4 4 celdas=4,4+4,5 arde=si reaviva=2.5
+; pieza brasa brasero 6 6 encendido=si
+; pieza cierre logica 4 2 modo=y entradas=brasa.apagado+puente.apagado
+; puzle abre cuando=cierre.activado hace=rj.abrir''',
+     pruebas='''
+solucion A: golpe agua brasa con flecha desde 4:6 | espera brasa apagado | golpe agua 4:5 con flecha desde 4:7 | espera puente apagado | espera rj abierta | max 6 | reposo 3 | cruza 4:6 a 4:2 sin_dano | abre cofre
+solucion B: golpe agua brasa con ninguno desde 5:6 | espera brasa apagado | golpe agua 4:5 con ninguno desde 4:6 | espera rj abierta | max 6 | cruza 4:6 a 4:2 sin_dano | abre cofre
+nada: no_cruza 4:6 a 4:3 | nunca rj abierta | durante 3
+nada_orden: golpe agua 4:5 con flecha desde 4:7 | reposo 4 | nunca rj abierta | durante 3 | no_cruza 4:6 a 4:3
+nada_solo_brasa: golpe agua brasa con flecha desde 4:6 | nunca rj abierta | durante 4
+nada_fuego: golpe fuego 4:5 con flecha desde 4:7 | nunca puente apagado | durante 3''')
+
+# Lámina de agua 8 de Pablo (lm_ni_una_gota).
+sala('gs_vaso', titulo='La casa del aljibero', tipo='premio', necesita='agua | agua+haz', forma='la cantidad justa', resuelto='cierre.activo',
+     abandono='descuadrado', que='El aljibero medía el agua en este vaso y la reja solo cedía con la medida justa. Se quedó vacío. Si se pasa de la marca, la losa abre el desagüe.',
+     alternativas=['Medir a golpes pequeños: cuatro toques llegan a la marca.', 'Llenar de más con el haz y pisar la losa hasta que baje a la marca.'],
+     plano='''
+#########
+####.####
+####R####
+#.......#
+#.ccc...#
+#.......#
+#.......#
+####.####''',
+     piezas='''
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza rj puerta 4 2 modelo=reja
+; pieza umbral pulsador 4 2 modo=presencia pisada=si
+; pieza vaso cuenca 2 4 celdas=2,4
+; pieza fuga compuerta 3 4 caudal=0.5
+; pieza desague cuenca 4 4 fijo=0.02
+; pieza marca nivel 2 4 objetivo=0.30 banda=0.05
+; pieza losa pulsador 6 5 modo=presencia pisada=si
+; pieza cierre logica 4 2 modo=o entradas=marca.alcanzado+umbral.activo
+; puzle vacia cuando=losa.pulsado hace=fuga.abrir
+; puzle tapa cuando=losa.soltado hace=fuga.cerrar
+; puzle abre cuando=cierre.activado hace=rj.abrir
+; puzle cierra cuando=cierre.desactivado hace=rj.cerrar''',
+     pruebas='''
+solucion A: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | espera marca alcanzado | espera rj abierta | max 4 | abre cofre
+solucion B: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | cruza 6:6 a 6:5 | espera cuenca vaso bajo 0.35 | cruza 6:5 a 4:5 | espera marca alcanzado | espera rj abierta | max 30 | abre cofre
+nada: nunca rj abierta | durante 4
+nada_poco: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 2 | nunca rj abierta | durante 3
+nada_chorro: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | nunca rj abierta | durante 3''')
+
 sala('gs_desague', titulo='El paso inundado', tipo='paso', necesita='fuego+flecha | agua+haz | agua+muro', forma='vaciar o llenar', resuelto='tablas.a_ras',
      abandono='atascado', que='Tapiaron el desagüe y el paso se inundó a medias: hay demasiada agua para vadear y poca para que floten las tablas.',
      alternativas=['Vaciarlo: volar el tapiado con el barril de aceite y cruzar por el fondo seco.', 'Llenarlo: echar agua hasta que las tablas queden a ras y cruzar por encima.'],
@@ -259,7 +381,7 @@ nada_flecha: golpe agua barrotes con flecha+flecha desde 3:2 | nunca toma activo
 nada_fuego: golpe fuego 4:3 con flecha+raido desde 2:3 | nunca toma activo | durante 5''')
 
 sala('gs_calefactor', titulo='El último guardia', tipo='paso', necesita='agua+suelo | agua+flecha', forma='suelo (trampa de vapor)', resuelto='rj.abierta',
-     abandono='apagado a medias', que='El cuerpo de guardia ardió y su último goblin arde todavía. Sigue haciendo la ronda.',
+     abandono='apagado a medias', que='El cuerpo de guardia ardió y su último goblin arde todavía. De las brasas ha salido un limo de fuego.',
      alternativas=['Plantar agua en el suelo y dejar que la pise: el vapor lo ciega.', 'Apagarlo con una flecha de agua y pelear.'],
      plano='''
 ####R####
@@ -274,6 +396,7 @@ sala('gs_calefactor', titulo='El último guardia', tipo='paso', necesita='agua+s
      piezas='''
 ; pieza rj puerta 4 0 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza ca goblin 4 2 ardiendo=si
+; pieza li limo 6 2 elemento=fuego
 ; pieza vg vigia 1 1 de=1,1..7,7 flag=$NIVEL.$ID.limpio
 ; puzle abre cuando=flag.$NIVEL.$ID.limpio hace=rj.abrir''',
      pruebas='''
@@ -532,7 +655,8 @@ zona_luz = "mazmorra_techada"
 agua_fisica = true
 agua_corre = false
 kit = "demo_inicio"
-@E@modo_inicial = 1
+@E@arqueros = true
+modo_inicial = 1
 ruinas_completas = true
 ruinas_interior = true
 ruinas_muros_gruesos = true
@@ -616,6 +740,49 @@ VESTIDO = {
 ; atrezo jarron_roto 6 6 giro=40 sombra=no
 ; atrezo ss_rubble_01 7 6 dx=0.3 dz=0.4 escala=0.7
 ; boquete 4.5 5.0 0.9''',
+    'gs_barca': '''
+; atrezo lost_box_a 8 4 dx=-0.46 dz=0.46 giro=-90 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_box_a 8 5 dx=-0.46 dz=0.40 giro=-87 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_bag_a 8 6 dx=-0.46 dz=0.00 giro=-92 bloquea=si r=0.16 ancho=0.53
+; atrezo tinaja_ruina 0 6 dx=0.80 dz=0.60 giro=88 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo sh_farol_pared 1 3 dz=0.42 dy=0.45
+; atrezo sh_farol_pared 5 0 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 7 3 dz=0.42 dy=0.45
+; atrezo lost_smallgroundcover 7 6 dx=0.3
+; atrezo ss_rubble_01 2 6 dx=-0.3 dz=0.4 escala=0.7
+; boquete 4.9 2.3 1.1''',
+    'gs_forja': '''
+; atrezo lost_toolshelf 0 6 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
+; atrezo lost_box_a 8 3 dx=-0.46 dz=0.00 giro=-88 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_brokenbox_a 8 4 dx=-0.46 dz=0.00 giro=-91 bloquea=si r=0.20 ancho=0.40
+; atrezo lost_bag_a 8 6 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_bag_a 8 6 dx=-0.46 dz=0.92 giro=-94 bloquea=si r=0.16 ancho=0.53
+; atrezo sh_farol_pared 1 2 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 7 2 dz=0.42 dy=0.45
+; atrezo sh_cadena 6 2 dz=0.32 dy=0.75
+; atrezo ss_rubble_01 7 6 dx=0.3 dz=0.4 escala=0.7
+; boquete 4.5 5.0 0.9''',
+    'gs_carbonera': '''
+; atrezo lost_bag_a 0 7 dx=0.46 dz=0.00 giro=88 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_bag_a 0 6 dx=0.46 dz=0.00 giro=92 bloquea=si r=0.16 ancho=0.53
+; atrezo lost_brokenbox_a 8 7 dx=-0.46 dz=0.40 giro=-91 bloquea=si r=0.20 ancho=0.40
+; atrezo lost_box_a 8 3 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_farol_pared 2 2 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 6 2 dz=0.42 dy=0.45
+; atrezo ss_rubble_01 1 3 dx=-0.3 dz=-0.3 escala=0.7
+; atrezo jarron_roto 7 7 giro=70 sombra=no
+; boquete 4.5 6.5 0.9''',
+    'gs_vaso': '''
+; atrezo tinaja_ruina 8 3 dx=-0.80 dz=0.00 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 8 4 dx=-0.80 dz=-1.15 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 8 4 dx=-0.80 dz=0.00 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo tinaja_ruina 0 6 dx=0.80 dz=0.00 giro=90 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo lost_box_a 8 6 dx=-0.46 dz=0.40 giro=-89 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_farol_pared 1 2 dz=0.42 dy=0.45 luz=si
+; atrezo sh_farol_pared 7 2 dz=0.42 dy=0.45
+; atrezo jarron_roto 6 6 giro=40 sombra=no
+; atrezo lost_smallgroundcover 1 6 dx=-0.3
+; boquete 3.5 4.5 1.0''',
     'gs_desague': '''
 ; atrezo lost_box_a 0 1 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
 ; atrezo lost_bag_a 0 2 dx=0.46 dz=0.00 giro=88 bloquea=si r=0.16 ancho=0.53
@@ -762,7 +929,7 @@ def pilastras(*repisas):
     return r
 
 
-REPISAS = {'gs_desague': [(0, 1, 3, 4), (8, -1, 3, 4)], 'gs_pozo': [(1, 1, 3, 5), (7, -1, 3, 5)], 'gs_hiedra': [(1, 1, 3, 4), (7, -1, 3, 4)], 'gs_cima': [(0, 1, 2, 2), (8, -1, 2, 2)]}
+REPISAS = {'gs_barca': [(2, 1, 3, 3), (6, -1, 3, 3)], 'gs_carbonera': [(0, 1, 4, 5), (8, -1, 4, 5)], 'gs_desague': [(0, 1, 3, 4), (8, -1, 3, 4)], 'gs_pozo': [(1, 1, 3, 5), (7, -1, 3, 5)], 'gs_hiedra': [(1, 1, 3, 4), (7, -1, 3, 4)], 'gs_cima': [(0, 1, 2, 2), (8, -1, 2, 2)]}
 
 for _c, _v in VESTIDO.items():
     SALAS[_c]['adorno'] = [l for l in _v.strip().split('\n')] + pilastras(*REPISAS.get(_c, []))
@@ -772,9 +939,10 @@ for _c, _v in VESTIDO.items():
 #  Los tres niveles
 # ---------------------------------------------------------------------------------------------------------------------
 def casas():
-    n = Nivel('GondCasas', 29, 28, 'LAS CASAS DE GONDEMUNDE (salas de recompensa rápida del barrio)')
-    n.poner('; techo -1 -1 30 29')
-    for cid, ox, oy, ident in (('gs_horno', 3, 3, 'horno'), ('gs_bodega', 17, 3, 'bodega'), ('gs_lavadoiro', 3, 17, 'lavadoiro'), ('gs_lagar', 17, 17, 'lagar')):
+    n = Nivel('GondCasas', 57, 28, 'LAS CASAS DE GONDEMUNDE (salas de recompensa rápida del barrio)')
+    n.poner('; techo -1 -1 58 29')
+    for cid, ox, oy, ident in (('gs_horno', 3, 3, 'horno'), ('gs_bodega', 17, 3, 'bodega'), ('gs_lavadoiro', 3, 17, 'lavadoiro'), ('gs_lagar', 17, 17, 'lagar'),
+                             ('gs_barca', 31, 3, 'barca'), ('gs_forja', 45, 3, 'forja'), ('gs_carbonera', 31, 17, 'carbonera'), ('gs_vaso', 45, 17, 'aljibero')):
         n.sala(cid, ox, oy)
         s = SALAS[cid]
         h = len(s['plano'])
@@ -796,8 +964,8 @@ def prision():
     n.sala('gs_calefactor', 32, 11)
     n.sala('gs_ronda', 32, 2)
     AX, AY = 21, 2
-    n.sello(['#####.#####', '#####R#####', '#.........#', '#ccccccccc#', '#ccccccccc#', '#ccccccccc#', '#.........#', '#.........#', '#.#.....#.#', '#.........#', '#.........#', '#.........#',
-             '#.#.....#.#', '#.........#', '#.........#', '#.........#', '#.#.....#.#', '#.........#'], AX, AY)
+    n.sello(['#####.#####', '#####R#####', '#.........#', '#ccccccccc#', '#ccccccccc#', '#ccccccccc#', '#.........#', '#.........#', '#.#..A..#.#', '#.........#', '#.........#', '#.........#',
+             '#.#.....#.#', '#..W...W..#', '#.........#', '#.........#', '#.#.....#.#', '#.........#'], AX, AY)
     def a(x, y):
         return '%d,%d' % (AX + x, AY + y)
     p = 'gondprision.'
@@ -808,6 +976,10 @@ def prision():
             '; pieza marca_1 nivel %d %d objetivo=0.28' % (AX + 3, AY + 5), '; pieza marca_2 nivel %d %d objetivo=0.58' % (AX + 7, AY + 5),
             '; pieza marca_3 nivel %d %d objetivo=0.84' % (AX + 7, AY + 3),
             '; pieza salida_aljibe puerta %d %d modelo=reja abierto=%saljibe.puerta' % (AX + 5, AY + 1, p))
+    # La pelea de la nave (Pablo, 22/12: «Sí, dos peleas»): la plantilla «Carga y tirador». Dos guerreros cerca de la puerta y un arquero al fondo. Sin cerrojo: se puede huir. Nacen a
+    # tres casillas o más del vaso, y las tablas y la salida quedan libres. La tinaja de resina es la misma ayuda que lleva la plantilla.
+    n.poner('; pieza vg_nave vigia %d %d de=%s..%s flag=%saljibe.limpio carga=si' % (AX + 1, AY + 6, a(1, 6), a(9, 16), p),
+            '; pieza resina jarron %d %d contenido=resina' % (AX + 1, AY + 15))
     for i, (cid, x) in enumerate((('gs_acequia', 1), ('gs_caneria', 5), ('gs_ronda', 9))):
         n.poner('; pieza ramal_%d manantial %d %d caudal=8 volumen=0 rampa=no inicia=no' % (i + 1, AX + x, AY + 3),
                 '; puzle corre_%d cuando=flag.%s%s.ramal hace=ramal_%d.abrir_cauce(8,46)' % (i + 1, p, cid, i + 1))
@@ -864,7 +1036,8 @@ def torre():
     return n
 
 
-LUGAR = dict(gs_horno='barrio', gs_bodega='barrio', gs_lavadoiro='barrio', gs_lagar='barrio', gs_desague='Prisión Moura', gs_acequia='Prisión Moura', gs_tres_pilas='Prisión Moura',
+LUGAR = dict(gs_horno='barrio', gs_bodega='barrio', gs_lavadoiro='barrio', gs_lagar='barrio', gs_barca='barrio', gs_forja='barrio', gs_carbonera='barrio', gs_vaso='barrio',
+             gs_desague='Prisión Moura', gs_acequia='Prisión Moura', gs_tres_pilas='Prisión Moura',
              gs_caneria='Prisión Moura', gs_calefactor='Prisión Moura', gs_ronda='Prisión Moura', gs_pozo='Torre de Hedra', gs_cal='Torre de Hedra', gs_dos_tomas='Torre de Hedra',
              gs_hiedra='Torre de Hedra', gs_cima='Torre de Hedra')
 

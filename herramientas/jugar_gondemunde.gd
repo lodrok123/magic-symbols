@@ -1,9 +1,10 @@
 ﻿extends SceneTree
 ## 22/12/2026 · Para jugar Gondemunde y sus subniveles sueltos, con lo que se lleva en la ruta: los tres glifos de cofre de los bosques (rebote, buscar, suelo). El fuego y el agua
 ## los pone la ruta (Niveles.HECHIZOS_RUTA). Las partidas van a una carpeta aparte: no toca las de verdad. Lo abre tools\probar_gondemunde.cmd.
-##   godot --path . --script res://herramientas/jugar_gondemunde.gd -- [casas | bodega | lavadoiro | lagar | prision | torre]
+##   godot --path . --script res://herramientas/jugar_gondemunde.gd -- [casas | bodega | lavadoiro | lagar | barca | forja | carbonera | aljibero | prision | torre]
 const DESTINO: Dictionary = {"casas": ["GondCasas", "en_horno"], "horno": ["GondCasas", "en_horno"], "bodega": ["GondCasas", "en_bodega"], "lavadoiro": ["GondCasas", "en_lavadoiro"],
-	"lagar": ["GondCasas", "en_lagar"], "prision": ["GondPrision", "desde_celda"], "torre": ["GondTorre", "inicio"]}
+	"lagar": ["GondCasas", "en_lagar"], "barca": ["GondCasas", "en_barca"], "forja": ["GondCasas", "en_forja"], "carbonera": ["GondCasas", "en_carbonera"],
+	"aljibero": ["GondCasas", "en_aljibero"], "prision": ["GondPrision", "desde_celda"], "torre": ["GondTorre", "inicio"]}
 
 
 func _initialize() -> void:

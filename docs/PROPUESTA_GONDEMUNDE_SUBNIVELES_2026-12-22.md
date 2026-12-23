@@ -18,7 +18,7 @@ Reglas que siguen todas las salas:
 ## Cómo se une a Gondemunde
 
 ```
-barrio ── 4 puertas (E) ──► casas ──► vuelve a la misma puerta
+barrio ── 8 puertas (E) ──► casas ──► vuelve a la misma puerta
 corredor ─► quinta celda ── trampilla (E) ──► PRISIÓN MOURA ──► aljibe ──► claustro, con el pozo ya lleno
 pozo + antorchas + molino ──► puerta de la TORRE DE HEDRA ──► cima (sello de tierra) ── grúa ──► calle ──► umbral
 ```
@@ -36,6 +36,12 @@ pozo + antorchas + molino ──► puerta de la TORRE DE HEDRA ──► cima (
 | La bodega hundida | sellada por el derrumbe | barril al muro y prenderlo · calentar la piedra y echarle agua | 40 de oro y tónico de tinta |
 | El lavadoiro | la trampilla entre sus dos pilas quedó atada | quemar la soga, que reparte el agua, y añadir la que falta · llenar solo la pila vacía | 35 de oro y poción |
 | El lagar | seco: ya nadie pisa la uva | romper las tres tinajas que quedaron llenas · echar agua propia · un poco de cada cosa | 45 de oro y poción |
+| La casa del barquero | la barca quedó varada en el fondo, con el arcón encima | mojar la pila y que el caño llene · un haz de agua sostenido · varios muros de agua | 40 de oro y poción |
+| La forja | la pila rajada pierde el agua y la reja cae a los cinco segundos | mojarla, pasar entre dos golpes del martinete y llegar a tiempo | 45 de oro y tónico de tinta |
+| La carbonera | nadie la apagó: la pasarela arde y una brasa la vuelve a prender; el calor tiene la reja hinchada | apagar la brasa y luego la pasarela · apagar la pasarela, correr y apagar la brasa desde el otro lado | 40 de oro y poción |
+| La casa del aljibero | el vaso de medir quedó vacío y la reja pide la medida justa | cuatro golpes pequeños de agua · pasarse y bajar con la losa del desagüe | 45 de oro y poción |
+
+Las cuatro últimas son las casas de los lados (Pablo, 22/12: «añade al resto de casas vacías salas con puzles de temática agua»). Se llega por dos pasos abiertos en el murete de cada lado. El barquero y la forja usan puzles ya aceptados (`cofre_balsa`, `hz_foso_cofre`, `cb_reja_que_se_seca`). La carbonera y el aljibero salen de las láminas de agua 5 y 8 de Pablo, sin veredicto todavía.
 
 El horno, la bodega y el lagar se pueden abrir solo con fuego. El lavadoiro necesita agua. El horno es la única sin agua: es la casa del fuego.
 

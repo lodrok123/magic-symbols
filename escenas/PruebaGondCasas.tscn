@@ -13,6 +13,7 @@ zona_luz = "mazmorra_techada"
 agua_fisica = true
 agua_corre = false
 kit = "demo_inicio"
+arqueros = true
 modo_inicial = 1
 ruinas_completas = true
 ruinas_interior = true

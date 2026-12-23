@@ -1,36 +1,36 @@
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,T,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,T,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,T,,,,,,
-,,,,,,,,,,T,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,z,,,,
-,,,,,,,,,,z,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,S,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,,,
+,,,,,,,,,,T,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,z,,,,,,
+,,,,,,,,,,z,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,S,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
 ; Ruinas 01 · Gondemunde (20/12/2026, Pablo: «primero Gondemunde como Ruinas 01»). Lo hace escenas/ruinas01_mundo.gd.
 ; El suelo y los muros son los del estudio (escenas/gondemunde.gd, incrustado): este mapa da la rejilla, las piezas de puzle y las salas de la torre. Lo que choca lo mide la
 ; solidez por colisión (los topes del estudio en la capa de lo sólido). La columna 9 va centrada en x = 0 del estudio y la fila 0 en z = -36 (casilla de 2,3).
@@ -39,7 +39,7 @@
 ; el mapa y las lee escenas/gondemunde_obras.gd (cambios visibles, puerta de la torre, plantas).
 ; `, suelo (camino; no se siembran arbustos como en ´.´) · S inicio · T brasero · z zarza · ' ' macizo
 ; 22/12/2026: las plantas de la torre, la cárcel vieja y las casas son niveles aparte (GondTorre, GondPrision, GondCasas: herramientas/montar_gondemunde.py).
-; zona 0,0..14,32 ruinas mezcla=0 rotulo=Gondemunde
+; zona 0,0..16,32 ruinas mezcla=0 rotulo=Gondemunde
 ; pieza desde_canouro entrada 9 28 mira=n
 ; pieza desde_sumicio entrada 9 28 mira=n
 ; pieza a_canouro salida 9 29 a=PtCanouroJefe:desde_ruinas01 celdas=8,29+9,29+10,29 rotulo=Canouro
@@ -83,7 +83,7 @@
 ; ---- LA TORRE DE HEDRA: la puerta la lleva escenas/gondemunde_obras.gd (tres cerrojos) ----
 ; pieza desde_torre entrada 5 18 mira=s
 
-; ---- LAS CASAS DEL BARRIO: cuatro puertas que ceden (nivel GondCasas), una sala corta con premio en cada una ----
+; ---- LAS CASAS DEL BARRIO: ocho puertas que ceden (nivel GondCasas), una sala corta con premio en cada una ----
 ; pieza a_horno salida 7 17 a=GondCasas:en_horno marca=no modo=usar alcance=1.7
 ; pieza casa_horno entrada 7 17 mira=s
 ; pieza a_bodega salida 12 17 a=GondCasas:en_bodega marca=no modo=usar alcance=1.7
@@ -92,3 +92,12 @@
 ; pieza casa_lagar entrada 7 20 mira=s
 ; pieza a_lavadoiro salida 11 20 a=GondCasas:en_lavadoiro marca=no modo=usar alcance=1.7
 ; pieza casa_lavadoiro entrada 11 20 mira=s
+; Las cuatro de los lados (22/12, Pablo: «añade al resto de casas vacías salas con puzles de temática agua»): se llega por los dos pasos del murete de cada lado. El mapa gana por eso las columnas 15 y 16.
+; pieza a_carbonera salida 3 21 a=GondCasas:en_carbonera marca=no modo=usar alcance=1.9
+; pieza casa_carbonera entrada 4 21 mira=e
+; pieza a_forja salida 3 18 a=GondCasas:en_forja marca=no modo=usar alcance=1.9
+; pieza casa_forja entrada 4 18 mira=e
+; pieza a_barca salida 15 21 a=GondCasas:en_barca marca=no modo=usar alcance=1.9
+; pieza casa_barca entrada 14 21 mira=o
+; pieza a_aljibero salida 15 18 a=GondCasas:en_aljibero marca=no modo=usar alcance=1.9
+; pieza casa_aljibero entrada 14 18 mira=o

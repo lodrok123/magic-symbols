@@ -116,6 +116,125 @@
   ]
  },
  {
+  "cid": "gs_barca",
+  "nivel": "GondCasas",
+  "pref": "cat5_",
+  "x": 31,
+  "y": 3,
+  "w": 9,
+  "h": 8,
+  "titulo": "La casa del barquero",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "###ccc###",
+   "###ccc###",
+   "###ccc###",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua pila con flecha desde 3:5 | espera balsa atracada | espera alcanzable cofre | max 40 | abre cofre",
+   "solucion B: golpe agua 4:3 con linea_x desde 4:6 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30",
+   "solucion C: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | reposo 1.5 | golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera balsa atracada | espera alcanzable cofre | max 30",
+   "nada: nunca alcanzable cofre | durante 8",
+   "nada_poca: golpe agua 4:3 con flecha desde 4:6 | nunca balsa a_flote | durante 8",
+   "nada_fuego: golpe fuego pila con flecha desde 3:5 | nunca balsa a_flote | durante 8"
+  ]
+ },
+ {
+  "cid": "gs_forja",
+  "nivel": "GondCasas",
+  "pref": "cat6_",
+  "x": 45,
+  "y": 3,
+  "w": 9,
+  "h": 8,
+  "titulo": "La forja",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua pila con flecha desde 4:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre",
+   "solucion B: golpe agua pila con ninguno desde 3:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre",
+   "nada_se_cierra: golpe agua pila con flecha desde 4:5 | espera rj abierta | max 3 | espera rj cerrada | max 9",
+   "nada: nunca rj abierta | durante 4",
+   "nada_fuego: golpe fuego pila con flecha desde 4:5 | nunca rj abierta | durante 4"
+  ]
+ },
+ {
+  "cid": "gs_carbonera",
+  "nivel": "GondCasas",
+  "pref": "cat7_",
+  "x": 31,
+  "y": 17,
+  "w": 9,
+  "h": 9,
+  "titulo": "La carbonera",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#~~~~~~~#",
+   "#~~~~~~~#",
+   "#.....T.#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua brasa con flecha desde 4:6 | espera brasa apagado | golpe agua 4:5 con flecha desde 4:7 | espera puente apagado | espera rj abierta | max 6 | reposo 3 | cruza 4:6 a 4:2 sin_dano | abre cofre",
+   "solucion B: golpe agua brasa con ninguno desde 5:6 | espera brasa apagado | golpe agua 4:5 con ninguno desde 4:6 | espera rj abierta | max 6 | cruza 4:6 a 4:2 sin_dano | abre cofre",
+   "nada: no_cruza 4:6 a 4:3 | nunca rj abierta | durante 3",
+   "nada_orden: golpe agua 4:5 con flecha desde 4:7 | reposo 4 | nunca rj abierta | durante 3 | no_cruza 4:6 a 4:3",
+   "nada_solo_brasa: golpe agua brasa con flecha desde 4:6 | nunca rj abierta | durante 4",
+   "nada_fuego: golpe fuego 4:5 con flecha desde 4:7 | nunca puente apagado | durante 3"
+  ]
+ },
+ {
+  "cid": "gs_vaso",
+  "nivel": "GondCasas",
+  "pref": "cat8_",
+  "x": 45,
+  "y": 17,
+  "w": 9,
+  "h": 8,
+  "titulo": "La casa del aljibero",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.ccc...#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | espera marca alcanzado | espera rj abierta | max 4 | abre cofre",
+   "solucion B: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | cruza 6:6 a 6:5 | espera cuenca vaso bajo 0.35 | cruza 6:5 a 4:5 | espera marca alcanzado | espera rj abierta | max 30 | abre cofre",
+   "nada: nunca rj abierta | durante 4",
+   "nada_poco: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 2 | nunca rj abierta | durante 3",
+   "nada_chorro: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | nunca rj abierta | durante 3"
+  ]
+ },
+ {
   "cid": "gs_tres_pilas",
   "nivel": "GondPrision",
   "pref": "cat1_",
