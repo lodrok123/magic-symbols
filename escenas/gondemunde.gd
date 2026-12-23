@@ -309,6 +309,15 @@ func _tope(x:float,z:float,w:float,d:float)->CollisionShape3D:
 	masa.add_child(c)
 	return c
 
+## La casilla de ese punto cuenta como cerrada para la rejilla (enemigos, hechizos y caminos). Sin forma propia: el choque lo pone el tope que la toca.
+func _cierra_casilla(x:float,z:float):
+	var marca:=StaticBody3D.new()
+	marca.collision_layer=Terreno3D.CAPA_SOLIDO
+	marca.collision_mask=0
+	marca.position=Vector3(x,1.,z)
+	marca.add_to_group("bloquea")
+	masa.add_child(marca)
+
 func _s(x:float,y:float,z:float,w:float,h:float,d:float,col:=PIEDRA,a:=0.,b:=0.):
 	if col==HIERRO or col==LATON or col==ROBLE:
 		var tipo:=Taller.FORJA if col==HIERRO else (Taller.BRONCE if col==LATON else Taller.ROBLE)
@@ -462,6 +471,8 @@ func _via():
 		_tope(lado*11.5,4.3,1.2,.7)
 		if lado>0: _tope(10.65,-2.25,.8,4.5)      # el rincón del nordeste: hasta el 22/12 lo cerraba el borde de la rejilla
 		_tope(lado*7.2,14.38,7,.62)
+		# Este murete cae casi en la raya entre las filas 21 y 22: no cubre el centro de ninguna y la rejilla las daba por abiertas (se intentaba cruzarlo). La jugadora sigue rozando el murete de verdad.
+		for cx in [6.9,9.2]: _cierra_casilla(lado*cx,13.45)
 		if lado>0: _tope(lado*7.2,1.4,7,.6)
 		else: _tope(-5.4,1.4,4.91,.6)
 		for j in range(18):
