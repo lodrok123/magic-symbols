@@ -8,12 +8,12 @@
 ###....#..##....#..###ccccccccc##.......###
 ###.......##....#zz###.........##.......###
 ###....#####........##.........##.......###
-###.###########.######.#.....#.#####.######
+###.###########.######.#..A..#.#####.######
 ###R###########.######.........#####R######
 ###.......##.......###.........##.......###
 ###.......##.......###.........##.......###
 ###.......##ccccccc###.#.....#.##.......###
-###.......##ccccccc###.........###.....####
+###.......##ccccccc###..W...W..###.....####
 ###.......##.....c.###.........##.......###
 ###.......##.....c.###.........##.......###
 ###.......##.....c.###.#.....#.##.......###
@@ -114,9 +114,10 @@
 ; atrezo lost_smallgroundcover 19 9
 ; boquete 13.8 5.8 0.8
 
-; ---- EL ÚLTIMO GUARDIA (gs_calefactor) · El cuerpo de guardia ardió y su último goblin arde todavía. Sigue haciendo la ronda. ----
+; ---- EL ÚLTIMO GUARDIA (gs_calefactor) · El cuerpo de guardia ardió y su último goblin arde todavía. De las brasas ha salido un limo de fuego. ----
 ; pieza cat5_rj puerta 36 11 modelo=reja abierto=gondprision.gs_calefactor.puerta
 ; pieza cat5_ca goblin 36 13 ardiendo=si
+; pieza cat5_li limo 38 13 elemento=fuego
 ; pieza cat5_vg vigia 33 12 de=33,12..39,18 flag=gondprision.gs_calefactor.limpio
 ; puzle cat5_abre cuando=flag.gondprision.gs_calefactor.limpio hace=cat5_rj.abrir
 ; atrezo lost_brokenbox_a 32 12 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.20 ancho=0.40
@@ -155,6 +156,8 @@
 ; pieza marca_2 nivel 28 7 objetivo=0.58
 ; pieza marca_3 nivel 28 5 objetivo=0.84
 ; pieza salida_aljibe puerta 26 3 modelo=reja abierto=gondprision.aljibe.puerta
+; pieza vg_nave vigia 22 8 de=22,8..30,18 flag=gondprision.aljibe.limpio carga=si
+; pieza resina jarron 22 17 contenido=resina
 ; pieza ramal_1 manantial 22 5 caudal=8 volumen=0 rampa=no inicia=no
 ; puzle corre_1 cuando=flag.gondprision.gs_acequia.ramal hace=ramal_1.abrir_cauce(8,46)
 ; pieza ramal_2 manantial 26 5 caudal=8 volumen=0 rampa=no inicia=no

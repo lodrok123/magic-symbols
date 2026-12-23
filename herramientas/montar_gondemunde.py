@@ -259,7 +259,7 @@ nada_flecha: golpe agua barrotes con flecha+flecha desde 3:2 | nunca toma activo
 nada_fuego: golpe fuego 4:3 con flecha+raido desde 2:3 | nunca toma activo | durante 5''')
 
 sala('gs_calefactor', titulo='El último guardia', tipo='paso', necesita='agua+suelo | agua+flecha', forma='suelo (trampa de vapor)', resuelto='rj.abierta',
-     abandono='apagado a medias', que='El cuerpo de guardia ardió y su último goblin arde todavía. Sigue haciendo la ronda.',
+     abandono='apagado a medias', que='El cuerpo de guardia ardió y su último goblin arde todavía. De las brasas ha salido un limo de fuego.',
      alternativas=['Plantar agua en el suelo y dejar que la pise: el vapor lo ciega.', 'Apagarlo con una flecha de agua y pelear.'],
      plano='''
 ####R####
@@ -396,6 +396,7 @@ sala('gs_hiedra', titulo='La hiedra de la escalera', tipo='paso', necesita='agua
 ##~~~~~##
 #.......#
 #.......#
+; pieza li limo 6 2 elemento=fuego
 #.......#
 ####.####''',
      piezas='''
@@ -532,7 +533,8 @@ zona_luz = "mazmorra_techada"
 agua_fisica = true
 agua_corre = false
 kit = "demo_inicio"
-@E@modo_inicial = 1
+@E@arqueros = true
+modo_inicial = 1
 ruinas_completas = true
 ruinas_interior = true
 ruinas_muros_gruesos = true
@@ -796,8 +798,8 @@ def prision():
     n.sala('gs_calefactor', 32, 11)
     n.sala('gs_ronda', 32, 2)
     AX, AY = 21, 2
-    n.sello(['#####.#####', '#####R#####', '#.........#', '#ccccccccc#', '#ccccccccc#', '#ccccccccc#', '#.........#', '#.........#', '#.#.....#.#', '#.........#', '#.........#', '#.........#',
-             '#.#.....#.#', '#.........#', '#.........#', '#.........#', '#.#.....#.#', '#.........#'], AX, AY)
+    n.sello(['#####.#####', '#####R#####', '#.........#', '#ccccccccc#', '#ccccccccc#', '#ccccccccc#', '#.........#', '#.........#', '#.#..A..#.#', '#.........#', '#.........#', '#.........#',
+             '#.#.....#.#', '#..W...W..#', '#.........#', '#.........#', '#.#.....#.#', '#.........#'], AX, AY)
     def a(x, y):
         return '%d,%d' % (AX + x, AY + y)
     p = 'gondprision.'
@@ -886,3 +888,7 @@ def main():
 
 if __name__ == '__main__':
     main()
+    # La pelea de la nave (Pablo, 22/12: «Sí, dos peleas»): la plantilla «Carga y tirador». Dos guerreros cerca de la puerta y un arquero al fondo. Sin cerrojo: se puede huir. Nacen a
+    # tres casillas o más del vaso, y las tablas y la salida quedan libres. La tinaja de resina es la misma ayuda que lleva la plantilla.
+    n.poner('; pieza vg_nave vigia %d %d de=%s..%s flag=%saljibe.limpio carga=si' % (AX + 1, AY + 6, a(1, 6), a(9, 16), p),
+            '; pieza resina jarron %d %d contenido=resina' % (AX + 1, AY + 15))
