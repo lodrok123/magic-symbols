@@ -75,6 +75,7 @@ func montar() -> void:
 	get_parent().add_child(entrada)
 	_salida_fraga()
 	_salida_guardabosques()
+	_camino_gondemunde()
 
 
 ## 19/12/2026 (Pablo: «enlaza el bosque 02 de forma natural con Monte Sumicio»): se llega SUBIENDO por el camino de tierra (desde_fraga, mirando al norte) y se vuelve
@@ -132,11 +133,92 @@ func _salida_guardabosques() -> void:
 	en.name = "desde_guardabosques"
 	en.preparar(celda_guardabosques - Vector2i(1, 0), "desde_guardabosques", "o")
 	get_parent().add_child(en)
+	# 22/12/2026: el puesto del guardabosques se visita ANTES (desde el Bosque 02). La salida solo se pone mientras la ruta pase por ella (Niveles.RUTA_DEMO): si no, es una puerta al bosque
+	# viejo con goblins, y por su cueva se saldría a Gondemunde. La entrada de arriba se queda: es la vuelta de BosqueCabana.
+	if not Niveles.RUTA_DEMO.any(func(t: Array) -> bool: return String(t[0]) == HiloDemo.N_SUMICIO and String(t[1]) == "a_guardabosques"):
+		return
 	var sa := SalidaNivel3D.new()
 	sa.name = "a_guardabosques"
 	sa.rotulo = "Bosque_del_Guardabosques"
 	sa.preparar([celda_guardabosques], "BosqueCabana:desde_sumicio", SalidaNivel3D.MODO_PISAR, true, get_parent())
 	get_parent().add_child(sa)
+
+
+## 22/12/2026 (hilo de la demo, hito 6): EL CAMINO DE GONDEMUNDE: una salida al este de la cancela, FUERA de la empalizada, que lleva a Ruinas_01 y solo existe
+## con el agua en el libro (`abrir_camino_gondemunde`, que llama la visita al abrir el cofre legendario de Marimanta o al montar con el sello ya ganado). Sin ella no hay nodo de salida:
+## no se pisa nada y el aviso del sitio (visita) dice que falta el agua. La entrada de vuelta (`desde_gondemunde`) existe siempre, para que Ruinas_01 pueda devolver aquí.
+## La casilla se busca como la del Guardabosques (no se ha medido el mapa a mano): la más cercana a la cancela, al este y fuera del anillo, a la que se llega a pie desde InicioFraga.
+const DESTINO_GONDEMUNDE := HiloDemo.N_RUINAS01 + ":" + HiloDemo.ENTRADA_DESDE_SUMICIO
+const GONDEMUNDE_DESDE := 3          ## casillas al este de la cancela donde empieza la búsqueda
+const GONDEMUNDE_HASTA := 12
+const GONDEMUNDE_FILAS := 5          ## y hasta cuántas filas al sur de la cancela (fuera del anillo)
+const ALCANCE_BUSQUEDA := 20000      ## casillas máximas de la inundación desde InicioFraga
+var celda_gondemunde := Vector2i(-1, -1)
+var salida_gondemunde: SalidaNivel3D = null
+
+
+func _camino_gondemunde() -> void:
+	var c_cancela := celda(porton)
+	var a_pie := _alcanzables(celda(inicio))
+	var centro: Vector3 = _anillo.get("centro", Vector3.ZERO)
+	var radio: float = float(_anillo.get("radio", 0.0)) + Terreno3D.casilla
+	for dx in range(GONDEMUNDE_DESDE, GONDEMUNDE_HASTA + 1):
+		for dz in range(0, GONDEMUNDE_FILAS + 1):
+			var c := c_cancela + Vector2i(dx, dz)
+			var lado := c - Vector2i(1, 0)
+			var p := punto(c)
+			if not a_pie.has(c) or not a_pie.has(lado) or c == celda_guardabosques:
+				continue
+			if Vector2(p.x - centro.x, p.z - centro.z).length() < radio or Terreno3D.altura_en(c) != Terreno3D.altura_en(lado):
+				continue
+			celda_gondemunde = c
+			# Se llega dos casillas al oeste, ya en el camino de tierra: en la de al lado Mid salía metida en una roca (captura de hoy).
+			var llegada := lado - Vector2i(1, 0) if a_pie.has(lado - Vector2i(1, 0)) else lado
+			var en := SalidaNivel3D.EntradaNivel3D.new()
+			en.name = HiloDemo.ENTRADA_DESDE_GONDEMUNDE
+			en.preparar(llegada, HiloDemo.ENTRADA_DESDE_GONDEMUNDE, "o")
+			get_parent().add_child(en)
+			return
+	push_warning("MonteSumicio: no hay sitio para el camino de Gondemunde al este de la cancela")
+
+
+## Inundación de casillas pisables desde `origen` (sin puertas ni puzles; un nivel de diferencia como máximo entre vecinas).
+func _alcanzables(origen: Vector2i) -> Dictionary:
+	var vistas := {origen: true}
+	var cola: Array[Vector2i] = [origen]
+	while not cola.is_empty() and vistas.size() < ALCANCE_BUSQUEDA:
+		var c: Vector2i = cola.pop_front()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if vistas.has(n) or not Terreno3D.en_mapa(n) or Terreno3D.bloqueada(n) or Terreno3D.es_vacio(n) or Terreno3D.es_agua(n):
+				continue
+			if absi(Terreno3D.altura_en(n) - Terreno3D.altura_en(c)) > 1:
+				continue
+			vistas[n] = true
+			cola.append(n)
+	return vistas
+
+
+## Abre el camino: pone la salida (al pisarla, Ruinas_01). Idempotente. false si no hay casilla o ya estaba.
+func abrir_camino_gondemunde() -> bool:
+	if celda_gondemunde.x < 0 or salida_gondemunde != null:
+		return false
+	salida_gondemunde = SalidaNivel3D.new()
+	salida_gondemunde.name = "a_gondemunde"
+	salida_gondemunde.rotulo = "Gondemunde"
+	salida_gondemunde.preparar([celda_gondemunde], DESTINO_GONDEMUNDE, SalidaNivel3D.MODO_PISAR, true, get_parent())
+	get_parent().add_child(salida_gondemunde)
+	# Si la build acaba en Sumicio (HiloDemo.FIN_DE_LA_BUILD, la reserva), pisarla enseña el final en vez de viajar. Con los otros dos finales, no cambia nada.
+	salida_gondemunde = FinDemo.sustituir_salida(salida_gondemunde, HiloDemo.FIN_SUMICIO) as SalidaNivel3D
+	return true
+
+
+## ¿Está `p` en la casilla del camino (o a una de distancia)? Para el aviso de «aún no».
+func cerca_del_camino(p: Vector3) -> bool:
+	if celda_gondemunde.x < 0:
+		return false
+	var c := Terreno3D.celda_de(p)
+	return absi(c.x - celda_gondemunde.x) <= 1 and absi(c.y - celda_gondemunde.y) <= 1
 
 
 ## Hierba alta, rocas y matas al pie de la valla, de las casas y del empedrado (escenas/monte_sumicio_vegetacion.gd).
@@ -147,6 +229,8 @@ func _sembrar_vegetacion() -> void:
 		evitar.append((paso as Node3D).global_position)
 	if celda_guardabosques.x >= 0:
 		evitar.append(punto(celda_guardabosques))       # 11/12: que no crezca nada encima de la salida al Guardabosques
+	if celda_gondemunde.x >= 0:
+		evitar.append(punto(celda_gondemunde))          # 22/12: ni encima del camino de Gondemunde
 	Vegetacion.sembrar(self, get_parent(), _anillo, casas(), torre, evitar)
 	# 25/11: atrezo del pack «SH assets» (barriles, cajas, leña, cerámica, flores) junto a las casas y la valla (escenas/monte_sumicio_atrezo.gd).
 	Atrezo.sembrar(self, get_parent(), _anillo, casas(), torre, obrador, evitar)

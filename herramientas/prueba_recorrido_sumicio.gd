@@ -3,7 +3,8 @@ extends SceneTree
 ##   partida nueva en BosqueProto02 (el bosque de la ruta desde el 16/12) → pisar su salida (82,2) → Monte Sumicio: guardia, escolta, audiencia, uniforme,
 ##   encargo → pisar la salida `a_fraga` (al sur de InicioFraga; ya no se usa E) → BosqueProto02 en su entrada (82,5) → cartografiar andando hasta la META
 ##   (Cartografia.META), planta y nido con E → GUARDAR, vaciar todo y CARGAR (el encargo sigue igual) → pisar la salida otra vez → Marimanta recibe el
-##   trabajo → cofre legendario → tintero (+20 de tinta máxima; desde el 20/12 NO da el sello de agua, que se gana tras el Canouro).
+##   trabajo → tintero (+20 de tinta máxima). 22/12/2026: el cofre legendario de Marimanta aparece con el uniforme y da el SELLO DE AGUA (se da por abierto a mano en 4.2c; el cofre de verdad
+##   lo prueba prueba_sumicio_agua.gd); el trabajo de campo es opcional y su tintero lo da ella en mano. Al volver a Sumicio, el agua sigue en el libro.
 ##   godot --headless --path . --script res://herramientas/prueba_recorrido_sumicio.gd
 ## No toca las ranuras del jugador: guarda en user://prueba_recorrido_sumicio/.
 ## Dónde COLOCA a la jugadora (teletransporte, como siempre en esta prueba; lo demás lo hace el juego): en las casillas de las dos salidas (para pisarlas),
@@ -269,17 +270,10 @@ func _process(_d: float) -> bool:
 			v._interior.ir_a_planta(v._interior.planta_de("marimanta"))
 			_entrega()
 		14:
-			var v: Node = current_scene.get_node("Visita")
-			if String(v._cofre_agua.estado_nombre()) == "apareciendo":
-				return false
-			_tintero_antes = Mejoras.nivel(Tinta.MEJORA_TINTERO)
-			_poner(v._nodo_cofre_agua.global_position + Vector3(0, 0, 1.0))
-			_pulsar_e()
-		15:
-			_ok(Flags.i().tiene(EncargoMarimanta.COFRE_AGUA), "12.1 E abre el cofre legendario")
-			_ok(Mejoras.nivel(Tinta.MEJORA_TINTERO) == _tintero_antes + 1, "12.2 el cofre da un tintero (%d → %d)" % [_tintero_antes, Mejoras.nivel(Tinta.MEJORA_TINTERO)])
+			_ok(Flags.i().tiene(EncargoMarimanta.COFRE_AGUA), "12.1 el cofre del agua sigue abierto al volver a Sumicio")
+			_ok(Mejoras.nivel(Tinta.MEJORA_TINTERO) == _tintero_antes + 1, "12.2 Marimanta da un tintero (%d → %d)" % [_tintero_antes, Mejoras.nivel(Tinta.MEJORA_TINTERO)])
 			_ok(is_equal_approx(Tinta.por_tintero(), 20.0), "12.2b un tintero son +20 de tinta máxima: %s" % Tinta.por_tintero())
-			_ok(not Repertoire.active_elements().has("agua"), "12.2c el cofre ya no da el sello de agua")
+			_ok(Repertoire.active_elements().has("agua"), "12.2c el agua sigue en el libro tras viajar y volver (Sumicio no pasa por Puzle3D: la rearma la visita)")
 			_ok(Misiones.i().estado(EncargoMarimanta.MISION) == "completa", "12.3 «Trabajo de campo» completa en el diario")
 			_fin()
 			return true
@@ -353,7 +347,14 @@ func _audiencia_y_encargo() -> void:
 	_poner(maq.cofre.global_position + Vector3(0, 0, 1.0))
 	v._interactuar()
 	_ok(Flags.i().tiene(v.COFRE_UNIFORME), "4.2 se abre el cofre del uniforme")
+	# 22/12/2026: el cofre legendario aparece con el uniforme y da el agua; el encargo (opcional) viene después. Abrirlo de verdad lo prueba prueba_sumicio_agua.gd: aquí se da por abierto
+	# (a mano, sin esperar a que termine de aparecer) para seguir el recorrido.
+	_ok(not v._cofre_agua.esta_oculto(), "4.2b con el uniforme aparece el cofre legendario")
 	_poner(maq.marimanta.global_position + Vector3(0, 0, 1.2))
+	v._interactuar()
+	_ok(not EncargoMarimanta.recibido(), "4.2c antes del agua, Marimanta manda al cofre y no da el encargo")
+	EncargoMarimanta.dar_sello_agua()
+	Flags.i().poner(EncargoMarimanta.COFRE_AGUA)
 	for i in range(v.ENCARGO.size()):
 		v._interactuar()
 	_ok(EncargoMarimanta.recibido(), "4.3 Marimanta da el encargo")
@@ -380,7 +381,8 @@ func _entrega() -> void:
 	var v: Node = current_scene.get_node("Visita")
 	var maq: Node = current_scene.get_node("Maqueta")
 	_poner(maq.marimanta.global_position + Vector3(0, 0, 1.2))
+	_tintero_antes = Mejoras.nivel(Tinta.MEJORA_TINTERO)
 	for i in range(v.ENTREGA.size()):
 		v._interactuar()
 	_ok(Flags.i().tiene(EncargoMarimanta.ENTREGADO), "11.1 Marimanta recibe el trabajo de campo")
-	_ok(not v._cofre_agua.esta_oculto(), "11.2 aparece el cofre legendario")
+	_ok(Flags.i().tiene(EncargoMarimanta.TINTERO), "11.2 Marimanta da el tintero en mano (22/12: premio del encargo opcional; ya no hay cofre para él)")

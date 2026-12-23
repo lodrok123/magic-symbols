@@ -7,7 +7,7 @@ extends SceneTree
 ## 2. Los puntos del encargo (planta y nido, en dos claros desde el 11/12, MS-362) no anotan nada antes de recibirlo.
 ## 3. Monte Sumicio: la audiencia (textos del PPTX) admite a Mid; tras el uniforme, Marimanta da el encargo.
 ## 4. En Bosque 02 se anotan hito, planta y criatura; la misión pasa a 3/4.
-## 5. Marimanta recibe el trabajo, aparece el cofre legendario y abrirlo da el sello de agua (y queda para otros niveles).
+## 5. Marimanta recibe el trabajo y da el tintero. 22/12/2026: el cofre legendario aparece con el uniforme y da el sello de agua (antes aparecía aquí y daba el tintero); el encargo es opcional.
 
 var _fallos := 0
 var _f := 0
@@ -120,11 +120,17 @@ func _sumicio_audiencia_y_encargo() -> void:
 	mid.position = maq.cofre.global_position + Vector3(0, 0, 1.0)
 	v._entregar_uniforme()
 	_ok(Flags.i().tiene(v.COFRE_UNIFORME), "3.3 se recoge el uniforme")
+	# 22/12/2026: el cofre legendario aparece con el uniforme y da el agua; el encargo (opcional) va después. Abrirlo de verdad: prueba_sumicio_agua.gd; aquí se da por abierto.
+	_ok(not v._cofre_agua.esta_oculto(), "3.3b con el uniforme aparece el cofre legendario")
+	v._marimanta_despues()
+	_ok(not EncargoMarimanta.recibido(), "3.3c antes del agua, Marimanta manda al cofre y no da el encargo")
+	EncargoMarimanta.dar_sello_agua()
+	Flags.i().poner(EncargoMarimanta.COFRE_AGUA)
 	for i in range(v.ENCARGO.size()):
 		v._marimanta_despues()
 	_ok(EncargoMarimanta.recibido(), "3.4 Marimanta da el encargo")
 	_ok(Misiones.i().estado(EncargoMarimanta.MISION) == "activa", "3.5 la misión «Trabajo de campo» está activa en el diario")
-	_ok(v._cofre_agua != null and v._cofre_agua.esta_oculto(), "3.6 el cofre legendario sigue oculto")
+	_ok(v._cofre_agua != null and not v._cofre_agua.esta_oculto(), "3.6 el cofre legendario (el agua) ya está a la vista desde el uniforme")
 
 
 func _bosque_encargo() -> void:
@@ -153,19 +159,13 @@ func _sumicio_entrega() -> void:
 		v._marimanta_despues()
 	_ok(Flags.i().tiene(EncargoMarimanta.ENTREGADO), "5.1 Marimanta recibe el trabajo de campo")
 	_ok(Misiones.i().estado(EncargoMarimanta.MISION) == "completa", "5.2 la misión se completa")
-	_ok(not v._cofre_agua.esta_oculto(), "5.3 aparece el cofre legendario")
+	_ok(Flags.i().tiene(EncargoMarimanta.TINTERO), "5.3 Marimanta da el tintero en mano (22/12: premio del encargo opcional; ya no hay cofre para él)")
 
 
 func _sumicio_cofre() -> void:
 	var v := _visita()
-	Repertoire.set_active(PackedStringArray(["fuego"]), PackedStringArray())
 	var mid: Node3D = v._mid
 	mid.position = v._nodo_cofre_agua.global_position + Vector3(0, 0, 1.0)
-	_ok(v._ante_cofre_agua(), "5.4 junto al cofre se puede abrir")
-	print("   estado del cofre: ", v._cofre_agua.estado_nombre())
-	var tinteros_antes: int = Mejoras.nivel(Tinta.MEJORA_TINTERO)
-	v._interactuar()
-	_ok(Flags.i().tiene(EncargoMarimanta.COFRE_AGUA), "5.5 el cofre se abre")
-	# 20/12/2026: el cofre da un tintero (mejora de tinta), ya no el sello de agua, que se gana tras el Canouro.
-	_ok(Mejoras.nivel(Tinta.MEJORA_TINTERO) == tinteros_antes + 1, "5.6 el cofre da un tintero (+tinta máxima)")
-	_ok(not Repertoire.active_elements().has("agua"), "5.7 el cofre ya no da la runa de agua")
+	_ok(not v._ante_cofre_agua(), "5.4 el cofre del agua ya estaba abierto: no hay nada que abrir")
+	_ok(Flags.i().tiene(EncargoMarimanta.COFRE_AGUA) and Repertoire.element_active("agua"), "5.5 el agua sigue en el libro al volver a Sumicio (la rearma la visita)")
+	_ok(Mejoras.nivel(Tinta.MEJORA_TINTERO) >= 1, "5.6 el tintero entró en las mejoras")
