@@ -107,5 +107,101 @@ func _correr() -> void:
 		placa.activo = false
 		await esperar(1.5)
 		ok(not c_placa.cerrojo_abierto and c_placa.cabeza == 0.0, "placa: al soltarla la cadena se afloja")
+		# 22/12/2026: la reja recuerda que se abrió y nadie pisa la placa (volver a un nivel con placa de peso): el pestillo DIBUJADO va con la puerta, no con la cuerda floja.
+		var reja_p: Node = puzle.nodo("cats4_rj")
+		ok(reja_p != null and c_placa._cuerda != null and not _pestillo_descorrido(c_placa), "placa: en reposo hay cuerda y su pestillo está echado")
+		if reja_p != null:
+			const FLAG_P: String = "prueba.conexiones.placa"
+			reja_p.call("recordar", FLAG_P)
+			Flags.i().poner(FLAG_P)
+			await esperar(1.0)
+			ok(bool(reja_p.get("abierta")) and not c_placa.cumplida, "placa: la reja se abre por su memoria sin pisar la placa")
+			ok(_pestillo_descorrido(c_placa), "placa: con la reja recordada, el pestillo de la cuerda se ve descorrido")
+			reja_p.call("cerrar")
+			await esperar(0.5)
+			ok(not c_placa.cerrojo_abierto and not _pestillo_descorrido(c_placa), "placa: si la reja se cierra, el pestillo vuelve a echarse")
+			Flags.i().quitar(FLAG_P)
+	await _sensor_y_memoria()
 	print("TOTAL DE FALLOS: ", fallos)
 	quit(0 if fallos == 0 else 1)
+
+
+## ¿El pestillo que se VE está descorrido? (`cerrojo_abierto` es solo el dato.)
+func _pestillo_descorrido(c: Node3D) -> bool:
+	return c._pestillo != null and (c._pestillo.position as Vector3).distance_to(c._pestillo_abierto) < 0.25 * (c._pestillo_cerrado as Vector3).distance_to(c._pestillo_abierto)
+
+
+## 22/12/2026 · Dos cosas que se veían mal al llegar el agua en Gondemunde (el lagar de GondCasas: `cat4_ma` es un sensor de nivel, `cat4_rj` una reja con `abierto=<flag>`):
+##   · con un sensor de nivel como fuente (no hay pila), la columna con flotador se llena y su cerrojo se abre cuando el nivel se alcanza (antes solo se llenaba con `_pulsador`);
+##   · una reja que recuerda que está abierta nace abierta, y su cerrojo tiene que verse abierto aunque la condición ya no se cumpla (al volver al nivel).
+func _sensor_y_memoria() -> void:
+	const FLAG_REJA: String = "gondcasas.gs_lagar.puerta"
+	print("--- sensor de nivel y reja que recuerda (GondCasas, lagar)")
+	Flags.i().quitar(FLAG_REJA)
+	change_scene_to_file("res://escenas/PruebaGondCasas.tscn")
+	await esperar(4.0)
+	var pz: Puzle3D = _buscar(root, func(n: Node) -> bool: return n is Puzle3D) as Puzle3D
+	var cx_raiz: ConexionesPuzle3D = _buscar(root, func(n: Node) -> bool: return n is ConexionesPuzle3D) as ConexionesPuzle3D
+	ok(pz != null and cx_raiz != null, "GondCasas monta su Puzle3D y sus conexiones")
+	if pz == null or cx_raiz == null:
+		return
+	var cx = null
+	for c in cx_raiz.conexiones:
+		if String(c.fuente_id) == "cat4_ma":
+			cx = c
+	ok(cx != null and String(cx.contenido) == "agua", "el sensor cat4_ma lleva su surco de agua hasta la reja")
+	if cx == null:
+		return
+	var sensor: Node = pz.nodo("cat4_ma")
+	var reja: Node = pz.nodo("cat4_rj")
+	ok(sensor != null and reja != null and not bool(reja.get("abierta")), "en reposo la reja del lagar está cerrada")
+	ok(not cx.cerrojo_abierto and cx.nivel < 0.05, "en reposo la columna del sensor está vacía y su cerrojo cerrado")
+	# Se da por alcanzado de verdad por la vía del juego (la lectura del agua), pidiendo una marca a ras de suelo.
+	sensor.set("objetivo", 0.0)
+	var maximo: float = 0.0
+	for k in range(100):
+		await esperar(0.1)
+		maximo = maxf(maximo, cx.nivel)
+		if maximo > 0.95 and cx.cerrojo_abierto:
+			break
+	ok(bool(sensor.get("alcanzado")), "el sensor de nivel marca «alcanzado»")
+	ok(bool(reja.get("abierta")), "al alcanzarse el nivel, la reja se abre")
+	ok(maximo > 0.95, "sensor de nivel: el flotador de la columna llega arriba (máximo %.2f)" % maximo)
+	ok(cx.cerrojo_abierto, "sensor de nivel: el cerrojo de la columna se abre con la reja")
+	await esperar(0.4)
+	ok(_pestillo_descorrido(cx), "sensor de nivel: el pestillo se ve descorrido")
+	ok(Flags.i().tiene(FLAG_REJA), "la reja deja su flag «%s»" % FLAG_REJA)
+	# Volver al nivel: la reja recuerda que se abrió (nace abierta) y el sensor aún no marca nada.
+	Sfx.REGISTRAR = true
+	Sfx.CONTEO.clear()
+	change_scene_to_file("res://escenas/PruebaGondCasas.tscn")
+	await esperar(4.0)
+	pz = _buscar(root, func(n: Node) -> bool: return n is Puzle3D) as Puzle3D
+	cx_raiz = _buscar(root, func(n: Node) -> bool: return n is ConexionesPuzle3D) as ConexionesPuzle3D
+	ok(pz != null and cx_raiz != null, "al volver, GondCasas monta de nuevo")
+	if pz == null or cx_raiz == null:
+		return
+	reja = pz.nodo("cat4_rj")
+	sensor = pz.nodo("cat4_ma")
+	ok(reja != null and bool(reja.get("abierta")), "al volver, la reja del lagar nace abierta (recuerda su flag)")
+	ok(sensor != null and not bool(sensor.get("alcanzado")), "al volver, el sensor aún no marca nada")
+	await esperar(1.0)
+	for c in cx_raiz.conexiones:
+		if String(c.fuente_id) == "cat4_ma":
+			ok(c.cerrojo_abierto, "al volver, el cerrojo del lagar se ve abierto como su reja (sensor sin alcanzar)")
+	var mirados: int = 0
+	for c in cx_raiz.conexiones:
+		var puerta: Object = c.get("puerta_objetivo")
+		if puerta == null or not bool(puerta.get("abierta")) or String(puerta.get("flag_abierto")) == "":
+			continue
+		mirados += 1
+		ok(c.cerrojo_abierto and _pestillo_descorrido(c), "al volver, el cerrojo de %s coincide con su reja abierta, también el que se ve" % c.fuente_id)
+	ok(mirados > 0, "se miró al menos un cerrojo de una reja que recuerda (%d)" % mirados)
+	# La pila alta del lavadoiro nace llena (`cat3_alta nivel=0.6`): su columna se llena y suena de verdad al montar. Lo que no puede sonar es el cerrojo de una reja ya abierta.
+	var suenan: int = 0
+	for c in cx_raiz.conexiones:
+		if c.cerrojo_abierto and not c._reja_recordada():
+			suenan += 1
+			print("      suena al montar, y es suyo: ", c.fuente_id)
+	ok(Sfx.veces("mecanismo_asienta") == suenan, "al volver, los cerrojos que ya estaban abiertos no suenan (%d «clac», %d esperados)" % [Sfx.veces("mecanismo_asienta"), suenan])
+	Sfx.REGISTRAR = false

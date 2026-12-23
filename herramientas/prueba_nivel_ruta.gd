@@ -38,6 +38,7 @@ var _entradas_vivas: Array = []            ## [{nombre, celda}] de los nodos `en
 var _celda_inicio: Vector2i = Vector2i(-1, -1)
 var _especiales: Dictionary = {}           ## id del cofre con glifo, sello u objeto clave → por qué
 var _especiales_fallan: int = 0
+var _hubo_enlaces: bool = false            ## 22/12: `_con_enlaces` usó al menos un enlace real (escalera de planta u obra)
 var _pisadas_enlaces: Dictionary = {}      ## casillas que se pisan contando los enlaces reales del nivel (`_con_enlaces`); vacío si el nivel no tiene
 var _avisados: Dictionary = {}             ## casillas de paso estrecho ya avisadas
 var _arenas_de_jefe: Array = []            ## Rect2i: arenas cuyo jefe cierra su boca al despertar y la abre al caer; la prueba no lo mata, así que desde dentro no se mide lo de fuera
@@ -108,6 +109,10 @@ func _niveles_de_la_tabla() -> Array:
 			r.append(origen)
 		if destino != "" and not r.has(destino):
 			r.append(destino)
+	# 22/12/2026: GondCasas, GondPrision y GondTorre se juegan dentro de la ruta (cuelgan de Ruinas_01) pero no tienen fila propia en la tabla: salen de `Niveles.SUBNIVELES`.
+	for sub in Niveles.SUBNIVELES:
+		if not r.has(String(sub)):
+			r.append(String(sub))
 	return r
 
 
@@ -316,6 +321,12 @@ func _entrada_existe(nivel: String, entrada: String) -> String:
 		if t.size() >= 5 and t[0] == "pieza" and t[1] == entrada and t[2] == "entrada":
 			return "mapa"
 	var literal: String = "\"%s\"" % entrada
+	# 22/12/2026: los nombres de la ruta viven en `HiloDemo` y el código de la escena escribe la constante, no la cadena.
+	var formas: Array = [literal]
+	var constantes: Dictionary = (load("res://nucleo/hilo_demo.gd") as GDScript).get_script_constant_map()
+	for k in constantes:
+		if constantes[k] is String and constantes[k] == entrada:
+			formas.append("HiloDemo.%s" % k)
 	var escena: String = Niveles.escena_de(nivel)
 	if HorneadorNivel.existe_nivel(nivel) and FileAccess.get_file_as_string(HorneadorNivel.ruta(nivel)).contains(literal):
 		return "nivel horneado"
@@ -324,8 +335,10 @@ func _entrada_existe(nivel: String, entrada: String) -> String:
 		if l.begins_with("[ext_resource") and l.contains("type=\"Script\""):
 			var a: int = l.find("path=\"") + 6
 			var ruta: String = l.substr(a, l.find("\"", a) - a)
-			if FileAccess.file_exists(ruta) and FileAccess.get_file_as_string(ruta).contains(literal):
-				return "texto de script"
+			var codigo: String = FileAccess.get_file_as_string(ruta) if FileAccess.file_exists(ruta) else ""
+			for forma in formas:
+				if codigo.contains(forma):
+					return "texto de script"
 	return ""
 
 
@@ -505,7 +518,7 @@ func _preparar_nivel(nombre: String) -> void:
 				Terreno3D.es_parcial(c0 + Vector2i(0, 1), true)
 	await avanzar(FOTOGRAMAS_FORMAS)
 	var pisadas: Dictionary = await _con_enlaces(_andar_fino(abre), abre)
-	_pisadas_enlaces = pisadas if maqueta.get_node_or_null("ObrasGondemunde") != null else {}
+	_pisadas_enlaces = pisadas if _hubo_enlaces else {}      # 22/12: antes solo con ObrasGondemunde; las escaleras de planta también cuentan
 	if _salida_ruta != "":
 		var c: Vector2i = _celda_de_salida(_salida_ruta)
 		var llega: bool = c.x >= 0 and (pisadas.has(c) or _junto(pisadas, c))
@@ -539,36 +552,85 @@ func _se_pisa_origen(pisadas: Dictionary, abre: Dictionary, c: Vector2i) -> bool
 ## ([{desde, a, abierto}]) dice cuáles son, y esta prueba usa los REALES: desde lo ya pisado, cada enlace abierto cuyo `desde` se pisa lleva a la casilla `a`, y de allí se anda
 ## con las mismas colisiones, hasta que no salen casillas nuevas. El origen cuenta como pisado si se pisa él o si pegada a él hay una pieza cerrada (reja, que el plano da por abierta) y se pisa esa casilla o la de al otro lado: el tramo de escalera queda justo detrás de una reja que el plano da por abierta. NO vale cualquier vecina: las salas de la torre están una sobre otra en el mapa y sus bordes se tocan sin comunicarse. Si un enlace se rompe, lo de al otro lado deja de alcanzarse y la prueba falla.
 ## `-romper-escalera` en la línea de órdenes borra a propósito un enlace de escalera (la prueba de que esto detecta una escalera rota).
+## 22/12/2026 (revisión): las escaleras ya no viven en `ObrasGondemunde` sino en `escenas/escaleras_planta.gd` (nodos del grupo «escaleras_planta» de GondTorre, GondPrision, GondCasas):
+## la prueba buscaba `enlaces()` solo en las obras, no usaba ninguna escalera y no lo decía. Ahora junta los enlaces de las dos fuentes y, si la escena del nivel declara un
+## nodo de escaleras u obras y no sale ni un enlace, lo avisa (AVISO) o falla (FALLO) en vez de callarse.
+func _nodos_de_enlaces() -> Array:
+	var r: Array = []
+	var obras: Node = maqueta.get_node_or_null("ObrasGondemunde") if maqueta != null else null
+	if obras != null:
+		r.append(obras)
+	for n in get_nodes_in_group("escaleras_planta"):
+		if is_instance_valid(n) and not r.has(n):
+			r.append(n)
+	return r
+
+
 func _con_enlaces(pisadas: Dictionary, abre: Dictionary) -> Dictionary:
-	var nodo: Node = maqueta.get_node_or_null("ObrasGondemunde") if maqueta != null else null
-	if nodo == null or not nodo.has_method("enlaces"):
+	_hubo_enlaces = false
+	var nodos: Array = _nodos_de_enlaces()
+	var con_enlaces: Array = []
+	for nd in nodos:
+		if (nd as Node).has_method("enlaces") and not ((nd as Node).call("enlaces") as Array).is_empty():
+			con_enlaces.append(nd)
+	var texto_escena: String = FileAccess.get_file_as_string(Niveles.escena_de(_nivel_actual)) if _nivel_actual != "" else ""
+	if con_enlaces.is_empty():
+		# 22/12/2026: solo cuenta si la escena MONTA un nodo con `pares` (GondCasas y GondPrision cargan el script en el .tscn sin usarlo: no tienen escaleras)
+		if texto_escena.contains("escaleras_planta.gd") and texto_escena.contains("pares = PackedStringArray("):
+			_ok("3 %s desde %s: la escena declara escaleras (escaleras_planta.gd) y la prueba las encuentra con enlaces" % [_nivel_actual, _run_etiqueta], false,
+				"%d nodos de enlaces montados, ninguno con tramos" % nodos.size())
+		elif texto_escena.contains("gondemunde_obras.gd") or not nodos.is_empty():
+			print("AVISO 3 %s desde %s: tiene obras o escaleras montadas pero sin ningún enlace que andar (`enlaces()` vacío o ausente): la prueba no usa ninguna escalera aquí" % [_nivel_actual, _run_etiqueta])
 		return pisadas
-	if nodo.has_method("completar_obras"):
-		nodo.call("completar_obras")            # los puzles de las obras se dan por resueltos (los juega prueba_ruinas01_recorrido.gd)
-		await avanzar(5)
+	for nd in con_enlaces:
+		if (nd as Node).has_method("completar_obras"):
+			(nd as Node).call("completar_obras")     # los puzles de las obras se dan por resueltos (los juega prueba_ruinas01_recorrido.gd)
+			await avanzar(5)
 	if OS.get_cmdline_user_args().has("-romper-escalera"):
-		var disp: Dictionary = nodo.get("_disparos")
-		for c in disp.keys():
-			if String((disp[c] as Dictionary)["texto"]) == "Subir" and String((disp[c] as Dictionary)["a"]) == "p2":
-				disp.erase(c)
-				print("      PRUEBA DE CORTE: se rompe a propósito la escalera de la casilla %s (de p1 a p2); tiene que salir un FALLO" % str(c))
+		var roto: bool = false
+		for nd in con_enlaces:
+			# 22/12: las escaleras de planta guardan sus tramos en `tramos` (casilla → {a, texto}); las obras viejas, en `_disparos`. Se rompe la primera «Subir» que haya.
+			var tramos: Variant = (nd as Node).get("tramos") if (nd as Node).get("tramos") != null else (nd as Node).get("_disparos")
+			if roto or not (tramos is Dictionary):
+				continue
+			for c in (tramos as Dictionary).keys():
+				if String(((tramos as Dictionary)[c] as Dictionary).get("texto", "")) == "Subir":
+					(tramos as Dictionary).erase(c)
+					roto = true
+					print("      PRUEBA DE CORTE: se rompe a propósito la escalera de la casilla %s; tiene que salir un FALLO" % str(c))
+					break
+		if not roto:
+			_ok("3 %s: -romper-escalera encontró una escalera «Subir» que romper" % _nivel_actual, false)
 	var p0: Vector3 = jugador.position
 	var hecho: Dictionary = {}
 	var cambio: bool = true
 	while cambio:
 		cambio = false
-		for e in (nodo.call("enlaces") as Array):
-			var d: Dictionary = e
-			var a: Vector2i = d["a"]
-			if not bool(d["abierto"]) or hecho.has(a) or not _se_pisa_origen(pisadas, abre, d["desde"] as Vector2i):
-				continue
-			hecho[a] = true
-			jugador.position = Terreno3D.centro_de(a, Terreno3D.y_pies(a))
-			var nuevas: Dictionary = _andar_fino(abre)
-			for k in nuevas:
-				pisadas[k] = true
-			cambio = true
+		for nd in con_enlaces:
+			for e in ((nd as Node).call("enlaces") as Array):
+				var d: Dictionary = e
+				var a: Vector2i = d["a"]
+				if not bool(d["abierto"]) or hecho.has(a) or not _se_pisa_origen(pisadas, abre, d["desde"] as Vector2i):
+					continue
+				hecho[a] = true
+				jugador.position = Terreno3D.centro_de(a, Terreno3D.y_pies(a))
+				var nuevas: Dictionary = _andar_fino(abre)
+				for k in nuevas:
+					pisadas[k] = true
+				cambio = true
 	jugador.position = p0
+	_hubo_enlaces = true
+	# 22/12/2026: con los puzles abiertos se tienen que poder usar TODOS los tramos; si falta uno, lo de detrás de la escalera rota no se alcanza.
+	var n_tramos: int = 0
+	var sin_usar: Array = []
+	for nd in con_enlaces:
+		if (nd as Node).is_in_group("escaleras_planta"):
+			for e in ((nd as Node).call("enlaces") as Array):
+				n_tramos += 1
+				if not hecho.has((e as Dictionary)["a"]):
+					sin_usar.append("%s>%s" % [str((e as Dictionary)["desde"]), str((e as Dictionary)["a"])])
+	if n_tramos > 0:
+		_ok("3 %s desde %s: se usan las escaleras de planta (%d de %d tramos)" % [_nivel_actual, _run_etiqueta, n_tramos - sin_usar.size(), n_tramos], sin_usar.is_empty(), "sin usar: %s" % str(sin_usar))
 	print("      enlaces usados (%d): %s" % [hecho.size(), str(hecho.keys())])
 	return pisadas
 
@@ -622,7 +684,7 @@ func _andar_fino(abre: Dictionary) -> Dictionary:
 			if vistos.has(k):
 				continue
 			var c: Vector2i = Terreno3D.celda_de(p)
-			if c.x < 0 or c.y < 0 or c.y >= filas.size() or c.x >= filas[c.y].length() or filas[c.y][c.x] == "#" or filas[c.y][c.x] == "~":
+			if c.x < 0 or c.y < 0 or c.y >= filas.size() or c.x >= filas[c.y].length() or filas[c.y][c.x] == "#" or (filas[c.y][c.x] == "~" and not abre.has(c)):      # 22/12: un puente tendido sobre el agua (la hiedra de GondTorre) sí se pisa
 				vistos[k] = true
 				continue
 			p.y = Terreno3D.y_pies(c)

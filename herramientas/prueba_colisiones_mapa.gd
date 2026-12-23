@@ -29,7 +29,7 @@ extends "res://herramientas/escenario_base.gd"
 
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 ## 22/12/2026: primero la ruta de la demo (lo que se juega); después los mapas antiguos que siguen en el repo.
-const MAPAS: PackedStringArray = ["Bosque01C", "TerrafinaC", "PruebaBosqueProto02", "PruebaMonteSumicio", "PruebaBosqueCabana", "PruebaPtCanouroJefe", "PruebaRuinas01", "PruebaTransitoPantano",
+const MAPAS: PackedStringArray = ["Bosque01C", "TerrafinaC", "PruebaBosqueProto02", "PruebaMonteSumicio", "PruebaBosqueCabana", "PruebaPtCanouroJefe", "PruebaRuinas01", "PruebaGondCasas", "PruebaGondPrision", "PruebaGondTorre", "PruebaTransitoPantano",
 	"PruebaBosque01", "PruebaBosque02", "PruebaCueva", "PruebaCuevaAgua", "PruebaCuevaResonante", "PruebaGrutaBatida",
 	"PruebaPantano", "PruebaPatioChaman", "PruebaSalaChaman", "PruebaSalaEmpuje", "PruebaSalaGolem", "PruebaSalaLimo"]
 
