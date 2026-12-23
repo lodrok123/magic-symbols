@@ -47,6 +47,7 @@ const ESCENAS: Dictionary = {
 	"Bosque01Prototipo01": "res://escenas/Bosque01C.tscn",
 	"Bosque02Prototipo01": "res://escenas/PruebaBosque02Prototipo01.tscn",     # 19/12: prototipo del Bosque 02 (lote bosque02_prototipo); aún fuera de la ruta
 	"Ruinas_01": "res://escenas/PruebaRuinas01.tscn",     # 20/12: Gondemunde dentro del juego (escenas/ruinas01_mundo.gd); 21/12: ya en la ruta
+	"GondLadera": "res://escenas/PruebaGondLadera.tscn",     # 23/12: subnivel de Gondemunde con las cinco salas de rampas y caídas (cr_*). La puerta de Ruinas_01 (casa_ladera) se pone al fusionar las casas
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
