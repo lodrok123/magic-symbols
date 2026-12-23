@@ -18667,3 +18667,10 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Qué cambia:** la gema central ya no enseña fuego, agua o tierra en movimiento; toma un tinte nacarado suave de la esencia activa, con menos brillo. Las esencias, las cuatro gemas y los escudos siguen igual.
 - **También:** más holgura del cuero en el antebrazo de la aventurera (Pablo: «hay huecos raros») y otra postura al inspeccionar la muñeca con manga corta.
 - **Dónde está:** en la rama del juego desde 0d33e1581 (rama de origen `brazal/gemas-nacaradas`, 5764c0f8c). `jugador/interior_brazal.gdshader` se queda sin uso.
+
+
+## 23/12/2026 · El Bosque 03 lleva la caseta, las notas y las tres salas de cuestas
+
+Pregunta: ¿dejo fuera de este playtest las tres salas de cuestas del Bosque 03? Pablo: «busca meterlas bosque 03 es donde vamos a poner la caseta del guardabosques. Ten en cuenta integrar las notas.»
+
+Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos cabañas: la de BosqueCabana, solo por fuera, y la del nivel PuestoLeonardo, con interior, hojas y vigas. Se juntan en el Bosque 03.
