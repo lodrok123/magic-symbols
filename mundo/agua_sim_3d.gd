@@ -234,6 +234,8 @@ func configurar(p_ancho: int, p_alto: int, p_sub: int, p_lado: float, suelo_y: C
 	_pared_de = pared
 	_vasos.clear()
 	_vaso_masc.resize(n)
+	_pozo_masc.resize(n)
+	_pozo_masc.fill(0)
 	_vaso_masc.fill(0)
 	_vasos_sucios = false
 	_img_todo = true
@@ -965,6 +967,8 @@ const VASO_REFRESCO: int = 60           ## pasos entre recálculos de la región
 var _vasos: Dictionary = {}             ## Vector2i (casilla de registro) -> {tau, trozos (por suelo creciente), rect (caja en trocitos), borde (Y de rebose, INF si el vaso está cerrado), valido, avisado}
 var _vaso_masc := PackedByteArray()     ## 1 = el trocito es de un vaso estable válido (no absorbe láminas finas)
 var _vasos_sucios: bool = false
+## 23/12/2026 (Pablo: «Intentemos que el agua deje presencia en pozos de agua»): 1 = fondo de un pozo donde ha caído agua de un hechizo. No se bebe ninguna lámina: lo que se echa a mano se queda y se va sumando.
+var _pozo_masc := PackedByteArray()
 var _vasos_pasos: int = 0
 
 
@@ -1494,12 +1498,12 @@ func _paso(dt: float) -> void:
 				# con `<`, esa lámina se quedaba para siempre (el charco nunca se absorbía ni la casilla se secaba).
 				# La holgura cubre el redondeo de guardar en float32.
 				# (`_vaso_masc`: el suelo de un vaso ESTABLE no se bebe la lámina: la mezcla la reparte pareja por todo el fondo y se perdería más de lo que entra. Solo se mira dentro de este `if`.)
-				if p <= PROF_CHARCO + 1.0e-5 and fuente[i] == 0.0 and fijo[i] == -INF and _vaso_masc[i] == 0:
+				if p <= PROF_CHARCO + 1.0e-5 and fuente[i] == 0.0 and fijo[i] == -INF and _vaso_masc[i] == 0 and _pozo_masc[i] == 0:
 					if hz[i] == 1:
 						absorbido_hz += minf(p, ABSORBE * dt) * area      # (se cuenta la del agua de hechizo, para que echada = presente + absorbida)
 					prof[i] = maxf(0.0, p - ABSORBE * dt)
 					b_ab += p - prof[i]
-				if hz[i] == 1 and prof[i] <= HZ_PELICULA and fuente[i] == 0.0 and fijo[i] == -INF:
+				if hz[i] == 1 and prof[i] <= HZ_PELICULA and fuente[i] == 0.0 and fijo[i] == -INF and _pozo_masc[i] == 0:
 					var bebe: float = minf(prof[i], ABSORBE_HZ * dt)      # la película de un hechizo se la bebe el suelo (la casilla queda empapada, esa agua desaparece)
 					absorbido_hz += bebe * area
 					var a_hz: float = prof[i]
@@ -1692,6 +1696,15 @@ func _recortar_salida(c: Vector2i, q: float) -> void:
 			var j: int = vecinos[i * 4 + k]
 			if j >= 0 and Vector2i((j % w) / sub, (j / w) / sub) != c:
 				caudal[i * 4 + k] *= f
+
+
+## El fondo de estas casillas (un pozo entero) deja de beberse el agua: ver `_pozo_masc`.
+func retener_pozo(celdas: Array) -> void:
+	for c in celdas:
+		if _dentro_casilla(c as Vector2i):
+			for i in _trozos(c as Vector2i):
+				_pozo_masc[i] = 1
+				hz[i] = 0
 
 
 ## Marca como agua de HECHIZO el agua (presente y futura) de los trocitos de una casilla: la de `HechizoVivo._materia_liquido` en suelo sin manantial. Ver HZ_PELICULA.

@@ -160,9 +160,9 @@
    "nivel": "Gondemunde · Torre de Hedra",
    "sala": 0,
    "receta": "Nuevo.",
-   "objetivo": "Agua: flecha.",
-   "antes": "La escalera flotaba. Sin agua, sus tablas están en el fondo del pozo. (seco)",
-   "solucion": "Agua al embudo: el caño llena el pozo y las tablas suben.",
+   "objetivo": "Agua: caño o a mano.",
+   "antes": "La escalera flotaba. Con el poco agua que queda, sus tablas están en el fondo del pozo. (seco)",
+   "solucion": "Agua al embudo: el caño llena el pozo y las tablas suben. Olvidarse del caño y llenar el pozo con agua propia: vale cualquier hechizo que caiga dentro.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_pozo` del catálogo."
   },
   {

@@ -435,6 +435,8 @@
   ],
   "pruebas": [
    "solucion A: golpe agua embudo con flecha desde 4:7 | espera tablas a_ras | espera rj abierta | max 40 | cruza 4:7 a 4:1",
+   "solucion B: golpe agua 4:4 con linea_x+linea_x desde 4:6 sostener 2.9 | reposo 6 | golpe agua 4:4 con linea_x+linea_x desde 4:6 sostener 2.9 | espera tablas a_ras | espera rj abierta | max 20 | cruza 4:7 a 4:1",
+   "nada_poca: golpe agua 4:4 con linea_x desde 4:6 | nunca tablas a_ras | durante 6",
    "nada: nunca tablas a_ras | durante 6",
    "nada_fuego: golpe fuego embudo con flecha desde 4:7 | nunca tablas a_ras | durante 6"
   ]

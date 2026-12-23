@@ -11,7 +11,7 @@
 ;  cofre se abre desde allí. Es la balsa de `cofre_balsa` sin manantial ni desagüe: aquí el agua la pone la jugadora.
 ; prueba solucion A: golpe agua 4:3 con linea_x desde 4:6 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30
 ; prueba nada_sin_sostener: golpe agua 4:3 con linea_x desde 4:6 | nunca balsa a_flote | durante 8
-; prueba nada_flecha: golpe agua 4:3 con flecha desde 4:6 | nunca balsa a_flote | durante 8
+; prueba nada_flecha: golpe agua 4:3 con flecha desde 4:6 | nunca balsa atracada | durante 8
 #########
 #########
 ###ccc###

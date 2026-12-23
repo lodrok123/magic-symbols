@@ -55,6 +55,7 @@ uniform vec4 mascara_rect = vec4(0.0, 0.0, 1.0, 1.0);   // ancho y alto (u) del 
 uniform vec3 zona = vec3(0.0, 0.0, 1.0);                // esquina (x, z) y lado (u) de la zona de ondas
 uniform float mascara_activa = 0.0;
 uniform float minima = 0.05;
+uniform float borra = 0.0;                              // 1 = escribe agua en calma sin leer nada (los primeros fotogramas)
 
 vec2 leer(vec2 uv) {
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
@@ -87,6 +88,10 @@ void fragment() {
 			h = 0.0;
 		}
 	}
+	if (borra > 0.5 || !(abs(hn) < 4.0) || !(abs(h) < 4.0)) {      // la negación también caza los valores que no son un número
+		hn = 0.0;
+		h = 0.0;
+	}
 	COLOR = vec4(hn, h, 0.0, 1.0);
 }
 """
@@ -100,6 +105,10 @@ var _desplaza := Vector2.ZERO
 var _cola: Array = []                   ## [Vector4(u, v, fuerza, radio_uv)] por aplicar en el próximo paso
 var _render: AguaRender3D = null
 var _listo: bool = false
+## 23/12/2026: las dos texturas nacen con lo que hubiera en la memoria de la tarjeta (medido: alturas de 65504 y 28 000 texels sin valor). Como cada paso lee el anterior, el agua recién mojada salía
+## blanca de espuma medio minuto o para siempre, unas partidas sí y otras no. Estos fotogramas las dejan a cero antes del primer paso; los impulsos esperan en la cola.
+const FOTOGRAMAS_LIMPIA: int = 3
+var _limpia: int = FOTOGRAMAS_LIMPIA
 
 
 func _ready() -> void:
@@ -305,6 +314,14 @@ func _process(delta: float) -> void:
 	if absf(salto.x) >= 1.0 or absf(salto.y) >= 1.0:
 		_desplaza += Vector2(roundf(salto.x), roundf(salto.y)) / float(tam)
 		_origen += Vector2(roundf(salto.x), roundf(salto.y)) * texel
+	if _limpia > 0:
+		_limpia -= 1
+		for i in 2:
+			_mat[i].set_shader_parameter("borra", 1.0 if _limpia > 0 else 0.0)
+			if _limpia > 0:
+				_vp[i].render_target_update_mode = SubViewport.UPDATE_ONCE
+		if _limpia > 0:
+			return
 	_acum += delta
 	var n: int = mini(int(_acum * pasos_por_segundo), 4)          # nunca más de 4 pasos por fotograma (evita la espiral)
 	_acum = minf(_acum, 4.0 / pasos_por_segundo)

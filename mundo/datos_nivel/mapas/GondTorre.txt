@@ -36,9 +36,9 @@
 ; techo -1 13 50 33
 ; techo -1 -1 15 12
 
-; ---- EL POZO DE LA ESCALERA (gs_pozo) · La escalera flotaba. Sin agua, sus tablas están en el fondo del pozo. ----
+; ---- EL POZO DE LA ESCALERA (gs_pozo) · La escalera flotaba. Con el poco agua que queda, sus tablas están en el fondo del pozo. ----
 ; pieza cat1_rj puerta 7 21 modelo=reja abierto=gondtorre.gs_pozo.puerta
-; pieza cat1_pozo cuenca 5 23 celdas=5,23..9,25
+; pieza cat1_pozo cuenca 5 23 celdas=5,23..9,25 nivel=0.35 estable=si
 ; pieza cat1_cano manantial 5 23 caudal=8 volumen=0 rampa=no inicia=no
 ; pieza cat1_tablas puente_tablas 7 25 celdas=7,25+7,24+7,23 margen=0.2
 ; pieza cat1_embudo pulsador 9 26 modo=agua rearme=2

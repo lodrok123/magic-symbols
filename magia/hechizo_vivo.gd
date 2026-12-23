@@ -965,6 +965,11 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	if not seco and lanz != null and lanz.is_inside_tree():
 		_haz_antorchas_pared(ctx)
 	_materia_haz(ctx)
+	if not seco and not paso_sostenido and estado == "liquido":
+		# 23/12: el haz suelto también deja agua en el pozo que cruza (sostenido, sigue echando `HAZ_AGUA_U3_S`: `Lanzador3D._llenar_con_haz`).
+		var hundidas: Array = celdas.filter(func(c: Variant) -> bool: return Terreno3D.es_hueco_cauce(c as Vector2i))
+		if not hundidas.is_empty():
+			echar_en_pozo(hundidas, _agua_por_tinta())
 	if not seco and elemento == "tierra" and lanz != null:
 		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
 		_haz_empuja_rocas(c0, d2)
@@ -2103,6 +2108,34 @@ static func perfil_solido(c: Vector2i, ctx: Dictionary) -> Dictionary:
 	return {"escala": Vector3(exz, ey, exz), "desplaza": Vector3(hacia_centro.x, -Terreno3D.ALTO_NIVEL * (1.0 - ey) * 0.5, hacia_centro.y)}
 
 
+## 23/12/2026 (Pablo: «No habría que tener miedo a que una solución a un puzzle no sea "usar el mecanismo del agua" que se ha preparado y directamente llenamos una piscina. Romper el juego
+## también es divertido»; «Intentemos que el agua deje presencia en pozos de agua»). Todo hechizo de agua que cae en un pozo (`Terreno3D.es_hueco_cauce`: cuenca o cauce hondo) deja en él agua que
+## se queda, según lo que ha costado: `POZO_U3_POR_TINTA` u³ por punto de tinta, y nunca menos que el agua de su volumen. Fuera de los pozos no cambia nada.
+static var POZO_U3_POR_TINTA: float = 0.5
+
+func _agua_por_tinta() -> float:
+	return h.coste_tinta * POZO_U3_POR_TINTA / float(copias_de_proyectil(h))
+
+
+static func echar_en_pozo(celdas: Array, volumen: float) -> void:
+	var sim: AguaSim3D = Terreno3D.agua_sim
+	if sim == null or celdas.is_empty():
+		return
+	# El pozo entero (las casillas hundidas que se tocan por un lado) retiene el agua, no solo donde cae.
+	var visto: Dictionary = {}
+	var cola: Array = celdas.duplicate()
+	while not cola.is_empty() and visto.size() < 400:
+		var c: Vector2i = cola.pop_back()
+		if visto.has(c) or not Terreno3D.en_mapa(c) or not Terreno3D.es_hueco_cauce(c):
+			continue
+		visto[c] = true
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			cola.append(c + d)
+	sim.retener_pozo(visto.keys())
+	for c in celdas:
+		sim.anadir(Lanzador3D.centro_de(c as Vector2i, Terreno3D.alto_agua), volumen / float(celdas.size()), Terreno3D.casilla * 0.5)
+
+
 ## LÍQUIDO: agua en la simulación proporcional al volumen del elipsoide (`Sigils.volumen_agua_v2`, casillas³ × casilla³ = u³), repartido a partes iguales entre las casillas libres. Cada
 ## casilla echa su parte en T_LLENADO_V2 s y se apaga sola (fuente_en + limitar_fuente). Si la casilla ya tenía un manantial (un río, un surtidor) NO se
 ## pisa: ahí el agua se añade de golpe (anadir). El agua no se apila: los niveles no cuentan (el volumen ya los lleva), y H4 sigue: nada sobre tierra.
@@ -2126,6 +2159,14 @@ func _materia_liquido(ctx: Dictionary) -> int:
 	if MURO_AGUA_HACIA_DELANTE and lanz != null and h.solidez > 0.0 and h.glifos_linea() > 0 and not h.viaja:
 		libres = _casillas_agua_delante(libres, ctx["dir"] as Vector3)      # 21/11: el muro moja hacia delante, no a los dos lados
 	var parte: float = total / float(libres.size())
+	var pozos: Array = libres.filter(func(c: Variant) -> bool: return Terreno3D.es_hueco_cauce(c as Vector2i))
+	if not pozos.is_empty():
+		var toca: float = float(pozos.size()) / float(libres.size())
+		var al_pozo: float = maxf(total, _agua_por_tinta() * float(ctx.get("fraccion", 1.0))) * toca
+		_despues(tiempo_caida(ctx["g"]), func() -> void: echar_en_pozo(pozos, al_pozo))
+		libres = libres.filter(func(c: Variant) -> bool: return not pozos.has(c))
+		if libres.is_empty():
+			return n_ocupa
 	# El agua entra en la simulación cuando la masa del VFX por estado ha caído (t_caida); la solidez, si hay, protege desde el principio.
 	var echar: Callable = func() -> void:
 		for c in libres:
@@ -4107,6 +4148,11 @@ func _aplicar_materia_en_el_sitio(pos: Vector3, dir: Vector3) -> void:
 		celdas = celdas.filter(func(c: Vector2i) -> bool: return Terreno3D.letra_de(c) != "~")
 	if celdas.is_empty():
 		return
+	if estado == "liquido" and Lanzador3D.bloqueada(Terreno3D.celda_de(pos)):
+		# 23/12: contra la pared de un pozo, el agua escurre al pozo.
+		var antes: Vector2i = Terreno3D.celda_de(pos - dir.normalized() * Terreno3D.casilla)
+		if Terreno3D.en_mapa(antes) and Terreno3D.es_hueco_cauce(antes) and not celdas.has(antes):
+			celdas = [antes]
 	var niveles: int = Lanzador3D.GeometriaV2.niveles(g)
 	var vida: float = h.persiste + h.permanencia if (h.persiste + h.permanencia) > 0.0 else -1.0       # -1 = cada materia usa la suya de siempre
 	var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas, "niveles": niveles, "vida": vida,

@@ -423,9 +423,10 @@ nada_solo_piedra: reposo 4 | empuja ro n 1 | cruza 6:6 a 6:2 con_dano
 nada_fuego: reposo 4 | golpe fuego boca_a con flecha desde 2:6 | cruza 6:6 a 6:4 con_dano''')
 
 # ---- TORRE DE HEDRA: el depósito de agua se sube llenándolo ------------------------------------------------------------
-sala('gs_pozo', titulo='El pozo de la escalera', tipo='paso', necesita='agua+flecha | agua+haz', forma='flecha', resuelto='rj.abierta',
-     abandono='seco', que='La escalera flotaba. Sin agua, sus tablas están en el fondo del pozo.',
-     alternativas=['Agua al embudo: el caño llena el pozo y las tablas suben.'],
+sala('gs_pozo', titulo='El pozo de la escalera', tipo='paso', necesita='agua+flecha | agua+haz', forma='caño o a mano', resuelto='rj.abierta',
+     abandono='seco', que='La escalera flotaba. Con el poco agua que queda, sus tablas están en el fondo del pozo.',
+     alternativas=['Agua al embudo: el caño llena el pozo y las tablas suben.',      # 23/12 (Pablo: «directamente llenamos una piscina. Romper el juego también es divertido»)
+                   'Olvidarse del caño y llenar el pozo con agua propia: vale cualquier hechizo que caiga dentro.'],
      plano='''
 ####.####
 ####R####
@@ -438,7 +439,7 @@ sala('gs_pozo', titulo='El pozo de la escalera', tipo='paso', necesita='agua+fle
 ####.####''',
      piezas='''
 ; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza pozo cuenca 2 3 celdas=2,3..6,5
+; pieza pozo cuenca 2 3 celdas=2,3..6,5 nivel=0.35 estable=si
 ; pieza cano manantial 2 3 caudal=8 volumen=0 rampa=no inicia=no
 ; pieza tablas puente_tablas 4 5 celdas=4,5+4,4+4,3 margen=0.2
 ; pieza embudo pulsador 6 6 modo=agua rearme=2
@@ -447,6 +448,8 @@ sala('gs_pozo', titulo='El pozo de la escalera', tipo='paso', necesita='agua+fle
 ; puzle abre cuando=tablas.a_ras hace=rj.abrir''',
      pruebas='''
 solucion A: golpe agua embudo con flecha desde 4:7 | espera tablas a_ras | espera rj abierta | max 40 | cruza 4:7 a 4:1
+solucion B: golpe agua 4:4 con linea_x+linea_x desde 4:6 sostener 2.9 | reposo 6 | golpe agua 4:4 con linea_x+linea_x desde 4:6 sostener 2.9 | espera tablas a_ras | espera rj abierta | max 20 | cruza 4:7 a 4:1
+nada_poca: golpe agua 4:4 con linea_x desde 4:6 | nunca tablas a_ras | durante 6
 nada: nunca tablas a_ras | durante 6
 nada_fuego: golpe fuego embudo con flecha desde 4:7 | nunca tablas a_ras | durante 6''')
 

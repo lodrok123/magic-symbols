@@ -1816,6 +1816,7 @@ func _llenar_con_haz(segundos: float) -> void:
 	if hondas.is_empty():
 		return
 	var vol: float = Hechizo.HAZ_AGUA_U3_S * segundos * mult / float(hondas.size())
+	HechizoVivo.echar_en_pozo(hondas, 0.0)      # 23/12: el pozo retiene lo que le echa el haz
 	for c in hondas:
 		Terreno3D.agua_sim.anadir(Terreno3D.centro_de(c as Vector2i, Terreno3D.y_pies(c as Vector2i)), vol)
 	vertido_haz += vol * float(hondas.size())

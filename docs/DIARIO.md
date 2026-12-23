@@ -18716,3 +18716,12 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **Gota de tinta y moneda** («esta textura tiene muy mala calidad», «vamos a ir mejorando el drop del escenario»): la gota tiene luz propia, contorno y brillos, y el charco es redondo; la moneda tiene cordón y trisquel. El resto del botín sigue igual.
 - **Fuera de las notas, visto en el registro:** al entrar en el lagar salía antes el rótulo del horno. Corregido en `zonas_3d.gd`: durante el viaje no se cambia de zona.
 - **Rendimiento en esa partida:** 59 fps de media.
+
+## 23/12/2026 · Agua que se queda en los pozos
+
+- **DECISIÓN de Pablo:** «Creo que no habria que tener miedo a que una solucion a un puzzle no sea por ejemplo "usar el mecanismo del agua" que se ha preparado y directamente llenamos una piscina. Romper el juego tambien es divertido. Lo digo para los casos de vasos comunicantes etc.. Intentemos que el agua deje presencia en pozos de agua.»
+- **Lo que pasaba** (medido en el aljibe de la prisión): solo el haz dejaba agua. El toque y la flecha, nada; el muro y la ola la perdían en 14 s, porque el suelo se bebe el agua de hechizo en láminas de menos de 5 cm, también dentro de un pozo.
+- **Regla nueva, en todos los niveles:** el agua de un hechizo que cae en un pozo (cuenca o cauce hondo) se queda y se suma. Cada hechizo deja 0,5 u³ por punto de tinta (`HechizoVivo.POZO_U3_POR_TINTA`), y nunca menos que su propio volumen: toque 2, flecha 5, haz 4, muro de tres rayas 11, ola 9. El haz sostenido sigue echando 4 u³ por segundo encima de eso. El fondo ya no se bebe nada (`AguaSim3D.retener_pozo`). El sello de suelo moja a los pies y una flecha que pasa por encima no deja agua.
+- **El pozo de la escalera de la Torre** se puede llenar a mano: tiene ya un fondo de agua y el embudo deja de ser obligatorio. Las demás salas con pozo ya lo permitían.
+- **Fallo encontrado de paso:** la primera salpicadura de una partida creaba la textura de las ondas sin ponerla a cero y el agua podía salir blanca de espuma, unas veces sí y otras no, en cualquier nivel. Corregido en `AguaOndas3D`.
+- **Lo que deja de tener sentido:** la lámina `lm_ni_una_gota` («Ni una gota de más», sin validar) pide medir gotas exactas y un solo toque ya se pasa. Es la misma idea del vaso del aljibero, descartada el 23/12.
