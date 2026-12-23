@@ -18682,3 +18682,13 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **Bosque 02 · La cornisa** (`BosqueProto02`, claro x13-24, y43-48): dos goblins en alto y uno abajo. Se les tira por el borde a golpes, con el barril o con la roca; al vencerlos sale el cofre. El claro se cruza sin subir. Para la terraza se quitaron árboles en x15-22, y43-44.
 - **Arreglado de paso:** en lo alto de una terraza del bosque ahora crece hierba, y los enemigos que nacen en ella están a su altura desde el principio.
 - **Probado** en los dos niveles con `herramientas/prueba_cuestas_bosques.gd`: 0 fallos. Sin jugar. Se juega con `tools/probar_cuestas_bosques.cmd`.
+
+## 23/12/2026 · El resto de las salas de cuestas, en la ruta
+
+- **DECISIÓN de Pablo (chat, 22/12):** «commit cuando acabes de medir mete el resto de salas despues». Entran las diez que faltaban. Sobre las tres del Bosque 03: «busca meterlas bosque 03 es donde vamos a poner la caseta del guardabosques. Ten en cuenta integrar las notas».
+- **Bosque 01 · El vallecito** (`Bosque01Prototipo01`, x25-37, y33-40, prefijo cats21). El nivel está horneado y retocado a mano: no se ha regenerado. Se han quitado 63 árboles del hueco y nueve árboles y rocas pasan a ser muros de ruina.
+- **Bosque 02 · Desde arriba** (cat20, x78-90, y60-68) y **El contrapeso** (cat21, x59-70, y32-39), en `BosqueProto02`.
+- **Bosque 03 · Lo que pesa no sube** (cat14, x20-32, y49-58) y **La hondonada** (cat15, x45-57, y41-49), en `BosqueCabana`. Las rejas se quedan abiertas al volver. Cambiarán de sitio cuando ese mapa se recorte para la casa de Leonardo.
+- **La ladera** (`GondLadera`, nivel nuevo colgado de Gondemunde): las cinco salas de ruinas `cr_*` en fila, ninguna cierra el paso. **Falta su puerta en Ruinas_01** (`casa_ladera`): espera a que se fusionen las casas del barrio.
+- **Trampa de un nivel horneado:** `; muros_ruina` no levanta muros; solo se ve lo que hay en `Borde` del `.tscn`. Hay que poner allí las piezas `ss_wall_*` con sus metadatos (`bloquea`).
+- **Probado:** `prueba_cuestas_ruta.gd` (cinco del bosque), `prueba_cuestas_ruinas.gd -- nivel=GondLadera` y `prueba_camino_transitable.gd` en los tres bosques. Sin jugar y sin medir el coste en ms de las nuevas. Se juegan con `tools/probar_cuestas_bosques.cmd`.
