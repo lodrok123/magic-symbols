@@ -51,6 +51,7 @@ const ESCENAS: Dictionary = {
 	"GondCasas": "res://escenas/PruebaGondCasas.tscn",
 	"GondPrision": "res://escenas/PruebaGondPrision.tscn",
 	"GondTorre": "res://escenas/PruebaGondTorre.tscn",
+	"GondLadera": "res://escenas/PruebaGondLadera.tscn",     # 23/12: subnivel de Gondemunde con las cinco salas de rampas y caídas (cr_*). La puerta de Ruinas_01 (casa_ladera) se pone al fusionar las casas
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
