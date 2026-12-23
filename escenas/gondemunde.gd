@@ -329,6 +329,8 @@ func _s(x:float,y:float,z:float,w:float,h:float,d:float,col:=PIEDRA,a:=0.,b:=0.)
 ## el murete de cada lado. PASOS = lo que queda libre, en (|x|, z). `_cortes` = tramos abiertos del `_muro` que se está levantando, a lo largo de él: sus piedras se
 ## labran en `_descarte`, para gastar la misma semilla y no mover el resto del decorado.
 const PASOS:Array[Rect2]=[Rect2(9.7,5.9,6.2,2.5),Rect2(9.7,11.7,6.2,4.4)]
+## 23/12/2026: la subida a La ladera (nivel GondLadera), por un portillo de roble en el murete del este, junto a la casa del barquero: lo que queda libre delante y detrás, en (x, z).
+const PASO_LADERA:=Rect2(12.95,14.9,1.7,3.6)
 var _cortes:Array[Vector2]=[]
 var _descarte=null
 var _de_obra:=false      ## lo que se pone aposta en un paso (la casa, sus losas) no se quita
@@ -336,7 +338,7 @@ var _de_obra:=false      ## lo que se pone aposta en un paso (la casa, sus losas
 func _en_paso(p:Vector3,margen:float)->bool:
 	for paso in PASOS:
 		if p.y<1.2 and paso.grow(margen).has_point(Vector2(absf(p.x),p.z)): return true
-	return false
+	return p.y<1.2 and PASO_LADERA.grow(margen).has_point(Vector2(p.x,p.z))
 
 func _muro(x:float,z:float,w:float,h:float,d:=.75,giro:=0.,tinte:=PIEDRA,y:=0.):
 	var prev:=tr
@@ -465,7 +467,13 @@ func _via():
 		_tope(lado*10.65,2.9,1.,5.8)
 		_tope(lado*10.65,10.,.9,2.8)
 		_tope(lado*10.65,15.45,.8,2.)
-		_tope(lado*13.4,16.4,6.5,.6)
+		if lado<0: _tope(lado*13.4,16.4,6.5,.6)
+		else:
+			_tope(11.55,16.4,2.8,.6)
+			_tope(15.65,16.4,2.,.6)
+			var portillo:=_tope(13.8,16.62,1.7,.24)       # cerrado: se cruza con E (pieza `a_ladera` del mapa). Bajo, para que la cámara no choque con él
+			(portillo.shape as BoxShape3D).size.y=1.2
+			portillo.position.y=.1
 		_tope(lado*16.3,15.,.6,3.2)
 		_tope(lado*16.3,8.5,.6,3.4)
 		_tope(lado*11.5,4.3,1.2,.7)
@@ -665,13 +673,29 @@ func _barrio():
 	_tope(3.51,16.9,1.41,2.2)
 	_fin("Viviendas")
 
+## 23/12/2026: el portillo de La ladera: cinco tablas entre los dos postes, con sus travesaños y sus herrajes por las dos caras (la cámara lo ve por detrás).
+func _portillo(x:float,z:float):
+	for i in 5:
+		_s(x+(i-2)*.25,.58+.03*sin(i*2.1),z,.235,1.04,.07,ROBLE)
+	for y in [.28,.86]:
+		for s in [-1,1]:
+			_s(x,y,z+s*.055,1.24,.13,.05,ROBLE)
+			_s(x-.4,y,z+s*.086,.42,.06,.02,HIERRO)
+	_s(x+.47,.6,z,.07,.2,.22,HIERRO)
+
 ## 22/12/2026: el rellano de cada casa de los lados: el murete que lo cierra por fuera y las losas desde la senda hasta la puerta. No gasta semilla.
 func _rellanos():
 	var estado:=rng.state
 	var estado_borde:=borde.state
 	_de_obra=true
 	for lado in [-1,1]:
-		_muro(lado*13.4,16.4,6.5,.86,.68)
+		if lado<0: _muro(lado*13.4,16.4,6.5,.86,.68)
+		else:
+			_muro(11.55,16.4,2.8,.86,.68)
+			_muro(15.65,16.4,2.,.86,.68)
+			for x in [12.95,14.65]: _poste(x,16.4,1.55,.42)
+			_franja(13.15,14.45,15.,18.4,false,false)
+			_portillo(13.8,16.6)
 		_muro(lado*16.3,14.9,2.6,.86,.68,PI*.5)
 		_muro(lado*16.3,8.5,3.3,.86,.68,PI*.5)
 		_muro(lado*10.65,15.4,1.9,.86,.8,PI*.5)

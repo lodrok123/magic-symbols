@@ -18725,3 +18725,16 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **El pozo de la escalera de la Torre** se puede llenar a mano: tiene ya un fondo de agua y el embudo deja de ser obligatorio. Las demás salas con pozo ya lo permitían.
 - **Fallo encontrado de paso:** la primera salpicadura de una partida creaba la textura de las ondas sin ponerla a cero y el agua podía salir blanca de espuma, unas veces sí y otras no, en cualquier nivel. Corregido en `AguaOndas3D`.
 - **Lo que deja de tener sentido:** la lámina `lm_ni_una_gota` («Ni una gota de más», sin validar) pide medir gotas exactas y un solo toque ya se pasa. Es la misma idea del vaso del aljibero, descartada el 23/12.
+
+## 23/12/2026 · Las casas de Gondemunde, en la rama principal, y la puerta de La ladera
+
+- **DECISIÓN de Pablo (chat, 23/12):** «Fusiónalas». `claude/gondemunde-casas` (33aae8799) entra en `demo/puzles-por-bioma`. Trae las ocho casas, la Prisión Moura con sus dos peleas y la Torre de Hedra. Esa rama llevaba dentro parte de `playtest/demo-01`, así que entran también: reintentar en los jefes, glifos por categoría en el libro, la build de la demo, el puesto de Leonardo y arreglos de menús y salidas.
+- **La ladera ya tiene puerta:** un portillo de roble entre dos postes, en el murete del este, delante de la casa del barquero. Se cruza con E y se sale al mismo sitio, por abajo o por arriba. El nivel pasa a ser subnivel de Gondemunde (`Niveles.SUBNIVELES`), con su nombre en el mapa.
+- **La E no se confunde:** la salida está en la casilla de detrás del portillo (15,23) con alcance 2,9, y la puerta del barquero baja de 1,9 a 1,6. En ningún sitio que se pise responden las dos.
+- **Trampa de cámara:** un tope alto (3 u) al sur de la jugadora le pega la cámara a la espalda. El del portillo mide 1,2, como el del pozo del patio.
+- **Pruebas:** `prueba_puerta_ladera` (nueva: ida y vuelta con la tecla) y `prueba_barrio_rellanos`, 0 fallos. Sin jugar por Pablo.
+
+## 23/12/2026 · Gondemunde con las notas del segundo playtest, en la rama principal
+
+- **DECISIÓN de Pablo (chat, 23/12):** «Fusiónala». `claude/gondemunde-casas` (a38aaf450) entra en `demo/puzles-por-bioma`: las nueve notas, el agua que se queda en los pozos y el arreglo del agua blanca. Convive con el portillo de La ladera.
+- **Viene dentro** lo que esa rama llevaba de `playtest/demo-01` hasta 03eb45f1b: la vuelta a la muralla con el grimorio, el sello del agua en el cofre de Marimanta y el final de la demo en la última reja de Gondemunde.

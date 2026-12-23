@@ -47,11 +47,11 @@ const ESCENAS: Dictionary = {
 	"Bosque01Prototipo01": "res://escenas/Bosque01C.tscn",
 	"Bosque02Prototipo01": "res://escenas/PruebaBosque02Prototipo01.tscn",     # 19/12: prototipo del Bosque 02 (lote bosque02_prototipo); aún fuera de la ruta
 	"Ruinas_01": "res://escenas/PruebaRuinas01.tscn",     # 20/12: Gondemunde dentro del juego (escenas/ruinas01_mundo.gd); 21/12: ya en la ruta
+	"GondLadera": "res://escenas/PruebaGondLadera.tscn",     # 23/12: subnivel de Gondemunde con las cinco salas de rampas y caídas (cr_*); se entra por el murete del este (a_ladera)
 	# 22/12: los subniveles de Gondemunde (herramientas/montar_gondemunde.py): cuatro casas del barrio, la Prisión Moura y la Torre de Hedra.
 	"GondCasas": "res://escenas/PruebaGondCasas.tscn",
 	"GondPrision": "res://escenas/PruebaGondPrision.tscn",
 	"GondTorre": "res://escenas/PruebaGondTorre.tscn",
-	"GondLadera": "res://escenas/PruebaGondLadera.tscn",     # 23/12: subnivel de Gondemunde con las cinco salas de rampas y caídas (cr_*). La puerta de Ruinas_01 (casa_ladera) se pone al fusionar las casas
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
@@ -99,7 +99,7 @@ const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina
 
 
 ## 22/12/2026: subniveles que cuelgan de un nivel de la ruta (se entra y se sale por él). Son de la ruta (mismos hechizos, sin teclas de prueba) sin ser un tramo de `RUTA_DEMO`.
-const SUBNIVELES: Dictionary = {"GondCasas": "Ruinas_01", "GondPrision": "Ruinas_01", "GondTorre": "Ruinas_01"}
+const SUBNIVELES: Dictionary = {"GondCasas": "Ruinas_01", "GondPrision": "Ruinas_01", "GondTorre": "Ruinas_01", "GondLadera": "Ruinas_01"}
 
 
 ## ¿Es un nivel de la ruta de la demo?
@@ -159,6 +159,7 @@ const NOMBRES_VISIBLES: Dictionary = {
 	"GondCasas": "Casas de Gondemunde",               # los tres subniveles (`SUBNIVELES`), con el nombre que llevan en el mapa (Cartografia.NOMBRES)
 	"GondPrision": "Prisión Moura",
 	"GondTorre": "Torre de Hedra",
+	"GondLadera": "La ladera",
 	"TransitoPantano": "Camino al pantano",
 }
 

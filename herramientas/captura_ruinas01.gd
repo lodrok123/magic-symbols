@@ -13,6 +13,7 @@ const PUNTOS: Array = [
 	["8_aljibero", Vector2i(14, 18)],
 	["9_barca", Vector2i(14, 21)],
 	["10_rincon", Vector2i(13, 14)],     # el murete del nordeste
+	["11_ladera", Vector2i(15, 22)],     # 23/12: el hueco del murete que sube a La ladera
 ]
 
 
