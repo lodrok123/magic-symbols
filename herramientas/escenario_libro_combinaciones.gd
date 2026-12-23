@@ -146,9 +146,9 @@ func _kit_completo() -> bool:
 static func _tras_regla_lineas(glifos: Array) -> Array:
 	var quedan: Array = []
 	for g in glifos:
-		var contraria: String = Sigils.linea_contraria(String(g))
-		if Sigils.LINEAS_SIN_MEZCLA and contraria != "" and quedan.has(contraria):
-			quedan = quedan.filter(func(x) -> bool: return Sigils.linea_contraria(String(x)) == "")
+		# 22/12/2026: la regla lee la tabla de categorías (`Sigils.formas_chocan`): se van las formas que chocan con la nueva y la nueva no entra.
+		if quedan.any(func(x: Variant) -> bool: return Sigils.formas_chocan(String(x), String(g))):
+			quedan = quedan.filter(func(x: Variant) -> bool: return not Sigils.formas_chocan(String(x), String(g)))
 			continue
 		quedan.append(g)
 	return quedan

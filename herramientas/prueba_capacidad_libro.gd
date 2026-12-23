@@ -69,11 +69,13 @@ func _init() -> void:
 	_ok(_cuenta(p, true) == 4 and _cuenta(p, false) == _con_dibujo(), "lleno: la página derecha pinta los 4 elementos y los %d de los 6 glifos que tienen dibujo (%d, %d; «altura» aún no tiene glifo en Sigils.GLYPHS)" % [_con_dibujo(), _cuenta(p, true), _cuenta(p, false)])
 	_ok(libro.get("cerradas") == [2, 3], "y deja cerradas 2 casillas de elemento y 3 de glifo de la lámina (6 y 9): %s" % str(libro.get("cerradas")))
 	Lanzador3D.aplicar_progresion("bosque")
+	Repertoire.libro = "bosque"          # 22/12/2026: los kits ponen ya el libro «avanzado», que pinta otra leyenda; aquí se cuenta la de la lámina «bosque», como arriba
 	libro.set("pintados", [])
 	libro.call("_draw_legend")
 	p = libro.get("pintados")
 	_ok(_cuenta(p, true) == 1 and _cuenta(p, false) == 1 and libro.get("cerradas") == [2, 3], "al empezar el bosque (fuego + flecha): 1 y 1 pintados, y las cerradas son las mismas (lo abierto es la capacidad, no lo ganado)")
 	Lanzador3D.aplicar_progresion("pruebas")
+	Repertoire.libro = "bosque"
 	libro.set("pintados", [])
 	libro.call("_draw_legend")
 	p = libro.get("pintados")

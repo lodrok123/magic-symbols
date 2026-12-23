@@ -265,7 +265,7 @@ const CLAVES: Dictionary = {
 	"mazo_colgado": {"arde": "b"},        # 15/12: `arde=no`: el fuego no suelta el amarre
 	"torno": {"molino": "id", "pide": "f", "ayuda": "f", "lado": "s:n|e|s|o"},        # 16/12: torno de dos marchas
 	"ascensor": {"plato": "celdas", "pide": "f", "niveles": "f", "cornisa": "celdas", "vel": "f"},        # 20/12: ascensor de contrapeso (PlataformaContrapeso3D)
-	"tinaja_fragil": {},
+	"tinaja_fragil": {"vierte": "s:n|e|s|o", "volumen": "f"},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f", "niebla": "b"},      # 15/12: `niebla=si` = su vapor es una pantalla que corta la vista
 	"nexo": {},
@@ -321,7 +321,7 @@ const CLAVES: Dictionary = {
 	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f", "carga": "b", "roca": "s:mediana|pequena"},        # 15/12: `carga=si`: la tierra la carga (cala más) y el agua la descarga
 	"viga_baja": {"limite": "f", "eje": "s:x|z"},        # 15/12: solo pasa la balsa que cala `limite` o más (0,26); `eje=z`: la viga va de norte a sur
 	"vado": {"limite": "f"},        # 15/12: solo pasa la balsa que cala `limite` o menos (0,24)
-	"colgante": {"alto": "b", "tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f", "chorro": "f", "justa": "f", "pesa": "f"},      # 18/12: chorro= (cubo o tinaja de la balanza que llena el haz de agua sostenido) · justa=/pesa= (la balanza justa)        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
+	"colgante": {"alto": "b", "tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "fuga": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f", "chorro": "f", "justa": "f", "pesa": "f"},      # 18/12: chorro= (cubo o tinaja de la balanza que llena el haz de agua sostenido) · justa=/pesa= (la balanza justa)        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
@@ -343,7 +343,7 @@ const CLAVES: Dictionary = {
 	"pared_hueca": {"flag": "flag", "mira": "s:n|e|s|o"},
 	"jarron": {"botin": "botin", "cantidad": "f", "alto": "b", "celdas": "celdas", "modelo": "s:caja|jarron|anfora_asas_a|anfora_asas_b", "contenido": "s:resina|agua|baba|humo"},
 	"caja": {"botin": "botin", "cantidad": "f", "pequena": "b", "celdas": "celdas"},
-	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b", "rotulo":"nombre"},
+	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b", "rotulo":"nombre", "alcance": "f"},
 	"entrada": {"mira": "s:n|e|s|o"},
 	"guardian": {"en": "celdas", "cada": "f", "elemento": "s:fuego|agua|hielo|tierra|rayo|viento", "cerca": "f", "roto": "b"},
 	"puente": {"celdas": "celdas", "estilo": "s:losas|raices|zarcillos|barro|levadizo", "tendido_si": "expr", "dir": "s:n|e|s|o", "arde": "b", "reaviva": "f", "cuerda_a": "id", "cuerda_b": "id"},

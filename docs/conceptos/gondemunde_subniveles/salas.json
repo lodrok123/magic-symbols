@@ -1,0 +1,559 @@
+[
+ {
+  "cid": "gs_horno",
+  "nivel": "GondCasas",
+  "pref": "cat1_",
+  "x": 3,
+  "y": 3,
+  "w": 9,
+  "h": 8,
+  "titulo": "El horno comunal",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe fuego cp con flecha desde 2:6 | espera cp tirando | espera rj abierta | max 10 | abre cofre",
+   "solucion B: empuja ro e 2 | espera placa activo | espera rj abierta | max 10 | abre cofre",
+   "nada: nunca rj abierta | durante 5",
+   "nada_agua: golpe agua cp con flecha desde 2:6 | nunca rj abierta | durante 5"
+  ]
+ },
+ {
+  "cid": "gs_bodega",
+  "nivel": "GondCasas",
+  "pref": "cat2_",
+  "x": 17,
+  "y": 3,
+  "w": 9,
+  "h": 8,
+  "titulo": "La bodega hundida",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "###...###",
+   "####.####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: lleva ba 4:3 desde 4:4 | golpe fuego 4:3 con flecha desde 4:6 | espera muro roto | max 8 | abre cofre",
+   "solucion B: golpe fuego muro con flecha desde 4:4 | golpe agua muro con flecha desde 4:4 | espera muro roto | max 6 | abre cofre",
+   "nada: nunca muro roto | durante 5",
+   "nada_fuego: golpe fuego muro con flecha desde 4:4 | nunca muro roto | durante 10"
+  ]
+ },
+ {
+  "cid": "gs_lavadoiro",
+  "nivel": "GondCasas",
+  "pref": "cat3_",
+  "x": 3,
+  "y": 17,
+  "w": 9,
+  "h": 9,
+  "titulo": "El lavadoiro",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "##.######",
+   "##R######",
+   "#....ccc#",
+   "#....ccc#",
+   "#.....c.#",
+   "#....ccc#",
+   "#....ccc#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe fuego soga con flecha desde 3:5 | espera tapa abierta | reposo 6 | golpe agua 6:6 con linea_x desde 3:6 sostener 1.5 | espera rj abierta | max 12 | abre cofre",
+   "solucion B: golpe agua 6:6 con linea_x desde 3:6 sostener 3.5 | espera rj abierta | max 12 | abre cofre",
+   "nada: nunca rj abierta | durante 8",
+   "nada_solo_soga: golpe fuego soga con flecha desde 3:5 | nunca rj abierta | durante 20",
+   "nada_poca: golpe agua 6:6 con flecha desde 3:6 | nunca rj abierta | durante 8"
+  ]
+ },
+ {
+  "cid": "gs_lagar",
+  "nivel": "GondCasas",
+  "pref": "cat4_",
+  "x": 17,
+  "y": 17,
+  "w": 9,
+  "h": 8,
+  "titulo": "El lagar",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "######.##",
+   "######R##",
+   "#.......#",
+   "#..cc...#",
+   "#..cc...#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t1 con flecha desde 1:3 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | espera rj abierta | max 10 | abre cofre",
+   "solucion B: golpe agua 4:5 con linea_x desde 6:5 sostener 2 | espera rj abierta | max 10 | abre cofre",
+   "solucion C: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe agua 4:5 con linea_x desde 6:5 sostener 0.8 | espera rj abierta | max 10 | abre cofre",
+   "nada: nunca rj abierta | durante 5",
+   "nada_dos: golpe fuego t3 con flecha desde 2:6 | reposo 1 | golpe fuego t2 con flecha desde 6:3 | nunca rj abierta | durante 8",
+   "nada_poca: golpe agua 4:5 con flecha desde 5:6 | nunca rj abierta | durante 6"
+  ]
+ },
+ {
+  "cid": "gs_barca",
+  "nivel": "GondCasas",
+  "pref": "cat5_",
+  "x": 31,
+  "y": 3,
+  "w": 9,
+  "h": 8,
+  "titulo": "La casa del barquero",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "###ccc###",
+   "###ccc###",
+   "###ccc###",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua pila con flecha desde 3:5 | espera balsa atracada | espera alcanzable cofre | max 40 | abre cofre",
+   "solucion B: golpe agua 4:3 con linea_x desde 4:6 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30",
+   "solucion C: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | reposo 1.5 | golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera balsa atracada | espera alcanzable cofre | max 30",
+   "nada: nunca alcanzable cofre | durante 8",
+   "nada_poca: golpe agua 4:3 con flecha desde 4:6 | nunca balsa a_flote | durante 8",
+   "nada_fuego: golpe fuego pila con flecha desde 3:5 | nunca balsa a_flote | durante 8"
+  ]
+ },
+ {
+  "cid": "gs_forja",
+  "nivel": "GondCasas",
+  "pref": "cat6_",
+  "x": 45,
+  "y": 3,
+  "w": 9,
+  "h": 8,
+  "titulo": "La forja",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua pila con flecha desde 4:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre",
+   "solucion B: golpe agua pila con ninguno desde 3:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre",
+   "nada_se_cierra: golpe agua pila con flecha desde 4:5 | espera rj abierta | max 3 | espera rj cerrada | max 9",
+   "nada: nunca rj abierta | durante 4",
+   "nada_fuego: golpe fuego pila con flecha desde 4:5 | nunca rj abierta | durante 4"
+  ]
+ },
+ {
+  "cid": "gs_carbonera",
+  "nivel": "GondCasas",
+  "pref": "cat7_",
+  "x": 31,
+  "y": 17,
+  "w": 9,
+  "h": 9,
+  "titulo": "La carbonera",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#~~~~~~~#",
+   "#~~~~~~~#",
+   "#.....T.#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua brasa con flecha desde 4:6 | espera brasa apagado | golpe agua 4:5 con flecha desde 4:7 | espera puente apagado | espera rj abierta | max 6 | reposo 3 | cruza 4:6 a 4:2 sin_dano | abre cofre",
+   "solucion B: golpe agua brasa con ninguno desde 5:6 | espera brasa apagado | golpe agua 4:5 con ninguno desde 4:6 | espera rj abierta | max 6 | cruza 4:6 a 4:2 sin_dano | abre cofre",
+   "nada: no_cruza 4:6 a 4:3 | nunca rj abierta | durante 3",
+   "nada_orden: golpe agua 4:5 con flecha desde 4:7 | reposo 4 | nunca rj abierta | durante 3 | no_cruza 4:6 a 4:3",
+   "nada_solo_brasa: golpe agua brasa con flecha desde 4:6 | nunca rj abierta | durante 4",
+   "nada_fuego: golpe fuego 4:5 con flecha desde 4:7 | nunca puente apagado | durante 3"
+  ]
+ },
+ {
+  "cid": "gs_vaso",
+  "nivel": "GondCasas",
+  "pref": "cat8_",
+  "x": 45,
+  "y": 17,
+  "w": 9,
+  "h": 8,
+  "titulo": "La casa del aljibero",
+  "lugar": "barrio",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.ccc...#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | espera marca alcanzado | espera rj abierta | max 4 | abre cofre",
+   "solucion B: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | cruza 6:6 a 6:5 | espera cuenca vaso bajo 0.35 | cruza 6:5 a 4:5 | espera marca alcanzado | espera rj abierta | max 30 | abre cofre",
+   "nada: nunca rj abierta | durante 4",
+   "nada_poco: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 2 | nunca rj abierta | durante 3",
+   "nada_chorro: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | nunca rj abierta | durante 3"
+  ]
+ },
+ {
+  "cid": "gs_tres_pilas",
+  "nivel": "GondPrision",
+  "pref": "cat1_",
+  "x": 2,
+  "y": 11,
+  "w": 9,
+  "h": 9,
+  "titulo": "Las tres pilas de la guardia",
+  "lugar": "Prisión Moura",
+  "tipo": "paso",
+  "plano": [
+   "#R#######",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera rj abierta | max 5 | cruza 4:6 a 1:0",
+   "solucion B: golpe agua pa con linea_x desde 2:3 | espera rj abierta | max 5",
+   "nada: nunca rj abierta | durante 4",
+   "nada_una: golpe agua pa con flecha desde 3:5 | nunca rj abierta | durante 5",
+   "nada_corto: golpe agua 4:3 con linea_z desde 4:4 | nunca rj abierta | durante 4",
+   "nada_flechas: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4",
+   "nada_fuego: golpe fuego 4:3 con linea_z+linea_z+linea_z desde 4:4 | nunca rj abierta | durante 4"
+  ]
+ },
+ {
+  "cid": "gs_caneria",
+  "nivel": "GondPrision",
+  "pref": "cat2_",
+  "x": 2,
+  "y": 2,
+  "w": 9,
+  "h": 9,
+  "titulo": "La cañería enterrada",
+  "lugar": "Prisión Moura",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "#....#..#",
+   "#.......#",
+   "#....#..#",
+   "#....#..#",
+   "#....#..#",
+   "#.......#",
+   "#....####",
+   "#.#######"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua 4:3 con flecha+raido desde 2:3 | espera toma activo | max 6 | abre cofre",
+   "solucion B: lleva ba 4:6 desde 3:6 | golpe fuego 4:6 con flecha desde 1:6 | espera tabique roto | max 8 | cruza 3:6 a 6:6 | golpe agua pila con flecha desde 7:6 | espera pila activo | max 5",
+   "nada: nunca toma activo | durante 5",
+   "nada_flecha: golpe agua barrotes con flecha+flecha desde 3:2 | nunca toma activo | durante 5",
+   "nada_fuego: golpe fuego 4:3 con flecha+raido desde 2:3 | nunca toma activo | durante 5"
+  ]
+ },
+ {
+  "cid": "gs_desague",
+  "nivel": "GondPrision",
+  "pref": "cat3_",
+  "x": 11,
+  "y": 11,
+  "w": 9,
+  "h": 9,
+  "titulo": "El paso inundado",
+  "lugar": "Prisión Moura",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "#.......#",
+   "#.......#",
+   "#ccccccc#",
+   "#ccccccc#",
+   "#.....c.#",
+   "#.....c.#",
+   "#.....c.#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe fuego ba con flecha desde 2:6 | espera dique abierta | espera cuenca paso todas_bajo 0.2 | max 45 | cruza 3:6 a 4:1",
+   "solucion B: golpe agua 3:4 con linea_x desde 3:6 sostener 2.5 | espera tablas a_ras | max 12 | cruza 4:7 a 4:1",
+   "nada: no_cruza 4:7 a 4:1",
+   "nada_nivel: nunca tablas a_ras | durante 10",
+   "nada_poca: golpe agua 3:4 con flecha desde 3:6 | nunca tablas a_ras | durante 8"
+  ]
+ },
+ {
+  "cid": "gs_acequia",
+  "nivel": "GondPrision",
+  "pref": "cat4_",
+  "x": 11,
+  "y": 2,
+  "w": 10,
+  "h": 9,
+  "titulo": "La acequia tapiada",
+  "lugar": "Prisión Moura",
+  "tipo": "premio",
+  "plano": [
+   "##########",
+   "#....#..##",
+   "#....#..##",
+   "#.......##",
+   "#....#..##",
+   "#....#..##",
+   "#....#zz##",
+   "#........#",
+   "####.#####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua 6:5 con flecha+rebote desde 4:2 | espera pila activo | max 6 | abre cofre",
+   "solucion B: golpe fuego 7:6 con linea_z+linea_z+linea_z desde 7:7 | espera ra consumido | espera rb consumido | max 8 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre",
+   "nada: nunca pila activo | durante 5",
+   "nada_sin_rebote: golpe agua 7:6 con flecha+flecha+flecha desde 4:2 | nunca pila activo | durante 5",
+   "nada_flecha_fuego: golpe fuego rb con flecha desde 7:7 | reposo 1.2 | golpe fuego ra con flecha desde 6:7 | nunca ra consumido | durante 6"
+  ]
+ },
+ {
+  "cid": "gs_calefactor",
+  "nivel": "GondPrision",
+  "pref": "cat5_",
+  "x": 32,
+  "y": 11,
+  "w": 9,
+  "h": 9,
+  "titulo": "El último guardia",
+  "lugar": "Prisión Moura",
+  "tipo": "paso",
+  "plano": [
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "##.....##",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: vida 9999 | cruza 4:8 a 4:6 | golpe agua 4:5 con suelo desde 4:6 | espera ca apagado | max 30 | derrota todos | espera rj abierta | max 6",
+   "nada: vida 9999 | nunca rj abierta | durante 5"
+  ]
+ },
+ {
+  "cid": "gs_ronda",
+  "nivel": "GondPrision",
+  "pref": "cat6_",
+  "x": 32,
+  "y": 2,
+  "w": 9,
+  "h": 9,
+  "titulo": "Las bocas de fuego",
+  "lugar": "Prisión Moura",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: reposo 4 | golpe agua boca_a con flecha desde 2:6 | reposo 0.8 | cruza 2:6 a 3:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5 | abre cofre",
+   "solucion B: reposo 4 | empuja ro n 1 | cruza 6:6 a 6:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5",
+   "nada: reposo 4 | cruza 6:6 a 6:2 con_dano",
+   "nada_solo_piedra: reposo 4 | empuja ro n 1 | cruza 6:6 a 6:2 con_dano",
+   "nada_fuego: reposo 4 | golpe fuego boca_a con flecha desde 2:6 | cruza 6:6 a 6:4 con_dano"
+  ]
+ },
+ {
+  "cid": "gs_pozo",
+  "nivel": "GondTorre",
+  "pref": "cat1_",
+  "x": 3,
+  "y": 20,
+  "w": 9,
+  "h": 9,
+  "titulo": "El pozo de la escalera",
+  "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "####R####",
+   "#.......#",
+   "##ccccc##",
+   "##ccccc##",
+   "##ccccc##",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua embudo con flecha desde 4:7 | espera tablas a_ras | espera rj abierta | max 40 | cruza 4:7 a 4:1",
+   "nada: nunca tablas a_ras | durante 6",
+   "nada_fuego: golpe fuego embudo con flecha desde 4:7 | nunca tablas a_ras | durante 6"
+  ]
+ },
+ {
+  "cid": "gs_cal",
+  "nivel": "GondTorre",
+  "pref": "cat2_",
+  "x": 19,
+  "y": 20,
+  "w": 10,
+  "h": 9,
+  "titulo": "El tapón de cal",
+  "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "##########",
+   "##########",
+   "#.....####",
+   "#........#",
+   "#.....####",
+   "#.....####",
+   "#.....####",
+   "#.....####",
+   "###.######"
+  ],
+  "pruebas": [
+   "solucion A: empuja ro s 1 | golpe fuego muro con flecha desde 5:3 | espera muro roto | max 10 | cruza 4:3 a 6:3",
+   "solucion B: golpe fuego muro con flecha desde 4:3 | golpe agua muro con flecha desde 4:3 | espera muro roto | max 6",
+   "solucion C: golpe fuego muro con flecha desde 4:3 | golpe fuego ti con flecha desde 5:6 | espera muro roto | max 6",
+   "nada_fuego: golpe fuego muro con flecha desde 4:3 | nunca muro roto | durante 12",
+   "nada_gotera: empuja ro s 1 | nunca muro roto | durante 14"
+  ]
+ },
+ {
+  "cid": "gs_dos_tomas",
+  "nivel": "GondTorre",
+  "pref": "cat3_",
+  "x": 36,
+  "y": 20,
+  "w": 9,
+  "h": 9,
+  "titulo": "Las dos tomas",
+  "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua tb con linea_x desde 2:4 | espera rj abierta | max 5 | reposo 2 | cruza 4:6 a 4:1",
+   "solucion B: golpe agua 4:4 con linea_z+linea_z+linea_z desde 4:5 | espera rj abierta | max 4",
+   "nada: nunca rj abierta | durante 4",
+   "nada_seguidas: golpe agua ta con flecha desde 3:6 | reposo 1.4 | golpe agua tb con flecha desde 5:6 | nunca rj abierta | durante 4"
+  ]
+ },
+ {
+  "cid": "gs_hiedra",
+  "nivel": "GondTorre",
+  "pref": "cat4_",
+  "x": 3,
+  "y": 3,
+  "w": 9,
+  "h": 9,
+  "titulo": "La hiedra de la escalera",
+  "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "####.####",
+   "#.......#",
+   "##~~~~~##",
+   "##~~~~~##",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua hueco con ninguno desde 3:6 | espera trama tendido | max 12 | cruza 4:6 a 4:1",
+   "solucion B: golpe agua hueco con flecha desde 3:7 | espera trama tendido | max 12",
+   "solucion C: lanza cantaro 3:5 desde 6:5 | espera trama tendido | max 14",
+   "nada: nunca trama tendido | durante 5",
+   "nada_fuego: golpe fuego hueco con flecha desde 3:7 | nunca trama tendido | durante 5"
+  ]
+ },
+ {
+  "cid": "gs_cima",
+  "nivel": "GondTorre",
+  "pref": "cat5_",
+  "x": 20,
+  "y": 3,
+  "w": 9,
+  "h": 8,
+  "titulo": "La cima",
+  "lugar": "Torre de Hedra",
+  "tipo": "premio",
+  "plano": [
+   "####.####",
+   "#.......#",
+   "#_______#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 1.0 | cruza 4:3 a 4:1 | abre premio",
+   "nada: no_cruza 4:3 a 4:1"
+  ]
+ }
+]

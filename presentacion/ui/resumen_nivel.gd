@@ -58,7 +58,7 @@ func _construir(nivel: String) -> void:
 	caja.add_theme_constant_override("separation", 6)
 	_panel.add_child(caja)
 	var titulo := Label.new()
-	titulo.text = nivel.replace("_", " ")
+	titulo.text = Niveles.nombre_visible(nivel)      # 22/12/2026: la tabla de nombres de `Niveles` (sin ella salía «Bosque01Prototipo01»)
 	titulo.add_theme_font_size_override("font_size", 26)
 	titulo.add_theme_color_override("font_color", TemaInterfaz.BORDE_CALIDO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

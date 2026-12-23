@@ -1,0 +1,162 @@
+{
+ "fecha": "2026-12-22",
+ "autor": "Claude",
+ "titulo": "Subniveles de Gondemunde: casas, Prisión Moura y Torre de Hedra",
+ "juego": true,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Los diecinueve están montados. Con la tecla J se ven las fotos del juego; para jugarlos, tools\\probar_gondemunde.cmd. Plano de arriba en casillas, el norte arriba.",
+ "puzles": {
+  "gs_horno": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es el más sencillo: se resuelve en segundos. Vale como puerta de entrada al barrio.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_bodega": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "El barril pequeño solo rompe el muro desde la casilla de al lado: hay que ver si se entiende.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_lavadoiro": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Que se entienda que las dos pilas tienen que llegar a su marca, y no solo la vacía.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_lagar": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Rehecho: antes la cuerda de la cuba pasaba por encima de la pantalla. Es de los más fáciles; un haz de agua sostenido 2 s lo abre de una vez.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_barca": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es «El cofre que viene a ti» y «El cofre en el foso», ya aceptados, con otra excusa. Que se vea que la barca está en el fondo.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_forja": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es «La reja que se seca», ya aceptado. Cinco segundos y un martinete: ver si aprieta sin agobiar.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_carbonera": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Sale de la lámina de agua 5 de Pablo, sin veredicto. Se puede cruzar ardiendo, pero la reja no cede hasta que todo está apagado.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_vaso": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Sale de la lámina de agua 8 de Pablo, sin veredicto, y es la misma idea que «El vaso del aljibero» de las seis láminas nuevas: con esta sala, aquella sobra.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_tres_pilas": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Con dos huecos de glifo no se puede hacer el muro de tres casillas: quedan las tres flechas seguidas.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_caneria": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "El pulso llega a cuatro casillas: la cañería tiene que leerse como un camino bajo los barrotes.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_desague": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Sustituye a la balanza, descartada por Pablo el 22/12. Montada sin validar para no dejar cortado el ramal: si no convence, se cambia.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_acequia": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Quien no cogió el rebote en el Bosque 01 usa la verja: no se queda fuera.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_calefactor": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es combate, no puzle. Un solo goblin.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_ronda": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Las bocas vuelven a arder a los 8 s de mojarlas: hay que ver si da tiempo sin prisas.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_pozo": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es sencillo a propósito: presenta la torre.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_cal": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Que la gotera se lea como agua y no como adorno.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_dos_tomas": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Que se descubra que hay que colocarse de lado, en línea con las dos.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_hiedra": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "El hueco de las raíces tiene que verse como el sitio donde regar.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_cima": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Quien no cogió «suelo» en el Bosque 03 no puede cruzar a la grúa: baja por la escalera y pierde el cofre épico.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  }
+ }
+}

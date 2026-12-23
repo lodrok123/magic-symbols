@@ -19,6 +19,7 @@ signal escrito(destino: String, simbolo: String)      ## se aceptó un trazo y l
 signal rechazado(destino: String, aviso: String)      ## el trazo no se reconoció: se queda en la página izquierda
 
 const PAUSA_GESTO: float = 0.75                ## s sin dibujar que cierran el gesto (como el libro de siempre)
+const PAUSA_GESTO_DUDA: float = 1.5            ## 22/12/2026: la pausa cuando lo dibujado puede ser el arranque de otra runa conocida (ver `_pausa_tras_soltar`)
 ## 21/12/2026 · DIBUJAR CON GUSTO, tanda 1 (Pablo: «ejecuta en secuencia las tres tandas»; docs/PROPUESTA_DIBUJO_SATISFACTORIO_2026-12-21.md). Se quitan esperas, no control.
 static var CIERRE_AL_SOLTAR: bool = true       ## al levantar la pluma, si lo dibujado ya es una runa conocida y no puede acabar siendo otra, se escribe sin esperar PAUSA_GESTO
 static var SALTO_A_GLIFOS: bool = true         ## tras escribir el sello, el destino pasa solo al primer hueco libre (si ya se conoce algún glifo)
@@ -177,7 +178,8 @@ var _trazos: Array = []                        ## [PackedVector2Array] del gesto
 var _trazo: PackedVector2Array = PackedVector2Array()
 var _dibujando: bool = false
 var _cuenta: float = 0.0
-var _cierre: String = "pausa"                  ## cómo se cerró el último gesto («soltar» o «pausa»): se apunta en PlayLog para medir cuánta espera se ha quitado
+var _pausa_gesto: float = PAUSA_GESTO          ## 22/12/2026: la pausa con la que arrancó la cuenta de arriba (la del aro de espera)
+var _cierre: String = "pausa"                  ## cómo se cerró el último gesto («soltar», «pausa» o «cerrar»: al cerrar el libro o pasar de página): se apunta en PlayLog para medir cuánta espera se ha quitado
 var _trazo_rechazado: bool = false
 var _t_rechazo: float = -1.0                   ## 7/12: s desde que se rechazó el trazo (destello rojo); -1 = ninguno
 var _escritura: Dictionary = {}                ## {destino, simbolo, polis, t}
@@ -263,7 +265,12 @@ func abrir() -> void:
 func cerrar(lanzar: bool = false) -> void:
 	if not abierto:
 		return
+	_escribir_pendiente()
 	var lz: Grimorio = caster() if lanzar and en_juego() else null
+	# 22/12/2026 (playtest, primeros minutos): mirar el libro y cerrarlo con T con la página SIN SELLO no es un intento de lanzar: antes sonaba «sello_no» y salía «La página 1 no tiene elemento».
+	# Se mira el sello de la página y no su nombre: un sello solo (sin glifos) sí se lanza (toque básico).
+	if lz != null and int(_ficha().get("element", Runes.Type.NONE)) == Runes.Type.NONE:
+		lz = null
 	terminar_renombrar(false)
 	if RUNA_A_LA_MANO and en_juego():
 		_mandar_runa_a_la_mano()
@@ -287,6 +294,16 @@ func cerrar(lanzar: bool = false) -> void:
 	Sfx.play_ui("libro_cierra")
 	if lz != null:
 		lz.cast_current()          # ya sin pausa; una página vacía no lanza nada (lo decide el lanzador)
+
+
+## 22/12/2026: cerrar el libro o pasar de página durante la espera (`PAUSA_GESTO`) tiraba la runa recién dibujada. Con ᚱ, suelo o buscar aprendidas un palo ya no se escribe al soltar
+## (puede ser su arranque), así que «fuego, Muro y T» perdía el Muro. Si lo dibujado ya es una runa que la jugadora conoce, se escribe; un garabato se tira, como siempre.
+func _escribir_pendiente() -> void:
+	if _cuenta <= 0.0 or _dibujando or grabando or _trazo_rechazado or _trazos.is_empty() or not _es_runa_conocida(preparar_trazos(_trazos)):
+		return
+	_cierre = "cerrar"
+	cerrar_gesto()
+	_cierre = "pausa"
 
 
 ## ¿Lo monta el lanzador en un nivel (con `accion_abrir`) y no el lab?
@@ -513,6 +530,7 @@ func ir_a_pagina(i: int) -> bool:
 	if c == null or i < 0 or i >= mini(Repertoire.pages_available(Grimorio.PAGES), c.pages.size()):
 		return false
 	terminar_renombrar(false)
+	_escribir_pendiente()                      # antes de cambiar: la runa dibujada es de la página que se deja
 	c.select_page(i)
 	if _pagina_tiene_dos_sellos():
 		Repertoire.libro = "avanzado"
@@ -589,12 +607,35 @@ func tab_notas() -> String:
 
 
 ## Lo que el personaje tiene apuntado en una hoja: los símbolos conocidos de esa familia, en el orden de la familia.
+## 22/12/2026: los glifos salen agrupados por categoría (`grupos_de_tab`), así que esta lista ya va en ese orden: Forma · Lugar · Viaje · Tiempo · Eco.
 func ids_de_tab(tab: String) -> Array:
 	var salida: Array = []
-	var fuente: Array = FAMILIA_SELLOS if tab == "sellos" else (FAMILIA_FORMA + FAMILIA_POTENCIA if tab == "glifos" else [])
-	for id in fuente:
-		if conocido(String(id)):
-			salida.append(String(id))
+	for g in grupos_de_tab(tab):
+		salida.append_array(g[1] as Array)
+	return salida
+
+
+## 22/12/2026 (Pablo: «una sola forma por hechizo»; categorías de `Sigils.CATEGORIAS`): lo que se apunta en una hoja, agrupado como [[rótulo, [ids]], …]. Sellos: un solo grupo sin
+## rótulo. Glifos: una categoría por grupo, en el orden de la tabla, y sin las categorías donde no se conoce nada; lo que la tabla no clasifica (barrera) va al final bajo «Otros».
+## `completo` = también los que faltan de cada categoría con algo conocido (el catálogo los enseña con candado).
+func grupos_de_tab(tab: String, completo: bool = false) -> Array:
+	if tab == "sellos":
+		var sellos: Array = FAMILIA_SELLOS.filter(func(id: Variant) -> bool: return conocido(String(id)))
+		return [["", sellos]] if not sellos.is_empty() else []
+	if tab != "glifos":
+		return []
+	var fuente: Array = familia_catalogo(FAMILIA_FORMA + FAMILIA_POTENCIA)
+	var tabla: Array = []
+	for c in Sigils.CATEGORIAS:
+		tabla.append([String(c["titulo"]), c["glifos"]])
+	tabla.append(["Otros", fuente.filter(func(id: Variant) -> bool: return Sigils.categoria_de(String(id)) == "")])
+	var salida: Array = []
+	for c in tabla:
+		var ids: Array = (c[1] as Array).filter(func(id: Variant) -> bool: return fuente.has(String(id)))
+		var conocidos: Array = ids.filter(func(id: Variant) -> bool: return conocido(String(id)))
+		if conocidos.is_empty():
+			continue
+		salida.append([String(c[0]), ids if completo else conocidos])
 	return salida
 
 
@@ -927,6 +968,7 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 	var libro_antes: String = Repertoire.libro
 	if combinar:
 		Repertoire.libro = "avanzado"            # el segundo sello va a `element2`, con la lógica de combinación de siempre
+		c.sellos_por_pagina = maxi(c.sellos_por_pagina, 2)     # 22/12/2026: el libro de siempre lo dejaba en 1 (la lámina verde, de serie desde el 10/12, tiene un medallón) y aquí el segundo sello sustituía al primero
 	elif destino == "nucleo" and not _pagina_tiene_dos_sellos() and Repertoire.libro == "avanzado" and _libro_previo != "avanzado":
 		Repertoire.libro = _libro_previo         # un sello solo: el libro de siempre (no se crea un segundo sello por accidente)
 	var antes: String = _foto_pagina()
@@ -978,19 +1020,36 @@ func _pasa_a_glifos() -> bool:
 func gesto_terminado() -> bool:
 	if not CIERRE_AL_SOLTAR or grabando or _trazos.is_empty() or familia_esperada() == "":
 		return false
+	var voc: Dictionary = TrazosRectos.ELEMENTOS if familia_esperada() == "sello" else TrazosRectos.SELLOS
+	var prep: Array = preparar_trazos(_trazos)
+	return not TrazosRectos.puede_completarse(prep, voc, conocidos_de(voc)) and _es_runa_conocida(prep)
+
+
+## ¿Estos trazos (ya rectificados) son, tal cual, una runa que la jugadora conoce y que vale en el destino?
+func _es_runa_conocida(prep: Array) -> bool:
+	if familia_esperada() == "":
+		return false
 	var es_sello: bool = familia_esperada() == "sello"
 	var voc: Dictionary = TrazosRectos.ELEMENTOS if es_sello else TrazosRectos.SELLOS
-	var conocidos: Array = conocidos_de(voc)
-	var prep: Array = preparar_trazos(_trazos)
-	if TrazosRectos.puede_completarse(prep, voc, conocidos):
-		return false
 	if not es_sello and prep.size() == 1 and _es_raya(prep[0]):
 		var v: Vector2 = (prep[0] as PackedVector2Array)[prep[0].size() - 1] - (prep[0] as PackedVector2Array)[0]
 		if minf(absf(v.x), absf(v.y)) > maxf(absf(v.x), absf(v.y)) * 0.5:
 			return false                         # una raya en diagonal no es claramente Haz ni Muro: quizá es el arranque de otra cosa
 		return conocido(_lectura_raya(prep[0])) or conocido("linea")
 	var r: Dictionary = TrazosRectos.reconocer(prep, voc)
-	return bool(r["accepted"]) and conocidos.has(String(r["name"]))
+	return bool(r["accepted"]) and conocidos_de(voc).has(String(r["name"]))
+
+
+## 22/12/2026 (playtest, primeros minutos: «pararse a pensar tras el palo de ᛒ o ᚨ escribe Muro»): la pausa que espera el libro tras soltar. Es la de siempre (`PAUSA_GESTO`) salvo
+## cuando lo dibujado PUEDE SER el arranque de otra runa que la jugadora conoce (un palo con suelo o buscar aprendidos): ahí da tiempo a pensar el siguiente trazo (`PAUSA_GESTO_DUDA`).
+## No se alarga para todo: haría lento el dibujo, que Pablo ya aceptó rápido. Solo cuentan las runas cuya forma de la GUÍA es de varios trazos: ᚱ se enseña de una vez, y su otra forma
+## (palo aparte) no debe hacer esperar 1,5 s a cada Muro de la cueva.
+func _pausa_tras_soltar() -> float:
+	if _trazos.is_empty() or grabando or familia_esperada() == "":
+		return PAUSA_GESTO
+	var voc: Dictionary = TrazosRectos.ELEMENTOS if familia_esperada() == "sello" else TrazosRectos.SELLOS
+	var de_varios: Array = conocidos_de(voc).filter(func(n: Variant) -> bool: return String(voc[n]).contains("|"))
+	return PAUSA_GESTO_DUDA if TrazosRectos.puede_completarse(preparar_trazos(_trazos), voc, de_varios) else PAUSA_GESTO
 
 
 ## Las entradas de un vocabulario de `TrazosRectos` que la jugadora ya tiene.
@@ -1666,7 +1725,8 @@ func _gui_input(ev: InputEvent) -> void:
 					cerrar_gesto()                   # la espera era para saber si faltaba un trazo: aquí ya no puede faltar
 					_cierre = "pausa"
 				else:
-					_cuenta = PAUSA_GESTO
+					_pausa_gesto = _pausa_tras_soltar()
+					_cuenta = _pausa_gesto
 					Sfx.play_ui("trazo")
 			_trazo = PackedVector2Array()
 			accept_event()
@@ -1926,6 +1986,20 @@ func _draw() -> void:
 	_dibujar_notas()                         # 5.ª vuelta: las notas del personaje, a la izquierda del libro
 	if catalogo_abierto:
 		_dibujar_cuaderno()                  # el cuaderno de runas, a doble página encima
+	_dibujar_pie_teclas()
+
+
+func texto_pie() -> String:
+	return "%s cierra y lanza · Esc cierra" % Controles.texto_teclas(accion_abrir).get_slice(" / ", 0)
+
+
+## 22/12/2026 (playtest, primeros minutos: «T cierra el libro Y lanza; nada lo dice»): una línea al pie del libro, fuera de él, con la tecla REAL del libro (la primera: en la Fraga la H la
+## captura el Cuaderno). Solo en un nivel; en el laboratorio el libro se abre con L y no lanza.
+func _dibujar_pie_teclas() -> void:
+	if not en_juego():
+		return
+	var der: Rect2 = pagina_der()               # bajo la página derecha: en el centro caía encima del hueco «3» del HUD, que asoma por debajo del libro
+	_texto(Vector2(der.get_center().x, minf(libro_rect().end.y + 20.0, size.y - 6.0)), texto_pie(), 14, Color(PERGAMINO, 0.85), true, der.size.x)
 
 
 ## Texto centrado (o no) que NUNCA se sale de `ancho_max`: baja el tamaño hasta que cabe (con un suelo de 11 px).
@@ -2040,7 +2114,7 @@ func _dibujar_trazado() -> void:
 	if ESPERA_VISIBLE and _cuenta > 0.0 and not _dibujando and not _trazo_rechazado and not _trazos.is_empty():
 		var ult: PackedVector2Array = _trazos[_trazos.size() - 1]
 		if ult.size() >= 1:
-			var avance: float = clampf(1.0 - _cuenta / PAUSA_GESTO, 0.0, 1.0)
+			var avance: float = clampf(1.0 - _cuenta / _pausa_gesto, 0.0, 1.0)
 			draw_arc(ult[ult.size() - 1], RADIO_ESPERA, -PI * 0.5, -PI * 0.5 + TAU * avance, 24, Color(TINTA, ALFA_ESPERA), GROSOR_ESPERA, true)
 	# El aviso, justo bajo la zona y siempre por encima de los botones de prueba.
 	var y_aviso: float = minf(cz.y + rz + 24.0, l.end.y - 56.0)
@@ -2397,11 +2471,10 @@ func _calcular_vista_previa(c: Grimorio, f: Dictionary, clave: String) -> Dictio
 			var hueco: int = _hueco_para_probar()
 			if hueco < 0:
 				return {"titulo": titulo, "aviso": "la página está llena"}
-			if Sigils.LINEAS_SIN_MEZCLA:
-				for comp in (con["components"] as Array):
-					for s in (comp["sigils"] as Array):
-						if Sigils.linea_contraria(glifo) != "" and Sigils.glifo_v2(String(s)) == Sigils.linea_contraria(glifo):
-							return {"titulo": titulo, "aviso": Sigils.AVISO_LINEAS_SIN_MEZCLA}
+			for comp in (con["components"] as Array):
+				for s in (comp["sigils"] as Array):
+					if Sigils.formas_chocan(String(s), glifo):          # 22/12/2026: «una sola forma por hechizo» (tabla de categorías), no solo haz contra muro
+						return {"titulo": titulo, "aviso": Sigils.AVISO_LINEAS_SIN_MEZCLA}
 			(con["components"] as Array).append({"direction": Grimorio.dir_corona(hueco), "sigils": [glifo], "quality": [1.0]})
 			if orden_por_huecos:
 				(con["components"] as Array).sort_custom(func(a, b) -> bool: return _indice_corona(a["direction"]) < _indice_corona(b["direction"]))
@@ -2615,28 +2688,54 @@ func _dibujar_notas() -> void:
 			_texto(Vector2(x_in, y + 32.0), String(u[1]), 11, Color(TINTA, 0.65), false, f.size.x - 48.0)
 			y += 48.0
 		return
-	var ids: Array = ids_de_tab(delante)
-	var alto: float = clampf((f.end.y - 40.0 - y) / maxf(float(ids.size()), 1.0), 20.0, 40.0)
-	for id in ids:
-		var vivo: bool = candidato_vivo(String(id))
-		var lider: bool = candidato_lider() == String(id)
-		var col: Color = Color(TINTA, 1.0 if vivo else 0.22)
-		var caja := Rect2(Vector2(x_in - 4.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
-		var t: String = TrazosRectos.texto_guia(String(id), delante == "sellos")
-		if t != "":
-			TrazosRectos.dibujar_guia(self, t, caja, col, 1.4)          # con el punto de inicio y la flecha: cómo se dibuja
-		_texto(Vector2(caja.end.x + 8.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, col, false, f.size.x - alto - 74.0)
-		if lider:
-			_texto(Vector2(f.end.x - 34.0, y + alto * 0.5 + 6.0), "✓", 18, _c_acento)
-			draw_line(Vector2(caja.end.x + 8.0, y + alto - 4.0), Vector2(f.end.x - 40.0, y + alto - 4.0), Color(_c_acento, 0.6), 1.2)
-		# El último intento fallido, TACHADO junto a la runa que parecía.
-		if ultimo_rechazo.get("tab", "") == delante and String(ultimo_rechazo.get("parece", "")) == String(id):
-			_tachon(Rect2(Vector2(f.end.x - alto - 22.0, y + 2.0), Vector2(alto - 6.0, alto - 6.0)), ultimo_rechazo.get("trazos", []))
-		_botones["nota:%s" % String(id)] = Rect2(Vector2(f.position.x + 12.0, y), Vector2(f.size.x - 24.0, alto))
-		y += alto
+	# 22/12/2026: los glifos van agrupados por categoría, cada una con su rótulo (`grupos_de_tab`); las categorías sin nada conocido no salen.
+	var grupos: Array = grupos_de_tab(delante)
+	var alto: float = clampf((f.end.y - 40.0 - y) / maxf(_filas_de(grupos), 1.0), 20.0, 40.0)
+	for grupo in grupos:
+		if String(grupo[0]) != "":
+			y = _rotulo_grupo(String(grupo[0]), x_in, f.end.x - 22.0, y, alto)
+		for id in (grupo[1] as Array):
+			var vivo: bool = candidato_vivo(String(id))
+			var lider: bool = candidato_lider() == String(id)
+			var col: Color = Color(TINTA, 1.0 if vivo else 0.22)
+			var caja := Rect2(Vector2(x_in - 4.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
+			var t: String = TrazosRectos.texto_guia(String(id), delante == "sellos")
+			if t != "":
+				TrazosRectos.dibujar_guia(self, t, caja, col, 1.4)          # con el punto de inicio y la flecha: cómo se dibuja
+			_texto(Vector2(caja.end.x + 8.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, col, false, f.size.x - alto - 74.0)
+			if lider:
+				_texto(Vector2(f.end.x - 34.0, y + alto * 0.5 + 6.0), "✓", 18, _c_acento)
+				draw_line(Vector2(caja.end.x + 8.0, y + alto - 4.0), Vector2(f.end.x - 40.0, y + alto - 4.0), Color(_c_acento, 0.6), 1.2)
+			# El último intento fallido, TACHADO junto a la runa que parecía.
+			if ultimo_rechazo.get("tab", "") == delante and String(ultimo_rechazo.get("parece", "")) == String(id):
+				_tachon(Rect2(Vector2(f.end.x - alto - 22.0, y + 2.0), Vector2(alto - 6.0, alto - 6.0)), ultimo_rechazo.get("trazos", []))
+			_botones["nota:%s" % String(id)] = Rect2(Vector2(f.position.x + 12.0, y), Vector2(f.size.x - 24.0, alto))
+			y += alto
 	var faltan: int = por_descubrir(delante)
 	if faltan > 0:
 		_texto(Vector2(f.get_center().x, f.end.y - 22.0), "%d por descubrir" % faltan, 12, Color(TINTA, 0.55), true, f.size.x - 50.0)
+
+
+## 22/12/2026: el rótulo de una categoría ocupa esta parte de una fila de runa.
+const ROTULO_FILA_K: float = 0.55
+## 22/12/2026: alto (px) que el catálogo reserva como mínimo para la ficha de abajo; sin él, se omiten las condiciones bloqueadas.
+const ALTO_MIN_FICHA: float = 120.0
+
+
+## Cuántas filas de runa «cuestan» estos grupos (cada runa una, cada rótulo `ROTULO_FILA_K`): para repartir el alto de la hoja.
+func _filas_de(grupos: Array) -> float:
+	var n: float = 0.0
+	for g in grupos:
+		n += float((g[1] as Array).size()) + (ROTULO_FILA_K if String(g[0]) != "" else 0.0)
+	return n
+
+
+## El rótulo de una categoría (Forma, Lugar…) con una línea fina debajo; devuelve la `y` de debajo. `alto` es el de una fila de runa.
+func _rotulo_grupo(titulo: String, x0: float, x1: float, y: float, alto: float) -> float:
+	var h: float = alto * ROTULO_FILA_K
+	_texto(Vector2(x0, y + h - 5.0), titulo.to_upper(), 12, Color(TINTA, 0.6), false, x1 - x0)
+	draw_line(Vector2(x0, y + h - 1.0), Vector2(x1, y + h - 1.0), Color(TINTA, 0.22), 1.0)
+	return y + h
 
 
 ## Un trazo en miniatura dentro de `caja`, tachado con una X: el intento que no se reconoció.
@@ -2705,16 +2804,20 @@ func _dibujar_cuaderno() -> void:
 		_dibujar_recordados(c, y)
 		return
 	var ids: Array = ids_de_tab(cuaderno_tab)
-	var alto: float = clampf((c.end.y - 40.0 - y) / maxf(float(ids.size()), 1.0), 22.0, 40.0)
-	for id in ids:
-		var sel: bool = sel_catalogo == String(id)
-		var caja := Rect2(Vector2(c.position.x + 24.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
-		if sel:
-			draw_rect(Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto)), Color(_c_acento, 0.10))
-		TrazosRectos.dibujar_guia(self, TrazosRectos.texto_guia(String(id), cuaderno_tab == "sellos"), caja, TINTA, 1.3)
-		_texto(Vector2(caja.end.x + 10.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, TINTA, false, mitad - alto - 60.0)
-		_botones["cat:%s" % String(id)] = Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto))
-		y += alto
+	var grupos: Array = grupos_de_tab(cuaderno_tab)         # 22/12/2026: los glifos, por categoría y con su rótulo
+	var alto: float = clampf((c.end.y - 40.0 - y) / maxf(_filas_de(grupos), 1.0), 22.0, 40.0)
+	for grupo in grupos:
+		if String(grupo[0]) != "":
+			y = _rotulo_grupo(String(grupo[0]), c.position.x + 24.0, c.position.x + mitad - 20.0, y, alto)
+		for id in (grupo[1] as Array):
+			var sel: bool = sel_catalogo == String(id)
+			var caja := Rect2(Vector2(c.position.x + 24.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
+			if sel:
+				draw_rect(Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto)), Color(_c_acento, 0.10))
+			TrazosRectos.dibujar_guia(self, TrazosRectos.texto_guia(String(id), cuaderno_tab == "sellos"), caja, TINTA, 1.3)
+			_texto(Vector2(caja.end.x + 10.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, TINTA, false, mitad - alto - 60.0)
+			_botones["cat:%s" % String(id)] = Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto))
+			y += alto
 	var faltan: int = por_descubrir(cuaderno_tab)
 	if faltan > 0:
 		_texto(Vector2(c.position.x + mitad * 0.5, c.end.y - 16.0), "%d por descubrir" % faltan, 12, Color(TINTA, 0.5), true, mitad - 30.0)
@@ -2951,21 +3054,24 @@ func _dibujar_catalogo() -> void:
 	var r: float = clampf(ancho / 9.0 * 0.40, 12.0, 20.0)        # radio de un hueco: caben 9 en una fila
 	var paso: float = ancho / 9.0
 	y = _fila_familia("SELLOS", "", FAMILIA_SELLOS, x0, y, paso, r)
-	y = _fila_familia("FORMA", "cómo se mueve o crece · no sube el daño", familia_catalogo(FAMILIA_FORMA), x0, y, paso, r)
-	y = _fila_familia("POTENCIA", "lo que sube el daño", familia_catalogo(FAMILIA_POTENCIA), x0, y, paso, r)
-	# Condiciones: la página de dos círculos (H12, H15), aún bloqueadas.
-	_texto(Vector2(x0, y + 12.0), "CONDICIONES · dos círculos", 13, TINTA, false, ancho)
-	var cx: float = x0
-	var ch: float = 22.0
-	for cnd in FAMILIA_CONDICIONES:
-		var w: float = (ancho - 12.0) / float(FAMILIA_CONDICIONES.size())
-		var rr := Rect2(Vector2(cx, y + 20.0), Vector2(w - 4.0, ch))
-		draw_rect(rr, Color(TINTA, 0.06))
-		draw_rect(rr, Color(TINTA, 0.25), false, 1.0)
-		_candado(Vector2(rr.position.x + 10.0, rr.get_center().y), 4.0)
-		_texto(Vector2(rr.get_center().x + 6.0, rr.get_center().y + 5.0), String(cnd), 11, Color(TINTA, 0.45), true, rr.size.x - 20.0)
-		cx += w
-	y += 20.0 + ch + 12.0
+	# 22/12/2026: los glifos por categoría (Forma · Lugar · Viaje · Tiempo · Eco), solo las que ya tienen algo conocido; lo que falta de ellas sale con candado.
+	for grupo in grupos_de_tab("glifos", true):
+		y = _fila_familia(String(grupo[0]).to_upper(), "", grupo[1] as Array, x0, y, paso, r)
+	# Condiciones: la página de dos círculos (H12, H15), aún bloqueadas. Si con tantas categorías no quedaría sitio para la ficha, se omiten.
+	var alto_condiciones: float = 20.0 + 22.0 + 12.0
+	if l.end.y - 14.0 - y - alto_condiciones >= ALTO_MIN_FICHA:
+		_texto(Vector2(x0, y + 12.0), "CONDICIONES · dos círculos", 13, TINTA, false, ancho)
+		var cx: float = x0
+		var ch: float = 22.0
+		for cnd in FAMILIA_CONDICIONES:
+			var w: float = (ancho - 12.0) / float(FAMILIA_CONDICIONES.size())
+			var rr := Rect2(Vector2(cx, y + 20.0), Vector2(w - 4.0, ch))
+			draw_rect(rr, Color(TINTA, 0.06))
+			draw_rect(rr, Color(TINTA, 0.25), false, 1.0)
+			_candado(Vector2(rr.position.x + 10.0, rr.get_center().y), 4.0)
+			_texto(Vector2(rr.get_center().x + 6.0, rr.get_center().y + 5.0), String(cnd), 11, Color(TINTA, 0.45), true, rr.size.x - 20.0)
+			cx += w
+		y += alto_condiciones
 	# La ficha del elegido, fija al pie (no flota: no tapa nada).
 	_dibujar_ficha(Rect2(Vector2(x0, y), Vector2(ancho, l.end.y - 14.0 - y)))
 

@@ -72,6 +72,12 @@ const COLOR_CORDON: Color = Color(0.62, 0.5, 0.34)
 var celda: Vector2i = Vector2i.ZERO
 var celda_mapa: Vector2i = Vector2i.ZERO ## la casilla en la que lo puso el mapa (`preparar`)
 var vuelve: bool = false                 ## true = al explotar reaparece en `celda_mapa` (lo pone `Puzle3D` al pequeño del mapa)
+## 22/12/2026 (propuesta de la Fraga, regla 1 «lo gastado vuelve»): el barril GRANDE de un puzle reaparece en su casilla a los 12 s de explotar aunque no se haya movido, salvo que su puzle ya esté resuelto.
+## Lo marca `Puzle3D` al crearlo (no a los `fis_barril_*` de los combates). `puzle` y `id_pieza` solo sirven para saber si está resuelto.
+var repone: bool = false
+var puzle: Variant = null
+var id_pieza: String = ""
+var prendio: String = ""                 ## qué lo prendió, para el registro: «hechizo_toque», «hechizo», «fuego_del_mundo», «gas», «explosion» o «» si no se sabe
 var pequeno: bool = false                ## true = barril pequeño lanzable (ver arriba)
 var radio: float = RADIO                 ## alcance de ESTE barril (RADIO, o RADIO_PEQUENO)
 var alto: float = ALTO
@@ -277,6 +283,7 @@ func _vigilar_fuego(delta: float) -> void:
 		var d: Vector3 = (n as Node3D).global_position - global_position
 		d.y = 0.0
 		if d.length() <= RADIO_FUEGO:
+			prendio = "fuego_del_mundo"
 			encender()
 			return
 
@@ -286,8 +293,10 @@ func _vigilar_fuego(delta: float) -> void:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	match reaccion_a(rune_data, hechizo):
 		"prende":
+			prendio = "hechizo"
 			encender()
 		"mecha_larga":
+			prendio = "hechizo_toque"
 			encender(T_MECHA_TOQUE_PEQUENO if pequeno else T_MECHA_TOQUE)
 			PlayLog.event("variante_forma", {"objeto": "barril", "gesto": "toque", "efecto": "mecha_larga"})
 		"apaga":
@@ -348,9 +357,32 @@ func puede_prender() -> bool:
 	return not encendido and not explotado and mojado_s <= 0.0 and escarcha_s <= 0.0
 
 
+## 22/12/2026: ¿ya está resuelto el puzle de este barril? Mira las piezas de su mismo bloque (el prefijo del id: `cat10_` en `cat10_barril`): un muro roto, una puerta o reja abierta o un cofre abierto.
+## Sin puzle o sin piezas hermanas, no (el barril vuelve). Lo usa `Rodar` para no devolver un barril que ya no hace falta.
+func resuelto() -> bool:
+	if puzle == null or id_pieza == "" or not is_instance_valid(puzle):
+		return false
+	var bloque: String = id_pieza.get_slice("_", 0)
+	for pz in (puzle as Object).call("piezas"):
+		if pz == null or pz.id == id_pieza or pz.id.get_slice("_", 0) != bloque or not is_instance_valid(pz.nodo):
+			continue
+		match String(pz.tipo):
+			"muro":
+				if bool(pz.nodo.get("roto_ya")):
+					return true
+			"puerta":
+				if bool(pz.nodo.get("abierta")):
+					return true
+			"cofre":
+				if bool(pz.nodo.get("es_abierto")):
+					return true
+	return false
+
+
 ## Una llama del entorno (gas que arde) lo toca: lo enciende solo si puede prender.
 func calentar_mecha() -> void:
 	if puede_prender():
+		prendio = "gas"
 		encender()
 
 
@@ -511,6 +543,7 @@ func recibir_explosion(_punto: Vector3) -> void:
 	if not encendido and not puede_prender():
 		_secar()
 		return
+	prendio = "explosion"
 	encender()
 
 
@@ -637,6 +670,8 @@ func _explotar() -> void:
 	roto_ya = true
 	encendido = false
 	var punto: Vector3 = _punto_explosion()
+	var donde: Vector2i = Terreno3D.celda_de(punto)
+	PlayLog.event("barril_explota", {"celda": [donde.x, donde.y], "id": id_pieza, "movido": donde != celda_mapa, "prendio": prendio, "pequeno": pequeno})      # 22/12: para el playtest
 	preload("res://enemigos/audicion_sala.gd").emitir(self, "barril", punto, 9.0)
 	if not _sin_celda:
 		Terreno3D.liberar_celda(celda)
@@ -678,6 +713,8 @@ func _explotar() -> void:
 	if pequeno and vuelve:
 		en_brazos = false      # CargarObjeto3D ve que ha explotado y le suelta las manos
 		(load("res://objetos/rodar_3d.gd") as GDScript).call("volver_tras_explotar", self)
+	elif repone:
+		(load("res://objetos/rodar_3d.gd") as GDScript).call("volver_tras_explotar", self)      # 22/12: el grande de un puzle vuelve a los 12 s aunque no se haya movido
 	elif pequeno:
 		queue_free()      # el pequeño viaja: si la jugadora lo llevaba en brazos, CargarObjeto3D ve que ya no existe y le suelta las manos
 

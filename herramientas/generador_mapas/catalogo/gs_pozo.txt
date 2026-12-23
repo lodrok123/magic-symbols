@@ -1,0 +1,31 @@
+; catalogo gs_pozo
+; titulo El pozo de la escalera
+; tipo paso
+; necesita agua+flecha | agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (Torre de Hedra). La escalera flotaba. Sin agua, sus tablas están en el fondo del pozo. Abandono: seco. Agua: flecha. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Agua al embudo: el caño llena el pozo y las tablas suben.
+; prueba solucion A: golpe agua embudo con flecha desde 4:7 | espera tablas a_ras | espera rj abierta | max 40 | cruza 4:7 a 4:1
+; prueba nada: nunca tablas a_ras | durante 6
+; prueba nada_fuego: golpe fuego embudo con flecha desde 4:7 | nunca tablas a_ras | durante 6
+####.####
+####R####
+#.......#
+##ccccc##
+##ccccc##
+##ccccc##
+#.......#
+#.......#
+####.####
+; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza pozo cuenca 2 3 celdas=2,3..6,5
+; pieza cano manantial 2 3 caudal=8 volumen=0 rampa=no inicia=no
+; pieza tablas puente_tablas 4 5 celdas=4,5+4,4+4,3 margen=0.2
+; pieza embudo pulsador 6 6 modo=agua rearme=2
+; puzle llena cuando=embudo.pulsado hace=cano.abrir_cauce(8,75)
+; puzle marca cuando=embudo.pulsado hace=flag.poner($NIVEL.$ID.lleno)
+; puzle abre cuando=tablas.a_ras hace=rj.abrir

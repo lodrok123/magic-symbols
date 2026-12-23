@@ -210,16 +210,51 @@ func _ready() -> void:
 	_compositor.compositor_effects = [efecto]
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	FuegoToy._rampas()
-	_toon_tex = [load(TEX_LELU + "T_FirePanningCyl45.png"), load(TEX_LELU + "T_PerlinNoise_Tiled.png"), load(TEX_LELU + "T_Noise1_tiled.png"), FuegoToy._rampa_de_bola()]
-	_toon_tex_agua = [load(TEX_LELU + "T_Noise_W5i.png"), load(TEX_LELU + "T_Noise_Wo14.png"), load(TEX_LELU + "T_Noise_Wf4.png"), paleta_agua()]
-	_toon_tex_viento = [load(TEX_LELU + "T_VFX_WindNoise1.png"), load(TEX_LELU + "T_PerlinNoise_Tiled.png"), load(TEX_LELU + "T_Noise_W5i.png"),
-		paleta_de([VIENTO_SOMBRA, VIENTO_CLARO, VIENTO_LINEA, POLVO_CLARO, POLVO_SOMBRA])]
-	_toon_tex_rayo = [load(TEX_LELU + "T_PerlinNoise_Tiled.png"), load(TEX_LELU + "T_Noise1_tiled.png"), load(TEX_LELU + "T_Noise_W5i.png"),
-		paleta_de([RAYO_GAS_NUCLEO, RAYO_GAS_CUERPO, RayoPaletaGas.HALO_BORDE, RayoPaletaGas.HALO, RayoPaletaGas.HALO_HONDO])]
+	_toon_tex = [_tex("T_FirePanningCyl45.png"), _tex("T_PerlinNoise_Tiled.png"), _tex("T_Noise1_tiled.png"), FuegoToy._rampa_de_bola()]
+	_toon_tex_agua = [_tex("T_Noise_W5i.png"), _tex("T_Noise_Wo14.png"), _tex("T_Noise_Wf4.png"), _paleta("agua")]
+	_toon_tex_viento = [_tex("T_VFX_WindNoise1.png"), _tex("T_PerlinNoise_Tiled.png"), _tex("T_Noise_W5i.png"), _paleta("viento")]
+	_toon_tex_rayo = [_tex("T_PerlinNoise_Tiled.png"), _tex("T_Noise1_tiled.png"), _tex("T_Noise_W5i.png"), _paleta("rayo")]
 	_params_fuego = params.duplicate()
 	if elemento != "fuego":
 		_aplicar_elemento()
 	configurar_haz(haz_cfg)              # crea la simulación, la geometría y la vista (vacío = la demo tal cual)
+
+
+## 22/12/2026 (tirón de ~200 ms al crear cada haz): los ruidos y las paletas se leían y descomprimían de nuevo en CADA haz porque nadie los retenía.
+## Ahora se cargan una vez y se comparten (son solo texturas: ninguna se modifica y no cuelgan de ningún nodo, así que no retienen escenas). `false` = como antes (las medidas).
+static var recursos_compartidos: bool = true
+static var _recursos: Dictionary = {}
+
+
+static func _tex(nombre: String) -> Texture2D:
+	return _recurso("t_" + nombre, func() -> Texture2D: return load(TEX_LELU + nombre) as Texture2D)
+
+
+## Las paletas de 8 x 1 de los toon de agua, viento y rayo (los mismos colores de siempre).
+static func _paleta(elem: String) -> Texture2D:
+	return _recurso("p_" + elem, func() -> Texture2D:
+		match elem:
+			"agua":
+				return paleta_agua()
+			"viento":
+				return paleta_de([VIENTO_SOMBRA, VIENTO_CLARO, VIENTO_LINEA, POLVO_CLARO, POLVO_SOMBRA])
+		return paleta_de([RAYO_GAS_NUCLEO, RAYO_GAS_CUERPO, RayoPaletaGas.HALO_BORDE, RayoPaletaGas.HALO, RayoPaletaGas.HALO_HONDO]))
+
+
+static func _recurso(clave: String, crear: Callable) -> Texture2D:
+	if not recursos_compartidos:
+		return crear.call() as Texture2D
+	if not _recursos.has(clave):
+		_recursos[clave] = crear.call()
+	return _recursos[clave] as Texture2D
+
+
+## Carga ya, durante la carga del nivel, lo que cada haz comparte (el primero tampoco paga la lectura de los ruidos). Idempotente.
+static func precargar() -> void:
+	for n in ["T_FirePanningCyl45.png", "T_PerlinNoise_Tiled.png", "T_Noise1_tiled.png", "T_Noise_W5i.png", "T_Noise_Wo14.png", "T_Noise_Wf4.png", "T_VFX_WindNoise1.png"]:
+		_tex(n)
+	for e in ["agua", "viento", "rayo"]:
+		_paleta(e)
 
 
 func _exit_tree() -> void:
@@ -1115,7 +1150,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 # ------------------------------------------------------------------------------------------------------------------------------------------------ escena
 
 func _montar_escena() -> void:
-	var roca: Texture2D = load("res://presentacion/vfx/haz_gas/roca_1024.png") as Texture2D
+	# 22/12/2026: en el juego el suelo, el acantilado y el muro de la demo están siempre escondidos (`_aplicar_dibujo`): conservan su malla y su material, pero no se
+	# lee la roca de 1024 px, que nadie retenía y se volvía a descomprimir en cada haz.
+	var roca: Texture2D = null if modo_juego else load("res://presentacion/vfx/haz_gas/roca_1024.png") as Texture2D
 	var sh: Shader = load("res://presentacion/vfx/haz_gas/haz_gas_roca.gdshader") as Shader
 	# stage.js: suelo de 90 x 90 y acantilado de 90 x 40 en z = -6
 	_suelo = MeshInstance3D.new()
@@ -1161,7 +1198,7 @@ func _montar_escena() -> void:
 	# figures.js
 	var mat_fig: ShaderMaterial = ShaderMaterial.new()
 	mat_fig.shader = load("res://presentacion/vfx/haz_gas/haz_gas_figura.gdshader") as Shader
-	_defensor = _figura(1.0, mat_fig)
+	_defensor = Node3D.new() if modo_juego else _figura(1.0, mat_fig)      # 22/12/2026: en el juego está escondido: un nodo vacío, como `Atacante`
 	_defensor.name = "Defensor"
 	_defensor.position = Vector3((params["shieldC"] as Vector3).x - 0.2, 0, 0)
 	add_child(_defensor)
@@ -1313,6 +1350,8 @@ func _montar_hud() -> void:
 	_hud.name = "HudGas"
 	_hud.layer = 20
 	add_child(_hud)
+	if modo_juego:
+		return                                    # 22/12/2026: en el juego nunca se ve (ver `_ready`): ni rótulos ni las barras de los mandos en cada haz
 	var fuente_col: Color = Color(0.81, 0.84, 0.9)
 	_linea = Label.new()
 	_linea.position = Vector2(12, 8)

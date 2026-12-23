@@ -127,7 +127,8 @@ static func _apuntar_lugar(lista: Array, t: PackedStringArray) -> void:
 
 const NOMBRES: Dictionary = {"MonteSumicio": "Monte Sumicio", "Cueva": "La Cueva", "Cueva_Terrafina": "Cueva de Terra Fina", "Bosque01Prototipo01": "Bosque 01",
 	"BosqueProto01": "Bosque 01", "BosqueProto02": "Bosque 02", "Bosque02Prototipo01": "Bosque 02", "BosqueCabana": "Senda del guardabosques",
-	"PtCanouroJefe": "Cueva del Canouro", "Ruinas_01": "Gondemunde"}
+	"PtCanouroJefe": "Cueva del Canouro", "Ruinas_01": "Gondemunde",
+	"GondCasas": "Casas de Gondemunde", "GondPrision": "Prisión Moura", "GondTorre": "Torre de Hedra"}
 
 
 ## El nombre que se lee en el mapa (el del nivel o el de una salida).

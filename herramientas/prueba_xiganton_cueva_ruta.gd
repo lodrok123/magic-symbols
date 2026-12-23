@@ -9,6 +9,15 @@ const ARENA := Rect2i(71, 3, 10, 10)
 const OCUPADAS: Array = [Vector2i(77, 4), Vector2i(73, 7), Vector2i(78, 7), Vector2i(78, 9), Vector2i(77, 12), Vector2i(76, 8), Vector2i(74, 3)]   ## jefe, columnas, jarron, cofre, vigia
 
 
+## El elemental jefe vivo de la arena (el repuesto tras morir ella; los retirados están muertos o en cola de borrado).
+func _jefe_vivo() -> Combate3D:
+	var r: Combate3D = null
+	for e in get_nodes_in_group("combate3d"):
+		if e is Combate3D and is_instance_valid(e) and not (e as Combate3D).muerto and not (e as Node).is_queued_for_deletion() and (e as Combate3D)._jefe_elem != null:
+			r = e
+	return r
+
+
 func _escenario() -> void:
 	Partida.carpeta = CARPETA
 	kit_de_pruebas = false
@@ -92,6 +101,78 @@ func _escenario() -> void:
 	_ok("3 devuelve cámara y control una vez presentado el jefe", apertura.get("camara",false) and apertura.get("control",false) and apertura.get("rotulos",0)==1,str(apertura))
 	_ok("3 deja un segundo de guardia antes de plantar", apertura.get("margen",false))
 	_ok("3 acabada la presentación, el jefe pelea (ya no está quieto)", jefe != null and not bool(jefe.get("quieto")))
+	# 3b · 22/12/2026: morir ante el Xigantón, volver, pelear y vencer. Dos intentos más (el 2.º y el 3.º): cada uno exige que la cámara vuelva a verla, que reaparezca a las puertas
+	# de la arena (casilla (68,8)) y no a ~90 u, que el jefe recreado traiga su secuencia (quieto hasta que ella llegue), que la boca se cierre otra vez y que él pelee.
+	const COLUMNAS: Array = ["jefe1_columna_oeste", "jefe1_columna_este", "jefe1_columna_sur"]
+	for intento in [2, 3]:
+		# Antes de morir se gastan dos columnas: una ya deshecha y otra a medio caer. Y él deja conjurada una enredadera.
+		var col_vieja: ColumnaJefe3D = pz.nodo("jefe1_columna_este") as ColumnaJefe3D
+		var col_cayendo: ColumnaJefe3D = pz.nodo("jefe1_columna_sur") as ColumnaJefe3D
+		_ok("3b intento %d antes de morir: el jefe tumba una columna" % intento, col_vieja != null and col_vieja.golpeada_por_jefe(jefe) and not Terreno3D.bloqueada(Vector2i(78, 7)))
+		await avanzar_s(3.0)
+		_ok("3b intento %d antes de morir: y se ha deshecho" % intento, not col_vieja._cuerpo.visible)
+		var cel_vid := Vector2i(75, 9)
+		jefe._crear_enredadera(Terreno3D.centro_de(cel_vid, Terreno3D.y_pies(cel_vid)), Vector3(0, 0, 1), 1)
+		var vid: Enredadera3D = jefe._vides.back()
+		await avanzar_s(1.5)
+		col_cayendo.golpeada_por_jefe(jefe)
+		var jg: Jugador3D = jugador as Jugador3D
+		jg.set("_t_inv", 0.0)
+		jg.vida = 1.0
+		jg.recibir_dano(100000)
+		var esperado: float = 0.0
+		while jg.muerto and esperado < 12.0:
+			await avanzar_s(0.5)
+			esperado += 0.5
+		_ok("3b intento %d: reaparece tras morir" % intento, not jg.muerto, "esperó %.1f s" % esperado)
+		jg.vida = 1.0e9                               # que el jefe no la tumbe mientras se prueba
+		await avanzar_s(3.0)
+		var col_mal: Array = []
+		for id in COLUMNAS:
+			var col: ColumnaJefe3D = pz.nodo(id) as ColumnaJefe3D
+			if col == null or col.roto_ya or col.cayendo or not col._cuerpo.visible or not col._cuerpo.basis.y.normalized().is_equal_approx(Vector3.UP) \
+					or col.collision_layer != Lanzador3D.CAPA_REACTIVO or not Terreno3D.bloqueada(col.celda) or Ocluso3D.disolver_de(col._mats_modelo[0] if not col._mats_modelo.is_empty() else null) > 0.0:
+				col_mal.append(id)
+		_ok("3b intento %d: las tres columnas vuelven a estar en pie, enteras y tapando su casilla" % intento, col_mal.is_empty(), str(col_mal))
+		var bra_mal: Array = []
+		for k in range(1, 9):
+			var bra: Node = pz.nodo("jefe1_brasero_%d" % k)
+			if bra == null or not bool(bra.get("is_lit")):
+				bra_mal.append(k)
+		_ok("3b intento %d: los ocho braseros siguen encendidos" % intento, bra_mal.is_empty(), str(bra_mal))
+		_ok("3b intento %d: la enredadera del jefe anterior ya no está ni bloquea" % intento, not is_instance_valid(vid) and not Terreno3D.bloqueada(cel_vid))
+		var cel_r: Vector2i = celda_jugador()
+		_ok("3b intento %d: reaparece a las puertas de la arena (68,8), fuera de ella" % intento, cel_r == Vector2i(68, 8) and not ARENA.has_point(cel_r), str(cel_r))
+		var jefe_n: Combate3D = _jefe_vivo()
+		var je_n: ElementalJefe = jefe_n.get("_jefe_elem") as ElementalJefe if jefe_n != null else null
+		_ok("3b intento %d: hay un jefe nuevo, distinto del anterior" % intento, jefe_n != null and jefe_n != jefe and je_n != null)
+		if jefe_n == null or je_n == null:
+			break
+		var lejos: float = Vector2(jugador.global_position.x - jefe_n.global_position.x, jugador.global_position.z - jefe_n.global_position.z).length()
+		_ok("3b intento %d: fuera del radio que lo despierta (16 u)" % intento, lejos > 16.0, "%.1f u" % lejos)
+		_ok("3b intento %d: el jefe nuevo trae su secuencia, en versión corta, y espera quieto" % intento, je_n.secuencia != null and je_n.secuencia.corta and bool(jefe_n.get("quieto")), "quieto=%s" % str(jefe_n.get("quieto")))
+		var en_cam: Array = maqueta.get("_camara_tambien") as Array
+		_ok("3b intento %d: la cámara no está pegada al jefe" % intento, not en_cam.has(jefe_n.pj) and not en_cam.has(jefe_n))
+		var cam: Camera3D = root.get_camera_3d()
+		_ok("3b intento %d: la jugadora está en el plano de la cámara" % intento, cam != null and cam.is_position_in_frustum(jugador.global_position))
+		_ok("3b intento %d: la boca de la arena está abierta (la secuencia vieja la soltó)" % intento, not Terreno3D.bloqueada(Vector2i(70, 8)))
+		_ok("3b intento %d: el jefe viejo se ha retirado" % intento, not is_instance_valid(jefe) or bool(jefe.muerto) or jefe.is_queued_for_deletion())
+		var disparo_n: Array = []
+		je_n.secuencia.disparada.connect(func() -> void: disparo_n.append(true))
+		for paso in [Vector2i(69, 8), Vector2i(72, 8)]:
+			await mover_hacia(paso, 10.0)
+		await avanzar_s(5.0)
+		_ok("3b intento %d: al volver a entrar salta la secuencia corta" % intento, not disparo_n.is_empty())
+		_ok("3b intento %d: la boca queda cerrada otra vez" % intento, Terreno3D.bloqueada(Vector2i(70, 8)))
+		_ok("3b intento %d: ella recupera el control" % intento, not (jugador as Jugador3D).bloqueado)
+		_ok("3b intento %d: el jefe pelea (ya no está quieto)" % intento, not bool(jefe_n.get("quieto")) and jefe_n.objetivo != null)
+		en_cam = maqueta.get("_camara_tambien") as Array
+		_ok("3b intento %d: la cámara vuelve a encuadrarlos a los dos" % intento, en_cam.has(jefe_n.pj) or en_cam.has(jefe_n))
+		var vida_antes: float = jefe_n.health
+		jefe_n.receive_damage(10.0)
+		_ok("3b intento %d: recibe daño" % intento, jefe_n.health < vida_antes, "%.1f → %.1f" % [vida_antes, jefe_n.health])
+		jefe = jefe_n
+		je = je_n
 	# 4 · Cae el jefe.
 	if jefe != null:
 		jefe.receive_damage(1.0e9)

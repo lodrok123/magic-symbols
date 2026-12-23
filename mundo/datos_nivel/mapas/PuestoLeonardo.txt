@@ -1,0 +1,92 @@
+########################################
+########################################
+########################################
+########################################
+########################################
+###############,v,v,,v,v################
+#############,vv,,v,,,,,,v##############
+###########,,vv.......,,,,,,############
+##########,vv...........,,,,~###########
+#########,,,.............,,,~~##########
+#########,,gg..RRRRRRR....,v~~##########
+########vggggg.RRRRRRR....,,~~~#########
+########,gg..ggRRRRRRRgggggg,~~#########
+########v,,...g...gg.....ggggbbgg#######
+####,,,,,v,,.......gg....vv,v~~,,#######
+###,.....,,v,......gg...,,,,,~~,,,######
+###,......,,,v,....gg.,,,,,v,~~...,#####
+###,.......,,,,,,,vgg,,,,v,v.~~...,#####
+###,.......,#v,,,vggv,v,,v...~~...,#####
+###,.......,###,,,gg,,,v#,...~~...,#####
+###,.......,#####,gg,#######.~~...,#####
+####,,,,,,,######,gg,#######,~~,,,######
+###############,,,gg,,##################
+##############,...gg..,#################
+##############,...gg..,#################
+##############,...gg..,#################
+##############,...gg..,#################
+###############,,,gg,,##################
+################,,gg,###################
+###############,..gg.,##################
+###############,..gg.,##################
+###############,..gg.,##################
+###############,..gg.,##################
+###############,..Sg.,##################
+################,,gg,###################
+##################gg####################
+########################################
+########################################
+##gggg####ggg#######ggg#################
+##gggg####ggg#######ggg#################
+##gggg####ggg#######ggg#################
+########################################
+; ======================================================================================================================
+;  Nivel «PuestoLeonardo», 40 × 42. El puesto abandonado del guardabosques: recinto hecho a mano (22/12/2026, hilo de la demo).
+;  Sale del plano de CabanaGuardabosques.txt (+6 en x) más la senda de llegada, la hondonada del oeste y el arroyo del este.
+;  Escena: escenas/PuestoLeonardo.tscn. Guion: escenas/puesto_leonardo.gd. Las tres salas (casa, piso, vigía) son los rectángulos de g de abajo (escenas/puesto_guardabosques_3d.gd).
+;  No se regenera: está hecho a mano. Sin enemigos. Los huecos de puzle A (senda, x15..21 y22..26), B (arroyo, x25..34 y15..21), C (hondonada, x3..11 y14..21) y D (x17..20 y14..16) están vacíos a propósito: esperan puzles validados por Pablo.
+; ======================================================================================================================
+; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R losas · b pontella · ~ arroyo · S inicio
+;
+; zona 1,1..38,40 bosque mezcla=0.8 rotulo=El_puesto_abandonado botin=bosque
+;
+; pieza inicio entrada 18 33 mira=n
+; pieza desde_fraga entrada 18 33 mira=n
+; pieza a_bosque salida 18 35 a=BosqueProto02:desde_puesto
+; pieza desde_cueva entrada 3 39 mira=s
+; pieza a_hogar salida 3 38 a=CuevaCanouro:inicio modo=usar marca=no
+;
+; pieza cab_casa decorado 18 9 modelo=cabana_guardabosques
+; pieza cab_lenera decorado 20 10 modelo=lenera_pizarra dx=0.2 dz=0.55
+; pieza cab_castano decorado 25 9 modelo=castano_trasmocho
+; pieza cab_cancela decorado 23 12 modelo=cancela_madera
+; pieza cab_torre decorado 14 9 modelo=torre_guardabosques
+; pieza cab_muro0 decorado 23 9 modelo=prov_rock_wall_01 giro=90
+; pieza cab_muro1 decorado 23 10 modelo=prov_rock_wall_02 giro=90
+; pieza cab_muro2 decorado 23 11 modelo=prov_rock_wall_01 giro=90
+; pieza cab_muro3 decorado 23 13 modelo=prov_rock_wall_02 giro=90
+; pieza cab_muro4 decorado 20 13 modelo=prov_rock_wall_01 giro=0
+; pieza cab_muro5 decorado 21 13 modelo=prov_rock_wall_02 giro=0
+; pieza cab_muro6 decorado 22 13 modelo=prov_rock_wall_01 giro=0
+; pieza cab_muro7 decorado 15 13 modelo=prov_rock_wall_02 giro=0
+; pieza cab_muro8 decorado 16 13 modelo=prov_rock_wall_01 giro=0
+; pieza cab_muro9 decorado 17 13 modelo=prov_rock_wall_02 giro=0
+; pieza cab_banco decorado 18 11 modelo=banco_castano dx=0.18 dz=-0.85
+; pieza cab_tinaja decorado 18 11 modelo=tinaja_barro dx=-0.34 dz=-0.88
+; pieza cab_flores0 decorado 16 11 modelo=flores_blancas dx=-0.2 dz=-0.6
+; pieza cab_tocon decorado 22 10 modelo=tocon_alto dx=-0.2
+; pieza cab_cartel decorado 20 15 modelo=cartel
+; pieza cab_pila decorado 21 12 modelo=cuenco_piedra dx=0.25 dz=0.2
+; pieza cab_carro decorado 24 11 modelo=carro_fardos dz=-0.2
+; pieza cab_tocon_hueco decorado 13 15 modelo=tocon_hueco
+; pieza cab_bayas decorado 11 9 modelo=arbusto_bayas dx=0.2
+; pieza cab_arbusto decorado 24 15 modelo=arbusto_flores
+; pieza cab_sauce decorado 27 16 modelo=sauce
+; pieza cab_abedul0 decorado 11 15 modelo=abedul_amarillo
+; pieza cab_abedul1 decorado 15 18 modelo=abedul_amarillo
+; pieza cab_tocon_roca decorado 22 18 modelo=tocon_roca
+;
+; 22/12/2026: cofre legendario del glifo Suelo, a la derecha de la senda, antes del primer hueco (mismo id y flag que en el mapa viejo)
+; pieza b3_cofre_suelo cofre 20 29 modelo=legendario glifo=suelo abierto=bosquecabana.suelo.cofre da=oro:40+pocion:1
+; 22/12/2026: cofre legendario del glifo Carga (id interno «retardo»), bajo el alero, junto a la puerta de la casa. Fuera de la casa: la ceremonia del cofre usa la cámara del juego, que no ve las salas
+; pieza b3_cofre_carga cofre 20 11 modelo=legendario glifo=retardo abierto=bosquecabana.carga.cofre

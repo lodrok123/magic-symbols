@@ -1,0 +1,30 @@
+; catalogo gs_dos_tomas
+; titulo Las dos tomas
+; tipo paso
+; necesita agua+haz | agua+muro
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (Torre de Hedra). Las dos tomas del depósito se abrían a la vez, entre dos personas. Ahora solo estás tú. Abandono: atascado. Agua: haz (atravesar). Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Ponerse a un lado y atravesar las dos con un solo haz.
+; alternativa B Un muro de agua tan ancho que moje las dos.
+; prueba solucion A: golpe agua tb con linea_x desde 2:4 | espera rj abierta | max 5 | reposo 2 | cruza 4:6 a 4:1
+; prueba solucion B: golpe agua 4:4 con linea_z+linea_z+linea_z desde 4:5 | espera rj abierta | max 4
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_seguidas: golpe agua ta con flecha desde 3:6 | reposo 1.4 | golpe agua tb con flecha desde 5:6 | nunca rj abierta | durante 4
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza ta pulsador 3 4 modo=agua rearme=0.9
+; pieza tb pulsador 5 4 modo=agua rearme=0.9
+; pieza cierre logica 4 1 modo=y entradas=ta.activo+tb.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir

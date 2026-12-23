@@ -8,6 +8,11 @@ const PUNTOS: Array = [
 	["3_barrio", Vector2i(9, 17)],
 	["4_carcel", Vector2i(9, 9)],
 	["5_patio", Vector2i(9, 5)],
+	["6_forja", Vector2i(4, 18)],        # 22/12: las casas de los lados
+	["7_carbonera", Vector2i(4, 21)],
+	["8_aljibero", Vector2i(14, 18)],
+	["9_barca", Vector2i(14, 21)],
+	["10_rincon", Vector2i(13, 14)],     # el murete del nordeste
 ]
 
 
@@ -29,7 +34,10 @@ func _correr() -> void:
 		await process_frame
 	_ocultar_ui(root)
 	var j: Node3D = Niveles._jugador(self) as Node3D
+	var solo: PackedStringArray = args[1].split(",") if args.size() > 1 else PackedStringArray()      # «6_forja,planta»
 	for p in PUNTOS:
+		if not solo.is_empty() and not solo.has(p[0]):
+			continue
 		var c: Vector2i = p[1]
 		var pos: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 		j.position = pos
@@ -41,6 +49,19 @@ func _correr() -> void:
 		var ruta: String = carpeta.path_join(String(p[0]) + ".png")
 		root.get_viewport().get_texture().get_image().save_png(ruta)
 		print("foto ", ruta)
+	if solo.has("planta"):      # el barrio desde arriba, para mirar los pasos y los rellanos de las casas de los lados
+		var cam := Camera3D.new()
+		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		cam.size = 24.0
+		cam.far = 200.0
+		escena.add_child(cam)
+		var o: Vector3 = Terreno3D.centro_de(Vector2i(9, 18), 0.0)
+		cam.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), o + Vector3(0, 60, 3))
+		cam.make_current()
+		for _i in 30:
+			cam.make_current()
+			await process_frame
+		root.get_viewport().get_texture().get_image().save_png(carpeta.path_join("planta.png"))
 	quit()
 
 

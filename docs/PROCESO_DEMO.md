@@ -29,7 +29,7 @@ La herramienta no decide si la demo está lista. Estas puertas van antes y las c
 
 ## 2. La máquina
 
-- El Godot del repo (`tools\Godot_v4.7.2-stable_win64.exe`) y sus **plantillas de exportación 4.7.2**. Se instalan una vez en el editor: *Editor > Gestionar plantillas de exportación > Descargar e instalar*.
+- Godot 4.7.2 (se busca en `GODOT_EXE`, en `tools\godot_local.txt` y en `tools\Godot_v4.7.2-stable_win64.exe`, como en `pruebas_ruta.py`) y sus **plantillas de exportación 4.7.2**. Se instalan una vez en el editor: *Editor > Gestionar plantillas de exportación > Descargar e instalar*.
 - **Los packs que no van en git**: Lost Cave, Pure Nature, Stylescape, Stylescape HD, Fantasy Environment, SH assets, texturas del curso y el foley de Sonniss (`audio/sn_*`). Sin ellos la build sale sin esas piezas, sin avisar. La herramienta lo comprueba carpeta a carpeta. Cada carpeta tiene su LEEME con cómo regenerarla.
 - Unos 40 GB libres en `E:`.
 - **El repo quieto mientras exporta** (unos 20 min). Ninguna otra sesión puede estar cambiando archivos del juego. El 18/12 la primera build salió rota: otra sesión cambió `fuego_toy.gd` y creó los scripts que usa en mitad de la exportación, y el `.pck` se llevó lo uno sin lo otro. Ahora la herramienta lo detecta y da BLOQUEO.
@@ -43,6 +43,8 @@ La herramienta no decide si la demo está lista. Estas puertas van antes y las c
 3. **Prueba de humo.** Abre el menú y cada nivel de la ruta (leída de `Niveles.RUTA_DEMO`) en la build ya exportada, 40 s cada uno, y busca errores en su registro. Solo dice que carga; no dice que se juegue bien.
    - El menú se abre con `MagicSymbols.exe`. Los niveles, con el Godot del repo y el mismo `.pck` (`--main-pack`), porque el `.exe` release no deja elegir escena por la línea de comandos.
    - Un script que no compila o que falta en el `.pck` es BLOQUEO, no aviso.
+   - En la cueva de Terra Fina (22/12) se exigen las líneas de que el suelo, el piloto y el pasadizo se han montado; si faltan, es BLOQUEO. Los demás `WARNING` salen como aviso.
+   - Se abre con un perfil vacío (`humo\perfil`): no toca las partidas de Pablo.
 4. **Empaqueta** `LEEME.txt` y `CREDITOS.txt` y, con `--zip`, el .zip para entregar. Si hay algún BLOQUEO, no hace el zip.
 
 ## 4. Después: la ronda de playtest
@@ -68,5 +70,5 @@ La herramienta no decide si la demo está lista. Estas puertas van antes y las c
 
   Ya están fuera `arte/comparativa_bosque` y `arte/conceptos` (unos 0,3 GB), porque solo los usan un laboratorio y una herramienta. Para bajar más, habría que quitar los packs de Pure Nature que la ruta no pisa. El juego carga muchas piezas por nombre, así que no vale exportar «solo las escenas de la ruta»: se recorta por carpetas y se repite la prueba de humo.
 - **Aviso al exportar sin pantalla:** `SHADER ERROR: El uniform global 'oc_jugador' no existe`. Sale con el renderizador vacío de `--headless`. Hay que comprobar en la prueba de humo que en la build no sale.
-- **Icono, versión y nombre del ejecutable** (`application/icon`, `file_version`): vacíos.
+- **Icono y versión del ejecutable** (22/12): `art/ui/icono_juego.ico`, provisional, sacado de `arte/meshy/referencias/grimorio_1_concepto.png`; versión 0.1.0.0. `config/name` de `project.godot` no se cambia: de él sale la carpeta de partidas y registros.
 - **La prueba de humo no juega.** Un recorrido automático dentro de la build (como `prueba_ruta_demo`, pero en el exportado) sería el siguiente paso si la de humo se queda corta.

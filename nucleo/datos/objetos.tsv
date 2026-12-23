@@ -124,7 +124,7 @@ orbe_tierra	Orbe de tierra	lanzable	comun	5	-	0	lanzar	lanza=tierra	todas	esfera
 orbe_viento	Orbe de viento	lanzable	comun	5	-	0	lanzar	lanza=viento	todas	esfera	#83EEDC	-	nuevo	Seca el barro y aviva las llamas.	-
 orbe_magma	Orbe de magma	lanzable	comun	5	-	0	lanzar	lanza=magma	todas	esfera	#FF6130	-	nuevo	Prende materiales húmedos y forma costra sobre el agua.	-
 orbe_naturaleza	Orbe de naturaleza	lanzable	comun	5	-	0	lanzar	lanza=naturaleza	todas	esfera	#82C74A	-	nuevo	Hace germinar tierra apta y enreda objetos compatibles.	-
-brazal_resguardo	Brazal del Resguardo	clave	legendario	1	-	0	clave	-	cueva	cristal	#BFE3FF	-	nuevo	Brazal de piedra lunar de la cabaña del guardabosques: con él levantas la guardia (clic derecho o C)	-
+brazal_resguardo	Brazalete de Leonardo	clave	legendario	1	-	0	clave	-	cueva	cristal	#BFE3FF	-	nuevo	Se lo regaló su padre al entrar de guardabosques. Con él levantas la guardia (clic derecho o C)	-
 esencia_resina	Esencia de fuego	consumible	comun	9	-	0	infundir	-	todas	cristal	#FF792D	-	nuevo	Con la guardia alzada, pulsa 1 para infundir el brazal durante 8 s. Quema a los enemigos.	-
 esencia_baba	Esencia de tierra	consumible	comun	9	-	0	infundir	-	todas	cristal	#EBAD59	-	nuevo	Con la guardia alzada, pulsa 2 para infundir el brazal durante 8 s. Anula el retroceso al bloquear.	-
 esencia_humo	Esencia de humo	consumible	comun	9	-	0	infundir	-	todas	cristal	#C299FF	-	nuevo	Con la guardia alzada, pulsa 3 para infundir el brazal durante 8 s. Ciega a los enemigos.	-

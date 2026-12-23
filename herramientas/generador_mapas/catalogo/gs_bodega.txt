@@ -1,0 +1,27 @@
+; catalogo gs_bodega
+; titulo La bodega hundida
+; tipo premio
+; necesita fuego+flecha | fuego+agua
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto muro.roto
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). El techo cayó sobre la puerta de la despensa. Queda un barril pequeño de aceite. Abandono: sellado. Agua: fuego y agua. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Llevar el barril al derrumbe y prenderlo de lejos.
+; alternativa B Calentar la piedra y echarle agua: se parte.
+; prueba solucion A: lleva ba 4:3 desde 4:4 | golpe fuego 4:3 con flecha desde 4:6 | espera muro roto | max 8 | abre cofre
+; prueba solucion B: golpe fuego muro con flecha desde 4:4 | golpe agua muro con flecha desde 4:4 | espera muro roto | max 6 | abre cofre
+; prueba nada: nunca muro roto | durante 5
+; prueba nada_fuego: golpe fuego muro con flecha desde 4:4 | nunca muro roto | durante 10
+#########
+###...###
+####.####
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+tonico_tinta:1
+; pieza muro muro 4 2 golpes=2
+; pieza ba barril 1 6 tam=pequeno

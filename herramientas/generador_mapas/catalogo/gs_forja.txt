@@ -1,0 +1,33 @@
+; catalogo gs_forja
+; titulo La forja
+; tipo premio
+; necesita agua+flecha | agua
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cierre.activo
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). El agua de la pila levantaba la reja. La pila está rajada y se vacía en cinco segundos, y el martinete sigue suelto delante. Abandono: rajado. Agua: agua que se escapa. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Mojar la pila, pasar entre dos golpes del martinete y llegar antes de que se seque.
+; alternativa B Volver a mojarla para tener otros cinco segundos.
+; prueba solucion A: golpe agua pila con flecha desde 4:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre
+; prueba solucion B: golpe agua pila con ninguno desde 3:4 | espera rj abierta | max 3 | cruza 4:4 a 4:2 | abre cofre
+; prueba nada_se_cierra: golpe agua pila con flecha desde 4:5 | espera rj abierta | max 3 | espera rj cerrada | max 9
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_fuego: golpe fuego pila con flecha desde 4:5 | nunca rj abierta | durante 4
+#########
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+tonico_tinta:1
+; pieza rj puerta 4 2 modelo=reja
+; pieza umbral pulsador 4 2 modo=presencia pisada=si
+; pieza pila pulsador 2 4 modo=agua rearme=5
+; pieza mazo mecanismo 4 3 tipo=pendulo dir=e cada=2.8
+; pieza cierre logica 4 2 modo=o entradas=pila.activo+umbral.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir
+; puzle cierra cuando=cierre.desactivado hace=rj.cerrar

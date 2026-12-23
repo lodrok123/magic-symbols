@@ -17,7 +17,7 @@ func _correr() -> void:
 	var args := OS.get_cmdline_user_args()
 	carpeta = args[0] if args.size() > 0 else "user://capturas_ruinas01_obras"
 	DirAccess.make_dir_recursive_absolute(carpeta)
-	var solo_torre: bool = args.size() > 1 and args[1] == "torre"      # 22/12: `-- <carpeta> torre` rehace solo las fotos de la torre (50, 51 y 55)
+	var solo_torre: bool = args.size() > 1 and args[1] == "torre"      # 22/12: `-- <carpeta> torre` rehace solo las fotos de las bocas de los subniveles (50 y 51)
 	for viejo in DirAccess.get_files_at(carpeta):
 		if viejo.ends_with(".png") and (not solo_torre or viejo.begins_with("5")):
 			DirAccess.remove_absolute(carpeta.path_join(viejo))      # las fotos de antes ya no valen: se rehacen todas
@@ -71,15 +71,10 @@ func _correr() -> void:
 		await _foto("42_puerta_2_obras", c_puerta, 60)
 		Flags.i().poner("ruinas01.obras.antorchas")
 		await _foto("43_puerta_3_obras_abierta", Vector2i(c_puerta.x, c_puerta.y + 1), 150)      # una casilla más atrás: a menos de 1,9 u de la hoja la puerta te mete en la torre
-	# 6 · la torre por dentro
-	for sala in ["baja", "p1", "p2", "cima"]:
-		var o: Vector2i = Torre.SALAS[sala]
-		await _foto("50_torre_%s_llegada" % sala, Vector2i(o.x + Torre.COL_C, o.y + 5), 80)
-		if sala != "cima":
-			Flags.i().poner("ruinas01.torre.reja_" + sala)
-			await _foto("51_torre_%s_reja_abierta" % sala, Vector2i(o.x + Torre.COL_C, o.y + 3), 100)
-	Flags.i().poner("ruinas01.cima.cofre")
-	await _foto("55_cima_cofre_abierto", Vector2i(Torre.SALAS["cima"].x + Torre.COL_C, Torre.SALAS["cima"].y + 4), 100)
+	# 6 · 22/12: la torre, la prisión y las casas son niveles aparte (captura_gondemunde_salas.gd). Aquí, sus bocas en Gondemunde: la trampilla y las cuatro puertas del barrio.
+	await _foto("50_trampilla", Vector2i(11, 8), 80)
+	for c in [["horno", Vector2i(7, 17)], ["bodega", Vector2i(12, 17)], ["lagar", Vector2i(7, 20)], ["lavadoiro", Vector2i(11, 20)]]:
+		await _foto("51_puerta_%s" % c[0], c[1], 80)
 	if not solo_torre:
 		# 7 · el umbral
 		for id in ["rj_u1", "rj_u2", "rj_u3"]:

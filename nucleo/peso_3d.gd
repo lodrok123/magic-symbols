@@ -10,7 +10,13 @@ extends RefCounted
 ## La jugadora no cuenta (5/11: la placa pide carga, no presencia).
 ## Se usa con `preload` (sin class_name).
 
+## 22/12/2026 · regla `peso_cajas` (física y química, regla 9; Pablo: «Sí, móntalas»): «si puedo empujarlo o llevarlo, sirve de peso». Una caja pesa 1 y un jarrón LLENO (con
+##   contenido: resina, agua, brasas…) pesa 1; el jarrón vacío, nada. Lo que se lleva en brazos no pesa hasta que se deja, y lo roto, nada. Apagada, la cuenta es la de antes.
 const Choques = preload("res://nucleo/choques_3d.gd")
+const Quimica = preload("res://mundo/quimica_entorno_3d.gd")
+const REGLA_PESO_CAJAS: String = "peso_cajas"
+const CAJA: int = 1
+const JARRON_LLENO: int = 1
 const BARRIL: int = 1
 const JABALI: int = 3
 const MASA_PESADO: float = 2.0
@@ -30,7 +36,23 @@ static func en_casilla(arbol: SceneTree, celda: Vector2i) -> int:
 		total += 1
 	if Choques.PESO_COMUN:
 		total += barriles_en(arbol, celda) * BARRIL + _gente_en(arbol, celda)
+	if Quimica.vale(REGLA_PESO_CAJAS):
+		total += rompibles_en(arbol, celda)
 	return total
+
+
+## Cajas y jarrones llenos apoyados en la casilla (en brazos, por el aire o rotos, no).
+static func rompibles_en(arbol: SceneTree, celda: Vector2i) -> int:
+	var r: int = 0
+	for n in arbol.get_nodes_in_group("rompible"):
+		var ro := n as Rompible3D
+		if ro == null or not is_instance_valid(ro) or ro.is_queued_for_deletion() or ro.roto_ya or ro.en_brazos:
+			continue
+		if ro.tipo == "jarron" and (ro.contenido == "" or not JarronCargado.ACTIVO):
+			continue
+		if Terreno3D.celda_de(ro.global_position) == celda:
+			r += CAJA if ro.tipo == "caja" else JARRON_LLENO
+	return r
 
 
 ## La tierra que no es un nodo «peso» en esta casilla: la capa a los pies, el muro (línea) y las casillas de en medio de un tramo de suelo. Lo sabe el lanzador.

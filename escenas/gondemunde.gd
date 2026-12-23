@@ -316,6 +316,19 @@ func _s(x:float,y:float,z:float,w:float,h:float,d:float,col:=PIEDRA,a:=0.,b:=0.)
 		return
 	_bloque(Vector3(x,y,z),Vector3(w,h,d),col,a,b)
 
+## 22/12/2026 (Pablo: «añade al resto de casas vacías salas con puzles de temática agua»): las cuatro casas de los lados también se abren. Se llega por dos pasos en
+## el murete de cada lado. PASOS = lo que queda libre, en (|x|, z). `_cortes` = tramos abiertos del `_muro` que se está levantando, a lo largo de él: sus piedras se
+## labran en `_descarte`, para gastar la misma semilla y no mover el resto del decorado.
+const PASOS:Array[Rect2]=[Rect2(9.7,5.9,6.2,2.5),Rect2(9.7,11.7,6.2,4.4)]
+var _cortes:Array[Vector2]=[]
+var _descarte=null
+var _de_obra:=false      ## lo que se pone aposta en un paso (la casa, sus losas) no se quita
+
+func _en_paso(p:Vector3,margen:float)->bool:
+	for paso in PASOS:
+		if p.y<1.2 and paso.grow(margen).has_point(Vector2(absf(p.x),p.z)): return true
+	return false
+
 func _muro(x:float,z:float,w:float,h:float,d:=.75,giro:=0.,tinte:=PIEDRA,y:=0.):
 	var prev:=tr
 	tr=tr*Transform3D(Basis(Vector3.UP,giro),Vector3(x,y,z))
@@ -325,14 +338,21 @@ func _muro(x:float,z:float,w:float,h:float,d:=.75,giro:=0.,tinte:=PIEDRA,y:=0.):
 	# Mortero retranqueado en las juntas profundas.
 	if w>.32 and d>.22 and h>.2:
 		var estado:=rng.state
-		super._bloque(Vector3(0,h*.5,0),Vector3(w-.095,h-.058,d-.096),Color(.071,.064,.048))
+		var a:=-w*.5+.047
+		for c in _cortes+[Vector2(w*.5+.9,0.)]:
+			var b:=minf(c.x-.9,w*.5-.048)
+			if b-a>.1: super._bloque(Vector3((a+b)*.5,h*.5,0),Vector3(b-a,h-.058,d-.096),Color(.071,.064,.048))
+			a=c.y+.9
 		rng.state=estado
 	for j in filas:
 		var t:=-w*.5
 		while t<w*.5-.01:
 			var largo:=rng.randf_range(.356,.79) if vivienda else rng.randf_range(.67,1.48)
 			if t+largo+.42>w*.5: largo=w*.5-t
+			var buenos=sillares
+			if _cortes.any(func(c:Vector2): return t+largo>c.x and t<c.y): sillares=_descarte
 			_s(t+largo*.5,(j+.5)*dh,0,largo+.002,dh+.002,d+rng.randf_range(-.036,.041) if vivienda else d+rng.randf_range(-.026,.03),tinte*rng.randf_range(.72,1.16),rng.randf_range(-.014,.014))
+			sillares=buenos
 			t+=largo
 	tr=prev
 
@@ -432,8 +452,16 @@ func _via():
 		for j in [32,28,21,19,18,1,-4,-10,-20,-29]:
 			_flora("arbol_viejo" if j%2==0 else "arbol_redondo",lado*(rng.randf_range(5.2,6.8) if j>=14 else 14.8)+(3.1 if lado>0 and j in [18,19] else 0.),j,rng.randf_range(6.,10.),-.32,rng.randf()*TAU)
 		_tope(lado*4.6,24,1.3,21)
-		_tope(lado*10.65,7,1.,14.)
-		_tope(lado*7.2,14,7,.6)
+		# El murete del lado, con sus dos pasos, y el cierre de los dos rellanos (los muretes de `_rellanos`).
+		_tope(lado*10.65,2.9,1.,5.8)
+		_tope(lado*10.65,10.,.9,2.8)
+		_tope(lado*10.65,15.45,.8,2.)
+		_tope(lado*13.4,16.4,6.5,.6)
+		_tope(lado*16.3,15.,.6,3.2)
+		_tope(lado*16.3,8.5,.6,3.4)
+		_tope(lado*11.5,4.3,1.2,.7)
+		if lado>0: _tope(10.65,-2.25,.8,4.5)      # el rincón del nordeste: hasta el 22/12 lo cerraba el borde de la rejilla
+		_tope(lado*7.2,14.38,7,.62)
 		if lado>0: _tope(lado*7.2,1.4,7,.6)
 		else: _tope(-5.4,1.4,4.91,.6)
 		for j in range(18):
@@ -477,6 +505,7 @@ func _entrada():
 
 func _casa(x:float,z:float,h:float,ancho:float,rota:float):
 	var old:=tr
+	_de_obra=true
 	tr=Transform3D(Basis(Vector3.UP,rota),Vector3(x,0,z))
 	var medio:=ancho*.5
 	# Núcleo de mampostería en sombra detrás del relieve.
@@ -544,8 +573,19 @@ func _casa(x:float,z:float,h:float,ancho:float,rota:float):
 				_s(lado*1.63,2.64+k*.57,.38,.99,.157,.32,CAL)
 	_pieza("ss_hangingivy_02",tr*Vector3(-.69,h+1.48,.327),1.6,rota,true)
 	_pieza("pn_mountains_fern2",tr*Vector3(.96,.069,.636),.83,x)
+	if absf(x)>10.:      # la pared de atrás: desde el rellano de la casa vecina se ve y se llega
+		var estado:=rng.state
+		_muro(0,-3.76,ancho-.1,h*.8,.6,0,piedra)
+		rng.state=estado
+	_de_obra=false
 	tr=old
-	_tope(x,z-1.9,ancho,4.25)
+	if absf(x)<10.: _tope(x,z-1.9,ancho,4.25)
+	else:
+		# Las de los lados están muy giradas y se anda junto a su fachada: el tope gira con ellas y son cuatro muros, no un bloque, porque la casa está hueca.
+		var giro_casa:=Basis(Vector3.UP,rota)
+		for t in [[Vector3(0,0,-.16),ancho,.7],[Vector3(medio-.27,0,-1.9),.62,4.25],[Vector3(.27-medio,0,-1.9),.62,4.25],[Vector3(0,0,-3.76),ancho,.62]]:
+			var c:Vector3=giro_casa*t[0]
+			_tope(x+c.x,z+c.z,t[1],t[2]).rotation.y=rota
 
 func _costado(lado:int,medio:float,h:float,col:Color):
 	var prev:=tr
@@ -578,14 +618,19 @@ func _barrio():
 		_casa(-4.9 if lado<0 else 6.66,1.51,4.29,5.4,-lado*.14)
 		_casa(lado*13.76,12.85,3.41,4.56,-lado*.53)
 		_casa(lado*13.8,5.54,2.91,5.33,-lado*.73)
-		_muro(lado*10.63,8.35 if lado<0 else 7.64,12.13 if lado<0 else 13.55,1.08,.87,PI*.5)
+		var medio:=8.35 if lado<0 else 7.64
+		_descarte=sillares.get_script().new()
+		_cortes=[Vector2(medio-14.6,medio-11.7),Vector2(medio-8.4,medio-5.9)]      # la z del mundo baja a lo largo del muro
+		_muro(lado*10.63,medio,12.13 if lado<0 else 13.55,1.08,.87,PI*.5)
+		_cortes=[]
 		for j in 8:
 			_margen(lado*rng.randf_range(10.65,11.71),j*1.59,1.7)
 		for j in 4:
 			_margen(lado*3.32,6+j*1.18,1.02)
 		for j in 6:
-			_flora("piedra_est_musgo_"+str(j%5),lado*(17.+rng.randf_range(1.,4.)),j*4.-10.,rng.randf_range(5.,10.),-1.4,j)
+			_flora("piedra_est_musgo_"+str(j%5),lado*(17.+rng.randf_range(1.,4.)+[0.,0.,2.,6.,6.,3.][j]),j*4.-10.,rng.randf_range(5.,10.),-1.4,j)
 		_muro(lado*6.9,14.4,6.8,.72,.68)
+	_rellanos()
 	# Manantial y acequia
 	_muro(3.85,16.9,2.89,1.48,.65,PI*.5)
 	_s(3.51,.93,16.9,.19,1.54,1.66,GRIS)
@@ -608,6 +653,23 @@ func _barrio():
 	_agua("Acequia",Vector3(3.084,Molino.NIVEL,11.43),Vector2i(7,44),.247,.106)
 	_tope(3.51,16.9,1.41,2.2)
 	_fin("Viviendas")
+
+## 22/12/2026: el rellano de cada casa de los lados: el murete que lo cierra por fuera y las losas desde la senda hasta la puerta. No gasta semilla.
+func _rellanos():
+	var estado:=rng.state
+	var estado_borde:=borde.state
+	_de_obra=true
+	for lado in [-1,1]:
+		_muro(lado*13.4,16.4,6.5,.86,.68)
+		_muro(lado*16.3,14.9,2.6,.86,.68,PI*.5)
+		_muro(lado*16.3,8.5,3.3,.86,.68,PI*.5)
+		_muro(lado*10.65,15.4,1.9,.86,.8,PI*.5)
+		for f in [Rect2(10.,6.1,3.3,1.9),Rect2(10.,11.7,2.4,1.9),Rect2(12.4,12.9,2.1,1.9)]:
+			_franja(lado*f.position.x if lado>0 else -f.end.x,lado*f.end.x if lado>0 else -f.position.x,f.position.y,f.end.y,true,false)
+	_muro(10.65,-2.25,4.5,.86,.8,PI*.5)
+	_de_obra=false
+	rng.state=estado
+	borde.state=estado_borde
 
 const Elementos = preload("res://presentacion/elementos/base_elementos.gd")
 
@@ -771,11 +833,11 @@ func _puerta_celda(sello:bool):
 		taller.marca(tr,Vector3(0,1.27,.652),.47)
 
 ## 21/12/2026 (ruta hasta el pantano, bloque 2): la quinta celda se puede entrar. Es la 4.ª puerta del lado este (z = -16,32), la que cae en el centro de una casilla del
-## mapa (fila 8). Dentro, el cofre con el sello de agua; la reja de la puerta la pone el mapa (pieza `rj_celda`). Solo en modo `incrustado`: el estudio suelto no cambia.
+## mapa (fila 8). Dentro, la trampilla que baja a la prisión (22/12: el agua ya no se gana aquí, sino en Monte Sumicio); la reja de la puerta la pone el mapa (pieza `rj_celda`). Solo en modo `incrustado`: el estudio suelto no cambia.
 const CELDA_QUINTA:=3
 const CELDA_Z:=-16.32        ## z de la puerta de la quinta celda
 const CELDA_X0:=3.3          ## cara interior del muro de la cárcel, hacia el este
-const CELDA_X1:=7.75         ## cara interior del muro del fondo
+const CELDA_X1:=10.05        ## cara interior del muro del fondo (22/12: una casilla más al este: la trampilla de la prisión va delante del cofre)
 
 ## La puerta abierta: arco, jambas y dintel, sin barrotes ni panel. Lo que dibujaría la puerta cerrada se dibuja igualmente, 40 m bajo el suelo, para que el
 ## estado de la semilla al acabar sea el mismo que con la puerta de siempre (el resto de la cárcel y el patio no se barajan).
@@ -804,6 +866,18 @@ func _celda_quinta():
 	_muro(CELDA_X1+.25,zc+1.5,3.6+.9+3.,7.,.5,PI*.5,GRIS)     # 21/12: tan alto como el muro del patio y alargado hacia la cámara, para que ni por encima ni por el extremo se vea el césped ni el árbol de fuera
 	_s(CELDA_X0+.55,.07,zc+.5,.9,.14,.7,Color(.4,.31,.12),.3)           # paja del jergón
 	_s(CELDA_X0+1.15,.05,zc+.2,.6,.1,.5,Color(.36,.28,.11),-.5)
+	# 22/12/2026: la trampilla abierta que baja a la Prisión Moura (casilla 11,8 del mapa): hueco negro con marco, escala de mano y la tapa de roble apoyada en el muro del norte.
+	var xt:=4.75
+	_s(xt,.04,zc,1.06,.02,1.06,Color(.008,.008,.007))
+	for lado in [-1,1]:
+		_s(xt+lado*.62,.07,zc,.2,.16,1.44,CAL*.8)
+		_s(xt,.07,zc+lado*.62,1.44,.16,.2,CAL*.8)
+		_s(xt+lado*.24,.2,zc-.42,.07,.62,.07,ROBLE)
+	for k in 2:
+		_s(xt,.12+k*.26,zc-.42,.5,.05,.05,ROBLE)
+	_s(xt,.62,zc-1.17,1.12,1.16,.09,ROBLE)
+	_s(xt,.36,zc-1.11,1.0,.09,.05,HIERRO)
+	_s(xt,.9,zc-1.11,1.0,.09,.05,HIERRO)
 	for k in 2:
 		_s(CELDA_X1-.12,1.15+k*.55,zc-.45+k*.9,.14,.14,.14,HIERRO)       # argollas de los grilletes
 		_s(CELDA_X1-.26,.75+k*.5,zc-.45+k*.9,.1,.8,.08,HIERRO,0,.2)
@@ -1081,6 +1155,7 @@ var tintes:Dictionary={}
 var borde:=RandomNumberGenerator.new()
 
 func _pieza(id:String,p:Vector3,tam:float,a:=0.,colgar:=false,reservar_paso:=true):
+	if not _de_obra and not colgar and _en_paso(p,minf(tam*.5,1.9) if "cliff" in id else minf(tam*.3,1.)): return
 	if not muestras.has(id):
 		var pack:String={"pn":"pure_nature","ss":"stylescape","shd":"stylescape_hd"}[id.get_slice("_",0)]
 		muestras[id]=load("res://arte/"+pack+"/piezas/"+id+".tscn")
@@ -1178,9 +1253,10 @@ func _ladera():
 		_pieza("pn_mountains_cliff4" if lado<0 else "pn_mountains_cliff7",Vector3(x,-.75,7.44),7.21 if lado<0 else 5.34,.1*lado)
 		_pieza("shd_cliff_03",Vector3(x,-.58,7.12),4.79,.16)
 		_pieza("pn_mountains_cliff5",Vector3(lado*6.37,-1.,-.66),6.34,-.13)
+		# 23/12: a la altura de las casas de los lados el peñasco se aparta, que tapaba la fachada de la forja y media puerta del aljibero.
 		for j in 5:
 			var z:=j*5.76-6.
-			_pieza("pn_mountains_cliff"+str([3,5,6,3,7][j]),Vector3(lado*(18.7+sin(j*3.1)), -1.35,z),borde.randf_range(10.2,14.4),lado*.09)
+			_pieza("pn_mountains_cliff"+str([3,5,6,3,7][j]),Vector3(lado*(18.7+sin(j*3.1)+[0.,1.5,5.4,2.,0.][j]), -1.35,z),borde.randf_range(10.2,14.4),lado*.09)
 			_pieza("pn_meadows_oak"+str(j+1),Vector3(lado*14.09,-.36,z),borde.randf_range(6.4,8.2),j)
 		for j in 13:
 			var z:=.4+j*1.12

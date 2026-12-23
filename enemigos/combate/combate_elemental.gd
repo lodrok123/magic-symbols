@@ -407,8 +407,9 @@ func _foco_enredadera(punto: Vector3, origen: Enredadera3D) -> void:
 		if d <= ELEM_RADIO_FOCO and absf(jugador.position.y - punto.y) < Terreno3D.ALTO_NIVEL:
 			jugador.recibir_dano(ELEM_DANO_FOCO, punto, true)      # 5/12: llama del suelo: atraviesa la guardia
 
-func _morir_elemental() -> void:
-	Sfx3D.play(self, "elemental_muere")
+## Quita lo que tiene conjurado en el mundo: raíces en aviso, tirantes y enredaderas (que bloquean su casilla). Al morir y, desde el 22/12/2026, también al retirarlo
+## (`Combate3D.retirar`): si no, tras morir ella las enredaderas del intento anterior se quedaban en la arena sin dueño.
+func _soltar_conjuros() -> void:
 	_cancelar_raices()
 	for id in _tirantes.keys():
 		if is_instance_valid(_tirantes[id]):
@@ -418,6 +419,10 @@ func _morir_elemental() -> void:
 		if is_instance_valid(v):
 			(v as Enredadera3D).deshacer()
 	_vides.clear()
+
+func _morir_elemental() -> void:
+	Sfx3D.play(self, "elemental_muere")
+	_soltar_conjuros()
 	if _jefe_elem != null:
 		_jefe_elem.al_morir()                           # 1/12 (jefe): apaga la barra de PresentacionJefe
 	if _jefe_capa != null:

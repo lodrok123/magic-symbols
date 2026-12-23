@@ -1,0 +1,31 @@
+###################
+####.....T.....####
+###.............###
+##..T.~~~~~~~.T..##
+#...~~~.....~~~...#
+#...~.........~...#
+#..~~.T.....T.~~..#
+#.T~...........~T.#
+#..~...........~..#
+#..~...........~..#
+#..~~.T..S..T.~~..#
+#...~.........~...#
+#..T~~~.....~~~T..#
+##....##...##....##
+###...##...##...###
+####..#######..####
+###################
+; 22/12/2026 · CUEVA DEL CANOURO de la ruta: copia exacta de Canouro.txt (mismo plano y mismas piezas) para que Canouro.tscn y sus pruebas no cambien. La SALIDA no se escribe aqui: la crea el desenlace (escenas/canouro_desenlace.gd) cuando la jugadora ha dejado la carta, para que no exista durante el combate.
+; zona 1,1..17,15 cueva mezcla=0.8 rotulo=Cueva_del_Canouro
+; pieza inicio entrada 9 10
+; pieza claro_0 brasero 6 6 modelo=cueva
+; pieza claro_1 brasero 12 6 modelo=cueva
+; pieza claro_2 brasero 6 10 modelo=cueva
+; pieza claro_3 brasero 12 10 modelo=cueva
+; pieza orilla_4 brasero 3 12 modelo=cueva
+; pieza orilla_5 brasero 2 7 modelo=cueva
+; pieza orilla_6 brasero 4 3 modelo=cueva
+; pieza orilla_7 brasero 9 1 modelo=cueva
+; pieza orilla_8 brasero 14 3 modelo=cueva
+; pieza orilla_9 brasero 16 7 modelo=cueva
+; pieza orilla_10 brasero 15 12 modelo=cueva

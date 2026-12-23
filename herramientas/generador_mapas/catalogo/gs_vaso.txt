@@ -1,0 +1,38 @@
+; catalogo gs_vaso
+; titulo La casa del aljibero
+; tipo premio
+; necesita agua | agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cierre.activo
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). El aljibero medía el agua en este vaso y la reja solo cedía con la medida justa. Se quedó vacío. Si se pasa de la marca, la losa abre el desagüe. Abandono: descuadrado. Agua: la cantidad justa. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Medir a golpes pequeños: cuatro toques llegan a la marca.
+; alternativa B Llenar de más con el haz y pisar la losa hasta que baje a la marca.
+; prueba solucion A: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | espera marca alcanzado | espera rj abierta | max 4 | abre cofre
+; prueba solucion B: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | cruza 6:6 a 6:5 | espera cuenca vaso bajo 0.35 | cruza 6:5 a 4:5 | espera marca alcanzado | espera rj abierta | max 30 | abre cofre
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_poco: golpe agua vaso con ninguno desde 2:5 | reposo 1.6 | golpe agua vaso con ninguno desde 2:5 | reposo 2 | nunca rj abierta | durante 3
+; prueba nada_chorro: golpe agua vaso con linea_x desde 2:6 sostener 1.5 | reposo 2 | nunca rj abierta | durante 3
+#########
+####.####
+####R####
+#.......#
+#.ccc...#
+#.......#
+#.......#
+####.####
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza rj puerta 4 2 modelo=reja
+; pieza umbral pulsador 4 2 modo=presencia pisada=si
+; pieza vaso cuenca 2 4 celdas=2,4
+; pieza fuga compuerta 3 4 caudal=0.5
+; pieza desague cuenca 4 4 fijo=0.02
+; pieza marca nivel 2 4 objetivo=0.30 banda=0.05
+; pieza losa pulsador 6 5 modo=presencia pisada=si
+; pieza cierre logica 4 2 modo=o entradas=marca.alcanzado+umbral.activo
+; puzle vacia cuando=losa.pulsado hace=fuga.abrir
+; puzle tapa cuando=losa.soltado hace=fuga.cerrar
+; puzle abre cuando=cierre.activado hace=rj.abrir
+; puzle cierra cuando=cierre.desactivado hace=rj.cerrar

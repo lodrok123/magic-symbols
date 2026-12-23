@@ -19,6 +19,7 @@ const FILAS: Array = [
 	{"id": "mundo", "texto": "Volumen del mundo", "tipo": "volumen", "bus": "Mundo"},
 	{"id": "interfaz", "texto": "Volumen de la interfaz", "tipo": "volumen", "bus": "Interfaz"},
 	{"id": "sensacion", "texto": "Sensación", "tipo": "interruptor"},
+	{"id": "pantalla", "texto": "Pantalla completa", "tipo": "interruptor"},      # 22/12/2026: la ventana sale pequeña (1152 × 648) y no había forma de agrandarla
 	{"id": "controles", "texto": "Controles", "tipo": "submenu"},
 	{"id":"hud","texto":"Información en pantalla","tipo":"submenu"},
 	{"id": "creditos", "texto": "Créditos", "tipo": "submenu"},
@@ -67,6 +68,8 @@ var _panel: PanelContainer
 var _tw: Tween = null
 var _filas: Array = []                          ## por fila: {panel, etiqueta, valor, deslizador, ctrl}
 static var _cargado: bool = false
+## 22/12/2026: pantalla completa. Se guarda en `ajustes.cfg` ([pantalla] completa) y `cargar_ajustes` la aplica al arrancar; NO va en project.godot, que también heredan las pruebas y las capturas con ventana.
+static var PANTALLA_COMPLETA: bool = false
 
 
 const HUD_FILAS := [
@@ -169,7 +172,7 @@ func _ready() -> void:
 	_panel.custom_minimum_size = Vector2(460.0, 0.0)
 	_centro.add_child(_panel)
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 8)
+	caja.add_theme_constant_override("separation", 5)      # 22/12/2026: era 8; con la fila «Pantalla completa» la lista medía 662 px y la ventana de fábrica tiene 648
 	_panel.add_child(caja)
 	var titulo := Label.new()
 	titulo.text = "Pausa"
@@ -340,6 +343,7 @@ static func guardar_ajustes() -> bool:
 		if String(d["tipo"]) == "volumen":
 			c.set_value("volumen", String(d["id"]), volumen_bus_de(String(d["bus"])))
 	c.set_value("sensacion", "activa", Sensacion3D.ACTIVA)
+	c.set_value("pantalla", "completa", PANTALLA_COMPLETA)
 	Controles.escribir(c)                          # B1: [controles] (solo lo que difiere de fábrica)
 	for i in HUD_CLAVES.size():
 		c.set_value("hud",HUD_CLAVES[i],hud[i])
@@ -358,10 +362,23 @@ static func cargar_ajustes() -> bool:
 			_aplicar_bus(String(d["bus"]), clampf(float(c.get_value("volumen", String(d["id"]))), VOL_MIN_DB, VOL_MAX_DB))
 	if c.has_section_key("sensacion", "activa"):
 		Sensacion3D.ACTIVA = bool(c.get_value("sensacion", "activa"))
+	if c.has_section_key("pantalla", "completa"):
+		PANTALLA_COMPLETA = bool(c.get_value("pantalla", "completa"))
+		# Solo si hay que agrandar (en «no», la ventana se queda como esté: maximizada, por ejemplo) y nunca en las herramientas (`--script`): Pablo con pantalla completa
+		# puesta no debe cambiar el tamaño de las capturas.
+		if PANTALLA_COMPLETA and Engine.get_main_loop().get_script() == null:
+			aplicar_pantalla()
 	for i in HUD_CLAVES.size():
 		hud[i] = clampi(int(c.get_value("hud",HUD_CLAVES[i],0)),0,HUD_FILAS[i].size()-2)
 	Controles.leer(c)                              # B1: las teclas remapeadas valen desde el arranque
 	return true
+
+
+## 22/12/2026: pone la ventana en pantalla completa o en ventana según `PANTALLA_COMPLETA`. Sin ventana de verdad (headless: pruebas) no hace nada.
+static func aplicar_pantalla() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if PANTALLA_COMPLETA else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 ## --- Abrir y cerrar ---
@@ -406,6 +423,8 @@ func _puede_abrir() -> bool:
 		return true
 	if get_tree().paused:
 		return false
+	if Niveles.en_curso or Niveles.entrando:
+		return false                                    # 22/12/2026: pausar a mitad del fundido lo dejaba parado en negro
 	var lanz: Node = get_tree().get_first_node_in_group("spellcaster")
 	if lanz != null:
 		if lanz.has_method("libro_abierto") and bool(lanz.call("libro_abierto")):
@@ -490,7 +509,7 @@ func mover(dir: int) -> void:
 func ajustar(dir: int) -> void:
 	var d: Dictionary = FILAS[fila]
 	if String(d["tipo"]) == "interruptor" and abierta:
-		_alternar_sensacion()
+		_alternar(String(d["id"]))
 		return
 	if String(d["tipo"]) != "volumen":
 		Sfx.play_ui("no_puedes_ui")
@@ -512,7 +531,7 @@ func accion() -> void:
 			Sfx.play_ui("ui_equipar")
 			cerrar()
 		"interruptor":
-			_alternar_sensacion()
+			_alternar(String(d["id"]))
 		"submenu":
 			Sfx.play_ui("ui_equipar")
 			if d.id == "hud":
@@ -541,18 +560,27 @@ func accion() -> void:
 				_salir()
 
 
-func _alternar_sensacion() -> void:
-	Sensacion3D.ACTIVA = not Sensacion3D.ACTIVA
+## Los interruptores de la lista: «sensacion» y «pantalla» (22/12/2026: antes la fila de interruptor era siempre la sensación).
+func _alternar(id: String) -> void:
+	if id == "pantalla":
+		PANTALLA_COMPLETA = not PANTALLA_COMPLETA
+		aplicar_pantalla()
+	else:
+		Sensacion3D.ACTIVA = not Sensacion3D.ACTIVA
 	Sfx.play_ui("ui_equipar")
 	guardar_ajustes()
 	_refrescar()
 
 
+## 22/12/2026: «Reiniciar nivel» pasa por `Niveles.entrar` (fundido y cartel «Cargando…», y espera a que el nivel sea jugable) en vez de `reload_current_scene`, que dejaba el último
+## fotograma congelado 10-15 s. La escena vieja se congela y su jugadora se bloquea mientras dura el fundido. Si `entrar` no puede (otro viaje en marcha) no hace nada.
 func _reiniciar() -> void:
 	reinicios += 1
 	if not is_inside_tree():
 		return
 	var arbol: SceneTree = get_tree()
+	if Niveles.entrando or Niveles.en_curso:
+		return
 	abierta = false
 	if _tw != null and _tw.is_valid():
 		_tw.kill()
@@ -560,15 +588,21 @@ func _reiniciar() -> void:
 	_centro.visible = false
 	_pausado_por_mi = false
 	arbol.paused = false
-	arbol.reload_current_scene()
+	var ruta: String = arbol.current_scene.scene_file_path if arbol.current_scene != null else ""
+	if ruta == "":
+		arbol.reload_current_scene()                  # una escena sin archivo (pruebas): como siempre
+		return
+	Niveles.entrar(arbol, ruta, true)
 
 
+## 22/12/2026: «Salir» cierra el juego por la salida única (`PlayLog3D.cerrar_juego`): guarda antes en la ranura «auto» y escribe el resumen, igual que la X de la ventana.
 func _salir() -> void:
 	if is_inside_tree():
-		get_tree().quit()
+		PlayLog3D.cerrar_juego(get_tree())
 
 
 ## A1/A2: despausa, AUTOGUARDA en la ranura «auto» (con el árbol ya reanudado, o se difiere) y cambia a la escena del menú principal.
+## 22/12/2026: con el fundido y el cartel «Cargando…» (`Niveles.entrar`, sin esperar a ninguna jugadora) y con el guardado seguro (no en el aire, nadando ni ante un jefe).
 func _salir_al_menu() -> void:
 	salidas_menu += 1
 	if not is_inside_tree():
@@ -581,8 +615,10 @@ func _salir_al_menu() -> void:
 	_centro.visible = false
 	_pausado_por_mi = false
 	arbol.paused = false
-	Partida.autoguardar(arbol, "menu")
-	arbol.change_scene_to_file(RUTA_MENU_PRINCIPAL)
+	Partida.autoguardar_seguro(arbol, "menu")
+	if Niveles.entrando or Niveles.en_curso:
+		return
+	Niveles.entrar(arbol, RUTA_MENU_PRINCIPAL, true, false)
 
 
 ## Escape con una confirmación pendiente la cancela; si no, cierra el menú.
@@ -963,7 +999,8 @@ func _refrescar() -> void:
 				s.set_value_no_signal(clampf(db, VOL_MIN_DB, VOL_MAX_DB))
 				(reg["valor"] as Label).text = "%+d dB" % int(round(db))
 			"interruptor":
-				(reg["valor"] as Label).text = "sí" if Sensacion3D.ACTIVA else "no"
+				var activo: bool = PANTALLA_COMPLETA if String(d["id"]) == "pantalla" else Sensacion3D.ACTIVA
+				(reg["valor"] as Label).text = "sí" if activo else "no"
 			"peligro":
 				et.text = ("¿Seguro? Enter confirma, Esc cancela" if confirmando == String(d["id"]) else String(d["texto"]))
 				et.add_theme_color_override("font_color", TemaInterfaz.TINTA_PELIGRO if confirmando == String(d["id"]) else TemaInterfaz.TINTA_PERGAMINO)

@@ -477,6 +477,7 @@ static func glifo_v2(sigil_name: String) -> String:
 ## 1/12/2026 (Pablo: «puedes poner 2 líneas pero no línea + muro»; «que sea una regla del mundo, con un rechazo sutil en el propio libro borrando los dos»):
 ## REGLA DEL MUNDO «rayo o muro». En una página no conviven las dos orientaciones de ᛁ: la horizontal (`linea_x`, rayo) y la vertical (`linea_z`, muro).
 ## Repetir la misma sí (más largo o más ancho). Si se escribe la contraria, el libro BORRA todas las ᛁ de la página y la nueva no entra (`Grimorio._anular_lineas`).
+## 22/12/2026: ahora la regla lee la tabla de categorías (`formas_chocan`): vale para dos glifos de Forma distintos, no solo haz y muro.
 ## false = como antes (se mezclan y en empate gana el muro, `Hechizo.muro_geo`). Solo lo aplica el libro: `Hechizo.construir` y los laboratorios no lo miran.
 static var LINEAS_SIN_MEZCLA: bool = true
 ## 10/12/2026 (Pablo: Haz y Muro son dos glifos y solo vale una geometría por página): lo que dice el libro al borrar las líneas de la página, y al trazar la orientación de un glifo que aún no se tiene.
@@ -493,14 +494,44 @@ static func aviso_linea_desconocida(sigil_name: String) -> String:
 	return ""
 
 
-## La orientación de ᛁ que choca con `sigil_name` según la regla «rayo o muro» («linea_z» para «linea_x» y al revés); "" si no es una línea.
-static func linea_contraria(sigil_name: String) -> String:
-	match glifo_v2(sigil_name):
-		"linea_x":
-			return "linea_z"
-		"linea_z":
-			return "linea_x"
+## 22/12/2026 (Pablo: «una sola forma por hechizo»): LAS CATEGORÍAS DE GLIFO. Una tabla única, en el orden en que el libro las enseña (notas, catálogo y cuaderno): Forma ·
+## Lugar · Viaje · Tiempo · Eco. Las claves son los ids del libro/Repertoire (`repertorio_de`: haz = linea_x, muro = linea_z; `pulso` es «crecer», `raido` es «pulso» y `retardo`
+## es «carga»: el nombre visible no cambia, `nombre_visible`). Un glifo que no esté aquí (barrera) no tiene categoría: el libro lo enseña al final, bajo «Otros».
+const CATEGORIAS: Array = [
+	{"id": "forma", "titulo": "Forma", "glifos": ["haz", "muro", "pulso", "altura"]},
+	{"id": "lugar", "titulo": "Lugar", "glifos": ["suelo", "posicion"]},
+	{"id": "viaje", "titulo": "Viaje", "glifos": ["flecha", "rebote", "buscar", "retorno", "perforar"]},
+	{"id": "tiempo", "titulo": "Tiempo", "glifos": ["permanencia", "retardo"]},
+	{"id": "eco", "titulo": "Eco", "glifos": ["repeticion", "raido"]},
+]
+## La forma que choca solo con otra forma distinta de las LÍNEAS (haz/muro) vale en cualquier sitio; crecer y altura están fuera de la demo y los laboratorios los combinan con haz o
+## muro, así que su choque solo se aplica en los niveles de la ruta (`Repertoire.en_ruta`).
+const FORMAS_LINEA: PackedStringArray = ["haz", "muro"]
+
+
+## La categoría ("forma", "lugar"…) de un glifo, por su id del libro o por su nombre de receta (linea_x, levitacion…); "" si no tiene.
+static func categoria_de(sigil_name: String) -> String:
+	var id: String = repertorio_de(glifo_v2(sigil_name))
+	for c in CATEGORIAS:
+		if (c["glifos"] as Array).has(id):
+			return String(c["id"])
 	return ""
+
+
+## El id del libro de un glifo de FORMA (haz, muro, pulso, altura); "" si no es de Forma.
+static func forma_de(sigil_name: String) -> String:
+	return repertorio_de(glifo_v2(sigil_name)) if categoria_de(sigil_name) == "forma" else ""
+
+
+## ¿Chocan dos glifos por la regla «una sola forma por hechizo»? Dos de Forma DISTINTOS sí; repetir el mismo no. Solo lo aplica el libro (`Hechizo.construir` y los laboratorios no lo miran).
+static func formas_chocan(a: String, b: String) -> bool:
+	if not LINEAS_SIN_MEZCLA:
+		return false
+	var fa: String = forma_de(a)
+	var fb: String = forma_de(b)
+	if fa == "" or fb == "" or fa == fb:
+		return false
+	return (FORMAS_LINEA.has(fa) and FORMAS_LINEA.has(fb)) or Repertoire.en_ruta()
 
 
 ## Volumen del elipsoide en casillas cúbicas. Lo usa el coste y `Lanzador3D.GeometriaV2.volumen`.

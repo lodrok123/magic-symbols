@@ -134,7 +134,7 @@ func _menu_principal() -> void:
 	m.accion()
 	_veda()
 	m.accion()
-	_ok("A1 el segundo Enter borra la ranura 1 y entra en el nivel inicial", not Partida.existe(1) and m.destino == Niveles.escena_de(Niveles.NIVEL_INICIAL) and m.destino.ends_with("CuevaTerraFina.tscn"), m.destino)
+	_ok("A1 el segundo Enter borra la ranura 1 y entra en el nivel inicial", not Partida.existe(1) and m.destino == Niveles.escena_de(Niveles.NIVEL_INICIAL) and m.destino.ends_with("TerrafinaC.tscn"), m.destino)      # 22/12/2026: el nivel inicial es TerrafinaC.tscn (que instancia CuevaTerraFina.tscn); antes se esperaba CuevaTerraFina.tscn a secas
 	_ok("A1 la partida nueva no hereda: no queda Continuar ni «continuar» puesto", not Partida.continuar and Partida.ranura_mas_reciente() == -1)
 	m = _abrir_menu()
 	m.fila = 0
@@ -161,6 +161,16 @@ func _menu_principal() -> void:
 			t3 = m.texto_fila(i)
 	_ok("A1 cada fila lleva mapa y tiempo jugado (Ranura 3 · Cueva · 1 h 02 min)", t3.contains("Ranura 3") and t3.contains("Cueva") and t3.contains("1 h 02 min"), t3)
 	_ok("A1 la «auto» se llama Auto y acaba con «Volver»", m.texto_fila(0).begins_with("Auto") and m.ids()[m.ids().size() - 1] == "volver")
+	# 22/12/2026: el nombre de nivel que ve quien juega, no el identificador interno.
+	Partida.guardar(4, {"mapa_actual": "PtCanouroJefe", "punto": "c"})
+	m._construir()
+	var t4: String = ""
+	for i in range(m.ids().size()):
+		if m.ids()[i] == "slot" and int(m._items[i]["ranura"]) == 4:
+			t4 = m.texto_fila(i)
+	_ok("22/12 Cargar enseña «Cueva del Canouro» y no «PtCanouroJefe»", t4.contains("Cueva del Canouro") and not t4.contains("PtCanouro"), t4)
+	Partida.borrar(4)
+	m._construir()
 	m.fila = 1                                                 # Ranura 1
 	m._refrescar()
 	_veda()
@@ -218,13 +228,18 @@ func _menu_principal() -> void:
 	_ok("A1 Ajustes abre MenuPausa en modo sin partida", m.ajustes != null and m.ajustes.abierta and m.ajustes.sin_partida and m.modo == "ajustes")
 	var vis: Array = m.ajustes.ids_visibles()
 	_ok("A1 sin Reiniciar ni Salir al menú", not vis.has("reiniciar") and not vis.has("menu") and vis.has("master") and vis.has("sensacion"), str(vis))
+	_ok("22/12 los Ajustes del menú principal llevan «Pantalla completa»", vis.has("pantalla"), str(vis))
 	_ok("A1 (el «Continuar» de la pausa pasa a llamarse «Volver»)", String((m.ajustes._filas[0]["etiqueta"] as Label).text) == "Volver")
 	_ok("A1 las filas ocultas no se ven y ↓ las salta", not (m.ajustes._filas[m.ajustes._indice("reiniciar")]["panel"] as Control).visible)
 	m.ajustes.fila = m.ajustes._indice("sensacion")
 	m.ajustes.mover(1)
-	_ok("B1 desde Sensación ↓ cae en «Controles» (fila nueva del 2/11, antes caía en «Salir»)", m.ajustes.id_fila(m.ajustes.fila) == "controles")
+	_ok("22/12 desde Sensación ↓ cae en «Pantalla completa» (fila nueva)", m.ajustes.id_fila(m.ajustes.fila) == "pantalla")
 	m.ajustes.mover(1)
-	_ok("MS-73 desde Controles ↓ cae en «Créditos»", m.ajustes.id_fila(m.ajustes.fila) == "creditos")
+	_ok("B1 desde Pantalla completa ↓ cae en «Controles» (fila nueva del 2/11, antes caía en «Salir»)", m.ajustes.id_fila(m.ajustes.fila) == "controles")
+	m.ajustes.mover(1)
+	_ok("22/12 desde Controles ↓ cae en «Información en pantalla» (fila nueva)", m.ajustes.id_fila(m.ajustes.fila) == "hud")
+	m.ajustes.mover(1)
+	_ok("MS-73 desde Información en pantalla ↓ cae en «Créditos»", m.ajustes.id_fila(m.ajustes.fila) == "creditos")
 	m.ajustes.mover(1)
 	_ok("A1 desde Créditos ↓ salta Reiniciar y Salir al menú y cae en «Salir»", m.ajustes.id_fila(m.ajustes.fila) == "salir")
 	var ajus: MenuPausa = m.ajustes
@@ -354,6 +369,7 @@ func _en_el_nivel() -> void:
 	if maqueta == null or jugador == null or lanzador == null:
 		return
 	current_scene = maqueta
+	_ok("22/12 dentro de un nivel el cierre automático está apagado (PlayLog3D guarda al cerrar)", not is_auto_accept_quit())
 	Sfx.REGISTRAR = true
 	Sfx.vaciar_registro()
 	Niveles.registrar("DestinoPrueba", RUTA_BOSQUE)
@@ -411,7 +427,17 @@ func _en_el_nivel() -> void:
 	_ok("A3 en dos columnas: la partida y este nivel", menu._col_total.get_child_count() == f["total"].size() * 2 and menu._col_nivel.get_child_count() == f["nivel"].size() * 2 and f["total"].size() == 8)
 	_ok("A3 (el pie desglosa por tipo y elemento)", menu._pie_est.text.contains("Goblin 1") and menu._pie_est.text.contains("fuego"))
 	menu.siguiente_pestana(1)
-	_ok("A3 la siguiente da la vuelta a la bolsa (2/12: todo el menú es el libro)", menu.pestana_id() == "inventario" and menu._pag_inv.visible and not menu._pag_est.visible)
+	# 22/12/2026: desde el 20/12 la Bolsa y el libro son pantallas distintas: tras el Diario (última página del libro) la vuelta cae en las Misiones, dentro del libro.
+	_ok("A3 la siguiente da la vuelta DENTRO del libro (Misiones), no a la bolsa", menu.pestana_id() == "misiones" and menu._pag_mis.visible and not menu._pag_inv.visible and not menu._pag_est.visible)
+	menu.cerrar()
+	await avanzar(12)
+	menu.abrir(MenuPestanas.INDICE_INVENTARIO)
+	await avanzar(3)
+	_ok("A3 la Bolsa se abre en su pantalla", menu.abierta and menu.pestana_id() == "inventario" and menu._pag_inv.visible)
+	menu.siguiente_pestana(1)
+	_ok("A3 en la Bolsa se alterna con Equipo", menu.pestana_id() == "vestuario" and not menu._pag_inv.visible)
+	menu.siguiente_pestana(1)
+	_ok("A3 y Equipo vuelve a la Bolsa", menu.pestana_id() == "inventario" and menu._pag_inv.visible)
 	menu.cerrar()
 	await avanzar(12)
 
@@ -554,9 +580,15 @@ func _en_el_nivel() -> void:
 		await process_frame
 		n += 1
 	_ok("A1 y cambia a la escena del menú principal", current_scene is MenuPrincipal, "tras %d fotogramas" % n)
+	_ok("22/12 el cambio pasa por el fundido con «Cargando…» (Niveles.entrando)", Niveles.entrando or current_scene is MenuPrincipal)
 	if current_scene is MenuPrincipal:
 		var mp: MenuPrincipal = current_scene as MenuPrincipal
 		await avanzar(2)
+		_ok("22/12 en el menú principal el cierre automático vuelve: la X de la ventana funciona", is_auto_accept_quit())
+		var t_fin: int = Time.get_ticks_msec()
+		while Niveles.entrando and Time.get_ticks_msec() - t_fin < 30000:      # que acabe el fundido de vuelta antes de soltar el menú
+			await process_frame
+		_ok("22/12 y el fundido acaba (no se queda 30 s en negro esperando a una jugadora que el menú no tiene)", not Niveles.entrando and Time.get_ticks_msec() - t_fin < 20000, "%d ms" % (Time.get_ticks_msec() - t_fin))
 		_ok("A1 que ahora ofrece «Continuar» (hay ranura auto)", mp.ids().has("continuar") and Partida.ranura_mas_reciente() == 0, str(mp.ids()))
 		mp.free()
 	_limpiar()

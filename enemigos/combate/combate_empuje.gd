@@ -13,7 +13,7 @@ func receta() -> Dictionary:
 	if not lesma and not is_instance_valid(pj):
 		return {}
 	var r: Dictionary = {"id": "limo" if lesma else pj.id, "casa": casa, "nombre_nodo": String(name), "nombre": nombre, "debil": debil, "resiste": resiste, "fijo": fijo, "quieto": quieto,
-		"premia_tinta": premia_tinta, "suelta_recogibles": suelta_recogibles, "puestos_disparo": puestos_disparo.duplicate(), "puesto_cubierto": puesto_cubierto,
+		"premia_tinta": premia_tinta, "suelta_recogibles": suelta_recogibles, "puestos_disparo": puestos_disparo.duplicate(), "puesto_cubierto": puesto_cubierto, "arde_siempre": arde_siempre,
 		"escudo": escudo != null and is_instance_valid(escudo), "coraza": coraza.material if coraza != null and is_instance_valid(coraza) else ""}
 	var guion: Script = get_script()
 	if self is Limo3D:
@@ -31,6 +31,8 @@ func receta() -> Dictionary:
 			r["clase"] = "elemental_jefe"                   # 1/12: sigue siendo jefe al recrearlo
 			r["epiteto"] = _jefe_elem.epiteto
 			r["nombre_jefe"] = _jefe_elem.nombre_jefe
+			if not _jefe_elem.op_secuencia.is_empty():
+				r["secuencia"] = _jefe_elem.op_secuencia.duplicate(true)       # 22/12/2026: sin ella el jefe recreado nacía quieto, sin boca que cerrar y con la cámara pegada a él
 	elif guion == Combate3D:
 		r["clase"] = "asesino" if pj.id.begins_with("goblin_asesino") else "combate"
 	else:
@@ -75,10 +77,19 @@ static func recrear(r: Dictionary, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz
 		c.fijar_debilidad(String(r["debil"]), String(r["resiste"]))
 	c.fijo = bool(r["fijo"])
 	c.quieto = bool(r["quieto"])
+	if r.has("secuencia") and c._jefe_elem != null:
+		# 22/12/2026: DESPUÉS de reponer `quieto` (la secuencia lo deja quieto y lo suelta al abrir). Con la flag de «presentado» ya puesta sale la versión corta.
+		c._jefe_elem.configurar_secuencia(r["secuencia"] as Dictionary)
+	if c._jefe_elem != null and c.is_inside_tree():
+		for n in c.get_tree().get_nodes_in_group(ColumnaJefe3D.GRUPO):      # 22/12/2026: las columnas que tumbó en el intento anterior vuelven a estar en pie
+			(n as ColumnaJefe3D).reponer()
 	c.premia_tinta = bool(r["premia_tinta"])
 	c.suelta_recogibles = bool(r["suelta_recogibles"])
 	c.puestos_disparo.assign(r["puestos_disparo"] as Array)
 	c.puesto_cubierto = r["puesto_cubierto"]
+	if bool(r.get("arde_siempre", false)):           # 22/12: el que nace ardiendo (`goblin ardiendo=si`) vuelve ardiendo
+		c.arde_siempre = true
+		c.quemando = ARDE_SIEMPRE_MIN_S
 	if bool(r["escudo"]):
 		Escudo3D.equipar(c)
 	if String(r["coraza"]) != "":
@@ -250,6 +261,10 @@ func _chaman_cerca() -> Node3D:
 func retirar() -> void:
 	CoordinadorEncuentro.soltar(self)
 	_quitar_aviso()
+	if elemental:
+		_soltar_conjuros()                          # 22/12/2026: cuelgan del mundo, no de él
+		if _jefe_elem != null:
+			_jefe_elem.recoger()
 	muerto = true
 	remove_from_group("combate3d")
 	remove_from_group("goblins")

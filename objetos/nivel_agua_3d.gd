@@ -10,12 +10,14 @@ extends Node3D
 ## Con HISTÉRESIS (`histeresis` u): una vez cumplido hace falta salirse ese margen de más para que deje de estarlo. Sin ella, las
 ## olas de un trocito a otro (sub 3) abrirían y cerrarían la puerta diez veces por segundo.
 ## Lee cada CADA s, no cada fotograma: es lo que cuesta nada y lo que hace repetible la prueba sin ventana.
-## Se dibuja solo: un poste con una marca a la altura del objetivo y una bola que se enciende al cumplirse.
+## Se dibuja solo: un pilarcillo con la marca a la altura del objetivo (se enciende al cumplirse) y un flotador que sube con el agua.
 
 signal nivel_alcanzado(si: bool)
 
 const CADA: float = 0.1
-const COLOR_APAGADA: Color = Color(0.35, 0.35, 0.4)
+const COLOR_MARCA: Color = Color(0.62, 0.45, 0.25)       ## bronce
+const ESCALA_FLOTADOR: float = 2.6         ## el bloque de madera, ~0,45 u de ancho
+const CALADO_FLOTADOR: float = 0.13        ## u del bloque que quedan bajo el agua
 const COLOR_ENCENDIDA: Color = Color(0.3, 1.0, 0.45)
 static var DB_PIERDE: float = -6.0   ## 6/12 revisión SFX H10: dB del toque al perder el nivel, respecto al de alcanzarlo
 
@@ -27,7 +29,8 @@ var histeresis: float = 0.05
 var alcanzado: bool = false
 var profundidad: float = 0.0               ## la última leída
 var _t: float = 0.0
-var _bola_mat: StandardMaterial3D = null
+var _bola_mat: StandardMaterial3D = null      ## el de la marca
+var _flotador: Node3D = null
 
 
 func preparar(p_celda: Vector2i, p_objetivo: float, p_banda: float = 0.0, p_invertido: bool = false) -> void:
@@ -44,39 +47,58 @@ func _ready() -> void:
 	set_physics_process(true)
 
 
+## 22/12/2026 (playtest de Pablo en Gondemunde: «el agua debería llegar hasta los sensores de nivel»; antes, un palo con una bola encima que no decía hasta dónde): un pilarcillo de
+## piedra con la MARCA de bronce a la altura pedida y, a su lado, el FLOTADOR de madera de las columnas (Meshy), que sube y baja con el agua de verdad. Al llegar a la marca, se enciende.
 func _dibujar() -> void:
-	var poste := MeshInstance3D.new()
-	var cil := CylinderMesh.new()
-	cil.top_radius = 0.05
-	cil.bottom_radius = 0.05
-	cil.height = 1.6 + Terreno3D.LECHO_AGUA
-	poste.mesh = cil
-	poste.position = Vector3(0.0, 0.8 - Terreno3D.LECHO_AGUA * 0.5, 0.0)
+	var y_suelo: float = _y_suelo_casilla() - Terreno3D.alto_suelo
+	var alto: float = maxf(objetivo + 0.45, -y_suelo + 0.55)
 	var mp := StandardMaterial3D.new()
-	mp.albedo_color = Color(0.3, 0.25, 0.2)
-	poste.material_override = mp
-	add_child(poste)
-	# La marca: un anillo a la altura del objetivo sobre el suelo de la casilla (el lecho si es cauce).
-	var marca := MeshInstance3D.new()
-	var anillo := TorusMesh.new()
-	anillo.inner_radius = 0.07
-	anillo.outer_radius = 0.16
-	marca.mesh = anillo
-	marca.position = Vector3(0.0, _y_suelo_casilla() - Terreno3D.alto_suelo + objetivo, 0.0)
-	var mm := StandardMaterial3D.new()
-	mm.albedo_color = Color(1.0, 0.85, 0.3) if not invertido else Color(1.0, 0.5, 0.3)
-	marca.material_override = mm
-	add_child(marca)
-	var bola := MeshInstance3D.new()
-	var esf := SphereMesh.new()
-	esf.radius = 0.16
-	esf.height = 0.32
-	bola.mesh = esf
-	bola.position = Vector3(0.0, 1.7, 0.0)
+	mp.albedo_color = Color(0.36, 0.34, 0.32)
+	mp.roughness = 0.95
+	var poste := _caja(Vector3(0.2, alto, 0.2), mp)
+	poste.position = Vector3(0.0, y_suelo + alto * 0.5, 0.0)
 	_bola_mat = StandardMaterial3D.new()
-	_bola_mat.albedo_color = COLOR_APAGADA
-	bola.material_override = _bola_mat
-	add_child(bola)
+	_bola_mat.albedo_color = COLOR_MARCA if not invertido else Color(0.75, 0.4, 0.25)
+	_bola_mat.metallic = 0.4
+	_bola_mat.roughness = 0.5
+	var marca := _caja(Vector3(0.3, 0.07, 0.3), _bola_mat)
+	marca.position = Vector3(0.0, y_suelo + objetivo, 0.0)
+	# El remate se enciende con la marca: con el agua por encima, la marca queda sumergida y no se vería.
+	var tapa := _caja(Vector3(0.28, 0.1, 0.28), _bola_mat)
+	tapa.position = Vector3(0.0, y_suelo + alto + 0.05, 0.0)
+	_flotador = Node3D.new()
+	_flotador.name = "Flotador"
+	add_child(_flotador)
+	_flotador.position = Vector3(-0.36, y_suelo, 0.0)
+	var pieza: Node3D = AcueductoMeshy.pieza("flotador") if AcueductoMeshy.hay("flotador") else null
+	if pieza != null:
+		_flotador.add_child(pieza)
+		pieza.scale = Vector3.ONE * ESCALA_FLOTADOR
+	else:
+		var mm := StandardMaterial3D.new()
+		mm.albedo_color = Color(0.45, 0.3, 0.18)
+		var bloque := _caja(Vector3(0.4, 0.28, 0.4), mm)
+		remove_child(bloque)
+		_flotador.add_child(bloque)
+		bloque.position.y = 0.14
+
+
+func _caja(tam: Vector3, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var c := BoxMesh.new()
+	c.size = tam
+	mi.mesh = c
+	mi.material_override = mat
+	add_child(mi)
+	return mi
+
+
+## El flotador sigue al agua (sin llegar a saltar con cada ola).
+func _process(delta: float) -> void:
+	if _flotador == null:
+		return
+	var y: float = _y_suelo_casilla() - Terreno3D.alto_suelo + maxf(profundidad - CALADO_FLOTADOR, 0.0)
+	_flotador.position.y = lerpf(_flotador.position.y, y, 1.0 - exp(-4.0 * delta))
 
 
 ## Suelo de la casilla para la simulación (el lecho bajo un cauce, el suelo normal en lo demás).
@@ -108,7 +130,7 @@ func leer() -> bool:
 		# 6/12 revisión SFX H10: un toque al cruzar el umbral (tras la histéresis); al perderlo, el mismo más suave.
 		Sfx.play(self, "nivel_agua_toca", 0.0, 0.0 if alcanzado else DB_PIERDE)
 		if _bola_mat != null:
-			_bola_mat.albedo_color = COLOR_ENCENDIDA if alcanzado else COLOR_APAGADA
+			_bola_mat.albedo_color = COLOR_ENCENDIDA if alcanzado else COLOR_MARCA
 			_bola_mat.emission_enabled = alcanzado
 			_bola_mat.emission = COLOR_ENCENDIDA
 		nivel_alcanzado.emit(alcanzado)

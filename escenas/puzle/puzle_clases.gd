@@ -99,7 +99,26 @@ class PuertaPuzle extends Node3D:
 			Flags.i().poner(flag_abierto)
 		Puzle3D._logro("puerta_abierta", self)
 
+	## Reja cerrada sobre algo: cada CADA_ATASCO s mira si ya se llevaron lo que había y, sin nadie dentro (jugadora o enemigo), vuelve a bloquear su casilla.
+	var _vigilando: bool = false
+	var _t_vigila: float = 0.0
+
+	func _vigilar_cierre(delta: float) -> void:
+		_t_vigila -= delta
+		if _t_vigila > 0.0:
+			return
+		_t_vigila = CADA_ATASCO
+		if abierta:
+			_vigilando = false
+		elif not Terreno3D.bloqueada(celda) and not _alguien_en_celda():
+			Terreno3D.bloquear_celda(celda)
+			_vigilando = false
+
 	func _process(delta: float) -> void:
+		if _vigilando:
+			_vigilar_cierre(delta)
+			if not _vigilando and not atascada:
+				set_process(llave != "")
 		if atascada:
 			_t_atasco -= delta
 			if _t_atasco <= 0.0:
@@ -285,7 +304,9 @@ class PuertaPuzle extends Node3D:
 
 	func altura_colgada(f: float) -> void:
 		if _losa != null:
-			_losa.position.y = _y0 + PesoColgante3D.SUBE_REJA * clampf(f, 0.0, 1.0)
+			# 22/12/2026: una reja que recuerda `abierto=<flag>` y está abierta se queda arriba aunque el peso esté en reposo (al volver a montar el nivel bajaba a la vista con la casilla libre)
+			var f_hoja: float = 1.0 if (abierta and flag_abierto != "") else clampf(f, 0.0, 1.0)
+			_losa.position.y = _y0 + PesoColgante3D.SUBE_REJA * f_hoja
 
 	## ¿Hay tierra en la casilla de la puerta? La del hechizo (escalón, tramo, bloque: `Lanzador3D.hay_tierra_en`) o algo que pesa (una roca, un bloque de piedra: grupo «peso»).
 	func _hay_tierra_en_celda() -> bool:
@@ -337,7 +358,14 @@ class PuertaPuzle extends Node3D:
 		if not si and atasca and _hay_tierra_en_celda():
 			_atascar()
 			return
+		# 22/12/2026 (E11): si al cerrar hay algo ocupando la casilla (la roca que calza la reja), cuando salga `BloqueEmpujable3D._acabar_casilla` la libera
+		# y la reja, que se ve cerrada, se atraviesa. Se vigila hasta que la casilla quede libre para volver a bloquearla (`_vigilar_cierre`).
+		if not si and Terreno3D.bloqueada(celda):
+			_vigilando = true
+			set_process(true)
 		abierta = si
+		if si:
+			_vigilando = false
 		Sfx.play(self, "puerta_abre" if si else "puerta_cierra")     # 13/11 (inventario SFX): antes no sonaba
 		if si:
 			Terreno3D.liberar_celda(celda)
@@ -506,6 +534,8 @@ class VigiaPuzle extends Node:
 			# Mientras ella siga en la sala, el arquero que acosa (nace lejos y anda despacio) sigue yendo a donde está ella, hasta tenerla a la vista.
 			# Solo los arqueros: a los de cuerpo a cuerpo no se les renueva, para que el humo y el vapor sigan despistándolos como siempre.
 			for e in vistos:
+				if not is_instance_valid(e):
+					continue                                  # 22/12/2026: un enemigo ya liberado no admite el molde (error «cast a freed object»)
 				var a: Combate3D = e as Combate3D
 				if is_instance_valid(a) and not a.muerto and a.acosa and a.arquero and a.estado != "persigue":
 					if a.objetivo == null:
@@ -517,6 +547,8 @@ class VigiaPuzle extends Node:
 		_cargado = true
 		var n: int = 0
 		for e in vistos:
+			if not is_instance_valid(e):
+				continue                                      # 22/12/2026: ver arriba
 			var c: Combate3D = e as Combate3D
 			if is_instance_valid(c) and not c.muerto and c.objetivo == null and not (c.arquero and c.fijo):
 				c.objetivo = c.jugador
@@ -554,6 +586,8 @@ class VigiaPuzle extends Node:
 		_salido = true
 		var n: int = 0
 		for e in vistos:
+			if not is_instance_valid(e):
+				continue                                      # 22/12/2026: ver `_comprobar_carga`
 			var c: Combate3D = e as Combate3D
 			if not is_instance_valid(c) or c.muerto or c.objetivo != null or c.quieto or (c.arquero and c.fijo) or c.saliendo:
 				continue

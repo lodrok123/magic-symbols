@@ -131,6 +131,9 @@ func _tipo_ahora() -> String:
 	var luz: String = ""
 	if _zonas != null and is_instance_valid(_zonas) and _zonas.has_method("luz_actual"):
 		luz = String(_zonas.call("luz_actual"))
+		# 22/12/2026: la cueva vacía la luz de sus zonas (para que no salga la luz azul) y sonaba a bosque con pájaros: con luz vacía manda la zona_luz del mapa.
+		if luz == "" and _m != null and is_instance_valid(_m) and _m.get("zona_luz") != null:
+			luz = String(_m.get("zona_luz"))
 	elif _m != null:
 		luz = String(_m.get("zona_luz"))
 	var tipo: String = tipo_de_luz(luz)

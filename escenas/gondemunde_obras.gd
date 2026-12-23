@@ -1,14 +1,11 @@
 extends Node3D
-## LAS OBRAS DE GONDEMUNDE Y LA TORRE DA HEDRA (21/12/2026, ruta hasta el pantano, bloque 2). Hijo de Ruinas 01 (escenas/ruinas01_mundo.gd), junto al estudio.
+## LAS OBRAS DE GONDEMUNDE Y LA PUERTA DE LA TORRE DE HEDRA (21/12/2026, ruta hasta el pantano, bloque 2). Hijo de Ruinas 01 (escenas/ruinas01_mundo.gd), junto al estudio.
 ## Las piezas de puzle están en el mapa (mundo/datos_nivel/mapas/Ruinas_01.txt); este guion hace lo que el mapa no sabe decir:
 ##   · las TRES OBRAS son flags que se guardan (ruinas01.obras.molino | pozo | antorchas). Cada una cambia el sitio en cuanto se completa y ya está así al volver:
 ##       molino      fuego a las zarzas de la acequia + agua a la pila → la acequia corre, la pila y el surtidor manan, la rueda gira;
-##       pozo        el haz de agua llena el cubo del claustro → el agua del pozo sube hasta el brocal;
+##       pozo        22/12: el aljibe de la Prisión Moura (nivel GondPrision) lleno → el agua del pozo del claustro sube hasta el brocal al llegar;
 ##       antorchas   los cuatro braseros del corredor de la cárcel encendidos (los dos primeros abren además la reja de la quinta celda).
-##   · la PUERTA DE LA TORRE (pie de la rampa) enseña un cerrojo por obra y se abre con las tres;
-##   · la TORRE POR DENTRO: planta baja, dos plantas y la cima, cada una una sala en casillas reales del mapa (escenas/gondemunde_torre.gd). La escalera es un fundido:
-##     la jugadora pisa el tramo de escalera (más allá de la reja, que abre la cuba) y aparece en la planta de arriba; la escalera de bajada está al sur de cada sala.
-## Todo se calcula desde la casilla donde está la jugadora (no hay estado de «planta» que se pueda quedar viejo al morir o recargar).
+##   · la PUERTA DE LA TORRE (pie de la rampa) enseña un cerrojo por obra y se abre con las tres; cruzarla lleva al nivel GondTorre (22/12; antes, a salas de este mapa).
 
 const Torre=preload("res://escenas/gondemunde_torre.gd")
 const Hedra=preload("res://escenas/gondemunde_hedra.gd")
@@ -19,19 +16,19 @@ const F_ANTORCHAS:="ruinas01.obras.antorchas"
 const F_ZARZAS:="ruinas01.molino.zarzas"
 const F_UMBRAL:="ruinas01.umbral.abierto"
 const OBRAS:Array[String]=[F_MOLINO,F_POZO,F_ANTORCHAS]
-const FILA_TORRE:=33                    ## desde esta fila del mapa son las salas de la torre
-const T_FUNDIDO:=0.22                   ## s de cada medio fundido
+const F_POZO_VISTO:="ruinas01.obras.pozo_visto"      ## 22/12: el agua sube la primera vez que se ve el pozo después de llenar el aljibe (la obra se hace en otro nivel)
+const NIVEL_TORRE:="GondTorre:inicio"
+const T_VER_POZO:=1.2                   ## s desde que se llega al claustro hasta que el agua empieza a subir
 const T_POZO:=3.0                       ## s que tarda en subir el agua del pozo
 const T_PUERTA:=1.6                     ## s que tarda en girar la hoja de la puerta
 const RADIO_PUERTA:=1.9               ## u: a cuánto de la puerta abierta se entra a la torre
-const SALIDA_PUERTA:=1.9               ## u: dónde aparece la jugadora al salir de la torre, delante de la puerta
 const REARME_PUERTA:=0.9               ## u más allá del radio que hay que alejarse para que la puerta vuelva a tragar
 const ARCO_PUERTA:=-1.75                ## rad que gira la hoja al abrirse (hacia la calle)
 const COLOR_ABIERTO:=Color(.35,1.0,.78)
 const BRASEROS:Array[String]=["ant_a","ant_b","ant_c","ant_d"]
+const F_BRASERO:="ruinas01.brasero."      ## 22/12: + id. Cada brasero que se enciende se recuerda: al volver de la prisión, de la torre o de una casa siguen ardiendo los que estaban
 const DESPLAZAR:={"ant_a":-1.75,"ant_b":-1.75,"ant_c":-1.75,"ant_d":1.75}      ## x a la que se acercan al muro del corredor (las casillas son más anchas que el pasillo)
 const ZARZAS:Array[String]=["za","zb"]
-const PIEZAS_SALA:={"baja":["rj_baja","cb_baja"],"p1":["rj_p1","br_p1","pila_p1","cierre_p1"],"p2":["rj_p2","ba_p2","bb_p2","bc_p2","luces_p2"],"cima":["cofre_tierra"]}      ## piezas del mapa de cada sala (solo se ven con la jugadora dentro)
 const X_ACEQUIA:=3.08                   ## x del estudio por donde corre la acequia
 
 var estudio:Node3D
@@ -39,21 +36,16 @@ var mundo:Node
 var pz:Node
 var jugador:Node3D
 var listo:=false
-var en_transicion:=false
+var viajando:=false                      ## ya se ha cruzado la puerta de la torre
 var pozo_nivel:=0.
 var _t:=0.
-var _armada:=true
 var _puerta_armada:=true
-var _velo:ColorRect
 var _hoja:Node3D
 var _pestillos:Array[Node3D]=[]
 var _pestillo_cerrado:Array[Vector3]=[]
 var _luces_cerrojo:Array[OmniLight3D]=[]
 var _recorrido:=.3
 var _abierta_puerta:=false
-var _disparos:Dictionary={}              ## casilla → [planta de llegada, casilla de llegada] (escaleras)
-var _rotulos:Dictionary={}               ## casilla → rótulo «Subir/Bajar/Salir» de la escalera
-var veces_planta:int=0                   ## cuántos cambios de planta se han hecho (las pruebas)
 
 
 func preparar(p_estudio:Node3D,p_mundo:Node):
@@ -61,8 +53,7 @@ func preparar(p_estudio:Node3D,p_mundo:Node):
 	mundo=p_mundo
 	name="ObrasGondemunde"
 	_construir_puerta()
-	_construir_escaleras()
-	_construir_velo()
+	_luces_de_casas()
 
 
 func _ready():
@@ -74,7 +65,7 @@ func _process(dt:float):
 	if not listo:
 		pz=mundo.get_node_or_null("Puzles")
 		jugador=Puzle3D.jugador_nodo(get_tree(),mundo) if pz!=null else null
-		if pz!=null and jugador!=null and pz.nodo("rj_celda")!=null and pz.nodo("rj_u1")!=null and pz.nodo("cb_baja")!=null:
+		if pz!=null and jugador!=null and pz.nodo("rj_celda")!=null and pz.nodo("rj_u1")!=null:
 			_iniciar()
 		return
 	_t-=dt
@@ -143,15 +134,21 @@ func _aplicar_todo(al_montar:bool):
 				z.queue_free()
 	# pozo
 	var meta:=1. if tiene(F_POZO) else 0.
-	if al_montar:
+	if al_montar and meta>0. and not tiene(F_POZO_VISTO):
+		estudio.call("poner_pozo",0.)
+		var tv:=create_tween()
+		tv.tween_interval(T_VER_POZO)
+		tv.tween_method(_subir_pozo,0.,meta,T_POZO)
+		tv.tween_callback(func():Flags.i().poner(F_POZO_VISTO))
+	elif al_montar:
 		pozo_nivel=meta
 		estudio.call("poner_pozo",meta)
 	elif meta>pozo_nivel:
 		var tw:=create_tween()
 		tw.tween_method(_subir_pozo,pozo_nivel,meta,T_POZO)
 	# antorchas
-	if tiene(F_ANTORCHAS):
-		for id in BRASEROS:
+	for id in BRASEROS:
+		if tiene(F_ANTORCHAS) or (al_montar and tiene(F_BRASERO+id)):
 			var b:Node=pz.nodo(id)
 			if b!=null and is_instance_valid(b) and not bool(b.get("is_lit")):
 				b.call_deferred("encender_llama")
@@ -174,6 +171,21 @@ func _aplicar_todo(al_montar:bool):
 func _subir_pozo(v:float):
 	pozo_nivel=v
 	estudio.call("poner_pozo",v)
+
+
+## 22/12/2026: las ocho casas del barrio se abren (GondCasas) y tienen luz encendida sobre la puerta. (x, z, giro) = las de `_barrio`.
+const CASAS:Array[Vector3]=[Vector3(-5.25,10.15,.11),Vector3(5.25,10.15,-.11),Vector3(-4.9,1.51,.14),Vector3(6.66,1.51,-.14),
+	Vector3(-13.76,12.85,.53),Vector3(13.76,12.85,-.53),Vector3(-13.8,5.54,.73),Vector3(13.8,5.54,-.73)]
+
+func _luces_de_casas():
+	for c in CASAS:
+		var l:=OmniLight3D.new()
+		l.name="LuzCasa"
+		l.light_color=Color(1.,.72,.36)
+		l.light_energy=1.3
+		l.omni_range=3.4
+		l.position=Vector3(c.x,1.75,c.y)+Basis(Vector3.UP,c.z)*Vector3(0,0,.95)
+		estudio.add_child(l)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -270,103 +282,6 @@ func _construir_puerta():
 	raiz.add_child(luz)
 
 
-# ---------------------------------------------------------------------------------------------------------------------
-#  Las escaleras de la torre
-# ---------------------------------------------------------------------------------------------------------------------
-
-func _construir_escaleras():
-	_disparos.clear()
-	var pares:=[["baja","p1"],["p1","p2"],["p2","cima"]]
-	for par in pares:
-		_disparos[Torre.casilla(par[0],Torre.COL_C,0)]={"a":par[1],"llega":Torre.casilla(par[1],Torre.COL_C,6),"texto":"Subir"}
-		_disparos[Torre.casilla(par[1],Torre.COL_C,7)]={"a":par[0],"llega":Torre.casilla(par[0],Torre.COL_C,2),"texto":"Bajar"}
-	_disparos[Torre.casilla("baja",Torre.COL_C,7)]={"a":"fuera","llega":Vector2i(-1,-1),"texto":"Salir"}
-	for c in _disparos:
-		var d:Dictionary=_disparos[c]
-		var rotulo:=Label3D.new()
-		rotulo.text=("↑ " if d.texto=="Subir" else "↓ ")+String(d.texto)
-		rotulo.font_size=40
-		rotulo.pixel_size=.008
-		rotulo.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-		rotulo.modulate=Color(.95,.85,.6)
-		rotulo.position=Torre.centro(c.x,c.y)+Vector3(0,.5,0)
-		rotulo.name="Escalera_%d_%d"%[c.x,c.y]
-		estudio.add_child(rotulo)
-		_rotulos[c]=rotulo
-
-
-func _construir_velo():
-	var capa:=CanvasLayer.new()
-	capa.layer=90
-	add_child(capa)
-	_velo=ColorRect.new()
-	_velo.color=Color(0,0,0,0)
-	_velo.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	_velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	capa.add_child(_velo)
-
-
-func _celda_jugador()->Vector2i:
-	return Terreno3D.celda_de(jugador.global_position) if is_instance_valid(jugador) else Vector2i(-9999,-9999)
-
-
-## ¿Está la jugadora dentro de la torre (en alguna de sus salas)?
-func dentro_de_la_torre()->bool:
-	return _celda_jugador().y>=FILA_TORRE
-
-
-## Solo se VE la planta donde está la jugadora (y ninguna en la calle, donde no se ven): desde la cima no puede asomar otra sala. Es solo la vista: choques y lógica siguen donde estaban.
-## Se pone en cada pasada de _vigilar y justo al llegar (con el negro del fundido), así que vale también al cargar y al morir, que solo cambian la casilla.
-func _ver_planta():
-	var salas:Dictionary=estudio.get_meta("torre_salas",{})
-	var ids:Array[String]=["baja","p1","p2","cima"]
-	var aqui:=planta()
-	for c in _rotulos:
-		var rot:=_rotulos[c] as Node3D
-		if is_instance_valid(rot):
-			rot.visible=(_planta_de(c)==aqui)
-	for i in ids.size():
-		var ver:bool=(i==aqui)
-		for n in (salas.get(ids[i],[]) as Array):
-			if is_instance_valid(n) and (n as Node3D).visible!=ver:
-				(n as Node3D).visible=ver
-		for id in (PIEZAS_SALA[ids[i]] as Array):
-			var p:=pz.nodo(id) as Node3D if pz!=null else null
-			if p!=null and is_instance_valid(p) and p.visible!=ver:
-				p.visible=ver
-
-
-## La planta donde está: -1 fuera, 0 baja, 1, 2 y 3 la cima.
-func planta()->int:
-	return _planta_de(_celda_jugador())
-
-
-func _planta_de(c:Vector2i)->int:
-	if c.y<FILA_TORRE:
-		return -1
-	var ids:Array[String]=["baja","p1","p2","cima"]
-	for i in ids.size():
-		var o:Vector2i=Torre.SALAS[ids[i]]
-		if Rect2i(o,Vector2i(Torre.ANCHO_S,Torre.ALTO_S)).has_point(c):
-			return i
-	return -1
-
-
-## Los enlaces REALES entre zonas del mapa que no se andan: las escaleras (_disparos) y la puerta de la torre (solo con las tres obras hechas). Los usa herramientas/prueba_nivel_ruta.gd para saber qué se alcanza a pie.
-## [{desde: casilla que se pisa, a: casilla a la que lleva, abierto: ¿vale ahora?}]
-func enlaces()->Array:
-	var r:Array=[]
-	for c in _disparos:
-		var d:Dictionary=_disparos[c]
-		if String(d.a)=="fuera":
-			var p:=Torre.puerta_pos()+Hedra.RAMPA.basis*Vector3(0,0,SALIDA_PUERTA)
-			r.append({"desde":c,"a":Terreno3D.celda_de(estudio.to_global(Vector3(p.x,0.,p.z))),"abierto":true})
-		else:
-			r.append({"desde":c,"a":d.llega,"abierto":true})
-	r.append({"desde":Terreno3D.celda_de(estudio.to_global(Torre.puerta_pos())+Vector3(0,0,.9)),"a":Torre.casilla("baja",Torre.COL_C,6),"abierto":_abierta_puerta})
-	return r
-
-
 ## Da por hechas las tres obras (las pruebas de camino suponen resueltos los puzles: aquí se juegan en prueba_ruinas01_recorrido.gd).
 func completar_obras():
 	for f in OBRAS:
@@ -378,69 +293,17 @@ func puerta_abierta()->bool:
 
 
 func _vigilar():
-	if is_instance_valid(jugador):
-		_ver_planta()
-	if en_transicion or not is_instance_valid(jugador):
+	for id in BRASEROS:
+		var b:Node=pz.nodo(id)
+		if b!=null and is_instance_valid(b) and bool(b.get("is_lit")) and not tiene(F_BRASERO+id):
+			Flags.i().poner(F_BRASERO+id)
+	if viajando or not is_instance_valid(jugador) or not _abierta_puerta:
 		return
-	var c:=_celda_jugador()
-	if _disparos.has(c):
-		if _armada:
-			_armada=false
-			_usar_escalera(_disparos[c])
-		return
-	_armada=true
-	# La puerta de la torre, abierta, se cruza andando.
-	if _abierta_puerta and c.y<FILA_TORRE:
-		var d:Vector3=jugador.global_position-estudio.to_global(Torre.puerta_pos())
-		d.y=0.
-		# Al salir de la torre se aparece a SALIDA_PUERTA de la puerta, dentro del radio: no se vuelve a entrar hasta alejarse REARME_PUERTA más.
-		if d.length()>RADIO_PUERTA+REARME_PUERTA:
-			_puerta_armada=true
-		elif _puerta_armada and d.length()<=RADIO_PUERTA:
-			_puerta_armada=false
-			ir_a_casilla(Torre.casilla("baja",Torre.COL_C,6),Vector3(0,0,-1))
-
-
-func _usar_escalera(d:Dictionary):
-	if String(d.a)=="fuera":
+	# La puerta de la torre, abierta, se cruza andando: lleva al nivel de la torre. No traga a quien aparece ya dentro del radio hasta que se aleja.
+	var d:Vector3=jugador.global_position-estudio.to_global(Torre.puerta_pos())
+	d.y=0.
+	if d.length()>RADIO_PUERTA+REARME_PUERTA:
+		_puerta_armada=true
+	elif _puerta_armada and d.length()<=RADIO_PUERTA:
 		_puerta_armada=false
-		var p:=Torre.puerta_pos()+Hedra.RAMPA.basis*Vector3(0,0,SALIDA_PUERTA)
-		_ir_a(estudio.to_global(Vector3(p.x,0.,p.z)),estudio.global_transform.basis*(Hedra.RAMPA.basis*Vector3(0,0,1)))
-		return
-	var c:Vector2i=d.llega
-	var mira:=Vector3(0,0,-1) if d.texto=="Subir" else Vector3(0,0,1)
-	ir_a_casilla(c,mira)
-
-
-## Lleva a la jugadora a una casilla del mapa con un fundido.
-func ir_a_casilla(c:Vector2i,mira:Vector3=Vector3(0,0,-1)):
-	_ir_a(Terreno3D.centro_de(c,Terreno3D.y_pies(c)),mira)
-
-
-func _ir_a(p:Vector3,mira:Vector3):
-	if en_transicion:
-		return
-	en_transicion=true
-	veces_planta+=1
-	var tw:=create_tween()
-	tw.tween_property(_velo,"color:a",1.,T_FUNDIDO)
-	await tw.finished
-	if is_instance_valid(jugador):
-		var c:=Terreno3D.celda_de(p)
-		p.y=Terreno3D.y_pies(c)
-		if mundo.has_method("ir_a"):
-			mundo.call("ir_a",c)
-		var pj:Node3D=jugador.get("pj") as Node3D
-		if pj!=null:
-			pj.position=p
-		jugador.position=p
-		_ver_planta()
-		if jugador.has_method("mirar_hacia"):
-			jugador.call("mirar_hacia",mira)
-		if pj!=null and pj.has_method("mirar"):
-			pj.call("mirar",mira,1.)
-	_armada=false
-	var tw2:=create_tween()
-	tw2.tween_property(_velo,"color:a",0.,T_FUNDIDO)
-	await tw2.finished
-	en_transicion=false
+		viajando=Niveles.ir_a(mundo,NIVEL_TORRE)

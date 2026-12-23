@@ -326,7 +326,7 @@ func nombre_es_propio(indice: int) -> bool:
 ## (la corona del avanzado; `ORDEN_HUECOS_LIBRO` en los de sectores). Lo que sobre se apila en el último hueco antes que perderse. Las páginas que `paginas` no trae no se tocan.
 func cargar_paginas() -> void:
 	_cargando = true
-	var limite: int = Repertoire.max_sigils_per_page
+	var limite: int = limite_glifos()
 	for i in range(mini(PAGES, mini(pages.size(), Repertoire.paginas.size()))):
 		var src: Dictionary = Repertoire.paginas[i]
 		var p: Dictionary = pages[i]
@@ -364,7 +364,7 @@ func cargar_paginas() -> void:
 				letras[par[0]] = {"s": String(par[1]), "t": (guardadas[par[0]] as Array).duplicate(true)}
 		var n: int = 0
 		for g in (src.get("glifos", []) as Array):
-			if limite > 0 and n >= limite:
+			if n >= limite:
 				break
 			var comp: Dictionary = _component_en(p, _sector_de_orden(n))
 			(comp["sigils"] as Array).append(String(g))
@@ -891,6 +891,12 @@ func _add_component(sector: Vector2) -> void:
 	add_sigil(sector, Sigils.PATTERN_AS_SIGIL[pattern])
 
 
+## 22/12/2026 (Pablo: un hechizo lleva 6 glifos como máximo): sin tope de huecos (0) o con uno mayor, manda `Hechizo.MAX_GLIFOS`. Ya no hay tope de glifos CONOCIDOS, así que este es el único
+## techo: vale igual al dibujar, al equipar un glifo nuevo y al cargar una partida.
+static func limite_glifos() -> int:
+	return Hechizo.MAX_GLIFOS if Repertoire.max_sigils_per_page <= 0 else mini(Repertoire.max_sigils_per_page, Hechizo.MAX_GLIFOS)
+
+
 ## Añade un sello a un sector. Si ese sector ya tenía algo dibujado, el
 ## sello se SUMA a lo que hubiera: así es como se combinan.
 ##
@@ -920,8 +926,8 @@ func add_sigil(sector: Vector2, sigil_name: String, calidad: float = 1.0) -> voi
 
 	# EL PRESUPUESTO DE SELLOS. Se comprueba después del eje a propósito: si
 	# el sello no valía hacia ahí, ese es el motivo que hay que decir.
-	var limite: int = Repertoire.max_sigils_per_page
-	if limite > 0 and sigils_used() >= limite:
+	var limite: int = limite_glifos()
+	if sigils_used() >= limite:
 		Sfx.play(self, "sello_no")
 		print("Ya has usado los ", limite, " glifos de esta página.",
 			" Quita uno (clic derecho sobre él) si quieres cambiarlo.")
@@ -942,7 +948,7 @@ func add_sigil(sector: Vector2, sigil_name: String, calidad: float = 1.0) -> voi
 
 	# REGLA DEL MUNDO «rayo o muro» (1/12/2026, Pablo): la ᛁ contraria a las que ya hay borra todas las ᛁ de la página y no entra. Va después de los
 	# rechazos de siempre: si el hueco estaba ocupado o la página llena, ese es el motivo y no se borra nada.
-	if Sigils.LINEAS_SIN_MEZCLA and _hay_glifo(Sigils.linea_contraria(sigil_name)):
+	if _hay_forma_que_choca(sigil_name):
 		_anular_lineas(sigil_name, sector)
 		return
 
@@ -956,13 +962,12 @@ func add_sigil(sector: Vector2, sigil_name: String, calidad: float = 1.0) -> voi
 	_actualizar_resumen(page)
 
 
-## ¿La página activa lleva algún glifo que cuente como `glifo_v2` (con alias resueltos)? "" = no.
-func _hay_glifo(glifo_v2: String) -> bool:
-	if glifo_v2 == "":
-		return false
+## ¿La página activa lleva algún glifo de Forma que choca con `nombre` (regla «una sola forma por hechizo», `Sigils.formas_chocan`)?
+## 22/12/2026: antes solo miraba la ᛁ contraria; ahora lee la tabla de categorías.
+func _hay_forma_que_choca(nombre: String) -> bool:
 	for component in current_components:
 		for s in (component["sigils"] as Array):
-			if Sigils.glifo_v2(String(s)) == glifo_v2:
+			if Sigils.formas_chocan(String(s), nombre):
 				return true
 	return false
 
@@ -981,7 +986,7 @@ func _anular_lineas(nuevo: String, sector_nuevo: Vector2) -> void:
 		var calidades: Array = component["quality"]
 		var n_quitados: int = 0
 		for k in range(sellos.size() - 1, -1, -1):
-			if Sigils.linea_contraria(String(sellos[k])) != "":
+			if Sigils.formas_chocan(String(sellos[k]), nuevo):          # 22/12/2026: antes «es una ᛁ»; ahora, «choca con la forma nueva»
 				quitados.append(String(sellos[k]))
 				sellos.remove_at(k)
 				if k < calidades.size():
@@ -1218,7 +1223,7 @@ func equipar_glifo_nuevo(id: String) -> int:
 		select_page(int(k))
 		if page != int(k):
 			continue
-		if Sigils.LINEAS_SIN_MEZCLA and _hay_glifo(Sigils.linea_contraria(nombre)):
+		if _hay_forma_que_choca(nombre):
 			select_page(antes)                    # regla «rayo o muro»: escribir aquí la ᛁ nueva borraría las del jugador; se prueba la siguiente página
 			continue
 		var usados: int = sigils_used()
@@ -1237,8 +1242,7 @@ func _hueco_para_glifo_nuevo(i: int) -> Variant:
 	var usados: int = 0
 	for c in (p["components"] as Array):
 		usados += (c["sigils"] as Array).size()
-	var limite: int = Repertoire.max_sigils_per_page
-	if limite > 0 and usados >= limite:
+	if usados >= limite_glifos():
 		return null
 	if not (Repertoire.aim_with_mouse or es_avanzado()):
 		return Vector2.RIGHT                  # sin ratón todos los glifos van al mismo sector (como `place_sigil`)

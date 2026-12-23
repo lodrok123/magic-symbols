@@ -149,7 +149,7 @@ func _escenario() -> void:
 
 	# --- 7 · Salir pide confirmación y no cierra ---
 	p.fila = 0
-	p.mover(10)
+	p.mover(11)      # 22/12/2026: 11 antes de la fila «Pantalla completa»; la última sigue siendo «Salir»
 	_ok("7 la última fila es «Salir»",p.id_fila(p.fila)=="salir")
 	await _pausa_de_veda()
 	await _pulsar(KEY_ENTER)
@@ -187,7 +187,7 @@ func _escenario() -> void:
 	await _pausa_de_veda()
 	await _pulsar(KEY_ESCAPE)
 	p.fila = 0
-	p.mover(8)
+	p.mover(9)      # 22/12/2026: 8 antes de la fila «Pantalla completa»
 	_ok("9 el botón de reinicio sigue tras los submenús",p.id_fila(p.fila)=="reiniciar")
 	await _pulsar(KEY_ENTER)
 	_ok("9 el primer Enter pide confirmación y no reinicia", p.confirmando == "reiniciar" and p.reinicios == 0 and is_instance_valid(maqueta) and current_scene == maqueta)

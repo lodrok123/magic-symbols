@@ -159,10 +159,10 @@ const PROGRESIONES: Dictionary = {
 	# 17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): el kit con el que se ENTRA al Bosque 01 según el kit del 17/12
 	# (lo ganado en la cueva: fuego, flecha y haz, y el tercer hueco del Xigantón). El muro y el rebote los dan sus cofres legendarios dentro del nivel. Nivel: Bosque01Prototipo01.
 	"bosque01": {"sellos": ["fuego"], "glifos": ["flecha", "haz"],
-		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
+		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 0], "grimorio": 1, "libro_ui": "verde"},      # 22/12/2026: [4, 0] como la ruta (sin tope de glifos conocidos)
 	# 19/12/2026 (prototipo del Bosque 02, docs/CONCEPTO_BOSQUE02_2026-12-18.md): se llega con lo del Bosque 01 (muro y rebote); buscar se gana en el apostadero.
 	"bosque02": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote"],
-		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
+		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 0], "grimorio": 1, "libro_ui": "verde"},
 	"canouro_fuego": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
@@ -741,7 +741,9 @@ const PREFIJO_RUTA: String = "ruta_demo:"
 ## El primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro) y la ruta suma 7 (flecha, haz, muro, raido, suelo,
 ## rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él. 17/12 (Pablo: «No hay problema entre los distintos glifos
 ## que hay y los huecos disponibles»): capacidad 4 sellos y 7 glifos, ya no provisional.
-const CAPACIDAD_RUTA_DEMO: Array = [4, 7]
+## 22/12/2026 (Pablo: «los glifos conocidos no tienen tope: Carga entra sin quitar otro»): 0 = sin tope de glifos conocidos (el 7 de antes echaba a Carga). Lo que sigue
+## acotado es lo que lleva UN hechizo: `Hechizo.MAX_GLIFOS` (6) y los huecos de la página (`max_sigils_per_page`, que `Grimorio.add_sigil` respeta).
+const CAPACIDAD_RUTA_DEMO: Array = [4, 0]
 ## 17/12/2026 (Pablo, kit del Bosque 01): la ruta empieza con 2 huecos de glifo por página y cada engarce abre uno más (el elemental de la cueva da el primero:
 ## `jefe_da` del lote de la cueva). Fuera de la ruta sigue la regla del 10/11 (los engarces fijan el total: máx(base, 1 + engarces)); ver `Mejoras._fijar_huecos`.
 const HUECOS_RUTA_DEMO: int = 2
@@ -800,7 +802,7 @@ static func aplicar_progresion(nombre: String) -> String:
 	Repertoire.max_pages = int(p["paginas"])
 	# El acceso directo y una partida sin el cofre del Xigantón deben poder hacer el muro triple.
 	# Es un mínimo del nivel, no otra mejora. El primer engarce de la cueva cubre ese mismo hueco.
-	Mejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "BosqueCabana"] else 0
+	Mejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "BosqueCabana", "PuestoLeonardo", "CuevaCanouro", "Ruinas_01", "GondCasas", "GondPrision", "GondTorre"] else 0
 	Repertoire.engarce_suma = ruta           # 17/12: en la ruta cada engarce suma un hueco a la base (HUECOS_RUTA_DEMO)
 	# El libro avanzado se gana jugando (cofre → `Repertoire.cambiar_libro`): si ya se tiene, el nivel no lo pisa con su
 	# lámina ni con sus huecos base. Sin esto, una partida cargada con el avanzado volvía al «bosque» al montar el nivel.
@@ -2348,6 +2350,14 @@ func pos_libro() -> Vector3:
 ## Dónde está la mano que lanza (pública desde el 29/10: el aro de carga de `Sensacion3D` la sigue).
 func pos_mano() -> Vector3:
 	return _pos_mano()
+
+
+## 22/12/2026: dónde suenan los sellos, el libro y el «no puedes». El lanzador cuelga del mundo y no se mueve (global_position = 0,0,0): sonaban a más de 40 u de
+## la jugadora. Se usa el pecho de la jugadora y no sus pies (el rayo de oclusión de Sfx3D daría contra el suelo). Sin jugadora, donde esté el lanzador.
+func donde_suena() -> Vector3:
+	if jugador != null and is_instance_valid(jugador) and jugador.is_inside_tree():
+		return jugador.global_position + Vector3(0.0, 1.1, 0.0)
+	return global_position
 
 
 func _pos_mano() -> Vector3:

@@ -664,7 +664,14 @@ static func _logro(nombre: String, nodo: Node = null) -> void:
 	if silencio_logros:
 		return
 	var f: int = Engine.get_process_frames()
-	if _logro_en.has(nombre) and f - int(_logro_en[nombre]) <= VENTANA_LOGRO:
+	var repetido: bool = _logro_en.has(nombre) and f - int(_logro_en[nombre]) <= VENTANA_LOGRO
+	# 22/12/2026 (playtest, regla 3): el diario apunta cada logro (también el repetido, marcado) para saber CÓMO se resolvió cada puzle; lo lee metricas_partida.py. Un evento por logro: nada por fotograma.
+	var nivel_actual: String = ""
+	if PlayLog3D.instancia != null and is_instance_valid(PlayLog3D.instancia) and PlayLog3D.instancia.mundo != null:
+		var vn: Variant = PlayLog3D.instancia.mundo.get("nivel")
+		nivel_actual = str(vn) if vn != null else ""
+	PlayLog.event("puzle_logro", {"senal": nombre, "pieza": String(nodo.name) if nodo != null else "", "clase": nodo.get_class() if nodo != null else "", "nivel": nivel_actual, "repetido": repetido})
+	if repetido:
 		return
 	_logro_en[nombre] = f
 	var punto: Vector3 = Vector3.ZERO

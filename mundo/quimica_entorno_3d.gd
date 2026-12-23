@@ -21,6 +21,8 @@ extends RefCounted
 ##   agua_enfria_cera    el agua enfría de golpe el sello de cera a medio fundir.
 ##   lava_prende         la lava enciende los barriles y alcanza a las piezas de al lado (setas, ramas, cajas). Antes buscaba los barriles en un grupo que no es el suyo.
 ##   bejin_estalla       el bejín revienta con fuego o un golpe de tierra: una nube de esporas en la que los enemigos te pierden de vista.
+##   peso_cajas          22/12 (física y química, regla 9): una caja pesa 1 y un jarrón LLENO pesa 1 (vacío, nada; en brazos, nada hasta que se deja) en placa, plato, cesta y cuerda: lo cuenta
+##                       `Peso3D.en_casilla`. Se apaga por nivel con `SIN_EN_NIVEL` o desde fuera con MS_QUIMICA_SIN=peso_cajas.
 ##
 ## CÓMO SE AÑADE UNA PIEZA O UNA INTERACCIÓN NUEVA (22/12, docs/QUIMICA_ENTORNO_2026-12-21.md, «Añadir una interacción»):
 ##   1. Una PIEZA nueva: `add_to_group(QUIMICA.GRUPO)` y un método `recibir_fuego(desde: Vector3, causa: String) -> bool` (true si le ha hecho algo). Ya la alcanzan la
@@ -56,6 +58,7 @@ const REGLAS: Dictionary = {
 	"agua_enfria_cera": "el agua enfría la cera a medio fundir",
 	"lava_prende": "la lava enciende los barriles y alcanza a las piezas de al lado",
 	"bejin_estalla": "el bejín revienta con fuego o tierra en una nube de esporas que ciega",
+	"peso_cajas": "una caja pesa 1 y un jarrón lleno pesa 1 en placas, platos, cestas y cuerdas (`nucleo/peso_3d.gd`); el jarrón vacío y lo que se lleva en brazos, nada",
 }
 ## nivel -> [reglas que no valen allí]. Para quitar un atajo de un nivel sin tocar la regla en los demás.
 static var SIN_EN_NIVEL: Dictionary = {}
@@ -66,7 +69,16 @@ const JARRON_CAE: float = 2.6           ## u por debajo del golpe a las que aún
 const ALCANCE_VECINA: float = 1.1      ## casillas: la propia y las cuatro de al lado (la hierba que arde)
 
 static var activa: bool = OS.get_environment("MS_QUIMICA") != "0"
-static var apagadas: Dictionary = {}   ## regla -> true
+static var apagadas: Dictionary = _apagadas_de_entorno()   ## regla -> true
+
+
+## 22/12/2026: MS_QUIMICA_SIN="peso_cajas,otra" apaga ESAS reglas al arrancar (y solo esas), para medir una regla encendida y apagada sobre el mismo código
+## (`MS_QUIMICA=0` apaga todas). Una regla que no existe se ignora.
+static func _apagadas_de_entorno() -> Dictionary:
+	var r: Dictionary = {}
+	for nombre in OS.get_environment("MS_QUIMICA_SIN").split(",", false):
+		r[nombre.strip_edges()] = true
+	return r
 static var _t: float = 0.0
 
 

@@ -30,9 +30,15 @@ static func terminar(nodo: Node, punto: Vector3 = Vector3.ZERO) -> bool:
 	Flags.i().poner(F_FIN)
 	PlayLog.event("fin_demo", {"nivel": String(nodo.get_tree().current_scene.get("nivel")) if nodo.get_tree().current_scene != null else ""})
 	Mundo3D.avisar_logro("nivel_completado", punto, null)
-	_rotulo(nodo.get_tree())
+	var arbol: SceneTree = nodo.get_tree()
+	_rotulo(arbol)
 	if DisplayServer.get_name() != "headless":
-		nodo.get_tree().create_timer(T_A_MENU).timeout.connect(_volver_al_menu.bind(nodo.get_tree()))
+		# 22/12/2026: el temporizador RESPETA LA PAUSA (`process_always` false: antes seguía contando con el juego pausado y te echaba al menú sin que lo vieras venir) y solo vale para ESTA
+		# escena: si sales al menú a mano y empiezas otra partida antes de que venza, no te devuelve al menú ni deja el rótulo encima. El rótulo se quita al salir del nivel.
+		var escena: Node = arbol.current_scene
+		# Se ata el ID de la escena y no la escena: con ella ya liberada, Godot rechaza la llamada con un error antes de entrar en la función.
+		arbol.create_timer(T_A_MENU, false).timeout.connect(_volver_al_menu.bind(arbol, escena.get_instance_id() if escena != null else 0))
+		nodo.tree_exiting.connect(_quitar_rotulo.bind(arbol), CONNECT_ONE_SHOT)
 	return true
 
 
@@ -72,12 +78,22 @@ static func _rotulo(arbol: SceneTree) -> void:
 	rotulo = titulo
 
 
-static func _volver_al_menu(arbol: SceneTree) -> void:
+static func _quitar_rotulo(arbol: SceneTree) -> void:
 	if arbol == null:
 		return
-	arbol.paused = false
 	var capa: Node = arbol.root.get_node_or_null(NOMBRE_CAPA)
 	if capa != null:
 		capa.queue_free()
+	rotulo = null
+
+
+## `id_escena`: el id de la escena en la que se cerró la demo; si ya no es la actual (otro nivel o el menú) o si hay un viaje en marcha, no se hace nada.
+static func _volver_al_menu(arbol: SceneTree, id_escena: int = 0) -> void:
+	if arbol == null or Niveles.en_curso or Niveles.entrando:
+		return
+	if id_escena != 0 and (arbol.current_scene == null or arbol.current_scene.get_instance_id() != id_escena):
+		return
+	arbol.paused = false
+	_quitar_rotulo(arbol)
 	Partida.autoguardar(arbol, MOTIVO_AUTOGUARDADO)
 	arbol.change_scene_to_file(MenuPausa.RUTA_MENU_PRINCIPAL)

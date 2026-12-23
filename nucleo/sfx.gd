@@ -575,6 +575,9 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 	padre.add_child(p)
 	if pos != Vector3.INF and p is Node3D:
 		p.set("global_position", pos)
+	elif p is Node3D and origen.has_method("donde_suena"):
+		# 22/12/2026: el Lanzador3D y lo que suena por él (grimorio, libro, «no puedes») nacía en (0,0,0), a más de 40 u de la jugadora: no se oía.
+		p.set("global_position", origen.call("donde_suena"))
 	else:
 		p.set("global_position", origen.get("global_position"))
 	if p is AudioStreamPlayer3D:
@@ -690,7 +693,8 @@ static func bucle(origen: Node, nombre: String, tono: float = 1.0) -> Node:
 	if padre == null:
 		padre = origen.get_tree().root
 	padre.add_child(p)
-	p.set("global_position", origen.get("global_position"))
+	# 22/12/2026: como en play_en, el lanzador dice dónde suena (no en el origen del mundo).
+	p.set("global_position", origen.call("donde_suena") if p is Node3D and origen.has_method("donde_suena") else origen.get("global_position"))
 	if p is AudioStreamPlayer3D:
 		(p as AudioStreamPlayer3D).bus = Sfx3D.bus_para(p as Node3D)
 		(p as AudioStreamPlayer3D).max_distance = ALCANCE_3D

@@ -95,6 +95,8 @@ var cuenta := {}
 class Bestia extends Guardian:
 	signal fuego_absorbido(dir: Vector3)
 	var dirigido := false
+	var mult_golpe := 1.0        ## 22/12/2026: factor del golpe en curso (lo fija `al_recibir`)
+	var al_recibir: Callable     ## 22/12/2026: opcional; recibe el Hechizo y devuelve el factor (canouro_ruta.gd). Vacío en Canouro.tscn
 
 	func _animar() -> void:
 		# La biblioteca del encuentro conduce el esqueleto. La IA sigue decidiendo la mirada.
@@ -110,6 +112,9 @@ class Bestia extends Guardian:
 			if health > minimo and not muerto:
 				fuego_absorbido.emit(dir)
 			return
+		# 22/12/2026: gancho de la ruta (CuevaCanouro): quien lo ponga decide cuánto vale ESTE golpe (canouro_ruta.gd, regla APRENDE). Sin gancho no cambia nada.
+		if al_recibir.is_valid():
+			mult_golpe = float(al_recibir.call(h))
 		super.golpe(h,dir)
 
 	func _elemento_letal() -> String:
@@ -123,7 +128,7 @@ class Bestia extends Guardian:
 	# Conservar el reloj completo para poder encadenar varios impactos.
 	const FACTOR_JEFE := 0.20
 	func receive_damage(cantidad: float, nivel: int = 0) -> void:
-		super.receive_damage(cantidad * FACTOR_JEFE,nivel)
+		super.receive_damage(cantidad * FACTOR_JEFE * mult_golpe,nivel)
 
 	func quemadura_muro(puntos: float) -> void:
 		super.receive_damage(puntos / _cv2.mult_dano())
@@ -185,9 +190,11 @@ func _vestir_cueva() -> void:
 	env.fog_density = 0.005
 	env.fog_light_energy = 0.38
 	# La barra superior ya informa de la vida. Evitar que la barra pequeña revele la posición.
-	for pieza in [jefe._barra_fondo,jefe._barra_vida,jefe._barra_perdida,jefe._marca_debil]:
-		if pieza is VisualInstance3D:
-			pieza.layers = 0
+	# 22/12/2026: sin jefe (la cueva con el Canouro ya vencido, canouro_ruta.gd) solo se viste la cueva.
+	if jefe != null:
+		for pieza in [jefe._barra_fondo,jefe._barra_vida,jefe._barra_perdida,jefe._marca_debil]:
+			if pieza is VisualInstance3D:
+				pieza.layers = 0
 
 func _despertar() -> void:
 	# La presentación da paso a la IA cuando vuelve la cámara A.
@@ -249,16 +256,7 @@ func _preparar() -> void:
 	assert(exteriores.size() == 7 and antorchas.size() == 4)
 
 
-	# Dejar preparado el libro local, sin sustituir las páginas que ya tengan magia.
-	var l := _jug.lanz
-	for i in mini(3, l.pages.size()):
-		if l.pages[i].element != 0:
-			continue
-		l.select_page(i)
-		l.place_element("fuego")
-		for k in [2,3,3][i]:
-			l.place_sigil(["flecha","linea_z","linea_x"][i])
-	l.select_page(0)
+	_llenar_libro()
 	_aro_objetivo = MeshInstance3D.new()
 	var aro := TorusMesh.new()
 	aro.inner_radius = 1.16
@@ -274,6 +272,19 @@ func _preparar() -> void:
 	_cuenta_salto.material_override = mat.duplicate()
 	_cuenta_salto.visible = false
 	_m.add_child(_cuenta_salto)
+
+## Dejar preparado el libro local, sin sustituir las páginas que ya tengan magia. 22/12/2026: separado de `_preparar` para que la cueva de la ruta (canouro_ruta.gd)
+## lo deje vacío: allí se pelea con el libro de quien juega y nadie le escribe las respuestas.
+func _llenar_libro() -> void:
+	var l := _jug.lanz
+	for i in mini(3, l.pages.size()):
+		if l.pages[i].element != 0:
+			continue
+		l.select_page(i)
+		l.place_element("fuego")
+		for k in [2,3,3][i]:
+			l.place_sigil(["flecha","linea_z","linea_x"][i])
+	l.select_page(0)
 
 func _absorber_fuego(dir: Vector3) -> void:
 	if _fin or _tiempo_absorbe > 0.0 or paso in [Paso.BARRIDO,Paso.ROTURA,Paso.DERRAPE]:

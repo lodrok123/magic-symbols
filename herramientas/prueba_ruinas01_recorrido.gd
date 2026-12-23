@@ -1,49 +1,68 @@
 extends "res://herramientas/escenario_base.gd"
-## 21/12/2026 · RUINAS 01 (GONDEMUNDE) DE PUNTA A PUNTA, A PIE Y CON HECHIZOS REALES (bloque 2 de la ruta hasta el pantano).
-## Con el libro de la ruta (solo fuego al entrar): se enciende el corredor de la cárcel (dos braseros abren la reja de la quinta celda), se abre el cofre legendario
-## (sello de agua), se hacen las tres obras (molino, pozo, antorchas) en el orden que diga el argumento, se sube la Torre da Hedra planta a planta llenando cada cuba
-## con el haz de agua, se coge el sello de tierra, se pone tierra sobre la placa del umbral de la Mourindade y se pisa la salida. Después se guarda la partida (Partida),
-## se vacía todo y se vuelve a cargar: cofres, obras, puerta de la torre, plantas y umbral tienen que seguir como estaban.
-##   -- C   solo la vuelta a la cueva del Canouro (a_canouro)       -- A   antorchas → pozo → molino (zarzas, luego agua)        -- B   molino (agua, luego zarzas) → antorchas → pozo
+## 21-22/12/2026 · GONDEMUNDE DE PUNTA A PUNTA, A PIE, CON HECHIZOS REALES Y VIAJANDO DE VERDAD ENTRE SUS NIVELES (Ruinas_01, GondCasas, GondPrision, GondTorre).
+## Con el libro de la ruta (fuego y agua al entrar: el agua se gana en Monte Sumicio): se enciende el corredor (dos braseros abren la quinta celda), se baja por la trampilla a la Prisión Moura y se
+## devuelven sus tres ramales al aljibe (se guarda y se recarga a mitad), se sale al claustro con el pozo lleno, se hacen las antorchas y el molino, se sube la Torre de Hedra, se coge el sello
+## de tierra, se tiende la pasarela de la cima, se baja con la grúa, se pone tierra en la placa del umbral y se pisa la salida. Al final se guarda, se vacía y se recarga.
+##   -- C   solo la vuelta a la cueva del Canouro (a_canouro)     -- A   prisión → antorchas → molino     -- B   antorchas → molino → prisión     -- T   solo la torre (obras puestas a mano)
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_ruinas01_recorrido.gd -- A
 ## Acaba con «FALLOS: n». Lo que no hace: no mira las imágenes (eso, las capturas) y la salida a TransitoPantano solo se comprueba hasta pisar la salida.
 
 const Torre = preload("res://escenas/gondemunde_torre.gd")
 const RANURA: int = 9
+const CARPETA: String = "user://partidas_prueba_gondemunde/"      ## las partidas de esta prueba (también el autoguardado de los viajes) no tocan las de verdad
 
 var pz: Node
 var obras: Node
 var estudio: Node3D
 var _teletransportes: int = 0
 var _pasos: int = 0
+var _salas: Dictionary = {}              ## id de sala → {x, y, pref} (docs/conceptos/gondemunde_subniveles/salas.json)
 
 
 func _escenario() -> void:
 	kit_de_pruebas = false
 	var a: PackedStringArray = OS.get_cmdline_user_args()
 	var orden: String = a[0] if a.size() > 0 else "A"
+	Partida.carpeta = CARPETA
+	Partida.ruta_flags_v1 = CARPETA + "flags.json"
+	Partida.ruta_misiones_v1 = CARPETA + "misiones.json"
+	for s in JSON.parse_string(FileAccess.get_file_as_string("res://docs/conceptos/gondemunde_subniveles/salas.json")):
+		_salas[String(s["cid"])] = s
 	Flags.nuevo()
 	Estado.nuevo()
+	for g in ["rebote", "buscar", "suelo"]:          # los tres glifos de cofre de los bosques (Niveles.HECHIZOS_RUTA)
+		Flags.i().poner("global.glifo." + g)
 	await _montar()
 	if orden == "C":
 		await _canouro()
 		return
-	_ok("0.1 el libro de entrada es el de la ruta: solo fuego", Array(Repertoire.active_elements()) == ["fuego"], str(Repertoire.active_elements()))
+	_ok("0.1 el libro de entrada es el de la ruta: fuego y agua", Array(Repertoire.active_elements()) == ["fuego", "agua"], str(Repertoire.active_elements()))
 	print("   glifos de entrada: ", Repertoire.active_sigils())
-	await _quinta_celda()
-	if orden == "A":
-		await _antorchas()
-		await _pozo()
-		await _molino(false)
+	if orden == "H":
+		await _casas()
+	elif orden == "T":
+		Flags.i().poner("ruinas01.obras.pozo")
+		Flags.i().poner("ruinas01.obras.antorchas")
+		Flags.i().poner("ruinas01.obras.molino")
+		await _torre()
 	else:
-		await _molino(true)
-		await _antorchas()
-		await _pozo()
-	await _puerta_y_torre()
-	await _umbral()
-	await _guardar_y_recargar()
+		if orden == "A":
+			await _quinta_celda()
+			await _prision()
+			await _antorchas()
+			await _molino(false)
+		else:
+			await _molino(true)          # 22/12: se llega con agua, así que el molino se puede hacer nada más entrar, sin haber pisado la cárcel
+			await _quinta_celda()
+			await _antorchas()
+			await _prision()
+		await _torre()
+		await _umbral()
+		await _guardar_y_recargar()
 	print("   teletransportes: %d · tramos andados: %d" % [_teletransportes, _pasos])
 	_ok("8.0 teletransportes: 0 (todo el recorrido se anda de verdad)", _teletransportes == 0, "%d tramos no se completaron" % _teletransportes)
+	for n in range(Partida.RANURAS_MAX + 2):
+		Partida.borrar(n)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -52,6 +71,8 @@ func _escenario() -> void:
 
 func _montar() -> void:
 	await cargar(Niveles.escena_de("Ruinas_01"), false)
+	current_scene = maqueta                  # los viajes de verdad (Niveles.ir_a) cuelgan el nivel nuevo como escena en curso
+	_dir_w = Vector2.ZERO
 	for e in get_nodes_in_group("combate3d"):
 		e.queue_free()
 	pz = maqueta.get_node_or_null("Puzles")
@@ -97,7 +118,7 @@ func _andar(meta: Vector2i, max_s: float = 10.0) -> bool:
 		_ok("andar a %s: hay camino" % str(meta), false, "desde %s" % str(celda_jugador()))
 		return false
 	var i: int = 0
-	var v0: int = int(obras.get("veces_planta"))
+	var v0: int = _cambios()
 	while i < ruta.size() - 1:
 		var j: int = mini(i + 4, ruta.size() - 1)
 		# que el tramo no doble una esquina a mitad: se corta donde cambia la dirección
@@ -109,9 +130,8 @@ func _andar(meta: Vector2i, max_s: float = 10.0) -> bool:
 		j = maxi(j, i + 1)
 		var llego: bool = await _mover(ruta[j], max_s, 0.35, v0)
 		_pasos += 1
-		if int(obras.get("veces_planta")) != v0:
-			await _esperar(func(): return not bool(obras.get("en_transicion")), 3.0)
-			await avanzar(3)
+		if _cambios() != v0:
+			await _asentar()
 			return true
 		if not llego:
 			_teletransportes += 1
@@ -120,6 +140,60 @@ func _andar(meta: Vector2i, max_s: float = 10.0) -> bool:
 			await avanzar(3)
 		i = j
 	return celda_jugador() == meta
+
+
+## Cuántas veces ha cambiado de sitio sin andar: viajes entre niveles y tramos de escalera.
+func _cambios() -> int:
+	var n: int = Niveles.viajes.size() * 1000
+	var e: Node = get_first_node_in_group("escaleras_planta")
+	return n + (int(e.get("veces_planta")) if e != null else 0)
+
+
+## Espera a que acabe el viaje o el fundido de la escalera y vuelve a apuntar maqueta, jugadora y puzles (el nivel puede ser otro).
+func _asentar() -> void:
+	await _esperar(func(): return not Niveles.en_curso, 60.0)
+	if current_scene != maqueta and current_scene != null:
+		maqueta = current_scene
+		var t0: int = Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 60000 and not Niveles._lista(self, maqueta):
+			await process_frame
+		lanzador = get_first_node_in_group("spellcaster") as Lanzador3D
+		jugador = lanzador.jugador
+		pz = maqueta.get_node_or_null("Puzles")
+		obras = maqueta.get_node_or_null("ObrasGondemunde")
+		estudio = maqueta.get_node_or_null("Gondemunde") as Node3D
+		_dir_w = Vector2.ZERO
+		_ok("   %s monta sin avisos de puzle" % str(maqueta.get("nivel")), pz != null and (pz.get("avisos") as Array).is_empty(), str(pz.get("avisos")) if pz != null else "")
+		if obras != null:
+			await _esperar(func(): return bool(obras.get("listo")), 20.0)
+		await avanzar(20)
+	var e: Node = get_first_node_in_group("escaleras_planta")
+	if e != null:
+		await _esperar(func(): return not bool(e.get("en_transicion")), 3.0)
+	await avanzar(3)
+
+
+func _nivel() -> String:
+	return String(maqueta.get("nivel"))
+
+
+## Con E, junto a una salida `modo=usar`.
+func _usar_e() -> void:
+	var v0: int = _cambios()
+	_tecla(KEY_E, true)
+	await avanzar(2)
+	_tecla(KEY_E, false)
+	await _esperar(func(): return _cambios() != v0, 3.0)
+	await _asentar()
+
+
+## La casilla del mapa de una casilla local de una sala; y la pieza de una sala.
+func _en(cid: String, x: int, y: int) -> Vector2i:
+	return Vector2i(int(_salas[cid]["x"]) + x, int(_salas[cid]["y"]) + y)
+
+
+func _pza(cid: String, id: String) -> Node:
+	return pz.nodo(String(_salas[cid]["pref"]) + id)
 
 
 var _dir_w: Vector2 = Vector2.ZERO
@@ -139,7 +213,7 @@ func _mover(c: Vector2i, max_s: float, tol: float, v0: int) -> bool:
 	var inicio: float = reloj.t
 	var llego: bool = false
 	while reloj.t - inicio < max_s:
-		if int(obras.get("veces_planta")) != v0:
+		if _cambios() != v0 or not is_instance_valid(jugador):
 			break
 		var a: Vector2 = Vector2(meta.x - jugador.position.x, meta.z - jugador.position.z)
 		if a.length() <= tol * Terreno3D.casilla:
@@ -279,10 +353,9 @@ func _flag(f: String) -> bool:
 
 func _quinta_celda() -> void:
 	var rj: Node = pz.nodo("rj_celda")
-	var cofre: Node = pz.nodo("cofre_agua")
-	_ok("1.1 la reja de la quinta celda está cerrada y el cofre dentro", rj != null and not bool(rj.get("abierta")) and cofre != null)
+	_ok("1.1 la reja de la quinta celda está cerrada y la trampilla dentro", rj != null and not bool(rj.get("abierta")) and pz.nodo("a_prision") != null)
 	var d_celda: Vector2i = Vector2i(10, 8)
-	_ok("1.2 la casilla de la reja está bloqueada y la del cofre, no es llegable aún", Terreno3D.bloqueada(d_celda) and _camino(Vector2i(9, 28), Vector2i(12, 8)).is_empty())
+	_ok("1.2 la casilla de la reja está bloqueada y la del cofre, no es llegable aún", Terreno3D.bloqueada(d_celda) and _camino(Vector2i(9, 28), Vector2i(13, 8)).is_empty())
 	# Los cuatro braseros del corredor: los dos de la puerta primero.
 	var a: Node3D = pz.nodo("ant_a")
 	var b: Node3D = pz.nodo("ant_b")
@@ -292,16 +365,10 @@ func _quinta_celda() -> void:
 	await _flecha_a(b, Vector2i(9, int(Terreno3D.celda_de(b.global_position).y)))
 	await avanzar_s(1.0)
 	_ok("1.5 con los dos braseros de la puerta, la reja sube", bool(b.get("is_lit")) and await _esperar(func(): return bool(rj.get("abierta")), 3.0))
-	_ok("1.6 la reja abierta deja un camino a la celda", not _camino(celda_jugador(), Vector2i(12, 8)).is_empty())
+	_ok("1.6 la reja abierta deja un camino a la celda", not _camino(celda_jugador(), Vector2i(13, 8)).is_empty())
 	_ok("1.7 la flag de la reja queda puesta", _flag("ruinas01.celda5.abierta"))
-	_ok("1.8 antes del cofre, sin agua", not Repertoire.active_elements().has("agua"))
-	_ok("1.9 se entra a la celda andando", await _andar(Vector2i(11, 8), 14.0), str(celda_jugador()))
-	_ok("1.10 el cofre se abre y da el sello de agua", bool(cofre.call("abrir")))
-	await _esperar(func(): return bool(cofre.get("es_abierto")), 6.0)
-	await _cerrar_laminas()
-	await _libre_tras_cofre("1.cofre agua", cofre as Node3D)
-	_ok("1.11 el sello de agua está en el libro y la flag global puesta", Repertoire.active_elements().has("agua") and _flag("global.sello.agua"), str(Repertoire.active_elements()))
-	_ok("1.12 el cofre queda abierto y con su flag", bool(cofre.get("es_abierto")) and _flag("ruinas01.celda5.cofre"))
+	_ok("1.9 se entra a la celda andando, por encima de la trampilla, sin que se dispare", await _andar(Vector2i(12, 8), 14.0) and _nivel() == "Ruinas_01", str(celda_jugador()))
+	_ok("1.10 la celda no da ningún sello: se sigue con fuego y agua", Array(Repertoire.active_elements()) == ["fuego", "agua"], str(Repertoire.active_elements()))
 	_ok("1.13 se sale de la celda a pie", await _andar(Vector2i(9, 9), 14.0))
 
 
@@ -321,26 +388,86 @@ func _antorchas() -> void:
 	_ok("2.a.2 la puerta de la torre enseña un cerrojo encendido y sigue cerrada", obras.obras_hechas() >= 1 and not obras.puerta_abierta() or obras.obras_hechas() == 3)
 
 
-func _pozo() -> void:
-	var cb: Node = pz.nodo("cb_pozo")
-	_ok("2.b.0 el pozo está en su sitio y no hecho", cb != null and not _flag("ruinas01.obras.pozo"))
-	var c: Vector2i = cb.get("celda")
-	# Como la plantilla hz_cubo_contrapeso: el cubo (lado=n) a 2 casillas, el haz hacia el norte.
-	var salio: bool = await _haz("agua", ["linea_x"], Vector2i(c.x, c.y + 2), Vector3(0, 0, -1), 2.4, cb as Node3D)
-	_ok("2.b.1 el haz de agua sale", salio)
-	await _esperar(func(): return _flag("ruinas01.obras.pozo"), 10.0)
-	_ok("2.b.2 el cubo lleno baja y es la obra del pozo", _flag("ruinas01.obras.pozo"), "hecho=%s tirando=%s" % [str(cb.get("hecho")), str(cb.get("tirando"))])
-	_diag_cubo(cb)
-	if not _flag("ruinas01.obras.pozo"):
-		cb.call("llenar_chorro", 2.0, "agua")
-		await _esperar(func(): return _flag("ruinas01.obras.pozo"), 10.0)
-		print("   (DIAGNÓSTICO: llenando el cubo por código, sin haz, la obra sale: %s)" % str(_flag("ruinas01.obras.pozo")))
-		_diag_cubo(cb)
-	if not _flag("ruinas01.obras.pozo"):
-		print("   (DIAGNÓSTICO: se pone la flag a mano para poder seguir probando lo demás)")
-		Flags.i().poner("ruinas01.obras.pozo")
-	await _esperar(func(): return float(obras.get("pozo_nivel")) >= .99, 6.0)
-	_ok("2.b.3 el agua del pozo sube hasta el brocal", float(obras.get("pozo_nivel")) >= .99, "%.2f" % float(obras.get("pozo_nivel")))
+## La Prisión Moura entera: baja por la trampilla, las tres alas, el aljibe y la salida al claustro. Guarda y recarga con un ramal hecho.
+func _prision() -> void:
+	_ok("2.b.0 el pozo está seco", not _flag("ruinas01.obras.pozo") and float(obras.get("pozo_nivel")) <= 0.01)
+	_ok("2.b.1 se llega a la trampilla de la quinta celda", await _andar(Vector2i(11, 8), 40.0), str(celda_jugador()))
+	await _usar_e()
+	_ok("2.b.2 E baja a la Prisión Moura", _nivel() == "GondPrision", _nivel())
+	if _nivel() != "GondPrision":
+		return
+	_ok("2.b.3 el libro lleva fuego y agua, como arriba", Repertoire.active_elements().has("fuego") and Repertoire.active_elements().has("agua") and Repertoire.active_sigils().size() >= 4, "%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
+	# Ala este: el último guardia y las bocas de fuego.
+	var ca: Node = _pza("gs_calefactor", "ca")
+	jugador.set("vida", 100.0)
+	await _andar(_en("gs_calefactor", 4, 6), 40.0)
+	for _k in 6:
+		if not is_instance_valid(ca) or not bool(ca.get("arde_siempre")):
+			break
+		jugador.set("vida", 100.0)
+		await _golpe("agua", ["flecha"], Lanzador3D.celda_de((ca as Node3D).position), celda_jugador())
+	_ok("2.b.4a la flecha de agua apaga al guardia: ya no arde por sí solo", not is_instance_valid(ca) or not bool(ca.get("arde_siempre")), "arde_siempre %s, quemando %.1f, vida %.0f, a %.1f u" % [str(ca.get("arde_siempre")), float(ca.get("quemando")), float(ca.get("health")), (ca as Node3D).global_position.distance_to(jugador.global_position)] if is_instance_valid(ca) else "muerto")
+	_ok("2.b.4b vencidos el guardia y el limo, se abre su reja", await _vencer(pz.nodo("cat5_vg"), "gondprision.gs_calefactor.limpio"))
+	await avanzar_s(1.5)
+	await _golpe("agua", ["flecha"], _en("gs_ronda", 0, 5), _en("gs_ronda", 2, 6))
+	await _golpe("agua", ["flecha"], _en("gs_ronda", 0, 3), _en("gs_ronda", 3, 4))
+	await _golpe("agua", ["flecha"], _en("gs_ronda", 5, 1), _en("gs_ronda", 5, 2))
+	_ok("2.b.4 el ramal este corre", await _esperar(func(): return _flag("gondprision.gs_ronda.ramal"), 4.0))
+	await _recargar_en("GondPrision", "desde_celda", "2.b.5")
+	_ok("2.b.6 tras recargar, el ramal sigue abierto y la reja del guardia también", _flag("gondprision.gs_ronda.ramal") and bool(_pza("gs_calefactor", "rj").get("abierta")))
+	# Ala norte: las tres pilas y la cañería.
+	await _golpe("agua", ["linea_z", "linea_z", "linea_z"], _en("gs_tres_pilas", 4, 3), _en("gs_tres_pilas", 4, 4))
+	_ok("2.b.7 un muro de agua de tres casillas abre la reja de las pilas", await _esperar(func(): return bool(_pza("gs_tres_pilas", "rj").get("abierta")), 5.0))
+	await _golpe("agua", ["flecha", "raido"], _en("gs_caneria", 4, 3), _en("gs_caneria", 2, 3))
+	_ok("2.b.8 el pulso cruza bajo los barrotes: corre el ramal norte", await _esperar(func(): return _flag("gondprision.gs_caneria.ramal"), 5.0))
+	# Ala oeste: el paso inundado (se llena hasta que flotan las tablas) y la acequia tapiada.
+	var tb: Node3D = _pza("gs_desague", "tablas") as Node3D
+	await _haz("agua", ["linea_x"], _en("gs_desague", 3, 6), Vector3(0, 0, -1), 2.5, tb)
+	_ok("2.b.9 con más agua las tablas del paso inundado quedan a ras", await _esperar(func(): return bool(_pza("gs_desague", "tablas").get("a_ras")), 8.0))
+	await _golpe("agua", ["flecha", "rebote"], _en("gs_acequia", 6, 5), _en("gs_acequia", 4, 2))
+	_ok("2.b.10 la flecha que rebota llena la pila: corre el ramal oeste", await _esperar(func(): return _flag("gondprision.gs_acequia.ramal"), 5.0))
+	# El aljibe: primero, la pelea de la nave (se juega en prueba_gondemunde_peleas.gd; aquí se les quita la vida).
+	_ok("2.b.10b se vence a los tres de la nave", await _vencer(pz.nodo("vg_nave"), "gondprision.aljibe.limpio"))
+	_ok("2.b.11 con los tres ramales el aljibe se llena y se abre la salida", await _esperar(func(): return _flag("gondprision.aljibe.lleno"), 60.0))
+	var sa: Vector2i = pz.nodo("a_claustro").get("celdas")[0]
+	await _andar(sa, 60.0)
+	_ok("2.b.12 se cruza por las tablas y se sale al claustro", _nivel() == "Ruinas_01", "%s %s" % [_nivel(), str(celda_jugador())])
+	_ok("2.b.13 el aljibe lleno es la obra del pozo", await _esperar(func(): return _flag("ruinas01.obras.pozo"), 5.0))
+	_ok("2.b.14 el agua del pozo sube hasta el brocal", await _esperar(func(): return float(obras.get("pozo_nivel")) >= .99, 8.0), "%.2f" % float(obras.get("pozo_nivel")))
+
+
+## Quita la vida a los enemigos de un vigía (y a los hijos del limo) hasta que se da por limpio. El combate de verdad se juega en prueba_gondemunde_peleas.gd.
+func _vencer(vigia: Node, flag: String) -> bool:
+	for _k in 15:
+		if _flag(flag):
+			return true
+		jugador.set("vida", 100.0)
+		for e in (vigia.get("vistos") as Array).duplicate():
+			if is_instance_valid(e) and not bool(e.get("muerto")):
+				e.call("receive_damage", 9999.0)
+		await avanzar_s(1.0)
+	return _flag(flag)
+
+
+## Guarda en un subnivel, lo vacía todo y vuelve a cargarlo en la entrada dicha.
+func _recargar_en(nivel: String, entrada: String, id: String) -> void:
+	_ok("%s se guarda en %s" % [id, nivel], Partida.guardar(RANURA, {"mapa_actual": nivel, "entrada": entrada}))
+	maqueta.queue_free()
+	await avanzar(10)
+	Flags.nuevo()
+	Estado.nuevo()
+	var d: Dictionary = Partida.cargar(RANURA)
+	Partida.borrar(RANURA)
+	_ok("%s se carga" % id, not d.is_empty())
+	Niveles.entrada_pendiente = entrada
+	await cargar(Niveles.escena_de(nivel), false)
+	current_scene = maqueta
+	pz = maqueta.get_node_or_null("Puzles")
+	obras = null
+	estudio = null
+	_dir_w = Vector2.ZERO
+	await avanzar(40)
+	print("   recargada en ", nivel, " ", celda_jugador())
 
 
 func _molino(agua_primero: bool) -> void:
@@ -387,44 +514,148 @@ func _agua_a_la_pila(cp: Vector2i) -> void:
 #  3 · La puerta y la torre
 # ---------------------------------------------------------------------------------------------------------------------
 
-func _puerta_y_torre() -> void:
+## La torre entera, planta a planta, y la bajada con la grúa.
+## Orden H: las cuatro casas del barrio (con fuego o empujando, y el lagar rompiendo sus tinajas). Se entra con E desde la calle, se sale andando y se vuelve a la misma puerta.
+## El horno se resuelve aquí con una flecha; el lavadoiro, con la soga y un poco de agua; el barril de la bodega, en prueba_gondemunde_salas.gd.
+func _casas() -> void:
+	var a_lados: bool = OS.get_cmdline_user_args().has("lados")      # -- H lados: solo las cuatro casas de los lados
+	for c in [["horno", Vector2i(7, 17), Vector2i(7, 9)], ["bodega", Vector2i(12, 17), Vector2i(21, 9)],
+			["lagar", Vector2i(7, 20), Vector2i(21, 23)], ["lavadoiro", Vector2i(11, 20), Vector2i(7, 24)],
+			["forja", Vector2i(4, 18), Vector2i(49, 9)], ["carbonera", Vector2i(4, 21), Vector2i(35, 24)],
+			["barca", Vector2i(14, 21), Vector2i(35, 9)], ["aljibero", Vector2i(14, 18), Vector2i(49, 23)]]:
+		var id: String = c[0]
+		if a_lados and c[1].x != 4 and c[1].x != 14:
+			continue
+		# Las de los lados: el murete ocupa media casilla y la rejilla da por cerradas las de los pasos; se entra y se sale por la senda (columnas 5 y 13) andando con las teclas.
+		var aqui: Vector2i = celda_jugador()
+		if aqui.x <= 4 or aqui.x >= 14:
+			_ok("%s: del rellano anterior a la senda" % id, await _mover(Vector2i(5 if aqui.x <= 4 else 13, 18 if aqui.y <= 18 else 20), 6.0, 0.35, _cambios()))
+		if c[1].x != 4 and c[1].x != 14:
+			await _andar(c[1], 30.0)
+		else:
+			await _andar(Vector2i(5 if c[1].x == 4 else 13, 18 if c[1].y == 18 else 20), 30.0)
+			_ok("7.%s de la senda al rellano" % id, await _mover(c[1], 6.0, 0.35, _cambios()), str(celda_jugador()))
+			var puerta := Vector2i(3 if c[1].x == 4 else 15, c[1].y)
+			_ok("7.%s del rellano a la puerta" % id, await _mover(puerta, 6.0, 0.7, _cambios()))
+			print("   a la puerta de %s: %s (se pide %s)" % [id, str(jugador.global_position), str(Terreno3D.centro_de(puerta, 0.0))])
+		await _usar_e()
+		_ok("7.%s con E se entra en la casa" % id, _nivel() == "GondCasas" and _celda_a_menos(c[2], 1), "%s %s" % [_nivel(), str(celda_jugador())])
+		if _nivel() != "GondCasas":
+			continue
+		if id == "horno":
+			_ok("7.horno antes no se llega al arcón", _camino(celda_jugador(), _pza("gs_horno", "cofre").get("celda")).is_empty())
+			await _golpe("fuego", ["flecha"], _pza("gs_horno", "cp").get("celda"), _en("gs_horno", 2, 6))
+			await _esperar(func(): return not _camino(celda_jugador(), _pza("gs_horno", "cofre").get("celda")).is_empty(), 10.0)
+			_ok("7.horno el cabo quemado abre la reja", not _camino(celda_jugador(), _pza("gs_horno", "cofre").get("celda")).is_empty())
+		elif id == "lagar":
+			await _golpe("fuego", ["flecha"], _en("gs_lagar", 4, 3), _en("gs_lagar", 6, 3))
+			await _golpe("fuego", ["flecha"], _en("gs_lagar", 3, 3), _en("gs_lagar", 5, 3))
+			await avanzar_s(4.0)
+			_ok("7.lagar con dos tinajas rotas todavía falta", not bool(_pza("gs_lagar", "rj").get("abierta")), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
+			await _andar(_en("gs_lagar", 5, 6))      # rodeando la pila: con agua no se pisa
+			await _golpe("fuego", ["flecha"], _en("gs_lagar", 2, 4), _en("gs_lagar", 2, 6))
+			_ok("7.lagar la tercera llega a la marca y abre la reja", await _esperar(func(): return bool(_pza("gs_lagar", "rj").get("abierta")), 8.0), "%.2f u" % float(_pza("gs_lagar", "ma").get("profundidad")))
+		elif id == "lavadoiro":
+			_ok("7.lavadoiro antes no se llega al arcón", _a_mano(_pza("gs_lavadoiro", "cofre")) > 2.7, "%.1f u" % _a_mano(_pza("gs_lavadoiro", "cofre")))
+			await _golpe("fuego", ["flecha"], _pza("gs_lavadoiro", "soga").get("celda"), _en("gs_lavadoiro", 3, 5))
+			await avanzar_s(12.0)
+			_ok("7.lavadoiro el agua pasa a la segunda pila, pero falta", Terreno3D.agua_sim.profundidad_casilla(_en("gs_lavadoiro", 6, 7)) > 0.25 and not bool(_pza("gs_lavadoiro", "rj").get("abierta")), "%.2f u" % Terreno3D.agua_sim.profundidad_casilla(_en("gs_lavadoiro", 6, 7)))
+			await _haz("agua", ["linea_x"], _en("gs_lavadoiro", 3, 6), Vector3(1, 0, 0), 1.5, _pza("gs_lavadoiro", "nb") as Node3D)
+			_ok("7.lavadoiro con las dos marcas cubiertas se abre la reja", await _esperar(func(): return bool(_pza("gs_lavadoiro", "rj").get("abierta")), 10.0))
+			await _andar(_en("gs_lavadoiro", 2, 2), 12.0)
+			await _mover(_en("gs_lavadoiro", 2, 2), 3.0, 0.1, _cambios())
+			print("   en %s (se pide %s), arcón a %.2f u" % [str(celda_jugador()), str(_en("gs_lavadoiro", 2, 2)), _pza("gs_lavadoiro", "cofre").global_position.distance_to(jugador.global_position)])
+			_tecla(KEY_E, true)
+			await avanzar(2)
+			_tecla(KEY_E, false)
+			await avanzar_s(6.0)
+			_cerrar_laminas()
+			_ok("7.lavadoiro con E se abre el arcón", _flag("gondcasas.gs_lavadoiro.cofre"))
+		elif id == "barca":
+			_ok("7.barca antes no se llega al arcón", _a_mano(_pza("gs_barca", "cofre")) > 2.7, "%.1f u" % _a_mano(_pza("gs_barca", "cofre")))
+			await _golpe("agua", ["flecha"], _pza("gs_barca", "pila").get("celda"), _en("gs_barca", 3, 5))
+			_ok("7.barca con la pila mojada la barca vuelve al muelle", await _esperar(func(): return bool(_pza("gs_barca", "balsa").get("atracada")), 40.0))
+			_ok("7.barca y el arcón queda a mano", _a_mano(_pza("gs_barca", "cofre")) <= 2.7, "%.1f u" % _a_mano(_pza("gs_barca", "cofre")))
+		elif id == "carbonera":
+			await _golpe("agua", ["flecha"], _pza("gs_carbonera", "brasa").get("celda"), _en("gs_carbonera", 4, 6))
+			await _golpe("agua", ["flecha"], _en("gs_carbonera", 4, 5), _en("gs_carbonera", 4, 7))
+			await avanzar_s(3.0)
+			_ok("7.carbonera todo apagado: la pasarela no se reaviva y la reja cede", bool(_pza("gs_carbonera", "puente").get("tendido")) and bool(_pza("gs_carbonera", "rj").get("abierta")))
+		await _andar(c[2] + Vector2i(0, 1), 20.0)
+		await _asentar()
+		_ok("7.%s se sale a la misma puerta" % id, _nivel() == "Ruinas_01" and _celda_a_menos(c[1], 1), "%s %s" % [_nivel(), str(celda_jugador())])
+
+
+## Lo cerca que se llega de `n` andando desde donde está la jugadora, sin pisar agua ni fosos (E alcanza 2,7 u).
+func _a_mano(n: Node3D) -> float:
+	var vistas: Dictionary = {celda_jugador(): true}
+	var cola: Array = [celda_jugador()]
+	var mejor: float = INF
+	while not cola.is_empty():
+		var c: Vector2i = cola.pop_front()
+		var p: Vector3 = Terreno3D.centro_de(c, 0.0)
+		mejor = minf(mejor, Vector2(p.x - n.global_position.x, p.z - n.global_position.z).length())
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if not vistas.has(c + d) and Caminos3D.transitable(c + d) and not Terreno3D.bloqueada(c + d):
+				vistas[c + d] = true
+				cola.append(c + d)
+	return mejor
+
+
+func _celda_a_menos(c: Vector2i, n: int) -> bool:
+	var d: Vector2i = (celda_jugador() - c).abs()
+	return maxi(d.x, d.y) <= n
+
+
+func _torre() -> void:
 	_ok("3.0 las tres obras hechas: la puerta de la torre se abre", obras.obras_hechas() == 3 and await _esperar(func(): return obras.puerta_abierta(), 4.0))
 	await avanzar_s(2.0)
-	await _entrar_a_la_torre("3.1")
-	await _planta("baja")
-	# Guardar dentro de la torre (en la planta 1) y cargar: se reaparece en la entrada del nivel, con la reja de la planta baja abierta, y se vuelve a subir.
-	_ok("3.1b estoy en la planta 1 antes de guardar", obras.planta() == 1, str(obras.planta()))
-	await _guardar_y_recargar_dentro()
-	await _entrar_a_la_torre("3.1c")
-	await _subir_de("baja")
-	for planta in ["p1", "p2"]:
-		await _planta(planta)
-	_ok("3.9 en la cima", obras.planta() == 3, str(obras.planta()))
-	var cofre: Node = pz.nodo("cofre_tierra")
-	_ok("3.10 se llega al cofre de la cima a pie", await _andar(Torre.casilla("cima", Torre.COL_C, 3), 10.0), str(celda_jugador()))
-	_ok("3.11 el cofre se abre y da el sello de tierra", bool(cofre.call("abrir")))
+	var p: Vector3 = estudio.to_global(Torre.puerta_pos())
+	await _andar(Terreno3D.celda_de(p + Vector3(0, 0, 0.9)), 40.0)
+	await _esperar(func(): return _nivel() == "GondTorre" or Niveles.en_curso, 4.0)
+	await _asentar()
+	_ok("3.1 al cruzar la puerta se entra a la Torre de Hedra", _nivel() == "GondTorre", _nivel())
+	if _nivel() != "GondTorre":
+		return
+	await _golpe("agua", ["flecha"], _en("gs_pozo", 6, 6), _en("gs_pozo", 4, 7))
+	_ok("3.2 el pozo se llena y las tablas suben", await _esperar(func(): return bool(_pza("gs_pozo", "rj").get("abierta")), 40.0))
+	await _subir("3.3", _en("gs_pozo", 4, 0), "gs_cal")
+	await _golpe("fuego", ["flecha"], _en("gs_cal", 6, 3), _en("gs_cal", 4, 3))
+	await _golpe("agua", ["flecha"], _en("gs_cal", 6, 3), _en("gs_cal", 4, 3))
+	await avanzar_s(1.5)
+	await _subir("3.4", _en("gs_cal", 7, 3), "gs_dos_tomas")
+	await _golpe("agua", ["linea_z", "linea_z", "linea_z"], _en("gs_dos_tomas", 4, 4), _en("gs_dos_tomas", 4, 5))
+	_ok("3.5 las dos tomas a la vez abren la reja", await _esperar(func(): return bool(_pza("gs_dos_tomas", "rj").get("abierta")), 5.0))
+	await _subir("3.6", _en("gs_dos_tomas", 4, 0), "gs_hiedra")
+	await _golpe("agua", ["flecha"], _en("gs_hiedra", 3, 5), _en("gs_hiedra", 3, 7))
+	_ok("3.7 la hiedra tiende el paso", await _esperar(func(): return bool(_pza("gs_hiedra", "trama").get("tendido")), 12.0))
+	await avanzar_s(5.0)          # la hiedra crece casilla a casilla (unos 4 s)
+	await _subir("3.8", _en("gs_hiedra", 4, 0), "gs_cima")
+	var cofre: Node = _pza("gs_cima", "cofre_tierra")
+	_ok("3.9 se llega al cofre de la cima", await _andar(_en("gs_cima", 4, 5), 12.0), str(celda_jugador()))
+	_ok("3.10 el cofre se abre y da el sello de tierra", bool(cofre.call("abrir")))
 	await _esperar(func(): return bool(cofre.get("es_abierto")), 6.0)
 	await _cerrar_laminas()
 	await _libre_tras_cofre("3.cofre tierra", cofre as Node3D)
-	_ok("3.12 el sello de tierra está en el libro", Repertoire.active_elements().has("tierra") and _flag("global.sello.tierra"), str(Repertoire.active_elements()))
-	# Bajar por la escalera de bajada de cada planta hasta la calle.
-	for veces in 4:
-		var pl: int = obras.planta()
-		if pl < 0:
-			break
-		var sala: String = ["baja", "p1", "p2", "cima"][pl]
-		await _andar(Torre.casilla(sala, Torre.COL_C, 7), 12.0)
-		await _esperar(func(): return obras.planta() != pl, 4.0)
-		await _esperar(func(): return not bool(obras.get("en_transicion")), 3.0)
-	_ok("3.13 se baja de la torre a la calle", obras.planta() == -1, "celda %s" % str(celda_jugador()))
-	# Al salir se aparece delante de la puerta: se anda 4 casillas sin que la torre se la vuelva a tragar.
-	var v1: int = int(obras.get("veces_planta"))
+	_ok("3.11 el sello de tierra está en el libro", Repertoire.active_elements().has("tierra") and _flag("global.sello.tierra"), str(Repertoire.active_elements()))
+	_ok("3.12 sin pasarela no se llega a la grúa", _camino(celda_jugador(), _en("gs_cima", 4, 0)).is_empty())
+	await _mover(_en("gs_cima", 3, 5), 6.0, 0.35, _cambios())          # la prueba de las teclas la deja pegada al cofre: se rodea
+	await _golpe("tierra", ["suelo", "flecha"], _en("gs_cima", 4, 2), _en("gs_cima", 4, 3))
+	await _mover(_en("gs_cima", 4, 1), 8.0, 0.35, _cambios())          # en línea recta y con las teclas: las losas no quitan la sima del mapa de casillas
+	_ok("3.13 la pasarela de tierra cruza el hueco", celda_jugador().y == _en("gs_cima", 4, 1).y, str(celda_jugador()))
+	await _andar(_en("gs_cima", 4, 0), 10.0)
+	_ok("3.14 la grúa baja a la calle", _nivel() == "Ruinas_01", _nivel())
+	var v1: int = _cambios()
 	var salida: Vector2i = celda_jugador()
 	var destino: Vector2i = _celda_a_distancia(salida, 4)
-	_ok("3.14 hay un sitio a 4 casillas de la puerta", destino != Vector2i(-1, -1), str(salida))
-	await _andar(destino, 12.0)
-	await avanzar_s(1.5)
-	_ok("3.15 se anda 4 casillas sin volver a entrar en la torre", obras.planta() == -1 and int(obras.get("veces_planta")) == v1 and Vector2(celda_jugador() - salida).length() >= 3.0, "planta %d · veces %d→%d · celda %s" % [obras.planta(), v1, int(obras.get("veces_planta")), str(celda_jugador())])
+	_ok("3.15 se anda 4 casillas sin que la torre se la vuelva a tragar", destino != Vector2i(-1, -1) and await _andar(destino, 12.0) and _cambios() == v1 and _nivel() == "Ruinas_01", "de %s a %s" % [str(salida), str(celda_jugador())])
+
+
+## Sube por la escalera de una planta a la siguiente.
+func _subir(id: String, escalera: Vector2i, a: String) -> void:
+	await _andar(escalera, 20.0)
+	var s: Dictionary = _salas[a]
+	_ok("%s se sube a %s" % [id, a], Rect2i(int(s["x"]), int(s["y"]), int(s["w"]), int(s["h"])).has_point(celda_jugador()), str(celda_jugador()))
 
 
 ## La casilla libre alcanzable a `n` pasos de `desde` (por BFS) más alejada de la puerta de la torre; (-1,-1) si no hay.
@@ -451,57 +682,6 @@ func _celda_a_distancia(desde: Vector2i, n: int) -> Vector2i:
 				mejor = c
 	return mejor
 
-
-## Entra a la torre por la puerta andando (el fundido de la puerta cuenta como llegar).
-func _entrar_a_la_torre(id: String) -> void:
-	var p: Vector3 = estudio.to_global(Torre.puerta_pos())
-	var c_puerta: Vector2i = Terreno3D.celda_de(p + Vector3(0, 0, 0.9))
-	var llego: bool = await _andar(c_puerta, 30.0)
-	_ok("%s se llega a la puerta a pie" % id, llego, "meta %s · yo %s" % [str(c_puerta), str(celda_jugador())])
-	_ok("%s al cruzar la puerta se entra a la planta baja" % id, await _esperar(func(): return obras.planta() == 0, 8.0), "planta %d celda %s" % [obras.planta(), str(celda_jugador())])
-	await _esperar(func(): return not bool(obras.get("en_transicion")), 3.0)
-
-
-## Con la reja de `sala` ya abierta: a la escalera de subida y arriba.
-func _subir_de(sala: String) -> void:
-	var pl: int = obras.planta()
-	await _andar(Torre.casilla(sala, Torre.COL_C, 1), 14.0)
-	await _andar(Torre.casilla(sala, Torre.COL_C, 0), 6.0)
-	_ok("3.%s.5 se sube a la planta de arriba" % sala, await _esperar(func(): return obras.planta() == pl + 1, 4.0), "planta %d" % obras.planta())
-	await _esperar(func(): return not bool(obras.get("en_transicion")), 3.0)
-
-
-## Cada planta lleva su propia plantilla aceptada del catálogo del generador (herramientas/generador_mapas/catalogo/, `; validacion aceptado`):
-##   baja  hz_cubo_contrapeso   el haz de agua llena la cuba (a un lado, para que se vea la reja)
-##   p1    cb_fuego_y_agua      flecha de fuego al brasero y flecha de agua a la pila
-##   p2    rele_braseros        una flecha de fuego al primer brasero: el fuego pasa de uno a otro y la reja se abre cuando arden el primero y el último a la vez (tres braseros en vez de cuatro: la sala mide 5 de ancho)
-func _planta(sala: String) -> void:
-	var rj: Node = pz.nodo("rj_" + sala)
-	_ok("3.%s.0 la reja de la escalera está cerrada" % sala, rj != null and not bool(rj.get("abierta")))
-	_ok("3.%s.1 estoy en la planta" % sala, obras.planta() == ["baja", "p1", "p2", "cima"].find(sala), "planta %d celda %s" % [obras.planta(), str(celda_jugador())])
-	match sala:
-		"baja":
-			var cb: Node = pz.nodo("cb_baja")
-			var c: Vector2i = cb.get("celda")
-			var salio: bool = await _haz("agua", ["linea_x"], Vector2i(c.x, c.y + 2), Vector3(0, 0, -1), 2.4, cb as Node3D)
-			_ok("3.baja.2 el haz de agua sale", salio)
-		"p1":
-			var br: Node3D = pz.nodo("br_p1")
-			var pila: Node3D = pz.nodo("pila_p1")
-			var cbr: Vector2i = Terreno3D.celda_de(br.global_position)
-			var cpi: Vector2i = Terreno3D.celda_de(pila.global_position)
-			await _flecha_a(br, Vector2i(cbr.x, cbr.y + 2))
-			_ok("3.p1.2 con solo el fuego la reja sigue cerrada", bool(br.get("is_lit")) and not bool(rj.get("abierta")))
-			await _flecha_a(pila, Vector2i(cpi.x, cpi.y + 2), 1.5, "agua")
-		"p2":
-			# Relé: se prende solo el primero; el segundo arde 1,5 s después, el tercero otros 1,5 s; la reja se abre cuando el primero y el último arden a la vez.
-			var ba: Node3D = pz.nodo("ba_p2")
-			var cba: Vector2i = Terreno3D.celda_de(ba.global_position)
-			await _flecha_a(ba, Vector2i(cba.x, cba.y + 2))
-			_ok("3.p2.2 el primer brasero prende y la reja aún no se abre", bool(ba.get("is_lit")) and not bool(rj.get("abierta")))
-	var abrio: bool = await _esperar(func(): return bool(rj.get("abierta")), 10.0)
-	_ok("3.%s.3 la plantilla abre la reja" % sala, abrio)
-	await _subir_de(sala)
 
 # ---------------------------------------------------------------------------------------------------------------------
 #  4 · El umbral
@@ -619,25 +799,6 @@ func _tierra_a(objetivo: Vector2i, desde: Vector2i) -> bool:
 #  5 · Guardar, vaciar y volver a cargar
 # ---------------------------------------------------------------------------------------------------------------------
 
-## Guardar con la jugadora DENTRO de la torre y volver a cargar: no se puede quedar encerrada, reaparece en la entrada del nivel y lo hecho sigue hecho.
-func _guardar_y_recargar_dentro() -> void:
-	if Partida.existe(RANURA):
-		_ok("3.1d la ranura de pruebas está libre", false, "ranura %d ya existe: no se pisa" % RANURA)
-		return
-	_ok("3.1d se guarda dentro de la torre", Partida.guardar(RANURA, {"mapa_actual": "Ruinas_01"}))
-	maqueta.queue_free()
-	await avanzar(10)
-	Flags.nuevo()
-	Estado.nuevo()
-	var d: Dictionary = Partida.cargar(RANURA)
-	Partida.borrar(RANURA)
-	_ok("3.1e se carga la partida hecha dentro de la torre", not d.is_empty())
-	await _montar()
-	_ok("3.1f tras cargar se reaparece fuera de la torre, en la entrada", obras.planta() == -1 and celda_jugador().distance_to(Vector2(9, 28)) <= 2.5, "planta %d celda %s" % [obras.planta(), str(celda_jugador())])
-	_ok("3.1g la reja de la planta baja sigue abierta y la de la planta 1 sigue cerrada", _flag("ruinas01.torre.reja_baja") and bool(pz.nodo("rj_baja").get("abierta")) and not bool(pz.nodo("rj_p1").get("abierta")))
-	_ok("3.1h las tres obras y la puerta abierta siguen", obras.obras_hechas() == 3 and await _esperar(func(): return obras.puerta_abierta(), 3.0))
-	_ok("3.1i el libro conserva fuego y agua", Repertoire.active_elements().has("fuego") and Repertoire.active_elements().has("agua"), str(Repertoire.active_elements()))
-
 func _guardar_y_recargar() -> void:
 	if Partida.existe(RANURA):
 		_ok("5.0 la ranura de pruebas está libre", false, "ranura %d ya existe: no se pisa" % RANURA)
@@ -657,11 +818,8 @@ func _guardar_y_recargar() -> void:
 	var rueda: Node = estudio.get_node_or_null("MolinoAcequia")
 	_ok("5.5 la rueda gira, la acequia corre y el pozo está lleno", bool(rueda.get("gira")) and float(obras.get("pozo_nivel")) >= .99)
 	_ok("5.6 las zarzas ya no están", pz.nodo("za") == null or not is_instance_valid(pz.nodo("za")))
-	_ok("5.7 la reja de la quinta celda y el cofre del agua siguen abiertos", bool(pz.nodo("rj_celda").get("abierta")) and bool(pz.nodo("cofre_agua").get("es_abierto")))
+	_ok("5.7 la reja de la quinta celda sigue abierta", bool(pz.nodo("rj_celda").get("abierta")))
 	_ok("5.8 los braseros del corredor siguen encendidos", await _esperar(func(): return bool(pz.nodo("ant_a").get("is_lit")) and bool(pz.nodo("ant_d").get("is_lit")), 3.0))
-	for s in ["baja", "p1", "p2"]:
-		_ok("5.9 la reja de la planta %s sigue abierta" % s, _flag("ruinas01.torre.reja_" + s) and bool(pz.nodo("rj_" + s).get("abierta")))
-	_ok("5.10 el cofre de la cima sigue abierto", bool(pz.nodo("cofre_tierra").get("es_abierto")))
 	_ok("5.11 el umbral sigue abierto", bool(pz.nodo("rj_u1").get("abierta")) and bool(pz.nodo("rj_u3").get("abierta")))
 	_ok("5.12 el libro tiene fuego, agua y tierra", Repertoire.active_elements().has("agua") and Repertoire.active_elements().has("tierra"), str(Repertoire.active_elements()))
 	# Y no se queda encerrada: desde la entrada se llega a la salida del umbral y a la puerta de la torre.
