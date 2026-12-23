@@ -45,8 +45,52 @@
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_lagar` del catálogo."
   },
   {
+   "id": "gs_barca",
+   "titulo": "5 · La casa del barquero",
+   "nivel": "Gondemunde · barrio",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: llenar para que flote.",
+   "antes": "El embarcadero de la casa perdió el agua y la barca quedó varada al fondo, con el arcón encima. Con más agua, vuelve sola a su muelle. (varado)",
+   "solucion": "Agua a la pila: el caño llena el embarcadero. Echar el agua uno mismo con un haz sostenido. Echarla con varios muros de agua.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_barca` del catálogo."
+  },
+  {
+   "id": "gs_forja",
+   "titulo": "6 · La forja",
+   "nivel": "Gondemunde · barrio",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: agua que se escapa.",
+   "antes": "El agua de la pila levantaba la reja. La pila está rajada y se vacía en cinco segundos, y el martinete sigue suelto delante. (rajado)",
+   "solucion": "Mojar la pila, pasar entre dos golpes del martinete y llegar antes de que se seque. Volver a mojarla para tener otros cinco segundos.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_forja` del catálogo."
+  },
+  {
+   "id": "gs_carbonera",
+   "titulo": "7 · La carbonera",
+   "nivel": "Gondemunde · barrio",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: apagar, y en qué orden.",
+   "antes": "Nadie apagó la carbonera: arde por dentro desde que se fueron. Una brasa vuelve a prender la pasarela, y el calor tiene la reja hinchada en su marco. (ardiendo)",
+   "solucion": "Apagar primero la brasa y luego la pasarela. Apagar la pasarela, cruzarla de una carrera y apagar la brasa desde el otro lado.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_carbonera` del catálogo."
+  },
+  {
+   "id": "gs_vaso",
+   "titulo": "8 · La casa del aljibero",
+   "nivel": "Gondemunde · barrio",
+   "sala": 0,
+   "receta": "Nuevo.",
+   "objetivo": "Agua: la cantidad justa.",
+   "antes": "El aljibero medía el agua en este vaso y la reja solo cedía con la medida justa. Se quedó vacío. Si se pasa de la marca, la losa abre el desagüe. (descuadrado)",
+   "solucion": "Medir a golpes pequeños: cuatro toques llegan a la marca. Llenar de más con el haz y pisar la losa hasta que baje a la marca.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_vaso` del catálogo."
+  },
+  {
    "id": "gs_tres_pilas",
-   "titulo": "5 · Las tres pilas de la guardia",
+   "titulo": "9 · Las tres pilas de la guardia",
    "nivel": "Gondemunde · Prisión Moura",
    "sala": 0,
    "receta": "Nuevo.",
@@ -57,7 +101,7 @@
   },
   {
    "id": "gs_caneria",
-   "titulo": "6 · La cañería enterrada",
+   "titulo": "10 · La cañería enterrada",
    "nivel": "Gondemunde · Prisión Moura",
    "sala": 0,
    "receta": "Nuevo.",
@@ -68,7 +112,7 @@
   },
   {
    "id": "gs_desague",
-   "titulo": "7 · El paso inundado",
+   "titulo": "11 · El paso inundado",
    "nivel": "Gondemunde · Prisión Moura",
    "sala": 0,
    "receta": "Nuevo.",
@@ -79,7 +123,7 @@
   },
   {
    "id": "gs_acequia",
-   "titulo": "8 · La acequia tapiada",
+   "titulo": "12 · La acequia tapiada",
    "nivel": "Gondemunde · Prisión Moura",
    "sala": 0,
    "receta": "Nuevo.",
@@ -90,18 +134,18 @@
   },
   {
    "id": "gs_calefactor",
-   "titulo": "9 · El último guardia",
+   "titulo": "13 · El último guardia",
    "nivel": "Gondemunde · Prisión Moura",
    "sala": 0,
    "receta": "Nuevo.",
    "objetivo": "Agua: suelo (trampa de vapor).",
-   "antes": "El cuerpo de guardia ardió y su último goblin arde todavía. Sigue haciendo la ronda. (apagado a medias)",
+   "antes": "El cuerpo de guardia ardió y su último goblin arde todavía. De las brasas ha salido un limo de fuego. (apagado a medias)",
    "solucion": "Plantar agua en el suelo y dejar que la pise: el vapor lo ciega. Apagarlo con una flecha de agua y pelear.",
    "reutilizacion_y_trabajo_pendiente": "Nada: montado y probado en su nivel. Plantilla `gs_calefactor` del catálogo."
   },
   {
    "id": "gs_ronda",
-   "titulo": "10 · Las bocas de fuego",
+   "titulo": "14 · Las bocas de fuego",
    "nivel": "Gondemunde · Prisión Moura",
    "sala": 0,
    "receta": "Nuevo.",
@@ -112,7 +156,7 @@
   },
   {
    "id": "gs_pozo",
-   "titulo": "11 · El pozo de la escalera",
+   "titulo": "15 · El pozo de la escalera",
    "nivel": "Gondemunde · Torre de Hedra",
    "sala": 0,
    "receta": "Nuevo.",
@@ -123,7 +167,7 @@
   },
   {
    "id": "gs_cal",
-   "titulo": "12 · El tapón de cal",
+   "titulo": "16 · El tapón de cal",
    "nivel": "Gondemunde · Torre de Hedra",
    "sala": 0,
    "receta": "Nuevo.",
@@ -134,7 +178,7 @@
   },
   {
    "id": "gs_dos_tomas",
-   "titulo": "13 · Las dos tomas",
+   "titulo": "17 · Las dos tomas",
    "nivel": "Gondemunde · Torre de Hedra",
    "sala": 0,
    "receta": "Nuevo.",
@@ -145,7 +189,7 @@
   },
   {
    "id": "gs_hiedra",
-   "titulo": "14 · La hiedra de la escalera",
+   "titulo": "18 · La hiedra de la escalera",
    "nivel": "Gondemunde · Torre de Hedra",
    "sala": 0,
    "receta": "Nuevo.",
@@ -156,7 +200,7 @@
   },
   {
    "id": "gs_cima",
-   "titulo": "15 · La cima",
+   "titulo": "19 · La cima",
    "nivel": "Gondemunde · Torre de Hedra",
    "sala": 0,
    "receta": "Nuevo.",

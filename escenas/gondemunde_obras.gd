@@ -173,8 +173,9 @@ func _subir_pozo(v:float):
 	estudio.call("poner_pozo",v)
 
 
-## 22/12/2026: las cuatro casas del barrio que se abren (GondCasas) tienen luz encendida sobre la puerta; las otras cuatro siguen a oscuras. (x, z, giro) = las de `_barrio`.
-const CASAS:Array[Vector3]=[Vector3(-5.25,10.15,.11),Vector3(5.25,10.15,-.11),Vector3(-4.9,1.51,.14),Vector3(6.66,1.51,-.14)]
+## 22/12/2026: las ocho casas del barrio se abren (GondCasas) y tienen luz encendida sobre la puerta. (x, z, giro) = las de `_barrio`.
+const CASAS:Array[Vector3]=[Vector3(-5.25,10.15,.11),Vector3(5.25,10.15,-.11),Vector3(-4.9,1.51,.14),Vector3(6.66,1.51,-.14),
+	Vector3(-13.76,12.85,.53),Vector3(13.76,12.85,-.53),Vector3(-13.8,5.54,.73),Vector3(13.8,5.54,-.73)]
 
 func _luces_de_casas():
 	for c in CASAS:

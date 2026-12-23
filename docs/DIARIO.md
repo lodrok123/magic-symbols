@@ -18667,3 +18667,13 @@ Pablo (chat): «Sí, Bosque 01», a empezar por ahí la ruta que pide reescribir
 - **Qué cambia:** la gema central ya no enseña fuego, agua o tierra en movimiento; toma un tinte nacarado suave de la esencia activa, con menos brillo. Las esencias, las cuatro gemas y los escudos siguen igual.
 - **También:** más holgura del cuero en el antebrazo de la aventurera (Pablo: «hay huecos raros») y otra postura al inspeccionar la muñeca con manga corta.
 - **Dónde está:** en la rama del juego desde 0d33e1581 (rama de origen `brazal/gemas-nacaradas`, 5764c0f8c). `jugador/interior_brazal.gdshader` se queda sin uso.
+
+## 23/12/2026 · Gondemunde: salas de agua en las cuatro casas vacías y dos peleas en la Prisión Moura
+
+- **Pablo (chat, 22/12):** «añade al resto de casas vacías salas con puzzles de temática agua». Y sobre las peleas de la prisión: «Sí, dos peleas».
+- **Cuatro salas nuevas** en `GondCasas`, montadas por esa petición: la casa del barquero (llenar para que la barca flote) y la forja (el agua se escapa y la reja cae) usan puzles ya aceptados. La carbonera (apagar la brasa y la pasarela) y la casa del aljibero (la medida justa) salen de las láminas de agua 5 y 8 y **siguen sin validar**.
+- **Se llega andando.** Las cuatro casas de los lados estaban detrás de un murete y las dos del este, fuera de la rejilla. Ahora hay dos pasos por lado con su rellano, y `Ruinas_01` tiene 17 columnas. Los peñascos que tapaban la forja y el aljibero están más atrás. El rincón del nordeste lo cierra un murete: antes lo cerraba el borde de la rejilla.
+- **Pelea 1, la nave del aljibe:** dos guerreros y un arquero. **Pelea 2, el último guardia:** el goblin que arde y un limo de fuego; solo con fuego no se gana. Al morir vuelve el encuentro entero y el goblin vuelve ardiendo (`receta`/`recrear` guardan `arde_siempre`).
+- **Medido:** la nave se gana en 7 s con flechas de fuego y en 23 s con flechas de agua, sin contar los golpes recibidos (en la prueba, la jugadora no muere). El guardia, en 13 s con flechas de agua y en 10 s con el haz.
+- **Al aljibero no le vale la flecha:** pasa por encima de un vaso de una casilla. Se llena con cuatro toques, o de más con el haz y vaciando con la losa.
+- **Pruebas:** `prueba_barrio_rellanos` y `prueba_gondemunde_peleas` (nuevas), las ocho casas de seguido andando y los cierres: 0 fallos. Sin jugar por Pablo.

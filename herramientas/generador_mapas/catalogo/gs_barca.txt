@@ -1,0 +1,33 @@
+; catalogo gs_barca
+; titulo La casa del barquero
+; tipo premio
+; necesita agua+flecha | agua+haz | agua+muro
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto balsa.atracada
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). El embarcadero de la casa perdió el agua y la barca quedó varada al fondo, con el arcón encima. Con más agua, vuelve sola a su muelle. Abandono: varado. Agua: llenar para que flote. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Agua a la pila: el caño llena el embarcadero.
+; alternativa B Echar el agua uno mismo con un haz sostenido.
+; alternativa C Echarla con varios muros de agua.
+; prueba solucion A: golpe agua pila con flecha desde 3:5 | espera balsa atracada | espera alcanzable cofre | max 40 | abre cofre
+; prueba solucion B: golpe agua 4:3 con linea_x desde 4:6 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30
+; prueba solucion C: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | reposo 1.5 | golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera balsa atracada | espera alcanzable cofre | max 30
+; prueba nada: nunca alcanzable cofre | durante 8
+; prueba nada_poca: golpe agua 4:3 con flecha desde 4:6 | nunca balsa a_flote | durante 8
+; prueba nada_fuego: golpe fuego pila con flecha desde 3:5 | nunca balsa a_flote | durante 8
+#########
+###ccc###
+###ccc###
+###ccc###
+#.......#
+#.......#
+#.......#
+####.####
+; pieza foso cuenca 3 1 celdas=3,1..5,3 nivel=0.35 estable=si
+; pieza cano manantial 3 1 caudal=0.8 volumen=0 rampa=no inicia=no
+; pieza pila pulsador 1 5 modo=agua rearme=2
+; pieza balsa balsa 5 1 ruta=4,1+3,1+3,2+3,3 cofre=cofre calado=0.5 vel=1.5
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; puzle llena cuando=pila.pulsado hace=cano.abrir_cauce(0.8,20)

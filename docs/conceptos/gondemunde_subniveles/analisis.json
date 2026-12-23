@@ -4,7 +4,7 @@
  "titulo": "Subniveles de Gondemunde: casas, Prisión Moura y Torre de Hedra",
  "juego": true,
  "etiqueta_recomendacion": "Claude recomienda",
- "nota": "Los quince están montados. Con la tecla J se ven las fotos del juego; para jugarlos, tools\\probar_gondemunde.cmd. Plano de arriba en casillas, el norte arriba.",
+ "nota": "Los diecinueve están montados. Con la tecla J se ven las fotos del juego; para jugarlos, tools\\probar_gondemunde.cmd. Plano de arriba en casillas, el norte arriba.",
  "puzles": {
   "gs_horno": {
    "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
@@ -34,6 +34,38 @@
    "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
    "falta": "Que Pablo lo juegue.",
    "riesgo": "Rehecho: antes la cuerda de la cuba pasaba por encima de la pantalla. Es de los más fáciles; un haz de agua sostenido 2 s lo abre de una vez.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_barca": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es «El cofre que viene a ti» y «El cofre en el foso», ya aceptados, con otra excusa. Que se vea que la barca está en el fondo.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_forja": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Es «La reja que se seca», ya aceptado. Cinco segundos y un martinete: ver si aprieta sin agobiar.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_carbonera": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Sale de la lámina de agua 5 de Pablo, sin veredicto. Se puede cruzar ardiendo, pero la reja no cede hasta que todo está apagado.",
+   "mejora": "Nuevo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "gs_vaso": {
+   "existe": "Todo. Está montado con piezas del juego y sus soluciones están probadas en el motor.",
+   "falta": "Que Pablo lo juegue.",
+   "riesgo": "Sale de la lámina de agua 8 de Pablo, sin veredicto, y es la misma idea que «El vaso del aljibero» de las seis láminas nuevas: con esta sala, aquella sobra.",
    "mejora": "Nuevo.",
    "coste": "hecho",
    "recomendacion": "aceptar"
