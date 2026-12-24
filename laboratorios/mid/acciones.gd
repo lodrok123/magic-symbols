@@ -2,6 +2,7 @@ extends RefCounted
 
 static func montar(ap: AnimationPlayer, sk: Skeleton3D) -> void:
 	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://laboratorios/mid/acciones.json"))
+	datos.merge(JSON.parse_string(FileAccess.get_file_as_string("res://laboratorios/mid/defensa.json")))
 	var ruta := str(ap.get_node(ap.root_node).get_path_to(sk)) + ":"
 	if not ap.has_animation_library(""):
 		ap.add_animation_library("",AnimationLibrary.new())
@@ -63,3 +64,11 @@ static func actualizar(lib: Node3D,sk: Skeleton3D,clip: String,t: float,d: float
 	lib.scale = Vector3.ONE*maxf(0.001,f)
 	lib.position = mano + (mano-codo).normalized()*.055 + Vector3(.032,.036,.022)
 	lib.rotation = Vector3(-.25,0,.03)
+	# Durante el empujón las dos manos guían el centro de la cubierta.
+	var inicio := 70.0 if clip.ends_with("defensa_encadenada") else 0.0
+	if clip.ends_with("empujon_grimorio") or inicio > 0.0:
+		var frame := t*60.0-inicio
+		var peso := smoothstep(0.0,12.0,frame)*(1.0-smoothstep(24.0,40.0,frame))
+		var otra := sk.get_bone_global_pose(sk.find_bone("mixamorig_RightHand")).origin
+		lib.position = lib.position.lerp((mano+otra)*0.5+Vector3(0,0.015,0.064),peso)
+		lib.rotation.x = lerpf(-0.25,-1.34,peso)

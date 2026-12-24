@@ -511,7 +511,7 @@ func _montar_interfaz() -> void:
 		f_cam.add_child(bc)
 
 	var ayuda := Label.new()
-	ayuda.text = "B triple · E evento · G libro · 1-5 cámara · Espacio pausa · V velocidad · ←/→ fotograma · ↑/↓ clip · U siguiente UAL · F fuente · S esqueleto · M marcas · R ropa · T atuendo · P postura de la elfa · -/+ cabeza · H cabeza del juego · rueda zoom · arrastrar orbita"
+	ayuda.text = "D defensa · B triple · E evento · G libro · 1-5 cámara · Espacio pausa · V velocidad · ←/→ fotograma · ↑/↓ clip · U siguiente UAL · F fuente · S esqueleto · M marcas · R ropa · T atuendo · P postura de la elfa · -/+ cabeza · H cabeza del juego · rueda zoom · arrastrar orbita"
 	ayuda.theme = tema
 	ayuda.anchor_top = 1.0
 	ayuda.anchor_bottom = 1.0
@@ -855,6 +855,8 @@ func _input(ev: InputEvent) -> void:
 		var k: Key = (ev as InputEventKey).keycode
 		var visto: bool = true
 		match k:
+			KEY_D:
+				elegir_clip_por_nombre("Mid_12_04_defensa_encadenada")
 			KEY_E:
 				_siguiente_evento_mid()
 			KEY_B:
