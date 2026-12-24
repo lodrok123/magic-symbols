@@ -127,10 +127,19 @@ var _botones_vel: Array[Button] = []
 var _capa: CanvasLayer = null
 
 
+const MidAcciones = preload("res://laboratorios/mid/acciones.gd")
+var _mid_libro: Node3D
+var _mid_ver: bool = true
+var _mid_base_y: float
+
 func _ready() -> void:
 	_montar_escena()
 	_montar_jugadora()
 	_poner_clips_revision()
+	MidAcciones.montar(_ap, _sk)
+	_mid_base_y = _pj.position.y
+	_mid_libro = MidAcciones.libro()
+	_sk.add_child(_mid_libro)
 	_montar_fuentes()
 	_montar_clips()
 	_medir_cabeza()
@@ -502,7 +511,7 @@ func _montar_interfaz() -> void:
 		f_cam.add_child(bc)
 
 	var ayuda := Label.new()
-	ayuda.text = "1-5 cámara · Espacio pausa · V velocidad · ←/→ fotograma · ↑/↓ clip · U siguiente UAL · F fuente · S esqueleto · M marcas · R ropa · T atuendo · P postura de la elfa · -/+ cabeza · H cabeza del juego · rueda zoom · arrastrar orbita"
+	ayuda.text = "B triple · E evento · G libro · 1-5 cámara · Espacio pausa · V velocidad · ←/→ fotograma · ↑/↓ clip · U siguiente UAL · F fuente · S esqueleto · M marcas · R ropa · T atuendo · P postura de la elfa · -/+ cabeza · H cabeza del juego · rueda zoom · arrastrar orbita"
 	ayuda.theme = tema
 	ayuda.anchor_top = 1.0
 	ayuda.anchor_bottom = 1.0
@@ -564,7 +573,7 @@ func _sin_foco(n: Node) -> void:
 func _texto_clip(c: Dictionary) -> String:
 	var roles: Array = c["roles"]
 	var f: Dictionary = c["fuente"]
-	var origen: String = "construido por código (Pj3D)"
+	var origen: String = "Blender · Mid" if String(c["nombre"]).begins_with("Mid_") else "construido por código (Pj3D)"
 	if not f.is_empty():
 		origen = "%s · %s" % [String((_fuentes[int(f["i"])] as Dictionary)["etiqueta"]), String(f["origen"])]
 	var r: String = "  [%s]" % ", ".join(PackedStringArray(roles)) if not roles.is_empty() else ""
@@ -618,6 +627,8 @@ func _elegir_clip(i: int) -> void:
 		return
 	_sel = wrapi(i, 0, _clips.size())
 	var nombre: String = clip_actual()
+	if nombre.begins_with("Mid_") or String(_ap.assigned_animation).begins_with("Mid_"):
+		_sk.reset_bone_poses()
 	_ap.play(nombre)
 	_ap.pause()
 	_t = 0.0
@@ -669,12 +680,36 @@ func fraccion() -> float:
 	return _t / duracion() if duracion() > 0.0 else 0.0
 
 
+func _fps_revision() -> float:
+	return 60.0 if clip_actual().begins_with("Mid_") else FPS_PASO
+
+
+func _siguiente_evento_mid() -> void:
+	if not clip_actual().begins_with("Mid_"):
+		return
+	var eventos: Array = _ap.get_animation(clip_actual()).get_meta("eventos", [])
+	if eventos.is_empty():
+		return
+	poner_pausa(true)
+	var objetivo: float = float(eventos[0])
+	for fotograma in eventos:
+		if float(fotograma) > _t * 60.0 + 0.1:
+			objetivo = float(fotograma)
+			break
+	_t = objetivo / 60.0
+	_aplicar_tiempo()
+
+
 func _aplicar_tiempo() -> void:
 	if _sel < 0:
 		return
 	var largo: float = duracion()
 	_t = fposmod(_t, largo) if largo > 0.0 else 0.0
 	_ap.seek(_t, true)
+	var u: float = clampf((_t * 60.0 - 8.0) / 26.0, 0.0, 1.0)
+	_pj.position.y = _mid_base_y + (1.04 * u * (1.0-u) if clip_actual() == "Mid_03_00_salto_completo" else 0.0)
+	MidAcciones.actualizar(_mid_libro, _sk, clip_actual(), _t, largo)
+	_mid_libro.visible = _mid_libro.visible and _mid_ver
 	if hay_fuente():
 		var d: Dictionary = (_clips[_sel] as Dictionary)["fuente"]
 		var apf: AnimationPlayer = (_fuentes[int(d["i"])] as Dictionary)["ap"]
@@ -684,7 +719,7 @@ func _aplicar_tiempo() -> void:
 		_ocupado = true
 		_sl_tiempo.value = fraccion()
 		_ocupado = false
-		_lbl_tiempo.text = "%d / %d · %s s" % [int(round(_t * FPS_PASO)), int(round(largo * FPS_PASO)), _n(_t, 2)]
+		_lbl_tiempo.text = "%d / %d · %s s" % [int(round(_t * _fps_revision())), int(round(largo * _fps_revision())), _n(_t, 2)]
 
 
 func mostrar_fuente(on: bool) -> void:
@@ -820,6 +855,13 @@ func _input(ev: InputEvent) -> void:
 		var k: Key = (ev as InputEventKey).keycode
 		var visto: bool = true
 		match k:
+			KEY_E:
+				_siguiente_evento_mid()
+			KEY_B:
+				elegir_clip_por_nombre("Mid_07_01_triple")
+			KEY_G:
+				_mid_ver = not _mid_ver
+				_aplicar_tiempo()
 			KEY_UP:
 				_elegir_clip(_sel - 1)
 			KEY_DOWN:
@@ -828,11 +870,11 @@ func _input(ev: InputEvent) -> void:
 				siguiente_ual()
 			KEY_LEFT:
 				poner_pausa(true)
-				_t -= 1.0 / FPS_PASO
+				_t -= 1.0 / _fps_revision()
 				_aplicar_tiempo()
 			KEY_RIGHT:
 				poner_pausa(true)
-				_t += 1.0 / FPS_PASO
+				_t += 1.0 / _fps_revision()
 				_aplicar_tiempo()
 			KEY_SPACE:
 				poner_pausa(not _pausa)
@@ -1056,3 +1098,4 @@ static func medir_saltos(an: Animation) -> Array:
 ## Número con coma decimal.
 func _n(x: float, dec: int) -> String:
 	return (("%." + str(dec) + "f") % x).replace(".", ",") if dec > 0 else "%d" % int(round(x))
+
