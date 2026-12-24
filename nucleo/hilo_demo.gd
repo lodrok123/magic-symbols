@@ -134,7 +134,7 @@ const TXT_G_CRUZA: String = "Cruza la última reja del patio."
 const CASILLA_TORRE: Vector2i = Vector2i(5, 18)
 const CASILLA_PATIO: Vector2i = Vector2i(9, 2)          ## entre el pozo y la última reja: dentro del patio la flecha se quita (la reja ya se ve) y no pisa el panel de la misión
 
-## Niveles donde el nodo `HiloDemoNivel` sincroniza aunque aún no estén en `Niveles.RUTA_DEMO` (los dos nuevos no entran hasta el bloque de cierre).
+## Niveles donde el nodo `HiloDemoNivel` sincroniza (los del hilo).
 const NIVELES: PackedStringArray = ["BosqueProto02", "PuestoLeonardo", "CuevaCanouro", "MonteSumicio", "Ruinas_01", "GondCasas", "GondPrision", "GondTorre"]
 
 ## Flecha del borde de pantalla: nivel → misión → índice de objetivo (-1 = la misión entera) → casilla del mapa.

@@ -13,7 +13,12 @@ func _escenario() -> void:
 	Engine.set_meta("lab_sin_raton", true)
 	kit_de_pruebas = false
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	var niveles: PackedStringArray = args[1].split(",") if args.size() > 1 else PackedStringArray([Niveles.RUTA_DEMO[0][0]] + Niveles.RUTA_DEMO.map(func(t: Array) -> String: return String(t[2]).get_slice(":", 0)))
+	var niveles: PackedStringArray = args[1].split(",") if args.size() > 1 else PackedStringArray([Niveles.RUTA_DEMO[0][0]])
+	if args.size() <= 1:
+		for t in Niveles.RUTA_DEMO:                                        # 24/12: la ruta repite niveles; cada uno una vez
+			var n: String = String(t[2]).get_slice(":", 0)
+			if not niveles.has(n):
+				niveles.append(n)
 	var todo: Dictionary = {}
 	for nivel in niveles:
 		await cargar(Niveles.escena_de(nivel), true)

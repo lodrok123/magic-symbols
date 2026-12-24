@@ -1,10 +1,10 @@
 extends "res://herramientas/prueba_cuestas.gd"
 ## 22/12/2026 (Pablo: «Sí, los dos»): los dos sitios de la ruta con cuestas, EN SU NIVEL.
-##   calzo ..... Bosque 03 (BosqueCabana, cat3): un seto sujeta una roca en una cuesta; se quema (sin flecha), la roca baja a la placa y la reja se queda abierta
+##   calzo ..... Bosque 03 (PuestoLeonardo, cat3): un seto sujeta una roca en una cuesta; se quema (sin flecha), la roca baja a la placa y la reja se queda abierta
 ##   cornisa ... Bosque 02 (BosqueProto02, cat8): dos goblins en alto y uno abajo; se les tira por el borde con F, con el barril o con la roca
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cuestas_bosques.gd [-- calzo cornisa]
 
-const CALZO := "res://escenas/PruebaBosqueCabana.tscn"
+const CALZO := "res://escenas/PuestoLeonardo.tscn"          ## 24/12: el calzo está en el puesto (+53,-21 casillas sobre BosqueCabana)
 const CORNISA := "res://escenas/PruebaBosqueProto02.tscn"
 var escena: String = CALZO
 var guardar: bool = false          ## true = no se borran las flags al recargar (la partida sigue)
@@ -45,23 +45,23 @@ func _b_calzo() -> void:
 	var ro: BloqueEmpujable3D = _roca("roca")
 	var rj: Node = z.nodo(id + "reja")
 	await avanzar_s(4.0)
-	_ok("1.0 el seto sujeta la roca en mitad de la cuesta y la reja está cerrada", ro.celda == Vector2i(5, 51) and not bool(rj.get("abierta")), str(ro.celda))
-	_ok("1.1 se llega andando desde la senda", await _llega(Vector2i(10, 46), Vector2i(10, 51)), str(celda_jugador()))
-	await _llega(Vector2i(13, 51), Vector2i(14, 51))
+	_ok("1.0 el seto sujeta la roca en mitad de la cuesta y la reja está cerrada", ro.celda == Vector2i(58, 30) and not bool(rj.get("abierta")), str(ro.celda))
+	_ok("1.1 se llega andando desde la senda", await _llega(Vector2i(63, 33), Vector2i(63, 30)), str(celda_jugador()))
+	await _llega(Vector2i(66, 30), Vector2i(67, 30))
 	_ok("1.2 pegada a la reja, con E, no se abre el cofre", not await _abre(id + "cofre"))
 	# sin flecha: el toque, el haz y el muro queman el seto
-	for caso in [["toque", [], Vector2i(6, 52)], ["haz", ["linea_x"], Vector2i(9, 51)], ["muro", ["linea_z"], Vector2i(7, 51)]]:
+	for caso in [["toque", [], Vector2i(59, 31)], ["haz", ["linea_x"], Vector2i(62, 30)], ["muro", ["linea_z"], Vector2i(60, 30)]]:
 		if caso[0] != "toque":
 			await _nivel()
 			ro = _roca("roca")
 			rj = z.nodo(id + "reja")
-		await lanzar_a_celda("fuego", caso[1], Vector2i(6, 51), caso[2])
+		await lanzar_a_celda("fuego", caso[1], Vector2i(59, 30), caso[2])
 		await avanzar_s(1.2)
-		colocar_jugador(Vector2i(10, 53))
+		colocar_jugador(Vector2i(63, 32))
 		await avanzar_s(8.0)
-		_ok("1.3 con %s de fuego se quema el seto, la roca baja a la placa y la reja se abre" % caso[0], ro.celda == Vector2i(7, 51) and bool(rj.get("abierta")), str(ro.celda))
-	var paso: bool = await _llega(Vector2i(10, 52), Vector2i(14, 51))
-	await mover_hacia(Vector2i(14, 50), 6.0, 0.08)
+		_ok("1.3 con %s de fuego se quema el seto, la roca baja a la placa y la reja se abre" % caso[0], ro.celda == Vector2i(60, 30) and bool(rj.get("abierta")), str(ro.celda))
+	var paso: bool = await _llega(Vector2i(63, 31), Vector2i(67, 30))
+	await mover_hacia(Vector2i(67, 29), 6.0, 0.08)
 	var ab: bool = await _abre(id + "cofre", 6.0)
 	_ok("1.4 y se llega andando al cofre", paso and ab, "paso %s, cofre %s, en %s, a %.2f u" % [paso, ab, str(celda_jugador()), _distancia(z.nodo(id + "cofre"))])
 	guardar = true
@@ -71,11 +71,11 @@ func _b_calzo() -> void:
 	# sin fuego: sacarla de lado
 	await _nivel()
 	ro = _roca("roca")
-	colocar_jugador(Vector2i(5, 50))
+	colocar_jugador(Vector2i(58, 29))
 	await avanzar(3)
 	var e: bool = ro.empujar(S, true)
 	await avanzar_s(5.0)
-	_ok("1.6 empujada de lado en la cuesta, se va abajo sola", e and ro.celda == Vector2i(7, 52), str(ro.celda))
+	_ok("1.6 empujada de lado en la cuesta, se va abajo sola", e and ro.celda == Vector2i(60, 31), str(ro.celda))
 	var s: bool = await _arrastra(ro, N, 1)
 	await avanzar_s(1.0)
 	_ok("1.7 y de ahí, empujando, a la placa", s and bool(z.nodo(id + "reja").get("abierta")), str(ro.celda))

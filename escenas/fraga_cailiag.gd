@@ -96,7 +96,8 @@ func _marca(x: int,y: int,tipo: String) -> Node3D:
 func _iniciar() -> void:
 	listo = true
 	j.set_meta("fraga_pan",_ofrecer_pan)
-	for fila in (MAPA1 if nivel == B1 else MAPA2 if nivel == B2 else [["refugio3",8,35,"rastro","Examinar el puesto"]]):
+	# 24/12: la marca del alero es de la casilla del Bosque 03 viejo; este guion también cuelga del puesto, donde no hay marcas.
+	for fila in (MAPA1 if nivel == B1 else MAPA2 if nivel == B2 else [["refugio3",8,35,"rastro","Examinar el puesto"]] if nivel == B3 else []):
 		var n := _marca(fila[1],fila[2],fila[3])
 		objetos[fila[0]] = [n,fila[4]]
 		if PLANTAS.has(fila[0]) and _tiene("herbario",fila[0]):

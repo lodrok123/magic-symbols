@@ -106,7 +106,7 @@ func _colocar(dt: float) -> bool:
 	var e: Node = Niveles._entrada(get_tree(), ENTRADA)
 	if e == null and _t_colocar < T_ESPERA_ENTRADA_S:
 		return false
-	if e != null:
+	if e != null and not _vencido_modo:           # 24/12: con el Canouro vencido manda la posición guardada (o la entrada, que ya la pone el viaje)
 		Niveles.colocar(get_parent(), e)
 	_colocada = true                              # (no se toca `_jug`: con jugadora y sin jefe, el encuentro daría el combate por terminado)
 	return true

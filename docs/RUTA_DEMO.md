@@ -1,4 +1,4 @@
-# La ruta de la demo (vigente desde el 20/12/2026)
+# La ruta de la demo (vigente desde el 24/12/2026)
 
 Decisión de Pablo (chat, 20/12): «De momento Ruinas 02 (unas ruinas con identidad por definir) y el tránsito a pantano serían el final de la demo. Agua se daría después del Canouro y tierra después de Ruinas 01 (Gondemunde).» Amplía la del 16/12 («cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»): el Canouro deja de ser el final. Este es el único documento de la ruta; lo decidido de cada zona (hechizos, enemigos, puzles) está en `docs/DECISIONES_VIGENTES.md`.
 
@@ -10,15 +10,15 @@ La ruta decidida tiene nueve tramos. Desde el 22/12 se juegan ocho de principio 
 |---|---|---|---|---|---|
 | 1 | `Cueva_Terrafina`: Cueva de Terra Fina, **nivel inicial** («Nueva partida») | `escenas/TerrafinaC.tscn` | `a_salida_2` | `Bosque01Prototipo01:inicio` | se juega |
 | 2 | `Bosque01Prototipo01`: Bosque 01 (prototipo horneado, entorno C) | `escenas/Bosque01C.tscn` | `a_salida_2` | `BosqueProto02:desde_proto01` | se juega |
-| 3 | `BosqueProto02`: Bosque 02, **provisional**, con el encargo de Marimanta | `escenas/PruebaBosqueProto02.tscn` | `a_salida_2` | `MonteSumicio:desde_fraga` | se juega |
-| 4 | `MonteSumicio` | `escenas/PruebaMonteSumicio.tscn` | `a_guardabosques` | `BosqueCabana:desde_sumicio` | se juega |
-| 5 | `BosqueCabana`: Bosque 03 (del Guardabosques), con la cabaña dentro. Diseño nuevo en `docs/CONCEPTO_BOSQUE03_2026-12-19.md` | `escenas/PruebaBosqueCabana.tscn` | `a_salida_2`, al norte de la cabaña | `PtCanouroJefe:inicio` | se juega |
-| 6 | `PtCanouroJefe`: Cueva del Canouro | `escenas/PruebaPtCanouroJefe.tscn` | `a_ruinas01`: el portón de la pared del norte (casilla 6,1), cerrado hasta vencer al jefe | `Ruinas_01:desde_canouro` | se juega (21/12). Al caer el jefe se guarda la flag `ptcanourojefe.jefe.hecho`, el portón se abre y se enciende la luz de fuera. Con la flag puesta (volver desde Ruinas 01, cargar partida) no hay jefe ni presentación y el portón nace abierto. Vuelta desde Gondemunde: entrada `desde_ruinas01`, justo al sur del portón |
+| 3 | `BosqueProto02`: Bosque 02, **provisional**, con el encargo de Marimanta | `escenas/PruebaBosqueProto02.tscn` | `a_puesto`, la valla de la mano roja, tras el ritual | `PuestoLeonardo:desde_fraga` | se juega |
+| 4 | `PuestoLeonardo`: **Bosque 03** (24/12: caseta, hojas y las tres salas de cuestas en un solo mapa). `BosqueCabana` queda fuera de la ruta | `escenas/PuestoLeonardo.tscn` | `a_hogar`, abierto por la escena de las vigas | `CuevaCanouro:inicio` | montado, sin jugar |
+| 5 | `CuevaCanouro`: Cueva del Canouro. `PtCanouroJefe` queda fuera de la ruta | `escenas/CuevaCanouro.tscn` | `a_puesto`, al dejar la carta | `PuestoLeonardo:desde_cueva` → `a_bosque` → `BosqueProto02:desde_puesto` → el portón de la muralla | se juega |
+| 6 | `MonteSumicio`, donde se gana el agua | `escenas/PruebaMonteSumicio.tscn` | `a_gondemunde`, solo con el agua | `Ruinas_01:desde_sumicio` | se juega |
 | 7 | `Ruinas_01`: Ruinas 01, **Gondemunde**; se llega con el agua de Monte Sumicio (22/12) y se gana la tierra en la cima de la Torre da Hedra | `escenas/PruebaRuinas01.tscn` (el estudio dentro del juego, `escenas/ruinas01_mundo.gd`) | `a_transito` (hoy; cuando exista Ruinas 02, `a_ruinas02`, en el patio y más adelante el umbral de la Mourindade, que abre el primer uso de la tierra) | `TransitoPantano:desde_ruinas01` | se juega (22/12; `tools\probar_ruinas01.cmd` la abre suelta). Quinta celda: los dos braseros de la puerta abren la reja y dentro está la trampilla que baja a la Prisión Moura (22/12: sin cofre de agua). Tres obras (molino, pozo, antorchas), cada una con su cambio a la vista y su cerrojo en la puerta de la torre. Tres subniveles cuelgan de él (`Niveles.SUBNIVELES`): `GondCasas`, `GondPrision` y `GondTorre`, con la **tierra** en la cima; los escribe `herramientas/montar_gondemunde.py`. La tierra sobre la placa del patio abre el umbral de la Mourindade, que es la salida `a_transito`. Lógica en `escenas/gondemunde_obras.gd` |
 | 8 | Ruinas 02, identidad **por definir**; da posición y permanencia | — | — | tránsito al pantano | **no existe** (irá entre Ruinas 01 y el tránsito) |
 | 9 | `TransitoPantano`: tránsito al pantano, **final de la demo** | `escenas/PruebaTransitoPantano.tscn` + `escenas/transito_pantano.gd` (mapa `TransitoPantano.txt`, lo escribe `herramientas/generar_transito_pantano.py`) | el borde de la ciénaga (casillas 7..11, 4..6) | «Fin de la demo» (`nucleo/fin_demo.gd`) | se juega (21/12): ~33 casillas casi rectas (unos 70 s a 1,12 u/s), de las ruinas (losas, muros caídos) al barro, la ciénaga con un canal con pasarela y la bruma que va a más; dos grupos de dos goblins; sin puzles. `tools\probar_final_ruta.cmd` arranca en la cueva del Canouro |
 
-- Hay vueltas atrás: de cada bosque al anterior, de Sumicio a Bosque 02 (`DESTINO_FRAGA`) y del Guardabosques a Sumicio.
+- Hay vueltas atrás: de cada bosque al anterior, y de Sumicio a Bosque 02 (`DESTINO_FRAGA`).
 - El nivel `TerraFina` (el tutorial del 11/12) sale de la ruta. La cueva ya no tiene salida hacia él.
 - El Bosque 02 es el proto generado hasta que exista el oficial. Para cambiar un bosque: las filas de `RUTA_DEMO`, la salida del nivel anterior, `Cartografia.NIVEL_ENCARGO` y `DESTINO_FRAGA` en `escenas/monte_sumicio_visita.gd`.
 
@@ -42,7 +42,7 @@ Por orden; cada paso es una tarjeta del tablero.
 | Cueva de Terra Fina | fuego | flecha, haz, muro, raido | (el muro llega ya en el libro; su cofre propio está por decidir, `PROPUESTA_MURO_TERRAFINA`) |
 | Bosque 01 | (igual) | (igual) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`, casilla 5,26) |
-| Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario del claro de la entrada (`b3_cofre_suelo`, 51,59); el **Brazal del Resguardo**: cofre legendario en el patio de la cabaña (`cat1_cab_cofre_brazal`, 10,33) |
+| Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario de la llegada (`b3_cofre_suelo`, 70,35 de `PuestoLeonardo`); **Carga**: cofre legendario junto a la puerta de la casa (20,11). El **Brazal del Resguardo** se da en la Cueva del Canouro |
 
 (20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` y vuelve a desbloquearse en los niveles siguientes. `raido` no tiene sitio decidido y sigue en la cueva. En la ruta, la guardia no sube sin el Brazal en la mochila: `Guardia.REQUIERE_BRAZAL_EN_RUTA`.)
 

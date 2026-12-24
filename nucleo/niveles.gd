@@ -33,6 +33,8 @@ const ESCENAS: Dictionary = {
 	"BosqueGen01": "res://escenas/PruebaBosqueGen01.tscn",
 	"BosqueGen02": "res://escenas/PruebaBosqueGen02.tscn",
 	"BosqueCabana": "res://escenas/PruebaBosqueCabana.tscn",
+	"PuestoLeonardo": "res://escenas/PuestoLeonardo.tscn",           # 24/12: el Bosque 03 de la ruta (el puesto del guardabosques)
+	"CuevaCanouro": "res://escenas/CuevaCanouro.tscn",               # 24/12: la guarida del Canouro de la ruta (bajo el hogar del puesto)
 	# 28/11 (ronda 6): los dos bosques de la demo generados EN PROTO (herramientas/generar_niveles_bosque.gd), con todos sus puzles juntos: Proto01 → Proto02.
 	# 11/12 (ruta de la demo, Pablo: «CuevaTerraFina rehecha»): la escena completa (muros Lost Cave, luz tenue, vestido V5) sobre el nivel rehecho. Antes, PruebaCueva_Terrafina
 	# (el mismo mapa sin vestir), que sigue abriendo tools\probar_cueva_terrafina.cmd.
@@ -40,7 +42,7 @@ const ESCENAS: Dictionary = {
 	"TerraFina": "res://escenas/PruebaTerraFina.tscn",                # 11/12: el tutorial, primer nivel de la ruta
 	"BosqueProto01": "res://escenas/PruebaBosqueProto01.tscn",
 	"BosqueProto02": "res://escenas/PruebaBosqueProto02.tscn",
-	"PtCanouroJefe": "res://escenas/PruebaPtCanouroJefe.tscn",        # 16/12: la Cueva del Canouro (21/12: ya no es el final: sale a Ruinas 01 al vencer al jefe)
+	"PtCanouroJefe": "res://escenas/PruebaPtCanouroJefe.tscn",        # 16/12: la Cueva del Canouro vieja (fuera de la ruta desde el 24/12: la sustituye CuevaCanouro)
 	"TransitoPantano": "res://escenas/PruebaTransitoPantano.tscn",    # 21/12: el paseo de las ruinas a la ciénaga, final de la demo (escenas/transito_pantano.gd)
 	# La cueva de pruebas sigue aislada. Bosque 01 usa su mapa horneado y el acabado C.
 	"CuevaTerrafinaPrototipo01": "res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn",
@@ -58,19 +60,21 @@ const NIVEL_INICIAL: String = "Cueva_Terrafina"
 ## 16/12/2026 · LA RUTA DE LA DEMO (Pablo, chat del 16/12: «cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»). Sustituye a la del 11/12,
 ## que empezaba en el nivel TerraFina. Cada tramo: [nivel, salida que lleva al siguiente (id de pieza o de nodo), destino].
 ## Terrafina y Bosque 01 usan los entornos C. Bosque 02 sigue siendo el prototipo.
-## BosqueCabana (sala 8 del generador).
-## 21/12/2026: la ruta sigue más allá del Canouro. La salida de la cueva (portón del norte) solo se abre al vencer al jefe y lleva a Ruinas 01 (Gondemunde); de allí, un paseo
-## corto (TransitoPantano) hasta el borde de la ciénaga, donde sale «Fin de la demo» (`FinDemo`, escenas/transito_pantano.gd). Ruinas 02 aún no existe (identidad sin decidir):
-## cuando exista va ENTRE las dos últimas filas: Ruinas_01 → Ruinas_02:desde_ruinas01 y Ruinas_02 → TransitoPantano (la salida `a_ruinas02` de Ruinas 01 ya está en su mapa).
+## 24/12/2026: el orden del hilo (`HiloDemo`): del Bosque 02 se va al puesto, se baja a la cueva, se vuelve al puesto y al Bosque 02, y de allí a Monte Sumicio y Gondemunde.
+## Por eso BosqueProto02 y PuestoLeonardo salen DOS veces como origen: quien busque «la salida de un nivel» tiene que decir cuál (la última fila es la que sigue hacia delante).
+## Varias salidas solo existen o se abren con una flag del hilo. De Gondemunde, un paseo corto (TransitoPantano) hasta la ciénaga (según `HiloDemo.FIN_DE_LA_BUILD`).
+## Ruinas 02 aún no existe: cuando exista va ENTRE las dos últimas filas (la salida `a_ruinas02` de Ruinas 01 ya está en su mapa).
 ## La comprueba herramientas/prueba_ruta_demo.gd.
 const RUTA_DEMO: Array = [
 	["Cueva_Terrafina", "a_salida_2", "Bosque01Prototipo01:inicio"],
 	["Bosque01Prototipo01", "a_salida_2", "BosqueProto02:desde_proto01"],
-	["BosqueProto02", "a_salida_2", "MonteSumicio:desde_fraga"],
-	["MonteSumicio", "a_guardabosques", "BosqueCabana:desde_sumicio"],
-	["BosqueCabana", "a_salida_2", "PtCanouroJefe:inicio"],                 # la boca de la cueva, al norte de la cabaña
-	["PtCanouroJefe", "a_ruinas01", "Ruinas_01:desde_canouro"],             # el portón del norte: cerrado hasta vencer al Canouro (flag ptcanourojefe.jefe.hecho)
-	["Ruinas_01", "a_transito", "TransitoPantano:desde_ruinas01"],          # la pone el mapa de Ruinas 01 (bloque de Gondemunde); Ruinas 02 irá entre esta fila y la anterior
+	["BosqueProto02", "a_puesto", "PuestoLeonardo:desde_fraga"],            # tras el ritual del saco (fraga.puesto.abierto)
+	["PuestoLeonardo", "a_hogar", "CuevaCanouro:inicio"],                   # el hogar, abierto por las vigas (fraga.canouro.vigas)
+	["CuevaCanouro", "a_puesto", "PuestoLeonardo:desde_cueva"],             # sale al dejar la carta, con el Canouro vencido
+	["PuestoLeonardo", "a_bosque", "BosqueProto02:desde_puesto"],
+	["BosqueProto02", "a_salida_2", "MonteSumicio:desde_fraga"],            # tras el portón de la muralla (fraga.muralla.permiso)
+	["MonteSumicio", "a_gondemunde", "Ruinas_01:desde_sumicio"],            # solo con el sello del agua
+	["Ruinas_01", "a_transito", "TransitoPantano:desde_ruinas01"],          # la última reja; Ruinas 02 irá entre esta fila y la anterior
 ]
 ## 16/12/2026 · LOS HECHIZOS DE LA RUTA (Pablo: «un solo lote que crezca a lo largo de la ruta»). Lo que cada nivel AÑADE al repertorio; un nivel de la ruta arranca con
 ## todo lo de los niveles anteriores más lo suyo (`hechizos_ruta`), así nada desaparece al viajar. Lo que se gana en cofres (`glifo=`, `sello=`) se suma encima, como siempre.
@@ -84,7 +88,7 @@ const HECHIZOS_RUTA: Dictionary = {
 	# sitio decidido y se queda aquí. `suelo` y `rebote` y `buscar` ya NO vienen de la cueva: salen de un cofre `glifo=…` de su nivel (el global.glifo.* los guarda para los niveles de después):
 	#   · rebote: Bosque 01, cofre legendario de la laxe del laberinto (Bosque01Prototipo01, cats10_cofre).
 	#   · buscar: Bosque 02, cofre legendario del claro de la entrada (BosqueProto02, b2_cofre_buscar).
-	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (BosqueCabana, b3_cofre_suelo).
+	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (PuestoLeonardo, b3_cofre_suelo).
 	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "raido"]},
 	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
 	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).
@@ -95,7 +99,8 @@ const HECHIZOS_RUTA: Dictionary = {
 ## 17/12/2026 (Pablo, kit del Bosque 01: «empezar en la cueva con 2 huecos»): niveles de prueba que NO están en la ruta pero se juegan con el kit de un nivel de ella
 ## (`Lanzador3D.progresion_de`). Solo el kit: lo demás de la ruta (salidas, teclas de prueba) no cambia. La cueva prototipo del 16/12 hace de Cueva de Terra Fina.
 ## 21/12: Ruinas 01 ya está en RUTA_DEMO y no necesita entrada aquí.
-const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina"}
+## 24/12: el Bosque 03 y la cueva del Canouro viejos (fuera de la ruta, con sus pruebas) siguen con el kit de los que los sustituyen.
+const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina", "BosqueCabana": "PuestoLeonardo", "PtCanouroJefe": "CuevaCanouro"}
 
 
 ## 22/12/2026: subniveles que cuelgan de un nivel de la ruta (se entra y se sale por él). Son de la ruta (mismos hechizos, sin teclas de prueba) sin ser un tramo de `RUTA_DEMO`.
@@ -151,10 +156,10 @@ const NOMBRES_VISIBLES: Dictionary = {
 	"Bosque01Prototipo01": "Bosque 01",
 	"BosqueProto02": "Bosque 02",
 	"MonteSumicio": "Monte Sumicio",
-	"BosqueCabana": "Bosque 03",
-	"PtCanouroJefe": "Cueva del Canouro",
-	"PuestoLeonardo": "Puesto del guardabosques",      # los dos del hilo nuevo (`HiloDemo`): aún no están en la ruta
+	"PuestoLeonardo": "Bosque 03",
 	"CuevaCanouro": "Cueva del Canouro",
+	"BosqueCabana": "Bosque 03 (mapa viejo)",
+	"PtCanouroJefe": "Cueva del Canouro",
 	"Ruinas_01": "Ruinas de Gondemunde",
 	"GondCasas": "Casas de Gondemunde",               # los tres subniveles (`SUBNIVELES`), con el nombre que llevan en el mapa (Cartografia.NOMBRES)
 	"GondPrision": "Prisión Moura",

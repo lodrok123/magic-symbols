@@ -8,8 +8,8 @@ const RUTA: Dictionary = {
 	"vallecito": ["res://escenas/Bosque01C.tscn", "cats21_", Vector2i(25, 33), Vector2i(21, 40), Vector2i(2, 6)],
 	"caida": ["res://escenas/PruebaBosqueProto02.tscn", "cat20_", Vector2i(78, 60), Vector2i(74, 67), Vector2i(3, 8)],
 	"contrapeso": ["res://escenas/PruebaBosqueProto02.tscn", "cat21_", Vector2i(59, 32), Vector2i(65, 41), Vector2i(5, 5)],
-	"no_sube": ["res://escenas/PruebaBosqueCabana.tscn", "cat14_", Vector2i(20, 49), Vector2i(37, 56), Vector2i(10, 7)],
-	"hondonada": ["res://escenas/PruebaBosqueCabana.tscn", "cat15_", Vector2i(45, 41), Vector2i(59, 48), Vector2i(8, 7)]}
+	"no_sube": ["res://escenas/PuestoLeonardo.tscn", "cat14_", Vector2i(39, 22), Vector2i(53, 31), Vector2i(10, 7)],
+	"hondonada": ["res://escenas/PuestoLeonardo.tscn", "cat15_", Vector2i(24, 26), Vector2i(38, 33), Vector2i(8, 7)]}
 var escena: String = ""
 var vistas: Dictionary = {}
 var guardar: bool = false          ## true = no se borran las flags al recargar

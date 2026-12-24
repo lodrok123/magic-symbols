@@ -4,6 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   2. de `desde_cueva` (dentro de la casa) hasta la salida `a_bosque`;
 ##   3. guarda y carga dentro de la casa y del piso, y mira que sin leer la última hoja el hogar no se abre;
 ##   4. los cofres de Suelo y Carga, las seis hojas y que el puesto viejo (PruebaCabanaGuardabosques) sigue montando sus dos salas.
+##   5. 24/12: las tres salas traídas al este, las hojas I-III junto a ellas, la tensión (una vez; ninguna con el Canouro vencido) y el tronco de la vuelta corta.
 ## Las partidas van a una carpeta de prueba (`user://partidas_prueba_puesto/`): no toca las ranuras de Pablo ni las de la Raposa.
 ##   godot --headless --path . --script res://herramientas/prueba_puesto_leonardo.gd
 
@@ -14,7 +15,11 @@ const CARPETA: String = "user://partidas_prueba_puesto/"
 const RANURA: int = 7
 const ESPERA_MS: int = 120000
 const CELDA_DESDE_CUEVA: Vector2i = Vector2i(3, 39)
-const CELDA_DESDE_FRAGA: Vector2i = Vector2i(18, 33)
+const CELDA_DESDE_FRAGA: Vector2i = Vector2i(72, 38)
+const CELDA_A_BOSQUE_ESTE: Vector2i = Vector2i(72, 40)
+const CELDA_PIE: Vector2i = Vector2i(18, 33)            ## el pie del recinto, sobre la vuelta corta
+## De la llegada a la casa por delante de las tres salas (franja baja de cada una).
+const RUTA_ESTE: Array = [Vector2i(72, 35), Vector2i(71, 33), Vector2i(68, 33), Vector2i(63, 33), Vector2i(58, 33), Vector2i(55, 33), Vector2i(53, 31), Vector2i(49, 31), Vector2i(44, 30), Vector2i(41, 30), Vector2i(38, 31), Vector2i(36, 32), Vector2i(31, 33), Vector2i(27, 33), Vector2i(23, 33), Vector2i(20, 33), Vector2i(18, 32)]
 const CELDA_A_BOSQUE: Vector2i = Vector2i(18, 35)
 const CELDA_A_HOGAR: Vector2i = Vector2i(3, 38)
 const RUTA_NORTE: Array = [Vector2i(18, 28), Vector2i(18, 24), Vector2i(18, 19), Vector2i(18, 14)]
@@ -32,6 +37,8 @@ func _escenario() -> void:
 	Niveles.registrar("CuevaCanouro", ESCENA_STUB)
 	Niveles.registrar("BosqueProto02", ESCENA_STUB)
 	await _recorrido_desde_fraga()
+	await _hojas_y_tension()
+	await _sin_tension_vencido()
 	await _recorrido_desde_cueva()
 	await _guardar_y_cargar()
 	await _puesto_viejo()
@@ -40,13 +47,28 @@ func _escenario() -> void:
 
 # ---------------------------------------------------------------------------------------------------------------------- carga
 
+## Fuera cualquier nivel que quede (los viajes de la prueba dejan montado el de destino, con su propio lanzador y su jugadora).
+func _quitar_niveles() -> void:
+	for n in root.get_children():
+		if n != reloj and n is Node3D and n.get("nivel") != null:
+			root.remove_child(n)
+			n.queue_free()
+	maqueta = null
+	await avanzar(5)
+
+
 func _cargar_nivel(entrada: String) -> void:
+	await _quitar_niveles()
 	Flags.i().desde_dic({"estados": {}, "flags": {}})
 	Niveles.entrada_pendiente = entrada
 	await cargar(ESCENA)
 	current_scene = maqueta
 	await _lista()
 	_resolver()
+	# Una carga suelta no pasa por `Niveles.ir_a`: se la coloca en la entrada como hace el viaje.
+	Niveles.colocar(maqueta, Niveles._entrada(self, entrada))
+	Niveles.entrada_pendiente = ""
+	await avanzar(10)
 
 
 func _lista() -> void:
@@ -87,7 +109,15 @@ func _recorrido_desde_fraga() -> void:
 	_ok("1 existe la salida a_hogar → CuevaCanouro:inicio", a_h != null and String(a_h.get("destino")) == "CuevaCanouro:inicio", str(a_h.get("destino")) if a_h != null else "falta")
 	_ok("1 existe la salida a_bosque → BosqueProto02:desde_puesto", a_b != null and String(a_b.get("destino")) == "BosqueProto02:desde_puesto", str(a_b.get("destino")) if a_b != null else "falta")
 	_ok("1 existen las entradas desde_fraga y desde_cueva", Niveles._entrada(self, "desde_fraga") != null and Niveles._entrada(self, "desde_cueva") != null)
-	# a pie hacia el norte, hasta la casa
+	_ok("1 existe la salida a_bosque_este → BosqueProto02:desde_puesto", _salida("a_bosque_este") != null and String(_salida("a_bosque_este").get("destino")) == "BosqueProto02:desde_puesto" and Terreno3D.celda_de((_salida("a_bosque_este") as Node3D).global_position) == CELDA_A_BOSQUE_ESTE)
+	_salas_del_este()
+	# a pie desde la llegada, cruzando las tres salas
+	for c in RUTA_ESTE:
+		var llego_e: bool = await mover_hacia(c, s_andando(20.0), 0.8)
+		_ok("1 andando llega a %s" % str(c), llego_e, "está en %s" % str(celda_jugador()))
+	_ok("1 al cruzar la unión suenan los pasos de detrás (una vez)", (_pl.get("sucesos") as Array).count("pasos") == 1, str(_pl.get("sucesos")))
+	_ok("1 pasar andando no mueve las rocas", _celda_de_pieza("cat3_roca") == Vector2i(58, 30) and _celda_de_pieza("cat14_rg") == Vector2i(48, 30) and _celda_de_pieza("cat14_rp") == Vector2i(45, 29) and _celda_de_pieza("cat15_rg") == Vector2i(25, 30) and _celda_de_pieza("cat15_rp") == Vector2i(34, 31))
+	# y hacia el norte, hasta la casa
 	for c in RUTA_NORTE:
 		var llego: bool = await mover_hacia(c, s_andando(25.0), 0.8)
 		_ok("1 andando llega a %s" % str(c), llego, "está en %s" % str(celda_jugador()))
@@ -173,7 +203,7 @@ func _recorrido_desde_cueva() -> void:
 	var celda_puerta: Vector2i = Terreno3D.celda_de(puerta as Vector3)
 	# dentro: de la entrada hacia el oeste (la salida de la sala es la casilla `llega`)
 	var llega: Vector2i = _puesto.get("salas_def")["cabana"]["llega"]
-	var ok_in: bool = await mover_hacia(llega, s_andando(20.0), 0.6)
+	var ok_in: bool = await mover_hacia(llega, s_andando(20.0), 0.3)          # arrimada a la puerta: a 0,6 casillas aún mandaba la E del hogar
 	_ok("2 andando llega a la puerta de dentro %s" % str(llega), ok_in, str(celda_jugador()))
 	var t: Array = _puesto.call("a_tiro")
 	_ok("2 la E dice «salir»", t == ["salir", "cabana"], str(t))
@@ -189,7 +219,17 @@ func _recorrido_desde_cueva() -> void:
 	await mover_hacia(celda_puerta + Vector2i(0, 1), s_andando(15.0), 0.8)
 	for c in sur:
 		await mover_hacia(c, s_andando(25.0), 0.8)
-	_ok("2 andando llega al pie del recinto", celda_jugador().distance_to(Vector2(CELDA_DESDE_FRAGA)) <= 2.5, str(celda_jugador()))
+	_ok("2 andando llega al pie del recinto", celda_jugador().distance_to(Vector2(CELDA_PIE)) <= 2.5, str(celda_jugador()))
+	# la vuelta corta, cerrada con el tronco hasta vencer al Canouro
+	var antes_t: int = Niveles.viajes.size()
+	_ok("2 sin vencer al Canouro el tronco tapa a_bosque", Terreno3D.bloqueada(CELDA_A_BOSQUE) and Terreno3D.bloqueada(CELDA_A_BOSQUE + Vector2i(1, 0)) and maqueta.get_node_or_null("TroncoVuelta") != null)
+	var entro: bool = await mover_hacia(CELDA_A_BOSQUE, s_andando(6.0), 0.4)
+	await avanzar_s(1.0)
+	_ok("2 y no se viaja", not entro and Niveles.viajes.size() == antes_t and not Niveles.en_curso, str(celda_jugador()))
+	await mover_hacia(CELDA_PIE, s_andando(6.0), 0.6)
+	Flags.i().poner(HiloDemo.F_VENCIDO)
+	await avanzar_s(0.6)
+	_ok("2 vencido el Canouro, el paso queda libre", not Terreno3D.bloqueada(CELDA_A_BOSQUE) and not Terreno3D.bloqueada(CELDA_A_BOSQUE + Vector2i(1, 0)) and maqueta.get_node_or_null("TroncoVuelta") == null)
 	var antes: int = Niveles.viajes.size()
 	await mover_hacia(CELDA_A_BOSQUE, s_andando(10.0), 0.4)
 	await avanzar_s(1.0)
@@ -245,8 +285,13 @@ func _guardar_y_cargar() -> void:
 	_puesto.call("usar", tb)
 	await avanzar_s(2.0)
 	_ok("3 se baja a la casa (no al patio)", String(_puesto.get("dentro")) == "cabana", str(_puesto.get("dentro")))
+	# Se baja a una casilla (2,3 u) de la escalera y la E vale a 1,4 u: se la arrima a 1,1 u (andando, la calibración de `mover_hacia` choca con los muebles).
+	var junto: Vector3 = Terreno3D.centro_de(Vector2i(5, 39), jugador.global_position.y) + Vector3(-1.1, 0.0, 0.0)
+	jugador.global_position = junto
+	(jugador.get("pj") as Node3D).global_position = junto
+	await avanzar(10)
 	var te: Array = _puesto.call("a_tiro")
-	_ok("3 junto a la escalera la E dice «subir»", te == ["entrar", "piso"], str(te))
+	_ok("3 junto a la escalera la E dice «subir»", te == ["entrar", "piso"], "%s en %s" % [str(te), str(jugador.global_position)])
 	# la vigía
 	_puesto.call("salir")
 	await avanzar_s(2.0)
@@ -285,6 +330,82 @@ func _recargar(donde: String, pos: Vector3, sala: String) -> void:
 	_ok("3 al cargar en %s la cámara de las salas es la activa" % donde, get_root().get_viewport().get_camera_3d() == _puesto.call("camara_salas"))
 	_ok("3 al cargar en %s la jugadora se ve con la cámara de las salas" % donde, _jugadora_en_capa())
 	_ok("3 al cargar en %s sigue de noche y la hora parada" % donde, CicloDia3D.es_noche() and CicloDia3D.DURACION_DIA_S == 0.0)
+
+
+# ---------------------------------------------------------------------------------------------------------------------- 5. el Bosque 03 en uno
+
+func _celda_de_pieza(id: String) -> Vector2i:
+	var n: Node = (maqueta.get_node("Puzles") as Puzle3D).nodo(id)
+	return n.get("celda") if n != null else Vector2i(-1, -1)
+
+
+func _salas_del_este() -> void:
+	var z: Puzle3D = maqueta.get_node("Puzles") as Puzle3D
+	var malos: Array = z.avisos.filter(func(a: String) -> bool: return a.contains("cat3_") or a.contains("cat14_") or a.contains("cat15_"))
+	_ok("5 las tres salas montan sin avisos", malos.is_empty(), str(malos))
+	var faltan: Array = ["cat3_roca", "cat3_reja", "cat3_cofre", "cat14_rg", "cat14_rj", "cat14_cofre", "cat15_rg", "cat15_rj", "cat15_cofre"].filter(func(i: String) -> bool: return z.nodo(i) == null)
+	_ok("5 están sus piezas", faltan.is_empty(), str(faltan))
+	var c15: Node = z.nodo("cat15_cofre")
+	_ok("5 el cofre de La hondonada es épico y lleva el fragmento de savia", c15 != null and String(c15.get("calidad")) == "epico" and str(c15.get("da")).contains("fragmento_savia") and str(c15.get("da")).contains("60"), str(c15.get("da")) if c15 != null else "falta")
+	var cs: Node = z.nodo("b3_cofre_suelo")
+	_ok("5 el cofre de Suelo está en la llegada y el de Carga donde estaba", cs != null and Vector2(cs.get("celda")).distance_to(Vector2(CELDA_DESDE_FRAGA)) <= 5.0 and _celda_de_pieza("b3_cofre_carga") == Vector2i(20, 11))
+
+
+func _leer_hoja(id: String) -> void:
+	var h: HojaLeonardo = _pl.get("_hojas")[id] as HojaLeonardo
+	colocar_jugador(Terreno3D.celda_de(h.global_position) + Vector2i(1, 0))
+	await avanzar(10)
+	_ok("5 la hoja %s está a la vista y se puede leer" % id, h.visible and h.cerca(), str(Terreno3D.celda_de(h.global_position)))
+	h.usar()
+	await avanzar(10)
+	for i in 6:
+		for p in h.get_children():
+			if p is PanelLectura and (p as PanelLectura).esta_abierto:
+				(p as PanelLectura).siguiente()
+		await avanzar(3)
+	_ok("5 la hoja %s se cierra y deja su flag" % id, not paused and Flags.i().tiene("fraga.leonardo." + id))
+
+
+func _hojas_y_tension() -> void:
+	if maqueta != null and is_instance_valid(maqueta):
+		root.remove_child(maqueta)
+		maqueta.queue_free()
+		await avanzar(5)
+	await _cargar_nivel("desde_fraga")
+	var hojas: Dictionary = _pl.get("_hojas")
+	for k in [["jornada1", Vector2i(62, 34)], ["jornada2", Vector2i(42, 31)], ["jornada3", Vector2i(33, 34)]]:
+		_ok("5 la hoja %s está junto a su sala, en %s" % [k[0], str(k[1])], Terreno3D.celda_de((hojas[k[0]] as Node3D).global_position) == k[1])
+	await _leer_hoja("jornada1")
+	await _leer_hoja("jornada1")
+	await _leer_hoja("jornada2")
+	await _leer_hoja("jornada3")
+	_ok("5 la hoja III trae los dos ojos", _pl.get("_ojos") != null and (_pl.get("_ojos") as Node).get_child_count() == 2)
+	await avanzar_s(5.5)
+	_ok("5 los ojos se apagan solos", _pl.get("_ojos") == null)
+	for i in 2:
+		colocar_jugador(Vector2i(53, 32))
+		await avanzar_s(0.5)
+		colocar_jugador(Vector2i(60, 33))
+		await avanzar_s(0.5)
+	var s: Array = _pl.get("sucesos")
+	_ok("5 cada suceso de tensión ocurre una sola vez", s.count("golpes") == 1 and s.count("crujido") == 1 and s.count("ojos") == 1 and s.count("pasos") == 1 and s.size() == 4, str(s))
+	_ok("5 y queda apuntado en la partida", ["golpes", "pasos", "crujido", "ojos"].all(func(n: String) -> bool: return Flags.i().tiene("fraga.tension." + n)))
+	_ok("5 sin daño y sin quitar el control", not bool(jugador.get("bloqueado")) and float(jugador.get("vida")) >= Estado.i().vida_max - 0.1)
+
+
+func _sin_tension_vencido() -> void:
+	if maqueta != null and is_instance_valid(maqueta):
+		root.remove_child(maqueta)
+		maqueta.queue_free()
+		await avanzar(5)
+	await _cargar_nivel("desde_fraga")
+	Flags.i().poner(HiloDemo.F_VENCIDO)
+	await avanzar_s(0.5)
+	for n in ["jornada1", "jornada2", "jornada3"]:
+		await _leer_hoja(n)
+	colocar_jugador(Vector2i(53, 32))
+	await avanzar_s(0.8)
+	_ok("5 con el Canouro vencido no hay tensión", (_pl.get("sucesos") as Array).is_empty() and _pl.get("_ojos") == null and not Flags.i().tiene("fraga.tension.pasos"), str(_pl.get("sucesos")))
 
 
 # ---------------------------------------------------------------------------------------------------------------------- 4. lo demás

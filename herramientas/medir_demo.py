@@ -47,7 +47,7 @@ def ruta_demo():
     b = re.search(r'const RUTA_DEMO: Array = \[(.*?)\n\]', t, re.S).group(1)
     filas = re.findall(r'^\s*\["(\w+)", *"\w+", *"(\w+):', b, re.M)
     esc = dict(re.findall(r'^\s*"(\w+)": *"(res://[^"]+)"', t, re.M))
-    return [filas[0][0]] + [f[1] for f in filas], esc
+    return list(dict.fromkeys([filas[0][0]] + [f[1] for f in filas])), esc   # 24/12: la ruta repite niveles; cada uno una vez
 
 
 def corre(args, log, tope, datos):

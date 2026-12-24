@@ -1,58 +1,59 @@
-########################################
-########################################
-########################################
-########################################
-########################################
-###############,v,v,,v,v################
-#############,vv,,v,,,,,,v##############
-###########,,vv.......,,,,,,############
-##########,vv...........,,,,~###########
-#########,,,.............,,,~~##########
-#########,,gg..RRRRRRR....,v~~##########
-########vggggg.RRRRRRR....,,~~~#########
-########,gg..ggRRRRRRRgggggg,~~#########
-########v,,...g...gg.....ggggbbgg#######
-####,,,,,v,,.......gg....vv,v~~,,#######
-###,.....,,v,......gg...,,,,,~~,,,######
-###,......,,,v,....gg.,,,,,v,~~...,#####
-###,.......,,,,,,,vgg,,,,v,v.~~...,#####
-###,.......,#v,,,vggv,v,,v...~~...,#####
-###,.......,###,,,gg,,,v#,...~~...,#####
-###,.......,#####,gg,#######.~~...,#####
-####,,,,,,,######,gg,#######,~~,,,######
-###############,,,gg,,##################
-##############,...gg..,#################
-##############,...gg..,#################
-##############,...gg..,#################
-##############,...gg..,#################
-###############,,,gg,,##################
-################,,gg,###################
-###############,..gg.,##################
-###############,..gg.,##################
-###############,..gg.,##################
-###############,..gg.,##################
-###############,..Sg.,##################
-################,,gg,###################
-##################gg####################
-########################################
-########################################
-##gggg####ggg#######ggg#################
-##gggg####ggg#######ggg#################
-##gggg####ggg#######ggg#################
-########################################
+##############################################################################
+##############################################################################
+##############################################################################
+##############################################################################
+##############################################################################
+###############,v,v,,v,v######################################################
+#############,vv,,v,,,,,,v####################################################
+###########,,vv.......,,,,,,##################################################
+##########,vv...........,,,,~#################################################
+#########,,,.............,,,~~################################################
+#########,,gg..RRRRRRR....,v~~################################################
+########vggggg.RRRRRRR....,,~~~###############################################
+########,gg..ggRRRRRRRgggggg,~~###############################################
+########v,,...g...gg.....ggggbbgg#############################################
+####,,,,,v,,.......gg....vv,v~~,,#############################################
+###,.....,,v,......gg...,,,,,~~,,,############################################
+###,......,,,v,....gg.,,,,,v,~~...,###########################################
+###,.......,,,,,,,vgg,,,,v,v.~~...,###########################################
+###,.......,#v,,,vggv,v,,v...~~...,###########################################
+###,.......,###,,,gg,,,v#,...~~...,###########################################
+###,.......,#####,gg,#######.~~...,###########################################
+####,,,,,,,######,gg,#######,~~,,,############################################
+###############,,,gg,,#########################,,,vg##########################
+##############,...gg..,##################.#########,##########################
+##############,...gg..,##################.####################################
+##############,...gg..,################............###########################
+##############,...gg..,#############,##............###########################
+###############,,,gg,,########.########.....gg......########......############
+################,,gg,#########.########.....gg......#######.......#.##########
+###############,..gg.,##...gg...gg...##.............###...gg......#.##########
+###############,..gg.,##...gg...gg...,...............g,...gz........##########
+###############,..gg.,##...gg...gg....g..............g,...gg........##,,.,####
+###############,..gg..,...............g#,,.,,,..,,,#gg.##...........,,....,,##
+###############,..gg.ggg.............g,##,v,,.,,v,##ggggggggggggggggggggg,.,##
+################,,gg,.,,.............##################.,..g...,...,.gggg...,#
+##################gg#####################################,,v####v,,##..g....,#
+#####################################################################,.g....##
+######################################################################,g..,,##
+##gggg####ggg#######ggg##############################################,..Sg..,#
+##gggg####ggg#######ggg###############################################,.g.,###
+##gggg####ggg#######ggg################################################,g,####
+##############################################################################
 ; ======================================================================================================================
-;  Nivel «PuestoLeonardo», 40 × 42. El puesto abandonado del guardabosques: recinto hecho a mano (22/12/2026, hilo de la demo).
-;  Sale del plano de CabanaGuardabosques.txt (+6 en x) más la senda de llegada, la hondonada del oeste y el arroyo del este.
+;  Nivel «PuestoLeonardo», 78 × 42. El puesto abandonado del guardabosques: recinto hecho a mano (22/12/2026, hilo de la demo).
+;  Sale del plano de CabanaGuardabosques.txt (+6 en x) más la senda de llegada, la hondonada del oeste y el arroyo del este. 24/12: ampliado al ESTE con las tres salas de cuestas y la llegada desde el Bosque 02 (columnas 0-39 sin mover).
 ;  Escena: escenas/PuestoLeonardo.tscn. Guion: escenas/puesto_leonardo.gd. Las tres salas (casa, piso, vigía) son los rectángulos de g de abajo (escenas/puesto_guardabosques_3d.gd).
 ;  No se regenera: está hecho a mano. Sin enemigos. Los huecos de puzle A (senda, x15..21 y22..26), B (arroyo, x25..34 y15..21), C (hondonada, x3..11 y14..21) y D (x17..20 y14..16) están vacíos a propósito: esperan puzles validados por Pablo.
 ; ======================================================================================================================
 ; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R losas · b pontella · ~ arroyo · S inicio
 ;
-; zona 1,1..38,40 bosque mezcla=0.8 rotulo=El_puesto_abandonado botin=bosque
+; zona 1,1..76,40 bosque mezcla=0.8 rotulo=El_puesto_abandonado botin=bosque
 ;
-; pieza inicio entrada 18 33 mira=n
-; pieza desde_fraga entrada 18 33 mira=n
+; pieza inicio entrada 72 38 mira=n
+; pieza desde_fraga entrada 72 38 mira=n
 ; pieza a_bosque salida 18 35 a=BosqueProto02:desde_puesto
+; pieza a_bosque_este salida 72 40 a=BosqueProto02:desde_puesto
 ; pieza desde_cueva entrada 3 39 mira=s
 ; pieza a_hogar salida 3 38 a=CuevaCanouro:inicio modo=usar marca=no
 ;
@@ -86,7 +87,47 @@
 ; pieza cab_abedul1 decorado 15 18 modelo=abedul_amarillo
 ; pieza cab_tocon_roca decorado 22 18 modelo=tocon_roca
 ;
-; 22/12/2026: cofre legendario del glifo Suelo, a la derecha de la senda, antes del primer hueco (mismo id y flag que en el mapa viejo)
-; pieza b3_cofre_suelo cofre 20 29 modelo=legendario glifo=suelo abierto=bosquecabana.suelo.cofre da=oro:40+pocion:1
+; 22/12/2026: cofre legendario del glifo Suelo (mismo id y flag que en el mapa viejo). 24/12: en la llegada, para tenerlo en las tres salas
+; pieza b3_cofre_suelo cofre 70 35 modelo=legendario glifo=suelo abierto=bosquecabana.suelo.cofre da=oro:40+pocion:1
 ; 22/12/2026: cofre legendario del glifo Carga (id interno «retardo»), bajo el alero, junto a la puerta de la casa. Fuera de la casa: la ceremonia del cofre usa la cámara del juego, que no ve las salas
 ; pieza b3_cofre_carga cofre 20 11 modelo=legendario glifo=retardo abierto=bosquecabana.carga.cofre
+;
+; ---- 24/12/2026 · EL BOSQUE 03 EN UNO: las tres salas de cuestas de BosqueCabana, al este (BosqueCabana sigue igual). Mismos ids y flags: lo abierto allí sigue abierto aquí.
+; EL CALZO (x55..67; en BosqueCabana x2..14: +53,-21). Un seto seco sujeta la roca en la cuesta; quemado, la roca baja a la placa y la reja se queda abierta
+; zona 55,27..67,34 bosque mezcla=0.5 nombre=pz_cu_calzo botin=bosque
+; desnivel 55 29 57 31
+; rampa 58 29 59 31 o
+; muros_ruina 66 27 68 29 cierra
+; pieza cat3_roca roca_empujable 58 30 tam=mediana
+; pieza cat3_seto seto 59 30
+; pieza cat3_placa pulsador 60 30 modo=presencia peso=2
+; pieza cat3_reja puerta 67 29 modelo=reja abierto=bosquecabana.cat3.reja
+; puzle cat3_abre cuando=cat3_placa.pulsado hace=cat3_reja.abrir
+; pieza cat3_cofre cofre 67 28 abierto=bosquecabana.cat3.cofre da=oro:40+pocion:1
+; LO QUE PESA NO SUBE (x39..51; en BosqueCabana x20..32: +19,-27)
+; zona 39,22..51,31 bosque mezcla=0.5 nombre=pz_cu_no_sube rotulo=Lo_que_pesa_no_sube botin=bosque
+; muros_ruina 40 22 42 24 cierra
+; muros_ruina 51 24 51 26
+; desnivel 39 23 50 26
+; rampa 44 27 45 28 n
+; pieza cat14_cofre cofre 41 23 abierto=bosquecabana.cat14.cofre da=oro:40
+; pieza cat14_rj puerta 41 24 modelo=reja abierto=bosquecabana.cat14.reja
+; pieza cat14_ba barril 43 25
+; pieza cat14_rg roca_empujable 48 30 tam=mediana
+; pieza cat14_rp roca_empujable 45 29 tam=pequena
+; pieza cat14_pl pulsador 49 25 modo=presencia peso=2 bandeja=49,25..50,25
+; puzle cat14_abre cuando=cat14_pl.pulsado hace=cat14_rj.abrir
+; LA HONDONADA (x24..36; en BosqueCabana x45..57: -21,-15). El cofre lleva el fragmento de savia que en BosqueCabana daban las antorchas
+; zona 24,26..36,34 bosque mezcla=0.5 nombre=pz_cu_hondonada rotulo=La_hondonada botin=bosque
+; muros_ruina 29 26 31 28 cierra
+; desnivel 24 29 26 31
+; rampa 27 29 28 31 o
+; rampa 32 29 33 31 e
+; desnivel 34 29 36 31
+; pieza cat15_cofre cofre 30 27 modelo=epico abierto=bosquecabana.cat15.cofre da=oro:60+fragmento_savia:1
+; pieza cat15_rj puerta 30 28 modelo=reja abierto=bosquecabana.cat15.reja
+; pieza cat15_rg roca_empujable 25 30 tam=mediana
+; pieza cat15_rp roca_empujable 34 31 tam=pequena
+; pieza cat15_ba barril 35 30
+; pieza cat15_pl pulsador 30 30 modo=presencia peso=4 bandeja=29,30..31,30
+; puzle cat15_abre cuando=cat15_pl.pulsado hace=cat15_rj.abrir

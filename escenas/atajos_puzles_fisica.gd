@@ -11,14 +11,14 @@ const SALAS: Array = [
 	[5, "Desde arriba", Rect2i(83, 65, 8, 4)],
 	[6, "El contrapeso", Rect2i(60, 37, 11, 3)]]
 const SALAS_BOSQUE03: Array = [
-	[1, "El calzo", Rect2i(6, 50, 7, 4)],
-	[2, "Lo que pesa no sube", Rect2i(22, 55, 10, 3)],
-	[3, "La hondonada", Rect2i(46, 47, 11, 3)]]
+	[1, "El calzo", Rect2i(59, 29, 7, 4)],
+	[2, "Lo que pesa no sube", Rect2i(41, 28, 10, 3)],
+	[3, "La hondonada", Rect2i(25, 32, 11, 3)]]
 const SALAS_BOSQUE01: Array = [[1, "El vallecito", Rect2i(25, 38, 11, 3)]]
 
 
 func _leer() -> void:
-	var otras: Dictionary = {"BosqueCabana": SALAS_BOSQUE03, "Bosque01Prototipo01": SALAS_BOSQUE01}
+	var otras: Dictionary = {"PuestoLeonardo": SALAS_BOSQUE03, "Bosque01Prototipo01": SALAS_BOSQUE01}
 	for k in otras.get(String(get_parent().get("nivel")), SALAS):
 		salas.append({"n": k[0], "titulo": k[1], "nombre": "fisica_%d" % int(k[0]), "rect": k[2]})
 	var capa := CanvasLayer.new()

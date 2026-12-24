@@ -1,7 +1,8 @@
 extends Node
 ## 22/12/2026 · EL PUESTO DE LEONARDO (hito 4 de la ruta de la demo). Cuelga de `PuestoLeonardo.tscn` junto al `PuestoGuardabosques` (las salas: casa, piso y vigía) y pone lo que es solo de este nivel:
 ##   · la NOCHE fija con lluvia (el ciclo del día se monta a la fuerza: el nivel no se llama «Bosque…»; se para la hora hasta vencer al Canouro);
-##   · las seis HOJAS del diario de Leonardo (`HojaLeonardo`) y los sucesos de las hojas I, III y V (la II y la IV quedan cortadas en esta tanda);
+##   · las seis HOJAS del diario de Leonardo (`HojaLeonardo`) y los sucesos de las hojas I, II, III y V;
+##   · 24/12: la TENSIÓN del trayecto (sonidos y dos ojos, sin enemigos) y el TRONCO que cierra la vuelta corta hasta vencer al Canouro;
 ##   · el refugio de la lluvia (dentro de una sala la Fraga no moja: meta `fraga_bajo_techo`);
 ##   · la ESCENA DE LAS VIGAS (la última hoja apaga la vela y el Canouro baja al hogar) y el hogar abierto (`HiloDemo.F_VIGAS`) para bajar a su guarida;
 ##   · los restos al volver (vigas ya vistas, o Canouro vencido: amanecer).
@@ -9,9 +10,9 @@ extends Node
 
 const FLAG_HOJA: String = "fraga.leonardo."          ## + jornada1..5 | ultima
 const HOJAS: Array = [                                # [nodo, id, flag, casilla, sala ("" = fuera)]
-	["hoja_1", "jornada1", "fraga.leonardo.jornada1", Vector2i(17, 30), ""],
-	["hoja_2", "jornada2", "fraga.leonardo.jornada2", Vector2i(27, 14), ""],
-	["hoja_3", "jornada3", "fraga.leonardo.jornada3", Vector2i(6, 16), ""],
+	["hoja_1", "jornada1", "fraga.leonardo.jornada1", Vector2i(62, 34), ""],
+	["hoja_2", "jornada2", "fraga.leonardo.jornada2", Vector2i(42, 31), ""],
+	["hoja_3", "jornada3", "fraga.leonardo.jornada3", Vector2i(33, 34), ""],
 	["hoja_vigia", "jornada4", "fraga.leonardo.jornada4", Vector2i(21, 38), "torre"],
 	["hoja_cama", "jornada5", "fraga.leonardo.jornada5", Vector2i(11, 38), "piso"],
 	["hoja_ultima", "ultima", "fraga.leonardo.ultima", Vector2i(4, 38), "cabana"],
@@ -35,6 +36,21 @@ const ALTO_JEFE: float = 1.07                        ## como `pt_canouro_jefe.gd
 const MODELO_JEFE: String = "canouro_jefe"
 const CLIP_VIGA: String = "Idle_2_HeadLow"
 const CLIP_SALTO: String = "Jump_ToIdle"
+## 24/12/2026 · LA VUELTA CORTA CERRADA: hasta vencer al Canouro un tronco tapa `a_bosque` (se vuelve al Bosque 02 por `a_bosque_este`, en la llegada).
+const CELDAS_TRONCO: Array = [Vector2i(18, 35), Vector2i(19, 35)]
+const ZONA_TRONCO: Rect2i = Rect2i(16, 34, 5, 1)      ## al pie del tronco: la cámara casi no enseña lo que queda al sur, así que se dice
+const DX_TRONCO: Array = [0.2, -0.2]                 ## u: se arriman uno a otro (sin deformar el modelo)
+const PIEZA_TRONCO: String = "res://arte/piezas/tronco.tscn"
+## 24/12/2026 · LA TENSIÓN DEL TRAYECTO (sin enemigos, sin daño, sin quitar el control): cada suceso una vez por partida (`fraga.tension.<id>`) y ninguno con el Canouro vencido.
+const F_TENSION: String = "fraga.tension."           ## + golpes | pasos | crujido | ojos
+const ZONA_PASOS: Rect2i = Rect2i(52, 30, 3, 4)      ## la unión entre El calzo y Lo que pesa no sube
+const CELDA_OJOS: Vector2i = Vector2i(31, 30)        ## entre las dos rocas de La hondonada
+const ALTO_OJOS: float = 0.75
+const DURA_OJOS_S: float = 4.0                       ## se apagan solos
+const CERCA_OJOS_U: float = 4.0                      ## u: o antes, si ella se acerca
+const FUNDE_OJOS_S: float = 0.5
+const MARGEN_CAMARA: float = 2.8                    ## u: cuánto antes de la jugadora deja de desvanecerse lo pegado a la cámara
+const ESPERA_DESPEJAR_S: float = 2.0                ## los árboles por distancia terminan de montarse después
 
 var m: Node3D = null
 var puesto: Node = null
@@ -53,10 +69,18 @@ var _jefe: Node3D = null
 var _cam_pos: Vector3 = Vector3.ZERO
 var _cam_foco: Vector3 = Vector3.ZERO
 var _sonaron: Dictionary = {}                        # sucesos de hoja ya hechos en esta sesión (id → true)
+var sucesos: Array = []                              ## los de tensión ocurridos aquí (las pruebas)
+var _nodo_tronco: Node3D = null
+var _aviso_tronco: bool = false                      ## ya se ha dicho en este acercamiento
+var _ojos: Node3D = null
+var _mat_ojos: StandardMaterial3D = null
+var _t_ojos: float = 0.0
+var _despejados: Dictionary = {}                     ## material → su `cerca_camara` de antes
 
 
 func _ready() -> void:
 	m = get_parent() as Node3D
+	set_process(false)                                 # nada se sondea hasta que estén las hojas y la jugadora
 	_arrancar()
 
 
@@ -69,13 +93,19 @@ func _arrancar() -> void:
 		if espera > 20.0:
 			push_warning("PuestoLeonardo: el puesto no se montó en 20 s")
 			return
-	_jug = m.get("_jugador") as Node3D
+	# La jugadora es el `Jugador3D` (el que sabe `bloquear`, `mirada` y lleva la meta del refugio), no su dibujo (`m._jugador` es un `Pj3D`).
+	while Niveles._jugador(get_tree()) == null and espera < 20.0:
+		await get_tree().process_frame
+		espera += get_process_delta_time()
+	_jug = Niveles._jugador(get_tree()) as Node3D
 	_noche_o_dia()
 	_poner_hojas()
 	_montar_vigas()
+	_tronco(true)                                    # si la partida trae al Canouro vencido, el primer sondeo lo quita
 	puesto.connect("entro", _al_entrar)
 	puesto.connect("salio", _al_salir)
 	set_process(true)
+	get_tree().create_timer(ESPERA_DESPEJAR_S).timeout.connect(_despejar_camara)
 
 
 ## La noche fija con lluvia: el ciclo se monta a la fuerza y la hora se para. Con el Canouro vencido, amanece (y la lluvia calla).
@@ -88,10 +118,159 @@ func _noche_o_dia() -> void:
 
 
 func _exit_tree() -> void:
+	for mat in _despejados:
+		(mat as ShaderMaterial).set_shader_parameter("cerca_camara", _despejados[mat])
 	if _duracion_previa >= 0.0:
 		CicloDia3D.DURACION_DIA_S = _duracion_previa
 	if _en_escena and _jug != null and is_instance_valid(_jug) and _jug.has_method("bloquear"):
 		_jug.call("bloquear", false)
+
+
+# ---------------------------------------------------------------------------------------------------------------------- la cámara despejada
+
+## 24/12: en la franja sur de las salas traídas, las copas quedaban pegadas a la cámara y tapaban la pantalla entera. Se desvanecen con el `cerca_camara` de Ocluso3D (lo que esté a
+## menos de «distancia cámara-jugadora menos el margen»). Los materiales son compartidos: se devuelven a 0 al salir.
+func _despejar_camara() -> void:
+	var cam: Camera3D = m.get("_camara") as Camera3D
+	if cam == null or _jug == null or not is_instance_valid(_jug):
+		return
+	var cerca: float = cam.global_position.distance_to(_jug.global_position) - MARGEN_CAMARA
+	if cerca <= 0.0:
+		return
+	for obj in m.find_children("*", "GeometryInstance3D", true, false):
+		var gi := obj as GeometryInstance3D
+		var mats: Array = [gi.material_override]
+		var malla: Mesh = null
+		if gi is MeshInstance3D:
+			malla = (gi as MeshInstance3D).mesh
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null:
+			malla = (gi as MultiMeshInstance3D).multimesh.mesh
+		if malla != null:
+			for i in malla.get_surface_count():
+				mats.append(malla.surface_get_material(i))
+				if gi is MeshInstance3D:
+					mats.append((gi as MeshInstance3D).get_surface_override_material(i))
+		for mat in mats:
+			var sm := mat as ShaderMaterial
+			if sm != null and sm.shader != null and not _despejados.has(sm) and sm.shader.code.contains("cerca_camara"):
+				_despejados[sm] = sm.get_shader_parameter("cerca_camara")
+				sm.set_shader_parameter("cerca_camara", cerca)
+	print("PuestoLeonardo: %d materiales se desvanecen a menos de %.1f u de la cámara" % [_despejados.size(), cerca])
+
+
+# ---------------------------------------------------------------------------------------------------------------------- el tronco y la tensión
+
+## Pone o quita el tronco de `a_bosque` según la flag (llega con la partida, después del `_ready`). Cerrado, sus casillas no se pisan y la salida no actúa.
+func _tronco(cerrado: bool) -> void:
+	if cerrado == (_nodo_tronco != null):
+		return
+	var salida: Node = m.find_child(HiloDemo.SALIDA_BOSQUE, true, false)
+	if salida != null:
+		(salida as Node3D).visible = not cerrado      # sin la losa de «por aquí se sale» bajo el tronco
+		salida.set_process(not cerrado)
+		salida.set_process_unhandled_input(not cerrado)
+	if not cerrado:
+		_nodo_tronco.queue_free()
+		_nodo_tronco = null
+		for c in CELDAS_TRONCO:
+			Terreno3D.liberar_celda(c)
+		return
+	_nodo_tronco = Node3D.new()
+	_nodo_tronco.name = "TroncoVuelta"
+	m.add_child(_nodo_tronco)
+	var res: PackedScene = load(PIEZA_TRONCO) as PackedScene
+	for i in CELDAS_TRONCO.size():
+		var c: Vector2i = CELDAS_TRONCO[i]
+		var n: Node3D = res.instantiate() as Node3D
+		for col in n.find_children("*", "CollisionObject3D", true, false):
+			col.free()                                   # manda la casilla bloqueada
+		n.position = Terreno3D.centro_de(c, Terreno3D.y_pies(c)) + Vector3(float(DX_TRONCO[i]), 0.0, 0.0)
+		_nodo_tronco.add_child(n)
+		Terreno3D.bloquear_celda_completa(c)
+
+
+## ¿Toca este suceso? La primera vez de la partida y con el Canouro vivo; lo apunta.
+func _suceso(id: String) -> bool:
+	var f: Flags = Flags.i()
+	if f.tiene(HiloDemo.F_VENCIDO) or f.tiene(F_TENSION + id):
+		return false
+	f.poner(F_TENSION + id)
+	sucesos.append(id)
+	return true
+
+
+## Un sonido dentro de `seg` segundos en `pos`. Método atado: si se sale del nivel, la conexión muere con el nodo.
+func _sonar_en(seg: float, nombre: String, pos: Vector3, db: float, tono: float = 0.0) -> void:
+	get_tree().create_timer(seg).timeout.connect(_sonar.bind(nombre, pos, db, tono))
+
+
+func _sonar(nombre: String, pos: Vector3, db: float, tono: float) -> void:
+	Sfx.play_en(m, nombre, pos, tono, db)                # `m` es 3D: el sonido sale de ese sitio
+
+
+## Al arrimarse al tronco, una vez por acercamiento: sin esto parece un muro invisible.
+func _avisar_tronco() -> void:
+	var cerca: bool = _nodo_tronco != null and _jug != null and is_instance_valid(_jug) and String(puesto.get("dentro")) == "" and ZONA_TRONCO.has_point(Terreno3D.celda_de(_jug.global_position))
+	if cerca and not _aviso_tronco:
+		puesto.call("decir", "Un tronco caído corta la senda.", 3.0)
+	_aviso_tronco = cerca
+
+
+## Los pasos de detrás: cada uno más cerca de donde esté ella en ese momento, y paran.
+func _paso_detras(i: int) -> void:
+	if _jug == null or not is_instance_valid(_jug):
+		return
+	var mira: Vector3 = _jug.call("mirada")
+	mira.y = 0.0
+	mira = mira.normalized()
+	_sonar("paso", _jug.global_position - mira * (6.5 - 0.9 * float(i)), -11.0 + 1.6 * float(i), -0.15)
+
+
+func _sondear_pasos() -> void:
+	if _jug == null or String(puesto.get("dentro")) != "" or not ZONA_PASOS.has_point(Terreno3D.celda_de(_jug.global_position)):
+		return
+	if not _suceso("pasos"):
+		return
+	for i in 5:
+		get_tree().create_timer(0.3 + 0.5 * float(i)).timeout.connect(_paso_detras.bind(i))
+
+
+## Dos ojos quietos en la penumbra, entre las dos rocas. Solo ojos: al Canouro no se le ve hasta las vigas.
+func _poner_ojos() -> void:
+	_ojos = Node3D.new()
+	_ojos.name = "OjosHondonada"
+	_mat_ojos = StandardMaterial3D.new()
+	_mat_ojos.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_ojos.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_ojos.albedo_color = Color(0.95, 0.72, 0.22, 0.85)
+	var bola := SphereMesh.new()
+	bola.radius = 0.055
+	bola.height = 0.08
+	for sx in [-0.13, 0.13]:
+		var o := MeshInstance3D.new()
+		o.mesh = bola
+		o.material_override = _mat_ojos
+		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		o.position.x = sx
+		_ojos.add_child(o)
+	m.add_child(_ojos)
+	_ojos.global_position = Terreno3D.centro_de(CELDA_OJOS, Terreno3D.y_pies(CELDA_OJOS) + ALTO_OJOS)
+	_t_ojos = DURA_OJOS_S
+
+
+## El tiempo de los ojos solo corre con el juego en marcha: con la hoja abierta (pausa) esperan.
+func _llevar_ojos(delta: float) -> void:
+	if _ojos == null:
+		return
+	if _jug != null and _t_ojos > FUNDE_OJOS_S:
+		var d: Vector3 = _jug.global_position - _ojos.global_position
+		if Vector2(d.x, d.z).length() < CERCA_OJOS_U:
+			_t_ojos = FUNDE_OJOS_S
+	_t_ojos -= delta
+	_mat_ojos.albedo_color.a = 0.85 * clampf(_t_ojos / FUNDE_OJOS_S, 0.0, 1.0)
+	if _t_ojos <= 0.0:
+		_ojos.queue_free()
+		_ojos = null
 
 
 # ---------------------------------------------------------------------------------------------------------------------- las hojas
@@ -110,24 +289,30 @@ func _poner_hojas() -> void:
 	(_hojas["ultima"] as HojaLeonardo).activar(Flags.i().tiene(FLAG_HOJA + "jornada5"))
 
 
-## Los sucesos pequeños de las hojas (solo se oyen: no hay voces). Se hacen una vez por sesión; con la partida cargada no se repiten porque la flag ya estaba puesta al leerla.
+## Los sucesos pequeños de las hojas (solo se oyen y se ven: no hay voces grabadas). Los de las hojas I a III son de la tensión del trayecto (una vez por partida); el de la V, una vez por sesión
+## (con la partida cargada no se repite porque la flag ya estaba puesta al leerla).
 func _hoja_leida(id: String) -> void:
-	if _sonaron.has(id):
-		return
-	_sonaron[id] = true
 	var pos: Vector3 = _jug.global_position if _jug != null else Vector3.ZERO
 	match id:
 		"jornada1":                                     # tres golpes secos a la izquierda
-			for i in 3:
-				get_tree().create_timer(0.7 + 0.5 * float(i)).timeout.connect(func() -> void: Sfx.play_en(self, "golpe_sordo", pos + Vector3(-2.5, 0.0, 0.0), 0.0, -4.0))
-		"jornada3":                                     # una voz que sopla su nombre
-			get_tree().create_timer(0.8).timeout.connect(func() -> void:
-				Sfx.play_en(self, "respiradero_sopla", pos, 0.0, -10.0)
-				puesto.call("decir", "Leonardo…", 2.5))
+			if _suceso("golpes"):
+				for i in 3:
+					_sonar_en(0.7 + 0.5 * float(i), "golpe_sordo", pos + Vector3(-2.5, 0.0, 0.0), -4.0)
+		"jornada2":                                     # madera que cruje ahí al lado
+			if _suceso("crujido"):
+				_sonar_en(0.9, "tronco_cruje", pos + Vector3(1.8, 0.0, -0.8), -6.0)
+		"jornada3":                                     # una voz que sopla su nombre y, entre las rocas, dos ojos
+			if _suceso("ojos"):
+				_poner_ojos()
+				_sonar_en(0.8, "respiradero_sopla", pos, -10.0)
+				puesto.call("decir", "Leonardo…", 2.5)
 		"jornada5":                                     # pasos que suben la escalera y una puerta (aviso: la última hoja aparece)
+			if _sonaron.has(id):
+				return
+			_sonaron[id] = true
 			for i in 5:
-				get_tree().create_timer(0.6 + 0.45 * float(i)).timeout.connect(func() -> void: Sfx.play_en(self, "paso", pos, -0.15, -14.0 + 2.0 * float(i)))
-			get_tree().create_timer(3.4).timeout.connect(func() -> void: Sfx.play_en(self, "puerta_cierra", pos, 0.0, -6.0))
+				_sonar_en(0.6 + 0.45 * float(i), "paso", pos, -14.0 + 2.0 * float(i), -0.15)
+			_sonar_en(3.4, "puerta_cierra", pos, -6.0)
 			(_hojas["ultima"] as HojaLeonardo).activar(true)
 			puesto.call("decir", "Algo ha crujido junto al escritorio.", 4.0)
 
@@ -164,6 +349,7 @@ func _process(delta: float) -> void:
 	if _t_sondeo >= PERIODO_SONDEO_S:
 		_t_sondeo = 0.0
 		_sondear()
+	_llevar_ojos(delta)
 	if _cerro_ultima_t >= 0.0 and not _en_escena:
 		_cerro_ultima_t -= delta
 		if _cerro_ultima_t < 0.0 and puesto.get("dentro") == "cabana":
@@ -183,6 +369,10 @@ func _process(delta: float) -> void:
 
 ## Las flags llegan con la partida (después del `_ready`): se reflejan cada 0,1 s.
 func _sondear() -> void:
+	_tronco(not Flags.i().tiene(HiloDemo.F_VENCIDO))
+	if not Flags.i().tiene(HiloDemo.F_VENCIDO):
+		_sondear_pasos()
+	_avisar_tronco()
 	var f: Flags = Flags.i()
 	var vigas: bool = f.tiene(HiloDemo.F_VIGAS)
 	if vigas and not _en_escena:

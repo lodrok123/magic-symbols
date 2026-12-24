@@ -14,8 +14,6 @@ func _prueba() -> void:
 	Partida.carpeta = "user://prueba_fraga_%d" % Time.get_ticks_usec()
 	Partida.AUTOGUARDADO_EN_HEADLESS = true
 	Partida.nueva()
-	if not Niveles.existe(HiloDemo.N_PUESTO):
-		Niveles.registrar(HiloDemo.N_PUESTO,"res://escenas/PuestoLeonardo.tscn")      # mientras no tenga su fila en Niveles.ESCENAS
 	create_timer(300,true).timeout.connect(func(): quit(99))
 	var inicial: Node = load(Niveles.escena_de("BosqueProto02")).instantiate()
 	root.add_child(inicial)

@@ -65,6 +65,7 @@ func _escenario() -> void:
 	if nivel != "":
 		_ok("0 %s está en la tabla Niveles.RUTA_DEMO" % nivel, niveles.has(nivel), str(niveles))
 	if nivel != "" and niveles.has(nivel):
+		# 24/12: BosqueProto02 y PuestoLeonardo salen dos veces; vale la ÚLTIMA fila (la que sigue hacia delante: la otra salida solo está con su flag).
 		for t in Niveles.RUTA_DEMO:
 			if String(t[0]) == nivel:
 				_salida_ruta = String(t[1])
@@ -125,6 +126,9 @@ func _fase_montaje(nivel: String) -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	kit_de_pruebas = false                         # el kit de verdad de cada escena
+	if nivel == "CuevaCanouro":                    # 24/12: su salida solo sale con el jefe vencido y la carta dejada
+		for f in [HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_BRAZALETE, HiloDemo.F_NOTA]:
+			Flags.i().poner(f)
 	var horneado: bool = HorneadorNivel.existe_nivel(nivel)
 	await cargar(Niveles.escena_de(nivel), horneado)
 	if maqueta == null or jugador == null:

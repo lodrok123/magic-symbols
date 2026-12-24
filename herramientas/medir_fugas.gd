@@ -6,7 +6,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/medir_fugas.gd -- viajes [vueltas] [NivelA,NivelB]
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/medir_fugas.gd -- hechizos [rondas]
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/medir_fugas.gd -- nivel <Nivel>
-## Un nivel de la lista de `viajes` puede llevar su entrada (`MonteSumicio:desde_fraga`); sin ella se usa `inicio`. La lista `ruta` son los seis de Niveles.RUTA_DEMO.
+## Un nivel de la lista de `viajes` puede llevar su entrada (`MonteSumicio:desde_fraga`); sin ella se usa `inicio`. La lista `ruta` son los niveles de Niveles.RUTA_DEMO, cada uno una vez.
 ## Con `--verbose` Godot enseña además, al cerrar, cada objeto que quedó vivo.
 
 const CARPETAS: Array = ["nucleo", "jugador", "magia", "enemigos", "mundo", "objetos", "presentacion", "escenas"]
@@ -30,7 +30,10 @@ func _escenario() -> void:
 	else:
 		var niveles: PackedStringArray = args[2].split(",") if args.size() > 2 else PackedStringArray(["Cueva_Terrafina", "Bosque01Prototipo01"])
 		if niveles == PackedStringArray(["ruta"]):
-			niveles = PackedStringArray([Niveles.RUTA_DEMO[0][0]] + Niveles.RUTA_DEMO.map(func(t: Array) -> String: return t[2]))
+			niveles = PackedStringArray([Niveles.RUTA_DEMO[0][0]])
+			for t in Niveles.RUTA_DEMO:                                    # 24/12: la ruta pasa dos veces por el Bosque 02 y el puesto
+				if not Array(niveles).any(func(n: String) -> bool: return n.get_slice(":", 0) == String(t[2]).get_slice(":", 0)):
+					niveles.append(String(t[2]))
 		await _viajes(int(args[1]) if args.size() > 1 else 3, niveles)
 
 

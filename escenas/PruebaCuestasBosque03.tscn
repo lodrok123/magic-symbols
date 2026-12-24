@@ -3,30 +3,40 @@
 [ext_resource type="Script" path="res://presentacion/camara_perspectiva_3d.gd" id="1_poc"]
 [ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
 [ext_resource type="Script" path="res://escenas/fraga_cailiag.gd" id="4_gc"]
+[ext_resource type="Script" path="res://escenas/puesto_guardabosques_3d.gd" id="5_pu"]
+[ext_resource type="Script" path="res://escenas/puesto_leonardo.gd" id="6_pl"]
+[ext_resource type="Script" path="res://escenas/hilo_demo_nivel.gd" id="7_hd"]
 [ext_resource type="Script" path="res://escenas/atajos_puzles_fisica.gd" id="atajos"]
 
 [node name="PruebaCuestasBosque03" type="Node3D"]
 script = ExtResource("1_poc")
 modo_inicial = 1
 fuego_nuevo = true
-nivel = "BosqueCabana"
+nivel = "PuestoLeonardo"
 estilo = "bosque"
 zona_luz = "bosque"
 agua_fisica = true
 agua_corre = false
-arqueros = true
 kit = "demo"
 decorado_bioma = true
 riqueza_suelo = true
 semilla_decorado = 1
-camara_por_sala = true
-metadata/generador_mapas = true
+camara_por_sala = false
 
 [node name="Puzles" type="Node" parent="."]
 script = ExtResource("2_pz")
 
 [node name="Fraga" type="Node3D" parent="."]
 script = ExtResource("4_gc")
+
+[node name="PuestoGuardabosques" type="Node" parent="."]
+script = ExtResource("5_pu")
+
+[node name="PuestoLeonardo" type="Node" parent="."]
+script = ExtResource("6_pl")
+
+[node name="HiloDemoNivel" type="Node" parent="."]
+script = ExtResource("7_hd")
 
 [node name="AtajosPuzlesFisica" type="Node" parent="."]
 script = ExtResource("atajos")

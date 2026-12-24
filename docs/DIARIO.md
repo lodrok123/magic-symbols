@@ -18738,3 +18738,15 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 
 - **DECISIÓN de Pablo (chat, 23/12):** «Fusiónala». `claude/gondemunde-casas` (a38aaf450) entra en `demo/puzles-por-bioma`: las nueve notas, el agua que se queda en los pozos y el arreglo del agua blanca. Convive con el portillo de La ladera.
 - **Viene dentro** lo que esa rama llevaba de `playtest/demo-01` hasta 03eb45f1b: la vuelta a la muralla con el grimorio, el sello del agua en el cofre de Marimanta y el final de la demo en la última reja de Gondemunde.
+
+## 24/12/2026 · El Bosque 03 en un solo mapa y la ruta reparada
+
+- **DECISIÓN de Pablo (chat, 24/12):** sin enemigos en la primera visita; «crear tensión y añadir las notas. Durante el trayecto»; la última hoja, «en la propia cabaña»; «un total de 2 mejoras de vida a lo largo de toda la demo (a depurar en balance)».
+- **Fallo encontrado:** `PuestoLeonardo` y `CuevaCanouro` no estaban en `Niveles.ESCENAS`, así que una partida nueva no pasaba del Bosque 02. Las pruebas no lo veían porque registraban esos niveles ellas mismas; ya no lo hacen. `RUTA_DEMO` sigue ahora el orden de `HiloDemo` y pasa dos veces por el Bosque 02 y por el puesto.
+- **El Bosque 03** es `PuestoLeonardo`, ampliado al este (78 × 42) con El calzo, Lo que pesa no sube y La hondonada. Conservan sus flags. Las hojas I a III van junto a cada sala. `BosqueCabana` no se ha tocado y queda fuera de la ruta.
+- **Tensión** (`fraga.tension.*`, una vez por partida y nunca con el Canouro vencido): tres golpes, pasos detrás que paran, un crujido y dos ojos entre las rocas. Al Canouro no se le ve hasta las vigas.
+- **Vuelta corta:** la salida de siempre está cerrada con un tronco hasta vencer al Canouro.
+- **Savia:** el fragmento de las cuatro antorchas pasa a La hondonada. Son seis en la ruta: dos mejoras.
+- **Arreglado de paso:** con el Canouro vencido, continuar dentro de su cueva ya no devuelve a la entrada. La escena de las vigas ya bloquea a la jugadora como debía.
+- **Trampa:** `prueba_camino_transitable` no sube rampas y da por inalcanzable el cofre de Lo que pesa no sube; `prueba_cuestas_ruta` sí llega andando y lo abre.
+- **Falta:** que lo juegue Pablo (`tools\probar_bosque03.cmd`) y medir el coste del nivel ampliado.
