@@ -1,0 +1,39 @@
+; catalogo b1_haz_esquina
+; titulo Las tres antorchas de la esquina
+; tipo premio
+; necesita fuego+haz+rebote
+; papel combina haz
+; validacion pendiente
+; pide fuego, haz y rebote
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+;  Pablo, 26/12/2026: «De tiro con rebote haría otra variante con haz». La sala del tiro de rebote (lámina 06) con tres antorchas de pared en un muro en escalera, donde pasa el haz al salir de
+;  la pared del fondo. Se apagan al segundo (`dura=1`): la flecha enciende una; el haz con rebote, las tres de una pasada. El tótem cuenta las que arden.
+;  Se ven por la ventana (murete bajo: no se pasa a pie, la llama pasa por encima). El haz con rebote no es una receta: el haz hereda los glifos (`HechizoVivo.HAZ_HEREDA_GLIFOS`).
+;  Antorchas de pared y no braseros: un brasero de pie es un cuerpo y para el haz. Barrido de rayos (26/12): con rebote sale desde diez casillas, con 6-8° de margen en las mejores; directo, no sale.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 6:-1 con linea_x+rebote desde 2:2 | espera luces todos | max 3 | abre cofre
+; prueba solucion B: golpe fuego 5:0 con linea_x+rebote desde 3:2 | espera luces todos | max 3
+; prueba solucion C: golpe fuego 8:-3 con linea_x+rebote desde 3:1 | espera luces todos | max 3
+; prueba solucion D: golpe fuego 5:0 con linea_x+rebote desde 2:3 | espera luces todos | max 3
+; prueba nada: nunca luces todos | durante 3
+; prueba nada_haz_sin_rebote: golpe fuego 6:-1 con linea_x+linea_x desde 2:2 | nunca luces todos | durante 2
+; prueba nada_haz_directo: golpe fuego bc con linea_x+linea_x+linea_x desde 3:1 | nunca luces todos | durante 2
+; prueba nada_flecha_rebote: golpe fuego 6:-1 con flecha+rebote desde 2:2 | nunca luces todos | durante 3
+; prueba nada_flechas_ventana: golpe fuego ba con flecha desde 3:1 | reposo 0.6 | golpe fuego bb con flecha desde 3:1 | reposo 0.6 | golpe fuego bc con flecha+flecha desde 3:1 | nunca luces todos | durante 3
+##########
+#....T####
+#.....T###
+#...#..T##
+#...#...##
+#...######
+..........
+; muros_ruina 4 0 9 5
+; pieza mv0 decorado 4 1 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza mv1 decorado 4 2 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza ba brasero 5 1 dura=1 modelo=pared
+; pieza bb brasero 6 2 dura=1 modelo=pared
+; pieza bc brasero 7 3 dura=1 modelo=pared
+; pieza luces contador 3 5 de=5,1+6,2+7,3 modelo=totem
+; pieza cofre cofre 1 1 aparece_si=luces.todos abierto=$NIVEL.$ID.cofre da=oro:60+pocion:1

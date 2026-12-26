@@ -32,6 +32,7 @@
 
 - **Regla de formas** (18/12): **la flecha golpea** (impacto único que empuja, lejos, lo primero que toca, se tuerce con rebote y buscar) y **el haz calienta** (contacto continuo que acumula efecto, cerca, toda la línea, recto, te deja quieta mientras lo sostienes).
 - **Haz** (18/12, última versión): mide **siempre 4 casillas**. Más ᛁ no lo alargan: dan más efecto al sostenerlo (×1, ×2, ×3). Sostener **no lo alarga**: lo mantiene encendido, cobra tinta y acumula. Por elemento: fuego = calor; agua = llena un sitio (cubo, foso, tinaja); tierra = púas que atraviesan enemigos y empujan toda la fila; viento = ráfaga, sin definir.
+- **Los hechizos heredan los glifos** (26/12, Pablo: «los hechizos deben adquirir las propiedades de los glifos que le pongas; las formas deben ser procedurales»): sin recetas de «forma + glifo». El **haz** rebota (cada tramo con sus 4 casillas), se orienta con buscar y sale en abanico con repetición, como la flecha. Matiza la regla del 18/12 de que solo la flecha se tuerce. Montado, sin jugar por Pablo (`HechizoVivo.HAZ_HEREDA_GLIFOS`).
 - **Flecha** (18/12): una flecha = 4 casillas, +1 por cada flecha más, tope 8 (`Hechizo.TOPE_VUELO_FLECHA`).
 - **Rebote** (17/12): cada rebote reinicia el vuelo entero y suma lo que una flecha más. Muros de rebote lisos; el paso de la llama es la pared rota `ss_wall_dmg_02`. Es «el mejor puzle que tenemos».
 - **Buscar** (18-19/12): imanta, y más ᚨ imantan más (giro y cono). No alarga el vuelo: cada ᚨ ocupa el hueco de una flecha y elegir entre alcance e imán es parte del puzle.
