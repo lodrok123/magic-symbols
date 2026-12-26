@@ -778,16 +778,6 @@ static func _pose_guardia(sk: Skeleton3D, base: Animation, cadera: float, torso:
 	return p
 
 
-## Abre (o cierra, negativo) cada pie `dx` u hacia fuera sin mover la cadera (IK de piernas).
-static func _abrir_pies(sk: Skeleton3D, p: Dictionary, dx: float) -> void:
-	if absf(dx) < 0.0005:
-		return
-	for l in [["Left", 1.0], ["Right", -1.0]]:
-		var pie: Vector3 = PosesElemental.posicion(sk, p, "mixamorig_%sFoot" % l[0])
-		var polo: Vector3 = PosesElemental.posicion(sk, p, "mixamorig_%sLeg" % l[0]) - PosesElemental.posicion(sk, p, "mixamorig_%sUpLeg" % l[0]) + Vector3(dx * float(l[1]), 0.0, 0.0)
-		PosesElemental.ik(sk, p, "mixamorig_%sUpLeg" % l[0], "mixamorig_%sLeg" % l[0], "mixamorig_%sFoot" % l[0], pie + Vector3(dx * float(l[1]), 0.0, 0.0), polo, true)
-
-
 ## La fijación (para PosesElemental) de la muñeca `lado` en `punto`, con el codo hacia `codo` y los nudillos hacia `dir`.
 static func _fija_mano(lado: String, punto: Vector3, codo: Vector3, dir: Vector3) -> Dictionary:
 	return {"raiz": "mixamorig_%sArm" % lado, "medio": "mixamorig_%sForeArm" % lado, "punta": "mixamorig_%sHand" % lado, "objetivo": punto, "polo": codo,

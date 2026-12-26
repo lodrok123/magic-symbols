@@ -39,6 +39,32 @@ const EXCEPCIONES: Array = [
 	["presentacion/camara_perspectiva_3d.gd", "laboratorios/LabCamaraPerspectiva*.tscn", "lista de niveles de laboratorio de la cámara (las escenas LabCamaraPerspectiva* se quedan en laboratorios)"],
 ]
 
+## 26/12/2026 · DEUDA DEL NÚCLEO. `nucleo/` es la capa de abajo (datos y reglas): no debería nombrar clases de las de arriba, porque entonces todo depende de todo
+## (hoy un solo ciclo une unos 400 archivos). Lo que ya las nombra está aquí, archivo por archivo, y la lista solo puede ENCOGER: una dependencia nueva falla.
+## Cómo quitar una: que el núcleo avise con una señal o reciba un Callable / el dato ya hecho, o mudar el archivo a su carpeta si en realidad no es núcleo.
+const DEUDA_NUCLEO: Dictionary = {
+	"nucleo/ambiente_zona.gd": ["CicloDia3D"],
+	"nucleo/aviso_objeto.gd": ["MarcoCalidad", "TemaInterfaz"],
+	"nucleo/botin.gd": ["BotinObjeto3D", "Combate3D", "Jugador3D", "Terreno3D"],
+	"nucleo/cartografia.gd": ["HorneadorNivel"],
+	"nucleo/choques_3d.gd": ["Combate3D", "HechizoVivo", "MuroAgrietado3D", "Rompible3D", "Sensacion3D", "Terreno3D", "VfxPuzle3D"],
+	"nucleo/combos_sellos.gd": ["Grimorio"],
+	"nucleo/contacto.gd": ["Combate3D", "Guardia", "Lanzador3D", "Terreno3D", "Vfx3D"],
+	"nucleo/fin_demo.gd": ["MenuPausa", "Mundo3D", "SalidaNivel3D", "Terreno3D"],
+	"nucleo/guardia_tiempo.gd": ["Logros3D", "TiempoBruja"],
+	"nucleo/hechizo.gd": ["CastPoints", "Terreno3D"],
+	"nucleo/hilo_demo.gd": ["Terreno3D"],
+	"nucleo/lanzables.gd": ["AccionElemental", "EstadosSuelo3D", "Lanzable3D", "Mundo3D", "Pj3D", "Terreno3D"],
+	"nucleo/niveles.gd": ["FormasHechizo", "MenuPausa", "ResumenNivel", "Terreno3D"],
+	"nucleo/nombre_hechizo.gd": ["PrevisionCasteo3D"],
+	"nucleo/partida.gd": ["CicloDia3D", "ElementalJefe", "EstadoZona3D", "SecuenciaJefe", "Terreno3D"],
+	"nucleo/peso_3d.gd": ["AnimaCompana3D", "Barril3D", "Combate3D", "Gatopedro3D", "JarronCargado", "MouroEspectro3D", "Rompible3D", "Terreno3D", "Verraco3D"],
+	"nucleo/playlog_3d.gd": ["Lanzador3D", "Terreno3D"],
+	"nucleo/sfx_3d.gd": ["Terreno3D"],
+	"nucleo/sigils.gd": ["Terreno3D"],
+	"nucleo/tinta_reaccion.gd": ["Combate3D", "Escudo3D", "Mundo3D"],
+}
+
 var _fallos: int = 0
 var _clases: Dictionary = {}          ## class_name definido en laboratorios/ o herramientas/ -> archivo
 var _usadas: Array = []               ## cuántas veces se aplicó cada excepción
@@ -92,6 +118,9 @@ func _initialize() -> void:
 		print("FALLO ruta vieja %s en %s" % [v[1], v[0]])
 		_fallos += 1
 	_ok("3 no queda ninguna ruta vieja de tools/mudanzas_laboratorios.json", viejas.is_empty(), "" if viejas.is_empty() else "arréglalo con: python -X utf8 tools/mudar_rutas.py")
+
+	# 4 · el núcleo no depende de más cosas de arriba que las ya anotadas
+	_nucleo()
 
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -237,6 +266,41 @@ func _cubierta(archivo: String, dep: String) -> bool:
 			_usadas[i] += 1
 			cubierta = true
 	return cubierta
+
+
+func _nucleo() -> void:
+	var de_arriba: Dictionary = {}          # class_name definida en una carpeta del juego que no es nucleo/
+	var re: RegEx = RegEx.new()
+	re.compile("(?m)^class_name\\s+([A-Za-z0-9_]+)")
+	for carpeta in CARPETAS_JUEGO:
+		if carpeta == "nucleo":
+			continue
+		for ruta in _listar("res://" + carpeta, ["gd"]):
+			var m: RegExMatch = re.search(_leer(ruta))
+			if m != null:
+				de_arriba[m.get_string(1)] = true
+	var nuevas: int = 0
+	var pagadas: int = 0
+	var total: int = 0
+	for ruta in _listar("res://nucleo", ["gd"]):
+		var corto: String = ruta.trim_prefix("res://")
+		var usa: Dictionary = {}
+		for m in _re_palabra.search_all(_separar(ruta, _leer(ruta))[0]):
+			if de_arriba.has(m.get_string()):
+				usa[m.get_string()] = true
+		total += usa.size()
+		var anotadas: Array = DEUDA_NUCLEO.get(corto, [])
+		for c in usa:
+			if not anotadas.has(c):
+				nuevas += 1
+				_fallos += 1
+				print("FALLO el núcleo depende de algo nuevo de arriba: %s -> %s" % [corto, c])
+		for c in anotadas:
+			if not usa.has(c):
+				pagadas += 1
+				_fallos += 1
+				print("FALLO deuda ya pagada, quítala de DEUDA_NUCLEO: %s -> %s" % [corto, c])
+	_ok("4 el núcleo no depende de más cosas de arriba (%d anotadas)" % total, nuevas == 0 and pagadas == 0)
 
 
 func _rutas_viejas() -> Array:

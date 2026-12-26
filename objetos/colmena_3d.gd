@@ -238,10 +238,6 @@ func nivel_altura() -> int:
 
 ## --- Las dos reacciones ---
 
-func _punto_suelo() -> Vector3:
-	return Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
-
-
 ## VIENTO o TIERRA: se descuelga el panal. Devuelve lo que cayó ([] si ya no colgaba). Con árbol cae a la casilla libre del lado desde el que llegó el
 ## golpe (`direccion` = hacia dónde iba el hechizo); con `via` "tierra" el árbol tiembla y sale además el enjambre.
 func caer_panal(via: String = "viento", direccion: Vector3 = Vector3.ZERO) -> Array:

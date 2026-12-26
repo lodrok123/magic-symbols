@@ -18885,3 +18885,14 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **Sigilo, medido:** oculto se ve el 12,6 % (el modelo anterior, 16,6 %). Aun así, en la cueva oscura de `PtGlifos10` se le distingue; con el modelo anterior también pasaba. Sin tocar.
 - **No quedó igual que la lámina:** la cenefa cian se ve tenue de lejos, las lazadas de los zapatos son más pequeñas y, con los brazos muy arriba, la capa deja ver la camisa. Al morir, la punta de una daga asoma bajo el gorro y baja un momento 0,11 bajo el suelo.
 - **Falta:** jugarlo. Antes de exportar la demo, regenerar `docs/recorte_demo/usados.txt` con `python herramientas/recursos_ruta.py`: aún nombra la daga vieja y no las nuevas.
+
+## 26/12/2026 · Arquitectura: Lanzador en capas, efectos sin copias y suelo del bosque más barato
+- **Pablo (chat, 26/12):** «Revisa y reorganiza la arquitectura del código. Analiza si hay optimizaciones o mejoras posibles». Rama `claude/arquitectura-capas`, sin fusionar.
+- **Lanzador en capas:** `magia/lanzador_3d.gd` pasa de 4.663 a 162 líneas; el resto, en diez capas en `magia/lanzador/`. Mismo código, solo repartido. Para fusionar una rama que lo tenga entero: tomar su archivo y relanzar `python -X utf8 tools/trocear_gd.py magia/lanzador/reparto_lanzador.json`.
+- **Efectos de los siete elementos:** lo que estaba copiado siete veces sube a `presentacion/vfx/toy/efecto_toy_figuras.gd` (572 líneas menos).
+- **Núcleo vigilado:** `prueba_capas` falla si `nucleo/` empieza a depender de algo nuevo de arriba. Hoy son 20 archivos y 62 nombres anotados, y la lista solo puede encoger.
+- **Código muerto fuera:** el catálogo viejo del libro y tres funciones sueltas que nadie llamaba.
+- **Suelo del bosque:** su shader calculaba lo mismo hasta once veces por píxel. Ahorra 1,5–1,6 ms de GPU en el Bosque 01 con la misma imagen; en cueva y ruinas no se nota. Probado y descartado: repartir el suelo en bloques (0 ms). Detalle en `docs/rendimiento/gpu_suelo_bosque_2026-12-26.md`.
+- **Ojo:** `Performance.TIME_PROCESS` es el peor fotograma de cada segundo, no la media.
+- **Pruebas:** 50 en paralelo con `tools/pruebas_paralelo.ps1` (nuevo), 49 bien y ningún fallo nuevo. La roja, `prueba_carga_impacto_toy`, ya lo estaba (2 fallos).
+- **Falta:** jugarlo y que Pablo decida la fusión y el MSAA (de 4x a 2x, unos 2 ms).

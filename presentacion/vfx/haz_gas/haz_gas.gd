@@ -630,13 +630,6 @@ func poner_vista(v: String) -> void:
 		_colocar_camara()
 
 
-## Cámara propia en coordenadas de MUNDO (las capturas del toon la ponen igual que la del FuegoToy del lab).
-func camara_mundo(desde: Vector3, mira: Vector3, fov: float = 60.0) -> void:
-	_cam.fov = fov
-	_cam.global_position = desde
-	_cam.look_at(mira, Vector3.UP)
-
-
 ## Vista «lateral»: de lado al chorro y algo alta, a escala de juego (como las capturas laterales del haz del juego: herramientas/captura_haz_masa.gd).
 func camara_en_lateral() -> void:
 	_cam.fov = 40.0

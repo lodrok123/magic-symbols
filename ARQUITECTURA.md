@@ -64,10 +64,10 @@ clase `PruebaTest2`) con otro nivel.
 
 ## Mapa del código (22/12/2026)
 
-### Los tres archivos grandes, en capas
+### Los cuatro archivos grandes, en capas
 
-La maqueta, los puzles y el combate eran tres scripts de entre 5.800 y
-9.400 líneas. Cada uno es ahora una **cadena de herencia**: cada capa
+La maqueta, los puzles, el combate y el Lanzador (partido el 26/12) eran
+cuatro scripts de entre 4.700 y 9.400 líneas. Cada uno es ahora una **cadena de herencia**: cada capa
 `extends` la anterior y el archivo de siempre queda al final, con su ruta,
 su `class_name` y su ciclo de vida. Para quien los usa no cambia nada.
 
@@ -76,6 +76,7 @@ su `class_name` y su ciclo de vida. Para quien los usa no cambia nada.
 | `escenas/puzle.gd` (`Puzle3D`) | `escenas/puzle/`: `datos`, `bancal`, `clases` (puerta, vigía, cerrojo, cofre), `lector` (el texto del `.txt`), `reglas`, `piezas` (una función `_crear_<tipo>` por pieza) |
 | `presentacion/prueba_test2.gd` (`PruebaTest2`) | `presentacion/maqueta/`: `datos`, `shaders`, `rejilla_suelo`, `cauce`, `orilla_hielo`, `decorado_reactivos`, `cueva_ruinas`, `letras_nivel`, `personajes_hierba`, `estado_suelo`, `camara`, `bosque_agua` |
 | `enemigos/combate_3d.gd` (`Combate3D`) | `enemigos/combate/`: `datos`, `estados`, `danio`, `movimiento`, `elemental`, `empuje`, `ia_ataques`, `visual`, `muerte` |
+| `magia/lanzador_3d.gd` (`Lanzador3D`) | `magia/lanzador/`: `datos`, `clases` (Receta3D, Burbuja, MuroFuego, barreras…), `terreno`, `progresion`, `interfaz`, `construccion`, `trazado`, `disparo`, `haz`, `apuntado` |
 
 - **Dónde va lo nuevo.** Todas las constantes, variables y `@export` van en
   la capa `datos`. Una función va en la capa de su tema. Una capa puede usar
@@ -100,6 +101,32 @@ Lo que un laboratorio aporta al juego se muda a su carpeta de juego:
 `tools/mudar_rutas.py` mueve el archivo y corrige las rutas según
 `tools/mudanzas_laboratorios.json`, y se puede repetir después de fusionar
 una rama que use las rutas viejas.
+
+### El núcleo no depende de lo de arriba (26/12/2026)
+
+`nucleo/` son datos y reglas: no debería nombrar clases de `mundo/`,
+`magia/`, `enemigos/`, `presentacion/`… Hoy lo hacen 20 de sus archivos (62
+nombres), y por eso un solo ciclo une unos 400 scripts. La lista está en
+`DEUDA_NUCLEO`, dentro de `herramientas/prueba_capas.gd`, y **solo puede
+encoger**: una dependencia nueva hace fallar la prueba, y una ya quitada
+también, hasta que se borra de la lista. Para quitar una, el núcleo avisa
+con una señal, o recibe el dato o un `Callable`, o el archivo se muda a su
+carpeta si no era núcleo.
+
+### Efectos de los siete elementos
+
+`agua_toy.gd`, `fuego_toy.gd`… extienden
+`presentacion/vfx/toy/efecto_toy_figuras.gd` (ejes, vuelo, carga, suelta y
+fin del hechizo), que extiende `EfectoToy`. Lo común se cambia ahí, una
+vez. `figura` se queda en cada elemento: hielo y tierra tienen además
+`SUELO`.
+
+### Pasar varias pruebas a la vez
+
+`tools/pruebas_paralelo.ps1` lanza las pruebas en paralelo, cada una con el
+comando de su cabecera y con su propia carpeta de datos (no toca las
+partidas guardadas). Con `-Comparar <carpeta de otra pasada>` enseña solo
+los fallos nuevos.
 
 ---
 
@@ -1709,8 +1736,6 @@ lo que es diseño nuevo, en `docs/DISENO_FUTURO.md`):
   Decidir si se recupera o se retira `carried_element`.
 - **Quitarle a la maqueta** las lecturas de constantes de nivel y de
   privados (ver *Niveles*). Partida en capas ya está desde el 22/12.
-- **Partir `magia/lanzador_3d.gd`**, el script de juego más grande que
-  queda entero.
 - **Bugs conocidos**: el jugador se salta el muro estando elevado; el
   arquero recibe daño de más del circuito tras morir (tarea 1.2 del plan).
 - **Restos que confunden**: el indicador de voltereta de `page_hud.gd`

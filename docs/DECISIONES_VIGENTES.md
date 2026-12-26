@@ -124,7 +124,7 @@
 - **Sonidos grabados, no por código** (22/12, lámina contestada): trinos «trino que cae», voz «frase corta de actriz», tinta máxima y brasero de la linde con kalimba, arco «madera y aire», aviso con el cuerpo «tela que se tensa», secado «soplo suave», reja «hierro que cae»; aprobados también toque de reacción, aturdido, daño, empujón, consumido por el fuego, golpe sordo y hoja de madera. Se quedan como estaban el chorro de la tinaja y la bisagra del cofre.
 - **Diálogos sin voces** (22/12): de momento, murmullo sutil y cuadros de texto; nada de voces habladas, porque complican el proyecto. Los murmullos de Tipi y Collo están hechos por código: falta que Pablo los escuche.
 - **Recoger tinta** (22/12): no suena en cada gota; un sonido de recoger muy sutil, una vez por tanda.
-- **Código en capas** (22/12, «Sí, júntala»): puzles, maqueta y enemigos se editan en sus capas (`escenas/puzle/`, `presentacion/maqueta/`, `enemigos/combate/`), no en el archivo de siempre. El juego no usa nada de `laboratorios/` ni de `herramientas/`: lo vigila `prueba_capas`. Mapa en `ARQUITECTURA.md`.
+- **Código en capas** (22/12, «Sí, júntala»): puzles, maqueta, enemigos y, desde el 26/12, el Lanzador se editan en sus capas (`escenas/puzle/`, `presentacion/maqueta/`, `enemigos/combate/`, `magia/lanzador/`), no en el archivo de siempre. El juego no usa nada de `laboratorios/` ni de `herramientas/`: lo vigila `prueba_capas`. Mapa en `ARQUITECTURA.md`.
 - **Ruina moura abandonada** (25/12, Pablo: «hay un exceso de assets»; montado, sin jugar): por sala, un resto grande, una luz y maleza; como mucho, un resto doméstico. Se cambia en `VESTIDO`, de `herramientas/montar_gondemunde.py`.
 
 ## 7. Interfaz

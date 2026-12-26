@@ -95,7 +95,6 @@ func familia_catalogo(familia: Array) -> Array:
 	if not modo_demo or not Repertoire.DEMO_SIN_BARRERA_NI_ALTURA:
 		return familia
 	return familia.filter(func(g: Variant) -> bool: return not Repertoire.GLIFOS_FUERA_DE_DEMO.has(String(g)))
-const FAMILIA_CONDICIONES: Array = ["al impactar", "al acabar", "a la vez", "al rebotar"]
 ## Los textos de la ficha (frase, con qué vale, verbo) viven en `FichasGlifo` (23/11): son PROVISIONALES y los decide Pablo. Aquí solo van estos dos envoltorios.
 ## `ficha_de` devuelve [frase (una sola, la misma de la lámina), con qué vale].
 static func ficha_de(id: String) -> Array:
@@ -2188,41 +2187,6 @@ func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
 			break
 
 
-## Los recientes de la familia `fam` (como mucho 4), en pequeño; si no hay ninguno, un recordatorio de dónde está la hoja de catálogo.
-func _dibujar_recientes(fam: String, caja: Rect2) -> void:
-	var lista: Array = []
-	for id in recientes:
-		if (fam == "sello") == FAMILIA_SELLOS.has(String(id)) and TrazosRectos.texto_guia(String(id), fam == "sello") != "":
-			lista.append(String(id))
-	if lista.is_empty():
-		_texto(Vector2(caja.get_center().x, caja.get_center().y + 5.0), "Todas las runas: catálogo (cierre derecho)", 12, Color(TINTA, 0.40), true, caja.size.x)
-		return
-	var paso: float = minf(caja.size.x / 4.0, 52.0)
-	var x0: float = caja.get_center().x - paso * float(lista.size()) * 0.5
-	for k in range(lista.size()):
-		var celda := Rect2(Vector2(x0 + paso * float(k), caja.position.y), Vector2(paso, caja.size.y))
-		TrazosRectos.dibujar_guia(self, TrazosRectos.texto_guia(String(lista[k]), fam == "sello"), celda, Color(TINTA, 0.40), 1.3)
-
-
-func _dibujar_chuleta(fam: String, caja: Rect2) -> void:
-	var lista: PackedStringArray = Repertoire.active_elements() if fam == "sello" else Repertoire.active_sigils()
-	var n: int = 0
-	for nombre in lista:
-		if TrazosRectos.texto_guia(nombre, fam == "sello") != "":
-			n += 1
-	if n == 0:
-		return
-	var paso: float = minf(caja.size.x / float(n), 44.0)
-	var x0: float = caja.get_center().x - paso * float(n) * 0.5
-	var k: int = 0
-	for nombre in lista:
-		var t: String = TrazosRectos.texto_guia(nombre, fam == "sello")
-		if t == "":
-			continue
-		TrazosRectos.dibujar_guia(self, t, Rect2(Vector2(x0 + paso * float(k), caja.position.y), Vector2(paso, caja.size.y)), Color(TINTA, 0.35), 1.2)
-		k += 1
-
-
 func _dibujar_conjuro() -> void:
 	var c: Grimorio = caster()
 	if c == null:
@@ -2718,8 +2682,6 @@ func _dibujar_notas() -> void:
 
 ## 22/12/2026: el rótulo de una categoría ocupa esta parte de una fila de runa.
 const ROTULO_FILA_K: float = 0.55
-## 22/12/2026: alto (px) que el catálogo reserva como mínimo para la ficha de abajo; sin él, se omiten las condiciones bloqueadas.
-const ALTO_MIN_FICHA: float = 120.0
 
 
 ## Cuántas filas de runa «cuestan» estos grupos (cada runa una, cada rótulo `ROTULO_FILA_K`): para repartir el alto de la hoja.
@@ -3040,96 +3002,6 @@ func texto_capacidad() -> String:
 	var cap_s: String = str(Repertoire.max_elementos) if Repertoire.max_elementos > 0 else "∞"
 	var cap_g: String = str(Repertoire.max_glifos) if Repertoire.max_glifos > 0 else "∞"
 	return "sellos %d/%s · glifos %d/%s" % [Repertoire.active_elements().size(), cap_s, Repertoire.active_sigils().size(), cap_g]
-
-
-## LA HOJA DE CATÁLOGO, sobre la página izquierda (ver FAMILIA_* y FICHAS): sellos aparte, FORMA, POTENCIA y CONDICIONES (bloqueadas), en huecos fijos con candado
-## lo que aún no se tiene, y la FICHA del elegido al pie, con su trazo animado y «Practicar». Clic en un símbolo = su ficha; «Practicar» = su gesto en la zona de trazado.
-func _dibujar_catalogo() -> void:
-	var l: Rect2 = pagina_izq()
-	var x0: float = l.position.x + 18.0
-	var ancho: float = l.size.x - 36.0
-	var y: float = l.position.y + 26.0
-	_texto(Vector2(l.get_center().x, y), "Catálogo · %s" % texto_capacidad(), 16, TINTA, true, ancho)
-	y += 16.0
-	var r: float = clampf(ancho / 9.0 * 0.40, 12.0, 20.0)        # radio de un hueco: caben 9 en una fila
-	var paso: float = ancho / 9.0
-	y = _fila_familia("SELLOS", "", FAMILIA_SELLOS, x0, y, paso, r)
-	# 22/12/2026: los glifos por categoría (Forma · Lugar · Viaje · Tiempo · Eco), solo las que ya tienen algo conocido; lo que falta de ellas sale con candado.
-	for grupo in grupos_de_tab("glifos", true):
-		y = _fila_familia(String(grupo[0]).to_upper(), "", grupo[1] as Array, x0, y, paso, r)
-	# Condiciones: la página de dos círculos (H12, H15), aún bloqueadas. Si con tantas categorías no quedaría sitio para la ficha, se omiten.
-	var alto_condiciones: float = 20.0 + 22.0 + 12.0
-	if l.end.y - 14.0 - y - alto_condiciones >= ALTO_MIN_FICHA:
-		_texto(Vector2(x0, y + 12.0), "CONDICIONES · dos círculos", 13, TINTA, false, ancho)
-		var cx: float = x0
-		var ch: float = 22.0
-		for cnd in FAMILIA_CONDICIONES:
-			var w: float = (ancho - 12.0) / float(FAMILIA_CONDICIONES.size())
-			var rr := Rect2(Vector2(cx, y + 20.0), Vector2(w - 4.0, ch))
-			draw_rect(rr, Color(TINTA, 0.06))
-			draw_rect(rr, Color(TINTA, 0.25), false, 1.0)
-			_candado(Vector2(rr.position.x + 10.0, rr.get_center().y), 4.0)
-			_texto(Vector2(rr.get_center().x + 6.0, rr.get_center().y + 5.0), String(cnd), 11, Color(TINTA, 0.45), true, rr.size.x - 20.0)
-			cx += w
-		y += alto_condiciones
-	# La ficha del elegido, fija al pie (no flota: no tapa nada).
-	_dibujar_ficha(Rect2(Vector2(x0, y), Vector2(ancho, l.end.y - 14.0 - y)))
-
-
-## Una familia: su rótulo y sus huecos fijos (hasta 9 por fila). Lo conocido con su runa (clic = ficha); lo que falta, con candado. Devuelve la y de debajo.
-func _fila_familia(titulo: String, nota: String, ids: Array, x0: float, y: float, paso: float, r: float) -> float:
-	_texto(Vector2(x0, y + 12.0), titulo + ("" if nota == "" else "  · " + nota), 13, TINTA, false, paso * 9.0)
-	var cy: float = y + 22.0 + r
-	for k in range(ids.size()):
-		var id: String = String(ids[k])
-		var p := Vector2(x0 + paso * (float(k) + 0.5), cy)
-		var sel: bool = sel_catalogo == id
-		var tiene: bool = conocido(id)
-		draw_circle(p, r, Color(PERGAMINO_SOMBRA, 0.35) if tiene else Color(TINTA, 0.06))
-		draw_arc(p, r, 0.0, TAU, 32, _c_sel if sel else Color(TINTA, 0.40 if tiene else 0.20), 2.0 if sel else 1.0, true)
-		_botones["cat:%s" % id] = Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0)
-		if tiene:
-			var tex: Texture2D = _textura_de(id)
-			if tex != null:
-				draw_texture_rect(tex, Rect2(p - Vector2(r, r) * 0.68, Vector2(r, r) * 1.36), false, TINTA)
-			else:
-				var t: String = TrazosRectos.texto_guia(id, FAMILIA_SELLOS.has(id))
-				if t != "":
-					TrazosRectos.dibujar_guia(self, t, Rect2(p - Vector2(r, r) * 0.8, Vector2(r, r) * 1.6), TINTA, 1.4)
-		else:
-			_candado(p, r * 0.45)
-	return cy + r + 8.0
-
-
-func _candado(p: Vector2, s: float) -> void:
-	var col := Color(TINTA, 0.35)
-	draw_rect(Rect2(p + Vector2(-s, -s * 0.1), Vector2(s * 2.0, s * 1.3)), col)
-	draw_arc(p + Vector2(0.0, -s * 0.1), s * 0.65, PI, TAU, 12, col, 1.6, true)
-
-
-## La ficha (H8): nombre, una frase, con qué vale y el trazo animado; «Practicar» lo lleva a la zona de trazado. Lo que aún no se tiene, bloqueado.
-func _dibujar_ficha(caja: Rect2) -> void:
-	if caja.size.y < 40.0:
-		return
-	draw_rect(caja, Color(PERGAMINO_SOMBRA, 0.30))
-	draw_rect(caja, Color(TINTA, 0.30), false, 1.0)
-	var id: String = sel_catalogo
-	var tiene: bool = conocido(id)
-	var lado: float = minf(caja.size.y - 16.0, caja.size.x * 0.32)
-	var caja_trazo := Rect2(Vector2(caja.end.x - lado - 8.0, caja.position.y + 8.0), Vector2(lado, lado))
-	var ancho_txt: float = caja.size.x - lado - 28.0
-	var x: float = caja.position.x + 10.0
-	var nombre: String = _nombre_simbolo(id)
-	var futhark: String = String(GestureLibrary.BIBLIA.get(id, {}).get("futhark", "")) if GestureLibrary.BIBLIA.has(id) else ""
-	_texto(Vector2(x, caja.position.y + 22.0), ("%s %s" % [futhark, nombre]).strip_edges() + ("" if tiene else "  · bloqueado"), 16, TINTA, false, ancho_txt)
-	var f: Array = ficha_de(id)
-	_texto(Vector2(x, caja.position.y + 44.0), String(f[0]) if tiene else "Aún no lo tienes.", 13, Color(TINTA, 0.85), false, ancho_txt)
-	if tiene and String(f[1]) != "":
-		_texto(Vector2(x, caja.position.y + 64.0), "Vale con: %s" % String(f[1]), 12, Color(TINTA, 0.65), false, ancho_txt)
-	var t: String = TrazosRectos.texto_guia(id, FAMILIA_SELLOS.has(id))
-	if tiene and t != "":
-		_guia_animada(t, caja_trazo, clampf(_t_practica / T_PRACTICA, 0.0, 1.0))
-		_boton("practicar_sel", Rect2(Vector2(x, caja.end.y - 34.0), Vector2(110.0, 26.0)), "▶ Practicar")
 
 
 ## Estructura C (anidación, H12): principal arriba a la izquierda, hijo abajo a la derecha, cada uno con su doble contorno, y un enlace con la condición y su dirección.
