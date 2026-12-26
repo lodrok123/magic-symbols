@@ -18915,3 +18915,14 @@ Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modifi
 - **Decidido por Pablo (26/12):** fuego aceptado con sus mandos del lab («se sienten como un lanzallamas») y agua aceptada con la propuesta «manguera a presión» (gif en `docs/capturas/vfx_en_juego/haz_gas_identidad/`). Estos dos sí cambian el gas. Viento y rayo, sin veredicto. En el lab del gas, Z vuelve a cambiar de elemento (la reacción pasa a AvPág / RePág) y Tab alterna la identidad.
 - **Decidido por Pablo (26/12):** viento aceptado con la propuesta «vendaval» (líneas más largas y ordenadas, más velocidad, el golpe abre más; gif en la misma carpeta). Falta el rayo.
 - **Decidido por Pablo (26/12):** rayo aceptado con la propuesta «arco voltaico» (solo dibujo: rayo principal más gordo y quebrado, menos arcos y chispas). Los cuatro elementos del haz de gas quedan aceptados. Pendiente: los tres fallos antiguos de la prueba del rayo con ventana y revisar los pesos de la reacción acotada.
+
+## 26/12/2026 · Canouro: pulido de la animación de combate
+- **Pablo (chat, 26/12):** «Vamos a pulir la animacion del canouro cuando pelea prepara referencias y pule su combate. Propon ideas y implementalas en el combate para playtestear».
+- **Diagnóstico** (tiras de los 33 gestos, `herramientas/tiras_canouro_combate.gd`): cola y orejas rígidas, boca cerrada en 20 gestos, nunca mira con la cabeza, la guardia es una estatua, los avisos son rampas lentas y el zarpazo no se queda clavado. El choque con el muro, la derrota y la guarida ya estaban bien y no se tocan.
+- **Referencias e ideas:** `docs/conceptos/canouro_combate/REFERENCIAS.md` (Sif, Monster Hunter, Psychonauts 2; lobo, gato, toro). Cinco reglas: un aviso por ataque, lento antes y seco al pegar, cola y orejas llegan tarde, siempre te mira, la boca cuenta el estado.
+- **Hecho, encima de los gestos y sin tocarlos:** `presentacion/canouro_pulido.gd` (mirada, boca, orejas, cola con inercia, cabeza que niega o tiembla, empuje del cuerpo) y, en `canouro_actuacion.gd`, el ritmo del zarpazo y del golpe de suelo (el impacto no se mueve) y temblor de cámara en tres golpes. Vale para `Canouro.tscn` y la Cueva del Canouro de la ruta.
+- **Comparar:** Alt+F7 en la pelea. Hojas de antes y después en `docs/conceptos/canouro_combate/despues/`. Cada parte tiene su interruptor y sus constantes.
+- **Límite:** los pies del esqueleto van en huesos aparte, así que no se pueden mover patas a mano. Mordisco, escarbar, cojera y golpe a dos garras piden gestos nuevos en Blender (tarjeta en Ideas).
+- **Pruebas:** `prueba_canouro_pulido` (nueva) 28 OK; `prueba_canouro_completo` 85 OK y el fallo que ya tenía («Reaparecen las motas»); `prueba_canouro_ruta` 86 OK; combate entero con ventana, 0 fallos. Ojo: `prueba_canouro_ruta` pisa el autoguardado real (se copió y se restauró).
+- **Cambio fuera del Canouro:** una línea en `jugador_3d.gd` para que Alt+F7 no cambie también el pigmento (F7).
+- **Falta:** jugarlo.

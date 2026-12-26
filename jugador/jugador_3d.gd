@@ -1310,7 +1310,7 @@ func _process(delta: float) -> void:
 	_t_sin_combate += delta
 	tinta.actualizar(delta, _t_sin_combate < TINTA_COMBATE)
 	# F7: cambia de pigmento (comando de prueba hasta que haya recetas y mochila de pigmentos). F8 no: es "detener" en el editor de Godot.
-	var f7: bool = Input.is_key_pressed(KEY_F7) and Repertoire.teclas_de_prueba()      # 7/12 (MS-75): no en los kits de demo
+	var f7: bool = Input.is_key_pressed(KEY_F7) and not Input.is_key_pressed(KEY_ALT) and Repertoire.teclas_de_prueba()      # 7/12 (MS-75): no en los kits de demo. 26/12: Alt+F7 es el pulido del Canouro
 	if f7 and not _f7_previa:
 		tinta.siguiente_pigmento()
 		if lanz != null:
