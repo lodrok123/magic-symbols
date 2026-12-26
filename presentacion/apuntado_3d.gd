@@ -345,7 +345,10 @@ func carga(fraccion: float, lista: bool, pos: Vector3, posible: bool = true) -> 
 	carga_dibujada = clampf(fraccion, 0.0, 1.0)
 	var m2: ShaderMaterial = (anillo_carga.mesh as PlaneMesh).material as ShaderMaterial
 	m2.set_shader_parameter("llenado", carga_dibujada)
-	m2.set_shader_parameter("color", COLOR_NO if not posible else (COLOR_CARGA_LISTA if lista else COLOR_CARGA))
+	# Reservar el dorado completo para la confirmación del lanzador.
+	var aviso: float = 0.55 * smoothstep(0.60, 1.0, carga_dibujada)
+	var tinta_carga: Color = COLOR_CARGA_LISTA if lista else COLOR_CARGA.lerp(COLOR_CARGA_LISTA, aviso)
+	m2.set_shader_parameter("color", tinta_carga if posible else COLOR_NO)
 	if lista and not carga_completa:
 		carga_completa = true
 		pulsos_carga += 1

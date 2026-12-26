@@ -41,7 +41,7 @@ prueba_gestos_raido_permanencia ; MS-? ; mal, 1 fallos (22/12)
 prueba_glifos_dibujables ; MS-534 ; mal, 9 fallos (22/12)
 prueba_golpe ; MS-43 ; mal, 1 fallos (22/12)
 prueba_haz_tamano ; MS-? ; sale con -1073741819, 0 fallos (22/12)
-prueba_hechizo_golden ; MS-43 ; mal, 126506 fallos
+prueba_hechizo_golden ; MS-43 ; foto del 23/11, anterior a decisiones del 28/11 al 18/12 (24/12: 139888); la vigila prueba_recetas_demo
 prueba_ia_fuego_obstaculos ; MS-430 ; mal, 1 fallos (22/12)
 prueba_input_map ; MS-387 ; mal, 2 fallos (22/12)
 prueba_interfaz_u1_u4 ; MS-43 ; mal, 4 fallos (22/12)

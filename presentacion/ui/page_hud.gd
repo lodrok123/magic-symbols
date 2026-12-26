@@ -188,6 +188,12 @@ func _draw() -> void:
 		var resto: float = caster.page_cooldown_fraction(i)
 		if resto > 0.0:
 			draw_arc(centro, radio * 0.5, -PI * 0.5, -PI * 0.5 + TAU * resto, 24, VELO, radio, true)
+			var fin_velo: float = -PI * 0.5 + TAU * clampf(resto, 0.0, 1.0)
+			var borde_velo: float = maxf(1.0, radio - 4.0)
+			var marca: Vector2 = centro + Vector2.from_angle(fin_velo) * borde_velo
+			draw_arc(centro, borde_velo, -PI * 0.5, fin_velo, 40, Color(1.0, 0.96, 0.81, 0.92), 1.5, true)
+			draw_circle(marca, 2.8, TINTA)
+			draw_circle(marca, 1.7, Color.WHITE)
 
 		draw_arc(centro, radio, 0.0, TAU, 24, TINTA if activa else TINTA_SUAVE,
 			2.5 if activa else 1.5, true)
@@ -198,6 +204,12 @@ func _draw() -> void:
 		if k_no > 0.0:
 			draw_arc(centro, radio + 2.0, 0.0, TAU, 24, Color(ROJO_NO, k_no), 3.0, true)
 		if i == _sobre_i:
+			if _sobre_lista:
+				# Dos muescas visibles incluso con el color desaturado.
+				for lado in [Vector2.LEFT, Vector2.RIGHT]:
+					var eje: Vector2 = lado
+					draw_line(centro + eje * (radio - 7.0), centro + eje * radio, TINTA, 5.0, true)
+					draw_line(centro + eje * (radio - 6.0), centro + eje * radio, Color.WHITE, 2.0, true)
 			var latido: float = LATIDO_SOBRECARGA_PX * (0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * VEL_LATIDO_SOBRECARGA)) if _sobre_lista else 0.0
 			draw_arc(centro, radio + 5.0 + latido, -PI * 0.5, -PI * 0.5 + TAU * (1.0 if _sobre_lista else _sobre_f), 32, COLOR_SOBRECARGA if _sobre_lista else TINTA, 3.0, true)
 		if i == _destello_i:

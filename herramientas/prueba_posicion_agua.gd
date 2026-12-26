@@ -4,7 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   · AGUA + posición (sin suelo, sin flecha): el agua NACE en la casilla señalada, a ≤ 3 casillas (`Lanzador3D.ALCANCE_ORIGEN`), aunque haya un MURO BAJO (una casilla bloqueada de grosor 1 a nivel del suelo) entre medias,
 ##     y llena/moja allí (la simulación de agua ve agua en la casilla);
 ##   · agua SIN posición (el toque básico) nace delante de la jugadora: la casilla de detrás del muro sigue seca;
-##   · los rechazos de siempre siguen: fuera del alcance (> 3 casillas), pegado a la jugadora (< 1 casilla), un muro GRUESO o un bloque alto (altura ≥ 1) sí tapan el punto, y el punto en una casilla bloqueada.
+##   · los rechazos de siempre siguen: fuera del alcance (> 3 casillas), (la propia casilla vale desde el 24/12: `Lanzador3D.POSICION_BAJO_PIES`), un muro GRUESO o un bloque alto (altura ≥ 1) sí tapan el punto, y el punto en una casilla bloqueada.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_posicion_agua.gd
 
 const T_LLENADO_S: float = 1.5         ## lo que se espera para mirar el agua recién echada (el chorro tarda ~0,8 s en caer; luego la simulación la reparte y la absorbe)
@@ -171,7 +171,7 @@ func _rechazos() -> void:
 	var lejos: String = lanzador.rechazo_de_construccion(datos, _centro(_libre + Vector2i(4, 0)), dir)
 	_ok("R1 a 4 casillas: «%s»" % lejos, lejos == "queda fuera de tu alcance")
 	var pegado: String = lanzador.rechazo_de_construccion(datos, jugador.position + Vector3(0.3, 0, 0), dir)
-	_ok("R2 pegado a la jugadora: «%s»" % pegado, pegado.begins_with("Posición"))
+	_ok("R2 en la propia casilla vale (24/12, bajo los pies): «%s»" % pegado, pegado == "")
 	# Un muro GRUESO (2 casillas seguidas) sí tapa el punto.
 	Lanzador3D.bloquear_celda(_libre + Vector2i(1, 0))
 	var grueso: String = lanzador.rechazo_de_construccion(datos, _centro(_libre + Vector2i(3, 0)), dir)

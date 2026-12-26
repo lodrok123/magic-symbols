@@ -47,7 +47,9 @@ const TIEMPO_LANZAR: float = 0.3           ## Engine.time_scale mientras se apun
 const TIEMPO_LIBRO: float = 0.3             ## Engine.time_scale con el libro abierto: ya no pausa, los goblins siguen (5.2)
 const RALENTIZADO: float = TIEMPO_LANZAR
 const ALCANCE_ORIGEN: float = 3.0           ## casillas: radio del anillo que se dibuja al apuntar (el hechizo NO nace ahí: 5.1)
-const RADIO_MIN_POSICION: float = 1.0       ## casillas libres alrededor de la jugadora al usar el glifo Posición
+const RADIO_MIN_POSICION: float = 1.0       ## casillas libres alrededor de la jugadora al usar el glifo Posición (solo con POSICION_BAJO_PIES apagado)
+## 24/12/2026 (Pablo: «Bajo los pies», variante B): con Posición la propia casilla también vale y no hay distancia mínima. false = la regla anterior.
+static var POSICION_BAJO_PIES: bool = true
 const TOLERANCIA_ALCANCE_U: float = 0.05    ## u: holgura al comparar el origen con el borde del anillo (el origen vivo se recorta justo en el borde)
 const ARRASTRE_MINIMO: float = 0.45        ## casillas: menos que esto es un clic, no un arrastre
 const TIEMPO_MAX_MODO: float = 12.0         ## segundos de reloj: pasado esto se cancela solo
@@ -244,6 +246,11 @@ var _marca_alcance: MeshInstance3D = null
 var _marca_radio_minimo: MeshInstance3D = null
 var _prev_casillas: Array = []                 ## 8.8: una caja por casilla que ocupará el hechizo (previsualización al apuntar)
 var _prev_color: Color = Color.WHITE
+## 26/12/2026: al apuntar un hechizo con `en_punto`, todas las casillas al alcance marcadas en el suelo, valgan o no (presentacion/casillas_posicion_3d.gd). Solo dibujo.
+## false = como antes (solo el anillo y la casilla apuntada).
+static var CASILLAS_POSICION: bool = true
+const CASILLAS_POSICION_3D = preload("res://presentacion/casillas_posicion_3d.gd")
+var _marca_casillas: Node3D = null
 ## Preparación por función: solo dibujo, no cambia el cast point ni la física.
 const PREVISION_CASTEO = preload("res://magia/prevision_casteo_3d.gd")
 static var PREVISION_CASTEO_ACTIVA: bool = true
@@ -716,6 +723,7 @@ func _precalentar_apuntado() -> void:
 		Input.set_custom_mouse_cursor(null)       # (si aun así lo cambió, se devuelve el del sistema)
 	cursor_puesto = cursor_antes
 	Sensacion3D.toro_carga()
+	CASILLAS_POSICION_3D.sombreador()
 	for m in [_marca_origen, _marca_flecha, _marca_alcance, _marca_radio_minimo, _apuntado, _vista_reaccion]:
 		if m != null and is_instance_valid(m):
 			(m as Node3D).visible = false
@@ -1172,7 +1180,7 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:
-		salida.append("Se planta en el suelo donde apuntas" if hechizo.glifos.has("posicion") else "Se planta a tus pies")
+		salida.append(("Se planta donde apuntas o bajo tus pies" if POSICION_BAJO_PIES else "Se planta en el suelo donde apuntas") if hechizo.glifos.has("posicion") else "Se planta a tus pies")
 		if GlifoSuelo.es_tramo(hechizo):
 			salida.append("Tiende suelo: %d casillas hacia donde apuntas" % GlifoSuelo.largo_tramo(hechizo))
 	if hechizo != null:
@@ -1474,6 +1482,7 @@ func _salir_modo(lanzando: bool = false) -> void:
 	for m in [_marca_origen, _marca_flecha, _marca_alcance, _marca_radio_minimo]:
 		if m != null and is_instance_valid(m):
 			(m as Node).queue_free()
+	_quitar_casillas_posicion()
 	_marca_origen = null
 	_marca_flecha = null
 	_marca_alcance = null
@@ -1568,12 +1577,23 @@ func _calcular_origen_vivo() -> void:
 	if bool(_preparado.get("en_punto", false)):
 		var hechizo: Hechizo = _preparado.get("hechizo") as Hechizo
 		if hechizo != null and hechizo.glifos.has("posicion"):
-			_origen_vivo = yo + hacia
+			_origen_vivo = yo if en_su_casilla(yo + hacia) else yo + hacia
 			return
 		var tope: float = ALCANCE_ORIGEN * Terreno3D.casilla
 		if hacia.length() > tope:
 			hacia = hacia.normalized() * tope
 		_origen_vivo = Vector3(yo.x + hacia.x, yo.y, yo.z + hacia.z)
+
+
+## Con Posición, ¿el punto `p` cae en la casilla de la jugadora y vale lanzar ahí?
+func en_su_casilla(p: Vector3) -> bool:
+	return POSICION_BAJO_PIES and jugador != null and celda_de(p) == celda_de((jugador as Node3D).position)
+
+
+## ¿Se está apuntando un hechizo que puede nacer en la propia casilla? La cámara A lo mira para dejar bajar la retícula hasta los pies.
+func apunta_a_los_pies() -> bool:
+	var h: Hechizo = _preparado.get("hechizo") as Hechizo
+	return POSICION_BAJO_PIES and modo_lanzar and h != null and h.glifos.has("posicion")
 
 
 ## Dirección con la que sale ahora: el arrastre desde el origen fijado; sin arrastre, de ti hacia el origen.
@@ -2264,7 +2284,7 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 		var t: Array = tiempos_conjuro(elemento)
 		PlayLog.event("conjuro", {"pagina": indice + 1, "elemento": datos["elemento_nombre"], "runa": t[0], "voluta": t[1], "forma": t[2],
 			"previsto": snappedf(float(t[0]) + float(t[1]) + float(t[2]), 0.01), "retardo": snappedf(retardo, 0.01), "interrumpido": false})
-	PlayLog3D.manifestaciones(n, forma, elemento)
+	PlayLog3D.manifestaciones(n, forma, elemento, datos.get("glifos", []))
 	Estadisticas.contar_lanzamiento(indice + 1, String(datos.get("elemento_nombre", elemento)), datos["glifos"] if datos.get("glifos") is Array else [])      # M1 (22/11): por página y por receta
 	if indice >= 0 and indice < Repertoire.paginas.size() and indice != prestamo_indice and not prestamo_en_curso:
 		Repertoire.recordar(Repertoire.paginas[indice], nombre_pagina(indice))          # 22/12: el libro recuerda lo que ha lanzado
@@ -2446,7 +2466,7 @@ func _crear_marcadores(color: Color) -> void:
 	_marca_alcance = Apuntado3D.disco(2.0 * ALCANCE_ORIGEN * Terreno3D.casilla, Color(_prev_color, 0.6), 0.06, 64.0, false, false, 0.02)
 	mundo.add_child(_marca_alcance)
 	var hechizo: Hechizo = _preparado.get("hechizo") as Hechizo
-	if hechizo != null and hechizo.glifos.has("posicion"):
+	if hechizo != null and hechizo.glifos.has("posicion") and not POSICION_BAJO_PIES:
 		_marca_radio_minimo = Apuntado3D.disco(2.0 * RADIO_MIN_POSICION * Terreno3D.casilla, Apuntado3D.COLOR_NO, 0.06, 24.0)
 		mundo.add_child(_marca_radio_minimo)
 	_marca_flecha = MeshInstance3D.new()          # se queda (lo miran las pruebas de A1), pero la flecha la dibuja ya `Apuntado3D` siguiendo el vuelo real
@@ -2490,6 +2510,23 @@ func _pintar_marcadores() -> void:
 	var largo: float = 1.1 * Terreno3D.casilla
 	_marca_flecha.position = o + d * largo * 0.5 + Vector3(0, 0.1, 0)
 	_pintar_previsualizacion(o, d)
+	_pintar_casillas_posicion(d)
+
+
+func _pintar_casillas_posicion(dir: Vector3) -> void:
+	if not CASILLAS_POSICION or not bool(_preparado.get("en_punto", false)):
+		_quitar_casillas_posicion()
+		return
+	if not is_instance_valid(_marca_casillas):
+		_marca_casillas = CASILLAS_POSICION_3D.new()
+		mundo.add_child(_marca_casillas)
+	_marca_casillas.call("actualizar", self, _preparado, dir, _prev_color, _prev_casillas)
+
+
+func _quitar_casillas_posicion() -> void:
+	if is_instance_valid(_marca_casillas):
+		_marca_casillas.queue_free()
+	_marca_casillas = null
 
 
 ## 8.8 / R3: las casillas que ocupará el hechizo y su altura, calculadas con la MISMA geometría con la que se lanza (así lo que se ve es lo
@@ -3020,6 +3057,8 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 			VfxToyJuego.aura_viento(obj, 0.85)
 		return false
 	var reacciona: bool = reacciona_a(obj, rune, dir, hechizo)
+	if not reacciona and empuje.is_empty():
+		_contacto_sin_efecto(obj)
 	if sopla and (reacciona or not empuje.is_empty()):
 		VfxToyJuego.aura_viento(obj, 0.85)
 	if activable and reacciona and fx != null and is_instance_valid(fx):
@@ -3027,7 +3066,7 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 	ultimo_impacto = punto
 	ultimo_nivel = nivel
 	# 14/10: qué objeto recibe el golpe (el registro de partida solo decía los lanzamientos, no a quién llegaban).
-	PlayLog.event("golpe_objeto", {"objeto": _nombre_de_objeto(obj), "elemento": Objetos.elemento_de(rune), "reacciona": reacciona,
+	PlayLog.event("golpe_objeto", {"objeto": _nombre_de_objeto(obj), "pieza": String(obj.name), "elemento": Objetos.elemento_de(rune), "reacciona": reacciona,
 		"punto": [snappedf(punto.x, 0.1), snappedf(punto.y, 0.1), snappedf(punto.z, 0.1)]})
 	if hechizo != null and _admite_hechizo(obj, "on_spell_hit"):
 		obj.call("on_spell_hit", rune, dir, hechizo)
@@ -3037,6 +3076,20 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 	ultimo_nivel = 0
 	ultimo_gesto = ""
 	return reacciona
+
+
+## 26/12 (Fase 5): el objeto acusa un golpe que no le hace nada, con un temblor leve (el destello y el sonido del choque ya los pone `Sensacion3D.impacto_mundo`).
+## Lo pide a quien tenga `contacto_sin_efecto`; con veda por objeto, para que un haz sostenido no lo tenga temblando.
+const VEDA_SIN_EFECTO_MS: int = 420
+
+func _contacto_sin_efecto(obj: Node) -> void:
+	if not Sensacion3D.ACTIVA or not obj.has_method("contacto_sin_efecto"):
+		return
+	var ms: int = Time.get_ticks_msec()
+	if ms < int(obj.get_meta(&"sin_efecto_hasta_ms", 0)):
+		return
+	obj.set_meta(&"sin_efecto_hasta_ms", ms + VEDA_SIN_EFECTO_MS)
+	obj.call("contacto_sin_efecto")
 
 
 ## 21/12: la FORMA del golpe que está recibiendo un objeto (`Materia.gesto`). Con el Hechizo delante manda él (la previsión pregunta sin golpear); sin él, la del golpe en curso.
@@ -3419,27 +3472,14 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	if h.suelo:
 		if h.glifos.has("posicion"):
 			# 28/11: con posición el suelo se planta en la casilla apuntada, con los mismos rechazos de alcance y línea libre que la posición de siempre (lo del vacío o el agua lo dice `GlifoSuelo.rechazo`)
-			var yo_s: Vector3 = (jugador as Node3D).position
-			var distancia_s: float = Vector2(origen.x - yo_s.x, origen.z - yo_s.z).length()
-			if distancia_s < RADIO_MIN_POSICION * Terreno3D.casilla or celda_de(origen) == celda_de(yo_s):
-				return "Posición: apunta al menos a una casilla de ti"
-			if distancia_s > ALCANCE_ORIGEN * Terreno3D.casilla + TOLERANCIA_ALCANCE_U:
-				return "queda fuera de tu alcance"
-			if not linea_libre_posicion(yo_s, origen):
-				return "algo tapa el punto"
+			var motivo_s: String = _rechazo_de_posicion(h, origen)
+			if motivo_s != "":
+				return motivo_s
 		return GlifoSuelo.rechazo(self, h, origen, dir)       # ᛒ suelo: lo que no se puede plantar ahí (agua con tierra, vacío, casilla ocupada…) se dice ANTES de cobrar
 	if h.glifos.has("posicion"):
-		var yo: Vector3 = (jugador as Node3D).position
-		var distancia: float = Vector2(origen.x - yo.x, origen.z - yo.z).length()
-		var destino: Vector2i = celda_de(origen)
-		if distancia < RADIO_MIN_POSICION * Terreno3D.casilla or destino == celda_de(yo):
-			return "Posición: apunta al menos a una casilla de ti"
-		if distancia > ALCANCE_ORIGEN * Terreno3D.casilla + TOLERANCIA_ALCANCE_U:
-			return "queda fuera de tu alcance"
-		if not en_mapa(destino) or Terreno3D.es_vacio(destino) or (bloqueada(destino) and not _solo_agua_bloquea(destino)):
-			return "el punto necesita suelo libre"
-		if not linea_libre_posicion(yo, origen):       # 8/12: un muro bajo (grosor 1) no la tapa: la posición lanza por encima
-			return "algo tapa el punto"
+		var motivo_p: String = _rechazo_de_posicion(h, origen)
+		if motivo_p != "":
+			return motivo_p
 		if h.solidez > 0.0 and not h.viaja and dir != Vector3.ZERO:
 			for c in GeometriaV2.celdas(h.geo(), Vector2(origen.x, origen.z), Vector2(dir.x, dir.z), Terreno3D.casilla):
 				var motivo: String = puede_construir_en(c, h.niveles)
@@ -3479,6 +3519,23 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	if h.es_plataforma_tierra():
 		return _rechazo_anclaje_tierra(c)
 	return puede_construir_en(c, h.niveles, rune.deja == "helado")
+
+
+## ¿Vale el punto señalado con el glifo Posición? "" = sí. La única copia de la regla: distancia, alcance, suelo libre y línea de visión.
+## El suelo (ᛒ) no mira aquí el vacío ni lo ocupado: lo dice `GlifoSuelo.rechazo`, que sabe tender sobre una sima.
+func _rechazo_de_posicion(h: Hechizo, origen: Vector3) -> String:
+	var yo: Vector3 = (jugador as Node3D).position
+	var destino: Vector2i = celda_de(origen)
+	var distancia: float = Vector2(origen.x - yo.x, origen.z - yo.z).length()
+	if not POSICION_BAJO_PIES and (distancia < RADIO_MIN_POSICION * Terreno3D.casilla or destino == celda_de(yo)):
+		return "Posición: apunta al menos a una casilla de ti"
+	if distancia > ALCANCE_ORIGEN * Terreno3D.casilla + TOLERANCIA_ALCANCE_U:
+		return "queda fuera de tu alcance"
+	if not h.suelo and (not en_mapa(destino) or Terreno3D.es_vacio(destino) or (bloqueada(destino) and not _solo_agua_bloquea(destino))):
+		return "el punto necesita suelo libre"
+	if not en_su_casilla(origen) and not linea_libre_posicion(yo, origen):       # 8/12: un muro bajo (grosor 1) no la tapa: la posición lanza por encima
+		return "algo tapa el punto"
+	return ""
 
 
 ## 7/12/2026 (Pablo, D02) · TOQUE BÁSICO: la casilla donde actúa. La de DELANTE de la jugadora según el eje dominante de lo apuntado (el mismo criterio que `GlifoSuelo.celda_base` y el tramo de tierra:
@@ -4113,148 +4170,7 @@ func clear_sequence() -> void:
 ## Z = hacia delante, X = de lado, Y = arriba. NACE EN LA MANO y QUIETO: el elipsoide se estira hacia delante manteniendo su
 ## extremo de atrás a RADIO_BASE_V2 de la mano, es decir, su centro se adelanta (z − radio base) casillas. Con los tres ejes en el radio
 ## base (sin glifos) es una esfera de una casilla de diámetro centrada en la mano.
-class GeometriaV2 extends RefCounted:
-	## Margen para comparar semiejes en coma flotante. Un eje «domina» si es el mayor; en un empate gana Z, luego Y, luego X (el orden del doc).
-	const EPS: float = 0.0001
-
-	## Cuánto se adelanta el centro del volumen sobre la mano, en casillas: (z − radio base) para que el extremo de atrás se quede en la mano. **Con barrera
-	## (props.solidez) es 0**: el volumen es la circunferencia que rodea al jugador y está centrado en él (18/10, Pablo). Lo usan `celdas`, el alambre del
-	## laboratorio y debería usarlo el VFX por estado (mismo criterio: `props` tiene `solidez` ⇒ centro en el jugador).
-	## 31/10 (REV 01 del checklist, Pablo: «que con darle valores en X y Z la barrera tome formas de muro»): una barrera con ᛁ (X o Z por encima del radio base) ya no rodea a la jugadora:
-	## es un MURO cuyo centro va (DISTANCIA_MURO + z − radio base) casillas por delante, así su cara de atrás queda cerca de DISTANCIA_MURO; se estira de lado con X y hacia delante con Z.
-	## Sin ᛁ sigue siendo la burbuja centrada en ella.
-	## 17/12/2026 (Pablo, cortina de zarzas: «a la altura de la mano»): medido con `muro_fuego_raices`, con 1 casilla el muro ya ocupa la casilla PEGADA a la
-	## mano (la fila de delante); con 0,5 o 0 cae en la casilla de la propia jugadora y deja de tocar las zarzas. Se queda en 1; lo que cambia es el fuego amigo.
-	const DISTANCIA_MURO: float = 1.0
-
-	static func adelanto(g: Dictionary) -> float:
-		if (g.get("props", {}) as Dictionary).has("solidez") or bool(g.get("muro_geo", false)):       # 27/11 (experimental: muro por geometría): el muro de fuego no tiene solidez, pero también se adelanta
-			if not es_muro(g):
-				return 0.0
-			return DISTANCIA_MURO + float(g["z"]) - Sigils.RADIO_BASE_V2
-		return float(g["z"]) - Sigils.RADIO_BASE_V2
-
-	## ¿Es una barrera con forma de muro? (ᛜ + algún ᛁ: la clave `muro` de `Hechizo.geo()`, que cuenta glifos; ᚷ y la carga también agrandan los semiejes y no hacen muro).
-	## Sin esa clave (un `g` que no sale de `Hechizo.geo()`) no es muro.
-	static func es_muro(g: Dictionary) -> bool:
-		return ((g.get("props", {}) as Dictionary).has("solidez") or bool(g.get("muro_geo", false))) and bool(g.get("muro", false))       # 27/11 (experimental: muro por geometría): `muro_geo` hace de solidez
-
-	## Volumen del elipsoide, en casillas cúbicas.
-	static func volumen(g: Dictionary) -> float:
-		return Sigils.volumen_v2(g)
-
-	## Niveles de altura que ocupa (mínimo 1: la esfera base ocupa el del suelo). Cada glifo de altura suma un nivel.
-	static func niveles(g: Dictionary) -> int:
-		return maxi(1, roundi(2.0 * float(g["y"])))
-
-	## Eje en el que más se estira: "x" | "y" | "z", o "esfera" si no se ha estirado ninguno.
-	static func eje_dominante(g: Dictionary) -> String:
-		var mayor: String = "z"
-		for e in ["y", "x"]:                            # Z primero: gana los empates
-			if float(g[e]) > float(g[mayor]) + EPS:
-				mayor = e
-		return mayor if float(g[mayor]) > Sigils.RADIO_BASE_V2 + EPS else "esfera"
-
-	## Nombre para la animación de lanzar, el cast point y el VFX (LAB_CASTPOINT): lo que VIAJA o se estira hacia delante (Z) sale con la
-	## mano al frente ("x_mano"); lo que domina en altura se eleva ("alto"); lo plano y quieto se pone en el suelo ("abajo"). Una esfera, o una mezcla que no
-	## encaja en ninguna (p. ej. ancho y alto a la vez sin Z), sale con la mano al frente: es el lanzar de siempre.
-	static func nombre_derivado(g: Dictionary, viaja: bool) -> String:
-		if bool(g.get("haz", false)):
-			return "x_mano"                             # RAYO (21/10): ᛁ + elemento es un haz; sale con la mano al frente aunque ᛁ vaya en X (ancho) o en Z (fondo)
-		var dom: String = eje_dominante(g)
-		if viaja or (dom == "z" and float(g["z"]) > float(g["x"]) + EPS and float(g["z"]) > float(g["y"]) + EPS):
-			return "x_mano"
-		if dom == "y":
-			return "alto"
-		if dom != "esfera" and float(g["y"]) <= Sigils.RADIO_BASE_V2 + EPS:
-			return "abajo"
-		return "x_mano"
-
-	## Aviso si este volumen no se puede lanzar con este elemento ("" = se puede). Hoy: un SÓLIDO más alto de lo que el jugador sube
-	## (`Jugador3D.MAX_NIVELES_SUBIBLES`) no se lanza, sea pisable o no (lo no pisable sería un muro inalcanzable). Mismo texto y mismo
-	## `y_tope` que el aviso de siempre. Los demás estados no tienen tope de altura: el agua no se apila, un gas o un campo no se pisan.
-	static func aviso_materia(g: Dictionary, rune: RuneData) -> String:
-		if rune == null or rune.estado != "solido":
-			return ""
-		var n: int = niveles(g)
-		# 3/11/2026 (decisión de Pablo: «vamos a no capear la altura, solo que tenga un rendimiento decreciente»): ya NO se rechaza por altura. Antes un sólido de más de `MAX_NIVELES_SUBIBLES` niveles no se
-		# lanzaba (ni siquiera una flecha o un haz, que no construyen nada). `MAX_NIVELES_SUBIBLES` queda como lo que la jugadora puede ESCALAR (`Terreno3D.pisable`): un bloque más alto simplemente no se pisa. Se conserva la función
-		# (el libro, el laboratorio y `_materializar` la llaman) y devuelve siempre "".
-		if n >= 0:
-			return ""
-		return "Demasiada altura: sube %d niveles y solo se pueden pisar %d. No se lanza." % [n, Jugador3D.MAX_NIVELES_SUBIBLES]
-
-	## Rasteriza el elipsoide sobre las casillas: una casilla cuenta si su CENTRO cae dentro (en planta, a la altura de la mano), y
-	## SIEMPRE la del origen, para que la esfera base no desaparezca si su centro cae justo entre dos casillas. `origen` y `dir` en
-	## el plano del suelo (x, z del mundo, en metros), `casilla` = lado de una casilla en metros. Devuelve Array[Vector2i].
-	static func celdas(g: Dictionary, origen: Vector2, dir: Vector2, casilla: float) -> Array:
-		var d: Vector2 = dir.normalized() if dir.length() > 0.001 else Vector2.RIGHT
-		var perp: Vector2 = d.orthogonal()
-		var sx: float = float(g["x"])
-		var sz: float = float(g["z"])
-		var avance: float = adelanto(g)          # el centro se adelanta: el extremo de atrás se queda en la mano (con barrera, 0: centrado en el jugador)
-		var c0 := Vector2i(int(floorf(origen.x / casilla)), int(floorf(origen.y / casilla)))
-		var n: int = int(ceilf(maxf(sx, sz * 2.0))) + 1
-		var salida: Array = []
-		var muro: bool = es_muro(g)          # 23/11 (Pablo): el escudo delante NO incluye la casilla de quien lanza (si no, también la protegería por detrás)
-		if muro and MURO_A_REJILLA:
-			return _celdas_muro_rejilla(sx, sz, avance, origen / casilla, d, c0)
-		for dx in range(-n, n + 1):
-			for dz in range(-n, n + 1):
-				var c := Vector2i(c0.x + dx, c0.y + dz)
-				var centro := Vector2((float(c.x) + 0.5) * casilla, (float(c.y) + 0.5) * casilla)
-				var rel: Vector2 = (centro - origen) / casilla
-				var lz: float = rel.dot(d) - avance
-				var lx: float = rel.dot(perp)
-				if (lz * lz) / (sz * sz) + (lx * lx) / (sx * sx) <= 1.0 or (c == c0 and not muro):
-					if not (muro and c == c0):
-						salida.append(c)
-		if salida.is_empty():
-			salida.append(c0)
-		return salida
-
-	## 17/12/2026 (Pablo, playtest del Bosque 01: «el muro debe tener más impacto a lo ancho, me ha costado mucho prender fuego a los 3 setos a la vez»).
-	## Con la elipse, una casilla entraba si su centro caía dentro, y el muro solo tiene 0,10 casillas de fondo: bastaba estar un poco descentrada o un poco
-	## más cerca para que la fila de delante o las casillas de los lados se quedaran fuera. Ahora el muro va a la REJILLA: la casilla de delante de la mano
-	## (la que cae a `avance` casillas en la dirección de tiro) y, a cada lado, tantas como casillas enteras mida el semieje de ancho (3 ᛁ = semieje 1,10 →
-	## 1 a cada lado = 3 casillas, igual que antes bien centrada). De fondo, igual: tantas filas más como casillas enteras mida el semieje Z.
-	## Los lados se miden en el eje de la rejilla más cercano a la perpendicular del tiro, así un muro algo torcido sigue siendo una fila.
-	const MURO_A_REJILLA: bool = true
-
-	## 20/12/2026 (Pablo: «Puedes usar muros de 2 glifos» y «hacia el lado más cercano»): el muro mide a lo ancho TANTAS CASILLAS COMO RAYAS (1, 2, 3, 4…), no solo anchos impares
-	## (antes 2 rayas = 1 casilla y 4-5 rayas = 3). Con un número par, la casilla de más sale hacia el lado que quien lanza tiene más cerca dentro de su casilla (`lado_par_muro`).
-	## Las rayas se deducen del semieje X (base + 0,50 + 0,25 · (n − 1); ver `Sigils.semieje_horizontal_v2`).
-	static func ancho_muro_casillas(sx: float) -> int:
-		var resto: float = sx - Sigils.RADIO_BASE_V2
-		if resto < Sigils.PASO_ANCHO_V2 - 0.01:
-			return 1
-		if not Sigils.EJE_DECRECIENTE_ACTIVO:
-			return maxi(1, roundi(resto / Sigils.PASO_ANCHO_V2))
-		return maxi(1, 1 + roundi((resto - Sigils.PASO_ANCHO_V2) / Sigils.PASO_LUEGO_V2))
-
-	## +1 o −1 sobre `lat`: el lado de la casilla `c0` donde está `o` (en casillas). En el centro exacto, +1.
-	static func lado_par_muro(o: Vector2, c0: Vector2i, lat: Vector2i) -> int:
-		var rel: Vector2 = o - (Vector2(c0) + Vector2(0.5, 0.5))
-		return 1 if rel.dot(Vector2(lat)) >= 0.0 else -1
-
-	static func _celdas_muro_rejilla(sx: float, sz: float, avance: float, _o: Vector2, d: Vector2, c0: Vector2i) -> Array:
-		var fwd: Vector2i = Vector2i(int(signf(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, int(signf(d.y)))
-		var cf: Vector2i = c0 + fwd * maxi(1, roundi(avance))      # la casilla de delante de la suya, esté donde esté dentro de ella y aunque apunte algo torcida
-		var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
-		var n: int = ancho_muro_casillas(sx)
-		var lado: int = lado_par_muro(_o, c0, lat) if n % 2 == 0 else 1
-		var i0: int = -((n - 1) >> 1) if n % 2 == 1 else -((n >> 1) - 1)
-		var i1: int = (n - 1) >> 1 if n % 2 == 1 else n >> 1
-		var kz: int = int(floorf(sz + 0.001))
-		var salida: Array = []
-		for j in range(-kz, kz + 1):
-			for i in range(i0, i1 + 1):
-				var c: Vector2i = cf + lat * (i * lado) + fwd * j
-				if c != c0 and not salida.has(c):
-					salida.append(c)
-		if salida.is_empty():
-			salida.append(cf)
-		return salida
+const GeometriaV2 = preload("res://magia/geometria_hechizo.gd")
 
 
 ## =====================================================================================================

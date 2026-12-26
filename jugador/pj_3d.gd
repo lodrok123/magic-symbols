@@ -3086,7 +3086,26 @@ func jugar(nombre: String, una_vez: bool = false, vel: float = 1.0, desde: float
 		nombre = sustituto
 	if nombre == animacion_actual:
 		return
-	_reproducir(nombre, una_vez, vel, MEZCLA_CLIPS, false, desde)
+	_reproducir(nombre, una_vez, vel, _mezcla_entrada(nombre), false, desde)
+
+
+func _mezcla_entrada(destino: String) -> float:
+	if rol_visual != "jugadora":
+		return MEZCLA_CLIPS
+	match destino:
+		"salto_inicio", "roll":
+			return 0.06
+		"salto_caer":
+			return 0.08
+		"walk", "walk02", "walk_back", "run":
+			if animacion_actual in ["idle", "roll", "salto_caer"]:
+				return 0.09
+			if animacion_actual in ["walk", "walk02", "walk_back", "run"]:
+				return 0.12
+		"idle":
+			if animacion_actual in ["walk", "walk02", "walk_back", "run"]:
+				return 0.18
+	return MEZCLA_CLIPS
 
 
 ## 1/12 (Pablo, aparición «b» del elemental jefe): reproduce el clip del rol `nombre` AL REVÉS (de su última pose a la primera: la muerte vista del revés es levantarse del suelo).

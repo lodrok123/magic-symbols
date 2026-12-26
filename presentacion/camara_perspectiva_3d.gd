@@ -84,6 +84,10 @@ const MOSTRAR_MIRILLA: bool = false
 ## de este radio (u, medido a la distancia de la jugadora) alrededor de su pecho, con el mismo material Ocluso3D del juego. En ORTO sigue
 ## la regla del 4/11 (radio 0: decorado entero y la jugadora con contorno). Cubre a la jugadora, el suelo cercano y los avisos de ataque.
 const RADIO_HUECO: float = 2.4
+## 26/12 (Fase 5): al apuntar, el claro se abre un poco más para ver el blanco. Despacio: un lanzamiento rápido no debe hacer palpitar los árboles.
+const EXTRA_HUECO_APUNTADO: float = 0.36
+const RAPIDEZ_HUECO: float = 3.0           ## /s
+var _radio_hueco: float = RADIO_HUECO
 const GIRO_TECLAS: float = 120.0           ## °/s con Z/C mantenidas en A (alternativa al ratón)
 const RAPIDEZ_YAW: float = 7.0              ## 7/12 (MS-310): era 14; el giro de la vista persigue al del ratón más despacio (más suave)
 ## 7/12 (MS-310, revisión del vídeo, punto 11): ADELANTO hacia donde se apunta y ENCUADRE DE COMBATE. Todo lento y pequeño (regla: la cámara no marea).
@@ -468,6 +472,11 @@ func _apunte_maximo() -> float:
 	return maxf(tope, APUNTE_MIN * Terreno3D.casilla)
 
 
+## Desde dónde puede caer P: una casilla; con el glifo Posición, mientras se apunta, desde los propios pies (24/12, `Lanzador3D.POSICION_BAJO_PIES`).
+func _apunte_minimo() -> float:
+	return 0.0 if _cp_lanz != null and _cp_lanz.apunta_a_los_pies() else APUNTE_MIN * Terreno3D.casilla
+
+
 ## Dónde cae P en pantalla (la retícula y el puntero del lanzador van ahí).
 func _pantalla_apunte() -> Vector2:
 	if _camara == null or _camara.is_position_behind(_punto_mira):
@@ -529,7 +538,7 @@ func _colocar_camara() -> void:
 	# --- A ---
 	var pies: Vector3 = _jugador.position
 	_pies_suave = pies if snap else _pies_suave.lerp(pies, 1.0 - exp(-RAPIDEZ_POS * dt))
-	cp_apunte = clampf(cp_apunte, APUNTE_MIN * Terreno3D.casilla, _apunte_maximo())
+	cp_apunte = clampf(cp_apunte, _apunte_minimo(), _apunte_maximo())
 	var base: Vector3 = Vector3(_pies_suave.x, pies.y, _pies_suave.z)
 	_punto_mira = base + h * cp_apunte
 	# 7/12 (MS-310): adelanto suave hacia P y encuadre de combate (ver ADELANTO_APUNTE).
@@ -712,7 +721,9 @@ func _process(delta: float) -> void:
 			_hierba.set_radio(7)
 			_hierba.actualizar(_jugador.position)
 	if cp_modo != Modo.ORTO and _jugador != null and transparencia_jugador and decorado_por_lotes:
-		Ocluso3D.actualizar(_jugador.position + Vector3(0.0, 0.8, 0.0), RADIO_HUECO)
+		var hueco: float = RADIO_HUECO + (EXTRA_HUECO_APUNTADO if Sensacion3D.ACTIVA and Sensacion3D.apuntando(_jugador) else 0.0)
+		_radio_hueco = lerpf(_radio_hueco, hueco, 1.0 - exp(-RAPIDEZ_HUECO * minf(delta, 0.08)))
+		Ocluso3D.actualizar(_jugador.position + Vector3(0.0, 0.8, 0.0), _radio_hueco)
 	if estilo == "bosque":
 		ArteBosque.aplicar_rim(self)        # Pj3D rehace su material de borde al cambiar de ropa o de rol
 		ArteBosque.por_fotograma(self, delta)
@@ -807,7 +818,7 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and cp_modo == Modo.A:
 		var rel: Vector2 = (ev as InputEventMouseMotion).relative
 		_giro_cam = fposmod(_giro_cam - rel.x * SENS_YAW, 360.0)
-		cp_apunte = clampf(cp_apunte - rel.y * SENS_APUNTE * 3.0, APUNTE_MIN * Terreno3D.casilla, _apunte_maximo())
+		cp_apunte = clampf(cp_apunte - rel.y * SENS_APUNTE * 3.0, _apunte_minimo(), _apunte_maximo())
 	elif ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
 		var mb: InputEventMouseButton = ev as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and cp_modo == Modo.A and _raton_liberado and not _ui_abierta():

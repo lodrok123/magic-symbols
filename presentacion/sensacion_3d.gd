@@ -255,10 +255,15 @@ static func disparo(lanz: Lanzador3D, elemento: String, dir: Vector3, mano: Vect
 		lanz.jugador.call("push", -d.normalized(), RETROCESO_V0)
 	if retroceso:
 		retroceso_camara(lanz.get_viewport(), dir, n_glifos)
-	golpe_zoom(lanz.get_viewport(), ZOOM_GOLPE, T_ZOOM)
+	# 26/12 (Fase 5): con un glifo, golpe y destello más leves; con cuatro o más, los de siempre. Una ráfaga no reinicia el zoom en cada pulso.
+	var peso: float = clampf(float(n_glifos - 1) / 3.0, 0.0, 1.0)
+	var ahora_ms: int = Time.get_ticks_msec()
+	if ahora_ms >= int(lanz.get_meta(&"proximo_zoom_ms", 0)):
+		lanz.set_meta(&"proximo_zoom_ms", ahora_ms + ceili(T_ZOOM * 1000.0))
+		golpe_zoom(lanz.get_viewport(), ZOOM_GOLPE * lerpf(0.72, 1.0, peso), T_ZOOM)
 	var fx: Variant = lanz.get("fx")
 	if fx is Vfx3D and is_instance_valid(fx):
-		(fx as Vfx3D).golpe_estrella(mano, elemento, DESTELLO_MANO, T_DESTELLO_MANO)
+		(fx as Vfx3D).golpe_estrella(mano, elemento, DESTELLO_MANO * lerpf(0.85, 1.0, peso), T_DESTELLO_MANO)
 	if CAPA_SALIDA_COMUN:
 		Sfx.play(lanz, "lanzar_salida")      # 6/12: S19 A, retirada por defecto
 
@@ -1040,7 +1045,7 @@ class DirectorSensacion extends Node:
 			apunta = Sensacion3D.apuntando(jugadora)
 			var mirada: Vector3 = jugadora.call("mirada") if jugadora.has_method("mirada") else Vector3.ZERO
 			meta = Sensacion3D.meta_adelanto(jugadora.get("vel_suelo") as Vector3, mirada, apunta, bool(jugadora.get("corriendo")))
-		Sensacion3D.adelanto_actual = Sensacion3D.adelanto_actual.lerp(meta, 1.0 - exp(-Sensacion3D.ADELANTO_SUAVE * dr))
+		Sensacion3D.adelanto_actual = Sensacion3D.adelanto_actual.lerp(meta, 1.0 - exp(-Sensacion3D.ADELANTO_SUAVE * minf(dr, 0.08)))      # 26/12: un tirón no hace saltar la cámara
 		# La alternativa «cámara fija»: alejar un poco mientras apunta (ZOOM_APUNTA > 0), con ella en el centro. Se mete y se quita con el golpe de zoom (signo contrario).
 		var quiere_zoom: bool = apunta and Sensacion3D.ZOOM_APUNTA > 0.0
 		if quiere_zoom != _zoom_apunta_puesto and jugadora != null and is_instance_valid(jugadora) and jugadora.is_inside_tree():
