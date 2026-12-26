@@ -109,22 +109,22 @@
 ##########.......T###............#############################
 ##########........###............#############################
 ##########........###............#############################
-##########........###............#############################
-##########...S....###...........T#############################
+##########...S....###............#############################
+##########........###...........T#############################
 ##########........############################################
 ##########........############################################
 ##############################################################
 ##############################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-17. Nivel «CuevaTerrafinaPrototipo01», 62 × 117, algoritmo «recorrido», semilla 38.
+;  GENERADO por herramientas/generador_mapas. 2026-12-26. Nivel «CuevaTerrafinaPrototipo01», 62 × 117, algoritmo «recorrido», semilla 38.
 ;  34 salas, 33 puertas, 11 enemigos, 1 cofres, 4 jarrones. Escena: escenas/PruebaCuevaTerrafinaPrototipo01.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
-; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"aspecto_piloto":true,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"CuevaTerrafinaPrototipo01","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"a":"MonteSumicio:desde_fraga","camino":"principal","id":"boca","tam":[8,7],"tipo":"inicio","titulo":"Boca de la cueva"},{"camino":"principal","id":"p1","plantilla":"tf_grieta_brasero","tema":"obra","tipo":"puzle","titulo":"El brasero al otro lado de la grieta"},{"camino":"ramal","id":"r1","plantilla":"piedra_premio","tema":"galeria","tipo":"puzle","titulo":"La piedra del cofre"},{"camino":"principal","id":"galeria","tam":[12,9],"tema":"obra","tipo":"libre","titulo":"Galería de los gatipedros"},{"camino":"ramal","id":"r2","plantilla":"vagoneta_boton","tema":"mina","tipo":"puzle","titulo":"La vagoneta contra el muro"},{"camino":"principal","id":"p2","plantilla":"tf_raices_dormidas","tema":"obra","tipo":"puzle","titulo":"Raíces dormidas"},{"camino":"ramal","id":"r3","plantilla":"pista_dos_piedras","tema":"galeria","tipo":"puzle","titulo":"La pista de las dos piedras"},{"camino":"principal","id":"p3","plantilla":"tf_puente_dos_cuerdas","tema":"obra","tipo":"puzle","titulo":"El puente de las dos cuerdas"},{"camino":"ramal","id":"tinta","plantilla":"tf_pared_tintero","tema":"mina","tipo":"puzle","titulo":""},{"camino":"principal","id":"cara","plantilla":"lugar_sala_cara","tema":"obra","tipo":"lugar","titulo":"La sala del rostro"},{"camino":"ramal","id":"r4","plantilla":"contrafuego","tema":"galeria","tipo":"puzle","titulo":"Contrafuego"},{"camino":"principal","id":"guar","plantilla":"tf_guardia_limos","tema":"obra","tipo":"puzle","titulo":"La guardia y los limos"},{"camino":"ramal","id":"r5","plantilla":"limos_entre_columnas","tema":"galeria","tipo":"puzle","titulo":"Limos entre columnas"},{"camino":"principal","id":"central","plantilla":"lugar_sala_central","tema":"obra","tipo":"lugar","titulo":"La sala central"},{"camino":"principal","id":"pas_m","tam":[7,7],"tipo":"pasillo"},{"camino":"principal","id":"minera","plantilla":"tf_galeria_minera","tema":"obra","tipo":"puzle","titulo":"La galería minera"},{"camino":"ramal","id":"r6","plantilla":"barril_muro","tema":"galeria","tipo":"puzle","titulo":"Voladura: barril contra el muro"},{"camino":"principal","da":"haz","id":"haz","plantilla":"lugar_sala_haz","tema":"obra","tipo":"lugar","titulo":"La vena recta"},{"camino":"ramal","id":"pagina","plantilla":"tf_cofre_pagina","tema":"galeria","tipo":"puzle","titulo":"El cofre de la página"},{"camino":"ramal","id":"savia","plantilla":"tf_cofre_savia","tema":"galeria","tipo":"puzle","titulo":"El cofre de la savia"},{"camino":"ramal","id":"fila","plantilla":"haz_fila_braseros","tema":"galeria","tipo":"puzle","titulo":"La fila que se apaga"},{"camino":"ramal","id":"r7","plantilla":"cristal_receptor","tema":"cristales","tipo":"puzle","titulo":"El cristal dormido"},{"camino":"ramal","id":"r8","plantilla":"braseros_premio","tema":"galeria","tipo":"puzle","titulo":"Tres braseros y un cofre"},{"camino":"principal","id":"jefe","plantilla":"jefe_elemental","tam":[10,10],"tipo":"jefe","titulo":"Arena de Xigantón"},{"a":"BosqueProto01:desde_cueva","camino":"principal","id":"salida","llegada":"llegada_m1","tipo":"salida","titulo":"Salida al bosque"}],"nota":"16/12/2026 (Pablo: «sí, ve montando»): prototipo de la Cueva de Terra Fina con el guion del 16/12 y la tanda docs/conceptos/terrafina_1612 (pendiente de veredicto en el laboratorio). Camino principal de ruina (tema obra), ramales de roca; tres lugares únicos (rostro, sala central, vena recta); la sala central se visita dos veces: su salida oeste lleva a la galería minera y a la vena recta, y con el Haz se abre su reja norte hacia el Xigantón.","uniones":[{"a":"p1","de":"boca"},{"a":"r1","de":"boca"},{"a":"galeria","abre":"p1","cierre":"barrera","de":"p1"},{"a":"r2","de":"galeria"},{"a":"p2","de":"galeria"},{"a":"r3","de":"r2"},{"a":"p3","de":"p2"},{"a":"tinta","de":"guar"},{"a":"cara","de":"p3"},{"a":"r4","de":"r7"},{"a":"guar","de":"cara"},{"a":"r5","de":"r8"},{"a":"central","abre":"guar","cierre":"barrera","de":"guar"},{"a":"pas_m","de":"central"},{"a":"minera","de":"pas_m"},{"a":"r6","de":"r7"},{"a":"haz","de":"minera"},{"a":"pagina","de":"fila"},{"a":"fila","de":"haz"},{"a":"r7","de":"savia"},{"a":"jefe","de":"central"},{"a":"salida","de":"jefe"},{"a":"r8","de":"r3"},{"a":"savia","de":"fila"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"fuego,flecha,haz","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":38,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Cueva de Terra Fina (prototipo 16/12)","titulos_claros":"","v":2}
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"aspecto_piloto":true,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"jefe_da":"engarce_glifo:1+fragmento_savia:1+oro:150+pocion_grande:2","kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"CuevaTerrafinaPrototipo01","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"camino":"principal","id":"boca","tam":[8,7],"tipo":"inicio","titulo":"Boca de la cueva"},{"camino":"principal","id":"p1","plantilla":"tf_grieta_brasero","tema":"obra","tipo":"puzle","titulo":"El brasero al otro lado de la grieta"},{"camino":"ramal","id":"r1","plantilla":"piedra_premio","tema":"galeria","tipo":"puzle","titulo":"La piedra del cofre"},{"camino":"principal","id":"galeria","tam":[12,9],"tema":"obra","tipo":"libre","titulo":"Galería de los gatipedros"},{"camino":"ramal","id":"r2","plantilla":"vagoneta_boton","tema":"mina","tipo":"puzle","titulo":"La vagoneta contra el muro"},{"camino":"principal","id":"p2","plantilla":"tf_raices_dormidas","tema":"obra","tipo":"puzle","titulo":"Raíces dormidas"},{"camino":"ramal","id":"r3","plantilla":"pista_dos_piedras","tema":"galeria","tipo":"puzle","titulo":"La pista de las dos piedras"},{"camino":"principal","id":"p3","plantilla":"tf_puente_dos_cuerdas","tema":"obra","tipo":"puzle","titulo":"El puente de las dos cuerdas"},{"camino":"ramal","id":"tinta","plantilla":"tf_pared_tintero","tema":"mina","tipo":"puzle","titulo":""},{"camino":"principal","id":"cara","plantilla":"lugar_sala_cara","tema":"obra","tipo":"lugar","titulo":"La sala del rostro"},{"camino":"ramal","id":"r4","plantilla":"contrafuego","tema":"galeria","tipo":"puzle","titulo":"Contrafuego"},{"camino":"principal","id":"guar","plantilla":"tf_guardia_limos","tema":"obra","tipo":"puzle","titulo":"La guardia y los limos"},{"camino":"ramal","id":"r5","plantilla":"limos_entre_columnas","tema":"galeria","tipo":"puzle","titulo":"Limos entre columnas"},{"camino":"principal","id":"central","plantilla":"lugar_sala_central","tema":"obra","tipo":"lugar","titulo":"La sala central"},{"camino":"principal","id":"pas_m","tam":[7,7],"tipo":"pasillo"},{"camino":"principal","id":"minera","plantilla":"tf_galeria_minera","tema":"obra","tipo":"puzle","titulo":"La galería minera"},{"camino":"ramal","id":"r6","plantilla":"barril_muro","tema":"galeria","tipo":"puzle","titulo":"Voladura: barril contra el muro"},{"camino":"principal","da":"haz","id":"haz","plantilla":"lugar_sala_haz","tema":"obra","tipo":"lugar","titulo":"La vena recta"},{"camino":"ramal","id":"pagina","plantilla":"tf_cofre_pagina","tema":"galeria","tipo":"puzle","titulo":"El cofre de la página"},{"camino":"ramal","id":"savia","plantilla":"tf_cofre_savia","tema":"galeria","tipo":"puzle","titulo":"El cofre de la savia"},{"camino":"ramal","id":"fila","plantilla":"haz_fila_braseros","tema":"galeria","tipo":"puzle","titulo":"La fila que se apaga"},{"camino":"ramal","id":"r7","plantilla":"cristal_receptor","tema":"cristales","tipo":"puzle","titulo":"El cristal dormido"},{"camino":"ramal","id":"r8","plantilla":"braseros_premio","tema":"galeria","tipo":"puzle","titulo":"Tres braseros y un cofre"},{"camino":"principal","id":"jefe","plantilla":"jefe_elemental","tam":[10,10],"tipo":"jefe","titulo":"Arena de Xigantón"},{"a":"Bosque01Prototipo01:inicio","camino":"principal","id":"salida","llegada":"llegada_m1","tipo":"salida","titulo":"Salida al bosque"}],"nota":"16/12/2026 (Pablo: «sí, ve montando»): prototipo de la Cueva de Terra Fina con el guion del 16/12 y la tanda docs/conceptos/terrafina_1612 (pendiente de veredicto en el laboratorio). Camino principal de ruina (tema obra), ramales de roca; tres lugares únicos (rostro, sala central, vena recta); la sala central se visita dos veces: su salida oeste lleva a la galería minera y a la vena recta, y con el Haz se abre su reja norte hacia el Xigantón.","uniones":[{"a":"p1","de":"boca"},{"a":"r1","de":"boca"},{"a":"galeria","abre":"p1","cierre":"barrera","de":"p1"},{"a":"r2","de":"galeria"},{"a":"p2","de":"galeria"},{"a":"r3","de":"r2"},{"a":"p3","de":"p2"},{"a":"tinta","de":"guar"},{"a":"cara","de":"p3"},{"a":"r4","de":"r7"},{"a":"guar","de":"cara"},{"a":"r5","de":"r8"},{"a":"central","abre":"guar","cierre":"barrera","de":"guar"},{"a":"pas_m","de":"central"},{"a":"minera","de":"pas_m"},{"a":"r6","de":"r7"},{"a":"haz","de":"minera"},{"a":"pagina","de":"fila"},{"a":"fila","de":"haz"},{"a":"r7","de":"savia"},{"a":"jefe","de":"central"},{"a":"salida","de":"jefe"},{"a":"r8","de":"r3"},{"a":"savia","de":"fila"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"rotulos_limpios":true,"runas":"fuego,flecha,haz","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":38,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"La cueva de Terra Fina","titulos_claros":"","v":2}
 ; anadidos enemigo|gatopedro||23,106 enemigo|gatopedro||28,106 enemigo|gatopedro||25,109 enemigo|gatopedro||30,110 enemigo|gatopedro||27,111
 ;
-; zona 1,1..60,115 cueva mezcla=0.8 rotulo=Cueva_de_Terra_Fina_(prototipo_16/12)
+; zona 1,1..60,115 cueva mezcla=0.8 rotulo=La_cueva_de_Terra_Fina
 ;
 ; camara 10,108..17,114
 ; camara 13,101..19,106
@@ -161,8 +161,7 @@
 ; camara 36,45..36,48
 ; camara 17,11..17,12
 ;
-; pieza inicio entrada 13 112
-; pieza a_salida_1 salida 13 114 a=MonteSumicio:desde_fraga
+; pieza inicio entrada 13 111
 ; zona 42,84..50,88 cueva mezcla=0.8 rotulo=La_sala_del_rostro
 ; camara 43,85..50,88
 ; pieza cats9_rostro rostro 46 85 dx=0.5
@@ -373,11 +372,11 @@
 ; pieza cats22_luces contador 14 74 de=12,74+16,74+14,76 modelo=totem
 ; pieza cats22_premio cofre 14 75 aparece_si=flag.cuevaterrafinaprototipo01.cats22.hecho abierto=cuevaterrafinaprototipo01.cats22.cofre da=oro:40
 ; puzle cats22_listo cuando=cats22_luces.todos hace=flag.poner(cuevaterrafinaprototipo01.cats22.hecho)
-; pieza a_salida_2 salida 50 29 a=BosqueProto01:desde_cueva
+; pieza a_salida_1 salida 50 29 a=Bosque01Prototipo01:inicio
 ; pieza llegada_m1 entrada 50 27
 ; pieza puerta_1 puerta 20 106
 ; pieza puerta_2 puerta 51 65
-; pieza jefe1_cofre cofre 51 40 modelo=legendario aparece_si=flag.cuevaterrafinaprototipo01.jefe1.limpio abierto=cuevaterrafinaprototipo01.jefe1.cofre da=fragmento_savia:1+engarce_glifo:1+oro:150+pocion_grande:2
+; pieza jefe1_cofre cofre 51 40 modelo=legendario aparece_si=flag.cuevaterrafinaprototipo01.jefe1.limpio abierto=cuevaterrafinaprototipo01.jefe1.cofre da=engarce_glifo:1+fragmento_savia:1+oro:150+pocion_grande:2
 ; pieza jefe1_vigia vigia 47 36 de=47,36..56,45 flag=cuevaterrafinaprototipo01.jefe1.limpio
 ; pieza brasero_s0_1 brasero 17 108 luz=2.4 modelo=cueva
 ; pieza jarron_s0_1 jarron 16 108 botin=oro
@@ -397,36 +396,35 @@
 ; puzle resuelve_puerta_2 cuando=cats11_vg.todos_derrotados hace=flag.poner(cuevaterrafinaprototipo01.puerta_2.abierta)
 ; puzle abre_puerta_2 cuando=flag.cuevaterrafinaprototipo01.puerta_2.abierta hace=puerta_2.abrir
 ; zona 10,108..17,114 cueva mezcla=0.5 nombre=claro_0 rotulo=La_entrada tema=boca
-; zona 13,101..19,106 cueva mezcla=0.5 nombre=pz_tf_grieta_brasero rotulo=El_brasero_al_otro_lado_de_la_grieta tema=obra
-; zona 5,98..11,106 cueva mezcla=0.5 nombre=pz_piedra_premio rotulo=Peso_de_la_piedra_cofre tema=galeria
-; zona 21,92..27,102 cueva mezcla=0.5 nombre=pz_vagoneta_boton rotulo=Vagoneta_lanzada_contra_el_muro_mecanismo tema=mina
-; zona 29,97..37,102 cueva mezcla=0.5 nombre=pz_tf_raices_dormidas rotulo=Raíces_dormidas tema=obra
-; zona 13,82..25,90 cueva mezcla=0.5 nombre=pz_pista_dos_piedras rotulo=La_pista_de_las_dos_piedras tema=galeria
-; zona 29,87..35,95 cueva mezcla=0.5 nombre=pz_tf_puente_dos_cuerdas rotulo=El_puente_de_las_dos_cuerdas tema=obra
-; zona 36,62..42,69 cueva mezcla=0.5 nombre=pz_tf_pared_tintero rotulo=La_pared_que_suena_hueca_tintero tema=mina
-; zona 42,84..50,88 cueva mezcla=0.5 nombre=pz_lugar_sala_cara rotulo=La_sala_del_rostro_Giamonios tema=obra
-; zona 5,5..13,12 cueva mezcla=0.5 nombre=pz_contrafuego rotulo=Contrafuego_setos_y_barril tema=galeria
-; zona 41,71..51,79 cueva mezcla=0.5 nombre=pz_tf_guardia_limos rotulo=La_guardia_y_los_limos tema=obra
-; zona 2,59..12,68 cueva mezcla=0.5 nombre=pz_limos_entre_columnas rotulo=Limos_entre_columnas tema=galeria
-; zona 44,52..59,64 cueva mezcla=0.5 nombre=pz_lugar_sala_central rotulo=La_sala_central_el_mecanismo_incompleto tema=obra
-; zona 31,50..42,57 cueva mezcla=0.5 nombre=pz_tf_galeria_minera rotulo=La_galería_minera tema=obra
-; zona 16,2..22,9 cueva mezcla=0.5 nombre=pz_barril_muro rotulo=Voladura_barril_contra_el_muro tema=galeria
-; zona 25,36..38,43 cueva mezcla=0.5 nombre=pz_lugar_sala_haz rotulo=La_vena_recta_sala_del_haz tema=obra
-; zona 18,23..22,27 cueva mezcla=0.5 nombre=pz_tf_cofre_pagina rotulo=El_cofre_de_la_página tema=galeria
-; zona 12,23..16,27 cueva mezcla=0.5 nombre=pz_tf_cofre_savia rotulo=El_cofre_de_la_savia tema=galeria
-; zona 16,29..29,34 cueva mezcla=0.5 nombre=pz_haz_fila_braseros rotulo=La_fila_que_se_apaga tema=galeria
-; zona 10,14..18,21 cueva mezcla=0.5 nombre=pz_cristal_receptor rotulo=Cristal_dormido_y_receptor_de_fuego tema=cristales
-; zona 11,73..17,77 cueva mezcla=0.5 nombre=pz_braseros_premio rotulo=Tres_braseros_y_un_cofre tema=galeria
+; zona 13,101..19,106 cueva mezcla=0.5 nombre=pz_tf_grieta_brasero tema=obra
+; zona 5,98..11,106 cueva mezcla=0.5 nombre=pz_piedra_premio tema=galeria
+; zona 21,92..27,102 cueva mezcla=0.5 nombre=pz_vagoneta_boton tema=mina
+; zona 29,97..37,102 cueva mezcla=0.5 nombre=pz_tf_raices_dormidas tema=obra
+; zona 13,82..25,90 cueva mezcla=0.5 nombre=pz_pista_dos_piedras tema=galeria
+; zona 29,87..35,95 cueva mezcla=0.5 nombre=pz_tf_puente_dos_cuerdas tema=obra
+; zona 36,62..42,69 cueva mezcla=0.5 nombre=pz_tf_pared_tintero tema=mina
+; zona 42,84..50,88 cueva mezcla=0.5 nombre=pz_lugar_sala_cara rotulo=La_sala_del_rostro tema=obra
+; zona 5,5..13,12 cueva mezcla=0.5 nombre=pz_contrafuego tema=galeria
+; zona 41,71..51,79 cueva mezcla=0.5 nombre=pz_tf_guardia_limos tema=obra
+; zona 2,59..12,68 cueva mezcla=0.5 nombre=pz_limos_entre_columnas tema=galeria
+; zona 44,52..59,64 cueva mezcla=0.5 nombre=pz_lugar_sala_central rotulo=La_sala_central tema=obra
+; zona 31,50..42,57 cueva mezcla=0.5 nombre=pz_tf_galeria_minera tema=obra
+; zona 16,2..22,9 cueva mezcla=0.5 nombre=pz_barril_muro tema=galeria
+; zona 25,36..38,43 cueva mezcla=0.5 nombre=pz_lugar_sala_haz rotulo=La_vena_recta tema=obra
+; zona 18,23..22,27 cueva mezcla=0.5 nombre=pz_tf_cofre_pagina tema=galeria
+; zona 12,23..16,27 cueva mezcla=0.5 nombre=pz_tf_cofre_savia tema=galeria
+; zona 16,29..29,34 cueva mezcla=0.5 nombre=pz_haz_fila_braseros tema=galeria
+; zona 10,14..18,21 cueva mezcla=0.5 nombre=pz_cristal_receptor tema=cristales
+; zona 11,73..17,77 cueva mezcla=0.5 nombre=pz_braseros_premio tema=galeria
 ; zona 47,36..56,45 cueva mezcla=0.5 nombre=claro_23 rotulo=La_guarida_del_jefe tema=mina
-; zona 49,24..55,29 cueva mezcla=0.5 nombre=claro_24 rotulo=El_paso_a_BosqueProto01 tema=boca
+; zona 49,24..55,29 cueva mezcla=0.5 nombre=claro_24 rotulo=El_paso_a_la_Fraga tema=boca
 ; zona 21,104..32,112 cueva mezcla=0.5 nombre=sala_3 tema=obra
 ; zona 36,59..42,60 cueva mezcla=0.5 nombre=sala_14 tema=galeria
-; --- vestido de cueva (aspecto piloto, 11/12): 273 piezas de atrezo, 23 antorchas de pared y 2 de pie. Port de tools/vestido_cueva_terra_fina.py
+; --- vestido de cueva (aspecto piloto, 11/12): 275 piezas de atrezo, 23 antorchas de pared y 2 de pie. Port de tools/vestido_cueva_terra_fina.py
 ; techo -12 -12 73 128 alto=9 bruma=0.08 polvo=d8c8a8
-; atrezo arco_moura_ladrillo 13 114 giro=180.00 dx=0.00 dz=0.90 sin_cuerpo=si
 ; atrezo arco_penas_musgo 50 29 giro=180.00 dx=0.00 dz=0.90 sin_cuerpo=si
 ; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie)
-; antorcha pared 10 110 giro=90 dx=-0.97 dz=0.00
+; antorcha pared 10 111 giro=90 dx=-0.97 dz=0.00
 ; antorcha pared 17 114 giro=270 dx=0.97 dz=0.00
 ; antorcha pared 5 106 giro=90 dx=-0.97 dz=0.00
 ; antorcha pared 28 104 giro=0 dx=0.00 dz=-0.97
@@ -684,15 +682,12 @@
 ; atrezo pn_fantasyforest_grassmoss 30 108 giro=281.53 dx=0.39 dz=-0.17 sin_cuerpo=si
 ; atrezo shd_mossy_grass_01 30 108 giro=178.45 dx=-0.32 dz=0.80 sin_cuerpo=si
 ; atrezo lost_flatstone_b 31 108 giro=16.78 dx=0.59 dz=0.00 escala=0.35 dy=-0.60 sin_cuerpo=si
+; atrezo pn_fantasyforest_ivyheart05 10 109 giro=78.96 dx=-0.32 dz=-0.15 sin_cuerpo=si
+; atrezo lost_clover_cluster 11 109 giro=348.91 dx=-0.41 dz=-0.05 sin_cuerpo=si
 ; atrezo lost_calca_symbol_a 21 109 giro=68.48 dx=-0.58 dz=0.04 sin_cuerpo=si
 ; atrezo lost_stonearray_c 22 109 giro=301.60 dx=-0.21 dz=-0.05 escala=0.13 dy=-0.03 sin_cuerpo=si
 ; atrezo ss_rubble_01 27 109 giro=49.74 dx=0.04 dz=0.09 escala=1.2 sin_cuerpo=si
 ; atrezo losas_musgo 32 109 giro=357.78 dx=-0.12 dz=-0.69 dy=-0.05 sin_cuerpo=si
-; atrezo pn_fantasyforest_largefern1 13 110 giro=188.86 dx=0.17 dz=0.06 sin_cuerpo=si
-; atrezo pn_fantasyforest_largefern3 13 110 giro=74.90 dx=0.71 dz=-0.55 sin_cuerpo=si
-; atrezo helechos_cueva 13 110 giro=105.52 dx=0.10 dz=0.03 sin_cuerpo=si
-; atrezo pn_fantasyforest_largefern3 13 110 giro=0.20 dx=0.77 dz=-0.97 sin_cuerpo=si
-; atrezo pn_fantasyforest_largefern3 13 110 giro=31.46 dx=-0.08 dz=0.27 sin_cuerpo=si
 ; atrezo shd_fern_01 17 110 giro=246.81 dx=0.36 dz=0.11 sin_cuerpo=si
 ; atrezo ss_pillar_02 32 110 giro=255.77 dx=0.42 dz=0.25 escala=1.0 sin_cuerpo=si
 ; atrezo pn_fantasyforest_grassmoss 15 111 giro=145.83 dx=-0.41 dz=-0.93 sin_cuerpo=si
@@ -700,8 +695,6 @@
 ; atrezo lost_wallgrassclump_a 15 111 giro=153.09 dx=-0.02 dz=0.92
 ; atrezo shd_mossy_grass_01 16 111 giro=258.82 dx=-0.64 dz=0.18 sin_cuerpo=si
 ; atrezo lost_bush 17 111 giro=278.32 dx=0.35 dz=0.23 sin_cuerpo=si
-; atrezo pn_fantasyforest_grassmoss 10 112 giro=137.00 dx=0.58 dz=-0.11 sin_cuerpo=si
-; atrezo shd_mossy_grass_01 11 112 giro=60.44 dx=0.50 dz=0.61 sin_cuerpo=si
 ; atrezo lost_clover_cluster 16 112 giro=55.14 dx=-0.23 dz=-0.59 sin_cuerpo=si
 ; atrezo pn_fantasyforest_largefern3 17 112 giro=118.38 dx=1.01 dz=-0.28 sin_cuerpo=si
 ; atrezo lost_fern_a 17 112 giro=263.17 dx=0.88 dz=-0.21 sin_cuerpo=si
@@ -714,6 +707,7 @@
 ; atrezo lost_fern_a 10 113 giro=122.79 dx=0.47 dz=-0.30 sin_cuerpo=si
 ; atrezo helechos_cueva 10 113 giro=110.73 dx=-0.64 dz=-1.20 sin_cuerpo=si
 ; atrezo lost_fern_a 10 113 giro=283.68 dx=-0.13 dz=0.16 sin_cuerpo=si
+; atrezo pn_fantasyforest_grassmoss 12 113 giro=107.33 dx=0.67 dz=-0.34 sin_cuerpo=si
 ; atrezo pn_fantasyforest_largefern3 10 114 giro=235.87 dx=-0.18 dz=0.25 sin_cuerpo=si
 ; atrezo pn_fantasyforest_largefern3 10 114 giro=149.46 dx=-0.92 dz=-1.24 sin_cuerpo=si
 ; atrezo helechos_cueva 10 114 giro=255.96 dx=-0.00 dz=-0.16 sin_cuerpo=si
@@ -722,5 +716,12 @@
 ; atrezo pn_fantasyforest_largefern3 11 114 giro=351.65 dx=0.60 dz=0.83 sin_cuerpo=si
 ; atrezo pn_fantasyforest_largefern3 11 114 giro=123.50 dx=0.95 dz=-0.47 sin_cuerpo=si
 ; atrezo pn_fantasyforest_largefern1 11 114 giro=229.91 dx=0.85 dz=0.60 sin_cuerpo=si
+; atrezo lost_clover_cluster 12 114 giro=209.73 dx=0.28 dz=-0.67 sin_cuerpo=si
+; atrezo lost_roundleaf_cluster 12 114 giro=162.12 dx=0.78 dz=0.12 sin_cuerpo=si
+; atrezo lost_clover_cluster 12 114 giro=355.61 dx=-0.88 dz=1.03 sin_cuerpo=si
+; atrezo pn_fantasyforest_grassmoss 13 114 giro=335.88 dx=0.53 dz=0.30 sin_cuerpo=si
+; atrezo pn_fantasyforest_largefern1 14 114 giro=25.47 dx=-0.62 dz=-0.57 sin_cuerpo=si
+; atrezo shd_fern_01 14 114 giro=35.61 dx=-1.08 dz=0.29 sin_cuerpo=si
+; atrezo shd_fern_01 14 114 giro=100.06 dx=1.26 dz=-0.43 sin_cuerpo=si
 ; atrezo shd_branches_01 15 114 giro=182.35 dx=-0.16 dz=0.18 sin_cuerpo=si
-; -- recuento: arco_moura_ladrillo 1, arco_penas_musgo 1, carro_fardos 1, helechos_cueva 13, losas_musgo 8, lost_barrel_c 1, lost_barrel_e 1, lost_box_c 2, lost_box_e 1, lost_brokenbox_a 1, lost_brokenparts 3, lost_brokenrail_a 1, lost_bush 2, lost_calca_symbol_a 3, lost_calca_symbol_c 1, lost_clover_cluster 8, lost_dynamite_b 1, lost_fern_a 12, lost_flatstone_b 8, lost_groundcover_a 3, lost_groundcover_b 14, lost_groundmushrooms_a 1, lost_hex_f 1, lost_largemushrooms_a 1, lost_largemushrooms_c 1, lost_ledder 1, lost_middlemushrooms_a 1, lost_middlemushrooms_b 1, lost_pickaxe 1, lost_rope_b 3, lost_roundleaf_cluster 8, lost_shovel 1, lost_singlecrystal_red_a 1, lost_smallgroundcover 1, lost_smallmushrooms_a 2, lost_smallmushrooms_b 3, lost_smallmushrooms_c 2, lost_smallroot_a 3, lost_smallroot_b 2, lost_smallroot_c 5, lost_smallroot_e 3, lost_stonearray_c 4, lost_toolbox 1, lost_trolley_c 1, lost_wallgrassclump_a 4, lost_wallgrassclump_b 3, lost_wallgrassclump_c 3, lost_woodenplank 1, piedra_est_0 5, piedra_est_1 2, piedras 6, pn_fantasyforest_grassmoss 18, pn_fantasyforest_largefern1 7, pn_fantasyforest_largefern3 15, pn_fantasyforest_mossyrock_1 1, pn_fantasyforest_mossyrock_2 1, pn_fantasyforest_mushroomsstack_1 1, pn_fantasyforest_smallroot1 4, pn_fantasyforest_tinderfungus_1 2, pn_mountains_pebble1 5, raices_colgantes 1, raices_musgo 8, roca_est_1 1, setas_marrones 2, shd_branches_01 1, shd_fern_01 9, shd_forestrock_scatter_01 7, shd_mossy_grass_01 15, ss_pillar_01_dmg 3, ss_pillar_02 8, ss_rubble_01 6
+; -- recuento: arco_penas_musgo 1, carro_fardos 1, helechos_cueva 12, losas_musgo 8, lost_barrel_c 1, lost_barrel_e 1, lost_box_c 2, lost_box_e 1, lost_brokenbox_a 1, lost_brokenparts 3, lost_brokenrail_a 1, lost_bush 2, lost_calca_symbol_a 3, lost_calca_symbol_c 1, lost_clover_cluster 11, lost_dynamite_b 1, lost_fern_a 12, lost_flatstone_b 8, lost_groundcover_a 3, lost_groundcover_b 14, lost_groundmushrooms_a 1, lost_hex_f 1, lost_largemushrooms_a 1, lost_largemushrooms_c 1, lost_ledder 1, lost_middlemushrooms_a 1, lost_middlemushrooms_b 1, lost_pickaxe 1, lost_rope_b 3, lost_roundleaf_cluster 9, lost_shovel 1, lost_singlecrystal_red_a 1, lost_smallgroundcover 1, lost_smallmushrooms_a 2, lost_smallmushrooms_b 3, lost_smallmushrooms_c 2, lost_smallroot_a 3, lost_smallroot_b 2, lost_smallroot_c 5, lost_smallroot_e 3, lost_stonearray_c 4, lost_toolbox 1, lost_trolley_c 1, lost_wallgrassclump_a 4, lost_wallgrassclump_b 3, lost_wallgrassclump_c 3, lost_woodenplank 1, piedra_est_0 5, piedra_est_1 2, piedras 6, pn_fantasyforest_grassmoss 19, pn_fantasyforest_ivyheart05 1, pn_fantasyforest_largefern1 7, pn_fantasyforest_largefern3 12, pn_fantasyforest_mossyrock_1 1, pn_fantasyforest_mossyrock_2 1, pn_fantasyforest_mushroomsstack_1 1, pn_fantasyforest_smallroot1 4, pn_fantasyforest_tinderfungus_1 2, pn_mountains_pebble1 5, raices_colgantes 1, raices_musgo 8, roca_est_1 1, setas_marrones 2, shd_branches_01 1, shd_fern_01 11, shd_forestrock_scatter_01 7, shd_mossy_grass_01 14, ss_pillar_01_dmg 3, ss_pillar_02 8, ss_rubble_01 6

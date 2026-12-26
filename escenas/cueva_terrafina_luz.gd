@@ -379,6 +379,8 @@ func luz_actual() -> int:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if not Repertoire.teclas_de_prueba():          # 26/12: la cueva es el primer nivel de la demo: ni luces ni saltos de sala a mano
+		return
 	var k: InputEventKey = ev as InputEventKey
 	if k == null or not k.pressed or k.echo:
 		return
@@ -396,6 +398,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 func _montar_hud() -> void:
+	if not Repertoire.teclas_de_prueba():          # 26/12: en la demo, sin el texto de laboratorio (`_pintar_hud` ya cuenta con que no esté)
+		return
 	var capa := CanvasLayer.new()
 	capa.name = "HudLuzCueva"
 	capa.layer = 50

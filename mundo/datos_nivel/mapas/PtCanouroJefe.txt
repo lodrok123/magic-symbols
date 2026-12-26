@@ -20,7 +20,7 @@
 ; ======================================================================================================================
 ; # pared · . suelo · S inicio
 ;
-; zona 1,1..11,9 cueva mezcla=0.8 rotulo=PtCanouroJefe
+; zona 1,1..11,9 cueva mezcla=0.8 rotulo=La_cueva_del_Canouro
 ;
 ; pieza inicio entrada 6 9
 ; pieza antorcha_no brasero 3 3 dura=20 modelo=cueva

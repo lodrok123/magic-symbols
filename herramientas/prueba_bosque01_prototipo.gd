@@ -25,11 +25,11 @@ func _escenario() -> void:
 	if pz == null:
 		return
 	# 2 · el kit
-	_ok("2 el nivel usa el kit bosque01", Lanzador3D.progresion_de(maqueta) == "bosque01", Lanzador3D.progresion_de(maqueta))
+	_ok("2 el nivel usa el kit de la ruta (26/12)", Lanzador3D.progresion_de(maqueta) == Lanzador3D.PREFIJO_RUTA + NIVEL, Lanzador3D.progresion_de(maqueta))
 	_ok("2 se entra con fuego, flecha y haz", Repertoire.element_active("fuego") and Repertoire.sigil_active("flecha") and Repertoire.sigil_active("haz"),
 		"%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
 	_ok("2 sin muro ni rebote al entrar", not Repertoire.sigil_active("muro") and not Repertoire.sigil_active("rebote"))
-	_ok("2 tres huecos por página", Repertoire.max_sigils_per_page == 3, str(Repertoire.max_sigils_per_page))
+	_ok("2 dos huecos por página, y tres con el engarce de la cueva", Repertoire.max_sigils_per_page == 2 and Mejoras.hueco_del_siguiente_engarce() == 3, str(Repertoire.max_sigils_per_page))
 	# 3 · los añadidos
 	var tipos: Dictionary = {}
 	for k in range(1, 6):

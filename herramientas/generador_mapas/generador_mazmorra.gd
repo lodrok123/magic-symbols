@@ -3656,7 +3656,8 @@ func _cabana_en(s: Dictionary, c: Vector2i, modelo: String, def: Dictionary) -> 
 ## 11/12/2026 (revisión de niveles, Pablo: «Sí, arregla 1 y 2»): con `rotulos_limpios` (fuera de `parametros_defecto`: los mapas que ya existen no cambian; los
 ## de revisión Pt* quieren seguir enseñando el título de la plantilla) las salas de puzle no llevan rótulo, salvo el que se les ponga a mano, y el de la
 ## salida usa el nombre del lugar, no el del archivo. Los lugares únicos conservan su título, que es un nombre de sitio.
-const NOMBRES_DESTINO: Dictionary = {"MonteSumicio": "Monte Sumicio", "TerraFina": "Terra Fina", "Cueva_Terrafina": "la Cueva de Terra Fina", "BosqueCabana": "el Bosque del Guardabosques"}
+const NOMBRES_DESTINO: Dictionary = {"MonteSumicio": "Monte Sumicio", "TerraFina": "Terra Fina", "Cueva_Terrafina": "la Cueva de Terra Fina", "BosqueCabana": "el Bosque del Guardabosques",
+	"CuevaTerrafinaPrototipo01": "la Cueva de Terra Fina", "Bosque01Prototipo01": "la Fraga", "BosqueProto02": "la Fraga"}          # 26/12: los niveles de la ruta
 
 func _rotulos_de_claros() -> void:
 	var limpios: bool = bool(p.get("rotulos_limpios", false))
@@ -3693,6 +3694,8 @@ func _rotulos_de_claros() -> void:
 						nombre = "pz_" + String(s["catalogo"])
 						if limpios and not s.has("lugar"):
 							titulo = ""                            # el título de la plantilla cuenta la solución («Voladura: barril contra el muro»): la zona se escribe sin rótulo
+						elif limpios:
+							titulo = titulo.get_slice(" (", 0).get_slice(": ", 0)      # 26/12: un lugar conserva su nombre, sin la coletilla («La sala central: el mecanismo incompleto»)
 					elif JEFES.has(String(puzles_puestos.get(id, ""))):
 						titulo = String(JEFES[String(puzles_puestos[id])]["titulo"])
 						nombre = "jefe_%d" % id

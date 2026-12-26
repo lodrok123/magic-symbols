@@ -1,6 +1,6 @@
 # Plan de la ruta de la demo (26/12/2026, segunda versión)
 
-Sustituye a la primera versión del mismo día, tras las decisiones de Pablo del 26/12. No se ha cambiado nada del juego: esto es el plan.
+Sustituye a la primera versión del mismo día, tras las decisiones de Pablo del 26/12. **Hechos A1 a A6 y A12** el mismo día (§9). Lo demás es plan.
 
 ## 1. Lo decidido por Pablo el 26/12
 
@@ -10,6 +10,8 @@ Sustituye a la primera versión del mismo día, tras las decisiones de Pablo del
 - «El tercer hueco de glifo se obtendrá al vencer al elemental, es su recompensa; deberá aparecer un cofre legendario con una animación acorde de que aparezca el tercer glifo en el grimorio.»
 - Orden: **Cueva de Terra Fina → Bosque 01 y 02 → misión del biosbardo → acceso a Bosque 03 → Leonardo y Canouro → Terra Fina → acceso a las ruinas Goundemounde → Ruinas 02 y pantano.**
 - Opcional: **cementerio mouro** y **lago de la Coca**.
+
+- «Si, el Bosque 02 sin el Elemental. Los jefes ahora mismo son el Elemental del bosque (Xigantón) y el Canouro.» La demo tiene **dos jefes**.
 
 Cómo se ha leído lo que no estaba escrito (corregir si no es así):
 
@@ -25,9 +27,9 @@ Fuente de las fichas: `docs/MAPA CONCEPTUAL DEMO.xlsx`, hojas ZONAS y PROPUESTA 
 
 | # | Tramo | Se gana | Qué hay hoy | Qué falta |
 |---|---|---|---|---|
-| 1 | Cueva de Terra Fina | haz, **tercer hueco** | Prototipo jugado (`CuevaTerrafinaPrototipo01`) | Meterlo en la ruta (A4) y el cofre (A6) |
-| 2 | Bosque 01 | muro, rebote | Prototipo jugado y horneado (`Bosque01Prototipo01`) | Meterlo en la ruta (A4) |
-| 3 | Bosque 02 + biosbardo | paso a Bosque 03 | Nivel generado, sin rehacer. El apostadero, la nota y el portón funcionan | Que la misión se cuente (A8) |
+| 1 | Cueva de Terra Fina | haz, **tercer hueco** | En la ruta (`CuevaTerrafinaPrototipo01`), con el cofre del hueco | Playtest con la máquina |
+| 2 | Bosque 01 | muro, rebote | En la ruta (`Bosque01Prototipo01`), jugado y horneado | — |
+| 3 | Bosque 02 + biosbardo | paso a Bosque 03 | Acortado el 26/12: quedan los tres lobernos del foxo. El apostadero, la nota y el portón funcionan | Que la misión se cuente (A8) |
 | 4 | Bosque 03, Leonardo | grimorio de Leonardo, suelo | Nivel y cabaña hechos, con una guardabosques **viva** | Cambiarla por su historia (A9) |
 | 5 | Canouro | — | Jefe con fases, hecho | Rótulos (A3), playtest |
 | 6 | Torre Verde, Marimanta | **agua** | Sumicio, Torre, audiencia y cofre de agua hechos | Cambiar cuándo pasa (A10) |
@@ -51,7 +53,7 @@ Fuente de las fichas: `docs/MAPA CONCEPTUAL DEMO.xlsx`, hojas ZONAS y PROPUESTA 
 
 **El tramo lento es fuego → agua:** cueva, dos bosques, Bosque 03 y un jefe con un solo elemento. Propuesta para acortarlo sin cambiar el orden, sin confirmar:
 
-- **Bosque 02 corto**, como se hizo con el Bosque 01 (jugado entero en 5:51 el 17/12): biosbardo, notas y portón. Sin campamento ni segundo Elemental.
+- **Bosque 02 corto: hecho** (26/12). Biosbardo, notas y portón, sin campamento ni segundo Elemental. Un sendero directo sustituye al lazo que pasaba por ellos.
 - **Bosque 03 corto**: notas, cabaña y Canouro. Sus puzles de agua y tierra salen o quedan para la vuelta.
 
 ## 3. Lo que este orden arregla solo
@@ -66,30 +68,30 @@ Por orden. Tamaño: P = pequeño, M = medio, G = grande.
 
 | # | Qué | Detalle | Listo cuando | Tam. |
 |---|---|---|---|---|
-| A1 | Textos de laboratorio en la cueva | «MODO A persecución · fov 55°…» y «LUZ 1…» encima de la vida y la tinta ([foto](capturas/plan_pulido_ruta_2026-12-26/01_cueva_textos_de_laboratorio.jpg)). `lab_camara_perspectiva_3d.gd`, `cueva_terrafina_luz.gd` | No sale ninguno en la ruta | P |
-| A2 | Teclas de prueba vivas | En la cueva, Ctrl+1…7 teletransporta y Alt+número cambia la luz: no miran `Repertoire.teclas_de_prueba()` | Calladas, y comprobado en `prueba_teclas_demo` | P |
-| A3 | Rótulos del Canouro | Se presenta como «PtCanouroJefe», con un texto de prueba en la esquina ([foto](capturas/plan_pulido_ruta_2026-12-26/02_canouro_nombre_de_archivo.jpg)) | «La cueva del Canouro» y sin texto de esquina | P |
-| A4 | Los dos prototipos, en la ruta | Ensayado en una copia: `prueba_ruta_demo` 48 OK. `Niveles` (`NIVEL_INICIAL`, `RUTA_DEMO`, `KIT_COMO_RUTA`), las salidas de la cueva y de Bosque 02, las dos recetas y `RUTA_DEMO.md`. La escena horneada de Bosque 01 no se toca | La ruta pasa por ellos, ida y vuelta | M |
-| A5 | Hechizos y rótulos | `HECHIZOS_RUTA` da de salida fuego, agua y tierra con cinco glifos: debe empezar con fuego y flecha. Los rótulos dicen «(prototipo 16/12)» o cuentan la solución del puzle | Cada hechizo se gana donde dice §2 | P |
-| A6 | **El tercer hueco** | Ver §5 | Se sale de la cueva con 3 huecos justos y se ve entrar en el grimorio | M |
+| A1 ✔ | Textos de laboratorio en la cueva | «MODO A persecución · fov 55°…» y «LUZ 1…» encima de la vida y la tinta ([foto](capturas/plan_pulido_ruta_2026-12-26/01_cueva_textos_de_laboratorio.jpg)). `lab_camara_perspectiva_3d.gd`, `cueva_terrafina_luz.gd` | No sale ninguno en la ruta | P |
+| A2 ✔ | Teclas de prueba vivas | En la cueva, Ctrl+1…7 teletransporta y Alt+número cambia la luz: no miran `Repertoire.teclas_de_prueba()` | Calladas, y comprobado en `prueba_teclas_demo` | P |
+| A3 ✔ | Rótulos del Canouro | Se presenta como «PtCanouroJefe», con un texto de prueba en la esquina ([foto](capturas/plan_pulido_ruta_2026-12-26/02_canouro_nombre_de_archivo.jpg)) | «La cueva del Canouro» y sin texto de esquina | P |
+| A4 ✔ | Los dos prototipos, en la ruta | Ensayado en una copia: `prueba_ruta_demo` 48 OK. `Niveles` (`NIVEL_INICIAL`, `RUTA_DEMO`, `KIT_COMO_RUTA`), las salidas de la cueva y de Bosque 02, las dos recetas y `RUTA_DEMO.md`. La escena horneada de Bosque 01 no se toca | La ruta pasa por ellos, ida y vuelta | M |
+| A5 ✔ | Hechizos y rótulos | `HECHIZOS_RUTA` da de salida fuego, agua y tierra con cinco glifos: debe empezar con fuego y flecha. Los rótulos dicen «(prototipo 16/12)» o cuentan la solución del puzle | Cada hechizo se gana donde dice §2 | P |
+| A6 ✔ | **El tercer hueco** | Ver §5 | Se sale de la cueva con 3 huecos justos y se ve entrar en el grimorio | M |
 | A7 | El orden nuevo | El camino ya existe: Bosque 02 sale ante la empalizada de Sumicio, y la salida a Bosque 03 está fuera, a unas 4 casillas. Propuesta: a la ida la cancela no se abre (comprobar que la Torre Verde se vea desde fuera); con el grimorio de Leonardo, sí. Falta esa condición en la cancela, que el Canouro deje de cerrar la demo (`FinDemo`) y una salida de su cueva de vuelta a Sumicio. El fin provisional va tras el agua | `prueba_ruta_demo` recorre el orden nuevo | M |
 | A8 | **La misión del biosbardo** | Hoy: enciendes un farol, sale un cofre con 15 de oro y el portón se abre. No hay guardia, ni texto, ni misión en el diario. La ficha: los guardias se ríen de ti y te mandan a buscar un biosbardo, que es una broma suya; las notas de Bosque 02 te abren el paso | Se entiende qué buscas, por qué y quién se ríe | M |
 | A9 | **Leonardo** | Fuera la guardabosques viva. Notas por Bosque 02 y 03; la última, con su cuerpo, la llave de la cabaña y su grimorio. Hay que preparar ahí al Canouro: hoy la cabaña no lo menciona. Concepto de notas ya hecho: `CONCEPTO_NOTAS_CUADERNO_2026-11-20.md` | Quien juega sabe quién era y a qué se enfrenta | M |
 | A10 | **Marimanta y el agua** | El agua se da en la audiencia, no tras el encargo del mapa, el helecho y el nido. El encargo se queda sin premio: pasa a opcional con otro, o sale | Vencer al Canouro lleva al agua sin rodeos | M |
 | A11 | Puzles que pasan a la vuelta | De agua: `lugar_muino_ribera`, `riega_pulsador` y `dos_riegos` en Bosque 02, `braseros_orden` en Bosque 03. De tierra: `escondite_muro` y `estatuas_sellos`. Que se vea que aún no toca. | Ninguno parece roto a la ida | P |
-| A12 | La prueba de la ruta | `prueba_ruta_demo` da 48 OK aunque pasen A1, A3 y A6 | Falla con texto de laboratorio, nombres de archivo o huecos que no cuadran | P |
+| A12 ✔ | La prueba de la ruta | `prueba_ruta_demo` da 48 OK aunque pasen A1, A3 y A6 | Falla con texto de laboratorio, nombres de archivo o huecos que no cuadran | P |
 
 A1, A2 y A3 valen pase lo que pase con el resto.
 
 ## 5. A6 en detalle: el tercer hueco
 
-**Lo que hay.** El cofre legendario del jefe de la cueva existe y ya lleva el engarce. Falla en tres cosas:
+**Lo que había** (arreglado el 26/12). El cofre legendario del jefe de la cueva existe y ya lleva el engarce. Falla en tres cosas:
 
 1. **El hueco llega antes que el cofre, y llegan demasiados.** La tabla de botín del Elemental (`botin_tablas.tsv`) también da un engarce, siempre. Calculado con el código del juego: 2 al empezar, 3 al recoger el botín del cuerpo, **4 al abrir el cofre**. Y como Bosque 02 repite el mismo jefe, **5** al vencerlo.
 2. **El cofre presenta otra cosa.** La ceremonia enseña lo primero de la lista, que es el fragmento de savia. El engarce sale en una línea de texto, y no tiene icono.
 3. **El libro no se abre.** `ceremonia_cofre_3d.gd` solo saca el grimorio cuando el cofre da un glifo.
 
-**Lo que se propone**, con la ceremonia aprobada del cofre legendario como base (`COFRE_LEGENDARIO_GUION_B2.md`):
+**Lo que hace ahora**, con la ceremonia aprobada del cofre legendario como base (`COFRE_LEGENDARIO_GUION_B2.md`):
 
 1. Cae el Elemental y aparece el cofre. Su cuerpo ya no da engarce.
 2. Tiembla, estalla la luz y sube el **engarce dorado**.
@@ -99,20 +101,18 @@ A1, A2 y A3 valen pase lo que pase con el resto.
 
 El libro 3D ya sabe escribir trazos (`GrimorioArticulado3D`), así que no hace falta otro sistema. La savia se queda en el cofre y se anuncia después: el 17/12 pediste que se viera ella y no el oro.
 
-Hacen falta el icono del engarce y la máquina para afinar luz y ritmo.
+El engarce no tiene arte propio: se dibuja por código (`presentacion/hueco_grimorio.gd`). Falta la máquina para afinar luz y ritmo.
 
 ## 6. Preguntas abiertas
 
 | # | Pregunta | Recomiendo |
 |---|---|---|
-| P2 | Bosque 02 acaba con el mismo Elemental que la cueva. ¿Se repite? | Quitarlo: gasta la sorpresa y su premio ya se ha dado. Bosque 02 se queda con el biosbardo |
-| P3 | ¿Quién da `buscar`? El 28/11 lo daba el jefe de Bosque 02 | Si sale el jefe, fuera de la demo, con su puzle (`buscar_farol_movil`) |
 | P4 | ¿Cómo se vuelve de Sumicio a Terra Fina? Son dos bosques y la cueva andando | Volver por Bosque 02, por sus puzles de agua, y de ahí un atajo |
 | P5 | ¿Cómo acaba la demo en el pantano? | Decidirlo con el acto 1 jugado |
 
-Solo P2 afecta al acto 1. Las demás pueden esperar.
+Ninguna frena el acto 1.
 
-Cerradas el 26/12: el agua se enseña en la Torre Verde, a la vuelta del Canouro; Hedra está en Goundemounde; el viento se da en la torre azul, fuera de la demo.
+Cerradas el 26/12: Bosque 02 va sin el Elemental, y con él salen `buscar` y su puzle (P2 y P3); el agua se enseña en la Torre Verde, a la vuelta del Canouro; Hedra está en Goundemounde; el viento se da en la torre azul, fuera de la demo.
 
 ## 7. Fase B · El día que llegue la máquina
 
@@ -140,3 +140,17 @@ Godot 4.7.2 en la nube, sin gráfica y **sin los packs**, en una copia temporal.
 | `prueba_bosque01_prototipo` | 31 OK, **2 fallos** por piezas sin montar; lo atribuyo a los packs que faltan |
 
 El rendimiento no se ha medido. El orden nuevo (A7) no se ha ensayado.
+
+## 9. Hecho el 26/12, tras el sí de Pablo
+
+| # | Qué cambió |
+|---|---|
+| A1, A2 | La cueva ya no enseña los textos de cámara y luz ni responde a Ctrl+número, Alt+número o Alt+flechas. Vuelven con `Repertoire.DEPURACION_EN_DEMO = true` |
+| A3 | «La cueva del Canouro», sin texto de esquina |
+| A4 | La ruta pasa por los dos prototipos, ida y vuelta. La boca inicial de la cueva, que llevaba a Sumicio, queda cerrada |
+| A5 | Se empieza con fuego y flecha. Los rótulos ya no llevan nombres de archivo ni la solución de los puzles; los dos bosques son «La Fraga de Cailiag» |
+| A6 | El tercer hueco sale solo del cofre del Xigantón, con su ceremonia (§5, [fotos](capturas/plan_pulido_ruta_2026-12-26/03_tercer_hueco.jpg), sin escenario) |
+| P2 | Bosque 02 sin Elemental, sin campamento y sin el puzle de `buscar`. Ese lazo era el único paso a pie a Sumicio: lo sustituye un sendero de unas 30 casillas |
+| A12 | `prueba_ruta_demo` falla con textos de laboratorio, nombres de archivo o huecos que no cuadran. Nueva `prueba_tercer_hueco`. `prueba_proto_bosques` anda el Bosque 02 hasta Sumicio |
+
+Falta verlo con gráfica y packs: la luz y el ritmo de la ceremonia, y el sendero nuevo, que no lleva decorado propio.

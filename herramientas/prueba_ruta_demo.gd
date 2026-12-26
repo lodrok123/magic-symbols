@@ -22,7 +22,7 @@ func _initialize() -> void:
 
 
 func _correr() -> void:
-	_ok("0 Nueva partida empieza en la cueva de Terra Fina", Niveles.NIVEL_INICIAL == "Cueva_Terrafina" and Niveles.existe("Cueva_Terrafina"), Niveles.NIVEL_INICIAL)
+	_ok("0 Nueva partida empieza en la cueva de Terra Fina", Niveles.NIVEL_INICIAL == "CuevaTerrafinaPrototipo01" and Niveles.existe(Niveles.NIVEL_INICIAL) and String(Niveles.RUTA_DEMO[0][0]) == Niveles.NIVEL_INICIAL, Niveles.NIVEL_INICIAL)
 	var antes: Dictionary = {"sellos": [], "glifos": []}
 	var escena: Node = (load(Niveles.escena_de(Niveles.NIVEL_INICIAL)) as PackedScene).instantiate()
 	root.add_child(escena)
@@ -38,6 +38,7 @@ func _correr() -> void:
 		var n: String = "%d %s" % [i + 1, nivel]
 		_ok(n + " es el nivel en pantalla", String(current_scene.get("nivel")) == nivel, String(current_scene.get("nivel")))
 		antes = _hechizos(n, nivel, antes)
+		await _sin_laboratorio(n)
 		var sa: Node = null
 		for s in get_nodes_in_group("salida_nivel"):
 			if is_instance_valid(s) and String(s.name) == id:
@@ -70,6 +71,7 @@ func _correr() -> void:
 	_ok("F el último nivel es la Cueva del Canouro", current_scene != null and String(current_scene.get("nivel")) == ultimo and ultimo == "PtCanouroJefe", ultimo)
 	if current_scene != null and String(current_scene.get("nivel")) == ultimo:
 		_hechizos("F " + ultimo, ultimo, antes)
+		await _sin_laboratorio("F " + ultimo)
 		await _final()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -89,6 +91,39 @@ func _hechizos(n: String, nivel: String, antes: Dictionary) -> Dictionary:
 	var barrera: bool = (ahora["glifos"] as Array).has("barrera") or (ahora["glifos"] as Array).has("altura")
 	_ok(n + " sin barrera ni altura", not barrera)
 	return ahora
+
+
+## 26/12: lo que la jugadora no debe leer nunca. (1) Ningún texto de laboratorio en pantalla; (2) ningún rótulo con el nombre de un archivo, «prototipo» o parecido, ni
+## en lo que se ha enseñado ni en el resto de zonas del mapa; (3) los huecos de glifo son los de la ruta (viajando sin abrir cofres, los del principio).
+const DE_LABORATORIO: Array = ["fov ", "MODO A", "MODO B", "ORTO ·", "Ctrl+", "Alt+", "PILOTO", "PRUEBA ", "LUZ 1", "con velo", "SIN VELO", "Mayús+", "Fase 1 ·"]
+const DE_ARCHIVO: Array = ["proto", "Proto", "Prueba", "Pt", "_"]
+
+func _sin_laboratorio(n: String) -> void:
+	for _k in range(60):
+		await process_frame
+	var malos: Array = []
+	for l in root.find_children("*", "Label", true, false):
+		var lb: Label = l as Label
+		if not lb.is_visible_in_tree():
+			continue
+		for x in DE_LABORATORIO:
+			if lb.text.contains(x):
+				malos.append(lb.text.replace("\n", " / ").left(80))
+				break
+	_ok(n + " sin textos de laboratorio en pantalla", malos.is_empty(), str(malos) if not malos.is_empty() else "")
+	var feos: Array = []
+	for z in current_scene.find_children("*", "", true, false):
+		if z.get("rotulos_mostrados") == null:
+			continue
+		var textos: Array = (z.get("rotulos_mostrados") as Array).duplicate()
+		for zona in z.get("zonas"):
+			textos.append(String((zona as Dictionary).get("rotulo", "")))
+		for tx in textos:
+			for x in DE_ARCHIVO:
+				if String(tx).contains(x) and not feos.has(tx):
+					feos.append(tx)
+	_ok(n + " sin nombres de archivo en los rótulos", feos.is_empty(), str(feos) if not feos.is_empty() else "")
+	_ok(n + " tiene los huecos de glifo de la ruta", Repertoire.max_sigils_per_page == Lanzador3D.HUECOS_RUTA_DEMO, str(Repertoire.max_sigils_per_page))
 
 
 ## El Canouro cae: sale el rótulo del final y la flag de la demo terminada (sin ventana no vuelve al menú).

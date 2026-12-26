@@ -4,7 +4,6 @@
 			"id": "boca",
 			"tipo": "inicio",
 			"titulo": "Boca de la cueva",
-			"a": "MonteSumicio:desde_fraga",
 			"tam": [
 				8,
 				7
@@ -207,7 +206,7 @@
 			"id": "salida",
 			"tipo": "salida",
 			"titulo": "Salida al bosque",
-			"a": "BosqueProto01:desde_cueva",
+			"a": "Bosque01Prototipo01:inicio",
 			"llegada": "llegada_m1",
 			"camino": "principal"
 		}

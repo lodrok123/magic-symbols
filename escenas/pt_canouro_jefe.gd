@@ -94,6 +94,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _m == null:
 		return
+	_hud.visible = Repertoire.teclas_de_prueba()          # 26/12: el estado del jefe en texto es de laboratorio: en la demo no sale
 	if jefe == null:
 		_crear_jefe()
 		return

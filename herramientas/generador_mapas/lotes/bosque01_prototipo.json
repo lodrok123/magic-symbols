@@ -33,8 +33,9 @@
 				"camara_a": true,
 				"rotulo": true,
 				"tesoro": false,
-				"titulo_nivel": "Bosque 01 (prototipo 17/12)",
-				"rotulos_claros": true
+				"titulo_nivel": "La Fraga de Cailiag",
+				"rotulos_claros": true,
+				"rotulos_limpios": true
 			},
 			"receta_de": "bosque01_prototipo",
 			"anadidos": [

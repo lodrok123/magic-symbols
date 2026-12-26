@@ -698,8 +698,9 @@ func _dibujar_reticula() -> void:
 
 
 func _cp_actualizar_hud() -> void:
-	_hud_cp.visible = not _hud_oculto
-	if _hud_oculto:
+	# 26/12: en la ruta de la demo no sale el texto del laboratorio (`Repertoire.DEPURACION_EN_DEMO = true` lo devuelve).
+	_hud_cp.visible = not _hud_oculto and Repertoire.teclas_de_prueba()
+	if not _hud_cp.visible:
 		return
 	var l1: String
 	if cp_modo == Modo.ORTO:

@@ -41,36 +41,39 @@ const ESCENAS: Dictionary = {
 	"BosqueProto01": "res://escenas/PruebaBosqueProto01.tscn",
 	"BosqueProto02": "res://escenas/PruebaBosqueProto02.tscn",
 	"PtCanouroJefe": "res://escenas/PruebaPtCanouroJefe.tscn",        # 16/12: la Cueva del Canouro, final de la demo
-	# 17/12: los prototipos (no son de la ruta): se dan de alta para que sus salidas viajen (la del Bosque 01 vuelve a la cueva prototipo).
+	# 17/12: los dos prototipos; desde el 26/12 son la Cueva de Terra Fina y el Bosque 01 de la ruta de la demo.
 	"CuevaTerrafinaPrototipo01": "res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn",
 	"Bosque01Prototipo01": "res://escenas/PruebaBosque01Prototipo01.tscn",
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
-const NIVEL_INICIAL: String = "Cueva_Terrafina"
+## 26/12: la cueva es la del guion de Pablo del 16/12 (la que era «prototipo»). Cueva_Terrafina y BosqueProto01 quedan fuera de la ruta; se abren con sus lanzadores.
+const NIVEL_INICIAL: String = "CuevaTerrafinaPrototipo01"
 ## 16/12/2026 · LA RUTA DE LA DEMO (Pablo, chat del 16/12: «cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»). Sustituye a la del 11/12,
 ## que empezaba en el nivel TerraFina. Cada tramo: [nivel, salida que lleva al siguiente (id de pieza o de nodo), destino].
-## Los bosques 01 y 02 aún no tienen versión oficial: van PROVISIONALES los proto generados (cambiar aquí y en sus salidas cuando la haya). La cabaña es un lugar DENTRO de
+## 26/12: la cueva y el Bosque 01 son los dos prototipos jugados el 17/12; el Bosque 02 sigue siendo el proto generado, sin el Elemental ni el campamento. La cabaña es un lugar DENTRO de
 ## BosqueCabana (sala 8 del generador). La demo acaba al vencer al Canouro (`FinDemo`). La comprueba herramientas/prueba_ruta_demo.gd.
 const RUTA_DEMO: Array = [
-	["Cueva_Terrafina", "a_salida_2", "BosqueProto01:desde_cueva"],        # provisional: Bosque 01
-	["BosqueProto01", "a_salida_2", "BosqueProto02:desde_proto01"],         # provisional: Bosque 01 → Bosque 02
+	["CuevaTerrafinaPrototipo01", "a_salida_1", "Bosque01Prototipo01:inicio"],
+	["Bosque01Prototipo01", "a_salida_2", "BosqueProto02:desde_proto01"],
 	["BosqueProto02", "a_salida_2", "MonteSumicio:desde_fraga"],
 	["MonteSumicio", "a_guardabosques", "BosqueCabana:desde_sumicio"],
 	["BosqueCabana", "a_salida_2", "PtCanouroJefe:inicio"],                 # la boca de la cueva, al norte de la cabaña
 ]
 ## 16/12/2026 · LOS HECHIZOS DE LA RUTA (Pablo: «un solo lote que crezca a lo largo de la ruta»). Lo que cada nivel AÑADE al repertorio; un nivel de la ruta arranca con
 ## todo lo de los niveles anteriores más lo suyo (`hechizos_ruta`), así nada desaparece al viajar. Lo que se gana en cofres (`glifo=`, `sello=`) se suma encima, como siempre.
-## Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Valores de partida = la unión de los kits que tenían estos niveles (demo, proto_bosques, demo_inicio y
-## canouro_fuego), para que ningún puzle se quede sin su hechizo; la curva de qué se gana dónde se decide al hacer los bosques oficiales.
+## Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`).
+## 26/12 (Pablo: cada elemento se gana en una torre): se empieza con fuego y flecha. El haz se gana en el tintero de la cueva; el muro y el rebote, en los cofres del
+## Bosque 01. Aquí se repiten en el nivel SIGUIENTE a donde se ganan, solo por si alguien se los deja: así nadie se queda atascado. El agua la da Monte Sumicio.
 const HECHIZOS_RUTA: Dictionary = {
-	"Cueva_Terrafina": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
-	"BosqueProto01": {"glifos": ["rebote", "buscar"]},
+	"CuevaTerrafinaPrototipo01": {"sellos": ["fuego"], "glifos": ["flecha"]},
+	"Bosque01Prototipo01": {"glifos": ["haz"]},
+	"BosqueProto02": {"glifos": ["muro", "rebote"]},
 }
 
 
 ## 17/12/2026 (Pablo, kit del Bosque 01: «empezar en la cueva con 2 huecos»): niveles de prueba que NO están en la ruta pero se juegan con el kit de un nivel de ella
-## (`Lanzador3D.progresion_de`). Solo el kit: lo demás de la ruta (salidas, teclas de prueba) no cambia. La cueva prototipo del 16/12 hace de Cueva de Terra Fina.
-const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina"}
+## (`Lanzador3D.progresion_de`). Solo el kit: lo demás de la ruta (salidas, teclas de prueba) no cambia. Vacía desde el 26/12: la cueva prototipo ya es de la ruta.
+const KIT_COMO_RUTA: Dictionary = {}
 
 
 ## ¿Es un nivel de la ruta de la demo?

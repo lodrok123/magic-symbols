@@ -21,7 +21,7 @@ var _vp: RID
 func _escenario() -> void:
 	Engine.set_meta("lab_sin_raton", true)
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	var nivel: String = args[0] if args.size() > 0 else "BosqueProto01"
+	var nivel: String = args[0] if args.size() > 0 else "Bosque01Prototipo01"
 	var dir: String = args[1] if args.size() > 1 else ProjectSettings.globalize_path("res://output/rendimiento")
 	DirAccess.make_dir_recursive_absolute(dir)
 	root.size = Vector2i(1600, 900)

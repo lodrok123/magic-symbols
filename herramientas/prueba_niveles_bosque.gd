@@ -114,7 +114,29 @@ func _entrada_de(nivel: String, nombre: String) -> Vector2i:
 ## El mapa tal como lo regenera el generador desde su .txt.
 func _mapa_de(nombre: String) -> Dictionary:
 	var texto: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
-	return Exportador.generar_desde_texto(texto)       # 3/12: con TODO lo que guarda el .txt, también el plano fijado (`; plano`)
+	var m: Dictionary = Exportador.generar_desde_texto(texto)       # 3/12: con TODO lo que guarda el .txt, también el plano fijado (`; plano`)
+	if texto.contains("HECHO A MANO"):
+		_leer_a_mano(m, texto)
+	return m
+
+
+## 26/12: un mapa retocado a mano ya no es lo que sale del generador: el plano, las piezas y los objetos se leen del archivo (si no, se anda por un mapa que no existe:
+## así se escapó que el Bosque 02 se había quedado sin paso a Sumicio).
+func _leer_a_mano(m: Dictionary, texto: String) -> void:
+	var filas: PackedStringArray = []
+	var lineas: Array = []
+	var objetos: Array = []
+	for l in texto.replace("\r", "").split("\n"):
+		if l.begins_with(";"):
+			lineas.append(l)
+			var t: PackedStringArray = l.substr(1).strip_edges().split(" ", false)
+			if t.size() >= 5 and t[0] == "pieza" and ["salida", "cofre", "jarron"].has(t[2]):
+				objetos.append({"id": t[1], "tipo": t[2], "c": Vector2i(t[3].to_int(), t[4].to_int())})
+		elif filas.size() < int(m["alto"]):
+			filas.append(l)
+	m["filas"] = filas
+	m["lineas"] = lineas
+	m["objetos"] = objetos
 
 
 func _cargar_nivel(nombre: String) -> void:
@@ -140,7 +162,10 @@ func _comprobar_estatico() -> void:
 	var m: Dictionary = _m
 	# 1 · El .txt es lo que sale de sus parámetros.
 	var en_disco: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
-	_ok("1 %s: el .txt es exactamente lo que el generador saca de sus parámetros" % nombre, Exportador._sin_fecha(en_disco) == Exportador._sin_fecha(Exportador.texto_mapa(m)))
+	if en_disco.contains("HECHO A MANO"):              # 26/12: el Bosque 02 de la ruta se retocó a mano (sin jefe ni campamento): ya no sale del generador
+		print("      1 %s: mapa hecho a mano, no se compara con el generador" % nombre)
+	else:
+		_ok("1 %s: el .txt es exactamente lo que el generador saca de sus parámetros" % nombre, Exportador._sin_fecha(en_disco) == Exportador._sin_fecha(Exportador.texto_mapa(m)))
 	_ok("1 %s: el generador no da errores" % nombre, (m["errores"] as Array).is_empty(), str(m["errores"]))
 	var avisos: Array = []
 	for a in m["avisos"]:
