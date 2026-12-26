@@ -28,8 +28,10 @@ void main() {
 		float agua = max(T, ha.core * (0.85 + 0.25 * ha.pulse));
 		vec3 off_a = w - P.contacto.xyz;
 		float gust_a = textureLod(ruido, w * (0.05 / ESC_M) + vec3(TIEMPO * 0.25, 0.6, 0.1), 0.0).x * 1.4;
-		agua = max(agua, exp(dot(off_a, off_a) * -0.9 / (ESC_M * ESC_M)) * BEAM_ON * gust_a * HEAT);
-		agua *= exp(-COOL * DT);
+		agua = max(agua, exp(dot(off_a, off_a) * -0.9 / (ESC_M * ESC_M * REAC_RADIO * REAC_RADIO)) * BEAM_ON * gust_a * HEAT * REAC_GAN);        // 26/12: la mancha del choque × REAC
+		// 26/12 (REAC): fuera del chorro, el agua del choque se va antes cuanto menor es la reaccion (la lamina no llega tan lejos)
+		float col_a = max(ha.core, reac_columna(w));
+		agua *= exp(-(COOL * mix(1.0, REAC_APAGA, 1.0 - col_a) + reac_lejos(w, col_a)) * DT);
 		vec3 n_a;
 		float keep_a = fuera_obst(obst_sd(w, n_a)) * esponja(uvw);
 		imageStore(gas_out, c, vec4(min(agua * keep_a, 4.0), 0.0, 0.0, 0.0));
@@ -93,10 +95,10 @@ void main() {
 		vec3 off_r = w - P.contacto.xyz;
 		float d2 = dot(off_r, off_r) / (ESC_M * ESC_M);
 		float gust_r = textureLod(ruido, w * (0.09 / ESC_M) + vec3(TIEMPO * 0.9, 0.6, 0.1), 0.0).x * 1.5;
-		ion = max(ion, exp(d2 * -1.2) * BEAM_ON * gust_r * HEAT * 1.3);
+		ion = max(ion, exp(d2 * -1.2 / (REAC_RADIO * REAC_RADIO)) * BEAM_ON * gust_r * HEAT * 1.3);        // 26/12: la mancha del choque × REAC
 		vec3 n_r;
 		float sd_r = obst_sd(w, n_r);
-		float piel_r = (1.0 - smoothstep(0.05, 0.5 * ESC_M, sd_r)) * exp(d2 * -0.09) * BEAM_ON;
+		float piel_r = (1.0 - smoothstep(0.05, 0.5 * ESC_M, sd_r)) * exp(d2 * -0.09 / (REAC_RADIO * REAC_RADIO)) * BEAM_ON;      // 26/12: la carga repta menos lejos con menos reaccion
 		ion = max(ion, piel_r * smoothstep(0.45, 0.8, textureLod(ruido, w * (0.16 / ESC_M) + vec3(0.2, TIEMPO * 0.7, 0.4), 0.0).y) * HEAT);
 		ion *= exp(-COOL * DT);
 		imageStore(gas_out, c, vec4(min(ion * fuera_obst(sd_r) * esponja(uvw), 4.0), 0.0, 0.0, 0.0));
@@ -105,13 +107,13 @@ void main() {
 
 	// El chorro se mantiene caliente en su nucleo y solo lleva combustible en su ultimo tramo: asi queda recto y limpio.
 	Haz hz = haz_en(w, ruido);
-	fuel = max(fuel, hz.core * hz.pulse * smoothstep(0.55, 0.9, hz.t));
+	fuel = max(fuel, hz.core * hz.pulse * smoothstep(0.55, 0.9, hz.t) * REAC_GAN);        // 26/12 (REAC): con menos reaccion el chorro llega al choque con menos combustible
 	T = max(T, hz.core * 0.8 + smoothstep(0.65, 1.0, hz.core) * hz.pulse * 1.25);
 
 	// Choque: el chorro alimenta un fuego en la piel del escudo. Las llamas que envuelven la esfera nacen aqui.
 	vec3 off = w - P.contacto.xyz;
 	float gust = textureLod(ruido, w * (0.05 / ESC_M) + vec3(TIEMPO * 0.25, 0.6, 0.1), 0.0).x * 1.4;
-	float flare = exp(dot(off, off) * -0.9 / (ESC_M * ESC_M)) * BEAM_ON * gust;
+	float flare = exp(dot(off, off) * -0.9 / (ESC_M * ESC_M * REAC_RADIO * REAC_RADIO)) * BEAM_ON * gust * REAC_GAN;        // 26/12 (REAC): mancha mas pequeña y mas floja
 	fuel = max(fuel, flare);
 	T = max(T, flare * 1.9);
 
@@ -123,9 +125,15 @@ void main() {
 	vec3 air = textureLod(vel, uvw, 0.0).xyz - viento();
 	float slow = 1.0 - smoothstep(5.0, 16.0, length(air));
 	float before = T;
-	T = max(T * exp(-COOL * (slow * 1.2 + 1.0) * DT) - T * T * T * T * DT * 0.4, 0.0);
-	soot += (before - T) * SOOT_YIELD * slow * (1.0 - smoothstep(0.35, 0.95, T));
-	soot *= exp(-SOOT_FADE * DT);
+	float col = max(hz.core, reac_columna(w));        // 26/12 (REAC): la columna del chorro no es masa del choque
+	float lejos = reac_lejos(w, col);                 // ...y la masa del choque tiene un alcance
+	float apaga = mix(REAC_APAGA, 1.0, col);
+	fuel *= exp(-lejos * DT);
+	// 26/12 (REAC): lo que se frena se apaga antes. El hollin sale solo del enfriamiento DE SIEMPRE (t_nat): si no, apagar antes la masa la cambiaria por una nube de humo.
+	float t_nat = max(T * exp(-COOL * (slow * 1.2 + 1.0) * DT) - T * T * T * T * DT * 0.4, 0.0);
+	T = max(T * exp(-(COOL * (slow * 1.2 * apaga + 1.0) + lejos) * DT) - T * T * T * T * DT * 0.4, 0.0);
+	soot += (before - t_nat) * SOOT_YIELD * slow * (1.0 - smoothstep(0.35, 0.95, t_nat)) * mix(REAC_GAN, 1.0, col);
+	soot *= exp(-(SOOT_FADE + lejos) * DT);
 	// El polvo se queda en una capa fina en el suelo. Mas arriba se despeja deprisa, o el flujo llena la caja de una cortina oscura.
 	float clearing = smoothstep(0.15, 0.9, w.y) * 7.0;
 	dust *= exp(-(DUST_FADE + clearing) * DT);

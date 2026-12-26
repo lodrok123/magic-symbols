@@ -41,6 +41,28 @@ const REUSO_ANG_DEG: float = 10.0              ## ...y apunta a menos de estos g
 const REUSO_TOPE_CAS: float = 0.5              ## ...y su tope está a menos de esto
 const ALTO_BLOQUEADA_CAS: float = 1.5          ## altura (casillas) de la caja de una casilla bloqueada (la lógica la toma como sólida a todas las alturas)
 
+## 26/12/2026 · REACTIVIDAD ACOTADA (Pablo: «me gusta la reacción del haz de gas y cómo se adapta a la forma, pero es muy exagerado. Salvo choques grandes me parece
+## una reacción muy grande. Lo que haría sería preparar una reactividad más acotada en función del objeto e intensidad»).
+## Cada haz lleva una REACCIÓN de 0 a 1 (HazGas.reaccion → REAC en gas_comun.glslinc): cuánta masa deja el choque. 1 = la de siempre. Sale de dos cosas:
+##   reacción = peso del OBJETO golpeado × INTENSIDAD del hechizo   (entre REACCION_MIN y 1)
+##   · OBJETO (`objeto_de`, REACCION_OBJETO): lo que para el haz según la lógica. Un MURO (pared corrida: la casilla bloqueada del choque tiene otra sólida a un
+##     lado, o es el borde del mapa) pesa 1; un PILAR (una casilla bloqueada suelta: un árbol, una roca, un poste), una BARRERA ᛜ, un ESCALÓN o cornisa (sube hacia
+##     el muro cuanto más alto), un BLOQUE empujable y un ENEMIGO que corta el haz pesan menos. El enemigo sube con su `masa` (goblin 1 → REACCION_OBJETO.enemigo;
+##     de REACCION_MASA_GRANDE en adelante cuenta como un muro: gólem, elemental).
+##   · INTENSIDAD (`intensidad_de`, REACCION_POTENCIA): el nivel de potencia del hechizo (Dano.LIGERA / MEDIA / ALTA, por su nº de glifos), más REACCION_SOBRECARGA
+##     si va sobrecargado (Hechizo.potencia > 1).
+## Así el choque grande de antes queda para lo grande: un hechizo de potencia alta (o sobrecargado) contra un muro. Un haz básico contra un bloque solo lo lame.
+## Un haz que acaba al aire no tiene choque: reacción 1 (su punta no cambia). Solo dibujo: la lógica (daño, alcance, choques) no lee nada de esto.
+## Se apaga con el ajuste `magic_symbols/vfx_haz_gas_reaccion_acotada` = false (todo vuelve a la reacción de siempre). Los pesos son `static var` para afinarlos
+## desde el lab o una prueba sin tocar el código.
+const AJUSTE_REACCION: String = "magic_symbols/vfx_haz_gas_reaccion_acotada"
+static var REACCION_OBJETO: Dictionary = {"muro": 1.0, "pilar": 0.75, "barrera": 0.7, "escalon": 0.6, "bloque": 0.55, "enemigo": 0.45}
+static var REACCION_POTENCIA: Array = [0.4, 0.7, 1.0]          ## Dano.LIGERA (1 glifo), MEDIA (2-3), ALTA (4 o más)
+static var REACCION_SOBRECARGA: float = 0.25
+static var REACCION_MIN: float = 0.15
+const REACCION_MASA_GRANDE: float = 3.0        ## `Combate3D.masa` desde la que un enemigo pesa como un muro (elemental 3,3; gólem 6)
+const REACCION_BLOQUE_CAS: float = 0.75        ## casillas: un empujable a menos de esto del punto del choque es lo que paró el haz
+
 var creados: int = 0
 var reusados: int = 0
 var rechazados: int = 0
@@ -123,6 +145,9 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	var ahora: int = int(_ms_bosque) if simulado else Time.get_ticks_msec()
 	var cas: float = Terreno3D.casilla
 	var k: float = HazGas.escala_de(h) if h != null else HazGas.ESCALA_MAX
+	var en_hueco: bool = tope.has("bosque") and tope.normal == Vector3.ZERO          # el trazo acaba en un hueco, sin choque: cuenta como al aire
+	var objeto: Dictionary = objeto_de({} if en_hueco else tope, dir, suelo, _mundo)          # 26/12 (REACTIVIDAD ACOTADA): qué para el haz y cuánto reacciona el choque
+	var reac: float = reaccion_de(h, objeto)
 	for e in _gases:
 		var g0: HazGas = e["g"]
 		if not is_instance_valid(g0) or String(e.get("elemento", "fuego")) != elemento:
@@ -137,6 +162,8 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 			e["fin_todo"] = int(e["fin_haz"]) + int(APAGADO_S * 1000.0)
 			e["omitidos"] = hz.get("omitidos", {})
 			e["extra"] = hz.get("cuerpos_solidos", [])
+			e["objeto"] = objeto
+			g0.reaccion = reac                           # 26/12: es un uniforme: el dominio reutilizado toma la reacción del haz nuevo sin rehacer nada
 			g0.chorro(true)
 			_rayo_al_lanzar(g0, e, hz, vida)
 			reusados += 1
@@ -162,6 +189,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	g.toon = true
 	g.elemento = elemento
 	g.haz_cfg = cfg_de(h, hz, suelo, tope)
+	g.haz_cfg["reaccion"] = reac
 	_mundo.add_child(g)                              # _ready: configurar_haz (dominio, rejilla, solver)
 	if not g.listo():
 		g.queue_free()
@@ -178,7 +206,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 		g._target_base = boquilla.lerp(local, escala)
 		g.params.target = g._target_base
 	var e2: Dictionary = {"simulado": simulado, "g": g, "desde": desde, "dir": dir, "d_tope": d_tope, "fin_haz": ahora + int(maxf(vida, 0.3) * 1000.0), "tope": tope, "suelo": suelo,
-		"elemento": elemento, "k": k}
+		"elemento": elemento, "k": k, "objeto": objeto}
 	e2["fin_todo"] = int(e2["fin_haz"]) + int(APAGADO_S * 1000.0)
 	e2["est"] = primitivas_estaticas(g, tope, dir, suelo, desde.y + AGUA_TOPE_SOBRE_MANO_CAS * cas if elemento == "agua" else -INF)
 	e2["omitidos"] = hz.get("omitidos", {})
@@ -258,11 +286,91 @@ static func tope_de(hz: Dictionary, desde: Vector3, dir: Vector3) -> Dictionary:
 	for ch in (hz.get("choques", []) as Array):
 		if String((ch as Dictionary).get("tipo", "")) == "muro":
 			var p: Vector3 = (ch as Dictionary)["punto"]
-			var tope := {"d": Vector3(p.x - desde.x, 0.0, p.z - desde.z).dot(dir), "punto": p, "normal": (ch as Dictionary)["normal"]}
+			var tope := {"d": Vector3(p.x - desde.x, 0.0, p.z - desde.z).dot(dir), "punto": p, "normal": (ch as Dictionary)["normal"],
+				"corte": bool((ch as Dictionary).get("corte", false))}          # 26/12: `corte` = lo que para el haz es un ENEMIGO, no un sólido (HechizoVivo.HAZ_CORTA_EN_ENEMIGO)
 			if ch.has("cuerpo_id"):
 				tope.cuerpo_id = ch.cuerpo_id
 			return tope
 	return {}
+
+
+## 26/12 (REACTIVIDAD ACOTADA): ¿está encendida? (ajuste `magic_symbols/vfx_haz_gas_reaccion_acotada`, true de serie)
+static func reaccion_acotada() -> bool:
+	return bool(ProjectSettings.get_setting(AJUSTE_REACCION, true))
+
+
+## Lo que para el haz según la lógica y lo que pesa en la reacción: {tipo: «aire» | «muro» | «pilar» | «escalon» | «barrera» | «bloque» | «enemigo», peso: 0..1}.
+## `mundo`: para buscar el enemigo del corte y los bloques empujables (null = no se buscan: enemigo de masa 1, y un tope fuera de casilla es una barrera).
+static func objeto_de(tope: Dictionary, dir: Vector3, suelo: float, mundo: Node = null) -> Dictionary:
+	if tope.is_empty():
+		return {"tipo": "aire", "peso": 1.0}
+	var cas: float = Terreno3D.casilla
+	var p: Vector3 = tope["punto"]
+	var arbol: SceneTree = mundo.get_tree() if mundo != null and mundo.is_inside_tree() else null
+	if bool(tope.get("corte", false)):
+		var masa: float = 1.0
+		var d_mejor: float = cas * 1.2
+		if arbol != null:
+			for n in arbol.get_nodes_in_group("combate3d"):
+				if n is Node3D and (n as Node3D).is_inside_tree():
+					var dd: float = Vector2((n as Node3D).global_position.x - p.x, (n as Node3D).global_position.z - p.z).length()
+					if dd < d_mejor:
+						d_mejor = dd
+						masa = maxf(float(n.get("masa")) if n.get("masa") != null else 1.0, 0.05)
+		return {"tipo": "enemigo", "peso": peso_enemigo(masa), "masa": masa}
+	var cel: Vector2i = Terreno3D.celda_de(p + dir * cas * 0.3)
+	if not Terreno3D.en_mapa(cel) or Terreno3D.bloqueada(cel) or Terreno3D.cubre_hielo(cel):
+		if arbol != null and Terreno3D.en_mapa(cel) and _empujable_en(arbol, p + dir * cas * 0.3) != null:
+			return {"tipo": "bloque", "peso": float(REACCION_OBJETO["bloque"])}          # un bloque empujable bloquea su casilla: es el bloque, no un muro
+		# ¿pared corrida o una casilla suelta? Se miran las dos casillas de los lados (a lo ancho del haz)
+		var perp: Vector3 = dir.cross(Vector3.UP).normalized()
+		var suelta: bool = Terreno3D.en_mapa(cel)
+		for lado in [-1.0, 1.0]:
+			var cl: Vector2i = Terreno3D.celda_de(p + dir * cas * 0.3 + perp * cas * lado)
+			if cl != cel and Terreno3D.celda_solida(cl, 0):
+				suelta = false
+		var tipo_m: String = "pilar" if suelta else "muro"
+		return {"tipo": tipo_m, "peso": float(REACCION_OBJETO[tipo_m])}
+	if Terreno3D.celda_solida(cel, 0):
+		# casilla con altura (cornisa, escalón, tierra apilada): pesa más cuanto más alta, hasta el muro con ALTO_BLOQUEADA_CAS casillas
+		var alto: float = maxf(Terreno3D.y_pies(cel) - suelo, 0.0)
+		var t: float = clampf(alto / (ALTO_BLOQUEADA_CAS * cas), 0.0, 1.0)
+		return {"tipo": "escalon", "peso": lerpf(float(REACCION_OBJETO["escalon"]), float(REACCION_OBJETO["muro"]), t * t), "alto": alto}
+	if arbol != null and _empujable_en(arbol, p + dir * cas * 0.3) != null:
+		return {"tipo": "bloque", "peso": float(REACCION_OBJETO["bloque"])}
+	return {"tipo": "barrera", "peso": float(REACCION_OBJETO["barrera"])}
+
+
+## El peso de un enemigo que corta el haz: REACCION_OBJETO.enemigo hasta masa 1 (goblin) y sube hasta el del muro con REACCION_MASA_GRANDE.
+static func peso_enemigo(masa: float) -> float:
+	var t: float = clampf((masa - 1.0) / maxf(REACCION_MASA_GRANDE - 1.0, 0.01), 0.0, 1.0)
+	return lerpf(float(REACCION_OBJETO["enemigo"]), float(REACCION_OBJETO["muro"]), t)
+
+
+static func _empujable_en(arbol: SceneTree, p: Vector3) -> Node3D:
+	var lim: float = REACCION_BLOQUE_CAS * Terreno3D.casilla
+	for n in arbol.get_nodes_in_group("empujable"):
+		if n is Node3D and (n as Node3D).is_inside_tree() \
+				and Vector2((n as Node3D).global_position.x - p.x, (n as Node3D).global_position.z - p.z).length() < lim:
+			return n
+	return null
+
+
+## La intensidad del hechizo para la reacción (0..1): su nivel de potencia (por nº de glifos) y la sobrecarga. Sin hechizo (un haz suelto sin receta), 1.
+static func intensidad_de(h: Hechizo) -> float:
+	if h == null:
+		return 1.0
+	var i: float = float(REACCION_POTENCIA[clampi(h.nivel_potencia, 0, REACCION_POTENCIA.size() - 1)])
+	if h.potencia > 1.001:
+		i += REACCION_SOBRECARGA
+	return clampf(i, 0.0, 1.0)
+
+
+## La REACCIÓN del choque de un haz (0..1; HazGas.reaccion): peso del objeto × intensidad, nunca menos de REACCION_MIN. Al aire, o con el ajuste apagado, 1.
+static func reaccion_de(h: Hechizo, objeto: Dictionary) -> float:
+	if not reaccion_acotada() or String(objeto.get("tipo", "aire")) == "aire":
+		return 1.0
+	return clampf(float(objeto.get("peso", 1.0)) * intensidad_de(h), REACCION_MIN, 1.0)
 
 
 ## La entrada de HazGas.derivar_haz desde el Hechizo real y lo que dice la lógica.

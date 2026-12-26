@@ -119,6 +119,7 @@ Todos en `[magic_symbols]` de `project.godot`:
 | `vfx_haz_gas_agua` | true | gas en el haz de agua |
 | `vfx_haz_gas_viento` | true | gas en el haz de viento |
 | `vfx_haz_gas_rayo` | true | gas en el haz de rayo |
+| `vfx_haz_gas_reaccion_acotada` | true | 26/12: el choque del haz de gas reacciona según el objeto golpeado y la potencia del hechizo (`docs/HAZ_GAS_REACCION_2026-12-26.md`); false = la reacción entera de antes |
 | `vfx_rayo_revisado` | true | la versión revisada del rayo |
 | `vfx_viento_revisado` | true | el viento de cintas (`viento_corrientes.gd`) |
 
