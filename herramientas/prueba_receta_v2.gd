@@ -634,7 +634,7 @@ func _ciclo_de_vida() -> void:
 
 ## Lo retirado: ni `antigua`, ni las ramas con nombre de GeometriaHechizo, ni los glifos tamano/pilar. Y ningún `if` por glifo en el ciclo de vida.
 func _retiradas() -> void:
-	var fuente: String = (load("res://magia/lanzador_3d.gd") as GDScript).source_code
+	var fuente: String = ConstantesGuion.fuente(load("res://magia/lanzador_3d.gd") as GDScript)   # el Lanzador es una cadena de capas
 	_ok(not fuente.contains("class GeometriaHechizo"), "retirada: GeometriaHechizo")
 	_ok(not fuente.contains("var antigua"), "retirada: antigua")
 	_ok(not fuente.contains("static var V2"), "retirada: el interruptor Receta3D.V2")

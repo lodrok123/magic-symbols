@@ -92,7 +92,7 @@ func _initialize() -> void:
 	for ruta in ["res://presentacion/ui/spellbook.gd", "res://magia/lanzador_3d.gd", "res://presentacion/sensacion_3d.gd"]:
 		var s: Script = load(ruta) as Script
 		_ok("7 carga %s" % ruta, s != null and s.can_instantiate())
-		var src: String = FileAccess.get_file_as_string(ruta)
+		var src: String = ConstantesGuion.fuente(s)   # con las capas heredadas (Lanzador3D)
 		_ok("7 %s llama a Estadisticas (M1)" % ruta.get_file(), src.contains("Estadisticas.libro_abierto") or src.contains("Estadisticas.contar_lanzamiento") or src.contains("Estadisticas.empieza_encuentro"))
 
 	Repertoire.paginas = paginas0

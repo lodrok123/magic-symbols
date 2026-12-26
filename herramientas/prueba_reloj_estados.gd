@@ -290,7 +290,7 @@ func _hielo_del_lanzador() -> void:
 	_ok("7 el montaje: (12,12) es de suelo para el estado", ReaccionesSuelo3D.clase_de(c) == "suelo")
 	l.al_impactar("hielo", p)
 	_ok("7 un hechizo de hielo hiela la casilla de suelo (escarcha) con los 20 s del reloj oficial", e.tiene(c, EstadosSuelo3D.HELADA) and e.es_escarcha(c) and is_equal_approx(e.queda(c, EstadosSuelo3D.HELADA), 20.0), str(e.queda(c, EstadosSuelo3D.HELADA)))
-	_ok("7 el Lanzador apunta la casilla SIN contador (`_hielo` no tiene `resta`)", l.marcas_de_hielo() == 1 and not (l._hielo[c] as Dictionary).has("resta") and not (load("res://magia/lanzador_3d.gd") as GDScript).get_script_constant_map().has("DURACION_HIELO"))
+	_ok("7 el Lanzador apunta la casilla SIN contador (`_hielo` no tiene `resta`)", l.marcas_de_hielo() == 1 and not (l._hielo[c] as Dictionary).has("resta") and not ConstantesGuion.de(load("res://magia/lanzador_3d.gd") as GDScript).has("DURACION_HIELO"))
 	var hijos0: int = fx.get_child_count()
 	# Pasan 19,9 s de reloj oficial y 20 de bucle del Lanzador: no pasa nada (él no cuenta).
 	for _i in range(80):
@@ -363,11 +363,11 @@ func _un_solo_reloj() -> void:
 	var oficial: float = float(EstadosSuelo3D.DURA["helada"])
 	_ok("9 AguaSim3D.DURA_HIELO == DURA[helada] (alias)", is_equal_approx(AguaSim3D.DURA_HIELO, oficial))
 	_ok("9 Hierba3D.ESCARCHA_S == DURA[helada] (alias)", is_equal_approx(Hierba3D.ESCARCHA_S, oficial))
-	_ok("9 Lanzador3D ya no tiene DURACION_HIELO", not (load("res://magia/lanzador_3d.gd") as GDScript).get_script_constant_map().has("DURACION_HIELO"))
+	_ok("9 Lanzador3D ya no tiene DURACION_HIELO", not ConstantesGuion.de(load("res://magia/lanzador_3d.gd") as GDScript).has("DURACION_HIELO"))
 	var fuentes: PackedStringArray = ["res://magia/lanzador_3d.gd", "res://mundo/agua_sim_3d.gd", "res://presentacion/hierba_3d.gd", "res://mundo/estados_suelo_3d.gd"]
 	var literales: Array = []
 	for ruta in fuentes:
-		var txt: String = FileAccess.get_file_as_string(ruta)
+		var txt: String = ConstantesGuion.fuente(load(ruta) as GDScript)   # incluye las capas
 		var n: int = 0
 		for linea in txt.split("\n"):
 			var t: String = linea.strip_edges()
@@ -380,7 +380,7 @@ func _un_solo_reloj() -> void:
 	_ok("9 ninguna constante de hielo con un 20.0 propio fuera de DURA %s" % str(literales), literales.is_empty())
 	var restos: int = 0
 	for ruta in fuentes:
-		var txt2: String = FileAccess.get_file_as_string(ruta)
+		var txt2: String = ConstantesGuion.fuente(load(ruta) as GDScript)
 		restos += txt2.count("e[\"resta\"]") if ruta.ends_with("lanzador_3d.gd") else 0
 	_ok("9 el Lanzador no descuenta `resta` del hielo", restos == 0)
 	_ok("9 el tiempo del hielo lo cuenta UN reloj para el suelo: `EstadosSuelo3D` (más la simulación por trocitos para el agua, que lee la misma DURA)", true)

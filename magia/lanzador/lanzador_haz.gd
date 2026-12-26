@@ -1,0 +1,230 @@
+@abstract
+# Lanzador3D, capa 9 de 10: haz sostenido y sobrecarga.
+extends "res://magia/lanzador/lanzador_disparo.gd"
+
+# Funciones que implementa una capa superior (la firma es la misma que la de la original).
+@abstract func _cancelar_modo() -> void
+@abstract func _direccion_actual() -> Vector3
+@abstract func _salir_modo(lanzando: bool = false) -> void
+
+## C1: ¿se puede pagar el doble de tinta de la página preparada `datos`? Sin tinta (laboratorios y pruebas sin barra) siempre.
+func puede_sobrecargar(datos: Dictionary) -> bool:
+	if datos.is_empty():
+		return false
+	if tinta == null:
+		return true
+	var elemento: String = Objetos.elemento_de(datos["rune"] as RuneData)
+	return tinta.puede_pagar((datos["receta"] as Receta3D).forma(), _coste_de(datos) * TINTA_SOBRECARGA, elemento)
+
+## C1: cada fotograma del lanzamiento rápido. Cuenta el tiempo REAL que lleva la tecla (el reloj del juego va a `TIEMPO_PAGINA`), pinta el anillo y el arco de la página y, al cruzar `T_SOBRECARGA`,
+## marca la página como sobrecargada (`_preparado["sobrecarga"]`, que la previsión y `lanzar_ahora` leen) con su pulso y su temblor; sin tinta para el doble avisa UNA vez y no marca nada.
+func _avanzar_sobrecarga(delta: float) -> void:
+	if _preparado.is_empty():
+		return
+	var antes: float = t_mantener
+	t_mantener += delta / maxf(Engine.time_scale, 0.05)
+	var cruza: bool = antes < T_SOBRECARGA and t_mantener >= T_SOBRECARGA
+	if cruza:
+		if puede_sobrecargar(_preparado):
+			_preparado["sobrecarga"] = true
+			if fx != null and is_instance_valid(fx):
+				fx.temblor(TEMBLOR_SOBRECARGA)
+			Sfx.play(self, "logro_pista")
+			PlayLog.event("sobrecarga_lista", {"pagina": int(_preparado["indice"]) + 1})
+		else:
+			_preparado["sobrecarga"] = false
+			avisar(AVISO_SIN_TINTA_SOBRECARGA)
+			_feedback(AVISO_SIN_TINTA_SOBRECARGA)
+	var lista: bool = bool(_preparado.get("sobrecarga", false))
+	var fraccion: float = clampf(t_mantener / T_SOBRECARGA, 0.0, 1.0)
+	if _apuntado != null and is_instance_valid(_apuntado) and jugador != null and jugador.is_inside_tree():
+		_apuntado.carga(fraccion, lista, jugador.global_position, lista or t_mantener < T_SOBRECARGA)
+	if _page_hud != null and is_instance_valid(_page_hud) and _page_hud.has_method("sobrecarga"):
+		_page_hud.call("sobrecarga", _pagina_rapida, fraccion, lista)
+
+## 10/12 · HAZ SOSTENIDO: el haz recién lanzado en rápido abre su ventana (lo que se ve: `HAZ_DURA_S` + permanencia) durante la que volver a pulsar su tecla lo sostiene.
+func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, dir: Vector3, vivo: HechizoVivo) -> void:
+	if vivo.haz_resultado.is_empty():
+		return
+	var rune: RuneData = datos["rune"]
+	var coste: float = tinta.coste_efectivo(_coste_de(datos), Objetos.elemento_de(rune)) if tinta != null else _coste_de(datos)      # sin sobrecarga: `_coste_de` es el de la página
+	var res: Dictionary = vivo.haz_resultado
+	_haz_sost = {"pagina": int(datos["indice"]), "hechizo": hechizo.copiar(), "datos": datos, "origen": origen, "dir": dir, "vivo": vivo, "ventana": Hechizo.HAZ_DURA_S + hechizo.permanencia,
+		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
+		"largo": float(res.get("largo_cas", 0.0)), "t": 0.0, "t_paso": 0.0, "coste_s": coste * Hechizo.HAZ_SOSTENIDO_TINTA_S, "linaje": vivo.linaje}
+
+## Pulsar otra vez la tecla del haz que se ve: empieza a sostenerlo. Devuelve false si no se puede (la jugadora está ocupada o herida): entonces la pulsación sigue su camino de siempre.
+func _empezar_haz_sostenido() -> bool:
+	if jugador != null and (String(jugador.call("motivo_corte_haz")) != "" or libro_abierto()):
+		return false
+	if tinta != null and tinta.actual <= 0.0 and float(_haz_sost["coste_s"]) > 0.0:
+		return false
+	_haz_sost["activo"] = true
+	PlayLog.event("haz_sostenido_empieza", {"pagina": int(_haz_sost["pagina"]) + 1})
+	return true
+
+## Cada fotograma: la ventana de un haz que aún se ve (se cierra sola) y, si se sostiene, el cobro de tinta, el largo, el golpe de las casillas nuevas y el dibujo. Ver el bloque `AVISO_HAZ_SIN_TINTA`.
+func _avanzar_haz_sostenido(delta: float) -> void:
+	if _haz_sost.is_empty():
+		return
+	if not bool(_haz_sost["activo"]):
+		_haz_sost["ventana"] = float(_haz_sost["ventana"]) - delta
+		if float(_haz_sost["ventana"]) <= 0.0 or (jugador != null and bool(jugador.get("muerto"))):
+			_haz_sost = {}
+		return
+	var motivo: String = String(jugador.call("motivo_corte_haz")) if jugador != null else ""
+	if motivo == "" and libro_abierto():
+		motivo = "bloqueo"
+	if motivo != "":
+		_terminar_haz_sostenido(motivo)
+		return
+	# El coste, el gesto y la dosis comparten el intervalo efectivamente sostenido.
+	var dt := minf(delta, maxf(0.0, Hechizo.HAZ_SOSTENIDO_MAX_S - float(_haz_sost["t"])))
+	var coste := float(_haz_sost["coste_s"])
+	var sin_tinta := tinta != null and coste > 0.0 and tinta.actual <= coste * dt
+	if sin_tinta:
+		dt = maxf(0.0, tinta.actual / coste)
+	if tinta != null and dt > 0.0:
+		tinta.actual = maxf(0.0, tinta.actual - coste * dt)
+		tinta._espera = Tinta.ESPERA_TRAS_GASTAR
+		tinta.cambiada.emit()
+	if jugador != null and dt > 0.0:
+		jugador.call("mantener_haz_sostenido", dt)
+	_haz_sost["t"] = float(_haz_sost["t"]) + dt
+	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * dt, Hechizo.HAZ_SOSTENIDO_MAX)
+	# El trazo se renueva cada cuarto de segundo. Repartir el fotograma que
+	# cruza un límite conserva el sobrante y evita regalar calor al pulsar.
+	var pendiente := dt
+	while pendiente > 0.0000001:
+		if float(_haz_sost["t_paso"]) <= 0.0000001:
+			_haz_sost["t_paso"] = maxf(0.001, Hechizo.HAZ_SOSTENIDO_PASO_S)
+			_emitir_paso_haz(false)
+			_llenar_con_haz(Hechizo.HAZ_SOSTENIDO_PASO_S)
+			_empujar_con_puas()
+		var tramo := minf(pendiente, float(_haz_sost["t_paso"]))
+		_haz_sost["t_paso"] = float(_haz_sost["t_paso"]) - tramo
+		pendiente -= tramo
+		_calentar_tocados(tramo)
+		if _haz_sost.is_empty():
+			return
+	if sin_tinta:
+		_terminar_haz_sostenido("tinta")
+	elif float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S - 0.0000001:
+		_terminar_haz_sostenido("tope")
+
+## Un paso del haz: otro HechizoVivo con el largo pedido que materializa el haz desde el mismo origen y la misma dirección (golpea y marca solo lo nuevo; ver `HechizoVivo.crear`). `final`: el último, que se ve lo de siempre.
+func _emitir_paso_haz(final: bool) -> void:
+	var hz: Hechizo = _con_cambios((_haz_sost["hechizo"] as Hechizo).copiar())
+	hz.haz_alcance_fijo = float(_haz_sost["pedido"])
+	var estado: Dictionary = _haz_sost["estado"]
+	estado["vida"] = (Hechizo.HAZ_DURA_S + hz.permanencia) if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
+	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
+	_haz_sost["receptores_calor"] = paso.receptores_calor
+	if not paso.haz_resultado.is_empty():
+		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
+
+## Solo el contacto vigente aporta calor. El historial de daño sigue intacto.
+func _calentar_tocados(segundos: float) -> void:
+	var receptores: Dictionary = _haz_sost.get("receptores_calor", {})
+	if receptores.is_empty():
+		return
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	var calor := segundos * (1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0)))
+	for id in receptores:
+		var obj := instance_from_id(int(id)) as Node3D
+		if not is_instance_valid(obj) or not obj.is_inside_tree() or obj.is_queued_for_deletion() or HechizoVivo.fuera_de_juego(obj):
+			continue
+		if Terreno3D.celda_de(obj.global_position) == receptores[id]:
+			obj.call("calentar", calor, hz.elemento)
+
+## 18/12/2026 · EL HAZ DE AGUA LLENA (Pablo: «con agua, llenar de agua un sitio»; láminas «El cubo del contrapeso» y «El cofre en el foso»). En cada paso del sostén:
+##   · lo que el haz ya tocó y tenga `llenar_chorro(segundos, elemento)` (el cubo con `chorro=`) recibe los segundos del paso;
+##   · y echa `Hechizo.HAZ_AGUA_U3_S` u³/s en la simulación del agua, repartidos entre las casillas MÁS HONDAS de su recorrido, solo si son más bajas que el suelo de la
+##     jugadora (un foso, una cuenca, un hoyo): sobre suelo llano no echa nada (moja, como siempre). Cada ᛁ de más multiplica, como el calor.
+func _llenar_con_haz(segundos: float) -> void:
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	var elemento: String = String(hz.elemento)
+	if elemento != "agua":
+		return
+	var mult: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0))
+	var estado: Dictionary = _haz_sost.get("estado", {})
+	for id in (estado.get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj.has_method("llenar_chorro"):
+			obj.call("llenar_chorro", segundos * mult, elemento)
+	if Terreno3D.agua_sim == null:
+		return
+	var c0: Vector2i = Terreno3D.celda_de(_haz_sost["origen"] as Vector3)
+	var y0: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else (_haz_sost["origen"] as Vector3).y
+	var hondas: Array = []
+	var y_min: float = y0 - HAZ_AGUA_HONDO_U
+	for c in (estado.get("celdas", {}) as Dictionary).keys():
+		var cc: Vector2i = c
+		if cc == c0 or not Terreno3D.en_mapa(cc):
+			continue
+		var y: float = Terreno3D.y_pies(cc)
+		if y < y_min - 0.05:
+			y_min = y
+			hondas = [cc]
+		elif absf(y - y_min) <= 0.05:
+			hondas.append(cc)
+	if hondas.is_empty():
+		return
+	var vol: float = Hechizo.HAZ_AGUA_U3_S * segundos * mult / float(hondas.size())
+	HechizoVivo.echar_en_pozo(hondas, 0.0)      # 23/12: el pozo retiene lo que le echa el haz
+	for c in hondas:
+		Terreno3D.agua_sim.anadir(Terreno3D.centro_de(c as Vector2i, Terreno3D.y_pies(c as Vector2i)), vol)
+	vertido_haz += vol * float(hondas.size())
+
+## 18/12/2026 · LAS PÚAS SOSTENIDAS SIGUEN EMPUJANDO (Pablo acepta la regla del haz sostenido: «tierra: cada paso vuelve a empujar lo de la línea»). En cada paso del sostén
+## de un haz de tierra, los enemigos que ya tocó y siguen vivos reciben otro empujón en la dirección del haz, SIN daño (`HAZ_PUAS_EMPUJE_PASO` de su `fuerza_golpe`). Las rocas de la
+## línea las vuelve a empujar el propio paso (`HechizoVivo._haz_empuja_rocas`).
+func _empujar_con_puas() -> void:
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	if String(hz.elemento) != "tierra":
+		return
+	var d: Vector3 = _haz_sost["dir"] as Vector3
+	d = Vector3(d.x, 0.0, d.z)
+	if d.length() < 0.001:
+		return
+	d = d.normalized()
+	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
+			obj.call("push", d, hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)
+
+## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.
+func _terminar_haz_sostenido(motivo: String) -> void:
+	if _haz_sost.is_empty():
+		return
+	var hs: Dictionary = _haz_sost
+	if not (jugador != null and bool(jugador.get("muerto"))):
+		_emitir_paso_haz(true)
+	_haz_sost = {}
+	if motivo == "tinta":
+		_negar(int(hs["pagina"]), AVISO_HAZ_SIN_TINTA, COLOR_AVISO_TINTA, COLOR_BORDE_TINTA)
+	if jugador != null:
+		jugador.call("soltar_haz_sostenido", Hechizo.HAZ_DURA_S)
+	PlayLog.event("haz_sostenido_fin", {"pagina": int(hs["pagina"]) + 1, "largo_cas": snappedf(float(hs["largo"]), 0.01), "s": snappedf(float(hs["t"]), 0.01), "motivo": motivo})
+
+func _soltar() -> void:
+	var origen: Vector3 = _origen_fijo if _fijado else _origen_vivo
+	var dir: Vector3 = _direccion_actual()
+	var datos: Dictionary = _preparado
+	# Un sólido quieto que no cabe donde apuntas se avisa y se SIGUE apuntando (sin salir del modo, sin cobrar): el jugador reapunta o cancela.
+	if not datos.is_empty():
+		var motivo: String = rechazo_de_construccion(datos, origen, dir)
+		if motivo != "":
+			_avisar_sin_construir(motivo)
+			if _rapido:
+				_cancelar_modo()          # A1: la tecla sigue pulsada, pero no se sigue apuntando: se cancela (no cobra) y soltarla luego no hace nada
+			else:
+				_fijado = false
+			return
+	if _rapido and not datos.is_empty():
+		datos["haz_sostenible"] = true            # 10/12 · HAZ SOSTENIDO: solo el lanzamiento rápido (como la sobrecarga); `_disparar` abre la ventana si lo que sale es un haz
+	_salir_modo(not datos.is_empty())
+	_preparado = {}
+	if datos.is_empty():
+		return
+	lanzar_ahora(datos, origen, dir, true)

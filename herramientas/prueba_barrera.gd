@@ -205,7 +205,7 @@ func _initialize() -> void:
 	await process_frame
 
 	# --- 11 · Ya no hay escudo de vida ---
-	_ok("11 VIDA_ESCUDO y ESCALA_CUPULA ya no existen", not _l.get_script().get_script_constant_map().has("VIDA_ESCUDO") and not _l.get_script().get_script_constant_map().has("ESCALA_CUPULA"))
+	_ok("11 VIDA_ESCUDO y ESCALA_CUPULA ya no existen", not ConstantesGuion.de(_l.get_script()).has("VIDA_ESCUDO") and not ConstantesGuion.de(_l.get_script()).has("ESCALA_CUPULA"))
 
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)

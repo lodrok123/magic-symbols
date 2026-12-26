@@ -28,6 +28,7 @@ game = [
     'laboratorios/valle/paisaje.gd','laboratorios/valle/partida.gd',
     'LAB_INTERACCIONES.cmd','laboratorios/Interacciones.tscn','laboratorios/interacciones.gd',
     'mundo/estados_suelo_3d.gd','mundo/reacciones_suelo_3d.gd','magia/lanzador_3d.gd',
+    'magia/lanzador/lanzador_datos.gd','magia/lanzador/lanzador_clases.gd','magia/lanzador/lanzador_terreno.gd','magia/lanzador/lanzador_progresion.gd','magia/lanzador/lanzador_interfaz.gd','magia/lanzador/lanzador_construccion.gd','magia/lanzador/lanzador_trazado.gd','magia/lanzador/lanzador_disparo.gd','magia/lanzador/lanzador_haz.gd','magia/lanzador/lanzador_apuntado.gd',
     'presentacion/prevision_reaccion_3d.gd','escenas/puzle.gd',
     'escenas/puzle/puzle_datos.gd','escenas/puzle/puzle_bancal.gd','escenas/puzle/puzle_clases.gd',
     'escenas/puzle/puzle_lector.gd','escenas/puzle/puzle_reglas.gd','escenas/puzle/puzle_piezas.gd',
