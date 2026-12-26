@@ -4,6 +4,22 @@ Revisión hecha sobre `demo/puzles-por-bioma` (54da73e0, 26/12), que es lo más 
 
 **Cómo se ha revisado.** Lectura del código, medición de los clips dentro de los GLB y tiras de 8 fotogramas dibujadas fuera de Godot. **No se ha jugado ni abierto Godot**: las correcciones que el juego aplica por código no salen en las tiras. Lo que depende de verlo en movimiento está marcado «confirmar en juego».
 
+## 0. Estado (26/12, fase 0 y fase 1 hechas en `demo/puzles-por-bioma`)
+
+| Qué | Cómo ha quedado | Para volver atrás |
+|---|---|---|
+| Acciones de Mid | Las 44, fusionadas desde `main` | — |
+| Salto del loberno | Se agazapa con `Creep`, vuela con el tramo aéreo de `Gallop_Jump` y cae con el final de `Jump_ToIdle` | `LobernoSalto.CLIPS_PROPIOS = false` |
+| Jabalí aturdido | Tras el golpe, la cabeza caída hasta que se recupera | — |
+| Goblin guerrero y espadachín | Sin arma ni escudo mientras se ahogan | quitar su fila de `Pj3D.EQUIPO_OCULTO_EN` |
+| Golpe F | Empujón con el grimorio de verdad, que sale del cinto y vuelve; mismo daño y mismos tiempos | `Pj3D.GOLPE_GRIMORIO = false` |
+| Salir despedido | Empieza al momento: si había otra mezcla a medias, seguía andando hasta 0,2 s (opción `ya` de `ArbolAnimPj.pedir`) | — |
+| Vecinos de Monte Sumicio | Cada uno empieza el reposo por un punto distinto; el leñador lleva hacha | — |
+
+Para el loberno se planeó `Idle_2_HeadLow`; se cambió porque en los 0,55 s del aviso apenas baja la cabeza.
+Prueba: `herramientas/prueba_pulido_animaciones.gd`. Capturas: `docs/pulido_animaciones_2026-12-26/fase1_*.jpg` (dibujadas por software y sin decorado).
+**Falta jugarlo**: ritmo, peso y cómo se ve con la cámara y la luz del juego.
+
 ## 1. Lo más flojo, por orden
 
 Prioridad = lo que se nota × si sale en la ruta de la demo.

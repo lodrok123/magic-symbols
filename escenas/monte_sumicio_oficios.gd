@@ -58,6 +58,8 @@ func _ronda(id:String, oficio:int, alto:float, rapidez:float, puntos:Array, tint
 		aprendices.append(turno)
 		if is_instance_valid(turno.fardo):
 			turno.fardo.visible=false
+	if id=="Lenador":
+		preload("res://presentacion/hacha_sumicio.gd").poner(actor)
 	turnos.append(turno)
 	_parada(turno)
 

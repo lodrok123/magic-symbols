@@ -45,7 +45,8 @@ static var TEMBLOR_CHOQUE: float = 0.45
 static var MODELO_JABALI: bool = true
 static var LARGO_MODELO: float = 2.5          ## u, del hocico a la punta de la cola
 static var VEL_CLIP_GALOPE: float = 1.6       ## velocidad del clip Gallop durante la embestida
-## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con el reposo.
+## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con la cabeza caída (26/12: antes, con el reposo, y a los 0,67 s de los 2 parecía recuperado).
+const ATURDIDO_CAIDA: Vector2 = Vector2(0.75, 2.2)    ## s de Idle_2_HeadLow con la cabeza abajo; se repite lo que dure el aturdimiento
 static var CLIPS: Dictionary = {"acecha": "Idle", "pose": "Idle_2_HeadLow", "embiste": "Gallop", "aturdido": "Idle_HitReact1", "muerto": "Death", "pasta": "Eating"}
 var _lejos: bool = false                 ## la jugadora no está a la vista (o no hay): hocica
 const RUTA_MODELO: String = "res://arte/modelos/jabali.glb"
@@ -749,8 +750,14 @@ func _poner_clip(nombre: String) -> void:
 	clip_actual = nombre
 	_ap.speed_scale = VEL_CLIP_GALOPE if nombre == String(CLIPS.get("embiste", "")) else 1.0
 	_ap.play(nombre, 0.15)
-	if nombre == String(CLIPS.get("aturdido", "")) and _ap.has_animation(String(CLIPS.get("acecha", ""))):
-		_ap.queue(String(CLIPS.get("acecha", "")))
+
+
+## Aturdido: cuando acaba el clip del golpe, la cabeza caída hasta que se recupera (`clip_actual` sigue siendo el de aturdido).
+func _cabeza_caida() -> void:
+	var caida: String = String(CLIPS.get("pose", ""))
+	if _ap == null or _ap.is_playing() or not _ap.has_animation(caida):
+		return
+	_ap.play_section(caida, ATURDIDO_CAIDA.x, ATURDIDO_CAIDA.y, 0.2)
 
 
 ## El jabalí de primitivas de antes (MODELO_JABALI = false o sin GLB).
@@ -1011,6 +1018,8 @@ func _animar(_delta: float) -> void:
 		if fase == Fase.ACECHA and _lejos and _ap != null and _ap.has_animation(String(CLIPS.get("pasta", ""))):
 			clave = "pasta"
 		_poner_clip(String(CLIPS.get(clave, "")))
+		if fase == Fase.ATURDIDO:
+			_cabeza_caida()
 		_raiz.rotation.x = inclina * 0.5
 		var flash: Material = _mat_destello if _destello > 0.0 else _mat_quemado
 		for m in _mallas_modelo:

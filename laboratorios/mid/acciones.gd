@@ -1,13 +1,17 @@
 extends RefCounted
 
-static func montar(ap: AnimationPlayer, sk: Skeleton3D) -> void:
-	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://laboratorios/mid/acciones.json"))
-	datos.merge(JSON.parse_string(FileAccess.get_file_as_string("res://laboratorios/mid/defensa.json")))
+## `solo`: nombres de las acciones de defensa.json que se montan (el juego pide una); vacío = todas, las de los dos archivos (el laboratorio).
+static func montar(ap: AnimationPlayer, sk: Skeleton3D, solo: Array = []) -> void:
+	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://laboratorios/mid/defensa.json"))
+	if solo.is_empty():
+		datos.merge(JSON.parse_string(FileAccess.get_file_as_string("res://laboratorios/mid/acciones.json")))
 	var ruta := str(ap.get_node(ap.root_node).get_path_to(sk)) + ":"
 	if not ap.has_animation_library(""):
 		ap.add_animation_library("",AnimationLibrary.new())
 	var lib := ap.get_animation_library("")
 	for nombre: String in datos:
+		if not solo.is_empty() and nombre not in solo:
+			continue
 		var a := Animation.new()
 		a.length = float(datos[nombre].end)/60.0
 		a.step = 1.0/60
