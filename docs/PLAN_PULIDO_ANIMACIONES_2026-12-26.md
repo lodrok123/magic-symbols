@@ -60,6 +60,21 @@ Las faenas de las pallozas no salían de los clips de los modelos, sino de `esce
 Sin tocar: el recolector (su clip se entiende) y los dos artesanos de las monturas (tienen su propio ajuste de manos).
 Prueba: `herramientas/prueba_faenas_pallozas.gd`. Capturas: `docs/pulido_animaciones_2026-12-26/oficios_*.jpg`. Las cajas grises de las capturas son sustitutos de los packs comprados, que no están en el repositorio.
 
+### Bestias con identidad (fase 4)
+
+Loberno y jabalí comparten esqueleto y clips con el resto de la familia del lobo. Encima del clip va ahora una capa de postura propia (`presentacion/pose_bestia_3d.gd`): las pezuñas quedan clavadas donde las deja el clip y el cuerpo se mueve sobre ellas. Se apaga entera con `PoseBestia3D.ACTIVA = false`. No cambian daño, tiempos ni recorrido.
+
+| Bestia | Momento | Qué se ve |
+|---|---|---|
+| Jabalí | Aviso (0,6 s) | Peso atrás, testuz baja y dos pasadas de pezuña con polvo. Escarba la pata que ve la cámara; al final se encoge para salir |
+| Jabalí | Embestida | Testuz por delante y orejas atrás. Si alcanza a la jugadora, tirón de cabeza hacia arriba |
+| Jabalí | Se pasa sin chocar | Clava las manos y levanta polvo; antes pasaba de golpe del galope al reposo |
+| Jabalí | Choque (2 s aturdido) | Se hunde contra el muro, sale despedido hacia arriba, cae de manos, se mece con la cabeza colgando y se la sacude al recuperarse |
+| Loberno | Vendido tras el salto (1,2 s) | Las manos se comen el golpe, jadea con la cabeza colgando y se sacude antes de levantarse. Antes, a los 0,54 s ya estaba en reposo |
+
+**Víbora:** sin tocar. No está en ningún mapa de la ruta y el recorte de la demo la da por fuera (`docs/recorte_demo/exclusiones.txt`).
+Prueba: `herramientas/prueba_bestias_identidad.gd`. Capturas: `docs/pulido_animaciones_2026-12-26/bestias_*.jpg`, sin decorado.
+
 **Falta jugarlo**: ritmo, peso y cómo se ve con la cámara y la luz del juego.
 
 ## 1. Lo más flojo, por orden
@@ -133,8 +148,8 @@ Tamaño: **S** = un cambio acotado · **M** = varios clips o archivos · **L** =
 - [x] **S** Desfasar los reposos: cuatro modelos comparten el mismo de 15,3 s y arrancan a la vez.
 
 ### Fase 4 · Bestias con identidad
-- [ ] **L** Jabalí: escarbar, embestir con la testuz y choque.
-- [ ] **M** Loberno: aterrizaje y recuperación en el segundo que queda vendido.
+- [x] **L** Jabalí: escarbar, embestir con la testuz y choque. Por código, sobre los clips que ya tenía (ver el apartado 0).
+- [x] **M** Loberno: aterrizaje y recuperación en el segundo que queda vendido.
 - [ ] **L** Víbora, solo si entra en la ruta: respiración al sol, sacudida al recibir y muerte propia.
 
 ### Para todas las fases
