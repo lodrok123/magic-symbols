@@ -104,6 +104,15 @@ vec3 color_paleta(int i) { return srgb_a_lineal(textureLod(paleta, vec2((float(i
 // (distancia a la linea de corriente mas cercana, en unidades de etiqueta; rafaga; polvo)
 vec3 linea(vec3 pos) {
 	vec4 s = textureLod(gas, (pos - DERIVA - WLO) / WTAM, 0.0);
+	if (IDENT) {
+		// 26/12/2026 IDENTIDAD (solo dibujo): el trazo se ALISA a lo largo del haz (las etiquetas se leen promediadas en ±1 celda por el eje): curvas de aire
+		// que fluyen, no el zigzag nervioso que a potencia alta se confundía con un rayo. El gas es el mismo; se lee con un pincel más largo.
+		// (Con ±2 celdas los trazos se partían en manchas: se leía como vapor.)
+		vec3 paso = eje_dir() * 1.0 * max(V.toon3.w, 0.02);
+		vec4 s1 = textureLod(gas, (pos + paso - DERIVA - WLO) / WTAM, 0.0);
+		vec4 s2 = textureLod(gas, (pos - paso - DERIVA - WLO) / WTAM, 0.0);
+		s.yw = 0.5 * s.yw + 0.25 * (s1.yw + s2.yw);
+	}
 	vec2 l = fract(vec2(s.y, s.w) * VIENTO_LINEAS) - 0.5;
 	return vec3(length(l) / VIENTO_LINEAS, s.x, s.z);
 }
@@ -269,6 +278,14 @@ void main() {
 				float velo = (1.0 - smoothstep(gr, gr * 3.2 + aa, f.x)) * fuerza * K_VELO;
 				a_v = max(trazo * OPACIDAD, velo) * rompe;
 				c_v = mix(color_paleta(1), color_paleta(2), trazo);
+				if (IDENT) {
+					// 26/12/2026 IDENTIDAD (solo dibujo): el viento es AIRE, no luz. Alma blanca con ORILLA verde menta (SOMBRA) en dos escalones y velo menta:
+					// a potencia alta los trazos dejaban de distinguirse de un rayo (blanco puro en zigzag). La línea es la misma; cambia cómo se entinta.
+					float alma = (1.0 - smoothstep(borde * 0.5 - aa, borde * 0.5 + aa, f.x)) * cob * smoothstep(UMBRAL, UMBRAL + 0.08, f.y);
+					float falda = (1.0 - smoothstep(gr * 1.5, gr * 1.9 + aa, f.x)) * smoothstep(UMBRAL, UMBRAL + 0.08, f.y) * min(fuerza, 1.0);
+					a_v = max(max(trazo * OPACIDAD, falda * 0.62), velo) * rompe;
+					c_v = mix(color_paleta(0), color_paleta(2), alma);
+				}
 			} else {			// ANCHO EN EL MUNDO, no en etiquetas: la distancia en etiquetas se pasa a distancia real con el gradiente de las etiquetas. Dentro del chorro da lo
 			// mismo que antes; donde el aire ha emborronado las etiquetas (gradiente pequeno, al final de la rafaga) la cinta NO engorda hasta hacerse una mancha.
 			float hg = max(V.toon3.w, 1e-3);

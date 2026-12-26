@@ -87,7 +87,14 @@ Campo campo(vec3 pos) {
 	// solo en la franja del borde se gasta en ruido: el interior ya es solido y lo vacio, vacio
 	if (abs(f - UMBRAL) < AMP || abs(h - UMBRAL_HUMO) < AMP) {
 		float n = lenguas_en(pos, textureLod(vel, uvw, 0.0).xyz) - 0.5;
-		c.fuego = f + n * AMP * 0.43;
+		// 26/12/2026 IDENTIDAD (solo dibujo): el borde de ARRIBA se rompe más (lenguas que lamen hacia arriba); el de abajo queda casi liso. Mismo gas.
+		float lame = 1.0;
+		if (IDENT) {
+			vec3 ab_l = P.target.xyz - P.nozzle.xyz;
+			float t_l = clamp(dot(pos - P.nozzle.xyz, ab_l) / dot(ab_l, ab_l), 0.0, 1.0);
+			lame = mix(0.8, 1.9, smoothstep(-0.3, 0.9, (pos.y - (P.nozzle.y + ab_l.y * t_l)) / ESC_M));
+		}
+		c.fuego = f + n * AMP * 0.43 * lame;
 		c.humo = h + n * AMP * 0.45;         // el humo, menos roto que la llama (bocanadas planas, como humo_toon)
 	}
 	// Surcos en el volumen, en coordenadas del dominio. Dos escalas de
@@ -218,9 +225,17 @@ void main() {
 			float mass = clamp((fi-UMBRAL)*ESC_RAMPA,0.,1.);
 			float v = .90*pow(mass,max(.01,CONTRASTE/1.5))*(TOPE/.62) + .23*(wash-.5)+.038*(bristle-.5)
 					+ .24*ribbon*smoothstep(.04,.44,mass)+.07*curl;
+			if (IDENT) {
+				// 26/12/2026 IDENTIDAD (solo dibujo; gusto de Pablo: rojos y naranjas con contraste, el claro solo en el corazón): orilla de BRASA más oscura
+				// y más ancha, cuerpo naranja saturado, y el tono claro (ahora naranja claro, no amarillo pálido) reservado a lo más caliente.
+				c_f = mix(vec3(0.36,0.022,0.006),vec3(0.98,.105,.010),smoothstep(.05,.36,v));
+				c_f = mix(c_f,vec3(1.34,.29,.024),smoothstep(.38,.82,v));
+				c_f = mix(c_f,vec3(1.50,.52,.07),smoothstep(.93,1.22,v));
+			} else {
 			c_f = mix(c_f,vec3(1.04,.185,.014),smoothstep(.0,.32,v));
 			c_f = mix(c_f,vec3(1.36,.51,.048),smoothstep(.31,.74,v));
 			c_f = mix(c_f,vec3(1.48,1.02,.37),smoothstep(.76,1.10,v));
+			}
 			c_f *= .98+.04*bristle;
 		}
 		// HUMO: franja parda plana de dos tonos (humo del FuegoToy 0,20 0,10 0,06 y el del haz 0,30 0,15 0,09, en sRGB), borde recortado igual

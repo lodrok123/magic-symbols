@@ -18902,3 +18902,16 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **Pruebas:** `prueba_casilla_viva` (nueva, con ventana), `prueba_glifo_suelo`, `prueba_posicion_pies`, `prueba_casillas_posicion` y `prueba_lanzamiento_rapido`, 0 fallos. Visto en PtPosicion, Bosque 02, Ruinas 01 y rampas. Ningún archivo queda fuera del recorte de la demo.
 - **Límite:** donde la vegetación no es `Hierba3D`, no se encoge.
 - **Falta:** jugarlo.
+
+## 26/12/2026 · Haz de gas: identidad del elemento en el dibujo
+
+Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modificar su comportamiento». Detalle: `docs/HAZ_GAS_IDENTIDAD_2026-12-26.md`.
+
+- **Hecho:** solo el dibujo toon. Agua con orilla de espuma, espuma en el choque, destellos y más opaca; fuego con brasa oscura y sin amarillo (del 32-39 % al 0-0,14 % de los píxeles); viento con orilla menta y trazo alisado; rayo con el aire cargado que parpadea.
+- **Interruptor:** `magic_symbols/vfx_haz_gas_identidad` (`true` de serie).
+- **El gas no cambia:** mismas medidas de `prueba_haz_tamano` y `prueba_haz_gas_juego` con y sin.
+- **Pruebas:** las que fallan (roca, largo, rayo cuerpo, rayo destello, expiración del agua) fallan igual con la identidad apagada.
+- **Falta:** que Pablo lo vea en movimiento; el viento es lo que menos cambia.
+- **Decidido por Pablo (26/12):** fuego aceptado con sus mandos del lab («se sienten como un lanzallamas») y agua aceptada con la propuesta «manguera a presión» (gif en `docs/capturas/vfx_en_juego/haz_gas_identidad/`). Estos dos sí cambian el gas. Viento y rayo, sin veredicto. En el lab del gas, Z vuelve a cambiar de elemento (la reacción pasa a AvPág / RePág) y Tab alterna la identidad.
+- **Decidido por Pablo (26/12):** viento aceptado con la propuesta «vendaval» (líneas más largas y ordenadas, más velocidad, el golpe abre más; gif en la misma carpeta). Falta el rayo.
+- **Decidido por Pablo (26/12):** rayo aceptado con la propuesta «arco voltaico» (solo dibujo: rayo principal más gordo y quebrado, menos arcos y chispas). Los cuatro elementos del haz de gas quedan aceptados. Pendiente: los tres fallos antiguos de la prueba del rayo con ventana y revisar los pesos de la reacción acotada.

@@ -54,7 +54,8 @@ Así el choque grande de antes queda para lo grande: un hechizo de potencia alta
 
 - `magic_symbols/vfx_haz_gas_reaccion_acotada` (en `project.godot`, `true` de serie). Con `false`, todo haz vuelve a reacción 1: lo de antes, tal cual.
 - Los pesos son `static var` de `HazGasJuego` (`REACCION_OBJETO`, `REACCION_POTENCIA`, `REACCION_SOBRECARGA`, `REACCION_MIN`): se cambian en un sitio.
-- En el lab del haz de gas (Mayús+F12 en el LabVfxComparativa3D), **Z / X** bajan y suben la reacción en vivo; el valor sale en la línea de estado.
+- En el lab del haz de gas (Mayús+F12 en el LabVfxComparativa3D), **AvPág / RePág** bajan y suben la reacción en vivo; el valor sale en la línea de estado.
+  (Al principio eran Z / X, pero le quitaban al lab su Z, cambiar de elemento, y su X, limpiar.)
 
 ## 4. Cómo está hecho
 

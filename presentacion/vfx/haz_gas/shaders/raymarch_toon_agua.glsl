@@ -167,6 +167,19 @@ void main() {
 			// tres tonos: hondo donde el agua es gruesa y quieta, somero en el cuerpo, espuma en los hilos que corren y en el borde roto (como agua_haz: v 0,25..1)
 			float hilos = smoothstep(0.55, 0.9, rn.y) * 0.28 + smoothstep(0.6, 0.95, rn.x) * 0.12;
 			float v = 0.22 + 0.28 * (1.0 - grueso) + hilos + 0.18 * (1.0 - smoothstep(UMBRAL, UMBRAL + BLANDURA, f_max));
+			// 26/12/2026 IDENTIDAD (solo dibujo): el agua se lee como LÍQUIDO, no como gas teñido.
+			//   · cuerpo con fondo: lo grueso baja al HONDO (más contraste entre el centro y la orilla);
+			//   · ESPUMA en el choque: cerca del contacto los hilos rompen en blanco (el agua que se estrella);
+			float orilla = 0.0, rompe = 0.0, destello = 0.0;
+			if (IDENT) {
+				v -= 0.12 * grueso;
+				if (CHOQUE) {
+					float dc = length(ps - P.contacto.xyz) / ESC_M;
+					// (propuesta «manguera»: la espuma del golpe, más recogida y solo con el chorro encendido)
+					rompe = (1.0 - smoothstep(0.3, 1.3, dc)) * smoothstep(0.52, 0.72, 0.6 * rn.x + 0.4 * rn.y) * BEAM_ON;
+					v += 0.5 * rompe;
+				}
+			}
 			vec3 c = agua_tonos(v, 0.44, 0.86, 0.06);
 			// cáusticas en tres planos (agua_cau3) y borde claro por fresnel (agua_borde)
 			vec3 wc = pow(abs(nrm), vec3(4.0));
@@ -177,6 +190,23 @@ void main() {
 			float fr = pow(1.0 - clamp(abs(dot(nrm, -rd)), 0.0, 1.0), 3.0);
 			c = mix(c, color_paleta(5), clamp(fr * K_FRESNEL, 0.0, 1.0));
 			float a_f = a_borde * mix(OPAC_MIN, OPAC_MAX, grueso);
+			if (IDENT) {
+				//   · ORILLA de espuma: la silueta lleva un filo blanco roto por el ruido que corre (el lenguaje del agua del mundo: borde de espuma);
+				float filo = 1.0 - smoothstep(UMBRAL + BLANDURA * 0.5, UMBRAL + BLANDURA * 0.5 + 0.11, f_max);
+				// (propuesta «manguera»: al soltar, todo el agua que queda está junto al umbral y la orilla lo pintaba ENTERO de blanco, un fantasma; ahora la
+				// orilla afloja y el agua se va en turquesa cada vez más transparente)
+				float vivo_a = mix(0.25, 1.0, BEAM_ON);
+				orilla = filo * smoothstep(0.34, 0.56, rn.x) * a_borde * vivo_a;
+				//   · DESTELLOS: brillo blanco y duro donde la superficie mira a la luz (de arriba), cortado por las cáusticas: mojado, no humo;
+				vec3 luz = normalize(vec3(-0.25, 1.0, 0.2));
+				float esp = pow(max(dot(reflect(rd, nrm), luz), 0.0), 14.0);
+				destello = smoothstep(0.38, 0.52, esp) * smoothstep(0.3, 0.6, cau) * (1.0 - filo);
+				c = mix(c, color_paleta(2), clamp(max(orilla, destello * 0.9), 0.0, 1.0));
+				//   · y TAPA más: el cuerpo no se lava sobre la hierba ni la tierra (la espuma y los destellos, opacos).
+				destello *= vivo_a;
+				a_f = a_borde * mix(max(OPAC_MIN, 0.74), max(OPAC_MAX, 0.95), grueso) * mix(0.7, 1.0, BEAM_ON);
+				a_f = max(a_f, max(orilla, max(destello, rompe * a_borde)) * 0.97);
+			}
 			color = c * a_f;
 			trans = 1.0 - a_f;
 		}

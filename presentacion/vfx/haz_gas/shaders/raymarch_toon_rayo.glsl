@@ -213,13 +213,20 @@ void main() {
 		brillo += gate * ga * 10.0 / (g_fin + ga * 10.0) * 0.6;
 		// HALO: ionizacion acumulada en tres escalones
 		float h = 1.0 - exp(-halo * K_HALO);
+		// 26/12/2026 IDENTIDAD (solo dibujo): el aire cargado no es una nube quieta: PARPADEA con cada redibujo del trazo (como un fluorescente) y es más tenue,
+		// para que en el choque manden los arcos y no una mancha azul de gas.
+		float velo_h = 0.35;
+		if (IDENT) {
+			h *= 0.55 + 0.45 * hash1(g_salto * 1.7 + 3.0);
+			velo_h = 0.2;
+		}
 		float h3 = (smoothstep(0.10, 0.14, h) + smoothstep(0.32, 0.36, h) + smoothstep(0.6, 0.64, h)) / 3.0;
 		vec3 c_halo = mix(color_paleta(4), mix(color_paleta(3), color_paleta(2), smoothstep(0.5, 0.9, h3)), smoothstep(0.2, 0.5, h3)) * h3;
 		vec3 c_brillo = color_paleta(3) * clamp(brillo, 0.0, 1.5) * 0.55;
 		float tapa = clamp(max(nucleo, cuerpo * 0.8) * OPACIDAD, 0.0, 1.0);
 		vec3 c_trazo = mix(color_paleta(1), color_paleta(0), nucleo) * BRILLO;
 		color = c_trazo * tapa + (c_halo * 0.8 + c_brillo) * (1.0 - tapa);
-		trans = (1.0 - tapa) * (1.0 - 0.35 * h3);
+		trans = (1.0 - tapa) * (1.0 - velo_h * h3);
 	}
 	imageStore(crudo, gid, vec4(color, trans));
 }

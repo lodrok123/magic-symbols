@@ -67,7 +67,7 @@ void main() {
 		vec2 celda_l = floor(et * VIENTO_LINEAS);
 		float fase_v = TIEMPO - hv.t * length(ab_v) / (BEAM_SPEED * 0.9);
 		float pulso = VIENTO_CINTAS ? smoothstep(0.47, 0.57, textureLod(ruido, vec3(celda_l.x * 0.31 + 0.13, celda_l.y * 0.37 + 0.29, fase_v * 0.055), 0.0).x)   // refuerzo: largos
-			: smoothstep(0.54, 0.64, textureLod(ruido, vec3(celda_l.x * 0.31 + 0.13, celda_l.y * 0.37 + 0.29, fase_v * 0.085), 0.0).x);    // 481 (de serie)
+			: smoothstep(0.54, 0.64, textureLod(ruido, vec3(celda_l.x * 0.31 + 0.13, celda_l.y * 0.37 + 0.29, fase_v * 0.06), 0.0).x);    // 481 (de serie). 26/12 propuesta «vendaval»: 0,085 → 0,06 (trazos más largos)
 		float rafaga = mix(T, pulso, dentro_v * 0.95) * exp(-COOL * DT);
 		vec2 etq = mix(vec2(soot, fuel), et, dentro_v * libre_v);
 		// polvo: la regla de la demo (el aire rapido a ras de suelo lo levanta en vetas y se despeja con la altura)
