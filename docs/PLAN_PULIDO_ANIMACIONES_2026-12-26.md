@@ -39,6 +39,27 @@ Todas se apagan juntas con `Pj3D.REACCIONES_MID = false`. No cambian daño, tiem
 
 **Nadar:** sin tocar. Pablo no ha decidido que se pueda (26/12). Mid no trae ninguna acción de nadar.
 
+### Oficios de Monte Sumicio (fase 3)
+
+Las faenas de las pallozas no salían de los clips de los modelos, sino de `escenas/rutinas_pallozas.gd`. No se entendían por tres motivos: los brazos miden un 22 % de la altura y no llegaban a la mesa, varios trabajaban de espaldas a la cámara, y el gesto era un vaivén sin principio ni final. Ahora cada faena es una historia corta, con espalda y cadera, y el bucle cierra sin salto. Código: `escenas/faenas_pallozas.gd`. Se apagan todas con `BUCLES := false` en `rutinas_pallozas.gd`.
+
+| Dónde | Bucle nuevo |
+|---|---|
+| Iria | Detrás de la mesa y de frente: cuatro empujones girando la masa, la levanta y la golpea, echa harina |
+| Casa de Iria | Horno: entra la masa cruda, sale el pan dorado y va al cesto. Caldero: remueve a dos manos y prueba |
+| Brais | Da tres vueltas de cuerda a la gavilla, tres tirones y la lanza al montón |
+| Casa de Brais | Forraje con horca, del montón al pesebre. **El ordeño pasa a ser cepillar la vaca**: el animal lo tapaba entero |
+| Sabela | Devana un ovillo que crece y lo lanza al cesto |
+| Casa de Sabela | Rueca: una mano en la rueda y la otra estira la hebra. Telar: la lanzadera cruza de mano a mano y dos golpes de peine |
+| Tendera | Machaca, muele, va al cajón y echa la hierba al mortero |
+| Gremio | Pesa un saquito y la balanza se vence; pule la espada y mira el brillo; acerca la lupa al ojo |
+| Los pequeños | Dejan la carga en el suelo, se secan la frente y la vuelven a coger |
+| Escriba de la torre | Cuatro renglones que aparecen en el pergamino, piensa, moja la pluma y pasa la hoja (`escriba_sumicio.gd`) |
+| Guarda de los corrales | Clava una estaca con un mazo; antes escarbaba con las manos (`mazo_sumicio.gd`) |
+
+Sin tocar: el recolector (su clip se entiende) y los dos artesanos de las monturas (tienen su propio ajuste de manos).
+Prueba: `herramientas/prueba_faenas_pallozas.gd`. Capturas: `docs/pulido_animaciones_2026-12-26/oficios_*.jpg`. Las cajas grises de las capturas son sustitutos de los packs comprados, que no están en el repositorio.
+
 **Falta jugarlo**: ritmo, peso y cómo se ve con la cámara y la luz del juego.
 
 ## 1. Lo más flojo, por orden
@@ -107,9 +128,9 @@ Tamaño: **S** = un cambio acotado · **M** = varios clips o archivos · **L** =
 **Hecho cuando:** en una captura con la cámara del juego distingues las 4 familias sin efectos.
 
 ### Fase 3 · Monte Sumicio vivo
-- [ ] **M** Rehacer amasar, tejer y escribir con recorrido de manos y hombros. Kimodo quedó descartado para oficios con herramienta: Blender o Mixamo.
+- [x] **M** Rehacer amasar, tejer y escribir, y las demás faenas de interior. Hecho por código, sin clips nuevos (ver el apartado 0).
 - [ ] **S** Leñador: hacha en la mano y limitar la flexión de la espalda.
-- [ ] **S** Desfasar los reposos: cuatro modelos comparten el mismo de 15,3 s y arrancan a la vez.
+- [x] **S** Desfasar los reposos: cuatro modelos comparten el mismo de 15,3 s y arrancan a la vez.
 
 ### Fase 4 · Bestias con identidad
 - [ ] **L** Jabalí: escarbar, embestir con la testuz y choque.
