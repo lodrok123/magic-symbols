@@ -33,6 +33,7 @@ func _escenario() -> void:
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, true)
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE_ELEMENTOS, VfxToyJuego.ELEMENTOS_DEFECTO)
 	ProjectSettings.set_setting(HazGasJuego.AJUSTE, true)
+	ProjectSettings.set_setting(HazGasJuego.AJUSTE_REACCION, false)      # 26/12: esta prueba mide el choque ENTERO (reacción 1); la acotada va en prueba_haz_gas_reaccion.gd
 	FuegoToy.haz_ideas = true
 	if RenderingServer.get_rendering_device() == null:
 		_aviso("sin RenderingDevice (--headless): se salta lo de GPU; se comprueba el fallback. Con ventana: godot --path . --resolution 1280x720 --script res://herramientas/prueba_haz_gas_juego.gd")

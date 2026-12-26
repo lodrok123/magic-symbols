@@ -24,6 +24,7 @@ layout(set = 1, binding = 0, std140) uniform Parametros {
 	vec4 mundo_lo;   // WORLD.min
 	vec4 mundo_tam;  // WORLD.size
 	vec4 k5;         // 12/11: x = k, escala TRANSVERSAL del haz respecto a la de antes (HazGas.ESCALA_BASE..ESCALA_MAX; 1 = la demo y el tamaño de antes)
+	                 // 26/12: y = REACCION del choque, 0..1 (HazGas.reaccion; 1 = la de siempre). Ver REAC.
 } P;
 
 // Rejilla de ESTE kernel (gas entera, velocidad media, luz cuarto u octavo): res y lado de celda h.
@@ -82,7 +83,22 @@ layout(push_constant, std430) uniform Rejilla {
 #define ESC_M max(P.k4.w, 0.05)
 // 12/11 (tamaño de los haces): ESC_K = k, la escala del haz respecto a la de antes (M ya va × k). La usan las chispas, las gotas y los mechones del choque, que
 // nacen con una VELOCIDAD (no con una longitud): velocidad y gravedad × k = la misma duración y un recorrido × k.
-#define ESC_K max(P.k5.x, 0.05)
+#define ESC_K (max(P.k5.x, 0.05) * REAC_CHISPA)
+// 26/12 (REACTIVIDAD ACOTADA; Pablo: «me gusta cómo se adapta a la forma, pero es muy exagerado salvo en choques grandes: una reactividad más acotada en función del
+// objeto e intensidad»). REAC = k5.y, de 0 a 1: cuánto reacciona el choque. 1 = la reacción de siempre (el choque grande) y con 1 ningún kernel cambia. Con menos:
+//   · la mancha que el chorro alimenta en la piel del sólido es más pequeña y más floja (REAC_RADIO, REAC_GAN) y el chorro llega con menos combustible;
+//   · lo que se frena junto al sólido se apaga antes (REAC_APAGA): la masa lame la cara en vez de envolverla y no llega tan lejos;
+//   · el tirón que la pega a la piel afloja (REAC_PIEL) y las chispas, gotas y mechones del choque salen más cortos (REAC_CHISPA);
+//   · y la masa tiene un ALCANCE: lo que se aleja del punto de contacto más de REAC_ALCANCE (en M, la escala transversal del haz) se apaga deprisa (reac_lejos).
+// El chorro (largo, grosor, velocidad) no cambia (reac_columna lo deja fuera), y el gas sigue rodeando el sólido: solo cambia CUÁNTA masa deja el choque. Quién decide el valor: HazGasJuego.reaccion_de.
+#define REAC clamp(P.k5.y, 0.0, 1.0)
+#define REAC_RADIO mix(0.45, 1.0, REAC)
+#define REAC_GAN mix(0.3, 1.0, REAC)
+#define REAC_APAGA mix(4.0, 1.0, REAC)
+#define REAC_PIEL mix(0.5, 1.0, REAC)
+#define REAC_CHISPA mix(0.45, 1.0, REAC)
+#define REAC_ALCANCE mix(1.3, 7.0, REAC)
+#define REAC_LEJOS_S 14.0      // 1/s: lo deprisa que se apaga lo que pasa del alcance (× 1 - REAC: con REAC = 1 no hay alcance)
 #define WLO        P.mundo_lo.xyz
 #define WTAM       P.mundo_tam.xyz
 #define H          R.extra.x
@@ -176,6 +192,21 @@ Haz haz_en(vec3 w, sampler3D ruido) {
 	hz.t = t;
 	hz.dir = normalize(ab);
 	return hz;
+}
+
+// 26/12 (REAC): la COLUMNA del chorro: 1 hasta 2 radios de su eje, 0 desde 3,5. Lo que va en ella es chorro, no masa del choque: la reaccion no lo toca
+// (sin esto, con poca reaccion el chorro adelgazaba: su halo tambien se enfriaba antes).
+float reac_columna(vec3 w) {
+	vec3 ab = P.target.xyz - P.nozzle.xyz;
+	float t = clamp(dot(w - P.nozzle.xyz, ab) / dot(ab, ab), 0.0, 1.0);
+	return 1.0 - smoothstep(2.0 * BEAM_R1, 3.5 * BEAM_R1, length(w - (P.nozzle.xyz + ab * t)));
+}
+// 26/12 (REAC): ritmo (1/s) al que se apaga la masa del choque en `w` por estar mas lejos del contacto que su alcance. 0 dentro del alcance, en la columna del
+// chorro (`col` = reac_columna), si el haz acaba al aire o con REAC = 1. Lo usan los kernels de fuentes del fuego y del agua.
+float reac_lejos(vec3 w, float col) {
+	if (!CHOQUE) return 0.0;
+	float d = length(w - P.contacto.xyz) / ESC_M;
+	return REAC_LEJOS_S * (1.0 - REAC) * smoothstep(REAC_ALCANCE * 0.6, REAC_ALCANCE * 1.2, d) * (1.0 - col);
 }
 
 // optics.js

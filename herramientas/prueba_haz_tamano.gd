@@ -36,6 +36,7 @@ func _escenario() -> void:
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, true)
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE_ELEMENTOS, VfxToyJuego.ELEMENTOS_DEFECTO)
 	ProjectSettings.set_setting(HazGasJuego.AJUSTE, true)
+	ProjectSettings.set_setting(HazGasJuego.AJUSTE_REACCION, false)      # 26/12: esta prueba mide el choque ENTERO (reacción 1); la acotada va en prueba_haz_gas_reaccion.gd
 	ProjectSettings.set_setting(HazGasJuego.AJUSTE_AGUA, true)
 	for e in ["viento", "rayo"]:
 		ProjectSettings.set_setting(HazGasJuego.AJUSTES_ELEMENTO[e][0], true)

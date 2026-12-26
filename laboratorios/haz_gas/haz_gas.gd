@@ -11,7 +11,7 @@ extends Node3D
 ## (vista «juego»: la boquilla en la mano de la jugadora del lab); todo lo que dibuja recibe mundo_a_dominio.
 ## Lo abre el LabVfxComparativa3D con Mayús+F12 (esfera → muro → nada). Teclas dentro: ver AYUDA.
 
-const AYUDA: String = "arrastrar: orbitar · rueda: zoom · ESPACIO chorro sí/no · C cámara (demo / órbita automática / juego) · U/J largo · I/K alto · O/L ancho · E escala (haz básico / máximo) · B obstáculo (esfera / caja / nada) · N/M su tamaño · V/F su distancia · 1-4 calidad · R dibujo TOON / realista · Y paleta (pablo / demo) · T filtro temporal · P pausa · G (rayo) un solo destello · Mayús+F12 salir"
+const AYUDA: String = "arrastrar: orbitar · rueda: zoom · ESPACIO chorro sí/no · C cámara (demo / órbita automática / juego) · U/J largo · I/K alto · O/L ancho · E escala (haz básico / máximo) · B obstáculo (esfera / caja / nada) · N/M su tamaño · V/F su distancia · Z/X reacción del choque · 1-4 calidad · R dibujo TOON / realista · Y paleta (pablo / demo) · T filtro temporal · P pausa · G (rayo) un solo destello · Mayús+F12 salir"
 const DT: float = HazGasSolver.DT
 ## config.js TUNABLES: [nombre en params, etiqueta, máximo]
 const MANDOS: Array = [["wind", "Viento", 30.0], ["push", "Empuje tras el choque", 30.0], ["turbulence", "Turbulencia", 150.0], ["confine", "Remolinos", 80.0],
@@ -28,6 +28,9 @@ var mundo_tam: Vector3 = HazGasSolver.WORLD_SIZE
 var muro_c: Vector3 = MURO_C
 var muro_h: Vector3 = MURO_H
 var escala_masa: float = 1.0                ## M (ver gas_comun.glslinc ESC_M): 1 = la demo
+## 26/12 (REACTIVIDAD ACOTADA): cuánto reacciona el choque, de 0 a 1 (gas_comun.glslinc REAC). 1 = la reacción de siempre (el lab y la demo). En el juego la pone
+## HazGasJuego (reaccion_de: objeto golpeado × intensidad del hechizo). Es un uniforme: se puede cambiar con el gas vivo, sin rehacer nada. `cfg["reaccion"]` lo fija al nacer.
+var reaccion: float = 1.0
 var escala_k: float = 1.0                   ## k (ESCALA_BASE..ESCALA_MAX, ver escala_de; gas_comun.glslinc ESC_K): 1 = la demo y el tamaño de antes del 12/11
 var metros_por_unidad: float = ESCALA_JUEGO ## en las vistas de juego: metros del lab por unidad del dominio
 var res_dominio: Vector3i = Vector3i.ZERO   ## rejilla de gas propia (ZERO = la de la calidad)
@@ -435,6 +438,7 @@ static func cfg_de_hechizo(h: Hechizo, obstaculo_: String = "esfera", tam: float
 ## Pone el modo procedural con esta entrada y rehace la simulación (y la geometría y la vista). cfg vacío = la demo tal cual.
 func configurar_haz(cfg: Dictionary) -> void:
 	haz_cfg = cfg.duplicate()
+	reaccion = clampf(float(haz_cfg.get("reaccion", 1.0)), 0.0, 1.0)
 	if not haz_cfg.is_empty():
 		haz_cfg["agua"] = es_agua()          # el dominio del agua es más bajo (cae en vez de subir): derivar_haz
 		haz_cfg["elemento"] = elemento       # viento y rayo: su propio dominio
@@ -883,7 +887,7 @@ func parametros_gpu(t: float) -> PackedFloat32Array:
 		kp.x, kp.y, kp.z, float(CODIGO_ELEMENTO.get(elemento, 0.0)),
 		mundo_lo.x, mundo_lo.y, mundo_lo.z, 0.0 if obstaculo == "nada" else 1.0,          # CHOQUE (gas_comun.glslinc): el haz acaba contra algo
 		mundo_tam.x, mundo_tam.y, mundo_tam.z, 1.0 if elemento == "viento" and bool(toon_viento.get("cintas", false)) else 0.0,      # VIENTO_CINTAS (gas_comun.glslinc)
-		escala_k, 0.0, 0.0, 0.0])                                                             # ESC_K (12/11, tamaño de los haces)
+		escala_k, clampf(reaccion, 0.0, 1.0), 0.0, 0.0])                                                             # ESC_K (12/11, tamaño de los haces)
 
 
 ## Distancia con signo al obstáculo y su normal (la misma que obst_sd de gas_comun.glslinc). [sd, n]
@@ -988,7 +992,8 @@ func _medir(delta: float) -> void:
 			_linea.text = "%s %dx%dx%d  %.1fM celdas  %d fps  gpu %.1f ms (sim %.1f · luz %.1f · chispas %.2f · volumen %.1f · fotograma entero %.1f)  %s · paleta %s%s%s\n" % [
 				calidad, r.x, r.y, r.z, solver.celdas / 1.0e6, roundi(fps), float(gpu_ms.get("total", 0.0)),
 				float(gpu_ms.get("gas", 0.0)) + float(gpu_ms.get("velocidad", 0.0)), float(gpu_ms.get("luz", 0.0)), float(gpu_ms.get("chispas", 0.0)),
-				float(gpu_ms.get("volumen", 0.0)), gpu_viewport_ms, obstaculo, "pablo" if float(params["paleta"]) > 0.5 else "demo", " · CHORRO APAGADO" if float(params["beamOn"]) < 0.5 else "", " · PAUSA" if pausa else ""] + _texto_haz()
+				float(gpu_ms.get("volumen", 0.0)), gpu_viewport_ms, obstaculo, "pablo" if float(params["paleta"]) > 0.5 else "demo", " · CHORRO APAGADO" if float(params["beamOn"]) < 0.5 else "", " · PAUSA" if pausa else ""] + _texto_haz() \
+					+ " · reacción del choque %.2f (Z/X)" % reaccion
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------ cámara
@@ -1072,6 +1077,10 @@ func _input(ev: InputEvent) -> void:
 				crear_solver("high")
 			KEY_4:
 				crear_solver("ultra")
+			KEY_Z:
+				reaccion = clampf(snappedf(reaccion - 0.15, 0.05), 0.0, 1.0)      # 26/12: la reacción del choque, en vivo (Z baja, X sube)
+			KEY_X:
+				reaccion = clampf(snappedf(reaccion + 0.15, 0.05), 0.0, 1.0)
 			KEY_T:
 				temporal = not temporal
 			KEY_R:

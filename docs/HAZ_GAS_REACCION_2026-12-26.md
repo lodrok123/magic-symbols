@@ -1,0 +1,119 @@
+# Haz de gas: reactividad acotada (26/12/2026)
+
+Pablo: «Me gusta la reacción del haz de gas y cómo se adapta a la forma, pero es muy exagerado. Salvo choques grandes me parece una reacción
+muy grande. Lo que haría sería preparar una reactividad más acotada en función del objeto e intensidad».
+
+## 1. Qué cambia
+
+El choque del haz de gas ya no reacciona siempre igual. Cada haz lleva una **reacción** de 0 a 1, que dice cuánta masa deja el choque
+(la bola de fuego contra la pared, la lámina de agua, la carga del rayo que repta por la piedra, el abanico del viento). 1 es la reacción de antes.
+
+    reacción = peso del OBJETO golpeado × INTENSIDAD del hechizo        (nunca menos de 0,15)
+
+**Objeto** (lo que para el haz según la lógica):
+
+| objeto | peso | qué es |
+|---|---|---|
+| muro | 1,00 | pared corrida: la casilla bloqueada del choque tiene otra sólida a un lado, o es el borde del mapa |
+| pilar | 0,75 | una casilla bloqueada suelta: un árbol, una roca, un poste |
+| barrera | 0,70 | la barrera ᛜ (un tope que no es una casilla) |
+| escalón | 0,60 → 1,00 | casilla con altura (cornisa, tierra apilada): sube con su alto, hasta el muro con 1,5 casillas |
+| bloque | 0,55 | un bloque empujable |
+| enemigo | 0,45 → 1,00 | el enemigo que corta el haz (agua, rayo…): 0,45 hasta masa 1 (goblin), sube con la masa; de 3 en adelante (elemental, gólem) como un muro |
+| al aire | — | sin choque: reacción 1 (la punta del haz no cambia) |
+
+**Intensidad** (la potencia del hechizo, `Dano.nivel` por su nº de glifos):
+
+| potencia | glifos | intensidad |
+|---|---|---|
+| ligera | 1 | 0,40 |
+| media | 2–3 | 0,70 |
+| alta | 4 o más | 1,00 |
+| sobrecargado | (`Hechizo.potencia` > 1) | + 0,25 |
+
+Así el choque grande de antes queda para lo grande: un hechizo de potencia alta (o medio y sobrecargado) contra un muro. Lo demás reacciona menos:
+
+| | ligera | media | alta |
+|---|---|---|---|
+| muro | 0,40 | 0,70 | 1,00 |
+| pilar | 0,30 | 0,52 | 0,75 |
+| barrera | 0,28 | 0,49 | 0,70 |
+| escalón (1 nivel) | 0,25 | 0,45 | 0,64 |
+| bloque | 0,22 | 0,39 | 0,55 |
+| enemigo (goblin) | 0,18 | 0,32 | 0,45 |
+
+## 2. Qué NO cambia
+
+- **El chorro**: largo, grosor y velocidad son los de siempre (la columna del chorro queda fuera de la reacción).
+- **La adaptación a la forma**: el gas sigue rodeando los sólidos reales (casillas, bloques, enemigos). Solo cambia cuánta masa hay para rodearlos.
+- **La lógica**: daño, alcance y choques son los de `HechizoVivo`. Esto es solo dibujo.
+- **El coste**: mismos dominios, misma rejilla, mismos pasos. Un uniforme más en un hueco libre del UBO (`k5.y`).
+- **Los haces toy** (el plan B sin GPU, tierra y magma): no se tocan.
+
+## 3. Cómo se apaga o se afina
+
+- `magic_symbols/vfx_haz_gas_reaccion_acotada` (en `project.godot`, `true` de serie). Con `false`, todo haz vuelve a reacción 1: lo de antes, tal cual.
+- Los pesos son `static var` de `HazGasJuego` (`REACCION_OBJETO`, `REACCION_POTENCIA`, `REACCION_SOBRECARGA`, `REACCION_MIN`): se cambian en un sitio.
+- En el lab del haz de gas (Mayús+F12 en el LabVfxComparativa3D), **Z / X** bajan y suben la reacción en vivo; el valor sale en la línea de estado.
+
+## 4. Cómo está hecho
+
+- `presentacion/vfx/toy/haz_gas_juego.gd`: `objeto_de(tope, dir, suelo, mundo)` clasifica lo que para el haz; `intensidad_de(h)`; `reaccion_de(h, objeto)`.
+  `haz()` la calcula y la pasa en `cfg["reaccion"]`; un dominio reutilizado toma la del haz nuevo (es un uniforme). `tope_de` conserva el `corte` de la lógica.
+- `laboratorios/haz_gas/haz_gas.gd`: `var reaccion` → `parametros_gpu` (`k5.y`).
+- `laboratorios/haz_gas/shaders/gas_comun.glslinc`: `REAC` y sus derivados. Con `REAC` = 1 todos valen 1 y los kernels dan lo mismo que antes.
+
+| mando | con REAC 0 → 1 | qué acota |
+|---|---|---|
+| `REAC_RADIO` | 0,45 → 1 | el radio de la mancha que el chorro alimenta en la piel del sólido (fuego, agua, rayo) y lo que repta la carga del rayo |
+| `REAC_GAN` | 0,30 → 1 | la fuerza de esa mancha, el combustible con el que el chorro llega al choque (fuego), el hollín, el abanico y el vórtice del viento |
+| `REAC_APAGA` | 4 → 1 | lo deprisa que se apaga lo que se frena junto al sólido (fuego) y el agua fuera del chorro |
+| `REAC_ALCANCE` | 1,3 → 7 (× M) | el alcance de la masa: lo que se aleja más del contacto se apaga deprisa (`reac_lejos`) |
+| `REAC_PIEL` | 0,5 → 1 | el tirón que pega la masa a la piel del sólido |
+| `REAC_CHISPA` | 0,45 → 1 | el recorrido de chispas, gotas y mechones del choque |
+
+- `gas_fuentes.glsl` (fuego, agua, rayo) y `vel_fuentes.glsl` (piel, abanico y vórtice del viento) los aplican. `reac_columna` deja fuera la columna del chorro.
+
+## 5. Medidas
+
+Banco de pruebas: el gas real (mismos shaders y `HazGas`) fuera del juego, haz hacia un sólido a 3 casillas, medido a los 0,9 s que dura el haz.
+Masa = celdas con gas visible a menos de 4,5 m de la cara. **Hecho con render por software (sin GPU), no en la 3070**: las formas y las medidas valen;
+el coste no se ha medido (no debería cambiar: ver §2).
+
+| caso | reacción | antes (ancho × alto, volumen) | ahora |
+|---|---|---|---|
+| fuego · 1 ᛁ (ligera) · muro | 0,40 | 3,6 × 3,5 m · 1,9 m³ | 2,2 × 2,2 m · 0,8 m³ |
+| fuego · 3 ᛁ (media) · muro | 0,70 | 3,6 × 3,0 m · 3,7 m³ | 2,4 × 2,6 m · 2,8 m³ |
+| fuego · 6 glifos (alta) · muro | 1,00 | 5,8 × 4,6 m · 9,9 m³ | igual (5,8 × 4,6 m · 9,9 m³) |
+| fuego · 3 ᛁ · pilar | 0,52 | 3,9 × 2,2 m · 3,8 m³ | 3,3 × 2,1 m · 2,2 m³ |
+| fuego · 3 ᛁ · bloque | 0,39 | 2,4 × 2,2 m · 7,3 m³ | 2,3 × 1,9 m · 2,6 m³ |
+| fuego · 3 ᛁ · barrera | 0,49 | 4,2 × 2,8 m · 8,6 m³ | 2,6 × 2,2 m · 3,1 m³ |
+| agua · 2 ᛁ · goblin que corta el haz | 0,32 | 3,6 m de ancho · 2,2 m³ | 1,4 m de ancho · 1,1 m³ |
+| rayo · 3 ᛁ · pilar | 0,52 | 2,1 m de ancho | 1,3 m de ancho |
+
+Con reacción 1 las medidas son idénticas a las del código anterior (mismo volumen celda a celda: 9,90 m³ en el muro con 6 glifos).
+
+Y de `prueba_haz_gas_reaccion.gd` (muro, 3 ᛁ; masa = lo que se abre fuera de la columna del chorro):
+
+| | reacción 1 | 0,7 | 0,4 | 0,15 | chorro |
+|---|---|---|---|---|---|
+| fuego | 1,94 m³ · 3,6 m de ancho | 1,15 · 2,4 | 0,76 · 2,0 | 0,57 · 1,8 | 100 % |
+| agua | 0,18 m³ · 1,8 m | | 0,07 · 1,4 | | 100 % |
+| rayo | 0,10 m³ · 2,1 m | | 0,01 · 1,1 | | 94 % |
+| viento | 0,19 m³ · 1,2 m | | 0,20 · 1,3 | | — |
+
+Hoja: `docs/capturas/vfx_en_juego/haz_gas_reaccion/HOJA_ANTES_DESPUES.jpg`.
+
+## 6. Pruebas
+
+- Nueva: `herramientas/prueba_haz_gas_reaccion.gd`. Sin GPU (`--headless`): el ajuste, la tabla y el UBO. Con ventana: mide la masa del choque del gas real
+  contra un muro con reacción 1 / 0,7 / 0,4 / 0,15 (fuego) y 1 / 0,4 (agua, rayo), y que el chorro no cambia.
+- `prueba_haz_gas_juego.gd`, `prueba_haz_gas_agua.gd`, `prueba_haz_gas_viento_rayo.gd` y `prueba_haz_tamano.gd` miden el choque ENTERO: apagan el ajuste
+  al empezar (una línea cada una) y siguen comprobando lo de siempre.
+
+## 7. Pendiente
+
+- Verlo en el juego con la 3070 y afinar los pesos de §1 a ojo (están pensados para tocarse).
+- El viento apenas deja masa: su reacción solo afloja el abanico y el vórtice. Si se quiere más diferencia, es cosa de las cintas del dibujo.
+- El bloque empujable y el pilar siguen teniendo en el gas la casilla entera de 1,5 casillas de alto (así lo ve la lógica): el gas se abre contra esa columna,
+  no contra el modelo. Ajustarlo al modelo sería otro trabajo (el campo de sólidos), no de la reacción.
