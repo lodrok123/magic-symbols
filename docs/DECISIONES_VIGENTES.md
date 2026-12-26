@@ -56,7 +56,7 @@
 - **Sensación de los golpes** (22/12): la build del playtest sale con ella encendida (valor de fábrica).
 - **Una sola forma por hechizo** (22/12): dos glifos geométricos distintos (categoría Forma) no coexisten. Amplía a toda la categoría el «Haz o Muro» del 10/12. Repetir el mismo sí vale (muro de dos o tres rayas).
 - **Posición** (11/12): será una runa del futhark sin uso; la propone Claude. **También bajo los pies** (24/12, variante B de la sala de prueba): elegida, sin radio por glifo ni Altura 2. Montada con interruptor (`Lanzador3D.POSICION_BAJO_PIES`), sin jugar; se prueba con `tools/probar_posicion_pies.cmd`. Medido: para subir a una cornisa no hace falta, tierra + suelo ya basta.
-- **Dibujo del glifo de Suelo** (26/12, Pablo: «en vez del simbolo de la runa usaria un fuego en el grid o dejaria el agua mojada»): sin runa; la casilla arde o queda mojada, y en un futuro será la base de columnas de fuego, agua y otros elementos. Es la versión D de `tools/probar_glifo_suelo_vfx.cmd`; el juego sigue con el dibujo de antes hasta que Pablo dé el visto bueno.
+- **Dibujo del glifo de Suelo** (26/12, Pablo: «en vez del simbolo de la runa usaria un fuego en el grid o dejaria el agua mojada»): sin runa; la casilla arde o queda mojada, y en un futuro será la base de columnas de fuego, agua y otros elementos. Elegida la D y montada para fuego y agua con interruptor (`GlifoSueloVfx.CASILLA_VIVA`), sin jugar; se prueba con `tools/probar_posicion_pies.cmd` (X y Y). Los demás elementos siguen con la runa.
 
 ## 3. Niveles
 
