@@ -22,7 +22,7 @@ const CELDA_PIE: Vector2i = Vector2i(18, 33)            ## el pie del recinto, s
 const RUTA_ESTE: Array = [Vector2i(72, 35), Vector2i(71, 33), Vector2i(68, 33), Vector2i(63, 33), Vector2i(58, 33), Vector2i(55, 33), Vector2i(53, 31), Vector2i(49, 31), Vector2i(44, 30), Vector2i(41, 30), Vector2i(38, 31), Vector2i(36, 32), Vector2i(31, 33), Vector2i(27, 33), Vector2i(23, 33), Vector2i(20, 33), Vector2i(18, 32)]
 const CELDA_A_BOSQUE: Vector2i = Vector2i(18, 35)
 const CELDA_A_HOGAR: Vector2i = Vector2i(3, 38)
-const RUTA_NORTE: Array = [Vector2i(18, 28), Vector2i(18, 24), Vector2i(18, 19), Vector2i(18, 14)]
+const RUTA_NORTE: Array = [Vector2i(18, 28), Vector2i(18, 24), Vector2i(18, 19), Vector2i(18, 14), Vector2i(18, 12)]
 const TOL_ESCALERA_U: float = 1.4
 
 var _puesto: Node = null
