@@ -36,6 +36,8 @@ extends Area3D
 ##
 ## Se coloca desde un mapa con `; pieza <id> bloque <x> <y> [material=piedra|hielo]` o `; pieza <id> roca_empujable <x> <y> tam=mediana|pequena [variante=musgo|neutra|magma] [forma=<n>]`
 ## (escenas/puzle.gd) o con `preparar` desde código.
+## 25/12/2026: sin `forma=`, la roca se ve como una bola de granito (`ca_bola`) que rueda; con `forma=` (o de magma), la roca de siempre.
+## 25/12/2026: la roca admite `aspecto=carro` (se dibuja como un carro de tablones) y `atascado=si` (no se mueve nunca; al empujarla, patina).
 
 signal movido(celda: Vector2i)
 signal paso_dado(celda: Vector2i, vel: float)      ## al llegar al centro de CADA casilla (también al encadenar sin parar); `vel` = u/s con que pasa
@@ -101,6 +103,9 @@ const CAIDA: float = 1.05               ## u que baja bajo el borde hasta que la
 const ALTO_ATADO: float = 1.2           ## u: alto del contrapeso del bloque atado (la cuerda se ata en su argolla, arriba)
 var _celda_conduce: Vector2i = SIN_CONDUCIR
 const SIN_CONDUCIR: Vector2i = Vector2i(-9999, -9999)
+var aspecto: String = ""                 ## 25/12: `aspecto=carro`: la roca se dibuja como un carro de tablones (objetos/carro_carga_3d.gd); solo el dibujo
+var atascado: bool = false              ## 25/12: `atascado=si`: hundido en el barro, no se mueve nunca (ni viento ni golpes); al empujarlo, patina
+var carro: Node3D = null                ## el dibujo del carro, si lo es
 var hundido_en_lava: bool = false               ## true mientras está hundido en la lava (oculto, fuera de los grupos `peso` y `empujable`) hasta que reaparece en su casilla del mapa
 var hundimientos: int = 0               ## veces que se ha hundido (las pruebas)
 var _t_hundido: float = 0.0
@@ -131,6 +136,17 @@ var _a_freno: float = 0.0
 var _sost_frame: int = -99
 var _sost_dir: Vector2i = Vector2i.ZERO
 var _sonido: AudioStreamPlayer3D = null
+## 25/12/2026 · LA BOLA (Pablo: «lo que se empuja es redondo y encaja en un hueco redondo»): si el mapa no pide `forma`, la roca se dibuja con `ca_bola` y RUEDA lo que de verdad
+## se desplaza. Solo aspecto: ni peso, ni huella, ni colisión. `_cuerpo` queda quieto en el suelo (lo sube y baja la báscula) y `_bola`, dentro, gira alrededor de su centro.
+const RUTA_BOLA: String = "res://arte/bosque03/ca_bola.glb"
+const DIAMETRO_GLB: float = 1.84        ## lo que mide el modelo
+const DIAMETRO_BOLA: Dictionary = {"mediana": 1.26, "pequena": 0.75}
+const ASOMA_EN_SIMA: float = 0.06       ## u que asoma la coronilla al rellenar una sima
+const VEL_APOYO: float = 1.5            ## u/s a la que se acomoda en una cuna
+var _forma_pedida: int = -1
+var _bola: Node3D = null
+var _radio_bola: float = 0.0
+var _antes := Vector3.INF               ## dónde estaba el fotograma anterior (para rodar)
 ## 13/12 (Pablo, revisión de reactivos, roca de magma: «Debería quemarte»): la roca `variante=magma` está CALIENTE. Tocarla o empujarla quema a la jugadora
 ## (`Jugador3D.dano_ambiental`, el mismo daño y el mismo aviso que el suelo quemado: QUEMA_MAGMA cada T_QUEMA_MAGMA s mientras siga pegada) y se nota: una luz
 ## roja que late, ascuas que suben y calima. Hundida en la lava no quema.
@@ -156,6 +172,7 @@ func preparar(p_celda: Vector2i, p_material: String = "piedra", mundo: Node = nu
 		variante = p_variante
 		peso_valor = int(RocasEstilizadas.PESO_TAM[tam])
 		id_modelo = _id_de_roca(p_forma)
+		_forma_pedida = p_forma
 	position = Terreno3D.centro_de(celda, Cuestas.y_centro(celda))
 	Terreno3D.bloquear_celda(celda)
 	_registrar(celda)
@@ -177,10 +194,12 @@ func _ready() -> void:
 	add_child(forma)
 	if atado and material == "piedra" and _poner_contrapeso():
 		pass                                 # 16/12: el atado es el contrapeso de piedra de los mecanismos, con su argolla
+	elif material == "roca" and aspecto == "carro":
+		_poner_carro()
 	elif material == "hielo":
 		_poner_hielo()
 	elif material == "roca":
-		if not _poner_roca():
+		if not _poner_bola() and not _poner_roca():
 			_poner_caja_piedra()
 	elif not _poner_piedra():
 		_poner_caja_piedra()
@@ -277,6 +296,9 @@ static func empujar_fila(fila: Array, dir: Vector2i, lz: Lanzador3D = null) -> i
 			continue
 		vistos[b] = true
 		var bb: BloqueEmpujable3D = b as BloqueEmpujable3D
+		if bb.atascado:
+			bb.empujar(dir)                    # solo patina
+			continue
 		var delante: Vector2i = bb.celda + dir
 		# 19/12 (lámina 3): con la sima delante (vacío sin losa), la roca cae y la rellena para siempre.
 		if lz != null and not bb.moviendo and bb.material != "hielo" and not bb.atado and not bb.en_sima and Terreno3D.en_mapa(delante) and Terreno3D.es_vacio(delante) \
@@ -376,6 +398,58 @@ func _poner_roca() -> bool:
 	return true
 
 
+## 25/12: la bola de granito. false (y se dibuja la roca de antes) con `forma=` en el mapa, la variante de magma o sin el modelo.
+func _poner_bola() -> bool:
+	if _forma_pedida >= 0 or variante == "magma" or not ResourceLoader.exists(RUTA_BOLA):
+		return false
+	var escena: PackedScene = load(RUTA_BOLA) as PackedScene
+	var m: Node3D = escena.instantiate() as Node3D if escena != null else null
+	if m == null:
+		return false
+	var diametro: float = float(DIAMETRO_BOLA[tam])
+	_radio_bola = diametro * 0.5
+	var apoyo := Node3D.new()
+	apoyo.name = "bloque"
+	add_child(apoyo)
+	_bola = Node3D.new()
+	_bola.name = "bola"
+	_bola.position.y = _radio_bola
+	apoyo.add_child(_bola)
+	m.scale = Vector3.ONE * (diametro / DIAMETRO_GLB)
+	_bola.add_child(m)
+	_cuerpo = apoyo
+	set_meta("bola", _radio_bola)
+	Ocluso3D.convertir_nodo(apoyo)
+	return true
+
+
+## Rueda lo que se ha desplazado desde el fotograma anterior (eje horizontal, perpendicular al avance; ángulo = distancia / radio) y se acomoda: dentro de la cuna de una placa,
+## o, en una sima rellenada, con la coronilla asomando. Un salto (reaparecer en su sitio) no la hace girar.
+func _rodar(delta: float) -> void:
+	if _bola == null or not is_inside_tree():
+		return
+	var aqui: Vector3 = global_position
+	if _antes != Vector3.INF and visible and get("en_brazos") != true:
+		var d := Vector3(aqui.x - _antes.x, 0.0, aqui.z - _antes.z)
+		var largo: float = d.length()
+		if largo > 0.0005 and largo < Terreno3D.casilla * 0.6:
+			var eje: Vector3 = Vector3.UP.cross(d / largo).normalized()
+			var padre: Basis = (_bola.get_parent() as Node3D).global_basis.orthonormalized()
+			_bola.basis = (Basis((padre.inverse() * eje).normalized(), largo / _radio_bola) * _bola.basis).orthonormalized()
+	_antes = aqui
+	var meta: float = 0.0
+	if en_sima:
+		meta = Terreno3D.casilla * HUNDE_EN_SIMA_K + ASOMA_EN_SIMA - _radio_bola * 2.0
+	else:
+		for n in get_tree().get_nodes_in_group("cuna_bola"):
+			var a: float = float(n.call("apoyo_bola", aqui))
+			if a != 0.0:
+				meta = a
+				break
+	var alto: float = _bola.position.y - _radio_bola
+	_bola.position.y = _radio_bola + move_toward(alto, meta, VEL_APOYO * delta)
+
+
 ## 16/12 · El bloque ATADO: el contrapeso de piedra de los conjuntos mecánicos (`bloque_encaje`, Meshy) con una argolla de hierro arriba, donde se ata la cuerda.
 func _poner_contrapeso() -> bool:
 	var n: Node3D = preload("res://objetos/mecanismos/assets_conjuntos.gd").pieza(self, "bloque_encaje", ALTO_ATADO, 1)
@@ -394,6 +468,14 @@ func _poner_contrapeso() -> bool:
 	ar.position = Vector3(0.0, ALTO_ATADO + 0.08, 0.0)
 	add_child(ar)
 	return true
+
+
+## 25/12 · El carro de tablones: grande el de peso 2, pequeño el de peso 1.
+func _poner_carro() -> void:
+	carro = preload("res://objetos/carro_carga_3d.gd").new()
+	add_child(carro)
+	carro.call("montar", tam == RocasEstilizadas.MEDIANA, atascado)
+	_cuerpo = carro
 
 
 ## ¿Avanza como la piedra (lento, constante, con arrastre)? Todo menos el hielo.
@@ -463,7 +545,7 @@ func _poner_hielo() -> void:
 
 ## ¿Cabe el bloque en la casilla vecina en esa dirección cardinal?
 func puede_moverse(dir: Vector2i) -> bool:
-	if hundido_en_lava or colgado or _cayendo or absi(dir.x) + absi(dir.y) != 1:
+	if atascado or hundido_en_lava or colgado or _cayendo or absi(dir.x) + absi(dir.y) != 1:
 		return false
 	return _casilla_libre(celda + dir, celda)
 
@@ -576,6 +658,10 @@ func golpear(dir: Vector2i) -> bool:
 ## `impulso` (13/11, tarea 18): el empujón lo da la jugadora que choca resbalando (no es un empujón con peso): el hielo sale ya suelto, a `VEL_HIELO` (sin la media casilla pegado a ella).
 ## `en_tren` (18/12/2026, las púas de tierra empujan la fila): también vale si delante hay otro bloque que ya va en la misma dirección (`_puede_en_tren`): entra en su casilla a la vez que él la deja.
 func empujar(dir: Vector2i, con_jugadora: bool = false, impulso: bool = false, en_tren: bool = false) -> bool:
+	if atascado:
+		if carro != null and absi(dir.x) + absi(dir.y) == 1:
+			carro.call("intento", dir)
+		return false
 	# 19/12 (tierra_identidad, lámina 3): empujada andando contra el borde de una sima, la roca cae y la rellena para siempre (como con el haz de púas, `empujar_fila`).
 	if not moviendo and not hundido_en_lava and not en_sima and not atado and material != "hielo" and absi(dir.x) + absi(dir.y) == 1:
 		var hueco: Vector2i = celda + dir
@@ -656,6 +742,7 @@ func _poner_conduccion() -> void:
 
 
 func _process(delta: float) -> void:
+	_rodar(delta)
 	if conductor or _celda_conduce != SIN_CONDUCIR:
 		_poner_conduccion()
 	if hundido_en_lava:
@@ -842,6 +929,13 @@ func reaccion_a(rune_data: RuneData, direccion: Vector3, hechizo: Hechizo = null
 		while _casilla_libre(destino + d, destino):
 			destino += d
 	return {"reaccion": "mueve", "dir": d, "destino": destino}
+
+
+## 26/12: un hechizo que no lo mueve. Lo que rueda (`choca`: barril, vagoneta) lleva su propio giro y no se toca.
+func contacto_sin_efecto() -> void:
+	if moviendo or hundido_en_lava or en_sima or has_signal("choca") or not is_instance_valid(_cuerpo) or not _cuerpo.is_inside_tree():
+		return
+	preload("res://presentacion/feedback_objeto_3d.gd").sacudir(_cuerpo, 0.016)
 
 
 func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:

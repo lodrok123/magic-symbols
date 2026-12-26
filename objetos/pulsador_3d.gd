@@ -110,6 +110,50 @@ const ANCHO_PILA: float = 1.05
 const ANCHO_PEDESTAL: float = 1.1
 
 
+## 25/12/2026 · LA CUNA (Pablo: «lo que se empuja es redondo y encaja en un hueco redondo»): la placa de PESO de una casilla es un hueco donde se mete la bola. En ruinas, `go_placa`
+## (brocal fijo y losa con cuenco); en el resto, `ca_placa` (marco de tablas). `_cuerpo` = el hijo `tabla`, que es lo que se hunde. Solo aspecto. Sin el modelo, la placa de antes.
+const CUNA_RUINAS: Dictionary = {"ruta": "res://arte/gondemunde/go_placa.glb", "escala": 1.0, "alza": 0.0, "tabla": 0.0, "hondo": 0.07, "centro": 0.072, "borde": 0.128}
+const CUNA_BOSQUE: Dictionary = {"ruta": "res://arte/bosque03/ca_placa.glb", "escala": 0.9, "alza": 0.06, "tabla": 0.11, "hondo": 0.07, "centro": -0.1, "borde": 0.19}
+var _cuna: Dictionary = {}                 ## la de arriba que se ha montado ({} = no hay)
+var _hondo_peso: float = HUNDIDO_PESO
+
+
+func _poner_cuna(c: Dictionary) -> bool:
+	if peso_min <= 0 or not bandeja.is_empty() or not ResourceLoader.exists(String(c["ruta"])):
+		return false
+	var escena: PackedScene = load(String(c["ruta"])) as PackedScene
+	var n: Node3D = escena.instantiate() as Node3D if escena != null else null
+	if n == null:
+		return false
+	var tabla: Node3D = n.find_child("tabla", true, false) as Node3D
+	if tabla == null:
+		n.free()
+		return false
+	n.name = "cuna"
+	n.scale = Vector3.ONE * float(c["escala"])
+	n.position.y = float(c["alza"])
+	add_child(n)
+	tabla.position.y += float(c["tabla"])
+	_cuerpo = tabla
+	_cuna = c
+	_hondo_peso = float(c["hondo"])
+	add_to_group("cuna_bola")
+	return true
+
+
+## Cuánto baja (o sube) su dibujo una bola que está en `g`: dentro del cuenco, lo que marque la tabla (baja con ella); al entrar, pasa por encima del marco. 0 = fuera.
+func apoyo_bola(g: Vector3) -> float:
+	var d: float = Vector2(g.x - global_position.x, g.z - global_position.z).length()
+	if _cuna.is_empty() or d >= 1.5 or absf(g.y - global_position.y) > 0.4:
+		return 0.0
+	var k: float = float(_cuna["escala"])
+	var centro: float = float(_cuna["alza"]) + (_cuerpo.position.y + float(_cuna["centro"])) * k
+	var borde: float = float(_cuna["alza"]) + float(_cuna["borde"]) * k
+	if d >= 1.0:
+		return lerpf(borde, 0.0, (d - 1.0) / 0.5)
+	return lerpf(centro, borde, clampf((d - 0.2) / 0.8, 0.0, 1.0))
+
+
 func _dibujar() -> void:
 	if modo == "agua" and USAR_EMBUDO:
 		_dibujar_embudo()
@@ -169,15 +213,18 @@ func _dibujar() -> void:
 const USAR_PIEZA: bool = true
 ## 22/12/2026 · BÁSCULA (`bandeja=<casillas>`, con `peso=`): la placa de peso ocupa varias casillas y suma lo que haya en todas. Se dibuja con `bandeja_peso_3d.gd`.
 var bandeja: Array = []
+var balanza: bool = false        ## 25/12: `balanza=si` con `bandeja=` de dos casillas: se dibuja como balanza de dos platos (`balanza_peso_3d.gd`); la cuenta es la misma
 var _bandeja: Node3D = null
 var _peso_visto: int = -1
 var _pieza: PiezaPuzle3D = null
 func _dibujar_pieza() -> bool:
 	if modo == "presencia" and peso_min > 0:
 		if not bandeja.is_empty():
-			_bandeja = (load("res://objetos/bandeja_peso_3d.gd") as GDScript).new()
+			_bandeja = (load("res://objetos/balanza_peso_3d.gd" if balanza else "res://objetos/bandeja_peso_3d.gd") as GDScript).new()
 			add_child(_bandeja)
 			_bandeja.call("montar", bandeja, celda, peso_min)
+			return true
+		if _poner_cuna(CUNA_BOSQUE):
 			return true
 		if not ResourceLoader.exists(PLACA_PESO):
 			return false
@@ -255,6 +302,9 @@ func _dibujar_campana() -> bool:
 func _dibujar_ruinas() -> bool:
 	match modo:
 		"presencia":
+			if _poner_cuna(CUNA_RUINAS):
+				_sin_rotulo = true
+				return true
 			var losa: Node3D = activador("losa_peso" if peso_min > 0 else "losa_pisar")
 			if losa != null:
 				add_child(losa)
@@ -663,7 +713,7 @@ func _disparar(como: String) -> void:
 		if is_inf(_y_sin_peso): _y_sin_peso = _cuerpo.position.y
 		# 3/12 (Pablo: «deja un clic visible cuando pones peso y una animación de meterse para dentro»): la placa de PESO se hundía entre 1,4 y 5 cm en
 		# 0,09 s, que desde la cámara no se ve. Ahora baja `HUNDIDO_PESO` (10 cm, según el peso), se pasa un poco y se asienta (el «clac»).
-		var hondo: float = 0.12 if modo != "presencia" else (HUNDIDO_PESO if peso_min > 0 else HUNDIDO_PLACA)
+		var hondo: float = 0.12 if modo != "presencia" else (_hondo_peso if peso_min > 0 else HUNDIDO_PLACA)
 		_hundimiento_visual = hondo * (clampf(float(peso_en_casilla())/float(peso_min),0.5,1.25) if peso_min>0 else 1.0)
 		if _tween_hundimiento != null and _tween_hundimiento.is_valid(): _tween_hundimiento.kill()
 		_tween_hundimiento = create_tween()
@@ -791,7 +841,7 @@ func _process(delta: float) -> void:
 				if _bandeja != null:
 					if p != _peso_visto:
 						_bandeja.call("poner_peso", p)
-						if p > maxi(_peso_visto, 0) and p < peso_min:
+						if _peso_visto >= 0 and p > _peso_visto and p < peso_min:      # 24/12: al cargar con peso ya puesto, callada
 							Sfx.play(self, "placa_hunde", 0.7)
 						_peso_visto = p
 				elif ligero and not _avisado_ligero:

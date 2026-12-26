@@ -5,7 +5,7 @@ signal aviso_nuevo(texto: String)
 
 const SENAL_DEFECTO: Dictionary = {
 	"baba": "seca", "condensador": "lleno", "liquidos": "separado",
-	"pulsador": "pulsado", "compuerta": "abierta", "nivel": "alcanzado", "molino": "girando", "nexo": "conduce", "barril": "explota",
+	"pulsador": "pulsado", "lengua": "suelta", "compuerta": "abierta", "nivel": "alcanzado", "molino": "girando", "nexo": "conduce", "barril": "explota",
 	"logica": "activado",      # 16/12: pieza de lógica (objetos/logica_3d.gd)
 	"puerta": "abierta", "totem": "activado", "tinaja": "agua_llega", "emisor": "descarga",
 	"brasero": "encendido", "contador": "todos", "cuerda": "rota", "seto": "consumido",
@@ -36,6 +36,7 @@ const SENALES: Dictionary = {
 	"logica": {"activado": ["cambio", 1, true], "desactivado": ["cambio", 1, false], "fallo": ["fallo", 0, null], "avance": ["avance", 1, null]},      # 16/12
 	"pulsador": {"pulsado": ["pulsado", 1, null], "soltado": ["soltado", 0, null]},
 	"compuerta": {"abierta": ["cambio", 1, true], "cerrada": ["cambio", 1, false]},
+	"lengua": {"suelta": ["cambio", 1, true], "echada": ["cambio", 1, false]},      # 25/12: objetos/lengua_cerrojo_3d.gd
 	"nivel": {"alcanzado": ["nivel_alcanzado", 1, true], "perdido": ["nivel_alcanzado", 1, false]},
 	"molino": {"girando": ["girando", 1, true], "parado": ["girando", 1, false]},
 	"nexo": {"conduce": ["cambio", 1, true], "corta": ["cambio", 1, false]},
@@ -121,12 +122,15 @@ const CONDICIONES: Dictionary = {
 	"condensador": {"lleno":["esta_lleno",true]},
 	"liquidos": {"separado":["esta_separado",true]},
 	"bancal": {"germinado": ["germinado", true], "pendiente": ["germinado", false]},
-	"compuerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false]},
+	"compuerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false], "crujiendo": ["crujiendo", true], "soga_entera": ["soga_entera", true]},      # 25/12: tablas y guillotina
+	"lengua": {"suelta": ["suelta", true], "echada": ["suelta", false]},
 	"puerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false], "atascada": ["atascada", true]},      # 8/12: `atascada` = la tierra de su casilla la sujeta al cerrar (`abierta` sigue siendo true: se pasa)
 	"nivel": {"alcanzado": ["alcanzado", true], "perdido": ["alcanzado", false]},
 	"nexo": {"conduce": ["conduce", true], "corta": ["conduce", false]},
 	"cable": {"conduce": ["conduce", true], "corta": ["conduce", false]},
 	"molino": {"girando": ["activo", true], "parado": ["activo", false]},
+	"brasas": {"encendidas": ["encendidas", true], "apagadas": ["apagadas", true]},      # 25/12: cocinas de Gondemunde
+	"pasarela_raices": {"quemadas": ["quemadas", true], "entera": ["entera", true], "caida": ["alguna_caida", true]},      # 25/12: Torre de Hedra
 	"barril": {"explotado": ["explotado", true], "encendido": ["encendido", true], "entero": ["explotado", false]},
 	"puente_tablas": {"a_ras": ["a_ras", true], "colgando": ["a_ras", false]},
 	"mazo_colgado": {"caido": ["caido", true], "colgado": ["caido", false]},
@@ -193,6 +197,7 @@ const ACCIONES: Dictionary = {
 	"logica": {"reiniciar": 0},      # 16/12
 	"pulsador": {"pulsar": 0},
 	"compuerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
+	"lengua": {"fijar": 0},
 	"puerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
 	"barril": {"encender": 0, "apagar": 0},
 	"mazo_colgado": {"soltar": 0},
@@ -256,10 +261,14 @@ const VARIANTE_CLAVES: Dictionary = {"jabali_madera": {"barda": "madera"}, "jaba
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
 	"logica": {"modo": "s:y|o|no|reloj|orden", "entradas": "expr", "minimo": "f", "memoria": "b", "flag": "flag", "dura": "f", "demora": "f"},      # 16/12: Logica3D
-	"pulsador": {"salida": "id", "goblins": "b", "eco": "b", "modo": "s:magia|agua|presencia|palanca", "rearme": "f", "modelo": "s:cueva", "peso": "f", "bandeja": "celdas", "pista": "receta", "pisada": "b", "ruido": "f"},      # 15/12: `ruido=<casillas>` a las que se oye la campana (6; 0 = muda) · 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
-	"compuerta": {"minimo": "f", "memoria": "b", "demora": "f", "abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa", "caudal": "f", "tarda": "f"},
+	"pulsador": {"salida": "id", "goblins": "b", "eco": "b", "modo": "s:magia|agua|presencia|palanca", "rearme": "f", "modelo": "s:cueva", "peso": "f", "bandeja": "celdas", "balanza": "b", "pista": "receta", "pisada": "b", "ruido": "f"},      # 15/12: `ruido=<casillas>` a las que se oye la campana (6; 0 = muda) · 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
+	"compuerta": {"minimo": "f", "memoria": "b", "demora": "f", "abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa|tablas|guillotina", "caudal": "f", "tarda": "f", "aguante": "f", "presion": "f"},
+	"lengua": {"tipo": "s:pez|cuenco", "reja": "id", "dura": "f", "pide": "f", "cabe": "f", "fuga": "f", "resto": "f", "flag": "flag"},      # 25/12: cerrojo de reja
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
-	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o", "partes": "b"},        # RF04: `partes=si`: el agua solo empuja en las palas
+	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o", "partes": "b", "vacia": "b"},        # RF04: `partes=si`: el agua solo empuja en las palas
+	"brasas": {"celdas": "celdas"},      # 25/12: brasas que se apagan con agua (objetos/brasas_suelo_3d.gd)
+	"pasarela_raices": {"celdas": "celdas", "raices": "celdas", "flag": "flag"},      # 25/12: objetos/pasarela_raices_3d.gd
+	"adorno_go": {"modelo": "s:go_perol|go_colgador_peroles|go_cajon_lena|go_horno_roto|escalones|as_farol_poste", "luz": "b", "giro": "f", "dx": "f", "dz": "f"},      # 25/12: atrezo modelado de Gondemunde (arte/gondemunde)
 	"barril": {"tam": "s:normal|pequeno"},
 	"puente_tablas": {"celdas": "celdas", "margen": "f"},        # 15/12: `celdas` desde la orilla del anclaje; se pisa con el agua a `margen` u del borde (0,15)
 	"mazo_colgado": {"arde": "b"},        # 15/12: `arde=no`: el fuego no suelta el amarre
@@ -273,7 +282,7 @@ const CLAVES: Dictionary = {
 	"brote": {"planta": "s:bayas|flor|lavanda|helecho|flor_silvestre", "crece": "f"},        # R8: brote que se riega y da UNA cosecha (objetos/brote_regable_3d.gd)        # RF08: cable de dos contactos (la casilla de la pieza y `hasta=x,y`)
 	"puerta": {"modelo": "s:llave|reja", "giro": "f", "cuerda": "s:directa", "llave": "flag", "gasta": "b", "abierto": "flag", "flag": "flag", "atasca": "b"},      # 8/12: `atasca=si`: la tierra en su casilla la atasca al cerrar
 	"emisor": {},
-	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b", "estable": "b", "tau": "f"},
+	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b", "estable": "b", "tau": "f", "brocal": "b"},
 	"manantial": {"caudal": "f", "volumen": "f", "rampa": "b", "inicia": "b", "celdas": "celdas", "sin_piedra": "b", "bloque": "celdas", "terraza": "f", "pilares": "b", "espuma": "f"},
 	"tinaja": {"canal": "celdas", "vuelca": "b"},      # 15/12: `vuelca=si` = la tierra la gira; `canal=` lleva entonces UNA casilla de entrada por cada lado con cauce
 	"totem": {},
@@ -334,7 +343,7 @@ const CLAVES: Dictionary = {
 	"estalagmita": {"cae": "s:n|e|s|o", "flag": "flag"},
 	"geoda": {"flag": "flag", "escala": "f", "cerca": "f"},
 	"bloque": {"material": "s:piedra|hielo", "conductor": "b", "atado": "b"},     # 16/12: `atado=si`: con cuerda, se empuja al vacío y cuelga        # RF08: `conductor=si`: parado, su casilla lleva la corriente
-	"roca_empujable": {"tam": "s:mediana|pequena", "variante": "s:musgo|neutra|magma", "forma": "f", "atado": "b"},
+	"roca_empujable": {"tam": "s:mediana|pequena", "variante": "s:musgo|neutra|magma", "forma": "f", "atado": "b", "aspecto": "s:carro", "atascado": "b"},
 	"vagoneta": {"rieles": "celdas", "sentido": "s:n|e|s|o"},
 	"aguja": {"a": "s:n|e|s|o", "b": "s:n|e|s|o", "tronco": "s:n|e|s|o"},
 	"estatuas": {"celdas": "celdas", "secuencia": "secuencia", "flag": "flag"},

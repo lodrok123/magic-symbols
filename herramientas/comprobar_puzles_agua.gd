@@ -33,7 +33,7 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##     max <s>                          tope para las `espera` (cuenta desde el último golpe). Si no se cumple a tiempo, FALLO (se sigue esperando hasta 3 × el tope solo para medir cuánto
 ##                                      tardaría de verdad y decirlo). Sin `max` el tope es de 60 s.
 ##     durante <s>                      lo que dura un `nunca`.
-##     cruza x:y a x:y [sin_dano|con_dano]  la jugadora anda DE VERDAD (WASD) de una casilla a otra: tiene que llegar y SIN nadar (un cruce a nado no vale).
+##     cruza x:y a x:y [sin_dano|con_dano] [corriendo]  la jugadora anda DE VERDAD (WASD) de una casilla a otra: tiene que llegar y SIN nadar (un cruce a nado no vale).
 ##                                      26/11 `sin_dano`: no puede perder vida por el camino (la trampa tiene que estar apagada o tapada) · `con_dano`: TIENE que perder (sin la solución la trampa hiere: prueba de «nada»).
 ##     empuja <pieza> n|e|s|o [veces]   26/11: un empujón (o varios) de verdad a una roca, un bloque o una vagoneta, desde la casilla de atrás (como `r.empujar(dir, true)`).
 ##     usa <pieza> [veces]              26/11: E de verdad junto a la pieza (girar un prisma, cambiar una aguja…).
@@ -208,7 +208,11 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 				colocar_jugador(s["a"] as Vector2i)
 				await avanzar_s(0.3)
 				var vida0: float = float(jugador.get("vida"))
+				if bool(s.get("corre", false)):
+					Input.action_press("correr")
 				var llego: bool = await _andar(s["b"] as Vector2i, 15.0)
+				if bool(s.get("corre", false)):
+					Input.action_release("correr")
 				if not llego:
 					return _fin(r, false, "la jugadora no llega andando de %s a %s (acaba en %s, vida %.0f de %.0f al empezar)" % [str(s["a"]), str(s["b"]), str(celda_jugador()), float(jugador.get("vida")), vida0])
 				if _nado_s > 0.0:
@@ -473,10 +477,13 @@ func _parsear(cuerpo: String) -> Dictionary:
 			"cruza":
 				var a: Variant = _casilla(t[1]) if t.size() > 1 else null
 				var b: Variant = _casilla(t[3]) if t.size() > 3 else null
+				var corre: bool = t.size() > 4 and t[t.size() - 1] == "corriendo"       # 25/12: con la tecla de correr (las brasas de las cocinas)
+				if corre:
+					t.remove_at(t.size() - 1)
 				if a == null or b == null or t[2] != "a" or (t.size() > 4 and not ["sin_dano", "con_dano"].has(t[4])):
 					plan["err"] = "«%s»: se escribe `cruza x:y a x:y [sin_dano|con_dano]`" % p
 					return plan
-				(plan["segs"] as Array).append({"k": "cruza", "a": a, "b": b, "dano": (t[4].trim_suffix("_dano") if t.size() > 4 else "")})
+				(plan["segs"] as Array).append({"k": "cruza", "a": a, "b": b, "corre": corre, "dano": (t[4].trim_suffix("_dano") if t.size() > 4 else "")})
 			"no_cruza":
 				var na: Variant = _casilla(t[1]) if t.size() > 1 else null
 				var nb: Variant = _casilla(t[3]) if t.size() > 3 else null

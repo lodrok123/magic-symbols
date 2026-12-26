@@ -20,6 +20,12 @@ func _crear(pz: Pieza) -> void:
 		if not _casilla_valida(pz, c as Vector2i):
 			return
 	match pz.tipo:
+		"brasas":
+			_crear_brasas(pz, cont)
+		"pasarela_raices":
+			_crear_pasarela_raices(pz, cont)
+		"adorno_go":
+			_crear_adorno_go(pz, cont)
 		"baba", "condensador", "liquidos":
 			_crear_baba(pz, cont)
 		"bancal":
@@ -30,6 +36,8 @@ func _crear(pz: Pieza) -> void:
 			_crear_pulsador(pz, cont)
 		"compuerta":
 			_crear_compuerta(pz, cont)
+		"lengua":
+			_crear_lengua(pz, cont)
 		"nivel":
 			_crear_nivel(pz, cont)
 		"molino":
@@ -247,6 +255,10 @@ func _crear_pulsador(pz: Pieza, cont: Node) -> void:
 	b.modelo = String(pz.p.get("modelo", ""))
 	b.peso_min = maxi(0, int(pz.p.get("peso", 0)))
 	b.bandeja = pz.p.get("bandeja", []) as Array      # 22/12: báscula de varias casillas
+	b.balanza = bool(pz.p.get("balanza", false))
+	if b.balanza and b.bandeja.size() != 2:
+		_avisar_pieza(pz, "la balanza necesita bandeja= de dos casillas")
+		b.balanza = false
 	b.solo_pisada = bool(pz.p.get("pisada", false))      # 8/12: la tierra encima no la pulsa (solo una pisada)
 	b.pista = pz.p.get("pista", []) as Array
 	b.ruido_casillas = float(pz.p.get("ruido", Pulsador3D.RUIDO_CAMPANA))
@@ -255,7 +267,16 @@ func _crear_pulsador(pz: Pieza, cont: Node) -> void:
 	pz.nodo = b
 
 func _crear_compuerta(pz: Pieza, cont: Node) -> void:
-	var k := Compuerta3D.new()
+	var modelo_c: String = String(pz.p.get("modelo", ""))
+	var k: Compuerta3D = null
+	if modelo_c == "tablas":
+		k = TABLAZON.new() as Compuerta3D
+		k.set("aguante", maxf(float(pz.p.get("aguante", 1.0)), 0.05))
+		k.set("presion", float(pz.p.get("presion", 0.55)))
+	elif modelo_c == "guillotina":
+		k = GUILLOTINA.new() as Compuerta3D
+	else:
+		k = Compuerta3D.new()
 	k.name = pz.id
 	k.estrecha = bool(pz.p.get("estrecha", true))
 	k.modelo = String(pz.p.get("modelo", ""))
@@ -273,7 +294,7 @@ func _crear_nivel(pz: Pieza, cont: Node) -> void:
 	pz.nodo = d
 
 func _crear_molino(pz: Pieza, cont: Node) -> void:
-	var mo := Molino3D.new()
+	var mo: Molino3D = CALDERA_RUEDA.new() if bool(pz.p.get("vacia", false)) else Molino3D.new()      # 25/12: `vapor=si vacia=si` = la caldera de la torre
 	mo.name = pz.id
 	mo.hechizo = bool(pz.p.get("hechizo", true))
 	mo.atasco = bool(pz.p.get("atasco", false))       # 8/12: el eje de resina (lámina de fuego del bosque, 9)
@@ -417,6 +438,8 @@ func _crear_roca_empujable(pz: Pieza, cont: Node) -> void:
 	rq.name = pz.id
 	rq.preparar(pz.celda, "roca", mundo as Node, String(pz.p.get("tam", "mediana")), String(pz.p.get("variante", "")), int(pz.p.get("forma", -1)))
 	rq.atado = bool(pz.p.get("atado", false))
+	rq.aspecto = String(pz.p.get("aspecto", ""))
+	rq.atascado = bool(pz.p.get("atascado", false))
 	cont.add_child(rq)
 	pz.nodo = rq
 
@@ -1877,3 +1900,121 @@ func _poner_bordes(celdas: Array) -> void:
 				con_agua = true
 			if not con_agua:
 				sim.pared_entre(c as Vector2i, d as Vector2i, true)
+
+# ---- 25/12/2026: las tres salas nuevas de Gondemunde ----
+const CALDERA_RUEDA: GDScript = preload("res://objetos/caldera_rueda_3d.gd")
+const BRASAS_SUELO: GDScript = preload("res://objetos/brasas_suelo_3d.gd")
+const PASARELA_RAICES: GDScript = preload("res://objetos/pasarela_raices_3d.gd")
+const LENGUA: GDScript = preload("res://objetos/lengua_cerrojo_3d.gd")
+const TABLAZON: GDScript = preload("res://objetos/tablazon_3d.gd")
+const GUILLOTINA: GDScript = preload("res://objetos/guillotina_3d.gd")
+
+## 25/12: el cerrojo de una reja. La barra apunta hacia la pieza `reja` (obligatoria).
+func _crear_lengua(pz: Pieza, cont: Node) -> void:
+	var reja: Pieza = _piezas.get(String(pz.p.get("reja", "")), null)
+	if reja == null or not (reja.tipo == "puerta" or reja.tipo == "compuerta"):
+		_avisar_pieza(pz, "la lengua necesita reja=<id de una puerta o compuerta>")
+		return
+	var le: Area3D = LENGUA.new()
+	le.name = pz.id
+	le.call("preparar", pz.celda, pz.p, reja.celda)
+	cont.add_child(le)
+	pz.nodo = le
+
+func _crear_brasas(pz: Pieza, cont: Node) -> void:
+	var br: Node3D = BRASAS_SUELO.new()
+	br.name = pz.id
+	br.call("preparar", pz.p.get("celdas", [pz.celda]))
+	cont.add_child(br)
+	pz.nodo = br
+
+func _crear_pasarela_raices(pz: Pieza, cont: Node) -> void:
+	var pr: Node3D = PASARELA_RAICES.new()
+	pr.name = pz.id
+	pr.call("preparar", pz.p.get("celdas", [pz.celda]), pz.p.get("raices", []), String(pz.p.get("flag", "")))
+	cont.add_child(pr)
+	pz.nodo = pr
+
+## Atrezo de `arte/gondemunde` (sin escalar; no bloquea). Sin el modelo, una caja del mismo tamaño.
+const _CAJAS_GO: Dictionary = {"go_perol": Vector3(1.0, 0.8, 1.0), "go_colgador_peroles": Vector3(1.6, 1.4, 0.35), "go_cajon_lena": Vector3(1.15, 0.58, 0.8), "go_horno_roto": Vector3(1.6, 1.8, 1.0)}
+
+func _crear_adorno_go(pz: Pieza, cont: Node) -> void:
+	var nombre: String = String(pz.p.get("modelo", "go_perol"))
+	if nombre == "escalones":
+		_crear_escalones(pz, cont)
+		return
+	var ruta: String = "res://arte/%s/%s.glb" % ["gondemunde" if nombre.begins_with("go_") else "bosque03", nombre]
+	var nodo_a: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D if ResourceLoader.exists(ruta) else null
+	if nodo_a == null:
+		nodo_a = Node3D.new()
+		var caja := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = _CAJAS_GO.get(nombre, Vector3(0.3, 1.6, 0.3))
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.42, 0.28, 0.18)
+		bm.material = mat
+		caja.mesh = bm
+		caja.position = Vector3(0.0, bm.size.y * 0.5, 0.0)
+		nodo_a.add_child(caja)
+	nodo_a.name = pz.id
+	nodo_a.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda)) + Vector3(float(pz.p.get("dx", 0.0)), 0.0, float(pz.p.get("dz", 0.0)))
+	nodo_a.rotation_degrees.y = float(pz.p.get("giro", 0.0))
+	if bool(pz.p.get("luz", false)):            # 25/12: el farol que deja ver un mecanismo de noche (sin sombra: barata)
+		var foco := OmniLight3D.new()
+		foco.light_color = Color(1.0, 0.72, 0.42)
+		foco.light_energy = 3.4
+		foco.omni_range = 9.0
+		foco.omni_attenuation = 1.1
+		foco.shadow_enabled = false
+		foco.position = Vector3(0.0, 1.9, 0.0)
+		nodo_a.add_child(foco)
+		var poste := StaticBody3D.new()          # el poste no se atraviesa; la casilla queda libre para las bolas
+		poste.collision_layer = Lanzador3D.CAPA_SOLIDO
+		poste.collision_mask = 0
+		var forma := CollisionShape3D.new()
+		var cil := CylinderShape3D.new()
+		cil.radius = 0.16
+		cil.height = 1.6
+		forma.shape = cil
+		forma.position.y = 0.8
+		poste.add_child(forma)
+		nodo_a.add_child(poste)
+	cont.add_child(nodo_a)
+	pz.nodo = nodo_a
+
+## La boca de una escalera entre plantas (la lleva `escaleras_planta.gd`): cuatro peldaños de 1,6 × 0,06 × 0,4 u, cada uno más oscuro, y dos zancas. No bloquea.
+func _crear_escalones(pz: Pieza, cont: Node) -> void:
+	var ruta_e: String = "res://arte/gondemunde/go_escalones.glb"       # 25/12: la boca de escalera de cantería (antes, cajas)
+	if ResourceLoader.exists(ruta_e):
+		var ne: Node3D = (load(ruta_e) as PackedScene).instantiate() as Node3D
+		ne.name = pz.id
+		ne.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda))
+		ne.rotation_degrees.y = float(pz.p.get("giro", 0.0))
+		cont.add_child(ne)
+		pz.nodo = ne
+		return
+	var raiz := Node3D.new()
+	raiz.name = pz.id
+	for k in range(4):
+		var t := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.6, 0.06, 0.4)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.46, 0.43, 0.38).darkened(0.22 * float(k))
+		bm.material = mat
+		t.mesh = bm
+		t.position = Vector3(0.0, 0.035, 0.75 - 0.5 * float(k))
+		raiz.add_child(t)
+	for x in [-0.9, 0.9]:
+		var z := MeshInstance3D.new()
+		var bz := BoxMesh.new()
+		bz.size = Vector3(0.18, 0.3, 2.0)
+		var mz := StandardMaterial3D.new()
+		mz.albedo_color = Color(0.33, 0.33, 0.31)
+		bz.material = mz
+		z.mesh = bz
+		z.position = Vector3(x, 0.15, 0.0)
+		raiz.add_child(z)
+	raiz.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda))
+	cont.add_child(raiz)
+	pz.nodo = raiz

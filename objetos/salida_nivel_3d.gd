@@ -21,6 +21,11 @@ const ALCANCE_USAR: float = 3.0               ## u: a cuánto del centro de una 
 const COLOR_MARCA: Color = Color(0.75, 0.92, 1.0, 0.16)
 const ALTO_MARCA: float = 0.03
 const AVISO_COLOR: Color = Color(1.0, 0.85, 0.6)
+## 25/12/2026: la salida se marca con cosas del mundo: en las ruinas, una losa de umbral; en los demás biomas, un milladoiro a un lado del paso.
+const UMBRAL: String = "res://arte/gondemunde/go_umbral.glb"
+const MILLADOIRO: String = "res://arte/bosque03/bq_milladoiro.glb"
+const HUNDE_UMBRAL: float = -0.015
+const MILLADOIRO_AL_BORDE: float = 0.38         ## fracción de casilla del centro al milladoiro
 
 var celdas: Array = []
 var destino: String = ""
@@ -58,8 +63,87 @@ func _ready() -> void:
 		add_child(texto)
 
 
-## Una losa tenue sobre cada casilla de salida (sin colisión): se ve por dónde se sale sin tapar el suelo.
+## Marca cada casilla de salida (sin colisión): se ve por dónde se sale sin tapar el suelo.
 func _poner_marca() -> void:
+	if Pulsador3D.modelo_por_defecto == "ruinas":
+		if ResourceLoader.exists(UMBRAL):
+			_poner_umbrales()
+			return
+	elif ResourceLoader.exists(MILLADOIRO):
+		_poner_milladoiros()
+		return
+	_poner_losas()
+
+
+## El eje que CRUZA el paso (a lo ancho): el de la fila de casillas si hay varias. Con una sola, se sale hacia donde el suelo se acaba antes: el paso es el eje más DESIGUAL
+## (mucho suelo por un lado, poco por el otro) y, a igualdad, el más largo (un pasillo).
+func _cruce() -> Vector2i:
+	var a: Vector2i = celdas[0]
+	for c in celdas:
+		if (c as Vector2i).y != a.y:
+			return Vector2i(0, 1)
+		if (c as Vector2i).x != a.x:
+			return Vector2i(1, 0)
+	var puntos: Array = []
+	for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+		var ida: int = _libre_seguido(a, d)
+		var vuelta: int = _libre_seguido(a, -d)
+		puntos.append(absi(ida - vuelta) * 100 + ida + vuelta)
+	return Vector2i(1, 0) if int(puntos[1]) >= int(puntos[0]) else Vector2i(0, 1)
+
+
+func _es_suelo(c: Vector2i) -> bool:
+	return Terreno3D.en_mapa(c) and Terreno3D.letra_de(c) != "#" and Terreno3D.letra_de(c) != " " and not Terreno3D.bloqueada(c)
+
+
+func _libre_seguido(desde: Vector2i, d: Vector2i) -> int:
+	var n: int = 0
+	while n < 6 and _es_suelo(desde + d * (n + 1)):
+		n += 1
+	return n
+
+
+func _suelo_local(c: Vector2i) -> Vector3:
+	return Terreno3D.centro_de(c, Terreno3D.y_pies(c)) - position
+
+
+## El umbral, con su lado largo (X del modelo) cruzando el paso.
+func _poner_umbrales() -> void:
+	var cruce: Vector2i = _cruce()
+	for c in celdas:
+		var m: Node3D = (load(UMBRAL) as PackedScene).instantiate() as Node3D
+		m.name = "marca_%d_%d" % [(c as Vector2i).x, (c as Vector2i).y]
+		m.position = _suelo_local(c as Vector2i) + Vector3(0.0, -HUNDE_UMBRAL, 0.0)
+		m.rotation.y = 0.0 if cruce.x != 0 else PI * 0.5
+		add_child(m)
+
+
+## Un milladoiro en cada extremo de la fila de casillas, por fuera del paso; con una sola casilla, uno, en el lado que ya esté cerrado.
+func _poner_milladoiros() -> void:
+	var cruce: Vector2i = _cruce()
+	var primera: Vector2i = celdas[0]
+	var ultima: Vector2i = celdas[0]
+	for c in celdas:
+		var v: Vector2i = c
+		if v.x * cruce.x + v.y * cruce.y < primera.x * cruce.x + primera.y * cruce.y:
+			primera = v
+		if v.x * cruce.x + v.y * cruce.y > ultima.x * cruce.x + ultima.y * cruce.y:
+			ultima = v
+	var sitios: Array = [[primera, -cruce], [ultima, cruce]]
+	if celdas.size() == 1:
+		sitios = [sitios[0] if not _es_suelo(primera - cruce) else sitios[1]]
+	for s in sitios:
+		var c: Vector2i = s[0]
+		var fuera: Vector2i = s[1]
+		var m: Node3D = (load(MILLADOIRO) as PackedScene).instantiate() as Node3D
+		m.name = "marca_%d_%d" % [c.x, c.y]
+		m.position = _suelo_local(c) + Vector3(float(fuera.x), 0.0, float(fuera.y)) * Terreno3D.casilla * MILLADOIRO_AL_BORDE
+		m.rotation.y = float((c.x * 3 + c.y * 5) % 8) * PI * 0.25
+		add_child(m)
+
+
+## Sin el modelo: la losa tenue de antes.
+func _poner_losas() -> void:
 	var lado: float = Terreno3D.casilla * 0.92
 	for c in celdas:
 		var m := MeshInstance3D.new()

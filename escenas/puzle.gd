@@ -44,6 +44,7 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##              `activado`/`desactivado` (y `fallo`, `avance` en orden); condiciones `activo`/`inactivo`; acción `reiniciar`. Sustituye a las Y escritas con dos reglas espejo.
 ##              Aún sin aspecto propio (lo decide Pablo); con modo=y el surco de cada entrada llega a su cerrojo como antes. No bloquea su casilla.
 ##   pulsador   modo=magia|agua|presencia|palanca (magia; 16/12: palanca = detonador que se acciona con E, no con hechizos)  rearme=<s> (0)  modelo=cueva          Pulsador3D: botón, pulsador de agua o placa (modelo=cueva: la placa de piedra de la Cueva)
+##              25/12: `balanza=si` con `bandeja=` de dos casillas la dibuja como una balanza de dos platos (la cuenta y la señal, las de la placa de peso).
 ##              26/11 `pista=tierra+barrera`: escribe bajo su rótulo el hechizo que pide (sellos y glifos del libro unidos con «+»)
 ##              8/12 `pisada=si` (placa de presencia): solo la PISADA la pulsa; la tierra encima (escalón, tramo, bloque) y lo que pesa NO. Evita dejar un escalón en la placa para sujetar una reja
 ##   compuerta  abierta (no)  abre_con=fuego|agua|hielo|rayo|explosion  cierra_con=…  estrecha (si)  vertical (sola)  caudal=<u³/s>  tarda=<s>   Compuerta3D
@@ -147,6 +148,7 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##              Si queda atascado sin remedio (sin ningún movimiento posible y sin servir de nada) se deshace a los 3 s y vuelve a formarse en su casilla del mapa.
 ##              Señales `movido` (al acabar cada movimiento completo; la casilla) y `reaparece`; condiciones `quieto`|`en_marcha`. Usa una `placa` (pulsador modo=presencia) para saber si está encima
 ##   roca_empujable  tam=mediana|pequena (mediana)  variante=musgo|neutra|magma (la del bioma)  forma=<n> (1 mediana, 0 pequeña)     BloqueEmpujable3D con material `roca` (5/11/2026, docs/ROCAS_EMPUJABLES_2026-11-05.md): una
+##              25/12: `aspecto=carro` la dibuja como un carro de tablones (grande el de peso 2); `atascado=si` la hunde en el barro: no se mueve nunca y al empujarla patina.
 ##              roca estilizada que se EMPUJA igual que el `bloque` de piedra (mismo clip, mismo tacto, una casilla por empujón, no tiende vetas) pero pesa lo suyo: mediana 2, pequeña 1 (bloque de
 ##              piedra 3). Modelo `roca_est[_musgo|_magma]_<forma>` (mediana) o `piedra_est[…]_<forma>` (pequeña); `forma` fuera del tamaño pedido = el de por defecto. Mismas señales y condiciones que `bloque`.
 ##              Las rocas GRANDES (roca_est_0 y 4) siguen siendo muro: no se piden aquí. Una placa `pulsador modo=presencia peso=<n>` solo se pisa con ≥ n de peso encima (la jugadora no cuenta)
@@ -417,6 +419,8 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ## DEPENDENCIA CON LA MAQUETA: las piezas se cuelgan de `mundo._props` (el contenedor del decorado; si no existe, del propio mundo) y el
 ## emisor eléctrico recibe el mundo. La tinaja y el tótem se buscan en el grupo `reactivo3d`. Nada más.
 
+const BROCAL: GDScript = preload("res://presentacion/brocal_piedra_3d.gd")
+
 func _ready() -> void:
 	call_deferred("_arrancar")
 
@@ -454,6 +458,7 @@ func iniciar(p_mundo: Variant, p_nivel: String = "", p_texto: String = "") -> vo
 	for pz in _orden:
 		_enlazar(pz as Pieza)             # lo que apunta a otra pieza (`rele=`, `sostiene=`) se enlaza cuando ya están todas
 	_conectar()
+	BROCAL.montar(mundo, _contenedor(), _orden)      # 25/12: el bordillo de sillares de estanques y simas (solo dibujo)
 	ConexionesPuzle3D.montar(self, _contenedor())      # 7/12 (Pablo): el surco de cada activador a lo que abre, con su cerrojo (solo dibujo)
 	for pz in _orden:
 		if (pz as Pieza).tipo == "logica" and is_instance_valid((pz as Pieza).nodo):

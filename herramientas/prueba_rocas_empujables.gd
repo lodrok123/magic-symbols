@@ -87,7 +87,8 @@ func _t_sec_1() -> void:
 		_ok("1.1 %s: peso_valor %d y modelo %s" % [tam, r.peso_valor, r.id_modelo], r.peso_valor == (2 if tam == "mediana" else 1) and r.id_modelo == ("roca_est_musgo_1" if tam == "mediana" else "piedra_est_musgo_0"))
 		var malla: Array = r.find_children("*", "MeshInstance3D", true, false)
 		var caja: AABB = Pieza3D._caja(r.get_node("bloque"), Transform3D.IDENTITY)
-		_ok("1.1 %s: lleva el modelo de la roca (alto %.2f, MEDIDA %.2f)" % [tam, caja.size.y, float(Pieza3D.MEDIDA[r.id_modelo])], not malla.is_empty() and absf(caja.size.y - float(Pieza3D.MEDIDA[r.id_modelo])) < 0.05)
+		var alto_visto: float = float(r.DIAMETRO_BOLA[tam]) if r.has_meta("bola") else float(Pieza3D.MEDIDA[r.id_modelo])      # 25/12: sin `forma`, la roca es una bola de granito que rueda
+		_ok("1.1 %s: lleva el modelo de la roca (alto %.2f, esperado %.2f)" % [tam, caja.size.y, alto_visto], not malla.is_empty() and absf(caja.size.y - alto_visto) < 0.05)
 		var t0: float = Time.get_ticks_msec()
 		for d in DIRS4:
 			var antes: Vector2i = r.celda

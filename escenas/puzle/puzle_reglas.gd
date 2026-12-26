@@ -69,7 +69,7 @@ func _casilla_valida(pz: Pieza, c: Vector2i) -> bool:
 			_avisar_pieza(pz, "la trampa de %s da a un muro (la casilla %s es «%s»): `mira` tiene que apuntar a suelo" % [c, c + d, delante])
 			return false
 		return true
-	if letra == " " and pz.tipo == "ascensor":
+	if letra == " " and (pz.tipo == "ascensor" or pz.tipo == "pasarela_raices"):      # 25/12: las tablas de la pasarela van sobre la sima
 		return true                     # 20/12: el ascensor de contrapeso sube desde el fondo de una zanja (su tabla hace de suelo)
 	if letra == "#" or letra == " ":
 		_avisar_pieza(pz, "la casilla %s es un muro" % c)
@@ -377,7 +377,8 @@ func _cumple(id: String, cond: String) -> bool:
 	if pz.tipo == "goblin" and pz.nodo is Combate3D:
 		return _estado_goblin(pz.nodo as Combate3D, cond)
 	var c: Array = (CONDICIONES[pz.tipo] as Dictionary)[cond]
-	return bool(pz.nodo.get(String(c[0]))) == bool(c[1])
+	var valor: Variant = pz.nodo.get(String(c[0]))      # 25/12: `crujiendo` / `soga_entera` solo las tienen algunas compuertas
+	return valor != null and bool(valor) == bool(c[1])
 
 ## 8/12: el estado de un `goblin` (pieza plana): `ardiendo` (su quemadura sigue), `apagado` (vivo y ya no arde), `ciego` (el vapor del agua sobre quien ardía: `Combate3D.cegado`) o `derrotado`.
 func _estado_goblin(g: Combate3D, cond: String) -> bool:
@@ -498,6 +499,9 @@ func _ejecutar(a: Dictionary) -> void:
 		"calentar":
 			if nd != null:
 				nd.call("calentar")
+		"fijar":
+			if nd != null and nd.has_method("fijar"):
+				nd.call("fijar")      # 25/12: la lengua
 		"limpiar":
 			if nd != null:
 				nd.call("limpiar")

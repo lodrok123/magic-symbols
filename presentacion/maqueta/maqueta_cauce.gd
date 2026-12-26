@@ -832,6 +832,9 @@ func _construir_bisel_mapa() -> void:
 	if not bisel_suelo or _mat_suelo == null:
 		return
 	var bordes: Array = []
+	var simas: Array[Vector2i] = []      # 25/12: en las ruinas, las simas de dentro llevan brocal de sillares (BrocalPiedra) y no este labio (salía verde lima)
+	if estilo == "ruinas":
+		simas = Precipicio3D.huecos_interiores(_lado, _letra)
 	var dirs: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for y in range(_lado):
 		for x in range(_mapa[y].length()):
@@ -842,7 +845,7 @@ func _construir_bisel_mapa() -> void:
 			for v in dirs:
 				var vec: Vector2i = c + (v as Vector2i)
 				var fuera: bool = vec.x < 0 or vec.y < 0 or vec.y >= _lado or vec.x >= _mapa[vec.y].length() or _letra(vec) == " "
-				if fuera:
+				if fuera and not simas.has(vec):
 					bordes.append({"c": c, "v": v, "y_alto": ALTO, "y_bajo": 0.0, "solo_labio": true})
 	if bordes.is_empty():
 		return
@@ -867,7 +870,7 @@ func _construir_precipicio() -> void:
 	_precipicio = Precipicio3D.new()
 	_precipicio.name = "Precipicio"
 	add_child(_precipicio)
-	var cueva: bool = estilo == "cueva"
+	var cueva: bool = estilo == "cueva" or estilo == "ruinas"      # 25/12: en las ruinas la sima salía naranja (el costado de los bloques de tierra): roca gris, como la cueva
 	# La roca: en cueva, la de la pared del foso; fuera, la del costado de los bloques (`cuerpo.png`), algo más gris: la tierra sigue en roca.
 	var ruta: String = SUELO + ("pared_foso_cueva.png" if cueva else "cuerpo.png")
 	var tinte: Color = Color(1.0, 0.98, 1.02) if cueva else Color(0.8, 0.74, 0.7)

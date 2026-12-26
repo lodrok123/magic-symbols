@@ -56,6 +56,7 @@ void fragment() {
 """
 
 var n_caras: int = 0                      ## caras de pared montadas (para las pruebas)
+var celdas_hueco: Array[Vector2i] = []    ## 25/12: qué casillas son (el brocal de sillares de las ruinas las rodea)
 var n_huecos: int = 0                     ## casillas de precipicio con fondo
 
 
@@ -92,6 +93,7 @@ func construir(huecos: Array[Vector2i], letra: Callable, centro: Callable, lado:
 		h.queue_free()
 	n_caras = 0
 	n_huecos = huecos.size()
+	celdas_hueco = huecos.duplicate()
 	if huecos.is_empty():
 		return
 	var es_hueco: Dictionary = {}

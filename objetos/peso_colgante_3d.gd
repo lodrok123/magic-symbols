@@ -38,6 +38,17 @@ const Sistema = preload("res://objetos/mecanismos/sistema_poleas.gd")
 const Geo = preload("res://objetos/mecanismos/geometria_mecanismos.gd")
 const Assets = preload("res://objetos/mecanismos/assets_conjuntos.gd")
 
+## 25/12/2026 (Pablo: eran «bloques grises en un palo»): el contrapeso es un SILLAR ATADO (el `peso` de `ca_grua`, sin su tramo largo de cuerda) que cuelga entre los dos postes
+## de una grúa de madera (`cb_contrapeso`, sin su peso ni el travesaño de abajo), con un poste de amarre para la retención. Solo dibujo; sin los modelos, la piedra y la horca de antes.
+const RUTA_SILLAR: String = "res://arte/bosque03/ca_grua.glb"
+const RUTA_GRUA: String = "res://arte/bosque03/cb_contrapeso.glb"
+const ESCALA_GRUA: float = 0.95            ## el travesaño queda justo encima de la polea (2,75)
+const ESCALA_SILLAR: float = 1.05
+const SILLAR_CENTRO: float = -2.05         ## u del modelo, desde el nodo `peso`: el centro del sillar
+const SILLAR_NUDO: float = -1.45           ## …y lo alto de su atadura: ahí se corta y ahí se ata la cuerda que se dibuja
+static var _recortes: Dictionary = {}      ## las dos mallas recortadas, comunes
+var _con_grua: bool = false
+var _nudo: float = 0.31                    ## u del centro de la piedra a donde se ata la cuerda
 const Y_POLEA: float = 2.75                ## u: altura del eje de la polea/tambor de lo alto del poste
 const SUBE_REJA: float = 1.5               ## u que sube la reja (PuertaPuzle.colgada) = lo que corre la cuerda de la reja
 const ALTO_HOJA: float = 2.1               ## u: alto de la hoja de la reja (la cuerda se ata a su borde de arriba)
@@ -212,7 +223,8 @@ func _ready() -> void:
 	add_child(_cuerdas)
 	match tipo:
 		"contrapeso":
-			_piedra = _caja_m(Vector3(0.62, 0.62, 0.62), _mat_piedra, self)
+			_con_grua = ResourceLoader.exists(RUTA_SILLAR) and ResourceLoader.exists(RUTA_GRUA)
+			_piedra = _montar_sillar() if _con_grua else _caja_m(Vector3(0.62, 0.62, 0.62), _mat_piedra, self)
 			_piedra.name = "Contrapeso"
 			_pestillo = _caja_m(Vector3(0.08, 0.3, 0.08), _mat_hierro, self)
 			_pestillo.name = "Pestillo"
@@ -766,7 +778,10 @@ func _armar_mecanica() -> void:
 			_d = o_b.normalized()
 	_c_a = _d * R_POLEA + Vector3(0.0, Y_POLEA, 0.0)
 	var y_brazo: float = Y_POLEA + (R_TORNO + 0.2 if con_torno else 0.42)
-	_horca(Vector3.ZERO, y_brazo, _c_a)
+	if tipo == "contrapeso" and _con_grua:
+		_montar_grua()
+	else:
+		_horca(Vector3.ZERO, y_brazo, _c_a)
 	_polea_meshy(_c_a, _d, true, "carga")
 	if con_torno:
 		_torno(_c_a, _d, y_brazo)
@@ -788,7 +803,74 @@ func _armar_mecanica() -> void:
 		# el cajón de piedra que esconde la hoja por encima del dintel (solo con el marco modelado)
 		var reja_nodo: Node3D = o as Node3D
 		if reja_nodo.find_child("marco", true, false) != null and reja_nodo.get_node_or_null("CajonRastrillo") == null:
-			Geo.cajon_rastrillo(reja_nodo, Vector3.ZERO, Geo.ALTO_MARCO_REJA, TOPE_HOJA + SUBE_REJA)
+			_igualar_al_muro(Geo.cajon_rastrillo(reja_nodo, Vector3.ZERO, Geo.ALTO_MARCO_REJA, TOPE_HOJA + SUBE_REJA))
+
+
+## 25/12: el cajón de la reja salía de sillería casi blanca sobre un muro oscuro: los mismos sillares, apagados al tono del muro.
+func _igualar_al_muro(cajon: Node3D) -> void:
+	var m := Geo.comun("piedra").duplicate() as StandardMaterial3D
+	m.albedo_color = Color(0.46, 0.45, 0.41)
+	m.uv1_scale = Vector3.ONE * 1.7          # ladrillo menudo, como el del muro
+	for mi: MeshInstance3D in cajon.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = m
+
+
+## La malla de `nombre` (o la primera) de un modelo, sin los triángulos que `fuera` descarta.
+func _recorte(ruta: String, nombre: String, fuera: Callable) -> Mesh:
+	var clave: String = ruta + "#" + nombre
+	if _recortes.has(clave):
+		return _recortes[clave]
+	var n: Node = (load(ruta) as PackedScene).instantiate()
+	var lista: Array = n.find_children(nombre if nombre != "" else "*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D and nombre == "":
+		lista.push_front(n)
+	var res: ArrayMesh = null
+	if not lista.is_empty():
+		var origen: Mesh = (lista[0] as MeshInstance3D).mesh
+		res = ArrayMesh.new()
+		for k in origen.get_surface_count():
+			var a: Array = origen.surface_get_arrays(k)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var nuevos := PackedInt32Array()
+			for i in range(0, ind.size(), 3):
+				if not fuera.call(v[ind[i]], v[ind[i + 1]], v[ind[i + 2]]):
+					nuevos.append_array(PackedInt32Array([ind[i], ind[i + 1], ind[i + 2]]))
+			a[Mesh.ARRAY_INDEX] = nuevos
+			res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			res.surface_set_material(k, origen.surface_get_material(k))
+	n.free()
+	_recortes[clave] = res
+	return res
+
+
+## El sillar con su atadura, con el origen en su centro (el `_piedra` de siempre).
+func _montar_sillar() -> Node3D:
+	var p := Node3D.new()
+	add_child(p)
+	var m := MeshInstance3D.new()
+	m.mesh = _recorte(RUTA_SILLAR, "peso", func(a: Vector3, b: Vector3, c: Vector3) -> bool: return (a.y + b.y + c.y) / 3.0 > SILLAR_NUDO)
+	m.scale = Vector3.ONE * ESCALA_SILLAR
+	m.position.y = -SILLAR_CENTRO * ESCALA_SILLAR
+	p.add_child(m)
+	_nudo = (SILLAR_NUDO - SILLAR_CENTRO) * ESCALA_SILLAR
+	return p
+
+
+## La grúa (dos postes y travesaño, de cara a la cámara; girada si la cuerda sale de lado, para que pase entre ellos) y el poste de amarre donde estaba el de la horca.
+func _montar_grua() -> void:
+	var g := MeshInstance3D.new()
+	g.name = "Grua"
+	g.mesh = _recorte(RUTA_GRUA, "", func(a: Vector3, b: Vector3, c: Vector3) -> bool: return maxf(a.y, maxf(b.y, c.y)) < 0.75 and maxf(absf(a.x), maxf(absf(b.x), absf(c.x))) < 0.56)
+	g.scale = Vector3.ONE * ESCALA_GRUA
+	g.rotation.y = deg_to_rad(35.0) if absf(_dp.x) > absf(_dp.z) else 0.0
+	_mecanica.add_child(g)
+	var alto: float = 1.6 if not _fuentes.is_empty() else 0.65
+	var base: Vector3 = lado * (Terreno3D.casilla * 0.42)
+	var poste := _caja_m(Vector3(0.14, alto, 0.14), _mat_madera, _mecanica)
+	poste.position = base + Vector3(0.0, alto * 0.5, 0.0)
+	var pie := _caja_m(Vector3(0.3, 0.12, 0.3), _mat_piedra, _mecanica)
+	pie.position = base + Vector3(0.0, 0.06, 0.0)
 
 
 ## Poste de madera junto a la casilla con un brazo que llega hasta encima del eje y una tornapunta.
@@ -999,7 +1081,7 @@ func _dibujar() -> void:
 		"contrapeso":
 			var y_piedra: float = Y_CONTRAPESO_ARRIBA - sistema.posicion
 			_piedra.position = Vector3(0.0, y_piedra, 0.0)
-			gancho = Vector3(0.0, y_piedra + 0.31, 0.0)
+			gancho = Vector3(0.0, y_piedra + _nudo, 0.0)
 			lineas.append([tope_polea, gancho])
 			# retención: de debajo de la piedra al pestillo del pie del poste
 			var pie: Vector3 = lado * (Terreno3D.casilla * 0.42 - 0.14) + Vector3(0.0, 0.45, 0.0)

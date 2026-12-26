@@ -536,7 +536,7 @@ const LUZ_FAROL_ALTO: float = 0.75     ## u sobre el pie de la pieza (la llama d
 var _luces_farol: int = 0
 
 const RUTAS_ATREZO: Array = ["res://arte/sh_assets/atrezo/%s.glb", "res://arte/pure_nature/piezas/%s.tscn", "res://arte/piezas/%s.tscn", "res://arte/meshy/piezas/%s.glb",
-	"res://arte/fantasy_env/piezas/%s.tscn", "res://arte/stylescape_hd/piezas/%s.tscn"]
+	"res://arte/fantasy_env/piezas/%s.tscn", "res://arte/stylescape_hd/piezas/%s.tscn", "res://arte/gondemunde/%s.glb"]      # 25/12: los restos y candiles de Gondemunde
 
 func _atrezo_del_mapa(t: PackedStringArray) -> void:
 	var id: String = t[1]

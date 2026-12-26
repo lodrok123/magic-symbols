@@ -82,6 +82,10 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 				if String(td.get("tipo", "")) == "pieza" and not bool(td.get("neg", false)):
 					conds.append({"id": String(td["id"]), "cond": String(td["cond"])})
 		conds = _expandir_logica(pz, conds)
+		# 25/12: la barra de una `lengua` ya es su conexión con la reja: ni surco ni cuerda (las demás entradas de la misma lógica, sí).
+		conds = conds.filter(func(x: Dictionary) -> bool:
+			var f: Object = pz.call("pieza", String(x["id"]))
+			return f == null or String(f.get("tipo")) != "lengua")
 		for o in objetivos:
 			var lista: Array = por_objetivo.get(o, [])
 			for c in conds:

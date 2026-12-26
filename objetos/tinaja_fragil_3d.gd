@@ -142,12 +142,28 @@ func _montar_cuba() -> void:
 	disco.top_radius = CUBA_R - 0.03
 	disco.bottom_radius = CUBA_R - 0.03
 	disco.height = 0.04
-	_agua_cuba = _malla_cuba(disco, AcueductoMeshy.material_agua(), c)       # el agua aprobada, a la vista por la boca
+	_agua_cuba = _malla_cuba(disco, agua_quieta(0.34), c)                    # 25/12/2026: el agua aprobada, oscura y quieta dentro de la cuba
 	_agua_cuba.position.y = CUBA_ALTO - 0.07
 	# La cuña de atrás explica por qué está vencida hacia la pila (y por qué cae con un golpe).
 	var cuna := _malla_cuba(_caja_cuba(Vector3(0.5, 0.16, 0.5)), madera, self)
 	cuna.position = _hacia() * (_adelanto_cuba() - CUBA_R + 0.12) + Vector3(0.0, 0.05, 0.0)
 	_girar_cuba(CUBA_VENCIDA)
+
+
+## 25/12/2026: el agua APROBADA vista dentro de un recipiente. Los mismos tonos, oscurecidos (`luz` 0..1), casi parada y sin espuma de contacto: con los de serie, que no llevan
+## sombra, un disco pequeño salía como un tapón blanco. Cada llamada da un material propio.
+static func agua_quieta(luz: float) -> Material:
+	var mat: ShaderMaterial = AcueductoMeshy.material_agua()
+	for nombre in ["tono_a", "tono_b", "tono_c", "color_causticas", "tinte_fresnel"]:
+		var v: Variant = mat.get_shader_parameter(nombre)
+		if v is Color:
+			var c: Color = v as Color
+			var fuerza: float = luz * (0.6 if nombre in ["tono_c", "color_causticas", "tinte_fresnel"] else 1.0)
+			mat.set_shader_parameter(nombre, Color(c.r * fuerza, c.g * fuerza, c.b * fuerza, c.a))
+	mat.set_shader_parameter("velocidad", 0.2)
+	mat.set_shader_parameter("suavidad_contacto", 0.002)
+	mat.set_shader_parameter("espuma_contacto", 0.0)
+	return mat
 
 
 func _caja_cuba(tam: Vector3) -> BoxMesh:

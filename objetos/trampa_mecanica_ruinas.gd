@@ -85,6 +85,13 @@ var aviso_malla: MeshInstance3D
 var material_aviso: StandardMaterial3D
 var rotulo: Label3D
 var barrido: float = 1.0
+## 25/12/2026: el mazo ya no pinta un rectángulo amarillo: barre un surco roído, que se calienta apenas y echa polvo mientras avisa.
+const SURCO: String = "res://arte/gondemunde/go_surco_mazo.glb"
+const SURCO_CENTRO_X: float = 0.12       ## u: el modelo no está centrado en su origen
+const SURCO_TINTE: Color = Color(1.0, 0.5, 0.15)
+const MAZO_ATRAS: float = 0.2            ## rad que se echa atrás de más durante el aviso
+var _surco_mat: StandardMaterial3D = null
+var _polvo: CPUParticles3D = null
 
 func preparar(p_tipo: String, p_celda: Vector2i, p_jugador: Node3D, opciones: Dictionary = {}) -> void:
 	tipo = p_tipo
@@ -502,6 +509,7 @@ func _dibujar() -> void:
 	cabeza = Node3D.new()
 	add_child(cabeza)
 	if tipo == "pendulo":
+		_montar_surco()
 		brazo = Node3D.new()
 		brazo.position.y = MAZO_PASADOR
 		add_child(brazo)
@@ -515,6 +523,51 @@ func _dibujar() -> void:
 	else:
 		_dibujar_primitivas()
 	_rotulo_y_animar()
+
+
+## El surco a lo largo del vaivén (eje X local, como la placa de aviso). Sin el modelo, se queda la placa de antes.
+func _montar_surco() -> void:
+	if not ResourceLoader.exists(SURCO):
+		return
+	aviso_malla.visible = false
+	var surco: Node3D = (load(SURCO) as PackedScene).instantiate() as Node3D
+	surco.name = "Surco"
+	surco.position = Vector3(SURCO_CENTRO_X, 0.0, 0.0)
+	add_child(surco)
+	_surco_mat = StandardMaterial3D.new()
+	_surco_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_surco_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_surco_mat.albedo_color = Color(SURCO_TINTE, 0.0)
+	var mallas: Array = surco.find_children("*", "MeshInstance3D", true, false)
+	if surco is MeshInstance3D:
+		mallas.append(surco)
+	for n in mallas:
+		(n as MeshInstance3D).material_overlay = _surco_mat
+	_polvo = CPUParticles3D.new()
+	_polvo.name = "Polvo"
+	_polvo.emitting = false
+	_polvo.amount = 36
+	_polvo.lifetime = 0.55
+	_polvo.local_coords = true
+	_polvo.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_polvo.emission_box_extents = Vector3(Terreno3D.casilla * 1.3, 0.02, 0.45)
+	_polvo.direction = Vector3.UP
+	_polvo.spread = 30.0
+	_polvo.initial_velocity_min = 0.25
+	_polvo.initial_velocity_max = 0.7
+	_polvo.gravity = Vector3(0.0, -1.2, 0.0)
+	var mota := SphereMesh.new()
+	mota.radius = 0.045
+	mota.height = 0.09
+	mota.radial_segments = 6
+	mota.rings = 3
+	var tierra := StandardMaterial3D.new()
+	tierra.albedo_color = Color(0.62, 0.56, 0.47, 0.75)
+	tierra.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mota.material = tierra
+	_polvo.mesh = mota
+	_polvo.position.y = 0.12
+	add_child(_polvo)
 
 
 func _dibujar_primitivas() -> void:
@@ -553,6 +606,7 @@ func _rotulo_y_animar() -> void:
 	rotulo.font_size = 24
 	rotulo.pixel_size = 0.006
 	rotulo.position.y = 2.0 if tipo == "pinchos" or tipo == "roca" else 3.8
+	rotulo.visible = false          # 25/12/2026: el aviso lo da la propia máquina, no un letrero (el texto se sigue poniendo)
 	add_child(rotulo)
 	_animar()
 
@@ -574,10 +628,21 @@ func _animar() -> void:
 			else:
 				cabeza.scale.y = 1.0 if golpe else 0.04
 		"prensa": cabeza.position = prensa_pose()
-		"pendulo": brazo.rotation.z = asin(clampf(hacia / 2.85, -0.95, 0.95)) if golpe else barrido * 1.15
+		"pendulo": _animar_mazo(golpe, hacia)
 		"roca":
 			cabeza.position = Vector3(hacia, 0.65, 0) if golpe else Vector3(0, 0.65, 0)
 			cabeza.rotation.z = -tiempo * 4.0 if golpe else 0.0
+
+
+## 25/12/2026: en el aviso el mazo se echa atrás y vuelve (acaba donde estaba, sin salto al golpear), mientras el surco suelta polvo y se calienta apenas.
+func _animar_mazo(golpe: bool, hacia: float) -> void:
+	var avisa: bool = fase == "aviso" and activa
+	var u: float = clampf(tiempo / duracion_aviso(), 0.0, 1.0) if avisa else 0.0
+	brazo.rotation.z = asin(clampf(hacia / 2.85, -0.95, 0.95)) if golpe else barrido * (1.15 + MAZO_ATRAS * sin(u * PI))
+	if _surco_mat != null:
+		_surco_mat.albedo_color.a = (0.05 + 0.12 * u) if avisa else 0.0
+	if _polvo != null:
+		_polvo.emitting = avisa
 
 
 ## 7/12: el aviso del suelo de la prensa CRECE y se calienta (ámbar -> naranja) mientras se acerca la caída, con parpadeo cada vez más
