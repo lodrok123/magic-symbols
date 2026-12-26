@@ -5,7 +5,7 @@ Sustituye a la primera versión del mismo día, tras las decisiones de Pablo del
 ## 1. Lo decidido por Pablo el 26/12
 
 - «La demo lleva agua justo después de vencer al canouro, te lo enseña Marimanta.» Sustituye al «sin sello de agua» del 17/12.
-- Sobre el agua, después: «Lo haría de vuelta a la torre, así cada elemento se adquiere en una torre (Hedra y Verde)». El agua se gana en la **Torre Verde**, y el fuego es de la **torre de Hedra**.
+- Sobre el agua, después: «Lo haría de vuelta a la torre, así cada elemento se adquiere en una torre (Hedra y Verde)». El agua se gana en la **Torre Verde**. Y después: «Hedra es la torre que hay en Goundemounde. Vamos a intentar dar los primeros 4 elementos rápido».
 - El guardabosques (Leonardo) **está muerto** en la demo.
 - «El tercer hueco de glifo se obtendrá al vencer al elemental, es su recompensa; deberá aparecer un cofre legendario con una animación acorde de que aparezca el tercer glifo en el grimorio.»
 - Orden: **Cueva de Terra Fina → Bosque 01 y 02 → misión del biosbardo → acceso a Bosque 03 → Leonardo y Canouro → Terra Fina → acceso a las ruinas Goundemounde → Ruinas 02 y pantano.**
@@ -16,8 +16,8 @@ Cómo se ha leído lo que no estaba escrito (corregir si no es así):
 - «El elemental» es el jefe de la **cueva** (decisión del 17/12: 2 huecos y el elemental da el tercero).
 - «Bosque 03» es el bosque del guardabosques, hoy `BosqueCabana`.
 - «Goundemounde» es Ruinas 01. El nombre no aparece en ningún archivo del proyecto: confirmar cómo se escribe.
-- La tierra se gana en las ruinas (decisión del 17/12). Choca con «cada elemento, en una torre»: pregunta P1.
-- Hedra es la torre de Terra Fina. No la he encontrado nombrada en los documentos `.md` ni en el código.
+- La tierra se gana en Hedra: cuadra con la decisión del 17/12 (la tierra, en las ruinas) y con un elemento por torre.
+- Los cuatro primeros son **fuego, agua, tierra y viento**, los «cuatro elementos base» del 6/11 (`PROPUESTAS_COMBATE_2026-11-06.md` §5.2). El viento había salido de la demo el 18/11: esto lo devuelve.
 
 ## 2. La ruta y lo que hay de cada tramo
 
@@ -31,14 +31,32 @@ Fuente de las fichas: `docs/MAPA CONCEPTUAL DEMO.xlsx`, hojas ZONAS y PROPUESTA 
 | 4 | Bosque 03, Leonardo | grimorio de Leonardo, suelo | Nivel y cabaña hechos, con una guardabosques **viva** | Cambiarla por su historia (A9) |
 | 5 | Canouro | — | Jefe con fases, hecho | Rótulos (A3), playtest |
 | 6 | Torre Verde, Marimanta | **agua** | Sumicio, Torre, audiencia y cofre de agua hechos | Cambiar cuándo pasa (A10) |
-| 7 | Terra Fina, torre de Hedra | acceso a las ruinas | Dos mapas: el tutorial (`TerraFina`) y un prototipo de ciudad (`TerraFinaCiudad`). Sus guiones no mencionan ninguna torre | Elegir uno, la torre, quién te da el acceso, la puerta |
-| 8 | Ruinas Goundemounde (01) | tierra | Ningún nivel. 121 plantillas de puzle de ruinas, **11 aceptadas**. El gólem existe como enemigo | El nivel (12 puzles en la ficha) y el gólem como jefe (decisión del 3/12) |
+| 7 | Terra Fina | acceso a las ruinas | Dos mapas: el tutorial (`TerraFina`) y un prototipo de ciudad (`TerraFinaCiudad`). | Elegir uno, quién te da el acceso, la puerta |
+| 8 | Ruinas Goundemounde (01), torre de Hedra | tierra y viento (propuesta, §2.1) | Ningún nivel, ni la torre. 121 plantillas de puzle de ruinas, **11 aceptadas**. El gólem existe como enemigo | El nivel (12 puzles en la ficha) y el gólem como jefe (decisión del 3/12) |
 | 9 | Ruinas 02 | posición, permanencia | Ningún nivel | El nivel |
 | 10 | Pantano | **final de la demo** | Un mapa de muestra sin puzles; 2 plantillas aceptadas | Todo, incluido cómo acaba. La ficha dice «por definir» |
 | Op. | Cementerio mouro | perforar | Ningún nivel. La Santa Compaña y el mouro existen como enemigos | El nivel |
 | Op. | Lago de la Coca | vida | Tres salas de prueba y el combate montado | Enlazarlo y la viajera mouro |
 
 **Recomendación: dos actos.** El acto 1 (tramos 1 a 6) está casi todo construido y tiene final propio: vences al Canouro, Marimanta te enseña el agua, fin. El acto 2 (7 a 10) es **más trabajo que todo lo que queda del acto 1**: dos niveles de ruinas y un pantano que no existen. Conviene cerrar el acto 1 como demo jugable antes de abrir el 2.
+
+### 2.1 Los cuatro elementos, rápido
+
+| Elemento | Dónde | Cuándo (propuesta) |
+|---|---|---|
+| Fuego | Terra Fina, por historia | Desde el principio |
+| Agua | Torre Verde | Al volver del Canouro |
+| Tierra | Torre de Hedra | **Al llegar** a Goundemounde, no al final como decía la ficha: así todo el nivel se juega con ella |
+| Viento | Torre de Hedra, en lo alto | Al acabar Goundemounde |
+
+Con esto se tienen los cuatro antes de Ruinas 02 y el pantano, que pueden pedirlos todos.
+
+**El tramo lento es fuego → agua:** cueva, dos bosques, Bosque 03 y un jefe con un solo elemento. Para acortarlo sin cambiar el orden:
+
+- **Bosque 02 corto**, como se hizo con el Bosque 01 (jugado entero en 5:51 el 17/12): biosbardo, notas y portón. Sin campamento ni segundo Elemental.
+- **Bosque 03 corto**: notas, cabaña y Canouro. Sus puzles de agua y tierra salen o quedan para la vuelta.
+
+**Lo que cuesta el viento:** el hechizo existe, pero ninguna plantilla de puzle del catálogo lo menciona. Hay que diseñar los suyos.
 
 ## 3. Lo que este orden arregla solo
 
@@ -91,7 +109,7 @@ Hacen falta el icono del engarce y la máquina para afinar luz y ritmo.
 
 | # | Pregunta | Recomiendo |
 |---|---|---|
-| P1 | Si cada elemento se gana en una torre, ¿dónde se gana la tierra? | En una tercera torre, en ruinas, al final de Goundemounde: mantiene la regla y la decisión del 17/12 |
+| P1 | ¿Hedra da tierra y viento? | Sí: tierra al llegar y viento en lo alto (§2.1) |
 | P2 | Bosque 02 acaba con el mismo Elemental que la cueva. ¿Se repite? | Quitarlo: gasta la sorpresa y su premio ya se ha dado. Bosque 02 se queda con el biosbardo |
 | P3 | ¿Quién da `buscar`? El 28/11 lo daba el jefe de Bosque 02 | Si sale el jefe, fuera de la demo, con su puzle (`buscar_farol_movil`) |
 | P4 | ¿Cómo se vuelve de Sumicio a Terra Fina? Son dos bosques y la cueva andando | Volver por Bosque 02, por sus puzles de agua, y de ahí un atajo |
@@ -99,7 +117,7 @@ Hacen falta el icono del engarce y la máquina para afinar luz y ritmo.
 
 Solo P2 afecta al acto 1. Las demás pueden esperar.
 
-Cerrada el 26/12: el agua se enseña en la Torre Verde, a la vuelta del Canouro.
+Cerradas el 26/12: el agua se enseña en la Torre Verde, a la vuelta del Canouro; Hedra está en Goundemounde.
 
 ## 7. Fase B · El día que llegue la máquina
 
