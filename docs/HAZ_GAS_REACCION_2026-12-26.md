@@ -15,7 +15,7 @@ El choque del haz de gas ya no reacciona siempre igual. Cada haz lleva una **rea
 | objeto | peso | qué es |
 |---|---|---|
 | muro | 1,00 | pared corrida: la casilla bloqueada del choque tiene otra sólida a un lado, o es el borde del mapa |
-| pilar | 0,75 | una casilla bloqueada suelta: un árbol, una roca, un poste |
+| pilar | 0,40 → 0,60 | un objeto suelto: una roca, un árbol, un poste. Pesa según su tamaño REAL (§8): 0,60 si ocupa la casilla entera, hacia 0,40 cuanto más pequeño |
 | barrera | 0,70 | la barrera ᛜ (un tope que no es una casilla) |
 | escalón | 0,60 → 1,00 | casilla con altura (cornisa, tierra apilada): sube con su alto, hasta el muro con 1,5 casillas |
 | bloque | 0,55 | un bloque empujable |
@@ -36,7 +36,8 @@ Así el choque grande de antes queda para lo grande: un hechizo de potencia alta
 | | ligera | media | alta |
 |---|---|---|---|
 | muro | 0,40 | 0,70 | 1,00 |
-| pilar | 0,30 | 0,52 | 0,75 |
+| pilar (casilla entera) | 0,24 | 0,42 | 0,60 |
+| pilar (roca de 1,4 m) | 0,21 | 0,37 | 0,52 |
 | barrera | 0,28 | 0,49 | 0,70 |
 | escalón (1 nivel) | 0,25 | 0,45 | 0,64 |
 | bloque | 0,22 | 0,39 | 0,55 |
@@ -71,6 +72,7 @@ Así el choque grande de antes queda para lo grande: un hechizo de potencia alta
 | `REAC_ALCANCE` | 1,3 → 7 (× M) | el alcance de la masa: lo que se aleja más del contacto se apaga deprisa (`reac_lejos`) |
 | `REAC_PIEL` | 0,5 → 1 | el tirón que pega la masa a la piel del sólido |
 | `REAC_CHISPA` | 0,45 → 1 | el recorrido de chispas, gotas y mechones del choque |
+| `REAC_OBJ` | (`k5.z`, no depende de REAC) | el alcance por el TAMAÑO del objeto (§8): más allá del radio del objeto + margen, la masa se apaga. 0 = sin límite |
 
 - `gas_fuentes.glsl` (fuego, agua, rayo) y `vel_fuentes.glsl` (piel, abanico y vórtice del viento) los aplican. `reac_columna` deja fuera la columna del chorro.
 
@@ -91,6 +93,9 @@ el coste no se ha medido (no debería cambiar: ver §2).
 | agua · 2 ᛁ · goblin que corta el haz | 0,32 | 3,6 m de ancho · 2,2 m³ | 1,4 m de ancho · 1,1 m³ |
 | rayo · 3 ᛁ · pilar | 0,52 | 2,1 m de ancho | 1,3 m de ancho |
 
+Las filas de pilar, bloque, barrera y goblin son de la primera pasada: con el tamaño real (§8) quedan más acotadas (su tabla; barrera 2,6 × 2,2 m · 2,5 m³;
+goblin con agua 0,8 m de ancho · 1,0 m³).
+
 Con reacción 1 las medidas son idénticas a las del código anterior (mismo volumen celda a celda: 9,90 m³ en el muro con 6 glifos).
 
 Y de `prueba_haz_gas_reaccion.gd` (muro, 3 ᛁ; masa = lo que se abre fuera de la columna del chorro):
@@ -108,6 +113,8 @@ Hoja: `docs/capturas/vfx_en_juego/haz_gas_reaccion/HOJA_ANTES_DESPUES.jpg`.
 
 - Nueva: `herramientas/prueba_haz_gas_reaccion.gd`. Sin GPU (`--headless`): el ajuste, la tabla y el UBO. Con ventana: mide la masa del choque del gas real
   contra un muro con reacción 1 / 0,7 / 0,4 / 0,15 (fuego) y 1 / 0,4 (agua, rayo), y que el chorro no cambia.
+- Segunda pasada (§8): la misma prueba mide una roca con colisión real (T1–T9: tamaño, peso, alcance, hueco, tronco, casilla llena), `k5.z` (12b), y con ventana
+  la roca contra la columna (19), el alcance con reacción 1 (20), las primitivas (21) y `HazGasJuego.haz()` entero contra la roca y contra la casilla sin medir (22, 23).
 - `prueba_haz_gas_juego.gd`, `prueba_haz_gas_agua.gd`, `prueba_haz_gas_viento_rayo.gd` y `prueba_haz_tamano.gd` miden el choque ENTERO: apagan el ajuste
   al empezar (una línea cada una) y siguen comprobando lo de siempre.
 
@@ -115,5 +122,72 @@ Hoja: `docs/capturas/vfx_en_juego/haz_gas_reaccion/HOJA_ANTES_DESPUES.jpg`.
 
 - Verlo en el juego con la 3070 y afinar los pesos de §1 a ojo (están pensados para tocarse).
 - El viento apenas deja masa: su reacción solo afloja el abanico y el vórtice. Si se quiere más diferencia, es cosa de las cintas del dibujo.
-- El bloque empujable y el pilar siguen teniendo en el gas la casilla entera de 1,5 casillas de alto (así lo ve la lógica): el gas se abre contra esa columna,
-  no contra el modelo. Ajustarlo al modelo sería otro trabajo (el campo de sólidos), no de la reacción.
+- Las colisiones de las piezas se cortan a 1,6 m de alto (`ColisionPieza`): de una peña de más de 1,35 m no se sabe el alto real y el gas la sube como la
+  columna (con su planta). Si se ve fuego trepando por encima de una roca alta, haría falta guardar el alto del modelo al hornear la pieza.
+- Una fila de rocas o de troncos (el borde del bosque) ya no es una pared lisa para el gas: cada pieza es su caja y el fuego pasa por los huecos.
+  Si queda raro en algún borde, `LLENA_CASILLA` (0,85) decide desde qué tamaño una pieza cuenta como muro.
+- Un haz que entra en la casilla de una roca pero pasa a su lado se para ahí (así lo decide la lógica, por casillas) sin nada delante: el gas sigue un poco y se apaga.
+
+## 8. El tamaño real del objeto (segunda pasada, 26/12)
+
+Pablo, tras verlo: «no tiene sentido que en una roca la reacción sea exagerada. Busca referencias parecidas».
+
+**Por qué era exagerado.** No era la potencia. Para el gas, una casilla bloqueada era siempre una columna de la casilla entera y 1,5 casillas de alto
+(2,3 × 3,45 m), midiera lo que midiera la roca. El fuego se abría y trepaba por una columna invisible mucho mayor que el modelo. Medido sobre los niveles:
+en el Bosque 01 (`PruebaBosque01_v01`), 643 de las 1581 casillas bloqueadas son piezas con colisión propia de 0,5 a 2,5 m de ancho, y casi la mitad no
+llega a 1,35 m de alto; en `PruebaBosque01Prototipo01`, 685 de 5556.
+
+**Referencias** (de los resúmenes de la búsqueda; los trabajos no se han leído enteros).
+
+- Chorro contra una pared plana (el caso del muro): el flujo tiene tres zonas, chorro libre, zona de estancamiento y chorro de pared, que corre pegado a la
+  superficie. En una simulación directa de chorros turbulentos, la velocidad radial es máxima a r/D ≈ 0,8 del punto de impacto, decae desde ahí, y a partir de
+  r/D ≈ 2,5 el impacto ya no manda ([Wilke y Sesterhenn, «Statistics of fully turbulent impinging jets»](https://arxiv.org/pdf/1606.09167)). Con nuestro chorro
+  (0,6–0,7 m de grosor con 3 ᛁ) eso son unos 1,5–1,8 m de radio: la masa de 3,6 m de ancho contra un muro con reacción 1 está en lo que toca. El muro no era el problema.
+- Chorro contra un objeto FINITO: el régimen depende de la razón entre el radio del chorro y el del disco
+  ([NASA, chorros contra discos de borde vivo](https://ntrs.nasa.gov/api/citations/19770023469/downloads/19770023469.pdf)); contra un cilindro convexo los
+  anillos de vórtice solo lo envuelven en parte (resumen de la búsqueda sobre chorros contra cilindros; no se abrió el trabajo original).
+  El chorro de pared no puede abrirse más allá del borde del objeto: ahí se separa y sigue. La masa del choque tiene que escalar con el objeto, no con la casilla.
+- Práctica en VFX de juegos: los impactos se hacen a escala real respecto a un personaje de 2 m, se orientan a la normal del golpe y la escala es lo primero que
+  se cuida ([80.lv, lanzallamas en UE4 + Houdini](https://80.lv/articles/creating-a-flamethrower-visual-effect-in-unreal-engine-4-houdini);
+  [Mythforge, Fire Magic VFX](https://forums.unrealengine.com/t/mythforge-games-fire-magic-vfx/2855802)). Un juego que usa una simulación de fluidos en tiempo real para
+  el fuego: [Ignitement (Unity)](https://unity.com/blog/real-time-fluid-simulation-fire-vfx-ignitement-breakdown) (no se pudo leer desde aquí: queda como pista).
+- Y el origen del efecto: es un port de una demo de fuego contra un ESCUDO de campo de fuerza (lejrimostfa/force-field-vfx-threejs): está hecha para envolver
+  una esfera de 2 m de radio. Es el caso «choque grande» por diseño.
+
+**Qué se ha hecho.**
+
+1. `HazGasJuego.solido_real(casilla)` mide lo que de verdad hay: la colisión real de las piezas que tocan la casilla (capa `Terreno3D.CAPA_SOLIDO`), recortada
+   a la casilla; si no hay, el contorno del modelo del objeto que la ocupa. Esa caja es el sólido del gas (`primitivas_estaticas`), no la columna. Un bloque
+   empujable es solo su caja. Si no se puede medir, o llena la casilla, la columna de siempre (un muro). Lo medido se guarda 1,5 s por casilla.
+2. La masa del choque tiene un **alcance** alrededor del punto de contacto: el radio del objeto + 0,25 m (`alcance_de` → `HazGas.alcance_objeto` → `k5.z`,
+   `REAC_OBJ` en los shaders). Lo que pasa de ahí se apaga, valga lo que valga la reacción. Un muro o un escalón no tienen alcance.
+   Bloque: su caja. Enemigo: el radio de su cápsula. Barrera: 0,6 casillas.
+3. El peso del pilar baja con su tamaño (0,40 → 0,60) y ya no llega a 0,75: ni con potencia alta una roca da el choque grande.
+4. Como la lógica para el haz en la cara de la casilla y la roca empieza más adentro, el chorro del gas se alarga ese hueco (`hueco_de`, como mucho una casilla)
+   y la caja de lo golpeado llega al menos 0,3 m por encima de la mano: el chorro toca la roca.
+
+Todo va con el mismo ajuste: con `vfx_haz_gas_reaccion_acotada` = false, la columna y el choque de antes.
+
+5. En el shader, la columna del chorro (la parte que la reacción no toca) acaba en el contacto: lo que sigue por el eje por encima de una roca baja ya es
+   masa del choque y se acota como el resto (`reac_columna`).
+
+**Medidas** (banco fuera del juego, gas real dibujado por software; roca de 1,4 m de lado y 1,3 m de alto; masa del choque a los 0,9 s, ancho × alto).
+«Antes» es el código anterior a la reactividad acotada (columna de casilla entera, reacción 1).
+
+| caso | antes | ahora |
+|---|---|---|
+| fuego, 1 línea (ligera) | 3,5 × 2,9 m · 1,7 m³ | 1,5 × 1,6 m · 0,4 m³ (reacción 0,21) |
+| fuego, 3 líneas (media) | 3,9 × 2,2 m · 3,8 m³ | 2,0 × 2,0 m · 1,9 m³ (reacción 0,37) |
+| fuego, 6 glifos (alta) | 4,7 × 3,1 m · 10,0 m³ | 2,3 × 2,1 m · 3,7 m³ (reacción 0,52) |
+| agua, 3 líneas | 2,0 m de ancho | 1,2 m de ancho |
+| rayo, 3 líneas | 2,1 m de ancho | 1,1 m de ancho |
+| fuego, 3 líneas, bloque empujable | 7,3 m³ | 1,9 m³ |
+
+El muro no cambia respecto a §5 (6 glifos contra un muro con reacción 1: 9,90 m³, igual que antes).
+Hoja: `docs/capturas/vfx_en_juego/haz_gas_reaccion/HOJA_ROCA_ANTES_AHORA.jpg`.
+
+**Coste.** Medir una casilla es una consulta física (0,2–0,8 ms en el Bosque 01, sin GPU) y se guarda 1,5 s; un haz mide las casillas bloqueadas de su dominio
+una vez al crearse. En GPU, un uniforme más (`k5.z`) y dos `smoothstep`. No medido en la 3070.
+
+**Sin verificar.** No se ha visto en el juego ni en la 3070: las medidas son del banco, con una caja gris por roca. Las pruebas con GPU de
+`prueba_haz_gas_juego`, `_agua` y `_viento_rayo` no se han vuelto a pasar (apagan el ajuste, así que miden el camino de antes).

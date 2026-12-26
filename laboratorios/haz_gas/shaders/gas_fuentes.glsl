@@ -99,7 +99,7 @@ void main() {
 		vec3 n_r;
 		float sd_r = obst_sd(w, n_r);
 		float piel_r = (1.0 - smoothstep(0.05, 0.5 * ESC_M, sd_r)) * exp(d2 * -0.09 / (REAC_RADIO * REAC_RADIO)) * BEAM_ON;      // 26/12: la carga repta menos lejos con menos reaccion
-		ion = max(ion, piel_r * smoothstep(0.45, 0.8, textureLod(ruido, w * (0.16 / ESC_M) + vec3(0.2, TIEMPO * 0.7, 0.4), 0.0).y) * HEAT);
+		ion = max(ion, piel_r * reac_dentro_obj(w) * smoothstep(0.45, 0.8, textureLod(ruido, w * (0.16 / ESC_M) + vec3(0.2, TIEMPO * 0.7, 0.4), 0.0).y) * HEAT);
 		ion *= exp(-COOL * DT);
 		imageStore(gas_out, c, vec4(min(ion * fuera_obst(sd_r) * esponja(uvw), 4.0), 0.0, 0.0, 0.0));
 		return;
