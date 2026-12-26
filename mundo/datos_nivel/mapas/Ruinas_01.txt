@@ -1,0 +1,111 @@
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,T,,,,,,,,
+,,,,,,,,,,T,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,z,,,,,,
+,,,,,,,,,,z,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,S,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,
+; Ruinas 01 · Gondemunde (20/12/2026, Pablo: «primero Gondemunde como Ruinas 01»). Lo hace escenas/ruinas01_mundo.gd.
+; El suelo y los muros son los del estudio (escenas/gondemunde.gd, incrustado): este mapa da la rejilla, las piezas de puzle y las salas de la torre. Lo que choca lo mide la
+; solidez por colisión (los topes del estudio en la capa de lo sólido). La columna 9 va centrada en x = 0 del estudio y la fila 0 en z = -36 (casilla de 2,3).
+; 21/12/2026 (ruta hasta el pantano, bloque 2): ahora se juega. Piezas ya aceptadas (docs/Gondemunde_inventario_puzles.md): braseros_puerta (C1), hz_cubo_contrapeso
+; (C6, la cuba de la torre y el pozo), b1_vereda_zarzas (las zarzas de la acequia), cb_contrapeso_mazo (la placa de tierra del umbral). Las flags de las obras las pone
+; el mapa y las lee escenas/gondemunde_obras.gd (cambios visibles, puerta de la torre, plantas).
+; `, suelo (camino; no se siembran arbustos como en ´.´) · S inicio · T brasero · z zarza · ' ' macizo
+; 22/12/2026: las plantas de la torre, la cárcel vieja y las casas son niveles aparte (GondTorre, GondPrision, GondCasas: herramientas/montar_gondemunde.py).
+; zona 0,0..16,32 ruinas mezcla=0 rotulo=Gondemunde
+; pieza desde_canouro entrada 9 28 mira=n
+; 22/12/2026 (hito 9): la ciudad se llega desde Monte Sumicio (`desde_sumicio`, tres casillas dentro de la salida: antes estaba pegada a ella y un paso atrás viajaba) y por el sur se vuelve a Sumicio
+; (`a_sumicio`, antes `a_canouro` hacia la sala vieja del Canouro). `desde_canouro` se queda por las partidas guardadas allí y las pruebas viejas.
+; pieza desde_sumicio entrada 9 26 mira=n
+; pieza a_sumicio salida 9 29 a=MonteSumicio:desde_gondemunde celdas=8,29+9,29+10,29 rotulo=Monte_Sumicio
+
+; ---- LA QUINTA CELDA (corredor de la cárcel, lado este, cuarta puerta) ----
+; Cuatro braseros de pie en el corredor. Los dos de la puerta (ant_a, ant_b) abren la reja de la celda (braseros_puerta); los cuatro encendidos son la obra «antorchas».
+; pieza ant_a brasero 8 7
+; pieza ant_b brasero 8 9
+; pieza ant_c brasero 8 11
+; pieza ant_d brasero 10 12
+; pieza luces_celda contador 8 13 de=8,7+8,9
+; pieza luces_todas contador 10 13 de=8,7+8,9+8,11+10,12
+; pieza rj_celda puerta 10 8 modelo=reja giro=90 abierto=ruinas01.celda5.abierta
+; puzle abre_celda cuando=luces_celda.todos hace=rj_celda.abrir
+; (22/12: aquí iba el cofre del sello de agua, en 13,8. El agua se gana en Monte Sumicio; el premio de la celda, si lo hay, sale del reparto de recompensas de la demo.)
+; puzle obra_antorchas cuando=luces_todas.todos hace=flag.poner(ruinas01.obras.antorchas)
+
+; ---- OBRA 1 · EL MOLINO: fuego + haz a las dos zarzas de la acequia (b1_vereda_zarzas) y agua a la pila ----
+; pieza za seto 10 19 rebrota=zarzas
+; pieza zb seto 10 20 rebrota=zarzas
+; pieza pila_agua pulsador 9 23 modo=agua
+; puzle molino_zarzas cuando=zb.consumido hace=flag.poner(ruinas01.molino.zarzas)
+; puzle molino_agua cuando=pila_agua.pulsado hace=flag.poner(ruinas01.molino.agua)
+; puzle molino_hecho_a cuando=flag.ruinas01.molino.agua si=flag.ruinas01.molino.zarzas hace=flag.poner(ruinas01.obras.molino)
+; puzle molino_hecho_b cuando=flag.ruinas01.molino.zarzas si=flag.ruinas01.molino.agua hace=flag.poner(ruinas01.obras.molino)
+
+; ---- OBRA 2 · EL POZO DEL CLAUSTRO: bebe del aljibe de la Prisión Moura; cuando sus tres ramales corren (GondPrision), el pozo sube ----
+; puzle obra_pozo cuando=flag.gondprision.aljibe.lleno hace=flag.poner(ruinas01.obras.pozo)
+; pieza a_prision salida 11 8 a=GondPrision:desde_celda modo=usar alcance=1.4 marca=no
+; pieza desde_calabozo entrada 11 8 mira=o
+; pieza desde_prision entrada 10 4 mira=o
+
+; ---- EL UMBRAL DE LA MOURINDADE: tierra sobre la placa (cb_contrapeso_mazo, gm_umbral_tierra) y se alza la reja; detrás, la salida del nivel ----
+; pieza peso pulsador 7 2 modo=presencia peso=1
+; pieza rj_u1 puerta 8 0 modelo=reja abierto=ruinas01.umbral.abierto
+; pieza rj_u2 puerta 9 0 modelo=reja abierto=ruinas01.umbral.abierto
+; pieza rj_u3 puerta 10 0 modelo=reja abierto=ruinas01.umbral.abierto
+; 23/12 (playtest de Pablo: «no sé el propósito de esta sala»): una sola cuerda, de la losa a la reja del centro; las de los lados suben con ella (tres cuerdas eran siete postes en medio del claustro).
+; puzle abre_umbral cuando=peso.pulsado hace=rj_u2.abrir
+; puzle abre_umbral_lados cuando=flag.ruinas01.umbral.abierto hace=rj_u1.abrir y=rj_u3.abrir
+; atrezo calca_triquetra_suelo 7 2
+; pieza a_transito salida 9 0 a=TransitoPantano:desde_ruinas01 celdas=8,0+9,0+10,0 rotulo=Mourindade
+
+; ---- LA TORRE DE HEDRA: la puerta la lleva escenas/gondemunde_obras.gd (tres cerrojos) ----
+; pieza desde_torre entrada 5 18 mira=s
+
+; ---- LAS CASAS DEL BARRIO: ocho puertas que ceden (nivel GondCasas), una sala corta con premio en cada una ----
+; pieza a_horno salida 7 17 a=GondCasas:en_horno marca=no modo=usar alcance=1.7
+; pieza casa_horno entrada 7 17 mira=s
+; pieza a_bodega salida 12 17 a=GondCasas:en_bodega marca=no modo=usar alcance=1.7
+; pieza casa_bodega entrada 12 17 mira=s
+; pieza a_lagar salida 7 20 a=GondCasas:en_lagar marca=no modo=usar alcance=1.7
+; pieza casa_lagar entrada 7 20 mira=s
+; pieza a_lavadoiro salida 11 20 a=GondCasas:en_lavadoiro marca=no modo=usar alcance=1.7
+; pieza casa_lavadoiro entrada 11 20 mira=s
+; Las cuatro de los lados (22/12, Pablo: «añade al resto de casas vacías salas con puzles de temática agua»): se llega por los dos pasos del murete de cada lado. El mapa gana por eso las columnas 15 y 16.
+; pieza a_carbonera salida 3 21 a=GondCasas:en_carbonera marca=no modo=usar alcance=1.9
+; pieza casa_carbonera entrada 4 21 mira=e
+; pieza a_forja salida 3 18 a=GondCasas:en_forja marca=no modo=usar alcance=1.9
+; pieza casa_forja entrada 4 18 mira=e
+; pieza a_barca salida 15 21 a=GondCasas:en_barca marca=no modo=usar alcance=1.6
+; pieza casa_barca entrada 14 21 mira=o
+; pieza a_aljibero salida 15 18 a=GondCasas:en_aljibero marca=no modo=usar alcance=1.9
+; pieza casa_aljibero entrada 14 18 mira=o
+; 23/12: la subida a La ladera (nivel GondLadera, cinco salas de rampas y caídas), por el portillo del murete del este. La casilla queda detrás del portillo: así la E no choca con la de la puerta del barquero.
+; pieza a_ladera salida 15 23 a=GondLadera:desde_gondemunde marca=no modo=usar alcance=2.9
+; pieza casa_ladera entrada 15 22 mira=n

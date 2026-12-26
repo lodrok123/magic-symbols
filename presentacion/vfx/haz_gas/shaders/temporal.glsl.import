@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cn1be888h82dy"
+path="res://.godot/imported/temporal.glsl-eab3aec6f578279b0744651bbdfef023.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/temporal.glsl"
+dest_files=["res://.godot/imported/temporal.glsl-eab3aec6f578279b0744651bbdfef023.res"]
+
+[params]
+

@@ -1,6 +1,6 @@
 @echo off
 rem probar_ruta_demo.cmd - la ruta de la demo desde el principio (11/12/2026): Terra Fina -> Cueva de Terra Fina -> Bosque 01 y 02 (provisionales: BosqueProto01/02)
-rem -> Monte Sumicio -> Bosque del Guardabosques (salida al este de la llegada a Sumicio). La tabla esta en nucleo\niveles.gd (RUTA_DEMO).
+rem -> Puesto del guardabosques -> Cueva del Canouro -> Puesto -> Bosque 02 -> Monte Sumicio -> Gondemunde. La tabla esta en nucleo\niveles.gd (RUTA_DEMO).
 rem   probar_ruta_demo.cmd            empieza en Terra Fina (como Nueva partida)
 rem   probar_ruta_demo.cmd cueva      empieza en la cueva
 rem   probar_ruta_demo.cmd sumicio    empieza en Monte Sumicio

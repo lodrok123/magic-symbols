@@ -38,8 +38,8 @@ Al arrancar sale un velo "Preparando efectos..." ~2 s: compila los shaders de lo
     se encoge y se oscurece); el fuego se **contagia** a la hierba de al lado (frente de 0,5 casillas/s, hasta 1,7);
     rayo → arde directo; agua o hielo → la que arde se apaga y la ceniza **rebrota**; agua sobre hierba fina → **crece**
     (alta y sólida, no se puede cruzar); viento sobre hierba que arde → prende el cono de delante (3,6 casillas).
-  - *Suelo neutro* (camino, tierra, piedra): agua → charco oscuro (tinte 0,62·0,66·0,78 del 2D); dos aguas → hielo;
-    hielo → hielo; fuego sobre hielo → charco, fuego sobre charco → se seca con vapor. **No caduca**. El suelo no arde.
+  - *Suelo neutro* (camino, tierra, piedra): agua → charco oscuro (tinte 0,62·0,66·0,78 del 2D); dos aguas → sigue mojado (desde el 21/12; antes helaba);
+    hielo → hielo; fuego sobre hielo → charco, fuego sobre charco → se seca con vapor. El mojado caduca a los 20 s (desde el 27/10). El suelo no arde.
   - *Agua*: hielo → casilla helada permanente (la chibi la pisa); fuego → vapor, no la derrite.
   - *Solo aspecto*: la hierba se tumba donde pisa la chibi y **se aparta** a su paso; el viento tumba en radio 2.
 - **Agua nueva** (`CODIGO_AGUA`): clara en la orilla y honda en el centro (distancia a tierra), espuma rota junto a

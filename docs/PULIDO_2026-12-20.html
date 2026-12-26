@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pulido de la demo: qué es lo más necesario (20/12/2026)</title>
+<style>
+  :root { --tinta:#2b2418; --papel:#f6f1e6; --linea:#d8ccb4; --rojo:#b3402a; --ambar:#b7791f; --verde:#3f7a3a; --gris:#7a7060; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--papel); color:var(--tinta); font:16px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width:1040px; margin:0 auto; padding:32px 24px 80px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  .sub { color:var(--gris); margin:0 0 20px; }
+  .resumen { background:#fffaf0; border:1px solid var(--linea); border-radius:8px; padding:14px 18px; margin-bottom:26px; }
+  .resumen p { margin:6px 0; }
+  h2 { font-size:20px; margin:34px 0 10px; padding-bottom:4px; border-bottom:2px solid var(--linea); }
+  .bloque-nota { color:var(--gris); margin:-4px 0 12px; font-size:15px; }
+  .p { background:#fff; border:1px solid var(--linea); border-radius:8px; padding:14px 16px; margin:12px 0; }
+  .cab { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  .num { font-weight:bold; font-size:18px; min-width:30px; }
+  .tit { font-weight:bold; font-size:17px; flex:1; }
+  .chip { font:12px/1 system-ui, sans-serif; padding:4px 8px; border-radius:20px; border:1px solid var(--linea); white-space:nowrap; }
+  .imp-alta { background:#f6ddd6; border-color:#e2b2a5; color:#7b2a1a; }
+  .imp-media { background:#f7ead2; border-color:#e5cd9c; color:#6b4a12; }
+  .imp-baja { background:#e9efe6; border-color:#c4d4bd; color:#2f5a2b; }
+  .quien { background:#eee8dc; }
+  dl { display:grid; grid-template-columns:130px 1fr; gap:4px 12px; margin:10px 0 8px; font-size:15px; }
+  dt { color:var(--gris); }
+  dd { margin:0; }
+  code { font:13px Consolas, monospace; background:#f1ebdd; padding:1px 4px; border-radius:3px; }
+  .valora { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; padding-top:10px; border-top:1px dashed var(--linea); font:14px system-ui, sans-serif; }
+  .valora label { cursor:pointer; padding:5px 10px; border:1px solid var(--linea); border-radius:6px; user-select:none; }
+  .valora input[type=radio] { display:none; }
+  .valora input[value=ahora]:checked + span { color:#fff; }
+  .valora label:has(input[value=ahora]:checked) { background:var(--verde); color:#fff; border-color:var(--verde); }
+  .valora label:has(input[value=despues]:checked) { background:var(--ambar); color:#fff; border-color:var(--ambar); }
+  .valora label:has(input[value=no]:checked) { background:var(--rojo); color:#fff; border-color:var(--rojo); }
+  .valora input[type=text] { flex:1; min-width:200px; padding:6px 8px; border:1px solid var(--linea); border-radius:6px; font:14px system-ui, sans-serif; }
+  .fuera { background:#fbf8f1; border:1px dashed var(--linea); border-radius:8px; padding:12px 16px; font-size:15px; }
+  .barra { position:sticky; bottom:0; background:#2b2418; color:#f6f1e6; padding:12px 24px; display:flex; gap:14px; align-items:center; justify-content:center; font:14px system-ui, sans-serif; }
+  .barra button { font:14px system-ui, sans-serif; padding:8px 14px; border-radius:6px; border:0; background:#f6f1e6; color:#2b2418; cursor:pointer; }
+  .barra .cuenta { opacity:.85; }
+  #aviso { color:#c9e7c2; }
+</style>
+</head>
+<body>
+<main>
+<h1>Pulido de la demo: qué es lo más necesario</h1>
+<p class="sub">Análisis de Claude, 20/12/2026. Datos sacados del tablero, de <code>DECISIONES_VIGENTES.md</code>, <code>RUTA_DEMO.md</code>, la propuesta de rendimiento del 20/12 y las partidas registradas.</p>
+
+<div class="resumen">
+  <p><strong>En una frase:</strong> la ruta jugable (de la cueva al Canouro) ya existe, pero aún <strong>no aguanta que la juegue alguien que no seas tú</strong>. Faltan cuatro cosas: que no haya puzles imposibles con solo fuego, que la progresión de hechizos cuadre con lo decidido, que no haya tirones la primera vez que pasa algo y que se enseñe a dibujar.</p>
+  <p><strong>Cómo valorarlo:</strong> marca cada punto como <em>Ahora</em>, <em>Después</em> o <em>No</em>, añade una nota si quieres y pulsa «Copiar mi valoración» abajo. Pégala en el chat o en la tarjeta del tablero. Lo marcado se guarda en este navegador.</p>
+  <p><strong>Lo que no he comprobado:</strong> no he lanzado pruebas ni jugado. Las cifras salen de las tarjetas y de los informes del 20/12. La última partida larga registrada (20/12, 16:47) es de una prueba automática, no tuya: la ruta entera no se ha jugado del tirón.</p>
+</div>
+
+<h2>A. Que la ruta no se rompa</h2>
+<p class="bloque-nota">Sin esto, quien juegue se puede quedar atascado o se lo encuentra todo regalado.</p>
+
+<div class="p" data-id="1">
+  <div class="cab"><span class="num">1</span><span class="tit">Puzles que piden agua o tierra en el tramo de solo fuego</span><span class="chip imp-alta">Impacto alto</span><span class="chip quien">Claude, y tú validas los sustitutos</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>Desde el 20/12 hasta el Canouro solo hay fuego, pero siguen montados <code>dos_riegos</code>, <code>riega_pulsador</code> y <code>lugar_muino_ribera</code> en el Bosque 02 y <code>escondite_muro</code>, <code>braseros_orden</code> y <code>estatuas_sellos</code> en el Bosque 03.</dd>
+    <dt>Al jugar</dt><dd>Cofres o pasos imposibles. Quien juega no sabe que no se puede: lo intenta un rato y se frustra.</dd>
+    <dt>Arreglo</dt><dd>Quitarlos ya de la ruta (rápido) y sustituirlos por puzles de fuego que pasen por el laboratorio (medio).</dd>
+    <dt>Tarjeta</dt><dd>«Puzles de agua y tierra en el tramo de solo fuego»</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="2">
+  <div class="cab"><span class="num">2</span><span class="tit">La progresión de hechizos no cuadra con lo decidido</span><span class="chip imp-alta">Impacto alto</span><span class="chip quien">Claude</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>La cueva arranca con flecha, haz, muro, raido y <strong>suelo</strong>, y el Bosque 02 regala rebote y buscar (<code>Niveles.HECHIZOS_RUTA</code>). Según lo decidido, el suelo se gana en el Bosque 03, el rebote a mitad del Bosque 01 y buscar en el Bosque 02. Además, el Muro todavía no está en la cueva ni el Brazal en la cabaña, y el muro con flecha sin ᛃ aún se para en el primer enemigo.</dd>
+    <dt>Al jugar</dt><dd>Los cofres de glifo no dan nada nuevo: se pierde la sensación de ir ganando poder, que es la columna de la demo.</dd>
+    <dt>Arreglo</dt><dd>Recortar el lote a lo que se gana y mover Muro y Brazal. Medio. Ya está decidido, no hace falta preguntarte nada.</dd>
+    <dt>Tarjetas</dt><dd>«Bosque 01 (4/5): recortar los hechizos de la ruta», «Mover el Brazal a la cabaña y el Muro a la cueva», «Muro con flecha sin ᛃ»</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="3">
+  <div class="cab"><span class="num">3</span><span class="tit">Errores que saltan al cargar o recorrer niveles de la ruta</span><span class="chip imp-alta">Impacto alto</span><span class="chip quien">Claude</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>Error en <code>Limo3D._construir_barra</code> al cargar el Bosque 01. La prueba del Bosque 02 da 20 fallos (cofres épicos, llave del santuario, fin de la demo). <code>prueba_colisiones_mapa</code> se cuelga en la cabaña.</dd>
+    <dt>Al jugar</dt><dd>Barras de vida que no salen, cofres o llaves que no responden. Es lo primero que se ve como «está roto».</dd>
+    <dt>Arreglo</dt><dd>Corregir y dejar las pruebas en verde. Bajo-medio, sin pasar por ti.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<h2>B. Sensación al jugar</h2>
+<p class="bloque-nota">Lo que hace que se note «hecho» o «a medias» aunque todo funcione.</p>
+
+<div class="p" data-id="4">
+  <div class="cab"><span class="num">4</span><span class="tit">Tirones la primera vez que pasa algo</span><span class="chip imp-alta">Impacto alto</span><span class="chip quien">Claude, sin cambiar el aspecto</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>Primer lanzamiento en el Bosque 01: <strong>un parón de 3,6 s</strong>. Al entrar en la arena del Xigantón, tres fotogramas de 1 a 1,3 s. La primera vez que se apunta en cada nivel, 52 a 70 ms. Cada hechizo, de 25 a 50 ms. En la cueva, un fotograma de 414 ms andando.</dd>
+    <dt>Al jugar</dt><dd>El juego se congela justo en los momentos importantes: el primer hechizo y la entrada del jefe.</dd>
+    <dt>Arreglo</dt><dd>Los puntos 1, 2, 4 y 5 de <code>docs/rendimiento/propuesta_optimizacion_2026-12-20.md</code>: compilar los materiales detrás del «Preparando efectos…», reutilizar los nodos de cada hechizo, dormir a los enemigos lejanos y cargar antes de llegar. El primero es barato y quita los parones grandes.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="5">
+  <div class="cab"><span class="num">5</span><span class="tit">Colisiones fantasma que quedan</span><span class="chip imp-media">Impacto medio</span><span class="chip quien">Necesita tu respuesta</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>Monte Sumicio tiene 2655 bloqueos de casilla entera sin forma: el 98 % de los choques de hechizo allí son contra nada. En el borde del bosque los hechizos se paran en la orla en vez de llegar al seto.</dd>
+    <dt>Al jugar</dt><dd>Hechizos que se paran en el aire y esquinas invisibles donde te quedas enganchada.</dd>
+    <dt>Arreglo</dt><dd>Depende de la pregunta abierta en «Decide Pablo»: «Colisiones que siguen siendo una casilla entera: ¿se cambian?».</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="6">
+  <div class="cab"><span class="num">6</span><span class="tit">El combate sigue siendo fácil y, con solo fuego, monótono</span><span class="chip imp-alta">Impacto alto</span><span class="chip quien">Diseño contigo</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>El playtest del 14/11 dijo «demasiado fácil, todo con fuego y flecha», y sigue abierto. Ahora la ruta es <strong>solo fuego hasta el Canouro</strong>, así que el riesgo crece. Los guerreros tardan unos 8 s en golpear estando a tu lado (MS-475), el golpe F no tiene uso y la guardia llega tarde (cabaña).</dd>
+    <dt>Al jugar</dt><dd>Seis zonas de combate resueltas igual: disparar flecha de fuego hasta que caen.</dd>
+    <dt>Arreglo</dt><dd>Primero, un ritmo de ataque real (barato). Después, que cada zona pida un glifo distinto: el muro para el jabalí, el rebote contra arqueros a cubierto, el haz contra los limos. Puedo preparar una propuesta corta para que decidas.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="7">
+  <div class="cab"><span class="num">7</span><span class="tit">Leer qué pasa: golpe, apuntado y salas de puzle</span><span class="chip imp-media">Impacto medio</span><span class="chip quien">Claude, y tú lo juegas</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>Siguen abiertos: lectura del hechizo y del golpe (preparación, trayectoria, impacto y reacción, MS-321), apuntado legible en perspectiva (MS-311) e indicador de qué hacer en cada sala de puzle con respuesta a cada acción (MS-492).</dd>
+    <dt>Al jugar</dt><dd>«¿Le he dado? ¿Esto ha hecho algo?». Con la cámara A en perspectiva cuesta más que en la vista de arriba.</dd>
+    <dt>Arreglo</dt><dd>Medio. Conviene hacerlo después del punto 4, porque los tirones también tapan la lectura.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<h2>C. Para alguien que no seas tú</h2>
+<p class="bloque-nota">Imprescindible antes de dar la demo a otra persona.</p>
+
+<div class="p" data-id="8">
+  <div class="cab"><span class="num">8</span><span class="tit">No hay tutorial en la ruta</span><span class="chip imp-alta">Impacto alto</span><span class="chip quien">Claude propone, tú decides el cómo</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>El tutorial (nivel <code>TerraFina</code>, que enseñaba a moverse y a quemar) salió de la ruta el 16/12. Ahora la cueva es el primer nivel y nadie enseña a <strong>dibujar el primer sello</strong> (MS-74) ni la guardia (MS-526).</dd>
+    <dt>Al jugar</dt><dd>Quien no conoce el juego no sabrá abrir el libro ni dibujar. Es la mecánica central.</dd>
+    <dt>Arreglo</dt><dd>Un primer tramo de la cueva con tres o cuatro momentos guiados (abrir el libro, dibujar fuego, añadir flecha, encender un brasero), sin carteles largos.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="9">
+  <div class="cab"><span class="num">9</span><span class="tit">Reconocer bien el dibujo de los glifos</span><span class="chip imp-media">Impacto medio</span><span class="chip quien">Claude, con muestras tuyas</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>El ojo de la ᚱ (pulso) se reconoce en 27 de 54 trazos simulados. Grabar muestras de dibujo de los glifos (MS-55, MS-429) sigue pendiente.</dd>
+    <dt>Al jugar</dt><dd>Dibujar bien y que el libro no lo entienda es la peor frustración posible en este juego.</dd>
+    <dt>Arreglo</dt><dd>Que grabes unas muestras con G y ajustar el reconocedor con ellas. Bajo.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="10">
+  <div class="cab"><span class="num">10</span><span class="tit">Menús e interfaz</span><span class="chip imp-media">Impacto medio</span><span class="chip quien">Ya está para que lo mires</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>En «Para revisar» esperan la partición libro / Bolsa | Equipo y las 19 mejoras de menús con las reglas de Zelda. Siguen abiertos los huecos de hechizo, el consumible vacío y el menú de pausa (MS-323).</dd>
+    <dt>Arreglo</dt><dd>Que des el veredicto a esas dos tarjetas. Lo demás lo monto yo detrás.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="11">
+  <div class="cab"><span class="num">11</span><span class="tit">Música y ambiente</span><span class="chip imp-media">Impacto medio</span><span class="chip quien">Necesita elegir música</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>«Música de exploración para los tres biomas» (MS-69) sigue en «Por hacer» y no he encontrado pistas de música de exploración en <code>audio/</code>. También están abiertos el eco en la cueva y las ruinas y bajar el ambiente en diálogos, jefe y muerte (MS-336).</dd>
+    <dt>Al jugar</dt><dd>Sin música, una demo se siente vacía aunque el foley sea bueno.</dd>
+    <dt>Arreglo</dt><dd>Buscar candidatas con licencia y que elijas. El eco y el ducking los hago yo (bajo).</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<h2>D. Poder darla a jugar</h2>
+
+<div class="p" data-id="12">
+  <div class="cab"><span class="num">12</span><span class="tit">Primera build real</span><span class="chip imp-media">Impacto medio</span><span class="chip quien">Claude; las licencias, tú</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>Nunca se ha sacado una build entera con <code>preparar_demo</code>. El .pck mide unos 5 GB porque lleva todos los packs, el ejecutable no tiene icono ni versión y quedan licencias sin documentar (SH assets, audios de autor desconocido, plan de Meshy). En <code>E:\magic-symbols</code> hay 147 cambios sin confirmar, y la build lleva el commit en el nombre.</dd>
+    <dt>Arreglo</dt><dd>Recortar packs que la ruta no pisa, poner icono y versión y sacar la build. Las licencias solo hacen falta si se reparte fuera de casa.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="13">
+  <div class="cab"><span class="num">13</span><span class="tit">Jugar la ruta entera del tirón</span><span class="chip imp-alta">Impacto alto</span><span class="chip quien">Tú</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>«Playtest del recorrido completo» (MS-78) y «Ruta de la demo» (MS-44) siguen sin hacerse. Muchos de los puntos de arriba se confirman o se descartan en una sola partida.</dd>
+    <dt>Arreglo</dt><dd>Mejor después de los puntos 1 a 4, para no gastar la partida en fallos ya conocidos. Luego, «mira el playtest» y las métricas.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<h2>E. Lo que frena el pulido</h2>
+
+<div class="p" data-id="14">
+  <div class="cab"><span class="num">14</span><span class="tit">Criba de lo que espera tu revisión</span><span class="chip imp-media">Impacto medio</span><span class="chip quien">Claude criba; tú confirmas</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>Hay <strong>86 tarjetas en «Para probar»</strong> y <strong>35 en «Para revisar»</strong>, muchas de principios de diciembre. Algunas ya están superadas por decisiones: «Sala de la cara: cofre del Brazal en un nicho alto» (MS-532) contradice que el Brazal vaya a la cabaña, y varias del «Jefe elemental» son de antes del Xigantón.</dd>
+    <dt>Al jugar</dt><dd>No se nota al jugar, pero tapa lo importante: no se sabe qué está bien y qué no.</dd>
+    <dt>Arreglo</dt><dd>Paso las superadas a «Hecho» con «Superada por…» y agrupo el resto en una lista de comprobación del playtest de la ruta (punto 13).</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<div class="p" data-id="15">
+  <div class="cab"><span class="num">15</span><span class="tit">Pruebas en rojo</span><span class="chip imp-baja">Impacto bajo al jugar</span><span class="chip quien">Claude</span></div>
+  <dl>
+    <dt>Qué pasa</dt><dd>84 pruebas rojas de la batería del 12/12 sin tarjeta propia, 352 fallos de catálogo en la regresión del generador y 15 en <code>prueba_reglas_glifos</code>.</dd>
+    <dt>Al jugar</dt><dd>Nada directo, pero con tanto rojo un fallo nuevo pasa desapercibido.</dd>
+    <dt>Arreglo</dt><dd>Primero las pruebas de los niveles de la ruta; el resto, a ratos.</dd>
+  </dl>
+  <div class="valora"></div>
+</div>
+
+<h2>Fuera de este listado</h2>
+<div class="fuera">
+  Gondemunde dentro de la ruta, Ruinas 02 y el tránsito al pantano no son pulido: son nivel por construir, y ya tienen sus tarjetas y su orden en <code>docs/RUTA_DEMO.md</code>. El aspecto de las ruinas (suelo, faroles, vestido) espera a que Gondemunde esté en la ruta.
+</div>
+</main>
+
+<div class="barra">
+  <span class="cuenta" id="cuenta"></span>
+  <button id="copiar">Copiar mi valoración</button>
+  <button id="borrar">Borrar marcas</button>
+  <span id="aviso"></span>
+</div>
+
+<script>
+  const CLAVE = 'pulido_2026-12-20';
+  const guardado = JSON.parse(localStorage.getItem(CLAVE) || '{}');
+  const puntos = [...document.querySelectorAll('.p')];
+  puntos.forEach(p => {
+    const id = p.dataset.id;
+    const v = p.querySelector('.valora');
+    const opciones = [['ahora','Ahora'],['despues','Después'],['no','No']];
+    opciones.forEach(([val, txt]) => {
+      const l = document.createElement('label');
+      l.innerHTML = `<input type="radio" name="v${id}" value="${val}"><span>${txt}</span>`;
+      v.appendChild(l);
+    });
+    const nota = document.createElement('input');
+    nota.type = 'text'; nota.placeholder = 'Nota (opcional)';
+    v.appendChild(nota);
+    const g = guardado[id] || {};
+    if (g.v) v.querySelector(`input[value="${g.v}"]`).checked = true;
+    if (g.n) nota.value = g.n;
+    v.addEventListener('input', guardar);
+  });
+  function leer() {
+    const r = {};
+    puntos.forEach(p => {
+      const sel = p.querySelector('input[type=radio]:checked');
+      const n = p.querySelector('input[type=text]').value.trim();
+      if (sel || n) r[p.dataset.id] = { v: sel ? sel.value : '', n };
+    });
+    return r;
+  }
+  function guardar() { localStorage.setItem(CLAVE, JSON.stringify(leer())); contar(); }
+  function contar() {
+    const r = leer(); const hechos = Object.values(r).filter(x => x.v).length;
+    document.getElementById('cuenta').textContent = `${hechos} de ${puntos.length} valorados`;
+  }
+  const NOMBRE = { ahora: 'Ahora', despues: 'Después', no: 'No', '': 'Sin marcar' };
+  document.getElementById('copiar').onclick = async () => {
+    const r = leer();
+    const lineas = ['Valoración del pulido (PULIDO_2026-12-20):'];
+    puntos.forEach(p => {
+      const id = p.dataset.id; const t = p.querySelector('.tit').textContent;
+      const x = r[id] || { v: '', n: '' };
+      lineas.push(`${id}. ${t}: ${NOMBRE[x.v]}${x.n ? ' (' + x.n + ')' : ''}`);
+    });
+    const texto = lineas.join('\n');
+    try { await navigator.clipboard.writeText(texto); document.getElementById('aviso').textContent = 'Copiado'; }
+    catch (e) { prompt('Copia este texto:', texto); }
+    setTimeout(() => document.getElementById('aviso').textContent = '', 2000);
+  };
+  document.getElementById('borrar').onclick = () => {
+    if (!confirm('¿Borrar todas las marcas?')) return;
+    localStorage.removeItem(CLAVE); location.reload();
+  };
+  contar();
+</script>
+</body>
+</html>

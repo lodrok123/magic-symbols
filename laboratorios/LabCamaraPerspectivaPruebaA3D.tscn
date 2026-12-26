@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://laboratorios/lab_camara_perspectiva_3d.gd" id="1_lab"]
+[ext_resource type="Script" path="res://presentacion/camara_perspectiva_3d.gd" id="1_lab"]
 [ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
 
 [node name="LabCamaraPerspectivaPruebaA3D" type="Node3D"]

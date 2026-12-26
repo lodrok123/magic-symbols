@@ -1,0 +1,55 @@
+{
+  "titulo": "Gondemunde · Los cauces",
+  "juego": false,
+  "etiqueta_recomendacion": "Prueba",
+  "puzles": {
+    "gm_caldera": {
+      "existe": "En los baños, dos bocas de refrigeración escalonadas protegen el hogar.",
+      "falta": "¿El hogar cambia el orden en que decides regar las pilas?",
+      "riesgo": "Que el fuego se convierta en un trámite.",
+      "mejora": "Comparar dos páginas y anotar qué cambió al rediseñarlas.",
+      "coste": "Bajo",
+      "recomendacion": "cambiar"
+    },
+    "gm_acequia_ciega": {
+      "existe": "En la cárcel queda un ramal tapiado con una tronera y una verja de servicio.",
+      "falta": "¿Se ve la tronera antes de quemar la cuerda?",
+      "riesgo": "Que la verja parezca el único camino.",
+      "mejora": "Comparar dos páginas y anotar qué cambió al rediseñarlas.",
+      "coste": "Bajo",
+      "recomendacion": "cambiar"
+    },
+    "gm_aljibes": {
+      "existe": "Las dos tomas de la torre quedaron atadas junto a los aljibes.",
+      "falta": "¿Apuntas al depósito o a las amarras?",
+      "riesgo": "Que se corten ambos cabos sin percibir los dos aportes.",
+      "mejora": "Comparar dos páginas y anotar qué cambió al rediseñarlas.",
+      "coste": "Bajo",
+      "recomendacion": "cambiar"
+    },
+    "gm_archivo": {
+      "existe": "En el archivo se ha hundido la galería. Una losa de presión gobierna la escalera lateral.",
+      "falta": "¿Cruzas por la losa o pruebas a construir sobre el vacío?",
+      "riesgo": "Que la escalera oculte la posibilidad de construir.",
+      "mejora": "Comparar dos páginas y anotar qué cambió al rediseñarlas.",
+      "coste": "Bajo",
+      "recomendacion": "cambiar"
+    },
+    "gm_aliviadero": {
+      "existe": "La válvula de retorno necesita peso en la orilla cuando entra agua al canal.",
+      "falta": "¿Puedes soltar la placa y dejar que la tierra haga tu trabajo?",
+      "riesgo": "Que el canal alto se confunda con la poza.",
+      "mejora": "Comparar dos páginas y anotar qué cambió al rediseñarlas.",
+      "coste": "Bajo",
+      "recomendacion": "cambiar"
+    },
+    "gm_darsena": {
+      "existe": "El embarcadero tiene dos tramos caídos. Uno conserva sus tablas en el agua y el otro ha quedado en seco.",
+      "falta": "¿Se distinguen la sima seca y las tablas hundidas desde la entrada?",
+      "riesgo": "Que la diferencia entre agua y vacío se aprecie demasiado tarde.",
+      "mejora": "Comparar dos páginas y anotar qué cambió al rediseñarlas.",
+      "coste": "Bajo",
+      "recomendacion": "cambiar"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+; catalogo gq_pozo
+; titulo El pozo rajado
+; tipo premio
+; necesita fuego+flecha+agua | agua+haz | agua+muro
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 25/12/2026 · Gondemunde, subniveles (cerrojos, sin validar). El caño aún da agua, pero la compuerta del desagüe quedó colgada de su soga y el pozo se vacía por ahí. Abandono: abierto. Agua: cerrar la fuga o ganarle. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Quemar la soga: el tablero cae, tapa el desagüe y el caño basta.
+; alternativa B Dejarla abierta y echar más agua de la que se pierde.
+; prueba solucion A: golpe fuego tapa con flecha desde 7:7 | espera tapa cerrada | golpe agua embudo con flecha desde 4:7 | espera tablas a_ras | espera rj abierta | max 40 | cruza 5:8 a 5:3 | abre cofre
+; prueba solucion B: golpe agua embudo con flecha desde 4:7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 2 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 2 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | espera tablas a_ras | espera rj abierta | max 20 | cruza 5:8 a 5:3 | abre cofre
+; prueba nada: nunca tablas a_ras | durante 6
+; prueba nada_solo_cano: golpe agua embudo con flecha desde 4:7 | nunca tablas a_ras | durante 30
+; prueba nada_solo_tapa: golpe fuego tapa con flecha desde 7:7 | nunca tablas a_ras | durante 10
+; prueba nada_solo_haz: golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 0.7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 0.7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | nunca rj abierta | durante 3
+###########
+#####.#####
+#####R#####
+#.........#
+####ccc####
+####ccccc##
+####ccc...#
+#.........#
+#.........#
+#####.#####
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:45+tonico_tinta:1
+; pieza rj puerta 5 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza pozo cuenca 4 4 celdas=4,4..6,6 nivel=0.25
+; pieza desague cuenca 8 5 fijo=0.02
+; pieza tapa compuerta 7 5 modelo=guillotina abierta=si caudal=8
+; pieza cano manantial 4 4 caudal=6 volumen=0 rampa=no inicia=no
+; pieza tablas puente_tablas 5 6 celdas=5,6+5,5+5,4 margen=0.2
+; pieza embudo pulsador 2 7 modo=agua rearme=2
+; puzle llena cuando=embudo.pulsado hace=cano.abrir_cauce(6,90)
+; pieza firme logica 5 2 modo=no entradas=tablas.a_ras demora=1.5
+; puzle abre cuando=firme.desactivado hace=rj.abrir

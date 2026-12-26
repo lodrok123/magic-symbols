@@ -1,0 +1,33 @@
+; catalogo cr_patio
+; titulo El patio hundido
+; tipo combate
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto vg.todos_derrotados
+; espejo no
+; solo_mano si
+; bioma ruinas
+; dificultad 2
+; diseno Gondemunde, cárcel. Dos goblins con escudo guardan el patio, y de frente no hay por dónde entrarles. La muralla que da al patio está medio caída y sus piedras siguen en el borde. (rampas y pesos en ruinas, 22/12/2026)
+; alternativa A: Subir a la muralla y tirarles encima las piedras y el barril.
+; alternativa B: Llamarlos al paso estrecho y pelear abajo.
+#############
+#...........#
+#...........#
+#...W.......#
+#...........#
+#...........#
+...gg........
+...gg........
+.............
+.............
+; desnivel 1 4 9 5
+; rampa 3 6 4 7 n
+; pieza ga goblin_escudo 3 3 quieto=si
+; pieza gb goblin_escudo 6 2 quieto=si
+; pieza rg roca_empujable 3 4 tam=mediana
+; pieza rp roca_empujable 6 4 tam=pequena
+; pieza ba barril 8 4
+; pieza vg vigia 1 1 de=1,1..11,9 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 10 1 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:55

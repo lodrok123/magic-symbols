@@ -1,0 +1,81 @@
+{
+ "puzzles": [
+  {
+   "id": "fila_que_se_apaga",
+   "titulo": "1 · La fila que se apaga, rehecha (haz: muchas a la vez)",
+   "nivel": "Cueva de Terra Fina y Bosque 01/02 (solo fuego)",
+   "sala": 0,
+   "receta": "`haz_fila_braseros` (a cambiar, en CuevaTerrafinaPrototipo01): 4 antorchas `brasero … dura=1 modelo=pared` en vez de 8 con `dura=3`.",
+   "objetivo": "Que el examen del haz de la cueva vuelva a poder pasarse con el haz de 4 casillas, y que siga sin salir con flechas.",
+   "antes": "La galería de la fila, con cuatro antorchas de pared seguidas y el tótem al final.",
+   "solucion": "Fuego + haz de dos rayas desde la punta: prende las cuatro a la vez; el tótem abre el paso.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: cambiar la plantilla y sus `; prueba` (la de las flechas rápidas con 4 antorchas y `dura=1`)."
+  },
+  {
+   "id": "sello_de_cera",
+   "titulo": "2 · La puerta sellada con cera (haz: calor seguido)",
+   "nivel": "Cueva de Terra Fina y Bosque 01/02 (solo fuego)",
+   "sala": 0,
+   "receta": "Pieza NUEVA `sello_cera` (objetos/): tapa una puerta o un paso; tiene `calentar(segundos, elemento)` y cede con `calor=1.5` segundos seguidos de fuego.",
+   "objetivo": "Enseñar que el haz sostenido calienta, con una pieza que se lee por su material (cera = calor).",
+   "antes": "Una sala pequeña con una puerta cegada por un tapón de cera amarillenta; dos braseros encendidos a los lados dan la pista del fuego.",
+   "solucion": "Fuego + haz pegado al sello y mantener la tecla 1,5 s: la cera gotea, se funde y la puerta queda libre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza `sello_cera` (modelo de Meshy o primitivas, barra de calor y goteo) y su plantilla."
+  },
+  {
+   "id": "mazo_golpear_o_quemar",
+   "titulo": "3 · El mazo colgado: golpearlo o quemarlo",
+   "nivel": "Cueva de Terra Fina y Bosque 01/02 (solo fuego)",
+   "sala": 0,
+   "receta": "`MazoColgado3D` (aceptado, tanda fisica_totk) con un cambio de regla: CUALQUIER flecha lo balancea (hoy solo tierra o viento) y el FUEGO solo quema el amarre si lo calienta un haz sostenido (hoy cualquier fuego).",
+   "objetivo": "Que la misma pieza responda distinto al golpe y al calor: la diferencia entre flecha y haz se ve en un solo sitio.",
+   "antes": "Un pórtico con un mazo de piedra colgado de una cuerda; detrás, un muro agrietado; debajo, una placa.",
+   "solucion": "Flecha de fuego: el mazo se balancea y rompe el muro (paso). Haz sostenido: la cuerda arde, el mazo cae en la placa (cofre). Se pueden hacer las dos en ese orden.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: cambiar la regla del mazo (golpe = cualquier flecha; amarre = calor seguido) y la plantilla."
+  },
+  {
+   "id": "campana_del_barranco",
+   "titulo": "4 · La campana al otro lado del barranco (flecha: lejos)",
+   "nivel": "Cueva de Terra Fina y Bosque 01/02 (solo fuego)",
+   "sala": 0,
+   "receta": "Pulsador `modo=magia` (el pórtico con campana, `pulsador_3d.gd`) al otro lado de una sima `_` de dos casillas; reja que abre.",
+   "objetivo": "Que la flecha sea la de lejos: el haz corto no llega y además no golpea.",
+   "antes": "Un barranco que corta la sala; al otro lado, un pórtico con una campana colgada.",
+   "solucion": "Fuego + flecha a la campana: suena, se balancea y se abre la reja.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: alargar la flecha (lámina 7) y que la campana NO suene con el haz (que golpee solo lo que viaja)."
+  },
+  {
+   "id": "escudo_de_madera",
+   "titulo": "5 · El goblin del escudo de madera (combate)",
+   "nivel": "Cueva de Terra Fina y Bosque 01/02 (solo fuego)",
+   "sala": 0,
+   "receta": "Goblin guerrero con escudo (`escudo_3d.gd`) con escudo de MADERA: para las flechas de frente y arde con `calentar` (1 s de haz de fuego).",
+   "objetivo": "Que el haz tenga papel en combate: lo que la flecha no atraviesa, el haz lo quema; y el precio de quedarse quieta se nota.",
+   "antes": "Un claro con un guerrero goblin de escudo de tablas y un limo que se acerca por el lado.",
+   "solucion": "Flecha al limo mientras está lejos; luego, cuando el goblin se acerca, haz sostenido al escudo y, ya sin él, flecha o haz.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el escudo de madera que arde (hoy el escudo solo da defensa) y medir el combate con el registro."
+  },
+  {
+   "id": "dos_ritos",
+   "titulo": "6 · El santuario de los dos ritos (examen: golpe y calor)",
+   "nivel": "Cueva de Terra Fina y Bosque 01/02 (solo fuego)",
+   "sala": 0,
+   "receta": "Las piezas de las láminas 2 y 4 juntas: pulsador `modo=magia` lejos y `sello_cera` en la salida.",
+   "objetivo": "Comprobar que se elige bien sin ayuda: cada pieza dice con su material qué forma pide.",
+   "antes": "Un santuario con una campana al otro lado de una sima y la salida tapada con cera.",
+   "solucion": "Flecha de fuego a la campana (abre la reja de la salida) y haz sostenido al sello de cera.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: las dos piezas (láminas 2 y 4) y la plantilla."
+  },
+  {
+   "id": "regla_flecha_larga",
+   "titulo": "7 · La regla y la flecha más larga",
+   "nivel": "Todo el juego",
+   "sala": 0,
+   "receta": "Sigils.GLIFOS «flecha»: `distancia_max` desde 3 (+1 por glifo, tope 8) en vez de desde 1 (tope 6).",
+   "objetivo": "Que la flecha sea la forma de lejos: hoy, con 3 huecos, llega menos que el haz.",
+   "antes": "Decisiones de Pablo del 18/12: «la flecha golpea, el haz calienta» y el haz de 2 a 4 casillas.",
+   "solucion": "Aceptar la regla de materiales y la flecha de 4 casillas con un glifo.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: cambiar el número y repasar con el trazador los puzles de rebote y el farol móvil."
+  }
+ ]
+}

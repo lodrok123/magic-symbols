@@ -121,7 +121,7 @@ func _items_cargar() -> Array:
 	var r: Array = []
 	for s in Partida.resumen_ranuras():
 		var nombre: String = "Auto" if int(s["ranura"]) == Partida.RANURA_AUTO else "Ranura %d" % int(s["ranura"])
-		var mapa: String = String(s["mapa"]).replace("_", " ") if String(s["mapa"]) != "" else "—"
+		var mapa: String = Niveles.nombre_visible(String(s["mapa"])) if String(s["mapa"]) != "" else "—"      # 22/12/2026: el nombre del jugador, no el identificador del nivel
 		r.append({"id": "slot", "ranura": int(s["ranura"]), "texto": "%s  ·  %s  ·  %s" % [nombre, mapa, Estadisticas.texto_tiempo(float(s["segundos"]))]})
 	if r.is_empty():
 		r.append({"id": "vacio", "texto": TXT_VACIO})
@@ -255,7 +255,7 @@ func _elegir(i: int, sonar: bool = true) -> void:
 		confirmando = ""
 		fila = i
 		if sonar:
-			Sfx.play_ui("ui_tick", DB_SONIDO)
+			Sfx.clic_menu("ui_tick", DB_SONIDO)
 	_refrescar()
 
 
@@ -268,6 +268,9 @@ func mover(dir: int) -> void:
 func accion() -> void:
 	if _items.is_empty() or (ajustes != null and ajustes.abierta):
 		return
+	# 22/12/2026: se llega de «Salir al menú» bajo un fundido. Elegir antes de que acabe ponía la partida a cero y apagaba el teclado, pero `Niveles.entrar` no arranca con otro en marcha: menú muerto.
+	if Niveles.entrando and CAMBIAR_ESCENA:
+		return
 	var id: String = id_elegida()
 	match id:
 		"continuar":
@@ -276,7 +279,7 @@ func accion() -> void:
 		"nueva":
 			if (Partida.existe(1) or Partida.existe(Partida.RANURA_AUTO)) and confirmando != "nueva":
 				confirmando = "nueva"
-				Sfx.play_ui("ui_tick", DB_SONIDO)
+				Sfx.clic_menu("ui_tick", DB_SONIDO)
 				_refrescar()
 				return
 			confirmando = ""
@@ -313,7 +316,7 @@ func borrar_elegida() -> void:
 		return
 	if confirmando != "borrar":
 		confirmando = "borrar"
-		Sfx.play_ui("ui_tick", DB_SONIDO)
+		Sfx.clic_menu("ui_tick", DB_SONIDO)
 		_refrescar()
 		return
 	_borrar_confirmado()
@@ -333,10 +336,10 @@ func escape() -> void:
 		return
 	if confirmando != "":
 		confirmando = ""
-		Sfx.play_ui("ui_tick", DB_SONIDO)
+		Sfx.clic_menu("ui_tick", DB_SONIDO)
 		_refrescar()
 	elif modo == MODO_CARGAR:
-		Sfx.play_ui("ui_tick", DB_SONIDO)
+		Sfx.clic_menu("ui_tick", DB_SONIDO)
 		_cambiar_modo(MODO_PRINCIPAL)
 
 
@@ -370,9 +373,7 @@ func _al_cerrar_ajustes() -> void:
 	var viejo: MenuPausa = ajustes
 	ajustes = null
 	if is_inside_tree():
-		get_tree().create_timer(MenuPausa.T_S + 0.05, true, false, true).timeout.connect(func() -> void:
-			if is_instance_valid(viejo):
-				viejo.queue_free())
+		get_tree().create_timer(MenuPausa.T_S + 0.05, true, false, true).timeout.connect(viejo.queue_free)
 	else:
 		viejo.queue_free()
 

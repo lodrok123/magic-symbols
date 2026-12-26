@@ -140,6 +140,7 @@ func _volar(v: HechizoVivo, max_pasos: int = 400) -> int:
 func _preparar(elemento: String, glifos: Array, segundo: String = "") -> Dictionary:
 	Repertoire.libro = "avanzado" if segundo != "" else _libro_previo          # los sellos dobles solo existen en el libro avanzado
 	colocar_jugador(_libre)
+	lanzador.sellos_por_pagina = 2 if segundo != "" else 1          # 22/12: el nivel deja un solo sello por página
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
 	lanzador.place_element(elemento)

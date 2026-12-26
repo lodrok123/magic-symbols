@@ -114,6 +114,9 @@ func _escenario() -> void:
 	var a: Combate3D = _buscar(true)
 	_ok("0 hay un goblin arquero en la Gruta Batida", a != null)
 	if a != null:
+		# 18/12/2026: aquí se mide el aviso, no la regla de «solo dispara en pantalla» (a 4 casillas, en esta sala sin ventana, puede quedar fuera del encuadre).
+		# La regla se comprueba aparte, al final.
+		Combate3D.ARQUERO_SOLO_EN_PANTALLA = false
 		await avanzar(10)
 		var ra: Dictionary = await _medir(a, 4)
 		print("   arquero: ", ra)
@@ -121,3 +124,16 @@ func _escenario() -> void:
 			"tensa %.2f · aviso %.2f" % [ra["t_carga"], ra["t_aviso"]])
 		_ok("A1 arquero: es el mismo aviso hasta soltar", bool(ra["mismo"]))
 		_ok("A1 arquero: el aviso ya cubre los %.1f s de tensar" % Combate3D.PREPARAR_FLECHA, float(ra["aviso_total"]) >= Combate3D.PREPARAR_FLECHA - 0.05, "%.2f s hasta soltar" % float(ra["aviso_total"]))
+		# 18/12/2026 (Pablo, 17/12): el arquero solo dispara si sale en pantalla. `_en_pantalla` con el arquero en el centro del encuadre y detrás de la cámara (sin avanzar fotogramas).
+		Combate3D.ARQUERO_SOLO_EN_PANTALLA = true
+		var cam: Camera3D = a.get_viewport().get_camera_3d()
+		_ok("P1 hay cámara para mirar si el arquero sale en pantalla", cam != null)
+		if cam != null:
+			var antes: Vector3 = a.global_position
+			a.global_position = cam.global_position - cam.global_basis.z * 8.0 - Vector3(0.0, a.altura * 0.5, 0.0)
+			var dentro: bool = a._en_pantalla()
+			a.global_position = cam.global_position + cam.global_basis.z * 5.0
+			var detras: bool = a._en_pantalla()
+			a.global_position = antes
+			_ok("P1 arquero en el centro del encuadre: en pantalla", dentro)
+			_ok("P1 arquero detrás de la cámara: fuera de pantalla (no tensa)", not detras)

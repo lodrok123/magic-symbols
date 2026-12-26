@@ -24,6 +24,13 @@ var _nivel_actual: String = ""
 var _m: Dictionary = {}                  ## el mapa regenerado del nivel actual
 var _puente_hecho: bool = false
 var avisos_permitidos: Array = []        ## trozos de aviso del generador que no cuentan como fallo (vacío en los niveles de bosque; los de revisión de assets admiten los de la cámara de salas)
+## 20/12: con algo (el motivo), el .txt NO se compara con lo que regenera el generador: es un mapa retocado a mano que no se debe regenerar (prueba_cueva_terrafina).
+var mapa_a_mano: String = ""
+## 22/12/2026: casillas EXACTAS de suelo que tapa un decorado mayor que su casilla (su colisión sigue la forma del modelo): solo esas dejan de contar como «suelo sólido». Vacío = ninguna.
+var suelo_bajo_modelo: Array[Vector2i] = []
+## 22/12/2026: false = el suelo sólido por casillas solo se AVISA. En un nivel horneado `Terreno3D.bloqueada` cierra la casilla entera que roza un tronco (Bosque 01: 239) y no dice si se
+## pasa; quien lo ponga a false tiene que andar el nivel con las colisiones de verdad (`prueba_nivel_ruta._andar_fino`). Las paredes se exigen siempre.
+var suelo_por_casillas: bool = true
 
 
 func _escenario() -> void:
@@ -140,8 +147,13 @@ func _comprobar_estatico() -> void:
 	var m: Dictionary = _m
 	# 1 · El .txt es lo que sale de sus parámetros.
 	var en_disco: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
-	_ok("1 %s: el .txt es exactamente lo que el generador saca de sus parámetros" % nombre, Exportador._sin_fecha(en_disco) == Exportador._sin_fecha(Exportador.texto_mapa(m)))
-	_ok("1 %s: el generador no da errores" % nombre, (m["errores"] as Array).is_empty(), str(m["errores"]))
+	if mapa_a_mano != "":
+		print("      1 %s: el .txt NO se compara con el generador (%s)" % [nombre, mapa_a_mano])
+	else:
+		_ok("1 %s: el .txt es exactamente lo que el generador saca de sus parámetros" % nombre, Exportador._sin_fecha(en_disco) == Exportador._sin_fecha(Exportador.texto_mapa(m)))
+	var del_generador: bool = not bool(m.get("leido_del_txt", false))      # 22/12/2026: un plano leído del .txt no trae errores ni avisos del generador: no se da por bueno lo que no se ha mirado
+	if del_generador:
+		_ok("1 %s: el generador no da errores" % nombre, (m["errores"] as Array).is_empty(), str(m["errores"]))
 	var avisos: Array = []
 	for a in m["avisos"]:
 		var permitido: bool = String(a).begins_with("El cofre que ponías en") and String(a).contains("era el sitio válido más cercano")
@@ -149,14 +161,19 @@ func _comprobar_estatico() -> void:
 			permitido = permitido or String(a).contains(String(ok_a))
 		if not permitido:
 			avisos.append(a)
-	_ok("1 %s: sin avisos del generador (salvo el cofre que se corre una casilla de su activador)" % nombre, avisos.is_empty(), str(avisos))
+	if del_generador:
+		_ok("1 %s: sin avisos del generador (salvo el cofre que se corre una casilla de su activador)" % nombre, avisos.is_empty(), str(avisos))
 	# 2 · La escena.
 	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
 	var zonas: Node = maqueta.get_node_or_null("Zonas3D")
 	_ok("2 %s: Puzle3D monta todas las piezas sin avisos" % nombre, pz != null and pz.avisos.is_empty(), str(pz.avisos) if pz != null else "sin Puzle3D")
 	_ok("2 %s: Zonas3D lee las zonas sin avisos" % nombre, zonas != null and (zonas.get("avisos") as Array).is_empty(), str(zonas.get("avisos")) if zonas != null else "sin Zonas3D")
 	var av_maq: Array = maqueta.get("_avisos") if maqueta.get("_avisos") != null else []
-	# «sin pieza X»: los adornos del decorado de claros (ADORNO_SETAS, flores y musgo de la tabla de variantes) que la biblioteca de piezas no tiene. Ya salían en TODO bosque generado\n	# (también en el BosqueGenPrueba de captura_bosque_generado.gd): no son de estos niveles, se anotan pero no cuentan como fallo.\n	if not av_maq.is_empty():\n		_aviso("2 %s: avisos de la maqueta (adornos sin pieza, heredados del decorado de bosque)" % nombre, str(av_maq))
+	# «sin pieza X»: los adornos del decorado de claros (ADORNO_SETAS, flores y musgo de la tabla de variantes) que la biblioteca de piezas no tiene. Ya salían en TODO bosque generado
+	# (también en el BosqueGenPrueba de captura_bosque_generado.gd): no son de estos niveles, se anotan pero no cuentan como fallo.
+	# 20/12: estas tres líneas estaban dentro del comentario por un «\n» escrito a mano; ahora se ejecutan.
+	if not av_maq.is_empty():
+		_aviso("2 %s: avisos de la maqueta (adornos sin pieza, heredados del decorado de bosque)" % nombre, str(av_maq))
 	var n_zonas: int = (zonas.get("zonas") as Array).size() if zonas != null else 0
 	var n_rotulos: int = 0
 	for z in (zonas.get("zonas") as Array):
@@ -169,7 +186,8 @@ func _comprobar_estatico() -> void:
 	# 27/11: los enemigos que no van por letra (limo, gólem, chamán… en la cueva de los niveles de revisión de assets) se montan desde su `; pieza`: también cuentan (en los niveles de bosque no hay ninguno).
 	for linea_e in m["lineas"]:
 		var te: PackedStringArray = String(linea_e).substr(1).strip_edges().split(" ", false)
-		if te.size() >= 5 and te[0] == "pieza" and ["limo", "golem", "chaman", "mouro", "gatopedro", "goblin_escudo"].has(te[2]):
+		# 22/12/2026: y el asesino y el loberno añadidos a mano (el Bosque 01 lleva un asesino en `enemigo_m4`). 20/12: y el jefe Xigantón de Cueva_Terrafina (19/12), que va por `; pieza … elemental_jefe` y no por la letra G
+		if te.size() >= 5 and te[0] == "pieza" and ["limo", "golem", "chaman", "mouro", "gatopedro", "goblin_escudo", "elemental_jefe", "asesino", "loberno"].has(te[2]):
 			letras += 1
 	_ok("2 %s: un enemigo montado por cada W y A del plano (%d)" % [nombre, letras], montados == letras, "%d montados, %d letras, %d en stats" % [montados, letras, int(m["stats"]["enemigos"])])
 	if pz != null:
@@ -205,11 +223,15 @@ func _comprobar_estatico() -> void:
 			if bloqueo_objeto.has(c):
 				continue
 			var ch: String = filas[y][x]
-			if ".,gvR".contains(ch) and Terreno3D.celda_solida(c, 0):
+			if ".,gvR".contains(ch) and Terreno3D.celda_solida(c, 0) and not suelo_bajo_modelo.has(c):
 				mal_suelo += 1
 				cuales.append(c)
 			elif ch == "#" and not Terreno3D.celda_solida(c, 0):
 				mal_pared += 1
+	if not suelo_por_casillas and mal_suelo > 0:
+		_aviso("2 %s: %d casillas de suelo que la rejilla da por sólidas en el horneado (lo que se pisa lo dice el andar fino)" % [nombre, mal_suelo])
+		mal_suelo = 0
+		cuales.clear()
 	_ok("2 %s: el suelo del plano es suelo y las paredes bloquean en el juego" % nombre, mal_suelo == 0 and mal_pared == 0, "%d suelos sólidos %s, %d paredes que no bloquean" % [mal_suelo, str(cuales.slice(0, 6)), mal_pared])
 	var agua: int = 0
 	var agua_ok: int = 0
@@ -442,7 +464,12 @@ func _recorrer(fisico: bool) -> void:
 		(_m["salas"] as Array).size() - cerrado_claros.size(), cerrado_claros.size(), salidas.size(), hueco.size()])
 	_ok("4 %s: se llega a pie (contando lo que abre un puzle) a todos los claros" % nombre, salas_sin.is_empty(), "sin llegar: " + ", ".join(salas_sin))
 	_ok("4 %s: y a todas las salidas" % nombre, sal_sin.is_empty() or not hueco.is_empty(), "sin llegar: " + ", ".join(sal_sin))
-	# Sin abrir nada se llega a todos los claros, salvo los que quedan tras el precipicio del paso de tierra (se cruza con el puente de tierra, ver `_tender_puente`).\n	_ok("4 %s: sin puzles de por medio, se llega a pie a todos los claros (los puzles son opcionales: premios)%s" % [nombre, " salvo el de tras el precipicio" if not hueco.is_empty() else ""], cerrado_claros.is_empty() or (not hueco.is_empty() and cerrado_claros.size() == 1), "solo con puente o puzle: " + str(cerrado_claros))
+	# Sin abrir nada se llega a todos los claros, salvo los que quedan tras el precipicio del paso de tierra (se cruza con el puente de tierra, ver `_tender_puente`).
+	# 20/12: esta comprobación estaba dentro del comentario por un «\n» escrito a mano y no se hacía. Vuelve como AVISO, no como fallo: en los niveles lineales
+	# (Cueva_Terrafina, la ruta obligada por los lugares) los puzles abren el paso a propósito (en Cueva_Terrafina, 6 de 21 claros se alcanzan sin abrir nada).
+	# Pasarla a fallo pide decidir qué se exige en esos niveles.
+	if not (cerrado_claros.is_empty() or (not hueco.is_empty() and cerrado_claros.size() == 1)):
+		_aviso("4 %s: sin puzles de por medio, NO se llega a pie a todos los claros%s" % [nombre, " (sin contar el de tras el precipicio)" if not hueco.is_empty() else ""], "solo con puente o puzle: " + str(cerrado_claros))
 	if not fisico:
 		return
 	_w = await _empuje(KEY_W)

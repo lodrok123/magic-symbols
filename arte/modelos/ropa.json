@@ -1,7 +1,7 @@
 {
 	"chaleco_rojo_int": {
 		"nombre": "Chaleco de cuero con zurrón (jugadora_intermedia)",
-		"glb": "ropa_int_chaleco_rojo",
+		"glb": "ropa_int_cuero_sumicio",
 		"capa": "medio",
 		"oculta": [
 			"camisa_torso",
@@ -34,21 +34,78 @@
 		"cuerpo": "jugadora_intermedia"
 	},
 	"capa_roja_v2_int": {
-		"nombre": "Capa roja nueva: capucha redonda, esclavina en campana (jugadora_intermedia)",
-		"glb": "ropa_int_capa_roja_v2",
+		"nombre": "Capa de Monte Sumicio con esclavina y broche solar",
+		"glb": "ropa_int_sumicio",
 		"capa": "exterior",
 		"oculta": [
 			"camisa_cuello",
 			"capa_delante",
+			"cuello_tapado"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"aventurera_int": {
+		"nombre": "Túnica asimétrica de aventurera (jugadora_intermedia)",
+		"glb": "ropa_int_aventurera",
+		"capa": "medio",
+		"oculta": [
+			"Conjunto2",
+			"camisa_torso",
+			"camisa_tirantes",
+			"camisa_costado",
+			"camisa_hombros",
+			"camisa_brazo",
+			"camisa_cuello",
+			"camisa_pecho",
 			"cuello_tapado",
-			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
-			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
-			"pelo_fuera_capa_larga+capa_roja_v2",
-			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
-			"pelo_fuera_capa_roja_v2",
-			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
-			"pelo_fuera_capa_roja_v2+capucha_verde",
-			"pelo_fuera_capa_roja_v2+capelina_campana"
+			"camisa_tirantes_escote",
+			"camisa_pecho_escote"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"loberno_int": {
+		"nombre": "Túnica del loberno",
+		"glb": "ropa_int_teja",
+		"muelles": true,
+		"capa": "medio",
+		"oculta": [
+			"Conjunto2",
+			"escote_tapado",
+			"cintura_tapada",
+			"pantalon_cadera",
+			"camisa_torso",
+			"camisa_tirantes",
+			"camisa_costado",
+			"camisa_hombros",
+			"camisa_brazo",
+			"camisa_cuello",
+			"camisa_pecho",
+			"cuello_tapado",
+			"camisa_tirantes_escote",
+			"camisa_pecho_escote"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"teja_int": {
+		"nombre": "Túnica rojo teja",
+		"glb": "ropa_int_teja",
+		"muelles": true,
+		"capa": "medio",
+		"oculta": [
+			"Conjunto2",
+			"escote_tapado",
+			"cintura_tapada",
+			"pantalon_cadera",
+			"camisa_torso",
+			"camisa_tirantes",
+			"camisa_costado",
+			"camisa_hombros",
+			"camisa_brazo",
+			"camisa_cuello",
+			"camisa_pecho",
+			"cuello_tapado",
+			"camisa_tirantes_escote",
+			"camisa_pecho_escote"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},

@@ -130,3 +130,7 @@ esporas	recoger	bejin	E	-	1	1	1	todas	7/12: bejín, la seta que suelta esporas (
 brote_chispa	recoger	brote_chispa	E	-	1	1	1	cueva	7/12: Lost Cave lost_glowingplant_a (fuera de git); también en el pantano
 cristal_escarcha	recoger	cristal_escarcha	E	-	1	1	1	cueva	7/12: Lost Cave lost_singlecrystal_blue_a (fuera de git)
 brazal_resguardo	cofre	cofre_legendario	abrir	-	1	1	1	cueva	16/12: cofre legendario de la sala del rostro (Cueva de Terra Fina)
+gema_resina	cofre	cofre_legendario	abrir	-	1	1	1	bosque	Bosque · Cofre del muro (bosque01prototipo01.cats5.cofre)
+gema_baba	cofre	cofre_legendario	abrir	-	1	1	1	cueva	Terra Fina · Cofre del jefe (cuevaterrafinaprototipo01.jefe1.cofre)
+gema_humo	cofre	cofre_legendario	abrir	-	1	1	1	bosque	Bosque · Cofre del rebote (bosque01prototipo01.cats10.lugar.cofre)
+gema_rocio	cofre	cofre_legendario	abrir	-	1	1	1	bosque	Apostadero · Cofre de búsqueda (lugarapostadero.lugar.glifo)

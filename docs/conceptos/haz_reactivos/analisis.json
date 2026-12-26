@@ -1,0 +1,74 @@
+{
+ "fecha": "2026-12-19",
+ "autor": "Claude",
+ "titulo": "Reactivos con haz: toda la fila a la vez y sostener",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Ocho puzles con reactivos que ya existen (docs/MATRIZ_REACTIVOS.md): cinco de «toda la fila a la vez» (babas, bancales, setas, cristales, tinajas) y tres de «sostener cambia el resultado» (seto empapado, molino, caldera de niebla). No repite las tandas haz_y_flecha y haz_por_elemento ni el choque térmico. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. Haz de 4 casillas. «Aceptado» = se monta así; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "seto_empapado": {
+   "existe": "El seto que arde, el seto `mojable=si` (2 plantillas: dragon_seto_cofre, lf_mecha_bifurcada), el gancho de calor del haz sostenido.",
+   "falta": "Clave `empapado=si` (gotea, no arde); `calentar(segundos, elemento)` en el seto: los primeros ≈ 1,5 s lo secan (vapor) y luego arde como siempre. La flecha de fuego solo humea.",
+   "riesgo": "La matriz dice que hoy el seto mojable «dice que reacciona al agua y no cambia nada»: hay que arreglar esa previsión, o la jugadora verá que el agua tampoco hace nada.",
+   "mejora": "Si lo vuelves a mojar a medio secar, vuelve a gotear: el agua y el fuego se contestan.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "babas_en_fila": {
+   "existe": "La baba (seca con fuego, rota con tierra si está seca; plantilla humo_y_baba), el haz de fuego y el de púas, que atraviesan.",
+   "falta": "Que una baba seca vuelva a ablandarse con el tiempo (así la flecha no basta). Medir que el haz toca las tres. Plantilla y pruebas.",
+   "riesgo": "Si la baba seca no se ablanda, tres flechas de fuego y tres de tierra también lo resuelven: hace falta el reloj.",
+   "mejora": "Que la baba seca cruja al pisar cerca: se oye que ya está lista.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "molino_sube_reja": {
+   "existe": "El molino con giro realista por corriente y el molino por partes que engrana con un golpe de agua; el torno de dos marchas y las rejas de cuerda.",
+   "falta": "El chorro del haz como corriente del molino (gancho por paso, como `llenar_chorro`), la reja enrollada en el eje y el pestillo arriba.",
+   "riesgo": "Se parece al cubo del contrapeso (llenar y sube la reja): aquí lo nuevo es que al soltar se para. Si la reja baja rápido, frustra: que baje en ≈ 6 s.",
+   "mejora": "Que la poza haga espuma donde pega el chorro: se ve dónde apuntar.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "bancales_en_fila": {
+   "existe": "El bancal que germina con agua y el puente de raíces que crece con su bandera (plantillas puente_raices y raiz_sedienta).",
+   "falta": "Que el puente pida varias banderas a la vez (`tendido_si` con «y») y que un bancal regado se marchite si no lo acompañan los demás a tiempo.",
+   "riesgo": "Hay que comprobar que el haz de agua no se corta en el primer bancal (se corta en enemigos y muros, no en piezas del suelo).",
+   "mejora": "Que las tres raíces se trencen al crecer: se ve que las tres sostienen el puente.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "respiraderos_en_fila": {
+   "existe": "El respiradero completo (apagado por agua, vuelve solo, aviso al hincharse) y tres plantillas que lo usan (setas_veneno, rv14_setas_veneno, rg_puerta_escucha).",
+   "falta": "Solo la sala y medir el tiempo apagado con el haz; quizá una clave para el tiempo apagado por sala.",
+   "riesgo": "Si el tiempo apagado es largo, tres flechas seguidas también valen: que ≈ 5 s sea justo para tres flechas y holgado para el haz.",
+   "mejora": "Que al apagarse las setas goteen y bajen el sombrero: se ve de lejos cuáles están apagadas.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "cristales_a_la_vez": {
+   "existe": "El cristal que late con fuego, agua y tierra (`cristal cada=0`, señal `late`).",
+   "falta": "Una condición de simultaneidad: los tres con `late` dentro de una ventana corta (un contador con plazo o una regla `a_la_vez`).",
+   "riesgo": "Si el haz de agua se corta en el primer cristal, solo vale con fuego y tierra. Si los cristales están muy juntos, una explosión los toca a los tres.",
+   "mejora": "Que los tres latan con un tono musical que sube: juntos suenan como un acorde.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "tinajas_al_canal": {
+   "existe": "La tinaja que vuelca con tierra (`tinaja_vuelca`) y echa agua a su canal; el cuenco y el nivel que abren cosas.",
+   "falta": "Que el haz de púas vuelque cada tinaja de la línea, el cuenco que pide tres porciones de agua y el derrame fuera si se vuelca una contra otra.",
+   "riesgo": "Se parece a «Las dos rocas en fila» (misma idea con otra pieza). La regla de la flecha (vuelca la primera contra la segunda) es nueva y hay que hacerla legible.",
+   "mejora": "Que el canal se oscurezca al mojarse: se ve cuánta agua ha llegado.",
+   "coste": "medio",
+   "recomendacion": "a cambiar (decidir si aporta frente a la fila de rocas)"
+  },
+  "cortina_de_vapor": {
+   "existe": "La caldera de niebla (se calienta con fuego, suelta niebla; tierra la abolla) y la trampa de flechas (el agua la apaga un rato).",
+   "falta": "`calentar(segundos, elemento)` en la caldera con la niebla proporcional, y que la trampa de flechas no vea a través de la niebla.",
+   "riesgo": "El agua apaga la trampa de flechas: hay otra salida (agua + flecha a la trampa). Vale si se acepta como segunda solución; si no, trampa de piedra que el agua no apaga.",
+   "mejora": "Que el silbido de la caldera suba de tono mientras se calienta: se oye cuánta niebla habrá.",
+   "coste": "medio",
+   "recomendacion": "aceptar (con la trampa de agua como segunda solución)"
+  }
+ }
+}

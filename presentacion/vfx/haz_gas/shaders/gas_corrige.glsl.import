@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cie2n8rrty5p5"
+path="res://.godot/imported/gas_corrige.glsl-7db7f34d4cb72c623d215e451f679186.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/gas_corrige.glsl"
+dest_files=["res://.godot/imported/gas_corrige.glsl-7db7f34d4cb72c623d215e451f679186.res"]
+
+[params]
+

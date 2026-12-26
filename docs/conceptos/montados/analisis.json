@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-16",
+ "fecha": "2026-12-20",
  "autor": "Claude",
  "titulo": "Puzles ya montados (catálogo del generador)",
  "juego": true,
@@ -8,11 +8,11 @@
  "puzles": {
   "dos_riegos": {
    "existe": "Montado en PtAgua2, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAgua2.tscn (busca la sala 1) 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada, nada_sueltas).",
-   "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Sin notas de playtest.",
+   "falta": "Estado en el catálogo: ajustes.",
+   "riesgo": "Playtest: Cambiar el asset no se entiende que haya que hacer un haz de agua ahi",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
-   "recomendacion": "aceptar"
+   "recomendacion": "cambiar"
   },
   "lava_roca_peso": {
    "existe": "Montado en PtAgua2, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAgua2.tscn (busca la sala 2) 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada, nada_sin_agua).",
@@ -25,7 +25,7 @@
   "puente_raices": {
    "existe": "Montado en PtAgua2, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAgua2.tscn (busca la sala 3) 0 pruebas en el comprobador (0 de solución).",
    "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Sin notas de playtest.",
+   "riesgo": "Playtest: Revisar asset (las raices no me convencen) y habria que crear algun tipo de semilla para que se intuya \"aqui crece algosi le hecho agua).",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
@@ -33,18 +33,18 @@
   "dragon_seto_cofre": {
    "existe": "Montado en PtAgua2, sala 4. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAgua2.tscn (busca la sala 4) 4 pruebas en el comprobador (2 de solución; atajos cerrados: nada, nada_cofre).",
    "falta": "Estado en el catálogo: rechazado.",
-   "riesgo": "Playtest: No creo que sea bueno impedir recompensas.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "rechazar"
   },
   "puente_aliviadero": {
    "existe": "Montado en PtAgua2, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAgua2.tscn (busca la sala 5) 6 pruebas en el comprobador (3 de solución; atajos cerrados: anchos 5 8 12, nada, nada_cuerda).",
-   "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Sin notas de playtest.",
+   "falta": "Estado en el catálogo: ajustes.",
+   "riesgo": "Playtest: En concepto funciona pero no es legible tendria que poderse leer si hago estocurrira esto. Aqui parece que surgira un puente de la nada.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
-   "recomendacion": "aceptar"
+   "recomendacion": "cambiar"
   },
   "cofre_balsa": {
    "existe": "Montado en PtAgua2, sala 6. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAgua2.tscn (busca la sala 6) 5 pruebas en el comprobador (3 de solución; atajos cerrados: nada, nada_tapon).",
@@ -56,32 +56,32 @@
   },
   "riega_pulsador": {
    "existe": "Montado en PtAguaTierra, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAguaTierra.tscn (busca la sala 1) 0 pruebas en el comprobador (0 de solución).",
-   "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: Vale pero importante que la placa se entienda como \"necesito que eches agua\"",
+   "falta": "Estado en el catálogo: ajustes.",
+   "riesgo": "Playtest: Ver asset yo ahi no veo lo que dices..",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
-   "recomendacion": "aceptar"
+   "recomendacion": "cambiar"
   },
   "rio_lava": {
-   "existe": "Montado en PtAguaTierra, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAguaTierra.tscn (busca la sala 2) 0 pruebas en el comprobador (0 de solución).",
+   "existe": "Montado en PtAguaTierra, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAguaTierra.tscn (busca la sala 2) 5 pruebas en el comprobador (3 de solución; atajos cerrados: nada, nada_fuego).",
    "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: Vale, tambien podemos aceptar tierra como solución si pones un suelo.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
   },
   "puente_cuerda": {
    "existe": "Montado en PtAguaTierra, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAguaTierra.tscn (busca la sala 3) 0 pruebas en el comprobador (0 de solución).",
-   "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: Lo importante aqui es la ejecución de los assets aceptado el concepto.",
+   "falta": "Estado en el catálogo: ajustes.",
+   "riesgo": "Playtest: No usaria un puente asi, no es logico. Puedes poner un tronco con raices que lo bloquean.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
-   "recomendacion": "aceptar"
+   "recomendacion": "cambiar"
   },
   "escondite_muro": {
    "existe": "Montado en PtAguaTierra, sala 4. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAguaTierra.tscn (busca la sala 4) 0 pruebas en el comprobador (0 de solución).",
    "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: Este concepto puede ser usado mucho para esconder cosas.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
@@ -96,27 +96,83 @@
   },
   "balanza_rocas": {
    "existe": "Montado en PtAguaTierra, sala 6. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAguaTierra.tscn (busca la sala 6) 3 pruebas en el comprobador (2 de solución; atajos cerrados: nada).",
-   "falta": "Estado en el catálogo: ajustes.",
-   "riesgo": "Playtest: 26/11: revisa la hitbox de cuando empieza a empujar la roca pequeña; por lo demás bien (corregido, falta volver a jugarlo)",
+   "falta": "Estado en el catálogo: rechazado.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
-   "recomendacion": "cambiar"
+   "recomendacion": "rechazar"
   },
   "presa_barril": {
    "existe": "Montado en PtAguaTierra, sala 7. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtAguaTierra.tscn (busca la sala 7) 0 pruebas en el comprobador (0 de solución).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "b1_vereda_zarzas": {
+   "existe": "Montado en PtBosque01Tanda, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtBosque01Tanda.tscn (busca la sala 1) 5 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_flecha, nada_flechas_rapidas, nada).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "b1_antorchas_tronco": {
+   "existe": "Montado en PtBosque01Tanda, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtBosque01Tanda.tscn (busca la sala 2) 6 pruebas en el comprobador (2 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_una_raya, nada_flechas_rapidas, nada_cofre).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "b1_cortina_zarzas": {
+   "existe": "Montado en PtBosque01Tanda, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtBosque01Tanda.tscn (busca la sala 3) 5 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_flechas_rapidas, nada_haz, nada).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "b1_tres_braseros": {
+   "existe": "Montado en PtBosque01Tanda, sala 4. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtBosque01Tanda.tscn (busca la sala 4) 5 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_flechas_rapidas, nada_haz, nada_cofre).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "b1_antorcha_oculta": {
+   "existe": "Montado en PtBosque01Tanda, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtBosque01Tanda.tscn (busca la sala 5) 26 pruebas en el comprobador (3 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_sin_rebote, nada_cofre, nd_1_1, nd_1_2, nd_1_3, nd_1_4, nd_1_5, nd_2_1, nd_2_2, nd_2_3, nd_2_4, nd_2_5, nd_3_1, nd_3_2, nd_3_3, nd_3_4, nd_3_5, nd_4_1, nd_4_2, nd_4_3, nd_4_4, nd_4_5).",
    "falta": "Estado en el catálogo: ajustes.",
-   "riesgo": "Playtest: 26/11: el sonido no es agua fluyendo; un estanque vacío que llene el otro; las rocas de la explosión deben desaparecer (corregido, falta volver a jugarlo)",
+   "riesgo": "Playtest: No es resolvible",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "cambiar"
   },
-  "ruinas_trampa_viva": {
-   "existe": "Montado en PtCombate1, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate1.tscn (busca la sala 1) 3 pruebas en el comprobador (1 de solución; atajos cerrados: mapa estilo=ruinas luz=ruinas, nada).",
-   "falta": "Estado en el catálogo: ajustes.",
-   "riesgo": "Playtest: Añade verrancos a la sala",
+  "b1_doble_rebote": {
+   "existe": "Montado en PtBosque01Tanda, sala 6. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtBosque01Tanda.tscn (busca la sala 6) 67 pruebas en el comprobador (4 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_cofre, nu_13_m5m1, nu_13_m6m1, nu_13_6m3, nu_13_m4m1, nu_13_m3m1, nu_13_51, nu_13_40, nu_13_00, nu_23_m5m1, nu_23_m6m1, nu_23_6m3, nu_23_m4m1, nu_23_m3m1, nu_23_51, nu_23_40, nu_23_00, nu_33_m5m1, nu_33_m6m1, nu_33_6m3, nu_33_m4m1, nu_33_m3m1, nu_33_51, nu_33_40, nu_33_00, nu_14_m5m1, nu_14_m6m1, nu_14_6m3, nu_14_m4m1, nu_14_m3m1, nu_14_51, nu_14_40, nu_14_00, nu_24_m5m1, nu_24_m6m1, nu_24_6m3, nu_24_m4m1, nu_24_m3m1, nu_24_51, nu_24_40, nu_24_00, nu_34_m5m1, nu_34_m6m1, nu_34_6m3, nu_34_m4m1, nu_34_m3m1, nu_34_51, nu_34_40, nu_34_00, nd_1_3, nd_2_3, nd_3_3, nd_1_4, nd_2_4, nd_3_4, nd_0_5, nd_1_5, nd_2_5, nd_3_5, nd_4_5, nd_5_5, nd_6_5).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
-   "recomendacion": "cambiar"
+   "recomendacion": ""
+  },
+  "b2_farol_ruina": {
+   "existe": "Montado en PtBosque02Buscar, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtBosque02Buscar.tscn (busca la sala 2) 17 pruebas en el comprobador (7 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, atinar_ff, atinar_fff, nada_ff_br_6, nada_ff_br_12, nada_ff_3_1, nada_fff_br_6, nada_fff_br_12, nada_fff_3_1, nada_cofre).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "ruinas_trampa_viva": {
+   "existe": "Montado en PtCombate1, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate1.tscn (busca la sala 1) 3 pruebas en el comprobador (1 de solución; atajos cerrados: mapa estilo=ruinas luz=ruinas, nada).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
   },
   "arena_reactiva": {
    "existe": "Montado en PtCombate1, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate1.tscn (busca la sala 2) 3 pruebas en el comprobador (2 de solución; atajos cerrados: nada).",
@@ -128,24 +184,24 @@
   },
   "emboscada_goblins": {
    "existe": "Montado en PtCombate1, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate1.tscn (busca la sala 3) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
-   "falta": "Estado en el catálogo: ajustes.",
-   "riesgo": "Playtest: Haz una sala mas pequeña",
-   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
-   "coste": "montado",
-   "recomendacion": "cambiar"
-  },
-  "limos_entre_columnas": {
-   "existe": "Montado en PtCombate1, sala 4. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate1.tscn (busca la sala 4) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
    "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: La mejor sala de combate pero no se como se puede pasar.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
   },
+  "limos_entre_columnas": {
+   "existe": "Montado en PtCombate1, sala 4. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate1.tscn (busca la sala 4) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
+   "falta": "Estado en el catálogo: ajustes.",
+   "riesgo": "Playtest: Revisa la sala y que  sea resolvible. Pero el combate es bueno.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
   "arqueros_a_cubierto": {
    "existe": "Montado en PtCombate1, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate1.tscn (busca la sala 5) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
    "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: Haria la sala mas compacta pero bien",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
@@ -161,18 +217,18 @@
   "mojados_y_debiles": {
    "existe": "Montado en PtCombate2, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate2.tscn (busca la sala 1) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
    "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: Es importante el tamaño de la sala para poder ver si seria visible todo desde una posición inicial. Si confirmas ese detalle aceptado.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
   },
   "carga_y_tirador": {
    "existe": "Montado en PtCombate2, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate2.tscn (busca la sala 2) 4 pruebas en el comprobador (1 de solución; atajos cerrados: nada, barril_hueco, setos_barril).",
-   "falta": "Estado en el catálogo: ajustes.",
-   "riesgo": "Playtest: Los guerreros tienen que ser una amenaza inmediata y el arquero una amenaza incipiente. Da opciones de echar resina (una tinaja de resina) para controlar o barriles para que haya formas de destruirlo.",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
-   "recomendacion": "cambiar"
+   "recomendacion": "aceptar"
   },
   "escudos_en_la_hierba": {
    "existe": "Montado en PtCombate2, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate2.tscn (busca la sala 3) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
@@ -201,18 +257,18 @@
   "brasa_y_agua": {
    "existe": "Montado en PtCombate2, sala 6. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate2.tscn (busca la sala 6) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
    "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: Limo de fuego directamente.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
   },
   "manada_al_salto": {
    "existe": "Montado en PtCombate2, sala 7. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate2.tscn (busca la sala 7) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
-   "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: Esto solo funciona si el muro de agua/fuego no detiene que el animal salte.",
+   "falta": "Estado en el catálogo: rechazado.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
-   "recomendacion": "aceptar"
+   "recomendacion": "rechazar"
   },
   "devuelve_la_flecha": {
    "existe": "Montado en PtCombate3, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtCombate3.tscn (busca la sala 1) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
@@ -277,6 +333,30 @@
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "rechazar"
+  },
+  "b1_postigos_gemelos": {
+   "existe": "Montado en PtDobleSolucion, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtDobleSolucion.tscn (busca la sala 1) 6 pruebas en el comprobador (3 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_estrecho, nada_tarde).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "b2_luz_prestada": {
+   "existe": "Montado en PtDobleSolucion, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtDobleSolucion.tscn (busca la sala 2) 8 pruebas en el comprobador (5 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_senuelo, control_desfase).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "r2_relevo_cantera": {
+   "existe": "Montado en PtDobleSolucion, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtDobleSolucion.tscn (busca la sala 3) 4 pruebas en el comprobador (2 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, control).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
   },
   "piedra_pista": {
    "existe": "Montado en PtEmpujePulso, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtEmpujePulso.tscn (busca la sala 1) 0 pruebas en el comprobador (0 de solución).",
@@ -670,6 +750,30 @@
    "coste": "montado",
    "recomendacion": ""
   },
+  "hz_foso_cofre": {
+   "existe": "Montado en PtHazElementos, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtHazElementos.tscn (busca la sala 2) 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada_sin_sostener, nada_flecha).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "hz_rocas_en_fila": {
+   "existe": "Montado en PtHazElementos, sala 4. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtHazElementos.tscn (busca la sala 4) 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada_flecha, nada_a_mano).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "hz_limos_al_agua": {
+   "existe": "Montado en PtHazElementos, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtHazElementos.tscn (busca la sala 5) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
   "charca_helada": {
    "existe": "Montado en PtHielo, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtHielo.tscn (busca la sala 1) 0 pruebas en el comprobador (0 de solución).",
    "falta": "Estado en el catálogo: pendiente.",
@@ -679,7 +783,7 @@
    "recomendacion": ""
   },
   "muro_fuego_raices": {
-   "existe": "Montado en PtLineaCueva, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtLineaCueva.tscn (busca la sala 1) 6 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_flechas_rapidas, nada, nada_flecha_centro, rebrota).",
+   "existe": "Montado en PtLineaCueva, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtLineaCueva.tscn (busca la sala 1) 5 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_flechas_rapidas, nada, rebrota).",
    "falta": "Estado en el catálogo: ajustes.",
    "riesgo": "Playtest: No puedo pasar el puzzle",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
@@ -693,6 +797,14 @@
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "cambiar"
+  },
+  "b2_luz_esquina": {
+   "existe": "Montado en PtLuzEsquina, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtLuzEsquina.tscn (busca la sala 1) 10 pruebas en el comprobador (6 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, control_0, control_1, control_2).",
+   "falta": "Estado en el catálogo: pendiente.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
   },
   "roca_tras_seto": {
    "existe": "Montado en PtNuevos1, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtNuevos1.tscn (busca la sala 3) 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada, nada_solo_quemar).",
@@ -711,7 +823,7 @@
    "recomendacion": ""
   },
   "rebote_brasero_pared": {
-   "existe": "Montado en PtNuevos1, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtNuevos1.tscn (busca la sala 5) 16 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque, nd_8_2, nd_8_3, nd_8_4, nd_8_5, nd_8_6, nd_8_7, nd_7_6, nd_6_7, nd_8_4b, nd_8_5b, nd_8_6b, nd_8_7b, nada_sin_rebote, nada_cofre).",
+   "existe": "Montado en PtNuevos1, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtNuevos1.tscn (busca la sala 5) 17 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque, nd_8_2, nd_8_3, nd_8_4, nd_8_5, nd_8_6, nd_8_7, nd_7_6, nd_6_7, nd_8_4b, nd_8_5b, nd_8_6b, nd_8_7b, nada_sin_rebote, nada_cofre, capilla_cerrada).",
    "falta": "Estado en el catálogo: pendiente.",
    "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
@@ -857,7 +969,7 @@
   "cb_fuego_y_agua": {
    "existe": "Montado en PtRuinasPuzles, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtRuinasPuzles.tscn (busca la sala 2) 6 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_solo_br, nada_solo_pila, nada_equivocado).",
    "falta": "Estado en el catálogo: aceptado.",
-   "riesgo": "Playtest: 6/12 Pablo: aceptado. Repensar la pila para que sea un dispositivo o mecanismo que se lea que se activa con agua.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
@@ -922,6 +1034,86 @@
    "existe": "Montado en PtTabiquesRuinas, sala 6. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTabiquesRuinas.tscn (busca la sala 6) 4 pruebas en el comprobador (1 de solución; atajos cerrados: nada, nada_reja, nada_solo_a).",
    "falta": "Estado en el catálogo: aceptado.",
    "riesgo": "Playtest: Aceptado en playtest (dicho a Claude el 28/11).",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_regla_agua": {
+   "existe": "Montado en PtTierra, sala 1. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 1) 1 pruebas en el comprobador (1 de solución).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_piedra_encaja": {
+   "existe": "Montado en PtTierra, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 2) 1 pruebas en el comprobador (1 de solución).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_muro_sima": {
+   "existe": "Montado en PtTierra, sala 3. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 3) 1 pruebas en el comprobador (1 de solución).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_rocas_sima": {
+   "existe": "Montado en PtTierra, sala 4. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 4) 1 pruebas en el comprobador (1 de solución).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_empujar_sima": {
+   "existe": "Montado en PtTierra, sala 5. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 5) 1 pruebas en el comprobador (1 de solución).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_columna_puente": {
+   "existe": "Montado en PtTierra, sala 6. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 6) 1 pruebas en el comprobador (1 de solución).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_balanza": {
+   "existe": "Montado en PtTierra, sala 7. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 7) 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada_poco, nada_pasarse).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_ascensor": {
+   "existe": "Montado en PtTierra, sala 8. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 8) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_losa_viaja": {
+   "existe": "Montado en PtTierra, sala 9. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 9) 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tierra_sube_agua": {
+   "existe": "Montado en PtTierra, sala 10. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtTierra.tscn (busca la sala 10) 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada, nada_una).",
+   "falta": "Estado en el catálogo: aceptado.",
+   "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
    "coste": "montado",
    "recomendacion": "aceptar"
@@ -1046,6 +1238,14 @@
    "coste": "montado",
    "recomendacion": ""
   },
+  "b2_jabali_arquero": {
+   "existe": "Montado en sin nivel de playtest. 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
   "cb_brasa_placa_pinchos": {
    "existe": "Montado en sin nivel de playtest. 7 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_solo_brasa, nada_solo_placa, nada_sin_pi, nada_equivocado).",
    "falta": "Estado en el catálogo: aceptado. No está en ningún nivel Pt*: no se puede jugar suelto.",
@@ -1136,6 +1336,70 @@
   },
   "fuga_reja_reloj": {
    "existe": "Montado en sin nivel de playtest. 6 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=4 sala_max=7 estilo=cueva luz=cueva, ventana, nada, nada_fuego, nada_cofre).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "gm_arbol_giamonios": {
+   "existe": "Montado en sin nivel de playtest. 4 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_fuego).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "gm_ascensor_flotador": {
+   "existe": "Montado en sin nivel de playtest. 4 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_fuego).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "gm_calabozo_inundado": {
+   "existe": "Montado en sin nivel de playtest. 5 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=4 sala_max=7 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_agua, nada_cofre).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "gm_molino": {
+   "existe": "Montado en sin nivel de playtest. 4 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_agua).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "gm_pozo_claustro": {
+   "existe": "Montado en sin nivel de playtest. 5 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_flecha, nada_fuego).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "gm_quinta_celda": {
+   "existe": "Montado en sin nivel de playtest. 11 pruebas en el comprobador (2 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_sin_rebote, nada_agua, nd_2_2, nd_3_1, nd_4_1, nd_4_3, nd_4_5).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "gm_tres_obras": {
+   "existe": "Montado en sin nivel de playtest. 6 pruebas en el comprobador (2 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_dos, nada_sin_fuego).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "gm_umbral_tierra": {
+   "existe": "Montado en sin nivel de playtest. 4 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_agua_fuego).",
    "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
    "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
@@ -1312,6 +1576,30 @@
   },
   "t3c_prensa_reja": {
    "existe": "Montado en sin nivel de playtest. 4 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_solo_reja, nada_solo_losa).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "tf_grieta_brasero": {
+   "existe": "Montado en sin nivel de playtest. 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "tf_guardia_limos": {
+   "existe": "Montado en sin nivel de playtest. 2 pruebas en el comprobador (1 de solución; atajos cerrados: nada).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "tf_puente_dos_cuerdas": {
+   "existe": "Montado en sin nivel de playtest. 2 pruebas en el comprobador (1 de solución; atajos cerrados: media).",
    "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
    "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",

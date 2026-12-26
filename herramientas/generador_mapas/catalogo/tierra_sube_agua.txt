@@ -1,0 +1,31 @@
+; catalogo tierra_sube_agua
+; titulo La tierra no cruza el agua: la sube
+; tipo paso
+; necesita tierra
+; papel ensena tierra
+; validacion aceptado
+; pide echar tierra al estanque dos veces: se hunde, el nivel sube y rebosa al canal
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 20/12/2026 · Tanda tierra_identidad, lámina 9, ACEPTADA por Pablo (F6). Un estanque cerrado de 2 × 2 y, al norte, un canal de una casilla con el fondo más alto
+;  (`fondo`). Cada carga de tierra que se hunde DESPLAZA agua (`TierraHundida.DESPLAZA_U3`): con una el agua no llega al canal; con dos rebosa, el canal se moja y su
+;  nivel abre la reja. La tierra nunca hace puente en el agua, pero la empuja. (La lámina ponía una rueda: el rebose es un golpe de agua, no una corriente que la sostenga.)
+; prueba solucion A: golpe tierra 4:4 con ninguno desde 4:5, tierra 4:4 con ninguno desde 4:5, tierra 4:4 con ninguno desde 4:5 | espera rj abierta | max 8
+; prueba nada: reposo 1 | nunca rj abierta | durante 10
+; prueba nada_una: golpe tierra 4:4 con ninguno desde 4:5, tierra 4:4 con ninguno desde 4:5 | nunca rj abierta | durante 6
+####R####
+#.......#
+#..#c#..#
+#..#cc#.#
+#..#cc#.#
+#.......#
+#.......#
+####.####
+; pieza rj puerta 4 0 modelo=reja
+; pieza estanque cuenca 4 3 celdas=4,3..5,4 nivel=0.4
+; pieza canal cuenca 4 2 fondo=0.6
+; pieza nv nivel 4 2 objetivo=0.03
+; puzle abre cuando=nv.alcanzado hace=rj.abrir

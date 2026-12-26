@@ -1,0 +1,113 @@
+{
+ "nota": "Entrega de las variantes por forma del hechizo (21/12/2026). La lee escenas/revision_reactivos.gd con `-- formas`.",
+ "piezas": [
+  {
+   "id": "f_jarron",
+   "sello": "jarron",
+   "titulo": "Jarrón",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "agua",
+    "fuego+flecha"
+   ],
+   "probar": "Tócalo con el fuego solo (pegado a él). Luego cógelo con E, o dale con la flecha."
+  },
+  {
+   "id": "f_barril",
+   "sello": "barril",
+   "titulo": "Barril",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "fuego+flecha",
+    "fuego+haz"
+   ],
+   "probar": "¿Cuánto tarda en explotar con el toque, con la flecha y con el haz sostenido?"
+  },
+  {
+   "id": "f_barril_pequeno",
+   "sello": "barril_pequeno",
+   "titulo": "Barril pequeño",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "fuego+flecha",
+    "fuego+haz"
+   ],
+   "probar": "Préndelo con el toque: ¿da tiempo a cogerlo y lanzarlo?"
+  },
+  {
+   "id": "f_brasero",
+   "sello": "brasero",
+   "titulo": "Brasero",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "fuego+flecha",
+    "fuego+haz"
+   ],
+   "probar": "Enciéndelo y luego mantén el haz sobre él."
+  },
+  {
+   "id": "f_seto",
+   "sello": "seto",
+   "titulo": "Seto",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "fuego+flecha",
+    "fuego+haz"
+   ],
+   "probar": "Flecha frente a haz sostenido: ¿se nota que el haz lo consume antes?"
+  },
+  {
+   "id": "f_tronco_resina",
+   "sello": "tronco_resina",
+   "titulo": "Tronco",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "fuego+flecha",
+    "fuego+haz"
+   ],
+   "probar": "Lo mismo con el tronco."
+  },
+  {
+   "id": "f_caja",
+   "sello": "caja",
+   "titulo": "Caja",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "fuego+flecha",
+    "fuego+haz"
+   ],
+   "probar": "Lo mismo con la caja."
+  },
+  {
+   "id": "f_seta",
+   "sello": "seta",
+   "titulo": "Seta",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "fuego+flecha",
+    "fuego+haz"
+   ],
+   "probar": "Toque o flecha la asan. ¿Y si sigues con el haz?"
+  },
+  {
+   "id": "f_colmena",
+   "sello": "colmena",
+   "titulo": "Colmena",
+   "antes": "",
+   "libro": [
+    "fuego",
+    "fuego+flecha",
+    "fuego+haz"
+   ],
+   "probar": "Tócala con el fuego solo; reinicia con F5 y tírale la flecha."
+  }
+ ]
+}

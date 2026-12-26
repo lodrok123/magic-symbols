@@ -291,8 +291,8 @@ func _resto() -> void:
 	# nube de veneno: el aire la empuja, el calor la quema
 	var nube: NubeVeneno3D = NubeVeneno3D.crear(_m._props, Vector3(3.5, 0.0, 3.5), 60.0, 1.0, null)
 	await process_frame
-	_ok("nube de veneno: aire y calor sin etiquetas reaccionan; humedad, frío, corriente, sólido denso, magma y naturaleza no",
-		nube.spell_reacts(calor) and nube.spell_reacts(soplo, Vector3.ZERO, _h(soplo)) and not nube.spell_reacts(humedo) and not nube.spell_reacts(frio) and not nube.spell_reacts(rayo)
+	_ok("nube de veneno: aire, calor y humedad (22/12: el agua la lava) reaccionan; frío, corriente, sólido denso, magma y naturaleza no",
+		nube.spell_reacts(calor) and nube.spell_reacts(soplo, Vector3.ZERO, _h(soplo)) and nube.spell_reacts(humedo) and not nube.spell_reacts(frio) and not nube.spell_reacts(rayo)
 		and not nube.spell_reacts(pesado) and not nube.spell_reacts(magma) and not nube.spell_reacts(natur))
 
 	# trampa de pared: la apaga el agua o el hielo

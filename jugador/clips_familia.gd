@@ -107,6 +107,10 @@ const FUENTE_CLIPS_UAL: Dictionary = {
 	"ruta": RUTA_CLIPS_UAL, "referencia": "Idle", "alinear_extra": DEDOS_ALINEAR, "clips": {
 		"UAL_Conjuro1Entrar": "Spell_Simple_Enter", "UAL_Conjuro2Mantener": "Spell_Simple_Idle",
 		"UAL_Conjuro3Soltar": "Spell_Simple_Shoot", "UAL_Conjuro4Salir": "Spell_Simple_Exit",
+		# 18/12/2026 (Pablo: «busca una animación para saltar»): el salto de UAL en tres partes, encadenado por Jugador3D._animar_salto. Jump_Start (1,33 s: la cadera sube de
+		# 0,5 a 0,9 en los primeros 0,1 s y el resto es la pose de subida), Jump (el Jump_Loop, en el aire, 2,5 s en bucle) y Jump_Land (1,27 s: se agacha hasta 0,4 a los 0,2 s y
+		# a los 0,8 s ya está de pie). Godot quita el «_Loop» al importar.
+		"UAL_SaltoInicio": "Jump_Start", "UAL_SaltoAire": "Jump", "UAL_SaltoCae": "Jump_Land",
 	}}
 ## UAL 2 (25/11, Pablo, tras la galería LabGaleriaUAL3D): dos clips de la segunda librería de Quaternius (CC0; arte/ual/ual2_standard_mixamo.glb). Instantes medidos con
 ## herramientas/medidas_clips_ual.gd (Pj3D.INSTANTE_CLIP):

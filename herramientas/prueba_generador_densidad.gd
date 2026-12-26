@@ -38,7 +38,7 @@ var _claves_puzle: Dictionary = {}
 
 func _initialize() -> void:
 	var t0: int = Time.get_ticks_msec()
-	_claves_puzle = (load("res://escenas/puzle.gd") as Script).get_script_constant_map()["CLAVES"]
+	_claves_puzle = Puzle3D.CLAVES   # heredada de escenas/puzle/puzle_datos.gd: get_script_constant_map() de puzle.gd ya no la trae
 	_serie()
 	_densidad_y_bioma()
 	_raros()

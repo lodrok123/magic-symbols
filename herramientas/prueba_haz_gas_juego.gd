@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## PRUEBA (y capturas) DEL HAZ DE GAS TOON EN EL JUEGO (9/11/2026; presentacion/vfx/toy/haz_gas_juego.gd + laboratorios/haz_gas/). NECESITA VENTANA para lo de GPU:
+## PRUEBA (y capturas) DEL HAZ DE GAS TOON EN EL JUEGO (9/11/2026; presentacion/vfx/toy/haz_gas_juego.gd + presentacion/vfx/haz_gas/). NECESITA VENTANA para lo de GPU:
 ##   godot --path . --resolution 1280x720 --script res://herramientas/prueba_haz_gas_juego.gd -- [carpeta] [casos separados por comas]
 ##   godot --headless --path . --script res://herramientas/prueba_haz_gas_juego.gd        → sin RenderingDevice: AVISO y comprueba el FALLBACK (el FuegoToy de siempre)
 ## Casos (Bosque 01 y el lab de puzles de fuego): aire, aire_diagonal, muro, muro_diagonal, esquina, roca, bloque, goblin, goblins_fila, barrera, cornisa, largo (ᛁ×6), dragon.

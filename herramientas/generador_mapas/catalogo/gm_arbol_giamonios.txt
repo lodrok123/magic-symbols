@@ -1,0 +1,24 @@
+; catalogo gm_arbol_giamonios
+; titulo Regar el árbol de Giamonios
+; tipo paso
+; necesita agua+flecha
+; bioma ruinas
+; espejo no
+; validacion pendiente
+; pide agua
+; diseno 19/12/2026 · Gondemunde, H4. En el claustro, el árbol joven de Giamonios está seco: es un tocón con sus raíces muertas metidas bajo las losas. Delante, el canal del claustro (agua honda, no se pisa) corta el paso. Un golpe de agua a sus raíces lo riega: el tocón brota y sus raíces tienden un paso sobre el canal (atajo cárcel ↔ claustro). Mecanismo de `puente_raices` (aceptado): bancal que germina con agua (aquí con el modelo del tocón, que responde a la nota de Pablo «que se intuya: aquí crece algo») y puente de raíces. Pendiente: la pieza del árbol de Giamonios que reverdece.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua raiz desde 4:6 | espera trama tendido | max 12 | cruza 4:6 a 4:2
+; prueba nada: nunca trama tendido | durante 5
+; prueba nada_fuego: golpe fuego raiz desde 4:6 | nunca trama tendido | durante 5
+#########
+#########
+##.....##
+##~~~~~##
+##~~~~~##
+##.....##
+##.....##
+.........
+; pieza raiz bancal 4 5 flag=$NIVEL.$ID.riego modelo=tocon dir=n
+; pieza trama puente 4 4 celdas=4,4+4,3 estilo=raices dir=n tendido_si=flag.$NIVEL.$ID.riego
+; puzle crece cuando=raiz.germino hace=trama.tender

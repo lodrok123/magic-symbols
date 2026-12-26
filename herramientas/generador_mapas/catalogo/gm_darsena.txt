@@ -1,0 +1,27 @@
+; catalogo gm_darsena
+; titulo La dársena partida
+; tipo premio
+; necesita agua+flecha | tierra+suelo+flecha
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cofre.abierto
+; diseno Gondemunde · Regreso. El embarcadero tiene dos tramos caídos. Uno conserva sus tablas en el agua y el otro ha quedado en seco.
+; alternativa A Riega el embudo para devolver el agua al dique y hacer flotar las tablas.
+; alternativa B Tiende losas de Tierra por la grieta seca. Compara qué le pasa a esa misma página sobre el agua.
+###########
+#.........#
+#.........#
+#cccc#____#
+#cccc#____#
+#.........#
+#.........#
+#.........#
+...........
+; pieza dique cuenca 1 3 celdas=1,3..4,4
+; pieza fuente manantial 1 3 caudal=3 volumen=0 rampa=no inicia=no
+; pieza tablas puente_tablas 3 4 celdas=3,4+3,3 margen=0.2
+; pieza boca pulsador 1 5 modo=agua
+; puzle llena cuando=boca.pulsado hace=fuente.abrir_cauce(3,100)
+; pieza cofre cofre 8 1 abierto=$NIVEL.$ID.cofre da=oro:35

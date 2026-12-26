@@ -9,7 +9,7 @@
 ####,vv...........,,,,~#####
 ###,,,.............,,,~~####
 ###,,gg..RRRRRRR....,v~~####
-##vggggg.RRRRRRRm...,,~~~###
+##vggggg.RRRRRRR....,,~~~###
 ##,gg..ggRRRRRRRgggggg,~~###
 ##v,,...g...gg.....ggggbbgg#
 ###v,,.......gg....vv,v~####
@@ -22,9 +22,9 @@
 ############gg##############
 ############Sg##############
 ############gg##############
-############################
-############################
-############################
+##gggg##############ggg#####
+##gggg##############ggg#####
+##gggg##############ggg#####
 ############################
 ; ======================================================================================================================
 ;  Nivel «CabanaGuardabosques», 28 × 28. Lugar único hecho a mano (12/12/2026) desde herramientas/cabana_kit/mapa_cabana.py.
@@ -39,6 +39,7 @@
 ; pieza cab_lenera decorado 14 10 modelo=lenera_pizarra dx=0.2 dz=0.55
 ; pieza cab_castano decorado 19 9 modelo=castano_trasmocho
 ; pieza cab_cancela decorado 17 12 modelo=cancela_madera
+; pieza cab_torre decorado 8 9 modelo=torre_guardabosques
 ; pieza cab_muro0 decorado 17 9 modelo=prov_rock_wall_01 giro=90
 ; pieza cab_muro1 decorado 17 10 modelo=prov_rock_wall_02 giro=90
 ; pieza cab_muro2 decorado 17 11 modelo=prov_rock_wall_01 giro=90
@@ -58,9 +59,12 @@
 ; pieza cab_pila decorado 15 12 modelo=cuenco_piedra dx=0.25 dz=0.2
 ; pieza cab_carro decorado 18 11 modelo=carro_fardos dz=-0.2
 ; pieza cab_tocon_hueco decorado 7 15 modelo=tocon_hueco
-; pieza cab_bayas decorado 8 9 modelo=arbusto_bayas dx=0.2
+; pieza cab_bayas decorado 5 9 modelo=arbusto_bayas dx=0.2
 ; pieza cab_arbusto decorado 18 15 modelo=arbusto_flores
 ; pieza cab_sauce decorado 21 16 modelo=sauce
 ; pieza cab_abedul0 decorado 5 15 modelo=abedul_amarillo
 ; pieza cab_abedul1 decorado 9 18 modelo=abedul_amarillo
 ; pieza cab_tocon_roca decorado 16 18 modelo=tocon_roca
+; pieza cab_hoja_torre nota 21 24 titulo=Hoja_de_Leonardo flag=cabanaguardabosques.hoja.torre texto=Desde_la_vigía_se_ve_todo_el_bosque._/_Tres_noches_seguidas_vi_la_misma_sombra_bajar_de_las_peñas_del_norte_y_meterse_bajo_tierra._/_No_es_un_animal_cualquiera._Es_el_Canouro,_y_su_madriguera_está_más_cerca_de_lo_que_nadie_cree.
+; pieza cab_hoja_final nota 4 24 titulo=La_última_hoja_de_Leonardo flag=cabanaguardabosques.hoja.final texto=En_Sumicio_nadie_me_creyó,_así_que_lo_haré_solo._/_Llevo_meses_cavando_bajo_la_cabaña,_cada_noche_un_poco_más_cerca_de_la_madriguera_de_la_bestia._/_Si_alguien_lee_esto_y_yo_no_he_vuelto,_el_túnel_sigue_abierto._La_trampilla_está_bajo_la_alfombra._Lleva_fuego.
+; pieza cab_trampilla salida 5 25 a=PtCanouroJefe:inicio modo=usar marca=no

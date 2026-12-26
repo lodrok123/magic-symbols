@@ -1,0 +1,29 @@
+extends SceneTree
+## Choques entre PLANTILLAS (una dentro de la tolerancia de otra), con los candidatos para Carga.
+
+func _initialize() -> void:
+	for cand in ["R,DL,R,UL", "R,DL,R", "R|R|DR|DL"]:
+		var v: Dictionary = TrazosRectos.SELLOS.duplicate()
+		v["retardo"] = cand
+		var nombres: Array = v.keys()
+		var choques: Array = []
+		var minimo := 999
+		for i in range(nombres.size()):
+			for j in range(nombres.size()):
+				if i == j:
+					continue
+				var d: Dictionary = TrazosRectos.distancia(TrazosRectos.texto_a_gesto(v[nombres[i]]), TrazosRectos.texto_a_gesto(v[nombres[j]]))
+				if bool(d["dentro"]) and i < j:
+					choques.append("%s/%s (%d)" % [nombres[i], nombres[j], int(d["coste"])])
+				if int(d["coste"]) < minimo:
+					minimo = int(d["coste"])
+		print("Carga = %-12s choques: %s · separación mínima: %d pasos" % [cand, str(choques), minimo])
+	# Lo mismo para el vocabulario actual de elementos.
+	var e: Dictionary = TrazosRectos.ELEMENTOS
+	var ch: Array = []
+	for a in e:
+		for b in e:
+			if String(a) < String(b) and bool(TrazosRectos.distancia(TrazosRectos.texto_a_gesto(e[a]), TrazosRectos.texto_a_gesto(e[b]))["dentro"]):
+				ch.append("%s/%s" % [a, b])
+	print("Elementos: choques ", ch)
+	quit()

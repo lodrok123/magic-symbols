@@ -1,0 +1,39 @@
+; catalogo qe_polvora_ventana
+; titulo Pólvora tras la ventana
+; tipo paso
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto rj.abierta
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 2
+; diseno La soga de la reja está dentro de una ruina a la que no se entra. Por la ventana se ven un seto y un barril: el fuego pasa del seto al barril, y la explosión quema la soga. (química del entorno, 22/12/2026)
+; alternativa A: Una flecha al seto por la ventana.
+; alternativa B: En diagonal, directo al barril.
+; alternativa C: El haz por la ventana.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego ma con flecha desde 8:5 | espera rj abierta | max 10 | abre cofre
+; prueba solucion B: golpe fuego ba con flecha desde 9:5 | espera rj abierta | max 10
+; prueba solucion C: golpe fuego ma con linea_x desde 8:4 | espera rj abierta | max 10
+; prueba nada_muro: golpe fuego 8:2 con linea_z desde 8:4 | nunca rj abierta | durante 10
+; prueba nada_raido: golpe fuego 8:2 con raido desde 8:4 | nunca rj abierta | durante 10
+; prueba nada_reja: golpe fuego rj con flecha desde 1:4 | nunca rj abierta | durante 6
+; prueba nada_paso: no_cruza 8:4 a 8:2
+###########
+#.###...z##
+#.###....##
+#.######..#
+#.........#
+#.........#
+#.........#
+...........
+; muros_ruina 0 0 10 3
+; pieza cofre cofre 1 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza rj puerta 1 2 modelo=reja
+; pieza ma seto 8 1
+; pieza cp colgante 6 1 tipo=contrapeso lado=n
+; pieza ba barril 7 1
+; pieza mv decorado 8 3 modelo=ss_wall_dmg_02 bajo=si
+; puzle abre cuando=cp.tira hace=rj.abrir

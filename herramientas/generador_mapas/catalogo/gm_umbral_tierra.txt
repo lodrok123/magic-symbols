@@ -1,0 +1,27 @@
+; catalogo gm_umbral_tierra
+; titulo La cima y el umbral de la Mourindade (primer uso de la tierra)
+; tipo paso
+; necesita tierra
+; bioma ruinas
+; espejo no
+; entrada s
+; bocas n
+; validacion pendiente
+; pide tierra
+; resuelto rj.abierta
+; diseno 19/12/2026 · Gondemunde, T6 + T7. Arriba de la torre, el cofre legendario con el SELLO DE TIERRA (la gran recompensa, Pablo 19/12; aquí el kit de playtest ya trae la tierra). Bajando, el umbral clausurado de la Mourindade, que se ve desde el principio, se abría con un contrapeso: su placa de contrapeso está vacía. El primer uso de la tierra: una piedra de tierra sobre la placa, el contrapeso baja y el umbral se abre (paso a Ruinas 02). Agua y fuego no pesan. Mecanismo de `cb_contrapeso_mazo` (aceptado 6/12). La prueba de la cima (jefe o prueba grande) está sin decidir y no va en esta sala.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra peso con suelo desde 3:4 | espera peso activo | max 3 | espera rj abierta | max 4 | cruza 1:5 a 3:0
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_agua_fuego: golpe agua peso desde 3:5 | golpe fuego peso desde 3:5 | nunca rj abierta | durante 4
+###R###
+#.....#
+#.....#
+#..p..#
+#.....#
+#C....#
+.......
+; pieza rj puerta 3 0 modelo=reja
+; pieza peso pulsador 3 3 modo=presencia peso=1
+; puzle abre cuando=peso.pulsado hace=rj.abrir
+; pieza cofre cofre 1 5 abierto=$NIVEL.$ID.cofre da=oro:60+pocion:2

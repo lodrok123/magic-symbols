@@ -21,12 +21,32 @@ var resultado: Dictionary = {}       ## lo que devolvió `Lanzables.aplicar` (lo
 var aterrizado: bool = false
 var _t: float = 0.0
 var _dura: float = 0.5
+## 21/12/2026 (choques, `nucleo/choques_3d.gd`): si hay un muro o una puerta en el arco, vuela hasta tocarlo, y de ahí cae a la última casilla libre.
+const Choques = preload("res://nucleo/choques_3d.gd")
+const G_CAIDA: float = 22.0              ## u/s² de la caída tras el choque
+var choca_en: Dictionary = {}            ## lo que devolvió `Choques.muro_en_vuelo` ({} = llega sin tocar nada)
+var _vuelo: Vector3 = Vector3.INF        ## a donde iba el arco antes del choque
+var _t_cae: float = -1.0
 var _gota_resina: MeshInstance3D = null   ## la bola de la bomba de resina (gota con la punta hacia atrás)
+
+
+## Mira el arco de `desde` a `hasta` y, si algo lo corta, cambia `hasta` por la casilla donde cae. Lo llama `Lanzables.lanzar` antes de ponerlo en el mundo.
+func mirar_muros() -> void:
+	if not Choques.LANZABLES or Terreno3D.fuente == null or not Terreno3D.hay_mundo():
+		return
+	choca_en = Choques.muro_en_vuelo(desde, hasta, Lanzables.ALTO_ARCO)
+	if choca_en.is_empty():
+		return
+	_vuelo = hasta
+	var c: Vector2i = choca_en["celda"]
+	hasta = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 
 
 func _ready() -> void:
 	position = desde
-	var plano: float = Vector2(hasta.x - desde.x, hasta.z - desde.z).length()
+	if _vuelo == Vector3.INF:
+		_vuelo = hasta
+	var plano: float = Vector2(_vuelo.x - desde.x, _vuelo.z - desde.z).length()
 	_dura = maxf(0.2, plano / Lanzables.VEL)
 	var esfera := SphereMesh.new()
 	esfera.radius = RADIO_BOLA
@@ -58,13 +78,33 @@ func _process(delta: float) -> void:
 	if aterrizado:
 		return
 	_t += delta
+	if _t_cae >= 0.0:
+		_caer(delta)
+		return
 	var u: float = clampf(_t / _dura, 0.0, 1.0)
-	var p: Vector3 = desde.lerp(hasta, u)
+	if not choca_en.is_empty() and u >= float(choca_en["u"]):
+		position = choca_en["punto"]
+		_t_cae = 0.0
+		Sfx.play(self, "clavar", 1.4)                       # el golpe seco contra el muro
+		VfxPuzle3D.polvo(get_parent() as Node3D, position, 0.35)
+		return
+	var p: Vector3 = desde.lerp(_vuelo, u)
 	p.y += 4.0 * Lanzables.ALTO_ARCO * u * (1.0 - u)
 	if _gota_resina != null and (p - position).length() > 0.0001:
 		_gota_resina.global_transform.basis = Basis(Quaternion(Vector3.UP, (position - p).normalized()))    # la punta de la lágrima queda atrás
 	position = p
 	if u >= 1.0:
+		aterrizar()
+
+
+## Tras chocar: cae acelerando mientras vuelve hacia el centro de la última casilla libre.
+func _caer(delta: float) -> void:
+	_t_cae += delta
+	var p0: Vector3 = choca_en["punto"]
+	var total: float = sqrt(maxf(2.0 * (p0.y - hasta.y), 0.05) / G_CAIDA)
+	var k: float = clampf(_t_cae / total, 0.0, 1.0)
+	position = Vector3(lerpf(p0.x, hasta.x, k), lerpf(p0.y, hasta.y, k * k), lerpf(p0.z, hasta.z, k))
+	if k >= 1.0:
 		aterrizar()
 
 

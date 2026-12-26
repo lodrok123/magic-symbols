@@ -1,0 +1,32 @@
+; catalogo gt_caldera
+; titulo La cámara de la caldera
+; tipo paso
+; necesita agua+flecha | fuego+flecha
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 25/12/2026 · Gondemunde, subniveles (Torre de Hedra). La reja de la torre la subía una rueda de vapor. La caldera quedó vacía y el horno apagado. Abandono: apagado. Agua: agua y fuego (vapor). Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Echar agua en la caldera y encender el horno (en cualquier orden).
+; alternativa B Mojar el suelo junto a la rueda y echarle fuego: la nube la mueve.
+; prueba solucion A: golpe agua caldera con flecha desde 5:6 | golpe fuego caldera con flecha desde 5:6 | espera rj abierta | max 8 | cruza 4:6 a 4:1
+; prueba solucion A2: golpe fuego caldera con flecha desde 5:6 | golpe agua caldera con flecha desde 5:6 | espera rj abierta | max 8
+; prueba solucion B: golpe agua 7:4 con ninguno desde 7:5 | reposo 1.0 | golpe fuego 7:4 con ninguno desde 7:5 | espera rj abierta | max 8
+; prueba nada: nunca rj abierta | durante 4 | no_cruza 4:6 a 4:1
+; prueba nada_fuego: golpe fuego caldera con flecha desde 5:6 | nunca rj abierta | durante 6
+; prueba nada_agua: golpe agua caldera con flecha desde 5:6 | nunca rj abierta | durante 6
+; prueba nada_rueda_agua: golpe agua 7:3 con flecha desde 7:6 | nunca rj abierta | durante 5
+; prueba nada_rueda_fuego: golpe fuego 7:3 con flecha desde 7:6 | nunca rj abierta | durante 5
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza caldera molino 5 3 vapor=si vacia=si
+; puzle abre cuando=caldera.girando hace=rj.abrir

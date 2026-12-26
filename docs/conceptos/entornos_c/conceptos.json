@@ -1,0 +1,24 @@
+{
+  "puzzles": [
+    {
+      "id": "terrafina",
+      "titulo": "Cueva de Terrafina · El pasadizo enterrado",
+      "nivel": "Cueva_Terrafina",
+      "receta": "Piedra cálida en la ruta y roca fría en las paredes. La base del muro sigue señalando el límite cuando la cámara rebaja su parte superior.",
+      "objetivo": "La elfa sigue una calzada que sobrevive entre fracturas de la roca. La luz revela cuándo conviene abandonar el camino y cuándo volver a él.",
+      "antes": "Una puerta puede parecer cerrada desde arriba si el dintel tapa la hoja. Un ramal obligatorio puede parecer opcional si la luz solo sigue la calzada.",
+      "solucion": "Desde el cruce debe verse el giro hacia la vagoneta. En el cristal deben distinguirse el acceso, la veta y el receptor. Al abrir cada puerta se ve suelo transitable entre las jambas.",
+      "reutilizacion_y_trabajo_pendiente": "Escena de referencia en res://laboratorios/PasadizoNatural.tscn. Ver también la transición en index.html."
+    },
+    {
+      "id": "bosque01",
+      "titulo": "Bosque 01 · El bosque recupera las ruinas",
+      "nivel": "Bosque01Prototipo01",
+      "receta": "Agrupar los árboles en los límites. Concentrar la vegetación en cantos y juntas y dejar despejados los huecos de tiro. Evitar banderas, emblemas ornamentales y muros invisibles.",
+      "objetivo": "Los árboles delimitan el espacio jugable. En los claros, la piedra desgastada permite reconocer los antiguos santuarios entre raíces, musgo y helechos.",
+      "antes": "La hiedra puede ocultar un objetivo. Una abertura baja puede confundirse con un paso a pie. El follaje entre la elfa y la cámara puede esconder la ruta.",
+      "solucion": "Desde el camino deben reconocerse las entradas de los santuarios. En Rebote la magia atraviesa los pretiles bajos y la elfa los rodea. Cada raíz encendida se distingue de sus vecinas.",
+      "reutilizacion_y_trabajo_pendiente": "Escena de referencia en res://laboratorios/EntradaBosqueC.tscn. Ver también la transición en index.html."
+    }
+  ]
+}

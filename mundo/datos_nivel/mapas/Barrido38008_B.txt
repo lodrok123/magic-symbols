@@ -1,0 +1,85 @@
+######################################################################
+###################gggggggggggggggggggggggggggggggggggggggggggggggggg#
+###################gggggggggggggggggggggggggggggggggggggggggggggggggg#
+###################gg######################################g#######gg#
+#gggggggg##########gggggggggggggg####ggggg#T......................#gg#
+#gggggggg##########gggggggggggggg####ggggg#.......................ggg#
+#gg####gg######################gg####gg#gg#.......................#gg#
+#gg####gg######################gg####gg#gg#.......................#gg#
+#gg####gg######################gg####gg#gg#.......................#gg#
+#gg####gg######################gg####gg#gg#.......................#gg#
+#gg####ggggggggggg#############gg####gg#gg#.......................#gg#
+#gg####ggggggggggg#############gg####gg#ggg.......................ggg#
+##g########g##g#gg#############gg####gg#gg#.......................#gg#
+#..............#gg##########ggggggggggg#gg#.......................#gg#
+#..............ggg##########ggggggggggg#gg#.......................ggg#
+#..............#gg###########g##########gg#.......................#gg#
+#..............#gg####..............####gg#.......................#gg#
+#..............#gg####..............####gg#.......................ggg#
+#..............#gg####..............####gg#.......................#gg#
+#..............#gg#gg#..............#gg#gg#.......................#gg#
+#..............#gg#ggg..##########..ggg#ggg.......................#gg#
+#..............#gg#gg#..#....#.T##..#gg#gg#.......................#gg#
+#..............#ggggg#..#....#..##..#gg#gg#.......................#gg#
+#..............#gggggg..#.......##..#gg#gg#.......................#gg#
+#..............####gg#..#....#..##..#gg#gg#.......................#gg#
+#..............####gg#..#....#..##..#ggggg#.......................#gg#
+#..............####gg#..#....#####..ggggggg.......................ggg#
+#..............####gg#..............###########g#####g##g#####g##g#gg#
+#..............#ggggg#..............####gggggggggggggggggggggggggg#gg#
+#..............ggggggg..............####gggggggggggggggggggggggggg#gg#
+#..............#gg####..............####gg######################gg#gg#
+#..............#gg#gg#..............####gg#ggggggggggg##########gg#gg#
+#..............#gg#ggg..............####gg#ggggggggggg##########gg#gg#
+##g##g##g#####g#gg#gg##############g####gg#gg#######gg##########gg#gg#
+#ggggggggggggggggggggggggggggggggggggggggg#ggggg####gg##########gg#gg#
+#ggggggggggggggggggggggggggggggggggggggggg#ggggg####gg##########gg#gg#
+#gg########g#####g##g##g##g########g########g##g####gg##########gg#gg#
+#gg####....................#ggggg#................T#gg##########gg#gg#
+#gg####....................gggggg#.................#gg##########gg#gg#
+#gg####....................####gg#.................#gg##########gg#gg#
+#gg#gg#....................#ggggg#.................#gg##########gg#gg#
+#gg#ggg....................#gggggg.................ggg##########gg#gg#
+#gg#gg#....................#gg#gg#.................#gg##########gg#gg#
+#gg#gg#....................#gg#gg#.................#gg##########gg#gg#
+#gg#gg#....................ggg#ggg.................#gg##########gg#gg#
+#gg#gg#....................#gg####.................#gg##########gg#gg#
+#gg#gg#.........S..........#gg####.................#gggggggggggggg#gg#
+#gg#gg#....................#gg####.................#gggggggggggggg#gg#
+#gg#gg#....................#gg####.................#gg#############gg#
+#gg#gg#....................#gg####.................#gg#gggggggggggggg#
+#gg#ggg....................#gg####.................#gg#gggggggggggggg#
+#gg#gg#....................#gg####################g#gg#gg#############
+#gg#gg#....................#ggggggggggggggggggggggg#gg#gg#############
+#gg#ggg....................gggggggggggggggggggggggg#gg#gg#############
+#gg#gg#....................#############gg##########gg#gg#############
+#ggggg#....................#############ggggggggggggggggg#############
+#ggggg#...................T#############ggggggggggggggggg#############
+######################################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-18. Nivel «Barrido38008_B», 70 × 58, algoritmo «salas», semilla 1.
+;  5 salas, 49 puertas, 0 enemigos, 0 cofres, 4 jarrones. Escena: escenas/PruebaBarrido38008_B.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":0,"agua":8,"algoritmo":"salas","alto":60,"ancho":70,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":0,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":0,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"Barrido38008_B","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":8,"sala_min":5,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":0,"titulos_claros":""}
+; puzles 0>b1_antorcha_oculta
+;
+; zona 1,1..68,56 bosque mezcla=0.8 rotulo=Barrido38008_B
+;
+; camara 22,16..35,32
+; camara 43,4..65,26
+; camara 7,37..26,56
+; camara 34,37..50,50
+; camara 1,13..14,32
+;
+; pieza inicio entrada 16 46
+; pieza cat1_mv0 decorado 29 23 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza cat1_br brasero 31 21
+; puzle cat1_marca cuando=cat1_br.encendido hace=flag.poner(barrido38008_b.cat1.hecho)
+; pieza cat1_cofre cofre 26 21 aparece_si=flag.barrido38008_b.cat1.hecho abierto=barrido38008_b.cat1.cofre da=oro:40+pocion:1
+; muros_ruina 29 20 33 26
+; pieza jarron_1 jarron 48 4 botin=pocion
+; pieza jarron_2 jarron 9 37 botin=oro
+; pieza jarron_3 jarron 37 37 botin=oro
+; pieza jarron_4 jarron 9 13 botin=oro

@@ -1,0 +1,31 @@
+; catalogo gs_hiedra
+; titulo La hiedra de la escalera
+; tipo paso
+; necesita agua | agua+flecha
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto trama.tendido
+; diseno 22/12/2026 · Gondemunde, subniveles (Torre de Hedra). La escalera cayó al depósito. La hiedra que da nombre a la torre está seca, con las raíces en un hueco de piedra. Abandono: seco. Agua: toque. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Un toque de agua en sus raíces.
+; alternativa B Una flecha de agua.
+; alternativa C Romperle encima el cántaro que quedó en el rincón.
+; prueba solucion A: golpe agua hueco con ninguno desde 3:6 | espera trama tendido | max 12 | cruza 4:6 a 4:1
+; prueba solucion B: golpe agua hueco con flecha desde 3:7 | espera trama tendido | max 12
+; prueba solucion C: lanza cantaro 3:5 desde 6:5 | espera trama tendido | max 14
+; prueba nada: nunca trama tendido | durante 5
+; prueba nada_fuego: golpe fuego hueco con flecha desde 3:7 | nunca trama tendido | durante 5
+####.####
+####.####
+#.......#
+##~~~~~##
+##~~~~~##
+#.......#
+#.......#
+#.......#
+####.####
+; pieza hueco bancal 3 5 flag=$NIVEL.$ID.riego modelo=surco dir=n
+; pieza trama puente 4 4 celdas=4,4+4,3 estilo=zarcillos dir=n tendido_si=flag.$NIVEL.$ID.riego
+; pieza cantaro jarron 1 7 contenido=agua
+; puzle crece cuando=hueco.germino hace=trama.tender

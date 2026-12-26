@@ -10,10 +10,16 @@ extends "res://herramientas/escenario_base.gd"
 ## los scripts (Performance.TIME_PROCESS da el PEOR fotograma del último segundo, no la media), las llamadas de dibujo, los triángulos, la memoria de vídeo y los segundos de carga.
 ## Lo hace en cuatro sitios del nivel (la entrada y tres casillas pisables repartidas por alcance) y, en cada uno, primero con todo y después
 ## quitando UNA categoría cada vez: lo que más baja al quitarla es lo que más cuesta. Con la escala 0,75 se ve cuánto depende de los píxeles.
+## 22/12/2026: además mide el RUIDO (repite «todo» al acabar cada sitio: lo que ahorre menos que eso no cuenta), lo que cuestan los ENEMIGOS (con y sin ellos en
+## marcha, en la entrada), los GRUPOS de la escena con más triángulos a la vista (así sale el coste de lo que cada nivel tenga, sin saberse los nombres) y las
+## TEXTURAS que más memoria de vídeo ocupan. La ruta entera, los tirones y las fugas, de una vez: tools\medir_demo.cmd.
 ## Deja <carpeta>/<Nivel>.json y lo imprime con «COSTE». Los números dependen de la máquina: comparar siempre en la misma.
 
 const CATEGORIAS: Array = ["todo", "sombra_sol", "sombras_puntuales", "luces_puntuales", "decorado_lotes", "agua", "hierba", "particulas", "personajes",
 	"ssao", "glow", "niebla", "msaa", "escala_075"]
+const REFERENCIA_CADA: int = 4          ## 22/12: cada cuántas partes se vuelve a medir «todo»: la GPU se calienta y cambia de marcha a lo largo de un sitio
+const GRUPOS_MEDIDOS: int = 8            ## 22/12: cuántos grupos de la escena (los de más triángulos en pantalla) se quitan de uno en uno
+const TEXTURAS_LISTADAS: int = 40        ## 22/12: cuántas texturas se apuntan, de la que más memoria ocupa a la que menos
 
 var _vp: RID
 
@@ -33,7 +39,9 @@ func _escenario() -> void:
 	await cargar(ruta, true, 4800)
 	if maqueta == null or jugador == null:
 		return
-	var carga_s: float = float(Time.get_ticks_msec() - t0) / 1000.0
+	while not jugador.puede_lanzar() and Time.get_ticks_msec() - t0 < 180000:          # `cargar` espera al velo 30 s como mucho; con la máquina ocupada puede tardar más
+		await process_frame
+	var carga_s: float = float(Time.get_ticks_msec() - t0) / 1000.0          # hasta que se puede jugar (velo incluido)
 	for cl in root.find_children("*", "CanvasLayer", true, false):
 		(cl as CanvasLayer).visible = false
 	await avanzar(120)
@@ -46,12 +54,17 @@ func _escenario() -> void:
 		"gpu": RenderingServer.get_video_adapter_name(), "metodo": RenderingServer.get_current_rendering_method(),
 		"censo": _censo(), "vistas": [],
 	}
+	if args.size() > 2 and args[2] == "fotos":          # solo las fotos de los cuatro sitios y la memoria: para comparar el aspecto antes y después de un cambio
+		await _fotos(nivel, dir)
+		return
 	# El proceso de los scripts se mide ANTES de parar a los enemigos (la IA cuenta), en la entrada.
 	var cpu0: Dictionary = await _medir()
 	datos["con_enemigos"] = cpu0
 	print("COSTE ", JSON.stringify({"nivel": nivel, "carga_s": datos["carga_s"], "con_enemigos": cpu0, "censo": datos["censo"]}))
 	for e in get_nodes_in_group("combate3d"):
 		e.process_mode = Node.PROCESS_MODE_DISABLED          # que no maten a la jugadora mientras se mide
+	await avanzar(90)                                        # el pico de proceso del motor es el del último segundo
+	datos["sin_enemigos"] = await _medir()
 	var sitios: Array = _sitios()
 	for i in sitios.size():
 		if i > 0:
@@ -61,7 +74,13 @@ func _escenario() -> void:
 		await avanzar(120)
 		var vista: Dictionary = {"sitio": "entrada" if i == 0 else "sitio_%d" % i, "celda": [sitios[i].x, sitios[i].y], "filas": []}
 		var base: float = 0.0
+		var desde_ref: int = 0
 		for cat: String in CATEGORIAS:
+			if desde_ref >= REFERENCIA_CADA:
+				await avanzar(20)
+				base = float((await _medir())["gpu_ms"])
+				desde_ref = 0
+			desde_ref += 1
 			var deshacer: Callable = _quitar(cat)
 			await avanzar(30)
 			var m: Dictionary = await _medir()
@@ -72,16 +91,51 @@ func _escenario() -> void:
 			m["ahorra_gpu_ms"] = snappedf(base - float(m["gpu_ms"]), 0.01)
 			(vista["filas"] as Array).append(m)
 			print("COSTE ", JSON.stringify({"nivel": nivel, "sitio": vista["sitio"], "fila": m}))
+		var grupos: Array = []
+		desde_ref = REFERENCIA_CADA
+		for g: Dictionary in _grupos_a_la_vista().slice(0, GRUPOS_MEDIDOS):
+			if desde_ref >= REFERENCIA_CADA:
+				await avanzar(20)
+				base = float((await _medir())["gpu_ms"])
+				desde_ref = 0
+			desde_ref += 1
+			var volver: Callable = _esconder(g["nodos"])
+			await avanzar(20)
+			var mg: Dictionary = await _medir()
+			volver.call()
+			grupos.append({"grupo": g["nombre"], "mallas": (g["nodos"] as Array).size(), "triangulos": int(g["tris"]),
+				"ahorra_gpu_ms": snappedf(base - float(mg["gpu_ms"]), 0.01), "ahorra_llamadas": int((vista["filas"][0] as Dictionary)["llamadas"]) - int(mg["llamadas"])})
+		vista["grupos"] = grupos
+		await avanzar(30)
+		var otra: Dictionary = await _medir()
+		vista["ruido_gpu_ms"] = snappedf(absf(base - float(otra["gpu_ms"])), 0.01)
+		print("COSTE ", JSON.stringify({"nivel": nivel, "sitio": vista["sitio"], "ruido_gpu_ms": vista["ruido_gpu_ms"], "grupos": grupos}))
 		await avanzar(10)
 		root.get_texture().get_image().save_png(dir + "/%s_%s.png" % [nivel, vista["sitio"]])
 		(datos["vistas"] as Array).append(vista)
 	datos["vram_mb"] = snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / mb, 1.0)
 	datos["vram_texturas_mb"] = snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / mb, 1.0)
+	datos["texturas"] = _texturas()
 	var f: FileAccess = FileAccess.open(dir + "/" + nivel + ".json", FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(datos, "\t"))
 		f.close()
 	print("informe: " + dir + "/" + nivel + ".json")
+
+
+func _fotos(nivel: String, dir: String) -> void:
+	for e in get_nodes_in_group("combate3d"):
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	var sitios: Array = _sitios()
+	for i in sitios.size():
+		if i > 0:
+			colocar_jugador(sitios[i])
+		if "_camara_salto" in maqueta:
+			maqueta.set("_camara_salto", true)
+		await avanzar(150)
+		root.get_texture().get_image().save_png(dir + "/%s_%d.png" % [nivel, i])
+	print("FOTOS %s: vídeo %.0f MB, texturas %.0f MB" % [nivel, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0])
 
 
 ## Medianas de 90 fotogramas.
@@ -247,3 +301,116 @@ func _censo() -> Dictionary:
 		"luces_puntuales": luces.size(), "luces_con_sombra": luces.filter(func(l): return (l as Light3D).shadow_enabled).size(),
 		"particulas": root.find_children("*", "GPUParticles3D", true, false).size() + root.find_children("*", "CPUParticles3D", true, false).size(),
 		"enemigos": get_nodes_in_group("combate3d").size()}
+
+
+## 22/12: las mallas y lotes dentro de la cámara, juntados por el recurso del que salen (la malla o la escena .glb/.tscn) y ordenados por triángulos.
+func _grupos_a_la_vista() -> Array:
+	var cam: Camera3D = root.get_camera_3d()
+	if cam == null:
+		return []
+	var planos: Array[Plane] = cam.get_frustum()
+	var por: Dictionary = {}
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = n
+		if not gi.is_visible_in_tree() or not _en_camara(gi, planos):
+			continue
+		var malla: Mesh = null
+		var copias: int = 1
+		if gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null:
+			malla = (gi as MultiMeshInstance3D).multimesh.mesh
+			copias = (gi as MultiMeshInstance3D).multimesh.visible_instance_count
+			if copias < 0:
+				copias = (gi as MultiMeshInstance3D).multimesh.instance_count
+		elif gi is MeshInstance3D:
+			malla = (gi as MeshInstance3D).mesh
+		if malla == null:
+			continue
+		var de: String = malla.resource_path.get_slice("::", 0).get_file()
+		if de == "":
+			de = String(gi.name).rstrip("0123456789_@")
+		if not por.has(de):
+			por[de] = {"nombre": de, "nodos": [], "tris": 0}
+		(por[de]["nodos"] as Array).append(gi)
+		por[de]["tris"] += _tris(malla) * copias
+	var lista: Array = por.values()
+	lista.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["tris"]) > int(b["tris"]))
+	return lista
+
+
+func _en_camara(gi: GeometryInstance3D, planos: Array[Plane]) -> bool:
+	var caja: AABB = gi.global_transform * gi.get_aabb()
+	for pl in planos:
+		if pl.is_point_over(caja.get_support(-pl.normal)):
+			return false
+	return true
+
+
+var _tris_de: Dictionary = {}
+
+func _tris(m: Mesh) -> int:
+	if _tris_de.has(m):
+		return _tris_de[m]
+	var n: int = 0
+	if m is ArrayMesh:
+		for s in m.get_surface_count():
+			var i: int = (m as ArrayMesh).surface_get_array_index_len(s)
+			n += (i if i > 0 else (m as ArrayMesh).surface_get_array_len(s)) / 3
+	else:
+		n = m.get_faces().size() / 3
+	_tris_de[m] = n
+	return n
+
+
+## 22/12: las texturas que usan los materiales de la escena, de la que más memoria de vídeo ocupa a la que menos, y el total por carpeta. El motor no deja preguntar por
+## todas las que tiene subidas: lo que falta hasta `vram_texturas_mb` son atlas de sombras, pantallas intermedias, sondas y texturas que retienen otros niveles.
+const BITS: Dictionary = {Image.FORMAT_L8: 8, Image.FORMAT_LA8: 16, Image.FORMAT_R8: 8, Image.FORMAT_RG8: 16, Image.FORMAT_RGB8: 32, Image.FORMAT_RGBA8: 32, Image.FORMAT_RF: 32,
+	Image.FORMAT_RGF: 64, Image.FORMAT_RGBAF: 128, Image.FORMAT_RH: 16, Image.FORMAT_RGH: 32, Image.FORMAT_RGBAH: 64, Image.FORMAT_DXT1: 4, Image.FORMAT_RGTC_R: 4}
+
+func _texturas() -> Dictionary:
+	var mats: Dictionary = {}
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = n
+		if gi.material_override != null:
+			mats[gi.material_override] = true
+		if gi.material_overlay != null:
+			mats[gi.material_overlay] = true
+		var malla: Mesh = null
+		if gi is MeshInstance3D:
+			malla = (gi as MeshInstance3D).mesh
+			for k in (gi as MeshInstance3D).get_surface_override_material_count():
+				if (gi as MeshInstance3D).get_surface_override_material(k) != null:
+					mats[(gi as MeshInstance3D).get_surface_override_material(k)] = true
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null:
+			malla = (gi as MultiMeshInstance3D).multimesh.mesh
+		if malla != null:
+			for k in malla.get_surface_count():
+				if malla.surface_get_material(k) != null:
+					mats[malla.surface_get_material(k)] = true
+	var texs: Dictionary = {}
+	for m0 in mats:
+		var m: Material = m0
+		while m != null:
+			for pr: Dictionary in m.get_property_list():
+				if int(pr["type"]) == TYPE_OBJECT and m.get(pr["name"]) is Texture:
+					texs[m.get(pr["name"])] = true
+			m = m.next_pass
+	var lista: Array = []
+	var total: float = 0.0
+	var por: Dictionary = {}
+	for x in texs:
+		if not x is Texture2D:
+			continue
+		var tx: Texture2D = x
+		var bits: int = int(BITS.get(RenderingServer.texture_get_format(tx.get_rid()), 8))          # BC7, BC5 y DXT5 son 8
+		var mb: float = float(tx.get_width() * tx.get_height() * bits) / 8.0 * 1.333 / 1048576.0
+		var ruta: String = tx.resource_path.trim_prefix("res://")
+		total += mb
+		lista.append([snappedf(mb, 0.1), tx.get_width(), tx.get_height(), ruta])
+		var clave: String = "(hecha por código)" if ruta == "" else "/".join(ruta.get_slice("::", 0).split("/").slice(0, clampi(ruta.get_slice("::", 0).get_slice_count("/") - 1, 1, 3)))
+		por[clave] = float(por.get(clave, 0.0)) + mb
+	lista.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	var carpetas: Array = []
+	for k in por:
+		carpetas.append([k, snappedf(por[k], 0.1)])
+	carpetas.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) > float(b[1]))
+	return {"cuantas": lista.size(), "materiales": mats.size(), "total_mb": snappedf(total, 0.1), "carpetas": carpetas.slice(0, 20), "mayores": lista.slice(0, TEXTURAS_LISTADAS)}

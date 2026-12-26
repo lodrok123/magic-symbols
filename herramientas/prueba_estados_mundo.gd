@@ -383,7 +383,7 @@ func _nube(ez: EstadoZona3D) -> void:
 	j.position = _centro(Vector2i(22, 22))
 	n.avanzar(0.1)
 	_ok("6 fuera de la nube no envenena", not j.tiene_estado("veneno"))
-	_ok("6 la nube reacciona al viento y al fuego, no al agua", n.spell_reacts(_runa("wind"), Vector3.RIGHT) and n.spell_reacts(_runa("fire"), Vector3.RIGHT) and not n.spell_reacts(_runa("water"), Vector3.RIGHT))
+	_ok("6 la nube reacciona al viento, al fuego y al agua (22/12, `agua_lava_gas`), no a la tierra", n.spell_reacts(_runa("wind"), Vector3.RIGHT) and n.spell_reacts(_runa("fire"), Vector3.RIGHT) and n.spell_reacts(_runa("water"), Vector3.RIGHT) and not n.spell_reacts(_runa("earth"), Vector3.RIGHT))
 	# viento
 	var x0: float = n.position.x
 	n.on_spell_hit(_runa("wind"), Vector3(1, 0, 0))

@@ -47,8 +47,10 @@ func _escenario() -> void:
 	# 1 · saltando contra el +1
 	colocar_jugador(ABAJO)
 	await avanzar(10)
+	# 20/12: los topes de los cuatro trayectos (5 y 6 s) se pensaron para el andar de 1,6 u/s; `s_andando` los pasa a la velocidad real de la jugadora
+	# (1,12 u/s desde el 15/12) con el mismo margen. En el caso 1 más tiempo es más exigente (más saltos contra el +1).
 	saltador.activo = true
-	await mover_hacia(ALTA, 5.0, 0.3)
+	await mover_hacia(ALTA, s_andando(5.0), 0.3)
 	saltador.activo = false
 	await avanzar_s(1.0)
 	_ok("1 saltando no se sube a +1", celda_jugador() != ALTA and jugador.position.y < y0 + 0.3, "celda %s, y %.2f" % [celda_jugador(), jugador.position.y - y0])
@@ -58,13 +60,13 @@ func _escenario() -> void:
 	Terreno3D.plataformas_tierra[ESCALON] = Terreno3D.y_pies(ESCALON) + Lanzador3D.ALTO_PLATAFORMA_TIERRA
 	colocar_jugador(ABAJO)
 	await avanzar(10)
-	var llego: bool = await mover_hacia(ALTA, 6.0, 0.3)
+	var llego: bool = await mover_hacia(ALTA, s_andando(6.0), 0.3)
 	await avanzar_s(0.8)
 	_ok("2 con el escalón se sube andando a +1", llego and celda_jugador() == ALTA and absf(jugador.position.y - y1) < 0.1, "celda %s, y %.2f (alta %.2f)" % [celda_jugador(), jugador.position.y - y0, y1 - y0])
 	Terreno3D.plataformas_tierra.erase(ESCALON)
 
 	# 3 · bajar
-	llego = await mover_hacia(ABAJO, 5.0, 0.3)
+	llego = await mover_hacia(ABAJO, s_andando(5.0), 0.3)
 	await avanzar_s(0.8)
 	_ok("3 de +1 se baja sin más", llego and absf(jugador.position.y - y0) < 0.1, "y %.2f" % (jugador.position.y - y0))
 
@@ -73,7 +75,7 @@ func _escenario() -> void:
 	colocar_jugador(ABAJO)
 	await avanzar(10)
 	saltador.activo = true
-	llego = await mover_hacia(ALTA, 5.0, 0.3)
+	llego = await mover_hacia(ALTA, s_andando(5.0), 0.3)
 	saltador.activo = false
 	await avanzar_s(1.0)
 	_ok("4 con sube_saltando_nivel se sube saltando, como antes", celda_jugador() == ALTA and absf(jugador.position.y - y1) < 0.1, "celda %s, y %.2f" % [celda_jugador(), jugador.position.y - y0])

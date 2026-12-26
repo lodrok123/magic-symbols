@@ -1,0 +1,73 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Gondemunde · Los cauces"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "gm_caldera"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "gm_acequia_ciega"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "gm_aljibes"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "gm_archivo"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "gm_aliviadero"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "gm_darsena"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "tesoro"
+    }
+  ]
+}

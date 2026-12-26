@@ -1,0 +1,30 @@
+; catalogo cr_calle
+; titulo La calle de los toneles
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto mu.roto
+; espejo no
+; solo_mano si
+; bioma ruinas
+; dificultad 2
+; diseno Gondemunde, barrio. La calle baja hacia un socavón. Un barril suelto pasa de largo por delante del muro agrietado y se pierde en el hoyo. (rampas y pesos en ruinas, 22/12/2026)
+; alternativa A: Poner una piedra en la calle, pasado el muro: el barril se para contra ella.
+; alternativa B: Encenderlo de un toque y soltarlo a tiempo: la mecha se acaba delante del muro.
+; alternativa C: Con tierra, un muro hace de tope.
+###############
+########.######
+########.######
+....gg......__#
+............__#
+............__#
+...............
+...............
+...............
+; desnivel 0 3 3 5
+; rampa 4 3 5 3 o
+; pieza cofre cofre 8 1 abierto=$NIVEL.$ID.cofre da=oro:45
+; pieza mu muro 8 2 golpes=6
+; pieza ba barril 2 3
+; pieza ro roca_empujable 7 6 tam=pequena

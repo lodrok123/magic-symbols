@@ -1,0 +1,92 @@
+{
+ "puzzles": [
+  {
+   "id": "trampa_espantajo",
+   "titulo": "1 · La trampa en la senda (fuego + suelo) · papel 1",
+   "nivel": "Bosque 03 (la senda del guardabosques, en diseño)",
+   "sala": 0,
+   "receta": "`suelo_trampa_senda` (concepto aceptado el 28/11), sin plantilla todavía.",
+   "objetivo": "Primer uso del suelo, justo después del cofre, y la lección que se usa contra el Canouro.",
+   "antes": "Un claro con un raíl de madera de lado a lado. El espantajo de paja lo recorre despacio, ida y vuelta.",
+   "solucion": "Pisar el raíl delante del espantajo, fuego + suelo a los pies y apartarse: al pasar por las brasas arde y suelta el papel.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza del espantajo (sobre `ruta=` como el farol que va y viene), que solo prenda con fuego en el suelo y la plantilla."
+  },
+  {
+   "id": "sequeiro",
+   "titulo": "2 · El sequeiro de las castañas (fuego + suelo) · papel 2",
+   "nivel": "Bosque 03 (la senda del guardabosques, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva: un hogar que cuenta como encendido mientras tiene fuego encima y una puerta que se abre solo mientras dura (`abre_si` con la señal del hogar).",
+   "objetivo": "Segundo uso del suelo, con otra idea: el fuego del suelo se queda cuando te vas.",
+   "antes": "Un sequeiro de piedra (casa baja para secar castañas) con la puerta cerrada; fuera, a cuatro casillas, la boca del hogar.",
+   "solucion": "Fuego + suelo de pie en la boca del hogar y andar a la puerta: mientras arden las brasas está abierta.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: medir cuánto duran las brasas del suelo y poner la puerta a la distancia justa, y la pieza del hogar."
+  },
+  {
+   "id": "arcon_cera",
+   "titulo": "3 · El arcón de las colmenas (fuego + haz sostenido) · papel 4 y la llave",
+   "nivel": "Bosque 03 (la senda del guardabosques, en diseño)",
+   "sala": 0,
+   "receta": "Pieza nueva: sello de cera que cede tras unos segundos de calor (DIARIO 18/12: las piezas de calor pasan por el laboratorio).",
+   "objetivo": "El uso del haz de fuego que pide la regla «la flecha golpea, el haz calienta», con una pieza propia de la zona.",
+   "antes": "Un claro con colmenas de corcho vacías. En medio, un arcón de madera con la tapa sellada con cera.",
+   "solucion": "Fuego + haz sostenido sobre el arcón: la cera gotea y se funde; el arcón se abre con el papel y miel.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza «sello de cera» (cuánto calor pide) y la plantilla."
+  },
+  {
+   "id": "paso_niebla",
+   "titulo": "4 · El paso de la niebla (fuego + haz) · papel 3",
+   "nivel": "Bosque 03 (la senda del guardabosques, en diseño)",
+   "sala": 0,
+   "receta": "Pieza nueva «niebla» que tapa casillas y se aparta alrededor de la luz (`Mundo3D.iluminada` y el fuego, como el sigilo del asesino). Pozas: casillas de caída.",
+   "objetivo": "Ensayar con el fuego lo que el jefe pide (la luz le quita el velo), en el camino a la cabaña.",
+   "antes": "La orilla del lago tapada por la niebla. Entre la bruma se adivinan dos braseros; debajo hay pozas.",
+   "solucion": "Desde lo claro, fuego + haz al primer brasero: despeja el paso. Andar hasta él y repetir con el segundo. Al final, el papel.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza de niebla (que se vea densa pero se lea dónde está el brasero) y medir el radio que despeja cada brasero."
+  },
+  {
+   "id": "cuesta_limos",
+   "titulo": "5 · La cuesta de los limos (fuego + muro) · opcional",
+   "nivel": "Bosque 03 (la senda del guardabosques, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva con una boca que suelta limos de tierra cada pocos segundos cuesta abajo y un cofre arriba.",
+   "objetivo": "Usar el muro con los enemigos de la zona (limos que no son de fuego), en un desvío opcional.",
+   "antes": "Una cuesta de tierra de tres de ancho que sube a una boca en la peña; de ella bajan limos de tierra rodando, en tandas.",
+   "solucion": "Muro de fuego al pie de la cuesta: arden al cruzarlo. Entre tanda y tanda se sube y se abre el cofre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la boca que suelta limos en tandas y que rueden cuesta abajo, y que el muro les haga daño al cruzarlo."
+  },
+  {
+   "id": "contrafuego",
+   "titulo": "6 · El contrafuego (fuego + haz) · abre la cabaña",
+   "nivel": "Bosque 03 (la senda del guardabosques, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva: zarzal que bloquea y arde, prado de hierba seca que propaga y el castaño que se chamusca (y se rehace) si el fuego le llega.",
+   "objetivo": "Cerrar el Bosque 03 con lo que da nombre a la zona: el fuego transforma el escenario y la jugadora decide hasta dónde llega.",
+   "antes": "Un prado de hierba seca entre un zarzal que cierra el paso a la cabaña y el castaño de Leonardo; el prado se estrecha en un paso de cuatro casillas.",
+   "solucion": "Haz de fuego a lo ancho del paso estrecho (cortafuegos), fuego al zarzal y salir del prado: el incendio quema el zarzal y se para en lo quemado.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el zarzal como pieza, que la hierba quemada no vuelva a prender mientras dura el incendio y que la propagación se lea (humo que avanza)."
+  },
+  {
+   "id": "jabali_suelo",
+   "titulo": "E · El jabalí y el suelo (fuego + suelo) · épico",
+   "nivel": "Bosque 03 (la senda del guardabosques, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva con un `jabali_madera` en un callejón de una casilla y un cofre épico detrás.",
+   "objetivo": "Repetir la trampa del espantajo contra un enemigo antes del jefe.",
+   "antes": "Un callejón de piedra. El jabalí espera en un extremo y el cofre está en el otro; se entra por un hueco a mitad.",
+   "solucion": "Fuego + suelo en el hueco y apartarse: el jabalí embiste, pisa las brasas, se le prende la barda y se le remata.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que el fuego del suelo prenda la barda de madera al pisarlo y la plantilla."
+  },
+  {
+   "id": "orden",
+   "titulo": "Orden: dónde va cada puzle, el suelo y los papeles",
+   "nivel": "Bosque 03 (la senda del guardabosques, en diseño)",
+   "sala": 0,
+   "receta": "Receta nueva del Bosque 03 (algoritmo de bosque de molde, 60 × 44, lago al norte, cabaña a mano).",
+   "objetivo": "Aceptar el orden antes de montar el prototipo.",
+   "antes": "Propuesta del 19/12 (docs/CONCEPTO_BOSQUE03_2026-12-19.md) con los cambios de Pablo del mismo día.",
+   "solucion": "Suelo en el primer tercio, cuatro puzles con papel, dos desvíos y la cabaña al final. Sin agua.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la receta del nivel, la senda de Sumicio y el interior de la cabaña."
+  }
+ ]
+}

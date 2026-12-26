@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bxw63ocfhqov2"
+path="res://.godot/imported/vel_fuentes.glsl-c3a467b4a026c9d99e96cbc074e3bcd7.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/vel_fuentes.glsl"
+dest_files=["res://.godot/imported/vel_fuentes.glsl-c3a467b4a026c9d99e96cbc074e3bcd7.res"]
+
+[params]
+

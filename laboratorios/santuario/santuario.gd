@@ -332,7 +332,7 @@ func pintar(dir: Vector2) -> void:
 	if r.restantes>0:
 		resumen.text += "   ·   %.2f s" % (float(r.restantes)/Tiempo.HZ)
 		barra.value = 100.0*r.restantes/r.duracion()
-	pista.text = Juego.CONSEJOS[b.elegido] if ayuda else "C agua   ·   V fuego   ·   B hielo   ·   N rayo   ·   Espacio impulso"
+	pista.text = CONSEJOS[b.elegido] if ayuda else "C agua   ·   V fuego   ·   B hielo   ·   N rayo   ·   Espacio impulso"
 	if b.mostrar>0:
 		pista.text = b.aviso
 	if b.pausa:

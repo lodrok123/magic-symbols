@@ -100,11 +100,13 @@ def lugares():
     piedras = [(3, 1, 0, 0), (2, 1, 4, 20), (4, 1, 2, -20), (1, 2, 2, 45), (5, 2, 4, -45), (0, 3, 0, 80), (6, 3, 2, -80), (0, 5, 4, 100), (6, 5, 0, -100), (1, 6, 2, 135), (5, 6, 4, -135), (2, 7, 0, 160), (4, 7, 2, -160)]
     L.append(dict(n=3, mapa='LugarLaxeLaberinto', cat='lugar_laxe_laberinto', titulo='La laxe del laberinto', necesita='fuego+flecha', entrada='s', bocas='n e', recorte_entero=True,
         que='La losa del laberinto dentro de un corro de piedras fitas con musgo: en el centro, el cofre legendario del glifo Rebote. Al este, tras un murete de piedra, una capilla cerrada con un brasero que no se ve desde ninguna casilla: solo lo enciende una flecha de fuego CON REBOTE contra el fondo de la capilla (desde 7,4 hacia 12,1). Encendido, aparece un segundo cofre a la entrada del laberinto. Los dos braseros del corro nacen encendidos (adorno).',
-        plano=['#.....######', '.T...T.##TR#', '........#RR#', '..RRR...RRR#', '..RRR...RRR#', '..RRR..#####', '...R...#####', '.......#####', '#..S..######'],
-        lineas=[pena('f%d' % k, x, y, v, giro=float(g), escala=1.4) for k, (x, y, v, g) in enumerate(piedras)] + [
+        plano=['#.....######', 'T....T.##TR#', '........#RR#', '..RRR...RRR#', '..RRR...RRR#', '..RRR..#####', '...R...#####', '.......#####', '#..S..######'],
+        lineas=[pena('f%d' % k, x, y, v, giro=float(g),
+                     **(dict(escala=0.8, dx=-1.36, dz=0.7) if k == 3 else dict(escala=1.4)))
+                for k, (x, y, v, g) in enumerate(piedras)] + [
                 dec('laberinto', 'calca_petroglifo_suelo', 3, 4, escala=3.0),
                 '; pieza cofre cofre %s modelo=legendario glifo=rebote abierto=%s.cofre' % (p(3, 4), n),
-                '; pieza br_o brasero %s encendido=si' % p(1, 1), '; pieza br_e brasero %s encendido=si' % p(5, 1),
+                '; pieza br_o brasero %s encendido=si' % p(0, 1), '; pieza br_e brasero %s encendido=si' % p(5, 1),
                 # 12/12 (Pablo: «para los muros usa muros rectos de ruinas, que se siente más lógico si rebotan»): la capilla es de muro de ruina (`; muros_ruina`) y el murete, el muro BAJO del mismo pack
                 dec('murete_a', 'ss_wall_dmg_02', 8, 3, giro=90.0, bajo='si'), dec('murete_b', 'ss_wall_dmg_02', 8, 4, giro=90.0, bajo='si'),     # 17/12 (Pablo, ejemplo de la pared rota): el paso de la llama es la pared rota, no el muro bajo
                 '; muros_ruina %s %s' % (p(7, 0), p(11, 5)),
@@ -130,7 +132,7 @@ def lugares():
                 hel('a', 1, 7), hel('b', 7, 7, dx=0.2), flor('a', 2, 5, dx=-0.2), flor('b', 6, 4, dx=0.3),
                 '; pieza lb1 loberno %s' % p(1, 6), '; pieza lb2 loberno %s' % p(7, 6), '; pieza lb3 loberno %s' % p(4, 5),
                 '; pieza vg vigia %s de=%s..%s flag=%s.limpio sale=no' % (p(2, 4), c(0, 2), c(8, 8), n),
-                '; pieza cofre cofre %s modelo=epico abre_si=flag.%s.limpio abierto=%s.cofre da=oro:60+tonico_tinta:1' % (p(4, 1), n, n)]))
+                '; pieza cofre cofre %s modelo=epico abre_si=flag.%s.limpio abierto=%s.cofre da=fragmento_savia:1' % (p(4, 1), n, n)]))          # 19/12: el épico de vida del Bosque 02 (concepto del 18/12)
     # ------------------------------------------------------------------ 5
     n = 'lugarcortin.lugar'
     muros = [('n1', 4.0, 2, 0), ('n2', 5.0, 2, 0), ('n3', 6.0, 2, 0), ('ne', 7.2, 2.4, -45), ('e1', 7.7, 3.5, 90), ('e2', 7.7, 4.5, 90), ('se', 7.2, 5.6, 45),
@@ -182,11 +184,10 @@ def lugares():
         lineas=[pena('a', 2, 0, 0, escala=1.3, dz=0.1), pena('b', 3, 0, 4, dx=0.3, dz=0.2),
                 dec('tabla', 'cartel', 0, 1, escala=3.6, giro=25.0, dx=0.2, dz=0.3),
                 dec('saco', 'lost_bag_a', 2, 1, escala=2.4, dz=0.35), dec('saco_b', 'lost_bag_c', 3, 1, escala=1.4, dx=-0.1, dz=0.45, giro=50.0, solido='si'), dec('monton_paja', 'paja', 1, 1, escala=2.6, dx=0.35, dz=0.0, solido='si'),
-                hel('a', 4, 3), hel('b', 1, 4, dx=-0.2, dz=0.2), hel('c', 4, 1, dx=0.2),
+                hel('a', 4, 3), hel('b', 1, 4, dx=-0.2, dz=0.2),
+                '; pieza glifo cofre %s modelo=legendario glifo=buscar abierto=%s.glifo' % (p(3, 2), n),          # 19/12: el glifo del Bosque 02 (concepto del 18/12)
                 '; pieza farol brasero %s' % p(0, 2),
-                '; puzle luz cuando=farol.encendido hace=flag.poner(%s.luz)' % n,
-                '; pieza nota cofre %s aparece_si=flag.%s.luz abierto=%s.nota da=oro:15' % (p(2, 2), n, n),
-                '; puzle leida cuando=nota.abierto hace=flag.poner(global.biosbardo.nota)']))
+                '; pieza nota nota 7 5 nido=si titulo=Notas_del_biosbardo flag=global.biosbardo.nota texto=«Canto_al_alba_junto_al_portón_de_leño_y_duermo_en_el_apostadero._Quien_lea_esto,_que_suba_a_Sumicio_y_lo_cuente.»_/_Las_notas_del_biosbardo._Los_guardias_del_portón_las_esperan.'.replace('7 5', '%s' % p(4, 1))]))          # 19/12 (Pablo): las notas del biosbardo, en un nido (Habla3D)
     # ------------------------------------------------------------------ 8
     n = 'lugarportonleno.lugar'
     L.append(dict(n=8, mapa='LugarPortonLeno', cat='lugar_porton_leno', titulo='El portón de leño', necesita='-', entrada='s', bocas='s',
@@ -199,7 +200,9 @@ def lugares():
                 pena('c', 2, 2, 0, dz=0.1, dx=0.1, giro=30.0, escala=1.5), pena('d', 6, 2, 0, dz=0.1, dx=0.1, giro=-50.0, escala=1.4), pena('e', 1, 2, 0, giro=120.0, escala=1.1), pena('f', 7, 2, 0, dx=0.2, dz=-0.1, giro=200.0),
                 pena('g', 3, 3, 0, dx=-0.1, dz=0.1, escala=0.8, giro=75.0), pena('h', 5, 3, 0, dx=0.3, dz=0.1, escala=0.75, giro=160.0),
                 hel('a', 1, 4), hel('b', 7, 4), hel('c', 2, 5, dx=0.2), flor('a', 6, 5), flor('b', 0, 3, dx=0.3),
-                '; pieza porton puerta %s modelo=llave llave=global.biosbardo.nota abierto=%s.porton' % (p(4, 0), n)]))
+                '; pieza porton puerta %s modelo=llave llave=global.biosbardo.nota abierto=%s.porton' % (p(4, 0), n),
+                '; pieza guardia_a pnj 6 4 quien=guardia nombre=Guardia mira=s dice=Alto._Nadie_sube_a_Monte_Sumicio_sin_las_notas_del_biosbardo._/_¿Que_qué_es_un_biosbardo?_Un_pájaro_muy_listo:_escribe_dónde_canta_y_lo_guarda_en_su_nido,_en_el_árbol_del_apostadero._/_Tráenos_esas_notas_y_te_abrimos. si=global.biosbardo.nota luego=¿Las_traes?_¡Pues_sí_que_existía_el_biosbardo!_Pasa,_el_portón_es_tuyo.'.replace('6 4', '%s' % p(3, 1)),          # 19/12 (Pablo): los guardias que piden las notas (Habla3D)
+                '; pieza guardia_b pnj 8 4 quien=guardia nombre=Guardia mira=s dice=No_le_hagas_mucho_caso..._aunque_sin_las_notas_no_se_abre._/_El_nido_está_en_el_árbol_del_fondo_del_apostadero,_detrás_del_saco. si=global.biosbardo.nota luego=Mira_tú._Nunca_nadie_había_vuelto_con_las_notas.'.replace('8 4', '%s' % p(5, 1))]))
     # ------------------------------------------------------------------ 9
     n = 'lugarfuentepeto.lugar'
     L.append(dict(n=9, mapa='LugarFuentePeto', cat='lugar_fuente_peto', titulo='La fuente del peto', necesita='-', entrada='s', bocas='n e o',

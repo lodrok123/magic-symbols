@@ -32,6 +32,8 @@ var aplasto: bool = false                       ## al caer le cayó encima (prue
 var _luz: OmniLight3D = null
 var _t: float = 0.0
 var _t_polvo: float = 0.0
+var _tw_caida: Tween = null                     ## la caída en curso (se corta si hay que reponerla a medias)
+var _base_en_pie: Basis = Basis.IDENTITY        ## la postura del cuerpo antes de tumbarse
 
 
 func _init() -> void:
@@ -117,7 +119,9 @@ func _caer() -> void:
 		VfxPuzle3D.polvo(get_parent() as Node3D, global_position + Vector3(0.0, 0.1, 0.0), 0.9)      # cruje y suelta polvo al empezar a inclinarse
 	var eje: Vector3 = Vector3.UP.cross(dir_caida)
 	var base: Basis = _cuerpo.basis
+	_base_en_pie = base
 	var tw: Tween = create_tween()
+	_tw_caida = tw
 	tw.tween_method(func(a: float) -> void: _cuerpo.basis = Basis(eje, a) * base, 0.0, PI * 0.5, T_CAER_JEFE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(_aterrizar)
 	tw.tween_interval(ESPERA_DESHACER)
@@ -127,6 +131,30 @@ func _caer() -> void:
 				(g as GeometryInstance3D).material_overlay = null)
 	tw.tween_method(_poner_disolver, 0.0, 1.0, T_DESHACER).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void: _cuerpo.visible = false)
+
+
+## 22/12/2026: ella murió y el jefe se vuelve a crear (`Combate3D.recrear`): la columna caída vuelve a estar en pie, entera y tapando su casilla. Sin esto, el segundo intento empezaba
+## sin las columnas gastadas en el primero (son de un solo uso) y el puzle de aplastarlo ya no se podía repetir. En pie, no hace nada.
+func reponer() -> void:
+	if not roto_ya or _cuerpo == null:
+		return
+	if _tw_caida != null:
+		_tw_caida.kill()                        # murió con la columna aún cayendo o deshaciéndose
+		_tw_caida = null
+	_cuerpo.basis = _base_en_pie
+	_cuerpo.visible = true
+	_poner_disolver(0.0)
+	if _capa != null:
+		for g in _cuerpo.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).material_overlay = _capa
+	_poner_grietas(GRIETAS_JEFE)
+	roto_ya = false
+	cayendo = false
+	aplasto = false
+	golpeada_por = null
+	recibidos = 0
+	collision_layer = Lanzador3D.CAPA_REACTIVO
+	Terreno3D.bloquear_celda(celda)
 
 
 ## Llega al suelo: derrumbe, polvo, temblor fuerte y, si el cuerpo del jefe queda bajo la caída, lo aplasta.

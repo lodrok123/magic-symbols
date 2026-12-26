@@ -94,12 +94,13 @@ func _lc7() -> void:
 	if cerrojo == null:
 		return
 	_ok("7 LC7: las bocas nacen ABIERTAS (se entra a la sala por la boca)", not cerrojo.cerrado and not Terreno3D.bloqueada(Vector2i(15, 16)))
-	var llego: bool = await mover_hacia(Vector2i(15, 13), 12.0)
+	# 20/12: el tope de 12 s se pensó para el andar de 1,6 u/s; `s_andando` lo pasa a la velocidad real de la jugadora (1,12 u/s desde el 15/12) con el mismo margen.
+	var llego: bool = await mover_hacia(Vector2i(15, 13), s_andando(12.0))
 	await _esperar(func() -> bool: return cerrojo.cerrado, 2.0)
 	_ok("7 LC7: al entrar al cruce se cierran las bocas (boca, mina y cristales)", llego and cerrojo.cerrado and Terreno3D.bloqueada(Vector2i(7, 11))
 		and Terreno3D.bloqueada(Vector2i(23, 11)) and Terreno3D.bloqueada(Vector2i(15, 16)), "llegó %s, cerrado %s" % [llego, cerrojo.cerrado])
 	var enemigos: Array = _enemigos_cruce()
-	_ok("7 LC7: en la sala hay un gólem y dos limos", enemigos.size() == 3, "%d" % enemigos.size())
+	_ok("7 LC7: en la sala hay un gólem y dos limos", enemigos.size() == 3, "%d en la sala; todos los enemigos: %s; jugadora en %s" % [enemigos.size(), _donde_enemigos(), str(celda_jugador())])
 	for e in enemigos:
 		e.call("_morir")                  # por código: el combate no es lo que se prueba aquí
 	var abre: bool = await _esperar(func() -> bool: return not cerrojo.cerrado, 8.0)
@@ -107,11 +108,23 @@ func _lc7() -> void:
 	jugador.set("vida", jugador.get("vida_max") if jugador.get("vida_max") != null else 100)
 
 
+## Para el informe de LC7: nombre, casilla y vida de cada enemigo de la escena.
+func _donde_enemigos() -> String:
+	var r: PackedStringArray = []
+	for n in maqueta.find_children("*", "", true, false):
+		if n is Combate3D:
+			r.append("%s %s vida %s%s" % [n.name, str(Terreno3D.celda_de((n as Node3D).global_position)), str(n.get("health")), " (liberándose)" if (n as Node).is_queued_for_deletion() else ""])
+	return ", ".join(r)
+
+
+## Los enemigos de la sala, con la misma regla que el vigía del juego (VigiaPuzle en escenas/puzle.gd): los que NACIERON (`casa`) en su zona `de=8,8..22,14`.
+## 20/12: antes se miraba dónde estaban AHORA; con el andar de 1,12 u/s la prueba llega de verdad al cruce y los limos, que salen a por la jugadora (MS-341),
+## quedan en (15,15), entre la zona y la boca: siguen siendo de la sala para el vigía, pero la prueba no los contaba ni los mataba.
 func _enemigos_cruce() -> Array:
 	var r: Array = []
 	for n in maqueta.find_children("*", "", true, false):
 		if n is Combate3D and not (n as Combate3D).is_queued_for_deletion():
-			var c: Vector2i = Terreno3D.celda_de((n as Node3D).global_position)
+			var c: Vector2i = Terreno3D.celda_de((n as Combate3D).casa)
 			if c.x >= 8 and c.x <= 22 and c.y >= 8 and c.y <= 14:
 				r.append(n)
 	return r

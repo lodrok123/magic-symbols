@@ -1,0 +1,179 @@
+{
+	"nodos": [
+		{
+			"id": "boca",
+			"tipo": "inicio",
+			"titulo": "Viniendo del Bosque 01",
+			"a": "Bosque01Prototipo01:llegada_b2",
+			"tam": [
+				8,
+				7
+			],
+			"camino": "principal"
+		},
+		{
+			"id": "jabali",
+			"tipo": "puzle",
+			"plantilla": "jabali_barda_madera",
+			"titulo": "El primer jabalí",
+			"camino": "ramal"
+		},
+		{
+			"id": "claro",
+			"tipo": "libre",
+			"titulo": "El claro de la ruina",
+			"tam": [
+				10,
+				8
+			],
+			"camino": "principal"
+		},
+		{
+			"id": "farol_ruina",
+			"tipo": "puzle",
+			"plantilla": "b2_farol_ruina",
+			"titulo": "El farol detrás de la ventana",
+			"camino": "ramal"
+		},
+		{
+			"id": "cruce",
+			"tipo": "libre",
+			"titulo": "El claro del foxo",
+			"tam": [
+				10,
+				8
+			],
+			"camino": "principal"
+		},
+		{
+			"id": "foxo",
+			"tipo": "lugar",
+			"plantilla": "lugar_foxo_lobo",
+			"titulo": "El foxo del lobo",
+			"camino": "ramal"
+		},
+		{
+			"id": "apostadero",
+			"tipo": "lugar",
+			"plantilla": "lugar_apostadero_biosbardo",
+			"titulo": "El apostadero del biosbardo",
+			"da": "buscar",
+			"camino": "ramal"
+		},
+		{
+			"id": "vereda",
+			"tipo": "libre",
+			"titulo": "El cruce del apostadero",
+			"tam": [
+				10,
+				8
+			],
+			"camino": "principal"
+		},
+		{
+			"id": "farol_movil",
+			"tipo": "puzle",
+			"plantilla": "buscar_farol_movil",
+			"titulo": "El farol que no para",
+			"camino": "ramal"
+		},
+		{
+			"id": "caza",
+			"tipo": "combate",
+			"titulo": "La caza",
+			"tam": [
+				10,
+				8
+			],
+			"camino": "principal"
+		},
+		{
+			"id": "arquero",
+			"tipo": "puzle",
+			"plantilla": "b2_jabali_arquero",
+			"titulo": "El jabalí y el arquero",
+			"camino": "ramal"
+		},
+		{
+			"id": "linde_foxo",
+			"tipo": "libre",
+			"titulo": "La linde del portón",
+			"tam": [
+				10,
+				8
+			],
+			"camino": "principal"
+		},
+		{
+			"id": "porton",
+			"tipo": "lugar",
+			"plantilla": "b2_porton_leno",
+			"titulo": "El portón de leño",
+			"camino": "principal"
+		},
+		{
+			"id": "salida",
+			"tipo": "salida",
+			"titulo": "La subida a Monte Sumicio",
+			"plantilla": "b2_subida_sumicio",
+			"a": "MonteSumicio:desde_fraga",
+			"llegada": "llegada_sumicio",
+			"camino": "principal"
+		}
+	],
+	"uniones": [
+		{
+			"de": "boca",
+			"a": "jabali"
+		},
+		{
+			"de": "boca",
+			"a": "claro"
+		},
+		{
+			"de": "claro",
+			"a": "farol_ruina"
+		},
+		{
+			"de": "claro",
+			"a": "cruce"
+		},
+		{
+			"de": "cruce",
+			"a": "foxo"
+		},
+		{
+			"de": "cruce",
+			"a": "vereda"
+		},
+		{
+			"de": "vereda",
+			"a": "apostadero"
+		},
+		{
+			"de": "vereda",
+			"a": "caza"
+		},
+		{
+			"de": "caza",
+			"a": "farol_movil"
+		},
+		{
+			"de": "caza",
+			"a": "linde_foxo"
+		},
+		{
+			"de": "linde_foxo",
+			"a": "arquero"
+		},
+		{
+			"de": "linde_foxo",
+			"a": "porton"
+		},
+		{
+			"de": "porton",
+			"a": "salida"
+		}
+	],
+	"nota": "19/12/2026 (Pablo: «crea la primera propuesta prototipo para bosque 02»). PROTOTIPO del Bosque 02 según docs/CONCEPTO_BOSQUE02_2026-12-18.md. Se entra con fuego, flecha, haz, muro y rebote (3 huecos). Camino: viniendo del Bosque 01 (ramal: el primer jabalí, para aprender a pararlo con muro) → claro de la ruina (ramal: el farol detrás de la ventana, épico de tinta; sin buscar se puede atinar, cuesta) → claro del foxo (ramal: el foxo del lobo, épico de vida) → cruce del apostadero (ramal: el apostadero da BUSCAR y la nota) → la caza (goblins; ramal: el farol que no para, primera prueba de buscar) → linde del portón (ramal: el jabalí y el arquero) → el portón de leño (se abre con la nota) → Monte Sumicio. Las salas de puzle y los lugares solo se abren por el sur: van de ramal, uno por claro, porque en medio del camino no caben. La esquina del chamán (gd20) no cabe: fuera de esta versión."
+}

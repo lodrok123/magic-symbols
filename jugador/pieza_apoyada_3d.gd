@@ -231,6 +231,9 @@ func actualizar(delta: float, fijar: bool) -> void:
 		pieza.global_transform = plantada
 		return
 	var en_mano: Transform3D = esqueleto.global_transform * esqueleto.get_bone_global_pose(hueso) * _transform_mano
+	# La base del bastón es su origen. Limitarla antes de mezclar evita que se hunda al volver del lanzamiento.
+	if pieza is BastonChaman3D and padre is Pj3D and padre.rol_visual == "enemigo" and padre.clip_actual() == "lanzar":
+		en_mano.origin.y = maxf(en_mano.origin.y, raiz.y)
 	if peso_agarre >= 1.0:
 		pieza.global_transform = en_mano
 		return

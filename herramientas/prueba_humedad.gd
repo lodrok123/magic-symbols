@@ -1,7 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## HUMEDAD QUE SE SECA Y ORILLA MOJADA (27/10; lote 3, cambio 1, y la idea de DK Bananza de ANALISIS de los .md de Nintendo).
 ##   1 · EstadosSuelo3D solo (sin mundo): «mojada» empapa en SUBE s, dura DURA s, se aclara en los últimos SECADO s y caduca avisando.
-##       Dos aguas siguen helando mientras la casilla está mojada.
+##       Dos aguas ya NO hielan (21/12/2026): la segunda refresca la humedad y la casilla sigue mojada.
 ##   2 · Con la escena de agua de la Cueva (Mundo3D en el árbol): el reloj corre solo; un hechizo de agua en el suelo deja la casilla
 ##       mojada y a los DURA s está seca. `AguaSim3D.textura_mojado`: la orilla de la charca sale húmeda, el suelo lejos del agua seco,
 ##       y cuánto tarda en hacerse (la pide el suelo 8 veces por segundo).
@@ -42,7 +42,7 @@ func _estados_solos() -> void:
 	e.aplicar(c2, "agua")
 	e.avanzar(5.0)
 	e.aplicar(c2, "agua")
-	_ok("1 dos aguas antes de secarse hielan", e.tiene(c2, "helada") and not e.tiene(c2, "mojada"))
+	_ok("1 dos aguas antes de secarse NO hielan: sigue mojada", e.tiene(c2, "mojada") and not e.tiene(c2, "helada"))
 	e.avanzar(secado)
 	_ok("1 pasados DURA s se seca", not e.tiene(c, "mojada") and e.intensidad_vista(c, "mojada") == 0.0)
 	_ok("1 y avisa de que se secó", avisos.has([c, "mojada", false]))

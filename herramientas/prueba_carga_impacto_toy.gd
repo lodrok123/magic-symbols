@@ -184,7 +184,7 @@ func _carga() -> void:
 	e.empezar_carga(0.3, 0.8)
 	await process_frame
 	var ll: MeshInstance3D = e.find_child("Llama", true, false) as MeshInstance3D
-	_ok("tam_final 0,8 m: quad de la llama 4,8 m (radio 0,8) y semiejes %s" % str(e.semiejes()), ll != null and absf((ll.mesh as QuadMesh).size.x - 4.8) < 0.01 and absf(e.semieje_x - 0.8) < 0.001)
+	_ok("tam_final 0,8 m: esfera pintada de radio 0,8 y semiejes %s" % str(e.semiejes()), ll != null and ll.mesh is SphereMesh and absf((ll.mesh as SphereMesh).radius * ll.scale.x - 0.8) < 0.01 and absf(e.semieje_x - 0.8) < 0.001)
 	e.empezar_carga(0.3, Vector3(0.5, 0.5, 0.5))
 	await process_frame
 	_ok("tam_final como Vector3 (0,5): radio 0,5", absf(e.semieje_x - 0.5) < 0.001)
@@ -222,7 +222,7 @@ func _soltar() -> void:
 		var cuerpo0: Node3D = e.get_node("Cuerpo")
 		await _esperar(float(caso[2]))
 		var ll: MeshInstance3D = e.find_child("Llama", true, false) as MeshInstance3D
-		var tam_antes: float = (ll.mesh as QuadMesh).size.x
+		var tam_antes: float = (ll.mesh as SphereMesh).radius * ll.scale.x
 		var cab_antes: float = ((e.find_child("Cabeza", true, false) as MeshInstance3D).mesh as QuadMesh).size.x
 		var s_antes: float = _escala(e)
 		var tf: int = Time.get_ticks_msec()
@@ -232,7 +232,7 @@ func _soltar() -> void:
 		var s_desp: float = _escala(e)
 		_ok("[%s] misma bola: id %s, mismo Cuerpo, proyectil, viaja" % [caso[0], "igual" if e.get_instance_id() == id0 else "DISTINTO"], e.get_instance_id() == id0 and e.get_node("Cuerpo") == cuerpo0 and e.proyectil and e.viaja)
 		_ok("[%s] la bola aparece al soltar con un pop (visible, escala %.2f → %.2f, ≈ POP_DESDE %.2f)" % [caso[0], s_antes, s_desp, FuegoToy.POP_DESDE], (e.get_node("Cuerpo") as Node3D).visible and s_desp >= 0.4 and s_desp <= 1.12)
-		_ok("[%s] la malla de la bola no cambia (quad %.2f, cabeza %.2f)" % [caso[0], tam_antes, cab_antes], absf((e.find_child("Llama", true, false) as MeshInstance3D).mesh.get("size").x - tam_antes) < 0.001
+		_ok("[%s] la malla de la bola no cambia (radio %.2f, cabeza %.2f)" % [caso[0], tam_antes, cab_antes], absf((ll.mesh as SphereMesh).radius * ll.scale.x - tam_antes) < 0.001
 			and absf(((e.find_child("Cabeza", true, false) as MeshInstance3D).mesh as QuadMesh).size.x - cab_antes) < 0.001)
 		_ok("[%s] orientada: su -Z mira a donde se suelta" % caso[0], (-e.global_transform.basis.z).distance_to(Vector3(0, 0, -1)) < 0.01)
 		_ok("[%s] hay destello (Destello con Flare y Halo)" % caso[0], e.get_node_or_null("Destello") != null and e.get_node("Destello").get_node_or_null("Flare") != null and e.get_node("Destello").get_node_or_null("Halo") != null)
@@ -505,6 +505,13 @@ func _bola_e_impacto() -> void:
 	_ok("impactar_en crea un ImpactoFuegoToy GOLPE en el sitio y orientado por la normal", imp is ImpactoFuegoToy and (imp as ImpactoFuegoToy).variante == ImpactoFuegoToy.Variante.GOLPE and imp.global_position.distance_to(Vector3(0, 1, -3)) < 0.01
 		and (imp.get_node("Plano") as Node3D).global_transform.basis.y.distance_to(Vector3(0, 0, 1)) < 0.01)
 	_ok("... y la luz de la bola cede el paso: solo %d luz visible" % _recuento()[0], _recuento()[0] == 1)
+	var abanico := imp.get_node_or_null("Plano/Abanico") as MultiMeshInstance3D
+	_ok("el impacto de proyectil abre un núcleo y cinco lenguas en una sola malla", abanico != null and abanico.multimesh.instance_count == 6)
+	if abanico != null:
+		(imp as ImpactoFuegoToy).avanzar_a(0.10)
+		_ok("hay fuego después del destello", abanico.visible)
+		(imp as ImpactoFuegoToy).avanzar_a(0.37)
+		_ok("las llamas se apagan antes de las brasas", not abanico.visible)
 	var t: float = await _vivo(e, 1.5)
 	_ok("la bola se apaga sola en %.2f s (≤ 0,4)" % t, not is_instance_valid(e) and t < 0.45)
 	await _vivo(imp, 3.0)
@@ -522,6 +529,7 @@ func _bola_e_impacto() -> void:
 		if h is ImpactoFuegoToy:
 			splash = h
 	_ok("... salpicadura REBOTE creada, y la bola sigue viva", splash != null and splash.variante == ImpactoFuegoToy.Variante.REBOTE and is_instance_valid(r) and r.proyectil)
+	_ok("el rebote sigue sin abanico de golpe", splash != null and not splash.has_node("Plano/Abanico"))
 	await _vivo(splash, 2.0)
 	_ok("la salpicadura se libera sola y la bola sigue (%s)" % str(is_instance_valid(r)), not is_instance_valid(splash) and is_instance_valid(r))
 	# rebote en ángulo
@@ -538,7 +546,7 @@ func _bola_e_impacto() -> void:
 			fin = h
 	_ok("terminar_sin_choque crea la variante FIN (sin estallido) y la bola se encoge", fin != null and fin.get_node_or_null("Plano/Flare") == null)
 	await _esperar(0.35)
-	var sc: float = _escala(r)
+	var sc: float = _escala(r) if is_instance_valid(r) else 0.0
 	_ok("... a los 0,35 s la bola está al %.0f %% (se encoge)" % (sc * 100.0), sc < 0.5)
 	var t2: float = await _vivo(r, 3.0)
 	_ok("... y se libera sola a los %.2f s (≈ 0,5 + 0,85)" % t2, not is_instance_valid(r) and t2 < 2.4)

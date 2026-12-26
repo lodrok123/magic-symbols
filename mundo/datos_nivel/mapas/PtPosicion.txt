@@ -1,0 +1,53 @@
+#################
+#################
+##.............##
+##.............##
+##      .      ##
+##      .      ##
+##      .      ##
+##      .      ##
+##.............##
+##.............##
+##.............##
+###g#############
+###g####.########
+###g####.########
+###g####.########
+###g####.########
+##.............##
+##.............##
+##.............##
+##.............##
+#############g###
+##.............##
+##.............##
+##.............##
+##.............##
+##.............##
+##......S......##
+##.............##
+#################
+#################
+; ======================================================================================================================
+;  Nivel de prueba HECHO A MANO (24/12/2026): Posición también bajo los pies. Escena: escenas/PruebaPtPosicion.tscn · tools\probar_posicion_pies.cmd
+;  Tres cornisas a +1 con su cofre. 1 control (hay sitio delante) · 2 pasillo de una casilla, sin sitio delante · 3 lengua de tierra con sima a los dos lados.
+; ======================================================================================================================
+; # pared · . suelo · g tierra pisada · S inicio · (espacio) sima
+;
+; zona 1,1..15,28 bosque mezcla=0.5 rotulo=Bajo_los_pies
+;
+; camara 2,21..14,27
+; camara 2,12..14,19
+; camara 2,2..14,10
+;
+; pieza inicio entrada 8 26
+; pieza pos1_cofre cofre 8 21 abierto=ptposicion.pos1.cofre da=oro:10
+; pieza pos2_cofre cofre 8 12 abierto=ptposicion.pos2.cofre da=oro:10
+; pieza pos3_cofre cofre 8 2 abierto=ptposicion.pos3.cofre da=oro:10
+; desnivel 5 21 11 22
+; desnivel 8 12 8 13
+; desnivel 5 2 11 3
+; muros_ruina 7 12 9 15 cierra
+; zona 2,21..14,27 bosque mezcla=0.5 nombre=pt_pos_control rotulo=1._Con_sitio_delante
+; zona 2,12..14,19 bosque mezcla=0.5 nombre=pt_pos_pasillo rotulo=2._Sin_sitio_delante
+; zona 2,2..14,10 bosque mezcla=0.5 nombre=pt_pos_sima rotulo=3._Al_borde_de_la_sima

@@ -8,6 +8,10 @@ extends RefCounted
 ##   · CAPA sutil de escarcha o de tierra (una mancha suave con motas) y PLACA de hielo (HieloToy.Figura.SUELO, la losa ya hecha).
 ## Los colores son los del juego: `Combate3D.COLORES` (fuego, agua, rayo, hielo, viento, tierra) y el de la runa para magma y naturaleza (`GlifoSuelo.color_de`).
 
+const CasillaViva = preload("res://presentacion/vfx/glifo_suelo/casilla_viva.gd")
+## 26/12/2026 · La trampa de fuego y la de agua son la CASILLA VIVA (llamas bajas / suelo mojado, sin aro ni runa). false = el aro y la runa de antes.
+static var CASILLA_VIVA: bool = true
+
 const LADO_SIMBOLO_CAS: float = 0.8            ## lado del símbolo (× casilla)
 const ALPHA_ANILLO: float = 0.30               ## lo que se ve el aro mientras espera
 const ALPHA_GLIFO: float = 0.38
@@ -116,9 +120,19 @@ static func simbolo(color: Color, lado_m: float) -> Node3D:
 	return raiz
 
 
+## Lo que se ve de una trampa plantada: la casilla viva de su elemento, o el símbolo (los demás elementos, o con `CASILLA_VIVA` apagado).
+static func trampa(elemento: String, color: Color, lado_m: float) -> Node3D:
+	if CASILLA_VIVA and elemento in CasillaViva.ELEMENTOS:
+		return CasillaViva.crear(elemento, lado_m)
+	return simbolo(color, lado_m)
+
+
 ## El símbolo SE ILUMINA con el color del elemento (mezcla aditiva, crece, un destello de luz) y se apaga; al acabar libera `raiz`.
 static func iluminar(raiz: Node3D, color: Color, lado_m: float) -> void:
 	if raiz == null or not is_instance_valid(raiz) or not raiz.is_inside_tree():
+		return
+	if raiz is CasillaViva.Trampa:
+		CasillaViva.activar(raiz, lado_m)
 		return
 	var mats: Array = raiz.get_meta("mats", [])
 	var vivo: Color = Color(minf(color.r * 1.35, 1.0), minf(color.g * 1.35, 1.0), minf(color.b * 1.35, 1.0), 1.0)
@@ -155,6 +169,9 @@ static func _desvanecer(raiz: Node3D, mats: Array, vivo: Color) -> void:
 ## Lo que se ve de algo plantado cuando se retira sin explotar (caducó, lo desalojaron): se desvanece.
 static func apagar(raiz: Node3D) -> void:
 	if raiz == null or not is_instance_valid(raiz) or not raiz.is_inside_tree():
+		return
+	if raiz is CasillaViva.Trampa:
+		CasillaViva.apagar(raiz)
 		return
 	var tw: Tween = raiz.create_tween().set_parallel(true)
 	for m in raiz.get_meta("mats", []):

@@ -34,6 +34,13 @@ func _escenario() -> void:
 	await cargar("res://escenas/Prueba%s.tscn" % nivel, true)
 	if maqueta == null:
 		return
+	# 22/12: la ventana captura el ratón y quien esté usando el equipo giraba la cámara (cuatro salas salieron de espaldas): aquí no entra ninguna tecla ni ratón.
+	maqueta.set_process_input(false)
+	maqueta.set_process_unhandled_input(false)
+	if "_raton_liberado" in maqueta:
+		maqueta.set("_raton_liberado", true)
+		maqueta.set("_giro_cam", 0.0)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	for s in salas:
 		var id: String = String(s["id"])

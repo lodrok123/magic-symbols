@@ -19,6 +19,7 @@ func _ok(nombre: String, bien: bool, info: String = "") -> void:
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	await process_frame
 	var filas: PackedStringArray = []
 	for _y in range(12):

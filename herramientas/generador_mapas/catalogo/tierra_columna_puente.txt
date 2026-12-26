@@ -1,0 +1,23 @@
+; catalogo tierra_columna_puente
+; titulo La columna que cae de puente
+; tipo paso
+; necesita tierra+flecha
+; papel ensena tierra
+; validacion aceptado
+; pide una flecha de tierra (o el pulso) contra la columna agrietada
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; diseno 19/12/2026 · Tanda tierra_identidad, lámina 4, ACEPTADA por Pablo (F3). Una zanja de sima de una casilla cruza la sala; en su borde, una columna agrietada. Una flecha de
+;  tierra (o el pulso) la tumba hacia la zanja y queda tendida encima PARA SIEMPRE: se cruza por su lomo. Sobre el agua no haría puente: se hundiría (`columna ... sima=si`).
+; prueba solucion A: golpe tierra 3:4 desde 3:5 | reposo 1.5 | cruza 3:5 a 3:1 | abre cofre desde 5:2 | max 10
+###.###
+#.....#
+#.....#
+#_____#
+#.....#
+#.....#
+###.###
+; pieza col columna 3 4 cae=n golpes=1 sima=si flag=$NIVEL.$ID.columna
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:15

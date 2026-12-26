@@ -1,0 +1,46 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "La gotera"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "b2_gotera_viajera"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "b2_gotera_viajera"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "b2_gotera_viajera"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "tesoro"
+    }
+  ]
+}

@@ -6,7 +6,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_suelo_impactos.gd
 ##
 ## Qué se mide:
-##   1  agua → mojada · dos aguas → helada (y ya no mojada) · agua sobre helada → nada · fuego sobre helada → mojada · fuego sobre mojada → seca · fuego sobre seca → nada · hielo → helada
+##   1  agua → mojada · dos aguas → sigue mojada (21/12/2026: ya no hielan) · hielo sobre mojada → helada · agua sobre helada → nada · fuego sobre helada → mojada · fuego sobre mojada → seca · fuego sobre seca → nada · hielo → helada
 ##   2  en cada paso la IMAGEN que dibuja el suelo (canales G y B de `Mundo3D.textura_estados()`) dice lo mismo que el estado y la maqueta NO escribió dos veces
 ##   3  la hierba que arde → quemada en cuanto el círculo quemado se ve; si el agua la apaga, el estado se quita con la imagen
 ##   4  el hielo del suelo caduca a los 20 s y la imagen y el estado se quedan igual (seca la escarcha y moja)
@@ -75,7 +75,9 @@ func _combinaciones() -> void:
 	await _impacto("agua", c)
 	_ok("1.1 agua sobre suelo → MOJADA (y la imagen coincide)", _e(c, "mojada") and not _e(c, "helada") and _coinciden(c), _estado_txt(c))
 	await _impacto("agua", c)
-	_ok("1.2 dos aguas → HELADA, ya no mojada (y la imagen coincide)", _e(c, "helada") and not _e(c, "mojada") and _coinciden(c), _estado_txt(c))
+	_ok("1.2 dos aguas → sigue MOJADA, NO helada (21/12/2026; y la imagen coincide)", _e(c, "mojada") and not _e(c, "helada") and _coinciden(c), _estado_txt(c))
+	await _impacto("fuego", c)      # se seca; el hielo va sobre suelo seco (sobre mojado el hielo del Lanzador sale físico, no escarcha)
+	await _impacto("hielo", c)
 	_ok("1.2b esa helada es escarcha de suelo, no hielo sobre agua", Terreno3D.estados.es_escarcha(c) and Terreno3D.helada(c) and not Terreno3D.hielo_fisico(c))
 	await _impacto("agua", c)
 	_ok("1.3 agua sobre helada → nada (sigue helada, no se moja)", _e(c, "helada") and not _e(c, "mojada") and _coinciden(c), _estado_txt(c))
@@ -175,7 +177,9 @@ func _regla_de_puzle() -> void:
 	await _impacto("agua", casilla)
 	_ok("5.2 tras UN agua de verdad sobre la casilla la condición `casilla(5,11).mojada` SE CUMPLE (sin puente)", z.cumple_expr(expr), _estado_txt(casilla))
 	await _impacto("agua", casilla)
-	_ok("5.3 con el segundo agua (hiela) deja de cumplirse, como en la sala 5", not z.cumple_expr(expr) and _e(casilla, "helada"))
+	_ok("5.3 con el segundo agua sigue cumpliéndose (ya no hiela, 21/12/2026)", z.cumple_expr(expr) and _e(casilla, "mojada") and not _e(casilla, "helada"))
+	await _impacto("hielo", casilla)
+	_ok("5.3b con un hielo de verdad deja de cumplirse (helada, ya no mojada)", not z.cumple_expr(expr) and _e(casilla, "helada"))
 	var expr_b: Array = z.puzle("s5_abre_b").get("si_expr", [])
 	var hielo: Vector2i = LabPlaytestEoW3D.SALA5_HIELO
 	var seca: Vector2i = LabPlaytestEoW3D.SALA5_SECA
@@ -190,7 +194,7 @@ func _regla_de_puzle() -> void:
 #  6 · «helada» en suelo no cambia lo físico
 # ---------------------------------------------------------------------------------------------------------------------
 
-## Todo lo que depende de que una casilla sea «hielo sobre agua», medido ANTES y DESPUÉS de helar un tramo de suelo de la sala 5 con dos aguas de verdad.
+## Todo lo que depende de que una casilla sea «hielo sobre agua», medido ANTES y DESPUÉS de helar un tramo de suelo de la sala 5 con hielo de verdad.
 func _fisica(c: Vector2i) -> Dictionary:
 	return {"pisable": Terreno3D.pisable(c, 0, false, 0, false), "pisable_sube": Terreno3D.pisable(c, 0, true, 1, true), "y_pies": snappedf(Terreno3D.y_pies(c), 0.0001),
 		"sobre_hielo": Terreno3D.sobre_hielo(Terreno3D.centro_de(c, 0.0)), "cubre": Terreno3D.cubre_hielo(c), "es_agua": Terreno3D.es_agua(c), "se_nada": Terreno3D.se_nada(c),
@@ -212,10 +216,9 @@ func _no_cambia_lo_fisico() -> void:
 	var ruta_antes: Array[Vector2i] = Caminos3D.camino(a, b)
 	var cruce_antes: Array[Vector2i] = Caminos3D.camino(Vector2i(1, 12), Vector2i(3, 14))
 	for c in tramo:
-		await _impacto("agua", c as Vector2i)
-		await _impacto("agua", c as Vector2i)
+		await _impacto("hielo", c as Vector2i)
 	var heladas: bool = tramo.all(func(c): return _e(c as Vector2i, "helada") and Terreno3D.estados.es_escarcha(c as Vector2i))
-	_ok("6.1 el tramo (1..3,13) queda HELADO de verdad (dos aguas, sin mojada)", heladas and tramo.all(func(c): return not _e(c as Vector2i, "mojada")))
+	_ok("6.1 el tramo (1..3,13) queda HELADO de verdad (hielo, sin mojada)", heladas and tramo.all(func(c): return not _e(c as Vector2i, "mojada")))
 	var iguales: bool = true
 	for i in range(tramo.size()):
 		var d: Dictionary = _fisica(tramo[i] as Vector2i)

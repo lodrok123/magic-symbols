@@ -1,0 +1,21 @@
+[
+  {"de": "laboratorios/lab_camara_perspectiva_3d.gd", "a": "presentacion/camara_perspectiva_3d.gd", "nota": "la camara A, base de muchos niveles"},
+  {"de": "laboratorios/haz_gas/", "a": "presentacion/vfx/haz_gas/", "nota": "simulacion de gas del haz (HazGas, HazGasSolver); incluye shaders, .bin, roca y licencia"},
+  {"de": "laboratorios/ruinas_rebote.gd", "a": "presentacion/ruinas_rebote.gd"},
+  {"de": "laboratorios/terra_fina_pueblo/conjuntos_pueblo.gd", "a": "presentacion/conjuntos_pueblo.gd", "nota": "la maqueta se queda en el laboratorio"},
+  {"de": "laboratorios/piloto_v7/estilo_comun.gd", "a": "presentacion/estilo_comun/estilo_comun.gd"},
+  {"de": "laboratorios/piloto_v7/v7_copa.gdshader", "a": "presentacion/estilo_comun/v7_copa.gdshader"},
+  {"de": "laboratorios/piloto_v7/v7_corteza.gdshader", "a": "presentacion/estilo_comun/v7_corteza.gdshader"},
+  {"de": "laboratorios/piloto_v7/v7_cubierta.gdshader", "a": "presentacion/estilo_comun/v7_cubierta.gdshader"},
+  {"de": "laboratorios/piloto_v7/v7_follaje.gdshader", "a": "presentacion/estilo_comun/v7_follaje.gdshader"},
+  {"de": "laboratorios/piloto_v7/v7_objeto.gdshader", "a": "presentacion/estilo_comun/v7_objeto.gdshader"},
+  {"de": "laboratorios/piloto_v7/v7_piedra.gdshader", "a": "presentacion/estilo_comun/v7_piedra.gdshader"},
+  {"de": "laboratorios/piloto_gen/arboles_por_distancia.gd", "a": "presentacion/acabado_bosque/arboles_por_distancia.gd"},
+  {"de": "laboratorios/bosque_01_pintado.gd", "a": "presentacion/acabado_bosque/pintado/bosque_01_pintado.gd"},
+  {"de": "laboratorios/hoja_grande_bosque.gd", "a": "presentacion/acabado_bosque/pintado/hoja_grande_bosque.gd"},
+  {"de": "laboratorios/piloto_gen/cabana_detalle.gd", "a": "presentacion/acabado_bosque/pintado/cabana_detalle.gd"},
+  {"de": "laboratorios/piloto_gen/cabana_pincel.gd", "a": "presentacion/acabado_bosque/pintado/cabana_pincel.gd"},
+  {"de": "laboratorios/piloto_gen/pintura_cabana.gd", "a": "presentacion/acabado_bosque/pintado/pintura_cabana.gd"},
+  {"de": "laboratorios/identidad_cueva/chorro_boca.gdshader", "a": "presentacion/chorro_boca.gdshader", "nota": "los shaders de mundo viven sueltos en presentacion/ (como savia_liquida.gdshader)"},
+  {"de": "laboratorios/identidad_cueva/savia_venas.gdshader", "a": "presentacion/savia_venas.gdshader"}
+]

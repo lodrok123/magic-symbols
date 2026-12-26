@@ -1,0 +1,36 @@
+; catalogo qe_zarzas_resina
+; titulo Las zarzas que se tapan
+; tipo paso
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto zb.consumido
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 3
+; diseno Dos zarzas a los lados de una esquina que solo caen si arden a la vez; quemar una no sirve, vuelve a crecer. Entre las dos hay un tronco con resina, que arde mucho más tiempo. Sin flecha (Bosque 03). (química del entorno, 22/12/2026)
+; alternativa A: El haz a través de la primera zarza hasta la resina, que prende la otra.
+; alternativa B: Haz a la segunda por encima del murete y haz con raido a la primera.
+; alternativa C: Haz a la segunda y, enseguida, toque a la primera.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 3:3 con linea_x desde 3:5 | espera zb consumido | max 10 | cruza 3:5 a 3:2 | cruza 3:2 a 5:2 | abre cofre
+; prueba solucion B: golpe fuego zb con linea_x desde 4:5 | golpe fuego za con linea_x+raido desde 3:5 | espera zb consumido | max 10
+; prueba solucion C: golpe fuego zb con linea_x desde 4:5 | golpe fuego za con ninguno desde 3:4 | espera zb consumido | max 10
+; prueba nada_ventana: golpe fuego zb con linea_x desde 4:5 | nunca zb consumido | durante 8
+; prueba nada_muro: golpe fuego 3:3 con linea_z desde 3:4 | nunca zb consumido | durante 8
+; prueba nada_paso: no_cruza 4:5 a 5:2
+; prueba nada_toque: golpe fuego za con ninguno desde 3:4 | nunca zb consumido | durante 8
+#########
+#########
+###.z..##
+###z.####
+#.......#
+#.......#
+.........
+; muros_ruina 0 0 8 3
+; pieza re tronco_resina 3 2
+; pieza za seto 3 3 rebrota=$ID ventana=3
+; pieza zb seto 4 2 rebrota=$ID ventana=3
+; pieza mv decorado 4 3 modelo=ss_wall_dmg_02 bajo=si
+; pieza cofre cofre 6 2 abierto=$NIVEL.$ID.cofre da=oro:40

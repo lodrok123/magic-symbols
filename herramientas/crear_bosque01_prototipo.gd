@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/crear_bosque01_prototipo.gd                    escribe el mapa y la escena
 ##   … -- --buscar           prueba semillas 1-300 hasta que el mapa pase la validación y la guarda en el lote
 ##   godot --headless --path . --script res://herramientas/crear_bosque01_prototipo.gd -- --solo-comprobar  genera sin escribir (avisos y resumen)
-## Escribe mundo/datos_nivel/mapas/Bosque01Prototipo01.txt y su escena. Solo genera texto: no carga escenas. No toca BosqueProto01 ni la ruta.
+## Escribe mundo/datos_nivel/mapas/Bosque01Prototipo01.txt y su escena. Solo genera texto: no carga escenas. Este mapa alimenta Bosque01C de la ruta principal.
 
 const Lotes = preload("res://herramientas/generador_mapas/lotes.gd")
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")

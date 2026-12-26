@@ -113,6 +113,36 @@ func _physics_process(_delta: float) -> void:
 	jefe._cv2.d_sobrepasa = D_SOBREPASA
 
 
+## 22/12/2026: ella murió y reaparece (lo llama `pt_canouro_jefe_fases.gd`, `_al_reaparecer`). Deja lo de este guion como al empezar la pelea. Lo que más se notaba: `_vida_ref` se quedaba en
+## la vida baja del intento anterior y, con el jefe curado, no volvía a buscar refugio hasta estar otra vez casi muerto.
+func reiniciar() -> void:
+	_restaurar_luz()
+	_entrar("")
+	_brasero = null
+	_apagada = false
+	_t_ladron = T_LADRON_CADA * 0.5
+	carreras = 0
+	_t_grune = 0.0
+	_t_zig = 0.0
+	_t_luz_ref = 0.0
+	_huyo = false
+	_fijando = false
+	_corria = false
+	_en_fuego = false
+	_protegida = false
+	if _g == null:
+		return
+	_g.set("sin_deslumbrar", false)
+	var jefe: Combate3D = _g.get("jefe") as Combate3D
+	if jefe == null or not is_instance_valid(jefe) or jefe.muerto or jefe._cv2 == null:
+		return
+	_vida_ref = jefe.vida_max
+	jefe.stun_timer = 0.0                         # el exhausto o el aullido que tuviera a medias
+	jefe._cv2._volver_a_orbitar()
+	if jefe._cv2.expuesto():
+		jefe._cv2._t_niebla = 0.0                # el velo le rebrota ya
+
+
 ## La IA de encargo (`Combate3D.ia_propia`): true = este fotograma mando yo.
 func _ia(delta: float, vel: float) -> bool:
 	var jefe: Combate3D = _g.get("jefe") as Combate3D

@@ -52,6 +52,8 @@ func _comprobar(nombre: String) -> void:
 	await _preparar_nivel(nombre)
 	if maqueta == null or jugador == null:
 		return
+	if _m.is_empty():
+		_m = _mapa_a_mano(nombre)               # 21/12: un nivel hecho a mano (sin parámetros de generador), p. ej. TransitoPantano
 	_ok("0 %s: carga del horneado (modo nivel)" % nombre, not horneado or bool(maqueta.get("_modo_nivel")), str(maqueta.get("_avisos")))
 	await avanzar_s(1.0)
 	var ms: int = Time.get_ticks_msec()
@@ -190,6 +192,26 @@ func _rejilla_abierta(desde: Vector2i) -> Dictionary:
 				previo[v] = c
 				cola.append(v)
 	return previo
+
+
+## 21/12 · El mapa de un nivel HECHO A MANO con lo mínimo que usa esta prueba (`filas`, `lineas`, `ancho`, `alto` y los `objetos` salida y cofre con su casilla): la rejilla de
+## letras, las líneas «;» y las piezas `salida`/`cofre` (y la línea `; final x y`, que cuenta como una salida). El generador (`Exportador.generar_desde_texto`) solo entiende los mapas que él escribió y da {} con estos.
+func _mapa_a_mano(nombre: String) -> Dictionary:
+	var filas: PackedStringArray = PackedStringArray()
+	var lineas: Array = []
+	var objetos: Array = []
+	for l in FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre)).split("\n"):
+		var linea: String = String(l).strip_edges(false, true)
+		if linea.begins_with(";"):
+			lineas.append(linea)
+			var t: PackedStringArray = linea.substr(1).strip_edges().split(" ", false)
+			if t.size() >= 5 and t[0] == "pieza" and (t[2] == "salida" or t[2] == "cofre") and t[3].is_valid_int() and t[4].is_valid_int():
+				objetos.append({"tipo": t[2], "id": t[1], "c": Vector2i(t[3].to_int(), t[4].to_int())})
+			elif t.size() >= 3 and t[0] == "final" and t[1].is_valid_int() and t[2].is_valid_int():      # `; final x y`: el punto al que hay que llegar (el borde de la ciénaga)
+				objetos.append({"tipo": "salida", "id": "final", "c": Vector2i(t[1].to_int(), t[2].to_int())})
+		elif linea != "" and lineas.is_empty():
+			filas.append(linea)
+	return {"filas": filas, "lineas": lineas, "objetos": objetos, "ancho": filas[0].length() if filas.size() > 0 else 0, "alto": filas.size()}
 
 
 func _k(p: Vector3) -> Vector2i:

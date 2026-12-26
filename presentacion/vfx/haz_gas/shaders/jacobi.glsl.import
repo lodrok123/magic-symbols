@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bgbs78geici0f"
+path="res://.godot/imported/jacobi.glsl-067cb06c65a4383f4992b4f2053d44d0.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/jacobi.glsl"
+dest_files=["res://.godot/imported/jacobi.glsl-067cb06c65a4383f4992b4f2053d44d0.res"]
+
+[params]
+

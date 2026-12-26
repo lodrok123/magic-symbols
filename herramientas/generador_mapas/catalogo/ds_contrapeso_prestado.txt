@@ -1,0 +1,22 @@
+; catalogo ds_contrapeso_prestado
+; titulo El contrapeso prestado
+; tipo paso
+; necesita tierra
+; validacion aceptado
+; solo_mano si
+; resuelto cofre.abierto
+; bioma ruinas
+; espejo no
+; pide subir al balcón
+###########
+#.........#
+#.........#
+#_________#
+#.........#
+#......#.##
+#......#.##
+#.........#
+...........
+; pieza asc ascensor 6 3 plato=8,4 pide=1 niveles=1 cornisa=1,1..9,2
+; pieza roca roca_empujable 8 6 tam=pequena
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:60

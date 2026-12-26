@@ -1,3 +1,4 @@
+## Por defecto, ruta actual y ramales. Usar -- prototipos para la lista histórica.
 extends "res://herramientas/escenario_base.gd"
 ## COHERENCIA DE COLISIONES DE UN MAPA ENTERO (12/11, Pablo: «las colisiones MUY próximas al tamaño del asset; ni muros invisibles ni colisiones que no
 ## se sientan coherentes» y «un test para mapas, que no haya que revisarlo playtesteando»). Sin ventana:
@@ -27,7 +28,10 @@ extends "res://herramientas/escenario_base.gd"
 ##
 ## Qué NO mira: agua, vacío y escalones de terreno (se ven; los decide `Terreno3D.pisable`), ni hechizos/flechas/goblins (van por casillas).
 
-const MAPAS: PackedStringArray = ["PruebaBosque01", "PruebaBosque02", "PruebaCueva", "PruebaCuevaAgua", "PruebaCuevaResonante", "PruebaGrutaBatida",
+const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
+## 22/12/2026: primero la ruta de la demo (lo que se juega); después los mapas antiguos que siguen en el repo.
+const MAPAS: PackedStringArray = ["Bosque01C", "TerrafinaC", "PruebaBosqueProto02", "PruebaMonteSumicio", "PruebaBosqueCabana", "PruebaPtCanouroJefe", "PruebaRuinas01", "PruebaGondCasas", "PruebaGondPrision", "PruebaGondTorre", "PruebaTransitoPantano",
+	"PruebaBosque01", "PruebaBosque02", "PruebaCueva", "PruebaCuevaAgua", "PruebaCuevaResonante", "PruebaGrutaBatida",
 	"PruebaPantano", "PruebaPatioChaman", "PruebaSalaChaman", "PruebaSalaEmpuje", "PruebaSalaGolem", "PruebaSalaLimo"]
 
 const PASO: float = 0.15                 ## rejilla de muestreo del suelo (u)
@@ -38,6 +42,14 @@ const DENTRO_CELDAS: int = 2             ## un punto está «bien dentro» de un
 const BANDA_MIN: float = 0.12
 const BANDA_MAX: float = 1.6
 const LADO_MAX_MALLA: float = 16.0       ## una malla suelta más ancha que esto es terreno, agua o cielo: no es un objeto
+## 22/12/2026 · Los edificios de los lugares hechos a mano van fundidos en mallas de 20 a 70 u (Gondemunde: Patio, Viviendas, Alas, Portada…): son muros, no terreno. Sin contarlos, todo
+## muro de Ruinas_01 salía como «muro invisible» (9.132 puntos «junto a nada»). Cuentan las hijas de estos nodos que levantan ALTO_EDIFICIO o más (su camino no llega) y las piezas altas de hasta LADO_MAX_PIEZA.
+const EDIFICIOS: Array = ["Gondemunde"]
+const ALTO_EDIFICIO: float = 3.0
+const LADO_MAX_PIEZA: float = 25.0
+## Partes de un mapa que NO se miden: filas del mapa desde la que se indica. Ruinas_01: de la 30 a la 32 (la última) es el tope de detrás de la salida al Canouro.
+## Las salas de la Torre da Hedra ya no están en este mapa: son el nivel GondTorre (22/12/2026).
+const SIN_MEDIR_DESDE: Dictionary = {"Ruinas_01": 30}
 const GRUPOS_MAX: int = 30               ## líneas FALLO por mapa y tipo; el resto se resume
 ## 12/11 (Pablo): los arbustos pueden atravesarse (son hojas: se apartan al pasar). No cuentan para SE ATRAVIESA; donde el nivel los marca sólidos siguen chocando con su contorno.
 const TRASPASABLES: Array = ["arbusto", "arbusto_flores", "arbusto_otono", "arbusto_bayas", "seto_seco"]
@@ -55,23 +67,30 @@ var _tris_id: Dictionary = {}
 func _escenario() -> void:
 	var lista: PackedStringArray = OS.get_cmdline_user_args()
 	if lista.is_empty():
+		lista = Niveles.escenas_validacion()
+	elif lista.size() == 1 and lista[0] == "prototipos":
 		lista = MAPAS
 	for nombre in lista:
-		var ruta: String = "res://escenas/%s.tscn" % String(nombre).trim_suffix(".tscn")
+		var ruta: String = String(nombre) if String(nombre).begins_with("res://") else "res://escenas/%s.tscn" % String(nombre).trim_suffix(".tscn")
+		var usar_escena: bool = true
+		if not ResourceLoader.exists(ruta) and Niveles.existe(String(nombre)):
+			# 20/12: los niveles del generador y de la ruta (Bosque01Prototipo01, Cueva_Terrafina…): su escena de nivel; el horneado si lo hay, si no las letras.
+			ruta = Exportador.ruta_escena(String(nombre))
+			usar_escena = HorneadorNivel.existe_nivel(String(nombre))
 		if not ResourceLoader.exists(ruta):
 			_ok("existe %s" % ruta, false)
 			continue
-		await _mapa(ruta)
+		await _mapa(ruta, usar_escena)
 
 
-func _mapa(ruta: String) -> void:
+func _mapa(ruta: String, usar_escena: bool = true) -> void:
 	print("")
 	print("##### %s" % ruta.get_file())
 	_vis.clear()
 	_macizo.clear()
 	_inst.clear()
 	_cache.clear()
-	await cargar(ruta, true)
+	await cargar(ruta, usar_escena)
 	if maqueta == null or jugador == null:
 		return
 	var n_esp: int = 0
@@ -175,6 +194,40 @@ func _huella_pieza(base: PackedVector3Array, esc: float, dy: float, modo: String
 	return {"vis": vis.keys(), "macizo": macizo}
 
 
+## 22/12/2026 · El suelo sobre el que está lo que se ve en la casilla `c` (de él cuelga la franja del cuerpo: BANDA_MIN..BANDA_MAX).
+## Una casilla libre: su `y_pies`. Una casilla bloqueada puede ser (a) la tapa de una cascada, que el terreno eleva y bajo la cual el cuerpo está a ras del suelo normal, o (b) una casa o un
+## árbol sobre una terraza (Monte Sumicio, a 2-3 u), cuyo cuerpo está sobre la terraza. Se distinguen mirando el suelo de las casillas libres de alrededor: el de la tapa de cascada es
+## más bajo, el de la terraza es el mismo. Antes (`minf(y_pies, alto_suelo)`) se medía bajo la terraza y toda casa de Sumicio salía como «muro invisible».
+func _suelo_de(c: Vector2i) -> float:
+	var y: float = Terreno3D.y_pies(c)
+	if not Terreno3D.bloqueada(c):
+		return y
+	for radio in range(1, 4):
+		var mejor: float = INF
+		for dz in range(-radio, radio + 1):
+			for dx in range(-radio, radio + 1):
+				if maxi(absi(dx), absi(dz)) != radio:
+					continue
+				var v: Vector2i = c + Vector2i(dx, dz)
+				if Terreno3D.en_mapa(v) and not Terreno3D.es_vacio(v) and not Terreno3D.bloqueada(v) and not Terreno3D.es_agua(v):
+					mejor = minf(mejor, Terreno3D.y_pies(v))
+		if mejor < INF:
+			return minf(y, mejor)
+	return minf(y, Terreno3D.alto_suelo)
+
+
+## 22/12/2026 · ¿Es `c` de una sala de interior que está oculta (Monte Sumicio las esconde hasta entrar: sus modelos no se ven pero sus cuerpos siguen en la física, lejos del pueblo)?
+## Lo que pasa dentro de una sala oculta no es el pueblo: no cuenta como muro invisible ni como disparo fantasma de quien juega en él.
+func _sala_oculta(c: Vector2i) -> bool:
+	var raiz: Node = maqueta.get_node_or_null("Interiores") if maqueta != null else null
+	if raiz == null:
+		return false
+	for sala in raiz.get_children():
+		if sala.has_method("contiene") and not (sala as Node3D).is_visible_in_tree() and bool(sala.call("contiene", c)):
+			return true
+	return false
+
+
 ## Todo lo demás que se dibuja como malla suelta (reactivos, NPC, puertas, cofres, terreno elevado…). Devuelve cuántas cuentan.
 func _planta_mallas(n: Node) -> int:
 	if n == jugador or n == jugador.get("pj"):
@@ -187,15 +240,25 @@ func _planta_mallas(n: Node) -> int:
 		var gt: Transform3D = mi.global_transform
 		var caja: AABB = gt * mi.mesh.get_aabb()
 		var c: Vector2i = Terreno3D.celda_de(caja.get_center())
-		if Terreno3D.en_mapa(c) and caja.size.x <= LADO_MAX_MALLA and caja.size.z <= LADO_MAX_MALLA:
+		var lado: float = maxf(caja.size.x, caja.size.z)
+		var ancha: bool = lado > LADO_MAX_MALLA
+		var edificio: bool = mi.get_parent() != null and EDIFICIOS.has(String(mi.get_parent().name))
+		if Terreno3D.en_mapa(c) and (not ancha or (caja.size.y >= ALTO_EDIFICIO and (edificio or lado <= LADO_MAX_PIEZA))):
 			# en una casilla bloqueada que el terreno eleva (la terraza de una cascada: `y_pies` es su tapa) el cuerpo de quien choca está abajo, a ras del suelo normal
-			var suelo: float = minf(Terreno3D.y_pies(c), Terreno3D.alto_suelo) if Terreno3D.bloqueada(c) else Terreno3D.y_pies(c)
+			var suelo: float = _suelo_de(c)
 			if caja.position.y + caja.size.y > suelo + BANDA_MIN and caja.position.y < suelo + BANDA_MAX:
 				var tris := PackedVector3Array()
 				for v in mi.mesh.get_faces():
 					tris.append(gt * v)
-				var h: Dictionary = _rellenar(_cubiertas(tris, suelo + BANDA_MIN, suelo + BANDA_MAX))
+				var cascara: Dictionary = _cubiertas(tris, suelo + BANDA_MIN, suelo + BANDA_MAX, 900 if ancha else 80)
+				var h: Dictionary = _rellenar(cascara)
 				for k in h:
+					# el interior de una malla ancha puede ser un patio: solo es macizo donde no se puede estar
+					if ancha and not cascara.has(k):
+						var q := Vector3(((k as Vector2i).x + 0.5) * CELDA, 0.0, ((k as Vector2i).y + 0.5) * CELDA)
+						var cq: Vector2i = Terreno3D.celda_de(q)
+						if not Terreno3D.en_mapa(cq) or _choca(q, cq) == 0:
+							continue
 					_vis[k] = true
 				if not h.is_empty():
 					cuenta += 1
@@ -226,7 +289,7 @@ func _fina(p: Vector3) -> Vector2i:
 
 
 ## Casillas finas que cubren los triángulos recortados a y ∈ [y0, y1] (en el espacio en que vengan los triángulos).
-func _cubiertas(tris: PackedVector3Array, y0: float, y1: float) -> Dictionary:
+func _cubiertas(tris: PackedVector3Array, y0: float, y1: float, pasos_max: int = 80) -> Dictionary:
 	var res: Dictionary = {}
 	var rec: PackedVector3Array = ColisionPieza._recortar(tris, y0, y1)
 	var i: int = 0
@@ -236,7 +299,7 @@ func _cubiertas(tris: PackedVector3Array, y0: float, y1: float) -> Dictionary:
 		var c: Vector3 = rec[i + 2]
 		i += 3
 		var lado: float = maxf(maxf(Vector2(a.x - b.x, a.z - b.z).length(), Vector2(b.x - c.x, b.z - c.z).length()), Vector2(c.x - a.x, c.z - a.z).length())
-		var n: int = clampi(int(ceil(lado / (CELDA * 0.5))), 1, 80)
+		var n: int = clampi(int(ceil(lado / (CELDA * 0.5))), 1, pasos_max)
 		for u in range(n + 1):
 			for v in range(n + 1 - u):
 				res[_fina(a + (b - a) * (float(u) / n) + (c - a) * (float(v) / n))] = true
@@ -361,6 +424,9 @@ func _muestrear(nivel: String) -> void:
 			var p := Vector3((ix + 0.5) * PASO, 0.0, (iz + 0.5) * PASO)
 			var c: Vector2i = Terreno3D.celda_de(p) + lim.position
 			if not Terreno3D.en_mapa(c) or Terreno3D.es_vacio(c):
+				img.set_pixel(ix, iz, Color(0.0, 0.0, 0.0))
+				continue
+			if _sala_oculta(c) or c.y >= int(SIN_MEDIR_DESDE.get(nivel, 1 << 30)):
 				img.set_pixel(ix, iz, Color(0.0, 0.0, 0.0))
 				continue
 			if Terreno3D.letra_de(c) == "~" and not Terreno3D.hielo_fisico(c):

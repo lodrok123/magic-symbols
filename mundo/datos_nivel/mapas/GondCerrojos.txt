@@ -1,0 +1,100 @@
+########################################################
+########################################################
+########################################################
+########################################################
+########################################################
+##################.#####################################
+##################R################.#############.######
+######.#######.........############R#############R######
+######R##########ccc#######.........####...........#####
+###.......#######ccccc#####cccccccc.####cccc.cc....#####
+###.......#######ccc...####cccc.ccc.####ccccccccc..#####
+###.......####.........####.........####...........#####
+###.......####.........####.........####...........#####
+######.###########.############.############.###########
+##....S...............................................##
+##....................................................##
+##....................................................##
+########################################################
+; GONDEMUNDE · CERROJOS (salas de prueba, fuera de la ruta) · ESTE ARCHIVO LO ESCRIBE herramientas/montar_gondemunde.py: los cambios se hacen allí.
+; Propuesta: docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md. Se juega con escenas/PruebaGondCerrojos.tscn.
+; suelo_entero
+; techo -1 -1 57 19
+
+; ---- LA PUERTA DE LAS DOS LENGUAS (gq_lenguas) · Dos barras de bronce cruzan la puerta. Una está pegada con pez; la otra la retira un flotador, y su cuenco gotea. ----
+; pieza cat1_cofre cofre 6 7 abierto=gondcerrojos.gq_lenguas.cofre da=oro:45+pocion:1
+; pieza cat1_rj puerta 6 8 modelo=reja abierto=gondcerrojos.gq_lenguas.puerta
+; pieza cat1_la lengua 5 9 tipo=pez reja=cat1_rj flag=gondcerrojos.gq_lenguas.puerta
+; pieza cat1_lb lengua 7 9 tipo=cuenco reja=cat1_rj flag=gondcerrojos.gq_lenguas.puerta
+; pieza cat1_cierre logica 6 8 modo=y entradas=cat1_la.suelta+cat1_lb.suelta memoria=si
+; puzle cat1_abre cuando=cat1_cierre.activado hace=cat1_rj.abrir y=cat1_la.fijar y=cat1_lb.fijar
+; atrezo go_columna_caida 9 11 dx=1.30 dz=-0.30 giro=-86 bloquea=si
+; atrezo go_candil 5 8 dx=-0.5 dz=0.66 dy=0.95 luz=si
+; atrezo go_candil 7 8 dx=0.5 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_02 9 8 dz=0.40 dy=1.2 escala=0.9
+; atrezo lost_smallgroundcover 3 12 dx=-0.5
+; boquete 6.5 11 0.9
+; zona 2,6..10,13 mazmorra_techada mezcla=0.8 rotulo=La_puerta_de_las_dos_lenguas
+; pieza en_lenguas entrada 6 14 mira=n
+
+; ---- EL POZO RAJADO (gq_pozo) · El caño aún da agua, pero la compuerta del desagüe quedó colgada de su soga y el pozo se vacía por ahí. ----
+; pieza cat2_cofre cofre 18 5 abierto=gondcerrojos.gq_pozo.cofre da=oro:45+tonico_tinta:1
+; pieza cat2_rj puerta 18 6 modelo=reja abierto=gondcerrojos.gq_pozo.puerta
+; pieza cat2_pozo cuenca 17 8 celdas=17,8..19,10 nivel=0.25
+; pieza cat2_desague cuenca 21 9 fijo=0.02
+; pieza cat2_tapa compuerta 20 9 modelo=guillotina abierta=si caudal=8
+; pieza cat2_cano manantial 17 8 caudal=6 volumen=0 rampa=no inicia=no
+; pieza cat2_tablas puente_tablas 18 10 celdas=18,10+18,9+18,8 margen=0.2
+; pieza cat2_embudo pulsador 15 11 modo=agua rearme=2
+; puzle cat2_llena cuando=cat2_embudo.pulsado hace=cat2_cano.abrir_cauce(6,90)
+; pieza cat2_firme logica 18 6 modo=no entradas=cat2_tablas.a_ras demora=1.5
+; puzle cat2_abre cuando=cat2_firme.desactivado hace=cat2_rj.abrir
+; atrezo go_candil 16 6 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_03 21 6 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_rubble_01 22 12 dx=0.4 dz=0.3 giro=40 escala=0.8
+; atrezo lost_fern_a 14 12 dx=-0.6 dz=0.3
+; boquete 18.5 9 1.1
+; atrezo ss_pillar_02 16 8 dx=0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 16 9 dx=0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 20 8 dx=-0.72 bloquea=si r=0.43
+; zona 13,4..23,13 mazmorra_techada mezcla=0.8 rotulo=El_pozo_rajado
+; pieza en_pozo entrada 18 14 mira=n
+
+; ---- LA ACEQUIA DE TABLAS (gq_tablas) · Cerraron la acequia con tablas y ahí siguen, podridas, aguantando el agua. Al otro lado, el flotador de la puerta está en seco. ----
+; pieza cat3_cofre cofre 35 6 abierto=gondcerrojos.gq_tablas.cofre da=oro:45+pocion:1
+; pieza cat3_rj puerta 35 7 modelo=reja abierto=gondcerrojos.gq_tablas.puerta
+; pieza cat3_alta cuenca 27 9 celdas=27,9..30,10 nivel=0.7
+; pieza cat3_baja cuenca 32 9 celdas=32,9..34,10
+; pieza cat3_tb compuerta 31 9 modelo=tablas presion=0.75
+; pieza cat3_ma nivel 34 9 objetivo=0.33
+; puzle cat3_abre cuando=cat3_ma.alcanzado hace=cat3_rj.abrir
+; atrezo go_estela 27 12 dx=-0.9 dz=0.2 giro=24 bloquea=si
+; atrezo go_candil 31 7 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_04 28 7 dz=0.40 dy=1.2 escala=0.9
+; atrezo lost_smallgroundcover 34 12 dx=0.4
+; boquete 31 9.5 1.1
+; zona 26,5..36,13 mazmorra_techada mezcla=0.8 rotulo=La_acequia_de_tablas
+; pieza en_tablas entrada 31 14 mira=n
+
+; ---- LA CASA DEL MAESTRO DE AGUAS (gq_maestro) · El flotador de la puerta necesita la riada que guardan las tablas, y el desagüe de la pileta quedó abierto: el agua pasa y se va. La otra lengua sigue pegada con pez. ----
+; pieza cat4_cofre cofre 49 6 abierto=gondcerrojos.gq_maestro.cofre da=oro:60+tonico_tinta:1
+; pieza cat4_rj puerta 49 7 modelo=reja abierto=gondcerrojos.gq_maestro.puerta
+; pieza cat4_alta cuenca 40 9 celdas=40,9..43,10 nivel=0.7
+; pieza cat4_pileta cuenca 45 9 celdas=45,9..46,10
+; pieza cat4_raja compuerta 47 10 modelo=guillotina abierta=si caudal=1.5
+; pieza cat4_desague cuenca 48 10 fijo=0.02
+; pieza cat4_tb compuerta 44 10 modelo=tablas presion=0.75
+; pieza cat4_ma nivel 46 9 objetivo=0.34
+; pieza cat4_la lengua 48 8 tipo=pez reja=cat4_rj flag=gondcerrojos.gq_maestro.puerta
+; pieza cat4_cano manantial 40 9 caudal=5 volumen=0 rampa=no inicia=no
+; pieza cat4_embudo pulsador 40 12 modo=agua rearme=2
+; pieza cat4_cierre logica 49 7 modo=y entradas=cat4_ma.alcanzado+cat4_la.suelta memoria=si
+; puzle cat4_llena cuando=cat4_embudo.pulsado hace=cat4_cano.abrir_cauce(5,40)
+; puzle cat4_abre cuando=cat4_cierre.activado hace=cat4_rj.abrir y=cat4_la.fijar
+; atrezo go_dintel_caido 50 12 dx=0.2 dz=0.3 giro=90 bloquea=si
+; atrezo go_candil 47 7 dx=0.4 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_05 42 7 dz=0.40 dy=1.2 escala=0.9
+; atrezo lost_fern_a 46 12 dx=0.2 dz=0.3
+; boquete 45 9.5 1.2
+; zona 39,5..51,13 mazmorra_techada mezcla=0.8 rotulo=La_casa_del_maestro_de_aguas
+; pieza en_maestro entrada 44 14 mira=n

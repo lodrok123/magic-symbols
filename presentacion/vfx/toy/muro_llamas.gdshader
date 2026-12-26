@@ -68,7 +68,7 @@ void vertex() {
 	}
 }
 
-// Mismos colores lineales, umbrales y grano de laboratorios/haz_gas/shaders/raymarch_toon.glsl.
+// Mismos colores lineales, umbrales y grano de presentacion/vfx/haz_gas/shaders/raymarch_toon.glsl.
 // El haz mide masa en el gas. Aquí se estima por altura, orientación y pliegues.
 vec3 paleta_haz(float v, float fibra) {
 	vec3 c = vec3(0.55,0.055,0.009);

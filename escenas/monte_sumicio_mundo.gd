@@ -21,6 +21,7 @@ const MEZCLA_HIERBA_SUMICIO := AcabadoSuelo.MEZCLA_HIERBA
 
 
 ## 12/12/2026 · fase 1 del pueblo: humo, niebla, montes, color de pallozas, empedrado de granito y luz (interruptor `Aspecto.activo`).
+const Aldea = preload("res://escenas/monte_sumicio_aldea.gd")
 const Aspecto = preload("res://escenas/monte_sumicio_aspecto.gd")
 ## 12/12/2026: corrales con animales fuera de la empalizada, en la subida (y un jabalí manso que pasea).
 const Corrales = preload("res://escenas/monte_sumicio_corrales.gd")
@@ -90,6 +91,7 @@ func _activar_solidez_por_nodos() -> void:
 	var fijos: Dictionary = antes.get("_fijos") if antes != null else {}
 	var sin_sellar: Dictionary = antes.get("contorno_sin_sellado") if antes != null else {}
 	var con_forma := 0
+	var sin_forma: Dictionary = {}
 	for c in _bloqueadas.keys():
 		var lista: Array = fijos.get(c, [])
 		var puestos := 0
@@ -100,11 +102,26 @@ func _activar_solidez_por_nodos() -> void:
 				puestos += 1
 		if puestos == 0:
 			nueva.bloquear_completa(c)
+			sin_forma[_tipo_de_bloqueo(c)] = int(sin_forma.get(_tipo_de_bloqueo(c), 0)) + 1
 		else:
 			con_forma += 1
 			if sin_sellar.has(c):
 				nueva.contorno_sin_sellado[c] = true
-	print("Solidez por colisión: %d casillas tocadas por piezas · %d bloqueos de antes (%d con la forma de su objeto)" % [n, _bloqueadas.size(), con_forma])
+	# 22/12/2026: el mensaje de antes («2658 bloqueos, 3 con forma») parecía decir que casi todo chocaba como casilla entera sin objeto; son vacío, borde e interior.
+	print("Solidez por colisión: %d casillas tocadas por piezas · %d bloqueos de antes: %d con la forma de su objeto, %d vacío fuera de lo pintado, %d borde del mapa, %d muro de interior, %d otros" % [
+		n, _bloqueadas.size(), con_forma, int(sin_forma.get("vacio", 0)), int(sin_forma.get("borde", 0)), int(sin_forma.get("interior", 0)), int(sin_forma.get("otro", 0))])
+
+
+## Solo para el mensaje de consola: de qué es un bloqueo de casilla entera (vacío fuera de lo pintado, borde del mapa, muro de una sala de interior, otro).
+func _tipo_de_bloqueo(c: Vector2i) -> String:
+	if not Terreno3D.en_mapa(c) or Terreno3D.es_vacio(c):
+		return "vacio"
+	for sala in $Interiores.get_children():
+		if sala.has_method("contiene") and sala.contiene(c):
+			return "interior"
+	if c.x <= 0 or c.y <= 0 or c.x >= _lado - 1 or c.y >= _lado - 1:
+		return "borde"
+	return "otro"
 
 
 func _antes_de_cargar_partida() -> void:
@@ -120,6 +137,19 @@ func _antes_de_cargar_partida() -> void:
 	jugador.position = inicio
 	jugador.pj.position = inicio
 	jugador.puntos_inicio = inicio
+	var oficios := preload("res://escenas/monte_sumicio_oficios.gd").new()
+	oficios.name = "Oficios"
+	add_child(oficios)
+	oficios.montar(jugador)
+	var aldea := Aldea.new()
+	aldea.name = "Zocalos"
+	add_child(aldea)
+	aldea.montar($Maqueta)
+	if Escalinata.activo and Aspecto.activo and not OS.get_cmdline_user_args().has("sumicio-clasico"):
+		var cumbre:=preload("res://escenas/monte_sumicio_cumbre.gd").new()
+		cumbre.name="Cumbre"
+		$AspectoSumicio.add_child(cumbre)
+		cumbre.montar.call_deferred(self)
 
 
 func _retirar_base_visual_torre() -> void:
@@ -182,6 +212,10 @@ func _vestir_suelo() -> void:
 	if ResourceLoader.exists(SUELO + "empedrado_sumicio.png"):
 		_mat_suelo.set_shader_parameter("t_piedra", _tex(SUELO + "empedrado_sumicio.png"))
 	Aspecto.suelo(_mat_suelo)
+	Aldea.suelo(_mat_suelo,$Maqueta.casas())
+	# Las rampas laterales del GridMap quedan debajo de los nuevos sillares.
+	if Escalinata.activo and Aspecto.activo and not OS.get_cmdline_user_args().has("sumicio-clasico"):
+		_mat_suelo.shader.code=_mat_suelo.shader.code.replace("vec2 aldea=pm.xz;", "vec2 aldea=pm.xz; if(abs(pm.x-24.15)<1.17 && pm.z>18.4 && pm.z<27.6){discard;}")
 	# Una malla aparte con la cara de arriba de cada columna (la biblioteca del GridMap no se toca).
 	var suelo: GridMap = $Maqueta.suelo
 	var lib := _laterales_del_terreno(suelo)
@@ -221,3 +255,28 @@ func _vestir_suelo() -> void:
 	if pendientes:
 		pendientes.material_juego = _mat_suelo
 		pendientes.construir()     # ya con el nivel en su sitio: las rampas se apuntan en Terreno3D para los pies
+
+# Sólo el exterior del Monte. Los planos de las casas, la torre y los guiones conservan su propia cámara.
+func _colocar_camara() -> void:
+	super._colocar_camara()
+	if _camara==null or _jugador==null or not is_inside_tree():return
+	if _guion_activo or not Escalinata.activo or not Aspecto.activo or OS.get_cmdline_user_args().has("sumicio-clasico"):
+		_camara.projection=Camera3D.PROJECTION_ORTHOGONAL
+		return
+	diorama_fuerza=.012
+	var z:=_foco.z
+	var eje:=lerpf(24.15,26.45,smoothstep(29.,41.,z))-4.6*smoothstep(53.,68.,z)
+	var centro:=1.-smoothstep(1.79,6.62,absf(_foco.x-eje))
+	var abierto:=smoothstep(15.7,29.7,z)*centro
+	var perspectiva:=abierto*(1.-.46*smoothstep(39.,53.,z))
+	var angulo:=clampf(lerpf(46.,17.,perspectiva)+INCLINACION-_incl,15.,74.)
+	var adelante:=lerpf(3.,12.25,perspectiva)
+	var distancia:=lerpf(7.7,7.36,perspectiva)*clampf(_tam_camara/6.,.67,1.67)
+	var eje_cam:=Basis(Vector3.UP,deg_to_rad(_giro_cam))
+	var ojo:=_foco+eje_cam*Vector3(0,sin(deg_to_rad(angulo)),cos(deg_to_rad(angulo)))*distancia
+	var mira:=eje_cam*Vector3(0,-sin(deg_to_rad(angulo-adelante)),-cos(deg_to_rad(angulo-adelante)))
+	_camara.projection=Camera3D.PROJECTION_PERSPECTIVE
+	_camara.fov=lerpf(45.,62.5,perspectiva)
+	_camara.near=.08
+	_camara.far=270.
+	_camara.transform=Transform3D(Basis.looking_at(mira,Vector3.UP),ojo)

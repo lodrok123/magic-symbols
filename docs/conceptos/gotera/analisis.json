@@ -1,0 +1,15 @@
+{
+  "titulo": "Bosque 02 · La gotera",
+  "juego": false,
+  "etiqueta_recomendacion": "Revisión",
+  "puzles": {
+    "b2_gotera_viajera": {
+      "existe": "El dragón moja durante 1,5 s y descansa 5,5 s. Al romperse la cuerda, la válvula se cierra.",
+      "falta": "Comprobar si se entiende el enlace entre el cabo y el agua y si se reconoce la anchura del hechizo.",
+      "riesgo": "Un tiro oblicuo u otra página también pueden funcionar. Conviene conservar las alternativas.",
+      "mejora": "Comparar desde dónde se apunta y cuánto cuesta cada solución.",
+      "coste": "Bajo",
+      "recomendacion": "cambiar"
+    }
+  }
+}

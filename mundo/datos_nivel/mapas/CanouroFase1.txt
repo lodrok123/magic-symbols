@@ -1,0 +1,17 @@
+#############
+####~~~~~####
+##~~.....~~##
+#~~T.....T~~#
+#~.........~#
+#~.........~#
+#~.........~#
+#~~T..S..T~~#
+##~~.....~~##
+####~~.~~####
+#############
+; zona 1,1..11,9 bosque rotulo=CanouroFase1
+; pieza inicio entrada 6 7
+; pieza antorcha_no brasero 3 3 modelo=cueva
+; pieza antorcha_ne brasero 9 3 modelo=cueva
+; pieza antorcha_so brasero 3 7 modelo=cueva
+; pieza antorcha_se brasero 9 7 modelo=cueva

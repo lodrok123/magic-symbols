@@ -1,0 +1,56 @@
+{
+  "tanda": "Identidad de la tierra: peso y camino sobre el vacío, nunca sobre el agua",
+  "actualizado": "2026-12-19 21:50:13",
+  "puzles": {
+    "regla_agua": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:49:15"
+    },
+    "piedra_encaja": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:49:23"
+    },
+    "muro_relleno": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:49:31"
+    },
+    "rellenar_sima": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:49:38"
+    },
+    "derribar_columna": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:49:45"
+    },
+    "balanza": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:49:52"
+    },
+    "ascensor_contrapeso": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:50:00"
+    },
+    "losa_viaja": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:50:04"
+    },
+    "empujar_sima": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:50:11"
+    },
+    "desplazar_agua": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-19 21:50:13"
+    }
+  }
+}

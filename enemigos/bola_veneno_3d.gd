@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 		var gj: Guardia = lanz.guardia_alzada()           # 5/12: la guardia de la jugadora la para en el aire y gasta su daño de aguante (sin veneno, sin nube)
 		if gj != null and gj.contiene(p):
 			parada = true
-			gj.proyectil_simple(DANO, origen, "bola de veneno")
+			gj.proyectil_simple(DANO, origen, "bola de veneno", p)
 			_terminar(false)
 			return
 	if k >= 1.0:
@@ -111,7 +111,7 @@ func _caer() -> void:
 		var d := Vector2(jugador.position.x - destino.x, jugador.position.z - destino.z)
 		if d.length() <= RADIO and absf(jugador.position.y - destino.y) < Terreno3D.ALTO_NIVEL * 0.9:
 			acerto = true
-			jugador.recibir_dano(DANO, global_position)
+			Combate3D.golpe_sumicio(jugador, DANO, global_position, "veneno")
 			if Chaman3D.CHAMAN_V2:
 				jugador.envenenar_pila()               # 6/11: una pila más (se acumulan hasta 3; ver Jugador3D.envenenar_pila)
 			else:

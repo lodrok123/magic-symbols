@@ -296,7 +296,7 @@ func _generar(nombres: Array, restante: int, desde: int, actual: Array, salida: 
 func _orientacion_linea() -> void:
 	# Esperado por ángulo (compás del rectificador, 0 = este, +45° cada paso, coordenadas de pantalla): horizontal y diagonales → X; vertical → Z.
 	var esperado: Array = ["linea_x", "linea_x", "linea_z", "linea_x", "linea_x", "linea_x", "linea_z", "linea_x"]
-	var sc: Node = load("res://magia/spellcaster.gd").new()
+	var sc: Node = load("res://magia/grimorio.gd").new()
 	for i in range(DIRECCIONES):
 		var d: Vector2 = GestureRectify.direccion(i)
 		# 1) la orientación sobre dos puntos exactos del compás

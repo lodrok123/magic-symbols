@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dy41pmiogjucy"
+path="res://.godot/imported/chispas.glsl-4fe672aa502dca9d40a385fbc809b6be.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/chispas.glsl"
+dest_files=["res://.godot/imported/chispas.glsl-4fe672aa502dca9d40a385fbc809b6be.res"]
+
+[params]
+

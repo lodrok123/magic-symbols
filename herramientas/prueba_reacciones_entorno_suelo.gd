@@ -192,7 +192,7 @@ func _propagacion() -> void:
 	_e.limpiar()
 	_ok("4 la madera prende pero NO propaga; la hierba prende y propaga", _e.puede_prender(MADERA) and not _e.propaga_fuego(MADERA) and _e.puede_prender(HIERBA) and _e.propaga_fuego(HIERBA))
 	# El autómata de la maqueta pregunta `propaga_fuego` antes de contagiar: se comprueba en su código (la maqueta entera no se monta aquí).
-	var fuente: String = FileAccess.get_file_as_string("res://presentacion/prueba_test2.gd")
+	var fuente: String = ConstantesGuion.fuente(load("res://presentacion/prueba_test2.gd") as Script)   # 22/12/2026: la maqueta es una cadena de capas; `source_code` solo da el propio script
 	_ok("4 `_avanzar_estado` contagia solo si `propaga_fuego(c)` y respeta PROPAGA_POR_TICK", fuente.contains("and Terreno3D.estados.propaga_fuego(c):") and fuente.contains("prender.size() >= EstadosSuelo3D.PROPAGA_POR_TICK"))
 	_ok("4 PROPAGA_POR_TICK = 2 y DESALOJO_POR_TICK = 1", EstadosSuelo3D.PROPAGA_POR_TICK == 2 and EstadosSuelo3D.DESALOJO_POR_TICK == 1)
 

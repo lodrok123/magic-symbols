@@ -1,0 +1,34 @@
+; catalogo gq_lenguas
+; titulo La puerta de las dos lenguas
+; tipo premio
+; necesita fuego+flecha+agua | fuego+agua+haz | fuego+agua+muro
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 25/12/2026 · Gondemunde, subniveles (cerrojos, sin validar). Dos barras de bronce cruzan la puerta. Una está pegada con pez; la otra la retira un flotador, y su cuenco gotea. Abandono: pegado y rajado. Agua: cantidad y puntería. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Llenar el cuenco sin mojar la pez y después calentarla.
+; alternativa B Calentar la pez y llenar el cuenco de una vez antes de que se enfríe.
+; prueba solucion A: golpe agua lb con linea_x desde 5:5 | reposo 0.5 | golpe fuego la con flecha desde 3:5 | espera rj abierta | max 6 | abre cofre
+; prueba solucion B: golpe fuego la con flecha desde 3:5 | reposo 0.5 | golpe agua lb con linea_x desde 5:5 | espera rj abierta | max 6 | abre cofre
+; prueba solucion C: golpe agua lb con linea_z desde 5:4 | reposo 0.5 | golpe fuego la con ninguno desde 3:4 | espera rj abierta | max 6 | abre cofre
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_solo_fuego: golpe fuego la con flecha desde 3:5 | nunca rj abierta | durante 5
+; prueba nada_solo_agua: golpe agua lb con linea_x desde 5:5 sostener 1.5 | nunca rj abierta | durante 6
+; prueba nada_flecha: golpe agua lb con flecha desde 5:5 | reposo 0.5 | golpe fuego la con flecha desde 3:5 | nunca rj abierta | durante 5
+; prueba nada_ancho: golpe fuego la con flecha desde 3:5 | reposo 0.5 | golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | nunca rj abierta | durante 5
+#########
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza la lengua 3 3 tipo=pez reja=rj flag=$NIVEL.$ID.puerta
+; pieza lb lengua 5 3 tipo=cuenco reja=rj flag=$NIVEL.$ID.puerta
+; pieza cierre logica 4 2 modo=y entradas=la.suelta+lb.suelta memoria=si
+; puzle abre cuando=cierre.activado hace=rj.abrir y=la.fijar y=lb.fijar

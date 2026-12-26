@@ -17,6 +17,7 @@ extends CanvasLayer
 ## con TRANS_BACK, con un velo negro al 35 % detrás; al cerrar, lo inverso en 0,25 s. El mundo se sigue pausando
 ## mientras está abierta (como antes) y se reanuda al cerrar y en _exit_tree.
 
+const ArteMorral = preload("res://presentacion/ui/morral_arte.gd")
 const COLUMNAS: int = 4
 const TAM: float = 66.0
 const SEP: float = 6.0
@@ -60,8 +61,10 @@ const COLOR_NUEVO: Color = Color("c0492f")              ## 2/12: el punto de «n
 ## EL DIBUJO DE UN OBJETO, igual en todas partes (2/12, revisión de interfaz A: antes el hueco ponía el arte de la lámina y el detalle el dibujo en código,
 ## y las bayas salían como racimo en un sitio y como tres círculos en el otro). `centro` es el centro del dibujo y `lado` el lado del hueco que lo contiene:
 ## el dibujo ocupa ~62 % de ese lado. Orden: icono de `arte/iconos/<id>.png` → arte `laminas/objeto_<id>.png` → dibujo en código de `Objetos`.
-static func dibujar_objeto(c: CanvasItem, id: String, centro: Vector2, lado: float) -> void:
+static func dibujar_objeto(c: CanvasItem, id: String, centro: Vector2, lado: float, artesanal := false) -> void:
 	if id == "":
+		return
+	if artesanal and ArteMorral.dibujar(c,id,centro,lado * (0.95 if lado > 55 or lado <= 32 else 0.84)):
 		return
 	var arte: Texture2D = null if Objetos.tiene_icono(id) else tex("objeto_" + id)
 	if arte != null:
@@ -193,7 +196,7 @@ static func silueta() -> PackedVector2Array:
 
 ## Las pilas de la mochila en el orden de la bolsa: por categoría (componentes, pociones, clave) y dentro de cada una por nombre.
 ## Una pila nunca pasa de PILA_MAX: 12 pociones son [9, 3]. Devuelve [[id, cantidad], ...].
-static func ordenar(items: Dictionary) -> Array:
+static func ordenar(items: Dictionary, por_objeto := false) -> Array:
 	var ids: Array = items.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool:
 		var ca: int = Objetos.CATEGORIAS.find(Objetos.categoria(String(a)))
@@ -206,9 +209,10 @@ static func ordenar(items: Dictionary) -> Array:
 	var pilas: Array = []
 	for id in ids:
 		var n: int = int(items[id])
+		var limite := Objetos.pila(id) if por_objeto else Estado.PILA_MAX
 		while n > 0:
-			pilas.append([String(id), mini(n, Estado.PILA_MAX)])
-			n -= Estado.PILA_MAX
+			pilas.append([String(id), mini(n, limite)])
+			n -= limite
 	return pilas
 
 
@@ -237,12 +241,17 @@ static func vecino(desde: int, dir: Vector2, validos: Array) -> int:
 
 
 class Hueco extends Control:
+	var morral := false
 	var id: String = ""
 	var cantidad: int = 0
 	var bloqueado: bool = false
 	var cura: bool = false
 	var elegido: bool = false
 	var indice: int = -1
+	var destino := false
+	var agotado := false
+	var en_vuelo := ""
+	var favorito := false
 	var pulsado: Callable
 	var al_pasar: Callable
 	var _encima: bool = false
@@ -321,7 +330,16 @@ class Hueco extends Control:
 		var r := Rect2(Vector2.ZERO, size)
 		var estado: String = "bloqueado" if bloqueado else ("vacio" if silueta else ("encima" if _encima else ("lleno" if id != "" else "vacio")))
 		var arte: Texture2D = BolsaUI.tex("mochila_hueco" if estado == "lleno" else "mochila_hueco_" + estado)
-		if arte != null:
+		if morral:
+			var borde := Color("efd4a0") if _encima or elegido else Color("74836d")
+			if calidad == Objetos.CALIDAD_EPICO:
+				borde = Color("a69abb")
+			elif calidad == Objetos.CALIDAD_LEGENDARIO:
+				borde = Color("d3a366")
+			BolsaUI._caja(Color("506454") if elegido else Color("162d28cc"),borde if id!="" else Color.TRANSPARENT,1,7).draw(get_canvas_item(),r)
+			if id == "" and not bloqueado:
+				BolsaUI.discontinuo(self,BolsaUI.camino(r.grow(-1),5),borde,1,4,3)
+		elif arte != null:
 			draw_texture_rect(arte, r, false)
 		else:
 			var rad: float = clampf(size.x * 0.14, 5.0, 10.0)
@@ -335,16 +353,23 @@ class Hueco extends Control:
 					BolsaUI._caja(BolsaUI.PERGAMINO_CLARO, BolsaUI.LINEA, 3, int(rad)).draw(get_canvas_item(), r)
 				_:
 					BolsaUI.discontinuo(self, BolsaUI.camino(r.grow(-1.5), rad), BolsaUI.LINEA, 2.0, 6.0, 4.0)
-		if bloqueado or id == "":
+		if destino:
+			draw_polyline(BolsaUI.camino(r.grow(2),7),Color("ffdb88"),3,true)
+		if bloqueado or id == "" or en_vuelo == id:
 			return
 		if silueta:
 			# Solo el dibujo, sin marco ni cifra: el `self_modulate` oscuro que le pone el menú lo vuelve sombra.
-			BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -1), size.x * 0.9)
+			BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -1), size.x * 0.9, morral)
 			return
 		# El marco de la calidad del objeto, encima del hueco (común sobrio, épico morado, legendario dorado con destello).
-		MarcoCalidad.dibujar(self, r, calidad)
-		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -3), size.x)
-		if cura:
+		if not morral:
+			MarcoCalidad.dibujar(self,r,calidad)
+		elif MarcoCalidad.anima(calidad):
+			var p := Vector2(7,7)
+			var col := Color("c9b5db") if calidad == Objetos.CALIDAD_EPICO else Color("eab864")
+			draw_colored_polygon(PackedVector2Array([p+Vector2.UP*6,p+Vector2.RIGHT*6,p+Vector2.DOWN*6,p+Vector2.LEFT*6]),col)
+		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -2), size.x, morral)
+		if cura and not agotado and not (morral and MarcoCalidad.anima(calidad)):
 			BolsaUI.corazon(self, Vector2(size.x * 0.2, size.y * 0.2), size.x * 0.11)
 		if brillo > 0.0:
 			var aureola: StyleBoxFlat = BolsaUI._caja(Color(1.0, 0.85, 0.35, 0.35 * brillo), Color(1.0, 0.85, 0.35, brillo), 3, int(clampf(size.x * 0.14, 5.0, 10.0)))
@@ -353,7 +378,20 @@ class Hueco extends Control:
 			aureola.draw(get_canvas_item(), r)
 		if elegido and not sin_aro:
 			draw_polyline(BolsaUI.camino(r.grow(-0.5), clampf(size.x * 0.14, 5.0, 10.0)), BolsaUI.COLOR_ELEGIDO, 3.0, true)
-		if cantidad >= 1:
+		if morral and favorito:
+			var a := Vector2(7,size.y-8)
+			draw_colored_polygon(PackedVector2Array([a+Vector2(-6,6),a+Vector2(-6,-2),a+Vector2(-2,-6),a+Vector2(8,-8),a+Vector2(6,1),a+Vector2(2,5)]),Color("f2ce83"))
+			draw_line(a+Vector2(-8,8),a+Vector2(5,-5),Color("956531"),1.5,true)
+		if morral and MarcoCalidad.anima(calidad):
+			var t := fmod(Time.get_ticks_msec()*0.001 + indice*0.9,5.0)
+			if t < 0.65:
+				_chispa(size*0.38,7*sin(t*PI/0.65),Color("efe2ff"))
+		if morral and (cantidad>1 or agotado):
+			var txt := str(cantidad)
+			var ancho := 12+txt.length()*8
+			BolsaUI._caja(Color("142924"),Color("899982"),1,9).draw(get_canvas_item(),Rect2(size.x-ancho+2,size.y-17,ancho,19))
+			draw_string(TemaInterfaz.fuente(),Vector2(size.x-ancho+2,size.y-3),txt,1,ancho,13,Color("f5ebd6"))
+		elif not morral and cantidad>=1:
 			var f: Font = TemaInterfaz.fuente()
 			var cuerpo: int = maxi(13, int(size.x * 0.3))
 			var pos := Vector2(0.0, size.y - 6.0)
@@ -361,15 +399,30 @@ class Hueco extends Control:
 			draw_string_outline(f, pos, str(cantidad), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6.0, cuerpo, 5, BolsaUI.PERGAMINO)
 			draw_string(f, pos, str(cantidad), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6.0, cuerpo, BolsaUI.TINTA)
 		# 2/12 (revisión de interfaz A): punto rojo de «nuevo» arriba a la izquierda y plaquita con la tecla de lo equipado («Q») arriba a la derecha.
-		if nuevo:                                      # abajo a la izquierda: arriba a la izquierda va la gota de los que curan
+		if nuevo and morral:
+			_chispa(Vector2(size.x-8,8) if marca=="" else Vector2(9,8),9,Color("ffe698"))
+		elif nuevo:                                      # abajo a la izquierda: arriba a la izquierda va la gota de los que curan
 			var pn := Vector2(size.x * 0.18, size.y * 0.8)
 			draw_circle(pn, maxf(4.0, size.x * 0.08), BolsaUI.COLOR_NUEVO)
 			draw_arc(pn, maxf(4.0, size.x * 0.08), 0.0, TAU, 16, BolsaUI.PERGAMINO, 1.5, true)
-		if marca != "":
+		if morral and marca!="":
+			var p := Vector2(size.x-4,4)
+			draw_circle(p,10,Color("506454"))
+			draw_circle(p,10,BolsaUI.PERGAMINO,false,1,true)
+			draw_polyline(PackedVector2Array([p+Vector2(-5,0),p+Vector2(-1,4),p+Vector2(6,-4)]),BolsaUI.PERGAMINO,2,true)
+		elif marca != "":
 			var fm: Font = TemaInterfaz.fuente()
 			var rm := Rect2(Vector2(size.x - 19.0, -5.0), Vector2(20.0, 16.0))
 			BolsaUI._caja(BolsaUI.CUERO, BolsaUI.CUERO_SOMBRA, 1, 5).draw(get_canvas_item(), rm)
 			draw_string(fm, Vector2(rm.position.x, rm.position.y + 12.5), marca, HORIZONTAL_ALIGNMENT_CENTER, rm.size.x, 11, BolsaUI.PERGAMINO)
+
+	func _chispa(p: Vector2, d: float, color: Color) -> void:
+		if d < 0.5:
+			return
+		var puntos := PackedVector2Array()
+		for j in 8:
+			puntos.append(p+Vector2.RIGHT.rotated(j*PI/4)*d*(0.26 if j%2 else 1.0))
+		draw_colored_polygon(puntos,color)
 
 	func _process(_delta: float) -> void:
 		queue_redraw()
@@ -481,6 +534,7 @@ class Cerrar extends Control:
 ## La moneda del oro, abajo a la derecha del panel. El arte de Pablo (poc_25d/ui/mochila_moneda.png, 68×54) se pinta a la
 ## mitad de su tamaño para que quede nítido en pantallas de densidad normal; sin el PNG se dibuja la moneda de Objetos.
 class Moneda extends Control:
+	var morral := false
 	const ESCALA: float = 0.5
 
 	func _init() -> void:
@@ -489,6 +543,9 @@ class Moneda extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
+		if morral:
+			BolsaUI.ArteMorral.dibujar(self,"oro",size*0.5,32)
+			return
 		var arte: Texture2D = BolsaUI.tex("mochila_moneda")
 		if arte != null:
 			draw_texture_rect(arte, Rect2((size - arte.get_size() * ESCALA) * 0.5, arte.get_size() * ESCALA), false)

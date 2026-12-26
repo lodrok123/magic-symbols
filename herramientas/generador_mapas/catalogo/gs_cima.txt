@@ -1,0 +1,24 @@
+; catalogo gs_cima
+; titulo La cima
+; tipo premio
+; necesita tierra+suelo+flecha
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto premio.abierto
+; diseno 22/12/2026 · Gondemunde, subniveles (Torre de Hedra). Arriba, el sello de tierra. Al otro lado del suelo caído, la grúa de los constructores todavía baja a la calle. Abandono: desmontado. Agua: tierra (primer uso). Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Tender losas de tierra sobre el hueco.
+; alternativa B Bajar por donde has subido.
+; prueba solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 1.0 | cruza 4:3 a 4:1 | abre premio
+; prueba nada: no_cruza 4:3 a 4:1
+####.####
+#.......#
+#_______#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza cofre_tierra cofre 4 4 modelo=legendario sello=tierra abierto=$NIVEL.$ID.tierra
+; pieza premio cofre 2 1 modelo=epico abierto=$NIVEL.$ID.cofre da=fragmento_savia:1

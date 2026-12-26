@@ -1,0 +1,29 @@
+; catalogo cu_cornisa
+; titulo La cornisa
+; tipo combate
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto vg.todos_derrotados
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 2
+; diseno Dos goblins guardan una cornisa y otro anda por debajo. Al que se empuja por el borde le duele la caída; la roca del borde aplasta al de abajo (pesos y rampas, 22/12/2026)
+; alternativa A: Subir por la rampa y tirarlos por el borde a golpes.
+; alternativa B: El barril contra la fila de arriba y la roca encima del de abajo.
+#############
+#...........#
+#.W..W......#
+#...........#
+.........gg..
+.........gg..
+...W.........
+.............
+.............
+; desnivel 1 1 11 3
+; rampa 9 4 10 5 n
+; pieza ba barril 10 2
+; pieza rg roca_empujable 3 3 tam=mediana
+; pieza vg vigia 1 1 de=1,1..11,7 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 6 1 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50

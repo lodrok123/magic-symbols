@@ -1,0 +1,55 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Química: bosque"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "qe_mecha_gotera"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "qe_polvora_ventana"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "qe_jarron_orilla"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "qe_zarzas_resina"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "tesoro"
+    }
+  ]
+}

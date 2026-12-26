@@ -160,6 +160,8 @@ func _caso_suelo() -> void:
 	var mojada := Vector2i(12, FILA)
 	var mojada2 := Vector2i(10, FILA)
 	for c in [limpia, mojada, mojada2]:
+		# La prueba anterior deja un rastro de fuego en mojada2 que dura 20 s de reloj.
+		Limo3D._rastro_comun.erase(c)
 		for est in EstadosSuelo3D.TODOS:
 			Terreno3D.estados.poner(c, est, false)
 	var l: Limo3D = _limo(mojada)

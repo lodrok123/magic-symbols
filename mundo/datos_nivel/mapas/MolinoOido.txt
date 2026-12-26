@@ -1,0 +1,23 @@
+#############
+#########.###
+#........R..#
+#...........#
+######......#
+#..cccccc...#
+#...........#
+#....S......#
+#...........#
+#############
+; pieza inicio entrada 5 7
+; pieza movil goblin 6 2
+; pieza puesto goblin 4 2 quieto=si
+; pieza fuente manantial 3 5 caudal=2.0 rampa=no
+; pieza hielo compuerta 4 5 abre_con=fuego vertical=no
+; pieza canal cuenca 5 5 celdas=5,5..7,5
+; pieza rueda molino 6 5 vertical=no hechizo=no umbral=0.25
+; pieza salida cuenca 8 5 fijo=0.02
+; pieza reja puerta 9 2 modelo=reja
+; pieza premio cofre 9 1 da=oro:40
+; puzle abre cuando=rueda.girando hace=reja.abrir
+; puzle cierra cuando=rueda.parado hace=reja.cerrar
+; camara 0,0..12,9

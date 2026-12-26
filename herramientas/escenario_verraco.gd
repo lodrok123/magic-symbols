@@ -182,7 +182,16 @@ func _escenario() -> void:
 	await avanzar_s(0.8)
 	_ok("8 D1: empujado fuerte contra la pared pierde vida y queda aturdido", g.choques_pared == 1 and g.health < 100.0, "choques %d · vida %.1f" % [g.choques_pared, g.health])
 	# --- 9 · barda de piedra y de madera: debilidad ---
-	_ok("9 el verraco de la sala lleva la barda que pide el mapa (barda=madera); sin parámetro sería piedra", vr.barda == "madera" and Verraco3D.BARDA_POR_DEFECTO == "piedra")
+	_ok("9 el verraco de la sala lleva la barda que pide el mapa (barda=madera); sin parámetro también madera (18/12)", vr.barda == "madera" and Verraco3D.BARDA_POR_DEFECTO == "madera")
+	# 18/12 · las dos variantes con nombre: `jabali_madera` y `jabali_piedra` son el verraco con su barda fijada
+	var av9: Array = []
+	var pm: Variant = Puzle3D._leer_pieza(PackedStringArray(["pieza", "j1", "jabali_madera", "3", "4"]), 1, "", {}, av9)
+	var pp: Variant = Puzle3D._leer_pieza(PackedStringArray(["pieza", "j2", "jabali_piedra", "3", "4", "mira=e"]), 2, "", {}, av9)
+	_ok("9 `jabali_madera` y `jabali_piedra` son un verraco con barda de madera y de piedra", pm != null and pp != null and pm.tipo == "verraco" and pp.tipo == "verraco"
+		and String(pm.p.get("barda", "")) == "madera" and String(pp.p.get("barda", "")) == "piedra" and av9.is_empty(), str(av9))
+	var av9b: Array = []
+	var px: Variant = Puzle3D._leer_pieza(PackedStringArray(["pieza", "j3", "jabali_piedra", "3", "4", "barda=madera"]), 3, "", {}, av9b)
+	_ok("9 `jabali_piedra barda=madera` se rechaza con aviso", px == null and av9b.size() == 1, str(av9b))
 	var runa_de: Dictionary = {"tierra": "earth", "fuego": "fire"}
 	for b in ["piedra", "madera"]:
 		var v := Verraco3D.new()

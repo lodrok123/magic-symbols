@@ -59,6 +59,7 @@ static func motivo_no(id: String, e: Estado = null) -> String:
 
 
 ## Dónde cae un lanzamiento desde `desde` hacia `hacia`: a lo sumo ALCANCE u y al menos ALCANCE_MIN, al centro de su casilla y a la altura de su suelo.
+const Cuestas = preload("res://mundo/cuestas_3d.gd")
 static func destino(desde: Vector3, hacia: Vector3) -> Vector3:
 	var d: Vector3 = hacia - desde
 	d.y = 0.0
@@ -66,7 +67,7 @@ static func destino(desde: Vector3, hacia: Vector3) -> Vector3:
 	var dir: Vector3 = d.normalized() if d.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
 	var p: Vector3 = desde + dir * largo
 	var c: Vector2i = Terreno3D.celda_de(p)
-	var y: float = Terreno3D.y_pies(c) if Terreno3D.en_mapa(c) else desde.y
+	var y: float = Cuestas.y_centro(c) if Terreno3D.en_mapa(c) else desde.y      # 22/12: en una rampa, el suelo inclinado
 	return Terreno3D.centro_de(c, y)
 
 
@@ -75,12 +76,14 @@ static func lanzar(mundo: Node3D, lanz: Node, jugador: Node3D, id: String, desde
 	var est: Estado = e if e != null else Estado.i()
 	if mundo == null or motivo_no(id, est) != "" or not est.quitar(id):
 		return null
+	est.registrar_uso(id)
 	var p := Lanzable3D.new()
 	p.objeto = id
 	p.lanz = lanz
 	p.jugador = jugador
 	p.desde = desde
 	p.hasta = destino(desde, hacia)
+	p.mirar_muros()                    # 21/12 (choques): si hay un muro en medio, choca y cae delante
 	mundo.add_child(p)
 	PlayLog.event("lanzable", {"objeto": id, "celda": [Terreno3D.celda_de(p.hasta).x, Terreno3D.celda_de(p.hasta).y]})
 	return p

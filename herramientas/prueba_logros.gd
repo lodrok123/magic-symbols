@@ -4,7 +4,7 @@ extends SceneTree
 ##   1. Contrato: `Mundo3D.LOGROS` y `Logros3D.TABLA` tienen los mismos nombres (UNA fila por logro), cada fila usa campos y sonidos que existen, «paso_puzle» es suave
 ##      (sin texto ni hitstop) y «sala_limpia» lleva hitstop de 60–100 ms. `avisar_logro` sin Mundo3D no hace nada y un nombre inventado no se emite.
 ##   2. Cada suceso emite su logro UNA vez, en su orden: contador (2 pasos y puzle_resuelto, aunque su regla abra la puerta: sin duplicar), pulsador → puerta (puzle_resuelto),
-##      sala cerrada (sala_limpia → puerta_abierta → cofre_aparece) y cofre_abierto. Abrir de nuevo lo que ya estaba abierto, o apagar un brasero, no emite.
+##      sala cerrada (sala_limpia → cofre_aparece → puerta_abierta, 22/12) y cofre_abierto. Abrir de nuevo lo que ya estaba abierto, o apagar un brasero, no emite.
 ##   3. Recargar con la flag ya puesta NO emite nada (montar con los tres braseros encendidos, sala limpia, cofre abierto) y `Puzle3D.silencio_logros` calla una carga con el nivel montado.
 ##   4. La tabla enganchada (`Logros3D.conectar`) responde: cuenta, rótulo del HUD. El hitstop baja `Engine.time_scale` y lo RESTAURA (también si se alarga o se restaura a mano).
 ##   5. El zoom de la cámara sube y vuelve al valor de antes.
@@ -268,7 +268,10 @@ func _flujo() -> void:
 	_ok("2 con dos de tres caídos, ningún logro", _vistos.is_empty(), str(_vistos))
 	g3.receive_damage(10000.0)
 	await _espera(0.7)
-	_ok("2 cae el último: «sala_limpia», luego «puerta_abierta» (el cerrojo) y luego «cofre_aparece», cada uno UNA vez y en ese orden", _vistos == ["sala_limpia", "puerta_abierta", "cofre_aparece"], str(_vistos))
+	# 22/12: la reja espera a que la melodía de la sala resuelva (`Logros3D.ESPERA_REJA`); el cofre y la flag, no.
+	_ok("2 cae el último: «sala_limpia» y luego «cofre_aparece»; la reja aún espera a la melodía", _vistos == ["sala_limpia", "cofre_aparece"] and cj.cerrado and cj.vencido, str(_vistos))
+	await _espera_real(Logros3D.ESPERA_REJA)
+	_ok("2 y al resolver la melodía, «puerta_abierta» (el cerrojo); cada uno UNA vez", _vistos == ["sala_limpia", "cofre_aparece", "puerta_abierta"] and not cj.cerrado, str(_vistos))
 	_ok("2 «sala_limpia» no se confunde con puzle_resuelto (la regla del cerrojo no abre una puerta de puzle)", _n("puzle_resuelto") == 0)
 	await _espera_real(0.3)
 	_ok("2 pasada la pausa de impacto, el tiempo vuelve a 1,0", is_equal_approx(Engine.time_scale, 1.0) and not Logros3D.hitstop_activo(), "time_scale %.3f" % Engine.time_scale)

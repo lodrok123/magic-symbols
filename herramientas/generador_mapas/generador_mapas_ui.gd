@@ -91,7 +91,7 @@ const ICONOS: Dictionary = {
 	"cofre_tesoro": ["$", Color(0.9, 0.7, 0.1), 1, "cofre del tesoro"], "cofre_llave": ["K", Color(0.6, 0.4, 0.85), 1, "cofre de la llave"],
 	"puerta_llave": ["L", Color(0.38, 0.22, 0.6), 1, "puerta con llave"], "cerrojo": ["X", Color(0.85, 0.3, 0.25), 1, "cerrojo de sala"],
 	# Enemigos y cofres añadidos a mano (pestañas «Enemigos» y «Cofres»).
-	"limo": ["l", Color(0.3, 0.7, 0.35), 2, "limo"], "golem": ["Gó", Color(0.66, 0.56, 0.4), 4, "gólem de piedra"], "chaman": ["h", Color(0.6, 0.3, 0.7), 0, "chamán"],      # 2/12: «h» (de hechicero): la «c» era también el cofre común
+	"limo": ["l", Color(0.3, 0.7, 0.35), 2, "lesma"], "golem": ["Gó", Color(0.66, 0.56, 0.4), 4, "gólem de piedra"], "chaman": ["h", Color(0.6, 0.3, 0.7), 0, "chamán"],      # 2/12: «h» (de hechicero): la «c» era también el cofre común
 	"mouro": ["m", Color(0.35, 0.6, 0.75), 6, "mouro"], "elemental": ["G", Color(0.15, 0.45, 0.2), 4, "elemental del bosque (jefe)"],
 	"cofre_comun": ["¢", Color(0.6, 0.42, 0.22), 1, "cofre común"], "cofre_epico": ["é", Color(0.55, 0.3, 0.8), 1, "cofre épico"],
 	"cofre_legendario": ["!", Color(0.95, 0.45, 0.1), 1, "cofre legendario"],
@@ -118,9 +118,14 @@ const ICONOS: Dictionary = {
 ## 3/12 (paso 1b): las VARIANTES de un tipo, que la herramienta saca de la línea `; pieza` de cada objeto (`clave_icono`). Misma forma que su tipo; el color, por elemento o
 ## material. Las claves son las de Generador.ENEMIGOS (de ahí sale también su nombre). Van aparte porque ICONOS no repite letras (prueba_generador_densidad.gd).
 const ICONOS_VARIANTES: Dictionary = {
-	"limo_fuego": ["l", Color(0.9, 0.3, 0.12), 2, "limo de fuego"], "limo_agua": ["l", Color(0.2, 0.5, 0.9), 2, "limo de agua"],
-	"limo_tierra": ["l", Color(0.6, 0.45, 0.2), 2, "limo de tierra"], "limo_grande": ["L", Color(0.3, 0.7, 0.35), 2, "limo grande"],
-	"limo_brasa": ["l", Color(0.7, 0.18, 0.08), 2, "limo de fuego con costra de brasa", true], "limo_barro": ["l", Color(0.45, 0.32, 0.14), 2, "limo de tierra con coraza de barro", true],
+	"limo_fuego": ["l", Color(0.9, 0.3, 0.12), 2, "lesma de fuego"], "limo_agua": ["l", Color(0.2, 0.5, 0.9), 2, "lesma de agua"],
+	"limo_viento": ["l", Color("00bda6"), 2, "lesma de viento"],
+	"limo_hielo": ["l", Color("829eff"), 2, "lesma de hielo"],
+	"limo_rayo": ["l", Color("ffb300"), 2, "lesma de rayo"],
+	"limo_sonido": ["l", Color(0.98, 0.26, 0.66), 2, "lesma de sonido"],
+	"limo_naturaleza": ["l", Color(0.35, 0.62, 0.22), 2, "lesma de naturaleza"],
+	"limo_tierra": ["l", Color(0.6, 0.45, 0.2), 2, "lesma de tierra"], "limo_grande": ["L", Color(0.3, 0.7, 0.35), 2, "lesma grande"],
+	"limo_brasa": ["l", Color(0.7, 0.18, 0.08), 2, "lesma de fuego con costra de brasa", true], "limo_barro": ["l", Color(0.45, 0.32, 0.14), 2, "lesma de tierra con coraza de barro", true],
 	"verraco_piedra": ["Ja", Color(0.55, 0.55, 0.6), 3, "jabalí con barda de piedra"], "verraco_madera": ["Ja", Color(0.55, 0.38, 0.22), 3, "jabalí con barda de madera"],
 	"goblin_coraza_barro": ["Q", Color(0.6, 0.45, 0.2), 0, "goblin con coraza de barro", true], "goblin_coraza_brasa": ["Q", Color(0.9, 0.3, 0.12), 0, "goblin con costra de brasa", true],
 }
@@ -5019,8 +5024,9 @@ func clave_icono(o: Dictionary) -> String:
 				return "limo_" + cor
 			if String(cl.get("grande", "")) == "si":
 				return "limo_grande"
-			if ["fuego", "agua", "tierra"].has(String(cl.get("elemento", ""))):
-				return "limo_" + String(cl["elemento"])
+			var variante := "limo_" + String(cl.get("elemento", ""))
+			if ICONOS_VARIANTES.has(variante):
+				return variante
 		"verraco":
 			if ["piedra", "madera"].has(String(cl.get("barda", ""))):
 				return "verraco_" + String(cl["barda"])

@@ -144,9 +144,9 @@ func _previsiones() -> void:
 	var p2: Dictionary = PrevisionHechizo._de_golpe(_l, seto, _h(humedo), humedo, gp)
 	_ok("previsión: humedad sin etiquetas sobre un seto que arde → «apaga»", String(p2.get("reaccion", "")) == "apaga", str(p2))
 	var seto2: Reactivo3D = _pieza("seto", Vector2i(3, 4))
-	_ok("previsión: humedad sobre un seto sano → nada, y el golpe real tampoco lo toca",
-		PrevisionHechizo._de_golpe(_l, seto2, _h(humedo), humedo, gp).is_empty() and not _l._golpear(seto2, humedo, Vector3.RIGHT, seto2.position, 0, false, Vector3.ZERO, _h(humedo))
-		and seto2.estado == Reactivo3D.EstadoObj.SANO)
+	_ok("previsión: humedad sobre un seto sano → «reverdece», y el golpe real lo moja (21/12, R2)",
+		String(PrevisionHechizo._de_golpe(_l, seto2, _h(humedo), humedo, gp).get("reaccion", "")) == "reverdece" and _l._golpear(seto2, humedo, Vector3.RIGHT, seto2.position, 0, false, Vector3.ZERO, _h(humedo))
+		and seto2.estado == Reactivo3D.EstadoObj.SANO and seto2.esta_mojado())
 
 	var muro := MuroAgrietado3D.new()
 	muro.preparar(Vector2i(5, 5), 2)
@@ -156,7 +156,7 @@ func _previsiones() -> void:
 	_ok("previsión: un sólido denso sin etiquetas sobre el muro → «agrieta»", String(pm.get("reaccion", "")) == "agrieta", str(pm))
 	_l._golpear(muro, pesado, Vector3.RIGHT, muro.position, 0, false, Vector3.ZERO, _h(pesado))
 	_ok("golpe real: lo agrieta (recibidos 1)", muro.recibidos == 1)
-	_ok("previsión: el calor sobre el muro → nada", PrevisionHechizo._de_golpe(_l, muro, _h(calor), calor, gp).is_empty())
+	_ok("previsión: el calor sobre el muro → al rojo (21/12, choque térmico)", String(PrevisionHechizo._de_golpe(_l, muro, _h(calor), calor, gp).get("reaccion", "")) == "calienta")
 
 	var bl := BloqueEmpujable3D.new()
 	bl.preparar(Vector2i(3, 2), "piedra", _m)

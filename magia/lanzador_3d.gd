@@ -32,7 +32,7 @@ extends Grimorio
 ##
 ## DÓNDE ESTÁ EL SUELO: no es un Area3D. Cada hechizo marca el suelo llamando a Vfx3D.lanzar(elemento, origen, destino)
 ## UNA vez por casilla; el impacto del Vfx3D llega a PruebaTest2._al_impactar (ESTADOS_SUELO.md). Por eso aquí NO se
-## llama nunca a _al_impactar a mano: un agua dos veces sobre la misma casilla la helaría.
+## llama nunca a _al_impactar a mano: un impacto repetido aplicaría dos veces su transición de estado.
 
 ## --- Capas de física del Test 3 ---
 const CAPA_REACTIVO: int = 1 << 8    ## capa 9: lo que implementa on_spell_hit
@@ -47,7 +47,9 @@ const TIEMPO_LANZAR: float = 0.3           ## Engine.time_scale mientras se apun
 const TIEMPO_LIBRO: float = 0.3             ## Engine.time_scale con el libro abierto: ya no pausa, los goblins siguen (5.2)
 const RALENTIZADO: float = TIEMPO_LANZAR
 const ALCANCE_ORIGEN: float = 3.0           ## casillas: radio del anillo que se dibuja al apuntar (el hechizo NO nace ahí: 5.1)
-const RADIO_MIN_POSICION: float = 1.0       ## casillas libres alrededor de la jugadora al usar el glifo Posición
+const RADIO_MIN_POSICION: float = 1.0       ## casillas libres alrededor de la jugadora al usar el glifo Posición (solo con POSICION_BAJO_PIES apagado)
+## 24/12/2026 (Pablo: «Bajo los pies», variante B): con Posición la propia casilla también vale y no hay distancia mínima. false = la regla anterior.
+static var POSICION_BAJO_PIES: bool = true
 const TOLERANCIA_ALCANCE_U: float = 0.05    ## u: holgura al comparar el origen con el borde del anillo (el origen vivo se recorta justo en el borde)
 const ARRASTRE_MINIMO: float = 0.45        ## casillas: menos que esto es un clic, no un arrastre
 const TIEMPO_MAX_MODO: float = 12.0         ## segundos de reloj: pasado esto se cancela solo
@@ -66,6 +68,7 @@ const ROTULO_SOBRECARGA: String = "¡Sobrecarga!"
 ## (mantener la tecla de la página para apuntar, soltar para lanzar). Si, MIENTRAS el haz se ve (`HAZ_DURA_S` + permanencia), se vuelve a pulsar y MANTENER esa misma tecla, el haz sigue saliendo en la misma
 ## dirección y se alarga hasta `HAZ_SOSTENIDO_MAX` casillas; soltar lo corta. Cuesta `HAZ_SOSTENIDO_TINTA_S` × el coste de la página por segundo, dura como mucho `HAZ_SOSTENIDO_MAX_S` s y la jugadora
 ## se queda quieta con la mano al frente (golpe, libro abierto o cualquier bloqueo lo cortan). Las casillas nuevas reciben el golpe del elemento UNA vez; las ya cubiertas no se repiten. La sobrecarga no cambia.
+## 18/12/2026 (Pablo: «la flecha golpea, el haz calienta»): con `HAZ_SOSTENIDO_CRECE` = 0 ya no se alarga; CALIENTA durante el contacto pagado (`_calentar_tocados`).
 const AVISO_HAZ_SIN_TINTA: String = "Sin tinta: el haz se corta"
 const MARGEN_PASO_HAZ_S: float = 0.15          ## s extra que se ve un paso intermedio del haz sostenido por encima de `HAZ_SOSTENIDO_PASO_S` (que no parpadee entre uno y el siguiente)
 const COLOR_ROTULO_SOBRECARGA: Color = Color(1.0, 0.82, 0.25)
@@ -158,7 +161,10 @@ const PROGRESIONES: Dictionary = {
 	# 17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): el kit con el que se ENTRA al Bosque 01 según el kit del 17/12
 	# (lo ganado en la cueva: fuego, flecha y haz, y el tercer hueco del Xigantón). El muro y el rebote los dan sus cofres legendarios dentro del nivel. Nivel: Bosque01Prototipo01.
 	"bosque01": {"sellos": ["fuego"], "glifos": ["flecha", "haz"],
-		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
+		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 0], "grimorio": 1, "libro_ui": "verde"},      # 22/12/2026: [4, 0] como la ruta (sin tope de glifos conocidos)
+	# 19/12/2026 (prototipo del Bosque 02, docs/CONCEPTO_BOSQUE02_2026-12-18.md): se llega con lo del Bosque 01 (muro y rebote); buscar se gana en el apostadero.
+	"bosque02": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote"],
+		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 0], "grimorio": 1, "libro_ui": "verde"},
 	"canouro_fuego": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
@@ -240,6 +246,11 @@ var _marca_alcance: MeshInstance3D = null
 var _marca_radio_minimo: MeshInstance3D = null
 var _prev_casillas: Array = []                 ## 8.8: una caja por casilla que ocupará el hechizo (previsualización al apuntar)
 var _prev_color: Color = Color.WHITE
+## 26/12/2026: al apuntar un hechizo con `en_punto`, todas las casillas al alcance marcadas en el suelo, valgan o no (presentacion/casillas_posicion_3d.gd). Solo dibujo.
+## false = como antes (solo el anillo y la casilla apuntada).
+static var CASILLAS_POSICION: bool = true
+const CASILLAS_POSICION_3D = preload("res://presentacion/casillas_posicion_3d.gd")
+var _marca_casillas: Node3D = null
 ## Preparación por función: solo dibujo, no cambia el cast point ni la física.
 const PREVISION_CASTEO = preload("res://magia/prevision_casteo_3d.gd")
 static var PREVISION_CASTEO_ACTIVA: bool = true
@@ -693,6 +704,40 @@ func _ready() -> void:
 	cargar_paginas()      # Grimorio._ready ya las leyó, pero ANTES de la progresión: con otro libro los huecos no coincidían
 	if agua_con_fisica and mundo != null:
 		montar_agua_sim()
+	_precalentar_apuntado.call_deferred()
+
+
+## 18/12/2026 (tirón al apuntar, medir_apuntar_desglose.gd): la PRIMERA vez que se apunta en un nivel, `_crear_marcadores` costaba ~80 ms (Apuntado3D, la
+## previsión de reacciones, los discos y la imagen del cursor estrenándose). Se estrenan aquí, mientras carga el nivel: se crean y se quitan en el mismo
+## fotograma, sin llegar a verse ni a tocar el cursor (`_poner_cursor` no se llama). Tampoco deja nada en el registro de partida.
+func _precalentar_apuntado() -> void:
+	if mundo == null or not is_instance_valid(mundo) or not mundo.is_inside_tree() or modo_lanzar or not PRECALENTAR_APUNTADO:
+		return
+	var prep: Dictionary = _preparado
+	var cursor_antes: String = cursor_puesto
+	_preparado = {}
+	var clave_cursor: String = "%s|%s" % [Apuntado3D.color_de("", Color.WHITE).to_html(), false]
+	cursor_puesto = clave_cursor                  # que `_crear_marcadores` no cambie el cursor
+	_crear_marcadores(Color.WHITE)
+	if cursor_puesto != clave_cursor and cursor_antes == "" and DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(null)       # (si aun así lo cambió, se devuelve el del sistema)
+	cursor_puesto = cursor_antes
+	Sensacion3D.toro_carga()
+	CASILLAS_POSICION_3D.sombreador()
+	for m in [_marca_origen, _marca_flecha, _marca_alcance, _marca_radio_minimo, _apuntado, _vista_reaccion]:
+		if m != null and is_instance_valid(m):
+			(m as Node3D).visible = false
+			(m as Node).queue_free()
+	_marca_origen = null
+	_marca_flecha = null
+	_marca_alcance = null
+	_marca_radio_minimo = null
+	_apuntado = null
+	_vista_reaccion = null
+	_preparado = prep
+
+## Interruptor del precalentado (las pruebas que cuentan nodos del mundo pueden apagarlo).
+static var PRECALENTAR_APUNTADO: bool = true
 
 
 ## Qué progresión toca (11.15): PROGRESION_FORZADA si no está vacía; si no, el `kit` del mundo (si lo tiene y no está vacío); si no,
@@ -701,9 +746,12 @@ func _ready() -> void:
 ## 16/12/2026 (Pablo: «un solo lote que crezca a lo largo de la ruta»): un nivel de la ruta de la demo (`Niveles.RUTA_DEMO`) no usa el `kit` de su escena sino
 ## `PREFIJO_RUTA + <nivel>`, que es lo que da `Niveles.hechizos_ruta`. Las pruebas que sustituyen el kit de la escena (`sustituir_kit`) siguen mandando.
 const PREFIJO_RUTA: String = "ruta_demo:"
-## PROVISIONAL (16/12, pregunta a Pablo en el tablero): el primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro)
-## y la ruta suma 7 (flecha, haz, muro, raido, suelo, rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él.
-const CAPACIDAD_RUTA_DEMO: Array = [4, 7]
+## El primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro) y la ruta suma 7 (flecha, haz, muro, raido, suelo,
+## rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él. 17/12 (Pablo: «No hay problema entre los distintos glifos
+## que hay y los huecos disponibles»): capacidad 4 sellos y 7 glifos, ya no provisional.
+## 22/12/2026 (Pablo: «los glifos conocidos no tienen tope: Carga entra sin quitar otro»): 0 = sin tope de glifos conocidos (el 7 de antes echaba a Carga). Lo que sigue
+## acotado es lo que lleva UN hechizo: `Hechizo.MAX_GLIFOS` (6) y los huecos de la página (`max_sigils_per_page`, que `Grimorio.add_sigil` respeta).
+const CAPACIDAD_RUTA_DEMO: Array = [4, 0]
 ## 17/12/2026 (Pablo, kit del Bosque 01): la ruta empieza con 2 huecos de glifo por página y cada engarce abre uno más (el elemental de la cueva da el primero:
 ## `jefe_da` del lote de la cueva). Fuera de la ruta sigue la regla del 10/11 (los engarces fijan el total: máx(base, 1 + engarces)); ver `Mejoras._fijar_huecos`.
 const HUECOS_RUTA_DEMO: int = 2
@@ -760,6 +808,9 @@ static func aplicar_progresion(nombre: String) -> String:
 	var clave: String = nombre if ruta or PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
 	var p: Dictionary = progresion(clave)
 	Repertoire.max_pages = int(p["paginas"])
+	# El acceso directo y una partida sin el cofre del Xigantón deben poder hacer el muro triple.
+	# Es un mínimo del nivel, no otra mejora. El primer engarce de la cueva cubre ese mismo hueco.
+	Mejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "BosqueCabana", "PuestoLeonardo", "CuevaCanouro", "Ruinas_01", "GondCasas", "GondPrision", "GondTorre", "GondLadera"] else 0
 	Repertoire.engarce_suma = ruta           # 17/12: en la ruta cada engarce suma un hueco a la base (HUECOS_RUTA_DEMO)
 	# El libro avanzado se gana jugando (cofre → `Repertoire.cambiar_libro`): si ya se tiene, el nivel no lo pisa con su
 	# lámina ni con sus huecos base. Sin esto, una partida cargada con el avanzado volvía al «bosque» al montar el nivel.
@@ -863,8 +914,8 @@ func construir_interfaz() -> void:
 	_guia.visible = false
 	capa_ui.add_child(_guia)
 	_guia.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_guia.offset_top = -120.0
-	_guia.offset_bottom = -90.0
+	_guia.offset_top = -152.0                  # 22/12: por encima de los nombres de las páginas, que ocupan hasta dos líneas
+	_guia.offset_bottom = -122.0
 	_guia.offset_left = -420.0
 	_guia.offset_right = 420.0
 
@@ -1129,7 +1180,7 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:
-		salida.append("Se planta en el suelo donde apuntas" if hechizo.glifos.has("posicion") else "Se planta a tus pies")
+		salida.append(("Se planta donde apuntas o bajo tus pies" if POSICION_BAJO_PIES else "Se planta en el suelo donde apuntas") if hechizo.glifos.has("posicion") else "Se planta a tus pies")
 		if GlifoSuelo.es_tramo(hechizo):
 			salida.append("Tiende suelo: %d casillas hacia donde apuntas" % GlifoSuelo.largo_tramo(hechizo))
 	if hechizo != null:
@@ -1262,6 +1313,9 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 ## lanza hacia donde está el ratón; clic derecho o Esc cancelan sin cobrar y soltar después ya no hace nada. Un toque corto lanza igual. Mientras dura, otra página se ignora.
 ## Con `lanzamiento_inteligente` pulsar lanza al instante hacia el ratón, sin indicador. Si la página no se puede lanzar (recarga, tinta…) avisa y no entra en nada.
 func pulsar_pagina(indice: int) -> void:
+	# 20/12 (F5) · LA LOSA QUE TE LLEVA: pulsar otra vez la página del tramo recién lanzado monta a la jugadora en una losa (ver `montar_losa`).
+	if not _losa_ventana.is_empty() and not modo_lanzar and indice == int(_losa_ventana["pagina"]) and montar_losa():
+		return
 	# 10/12 · HAZ SOSTENIDO: mientras el haz de ESTA página se ve, pulsarla otra vez no apunta: lo sostiene. Con otra página, o sosteniendo, se ignora.
 	if not _haz_sost.is_empty() and not modo_lanzar:
 		if bool(_haz_sost["activo"]):
@@ -1428,6 +1482,7 @@ func _salir_modo(lanzando: bool = false) -> void:
 	for m in [_marca_origen, _marca_flecha, _marca_alcance, _marca_radio_minimo]:
 		if m != null and is_instance_valid(m):
 			(m as Node).queue_free()
+	_quitar_casillas_posicion()
 	_marca_origen = null
 	_marca_flecha = null
 	_marca_alcance = null
@@ -1522,12 +1577,23 @@ func _calcular_origen_vivo() -> void:
 	if bool(_preparado.get("en_punto", false)):
 		var hechizo: Hechizo = _preparado.get("hechizo") as Hechizo
 		if hechizo != null and hechizo.glifos.has("posicion"):
-			_origen_vivo = yo + hacia
+			_origen_vivo = yo if en_su_casilla(yo + hacia) else yo + hacia
 			return
 		var tope: float = ALCANCE_ORIGEN * Terreno3D.casilla
 		if hacia.length() > tope:
 			hacia = hacia.normalized() * tope
 		_origen_vivo = Vector3(yo.x + hacia.x, yo.y, yo.z + hacia.z)
+
+
+## Con Posición, ¿el punto `p` cae en la casilla de la jugadora y vale lanzar ahí?
+func en_su_casilla(p: Vector3) -> bool:
+	return POSICION_BAJO_PIES and jugador != null and celda_de(p) == celda_de((jugador as Node3D).position)
+
+
+## ¿Se está apuntando un hechizo que puede nacer en la propia casilla? La cámara A lo mira para dejar bajar la retícula hasta los pies.
+func apunta_a_los_pies() -> bool:
+	var h: Hechizo = _preparado.get("hechizo") as Hechizo
+	return POSICION_BAJO_PIES and modo_lanzar and h != null and h.glifos.has("posicion")
 
 
 ## Dirección con la que sale ahora: el arrastre desde el origen fijado; sin arrastre, de ti hacia el origen.
@@ -1556,7 +1622,11 @@ func usar_pocion() -> void:
 		jugador.call("usar_pocion")
 
 
+var _periodo_imagen := 0.0
+
 func _process(delta: float) -> void:
+	if Engine.time_scale > 0.0 and delta > 0.0:
+		_periodo_imagen = delta / Engine.time_scale
 	if libro_abierto() and hay_combate_que_impide_libro():
 		# 5/11: empezó el combate con el libro abierto: se cierra sin lanzar la página (el lanzamiento rápido sigue en 1/2/3).
 		libro.call("cerrar_sin_lanzar")
@@ -1648,7 +1718,7 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 func _empezar_haz_sostenido() -> bool:
 	if jugador != null and (String(jugador.call("motivo_corte_haz")) != "" or libro_abierto()):
 		return false
-	if tinta != null and tinta.actual + 1e-4 < float(_haz_sost["coste_s"]) * get_process_delta_time():
+	if tinta != null and tinta.actual <= 0.0 and float(_haz_sost["coste_s"]) > 0.0:
 		return false
 	_haz_sost["activo"] = true
 	PlayLog.event("haz_sostenido_empieza", {"pagina": int(_haz_sost["pagina"]) + 1})
@@ -1670,23 +1740,38 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 	if motivo != "":
 		_terminar_haz_sostenido(motivo)
 		return
-	var paga: float = float(_haz_sost["coste_s"]) * delta
-	if tinta != null:
-		if tinta.actual + 1e-4 < paga:
-			_terminar_haz_sostenido("tinta")
-			return
-		tinta.actual = maxf(0.0, tinta.actual - paga)         # cobro continuo: no pasa por `gastar` (que gasta frascos y pigmento de carga con cada llamada)
+	# El coste, el gesto y la dosis comparten el intervalo efectivamente sostenido.
+	var dt := minf(delta, maxf(0.0, Hechizo.HAZ_SOSTENIDO_MAX_S - float(_haz_sost["t"])))
+	var coste := float(_haz_sost["coste_s"])
+	var sin_tinta := tinta != null and coste > 0.0 and tinta.actual <= coste * dt
+	if sin_tinta:
+		dt = maxf(0.0, tinta.actual / coste)
+	if tinta != null and dt > 0.0:
+		tinta.actual = maxf(0.0, tinta.actual - coste * dt)
 		tinta._espera = Tinta.ESPERA_TRAS_GASTAR
 		tinta.cambiada.emit()
-	if jugador != null:
-		jugador.call("mantener_haz_sostenido", delta)
-	_haz_sost["t"] = float(_haz_sost["t"]) + delta
-	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * delta, Hechizo.HAZ_SOSTENIDO_MAX)
-	_haz_sost["t_paso"] = float(_haz_sost["t_paso"]) - delta
-	if float(_haz_sost["t_paso"]) <= 0.0:
-		_haz_sost["t_paso"] = Hechizo.HAZ_SOSTENIDO_PASO_S
-		_emitir_paso_haz(false)
-	if float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S:
+	if jugador != null and dt > 0.0:
+		jugador.call("mantener_haz_sostenido", dt)
+	_haz_sost["t"] = float(_haz_sost["t"]) + dt
+	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * dt, Hechizo.HAZ_SOSTENIDO_MAX)
+	# El trazo se renueva cada cuarto de segundo. Repartir el fotograma que
+	# cruza un límite conserva el sobrante y evita regalar calor al pulsar.
+	var pendiente := dt
+	while pendiente > 0.0000001:
+		if float(_haz_sost["t_paso"]) <= 0.0000001:
+			_haz_sost["t_paso"] = maxf(0.001, Hechizo.HAZ_SOSTENIDO_PASO_S)
+			_emitir_paso_haz(false)
+			_llenar_con_haz(Hechizo.HAZ_SOSTENIDO_PASO_S)
+			_empujar_con_puas()
+		var tramo := minf(pendiente, float(_haz_sost["t_paso"]))
+		_haz_sost["t_paso"] = float(_haz_sost["t_paso"]) - tramo
+		pendiente -= tramo
+		_calentar_tocados(tramo)
+		if _haz_sost.is_empty():
+			return
+	if sin_tinta:
+		_terminar_haz_sostenido("tinta")
+	elif float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S - 0.0000001:
 		_terminar_haz_sostenido("tope")
 
 
@@ -1697,8 +1782,85 @@ func _emitir_paso_haz(final: bool) -> void:
 	var estado: Dictionary = _haz_sost["estado"]
 	estado["vida"] = (Hechizo.HAZ_DURA_S + hz.permanencia) if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
 	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
+	_haz_sost["receptores_calor"] = paso.receptores_calor
 	if not paso.haz_resultado.is_empty():
 		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
+
+
+## Solo el contacto vigente aporta calor. El historial de daño sigue intacto.
+func _calentar_tocados(segundos: float) -> void:
+	var receptores: Dictionary = _haz_sost.get("receptores_calor", {})
+	if receptores.is_empty():
+		return
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	var calor := segundos * (1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0)))
+	for id in receptores:
+		var obj := instance_from_id(int(id)) as Node3D
+		if not is_instance_valid(obj) or not obj.is_inside_tree() or obj.is_queued_for_deletion() or HechizoVivo.fuera_de_juego(obj):
+			continue
+		if Terreno3D.celda_de(obj.global_position) == receptores[id]:
+			obj.call("calentar", calor, hz.elemento)
+
+
+## 18/12/2026 · EL HAZ DE AGUA LLENA (Pablo: «con agua, llenar de agua un sitio»; láminas «El cubo del contrapeso» y «El cofre en el foso»). En cada paso del sostén:
+##   · lo que el haz ya tocó y tenga `llenar_chorro(segundos, elemento)` (el cubo con `chorro=`) recibe los segundos del paso;
+##   · y echa `Hechizo.HAZ_AGUA_U3_S` u³/s en la simulación del agua, repartidos entre las casillas MÁS HONDAS de su recorrido, solo si son más bajas que el suelo de la
+##     jugadora (un foso, una cuenca, un hoyo): sobre suelo llano no echa nada (moja, como siempre). Cada ᛁ de más multiplica, como el calor.
+func _llenar_con_haz(segundos: float) -> void:
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	var elemento: String = String(hz.elemento)
+	if elemento != "agua":
+		return
+	var mult: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0))
+	var estado: Dictionary = _haz_sost.get("estado", {})
+	for id in (estado.get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj.has_method("llenar_chorro"):
+			obj.call("llenar_chorro", segundos * mult, elemento)
+	if Terreno3D.agua_sim == null:
+		return
+	var c0: Vector2i = Terreno3D.celda_de(_haz_sost["origen"] as Vector3)
+	var y0: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else (_haz_sost["origen"] as Vector3).y
+	var hondas: Array = []
+	var y_min: float = y0 - HAZ_AGUA_HONDO_U
+	for c in (estado.get("celdas", {}) as Dictionary).keys():
+		var cc: Vector2i = c
+		if cc == c0 or not Terreno3D.en_mapa(cc):
+			continue
+		var y: float = Terreno3D.y_pies(cc)
+		if y < y_min - 0.05:
+			y_min = y
+			hondas = [cc]
+		elif absf(y - y_min) <= 0.05:
+			hondas.append(cc)
+	if hondas.is_empty():
+		return
+	var vol: float = Hechizo.HAZ_AGUA_U3_S * segundos * mult / float(hondas.size())
+	HechizoVivo.echar_en_pozo(hondas, 0.0)      # 23/12: el pozo retiene lo que le echa el haz
+	for c in hondas:
+		Terreno3D.agua_sim.anadir(Terreno3D.centro_de(c as Vector2i, Terreno3D.y_pies(c as Vector2i)), vol)
+	vertido_haz += vol * float(hondas.size())
+
+## 18/12/2026 · LAS PÚAS SOSTENIDAS SIGUEN EMPUJANDO (Pablo acepta la regla del haz sostenido: «tierra: cada paso vuelve a empujar lo de la línea»). En cada paso del sostén
+## de un haz de tierra, los enemigos que ya tocó y siguen vivos reciben otro empujón en la dirección del haz, SIN daño (`HAZ_PUAS_EMPUJE_PASO` de su `fuerza_golpe`). Las rocas de la
+## línea las vuelve a empujar el propio paso (`HechizoVivo._haz_empuja_rocas`).
+func _empujar_con_puas() -> void:
+	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
+	if String(hz.elemento) != "tierra":
+		return
+	var d: Vector3 = _haz_sost["dir"] as Vector3
+	d = Vector3(d.x, 0.0, d.z)
+	if d.length() < 0.001:
+		return
+	d = d.normalized()
+	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
+		var obj: Object = instance_from_id(int(id))
+		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
+			obj.call("push", d, hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)
+
+const HAZ_PUAS_EMPUJE_PASO: float = 0.5   ## fracción de la `fuerza_golpe` de la tierra con que empuja cada paso de las púas sostenidas (sin daño)
+const HAZ_AGUA_HONDO_U: float = 0.2     ## u: una casilla del recorrido es «honda» (recibe el agua del haz) si su suelo está al menos esto por debajo del de la jugadora
+var vertido_haz: float = 0.0             ## u³ que ha echado el haz de agua sostenido en la simulación (las pruebas)
 
 
 ## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.
@@ -1900,6 +2062,24 @@ func retardo_total(elemento: String) -> float:
 	return float(t[0]) + float(t[1]) + float(t[2])
 
 
+## La animación libera la flecha en el primer fotograma que alcanza el instante.
+## Al soltar se restaura la escala previa al apuntado. El farol sigue en marcha.
+func espera_guia_buscar(h: Hechizo, receta: Receta3D) -> float:
+	if not modo_lanzar or not conjuro_activo:
+		return 0.0
+	var t := retardo_total(h.elemento)
+	if conjuro_escala > 0.0 and jugador != null and not usa_conjuro_ual(receta,h.elemento):
+		var id := CastPoints.variacion_de_hechizo(h, String(receta.geo().get("nombre","")))
+		var instante := float(CastPoints.datos(id).get("t_disparo",0.0))
+		if instante > 0.0:
+			t = instante * CastPoints.escala_tiempo(h.elemento)
+	var frame := _periodo_imagen * (_ts_antes if _ts_antes > 0.0 else 1.0)
+	var tick := 1.0 / Engine.physics_ticks_per_second
+	if frame > tick * 1.5 and frame < 0.1:
+		t = ceilf(t / frame - 0.0001) * frame
+	return t
+
+
 ## La secuencia. Usa temporizadores que respetan la pausa y el `time_scale` (como todo lo del mundo).
 func _conjurar(datos: Dictionary, origen: Vector3, dir: Vector3, tiempos: Array) -> void:
 	var rune: RuneData = datos["rune"]
@@ -2086,6 +2266,9 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	var n: int = lanzar_hechizo(hechizo, origen, dir)
 	desplaza_mano = Vector3.ZERO
 	_haz_sost = {}
+	_losa_ventana = {}
+	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo):
+		_abrir_ventana_losa(indice, hechizo, dir)       # 20/12 (F5): volver a pulsar la página monta la losa que te lleva
 	if bool(datos.get("haz_sostenible", false)) and hechizo != null and hechizo.haz and _vivo_reciente != null and is_instance_valid(_vivo_reciente):
 		_abrir_ventana_haz(datos, hechizo, origen, dir, _vivo_reciente)
 	var n_glifos: int = maxi(1, (datos["glifos"] as Array).size()) if datos.get("glifos") is Array else 1      # tarea C1: cuántos glifos lleva la receta (la cámara retrocede más con más)
@@ -2101,8 +2284,10 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 		var t: Array = tiempos_conjuro(elemento)
 		PlayLog.event("conjuro", {"pagina": indice + 1, "elemento": datos["elemento_nombre"], "runa": t[0], "voluta": t[1], "forma": t[2],
 			"previsto": snappedf(float(t[0]) + float(t[1]) + float(t[2]), 0.01), "retardo": snappedf(retardo, 0.01), "interrumpido": false})
-	PlayLog3D.manifestaciones(n, forma, elemento)
+	PlayLog3D.manifestaciones(n, forma, elemento, datos.get("glifos", []))
 	Estadisticas.contar_lanzamiento(indice + 1, String(datos.get("elemento_nombre", elemento)), datos["glifos"] if datos.get("glifos") is Array else [])      # M1 (22/11): por página y por receta
+	if indice >= 0 and indice < Repertoire.paginas.size() and indice != prestamo_indice and not prestamo_en_curso:
+		Repertoire.recordar(Repertoire.paginas[indice], nombre_pagina(indice))          # 22/12: el libro recuerda lo que ha lanzado
 	glifos_lanzados.emit((datos["glifos"] as Array).duplicate() if datos.get("glifos") is Array else [])
 	lanzado.emit(elemento, forma, n)
 
@@ -2159,6 +2344,13 @@ func _salida_de_mano(hechizo: Hechizo, origen: Vector3) -> Vector3:
 	# valía apartarla en el plano. La Cueva (enlace y muro de C2) depende de ese arco.
 	if hechizo.gravedad > 0.0:
 		return Vector3.ZERO
+	if hechizo.rebotes > 0 or hechizo.busca > 0.0:
+		# La animación de soltar puede cambiar de mano tras apuntar. Solo la imagen
+		# sale del hueso. La simulación conserva el origen y altura de la guía.
+		if c != celda_de(origen):
+			return Vector3.ZERO
+		var base := Vector3(origen.x, Terreno3D.y_pies(c) + hechizo.altura_salida * Terreno3D.casilla, origen.z)
+		return mano - base
 	hechizo.altura_salida = maxf(mano.y - Terreno3D.y_pies(c), 0.0) / Terreno3D.casilla
 	if c != celda_de(origen):
 		return Vector3.ZERO                               # la mano asoma a otra casilla (junto a un muro): solo la altura, el punto se queda en la suya
@@ -2179,6 +2371,14 @@ func pos_libro() -> Vector3:
 ## Dónde está la mano que lanza (pública desde el 29/10: el aro de carga de `Sensacion3D` la sigue).
 func pos_mano() -> Vector3:
 	return _pos_mano()
+
+
+## 22/12/2026: dónde suenan los sellos, el libro y el «no puedes». El lanzador cuelga del mundo y no se mueve (global_position = 0,0,0): sonaban a más de 40 u de
+## la jugadora. Se usa el pecho de la jugadora y no sus pies (el rayo de oclusión de Sfx3D daría contra el suelo). Sin jugadora, donde esté el lanzador.
+func donde_suena() -> Vector3:
+	if jugador != null and is_instance_valid(jugador) and jugador.is_inside_tree():
+		return jugador.global_position + Vector3(0.0, 1.1, 0.0)
+	return global_position
 
 
 func _pos_mano() -> Vector3:
@@ -2266,7 +2466,7 @@ func _crear_marcadores(color: Color) -> void:
 	_marca_alcance = Apuntado3D.disco(2.0 * ALCANCE_ORIGEN * Terreno3D.casilla, Color(_prev_color, 0.6), 0.06, 64.0, false, false, 0.02)
 	mundo.add_child(_marca_alcance)
 	var hechizo: Hechizo = _preparado.get("hechizo") as Hechizo
-	if hechizo != null and hechizo.glifos.has("posicion"):
+	if hechizo != null and hechizo.glifos.has("posicion") and not POSICION_BAJO_PIES:
 		_marca_radio_minimo = Apuntado3D.disco(2.0 * RADIO_MIN_POSICION * Terreno3D.casilla, Apuntado3D.COLOR_NO, 0.06, 24.0)
 		mundo.add_child(_marca_radio_minimo)
 	_marca_flecha = MeshInstance3D.new()          # se queda (lo miran las pruebas de A1), pero la flecha la dibuja ya `Apuntado3D` siguiendo el vuelo real
@@ -2310,6 +2510,23 @@ func _pintar_marcadores() -> void:
 	var largo: float = 1.1 * Terreno3D.casilla
 	_marca_flecha.position = o + d * largo * 0.5 + Vector3(0, 0.1, 0)
 	_pintar_previsualizacion(o, d)
+	_pintar_casillas_posicion(d)
+
+
+func _pintar_casillas_posicion(dir: Vector3) -> void:
+	if not CASILLAS_POSICION or not bool(_preparado.get("en_punto", false)):
+		_quitar_casillas_posicion()
+		return
+	if not is_instance_valid(_marca_casillas):
+		_marca_casillas = CASILLAS_POSICION_3D.new()
+		mundo.add_child(_marca_casillas)
+	_marca_casillas.call("actualizar", self, _preparado, dir, _prev_color, _prev_casillas)
+
+
+func _quitar_casillas_posicion() -> void:
+	if is_instance_valid(_marca_casillas):
+		_marca_casillas.queue_free()
+	_marca_casillas = null
 
 
 ## 8.8 / R3: las casillas que ocupará el hechizo y su altura, calculadas con la MISMA geometría con la que se lanza (así lo que se ve es lo
@@ -2587,12 +2804,14 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		var rec: float = paso
 		var choca_celda: bool = false
 		var celda_sola: bool = false                     # lo que corta es una casilla sólida (no una barrera)
+		var celda_choque: Vector2i = Vector2i(-99999, -99999)   # 20/12/2026: cuál
 		var refleja_vol: bool = false                    # lo que corta es un volumen con solidez y rebote, sin desplazamiento (R3)
 		while rec <= restante:
 			var q: Vector3 = pos + d * rec
 			var cq: Vector2i = celda_de(q)
 			if cq != previa:
-				if celda_solida(cq, nivel):
+				if (celda_solida(cq, nivel) or _corte_de_terraza(pos, cq)) and not _hueco_de_trazo(cq, q, d, nivel):
+					celda_choque = cq
 					dist_celda = maxf(rec - paso * 0.5, 0.0)
 					var dx: int = cq.x - previa.x
 					var dz: int = cq.y - previa.y
@@ -2623,6 +2842,10 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 				continue
 			if float(h["dist"]) > alcance_golpes:
 				break
+			# 20/12/2026 (revisión de colisiones fantasma): pasado el borde de la casilla sólida solo recibe el golpe lo que está DENTRO de ella. Antes el área de un objeto de la casilla
+			# siguiente (un brasero pegado detrás de una pared) asomaba en ese tramo de 1,05 casillas y se encendía a través del muro.
+			if HechizoVivo.CHOQUE_POR_FORMA and celda_sola and float(h["dist"]) > dist_celda + 0.01 and obj is Node3D and celda_de((obj as Node3D).global_position) != celda_choque:
+				continue
 			ya[obj] = true
 			if obj.has_method("bloquea_proyectiles") and bool(obj.call("bloquea_proyectiles", self)):
 				parada = float(h["dist"])
@@ -2653,6 +2876,8 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		var fin: Vector3 = pos + d * parada
 		var tramo: Dictionary = {"desde": pos, "hasta": fin, "dir": d, "golpes": golpes, "rune": rune_act,
 			"elemento": Objetos.elemento_de(rune_act), "hechizo": hechizo if not cargado else null}
+		if choca_celda and celda_sola:
+			tramo["celda_choque"] = celda_choque
 		tramos.append(tramo)
 		restante -= parada
 		if cortado and (choca_celda or rebota_zona) and (rebotes > 0 or (refleja_vol and not reflejado)) and normal != Vector3.ZERO and restante > 0.3:
@@ -2671,6 +2896,28 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		break
 
 	return {"tramos": tramos, "fin": pos}
+
+
+## 20/12/2026 (revisión de colisiones fantasma, `HechizoVivo.CHOQUE_POR_FORMA`): ¿cruza el trazo (haz, volumen que viaja) la casilla sólida `c` por un hueco? Sí si lo que la ocupa
+## tiene forma conocida (decorado, árbol, piedra, muro de ruina, brasero), no cierra un paso de puzle y la recta desde `q` no toca esa forma antes de salir de la casilla.
+## Es la misma regla que el proyectil (`HechizoVivo._seguir_tramo`): se choca con el modelo, no con la casilla.
+func _hueco_de_trazo(c: Vector2i, q: Vector3, d: Vector3, nivel: int) -> bool:
+	if not HechizoVivo.CHOQUE_POR_FORMA or nivel != 0 or Terreno3D.fuente == null:
+		return false
+	if not Terreno3D.bloqueada(c) or Terreno3D.altura_magia(c) >= 1 or Terreno3D.cubre_hielo(c) or not HechizoVivo.forma_conocida(c):
+		return false
+	if HechizoVivo.celda_cierra_paso(c):
+		return false
+	var entra: Vector2i = celda_de(q - d * 0.3)
+	var s: float = 0.0
+	while s < Terreno3D.casilla * 1.5:
+		var pt: Vector3 = q + d * s
+		if celda_de(pt) != c:
+			return HechizoVivo.cruza_pared(c, entra, celda_de(pt), s)   # en la pared «#» solo se recorta una esquina
+		if HechizoVivo.toca_forma(c, pt):
+			return false
+		s += 0.08
+	return true
 
 
 ## ¿Hay una barrera VIVA (de las nuestras: corro, muro) en este punto, a un nivel que la salta o no?
@@ -2737,6 +2984,11 @@ func normal_rebote_flecha(p: Vector3) -> Vector3:
 	return Vector3.ZERO
 
 
+## 22/12/2026 (cuestas): un haz va recto: no sube a una terraza más alta que el suelo del que sale.
+static func _corte_de_terraza(desde: Vector3, c: Vector2i) -> bool:
+	return not Terreno3D.terrazas_suelo.is_empty() and int(Terreno3D.terrazas_suelo.get(c, 0)) > int(Terreno3D.terrazas_suelo.get(celda_de(desde), 0))
+
+
 ## Algo AJENO (la flecha de un goblin) está en `p`: si un volumen con solidez lo contiene, lo para y aguanta `dano`. Devuelve true si lo ha parado.
 ## B2 de PLAN_COMBATE (22/11): la barrera viva (SolidezV2) que hay en `p`, o null. Sin golpearla (eso lo decide la tabla de contacto, `Contacto`).
 func solidez_en(p: Vector3) -> SolidezV2:
@@ -2790,6 +3042,8 @@ func _rayo_areas(espacio: PhysicsDirectSpaceState3D, pos: Vector3, d: Vector3, l
 func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: int, atrae: bool, desde: Vector3, hechizo: Hechizo = null) -> bool:
 	if obj == null or not is_instance_valid(obj) or rune == null:
 		return false
+	if hechizo != null:
+		ultimo_gesto = Materia.gesto(hechizo)      # 21/12: sin Hechizo (el pulso de una zona) lo ha puesto ya `HechizoVivo._golpe_de_zona`
 	# 12/10 (Pablo): lo activable se activa en SU punto (el cuenco de la antorcha, la boca de la tinaja…), no donde roza la caja.
 	var activable: bool = obj.has_method("punto_activacion")
 	if activable:
@@ -2803,6 +3057,8 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 			VfxToyJuego.aura_viento(obj, 0.85)
 		return false
 	var reacciona: bool = reacciona_a(obj, rune, dir, hechizo)
+	if not reacciona and empuje.is_empty():
+		_contacto_sin_efecto(obj)
 	if sopla and (reacciona or not empuje.is_empty()):
 		VfxToyJuego.aura_viento(obj, 0.85)
 	if activable and reacciona and fx != null and is_instance_valid(fx):
@@ -2810,7 +3066,7 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 	ultimo_impacto = punto
 	ultimo_nivel = nivel
 	# 14/10: qué objeto recibe el golpe (el registro de partida solo decía los lanzamientos, no a quién llegaban).
-	PlayLog.event("golpe_objeto", {"objeto": _nombre_de_objeto(obj), "elemento": Objetos.elemento_de(rune), "reacciona": reacciona,
+	PlayLog.event("golpe_objeto", {"objeto": _nombre_de_objeto(obj), "pieza": String(obj.name), "elemento": Objetos.elemento_de(rune), "reacciona": reacciona,
 		"punto": [snappedf(punto.x, 0.1), snappedf(punto.y, 0.1), snappedf(punto.z, 0.1)]})
 	if hechizo != null and _admite_hechizo(obj, "on_spell_hit"):
 		obj.call("on_spell_hit", rune, dir, hechizo)
@@ -2818,7 +3074,29 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 		obj.call("on_spell_hit", rune, dir)
 	ultimo_impacto = Vector3.INF
 	ultimo_nivel = 0
+	ultimo_gesto = ""
 	return reacciona
+
+
+## 26/12 (Fase 5): el objeto acusa un golpe que no le hace nada, con un temblor leve (el destello y el sonido del choque ya los pone `Sensacion3D.impacto_mundo`).
+## Lo pide a quien tenga `contacto_sin_efecto`; con veda por objeto, para que un haz sostenido no lo tenga temblando.
+const VEDA_SIN_EFECTO_MS: int = 420
+
+func _contacto_sin_efecto(obj: Node) -> void:
+	if not Sensacion3D.ACTIVA or not obj.has_method("contacto_sin_efecto"):
+		return
+	var ms: int = Time.get_ticks_msec()
+	if ms < int(obj.get_meta(&"sin_efecto_hasta_ms", 0)):
+		return
+	obj.set_meta(&"sin_efecto_hasta_ms", ms + VEDA_SIN_EFECTO_MS)
+	obj.call("contacto_sin_efecto")
+
+
+## 21/12: la FORMA del golpe que está recibiendo un objeto (`Materia.gesto`). Con el Hechizo delante manda él (la previsión pregunta sin golpear); sin él, la del golpe en curso.
+static var ultimo_gesto: String = ""
+
+static func gesto_del_golpe(hechizo: Hechizo) -> String:
+	return Materia.gesto(hechizo) if hechizo != null else ultimo_gesto
 
 
 ## H6: ¿declara el método `metodo` de `obj` un tercer argumento (el `hechizo`)? Se mira UNA vez por script y método (la lista de métodos es cara); un objeto sin script no lo admite.
@@ -3194,27 +3472,14 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	if h.suelo:
 		if h.glifos.has("posicion"):
 			# 28/11: con posición el suelo se planta en la casilla apuntada, con los mismos rechazos de alcance y línea libre que la posición de siempre (lo del vacío o el agua lo dice `GlifoSuelo.rechazo`)
-			var yo_s: Vector3 = (jugador as Node3D).position
-			var distancia_s: float = Vector2(origen.x - yo_s.x, origen.z - yo_s.z).length()
-			if distancia_s < RADIO_MIN_POSICION * Terreno3D.casilla or celda_de(origen) == celda_de(yo_s):
-				return "Posición: apunta al menos a una casilla de ti"
-			if distancia_s > ALCANCE_ORIGEN * Terreno3D.casilla + TOLERANCIA_ALCANCE_U:
-				return "queda fuera de tu alcance"
-			if not linea_libre_posicion(yo_s, origen):
-				return "algo tapa el punto"
+			var motivo_s: String = _rechazo_de_posicion(h, origen)
+			if motivo_s != "":
+				return motivo_s
 		return GlifoSuelo.rechazo(self, h, origen, dir)       # ᛒ suelo: lo que no se puede plantar ahí (agua con tierra, vacío, casilla ocupada…) se dice ANTES de cobrar
 	if h.glifos.has("posicion"):
-		var yo: Vector3 = (jugador as Node3D).position
-		var distancia: float = Vector2(origen.x - yo.x, origen.z - yo.z).length()
-		var destino: Vector2i = celda_de(origen)
-		if distancia < RADIO_MIN_POSICION * Terreno3D.casilla or destino == celda_de(yo):
-			return "Posición: apunta al menos a una casilla de ti"
-		if distancia > ALCANCE_ORIGEN * Terreno3D.casilla + TOLERANCIA_ALCANCE_U:
-			return "queda fuera de tu alcance"
-		if not en_mapa(destino) or Terreno3D.es_vacio(destino) or (bloqueada(destino) and not _solo_agua_bloquea(destino)):
-			return "el punto necesita suelo libre"
-		if not linea_libre_posicion(yo, origen):       # 8/12: un muro bajo (grosor 1) no la tapa: la posición lanza por encima
-			return "algo tapa el punto"
+		var motivo_p: String = _rechazo_de_posicion(h, origen)
+		if motivo_p != "":
+			return motivo_p
 		if h.solidez > 0.0 and not h.viaja and dir != Vector3.ZERO:
 			for c in GeometriaV2.celdas(h.geo(), Vector2(origen.x, origen.z), Vector2(dir.x, dir.z), Terreno3D.casilla):
 				var motivo: String = puede_construir_en(c, h.niveles)
@@ -3243,7 +3508,7 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 			# 28/11 (playtest de Pablo en el Lago de la Coca: «¿por qué aparece esto?»): un muro de tierra lanzado ENTERO sobre agua salía, cobraba y dibujaba una cúpula marrón con rocas
 			# flotando, sin ningún bloque debajo (la tierra no cuaja en el agua) y con su solidez puesta. Si no tiene ni una casilla donde apoyarse, se rechaza antes de cobrar.
 			if casillas_muro > 0 and en_agua == casillas_muro and h.elemento == "tierra" and not POZAS_CON_MURO:
-				return "la tierra no cuaja sobre el agua"
+				return TierraHundida.AVISO            # 19/12 (tierra_identidad): el mismo texto que cuando se hunde a la vista
 		return ""
 	if h.en_punto:
 		var lejos: Vector3 = origen - (jugador as Node3D).position
@@ -3254,6 +3519,23 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	if h.es_plataforma_tierra():
 		return _rechazo_anclaje_tierra(c)
 	return puede_construir_en(c, h.niveles, rune.deja == "helado")
+
+
+## ¿Vale el punto señalado con el glifo Posición? "" = sí. La única copia de la regla: distancia, alcance, suelo libre y línea de visión.
+## El suelo (ᛒ) no mira aquí el vacío ni lo ocupado: lo dice `GlifoSuelo.rechazo`, que sabe tender sobre una sima.
+func _rechazo_de_posicion(h: Hechizo, origen: Vector3) -> String:
+	var yo: Vector3 = (jugador as Node3D).position
+	var destino: Vector2i = celda_de(origen)
+	var distancia: float = Vector2(origen.x - yo.x, origen.z - yo.z).length()
+	if not POSICION_BAJO_PIES and (distancia < RADIO_MIN_POSICION * Terreno3D.casilla or destino == celda_de(yo)):
+		return "Posición: apunta al menos a una casilla de ti"
+	if distancia > ALCANCE_ORIGEN * Terreno3D.casilla + TOLERANCIA_ALCANCE_U:
+		return "queda fuera de tu alcance"
+	if not h.suelo and (not en_mapa(destino) or Terreno3D.es_vacio(destino) or (bloqueada(destino) and not _solo_agua_bloquea(destino))):
+		return "el punto necesita suelo libre"
+	if not en_su_casilla(origen) and not linea_libre_posicion(yo, origen):       # 8/12: un muro bajo (grosor 1) no la tapa: la posición lanza por encima
+		return "algo tapa el punto"
+	return ""
 
 
 ## 7/12/2026 (Pablo, D02) · TOQUE BÁSICO: la casilla donde actúa. La de DELANTE de la jugadora según el eje dominante de lo apuntado (el mismo criterio que `GlifoSuelo.celda_base` y el tramo de tierra:
@@ -3277,7 +3559,7 @@ func _hay_algo_que_reacciona_en(c: Vector2i) -> bool:
 		return true
 	if not is_inside_tree():
 		return false
-	for grupo in ["reactivo3d", Reactivo3D.GRUPO_ARDE, "combate3d", HechizoVivo.GRUPO_TOCA_AGUA]:
+	for grupo in ["reactivo3d", Reactivo3D.GRUPO_ARDE, "combate3d", HechizoVivo.GRUPO_TOCA_AGUA, HechizoVivo.GRUPO_TOCABLE]:
 		for n in get_tree().get_nodes_in_group(grupo):
 			if is_instance_valid(n) and n is Node3D and celda_de((n as Node3D).global_position) == c:
 				return true
@@ -3433,6 +3715,44 @@ func losa_en_camino(c: Vector2i) -> bool:
 
 ## Tramos de tierra + suelo + flecha que están CRECIENDO (ronda 4): {h, pasos, i, t, base, dura, grupo, paso, dir3, polvo, c0}. La casilla `i` sale cuando `t` llega a `i × GlifoSuelo.TRAMO_PASO_S`.
 var _tramos: Array[Dictionary] = []
+
+## 20/12/2026 · LA LOSA QUE TE LLEVA (tierra_identidad, lámina 7, F5; ver `LosaMontada`): lanzado el tramo (tierra + suelo + flecha), volver a pulsar su página antes de
+## VENTANA_LOSA_S monta a la jugadora en una losa que nace bajo sus pies y cruza el vacío. El resto del tramo que aún no ha salido se cancela.
+const VENTANA_LOSA_S: float = 0.8
+var _losa_ventana: Dictionary = {}           ## {"pagina", "t", "h", "dir"} mientras se puede montar
+var losa_montada: LosaMontada = null
+
+
+func _abrir_ventana_losa(indice: int, h: Hechizo, dir: Vector3) -> void:
+	_losa_ventana = {"pagina": indice, "t": VENTANA_LOSA_S, "h": h.copiar(), "dir": dir}
+
+
+## Monta la losa ya (la llama `pulsar_pagina` con la ventana abierta; también las pruebas). Devuelve false si no se puede (ya hay una, la jugadora no está en suelo…).
+func montar_losa() -> bool:
+	if _losa_ventana.is_empty() or (losa_montada != null and is_instance_valid(losa_montada)) or jugador == null:
+		return false
+	var h: Hechizo = _losa_ventana["h"]
+	var dir: Vector3 = _losa_ventana["dir"]
+	_losa_ventana = {}
+	if _tramos.size() > 0:
+		var tr: Dictionary = _tramos.back()
+		tr["i"] = (tr["pasos"] as Array).size()     # el resto del tramo no sale: lo sustituye la losa
+	losa_montada = LosaMontada.crear(self, h, dir)
+	return losa_montada != null
+
+
+func losa_montada_acabada(l: LosaMontada) -> void:
+	if losa_montada == l:
+		losa_montada = null
+
+
+func _avanzar_losa_montada(delta: float) -> void:
+	if not _losa_ventana.is_empty():
+		_losa_ventana["t"] = float(_losa_ventana["t"]) - delta
+		if float(_losa_ventana["t"]) <= 0.0:
+			_losa_ventana = {}
+	if losa_montada != null and is_instance_valid(losa_montada):
+		losa_montada.avanzar(delta)
 
 
 func iniciar_tramo(tramo: Dictionary) -> void:
@@ -3722,6 +4042,7 @@ func _recalcular(c: Vector2i) -> void:
 
 func _avanzar_caducidades(delta: float) -> void:
 	_avanzar_tramos(delta)
+	_avanzar_losa_montada(delta)
 	_avanzar_plataformas_tierra(delta)
 	if _piedra_tierra != null and is_instance_valid(_piedra_tierra):
 		_piedra_tierra.avanzar(delta)
@@ -3849,129 +4170,7 @@ func clear_sequence() -> void:
 ## Z = hacia delante, X = de lado, Y = arriba. NACE EN LA MANO y QUIETO: el elipsoide se estira hacia delante manteniendo su
 ## extremo de atrás a RADIO_BASE_V2 de la mano, es decir, su centro se adelanta (z − radio base) casillas. Con los tres ejes en el radio
 ## base (sin glifos) es una esfera de una casilla de diámetro centrada en la mano.
-class GeometriaV2 extends RefCounted:
-	## Margen para comparar semiejes en coma flotante. Un eje «domina» si es el mayor; en un empate gana Z, luego Y, luego X (el orden del doc).
-	const EPS: float = 0.0001
-
-	## Cuánto se adelanta el centro del volumen sobre la mano, en casillas: (z − radio base) para que el extremo de atrás se quede en la mano. **Con barrera
-	## (props.solidez) es 0**: el volumen es la circunferencia que rodea al jugador y está centrado en él (18/10, Pablo). Lo usan `celdas`, el alambre del
-	## laboratorio y debería usarlo el VFX por estado (mismo criterio: `props` tiene `solidez` ⇒ centro en el jugador).
-	## 31/10 (REV 01 del checklist, Pablo: «que con darle valores en X y Z la barrera tome formas de muro»): una barrera con ᛁ (X o Z por encima del radio base) ya no rodea a la jugadora:
-	## es un MURO cuyo centro va (DISTANCIA_MURO + z − radio base) casillas por delante, así su cara de atrás queda cerca de DISTANCIA_MURO; se estira de lado con X y hacia delante con Z.
-	## Sin ᛁ sigue siendo la burbuja centrada en ella.
-	## 17/12/2026 (Pablo, cortina de zarzas: «a la altura de la mano»): medido con `muro_fuego_raices`, con 1 casilla el muro ya ocupa la casilla PEGADA a la
-	## mano (la fila de delante); con 0,5 o 0 cae en la casilla de la propia jugadora y deja de tocar las zarzas. Se queda en 1; lo que cambia es el fuego amigo.
-	const DISTANCIA_MURO: float = 1.0
-
-	static func adelanto(g: Dictionary) -> float:
-		if (g.get("props", {}) as Dictionary).has("solidez") or bool(g.get("muro_geo", false)):       # 27/11 (experimental: muro por geometría): el muro de fuego no tiene solidez, pero también se adelanta
-			if not es_muro(g):
-				return 0.0
-			return DISTANCIA_MURO + float(g["z"]) - Sigils.RADIO_BASE_V2
-		return float(g["z"]) - Sigils.RADIO_BASE_V2
-
-	## ¿Es una barrera con forma de muro? (ᛜ + algún ᛁ: la clave `muro` de `Hechizo.geo()`, que cuenta glifos; ᚷ y la carga también agrandan los semiejes y no hacen muro).
-	## Sin esa clave (un `g` que no sale de `Hechizo.geo()`) no es muro.
-	static func es_muro(g: Dictionary) -> bool:
-		return ((g.get("props", {}) as Dictionary).has("solidez") or bool(g.get("muro_geo", false))) and bool(g.get("muro", false))       # 27/11 (experimental: muro por geometría): `muro_geo` hace de solidez
-
-	## Volumen del elipsoide, en casillas cúbicas.
-	static func volumen(g: Dictionary) -> float:
-		return Sigils.volumen_v2(g)
-
-	## Niveles de altura que ocupa (mínimo 1: la esfera base ocupa el del suelo). Cada glifo de altura suma un nivel.
-	static func niveles(g: Dictionary) -> int:
-		return maxi(1, roundi(2.0 * float(g["y"])))
-
-	## Eje en el que más se estira: "x" | "y" | "z", o "esfera" si no se ha estirado ninguno.
-	static func eje_dominante(g: Dictionary) -> String:
-		var mayor: String = "z"
-		for e in ["y", "x"]:                            # Z primero: gana los empates
-			if float(g[e]) > float(g[mayor]) + EPS:
-				mayor = e
-		return mayor if float(g[mayor]) > Sigils.RADIO_BASE_V2 + EPS else "esfera"
-
-	## Nombre para la animación de lanzar, el cast point y el VFX (LAB_CASTPOINT): lo que VIAJA o se estira hacia delante (Z) sale con la
-	## mano al frente ("x_mano"); lo que domina en altura se eleva ("alto"); lo plano y quieto se pone en el suelo ("abajo"). Una esfera, o una mezcla que no
-	## encaja en ninguna (p. ej. ancho y alto a la vez sin Z), sale con la mano al frente: es el lanzar de siempre.
-	static func nombre_derivado(g: Dictionary, viaja: bool) -> String:
-		if bool(g.get("haz", false)):
-			return "x_mano"                             # RAYO (21/10): ᛁ + elemento es un haz; sale con la mano al frente aunque ᛁ vaya en X (ancho) o en Z (fondo)
-		var dom: String = eje_dominante(g)
-		if viaja or (dom == "z" and float(g["z"]) > float(g["x"]) + EPS and float(g["z"]) > float(g["y"]) + EPS):
-			return "x_mano"
-		if dom == "y":
-			return "alto"
-		if dom != "esfera" and float(g["y"]) <= Sigils.RADIO_BASE_V2 + EPS:
-			return "abajo"
-		return "x_mano"
-
-	## Aviso si este volumen no se puede lanzar con este elemento ("" = se puede). Hoy: un SÓLIDO más alto de lo que el jugador sube
-	## (`Jugador3D.MAX_NIVELES_SUBIBLES`) no se lanza, sea pisable o no (lo no pisable sería un muro inalcanzable). Mismo texto y mismo
-	## `y_tope` que el aviso de siempre. Los demás estados no tienen tope de altura: el agua no se apila, un gas o un campo no se pisan.
-	static func aviso_materia(g: Dictionary, rune: RuneData) -> String:
-		if rune == null or rune.estado != "solido":
-			return ""
-		var n: int = niveles(g)
-		# 3/11/2026 (decisión de Pablo: «vamos a no capear la altura, solo que tenga un rendimiento decreciente»): ya NO se rechaza por altura. Antes un sólido de más de `MAX_NIVELES_SUBIBLES` niveles no se
-		# lanzaba (ni siquiera una flecha o un haz, que no construyen nada). `MAX_NIVELES_SUBIBLES` queda como lo que la jugadora puede ESCALAR (`Terreno3D.pisable`): un bloque más alto simplemente no se pisa. Se conserva la función
-		# (el libro, el laboratorio y `_materializar` la llaman) y devuelve siempre "".
-		if n >= 0:
-			return ""
-		return "Demasiada altura: sube %d niveles y solo se pueden pisar %d. No se lanza." % [n, Jugador3D.MAX_NIVELES_SUBIBLES]
-
-	## Rasteriza el elipsoide sobre las casillas: una casilla cuenta si su CENTRO cae dentro (en planta, a la altura de la mano), y
-	## SIEMPRE la del origen, para que la esfera base no desaparezca si su centro cae justo entre dos casillas. `origen` y `dir` en
-	## el plano del suelo (x, z del mundo, en metros), `casilla` = lado de una casilla en metros. Devuelve Array[Vector2i].
-	static func celdas(g: Dictionary, origen: Vector2, dir: Vector2, casilla: float) -> Array:
-		var d: Vector2 = dir.normalized() if dir.length() > 0.001 else Vector2.RIGHT
-		var perp: Vector2 = d.orthogonal()
-		var sx: float = float(g["x"])
-		var sz: float = float(g["z"])
-		var avance: float = adelanto(g)          # el centro se adelanta: el extremo de atrás se queda en la mano (con barrera, 0: centrado en el jugador)
-		var c0 := Vector2i(int(floorf(origen.x / casilla)), int(floorf(origen.y / casilla)))
-		var n: int = int(ceilf(maxf(sx, sz * 2.0))) + 1
-		var salida: Array = []
-		var muro: bool = es_muro(g)          # 23/11 (Pablo): el escudo delante NO incluye la casilla de quien lanza (si no, también la protegería por detrás)
-		if muro and MURO_A_REJILLA:
-			return _celdas_muro_rejilla(sx, sz, avance, origen / casilla, d, c0)
-		for dx in range(-n, n + 1):
-			for dz in range(-n, n + 1):
-				var c := Vector2i(c0.x + dx, c0.y + dz)
-				var centro := Vector2((float(c.x) + 0.5) * casilla, (float(c.y) + 0.5) * casilla)
-				var rel: Vector2 = (centro - origen) / casilla
-				var lz: float = rel.dot(d) - avance
-				var lx: float = rel.dot(perp)
-				if (lz * lz) / (sz * sz) + (lx * lx) / (sx * sx) <= 1.0 or (c == c0 and not muro):
-					if not (muro and c == c0):
-						salida.append(c)
-		if salida.is_empty():
-			salida.append(c0)
-		return salida
-
-	## 17/12/2026 (Pablo, playtest del Bosque 01: «el muro debe tener más impacto a lo ancho, me ha costado mucho prender fuego a los 3 setos a la vez»).
-	## Con la elipse, una casilla entraba si su centro caía dentro, y el muro solo tiene 0,10 casillas de fondo: bastaba estar un poco descentrada o un poco
-	## más cerca para que la fila de delante o las casillas de los lados se quedaran fuera. Ahora el muro va a la REJILLA: la casilla de delante de la mano
-	## (la que cae a `avance` casillas en la dirección de tiro) y, a cada lado, tantas como casillas enteras mida el semieje de ancho (3 ᛁ = semieje 1,10 →
-	## 1 a cada lado = 3 casillas, igual que antes bien centrada). De fondo, igual: tantas filas más como casillas enteras mida el semieje Z.
-	## Los lados se miden en el eje de la rejilla más cercano a la perpendicular del tiro, así un muro algo torcido sigue siendo una fila.
-	const MURO_A_REJILLA: bool = true
-
-	static func _celdas_muro_rejilla(sx: float, sz: float, avance: float, _o: Vector2, d: Vector2, c0: Vector2i) -> Array:
-		var fwd: Vector2i = Vector2i(int(signf(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, int(signf(d.y)))
-		var cf: Vector2i = c0 + fwd * maxi(1, roundi(avance))      # la casilla de delante de la suya, esté donde esté dentro de ella y aunque apunte algo torcida
-		var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
-		var kx: int = int(floorf(sx + 0.001))
-		var kz: int = int(floorf(sz + 0.001))
-		var salida: Array = []
-		for j in range(-kz, kz + 1):
-			for i in range(-kx, kx + 1):
-				var c: Vector2i = cf + lat * i + fwd * j
-				if c != c0 and not salida.has(c):
-					salida.append(c)
-		if salida.is_empty():
-			salida.append(cf)
-		return salida
+const GeometriaV2 = preload("res://magia/geometria_hechizo.gd")
 
 
 ## =====================================================================================================
@@ -4259,6 +4458,56 @@ static func colocar_barreras(p_mundo: Node3D) -> int:
 	return n
 
 
+## Franja del muro de fuego fijo. El aviso, el brote y la retirada comparten reloj con FuegoToy.
+class MuroFuego:
+	const AVISO := 0.34
+	const BROTE := 0.36
+	const FINAL := 0.8
+	var centro: Vector3
+	var normal: Vector3
+	var largo: float
+	var fondo: float
+	var alto: float
+
+	static func aplica(h: Hechizo) -> bool:
+		return h.elemento == "fuego" and h.muro_geo and not h.viaja and h.solidez <= 0.0 and h.crece <= 0.0 and maxf(h.semieje_x, h.semieje_z) >= 2.0 * minf(h.semieje_x, h.semieje_z) - 0.0001
+
+	func _init(h: Hechizo, pie: Vector3, direccion: Vector3) -> void:
+		var cas := Terreno3D.casilla
+		normal = Vector3(direccion.x, 0, direccion.z).normalized()
+		if normal.is_zero_approx():
+			normal = Vector3.RIGHT
+		centro = pie + normal * maxf(GeometriaV2.adelanto(h.geo()), 0.0) * cas
+		if h.semieje_z > h.semieje_x:
+			normal = normal.cross(Vector3.UP)
+		elif GeometriaV2.MURO_A_REJILLA and GeometriaV2.ancho_muro_casillas(h.semieje_x) % 2 == 0:
+			# 20/12/2026: un muro de ancho PAR se planta entre sus dos casillas centrales (las de `_celdas_muro_rejilla`, hacia el lado más cercano), no centrado en quien lanza.
+			var c0: Vector2i = Terreno3D.celda_de(pie)
+			var fwd: Vector2i = Vector2i(int(signf(normal.x)), 0) if absf(normal.x) >= absf(normal.z) else Vector2i(0, int(signf(normal.z)))
+			var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
+			var lado: int = GeometriaV2.lado_par_muro(Vector2(pie.x, pie.z) / cas, c0, lat)
+			var cf: Vector2i = c0 + fwd * maxi(1, roundi(GeometriaV2.adelanto(h.geo())))
+			centro = Terreno3D.centro_de(cf, pie.y) + Vector3(lat.x, 0.0, lat.y) * (0.5 * lado * cas)
+			normal = Vector3(fwd.x, 0.0, fwd.y)
+		largo = maxf(h.semieje_x, h.semieje_z) * cas
+		fondo = minf(h.semieje_x, h.semieje_z) * cas + 0.04  # ondulación del borde de la llama
+		alto = h.semieje_y * cas
+
+	# Frente del shader fuego_lelu: la sección empieza a contar al levantar ~un tercio de su altura.
+	func alcance(edad: float, restante: float) -> float:
+		var abre := 1.35 * (edad - AVISO) / BROTE - 0.13
+		var queda := 1.13 - 1.35 * (1.0 - restante / FINAL)
+		return largo * clampf(minf(abre, queda), 0.0, 1.0)
+
+	func toca(p: Vector3, radio: float, tramo: float, altura: float = 0.0) -> bool:
+		if tramo <= 0.0 or p.y > centro.y + alto or p.y + altura < centro.y - 0.10:
+			return false
+		var q := p - centro
+		var dx := maxf(absf(q.dot(normal.cross(Vector3.UP))) - tramo, 0.0)
+		var dz := maxf(absf(q.dot(normal)) - fondo, 0.0)
+		return dx * dx + dz * dz <= radio * radio
+
+
 ## Zona de una receta V2 con pulsos (plasma, gas, campo): vive `vida` s y cada `intervalo` llama al pulso de su estado (HechizoVivo.pulsar).
 class ZonaV2 extends Node3D:
 	var lanz: Lanzador3D = null
@@ -4268,6 +4517,26 @@ class ZonaV2 extends Node3D:
 	var origen: Vector3 = Vector3.ZERO
 	var celdas: Dictionary = {}          ## Vector2i -> true
 	var vida: float = 1.0
+	var muro: MuroFuego
+	var tramo := 0.0
+	var _siguiente: Dictionary = {}
+	var _marcas: Dictionary = {}
+
+	func toca_muro(p: Vector3, radio: float = 0.0, altura: float = 0.0) -> bool:
+		return muro.toca(p, radio, tramo, altura) if muro != null else celdas.has(Terreno3D.celda_de(p))
+
+	func _actualizar_muro() -> void:
+		tramo = muro.alcance(edad, vida)
+		if tramo <= 0.0 or not is_instance_valid(lanz):
+			return
+		for c in _marcas.keys():
+			var p := Terreno3D.centro_de(c, muro.centro.y)
+			if toca_muro(p, Terreno3D.casilla * 0.5):
+				lanz.marcar_celda(elemento, c)
+				_marcas.erase(c)
+		# La entrada de un cuerpo no debe esperar al siguiente pulso de daño.
+		HechizoVivo.pulso_plasma(lanz, self, true)
+
 	var metodo_pulso: String = ""
 	var intervalo: float = 0.25          ## s entre pulsos (el `intervalo` del Hechizo)
 	var dano_periodico: float = 0.0      ## puntos/s del pulso de plasma (el `dano_periodico` del Hechizo)
@@ -4286,6 +4555,8 @@ class ZonaV2 extends Node3D:
 	func avanzar(delta: float) -> void:
 		vida -= delta
 		edad += delta
+		if muro != null:
+			_actualizar_muro()
 		_acum += delta
 		while _acum >= intervalo and vida > 0.0:
 			_acum -= intervalo

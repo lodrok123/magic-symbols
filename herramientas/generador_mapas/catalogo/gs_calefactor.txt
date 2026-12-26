@@ -1,0 +1,28 @@
+; catalogo gs_calefactor
+; titulo El último guardia
+; tipo paso
+; necesita agua+suelo | agua+flecha
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). El cuerpo de guardia ardió y su último goblin arde todavía. De las brasas ha salido un limo de fuego. Abandono: apagado a medias. Agua: suelo (trampa de vapor). Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Plantar agua en el suelo y dejar que la pise: el vapor lo ciega.
+; alternativa B Apagarlo con una flecha de agua y pelear.
+; prueba solucion A: vida 9999 | cruza 4:8 a 4:6 | golpe agua 4:5 con suelo desde 4:6 | espera ca apagado | max 30 | derrota todos | espera rj abierta | max 6
+; prueba nada: vida 9999 | nunca rj abierta | durante 5
+####R####
+#.......#
+#.......#
+#.......#
+##.....##
+#.......#
+#.......#
+#.......#
+####.####
+; pieza rj puerta 4 0 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza ca goblin 4 2 ardiendo=si
+; pieza li limo 6 2 elemento=fuego
+; pieza vg vigia 1 1 de=1,1..7,7 flag=$NIVEL.$ID.limpio
+; puzle abre cuando=flag.$NIVEL.$ID.limpio hace=rj.abrir

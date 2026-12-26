@@ -1,0 +1,70 @@
+{
+  "puzzles": [
+    {
+      "id": "peaje",
+      "titulo": "El peaje de los gemelos",
+      "nivel": "Bosque 01",
+      "sala": 1,
+      "receta": "Fuego + Flecha + Muro ×2",
+      "objetivo": "Levanta el rastrillo haciendo que las dos losas cedan al mismo tiempo.",
+      "antes": "Un guardia pisa su losa al patrullar. Provoca al otro, esquívalo y ocupa tú la segunda.",
+      "solucion": "Espera a que se emparejen. Lanza una pared de dos casillas que los empuje juntos sobre las losas. Si solo alcanzas a uno, completa la pareja a pie.",
+      "reutilizacion_y_trabajo_pendiente": "Ajustar la distancia de empuje y enclavar el rastrillo al coincidir las dos pisadas."
+    },
+    {
+      "id": "arquero",
+      "titulo": "El último disparo",
+      "nivel": "Bosque 02",
+      "sala": 2,
+      "receta": "Fuego + Flecha · Fuego + Muro ×3",
+      "objetivo": "Suelta el cargamento de la grúa y protege la red que recoge el botín.",
+      "antes": "Dos arqueros apuntan al mismo puesto. Puedes esquivar por turnos y encender el cabo desde un saliente lateral. Si el segundo arquero corta la red, toca bajar al barranco.",
+      "solucion": "Enciende el brasero izquierdo y atrae ambos tiros hacia ti. Cuando fijen la puntería, avanza dos pasos y levanta un Muro ancho delante de las cuerdas. La flecha incendiada pasa y quema el cabo. La normal se consume antes de cortar la red.",
+      "reutilizacion_y_trabajo_pendiente": "Ajustar el tiempo de tensado, la altura del brasero y la separación para que el Muro no queme el cabo. El cabo debe arder por contacto y la red rasgarse si recibe una flecha."
+    },
+    {
+      "id": "prensa",
+      "titulo": "La prensa de Leonardo",
+      "nivel": "Bosque 03",
+      "sala": 3,
+      "receta": "Fuego + Muro · Fuego + Suelo",
+      "objetivo": "Mantén hundida la prensa hasta que aparezca la escritura de una hoja de Leonardo.",
+      "antes": "Haz que el jabalí te siga por el carril. Una pasada apenas marca el papel. Varias cargas acumulan presión.",
+      "solucion": "Pon un Muro al otro lado de la placa cuando ya esté corriendo. El jabalí se queda aturdido encima. Prueba Suelo para activar el fuego cuando lo pise y observa si consigue frenarlo.",
+      "reutilizacion_y_trabajo_pendiente": "La placa debe reconocer al jabalí y acumular tiempo bajo peso. Comparar la duración del aturdimiento con el recorrido de la prensa."
+    },
+    {
+      "id": "limo",
+      "titulo": "El agua que salta",
+      "nivel": "Gondemunde · Tras la cárcel",
+      "sala": 4,
+      "receta": "Agua + Flecha + Buscar",
+      "objetivo": "Rompe la costra de cal que tapa el desagüe del patio.",
+      "antes": "Colócate sobre la grieta y esquiva cuando el limo marque la caída. Dos aterrizajes pequeños agrietan y abren la tapa.",
+      "solucion": "Alimenta al limo de agua con su propio elemento. Ahora puede saltar desde el otro lado del canal y romper la tapa de una vez. Buscar ayuda a acertarle mientras brinca.",
+      "reutilizacion_y_trabajo_pendiente": "Transmitir la fuerza del aterrizaje a la tapa y medir el canal entre ambos alcances. El limo pequeño tiene paso por el lateral."
+    },
+    {
+      "id": "molino",
+      "titulo": "El freno del molino",
+      "nivel": "Gondemunde · Acequia",
+      "sala": 5,
+      "receta": "Agua + Haz · Agua + Flecha",
+      "objetivo": "Consigue que el jabalí golpee la cuña que bloquea la rueda.",
+      "antes": "Puedes atraer la carga hasta la misma cuña y apartarte por el hueco lateral en el último instante.",
+      "solucion": "Apunta el Haz a lo largo del carril antes de provocar la carga. El jabalí patina sobre el tramo mojado y alcanza la cuña aunque tú ya estés a salvo. Prueba también a mojar solo el final con una flecha.",
+      "reutilizacion_y_trabajo_pendiente": "Validar qué huella mojada deja cada página e introducir una cuña que responda al choque. Justificar la presencia del animal en la zona del molino."
+    },
+    {
+      "id": "impacto",
+      "titulo": "La llave que camina",
+      "nivel": "Ruinas 02",
+      "sala": 6,
+      "receta": "Fuego + Flecha + Carga + Muro",
+      "objetivo": "Prende los dos hornos laterales desde el otro lado de una reja con una abertura central.",
+      "antes": "Un guardia cruza el hueco. Puedes esperar a que se aparte y buscar dos tiros oblicuos desde los extremos del patio. Las bocas conservan el fuego.",
+      "solucion": "Dispara cuando el guardia tape la abertura. La flecha se detiene en él y el Muro nace en el impacto entre los hornos. Si pasa de largo, el fuego aparece contra la pared del fondo.",
+      "reutilizacion_y_trabajo_pendiente": "Probar dos bocas que sobresalgan hacia el centro. Los trazos del plano indican dirección, no alcance. Ajustar el hueco y el Muro hijo a la huella real."
+    }
+  ]
+}

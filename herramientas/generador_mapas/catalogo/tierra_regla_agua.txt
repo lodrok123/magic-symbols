@@ -1,0 +1,24 @@
+; catalogo tierra_regla_agua
+; titulo La regla: sobre la sima sí, sobre el agua no
+; tipo paso
+; necesita tierra+suelo+flecha
+; papel ensena suelo
+; validacion aceptado
+; pide tierra, suelo y flecha
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; diseno 19/12/2026 · Tanda tierra_identidad, lámina 0, ACEPTADA por Pablo («todos los usos aceptados»). Una sima (izquierda) y una poza honda (derecha), del mismo ancho, a la vista.
+;  Tierra + suelo + flecha sobre la sima tiende las losas y se pasa al cofre y a la salida. El mismo hechizo sobre el agua: sale la misma losa y SE DESVANECE (veredicto de Pablo, `TierraHundida`), con
+;  salpicadura y el aviso «La tierra se deshace en el agua: el agua pide hielo». La poza no lleva a ninguna parte: es la muestra de la regla.
+; prueba solucion A: golpe tierra 2:4 con suelo+flecha desde 2:5 | reposo 1 | cruza 2:5 a 2:2 | abre cofre desde 3:2 | max 10
+##.########
+#....######
+#....######
+#____#~~~~#
+#____#~~~~#
+#.........#
+#.........#
+#####.#####
+; pieza cofre cofre 3 1 abierto=$NIVEL.$ID.cofre da=oro:20

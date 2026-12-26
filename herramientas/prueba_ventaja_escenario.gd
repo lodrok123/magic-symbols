@@ -69,6 +69,13 @@ func _la_prueba_sabe_fallar() -> void:
 	# Las paredes de la entrada (los «####.####» de la emboscada) no son columnas.
 	var puerta: String = base.replace("##.....##\n.........", "####.####\n.........")
 	_ok(Catalogo.ventajas_de_plantilla(puerta).is_empty(), "un tabique de la puerta no cuenta como columna", str(Catalogo.ventajas_de_plantilla(puerta)))
+	# 22/12: la sima cuenta en cualquier bioma (un enemigo empujado cae), dentro o pegada a la sala; una sima que la sala no toca, no.
+	var con_sima: String = base.replace("##.....##\n##.W.W.##", "##_...##\n##.W.W.##")
+	_ok(Catalogo.ventajas_de_plantilla(con_sima).has("sima (_)"), "una sima dentro de la sala cuenta", str(Catalogo.ventajas_de_plantilla(con_sima)))
+	var pegada: String = base.replace("#########\n##.....##\n##.W", "##_____##\n##.....##\n##.W")
+	_ok(Catalogo.ventajas_de_plantilla(pegada) == ["sima (_)"], "y pegada a la zona del vigía, también", str(Catalogo.ventajas_de_plantilla(pegada)))
+	var lejos: String = base.replace("vg.todos_derrotados\n#########\n", "vg.todos_derrotados\n##_____##\n#########\n").replace("de=2,1..6,4", "de=2,2..6,5")
+	_ok(Catalogo.ventajas_de_plantilla(lejos).is_empty(), "detrás de un muro, no", str(Catalogo.ventajas_de_plantilla(lejos)))
 	# El trampa_dragon no vale en el bosque (solo en las ruinas).
 	var dragon: String = base + "; bioma bosque\n; pieza d trampa_dragon 4 0 mira=s\n"
 	_ok(Catalogo.ventajas_de_plantilla(dragon).is_empty(), "la trampa de dragón no es ventaja en el bosque")

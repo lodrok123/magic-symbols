@@ -1,0 +1,125 @@
+{
+ "puzzles": [
+  {
+   "id": "cu_dragon_piedra",
+   "titulo": "1 · El dragón que abre su propia reja",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Para el hueco de `cristal_receptor`. Mejora `dragon_brasero`: aquí el dragón hace lo que haría el fuego, quemar una soga.",
+   "objetivo": "Usar el peligro como herramienta, o la roca como escudo.",
+   "antes": "Un pasillo cruzado por el chorro de un dragón de piedra. Una roca lo tapa. Al final, tras un foso, un peso colgado cuya soga sube la reja del cofre.",
+   "solucion": "Apartar la roca para que el dragón queme la soga, o quemarla tú con flecha o haz al abrigo de la roca.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: todas las piezas existen. Plantilla en docs/conceptos/criba_2112/plantillas."
+  },
+  {
+   "id": "cu_barril_mano",
+   "titulo": "2 · El barril que hay que llevar",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Sustituye a `barril_muro` (cueva y Bosque 02), donde el barril ya está puesto y basta una flecha.",
+   "objetivo": "Pensar cuánto dura la mecha y desde dónde se enciende.",
+   "antes": "Una sala con un muro agrietado al fondo y un barril pequeño junto a la entrada.",
+   "solucion": "Dejarlo al pie y encenderlo (toque, flecha, haz, muro o pulso, cada uno con su mecha), o encenderlo lejos y mandarlo rodando.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: todas las piezas existen."
+  },
+  {
+   "id": "b1_mecha_zarza",
+   "titulo": "3 · La mecha de zarza",
+   "nivel": "Bosque 01",
+   "sala": 0,
+   "receta": "Rehace `contrafuego`: ya no se ve el barril en línea recta, así que no hay tiro directo.",
+   "objetivo": "Que el fuego corra por donde tú lo prepares.",
+   "antes": "Una ruina en ele. Al fondo, un muro agrietado con un barril delante; la zarza seca hace de mecha y está cortada.",
+   "solucion": "Haz de una vez, dos flechas, o entrar y encender la segunda zarza de cerca.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: todas las piezas existen."
+  },
+  {
+   "id": "b2_peso_lejos",
+   "titulo": "4 · El peso tras la ventana",
+   "nivel": "Bosque 02",
+   "sala": 0,
+   "receta": "Sustituye a `roca_tras_seto` (se rodea sin magia) y rellena el hueco de `rocas_dos_placas`.",
+   "objetivo": "Elegir entre pensar el tiro o pensar el camino de la roca.",
+   "antes": "Un cofre tras una reja. La reja cuelga de una piedra que está dentro de una ruina con una sola ventana; fuera, una placa y una roca.",
+   "solucion": "Rebote por la ventana o roca a la placa.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: todas las piezas existen."
+  },
+  {
+   "id": "b3_dos_entradas",
+   "titulo": "5 · Dos entradas",
+   "nivel": "Bosque 03",
+   "sala": 0,
+   "receta": "Sustituye a `piedra_premio` (una roca a una placa) y a `cofre_balsa` (tapón de hielo) del Bosque 03.",
+   "objetivo": "Que cada entrada pida una forma distinta y la jugadora elija la suya.",
+   "antes": "Una ruina con el cofre al fondo y dos pasillos hasta él: uno con reja, otro con dos zarzas. En medio, un cuarto cerrado con una ventana, y dentro un mazo colgado sobre la placa que abre la reja.",
+   "solucion": "Haz al mazo por la ventana, o muro a las zarzas gemelas.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: todas las piezas existen."
+  },
+  {
+   "id": "b3_dos_sogas",
+   "titulo": "6 · El puente de las dos sogas",
+   "nivel": "Bosque 03",
+   "sala": 0,
+   "receta": "Para el arroyo que dejó `puente_aliviadero` en el Bosque 03 (hoy es un vado).",
+   "objetivo": "Ver que dos cosas en línea son un solo hechizo.",
+   "antes": "Un arroyo que no se cruza a pie y un puente levadizo de madera sujeto por dos sogas en esta orilla.",
+   "solucion": "Haz de lado o un toque a cada soga.",
+   "reutilizacion_y_trabajo_pendiente": "Nada: es el puente levadizo que ya se montó en el prototipo de la cueva."
+  },
+  {
+   "id": "vagoneta_lena",
+   "titulo": "7 · La vagoneta de leña",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Sustituye a `rele_braseros` (se resuelve solo en 4,9 s) o al botón de magia de la vagoneta de la cueva.",
+   "objetivo": "Que la jugadora vea que el fuego puede viajar encima de algo.",
+   "antes": "Una sala con una vía en curva. Al fondo, la salida tapada con troncos; un brasero encendido pegado a la vía.",
+   "solucion": "Prender la vagoneta y empujarla, hacerla pasar junto al brasero, o quemar los troncos con el haz sostenido.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: vagoneta con carga que arde y prende lo que toca; una barricada que solo cae con fuego sostenido."
+  },
+  {
+   "id": "estacas_madera",
+   "titulo": "8 · Las estacas de madera",
+   "nivel": "Cueva de Terra Fina",
+   "sala": 0,
+   "receta": "Sustituye a los pinchos que se apagan al encender un brasero (t3_pinchos, tr_pinchos_fila, tr_pinchos_paso y los cb_ y cd_).",
+   "objetivo": "Que la forma del hechizo cambie el hueco que se abre: a lo largo, a lo ancho o a golpes.",
+   "antes": "Un pasillo de dos casillas de ancho y tres de fondo lleno de estacas de madera.",
+   "solucion": "Haz a lo largo, muro a lo ancho, o la roca por delante.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza estaca, que arde, se parte con una roca y hace daño al tocarla."
+  },
+  {
+   "id": "saco_y_roca",
+   "titulo": "9 · Los sacos y la cesta",
+   "nivel": "Bosque 02",
+   "sala": 0,
+   "receta": "Sustituye a `peso_y_brasero` (la reja deja pasar el fuego y la roca sobra) y a `rocas_dos_placas` (se atasca si empiezas por la roca pequeña).",
+   "objetivo": "Pensar en la balanza y no en la lista de pasos.",
+   "antes": "Un claro con una viga: a un lado dos sacos de arena, al otro una cesta atada a la reja. Dos rocas sueltas.",
+   "solucion": "Dos jugadas cualesquiera entre quemar sacos y echar rocas.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el saco que se vacía al arder, como contrapeso de la balanza que ya existe."
+  },
+  {
+   "id": "arbol_raices",
+   "titulo": "10 · El árbol que sujetan las raíces",
+   "nivel": "Bosque 02",
+   "sala": 0,
+   "receta": "Sustituye a `puente_aliviadero` (Bosque 02 y 03) y a `puente_cuerda`: «parece que surgirá un puente de la nada».",
+   "objetivo": "Cruzar un arroyo con algo que ya estaba ahí.",
+   "antes": "Arroyo de dos casillas. En esta orilla, un árbol seco inclinado sobre el agua y sujeto por dos raíces.",
+   "solucion": "Soltar las dos raíces de una en una, de una vez con el haz, o dejar que el jabalí embista el árbol.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: las dos raíces como sujeción del tronco y que el jabalí lo tumbe."
+  },
+  {
+   "id": "torre_llena",
+   "titulo": "11 · La torre que se llena como quieras",
+   "nivel": "Gondemunde",
+   "sala": 0,
+   "receta": "Mejora `gm_ascensor_flotador`, que hoy se resuelve con un toque de agua al embudo.",
+   "objetivo": "Llegar arriba con agua propia, con la del sitio o con piedras.",
+   "antes": "Base de la torre: pozo con plataforma de tablas, cisterna encima cerrada por una compuerta atada, dos rocas.",
+   "solucion": "Haz de agua, quemar la soga de la cisterna, o rocas al pozo y un poco de agua.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: subir la marca de llenado para que un toque no baste y añadir la cisterna y las rocas."
+  }
+ ]
+}

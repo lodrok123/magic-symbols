@@ -1,18 +1,27 @@
-extends "res://herramientas/prueba_niveles_bosque.gd"
+extends "res://herramientas/prueba_nivel_ruta.gd"
 ## 17/12/2026 · EL PROTOTIPO DEL BOSQUE 01 (lote bosque01_prototipo, nivel Bosque01Prototipo01), con la escena de verdad y sin ventana:
-##   1 · carga, Puzle3D / Zonas3D no dan avisos, cada `; pieza` existe y hay un enemigo por cada W/A (lo de `prueba_niveles_bosque`);
-##   2 · se entra con el kit del 17/12: fuego, flecha y haz, 3 huecos por página; sin muro ni rebote;
-##   3 · los limos de agua y tierra y el chamán añadidos están montados;
-##   4 · sin quemar la vereda de zarzas no se llega a la piedra del muro; con las piezas resueltas se llega a cada claro y a la salida;
-##   5 · el cofre de la piedra da el MURO y el de la laxe el REBOTE.
+##   1 · carga, Puzle3D / Zonas3D no dan avisos, cada `; pieza` existe y hay un enemigo por cada W/A (lo de `prueba_niveles_bosque`), sobre el .txt tal cual (retocado a mano);
+##   2 · se entra con el kit de la ruta (22/12: lo ganado en la cueva, el muro ya viene de allí), sin rebote y con 3 huecos por página;
+##   3 · los cuatro enemigos añadidos (limos de agua y tierra y el asesino) están montados;
+##   4 · sin quemar la vereda de zarzas no se pasa de ella (ni a la piedra ni a la salida al Bosque 02) y es ella la que cierra; con las piezas resueltas se llega a cada claro y a la salida;
+##   5 · el cofre de la laxe da el REBOTE y el de la sala de la piedra da oro, poción y gema (el muro ya no está en el nivel).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_bosque01_prototipo.gd
+## Con `-- --horneado` prueba el Nivel_Bosque01Prototipo01.tscn, que es el que abre el juego; sin él, las letras. Tiene que dar 0 fallos en los dos.
+## 22/12/2026: el recorrido se anda con las colisiones de verdad (`prueba_nivel_ruta._andar_fino`), no por casillas: en el horneado la rejilla cierra pasillos por los que se pasa.
 ## Acaba con «FALLOS: n».
 
 const NIVEL: String = "Bosque01Prototipo01"
+const MOTIVO_A_MANO: String = "retocado a mano (cabecera «GENERADO» pero con añadidos, cofres y mapa cambiados desde el 20/12): no se regenera"
+const ENEMIGOS_ANADIDOS: int = 4          ## limo de agua x2, limo de tierra y asesino (`enemigo_m1..m4`, 22/12/2026)
+const VEREDA_ANTES := Vector2i(29, 79)     ## la vereda es un pasillo de una casilla con dos setos (29,77 y 29,78): la casilla de antes, viniendo de la entrada…
+const VEREDA_DESPUES := Vector2i(29, 76)   ## …y la de después
+const BOTIN_PIEDRA: Dictionary = {"oro": 40, "pocion": 1, "gema_resina": 1}      ## `da=` de cats5_cofre
 
 
 func _escenario() -> void:
-	avisos_permitidos = ["en el camino principal que lo pidan", "en el camino principal ninguna sala que lo ENSEÑE", "la cámara tendrá que acercarse"]      # consejos del generador: aún no hay puzles aceptados para enseñar, practicar y examinar el muro y el rebote; y dos pasillos estrechos
+	suelo_bajo_modelo = [Vector2i(30, 51), Vector2i(30, 53), Vector2i(28, 42), Vector2i(30, 42)]      # la tienda (30,52) y el leño (29,42): colisión con la forma del modelo
+	suelo_por_casillas = not OS.get_cmdline_user_args().has("--horneado")      # en el horneado lo dice el andar fino del punto 4
+	mapa_a_mano = MOTIVO_A_MANO          # 22/12/2026: el nivel ya no es lo que saca el generador
 	Partida.carpeta = CARPETA
 	Flags.nuevo()
 	Estado.nuevo()
@@ -25,27 +34,40 @@ func _escenario() -> void:
 	if pz == null:
 		return
 	# 2 · el kit
-	_ok("2 el nivel usa el kit bosque01", Lanzador3D.progresion_de(maqueta) == "bosque01", Lanzador3D.progresion_de(maqueta))
-	_ok("2 se entra con fuego, flecha y haz", Repertoire.element_active("fuego") and Repertoire.sigil_active("flecha") and Repertoire.sigil_active("haz"),
+	# 22/12/2026 (DECISIONES_VIGENTES, glifos de la ruta): el nivel usa el kit de ruta; el muro se gana en la cueva y llega ya en el libro; el rebote, en el cofre de la laxe.
+	_ok("2 el nivel usa el kit de la ruta", Lanzador3D.progresion_de(maqueta) == Lanzador3D.PREFIJO_RUTA + NIVEL, Lanzador3D.progresion_de(maqueta))
+	_ok("2 se entra con fuego, flecha, haz y muro", Repertoire.element_active("fuego") and Repertoire.sigil_active("flecha") and Repertoire.sigil_active("haz") and Repertoire.sigil_active("muro"),
 		"%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
-	_ok("2 sin muro ni rebote al entrar", not Repertoire.sigil_active("muro") and not Repertoire.sigil_active("rebote"))
-	_ok("2 tres huecos por página", Repertoire.max_sigils_per_page == 3, str(Repertoire.max_sigils_per_page))
+	_ok("2 sin rebote al entrar", not Repertoire.sigil_active("rebote"))
+	_ok("2 tres huecos por página", Repertoire.max_sigils_per_page == 3, str(Repertoire.max_sigils_per_page))      # sigue vigente (22/12: `Mejoras.minimo_huecos_ruta`)
 	# 3 · los añadidos
 	var tipos: Dictionary = {}
-	for k in range(1, 6):
+	for k in range(1, ENEMIGOS_ANADIDOS + 1):
 		var n: Node = pz.nodo("enemigo_m%d" % k)
 		if n != null:
 			tipos[k] = n.get_class() + ":" + String(n.name)
-	_ok("3 los cinco enemigos añadidos (3 limos del claro, chamán y limo del corro) están montados", tipos.size() == 5, str(tipos))
+	_ok("3 los cuatro enemigos añadidos (3 limos del claro y el asesino) están montados", tipos.size() == ENEMIGOS_ANADIDOS, str(tipos))
 	# 4 · el recorrido
-	var inicio: Vector2i = celda_jugador()
-	var cerrado: Dictionary = _bfs(inicio)
-	var abierto: Dictionary = _bfs(inicio, true)
-	var piedra: Vector2i = _celda_pieza("cofre", "glifo=muro")
+	for y in range(int(_m["alto"])):
+		for x in range(int(_m["ancho"])):
+			Terreno3D.es_parcial(Vector2i(x, y), true)      # las formas de los objetos se buscan al preguntar: se piden todas y se espera
+	await avanzar(FOTOGRAMAS_FORMAS)
+	var cerrado: Dictionary = _andar_fino({})
+	var abierto: Dictionary = _andar_fino(_casillas_que_abre_un_puzle())
+	var p_inicio: Vector3 = jugador.position
+	jugador.position = Terreno3D.centro_de(VEREDA_DESPUES, Terreno3D.y_pies(VEREDA_DESPUES))
+	var tras_vereda: Dictionary = _andar_fino({})
+	jugador.position = p_inicio
+	var piedra: Vector2i = _celda_pieza("cofre", "cats5_cofre")
 	var laxe: Vector2i = _celda_pieza("cofre", "glifo=rebote")
-	_ok("4 están los cofres del muro y del rebote", piedra.x >= 0 and laxe.x >= 0, "%s %s" % [str(piedra), str(laxe)])
-	_ok("4 sin quemar la vereda no se llega a la piedra del muro", not _junto(cerrado, piedra))
-	_ok("4 con los puzles resueltos se llega a la piedra y a la laxe", _junto(abierto, piedra) and _junto(abierto, laxe))
+	var fin: Vector2i = _celda_pieza("salida", "a=BosqueProto02")
+	_ok("4 están el cofre de la piedra, el de la laxe y la salida al Bosque 02", piedra.x >= 0 and laxe.x >= 0 and fin.x >= 0, "%s %s %s" % [str(piedra), str(laxe), str(fin)])
+	# «Sin quemar la vereda no se avanza». La salida sola no bastaría: detrás hay más pasos cerrados. Se exige que ella sea la que cierra: se llega a su boca, no a la otra punta,
+	# y desde la otra punta se sigue hasta los limos.
+	_ok("4 se llega a la boca de la vereda y, sin quemarla, no se pasa", cerrado.has(VEREDA_ANTES) and not cerrado.has(VEREDA_DESPUES))
+	_ok("4 pasada la vereda se sigue hasta el claro de los limos", _junto(tras_vereda, _celda_pieza("limo", "enemigo_m3")) and not tras_vereda.has(VEREDA_ANTES))
+	_ok("4 sin quemar la vereda no se llega a la piedra ni a la salida al Bosque 02", not _junto(cerrado, piedra) and not _junto(cerrado, fin))
+	_ok("4 con los puzles resueltos se llega a la piedra, a la laxe y a la salida", _junto(abierto, piedra) and _junto(abierto, laxe) and _junto(abierto, fin))
 	var sin_llegar: Array = []
 	for z in _m["lineas"]:
 		var t: PackedStringArray = String(z).substr(1).strip_edges().split(" ", false)
@@ -58,26 +80,39 @@ func _escenario() -> void:
 				for x in range(a[0].to_int(), b[0].to_int() + 1):
 					hay = hay or abierto.has(Vector2i(x, y))
 			if not hay:
-				sin_llegar.append(t[2] if t.size() > 2 else t[1])
+				sin_llegar.append(String(z).get_slice("nombre=", 1).get_slice(" ", 0))
 	_ok("4 se llega a todos los claros", sin_llegar.is_empty(), str(sin_llegar))
-	var salida: Vector2i = _celda_pieza("salida", "")
-	_ok("4 y a la salida al Bosque 02", salida.x >= 0 and _junto(abierto, salida), str(salida))
 	# 6 · la emboscada (playtest 17/12: «no he podido pasar la sala de los goblins»): salen al pasillo a su encuentro, ella entra y la puerta
 	#     no debe cerrarse dejando a uno fuera; caídos todos, la sala se abre.
 	await _emboscada(pz)
-	# 5 · los glifos
-	var c_muro: Node = pz.nodo(_id_pieza("cofre", "glifo=muro"))
+	# 5 · los cofres: la laxe da el rebote; el de la piedra da oro, poción y gema (22/12/2026: ya no da el muro).
+	var c_pie: Node = pz.nodo(_id_pieza("cofre", "cats5_cofre"))
 	var c_reb: Node = pz.nodo(_id_pieza("cofre", "glifo=rebote"))
-	if c_muro != null:
-		c_muro.call("abrir")
-	await _esperar_glifo("muro")
-	_ok("5 el cofre de la piedra da el muro", Repertoire.sigil_active("muro"), str(Repertoire.active_sigils()))
-	await _continuar_ceremonia()      # la lámina del final espera «Continuar» (en el juego, la jugadora); con ella abierta el segundo cofre no se abre
+	if c_pie != null:
+		c_pie.call("abrir")
+		for k in range(30):                       # la tapa tarda: hasta 15 s
+			if bool(c_pie.get("es_abierto")):
+				break
+			await avanzar_s(0.5)
+		await avanzar_s(3.0)                      # el botín llega a la mochila un poco después
+	_ok("5 el cofre de la piedra se abre y pone su flag", c_pie != null and bool(c_pie.get("es_abierto")) and Flags.i().tiene(String(c_pie.get("flag_abierto"))))
+	var dado: Dictionary = {}
+	for b in (c_pie.get("botin_dado") as Array) if c_pie != null else []:
+		dado[String(b["que"])] = int(b["n"])
+	_ok("5 el cofre de la piedra da oro, poción y gema", dado == BOTIN_PIEDRA, str(dado))
+	_ok("5 el cofre de la piedra no da el muro (ya viene de la cueva) ni el rebote", Repertoire.sigil_active("muro") and not Repertoire.sigil_active("rebote"))
 	var abre_reb: Variant = c_reb.call("abrir") if c_reb != null else null
 	print("      cofre de la laxe: ", c_reb.name if c_reb != null else "(no está)", " abrir → ", abre_reb, " cerrado ", c_reb.get("es_cerrado") if c_reb != null else "", " oculto ", c_reb.get("es_oculto") if c_reb != null else "")
 	await _esperar_glifo("rebote")
 	_ok("5 el cofre de la laxe da el rebote", Repertoire.sigil_active("rebote"), str(Repertoire.active_sigils()))
 	_borrar_carpeta()
+
+
+## El plano del .txt tal cual (el de `prueba_nivel_ruta`), con lo que pide además `_comprobar_estatico`. 22/12/2026.
+func _mapa_de(nombre: String) -> Dictionary:
+	var m: Dictionary = super._mapa_de(nombre)
+	m.merge({"salas": [], "stats": {"enemigos": 0}, "cabana": {}, "leido_del_txt": true})
+	return m
 
 
 func _emboscada(pz: Puzle3D) -> void:
@@ -145,14 +180,4 @@ func _esperar_glifo(g: String) -> void:
 	for i in range(30):
 		if Repertoire.sigil_active(g):
 			return
-		await avanzar_s(0.5)
-
-
-## Pulsa «Continuar» en la lámina de la ceremonia que siga abierta y espera a que acabe (hasta 15 s).
-func _continuar_ceremonia() -> void:
-	for i in range(30):
-		var c: Node = get_first_node_in_group("ceremonia_cofre_activa")
-		if c == null:
-			return
-		c.call("continuar")
 		await avanzar_s(0.5)

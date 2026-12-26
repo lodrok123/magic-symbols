@@ -30,3 +30,12 @@
 ; pieza antorcha_refugio_o brasero 2 4 dura=20 modelo=cueva
 ; pieza antorcha_refugio_e brasero 10 4 dura=20 modelo=cueva
 ; pieza lote_motes cofre 8 9 abierto=ptcanourojefe.lote_motes.abierto da=bulbo_luz:3
+;
+; 21/12/2026 · LA SALIDA (la ruta sigue a Ruinas 01, Gondemunde). Un portón de reja en la casilla (6,1), pegado a la pared del norte (la sala no cambia de tamaño ni se
+; mueve nada). Cerrado hasta vencer al jefe: al caer, escenas/pt_canouro_jefe.gd pone la flag `ptcanourojefe.jefe.hecho` y la regla lo abre (ya puesta al montar, nace abierto y
+; el jefe no sale: ver F_VENCIDO). Detrás de la reja, el sol de fuera: una luz que se enciende al abrirse (la pone el guion). La salida pisa la misma casilla que el portón.
+; La entrada `desde_ruinas01` es la vuelta desde Gondemunde: justo al sur del portón, mirando a la sala.
+; pieza portal_norte puerta 6 1 modelo=reja abierto=ptcanourojefe.jefe.hecho
+; puzle abre_portal cuando=flag.ptcanourojefe.jefe.hecho hace=portal_norte.abrir
+; pieza a_ruinas01 salida 6 1 a=Ruinas_01:desde_canouro marca=no
+; pieza desde_ruinas01 entrada 6 2 mira=s

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://d23h28nwfphow"
+path="res://.godot/imported/gas_avanza.glsl-b2e68e9163844f0e75c5556cbc0b2305.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/gas_avanza.glsl"
+dest_files=["res://.godot/imported/gas_avanza.glsl-b2e68e9163844f0e75c5556cbc0b2305.res"]
+
+[params]
+

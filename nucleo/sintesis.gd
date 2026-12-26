@@ -187,6 +187,10 @@ static func puede(id: String, eleccion: Dictionary, donde: String = "") -> Dicti
 		res["motivo"] = "receta"
 		return res
 	var e: Estado = Estado.i()
+	var condicion := String(r.get("se_conoce",""))
+	if condicion.begins_with("tener:gema_") and not cumple_se_conoce(id,condicion):
+		res["motivo"] = "gema"
+		return res
 	var tot: Dictionary = totales(eleccion)
 	var req: Dictionary = requisitos(id)
 	for et in req:
@@ -322,12 +326,19 @@ static func hacer(id: String, eleccion: Dictionary, donde: String = "") -> bool:
 		e.gastar_oro(int(r["oro"]))
 	PlayLog.event("sintesis_hecha", {"receta": id, "taller": donde, "ingredientes": eleccion,
 		"resultado": da, "coste": int(r.get("oro", 0))})
+	for obj in eleccion:
+		if int(eleccion[obj]) > 0:
+			e.registrar_uso(obj)
+	if e.receta_fijada == id:
+		e.receta_fijada = ""
 	i().hecha.emit(id)
 	return true
 
 
 static func _texto_motivo(motivo: String) -> String:
 	match motivo:
+		"gema":
+			return "Falta la gema legendaria del brazal"
 		"lugar":
 			return "Aquí no se hace eso"
 		"tope":
@@ -363,6 +374,7 @@ static func aplicar_pigmento(objeto: String, tinta: Tinta = null, e: Estado = nu
 	if not t.activar_pigmento(pig):
 		return false
 	est.quitar(objeto)
+	est.registrar_uso(objeto)
 	if anterior != "":
 		var frasco: String = objeto_de_pigmento(anterior)
 		if frasco != "":

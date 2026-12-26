@@ -223,7 +223,7 @@ func _camara_por_sala(m: Dictionary) -> void:
 		_aviso("7 las dos salas piden casi el mismo zoom: no se mide lo gradual", "%.2f / %.2f" % [z_grande, objetivo])
 	_ok("7 la jugadora se ve entera en todos los fotogramas", fuera == 0, "%d fotogramas con parte fuera" % fuera)
 	# El encuadre no se sale de la sala (con su margen) una vez asentado.
-	var alto_suelo: float = float(maqueta.get_script().get_script_constant_map()["ALTO"])
+	var alto_suelo: float = float(ConstantesGuion.de(maqueta.get_script())["ALTO"])
 	var vista: Rect2 = CamaraSalas.huella(camara, alto_suelo)
 	var centro: Variant = Plane(Vector3.UP, alto_suelo).intersects_ray(camara.project_ray_origin(camara.get_viewport().get_visible_rect().size * 0.5), camara.project_ray_normal(camara.get_viewport().get_visible_rect().size * 0.5))
 	var limite: Rect2 = CamaraSalas.rect_sala(cam_salas[chica], 2.3, Rect2(Vector2.ZERO, Vector2(int(m["ancho"]), int(m["alto"])) * 2.3).grow(-0.15))
