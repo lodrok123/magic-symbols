@@ -1,0 +1,95 @@
+# Plan de pulido de animaciones (26/12/2026)
+
+Revisión hecha sobre `demo/puzles-por-bioma` (54da73e0, 26/12), que es lo más reciente: `main` solo le lleva dos commits, los de las acciones de Mid. Sustituye como lista de trabajo a `ANIMACIONES_PENDIENTES_2026-12-15.md`, que ya está desfasado (ver el final).
+
+**Cómo se ha revisado.** Lectura del código, medición de los clips dentro de los GLB y tiras de 8 fotogramas dibujadas fuera de Godot. **No se ha jugado ni abierto Godot**: las correcciones que el juego aplica por código no salen en las tiras. Lo que depende de verlo en movimiento está marcado «confirmar en juego».
+
+## 1. Lo más flojo, por orden
+
+Prioridad = lo que se nota × si sale en la ruta de la demo.
+
+| # | Modelo · acción | Qué falla | Prueba | En la ruta |
+|---|---|---|---|---|
+| 1 | **Loberno · salto** | Es su ataque principal y no pide ningún clip: se agazapa quieto en reposo y vuela con el galope, subido por código. Su GLB trae `Gallop_Jump` sin usar | `enemigos/loberno_salto.gd` | Bosque 01 (1) y 02 (3) |
+| 2 | **Jugadora · golpe F** | Usa un conjuro recortado (`MageSoellCast001`, 0,7–1,8 s) acelerado. Se lee como magia, no como golpe | `pj_3d.gd`, `GOLPE_ROL`; pedido en `PENDIENTES.md` | Todos los niveles |
+| 3 | **Jabalí · aturdido** | Está aturdido 2 s, pero el clip dura 0,67 s y después vuelve al reposo: parece recuperado justo cuando hay que pegarle | `verraco_3d.gd`, `_poner_clip` | Bosque 02 (2, de madera) |
+| 4 | **Oficios de Sumicio · amasar, tejer, escribir** | Casi estatuas: ningún hueso pasa del 13 % de la altura del cuerpo y ninguno se mueve con velocidad apreciable | tira `oficios_sumicio.jpg` | Interiores de Monte Sumicio |
+| 5 | **Leñador de Sumicio · `chop`** | No hay hacha y se dobla hasta parecer una reverencia. Señalado el 6/12, sin corregir | misma tira; `monte_sumicio_oficios.gd:441` | Plaza de Monte Sumicio |
+| 6 | **Goblin guerrero · empujado y ahogarse** | Empujado: `prueba_empujado_goblin` sigue con 2 fallos (causa sin mirar). Ahogarse: maza y escudo se meten en la cabeza; el chamán y el asesino ya ocultan su equipo, él no | diario 26/12; `EQUIPO_OCULTO_EN` | Bosque 02, Gondemunde |
+| 7 | **Víbora** (nueva) | Al sol es una pose fija; tendida, 2,6 s inmóvil; al morir se estira y se desvanece. El ataque sí está trabajado | `pt_vibora_provisional.gd`, `_dibujar_cuerpo` y `morir` | No, nivel de prueba |
+| 8 | **Jabalí · embestida y bufido** | Clips del lobo: `Attack` apenas baja la cabeza y no hay embestida propia | tira `bestias_y_vibora.jpg` | Bosque 02 |
+
+**Problema de familia.** Loberno, canouro común, lince y jabalí comparten el mismo juego de clips de lobo. Por eso se mueven igual. El Canouro jefe no entra aquí: tiene su propia biblioteca (`canouro_acciones.res`).
+
+**Fuera de la ruta, esperar:** gólem (combate sin definir), inquisidor (sin reposo, habla ni parada), Santa Compaña, ranger, y grandmaster, moura viajera y Pedro Chosco, que ninguna escena usa todavía.
+
+## 2. Los últimos assets
+
+| Asset | Estado de la animación |
+|---|---|
+| **Mid, 44 acciones** (24/12) | Solo en `main` y solo en el laboratorio. El juego no las usa. Ver abajo |
+| **Goblin asesino** (26/12) | Bien: cortes alineados con las hojas y muerte corregida. Falta jugarlo. Queda la daga que baja 0,11 bajo el suelo al morir. 72.688 triángulos, frente a 16.886 del anterior |
+| **Víbora** (26/12) | Buen modelo. Faltan reposo vivo, herida y muerte |
+| **Tipi y Collo** (22/12) | Lo mejor de lo reciente: gestos propios y bucles que cierran. Reposos muy quietos |
+| **Raposa** (22/12) | Bien. Sin trabajo pendiente |
+| **Canouro en la cabaña** (25/12) | Escena rehecha, pendiente de que la veas |
+
+### Las 44 acciones de Mid
+
+**Lo bueno:** los bucles cierran, no hay tirones, cada acción trae marcado el fotograma del impacto y encajan en el esqueleto actual (los huesos comunes no han cambiado; solo se añaden tres de pelo).
+
+**Lo flojo** (tira `mid_acciones.jpg`):
+
+- **Piernas casi quietas.** En 9 de los 15 gestos por forma y elemento, ninguna articulación de la pierna gira más de 8°. El peso no acompaña al brazo.
+- **Demasiado parecidas.** Flecha y barrera no se separan más de 18° en ningún hueso; viento y lanzar normal, 22°; flecha y lanzar normal, 24°. Con la jugadora a unos 100 px en pantalla, serán el mismo gesto.
+- **Bloqueo y conjuro interrumpido** apenas se leen: son reacciones y deberían ser lo más exagerado.
+
+**Ojo:** el juego ya lanza con `CasteoLibro3D` (libro y dedo, decidido el 9/12). Meter los conjuros de Mid sería sustituirlo o mezclarlo. En cambio, las de defensa cubren huecos reales.
+
+## 3. Plan de acción
+
+Tamaño: **S** = un cambio acotado · **M** = varios clips o archivos · **L** = animación nueva.
+
+### Fase 0 · Una sola base
+- [ ] **S** Llevar los dos commits de Mid de `main` a `demo/puzles-por-bioma`. Comprobado: se fusionan sin conflictos.
+- [ ] **S** Jugar y validar lo ya hecho: asesino, `clavar` del chamán, Canouro en la cabaña.
+
+### Fase 1 · Arreglos rápidos con lo que ya hay
+- [ ] **S** Loberno: `Gallop_Jump` en el vuelo, ajustado a 0,35 s, y `Idle_2_HeadLow` al agazaparse.
+- [ ] **S** Jabalí: pose de aturdido en bucle los 2 s completos (cabeza baja y balanceo).
+- [ ] **S** Guerrero: ocultar maza y escudo al ahogarse, y quitar el primer fotograma de `Empujado`.
+- [ ] **M** Golpe F: `Mid_12_01_empujon_grimorio`, con el impacto en su fotograma 17 y más zancada.
+
+**Hecho cuando:** `prueba_empujado_goblin` da 0 fallos, el daño del golpe F cae en el fotograma del impacto y las pruebas del loberno siguen igual.
+
+### Fase 2 · Mid: menos gestos y más claros
+- [ ] **M** Enganchar primero lo que falta: conjuro interrumpido, contrahechizo y bloqueo, exagerados.
+- [ ] **M** Reducir los conjuros a 4 familias de silueta: **frente** (flecha, haz, línea), **alza** (muro, pilar, barrera), **suelo** (suelo, tierra) y **abre** (área, esfera). El elemento cambia ritmo y efectos, no la pose.
+- [ ] **M** Dar peso a las piernas: paso o flexión antes del impacto y retroceso después.
+
+**Hecho cuando:** en una captura con la cámara del juego distingues las 4 familias sin efectos.
+
+### Fase 3 · Monte Sumicio vivo
+- [ ] **M** Rehacer amasar, tejer y escribir con recorrido de manos y hombros. Kimodo quedó descartado para oficios con herramienta: Blender o Mixamo.
+- [ ] **S** Leñador: hacha en la mano y limitar la flexión de la espalda.
+- [ ] **S** Desfasar los reposos: cuatro modelos comparten el mismo de 15,3 s y arrancan a la vez.
+
+### Fase 4 · Bestias con identidad
+- [ ] **L** Jabalí: escarbar, embestir con la testuz y choque.
+- [ ] **M** Loberno: aterrizaje y recuperación en el segundo que queda vendido.
+- [ ] **L** Víbora, solo si entra en la ruta: respiración al sol, sacudida al recibir y muerte propia.
+
+### Para todas las fases
+- Interruptor para comparar antes y después, como en la marcha.
+- Revisar a velocidad normal y con la cámara del juego, no solo de cerca.
+- El instante del daño no cambia salvo que se decida.
+
+## 4. Lo que necesito que decidas
+
+1. **¿Los conjuros de Mid sustituyen al casteo con libro?** Recomiendo que no: quedarse con el libro y usar de Mid la defensa, las interrupciones y el golpe F.
+2. **¿La víbora entra en la demo?** Si no, su animación espera.
+3. **¿Se adelanta esto?** `DECISIONES_VIGENTES.md` deja la animación para cuando la ruta se juegue entera. La Fase 1 es corta y toca combate de la ruta; el resto puede esperar.
+
+## 5. Ya resuelto (no volver a abrir)
+
+Seguía apuntado como pendiente el 15/12 y el código ya lo tiene: salto, aire y aterrizaje de la jugadora (clips de UAL, 18/12) · golpe grande · aturdida · goblins al quemarse, aturdirse y recibir golpes (Kimodo, 16/12) · golpe y muerte propios del asesino · `clavar` del chamán rehecho, a falta de tu visto bueno · salto del bucle de `hablar`.
