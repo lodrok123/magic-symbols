@@ -85,7 +85,9 @@
 - **Fuera de la ruta** (criba del 21/12): `rele_braseros`, `cristal_receptor`, `rocas_dos_placas`, `puente_aliviadero`, `peso_y_brasero` y `dragon_brasero`. No volver a ponerlos.
 - Principios R1–R5 adoptados (16/12; `docs/PRINCIPIOS_PUZLES_2026-12-16.md`).
 - **Fuego**: alrededor del 50 % se resuelve con flecha de fuego y el resto pide otra cosa (11/12). *(Claude lo da por sustituido por «sin formas dominantes», 22/12; Pablo no lo ha confirmado.)*
-- **Conexiones** (16/12): el surco solo para el agua; el fuego va sin línea; la cuerda solo en puzles de peso; el resto, solo cerrojo. Interruptor de agua = embudo + flotador (7/12).
+- **Conexiones** (16/12): el surco solo para el agua; el fuego va sin línea; la cuerda, en puzles de peso y como mecha (26/12); el resto, solo cerrojo. Interruptor de agua = embudo + flotador (7/12).
+- **La cuerda se quema** (26/12, Pablo: «La cuerda debe quemarse también»; de prueba, sin validar): una cuerda tendida (`cuerda … tendida=`) es una mecha: la llama corre por ella y prende lo que tiene atado, y lo que arde la prende a ella. El agua la corta. Un brasero sigue sin encender a otro por sí solo: lo lleva la cuerda, y se ve. Interruptor `ARDE_COMO_MECHA` en `objetos/cuerda_mecha_3d.gd`. Las que sujetan contrapesos, mazos y levadizos ya ardían.
+- **Enseñar que la forma hereda los glifos** (26/12, Pablo: «no la quites, ponla como una sala opcional en bosque añadiendo esa filosofía»): `b1_haz_esquina` va en el Bosque 01 como sala opcional, además de `b1_doble_rebote`. Una nota lo dice: el rebote es del glifo, no de la flecha.
 - **Placas que abren rejas** (11/12): en todos los niveles, con un mecanismo que se entienda a simple vista.
 - **Trampa dragón** (20/12): su chorro mantiene su propio alcance (`alcance=`, 3-6), aunque el haz de la jugadora mida 4. La ventana del botón de la sala T5 es de 11,5 s (proporcional al andar de 1,12 u/s).
 - **Reactivos** (17/12): manda la tabla general de materiales, aunque cambie puzles ya aceptados. Se revisan jugando, no con fotos (12/12). Montado el 22/12 en seto, tronco y barril.

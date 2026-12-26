@@ -144,7 +144,7 @@ const CONDICIONES: Dictionary = {
 	"pulsador": {"activo": ["activo", true], "libre": ["activo", false]},
 	"brasero": {"encendido": ["is_lit", true], "apagado": ["is_lit", false]},
 	"contador": {"todos": ["completo", true], "no_todos": ["completo", false]},
-	"cuerda": {"rota": ["rota_ya", true], "entera": ["rota_ya", false]},
+	"cuerda": {"rota": ["rota_ya", true], "entera": ["rota_ya", false], "ardiendo": ["is_lit", true]},
 	"seto": {"ardiendo": ["is_lit", true], "consumido": ["consumido", true]},        # 7/12: `consumido` lo resuelve `_cumple` aparte (el nodo ya no existe)
 	"vigia": {"todos": ["completo", true], "quedan": ["completo", false]},
 	"cerrojo": {"cerrado": ["cerrado", true], "abierto": ["cerrado", false]},
@@ -298,7 +298,7 @@ const CLAVES: Dictionary = {
 	"tintero": {"vena": "id", "glifo": "glifo", "abierto": "flag"},
 	"seto": {"mojable": "b", "rebrota": "nombre", "ventana": "f"},        # 7/12: `rebrota=<grupo>` raíces que rebrotan si su grupo no arde entero a la vez (Reactivo3D.rebrote_familia)
 	"contador": {"de": "celdas", "minimo": "f", "modelo": "s:placa|totem", "solido": "b"},
-	"cuerda": {"sostiene": "id"},
+	"cuerda": {"sostiene": "id", "tendida": "celdas"},      # 26/12: `tendida=` una mecha por el suelo (objetos/cuerda_mecha_3d.gd)
 	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "carga": "b", "sale": "b","debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.

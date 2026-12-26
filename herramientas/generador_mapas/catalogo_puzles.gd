@@ -594,7 +594,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"contador": {"de": "celdas", "minimo": "nada", "modelo": "nada"},
 	"cristal": {"cada": "nada", "alcance": "nada"},
 	"cuenca": {"celdas": "celdas", "nivel": "nada", "fijo": "nada", "fondo": "nada", "bordes": "nada", "estable": "nada", "tau": "nada"},
-	"cuerda": {"sostiene": "nada"},
+	"cuerda": {"sostiene": "nada", "tendida": "celdas"},
 	"estatuas": {"celdas": "orden", "secuencia": "nada", "flag": "nada"},
 	"gatopedro": {},
 	"geoda": {"flag": "nada", "escala": "nada", "cerca": "nada"},
