@@ -1595,6 +1595,22 @@ func _materia_haz(ctx: Dictionary) -> int:
 	return celdas.size()
 
 
+## 26/12 (Fase 6): libera la casilla `c` dentro de `segundos`, aunque este nodo ya no exista, pero SOLO si el nivel sigue siendo el mismo: el reloj es del árbol y sobrevivía al viaje, así que
+## abría la casilla de las mismas coordenadas en el nivel siguiente (una pared o una puerta).
+func _liberar_luego(c: Vector2i, segundos: float) -> void:
+	var de: int = _id_mundo()
+	get_tree().create_timer(maxf(segundos, 0.001), false).timeout.connect(HechizoVivo._liberar_si_es.bind(de, c))
+
+
+static func _id_mundo() -> int:
+	return Terreno3D.mundo_s.get_instance_id() if is_instance_valid(Terreno3D.mundo_s) else 0
+
+
+static func _liberar_si_es(de: int, c: Vector2i) -> void:
+	if _id_mundo() == de:
+		Lanzador3D.liberar_celda(c)
+
+
 ## Ejecuta `f` dentro de `t` s (de juego: respeta la pausa y el time_scale). El nodo no se borra hasta que se hayan cumplido todos sus retrasos.
 func _despues(t: float, f: Callable) -> void:
 	if t <= 0.001:
@@ -2069,7 +2085,7 @@ func _materia_solido(ctx: Dictionary) -> int:
 					puestos += 1
 		elif Lanzador3D.en_mapa(cc) and not Lanzador3D.es_agua(cc) and not Lanzador3D.bloqueada(cc):
 			Lanzador3D.bloquear_celda(cc)
-			lanz._despues(persiste, Lanzador3D.liberar_celda.bind(cc))      # la casilla se libera aunque este nodo ya no exista
+			_liberar_luego(cc, persiste)      # la casilla se libera aunque este nodo ya no exista
 			puestos += int(ctx["niveles"])
 	if puestos > 0 and not rune.pisable:
 		SonidoPersistencia3D.temporal(lanz.mundo, String(ctx["elemento"]), ctx["origen"], persiste, linaje)

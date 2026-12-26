@@ -113,7 +113,10 @@ func _morir(ahogado: bool = false) -> void:
 	tw.tween_callback(_retirar_cuerpo)
 
 func _retirar_cuerpo() -> void:
+	const Soltar = preload("res://presentacion/soltar_materiales.gd")
+	Soltar.de(self)
 	if is_instance_valid(pj):
+		Soltar.de(pj)
 		pj.queue_free()
 	queue_free()
 

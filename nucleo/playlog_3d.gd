@@ -61,7 +61,26 @@ static func gesto(clase: String, texto: String = "") -> void:
 	PlayLog.event("gesto_3d", {"clase": clase, "detalle": texto.left(80)})
 
 
-static func manifestaciones(n: int, forma: String, elemento: String) -> void:
+static var por_forma_interna: Dictionary = {}
+
+static func forma_jugada(glifos: Variant) -> String:
+	var g: Array = []
+	for id in glifos:
+		g.append({"linea_x": "haz", "linea": "haz", "linea_z": "muro"}.get(id, id))
+	if g.has("muro") and g.count("muro") >= g.count("haz") and not g.has("suelo"):
+		return "muro"
+	if g.has("haz") and not g.has("flecha"):
+		return "haz"
+	for id in ["suelo", "rebote", "buscar", "perforar", "retorno", "flecha", "raido"]:
+		if g.has(id):
+			return String(id)
+	return "toque" if g.is_empty() else String(g[0])
+
+
+static func manifestaciones(n: int, forma: String, elemento: String, glifos: Variant = null) -> void:
+	por_forma_interna[forma] = int(por_forma_interna.get(forma, 0)) + 1
+	if glifos != null:
+		forma = forma_jugada(glifos)
 	lanzamientos += 1
 	manifestaciones_total += n
 	manifestaciones_max = maxi(manifestaciones_max, n)
@@ -76,6 +95,7 @@ static func reiniciar() -> void:
 	manifestaciones_total = 0
 	manifestaciones_max = 0
 	por_forma.clear()
+	por_forma_interna.clear()
 	por_elemento.clear()
 	errores_total = 0
 	avisos_total = 0
@@ -448,7 +468,7 @@ func resumen() -> Dictionary:
 		"gestos": gestos.duplicate(), "gestos_total": gtot,
 		"tasa_reconocido": snappedf(float(gestos["reconocido"]) / float(maxi(gtot, 1)), 0.01),
 		"hechizos": lanzamientos, "manifestaciones": manifestaciones_total,
-		"manifestaciones_max": manifestaciones_max, "por_forma": por_forma.duplicate(),
+		"manifestaciones_max": manifestaciones_max, "por_forma": por_forma.duplicate(), "por_forma_interna": por_forma_interna.duplicate(),
 		"por_elemento": por_elemento.duplicate(), "errores": errores_total, "avisos": avisos_total,
 	}
 

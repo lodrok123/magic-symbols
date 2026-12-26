@@ -235,7 +235,7 @@ static func alfa_fundido(arbol: SceneTree) -> float:
 ## Empieza el viaje a `destino` («Nivel:entrada») desde la escena `mundo` (la raíz del nivel). Devuelve false, sin hacer nada, si ya hay un viaje en curso, si
 ## `destino` está mal escrito o si ese nivel no existe todavía (avisa por consola). El viaje sigue solo (fundido, cargar, colocar, fundido).
 static func ir_a(mundo: Node, destino: String) -> bool:
-	if en_curso or mundo == null or not mundo.is_inside_tree():
+	if en_curso or entrando or mundo == null or not mundo.is_inside_tree():      # 26/12 (Fase 6): `entrando`: tampoco mientras se cambia de escena por «Reiniciar» o «Salir al menú»
 		return false
 	var p: PackedStringArray = partir(destino)
 	if p.is_empty():
@@ -627,3 +627,24 @@ static func _fundir(negro: ColorRect, alfa: float) -> void:
 	if rotulo != null:
 		tw.parallel().tween_property(rotulo, "modulate:a", alfa, T_FUNDIDO)
 	await tw.finished
+
+## Orden de primera visita, sin duplicar ni perder el destino final.
+static func niveles_validacion() -> Array:
+	var ids: Array = []
+	for tramo in RUTA_DEMO:
+		for id in [String(tramo[0]), String(tramo[2]).get_slice(SEPARADOR, 0)]:
+			if not ids.has(id):
+				ids.append(id)
+	for id in SUBNIVELES:
+		if not ids.has(id):
+			ids.append(id)
+	return ids
+
+
+static func escenas_validacion() -> PackedStringArray:
+	var rutas := PackedStringArray()
+	for id in niveles_validacion():
+		var archivo: String = escena_de(id) if existe(id) else ""
+		print("Ruta: %s -> %s" % [id, archivo])
+		rutas.append(archivo if archivo != "" else "res://FALTA_" + String(id))
+	return rutas

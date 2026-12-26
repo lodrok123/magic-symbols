@@ -528,6 +528,7 @@ func cambiar_visual(nuevo: Node3D, datos: Array = []) -> void:
 	if visual != null and is_instance_valid(visual):
 		if visual.get_parent() == self:
 			remove_child(visual)
+		preload("res://presentacion/soltar_materiales.gd").de(visual)
 		visual.queue_free()
 	_mats.clear()
 	_sprites.clear()

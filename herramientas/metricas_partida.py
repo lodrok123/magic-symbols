@@ -334,6 +334,80 @@ def tabla_niveles(por_nivel):
     return L
 
 
+def diagnostico(ev):
+    """Una fila por transición, incluyendo errores antes de nivel_info."""
+    visitas = []
+    actual = None
+    for e in ev:
+        tipo = e.get("evento")
+        if tipo == "inicio_partida":
+            actual = None
+        elif tipo == "transicion":
+            actual = {"de": e.get("de", "?"), "a": e.get("a", "?"),
+                      "t": e.get("t", 0), "errores": []}
+            visitas.append(actual)
+        elif tipo == "nivel_info" and actual and e.get("nivel") != actual["a"]:
+            actual = None
+        elif actual and tipo == "consola" and e.get("tipo") == "error":
+            actual["errores"].append(e)
+    return visitas
+
+
+def alias_piezas(nivel):
+    """En registros antiguos solo hay tipo. Desambiguar únicamente si es único."""
+    if not re.fullmatch(r"\w+", nivel):
+        return {}
+    mapa = os.path.join(MAPAS, nivel + ".txt")
+    if not os.path.isfile(mapa):
+        return {}
+    nombres = collections.defaultdict(set)
+    with open(mapa, encoding="utf8") as f:
+        for linea in f:
+            m = re.match(r";\s*pieza\s+(\w+)\s+.*\btipo=(\w+)", linea)
+            if m:
+                nombres[m[2]].add(m[1])
+    return {tipo: next(iter(ids)) for tipo, ids in nombres.items() if len(ids) == 1}
+
+
+def impactos(ev, nivel=""):
+    """Comparar solo piezas del mismo mecanismo, en orden de registro."""
+    alias = alias_piezas(nivel)
+    abiertas = set()
+    conteo = collections.Counter()
+    for e in ev:
+        tipo = e.get("evento")
+        if tipo in ("inicio_partida", "nivel_info"):
+            abiertas.clear()
+            alias = alias_piezas(e.get("nivel") or "")
+        if tipo == "puzle_logro" and e.get("senal") in CIERRAN:
+            pieza = e.get("pieza", "")
+            grupo = re.match(r"^(cats?\d+)_(?:rj|puerta|reja)$", pieza)
+            if grupo:
+                abiertas.add(grupo[1])
+        if tipo != "golpe_objeto" or e.get("reacciona") is not False:
+            continue
+        obj = e.get("objeto", "?")
+        grupo = re.match(r"^(cats?\d+)_", e.get("pieza") or alias.get(obj,obj))
+        clave = grupo[1] if grupo else None
+        fase = ("después" if clave in abiertas else "antes") if clave else "sin asociar"
+        conteo[obj, e.get("elemento", "?"), fase] += 1
+    return conteo
+
+
+def tabla_transiciones(ev):
+    filas = diagnostico(ev)
+    if not filas:
+        return []
+    out = ["## Transiciones y errores", ""]
+    for v in filas:
+        out.append("- %.2f s · %s → %s · %d errores" %
+                   (v["t"], v["de"], v["a"], len(v["errores"])))
+        for e in v["errores"]:
+            out.append("  - %.2f s (+%.2f s) · %s · %s" %
+                       (e["t"], e["t"] - v["t"], e.get("donde", "?"), e.get("texto", "")))
+    return out + [""]
+
+
 def resumen_tramo(t):
     ev = t["ev"]
     info = t["info"]
@@ -353,6 +427,11 @@ def resumen_tramo(t):
     if flags:
         L.append("- Consigue (flags): " + " · ".join("%s %s" % (mmss(e["t"]), e["nombre"]) for e in flags[:40]))
     casts = [e for e in ev if e.get("evento") == "cast"]
+    formas = collections.Counter(hechizo(e.get("elemento", "?"), e.get("glifos", [])) for e in casts)
+    if formas:
+        L.append("- Formas usadas · " + " · ".join("%s ×%d" % kv for kv in formas.most_common()))
+    for (obj, elemento, fase), n in sorted(impactos(ev, t["nivel"]).items()):
+        L.append("- Sin reacción · %s · %s · %s · %d" % (obj, elemento, fase, n))
     rec = collections.Counter(receta(e) for e in casts)
     if rec:
         L.append("- Hechizos (%d): %s" % (len(casts), " · ".join("%s ×%d" % kv for kv in rec.most_common(12))))
@@ -384,7 +463,7 @@ def resumen_tramo(t):
     for a in atascos(ev):
         L.append("- **Atasco**: %s en %s (casilla %s), %s sin conseguir nada" % (mmss(a["t0"]), a["zona"], a["celda"], mmss(a["dura"])))
     for r in repeticiones(ev):
-        L.append("- **Prueba y error**: %s en %s, %s ×%d en un minuto sin resultado" % (mmss(r["t0"]), r["zona"], r["receta"], r["n"]))
+        L.append("- **Repetición**: %s en %s, %s ×%d en un minuto sin cambio de progreso registrado" % (mmss(r["t0"]), r["zona"], r["receta"], r["n"]))
     err = sum(1 for e in ev if e.get("evento") == "consola" and e.get("tipo") == "error")
     if err:
         L.append("- Errores en consola: %d" % err)
@@ -411,6 +490,7 @@ def main():
         return
     ev = leer(p)
     L = ["# Métricas de %s" % os.path.basename(p), ""]
+    L += tabla_transiciones(ev)
     por_nivel = {}
     for t in tramos(ev):
         L += resumen_tramo(t) + [""]

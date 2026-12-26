@@ -1,3 +1,4 @@
+## Por defecto, ruta actual y ramales. Usar -- prototipos para la lista histórica.
 extends "res://herramientas/escenario_base.gd"
 ## COHERENCIA DE COLISIONES DE UN MAPA ENTERO (12/11, Pablo: «las colisiones MUY próximas al tamaño del asset; ni muros invisibles ni colisiones que no
 ## se sientan coherentes» y «un test para mapas, que no haya que revisarlo playtesteando»). Sin ventana:
@@ -66,9 +67,11 @@ var _tris_id: Dictionary = {}
 func _escenario() -> void:
 	var lista: PackedStringArray = OS.get_cmdline_user_args()
 	if lista.is_empty():
+		lista = Niveles.escenas_validacion()
+	elif lista.size() == 1 and lista[0] == "prototipos":
 		lista = MAPAS
 	for nombre in lista:
-		var ruta: String = "res://escenas/%s.tscn" % String(nombre).trim_suffix(".tscn")
+		var ruta: String = String(nombre) if String(nombre).begins_with("res://") else "res://escenas/%s.tscn" % String(nombre).trim_suffix(".tscn")
 		var usar_escena: bool = true
 		if not ResourceLoader.exists(ruta) and Niveles.existe(String(nombre)):
 			# 20/12: los niveles del generador y de la ruta (Bosque01Prototipo01, Cueva_Terrafina…): su escena de nivel; el horneado si lo hay, si no las letras.

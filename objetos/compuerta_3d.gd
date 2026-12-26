@@ -46,6 +46,8 @@ var tarda: float = 0.0                     ## 26/11: s que debe tardar en pasar 
 var estrecha: bool = true                  ## abierta, deja pasar el agua solo por el trocito central (AguaSim3D.abrir_solo): el trasvase es
                                            ## 3 veces más lento que con la casilla entera (15/10, Pablo: «el llenado tiene que ser más progresivo»)
 var _losa: MeshInstance3D = null
+var _tw_losa: Tween = null                 ## 26/12 (Fase 6): lo que se está moviendo; abrir y cerrar seguido dejaba dos animaciones tirando de la misma losa
+var _tw_hielo: Tween = null
 var _y_cerrada: float = 0.0
 ## 26/11 (Pablo: «una pared que bloquea una masa de agua; al explotar un barril la pared se destruye y deja pasar el agua»): `modelo = "muro"`
 ## dibuja el muro de sillares del muro agrietado (MuroAgrietado3D.MODELO_MURO) en vez de la losa o el pedrusco; al abrirse se hace añicos
@@ -219,6 +221,7 @@ func _estado_pieza(animar: bool) -> void:
 	else:
 		_pieza.poner_estado("derritiendose", true)
 		var tw: Tween = create_tween()
+		_tw_hielo = tw
 		tw.tween_interval(PiezaPuzle3D.T_DERRETIR)
 		tw.tween_callback(func() -> void:
 			if abierta and is_instance_valid(_pieza):
@@ -404,6 +407,9 @@ func _lados_paso() -> Array:
 
 ## Lleva el estado al mundo (simulación + cauces abiertos) y a la losa.
 func _aplicar(animar: bool) -> void:
+	for t: Tween in [_tw_losa, _tw_hielo]:
+		if t != null and t.is_valid():
+			t.kill()
 	var sim: AguaSim3D = Terreno3D.agua_sim
 	if abierta:
 		Terreno3D.cauces_abiertos[celda] = true
@@ -435,6 +441,7 @@ func _aplicar(animar: bool) -> void:
 	var y_obj: float = _y_cerrada - (ALTO + Terreno3D.LECHO_AGUA) * 0.92 if abierta else _y_cerrada
 	if animar and is_inside_tree():
 		var tw: Tween = create_tween()
+		_tw_losa = tw
 		tw.tween_property(_losa, "position:y", y_obj, T_MOVER).set_trans(Tween.TRANS_SINE)
 		tw.tween_callback(func() -> void:
 			if hoja_de_piedra():

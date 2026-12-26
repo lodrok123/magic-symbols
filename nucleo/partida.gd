@@ -89,6 +89,7 @@ const RADIO_JEFE_GUARDAR: float = 40.0
 ## true mientras `cargar` reparte las flags: ahí no se programa ningún autoguardado.
 static var cargando: bool = false
 static var _auto_programado: bool = false
+static var _generacion_auto: int = 0            ## 26/12 (Fase 6): sube al empezar o cargar una partida; un autoguardado programado por la anterior ya no cuenta
 
 static var _segundos_base: float = 0.0           ## lo jugado según el último archivo cargado/guardado
 static var _t0_ms: int = 0                       ## ticks (ms) en los que empezó a contar `_segundos_base`
@@ -135,7 +136,9 @@ static func guardar(ranura: int = -1, extra: Dictionary = {}) -> bool:
 	var dic: Dictionary = reunir(r, extra)
 	var dir_abs: String = ProjectSettings.globalize_path(carpeta)
 	if not DirAccess.dir_exists_absolute(dir_abs):
-		DirAccess.make_dir_recursive_absolute(dir_abs)
+		if DirAccess.make_dir_recursive_absolute(dir_abs) != OK:
+			push_warning("Partida: no se pudo crear el directorio de guardado")
+			return false
 	var destino: String = ruta(r)
 	var tmp: String = destino + ".tmp"
 	var fa := FileAccess.open(tmp, FileAccess.WRITE)
@@ -143,7 +146,13 @@ static func guardar(ranura: int = -1, extra: Dictionary = {}) -> bool:
 		push_warning("Partida.guardar: no se pudo abrir %s" % tmp)
 		return false
 	fa.store_string(JSON.stringify(dic, "  "))
+	fa.flush()
+	var fallo_escritura: Error = fa.get_error()
 	fa.close()
+	if fallo_escritura != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		push_warning("Partida: escritura incompleta en %s" % tmp)
+		return false
 	var tmp_abs: String = ProjectSettings.globalize_path(tmp)
 	if _validar(_leer_archivo(tmp), tmp).is_empty():
 		push_warning("Partida.guardar: el temporal %s no se lee bien; la partida anterior se queda como estaba" % tmp)
@@ -151,19 +160,33 @@ static func guardar(ranura: int = -1, extra: Dictionary = {}) -> bool:
 		return false
 	var destino_abs: String = ProjectSettings.globalize_path(destino)
 	var anterior_abs: String = ProjectSettings.globalize_path(ruta_anterior(r))
-	var apartada: bool = false
+	var retirada: String = ""
 	if FileAccess.file_exists(destino):
-		if FileAccess.file_exists(ruta_anterior(r)):
-			DirAccess.remove_absolute(anterior_abs)          # la copia de hace dos guardados ya no hace falta: la principal de ahora es buena
-		apartada = DirAccess.rename_absolute(destino_abs, anterior_abs) == OK
-		if not apartada:
-			push_warning("Partida.guardar: no se pudo apartar %s; no se sobrescribe" % destino)
+		var original: Variant = _leer_archivo(destino)
+		if original is Dictionary and original.has("version") and not _version_compatible(original["version"]):
+			push_warning("Partida: versión incompatible, no se sustituye %s" % destino)
+			DirAccess.remove_absolute(tmp_abs)
+			return false
+		if _validar(original, destino).is_empty():
+			# Nunca rotar un fichero roto sobre la última copia legible.
+			retirada = destino_abs + ".danada_" + str(Time.get_ticks_usec())
+			if FileAccess.file_exists(retirada):
+				DirAccess.remove_absolute(tmp_abs)
+				return false
+		else:
+			retirada = anterior_abs
+			if FileAccess.file_exists(retirada) and DirAccess.remove_absolute(retirada) != OK:
+				push_warning("Partida: no se pudo rotar la copia anterior")
+				DirAccess.remove_absolute(tmp_abs)
+				return false
+		if DirAccess.rename_absolute(destino_abs, retirada) != OK:
+			push_warning("Partida: no se pudo apartar %s" % destino)
 			DirAccess.remove_absolute(tmp_abs)
 			return false
 	if DirAccess.rename_absolute(tmp_abs, destino_abs) != OK:
-		push_warning("Partida.guardar: no se pudo renombrar %s" % tmp)
-		if apartada:
-			DirAccess.rename_absolute(anterior_abs, destino_abs)   # la partida de antes vuelve a ser la principal
+		push_warning("Partida: no se publicó %s" % tmp)
+		if retirada != "" and DirAccess.rename_absolute(retirada, destino_abs) != OK:
+			push_error("Partida: restauración manual necesaria. Se conservan %s y %s" % [retirada, tmp])
 		return false
 	_segundos_base = float(dic["meta"]["segundos_jugados"])
 	_t0_ms = Time.get_ticks_msec()
@@ -235,6 +258,7 @@ static func cargar(ranura: int = -1) -> Dictionary:
 	var d: Dictionary = leer(r)
 	if d.is_empty():
 		return {}
+	_invalidar_autoguardado()
 	var est: Dictionary = {
 		"bolsa": d.get("bolsa", {}), "mejoras": d.get("mejoras", {}),
 		"tiendas": _dic(d.get("tiendas", {})),
@@ -299,12 +323,20 @@ static func _leer_archivo(p: String) -> Variant:
 
 
 ## ¿Es una partida que se puede cargar? Diccionario, versión conocida, con las secciones esenciales y cada sección del tipo correcto. `{}` si no (avisa).
+static func _numero_valido(v: Variant) -> bool:
+	return (v is int or v is float) and is_finite(float(v))
+
+
+static func _version_compatible(v: Variant) -> bool:
+	return _numero_valido(v) and float(v) == floorf(float(v)) and VERSIONES_LEIBLES.has(int(v))
+
+
 static func _validar(d: Variant, p: String) -> Dictionary:
 	if not (d is Dictionary):
 		push_warning("Partida.leer: %s no es una partida válida (JSON roto)" % p)
 		return {}
 	var dic: Dictionary = d
-	if not VERSIONES_LEIBLES.has(int(dic.get("version", -1))):
+	if not _version_compatible(dic.get("version", -1)):
 		push_warning("Partida.leer: %s es de la versión %s y solo se conoce la %d (y la 2)" % [p, str(dic.get("version", "?")), VERSION])
 		return {}
 	for s in SECCIONES_ESENCIALES:
@@ -315,6 +347,24 @@ static func _validar(d: Variant, p: String) -> Dictionary:
 		if dic.has(s) and not (dic[s] is Dictionary):
 			push_warning("Partida.leer: en %s la sección «%s» no es un diccionario" % [p, s])
 			return {}
+	for par in [["meta", "hora_dia"], ["meta", "segundos_jugados"], ["jugadora", "vida"], ["jugadora", "aguante"], ["tinta", "frascos"]]:
+		var grupo: Dictionary = dic.get(par[0], {})
+		if grupo.has(par[1]) and not _numero_valido(grupo[par[1]]):
+			push_warning("Partida: valor no numérico en %s/%s" % [p, par[1]])
+			return {}
+	var j: Dictionary = dic["jugadora"]
+	for clave in ["mapa_actual", "entrada"]:
+		if j.has(clave) and not (j[clave] is String):
+			return {}
+	if j.has("ropa_puesta") and not (j["ropa_puesta"] is Array):
+		return {}
+	if j.has("posicion"):
+		var pos: Variant = j["posicion"]
+		if not (pos is Array) or pos.size() < 3:
+			return {}
+		for eje in range(3):
+			if not _numero_valido(pos[eje]):
+				return {}
 	return dic
 
 
@@ -398,8 +448,16 @@ static func ranura_mas_reciente() -> int:
 	return RANURA_AUTO if _cuando(d0) > _cuando(d1) else 1
 
 
+## 26/12 (Fase 6): olvida el autoguardado por progreso que estuviera esperando sus 2 s. Sin esto, una flag puesta justo antes de «Salir al menú» y «Partida nueva» guardaba la nueva en la «auto».
+static func _invalidar_autoguardado() -> void:
+	_generacion_auto += 1
+	_auto_programado = false
+	diferido = false
+
+
 ## Pone a cero los sistemas que viven en singletons (oro, mochila, flags, misiones, glifos, estadísticas): una partida nueva empieza limpia aunque se llegue desde otra (Salir al menú).
 static func nueva() -> void:
+	_invalidar_autoguardado()
 	Estado.nuevo()
 	Flags.nuevo()
 	Misiones.nuevo()
@@ -424,6 +482,7 @@ static func nueva() -> void:
 
 ## Prepara «Continuar»/«Cargar»: el próximo nivel que arranque carga la ranura `n` (los puntos de guardado siguen escribiendo en `ranura_actual`).
 static func preparar_carga(n: int) -> void:
+	_invalidar_autoguardado()
 	continuar = true
 	ranura_a_cargar = n
 
@@ -493,8 +552,11 @@ static func aplicar_continuar(mundo_nivel: Node, jug: Node) -> bool:
 			(pj as Object).call("vestir_por_defecto")
 	var pos: Array = j.get("posicion", []) as Array
 	var por_entrada: bool = String(_dic(d.get("meta", {})).get("punto", "")) == PUNTO_VIAJE        # el autoguardado de un viaje apunta a la ENTRADA del nivel nuevo, no a la salida del viejo
-	if String(j.get("mapa_actual", "")) == nivel and pos.size() >= 3 and not por_entrada:
-		var p := Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+	var p := Vector3(float(pos[0]), float(pos[1]), float(pos[2])) if pos.size() >= 3 else Vector3.ZERO
+	# 26/12 (Fase 6): si el mapa ha cambiado y aquel sitio ya no existe, a la entrada. NO se mira si la casilla está bloqueada: con las colisiones por forma se anda por casillas «bloqueadas»
+	# (junto a una pared, una puerta abierta) y se perdería el sitio bueno.
+	var hay_sitio: bool = pos.size() >= 3 and (not Terreno3D.hay_mundo() or Terreno3D.en_mapa(mundo_nivel.call("_celda_de", p)))
+	if String(j.get("mapa_actual", "")) == nivel and hay_sitio and not por_entrada:
 		mundo_nivel.call("ir_a", mundo_nivel.call("_celda_de", p))
 		(mundo_nivel.get("_jugador") as Node3D).position = p
 		(jug as Node3D).position = p
@@ -587,10 +649,12 @@ static func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
 	if arbol == null:
 		return
 	_auto_programado = true
-	arbol.create_timer(AGRUPAR_FLAGS_S, false).timeout.connect(_autoguardar_por_flags)      # false: no corre con el árbol en pausa
+	arbol.create_timer(AGRUPAR_FLAGS_S, false).timeout.connect(_autoguardar_por_flags.bind(_generacion_auto))      # false: no corre con el árbol en pausa
 
 
-static func _autoguardar_por_flags() -> void:
+static func _autoguardar_por_flags(generacion: int) -> void:
+	if generacion != _generacion_auto:
+		return
 	_auto_programado = false
 	autoguardar_seguro(Engine.get_main_loop() as SceneTree, "flag")
 

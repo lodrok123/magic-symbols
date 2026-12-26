@@ -1,3 +1,4 @@
+## Por defecto, ruta actual y ramales. Usar -- prototipos para la lista histórica.
 extends "res://herramientas/medir_impacto_hechizos.gd"
 ## COLISIONES FANTASMA DE LOS HECHIZOS (20/12/2026, Pablo: «revisa el juego en varios casos y detecta colisiones fantasma con los distintos hechizos y formas;
 ## el objetivo es eliminarlas, por sistema»). Sin ventana:
@@ -22,6 +23,7 @@ const FORMAS: Array = [
 	["fuego", ["flecha"], "fuego·flecha"],
 	["fuego", ["flecha", "rebote"], "fuego·flecha·rebote"],
 	["fuego", ["linea_x"], "fuego·haz"],
+	["agua", ["linea_x", "linea_x"], "agua doble haz"],
 	["agua", ["flecha"], "agua·flecha"],
 	["tierra", ["flecha"], "tierra·flecha"],
 ]
@@ -51,11 +53,13 @@ func _escenario() -> void:
 		else:
 			lista.append(a)
 	if lista.is_empty():
+		lista = Niveles.escenas_validacion()
+	elif lista.size() == 1 and lista[0] == "prototipos":
 		lista = MAPAS_RUTA
 	for nombre in lista:
-		var ruta: String = "res://escenas/%s.tscn" % String(nombre).trim_suffix(".tscn")
+		var ruta: String = String(nombre) if String(nombre).begins_with("res://") else "res://escenas/%s.tscn" % String(nombre).trim_suffix(".tscn")
 		if not ResourceLoader.exists(ruta):
-			_aviso("no existe %s" % ruta)
+			_ok("existe %s" % ruta, false)
 			continue
 		await _mapa_fantasmas(ruta)
 	print("")
