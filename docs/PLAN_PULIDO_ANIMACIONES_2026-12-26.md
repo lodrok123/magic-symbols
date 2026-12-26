@@ -18,6 +18,27 @@ Revisión hecha sobre `demo/puzles-por-bioma` (54da73e0, 26/12), que es lo más 
 
 Para el loberno se planeó `Idle_2_HeadLow`; se cambió porque en los 0,55 s del aviso apenas baja la cabeza.
 Prueba: `herramientas/prueba_pulido_animaciones.gd`. Capturas: `docs/pulido_animaciones_2026-12-26/fase1_*.jpg` (dibujadas por software y sin decorado).
+### Más acciones de Mid en el juego (fase 2, primera parte)
+
+Todas se apagan juntas con `Pj3D.REACCIONES_MID = false`. No cambian daño, tiempos ni control. Código: `jugador/reacciones_mid.gd`.
+
+| Acción de Mid | Cuándo se ve | Retoque |
+|---|---|---|
+| `11_02_bloqueo` | La guardia para un golpe, estando quieta | ×2,4 |
+| `11_03_contrahechizo` | Guardia perfecta, estando quieta | ×1,5 y empieza cerca del empujón |
+| `12_02_conjuro_interrumpido` | Un golpe normal con el libro abierto: se tambalea sin soltarlo. No cancela el conjuro | ×1,7 |
+| `03_07_aterrizaje_carrera` | Toca suelo corriendo y enlaza con la zancada | — |
+
+**Se quedan en el laboratorio:**
+
+- `03_06_aterrizaje_fuerte`: probado; el aterrizaje actual se agacha mucho más.
+- El resto del salto: el juego ya tiene despegue, aire y aterrizaje.
+- `04` a `09` (conjuros): el juego lanza con `CasteoLibro3D`; meterlos sería sustituirlo, y muchos se parecen demasiado.
+- `10` (reposos): se mueven unos 3°, no se ven.
+- `11_01`, `11_04`, `12_03` y `12_04`: transiciones que no se distinguen, o una demostración encadenada.
+
+**Nadar:** sin tocar. Pablo no ha decidido que se pueda (26/12). Mid no trae ninguna acción de nadar.
+
 **Falta jugarlo**: ritmo, peso y cómo se ve con la cámara y la luz del juego.
 
 ## 1. Lo más flojo, por orden
@@ -79,7 +100,7 @@ Tamaño: **S** = un cambio acotado · **M** = varios clips o archivos · **L** =
 **Hecho cuando:** `prueba_empujado_goblin` da 0 fallos, el daño del golpe F cae en el fotograma del impacto y las pruebas del loberno siguen igual.
 
 ### Fase 2 · Mid: menos gestos y más claros
-- [ ] **M** Enganchar primero lo que falta: conjuro interrumpido, contrahechizo y bloqueo, exagerados.
+- [x] **M** Enganchar primero lo que falta: conjuro interrumpido, contrahechizo y bloqueo, exagerados.
 - [ ] **M** Reducir los conjuros a 4 familias de silueta: **frente** (flecha, haz, línea), **alza** (muro, pilar, barrera), **suelo** (suelo, tierra) y **abre** (área, esfera). El elemento cambia ritmo y efectos, no la pose.
 - [ ] **M** Dar peso a las piernas: paso o flexión antes del impacto y retroceso después.
 

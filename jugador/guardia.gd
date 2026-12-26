@@ -746,6 +746,7 @@ func _recibir(cantidad: float, desde: Vector3, es_proyectil: bool, quien: String
 func _efecto_parada(desde: Vector3, contacto: Vector3) -> void:
 	_destello = 1.0
 	Sensacion3D.golpe_bloqueado(j)                  # destello azulado, rótulo «Bloqueado» y un temblor mínimo (los de cualquier protección)
+	j.reaccionar("bloqueo")
 	_sonido("escudo_golpe")
 	_chispa(_impacto_hoja(contacto if contacto != Vector3.ZERO else desde, false))
 	if infusion != "tierra":
@@ -754,6 +755,7 @@ func _efecto_parada(desde: Vector3, contacto: Vector3) -> void:
 
 func _efecto_perfecta(desde: Vector3, es_proyectil: bool, contacto: Vector3) -> void:
 	_destello = 1.0
+	j.reaccionar("perfecta")
 	var color: Color = COLOR_PERFECTA if infusion=="" else TINTES[infusion].lightened(0.32)
 	_flotante("¡Perfecta!", color, 1.2)
 	_sonido(SONIDO_PERFECTA)                         # 6/12 (revisión SFX, P03 B): una sola confirmación; sustituye a «sello_ok» + «escudo_golpe»
