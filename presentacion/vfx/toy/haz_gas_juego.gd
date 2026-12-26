@@ -446,7 +446,24 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 			# del tronco. Cerrar el dominio desde la cara tocada hasta su fondo.
 			if tope.normal != Vector3.ZERO:
 				var fondo := g.mundo_tam.length() * g.metros_por_unidad
-				_caja(r, inv, p + dir * fondo * 0.5, Vector3(fondo * 0.5, fondo, fondo), dir, dir.cross(Vector3.UP))
+				var emp: Node3D = _empujable_en(g.get_tree(), p + dir * cas * 0.3) if g.is_inside_tree() else null
+				if emp != null:
+					# 26/12/2026 (Pablo: «que el impacto sobre los distintos objetos sea consistente»): contra una ROCA o un BLOQUE empujable el cierre era
+					# una pared sin fin (a lo ancho y a lo alto): el fuego se cortaba en un plano recto delante del objeto y no lo envolvía (pasa la cara 0 %,
+					# cuando contra muro, barrera y cornisa pasa el 73-91 %). Ahora el cierre mide lo que el objeto: desde la cara tocada, su ancho y su alto.
+					# El gas lo rodea por los lados y por encima como a cualquier otro sólido.
+					var semi_e: Vector3 = Vector3.ONE * cas * 0.45
+					var top_e: float = suelo + cas * 0.9
+					for k in emp.find_children("*", "CollisionShape3D", true, false):
+						if (k as CollisionShape3D).shape is BoxShape3D:
+							semi_e = ((k as CollisionShape3D).shape as BoxShape3D).size * 0.5 * (k as Node3D).global_basis.get_scale()
+							top_e = (k as Node3D).global_position.y + semi_e.y
+							break
+					var lat_e: float = minf(maxf(semi_e.x, semi_e.z), cas * 0.5)
+					var y0_e: float = suelo - cas
+					_caja(r, inv, Vector3(p.x, (y0_e + top_e) * 0.5, p.z) + dir * lat_e, Vector3(lat_e, (top_e - y0_e) * 0.5, lat_e), dir, dir.cross(Vector3.UP))
+				else:
+					_caja(r, inv, p + dir * fondo * 0.5, Vector3(fondo * 0.5, fondo, fondo), dir, dir.cross(Vector3.UP))
 		elif Terreno3D.en_mapa(cel) and not Terreno3D.celda_solida(cel, 0):
 			# el haz se paró contra algo que no es una casilla (una barrera ᛜ): una pared fina en el punto del choque
 			var perp: Vector3 = dir.cross(Vector3.UP).normalized()

@@ -105,6 +105,26 @@ Y de `prueba_haz_gas_reaccion.gd` (muro, 3 ᛁ; masa = lo que se abre fuera de l
 
 Hoja: `docs/capturas/vfx_en_juego/haz_gas_reaccion/HOJA_ANTES_DESPUES.jpg`.
 
+### 5.1 Repetida por la tarde con los cuatro elementos aceptados (26/12, commit fcede7a97)
+
+La misma `prueba_haz_gas_reaccion.gd`, ahora **con la GPU del portátil (RTX 4070)** y los valores nuevos (fuego «lanzallamas», agua «manguera», viento «vendaval»;
+el gas del rayo no cambió). Tres pasadas, idénticas. Ojo: la tabla de arriba se midió con render por software, así que parte de la diferencia puede ser de eso.
+
+| | reacción 1 | 0,7 | 0,4 | 0,15 | chorro |
+|---|---|---|---|---|---|
+| fuego | 1,27 m³ · 2,3 m de ancho | 0,92 · 1,9 | 0,77 · 1,7 | 0,63 · 1,8 | 98 % |
+| agua | 0,13 m³ · 1,7 m | | 0,04 · 1,3 | | 100 % |
+| rayo | 0,10 m³ · 2,1 m | | 0,01 · 1,1 | | 83 % |
+| viento | 0,15 m³ · 1,4 m | | 0,14 · 1,6 | | — |
+
+- **Fuego:** el choque entero es más pequeño que por la mañana (1,94 → 1,27 m³, 3,6 → 2,3 m de ancho) y el mínimo casi igual (0,57 → 0,63 m³): la escala se ha
+  comprimido. De reacción 1 a 0,4 la masa baja al 61 % (antes al 39 %). Sigue en orden (1 > 0,7 > 0,4 > 0,15) y pasa sus comprobaciones.
+- **Agua:** menos masa en todo (el agua se va antes) y la misma proporción (0,4 deja un tercio).
+- **Rayo:** masa y ancho iguales que por la mañana. Falla la comprobación 18 porque el chorro baja al 83 % con reacción 0,4 (tope ±15 %; por la mañana, 94 %).
+  El gas del rayo no se tocó hoy: sin comprobar si es la GPU frente al render por software.
+- **Viento:** sigue sin dejar masa; la reacción apenas lo cambia.
+- Los pesos de §1 no se han tocado.
+
 ## 6. Pruebas
 
 - Nueva: `herramientas/prueba_haz_gas_reaccion.gd`. Sin GPU (`--headless`): el ajuste, la tabla y el UBO. Con ventana: mide la masa del choque del gas real
@@ -118,3 +138,39 @@ Hoja: `docs/capturas/vfx_en_juego/haz_gas_reaccion/HOJA_ANTES_DESPUES.jpg`.
 - El viento apenas deja masa: su reacción solo afloja el abanico y el vórtice. Si se quiere más diferencia, es cosa de las cintas del dibujo.
 - El bloque empujable y el pilar siguen teniendo en el gas la casilla entera de 1,5 casillas de alto (así lo ve la lógica): el gas se abre contra esa columna,
   no contra el modelo. Ajustarlo al modelo sería otro trabajo (el campo de sólidos), no de la reacción.
+
+## 8. Coherencia del choque entre objetos (26/12, tarde)
+
+Pablo: «revisa también que el impacto sobre los materiales y distintos objetos sea consistente».
+
+Barrido: `herramientas/captura_haz_gas_objetos.gd` (con ventana). Hechizo real de 2 ᛁ, reacción encendida, los cuatro elementos contra muro de tierra, cornisa,
+roca, bloque, goblin y barrera. Hoja: `docs/capturas/vfx_en_juego/haz_gas_identidad/HOJA_OBJETOS.jpg`.
+
+**Corregido**
+
+- **Roca y bloque empujables:** el cierre del dominio era una pared sin fin delante del objeto; el fuego se cortaba en un plano recto y no lo envolvía
+  (pasa la cara 0 %, frente al 73-91 % de muro, barrera y cornisa). Ahora el cierre mide lo que el objeto (`HazGasJuego.primitivas_estaticas`): pasa la cara
+  83 % (roca) y 85 % (bloque) con reacción 1. El tronco y lo demás del contacto del bosque siguen con el cierre de antes.
+- **`prueba_haz_gas_juego.gd`:** sujetaba el chorro con el reloj real también en los haces que llevan el reloj de la escena (`simulado`); se quedaban vivos,
+  llenaban el tope de instancias y los cinco casos siguientes salían «sin gas». Eran fallos de la prueba, no del juego.
+
+**Tabla (reacción encendida, 2 ᛁ)**
+
+| objeto | lo que ve la reacción | reacción | fuego | agua | viento | rayo |
+|---|---|---|---|---|---|---|
+| muro de tierra | escalón | 0,45 | pasa 83 % | 10 % | 86 % | 25 % |
+| cornisa | escalón | 0,45 | 83 % | 10 % | 86 % | 25 % |
+| roca | bloque | 0,39 | 45 % | 19 % | 76 % | 1 % |
+| bloque | bloque | 0,39 | 48 % | 20 % | 76 % | 2 % |
+| barrera | barrera | 0,49 | 44 % | 0 % | 36 % | 17 % |
+| goblin | fuego y viento: aire (1,00) · agua y rayo: enemigo (0,32) | | atraviesa | 51 % | atraviesa | 0 % |
+
+(«pasa» = parte de la masa que queda más allá del plano de la cara; pensado para el fuego, en los demás es orientativo.)
+
+**Sin tocar, para decidir**
+
+- **Goblin:** fuego y viento lo atraviesan sin choque (la lógica no corta esos haces en un enemigo); agua y rayo se paran en él. Es de la lógica, no del dibujo.
+- **Muro de tierra de las pruebas:** con `apilar` 1 y 2 sale lo mismo (escalón 0,45) y no se ve en las capturas. Un muro de verdad (casilla bloqueada) y un
+  pilar (árbol, roca fija) no entran en este barrido; su clasificación sí la cubre `prueba_haz_gas_reaccion.gd` sin ventana.
+- **Agua contra la barrera:** se abre en lámina plana delante y no pasa nada al otro lado (0 %).
+- **Dragón** (`prueba_haz_gas_juego`): dos fallos (el dominio no se reutiliza entre relanzamientos; sin píxeles de fuego en la captura). Sin investigar.

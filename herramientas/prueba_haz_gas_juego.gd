@@ -140,14 +140,17 @@ func _caso(caso: String, c: Vector2i) -> void:
 	# Como en prueba_haz_gas_viento_rayo: se sujeta el chorro hasta que la SIMULACIÓN ha dado los pasos de T_MEDIDA y luego se suelta como siempre.
 	var e_gas: Dictionary = v.gas._gases.back()
 	var fin_real: int = int(e_gas["fin_haz"])
-	e_gas["fin_haz"] = Time.get_ticks_msec() + 600000
+	# 26/12/2026: los haces «simulados» (contacto del bosque: roca, bloque, tronco; o un cuerpo) llevan el reloj de la ESCENA (HazGasJuego._ms_bosque), no el
+	# real. Sujetarlos con el reloj real los dejaba vivos para siempre: llenaban MAX_INSTANCIAS y los casos siguientes salían sin gas (5 fallos falsos).
+	var simulado: bool = bool(e_gas.get("simulado", false))
+	e_gas["fin_haz"] = (int(v.gas._ms_bosque) if simulado else Time.get_ticks_msec()) + 600000
 	e_gas["fin_todo"] = int(e_gas["fin_haz"]) + 2500
 	g.chorro(true)
 	var tope: int = 0
 	while g.frame < int((T_MEDIDA - 0.3) * 60.0) + 2 and tope < 900:
 		await avanzar(1)
 		tope += 1
-	var ahora_ms: int = Time.get_ticks_msec()
+	var ahora_ms: int = int(v.gas._ms_bosque) if simulado else Time.get_ticks_msec()
 	e_gas["fin_haz"] = maxi(fin_real, ahora_ms + int((Hechizo.HAZ_DURA_S - T_MEDIDA) * 1000.0))
 	e_gas["fin_todo"] = int(e_gas["fin_haz"]) + int(HazGasJuego.APAGADO_S * 1000.0)
 	await RenderingServer.frame_post_draw
