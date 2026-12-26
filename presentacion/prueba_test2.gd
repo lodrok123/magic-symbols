@@ -264,6 +264,7 @@ func _ready() -> void:
 	if _velo != null and not _ya_precalentado:
 		vfx_estado.precalentar(_jugador.position)       # detrás del velo de «Preparando efectos…»: compila los siete efectos antes de jugar
 		CalentadorShaders.calentar(self)                # 20/12: y TODOS los shaders del juego (carga, estela, impactos, calor…), un cuadradito de cada uno
+		GlifoSueloVfx.CasillaViva.precalentar(self, _jugador.position)   # 26/12: la primera trampa de fuego o agua costaba 45-63 ms
 		# 22/12/2026: y los 23 shaders de compute del gas, que solo se compilaban al lanzar el primer haz (~0,4 s de parón). La caché de SPIR-V hace gratis la llamada de conectar().
 		if HazGasJuego.disponible():
 			HazGasSolver.precompilar()

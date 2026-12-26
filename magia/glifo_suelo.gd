@@ -443,7 +443,7 @@ static func _montar(lanzador: Lanzador3D, h: Hechizo, c: Vector2i, caso_: int, d
 func _dibujar() -> void:
 	match caso:
 		Caso.TRAMPA:
-			_vfx = GlifoSueloVfx.simbolo(color, _lado_m * GlifoSueloVfx.LADO_SIMBOLO_CAS)
+			_vfx = GlifoSueloVfx.trampa(elemento, color, _lado_m * GlifoSueloVfx.LADO_SIMBOLO_CAS)
 		Caso.CAPA_HIELO:
 			_vfx = GlifoSueloVfx.capa(true, _lado_m * 0.95)
 		Caso.CAPA_TIERRA:
