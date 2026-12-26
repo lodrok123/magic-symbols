@@ -18885,3 +18885,12 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **Sigilo, medido:** oculto se ve el 12,6 % (el modelo anterior, 16,6 %). Aun así, en la cueva oscura de `PtGlifos10` se le distingue; con el modelo anterior también pasaba. Sin tocar.
 - **No quedó igual que la lámina:** la cenefa cian se ve tenue de lejos, las lazadas de los zapatos son más pequeñas y, con los brazos muy arriba, la capa deja ver la camisa. Al morir, la punta de una daga asoma bajo el gorro y baja un momento 0,11 bajo el suelo.
 - **Falta:** jugarlo. Antes de exportar la demo, regenerar `docs/recorte_demo/usados.txt` con `python herramientas/recursos_ruta.py`: aún nombra la daga vieja y no las nuevas.
+
+## 26/12/2026 · Glifo de Suelo: la casilla viva, en el juego
+- **Decisión de Pablo:** la D, arreglando antes el agua entre matas.
+- **Hecho:** `presentacion/vfx/glifo_suelo/casilla_viva.gd` y sus shaders; `GlifoSueloVfx.trampa()` elige entre casilla viva (fuego y agua) y runa (los demás, o con `CASILLA_VIVA` apagado). A, B y C se quedan en el laboratorio.
+- **Agua:** ya no se proyecta; es una lámina a 9 cm del suelo y las matas asoman con su color. Mientras dura la trampa, la hierba `Hierba3D` de la casilla se encoge y luego vuelve exacta. Solo aspecto.
+- **Primera trampa:** se precalienta tras el velo; plantarla cuesta unos 5 ms. Si la sesión empieza en un nivel sin velo, unos 10-15 ms.
+- **Pruebas:** `prueba_casilla_viva` (nueva, con ventana), `prueba_glifo_suelo`, `prueba_posicion_pies`, `prueba_casillas_posicion` y `prueba_lanzamiento_rapido`, 0 fallos. Visto en PtPosicion, Bosque 02, Ruinas 01 y rampas. Ningún archivo queda fuera del recorte de la demo.
+- **Límite:** donde la vegetación no es `Hierba3D`, no se encoge.
+- **Falta:** jugarlo.
