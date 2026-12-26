@@ -23,19 +23,12 @@ const HORA_AMANECER: float = 7.0                     ## al vencerlo
 const PERIODO_SONDEO_S: float = 0.1
 const ESPERA_TRAS_LEER_S: float = 1.2                ## de cerrar la última hoja a que empiecen las vigas
 const ESPERA_AL_CARGAR_S: float = 1.5                ## idem si se entra con la última leída y las vigas sin ver
-const TOPE_ESCENA_S: float = 12.0                    ## seguro: pasado esto la escena salta al final
+const TOPE_ESCENA_S: float = 30.0                    ## seguro: pasado esto la escena salta al final
 const ALTO_VIGAS: float = 3.0                        ## u sobre el suelo de la casa
 const VIGA_LARGO: float = 9.4
 const VIGA_GROSOR: float = 0.26
 const VIGAS_Z: Array = [-2.2, -0.6]                  ## local de la casa
-const POS_CANOURO: Vector3 = Vector3(1.2, 3.13, -2.2)  ## sobre Viga0
-const MIRA_CANOURO: Vector3 = Vector3(1.2, 2.6, -2.2)  ## adonde mira la cámara
-const POS_SALTO: Vector3 = Vector3(-1.7, 0.0, -1.9)    ## delante del hogar
-const POS_HOGAR: Vector3 = Vector3(-1.7, 0.0, -3.3)    ## dentro del hogar
-const ALTO_JEFE: float = 1.07                        ## como `pt_canouro_jefe.gd`
-const MODELO_JEFE: String = "canouro_jefe"
-const CLIP_VIGA: String = "Idle_2_HeadLow"
-const CLIP_SALTO: String = "Jump_ToIdle"
+const Cabana = preload("res://presentacion/canouro_cabana.gd")   ## la escena de las vigas (25/12): planos, posturas y sonidos
 ## 24/12/2026 · LA VUELTA CORTA CERRADA: hasta vencer al Canouro un tronco tapa `a_bosque` (se vuelve al Bosque 02 por `a_bosque_este`, en la llegada).
 const CELDAS_TRONCO: Array = [Vector2i(18, 35), Vector2i(19, 35)]
 const ZONA_TRONCO: Rect2i = Rect2i(16, 34, 5, 1)      ## al pie del tronco: la cámara casi no enseña lo que queda al sur, así que se dice
@@ -65,9 +58,7 @@ var _vistas_vigas: bool = false
 var _restos_puestos: bool = false
 var _duracion_previa: float = -1.0
 var _hora_previa: float = -1.0
-var _jefe: Node3D = null
-var _cam_pos: Vector3 = Vector3.ZERO
-var _cam_foco: Vector3 = Vector3.ZERO
+var _cabana: Node3D = null                           ## la escena de las vigas mientras corre
 var _sonaron: Dictionary = {}                        # sucesos de hoja ya hechos en esta sesión (id → true)
 var sucesos: Array = []                              ## los de tensión ocurridos aquí (las pruebas)
 var _nodo_tronco: Node3D = null
@@ -350,7 +341,7 @@ func _process(delta: float) -> void:
 		_t_sondeo = 0.0
 		_sondear()
 	_llevar_ojos(delta)
-	if _cerro_ultima_t >= 0.0 and not _en_escena:
+	if _cerro_ultima_t >= 0.0 and not _en_escena and m.get("_velo") == null:      # con el velo de carga puesto no empieza
 		_cerro_ultima_t -= delta
 		if _cerro_ultima_t < 0.0 and puesto.get("dentro") == "cabana":
 			_cerro_ultima_t = -1.0
@@ -363,8 +354,6 @@ func _process(delta: float) -> void:
 			push_warning("PuestoLeonardo: la escena de las vigas pasó de %.0f s; se salta al final" % TOPE_ESCENA_S)
 			_abortada = true
 			_terminar()
-		else:
-			_llevar_camara()
 
 
 ## Las flags llegan con la partida (después del `_ready`): se reflejan cada 0,1 s.
@@ -445,21 +434,16 @@ func _apagar_fuego(sala: Node3D) -> void:
 		luz.light_energy = 0.0
 
 
-## El Canouro de las vigas: solo dibujo (sin colisión, sin IA, sin grupo de enemigos). Como `_crear_jefe` de `pt_canouro_jefe.gd`.
-func _crear_canouro(sala: Node3D) -> Node3D:
-	var pj: Pj3D = Pj3D.new()
-	sala.add_child(pj)
-	if ResourceLoader.exists("res://arte/modelos/%s.glb" % MODELO_JEFE):
-		pj.cargar(MODELO_JEFE)
-		pj.set_alto(ALTO_JEFE)
-		MarchaCuadrupedo3D.para(pj)
-	else:
-		pj.cargar("canouro")                              # sin el modelo propio (no está en git): el canouro normal, más grande
-		pj.scale *= 2.2
-	pj.position = POS_CANOURO
-	pj.visible = false
-	puesto.call("poner_en_capa", pj)
-	return pj
+## La escena colgada de la sala, sin empezar (la usan también las capturas).
+func crear_cabana() -> Node3D:
+	var sala: Node3D = puesto.call("nodo_sala", "cabana") as Node3D
+	_cabana = Cabana.new()
+	sala.add_child(_cabana)
+	_cabana.call("preparar", sala, puesto.call("camara_salas"), _jug, puesto.call("entorno_de", "cabana"), load("res://arte/suelo_meshy/madera_torre_sumicio.tres"), Callable(puesto, "poner_en_capa"))
+	(_hojas["ultima"] as Node3D).process_mode = Node.PROCESS_MODE_DISABLED      # sin su «E · leer» en los planos
+	(_hojas["ultima"] as Node3D).hide()
+	_cabana.connect("muere_el_fuego", _apagar_fuego.bind(sala))
+	return _cabana
 
 
 func _escena_vigas() -> void:
@@ -468,97 +452,39 @@ func _escena_vigas() -> void:
 	_en_escena = true
 	_abortada = false
 	_t_escena = 0.0
-	var sala: Node3D = puesto.call("nodo_sala", "cabana") as Node3D
-	var cam: Camera3D = puesto.call("camara_salas") as Camera3D
 	var lanz: Node = get_tree().get_first_node_in_group("spellcaster")
 	if lanz != null and lanz.get("modo_lanzar") and lanz.has_method("_cancelar_modo"):
 		lanz.call("_cancelar_modo")
 	_jug.call("bloquear", true)
 	puesto.set("ocupada", true)
 	puesto.set("camara_libre", true)
-	_cam_pos = cam.global_position
-	_cam_foco = cam.global_position + cam.global_basis * Vector3(0.0, 0.0, -10.0)
-	var foco0: Vector3 = _cam_foco
-	var vela: Light3D = sala.get_node_or_null("LuzVela") as Light3D
-	var farol: Light3D = sala.get_node_or_null("Farol") as Light3D
-	var hogar_luz: Light3D = sala.get_node_or_null("LuzHogar") as Light3D
-	var e: Environment = puesto.call("entorno_de", "cabana") as Environment
-	# 0,0 · se apagan la vela y el farol
-	var tw0: Tween = create_tween().set_parallel(true)
-	if vela != null:
-		tw0.tween_property(vela, "light_energy", 0.0, 0.3)
-	if farol != null:
-		tw0.tween_property(farol, "light_energy", 0.0, 0.3)
-	Sfx.play_en(self, "siseo_apagado", _jug.global_position, 0.0, -6.0)
-	if _jefe == null:
-		_jefe = _crear_canouro(sala)
-	if not await _espera(1.3): return
-	Sfx.play_en(self, "tronco_cruje", sala.to_global(POS_CANOURO), 0.0, -4.0)         # 1,3
-	if not await _espera(0.5): return
-	var tw1: Tween = create_tween()                                                  # 1,8 · la cámara sube hacia la viga
-	tw1.tween_property(self, "_cam_foco", sala.to_global(MIRA_CANOURO), 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if not await _espera(0.4): return
-	_jefe.visible = true                                                             # 2,2 · asoma su silueta con una luz cálida débil
-	if _jefe.has_method("jugar"):
-		_jefe.call("jugar", CLIP_VIGA)
-	var luz_jefe := OmniLight3D.new()
-	luz_jefe.name = "LuzCanouro"
-	luz_jefe.light_color = Color(1.0, 0.7, 0.4)
-	luz_jefe.light_energy = 0.7
-	luz_jefe.omni_range = 3.0
-	luz_jefe.light_cull_mask = 1 << (CAPA_SALAS - 1)
-	luz_jefe.position = POS_CANOURO + Vector3(0.0, -0.5, 0.6)
-	sala.add_child(luz_jefe)
-	if not await _espera(1.4): return
-	Sfx.play_en(self, "respiradero_sopla", sala.to_global(POS_CANOURO), 0.0, -10.0)  # 3,6
-	puesto.call("decir", "Leonardo…", 2.0)
-	if not await _espera(1.8): return
-	if _jefe.has_method("jugar"):                                                    # 5,4 · salta al hogar
-		_jefe.call("jugar", CLIP_SALTO, true)
-	var tw2: Tween = create_tween().set_parallel(true)
-	tw2.tween_property(_jefe, "position:x", POS_SALTO.x, 0.55)
-	tw2.tween_property(_jefe, "position:z", POS_SALTO.z, 0.55)
-	var arco: Tween = create_tween()
-	arco.tween_property(_jefe, "position:y", POS_CANOURO.y + 0.7, 0.2).set_ease(Tween.EASE_OUT)
-	arco.tween_property(_jefe, "position:y", POS_SALTO.y, 0.35).set_ease(Tween.EASE_IN)
-	if not await _espera(0.55): return
-	Sfx.play_en(self, "golpe_sordo", sala.to_global(POS_SALTO), 0.0, -2.0)
-	if not await _espera(0.55): return                                               # 6,1 · se mete en el hogar
-	var tw3: Tween = create_tween().set_parallel(true)
-	tw3.tween_property(_jefe, "position", POS_HOGAR, 0.45)
-	tw3.tween_property(_jefe, "scale", _jefe.scale * 0.6, 0.45)
-	if not await _espera(0.4): return                                                # 6,5 · el fuego muere
-	_jefe.visible = false
-	luz_jefe.queue_free()
-	var tw4: Tween = create_tween().set_parallel(true)
-	if hogar_luz != null:
-		tw4.tween_property(hogar_luz, "light_energy", 0.0, 0.5)
-	if e != null:
-		tw4.tween_property(e, "ambient_light_energy", 0.75, 0.5)
-	_apagar_fuego(sala)
-	Sfx.play_en(self, "siseo_apagado", sala.to_global(POS_SALTO), 0.0, -4.0)
-	if not await _espera(0.7): return                                                # 7,2 · la cámara vuelve
-	var tw5: Tween = create_tween()
-	tw5.tween_property(self, "_cam_foco", foco0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if not await _espera(0.8): return                                                # 8,0 · fin
-	_terminar()
-
+	if Cabana.Actor.se_puede():
+		crear_cabana()
+		_cabana.call("empezar")
+		await _cabana.terminada
+	else:                                                # sin el modelo del jefe (no está en git): solo se oye y se apaga todo
+		Sfx.play_en(self, "tronco_cruje", _jug.global_position, -0.3, -4.0)
+		_restos()
+		await _espera(1.5)
+	if not _abortada and is_inside_tree():
+		_terminar()
 
 func _espera(s: float) -> bool:
 	await get_tree().create_timer(s).timeout
 	return not _abortada and is_inside_tree()
 
 
-## El final de la escena (o su salto por el seguro de 12 s): flag, hogar abierto, control devuelto y autoguardado.
+## El final de la escena (o su salto por el seguro): flag, hogar abierto, control devuelto y autoguardado.
 func _terminar() -> void:
 	if not _en_escena:
 		return
 	_en_escena = false
-	if _jefe != null:
-		_jefe.visible = false
-	var luz: Node = (puesto.call("nodo_sala", "cabana") as Node).get_node_or_null("LuzCanouro")
-	if luz != null:
-		luz.queue_free()
+	if _cabana != null and is_instance_valid(_cabana):
+		_cabana.call("cerrar")
+		_cabana.queue_free()
+		(_hojas["ultima"] as Node3D).process_mode = Node.PROCESS_MODE_INHERIT
+		(_hojas["ultima"] as Node3D).show()
+		_cabana = null
 	_restos()
 	Flags.i().poner(HiloDemo.F_VIGAS)
 	puesto.set("hogar_abierto", true)
@@ -568,12 +494,3 @@ func _terminar() -> void:
 		_jug.call("bloquear", false)
 	Partida.autoguardar(get_tree(), "canouro_vigas")
 	puesto.call("decir", "El fuego se ha apagado. Detrás de la ceniza, el hogar sigue hacia abajo.", 5.0)
-
-
-## Mientras manda la escena, la cámara de la sala va a `_cam_pos` mirando a `_cam_foco`.
-func _llevar_camara() -> void:
-	var cam: Camera3D = puesto.call("camara_salas") as Camera3D
-	if cam == null:
-		return
-	cam.global_position = _cam_pos
-	cam.look_at(_cam_foco, Vector3.UP)

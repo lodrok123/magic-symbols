@@ -11,7 +11,7 @@ extends "res://herramientas/escenario_base.gd"
 const ESCENA: String = "res://escenas/PuestoLeonardo.tscn"
 const ESCENA_VIEJA: String = "res://escenas/PruebaCabanaGuardabosques.tscn"
 const ESCENA_STUB: String = "res://escenas/PruebaCabanaGuardabosques.tscn"     ## destino de los viajes: no hace falta que carguen los niveles vecinos
-const CARPETA: String = "user://partidas_prueba_puesto/"
+var CARPETA: String = "user://partidas_prueba_puesto_%d/" % OS.get_process_id()      ## una por proceso: varias partes a la vez no se pisan
 const RANURA: int = 7
 const ESPERA_MS: int = 120000
 const CELDA_DESDE_CUEVA: Vector2i = Vector2i(3, 39)
@@ -36,12 +36,10 @@ func _escenario() -> void:
 	Niveles.registrar("PuestoLeonardo", ESCENA)
 	Niveles.registrar("CuevaCanouro", ESCENA_STUB)
 	Niveles.registrar("BosqueProto02", ESCENA_STUB)
-	await _recorrido_desde_fraga()
-	await _hojas_y_tension()
-	await _sin_tension_vencido()
-	await _recorrido_desde_cueva()
-	await _guardar_y_cargar()
-	await _puesto_viejo()
+	var partes: PackedStringArray = OS.get_cmdline_user_args()             # 24/12: sin argumentos, todas; con ellos, solo esas (se pueden lanzar a la vez: cada una con su carpeta)
+	for parte in ["recorrido_desde_fraga", "omitir_vigas", "hojas_y_tension", "sin_tension_vencido", "recorrido_desde_cueva", "guardar_y_cargar", "puesto_viejo"]:
+		if partes.is_empty() or partes.has(parte):
+			await call("_" + parte)
 	_limpiar()
 
 
@@ -116,7 +114,7 @@ func _recorrido_desde_fraga() -> void:
 		var llego_e: bool = await mover_hacia(c, s_andando(20.0), 0.8)
 		_ok("1 andando llega a %s" % str(c), llego_e, "está en %s" % str(celda_jugador()))
 	_ok("1 al cruzar la unión suenan los pasos de detrás (una vez)", (_pl.get("sucesos") as Array).count("pasos") == 1, str(_pl.get("sucesos")))
-	_ok("1 pasar andando no mueve las rocas", _celda_de_pieza("cat3_roca") == Vector2i(58, 30) and _celda_de_pieza("cat14_rg") == Vector2i(48, 30) and _celda_de_pieza("cat14_rp") == Vector2i(45, 29) and _celda_de_pieza("cat15_rg") == Vector2i(25, 30) and _celda_de_pieza("cat15_rp") == Vector2i(34, 31))
+	_ok("1 pasar andando no mueve las rocas", _celda_de_pieza("cat3_roca") == Vector2i(58, 30) and _celda_de_pieza("cat14_rg") == Vector2i(48, 30) and _celda_de_pieza("cat14_rp") == Vector2i(45, 29) and _celda_de_pieza("cat15_rg") == Vector2i(26, 30) and _celda_de_pieza("cat15_rp") == Vector2i(34, 30))
 	# y hacia el norte, hasta la casa
 	for c in RUTA_NORTE:
 		var llego: bool = await mover_hacia(c, s_andando(25.0), 0.8)
@@ -127,7 +125,10 @@ func _recorrido_desde_fraga() -> void:
 		return
 	var celda_puerta: Vector2i = Terreno3D.celda_de(puerta as Vector3)
 	print("INFO puerta de la casa en el mundo %s · casilla %s · jugadora en %s" % [str(puerta), str(celda_puerta), str(celda_jugador())])
-	await mover_hacia(celda_puerta, s_andando(20.0), 0.6)
+	var en_puerta: bool = await mover_hacia(celda_puerta, s_andando(20.0), 0.6)
+	if not en_puerta:
+		_que_estorba()
+	_ok("1 andando llega a la puerta de la casa", en_puerta, "está en %s" % str(jugador.global_position))
 	var t: Array = _puesto.call("a_tiro")
 	_ok("1 junto a la puerta la E dice «entrar en la casa»", t == ["entrar", "cabana"], str(t))
 	_puesto.call("usar", t)
@@ -163,7 +164,11 @@ func _recorrido_desde_fraga() -> void:
 				(p as PanelLectura).siguiente()
 		await avanzar(3)
 	_ok("1 se cierra el panel y el juego no queda en pausa", not paused)
-	await avanzar_s(11.0)
+	await avanzar_s(4.0)
+	_ok("1 la escena de las vigas corre, con su cámara y sin control", _pl.get("_cabana") != null and bool(_puesto.get("camara_libre")) and bool(jugador.get("bloqueado")))
+	var pos_antes: Vector3 = (_pl.get("_cabana") as Node).get("_antes")["jug"]
+	await avanzar_s(22.0)
+	_ok("1 la escena deja todo como estaba (sitio, animación, luces suyas fuera)", _pl.get("_cabana") == null and jugador.global_position.distance_to(pos_antes) < 0.3 and ((jugador.get("pj") as Pj3D).arbol() as AnimationTree).active, str(jugador.global_position))
 	_ok("1 tras la escena de las vigas la flag está puesta", Flags.i().tiene(HiloDemo.F_VIGAS))
 	_ok("1 el hogar queda abierto", bool(_puesto.get("hogar_abierto")))
 	_ok("1 la jugadora tiene el control y la misma vida", not bool(jugador.get("bloqueado")) and is_equal_approx(float(jugador.get("vida")), vida_antes), "vida %s" % str(jugador.get("vida")))
@@ -181,6 +186,29 @@ func _recorrido_desde_fraga() -> void:
 		await process_frame
 	_ok("1 bajar por el hogar viaja a CuevaCanouro:inicio", Niveles.viajes.size() > antes_viajes and String(Niveles.viajes[-1].get("a", "")).begins_with("CuevaCanouro"), str(Niveles.viajes[-1] if not Niveles.viajes.is_empty() else "sin viajes"))
 	await _soltar_precargas()
+
+
+## 25/12: la escena de las vigas se omite con Espacio y deja lo mismo que vista entera.
+func _omitir_vigas() -> void:
+	await _cargar_nivel("desde_cueva")
+	Flags.i().poner("fraga.leonardo.jornada5")
+	Flags.i().poner("fraga.leonardo.ultima")
+	for i in 80:
+		if _pl.get("_cabana") != null:
+			break
+		if i == 10 and String(_puesto.get("dentro")) == "cabana":
+			_pl.call("_al_entrar", "cabana")                 # cargada con la última hoja leída
+		await avanzar_s(0.25)
+	_ok("6 con la última hoja leída, la escena empieza sola", _pl.get("_cabana") != null)
+	await avanzar_s(1.0)
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_SPACE
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await avanzar_s(0.8)
+	_ok("6 Espacio la omite", _pl.get("_cabana") == null and not bool(_puesto.get("camara_libre")))
+	_ok("6 y queda igual que vista: flag, hogar, control y cámara", Flags.i().tiene(HiloDemo.F_VIGAS) and bool(_puesto.get("hogar_abierto")) and not bool(jugador.get("bloqueado")) and is_equal_approx((_puesto.call("camara_salas") as Camera3D).fov, 42.0))
+	_ok("6 la última hoja sigue en su sitio", ((_pl.get("_hojas") as Dictionary)["ultima"] as Node3D).visible)
 
 
 # ---------------------------------------------------------------------------------------------------------------------- 2. desde_cueva → a_bosque
@@ -343,7 +371,7 @@ func _salas_del_este() -> void:
 	var z: Puzle3D = maqueta.get_node("Puzles") as Puzle3D
 	var malos: Array = z.avisos.filter(func(a: String) -> bool: return a.contains("cat3_") or a.contains("cat14_") or a.contains("cat15_"))
 	_ok("5 las tres salas montan sin avisos", malos.is_empty(), str(malos))
-	var faltan: Array = ["cat3_roca", "cat3_reja", "cat3_cofre", "cat14_rg", "cat14_rj", "cat14_cofre", "cat15_rg", "cat15_rj", "cat15_cofre"].filter(func(i: String) -> bool: return z.nodo(i) == null)
+	var faltan: Array = ["cat3_roca", "cat3_reja", "cat3_cofre", "cat14_rg", "cat14_rp", "cat14_rb", "cat14_rj", "cat14_cofre", "cat15_rg", "cat15_rj", "cat15_cofre"].filter(func(i: String) -> bool: return z.nodo(i) == null)
 	_ok("5 están sus piezas", faltan.is_empty(), str(faltan))
 	var c15: Node = z.nodo("cat15_cofre")
 	_ok("5 el cofre de La hondonada es épico y lleva el fragmento de savia", c15 != null and String(c15.get("calidad")) == "epico" and str(c15.get("da")).contains("fragmento_savia") and str(c15.get("da")).contains("60"), str(c15.get("da")) if c15 != null else "falta")
@@ -437,3 +465,16 @@ func _limpiar() -> void:
 	Partida.ruta_misiones_v1 = Partida.RUTA_MISIONES_V1
 	Partida.continuar = false
 	Partida.ranura_a_cargar = -1
+
+
+## Con qué choca la jugadora donde se ha quedado parada.
+func _que_estorba() -> void:
+	var esf := SphereShape3D.new()
+	esf.radius = 0.7
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = esf
+	q.transform.origin = jugador.global_position + Vector3.UP * 0.8
+	q.collision_mask = 0xFFFFFFFF
+	for h in jugador.get_world_3d().direct_space_state.intersect_shape(q, 16):
+		var n: Node3D = h["collider"] as Node3D
+		print("INFO estorba %s en %s" % [n.get_path(), n.global_position])

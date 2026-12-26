@@ -1,12 +1,13 @@
 extends "res://herramientas/captura_cuestas_bosques.gd"
 ## 24/12/2026: el Bosque 03 en uno (PuestoLeonardo ampliado al este). Cinco fotos con la cámara del juego y DE NOCHE, como se juega (la hora la para `puesto_leonardo.gd`). Con ventana:
-##   godot --path . --script res://herramientas/captura_bosque03_union.gd [-- dir=<carpeta>]
+##   godot --path . --script res://herramientas/captura_bosque03_union.gd [-- dir=<carpeta> solo=3_no_sube,4_hondonada]
 
 const ESCENA: String = "res://escenas/PuestoLeonardo.tscn"
 const SITIOS: Array = [                      # [archivo, casilla de la jugadora]
 	["1_llegada", Vector2i(71, 35)],
 	["2_calzo", Vector2i(59, 32)],
 	["3_no_sube", Vector2i(46, 31)],
+	["3b_placa", Vector2i(49, 30)],
 	["4_hondonada", Vector2i(30, 33)],
 	["5_tronco", Vector2i(18, 34)]]
 const ARRIMADA_U: float = 1.0                 # al tronco hay que llegar hasta tocarlo: la cámara del juego apenas ve al sur de la jugadora
@@ -14,7 +15,10 @@ const ARRIMADA_U: float = 1.0                 # al tronco hay que llegar hasta t
 
 func _escenario() -> void:
 	DIR = "user://capturas_bosque03_union"
+	var solo: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("solo="):
+			solo = a.trim_prefix("solo=").split(",")
 		if a.begins_with("dir="):
 			DIR = a.trim_prefix("dir=")
 	root.get_window().size = Vector2i(1600, 900)
@@ -31,6 +35,8 @@ func _escenario() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	await avanzar_s(3.0)
 	for k in SITIOS:
+		if not solo.is_empty() and not solo.has(k[0]):
+			continue
 		colocar_jugador(k[1])
 		if k[0] == "5_tronco":
 			jugador.global_position.z += ARRIMADA_U

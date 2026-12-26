@@ -76,7 +76,7 @@
 ; pieza inicio entrada 12 30
 ; pieza a_salida_1 salida 12 32 a=Bosque01Prototipo01:llegada_b2
 ; zona 26,16..34,24 bosque mezcla=0.5 nombre=lugar_foxo_lobo rotulo=El_foxo_del_lobo botin=bosque
-; pieza cats5_foso cuenca 29 18 celdas=29,18..31,19
+; pieza cats5_foso cuenca 29 18 celdas=29,18..31,19 brocal=si
 ; pieza cats5_muro_o0 decorado 27 18 modelo=prov_rock_wall_01 dx=-0.3 giro=90 escala=1.1
 ; pieza cats5_muro_e0 decorado 33 18 modelo=prov_rock_wall_01 dx=0.3 giro=270 escala=1.1
 ; pieza cats5_muro_o1 decorado 27 19 modelo=prov_rock_wall_01 dx=-0.3 giro=90 escala=1.1

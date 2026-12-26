@@ -6,6 +6,7 @@
 # Fuera por larga: prueba_eventos_hechizo (217 s).
 prueba_compila
 prueba_hechizo
+prueba_recetas_demo
 prueba_hechizo_vivo
 prueba_ejecucion_combinaciones
 prueba_dano_tinta
@@ -26,3 +27,4 @@ prueba_generador_fases
 prueba_kit
 prueba_constantes_guion
 prueba_capas
+prueba_aserradero

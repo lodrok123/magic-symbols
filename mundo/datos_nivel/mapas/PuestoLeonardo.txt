@@ -23,15 +23,15 @@
 ###############,,,gg,,#########################,,,vg##########################
 ##############,...gg..,##################.#########,##########################
 ##############,...gg..,##################.####################################
-##############,...gg..,################............###########################
-##############,...gg..,#############,##............###########################
+##############,...gg..,################....gggggggg###########################
+##############,...gg..,#############,##.....ggggggg###########################
 ###############,,,gg,,########.########.....gg......########......############
 ################,,gg,#########.########.....gg......#######.......#.##########
-###############,..gg.,##...gg...gg...##.............###...gg......#.##########
-###############,..gg.,##...gg...gg...,...............g,...gz........##########
-###############,..gg.,##...gg...gg....g..............g,...gg........##,,.,####
-###############,..gg..,...............g#,,.,,,..,,,#gg.##...........,,....,,##
-###############,..gg.ggg.............g,##,v,,.,,v,##ggggggggggggggggggggg,.,##
+###############,..gg.,##...ggggggg...##.....ggg.....###...ggg.....#.##########
+###############,..gg.,##ggggggggggggg,......ggggg....g,...gzg.......##########
+###############,..gg.,##...ggggggg....gggggggggggggggg,...ggg.......##,,.,####
+###############,..gg..,......gggg.....g#,,.,,,..,,,#gg.##...........,,....,,##
+###############,..gg.ggggggggggggggggg,##,v,,.,,v,##ggggggggggggggggggggg,.,##
 ################,,gg,.,,.............##################.,..g...,...,.gggg...,#
 ##################gg#####################################,,v####v,,##..g....,#
 #####################################################################,.g....##
@@ -101,10 +101,11 @@
 ; pieza cat3_roca roca_empujable 58 30 tam=mediana
 ; pieza cat3_seto seto 59 30
 ; pieza cat3_placa pulsador 60 30 modo=presencia peso=2
+; pieza cat3_farol adorno_go 61 31 modelo=as_farol_poste dx=0.35 dz=0.2 luz=si
 ; pieza cat3_reja puerta 67 29 modelo=reja abierto=bosquecabana.cat3.reja
 ; puzle cat3_abre cuando=cat3_placa.pulsado hace=cat3_reja.abrir
 ; pieza cat3_cofre cofre 67 28 abierto=bosquecabana.cat3.cofre da=oro:40+pocion:1
-; LO QUE PESA NO SUBE (x39..51; en BosqueCabana x20..32: +19,-27)
+; LO QUE PESA NO SUBE (x39..51; en BosqueCabana x20..32: +19,-27). 24/12 (Pablo no la entendió): sin barril; una roca pequeña ya está en la placa y enseña que falta otra igual
 ; zona 39,22..51,31 bosque mezcla=0.5 nombre=pz_cu_no_sube rotulo=Lo_que_pesa_no_sube botin=bosque
 ; muros_ruina 40 22 42 24 cierra
 ; muros_ruina 51 24 51 26
@@ -112,12 +113,13 @@
 ; rampa 44 27 45 28 n
 ; pieza cat14_cofre cofre 41 23 abierto=bosquecabana.cat14.cofre da=oro:40
 ; pieza cat14_rj puerta 41 24 modelo=reja abierto=bosquecabana.cat14.reja
-; pieza cat14_ba barril 43 25
-; pieza cat14_rg roca_empujable 48 30 tam=mediana
-; pieza cat14_rp roca_empujable 45 29 tam=pequena
+; pieza cat14_rb roca_empujable 50 25 tam=pequena variante=neutra
+; pieza cat14_rg roca_empujable 48 30 tam=mediana variante=neutra
+; pieza cat14_rp roca_empujable 45 29 tam=pequena variante=neutra
 ; pieza cat14_pl pulsador 49 25 modo=presencia peso=2 bandeja=49,25..50,25
+; pieza cat14_farol adorno_go 48 26 modelo=as_farol_poste dx=-0.75 dz=0.5 luz=si
 ; puzle cat14_abre cuando=cat14_pl.pulsado hace=cat14_rj.abrir
-; LA HONDONADA (x24..36; en BosqueCabana x45..57: -21,-15). El cofre lleva el fragmento de savia que en BosqueCabana daban las antorchas
+; LA HONDONADA (x24..36; en BosqueCabana x45..57: -21,-15). 24/12: sin barril; dos rocas, una a cada lado, y la placa pide 3 (grande 2 + pequeña 1). El cofre lleva el fragmento de savia que en BosqueCabana daban las antorchas
 ; zona 24,26..36,34 bosque mezcla=0.5 nombre=pz_cu_hondonada rotulo=La_hondonada botin=bosque
 ; muros_ruina 29 26 31 28 cierra
 ; desnivel 24 29 26 31
@@ -126,8 +128,7 @@
 ; desnivel 34 29 36 31
 ; pieza cat15_cofre cofre 30 27 modelo=epico abierto=bosquecabana.cat15.cofre da=oro:60+fragmento_savia:1
 ; pieza cat15_rj puerta 30 28 modelo=reja abierto=bosquecabana.cat15.reja
-; pieza cat15_rg roca_empujable 25 30 tam=mediana
-; pieza cat15_rp roca_empujable 34 31 tam=pequena
-; pieza cat15_ba barril 35 30
-; pieza cat15_pl pulsador 30 30 modo=presencia peso=4 bandeja=29,30..31,30
+; pieza cat15_rg roca_empujable 26 30 tam=mediana variante=neutra
+; pieza cat15_rp roca_empujable 34 30 tam=pequena variante=neutra
+; pieza cat15_pl pulsador 30 30 modo=presencia peso=3 bandeja=29,30..31,30
 ; puzle cat15_abre cuando=cat15_pl.pulsado hace=cat15_rj.abrir
