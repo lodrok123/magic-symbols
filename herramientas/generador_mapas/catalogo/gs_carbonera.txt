@@ -1,0 +1,33 @@
+; catalogo gs_carbonera
+; titulo La carbonera
+; tipo premio
+; necesita agua | agua+flecha | agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cierre.activo
+; diseno 22/12/2026 · Gondemunde, subniveles (barrio). Nadie apagó la carbonera: arde por dentro desde que se fueron. Una brasa vuelve a prender la pasarela, y el calor tiene la reja hinchada en su marco. Abandono: ardiendo. Agua: apagar, y en qué orden. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Apagar primero la brasa y luego la pasarela.
+; alternativa B Apagar la pasarela, cruzarla de una carrera y apagar la brasa desde el otro lado.
+; prueba solucion A: golpe agua brasa con flecha desde 4:6 | espera brasa apagado | golpe agua 4:5 con flecha desde 4:7 | espera puente apagado | espera rj abierta | max 6 | reposo 3 | cruza 4:6 a 4:2 sin_dano | abre cofre
+; prueba solucion B: golpe agua brasa con ninguno desde 5:6 | espera brasa apagado | golpe agua 4:5 con ninguno desde 4:6 | espera rj abierta | max 6 | cruza 4:6 a 4:2 sin_dano | abre cofre
+; prueba nada: no_cruza 4:6 a 4:3 | nunca rj abierta | durante 3
+; prueba nada_orden: golpe agua 4:5 con flecha desde 4:7 | reposo 4 | nunca rj abierta | durante 3 | no_cruza 4:6 a 4:3
+; prueba nada_solo_brasa: golpe agua brasa con flecha desde 4:6 | nunca rj abierta | durante 4
+; prueba nada_fuego: golpe fuego 4:5 con flecha desde 4:7 | nunca puente apagado | durante 3
+#########
+####.####
+####R####
+#.......#
+#~~~~~~~#
+#~~~~~~~#
+#.....T.#
+#.......#
+####.####
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza puente puente 4 4 celdas=4,4+4,5 arde=si reaviva=2.5
+; pieza brasa brasero 6 6 encendido=si
+; pieza cierre logica 4 2 modo=y entradas=brasa.apagado+puente.apagado
+; puzle abre cuando=cierre.activado hace=rj.abrir

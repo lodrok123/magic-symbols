@@ -102,7 +102,7 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 		var acc_g: String = gj.proyectil(flecha, p, anterior, dano)
 		_anotar("guardia", proyectil, acc_g)
 		if acc_g != "devuelve" and not flecha.has_meta("parada"):          # 7/12: con la guardia ardiente la guardia ya la detuvo (rebota una copia ardiendo: `Guardia._rebote_ardiendo`)
-			_detener(flecha, acc_g, p, anterior, mundo)
+			_detener(flecha, acc_g, p, anterior, mundo, gj.levantada)
 		return acc_g
 	# 0b) 7/12/2026 (Pablo): la PIEDRA de tierra que levita junto a la jugadora (tierra sola; `PiedraTierra`) para toda flecha que la alcanza, ardiendo o no: se clava y cae («para», como la barrera de tierra). No se gasta.
 	if lanz.piedra_contiene(p):
@@ -120,6 +120,22 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 			return acc_b
 		_detener(flecha, acc_b, p, anterior, mundo)
 		return acc_b
+	# El Muro de fuego es una zona de plasma, sin SolidezV2.
+	# Muestrear el vuelo evita saltarse una lámina entre dos fotogramas.
+	if proyectil == "flecha":
+		for zona: Lanzador3D.ZonaV2 in lanz._zonas_v2:
+			if not is_instance_valid(zona) or zona.is_queued_for_deletion() or zona.vida <= 0.0:
+				continue
+			if zona.elemento != "fuego" or not zona.has_meta("muro_geo"):
+				continue
+			var pasos := maxi(1, ceili(anterior.distance_to(p) / 0.12))
+			for i in range(pasos + 1):
+				var cruce := anterior.lerp(p, float(i) / pasos)
+				if zona.toca_muro(cruce, 0.06):
+					var efecto := accion(zona.elemento, proyectil)
+					_anotar(zona.elemento, proyectil, efecto)
+					_detener(flecha, efecto, cruce, anterior, mundo)
+					return efecto
 	# 2) Una barrera (SolidezV2). La de viento con su cara de desvío ya la resuelve quien llama (`_desviar_flecha`).
 	var s: Lanzador3D.SolidezV2 = lanz.solidez_en(p)
 	if s == null:
@@ -138,7 +154,7 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 
 
 ## El final de una flecha que algo detuvo, según la acción. Se ve distinto en cada caso (C19, feedback de O12).
-static func _detener(flecha: Node3D, acc: String, p: Vector3, anterior: Vector3, mundo: Node) -> void:
+static func _detener(flecha: Node3D, acc: String, p: Vector3, anterior: Vector3, mundo: Node, destello: bool = true) -> void:
 	flecha.set_meta("parada", true)
 	flecha.set_meta("contacto", acc)
 	var fx: Variant = mundo.get("_fx") if mundo != null else null
@@ -153,7 +169,7 @@ static func _detener(flecha: Node3D, acc: String, p: Vector3, anterior: Vector3,
 			if mundo != null and mundo.is_inside_tree():
 				Sfx.play_en(mundo, "golpe_sordo", p)
 		"rebota", "repele":
-			if vfx != null:
+			if vfx != null and destello:
 				vfx.golpe_estrella(p, "", 0.8)                    # destello blanco en estrella en el punto (O3)
 			var ida: Vector3 = p - anterior
 			ida.y = 0.0

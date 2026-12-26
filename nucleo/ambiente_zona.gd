@@ -131,6 +131,9 @@ func _tipo_ahora() -> String:
 	var luz: String = ""
 	if _zonas != null and is_instance_valid(_zonas) and _zonas.has_method("luz_actual"):
 		luz = String(_zonas.call("luz_actual"))
+		# 22/12/2026: la cueva vacía la luz de sus zonas (para que no salga la luz azul) y sonaba a bosque con pájaros: con luz vacía manda la zona_luz del mapa.
+		if luz == "" and _m != null and is_instance_valid(_m) and _m.get("zona_luz") != null:
+			luz = String(_m.get("zona_luz"))
 	elif _m != null:
 		luz = String(_m.get("zona_luz"))
 	var tipo: String = tipo_de_luz(luz)
@@ -199,7 +202,7 @@ func _paso_pajaros(dt: float, toca: bool) -> void:
 	if cfg.is_empty():
 		return
 	Sfx._anotar(SONIDO_PAJAROS, Sfx.db_de(SONIDO_PAJAROS), 1.0)
-	var flujo: AudioStream = load(Sfx.CARPETA + String((cfg["f"] as Array).pick_random())) as AudioStream
+	var flujo: AudioStream = load(Sfx.CARPETA + String(Sfx.archivos_de(cfg).pick_random())) as AudioStream
 	if flujo == null:
 		return
 	if _pajaros == null or not is_instance_valid(_pajaros):

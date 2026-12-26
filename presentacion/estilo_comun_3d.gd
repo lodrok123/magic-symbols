@@ -11,7 +11,7 @@ extends RefCounted
 ##   EstiloComun3D.poner(true|false)               # interruptor en vivo (global): Mayús+F12 en el juego
 ## Lanzar con `-- sin-estilo-comun` lo deja apagado desde el principio.
 
-const FAMILIAS := preload("res://laboratorios/piloto_v7/estilo_comun.gd")
+const FAMILIAS := preload("res://presentacion/estilo_comun/estilo_comun.gd")
 const PARAM := "estilo_comun"
 const MARCA := "// ESTILO_COMUN"
 

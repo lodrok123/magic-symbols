@@ -1,5 +1,9 @@
 # Plan de la ruta de la demo (26/12/2026, segunda versión)
 
+> **Superado en parte (26/12, por la tarde).** Se escribió sobre `main` (24/12) sin ver `demo/puzles-por-bioma`, donde Gondemunde ya se juega y la ruta ya sigue casi este orden. Al unir las dos ramas
+> **manda la de la demo**: la ruta es la de [RUTA_DEMO.md](RUTA_DEMO.md). De lo hecho aquí (§9) queda el **tercer hueco** (la ceremonia del cofre del jefe de la cueva) y los textos de laboratorio ocultos;
+> los cambios de la ruta, de los mapas y del kit de partida de este plan **no** están. Las decisiones de Pablo del §1 siguen valiendo. La grafía es **Gondemunde**.
+
 Sustituye a la primera versión del mismo día, tras las decisiones de Pablo del 26/12. **Hechos A1 a A6 y A12** el mismo día (§9). Lo demás es plan.
 
 ## 1. Lo decidido por Pablo el 26/12

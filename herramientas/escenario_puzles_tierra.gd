@@ -195,7 +195,9 @@ func _t1() -> void:
 	_ok("T1.10 … y la puerta se abre", _abierta(puerta) and not Terreno3D.bloqueada(Vector2i(4, 3)))
 	var t_bloque: float = reloj.t
 	var llego: bool = await _andar_ruta([Vector2i(4, 5), Vector2i(4, 4), Vector2i(4, 3), Vector2i(4, 2)], 5.0)
-	_ok("T1.11 se cruza la puerta andando hasta (4,2) a los %.1f s de lanzar, con el bloque aún vivo (%s)" % [reloj.t - t_bloque, str(_abierta(puerta))], llego and reloj.t - t_bloque < 7.0 and _abierta(puerta))
+	# 20/12: los 7 s eran el trayecto a pie con su margen al andar de 1,6 u/s; `s_andando` los pasa a la velocidad real (1,12 u/s desde el 15/12). Lo que cuenta del puzle
+	# (que la puerta siga abierta al llegar, con el bloque vivo: ~13,5 s) lo vigila `_abierta(puerta)`, sin tocar.
+	_ok("T1.11 se cruza la puerta andando hasta (4,2) a los %.1f s de lanzar (tope %.1f s), con el bloque aún vivo (%s)" % [reloj.t - t_bloque, s_andando(7.0), str(_abierta(puerta))], llego and reloj.t - t_bloque < s_andando(7.0) and _abierta(puerta))
 	var t_cierra: float = await _esperar(func() -> bool: return not _abierta(puerta), 12.0)
 	_ok("T1.12 el bloque caduca (a los %.1f s de lanzar): la placa se suelta y la puerta se CIERRA tras ella" % (reloj.t - t_bloque), t_cierra >= 0.0 and not _activo(peso) and _bloques_vivos() == 0 and Terreno3D.bloqueada(Vector2i(4, 3)))
 	# 7/12/2026 (Pablo): la tierra SOLA ya no es la losa que pesa: es la piedra escudo que levita (sin cuerpo, no pesa). El escalón es tierra + suelo y solo llega a la casilla de delante.
@@ -268,7 +270,8 @@ func _t2() -> void:
 	await avanzar_s(0.8)
 	_ok("T2.9 con la roca en A y la tierra en B la puerta se ABRE", _activo(pa) and _activo(pb) and _abierta(puerta))
 	var llego: bool = await _andar_ruta([Vector2i(12, 5), Vector2i(12, 4), Vector2i(12, 3), Vector2i(12, 2)], 4.0)
-	_ok("T2.10 se cruza andando hasta (12,2) a los %.1f s de lanzar, con el bloque vivo" % (reloj.t - t_bloque), llego and reloj.t - t_bloque < 7.0 and _abierta(puerta))
+	# 20/12: como en T1.11, el tope de 7 s (pensado a 1,6 u/s) pasa a la velocidad real con `s_andando`; la puerta abierta al llegar la vigila `_abierta(puerta)`.
+	_ok("T2.10 se cruza andando hasta (12,2) a los %.1f s de lanzar (tope %.1f s), con el bloque vivo" % [reloj.t - t_bloque, s_andando(7.0)], llego and reloj.t - t_bloque < s_andando(7.0) and _abierta(puerta))
 	var t_cierra: float = await _esperar(func() -> bool: return not _abierta(puerta), 12.0)
 	_ok("T2.11 al caducar el bloque (a los %.1f s) la puerta se CIERRA aunque la roca siga encima de A (A pisada %s)" % [reloj.t - t_bloque, str(_activo(pa))], t_cierra >= 0.0 and _activo(pa) and not _activo(pb))
 	# (d) La tierra también vale para las dos: dos bloques.

@@ -120,6 +120,14 @@ func _montar_modelo() -> void:
 		_animador.pause()
 	elif oficio == OFICIO_ESCRIBA:
 		_montar_pluma()
+	if not editor:
+		_desfasar()
+
+
+## 26/12: cada vecino empieza su reposo (o su oficio) por un punto distinto: varios comparten el mismo clip y se movían a la vez.
+func _desfasar() -> void:
+	if _animador.assigned_animation == _reposo:
+		_animador.seek(randf() * _animador.current_animation_length, true)
 
 
 func _montar_pluma() -> void:

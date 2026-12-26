@@ -1,14 +1,36 @@
 extends Node
 
+const Decoracion = preload("res://escenas/ambiente_interiores.gd")
+var _exterior_oculto:Array[Node3D]=[]
+
+func _aislar_interior() -> void:
+	var mundo:=get_parent()
+	for n in mundo.find_children("*","DirectionalLight3D",true,false)+[mundo.get_node_or_null("AspectoSumicio")]:
+		if is_instance_valid(n) and n.visible:
+			_exterior_oculto.append(n)
+			n.hide()
+	_ambiente_exterior(false)
+
+func _restaurar_exterior() -> void:
+	for n in _exterior_oculto:
+		if is_instance_valid(n):
+			n.show()
+	_exterior_oculto.clear()
+	_ambiente_exterior(true)
+
 const Maqueta = preload("res://escenas/monte_sumicio_maqueta.gd")
 const Interior = preload("res://escenas/interior_palloza.gd")
 const Mundo = preload("res://presentacion/prueba_test2.gd")
 const ADMISION := "montesumicio.torre.admitida"
+## 22/12/2026: se pone al hablar con el guardia (la cancela se abre). La fase de la visita no se guarda: sin esta flag, guardar entre el guardia y la entrega y continuar dejaba la fase en
+## PORTON con la cancela cerrada y a Mid ya DENTRO del poblado, a ~2,3 u del guardia (fuera de su alcance si queda al otro lado). Con ella, al montar sin ADMISION se arranca en AUDIENCIA con la cancela abierta.
+## Es la flag del hilo de la demo (`HiloDemo.F_GUARDIA_SUMICIO`): el mismo nombre, para que no haya dos flags de lo mismo.
+const PORTON_ABIERTO := HiloDemo.F_GUARDIA_SUMICIO
 const COFRE_UNIFORME := "montesumicio.torre.uniforme_recogido"
 const VISITA_COMPLETA := "montesumicio.fraga.visita_completa"
 const UNIFORME := "atuendo_sumicio"
 const TIENDA := "sumicio"
-const DESTINO_FRAGA := "BosqueProto02:desde_proto02"      ## 16/12 (ruta de la demo): la vuelta a la Fraga va al Bosque 02 de la ruta (era Bosque_02:desde_sumicio)
+## 19/12: la vuelta a la Fraga es la salida que se pisa al bajar el camino (Maqueta._salida_fraga); va al Bosque 02 del que se vino (Maqueta.destino_fraga).
 const SintesisUI = preload("res://presentacion/ui/sintesis_ui.gd")
 const SUMICIU := preload("res://arte/piezas/sumicio/sumiciu.tscn")
 const VisualSumiciu := preload("res://presentacion/sumiciu_3d.gd")
@@ -22,6 +44,7 @@ const TRUEQUE := "gremio"
 enum Fase { PORTON, ESCOLTA, AUDIENCIA, LIBRE, REGRESO }
 
 @onready var _maqueta: Maqueta = $"../Maqueta"
+var _clase := preload("res://escenas/rutinas_torre.gd").new()
 var _mid: Jugador3D
 var _guardia: VisualSumiciu
 var _cofre_uniforme: Cofre3D
@@ -43,6 +66,14 @@ var _camara_gira_exterior := false
 var _suelo_exterior_visible := true
 var _espera_cancela := 0.0
 const ESPERA_CANCELA := 0.9      ## s desde que el guardia da paso hasta que echa a andar (la cancela ya va medio abierta)
+## 22/12/2026: lo que se lee al llegar a la casilla del camino de Gondemunde sin el agua (dice qué falta, no cómo se consigue).
+const TXT_SIN_AGUA := "El sendero de Gondemunde baja entre piedras empapadas. Con solo fuego, Mid no se atreve: aún no domina el agua."
+var _aviso_camino := false
+## Lo mismo que HiloDemo.CAMINO_OBJ en corto: entero, la plaquita se metía bajo la vida y bajo el panel de misiones.
+const TXT_OBJ_GONDEMUNDE := "Ve a Gondemunde: camino al este de la cancela."
+## 22/12/2026: el primer uso del agua, sin riesgo ni puzle: tras abrir el cofre se recuerda que se puede dibujar, hasta que Mid lanza agua una vez.
+const TXT_PROBAR_AGUA := "[T] Dibuja el sello del agua en tu libro"
+var _probar_agua := false
 
 
 func _ready() -> void:
@@ -73,14 +104,20 @@ func _montar() -> void:
 			var vecino := _figura(nombre, sala.centro + Interior.VECINO, oficio, sala)
 			if sala.casa_brais:
 				vecino.position += Vector3(-0.48, 0.0, -0.22)
+		Decoracion.vestir(sala,i)
+		preload("res://escenas/rutinas_pallozas.gd").montar(sala,i,nombre,_mid)
 		sala.hide()
 		_casas[_exteriores[i]] = sala
 	_montar_torre(mundo)
+	Decoracion.ambiente(_sala_torre.camara)
+	for planta in _sala_torre.get_node("Plantas").get_children():
+		Decoracion.vestir(planta,5+planta.get_index())
 	_guardia = _figura("Guardia", Maqueta.celda(_maqueta.guardia), 0)
 	_guardia.position = _maqueta.guardia.global_position
 	var marimanta := _figura("Marimanta", Maqueta.celda(_maqueta.marimanta), 3, _sala_torre)
 	marimanta.global_position = _maqueta.marimanta.global_position
 	_sala_torre.registrar(marimanta, "marimanta")
+	_clase.montar(_sala_torre,_mid,marimanta)
 	_cofre_uniforme = Cofre3D.en(_maqueta.cofre)
 	Terreno3D.bloquear_celda(Terreno3D.celda_de(_maqueta.cofre.global_position), _maqueta.cofre)
 	# Las partidas previas a este cofre ya podían haber recibido el uniforme de Marimanta.
@@ -89,9 +126,16 @@ func _montar() -> void:
 	if Flags.i().tiene(COFRE_UNIFORME):
 		_cofre_uniforme.abrir_ya()
 	_montar_cofre_agua()
+	# 22/12/2026 (hilo de la demo, hito 6): Monte Sumicio no pasa por Puzle3D, que es quien rearma los sellos ganados (`global.sello.*`) tras `aplicar_progresion` (que deja solo el fuego en este nivel).
+	# Sin esto, volver aquí desde Gondemunde o el bosque dejaba el libro sin agua. Y el camino de Gondemunde se abre con el sello, no con la flag del cofre.
+	EncargoMarimanta.rearmar_sellos()
+	if EncargoMarimanta.tiene_agua():
+		_maqueta.abrir_camino_gondemunde()
 	EncargoMarimanta.sincronizar()
 	Cartografia.jugador = Vector2i(-1, -1)      # el mapa sigue enseñando la Fraga, pero Mid no está en ella
-	Niveles.precargar(DESTINO_FRAGA.get_slice(":", 0))   # la vuelta a la Fraga ya leída cuando se pulse E
+	Niveles.precargar(Maqueta.destino_fraga().get_slice(":", 0))   # la vuelta a la Fraga ya leída cuando se baje el camino
+	if _maqueta.salida_fraga != null:
+		_maqueta.salida_fraga.usada.connect(func(_d: String) -> void: _al_dejar_sumicio())
 	var caco := _figura("Caco", Maqueta.celda(_maqueta.caco), 2)
 	caco.position = _maqueta.caco.global_position
 	_montar_hud()
@@ -101,11 +145,22 @@ func _montar() -> void:
 		_fase = Fase.REGRESO if Flags.i().tiene(VISITA_COMPLETA) else Fase.LIBRE
 		_maqueta.abrir_porton()
 		_guardia.position = Maqueta.punto(Maqueta.celda(_maqueta.guardia) + Vector2i.RIGHT)
+	elif Flags.i().tiene(PORTON_ABIERTO):
+		_fase = Fase.AUDIENCIA                  # 22/12/2026: ya habló con el guardia: cancela abierta y camino libre hasta la Maestre
+		_maqueta.abrir_porton()
+		_guardia.position = Maqueta.punto(Maqueta.celda(_maqueta.guardia) + Vector2i.RIGHT)
 	else:
 		_dialogo.text = "Mid trae el Grimorio del Guardabosques para la Maestre Marimanta."
 	for casa in _casas:
 		if _casas[casa].contiene(Terreno3D.celda_de(_mid.position)):
-			_entrar(casa, false)
+			if _casas[casa].torre:
+				# 22/12/2026: las cinco plantas de la torre ocupan las MISMAS casillas y la visita monta siempre la planta baja. Un guardado hecho en el despacho (uniforme, cofre del agua) se
+				# cargaba en el aula, en las coordenadas del despacho y sin el cofre al alcance. Se carga delante de la puerta (como `_salir`) y se sube por la escalera.
+				var fuera := casa.to_global(_hueco_puerta(casa) + Vector3.BACK * 0.76)
+				fuera.y = Terreno3D.y_pies(Terreno3D.celda_de(fuera))
+				_colocar_mid(fuera, casa.global_basis.z.normalized())
+			else:
+				_entrar(casa, false)
 			break
 	set_physics_process(true)
 	set_process_unhandled_input(true)
@@ -121,15 +176,18 @@ func _physics_process(delta: float) -> void:
 			_cruzar(null)
 			return
 		if not _interior.torre:
+			_interior.get_node("RutinasCasa").avanzar(delta)
+			_interior.seguir_en_casa(local.z,delta)
 			if _interior.gremio:
 				_objetivo.text = "Gremio del gorro verde"
 			else:
-				_objetivo.text = "Tienda y síntesis" if _interior.tienda else "Palloza familiar"
+				_objetivo.text = "Tienda y síntesis" if _interior.tienda else "Palloza de " + String(_casa.name)
 			_pista.text = _pista_interior()
 			return
 		# La Torre Verde: dentro se sigue con la audiencia, los cofres y Marimanta (abajo).
 		var cambio := _sala_torre.cambio_por_posicion(_posicion_en_torre, _mid.position)
 		_posicion_en_torre = _mid.position
+		_clase.avanzar(_sala_torre.planta,delta)
 		_sala_torre.seguir(_mid.position, delta)
 		if cambio != 0:
 			_cambiar_planta(cambio)
@@ -142,6 +200,7 @@ func _physics_process(delta: float) -> void:
 				return
 	if _fase == Fase.ESCOLTA:
 		_avanzar_escolta(delta)
+	_avisar_camino_cerrado()
 	_maqueta.mostrar_interiores(_mid.position)
 	var objetivo := ""
 	var pista := ""
@@ -175,10 +234,10 @@ func _physics_process(delta: float) -> void:
 		var uso_pista := String(_sala_torre.uso_cerca(_mid.position).get("pista", ""))
 		if uso_pista != "":
 			pista = uso_pista
-	if _cerca(_maqueta.inicio):
-		pista = "[E] Volver a la Fraga"
 	if _interior != null and _interior.torre and pista == "" and _en_planta_de("cofre_magico") and CofreMagico.cerca(get_tree(), _mid.position):
 		pista = "[E] Cofre mágico"
+	if _probar_agua:
+		pista += ("\n" if pista != "" else "") + TXT_PROBAR_AGUA      # debajo de la otra: junto al cofre siempre está también «Hablar con Marimanta»
 	_objetivo.text = objetivo
 	_pista.text = pista
 	if Flags.i().tiene(ADMISION) and not Flags.i().tiene(COFRE_UNIFORME):
@@ -226,14 +285,13 @@ func _interactuar() -> bool:
 	if _ante_cofre_agua():
 		_abrir_cofre_agua()
 		return true
-	if _cerca(_maqueta.inicio):
-		return _volver_a_la_fraga()
 	if _maestre_en_aula_cerca():
 		_hablar_con_maestre_en_aula()
 		return true
 	if _en_torre() and (_uso_de_torre() or not (_en_planta_de("marimanta") and _cerca(_maqueta.marimanta))):
 		var uso := _sala_torre.uso_cerca(_mid.position)
 		if not uso.is_empty():
+			_clase.conversar(_sala_torre.get_node("Plantas").get_child(_sala_torre.planta).get_node(uso["nodo"]))
 			_dialogo.text = _sala_torre.usar(uso)
 			if uso.get("accion", "") == "descansar":
 				_descansar()
@@ -242,6 +300,7 @@ func _interactuar() -> bool:
 		Fase.PORTON:
 			if _cerca(_maqueta.guardia):
 				_fase = Fase.ESCOLTA
+				Flags.i().poner(PORTON_ABIERTO)
 				_maqueta.abrir_porton(true)      # la cancela se abre a la vista de Mid
 				_espera_cancela = ESPERA_CANCELA
 				_dialogo.text = "Guardia · La Maestre te espera. Ve detrás de mí."
@@ -263,28 +322,31 @@ func _interactuar() -> bool:
 func _objetivo_libre() -> String:
 	# 12/12 (revisión del interior, A4): dentro de la torre no se dice «en la Torre Verde», sino a qué planta subir.
 	var subir := "Sube al despacho, arriba del todo, y " if _en_torre() and not _en_planta_de("marimanta") else ""
-	if not EncargoMarimanta.recibido():
-		if subir != "":
-			return subir + "habla con Marimanta."
-		return "Habla con Marimanta." if _en_torre() else "Habla con Marimanta en la Torre Verde."
-	if Flags.i().tiene(EncargoMarimanta.COFRE_AGUA):
-		return "Encargo cumplido · visita el poblado o vuelve a la Fraga."
-	if Flags.i().tiene(EncargoMarimanta.ENTREGADO):
-		return (subir + "abre el cofre legendario.") if subir != "" else "Abre el cofre legendario junto a Marimanta."
+	# 22/12/2026 (Pablo: el agua se gana aquí): tras el uniforme, lo que falta es el cofre legendario; con el agua, el camino de Gondemunde. El trabajo de campo es opcional y va entre paréntesis.
+	if not Flags.i().tiene(EncargoMarimanta.COFRE_AGUA):
+		return (subir + "abre el cofre legendario de Marimanta.") if subir != "" else "Abre el cofre legendario de Marimanta."
+	var objetivo: String = TXT_OBJ_GONDEMUNDE
 	if EncargoMarimanta.listo_para_entregar():
-		return subir + ("entrega" if subir != "" else "Entrega") + " el trabajo de campo a Marimanta."
-	return "Encargo: mapa de Bosque 02 al %d %% (meta %d %%), planta y criatura (%d/3 hechos)." % [
-		Cartografia.porcentaje_de(Cartografia.NIVEL_ENCARGO), Cartografia.META, EncargoMarimanta.pasos_hechos()]
+		objetivo += "  (Encargo opcional: ya está listo para Marimanta.)"
+	elif EncargoMarimanta.recibido() and not Flags.i().tiene(EncargoMarimanta.ENTREGADO):
+		objetivo += "  (Encargo opcional: %d/3 hechos.)" % EncargoMarimanta.pasos_hechos()
+	return objetivo
 
 
-func _volver_a_la_fraga() -> bool:
-	if Niveles.en_curso or not Niveles.existe(DESTINO_FRAGA.get_slice(":", 0)):
-		return false
+## 22/12/2026: sin el agua en el libro, la casilla del camino de Gondemunde no lleva a ninguna parte. Se dice qué falta (el agua), una vez por visita a la casilla, sin decir cómo se consigue.
+func _avisar_camino_cerrado() -> void:
+	var en_camino: bool = _interior == null and not EncargoMarimanta.tiene_agua() and _maqueta.cerca_del_camino(_mid.position)
+	if en_camino and not _aviso_camino:
+		_dialogo.text = TXT_SIN_AGUA
+	_aviso_camino = en_camino
+
+
+## 19/12: lo que pasa al bajar el camino hacia la Fraga (la salida `a_fraga` ya ha empezado el viaje). Antes iba con E en InicioFraga (`_volver_a_la_fraga`).
+func _al_dejar_sumicio() -> void:
 	if _fase == Fase.LIBRE and Flags.i().tiene(COFRE_UNIFORME):
 		_fase = Fase.REGRESO
 		Flags.i().poner(VISITA_COMPLETA)
-	_en_transicion = Niveles.ir_a(get_parent(), DESTINO_FRAGA)
-	return _en_transicion
+	_en_transicion = true
 
 
 func _puesto(lugar: Vector2i) -> bool:
@@ -323,6 +385,7 @@ func _interactuar_dentro() -> bool:
 	if _puesto(_interior.salida):
 		_cruzar(null)
 	elif _vecino_al_alcance():
+		_interior.get_node("RutinasCasa").conversar()
 		if _interior.gremio:
 			# 14/11: el gremio cambia cosas con cualquiera (es lo contrario de la tienda: no pide uniforme, al revés). Marimanta ya avisa
 			# de ellos al despedirse: «no te fíes de los del gorro verde».
@@ -423,6 +486,7 @@ func _entrar(puerta: Node3D, colocar: bool) -> void:
 	_interior = _casas[puerta]
 	_giro_exterior = mundo._giro_cam
 	_camara_gira_exterior = mundo.camara_gira
+	_aislar_interior()
 	_interior.show()
 	if not _interior.tienda:
 		_interior.mostrar_cofre(Flags.i().tiene(_flag_cofre()))
@@ -437,13 +501,12 @@ func _entrar(puerta: Node3D, colocar: bool) -> void:
 		if maestre_aula != null:
 			maestre_aula.visible = Flags.i().tiene(COFRE_UNIFORME)
 		_posicion_en_torre = _mid.position
-		_ambiente_exterior(false)
 		mundo._giro_cam = 0.0
 		mundo.camara_gira = false
 		_sala_torre.seguir(_mid.position, 0.0, true)
-		_interior.camara.make_current()
 	else:
-		_activar_camara_juego(mundo)
+		_interior.seguir_en_casa(_interior.to_local(_mid.position).z,0.,true)
+	_interior.camara.make_current()
 
 
 func _salir() -> void:
@@ -451,12 +514,12 @@ func _salir() -> void:
 	# La torre se deja siempre en la planta baja: así al volver a entrar se entra por el aula, y las casillas quedan como las dejó la puerta.
 	if _sala_torre != null and _interior == _sala_torre:
 		_maqueta.suelo.visible = _suelo_exterior_visible
-		_ambiente_exterior(true)
 		if _sala_torre.planta != 0:
 			_sala_torre.ir_a_planta(0)
 	var regreso := _casa.to_global(_hueco_puerta(_casa) + Vector3.BACK * 0.76)
 	regreso.y = Terreno3D.y_pies(Terreno3D.celda_de(regreso))
 	_colocar_mid(regreso, _casa.global_basis.z.normalized())
+	_restaurar_exterior()
 	_interior.hide()
 	_interior = null
 	_dialogo.text = ""
@@ -522,14 +585,16 @@ func _maestre_en_aula_cerca() -> bool:
 
 func _hablar_con_maestre_en_aula() -> void:
 	var maestre := _maestre_en_aula()
+	_clase.conversar(maestre)
 	if maestre.has_method("hablar"):
 		maestre.hablar()
-	if not EncargoMarimanta.recibido():
+	# 22/12/2026: el cofre legendario (el agua) es lo primero que espera arriba; el trabajo de campo es opcional y su premio es el tintero.
+	if not Flags.i().tiene(EncargoMarimanta.COFRE_AGUA):
+		_dialogo.text = "Marimanta · Ahora estoy con los de primero. Sube a mi despacho, arriba del todo: el cofre de mi izquierda es tuyo."
+	elif not EncargoMarimanta.recibido():
 		_dialogo.text = "Marimanta · Ahora estoy con los de primero. Sube a mi despacho, arriba del todo, y allí hablamos."
-	elif Flags.i().tiene(EncargoMarimanta.COFRE_AGUA):
-		_dialogo.text = "Marimanta · Buen trabajo en la Fraga. Siéntate si quieres: esto también entra en el Nivel I."
 	elif Flags.i().tiene(EncargoMarimanta.ENTREGADO):
-		_dialogo.text = "Marimanta · Tu runa te espera en el cofre de mi despacho. Sube a por ella."
+		_dialogo.text = "Marimanta · Buen trabajo en la Fraga. Siéntate si quieres: esto también entra en el Nivel I."
 	elif EncargoMarimanta.listo_para_entregar():
 		_dialogo.text = "Marimanta · ¿Traes el cuaderno lleno? Súbemelo al despacho y lo miramos con calma."
 	else:
@@ -639,13 +704,13 @@ const AUDIENCIA: Array = [
 const ENCARGO: Array = [
 	"Marimanta · Por lo que dice tu grimorio, te faltan cuatro asignaturas para el Nivel I: Historia, Botánica y Herboristería, Orientación y Cuaderno de Campo, y Competencia Rúnica.",
 	"Marimanta · En Terra Fina te enseñaron a leer, a dibujar y a activar runas básicas, pero Pedro Chosco nunca te dejó hacer trabajo de campo en la Fraga.",
-	"Marimanta · Empieza por ahí. Baja a la Fraga y haz su mapa: con que cartografíes algo más de la mitad del bosque me basta. Junto a la subida, identifica una planta y registra una criatura. Luego vuelve.",
-	"Marimanta · Toma este cuaderno de campo. Se irá llenando conforme andes. (Se desbloquea la pestaña Mapa: tecla I y Q/E.)",
+	"Marimanta · Empieza por ahí. Baja a la Fraga y haz su mapa: con que cartografíes algo más de la mitad del bosque me basta. Junto a la subida, identifica una planta y registra una criatura. Luego vuelve. Es un trabajo opcional: tu camino es Gondemunde, pero a quien lo cumple le doy el tintero de un escriba.",
+	"Marimanta · Toma este cuaderno de campo. Se irá llenando conforme andes. (Se desbloquea el Mapa: tecla M.)",
 ]
 const RECORDATORIO := "Marimanta · El mapa de la Fraga, la planta y la criatura del sendero norte. Y nada de trampas: los mapas de la torre están prohibidos hasta el Nivel I."
 const ENTREGA: Array = [
 	"Marimanta · A ver ese cuaderno… El mapa de la Fraga, un helecho, un nido de mirlo. Limpio, para venir de Terra Fina.",
-	"Marimanta · Te lo has ganado: abre el cofre de mi izquierda. Guarda una runa de agua. Aquí arriba no nos sirve de mucho: es más rápido bajar al río.",
+	"Marimanta · Te lo has ganado. Toma este tintero de un escriba de la torre: con él te durará más la tinta.",
 ]
 const COFRE_LEGENDARIO := preload("res://arte/piezas/cofre_legendario.tscn")
 var _cofre_agua: Cofre3D
@@ -727,6 +792,7 @@ func _montar_torre(mundo: Node) -> void:
 
 
 func _hablar_con_marimanta() -> void:
+	_clase.conversar(_clase.despacho)
 	_decir_parte(AUDIENCIA)
 	_parlamento += 1
 	if _parlamento < AUDIENCIA.size():
@@ -749,8 +815,12 @@ func _decir_parte(frases: Array) -> void:
 
 ## Marimanta después de la admisión: el encargo, el recordatorio o la entrega.
 func _marimanta_despues() -> void:
+	_clase.conversar(_clase.despacho)
 	if not Flags.i().tiene(COFRE_UNIFORME):
 		_dialogo.text = "Marimanta · Primero el uniforme: está en el cofre que hay detrás de mí."
+	elif not Flags.i().tiene(EncargoMarimanta.COFRE_AGUA):
+		# 22/12/2026: el agua va antes que el encargo. No dice cómo se usa: allí donde vas, el fuego solo no basta.
+		_dialogo.text = "Marimanta · Antes de nada, el cofre de mi izquierda: guarda el sello del agua. Donde vas, el fuego solo no basta."
 	elif not EncargoMarimanta.recibido():
 		_decir_parte(ENCARGO)
 		_parlamento += 1
@@ -766,10 +836,13 @@ func _marimanta_despues() -> void:
 			_parlamento = 0
 			Flags.i().poner(EncargoMarimanta.ENTREGADO)
 			EncargoMarimanta.sincronizar()
-			_cofre_agua.aparecer()
+			_dialogo.text += _dar_tintero()
 			Partida.autoguardar(get_tree(), "monte_sumicio_encargo_entregado")
 	elif Flags.i().tiene(EncargoMarimanta.ENTREGADO):
-		_dialogo.text = "Marimanta · Las otras asignaturas te esperan en la Fraga. Y no te fíes de los del gorro verde."
+		if not Flags.i().tiene(EncargoMarimanta.TINTERO):       # partida de antes de hoy: el tintero salía del cofre
+			_dialogo.text = "Marimanta · Casi lo olvido: el tintero que te debo." + _dar_tintero()
+		else:
+			_dialogo.text = "Marimanta · Las otras asignaturas te esperan en la Fraga. Y no te fíes de los del gorro verde."
 	else:
 		_dialogo.text = RECORDATORIO
 
@@ -779,18 +852,24 @@ func _montar_cofre_agua() -> void:
 	if _sala_torre != null:
 		_sala_torre.add_child(_nodo_cofre_agua)
 		_nodo_cofre_agua.global_position = _sala_torre.punto("cofre_agua")
-		_sala_torre.registrar(_nodo_cofre_agua, "cofre_agua")
 	else:
 		_maqueta.torre.add_child(_nodo_cofre_agua)
 		_nodo_cofre_agua.position = Vector3(-2.3, 0.0, -2.85)
 	_cofre_agua = Cofre3D.en(_nodo_cofre_agua)
 	Terreno3D.bloquear_celda(Terreno3D.celda_de(_nodo_cofre_agua.global_position), _nodo_cofre_agua)
+	# 22/12/2026: el cofre del agua aparece al recoger el uniforme (antes, al entregar el trabajo de campo, que ahora es opcional).
 	if Flags.i().tiene(EncargoMarimanta.COFRE_AGUA):
 		_cofre_agua.abrir_ya()
-	elif Flags.i().tiene(EncargoMarimanta.ENTREGADO):
+		if not EncargoMarimanta.tiene_agua():
+			EncargoMarimanta.dar_sello_agua()      # partida de antes de hoy: ese cofre daba el tintero y el agua no se había dado
+	elif Flags.i().tiene(COFRE_UNIFORME):
 		_cofre_agua.aparecer_ya()
 	else:
 		_cofre_agua.ocultar()
+	# 22/12/2026: se apunta DESPUÉS de fijar su estado. Antes la sala lo tomaba por visible: se veía en el despacho sin poder abrirse antes del uniforme y, al cargar, él y el del uniforme
+	# salían en el aula.
+	if _sala_torre != null:
+		_sala_torre.registrar(_nodo_cofre_agua, "cofre_agua")
 
 
 func _ante_cofre_agua() -> bool:
@@ -802,14 +881,33 @@ func _ante_cofre_agua() -> bool:
 func _abrir_cofre_agua() -> void:
 	if not _cofre_agua.abrir():
 		return
-	Flags.i().poner(EncargoMarimanta.COFRE_AGUA)
-	var agua_nueva: bool = not Repertoire.element_active("agua")
+	# 22/12/2026 (Pablo: «el agua se obtenga en Monte Sumicio después del Canouro»): el cofre legendario da el SELLO DE AGUA, obligatorio para el camino de Gondemunde. El tintero que daba
+	# desde el 20/12 es ahora el premio del trabajo de campo (`_dar_tintero`). Primero el sello y luego la flag: un guardado entre las dos no deja el cofre abierto sin el agua.
 	EncargoMarimanta.dar_sello_agua()
-	if agua_nueva:
-		LaminaGlifo.mostrar(self, "agua", true, true)          # 23/11: la ficha del sello nuevo (pausa y se cierra con E/clic)
+	Flags.i().poner(EncargoMarimanta.COFRE_AGUA)
+	_maqueta.abrir_camino_gondemunde()
 	PlayLog.event("cofre_abierto", {"cofre": EncargoMarimanta.COFRE_AGUA, "objeto": "sello_agua", "calidad": "legendario"})
-	_dialogo.text = "Has conseguido la runa de agua."
-	Partida.autoguardar(get_tree(), "monte_sumicio_runa_agua")
+	_probar_agua = true
+	var lanz := get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
+	if lanz != null and not lanz.lanzado.is_connected(_al_lanzar):
+		lanz.lanzado.connect(_al_lanzar)
+	# El motivo de ir a Gondemunde va aquí y no solo en el encargo, que es opcional: quien no lo pida también tiene que saber adónde va y por qué (es la frase de `HiloDemo.CAMINO_TEXTO`).
+	_dialogo.text = "Marimanta · El sello del agua. Ya está en tu libro: dibújalo como dibujas el fuego. Y la Historia se aprende donde ocurrió: ve a Gondemunde, por el camino al este de la cancela."
+	Partida.autoguardar(get_tree(), "monte_sumicio_agua")
+
+
+func _al_lanzar(elemento: String, _forma: String, _n: int) -> void:
+	if elemento == "agua":
+		_probar_agua = false
+
+
+## 22/12/2026: el tintero del trabajo de campo (opcional), que da Marimanta en mano. Devuelve lo que se añade al diálogo.
+func _dar_tintero() -> String:
+	var r: Dictionary = EncargoMarimanta.dar_tintero()
+	if not bool(r["dado"]):
+		return ""
+	PlayLog.event("tintero_entregado", {"subio": bool(r["subio"])})
+	return ("\n(Tu tinta máxima sube %d.)" % int(Tinta.por_tintero())) if bool(r["subio"]) else "\n(Tu tinta ya estaba al máximo.)"
 
 
 func _entregar_uniforme() -> void:
@@ -819,11 +917,12 @@ func _entregar_uniforme() -> void:
 		return
 	Flags.i().poner(COFRE_UNIFORME)
 	_cofre_uniforme.abrir()
+	_cofre_agua.aparecer()      # 22/12/2026: tras el uniforme, el cofre legendario con el sello del agua (el encargo ya no lo da)
 	PlayLog.event("cofre_abierto", {"cofre": COFRE_UNIFORME, "objeto": UNIFORME, "calidad": "epico"})
 	if Atuendos.poner(_mid.pj, UNIFORME):
-		_dialogo.text = "Has recogido el uniforme de Monte Sumicio."
+		_dialogo.text = "Has recogido el uniforme de Monte Sumicio. Junto a Marimanta ha aparecido otro cofre."
 	else:
-		_dialogo.text = "Marimanta · Ya eres alumna de la Torre Verde. Tienes el uniforme en el vestuario."
+		_dialogo.text = "Marimanta · Ya eres alumna de la Torre Verde. Tienes el uniforme en el vestuario. Y ese otro cofre, a mi izquierda, es tuyo."
 	Partida.autoguardar(get_tree(), "monte_sumicio_uniforme")
 
 
@@ -875,7 +974,7 @@ func _montar_hud() -> void:
 	capa.layer = 6
 	add_child(capa)
 	_objetivo = _plaquita(capa, 17, Control.PRESET_CENTER_TOP, Vector2(0, 14))
-	_pista = _plaquita(capa, 17, Control.PRESET_BOTTOM_RIGHT, Vector2(-24, -150))   # encima de la rueda de consumibles (abajo a la derecha)
+	_pista = _plaquita(capa, 17, Control.PRESET_BOTTOM_RIGHT, Vector2(-24, -220))   # encima de la rueda de consumibles y, desde el 22/12, de la caja de diálogo de tres líneas, que la tapaba
 
 
 ## Una etiqueta con su fondo de pergamino que se ve solo cuando tiene texto.

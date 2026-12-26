@@ -1,0 +1,35 @@
+; catalogo qe_muro_rojo
+; titulo El muro al rojo
+; tipo premio
+; necesita fuego+agua
+; validacion pendiente
+; pide fuego
+; resuelto muro.roto
+; espejo no
+; solo_mano si
+; bioma ruinas
+; dificultad 2
+; fuente choque_termico
+; diseno Una roca tapa la gotera que apunta a un muro agrietado. El muro caliente se parte si le cae agua, venga de donde venga. (química del entorno, 22/12/2026)
+; alternativa A: Apartar la roca y calentar el muro: lo enfría la gotera.
+; alternativa B: Calentarlo y romper la tinaja de al lado.
+; alternativa C: Calentarlo y lanzar agua.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=9 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: empuja ro s 1 | golpe fuego muro con flecha desde 5:3 | espera muro roto | max 10 | abre cofre
+; prueba solucion B: golpe fuego muro con flecha desde 4:3 | golpe fuego ti con flecha desde 5:6 | espera muro roto | max 6
+; prueba solucion C: golpe fuego muro con flecha desde 4:3 | golpe agua muro con flecha desde 4:3 | espera muro roto | max 6
+; prueba nada_fuego: golpe fuego muro con flecha desde 4:3 | nunca muro roto | durante 12
+; prueba nada_roca: empuja ro s 1 | nunca muro roto | durante 14
+##########
+##########
+#.....####
+#.......##
+#.....####
+#.....####
+#.....####
+..........
+; pieza cofre cofre 7 3 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza muro muro 6 3 golpes=2
+; pieza go trampa_dragon 0 3 mira=e ciclo=1.5,5 alcance=6 elemento=agua agua=no
+; pieza ro roca_empujable 2 3 tam=mediana
+; pieza ti tinaja_fragil 5 4

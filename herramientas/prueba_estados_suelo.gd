@@ -52,7 +52,9 @@ func _initialize() -> void:
 	e.aplicar(s, "agua")
 	_ok("4 agua sobre seco = mojada", e.tiene(s, "mojada") and not e.tiene(s, "helada"))
 	e.aplicar(s, "agua")
-	_ok("4 dos aguas hielan", e.tiene(s, "helada") and not e.tiene(s, "mojada"))
+	_ok("4 dos aguas NO hielan (21/12/2026): sigue mojada", e.tiene(s, "mojada") and not e.tiene(s, "helada"))
+	e.aplicar(s, "frio")
+	_ok("4 frío sobre mojada = helada", e.tiene(s, "helada") and not e.tiene(s, "mojada"))
 	var r: Dictionary = e.aplicar(s, "agua")
 	_ok("4 agua sobre helada no hace nada", not bool(r["cambio"]) and e.tiene(s, "helada"))
 	e.aplicar(s, "calor")
@@ -71,7 +73,7 @@ func _initialize() -> void:
 	visto.clear()
 	e.aplicar(t, "agua")
 	e.aplicar(t, "agua")
-	_ok("5 dos aguas: tres avisos (mojada, -mojada, helada), sin repetidos", visto == [[t, "mojada", true], [t, "mojada", false], [t, "helada", true]], str(visto))
+	_ok("5 dos aguas: un solo aviso (mojada), el segundo agua no avisa ni hiela", visto == [[t, "mojada", true]] and e.tiene(t, "mojada") and not e.tiene(t, "helada"), str(visto))
 
 	# 6. Textura: el píxel correcto en la casilla correcta, canales R quemada · G mojada · B helada · A segada.
 	e.limpiar()

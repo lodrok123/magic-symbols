@@ -7,7 +7,7 @@ extends RefCounted
 ##  1. SE AGAZAPA: a entre LOBERNO_SALTO_MIN y LOBERNO_SALTO_MAX u de la jugadora, a su nivel y con línea libre, se queda quieto LOBERNO_SALTO_AVISO s. Saca el aviso de siempre (`AvisoAtaque3D`, ROJO: la
 ##     guardia lo para y la voltereta lo esquiva) con la FRANJA hasta donde caerá: la posición de la jugadora al EMPEZAR + LOBERNO_SALTO_PASADO u, a lo largo de la línea que los une. No corrige en el aire.
 ##     El aviso dura hasta el aterrizaje (AVISO + VUELO): la ventana de voltereta perfecta (VENTANA_CUERPO, 0,25 s) son los últimos 0,25 s, ya con él en el aire.
-##  2. SALTA: LOBERNO_SALTO_VUELO s en línea recta por la franja (arco vertical del modelo, sin clip de salto). Se para donde algo sólido le corte el paso (`Combate3D._puede_estar`): nunca atraviesa un muro.
+##  2. SALTA: LOBERNO_SALTO_VUELO s en línea recta por la franja (arco vertical del modelo; el clip, en `animar`). Se para donde algo sólido le corte el paso (`Combate3D._puede_estar`): nunca atraviesa un muro.
 ##  3. ATERRIZA: si la jugadora está dentro de la franja recorrida le hace LOBERNO_SALTO_DANO (con empuje: es un `recibir_dano` normal, que pasa por la guardia). Tras caer queda VENDIDO
 ##     LOBERNO_SALTO_DESCANSO s (ni ataca ni se aparta). El enfriamiento LOBERNO_SALTO_CD corre desde el aterrizaje; mientras tanto (y a menos de LOBERNO_SALTO_MIN u) usa su mordisco de siempre.
 ##  Coordinador de encuentros: el salto cuenta como ataque (necesita ficha de `CoordinadorEncuentro`; la suelta al aterrizar, porque `_golpe_pendiente` pasa a false).
@@ -27,6 +27,16 @@ static var LOBERNO_SALTO_ANCHO: float = 0.7         ## u: mitad del ancho de la 
 static var LOBERNO_SALTO_ALTO: float = 0.9          ## u: altura del arco del modelo en el punto más alto del salto
 static var LOBERNO_SALTO_PASO: float = 0.15         ## u: paso con que se comprueba el suelo durante el vuelo (que un muro fino no se salte)
 
+## ---- Clips (26/12/2026, docs/PLAN_PULIDO_ANIMACIONES_2026-12-26.md): los tres estaban en el GLB sin usar en el salto; antes volaba con el galope ----
+static var CLIPS_PROPIOS: bool = true               ## false = el reposo al agazaparse y el galope en el aire, como antes
+const CLIP_AGAZAPADO: String = "Creep"              ## el cuerpo pegado al suelo y las patas clavadas
+const VEL_AGAZAPADO: float = 0.6
+const CLIP_VUELO: String = "Gallop_Jump"
+const VUELO_TRAMO: Vector2 = Vector2(0.39, 0.90)    ## s del clip: del impulso de las patas traseras a tocar con las delanteras; se ajusta a lo que dura el vuelo
+const CLIP_CAIDA: String = "Jump_ToIdle"            ## se recompone al caer; luego, el reposo hasta que deja de estar vendido
+const CAIDA_TRAMO: Vector2 = Vector2(0.90, 1.333)   ## s del clip: solo desde que toca el suelo (antes trae otro salto entero)
+const VEL_CAIDA: float = 0.8
+
 enum Fase { LIBRE, AGAZAPADO, VUELO, DESCANSO }
 
 var fase: Fase = Fase.LIBRE
@@ -42,6 +52,7 @@ var origen: Vector3 = Vector3.ZERO                  ## de dónde salta
 
 var _c: Combate3D = null
 var _t: float = 0.0
+var _agacho: bool = false
 
 
 ## Crea el salto de `c` si es un loberno. null en otro caso o con el interruptor apagado.
@@ -187,6 +198,46 @@ func _aterrizar() -> void:
 			Sfx3D.play(c, "maza_impacto")
 			j.recibir_dano(LOBERNO_SALTO_DANO, c.position)
 	PlayLog.event("loberno_aterriza", {"recorrido": snappedf(recorrido, 0.1), "dio": dio})
+
+
+## Pone el clip de la fase (desde `Combate3D._animar`). false = que siga con los de siempre.
+func animar() -> bool:
+	var c: Combate3D = _c
+	var marcha: MarchaCuadrupedo3D = c._marcha
+	if marcha != null and (_agacho or fase == Fase.AGAZAPADO):
+		_agacho = CLIPS_PROPIOS and fase == Fase.AGAZAPADO
+		marcha.agachado = 1.0 if _agacho else 0.0
+	if not CLIPS_PROPIOS or fase == Fase.LIBRE:
+		return false
+	var arbol: ArbolAnimPj = c.pj.arbol()
+	if arbol == null:
+		return false
+	var puesto: bool = true
+	match fase:
+		Fase.AGAZAPADO:
+			puesto = _clip(arbol, "agazapar", CLIP_AGAZAPADO, {"vel": VEL_AGAZAPADO, "mezcla": 0.16})
+		Fase.VUELO:
+			puesto = _clip(arbol, "saltar", CLIP_VUELO, {"desde": VUELO_TRAMO.x, "hasta": VUELO_TRAMO.y, "bucle": Animation.LOOP_NONE,
+				"vel": (VUELO_TRAMO.y - VUELO_TRAMO.x) / maxf(LOBERNO_SALTO_VUELO, 0.05), "mezcla": 0.06, "ya": true})
+		Fase.DESCANSO:
+			if _t >= (CAIDA_TRAMO.y - CAIDA_TRAMO.x) / VEL_CAIDA:
+				return false
+			puesto = _clip(arbol, "caer", CLIP_CAIDA, {"desde": CAIDA_TRAMO.x, "hasta": CAIDA_TRAMO.y, "vel": VEL_CAIDA, "bucle": Animation.LOOP_NONE, "mezcla": 0.08, "ya": true})
+	if not puesto:
+		return false
+	c.pj.set_velocidad_animacion(1.0, false)         # con la física del salto: sin ritmo
+	c.pj.mirar(marcha.rumbo_vec() if marcha != null else c.mirada, 0.05)
+	return true
+
+
+func _clip(arbol: ArbolAnimPj, estado: String, clip: String, o: Dictionary) -> bool:
+	var et: String = "loberno_" + estado
+	if _c.pj.animacion_actual == et:
+		return true
+	if not arbol.pedir(estado, clip, o):
+		return false
+	_c.pj.animacion_actual = et
+	return true
 
 
 ## Lo llama `Combate3D._cancelar_ataque` (golpe, aturdimiento, hielo, empuje, patina, cebo...). Idempotente. Cortarlo en el aire lo deja caer donde está, sin daño.

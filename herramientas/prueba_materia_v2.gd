@@ -338,10 +338,16 @@ func _vivo() -> void:
 	for c in _l.get_children():
 		hijos += 1 if c is HechizoVivo else 0
 	_ok("HC2: con eventos retardados (viaja) el HechizoVivo sigue vivo tras nacer (%d)" % hijos, n > 0 and hijos == 1)
-	await create_timer(float(6) / Hechizo.VELOCIDAD_VIAJE_DEFECTO + 1.4).timeout
-	hijos = 0
-	for c in _l.get_children():
-		hijos += 1 if c is HechizoVivo else 0
+	var espera: float = 0.0
+	while espera < 8.0:                    # se mira hasta que se borre: lo que tarda depende de la velocidad y el alcance del vuelo
+		await create_timer(0.2).timeout
+		espera += 0.2
+		hijos = 0
+		for c in _l.get_children():
+			hijos += 1 if c is HechizoVivo else 0
+		if hijos == 0:
+			break
+	print("      HC2: se borra a los %.1f s" % espera)
 	_ok("HC2: cumplidos todos sus eventos, se borra solo (%d)" % hijos, hijos == 0)
 	_montar()
 	var n2: int = _l._materializar(receta, rune, _origen(), Vector3.RIGHT)

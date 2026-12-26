@@ -93,6 +93,22 @@ static func _fundir_etiquetas(m: Dictionary, etiquetas: Array) -> void:
 		m["densidad"] = maxf(float(m["densidad"]), 2.0)
 
 
+## 21/12 (docs/PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md): la FORMA con que llega un hechizo, dicha una sola vez para todos los objetos: «toque» (con cuidado: llena, mecha larga),
+## «flecha» (golpea), «haz» (calienta: lo que se acumula va por `calentar`), «muro», «muro_avanza» o «zona» (suelo, órbita…). "" sin hechizo.
+static func gesto(h: Hechizo) -> String:
+	if h == null:
+		return ""
+	if h.toque:
+		return "toque"
+	if h.haz:
+		return "haz"
+	if h.volumen_viaja:
+		return "muro_avanza"
+	if h.muro_geo:
+		return "muro"
+	return "flecha" if h.distancia_max > 0.0 else "zona"
+
+
 static func calienta(m: Dictionary) -> bool:
 	return float(m.get("temperatura", 0.0)) >= T_CALOR
 

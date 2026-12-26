@@ -1,6 +1,10 @@
 # Diagnóstico y plan de arte del entorno
 
-**Implementación actual:** [bosque antiguo V2](PILOTO_BOSQUE_ANTIGUO_V2_2026-12-05.md), con [comparación frente al primer piloto](capturas/piloto_bosque_antiguo_2026-12-05/index.html). Incluye recomposición del bosque, recursos de Fantasy Forest, musgo, santuario y relieve transitable, conservando el agua.
+**Referencia vigente para Terrafina y Bosque 01 · 19/12/2026**
+
+La versión C define ambos entornos y la transición entre ellos. Consultar las [fichas de dirección artística](conceptos/entornos_c/README.md) y el [atlas visual](conceptos/entornos_c/index.html).
+
+**Antecedente del 5 de diciembre** — [bosque antiguo V2](PILOTO_BOSQUE_ANTIGUO_V2_2026-12-05.md), con [comparación frente al primer piloto](capturas/piloto_bosque_antiguo_2026-12-05/index.html). Incluye recomposición del bosque, recursos de Fantasy Forest, musgo, santuario y relieve transitable, conservando el agua.
 
 5 de diciembre de 2026. Referencias principales acordadas con Pablo: **Tiny Glade y Kena Bridge of Spirits**. Este trabajo cubre el entorno. Los hechizos y VFX se revisarán en una segunda etapa.
 

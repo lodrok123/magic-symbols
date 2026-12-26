@@ -64,9 +64,10 @@ func _controles_r0() -> void:
 	var normal := _pieza("seto")
 	var mojable := _pieza("seto")
 	mojable.mojable = true
-	_ok("RM04 la previsión distingue la variante", not normal.spell_reacts(agua) and mojable.reaccion_a(agua) == "moja" and not mojable.esta_mojado())
+	# 21/12 (R2): el seto de serie también se moja; la previsión los distingue por el nombre («crece» / «moja»).
+	_ok("RM04 la previsión distingue la variante", normal.reaccion_a(agua) == "crece" and mojable.reaccion_a(agua) == "moja" and not mojable.esta_mojado())
 	mojable.on_spell_hit(agua)
-	_ok("RM04 solo la variante necesita secarse", normal.reaccion_a(fuego) == "prende" and mojable.reaccion_a(fuego) == "seca")
+	_ok("RM04 solo el que se ha regado necesita secarse", normal.reaccion_a(fuego) == "prende" and mojable.reaccion_a(fuego) == "seca")
 
 func _rune(id: String) -> RuneData:
 	return load("res://nucleo/%s_rune.tres" % id) as RuneData
@@ -166,7 +167,7 @@ func _congelable() -> void:
 	_ok("2 descongelado por el fuego se sacude (sacudidas = 1)", not a.esta_congelado() and a.sacudidas == 1)
 
 	var s: Reactivo3D = _pieza("seto")
-	_ok("2 el seto NO es congelable: el hielo no le hace nada sano", s.reaccion_a(_rune("ice")) == "" and not s.spell_reacts(_rune("ice")))
+	_ok("2 el seto sano se congela sin el papel `congelable`: lo dice la tabla de lo vegetal (21/12, R2)", s.reaccion_a(_rune("ice")) == "congela" and s.spell_reacts(_rune("ice")))
 
 
 func _arde_y_hielo() -> bool:

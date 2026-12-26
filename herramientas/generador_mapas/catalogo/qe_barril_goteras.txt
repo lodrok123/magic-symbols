@@ -1,0 +1,39 @@
+; catalogo qe_barril_goteras
+; titulo El barril empapado
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto muro.roto
+; espejo no
+; solo_mano si
+; bioma cueva
+; dificultad 2
+; fuente barril_muro
+; diseno El barril de siempre, pero una gotera lo empapa cada 5 s: la primera llama solo lo seca. (química del entorno, 22/12/2026)
+; alternativa A: Dos fuegos seguidos entre gota y gota.
+; alternativa B: Quemar la cuerda que cierra la gotera.
+; alternativa C: Empujar la roca debajo del chorro.
+; prueba mapa ancho=64 alto=54 sala_min=5 sala_max=9 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: reposo 3 | golpe fuego ba con flecha desde 5:5, fuego ba con flecha desde 5:5 | espera muro roto | max 4 | abre cofre
+; prueba solucion B: golpe fuego cu con flecha desde 8:6 | reposo 13 | golpe fuego ba con flecha desde 5:6 | espera muro roto | max 5
+; prueba solucion C: empuja ro n 1 | reposo 13 | golpe fuego ba con flecha desde 5:6 | espera muro roto | max 5
+; prueba nada_flecha: golpe fuego ba con flecha desde 5:6 | nunca muro roto | durante 10
+; prueba nada_haz: golpe fuego ba con linea_x desde 5:6 | nunca muro roto | durante 10
+; prueba nada_raido: golpe fuego 5:3 con raido desde 5:4 | nunca muro roto | durante 8
+; prueba nada_muro: golpe fuego 5:3 con linea_z desde 5:4 | nunca muro roto | durante 8
+##########
+#####.####
+#####.####
+#........#
+#........#
+#........#
+#........#
+..........
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza muro muro 5 2 golpes=6
+; pieza ba barril 5 3
+; pieza go trampa_dragon 0 3 mira=e ciclo=1.0,4 alcance=5 elemento=agua agua=no
+; pieza ro roca_empujable 2 4 tam=mediana
+; pieza cu cuerda 8 3
+; puzle corta cuando=cu.rota hace=go.apagar

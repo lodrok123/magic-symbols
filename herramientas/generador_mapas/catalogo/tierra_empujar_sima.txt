@@ -1,0 +1,26 @@
+; catalogo tierra_empujar_sima
+; titulo Empujar a la sima
+; tipo combate
+; necesita tierra+flecha
+; papel ensena tierra
+; validacion aceptado
+; pide empujar a los goblins al vacío (flecha de tierra, golpe) o pelear
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto vg.todos_derrotados
+; diseno 19/12/2026 · Tanda tierra_identidad, lámina 8, ACEPTADA por Pablo. Un pasillo de tres casillas entre dos simas, con dos goblins guerreros. Un goblin EMPUJADO al vacío cae
+;  y muere (sin botín); con sus piernas no entra. Jefes y gólem se plantan en el borde. El cofre aparece al limpiar.
+; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 6:7 | cruza 4:6 a 4:1 | max 10
+####.####
+#__...__#
+#__.W.__#
+#__...__#
+#__.W.__#
+#__...__#
+#.......#
+#.......#
+####.####
+; pieza vg vigia 1 1 de=1,1..7,7 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 6 6 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:25

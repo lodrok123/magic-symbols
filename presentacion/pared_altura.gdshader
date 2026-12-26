@@ -12,6 +12,7 @@ uniform sampler2D tex_albedo : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D tex_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tinte : source_color = vec3(1.0);
 uniform float brillo = 1.0;
+uniform float contraste = 1.0;           // 22/12: 1 = la textura tal cual; más, juntas y manchas más marcadas (el ladrillo de las ruinas)
 uniform float rep_h = 2.3;               // u por repetición en horizontal
 uniform float rep_v = 2.07;              // u por repetición en vertical (= 2 niveles)
 uniform float y_ancla = 1.035;           // y del suelo: ahí empieza una repetición
@@ -76,6 +77,7 @@ void fragment() {
 	vec2 uv_z = vec2(v_pos.x / rep_h, -yv);
 	vec2 uv_y = v_pos.xz / rep_h;
 	vec3 alb = texture(tex_albedo, uv_x).rgb * w.x + texture(tex_albedo, uv_y).rgb * w.y + texture(tex_albedo, uv_z).rgb * w.z;
+	alb = max(vec3(0.0), (alb - vec3(0.14)) * contraste + vec3(0.14));
 	// Normales por los tres ejes, mezcla «whiteout» (la normal del mapa se suma a la de la malla en cada plano).
 	vec3 tx = normal_ts(uv_x);
 	vec3 ty = normal_ts(uv_y);

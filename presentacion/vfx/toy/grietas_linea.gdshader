@@ -6,6 +6,9 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled;
 // una a cada lado, a `lado_m` del eje, y ramas cortas hacia fuera. Mismo `calor` (1 amarillo → 0,5 rojo → 0 gris), `vida` y `alcance` (aquí: hasta dónde han llegado desde el centro
 // hacia los dos extremos, 0-1; ≥ 1,2 = enteras). Es un plano, no un decal: en un suelo con desnivel se hunde o flota.
 
+uniform vec2 semiejes = vec2(0.0);
+uniform float aviso = 0.0;
+uniform float apertura = 1.0;
 uniform float calor : hint_range(0.0, 1.0) = 1.0;
 uniform float vida : hint_range(0.0, 1.0) = 1.0;
 uniform float semilla = 0.0;
@@ -64,4 +67,21 @@ void fragment() {
 	vec3 col = color_calor(calor) * (0.6 + 0.5 * calor) * brillo;
 	ALBEDO = mix(vec3(0.07, 0.05, 0.06), col, g);
 	ALPHA = vida * max(sombra, g);
+	// La brasa recorre la huella real y cede el sitio a la llama desde el centro.
+	if (aviso > 0.0 && apertura < 1.0) {
+		ALPHA *= mix(0.38, 1.0, smoothstep(0.0, 0.92, apertura));
+		float x = abs(p.x) / max(semiejes.x, 0.01);
+		float frente = 1.12 * smoothstep(0.0, 0.82, aviso);
+		float llega_aviso = 1.0 - smoothstep(frente - 0.12, frente, x);
+		float espera = smoothstep(-0.32, -0.10, x - apertura * 1.35);
+		float ancho = max(semiejes.y, 0.05);
+		float z = abs(p.y + 0.12 * quebrada(p.x, semilla)) / ancho;
+		float suelo = 1.0 - smoothstep(0.0, 1.65, z);
+		float pulso = smoothstep(0.60, 1.0, aviso);
+		float ascua = (1.0 - smoothstep(0.0, 0.45, z)) * (0.55 + 0.35 * sin(9.0 * p.x + 0.6 * sin(4.5 * p.x + TIME * 5.0)));
+		float fuerza = llega_aviso * espera * (1.0 - smoothstep(0.97, 1.02, x));
+		vec3 precalor = mix(vec3(1.0, 0.10, 0.01), vec3(1.25, 0.46, 0.04), ascua * (0.5 + 0.5 * pulso));
+		ALBEDO = mix(ALBEDO, precalor, fuerza * suelo);
+		ALPHA = max(ALPHA, vida * fuerza * (suelo * (0.16 + pulso * 0.11) + ascua * 0.21));
+	}
 }

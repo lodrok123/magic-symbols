@@ -361,6 +361,113 @@ func _escenario() -> void:
 	_lr._pulsar("cerrar_cuaderno")
 	_ok("12 «Cerrar» vuelve al libro", not _lr.catalogo_abierto)
 
+	# 13 · (22/12/2026) CATEGORÍAS: las notas, el catálogo y el cuaderno agrupan los glifos por Forma · Lugar · Viaje · Tiempo · Eco, con rótulo, y esconden las categorías sin nada conocido.
+	var orden_cat: Array = ["Forma", "Lugar", "Viaje", "Tiempo", "Eco", "Otros"]
+	var grupos: Array = _lr.grupos_de_tab("glifos")
+	var plano: Array = []
+	var bien_agrupado: bool = not grupos.is_empty()
+	var ult: int = -1
+	for g in grupos:
+		var pos: int = orden_cat.find(String(g[0]))
+		bien_agrupado = bien_agrupado and pos > ult and not (g[1] as Array).is_empty()
+		ult = pos
+		for id in (g[1] as Array):
+			plano.append(String(id))
+			if String(g[0]) != "Otros":
+				bien_agrupado = bien_agrupado and String(Sigils.CATEGORIAS[pos]["titulo"]) == String(g[0]) and Sigils.categoria_de(String(id)) == String(Sigils.CATEGORIAS[pos]["id"])
+	_ok("13 los glifos conocidos salen agrupados, en el orden de la tabla y sin grupos vacíos: %s" % str(grupos.map(func(g): return g[0])), bien_agrupado, str(grupos))
+	_ok("13 y la lista plana de las notas (`ids_de_tab`) es la de los grupos, sin perder ni repetir ninguno", plano == _lr.ids_de_tab("glifos") and plano.size() == (LibroRojo.FAMILIA_FORMA + LibroRojo.FAMILIA_POTENCIA).filter(func(g): return LibroRojo.conocido(String(g))).size(), str(plano))
+	_ok("13 el nombre visible no cambia (carga = retardo, pulso = raido, crecer = pulso)", Sigils.nombre_visible("retardo") == "carga" and Sigils.nombre_visible("raido") == "pulso" and Sigils.nombre_visible("pulso") == "crecer")
+	var el_antes: PackedStringArray = Repertoire.active_elements()
+	var gl_antes: PackedStringArray = Repertoire.active_sigils()
+	Repertoire.set_active(el_antes, PackedStringArray(["flecha"]))
+	_ok("13 con solo la flecha conocida, solo sale «Viaje» (las demás categorías se ocultan)", _lr.grupos_de_tab("glifos") == [["Viaje", ["flecha"]]], str(_lr.grupos_de_tab("glifos")))
+	var completo: Array = _lr.grupos_de_tab("glifos", true)
+	_ok("13 el catálogo enseña de «Viaje» también lo que falta (candado)", completo.size() == 1 and (completo[0][1] as Array).size() > 1 and (completo[0][1] as Array)[0] == "flecha", str(completo))
+	Repertoire.set_active(PackedStringArray(), PackedStringArray())
+	_ok("13 sin nada conocido no sale ninguna categoría", _lr.grupos_de_tab("glifos").is_empty())
+	Repertoire.set_active(el_antes, gl_antes)
+	_lr.queue_redraw()
+	await avanzar(2)              # el libro se repinta con las notas agrupadas sin error de script
+	_ok("13 las notas, el catálogo y el cuaderno se pintan agrupados", true)
+
+	# 14 · (22/12/2026) CERRAR CON T con la página sin sello no lanza ni suena a error; con sello sí; el pie dice las teclas reales.
+	# (el lab abre el libro con L y no lanza: aquí se le pone la acción del libro de un nivel, `accion_abrir`, solo para cerrarlo con «T»)
+	_lr.abrir()
+	lanzador.clear_sequence()
+	lanzador.select_page(0)
+	Sfx.REGISTRAR = true
+	Sfx.vaciar_registro()
+	lanzador.feedback_text = ""
+	var estaba_vacia: bool = int(_ficha().get("element", Runes.Type.NONE)) == Runes.Type.NONE
+	_lr.accion_abrir = "libro"
+	_lr.cerrar(true)
+	_lr.accion_abrir = ""
+	_ok("14 con la página sin sello, cerrar con T no lanza: ni «sello_no» ni «La página 1 no tiene elemento»", estaba_vacia and Sfx.veces("sello_no") == 0 and not lanzador.feedback_text.contains("no tiene elemento") and not lanzador.modo_lanzar, "«%s»" % lanzador.feedback_text)
+	Sfx.REGISTRAR = false
+	_lr.abrir()
+	_lr.elegir_destino("nucleo")
+	_lr.cerrar_gesto(_trazos("fuego"))
+	lanzador.cooldown_left[0] = 0.0
+	if lanzador.tinta != null:
+		lanzador.tinta.rellenar_barra()
+	_lr.accion_abrir = "libro"
+	_lr.cerrar(true)
+	_lr.accion_abrir = ""
+	_ok("14 con solo el sello, cerrar con T sí lanza (toque básico: entra en el modo de apuntar o sale)", lanzador.modo_lanzar or lanzador.cooldown_left[0] > 0.0, "modo_lanzar %s · recarga %.2f" % [str(lanzador.modo_lanzar), lanzador.cooldown_left[0]])
+	if lanzador.modo_lanzar:
+		lanzador._cancelar_modo()
+	_lr.accion_abrir = "libro"
+	_ok("14 el pie del libro dice la tecla real del libro (`Controles`)", _lr.texto_pie() == "%s cierra y lanza · Esc cierra" % Controles.nombre_tecla(int(Controles.teclas("libro")[0])), _lr.texto_pie())
+	_lr.accion_abrir = ""
+
+	# 15 · (22/12/2026) PAUSA LARGA solo cuando lo dibujado puede ser el arranque de otra runa conocida.
+	_lr.abrir()
+	lanzador.clear_sequence()
+	_lr.elegir_destino("nucleo")
+	_lr.cerrar_gesto(_trazos("fuego"))
+	_lr.elegir_destino("hueco:0")
+	var palo := PackedVector2Array()
+	var cz: Vector2 = _lr.zona_trazado()["centro"]
+	for k in range(9):
+		palo.append(cz + Vector2(0.0, -60.0 + 15.0 * float(k)))
+	_lr._trazos = [palo]
+	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "suelo"]))
+	_ok("15 con ᛒ suelo conocida, un palo suelto puede ser su arranque: pausa larga (%.2f s)" % LibroRojo.PAUSA_GESTO_DUDA, is_equal_approx(_lr._pausa_tras_soltar(), 1.5) and LibroRojo.PAUSA_GESTO_DUDA == 1.5, str(_lr._pausa_tras_soltar()))
+	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "barrera"]))
+	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "haz", "muro", "raido"]))
+	_ok("15 con los glifos de la cueva (ᚱ se enseña de un trazo) el Muro no espera la pausa larga", is_equal_approx(_lr._pausa_tras_soltar(), LibroRojo.PAUSA_GESTO), str(_lr._pausa_tras_soltar()))
+	# 16 · (22/12/2026) cerrar o pasar de página durante la espera NO tira la runa recién dibujada; un garabato sí.
+	var muros: Callable = func(pag: int) -> int:
+		var n: int = 0
+		for comp in (lanzador.pages[pag]["components"] as Array):
+			n += (comp["sigils"] as Array).count("linea_z")
+		return n
+	_lr._cuenta = 0.4
+	_lr.cerrar()
+	_ok("16 fuego, un Muro recién dibujado y cerrar el libro: el Muro queda escrito", int(muros.call(0)) == 1, str(_ficha()["components"]))
+	_lr.abrir()
+	_lr.elegir_destino("hueco:1")
+	_lr._trazos = [palo]
+	_lr._cuenta = 0.4
+	_lr.ir_a_pagina(1)
+	_ok("16 pasar de página lo escribe en la página que se deja, no en la nueva", int(muros.call(0)) == 2 and int(muros.call(1)) == 0 and lanzador.page == 1, "%d y %d" % [int(muros.call(0)), int(muros.call(1))])
+	_lr.ir_a_pagina(0)
+	_lr.elegir_destino("hueco:2")
+	var foto: String = str(_ficha()["components"])
+	_lr._trazos = [espiral]
+	_lr._cuenta = 0.4
+	_lr.cerrar()
+	_ok("16 un garabato a medias no se escribe al cerrar", str(_ficha()["components"]) == foto)
+	_lr.abrir()
+	lanzador.clear_sequence()
+	_lr._trazos = [palo]
+	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "barrera"]))
+	_ok("15 sin ninguna runa de varios trazos conocida, el palo cierra con la pausa de siempre (%.2f s)" % LibroRojo.PAUSA_GESTO, is_equal_approx(_lr._pausa_tras_soltar(), LibroRojo.PAUSA_GESTO), str(_lr._pausa_tras_soltar()))
+	Repertoire.set_active(el_antes, gl_antes)
+	_lr._trazos.clear()
+	_lr.cerrar()
+
 	lanzador.clear_sequence()
 	maqueta.queue_free()
 	await avanzar(3)

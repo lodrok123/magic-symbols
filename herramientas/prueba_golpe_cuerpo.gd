@@ -195,8 +195,8 @@ func _escenario() -> void:
 	var t0: float = reloj.t
 	await _pulsar()
 	await avanzar(1)
-	_ok("1 F empieza el golpe: suena el clip de empujar con las dos manos (estado «golpe_cuerpo», MageSoellCast001)", jugador.golpeando() and jugador.pj.estado_anim() == "golpe_cuerpo"
-		and jugador.pj.clip_actual() == "MageSoellCast001", "%s / %s" % [jugador.pj.estado_anim(), jugador.pj.clip_actual()])
+	_ok("1 F empieza el golpe: suena el empujón con el grimorio (estado «golpe_cuerpo», Mid_12_01_empujon_grimorio)", jugador.golpeando() and jugador.pj.estado_anim() == "golpe_cuerpo"
+		and jugador.pj.clip_actual() == Pj3D.GolpeGrimorio.CLIP, "%s / %s" % [jugador.pj.estado_anim(), jugador.pj.clip_actual()])
 	_ok("1 la jugadora no se mueve mientras golpea", jugador.position.distance_to(origen) < 0.02, "%.3f" % jugador.position.distance_to(origen))
 	await avanzar_s(0.7)
 	var recorrido: float = Vector2(g1.position.x - _pos_celda(_celda_a(ESTE, 1)).x, g1.position.z - _pos_celda(_celda_a(ESTE, 1)).z).length()
@@ -333,7 +333,7 @@ func _escenario() -> void:
 	# --- 8 · cosas a las que no hace nada: una placa de peso (Area), una fogata ---
 	# (el golpe solo recorre enemigos, rompibles y bloques: lo demás no se consulta). Lo comprobamos con la lista de objetivos.
 	var ob: Dictionary = GolpeCuerpo.objetivos(self, jugador.position, NORTE)
-	_ok("8 la lista de objetivos solo tiene enemigos, rompibles, bloques y sacudibles (F1)", ob.keys().size() == 4 and (ob["sacudibles"] as Array).is_empty() and (ob["enemigos"] as Array).is_empty() and (ob["bloques"] as Array).is_empty())
+	_ok("8 la lista de objetivos solo tiene enemigos, rompibles, bloques, sacudibles (F1) y barriles (22/12)", ob.keys().size() == 5 and (ob["barriles"] as Array).is_empty() and (ob["sacudibles"] as Array).is_empty() and (ob["enemigos"] as Array).is_empty() and (ob["bloques"] as Array).is_empty())
 	await avanzar_s(0.3)
 
 	# --- 9 · estados que bloquean: rodando, con el modo de lanzar activo (nadando, más abajo, en el agua de verdad) ---

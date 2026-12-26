@@ -87,7 +87,8 @@ func _t_sec_1() -> void:
 		_ok("1.1 %s: peso_valor %d y modelo %s" % [tam, r.peso_valor, r.id_modelo], r.peso_valor == (2 if tam == "mediana" else 1) and r.id_modelo == ("roca_est_musgo_1" if tam == "mediana" else "piedra_est_musgo_0"))
 		var malla: Array = r.find_children("*", "MeshInstance3D", true, false)
 		var caja: AABB = Pieza3D._caja(r.get_node("bloque"), Transform3D.IDENTITY)
-		_ok("1.1 %s: lleva el modelo de la roca (alto %.2f, MEDIDA %.2f)" % [tam, caja.size.y, float(Pieza3D.MEDIDA[r.id_modelo])], not malla.is_empty() and absf(caja.size.y - float(Pieza3D.MEDIDA[r.id_modelo])) < 0.05)
+		var alto_visto: float = float(r.DIAMETRO_BOLA[tam]) if r.has_meta("bola") else float(Pieza3D.MEDIDA[r.id_modelo])      # 25/12: sin `forma`, la roca es una bola de granito que rueda
+		_ok("1.1 %s: lleva el modelo de la roca (alto %.2f, esperado %.2f)" % [tam, caja.size.y, alto_visto], not malla.is_empty() and absf(caja.size.y - alto_visto) < 0.05)
 		var t0: float = Time.get_ticks_msec()
 		for d in DIRS4:
 			var antes: Vector2i = r.celda
@@ -115,7 +116,8 @@ func _t_sec_1() -> void:
 	m._props.add_child(rb)
 	await process_frame
 	_ok("1.2 contra un muro (#) la mediana no se mueve", not contra_muro.puede_moverse(Vector2i(-1, 0)) and not contra_muro.empujar(Vector2i(-1, 0)) and contra_muro.celda == Vector2i(1, 2) and not contra_muro.moviendo)
-	_ok("1.2 hacia el agua honda (7,7) la pequeña no se mueve", not junto_agua.puede_moverse(Vector2i(1, 0)) and not junto_agua.empujar(Vector2i(1, 0)) and junto_agua.celda == Vector2i(6, 7))
+	# 21/12/2026 (choques, docs/PROPUESTA_FISICA_2026-12-21.md): antes no cedía; ahora se hunde, como con las púas, y vuelve a su casilla (aquí, la del principio).
+	_ok("1.2 hacia el agua honda (7,7) la pequeña se hunde y vuelve a su casilla", not junto_agua.puede_moverse(Vector2i(1, 0)) and junto_agua.empujar(Vector2i(1, 0)) and junto_agua.hundimientos == 1 and junto_agua.celda == Vector2i(6, 7))
 	_ok("1.2 contra otra roca la mediana no se mueve (ni la pequeña hacia atrás)", not ra.empujar(Vector2i(1, 0)) and not rb.empujar(Vector2i(-1, 0)) and ra.celda == Vector2i(3, 9) and rb.celda == Vector2i(4, 9))
 	_ok("1.2 y no cede a una diagonal ni a un vector nulo", not ra.puede_moverse(Vector2i(1, 1)) and not ra.puede_moverse(Vector2i.ZERO))
 	_ok("1.2 la pequeña (4,9) sí puede ir al este, y entonces la mediana ya puede seguirla", rb.empujar(Vector2i(1, 0)))
@@ -368,36 +370,36 @@ func _t_sec_3() -> void:
 	if cofre == null or pie_b == null:
 		return
 	_ok("3 las rocas llevan el modelo del bosque (musgo)", mediana.id_modelo == "roca_est_musgo_1" and pie_a.id_modelo == "piedra_est_musgo_0" and pie_b.id_modelo == "piedra_est_musgo_0")
-	var casillas: Array = [Vector2i(19, 30), Vector2i(21, 30), Vector2i(19, 32), Vector2i(22, 30), Vector2i(22, 32), Vector2i(22, 34), Vector2i(23, 30), Vector2i(18, 30), Vector2i(18, 32), Vector2i(22, 33)]
+	var casillas: Array = [Vector2i(19, 42), Vector2i(21, 42), Vector2i(19, 44), Vector2i(22, 42), Vector2i(22, 44), Vector2i(22, 46), Vector2i(23, 42), Vector2i(18, 42), Vector2i(18, 44), Vector2i(22, 45)]
 	var mal: Array = []
 	for c in casillas:
 		var es_roca: bool = c == mediana.celda or c == pie_a.celda or c == pie_b.celda
 		if not es_roca and not _libre(c):
 			mal.append(c)
 	_ok("3 las casillas del puzle (placas, pista, apoyos, cofre) son pisables fuera de las rocas", mal.is_empty(), str(mal))
-	colocar_jugador(Vector2i(16, 31))                # la orilla este, donde se llega cruzando el arroyo
+	colocar_jugador(Vector2i(16, 43))                # la orilla este, donde se llega cruzando el arroyo
 	await avanzar(10)
-	_ok("3 desde la orilla este (16,31) hay camino a pie hasta la salida del claro (24,31): las rocas no cortan el camino principal", _camino(Vector2i(16, 31), Vector2i(24, 31)))
-	_ok("3 y hasta los apoyos de las dos pistas", _camino(Vector2i(16, 31), Vector2i(18, 30)) and _camino(Vector2i(16, 31), Vector2i(18, 32)) and _camino(Vector2i(16, 31), Vector2i(20, 30)))
+	_ok("3 desde la orilla este (16,43) hay camino a pie hasta la salida del claro (24,43): las rocas no cortan el camino principal", _camino(Vector2i(16, 43), Vector2i(24, 43)))
+	_ok("3 y hasta los apoyos de las dos pistas", _camino(Vector2i(16, 43), Vector2i(18, 42)) and _camino(Vector2i(16, 43), Vector2i(18, 44)) and _camino(Vector2i(16, 43), Vector2i(20, 42)))
 	var E: Vector2i = Vector2i(1, 0)
 	# resolver: la piedrecita de delante se aparta (pasando sobre la placa pesada sin pisarla), la mediana va a la placa pesada, la pequeña a la ligera
 	await _empujar_a_pie(pie_a, E, "3 piedra A")
 	await avanzar_s(0.5)
-	_ok("3 la piedrecita sobre la placa de peso 2 NO la pisa (pesa %d de 2)" % pesada.peso_en_casilla(), pie_a.celda == Vector2i(22, 30) and pesada.peso_en_casilla() == 1 and not pesada.activo)
+	_ok("3 la piedrecita sobre la placa de peso 2 NO la pisa (pesa %d de 2)" % pesada.peso_en_casilla(), pie_a.celda == Vector2i(22, 42) and pesada.peso_en_casilla() == 1 and not pesada.activo)
 	await _empujar_a_pie(pie_a, E, "3 piedra A")
-	_ok("3 …sigue hasta (23,30) y deja la placa libre", pie_a.celda == Vector2i(23, 30) and pesada.peso_en_casilla() == 0)
+	_ok("3 …sigue hasta (23,42) y deja la placa libre", pie_a.celda == Vector2i(23, 42) and pesada.peso_en_casilla() == 0)
 	for _i in range(3):
 		await _empujar_a_pie(mediana, E, "3 mediana")
 	await avanzar_s(0.5)
-	_ok("3 la roca mediana en la placa pesada: se pisa", mediana.celda == Vector2i(22, 30) and pesada.activo and Flags.i().tiene("bosque02.balanza.pesada"))
+	_ok("3 la roca mediana en la placa pesada: se pisa", mediana.celda == Vector2i(22, 42) and pesada.activo and Flags.i().tiene("bosque02.balanza.pesada"))
 	_ok("3 con una sola placa el cofre sigue oculto", cofre.es_oculto)
 	for _i in range(3):
 		await _empujar_a_pie(pie_b, E, "3 piedra B")
 	await avanzar_s(0.8)
-	_ok("3 la piedra pequeña en la placa ligera: se pisa", pie_b.celda == Vector2i(22, 32) and ligera.activo and Flags.i().tiene("bosque02.balanza.ligera"))
+	_ok("3 la piedra pequeña en la placa ligera: se pisa", pie_b.celda == Vector2i(22, 44) and ligera.activo and Flags.i().tiene("bosque02.balanza.ligera"))
 	_ok("3 con las dos placas APARECE el cofre", cofre.es_cerrado)
-	_ok("3 el camino principal sigue libre con las tres rocas colocadas", _camino(celda_jugador(), Vector2i(24, 31)) or _camino(Vector2i(16, 31), Vector2i(24, 31)))
-	colocar_jugador(Vector2i(22, 33))
+	_ok("3 el camino principal sigue libre con las tres rocas colocadas", _camino(celda_jugador(), Vector2i(24, 43)) or _camino(Vector2i(16, 43), Vector2i(24, 43)))
+	colocar_jugador(Vector2i(22, 45))
 	await avanzar(10)
 	var oro0: int = Estado.i().oro
 	var items0: int = Estado.i().huecos_usados()

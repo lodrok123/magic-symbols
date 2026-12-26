@@ -61,7 +61,26 @@ static func gesto(clase: String, texto: String = "") -> void:
 	PlayLog.event("gesto_3d", {"clase": clase, "detalle": texto.left(80)})
 
 
-static func manifestaciones(n: int, forma: String, elemento: String) -> void:
+static var por_forma_interna: Dictionary = {}
+
+static func forma_jugada(glifos: Variant) -> String:
+	var g: Array = []
+	for id in glifos:
+		g.append({"linea_x": "haz", "linea": "haz", "linea_z": "muro"}.get(id, id))
+	if g.has("muro") and g.count("muro") >= g.count("haz") and not g.has("suelo"):
+		return "muro"
+	if g.has("haz") and not g.has("flecha"):
+		return "haz"
+	for id in ["suelo", "rebote", "buscar", "perforar", "retorno", "flecha", "raido"]:
+		if g.has(id):
+			return String(id)
+	return "toque" if g.is_empty() else String(g[0])
+
+
+static func manifestaciones(n: int, forma: String, elemento: String, glifos: Variant = null) -> void:
+	por_forma_interna[forma] = int(por_forma_interna.get(forma, 0)) + 1
+	if glifos != null:
+		forma = forma_jugada(glifos)
 	lanzamientos += 1
 	manifestaciones_total += n
 	manifestaciones_max = maxi(manifestaciones_max, n)
@@ -76,6 +95,7 @@ static func reiniciar() -> void:
 	manifestaciones_total = 0
 	manifestaciones_max = 0
 	por_forma.clear()
+	por_forma_interna.clear()
 	por_elemento.clear()
 	errores_total = 0
 	avisos_total = 0
@@ -171,19 +191,34 @@ func _exit_tree() -> void:
 		_captura = null
 	if instancia == self:
 		instancia = null
+		# 22/12/2026: `_ready` apaga el cierre automático para guardar antes de salir. Fuera de un nivel (el menú principal) nadie atiende la X de
+		# la ventana, así que se devuelve a su valor de siempre; si entra un nivel nuevo, su propio `_ready` vuelve a apagarlo.
+		if is_inside_tree():
+			get_tree().set_auto_accept_quit(true)
 
 
 func _notification(que: int) -> void:
 	if que == NOTIFICATION_WM_CLOSE_REQUEST:
-		escribir_resumen()
-		get_tree().quit()
+		cerrar_juego(get_tree())
+
+
+## 22/12/2026: UNA sola salida para «Salir» de la pausa y la X de la ventana. Guarda en la ranura «auto» (`Partida.guardar_al_cerrar`: no durante un viaje ni con
+## la jugadora en el aire, nadando o en pleno combate de jefe), escribe el resumen de métricas y cierra. Antes ninguna de las dos guardaba y un cuelgue o un cierre
+## en la cueva (donde aún no hay ranura) lo perdía todo.
+static func cerrar_juego(arbol: SceneTree) -> void:
+	if arbol == null:
+		return
+	Partida.guardar_al_cerrar(arbol)
+	if instancia != null and is_instance_valid(instancia):
+		instancia.escribir_resumen()
+	arbol.quit()
 
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F12:
 		_panel.visible = not _panel.visible
 		get_viewport().set_input_as_handled()
-	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F10:
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F10 and Repertoire.teclas_de_prueba():      # 22/12/2026: ver colisiones es de laboratorio; F12 se queda
 		_colisiones_visibles = not _colisiones_visibles
 		if _colisiones_visibles:
 			_t_colisiones = 99.0       # redibuja ya
@@ -281,6 +316,20 @@ func _pintar_formas(c0: Vector2i) -> void:
 		for h in (Terreno3D.huellas[cc] as Array):
 			var hv: Vector3 = h
 			usados = _pintar_forma(usados, Vector3(hv.x, Terreno3D.y_pies(cc) + 0.15, hv.y), Vector2(hv.z, hv.z), 0.0, true)
+	# 20/12: los cascos del modelo del decorado (Terreno3D.huellas_poli), como la caja de cada casco en planta (una casilla puede repetir el de una pieza vecina)
+	var vistos: Dictionary = {}
+	for celda2 in ({} if por_nodos else Terreno3D.huellas_poli):
+		var cc2: Vector2i = celda2
+		if absi(cc2.x - c0.x) > RADIO_COLISIONES or absi(cc2.y - c0.y) > RADIO_COLISIONES:
+			continue
+		for poli in (Terreno3D.huellas_poli[cc2] as Array):
+			var r2 := Rect2((poli as PackedVector2Array)[0], Vector2.ZERO)
+			for v in (poli as PackedVector2Array):
+				r2 = r2.expand(v)
+			if vistos.has(r2):
+				continue
+			vistos[r2] = true
+			usados = _pintar_forma(usados, Vector3(r2.get_center().x, Terreno3D.y_pies(cc2) + 0.15, r2.get_center().y), r2.size, 0.0, false)
 	var centro_j: Vector3 = ((mundo.get("_jugador") as Node3D).position)
 	for b in mundo.get_tree().get_nodes_in_group("bloquea"):
 		if not (b is CollisionObject3D) or not is_instance_valid(b):
@@ -419,7 +468,7 @@ func resumen() -> Dictionary:
 		"gestos": gestos.duplicate(), "gestos_total": gtot,
 		"tasa_reconocido": snappedf(float(gestos["reconocido"]) / float(maxi(gtot, 1)), 0.01),
 		"hechizos": lanzamientos, "manifestaciones": manifestaciones_total,
-		"manifestaciones_max": manifestaciones_max, "por_forma": por_forma.duplicate(),
+		"manifestaciones_max": manifestaciones_max, "por_forma": por_forma.duplicate(), "por_forma_interna": por_forma_interna.duplicate(),
 		"por_elemento": por_elemento.duplicate(), "errores": errores_total, "avisos": avisos_total,
 	}
 

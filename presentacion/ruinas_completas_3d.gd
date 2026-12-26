@@ -80,6 +80,7 @@ static func planificar(m: Node) -> void:
 	m._rc_tipo = {}
 	m._rc_enlosada = {}
 	m._rc_piezas = []
+	m._contrafuerte_ss(Vector2i(-1, -1))          # lee las líneas del mapa (`; suelo_entero`)
 	var lado: int = int(m._lado)
 	var sal: int = 6100 + posmod(int(m.semilla_decorado), 997)
 	# casillas de puzle (placas, botones, cofres…): la losa de ahí y la de su alrededor se quedan enteras
@@ -125,7 +126,7 @@ static func planificar(m: Node) -> void:
 				umbral = float(PARCHES_INTERIOR["umbral"]) - ruina * float(PARCHES_INTERIOR["peso_ruina"]) - (float(PARCHES_INTERIOR["borde1"]) if d <= 1 else 0.0)
 				if l2 == "g":
 					umbral = 2.0
-		if ruido > umbral:      # 2/12: en las ruinas de interior no falta ninguna losa (no hay hierba que asome)
+		if ruido > umbral and not bool(m._suelo_entero):      # 2/12: en las ruinas de interior no falta ninguna losa (no hay hierba que asome)
 			sin_losa[c] = true
 	# 2) el tipo que pinta el shader y las piezas sueltas
 	for c in enlosable:
@@ -237,6 +238,7 @@ static func vestir(m: Node, S: float, y: float) -> Dictionary:
 	cuentas["lotes"] = _losas_por_lotes(m, S, y, cuentas)
 	_pilares(m, S, y, cuentas)
 	_puertas(m, S, y, cuentas)      # 2/12: el montaje de puerta del pack (antes `_arcos`)
+	_remates_cierre(m, S, y, cuentas)
 	_escombros(m, S, y, cuentas)
 	m._en_marcador = en
 	return cuentas
@@ -492,6 +494,35 @@ static func jambas_puerta(m: Node, c: Vector2i, S: float, r: float) -> Array:
 			res.append(Vector3(q.x, q.y, r))
 			k += 0.23
 	return res
+
+
+## 22/12/2026 · ¿El muro de la casilla `c` tiene que alargarse hacia `d` hasta tocar una pieza que cierra el paso (reja, muro que se rompe, raíces: `_cierres_ss`)? Sí, si `c + d` es una
+## de ellas y siguiendo en esa dirección (una o varias casillas de cierre) se llega a otro muro: es un paso cerrado de lado a lado. Lo usan el dibujo y el choque.
+static func remata(m: Node, c: Vector2i, d: Vector2i) -> bool:
+	if not m._ruinas_completas_activas():
+		return false
+	m._contrafuerte_ss(Vector2i(-1, -1))
+	var cierres: Dictionary = m._cierres_ss
+	if m._letra(c) != "#" or not cierres.has(c + d):
+		return false
+	var q: Vector2i = c + d
+	while cierres.has(q):
+		q += d
+	return m._letra(q) == "#"
+
+
+## El medio tramo de muro del pack entre el poste de la casilla de muro y la pieza de cierre (igual que a los lados de las puertas del pack).
+static func _remates_cierre(m: Node, S: float, y: float, cuentas: Dictionary) -> void:
+	m._contrafuerte_ss(Vector2i(-1, -1))
+	cuentas["remates"] = 0
+	for q in m._cierres_ss:
+		for d in DIRS4:
+			var c: Vector2i = q - d
+			if not remata(m, c, d) or not _vestida(m, c):
+				continue
+			var centro := Vector3((float(c.x) + 0.5) * S, y, (float(c.y) + 0.5) * S) + Vector3(float(d.x), 0.0, float(d.y)) * S * 0.25
+			m._poner_escena("ss_wall_thick_02" if PAREDES_SS.gruesos else "ss_wall_02", c, Transform3D(Basis(Vector3.UP, 0.0 if d.x != 0 else PI * 0.5), centro), false)
+			cuentas["remates"] = int(cuentas["remates"]) + 1
 
 
 static func _puertas(m: Node, S: float, y: float, cuentas: Dictionary) -> void:

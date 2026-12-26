@@ -53,6 +53,9 @@ uniform float suelta : hint_range(0.0, 1.0) = 0.0;   // 0 → 1 al morir: un cor
 uniform float apaga : hint_range(0.0, 1.0) = 0.0;    // 0 → 1 al morir: el color se va del fuego al pardo oscuro del humo (caliente → frío → humo)
 // MURO, inicio y final (17/11): con `semilargo` > 0 la altura depende de la distancia al centro a lo largo de X (0 centro, 1 extremos): `cierre` 0 → 1 lo SUBE como una cremallera
 // del centro a los extremos; `retira` 0 → 1 lo BAJA de los extremos al centro. Neutros por defecto.
+uniform bool llamas_muro = false;
+uniform float alto_ascuas = 0.0;
+uniform float aviso_muro = 0.0;
 uniform float semilargo = 0.0;
 uniform float cierre = 1.0;
 uniform float retira : hint_range(0.0, 1.0) = 0.0;
@@ -87,6 +90,7 @@ float suavizado(vec2 suv, vec3 vert, vec3 nrm, vec3 vista, mat4 inv_proj) {
 
 #ifndef VBB
 varying float v_alto_l;
+varying float v_ascua;
 void vertex() {
 	vec2 uvn = vec2(UV.x * 3.0 + semilla * 1.7, (1.0 - UV.y) * 1.5 + TIME * velocidad * 0.5);
 	float n = textureLod(ruido_v, uvn, 0.0).r;
@@ -99,9 +103,20 @@ void vertex() {
 	}
 	float raiz_suelta = (1.0 - smoothstep(0.0, 0.3, UV.y - suelta)) * min(suelta * 6.0, 1.0);
 	v_alto_l = 1.0;
+	v_ascua = 0.0;
 	if (semilargo > 0.0) {
 		float dl = abs(VERTEX.x) / semilargo;
 		v_alto_l = smoothstep(0.0, 0.35, cierre * 1.35 - dl) * (1.0 - smoothstep(0.0, 0.35, dl - (1.0 - retira * 1.35)));
+	}
+	// La misma banda interior pasa de focos bajos a llama plena al llegar el frente.
+	if (aviso_muro > 0.0 && alto_ascuas > 0.0) {
+		float x = abs(VERTEX.x) / max(0.01, semilargo);
+		float prende = smoothstep(0.03, 0.31, aviso_muro - 0.54 * x);
+		float fase = VERTEX.x * 10.4 + 1.15 * sin(VERTEX.x * 4.5 + TIME * 6.0) + 0.55 * UV.y * sin(TIME * 13.0 + VERTEX.x * 6.0);
+		float foco = smoothstep(-0.65, 0.78, sin(fase) + 0.42 * sin(1.7 * fase - TIME * 12.0));
+		float brasa = prende * (0.18 + 0.82 * foco) * (0.46 + 0.54 * aviso_muro);
+		v_ascua = prende * (1.0 - smoothstep(0.01, 0.40, v_alto_l));
+		v_alto_l = max(v_alto_l, alto_ascuas * brasa);
 	}
 	VERTEX.y *= altura * brote_alto() * v_alto_l;
 	VERTEX.xz *= ancho * brote_ancho() * mix(1.0, 0.4, raiz_suelta);
@@ -132,21 +147,39 @@ void fragment() {
 #endif
 	// (2) lenguas que suben y giran un poco
 	vec2 uvt = vec2(ux * repeticion.x + giro * t + sm, v_inv * vs * repeticion.y + t * 0.35);
+	float r2 = texture(ruido_a, vec2(ux * rep_ruido.x - giro * t * 1.7 + 0.37 + sm * 0.5, v_inv * vs * rep_ruido.y * (llamas_muro ? 0.62 * 0.38 : 1.0) + t * vel_ruido * (llamas_muro ? 0.42 : 1.0))).r;
+	// Las vetas del muro se curvan al subir. La base queda anclada al suelo.
+	if (llamas_muro) {
+		uvt.x += (r2 - 0.5) * (0.012 + 0.087 * vg);
+		uvt.y += (r2 - 0.5) * 0.035;
+	}
 	float l = texture(lenguas, uvt).r;
-	// (3) segundo ruido, otra velocidad y escala
-	float r2 = texture(ruido_a, vec2(ux * rep_ruido.x - giro * t * 1.7 + 0.37 + sm * 0.5, v_inv * vs * rep_ruido.y + t * vel_ruido)).r;
 	// (4) gradiente vertical que erosiona
 	float grad = pow(vg, pot_grad) * fuerza_grad;
-	float f = l + (r2 - 0.5) * peso_ruido * (0.5 + ondulacion) - grad + desfase;
+	float f;
+	float fino;
 	// puntas rotas: ruido fino y rápido solo arriba
-	float fino = texture(ruido_fino, vec2(ux * FX + sm * 3.0, v_inv * 3.5 + t * 2.4)).r;
-	f -= (fino - 0.4) * 1.1 * chisporroteo * smoothstep(0.3, 0.85, vg);
+	if (llamas_muro) {
+		// El coste de muestreo se mantiene: las puntas y el calor usan los dos ruidos anteriores.
+		fino = texture(ruido_fino, vec2(ux * rep_ruido.x * 2.0 + sm + (r2 - 0.5) * 0.055, v_inv * (0.62 * rep_ruido.y) * 0.35 + t * 0.19)).r;
+		float lengua = 1.15 * chisporroteo * (fino - 0.5) + peso_ruido * (0.7 + ondulacion) * (r2 - 0.5);
+		f = 0.74 * l + 0.10 + lengua * (0.48 + vg) - grad * 0.91 + desfase;
+		f += 0.09 * (1.0 - smoothstep(0.0, 0.46, vg));
+	} else {
+		fino = texture(ruido_fino, vec2(ux * FX + sm * 3.0, v_inv * 3.5 + t * 2.4)).r;
+		f = l + (r2 - 0.5) * peso_ruido * (0.5 + ondulacion) - grad + desfase;
+		f -= (fino - 0.4) * 1.1 * chisporroteo * smoothstep(0.3, 0.85, vg);
+	}
 	// (5) transparencia
 	float a = smoothstep(umbral, umbral + blandura, f);
 	a *= (fade_base > 0.0 ? smoothstep(0.0, fade_base, UV.y) : 1.0);
 	a *= step(v_base, UV.y) * (1.0 - smoothstep(0.88, 1.0, vg));          // (8) fundido arriba
 #ifndef VBB
 	a *= smoothstep(0.0, 0.12, v_alto_l);
+	if (v_ascua > 0.0) {
+		a *= mix(1.0, 0.88 * (1.0 - smoothstep(0.29, 0.94, vg + 0.32 * (fino - 0.5))), v_ascua);
+		f -= 0.08 * v_ascua;
+	}
 #endif
 	if (suelta > 0.0) {
 		float corte_s = suelta * 1.15 + (fino - 0.5) * 0.14 * min(suelta * 6.0, 1.0);

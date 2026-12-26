@@ -1,5 +1,21 @@
 # De dónde sale cada sonido
 
+## Reemplazos de lo estridente y lo sintético (22/12/2026)
+
+Montajes de recortes grabados, sin síntesis: `audio/gen_sfx_reemplazos_2026_12_22.py` (ahí está cada fuente, tono y filtro).
+
+- `kenney_reaccion_tono_0`, `kenney_aturdido_0`, `kenney_dano_0..3`, `kenney_golpe_sordo_0..2`, `kenney_compuerta_madera_0`, `kenney_reja_hierro_0`: Kenney, CC0. En git.
+- `lc_empujado_0..2` y `lc_arco_0` (con un golpe de Kenney), `lc_pira_0`, `lc_secado_0`: Leonardo Calvo, CC BY 4.0. En git; el autor ya está en los créditos.
+- `sn_reaccion_tono_0`, `sn_aturdido_1`, `sn_tinta_sube_0`, `sn_brasero_linde_paso_0` (CB Sounddesign, kalimba), `sn_amb_pajaros_0..1` y `sn_conversacion_voz_0` (344 Audio), `sn_aviso_ataque_0` (InMotionAudio, con aire de Calvo): Sonniss GDC 2026. Fuera de git; sin ellos suena un respaldo (de Kenney en los dos primeros; en el resto, el sintetizado de antes). En otra máquina: ejecutar el script y copiar los `sn_*` a `audio/`.
+
+## Murmullos del portón de la Fraga (22/12/2026)
+
+`arte/porton_fraga/peaje.wav`, `saco.wav`, `mano.wav`, `rima.wav` y `puesto.wav`: síntesis propia, sin muestras ni voces. Los generó Codex con numpy; el guion está fuera del repo (`Documents/Codex/2026-12-21/r/work/susurro.py`). Sustituyen a unas voces provisionales de Windows que no llegaron a entrar en git. Falta que Pablo los escuche.
+
+## Resolución de sala y puzle (22/12/2026)
+
+`resolucion_sala.ogg`, `resolucion_puzle.ogg` y `nota_caida_0..4.ogg`: melodía y síntesis propias (`audio/gen_sfx_resolucion.py`), sin muestras. Elegidas por Pablo entre tres familias.
+
 ## Prototipo de avisos naturales (1/12/2026)
 
 Pendientes de validación auditiva en partida. `sn_aviso_goblin_respiro.wav`: recorte de `CREAHmn_Violent Humanoid Creature Exhale Short 4_SNDBTS_VB-SE.wav`, SoundBits Vox Bestiae, lote Sonniss GDC 2026. `sn_aviso_limo_compresion.wav`: `OBJTape_VelcroSqueeze01_InMotionAudio_Velcro.wav`, InMotionAudio, y textura invertida de `sn_limo_golpe_0.ogg` (Epic Stock Media, mismo lote). Ambos conservan la exclusión de publicación como recursos sueltos. `aviso_golem_roce.wav`: derivado del arrastre de piedra CC0 de kdd ya documentado. `aviso_natural_respaldo.wav`: copia del aviso sintetizado propio con −13 dB. Recortes, ajustes y mediciones en `output/prueba_avisos_naturales_2026-12-01/preparar.py` y `propuestas.json`.

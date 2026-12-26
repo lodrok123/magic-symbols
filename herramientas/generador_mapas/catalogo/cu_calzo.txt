@@ -1,0 +1,33 @@
+; catalogo cu_calzo
+; titulo El calzo
+; tipo premio
+; necesita fuego
+; validacion pendiente
+; pide fuego
+; resuelto pl.activo
+; espejo no
+; solo_mano si
+; bioma bosque
+; dificultad 1
+; diseno Una roca quieta en mitad de una cuesta: la sujeta un seto seco. Abajo, una placa que pide peso. Sin el calzo, la roca baja sola. (pesos y rampas, 22/12/2026)
+; alternativa A: Quemar el seto: la roca rueda hasta la placa.
+; alternativa B: Sacar la roca de lado en la cuesta, dejar que baje y empujarla a la placa.
+###########
+#######.###
+#######.###
+...gg......
+...gz......
+...gg......
+...........
+...........
+...........
+; muros_ruina 6 0 8 2 cierra
+; desnivel 0 3 2 5
+; rampa 3 3 4 5 o
+; pieza cofre cofre 7 1 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza rj puerta 7 2 modelo=reja
+; pieza ro roca_empujable 3 4 tam=mediana
+; pieza se seto 4 4
+; pieza pl pulsador 5 4 modo=presencia peso=2
+; puzle abre cuando=pl.pulsado hace=rj.abrir
+; puzle cierra cuando=pl.soltado hace=rj.cerrar

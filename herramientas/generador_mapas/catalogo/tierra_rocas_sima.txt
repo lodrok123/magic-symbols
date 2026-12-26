@@ -1,0 +1,23 @@
+; catalogo tierra_rocas_sima
+; titulo Rocas a la sima
+; tipo paso
+; necesita -
+; papel ensena empujar
+; validacion aceptado
+; pide empujar una roca (andando o con el haz de púas de tierra)
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; diseno 19/12/2026 · Tanda tierra_identidad, lámina 3, ACEPTADA por Pablo. Una zanja de una casilla de hondo y una roca justo en su borde. Empujada a la zanja (andando o con el haz
+;  de púas), la roca CAE Y LA RELLENA PARA SIEMPRE: se queda encajada con la cara de arriba a ras del suelo y ya se pisa. No vuelve a su sitio.
+; prueba solucion A: empuja roca n 1 | reposo 1 | cruza 3:5 a 3:1 | abre cofre desde 5:2 | max 10
+###.###
+#.....#
+#.....#
+#_____#
+#.....#
+#.....#
+###.###
+; pieza roca roca_empujable 3 4
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:20

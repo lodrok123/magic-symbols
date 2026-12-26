@@ -1,9 +1,14 @@
 ; catalogo rio_lava
 ; titulo Río de lava
 ; tipo paso
-; necesita agua+flecha | hielo+flecha
+; necesita agua+flecha | hielo+flecha | tierra+suelo
 ; validacion aceptado
-; pide agua
+; pide agua (o tierra con suelo)
+; prueba solucion A: golpe agua rio desde 0:0 | reposo 1 | cruza 0:0 a 0:3 sin_dano | max 8
+; prueba solucion B: golpe tierra 0:1 con suelo desde 0:0 | reposo 1.5 | cruza 0:0 a 0:1 sin_dano | golpe tierra 0:2 con suelo desde 0:1 | reposo 1.5 | cruza 0:1 a 0:3 sin_dano | max 10
+; prueba solucion C: golpe tierra 0:1 con suelo+flecha desde 0:0 | reposo 1.5 | cruza 0:0 a 0:3 sin_dano | max 10
+; prueba nada: nunca rio apagada | durante 4
+; prueba nada_fuego: golpe fuego 0:1 desde 0:0 | nunca rio apagada | durante 3
 ; estira x
 ;  El río de lava de la Cueva (C3), de lado a lado de la sala. El agua o el hielo lo enfrían en roca (la casilla y sus cuatro vecinas) y
 ;  se cruza; a los 10 s la roca vuelve a ser lava. R = basalto, el suelo que queda bajo la lava.
@@ -11,4 +16,5 @@
 R
 R
 .
+; 18/12/2026 (MS-480, Pablo en el laboratorio el 8/12): «también podemos aceptar tierra como solución si pones un suelo»: tierra + suelo, casilla a casilla.
 ; pieza rio lava 0 1 celdas=0,1..$X1,2 vuelve=10

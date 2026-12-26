@@ -1,0 +1,25 @@
+; catalogo ds_cubo_rajado
+; titulo El cubo rajado
+; tipo premio
+; necesita agua+haz
+; validacion ajustes
+; solo_mano si
+; resuelto cofre.abierto
+; bioma ruinas
+; espejo no
+; pide llenar el pozo
+#########
+#..ccc..#
+#..ccc..#
+#..ccc..#
+#.......#
+#.......#
+#.......#
+.........
+; pieza pozo cuenca 3 1 celdas=3,1..5,3
+; pieza cisterna manantial 3 1 caudal=2.5 volumen=0 rampa=no inicia=no
+; pieza nivel nivel 5 3 objetivo=0.3
+; pieza cb colgante 7 4 tipo=cubo pide=2 chorro=1.8 lado=n
+; puzle llena cuando=cb.tira hace=cisterna.abrir_cauce(2.5,90)
+; puzle abre cuando=nivel.alcanzado hace=flag.poner($NIVEL.$ID.lleno)
+; pieza cofre cofre 1 4 aparece_si=flag.$NIVEL.$ID.lleno abierto=$NIVEL.$ID.cofre da=oro:60

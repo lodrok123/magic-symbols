@@ -2,7 +2,7 @@ extends SceneTree
 ## PRUEBA DE LOS ATUENDOS Y EL VESTUARIO (12/11, encargo de Pablo): `nucleo/atuendos.gd`, la pestaña Vestuario de `MenuPestanas`, la librera que vende el
 ## uniforme de Sumicio y el atuendo del lobo (`tiendas.tsv`) y la imagen de producto en `TiendaUI`. Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_vestuario.gd
-## (1) la tabla: tres atuendos en orden, con sus prendas en ropa.json y su ranura; el de viaje es inicial, los otros se tienen al estar en la mochila.
+## (1) la tabla: cinco atuendos en orden, con sus prendas en ropa.json y su ranura; el de viaje es inicial, los otros se tienen al estar en la mochila.
 ## (2) la jugadora base carga con el atuendo de viaje puesto (ROPA_POR_DEFECTO) y `Atuendos.poner` cambia de uno a otro quitando lo anterior.
 ## (3) la librera vende los dos nuevos (una unidad), comprar uno lo deja en la mochila y entonces se tiene.
 ## (4) el menú: la pestaña Vestuario existe tras Inventario, ←→ eligen, Enter se pone el elegido (si se tiene) y lo dice la carta.
@@ -28,7 +28,7 @@ func _probar() -> void:
 	Flags.nuevo()
 	# 1 · la tabla
 	var ids: Array = Atuendos.ids()
-	_ok("1 tres atuendos en el orden de la tabla", ids == ["atuendo_verde", "atuendo_sumicio", "atuendo_lobo"], str(ids))
+	_ok("1 cuatro atuendos en el orden de la tabla", ids == ["atuendo_verde", "atuendo_aventurera", "atuendo_teja", "atuendo_sumicio", "atuendo_lobo"], str(ids))
 	var malas: Array = []
 	var ranuras: Dictionary = {}
 	for id in ids:
@@ -96,6 +96,10 @@ func _probar() -> void:
 	await process_frame
 	_ok("4 abre en Vestuario con el de viaje elegido y su página visible", m.abierta and m.pestana == MenuPestanas.INDICE_VESTUARIO and m.atuendo_elegido() == "atuendo_verde"
 		and m._pag_vest.visible and not m._pag_inv.visible)
+	m.mover(Vector2.RIGHT)
+	_ok("4 → elige la aventurera", m.atuendo_elegido() == "atuendo_aventurera" and Atuendos.tiene("atuendo_aventurera"))
+	m.mover(Vector2.RIGHT)
+	_ok("4 → elige Rojo teja", m.atuendo_elegido() == "atuendo_teja" and Atuendos.tiene("atuendo_teja") and Objetos.tiene_icono("atuendo_teja"))
 	m.mover(Vector2.RIGHT)
 	_ok("4 → elige el uniforme; ← vuelve; no pasa del último", m.atuendo_elegido() == "atuendo_sumicio")
 	m.mover(Vector2.RIGHT)

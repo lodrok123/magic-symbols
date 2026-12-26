@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bsenum1te8frc"
+path="res://.godot/imported/luz_clave.glsl-0d2580d4026464d5b4ab44f7399e1b3f.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/luz_clave.glsl"
+dest_files=["res://.godot/imported/luz_clave.glsl-0d2580d4026464d5b4ab44f7399e1b3f.res"]
+
+[params]
+

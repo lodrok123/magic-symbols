@@ -11,7 +11,9 @@ extends TrampaPared3D
 ##
 ## Ciclo: `ciclo=<encendida>,<apagada>` en s (2,0 y 1,5 por defecto) y `desfase=<s>` (en qué punto del ciclo empieza; 0 = empieza en reposo). El ciclo se cuenta desde el INICIO del descanso: reposo → aviso (los
 ## últimos AVISO_S s del descanso) → fuego → reposo… Sin descanso (`apagada` = 0) escupe siempre; sin fuego (`encendida` = 0) no escupe nunca.
-## 20/11 (F16): con `elemento=agua` el chorro es una GOTERA: moja y apaga lo que arde (un brasero) pero NO hiere a la jugadora (`_tick`). La cabeza sigue dibujándose igual (brasas y humo en el aviso: no se ha tocado el dibujo).
+## 20/11 (F16): con `elemento=agua` el chorro es una GOTERA: moja y apaga lo que arde (un brasero) pero NO hiere a la jugadora (`_tick`). La cabeza se dibujaba igual que la de fuego.
+## 22/12: la gotera se ve de AGUA (`_vestir_de_agua`): la misma cabeza en piedra gris verdosa, con la boca y la luz azules, gotas en vez de brasas y sin humo. Antes un dragón rojo con
+## brasas echaba agua, y la jugadora no podía saber a simple vista cuál moja y cuál quema.
 ## Dibujo: primitivas (losa, boca de cueva, cuello de 5 bolas, cabeza con mandíbula articulada). Pieza `trampa_dragon` en el mapa; dueño: Juego.
 
 signal escupe                      ## empieza a echar fuego
@@ -33,7 +35,7 @@ const ALCANCE_MAX: int = 6
 
 # --- medidas (u, 1 casilla = 2,3 u) ---
 const LOSA: Vector3 = Vector3(2.0, 2.6, 0.30)       ## ancho, alto, grueso de la losa pegada al muro
-const BOCA_Y: float = 1.20                          ## altura de la boca sobre el suelo
+const BOCA_Y: float = 0.70                          ## altura de la boca sobre el suelo (23/12: era 1,20 y el chorro pasaba por encima de la cabeza de la jugadora)
 const CABEZA_Z_MIN: float = 0.50                    ## la cabeza (su centro) cuando está retraída
 const CABEZA_Z_MAX: float = 1.10                    ## y cuando se lanza a escupir
 const PUNTA_CABEZA: float = 0.60                    ## del centro de la cabeza a la punta del hocico
@@ -165,6 +167,7 @@ func _construir() -> void:
 const MODELO: String = "res://arte/meshy/trampa_dragon.glb"
 const MOD_ESCALA: float = 2.0
 const MOD_HUNDE: float = 0.30
+const MOD_BAJA: float = 0.62                        ## 23/12 (playtest de Pablo: «el haz de fuego sale a veces por arriba de la jugadora»): la losa se mete esto en el suelo; la boca queda a 0,70 u, a la altura del pecho
 const MOD_CUELLO: Vector3 = Vector3(-0.05, 0.0, -0.22)
 const MOD_CABEZA: Vector3 = Vector3(0.06, 0.24, 0.08)
 const MOD_BISAGRA: Vector3 = Vector3(0.12, 0.15, 0.22)
@@ -176,7 +179,7 @@ var _modelo: Node3D = null
 
 ## Del espacio del modelo al de la trampa (+Z hacia fuera de la cara del muro, y desde el suelo).
 static func _de_modelo(p: Vector3) -> Vector3:
-	return Vector3(p.x * MOD_ESCALA, (p.y + 0.5) * MOD_ESCALA, (p.z + 0.5) * MOD_ESCALA - MOD_HUNDE)
+	return Vector3(p.x * MOD_ESCALA, (p.y + 0.5) * MOD_ESCALA - MOD_BAJA, (p.z + 0.5) * MOD_ESCALA - MOD_HUNDE)
 
 
 func _construir_modelo() -> bool:
@@ -199,7 +202,55 @@ func _construir_modelo() -> bool:
 	boca.add_child(_brasas)
 	_humo = _particulas(Color(0.34, 0.31, 0.30, 0.5), Color(0.2, 0.19, 0.19, 0.0), 8, 1.1, 0.2, Vector3(0.0, 1.0, 0.4), 30.0, 0.3, 0.7, Vector3(0.0, 0.45, 0.0))
 	boca.add_child(_humo)
+	if elemento == "agua":
+		_vestir_de_agua()
 	return true
+
+
+const COLOR_AGUA: Color = Color(0.35, 0.72, 0.95)
+const TINTE_FUENTE: Color = Color(0.74, 0.84, 0.82)       ## sobre la textura en gris: piedra de fuente con verdín
+const FUENTE_PX: int = 512                                ## lado de la textura en gris (la cabeza ocupa poco en pantalla)
+static var _gris: Dictionary = {}                         ## textura original -> la misma en gris; se hace una vez por partida
+
+## La cabeza que echa agua: piedra de fuente, no dragón de fuego. Solo el dibujo.
+func _vestir_de_agua() -> void:
+	_brillo.albedo_color = COLOR_AGUA
+	_brillo.emission = COLOR_AGUA
+	if _luz != null:
+		_luz.light_color = COLOR_AGUA
+	_humo.visible = false
+	var padre: Node = _brasas.get_parent()
+	_brasas.queue_free()
+	_brasas = _particulas(Color(0.62, 0.86, 1.0, 0.9), Color(0.35, 0.65, 0.95, 0.0), 10, 0.5, 0.05, Vector3(0.0, 0.1, 1.0), 12.0, 0.3, 0.9, Vector3(0.0, -6.0, 0.0))
+	padre.add_child(_brasas)
+	for n in _modelo.find_children("*", "MeshInstance3D", true, false):
+		var malla: MeshInstance3D = n as MeshInstance3D
+		for i in range(malla.mesh.get_surface_count() if malla.mesh != null else 0):
+			var m: BaseMaterial3D = malla.get_active_material(i) as BaseMaterial3D
+			if m == null:
+				continue
+			m = m.duplicate() as BaseMaterial3D
+			m.albedo_texture = _en_gris(m.albedo_texture)
+			m.albedo_color = TINTE_FUENTE
+			m.emission_enabled = false
+			malla.set_surface_override_material(i, m)
+
+
+static func _en_gris(t: Texture2D) -> Texture2D:
+	if t == null:
+		return null
+	if not _gris.has(t):
+		var im: Image = t.get_image()
+		if im == null:
+			return t                               # sin pantalla (pruebas) no hay imagen que leer
+		if im.is_compressed():
+			im.decompress()
+		im.resize(FUENTE_PX, FUENTE_PX)
+		im.convert(Image.FORMAT_RGB8)
+		im.adjust_bcs(1.45, 0.9, 0.0)
+		im.generate_mipmaps()
+		_gris[t] = ImageTexture.create_from_image(im)
+	return _gris[t]
 
 
 ## a: todo lo que sale por delante de la losa (dentro del arco); b: la cabeza (por delante y por arriba del codo del cuello); c: la quijada (por debajo de la boca, en la parte de delante de la cabeza).
@@ -298,7 +349,8 @@ func _physics_process(delta: float) -> void:
 func _cambiar_fase(nueva: int) -> void:
 	var antes: int = fase
 	fase = nueva
-	if nueva == Fase.AVISO and is_inside_tree():
+	# 22/12/2026: la gotera de agua avisaba con la carga de fuego. Solo suena la de fuego; las demás callan en el aviso hasta que Pablo oiga un sonido propio.
+	if nueva == Fase.AVISO and is_inside_tree() and elemento == "fuego":
 		Sfx.play(self, "fuego_carga")
 	if nueva == Fase.FUEGO:
 		_t_tick = 0.0
@@ -324,6 +376,10 @@ func _al_encender() -> void:
 func _tick() -> void:
 	if _hechizo == null:
 		_hechizo = construir_hechizo({"linea_x": clampi(alcance - 2, 1, 4)})
+		# 20/12 (decisión de Pablo: la trampa mantiene `alcance=`, 3-6): desde el 18/12 el haz de la jugadora mide siempre 4 casillas, así que el chorro pide su
+		# largo propio con `haz_alcance_fijo` (el mismo campo que usa el haz sostenido) y no pasa por la regla del haz de la jugadora. Va igual que `largo_chorro_u()`.
+		if _hechizo != null:
+			_hechizo.haz_alcance_fijo = float(clampi(alcance, ALCANCE_MIN, ALCANCE_MAX))
 	# 25/11 (Pablo: «que coincida el apagar el haz con que el fuego para»): cada haz se ve HAZ_DURA_S (0,9 s) y se relanza cada TICK_S (0,8 s), así que el
 	# último seguía ardiendo hasta 0,9 s después de que la cabeza callara. Ahora el haz que no cabe entero en lo que queda de fuego se ACORTA para acabar
 	# justo con él (su `permanencia` negativa recorta la vida del dibujo), y si queda menos de ULTIMO_HAZ_MIN_S ya no se lanza otro.

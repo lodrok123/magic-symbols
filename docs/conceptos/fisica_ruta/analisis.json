@@ -1,0 +1,34 @@
+{
+ "fecha": "2026-12-22",
+ "autor": "Claude",
+ "titulo": "Física en la ruta: tres puzles de barriles",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Solo fuego, golpe F y empujar. Los tres están montados en el Bosque 02 (tecla J: fotos del juego). Plano visto desde arriba, en casillas, con el norte arriba.",
+ "puzles": {
+  "polvora_rodante": {
+   "existe": "Comprobado en el nivel con golpes, empujones y hechizos reales (prueba_puzles_fisica, 0 fallos). Sin jugar todavía. Con el toque se puede tardar hasta 0,7 s en golpear.",
+   "falta": "Jugarlo.",
+   "riesgo": "La B es la más fácil y puede tapar a las otras. Sirve de ensayo: las otras dos valen para los barriles de los combates.",
+   "mejora": "Ninguna antes de jugarlo.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "tope_placa": {
+   "existe": "Comprobado en el nivel con golpes, empujones y hechizos reales (prueba_puzles_fisica, 0 fallos). Sin jugar todavía. Pisar la placa ella misma no vale.",
+   "falta": "Jugarlo.",
+   "riesgo": "La hierba del claro es alta y puede tapar la roca o un tocón.",
+   "mejora": "Si no se ven los tocones, bajar la hierba alrededor.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  },
+  "poza_mecha": {
+   "existe": "Comprobado en el nivel con golpes, empujones y hechizos reales (prueba_puzles_fisica, 0 fallos). Sin jugar todavía. La B vale si se espera entre 0,8 y 1,1 s antes del golpe; con 0,5 o 1,4 no llega o se pasa.",
+   "falta": "Jugarlo.",
+   "riesgo": "La B pide buen tiempo. Una flecha al barril en marcha no sirve: tarda en llegar y lo alcanza ya pasado el muro.",
+   "mejora": "Si la B resulta injusta, acercar el barril una casilla.",
+   "coste": "hecho",
+   "recomendacion": "aceptar"
+  }
+ }
+}

@@ -31,7 +31,7 @@ const COLOR_MUSGO: Color = Color(0.34, 0.46, 0.22)
 const MISION: String = "terra_fina"
 ## 11/12/2026 (ruta de la demo, Pablo: «Nueva partida» empieza aquí): el túnel de la salida lleva a la Cueva de Terra Fina, y se vuelve por su boca a `desde_cueva`
 ## (una casilla al oeste de la salida). Abierta una vez, queda abierta (flag) aunque los gatopedros vuelvan a soñar al recargar el nivel.
-const DESTINO_SALIDA: String = "CuevaTerrafinaPrototipo01:inicio"          ## 26/12: la cueva de la ruta
+const DESTINO_SALIDA: String = "Cueva_Terrafina:inicio"
 const ENTRADA_VUELTA: String = "desde_cueva"
 const F_SALIDA_ABIERTA: String = "terrafina.pueblo.salida_abierta"
 const TEXTO_INICIO: String = "TERRA FINA  ·  WASD mover · rueda del ratón: alejar la cámara · F1: dibuja el fuego"

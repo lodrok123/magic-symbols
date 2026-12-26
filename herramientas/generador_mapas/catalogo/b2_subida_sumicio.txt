@@ -1,0 +1,16 @@
+; catalogo b2_subida_sumicio
+; titulo La subida a Monte Sumicio
+;  19/12/2026 (Pablo: «enlaza el bosque 02 de forma natural con monte sumicio. Crea un camino hacia monte sumicio que enlace naturalmente con el otro nivel»).
+;  Lugar de SALIDA del prototipo del Bosque 02: va en el nodo `salida` de la receta (desde el 19/12 una salida puede llevar un lugar), detrás del portón de leño.
+;  La senda de losas sigue subiendo hacia el norte y la salida a Monte Sumicio está en la boca de arriba, al final del camino; por ahí se vuelve (`; llegada`).
+; tipo lugar
+; solo_mano si
+; bioma bosque
+; necesita -
+;  El plano y su decorado salen de mundo/datos_nivel/mapas/LugarSubidaSumicio.txt (escrito a mano).
+; validacion pendiente
+; desde_mapa LugarSubidaSumicio
+; entrada s
+; bocas s
+; llegada 6 3
+; salida_en 6 1 rotulo=Monte_Sumicio marca=no

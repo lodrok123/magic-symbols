@@ -4,6 +4,7 @@
 			"id": "boca",
 			"tipo": "inicio",
 			"titulo": "Boca de la cueva",
+			"a": "MonteSumicio:desde_fraga",
 			"tam": [
 				8,
 				7

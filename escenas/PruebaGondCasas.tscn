@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/camara_perspectiva_3d.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://escenas/escaleras_planta.gd" id="3_esc"]
+
+[node name="PruebaGondCasas" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "GondCasas"
+estilo = "ruinas"
+zona_luz = "mazmorra_techada"
+agua_fisica = true
+agua_corre = false
+kit = "demo_inicio"
+arqueros = true
+modo_inicial = 1
+ruinas_completas = true
+ruinas_interior = true
+ruinas_muros_gruesos = true
+ruinas_corte_pared_sur = 2.0
+camara_por_sala = false
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")

@@ -255,10 +255,15 @@ static func disparo(lanz: Lanzador3D, elemento: String, dir: Vector3, mano: Vect
 		lanz.jugador.call("push", -d.normalized(), RETROCESO_V0)
 	if retroceso:
 		retroceso_camara(lanz.get_viewport(), dir, n_glifos)
-	golpe_zoom(lanz.get_viewport(), ZOOM_GOLPE, T_ZOOM)
+	# 26/12 (Fase 5): con un glifo, golpe y destello más leves; con cuatro o más, los de siempre. Una ráfaga no reinicia el zoom en cada pulso.
+	var peso: float = clampf(float(n_glifos - 1) / 3.0, 0.0, 1.0)
+	var ahora_ms: int = Time.get_ticks_msec()
+	if ahora_ms >= int(lanz.get_meta(&"proximo_zoom_ms", 0)):
+		lanz.set_meta(&"proximo_zoom_ms", ahora_ms + ceili(T_ZOOM * 1000.0))
+		golpe_zoom(lanz.get_viewport(), ZOOM_GOLPE * lerpf(0.72, 1.0, peso), T_ZOOM)
 	var fx: Variant = lanz.get("fx")
 	if fx is Vfx3D and is_instance_valid(fx):
-		(fx as Vfx3D).golpe_estrella(mano, elemento, DESTELLO_MANO, T_DESTELLO_MANO)
+		(fx as Vfx3D).golpe_estrella(mano, elemento, DESTELLO_MANO * lerpf(0.85, 1.0, peso), T_DESTELLO_MANO)
 	if CAPA_SALIDA_COMUN:
 		Sfx.play(lanz, "lanzar_salida")      # 6/12: S19 A, retirada por defecto
 
@@ -561,8 +566,11 @@ static func no_puedes(lanz: Lanzador3D, indice: int = -1) -> void:
 		var img: Image = Apuntado3D.imagen_cursor(Apuntado3D.COLOR_NO, true)
 		var tex := ImageTexture.create_from_image(img)
 		Input.set_custom_mouse_cursor(tex, Input.CURSOR_ARROW, Vector2(Apuntado3D.TAM_CURSOR, Apuntado3D.TAM_CURSOR) * 0.5)
+		# Por referencia débil: al salir del nivel el lanzador se libera antes, y entonces el cursor también hay que devolverlo (se quedaba en rojo).
+		var ref: WeakRef = weakref(lanz)
 		lanz.get_tree().create_timer(T_CURSOR_NO, true, false, true).timeout.connect(func() -> void:
-			if is_instance_valid(lanz) and not lanz.modo_lanzar:
+			var l: Lanzador3D = ref.get_ref() as Lanzador3D
+			if l == null or not l.modo_lanzar:
 				Input.set_custom_mouse_cursor(null))
 
 
@@ -854,6 +862,7 @@ static func muerte(e: Node3D) -> bool:
 		if n == e or not is_instance_valid(n) or bool((n as Object).get("muerto")):
 			continue
 		if (n as Node3D).global_position.distance_to(pj_pos) <= RADIO_SALA:
+			Logros3D.nota_caida(j as Node3D)      # 22/12: una nota por enemigo; con el último, la melodía
 			return false
 	cuenta["ultimo"] = int(cuenta["ultimo"]) + 1
 	camara_lenta(e)
@@ -886,7 +895,8 @@ static func reaccion_grande(e: Node3D, texto: String, color: Color, pos: Vector3
 	cuenta["reaccion"] = int(cuenta["reaccion"]) + 1
 	var mundo: Variant = e.get("mundo")
 	var en: Node = mundo as Node if mundo is Node else e.get_parent()
-	Combate3D.flotante(en, pos, texto, color, ESCALA_ROTULO)
+	if not texto.is_empty():
+		Combate3D.flotante(en, pos, texto, color, ESCALA_ROTULO)
 	Sfx.play(e, "reaccion_grande")
 	for n in e.get_tree().get_nodes_in_group("combate3d"):
 		if is_instance_valid(n) and not bool((n as Object).get("muerto")) and (n as Object).has_method("_iniciar_hitstop"):
@@ -1035,7 +1045,7 @@ class DirectorSensacion extends Node:
 			apunta = Sensacion3D.apuntando(jugadora)
 			var mirada: Vector3 = jugadora.call("mirada") if jugadora.has_method("mirada") else Vector3.ZERO
 			meta = Sensacion3D.meta_adelanto(jugadora.get("vel_suelo") as Vector3, mirada, apunta, bool(jugadora.get("corriendo")))
-		Sensacion3D.adelanto_actual = Sensacion3D.adelanto_actual.lerp(meta, 1.0 - exp(-Sensacion3D.ADELANTO_SUAVE * dr))
+		Sensacion3D.adelanto_actual = Sensacion3D.adelanto_actual.lerp(meta, 1.0 - exp(-Sensacion3D.ADELANTO_SUAVE * minf(dr, 0.08)))      # 26/12: un tirón no hace saltar la cámara
 		# La alternativa «cámara fija»: alejar un poco mientras apunta (ZOOM_APUNTA > 0), con ella en el centro. Se mete y se quita con el golpe de zoom (signo contrario).
 		var quiere_zoom: bool = apunta and Sensacion3D.ZOOM_APUNTA > 0.0
 		if quiere_zoom != _zoom_apunta_puesto and jugadora != null and is_instance_valid(jugadora) and jugadora.is_inside_tree():
@@ -1070,7 +1080,7 @@ class DirectorSensacion extends Node:
 				en_combate = false
 				if todos_caidos and not _vistos.is_empty():
 					Sensacion3D.cuenta["sala_limpia"] = int(Sensacion3D.cuenta["sala_limpia"]) + 1
-					Sfx.play(jugadora, "sala_limpia")
+					Logros3D.sonar_sala(jugadora, _vistos.size() >= 2)      # 22/12: una sola vez, también si el vigía ya lo ha dado; un enemigo suelto no da la melodía
 				PlayLog.event("combate_acaba", {"limpia": todos_caidos})
 				Estadisticas.acaba_encuentro()
 				_vistos.clear()
@@ -1244,6 +1254,8 @@ static func carga(lanz: Lanzador3D, elemento: String) -> void:
 	if lanz == null or not lanz.is_inside_tree():
 		return
 	cuenta["carga"] = int(cuenta["carga"]) + 1
+	if elemento == "fuego" and VfxToyJuego.carga_solo_chispas(lanz._preparado.get("hechizo") as Hechizo):
+		return
 	var a := AroCarga.new()
 	a.name = "AroCarga"
 	a.lanz = lanz
@@ -1251,6 +1263,34 @@ static func carga(lanz: Lanzador3D, elemento: String) -> void:
 	a.color = Vfx3D.COLOR.get(elemento, Color.WHITE)
 	a.visible = ACTIVA
 	lanz.add_child(a)
+
+
+## 18/12/2026 (tirón al apuntar, medir_apuntar_desglose.gd): crear el aro costaba ~8 ms CADA vez que se entraba a apuntar. No era la malla: Godot borra el shader
+## de un StandardMaterial3D cuando deja de usarlo el último material con esas opciones, y como el aro anterior ya se había ido, cada aro nuevo lo volvía a compilar.
+## `_mat_carga` se queda vivo (y con él su shader); cada aro lleva una copia (su alfa se anima), que solo cambia colores. El toro se genera una vez y se comparte.
+static var _toro: TorusMesh = null
+static var _mat_carga: StandardMaterial3D = null
+
+
+static func material_carga() -> StandardMaterial3D:
+	if _mat_carga == null:
+		_mat_carga = StandardMaterial3D.new()
+		_mat_carga.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_mat_carga.emission_enabled = true
+		_mat_carga.emission_energy_multiplier = 2.0
+		_mat_carga.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mat_carga.get_rid()                     # que monte ya su shader (si no, no retiene nada)
+	return _mat_carga
+
+
+static func toro_carga() -> TorusMesh:
+	if _toro == null:
+		_toro = TorusMesh.new()
+		_toro.inner_radius = 0.9
+		_toro.outer_radius = 1.0
+		_toro.rings = 24
+		_toro.ring_segments = 8
+	return _toro
 
 
 static func carga_fin(lanz: Lanzador3D) -> void:
@@ -1275,19 +1315,10 @@ class AroCarga extends MeshInstance3D:
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
 		top_level = true
-		var m := TorusMesh.new()
-		m.inner_radius = 0.9
-		m.outer_radius = 1.0
-		m.rings = 24
-		m.ring_segments = 8
-		mesh = m
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mesh = Sensacion3D.toro_carga()
+		var mat: StandardMaterial3D = Sensacion3D.material_carga().duplicate() as StandardMaterial3D
 		mat.albedo_color = color.lerp(Color.WHITE, 0.25)
-		mat.emission_enabled = true
 		mat.emission = color
-		mat.emission_energy_multiplier = 2.0
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material_override = mat
 		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# Fuego conserva su ruta de ConjuroVfx3D/FasesFuego3D. Los otros

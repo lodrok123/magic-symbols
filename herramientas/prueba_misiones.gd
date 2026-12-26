@@ -128,7 +128,7 @@ func _diario() -> void:
 	var hud := MisionHud.new()
 	root.add_child(hud)
 	await process_frame
-	_ok(hud.visible and hud.text == "◆ Principal uno · Hablar", "la línea del HUD enseña la seguida: «%s»" % hud.text)
+	_ok(hud.visible and hud.text == "Principal uno\nHablar", "la línea del HUD enseña la seguida: «%s»" % hud.text)
 	var filas: Array = d.filas()
 	_ok(filas.size() == 2 and filas[0]["id"] == "p1" and filas[1]["id"] == "s1", "la lista no enseña la oculta y pone la principal primero")
 	_ok(filas[0]["seguida"] and not filas[1]["seguida"], "la fila de la seguida va marcada")
@@ -140,7 +140,7 @@ func _diario() -> void:
 	d.mover(1)
 	_ok(d.seleccionada == "s1", "y no da la vuelta por abajo")
 	d.alternar_seguida()
-	_ok(M.seguida_id() == "s1" and hud.text == "◆ Secundaria uno · Cosa", "Enter sigue la abierta y el HUD cambia")
+	_ok(M.seguida_id() == "s1" and hud.text == "Secundaria uno\nCosa", "Enter sigue la abierta y el HUD cambia")
 	d.alternar_seguida()
 	_ok(M.seguida_id() == "" and not hud.visible, "Enter otra vez deja de seguirla y la línea desaparece")
 	d.mover(-1)

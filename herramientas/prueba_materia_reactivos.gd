@@ -118,9 +118,10 @@ func _propiedades() -> void:
 	var humedo: RuneData = _lab({"humedad": 1.0})
 	_ok("humedad sin etiquetas apaga un seto que arde", seto.reaccion_a(humedo) == "apaga")
 	var seto3: Reactivo3D = _nuevo("seto")
-	_ok("humedad sin etiquetas no hace nada a un seto sano (no es mojable)", not seto3.spell_reacts(humedo, Vector3.ZERO) and seto3.reaccion_a(humedo) == "")
+	# 21/12 (R2 de Pablo, «la tabla manda»): lo vegetal regado crece (se moja), el rayo no lo prende y el hielo lo congela; antes, "", «prende» y "".
+	_ok("humedad sin etiquetas: el seto sano crece", seto3.spell_reacts(humedo, Vector3.ZERO) and seto3.reaccion_a(humedo) == "crece")
 	var rayo: RuneData = _lab({"conductividad": 1.0})
-	_ok("conductividad sin etiquetas prende un seto sano", seto3.reaccion_a(rayo) == "prende" and seto3.spell_reacts(rayo, Vector3.ZERO))
+	_ok("conductividad sin etiquetas no le hace nada a un seto sano", seto3.reaccion_a(rayo) == "" and not seto3.spell_reacts(rayo, Vector3.ZERO))
 	var soplo: RuneData = _lab({})
 	soplo.empuje = 1.0
 	soplo.estado = "gas"
@@ -135,7 +136,7 @@ func _propiedades() -> void:
 	leña.papeles = ps
 	leña.preparar("seto", Vector2i(30, 0), "", _fx, null)
 	root.add_child(leña)
-	_ok("el hielo no moja a la leña mojable", leña.reaccion_a(hielo) == "")
+	_ok("el hielo no moja a la leña mojable: la congela", leña.reaccion_a(hielo) == "congela")
 	_ok("el agua sí", leña.reaccion_a(load("res://nucleo/water_rune.tres") as RuneData) == "moja")
 	# el brasero y el brasero encendido, que lleva el viento: su fuego es un RuneData de solo etiquetas
 	var brasero: Reactivo3D = _nuevo("brasero")

@@ -116,8 +116,10 @@ func _hechizo() -> void:
 		_ok("%s + flecha: velocidad %.2f m/s > 0 → escala_vuelo %.2f" % [el, h.velocidad, h.escala_vuelo], h.velocidad > 0.0 and absf(h.escala_vuelo - Hechizo.ESCALA_PROYECTIL) < 1e-6)
 		_ok("%s + flecha: los semiejes siguen en RADIO_BASE_V2 (%.3f) y los de vuelo son ×%.2f" % [el, h.semieje_x, Hechizo.ESCALA_PROYECTIL],
 			absf(h.semieje_x - Sigils.RADIO_BASE_V2) < 1e-9 and absf(h.semiejes_vuelo.x - Sigils.RADIO_BASE_V2 * Hechizo.ESCALA_PROYECTIL) < 1e-9)
-	var largo: Hechizo = _flecha("fire", {"linea_x": 1, "linea_z": 1})
-	_ok("flecha + línea X + línea Z: también se escala (x %.2f → %.2f, z %.2f → %.2f), los semiejes de los glifos no cambian" % [largo.semieje_x, largo.semiejes_vuelo.x, largo.semieje_z, largo.semiejes_vuelo.z],
+	var muro := _flecha("fire", {"linea_x": 1, "linea_z": 1})
+	_ok("Flecha con línea vertical y horizontal conserva el volumen completo del muro", muro.volumen_viaja and not muro.proyectil and muro.semiejes_vuelo == muro.semiejes)
+	var largo: Hechizo = _flecha("fire", {"linea_x": 1})
+	_ok("flecha + línea X: también se escala (x %.2f → %.2f, z %.2f → %.2f), los semiejes de los glifos no cambian" % [largo.semieje_x, largo.semiejes_vuelo.x, largo.semieje_z, largo.semiejes_vuelo.z],
 		largo.semieje_x > Sigils.RADIO_BASE_V2 and absf(largo.semiejes_vuelo.x - largo.semieje_x * Hechizo.ESCALA_PROYECTIL) < 1e-5 and absf(largo.semiejes_vuelo.z - largo.semieje_z * Hechizo.ESCALA_PROYECTIL) < 1e-5)
 	var quieto: Hechizo = Hechizo.construir(_rune("fire"), {})
 	_ok("esfera sin flecha (quieta): escala_vuelo 1 y semiejes_vuelo = semiejes", quieto.velocidad == 0.0 and quieto.escala_vuelo == 1.0 and quieto.semiejes_vuelo == quieto.semiejes)

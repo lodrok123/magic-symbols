@@ -20,7 +20,7 @@ var _midiendo: bool = false
 func _escenario() -> void:
 	Engine.set_meta("lab_sin_raton", true)
 	var a: PackedStringArray = OS.get_cmdline_user_args()
-	var nivel: String = a[0] if a.size() > 0 else "Bosque01Prototipo01"
+	var nivel: String = a[0] if a.size() > 0 else "BosqueProto01"
 	var n_fot: int = int(a[1]) if a.size() > 1 else 600
 	root.size = Vector2i(1600, 900)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)

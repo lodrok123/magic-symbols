@@ -13,7 +13,7 @@ const AJUSTES: String = "user://ajustes_prueba_input_map.cfg"
 const ESPERADAS: Dictionary = {
 	"mover_adelante": [KEY_W, KEY_UP], "mover_atras": [KEY_S, KEY_DOWN], "mover_izquierda": [KEY_A, KEY_LEFT], "mover_derecha": [KEY_D, KEY_RIGHT],
 	"correr": [KEY_SHIFT], "saltar": [KEY_SPACE], "voltereta": [KEY_CTRL], "golpe": [KEY_F], "guardia": [KEY_C], "interactuar": [KEY_E],
-	"usar_consumible": [KEY_Q], "cambiar_consumible": [KEY_R], "lanzar_objeto": [KEY_G], "mochila": [KEY_I], "misiones": [KEY_J], "mapa": [KEY_M], "libro": [KEY_T, KEY_H],
+	"usar_consumible": [KEY_Q], "cambiar_consumible": [KEY_R], "lanzar_objeto": [KEY_G], "mochila": [KEY_I], "equipo": [KEY_B], "misiones": [KEY_J], "mapa": [KEY_M], "libro": [KEY_T, KEY_H],
 	"pagina_1": [KEY_1], "pagina_2": [KEY_2], "pagina_3": [KEY_3],
 	"pausa": [KEY_ESCAPE], "pestana_anterior": [KEY_Q], "pestana_siguiente": [KEY_E],
 }
@@ -73,7 +73,7 @@ func _sin_escena() -> void:
 			todas_estan = false
 			mal.append("%s %s ≠ %s" % [id, str(tiene), str(quiere)])
 	_ok("1 las %d acciones están en el InputMap de project.godot con su tecla de fábrica" % ESPERADAS.size(), todas_estan, ", ".join(mal))
-	_ok("1 Controles lista %d acciones remapeables y %d fijas" % [Controles.ACCIONES.size(), Controles.FIJAS.size()], Controles.ACCIONES.size() == 20 and Controles.FIJAS.size() == 3)
+	_ok("1 Controles lista %d acciones remapeables y %d fijas" % [Controles.ACCIONES.size(), Controles.FIJAS.size()], Controles.ACCIONES.size() == 21 and Controles.FIJAS.size() == 3)
 	var fabrica_ok: bool = true
 	for id in Controles.ids():
 		if Controles.de_fabrica(id) != (ESPERADAS[id] as Array):
@@ -172,6 +172,7 @@ func _sin_escena() -> void:
 	sucio.set_value("controles", "inventada", [KEY_Z])
 	sucio.save(AJUSTES)
 	MenuPausa.cargar_ajustes()
+	_ok("8 la B antigua del libro queda libre de conflictos",not _ev(KEY_B).is_action("equipo"))
 	_ok("8 lo inválido se ignora y lo válido vale", Controles.teclas("mochila") == [KEY_I] and Controles.teclas("misiones") == [KEY_J] and Controles.teclas("libro") == [KEY_B])
 	Controles.restaurar()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(AJUSTES))
@@ -317,6 +318,16 @@ func _en_la_escena() -> void:
 	await get_root_pausa_libre()
 	menu._input(_ev(KEY_I))
 	_ok("11 I abre la mochila y pausa", menu.abierta and paused)
+	menu._input(_ev(KEY_B))
+	_ok("11 desde la bolsa B abre equipo",menu._pag_vest.visible and paused)
+	menu._input(_ev(KEY_B))
+	_ok("11 B vuelve a la bolsa",menu.pestana==MenuPestanas.INDICE_INVENTARIO and paused)
+	menu._input(_ev(KEY_ESCAPE))
+	menu._input(_ev(KEY_B))
+	_ok("11 B abre directamente el vestuario y el brazal",menu.abierta and menu._pag_vest.visible and paused)
+	menu._input(_ev(KEY_B))
+	_ok("11 B devuelve el control a la jugadora",not menu.abierta and not paused)
+	menu._input(_ev(KEY_I))
 	menu._input(_ev(KEY_ESCAPE))
 	_ok("11 Esc cierra la mochila", not menu.abierta and not paused)
 	await avanzar(12)
@@ -351,13 +362,13 @@ func _en_la_escena() -> void:
 
 	# --- 13 · el libro: T ---
 	hud.consumibles.equipar("pocion")
-	_ok("13 (preparación) el libro empieza cerrado", not lanzador.libro_abierto())
+	_ok("13 (preparación) el libro empieza cerrado", not (lanzador.libro_nuevo_abierto() if lanzador.tiene_libro_nuevo() else lanzador.libro_abierto()))
 	root.push_input(_ev(KEY_T))
 	await avanzar(3)
-	_ok("13 T abre el libro", lanzador.libro_abierto())
+	_ok("13 T abre el libro", (lanzador.libro_nuevo_abierto() if lanzador.tiene_libro_nuevo() else lanzador.libro_abierto()))
 	root.push_input(_ev(KEY_T))
 	await avanzar(3)
-	_ok("13 y otra T lo cierra", not lanzador.libro_abierto())
+	_ok("13 y otra T lo cierra", not (lanzador.libro_nuevo_abierto() if lanzador.tiene_libro_nuevo() else lanzador.libro_abierto()))
 	await avanzar(10)
 
 	# --- 14 · la pausa: Esc ---

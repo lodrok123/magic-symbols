@@ -97,7 +97,7 @@ func _probar() -> void:
 	for _i in range(5):
 		for r in Botin.tirar("elemental"):
 			jefe.append(String(r["que"]))
-	_ok("7 el jefe elemental ya no suelta engarces: lo da su cofre (26/12)", jefe.count("engarce_glifo") == 0 and jefe.count("oro") == 5, str(jefe))
+	_ok("7 el jefe elemental suelta siempre un engarce", jefe.count("engarce_glifo") == 5, str(jefe))
 	for mapa in ["Bosque_02", "CuevaResonante"]:
 		var r: Dictionary = Puzle3D.parsear(FileAccess.get_file_as_string("res://mundo/datos_nivel/mapas/%s.txt" % mapa))
 		var malos: Array = []

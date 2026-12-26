@@ -1,0 +1,33 @@
+; catalogo gm_molino
+; titulo El molino: la compuerta atada
+; tipo paso
+; necesita fuego+flecha
+; bioma ruinas
+; espejo no
+; entrada s
+; bocas n
+; validacion pendiente
+; pide fuego
+; resuelto rj.abierta
+; diseno 19/12/2026 · Gondemunde, Z5. La acequia del molino corre, pero los molineros dejaron la compuerta cerrada y ATADA con una soga antes de irse. Fuego a la soga: se rompe, la compuerta cae abierta, el agua llega a la rueda y la rueda gira; el eje mueve el cerrojo de la reja (en el juego, el primer cerrojo de la Torre da Hedra). Es `molino_hielo` con la soga en lugar de la compuerta de hielo. Se queda fuera por ahora la parte de subir la rueda hundida con el torno (el torno de dos marchas está sin jugar).
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego soga desde 4:6 | espera soga rota | espera molino girando | espera rj abierta | max 25 | cruza 1:6 a 1:0
+; prueba nada: reposo 10 | nunca molino girando | durante 8
+; prueba nada_agua: golpe agua molino desde 4:6 | nunca rj abierta | durante 8
+#R#######
+#..#c#..#
+#..#c#..#
+#..#c#..#
+#..#c#..#
+#..#c#..#
+#.......#
+.........
+; pieza rj puerta 1 0 modelo=reja
+; pieza manantial manantial 4 1 caudal=1.5 rampa=no
+; pieza canal cuenca 4 2 celdas=4,2..4,3
+; pieza molino molino 4 2 umbral=0.3 hechizo=no
+; pieza compuerta compuerta 4 4 vertical=no
+; pieza desague cuenca 4 5 fijo=0.02
+; pieza soga cuerda 5 4
+; puzle suelta cuando=soga.rota hace=compuerta.abrir
+; puzle abre cuando=molino.girando hace=rj.abrir

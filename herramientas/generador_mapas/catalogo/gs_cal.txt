@@ -1,0 +1,31 @@
+; catalogo gs_cal
+; titulo El tapón de cal
+; tipo paso
+; necesita fuego+flecha | fuego+agua
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto muro.roto
+; diseno 22/12/2026 · Gondemunde, subniveles (Torre de Hedra). La cal ha cegado la puerta de la caldera. Un caño gotea todavía, pero una piedra lo tapa. Abandono: atascado. Agua: fuego y agua (choque térmico). Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Apartar la piedra y calentar la cal: el caño la enfría y se parte.
+; alternativa B Calentarla y echarle agua.
+; alternativa C Calentarla y romper el cántaro de agua que hay al lado.
+; prueba solucion A: empuja ro s 1 | golpe fuego muro con flecha desde 5:3 | espera muro roto | max 10 | cruza 4:3 a 6:3
+; prueba solucion B: golpe fuego muro con flecha desde 4:3 | golpe agua muro con flecha desde 4:3 | espera muro roto | max 6
+; prueba solucion C: golpe fuego muro con flecha desde 4:3 | golpe fuego ti con flecha desde 5:6 | espera muro roto | max 6
+; prueba nada_fuego: golpe fuego muro con flecha desde 4:3 | nunca muro roto | durante 12
+; prueba nada_gotera: empuja ro s 1 | nunca muro roto | durante 14
+##########
+##########
+#.....####
+#........#
+#.....####
+#.....####
+#.....####
+#.....####
+###.######
+; pieza muro muro 6 3 golpes=2
+; pieza go trampa_dragon 0 3 mira=e ciclo=1.5,5 alcance=6 elemento=agua agua=no
+; pieza ro roca_empujable 2 3 tam=mediana
+; pieza ti jarron 5 4 contenido=agua

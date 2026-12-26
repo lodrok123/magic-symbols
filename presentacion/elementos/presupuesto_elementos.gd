@@ -9,14 +9,21 @@ var ultimo_us: int = 0
 var medias: Dictionary = {}
 
 
+## El que ya se ha creado, aunque todavía no cuelgue de la raíz (ver `obtener`).
+static var _actual: Node = null
+
+
+## 26/12/2026: si el nivel es la primera escena que se abre, la raíz aún está montando a sus hijos y rechaza `add_child`: cada elemento creaba otro servicio que se
+## quedaba suelto y sin trabajar (4 errores en Ruinas 01). Ahora se cuelga al acabar el fotograma y, mientras, todos comparten el mismo.
 static func obtener(nodo: Node) -> Node:
 	var raiz: Node = nodo.get_tree().root
-	var servicio: Node = raiz.get_node_or_null("PresupuestoElementos")
+	var servicio: Node = _actual if is_instance_valid(_actual) and not _actual.is_queued_for_deletion() else null
 	if servicio == null:
 		servicio = load("res://presentacion/elementos/presupuesto_elementos.gd").new()
 		servicio.name = "PresupuestoElementos"
 		servicio.process_priority = 100
-		raiz.add_child(servicio)
+		_actual = servicio
+		raiz.add_child.call_deferred(servicio)
 	return servicio
 
 

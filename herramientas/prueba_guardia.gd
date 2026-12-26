@@ -198,7 +198,7 @@ func _caso_gasto_y_recuperacion() -> void:
 	_medidas["gasto al sostener (aguante/s)"] = snappedf(tasa, 0.01)
 	var radio1: float = _gd.radio_actual()
 	_ok("2 la cúpula encoge con el aguante: radio %.2f < %.2f" % [radio1, Guardia.RADIO], radio1 < Guardia.RADIO and radio1 > Guardia.RADIO_MIN)
-	await avanzar_s(1.5)                         # sigue sosteniéndola: queda ≈ 42 de aguante, lejos del tope para medir la recuperación
+	await avanzar_s(2.5)                         # Deja margen para el pulso del bosque sin alcanzar el tope.
 	await _bajar()
 	var a2: float = _gd.aguante
 	await avanzar_s(0.7)
@@ -209,7 +209,8 @@ func _caso_gasto_y_recuperacion() -> void:
 	await avanzar_s(1.0)
 	var tr: float = reloj.t - t1
 	var rec: float = (_gd.aguante - a3) / tr
-	_ok("2 pasada la espera recupera RECUPERA por segundo: %.2f/s (esperado %.1f; aguante %.1f → %.1f en %.2f s)" % [rec, Guardia.RECUPERA, a3, _gd.aguante, tr], absf(rec - Guardia.RECUPERA) < 1.2 and a3 < Guardia.AGUANTE_MAX - Guardia.RECUPERA)
+	var esperada := Guardia.RECUPERA * (1.15 if Atuendos.puesto(_j.pj) == "atuendo_aventurera" else 1.0)
+	_ok("2 pasada la espera recupera el aguante previsto por segundo: %.2f/s (esperado %.1f; aguante %.1f → %.1f en %.2f s)" % [rec, esperada, a3, _gd.aguante, tr], absf(rec - esperada) < 1.2 and a3 < Guardia.AGUANTE_MAX - esperada)
 	_medidas["recuperación (aguante/s)"] = snappedf(rec, 0.01)
 	await avanzar_s(3.0)
 	_ok("2 y se queda en AGUANTE_MAX (%.1f)" % _gd.aguante, absf(_gd.aguante - Guardia.AGUANTE_MAX) < 0.01)
@@ -824,7 +825,9 @@ func _caso_bloqueos() -> void:
 ## Mochila y rueda con `n` unidades de `id`, elegido en el hueco 0 (y nada más).
 func _dar(id: String, n: int) -> void:
 	var e: Estado = Estado.i()
-	e.items.clear()
+	for item in e.items.keys():
+		if item not in Estado.GEMAS:
+			e.items.erase(item)
 	e.rueda = ["", "", "", "", "", ""]
 	e.rueda_vistos = []
 	if id != "":
@@ -866,6 +869,13 @@ func _caso_infusion() -> void:
 	await _pulsar_g()
 	_ok("11 control: con la guardia baja G lanza (quedan %d de 3, proyectiles +%d) y no infunde" % [Estado.i().cuenta("tarro_baba"), _lanzables_vivos() - viv0], Estado.i().cuenta("tarro_baba") == 2 and _lanzables_vivos() > viv0 and _gd.infusion == "")
 	await avanzar_s(1.5)
+	# Hasta recibir la recompensa tampoco se puede gastar el lanzable con G.
+	await _alzar()
+	var antes_gema := Estado.i().cuenta("tarro_baba")
+	_ok("11 engarce vacío conserva el tarro", _gd.levantada and not _gd.infundir("tarro_baba") and Estado.i().cuenta("tarro_baba")==antes_gema)
+	await _bajar()
+	for gema in Estado.GEMAS:
+		Estado.i().agregar(gema)
 	# la infusión de cada objeto
 	var tabla: Array = [["tarro_baba", "pegajosa"], ["bomba_resina", "ardiente"], ["odre_rocio", "humeda"], ["bomba_humo", "velada"]]
 	for par in tabla:

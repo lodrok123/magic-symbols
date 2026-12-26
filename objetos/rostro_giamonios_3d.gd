@@ -21,8 +21,8 @@ extends Node3D
 
 const ROSTRO := "res://arte/identidad_cueva/rostro_giamonios.glb"
 const TEX_ROCA := "res://arte/lostcave/texturas/M_Tunnel_roca.png"      ## del pack Lost Cave (no viaja en git): sin ella, la piedra de la pila sale lisa
-const SAVIA := preload("res://laboratorios/identidad_cueva/savia_venas.gdshader")
-const CHORRO := preload("res://laboratorios/identidad_cueva/chorro_boca.gdshader")
+const SAVIA := preload("res://presentacion/savia_venas.gdshader")
+const CHORRO := preload("res://presentacion/chorro_boca.gdshader")
 
 ## --- Rostro --- (el respaldo del modelo se mete ROSTRO_DENTRO u en la pared)
 const ROSTRO_DENTRO: float = 0.8

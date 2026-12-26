@@ -82,10 +82,10 @@
    "titulo": "Río de lava",
    "nivel": "PtAguaTierra",
    "sala": 2,
-   "receta": "necesita agua+flecha | hielo+flecha · tipo paso · PtAguaTierra, sala 2",
+   "receta": "necesita agua+flecha | hielo+flecha | tierra+suelo · tipo paso · PtAguaTierra, sala 2",
    "objetivo": "El río de lava de la Cueva (C3), de lado a lado de la sala. El agua o el hielo lo enfrían en roca (la casilla y sus cuatro vecinas) y se cruza; a los 10 s la roca vuelve a ser lava. R = basalto, el suelo que queda bajo la lava.",
    "antes": "Piezas: rio = lava",
-   "solucion": "(sin prueba de solución)",
+   "solucion": "solucion A: golpe agua rio desde 0:0 | reposo 1 | cruza 0:0 a 0:3 sin_dano | max 8\nsolucion B: golpe tierra 0:1 con suelo desde 0:0 | reposo 1.5 | cruza 0:0 a 0:1 sin_dano | golpe tierra 0:2 con suelo desde 0:1 | reposo 1.5 | cruza 0:1 a 0:3 sin_dano | max 10\nsolucion C: golpe tierra 0:1 con suelo+flecha desde 0:0 | reposo 1.5 | cruza 0:0 a 0:3 sin_dano | max 10",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/rio_lava.txt"
   },
   {
@@ -142,6 +142,83 @@
    "antes": "Piezas: embalse = cuenca, vaso = cuenca, dique = compuerta, dique_alto = compuerta, barril = barril, nivel = nivel, cofre = cofre\nReglas: cae_entero cuando=dique.abierta hace=dique_alto.abrir",
    "solucion": "(sin prueba de solución)",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/presa_barril.txt"
+  },
+  {
+   "id": "b1_vereda_zarzas",
+   "titulo": "La vereda de las zarzas",
+   "nivel": "PtBosque01Tanda",
+   "sala": 1,
+   "receta": "necesita fuego+haz · tipo paso · PtBosque01Tanda, sala 1 · bioma bosque",
+   "objetivo": "Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha. Una vereda de una casilla entre maleza cerrada por dos zarzas secas, una detrás de otra (`seto … rebrota`, la pieza de `muro_fuego_raices`): solo caen si arden juntas. La flecha prende la primera y rebrota. Fuego + haz de una raya (2 casillas) desde la boca las prende a la vez y se abre el paso.",
+   "antes": "Piezas: zb = seto, za = seto",
+   "solucion": "solucion A: golpe fuego 2:1 con linea_x desde 2:3 | espera za consumido | espera zb consumido | max 6 | cruza 2:5 a 2:0",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b1_vereda_zarzas.txt"
+  },
+  {
+   "id": "b1_antorchas_tronco",
+   "titulo": "Las cuatro antorchas del tronco",
+   "nivel": "PtBosque01Tanda",
+   "sala": 2,
+   "receta": "necesita fuego+haz · tipo premio · PtBosque01Tanda, sala 2 · bioma bosque",
+   "objetivo": "Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha. Cofre ÉPICO DE VIDA del Bosque 01 (fragmento de savia). Cuatro antorchas de pared seguidas que se apagan a los 2 s (`dura=2`) y un tótem que las cuenta. Cabe en el haz normal (Pablo no descubrió el haz sostenido): fuego + haz de dos rayas (4 casillas) desde la punta de la fila prende las cuatro juntas. Con una raya llega a dos; con flechas, la primera se apaga antes de prender la cuarta.",
+   "antes": "Piezas: bt1 = brasero, bt2 = brasero, bt3 = brasero, bt4 = brasero, luces = contador, cofre = cofre",
+   "solucion": "solucion A: golpe fuego 4:1 con linea_x+linea_x desde 0:1 | espera luces todos | max 3 | abre cofre\nsolucion B: golpe fuego 1:1 con linea_x+linea_x desde 5:1 | espera luces todos | max 3",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b1_antorchas_tronco.txt"
+  },
+  {
+   "id": "b1_cortina_zarzas",
+   "titulo": "La cortina de zarzas",
+   "nivel": "PtBosque01Tanda",
+   "sala": 3,
+   "receta": "necesita fuego+muro · tipo paso · PtBosque01Tanda, sala 3 · bioma bosque",
+   "objetivo": "Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha. `muro_fuego_raices` pasado al bosque. Tres zarzas secas cierran de lado a lado un paso de tres casillas; solo caen si arden juntas. El muro de fuego (fuego + tres rayas verticales, 3 de ancho) nace PEGADO a la mano: hay que ponerse junto a la fila (Pablo, 17/12: «a la altura de la mano»; sin fuego amigo no quema a la jugadora). Comentario de Pablo en el lab: que el muro se pueda crear dentro de las zarzas: medido, sí, pegada a ellas.",
+   "antes": "Piezas: ra = seto, rb = seto, rc = seto",
+   "solucion": "solucion A: golpe fuego 3:1 con linea_z+linea_z+linea_z desde 3:2 | espera ra consumido | espera rb consumido | espera rc consumido | max 8 | cruza 3:5 a 3:0 sin_dano",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b1_cortina_zarzas.txt"
+  },
+  {
+   "id": "b1_tres_braseros",
+   "titulo": "Los tres braseros del santuario",
+   "nivel": "PtBosque01Tanda",
+   "sala": 4,
+   "receta": "necesita fuego+muro · tipo premio · PtBosque01Tanda, sala 4 · bioma bosque",
+   "objetivo": "Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha. Cofre ÉPICO DE TINTA del Bosque 01 (fragmento de tintero). Tres braseros de pie en fila de lado a lado que se apagan a los 1,5 s y un tótem que los cuenta. Fuego + muro de tres rayas delante del centro los prende a la vez. Con flechas no da tiempo; el haz va en fila y los de pie lo cortan.",
+   "antes": "Piezas: ba = brasero, bb = brasero, bc = brasero, luces = contador, cofre = cofre",
+   "solucion": "solucion A: golpe fuego 3:1 con linea_z+linea_z+linea_z desde 3:2 | espera luces todos | max 3 | abre cofre",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b1_tres_braseros.txt"
+  },
+  {
+   "id": "b1_antorcha_oculta",
+   "titulo": "La antorcha escondida tras la ruina",
+   "nivel": "PtBosque01Tanda",
+   "sala": 5,
+   "receta": "necesita fuego+flecha+rebote · tipo premio · PtBosque01Tanda, sala 5 · bioma bosque",
+   "objetivo": "Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha. `rebote_brasero_pared` rehecho para los 3 huecos del Bosque 01: fuego + flecha + flecha + rebote, desde que el rebote RENUEVA el alcance (Pablo, 17/12: «es como si volviera a lanzarse»; `HechizoVivo.REBOTE_RENUEVA_ALCANCE`). Capilla de ruina de 2x5, cerrada, con una ventana de UNA casilla (murete bajo: no se pasa a pie, la flecha pasa por encima; en el bosque el precipicio sale como suelo). La antorcha está en la esquina del fondo, arriba: tapada por el muro de la sala y, donde se ve, a más de 4 casillas (el tiro directo más largo con 3 glifos): ninguna casilla la enciende de frente (pruebas nd_*, con tres flechas). La solución: desde la casilla de arriba junto al muro, flecha de fuego con rebote hacia abajo a la derecha, por la ventana: rebota en el muro de debajo de la ventana y sube a la antorcha. Diseño buscado con un trazador de rayos (17/12) y medido aquí. 17/12, playtest: «a cambiar: no es resolvible» (Pablo escribió flecha + rebote, sin la segunda flecha). Decisión del mismo día: cada rebote suma el vuelo de una flecha (Hechizo.REBOTE_SUMA_FLECHA): ahora la resuelve el hechizo natural, fuego + flecha + rebote, desde la misma casilla.",
+   "antes": "Piezas: mv0 = decorado, br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion A: golpe fuego 6:5 con flecha+rebote desde 4:2 | espera br encendido | max 4 | abre cofre\nsolucion B: golpe fuego 7:6 con flecha+rebote desde 4:2 | espera br encendido | max 4\nsolucion C: golpe fuego 6:5 con flecha+flecha+rebote desde 4:2 | espera br encendido | max 4",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b1_antorcha_oculta.txt"
+  },
+  {
+   "id": "b1_doble_rebote",
+   "titulo": "La antorcha de los dos rebotes",
+   "nivel": "PtBosque01Tanda",
+   "sala": 6,
+   "receta": "necesita fuego+flecha+rebote · tipo premio · PtBosque01Tanda, sala 6 · bioma bosque",
+   "objetivo": "Pablo, 17/12/2026: «un puzzle de rebote que necesites 2 glifos de rebote (dos muros que rebotan hasta llegar a una antorcha lejana)». En el juego la primera versión salió «a cambiar: no es resolvible»; después Pablo decidió que cada rebote suma el vuelo de una flecha (Hechizo.REBOTE_SUMA_FLECHA) y que cada rebote reinicia el vuelo: fuego + flecha + rebote + rebote = tramos de unas 4 casillas. Rehecha: un pasillo bajo (una casilla de alto) dentro de la ruina, con la antorcha al fondo, a 4 casillas; se entra por dos muretes (pasa la llama, no se pasa a pie). La llama entra por los muretes, rebota en el fondo o en el techo, otra vez en el techo o el suelo, y recorre el pasillo hasta la antorcha. Con un solo rebote (aunque sean dos flechas) muere en la segunda pared; de frente no se ve. Se tira desde cuatro casillas de la sala. Diseño buscado con un trazador de rayos (17/12).",
+   "antes": "Piezas: mv0 = decorado, mv1 = decorado, br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion A: golpe fuego -5:-1 con flecha+rebote+rebote desde 2:3 | espera br encendido | max 5 | abre cofre\nsolucion B: golpe fuego -6:-1 con flecha+rebote+rebote desde 3:3 | espera br encendido | max 5\nsolucion C: golpe fuego -5:-1 con flecha+rebote+rebote desde 3:4 | espera br encendido | max 5\nsolucion D: golpe fuego 6:-3 con flecha+rebote+rebote desde 1:3 | espera br encendido | max 5",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b1_doble_rebote.txt"
+  },
+  {
+   "id": "b2_farol_ruina",
+   "titulo": "El farol detrás de la ventana",
+   "nivel": "PtBosque02Buscar",
+   "sala": 2,
+   "receta": "necesita fuego+flecha+buscar · tipo premio · PtBosque02Buscar, sala 2 · bioma bosque",
+   "objetivo": "Bosque 02. Rediseño de Pablo (19/12/2026, sobre captura): «donde yo pongo un círculo rojo pon una ventana o apertura desde donde disparar. La antorcha se mueve por donde he marcado igual que ahora pero colocada ahí. Se puede o atinar con la flecha gastando mucha tinta o usar buscar». Nave de ruina de 5x2 cerrada; en el muro de delante, UNA ventana (murete con ventanas, `bajo=si`: pasa la llama, no se pisa). Detrás, al fondo, un farol que va y viene una casilla. Se dispara desde la casilla de delante de la ventana. Trazador (19/12): fuego + flecha + flecha + buscar acierta en cualquier momento con unos 120° de margen de puntería; dos o tres flechas sin buscar también, pero hay que adelantarse al farol (8° a 26° de margen según el momento). MOTOR (19/12, desde 2:4): flecha + flecha + buscar 18 de 18 (seis instantes, tres blancos, 1,5 a 1,7 s); dos o tres flechas apuntando al farol, 4 de 12 cada una: solo si se dispara cuando va a pasar por delante (`atinar_*` lo comprueba; `nada_*` son los instantes que fallan). Con 3 casillas de fondo buscar ya no llega (flecha + flecha + buscar vuela 3 casillas; tres flechas, 4). Lo anterior (18/12, rebote + buscar entrando por dos muretes) se descartó en el playtest: confuso y con un muro invisible en la casilla de tiro.",
+   "antes": "Piezas: mv0 = decorado, br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion A: reinicia br | reposo 0 | golpe fuego br con flecha+flecha+buscar desde 2:4 | espera br encendido | max 4 | abre cofre\nsolucion B: reinicia br | reposo 0.3 | golpe fuego br con flecha+flecha+buscar desde 2:4 | espera br encendido | max 4\nsolucion C: reinicia br | reposo 0.6 | golpe fuego br con flecha+flecha+buscar desde 2:4 | espera br encendido | max 4\nsolucion D: reinicia br | reposo 0.9 | golpe fuego br con flecha+flecha+buscar desde 2:4 | espera br encendido | max 4\nsolucion E: reinicia br | reposo 1.2 | golpe fuego br con flecha+flecha+buscar desde 2:4 | espera br encendido | max 4\nsolucion F: reinicia br | reposo 1.5 | golpe fuego br con flecha+flecha+buscar desde 2:4 | espera br encendido | max 4\nsolucion G: reinicia br | reposo 0.9 | golpe fuego 3:1 con flecha+flecha+buscar desde 2:4 | espera br encendido | max 4",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b2_farol_ruina.txt"
   },
   {
    "id": "ruinas_trampa_viva",
@@ -270,7 +347,7 @@
    "nivel": "PtCombate2",
    "sala": 6,
    "receta": "necesita agua+flecha · tipo combate · PtCombate2, sala 6",
-   "objetivo": "ENCUENTRO 4 (5/12/2026, PtCombate2 · d). Sala de 7 × 6: dos LIMOS DE FUEGO con COSTRA DE BRASA (`limo elemento=fuego coraza=brasa`) y un arquero (A) de puesto al fondo. El enemigo de otra página: la costra hace rebotar la tierra, el fuego la AVIVA (contraproducente) y el AGUA la rompe (dos golpes si está avivada); rota, el agua ya le hace daño al limo. La PREGUNTA: ¿agua a los limos con el arquero disparando, o me tapo primero? R1 (ventaja de escenario): un charco (~) a la izquierda, cerca de la entrada (zona de agua a la vista para quien piense en el agua; los limos lo bordean) y un BARRIL a la derecha (revienta con el fuego: doble filo, el fuego también aviva la costra del limo que esté cerca). Cifras: 2 limos de fuego (con hijos al partirse), 1 arquero. Necesita AGUA: con solo fuego no se gana bien. El cofre (común) aparece al limpiar.",
+   "objetivo": "18/12/2026 (MS-479, Pablo en el laboratorio el 8/12: «Limo de fuego directamente»): los dos limos son limos de fuego sin costra de brasa; lo de la costra de abajo queda como historia. ENCUENTRO 4 (5/12/2026, PtCombate2 · d). Sala de 7 × 6: dos LIMOS DE FUEGO con COSTRA DE BRASA (`limo elemento=fuego coraza=brasa`) y un arquero (A) de puesto al fondo. El enemigo de otra página: la costra hace rebotar la tierra, el fuego la AVIVA (contraproducente) y el AGUA la rompe (dos golpes si está avivada); rota, el agua ya le hace daño al limo. La PREGUNTA: ¿agua a los limos con el arquero disparando, o me tapo primero? R1 (ventaja de escenario): un charco (~) a la izquierda, cerca de la entrada (zona de agua a la vista para quien piense en el agua; los limos lo bordean) y un BARRIL a la derecha (revienta con el fuego: doble filo, el fuego también aviva la costra del limo que esté cerca). Cifras: 2 limos de fuego (con hijos al partirse), 1 arquero. Necesita AGUA: con solo fuego no se gana bien. El cofre (común) aparece al limpiar.",
    "antes": "Piezas: l1 = limo, l2 = limo, b1 = barril, vg = vigia, cofre = cofre",
    "solucion": "solucion A: vida 9999 | cruza 5:7 a 5:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:6 | max 10",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/brasa_y_agua.txt"
@@ -373,6 +450,39 @@
    "antes": "Piezas: ja1 = jarron, ja2 = jarron, vg = vigia, cofre = cofre",
    "solucion": "solucion A: vida 9999 | cruza 5:9 a 5:8 | derrota todos | espera cofre cerrado | abre cofre desde 5:8 | max 10",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/humo_y_baba.txt"
+  },
+  {
+   "id": "b1_postigos_gemelos",
+   "titulo": "Los postigos gemelos",
+   "nivel": "PtDobleSolucion",
+   "sala": 1,
+   "receta": "necesita fuego+flecha · tipo premio · PtDobleSolucion, sala 1 · bioma bosque",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: m1 = decorado, m2 = decorado, m3 = decorado, ba = brasero, bb = brasero, rj = puerta, cierre = logica, cofre = cofre\nReglas: abre cuando=cierre.activado hace=rj.abrir",
+   "solucion": "solucion muro: golpe fuego 4:1 con flecha+linea_z+linea_z desde 3:4 | espera rj abierta | max 6 | abre cofre\nsolucion otro_lado: golpe fuego 3:1 con flecha+linea_z+linea_z desde 4:4 | espera rj abierta | max 6\nsolucion manual: golpe fuego ba con flecha desde 3:4 | reposo 1.4 | golpe fuego bb con flecha desde 4:4 | espera rj abierta | max 6",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b1_postigos_gemelos.txt"
+  },
+  {
+   "id": "b2_luz_prestada",
+   "titulo": "La luz prestada",
+   "nivel": "PtDobleSolucion",
+   "sala": 2,
+   "receta": "necesita fuego+flecha+rebote · tipo premio · PtDobleSolucion, sala 2 · bioma bosque",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: m1 = decorado, cerca = brasero, mv0 = decorado, br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion prepara: golpe fuego cerca con flecha desde 2:4 | espera cerca encendido | reinicia br | golpe fuego 4:0 con flecha+rebote+buscar desde 4:5 | espera br encendido | max 8 | abre cofre\nsolucion prepara2: golpe fuego cerca con flecha desde 2:4 | espera cerca encendido | reinicia br | reposo 0.6 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:5 | espera br encendido | max 8\nsolucion manual1: reinicia br | reposo 0.25 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8\nsolucion manual2: reinicia br | reposo 0.5 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8\nsolucion manual3: reinicia br | reposo 0.75 | golpe fuego 5:1 con flecha+rebote+rebote desde 3:5 | espera br encendido | max 8",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b2_luz_prestada.txt"
+  },
+  {
+   "id": "r2_relevo_cantera",
+   "titulo": "El relevo de la cantera",
+   "nivel": "PtDobleSolucion",
+   "sala": 3,
+   "receta": "necesita tierra · tipo premio · PtDobleSolucion, sala 3 · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: rj = puerta, pa = pulsador, r1 = roca_empujable, pb = pulsador, r2 = roca_empujable, cierre = logica, cofre = cofre\nReglas: abre cuando=cierre.activado hace=rj.abrir",
+   "solucion": "solucion fila: golpe tierra 3:2 con linea_x desde 3:6 | espera rj abierta | max 6 | abre cofre\nsolucion galeria: empuja r1 n 1 | reposo 0.8 | empuja r2 n 1 | espera rj abierta | max 6",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/r2_relevo_cantera.txt"
   },
   {
    "id": "piedra_pista",
@@ -914,6 +1024,39 @@
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gd24.txt"
   },
   {
+   "id": "hz_foso_cofre",
+   "titulo": "El cofre en el foso",
+   "nivel": "PtHazElementos",
+   "sala": 2,
+   "receta": "necesita agua+haz · tipo premio · PtHazElementos, sala 2",
+   "objetivo": "El haz de agua SOSTENIDO echa agua en lo más hondo de su recorrido (`Hechizo.HAZ_AGUA_U3_S`, `Lanzador3D._llenar_con_haz`): el foso sube, la balsa flota, deriva y atraca en el muelle (3,4), pegado a la orilla, y el cofre se abre desde allí. Es la balsa de `cofre_balsa` sin manantial ni desagüe: aquí el agua la pone la jugadora.",
+   "antes": "Piezas: foso = cuenca, balsa = balsa, cofre = cofre",
+   "solucion": "solucion A: golpe agua 4:3 con linea_x desde 4:6 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/hz_foso_cofre.txt"
+  },
+  {
+   "id": "hz_rocas_en_fila",
+   "titulo": "Las dos rocas en fila",
+   "nivel": "PtHazElementos",
+   "sala": 4,
+   "receta": "necesita tierra+haz · tipo paso · PtHazElementos, sala 4",
+   "objetivo": "Las púas (tierra + haz, 4 casillas) desde la boca del pasillo empujan A LA VEZ las dos rocas una casilla (`HechizoVivo._haz_empuja_rocas`): cada una cae en su placa y la reja sube. A mano no sale: se empuja la de abajo hasta la placa B, pero a la de arriba ya no se llega (el pasillo está tapado). Una flecha de tierra no mueve rocas.",
+   "antes": "Piezas: rj = puerta, pa = pulsador, r1 = roca_empujable, pb = pulsador, r2 = roca_empujable\nReglas: abre_a cuando=pa.pulsado si=pb.activo hace=rj.abrir · abre_b cuando=pb.pulsado si=pa.activo hace=rj.abrir",
+   "solucion": "solucion A: golpe tierra 2:2 con linea_x desde 2:6 | espera rj abierta | max 6",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/hz_rocas_en_fila.txt"
+  },
+  {
+   "id": "hz_limos_al_agua",
+   "titulo": "Los limos en fila",
+   "nivel": "PtHazElementos",
+   "sala": 5,
+   "receta": "necesita tierra+haz · tipo combate · PtHazElementos, sala 5",
+   "objetivo": "Las púas (tierra + haz) atraviesan enemigos desde el 18/12 (`HechizoVivo.HAZ_ATRAVIESA_ENEMIGOS`): golpean a los tres y los empujan; sostenidas, vuelven a empujar en cada paso (`Lanzador3D._empujar_con_puas`) y los que caen al agua honda se ahogan. Una flecha golpea solo al primero.",
+   "antes": "Piezas: l1 = limo, l2 = limo, l3 = limo, vg = vigia, cofre = cofre",
+   "solucion": "solucion A: vida 9999 | golpe tierra 4:3 con linea_x desde 4:8 sostener 2.9 | espera vg todos | espera cofre cerrado | max 20",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/hz_limos_al_agua.txt"
+  },
+  {
    "id": "charca_helada",
    "titulo": "Charca que hay que helar",
    "nivel": "PtHielo",
@@ -947,6 +1090,17 @@
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/haz_fila_braseros.txt"
   },
   {
+   "id": "b2_luz_esquina",
+   "titulo": "La luz que dobla la esquina",
+   "nivel": "PtLuzEsquina",
+   "sala": 1,
+   "receta": "necesita fuego+flecha+rebote+buscar · tipo premio · PtLuzEsquina, sala 1 · bioma bosque",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: mv0 = decorado, br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion A: reinicia br | reposo 0 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7 | abre cofre\nsolucion B: reinicia br | reposo 0.25 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7\nsolucion C: reinicia br | reposo 0.5 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7\nsolucion D: reinicia br | reposo 0.75 | golpe fuego 5:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7\nsolucion E: reinicia br | reposo 0 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7 | abre cofre\nsolucion F: reinicia br | reposo 0.25 | golpe fuego 4:0 con flecha+rebote+buscar desde 4:4 | espera br encendido | max 7",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b2_luz_esquina.txt"
+  },
+  {
    "id": "roca_tras_seto",
    "titulo": "La roca tras el seto",
    "nivel": "PtNuevos1",
@@ -974,8 +1128,8 @@
    "nivel": "PtNuevos1",
    "sala": 5,
    "receta": "necesita fuego+flecha+rebote · tipo premio · PtNuevos1, sala 5",
-   "objetivo": "Pablo (27/11): «pones una pared y un brasero siendo imposible encenderlo sin un rebote». Rehecho el 8/12 tras su playtest de PtFuegoBosque3 («es skipeable: no te obliga a hacer nada que no sea fuego + flecha; usa muros para obligar a cambiar la estrategia»): antes el túnel se pisaba y desde él había tiro directo. Ahora la sala tiene en su pared de la derecha una VENTANA de dos casillas (9,4 y 9,5: precipicio, no se pisa, la flecha pasa) que da a una capilla cerrada de 2x4 a la que NO se puede entrar. El brasero está en la esquina de arriba de la capilla (10,2), escondido detrás del muro de la sala: ninguna casilla de la sala lo ve (por la ventana solo se ve la parte de abajo de la capilla). Solución: flecha de fuego CON REBOTE contra la pared del fondo de la capilla: entra por la ventana algo inclinada hacia arriba, rebota y vuelve arriba a la izquierda hasta el brasero. La prueba apunta a 13:2, el «brasero espejo» detrás de esa pared, desde 8:5. Sin rebote la flecha muere en la pared del fondo. Al encenderse el brasero aparece un cofre en la sala. ALCANCE: unas 5,5 casillas: fuego + cinco flechas + rebote (con cuatro no llega).",
-   "antes": "Piezas: br = brasero, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
+   "objetivo": "Pablo (27/11): «pones una pared y un brasero siendo imposible encenderlo sin un rebote». Rehecho el 8/12 tras su playtest de PtFuegoBosque3 («es skipeable: no te obliga a hacer nada que no sea fuego + flecha; usa muros para obligar a cambiar la estrategia»): antes el túnel se pisaba y desde él había tiro directo. Ahora la sala tiene en su pared de la derecha una VENTANA de dos casillas (9,4 y 9,5: precipicio, no se pisa, la flecha pasa) que da a una capilla cerrada de 2x4 a la que NO se puede entrar. El brasero está en la esquina de arriba de la capilla (10,2), escondido detrás del muro de la sala: ninguna casilla de la sala lo ve (por la ventana solo se ve la parte de abajo de la capilla). Solución: flecha de fuego CON REBOTE contra la pared del fondo de la capilla: entra por la ventana algo inclinada hacia arriba, rebota y vuelve arriba a la izquierda hasta el brasero. La prueba apunta a 13:2, el «brasero espejo» detrás de esa pared, desde 8:5. Sin rebote la flecha muere en la pared del fondo. 20/12: la ventana era « » (hueco) y al estampar quedaba como suelo de la sala: se entraba andando a la capilla. Ahora son dos muretes bajos (`decorado … bajo=si`, como en b1_antorcha_oculta): la flecha pasa por encima y la jugadora no. Una sima `_` no vale: corta el vuelo del hechizo. Lo vigila la prueba capilla_cerrada (`no_cruza`). Al encenderse el brasero aparece un cofre en la sala. ALCANCE: unas 5,5 casillas: fuego + cinco flechas + rebote (con cuatro no llega).",
+   "antes": "Piezas: br = brasero, mv0 = decorado, mv1 = decorado, cofre = cofre\nReglas: marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)",
    "solucion": "solucion A: golpe fuego 13:2 con flecha+flecha+flecha+flecha+flecha+rebote desde 8:5 | espera br encendido | max 6 | abre cofre",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/rebote_brasero_pared.txt"
   },
@@ -1260,10 +1414,120 @@
    "nivel": "PtTabiquesRuinas",
    "sala": 6,
    "receta": "necesita - · tipo premio · PtTabiquesRuinas, sala 6",
-   "objetivo": "La versión difícil de «Bloque de piedra en la pista». La regla de la Sala del Empuje (prueba del generador): todo bloque vive en una pista de UNA casilla cerrada por paredes. Con dos bloques en la MISMA pista no hay solución: el de atrás tapa la entrada y la jugadora no puede ponerse detrás del de delante. Por eso son DOS pistas, una al lado de otra, con un giro: la reja de la segunda pista está cerrada y se abre sola cuando se baja la placa de la primera (regla `pulsado`, una vez abierta ya no vuelve a cerrarse). Cada pista lleva su bloque de piedra y su placa al fondo, pegada a la pared (peso 3: la jugadora no la baja). Hay que llevar primero la piedra de la izquierda; con ella en su placa se abre la reja de la derecha y se puede entrar a empujar la otra. Las dos placas a la vez hacen aparecer el cofre ÉPICO a la salida de las pistas, como en «Peso de la piedra (cofre)». Cada pista cumple la regla: bloque con paredes a los dos lados, cerrada arriba y abierta abajo.",
+   "objetivo": "La versión difícil de «Bloque de piedra en la pista». La regla de la Sala del Empuje (prueba del generador): todo bloque vive en una pista de UNA casilla cerrada por paredes. Con dos bloques en la MISMA pista no hay solución: el de atrás tapa la entrada y la jugadora no puede ponerse detrás del de delante. Por eso son DOS pistas, una al lado de otra, con un giro: la reja de la segunda pista está cerrada y se abre sola cuando se baja la placa de la primera (regla `pulsado`, una vez abierta ya no vuelve a cerrarse). Cada pista lleva su bloque de piedra y su placa al fondo, pegada a la pared (peso 3: la jugadora no la baja). Hay que llevar primero la piedra de la izquierda; con ella en su placa se abre la reja de la derecha y se puede entrar a empujar la otra. Las dos placas a la vez hacen aparecer el cofre (común desde el 16/12: los épicos y legendarios son los que no son procedurales) a la salida de las pistas, como en «Peso de la piedra (cofre)». Cada pista cumple la regla: bloque con paredes a los dos lados, cerrada arriba y abierta abajo.",
    "antes": "Piezas: pa = pulsador, pb = pulsador, ba = bloque, bb = bloque, verja = puerta, cofre = cofre\nReglas: abre cuando=pa.pulsado hace=verja.abrir",
    "solucion": "solucion A: empuja ba n 2 | espera verja abierta | max 4 | empuja bb n 2 | espera cofre cerrado | max 5 | abre cofre",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/pista_dos_piedras.txt"
+  },
+  {
+   "id": "tierra_regla_agua",
+   "titulo": "La regla: sobre la sima sí, sobre el agua no",
+   "nivel": "PtTierra",
+   "sala": 1,
+   "receta": "necesita tierra+suelo+flecha · tipo paso · PtTierra, sala 1",
+   "objetivo": "Tierra + suelo + flecha sobre la sima tiende las losas y se pasa al cofre y a la salida. El mismo hechizo sobre el agua: sale la misma losa y SE DESVANECE (veredicto de Pablo, `TierraHundida`), con salpicadura y el aviso «La tierra se deshace en el agua: el agua pide hielo». La poza no lleva a ninguna parte: es la muestra de la regla.",
+   "antes": "Piezas: cofre = cofre",
+   "solucion": "solucion A: golpe tierra 2:4 con suelo+flecha desde 2:5 | reposo 1 | cruza 2:5 a 2:2 | abre cofre desde 3:2 | max 10",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_regla_agua.txt"
+  },
+  {
+   "id": "tierra_piedra_encaja",
+   "titulo": "La piedra que se encaja",
+   "nivel": "PtTierra",
+   "sala": 2,
+   "receta": "necesita tierra · tipo paso · PtTierra, sala 2",
+   "objetivo": "levita delante de la jugadora; al soltarla (lanzar otra o que se acabe) sobre la zanja, CAE Y SE ENCAJA: una losa pisable a ras del borde, que dura lo que una losa del tramo.",
+   "antes": "Piezas: cofre = cofre",
+   "solucion": "solucion A: golpe tierra 3:3 con ninguno desde 3:4, tierra 3:3 con ninguno desde 3:4 | reposo 0.5 | cruza 3:4 a 3:1 | abre cofre desde 5:2 | max 10",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_piedra_encaja.txt"
+  },
+  {
+   "id": "tierra_muro_sima",
+   "titulo": "El muro que cae a la sima",
+   "nivel": "PtTierra",
+   "sala": 3,
+   "receta": "necesita tierra+linea+flecha · tipo paso · PtTierra, sala 3",
+   "objetivo": "dentro y rellena la primera fila; el segundo muro pasa por encima de lo rellenado y cae en la siguiente. Con dos muros se cruza.",
+   "antes": "Piezas: cofre = cofre",
+   "solucion": "solucion A: golpe tierra 3:2 con linea_z+flecha desde 3:5 | reposo 1.5 | golpe tierra 3:2 con linea_z+flecha desde 3:5 | reposo 1 | cruza 3:5 a 3:1 | abre cofre desde 5:2 | max 10",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_muro_sima.txt"
+  },
+  {
+   "id": "tierra_rocas_sima",
+   "titulo": "Rocas a la sima",
+   "nivel": "PtTierra",
+   "sala": 4,
+   "receta": "necesita - · tipo paso · PtTierra, sala 4",
+   "objetivo": "de púas), la roca CAE Y LA RELLENA PARA SIEMPRE: se queda encajada con la cara de arriba a ras del suelo y ya se pisa. No vuelve a su sitio.",
+   "antes": "Piezas: roca = roca_empujable, cofre = cofre",
+   "solucion": "solucion A: empuja roca n 1 | reposo 1 | cruza 3:5 a 3:1 | abre cofre desde 5:2 | max 10",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_rocas_sima.txt"
+  },
+  {
+   "id": "tierra_empujar_sima",
+   "titulo": "Empujar a la sima",
+   "nivel": "PtTierra",
+   "sala": 5,
+   "receta": "necesita tierra+flecha · tipo combate · PtTierra, sala 5",
+   "objetivo": "y muere (sin botín); con sus piernas no entra. Jefes y gólem se plantan en el borde. El cofre aparece al limpiar.",
+   "antes": "Piezas: vg = vigia, cofre = cofre",
+   "solucion": "solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 6:7 | cruza 4:6 a 4:1 | max 10",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_empujar_sima.txt"
+  },
+  {
+   "id": "tierra_columna_puente",
+   "titulo": "La columna que cae de puente",
+   "nivel": "PtTierra",
+   "sala": 6,
+   "receta": "necesita tierra+flecha · tipo paso · PtTierra, sala 6",
+   "objetivo": "tierra (o el pulso) la tumba hacia la zanja y queda tendida encima PARA SIEMPRE: se cruza por su lomo. Sobre el agua no haría puente: se hundiría (`columna ... sima=si`).",
+   "antes": "Piezas: col = columna, cofre = cofre",
+   "solucion": "solucion A: golpe tierra 3:4 desde 3:5 | reposo 1.5 | cruza 3:5 a 3:1 | abre cofre desde 5:2 | max 10",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_columna_puente.txt"
+  },
+  {
+   "id": "tierra_balanza",
+   "titulo": "La balanza nivelada",
+   "nivel": "PtTierra",
+   "sala": 7,
+   "receta": "necesita tierra · tipo paso · PtTierra, sala 7",
+   "objetivo": "derecha está vacío. La reja la abre la balanza cuando los dos pesan lo mismo (`justa`) y la cierra si se desequilibra. Cada carga de tierra pesa 1: la piedra de la tierra sola que se deja caer en el plato (se queda en él 12 s), la tierra de un hechizo en su casilla o una roca pequeña. Con tres se pasa y la reja se cierra.",
+   "antes": "Piezas: rj = puerta, bz = colgante\nReglas: abre cuando=bz.equilibrada hace=rj.abrir · cierra cuando=bz.desequilibrada hace=rj.cerrar",
+   "solucion": "solucion A: golpe tierra 5:3 con ninguno desde 5:4, tierra 5:3 con ninguno desde 5:4, tierra 5:3 con ninguno desde 5:4 | espera rj abierta | max 6",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_balanza.txt"
+  },
+  {
+   "id": "tierra_ascensor",
+   "titulo": "El ascensor de contrapeso",
+   "nivel": "PtTierra",
+   "sala": 8,
+   "receta": "necesita tierra · tipo paso · PtTierra, sala 8",
+   "objetivo": "el escalón de suelo + tierra (la losa sobre la zanja queda baja). En la zanja, una plataforma de madera atada a un plato del suelo. Subirse a la plataforma y dejar caer la piedra de la tierra sola en el plato: el plato baja y la plataforma sube a la cornisa. La piedra se deshace a los 12 s y la plataforma baja sola (`ascensor`).",
+   "antes": "Piezas: asc = ascensor, cofre = cofre",
+   "solucion": "solucion A: cruza 3:5 a 3:2 | golpe tierra 3:3 con ninguno desde 3:2, tierra 3:3 con ninguno desde 3:2 | espera asc arriba | cruza 3:2 a 3:1 | abre cofre desde 5:1 | max 12",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_ascensor.txt"
+  },
+  {
+   "id": "tierra_losa_viaja",
+   "titulo": "La losa que te lleva",
+   "nivel": "PtTierra",
+   "sala": 9,
+   "receta": "necesita tierra+suelo+flecha · tipo paso · PtTierra, sala 9",
+   "objetivo": "llega; lanzado y vuelto a pulsar, una losa nace bajo los pies y cruza recta con la jugadora encima hasta la otra orilla, donde se deshace (`LosaMontada`). Con líneas el tramo también cruza: la losa es el atajo vistoso, no la única salida.",
+   "antes": "Piezas: cofre = cofre",
+   "solucion": "solucion A: golpe tierra 3:6 con suelo+flecha desde 3:7 sostener 5 | cruza 3:2 a 5:2 | abre cofre desde 5:2 | max 12",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_losa_viaja.txt"
+  },
+  {
+   "id": "tierra_sube_agua",
+   "titulo": "La tierra no cruza el agua: la sube",
+   "nivel": "PtTierra",
+   "sala": 10,
+   "receta": "necesita tierra · tipo paso · PtTierra, sala 10",
+   "objetivo": "(`fondo`). Cada carga de tierra que se hunde DESPLAZA agua (`TierraHundida.DESPLAZA_U3`): con una el agua no llega al canal; con dos rebosa, el canal se moja y su nivel abre la reja. La tierra nunca hace puente en el agua, pero la empuja. (La lámina ponía una rueda: el rebose es un golpe de agua, no una corriente que la sostenga.)",
+   "antes": "Piezas: rj = puerta, estanque = cuenca, canal = cuenca, nv = nivel\nReglas: abre cuando=nv.alcanzado hace=rj.abrir",
+   "solucion": "solucion A: golpe tierra 4:4 con ninguno desde 4:5, tierra 4:4 con ninguno desde 4:5, tierra 4:4 con ninguno desde 4:5 | espera rj abierta | max 8",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tierra_sube_agua.txt"
   },
   {
    "id": "molino_paso_bajo",
@@ -1394,7 +1658,7 @@
    "receta": "necesita fuego+flecha | agua+flecha | tierra+flecha · tipo premio · PtVagonetas, sala 3",
    "objetivo": "Un nicho tapado por un muro agrietado (con un cofre detrás) y, delante, una vía que va recta hacia él. Empujada a mano la vagoneta llega despacio y no rompe nada; hay que LANZARLA: un hechizo al botón de la derecha la hace rodar sola, choca contra el muro y lo rompe. El muro aguanta 6 golpes de tierra: la manera buena es la vagoneta. 16/12 (fase 0, R1): la palanca (detonador, E) va junto a la vagoneta y la lanza; antes era un botón de cualquier magia en 3,3.",
    "antes": "Piezas: cofre = cofre, muro = muro, vag = vagoneta, lanzador = pulsador\nReglas: lanza cuando=lanzador.pulsado hace=vag.rodar",
-   "solucion": "solucion A: usa lanzador | espera muro roto | max 8",
+   "solucion": "solucion A: usa lanzador | espera muro roto | max 8 | abre cofre",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/vagoneta_boton.txt"
   },
   {
@@ -1429,6 +1693,17 @@
    "antes": "Piezas: vaso = cuenca, manantial = manantial, nivel = nivel, riego = pulsador, cofre = cofre\nReglas: llena cuando=riego.pulsado hace=manantial.abrir_cauce(2,80)",
    "solucion": "solucion A: golpe agua riego desde 3:3 | espera nivel alcanzado | max 90",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/lab_vaso_ancho_estable.txt"
+  },
+  {
+   "id": "b2_jabali_arquero",
+   "titulo": "El jabalí y el arquero",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita fuego+flecha · tipo combate · sin nivel de playtest · bioma bosque",
+   "objetivo": "19/12/2026: copia para el PROTOTIPO DEL BOSQUE 02 de «El jabalí entre columnas» (aceptado), con barda de MADERA (en el bosque solo hay jabalíes de madera, Pablo 18/12). Sin tierra: el jabalí se para chocando contra una columna o contra un MURO DE FUEGO de la jugadora (Verraco3D, 19/12), y su barda de madera se chamusca con el fuego. ENCUENTRO 5 (5/12/2026, PtCombate2 · e). Sala de 7 × 7: un JABALÍ con barda de piedra (verraco, 90 de vida; invulnerable de frente salvo su debilidad: la tierra; los choques contra lo sólido también le arrancan la barda) mirando al sur, dos columnas de 2 × 2 (# # en dos filas) que dejan tres carriles, tres JARRONES lanzables y un arquero (A) que molesta desde una esquina (de puesto). La PREGUNTA: ¿quién se estrella contra quién? Se pone una columna entre ella y el jabalí y este choca (la barda cae y queda expuesto), o se rompe la barda con tierra y se remata con fuego; con una línea vertical de tierra se levanta un muro nuevo. R1 (ventaja de escenario): las columnas (lo sólido, además cubren del arquero) y los jarrones; doble filo: el jabalí embiste también por los carriles laterales y rompe los jarrones. El jabalí no lo cuenta el vigía: su flag la pone una regla (`jab`), y el cofre (común) aparece con las dos (arquero caído Y jabalí derrotado).",
+   "antes": "Piezas: jabali = verraco, ja1 = jarron, ja2 = jarron, ja3 = jarron, vg = vigia, cofre = cofre\nReglas: gana cuando=jabali.derrotado hace=flag.poner($NIVEL.$ID.jab)",
+   "solucion": "solucion A: vida 9999 | cruza 5:8 a 5:7 | derrota todos | espera cofre cerrado | abre cofre desde 5:7 | max 10",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/b2_jabali_arquero.txt"
   },
   {
    "id": "cb_brasa_placa_pinchos",
@@ -1561,6 +1836,94 @@
    "antes": "Piezas: manantial = manantial, vaso = cuenca, fuga = compuerta, desague = cuenca, nivel = nivel, riego = pulsador, verja = puerta, cofre = cofre\nReglas: llena cuando=riego.pulsado hace=manantial.abrir_cauce(1.0,12) y=fuga.abrir · abre cuando=nivel.alcanzado hace=verja.abrir · cierra cuando=nivel.perdido hace=verja.cerrar",
    "solucion": "solucion A: golpe agua riego desde 2:6 | espera verja abierta | max 40 | cruza 7:6 a 7:2 sin_dano | abre cofre",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/fuga_reja_reloj.txt"
+  },
+  {
+   "id": "gm_arbol_giamonios",
+   "titulo": "Regar el árbol de Giamonios",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita agua+flecha · tipo paso · sin nivel de playtest · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: raiz = bancal, trama = puente\nReglas: crece cuando=raiz.germino hace=trama.tender",
+   "solucion": "solucion A: golpe agua raiz desde 4:6 | espera trama tendido | max 12 | cruza 4:6 a 4:2",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gm_arbol_giamonios.txt"
+  },
+  {
+   "id": "gm_ascensor_flotador",
+   "titulo": "La torre se sube llenándola",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita agua+flecha · tipo paso · sin nivel de playtest · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: rj = puerta, pozo = cuenca, cano = manantial, tablas = puente_tablas, embudo = pulsador\nReglas: llena cuando=embudo.pulsado hace=cano.abrir_cauce(3,140) · abre cuando=tablas.a_ras hace=rj.abrir",
+   "solucion": "solucion A: golpe agua embudo desde 5:6 | espera tablas a_ras | espera rj abierta | max 150 | cruza 5:6 a 3:0",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gm_ascensor_flotador.txt"
+  },
+  {
+   "id": "gm_calabozo_inundado",
+   "titulo": "El calabozo inundado",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita fuego+flecha · tipo premio · sin nivel de playtest · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: pozo = cuenca, dique = compuerta, canal = cuenca, desague = cuenca, barril = barril, placa = pulsador, cofre = cofre\nReglas: premio cuando=placa.pulsado hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion A: golpe fuego barril desde 4:6 | espera dique abierta | espera cuenca pozo todas_bajo 0.25 | max 45 | cruza 5:5 a 6:3 | espera cofre cerrado | max 50 | abre cofre",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gm_calabozo_inundado.txt"
+  },
+  {
+   "id": "gm_molino",
+   "titulo": "El molino: la compuerta atada",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita fuego+flecha · tipo paso · sin nivel de playtest · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: rj = puerta, manantial = manantial, canal = cuenca, molino = molino, compuerta = compuerta, desague = cuenca, soga = cuerda\nReglas: suelta cuando=soga.rota hace=compuerta.abrir · abre cuando=molino.girando hace=rj.abrir",
+   "solucion": "solucion A: golpe fuego soga desde 4:6 | espera soga rota | espera molino girando | espera rj abierta | max 25 | cruza 1:6 a 1:0",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gm_molino.txt"
+  },
+  {
+   "id": "gm_pozo_claustro",
+   "titulo": "El pozo del claustro",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita agua+haz · tipo paso · sin nivel de playtest · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: rj = puerta, pozo = cuenca, cisterna = manantial, nivel = nivel, cb = colgante\nReglas: llena cuando=cb.tira hace=cisterna.abrir_cauce(2.5,90) · abre cuando=nivel.alcanzado hace=rj.abrir",
+   "solucion": "solucion A: golpe agua cb con linea_x desde 5:6 sostener 2.4 | espera cb tirando | espera nivel alcanzado | espera rj abierta | max 90 | cruza 1:5 a 1:0",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gm_pozo_claustro.txt"
+  },
+  {
+   "id": "gm_quinta_celda",
+   "titulo": "La quinta celda, atrancada por dentro",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita fuego+flecha+rebote · tipo premio · sin nivel de playtest · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: mv0 = decorado, tr = seto, rj = puerta, cofre = cofre\nReglas: abre cuando=tr.consumido hace=rj.abrir",
+   "solucion": "solucion A: golpe fuego 6:5 con flecha+rebote desde 4:2 | espera tr ardiendo | max 6\nsolucion B: golpe fuego 7:6 con flecha+rebote desde 4:2 | espera tr ardiendo | max 6",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gm_quinta_celda.txt"
+  },
+  {
+   "id": "gm_tres_obras",
+   "titulo": "Las tres obras: la puerta de la Torre da Hedra",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita fuego+flecha+agua · tipo paso · sin nivel de playtest · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: rj = puerta, br = brasero, acequia = cuenca, molino = molino, pila = pulsador, cierre = logica\nReglas: abre cuando=cierre.activado hace=rj.abrir",
+   "solucion": "solucion A: golpe fuego br desde 2:3 | golpe agua pila desde 6:3 | golpe agua molino desde 6:3 | espera rj abierta | max 8 | cruza 4:4 a 4:0\nsolucion B: golpe agua molino desde 6:3 | golpe agua pila desde 6:3 | golpe fuego br desde 2:3 | espera rj abierta | max 8",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gm_tres_obras.txt"
+  },
+  {
+   "id": "gm_umbral_tierra",
+   "titulo": "La cima y el umbral de la Mourindade (primer uso de la tierra)",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita tierra · tipo paso · sin nivel de playtest · bioma ruinas",
+   "objetivo": "(la plantilla no trae descripción)",
+   "antes": "Piezas: rj = puerta, peso = pulsador, cofre = cofre\nReglas: abre cuando=peso.pulsado hace=rj.abrir",
+   "solucion": "solucion A: golpe tierra peso con suelo desde 3:4 | espera peso activo | max 3 | espera rj abierta | max 4 | cruza 1:5 a 3:0",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/gm_umbral_tierra.txt"
   },
   {
    "id": "lf_sello_enfria",
@@ -1803,6 +2166,39 @@
    "antes": "Piezas: rj = puerta, br = brasero, pr = mecanismo\nReglas: abre cuando=br.encendido hace=rj.abrir",
    "solucion": "solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pr atascada | max 3 | golpe fuego br desde 2:2 | espera rj abierta | max 4 | cruza 1:2 a 1:0",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/t3c_prensa_reja.txt"
+  },
+  {
+   "id": "tf_grieta_brasero",
+   "titulo": "El brasero al otro lado de la grieta",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita fuego+flecha · tipo salida · sin nivel de playtest · bioma cueva",
+   "objetivo": "16/12/2026 (Pablo, guion del prototipo de Terra Fina, puzle 1; tanda docs/conceptos/terrafina_1612, lámina grieta_brasero). PRIMER HECHIZO DEL JUEGO, SIN TEXTO. Dos braseros al otro lado de una grieta de una casilla (foso vacío, como cb_grieta_brasero): el de la izquierda ya ARDE (es la pista), el de la derecha está apagado. Fuego + flecha desde la orilla (la flecha llega a 2 casillas) al apagado y la puerta de la sala se abre (`barrera si`, como `braseros_puerta`). Con salidas fijas (`; bocas`) el generador no la encajaba en la receta; las paredes de los lados (16/12) impiden rodear la grieta andando. 16/12 (Pablo, playtest del prototipo: «pon cofres comunes en la resolución de los puzles pequeños»): al resolverlo aparece un cofre común (`premio`).",
+   "antes": "Piezas: pista = brasero, br = brasero, grieta = cuenca, luces = contador, premio = cofre\nReglas: listo cuando=luces.todos hace=flag.poner($NIVEL.$ID.hecho)",
+   "solucion": "solucion A: golpe fuego br desde 3:3 | espera luces todos | max 6 | espera premio cerrado | max 3",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tf_grieta_brasero.txt"
+  },
+  {
+   "id": "tf_guardia_limos",
+   "titulo": "La guardia y los limos",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita fuego+flecha · tipo salida · sin nivel de playtest · bioma cueva",
+   "objetivo": "16/12/2026 (Pablo: tras el Brazal queda UNA sala de énfasis de la guardia, con limos; que se resuelva con fuego, teñidos de otro elemento). Tanda docs/conceptos/terrafina_1612, lámina guardia_limos. Dos limos de AGUA: el fuego los parte en dos pequeños, que saltan a la vez; cubrirse con la guardia del Brazal para la andanada y otra flecha de fuego remata a cada pequeño. Al limpiar, se abre la salida. PROTOTIPO: la boca de entrada no se cierra todavía (falta la pieza); sin comprobar que la guardia pare la acometida del limo. 16/12 (Pablo, playtest del prototipo: «pon cofres comunes en la resolución de los puzles pequeños»): al resolverlo aparece un cofre común (`premio`).",
+   "antes": "Piezas: l1 = limo, l2 = limo, vg = vigia, premio = cofre",
+   "solucion": "solucion A: vida 9999 | cruza 4:6 a 4:5 | derrota todos | espera vg todos | max 10 | espera premio cerrado | max 3",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tf_guardia_limos.txt"
+  },
+  {
+   "id": "tf_puente_dos_cuerdas",
+   "titulo": "El puente de las dos cuerdas",
+   "nivel": "",
+   "sala": 0,
+   "receta": "necesita fuego+flecha · tipo paso · sin nivel de playtest · bioma cueva",
+   "objetivo": "16/12/2026 (Pablo, guion del prototipo de Terra Fina, puzle 3 «el puente suspendido»; tanda docs/conceptos/terrafina_1612, lámina puente_suspendido). El tablero gira sobre una bisagra en un bastidor de madera y cuelga de DOS cuerdas: hay que quemar las dos. El puente cae cuando la segunda se rompe con la primera ya rota (dos reglas espejo; sin `sostiene`, que solo admite una cuerda). 16/12 (Pablo, playtest del prototipo: «pon cofres comunes en la resolución de los puzles pequeños»): al resolverlo aparece un cofre común (`premio`). 16/12, segundo playtest (Pablo: «¿por qué no usas el asset de cuerda aquí? además no es lo pedido; el puente no tiene que estar a la izquierda»): como en su lámina, el puente va en el CENTRO ($XC) y cada cuerda sube desde una anilla en el suelo, a un lado del pie del puente ($XC-1 y $XC+1), pasa por la polea del bastidor y baja a la punta del tablero. La cuerda es el modelo de siempre (`cuerda_tensa`), repetido sin estirar.",
+   "antes": "Piezas: puente = puente, ca = cuerda, cb = cuerda, premio = cofre\nReglas: cae_a cuando=ca.rota si=cb.rota hace=puente.tender · cae_b cuando=cb.rota si=ca.rota hace=puente.tender · marca cuando=puente.tendido hace=flag.poner($NIVEL.$ID.puente)",
+   "solucion": "solucion A: golpe fuego ca desde $XC-1:6 | espera ca rota | golpe fuego cb desde $XC+1:6 | espera puente tendido | max 15 | espera premio cerrado | max 3",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/tf_puente_dos_cuerdas.txt"
   },
   {
    "id": "totem_a_favor",

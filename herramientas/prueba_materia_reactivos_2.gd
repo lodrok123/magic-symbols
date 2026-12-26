@@ -83,18 +83,20 @@ func _objetos() -> void:
 	var pesado: RuneData = _lab({"densidad": 2.0}, "solido", 0.8)
 	_ok("los elementos de laboratorio no traen etiquetas", calor.tags.is_empty() and humedo.tags.is_empty() and soplo.tags.is_empty() and pesado.tags.is_empty())
 
-	# barril: calor o corriente lo enciende; el agua solo lo apaga si arde
+	# barril: calor o corriente lo enciende; desde el 21/12 (R2) lo demás es la tabla de la madera: el agua lo moja, el frío le deja escarcha
 	var ba := Barril3D.new()
 	ba.preparar(Vector2i(2, 4))
 	_poner(ba)
 	await process_frame
-	_ok("barril: calor y corriente sin etiquetas reaccionan; humedad y viento no (apagado)", ba.spell_reacts(calor) and ba.spell_reacts(rayo, Vector3.ZERO, _h(rayo))
-		and not ba.spell_reacts(humedo) and not ba.spell_reacts(soplo) and not ba.spell_reacts(frio))
+	_ok("barril: calor, corriente, humedad y frío sin etiquetas reaccionan; el viento no (apagado)", ba.spell_reacts(calor) and ba.spell_reacts(rayo, Vector3.ZERO, _h(rayo))
+		and ba.reaccion_a(humedo) == "moja" and ba.reaccion_a(frio) == "escarcha" and not ba.spell_reacts(soplo))
 	ba.on_spell_hit(humedo)
-	_ok("barril: la humedad no lo enciende", not ba.encendido)
+	_ok("barril: la humedad no lo enciende, lo moja", not ba.encendido and ba.mojado_s > 0.0)
+	ba.on_spell_hit(calor, Vector3.ZERO, _h(calor))
+	_ok("barril mojado: el primer calor solo lo seca", not ba.encendido and ba.mojado_s <= 0.0)
 	ba.on_spell_hit(calor, Vector3.ZERO, _h(calor))
 	_ok("barril: temperatura +1 lo enciende (con Hechizo)", ba.encendido)
-	_ok("barril encendido: la humedad reacciona (lo apagará); el frío y el calor no", ba.spell_reacts(humedo) and not ba.spell_reacts(frio) and not ba.spell_reacts(calor))
+	_ok("barril encendido: la humedad y el frío lo apagan; el calor no le hace nada", ba.reaccion_a(humedo) == "apaga" and ba.reaccion_a(frio) == "apaga" and not ba.spell_reacts(calor))
 
 	# cuerda: calor/corriente la prende; agua o frío la apagan si arde
 	var cu := Cuerda3D.new()
@@ -151,12 +153,12 @@ func _objetos() -> void:
 	await process_frame
 	_ok("molino: humedad sí; hielo, calor y viento no", mo.spell_reacts(humedo) and mo.spell_reacts(humedo, Vector3.ZERO, _h(humedo)) and not mo.spell_reacts(hielo_lab) and not mo.spell_reacts(calor) and not mo.spell_reacts(soplo))
 
-	# muro agrietado: solo la tierra (sólido denso)
+	# muro agrietado: la tierra (sólido denso) y, desde el 21/12, el calor (choque térmico)
 	var mu := MuroAgrietado3D.new()
 	mu.preparar(Vector2i(5, 5), 2)
 	_poner(mu)
 	await process_frame
-	_ok("muro: un sólido denso sin etiquetas sí; el hielo, el calor y el viento no", mu.spell_reacts(pesado) and mu.spell_reacts(pesado, Vector3.ZERO, _h(pesado)) and not mu.spell_reacts(hielo_lab) and not mu.spell_reacts(calor) and not mu.spell_reacts(soplo))
+	_ok("muro: un sólido denso y el calor sin etiquetas sí; el hielo (en frío) y el viento no", mu.spell_reacts(pesado) and mu.spell_reacts(pesado, Vector3.ZERO, _h(pesado)) and mu.reaccion_a(calor) == "calienta" and not mu.spell_reacts(hielo_lab) and not mu.spell_reacts(soplo))
 	_ok("muro: reaccion_a agrieta con un sólido denso y no con un sólido ligero", mu.reaccion_a(pesado) == "agrieta" and mu.reaccion_a(_lab({"densidad": 1.0})) == "")
 	mu.on_spell_hit(pesado, Vector3.ZERO, _h(pesado))
 	_ok("muro: el golpe del sólido denso lo agrieta", mu.recibidos == 1)
@@ -218,39 +220,36 @@ func _objetos() -> void:
 const SEIS: PackedStringArray = ["fire", "water", "ice", "lightning", "wind", "earth"]
 
 
-## R0. Tipo, estado, entrada → decisión efectiva y respuesta del material.
-## En el barril la decisión pública es únicamente si intercepta.
-const EXCEPCIONES := {
-	"seto/0/water": ["", "crece"], "seto/0/ice": ["", "congela"],
-	"seto/0/lightning": ["prende", ""], "seto/0/wind": ["", "agita"],
-	"tronco/0/water": ["", "moja"], "tronco/0/ice": ["", "escarcha"],
-	"tronco/0/lightning": ["prende", "chamusca"], "tronco/0/earth": ["", "astilla"],
-	"barril/0/water": ["false", "moja"], "barril/0/ice": ["false", "escarcha"],
-	"barril/0/earth": ["false", "astilla"], "barril/1/ice": ["false", "apaga"],
-	"barril/1/wind": ["false", "aviva"],
+## R0 → R2 (21/12). Tipo/estado/entrada → lo que deja: [ardiendo, mojado, congelado, escarcha]. La reacción es SIEMPRE la de la tabla del material
+## (decisión de Pablo del 17/12); la única excepción es la pólvora del barril: el rayo lo enciende en vez de chamuscarlo.
+const EFECTO := {
+	"prende": [1, 0, 0, 0], "crece": [0, 1, 0, 0], "moja": [0, 1, 0, 0], "congela": [0, 0, 1, 0], "escarcha": [0, 0, 0, 1],
+	"apaga": [0, 0, 0, 0], "aviva": [1, 0, 0, 0], "agita": [0, 0, 0, 0], "chamusca": [0, 0, 0, 0], "astilla": [0, 0, 0, 0],
 }
+const ESPERADO := {
+	"seto/0": {"fire": "prende", "water": "crece", "ice": "congela", "lightning": "", "wind": "agita", "earth": ""},
+	"tronco/0": {"fire": "prende", "water": "moja", "ice": "escarcha", "lightning": "chamusca", "wind": "", "earth": "astilla"},
+	"barril/0": {"fire": "prende", "water": "moja", "ice": "escarcha", "lightning": "prende", "wind": "", "earth": "astilla"},
+}
+const ESPERADO_ARDIENDO := {"fire": "", "water": "apaga", "ice": "apaga", "lightning": "", "wind": "aviva", "earth": ""}
 
-func _registrar(casos: Dictionary, clave: String, actual: String, material: String, intercepta: bool, antes: Array, despues: Array) -> void:
-	var distinto := (intercepta != (material != "")) if clave.begins_with("barril/") else actual != material
-	var observado: Array = [actual, material] if distinto else []
-	_ok("R0 " + clave, not casos.has(clave) and observado == EXCEPCIONES.get(clave, []),
-		"esperado=%s observado=%s" % [EXCEPCIONES.get(clave, []), observado])
-	casos[clave] = true
+func _registrar(casos: Dictionary, clave: String, actual: String, material: String, intercepta: bool, despues: Array) -> void:
 	var partes := clave.split("/")
 	var encendido := partes[1] == "1"
-	var elemento := partes[2]
-	var prende := not encendido and elemento in ["fire", "lightning"]
-	var apaga := encendido and (elemento == "water" or (elemento == "ice" and partes[0] != "barril"))
-	var aviva := encendido and elemento == "wind" and partes[0] != "barril"
-	var arde := encendido and not apaga or prende
-	_ok("intercepción e impacto " + clave, intercepta == (prende or apaga or aviva) and bool(antes[0]) == encendido and bool(despues[0]) == arde)
-	if partes[0] != "barril":
-		var accion := "prende" if prende else ("apaga" if apaga else ("aviva" if aviva else ""))
-		_ok("respuesta y estado " + clave, actual == accion and despues == [int(arde), false, false, 0.0, 0])
-	print("R0_MATRIZ ", JSON.stringify({"caso":clave, "decision":actual, "material":material, "intercepta":intercepta, "antes":antes, "despues":despues}))
+	var esperada: String = String((ESPERADO_ARDIENDO if encendido else ESPERADO["%s/0" % partes[0]])[partes[2]])
+	_ok("R2 " + clave, not casos.has(clave) and actual == esperada, "esperada «%s», sale «%s»" % [esperada, actual])
+	casos[clave] = true
+	if clave != "barril/0/lightning":
+		_ok("R2 la tabla manda " + clave, actual == material, "material «%s»" % material)
+	_ok("R2 intercepción " + clave, intercepta == (actual != "" and actual != "agita"))
+	var deja: Array = EFECTO[actual] if actual != "" else [int(encendido), 0, 0, 0]
+	_ok("R2 lo que deja " + clave, despues == deja, "%s, esperado %s" % [despues, deja])
 
 func _estado_r0(o: Reactivo3D) -> Array:
 	return [o.estado, o.esta_mojado(), o.helada, o._escarcha_s, o._dosis_calor]
+
+func _deja(o: Reactivo3D) -> Array:
+	return [int(o.estado == Reactivo3D.EstadoObj.ARDIENDO), int(o.esta_mojado()), int(o._congelado_s > 0.0), int(o._escarcha_s > 0.0)]
 
 func _material() -> void:
 	var casos := {}
@@ -272,22 +271,21 @@ func _material() -> void:
 				var ra: String = obj.reaccion_a(r)
 				var rm: String = obj.reaccion_material(m)
 				var intercepta := obj.spell_reacts(r)
-				_ok("previsión pura " + tipo + "/" + el, antes == _estado_r0(obj) and intercepta == (ra != ""))
+				_ok("previsión pura " + tipo + "/" + el, antes == _estado_r0(obj) and intercepta == (ra != "" and ra != "agita"))
 				# R2 (14/12), contrato «consultar no es aplicar»: diez consultas seguidas dan la misma respuesta y no mueven el estado de la pieza.
 				var estable := true
 				for i in range(10):
 					estable = estable and obj.reaccion_a(r) == ra and obj.reaccion_material(m) == rm and obj.spell_reacts(r) == intercepta
 				_ok("R2 consulta repetida " + tipo + "/" + el, estable and antes == _estado_r0(obj))
-				if intercepta:
-					obj.on_spell_hit(r)
-				_registrar(casos, "%s/%d/%s" % [tipo, int(ardiendo), el], ra, rm, intercepta, antes, _estado_r0(obj))
+				obj.on_spell_hit(r)                       # el lanzador se lo pasa siempre, lo pare o no
+				_registrar(casos, "%s/%d/%s" % [tipo, int(ardiendo), el], ra, rm, intercepta, _deja(obj))
 				if ra == rm:
 					coinciden += 1
 				else:
 					difieren += 1
 					print("AVISO DIFERENCIA %s %s + %s: papeles «%s», material (%s) «%s»" % [tipo, "ardiendo" if ardiendo else "sano", el, ra, obj.material(), rm])
 	print("AVISO seto/tronco: %d casos coinciden, %d difieren" % [coinciden, difieren])
-	_ok("24 pares seto y tronco", coinciden == 16 and difieren == 8)
+	_ok("24 pares seto y tronco", coinciden == 24 and difieren == 0)
 	# el barril (no es un Reactivo3D): su spell_reacts frente a la tabla de la madera
 	var bc: int = 0
 	var bd: int = 0
@@ -306,9 +304,9 @@ func _material() -> void:
 			for i in range(10):
 				igual = igual and ba.spell_reacts(r2) == acepta
 			_ok("R2 consulta repetida barril/%d/%s" % [int(encendido), el], igual and ba.encendido == previo)
-			if acepta:
-				ba.on_spell_hit(r2)
-			_registrar(casos, "barril/%d/%s" % [int(encendido), el], str(acepta), rm2, acepta, [previo], [ba.encendido])
+			var ra2: String = ba.reaccion_a(r2)
+			ba.on_spell_hit(r2)
+			_registrar(casos, "barril/%d/%s" % [int(encendido), el], ra2, rm2, acepta, [int(ba.encendido), int(ba.mojado_s > 0.0), 0, int(ba.escarcha_s > 0.0)])
 			if acepta == (rm2 != ""):
 				bc += 1
 			else:
@@ -316,7 +314,7 @@ func _material() -> void:
 				print("AVISO DIFERENCIA barril %s + %s: reacciona %s, material (madera) «%s»" % ["encendido" if encendido else "apagado", el, str(ba.spell_reacts(r2)), rm2])
 			ba.queue_free()
 	print("AVISO barril: %d casos coinciden, %d difieren" % [bc, bd])
-	_ok("R0 matriz completa y excepciones identificadas", casos.size() == 36 and casos.has_all(EXCEPCIONES.keys()) and bd == 5)
+	_ok("R2 matriz completa, sin diferencias con la tabla", casos.size() == 36 and bd == 0)
 
 
 func _pieza(tipo: String) -> Reactivo3D:

@@ -2,10 +2,10 @@ extends "res://herramientas/escenario_base.gd"
 ## SOLO CAPTURA (9/12, Brazal del Resguardo): la jugadora del juego con el brazal en el antebrazo izquierdo. No prueba nada salvo que el brazal esté puesto. CON VENTANA:
 ##   Godot_v4.7.2-stable_win64.exe --fixed-fps 30 --resolution 1280x720 --path . --script res://herramientas/captura_brazal_resguardo.gd
 ## Fotos con la cámara del juego y con un plano cercano del brazo: en reposo, con la guardia alzada y con cada infusión (guardia alzada y luego baja).
-## Salida: docs/capturas/brazal_resguardo_2026-12-10/<estado>_<juego|cerca|brazo>.png
+## Salida: docs/capturas/brazal_aventurera/<estado>_<juego|cerca|brazo>.png
 
 const DESDE := Vector2i(6, 24)
-var SALIDA: String = "res://docs/capturas/brazal_resguardo_2026-12-10/"
+var SALIDA: String = "res://docs/capturas/brazal_aventurera/"
 
 var pj: Pj3D = null
 var sv: SubViewport = null
@@ -71,6 +71,7 @@ func _escenario() -> void:
 	pj = jugador.get("pj") as Pj3D
 	# 10/12 (Pablo: «prueba a quitarle la túnica a ver si sin la túnica se ve bien»): `-- sin_tunica` le quita la túnica de campana y guarda en otra carpeta.
 	if OS.get_cmdline_user_args().has("sin_tunica"):
+		pj.quitar_ropa("aventurera_int")
 		pj.quitar_ropa("tunica_campana_int")
 		SALIDA = SALIDA.trim_suffix("/") + "_sin_tunica/"
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))

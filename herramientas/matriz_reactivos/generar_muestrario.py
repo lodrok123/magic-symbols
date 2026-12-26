@@ -335,6 +335,48 @@ s("tinaja_apaga", "tinaja", "vuelca=si", filas=filas((3, 4, 3, 4, "T")), extra=[
   demo=["tierra", "esperar:1", "agua", "esperar:7"],
   probar="Hay un brasero encendido al sur de la tinaja. Golpe de tierra (3) hacia el sur para girarla y luego riégala (2): al verter apaga el brasero y deja el suelo mojado.")
 
+# 21/12 (química del entorno, docs/QUIMICA_ENTORNO_2026-12-21.md): lo que se cruza entre dos piezas. Todos empiezan por «q_»: `tools\\probar_muestrario_reactivos.cmd quimica`
+# enseña solo estos. Al final, para no mover los demás sellos.
+s("q_gas_mecha", "nube_veneno", "vida=600 radio=2.1", filas=filas((0, 3, 1, 3, "z"), (5, 3, 5, 3, "z")), pieza=(3, 3), obj=(0, 3), desde=(0, 5), demo=["fuego", "esperar:8"],
+  probar="CUEVA Y BOSQUE. Fuego (1) al arbusto de la punta: pasa al de al lado, prende el gas y el gas lleva la llama al arbusto del otro lado.")
+s("q_explosion", "barril", filas=filas((4, 3, 4, 3, "l"), (3, 2, 3, 2, "z"), (2, 3, 2, 3, "g"), (2, 4, 2, 4, "g")), demo=["fuego", "esperar:4"],
+  probar="CUEVA Y BOSQUE. Fuego (1) al barril: además de romper, la explosión prende el tronco, el arbusto y la hierba pegados.")
+s("q_cadena_cortada", "barril", filas=filas((5, 3, 5, 3, "l")), pieza=(3, 3), obj=(4, 3), desde=(4, 5), extra=["; pieza q_cadena_cortada_b barril 4 3"],
+  demo=["agua:4,3", "esperar:1", "ir:3,5", "fuego:3,3", "esperar:3"],
+  probar="Riega (2) el barril de la derecha y enciende (1) el de la izquierda: el mojado no explota, solo se seca. Sin regarlo, F5 y repite: saltan los dos.")
+s("q_choque_muro", "muro", "golpes=2", demo=["fuego", "esperar:1.2", "agua", "esperar:2"],
+  probar="RUINAS Y CUEVA. Fuego (1) al muro: se pone al rojo 8 s. Agua (2) mientras está al rojo: se parte con vapor. Antes solo lo abría la tierra.")
+s("q_choque_tinaja", "muro", "golpes=2", extra=["; pieza q_choque_tinaja_t tinaja_fragil 4 3"], demo=["fuego", "esperar:1.2", "fuego:4,3", "esperar:2"],
+  probar="RUINAS Y CUEVA, sin hechizo de agua. Fuego (1) al muro y otro fuego a la tinaja de al lado: el agua que derrama lo parte.")
+s("q_cortafuegos", "seto", filas=filas((1, 3, 5, 3, "z")), demo=["agua:3,3", "esperar:0.6", "ir:1,5", "fuego:1,3", "esperar:8"],
+  probar="BOSQUE. Riega (2) el arbusto del centro y prende (1) el de la izquierda: el fuego corre hasta el regado y se para; los de la derecha se salvan. Dura 12 s.")
+s("q_tronco_astillado", "tronco", filas=filas((1, 3, 1, 3, "l"), (5, 3, 5, 3, "l")), obj=(1, 3), desde=(1, 5), sin_pieza=True,
+  demo=["tierra:1,3", "esperar:1", "fuego:1,3", "ir:5,5", "fuego:5,3", "esperar:5"],
+  probar="BOSQUE. Tierra (3) al tronco de la izquierda: se astilla. Quema (1) los dos: el astillado arde en la mitad de tiempo y abre antes el paso.")
+# 22/12: la puerta común del fuego (`QUIMICA.GRUPO`): lo que arde alcanza a lo que tiene al lado.
+s("q_incendio", "seto", extra=["; pieza q_incendio_s seta 2 3", "; pieza q_incendio_r ramas 3 2", "; pieza q_incendio_c caja 2 2"], demo=["fuego", "esperar:6"],
+  probar="BOSQUE. Fuego (1) solo al arbusto: el incendio asa la seta, hace carbón de las ramas y quema la caja de al lado.")
+# 22/12, segunda tanda: el agua (`mundo/quimica_agua_3d.gd`).
+s("q_resina_rio", "jarron", "contenido=resina", filas=filas((1, 0, 2, 6, "~"), (0, 2, 0, 2, "z"), (0, 3, 0, 3, "T")), pieza=(5, 2), obj=(1, 3), desde=(5, 3),
+  extra=["; pieza q_resina_rio_b brasero 0 3"], demo=["coger:q_resina_rio", "esperar:1.6", "lanzar:1,3", "esperar:2", "ir:3,3", "agua:1,3", "esperar:2.5", "ir:3,5", "agua:1,3", "esperar:4"],
+  probar="Coge (E) el jarrón de resina y tíralo (E) al río: flota ardiendo. Empújalo con agua (2) hacia la otra orilla: enciende el brasero; empújalo de lado y prende el arbusto. Con tierra (3) se hunde.")
+s("q_inundacion", "brasero", "encendido=si", filas=filas((5, 5, 5, 5, "z"), (3, 0, 3, 1, "c")), obj=(1, 4), desde=(3, 6),
+  extra=["; pieza q_inundacion_m manantial 3 0 caudal=6 volumen=70 rampa=no inicia=no", "; pieza q_inundacion_c cuenca 3 1 celdas=3,1..3,1"],
+  demo=["accion:q_inundacion_m.abrir_cauce", "esperar:14"],
+  probar="No hay que lanzar nada: el manantial rebosa e inunda la sala. Cuando el agua llega al brasero lo apaga, con vapor, y empapa el arbusto: ya no prende.")
+s("q_apagar", "ramas", extra=["; pieza q_apagar_b ramas 1 3", "; pieza q_apagar_c caja 5 3"],
+  demo=["fuego:3,3", "agua:3,3", "ir:1,5", "fuego:1,3", "tierra:1,3", "ir:5,5", "fuego:5,3", "esperar:0.6", "agua:5,3", "esperar:3"],
+  probar="Prende (1) las ramas y apágalas: con agua (2) sale vapor; con tierra (3) se ahogan sin él. Prende la caja y riégala: queda chamuscada pero entera.")
+s("q_gas_lavado", "nube_veneno", "vida=600 radio=1.6", demo=["agua", "esperar:2.5"],
+  probar="CUEVA. Agua (2) a la nube de veneno: se la lleva y puedes pasar. Antes solo la quitaban el viento y el fuego.")
+s("q_bejin", "bejin", extra=["; pieza q_bejin_b bejin 5 3"], demo=["fuego", "esperar:3", "ir:5,5", "tierra:5,3", "esperar:4"],
+  probar="BOSQUE. Fuego (1) o tierra (3) al bejín: revienta en una nube de esporas y los enemigos que haya dentro te pierden de vista. Pierdes el bejín.")
+s("q_vapor", "brasero", "encendido=si", demo=["agua", "esperar:5"],
+  probar="Agua (2) al brasero encendido: sube una nube de vapor de una casilla a cada lado que dura 4 s y tapa la vista de los enemigos.")
+s("q_llama_seca", "brasero", "encendido=si", filas=filas((2, 3, 2, 3, "z"), (6, 3, 6, 3, "z")), pieza=(1, 3), obj=(2, 3), desde=(2, 5),
+  demo=["agua:2,3", "ir:6,5", "agua:6,3", "ir:4,5", "esperar:6"],
+  probar="Riega (2) los dos arbustos. El que está pegado al brasero se seca en unos 4 s; el otro tarda 12.")
+
 
 def _mover(linea, ox, oy):
     if linea.startswith("; puzle "):

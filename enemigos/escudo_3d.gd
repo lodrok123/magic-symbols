@@ -474,7 +474,7 @@ func _recibir(h: Hechizo) -> void:
 		_:
 			_empujar_bloqueo()                               # 21/11: tierra, viento, rayo… lo empujan un poco y no le hacen nada
 	if combate != null and is_instance_valid(combate):
-		combate.texto("Bloqueado", Color(0.8, 0.7, 0.5), 0.28)
+		mostrar_bloqueo()
 	PlayLog.event("escudo_bloquea", {"elemento": h.elemento, "vida": snappedf(vida, 0.1), "estado": estado})
 
 
@@ -705,3 +705,7 @@ func _pos_mundo() -> Vector3:
 
 func _avisar(nombre: String) -> void:
 	Mundo3D.avisar_reaccion(nombre, _pos_mundo(), self)
+
+
+func mostrar_bloqueo() -> void:
+	FeedbackReaccion3D.impacto(self, FeedbackReaccion3D.Impacto.BLOQUEO, combate.altura, combate.mirada)

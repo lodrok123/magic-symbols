@@ -136,7 +136,8 @@ func _escenario() -> void:
 	_ok("4 la hoja de Sellos solo trae sellos (los de la demo que se tienen)", sellos.has("fuego") and sellos.has("agua") and not sellos.has("flecha") and not sellos.has("viento"), str(sellos))
 	var ok_f: bool = _lr.cerrar_gesto(_trazos("fuego"))
 	_ok("4 fuego en el núcleo entra en la página del lanzador", ok_f and lanzador._gesture_name_of(_ficha()["element"]) == "fuego", lanzador.feedback_text)
-	_ok("4 tras escribir el sello se sigue en Sellos", _lr.tab_notas() == "sellos")
+	# 21/12/2026 (tanda 1 de PROPUESTA_DIBUJO_SATISFACTORIO, aceptada por Pablo): antes se seguía en Sellos y había que pulsar un hueco; ahora se pasa solo.
+	_ok("4 tras escribir el sello se pasa solo al primer hueco, hoja de Glifos", _lr.destino == "hueco:0" and _lr.tab_notas() == "glifos", _lr.destino)
 	_lr.elegir_destino("hueco:0")
 	_ok("4 destino hueco → delante la hoja de Glifos", _lr.tab_notas() == "glifos")
 	var glifos: Array = _lr.ids_de_tab("glifos")

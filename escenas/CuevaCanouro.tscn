@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+; 22/12/2026 · CUEVA DEL CANOURO de la ruta de la demo. Copia de Canouro.tscn (que no se toca: lo usan sus pruebas) con el nivel propio `CuevaCanouro` y el guion de la ruta,
+; que hereda de canouro_encuentro.gd. El `kit` solo vale al abrirla suelta: dentro de la ruta (Niveles.RUTA_DEMO) manda Lanzador3D.progresion_de.
+
+[ext_resource type="Script" path="res://escenas/canouro_camara.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://presentacion/luz_portatil_cueva.gd" id="3_luz"]
+[ext_resource type="Script" path="res://escenas/canouro_ruta.gd" id="4_jefe"]
+
+[node name="CuevaCanouro" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "CuevaCanouro"
+estilo = "cueva"
+paredes_cueva = "lostcave"
+zona_luz = "cueva"
+agua_fisica = true
+agua_corre = false
+kit = "canouro_fuego"
+camara_por_sala = false
+usar_escena = false
+indice_escena = 3
+modo_inicial = 1
+
+[node name="LuzPortatilCueva" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.91, 0.72, 1)
+light_energy = 0.8
+light_specular = 0.0
+shadow_enabled = true
+omni_attenuation = 0.48
+script = ExtResource("3_luz")
+radio_base = 3.6
+ambiente_oscuro = 0.2
+sol_oscuro = 0.10
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="CanouroJefe" type="Node" parent="."]
+script = ExtResource("4_jefe")
+fin_de_demo = false

@@ -248,6 +248,8 @@ func _un_hechizo(el: String, nombre: String, glifos: Dictionary, figura: int, vi
 		_ve.proyectiles() == 0 and _ve.volumenes() == 0 and _ve.haces() == 0)
 	# medidas: semiejes en metros = los del Hechizo × casilla (el vuelo, × ESCALA_PROYECTIL); el haz, el largo que calculó la lógica
 	var s: Vector3 = (h.semiejes_vuelo if viaja else h.semiejes) * CASILLA
+	if el in ["agua", "fuego"] and glifos == {"flecha": 1}:
+		s *= 0.75
 	var sx: float = float(t.get("semieje_x"))
 	var sy: float = float(t.get("semieje_y"))
 	var sz: float = float(t.get("semieje_z"))
@@ -397,6 +399,8 @@ func _carga_en_la_mano() -> void:
 		var t: Node3D = toys[0] as Node3D
 		_ok("3 %s: en la mano (%s)" % [el, str(t.global_position)], t.global_position.distance_to(_l.call("_pos_cast_point") as Vector3) < 0.01)  # sigue al cast point de la mano
 		await create_timer(0.35).timeout
+		if el in ["agua", "fuego"]:
+			_ok(el + ": radio visual en la mano", _cerca(float(t.get("semieje_x")), 0.75 * h.semiejes_vuelo.x * CASILLA, 0.001))
 		var prog: float = float(t.call("progreso_carga"))
 		_ok("3 %s: la carga avanza (progreso %.2f) y ConjuroVfx3D no dibuja su forma encima (formas %d)" % [el, prog, _cj._vivos.size()], prog > 0.1 and _cj._vivos.is_empty())
 		_l.conjuro_fase.emit("disparo", el, mano)

@@ -1,0 +1,199 @@
+#################################
+#################################
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#############RRRRRRRR############
+#################g###############
+#################.###############
+#################.###############
+#################.###############
+#################g###############
+###########..............########
+###########.############.########
+###########.#...####...#.########
+###########.#...gg##...#.########
+###########.#...gg.....#.########
+###########..............########
+###########..............########
+###########..............########
+###########..............########
+###########..............########
+###############g#################
+##...............################
+##.#############.################
+##.#####...#####.################
+##.#####...#####.################
+##.#..gg......##.################
+##.#####...#####.################
+##.#####...#####.################
+##...............################
+##...............################
+##...............################
+##...............################
+#############g###################
+#####...............#############
+#####.#############.#############
+#####.#...........#.#############
+#####.#...........#.#############
+#####.#...W.......#.#############
+#####.#...........#.#############
+#####.#...........#.#############
+#####....gg.........#############
+#####....gg.........#############
+#####...............#############
+#####...............#############
+#####...............#############
+#####g###########################
+#####.................###########
+#####.###############.###########
+#####.########.######.###########
+#####.########.######.###########
+#####.....gg......  #.###########
+#####.............  #.###########
+#####.............  #.###########
+#####.................###########
+#####.................###########
+#####.................###########
+#####.................###########
+###############g#################
+###########.................#####
+###########.###############.#####
+###########.#....gg.....#.#.#####
+###########.#........gg.#.#.#####
+###########.#........gg.....#####
+###########.................#####
+###########.................#####
+###########.................#####
+###########.................#####
+###########.................#####
+########################g########
+####################...........##
+####################...........##
+####################...........##
+####################...........##
+####################.....S.....##
+####################...........##
+####################...........##
+####################...........##
+####################...........##
+####################...........##
+#################################
+#################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-22. Nivel «PtCuestasRuinas», 33 × 89, algoritmo «recorrido», semilla 3.
+;  8 salas, 7 puertas, 1 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtCuestasRuinas.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"ruinas","metodo":"fractal","n_salas":3,"nombre":"PtCuestasRuinas","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Rampas en las ruinas"},{"id":"s1","plantilla":"cr_bancales","tipo":"puzle"},{"id":"s2","plantilla":"cr_calle","tipo":"puzle"},{"id":"s3","plantilla":"cr_patio","tipo":"puzle"},{"id":"s4","plantilla":"cr_tolva","tipo":"puzle"},{"id":"s5","plantilla":"cr_montacargas","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"tesoro","de":"s5"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,agua,tierra,flecha,linea,raido,rebote,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Rampas en las ruinas","titulos_claros":"","v":2}
+;
+; zona 1,1..31,87 ruinas mezcla=0.8 rotulo=Rampas_en_las_ruinas
+;
+; camara 20,77..30,86
+; camara 11,66..27,75
+; camara 5,54..21,64
+; camara 5,41..19,52
+; camara 2,29..16,39
+; camara 11,18..24,27
+; camara 13,2..20,12
+; camara 17,14..17,16
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 32 88
+; boquete 6.1 63.2 0.87
+; boquete 17.2 3.0 0.53
+; boquete 19.0 10.1 0.50
+; boquete 17.2 71.7 0.61
+; boquete 28.4 85.2 0.65
+; boquete 22.3 78.2 0.54
+; boquete 13.7 21.3 0.62
+; boquete 21.1 63.4 0.82
+; boquete 23.0 84.8 0.99
+; boquete 25.9 82.3 0.69
+; boquete 22.2 26.0 0.56
+; boquete 8.3 34.7 0.75
+; boquete 15.8 62.1 0.54
+; boquete 4.0 38.0 0.60
+; boquete 20.4 68.9 0.70
+; boquete 11.1 74.6 0.77
+; boquete 30.3 81.8 1.01
+; boquete 18.1 66.1 0.51
+; boquete 10.0 62.7 1.01
+; boquete 7.2 29.4 0.68
+; boquete 22.0 22.6 0.72
+; boquete 13.7 10.3 0.90
+; boquete 18.7 45.0 0.96
+; boquete 6.9 48.6 0.69
+; boquete 6.8 59.8 0.94
+; boquete 11.0 37.1 0.63
+; boquete 20.2 73.8 0.58
+; boquete 11.8 52.2 0.95
+; boquete 15.8 31.2 0.72
+; boquete 4.0 32.9 0.82
+; boquete 24.1 73.4 0.76
+; boquete 14.1 58.9 0.65
+; boquete 16.0 34.8 0.95
+; boquete 8.9 45.4 0.54
+; boquete 13.0 2.8 0.73
+; boquete 10.8 70.9 1.05
+; boquete 15.6 54.1 0.85
+; boquete 16.1 6.0 0.78
+; boquete 12.7 27.1 0.82
+;
+; pieza inicio entrada 25 81
+; pieza cats1_cofre cofre 25 68 abierto=ptcuestasruinas.cats1.cofre da=oro:40
+; pieza cats1_rj puerta 25 69 modelo=reja
+; pieza cats1_ro roca_empujable 14 69 tam=mediana
+; pieza cats1_pl pulsador 15 71 modo=presencia peso=2
+; puzle cats1_abre cuando=cats1_pl.pulsado hace=cats1_rj.abrir
+; puzle cats1_cierra cuando=cats1_pl.soltado hace=cats1_rj.cerrar
+; desnivel 13 68 16 69 2
+; rampa 17 68 18 68 o 1
+; desnivel 19 68 20 68
+; desnivel 17 69 20 69
+; desnivel 13 70 20 70
+; rampa 21 69 22 70 o
+; pieza cats2_cofre cofre 14 56 abierto=ptcuestasruinas.cats2.cofre da=oro:45
+; pieza cats2_mu muro 14 57 golpes=6
+; pieza cats2_ba barril 8 58
+; pieza cats2_ro roca_empujable 13 61 tam=pequena
+; desnivel 6 58 9 60
+; rampa 10 58 11 58 o
+; pieza cats3_ga goblin_escudo 9 45 quieto=si
+; pieza cats3_gb goblin_escudo 12 44 quieto=si
+; pieza cats3_rg roca_empujable 9 46 tam=mediana
+; pieza cats3_rp roca_empujable 12 46 tam=pequena
+; pieza cats3_ba barril 14 46
+; pieza cats3_vg vigia 7 43 de=7,43..17,51 flag=ptcuestasruinas.cats3.limpio
+; pieza cats3_cofre cofre 16 43 aparece_si=flag.ptcuestasruinas.cats3.limpio abierto=ptcuestasruinas.cats3.cofre da=oro:55
+; desnivel 7 46 15 47
+; rampa 9 48 10 49 n
+; pieza cats4_cofre cofre 13 33 abierto=ptcuestasruinas.cats4.cofre da=oro:45
+; pieza cats4_mu muro 12 33 golpes=3
+; pieza cats4_ba barril 7 33
+; pieza cats4_rj puerta 8 33 modelo=reja
+; pieza cats4_cu colgante 10 31 tipo=cubo pide=2 dosis=3 chorro=1.8 lado=n
+; puzle cats4_abre cuando=cats4_cu.tira hace=cats4_rj.abrir
+; desnivel 4 33 5 33
+; rampa 6 33 7 33 o
+; pieza cats5_el ascensor 19 22 plato=18,22 pide=2 niveles=2 vel=0.6
+; pieza cats5_cofre cofre 21 21 abierto=ptcuestasruinas.cats5.cofre da=oro:60
+; pieza cats5_rg roca_empujable 15 22 tam=mediana
+; pieza cats5_rp roca_empujable 21 25 tam=pequena
+; desnivel 13 20 15 22
+; rampa 16 21 17 22 o
+; desnivel 20 20 22 22 2
+; pieza tesoro cofre 16 7 abierto=ptcuestasruinas.tesoro.cofre da=oro:60+pocion:1
+; zona 11,66..27,75 ruinas mezcla=0.5 nombre=pt_cr_bancales rotulo=1._Los_bancales
+; zona 5,54..21,64 ruinas mezcla=0.5 nombre=pt_cr_calle rotulo=2._La_calle_de_los_toneles
+; zona 5,41..19,52 ruinas mezcla=0.5 nombre=pt_cr_patio rotulo=3._El_patio_hundido
+; zona 2,29..16,39 ruinas mezcla=0.5 nombre=pt_cr_tolva rotulo=4._La_tolva
+; zona 11,18..24,27 ruinas mezcla=0.5 nombre=pt_cr_montacargas rotulo=5._El_montacargas

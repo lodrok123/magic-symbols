@@ -1,0 +1,42 @@
+#####################
+#####################
+#####################
+#####################
+#####ggg#############
+#####ggg#############
+#####ggg####ggggg####
+####.gggggggggggg####
+####.gggggggggggg####
+##..ggggggggggggg..##
+##..ggggggggggggg..##
+##..ggggggggggggg..##
+##..ggggggggggggg..##
+##..ggggggggggggg..##
+##.......gSg.......##
+##.................##
+##.................##
+##.................##
+##.................##
+##.................##
+##.................##
+#####################
+#####################
+; ======================================================================================================================
+;  Nivel de prueba HECHO A MANO (25/12/2026): la sala «Lo que pesa no sube» montada como la lámina 2 (docs/conceptos/bosque03_canouro/lamina_02_aserradero.webp), para que se
+;  entienda sin texto. Escena: escenas/PruebaPtAserradero.tscn · tools\probar_aserradero.cmd · prueba herramientas/prueba_aserradero.gd. No toca la ruta de la demo.
+;  Misma planta y reglas que en PuestoLeonardo (allí en 39,22; aquí en 4,4): la balanza de arriba tiene ya un carro ligero; abajo, otro ligero y uno muy cargado, atascado.
+; ======================================================================================================================
+; # bosque · . claro · g barro · S inicio (la caseta, el cobertizo y el resto del decorado los pone escenas/pt_aserradero.gd)
+;
+; zona 1,1..19,21 bosque mezcla=0.5 nombre=pt_aserradero botin=bosque
+;
+; pieza inicio entrada 10 14
+; desnivel 4 4 16 8
+; rampa 9 9 10 10 n
+; pieza as_cofre cofre 6 5 abierto=ptaserradero.sala.cofre da=oro:40
+; pieza as_rj puerta 6 6 modelo=reja abierto=ptaserradero.sala.reja
+; pieza as_rb roca_empujable 15 7 tam=pequena variante=neutra aspecto=carro
+; pieza as_rg roca_empujable 13 12 tam=mediana variante=neutra aspecto=carro atascado=si
+; pieza as_rp roca_empujable 10 11 tam=pequena variante=neutra aspecto=carro
+; pieza as_pl pulsador 14 7 modo=presencia peso=2 bandeja=14,7..15,7 balanza=si
+; puzle as_abre cuando=as_pl.pulsado hace=as_rj.abrir

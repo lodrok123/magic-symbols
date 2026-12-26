@@ -95,7 +95,7 @@ func _texturas() -> void:
 	_ok("1 las 5 piedras de magma (la roca de la costra) cargan", magma_ok)
 	var huella: float = ARTE._huella((load(ARTE.RUTA_TERRENO) as PackedScene).instantiate())
 	_ok("1 el terreno mide ~1 u de lado (se normaliza a 0,25-0,35)", huella > 0.9 and huella < 1.1, "huella %.3f" % huella)
-	_ok("1 la textura de escombro es la que lee el shader del suelo", (load("res://presentacion/prueba_test2.gd") as GDScript).source_code.contains("t_escombro") and (load("res://presentacion/prueba_test2.gd") as GDScript).source_code.contains("estado_extra"))
+	_ok("1 la textura de escombro es la que lee el shader del suelo", ConstantesGuion.fuente(load("res://presentacion/prueba_test2.gd") as GDScript).contains("t_escombro") and ConstantesGuion.fuente(load("res://presentacion/prueba_test2.gd") as GDScript).contains("estado_extra"))
 
 
 func _naturaleza_tres() -> void:

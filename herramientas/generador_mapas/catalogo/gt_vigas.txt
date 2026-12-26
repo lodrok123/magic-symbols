@@ -1,0 +1,26 @@
+; catalogo gt_vigas
+; titulo La pasarela de raíces
+; tipo paso
+; necesita fuego+flecha | agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto pas.quemadas
+; diseno 25/12/2026 · Gondemunde, subniveles (Torre de Hedra). Las raíces secas tapan la puerta, al otro lado de las tablas viejas que cruzan el depósito. Todo arde. Abandono: seco. Agua: mojar o apagar a tiempo. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Mojar las tablas y quemar después las raíces.
+; alternativa B Quemar las raíces y apagar las tablas antes de que caigan.
+; prueba solucion A: golpe agua 4:4 con linea_x desde 4:6 sostener 1.0 | golpe fuego 4:2 con flecha desde 4:6 | espera pas quemadas | max 8 | cruza 4:6 a 4:1
+; prueba solucion B: golpe fuego 4:2 con flecha desde 4:6 | reposo 1.5 | golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | espera pas quemadas | max 8 | cruza 4:6 a 4:1
+; prueba nada: no_cruza 4:6 a 4:1
+; prueba nada_secas: golpe fuego 4:2 con flecha desde 4:6 | espera pas caida | max 12 | no_cruza 4:6 a 4:1
+####.####
+#.......#
+#.......#
+#_______#
+#_______#
+#_______#
+#.......#
+#.......#
+####.####
+; pieza pas pasarela_raices 4 6 celdas=4,5+4,4+4,3 raices=3,1..5,2 flag=$NIVEL.$ID.raices

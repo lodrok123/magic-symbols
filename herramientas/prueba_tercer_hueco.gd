@@ -5,7 +5,7 @@ extends "res://herramientas/escenario_base.gd"
 ## Comprueba: el cuerpo del Elemental ya no da engarce; se llega al cofre con 2 huecos; la ceremonia saca el grimorio, dibuja el hueco y encaja el engarce ANTES de la
 ## pausa; al acabar hay 3 huecos justos y el resto del botín; y el libro hace latir el hueco una sola vez.
 
-const NIVEL: String = "CuevaTerrafinaPrototipo01"
+const NIVEL: String = "Cueva_Terrafina"
 
 
 func _escenario() -> void:
@@ -20,8 +20,7 @@ func _escenario() -> void:
 	await cargar(Niveles.escena_de(NIVEL), false)
 	if maqueta == null:
 		return
-	_ok("2 la cueva se empieza con fuego y flecha", Array(Repertoire.active_elements()) == ["fuego"] and Array(Repertoire.active_sigils()) == ["flecha"],
-		"%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
+	_ok("2 la cueva se empieza solo con fuego", Array(Repertoire.active_elements()) == ["fuego"], str(Repertoire.active_elements()))
 	_ok("2 y con 2 huecos", Grimorio.huecos_abiertos() == 2, str(Grimorio.huecos_abiertos()))
 	var c: Puzle3D.CofrePuzle = (maqueta.get_node("Puzles") as Puzle3D).nodo("jefe1_cofre") as Puzle3D.CofrePuzle
 	_ok("2 está el cofre del jefe, escondido", c != null and c.es_oculto)

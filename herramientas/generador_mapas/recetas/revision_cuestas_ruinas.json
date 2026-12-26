@@ -1,0 +1,64 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Rampas en las ruinas"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "cr_bancales"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "cr_calle"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "cr_patio"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "cr_tolva"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "cr_montacargas"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "tesoro"
+    }
+  ]
+}

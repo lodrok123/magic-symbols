@@ -16,11 +16,21 @@ func _escenario() -> void:
 	_ok("Contracorriente limitada", b.velocidad_tramo(Vector2.RIGHT, Vector2(-50,0)) == b.vel * 0.5)
 	lanzador.tinta = null
 	var arquero := get_nodes_in_group("combate3d").filter(func(n): return n is Combate3D and n.arquero)[0] as Combate3D
+	# 20/12: era inestable en la batería de física (15/12, a 15 fps y con perfil nuevo). El arquero de puesto disparaba ya durante el velo de precalentado de
+	# `cargar`, que dura en reloj de PARED (más o menos fotogramas según la máquina), y a veces mataba a la jugadora antes de la primera comprobación: el
+	# diario de la prueba fallida tiene 9 flechas de 12 y «muerte» en 1,3 s, y «sin_objetivo» es eso (jugadora muerta). Esta prueba mira la VISTA y el
+	# vapor, no el daño (`_ve` se llama a mano): el arquero se queda sin IA (`quieto`, como en escenario_embarcadero_extendido) y se espera a que la
+	# jugadora esté viva (reaparece tras la pantalla de muerte) en vez de dar por hecho que lo está.
+	arquero.quieto = true
+	var t_viva: float = await _esperar_hasta(func() -> bool: return not jugador.muerto, 20.0)
+	_ok("La jugadora está viva al empezar", t_viva >= 0.0, "sigue muerta tras 20 s de espera" if t_viva < 0.0 else "%.2f s de espera" % t_viva)
 	colocar_jugador(Vector2i(6,2))
 	_ok("Línea de tiro inicial libre", arquero._ve(20.0), arquero.motivo_no_ve)
 	_ok("Fuego al cuenco", lanzar_a_celda("fuego", ["flecha"], Vector2i(5,4), Vector2i(5,3)))
-	await avanzar_s(0.75)
 	colocar_jugador(Vector2i(6,2))
+	# 20/12: antes, 0,75 s fijos; ahora se espera a que la nube del cuenco quede ENTRE los dos (tope de 5 s y se dice cuánto tardó).
+	var t_nube: float = await _esperar_hasta(func() -> bool: return CoberturaVapor.oculta(arquero.position, jugador.global_position), 5.0)
+	print("      la nube tapa la línea de tiro tras %s" % ("%.2f s" % t_nube if t_nube >= 0.0 else "NADA: 5 s sin nube entre los dos"))
 	_ok("El arquero pierde la vista por el vapor", not arquero._ve(20.0) and arquero.motivo_no_ve == "vapor_intermedio", arquero.motivo_no_ve)
 	_ok("Vapor intermedio", CoberturaVapor.oculta(arquero.position, jugador.global_position), str(Terreno3D.estados.celdas(EstadosSuelo3D.VAPOR)))
 	await avanzar_s(1.0)
@@ -52,3 +62,13 @@ func _escenario() -> void:
 		_ok("El viento se disipa", b.impulso.is_zero_approx())
 	lab.free()
 	_ok("Restauración de cobertura", CoberturaVapor.activa == previo)
+
+
+## Avanza fotogramas hasta que `condicion` se cumple o pasan `tope_s` segundos de simulación. Devuelve lo que tardó, o -1 si se agotó el tope.
+func _esperar_hasta(condicion: Callable, tope_s: float) -> float:
+	var inicio: float = reloj.t
+	while not bool(condicion.call()):
+		if reloj.t - inicio >= tope_s:
+			return -1.0
+		await process_frame
+	return reloj.t - inicio

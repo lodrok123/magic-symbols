@@ -137,7 +137,7 @@ func _caso_resiste() -> void:
 	_ok("3 ... y sin flash", int(Sensacion3D.cuenta["flash_debil"]) == f0 and not _flash_visible())
 	var db_ping: float = Sfx.db_de("ping_debil")
 	var db_sordo: float = Sfx.db_de("golpe_sordo")
-	_ok("3 los niveles del catálogo: ping −10 dB, sordo −12 dB", is_equal_approx(db_ping, -10.0) and is_equal_approx(db_sordo, -12.0), "%s %s" % [db_ping, db_sordo])
+	_ok("3 los niveles del catálogo: ping −10 dB, sordo −8,3 dB", is_equal_approx(db_ping, -10.0) and is_equal_approx(db_sordo, -8.3), "%s %s" % [db_ping, db_sordo])   # 22/12: el sordo es otro archivo (grabado), más bajo; suena como antes
 	_limpiar()
 	await avanzar(3)
 

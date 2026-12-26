@@ -16,9 +16,6 @@ extends RefCounted
 ## costuras de UV y las normales por cara). Así el simplificador no encuentra nada que unir y no genera ningún nivel. Por eso, ANTES, se
 ## SUELDAN los vértices por posición (se pierden UV y normales: esta malla es para SOMBRA, que no las usa) y se recalculan normales suaves.
 
-static var _cache: Dictionary = {}      ## "<id de instancia>|<fracción>" -> ArrayMesh
-
-
 ## 29/11: lo caro (soldar vértices y calcular niveles de detalle) se guarda por la malla de ORIGEN, no por la copia. La maqueta reduce una copia nueva de cada malla en
 ## cada nivel (`Ocluso3D.malla_con_hueco`, que le apunta de dónde sale en el meta `malla_origen`): con la clave de antes (el id de la copia) la caché no acertaba nunca
 ## entre niveles y además se quedaba con todas las mallas reducidas de los niveles ya visitados. Aquí se guardan solo los arrays; la malla se monta de nuevo (barato)
@@ -29,31 +26,38 @@ static var _cache_arrays: Dictionary = {}      ## "<origen>|<fracción>" -> Arra
 static func reducir(malla: Mesh, fraccion: float = 0.125) -> Mesh:
 	if malla == null or not (malla is ArrayMesh):
 		return malla
-	var origen: String = String(malla.get_meta("malla_origen", ""))
-	if origen != "":
-		var clave_o: String = "%s|%.3f" % [origen, fraccion]
-		if not _cache_arrays.has(clave_o):
-			var hecha: Mesh = _reducir_sin_cache(malla as ArrayMesh, fraccion)
-			var guardar: Array = []
-			if hecha != malla:
-				for s in range(hecha.get_surface_count()):
-					guardar.append(hecha.surface_get_arrays(s))
-			_cache_arrays[clave_o] = guardar
-			return hecha
-		var superficies: Array = _cache_arrays[clave_o]
-		if superficies.is_empty() or superficies.size() != malla.get_surface_count():
-			return malla
-		var montada := ArrayMesh.new()
-		for s in range(superficies.size()):
-			montada.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, superficies[s])
-			montada.surface_set_material(s, malla.surface_get_material(s))
-		return montada
-	var clave: String = "%d|%.3f" % [malla.get_instance_id(), fraccion]
-	if _cache.has(clave):
-		return _cache[clave]
-	var salida_c: Mesh = _reducir_sin_cache(malla as ArrayMesh, fraccion)
-	_cache[clave] = salida_c
-	return salida_c
+	# 22/12: la malla que se pide lleva apuntada su reducida ([su id, la reducida], o null si no se puede reducir): los trozos del mapa que usan la misma malla comparten
+	# la misma reducida, y se va con ella. El id es por si alguien duplica la malla: la copia tiene otros materiales y pide la suya.
+	var clave := StringName("reducida_%d" % roundi(fraccion * 1000.0))
+	var ya: Array = malla.get_meta(clave, [])
+	if ya.size() == 2 and int(ya[0]) == malla.get_instance_id():
+		return ya[1] as Mesh if ya[1] != null else malla
+	var res: Mesh = _reducir_por_origen(malla as ArrayMesh, fraccion)
+	malla.set_meta(clave, [malla.get_instance_id(), res if res != malla else null])
+	return res
+
+
+static func _reducir_por_origen(malla: ArrayMesh, fraccion: float) -> Mesh:
+	var origen: String = Ocluso3D.origen_de(malla)
+	if origen == "":
+		return _reducir_sin_cache(malla, fraccion)       # hecha en el juego, sin archivo: no hay con qué reconocerla en el nivel siguiente
+	var clave: String = "%s|%.3f" % [origen, fraccion]
+	if not _cache_arrays.has(clave):
+		var hecha: Mesh = _reducir_sin_cache(malla, fraccion)
+		var guardar: Array = []
+		if hecha != malla:
+			for s in range(hecha.get_surface_count()):
+				guardar.append(hecha.surface_get_arrays(s))
+		_cache_arrays[clave] = guardar
+		return hecha
+	var superficies: Array = _cache_arrays[clave]
+	if superficies.is_empty() or superficies.size() != malla.get_surface_count():
+		return malla
+	var montada := ArrayMesh.new()
+	for s in range(superficies.size()):
+		montada.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, superficies[s])
+		montada.surface_set_material(s, malla.surface_get_material(s))
+	return montada
 
 
 static func _reducir_sin_cache(malla: ArrayMesh, fraccion: float) -> Mesh:

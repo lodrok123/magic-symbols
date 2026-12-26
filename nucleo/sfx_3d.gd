@@ -23,6 +23,43 @@ const ALCANCE: float = 22.0              ## más allá no se oye (u; la casilla 
 ## nombre -> archivos (se elige uno al azar, sin repetir el anterior), db, variación de tono (±) y `base` de tono.
 ## Los db están ESTIMADOS (no medidos en el juego): suben o bajan aquí, en un solo sitio.
 const CATALOGO: Dictionary = {
+	"lesma_neutra_salto": {"f": ["lesmas/neutra_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_neutra_caida": {"f": ["lesmas/neutra_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_neutra_carga": {"f": ["lesmas/neutra_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_neutra_golpe": {"f": ["lesmas/neutra_golpe.res"], "db": -6.0, "tono": 0.04},
+	"lesma_fuego_salto": {"f": ["lesmas/fuego_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_fuego_caida": {"f": ["lesmas/fuego_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_fuego_carga": {"f": ["lesmas/fuego_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_fuego_golpe": {"f": ["lesmas/fuego_golpe.res"], "db": -6.0, "tono": 0.04},
+	"lesma_agua_salto": {"f": ["lesmas/agua_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_agua_caida": {"f": ["lesmas/agua_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_agua_carga": {"f": ["lesmas/agua_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_agua_golpe": {"f": ["lesmas/agua_golpe.res"], "db": -6.0, "tono": 0.04},
+	"lesma_tierra_salto": {"f": ["lesmas/tierra_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_tierra_caida": {"f": ["lesmas/tierra_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_tierra_carga": {"f": ["lesmas/tierra_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_tierra_golpe": {"f": ["lesmas/tierra_golpe.res"], "db": -6.0, "tono": 0.04},
+	"lesma_viento_salto": {"f": ["lesmas/viento_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_viento_caida": {"f": ["lesmas/viento_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_viento_carga": {"f": ["lesmas/viento_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_viento_golpe": {"f": ["lesmas/viento_golpe.res"], "db": -6.0, "tono": 0.04},
+	"lesma_hielo_salto": {"f": ["lesmas/hielo_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_hielo_caida": {"f": ["lesmas/hielo_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_hielo_carga": {"f": ["lesmas/hielo_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_hielo_golpe": {"f": ["lesmas/hielo_golpe.res"], "db": -6.0, "tono": 0.04},
+	"lesma_rayo_salto": {"f": ["lesmas/rayo_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_rayo_caida": {"f": ["lesmas/rayo_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_rayo_carga": {"f": ["lesmas/rayo_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_rayo_golpe": {"f": ["lesmas/rayo_golpe.res"], "db": -6.0, "tono": 0.04},
+	"lesma_sonido_salto": {"f": ["lesmas/sonido_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_sonido_caida": {"f": ["lesmas/sonido_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_sonido_carga": {"f": ["lesmas/sonido_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_sonido_golpe": {"f": ["lesmas/sonido_golpe.res"], "db": -6.0, "tono": 0.04},
+	"lesma_naturaleza_salto": {"f": ["lesmas/naturaleza_salto.res"], "db": -11.0, "tono": 0.065},
+	"lesma_naturaleza_caida": {"f": ["lesmas/naturaleza_caida.res"], "db": -12.0, "tono": 0.07},
+	"lesma_naturaleza_carga": {"f": ["lesmas/naturaleza_carga.res"], "db": -10.0, "tono": 0.025},
+	"lesma_naturaleza_golpe": {"f": ["lesmas/naturaleza_golpe.res"], "db": -6.0, "tono": 0.04},
+
 	"elemental_presentacion_raices": {"validado": true, "f_lc": ["lc_elemental_presentacion_raices.wav"], "f": ["derrumbe.wav"], "db": 0.0, "tono": 0.0},
 	"elemental_presentacion_peso": {"validado": true, "f": ["elemental_presentacion_peso.wav"], "db": 0.0, "tono": 0.0},
 	# 1/12: aprobaciones EB; derivados con nivel/tono ya aplicados.
@@ -45,11 +82,12 @@ const CATALOGO: Dictionary = {
 	# en la hierba, barro y grava en la tierra, piedra y grava en la roca y madera en los puentes. Pocas tomas por suelo: la variación la pone el
 	# tono (±10 %). Volumen bajo a propósito (Pablo: «muy fuerte, un sonido sutil»): se ajusta de oído aquí. Las sintetizadas suaves
 	# (paso_suave_*, tools/gen_pasos_suaves.py) siguen en audio/ por si se prefieren.
-	"paso_hierba": {"validado": true, "f": ["oga_paso_hojas_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
-	"paso_tierra": {"validado": true, "f": ["oga_paso_barro_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
-	"paso_roca": {"validado": true, "f": ["oga_paso_grava_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 2 aprobada
+	"paso_hierba": {"validado": true, "f": ["oga_paso_hojas_0.ogg"], "db": -8.5, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
+	"paso_tierra": {"validado": true, "f": ["oga_paso_barro_0.ogg"], "db": -8.5, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
+	"paso_roca": {"validado": true, "f": ["oga_paso_grava_0.ogg"], "db": -8.5, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 2 aprobada
+	# 22/12 (Voz3D): de −16 a −8,5 para que las cuatro pisadas suenen igual que hasta ahora en partida (antes el motor las subía 13 dB).
 	# 25/11: variante 2 de madera aprobada.
-	"paso_madera": {"validado": true, "f": ["oga_paso_madera_1.ogg"], "db": -16.0, "tono": 0.08,
+	"paso_madera": {"validado": true, "f": ["oga_paso_madera_1.ogg"], "db": -8.5, "tono": 0.08,
 		"unidad": 3.0, "alcance": 10.0},
 	# 10/11: «f_sn» = voces de criatura del lote GDC 2026 de Sonniss (subidas de tono al cocerlas: de orco a goblin). Solo suenan si los archivos están en esta máquina (`Sfx.archivos_de`).
 	"goblin_grito": {"validado": true, "f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_goblin_grito_2.ogg"],
@@ -70,8 +108,8 @@ const CATALOGO: Dictionary = {
 	# 25/11: variante 3 de maullido aprobada.
 	"gato_maullido": {"validado": true, "f": ["oga_gato_maullido_2.ogg"], "f_sint": ["gato_maullido_0.ogg", "gato_maullido_1.ogg"],
 		"db": -9.0, "tono": 0.08},
-	"conversacion_voz": {"f": ["conversacion_voz_0.ogg", "conversacion_voz_1.ogg", "conversacion_voz_2.ogg"],
-		"db": -10.0, "tono": 0.06},
+	"conversacion_voz": {"validado": true, "f_sn": ["sn_conversacion_voz_0.ogg"], "f": ["conversacion_voz_0.ogg", "conversacion_voz_1.ogg", "conversacion_voz_2.ogg"],
+		"db": -10.5, "tono": 0.06},   # 22/12 (Pablo, lámina de estridentes): frase corta de actriz
 	# 13/11 (Pipeline, inventario de SFX): estos cuatro se pedían por `Sfx3D.play` y solo estaban en `Sfx.CATALOGO`, así que NO SONABAN: el mazazo y la muerte del gólem
 	# («derrumbe»), el «Piedra» del gólem y la runa del ritual del chamán («escudo_golpe») y el «ding» de la esquiva perfecta («sello_ok»). Mismos archivos y dB que en Sfx.
 	"derrumbe":     {"f": ["derrumbe.wav"], "f_sn": ["sn_derrumbe_0.ogg"], "db": -7.0, "tono": 0.10},
@@ -96,7 +134,7 @@ const CATALOGO: Dictionary = {
 	"veneno_bola":   {"validado": true, "f": ["limo_golpe.wav"], "f_lc": ["lc_veneno_bola_0.ogg"], "db": -9.0, "tono": 0.08},   # 30/11: caso 78, variante 1   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	"veneno_charco": {"validado": true, "f": ["limo_muere.wav"], "f_lc": ["lc_veneno_bola_1.ogg"], "db": -12.0, "tono": 0.03, "base": 0.85},   # 25/11: caso 21 variante 2 destinada al impacto; 3 dB menos, conserva tono grave
 	"raices_brotan": {"validado": true, "f": ["derrumbe.wav"], "f_lc": ["lc_raices_brotan_1.ogg"], "db": -8.0, "tono": 0.06},
-	"arco":         {"f": ["arco.wav"], "db": -6.0, "tono": 0.08},                                        # el arquero suelta la flecha (antes «arco» estaba en Sfx y nadie lo pedía)   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
+	"arco": {"validado": true, "f_lc": ["lc_arco_0.ogg"], "f": ["arco.wav"], "db": -5.6, "tono": 0.08},   # 22/12 (Pablo, lámina de estridentes): madera y aire. El arquero suelta la flecha (y la trampa de flechas)
 	# 24/11 (Pablo: «sonido metálico al circular»): la VAGONETA (Vagoneta3D). «junta» = el traqueteo de la rueda al pasar cada junta de raíl (una por casilla);
 	# «choque» = el golpe de hierro al chocar rodando; «chirrido» queda solo en curvas. Junta seca propia, choque Kenney (CC0).
 	# 25/11: junta seca y corta, sin cola de campana.
@@ -184,7 +222,7 @@ static func play(origen: Node3D, nombre: String, db_extra: float = 0.0, tono_mul
 	if s == null:
 		return
 	Sfx._anotar(nombre, float(Sfx.AJUSTES.get(nombre, cfg.get("db", -6.0))) + db_extra, 0.0)      # para las pruebas (solo cuenta con Sfx.REGISTRAR)
-	var p := AudioStreamPlayer3D.new()
+	var p: AudioStreamPlayer3D = Sfx.Voz3D.new()
 	p.stream = s
 	p.volume_db = float(Sfx.AJUSTES.get(nombre, cfg.get("db", -6.0))) + db_extra      # S1: el ajuste en vivo (Sfx.AJUSTES) manda sobre el catálogo
 	var t: float = float(cfg.get("tono", 0.0))
@@ -234,7 +272,7 @@ static func ambiente(origen: Node3D, nombre: String) -> AudioStreamPlayer3D:
 	var s: AudioStream = bucle(nombre)
 	if s == null:
 		return null
-	var p := AudioStreamPlayer3D.new()
+	var p: AudioStreamPlayer3D = Sfx.Voz3D.new()
 	p.stream = s
 	p.volume_db = float(Sfx.AJUSTES.get(nombre, cfg.get("db", -8.0)))
 	p.unit_size = float(cfg.get("unidad", UNIDAD))

@@ -24,6 +24,9 @@ class JugadorFalso extends Jugador3D:
 
 ## Un enemigo de mentira: del grupo `combate3d`, anota lo que le pasa (golpes con su hora, empujes, a qué altura lo alzan).
 class Enemigo extends Node3D:
+	## 20/12/2026: el reloj del JUEGO en ms (lo avanza `_process` de la prueba con el delta de cada fotograma). Los temporizadores de la lógica (`create_timer` de `_despues`) cuentan ese
+	## tiempo, no el de pared: con `--fixed-fps 30` el juego va más deprisa que el reloj de pared y medir con `Time.get_ticks_msec` daba horas falsas (R1, R2 y R5 fallaban sin fallo del juego).
+	static var reloj_ms: int = 0
 	var muerto: bool = false
 	var golpes: Array = []
 	var empujes: int = 0
@@ -33,7 +36,7 @@ class Enemigo extends Node3D:
 	func _init() -> void:
 		add_to_group("combate3d")
 	func on_spell_hit(_rune: RuneData, _dir: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> void:
-		golpes.append(Time.get_ticks_msec())
+		golpes.append(Enemigo.reloj_ms)
 	func push(d: Vector3, _f: float) -> void:
 		empujes += 1
 		ultimo_empuje = d
@@ -55,6 +58,14 @@ var _jug: JugadorFalso = null
 var _runas: Dictionary = {}
 var _t0: int = 0
 var _linaje: Object = null
+
+
+## El reloj del juego: suma el delta de cada fotograma (el mismo que avanza los temporizadores de la lógica), sea en tiempo real o con `--fixed-fps`.
+var _reloj_s: float = 0.0
+func _process(delta: float) -> bool:
+	_reloj_s += delta
+	Enemigo.reloj_ms = int(roundf(_reloj_s * 1000.0))
+	return false
 
 
 func _ok(nombre: String, bien: bool, info: String = "") -> void:
@@ -136,17 +147,16 @@ func _enemigo(dx: float, dz: float = 0.0) -> Enemigo:
 
 
 func _lanzar(h: Hechizo) -> HechizoVivo:
-	_t0 = Time.get_ticks_msec()                       # antes de crear: la primera tanda (t = 0) ya golpea dentro de `crear`
+	_t0 = Enemigo.reloj_ms                            # (reloj del juego, ver Enemigo.reloj_ms) antes de crear: la primera tanda (t = 0) ya golpea dentro de `crear`
 	var hv: HechizoVivo = HechizoVivo.crear(h, _origen(), Vector3.RIGHT, _l, null, {}, true)
 	_linaje = hv.linaje
 	return hv
 
 
-## Espera (en tiempo real, los temporizadores de la lógica lo son) hasta `t` s desde el lanzamiento.
+## Espera hasta `t` s desde el lanzamiento, en el reloj del juego (el de los temporizadores de la lógica; con `--fixed-fps` no es el de pared).
 func _hasta(t: float) -> void:
-	var falta: float = t - float(Time.get_ticks_msec() - _t0) / 1000.0
-	if falta > 0.0:
-		await create_timer(falta).timeout
+	while float(Enemigo.reloj_ms - _t0) / 1000.0 < t:
+		await process_frame
 
 
 ## Las casillas con SolidezV2 de este lanzamiento ahora mismo.
@@ -213,11 +223,16 @@ func _r1_r2() -> void:
 		var h: Hechizo = _hz(el, {"barrera": 1, "linea_x": 2, "flecha": 1, "retorno": 1})
 		var adelanto: float = Lanzador3D.GeometriaV2.adelanto(h.geo())
 		var c_nace: Vector2i = ORIGEN_C + Vector2i(int(roundf(adelanto)), 0)          # donde está el volumen al nacer
+		# Decisión del 18/12: haz fijo 4, flecha 4 (+1, tope 8). La ida ya no son 2 casillas (el vuelo de antes): son `distancia_max` casillas desde el cuerpo del muro (4 con una ᛇ).
+		# Antes: celdas_ruta = c_nace + 0..2 y horas fijas 0,15 / 0,8 / 1,35 / 2,0 / 2,45 / 3,4 s; ahora las casillas salen del vuelo y las horas del paso de la ruta.
+		var n_ida: int = roundi(h.distancia_max)
 		var celdas_ruta: Array = []
-		for k in range(0, 3):
+		for k in range(0, n_ida + 1):
 			celdas_ruta.append(c_nace + Vector2i(k, 0))
-		var e_medio: Enemigo = _enemigo(float(celdas_ruta[1].x - ORIGEN_C.x))           # lo que encuentra: en la casilla del medio de la ida (se cruza al ir y al volver)
-		var e_fin: Enemigo = _enemigo(float(celdas_ruta[2].x - ORIGEN_C.x))              # y otro al final de la ruta
+		var c_fin: Vector2i = celdas_ruta[n_ida]
+		var c_medio: Vector2i = celdas_ruta[n_ida - 1]                                   # la penúltima de la ida: se cruza al ir y la primera al volver
+		var e_medio: Enemigo = _enemigo(float(c_medio.x - ORIGEN_C.x))                   # lo que encuentra: en una casilla de la ida que se cruza al ir y al volver
+		var e_fin: Enemigo = _enemigo(float(c_fin.x - ORIGEN_C.x))                       # y otro al final de la ruta
 		await process_frame                                                              # un fotograma antes de lanzar: el primero tras montar el mundo trae un delta enorme que adelantaría los temporizadores de la lógica
 		var prep: HechizoVivo = HechizoVivo.preparar(h, _l)                           # la ruta, ANTES de lanzar (después `trazar` toparía con la solidez del propio muro)
 		var evs: Array = prep.eventos_de(h.geo(), Vector2(_origen().x, _origen().z), Vector2.RIGHT)
@@ -233,26 +248,30 @@ func _r1_r2() -> void:
 		_ok("%s R1 · la ruta del volumen llega a %.2f casillas (alcance %.1f) en %d pasos de ida" % [el, alcance_m, h.distancia_max, ida.size()], _cerca(alcance_m, h.distancia_max, 0.05) and ida.size() >= 3)
 		_ok("%s R2 · el camino INCLUYE la vuelta (%d pasos) y acaba junto al lanzador (a %.2f casillas)" % [el, vuelta.size(), (ult["pos"] as Vector2).distance_to(Vector2(_origen().x, _origen().z)) / CASILLA],
 			vuelta.size() >= 2 and bool(ult.get("vuelta", false)) and (ult["pos"] as Vector2).distance_to(Vector2(_origen().x, _origen().z)) < 0.1 * CASILLA)
+		var celdas_ida: Array = ida.map(func(e: Dictionary) -> Vector2i: return ((e.get("ocupa", e["celdas"]) as Array)[0]) as Vector2i)
+		_ok("%s R1 · la ida pasa por las casillas %s (vuelo de la flecha: %d casillas desde el muro)" % [el, str(celdas_ida), n_ida], celdas_ida == celdas_ruta, str(celdas_ruta))
 		# --- medidas en el tiempo: la solidez acompaña al volumen ---
-		await _hasta(0.15)
+		var paso_s: float = float((evs[1] as Dictionary)["t"]) - float((evs[0] as Dictionary)["t"])     # lo que tarda en avanzar una casilla (1 / velocidad del viaje)
+		var t_ult: float = float(ult["t"])
+		await _hasta(0.25 * paso_s)
 		var s0: Dictionary = _solidas(hv)
 		_ok("%s R1 · al nacer, la solidez está en la casilla del volumen %s (no en la de quien lanza %s ni más lejos)" % [el, str(celdas_ruta[0]), str(ORIGEN_C)], s0.has(celdas_ruta[0]) and not s0.has(ORIGEN_C) and not s0.has(celdas_ruta[1]) and _bloquea(celdas_ruta[0]) and not _bloquea(celdas_ruta[1]), str(s0.keys()))
-		await _hasta(0.8)
+		await _hasta(1.4 * paso_s)
 		var s1: Dictionary = _solidas(hv)
 		_ok("%s R1 · tras avanzar una casilla la solidez está en la NUEVA %s y ya no en la vieja %s" % [el, str(celdas_ruta[1]), str(celdas_ruta[0])], s1.has(celdas_ruta[1]) and not s1.has(celdas_ruta[0]) and _bloquea(celdas_ruta[1]) and not _bloquea(celdas_ruta[0]), str(s1.keys()))
-		await _hasta(1.35)
+		await _hasta((float(n_ida) + 0.35) * paso_s)
 		var s2: Dictionary = _solidas(hv)
-		_ok("%s R1 · al final de la ida la solidez está en %s y no en las anteriores" % [el, str(celdas_ruta[2])], s2.has(celdas_ruta[2]) and not s2.has(celdas_ruta[1]) and not s2.has(celdas_ruta[0]), str(s2.keys()))
+		_ok("%s R1 · al final de la ida la solidez está en %s y no en las anteriores" % [el, str(c_fin)], s2.has(c_fin) and not s2.has(c_medio) and not s2.has(celdas_ruta[0]), str(s2.keys()))
 		_ok("%s R1 · lo que encuentra se GOLPEA (medio %d, final %d golpes) y se EMPUJA en la dirección del avance (%d y %d empujes)" % [el, e_medio.golpes.size(), e_fin.golpes.size(), e_medio.empujes, e_fin.empujes],
 			e_medio.golpes.size() >= 1 and e_fin.golpes.size() >= 1 and e_medio.empujes >= 1 and e_fin.empujes >= 1 and e_medio.ultimo_empuje.dot(Vector3.RIGHT) > 0.9)
-		await _hasta(2.0)
+		await _hasta((float(n_ida) + 1.4) * paso_s)
 		var s3: Dictionary = _solidas(hv)
-		_ok("%s R2 · en la vuelta la solidez retrocede a %s (no se queda en el final %s)" % [el, str(celdas_ruta[1]), str(celdas_ruta[2])], s3.has(celdas_ruta[1]) and not s3.has(celdas_ruta[2]), str(s3.keys()))
+		_ok("%s R2 · en la vuelta la solidez retrocede a %s (no se queda en el final %s)" % [el, str(c_medio), str(c_fin)], s3.has(c_medio) and not s3.has(c_fin), str(s3.keys()))
 		_ok("%s R2 · al volver vuelve a golpear lo que cruza (el del medio: %d golpes; el del final no se cruza de nuevo: %d)" % [el, e_medio.golpes.size(), e_fin.golpes.size()], e_medio.golpes.size() >= 2 and e_fin.golpes.size() == 1)
-		await _hasta(2.45)
+		await _hasta(t_ult + 0.25 * paso_s)
 		var s4: Dictionary = _solidas(hv)
 		_ok("%s R2 · de vuelta junto al lanzador la solidez está en %s (donde nació)" % [el, str(celdas_ruta[0])], s4.has(celdas_ruta[0]) and not s4.has(celdas_ruta[1]), str(s4.keys()))
-		await _hasta(3.4)
+		await _hasta(t_ult + 2.0 * paso_s)
 		_ok("%s R2 · y acaba: ya no queda ninguna solidez de este hechizo" % el, _solidas(hv).is_empty())
 		await process_frame
 
@@ -264,12 +283,20 @@ func _r1_sola_y_contraejemplos() -> void:
 		var h: Hechizo = _hz(el, {"barrera": 1, "linea_x": 2, "flecha": 1})
 		var e_medio: Enemigo = _enemigo(2.0)
 		await process_frame
+		# Medir antes de crear la solidez, como en la prueba de ida y vuelta.
+		var prep := HechizoVivo.preparar(h, _l)
+		var evs: Array = prep.eventos_de(h.geo(), Vector2(_origen().x, _origen().z), Vector2.RIGHT)
+		prep.free()
 		var hv: HechizoVivo = _lanzar(h)
-		var evs: Array = hv.eventos_de(h.geo(), Vector2(_origen().x, _origen().z), Vector2.RIGHT)
 		_ok("%s R1 sin ᛃ · la ruta no tiene vuelta (%d pasos) y la copia tiene un solo hechizo vivo" % [el, evs.size()], evs.filter(func(e: Dictionary) -> bool: return bool(e.get("vuelta", false))).is_empty() and (evs[0] as Dictionary).has("ocupa"))
-		await _hasta(1.5)
+		# Decisión del 18/12: haz fijo 4, flecha 4 (+1, tope 8). Antes se miraba a los 1,5 s fijos y en ORIGEN_C + 3 (el vuelo de 2 casillas);
+		# ahora el muro se planta en c_nace + distancia_max y se mira un cuarto de paso después del último paso de la ruta, como en _r1_r2.
+		var c_nace_s: Vector2i = ORIGEN_C + Vector2i(int(roundf(Lanzador3D.GeometriaV2.adelanto(h.geo()))), 0)
+		var c_plantada: Vector2i = c_nace_s + Vector2i(roundi(h.distancia_max), 0)
+		var paso_s: float = float((evs[1] as Dictionary)["t"]) - float((evs[0] as Dictionary)["t"]) if evs.size() > 1 else 0.5
+		await _hasta(float((evs[evs.size() - 1] as Dictionary)["t"]) + 0.25 * paso_s)
 		var plantada: Dictionary = _solidas(hv)
-		_ok("%s R1 sin ᛃ · el muro llegó al final, golpeó una vez (%d) y SE PLANTA allí (solidez en %s, como la barrera de ᛜ + ᛇ de siempre)" % [el, e_medio.golpes.size(), str(plantada.keys())], e_medio.golpes.size() == 1 and plantada.size() == 1 and plantada.has(ORIGEN_C + Vector2i(3, 0)))
+		_ok("%s R1 sin ᛃ · el muro llegó al final %s, golpeó una vez (%d) y SE PLANTA allí (solidez en %s, como la barrera de ᛜ + ᛇ de siempre)" % [el, str(c_plantada), e_medio.golpes.size(), str(plantada.keys())], e_medio.golpes.size() == 1 and plantada.size() == 2 and plantada.has(c_plantada) and plantada.has(c_plantada + Vector2i.DOWN))
 		var vida_r1: float = maxf(h.persiste + h.permanencia, HechizoVivo.VIDA_MIN_SOLIDEZ_V2)       # 23/11: toda barrera dura su base (Sigils.BARRERA_DURA_BASE_S); antes 2 s
 		await _hasta(1.5 + vida_r1 + 1.0)
 		_ok("%s R1 sin ᛃ · …y se deshace al acabar su vida (persiste + permanencia = %.1f s, mínimo 2 s)" % [el, vida_r1], _solidas(hv).is_empty())
@@ -463,7 +490,7 @@ func _r5_por_casillas() -> void:
 		var hv: HechizoVivo = _lanzar(h)
 		var horas: Array = [-999.0, -999.0, -999.0]
 		var fin: float = float(pos[2][1]) + 0.5
-		while float(Time.get_ticks_msec() - _t0) / 1000.0 < fin:
+		while float(Enemigo.reloj_ms - _t0) / 1000.0 < fin:
 			await process_frame
 			for i in range(3):
 				if horas[i] < -900.0 and not (enemigos[i] as Enemigo).golpes.is_empty():
@@ -557,7 +584,8 @@ func _linea_mas_larga() -> void:
 		casillas_muro.append(lado.size())
 	print("      TABLA ᛁ: n = 1..6 · semieje x = %s · ancho total = %s casillas · casillas de ancho del muro (ᛜ + ᛁ) = %s" % [str(xs), str(anchos), str(casillas_muro)])
 	_ok("B · la 1.ª ᛁ alarga 1 casilla (semieje +0,50) y cada siguiente 0,5 casillas (+0,25): %s" % str(xs), xs == [0.6, 0.85, 1.1, 1.35, 1.6, 1.85])
-	_ok("B · ᛜ + 5 ᛁ = muro de ≥ 3 casillas (%d) con los 6 glifos de una página; con 3 ᛁ ya (%d)" % [casillas_muro[4], casillas_muro[2]], int(casillas_muro[4]) >= 3 and int(casillas_muro[2]) >= 3 and int(casillas_muro[1]) == 1)
+	# Decisión del 17/12 (DECISIONES_VIGENTES §2, Muro): a lo ancho tantas casillas como rayas (3 rayas = 3 casillas). Antes se esperaba 1 casilla con 2 ᛁ.
+	_ok("B · ᛜ + n ᛁ = muro de n casillas de ancho (tantas casillas como rayas): %s" % str(casillas_muro), casillas_muro == [1, 2, 3, 4, 5, 6])
 	# 28/11: con el muro por geometría (encendido de serie) la ᛁ vertical da el ANCHO del muro (ejes intercambiados): el fondo «igual» se mide con el interruptor apagado, y el muro con él encendido
 	var muro_antes: bool = Hechizo.MURO_POR_GEOMETRIA
 	Hechizo.MURO_POR_GEOMETRIA = false
@@ -567,11 +595,15 @@ func _linea_mas_larga() -> void:
 	if muro_antes:
 		var zm: Hechizo = _hz("fuego", {"linea_z": 3})
 		_ok("B · con el muro por geometría, 3 ᛁ verticales = ancho (semieje x %.2f)" % zm.semieje_x, zm.muro_geo and is_equal_approx(zm.semieje_x, 1.1))
-	# el HAZ: 1/12/2026 (Pablo) el tope de 6 m se reparte en tres ᛁ: 2 · 4 · 6 m (antes 3 + 1 por ᛁ)
+	# el HAZ: decisión del 18/12: haz fijo 4, flecha 4 (+1, tope 8). Más ᛁ no alargan el haz (dan más efecto al sostenerlo): mide siempre HAZ_ALCANCE_BASE casillas.
+	# Antes (1/12, «ya no vale»): 2 por ᛁ con tope 6 → [2, 4, 6, 6, 6, 6].
 	var alcances: Array = []
 	for n in range(1, 7):
 		alcances.append(_hz("fuego", {"linea_x": n}).alcance_haz)
-	_ok("B · alcance del HAZ: %s m (2 por ᛁ, tope 6 con la 3.ª)" % str(alcances), alcances == [2.0, 4.0, 6.0, 6.0, 6.0, 6.0])
+	var esperado_haz: Array = []
+	esperado_haz.resize(6)
+	esperado_haz.fill(Hechizo.HAZ_ALCANCE_BASE)
+	_ok("B · alcance del HAZ: %s casillas (fijo %.0f con cualquier número de ᛁ)" % [str(alcances), Hechizo.HAZ_ALCANCE_BASE], alcances == esperado_haz and is_equal_approx(Hechizo.HAZ_ALCANCE_BASE, 4.0))
 	# el muro de 3 casillas nace delante y no se solapa con la jugadora
 	_montar()
 	var muro: Hechizo = _hz("fuego", {"barrera": 1, "linea_x": 5})

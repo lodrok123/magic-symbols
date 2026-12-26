@@ -241,11 +241,12 @@ func _en_nodo_del_lanzador(n: Node) -> void:
 	var hv: HechizoVivo = n
 	if not encendido or hv.h == null or not hv.h.proyectil:      # 3/11 (R1): el volumen que viaja (ᛜ + ᛇ) no es un proyectil
 		return
-	_dibujar_proyectil.call_deferred(hv)
+	_dibujar_proyectil.call_deferred(weakref(hv))
 
 
-func _dibujar_proyectil(hv: HechizoVivo) -> void:
-	if not is_instance_valid(hv) or not hv.is_inside_tree() or not hv.activo or _proy_vivos >= MAX_PROYECTILES:
+func _dibujar_proyectil(ref: WeakRef) -> void:
+	var hv := ref.get_ref() as HechizoVivo
+	if not is_instance_valid(hv) or not hv.is_inside_tree() or hv.is_queued_for_deletion() or not hv.activo or _proy_vivos >= MAX_PROYECTILES:
 		return
 	var e := EfectoHechizo.new()
 	e.cfg = self

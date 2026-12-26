@@ -299,9 +299,15 @@ static func _firma(rutas: Array) -> String:
 static func _indexar(rutas: Array, firma: String) -> void:
 	var indice: Dictionary = {}
 	for r in rutas:
+		var ya_abierta: bool = _abiertas.has(String(r))
 		var b: Node3D = biblioteca(String(r))
 		if b != null:
 			_apuntar(b, String(r), indice, {})
+		# 22/12: las que solo se abren para mirarlas se cierran. La primera partida en cada equipo se quedaba con las 224 en memoria (unos 450 MB) hasta cerrar el juego.
+		if not ya_abierta:
+			_abiertas.erase(String(r))
+			if b != null:
+				b.free()
 	_indice = indice
 	_indice_firma = firma
 	var f: FileAccess = FileAccess.open(RUTA_INDICE, FileAccess.WRITE)
@@ -322,12 +328,26 @@ static func _apuntar(n: Node, ruta: String, indice: Dictionary, vistos: Dictiona
 		_apuntar(h, ruta, indice, vistos)
 
 
+static func _cerrar_bibliotecas() -> void:
+	_bibliotecas.clear()
+	for plantilla in _abiertas.values():
+		if is_instance_valid(plantilla) and plantilla.get_parent() == null:
+			plantilla.free()
+	_abiertas.clear()
+
+
 ## La biblioteca de `ruta`, instanciada (se abre la primera vez que se pide y se queda abierta). null si no carga.
 static func biblioteca(ruta: String) -> Node3D:
 	if _abiertas.has(ruta):
 		return _abiertas[ruta]
 	var escena: PackedScene = load(ruta) as PackedScene if ResourceLoader.exists(ruta) else null
 	var b: Node3D = escena.instantiate() as Node3D if escena != null else null
+	# Las plantillas se instancian sin padre. La raíz se cierra una sola
+	# vez, después de las escenas que comparten estas bibliotecas.
+	if _abiertas.is_empty():
+		var arbol := Engine.get_main_loop() as SceneTree
+		if arbol != null and arbol.root != null and not arbol.root.tree_exiting.is_connected(_cerrar_bibliotecas):
+			arbol.root.tree_exiting.connect(_cerrar_bibliotecas, CONNECT_ONE_SHOT)
 	_abiertas[ruta] = b
 	return b
 

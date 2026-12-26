@@ -45,14 +45,15 @@ static var TEMBLOR_CHOQUE: float = 0.45
 static var MODELO_JABALI: bool = true
 static var LARGO_MODELO: float = 2.5          ## u, del hocico a la punta de la cola
 static var VEL_CLIP_GALOPE: float = 1.6       ## velocidad del clip Gallop durante la embestida
-## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con el reposo.
+## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con la cabeza caída (26/12: antes, con el reposo, y a los 0,67 s de los 2 parecía recuperado).
+const ATURDIDO_CAIDA: Vector2 = Vector2(0.75, 2.2)    ## s de Idle_2_HeadLow con la cabeza abajo; se repite lo que dure el aturdimiento
 static var CLIPS: Dictionary = {"acecha": "Idle", "pose": "Idle_2_HeadLow", "embiste": "Gallop", "aturdido": "Idle_HitReact1", "muerto": "Death", "pasta": "Eating"}
 var _lejos: bool = false                 ## la jugadora no está a la vista (o no hay): hocica
 const RUTA_MODELO: String = "res://arte/modelos/jabali.glb"
 ## 30/11: la barda es de MADERA o de PIEDRA (piezas de Meshy encajadas en el jabalí, herramientas/rig/encajar_barda.py, colgadas de los huesos).
 ## Cada una tiene una debilidad: el 1.er golpe de ese elemento la agrieta (piedra: modelo agrietado; madera: se chamusca) y el
 ## GOLPES_DEBILIDAD-ésimo la tira entera (queda sin armadura, como al último choque). Los demás elementos siguen sin hacerle nada.
-static var BARDA_POR_DEFECTO: String = "piedra"
+static var BARDA_POR_DEFECTO: String = "madera"      # 18/12 (Pablo: «usa la versión con madera para el jabali»): antes «piedra». La de piedra sigue con `barda=piedra`
 static var GOLPES_DEBILIDAD: int = 2
 const DEBILIDAD: Dictionary = {"madera": "fuego", "piedra": "tierra"}
 const RUTA_BARDA: String = "res://arte/modelos/barda_%s.glb"              ## piezas «testera», «lomera», «flanquera» (la izquierda)
@@ -110,6 +111,7 @@ var _cabeza: Node3D = null
 var _placas: Array[Node3D] = []              ## testuz, lomo, flancos: una se oculta por choque
 var _mat: StandardMaterial3D = null
 var _cuerpo: CuerpoVerraco = null
+var _mareo: MeshInstance3D
 var _destello: float = 0.0
 var _modelo: Node3D = null                   ## el jabalí de Meshy (null = primitivas)
 var _ap: AnimationPlayer = null
@@ -121,7 +123,8 @@ var golpes_debilidad: int = 0
 var agrietada: bool = false
 var _piezas_sanas: Array[MeshInstance3D] = []
 var _piezas_grietas: Array[MeshInstance3D] = []
-var _mat_chamuscado: StandardMaterial3D = null
+var _reaccion_barda: ShaderMaterial
+var _pulso_barda: Tween
 var quemado_t: float = 0.0                    ## > 0 mientras el jabalí sigue chamuscado (madera)
 var _lenguas_quemado: Array = []
 var _brasas_quemado: GPUParticles3D = null
@@ -208,9 +211,13 @@ func _physics_process(delta: float) -> void:
 				_cambiar(Fase.ACECHA)
 	_animar(delta)
 	_seguir_quemado(delta)
+	if fase == Fase.ATURDIDO:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 1.72, ATURDIDO_S - _t, delta)
 
 
 func _cambiar(nueva: int) -> void:
+	if nueva != Fase.ATURDIDO and _mareo != null:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 0.0, 0.0, 0.0)
 	fase = nueva
 	_t = 0.0
 
@@ -258,6 +265,7 @@ func _pose() -> void:
 	if _t >= POSE_S:
 		embestidas += 1
 		_hirio = false
+		_apartados.clear()
 		_patinado_u = 0.0
 		_aviso = null                                    # el aviso acaba solo en su instante
 		embiste.emit()
@@ -284,6 +292,8 @@ func _embestir(delta: float) -> void:
 			Combate3D.flotante(get_parent(), global_position + Vector3(0, 1.8, 0), "¡Patina!", Combate3D.COLORES.get("agua", Color.CYAN), 0.9)
 		_queda_u += extra
 		_patinado_u += extra
+	if Choques.JABALI:
+		_apartar_gente()
 	# La jugadora en su camino.
 	var j: Node3D = jugadora()
 	if j != null and not _hirio:
@@ -305,6 +315,58 @@ func _embestir(delta: float) -> void:
 		_cambiar(Fase.ACECHA)                            # no chocó: se para y vuelve a acechar
 
 
+## 22/12/2026 (física en el juego, `nucleo/choques_3d.gd`): los demás enemigos no paran la embestida: salen despedidos hacia un lado, una vez por embestida. Atraer al jabalí
+## contra los goblins es una jugada.
+const Choques = preload("res://nucleo/choques_3d.gd")
+const DANO_A_ENEMIGOS: float = 15.0
+const EMPUJE_A_ENEMIGOS: float = 5000.0
+var _apartados: Array = []
+var enemigos_apartados: int = 0               ## pruebas
+
+func _apartar_gente() -> void:
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		var c := n as Combate3D
+		if c == null or not is_instance_valid(c) or c.muerto or _apartados.has(c):
+			continue
+		var d: Vector3 = c.global_position - global_position
+		d.y = 0.0
+		if d.length() > RADIO_CUERPO + c._radio_cuerpo() or d.dot(dir) < -0.1:
+			continue
+		_apartados.append(c)
+		enemigos_apartados += 1
+		var lado := Vector3(-dir.z, 0.0, dir.x)
+		if lado.dot(d) < 0.0:
+			lado = -lado
+		c.recibir_golpe_cuerpo((lado * 0.8 + dir).normalized(), DANO_A_ENEMIGOS, EMPUJE_A_ENEMIGOS)
+		PlayLog.event("verraco_aparta", {"a": c.nombre})
+
+
+## Lo que mueve al estrellarse contra ello: un barril sale rodando (encendido, explota ahí) y una roca, una casilla.
+func _golpear_objeto(punto: Vector3) -> void:
+	var c: Vector2i = Terreno3D.celda_de(punto)
+	var d: Vector2i = BloqueEmpujable3D.dir_cardinal(dir)
+	for n in get_tree().get_nodes_in_group(Barril3D.GRUPO_BARRILES):
+		if n is Barril3D and is_instance_valid(n) and (n as Barril3D).celda == c and not (n as Barril3D).explotado:
+			preload("res://objetos/rodar_3d.gd").golpear(n as Barril3D, d)
+			return
+	var b: BloqueEmpujable3D = BloqueEmpujable3D.en(c)
+	if b != null and is_instance_valid(b) and b.material == "roca":
+		b.golpear(d)
+
+
+## Una explosión de barril que lo alcanza (`Barril3D._danar`). Con barda, cuenta como un golpe de su debilidad (la madera arde, la piedra se parte) y lo aturde; sin ella, le hiere.
+func recibir_explosion(_punto: Vector3, dano: float = 35.0) -> void:
+	if fase == Fase.MUERTO or not Choques.JABALI:
+		return
+	_quitar_aviso()
+	if not sin_armadura:
+		_golpe_debilidad()
+	else:
+		recibir(dano)
+	if fase != Fase.MUERTO:
+		_cambiar(Fase.ATURDIDO)
+
+
 ## Qué hay en `p` que le pare: «muro» (terreno sólido o bloqueado), «barrera» (una SolidezV2 de la jugadora), «agua» (honda) o «» (nada).
 func _obstaculo(p: Vector3) -> String:
 	var c: Vector2i = Terreno3D.celda_de(p)
@@ -315,9 +377,19 @@ func _obstaculo(p: Vector3) -> String:
 	var l: Lanzador3D = lanzador()
 	if l != null and l.solidez_en(Vector3(p.x, Terreno3D.y_pies(c) + 0.8, p.z)) != null:
 		return "barrera"
+	if l != null and _muro_de_fuego_en(l, p):
+		return "fuego"                                   # 19/12 (Bosque 02: jabalíes que piden muro): el muro de fuego de la jugadora también le para
 	if Lanzador3D.es_agua(c):
 		return "agua"
 	return ""
+
+
+## La punta ya incluye RADIO_CUERPO. No sumar el radio dos veces ni excluir la casilla propia.
+func _muro_de_fuego_en(l: Lanzador3D, p: Vector3) -> bool:
+	for z: Lanzador3D.ZonaV2 in l._zonas_v2:
+		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.elemento == "fuego" and z.has_meta("muro_geo") and z.vida > 0.0 and z.toca_muro(p):
+			return true
+	return false
 
 
 ## Distancia libre (u) por delante, en `dir`, hasta `maximo`.
@@ -338,16 +410,19 @@ func _chocar(que: String, punto: Vector3) -> void:
 		return
 	choques += 1
 	ultimo_choque = que
+	if que == "muro" and Choques.JABALI:
+		_golpear_objeto(punto)
 	if que == "barrera":
 		var l: Lanzador3D = lanzador()
 		if l != null:
 			l.solidez_para(Vector3(punto.x, Terreno3D.y_pies(Terreno3D.celda_de(punto)) + 0.8, punto.z), DANO_BARRERA)
 	_temblar(TEMBLOR_CHOQUE)
 	Sensacion3D.golpe_sordo(self)
+	if que == "fuego" and not sin_armadura and String(DEBILIDAD.get(barda, "")) == "fuego":
+		_golpe_debilidad()                               # 19/12: entrar en el muro de fuego chamusca la barda de madera (cuenta como su debilidad)
 	if not sin_armadura:
 		placas_rotas = mini(placas_rotas + 1, PLACAS)
 		_pintar_placas()
-		Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), "¡Placa rota! (%d/%d)" % [placas_rotas, PLACAS], COLOR_PLACA, 1.1)
 	PlayLog.event("verraco_choca", {"contra": que, "placas": placas_rotas})
 	choca.emit(placas_rotas)
 	if not sin_armadura and placas_rotas >= PLACAS:
@@ -362,7 +437,6 @@ func _chocar(que: String, punto: Vector3) -> void:
 func _soltar_armadura() -> void:
 	sin_armadura = true
 	_temblar(TEMBLOR_CHOQUE * 1.5)
-	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.2, 0), "¡Cae la armadura!", COLOR_DANO, 1.3)
 	PlayLog.event("verraco_expuesto", {})
 	expuesto.emit()
 
@@ -382,8 +456,7 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 			return
 		golpes_sin_efecto += 1
 		Sensacion3D.golpe_sordo(self)
-		if golpes_sin_efecto % 3 == 1:
-			Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), "Armadura", Contacto.COLOR_INEFICAZ, 0.9)
+		_pulso_placas(false)
 		return
 	var d: float = hechizo.dano if hechizo != null else 0.0
 	if d <= 0.0 and rune_data != null and rune_data.get("damage") != null:
@@ -404,20 +477,41 @@ func _golpe_debilidad() -> void:
 		_soltar_armadura()
 		return
 	agrietada = true
-	_pintar_grietas()
-	var texto: String = "¡Se agrieta!" if barda == "piedra" else "¡Se chamusca!"
-	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), texto, COLOR_DANO, 1.1)
+	_pulso_placas(true)
 	PlayLog.event("verraco_agrieta", {"barda": barda})
 	se_agrieta.emit()
 
 
-func _pintar_grietas() -> void:
-	var hay_grietas: bool = not _piezas_grietas.is_empty()
+## Las placas reflejan un golpe bloqueado y vuelven al estado que tenían.
+## Si ceden, se ve el cambio de material incluso después del destello.
+func _pulso_placas(debilidad: bool) -> void:
+	if _reaccion_barda == null:
+		_reaccion_barda = ShaderMaterial.new()
+		_reaccion_barda.shader = preload("res://presentacion/vfx/reaccion_barda.gdshader")
+		_reaccion_barda.set_shader_parameter("ruido", preload("res://assets/vfx/lelu_noise/T_CloudNoise_Tiled.png"))
+		_reaccion_barda.set_shader_parameter("carbon", COLOR_CHAMUSCADO)
+		_reaccion_barda.set_shader_parameter("piedra", barda == "piedra")
+	if _pulso_barda != null:
+		_pulso_barda.kill()
+	_reaccion_barda.set_shader_parameter("danada", agrietada)
+	_reaccion_barda.set_shader_parameter("golpe", 1.0 if debilidad else 0.0)
+	_reaccion_barda.set_shader_parameter("bloqueo", 0.0 if debilidad else 1.0)
+	_pintar_grietas(true)
+	_pulso_barda = create_tween()
+	var parametro := "golpe" if debilidad else "bloqueo"
+	_pulso_barda.tween_property(_reaccion_barda, "shader_parameter/" + parametro, 0.0, 0.72 if debilidad else 0.24)
+	_pulso_barda.tween_callback(_pintar_grietas)
+
+
+func _pintar_grietas(pulso: bool = false) -> void:
+	var rotas := agrietada and not _piezas_grietas.is_empty()
+	var capa := _reaccion_barda if pulso or (agrietada and not rotas) else null
 	for m in _piezas_sanas:
-		m.visible = not (agrietada and hay_grietas)
-		m.material_overlay = _mat_chamuscado if agrietada and not hay_grietas else null
+		m.visible = not rotas
+		m.material_overlay = capa
 	for m in _piezas_grietas:
-		m.visible = agrietada
+		m.visible = rotas
+		m.material_overlay = capa
 
 
 func recibir(d: float) -> void:
@@ -460,6 +554,10 @@ func reiniciar() -> void:
 	sin_armadura = false
 	golpes_debilidad = 0
 	agrietada = false
+	if _pulso_barda != null:
+		_pulso_barda.kill()
+		_pulso_barda = null
+	_reaccion_barda = null
 	_apagar_quemado()
 	_pintar_placas()
 	_pintar_grietas()
@@ -500,7 +598,7 @@ func _placa(nombre: String, mat: Material, padre: Node3D, partes: Array) -> void
 	n.name = nombre
 	padre.add_child(n)
 	for pt in partes:
-		_caja(nombre + "_p", pt[0], pt[1], mat, n)
+		_piezas_sanas.append(_caja(nombre + "_p", pt[0], pt[1], mat, n))
 	_placas.append(n)
 
 
@@ -606,10 +704,6 @@ func _montar_barda() -> bool:
 				ba.add_child(m)
 				(par[1] as Array).append(m)
 		_placas.append(ba)
-	_mat_chamuscado = StandardMaterial3D.new()
-	_mat_chamuscado.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat_chamuscado.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat_chamuscado.albedo_color = COLOR_CHAMUSCADO                          # madera chamuscada (no hay modelo quemado)
 	_pintar_grietas()
 	return not _placas.is_empty()
 
@@ -656,8 +750,14 @@ func _poner_clip(nombre: String) -> void:
 	clip_actual = nombre
 	_ap.speed_scale = VEL_CLIP_GALOPE if nombre == String(CLIPS.get("embiste", "")) else 1.0
 	_ap.play(nombre, 0.15)
-	if nombre == String(CLIPS.get("aturdido", "")) and _ap.has_animation(String(CLIPS.get("acecha", ""))):
-		_ap.queue(String(CLIPS.get("acecha", "")))
+
+
+## Aturdido: cuando acaba el clip del golpe, la cabeza caída hasta que se recupera (`clip_actual` sigue siendo el de aturdido).
+func _cabeza_caida() -> void:
+	var caida: String = String(CLIPS.get("pose", ""))
+	if _ap == null or _ap.is_playing() or not _ap.has_animation(caida):
+		return
+	_ap.play_section(caida, ATURDIDO_CAIDA.x, ATURDIDO_CAIDA.y, 0.2)
 
 
 ## El jabalí de primitivas de antes (MODELO_JABALI = false o sin GLB).
@@ -764,8 +864,7 @@ func _apagar_quemado() -> void:
 	_lenguas_quemado.clear()
 	if _brasas_quemado != null and is_instance_valid(_brasas_quemado):
 		_brasas_quemado.emitting = false
-		var b: GPUParticles3D = _brasas_quemado
-		get_tree().create_timer(1.2, false).timeout.connect(func() -> void: if is_instance_valid(b): b.queue_free())
+		get_tree().create_timer(1.2, false).timeout.connect(_brasas_quemado.queue_free)
 	_brasas_quemado = null
 	_mat_quemado = null
 
@@ -919,6 +1018,8 @@ func _animar(_delta: float) -> void:
 		if fase == Fase.ACECHA and _lejos and _ap != null and _ap.has_animation(String(CLIPS.get("pasta", ""))):
 			clave = "pasta"
 		_poner_clip(String(CLIPS.get(clave, "")))
+		if fase == Fase.ATURDIDO:
+			_cabeza_caida()
 		_raiz.rotation.x = inclina * 0.5
 		var flash: Material = _mat_destello if _destello > 0.0 else _mat_quemado
 		for m in _mallas_modelo:

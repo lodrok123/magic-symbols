@@ -1,0 +1,46 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Química: ruinas"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "qe_muro_rojo"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "qe_polvorin"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "qe_mecha_tres"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "tesoro"
+    }
+  ]
+}

@@ -124,15 +124,14 @@ func _parte_b() -> void:
 				break
 	# El portón es una puerta con llave: sin la nota, llegar hasta él no lo abre (y avisa).
 	colocar_jugador(porton + Vector2i(0, 2))
-	await _empujar_hacia(porton, 4.0)             # 26/12: con 2 s se quedaba a 2,4 u, sin llegar a tocarlo (se toca a 1,9): el portón estaba bien
-	# 26/12: no se mira la casilla: desde el 17/12 se choca con el modelo, y la hoja está en el centro de la suya. Lo que cuenta es que no la cruza.
-	_ok("B sin la nota, tocar el portón no lo abre", not bool(n_porton.get("abierta")) and int(n_porton.get("intentos_sin_llave")) > 0 and jugador.global_position.z > (n_porton as Node3D).global_position.z + 0.3, "intentos %s" % str(n_porton.get("intentos_sin_llave")))
+	await _empujar_hacia(porton, 2.0)
+	_ok("B sin la nota, tocar el portón no lo abre", not bool(n_porton.get("abierta")) and int(n_porton.get("intentos_sin_llave")) > 0 and celda_jugador().y > porton.y, "intentos %s" % str(n_porton.get("intentos_sin_llave")))
 	_ok("B la nota aparece al encender el farol", not bool(n_nota.get("es_oculto")))
 	_ok("B la nota se coge", bool(n_nota.call("abrir")))
 	await avanzar_s(3.0)
 	_ok("B cogerla pone global.biosbardo.nota", Flags.i().tiene("global.biosbardo.nota"))
 	colocar_jugador(porton + Vector2i(0, 2))
-	await _empujar_hacia(porton, 4.0)
+	await _empujar_hacia(porton + Vector2i(0, 1), 1.5)
 	await avanzar_s(1.5)
 	_ok("B con la nota, al llegar al portón se abre", bool(n_porton.get("abierta")))
 	colocar_jugador(porton + Vector2i(0, 2))

@@ -16,8 +16,8 @@ const R: float = 0.15                ## u: radio del cuerpo en su parte más gru
 const H: float = 0.36                ## u: alto de la espina del cuerpo
 const ANILLOS: int = 22
 const LADOS: int = 18
-const BAJA_CUERPO: float = 0.17      ## u que el cuerpo baja respecto al nodo (el nodo flota a 0,3 del suelo: la base queda a ~0,13)
-const CHARCO_R: float = 0.24         ## u: radio medio del charco
+const BAJA_CUERPO: float = 0.10      ## u que el cuerpo baja respecto al nodo (el nodo flota a 0,3 del suelo: la base queda a ~0,2, despegada del charco)
+const CHARCO_R: float = 0.19         ## u: radio medio del charco
 const ESTIRON_MAX: float = 0.9       ## al imantarse, la gota se alarga hasta × (1 + esto) hacia ella...
 const VEL_ESTIRON: float = 14.0      ## ...cuando va a esta velocidad (u/s, la máxima del imán)
 ## Perfil (v de 0 a 1 por la espina): radio × R, desvío lateral × R y caída de la punta × H. La punta se dobla y cae un poco, como en el dibujo.
@@ -26,23 +26,40 @@ const PERFIL: Array = [
 	[0.50, 0.78, 0.03, 0.0], [0.62, 0.58, 0.10, 0.0], [0.72, 0.43, 0.24, 0.02], [0.80, 0.33, 0.44, 0.06],
 	[0.87, 0.26, 0.66, 0.12], [0.93, 0.20, 0.86, 0.20], [1.00, 0.13, 1.02, 0.30]]
 
+## 23/12/2026 (playtest de Pablo en la Prisión Moura: «esta textura tiene muy mala calidad»): a oscuras la gota salía mate y plana, y el charco, del mismo azul, parecía el ala de un sombrero.
+## Ahora lleva su propia luz: degradado de tinta honda a clara, contorno encendido, dos brillos de cristal fijos a la vista y un remolino que corre. El charco es tinta casi negra con el filo claro.
 const SHADER: String = """
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;   // sin cull: el torno se hace a mano y así no depende del sentido de los triángulos
 uniform vec4 color : source_color = vec4(0.30, 0.55, 1.0, 1.0);
 uniform float remolino = 1.0;       // 0 = sin remolino (el charco)
-uniform float emision = 0.28;
+uniform float emision = 1.0;
 void fragment() {
-	vec3 base = color.rgb * 0.62;
-	vec3 claro = mix(color.rgb, vec3(1.0), 0.25);
-	float espiral = sin((UV.x * 2.0 + UV.y * 1.7) * 6.2831);
-	float banda = smoothstep(0.55, 0.95, espiral) * remolino;
-	float borde = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
-	ALBEDO = mix(mix(base, claro, banda * 0.75), base * 0.6, borde * 0.6);
-	ROUGHNESS = 0.12;
-	SPECULAR = 0.8;
-	METALLIC = 0.0;
-	EMISSION = color.rgb * emision * (0.6 + 0.4 * banda);
+	vec3 n = normalize(NORMAL);
+	float cara = clamp(abs(dot(n, normalize(VIEW))), 0.0, 1.0);
+	vec3 honda = color.rgb * color.rgb * 0.30;
+	vec3 clara = mix(color.rgb, vec3(0.75, 0.93, 1.0), 0.35);
+	if (remolino > 0.0) {
+		float onda = UV.x * 2.0 + UV.y * 1.7 - TIME * 0.22 + 0.10 * sin(UV.y * 14.0 + TIME * 1.3);
+		float veta = pow(0.5 + 0.5 * sin(onda * 6.2831), 5.0);
+		float borde = pow(1.0 - cara, 2.6);
+		vec3 tinta = mix(honda, color.rgb, smoothstep(0.0, 0.85, UV.y) * 0.75 + 0.12);
+		tinta = mix(tinta, clara, veta * 0.38 * cara);
+		vec3 h1 = normalize(vec3(-0.42, 0.58, 0.70));
+		vec3 h2 = normalize(vec3(0.55, -0.30, 0.78));
+		float brillo = smoothstep(0.955, 0.985, dot(n, h1)) + 0.35 * smoothstep(0.93, 0.99, dot(n, h2));
+		ALBEDO = tinta;
+		EMISSION = (tinta * 0.55 + clara * borde * 0.85) * emision + vec3(0.92, 0.98, 1.0) * brillo * 0.9;
+		ROUGHNESS = 0.08;
+		SPECULAR = 0.7;
+	} else {
+		float r = length(UV - vec2(0.5)) * 2.0;
+		float filo = smoothstep(0.84, 0.99, r);
+		ALBEDO = honda * 0.55;
+		EMISSION = (honda * 0.35 + color.rgb * filo * 0.40) * emision;
+		ROUGHNESS = 0.06;
+		SPECULAR = 0.8;
+	}
 }
 """
 
@@ -103,7 +120,7 @@ static func material(color: Color, remolino: float) -> ShaderMaterial:
 	m.shader = _shader
 	m.set_shader_parameter("color", color)
 	m.set_shader_parameter("remolino", remolino)
-	m.set_shader_parameter("emision", 0.28 if remolino > 0.0 else 0.12)
+	m.set_shader_parameter("emision", 1.0)
 	return m
 
 
@@ -192,7 +209,7 @@ static func malla_charco() -> ArrayMesh:
 		return _malla_charco
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n: int = 28
+	var n: int = 48
 	for j in range(n):
 		var a0: float = TAU * float(j) / float(n)
 		var a1: float = TAU * float(j + 1) / float(n)
@@ -208,5 +225,5 @@ static func malla_charco() -> ArrayMesh:
 
 
 static func _borde_charco(a: float) -> Vector3:
-	var r: float = CHARCO_R * (1.0 + 0.16 * sin(3.0 * a + 0.4) + 0.09 * sin(5.0 * a + 1.3) + 0.05 * sin(8.0 * a))
+	var r: float = CHARCO_R * (1.0 + 0.07 * sin(3.0 * a + 0.4) + 0.035 * sin(5.0 * a + 1.3))
 	return Vector3(cos(a) * r, 0.0, sin(a) * r)

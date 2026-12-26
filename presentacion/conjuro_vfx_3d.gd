@@ -73,7 +73,7 @@ void fragment() {
 	float arco = step(t, progreso);
 	float cabeza = smoothstep(progreso - 0.07, progreso, t) * step(t, progreso);
 	float inte = seg(r, 0.56, 0.60, s) * smoothstep(0.3, 0.9, progreso);
-	float marca = seg(r, 0.64, 0.80, s) * step(fract(t * marcas), 0.13) * smoothstep(0.4, 1.0, progreso);
+	float marca = seg(r, 0.64, 0.80, s) * step(fract(t * marcas), 0.13) * step(0.5, marcas) * smoothstep(0.4, 1.0, progreso);
 	float disco = smoothstep(0.55, 0.0, r) * 0.28 * progreso;
 	float m = ext * arco + ext * cabeza * 1.4 + inte + marca * 0.85 + disco;
 	vec3 col = mix(color.rgb, mota.rgb, clamp(ext * cabeza + marca, 0.0, 1.0)) * (1.6 + destello * 2.0) + vec3(destello * 0.6);

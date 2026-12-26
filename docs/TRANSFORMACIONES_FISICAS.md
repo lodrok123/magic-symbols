@@ -126,7 +126,6 @@ El [receptor del terreno](../mundo/reacciones_suelo_3d.gd) también distingue ag
 | viento | helada | ventisca | — | ventisca | ventisca | — |
 | naturaleza | barro | helada | barro | zarzas | zarzas | — |
 | viento | zarzas | helada | zarzas | — | limpia | — |
-| agua | mojada | — | mojada | helada | — | — |
 | agua | quemada | — | — | mojada, vapor | vapor | vapor |
 | agua | — | — | — | mojada | — | — |
 | hielo | — | — | mojada | helada | — | — |

@@ -25,6 +25,7 @@ const ACCIONES: Array = [
 	{"id": "cambiar_consumible", "texto": "Cambiar consumible", "teclas": [KEY_R]},
 	{"id": "lanzar_objeto", "texto": "Lanzar objeto de la rueda", "teclas": [KEY_G]},     # 10/11: lanza el lanzable elegido hacia el ratón (`Lanzables`)
 	{"id": "mochila", "texto": "Mochila", "teclas": [KEY_I]},
+	{"id": "equipo", "texto": "Vestuario y brazal", "teclas": [KEY_B]},
 	{"id": "misiones", "texto": "Misiones", "teclas": [KEY_J]},
 	{"id": "mapa", "texto": "Mapa", "teclas": [KEY_M]},           # 2/12 (interfaz, tanda 3): abre el libro en su página de Mapa
 	{"id": "libro", "texto": "Libro de hechizos", "teclas": [KEY_T, KEY_H]},     # 4/12 (Pablo): T y H abren el libro (project.godot lo lleva así)
@@ -306,3 +307,9 @@ static func leer(c: ConfigFile) -> void:
 				codigos.append(int(x))
 		if not codigos.is_empty():
 			poner_teclas(id, codigos)
+	# Los ajustes anteriores a Equipo podían asignar B a otra acción.
+	if not c.has_section_key(SECCION,"equipo") and accion_de_tecla(KEY_B,"equipo")!="":
+		for alternativa in [KEY_K,KEY_N,KEY_U,KEY_O,KEY_P,KEY_Y]:
+			if accion_de_tecla(alternativa)=="":
+				poner_teclas("equipo",[alternativa])
+				break

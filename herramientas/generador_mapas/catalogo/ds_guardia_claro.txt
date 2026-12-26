@@ -1,0 +1,22 @@
+; catalogo ds_guardia_claro
+; titulo La mecha viajera
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; solo_mano si
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; pide encender ambas hogueras
+#############
+#...........#
+#.T.......T.#
+#.T.........#
+#...........#
+#...........#
+#...........#
+.............
+; pieza izq brasero 2 2
+; pieza der brasero 10 2
+; pieza guia brasero 2 3 ruta=10,3 vel=4.5
+; pieza cofre cofre 6 1 aparece_si=izq.encendido+der.encendido abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

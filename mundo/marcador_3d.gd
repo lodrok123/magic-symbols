@@ -242,7 +242,7 @@ func _visual_personaje() -> Node3D:
 	var pj: Script = load("res://jugador/pj_3d.gd") as Script
 	if juego == null or pj == null:
 		return null
-	var k: Dictionary = juego.get_script_constant_map()
+	var k: Dictionary = ConstantesGuion.de(juego)
 	var modelos: Dictionary = pj.get_script_constant_map().get("MODELO_DE", {})
 	return Pieza3D.visual_personaje(k.get(String(PJ_DE_LETRA[letra]), []), k.get("ALTO_PJ", {}), modelos)
 

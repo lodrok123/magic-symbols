@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://je6ap1goq7gi"
+path="res://.godot/imported/luz_lejos.glsl-1a703a48e033f486d062d22d4d4ad2bf.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/luz_lejos.glsl"
+dest_files=["res://.godot/imported/luz_lejos.glsl-1a703a48e033f486d062d22d4d4ad2bf.res"]
+
+[params]
+

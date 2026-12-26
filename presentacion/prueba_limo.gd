@@ -37,7 +37,7 @@ func _ready() -> void:
 	principal.position = Vector3(0.0, 0.0, 1.6)
 	limos.append(principal)
 	# Segunda fila (limo de tinta viva, 8/12): la silueta de los elementos que no salen en la primera fila. Índices 8 en adelante.
-	for ex in [["tierra", -4.0], ["hielo", -2.6], ["rayo", -1.2], ["viento", 0.2]]:
+	for ex in [["tierra", -4.0], ["hielo", -2.6], ["rayo", -1.2], ["viento", 0.2], ["sonido", 1.65], ["naturaleza", 3.15]]:
 		var lx := LimoVisual3D.new()
 		add_child(lx)
 		lx.position = Vector3(ex[1], 0.0, -3.4)
@@ -122,7 +122,7 @@ func _interfaz() -> void:
 	var capa := CanvasLayer.new()
 	add_child(capa)
 	_rotulo = Label.new()
-	_rotulo.text = "LIMO (prueba visual)   limo de pruebas = el de delante\n1 fuego · 2 agua · 3 rayo · 4 hielo · 5 tierra · 0 neutro · repite el mismo: crece\nEspacio saltar · G golpe · D dividir (grande→2 normales, normal→2 pequeños) · C congelar / descongelar"
+	_rotulo.text = "LESMAS (prueba visual)   Controlas la lesma de delante\n1 fuego · 2 agua · 3 rayo · 4 hielo · 5 tierra · 6 viento · 7 sonido · 8 naturaleza · 0 neutro · repite el mismo: crece\nEspacio saltar · G golpe · D dividir (grande→2 normales, normal→2 pequeñas) · C congelar / descongelar"
 	_rotulo.position = Vector2(16.0, 12.0)
 	_rotulo.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
 	_rotulo.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -140,6 +140,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		KEY_3: principal.cargar("rayo")
 		KEY_4: principal.cargar("hielo")
 		KEY_5: principal.cargar("tierra")
+		KEY_6: principal.cargar("viento")
+		KEY_7: principal.cargar("sonido")
+		KEY_8: principal.cargar("naturaleza")
 		KEY_0: principal.cargar("")
 		KEY_SPACE:
 			principal.saltar(Vector3.RIGHT if principal.position.x < 3.0 else Vector3.LEFT)

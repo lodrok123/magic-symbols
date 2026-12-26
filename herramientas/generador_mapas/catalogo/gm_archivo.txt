@@ -1,0 +1,25 @@
+; catalogo gm_archivo
+; titulo El archivo hundido
+; tipo premio
+; necesita tierra+suelo | tierra+suelo+flecha
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto cofre.abierto
+; diseno Gondemunde · Regreso. En el archivo se ha hundido la galería. Una losa de presión gobierna la escalera lateral.
+; alternativa A Deja tierra sobre el pedal para abrir la reja del paso estrecho.
+; alternativa B Construye tu propia pasarela hacia el archivo con Tierra, Suelo y Flecha.
+#########
+#.......#
+#.......#
+#R#_____#
+#.#_____#
+#.......#
+#.......#
+#.......#
+.........
+; pieza paso puerta 1 3 modelo=reja
+; pieza placa pulsador 3 5 modo=presencia peso=1
+; puzle abre cuando=placa.pulsado hace=paso.abrir
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:35

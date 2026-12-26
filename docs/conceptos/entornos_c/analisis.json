@@ -1,0 +1,24 @@
+{
+  "fecha": "2026-12-19",
+  "titulo": "Conceptos de entorno · Terrafina y Bosque 01 · C",
+  "juego": false,
+  "etiqueta_recomendacion": "Concepto visual",
+  "puzles": {
+    "terrafina": {
+      "existe": "El pasadizo enterrado. Piedra cálida en la ruta y roca fría en las paredes. La base del muro sigue señalando el límite cuando la cámara rebaja su parte superior.",
+      "falta": "Revisar con jugadores nuevos la orientación al llegar a los cruces.",
+      "riesgo": "Una puerta puede parecer cerrada desde arriba si el dintel tapa la hoja. Un ramal obligatorio puede parecer opcional si la luz solo sigue la calzada.",
+      "mejora": "Desde el cruce debe verse el giro hacia la vagoneta. En el cristal deben distinguirse el acceso, la veta y el receptor. Al abrir cada puerta se ve suelo transitable entre las jambas.",
+      "coste": "sin estimar",
+      "recomendacion": "aceptar"
+    },
+    "bosque01": {
+      "existe": "El bosque recupera las ruinas. Agrupar los árboles en los límites. Concentrar la vegetación en cantos y juntas y dejar despejados los huecos de tiro. Evitar banderas, emblemas ornamentales y muros invisibles.",
+      "falta": "Revisar con jugadores nuevos la orientación al llegar a los cruces.",
+      "riesgo": "La hiedra puede ocultar un objetivo. Una abertura baja puede confundirse con un paso a pie. El follaje entre la elfa y la cámara puede esconder la ruta.",
+      "mejora": "Desde el camino deben reconocerse las entradas de los santuarios. En Rebote la magia atraviesa los pretiles bajos y la elfa los rodea. Cada raíz encendida se distingue de sus vecinas.",
+      "coste": "sin estimar",
+      "recomendacion": "aceptar"
+    }
+  }
+}

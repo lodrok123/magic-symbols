@@ -29,6 +29,7 @@ const AJENAS: PackedStringArray = ["tinta_jefe", "tinta_secreto"]
 ## Lo último que `aplicar_todas` dejó puesto en el libro, para poder quitarlo y volver a la base que fijó el nivel (ver `_sumar`).
 static var _libro_puesto: Dictionary = {"max_pages": -1, "max_sigils_per_page": -1}
 static var _libro_sumado: Dictionary = {"max_pages": 0, "max_sigils_per_page": 0}
+static var minimo_huecos_ruta: int = 0  ## Capacidad mínima del mapa activo, también al recalcular tras cargar.
 const HUECOS_MAX: int = 6                ## huecos de glifo por página como mucho (los seis de la corona del libro avanzado)
 
 
@@ -117,7 +118,7 @@ static func _fijar_huecos(engarces: int) -> void:
 
 static func _huecos_con(base: int, engarces: int) -> int:
 	if Repertoire.engarce_suma:
-		return mini(base + engarces, HUECOS_MAX)       # 17/12: ruta de la demo, cada engarce un hueco más sobre la base
+		return mini(maxi(base + engarces, minimo_huecos_ruta), HUECOS_MAX)       # 17/12: ruta de la demo, cada engarce un hueco más sobre la base
 	return maxi(base, mini(1 + engarces, HUECOS_MAX))
 
 

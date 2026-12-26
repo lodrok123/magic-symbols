@@ -1,0 +1,128 @@
+{
+ "original": "escenas/puzle.gd",
+ "indice": [
+  "",
+  "## ---------------------------------------------------------------------------------------------------------------------",
+  "## ESTRUCTURA DEL ARCHIVO (21/12/2026): este script se partió en una cadena de herencia, sin cambiar nada de lo que hace.",
+  "## Cada capa extiende la anterior; este archivo es la última y conserva el `class_name Puzle3D`, la documentación de arriba,",
+  "## el ciclo de vida del nodo (`_ready`, `iniciar`, `al_reaparecer`, `_process`) y la API pública que se consulta desde fuera.",
+  "##   escenas/puzle/puzle_datos.gd    señal, tablas (SENALES, CONDICIONES, ACCIONES, CLAVES…), constantes, estado, Pieza",
+  "##   escenas/puzle/puzle_bancal.gd   BancalPuzle",
+  "##   escenas/puzle/puzle_clases.gd   PuertaPuzle, VigiaPuzle, CerrojoPuzle, CofrePuzle",
+  "##   escenas/puzle/puzle_lector.gd   lector estático del texto (parsear, _leer_*, _valor, _resolver…)",
+  "##   escenas/puzle/puzle_reglas.gd   consultas y avisos, circuitos, conexiones, condiciones y acciones (_ejecutar)",
+  "##   escenas/puzle/puzle_piezas.gd   creación de las piezas (_crear y lo que monta)",
+  "## Las constantes y funciones estáticas heredadas se leen por el nombre de clase (`Puzle3D.CLAVES`). OJO: `get_script_constant_map()`,",
+  "## `get_script_method_list()` y `source_code` de ESTE script solo devuelven lo suyo, no lo heredado: recorre `get_base_script()`.",
+  "## ---------------------------------------------------------------------------------------------------------------------"
+ ],
+ "ignorar": [],
+ "capas": [
+  {
+   "archivo": "escenas/puzle/puzle_datos.gd",
+   "cabecera": "Puzle3D, capa 1 de 6 (la más baja): datos. Señal, tablas (SENALES, CONDICIONES, ACCIONES, CLAVES…), constantes, estado de la instancia y las clases simples (Pieza, BlancoBancal, BocaSurco).",
+   "miembros": [
+    "signal:*",
+    "const:*",
+    "static var:*",
+    "var:*",
+    "class:Pieza",
+    "class:BlancoBancal",
+    "class:BocaSurco"
+   ]
+  },
+  {
+   "archivo": "escenas/puzle/puzle_bancal.gd",
+   "cabecera": "Puzle3D, capa 2 de 6: BancalPuzle (los bancales de agua y tierra).",
+   "miembros": [
+    "class:BancalPuzle"
+   ]
+  },
+  {
+   "archivo": "escenas/puzle/puzle_clases.gd",
+   "cabecera": "Puzle3D, capa 3 de 6: clases internas de PuertaPuzle, VigiaPuzle, CerrojoPuzle y CofrePuzle.",
+   "miembros": [
+    "class:PuertaPuzle",
+    "class:VigiaPuzle",
+    "class:CerrojoPuzle",
+    "class:CofrePuzle"
+   ]
+  },
+  {
+   "archivo": "escenas/puzle/puzle_lector.gd",
+   "cabecera": "Puzle3D, capa 4 de 6: el lector estático del texto del puzle (parsear, _leer_*, _valor, _resolver…) y los ayudantes estáticos.",
+   "miembros": [
+    "static func:*"
+   ]
+  },
+  {
+   "archivo": "escenas/puzle/puzle_reglas.gd",
+   "cabecera": "Puzle3D, capa 5 de 6: consultas y avisos, circuitos, conexiones y ejecución de reglas (_enlazar, _conectar, _cumple, _ejecutar…).",
+   "miembros": [
+    "func:_enlazar",
+    "func:_abrir_cauce",
+    "func:_apagar_fuente",
+    "func:_helar",
+    "func:_montar_circuitos",
+    "func:_conectar",
+    "func:_callable_de",
+    "func:_disparar",
+    "func:cumple_expr",
+    "func:_cumple_termino",
+    "func:_roca_enfriada_en",
+    "func:_cumple",
+    "func:_estado_goblin",
+    "func:_ejecutar",
+    "func:_avisar",
+    "func:_avisar_pieza",
+    "func:_abrir_celdas",
+    "func:_contenedor",
+    "func:nodo",
+    "func:pieza",
+    "func:_pintar_avisos",
+    "func:_casilla_valida",
+    "func:_hay_agua"
+   ]
+  },
+  {
+   "archivo": "escenas/puzle/puzle_piezas.gd",
+   "cabecera": "Puzle3D, capa 6 de 6: creación de las piezas (_crear y lo que monta: terrazas, cortinas de agua, cuerpos, azar…).",
+   "miembros": [
+    "func:_crear",
+    "func:_montar_recolectables_azar",
+    "func:reparto_azar",
+    "re:^_colocar",
+    "func:_rotulo_muestrario",
+    "func:_cuerpo_jugadora",
+    "func:_bloquear_huella",
+    "func:_bloquear_caja",
+    "func:_apagar_verde",
+    "func:_params_agua_cortina",
+    "func:_levantar_terraza",
+    "func:_forma_cortinas",
+    "func:_forma_ancha",
+    "func:_poner_bordes",
+    "func:_ocultar_piedra_canal",
+    "func:_fondo",
+    "func:_reactivo",
+    "func:_encendible_en",
+    "func:_vano_recto"
+   ]
+  }
+ ],
+ "original_miembros": [
+  "func:_ready",
+  "func:_arrancar",
+  "func:iniciar",
+  "func:_restaurar_glifos",
+  "func:_leer_archivo",
+  "func:piezas",
+  "func:pieza_en",
+  "func:puzle",
+  "func:reglas",
+  "func:_vigilar_reaparecer",
+  "func:al_reaparecer",
+  "func:_cambiar_nodo",
+  "func:_process"
+ ]
+}

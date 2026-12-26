@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Lámina · Víbora hocicuda</title>
+<style>body{margin:0;background:#f3ead8}svg{display:block}text{font-family:"Segoe UI",Arial,sans-serif;fill:#3a2b24}
+.t{font-weight:700}.v{fill:#2f6a4a;font-weight:700}.g{fill:#75655a}</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1800" height="1790" viewBox="0 0 1800 1790"></svg>
+<script>
+const S=document.getElementById('s');let H='';
+const C={os:'#3b2119',te:'#a9553a',lu:'#c9774f',vi:'#e3c39c',hu:'#eee0c6',ti:'#c9a57c',tid:'#a98259',losa:'#b9b7ab',mu:'#5f544b',agua:'#74b3bd',rojo:'#cf3f2d',mor:'#6a3f98',ver:'#2f6a4a'};
+const T=(x,y,s,z=20,c='',a='start')=>{H+=`<text x="${x}" y="${y}" font-size="${z}" class="${c}" text-anchor="${a}">${s}</text>`};
+const P=(x,y,ls,z=19,dy=27,c='')=>ls.forEach((l,i)=>T(x,y+i*dy,l,z,c));
+// línea central suave
+function curva(p,n=26){let r=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];
+ for(let k=0;k<n;k++){const t=k/n,q=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);r.push([q(0),q(1)])}}r.push(p[p.length-1]);return r}
+function cinta(c,w,d0,d1){const L=[],R=[];c.forEach((p,i)=>{const a=c[Math.max(0,i-1)],b=c[Math.min(c.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,g=w(i/(c.length-1));
+ L.push([p[0]+nx*g*d0,p[1]+ny*g*d0]);R.unshift([p[0]+nx*g*d1,p[1]+ny*g*d1])});return 'M'+L.concat(R).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z'}
+function calavera(x,y,a,e){H+=`<g transform="translate(${x} ${y}) rotate(${a}) scale(${e})"><path d="M-15 2C-17-15 17-15 15 2C14 8 9 8 8 12L-8 12C-9 8-14 8-15 2Z" fill="${C.hu}" stroke="${C.os}" stroke-width="2.4"/><ellipse cx="-6" cy="0" rx="4.4" ry="5" fill="${C.os}"/><ellipse cx="6" cy="0" rx="4.4" ry="5" fill="${C.os}"/><path d="M0 5l-2 4h4zM-4 9v3M4 9v3" fill="${C.os}" stroke="${C.os}" stroke-width="1.4"/></g>`}
+function cabeza(x,y,a,e,abre){H+=`<g transform="translate(${x} ${y}) rotate(${a}) scale(${e})">`+
+ (abre?`<path d="M0 14C24 26 58 44 88 42C74 22 40 8 12 4Z" fill="${C.vi}" stroke="${C.os}" stroke-width="4"/><path d="M14 4C40 12 60 20 74 32L84 4Z" fill="#8d2b2b"/><path d="M74 6l-4 24-7-24z" fill="#fff" stroke="${C.os}" stroke-width="1.5"/>`
+ :`<path d="M4 10C30 24 66 24 92 12L88 4L10 2Z" fill="${C.vi}" stroke="${C.os}" stroke-width="4"/>`)+
+ `<path d="M-14-20C4-44 44-36 66-22C82-20 98-12 96 2C92 12 70 8 48 10C24 14 4 20-12 19C-30 14-30-12-14-20Z" fill="${C.te}" stroke="${C.os}" stroke-width="4"/>
+ <path d="M-8-20C12-36 40-31 60-19C40-23 14-20-6-8Z" fill="${C.lu}"/>
+ <path d="M74-18C76-34 86-50 104-60C100-42 98-26 94-10Z" fill="${C.hu}" stroke="${C.os}" stroke-width="4"/><path d="M80-24l13-3M84-35l10-4" stroke="#b79f7c" stroke-width="3"/>
+ <path d="M30-22L56-14" stroke="${C.os}" stroke-width="7" stroke-linecap="round"/><ellipse cx="45" cy="-9" rx="9" ry="7" fill="#7fb069" stroke="${C.os}" stroke-width="3"/><ellipse cx="46" cy="-9" rx="2" ry="6" fill="${C.os}"/><circle cx="84" cy="-5" r="2.6" fill="${C.os}"/></g>`}
+function serpiente(p,wm,o={}){const c=curva(p),w=t=>wm*Math.min(1,.12+t*3.2)*(t>.8?1-(t-.8)*1.5:1);
+ H+=`<path d="${cinta(c,t=>w(t)+4,-1,1)}" fill="${C.os}"/><path d="${cinta(c,w,-1,1)}" fill="${C.te}"/><path d="${cinta(c,w,.45,1)}" fill="${C.vi}"/><path d="${cinta(c,w,-.92,-.6)}" fill="${C.lu}"/>`;
+ for(let i=Math.floor(c.length*.2);i<c.length-8;i+=5){const a=c[i-1],b=c[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,g=w(i/(c.length-1));H+=`<path d="M${c[i][0]+nx*g*.5} ${c[i][1]+ny*g*.5}L${c[i][0]+nx*g*.95} ${c[i][1]+ny*g*.95}" stroke="#b98f68" stroke-width="2"/>`}
+ let ac=0;const paso=o.paso||wm*2.2;for(let i=Math.floor(c.length*.17);i<c.length*(o.fin||.9);i++){ac+=Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]);if(ac>paso){ac=0;const b=c[i+1],a=c[i-1],g=w(i/(c.length-1));calavera(c[i][0]+(b[1]-a[1])/Math.hypot(b[0]-a[0],b[1]-a[1])*g*.2,c[i][1]-(b[0]-a[0])/Math.hypot(b[0]-a[0],b[1]-a[1])*g*.2,Math.atan2(b[1]-a[1],b[0]-a[0])*57.3,g/24)}}
+ const f=c[c.length-1];cabeza(f[0],f[1],o.giro||0,o.cab||wm/27,o.abre)}
+function piedra(x,y,e){H+=`<g transform="translate(${x} ${y}) scale(${e})"><path d="M-70 20C-78-14-40-40 4-38C50-36 78-12 70 20C40 34-40 34-70 20Z" fill="#9b8d7d" stroke="${C.os}" stroke-width="4"/><path d="M-50-4C-30-26 20-30 46-12" stroke="#c3b5a2" stroke-width="7" fill="none" stroke-linecap="round"/></g>`}
+function maga(x,y,e){H+=`<g transform="translate(${x} ${y}) scale(${e})"><path d="M-26 0C-24-40-14-62 0-64C14-62 24-40 26 0Z" fill="#b8443a" stroke="${C.os}" stroke-width="4"/><circle cx="0" cy="-74" r="19" fill="#e8c3a0" stroke="${C.os}" stroke-width="4"/><path d="M-23-68C-26-100 26-100 23-68C14-86-14-86-23-68Z" fill="#b8443a" stroke="${C.os}" stroke-width="4"/></g>`}
+function surco(d,w=20){H+=`<path d="${d}" fill="none" stroke="#7d5a3c" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#5a3c27" stroke-width="${w*.4}" stroke-linecap="round"/>`}
+const cuerno=(x,y,e)=>{H+=`<g transform="translate(${x} ${y}) scale(${e})"><path d="M-34 6C-30-12 30-12 36 6Z" fill="${C.tid}" stroke="${C.os}" stroke-width="3"/><path d="M-8-2C-4-26 8-42 26-50C20-32 18-16 16-2Z" fill="${C.hu}" stroke="${C.os}" stroke-width="4"/><path d="M-44-8l-10-9M-30-18l-7-12M42-8l12-8" stroke="${C.tid}" stroke-width="6" stroke-linecap="round"/></g>`};
+// cabecera
+H+=`<rect width="1800" height="1790" fill="#f3ead8"/><rect width="1800" height="118" fill="#1c3b36"/>`;
+H+=`<text x="50" y="42" font-size="20" style="fill:#cfe0c9;font-weight:600">GONDEMUNDE · TERRAZAS SECAS · ENEMIGO</text><text x="48" y="94" font-size="46" style="fill:#fff;font-weight:700">Víbora hocicuda</text><text x="1750" y="50" font-size="19" text-anchor="end" style="fill:#f0c987;font-weight:700">CONCEPTO / SIN PROTOTIPAR</text><text x="1750" y="90" font-size="26" text-anchor="end" style="fill:#fff">¿Por dónde va a salir?</text>`;
+// criatura
+H+=`<rect x="40" y="145" width="1100" height="525" rx="14" fill="#ead9bb"/><path d="M40 520C300 480 700 500 1140 470V656Q1140 670 1126 670H54Q40 670 40 656Z" fill="${C.ti}"/><path d="M40 600C400 570 800 610 1140 570" stroke="${C.tid}" stroke-width="4" fill="none" opacity=".6"/>`;
+H+=`<ellipse cx="560" cy="600" rx="420" ry="30" fill="#8c6748" opacity=".45"/>`;
+serpiente([[110,585],[200,535],[300,575],[400,590],[500,520],[600,505],[690,575],[790,585],[850,500],[835,390],[880,318]],40,{giro:4,cab:1.75,abre:true,paso:92,fin:.93});
+const nota=(x1,y1,x2,y2,t,a='start')=>{H+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${C.os}" stroke-width="2.5"/><circle cx="${x1}" cy="${y1}" r="5" fill="${C.os}"/>`;T(x2+(a=='end'?-8:8),y2+6,t,20,'t',a)};
+nota(1048,225,960,185,'Cuerno: corta la tierra y se ve al excavar','end');nota(590,500,540,400,'Calaveras: dibujo de las escamas','end');nota(1010,385,1000,440,'Colmillos');nota(150,560,130,480,'Cola fina');
+// derecha
+let x=1180;T(x,175,'QUÉ ES',20,'v');P(x,205,['Duerme al sol sobre las piedras calientes.','Cuando te acercas, se entierra y va a por ti.','Bajo tierra no puedes darle: lees el surco,','la haces salir y aprovechas cuando falla.']);
+T(x,340,'TAMAÑO',20,'v');H+=`<path d="M${x} 480H1750" stroke="${C.tid}" stroke-width="4"/>`;maga(x+40,478,1.05);serpiente([[x+120,470],[x+165,458],[x+210,468],[x+255,455],[x+300,462],[x+320,430]],11,{giro:0,cab:.42,paso:34});
+H+=`<path d="M${x+115} 500H${x+375}" stroke="${C.os}" stroke-width="2"/>`;T(x+245,526,'casilla y media',18,'g','middle');T(x+410,440,'Exagerada para',18,'g');T(x+410,464,'que se lea de lejos',18,'g');
+T(x,572,'COLOR',20,'v');[[C.te,'Lomo'],[C.lu,'Luz'],[C.vi,'Vientre'],[C.hu,'Hueso'],['#7fb069','Ojo']].forEach((q,i)=>{H+=`<rect x="${x+i*112}" y="588" width="96" height="44" rx="8" fill="${q[0]}" stroke="${C.os}" stroke-width="2"/>`;T(x+i*112+48,657,q[1],17,'g','middle')});
+// secuencia
+T(50,718,'CÓMO ATACA',22,'v');const px=i=>40+i*435;
+[['1 · Surco','El cuerno abre la tierra hacia ti.','No recibe golpes directos.'],['2 · Asoma','Se echa atrás y marca la franja.','0,55 s para reaccionar.'],['3 · Muerde','Sale recta y no corrige.','Rueda a un lado o usa la guardia.'],['4 · Tendida','Queda estirada 1,2 s.','Es tu momento.']].forEach((q,i)=>{const a=px(i);H+=`<rect x="${a}" y="735" width="415" height="225" rx="12" fill="${C.ti}"/><path d="M${a} 790V747Q${a} 735 ${a+12} 735H${a+403}Q${a+415} 735 ${a+415} 747V790Z" fill="#ead9bb"/>`;T(a+6,994,q[0],23,'t');P(a+6,1022,[q[1],q[2]],19,26)});
+let a=px(0);surco(`M${a+25} 900C${a+80} 870 ${a+130} 915 ${a+215} 885`);cuerno(a+232,884,1);maga(a+355,905,.9);H+=`<path d="M${a+275} 880h30l-9-8m9 8l-9 8" stroke="${C.os}" stroke-width="4" fill="none"/>`;
+const hoyo=(x,y)=>H+=`<ellipse cx="${x}" cy="${y}" rx="48" ry="17" fill="#5a3c27" stroke="${C.tid}" stroke-width="8"/>`;
+a=px(1);H+=`<rect x="${a+130}" y="872" width="262" height="46" fill="${C.rojo}" opacity=".38" stroke="${C.rojo}" stroke-width="3"/>`;maga(a+345,908,.9);hoyo(a+85,898);serpiente([[a+92,896],[a+108,874],[a+62,858],[a+68,828]],16,{giro:-6,cab:.72,abre:true,paso:34});
+a=px(2);H+=`<rect x="${a+110}" y="872" width="282" height="46" fill="${C.rojo}" opacity=".5" stroke="${C.rojo}" stroke-width="3"/>`;hoyo(a+60,896);serpiente([[a+62,894],[a+100,868],[a+165,866],[a+230,874]],17,{giro:4,cab:.75,abre:true,paso:40});maga(a+350,838,.72);H+=`<path d="M${a+318} 890C${a+300} 868 ${a+302} 846 ${a+318} 826l-13 2m13-2l3 12" stroke="${C.mor}" stroke-width="5" fill="none"/>`;
+a=px(3);hoyo(a+68,896);serpiente([[a+70,894],[a+105,880],[a+145,902],[a+200,888],[a+250,904]],17,{giro:16,cab:.75,paso:40});maga(a+365,850,.72);H+=`<path d="M${a+325} 822C${a+290} 815 ${a+255} 825 ${a+225} 862" stroke="${C.mor}" stroke-width="6" stroke-dasharray="10 8" fill="none"/><path d="M${a+212} 830l8-24 8 24 24 8-24 8-8 24-8-24-24-8z" fill="#e2602c"/>`;
+// plano
+T(50,1100,'EL TERCER BANCAL · TRES VÍBORAS Y UNA ACEQUIA',22,'v');
+const M=['#############','#~~~~~~~~~~~#','#..o..K..o..#','#...........#','E.LL...LL...X','#.LL.o.LL...#','#...........#','#############'],c=60,ox=40,oy=1118;
+M.forEach((f,j)=>[...f].forEach((k,i)=>{const X=ox+i*c,Y=oy+j*c,col={'#':C.mu,'~':C.agua,'L':C.losa}[k]||C.ti;H+=`<rect x="${X}" y="${Y}" width="${c}" height="${c}" fill="${col}" stroke="#f3ead8" stroke-width="1.5"/>`;
+ if(k=='o')piedra(X+30,Y+34,.38);if(k=='K')H+=`<rect x="${X+8}" y="${Y+2}" width="44" height="22" fill="#8a5a33" stroke="${C.os}" stroke-width="3"/>`;
+ if(k=='X')H+=`<path d="M${X+8} ${Y+50}C${X+20} ${Y+5} ${X+38} ${Y+55} ${X+52} ${Y+8}M${X+8} ${Y+14}C${X+26} ${Y+50} ${X+36} ${Y+6} ${X+52} ${Y+48}" stroke="#4d6b3a" stroke-width="7" fill="none"/>`;
+ if(k=='E')H+=`<path d="M${X+12} ${Y+30}h34l-11-10m11 10l-11 10" stroke="${C.os}" stroke-width="5" fill="none"/>`}));
+const ce=(i,j)=>[ox+i*c+30,oy+j*c+30];let[sx,sy]=ce(9,2),[fx,fy]=ce(7,3);
+H+=`<rect x="${ox+4*c}" y="${oy+3*c}" width="${c*5}" height="${c}" fill="${C.agua}" opacity=".0"/>`;
+surco(`M${sx-18} ${sy+18}C${sx-40} ${sy+50} ${sx-60} ${sy+50} ${fx+14} ${fy+6}`,13);cuerno(fx+2,fy+6,.55);
+let[tx,ty]=ce(5,4);H+=`<circle cx="${tx}" cy="${ty}" r="19" fill="none" stroke="#e2602c" stroke-width="5"/><circle cx="${tx}" cy="${ty}" r="7" fill="#e2602c"/><path d="M${fx-26} ${fy+16}L${tx+30} ${ty-18}l4-13m-4 13l14 0" stroke="${C.os}" stroke-width="4" stroke-dasharray="9 6" fill="none"/>`;
+let[jx,jy]=ce(3,4);H+=`<circle cx="${jx}" cy="${jy}" r="21" fill="${C.mor}" stroke="#fff" stroke-width="3"/><text x="${jx}" y="${jy+8}" font-size="22" text-anchor="middle" style="fill:#fff;font-weight:700">J</text>`;
+let[kx,ky]=ce(6,2);H+=`<path d="M${kx-14} ${ky+4}l-22 26M${kx+14} ${ky+4}l22 26" stroke="${C.agua}" stroke-width="7" stroke-linecap="round"/>`;
+const ly=1630;[['J','Tú, en losa'],['o','Piedra caliente'],['s','Surco'],['t','Trampa de fuego'],['l','Losa: no excava'],['a','Acequia'],['k','Compuerta'],['z','Zarzas: salida']].forEach((q,i)=>{const X=54+(i%4)*197,Y=ly+Math.floor(i/4)*44;
+ if(q[0]=='J')H+=`<circle cx="${X}" cy="${Y}" r="13" fill="${C.mor}"/>`;if(q[0]=='o')piedra(X,Y,.2);if(q[0]=='s')surco(`M${X-12} ${Y}h24`,11);if(q[0]=='t')H+=`<circle cx="${X}" cy="${Y}" r="11" fill="none" stroke="#e2602c" stroke-width="5"/>`;
+ if(q[0]=='l'||q[0]=='a')H+=`<rect x="${X-13}" y="${Y-13}" width="26" height="26" fill="${q[0]=='l'?C.losa:C.agua}" stroke="${C.os}"/>`;if(q[0]=='k')H+=`<rect x="${X-14}" y="${Y-8}" width="28" height="16" fill="#8a5a33" stroke="${C.os}" stroke-width="2"/>`;if(q[0]=='z')H+=`<path d="M${X-13} ${Y+10}C${X-4} ${Y-20} ${X+4} ${Y+20} ${X+13} ${Y-10}" stroke="#4d6b3a" stroke-width="5" fill="none"/>`;T(X+22,Y+7,q[1],17)});
+// respuestas
+x=880;T(x,1100,'QUÉ PUEDES HACER · NINGUNA ES OBLIGATORIA',22,'v');
+[['Voltereta o guardia','La mordida es roja: se esquiva o se para. Parada, no envenena.'],['Fuego + flecha','Vale mientras toma el sol o cuando queda tendida.'],['Fuego + haz','Recorre todo el cuerpo estirado y acumula calor.'],['Fuego + suelo','La trampa salta cuando el surco pasa por debajo y la saca.'],['Fuego + flecha + pulso','El temblor saca a todas las que estén cerca.'],['Agua o compuerta','En tierra mojada no excava: se retira sin pelear.'],['Subirte a una losa','No puede salir debajo. Tú eliges por dónde te ataca.']].forEach((q,i)=>{const Y=1118+i*70;H+=`<rect x="${x}" y="${Y}" width="880" height="61" rx="9" fill="${i%2?'#eadfc8':'#e5d6b8'}"/><rect x="${x}" y="${Y}" width="7" height="61" fill="${i==5?C.agua:i==6?'#8f8d82':i==0?C.mor:'#e2602c'}"/>`;T(x+22,Y+38,q[0],20,'t');T(x+262,Y+38,q[1],19)});
+T(x,1645,'EN GRUPO',20,'v');T(x+120,1645,'Muerde una cada vez; las demás rodean.',19);
+T(x,1681,'PARA SALIR',20,'v');T(x+130,1681,'Quemar las zarzas. No hace falta matarlas.',19);
+H+=`<path d="M40 1722H1760" stroke="${C.tid}" stroke-width="2"/>`;T(50,1758,'Tiempos y distancias: valores de partida, sin jugar. Dibujada a partir de la descripción del guion (hocicuda, cuerno, calaveras en el lomo).',18,'g');
+S.innerHTML=H;
+</script></body></html>

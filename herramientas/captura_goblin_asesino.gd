@@ -41,11 +41,12 @@ var _tam_fijo: float = 0.0
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	_correr()
 
 
 func _correr() -> void:
-	var a := OS.get_cmdline_user_args()
+	var a: Array = Array(OS.get_cmdline_user_args()).filter(func(x): return not String(x).begins_with("--"))
 	var carpeta: String = a[0] if a.size() > 0 else "res://docs/capturas/goblin_asesino"
 	var solo: PackedStringArray = String(a[1]).split(",") if a.size() > 1 else PackedStringArray()
 	_tam_fijo = float(a[2]) if a.size() > 2 else 0.0      # tercer argumento opcional: tamaño de la cámara fijo (acercar a una figura)

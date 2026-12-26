@@ -10,7 +10,7 @@
 ## leen el MISMO dato. B2 (21/10): la maqueta ya NO tiene su propia imagen de estado (se retiró `_img_estado`); lo único que pinta
 ## por su cuenta es lo «pisado» (hierba aplastada, solo aspecto, caduca en 2 s) en una textura suya de un canal (`_tex_pisado`):
 ## aquí no se guarda porque avisaría a todo el juego a cada paso. El canal A de esta imagen es «segada», que sí es un hecho.
-## Las reglas de paso entre estados (dos aguas hielan, el calor funde el hielo…) están en una TABLA (`TRANSICIONES`), no en `if`.
+## Las reglas de paso entre estados (el hielo sale del frío, no del agua; el calor funde el hielo…) están en una TABLA (`TRANSICIONES`), no en `if`.
 class_name EstadosSuelo3D
 extends RefCounted
 
@@ -103,7 +103,8 @@ const TRANSICIONES: Array = [
 	{"pc2":true,"accion":"sopla","con":"helada","sin":"ventisca","quita":[],"pone":["ventisca"],"efecto":"","rotulo":"ventisca"},
 	{"pc2":true,"accion":"brota","con":"barro","sin":"helada","quita":["barro"],"pone":["zarzas"],"efecto":"","rotulo":"zarzas"},
 	{"pc2":true,"accion":"sopla","con":"zarzas","sin":"helada","quita":["zarzas"],"pone":[],"efecto":"","rotulo":"limpia"},
-	{"accion": "agua", "con": "mojada", "sin": "", "quita": ["mojada"], "pone": ["helada"], "efecto": ""},     # dos aguas hielan
+	# 21/12/2026 (Pablo): se quitó la fila «dos aguas hielan». En la demo no hay sello de hielo y ver aparecer hielo con agua era contraintuitivo:
+	# un segundo agua sobre mojada cae en la fila genérica de abajo y la deja mojada (refresca la humedad; sin aviso nuevo, sin hielo).
 	{"accion": "agua", "con": "quemada", "sin": "", "quita": [], "pone": ["mojada", "vapor"], "efecto": "vapor", "rotulo": "vapor"},   # B3: el agua sobre lo quemado humea (la quemada se queda: eso lo decide su reloj)
 	{"accion": "agua", "con": "", "sin": "", "quita": [], "pone": ["mojada"], "efecto": ""},
 	{"accion": "frio", "con": "", "sin": "", "quita": ["mojada"], "pone": ["helada"], "efecto": ""},
@@ -198,7 +199,7 @@ var _intensidad: Dictionary = {}      ## estado -> Dictionary(Vector2i -> float 
 var _queda: Dictionary = {}           ## estado -> Dictionary(Vector2i -> float s); solo las que caducan
 var _edad: Dictionary = {}            ## estado -> Dictionary(Vector2i -> float s desde que se puso); solo los estados con SUBE
 ## ESCARCHA (21/10): «helada» quiere decir dos cosas. Sobre AGUA es hielo que se pisa y resbala (`Terreno3D.hielo_fisico`: pisable, y_pies,
-## sobre_hielo, es_agua…). Sobre SUELO (dos aguas, un hielo) es solo el estado «helada» de la casilla, para las reglas de puzle y la imagen,
+## sobre_hielo, es_agua…). Sobre SUELO (un hielo) es solo el estado «helada» de la casilla, para las reglas de puzle y la imagen,
 ## y NO cambia cómo se anda ni a qué altura se pisa. Esta lista dice qué casillas con «helada» son del segundo tipo; la llena `aplicar`
 ## (que solo se usa en suelo) y la vacía quien deshiela o convierte la casilla en hielo de verdad (`Terreno3D.poner_helada`).
 var _escarcha: Dictionary = {}        ## Vector2i -> true

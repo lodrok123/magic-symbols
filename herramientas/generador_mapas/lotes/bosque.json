@@ -333,10 +333,10 @@
 		},
 		{
 			"nombre": "BosqueProto02",
-			"descripcion": "Bosque 02 (proto): los puzles de la propuesta. HECHO A MANO desde el 26/12: el .txt manda y la herramienta no lo pisa. Sin Elemental, campamento goblin ni farol móvil (Pablo, 26/12).",
+			"descripcion": "Bosque 02 (proto): los 12 puzles de la propuesta (empujar y fuego; los dos de agua, al final), campamento goblin y sala del jefe (elemental del bosque).",
 			"parametros": {
 				"rotulos_limpios": true,
-				"titulo_nivel": "La Fraga de Cailiag",
+				"titulo_nivel": "Bosque 02 (proto)",
 				"ancho": 96,
 				"alto": 84,
 				"claros": 15,
@@ -349,11 +349,11 @@
 				"enemigos": 0.8,
 				"arqueros": 30,
 				"jarrones": 3.0,
-				"campamentos": 0,
+				"campamentos": 1,
 				"barreras": 0,
 				"tesoro": false,
 				"kit": "proto_bosques",
-				"sala_jefe": "no",
+				"sala_jefe": "jefe_elemental",
 				"salida_a": "Bosque01Prototipo01:llegada_b2=desde_proto01,MonteSumicio:desde_fraga=desde_proto02",
 				"lados_salida": "o,n",
 				"semilla": 3
@@ -370,6 +370,7 @@
 					"peso_y_brasero",
 					"roca_tapa_chorro",
 					"pista_dos_piedras",
+					"buscar_farol_movil",
 					"riega_pulsador",
 					"dos_riegos"
 				],
@@ -389,7 +390,8 @@
 				"11": "dos_riegos",
 				"12": "gotera_brasero",
 				"13": "vagoneta_curva",
-				"15": "peso_y_brasero"
+				"15": "peso_y_brasero",
+				"16": "buscar_farol_movil"
 			},
 			"anadidos": [
 				{

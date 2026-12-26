@@ -35,6 +35,7 @@ const ANCHO: float = 0.26                  ## u, ancho del surco
 const ALTO: float = 0.04                   ## u, lo que asoma del suelo
 const SEPARA: float = 0.32                 ## u entre dos surcos que van juntos
 const ALTO_CERROJO: float = 1.05           ## u del suelo al primer cerrojo
+const T_PESTILLO: float = 0.18             ## s que tarda el pestillo en correrse
 const COLOR_SURCO: Color = Color(0.36, 0.34, 0.32)  ## vacío: un poco más oscuro que la losa, sin llamar la atención (regla del documento)
 const COLOR: Dictionary = {
 	"agua": Color(0.32, 0.6, 0.9),
@@ -81,6 +82,10 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 				if String(td.get("tipo", "")) == "pieza" and not bool(td.get("neg", false)):
 					conds.append({"id": String(td["id"]), "cond": String(td["cond"])})
 		conds = _expandir_logica(pz, conds)
+		# 25/12: la barra de una `lengua` ya es su conexión con la reja: ni surco ni cuerda (las demás entradas de la misma lógica, sí).
+		conds = conds.filter(func(x: Dictionary) -> bool:
+			var f: Object = pz.call("pieza", String(x["id"]))
+			return f == null or String(f.get("tipo")) != "lengua")
 		for o in objetivos:
 			var lista: Array = por_objetivo.get(o, [])
 			for c in conds:
@@ -257,6 +262,8 @@ static func contenido_de(fuente: Object, cond: String) -> String:
 			return "agua" if n != null and String(n.get("modo")) == "agua" else "cadena"
 		"brasero":
 			return "fuego" if cond == "encendido" else "agua"
+		"nivel":
+			return "agua"        # 22/12 (Pablo, el lavadoiro: «que al llenar los vasos un sensor de nivel sea lo que active»): el estanque lleno hasta la marca rebosa por el surco
 		"receptor":
 			return "pulso"
 	return "cadena"
@@ -420,6 +427,14 @@ class Conexion extends Node3D:
 	var _arena_eje: Vector3 = Vector3.ZERO     ## el eje del vidrio (x, z)
 	var reloj_frac: float = 0.0                ## 0..1 lo que le queda al reloj (para las pruebas)
 
+	## 22/12/2026: la reja/compuerta que abre esta conexión y si la fuente es un sensor de nivel (no hay pila): el cerrojo sigue a la reja que recuerda y la columna se llena por nivel.
+	var puerta_objetivo: Object = null
+	var _de_nivel: bool = false
+	var _sujeto: float = 0.0                   ## 0..1: lo que la reja recordada sujeta el pestillo de una placa (la cuerda está floja: sin esto se dibujaba echado con la reja abierta)
+	var _recien_montada: bool = true           ## el primer fotograma: lo que ya estaba abierto aparece abierto, sin «clac» ni recorrido
+
+	var _cuerda_directa: bool = false          ## 22/12: `puerta … cuerda=directa`: de la placa a la reja por el aire, sin postes de giro (el del claro de los tocones caía en el carril del barril)
+
 	func preparar(pz: Object, fuente: Object, p_cond: String, objetivo: Object, ocupadas: Dictionary, lado_usado: Dictionary, i: int, n: int) -> void:
 		puzle = pz
 		fuente_id = String(fuente.get("id"))
@@ -430,6 +445,7 @@ class Conexion extends Node3D:
 		if String(fuente.get("tipo")) == "pulsador" and contenido == "agua":
 			_pulsador = fuente.get("nodo")
 		_fuente_nodo = fuente.get("nodo") as Node3D
+		_cuerda_directa = String((objetivo.get("p") as Dictionary).get("cuerda", "")) == "directa"
 		var c_src: Vector2i = fuente.get("celda")
 		var c_obj: Vector2i = objetivo.get("celda")
 		var puerta: Node3D = objetivo.get("nodo") as Node3D
@@ -468,7 +484,10 @@ class Conexion extends Node3D:
 				lado_usado[clave_l] = lado
 			piso = ((logica as Object).call("terminos") as Array).size() - 1 - turno
 		var jamba: float = PuertaPuzle_ancho() + 0.25
-		var es_columna: bool = _pulsador != null
+		var de_nivel: bool = String(fuente.get("tipo")) == "nivel"
+		_de_nivel = de_nivel
+		puerta_objetivo = puerta
+		var es_columna: bool = _pulsador != null or de_nivel
 		_normal = normal
 		_meshy = AcueductoMeshy.hay("surco_recto") and AcueductoMeshy.hay("surco_codo") and (not es_columna or AcueductoMeshy.hay("columna") and AcueductoMeshy.hay("flotador"))
 		var pie: Vector3 = centro + a * lado * (jamba + (0.2 if es_columna else 0.0)) + normal * (0.45 if es_columna else 0.32)
@@ -483,13 +502,16 @@ class Conexion extends Node3D:
 			entrada_col = t_base * t_mod * AcueductoMeshy.v3(mc["entrada"])
 			entrada_col.y = pie.y
 		# Camino por casillas libres del activador a la de delante de la puerta.
-		camino = ConexionesPuzle3D._camino(c_src, delante, ocupadas)
+		camino = ConexionesPuzle3D._camino(c_src, delante, ocupadas, de_nivel)
 		if camino.is_empty():
 			camino = [c_src, delante]
 		var pts: Array = []
 		for k in range(camino.size()):
 			var cc: Vector2i = camino[k]
 			pts.append(Terreno3D.centro_de(cc, Terreno3D.y_pies(cc) + 0.01))
+		if de_nivel and pts.size() >= 2:
+			# el surco del nivel empieza en el borde del estanque (entre su casilla, que está honda, y la primera seca), a la altura del suelo
+			pts[0] = Vector3(((pts[0] as Vector3).x + (pts[1] as Vector3).x) * 0.5, (pts[1] as Vector3).y, ((pts[0] as Vector3).z + (pts[1] as Vector3).z) * 0.5)
 		# Del centro de la casilla de delante al pie del cerrojo (en L, pegado al muro).
 		var ultimo: Vector3 = pts[pts.size() - 1]
 		var fin: Vector3 = entrada_col if entrada_col != Vector3.INF else pie
@@ -513,7 +535,7 @@ class Conexion extends Node3D:
 					pts = por_t
 		# Sale del borde del activador, no de su centro (el embudo de Meshy ya lo pone en la boca de su caño).
 		var con_cano: bool = _pulsador != null and (_pulsador as Object).get("_embudo_modelo") != null
-		if pts.size() >= 2 and not con_cano and _t_base == null:      # (con T, el principio ya es el de la primera)
+		if pts.size() >= 2 and not con_cano and not de_nivel and _t_base == null:      # (con T, el principio ya es el de la primera)
 			var d0: Vector3 = (pts[1] - pts[0])
 			if d0.length() > 0.6:
 				pts[0] = pts[0] + d0.normalized() * 0.45
@@ -1352,6 +1374,8 @@ class Conexion extends Node3D:
 		var suelo: Array = pts.slice(0, pts.size() - 1)
 		while suelo.size() >= 2 and absf(((suelo[suelo.size() - 1] as Vector3) - (suelo[suelo.size() - 2] as Vector3)).normalized().y) > 0.9:
 			suelo.pop_back()                   # sin la subida vertical por el marco
+		if _cuerda_directa and suelo.size() > 2:
+			suelo = [suelo[0], suelo[suelo.size() - 1]]
 		_cuerda = ESTRUCTURA_CUERDA.new()
 		_cuerda.name = "EstructuraCuerda"
 		add_child(_cuerda)
@@ -1661,6 +1685,7 @@ class Conexion extends Node3D:
 
 	func _process(delta: float) -> void:
 		_t += delta
+		var recordada: bool = _reja_recordada()
 		cumplida = puzle != null and bool(puzle.call("_cumple", fuente_id, cond))
 		var vel: float = (VEL_AGUA if contenido == "agua" else VELOCIDAD) * Terreno3D.casilla * delta
 		var antes: float = cabeza
@@ -1711,7 +1736,11 @@ class Conexion extends Node3D:
 			_mat_relleno.emission_energy_multiplier = 1.1 + 0.3 * sin(_t * 9.0)
 		# 7/12 · Cuerda con peso: toda a la vez (`_mover_tiro`); el pestillo del cerrojo sube y baja con ella.
 		if _cuerda != null and _pestillo != null:
-			_pestillo.position = _pestillo_cerrado.lerp(_pestillo_abierto, _tiro)
+			if not recordada:
+				_sujeto = 0.0
+			else:
+				_sujeto = 1.0 if _recien_montada else move_toward(_sujeto, 1.0, delta / T_PESTILLO)
+			_pestillo.position = _pestillo_cerrado.lerp(_pestillo_abierto, maxf(_tiro, _sujeto))
 		# Cadena: se desliza mientras se tensa o se afloja; tensa, clara.
 		if contenido == "cadena" and not _eslabones.is_empty():
 			if absf(cabeza - antes) > 0.0001 or cola > 0.0:
@@ -1733,8 +1762,9 @@ class Conexion extends Node3D:
 				objetivo = clampf(float(logica.call("queda")) / dura_l, 0.0, 1.0) if bool(logica.get("activo")) else 0.0
 				if objetivo > nivel + 0.3:
 					nivel = objetivo                  # se rearma de golpe: vuelve a estar llena
-			elif lleno and _pulsador != null:
-				var rearme: float = float(_pulsador.get("rearme"))
+			elif lleno and (_pulsador != null or _de_nivel):
+				# 22/12/2026: con un sensor de nivel como fuente no hay pila, solo `_de_nivel`: se llena mientras el nivel se cumple y no hay rearme
+				var rearme: float = float(_pulsador.get("rearme")) if _pulsador != null else 0.0
 				# Se llena hasta arriba y, con `rearme`, baja por la fuga en lo que le queda al reloj (7/12: el agua ya no llega al instante;
 				# la fuga empieza cuando el flotador llega arriba y acaba justo al rearmarse).
 				objetivo = 1.0
@@ -1776,19 +1806,32 @@ class Conexion extends Node3D:
 			abrir = bool(logica.get("activo"))
 		elif clavado:
 			abrir = true
+		# 22/12/2026: al volver al nivel la reja nace abierta aunque su condición ya no se cumpla: el cerrojo coincide con la puerta
+		if recordada:
+			abrir = true
 		if abrir != cerrojo_abierto:
 			cerrojo_abierto = abrir
-			if abrir and not _sin_cerrojo:
+			if abrir and not _sin_cerrojo and not _recien_montada:
 				Sfx.play(self, "mecanismo_asienta")       # el «clac» (el cerrojo común suena una vez, no por cada surco)
-			if _pestillo != null and _cuerda == null:
+			if _pestillo != null and _cuerda == null and _recien_montada:
+				_pestillo.position = _pestillo_abierto if abrir else _pestillo_cerrado
+			elif _pestillo != null and _cuerda == null:
 				var tw: Tween = create_tween()
-				tw.tween_property(_pestillo, "position", _pestillo_abierto if abrir else _pestillo_cerrado, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(_pestillo, "position", _pestillo_abierto if abrir else _pestillo_cerrado, T_PESTILLO).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if _boca_mat != null:
 			var col: Color = COLOR[contenido]
 			_boca_mat.emission_enabled = lleno
 			_boca_mat.emission = col
 			_boca_mat.emission_energy_multiplier = 1.4
 			_boca_mat.albedo_color = col if lleno else col.darkened(0.45)
+		_recien_montada = false
+
+	## 22/12/2026: ¿la puerta de esta conexión recuerda (`abierto=<flag>`) que se abrió, y está abierta?
+	func _reja_recordada() -> bool:
+		if puerta_objetivo == null or not is_instance_valid(puerta_objetivo) or not bool(puerta_objetivo.get("abierta")):
+			return false
+		var flag: Variant = puerta_objetivo.get("flag_abierto")
+		return flag != null and str(flag) != ""
 
 	## 16/12 · Pasador (memoria) y clepsidra (reloj).
 	func _logica_visible(_delta: float) -> void:
@@ -1853,7 +1896,7 @@ class Conexion extends Node3D:
 
 
 ## Camino más corto por casillas libres (4 vecinas). `ocupadas`: casillas con piezas, que se evitan salvo el principio y el final.
-static func _camino(desde: Vector2i, hasta: Vector2i, ocupadas: Dictionary) -> Array:
+static func _camino(desde: Vector2i, hasta: Vector2i, ocupadas: Dictionary, en_seco: bool = false) -> Array:
 	if desde == hasta:
 		return [desde]
 	var previo: Dictionary = {desde: desde}
@@ -1868,6 +1911,8 @@ static func _camino(desde: Vector2i, hasta: Vector2i, ocupadas: Dictionary) -> A
 			if previo.has(n):
 				continue
 			if absi(n.x - desde.x) + absi(n.y - desde.y) > MAX_CASILLAS * 2:
+				continue
+			if en_seco and (Terreno3D.letra_de(n) == "c" or Terreno3D.letra_de(n) == "~"):
 				continue
 			if n != hasta and (Terreno3D.bloqueada(n) or ocupadas.has(n) or Terreno3D.letra_de(n) == "#"):
 				continue

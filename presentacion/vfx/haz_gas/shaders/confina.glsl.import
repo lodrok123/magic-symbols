@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://7j1hicwg7hv6"
+path="res://.godot/imported/confina.glsl-c309dbd2651959019064a1b9f3605dbc.res"
+
+[deps]
+
+source_file="res://presentacion/vfx/haz_gas/shaders/confina.glsl"
+dest_files=["res://.godot/imported/confina.glsl-c309dbd2651959019064a1b9f3605dbc.res"]
+
+[params]
+

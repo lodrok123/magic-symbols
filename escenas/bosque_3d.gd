@@ -191,9 +191,16 @@ func iniciar(mundo: Variant) -> void:
 	capa.layer = 6
 	add_child(capa)
 	_hud = Label.new()
-	_hud.position = Vector2(12.0, 150.0)
-	_hud.add_theme_color_override("font_outline_color", Color.BLACK)
-	_hud.add_theme_constant_override("outline_size", 6)
+	_hud.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_hud.position = Vector2(-175,18)
+	_hud.custom_minimum_size.x = 350
+	_hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var placa := BolsaUI._caja(Color("162e29e6"),Color("958869"),1,10)
+	BolsaUI._margenes(placa,12,8,12,8)
+	_hud.add_theme_stylebox_override("normal",placa)
+	_hud.add_theme_font_override("font",TemaInterfaz.fuente())
+	_hud.add_theme_color_override("font_color",Color("f5ebd6"))
 	capa.add_child(_hud)
 	_aviso = Label.new()
 	_aviso.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -460,13 +467,26 @@ func _decir(texto: String, seg: float) -> void:
 func _refrescar_hud() -> void:
 	if _hud == null:
 		return
-	var t: String = "BOSQUE 1  ·  E hablar  ·  %d s  ·  oro %d\n" % [int(_t), Estado.i().oro]
-	t += "  Runas de la puerta:"
-	for i in range(3):
-		t += "  [%s] %s" % ["x" if _runa_lista[i] else " ", NOMBRE_ELEMENTO[ELEMENTOS_RUNA[i]]]
-	t += "\n"
-	if not _braseros_arriba.is_empty():
-		t += "  Antorchas de arriba: %d/%d\n" % [_antorchas_encendidas(), _braseros_arriba.size()]
-	t += "  Puerta: %s" % ("ABIERTA" if _puerta_abierta else "cerrada")
-	t += "  ·  Salida: %s" % ("LIBRE" if _salida_abierta else "sellada (el elemental la guarda)")
+	var pj := m.get("_jugador") as Node3D if m != null else null
+	if pj == null:
+		_hud.hide()
+		return
+	var celda: Vector2i = m.call("_celda_de",pj.position)
+	var cerca := _puerta_c.x>=0 and celda.distance_to(_puerta_c)<=5.0
+	var salida := _salida_c.x>=0 and celda.distance_to(_salida_c)<=4.0
+	_hud.visible = cerca or salida
+	if not _hud.visible:
+		return
+	var t := ""
+	if cerca:
+		t = "Puerta abierta" if _puerta_abierta else "Runas de la puerta"
+		if not _puerta_abierta:
+			t += "\n"
+			for i in 3:
+				t += "  %s %s" % ["◆" if _runa_lista[i] else "◇",NOMBRE_ELEMENTO[ELEMENTOS_RUNA[i]]]
+		if not _braseros_arriba.is_empty():
+			t += "\nAntorchas encendidas   %d / %d" % [_antorchas_encendidas(),_braseros_arriba.size()]
+	if salida:
+		t += ("\n" if cerca else "") + ("Salida libre" if _salida_abierta else "El elemental guarda la salida")
 	_hud.text = t
+	_hud.reset_size()

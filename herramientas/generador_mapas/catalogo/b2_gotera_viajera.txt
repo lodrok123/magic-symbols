@@ -1,0 +1,24 @@
+; catalogo b2_gotera_viajera
+; titulo La gotera
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; solo_mano si
+; espejo no
+; bioma bosque
+; pide abrir el cofre mientras el brasero está encendido
+; resuelto cofre.abierto
+#########
+#########
+#.......#
+#.......#
+#..T....#
+#.......#
+#.......#
+#.......#
+.........
+; pieza gotera trampa_dragon 3 1 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
+; pieza brasero brasero 3 4
+; pieza cuerda cuerda 4 5
+; pieza cofre cofre 6 4 abre_si=brasero.encendido abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; puzle corta cuando=cuerda.rota hace=gotera.apagar

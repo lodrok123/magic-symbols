@@ -31,11 +31,10 @@
 				"camara_sala": true,
 				"rotulo": true,
 				"tesoro": true,
-				"titulo_nivel": "La cueva de Terra Fina",
+				"titulo_nivel": "Cueva de Terra Fina (prototipo 16/12)",
 				"rotulos_claros": true,
-				"rotulos_limpios": true,
 				"aspecto_piloto": true,
-					"jefe_da": "engarce_glifo:1+fragmento_savia:1+oro:150+pocion_grande:2"
+					"jefe_da": "fragmento_savia:1+engarce_glifo:1+oro:150+pocion_grande:2"
 			},
 			"receta_de": "cueva_terrafina_v3",
 			"anadidos": [
