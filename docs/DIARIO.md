@@ -18751,6 +18751,131 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **Trampa:** `prueba_camino_transitable` no sube rampas y da por inalcanzable el cofre de Lo que pesa no sube; `prueba_cuestas_ruta` sí llega andando y lo abre.
 - **Falta:** que lo juegue Pablo (`tools\probar_bosque03.cmd`) y medir el coste del nivel ampliado.
 
+## 24/12/2026 · Bosque 03: las dos salas de peso que no se entendían
+
+- **Pablo (chat, 24/12), tras jugarlas:** «calzo bien los otros 2 no entendi que se espera hacer». En el registro (`run_2026-12-24T21-28-36`) llevó el barril a la placa en las dos salas y luego lo quemó: no vio que faltaba más peso.
+- **DECISIÓN de Pablo:** «Aclarar y simplificar: placa con marcas, menos hierba, sin barril de pólvora y menos pesos». Y sobre la placa: «si hay en el peso un movimiento visible y un encaje mecánico visualmente funcionaría».
+- **Lo que pesa no sube:** sin barril. Una roca pequeña ya está en la placa al llegar y falta otra igual, que se sube por la rampa. La grande sigue sin subir.
+- **La hondonada:** sin barril. Una roca a cada lado, junto a la cuesta, y la placa pide 3 (grande 2 + pequeña 1), en cualquier orden.
+- **La placa** (`objetos/bandeja_peso_3d.gd`, en todos los niveles con `bandeja=`): sobresale y baja un escalón con cada peso, tiene un hueco por casilla y un poste con muescas y cerrojo que encaja con el último.
+- **Suelo:** camino de tierra hasta la placa en vez de hierba. Solo en `PuestoLeonardo`; `BosqueCabana` y `PtCuestas` conservan los puzles de antes.
+- **Probado:** `prueba_cuestas_ruta` (no_sube, hondonada, persiste), `prueba_cuestas` (las dos salas en PtCuestas) y `prueba_puesto_leonardo`: 0 fallos. Esta última admite ahora partes sueltas. En dos pasadas anteriores la jugadora no llegó a la puerta de la casa y en las cuatro siguientes sí: causa sin encontrar.
+- **Falta:** que Pablo las vuelva a jugar (`tools\probar_cuestas_bosques.cmd 3`).
+
+## 24/12/2026 · Vigilancia de los hechizos: prueba corta de las recetas de la demo
+
+- **Pablo (chat, 24/12):** «Arreglar la vigilancia: reviso los fallos y dejo una prueba corta de recetas; no cambio ningún hechizo». No se ha tocado ningún hechizo.
+- **Los 139888 fallos de `prueba_hechizo_golden`:** su foto es del 23/11. Agrupados, vienen de la duración y las medidas de la barrera (23/11), el suelo a los pies y el muro por la línea vertical (28/11), el rebote que suma vuelo (17/12) y la flecha y el haz de 4 (18/12). Con el muro por geometría y el rebote apagados y sin barrera, solo quedan tres campos distintos: vuelo de la flecha, largo del haz y dónde nace el suelo. Sigue en cuarentena.
+- **Nueva:** `herramientas/prueba_recetas_demo.gd` y su foto `recetas_demo.tsv` (1926 líneas: hasta 4 glifos, fuego, agua y tierra, más Posición y «al impactar»). El informe agrupa «antes -> ahora». Las decisiones van escritas a mano y no se regeneran. Las reglas generales miran 7524 recetas de 0 a 6 glifos. Está en `pruebas_rapidas.txt`.
+- **Comprobado que salta:** con `--sin-muro-viaja` (una regla real apagada) da fallos; sin él, 0.
+- **Pendientes de Pablo (salen como PENDIENTE y no cuentan):** (1) el muro de tierra de 2 y 3 rayas mide casi siempre 1 casilla, medido con `GeometriaV2.celdas` y no jugando; (2) en agua y tierra, añadir flecha o suelo a muro + raido abarata la tinta.
+- **Aparte, `prueba_recetas_lanzables` (2 fallos):** el odre de rocío se quedó con `lanzamiento_pendiente=1` en una fusión del 20/12; el 18/12 ya no lo llevaba. Sin tocar.
+
+## 24/12/2026 · Sala de prueba controlada del glifo Posición (sin tocar el juego)
+
+- **Pablo (chat, 24/12):** «revisa el código propuesto y lo que veas mejorable mejóralo y crea una prueba aparte para hacer una prueba controlada». El código propuesto es su zip «Laboratorio Posición B».
+- **Qué cambia en el código** (`laboratorios/posicion_controlada/`): un solo cálculo (`plan.gd`, sin nodos) dice qué casillas ocupa, si es sólido, cuánto dura y qué cuesta; el marco, el choque y el dibujo solo lo leen. Los números salen de `Hechizo.construir` y los efectos son los del juego. Dos formas distintas se rechazan antes de cobrar y se avisa de los glifos sin efecto.
+- **La prueba:** misma sala y tres retos. A = como el juego; B = A + bajo los pies; C = B + radio por glifo; D = B + Altura ×2. En A solo se puede el brasero. F1-F4 cambia, Tab compara. Cada reto anota lo suyo en `user://pruebas_posicion/registro.jsonl`.
+- **Cosas de la sala, no del juego:** el brasero queda a un nivel (en el zip, a dos), la tinta se recupera a 4 por segundo y la cámara es fija.
+- **Probado:** `prueba_posicion_controlada` (8008 recetas por tres elementos, recorridos de los retos y teclas): 0 fallos. Abrir con `tools\probar_posicion.cmd`.
+- **Decisión de Pablo (24/12):** «Bajo los pies», la variante B; sin radio por glifo ni Altura 2. Plan en `docs/PLAN_POSICION_BAJO_PIES_2026-12-24.md`, sin código. En la demo no hay Altura: se sube con el escalón (tierra + suelo).
+
+## 24/12/2026 · Posición también bajo los pies (con interruptor, sin tocar la ruta)
+
+- **Pablo (chat, 24/12):** «Montarla y probarla: hago los seis pasos, con interruptor y un nivel de prueba; sin tocar la ruta».
+- **Regla** (`magia/lanzador_3d.gd`): `_rechazo_de_posicion` es la única copia de la comprobación (antes, dos). Con `POSICION_BAJO_PIES` la propia casilla vale y no hay distancia mínima; en false, todo como antes. El muro de tierra encima de ti sigue rechazado.
+- **Apuntado:** la cámara A no dejaba bajar la retícula de una casilla. Mientras se apunta un hechizo con Posición baja hasta los pies (`_apunte_minimo`). Sin círculo rojo.
+- **Nivel `PtPosicion`** (`tools/probar_posicion_pies.cmd`): tres cornisas a +1. Hechizos ya puestos en 1, 2 y 3, porque Posición no tiene dibujo; O apaga la regla.
+- **Medido:** en los tres sitios se sube igual SIN Posición. Tierra + suelo se planta a los pies cuando delante no cabe, y apuntar a la cornisa ya es ese caso. Lo que añade: elegir los pies aunque delante haya sitio, y agua o fuego en la propia casilla.
+- **Pruebas:** `prueba_posicion_pies` (nueva), `prueba_glifo_suelo` (P11 cambia), `prueba_posicion_agua` (R2 cambia), `prueba_camara_perspectiva`, `prueba_resumen_hechizo`, `prueba_prevision_casteo`, `prueba_lanzamiento_rapido`, `prueba_plataforma_tierra`, `prueba_recetas_demo` y `prueba_posicion_controlada`: 0 fallos. Fallan igual con el código anterior: `prueba_apuntado` (1) y `prueba_tierra_losa` (2: la losa que te lleva no cruza la sima ni entra en el agua).
+- **Falta:** que lo juegue Pablo.
+
+## 25/12/2026 · Pablo juega el Bosque 03 hasta el Canouro: impresiones y plan
+
+- **Vale:** la historia, la secuencia, las tres salas de peso (se entienden) y la base del combate.
+- **Pide:** ambiente más tétrico, otra presentación del Canouro, glifo de suelo mejor, entrega del brazalete con fuerza, hojas a mano con letra que cambia y grimorio y brazalete juntos. Trae tres láminas para las salas.
+- **Del registro:** 83 s entre la caída del Canouro y la carta; no abrió las hojas I a III; pasó por «Lo que pesa no sube» sin resolverla.
+- **Causa de lo cómico:** `_crear_canouro` de `puesto_leonardo.gd` no usa la piel, la niebla ni la escala 1,7 del combate.
+- **Hecho:** plan en `docs/PLAN_BOSQUE03_CANOURO_2026-12-25.md`, láminas y fotos en `docs/conceptos/bosque03_canouro/`, seis tarjetas (n.º 988 a 993). Sin código. Espera que Pablo elija por dónde empezar.
+- **Corrección de Pablo (25/12):** «Te pase ideas de como podriamos implementar los puzzles para que se entiendan mejor». Las láminas son el diseño de los puzles, no decorado: paso 6 del plan rehecho y puesto primero.
+
+## 25/12/2026 · El Canouro en la cabaña, el aserradero y lo que faltaba de Gondemunde
+
+- **Escena de las vigas rehecha** (`presentacion/canouro_cabana.gd` + `canouro_actor.gd`): ocho planos cercanos, unos 20 s, Espacio la omite. Ella no lo sabe hasta el cara a cara. Usa el cuerpo, la mandíbula y los gestos del combate, con giros por hueso para colgarlo de la viga.
+- **Orden pedido por Pablo:** primero láminas (Blender, con los modelos del juego), luego animación y montaje. Láminas y vídeo en `docs/conceptos/bosque03_canouro/canouro_vigas/`; fuente en `herramientas/blender/canouro_cabana/`.
+- **Trampas:** la cámara de las salas mira solo la capa 20, y eso vale también para las LUCES; `AnimationPlayer.seek` no devuelve los huesos que el gesto no toca (hay que `reset_bone_poses`); añadir las luces después de cambiar de capa las mallas, o Godot avisa de «did not unpair».
+- **Para verla:** `tools/probar_canouro_cabana.cmd`. Fotos sueltas: `herramientas/captura_canouro_cabana.gd`.
+- **Aserradero** (`PtAserradero`): carros, rampa y balanza con los 41 modelos de `arte/bosque03`. `prueba_aserradero`, 0 fallos.
+- **Gondemunde:** cocinas, caldera, pasarela de raíces y tres atajos al aljibe, con 13 modelos nuevos en `arte/gondemunde`. Sus nueve pruebas, 0 fallos.
+- **Fallan y no se han arreglado:** `prueba_cuestas` 7.6 (goblin por la rampa), sin comparar con el código anterior; `prueba_puzles_concepto`, en cuarentena desde el 22/12.
+- **Falta:** que Pablo juegue las tres cosas. Sin commit.
+
+## 25/12/2026 · Mecanismos que se entienden y ruinas con menos trastos
+- **Petición de Pablo:** detectar los mecanismos provisionales o que no se entienden por su física, rehacerlos y montarlos en el bosque y Gondemunde; y quitar decorado para que parezca una ciudad moura olvidada.
+- **Mecanismos rehechos:** las rocas que se empujan son bolas que ruedan y encajan en un hueco redondo; el contrapeso es un sillar en su marco; la báscula lleva esfera con aguja; el mazo deja un surco en el suelo en vez de placa amarilla y rótulo; el nivel del agua es un pilar con anillo de bronce; jarrones y cubas llevan agua de verdad; pozos y fosos, brocal de sillares; las salidas, umbral de losas o milladoiro. La caldera se aparta de la reja.
+- **Decorado:** Casas, Prisión y Torre pasan de 265 a 157 piezas. Por sala, un resto grande, una luz y maleza.
+- **Bosque 03:** dos faroles junto a las placas de peso, que de noche casi no se veían, y sin hierba encima de la placa.
+- **Trampa:** una columna caída en el centro de la nave del aljibe estorbaba en la pelea; `prueba_gondemunde_peleas` lo cazó. Tras mover decorado que bloquea, pasar esa prueba.
+- **Pruebas:** las del Bosque 03, Gondemunde, cuestas y objetos tocados, 0 fallos. `comprobar_puzles_agua` se cortó a los ocho minutos, sin terminar.
+- **Fotos:** `docs/conceptos/mecanismos/comparativa_mecanismos.jpg` y `comparativa_salas.jpg`. Se repiten con `herramientas/captura_mecanismos.gd`.
+- **Falta:** que Pablo lo juegue (tarjetas 998 y 999). Sin commit.
+
+## 25/12/2026 · Cerrojos con más miga para Gondemunde
+- **Petición de Pablo:** montar lo que mejora de las salas de Codex y dar una vuelta a los cerrojos («el enfoque es correcto pero podemos complicarlo más»). Su partida: tres casas resueltas con una sola acción cada una.
+- **Hecho:** nivel de prueba `GondCerrojos`, fuera de la ruta, con cuatro salas: la puerta de las dos lenguas, el pozo rajado, la acequia de tablas y la casa del maestro de aguas. Fuente única: `herramientas/montar_cerrojos.py`.
+- **Piezas nuevas:** `lengua` (barra que cruza la reja: pez o cuenco), `compuerta modelo=tablas` y `compuerta modelo=guillotina`. Cuatro modelos en `arte/gondemunde`, desde `herramientas/blender/bosque03/piezas_cerrojos.py`.
+- **Hechizo dominante medido** (uno solo, repetido): lenguas, pozo y maestro no se abren; la acequia sí, con agua. El haz abría el pozo por un pico instantáneo: ahora la reja espera a que las tablas floten 1,5 s.
+- **Trampas:** el segundo número de `abrir_cauce` es volumen, no segundos. `prueba_gondemunde_cierres` daba un paso falso por redondeo en el filo de la reja; corregida, y admite `json=`.
+- **Pruebas:** soluciones y contrapruebas de las cuatro salas, cierres, `prueba_cerrojos`, `prueba_puzle`, `prueba_conexiones_puzle`: 0 fallos.
+- **Fotos:** `docs/conceptos/gondemunde_cerrojos/estados/`, con `herramientas/captura_cerrojos.gd`.
+- **Falta:** que Pablo lo juegue (tarjeta 1001) y diga qué salas entran en la ruta. Sin commit.
+
+## 25/12/2026 · Primera partida de los cerrojos y depurado
+- **Pablo:** «playtesteado, estamos mejorando los conceptos, todavía podemos depurarlos». Partida `run_2026-12-25T17-06-02`.
+- **Qué hizo:** lenguas 55 s, pozo 23 s, tablas 16 s, maestro 27 s. Solo flecha y haz; el haz de agua intervino en las cuatro. En el maestro llenó la pileta a mano: ni embudo ni desagüe.
+- **Qué no se leía:** tres flechas de fuego al cuenco vacío (parecía un pebetero), tres flechas de agua sin ver avance y tres haces al tablero del pozo sin respuesta.
+- **Cambios:** `lengua` guarda `resto` (0,35 u³) bajo la raja, su barra se levanta a medias con el agua y la de la pez asoma los últimos 2 s; `guillotina` se balancea con cualquier golpe que no la cambie.
+- **Ojo al leer registros:** con el libro abierto el tiempo va a 0,3; los 7 s de la pez son más en el reloj de la partida.
+- **Pruebas:** `prueba_cerrojos` y las cuatro salas con sus contrapruebas, 0 fallos. Sin commit.
+- **Falta:** volver a jugarlas y decidir si el maestro exige la riada (tarjeta 1003).
+
+## 25/12/2026 · Fase 1 y Fase 2 de Codex, y los cuatro errores de material
+- **Fase 1 aplicada** (15 archivos; copia previa en `Documents/MagicSymbols_antes_fase1_2_pc_68w`): registro con el nombre de la pieza y la forma real, `metricas_partida.py` con golpes sin reacción antes y después de abrir, y pruebas que recorren los doce destinos.
+- **«Parameter "material" is null»:** `Reactivo3D.cambiar_visual` (braseros de Ruinas 01) y `_retirar_cuerpo` (Canouro) borraban modelos dueños únicos de sus materiales. `presentacion/soltar_materiales.gd` los suelta antes. Ruta entera: de 4 errores a 0, 134 comprobaciones; comprobado también con ventana en el viaje de una casa a Ruinas 01.
+- **Fase 2, sin integrar:** retener materiales tres fotogramas también quitaba el error, pero tapa la causa. El detector de colisiones B da casi lo mismo que el actual: Ruinas 01, idéntico; Bosque 01, 1 caso más de 63 (solo se evaluaron 3 de 6 formas).
+- **Recorte:** medición dinámica de los doce destinos, 947 s. Sin choques con lo excluido.
+- **Colisiones:** barrido completo; tarjeta 1005.
+- **Pruebas:** `prueba_puzle`, `prueba_gondemunde_peleas`, `prueba_canouro_jefe_fases`, `prueba_muerte_elemento`, `prueba_fase1`: 0 fallos.
+- **Falta:** plantillas de exportación, commit de los recursos sin seguimiento, ocho licencias y playtest.
+
+## 26/12/2026 · Fases 3 a 7 de Codex, revisadas una a una
+- **Fase 3 (verificar puzles), 244 casos:** 58/58 soluciones y 73/73 controles. De 113 recuperaciones, 102 a la primera y 8 más esperando 25 s; de las otras tres, una es del guion de la prueba, otra son los enemigos con la jugadora parada y **una es real: en La acequia de tablas (laboratorio), si el primer chorro cae en el lado bajo, el agua ya no la abre; el fuego sí**.
+- **Fase 4 (rendimiento), sin integrar:** Bosque 01, cuatro vueltas con y sin ella: mediana 19,0 frente a 18,7 ms y p95 29,2 frente a 28,1, dentro de lo que varía sola. Agua igual (0,9 ms por paso). Terra Fina no se llegó a medir entera.
+- **Fase 5 (sensación), dentro con ajustes:** mezclas de animación cortas solo en la jugadora; el zoom al lanzar depende de los glifos y no se repite en ráfagas; claro entre árboles más ancho al apuntar; recarga y sobrecarga más legibles en el grimorio; la roca y las tablas tiemblan un poco cuando el hechizo no les hace nada. Fuera: acelerar la cámara, aro y sonido nuevos.
+- **Fase 6 (robustez), dentro en parte:** una partida rota ya no se come la copia buena, no se pisa la de una versión más nueva, el autoguardado en espera no salta a otra partida, la casilla que bloqueó un hechizo no se abre en el nivel siguiente y la compuerta que se abre y se cierra seguido no tiene dos animaciones a la vez. **Fuera:** cargar el destino antes de fundir (dos niveles en memoria y parón a la vista), mandar a la entrada si la casilla está bloqueada (se anda por casillas «bloqueadas»), y el rescate de bloques (no hay forma de que se queden parados).
+- **Fase 7 (cerrojos), dentro el golpe de tierra:** cuatro flechas de tierra parten las tablas. En la ruta esa sala se juega solo con fuego y agua, así que es para quien vuelva. **Fuera:** símbolos flotantes y pistas con Alt+P (los mecanismos se entienden por su física) y un registro aparte (ya están `puzle_logro` y la tabla de impactos).
+- **Recorte de la demo, corregido:** `recursos_ruta.py` no seguía lo que necesita una pieza usada por su nombre; faltaban materiales de antorchas y mallas. Recuperados 515 archivos.
+- **Pruebas:** nuevas `prueba_fase5`, `prueba_fase6` y `prueba_fase7`; ruta entera 134 OK; guardado, cerrojos, puzle, cierres: 0 fallos. Ya fallaban antes y siguen igual: `prueba_sensacion_2`, `prueba_sensacion_4`, `prueba_prevision_hechizo`, `prueba_escritura_hud`, `prueba_apuntado`.
+- **Falta:** playtest de la 5. Sin commit.
+
+## 26/12/2026 · Fases 8 y 9 de Codex, y la demo ligera abre entera
+- **Fase 8 (ordenar el código de hechizos), dentro solo la geometría:** la clase `GeometriaV2` sale de `lanzador_3d.gd` a `magia/geometria_hechizo.gd`, igual línea a línea. Fuera lo demás: más saltos entre archivos sin quitar código, o migrar seis piezas que usan 41 archivos. Aparte, `reactor_elemental_3d.gd` (laboratorio) acepta ya los tres datos que le pasa el lanzador.
+- **Fase 9 (entrega), dentro como estructura:** Pablo: no es hacer la demo. En vez de un segundo exportador, lo bueno va en `preparar_demo.py`: mirar dentro del `.pck` desde un proyecto vacío (`inspeccionar_pck.gd`), `--revisar CARPETA` sin exportar, `--publica` más exigente, licencia de Godot, manifiesto y suma del `.zip`, y `tools/verificar_entrega.ps1` para otro ordenador. **Fuera:** los accesos de ventana 720p y 1080p y la carpeta nueva por intento.
+- **Exportación ligera del 26/12:** `.pck` de 3,02 GB, 5270 recursos comprobados. Menú y doce niveles abren, 0 bloqueos. La del 25/12 no vale (le faltaban 26 piezas) y está apartada como `NO_VALE_...`. No lleva los cambios de las Fases 8 y 9 y no se ha jugado.
+- **El registro del menú salía vacío siempre:** el `.exe` no escribe hasta cerrarse y la prueba lo cierra de golpe. Ahora se leen los errores, que sí salen al momento.
+- **Ruinas 01, «Parent node is busy»:** `presupuesto_elementos.gd` no podía colgarse si el nivel era la primera escena; creaba varios servicios sueltos. Arreglado: de 4 errores a 0.
+- **Pruebas:** `prueba_ruta_demo` 134 OK; 0 fallos en `prueba_materia_v2`, `prueba_materia_reactivos` (1 y 2), `prueba_muro_geometria`, `prueba_reglas_glifos`, `prueba_recetas_demo`, `prueba_cerrojos`, `prueba_base_elementos`, `prueba_fase1/5/6/7`. Siguen fallando por lo de antes: `prueba_sensacion_2` (2), `prueba_sensacion_4` (1), `prueba_prevision_hechizo` (7, y el coste: una flecha de 5 a 7,5 ms con otras sesiones abiertas; mover la geometría no influye, 53 µs antes y después; sin aclarar). `prueba_geometria` (1) y `prueba_receta_v2` (18) esperan números antiguos de la flecha o textos que ya estaban en el commit.
+- **Ojo:** otra sesión trabaja a la vez en `lanzador_3d.gd` (casillas de Posición). Conviven.
+- **Falta:** jugar la exportada, las ocho licencias y el commit.
+
+## 26/12/2026 · Glifo de Suelo en el laboratorio y casillas de Posición
+- **Origen:** revisión de `Probar_Posicion_B.cmd` (carpeta de Codex). Aprovechado: el suelo ígneo o húmedo y marcar las casillas al apuntar. Descartado: abanico y media luna (dos formas en un hechizo).
+- **Glifo de Suelo, solo en el laboratorio** (`laboratorios/glifo_suelo`, Ctrl+G en `LabVfxComparativa3D`): A runa viva, B suelo abierto, C onda y D casilla viva. La D la pide Pablo: sin runa, la casilla arde o queda mojada, para que un día salgan de ella columnas. Se proyectan sobre suelo y hierba. Doce a la vez cuestan menos de 0,5 ms de GPU a 1080p.
+- **Pendiente en la D:** el agua entre matas parece un arbusto azul; el disparo de fuego se ve plano unas décimas. No probada en cuestas.
+- **Posición, en el juego con interruptor** (`Lanzador3D.CASILLAS_POSICION`, tecla U en PtPosicion): al apuntar se marcan las casillas que valen y las que no (`presentacion/casillas_posicion_3d.gd`). Cada una se pregunta a `rechazo_de_construccion` con la dirección que tendría al apuntarla; cinco por fotograma.
+- **Pruebas:** `prueba_casillas_posicion` (nueva), `prueba_posicion_pies` y `prueba_lanzamiento_rapido`, 0 fallos. `prueba_apuntado` sigue con el fallo de antes.
+- **Falta:** jugarlo, elegir versión y el commit.
+
 ## 26/12/2026 · Goblin asesino nuevo, desde la lámina de Pablo
 - **Pablo (chat, 26/12):** «Vamos a mejorar el asesino [...] haz todas las iteraciones que sean necesarias para alcanzar el concepto». Lámina, plan de agentes y guía de piezas en `docs/conceptos/asesino_sumicio/`.
 - **Hecho:** cuerpo, ropa, gorro, cara y dos dagas (curva a la derecha, recta a la izquierda) por script de Blender (`herramientas/blender/asesino/`). 72.688 triángulos, 65 huesos `mixamorig`, dos atlas de 2048. Sustituye a `arte/modelos/goblin_asesino.glb`, y las dagas nuevas a `daga_goblin.glb`. Silueta frente a la lámina: 0,90 de frente, 0,87 de lado y 0,86 de espalda.
