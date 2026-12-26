@@ -40,7 +40,6 @@ arte/stylescape/texturas/T_WallTrim_NoMoss_D_losa.res	dudosa	4.2	archivo suelto 
 arte/meshy/activador_agua/piezas/surco_puente_acueducto_v2_color.jpg	dudosa	4.2	archivo suelto en una carpeta con cosas usadas
 arte/bosque03/as_balanza_marco_as_balanza_marco.jpg	dudosa	4.0	archivo suelto en una carpeta con cosas usadas
 arte/meshy/activador_agua/piezas/flotador_cueva_taller_normal.jpg	dudosa	4.0	archivo suelto en una carpeta con cosas usadas
-arte/modelos/vibora/*	dudosa	4.0	carpeta entera sin nada usado
 arte/bosque03/as_noria_as_noria.jpg	dudosa	3.9	archivo suelto en una carpeta con cosas usadas
 arte/meshy/fisica/engranajes_normal.png	dudosa	3.9	archivo suelto en una carpeta con cosas usadas
 arte/modelos/inquisidor_Image_1.jpg	dudosa	3.8	archivo suelto en una carpeta con cosas usadas
