@@ -5,6 +5,7 @@ Sustituye a la primera versión del mismo día, tras las decisiones de Pablo del
 ## 1. Lo decidido por Pablo el 26/12
 
 - «La demo lleva agua justo después de vencer al canouro, te lo enseña Marimanta.» Sustituye al «sin sello de agua» del 17/12.
+- Sobre el agua, después: «Lo haría de vuelta a la torre, así cada elemento se adquiere en una torre (Hedra y Verde)». El agua se gana en la **Torre Verde**, y el fuego es de la **torre de Hedra**.
 - El guardabosques (Leonardo) **está muerto** en la demo.
 - «El tercer hueco de glifo se obtendrá al vencer al elemental, es su recompensa; deberá aparecer un cofre legendario con una animación acorde de que aparezca el tercer glifo en el grimorio.»
 - Orden: **Cueva de Terra Fina → Bosque 01 y 02 → misión del biosbardo → acceso a Bosque 03 → Leonardo y Canouro → Terra Fina → acceso a las ruinas Goundemounde → Ruinas 02 y pantano.**
@@ -15,7 +16,8 @@ Cómo se ha leído lo que no estaba escrito (corregir si no es así):
 - «El elemental» es el jefe de la **cueva** (decisión del 17/12: 2 huecos y el elemental da el tercero).
 - «Bosque 03» es el bosque del guardabosques, hoy `BosqueCabana`.
 - «Goundemounde» es Ruinas 01. El nombre no aparece en ningún archivo del proyecto: confirmar cómo se escribe.
-- La tierra se gana en las ruinas (decisión del 17/12).
+- La tierra se gana en las ruinas (decisión del 17/12). Choca con «cada elemento, en una torre»: pregunta P1.
+- Hedra es la torre de Terra Fina. No la he encontrado nombrada en los documentos `.md` ni en el código.
 
 ## 2. La ruta y lo que hay de cada tramo
 
@@ -28,8 +30,8 @@ Fuente de las fichas: `docs/MAPA CONCEPTUAL DEMO.xlsx`, hojas ZONAS y PROPUESTA 
 | 3 | Bosque 02 + biosbardo | paso a Bosque 03 | Nivel generado, sin rehacer. El apostadero, la nota y el portón funcionan | Que la misión se cuente (A8) |
 | 4 | Bosque 03, Leonardo | grimorio de Leonardo, suelo | Nivel y cabaña hechos, con una guardabosques **viva** | Cambiarla por su historia (A9) |
 | 5 | Canouro | — | Jefe con fases, hecho | Rótulos (A3), playtest |
-| 6 | Marimanta | **agua** | Sumicio, Torre, audiencia y cofre de agua hechos | Cambiar cuándo pasa (A10) |
-| 7 | Terra Fina | acceso a las ruinas | Dos mapas: el tutorial (`TerraFina`) y un prototipo de ciudad (`TerraFinaCiudad`) | Elegir uno, quién te da el acceso, la puerta |
+| 6 | Torre Verde, Marimanta | **agua** | Sumicio, Torre, audiencia y cofre de agua hechos | Cambiar cuándo pasa (A10) |
+| 7 | Terra Fina, torre de Hedra | acceso a las ruinas | Dos mapas: el tutorial (`TerraFina`) y un prototipo de ciudad (`TerraFinaCiudad`). Sus guiones no mencionan ninguna torre | Elegir uno, la torre, quién te da el acceso, la puerta |
 | 8 | Ruinas Goundemounde (01) | tierra | Ningún nivel. 121 plantillas de puzle de ruinas, **11 aceptadas**. El gólem existe como enemigo | El nivel (12 puzles en la ficha) y el gólem como jefe (decisión del 3/12) |
 | 9 | Ruinas 02 | posición, permanencia | Ningún nivel | El nivel |
 | 10 | Pantano | **final de la demo** | Un mapa de muestra sin puzles; 2 plantillas aceptadas | Todo, incluido cómo acaba. La ficha dice «por definir» |
@@ -56,7 +58,7 @@ Por orden. Tamaño: P = pequeño, M = medio, G = grande.
 | A4 | Los dos prototipos, en la ruta | Ensayado en una copia: `prueba_ruta_demo` 48 OK. `Niveles` (`NIVEL_INICIAL`, `RUTA_DEMO`, `KIT_COMO_RUTA`), las salidas de la cueva y de Bosque 02, las dos recetas y `RUTA_DEMO.md`. La escena horneada de Bosque 01 no se toca | La ruta pasa por ellos, ida y vuelta | M |
 | A5 | Hechizos y rótulos | `HECHIZOS_RUTA` da de salida fuego, agua y tierra con cinco glifos: debe empezar con fuego y flecha. Los rótulos dicen «(prototipo 16/12)» o cuentan la solución del puzle | Cada hechizo se gana donde dice §2 | P |
 | A6 | **El tercer hueco** | Ver §5 | Se sale de la cueva con 3 huecos justos y se ve entrar en el grimorio | M |
-| A7 | El orden nuevo | El portón de Bosque 02 pasa a llevar a Bosque 03; el Canouro deja de cerrar la demo (`FinDemo`) y lleva a Marimanta; el fin provisional va tras el agua | `prueba_ruta_demo` recorre el orden nuevo | M |
+| A7 | El orden nuevo | El camino ya existe: Bosque 02 sale ante la empalizada de Sumicio, y la salida a Bosque 03 está fuera, a unas 4 casillas. Propuesta: a la ida la cancela no se abre (comprobar que la Torre Verde se vea desde fuera); con el grimorio de Leonardo, sí. Falta esa condición en la cancela, que el Canouro deje de cerrar la demo (`FinDemo`) y una salida de su cueva de vuelta a Sumicio. El fin provisional va tras el agua | `prueba_ruta_demo` recorre el orden nuevo | M |
 | A8 | **La misión del biosbardo** | Hoy: enciendes un farol, sale un cofre con 15 de oro y el portón se abre. No hay guardia, ni texto, ni misión en el diario. La ficha: los guardias se ríen de ti y te mandan a buscar un biosbardo, que es una broma suya; las notas de Bosque 02 te abren el paso | Se entiende qué buscas, por qué y quién se ríe | M |
 | A9 | **Leonardo** | Fuera la guardabosques viva. Notas por Bosque 02 y 03; la última, con su cuerpo, la llave de la cabaña y su grimorio. Hay que preparar ahí al Canouro: hoy la cabaña no lo menciona. Concepto de notas ya hecho: `CONCEPTO_NOTAS_CUADERNO_2026-11-20.md` | Quien juega sabe quién era y a qué se enfrenta | M |
 | A10 | **Marimanta y el agua** | El agua se da en la audiencia, no tras el encargo del mapa, el helecho y el nido. El encargo se queda sin premio: pasa a opcional con otro, o sale | Vencer al Canouro lleva al agua sin rodeos | M |
@@ -89,13 +91,15 @@ Hacen falta el icono del engarce y la máquina para afinar luz y ritmo.
 
 | # | Pregunta | Recomiendo |
 |---|---|---|
-| P1 | ¿Dónde enseña Marimanta el agua? El orden no nombra Monte Sumicio | En Sumicio, nada más salir de la cueva del Canouro: el pueblo, la Torre y la audiencia ya están hechos |
+| P1 | Si cada elemento se gana en una torre, ¿dónde se gana la tierra? | En una tercera torre, en ruinas, al final de Goundemounde: mantiene la regla y la decisión del 17/12 |
 | P2 | Bosque 02 acaba con el mismo Elemental que la cueva. ¿Se repite? | Quitarlo: gasta la sorpresa y su premio ya se ha dado. Bosque 02 se queda con el biosbardo |
 | P3 | ¿Quién da `buscar`? El 28/11 lo daba el jefe de Bosque 02 | Si sale el jefe, fuera de la demo, con su puzle (`buscar_farol_movil`) |
 | P4 | ¿Cómo se vuelve de Sumicio a Terra Fina? Son dos bosques y la cueva andando | Volver por Bosque 02, por sus puzles de agua, y de ahí un atajo |
 | P5 | ¿Cómo acaba la demo en el pantano? | Decidirlo con el acto 1 jugado |
 
-P1 y P2 hacen falta para A7. Las demás pueden esperar.
+Solo P2 afecta al acto 1. Las demás pueden esperar.
+
+Cerrada el 26/12: el agua se enseña en la Torre Verde, a la vuelta del Canouro.
 
 ## 7. Fase B · El día que llegue la máquina
 
