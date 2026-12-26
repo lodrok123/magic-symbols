@@ -53,6 +53,7 @@ var origen: Vector3 = Vector3.ZERO                  ## de dónde salta
 var _c: Combate3D = null
 var _t: float = 0.0
 var _agacho: bool = false
+var _postura: PoseBestia3D = null                   ## 26/12: el peso de la caída y el jadeo mientras está vendido, encima del clip (`PoseBestia3D.loberno_cae`; interruptor, `PoseBestia3D.ACTIVA`)
 
 
 ## Crea el salto de `c` si es un loberno. null en otro caso o con el interruptor apagado.
@@ -61,6 +62,7 @@ static func nuevo(c: Combate3D) -> LobernoSalto:
 		return null
 	var s := LobernoSalto.new()
 	s._c = c
+	s._postura = PoseBestia3D.para(c.pj)             # después de la capa de marcha: va encima
 	return s
 
 
@@ -185,6 +187,8 @@ func _aterrizar() -> void:
 	_t = 0.0
 	cd = LOBERNO_SALTO_CD
 	saltos += 1
+	if PoseBestia3D.ACTIVA:
+		Sensacion3D.polvo(c.get_parent(), c.position + dir * 0.25, 0.4)
 	var dio: bool = false
 	if not c.muerto and j != null and is_instance_valid(j) and not j.muerto and c.stun_timer <= 0.0 and c.interrupcion <= 0.0 and c.congelado <= 0.0 \
 			and absf(j.position.y - c.position.y) < Terreno3D.ALTO_NIVEL * 0.9:
@@ -207,6 +211,8 @@ func animar() -> bool:
 	if marcha != null and (_agacho or fase == Fase.AGAZAPADO):
 		_agacho = CLIPS_PROPIOS and fase == Fase.AGAZAPADO
 		marcha.agachado = 1.0 if _agacho else 0.0
+	if _postura != null:
+		_postura.poner(PoseBestia3D.loberno_cae(_t, LOBERNO_SALTO_DESCANSO) if fase == Fase.DESCANSO else {})
 	if not CLIPS_PROPIOS or fase == Fase.LIBRE:
 		return false
 	var arbol: ArbolAnimPj = c.pj.arbol()
@@ -243,6 +249,8 @@ func _clip(arbol: ArbolAnimPj, estado: String, clip: String, o: Dictionary) -> b
 ## Lo llama `Combate3D._cancelar_ataque` (golpe, aturdimiento, hielo, empuje, patina, cebo...). Idempotente. Cortarlo en el aire lo deja caer donde está, sin daño.
 func cancelar() -> void:
 	var c: Combate3D = _c
+	if _postura != null and is_instance_valid(_postura):
+		_postura.poner({})
 	match fase:
 		Fase.LIBRE:
 			return
