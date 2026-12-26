@@ -20,6 +20,7 @@ signal rechazado(destino: String, aviso: String)      ## el trazo no se reconoci
 
 const PAUSA_GESTO: float = 0.75                ## s sin dibujar que cierran el gesto (como el libro de siempre)
 const T_ESCRITURA: float = 0.55                ## s que tarda la tinta en escribir un símbolo
+const T_HUECO_NUEVO: float = 1.4               ## 26/12: s del latido del hueco de glifo recién ganado, la primera vez que se abre el libro
 const T_COMBINAR: float = 0.75                 ## s de la transición de un sello a dos sellos combinados (§7: 0,6–0,9)
 const T_PRACTICA: float = 1.6                  ## s de la animación de práctica de un símbolo del catálogo (en bucle)
 const MIN_DIST_PUNTO: float = 4.0
@@ -159,6 +160,7 @@ var _cuenta: float = 0.0
 var _trazo_rechazado: bool = false
 var _t_rechazo: float = -1.0                   ## 7/12: s desde que se rechazó el trazo (destello rojo); -1 = ninguno
 var _escritura: Dictionary = {}                ## {destino, simbolo, polis, t}
+var _t_hueco_nuevo: float = -1.0               ## 0..T_HUECO_NUEVO mientras late el hueco nuevo (`CeremoniaCofre3D.FLAG_HUECO_NUEVO`)
 var _t_combinar: float = -1.0                  ## 0..T_COMBINAR mientras se separan los dos alojamientos
 var _t_practica: float = 0.0
 var _libro_previo: String = ""                 ## el `Repertoire.libro` de antes de combinar (se devuelve al separar o al cerrar)
@@ -209,6 +211,9 @@ func abrir() -> void:
 	abierto = true
 	visible = true
 	_libro_previo = Repertoire.libro
+	if en_juego() and Flags.i().tiene(CeremoniaCofre3D.FLAG_HUECO_NUEVO):
+		Flags.i().quitar(CeremoniaCofre3D.FLAG_HUECO_NUEVO)
+		_t_hueco_nuevo = 0.0
 	if _pagina_tiene_dos_sellos():
 		Repertoire.libro = "avanzado"            # una página combinada guardada se lee como combinada
 	get_tree().paused = true
@@ -1295,6 +1300,10 @@ func _process(delta: float) -> void:
 		_escritura["t"] = float(_escritura["t"]) + delta
 		if float(_escritura["t"]) >= T_ESCRITURA:
 			_escritura = {}
+	if _t_hueco_nuevo >= 0.0:
+		_t_hueco_nuevo += delta
+		if _t_hueco_nuevo >= T_HUECO_NUEVO:
+			_t_hueco_nuevo = -1.0
 	if _t_combinar >= 0.0:
 		_t_combinar += delta
 		if _t_combinar >= T_COMBINAR + 0.35:
@@ -1837,6 +1846,11 @@ func _dibujar_conjuro() -> void:
 		_hueco(pos_hueco(i), radio_hueco(), "hueco:%d" % i, String(g["nombre"]))
 		if orden_por_huecos:
 			_texto(pos_hueco(i) + Vector2(radio_hueco() * 0.95, -radio_hueco() * 0.75), str(i + 1), 12, Color(TINTA, 0.55))
+	if _t_hueco_nuevo >= 0.0 and Grimorio.huecos_abiertos() > 0:
+		var kh: float = _t_hueco_nuevo / T_HUECO_NUEVO          # un latido: el aro de oro se abre y se apaga
+		var ph: Vector2 = pos_hueco(Grimorio.huecos_abiertos() - 1)
+		draw_circle(ph, radio_hueco(), Color(HuecoGrimorio.ORO_CLARO, 0.75 * sin(kh * PI)))
+		draw_arc(ph, radio_hueco() * lerpf(1.0, 1.9, ease(kh, 0.5)), 0.0, TAU, 48, Color(HuecoGrimorio.ORO, 1.0 - kh), 4.0, true)
 	# El núcleo: uno o dos alojamientos de sello.
 	var f: Dictionary = _ficha()
 	var ps: Array = pos_sellos()

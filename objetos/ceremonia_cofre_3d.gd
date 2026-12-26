@@ -6,6 +6,7 @@ signal recompensa_lista
 signal terminada
 
 const FLAG_VISTA := "global.cofre.legendario_visto"
+const FLAG_HUECO_NUEVO := "global.grimorio.hueco_nuevo"      ## 26/12: hay un hueco de glifo sin estrenar: el libro lo hace latir la primera vez que se abre (`LibroRojo`)
 const T_FIN := 5.35
 const T_TRAVELLING := 0.85
 const ORBITA_GRADOS := 55.0
@@ -68,6 +69,7 @@ const T_LIBRO_ABRE := 0.30 * RITMO               ## s que tarda el libro en abri
 const T_VUELO_RUNA := 0.40 * RITMO               ## s de vuelo de la runa hasta la página (libro + vuelo = 0,7 s tras el travelling)
 const T_ESCRITURA := 1.1 * RITMO                 ## s que tarda en escribirse la runa, trazo a trazo
 const T_DESTELLO := 0.25 * RITMO                 ## s del destello al cerrar el último trazo, antes de la pausa (la tinta se funde con el glifo pintado)
+const T_DIBUJA_HUECO := 0.8 * RITMO              ## 26/12: s que tarda en dibujarse en la página el hueco nuevo (cofre con engarce), antes de que el engarce vuele a él
 const T_REGRESO := 1.0 * RITMO                   ## s desde «continuar» hasta devolver el control (el libro se cierra y va al cinto, la cámara vuelve)
 ## Ajustes del 7/12 (tarjeta «Cofre legendario: ajustes pendientes de la ceremonia»)
 const RECENTRA_COFRE := 0.75             ## 7/12: el encuadre de la anticipación se centra en este punto entre Mid (0) y el cofre (1); antes seguía a Mid y el cofre quedaba en el cuarto de arriba
@@ -82,6 +84,11 @@ var cofre: Node3D
 var ctrl: Cofre3D
 var mundo: Object
 var glifo := ""
+## 26/12 (Pablo: «el tercer hueco de glifo es la recompensa del elemental»): > 0 = el cofre da un engarce que abre el hueco `hueco` de cada página. La ceremonia es la del
+## glifo, con otro final: el grimorio se abre por el círculo del conjuro con los huecos que ya hay, el nuevo se dibuja a trazo y el engarce vuela hasta encajar en él.
+var hueco: int = 0
+var tras_hueco: String = ""                        ## lo demás que traía el cofre, para anunciarlo al cerrarse la ceremonia («Fragmento de savia (+1)…»)
+var tras_hueco_icono: String = ""
 var calidad := "legendario"
 var nivel_libro: int = 0
 var objeto_presentado: String = "oro"
@@ -191,16 +198,20 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 	glifo = p_glifo
 	_color = Objetos.CALIDADES.get(calidad, Objetos.CALIDADES["comun"])["color"]
 	_tex = Sigils.GLYPHS.get(glifo) as Texture2D
-	if glifo.is_empty():
+	if hueco > 0:
+		_tex = HuecoGrimorio.engarce()
+	elif glifo.is_empty():
 		_tex = Objetos.icono(objeto_presentado)
 	activa = true
 	saltable = modo_prueba or Flags.i().tiene(FLAG_VISTA)
 	_buscar()
-	_pausa_fin = PAUSA_AL_FINAL and not glifo.is_empty()
-	if _pausa_fin:
+	_pausa_fin = (PAUSA_AL_FINAL and not glifo.is_empty()) or hueco > 0
+	if hueco > 0:
+		_guia = HuecoGrimorio.guia(hueco)
+	elif _pausa_fin:
 		var texto: String = TrazosRectos.texto_guia(glifo, false)
 		_guia = TrazosRectos.guia_polilineas(texto) if texto != "" else []
-	_anticipa = ANTICIPACION_B2 and not glifo.is_empty() and not usar_mixamo and not efectos_reducidos and ctrl != null and _cam != null
+	_anticipa = ANTICIPACION_B2 and _con_libro() and not usar_mixamo and not efectos_reducidos and ctrl != null and _cam != null
 	if _anticipa:
 		process_priority = 1000          # se procesa DESPUÉS de la jugadora: su _vertical (gravedad/suelo) no se come el arco del empujón
 		_preparar_anticipacion()
@@ -249,7 +260,7 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 		else:
 			# con la anticipación el contacto de la mano del clip (Pj3D.instante_clip) cae en T_ESTALLIDO, no en T_ONDA
 			var vel: float = clampf(Pj3D.instante_clip(ROL_ANIMACION) / T_ESTALLIDO, 0.5, 2.0) if _anticipa else velocidad_abrir()
-			_pj.jugar(ROL_ANIMACION, true, vel if not glifo.is_empty() else 1.85)
+			_pj.jugar(ROL_ANIMACION, true, vel if _con_libro() else 1.85)
 	_crear_visuales()
 	_preparar_travelling()
 	fase = "anticipacion"
@@ -342,7 +353,7 @@ func _crear_visuales() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = (Color(0.95, 0.65, 0.10) if _tex == null else Color.WHITE) if glifo.is_empty() else _color
+	mat.albedo_color = (Color(0.95, 0.65, 0.10) if _tex == null else Color.WHITE) if glifo.is_empty() else _color          # (el engarce trae sus colores: blanco)
 	if _tex == null and glifo.is_empty() and objeto_presentado != "oro":
 		mat.albedo_color = Objetos.DATOS.get(objeto_presentado, {}).get("color", _color)
 	mat.albedo_texture = _tex
@@ -366,7 +377,7 @@ func _crear_visuales() -> void:
 	_visuales.add_child(_nombre)
 	_nombre.global_position = _alto + Vector3.UP * 0.55
 	_nombre.visible = false
-	if not glifo.is_empty():
+	if _con_libro():
 		_libro = GrimorioArticulado3D.new()                # 9/12: el grimorio del cinto, que se abre (antes, el libro de cajas)
 		_visuales.add_child(_libro)
 		_libro.preparar(nivel_libro if nivel_libro > 0 else Equipo3D.nivel_grimorio)
@@ -379,6 +390,11 @@ func _crear_visuales() -> void:
 			_libro.global_basis = _cam.global_basis * Basis(Vector3.RIGHT, PI * 0.33)
 		_libro_pos = _libro.global_position
 		_libro.visible = false
+
+## ¿Sale el grimorio? El glifo se escribe en él; el engarce encaja en él.
+func _con_libro() -> bool:
+	return not glifo.is_empty() or hueco > 0
+
 
 ## Duración del travelling: con la anticipación B2 (flujo del cofre legendario) lleva RITMO; el resto de ceremonias, la de siempre.
 func _trav() -> float:
@@ -409,7 +425,7 @@ func _process(delta: float) -> void:
 	_mirar_cofre()
 	if _anticipa:
 		_actualizar_anticipacion()
-	var legendario: bool = not glifo.is_empty()
+	var legendario: bool = _con_libro()
 	var fin: float = T_FIN if legendario else 2.2
 	var tapa: float = 0.8 if legendario else 0.35
 	var sale: float = 1.75 if legendario else 1.3
@@ -435,6 +451,10 @@ func _process(delta: float) -> void:
 		vuelo = abre_libro + T_LIBRO_ABRE
 		inscribe = vuelo + T_VUELO_RUNA
 		escribe_fin = inscribe + T_ESCRITURA
+		if hueco > 0:                                   # primero se dibuja el hueco; después vuela el engarce y encaja
+			vuelo += T_DIBUJA_HUECO
+			inscribe = vuelo + T_VUELO_RUNA
+			escribe_fin = inscribe
 		confirma = escribe_fin
 		presentacion_en = escribe_fin + T_DESTELLO
 		fin = (_t_continuar if _continuado else presentacion_en) + T_REGRESO
@@ -464,7 +484,7 @@ func _process(delta: float) -> void:
 			_pj.jugar("idle")
 	if _libro != null:
 		_libro.visible = (_continuado or _pausa_fin) and t >= abre_libro
-		var abre: float = smoothstep(abre_libro, vuelo, t) if (_continuado or _pausa_fin) else 0.0
+		var abre: float = smoothstep(abre_libro, vuelo if hueco == 0 else abre_libro + T_LIBRO_ABRE, t) if (_continuado or _pausa_fin) else 0.0
 		var cierra: float = 1.0 - smoothstep(fin - 0.4, fin, t) if _continuado else 1.0
 		_libro.poner_apertura(abre * cierra)
 		var recogida: float = smoothstep(fin - 0.4, fin, t) if _continuado else 0.0
@@ -473,21 +493,26 @@ func _process(delta: float) -> void:
 		_libro.scale = Vector3.ONE * lerpf(ESCALA_LIBRO, 0.25, recogida)          # 7/12: ESCALA_LIBRO (antes 1,0), para que la runa escrita se lea
 		if _evento("libro", abre_libro):
 			Sfx.play(cofre, "libro_abre")
+		if hueco > 0:
+			_dibujar_hueco(abre_libro + T_LIBRO_ABRE, escribe_fin)
 		if _evento("vuelo", vuelo):
 			fase = "vuelo"
 		if t >= vuelo:
 			var k: float = smoothstep(vuelo, inscribe, t)
-			var destino: Vector3 = _libro.pagina.global_position
+			var destino: Vector3 = _libro.pagina.global_position if hueco == 0 else _libro.punto(HuecoGrimorio.centro(hueco))
 			_runa.global_position = _alto.lerp(destino, k) + Vector3.UP * sin(k * PI) * 0.3
 			var q0: Quaternion = _cam.global_basis.get_rotation_quaternion() if _cam != null else Quaternion.IDENTITY
 			var q1: Quaternion = (_libro.pagina.global_basis * Basis(Vector3.RIGHT, -PI / 2)).get_rotation_quaternion()
-			_runa.global_basis = Basis(q0.slerp(q1, k)).scaled(Vector3.ONE * lerpf(1.0, 0.45 * ESCALA_LIBRO * LibroCeremonia3D.ESCRITURA_LADO / 0.26, k))      # 7/12: llega del tamaño de la runa escrita (libro y caja mayores)
+			_runa.global_basis = Basis(q0.slerp(q1, k)).scaled(Vector3.ONE * lerpf(1.0, _escala_final(), k))      # 7/12: llega del tamaño de la runa escrita (libro y caja mayores)
 			for i in _estela.size():
 				var h: float = k - (i + 1) * 0.035
 				_estela[i].visible = h > 0 and t < inscribe and not efectos_reducidos
 				_estela[i].global_position = _alto.lerp(destino, maxf(h, 0)) + Vector3.UP * sin(maxf(h, 0) * PI) * 0.3
 				_estela[i].scale = Vector3.ONE * (1.0 - i / 12.0)
-			if t >= inscribe:
+			if t >= inscribe and hueco > 0:
+				fase = "regreso" if _continuado else "inscripcion"
+				_runa.visible = false                      # ya está en la página (`_dibujar_hueco`)
+			elif t >= inscribe:
 				fase = "regreso" if (_pausa_fin and _continuado) else "inscripcion"
 				var tinta_v: float = smoothstep(inscribe, inscribe + 0.18, t)
 				if _pausa_fin:
@@ -846,6 +871,33 @@ func _estallido() -> void:
 	VfxCalidad3D.apagar(col)
 
 
+## 26/12: lo que se ve en la página con `hueco`: el círculo con los huecos de antes, el trazo del nuevo (de `desde` a T_DIBUJA_HUECO después) y, al encajar el engarce
+## (`encaja`), su destello.
+func _dibujar_hueco(desde: float, encaja: float) -> void:
+	_libro.lamina("circulo", HuecoGrimorio.circulo(hueco - 1), Vector2(0.5, 0.5), 1.0, 1.0)
+	if t < desde:
+		return
+	if _evento("traza_hueco", desde):
+		fase = "escritura"
+		Sfx.play(cofre, "pulso_resonante")
+	escritura = clampf((t - desde) / T_DIBUJA_HUECO, 0.0, 1.0)
+	if t < encaja:
+		_libro.escribir(_guia, escritura, _color, not efectos_reducidos, LibroCeremonia3D.ESCRITURA_GROSOR * 0.4)
+		return
+	_libro.borrar_escritura()
+	_libro.lamina("engarce", HuecoGrimorio.engarce(), HuecoGrimorio.centro(hueco), HuecoGrimorio.R_HUECO * 2.0, 1.0)
+	if not efectos_reducidos:
+		# un halo redondo sobre el hueco (el `destello` de las runas es un cuadro del tamaño de la página: aquí se saldría del libro)
+		_libro.lamina("halo", HuecoGrimorio.halo(), HuecoGrimorio.centro(hueco), HuecoGrimorio.R_HALO * 2.0, 1.0 - clampf((t - encaja) / T_DESTELLO, 0.0, 1.0))
+
+
+## Con qué escala llega a la página lo que ha salido del cofre: la de la runa escrita (7/12) o la del hueco en el que encaja el engarce.
+func _escala_final() -> float:
+	if hueco > 0:
+		return HuecoGrimorio.R_HUECO * 2.0 * LibroCeremonia3D.ESCRITURA_LADO * ESCALA_LIBRO / 0.70          # 0,70 = lo que mide `_runa`
+	return 0.45 * ESCALA_LIBRO * LibroCeremonia3D.ESCRITURA_LADO / 0.26
+
+
 func _confirmar() -> void:
 	if _confirmada:
 		return
@@ -890,6 +942,11 @@ func _finalizar() -> void:
 		if is_instance_valid(_lanz):
 			AvisoObjeto.mostrar_texto(_lanz, "Runa inscrita: " + Sigils.nombre_visible(glifo), calidad, "glifo:" + glifo)
 		_mostrar_pista()
+	elif not modo_prueba and hueco > 0:
+		Flags.i().poner(FLAG_VISTA)
+		Flags.i().poner(FLAG_HUECO_NUEVO)
+		if is_instance_valid(_lanz):
+			AvisoObjeto.mostrar_texto(_lanz, tras_hueco if tras_hueco != "" else HuecoGrimorio.nombre(hueco), calidad, tras_hueco_icono)
 	terminada.emit()
 	if not modo_prueba:
 		get_tree().create_timer(2.6).timeout.connect(queue_free)
@@ -978,8 +1035,8 @@ func continuar() -> bool:
 func _esperar_confirmacion() -> void:
 	esperando_input = true
 	fase = "presentacion"
-	if not glifo.is_empty():
-		_lamina = LaminaGlifo.mostrar(self, glifo, true, false)      # la ficha de la runa (23/11): trae su propio nombre, así que se oculta el rótulo 3D
+	if _con_libro():
+		_lamina = LaminaGlifo.mostrar_hueco(self, hueco) if hueco > 0 else LaminaGlifo.mostrar(self, glifo, true, false)      # la ficha de la runa (23/11): trae su propio nombre, así que se oculta el rótulo 3D
 		var zona_libro: Rect2 = _rect_libro_pantalla()
 		if zona_libro.has_area():
 			_lamina.dejar_libre(zona_libro)                         # 7/12: la lámina centrada tapaba el libro con la runa recién escrita: se aparta y no lo oscurece

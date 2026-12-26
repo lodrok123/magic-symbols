@@ -162,7 +162,7 @@ func _recetas_y_botin() -> void:
 				botin_mal.append("%s: %s peso/min/max" % [tabla, o])
 			if String(f.get("independiente", "")) not in ["", "si"]:
 				botin_mal.append("%s: %s independiente «%s»" % [tabla, o, f.get("independiente", "")])
-	_ok("3 botin_tablas: cada objeto existe o es `nada`, peso > 0 (probabilidad <= 1 si es independiente) y min <= max (%d filas de 22 tablas; 11/11: + loberno, canouro, gota del chamán, cofre pequeño e ingredientes de jarrón)" % n_filas, botin_mal.is_empty() and n_filas == 72, str(botin_mal) + " " + str(n_filas))
+	_ok("3 botin_tablas: cada objeto existe o es `nada`, peso > 0 (probabilidad <= 1 si es independiente) y min <= max (%d filas de 22 tablas; 11/11: + loberno, canouro, gota del chamán, cofre pequeño e ingredientes de jarrón)" % n_filas, botin_mal.is_empty() and n_filas == 71, str(botin_mal) + " " + str(n_filas))
 
 
 func _compatibilidad() -> void:

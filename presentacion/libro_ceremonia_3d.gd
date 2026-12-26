@@ -114,7 +114,7 @@ func _cinta(a: Vector3, b: Vector3, ancho: float, c_a: Color, c_b: Color) -> voi
 
 
 ## Dibuja la parte `progreso` (0..1) del recorrido: tinta detrás y, si `con_punta`, una punta luminosa de `color` con estela. Devuelve la posición de la punta (en mundo).
-func escribir(guia: Array, progreso: float, color: Color, con_punta: bool) -> Vector3:
+func escribir(guia: Array, progreso: float, color: Color, con_punta: bool, grosor: float = ESCRITURA_GROSOR) -> Vector3:
 	if pagina == null or guia.is_empty():
 		return Vector3.ZERO
 	if _tinta == null:
@@ -158,7 +158,7 @@ func escribir(guia: Array, progreso: float, color: Color, con_punta: bool) -> Ve
 			var f: float = clampf((hasta - recorrido) / maxf(largo, 0.0001), 0.0, 1.0)
 			var a: Vector3 = _pto(linea[j - 1])
 			var b: Vector3 = a.lerp(_pto(linea[j]), f)
-			_cinta(a, b, ESCRITURA_GROSOR, ESCRITURA_TINTA, ESCRITURA_TINTA)
+			_cinta(a, b, grosor, ESCRITURA_TINTA, ESCRITURA_TINTA)
 			if con_punta and hasta - recorrido < estela + largo:
 				brillos.append([a, b, recorrido, largo * f])
 			punta_pos = b
@@ -176,7 +176,7 @@ func escribir(guia: Array, progreso: float, color: Color, con_punta: bool) -> Ve
 			var d1: float = d0 - float(s[3])
 			var ca := Color(color, clampf(1.0 - d0 / estela, 0.0, 1.0) * 0.9)
 			var cb := Color(color, clampf(1.0 - d1 / estela, 0.0, 1.0) * 0.9)
-			_cinta(a, b, ESCRITURA_GROSOR * 1.5, ca, cb)
+			_cinta(a, b, grosor * 1.5, ca, cb)
 		if _sup_abierta:
 			_malla.surface_end()
 			_malla.surface_set_material(1, mat_brillo)
@@ -208,6 +208,39 @@ func destello(f: float, color: Color) -> void:
 	_flash.visible = f > 0.0 and f < 1.0
 	_flash.scale = Vector3.ONE * lerpf(0.22, 0.46, f) * (ESCRITURA_LADO / 0.26)          # 7/12: crece con la caja del trazo
 	(_flash.material_override as StandardMaterial3D).albedo_color = Color(color, (1.0 - f) * 0.55)
+
+
+## 26/12 (el hueco de glifo nuevo): una lámina de color pegada a la página, con su centro en `en` (caja de 1 × 1, como las guías) y `lado` en cajas. Se crea la primera vez
+## y después solo cambia su opacidad.
+var _laminas: Dictionary = {}
+
+func lamina(id: String, tex: Texture2D, en: Vector2, lado: float, alfa: float) -> void:
+	if pagina == null:
+		return
+	var m: MeshInstance3D = _laminas.get(id)
+	if m == null:
+		m = MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * lado * ESCRITURA_LADO
+		m.mesh = q
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.albedo_texture = tex
+		mat.render_priority = _laminas.size()                  # la última puesta, encima
+		m.material_override = mat
+		pagina.add_child(m)
+		m.rotation.x = -PI / 2.0
+		m.position = _pto(en) + Vector3.UP * (0.004 + 0.002 * _laminas.size())
+		_laminas[id] = m
+	m.visible = alfa > 0.0
+	(m.material_override as StandardMaterial3D).albedo_color = Color(1.0, 1.0, 1.0, clampf(alfa, 0.0, 1.0))
+
+
+## Un punto de la página (caja de 1 × 1) en el mundo.
+func punto(en: Vector2) -> Vector3:
+	return pagina.to_global(_pto(en) + Vector3.UP * 0.01)
 
 
 ## Quita la tinta provisional (cuando la textura ya ocupa su lugar).
