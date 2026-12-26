@@ -1,5 +1,7 @@
 # La ruta de la demo (vigente desde el 16/12/2026)
 
+> **26/12/2026: Pablo ha decidido un orden nuevo, más largo, que todavía NO está en el juego.** Cueva de Terra Fina → Bosque 01 y 02 → misión del biosbardo → Bosque 03 (Leonardo y Canouro) → Terra Fina → ruinas Goundemounde → Ruinas 02 y pantano. Está en [PLAN_PULIDO_RUTA_2026-12-26.md](PLAN_PULIDO_RUTA_2026-12-26.md). Lo de abajo es lo que hace el juego hoy.
+
 Decisión de Pablo (chat, 16/12): «La demo de momento va a ser cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro». El trabajo se centra en hacer los niveles de la cueva y de los bosques de la demo para integrarlo todo. Este es el único documento de la ruta: los anteriores llevan el aviso «Superado».
 
 ## Recorrido
