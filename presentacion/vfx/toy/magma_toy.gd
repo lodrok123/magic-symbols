@@ -1,5 +1,5 @@
 class_name MagmaToy
-extends EfectoToy
+extends "res://presentacion/vfx/toy/efecto_toy_figuras.gd"
 
 ## MAGMA «TOY» (6/11/2026; concepto de Pablo en vídeo, fotogramas en docs/capturas/referencias/magma_concepto/). Clase HERMANA de FuegoToy, AguaToy, HieloToy y RayoToy: misma API, mismas
 ## cinco figuras (BOLA, MURO, PILAR, BARRERA, HAZ), mismos ejes (semieje_x / y / z en m), misma escala (`describir` / `desde_hechizo` son los de FuegoToy) y los mismos mandos (los diez de EfectoToy;
@@ -24,21 +24,13 @@ extends EfectoToy
 ## `impactar()` (contrato de EfectoVfx3D) también funciona. `definir`, `describir`, `desde_hechizo` y `preparar` son los de FuegoToy.
 
 enum Figura { BOLA, MURO, PILAR, BARRERA, HAZ }
-enum EstadoCarga { NINGUNA, CARGANDO, SOLTANDO, APAGANDO, CANCELANDO }
 
 const SpriteToy = preload("res://presentacion/vfx/toy/sprite_toy.gd")
 
-const REF_BOLA: Vector3 = Vector3(0.4, 0.4, 0.4)
-const REF_MURO: Vector3 = Vector3(3.45, 1.5, 0.3)
-const REF_PILAR: Vector3 = Vector3(0.5, 4.0, 0.5)
-const REF_BARRERA: Vector3 = Vector3(1.5, 1.5, 1.5)
 const REF_HAZ: Vector3 = Vector3(1.5, 0.5, 0.15)
 const COLOR_GRIETA_MAGMA: Color = Color(0.85, 0.28, 0.06)             ## 7/11: la grieta del suelo del haz de magma tira a naranja, no al negro de la de tierra
 
-const T_SOLTAR: float = 0.14
 const T_APAGAR: float = 0.55            ## s en que la roca se enfría a gris al agotarse en el aire (mientras cae)
-const T_CANCELAR: float = 0.2
-const RESPIRO_HZ: float = 1.4
 const T_NACER: float = 0.2
 const T_MORIR: float = 0.3
 const T_MORIR_BOLA: float = 0.12
@@ -52,15 +44,9 @@ const T_CAIDA_FIN: float = 0.5          ## s que se queda la roca fría en el su
 
 @export_group("Figura y ejes (m)")
 @export var figura: Figura = Figura.BOLA: set = _set_figura
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_x: float = 0.4: set = _set_x
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_y: float = 0.4: set = _set_y
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_z: float = 0.4: set = _set_z
-@export var viaja: bool = false: set = _set_viaja
 ## Calor de la roca: 0 gris apagado, 0,5 rojo, 1 amarillo en las grietas. La carga lo sube de 0 a 1; la FIN lo baja a 0.
 @export_range(0.0, 1.0, 0.01) var calor: float = 1.0: set = _set_calor
 @export_group("Carga del hechizo")
-@export_range(0.03, 0.6, 0.01) var carga_tam_inicial: float = 0.2
-@export_range(0.3, 3.0, 0.05) var carga_curva: float = 0.8
 @export_range(0, 36, 1) var carga_chispas: int = 28                 ## sin uso en el magma (la carga es la roca calentándose); existe para que los mandos del lab valgan para todos
 @export_range(0.0, 3.0, 0.05) var carga_destello: float = 1.0       ## ídem
 @export_range(0.0, 0.2, 0.005) var carga_respiro: float = 0.04
@@ -74,15 +60,6 @@ const T_CAIDA_FIN: float = 0.5          ## s que se queda la roca fría en el su
 ## Altura (m) del nodo sobre el suelo: la roca que se agota en el aire cae hasta ahí; las brasas que caen por debajo se apagan.
 @export var altura_suelo: float = 0.7
 
-var _figura_anim: int = -1
-var _est: int = EstadoCarga.NINGUNA
-var _c_t: float = 0.0
-var _c_dur: float = 1.0
-var _c_r: float = 0.4
-var _c_prog: float = 0.0
-var _c_escala: float = 1.0
-var _c_desde: float = 1.0
-var _pop: bool = false
 var _roca: MeshInstance3D = null            ## BOLA: la roca
 var _mat_roca: ShaderMaterial = null
 var _fuego: FuegoToy = null                 ## MURO / PILAR / BARRERA / HAZ: el FuegoToy hijo
@@ -105,6 +82,10 @@ var _chispas_vuelo: ChispasRepo = null       ## 11/11: la estela de brasas tipo 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
+func _init() -> void:
+	carga_tam_inicial = 0.2                      # la roca nace algo más grande que las demás bolas
+
+
 func _ready() -> void:
 	_rng.randomize()
 	_construir()
@@ -117,26 +98,6 @@ func _ready() -> void:
 
 func _set_figura(v: Figura) -> void:
 	figura = v
-	_pedir()
-
-
-func _set_x(v: float) -> void:
-	semieje_x = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_y(v: float) -> void:
-	semieje_y = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_z(v: float) -> void:
-	semieje_z = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_viaja(v: bool) -> void:
-	viaja = v
 	_pedir()
 
 
@@ -173,22 +134,6 @@ func reconstruir() -> void:
 	proyectil = viaja
 	_recoger()
 	_set_proyectil(viaja)
-
-
-func semiejes() -> Vector3:
-	return Vector3(semieje_x, semieje_y, semieje_z)
-
-
-func esta_cargando() -> bool:
-	return _est == EstadoCarga.CARGANDO
-
-
-func progreso_carga() -> float:
-	return _c_prog
-
-
-func escala_carga() -> float:
-	return _c_escala
 
 
 ## Radianes que lleva rodados la roca (pruebas).
@@ -323,11 +268,6 @@ func cancelar_carga() -> void:
 	_est = EstadoCarga.CANCELANDO
 
 
-func _escala_de_carga(p: float) -> float:
-	var g: float = smoothstep(0.0, 1.0, pow(clampf(p, 0.0, 1.0), carga_curva))
-	return lerpf(carga_tam_inicial, 1.0, g)
-
-
 func _avanzar_carga(delta: float) -> void:
 	match _est:
 		EstadoCarga.CARGANDO:
@@ -374,10 +314,6 @@ func _avanzar_carga(delta: float) -> void:
 				if _en_suelo >= T_CAIDA_FIN:
 					_est = EstadoCarga.NINGUNA
 					queue_free()
-
-
-func _radio_impacto(escala: float) -> float:
-	return escala if escala > 0.0 else maxf(semieje_x, semieje_z)
 
 
 func _crear_impacto(variante: ImpactoMagmaToy.Variante, normal: Vector3, escala: float, pos: Vector3) -> Node3D:
@@ -433,35 +369,6 @@ func terminar_sin_choque() -> void:
 	_en_suelo = -1.0
 	_y_suelo = (global_position.y if is_inside_tree() else 0.0) - altura_suelo + maxf(semieje_x, semieje_z) * _c_escala * 0.5
 	_est = EstadoCarga.APAGANDO
-
-
-func finalizar(motivo: String, pos: Vector3 = Vector3.INF, normal: Vector3 = Vector3.UP) -> void:
-	var p: Vector3 = global_position if pos == Vector3.INF else pos
-	match motivo:
-		"golpe", "muro", "suelo":
-			impactar_en(p, normal)
-		"retorno":
-			cancelar_carga()
-		_:
-			terminar_sin_choque()
-
-
-func impactar() -> void:
-	var n: Vector3 = global_transform.basis.z.normalized() if proyectil else Vector3.UP
-	if global_position.y < 0.3:
-		n = Vector3.UP
-	impactar_en(global_position, n)
-
-
-func preparar(volumen: Dictionary, dir: Vector3, _elemento: String = "magma") -> void:
-	semieje_x = maxf(float(volumen.get("x", 0.5)) * casilla, 0.05)
-	semieje_y = maxf(float(volumen.get("y", 0.5)) * casilla, 0.05)
-	semieje_z = maxf(float(volumen.get("z", 0.5)) * casilla, 0.05)
-	var plano: Vector3 = Vector3(dir.x, 0.0, dir.z)
-	if plano.length() > 0.01 and is_inside_tree():
-		look_at(global_position + plano, Vector3.UP)
-	if _construido:
-		reconstruir()
 
 
 ## Elige figura, tamaño y vuelo desde un `Hechizo` (la misma regla que FuegoToy.describir: el elemento no cambia la figura ni el tamaño).

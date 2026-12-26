@@ -635,7 +635,7 @@ func _ciclo_presupuesto() -> void:
 func _estilo() -> void:
 	print("== estilo (código)")
 	var imp: String = FileAccess.get_file_as_string("res://presentacion/vfx/toy/impacto_fuego_toy.gd")
-	var ft: String = FileAccess.get_file_as_string("res://presentacion/vfx/toy/fuego_toy.gd")
+	var ft: String = FileAccess.get_file_as_string("res://presentacion/vfx/toy/fuego_toy.gd") + FileAccess.get_file_as_string("res://presentacion/vfx/toy/efecto_toy_figuras.gd")
 	var spr: String = FileAccess.get_file_as_string("res://presentacion/vfx/toy/sprite_toy.gd")
 	_ok("el impacto usa los sprites de Le Lu (hit22, Ex1d, flipbook, exp_dissapear, CircleFit1) y no llama_toy", imp.contains("T_DESTELLO") and imp.contains("T_ESTALLIDO") and imp.contains("T_FLIPBOOK") and imp.contains("T_DESHACER") and imp.contains("T_MANCHA") and not imp.contains("llama_toy"))
 	_ok("la carga ya no usa el remolino Spiral07 ni las briznas: brillo + chispas", not FileAccess.get_file_as_string("res://presentacion/vfx/toy/carga_toy.gd").contains("T_REMOLINO") and FileAccess.get_file_as_string("res://presentacion/vfx/toy/carga_toy.gd").contains("chispas_mm"))

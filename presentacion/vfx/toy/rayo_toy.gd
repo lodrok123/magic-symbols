@@ -1,5 +1,5 @@
 class_name RayoToy
-extends EfectoToy
+extends "res://presentacion/vfx/toy/efecto_toy_figuras.gd"
 
 ## RAYO «TOY» (2/11/2026, rama claude/b1-hielo-rayo, B1 de docs/DIRECCION_2026-11-02.md §2.B). Clase HERMANA de FuegoToy, AguaToy y HieloToy: misma API, mismas cinco figuras (BOLA, MURO, PILAR, BARRERA, HAZ), mismos ejes
 ## (semieje_x / y / z en m), misma escala (`describir` / `desde_hechizo` son los de FuegoToy: un hechizo cambia de elemento sin cambiar de tamaño) y los mismos mandos (los diez de EfectoToy; valen `brillo` y
@@ -32,23 +32,14 @@ extends EfectoToy
 ## `impactar()` (contrato EfectoVfx3D) también funciona. `definir`, `describir`, `desde_hechizo` y `preparar` son los de FuegoToy (figura y tamaño salen del Hechizo).
 
 enum Figura { BOLA, MURO, PILAR, BARRERA, HAZ }
-enum EstadoCarga { NINGUNA, CARGANDO, SOLTANDO, APAGANDO, CANCELANDO }
 
 const RayoTrazos = preload("res://presentacion/vfx/toy/rayo_trazos.gd")
 const RayoPaleta = preload("res://presentacion/vfx/toy/rayo_paleta.gd")
 const CargaRayo = preload("res://presentacion/vfx/toy/carga_rayo_toy.gd")
 
-## Tamaños de referencia (iguales a los de FuegoToy: un hechizo cambia de elemento sin cambiar de tamaño).
-const REF_BOLA: Vector3 = Vector3(0.4, 0.4, 0.4)
-const REF_MURO: Vector3 = Vector3(3.45, 1.5, 0.3)
-const REF_PILAR: Vector3 = Vector3(0.5, 4.0, 0.5)
-const REF_BARRERA: Vector3 = Vector3(1.5, 1.5, 1.5)
 const REF_HAZ: Vector3 = Vector3(1.5, 0.5, 0.15)
 
-const T_SOLTAR: float = 0.14            ## s que tarda en asentarse al tamaño final al soltar si estaba respirando o sin acabar de crecer
 const T_APAGAR: float = 0.35            ## s que tarda en encogerse el fin sin choque
-const T_CANCELAR: float = 0.2
-const RESPIRO_HZ: float = 1.4
 const T_COLA: float = 0.1               ## s que tarda en salir el zigzag de detrás al empezar a volar
 const T_NACER: float = 0.06             ## el rayo NACE en menos de 0,1 s
 const T_MORIR: float = 0.18             ## y MUERE en menos de 0,2 s
@@ -70,16 +61,10 @@ const LUZ_ENERGIA: float = 1.6          ## energía de la luz con el rayo a plen
 
 @export_group("Figura y ejes (m)")
 @export var figura: Figura = Figura.BOLA: set = _set_figura
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_x: float = 0.4: set = _set_x
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_y: float = 0.4: set = _set_y
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_z: float = 0.4: set = _set_z
-@export var viaja: bool = false: set = _set_viaja
 ## `crece` (0 → 1: el trazo se extiende; lo anima «nacer», 0,06 s) y `corte` (0 → 1: se apaga crepitando; lo anima «morir», 0,18 s).
 @export_range(0.0, 1.0, 0.01) var crece: float = 1.0: set = _set_crece
 @export_range(0.0, 1.0, 0.01) var corte: float = 0.0: set = _set_corte
 @export_group("Carga del hechizo")
-@export_range(0.03, 0.6, 0.01) var carga_tam_inicial: float = 0.12
-@export_range(0.3, 3.0, 0.05) var carga_curva: float = 0.8
 @export_range(0, 36, 1) var carga_chispas: int = 28: set = _set_carga_chispas      ## chispas que convergen en la mano (la cuarta parte al principio)
 @export_range(0.0, 3.0, 0.05) var carga_destello: float = 1.0                      ## sin uso en el rayo (la carga ya es toda destellos); existe para que los mandos del lab valgan para todos
 @export_range(0.0, 0.2, 0.005) var carga_respiro: float = 0.05
@@ -97,17 +82,8 @@ const LUZ_ENERGIA: float = 1.6          ## energía de la luz con el rayo a plen
 
 var _sello: SelloRayo = null                  ## PILAR y zona (BOLA quieta que estalla en área): el sello circular del suelo (referencia en vídeo: «Ultimate» y «Area of effect»)
 var _sello_cerrado: bool = false
-var _figura_anim: int = -1
-var _est: int = EstadoCarga.NINGUNA
-var _c_t: float = 0.0
-var _c_dur: float = 1.0
-var _c_r: float = 0.4
-var _c_prog: float = 0.0
-var _c_escala: float = 1.0
-var _c_desde: float = 1.0
 var _c_nodo: Node3D = null
 var _c_visual: Node3D = null            ## CargaRayo: chispas que convergen, arcos y halo del suelo
-var _pop: bool = false
 var _esq: Node3D = null                 ## (sin uso: el rayo no tiene reserva de esquirlas; existe para que la máquina copiada de HieloToy sea la misma)
 var _bola_rota: bool = false
 var _ult_pos: Vector3 = Vector3.ZERO
@@ -188,26 +164,6 @@ func _set_corte(v: float) -> void:
 		HazChoque.param(self, "corte", v)
 
 
-func _set_x(v: float) -> void:
-	semieje_x = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_y(v: float) -> void:
-	semieje_y = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_z(v: float) -> void:
-	semieje_z = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_viaja(v: bool) -> void:
-	viaja = v
-	_pedir()
-
-
 ## Pone figura, ejes y vuelo de una vez y reconstruye una sola vez.
 func definir(fig: int, x: float, y: float, z: float, vuela: bool = false) -> void:
 	_silencio = true
@@ -232,23 +188,6 @@ func reconstruir() -> void:
 	_recoger()
 	_set_proyectil(viaja)
 	_redibujar(true)
-
-
-func semiejes() -> Vector3:
-	return Vector3(semieje_x, semieje_y, semieje_z)
-
-
-func esta_cargando() -> bool:
-	return _est == EstadoCarga.CARGANDO
-
-
-func progreso_carga() -> float:
-	return _c_prog
-
-
-## Escala actual del cuerpo respecto al tamaño final (1 = tamaño del proyectil).
-func escala_carga() -> float:
-	return _c_escala
 
 
 # ------------------------------------------------------------------ carga, suelta e impacto ------------------------------------------------------------------
@@ -342,11 +281,6 @@ func _quitar_visual_carga(dur: float) -> void:
 		_c_visual.call("salir", dur)
 
 
-func _escala_de_carga(p: float) -> float:
-	var g: float = smoothstep(0.0, 1.0, pow(clampf(p, 0.0, 1.0), carga_curva))
-	return lerpf(carga_tam_inicial, 1.0, g)
-
-
 ## Aplica la escala de la carga al cuerpo (junto con la de «aparicion», que usa EfectoToy).
 func _aplicar_escala_carga() -> void:
 	if _cuerpo != null:
@@ -415,10 +349,6 @@ func _montar_carga() -> void:
 	_c_visual.name = "Convergencia"
 	_c_nodo.add_child(_c_visual)
 	_c_visual.call("montar", _c_r, carga_chispas, carga_brillo, carga_radio, pies)
-
-
-func _radio_impacto(escala: float) -> float:
-	return escala if escala > 0.0 else maxf(semieje_x, semieje_z)
 
 
 func _crear_impacto(variante: ImpactoRayoToy.Variante, normal: Vector3, escala: float, pos: Vector3) -> Node3D:
@@ -495,38 +425,6 @@ func terminar_sin_choque() -> void:
 	_c_desde = _c_escala
 	_c_t = 0.0
 	_est = EstadoCarga.APAGANDO
-
-
-## Atajo para HechizoVivo._terminar(causa): qué hace la bola según el motivo del fin.
-func finalizar(motivo: String, pos: Vector3 = Vector3.INF, normal: Vector3 = Vector3.UP) -> void:
-	var p: Vector3 = global_position if pos == Vector3.INF else pos
-	match motivo:
-		"golpe", "muro", "suelo":
-			impactar_en(p, normal)
-		"retorno":
-			cancelar_carga()
-		_:
-			terminar_sin_choque()
-
-
-## Contrato de EfectoVfx3D: sin datos de superficie, la normal es hacia atrás del vuelo (o arriba si va a ras de suelo).
-func impactar() -> void:
-	var n: Vector3 = global_transform.basis.z.normalized() if proyectil else Vector3.UP
-	if global_position.y < 0.3:
-		n = Vector3.UP
-	impactar_en(global_position, n)
-
-
-## Escala el efecto a un volumen de hechizo ({x, y, z} en casillas) sin escalar el nodo: la geometría se rehace con los semiejes en metros.
-func preparar(volumen: Dictionary, dir: Vector3, _elemento: String = "rayo") -> void:
-	semieje_x = maxf(float(volumen.get("x", 0.5)) * casilla, 0.05)
-	semieje_y = maxf(float(volumen.get("y", 0.5)) * casilla, 0.05)
-	semieje_z = maxf(float(volumen.get("z", 0.5)) * casilla, 0.05)
-	var plano: Vector3 = Vector3(dir.x, 0.0, dir.z)
-	if plano.length() > 0.01 and is_inside_tree():
-		look_at(global_position + plano, Vector3.UP)
-	if _construido:
-		reconstruir()
 
 
 ## Elige figura, tamaño y vuelo desde un `Hechizo` (la misma regla que FuegoToy.describir: el elemento no cambia la figura ni el tamaño).

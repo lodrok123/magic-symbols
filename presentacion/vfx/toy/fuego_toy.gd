@@ -1,5 +1,5 @@
 class_name FuegoToy
-extends EfectoToy
+extends "res://presentacion/vfx/toy/efecto_toy_figuras.gd"
 
 ## FUEGO Â«TOYÂ» PARAMÃ‰TRICO (1/11/2026, rama fuego-toy-parametrico). Un solo efecto que se construye por cÃ³digo a partir de los tres semiejes del hechizo (x ancho, y alto,
 ## z fondo, en METROS) y de su figura, con los mismos shaders, texturas, rampas y mandos que las cuatro escenas validadas de la prueba 3 (BolaFuegoToy, MuroFuegoToy,
@@ -168,11 +168,6 @@ const SH_HALO: String = "res://presentacion/vfx/toy/halo_toy.gdshader"
 const SH_JIRON: String = "res://presentacion/vfx/toy/jiron_toy.gdshader"
 const SH_CHISPA: String = "res://presentacion/vfx/toy/chispa_toy.gdshader"
 
-## TamaÃ±os (semiejes en m) con los que se validÃ³ cada figura en la prueba 3.
-const REF_BOLA: Vector3 = Vector3(0.4, 0.4, 0.4)
-const REF_MURO: Vector3 = Vector3(3.45, 1.5, 0.3)
-const REF_PILAR: Vector3 = Vector3(0.5, 4.0, 0.5)
-const REF_BARRERA: Vector3 = Vector3(1.5, 1.5, 1.5)
 const REF_HAZ: Vector3 = Vector3(1.5, 0.5, 0.15)          # no validado en la prueba 3: primera versiÃ³n
 ## BOLA EN VUELO (revisiÃ³n de Pablo 2/11: Â«la bola principal mÃ¡s grande que la estelaÂ»): la cabeza redonda manda y la cola se estrecha hacia atrÃ¡s. Solo actÃºan con `inclin` = 1 (en vuelo).
 const CIERRE_VUELO: float = 0.8             ## borde mÃ¡s duro en vuelo: menos puntas alrededor de la cabeza
@@ -184,11 +179,6 @@ const DEFORM_VUELO: float = 0.28            ## deformaciÃ³n del contorno en vu
 
 @export_group("Figura y ejes (m)")
 @export var figura: Figura = Figura.BOLA: set = _set_figura
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_x: float = 0.4: set = _set_x
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_y: float = 0.4: set = _set_y
-@export_range(0.05, 8.0, 0.01, "or_greater") var semieje_z: float = 0.4: set = _set_z
-## Solo BOLA: proyectil en vuelo (cola, jirones y estelas de chispas). Es el mismo `proyectil` de EfectoToy.
-@export var viaja: bool = false: set = _set_viaja
 
 ## HAZ: `crece` (0 → 1: el chorro sale del origen; lo anima «nacer») y `corte` (0 → 1: el chorro se suelta del origen, avanza y se rompe en bolitas; lo anima «morir»). Con 1 y 0 es el haz completo.
 @export_range(0.0, 1.0, 0.01) var crece: float = 1.0: set = _set_crece
@@ -219,8 +209,6 @@ static var _blob: GradientTexture2D = null
 ## CARGA DEL HECHIZO (solo BOLA): ver `empezar_carga`. Mandos en vivo (el lab los mueve con Q / E): fracciÃ³n del tamaÃ±o final con que nace la bola en la mano, curva de
 ## crecimiento (< 1 rÃ¡pido al principio y asentado; > 1 tarda en arrancar), nÂº de chispas que convergen, brillo del destello al soltar y cuÃ¡nto Â«respiraÂ» al sostener.
 @export_group("Carga del hechizo")
-@export_range(0.03, 0.6, 0.01) var carga_tam_inicial: float = 0.12
-@export_range(0.3, 3.0, 0.05) var carga_curva: float = 0.8
 @export_range(0, 40, 1) var carga_chispas: int = 28: set = _set_carga_chispas      ## chispas que se aglutinan alrededor de la mano al final de la carga (la mitad al principio: crecen con ella)
 @export_range(0.0, 3.0, 0.05) var carga_destello: float = 0.4       ## 9/12 (Pablo: el destello al soltar, sutil; el peso lo lleva el hechizo): 1,0 → 0,4
 @export_range(0.0, 0.2, 0.005) var carga_respiro: float = 0.05
@@ -230,31 +218,18 @@ static var _blob: GradientTexture2D = null
 ## (la versiÃ³n anterior).
 @export var carga_bola_visible: bool = false: set = _set_carga_bola_visible
 
-enum EstadoCarga { NINGUNA, CARGANDO, SOLTANDO, APAGANDO, CANCELANDO }
 const ESCENA_IMPACTO: String = "res://presentacion/vfx/toy/ImpactoFuegoToy.tscn"
 const SpriteToy = preload("res://presentacion/vfx/toy/sprite_toy.gd")
 const CargaToy = preload("res://presentacion/vfx/toy/carga_toy.gd")
 const T_COLA_REBOTE: float = 0.15       ## s que la cola de la bola va acortada tras un rebote (y otros ~0,15 s en recuperar su largo)
-const T_SOLTAR: float = 0.14            ## s que tarda en asentarse al tamaÃ±o final al soltar (si estaba respirando o sin acabar de crecer; o el Â«popÂ» si la bola no se veÃ­a)
 const POP_DESDE: float = 0.5            ## escala con la que aparece la bola al soltar si no se veÃ­a durante la carga (y de ahÃ­ sube a 1 con un pequeÃ±o rebote)
 const POP_REBOTE: float = 0.07
 const T_APAGAR: float = 0.5             ## s que tarda en encogerse el fin sin choque
-const T_CANCELAR: float = 0.2
-const RESPIRO_HZ: float = 1.4
 
-var _figura_anim: int = -1
-var _est: int = EstadoCarga.NINGUNA
-var _c_t: float = 0.0
-var _c_dur: float = 1.0
-var _c_r: float = 0.4
-var _c_prog: float = 0.0
-var _c_escala: float = 1.0
-var _c_desde: float = 1.0
 var _luz_pleno: float = 1.1
 var _rango_pleno: float = 4.5
 var _c_nodo: Node3D = null
 var _c_visual: Node3D = null            ## CargaToy: brillo suave + chispas que se aglutinan en la mano
-var _pop: bool = false                  ## al soltar, la bola no se veÃ­a: aparece con un pequeÃ±o Â«popÂ» desde POP_DESDE
 var _destello: Node3D = null
 var _d_t: float = 0.0
 var _mat_flare_d: ShaderMaterial = null
@@ -279,21 +254,6 @@ func _ready() -> void:
 
 func _set_figura(v: Figura) -> void:
 	figura = v
-	_pedir()
-
-
-func _set_x(v: float) -> void:
-	semieje_x = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_y(v: float) -> void:
-	semieje_y = maxf(v, 0.05)
-	_pedir()
-
-
-func _set_z(v: float) -> void:
-	semieje_z = maxf(v, 0.05)
 	_pedir()
 
 
@@ -331,11 +291,6 @@ func _emitir_haz() -> void:
 			(gp as GPUParticles3D).emitting = humo_on
 
 
-func _set_viaja(v: bool) -> void:
-	viaja = v
-	_pedir()
-
-
 ## Pone figura, ejes y vuelo de una vez y reconstruye una sola vez.
 func definir(fig: Figura, x: float, y: float, z: float, vuela: bool = false) -> void:
 	_silencio = true               # los setters no piden otra reconstrucciÃ³n diferida: se rehace una sola vez, aquÃ­
@@ -363,10 +318,6 @@ func reconstruir() -> void:
 	_set_corte(corte)
 
 
-func semiejes() -> Vector3:
-	return Vector3(semieje_x, semieje_y, semieje_z)
-
-
 # ------------------------------------------------------------------ carga, suelta e impacto (solo BOLA) ------------------------------------------------------------------
 ## Ciclo de vida de un proyectil de fuego, sobre UN SOLO nodo:
 ##   empezar_carga(duracion, tam_final)  durante `duracion` s (el radio final es `tam_final`, en m, o semiejes Vector3) se ve un BRILLO suave en la mano y pequeÃ±as CHISPAS que se aglutinan hacia
@@ -382,18 +333,6 @@ func semiejes() -> Vector3:
 ##   terminar_sin_choque()               el hechizo se agota sin chocar: la bola se encoge y se apaga en jirones (variante FIN), sin estallido
 ##   finalizar(motivo, pos, normal)      atajo para HechizoVivo._terminar(causa): golpe / muro / suelo â†’ impactar_en; alcance / tiempo / frenado â†’ terminar_sin_choque; retorno â†’ se apaga en la mano
 ## `impactar()` (contrato EfectoVfx3D) tambiÃ©n funciona: normal = hacia atrÃ¡s del vuelo, o arriba si estÃ¡ a ras de suelo.
-
-func esta_cargando() -> bool:
-	return _est == EstadoCarga.CARGANDO
-
-
-func progreso_carga() -> float:
-	return _c_prog
-
-
-## Escala actual del cuerpo respecto al tamaÃ±o final (1 = tamaÃ±o del proyectil).
-func escala_carga() -> float:
-	return _c_escala
 
 
 func empezar_carga(duracion: float, tam_final: Variant = null, para_proyectil: bool = false) -> void:
@@ -500,11 +439,6 @@ func _set_carga_bola_visible(v: bool) -> void:
 func _quitar_visual_carga(dur: float) -> void:
 	if _c_visual != null and is_instance_valid(_c_visual):
 		_c_visual.call("salir", dur)
-
-
-func _escala_de_carga(p: float) -> float:
-	var g: float = smoothstep(0.0, 1.0, pow(clampf(p, 0.0, 1.0), carga_curva))
-	return lerpf(carga_tam_inicial, 1.0, g)
 
 
 ## Aplica la escala de la carga al cuerpo (junto con la de Â«aparicionÂ», que usa EfectoToy) y mueve la luz.
@@ -632,10 +566,6 @@ func _avanzar_destello(delta: float) -> void:
 		_destello = null
 
 
-func _radio_impacto(escala: float) -> float:
-	return escala if escala > 0.0 else maxf(semieje_x, semieje_z)
-
-
 func _crear_impacto(variante: ImpactoFuegoToy.Variante, normal: Vector3, escala: float, pos: Vector3) -> Node3D:
 	var padre: Node = get_parent()
 	if padre == null or not ResourceLoader.exists(ESCENA_IMPACTO):
@@ -734,39 +664,6 @@ func terminar_sin_choque() -> void:
 	_c_desde = _c_escala
 	_c_t = 0.0
 	_est = EstadoCarga.APAGANDO
-
-
-## Atajo para HechizoVivo._terminar(causa): quÃ© hace la bola segÃºn el motivo del fin.
-func finalizar(motivo: String, pos: Vector3 = Vector3.INF, normal: Vector3 = Vector3.UP) -> void:
-	var p: Vector3 = global_position if pos == Vector3.INF else pos
-	match motivo:
-		"golpe", "muro", "suelo":
-			impactar_en(p, normal)
-		"retorno":
-			cancelar_carga()
-		_:
-			terminar_sin_choque()
-
-
-## Contrato de EfectoVfx3D: sin datos de superficie, la normal es hacia atrÃ¡s del vuelo (o arriba si va a ras de suelo).
-func impactar() -> void:
-	var n: Vector3 = global_transform.basis.z.normalized() if proyectil else Vector3.UP
-	if global_position.y < 0.3:
-		n = Vector3.UP
-	impactar_en(global_position, n)
-
-
-## Escala el efecto a un volumen de hechizo ({x, y, z} en casillas) sin escalar el nodo: la geometrÃ­a se rehace con los semiejes en metros. `dir` orienta el eje X
-## del muro de lado al tiro (como EfectoVfx3D.preparar).
-func preparar(volumen: Dictionary, dir: Vector3, _elemento: String = "fuego") -> void:
-	semieje_x = maxf(float(volumen.get("x", 0.5)) * casilla, 0.05)
-	semieje_y = maxf(float(volumen.get("y", 0.5)) * casilla, 0.05)
-	semieje_z = maxf(float(volumen.get("z", 0.5)) * casilla, 0.05)
-	var plano: Vector3 = Vector3(dir.x, 0.0, dir.z)
-	if plano.length() > 0.01 and is_inside_tree():
-		look_at(global_position + plano, Vector3.UP)
-	if _construido:
-		reconstruir()
 
 
 ## Elige figura, tamaÃ±o y vuelo desde un `Hechizo` (ver `describir`).
