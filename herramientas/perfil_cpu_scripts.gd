@@ -6,6 +6,8 @@ extends "res://herramientas/escenario_base.gd"
 ##
 ## Qué hace:
 ##   1 · BASE: carga la escena (`escenario_base.cargar`), deja que se asiente y mide la media de Performance.TIME_PROCESS / TIME_PHYSICS_PROCESS.
+##       OJO (26/12/2026): el motor pone en esos monitores el PEOR fotograma de cada segundo, no la media: en el Bosque 01 marcan 25 ms cuando el árbol tarda 2,8.
+##       No sirven para saber cuánto cuesta un fotograma. Para eso, herramientas/medir_reparto_fotograma.gd (reloj propio).
 ##   2 · POR SCRIPT: a cada nodo con script que procesa le APAGA el proceso del motor y lo llama la herramienta, una vez por fotograma (en la señal
 ##       `process_frame` / `physics_frame` del árbol, justo antes de que el motor procese los nodos), con el mismo delta, y cronometra la llamada
 ##       (Time.get_ticks_usec). Cada nodo sigue avanzando UNA vez por fotograma, como jugando: lo único que cambia es el orden respecto a los demás.

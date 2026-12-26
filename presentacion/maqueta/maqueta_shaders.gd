@@ -430,6 +430,14 @@ void fragment() {
 	}
 	vec2 t = pm_tex / tam_tex;
 	float m = smoothstep(0.3, 0.7, r.b);
+	// 26/12: hierba, arena y tierra se calculan UNA vez por píxel. La tierra se pedía hasta once veces, con unas seis lecturas de textura cada una (1 ms de GPU en el Bosque 01).
+	// Los `#define` hacen que toda llamada de aquí abajo, también las que añaden los acabados al sustituir texto, use el valor ya calculado: siempre se piden con (t, m).
+	vec3 k_mh = mh(t, m);
+	vec3 k_mc = mc(t, m);
+	vec3 k_mt = mt(t, m);
+#define mh(p_, mezcla_) k_mh
+#define mc(p_, mezcla_) k_mc
+#define mt(p_, mezcla_) k_mt
 	vec2 tp = usa_normal_piedra > 0.5 ? pm_tex / tam_piedra : t;
 	vec3 losa = mp(tp, usa_normal_piedra > 0.5 ? 0.0 : m);
 	if (ruina_integrada && junta_piedra > 0.0) {
@@ -606,14 +614,16 @@ void fragment() {
 	if (estado_eow > 0.5) {
 		// V4. El estado oficial por canal (R quemada · G mojada · B helada) y el contorno cortado por ruido, no por casilla.
 		vec3 est = e.rgb;
-		float nq = texture(campo, c / lado * 2.3).r * 0.55 + texture(campo, c / lado * 5.7 + vec2(0.37, 0.11)).g * 0.45;
-		float nm = texture(campo, c / lado * 2.9 + vec2(0.52, 0.23)).g * 0.55 + texture(campo, c / lado * 6.3 + vec2(0.11, 0.71)).r * 0.45;
-		float nh = texture(campo, c / lado * 3.3 + vec2(0.81, 0.47)).r * 0.55 + texture(campo, c / lado * 7.1 + vec2(0.29, 0.93)).g * 0.45;
+		// 26/12: el ruido corre el contorno como mucho `llega`; por debajo de eso el estado es 0 exacto y no hace falta leerlo (casi todo el suelo casi siempre).
+		float llega = 0.5 - estado_filo - 0.5 * estado_ruido;
+		float nq = est.r > llega ? texture(campo, c / lado * 2.3).r * 0.55 + texture(campo, c / lado * 5.7 + vec2(0.37, 0.11)).g * 0.45 : 0.0;
+		float nm = est.g > llega ? texture(campo, c / lado * 2.9 + vec2(0.52, 0.23)).g * 0.55 + texture(campo, c / lado * 6.3 + vec2(0.11, 0.71)).r * 0.45 : 0.0;
+		float nh = est.b > llega ? texture(campo, c / lado * 3.3 + vec2(0.81, 0.47)).r * 0.55 + texture(campo, c / lado * 7.1 + vec2(0.29, 0.93)).g * 0.45 : 0.0;
 		// QUEMADO: carbón con manchas de ceniza gris y un filo chamuscado hacia fuera.
 		float fq = est.r + (nq - 0.5) * estado_ruido;
 		q = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, fq) * mix(quemado_sin_hierba, 1.0, w.r) * fuerza_quemado;
 		float dentro = smoothstep(0.5 + estado_filo, 0.5 + estado_filo + 0.22, fq);   // 0 en el filo, 1 dentro
-		float mancha = smoothstep(0.46, 0.64, texture(campo, c / lado * 9.0).b * 0.5 + texture(campo, c / lado * 15.0 + vec2(0.2, 0.6)).g * 0.5);
+		float mancha = q > 0.0 ? smoothstep(0.46, 0.64, texture(campo, c / lado * 9.0).b * 0.5 + texture(campo, c / lado * 15.0 + vec2(0.2, 0.6)).g * 0.5) : 0.0;
 		vec3 negro = col * carbon_mult;
 		vec3 gris = color_ceniza_gris * (0.8 + 0.4 * r.a);
 		vec3 quemado = mix(col * chamusco_mult, mix(negro, gris, mancha * ceniza_gris), dentro);
@@ -621,10 +631,10 @@ void fragment() {
 		// ESCOMBRO (segunda imagen de estado): grava encima del suelo, con el contorno cortado por ruido como los demás estados.
 		if (escombro_fuerza > 0.0) {
 			vec2 ex = texture(estado_extra, uvm).rg;
-			float ne = texture(campo, c / lado * 3.7 + vec2(0.63, 0.17)).g * 0.55 + texture(campo, c / lado * 8.3 + vec2(0.41, 0.77)).r * 0.45;
+			float ne = ex.r > llega ? texture(campo, c / lado * 3.7 + vec2(0.63, 0.17)).g * 0.55 + texture(campo, c / lado * 8.3 + vec2(0.41, 0.77)).r * 0.45 : 0.0;
 			float fe = ex.r + (ne - 0.5) * estado_ruido;
 			float es = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, fe) * escombro_fuerza;
-			vec3 grava = texture(t_escombro, t * escombro_escala).rgb;
+			vec3 grava = es > 0.0 ? texture(t_escombro, t * escombro_escala).rgb : vec3(0.0);
 			grava *= mix(vec3(1.0), costra_tinte, clamp(ex.g * 2.0, 0.0, 1.0));
 			col = mix(col, grava, es);
 		}
@@ -646,9 +656,10 @@ void fragment() {
 		col *= 1.0 - filo_mojado * filo_m;
 		// BABA (7/12, MS-205): canal A de la segunda imagen, con el contorno roto por ruido como los demás; el filo, algo más claro (el borde viscoso de la lámina).
 		float ba = 0.0;
-		if (baba_fuerza > 0.0) {
+		float ba_e = baba_fuerza > 0.0 ? texture(estado_extra, uvm).a : 0.0;
+		if (baba_fuerza > 0.0 && ba_e > llega) {
 			float ba_n = texture(campo, c / lado * 3.1 + vec2(0.27, 0.83)).r * 0.55 + texture(campo, c / lado * 7.7 + vec2(0.69, 0.05)).g * 0.45;
-			float ba_f = texture(estado_extra, uvm).a + (ba_n - 0.5) * estado_ruido;
+			float ba_f = ba_e + (ba_n - 0.5) * estado_ruido;
 			ba = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, ba_f) * baba_fuerza;
 			float grumo = smoothstep(0.42, 0.72, texture(campo, c / lado * 13.0 + vec2(0.13, 0.58)).b);
 			float filo_b = ba * (1.0 - smoothstep(0.5 + estado_filo, 0.5 + estado_filo + 0.16, ba_f));
