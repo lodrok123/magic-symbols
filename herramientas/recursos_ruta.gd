@@ -42,12 +42,7 @@ func _escenario() -> void:
 
 
 func _niveles_de_la_tabla() -> Array:
-	var r: Array = []
-	for t in Niveles.RUTA_DEMO:
-		for n in [String(t[0]), String(t[2]).get_slice(Niveles.SEPARADOR, 0)]:
-			if n != "" and not r.has(n):
-				r.append(n)
-	return r
+	return Niveles.niveles_validacion()
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -241,7 +236,7 @@ func _nivel(nombre: String) -> void:
 func _hechizos_de_la_ruta() -> Array:
 	var elementos: Array = []
 	var glifos: Array = []
-	var ultimo: String = String(_niveles_de_la_tabla()[-1])
+	var ultimo: String = String(Niveles.RUTA_DEMO[-1][2]).get_slice(Niveles.SEPARADOR, 0)
 	var h: Dictionary = Niveles.hechizos_ruta(ultimo)
 	for x in h.get("sellos", []):
 		elementos.append(String(x))

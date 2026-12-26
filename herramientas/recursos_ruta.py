@@ -48,8 +48,11 @@ FORMATOS_FUERA = (".etc2.", ".astc.")
 # ---------------------------------------------------------------------------------------------------------------------
 
 def niveles_de_la_tabla() -> list:
-    from pruebas_ruta import niveles_de_la_tabla as tabla
-    return tabla()
+    if __package__:
+        from .ruta_validacion import destinos
+    else:
+        from ruta_validacion import destinos
+    return [n for n, _ in destinos()]
 
 
 def leer_preset(nombre: str = "Windows (demo)") -> dict:
@@ -239,6 +242,38 @@ def clasificar(pesos: dict, usados: set, compuestas: list, palabras: set) -> dic
 #  Exclusiones: carpetas enteras y piezas sueltas
 # ---------------------------------------------------------------------------------------------------------------------
 
+def nombra(rel: str) -> set:
+    """Las rutas del proyecto que un recurso lleva escritas dentro (escenas, materiales, mallas) o en su `.import` (materiales externos de un .glb)."""
+    res = set()
+    rutas = [rel + ".import"]
+    if os.path.splitext(rel)[1].lower() in EXT_RECURSO_SIN_IMPORT - {".gd"}:
+        rutas.append(rel)
+    for r in rutas:
+        try:
+            datos = open(os.path.join(RAIZ, r), "rb").read()
+        except OSError:
+            continue
+        for d in re.findall(rb'res://([^"\x00\r\n]+)', datos):
+            d = d.decode("utf-8", "replace")
+            if not d.startswith(".godot/"):
+                res.add(d)
+    return res
+
+
+def seguir_dependencias(pesos: dict, clase: dict) -> int:
+    """25/12/2026: lo que necesita una pieza usada también se usa. Las piezas dadas por usadas POR SU NOMBRE no pasan por el cierre de Godot: la primera build
+    ligera salió con las antorchas y las cajas dentro pero sin sus materiales ni sus mallas. Cambia `clase` y devuelve cuántos archivos ha recuperado."""
+    cola = [r for r in pesos if clase[r] in ("usado", "por_nombre")]
+    n = 0
+    while cola:
+        for d in nombra(cola.pop()):
+            if clase.get(d) in ("firme", "dudosa"):
+                clase[d] = "por_nombre"
+                cola.append(d)
+                n += 1
+    return n
+
+
 def proponer(pesos: dict, clase: dict) -> list:
     """[(patrón, 'firme'|'dudosa', bytes, motivo)]. Una carpeta entera si todo lo que exporta es firme/dudoso; si no, sus archivos sueltos pesados."""
     arbol = {}
@@ -404,12 +439,19 @@ def main() -> int:
         cargados.update(d["cargados"])
         hechizos[n] = (d.get("hechizos_salieron", 0), d.get("hechizos_no_salieron", []))
     usados = {sin_res(p) for p in usados_cierre} | {sin_res(p) for p in cargados}
+    # Una pasada parcial no debe eliminar dependencias de una visita anterior.
+    previo = os.path.join(DOCS_DATOS, "usados.txt")
+    if sin_nivel and os.path.isfile(previo):
+        with open(previo, encoding="utf-8") as f:
+            usados.update(line.strip() for line in f if line.strip())
+        print("Inventario conservador. Niveles sin medición dinámica:", ", ".join(sin_nivel))
     preset = leer_preset()
     pesos = exportados(preset)
     palabras = fichas_de_nombres(cierre.get("scripts", []), niveles)
     # Un `"res://"` suelto (p. ej. `nombre.begins_with("res://")`) no carga nada: dejarlo daría por dudoso todo el proyecto.
     cierre["compuestas"] = [c for c in cierre["compuestas"] if not (c["dir"] == "res://" and not c["prefijo"] and not c["sufijo"])]
     clase = clasificar(pesos, usados, cierre["compuestas"], palabras)
+    print("Recuperados por ser dependencia de una pieza usada: %d archivos" % seguir_dependencias(pesos, clase))
     propuestas = proponer(pesos, clase)
     os.makedirs(DOCS_DATOS, exist_ok=True)
     with open(os.path.join(DOCS_DATOS, "usados.txt"), "w", encoding="utf-8", newline="\n") as f:

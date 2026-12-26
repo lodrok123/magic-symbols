@@ -6,6 +6,9 @@ Uso (o con tools\\preparar_demo.cmd):
     python herramientas/preparar_demo.py --zip         además, deja un .zip para entregar
     python herramientas/preparar_demo.py --sin-humo    exporta sin abrir los niveles
     python herramientas/preparar_demo.py --ligera      build LIGERA (21/12/2026): exporta con una copia del preset que deja fuera lo que la ruta no usa (docs/RECORTE_DEMO_2026-12-21.md)
+    python herramientas/preparar_demo.py --revisar CARPETA   26/12/2026: no exporta; mira por dentro una build ya hecha y repite su prueba de humo
+    python herramientas/preparar_demo.py --revisar CARPETA --sin-humo   solo la mirada por dentro (segundos)
+    python herramientas/preparar_demo.py --publica --zip     para repartir fuera: los cambios sin confirmar, las licencias sin documentar y los errores al exportar pasan de AVISO a BLOQUEO
     python herramientas/preparar_demo.py --ligera --con-dudosas   además, las exclusiones dudosas (por defecto solo las firmes)
     python herramientas/preparar_demo.py --ligera --comprobar     dice cuánto se recorta y si algo usado cae en lo excluido, sin exportar
     python herramientas/preparar_demo.py --ligera --escribir-preset RUTA   escribe la copia del preset en RUTA (para mirarla; no exporta ni toca export_presets.cfg)
@@ -27,12 +30,16 @@ import argparse
 import contextlib
 import datetime
 import fnmatch
+import hashlib
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+import zipfile
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -67,6 +74,7 @@ NIVELES_GD = os.path.join(REPO, "nucleo", "niveles.gd")
 ESPACIO_MIN_GB = 40
 # Build ligera (21/12/2026): lo que dice docs/RECORTE_DEMO_2026-12-21.md (lo escribe herramientas/recursos_ruta.py).
 PRESET_LIGERA = "Windows (demo ligera)"
+RESPALDO_PRESET = os.path.join(BUILDS, "export_presets_original.cfg")
 DATOS_RECORTE = os.path.join(REPO, "docs", "recorte_demo")
 USADOS_TXT = os.path.join(DATOS_RECORTE, "usados.txt")
 EXCLUSIONES_TXT = os.path.join(DATOS_RECORTE, "exclusiones.txt")
@@ -97,6 +105,7 @@ HUMO_SEGUNDOS_NIVEL = {"Cueva_Terrafina": 150}   # el piloto espera hasta 90 s a
 class Informe:
     def __init__(self):
         self.lineas, self.bloqueos, self.avisos = [], 0, 0
+        self.publica = False
 
     def ok(self, txt):
         self._p("BIEN    ", txt)
@@ -104,6 +113,10 @@ class Informe:
     def aviso(self, txt):
         self.avisos += 1
         self._p("AVISO   ", txt)
+
+    def segun_destino(self, txt):
+        """26/12/2026: lo que se tolera en una build interna y no en una que se reparte (`--publica`)."""
+        (self.bloqueo if self.publica else self.aviso)(txt)
 
     def bloqueo(self, txt):
         self.bloqueos += 1
@@ -136,16 +149,11 @@ def tam_carpeta(ruta):
 
 def niveles_de_la_ruta():
     """[(nivel, escena)] en el orden de Niveles.RUTA_DEMO, leído de nucleo/niveles.gd."""
-    txt = open(NIVELES_GD, encoding="utf-8").read()
-    escenas = dict(re.findall(r'"(\w+)"\s*:\s*"(res://[^"]+\.tscn)"', txt))
-    bloque = txt[txt.index("const RUTA_DEMO"):]
-    bloque = bloque[:bloque.index("\n]")]
-    orden = []
-    for origen, destino in re.findall(r'\["(\w+)",\s*"[^"]*",\s*"(\w+)', bloque):
-        for n in (origen, destino):
-            if n not in orden:
-                orden.append(n)
-    return [(n, escenas.get(n, "")) for n in orden]
+    if __package__:
+        from .ruta_validacion import destinos
+    else:
+        from ruta_validacion import destinos
+    return destinos()
 
 
 def archivos_matdom():
@@ -179,6 +187,9 @@ def comprobar(inf):
         inf.ok("Preset «%s» en export_presets.cfg" % PRESET)
     else:
         inf.bloqueo("export_presets.cfg no tiene el preset «%s»" % PRESET)
+    if os.path.isfile(presets) and ('name="%s"' % PRESET_LIGERA) in open(presets, encoding="utf-8").read():
+        inf.bloqueo("export_presets.cfg lleva todavía el preset de la build ligera: otra exportación está en marcha o se cortó. "
+                    "Si no hay ninguna, el bueno está en " + RESPALDO_PRESET)
     # Packs fuera de git
     for carpeta, como in PACKS_FUERA_DE_GIT.items():
         ruta = os.path.join(REPO, carpeta)
@@ -202,7 +213,7 @@ def comprobar(inf):
         if m:
             puntos = [l.strip(" ·-") for l in m.group(1).splitlines() if l.strip().startswith("·")]
             for p in puntos:
-                inf.aviso("Licencia sin documentar (decide Pablo antes de repartir la build): " + p[:160])
+                inf.segun_destino("Licencia sin documentar (decide Pablo antes de repartir la build): " + p[:160])
     else:
         inf.bloqueo("Faltan los créditos (nucleo/datos/creditos.txt)")
     # 22/12/2026: mapas y escenas temporales de la matriz de dominio (herramientas/matriz_dominio_puzles.gd): no son del juego y no se reparten.
@@ -216,7 +227,7 @@ def comprobar(inf):
     cambios = [l for l in git("status", "--porcelain").splitlines() if l.strip()]
     rama = git("branch", "--show-current")
     if cambios:
-        inf.aviso("%d archivos sin confirmar en %s: la build no se podrá reproducir desde el commit %s"
+        inf.segun_destino("%d archivos sin confirmar en %s: la build no se podrá reproducir desde el commit %s"
                   % (len(cambios), rama, commit))
     else:
         inf.ok("Copia de trabajo limpia: rama %s, commit %s" % (rama, commit))
@@ -270,6 +281,10 @@ def comprobar_recorte(inf, exclusiones):
             inf.aviso("Patrón no aplicable (lleva una coma o comillas), no se excluye: " + e[0])
     regs = [(p, regex_de(p)) for p, _, _ in validos]
     usados = [l.strip() for l in open(USADOS_TXT, encoding="utf-8") if l.strip()]
+    faltan = [n for n, escena in niveles_de_la_ruta() if escena.removeprefix("res://") not in usados]
+    if faltan:
+        inf.bloqueo("Inventario de recorte incompleto. Regenera recursos_ruta.py. Faltan " + ", ".join(faltan))
+        return []
     choques = []
     for u in usados:
         for p, rx in regs:
@@ -313,17 +328,26 @@ def preset_ligero(texto, patrones):
 
 @contextlib.contextmanager
 def preset_temporal(texto_nuevo):
-    """Pone la copia del preset en export_presets.cfg SOLO mientras Godot exporta y deja el archivo exactamente como estaba (también si se corta)."""
+    """Pone la copia del preset en export_presets.cfg SOLO mientras Godot exporta y deja el archivo exactamente como estaba (también si se corta).
+    26/12/2026: si el proceso se mata de golpe no da tiempo a deshacerlo: queda una copia en RESPALDO_PRESET y `comprobar` lo avisa la próxima vez."""
     with open(os.path.join(REPO, "export_presets.cfg"), "rb") as f:
         original = f.read()
     ruta = os.path.join(REPO, "export_presets.cfg")
+    with open(RESPALDO_PRESET, "wb") as f:
+        f.write(original)
     try:
         with open(ruta, "w", encoding="utf-8", newline="\n") as f:
             f.write(texto_nuevo)
         yield
     finally:
-        with open(ruta, "wb") as f:
-            f.write(original)
+        with open(ruta, encoding="utf-8", newline="") as f:
+            actual = f.read()
+        if actual != texto_nuevo:                    # otra sesión lo ha editado mientras: no se le pisa el cambio
+            print("AVISO   export_presets.cfg cambió durante la exportación: no lo restauro. El de antes está en " + RESPALDO_PRESET)
+        else:
+            with open(ruta, "wb") as f:
+                f.write(original)
+            os.remove(RESPALDO_PRESET)
 
 
 def exportar(inf, destino, preset=PRESET):
@@ -343,7 +367,7 @@ def exportar(inf, destino, preset=PRESET):
     inf.ok("Exportada en %.1f min: .pck de %.2f GB" % (minutos, os.path.getsize(pck) / 1e9))
     errores = [l.strip() for l in open(registro, encoding="utf-8", errors="replace") if "ERROR" in l]
     if errores:
-        inf.aviso("%d líneas ERROR al exportar (exportacion.log); la primera: %s" % (len(errores), errores[0][:160]))
+        inf.segun_destino("%d líneas ERROR al exportar (exportacion.log); la primera: %s" % (len(errores), errores[0][:160]))
     # 18/12/2026: la primera build salió rota porque otra sesión cambió fuego_toy.gd y creó los scripts que usa MIENTRAS se exportaba: el .pck se llevó el
     # fuego_toy nuevo sin sus scripts y el menú no compilaba. Si algo del juego cambió durante la exportación, la build no vale: hay que repetirla.
     cambiados = cambiados_desde(t0)
@@ -351,6 +375,74 @@ def exportar(inf, destino, preset=PRESET):
         inf.bloqueo("%d archivos del juego cambiaron DURANTE la exportación (otra sesión trabajando): la build puede salir rota. Repite cuando nadie toque el repo. "
                     "Primeros: %s" % (len(cambiados), ", ".join(cambiados[:5])))
     return exe
+
+
+# 26/12/2026 (Fase 9): la mirada por dentro del .pck. Dos builds ligeras salieron sin antorchas ni cajas y solo se vio abriendo nivel a nivel: esto lo dice en segundos.
+SONDA_PCK = os.path.join(REPO, "herramientas", "inspeccionar_pck.gd")
+LICENCIA_MOTOR = os.path.join(REPO, "herramientas", "paquete_fisica", "GODOT-LICENCIAS.txt")
+
+
+def fuera_de_godot(rel):
+    """True si está bajo una carpeta con .gdignore: Godot no la ve ni la exporta (p. ej. la fuente del rizado del agua, que el juego solo lee si no tiene la copia importada)."""
+    partes = rel.split("/")[:-1]
+    return any(os.path.isfile(os.path.join(REPO, *partes[:i], ".gdignore")) for i in range(1, len(partes) + 1))
+
+
+def debe_llevar():
+    """Rutas res:// que la build tiene que llevar: la escena de arranque, los niveles de la ruta, los créditos y lo que la ruta usó al medirla (usados.txt)."""
+    proyecto = open(os.path.join(REPO, "project.godot"), encoding="utf-8").read()
+    fijas = re.findall(r'(?m)^run/main_scene="(res://[^"]+)"', proyecto) + [e for _, e in niveles_de_la_ruta() if e] + ["res://nucleo/datos/creditos.txt"]
+    usados = [l.strip() for l in open(USADOS_TXT, encoding="utf-8") if l.strip()] if os.path.isfile(USADOS_TXT) else []
+    usados = [u for u in usados if not fuera_de_godot(u)]
+    return fijas, list(dict.fromkeys(fijas + ["res://" + u for u in usados]))
+
+
+def auditar(inf, destino):
+    """Abre el .pck desde un proyecto VACÍO (nada del repo puede tapar un hueco), comprueba `debe_llevar` y sigue las dependencias de escenas y recursos. No ve lo que un guion carga
+    por un nombre compuesto y que la medición de la ruta no pilló."""
+    inf.nota("--- Qué lleva dentro el .pck")
+    pck = os.path.join(destino, "MagicSymbols.pck")
+    if not os.path.isfile(pck):
+        inf.bloqueo("No está " + pck)
+        return
+    fijas, lista = debe_llevar()
+    with tempfile.TemporaryDirectory(prefix="ms_pck_", ignore_cleanup_errors=True) as tmp:
+        with open(os.path.join(tmp, "project.godot"), "w", encoding="utf-8") as f:
+            f.write('config_version=5\n[application]\nconfig/name="RevisionPCK"\n')
+        shutil.copyfile(SONDA_PCK, os.path.join(tmp, "inspeccionar_pck.gd"))
+        rutas, salida = os.path.join(tmp, "lista.txt"), os.path.join(tmp, "salida.json")
+        with open(rutas, "w", encoding="utf-8") as f:
+            f.write("\n".join(lista))
+        try:
+            r = subprocess.run([GODOT, "--headless", "--path", tmp, "--script", "res://inspeccionar_pck.gd", "--", os.path.abspath(pck), rutas, salida],
+                               env=dict(os.environ, APPDATA=tmp), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+        except subprocess.TimeoutExpired:
+            inf.bloqueo("La revisión del .pck no acabó en 5 minutos")
+            return
+        if r.returncode != 0 or not os.path.isfile(salida):
+            inf.bloqueo("No se pudo abrir el .pck (código %s): %s" % (r.returncode, (r.stderr or r.stdout)[-200:].strip()))
+            return
+        d = json.load(open(salida, encoding="utf-8"))
+    with open(os.path.join(destino, "contenido.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(sorted(d["archivos"])) + "\n")
+    graves = {k: v for k, v in d["faltan"].items() if v != "lista" or k in fijas}
+    leves = [k for k in d["faltan"] if k not in graves]
+    for k, v in list(graves.items())[:15]:
+        inf.nota("falta %s · lo pide %s" % (k, v))
+    if graves:
+        inf.bloqueo("Al .pck le faltan %d archivos que piden otras piezas o la ruta" % len(graves))
+    if leves:
+        inf.aviso("%d archivos que la ruta tocó al medirla no están en el .pck: %s" % (len(leves), ", ".join(leves[:4])))
+    if not graves:
+        inf.ok("El .pck lleva lo que tiene que llevar: %d comprobados de %d archivos (contenido.txt)" % (d["consultados"], len(d["archivos"])))
+
+
+def sha256(ruta):
+    h = hashlib.sha256()
+    with open(ruta, "rb") as f:
+        for trozo in iter(lambda: f.read(4 << 20), b""):
+            h.update(trozo)
+    return h.hexdigest()
 
 
 # Lo que cuenta como «del juego» para ver si cambió durante la exportación (las carpetas que el preset excluye no cuentan).
@@ -386,7 +478,7 @@ def humo(inf, exe, destino):
     # 22/12/2026: perfil aparte y vacío, como el de quien prueba: los niveles autoguardan y con el perfil de siempre pisarían las partidas de Pablo.
     perfil = os.path.join(carpeta, "perfil")
     shutil.rmtree(perfil, ignore_errors=True)
-    os.makedirs(perfil)
+    os.makedirs(perfil, exist_ok=True)           # 26/12: Windows tarda a veces en soltar la carpeta recién borrada
     entorno = dict(os.environ, APPDATA=perfil)
     escenas = [("menu", "")] + [(n, e) for n, e in niveles_de_la_ruta() if e]
     pck = os.path.join(destino, "MagicSymbols.pck")
@@ -404,7 +496,10 @@ def humo(inf, exe, destino):
         # 22/12/2026: un nivel con líneas de éxito exigidas se deja abierto hasta que salgan todas (o hasta su tope), y nunca menos que los demás.
         exigidas = EXITOS_POR_NIVEL.get(nombre, ())
         tope = HUMO_SEGUNDOS_NIVEL.get(nombre, HUMO_SEGUNDOS)
-        p = subprocess.Popen(args, cwd=destino, env=entorno, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # 26/12/2026: el .exe release guarda lo que imprime hasta cerrarse y aquí se cierra de golpe: su registro salía siempre vacío. Los errores sí salen al momento por stderr.
+        err = os.path.join(carpeta, nombre + "_errores.log")
+        f_err = open(err, "wb")
+        p = subprocess.Popen(args, cwd=destino, env=entorno, stdout=subprocess.DEVNULL, stderr=f_err)
         cerrado_solo = False
         t0 = time.time()
         while True:
@@ -423,7 +518,10 @@ def humo(inf, exe, destino):
         if not cerrado_solo:
             p.kill()
             p.wait()
+        f_err.close()
         lineas = leer_registro(log)
+        if not escena:
+            lineas = ["(arranca y sigue abierto)"] * (not cerrado_solo) + lineas + leer_registro(err)
         fallos = [l for l in lineas if any(x in l for x in PATRONES_FALLO)]
         de_script = [l for l in lineas if any(x in l for x in PATRONES_SCRIPT_ROTO)]
         malos_nivel = [l for l in lineas if any(x in l for x in AVISOS_QUE_ROMPEN)]
@@ -502,6 +600,9 @@ explorer "%CARPETA%"
 """
 
 
+NO_SE_ENTREGA = {"humo", "exportacion.log", "informe.txt", "contenido.txt", "revision.txt", "MagicSymbols.console.exe"}
+
+
 def empaquetar(inf, destino, commit, con_zip):
     fecha = datetime.date.today().strftime("%d/%m/%Y")
     with open(os.path.join(destino, "LEEME.txt"), "w", encoding="utf-8") as f:
@@ -509,22 +610,28 @@ def empaquetar(inf, destino, commit, con_zip):
     with open(os.path.join(destino, "abrir_registros.cmd"), "w", encoding="ascii", newline="\r\n") as f:
         f.write(ABRIR_REGISTROS_CMD)
     shutil.copyfile(CREDITOS, os.path.join(destino, "CREDITOS.txt"))
+    if os.path.isfile(LICENCIA_MOTOR):
+        shutil.copyfile(LICENCIA_MOTOR, os.path.join(destino, "GODOT-LICENCIAS.txt"))      # la licencia de Godot pide que su texto acompañe al juego
+    else:
+        inf.segun_destino("Falta la licencia del motor: " + LICENCIA_MOTOR)
     if con_zip and inf.bloqueos:
         inf.nota("--- No se comprime: hay %d bloqueos (una build con bloqueos no se entrega)" % inf.bloqueos)
     elif con_zip:
         inf.nota("--- Comprimiendo (puede tardar)")
         base = destino.rstrip("\\/")
-        excluir = {"humo", "exportacion.log", "informe.txt"}
-        tmp = base + "_entrega"
-        if os.path.isdir(tmp):
-            shutil.rmtree(tmp)
-        os.makedirs(tmp)
-        for f in os.listdir(destino):
-            if f not in excluir:
-                shutil.copy2(os.path.join(destino, f), tmp)
-        z = shutil.make_archive(base, "zip", tmp)
-        shutil.rmtree(tmp)
-        inf.ok("Para entregar: %s (%.2f GB)" % (z, os.path.getsize(z) / 1e9))
+        entrega = [f for f in sorted(os.listdir(destino)) if f not in NO_SE_ENTREGA and os.path.isfile(os.path.join(destino, f))]
+        # 26/12/2026: manifiesto con tamaño y suma de cada archivo; lo comprueba tools/verificar_entrega.ps1 en el otro ordenador.
+        manifiesto = {"commit": commit, "publica": inf.publica, "fecha": fecha, "avisos": inf.avisos,
+                      "archivos": {f: {"bytes": os.path.getsize(os.path.join(destino, f)), "sha256": sha256(os.path.join(destino, f))} for f in entrega}}
+        z = base + ".zip"
+        with zipfile.ZipFile(z + ".parcial", "w", zipfile.ZIP_DEFLATED, compresslevel=5, allowZip64=True) as arch:
+            for f in entrega:
+                arch.write(os.path.join(destino, f), f)
+            arch.writestr("manifiesto.json", json.dumps(manifiesto, ensure_ascii=False, indent=1))
+        os.replace(z + ".parcial", z)
+        with open(z + ".sha256", "w", encoding="ascii") as f:
+            f.write("%s  %s\n" % (sha256(z), os.path.basename(z)))
+        inf.ok("Para entregar: %s (%.2f GB) y su .sha256" % (z, os.path.getsize(z) / 1e9))
 
 
 def main():
@@ -535,9 +642,23 @@ def main():
     ap.add_argument("--ligera", action="store_true", help="build ligera: copia del preset con lo que la ruta no usa excluido (docs/RECORTE_DEMO_2026-12-21.md)")
     ap.add_argument("--con-dudosas", action="store_true", help="con --ligera, excluye también lo dudoso (por defecto solo lo firme)")
     ap.add_argument("--escribir-preset", metavar="RUTA", help="con --ligera, escribe el export_presets.cfg con la copia en RUTA y sale (no exporta ni toca el del repo)")
+    ap.add_argument("--revisar", metavar="CARPETA", help="no exporta: mira por dentro una build ya hecha y repite su prueba de humo")
+    ap.add_argument("--publica", action="store_true", help="para repartir fuera: cambios sin confirmar, licencias sin documentar y errores al exportar son BLOQUEO")
     a = ap.parse_args()
 
     inf = Informe()
+    inf.publica = a.publica
+    if a.revisar:
+        destino = os.path.abspath(a.revisar)
+        inf.nota("--- Revisión de %s (%s)" % (destino, datetime.datetime.now().strftime("%d/%m/%Y %H:%M")))
+        auditar(inf, destino)
+        if not a.sin_humo and not inf.bloqueos:
+            humo(inf, os.path.join(destino, "MagicSymbols.exe"), destino)
+        inf.nota("--- Resultado: %d bloqueos, %d avisos" % (inf.bloqueos, inf.avisos))
+        if os.path.isdir(destino):
+            with open(os.path.join(destino, "revision.txt"), "w", encoding="utf-8") as f:
+                f.write("\n".join(inf.lineas) + "\n")
+        return 1 if inf.bloqueos else 0
     commit = comprobar(inf)
     patrones = []
     bloqueos_recorte = 0
@@ -569,7 +690,8 @@ def main():
     else:
         exe = exportar(inf, destino)
     if exe:
-        if not a.sin_humo:
+        auditar(inf, destino)
+        if not a.sin_humo and not inf.bloqueos:      # con el paquete incompleto, abrir doce niveles no dice nada nuevo
             humo(inf, exe, destino)
         empaquetar(inf, destino, commit, a.zip)
     inf.nota("--- Resultado: %d bloqueos, %d avisos" % (inf.bloqueos, inf.avisos))
