@@ -1,14 +1,14 @@
 ###########################################
-###########################################
-##########################.################
+######.####################################
+######.###################.################
 ###....#..##....#..#######R######.......###
-###.......##....#..###.........##.......###
-###....#..##.......#####ccccc####.......###
-###....#..##....#..#####ccccc####.......###
-###....#..##....#..#####ccccc####.......###
-###.......##....#zz###.........##.......###
+###.......##....#..####.......#.........###
+###....#..##.......#####ccccc##.#.......###
+###....#..##....#..#####ccccc##.#.......###
+###....#..##....#.....##ccccc##.#.......###
+###.......##....#zz##...........#.......###
 ###....#####........##.........##.......###
-###.###########.######.#..A..#.#####.######
+###.###########.####...#..A..#.#####.######
 ###R###########.######.........#####R######
 ###.......##.......###.........##.......###
 ###.......##.......###.........##.......###
@@ -20,15 +20,26 @@
 ######.########.######.........#####.######
 ##..S....................................##
 ##.......................................##
-########.#####.##########.#########.#######
+########.#####.#####.####.#########.#######
 #######...###...########...#######...######
 #######...###...########...#######...######
 ###########################################
+###########################################
+###########################################
+###########################################
+####################.######################
+#################.......###################
+#################.......###################
+#################.......###################
+#################.......###################
+#################.......###################
+#################.......###################
+####################.######################
 ###########################################
 ; LA PRISIÓN MOURA (los calabozos viejos bajo la cárcel) · ESTE ARCHIVO LO ESCRIBE herramientas/montar_gondemunde.py: los cambios se hacen allí.
 ; Propuesta: docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md. Se juega con escenas/PruebaGondPrision.tscn.
 ; suelo_entero
-; techo -1 -1 44 28
+; techo -1 -1 44 39
 ; zona 1,1..41,25 mazmorra_techada mezcla=0.8 rotulo=Prisión_Moura
 
 ; ---- LAS TRES PILAS DE LA GUARDIA (gs_tres_pilas) · La reja de la guardia bebía de tres pilas a la vez. Están agrietadas: el agua les dura segundo y medio, así que hay que mojarlas a la vez. ----
@@ -38,18 +49,12 @@
 ; pieza cat1_pc pulsador 7 14 modo=agua rearme=1.5
 ; pieza cat1_cierre logica 3 11 modo=y entradas=cat1_pa.activo+cat1_pb.activo+cat1_pc.activo
 ; puzle cat1_abre cuando=cat1_cierre.activado hace=cat1_rj.abrir
-; atrezo lost_toolshelf 2 15 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
-; atrezo lost_bag_a 2 16 dx=0.46 dz=0.46 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_box_a 10 13 dx=-0.46 dz=0.00 giro=-91 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 10 13 dx=-0.46 dz=0.92 giro=-90 bloquea=si r=0.27 ancho=0.53
-; atrezo tinaja_ruina 10 17 dx=-0.80 dz=0.00 giro=-89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 5 11 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 8 11 dz=0.42 dy=0.45
+; atrezo go_columna_caida 3 17 dx=-1.30 dz=-0.30 giro=86 bloquea=si
+; atrezo go_candil 6 11 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 9 11 dz=0.32 dy=0.75
-; atrezo sh_cadena 6 11 dz=0.32 dy=0.75
 ; atrezo calca_petroglifo_suelo 6 17
-; atrezo ss_rubble_01 9 18 dx=0.4 dz=0.4 giro=70 escala=0.8
 ; atrezo raices_musgo 9 12 dx=0.4 dz=-0.4 escala=0.7 sombra=no
+; atrezo ss_rubble_01 9 18 dx=0.4 dz=0.4 giro=70 escala=0.8
 ; boquete 6.5 16 0.9
 
 ; ---- LA CAÑERÍA ENTERRADA (gs_caneria) · La toma quedó tras unos barrotes soldados. La cañería de piedra pasa por debajo y sigue entera. ----
@@ -62,15 +67,11 @@
 ; puzle cat2_ramal_a cuando=cat2_toma.activado hace=flag.poner(gondprision.gs_caneria.ramal)
 ; puzle cat2_ramal_b cuando=cat2_pila.pulsado hace=flag.poner(gondprision.gs_caneria.ramal)
 ; pieza cat2_cofre cofre 4 3 aparece_si=flag.gondprision.gs_caneria.ramal abierto=gondprision.gs_caneria.cofre da=oro:50+tonico_tinta:1
-; atrezo lost_box_a 2 5 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 2 5 dx=0.46 dz=0.92 giro=88 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_bag_a 2 7 dx=0.46 dz=0.00 giro=89 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 2 7 dx=0.46 dz=0.92 giro=90 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 5 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_cadena 3 2 dz=0.32 dy=0.75
+; atrezo go_estela 3 6 dx=-1.10 dz=0.00 giro=30 bloquea=si
+; atrezo go_candil 5 2 dz=0.66 dy=0.95 luz=si
 ; atrezo calca_espiral_suelo 4 8
+; atrezo lost_smallgroundcover 3 9 dx=0.0
 ; atrezo ss_rubble_01 9 8 dx=0.4 dz=0.3 giro=20 escala=0.8
-; atrezo lost_smallgroundcover 3 9
 ; boquete 4.5 7 0.8
 
 ; ---- EL PASO INUNDADO (gs_desague) · Tapiaron el desagüe y el paso se inundó a medias: hay demasiada agua para vadear y poca para que floten las tablas. ----
@@ -80,14 +81,11 @@
 ; pieza cat3_canal cuenca 17 17
 ; pieza cat3_sumidero cuenca 17 18 fijo=0.02
 ; pieza cat3_ba barril 16 16
-; atrezo lost_box_a 11 12 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_bag_a 11 13 dx=0.46 dz=0.00 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 17 11 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 13 11 dz=0.42 dy=0.45
+; atrezo go_derrumbe 12 18 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 17 11 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 12 11 dz=0.32 dy=0.75
-; atrezo sh_cadena 18 11 dz=0.32 dy=0.75
 ; atrezo calca_petroglifo_suelo 14 17
-; atrezo ss_rubble_01 12 18 dx=-0.4 dz=0.4 escala=0.8
+; atrezo raices_musgo 12 13 dx=-0.8 dz=0.0 escala=0.7 sombra=no
 ; boquete 15.5 15.5 1.0
 ; atrezo ss_pillar_02 11 14 dx=0.72 dz=-0.70 bloquea=si r=0.43
 ; atrezo ss_pillar_02 11 15 dx=0.72 dz=0.70 bloquea=si r=0.43
@@ -102,16 +100,11 @@
 ; pieza cat4_rb seto 18 8 rebrota=raices_acequia
 ; puzle cat4_ramal cuando=cat4_pila.pulsado hace=flag.poner(gondprision.gs_acequia.ramal)
 ; pieza cat4_cofre cofre 13 3 aparece_si=flag.gondprision.gs_acequia.ramal abierto=gondprision.gs_acequia.cofre da=oro:50+pocion:1
-; atrezo lost_box_a 11 3 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 11 4 dx=0.46 dz=-1.15 giro=88 bloquea=si r=0.27 ancho=0.53
-; atrezo tinaja_ruina 11 8 dx=0.80 dz=0.00 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 11 8 dx=0.80 dz=1.15 giro=90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 13 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_cadena 15 2 dz=0.32 dy=0.75
-; atrezo sh_cadena 12 2 dz=0.32 dy=0.75
+; atrezo go_derrumbe 12 9 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 13 2 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_04 15 2 dz=0.40 dy=1.2 escala=0.9
 ; atrezo calca_espiral_suelo 15 9
-; atrezo ss_rubble_01 12 9 dx=-0.3 dz=0.3 escala=0.8
-; atrezo lost_smallgroundcover 19 9
+; atrezo lost_smallgroundcover 19 9 dx=0.0
 ; boquete 13.8 5.8 0.8
 
 ; ---- EL ÚLTIMO GUARDIA (gs_calefactor) · El cuerpo de guardia ardió y su último goblin arde todavía. De las brasas ha salido un limo de fuego. ----
@@ -120,17 +113,10 @@
 ; pieza cat5_li limo 38 13 elemento=fuego
 ; pieza cat5_vg vigia 33 12 de=33,12..39,18 flag=gondprision.gs_calefactor.limpio
 ; puzle cat5_abre cuando=flag.gondprision.gs_calefactor.limpio hace=cat5_rj.abrir
-; atrezo lost_brokenbox_a 32 12 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.20 ancho=0.40
-; atrezo tinaja_ruina 40 17 dx=-0.80 dz=0.00 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 32 17 dx=0.80 dz=1.15 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_bag_a 40 12 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 33 11 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 39 11 dz=0.42 dy=0.45
-; atrezo sh_cadena 34 11 dz=0.32 dy=0.75
-; atrezo sh_cadena 38 11 dz=0.32 dy=0.75
+; atrezo go_dintel_caido 34 12 dx=-0.30 dz=-1.25 giro=3 bloquea=si
+; atrezo go_candil 38 11 dz=0.66 dy=0.95 luz=si
+; atrezo go_derrumbe 39 18 dx=0.75 dz=0.75 giro=180 bloquea=si
 ; atrezo calca_petroglifo_suelo 36 18
-; atrezo ss_rubble_01 39 13 dx=0.4 giro=60 escala=0.8
-; atrezo ss_rubble_01 33 18 dx=-0.3 dz=0.3 escala=0.8
 ; boquete 36.5 16.5 0.8
 
 ; ---- LAS BOCAS DE FUEGO (gs_ronda) · Las bocas que guardaban la toma no se apagaron nunca. Barren el paso de lado a lado. ----
@@ -140,12 +126,10 @@
 ; pieza cat6_pila pulsador 37 3 modo=agua
 ; puzle cat6_ramal cuando=cat6_pila.pulsado hace=flag.poner(gondprision.gs_ronda.ramal)
 ; pieza cat6_cofre cofre 35 3 aparece_si=flag.gondprision.gs_ronda.ramal abierto=gondprision.gs_ronda.cofre da=oro:50+pocion:1
-; atrezo lost_brokenbox_a 40 9 dx=-0.46 dz=0.00 giro=-93 bloquea=si r=0.20 ancho=0.40
-; atrezo sh_farol_pared 38 2 dz=0.42 dy=0.45 luz=si
+; atrezo go_derrumbe 39 3 dx=0.75 dz=-0.75 giro=-90 bloquea=si
+; atrezo go_candil 36 2 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 34 2 dz=0.32 dy=0.75
-; atrezo sh_cadena 39 2 dz=0.32 dy=0.75
 ; atrezo calca_espiral_suelo 36 9
-; atrezo ss_rubble_01 39 3 dx=0.4 dz=-0.3 giro=110 escala=0.8
 ; atrezo ss_rubble_01 33 9 dx=-0.3 dz=0.3 giro=30 escala=0.8
 ; boquete 36.5 6 0.7
 
@@ -171,38 +155,29 @@
 ; atrezo ss_pillar_02 23 7 dx=0.72 dz=0.70 bloquea=si r=0.43
 ; atrezo ss_pillar_02 29 5 dx=-0.72 dz=-0.70 bloquea=si r=0.43
 ; atrezo ss_pillar_02 29 7 dx=-0.72 dz=0.70 bloquea=si r=0.43
-; atrezo sh_farol_pared 23 3 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 29 3 dz=0.42 dy=0.45 luz=si
+; atrezo go_candil 23 3 dz=0.66 dy=0.95 luz=si
+; atrezo go_candil 29 3 dz=0.66 dy=0.95 luz=si
 ; atrezo calca_espiral_suelo 26 12
-; atrezo calca_petroglifo_suelo 26 17
+; atrezo go_columna_caida 29 16 dx=0.35 giro=84 bloquea=si
 ; atrezo raices_musgo 22 8 dx=-0.4
-; atrezo raices_musgo 30 9 dx=0.4
+; atrezo go_estela 30 10 dx=0.75 giro=-30 bloquea=si
 ; atrezo ss_rubble_01 30 15 dx=0.4 dz=0.3
 ; boquete 26.0 6.5 1.3
 ; boquete 26.0 13.0 0.9
-; atrezo sh_farol_pared 5 19 dz=0.42 dy=0.45 luz=si
-; atrezo sh_cadena 6 19 dz=0.32 dy=0.75
-; atrezo sh_farol_pared 11 19 dz=0.42 dy=0.45
-; atrezo sh_cadena 12 19 dz=0.32 dy=0.75
-; atrezo sh_farol_pared 18 19 dz=0.42 dy=0.45 luz=si
-; atrezo sh_cadena 19 19 dz=0.32 dy=0.75
-; atrezo sh_farol_pared 26 19 dz=0.42 dy=0.45
-; atrezo sh_cadena 27 19 dz=0.32 dy=0.75
-; atrezo sh_farol_pared 34 19 dz=0.42 dy=0.45 luz=si
-; atrezo sh_cadena 35 19 dz=0.32 dy=0.75
-; atrezo sh_farol_pared 39 19 dz=0.42 dy=0.45
-; atrezo sh_cadena 40 19 dz=0.32 dy=0.75
+; atrezo go_candil 5 19 dz=0.66 dy=0.95 luz=si
+; atrezo sh_cadena 11 19 dz=0.32 dy=0.75
+; atrezo go_candil 18 19 dz=0.66 dy=0.95 luz=si
+; atrezo sh_cadena 26 19 dz=0.32 dy=0.75
+; atrezo go_candil 34 19 dz=0.66 dy=0.95 luz=si
+; atrezo sh_cadena 39 19 dz=0.32 dy=0.75
 ; boquete 9 20.8 0.7
 ; boquete 20 20.8 0.7
 ; boquete 31 20.8 0.7
 ; atrezo paja 8 23 dz=-0.3
-; atrezo sh_cuenco_d2 8 24 dz=0.3 escala=0.35
-; atrezo paja 14 23 dz=-0.3
-; atrezo sh_cuenco_d2 14 24 dz=0.3 escala=0.35
+; atrezo ss_rubble_01 14 24 dx=0.4 dz=0.3 escala=0.8
 ; atrezo paja 25 23 dz=-0.3
+; atrezo ss_rubble_01 35 24 dx=0.4 dz=0.3 escala=0.8
 ; atrezo sh_cuenco_d2 25 24 dz=0.3 escala=0.35
-; atrezo paja 35 23 dz=-0.3
-; atrezo sh_cuenco_d2 35 24 dz=0.3 escala=0.35
 
 ; ---- LA GALERÍA DE CELDAS ----
 ; pieza desde_celda entrada 4 20 mira=e
@@ -211,3 +186,32 @@
 ; pieza vasija_1 jarron 13 24 botin=zona
 ; pieza vasija_2 jarron 26 24 botin=zona
 ; pieza vasija_3 jarron 34 24 botin=zona
+
+; ---- LAS COCINAS (gt_cocinas) · Las cocinas de la prisión siguen encendidas: un limo de fuego vive en las brasas y las aviva. El cofre del cocinero quedó al otro lado. ----
+; pieza cat7_cofre cofre 20 29 abierto=gondprision.gt_cocinas.cofre da=oro:50+pocion:1
+; pieza cat7_br brasas 17 31 celdas=17,31..23,33
+; pieza cat7_l1 limo 20 32 elemento=fuego
+; pieza cat7_perol adorno_go 17 30 modelo=go_perol giro=0 dx=-0.45 dz=-0.65
+; pieza cat7_colgador_o adorno_go 17 32 modelo=go_colgador_peroles giro=90 dx=-1.13 dz=0.05
+; pieza cat7_horno adorno_go 23 30 modelo=go_horno_roto giro=-90 dx=0.75 dz=-0.40
+; pieza cat7_lena adorno_go 23 34 modelo=go_cajon_lena giro=-90 dx=0.60 dz=0.00
+; atrezo go_candil 18 29 dz=0.66 dy=0.95 luz=si
+; atrezo ss_rubble_01 17 35 dx=-0.6 dz=0.3 giro=0 escala=0.8
+; boquete 20.5 35 0.8
+; atrezo ss_pillar_02 16 31 dx=0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 16 33 dx=0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 24 31 dx=-0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 24 33 dx=-0.72 dz=0.70 bloquea=si r=0.43
+; zona 16,28..24,36 mazmorra_techada mezcla=0.8 rotulo=Las_cocinas
+; pieza escalera_cocinas adorno_go 20 22 modelo=escalones giro=180
+
+; ---- ATAJOS DE LOS RAMALES AL ALJIBE ----
+; pieza atajo_acequia puerta 20 7 modelo=reja abierto=gondprision.atajo_acequia.abierto
+; puzle abre_atajo_acequia cuando=flag.gondprision.gs_acequia.ramal hace=atajo_acequia.abrir
+; pieza atajo_bocas puerta 32 4 modelo=reja abierto=gondprision.atajo_bocas.abierto
+; puzle abre_atajo_bocas cuando=flag.gondprision.gs_ronda.ramal hace=atajo_bocas.abrir
+; pieza atajo_caneria puerta 6 2 modelo=reja abierto=gondprision.atajo_caneria.abierto
+; puzle abre_atajo_caneria cuando=flag.gondprision.gs_caneria.ramal hace=atajo_caneria.abrir
+; pieza atajo_caneria_b puerta 21 10 modelo=reja abierto=gondprision.atajo_caneria.abierto
+; puzle abre_atajo_caneria_b cuando=flag.gondprision.gs_caneria.ramal hace=atajo_caneria_b.abrir
+; pieza escalera_paso adorno_go 6 1 modelo=escalones

@@ -1,40 +1,41 @@
-#################################################
-#################################################
-#################################################
-#######.################.########################
-#######.#############.......#####################
-####.......##########       #####################
-#####~~~~~###########.......#####################
-#####~~~~~###########.......#####################
-####.......##########.......#####################
-####.......##########.......#####################
-####.......#############.########################
-#######.#########################################
-#################################################
-#################################################
-#################################################
-#################################################
-#################################################
-#################################################
-#################################################
-#################################################
-#######.################################.########
-#######R################################R########
-####.......#########.....############.......#####
-#####ccccc##########........#########.......#####
-#####ccccc##########.....############.......#####
-#####ccccc##########.....############.......#####
-####.......#########.....############.......#####
-####...S...#########.....############.......#####
-#######.##############.#################.########
-#################################################
-#################################################
-#################################################
+#################################################################
+#################################################################
+#################################################################
+#######.################.###############.########################
+#######.#############.......#########.......#####################
+####.......##########       #########.......#####################
+#####~~~~~###########.......#########       #####################
+#####~~~~~###########.......#########       #####################
+####.......##########.......#########       #####################
+####.......##########.......#########.......#####################
+####.......#############.############.......#####################
+#######.################################.########################
+#################################################################
+#################################################################
+#################################################################
+#################################################################
+#################################################################
+#################################################################
+#################################################################
+#################################################################
+#######.################################.################.#######
+#######R################################R################R#######
+####.......#########.....############.......##########.......####
+#####ccccc##########........#########.......##########.......####
+#####ccccc##########.....############.......##########.......####
+#####ccccc##########.....############.......##########.......####
+####.......#########.....############.......##########.......####
+####...S...#########.....############.......##########.......####
+#######.##############.#################.################.#######
+#################################################################
+#################################################################
+#################################################################
 ; LA TORRE DE HEDRA (el depósito de agua de la ciudadela) · ESTE ARCHIVO LO ESCRIBE herramientas/montar_gondemunde.py: los cambios se hacen allí.
 ; Propuesta: docs/PROPUESTA_GONDEMUNDE_SUBNIVELES_2026-12-22.md. Se juega con escenas/PruebaGondTorre.tscn.
 ; suelo_entero
-; techo -1 13 50 33
+; techo -1 13 66 33
 ; techo -1 -1 15 12
+; techo 34 -1 50 12
 
 ; ---- EL POZO DE LA ESCALERA (gs_pozo) · La escalera flotaba. Con el poco agua que queda, sus tablas están en el fondo del pozo. ----
 ; pieza cat1_rj puerta 7 21 modelo=reja abierto=gondtorre.gs_pozo.puerta
@@ -45,15 +46,10 @@
 ; puzle cat1_llena cuando=cat1_embudo.pulsado hace=cat1_cano.abrir_cauce(8,75)
 ; puzle cat1_marca cuando=cat1_embudo.pulsado hace=flag.poner(gondtorre.gs_pozo.lleno)
 ; puzle cat1_abre cuando=cat1_tablas.a_ras hace=cat1_rj.abrir
-; atrezo tinaja_ruina 3 26 dx=0.80 dz=0.00 giro=87 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 3 26 dx=0.80 dz=1.15 giro=88 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 3 27 dx=0.80 dz=0.00 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_box_a 11 27 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.27 ancho=0.53
-; atrezo sh_farol_pared 5 21 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 9 21 dz=0.42 dy=0.45
+; atrezo go_derrumbe 4 27 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 5 21 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_02 8 21 dz=0.40 dy=1.2 escala=0.9
 ; atrezo ss_hangingivy_03 10 21 dz=0.40 dy=1.2 escala=0.9
-; atrezo raices_musgo 4 22 dx=-0.4 dz=-0.4 escala=0.7 sombra=no
 ; atrezo lost_fern_a 10 22 dx=0.4 dz=-0.3
 ; atrezo calca_triquetra_suelo 7 27
 ; boquete 7.5 24 1.1
@@ -68,17 +64,10 @@
 ; pieza cat2_go trampa_dragon 19 23 mira=e ciclo=1.5,5 alcance=6 elemento=agua agua=no
 ; pieza cat2_ro roca_empujable 21 23 tam=mediana
 ; pieza cat2_ti jarron 24 24 contenido=agua
-; atrezo lost_bag_a 19 25 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 19 25 dx=0.46 dz=0.92 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 19 26 dx=0.46 dz=0.00 giro=89 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_box_a 19 27 dx=0.46 dz=-0.92 giro=90 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 19 27 dx=0.46 dz=0.00 giro=91 bloquea=si r=0.27 ancho=0.53
-; atrezo tinaja_ruina 25 26 dx=-0.80 dz=0.00 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 25 26 dx=-0.80 dz=1.15 giro=-87 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 21 21 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 23 21 dz=0.42 dy=0.45
+; atrezo go_dintel_caido 20 26 dx=-1.30 dz=0.00 giro=90 bloquea=si
+; atrezo go_candil 21 21 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_04 24 21 dz=0.40 dy=1.2 escala=0.9
-; atrezo ss_rubble_01 24 22 dx=0.4 dz=-0.4 escala=0.7
+; atrezo raices_musgo 24 27 dx=0.6 dz=0.3 escala=0.7 sombra=no
 ; boquete 22 25 0.9
 ; zona 19,20..28,28 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
 
@@ -88,19 +77,12 @@
 ; pieza cat3_tb pulsador 41 24 modo=agua rearme=0.9
 ; pieza cat3_cierre logica 40 21 modo=y entradas=cat3_ta.activo+cat3_tb.activo
 ; puzle cat3_abre cuando=cat3_cierre.activado hace=cat3_rj.abrir
-; atrezo lost_toolshelf 36 24 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
-; atrezo lost_bag_a 36 25 dx=0.46 dz=0.46 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo tinaja_ruina 44 23 dx=-0.80 dz=0.00 giro=-91 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 44 24 dx=-0.80 dz=-1.15 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_box_a 44 26 dx=-0.46 dz=0.00 giro=-89 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 44 26 dx=-0.46 dz=0.92 giro=-88 bloquea=si r=0.27 ancho=0.53
-; atrezo sh_farol_pared 38 21 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 42 21 dz=0.42 dy=0.45
-; atrezo ss_hangingivy_02 39 21 dz=0.40 dy=1.2 escala=0.9
+; atrezo go_columna_caida 43 25 dx=1.30 dz=0.00 giro=-85 bloquea=si
+; atrezo go_candil 38 21 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_05 43 21 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_02 37 21 dz=0.40 dy=1.2 escala=0.9
 ; atrezo raices_musgo 37 22 dx=-0.4 dz=-0.4 escala=0.7 sombra=no
 ; atrezo calca_triquetra_suelo 40 27
-; atrezo lost_smallgroundcover 43 27 dx=0.3
 ; boquete 40.5 25 1.0
 ; zona 36,20..44,28 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
 
@@ -109,17 +91,13 @@
 ; pieza cat4_trama puente 7 7 celdas=7,7+7,6 estilo=zarcillos dir=n tendido_si=flag.gondtorre.gs_hiedra.riego
 ; pieza cat4_cantaro jarron 4 10 contenido=agua
 ; puzle cat4_crece cuando=cat4_hueco.germino hace=cat4_trama.tender
-; atrezo tinaja_ruina 11 9 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 11 9 dx=-0.80 dz=1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 5 4 dz=0.42 dy=0.45 luz=si
+; atrezo go_derrumbe 10 10 dx=0.75 dz=0.75 giro=180 bloquea=si
+; atrezo go_candil 5 4 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_02 9 4 dz=0.40 dy=1.2 escala=0.9
 ; atrezo ss_hangingivy_03 10 4 dz=0.40 dy=1.2 escala=0.9
 ; atrezo ss_hangingivy_05 4 4 dz=0.40 dy=1.2 escala=0.9
-; atrezo ss_hangingivy_04 8 4 dz=0.40 dy=1.2 escala=0.9
 ; atrezo lost_fern_a 4 5 dx=-0.4 dz=-0.4
-; atrezo lost_fern_a 10 8 dx=0.4
-; atrezo lost_fern_a 4 8 dx=-0.4
-; atrezo raices_musgo 10 10 dx=0.4 dz=0.4 escala=0.7 sombra=no
+; atrezo lost_fern_a 4 8 dx=-0.6 dz=0.0
 ; atrezo calca_triquetra_suelo 7 10
 ; boquete 7.5 7 1.1
 ; atrezo ss_pillar_02 4 6 dx=0.72 dz=-0.70 bloquea=si r=0.43
@@ -131,17 +109,42 @@
 ; ---- LA CIMA (gs_cima) · Arriba, el sello de tierra. Al otro lado del suelo caído, la grúa de los constructores todavía baja a la calle. ----
 ; pieza cat5_cofre_tierra cofre 24 7 modelo=legendario sello=tierra abierto=gondtorre.gs_cima.tierra
 ; pieza cat5_premio cofre 22 4 modelo=epico abierto=gondtorre.gs_cima.cofre da=fragmento_savia:1
-; atrezo estandarte_trisquel 22 3 dz=0.42
+; atrezo go_columna_caida 21 8 dx=-1.30 dz=0.30 giro=85 bloquea=si
+; atrezo go_estela 27 7 dx=0.90 dz=0.00 giro=-28 bloquea=si
 ; atrezo estandarte_trisquel 26 3 dz=0.42
 ; atrezo calca_trisquel_suelo 24 8
-; atrezo hojas_caidas 21 9
+; atrezo hojas_caidas 22 9
 ; atrezo lost_fern_a 27 9 dx=0.4 dz=0.3
-; atrezo lost_fern_a 21 6 dx=-0.4
-; atrezo ss_rubble_01 27 4 dx=0.4 giro=30 escala=0.8
-; atrezo raices_musgo 21 4 dx=-0.4 escala=0.7 sombra=no
+; atrezo raices_musgo 21 4 dx=-0.4 dz=0.0 escala=0.7 sombra=no
 ; atrezo ss_pillar_02 20 5 dx=0.72 bloquea=si r=0.43
 ; atrezo ss_pillar_02 28 5 dx=-0.72 bloquea=si r=0.43
 ; zona 20,3..28,10 atardecer mezcla=0.8 rotulo=Torre_de_Hedra
+
+; ---- LA CÁMARA DE LA CALDERA (gt_caldera) · La reja de la torre la subía una rueda de vapor. La caldera quedó vacía y el horno apagado. ----
+; pieza cat6_rj puerta 57 21 modelo=reja abierto=gondtorre.gt_caldera.puerta
+; pieza cat6_caldera molino 58 23 vapor=si vacia=si
+; puzle cat6_abre cuando=cat6_caldera.girando hace=cat6_rj.abrir
+; atrezo go_derrumbe 54 27 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 55 21 dz=0.66 dy=0.95 luz=si
+; pieza cat6_lena adorno_go 60 26 modelo=go_cajon_lena giro=-90 dx=0.70 dz=0.00
+; atrezo ss_hangingivy_03 54 21 dz=0.40 dy=1.2 escala=0.9
+; boquete 57.5 26 0.9
+; zona 53,20..61,28 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
+
+; ---- LA PASARELA DE RAÍCES (gt_vigas) · Las raíces secas tapan la puerta, al otro lado de las tablas viejas que cruzan el depósito. Todo arde. ----
+; pieza cat7_pas pasarela_raices 40 9 celdas=40,8+40,7+40,6 raices=39,4..41,5 flag=gondtorre.gt_vigas.raices
+; atrezo go_estela 37 10 dx=-1.00 dz=0.00 giro=26 bloquea=si
+; atrezo go_candil 38 4 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_03 37 4 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_05 43 4 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_rubble_01 43 10 dx=0.6 dz=0.2 giro=50 escala=0.8
+; atrezo calca_triquetra_suelo 40 10
+; boquete 40.5 10 0.8
+; atrezo ss_pillar_02 36 6 dx=0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 36 8 dx=0.72 dz=0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 44 6 dx=-0.72 dz=-0.70 bloquea=si r=0.43
+; atrezo ss_pillar_02 44 8 dx=-0.72 dz=0.70 bloquea=si r=0.43
+; zona 36,3..44,11 mazmorra_techada mezcla=0.8 rotulo=Torre_de_Hedra
 
 ; ---- ENTRADA, ESCALERAS (las lleva escenas/escaleras_planta.gd) Y LA GRÚA QUE BAJA A LA CALLE ----
 ; pieza inicio entrada 7 27 mira=n

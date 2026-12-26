@@ -5,7 +5,8 @@
 const DESTINO: Dictionary = {"casas": ["GondCasas", "en_horno"], "horno": ["GondCasas", "en_horno"], "bodega": ["GondCasas", "en_bodega"], "lavadoiro": ["GondCasas", "en_lavadoiro"],
 	"lagar": ["GondCasas", "en_lagar"], "barca": ["GondCasas", "en_barca"], "forja": ["GondCasas", "en_forja"], "carbonera": ["GondCasas", "en_carbonera"],
 	"aljibero": ["GondCasas", "en_aljibero"], "prision": ["GondPrision", "desde_celda"], "torre": ["GondTorre", "inicio"],
-	"ladera": ["GondLadera", "desde_gondemunde"], "portillo": ["Ruinas_01", "casa_ladera"]}
+	"ladera": ["GondLadera", "desde_gondemunde"], "cerrojos": ["GondCerrojos", "en_lenguas"], "lenguas": ["GondCerrojos", "en_lenguas"], "pozo": ["GondCerrojos", "en_pozo"],
+	"tablas": ["GondCerrojos", "en_tablas"], "maestro": ["GondCerrojos", "en_maestro"], "portillo": ["Ruinas_01", "casa_ladera"]}
 
 
 func _initialize() -> void:
@@ -30,4 +31,5 @@ func _abrir() -> void:
 		if nivel == "GondTorre":
 			for o in ["pozo", "antorchas", "molino"]:
 				Flags.i().poner("ruinas01.obras." + o)
+	Niveles.registrar("GondCerrojos", "res://escenas/PruebaGondCerrojos.tscn")      # 25/12/2026: salas de prueba, fuera de la ruta
 	change_scene_to_file(Niveles.escena_de(nivel))

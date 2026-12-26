@@ -412,6 +412,35 @@
   ]
  },
  {
+  "cid": "gt_cocinas",
+  "nivel": "GondPrision",
+  "pref": "cat7_",
+  "x": 16,
+  "y": 28,
+  "w": 9,
+  "h": 9,
+  "titulo": "Las cocinas",
+  "lugar": "Prisión Moura",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | cruza 4:6 a 4:2 sin_dano corriendo",
+   "solucion C: golpe agua l1 con linea_x desde 4:6 sostener 2.5 | derrota todos | golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | reposo 7 | cruza 4:6 a 4:2 sin_dano",
+   "nada: no_cruza 4:7 a 4:2",
+   "nada_fuego: golpe fuego 4:4 con flecha desde 4:6 | nunca br apagadas | durante 4 | no_cruza 4:7 a 4:2"
+  ]
+ },
+ {
   "cid": "gs_pozo",
   "nivel": "GondTorre",
   "pref": "cat1_",
@@ -554,6 +583,68 @@
   "pruebas": [
    "solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 1.0 | cruza 4:3 a 4:1 | abre premio",
    "nada: no_cruza 4:3 a 4:1"
+  ]
+ },
+ {
+  "cid": "gt_caldera",
+  "nivel": "GondTorre",
+  "pref": "cat6_",
+  "x": 53,
+  "y": 20,
+  "w": 9,
+  "h": 9,
+  "titulo": "La cámara de la caldera",
+  "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua caldera con flecha desde 5:6 | golpe fuego caldera con flecha desde 5:6 | espera rj abierta | max 8 | cruza 4:6 a 4:1",
+   "solucion A2: golpe fuego caldera con flecha desde 5:6 | golpe agua caldera con flecha desde 5:6 | espera rj abierta | max 8",
+   "solucion B: golpe agua 7:4 con ninguno desde 7:5 | reposo 1.0 | golpe fuego 7:4 con ninguno desde 7:5 | espera rj abierta | max 8",
+   "nada: nunca rj abierta | durante 4 | no_cruza 4:6 a 4:1",
+   "nada_fuego: golpe fuego caldera con flecha desde 5:6 | nunca rj abierta | durante 6",
+   "nada_agua: golpe agua caldera con flecha desde 5:6 | nunca rj abierta | durante 6",
+   "nada_rueda_agua: golpe agua 7:3 con flecha desde 7:6 | nunca rj abierta | durante 5",
+   "nada_rueda_fuego: golpe fuego 7:3 con flecha desde 7:6 | nunca rj abierta | durante 5"
+  ]
+ },
+ {
+  "cid": "gt_vigas",
+  "nivel": "GondTorre",
+  "pref": "cat7_",
+  "x": 36,
+  "y": 3,
+  "w": 9,
+  "h": 9,
+  "titulo": "La pasarela de raíces",
+  "lugar": "Torre de Hedra",
+  "tipo": "paso",
+  "plano": [
+   "####.####",
+   "#.......#",
+   "#.......#",
+   "#_______#",
+   "#_______#",
+   "#_______#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua 4:4 con linea_x desde 4:6 sostener 1.0 | golpe fuego 4:2 con flecha desde 4:6 | espera pas quemadas | max 8 | cruza 4:6 a 4:1",
+   "solucion B: golpe fuego 4:2 con flecha desde 4:6 | reposo 1.5 | golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | espera pas quemadas | max 8 | cruza 4:6 a 4:1",
+   "nada: no_cruza 4:6 a 4:1",
+   "nada_secas: golpe fuego 4:2 con flecha desde 4:6 | espera pas caida | max 12 | no_cruza 4:6 a 4:1"
   ]
  }
 ]

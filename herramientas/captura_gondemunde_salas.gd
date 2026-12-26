@@ -6,17 +6,23 @@
 
 
 func _escenario() -> void:
+	Partida.AUTOGUARDADO = false           # con ventana se autoguardaría en la partida de verdad
 	kit_de_pruebas = true
 	DIR = "res://docs/conceptos/gondemunde_subniveles/juego"
 	var nivel: String = "GondCasas"
 	var solo: Array = []
+	var json: String = "res://docs/conceptos/gondemunde_subniveles/salas.json"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("nivel="):
 			nivel = a.trim_prefix("nivel=")
+		elif a.begins_with("json="):
+			json = a.trim_prefix("json=")
+		elif a.begins_with("dir="):
+			DIR = a.trim_prefix("dir=")
 		elif a.begins_with("solo="):
 			solo = Array(a.trim_prefix("solo=").split(","))
 	var salas: Array = []
-	for s in JSON.parse_string(FileAccess.get_file_as_string("res://docs/conceptos/gondemunde_subniveles/salas.json")):
+	for s in JSON.parse_string(FileAccess.get_file_as_string(json)):
 		if String(s["nivel"]) == nivel:
 			salas.append([String(s["cid"]), Rect2i(int(s["x"]), int(s["y"]), int(s["w"]), int(s["h"]))])
 	if nivel == "GondPrision":

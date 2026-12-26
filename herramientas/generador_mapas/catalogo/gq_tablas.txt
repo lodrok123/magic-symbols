@@ -1,0 +1,35 @@
+; catalogo gq_tablas
+; titulo La acequia de tablas
+; tipo premio
+; necesita fuego+flecha | agua+flecha | agua+haz
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 25/12/2026 · Gondemunde, subniveles (cerrojos, sin validar). Cerraron la acequia con tablas y ahí siguen, podridas, aguantando el agua. Al otro lado, el flotador de la puerta está en seco. Abandono: tapiado. Agua: golpe, fuego o peso del agua. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Quemarlas: mojadas arden mal.
+; alternativa B Golpearlas con agua hasta que salten.
+; alternativa C Echar más agua detrás: su propio peso las revienta.
+; alternativa D Llenar el lado seco con agua propia.
+; prueba solucion A: golpe fuego tb con flecha desde 5:6 | reposo 1 | golpe fuego tb con flecha desde 5:6 | reposo 1 | golpe fuego tb con flecha desde 5:6 | reposo 1 | golpe fuego tb con flecha desde 5:6 | espera tb abierta | espera rj abierta | max 14 | abre cofre
+; prueba solucion B: golpe agua 3:5 con linea_x desde 3:6 sostener 2.9 | reposo 1 | golpe agua 3:5 con linea_x desde 3:6 sostener 2.9 | espera tb abierta | espera rj abierta | max 20 | abre cofre
+; prueba nada: nunca tb abierta | durante 12
+; prueba nada_una: golpe fuego tb con flecha desde 5:6 | nunca tb abierta | durante 6
+; prueba nada_poca: golpe agua 7:4 con linea_x desde 7:6 | nunca rj abierta | durante 6
+###########
+#########.#
+#########R#
+#.........#
+#cccccccc.#
+#cccc.ccc.#
+#.........#
+#.........#
+#####.#####
+; pieza cofre cofre 9 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza rj puerta 9 2 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza alta cuenca 1 4 celdas=1,4..4,5 nivel=0.7
+; pieza baja cuenca 6 4 celdas=6,4..8,5
+; pieza tb compuerta 5 4 modelo=tablas presion=0.75
+; pieza ma nivel 8 4 objetivo=0.33
+; puzle abre cuando=ma.alcanzado hace=rj.abrir

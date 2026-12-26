@@ -12,7 +12,12 @@ var _sala: Dictionary = {}
 func _escenario() -> void:
 	_muro_defecto = Hechizo.MURO_POR_GEOMETRIA
 	var solo: PackedStringArray = OS.get_cmdline_user_args()
-	var salas: Array = JSON.parse_string(FileAccess.get_file_as_string(SALAS_JSON))
+	var json: String = SALAS_JSON
+	for i in range(solo.size() - 1, -1, -1):
+		if solo[i].begins_with("json="):                     # 25/12/2026: otra tanda de salas (p. ej. json=res://docs/conceptos/gondemunde_cerrojos/salas.json)
+			json = solo[i].trim_prefix("json=")
+			solo.remove_at(i)
+	var salas: Array = JSON.parse_string(FileAccess.get_file_as_string(json))
 	for s in salas:
 		_sala = s
 		var filtro: String = ""

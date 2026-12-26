@@ -1,0 +1,128 @@
+[
+ {
+  "cid": "gq_lenguas",
+  "nivel": "GondCerrojos",
+  "pref": "cat1_",
+  "x": 2,
+  "y": 6,
+  "w": 9,
+  "h": 8,
+  "titulo": "La puerta de las dos lenguas",
+  "lugar": "cerrojos, sin validar",
+  "tipo": "premio",
+  "plano": [
+   "#########",
+   "####.####",
+   "####R####",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "#.......#",
+   "####.####"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua lb con linea_x desde 5:5 | reposo 0.5 | golpe fuego la con flecha desde 3:5 | espera rj abierta | max 6 | abre cofre",
+   "solucion B: golpe fuego la con flecha desde 3:5 | reposo 0.5 | golpe agua lb con linea_x desde 5:5 | espera rj abierta | max 6 | abre cofre",
+   "solucion C: golpe agua lb con linea_z desde 5:4 | reposo 0.5 | golpe fuego la con ninguno desde 3:4 | espera rj abierta | max 6 | abre cofre",
+   "nada: nunca rj abierta | durante 4",
+   "nada_solo_fuego: golpe fuego la con flecha desde 3:5 | nunca rj abierta | durante 5",
+   "nada_solo_agua: golpe agua lb con linea_x desde 5:5 sostener 1.5 | nunca rj abierta | durante 6",
+   "nada_flecha: golpe agua lb con flecha desde 5:5 | reposo 0.5 | golpe fuego la con flecha desde 3:5 | nunca rj abierta | durante 5",
+   "nada_ancho: golpe fuego la con flecha desde 3:5 | reposo 0.5 | golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | nunca rj abierta | durante 5"
+  ]
+ },
+ {
+  "cid": "gq_pozo",
+  "nivel": "GondCerrojos",
+  "pref": "cat2_",
+  "x": 13,
+  "y": 4,
+  "w": 11,
+  "h": 10,
+  "titulo": "El pozo rajado",
+  "lugar": "cerrojos, sin validar",
+  "tipo": "premio",
+  "plano": [
+   "###########",
+   "#####.#####",
+   "#####R#####",
+   "#.........#",
+   "####ccc####",
+   "####ccccc##",
+   "####ccc...#",
+   "#.........#",
+   "#.........#",
+   "#####.#####"
+  ],
+  "pruebas": [
+   "solucion A: golpe fuego tapa con flecha desde 7:7 | espera tapa cerrada | golpe agua embudo con flecha desde 4:7 | espera tablas a_ras | espera rj abierta | max 40 | cruza 5:8 a 5:3 | abre cofre",
+   "solucion B: golpe agua embudo con flecha desde 4:7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 2 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 2 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | espera tablas a_ras | espera rj abierta | max 20 | cruza 5:8 a 5:3 | abre cofre",
+   "nada: nunca tablas a_ras | durante 6",
+   "nada_solo_cano: golpe agua embudo con flecha desde 4:7 | nunca tablas a_ras | durante 30",
+   "nada_solo_tapa: golpe fuego tapa con flecha desde 7:7 | nunca tablas a_ras | durante 10",
+   "nada_solo_haz: golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 0.7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 0.7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | nunca rj abierta | durante 3"
+  ]
+ },
+ {
+  "cid": "gq_tablas",
+  "nivel": "GondCerrojos",
+  "pref": "cat3_",
+  "x": 26,
+  "y": 5,
+  "w": 11,
+  "h": 9,
+  "titulo": "La acequia de tablas",
+  "lugar": "cerrojos, sin validar",
+  "tipo": "premio",
+  "plano": [
+   "###########",
+   "#########.#",
+   "#########R#",
+   "#.........#",
+   "#cccccccc.#",
+   "#cccc.ccc.#",
+   "#.........#",
+   "#.........#",
+   "#####.#####"
+  ],
+  "pruebas": [
+   "solucion A: golpe fuego tb con flecha desde 5:6 | reposo 1 | golpe fuego tb con flecha desde 5:6 | reposo 1 | golpe fuego tb con flecha desde 5:6 | reposo 1 | golpe fuego tb con flecha desde 5:6 | espera tb abierta | espera rj abierta | max 14 | abre cofre",
+   "solucion B: golpe agua 3:5 con linea_x desde 3:6 sostener 2.9 | reposo 1 | golpe agua 3:5 con linea_x desde 3:6 sostener 2.9 | espera tb abierta | espera rj abierta | max 20 | abre cofre",
+   "nada: nunca tb abierta | durante 12",
+   "nada_una: golpe fuego tb con flecha desde 5:6 | nunca tb abierta | durante 6",
+   "nada_poca: golpe agua 7:4 con linea_x desde 7:6 | nunca rj abierta | durante 6"
+  ]
+ },
+ {
+  "cid": "gq_maestro",
+  "nivel": "GondCerrojos",
+  "pref": "cat4_",
+  "x": 39,
+  "y": 5,
+  "w": 13,
+  "h": 9,
+  "titulo": "La casa del maestro de aguas",
+  "lugar": "cerrojos, sin validar",
+  "tipo": "premio",
+  "plano": [
+   "#############",
+   "##########.##",
+   "##########R##",
+   "#...........#",
+   "#cccc.cc....#",
+   "#ccccccccc..#",
+   "#...........#",
+   "#...........#",
+   "#####.#######"
+  ],
+  "pruebas": [
+   "solucion A: golpe agua embudo con flecha desde 3:7 | espera tb abierta | espera ma alcanzado | max 40 | golpe fuego la con flecha desde 9:6 | espera rj abierta | max 25 | abre cofre",
+   "solucion B: golpe agua 6:4 con linea_x+linea_x desde 6:6 sostener 2.9 | golpe fuego la con flecha desde 9:6 | espera rj abierta | max 8 | abre cofre",
+   "solucion C_segundo_intento: golpe agua embudo con flecha desde 3:7 | espera tb abierta | reposo 25 | golpe agua embudo con flecha desde 3:7 | espera ma alcanzado | golpe fuego la con flecha desde 9:6 | espera rj abierta | max 25 | abre cofre",
+   "solucion D_sin_prisa: golpe fuego raja con flecha desde 8:6 | espera raja cerrada | golpe agua embudo con flecha desde 3:7 | espera tb abierta | reposo 12 | golpe fuego la con flecha desde 9:6 | espera rj abierta | max 25 | abre cofre",
+   "nada: nunca rj abierta | durante 6",
+   "nada_solo_pez: golpe fuego la con flecha desde 9:6 | nunca rj abierta | durante 9",
+   "nada_solo_agua: golpe agua embudo con flecha desde 3:7 | nunca rj abierta | durante 30"
+  ]
+ }
+]

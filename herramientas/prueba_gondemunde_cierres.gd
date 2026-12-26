@@ -13,7 +13,12 @@ func _escenario() -> void:
 	if solo.has("plano"):
 		_plano = true
 		solo.remove_at(solo.find("plano"))
-	var salas: Array = JSON.parse_string(FileAccess.get_file_as_string(SALAS_JSON))
+	var ruta: String = SALAS_JSON
+	for i in range(solo.size() - 1, -1, -1):
+		if solo[i].begins_with("json="):                 # 25/12: otra lista de salas (GondCerrojos)
+			ruta = solo[i].trim_prefix("json=")
+			solo.remove_at(i)
+	var salas: Array = JSON.parse_string(FileAccess.get_file_as_string(ruta))
 	var puesto: String = ""
 	var medidas: int = 0
 	for s in salas:
@@ -44,7 +49,13 @@ func _sala(s: Dictionary) -> void:
 		for x in w:
 			var c: Vector2i = o + Vector2i(x, y)
 			if ini.x < 0 and Terreno3D.pisable(c, 0, false, 0, false):
-				ini = c
+				# 25/12: ni encima de una pieza (el embudo): mientras baja de ella (`_caida_plataforma`) `_puede_estar` da siempre sí y la inundación cruzaba los muros
+				colocar_jugador(c)
+				await avanzar(6)
+				if (jugador.get("_caida_plataforma") as Dictionary).is_empty() and not bool(jugador.get("nadando")) and jugador.global_position.y - Terreno3D.y_pies(c) < 0.2:
+					ini = c
+				else:
+					print("  arranque en ", c - o, " descartado: está encima de una pieza o bajando de ella")
 		if ini.x >= 0:
 			break
 	colocar_jugador(ini)
@@ -60,7 +71,9 @@ func _sala(s: Dictionary) -> void:
 		var k: Vector2i = cola[i]
 		i += 1
 		# el choque de la jugadora depende de dónde está (casilla y altura): se la pone en cada punto antes de mirar los de al lado
-		jugador.position = Vector3(origen.x + k.x * PASO, y0, origen.z + k.y * PASO)
+		# 25/12: la MISMA cuenta que `p`: con otra, el redondeo dejaba un punto del filo «fuera» al llegar y «dentro» al salir, y se cruzaba la reja
+		jugador.position = origen + Vector3(k.x * PASO, 0.0, k.y * PASO)
+		jugador.position.y = y0
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var n: Vector2i = k + d
 			if vistos.has(n):
@@ -70,6 +83,8 @@ func _sala(s: Dictionary) -> void:
 			var c: Vector2i = Terreno3D.celda_de(p) - o
 			if c.x < 0 or c.y < 0 or c.x >= w or c.y >= h - 1:
 				continue
+			if _quema(Terreno3D.celda_de(p)):
+				continue                       # 25/12: las brasas encendidas (cocinas) cierran el paso: quemarse no es llegar
 			if not bool(jugador.call("_puede_estar", p)):
 				continue
 			vistos[n] = true
@@ -129,6 +144,13 @@ func _sala(s: Dictionary) -> void:
 			f += "o" if celdas.has(Vector2i(x, y)) else "·"
 		dib.append(f)
 	print("  [%s] desde %s · %s\n     %s" % [s["cid"], ini - o, " | ".join(info), "\n     ".join(dib)])
+
+
+func _quema(c: Vector2i) -> bool:
+	for br in get_nodes_in_group("brasas_suelo"):
+		if bool(br.call("encendida", c)):
+			return true
+	return false
 
 
 ## El hueco por el que se cuela, a la escala de PASO: `o` = la jugadora cabe, `X` = el centro de la reja.

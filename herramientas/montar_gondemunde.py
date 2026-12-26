@@ -548,10 +548,84 @@ solucion A: golpe tierra 4:2 con suelo+flecha desde 4:3 | reposo 1.0 | cruza 4:3
 nada: no_cruza 4:3 a 4:1''')
 
 
+
+# ---- 25/12/2026: las tres salas de las láminas de Pablo (cocinas, caldera y pasarela). Sin jugar ----
+sala('gt_cocinas', titulo='Las cocinas', tipo='premio', necesita='agua+haz | agua+flecha | agua+muro', forma='apagar brasas con agua', resuelto='br.apagadas', fecha='25/12/2026',
+     abandono='sucio', que='Las cocinas de la prisión siguen encendidas: un limo de fuego vive en las brasas y las aviva. El cofre del cocinero quedó al otro lado.',
+     alternativas=['Apagar una franja con haz o muro de agua y cruzarla corriendo antes de que se reavive.', 'Ir apagando casilla a casilla y avanzar a saltos.', 'Matar antes al limo con agua y apagar con calma.'],
+     plano='''
+#########
+####.####
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####''',
+     piezas='''
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1
+; pieza br brasas 1 3 celdas=1,3..7,5
+; pieza l1 limo 4 4 elemento=fuego''',
+     pruebas='''
+solucion A: golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | cruza 4:6 a 4:2 sin_dano corriendo
+solucion C: golpe agua l1 con linea_x desde 4:6 sostener 2.5 | derrota todos | golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | reposo 7 | cruza 4:6 a 4:2 sin_dano
+nada: no_cruza 4:7 a 4:2
+nada_fuego: golpe fuego 4:4 con flecha desde 4:6 | nunca br apagadas | durante 4 | no_cruza 4:7 a 4:2''')
+
+sala('gt_caldera', titulo='La cámara de la caldera', tipo='paso', necesita='agua+flecha | fuego+flecha', forma='agua y fuego (vapor)', resuelto='rj.abierta', fecha='25/12/2026',
+     abandono='apagado', que='La reja de la torre la subía una rueda de vapor. La caldera quedó vacía y el horno apagado.',
+     alternativas=['Echar agua en la caldera y encender el horno (en cualquier orden).', 'Mojar el suelo junto a la rueda y echarle fuego: la nube la mueve.'],
+     plano='''
+####.####
+####R####
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####''',
+     piezas='''
+; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza caldera molino 5 3 vapor=si vacia=si
+; puzle abre cuando=caldera.girando hace=rj.abrir''',
+     pruebas='''
+solucion A: golpe agua caldera con flecha desde 5:6 | golpe fuego caldera con flecha desde 5:6 | espera rj abierta | max 8 | cruza 4:6 a 4:1
+solucion A2: golpe fuego caldera con flecha desde 5:6 | golpe agua caldera con flecha desde 5:6 | espera rj abierta | max 8
+solucion B: golpe agua 7:4 con ninguno desde 7:5 | reposo 1.0 | golpe fuego 7:4 con ninguno desde 7:5 | espera rj abierta | max 8
+nada: nunca rj abierta | durante 4 | no_cruza 4:6 a 4:1
+nada_fuego: golpe fuego caldera con flecha desde 5:6 | nunca rj abierta | durante 6
+nada_agua: golpe agua caldera con flecha desde 5:6 | nunca rj abierta | durante 6
+nada_rueda_agua: golpe agua 7:3 con flecha desde 7:6 | nunca rj abierta | durante 5
+nada_rueda_fuego: golpe fuego 7:3 con flecha desde 7:6 | nunca rj abierta | durante 5''')
+
+sala('gt_vigas', titulo='La pasarela de raíces', tipo='paso', necesita='fuego+flecha | agua+haz', forma='mojar o apagar a tiempo', resuelto='pas.quemadas', fecha='25/12/2026',
+     abandono='seco', que='Las raíces secas tapan la puerta, al otro lado de las tablas viejas que cruzan el depósito. Todo arde.',
+     alternativas=['Mojar las tablas y quemar después las raíces.', 'Quemar las raíces y apagar las tablas antes de que caigan.'],
+     plano='''
+####.####
+#.......#
+#.......#
+#_______#
+#_______#
+#_______#
+#.......#
+#.......#
+####.####''',
+     piezas='''
+; pieza pas pasarela_raices 4 6 celdas=4,5+4,4+4,3 raices=3,1..5,2 flag=$NIVEL.$ID.raices''',
+     pruebas='''
+solucion A: golpe agua 4:4 con linea_x desde 4:6 sostener 1.0 | golpe fuego 4:2 con flecha desde 4:6 | espera pas quemadas | max 8 | cruza 4:6 a 4:1
+solucion B: golpe fuego 4:2 con flecha desde 4:6 | reposo 1.5 | golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | espera pas quemadas | max 8 | cruza 4:6 a 4:1
+nada: no_cruza 4:6 a 4:1
+nada_secas: golpe fuego 4:2 con flecha desde 4:6 | espera pas caida | max 12 | no_cruza 4:6 a 4:1''')
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 #  Mover una sala al mapa
 # ---------------------------------------------------------------------------------------------------------------------
-LISTAS = ('celdas', 'de', 'ruta', 'en', 'rieles', 'enlaces', 'plato', 'cornisa', 'camino', 'sala', 'canal')
+LISTAS = ('celdas', 'de', 'ruta', 'en', 'rieles', 'enlaces', 'plato', 'cornisa', 'camino', 'sala', 'canal', 'raices')
 
 
 def _mueve_lista(v, ox, oy):
@@ -574,7 +648,7 @@ def colocar(lineas, pref, ox, oy, nivel, cid):
                 k, v = t[i].split('=', 1)
                 if k in LISTAS and re.match(r'^-?\d', v):
                     v = _mueve_lista(v, ox, oy)
-                elif k in ('cofre', 'sostiene', 'molino', 'rele', 'vena') and v in ids:
+                elif k in ('cofre', 'sostiene', 'molino', 'rele', 'vena', 'reja') and v in ids:
                     v = pref + v
                 elif k in ('entradas', 'aparece_si', 'abre_si', 'tendido_si', 'coge_si'):
                     v = re.sub(r'(^|[+|!])([a-z_0-9]+)\.', lambda m: m.group(1) + (pref if m.group(2) in ids else '') + m.group(2) + '.', v)
@@ -672,7 +746,7 @@ def escribir(ruta, texto):
 def plantilla(s):
     l = ['; catalogo %s' % s['cid'], '; titulo %s' % s['titulo'], '; tipo %s' % s['tipo'], '; necesita %s' % s['necesita'], '; bioma ruinas', '; espejo no', '; solo_mano si',
          '; validacion pendiente', '; resuelto %s' % s['resuelto'],
-         '; diseno 22/12/2026 · Gondemunde, subniveles (%s). %s Abandono: %s. Agua: %s. Lo escribe herramientas/montar_gondemunde.py.' % (s['lugar'], s['que'], s['abandono'], s['forma'])]
+         '; diseno %s · Gondemunde, subniveles (%s). %s Abandono: %s. Agua: %s. Lo escribe herramientas/montar_gondemunde.py.' % (s.get('fecha', '22/12/2026'), s['lugar'], s['que'], s['abandono'], s['forma'])]
     l += ['; alternativa %s %s' % ('ABCDE'[i], a) for i, a in enumerate(s['alternativas'])]
     l += ['; prueba %s' % p for p in s['pruebas']] + s['plano'] + s['piezas']
     return '\n'.join(l) + '\n'
@@ -681,236 +755,167 @@ def plantilla(s):
 # ---------------------------------------------------------------------------------------------------------------------
 #  El vestido de cada sala (decorado: no bloquea). Casillas locales.
 # ---------------------------------------------------------------------------------------------------------------------
+# 25/12/2026 (Pablo: «hay un exceso de assets… para transmitir ruina moura abandonada»): fuera las filas de cajas, sacos, estantes y tinajas (parecía un almacén en uso) y los faroles apagados.
+# Regla: por sala, UN resto grande de la ciudad (columna, dintel, estela o derrumbe) arrimado a un muro, UNA luz, la maleza que entra y como mucho un resto de lo que fue la sala.
 VESTIDO = {
     'gs_horno': '''
-; atrezo lost_toolshelf 7 2 dx=0.00 dz=0.62 giro=-3 escala=0.80 bloquea=si r=0.47 ancho=1.20
-; atrezo lost_bag_a 0 5 dx=0.46 dz=0.00 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 0 5 dx=0.46 dz=0.92 giro=89 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 0 6 dx=0.46 dz=0.00 giro=90 bloquea=si r=0.16 ancho=0.53
-; atrezo tinaja_ruina 0 3 dx=0.80 dz=0.00 giro=91 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 0 4 dx=0.80 dz=-1.15 giro=92 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_box_a 8 3 dx=-0.46 dz=0.00 giro=-87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 8 3 dx=-0.46 dz=0.92 giro=-86 bloquea=si r=0.27 ancho=0.53
-; atrezo tinaja_ruina 8 6 dx=-0.80 dz=0.00 giro=-94 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 6 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 2 2 dz=0.42 dy=0.45
-; atrezo jarron_roto 7 6 giro=70 sombra=no
-; atrezo ss_rubble_01 1 6 dx=-0.3 dz=0.4 escala=0.7
+; pieza horno adorno_go 7 3 modelo=go_horno_roto giro=-90 dx=0.75 dz=-0.20
+; atrezo go_candil 2 2 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_03 1 2 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_rubble_01 7 5 dx=0.6 dz=0.0 giro=40 escala=0.8
+; atrezo lost_smallgroundcover 1 6 dx=-0.4
 ; boquete 4.5 5.0 0.9''',
     'gs_bodega': '''
-; atrezo tinaja_ruina 0 3 dx=0.80 dz=0.00 giro=87 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 0 4 dx=0.80 dz=-1.15 giro=88 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 0 4 dx=0.80 dz=0.00 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 3 dx=-0.80 dz=0.00 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 4 dx=-0.80 dz=-1.15 giro=-89 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo go_derrumbe 1 3 dx=-0.75 dz=-0.75 giro=0 bloquea=si
 ; atrezo tinaja_ruina 8 4 dx=-0.80 dz=0.00 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 4 dx=-0.80 dz=1.15 giro=-87 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 5 dx=-0.80 dz=0.00 giro=-86 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_box_a 7 2 dx=0.00 dz=0.46 giro=-4 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 7 2 dx=-0.92 dz=0.46 giro=-3 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_brokenbox_a 8 6 dx=-0.46 dz=0.00 giro=-92 bloquea=si r=0.20 ancho=0.40
-; atrezo sh_farol_pared 6 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 2 2 dz=0.42 dy=0.45
-; atrezo jarron_roto 2 3 giro=155 sombra=no
+; atrezo tinaja_ruina 8 5 dx=-0.80 dz=-1.00 giro=-60 escala=0.42 bloquea=si r=0.32 ancho=0.64
 ; atrezo jarron_roto 6 5 giro=20 sombra=no
+; atrezo go_candil 6 2 dz=0.66 dy=0.95 luz=si
 ; boquete 4.5 5.0 0.9''',
     'gs_lavadoiro': '''
-; atrezo tinaja_ruina 0 7 dx=0.80 dz=0.00 giro=90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 4 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 7 2 dz=0.42 dy=0.45
-; atrezo lost_smallgroundcover 1 7 dx=-0.4
+; atrezo go_estela 1 6 dx=-1.10 dz=0.00 giro=24 bloquea=si
+; atrezo go_candil 4 2 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_04 7 2 dz=0.40 dy=1.2 escala=0.9
+; atrezo lost_fern_a 1 7 dx=-0.8 dz=0.3
 ; boquete 6.0 4.5 1.1''',
     'gs_lagar': '''
-; atrezo tinaja_ruina 8 3 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 4 dx=-0.80 dz=-1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 5 dx=-0.80 dz=0.00 giro=-91 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 6 dx=-0.80 dz=-1.15 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_box_a 0 6 dx=0.46 dz=0.00 giro=91 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_brokenbox_a 0 6 dx=0.46 dz=-1.15 giro=92 bloquea=si r=0.20 ancho=0.40
-; atrezo lost_bag_a 7 2 dx=0.00 dz=0.46 giro=3 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 7 2 dx=-0.92 dz=0.46 giro=4 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 7 2 dx=0.92 dz=0.46 giro=-4 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 6 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 2 2 dz=0.42 dy=0.45 luz=si
+; atrezo go_columna_caida 7 5 dx=1.30 dz=-0.30 giro=-86 bloquea=si
+; atrezo go_candil 2 2 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_02 4 2 dz=0.40 dy=1.2 escala=0.9
 ; atrezo jarron_roto 6 6 giro=40 sombra=no
-; atrezo ss_rubble_01 7 6 dx=0.3 dz=0.4 escala=0.7
+; atrezo lost_smallgroundcover 1 6 dx=-0.5
 ; boquete 4.5 5.0 0.9''',
     'gs_barca': '''
-; atrezo lost_box_a 8 4 dx=-0.46 dz=0.46 giro=-90 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 8 5 dx=-0.46 dz=0.40 giro=-87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_bag_a 8 6 dx=-0.46 dz=0.00 giro=-92 bloquea=si r=0.16 ancho=0.53
-; atrezo tinaja_ruina 0 6 dx=0.80 dz=0.60 giro=88 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 1 3 dz=0.42 dy=0.45
-; atrezo sh_farol_pared 5 0 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 7 3 dz=0.42 dy=0.45
-; atrezo lost_smallgroundcover 7 6 dx=0.3
-; atrezo ss_rubble_01 2 6 dx=-0.3 dz=0.4 escala=0.7
+; atrezo go_derrumbe 7 4 dx=0.75 dz=-0.75 giro=-90 bloquea=si
+; atrezo go_candil 5 0 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_05 1 3 dz=0.40 dy=1.2 escala=0.9
+; atrezo lost_smallgroundcover 1 6 dx=-0.4
 ; boquete 4.9 2.3 1.1''',
     'gs_forja': '''
-; atrezo lost_toolshelf 0 6 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
-; atrezo lost_box_a 8 3 dx=-0.46 dz=0.00 giro=-88 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_brokenbox_a 8 4 dx=-0.46 dz=0.00 giro=-91 bloquea=si r=0.20 ancho=0.40
-; atrezo lost_bag_a 8 6 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 8 6 dx=-0.46 dz=0.92 giro=-94 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 1 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 7 2 dz=0.42 dy=0.45
+; atrezo go_dintel_caido 1 6 dx=-1.30 dz=-0.40 giro=90 bloquea=si
+; atrezo go_candil 1 2 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 6 2 dz=0.32 dy=0.75
-; atrezo ss_rubble_01 7 6 dx=0.3 dz=0.4 escala=0.7
+; atrezo ss_rubble_01 7 6 dx=0.3 dz=0.4 giro=0 escala=0.7
+; atrezo raices_musgo 7 5 dx=0.8 dz=0.0 escala=0.7 sombra=no
 ; boquete 4.5 5.0 0.9''',
     'gs_carbonera': '''
-; atrezo lost_bag_a 0 7 dx=0.46 dz=0.00 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 0 6 dx=0.46 dz=0.00 giro=92 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_brokenbox_a 8 7 dx=-0.46 dz=0.40 giro=-91 bloquea=si r=0.20 ancho=0.40
-; atrezo lost_box_a 8 3 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.27 ancho=0.53
-; atrezo sh_farol_pared 2 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 6 2 dz=0.42 dy=0.45
-; atrezo ss_rubble_01 1 3 dx=-0.3 dz=-0.3 escala=0.7
-; atrezo jarron_roto 7 7 giro=70 sombra=no
+; atrezo go_derrumbe 1 7 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 2 2 dz=0.66 dy=0.95 luz=si
+; pieza lena adorno_go 7 7 modelo=go_cajon_lena giro=-90 dx=0.80 dz=0.30
+; atrezo ss_hangingivy_03 7 2 dz=0.40 dy=1.2 escala=0.9
 ; boquete 4.5 6.5 0.9''',
     'gs_cubo': '''
-; atrezo tinaja_ruina 8 3 dx=-0.80 dz=0.00 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 4 dx=-0.80 dz=-1.15 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 4 dx=-0.80 dz=0.00 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
+; atrezo go_columna_caida 7 5 dx=1.30 dz=0.20 giro=-93 bloquea=si
+; atrezo go_candil 1 2 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_05 6 2 dz=0.40 dy=1.2 escala=0.9
 ; atrezo tinaja_ruina 0 6 dx=0.80 dz=0.00 giro=90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_box_a 8 6 dx=-0.46 dz=0.40 giro=-89 bloquea=si r=0.27 ancho=0.53
-; atrezo sh_farol_pared 1 2 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 7 2 dz=0.42 dy=0.45
-; atrezo jarron_roto 6 6 giro=40 sombra=no
 ; atrezo lost_smallgroundcover 1 6 dx=-0.3
 ; boquete 3.5 4.5 1.0''',
     'gs_desague': '''
-; atrezo lost_box_a 0 1 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_bag_a 0 2 dx=0.46 dz=0.00 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 6 0 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 2 0 dz=0.42 dy=0.45
+; atrezo go_derrumbe 1 7 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 6 0 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 1 0 dz=0.32 dy=0.75
-; atrezo sh_cadena 7 0 dz=0.32 dy=0.75
 ; atrezo calca_petroglifo_suelo 3 6
-; atrezo ss_rubble_01 1 7 dx=-0.4 dz=0.4 escala=0.8
+; atrezo raices_musgo 1 2 dx=-0.8 dz=0.0 escala=0.7 sombra=no
 ; boquete 4.5 4.5 1.0''',
     'gs_acequia': '''
-; atrezo lost_box_a 0 1 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 0 2 dx=0.46 dz=-1.15 giro=88 bloquea=si r=0.27 ancho=0.53
-; atrezo tinaja_ruina 0 6 dx=0.80 dz=0.00 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 0 6 dx=0.80 dz=1.15 giro=90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 2 0 dz=0.42 dy=0.45 luz=si
-; atrezo sh_cadena 4 0 dz=0.32 dy=0.75
-; atrezo sh_cadena 1 0 dz=0.32 dy=0.75
+; atrezo go_derrumbe 1 7 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 2 0 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_04 4 0 dz=0.40 dy=1.2 escala=0.9
 ; atrezo calca_espiral_suelo 4 7
-; atrezo ss_rubble_01 1 7 dx=-0.3 dz=0.3 escala=0.8
-; atrezo lost_smallgroundcover 8 7
+; atrezo lost_smallgroundcover 8 7 dx=0.0
 ; boquete 2.8 3.8 0.8''',
     'gs_tres_pilas': '''
-; atrezo lost_toolshelf 0 4 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
-; atrezo lost_bag_a 0 5 dx=0.46 dz=0.46 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_box_a 8 2 dx=-0.46 dz=0.00 giro=-91 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 8 2 dx=-0.46 dz=0.92 giro=-90 bloquea=si r=0.27 ancho=0.53
-; atrezo tinaja_ruina 8 6 dx=-0.80 dz=0.00 giro=-89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 3 0 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 6 0 dz=0.42 dy=0.45
+; atrezo go_columna_caida 1 6 dx=-1.30 dz=-0.30 giro=86 bloquea=si
+; atrezo go_candil 4 0 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 7 0 dz=0.32 dy=0.75
-; atrezo sh_cadena 4 0 dz=0.32 dy=0.75
 ; atrezo calca_petroglifo_suelo 4 6
-; atrezo ss_rubble_01 7 7 dx=0.4 dz=0.4 giro=70 escala=0.8
 ; atrezo raices_musgo 7 1 dx=0.4 dz=-0.4 escala=0.7 sombra=no
+; atrezo ss_rubble_01 7 7 dx=0.4 dz=0.4 giro=70 escala=0.8
 ; boquete 4.5 5.0 0.9''',
     'gs_caneria': '''
-; atrezo lost_box_a 0 3 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 0 3 dx=0.46 dz=0.92 giro=88 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_bag_a 0 5 dx=0.46 dz=0.00 giro=89 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 0 5 dx=0.46 dz=0.92 giro=90 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 3 0 dz=0.42 dy=0.45 luz=si
-; atrezo sh_cadena 1 0 dz=0.32 dy=0.75
+; atrezo go_estela 1 4 dx=-1.10 dz=0.00 giro=30 bloquea=si
+; atrezo go_candil 3 0 dz=0.66 dy=0.95 luz=si
 ; atrezo calca_espiral_suelo 2 6
+; atrezo lost_smallgroundcover 1 7 dx=0.0
 ; atrezo ss_rubble_01 7 6 dx=0.4 dz=0.3 giro=20 escala=0.8
-; atrezo lost_smallgroundcover 1 7
 ; boquete 2.5 5.0 0.8''',
     'gs_calefactor': '''
-; atrezo lost_brokenbox_a 0 1 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.20 ancho=0.40
-; atrezo tinaja_ruina 8 6 dx=-0.80 dz=0.00 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 0 6 dx=0.80 dz=1.15 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_bag_a 8 1 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.16 ancho=0.53
-; atrezo sh_farol_pared 1 0 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 7 0 dz=0.42 dy=0.45
-; atrezo sh_cadena 2 0 dz=0.32 dy=0.75
-; atrezo sh_cadena 6 0 dz=0.32 dy=0.75
+; atrezo go_dintel_caido 2 1 dx=-0.30 dz=-1.25 giro=3 bloquea=si
+; atrezo go_candil 6 0 dz=0.66 dy=0.95 luz=si
+; atrezo go_derrumbe 7 7 dx=0.75 dz=0.75 giro=180 bloquea=si
 ; atrezo calca_petroglifo_suelo 4 7
-; atrezo ss_rubble_01 7 2 dx=0.4 giro=60 escala=0.8
-; atrezo ss_rubble_01 1 7 dx=-0.3 dz=0.3 escala=0.8
 ; boquete 4.5 5.5 0.8''',
     'gs_ronda': '''
-; atrezo lost_brokenbox_a 8 7 dx=-0.46 dz=0.00 giro=-93 bloquea=si r=0.20 ancho=0.40
-; atrezo sh_farol_pared 6 0 dz=0.42 dy=0.45 luz=si
+; atrezo go_derrumbe 7 1 dx=0.75 dz=-0.75 giro=-90 bloquea=si
+; atrezo go_candil 4 0 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 2 0 dz=0.32 dy=0.75
-; atrezo sh_cadena 7 0 dz=0.32 dy=0.75
 ; atrezo calca_espiral_suelo 4 7
-; atrezo ss_rubble_01 7 1 dx=0.4 dz=-0.3 giro=110 escala=0.8
 ; atrezo ss_rubble_01 1 7 dx=-0.3 dz=0.3 giro=30 escala=0.8
 ; boquete 4.5 4.0 0.7''',
     'gs_pozo': '''
-; atrezo tinaja_ruina 0 6 dx=0.80 dz=0.00 giro=87 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 0 6 dx=0.80 dz=1.15 giro=88 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 0 7 dx=0.80 dz=0.00 giro=89 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_box_a 8 7 dx=-0.46 dz=0.00 giro=-90 bloquea=si r=0.27 ancho=0.53
-; atrezo sh_farol_pared 2 1 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 6 1 dz=0.42 dy=0.45
+; atrezo go_derrumbe 1 7 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_02 5 1 dz=0.40 dy=1.2 escala=0.9
 ; atrezo ss_hangingivy_03 7 1 dz=0.40 dy=1.2 escala=0.9
-; atrezo raices_musgo 1 2 dx=-0.4 dz=-0.4 escala=0.7 sombra=no
 ; atrezo lost_fern_a 7 2 dx=0.4 dz=-0.3
 ; atrezo calca_triquetra_suelo 4 7
 ; boquete 4.5 4.0 1.1''',
     'gs_cal': '''
-; atrezo lost_bag_a 0 5 dx=0.46 dz=0.00 giro=87 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 0 5 dx=0.46 dz=0.92 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_bag_a 0 6 dx=0.46 dz=0.00 giro=89 bloquea=si r=0.16 ancho=0.53
-; atrezo lost_box_a 0 7 dx=0.46 dz=-0.92 giro=90 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 0 7 dx=0.46 dz=0.00 giro=91 bloquea=si r=0.27 ancho=0.53
-; atrezo tinaja_ruina 6 6 dx=-0.80 dz=0.00 giro=-88 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 6 6 dx=-0.80 dz=1.15 giro=-87 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 2 1 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 4 1 dz=0.42 dy=0.45
+; atrezo go_dintel_caido 1 6 dx=-1.30 dz=0.00 giro=90 bloquea=si
+; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_04 5 1 dz=0.40 dy=1.2 escala=0.9
-; atrezo ss_rubble_01 5 2 dx=0.4 dz=-0.4 escala=0.7
+; atrezo raices_musgo 5 7 dx=0.6 dz=0.3 escala=0.7 sombra=no
 ; boquete 3.0 5.0 0.9''',
     'gs_dos_tomas': '''
-; atrezo lost_toolshelf 0 4 dx=0.62 dz=0.00 giro=87 escala=0.80 bloquea=si r=0.47 ancho=1.20
-; atrezo lost_bag_a 0 5 dx=0.46 dz=0.46 giro=88 bloquea=si r=0.16 ancho=0.53
-; atrezo tinaja_ruina 8 3 dx=-0.80 dz=0.00 giro=-91 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 4 dx=-0.80 dz=-1.15 giro=-90 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo lost_box_a 8 6 dx=-0.46 dz=0.00 giro=-89 bloquea=si r=0.27 ancho=0.53
-; atrezo lost_box_a 8 6 dx=-0.46 dz=0.92 giro=-88 bloquea=si r=0.27 ancho=0.53
-; atrezo sh_farol_pared 2 1 dz=0.42 dy=0.45 luz=si
-; atrezo sh_farol_pared 6 1 dz=0.42 dy=0.45
-; atrezo ss_hangingivy_02 3 1 dz=0.40 dy=1.2 escala=0.9
+; atrezo go_columna_caida 7 5 dx=1.30 dz=0.00 giro=-85 bloquea=si
+; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_05 7 1 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_02 1 1 dz=0.40 dy=1.2 escala=0.9
 ; atrezo raices_musgo 1 2 dx=-0.4 dz=-0.4 escala=0.7 sombra=no
 ; atrezo calca_triquetra_suelo 4 7
-; atrezo lost_smallgroundcover 7 7 dx=0.3
 ; boquete 4.5 5.0 1.0''',
     'gs_hiedra': '''
-; atrezo tinaja_ruina 8 6 dx=-0.80 dz=0.00 giro=-93 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo tinaja_ruina 8 6 dx=-0.80 dz=1.15 giro=-92 escala=0.42 bloquea=si r=0.32 ancho=0.64
-; atrezo sh_farol_pared 2 1 dz=0.42 dy=0.45 luz=si
+; atrezo go_derrumbe 7 7 dx=0.75 dz=0.75 giro=180 bloquea=si
+; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_02 6 1 dz=0.40 dy=1.2 escala=0.9
 ; atrezo ss_hangingivy_03 7 1 dz=0.40 dy=1.2 escala=0.9
 ; atrezo ss_hangingivy_05 1 1 dz=0.40 dy=1.2 escala=0.9
-; atrezo ss_hangingivy_04 5 1 dz=0.40 dy=1.2 escala=0.9
 ; atrezo lost_fern_a 1 2 dx=-0.4 dz=-0.4
-; atrezo lost_fern_a 7 5 dx=0.4
-; atrezo lost_fern_a 1 5 dx=-0.4
-; atrezo raices_musgo 7 7 dx=0.4 dz=0.4 escala=0.7 sombra=no
+; atrezo lost_fern_a 1 5 dx=-0.6 dz=0.0
 ; atrezo calca_triquetra_suelo 4 7
 ; boquete 4.5 4.0 1.1''',
     'gs_cima': '''
-; atrezo estandarte_trisquel 2 0 dz=0.42
+; atrezo go_columna_caida 1 5 dx=-1.30 dz=0.30 giro=85 bloquea=si
+; atrezo go_estela 7 4 dx=0.90 dz=0.00 giro=-28 bloquea=si
 ; atrezo estandarte_trisquel 6 0 dz=0.42
 ; atrezo calca_trisquel_suelo 4 5
-; atrezo hojas_caidas 1 6
+; atrezo hojas_caidas 2 6
 ; atrezo lost_fern_a 7 6 dx=0.4 dz=0.3
-; atrezo lost_fern_a 1 3 dx=-0.4
-; atrezo ss_rubble_01 7 1 dx=0.4 giro=30 escala=0.8
-; atrezo raices_musgo 1 1 dx=-0.4 escala=0.7 sombra=no''',
+; atrezo raices_musgo 1 1 dx=-0.4 dz=0.0 escala=0.7 sombra=no''',
+    # 25/12: las salas de las láminas. El atrezo `adorno_go` es el modelado para Gondemunde (arte/gondemunde).
+    'gt_cocinas': '''
+; pieza perol adorno_go 1 2 modelo=go_perol giro=0 dx=-0.45 dz=-0.65
+; pieza colgador_o adorno_go 1 4 modelo=go_colgador_peroles giro=90 dx=-1.13 dz=0.05
+; pieza horno adorno_go 7 2 modelo=go_horno_roto giro=-90 dx=0.75 dz=-0.40
+; pieza lena adorno_go 7 6 modelo=go_cajon_lena giro=-90 dx=0.60 dz=0.00
+; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
+; atrezo ss_rubble_01 1 7 dx=-0.6 dz=0.3 giro=0 escala=0.8
+; boquete 4.5 7.0 0.8''',
+    'gt_caldera': '''
+; atrezo go_derrumbe 1 7 dx=-0.75 dz=0.75 giro=90 bloquea=si
+; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
+; pieza lena adorno_go 7 6 modelo=go_cajon_lena giro=-90 dx=0.70 dz=0.00
+; atrezo ss_hangingivy_03 1 1 dz=0.40 dy=1.2 escala=0.9
+; boquete 4.5 6.0 0.9''',
+    'gt_vigas': '''
+; atrezo go_estela 1 7 dx=-1.00 dz=0.00 giro=26 bloquea=si
+; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
+; atrezo ss_hangingivy_03 1 1 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_hangingivy_05 7 1 dz=0.40 dy=1.2 escala=0.9
+; atrezo ss_rubble_01 7 7 dx=0.6 dz=0.2 giro=50 escala=0.8
+; atrezo calca_triquetra_suelo 4 7
+; boquete 4.5 7.0 0.8''',
 }
 # Repisas: entre el muro fino (va por el centro de su casilla) y un estanque o una sima queda media casilla por la que se rodeaba el agua (playtest de Pablo, 22/12: «es saltable»). Dos pilastras
 # del pack cierran cada repisa por sus dos extremos, a la vista. (columna del muro, lado hacia el agua, primera fila, última fila)
@@ -924,7 +929,7 @@ def pilastras(*repisas):
     return r
 
 
-REPISAS = {'gs_barca': [(2, 1, 3, 3), (6, -1, 3, 3)], 'gs_carbonera': [(0, 1, 4, 5), (8, -1, 4, 5)], 'gs_desague': [(0, 1, 3, 4), (8, -1, 3, 4)], 'gs_pozo': [(1, 1, 3, 5), (7, -1, 3, 5)], 'gs_hiedra': [(1, 1, 3, 4), (7, -1, 3, 4)], 'gs_cima': [(0, 1, 2, 2), (8, -1, 2, 2)]}
+REPISAS = {'gs_barca': [(2, 1, 3, 3), (6, -1, 3, 3)], 'gs_carbonera': [(0, 1, 4, 5), (8, -1, 4, 5)], 'gs_desague': [(0, 1, 3, 4), (8, -1, 3, 4)], 'gs_pozo': [(1, 1, 3, 5), (7, -1, 3, 5)], 'gs_hiedra': [(1, 1, 3, 4), (7, -1, 3, 4)], 'gs_cima': [(0, 1, 2, 2), (8, -1, 2, 2)], 'gt_vigas': [(0, 1, 3, 5), (8, -1, 3, 5)], 'gt_cocinas': [(0, 1, 3, 5), (8, -1, 3, 5)]}
 
 for _c, _v in VESTIDO.items():
     SALAS[_c]['adorno'] = [l for l in _v.strip().split('\n')] + pilastras(*REPISAS.get(_c, []))
@@ -949,8 +954,8 @@ def casas():
 
 
 def prision():
-    n = Nivel('GondPrision', 43, 27, 'LA PRISIÓN MOURA (los calabozos viejos bajo la cárcel)')
-    n.poner('; techo -1 -1 44 28', '; zona 1,1..41,25 mazmorra_techada mezcla=0.8 rotulo=Prisión_Moura')
+    n = Nivel('GondPrision', 43, 38, 'LA PRISIÓN MOURA (los calabozos viejos bajo la cárcel)')
+    n.poner('; techo -1 -1 44 39', '; zona 1,1..41,25 mazmorra_techada mezcla=0.8 rotulo=Prisión_Moura')
     # ala norte (izquierda), ala oeste, el aljibe y el ala este; abajo, la galería de celdas
     n.sala('gs_tres_pilas', 2, 11)
     n.sala('gs_caneria', 2, 2)
@@ -985,16 +990,17 @@ def prision():
     n.poner('; ---- vestido del aljibe y de la galería ----')
     n.poner(*['; atrezo ss_pillar_02 %d %d dx=%.2f dz=%.2f bloquea=si r=0.43' % (AX + x, AY + y, 0.72 * s, dz) for x, s in ((2, 1), (8, -1)) for y, dz in ((3, -0.7), (5, 0.7))])
     for x, y in ((2, 1), (8, 1)):
-        n.poner('; atrezo sh_farol_pared %d %d dz=0.42 dy=0.45 luz=si' % (AX + x, AY + y))
-    n.poner('; atrezo calca_espiral_suelo %d %d' % (AX + 5, AY + 10), '; atrezo calca_petroglifo_suelo %d %d' % (AX + 5, AY + 15),
-            '; atrezo raices_musgo %d %d dx=-0.4' % (AX + 1, AY + 6), '; atrezo raices_musgo %d %d dx=0.4' % (AX + 9, AY + 7), '; atrezo ss_rubble_01 %d %d dx=0.4 dz=0.3' % (AX + 9, AY + 13),
+        n.poner('; atrezo go_candil %d %d dz=0.66 dy=0.95 luz=si' % (AX + x, AY + y))
+    n.poner('; atrezo calca_espiral_suelo %d %d' % (AX + 5, AY + 10), '; atrezo go_columna_caida %d %d dx=0.35 giro=84 bloquea=si' % (AX + 8, AY + 14),
+            '; atrezo raices_musgo %d %d dx=-0.4' % (AX + 1, AY + 6), '; atrezo go_estela %d %d dx=0.75 giro=-30 bloquea=si' % (AX + 9, AY + 8), '; atrezo ss_rubble_01 %d %d dx=0.4 dz=0.3' % (AX + 9, AY + 13),
             '; boquete %.1f %.1f 1.3' % (AX + 5, AY + 4.5), '; boquete %.1f %.1f 0.9' % (AX + 5, AY + 11.0))
     for i, x in enumerate((5, 11, 18, 26, 34, 39)):
-        n.poner('; atrezo sh_farol_pared %d 19 dz=0.42 dy=0.45%s' % (x, ' luz=si' if i % 2 == 0 else ''), '; atrezo sh_cadena %d 19 dz=0.32 dy=0.75' % (x + 1))
+        n.poner('; atrezo go_candil %d 19 dz=0.66 dy=0.95 luz=si' % x if i % 2 == 0 else '; atrezo sh_cadena %d 19 dz=0.32 dy=0.75' % x)
     for x in (9, 20, 31):
         n.poner('; boquete %d 20.8 0.7' % x)
     for x in (8, 14, 25, 35):
-        n.poner('; atrezo paja %d 23 dz=-0.3' % x, '; atrezo sh_cuenco_d2 %d 24 dz=0.3 escala=0.35' % x)
+        n.poner('; atrezo paja %d 23 dz=-0.3' % x if x in (8, 25) else '; atrezo ss_rubble_01 %d 24 dx=0.4 dz=0.3 escala=0.8' % x)
+    n.poner('; atrezo sh_cuenco_d2 25 24 dz=0.3 escala=0.35')
     n.suelo(2, 20, 40, 21)
     n.poner('', '; ---- LA GALERÍA DE CELDAS ----',
             '; pieza desde_celda entrada 4 20 mira=e', '; pieza a_celda salida 2 20 a=Ruinas_01:desde_calabozo celdas=2,20+2,21')
@@ -1002,28 +1008,59 @@ def prision():
         n.suelo(x, 22, x, 22)
         n.suelo(x - 1, 23, x + 1, 24)
         n.poner('; pieza vasija_%d jarron %d 24 botin=zona' % (i, x - 1 if i % 2 else x + 1))
-    n.escribir()
+    prision_nuevo(n)
     return n
 
 
+def prision_nuevo(n):
+    """25/12/2026 (láminas de Pablo): las cocinas al sur de la galería y los tres atajos «desde el final de cada ramal»."""
+    p = 'gondprision.'
+    # ---- LAS COCINAS: un hueco con escalera en el muro sur de la galería y la sala en filas nuevas ----
+    n.sala('gt_cocinas', 16, 28)
+    n.suelo(20, 22, 20, 22)
+    n.poner('; zona 16,28..24,36 mazmorra_techada mezcla=0.8 rotulo=Las_cocinas',
+            '; pieza escalera_cocinas adorno_go 20 22 modelo=escalones giro=180')
+    # ---- LOS ATAJOS: llevan a la orilla SUR del vaso; se abren para siempre al poner el ramal de su sala ----
+    for x in (22, 30):
+        n.g[4][x] = '#'                       # el paso de las bocas no da a la orilla norte (y por simetría, igual al otro lado)
+    n.poner('', '; ---- ATAJOS DE LOS RAMALES AL ALJIBE ----')
+    for x, y in ((19, 7), (20, 7), (21, 7), (21, 8)):                        # A2 · de la trastienda de la acequia
+        n.suelo(x, y, x, y)
+    for x, y in ((32, 4), (31, 4), (31, 5), (31, 6), (31, 7), (31, 8)):      # A3 · del final de las bocas de fuego
+        n.suelo(x, y, x, y)
+    for x, y in ((6, 1), (6, 2), (20, 10), (21, 10)):                        # A1 · paso superior de la cañería a una hornacina del aljibe
+        n.suelo(x, y, x, y)
+    for ident, x, y, atajo, ramal in (('atajo_acequia', 20, 7, 'acequia', 'gs_acequia'), ('atajo_bocas', 32, 4, 'bocas', 'gs_ronda'),
+                                      ('atajo_caneria', 6, 2, 'caneria', 'gs_caneria'), ('atajo_caneria_b', 21, 10, 'caneria', 'gs_caneria')):
+        n.poner('; pieza %s puerta %d %d modelo=reja abierto=%satajo_%s.abierto' % (ident, x, y, p, atajo),
+                '; puzle abre_%s cuando=flag.%s%s.ramal hace=%s.abrir' % (ident, p, ramal, ident))
+    n.poner('; pieza escalera_paso adorno_go 6 1 modelo=escalones')
+    pares = ['20,22>20,35:n:Bajar a las cocinas', '20,36>20,21:n:Subir', '6,1>20,10:e:Paso superior', '20,10>6,1:s:Paso superior']
+    n.escribir('\n[node name="Escaleras" type="Node3D" parent="."]\nscript = ExtResource("3_esc")\npares = PackedStringArray(%s)\n' % ', '.join('"%s"' % q for q in pares))
+
+
 def torre():
-    n = Nivel('GondTorre', 49, 32, 'LA TORRE DE HEDRA (el depósito de agua de la ciudadela)')
-    n.poner('; techo -1 13 50 33', '; techo -1 -1 15 12')
+    n = Nivel('GondTorre', 65, 32, 'LA TORRE DE HEDRA (el depósito de agua de la ciudadela)')
+    n.poner('; techo -1 13 66 33', '; techo -1 -1 15 12', '; techo 34 -1 50 12')
     pares = []
-    pl = [('gs_pozo', 3, 20, 4, 4), ('gs_cal', 19, 20, 3, None), ('gs_dos_tomas', 36, 20, 4, 4), ('gs_hiedra', 3, 3, 4, 4), ('gs_cima', 20, 3, 4, None)]
-    ent, arr = [], []
+    # El orden de COLOCACIÓN manda en los prefijos catN_: las dos salas nuevas (25/12) van detrás de las que había. El de RECORRIDO, de abajo arriba, es `ORDEN`.
+    pl = [('gs_pozo', 3, 20, 4, 4), ('gs_cal', 19, 20, 3, None), ('gs_dos_tomas', 36, 20, 4, 4), ('gs_hiedra', 3, 3, 4, 4), ('gs_cima', 20, 3, 4, None),
+          ('gt_caldera', 53, 20, 4, 4), ('gt_vigas', 36, 3, 4, 4)]
+    ORDEN = ('gs_pozo', 'gs_cal', 'gt_caldera', 'gs_dos_tomas', 'gt_vigas', 'gs_hiedra', 'gs_cima')
+    ent_de, arr_de = {}, {}
     for cid, ox, oy, xs, xn in pl:
         n.sala(cid, ox, oy)
         s = SALAS[cid]
         h, w = len(s['plano']), len(s['plano'][0])
         luz = 'atardecer' if cid == 'gs_cima' else 'mazmorra_techada'
         n.poner('; zona %d,%d..%d,%d %s mezcla=0.8 rotulo=Torre_de_Hedra' % (ox, oy, ox + w - 1, oy + h - 1, luz))
-        ent.append((ox + xs, oy + h - 1))
-        arr.append((ox + 7, oy + 3) if cid == 'gs_cal' else (ox + (xn or 4), oy))
-    for i in range(len(pl) - 1):
+        ent_de[cid] = (ox + xs, oy + h - 1)
+        arr_de[cid] = (ox + 7, oy + 3) if cid == 'gs_cal' else (ox + (xn or 4), oy)
+    ent, arr = [ent_de[c] for c in ORDEN], [arr_de[c] for c in ORDEN]
+    for i in range(len(ORDEN) - 1):
         pares.append('%d,%d>%d,%d:n:Subir' % (arr[i] + (ent[i + 1][0], ent[i + 1][1] - 1)))
-        lx, ly, mira = (arr[i][0], arr[i][1] + 1, 's') if pl[i][0] != 'gs_cal' else (arr[i][0] - 2, arr[i][1], 'o')
-        if pl[i][0] in ('gs_pozo', 'gs_dos_tomas'):
+        lx, ly, mira = (arr[i][0], arr[i][1] + 1, 's') if ORDEN[i] != 'gs_cal' else (arr[i][0] - 2, arr[i][1], 'o')
+        if ORDEN[i] in ('gs_pozo', 'gs_dos_tomas', 'gt_caldera'):      # salas con reja arriba: se aparece una casilla más abajo
             ly += 1
         pares.append('%d,%d>%d,%d:%s:Bajar' % (ent[i + 1] + (lx, ly, mira)))
     n.poner('', '; ---- ENTRADA, ESCALERAS (las lleva escenas/escaleras_planta.gd) Y LA GRÚA QUE BAJA A LA CALLE ----',
@@ -1036,7 +1073,8 @@ def torre():
 LUGAR = dict(gs_horno='barrio', gs_bodega='barrio', gs_lavadoiro='barrio', gs_lagar='barrio', gs_barca='barrio', gs_forja='barrio', gs_carbonera='barrio', gs_cubo='barrio',
              gs_desague='Prisión Moura', gs_acequia='Prisión Moura', gs_tres_pilas='Prisión Moura',
              gs_caneria='Prisión Moura', gs_calefactor='Prisión Moura', gs_ronda='Prisión Moura', gs_pozo='Torre de Hedra', gs_cal='Torre de Hedra', gs_dos_tomas='Torre de Hedra',
-             gs_hiedra='Torre de Hedra', gs_cima='Torre de Hedra')
+             gs_hiedra='Torre de Hedra', gs_cima='Torre de Hedra',
+             gt_cocinas='Prisión Moura', gt_caldera='Torre de Hedra', gt_vigas='Torre de Hedra')
 
 
 def main():
