@@ -1,7 +1,8 @@
 extends SceneTree
-## PRUEBA del goblin asesino (arte/modelos/goblin_asesino.glb, Tripo, esqueleto Mixamo de 65 huesos SIN clips propios; dos dagas de arte/equipo/daga_goblin.glb).
+## PRUEBA del goblin asesino (arte/modelos/goblin_asesino.glb, Tripo, esqueleto Mixamo de 65 huesos SIN clips propios; dos dagas distintas: arte/equipo/daga_asesino_curva.glb y daga_asesino_recta.glb).
 ## Sus clips salen de Gribble (Meshy) y de los goblins guerreros vía ClipsFamilia; el ataque doble se construye por código (AtaqueDoble). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_goblin_asesino.gd
+## Para probar otro GLB sin sustituir el del juego: `-- --modelo-asesino=res://ruta.glb` (herramientas/modelo_asesino_prueba.gd).
 ## Cómo se VE se mira en docs/capturas/goblin_asesino/ (herramientas/captura_goblin_asesino.gd).
 
 const ID: String = "goblin_asesino"
@@ -24,13 +25,16 @@ const GIRO_ABIERTO_MAX: float = 20.0                   ## en el corte el torso s
 const BRAZO_A_TORSO_MIN: float = 0.04
 const PASOS_ATAQUE: int = 60
 ## Daga: triángulos, largo de la pieza en el juego y de la hoja.
-const TRIS_DAGA_MAX: int = 4000
-const TRIS_DAGA_MIN: int = 1500
-const HOJA_FRACCION: float = 0.53                      ## de la hoja en el largo total de la pieza (se midió en la malla: guardia a ~47 % desde el pomo)
+const TRIS_DAGA_MAX: int = 8000                      ## las de Blender (26/12) tienen ~7250 cada una
+const TRIS_DAGA_MIN: int = 6500
+const HOJA_FRACCION: float = 0.53                      ## del acero en el largo total de la pieza, sin contar la gota de veneno (medido en las mallas: curva 0,54, recta 0,53)
 ## u en el juego. 30/11: el pedido de ~0,3 era de los sables viejos; con el modelo nuevo se sigue el concepto (daga del largo del antebrazo): ~0,16.
 const HOJA_JUEGO: Vector2 = Vector2(0.12, 0.20)
 const DAGA_SIGUE_TOL: float = 0.006                    ## u: distancia entre la daga y el punto de la mano donde cuelga
 const DAGA_MUEVE_MIN: float = 0.1                      ## u: lo que se mueve la daga entre la guardia y el corte
+const DAGAS: Dictionary = {"RightHand": "daga_asesino_curva", "LeftHand": "daga_asesino_recta"}
+const MANGO_PUNTOS: Array = [-0.045, 0.01, 0.055]      ## y de la pieza: principio, medio y final de la envoltura del mango
+const PUNO_MARGEN: float = 0.005                       ## u del modelo: holgura de la caja de los huesos de la mano
 ## Pies.
 const SUELO_IDLE_TOL: float = 0.02
 const SUELO_MARCHA_MIN: float = 0.04
@@ -67,6 +71,7 @@ func _ok(c: bool, m: String) -> void:
 func _initialize() -> void:
 	Estado.nuevo()
 	await process_frame
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	var mundo := Node3D.new()
 	root.add_child(mundo)
 	var p := Pj3D.new()
@@ -103,6 +108,8 @@ func _initialize() -> void:
 	await _punalada(p, sk, ap)
 	await _dagas(p, sk, ap)
 	_pies_y_raiz(p, sk, ap)
+	_mangos(p)
+	_manos_al_morir(p, sk, ap)
 	await _combate()
 	_acabar()
 
@@ -263,7 +270,7 @@ func _punalada(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 	for h in sk.get_children():
 		if h is BoneAttachment3D:
 			for c in h.get_children():
-				if String(c.get_meta("equipo_id", "")) == "daga_goblin":
+				if String(c.get_meta("equipo_id", "")).begins_with("daga_asesino"):
 					hojas.append(((c as Node3D).global_transform.basis * Vector3.UP).normalized().z)
 	_ok(hojas.size() == 2 and float(hojas.min()) >= HOJA_AL_FRENTE_MIN, "puñalada, golpe: las dos hojas al frente (+Z %s)" % str(hojas))
 	# En todo el clip: ningún pie por debajo del suelo, ningún codo ni muñeca atraviesa el tronco.
@@ -363,30 +370,20 @@ func _dagas(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 	for h in sk.get_children():
 		if h is BoneAttachment3D:
 			for c in h.get_children():
-				if String(c.get_meta("equipo_id", "")) == "daga_goblin":
+				if String(c.get_meta("equipo_id", "")).begins_with("daga_asesino"):
 					piezas[String((h as BoneAttachment3D).bone_name).trim_prefix("mixamorig_")] = [c, h]
 	_ok(piezas.has("RightHand") and piezas.has("LeftHand") and piezas.size() == 2, "dos dagas colgadas de las manos (%s)" % str(piezas.keys()))
 	if not (piezas.has("RightHand") and piezas.has("LeftHand")):
 		return
-	var pd: Node3D = (piezas["RightHand"] as Array)[0]
-	var pi: Node3D = (piezas["LeftHand"] as Array)[0]
-	_ok(pd.scale.x > 0.0 and pi.scale.x < 0.0 and is_equal_approx(absf(pi.scale.x), pd.scale.x), "la daga izquierda es la derecha reflejada (escala X %.3f / %.3f)" % [pd.scale.x, pi.scale.x])
-	# Triángulos.
-	var tris: int = 0
-	var caja := AABB()
-	var primera: bool = true
-	for m in pd.find_children("*", "MeshInstance3D", true, false):
-		var mesh: Mesh = (m as MeshInstance3D).mesh
-		if mesh == null:
-			continue
-		tris += mesh.get_faces().size() / 3
-		caja = (m as MeshInstance3D).get_aabb() if primera else caja.merge((m as MeshInstance3D).get_aabb())
-		primera = false
-	_ok(tris <= TRIS_DAGA_MAX and tris >= TRIS_DAGA_MIN, "daga de %d triángulos (entre %d y %d)" % [tris, TRIS_DAGA_MIN, TRIS_DAGA_MAX])
-	# Largo en el juego: lo que mide la pieza en su eje de la hoja × las escalas (pieza y personaje).
-	var largo_juego: float = caja.size.y * pd.scale.y * p.scale.y
-	var hoja: float = largo_juego * HOJA_FRACCION
-	_ok(hoja >= HOJA_JUEGO.x and hoja <= HOJA_JUEGO.y, "hoja de ~%.2f u en el juego (pieza entera %.2f u; pedido ~0,3)" % [hoja, largo_juego])
+	# Cada mano su daga (distintas, sin reflejar).
+	for lado in DAGAS.keys():
+		var pz: Node3D = (piezas[lado] as Array)[0]
+		_ok(String(pz.get_meta("equipo_id", "")) == String(DAGAS[lado]) and pz.scale.x > 0.0 and is_equal_approx(pz.scale.x, pz.scale.y) and is_equal_approx(pz.scale.y, pz.scale.z),
+			"%s lleva %s, sin reflejar y con escala uniforme (%.3f)" % [lado, pz.get_meta("equipo_id", ""), pz.scale.x])
+		_medidas_daga(p, pz)
+		_en_el_puno(sk, lado, pz)
+	var ocultas: Dictionary = Pj3D.EQUIPO_OCULTO_EN.get(ID, {})
+	_ok(ocultas.has(DAGAS["RightHand"]) and ocultas.has(DAGAS["LeftHand"]), "las dos dagas desaparecen al ahogarse (%s)" % str(ocultas))
 	# Siguen el hueso: en la guardia y en el corte la daga está donde la mano, a la misma distancia, y se ha movido.
 	var an: Animation = ap.get_animation(p.clip_de("ataque_cruzado"))
 	var pos: Dictionary = {}
@@ -404,18 +401,83 @@ func _dagas(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 		var peor: float = 0.0
 		for k in pos.keys():
 			var r: Array = (pos[k] as Dictionary)[lado]
-			var esperado: float = (Vector3(0.0, 0.045, 0.0)).length() * p.scale.y      # DAGA_POS_*: a 0,045 de la muñeca a lo largo del hueso
+			var esperado: float = (Equipo3D.DAGA_POS_DERECHA if lado == "RightHand" else Equipo3D.DAGA_POS_IZQUIERDA).length() * p.scale.y
 			peor = maxf(peor, absf((r[0] as Vector3).distance_to(r[1] as Vector3) - esperado))
 		_ok(peor <= DAGA_SIGUE_TOL, "la daga de %s sigue al hueso (error de distancia máx %.4f u)" % [lado, peor])
 		var recorrido: float = ((pos["guardia"] as Dictionary)[lado][0] as Vector3).distance_to(((pos["corte" if lado == "RightHand" else "corte2"] as Dictionary)[lado][0] as Vector3))
 		_ok(recorrido >= DAGA_MUEVE_MIN, "la daga de %s se mueve con el clip (%.2f u de la guardia a su corte)" % [lado, recorrido])
-	# En su corte: la hoja apunta hacia delante, con el filo hacia el lado al que barre (-X la derecha, +X la izquierda).
-	for par in [["RightHand", "corte", -1.0], ["LeftHand", "corte2", 1.0]]:
+	# En su corte: la hoja apunta hacia delante y plana. La curva (derecha) lleva el filo (-X) al lado al que barre; la recta corta por los dos lados.
+	for par in [["RightHand", "corte", -1.0], ["LeftHand", "corte2", 0.0]]:
 		var pose_pieza: Transform3D = ((pos[par[1]] as Dictionary)[par[0]] as Array)[2]      # la de cada instante, guardada al ponerlo
 		var hacia: Vector3 = (pose_pieza.basis * Vector3(0, 1, 0)).normalized()
 		var filo: Vector3 = (pose_pieza.basis * Vector3(-1, 0, 0)).normalized()
 		_ok(hacia.dot(Vector3(0, 0, 1)) >= 0.9, "%s: la hoja apunta hacia delante en su corte (%.2f con +Z)" % [par[0], hacia.dot(Vector3(0, 0, 1))])
-		_ok(filo.x * float(par[2]) >= 0.9, "%s: el filo mira al lado del barrido (x %.2f, esperado signo %+d)" % [par[0], filo.x, int(par[2])])
+		if float(par[2]) != 0.0:
+			_ok(filo.x * float(par[2]) >= 0.9, "%s: el filo mira al lado del barrido (x %.2f, esperado signo %+d)" % [par[0], filo.x, int(par[2])])
+		else:
+			_ok(absf(filo.x) >= 0.9, "%s: la hoja de doble filo va plana en el barrido (x %.2f)" % [par[0], filo.x])
+
+
+## Triángulos y largo de la hoja en el juego.
+func _medidas_daga(p: Pj3D, pieza: Node3D) -> void:
+	var tris: int = 0
+	var caja := AABB()
+	var primera: bool = true
+	for m in pieza.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (m as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		tris += mesh.get_faces().size() / 3
+		caja = (m as MeshInstance3D).get_aabb() if primera else caja.merge((m as MeshInstance3D).get_aabb())
+		primera = false
+	_ok(tris <= TRIS_DAGA_MAX and tris >= TRIS_DAGA_MIN, "daga de %d triángulos (entre %d y %d)" % [tris, TRIS_DAGA_MIN, TRIS_DAGA_MAX])
+	# Largo en el juego: lo que mide la pieza en su eje de la hoja × las escalas (pieza y personaje).
+	var largo_juego: float = caja.size.y * pieza.scale.y * p.scale.y
+	var hoja: float = largo_juego * HOJA_FRACCION
+	_ok(hoja >= HOJA_JUEGO.x and hoja <= HOJA_JUEGO.y, "hoja de ~%.2f u en el juego (pieza entera %.2f u; pedido ~0,3)" % [hoja, largo_juego])
+
+
+## La envoltura del mango queda dentro del puño cerrado: sus puntos, en el espacio del hueso de la mano, caen en la caja de los huesos de la mano y los dedos.
+func _en_el_puno(sk: Skeleton3D, lado: String, pieza: Node3D) -> void:
+	var inv: Transform3D = sk.get_bone_global_rest(sk.find_bone("mixamorig_" + lado)).affine_inverse()
+	var caja := AABB()
+	var primera: bool = true
+	for i in range(sk.get_bone_count()):
+		if sk.get_bone_name(i).begins_with("mixamorig_" + lado):
+			var q: Vector3 = inv * sk.get_bone_global_rest(i).origin
+			caja = AABB(q, Vector3.ZERO) if primera else caja.expand(q)
+			primera = false
+	caja = caja.grow(PUNO_MARGEN)
+	var fuera: Array = []
+	for y in MANGO_PUNTOS:
+		var q2: Vector3 = pieza.transform * Vector3(0.0, float(y), 0.0)      # la pieza cuelga del hueso: su transform ya es del espacio de la mano
+		if not caja.has_point(q2):
+			fuera.append(q2.snapped(Vector3.ONE * 0.001))
+	_ok(fuera.is_empty(), "%s: la empuñadura queda dentro del puño (fuera: %s; puño %s)" % [lado, str(fuera), str(caja)])
+
+
+## Los mangos que asoman de las fundas (mallas «Mango…») se esconden con las dagas en la mano.
+func _mangos(p: Pj3D) -> void:
+	var mangos: Array[Node] = p.find_children("Mango*", "MeshInstance3D", true, false)
+	if mangos.is_empty():
+		print("INFO  el modelo no trae mallas «Mango…» (fundas sin mangos aparte)")
+		return
+	var a_la_vista: Array = mangos.filter(func(m): return (m as MeshInstance3D).visible)
+	_ok(a_la_vista.is_empty(), "mangos de las fundas ocultos (%d mallas, %d a la vista)" % [mangos.size(), a_la_vista.size()])
+
+
+## En todo kim_morir (también tumbado) ningún hueso de las manos baja del suelo.
+func _manos_al_morir(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
+	var clip: String = p.clip_de("death")
+	var largo: float = ap.get_animation(clip).length
+	for lado in ["Right", "Left"]:
+		var minimo: float = INF
+		for k in range(91):
+			_suela_en(p, sk, ap, clip, minf(largo * float(k) / 90.0, largo - 0.0001))
+			for i in range(sk.get_bone_count()):
+				if sk.get_bone_name(i).begins_with("mixamorig_%sHand" % lado):
+					minimo = minf(minimo, sk.get_bone_global_pose(i).origin.y)
+		_ok(minimo >= 0.0, "%s: la mano %s sobre el suelo en todo el clip (mínimo %.3f u)" % [clip, lado, minimo])
 
 
 ## ---------------------------------------------------------------------------------------------------------------------------------------------------

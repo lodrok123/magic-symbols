@@ -46,6 +46,7 @@ func _ok(nombre: String, bien: bool, info: String = "") -> void:
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	Estado.nuevo()
 	_sens_antes = Sensacion3D.ACTIVA
 	Sensacion3D.ACTIVA = false                      # la cámara lenta de la última baja pide la posición de la jugadora, que aquí no está en el árbol

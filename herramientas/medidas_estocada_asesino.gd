@@ -12,6 +12,7 @@ func _initialize() -> void:
 	root.add_child(mundo)
 	var p := Pj3D.new()
 	mundo.add_child(p)
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	p.cargar("goblin_asesino")
 	p.set_alto(0.85)
 	await process_frame
@@ -22,7 +23,7 @@ func _initialize() -> void:
 	for h in sk.get_children():
 		if h is BoneAttachment3D:
 			for c in h.get_children():
-				if String(c.get_meta("equipo_id", "")) == "daga_goblin":
+				if String(c.get_meta("equipo_id", "")).begins_with("daga_asesino"):
 					dagas[String((h as BoneAttachment3D).bone_name).trim_prefix("mixamorig_")] = c
 	print("clip %s (%s) %.2f s" % [rol, p.clip_de(rol), an.length])
 	var z0: Dictionary = {}

@@ -18750,3 +18750,13 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **Arreglado de paso:** con el Canouro vencido, continuar dentro de su cueva ya no devuelve a la entrada. La escena de las vigas ya bloquea a la jugadora como debía.
 - **Trampa:** `prueba_camino_transitable` no sube rampas y da por inalcanzable el cofre de Lo que pesa no sube; `prueba_cuestas_ruta` sí llega andando y lo abre.
 - **Falta:** que lo juegue Pablo (`tools\probar_bosque03.cmd`) y medir el coste del nivel ampliado.
+
+## 26/12/2026 · Goblin asesino nuevo, desde la lámina de Pablo
+- **Pablo (chat, 26/12):** «Vamos a mejorar el asesino [...] haz todas las iteraciones que sean necesarias para alcanzar el concepto». Lámina, plan de agentes y guía de piezas en `docs/conceptos/asesino_sumicio/`.
+- **Hecho:** cuerpo, ropa, gorro, cara y dos dagas (curva a la derecha, recta a la izquierda) por script de Blender (`herramientas/blender/asesino/`). 72.688 triángulos, 65 huesos `mixamorig`, dos atlas de 2048. Sustituye a `arte/modelos/goblin_asesino.glb`, y las dagas nuevas a `daga_goblin.glb`. Silueta frente a la lámina: 0,90 de frente, 0,87 de lado y 0,86 de espalda.
+- **Animación:** los cortes siguen la línea real de cada hoja (3° de desvío; eran 21°) y al morir las manos no atraviesan el suelo.
+- **Color en el juego:** en un nivel salía rojo y oscuro por dos tintes que las capturas sueltas no aplicaban: el repintado de Sumicio (`Pj3D.SUMICIOS`, ahora 0 para él) y el tinte cálido de los enemigos (`Combate3D.tinte`, ahora gris a 1,45).
+- **Pruebas:** 0 fallos en `prueba_goblin_asesino`, `prueba_asesino_sigilo`, `prueba_ritmo_goblin`, `prueba_recogibles_combate`, `prueba_enganches_animacion` y `prueba_reacciones_kimodo` (las dos últimas, antes de corregir el color). Siguen fallando igual que sin este cambio: `prueba_empujado_goblin` (2), `prueba_ataques_avisados` (1) y `prueba_presion_goblin` (3).
+- **Sigilo, medido:** oculto se ve el 12,6 % (el modelo anterior, 16,6 %). Aun así, en la cueva oscura de `PtGlifos10` se le distingue; con el modelo anterior también pasaba. Sin tocar.
+- **No quedó igual que la lámina:** la cenefa cian se ve tenue de lejos, las lazadas de los zapatos son más pequeñas y, con los brazos muy arriba, la capa deja ver la camisa. Al morir, la punta de una daga asoma bajo el gorro y baja un momento 0,11 bajo el suelo.
+- **Falta:** jugarlo. Antes de exportar la demo, regenerar `docs/recorte_demo/usados.txt` con `python herramientas/recursos_ruta.py`: aún nombra la daga vieja y no las nuevas.

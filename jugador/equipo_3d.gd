@@ -52,19 +52,18 @@ const BASTON_CHAMAN_APOYO: Dictionary = {"agarre_y": BASTON_CHAMAN_AGARRE / BAST
 const NIVELES_GRIMORIO: Array = ["", "botánico", "rúnico", "legendario"]
 static var nivel_grimorio: int = 1          ## 10/12/2026 (Pablo: «siempre usa el libro más reciente, el verde»): el verde; antes, desde el 12/11, el azul (rúnico) era el de partida; también manda sobre la lámina del libro abierto (Spellbook, Laminas.POR_NIVEL)
 
-## Dagas del goblin asesino (daga_goblin.glb: 0,5 de largo con el centro de la empuñadura en el origen y la hoja hacia +Y; hoja = 0,265). El asesino mide 0,977 y
-## en el juego 0,85, o sea ×0,87: con DAGA_ESCALA 1,3 la hoja mide ~0,30 u en el juego. Posición en el espacio del hueso de la mano (+Y hacia los dedos), giro en grados.
-## La izquierda va reflejada (escala X negativa).
-## 30/11 (daga nueva de Meshy y modelo nuevo): 1,3 → 0,7. Con 1,3 la pieza medía 0,56 u, dos tercios del goblin; en el concepto
-## (arte/meshy/goblin_asesino_concepto_v2.webp) la daga es del largo del antebrazo con la mano: pieza ~0,30 u, hoja ~0,16 u.
+## Dagas del goblin asesino (26/12, rehechas en Blender): daga_asesino_curva.glb en la derecha y daga_asesino_recta.glb en la izquierda, sin reflejar. 0,55 de largo
+## (0,50 sin la gota de veneno), hoja hacia +Y y origen en el centro de la empuñadura; la curva lleva el filo (envenenado) en -X. Con DAGA_ESCALA 0,7 y el asesino
+## a 0,85 (×0,87) miden 0,30 u sin la gota, como la daga anterior («del largo del antebrazo con la mano»).
 const DAGA_ESCALA: float = 0.7
-## Los giros salen de pedir que en cada corte del ataque doble (AtaqueDoble.CORTES) la hoja apunte hacia delante (a lo largo del brazo) con el filo curvo hacia el lado
-## al que barre (derecha en el primer corte, izquierda en el segundo): giro_mano_en_el_corte⁻¹ · giro(+90° en X). El hueso de la mano de Mixamo no apunta igual en las dos.
-const DAGA_POS_DERECHA: Vector3 = Vector3(0.0, 0.045, 0.0)
-## 30/11: medidos de nuevo con herramientas/medir_dagas_asesino.gd para el modelo de Meshy con el esqueleto de goblin_base (antes -31,7 y -108,9).
-const DAGA_GIRO_DERECHA: Vector3 = Vector3(0.5, -41.1, -3.0)
-const DAGA_POS_IZQUIERDA: Vector3 = Vector3(0.0, 0.045, 0.0)
-const DAGA_GIRO_IZQUIERDA: Vector3 = Vector3(0.5, -106.9, 3.0)
+## Posición en el espacio del hueso de la mano (+Y hacia los dedos, +Z la palma, +X el pulgar de la derecha): medida sobre la malla del puño cerrado del asesino
+## (0,088 de largo desde la muñeca). La envoltura del mango (en la malla, de y -0,05 a 0,075) queda dentro del puño; el pomo asoma por la muñeca y la guarda por los nudillos.
+## Los giros salen de pedir que en cada corte del ataque doble (AtaqueDoble.CORTES) la hoja apunte hacia delante (a lo largo del brazo) y plana, con lo que el filo
+## de la curva mira al lado al que barre. Medidos con herramientas/medir_dagas_asesino.gd (el hueso de la mano de Mixamo no apunta igual en las dos).
+const DAGA_POS_DERECHA: Vector3 = Vector3(-0.004, 0.045, 0.018)
+const DAGA_GIRO_DERECHA: Vector3 = Vector3(0.3, -19.9, -3.0)
+const DAGA_POS_IZQUIERDA: Vector3 = Vector3(0.004, 0.045, 0.018)
+const DAGA_GIRO_IZQUIERDA: Vector3 = Vector3(0.4, 61.0, 3.0)
 
 ## Núcleo del gólem de piedra (nucleo_golem.glb, 0,259 de alto con su jaula, centrado en su centro) en el hueco del pecho del cuerpo (golem_piedra_rig.glb, 0,704 de alto). Medido en el cuerpo
 ## centrado: centro del hueco (-0,006, 0,429, 0,09), radio de la abertura 0,053; escala = 0,85 × diámetro de la abertura / 0,259 (un poco hundido). Colgado de Spine2, cuyo reposo
@@ -165,10 +164,10 @@ const EQUIPO: Dictionary = {
 	"golem_piedra": [
 		["nucleo_golem", "Spine2", NUCLEO_GOLEM_POS, NUCLEO_GOLEM_GIRO, Vector3(NUCLEO_GOLEM_ESCALA, NUCLEO_GOLEM_ESCALA, NUCLEO_GOLEM_ESCALA)],
 	],
-	# Goblin asesino: la misma daga (arte/equipo/daga_goblin.glb) en las DOS manos, la izquierda reflejada. Medidas en DAGA_* (más abajo).
+	# Goblin asesino: una daga en cada mano, la curva en la derecha y la recta en la izquierda. Medidas en DAGA_* (más arriba).
 	"goblin_asesino": [
-		["daga_goblin", "RightHand", DAGA_POS_DERECHA, DAGA_GIRO_DERECHA, Vector3(DAGA_ESCALA, DAGA_ESCALA, DAGA_ESCALA)],
-		["daga_goblin", "LeftHand", DAGA_POS_IZQUIERDA, DAGA_GIRO_IZQUIERDA, Vector3(-DAGA_ESCALA, DAGA_ESCALA, DAGA_ESCALA)],
+		["daga_asesino_curva", "RightHand", DAGA_POS_DERECHA, DAGA_GIRO_DERECHA, Vector3(DAGA_ESCALA, DAGA_ESCALA, DAGA_ESCALA)],
+		["daga_asesino_recta", "LeftHand", DAGA_POS_IZQUIERDA, DAGA_GIRO_IZQUIERDA, Vector3(DAGA_ESCALA, DAGA_ESCALA, DAGA_ESCALA)],
 	],
 	"goblin_warrior_chibi": [
 		# 21/11 (Pablo: «la maza la está sujetando al revés»): Z 90 → −90, la cabeza de la porra pasa al otro lado del puño.
@@ -310,6 +309,10 @@ static func equipar(id: String, modelo: Node3D) -> Array[Node3D]:
 					mano.palma_hacia = extra.get("empunar_palma_hacia", Vector3.ZERO)
 					mano.preparar(sk, hueso, float(extra.get(PiezaApoyada3D.K_LADO, -1.0)), apoyo, modelo)
 		puestas.append(p)
+	if id == "goblin_asesino":
+		# Las dagas van en las manos: se esconden los mangos que asoman de sus fundas (mallas «Mango…» del modelo, si las trae).
+		for m in modelo.find_children("Mango*", "MeshInstance3D", true, false):
+			(m as MeshInstance3D).visible = false
 	return puestas
 
 

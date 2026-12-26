@@ -26,6 +26,7 @@ func _ok(nombre: String, bien: bool, info: String = "") -> void:
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()
 	await process_frame
 	_montar()
 	for id in IDS:

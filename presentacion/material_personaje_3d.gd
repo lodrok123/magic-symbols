@@ -250,7 +250,6 @@ uniform int sumicio = 0;
 const int GUERRERO = 1;
 const int ESPADACHIN = 2;
 const int ARQUERO = 3;
-const int ASESINO = 4;
 const int CHAMAN = 5;
 
 vec3 pintar_sumicio(vec3 col, vec4 t, vec2 uv, vec3 n) {
@@ -291,12 +290,10 @@ vec3 pintar_sumicio(vec3 col, vec4 t, vec2 uv, vec3 n) {
 	tejido=mix(tejido,col*vec3(1.03,.72,.65),oreja);
 	col=mix(tejido,carne,piel);
 	col=mix(col,t.rgb,.11+.14*float(sumicio == CHAMAN));
-	if(sumicio == ASESINO) col*=vec3(1.09,1.04,1.08);
 	vec3 acento=vec3(1.);
 	if(sumicio == GUERRERO) acento=vec3(1.34,.77,.57);
 	if(sumicio == ESPADACHIN) acento=vec3(.69,.87,1.32);
 	if(sumicio == ARQUERO) acento=vec3(.52,1.10,.99);
-	if(sumicio == ASESINO) acento=vec3(1.28,.56,.67);
 	if(sumicio == CHAMAN) acento=vec3(1.24,1.06,.65);
 	float tinte_ropa=smoothstep(.04,.17,rgb.r-rgb.b)*(1.-piel)*(1.-blanco);
 	col*=mix(vec3(1.),acento,tinte_ropa*.61);

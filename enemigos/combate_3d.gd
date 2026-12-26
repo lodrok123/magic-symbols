@@ -62,6 +62,7 @@ func _ready() -> void:
 	elif pj != null and pj.id.begins_with("goblin_asesino"):
 		nombre = "Goblin asesino"
 		masa = 0.8
+		tinte = Color(1.45, 1.45, 1.45)                 # 26/12: gris, para no virar los colores de su lámina (el cálido de serie volvía parda la capa); aclara, que de lejos se perdía
 		_sigilo = AsesinoSigilo.nuevo(self)             # 1/12: casi invisible; el fuego y el bulbo de luz lo revelan (Pablo)
 	_vida_mostrada = 1.0
 	_ultima_celda_ok()

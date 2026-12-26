@@ -209,6 +209,14 @@ static func construir(sk: Skeleton3D, base: Animation, prefijo: String) -> Anima
 		if b >= 0:
 			espina.append(b)
 	var cuello: int = sk.find_bone(PREFIJO_HUESO + "Neck")
+	# 26/12: hacia dónde va cada tramo del brazo (su hueso hijo), en el marco del hueso. En el asesino rehecho se separa ~20° del eje Y del hueso y los
+	# cortes salían de lado (21,9°): en las poses de la tabla se apunta la línea REAL al hijo; en la guardia, el eje Y, con el que se midió su dirección.
+	var tramo_de: Dictionary = {}
+	for i in cadenas:
+		var cual_i: int = int((cadenas[i] as Array)[1])
+		if cual_i < 3:
+			var hijo: int = sk.find_bone(sk.get_bone_name(i).trim_suffix("ForeArm" if cual_i == 2 else "Arm") + ("Hand" if cual_i == 2 else "ForeArm"))
+			tramo_de[i] = sk.get_bone_rest(hijo).origin.normalized() if hijo >= 0 else ARRIBA
 	# El clip.
 	var dest := Animation.new()
 	dest.length = DURACION
@@ -258,6 +266,8 @@ static func construir(sk: Skeleton3D, base: Animation, prefijo: String) -> Anima
 					if peso_guardia > 0.0:
 						dir = dir.slerp(guardia[i] as Vector3, peso_guardia)
 				var actual: Vector3 = q * ARRIBA
+				if cual < 3:
+					actual = q * (tramo_de[i] as Vector3).slerp(ARRIBA, _peso_guardia(cd[0] as Array, u))
 				q = Quaternion(actual.normalized(), dir) * q
 				q = Quaternion(dir, deg_to_rad(roll_brazo(cd[0] as Array, u))) * q
 			q = q.normalized()

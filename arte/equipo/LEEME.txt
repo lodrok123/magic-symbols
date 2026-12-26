@@ -29,3 +29,8 @@ Arquero (6 de octubre), de Meshy_AI_Tribal_Bow_and_Arrow (una sola malla con arc
 Goblin asesino (22 de octubre), de la daga de Tripo (124 568 triángulos) reducida con arte/meshy/reducir_daga.py:
   - daga_goblin.glb  centro de la empuñadura en el origen, hoja hacia +Y, filo curvo hacia -X, 0,5 de largo (hoja 0,265)  (3,0 k triángulos, 0,4 MB)
   Una sola malla para las dos manos: la izquierda es la misma con la escala X en negativo (EQUIPO["goblin_asesino"], constantes DAGA_* de equipo_3d.gd).
+
+Goblin asesino rehecho (26 de diciembre), modeladas en Blender (herramientas/blender/asesino/dagas.py); sustituyen a daga_goblin.glb, que se queda en la carpeta sin usarse:
+  - daga_asesino_curva.glb  mano derecha: hoja hacia +Y, origen en la empuñadura, 0,55 de largo (0,50 sin la gota), panza +X y filo envenenado -X  (7,25 k triángulos)
+  - daga_asesino_recta.glb  mano izquierda: igual, de doble filo, sin reflejar  (7,25 k)
+  Colocación: constantes DAGA_* de equipo_3d.gd. No llevan el tinte de Sumicio (tienen su atlas y la emisión verde).

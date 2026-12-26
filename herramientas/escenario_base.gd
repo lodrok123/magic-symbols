@@ -52,6 +52,7 @@ var estilo_forzado: String = ""
 
 
 func _initialize() -> void:
+	preload("res://herramientas/modelo_asesino_prueba.gd").poner()   # solo con --modelo-asesino=
 	await process_frame
 	await _escenario()
 	# 22/12/2026: una prueba que se rompía nada más empezar acababa en «FALLOS: 0» (tres de Gondemunde pasaron así en falso). Una prueba que no comprueba nada es un fallo.

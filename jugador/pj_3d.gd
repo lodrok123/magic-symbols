@@ -984,13 +984,15 @@ func _marcar_equipo() -> void:
 		_pintar_equipo_sumicio()
 
 
-## Índices del shader de MaterialPersonaje3D. El mismo modelo puede aparecer como NPC.
-const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_archer_chibi": 3, "goblin_asesino": 4, "goblin_chaman": 5}
+## Índices del shader de MaterialPersonaje3D. El mismo modelo puede aparecer como NPC. 0 = sin repintar: el asesino (26/12) ya trae los colores de su lámina.
+const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_archer_chibi": 3, "goblin_asesino": 0, "goblin_chaman": 5}
 
 func _pintar_equipo_sumicio() -> void:
 	var enemigo := rol_visual == "enemigo"
 	for pieza in _equipo:
 		var tipo := str(pieza.get_meta("equipo_id", ""))
+		if tipo.begins_with("daga_asesino"):
+			continue                    # 26/12: traen su propio atlas y el verde del veneno; el tinte de Sumicio los apagaba
 		if tipo == "espada_goblin":
 			pieza.rotation_degrees = Equipo3D.GARROTE_GIRO_GUERRERO_REVISION if enemigo else Equipo3D.GARROTE_GIRO
 		var mallas := pieza.find_children("*", "MeshInstance3D", true, false)
@@ -1010,7 +1012,7 @@ func _pintar_equipo_sumicio() -> void:
 					continue
 				var mat := base.duplicate() as StandardMaterial3D
 				mat.set_meta("original_sumicio", base)
-				var metal := tipo in ["espada_goblin", "daga_goblin", "flecha"]
+				var metal := tipo in ["espada_goblin", "flecha"]
 				mat.albedo_color = Color("b8e3ff") if metal else Color("ffc98b")
 				mat.emission_enabled = true
 				mat.emission = Color(0.14, 0.28, 0.43) if metal else Color(0.155, 0.066, 0.029)
@@ -1453,7 +1455,7 @@ var _desde_frac: float = 0.0                 ## 5/12: fracción del clip por la 
 ## (el bastón, al acabar de levantarse). Con el árbol apagado (laboratorios) no se ocultan.
 const EQUIPO_OCULTO_EN: Dictionary = {
 	"goblin_chaman": {"baston_chaman_equipo": ["empujado", "levantarse", "muerto", "drown"]},
-	"goblin_asesino": {"daga_goblin": ["drown"]},
+	"goblin_asesino": {"daga_asesino_curva": ["drown"], "daga_asesino_recta": ["drown"]},
 }
 
 var _flecha_soltada := false
