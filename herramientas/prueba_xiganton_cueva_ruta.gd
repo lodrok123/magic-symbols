@@ -199,7 +199,8 @@ func _escenario() -> void:
 	_borrar_carpeta()
 
 
-## 5 · 28/12/2026: el Xigantón se puede ahogar de un golpe F en las charcas de su arena: aun así da el engarce (y solo eso: ni oro ni savia) y la salida se abre.
+## 5 · 28/12/2026: por peso (masa 8) no se le empuja: el golpe F, una flecha y el muro que viaja le hacen lo suyo sin moverlo. Red de seguridad: si aun así acaba en
+## una charca (aquí se le coloca a mano), da el engarce (y solo eso: ni oro ni savia) y la salida se abre.
 func _caso_ahogado() -> void:
 	_borrar_carpeta()
 	Flags.nuevo()
@@ -220,19 +221,39 @@ func _caso_ahogado() -> void:
 	for paso in [Vector2i(66, 8), Vector2i(70, 8), Vector2i(72, 8)]:
 		await mover_hacia(paso, 10.0)
 	await avanzar_s(15.0)                                # la presentación entera: el jefe ya pelea
-	# Él al norte de la charca (75,10) y ella detrás de él: el golpe F de verdad (`GolpeCuerpo.impactar`), sin fuerza inventada.
+	_ok("5 el jefe pesa 8", is_equal_approx(jefe.masa, 8.0), "masa %.1f" % jefe.masa)
+	# Él al norte de la charca (75,10) y ella detrás de él. Quieto mientras se mide, para que sus pasos no cuenten: un empujón lo movería igual.
 	var cel := Vector2i(75, 9)
 	colocar_jugador(Vector2i(75, 8))
-	jefe.position = Terreno3D.centro_de(cel, Terreno3D.y_pies(cel))
-	var golpe: Dictionary = GolpeCuerpo.impactar(jg, Vector3(0, 0, 1))
-	print("      golpe F: %s" % str(golpe))
-	var vida_al_golpe: float = jefe.health
+	jefe.quieto = true
+	var sur := Vector3(0, 0, 1)
+	var flecha: Hechizo = Hechizo.construir(load("res://nucleo/earth_rune.tres") as RuneData, {"flecha": 1})
+	var golpes: Dictionary = {
+		"golpe F": func() -> void: GolpeCuerpo.impactar(jg, sur),
+		"flecha de tierra": func() -> void: jefe.golpe(flecha, sur),
+		"muro que viaja": func() -> void: jefe.push(sur, Lanzador3D.FUERZA_EMPUJE * HechizoVivo.EMPUJE_MURO_K),
+	}
+	for nombre in golpes:
+		jefe.position = Terreno3D.centro_de(cel, Terreno3D.y_pies(cel))
+		await avanzar(3)
+		var p0: Vector3 = jefe.position
+		var vida0: float = jefe.health
+		(golpes[nombre] as Callable).call()
+		var dano: float = vida0 - jefe.health
+		await avanzar_s(2.0)
+		var movido: float = Vector2(jefe.position.x - p0.x, jefe.position.z - p0.z).length()
+		_ok("5 %s: no lo mueve ni muere" % nombre, movido < 0.05 and not jefe.muerto, "movido %.3f u · daño %.1f" % [movido, dano])
+		if nombre != "muro que viaja":
+			_ok("5 %s: y le hace daño" % nombre, dano > 0.0, "daño %.1f" % dano)
+	jefe.quieto = false
+	var charca := Vector2i(75, 10)
+	jefe.position = Terreno3D.centro_de(charca, Terreno3D.y_pies(charca))
 	await avanzar_s(0.5)
-	_ok("5 un golpe F desde la casilla de al lado lo ahoga", jefe.muerto and jefe.se_hundio, "muerto=%s celda=%s vida %.1f" % [str(jefe.muerto), str(Terreno3D.celda_de(jefe.position)), vida_al_golpe])
+	_ok("5 colocado a mano en la charca, se ahoga", jefe.muerto and jefe.se_hundio, "celda %s" % str(Terreno3D.celda_de(jefe.position)))
 	var dado: Array = jefe.botin_soltado
 	_ok("5 da SOLO el engarce (ni oro ni savia)", dado.size() == 1 and String((dado[0] as Dictionary)["que"]) == "engarce_glifo" and int((dado[0] as Dictionary)["n"]) == 1, str(dado))
 	_ok("5 la página tiene 3 huecos", Repertoire.max_sigils_per_page == 3 and Mejoras.nivel("huecos_glifo") == 1, "huecos %d · nivel %d" % [Repertoire.max_sigils_per_page, Mejoras.nivel("huecos_glifo")])
-	await avanzar_s(8.0)
+	await avanzar_s(4.0)
 	var sueltos: int = 0
 	for b in root.find_children("*", "", true, false):
 		if b is BotinObjeto3D and (b as BotinObjeto3D).objeto in ["engarce_glifo", "savia_elemental"]:

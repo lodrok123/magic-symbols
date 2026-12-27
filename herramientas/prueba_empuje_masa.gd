@@ -230,6 +230,40 @@ func _escenario() -> void:
 	var v_gato: float = gm.v0_de_empuje(1.0, true)
 	_ok("8 el suelo de empuje se divide por la masa (masa 0,5 = el doble)", is_equal_approx(v_gato, v_gob * 2.0) and is_equal_approx(v_gob, suelo_antes * Terreno3D.casilla * Combate3D.DECAIMIENTO_EMPUJE), "%.2f y %.2f" % [v_gob, v_gato])
 	_limpiar()
+	await avanzar(3)
+
+	# --- 9 · 28/12: el elemental JEFE pesa 8 y no se le empuja; el normal sigue igual ---
+	var normal: Combate3D = Combate3D.invocar_elemental(maqueta, jugador as Jugador3D, lanzador, _pos(_libre + Vector2i(-2, 0)))
+	_ok("9 el elemental normal sigue en 3,3 y se le empuja", normal != null and is_equal_approx(normal.masa, 3.3) and not normal._plantado())
+	if normal != null:
+		normal.quieto = true
+		_creados.append(normal)
+		var p_n: Vector3 = normal.position
+		normal.push(ESTE, GolpeCuerpo.EMPUJE, true)
+		await avanzar_s(1.5)
+		_ok("9 un push lo mueve", normal.position.distance_to(p_n) > 0.3, "%.2f u" % normal.position.distance_to(p_n))
+	_limpiar()
+	await avanzar(3)
+	var jefe: Combate3D = Combate3D.invocar_elemental_jefe(maqueta, jugador as Jugador3D, lanzador, _pos(_libre + Vector2i(-2, 0)))
+	_ok("9 hay elemental jefe", jefe != null and jefe.get("_jefe_elem") != null)
+	if jefe != null:
+		jefe.quieto = true
+		_creados.append(jefe)
+		await avanzar(3)
+		_ok("9 el jefe pesa 8 y está plantado", is_equal_approx(jefe.masa, 8.0) and jefe._plantado(), "%.1f" % jefe.masa)
+		var prevista: Dictionary = jefe.prever_empuje([ESTE * 20.0])
+		_ok("9 la previsión no anuncia desplazamiento ni hundimiento", float(prevista["recorrido"]) == 0.0 and not bool(prevista["hundira"]))
+		var p_j: Vector3 = jefe.position
+		var vida: float = jefe.health
+		var rc: Dictionary = jefe.recibir_golpe_cuerpo(ESTE, GolpeCuerpo.DANO, GolpeCuerpo.EMPUJE)
+		_ok("9 golpe F: daño e interrupción como siempre, v0 0", jefe.health < vida and jefe.interrupcion > 0.0 and float(rc["v0"]) == 0.0, "daño %.1f · v0 %.1f" % [vida - jefe.health, float(rc["v0"])])
+		jefe.golpe(_h("earth", {"flecha": 5}), ESTE)
+		jefe.push(ESTE, GolpeCuerpo.EMPUJE, true)
+		jefe.elevar(1.0)
+		await avanzar_s(1.5)
+		var d_j: float = Vector2(jefe.position.x - p_j.x, jefe.position.z - p_j.z).length()
+		_ok("9 ni golpe F, ni flecha, ni push, ni elevar lo mueven", d_j < 0.05 and is_zero_approx(float(jefe.get("_salto_y"))), "%.3f u" % d_j)
+	_limpiar()
 	print("%d comprobaciones" % _comprobaciones)
 
 
