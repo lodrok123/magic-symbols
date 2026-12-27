@@ -113,6 +113,8 @@ func _comprobar(nombre: String) -> void:
 			if generador.has(co) or _junto(generador, co):
 				if not (pisadas.has(co) or _junto(pisadas, co)):
 					sin_llegar.append("%s %s en %s" % [t, String(o.get("id", "")), str(co)])
+			elif t == "salida":                          # 26/12: a una salida hay que llegar SIEMPRE, también si el propio plano la deja aislada
+				sin_llegar.append("salida %s en %s (el plano no tiene camino)" % [String(o.get("id", "")), str(co)])
 	for z in _m["lineas"]:
 		var tz: PackedStringArray = String(z).substr(1).strip_edges().split(" ", false)
 		if tz.size() >= 3 and tz[0] == "zona" and String(z).contains("nombre="):
