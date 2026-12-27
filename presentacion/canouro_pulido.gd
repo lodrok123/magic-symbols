@@ -14,6 +14,8 @@ static var BOCA := true
 static var GESTOS := true       ## cabeza baja, ladeo, negar, sacudir, cabeceo del jadeo
 static var EMPUJE := true       ## el cuerpo entero se echa atrás y adelante en el zarpazo
 static var TEMBLOR := true      ## temblor de cámara en tres momentos (lo aplica canouro_actuacion)
+static var MORDISCO := true     ## el mordisco (C34) como tercer ataque de cerca y remate de la carga (lo aplica canouro_actuacion)
+static var COJERA := true       ## en la fase 3 galopa y apunta cojeando (C35 y C36; lo aplica canouro_actuacion)
 
 # --- mirada ---
 const MIRADA_GUINADA := 60.0                    ## ° máximos a cada lado
@@ -24,7 +26,7 @@ const CADENA_CABEZA := [["Neck1", 0.20], ["Neck2", 0.25], ["Neck3", 0.25], ["Hea
 # --- boca ---
 const CLIP_RUGIDO := "C12_Rugido"
 const FRAC_BOCA_MAX := 0.56                     ## instante del rugido con la boca más abierta
-const BOCA_DEL_CLIP := [5, 8, 12, 24, 25, 26, 27, 29, 30, 31, 32, 33]   ## clips con buena pista de mandíbula: no se tocan
+const BOCA_DEL_CLIP := [5, 8, 12, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34]   ## clips con buena pista de mandíbula: no se tocan
 const JADEO_HZ := 1.6
 const JADEO_HZ_FASE3 := 2.4
 const JADEO_CABECEO := 2.5                      ## °
@@ -73,6 +75,7 @@ const ESTADOS := {
 	"GUARDIA": {"mirada": 1.0, "cola_vaiven": 14.0, "cola_ritmo": 0.35},
 	"AVANCE": {"mirada": 0.9, "boca": 0.12, "orejas": 0.3, "cola_vaiven": 8.0, "cola_ritmo": 0.9},
 	"ZARPAZO": {"orejas": 1.0},
+	"MORDISCO": {"orejas": 1.0, "cola_alto": 0.3, "cola_vaiven": 10.0, "cola_ritmo": 1.0},   # cuerpo, cabeza y boca van en el clip
 	"ABSORBER": {"orejas": 1.0},
 	"DESLUMBRADO": {"orejas": 1.0},
 	"HERIDA": {"orejas": 1.0},

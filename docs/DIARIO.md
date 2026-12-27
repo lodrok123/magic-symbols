@@ -18947,3 +18947,13 @@ Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modifi
 - **Pruebas:** 19 pruebas del libro antes y después con los mismos fallos; `prueba_trazos_rectos` con comprobaciones nuevas y 0 fallos. Con otros dibujos al azar, 1 de 3.000 del rombo aplanado no entró: son formas muy fiables, no infalibles.
 - **Queda:** un 13 % de Pulso de un trazo sigue saliendo Flecha (por las formas de un gancho de la Flecha). La nota en vivo de Posición puede no encenderse a medio trazo con la esquina aplanada. No he mirado si `tierra.png` coincide con la M nueva. Sin jugar.
 - **Ojo:** el dibujo «a tu manera» del 22/12 (`LEER_POR_PARECIDO`, `SEGUIR`, `prueba_dibujo_runa`; MS-728) no está en ningún commit ni rama: solo puede estar sin commitear en el sobremesa (MS-1036).
+
+## 27/12/2026 · Canouro: mordisco y cojera hechos en Blender
+- **Pablo (chat, 26/12):** «haz el mordisco y la cojera en Blender».
+- **Camino nuevo, reproducible:** el .blend de los 33 gestos no está en el repo. Ahora: `herramientas/exportar_gestos_canouro.gd` → `herramientas/blender/canouro_gestos/` (IK en las cuatro patas, valores de cada gesto arriba de `gestos.py`) → `herramientas/importar_gestos_canouro.gd`. Ida y vuelta por Blender: menos de 0,02 mm y 0,07° de error. Los 33 gestos antiguos quedan idénticos.
+- **Gestos:** `C34_Mordisco` (patas clavadas, boca a 39°, se cierra en el impacto), `C35_Galope_cojo` (a tres patas, bandazo a la izquierda) y `C36_Apunta_cojo` (mano derecha en el aire). Pata coja: la delantera derecha.
+- **En el combate, sin cambiar jugabilidad:** el mordisco es uno de cada tres ataques de cerca y el remate de la carga en fase 3; la cojera sale en fase 3 al recolocarse y al apuntar. La carga no cojea. Interruptores `MORDISCO` y `COJERA`; Alt+F7 también los quita.
+- **Decisión de lectura:** desde la cámara alta una pata levantada hacia delante parece apoyada; solo se lee abierta hacia fuera y con bandazo lateral. Queda algo forzada de anatomía.
+- **Pruebas:** `prueba_canouro_gestos` (nueva) y `prueba_canouro_pulido`, sin fallos. `prueba_canouro_completo` pasa salvo «Reaparecen las motas», que es intermitente y ya fallaba; se adaptaron tres comprobaciones (36 gestos, galope cojo al reanudar, «Mordisco» en el remate). `prueba_canouro_ruta` pasa sus 86 comprobaciones, pero el ejecutable cae al cerrarse (0xC0000005): cae igual con los archivos del Canouro como estaban antes del pulido, así que no viene de aquí; causa sin buscar.
+- **Detalle y tiras:** `docs/conceptos/canouro_combate/REFERENCIAS.md`, apartado 5, y `gestos_nuevos/`.
+- **Falta:** verlo en movimiento y jugarlo.

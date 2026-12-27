@@ -87,12 +87,46 @@ Todo lo de la tabla anterior está en el juego, en una capa encima de los gestos
 
 Comprobado con `prueba_canouro_pulido` (28 comprobaciones), `prueba_canouro_completo` y `prueba_canouro_ruta` (igual que antes del cambio), y con el combate entero en ventana. **Falta jugarlo.**
 
-## 5. Ideas para otra tanda
+## 5. Gestos nuevos hechos en Blender (27/12/2026)
 
-Piden un gesto nuevo hecho en Blender:
+Tres gestos nuevos, del 34 al 36. Los 33 que había siguen idénticos. No cambia la jugabilidad: mismos tiempos, mismos daños y mismas áreas. Con Alt+F7 tampoco salen.
 
-- **Un mordisco de verdad.** Hoy los dos ataques de cerca son zarpazos; con la mandíbula que ya tiene pediría poco.
-- **Escarbar el suelo** antes de la carga (las patas no se pueden mover a mano).
-- **Cojera** en la fase 3, como Sif: que la patrulla y la carga se vean heridas.
+| Gesto | Qué hace | Cuándo sale |
+|---|---|---|
+| `C34_Mordisco` | Las cuatro patas clavadas. Se echa atrás con la cabeza alta y la boca abierta 39°, golpea bajo y estirado cerrándola de golpe, y sacude la cabeza | Uno de cada tres ataques de cerca (zarpazo, zarpazo, mordisco). En la fase 3, siempre que remata una carga |
+| `C35_Galope_cojo` | Galopa a tres patas: la mano delantera derecha no toca el suelo y el cuerpo da un bandazo hacia la izquierda en cada zancada | Fase 3, al recolocarse antes de cargar |
+| `C36_Apunta_cojo` | De pie con el peso en la izquierda y la derecha en el aire; la apoya con cuidado y la retira de un respingo | Fase 3, mientras te apunta (la segunda carga no) |
+
+La carga, fijar rumbo y la frenada no cojean: al embestir se olvida del dolor. Con el mordisco no salen las marcas ni el arco de garra; el rectángulo de peligro sí.
+
+- **Tiras:** `gestos_nuevos/C34_Mordisco.jpg`, `C35_Galope_cojo.jpg` y `C36_Apunta_cojo.jpg`. Sano arriba y cojo abajo: `gestos_nuevos/COMPARA_galope.jpg` y `COMPARA_apunta.jpg`.
+- **Interruptores:** `MORDISCO` y `COJERA` en `presentacion/canouro_pulido.gd`.
+- **Abrirlo en Blender:** `output/canouro_gestos/canouro_gestos.blend`, con la IK de las cuatro patas montada (se mueven los huesos `ctl_*`). No va en git: se rehace con los pasos de abajo.
+- **Ajustar un gesto:** los valores están arriba de `herramientas/blender/canouro_gestos/gestos.py`, con nombre y unidades.
+
+Rehacerlo de cero, desde la raíz del repo (`<G>` es `tools\Godot_v4.7.2-stable_win64.exe`):
+
+1. `<G> --headless --path . --script res://herramientas/exportar_gestos_canouro.gd` saca el jefe y sus gestos a `output/canouro_gestos/`.
+2. `powershell -ExecutionPolicy Bypass -File herramientas\blender\canouro_gestos\lanzar.ps1` hace los gestos en Blender.
+3. `<G> --headless --path . --script res://herramientas/importar_gestos_canouro.gd` los mete en `presentacion/canouro_acciones.res` y comprueba que los antiguos no cambian.
+4. `<G> --path . --script res://herramientas/tiras_canouro_combate.gd -- gestos` saca las tiras (necesita ventana; `-- compara` saca las de sano y cojo).
+
+El camino de ida y vuelta por Blender deforma menos de 0,02 mm y 0,07°.
+
+**Lo flojo:**
+
+- La mano coja va abierta hacia fuera, algo forzada de anatomía. Recogida bajo el pecho no se veía desde la cámara alta.
+- Vista desde su lado izquierdo, la pata mala queda tapada y solo se lee el bandazo.
+- En mitad del galope (patas recogidas) se parece al galope sano.
+- Las patas del mordisco ruedan un poco al adelantarse el cuerpo: los dedos no se mueven, el centro de la planta sí (hasta 0,13 u).
+
+Comprobado con `prueba_canouro_gestos` y las tres pruebas del combate. **Falta verlo en movimiento.**
+
+## 6. Ideas para otra tanda
+
+Piden un gesto nuevo hecho en Blender (el camino ya está montado):
+
+- **Escarbar el suelo** antes de la carga.
 - **Golpe de suelo con las dos garras**, en vez de la flexión de aterrizaje.
+- **Carga y frenada cojas**, si la cojera gusta y se queda corta.
 - **Voz propia** (tarjeta «Canouro: integrar su esqueleto y darle voz propia»): hoy ruge con sonidos del jabalí.

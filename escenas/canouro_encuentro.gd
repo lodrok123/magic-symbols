@@ -202,8 +202,7 @@ func _despertar() -> void:
 
 func _clip(clip: String, bloqueo: float, _vel: float=1., _bucle: bool=false) -> bool:
 	if clip==CLIP_ZARPAZO:
-		actuacion.garra+=1
-		actuacion.gesto(3 if actuacion.garra%2 else 4,AVISO/0.53)
+		actuacion.atacar_cerca(AVISO/0.53,_garra_final)
 	elif clip==CLIP_DESLUMBRADO and fase==1:
 		actuacion.gesto(6,maxf(0.5,bloqueo))
 	else:
@@ -537,11 +536,11 @@ func _perseguir(dt: float, vel: float) -> bool:
 
 func _zarpazo() -> void:
 	super._zarpazo()
-	if is_instance_valid(jefe._aviso):
+	if is_instance_valid(jefe._aviso) and not actuacion.mordiendo:
 		Impactos.garras(jefe._aviso,jefe.position,_frente,alcance_garra,ancho_garra,AVISO)
 
 func _impacto() -> void:
-	if not jefe.muerto and not terminada:
+	if not jefe.muerto and not terminada and not actuacion.mordiendo:
 		VfxCanouro3D.zarpazo(_m,jefe.position+_frente*1.65+Vector3.UP*1.15,_frente,1.5,0.32)
 	super._impacto()
 
@@ -1273,8 +1272,8 @@ func _correr(dt: float) -> void:
 			if _variante == 2 and _plano(jefe.position,_jug.position) < alcance_garra:
 				_mirar(_jug.position)
 				_garra_final=true
-				_mensaje="¡Zarpazo! Esquiva de lado"
 				_zarpazo()
+				_mensaje="¡Mordisco! Esquiva de lado" if actuacion.mordiendo else "¡Zarpazo! Esquiva de lado"
 				t = AVISO + 0.5
 				duracion=t
 				_evento("garra_final")

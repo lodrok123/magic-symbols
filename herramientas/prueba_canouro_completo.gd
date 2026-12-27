@@ -45,7 +45,7 @@ func _escenario() -> void:
 	_ok("Los cuatro gestos de la guarida", [30,31,32,33].all(func(n):return g.actuacion.usados.has(n)))
 	_ok("La cámara A vuelve a la jugadora",root.get_camera_3d()==maqueta.get("_camara") and not j.bloqueado)
 	_ok("El jefe mide un 70 % más que el modelo anterior", is_equal_approx(c.pj.alto_modelo()*c.pj.scale.y,Guion.ALTO_JEFE*1.7) and is_equal_approx(c.altura,c._col.shape.height),str([c.altura,c._col.shape.height,c._col.shape.radius]))
-	_ok("Biblioteca de Blender",g.actuacion.nombres.size()==33 and not c._marcha.active and not c.pj.arbol().active)
+	_ok("Biblioteca de Blender",g.actuacion.nombres.size()==36 and not c._marcha.active and not c.pj.arbol().active)   # 33 + C34–C36 (mordisco y cojera)
 	await avanzar_s(0.7)
 	var tiro := lanzador.lanzar_pagina_ya(0,j.position,(c.position-j.position).normalized())
 	await avanzar_s(1.72)
@@ -202,7 +202,7 @@ func _escenario() -> void:
 	await avanzar_s(0.33)
 	_ok("Balanceo sin aviso de carga",g.actuacion.actual==28 and not g.trazado.guia.visible)
 	await esperar(P.DISTANCIA,7)
-	_ok("Reanuda la marcha sin llamas",g.actuacion.actual==10 and not g.trazado.llamas[0].visible)
+	_ok("Reanuda la marcha sin llamas",g.actuacion.actual==35 and not g.trazado.llamas[0].visible)   # fase 3: galope cojo (C35) en vez de C10
 	_ok("El muro se consume y no mata por pulsos",not c.muerto and c.health >= 43.9,str(c.health))
 	_ok("Choque, jadeo, guardia y tambaleo en Blender",[25,26,27,28].all(func(n):return g.actuacion.usados.has(n)))
 	var s: Dictionary = g.sueltos[0]
@@ -262,7 +262,7 @@ func _variantes() -> void:
 	await esperar(P.DISTANCIA,7)
 	colocar_jugador(Guion.CENTRO)
 	await esperar(P.FRENA,8)
-	_ok("Carga y garra con aviso propio",g.cuenta.has("garra_final") and g._mensaje.contains("Zarpazo"),str(g.cuenta))
+	_ok("Carga y garra con aviso propio",g.cuenta.has("garra_final") and g._mensaje.contains("Mordisco"),str(g.cuenta))   # el remate de la carga es ahora un mordisco
 	_ok("Reaparecen las motas",g.sueltos.all(func(s):return is_instance_valid(s.nodo)))
 	c.health = 16.0
 	await esperar(P.DISTANCIA,5)

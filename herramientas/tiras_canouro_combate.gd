@@ -9,8 +9,14 @@ extends SceneTree
 ## ANTES / DESPUÉS del pulido (presentacion/canouro_pulido.gd):  ... --script res://herramientas/tiras_canouro_combate.gd -- despues [ZARPAZO …]
 ##   Hojas en docs/conceptos/canouro_combate/despues/<estado>.jpg, filas: hoy lateral · después lateral · hoy juego · después juego · después desde arriba
 ##   (marca gris a la izquierda = hoy, verde = después). El «después» se simula a 1/60 s para que los muelles tengan historia. El cilindro amarillo es la jugadora.
+## GESTOS NUEVOS (mordisco y cojera, C34…C36):  ... --script res://herramientas/tiras_canouro_combate.gd -- gestos   → docs/conceptos/canouro_combate/gestos_nuevos/
+## COMPARAR un gesto cojo con el sano, vista de juego, mismo encuadre e instantes (arriba el sano, marca gris; abajo el cojo, marca verde):
+##   ... --script res://herramientas/tiras_canouro_combate.gd -- compara   → gestos_nuevos/COMPARA_galope.jpg y COMPARA_apunta.jpg
 
 const SALIDA := "res://docs/conceptos/canouro_combate/hoy"
+const SALIDA_GESTOS := "res://docs/conceptos/canouro_combate/gestos_nuevos"
+## Instantes propios de un clip (si no, diez repartidos). El mordisco: retroceso, aviso, golpe (0,43–0,53) y vuelta.
+const INSTANTES_DE := {"C34": [0.0, 0.09, 0.17, 0.30, 0.43, 0.50, 0.535, 0.63, 0.82, 1.0]}
 const CELDA := Vector2i(384, 288)
 const INSTANTES := 10
 const FRANJA := 22                    ## alto de la franja con el número de fotograma
@@ -28,6 +34,7 @@ var _actor: Node3D
 var _sk: Skeleton3D
 var _ap: AnimationPlayer
 var _t0 := 0
+var _salida := SALIDA
 
 
 func _initialize() -> void:
@@ -48,7 +55,13 @@ func _hacer() -> void:
 		printerr("TIRAS: hace falta ventana (sin --headless)")
 		quit(1)
 		return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))
+	var pedidos: PackedStringArray = OS.get_cmdline_user_args()
+	var salida := SALIDA
+	if not pedidos.is_empty() and pedidos[0] == "gestos":
+		salida = SALIDA_GESTOS
+		pedidos = PackedStringArray(["C34", "C35", "C36"])
+	_salida = salida
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(salida))
 	var ignorar := SALIDA.get_base_dir() + "/.gdignore"
 	if not FileAccess.file_exists(ignorar):
 		FileAccess.open(ignorar, FileAccess.WRITE).close()
@@ -67,9 +80,14 @@ func _hacer() -> void:
 	var clips: Dictionary = _actor.get("_clips")
 	var claves: Array = clips.keys()
 	claves.sort()
-	var pedidos: PackedStringArray = OS.get_cmdline_user_args()
 	if not pedidos.is_empty() and pedidos[0] == "despues":
 		await _despues(pedidos.slice(1))
+		quit()
+		return
+	if not pedidos.is_empty() and pedidos[0] == "compara":
+		_salida = SALIDA_GESTOS
+		await _compara("C10", "C35", "COMPARA_galope")
+		await _compara("C19", "C36", "COMPARA_apunta")
 		quit()
 		return
 	var texto := _cabecera()
@@ -310,8 +328,9 @@ func _medir(clip: String, nombre: String) -> String:
 
 func _tira(clip: String, nombre: String) -> void:
 	var puntos := PackedVector3Array()             # los huesos del cuerpo en los 10 instantes: el encuadre es fijo para todo el clip
+	var cuando: Array = INSTANTES_DE.get(clip, range(INSTANTES).map(func(i: int) -> float: return float(i) / (INSTANTES - 1)))
 	for k in INSTANTES:
-		_poner(clip, float(k) / (INSTANTES - 1))
+		_poner(clip, cuando[k])
 		puntos.append_array(_huesos_del_cuerpo())
 	var caja := AABB(puntos[0], Vector3.ZERO)
 	for p in puntos:
@@ -329,7 +348,7 @@ func _tira(clip: String, nombre: String) -> void:
 			_camara_juego(puntos)
 		_rejilla_lateral.visible = fila == 0
 		for k in INSTANTES:
-			_poner(clip, float(k) / (INSTANTES - 1))
+			_poner(clip, cuando[k])
 			await process_frame
 			await process_frame
 			await RenderingServer.frame_post_draw
@@ -342,9 +361,41 @@ func _tira(clip: String, nombre: String) -> void:
 		if k > 0:
 			hoja.fill_rect(Rect2i(k * CELDA.x, FRANJA, 1, CELDA.y * 2), Color(0.1, 0.1, 0.1))
 	hoja.fill_rect(Rect2i(0, FRANJA + CELDA.y, hoja.get_width(), 2), Color(0.1, 0.1, 0.1))
-	var error := hoja.save_jpg("%s/%s.jpg" % [SALIDA, nombre.validate_filename()], 0.88)
+	var error := hoja.save_jpg("%s/%s.jpg" % [_salida, nombre.validate_filename()], 0.88)
 	if error != OK:
 		printerr("TIRAS: no se guardó ", nombre, " error ", error)
+
+
+## Dos clips en la vista de juego con la misma cámara: fila de arriba `sano`, fila de abajo `cojo`.
+func _compara(sano: String, cojo: String, fichero: String) -> void:
+	_rejilla_lateral.visible = false
+	var puntos := PackedVector3Array()
+	for c: String in [sano, cojo]:
+		for k in INSTANTES:
+			_poner(c, float(k) / (INSTANTES - 1))
+			puntos.append_array(_huesos_del_cuerpo())
+	_camara_juego(puntos)
+	var hoja := Image.create(CELDA.x * INSTANTES / 2, (FRANJA + CELDA.y * 2) * 2, false, Image.FORMAT_RGB8)
+	# dos bloques de cinco instantes, para que cada celda se vea grande
+	for bloque in 2:
+		var y0 := bloque * (FRANJA + CELDA.y * 2)
+		for j in INSTANTES / 2:
+			var k := bloque * (INSTANTES / 2) + j
+			hoja.fill_rect(Rect2i(j * CELDA.x, y0, CELDA.x, FRANJA), Color(0.12, 0.12, 0.14))
+			_cifra(hoja, k, Vector2i(j * CELDA.x + 8, y0 + 3))
+			for fila in 2:
+				_poner(sano if fila == 0 else cojo, float(k) / (INSTANTES - 1))
+				await process_frame
+				await process_frame
+				await RenderingServer.frame_post_draw
+				var img := _vista.get_texture().get_image()
+				img.convert(Image.FORMAT_RGB8)
+				var en := Vector2i(j * CELDA.x, y0 + FRANJA + fila * CELDA.y)
+				hoja.blit_rect(img, Rect2i(Vector2i.ZERO, CELDA), en)
+				hoja.fill_rect(Rect2i(en.x, en.y, 6, CELDA.y), Color(0.6, 0.6, 0.6) if fila == 0 else Color(0.25, 0.8, 0.35))
+			hoja.fill_rect(Rect2i(j * CELDA.x, y0 + FRANJA + CELDA.y, CELDA.x, 3), Color(0.1, 0.1, 0.1))
+	hoja.save_jpg("%s/%s.jpg" % [_salida, fichero], 0.9)
+	print("TIRAS: ", fichero)
 
 
 func _camara_lateral(caja: AABB) -> void:
