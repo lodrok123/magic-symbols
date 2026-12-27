@@ -107,6 +107,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _m == null:
 		return
+	_hud.visible = Repertoire.teclas_de_prueba()          # 26/12: el estado del jefe en texto es de laboratorio: en la demo no sale
 	if jefe == null:
 		if not _flag_leida:
 			# Se lee en el primer fotograma y no en `_ready`: al cargar una partida («Continuar») las flags del archivo las pone `Partida.aplicar_continuar`, que corre
