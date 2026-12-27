@@ -1,5 +1,7 @@
 # Diagnóstico y plan de arte del entorno
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque contiene algo que no está recogido en otro sitio.
+
 **Referencia vigente para Terrafina y Bosque 01 · 19/12/2026**
 
 La versión C define ambos entornos y la transición entre ellos. Consultar las [fichas de dirección artística](conceptos/entornos_c/README.md) y el [atlas visual](conceptos/entornos_c/index.html).

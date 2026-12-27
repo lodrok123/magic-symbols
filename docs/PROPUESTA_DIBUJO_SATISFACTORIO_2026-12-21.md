@@ -1,5 +1,7 @@
 # Que dibujar hechizos dé gusto sin perder el control (21/12/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 > **Hecho (21/12/2026):** Pablo pidió las tres tandas y están en el juego, pendientes de jugar. Para probarlo: `E:\magic-symbols\tools\probar_dibujo.cmd`. Qué cambió exactamente: última entrada de `docs/DIARIO.md` sobre el dibujo.
 
 Pedido de Pablo (chat, 21/12): definir qué mejorar para que dibujar y configurar hechizos, que es la identidad del juego, se sienta satisfactorio sin perder el control. **Propuesta: no se ha cambiado nada en el juego.**

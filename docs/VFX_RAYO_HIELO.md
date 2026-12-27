@@ -1,5 +1,7 @@
 # VFX de rayo y hielo: diagnóstico y propuesta (16/10/2026, Juego)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Rayo e hielo ya son elementos de puzle (Q7 nexo eléctrico, tapón y compuerta de hielo, agua helada para
 cruzar), pero sus efectos se quedaron en la primera pasada del 6/10 mientras fuego y agua recibieron el
 kit luminoso (`VfxKit3D` + `vfx_elementos/`). Este documento mide lo que hay, dice qué chirría frente a

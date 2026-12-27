@@ -1,5 +1,7 @@
 # Plan · VFX de los elementos y estado del mundo (31/10/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 Encargo de Pablo: «vamos flojos en el VFX de cada elemento». Trae una tabla de referencias por elemento, el principio de que **no todo debe brillar más**, y una lámina de cuatro pilares:
 
 | pilar | referencia | qué tomamos |

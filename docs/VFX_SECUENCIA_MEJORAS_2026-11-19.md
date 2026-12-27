@@ -1,5 +1,7 @@
 # Secuencia de mejoras para los VFX de hechizos
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 La referencia es el haz volumétrico a cámara de juego. En cada forma buscamos un cuerpo que se distinga de un vistazo, movimiento que revele el material y una respuesta legible al contacto o al apagado. Mediremos el resultado en la misma escena, con la misma cámara y la misma receta antes y después.
 
 ## 0. Fijar la referencia y los locks propuestos

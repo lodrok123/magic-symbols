@@ -1,5 +1,7 @@
 # Rediseño de objetos poco claros: propuesta inicial (7/12/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Pablo, 7/12: «rediseña objetos que no sean claros. Se me ocurren los interruptores para agua, pero seguro que hay más».
 
 Parte de lo ya hecho y decidido, para no repetirlo:

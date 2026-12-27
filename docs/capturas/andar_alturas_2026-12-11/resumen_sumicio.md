@@ -1,5 +1,7 @@
 ## Escena: sumicio
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Ejes medidos: W=(0.0, -1.0) D=(1.0, 0.0). Índice de triángulos del último recorrido: triángulos 138202 en 32 mallas (excluidas: { "nombre:hierba": 1, "jugadora": 8 }).
 
 | recorrido | llegó (s) | pies−dibujado máx (flota) | pies−dibujado mín (hundido) | Δy máx/fot. en suelo | vy máx en suelo (u/s) | trepando (s) / clips | aire (fot.) / clips | metido (fot. / máx u) | pos final (celda, nivel) |

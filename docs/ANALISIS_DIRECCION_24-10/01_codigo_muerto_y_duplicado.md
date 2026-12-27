@@ -1,5 +1,7 @@
 # Código muerto y duplicación — Magic Symbols (worktree `proyecto-analisis-profundo-bf47f8`, 24/10)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque contiene algo que no está recogido en otro sitio.
+
 Análisis de SOLO LECTURA. No se ha tocado ningún archivo del repo. Todo lo que aparece aquí es refactor que no cambia lo que hace el juego. Donde quitar algo podría cambiar un comportamiento (aunque sea en una prueba), se avisa.
 
 ## 0. Método y límites (para que se pueda repetir)

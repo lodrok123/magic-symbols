@@ -1,5 +1,7 @@
 # Auditoría de reactividad · 14 de diciembre de 2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 [Plan](PLAN_REACTIVIDAD_2026-12-14.md) · [Investigación y fuentes](INVESTIGACION_BOTW_TOTK_2026-12-14.md) · [Registros locales de las ejecuciones](../output/auditoria_zelda/)
 
 Godot 4.7.2 estable, Windows, ejecución sin interfaz sobre el árbol de trabajo basado en `0ae9c80c`. Se aisló APPDATA en `output/auditoria_zelda` para separar los datos de las pruebas. No se modificó la lógica del juego. Los resultados son de casos preparados. La campaña desde el menú, el renderizado y el rendimiento en la máquina objetivo quedan pendientes.

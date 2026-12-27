@@ -1,5 +1,7 @@
 # Revisión de gamefeel (30/10/2026) y tareas de programación
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 > Pedido de Pablo: revisar el gamefeel de TODO el proyecto (combate y menús) con cuatro pilares: **VFX** (el hechizo se corresponde con su geometría y se entiende solo), **SFX** (sutiles y satisfactorios), **pushback** (los golpes se sienten; más daño empuja más; un enemigo ligero se mueve más que uno pesado) y **hit flash** (se ve a simple vista y con el color del elemento). Cada tarea de abajo se programa con Sonnet; este documento es el análisis y el reparto.
 >
 > Fuentes: código del worktree al 30/10 (`presentacion/sensacion_3d.gd`, `enemigos/combate_3d.gd`, `presentacion/vfx_elemento_3d.gd`, `presentacion/ui/menu_pestanas.gd`, `nucleo/sfx.gd`…), `docs/PROMPT_RESUMEN_GAMEFEEL.md` (lotes 1 a 4) y dos auditorías de lectura (VFX e interfaz). Cuando doc y código discrepan, manda el código.

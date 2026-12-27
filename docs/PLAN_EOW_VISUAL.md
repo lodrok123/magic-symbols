@@ -1,5 +1,7 @@
 # Plan EoW (2.ª parte) · aspecto visual y nivel de pruebas
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 21/10/2026 · análisis (Opus) a petición de Pablo: «revisa el plan de integración con EoW de código, shaders, texturas (no copiarlas, pero sí usar sus trucos para quitarles el aspecto cuadrado), posprocesado, iluminación, cómo texturizan a pesar de ser un juego con pocos triángulos… El objetivo final es preparar un nivel de pruebas inspirado en algún nivel de EoW con puzles de fuego o agua».
 
 Fuentes: `docs/estudios/eow/EOW_4_ASSETS.md` (§1–§6), `EOW_2_NIVELES.md` (§6–§7), `docs/ANALISIS_EOW.md` §5, y un inventario del código hecho hoy (qué truco existe, dónde y qué le falta). **Regla de siempre: de EoW no entra nada (ni datos, ni texturas, ni shaders); solo las ideas, con nuestros números.**

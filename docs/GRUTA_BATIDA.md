@@ -1,5 +1,7 @@
 # La Gruta Batida — la mazmorra que enseña ᛜ antes de darlo
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 28/10/2026 · contexto JUEGO · **construida, solo con fuego**. El autoplay la recorre de principio a fin con 76 comprobaciones y 0 fallos.
 
 - **Mapa:** `mundo/datos_nivel/mapas/GrutaBatida.txt`.

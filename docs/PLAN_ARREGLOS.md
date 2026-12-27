@@ -1,5 +1,7 @@
 # Plan de arreglos — octubre 2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Problemas detectados en la revisión del 4 de octubre, ordenados para
 ejecutarlos sin que los contextos se pisen. Cada tarea tiene **un
 responsable** (Pablo, Juego o Pipeline) según `docs/PROPIETARIOS.md`, y las

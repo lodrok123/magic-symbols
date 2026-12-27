@@ -1,5 +1,7 @@
 # Haz de fuego: nuestro haz contra la demo de gas de three.js (9/11/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 Demo: https://lejrimostfa.github.io/force-field-vfx-threejs/ (repo `lejrimostfa/force-field-vfx-threejs`). Leído entero el código de `src/gas/{sources,forces,advect,flow,fields,grid,light,params,project,solver}.js`,
 `src/render/{volume,sparks,optics,stage}.js`, `src/main.js` y `src/config.js` (descargado como texto de raw.githubusercontent.com; no se ha podido abrir la demo en el navegador: necesita WebGPU).
 Lo nuestro: `presentacion/vfx/toy/fuego_toy.gd` (`_haz`, `_salpicadura`, `_humo_punta`, `_luz_suelo`), `haz_choque.gd`, `haz_toy.gdshader`, `salpicadura_haz.gdshader`, `luz_suelo_haz.gdshader`, y el lenguaje de llama de BOLA/MURO/PILAR

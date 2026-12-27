@@ -1,5 +1,7 @@
 # Elementos reactivos: qué requiere revisión y plan de mejora
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 12/12/2026 · Pedido por Pablo (chat): «dime todos los elementos reactivos que requieren revisión, después prepara un plan de trabajo para mejorarlo».
 
 Fuentes: hoja `Interactuables` y `reactivos_mapa` de `docs/BD_INTERACTUABLES.xlsx`, `nucleo/datos/reactivos_mapa.tsv`, los scripts de `objetos/`, `docs/REUTILIZAR_INTERACTUABLES_2026-12-07.md`, `docs/REVISION_ASSETS_PROVISIONALES_2026-12-08.md`, `docs/conceptos/montados/revision.json` y el tablero. **Es lectura de datos y de código: no se ha abierto Godot ni se ha cambiado nada del juego.**

@@ -1,5 +1,7 @@
 # Autotests de resolubilidad de niveles: diseño listo para implementar
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Encargo de Pablo: «Diseña autotests para los niveles para probar que los niveles son resolvibles.»
 Autor: ingeniero de pruebas (sesión de análisis, 24/10). **No se ha tocado el repo**: todo lo medido se ha corrido con scripts del scratchpad.
 Rama analizada: `claude/proyecto-analisis-profundo-bf47f8` (commit 7a91ea36).

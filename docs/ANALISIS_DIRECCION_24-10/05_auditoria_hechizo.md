@@ -1,5 +1,7 @@
 # Auditoría de la clase `Hechizo` frente a su especificación y a lo que de verdad se ejecuta en el juego
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 24/10/2026 · rama `claude/proyecto-analisis-profundo-bf47f8` (commit `7a91ea36`) · sin tocar el repo.
 
 Todo lo medido sale de dos scripts escritos en el scratchpad y de las pruebas del repo:

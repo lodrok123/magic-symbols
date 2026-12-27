@@ -1,5 +1,7 @@
 # ¿Dibujar funciona en el juego? Cómo responderlo (21/11/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 21/11/2026 · contexto **dirección (análisis)** · **propuesta de prueba, nada construido**. Sale de los análisis de *Mages of Mystralia* y *Echoes of Mystralia* y del playtest del 14/11.
 
 **La preocupación (Pablo):** una idea «guay» puede romperse en juego porque corta el flujo. A Borealys le pasó dos veces. ¿Nos pasa con el dibujo?

@@ -1,5 +1,7 @@
 # Plan · El Pulso resonante: la recompensa legendaria de la Cueva
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 Propuesta del 23/10/2026 sobre la idea de Pablo: la Cueva (`PLAN_BOSQUE_EOW.md` §6) gira en torno a un tema, el **pulso resonante**.
 Durante la mazmorra el jugador ve varios usos del pulso y, al final, en un cofre propio con una animación corta, consigue el
 **glifo** que le permite emitirlo. De paso se fijan tres calidades de recompensa: **común** (materiales), **épica** (materiales de

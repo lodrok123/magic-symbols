@@ -1,5 +1,7 @@
 # Plan: mejorar el sistema de hechizos (29/10/2026, Juego)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Propuesta de Pablo en ocho frentes (construcción única, orden de ejecución, daño independiente, tinta por propiedades, glifos
 nuevos, propiedades físicas, interfaz del grimorio, pruebas de regresión), contrastada con el código de hoy: `nucleo/hechizo.gd`,
 `nucleo/sigils.gd`, `nucleo/dano.gd`, `magia/hechizo_vivo.gd`, `magia/lanzador_3d.gd` (`Receta3D`), `enemigos/combate_3d.gd`,

@@ -1,5 +1,7 @@
 # Fuego «toy» paramétrico (`FuegoToy`), 1/11/2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Rama `claude/fuego-toy-parametrico` (worktree `E:\tmp\wt_fuego_param`, sin push). Idea de Pablo: «una vez modifiquemos los ejes X, Y y Z los hechizos geométricamente salgan solos». Un solo efecto: `presentacion/vfx/toy/FuegoToy.tscn` (solo la raíz con el script, para tocar ejes y figura en el inspector) y `fuego_toy.gd` (`class_name FuegoToy`, extiende `EfectoToy`); también se crea con `FuegoToy.new()`. Toda la geometría sale por código. Mallas en `fuego_toy_mallas.gd`. Las cinco escenas validadas no se tocan; de `efecto_toy.gd` solo se sacó `_recoger()` (la parte de `_ready` que recoge materiales, partículas y luz, para repetirla al reconstruir) y `_avance_cabeza` (el −0,12 m de la cabeza en vuelo, que ahora se escala con la bola). Con eso la prueba antigua sigue a 0 fallos.
 
 **Lámina:** `LAMINA_ejes_propiedades.png` (3934 × 3170) y `LAMINA_ejes_propiedades_reducida.png` (2400 px). Se rehace con `captura_fuego_parametrico.gd -- <carpeta> celdas` y `lamina_vfx.py`.

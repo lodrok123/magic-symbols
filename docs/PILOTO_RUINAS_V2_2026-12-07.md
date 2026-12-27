@@ -1,5 +1,7 @@
 # Piloto de arte de las ruinas V2 (7/12/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Pablo, tras jugar la V1: «haría una versión más grande aprovechando todos los elementos del pack de ruinas. Quiero ver si los colores están armonizados».
 
 - Escena: `laboratorios/piloto_ruinas/PilotoRuinasV2.tscn` (script `piloto_ruinas_v2.gd`, que hereda de la V1). Lanzador: `tools\probar_piloto_ruinas_v2.cmd`.

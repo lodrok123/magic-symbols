@@ -1,5 +1,7 @@
 # Inventario de reactividad del mundo
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 23 de noviembre de 2026 · Revisión del proyecto en `18a90601`.
 
 > **Actualización 21/12/2026.** Para el bosque, el inventario vigente es [REACTIVIDAD_BOSQUE_2026-12-21.md](REACTIVIDAD_BOSQUE_2026-12-21.md). Recoge lo programado después de esta revisión: árbol talable, colmena y nido con tierra, nido con fuego, comida que se asa, brote regable, puentes de raíces, barro y tablas, y pantalla de vapor. También recoge que dos aguas ya no hielan el suelo.

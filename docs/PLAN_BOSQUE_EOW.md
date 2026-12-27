@@ -1,5 +1,7 @@
 # Plan · El Bosque y la Cueva al estilo de Echoes of Wisdom
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 23/10/2026 · propuesta para que **Pablo la revise** antes de tocar el mapa. No cambia ningún archivo del juego.
 
 Fuentes: el estudio de niveles y tablas de EoW (`docs/estudios/eow/EOW_2_NIVELES.md` §1.4, §6, §7; `EOW_1_TABLAS.md` §3), el plan

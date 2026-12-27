@@ -1,5 +1,7 @@
 # Revisión del interior de la Torre Verde · 11/12/2026
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Revisión hecha sin cambiar nada del juego. Revisé `escenas/interior_torre.gd`, las cinco plantas (`escenas/interiores_sumicio/Torre_0..4_*.tscn`, que Pablo montó a mano el 15/11 en el commit `af4ad838`), la visita y fotos nuevas con la cámara del interior. Las fotos están en `docs/capturas/revision_torre_2026-12-11/` y se rehacen con `herramientas/captura_torre_plantas.gd`, que necesita ventana. Son de una partida con la admisión y el uniforme recogido.
 
 ## Lo que funciona

@@ -1,5 +1,7 @@
 # Assets pendientes (2D y 3D)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 Siguiendo el **pipeline de sprites isométricos**:
 - **3D (Meshy → GLB)**: a `pipeline/inbox/<id>/` con su `asset.json` (id en minúsculas con prefijo:
   `character_*`, `enemy_*`, `prop_*`, `tree_*`). `PROCESAR_PERSONAJES.cmd` lo renderiza en 8 direcciones

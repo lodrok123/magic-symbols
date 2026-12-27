@@ -1,5 +1,7 @@
 # Concepto: el temporizador (21/11/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque queda algo suyo sin cerrar o sin recoger en otro sitio.
+
 21/11/2026 · contexto **dirección (análisis)** · **concepto para decidir, nada construido**.
 
 **De dónde sale.** El puzle X7 (`PUZLES_DEMO_TRES_SELLOS_2026-11-20.md` §3, visto en Mages of Mystralia, `MAGES_OF_MYSTRALIA_2026-11-21.md` O13): encender un brasero apaga un chorro **durante un tiempo**, y hay que cruzar antes de que vuelva. Pablo confirmó la lectura y pidió el concepto: «el brasero es el disparador que hace que el haz deba estar activo con un timer. Crea el concepto del timer, que puede venir bien».

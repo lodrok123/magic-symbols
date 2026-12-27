@@ -1,5 +1,7 @@
 # Plan · «Bosque 01 v01»: el Bosque 01 con la forma abierta de Echoes of Wisdom
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 24/10/2026 · propuesta de diseño para que **Pablo la revise** antes de tocar nada. No cambia ningún archivo del juego.
 
 Parte de las decisiones de Pablo del 23/10 (`PLAN_BOSQUE_EOW.md` §9):

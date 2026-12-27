@@ -1,5 +1,7 @@
 # Técnicas del repo de gas para los OTROS elementos (10/11/2026)
 
+> **HISTÓRICO (27/12/2026).** Documento de su fecha: describe el proyecto como era entonces y puede contradecir lo de hoy. Lo que vale está en `docs/DECISIONES_VIGENTES.md` y en el código. Se conserva porque el código lo cita como origen de sus decisiones.
+
 Origen: https://github.com/lejrimostfa/force-field-vfx-threejs (MIT). Esta vez se ha leído el **código entero**, no el README. Se clonó con `--depth 1`, sin ejecutar nada, y se leyeron
 `src/gas/{solver,grid,fields,flow,advect,sources,forces,project,light,params}.js`, `src/render/{volume,sparks,optics,stage,rock,figures}.js`, `src/main.js`, `src/config.js` y, por si acaso,
 `src/{hud,input,events}.js` (solo interfaz). Lo hemos comparado con nuestro port (`docs/HAZ_GAS_PORT_2026-11-09.md`, `docs/HAZ_FUEGO_VS_DEMO_2026-11-09.md`, `laboratorios/haz_gas/shaders/*`),
