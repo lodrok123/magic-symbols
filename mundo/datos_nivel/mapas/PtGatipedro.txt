@@ -5,25 +5,27 @@
 #.............................vv#####
 #S..........................T.vv#####
 #.........##...........##.....vv#####
-#..#####..##...........##.....vv#####
+#..#####..##...........##.####vv#####
 #.........##...........##...........#
-#.........##...........##.......#####
+#..#####..##...........##.####..#####
 ############...........##############
 #####################################
 #####################################
 ; ======================================================================================================================
 ;  Nivel de prueba HECHO A MANO (27/12/2026): el Gatipedro (docs/conceptos/gatipedro/FICHA.md). Escena: escenas/PruebaPtGatipedro.tscn · tools\probar_gatipedro.cmd
 ;  Solo con fuego (kit «pasadizo»: flecha). Tres estaciones seguidas de oeste a este, unidas por pasos de dos casillas; sin puertas: se pasa de largo y se vuelve.
-;    1 · El dormilón: uno dormido de pie con un cuenco de sal al lado; y, tras el muro del sur, otro que pasea y cruza una ranura de sal (la rodea por la otra fila).
+;    1 · El dormilón: uno dormido de pie con un cuenco de sal al lado; y, tras el muro del sur, un pasillo con dos bocas: una ranura de sal cierra la del este.
+;        Su gato no tiene agua: entra por la del oeste y queda acorralado entre la sal y tú.
 ;    2 · El hambriento: sala despejada con un charco; acecha, gotea, y si Mid se duerme come, ronronea y se duerme.
 ;    3 · El tramposo: dos braseros apagados, hierba seca y dos callejones al fondo: el de arriba acaba en una jaula abierta; el de abajo tiene sal en la boca.
+;        Al sur, otro pasillo de dos bocas con sal en la del este y un gato CON agua: acorralado, estornuda, deshace la sal y escapa. El fuego la seca.
 ;  El charco (suelo mojado que no se seca) lo pone escenas/pt_gatipedro.gd a partir de la línea «; charco».
 ; ======================================================================================================================
 ; # pared · . suelo · v hierba seca (arde) · S inicio
 ;
-; zona 1,1..9,10 cueva mezcla=0.8 rotulo=El_dormilón._Acércate_andando
+; zona 1,1..9,10 cueva mezcla=0.8 rotulo=El_dormilón._La_sal_seca_es_una_pared_para_el_gato
 ; zona 12,1..22,10 cueva mezcla=0.8 rotulo=El_hambriento._No_dejes_que_te_duerma
-; zona 25,1..35,10 cueva mezcla=0.8 rotulo=El_tramposo._Asústalo_lo_justo
+; zona 25,1..35,10 cueva mezcla=0.8 rotulo=El_tramposo._Al_sur,_uno_con_agua:_seca_la_sal_con_fuego
 ;
 ; charco 15,6..17,7
 ;
@@ -31,8 +33,8 @@
 ;
 ; pieza g1 gatopedro 3 3 dormido=si hambre=0 nombre=dormilon
 ; pieza s1 sal 2 2
-; pieza g2 gatopedro 5 8 hambre=30 somnolencia=40 paseo=2 nombre=paseante
-; pieza s2 sal 6 8 forma=ranura dir=e
+; pieza g2 gatopedro 5 8 hambre=30 somnolencia=40 agua=0 paseo=2 nombre=paseante
+; pieza s2 sal 7 8 forma=ranura dir=e
 ;
 ; pieza g3 gatopedro 19 4 hambre=85 agua=100 nombre=hambriento
 ;
@@ -41,3 +43,5 @@
 ; pieza br2 brasero 28 3 modelo=cueva luz=2.4
 ; pieza j1 jaula 34 3 dir=o
 ; pieza s3 sal 32 8 forma=ranura dir=e
+; pieza g5 gatopedro 27 8 hambre=30 agua=100 nombre=aguador
+; pieza s4 sal 29 8 forma=ranura dir=e

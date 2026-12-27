@@ -117,6 +117,30 @@ const PESADILLA_ATENUA_S: float = 1.0            ## …y en el último segundo s
 # --- Sal ---
 const LENGUA_APOYO_U: float = 0.55               ## cuánto adelanta la punta de la lengua al andar
 
+const SAL_PROBAR_DIST: float = 7.0               ## solo se acerca a probar sal nueva con Mid así de cerca (o a la vista)
+const DIST_FRENAZO_SAL: float = 1.3              ## huyendo, sal conocida así de cerca: frenazo
+const FRENAZO_S: float = 0.33                    ## lo que dura (las poses de la mueca)
+const T_ACORRALADO_ESTORNUDO: float = 0.6        ## plantado antes de estornudar la sal (la ventana para verlo acorralado)
+const FUGA_S: float = 4.0                        ## s corriendo hacia la salida que acaba de abrir
+
+# --- Histéresis (27/12: nada puede alternar fotograma a fotograma) ---
+const HIST_VISTA: float = 1.0                    ## u de margen para dejar de verla
+const HIST_PARADA: float = 1.0                   ## u de más para pararse a mirar (arranca a DIST_SIN_PARADA)
+const HIST_RETROCESO: float = 0.6
+const HIST_ACECHO: float = 0.6
+const HIST_ACORRALADO: float = 0.5
+const HUIDA_MINIMA_S: float = 0.8                ## no se calma antes
+const VIGILA_MINIMA_S: float = 0.5               ## no vuelve a huir de verla antes
+const RUMBO_MINIMO_S: float = 0.3                ## el rumbo de huida elegido se mantiene al menos esto
+const ATASCO_U: float = 0.9                   ## huyendo, si en ATASCO_S no sale de este radio, está en un callejón
+const ATASCO_S: float = 0.8
+const PLANTADO_S: float = 1.0                 ## cada cuánto vuelve a mirar si ya hay salida
+const BLOQUEO_S: float = 0.5                     ## sin por dónde tirar: plantado esto antes de volver a probar
+
+# --- Coste (lo caro se repite a intervalos) ---
+const PERCEPCION_S: float = 0.1                  ## búsqueda de salida (acorralado)
+const CACHE_RUTA_S: float = 0.5                  ## ruta por casillas y jaula más cercana
+
 # --- Hambre, alimentación y agua ---
 const ALIMENTO_DIST_MID: float = 3.0             ## Mid dormida así de cerca: va a alimentarse
 const ALIMENTO_PASO: float = 1.3                 ## «a un paso»

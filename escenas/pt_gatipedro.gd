@@ -128,7 +128,7 @@ func poner_travesuras(si: bool) -> void:
 
 
 func _pintar_ayuda() -> void:
-	_aviso.text = "AYUDA DEL GATIPEDRO\nCtrl+F2 · valores\nCtrl+F4 · travesuras: %s\nY · reiniciar" % ("sí" if Gatopedro3D.TRAVESURAS else "no")
+	_aviso.text = "AYUDA DEL GATIPEDRO\nSal seca: pared para el gato (también huyendo)\nSal + tú sin otra salida: atrápalo (E)\nCon agua la estornuda; el fuego la seca\nCtrl+F2 · valores\nCtrl+F4 · travesuras: %s\nY · reiniciar" % ("sí" if Gatopedro3D.TRAVESURAS else "no")
 	for g in gatos():
 		var r: Label3D = _rotulos.get(g) as Label3D
 		if r == null:

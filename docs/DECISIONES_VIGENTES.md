@@ -119,7 +119,7 @@
 - **Gólem**: su combate está por definir (el clip de ataque se descarta).
 - **Goblin asesino** (26/12, según la lámina de Pablo; montado, sin jugar): modelo y dos dagas hechos por script de Blender (`herramientas/blender/asesino`). Es el único goblin de Sumicio sin el repintado común: sus colores son los de la lámina. Se le ve al darle la luz o al atacar, como antes.
 - **Avisos de ataque**: estilo «tinta», lo parable en naranja (11/12).
-- **Gatipedro** (27/12, bestiario V1.0 de Pablo; montado, sin jugar): gato travieso de la leyenda, no hace daño y **no muere: solo se captura** (dormido, en el segundo de la sal, acorralado o metiéndose en una jaula). Cinco valores (hambre, somnolencia, miedo, agua, onírica) deciden lo que hace; gotea para dormir a Mid, corta hechizos de un lengüetazo, apaga llamas pequeñas de un estornudo y huye dejando una copia. **La sal es una pieza del nivel** (cuenco o ranura), Mid no la lleva. Nombre visible «Gatipedro»; en el código sigue `gatopedro`. Ficha, láminas y hojas en `docs/conceptos/gatipedro/`; se juega en `PtGatipedro` (`tools\probar_gatipedro.cmd`) y en la galería de `CuevaTerrafinaPrototipo01`.
+- **Gatipedro** (27/12, bestiario V1.0 de Pablo; jugado una vez por Pablo, arreglos de esa partida sin volver a jugar): gato travieso de la leyenda, no hace daño y **no muere: solo se captura** (dormido, en el segundo de la sal, acorralado o metiéndose en una jaula). Cinco valores (hambre, somnolencia, miedo, agua, onírica) deciden lo que hace; gotea para dormir a Mid, corta hechizos de un lengüetazo, apaga llamas pequeñas de un estornudo y huye dejando una copia. **La sal es una pieza del nivel** (cuenco o ranura), Mid no la lleva. **La sal seca es una pared para el gato, también cuando huye** (Pablo, 27/12 tras jugarlo): sal + Mid sin otra salida lo acorralan; diluida se cruza; acorralado y con agua la estornuda y escapa, y el fuego la vuelve a secar; la copia de la falsa pesadilla la cruza. Al huir, cuando ya está lejos se para y vigila, y vuelve cuando se le pasa el miedo. Nombre visible «Gatipedro»; en el código sigue `gatopedro`. Ficha, láminas y hojas en `docs/conceptos/gatipedro/`; se juega en `PtGatipedro` (`tools\probar_gatipedro.cmd`) y en la galería de `CuevaTerrafinaPrototipo01`.
 
 ## 6. Arte y técnica
 
@@ -152,6 +152,7 @@
 | Antes | Ahora | Desde |
 |---|---|---|
 | El Gatopedro tiene 45 de vida, cae con dos fuegos medios y es el blanco del tutorial | El Gatipedro no muere: el fuego lo asusta y se le captura | 27/12 |
+| El Gatipedro, con la lengua recogida, corre sobre la sal (ficha V1.0) | La sal seca le cierra el paso ande o corra; solo la cruza diluida | 27/12 |
 | Posición sin runa («la propone Claude», 11/12) | Ingwaz (ᛜ), el rombo | 26/12 |
 | El rombo (ᛜ) es la Barrera | El rombo es Posición; la Barrera, retirada, no tiene runa ni trazo | 26/12 |
 | Catálogo: Hielo = Hagalaz, Tierra = Mannaz, Veneno = Wunjo | Hielo = Naudiz, Tierra = Ehwaz, Veneno = Hagalaz; Mannaz y Wunjo sin uso | 26/12 |
