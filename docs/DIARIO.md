@@ -18886,6 +18886,27 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 - **No quedó igual que la lámina:** la cenefa cian se ve tenue de lejos, las lazadas de los zapatos son más pequeñas y, con los brazos muy arriba, la capa deja ver la camisa. Al morir, la punta de una daga asoma bajo el gorro y baja un momento 0,11 bajo el suelo.
 - **Falta:** jugarlo. Antes de exportar la demo, regenerar `docs/recorte_demo/usados.txt` con `python herramientas/recursos_ruta.py`: aún nombra la daga vieja y no las nuevas.
 
+## 27/12/2026 · Las terrazas secas
+
+- **Nivel nuevo** `GondTerrazas`, subnivel de Gondemunde (Pablo: «Construye las terrazas secas con los tres bancales»). Se entra por un portillo en el murete del oeste, gemelo del de La ladera, y se sube de sur a norte. (Las dos puertas y las reglas del botín cambiaron el mismo día: ver «segunda vuelta», abajo.) Directo: `tools\probar_gondemunde.cmd terrazas`.
+- **Bancales:** 1, 2 y 3 víboras (`; viboras <id> x0,y0..x1,y1 piedras=… flag=…` en el mapa; `escenas/viboras_nivel.gd` y `viboras_bancal.gd`). Cada una caza solo en el suyo y, si te vas, vuelve a su piedra. Si mueres, el bancal sin vencer empieza de nuevo.
+- **Tierra mojada:** no excavan. A la que pilla dentro la echa fuera y se retira reptando. Vale el haz o el muro de agua, y el riego. En una terraza la flecha de agua no llegó a mojar en la medición; en el suelo llano, sí.
+- **Zarzas:** cierran la rampa al tercero. Las víboras pasan por debajo pero no asoman entre ellas; quemadas, pierden ese trozo de tierra.
+- **Riego:** la palanca del noroeste abre la compuerta y el agua entra en el tercer bancal de norte a sur. No es la simulación (trata el escalón como pared): lo dibuja `escenas/gond_terrazas.gd`.
+- **Cofres:** 40 de oro (segundo) y 70 de oro y poción (tercero).
+- **Pruebas:** 0 fallos en `prueba_gond_terrazas`, `prueba_puerta_terrazas`, `prueba_puerta_ladera`, `prueba_vibora_viva`, `prueba_vibora_surco` y `prueba_vibora_combate`. Las de la víbora se pisan el registro si corren a la vez con la misma carpeta de usuario.
+- **Falta:** jugarlo y su sonido (acequia, víboras).
+
+### Segunda vuelta (27/12, respuestas de Pablo)
+
+- **Sala de enemigos** (Pablo: «lo haria sala de enemigos con su botin al derrotarlos»): los bancales se vencen matando a todas; regar ya no cuenta. Cada víbora suelta 6 de oro (como el loberno), una gota de veneno el 30 % de las veces y las gotas de tinta y vida de cualquier enemigo. Las cifras son mías.
+- **Regar sigue ayudando:** regado el bancal no excavan ni cazan de lejos. Se quedan en su piedra, a la vista, y muerden desde ella si te acercas; después quedan tendidas y vuelven reptando.
+- **Entrada por el este** (Pablo: «podemos ajustar la entrada de la sala acorde a eso»): la ciudad queda al este de las terrazas, así que las dos puertas dan a ese lado. Las rampas van ahora en zigzag: la primera al oeste, la segunda (con las zarzas) al este.
+- **Atajo a la «fachada de la carcel»** (Pablo): portillo nuevo a la izquierda de la puerta de la cárcel (`_paso_carcel` en `escenas/gondemunde.gd`). Desde la calle está atrancado y lo dice; al cruzarlo desde arriba queda abierto en los dos sentidos (flag `gondterrazas.b3.atajo`).
+- **Premios:** se quedan. Pablo: «de momento si pero habra una pasada futura de ajuste de premios».
+- **Pruebas:** 0 fallos en `prueba_gond_terrazas`, `prueba_puerta_terrazas` (con el caso `atajo`), `prueba_puerta_ladera`, las tres de la víbora, `prueba_botin`, `prueba_bd`, `prueba_ruinas01` y `prueba_gondemunde_atajos`. `prueba_loot_biomas` tiene un fallo (rebrote de la rebusca) que ya estaba antes.
+- **Falta:** jugarlo y su sonido.
+
 - 26/12/2026 (Claude) · **Plan de pulido de la ruta de la demo** (Pablo: «Todavía no tengo la máquina pero me gustaría diseñar un plan de acción de los detalles más pulibles de la ruta»): `docs/PLAN_PULIDO_RUTA_2026-12-26.md`. No cambia nada del juego. Encontrado: la cueva de la ruta enseña los textos del laboratorio de cámara y luz y responde a Ctrl+1…7 y Alt+número; el Canouro sale rotulado «PtCanouroJefe»; la ruta sigue con Cueva_Terrafina y BosqueProto01 en vez de los prototipos jugados, y ningún mapa suyo da el tercer hueco. Ensayado en una copia con los dos prototipos: prueba_ruta_demo 48 OK. Las pruebas sin ventana corren en la nube (sin packs). Preguntas a Pablo: agua en la demo, cámara única y guardabosques viva o cabaña vacía.
 
 - 26/12/2026 · **DECISIONES de Pablo sobre la ruta de la demo (chat).** (1) «La demo lleva agua justo después de vencer al canouro, te lo enseña Marimanta» (sustituye al «sin sello de agua» del 17/12). (2) El guardabosques está muerto en la demo. (3) «El tercer hueco de glifo se obtendrá al vencer al elemental, es su recompensa; deberá aparecer un cofre legendario con una animación acorde de que aparezca el tercer glifo en el grimorio». (4) Orden: «cueva terrafina - bosque 01/02 - misión biosbardo - acceso a bosque 03 - leonardo y canouro - terrafina - acceso a ruinas goundemounde - ruinas 02 y pantano». (5) Opcional: cementerio mouro y lago de la coca.

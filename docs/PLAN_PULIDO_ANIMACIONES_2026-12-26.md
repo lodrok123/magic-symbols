@@ -72,7 +72,16 @@ Loberno y jabalí comparten esqueleto y clips con el resto de la familia del lob
 | Jabalí | Choque (2 s aturdido) | Se hunde contra el muro, sale despedido hacia arriba, cae de manos, se mece con la cabeza colgando y se la sacude al recuperarse |
 | Loberno | Vendido tras el salto (1,2 s) | Las manos se comen el golpe, jadea con la cabeza colgando y se sacude antes de levantarse. Antes, a los 0,54 s ya estaba en reposo |
 
-**Víbora:** sin tocar. No está en ningún mapa de la ruta y el recorte de la demo la da por fuera (`docs/recorte_demo/exclusiones.txt`).
+**Víbora** (26/12, Pablo: «la vibora es un enemigo de goundemounde»). `pt_vibora_provisional.gd` y `pt_vibora_modelo.gd`, interruptor `VIVA`:
+
+- **Al sol:** respira, saca la lengua y, entre 7,5 y 5 casillas, levanta la cabeza y sigue a quien se acerca. A 5 se entierra, como antes.
+- **Tendida (2,6 s):** la cabeza rebota al caer, jadea por los costados, a media ventana intenta levantarse y al final se recoge: avisa de que se acaba.
+- **Al recibir:** un latigazo de 0,45 s de la nuca a la cola, con la boca abierta. La quemadura y el veneno lo dan flojo y no lo encadenan.
+- **Al morir:** 1,1 s retorciéndose hasta caer panza arriba, y luego 1 s de desvanecerse. Si muere en su piedra, ya no sale un agujero debajo.
+
+Daño, tiempos de ataque y sitio donde se le puede dar, iguales fotograma a fotograma (`herramientas/prueba_vibora_viva.gd`, 28 comprobaciones). Láminas: `docs/pulido_animaciones_2026-12-26/bestias_vibora_*.jpg`.
+
+**El nivel (27/12):** Las terrazas secas, `GondTerrazas`, con tres bancales (1, 2 y 3 víboras). Animación nueva: la retirada, reptando y a la vista hasta enroscarse en su piedra; y la mordida desde la piedra, sin salir de la tierra. Prueba: `herramientas/prueba_gond_terrazas.gd`. Falta jugarlo. Sus archivos ya no se proponen para excluir de la demo (`CONSERVAR` en `herramientas/recursos_ruta.py`).
 Prueba: `herramientas/prueba_bestias_identidad.gd`. Capturas: `docs/pulido_animaciones_2026-12-26/bestias_*.jpg`, sin decorado.
 
 **Falta jugarlo**: ritmo, peso y cómo se ve con la cámara y la luz del juego.
@@ -102,7 +111,7 @@ Prioridad = lo que se nota × si sale en la ruta de la demo.
 |---|---|
 | **Mid, 44 acciones** (24/12) | Solo en `main` y solo en el laboratorio. El juego no las usa. Ver abajo |
 | **Goblin asesino** (26/12) | Bien: cortes alineados con las hojas y muerte corregida. Falta jugarlo. Queda la daga que baja 0,11 bajo el suelo al morir. 72.688 triángulos, frente a 16.886 del anterior |
-| **Víbora** (26/12) | Buen modelo. Faltan reposo vivo, herida y muerte |
+| **Víbora** (26/12) | Buen modelo. Reposo vivo, herida y muerte, hechos el 26/12 |
 | **Tipi y Collo** (22/12) | Lo mejor de lo reciente: gestos propios y bucles que cierran. Reposos muy quietos |
 | **Raposa** (22/12) | Bien. Sin trabajo pendiente |
 | **Canouro en la cabaña** (25/12) | Escena rehecha, pendiente de que la veas |
@@ -150,7 +159,7 @@ Tamaño: **S** = un cambio acotado · **M** = varios clips o archivos · **L** =
 ### Fase 4 · Bestias con identidad
 - [x] **L** Jabalí: escarbar, embestir con la testuz y choque. Por código, sobre los clips que ya tenía (ver el apartado 0).
 - [x] **M** Loberno: aterrizaje y recuperación en el segundo que queda vendido.
-- [ ] **L** Víbora, solo si entra en la ruta: respiración al sol, sacudida al recibir y muerte propia.
+- [x] **L** Víbora: respiración al sol, sacudida al recibir y muerte propia.
 
 ### Para todas las fases
 - Interruptor para comparar antes y después, como en la marcha.
@@ -160,7 +169,7 @@ Tamaño: **S** = un cambio acotado · **M** = varios clips o archivos · **L** =
 ## 4. Lo que necesito que decidas
 
 1. **¿Los conjuros de Mid sustituyen al casteo con libro?** Recomiendo que no: quedarse con el libro y usar de Mid la defensa, las interrupciones y el golpe F.
-2. **¿La víbora entra en la demo?** Si no, su animación espera.
+2. ~~¿La víbora entra en la demo?~~ Sí, como enemigo de Gondemunde (26/12). Queda decidir en qué mapa.
 3. **¿Se adelanta esto?** `DECISIONES_VIGENTES.md` deja la animación para cuando la ruta se juegue entera. La Fase 1 es corta y toca combate de la ruta; el resto puede esperar.
 
 ## 5. Ya resuelto (no volver a abrir)

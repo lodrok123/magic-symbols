@@ -41,6 +41,8 @@ TOPE_CIERRE_S = 900
 EXT_RECURSO_SIN_IMPORT = {".tscn", ".scn", ".tres", ".res", ".gd", ".gdshader", ".gdshaderinc", ".material", ".anim", ".mesh", ".shape", ".theme", ".tex", ".cfg"}
 # Imágenes comprimidas que el preset no exporta (texture_format/etc2_astc=false): no pesan en el .pck.
 FORMATOS_FUERA = (".etc2.", ".astc.")
+# Lo que entra en la demo por decisión aunque ningún nivel de la ruta lo monte todavía: no se propone excluirlo.
+CONSERVAR = ("arte/modelos/vibora/", "arte/bosque03/cb_cesto")         # 26/12, Pablo: la víbora es un enemigo de Gondemunde · 27/12: los cestos de Las terrazas secas
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -208,6 +210,9 @@ def clasificar(pesos: dict, usados: set, compuestas: list, palabras: set) -> dic
     for rel in pesos:
         if rel in usados:
             res[rel] = "usado"
+            continue
+        if rel.startswith(CONSERVAR):
+            res[rel] = "por_nombre"
             continue
         nombre = rel.lower()
         base = os.path.splitext(os.path.basename(rel))[0].lower()

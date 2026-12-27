@@ -13,7 +13,7 @@ const VIAS_FIJAS: Array = ["pulso", "E", "golpe", "romper", "abrir", "sintesis",
 ## Las `de` de fuentes.tsv que no son un objeto: plantas del mundo, reactivos, enemigos, cofres, vendedores y prendas.
 const PIEZAS: Array = ["seta", "flor", "raiz", "alga", "bayas", "lavanda", "helecho", "flor_silvestre", "rocas_pequenas", "musgo", "helecho_cueva", "seta_palida",
 	"veta", "cristal_resonante", "jarron", "lava", "geoda", "hierba", "arbol", "colmena", "nido", "telarana", "seto", "goblin", "goblin_escudo", "limo", "chaman", "druida",
-	"golem", "elemental", "loberno", "canouro", "cofre", "cofre_epico", "cofre_legendario", "alquimista", "librera", "guardabosques", "basalto", "esquirla_cristal", "seta_resonante", "capa",
+	"golem", "elemental", "loberno", "canouro", "vibora", "cofre", "cofre_epico", "cofre_legendario", "alquimista", "librera", "guardabosques", "basalto", "esquirla_cristal", "seta_resonante", "capa",
 	"tunica", "capucha", "tronco_resina", "ramas", "bejin", ""]      # 7/12: las tres plantas nuevas cuyo objeto tiene otro nombre
 ## Los 36 ids que tenía `Objetos.DATOS` antes de F0 (sacados de `git show HEAD:nucleo/objetos.gd`).
 const IDS_DE_ANTES: Array = ["oro", "pocion", "tonico_tinta", "balsamo_protector", "infusion_brezo", "lavanda", "baya", "helecho", "piedra", "flor_silvestre",
