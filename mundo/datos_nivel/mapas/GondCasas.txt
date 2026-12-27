@@ -32,7 +32,7 @@
 ; techo -1 -1 58 29
 
 ; ---- EL HORNO COMUNAL (gs_horno) · La puerta de hierro del horno está bajada. La manivela se perdió; el contrapeso sigue atado a su poste. ----
-; pieza cat1_cofre cofre 7 4 abierto=gondcasas.gs_horno.cofre da=oro:35+pocion:1
+; pieza cat1_cofre cofre 7 4 abierto=gondcasas.gs_horno.cofre da=oro:15+huevo_asado:1+seta_asada:1
 ; pieza cat1_rj puerta 7 5 modelo=reja abierto=gondcasas.gs_horno.puerta
 ; pieza cat1_cp colgante 5 7 tipo=contrapeso lado=n
 ; pieza cat1_placa pulsador 9 8 modo=presencia peso=1
@@ -50,7 +50,7 @@
 ; pieza sale_horno salida 7 10 a=Ruinas_01:casa_horno marca=si
 
 ; ---- LA BODEGA HUNDIDA (gs_bodega) · El techo cayó sobre la puerta de la despensa. Queda un barril pequeño de aceite. ----
-; pieza cat2_cofre cofre 21 4 abierto=gondcasas.gs_bodega.cofre da=oro:40+tonico_tinta:1
+; pieza cat2_cofre cofre 21 4 abierto=gondcasas.gs_bodega.cofre da=oro:15+panal:1+pocion:1
 ; pieza cat2_muro muro 21 5 golpes=2
 ; pieza cat2_ba barril 18 9 tam=pequeno
 ; atrezo go_derrumbe 18 6 dx=-0.75 dz=-0.75 giro=0 bloquea=si
@@ -64,7 +64,7 @@
 ; pieza sale_bodega salida 21 10 a=Ruinas_01:casa_bodega marca=si
 
 ; ---- EL LAVADOIRO (gs_lavadoiro) · Las dos pilas del lavadero se comunicaban por la trampilla, que quedó atada. La reja solo se abre si el agua llega a la marca en las dos. ----
-; pieza cat3_cofre cofre 5 18 abierto=gondcasas.gs_lavadoiro.cofre da=oro:35+pocion:1
+; pieza cat3_cofre cofre 5 18 abierto=gondcasas.gs_lavadoiro.cofre da=oro:15+alga_cueva:2+flor_rocio:1
 ; pieza cat3_rj puerta 5 19 modelo=reja abierto=gondcasas.gs_lavadoiro.puerta
 ; pieza cat3_alta cuenca 8 20 celdas=8,20..10,21 nivel=0.86
 ; pieza cat3_baja cuenca 8 23 celdas=8,23..10,24
@@ -85,7 +85,7 @@
 ; pieza sale_lavadoiro salida 7 25 a=Ruinas_01:casa_lavadoiro marca=si
 
 ; ---- EL LAGAR (gs_lagar) · La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen dos cubas llenas hasta arriba, vencidas hacia ella. ----
-; pieza cat4_cofre cofre 23 18 abierto=gondcasas.gs_lagar.cofre da=oro:45+pocion:1
+; pieza cat4_cofre cofre 23 18 abierto=gondcasas.gs_lagar.cofre da=oro:15+baya:3+tonico_tinta:1
 ; pieza cat4_rj puerta 23 19 modelo=reja abierto=gondcasas.gs_lagar.puerta
 ; pieza cat4_lagar cuenca 20 21 celdas=20,21..21,22 estable=si
 ; pieza cat4_ma nivel 21 22 objetivo=0.38
@@ -107,7 +107,7 @@
 ; pieza cat5_cano manantial 34 4 caudal=0.8 volumen=0 rampa=no inicia=no
 ; pieza cat5_pila pulsador 32 8 modo=agua rearme=2
 ; pieza cat5_balsa balsa 36 4 ruta=35,4+34,4+34,5+34,6 cofre=cat5_cofre calado=0.5 vel=1.5
-; pieza cat5_cofre cofre 36 4 abierto=gondcasas.gs_barca.cofre da=oro:40+pocion:1
+; pieza cat5_cofre cofre 36 4 modelo=raro abierto=gondcasas.gs_barca.cofre da=pigmento_rocio:1+pocion:1
 ; puzle cat5_llena cuando=cat5_pila.pulsado hace=cat5_cano.abrir_cauce(0.8,20)
 ; atrezo go_derrumbe 38 7 dx=0.75 dz=-0.75 giro=-90 bloquea=si
 ; atrezo go_candil 36 3 dz=0.66 dy=0.95 luz=si
@@ -121,7 +121,7 @@
 ; pieza sale_barca salida 35 10 a=Ruinas_01:casa_barca marca=si
 
 ; ---- LA FORJA (gs_forja) · El agua de la pila levantaba la reja. La pila está rajada y se vacía en cinco segundos, y el martinete sigue suelto delante. ----
-; pieza cat6_cofre cofre 49 4 abierto=gondcasas.gs_forja.cofre da=oro:45+tonico_tinta:1
+; pieza cat6_cofre cofre 49 4 modelo=raro abierto=gondcasas.gs_forja.cofre da=bomba_resina:2+carbon:2
 ; pieza cat6_rj puerta 49 5 modelo=reja
 ; pieza cat6_umbral pulsador 49 5 modo=presencia pisada=si
 ; pieza cat6_pila pulsador 47 7 modo=agua rearme=5
@@ -142,7 +142,7 @@
 ; pieza sale_forja salida 49 10 a=Ruinas_01:casa_forja marca=si
 
 ; ---- LA CARBONERA (gs_carbonera) · Nadie apagó la carbonera: arde por dentro desde que se fueron. Una brasa vuelve a prender la pasarela, y el calor tiene la reja hinchada en su marco. ----
-; pieza cat7_cofre cofre 35 18 abierto=gondcasas.gs_carbonera.cofre da=oro:40+pocion:1
+; pieza cat7_cofre cofre 35 18 abierto=gondcasas.gs_carbonera.cofre da=oro:15+carbon:2+resina:1
 ; pieza cat7_rj puerta 35 19 modelo=reja abierto=gondcasas.gs_carbonera.puerta
 ; pieza cat7_puente puente 35 21 celdas=35,21+35,22 arde=si reaviva=2.5
 ; pieza cat7_brasa brasero 37 23 encendido=si
@@ -162,7 +162,7 @@
 ; pieza sale_carbonera salida 35 25 a=Ruinas_01:casa_carbonera marca=si
 
 ; ---- LA CASA DEL ALJIBERO (gs_cubo) · El cubo del aljibe levantaba la reja con su peso. Se quedó vacío y colgando. ----
-; pieza cat8_cofre cofre 49 18 abierto=gondcasas.gs_cubo.cofre da=oro:45+pocion:1
+; pieza cat8_cofre cofre 49 18 abierto=gondcasas.gs_cubo.cofre da=oro:20+musgo_cueva:2+pocion:1
 ; pieza cat8_rj puerta 49 19 modelo=reja abierto=gondcasas.gs_cubo.puerta
 ; pieza cat8_cb colgante 47 21 tipo=cubo pide=2 chorro=1.8 dosis=5 lado=n
 ; puzle cat8_abre cuando=cat8_cb.tira hace=cat8_rj.abrir

@@ -46,7 +46,7 @@ sala('gs_horno', titulo='El horno comunal', tipo='premio', necesita='fuego+flech
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+huevo_asado:1+seta_asada:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza cp colgante 2 4 tipo=contrapeso lado=n
 ; pieza placa pulsador 6 5 modo=presencia peso=1
@@ -72,7 +72,7 @@ sala('gs_bodega', titulo='La bodega hundida', tipo='premio', necesita='fuego+fle
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+tonico_tinta:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+panal:1+pocion:1
 ; pieza muro muro 4 2 golpes=2
 ; pieza ba barril 1 6 tam=pequeno''',
      pruebas='''
@@ -96,7 +96,7 @@ sala('gs_lavadoiro', titulo='El lavadoiro', tipo='premio', necesita='fuego+flech
 #....ccc#
 ####.####''',
      piezas='''
-; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:15+alga_cueva:2+flor_rocio:1
 ; pieza rj puerta 2 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza alta cuenca 5 3 celdas=5,3..7,4 nivel=0.86
 ; pieza baja cuenca 5 6 celdas=5,6..7,7
@@ -126,7 +126,7 @@ sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='- | agua+haz | agua
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:15+baya:3+tonico_tinta:1
 ; pieza rj puerta 6 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza lagar cuenca 3 4 celdas=3,4..4,5 estable=si
 ; pieza ma nivel 4 5 objetivo=0.38
@@ -161,7 +161,7 @@ sala('gs_barca', titulo='La casa del barquero', tipo='premio', necesita='agua+fl
 ; pieza cano manantial 3 1 caudal=0.8 volumen=0 rampa=no inicia=no
 ; pieza pila pulsador 1 5 modo=agua rearme=2
 ; pieza balsa balsa 5 1 ruta=4,1+3,1+3,2+3,3 cofre=cofre calado=0.5 vel=1.5
-; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza cofre cofre 5 1 modelo=raro abierto=$NIVEL.$ID.cofre da=pigmento_rocio:1+pocion:1
 ; puzle llena cuando=pila.pulsado hace=cano.abrir_cauce(0.8,20)''',
      pruebas='''
 solucion A: golpe agua pila con flecha desde 3:5 | espera balsa atracada | espera alcanzable cofre | max 40 | abre cofre
@@ -186,7 +186,7 @@ sala('gs_forja', titulo='La forja', tipo='premio', necesita='agua+flecha | agua'
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+tonico_tinta:1
+; pieza cofre cofre 4 1 modelo=raro abierto=$NIVEL.$ID.cofre da=bomba_resina:2+carbon:2
 ; pieza rj puerta 4 2 modelo=reja
 ; pieza umbral pulsador 4 2 modo=presencia pisada=si
 ; pieza pila pulsador 2 4 modo=agua rearme=5
@@ -218,7 +218,7 @@ sala('gs_carbonera', titulo='La carbonera', tipo='premio', necesita='agua | agua
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+carbon:2+resina:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza puente puente 4 4 celdas=4,4+4,5 arde=si reaviva=2.5
 ; pieza brasa brasero 6 6 encendido=si
@@ -247,7 +247,7 @@ sala('gs_cubo', titulo='La casa del aljibero', tipo='premio', necesita='agua+haz
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:20+musgo_cueva:2+pocion:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza cb colgante 2 4 tipo=cubo pide=2 chorro=1.8 dosis=5 lado=n
 ; puzle abre cuando=cb.tira hace=rj.abrir''',
@@ -304,7 +304,7 @@ sala('gs_acequia', titulo='La acequia tapiada', tipo='premio', necesita='agua+fl
 ; pieza ra seto 6 6 rebrota=raices_acequia
 ; pieza rb seto 7 6 rebrota=raices_acequia
 ; puzle ramal cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
-; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1''',
+; pieza cofre cofre 2 1 modelo=raro aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=pigmento_carmesi:1+tonico_tinta:1''',
      pruebas='''
 solucion A: golpe agua 6:5 con flecha+rebote desde 4:2 | espera pila activo | max 6 | abre cofre
 solucion B: golpe fuego 7:6 con linea_z+linea_z+linea_z desde 7:7 | espera ra consumido | espera rb consumido | max 8 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre
@@ -364,7 +364,7 @@ sala('gs_caneria', titulo='La cañería enterrada', tipo='premio', necesita='agu
 ; pieza pila pulsador 7 4 modo=agua
 ; puzle ramal_a cuando=toma.activado hace=flag.poner($NIVEL.$ID.ramal)
 ; puzle ramal_b cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
-; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+tonico_tinta:1''',
+; pieza cofre cofre 2 1 modelo=epico aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=gema_rocio:1''',
      pruebas='''
 solucion A: golpe agua 4:3 con flecha+raido desde 2:3 | espera toma activo | max 6 | abre cofre
 solucion B: lleva ba 4:6 desde 3:6 | golpe fuego 4:6 con flecha desde 1:6 | espera tabique roto | max 8 | cruza 3:6 a 6:6 | golpe agua pila con flecha desde 7:6 | espera pila activo | max 5
@@ -414,7 +414,7 @@ sala('gs_ronda', titulo='Las bocas de fuego', tipo='premio', necesita='agua+flec
 ; pieza ro roca_empujable 5 6 tam=mediana
 ; pieza pila pulsador 5 1 modo=agua
 ; puzle ramal cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
-; pieza cofre cofre 3 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1''',
+; pieza cofre cofre 3 1 modelo=epico aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=gema_resina:1''',
      pruebas='''
 solucion A: reposo 4 | golpe agua boca_a con flecha desde 2:6 | reposo 0.8 | cruza 2:6 a 3:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5 | abre cofre
 solucion B: reposo 4 | empuja ro n 1 | cruza 6:6 a 6:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5
@@ -564,7 +564,7 @@ sala('gt_cocinas', titulo='Las cocinas', tipo='premio', necesita='agua+haz | agu
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1
+; pieza cofre cofre 4 1 modelo=raro abierto=$NIVEL.$ID.cofre da=baba_limo:2
 ; pieza br brasas 1 3 celdas=1,3..7,5
 ; pieza l1 limo 4 4 elemento=fuego''',
      pruebas='''

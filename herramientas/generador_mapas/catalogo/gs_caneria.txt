@@ -32,4 +32,4 @@
 ; pieza pila pulsador 7 4 modo=agua
 ; puzle ramal_a cuando=toma.activado hace=flag.poner($NIVEL.$ID.ramal)
 ; puzle ramal_b cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
-; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+tonico_tinta:1
+; pieza cofre cofre 2 1 modelo=epico aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=gema_rocio:1

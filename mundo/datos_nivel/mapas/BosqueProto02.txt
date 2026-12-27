@@ -100,7 +100,7 @@
 ; pieza a_salida_1 salida 1 28 a=Bosque01Prototipo01:llegada_b2
 ; pieza desde_proto01 entrada 3 28
 ; 20/12 (DECISIONES_VIGENTES §2: Bosque 02 = buscar): cofre legendario del glifo, en el claro de la entrada y antes de su puzle (buscar_farol_movil)
-; pieza b2_cofre_buscar cofre 5 26 modelo=legendario glifo=buscar abierto=bosqueproto02.buscar.cofre da=oro:30+pocion:1
+; pieza b2_cofre_buscar cofre 5 26 modelo=legendario glifo=buscar abierto=bosqueproto02.buscar.cofre
 ; zona 78,3..86,9 bosque mezcla=0.5 nombre=lugar_porton_leno rotulo=El_portón_de_leño botin=bosque
 ; pieza cat1_leno_0 decorado 78 4 modelo=empalizada_sumicio dz=-0.5 solido=si
 ; pieza cat1_leno_1 decorado 79 4 modelo=empalizada_sumicio dz=-0.5 solido=si
@@ -137,7 +137,7 @@
 ; pieza cat2_helecho_c decorado 59 75 modelo=lost_fern_a dz=-0.3 escala=1.8
 ; pieza cat2_flor_a decorado 57 72 modelo=lost_violetflowercluster dx=0.3 escala=4
 ; pieza cat2_flor_b decorado 54 70 modelo=lost_violetflowercluster escala=4
-; pieza cat2_cofre cofre 60 72 abierto=bosqueproto02.cat2.lugar.cofre da=oro:45+pocion:1
+; pieza cat2_cofre cofre 60 72 modelo=raro abierto=bosqueproto02.cat2.lugar.cofre da=panal:1+baya:1
 ; zona 38,48..42,52 bosque mezcla=0.5 nombre=lugar_apostadero_biosbardo rotulo=El_apostadero botin=bosque
 ; pieza cat3_pena_a decorado 40 48 modelo=roca_est_musgo_0 escala=1.3 dz=0.1
 ; pieza cat3_pena_b decorado 41 48 modelo=roca_est_musgo_4 dx=0.3 dz=0.2
@@ -150,7 +150,7 @@
 ; pieza cat3_helecho_c decorado 42 49 modelo=lost_fern_a dx=0.2 escala=1.8
 ; pieza cat3_farol brasero 38 50
 ; puzle cat3_luz cuando=cat3_farol.encendido hace=flag.poner(lugarapostadero.lugar.luz)
-; pieza cat3_nota cofre 40 50 aparece_si=flag.lugarapostadero.lugar.luz abierto=lugarapostadero.lugar.nota da=oro:15
+; pieza cat3_nota cofre 40 50 aparece_si=flag.lugarapostadero.lugar.luz abierto=lugarapostadero.lugar.nota da=pluma:2
 ; puzle cat3_leida cuando=cat3_nota.abierto hace=flag.poner(global.biosbardo.nota)
 ; zona 61,42..69,50 bosque mezcla=0.5 nombre=lugar_foxo_lobo rotulo=El_foxo_del_lobo botin=bosque
 ; pieza cat4_foso cuenca 64 44 celdas=64,44..66,45
@@ -172,7 +172,7 @@
 ; pieza cat4_lb2 loberno 68 48
 ; pieza cat4_lb3 loberno 65 47
 ; pieza cat4_vg vigia 63 46 de=61,44..69,50 flag=bosqueproto02.cat4.lugar.limpio sale=no
-; pieza cat4_cofre cofre 65 43 modelo=epico abre_si=flag.bosqueproto02.cat4.lugar.limpio abierto=bosqueproto02.cat4.lugar.cofre da=oro:60+tonico_tinta:1
+; pieza cat4_cofre cofre 65 43 modelo=epico abre_si=flag.bosqueproto02.cat4.lugar.limpio abierto=bosqueproto02.cat4.lugar.cofre da=atuendo_lobo:1
 ; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera rocas_dos_placas (cat5), puente_aliviadero (cat8: ahora arroyo con vado de piedras en 16-17,49-50) y peso_y_brasero (cat13). Los cofres de cat5 y cat13 quedan al alcance
 ; 22/12 (Pablo: «Sí, los dos»): La cornisa, en el claro que dejó libre puente_aliviadero. Combate en alto: a los de arriba les duele caer por el borde; la roca y el barril ayudan
 ; desnivel 15 43 22 45
@@ -180,19 +180,19 @@
 ; pieza cat8_barril barril 16 44
 ; pieza cat8_roca roca_empujable 20 45 tam=mediana
 ; pieza cat8_vigia vigia 22 48 de=13,42..24,48 flag=bosqueproto02.cat8.limpio
-; pieza cat8_cofre cofre 18 43 aparece_si=flag.bosqueproto02.cat8.limpio abierto=bosqueproto02.cat8.cofre da=oro:50
+; pieza cat8_cofre cofre 18 43 aparece_si=flag.bosqueproto02.cat8.limpio abierto=bosqueproto02.cat8.cofre da=oro:40+colmillo_goblin:2+pocion:1
 ; 22/12: La poza. El muro esta al lado del camino del barril y al final hay agua: pararlo con la roca, acertar con la mecha o hacerlo pasar junto a la zarza ardiendo
 ; pieza cat5_barril barril 20 75
 ; pieza cat5_zarza seto 17 76
 ; pieza cat5_muro muro 16 74 golpes=6
 ; pieza cat5_roca roca_empujable 15 77 tam=pequena
 ; muros_ruina 15 72 17 74 cierra
-; pieza cat5_cofre cofre 16 73 abierto=bosqueproto02.cat5.cofre da=oro:40+pocion:1
+; pieza cat5_cofre cofre 16 73 modelo=raro abierto=bosqueproto02.cat5.cofre da=alga_cueva:2+panal:1
 ; pieza cat6_roca roca_empujable 49 26 tam=pequena
 ; pieza cat6_seto seto 50 26
 ; pieza cat6_placa pulsador 51 26 modo=presencia peso=1
 ; puzle cat6_marca cuando=cat6_placa.pulsado hace=flag.poner(bosqueproto02.cat6.hecho)
-; pieza cat6_cofre cofre 51 24 aparece_si=flag.bosqueproto02.cat6.hecho abierto=bosqueproto02.cat6.cofre da=oro:35+pocion:1
+; pieza cat6_cofre cofre 51 24 aparece_si=flag.bosqueproto02.cat6.hecho abierto=bosqueproto02.cat6.cofre da=oro:20+raiz:2
 ; pieza cat7_foso cuenca 30 7 celdas=30,7..32,9 nivel=0.35 estable=si
 ; pieza cat7_manantial manantial 30 7 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat7_riego pulsador 29 11 modo=agua rearme=2
@@ -200,9 +200,9 @@
 ; pieza cat7_tapon compuerta 32 10 abre_con=fuego vertical=no
 ; pieza cat7_desague cuenca 32 11 fijo=0.02
 ; pieza cat7_balsa balsa 32 7 ruta=31,7+30,7+30,8+30,9 cofre=cat7_cofre calado=0.5 vel=1.5
-; pieza cat7_cofre cofre 32 7 abierto=bosqueproto02.cat7.cofre da=oro:40
+; pieza cat7_cofre cofre 32 7 modelo=raro abierto=bosqueproto02.cat7.cofre da=flor_chispa:1+flor_rocio:1
 ; pieza cat9_luces contador 72 24 de=70,24+74,24+72,26 modelo=totem
-; pieza cat10_cofre cofre 60 7 abierto=bosqueproto02.cat10.cofre da=oro:30+pocion:1
+; pieza cat10_cofre cofre 60 7 abierto=bosqueproto02.cat10.cofre da=oro:20+carbon:2
 ; pieza cat10_muro muro 60 8 golpes=2
 ; 22/12 (Pablo: «Monta puzzles integrando la fisica»): La corredoira de la polvora. El barril ya no nace pegado al muro: hay que mandarlo rodando
 ; pieza cat10_barril barril 60 13
@@ -210,11 +210,11 @@
 ; pieza cat11_gotera trampa_dragon 10 8 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no cerca=12
 ; pieza cat11_brasero brasero 10 11
 ; pieza cat11_cuerda cuerda 13 9
-; pieza cat11_cofre cofre 14 11 abre_si=cat11_brasero.encendido abierto=bosqueproto02.cat11.cofre da=oro:35+pocion:1
+; pieza cat11_cofre cofre 14 11 modelo=raro abre_si=cat11_brasero.encendido abierto=bosqueproto02.cat11.cofre da=pigmento_carmesi:1
 ; puzle cat11_corta cuando=cat11_cuerda.rota hace=cat11_gotera.apagar
 ; pieza cat12_vag vagoneta 27 35 rieles=24,33..27,33+27,34..27,35
 ; pieza cat12_placa pulsador 24 33 modo=presencia peso=3
-; pieza cat12_cofre cofre 25 35 aparece_si=cat12_placa.activo abierto=bosqueproto02.cat12.cofre da=oro:40
+; pieza cat12_cofre cofre 25 35 aparece_si=cat12_placa.activo abierto=bosqueproto02.cat12.cofre da=oro:30+mineral_veta:1
 ; 22/12: El claro de los tocones. La reja solo aguanta abierta con peso en la placa; el barril rueda y se para donde choca
 ; pieza cat13_barril barril 33 73
 ; pieza cat13_roca roca_empujable 38 71 tam=pequena
@@ -226,16 +226,16 @@
 ; muros_ruina 34 68 36 71 cierra
 ; puzle cat13_abre cuando=cat13_placa.pulsado hace=cat13_verja.abrir
 ; puzle cat13_cierra cuando=cat13_placa.soltado hace=cat13_verja.cerrar
-; pieza cat13_cofre cofre 35 69 abierto=bosqueproto02.cat13.cofre da=oro:40+pocion:1
+; pieza cat13_cofre cofre 35 69 modelo=raro abierto=bosqueproto02.cat13.cofre da=bomba_resina:1+bomba_humo:1
 ; pieza cat14_br brasero 66 62 ruta=67,62+68,62+69,62+70,62+71,62+72,62 vel=2.5
 ; puzle cat14_marca cuando=cat14_br.encendido hace=flag.poner(bosqueproto02.cat14.hecho)
-; pieza cat14_cofre cofre 71 66 aparece_si=flag.bosqueproto02.cat14.hecho abierto=bosqueproto02.cat14.cofre da=oro:40+pocion:1
+; pieza cat14_cofre cofre 71 66 modelo=epico aparece_si=flag.bosqueproto02.cat14.hecho abierto=bosqueproto02.cat14.cofre da=fragmento_tintero:1
 ; pieza a_salida_2 salida 82 2 a=MonteSumicio:desde_fraga
 ; pieza desde_proto02 entrada 82 5
 ; pieza camp1_vigia vigia 85 52 de=84,51..90,56 flag=bosqueproto02.campamento_1.limpio
-; pieza camp1_cofre cofre 87 53 modelo=epico aparece_si=flag.bosqueproto02.campamento_1.limpio abierto=bosqueproto02.campamento_1.cofre da=nucleo_eco:1
+; pieza camp1_cofre cofre 87 53 modelo=epico aparece_si=flag.bosqueproto02.campamento_1.limpio abierto=bosqueproto02.campamento_1.cofre da=nucleo_eco:1+oro:60
 ; zona 84,51..90,56 fuego mezcla=1 id=campamento_1 titulo=El_campamento_rateiro botin=campamento
-; pieza jefe1_cofre cofre 84 36 modelo=legendario aparece_si=flag.bosqueproto02.jefe1.limpio+flag.fraga.caza.acorazado abierto=bosqueproto02.jefe1.cofre da=oro:150+pocion_grande:2+fragmento_savia:1
+; pieza jefe1_cofre cofre 84 36 modelo=epico aparece_si=flag.bosqueproto02.jefe1.limpio+flag.fraga.caza.acorazado abierto=bosqueproto02.jefe1.cofre da=fragmento_savia:1+oro:80
 ; pieza jefe1_vigia vigia 79 31 de=79,31..89,43 flag=bosqueproto02.jefe1.limpio
 ; pieza jarron_1 jarron 9 23 botin=zona
 ; pieza jarron_2 jarron 12 27 botin=zona
@@ -292,7 +292,7 @@
 ; muros_ruina 82 60 84 62 cierra
 ; desnivel 78 63 82 65
 ; rampa 79 66 80 67 n
-; pieza cat20_cofre cofre 83 61 abierto=bosqueproto02.cat20.cofre da=oro:50
+; pieza cat20_cofre cofre 83 61 abierto=bosqueproto02.cat20.cofre da=oro:25+esporas:2+pocion:1
 ; pieza cat20_mu muro 83 62 golpes=6
 ; pieza cat20_ba barril 80 63
 ; 22/12 (Pablo: «mete el resto de salas»): El contrapeso (cu_contrapeso)
@@ -302,7 +302,7 @@
 ; desnivel 65 33 68 33 2
 ; desnivel 66 34 68 34 2
 ; pieza cat21_el ascensor 65 34 plato=65,35 pide=1 niveles=2 vel=0.6
-; pieza cat21_cofre cofre 68 33 abierto=bosqueproto02.cat21.cofre da=oro:40
+; pieza cat21_cofre cofre 68 33 abierto=bosqueproto02.cat21.cofre da=oro:25+resina:2
 ; pieza cat21_ro roca_empujable 67 35 tam=pequena
 ; pieza cat21_ja jarron 68 38 botin=nada
 ; pieza cat21_jb jarron 61 38 botin=nada

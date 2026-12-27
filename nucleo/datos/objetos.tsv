@@ -129,7 +129,7 @@ esencia_resina	Esencia de fuego	consumible	comun	9	-	0	infundir	-	todas	cristal	
 esencia_baba	Esencia de tierra	consumible	comun	9	-	0	infundir	-	todas	cristal	#EBAD59	-	nuevo	Con la guardia alzada, pulsa 2 para infundir el brazal durante 8 s. Anula el retroceso al bloquear.	-
 esencia_humo	Esencia de humo	consumible	comun	9	-	0	infundir	-	todas	cristal	#C299FF	-	nuevo	Con la guardia alzada, pulsa 3 para infundir el brazal durante 8 s. Ciega a los enemigos.	-
 esencia_rocio	Esencia de agua	consumible	comun	9	-	0	infundir	-	todas	cristal	#45F8E3	-	nuevo	Con la guardia alzada, pulsa 4 para infundir el brazal durante 8 s. Moja y reduce un 35 % el coste de bloquear impactos.	-
-gema_resina	Gema de fuego	clave	legendario	1	-	0	clave	-	bosque	cristal	#FF7315	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de fuego.	-
-gema_baba	Gema de tierra	clave	legendario	1	-	0	clave	-	cueva	cristal	#E3A34E	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de tierra.	-
-gema_humo	Gema de humo	clave	legendario	1	-	0	clave	-	bosque	cristal	#BB57FF	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de humo.	-
-gema_rocio	Gema de agua	clave	legendario	1	-	0	clave	-	bosque	cristal	#21E5FF	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de agua.	-
+gema_resina	Gema de fuego	clave	epico	1	-	0	clave	-	bosque	cristal	#FF7315	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de fuego.	-
+gema_baba	Gema de tierra	clave	epico	1	-	0	clave	-	cueva	cristal	#E3A34E	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de tierra.	-
+gema_humo	Gema de humo	clave	epico	1	-	0	clave	-	bosque	cristal	#BB57FF	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de humo.	-
+gema_rocio	Gema de agua	clave	epico	1	-	0	clave	-	bosque	cristal	#21E5FF	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de agua.	-

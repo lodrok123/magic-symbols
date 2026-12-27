@@ -22,7 +22,7 @@
 #.......#
 #.......#
 ####.####
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:20+musgo_cueva:2+pocion:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza cb colgante 2 4 tipo=cubo pide=2 chorro=1.8 dosis=5 lado=n
 ; puzle abre cuando=cb.tira hace=rj.abrir

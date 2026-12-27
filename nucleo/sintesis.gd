@@ -154,6 +154,31 @@ static func es_conocida(id: String) -> bool:
 	return true
 
 
+## Las recetas que enseña la flag `flag` (`se_conoce = flag:<flag>`), en el orden de la tabla.
+static func recetas_de_flag(flag: String) -> Array[String]:
+	var res: Array[String] = []
+	if flag == "":
+		return res
+	for id in BD.recetas():
+		var cond: String = String((BD.recetas()[id] as Dictionary).get("se_conoce", ""))
+		if cond.begins_with("flag:") and cond.substr(5).strip_edges() == flag:
+			res.append(String(id))
+	return res
+
+
+## Apunta YA las recetas de `flag` (27/12/2026: el cofre enseña su receta al abrirse, sin esperar a que se abra el taller) y devuelve solo las NUEVAS.
+## No mira la flag: quien llama sabe que la va a poner (el cofre da el botín y avisa justo antes de ponerla).
+static func aprender_de_flag(flag: String) -> Array[String]:
+	var nuevas: Array[String] = []
+	for id in recetas_de_flag(flag):
+		if Partida.recetas_conocidas.has(id):
+			continue
+		Partida.recetas_conocidas.append(id)
+		i().descubierta.emit(id)
+		nuevas.append(id)
+	return nuevas
+
+
 ## Evalúa una condición de `se_conoce` SIN apuntar nada. Una condición que no se entiende no se cumple (y avisa por consola: sería una errata de la tabla).
 static func cumple_se_conoce(id: String, cond: String) -> bool:
 	if cond == "siempre":

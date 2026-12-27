@@ -3,7 +3,7 @@ extends "res://herramientas/prueba_niveles_cueva_ruinas.gd"
 ## la arena del Xigantón (71,3..80,12, retocada a mano en el .txt). Sin ventana, con la escena de verdad:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_xiganton_cueva_ruta.gd
 ## 1. la arena es suelo en el juego y el nicho de la salida queda tras la puerta; 2. el Xigantón está montado como jefe; 3. se llega andando a la arena;
-## 4. al caer el jefe la puerta se abre y aparece el cofre, que da la savia y el tercer hueco (engarce_glifo). Acaba con «FALLOS: n».
+## 4. al caer el jefe la puerta se abre y aparece el cofre, que da el tercer hueco (engarce_glifo) y la savia. Acaba con «FALLOS: n».
 const NIVEL: String = "Cueva_Terrafina"
 const ARENA := Rect2i(71, 3, 10, 10)
 const OCUPADAS: Array = [Vector2i(77, 4), Vector2i(73, 7), Vector2i(78, 7), Vector2i(78, 9), Vector2i(77, 12), Vector2i(76, 8), Vector2i(74, 3)]   ## jefe, columnas, jarron, cofre, vigia
@@ -67,7 +67,7 @@ func _escenario() -> void:
 	var puerta: Node = pz.nodo("jefe1_puerta") if pz != null else null
 	_ok("2 la puerta de la salida empieza cerrada", puerta != null and not bool(puerta.get("abierta")))
 	var cofre: Node = pz.nodo("jefe1_cofre") if pz != null else null
-	_ok("2 el cofre del jefe da la savia y el tercer hueco", txt.contains("jefe1_cofre cofre") and txt.contains("da=fragmento_savia:1+engarce_glifo:1"))
+	_ok("2 el cofre del jefe da la savia y el tercer hueco", txt.contains("jefe1_cofre cofre") and txt.contains("abierto=cueva_terrafina.jefe1.cofre da=engarce_glifo:1+fragmento_savia:1"))
 	# 3 · Se llega andando y, dos casillas dentro, salta la presentación: la boca se cierra.
 	var disparos: Array = []
 	var camara_juego := root.get_camera_3d()

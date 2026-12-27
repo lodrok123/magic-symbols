@@ -31,4 +31,4 @@
 ; pieza ra seto 6 6 rebrota=raices_acequia
 ; pieza rb seto 7 6 rebrota=raices_acequia
 ; puzle ramal cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
-; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1
+; pieza cofre cofre 2 1 modelo=raro aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=pigmento_carmesi:1+tonico_tinta:1

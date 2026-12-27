@@ -66,7 +66,7 @@
 ; pieza cat2_pila pulsador 9 6 modo=agua
 ; puzle cat2_ramal_a cuando=cat2_toma.activado hace=flag.poner(gondprision.gs_caneria.ramal)
 ; puzle cat2_ramal_b cuando=cat2_pila.pulsado hace=flag.poner(gondprision.gs_caneria.ramal)
-; pieza cat2_cofre cofre 4 3 aparece_si=flag.gondprision.gs_caneria.ramal abierto=gondprision.gs_caneria.cofre da=oro:50+tonico_tinta:1
+; pieza cat2_cofre cofre 4 3 modelo=epico aparece_si=flag.gondprision.gs_caneria.ramal abierto=gondprision.gs_caneria.cofre da=gema_rocio:1
 ; atrezo go_estela 3 6 dx=-1.10 dz=0.00 giro=30 bloquea=si
 ; atrezo go_candil 5 2 dz=0.66 dy=0.95 luz=si
 ; atrezo calca_espiral_suelo 4 8
@@ -99,7 +99,7 @@
 ; pieza cat4_ra seto 17 8 rebrota=raices_acequia
 ; pieza cat4_rb seto 18 8 rebrota=raices_acequia
 ; puzle cat4_ramal cuando=cat4_pila.pulsado hace=flag.poner(gondprision.gs_acequia.ramal)
-; pieza cat4_cofre cofre 13 3 aparece_si=flag.gondprision.gs_acequia.ramal abierto=gondprision.gs_acequia.cofre da=oro:50+pocion:1
+; pieza cat4_cofre cofre 13 3 modelo=raro aparece_si=flag.gondprision.gs_acequia.ramal abierto=gondprision.gs_acequia.cofre da=pigmento_carmesi:1+tonico_tinta:1
 ; atrezo go_derrumbe 12 9 dx=-0.75 dz=0.75 giro=90 bloquea=si
 ; atrezo go_candil 13 2 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_04 15 2 dz=0.40 dy=1.2 escala=0.9
@@ -125,7 +125,7 @@
 ; pieza cat6_ro roca_empujable 37 8 tam=mediana
 ; pieza cat6_pila pulsador 37 3 modo=agua
 ; puzle cat6_ramal cuando=cat6_pila.pulsado hace=flag.poner(gondprision.gs_ronda.ramal)
-; pieza cat6_cofre cofre 35 3 aparece_si=flag.gondprision.gs_ronda.ramal abierto=gondprision.gs_ronda.cofre da=oro:50+pocion:1
+; pieza cat6_cofre cofre 35 3 modelo=epico aparece_si=flag.gondprision.gs_ronda.ramal abierto=gondprision.gs_ronda.cofre da=gema_resina:1
 ; atrezo go_derrumbe 39 3 dx=0.75 dz=-0.75 giro=-90 bloquea=si
 ; atrezo go_candil 36 2 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 34 2 dz=0.32 dy=0.75
@@ -188,7 +188,7 @@
 ; pieza vasija_3 jarron 34 24 botin=zona
 
 ; ---- LAS COCINAS (gt_cocinas) · Las cocinas de la prisión siguen encendidas: un limo de fuego vive en las brasas y las aviva. El cofre del cocinero quedó al otro lado. ----
-; pieza cat7_cofre cofre 20 29 abierto=gondprision.gt_cocinas.cofre da=oro:50+pocion:1
+; pieza cat7_cofre cofre 20 29 modelo=raro abierto=gondprision.gt_cocinas.cofre da=baba_limo:2
 ; pieza cat7_br brasas 17 31 celdas=17,31..23,33
 ; pieza cat7_l1 limo 20 32 elemento=fuego
 ; pieza cat7_perol adorno_go 17 30 modelo=go_perol giro=0 dx=-0.45 dz=-0.65

@@ -22,7 +22,7 @@
 #.......#
 #.......#
 ####.####
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+huevo_asado:1+seta_asada:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza cp colgante 2 4 tipo=contrapeso lado=n
 ; pieza placa pulsador 6 5 modo=presencia peso=1

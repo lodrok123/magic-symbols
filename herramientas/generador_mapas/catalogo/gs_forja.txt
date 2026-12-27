@@ -24,7 +24,7 @@
 #.......#
 #.......#
 ####.####
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+tonico_tinta:1
+; pieza cofre cofre 4 1 modelo=raro abierto=$NIVEL.$ID.cofre da=bomba_resina:2+carbon:2
 ; pieza rj puerta 4 2 modelo=reja
 ; pieza umbral pulsador 4 2 modo=presencia pisada=si
 ; pieza pila pulsador 2 4 modo=agua rearme=5

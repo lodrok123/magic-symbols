@@ -92,8 +92,10 @@ static func nuevo() -> Estado:
 
 # Orden físico del brazal, compartido con la selección 1–4.
 const GEMAS := ["gema_resina", "gema_baba", "gema_humo", "gema_rocio"]
-const COFRES_GEMAS := ["bosque01prototipo01.cats5.cofre", "cuevaterrafinaprototipo01.jefe1.cofre", "bosque01prototipo01.cats10.lugar.cofre", "lugarapostadero.lugar.glifo"]
-const PISTAS_GEMAS := ["Bosque · Cofre del muro", "Terra Fina · Cofre del jefe", "Bosque · Cofre del rebote", "Apostadero · Cofre de búsqueda"]
+# 27/12/2026 (reparto de cofres): el cofre de la ruta que da cada gema. Al cargar, un cofre de esta lista ya abierto devuelve su gema (`Partida`), así que aquí
+# solo pueden estar los que la dan en su `da=`. La de humo no la da ningún cofre de la ruta (""). Los cofres viejos (Bosque 01, etc.) ya no dan gema.
+const COFRES_GEMAS := ["gondprision.gs_ronda.cofre", "gondladera.cats5.cofre", "", "gondprision.gs_caneria.cofre"]
+const PISTAS_GEMAS := ["Prisión Moura · Las bocas de fuego", "Ladera · El montacargas", "Todavía no se encuentra", "Prisión Moura · La cañería enterrada"]
 
 func engarzada(i: int) -> bool:
 	return i>=0 and i<GEMAS.size() and cuenta(GEMAS[i])>0

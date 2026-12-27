@@ -22,6 +22,6 @@
 #.......#
 #.......#
 ####.####
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+tonico_tinta:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+panal:1+pocion:1
 ; pieza muro muro 4 2 golpes=2
 ; pieza ba barril 1 6 tam=pequeno

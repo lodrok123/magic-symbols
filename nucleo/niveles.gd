@@ -83,13 +83,16 @@ const RUTA_DEMO: Array = [
 const HECHIZOS_RUTA: Dictionary = {
 	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
 	# 20/12/2026 (Pablo: «tierra después de Ruinas 01»): la tierra también sale del arranque; se gana en la cima de la Torre da Hedra (Gondemunde). Hasta el Canouro, solo fuego.
-	# 20/12/2026 (DECISIONES_VIGENTES §2, «Glifos que se ganan en la ruta»): cada nivel arranca SOLO con lo ganado antes. La cueva da fuego, flecha, haz y muro (el muro, de 2 glifos:
-	# allí hay 2 huecos; su cofre propio en la sala del rostro está por decidir, PROPUESTA_MURO_TERRAFINA, así que de momento llega en el libro de partida). `raido` (el pulso) no tiene
-	# sitio decidido y se queda aquí. `suelo` y `rebote` y `buscar` ya NO vienen de la cueva: salen de un cofre `glifo=…` de su nivel (el global.glifo.* los guarda para los niveles de después):
+	# 20/12/2026 (DECISIONES_VIGENTES §2, «Glifos que se ganan en la ruta»): cada nivel arranca SOLO con lo ganado antes. La cueva da fuego, flecha y haz. `raido` (el pulso) no tiene
+	# sitio decidido y se queda aquí. `muro`, `suelo`, `rebote` y `buscar` NO vienen de la cueva: salen de un cofre `glifo=…` de su nivel (el global.glifo.* los guarda para los niveles de después):
+	#   · muro (de 2 glifos: en la cueva hay 2 huecos): Cueva de Terra Fina, cofre legendario del claro del tesoro (Cueva_Terrafina, cofre_m1; 27/12/2026, antes daba el haz, que ya
+	#     estaba en el libro). El Bosque 01 lo lleva además en su kit, para que quien se salte ese cofre no se quede sin él en sus puzles de muro (mismo criterio que el agua en Ruinas_01).
 	#   · rebote: Bosque 01, cofre legendario de la laxe del laberinto (Bosque01Prototipo01, cats10_cofre).
 	#   · buscar: Bosque 02, cofre legendario del claro de la entrada (BosqueProto02, b2_cofre_buscar).
 	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (PuestoLeonardo, b3_cofre_suelo).
-	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "raido"]},
+	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "raido"]},
+	# 27/12/2026: el muro, para quien no abriera el cofre del claro del tesoro de la cueva (vale para este nivel y los de después).
+	"Bosque01Prototipo01": {"glifos": ["muro"]},
 	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
 	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).
 	"Ruinas_01": {"sellos": ["agua"]},

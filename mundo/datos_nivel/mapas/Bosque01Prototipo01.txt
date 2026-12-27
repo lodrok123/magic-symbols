@@ -140,7 +140,7 @@
 ; pieza cats10_pena_f11 decorado 15 29 modelo=roca_est_musgo_0 giro=-160 escala=1.4
 ; pieza cats10_pena_f12 decorado 13 29 modelo=roca_est_musgo_2 giro=160 escala=1.4
 ; pieza cats10_laberinto decorado 14 26 modelo=calca_petroglifo_suelo escala=3
-; pieza cats10_cofre cofre 14 26 modelo=legendario glifo=rebote abierto=bosque01prototipo01.cats10.lugar.cofre da=gema_humo:1
+; pieza cats10_cofre cofre 14 26 modelo=legendario glifo=rebote abierto=bosque01prototipo01.cats10.lugar.cofre
 ; pieza cats10_br_o brasero 17 23 encendido=si
 ; pieza cats10_br_e brasero 12 23 encendido=si
 ; pieza cats10_murete_a decorado 9 25 modelo=ss_wall_dmg_02 giro=-90 bajo=si
@@ -153,7 +153,7 @@
 ; pieza cats10_helecho_b decorado 11 29 modelo=lost_fern_a escala=1.8
 ; pieza cats10_flor_a decorado 16 29 modelo=lost_violetflowercluster dx=-0.3 escala=4
 ; pieza cats10_flor_b decorado 11 24 modelo=lost_violetflowercluster escala=4
-; pieza cats10_premio cofre 14 28 aparece_si=flag.bosque01prototipo01.cats10.lugar.hecho abierto=bosque01prototipo01.cats10.lugar.premio da=oro:40+tonico_tinta:1
+; pieza cats10_premio cofre 14 28 modelo=raro aparece_si=flag.bosque01prototipo01.cats10.lugar.hecho abierto=bosque01prototipo01.cats10.lugar.premio da=resina:2
 ; pieza cats1_zb seto 29 77 rebrota=cats1
 ; pieza cats1_za seto 29 78 rebrota=cats1
 ; pieza cats3_bt1 brasero 33 62 dura=2 modelo=pared
@@ -168,7 +168,7 @@
 ; pieza cats5_fita_c decorado 15 62 modelo=roca_est_musgo_2 giro=80 escala=1.3
 ; pieza cats5_fita_d decorado 21 62 modelo=roca_est_musgo_0 giro=-80 escala=1.3
 ; pieza cats5_petroglifo decorado 18 61 modelo=calca_petroglifo_suelo escala=2.4
-; pieza cats5_cofre cofre 18 61 abierto=bosque01prototipo01.cats5.cofre da=oro:40+pocion:1+gema_resina:1
+; pieza cats5_cofre cofre 18 61 abierto=bosque01prototipo01.cats5.cofre da=oro:20+raiz:2+pocion:1
 ; pieza cats5_helecho_a decorado 17 59 modelo=lost_fern_a escala=1.6
 ; pieza cats5_helecho_b decorado 19 59 modelo=lost_fern_a giro=90 escala=1.6
 ; pieza cats6_ra seto 17 51 rebrota=cats6
@@ -182,17 +182,17 @@
 ; pieza cats9_barril barril 22 23
 ; pieza cats9_puerta puerta 23 21 abierto=bosque01prototipo01.cats9.hecho
 ; puzle cats9_abre cuando=cats9_barril.explota hace=cats9_puerta.abrir
-; pieza cats9_cofre cofre 23 20 aparece_si=flag.bosque01prototipo01.cats9.hecho abierto=bosque01prototipo01.cats9.cofre da=oro:60+seta_asada:2
+; pieza cats9_cofre cofre 23 20 modelo=raro aparece_si=flag.bosque01prototipo01.cats9.hecho abierto=bosque01prototipo01.cats9.cofre da=esporas:2
 ; pieza cats11_mv0 decorado 8 15 modelo=ss_wall_dmg_02 giro=-90 bajo=si
 ; pieza cats11_br brasero 10 13
 ; puzle cats11_marca cuando=cats11_br.encendido hace=flag.poner(bosque01prototipo01.cats11.hecho)
-; pieza cats11_cofre cofre 5 13 aparece_si=flag.bosque01prototipo01.cats11.hecho abierto=bosque01prototipo01.cats11.cofre da=oro:40+pocion:1
+; pieza cats11_cofre cofre 5 13 aparece_si=flag.bosque01prototipo01.cats11.hecho abierto=bosque01prototipo01.cats11.cofre da=oro:20+flor_ardiente:1+resina:1
 ; muros_ruina 8 12 12 18
 ; pieza cats12_mv0 decorado 7 5 modelo=ss_wall_dmg_02 bajo=si
 ; pieza cats12_mv1 decorado 8 5 modelo=ss_wall_dmg_02 bajo=si
 ; pieza cats12_br brasero 11 4
 ; puzle cats12_marca cuando=cats12_br.encendido hace=flag.poner(bosque01prototipo01.cats12.hecho)
-; pieza cats12_cofre cofre 7 7 aparece_si=flag.bosque01prototipo01.cats12.hecho abierto=bosque01prototipo01.cats12.cofre da=oro:40+pocion:1
+; pieza cats12_cofre cofre 7 7 modelo=raro aparece_si=flag.bosque01prototipo01.cats12.hecho abierto=bosque01prototipo01.cats12.cofre da=pigmento_carmesi:1
 ; muros_ruina 6 3 12 7
 ; pieza a_salida_2 salida 33 9 a=BosqueProto02:desde_proto01
 ; pieza llegada_b2 entrada 33 7
@@ -232,7 +232,7 @@
 ; puzle torcido_cae_a cuando=torcido_ca.rota si=torcido_cb.rota hace=torcido_puente.tender
 ; puzle torcido_cae_b cuando=torcido_cb.rota si=torcido_ca.rota hace=torcido_puente.tender
 ; puzle torcido_marca cuando=torcido_puente.tendido hace=flag.poner(bosque01prototipo01.torcido.puente)
-; pieza torcido_cofre cofre 31 42 abierto=bosque01prototipo01.torcido.cofre da=oro:40
+; pieza torcido_cofre cofre 31 42 abierto=bosque01prototipo01.torcido.cofre da=oro:25+corteza:2
 ; zona 14,80..26,89 bosque mezcla=0.5 nombre=fr_cementerio rotulo=O_camposanto
 ; zona 25,33..37,40 bosque mezcla=0.5 nombre=pz_cu_vallecito rotulo=El_vallecito botin=bosque
 ; pieza fr_loberno loberno 18 84
@@ -256,6 +256,6 @@
 ; rampa 28 36 29 37 o
 ; rampa 31 36 32 37 e
 ; desnivel 33 34 33 37
-; pieza cats21_cofre cofre 33 34 abierto=bosque01prototipo01.cats21.cofre da=oro:40
+; pieza cats21_cofre cofre 33 34 abierto=bosque01prototipo01.cats21.cofre da=oro:20+seta:2+baya:1
 ; pieza cats21_mu muro 33 35 golpes=6
 ; pieza cats21_ba barril 27 36

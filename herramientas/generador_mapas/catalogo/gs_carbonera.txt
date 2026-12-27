@@ -25,7 +25,7 @@
 #.....T.#
 #.......#
 ####.####
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+carbon:2+resina:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza puente puente 4 4 celdas=4,4+4,5 arde=si reaviva=2.5
 ; pieza brasa brasero 6 6 encendido=si

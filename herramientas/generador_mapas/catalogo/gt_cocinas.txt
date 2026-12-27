@@ -24,6 +24,6 @@
 #.......#
 #.......#
 ####.####
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1
+; pieza cofre cofre 4 1 modelo=raro abierto=$NIVEL.$ID.cofre da=baba_limo:2
 ; pieza br brasas 1 3 celdas=1,3..7,5
 ; pieza l1 limo 4 4 elemento=fuego

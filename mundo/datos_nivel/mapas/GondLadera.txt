@@ -148,7 +148,7 @@
 ; pieza desde_gondemunde entrada 25 85 mira=n
 ; pieza a_gondemunde salida 25 87 a=Ruinas_01:casa_ladera marca=si rotulo=Gondemunde
 ; pieza sale_arriba salida 16 1 a=Ruinas_01:casa_ladera marca=si rotulo=Gondemunde
-; pieza cats1_cofre cofre 25 68 abierto=gondladera.cats1.cofre da=oro:40
+; pieza cats1_cofre cofre 25 68 abierto=gondladera.cats1.cofre da=oro:15+raiz:2+helecho:1
 ; pieza cats1_rj puerta 25 69 modelo=reja abierto=gondladera.cats1.reja
 ; pieza cats1_ro roca_empujable 14 69 tam=mediana
 ; pieza cats1_pl pulsador 15 71 modo=presencia peso=2
@@ -159,7 +159,7 @@
 ; desnivel 17 69 20 69
 ; desnivel 13 70 20 70
 ; rampa 21 69 22 70 o
-; pieza cats2_cofre cofre 14 56 abierto=gondladera.cats2.cofre da=oro:45
+; pieza cats2_cofre cofre 14 56 abierto=gondladera.cats2.cofre da=oro:30+pocion:1
 ; pieza cats2_mu muro 14 57 golpes=6
 ; pieza cats2_ba barril 8 58
 ; pieza cats2_ro roca_empujable 13 61 tam=pequena
@@ -171,10 +171,10 @@
 ; pieza cats3_rp roca_empujable 12 46 tam=pequena
 ; pieza cats3_ba barril 14 46
 ; pieza cats3_vg vigia 7 43 de=7,43..17,51 flag=gondladera.cats3.limpio
-; pieza cats3_cofre cofre 16 43 aparece_si=flag.gondladera.cats3.limpio abierto=gondladera.cats3.cofre da=oro:55
+; pieza cats3_cofre cofre 16 43 modelo=raro aparece_si=flag.gondladera.cats3.limpio abierto=gondladera.cats3.cofre da=jiron_escudo:2+balsamo_protector:1
 ; desnivel 7 46 15 47
 ; rampa 9 48 10 49 n
-; pieza cats4_cofre cofre 13 33 abierto=gondladera.cats4.cofre da=oro:45
+; pieza cats4_cofre cofre 13 33 abierto=gondladera.cats4.cofre da=oro:25+cristal_tierra:1+pocion:1
 ; pieza cats4_mu muro 12 33 golpes=3
 ; pieza cats4_ba barril 7 33
 ; pieza cats4_rj puerta 8 33 modelo=reja abierto=gondladera.cats4.reja
@@ -183,13 +183,13 @@
 ; desnivel 4 33 5 33
 ; rampa 6 33 7 33 o
 ; pieza cats5_el ascensor 19 22 plato=18,22 pide=2 niveles=2 vel=0.6
-; pieza cats5_cofre cofre 21 21 abierto=gondladera.cats5.cofre da=oro:60
+; pieza cats5_cofre cofre 21 21 modelo=epico abierto=gondladera.cats5.cofre da=gema_baba:1
 ; pieza cats5_rg roca_empujable 15 22 tam=mediana
 ; pieza cats5_rp roca_empujable 21 25 tam=pequena
 ; desnivel 13 20 15 22
 ; rampa 16 21 17 22 o
 ; desnivel 20 20 22 22 2
-; pieza tesoro cofre 16 7 abierto=gondladera.tesoro.cofre da=oro:60+pocion:1
+; pieza tesoro cofre 16 7 modelo=epico abierto=gondladera.tesoro.cofre da=fragmento_tintero:1
 ; zona 11,66..27,75 ruinas mezcla=0.5 nombre=gl_bancales rotulo=Los_bancales
 ; zona 5,54..21,64 ruinas mezcla=0.5 nombre=gl_calle rotulo=La_calle_de_los_toneles
 ; zona 5,41..19,52 ruinas mezcla=0.5 nombre=gl_patio rotulo=El_patio_hundido

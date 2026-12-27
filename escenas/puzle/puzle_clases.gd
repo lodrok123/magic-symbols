@@ -1087,10 +1087,17 @@ class CofrePuzle extends Node3D:
 					color = Objetos.color_calidad(que).lightened(0.6)
 			if entra < n:
 				sin_sitio = true
-		if not da.is_empty():
+		# 27/12/2026: la receta que enseña este cofre (`se_conoce = flag:<su flag>` en recetas.tsv) se aprende al abrirlo y va en el MISMO aviso, para que uno no tape al otro.
+		var nombres: PackedStringArray = []
+		for rid in Sintesis.aprender_de_flag(flag_abierto):
+			nombres.append(Sintesis.nombre_receta(rid))
+		if not da.is_empty() or not nombres.is_empty():
 			var lz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
 			if lz != null and lz.has_method("avisar"):
-				lz.call("avisar", "Cofre abierto: %s%s" % [", ".join(texto) if not texto.is_empty() else "vacío", " (la mochila está llena: lo demás se queda aquí)" if sin_sitio else ""], color)
+				var aviso: String = "Cofre abierto: %s%s" % [", ".join(texto) if not texto.is_empty() else "vacío", " (la mochila está llena: lo demás se queda aquí)" if sin_sitio else ""]
+				if not nombres.is_empty():
+					aviso += "\n%s: %s" % ["Receta nueva" if nombres.size() == 1 else "Recetas nuevas", ", ".join(nombres)]
+				lz.call("avisar", aviso, color)
 		return dado
 
 	## `sello=`: apunta el sello como ganado (vale para los demás niveles) y lo desbloquea ya. Avisa solo si era nuevo.
