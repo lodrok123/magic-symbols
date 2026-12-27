@@ -37,7 +37,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 ## Ruta de la demo y entrega
 
 - [RUTA_DEMO](RUTA_DEMO.md): la ruta, nivel a nivel.
-- [PLAN_PULIDO_RUTA_2026-12-26](PLAN_PULIDO_RUTA_2026-12-26.md): qué hay y qué falta de cada tramo.
+- [PLAN_PULIDO_RUTA_2026-12-26](PLAN_PULIDO_RUTA_2026-12-26.md): las decisiones de Pablo del 26/12 sobre la ruta y el tercer hueco. Superado en parte: la ruta que manda es la de [RUTA_DEMO](RUTA_DEMO.md).
 - [PLAN_BOSQUE03_CANOURO_2026-12-25](PLAN_BOSQUE03_CANOURO_2026-12-25.md): pulido del Bosque 03 y el Canouro (propuesta).
 - [PLAN_BOSQUE03_UNION_2026-12-24](PLAN_BOSQUE03_UNION_2026-12-24.md): un solo Bosque 03 con caseta, hojas y cuestas.
 - [PROCESO_DEMO](PROCESO_DEMO.md): cómo se prepara una demo jugable.

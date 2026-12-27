@@ -50,7 +50,7 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 	var coste: float = tinta.coste_efectivo(_coste_de(datos), Objetos.elemento_de(rune)) if tinta != null else _coste_de(datos)      # sin sobrecarga: `_coste_de` es el de la página
 	var res: Dictionary = vivo.haz_resultado
 	_haz_sost = {"pagina": int(datos["indice"]), "hechizo": hechizo.copiar(), "datos": datos, "origen": origen, "dir": dir, "vivo": vivo, "ventana": Hechizo.HAZ_DURA_S + hechizo.permanencia,
-		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
+		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "rumbos": res["rumbos"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
 		"largo": float(res.get("largo_cas", 0.0)), "t": 0.0, "t_paso": 0.0, "coste_s": coste * Hechizo.HAZ_SOSTENIDO_TINTA_S, "linaje": vivo.linaje}
 
 ## Pulsar otra vez la tecla del haz que se ve: empieza a sostenerlo. Devuelve false si no se puede (la jugadora está ocupada o herida): entonces la pulsación sigue su camino de siempre.
@@ -218,10 +218,11 @@ func _empujar_con_puas() -> void:
 	if d.length() < 0.001:
 		return
 	d = d.normalized()
+	var rumbos: Dictionary = (_haz_sost.get("estado", {}) as Dictionary).get("rumbos", {})
 	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
 		var obj: Object = instance_from_id(int(id))
 		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
-			obj.call("push", d, hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)
+			obj.call("push", rumbos.get(id, d), hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)      # 26/12: hacia donde iba el tramo que lo tocó
 
 ## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.
 func _terminar_haz_sostenido(motivo: String) -> void:

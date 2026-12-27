@@ -39,7 +39,7 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 | Nivel | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana allí |
 |---|---|---|---|
 | Cueva de Terra Fina | fuego | flecha | **haz**: cofre legendario tras el muro que vuela el barril (`cats8_cofre`, casilla 21,22). **muro**: cofre legendario del claro del tesoro, antes del Xigantón (`cofre_m1`, 64,14). Tercer hueco: cofre del Xigantón |
-| Bosque 01 | (igual) | + haz, muro y raido (los dos primeros, por si no se abrieron los cofres de la cueva) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
+| Bosque 01 | (igual) | + haz, muro y raido (los dos primeros, por si no se abrieron los cofres de la cueva) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`). Opcional (26/12): Las tres antorchas de la esquina (`cats22`), bajo «El paso al segundo bosque»; se resuelve con fuego + haz + rebote |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`) |
 | Bosque 03 | (igual) | (igual) | **suelo** (`b3_cofre_suelo`) y **Carga** (`b3_cofre_carga`, junto a la puerta de la casa) |
 | Cueva del Canouro | (igual) | (igual) | El **Brazal del Resguardo**, tras vencer al Canouro (`escenas/canouro_desenlace.gd`) |

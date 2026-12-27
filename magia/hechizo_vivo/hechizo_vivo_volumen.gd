@@ -1,3 +1,4 @@
+@abstract
 # HechizoVivo · volumen: las tandas de casillas y su camino, y lo que hace un volumen mientras vive (órbita, pilar, estallido).
 extends "res://magia/hechizo_vivo/hechizo_vivo_haz.gd"
 
@@ -548,6 +549,7 @@ func camino(origen: Vector2, d: Vector2, viaja: float, rebotes: int, atraviesa: 
 	var res: Array = []
 	golpes_camino = []
 	_celda_tope = SIN_TRAMO
+	_normal_tope = Vector3.ZERO
 	_trazo_completo = false
 	if lanz.mundo == null:
 		for k in range(1, int(floorf(viaja)) + 1):
@@ -561,6 +563,7 @@ func camino(origen: Vector2, d: Vector2, viaja: float, rebotes: int, atraviesa: 
 	var siguiente: float = cas
 	for tramo in tr["tramos"]:
 		_celda_tope = tramo.get("celda_choque", SIN_TRAMO)
+		_normal_tope = tramo.get("normal", Vector3.ZERO)
 		var a: Vector3 = tramo["desde"]
 		var b: Vector3 = tramo["hasta"]
 		var largo: float = a.distance_to(b)

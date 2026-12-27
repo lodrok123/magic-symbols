@@ -405,3 +405,23 @@ var _celda_cruce: Vector2i = Vector2i(-9999, -9999)   ## B5: la última casilla 
 signal terminado(causa: String, pos: Vector3, normal: Vector3, material: String)   ## causa = `motivo_fin`; normal = hacia fuera de lo que paró al proyectil; material = letra del mapa de la casilla (muro, suelo) o ""
 
 signal rebotado(pos: Vector3, normal: Vector3)
+
+## RAYO («haz», 21/10, decisión de Pablo): ᛁ `linea` + elemento. Un haz recto de la mano hacia `dir`, de `Hechizo.alcance_haz` m, que se PARA en casillas sólidas y barreras (el mismo `trazar` que el
+## desplazamiento) y aplica el golpe del elemento a TODO el recorrido a la vez: cada casilla recibe su estado de suelo (mojado, quemado, helado…) y cada enemigo o reactivo que cruza, el golpe UNA vez
+## (un haz perfora: no se detiene en el primero). No deja bloques, agua en la simulación ni zonas: el muro es de `barrera`. El dibujo (VfxElemento3D) llega por `hechizo_v2` con `volumen["haz"]`
+## ({desde: la mano, hasta: la punta a ras de suelo, ancho en u, alcance, largo}). Devuelve las casillas que recorre (mínimo 1: un haz contra una pared pegada también se dispara).
+##
+## 26/12/2026 (Pablo: «los hechizos deben adquirir las propiedades de los glifos que le pongas; las formas deben ser procedurales»): el haz ya no es UNA recta, es una CADENA de tramos
+## rectos (`_tramo_haz`), y cada glifo actúa sobre la cadena leyendo la propiedad del `Hechizo`, sin recetas de «haz + algo»:
+##   · `rebotes` (rebote): al parar en una pared o una barrera sale otro tramo reflejado, con su alcance entero (`REBOTE_RENUEVA_ALCANCE`), tantas veces como rebotes. Lo calcula `trazar`: la misma cara que la flecha.
+##   · `busca` (buscar): cada tramo, también el que sale de un rebote, se orienta al objetivo más cercano del mismo cono que la flecha (`_rumbo_buscado`). Sigue siendo recto: se gira entero, no se curva.
+##   · `copias` (repetición): el mismo abanico que las flechas (`salida_de_copia`), un haz por copia.
+## Lo que ya sabía hacer (perforar, permanencia, retorno, carga, sostener) lo hace cada tramo. Vale igual en la previsión, en el eco del retorno y en cada paso del haz sostenido.
+## A false (las pruebas lo cambian), el haz recto de antes.
+static var HAZ_HEREDA_GLIFOS: bool = true
+
+var _haz_cadena: Dictionary = {}          ## lo que comparten los tramos de una misma copia (ver `_materializar_haz`)
+
+var _haz_choque: Dictionary = {}          ## dónde acabó el último tramo contra algo que refleja: {p: Vector2, n: Vector3}; vacío si no chocó
+
+var _normal_tope: Vector3 = Vector3.ZERO  ## la cara contra la que se paró el último `camino` (cero: agotó el alcance)

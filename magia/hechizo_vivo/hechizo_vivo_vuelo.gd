@@ -157,24 +157,23 @@ func _choca_mundo() -> bool:
 func _choca_enemigos() -> bool:
 	return h.choca_con == 0 or (h.choca_con & Hechizo.CHOCA_ENEMIGOS) != 0
 
-## `busca`: gira la velocidad hacia el enemigo vivo más cercano del cono delante (`BUSCA_COS`, más abierto con más `busca`) y dentro de BUSCA_ALCANCE_CAS, hasta `busca × GIRO_BASE` rad/s.
-## Ignora a los ya golpeados en este tramo (así un hijo que encadena no vuelve al que acaba de herir).
-## 28/11: además, si el hechizo enciende braseros, también los braseros APAGADOS cuentan como blanco (el más cercano de enemigos y braseros).
-func _buscar(dt: float) -> void:
+## Hacia dónde tira `busca` desde `desde` mirando a `dir`: el vector unitario al objetivo más cercano del cono, o cero si no hay ninguno. Lo usan la flecha (que gira poco a poco) y cada
+## tramo del haz (que sale ya orientado, 26/12). `vistas`: casillas por las que el haz ya ha pasado, cuyos objetivos no vuelven a atraer. `alcance_cas`: hasta dónde ve (como mucho BUSCA_ALCANCE_CAS).
+func _rumbo_buscado(desde: Vector3, dir: Vector3, vistas: Dictionary = {}, alcance_cas: float = BUSCA_ALCANCE_CAS) -> Vector3:
 	if lanz == null or not lanz.is_inside_tree():
-		return
-	var dir: Vector3 = v.normalized()
+		return Vector3.ZERO
+	var alcance: float = minf(alcance_cas, BUSCA_ALCANCE_CAS) * Terreno3D.casilla
 	var mejor: Vector3 = Vector3.ZERO
 	var mejor_d: float = INF
 	var cos_cono: float = lerpf(BUSCA_COS, BUSCA_COS - 2.0 * BUSCA_COS_POR_NIVEL, clampf((h.busca - 1.0) / 2.0, 0.0, 1.0))
 	for e in lanz.get_tree().get_nodes_in_group("combate3d"):
-		if not is_instance_valid(e) or e.get("muerto") == true or golpeados.has((e as Object).get_instance_id()):
+		if not is_instance_valid(e) or e.get("muerto") == true or golpeados.has((e as Object).get_instance_id()) or vistas.has(Terreno3D.celda_de((e as Node3D).global_position)):
 			continue
 		if e.has_method("apuntable") and not e.apuntable():
 			continue                                    # 6/11: el canouro con niebla no se deja fijar
-		var a: Vector3 = _pos_objeto(e as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
+		var a: Vector3 = _pos_objeto(e as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - desde
 		var dist: float = a.length()
-		if dist < 0.01 or dist > BUSCA_ALCANCE_CAS * Terreno3D.casilla or dir.dot(a / dist) < cos_cono:
+		if dist < 0.01 or dist > alcance or dir.dot(a / dist) < cos_cono:
 			continue
 		if dist < mejor_d:
 			mejor_d = dist
@@ -183,18 +182,26 @@ func _buscar(dt: float) -> void:
 	# ya encendido no atrae). Mismo cono y alcance que con enemigos; gana el más cercano de todos. Se apunta a la misma altura a la que `_golpes_del_paso` mide el acierto (pies + CENTRO_ENEMIGO_U).
 	# Solo se recorre el grupo `brasero3d` (los braseros), no todos los reactivos.
 	for b in lanz.get_tree().get_nodes_in_group(Reactivo3D.GRUPO_BRASERO):
-		if not is_instance_valid(b) or golpeados.has((b as Object).get_instance_id()) or not b.has_method("reaccion_a"):
+		if not is_instance_valid(b) or golpeados.has((b as Object).get_instance_id()) or vistas.has(Terreno3D.celda_de((b as Node3D).global_position)) or not b.has_method("reaccion_a"):
 			continue
 		if b.reaccion_a(data, h) != "enciende":
 			continue
-		var ab: Vector3 = _pos_objeto(b as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
+		var ab: Vector3 = _pos_objeto(b as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - desde
 		var dist_b: float = ab.length()
-		if dist_b < 0.01 or dist_b > BUSCA_ALCANCE_CAS * Terreno3D.casilla or dir.dot(ab / dist_b) < cos_cono:
+		if dist_b < 0.01 or dist_b > alcance or dir.dot(ab / dist_b) < cos_cono:
 			continue
 		if dist_b < mejor_d:
 			mejor_d = dist_b
 			mejor = ab / dist_b
-	if mejor_d == INF:
+	return mejor
+
+## `busca`: gira la velocidad hacia el enemigo vivo más cercano del cono delante (`BUSCA_COS`, más abierto con más `busca`) y dentro de BUSCA_ALCANCE_CAS, hasta `busca × GIRO_BASE` rad/s.
+## Ignora a los ya golpeados en este tramo (así un hijo que encadena no vuelve al que acaba de herir).
+## 28/11: además, si el hechizo enciende braseros, también los braseros APAGADOS cuentan como blanco (el más cercano de enemigos y braseros).
+func _buscar(dt: float) -> void:
+	var dir: Vector3 = v.normalized()
+	var mejor: Vector3 = _rumbo_buscado(p, dir)
+	if mejor == Vector3.ZERO:
 		return
 	var ang: float = dir.angle_to(mejor)
 	if ang < 0.0001:

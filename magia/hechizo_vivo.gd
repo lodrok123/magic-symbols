@@ -101,19 +101,6 @@ static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lan
 			nuevo.casillas += hermano.casillas
 	return nuevo
 
-## Dirección y desvío de la copia `i` de `n` de un proyectil: el abanico abre `dispersion` grados EN TOTAL (de −d/2 a +d/2 repartidos a partes iguales; una sola copia va recta) y las copias se
-## separan `separacion` m de lado, centradas en la mano. Devuelve {dir: Vector3 horizontal-con-su-inclinación, desvio: Vector3 en u que se suma a la salida}.
-static func salida_de_copia(hechizo: Hechizo, i: int, n: int, dir: Vector3) -> Dictionary:
-	var d0: Vector3 = dir.normalized() if dir.length() > 0.001 else Vector3.RIGHT
-	if n <= 1:
-		return {"dir": d0, "desvio": Vector3.ZERO}
-	# 8/12/2026: el abanico ABRE hacia el lado de cada copia. Antes la copia 0 salía desplazada a −lado y girada hacia +lado (girar +θ en torno a UP lleva
-	# hacia −lado): las copias se cruzaban a ~2 casillas (0,575 m / tan 7,5°) y a esa distancia caían todas en la casilla del centro.
-	var grados: float = lerpf(hechizo.dispersion * 0.5, -hechizo.dispersion * 0.5, float(i) / float(n - 1))
-	var lado: Vector3 = d0.cross(Vector3.UP).normalized()
-	var desvio: Vector3 = lado * ((float(i) - float(n - 1) * 0.5) * hechizo.separacion * Terreno3D.casilla)
-	return {"dir": d0.rotated(Vector3.UP, deg_to_rad(grados)), "desvio": desvio}
-
 func _exit_tree() -> void:
 	_parar_sonido_vuelo()
 	if _contado and linaje != null:
@@ -185,8 +172,7 @@ static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir:
 			(res["caminos"] as Array).append(camino)
 		elif hechizo.haz:
 			v._materializar_haz(origen, dir)
-			if v.prevision.has("haz"):
-				(res["caminos"] as Array).append(v.prevision["haz"])
+			(res["caminos"] as Array).append_array(v.prevision.get("hazes", []) as Array)
 		else:
 			v._materializar(origen, dir)
 		(res["golpes"] as Array).append_array(v.prevision["golpes"] as Array)

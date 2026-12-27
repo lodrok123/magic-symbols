@@ -22,7 +22,6 @@
  ],
  "original_miembros": [
   "crear",
-  "salida_de_copia",
   "prever",
   "preparar",
   "_exit_tree",
@@ -137,7 +136,11 @@
     "_celda_cruce",
     "terminado",
     "rebotado",
-    "enemigos_en_haz"
+    "enemigos_en_haz",
+    "HAZ_HEREDA_GLIFOS",
+    "_haz_cadena",
+    "_haz_choque",
+    "_normal_tope"
    ]
   },
   {
@@ -187,7 +190,8 @@
     "_prever_moviles",
     "_pos_objeto",
     "_solida_vuelo",
-    "_areas_vuelo"
+    "_areas_vuelo",
+    "salida_de_copia"
    ]
   },
   {
@@ -280,7 +284,8 @@
     "_hay_mata_en",
     "_haz_empuja_rocas",
     "_materia_haz",
-    "_apuntar_enemigos_en_haz"
+    "_apuntar_enemigos_en_haz",
+    "_tramo_haz"
    ]
   },
   {
@@ -385,7 +390,8 @@
     "_sonar_impacto_vuelo",
     "_terminar",
     "_normal_de_fin",
-    "_material_de_fin"
+    "_material_de_fin",
+    "_rumbo_buscado"
    ]
   }
  ]

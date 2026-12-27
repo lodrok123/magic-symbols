@@ -39,9 +39,7 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 				if (celda_solida(cq, nivel) or _corte_de_terraza(pos, cq)) and not _hueco_de_trazo(cq, q, d, nivel):
 					celda_choque = cq
 					dist_celda = maxf(rec - paso * 0.5, 0.0)
-					var dx: int = cq.x - previa.x
-					var dz: int = cq.y - previa.y
-					normal = Vector3(-float(dx), 0.0, 0.0) if absi(dx) >= absi(dz) else Vector3(0.0, 0.0, -float(dz))
+					normal = _cara_de_entrada(pos, d, previa, cq, nivel)
 					choca_celda = true
 					celda_sola = true
 					break
@@ -104,6 +102,8 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 			"elemento": Objetos.elemento_de(rune_act), "hechizo": hechizo if not cargado else null}
 		if choca_celda and celda_sola:
 			tramo["celda_choque"] = celda_choque
+		if cortado and (choca_celda or rebota_zona):
+			tramo["normal"] = normal                      # 26/12: contra qué cara se paró (el haz con rebotes sale reflejado por ella)
 		tramos.append(tramo)
 		restante -= parada
 		if cortado and (choca_celda or rebota_zona) and (rebotes > 0 or (refleja_vol and not reflejado)) and normal != Vector3.ZERO and restante > 0.3:
@@ -122,6 +122,27 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		break
 
 	return {"tramos": tramos, "fin": pos}
+
+## 26/12/2026: la cara de la casilla sólida `cq` por la que entra el trazo que venía de `previa`. El trazo avanza a pasos de un décimo de casilla y cerca de una esquina salta en diagonal: antes
+## se tomaba siempre la cara X y el rebote salía hacia dentro de la pared. Ahora, la que cruza de verdad; en un rincón (las dos vecinas sólidas) vuelve por donde vino, como la flecha (`HechizoVivo._paso_mundo`).
+func _cara_de_entrada(pos: Vector3, d: Vector3, previa: Vector2i, cq: Vector2i, nivel: int) -> Vector3:
+	var por_x := Vector3(-signf(float(cq.x - previa.x)), 0.0, 0.0)
+	var por_z := Vector3(0.0, 0.0, -signf(float(cq.y - previa.y)))
+	if por_x == Vector3.ZERO or por_z == Vector3.ZERO:
+		return por_x + por_z
+	# A qué distancia cruza cada raya; entre una y otra pasa por la casilla vecina. Un brasero o una piedra en la vecina solo cuentan si el trazo toca su forma, no su casilla (`_hueco_de_trazo`).
+	var borde: Vector3 = (centro_de(previa) + centro_de(cq)) * 0.5
+	var t_x: float = (borde.x - pos.x) / d.x
+	var t_z: float = (borde.z - pos.z) / d.z
+	var c_x := Vector2i(cq.x, previa.y)
+	var c_z := Vector2i(previa.x, cq.y)
+	var solida_x: bool = celda_solida(c_x, nivel) and not _hueco_de_trazo(c_x, pos + d * (t_x + 0.01), d, nivel)
+	var solida_z: bool = celda_solida(c_z, nivel) and not _hueco_de_trazo(c_z, pos + d * (t_z + 0.01), d, nivel)
+	if solida_x and solida_z:
+		return -d
+	if solida_x or solida_z:
+		return por_x if solida_x else por_z
+	return por_x if t_x > t_z else por_z            # las dos vecinas libres: entra por la última raya que cruza
 
 ## 20/12/2026 (revisión de colisiones fantasma, `HechizoVivo.CHOQUE_POR_FORMA`): ¿cruza el trazo (haz, volumen que viaja) la casilla sólida `c` por un hueco? Sí si lo que la ocupa
 ## tiene forma conocida (decorado, árbol, piedra, muro de ruina, brasero), no cierra un paso de puzle y la recta desde `q` no toca esa forma antes de salir de la casilla.

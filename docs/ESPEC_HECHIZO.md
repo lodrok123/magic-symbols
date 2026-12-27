@@ -198,6 +198,17 @@ línea; sostenerlo deja quieta a la jugadora y no lo alarga. Se para en casillas
 perforar atraviesa). El fuego calienta, el agua llena y la tierra es un haz de púas que empuja la fila. No deja bloques
 ni bloquea proyectiles.
 
+**El haz hereda los glifos** (26/12/2026, Pablo: «los hechizos deben adquirir las propiedades de los glifos que le pongas; las formas deben ser procedurales»). El haz es una **cadena de tramos rectos**
+(`HechizoVivo._materializar_haz` → `_tramo_haz`) y cada glifo actúa leyendo la propiedad del `Hechizo`, sin recetas de «haz + algo»:
+
+| propiedad | glifo | qué hace en el haz |
+|---|---|---|
+| `rebotes` | rebote | al chocar con una pared o barrera sale otro tramo reflejado, con sus 4 casillas enteras; uno por rebote. La cara la da `Lanzador3D.trazar`, la misma que usa la flecha |
+| `busca` | buscar | cada tramo, también el que sale de un rebote, se orienta al objetivo más cercano del cono de la flecha (`_rumbo_buscado`) que quede a su alcance; no se curva |
+| `copias` | repetición | un haz por copia, en el abanico de las flechas (`salida_de_copia`) |
+
+Se combinan entre sí y con perforar, permanencia, retorno, carga y el haz sostenido; la previsión dibuja la cadena. Interruptor: `HechizoVivo.HAZ_HEREDA_GLIFOS`. Prueba: `herramientas/prueba_haz_glifos.gd`.
+
 **Muro** (`Hechizo.muro_geo`): una fila delante de la jugadora, ancha como el número de trazos. Con elemento líquido o
 sólido tiene solidez; el fuego y el viento llevan su estado sin ella. Con flecha avanza hasta el final del recorrido y
 se queda allí.

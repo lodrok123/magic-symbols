@@ -130,7 +130,7 @@ func _enlazar(pz: Pieza) -> void:
 			else:
 				(pz.nodo as Balsa3D).llevar(pc2.nodo as Node3D)
 		"cuerda":
-			if not pz.p.has("sostiene"):
+			if not pz.p.has("sostiene") or pz.p.has("tendida"):
 				return
 			var po: Pieza = _piezas.get(pz.p["sostiene"], null)
 			if po == null or not is_instance_valid(po.nodo) or not (po.nodo.has_method("tender") or po.nodo.has_method("cerrar")):

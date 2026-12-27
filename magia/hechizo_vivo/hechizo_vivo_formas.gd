@@ -2,6 +2,19 @@
 # HechizoVivo · formas y blancos: qué forma tiene una casilla o un modelo y dónde está lo que se mueve mientras se apunta.
 extends "res://magia/hechizo_vivo/hechizo_vivo_base.gd"
 
+## Dirección y desvío de la copia `i` de `n` de un proyectil: el abanico abre `dispersion` grados EN TOTAL (de −d/2 a +d/2 repartidos a partes iguales; una sola copia va recta) y las copias se
+## separan `separacion` m de lado, centradas en la mano. Devuelve {dir: Vector3 horizontal-con-su-inclinación, desvio: Vector3 en u que se suma a la salida}.
+static func salida_de_copia(hechizo: Hechizo, i: int, n: int, dir: Vector3) -> Dictionary:
+	var d0: Vector3 = dir.normalized() if dir.length() > 0.001 else Vector3.RIGHT
+	if n <= 1:
+		return {"dir": d0, "desvio": Vector3.ZERO}
+	# 8/12/2026: el abanico ABRE hacia el lado de cada copia. Antes la copia 0 salía desplazada a −lado y girada hacia +lado (girar +θ en torno a UP lleva
+	# hacia −lado): las copias se cruzaban a ~2 casillas (0,575 m / tan 7,5°) y a esa distancia caían todas en la casilla del centro.
+	var grados: float = lerpf(hechizo.dispersion * 0.5, -hechizo.dispersion * 0.5, float(i) / float(n - 1))
+	var lado: Vector3 = d0.cross(Vector3.UP).normalized()
+	var desvio: Vector3 = lado * ((float(i) - float(n - 1) * 0.5) * hechizo.separacion * Terreno3D.casilla)
+	return {"dir": d0.rotated(Vector3.UP, deg_to_rad(grados)), "desvio": desvio}
+
 ## 28/10 · A2 (previsión del indicador, docs/PROPUESTA_COMBATE.md §7). Corre el hechizo EN SECO: las mismas reglas que al lanzarlo de verdad (el vuelo del proyectil con su gravedad, sus choques y su
 ## alcance; el camino de lo que viaja; las casillas de un volumen; el haz) pero sin aplicar nada — no suena, no emite señales, no levanta tierra ni echa agua, no crea zonas ni solideces, no golpea. En
 ## vez de golpear, ANOTA a quién habría golpeado (`_golpear`) y qué casillas de suelo habría marcado (`_marcar`). Devuelve:

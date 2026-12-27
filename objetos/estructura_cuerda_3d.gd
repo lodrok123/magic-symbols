@@ -11,8 +11,12 @@ extends Node3D
 ##   · Floja (en reposo), cada vano entre poleas hace barriga (`COMBA`); al pisar la placa se tensa entera a la vez, corre `RECORRIDO` y las
 ##     ruedas giran lo que corre por su garganta. La mueve `_tiro` de conexiones_puzle_3d.gd (`tirar`), como a la cuerda de antes.
 ## Las ruedas son las de `polea.glb` (Geo.polea); madera, hierro y piedra, los comunes de los mecanismos. Los postes no tienen colisión.
+##   · 26/12 (Pablo: arden todas; lo que las guarda es dónde están): el fuego la quema donde le da (`soga_arde_3d.gd`). De un tiro desde el suelo solo se alcanza el
+##     cabo que baja a la placa; lo demás va por encima de la cabeza. Quemada, la placa se queda sin tirar de nada y la cuerda vuelve a los 6 s.
+##     La del bloque atado que cuelga en la sima (`hueco`) no arde: se quedaría flotando.
 ##   var e := ESTRUCTURA.new(); padre.add_child(e); e.montar(suelo, atada, normal, desde_placa)
 
+const SOGA = preload("res://objetos/soga_arde_3d.gd")
 const Geo = preload("res://objetos/mecanismos/geometria_mecanismos.gd")
 
 const ALTO: float = 2.45                   ## u sobre el suelo más alto del camino: la cuerda horizontal
@@ -41,6 +45,9 @@ var _madera: Material = null
 var _hierro: Material = null
 var _piedra: Material = null
 var _colgante: Node3D = null
+var soga: Area3D = null                    ## 26/12: su zona de golpe y su reloj (null: no arde)
+var _luz: OmniLight3D = null
+const COLOR_ARDE: Color = PesoColgante3D.COLOR_ARDE
 const ALTO_COLGANTE: float = 1.3          ## u: de los pies del bloque a donde se ata la cuerda (su argolla, arriba)
 
 
@@ -138,6 +145,42 @@ func montar(suelo: Array, atada: Vector3, normal: Vector3, desde_placa: bool = t
 	_malla.material_override = Geo.material(COLOR_CUERDA)
 	add_child(_malla)
 	tirar(0.0)
+	if hueco == Vector3.INF:
+		_montar_soga(desde_placa)
+
+
+func _montar_soga(desde_placa: bool) -> void:
+	soga = SOGA.new()
+	add_child(soga)
+	var tramos: Array = []
+	for i in range(1, _tenso.size()):
+		tramos.append([to_local(_tenso[i - 1]), to_local(_tenso[i])])
+	soga.call("poner", tramos)
+	var mat: StandardMaterial3D = _malla.material_override
+	soga.connect("prendida", func() -> void:
+		mat.albedo_color = COLOR_ARDE.darkened(0.75)
+		mat.emission_enabled = true
+		mat.emission = COLOR_ARDE
+		mat.emission_energy_multiplier = 1.0
+		_luz = OmniLight3D.new()
+		_luz.light_color = Color(1.0, 0.6, 0.3)
+		_luz.omni_range = 3.0
+		add_child(_luz)
+		_luz.global_position = _tenso[0] + Vector3(0.0, 1.0 if desde_placa else 0.0, 0.0))
+	soga.connect("apagada", _sin_llama)
+	soga.connect("quemada", func() -> void:
+		_sin_llama()
+		_malla.visible = false)
+	soga.connect("vuelve", func() -> void: _malla.visible = true)
+
+
+func _sin_llama() -> void:
+	var mat: StandardMaterial3D = _malla.material_override
+	mat.albedo_color = COLOR_CUERDA
+	mat.emission_enabled = false
+	if _luz != null:
+		_luz.queue_free()
+		_luz = null
 
 
 ## Tres puntos de arco alrededor de la rueda de centro `c`: de `c + a·R` a `c + b·R` pasando por `c + m·R` (direcciones unitarias).

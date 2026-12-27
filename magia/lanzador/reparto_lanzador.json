@@ -425,7 +425,8 @@
     "func:guardia_alzada",
     "func:guardia_contiene",
     "func:burbuja_recibe",
-    "static func:reaccion_burbuja"
+    "static func:reaccion_burbuja",
+    "func:_cara_de_entrada"
    ]
   },
   {
