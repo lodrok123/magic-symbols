@@ -67,6 +67,53 @@ var _mats: Array[ShaderMaterial] = []          ## la pasada de color de cada sup
 var _halos: Array[ShaderMaterial] = []
 
 
+const RESERVA: String = "gati_copia_reserva"     ## meta del mundo: el cuerpo ya montado y escondido que usa la próxima copia
+static var _shaders: Dictionary = {}              ## código -> Shader (compilarlos en cada pesadilla daba un tirón)
+
+
+## Monta el cuerpo de la copia al cargar el nivel (cargar el modelo y vestirlo cuesta cientos de ms).
+static func preparar(mundo: Node3D) -> void:
+	if mundo == null or not is_instance_valid(mundo) or not mundo.is_inside_tree() or not mundo.has_method("_personaje"):
+		return
+	if _en_reserva(mundo) != null:
+		return
+	var c := GatipedroCopia.new()
+	var cuerpo: Pj3D = c._cuerpo_nuevo(mundo, Vector3.ZERO)
+	c.free()
+	if cuerpo != null:
+		_guardar_cuerpo(mundo, cuerpo)
+
+
+static func _en_reserva(mundo: Node) -> Variant:
+	if not mundo.has_meta(RESERVA):
+		return null
+	var cuerpo: Variant = mundo.get_meta(RESERVA)
+	return cuerpo if is_instance_valid(cuerpo) else null
+
+
+static func _guardar_cuerpo(mundo: Node, cuerpo: Pj3D) -> void:
+	cuerpo.visible = false
+	cuerpo.process_mode = Node.PROCESS_MODE_DISABLED
+	mundo.set_meta(RESERVA, cuerpo)
+
+
+func _cuerpo_nuevo(mundo: Node3D, donde: Vector3) -> Pj3D:
+	var cuerpo: Pj3D = null
+	if mundo.has_method("_personaje"):
+		cuerpo = mundo.call("_personaje", [Gatopedro3D.ID_MODELO], donde)
+	if cuerpo == null:
+		cuerpo = Pj3D.new()
+		cuerpo.position = donde
+		mundo.add_child(cuerpo)
+	cuerpo.apagar_sombra()
+	_mats.clear()
+	_halos.clear()
+	for g in cuerpo.find_children("*", "MeshInstance3D", true, false):
+		_fantasmear(g as MeshInstance3D)
+	cuerpo.set_meta("gati_pasadas", [_mats.duplicate(), _halos.duplicate()])
+	return cuerpo
+
+
 static func crear(p_dueno: Gatopedro3D, p_dir: Vector3) -> GatipedroCopia:
 	var c := GatipedroCopia.new()
 	c.name = "GatipedroCopia"
@@ -82,17 +129,21 @@ func _montar() -> void:
 	add_to_group(GRUPO)
 	add_to_group(HechizoVivo.GRUPO_TOCABLE)      # un hechizo que la toca la deshace (`on_spell_hit`)
 	add_to_group(PistaProximidad.GRUPO)
-	if dueno.mundo.has_method("_personaje"):
-		pj = dueno.mundo.call("_personaje", [Gatopedro3D.ID_MODELO], position)
-	if pj == null:
-		pj = Pj3D.new()
+	var guardado: Variant = _en_reserva(dueno.mundo)
+	if guardado != null:
+		pj = guardado
+		dueno.mundo.remove_meta(RESERVA)
+		var pasadas: Array = pj.get_meta("gati_pasadas", [[], []])
+		_mats.assign(pasadas[0])
+		_halos.assign(pasadas[1])
 		pj.position = position
-		dueno.mundo.add_child(pj)
-	pj.apagar_sombra()
-	for g in pj.find_children("*", "MeshInstance3D", true, false):
-		_fantasmear(g as MeshInstance3D)
+		pj.visible = true
+		pj.process_mode = Node.PROCESS_MODE_INHERIT
+		pj.animacion_actual = ""
+	else:
+		pj = _cuerpo_nuevo(dueno.mundo, position)
 	_vestir()
-	pj.mirar(dir, 0.0)
+	pj.poner_rumbo(atan2(dir.x, dir.z))
 	pj.jugar("run")
 
 
@@ -131,8 +182,11 @@ func _fantasmear(m: MeshInstance3D) -> void:
 
 
 func _material(codigo: String, prioridad: int) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = codigo
+	var sh: Shader = _shaders.get(codigo)
+	if sh == null:
+		sh = Shader.new()
+		sh.code = codigo
+		_shaders[codigo] = sh
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	mat.render_priority = prioridad
@@ -187,7 +241,11 @@ func deshacer() -> void:
 		Combate3D.flotante(dueno.mundo, position + Vector3(0, 0.7, 0), "~", VIOLETA, 1.6)
 		GatipedroEfectos3D.humo(dueno.mundo, position + Vector3(0, 0.3, 0), VIOLETA)
 	if pj != null and is_instance_valid(pj):
-		pj.queue_free()
+		if dueno != null and is_instance_valid(dueno) and dueno.mundo != null and dueno.mundo.has_method("_personaje") and _en_reserva(dueno.mundo) == null:
+			_guardar_cuerpo(dueno.mundo, pj)        # vuelve a la reserva para la siguiente
+		else:
+			pj.queue_free()
+		pj = null
 	queue_free()
 
 

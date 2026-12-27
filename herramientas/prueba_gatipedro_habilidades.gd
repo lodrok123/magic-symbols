@@ -119,10 +119,13 @@ func _gato_y_sal() -> void:
 	g.mirada = Vector3(1, 0, 0)
 	g.moviendo = 2
 	g.estado = "huye"
-	g._mirar_sal()
-	_ok("gato: corriendo cruza la sal sin enterarse", g.arbitro.actual == "" and g.miedo < 0.01)
+	# 27/12 (Pablo): la sal seca es pared también corriendo (antes la cruzaba).
+	_ok("gato: corriendo tampoco la cruza", not g._puede_estar_desde(g.position, _suelo(c)))
 	g.moviendo = 1
 	g.estado = "patrulla"
+	g._mirar_sal()                        # Mid está en la otra punta: la sal nueva no la gasta a solas
+	_ok("gato: paseando y con Mid lejos no se acerca a probarla", g.arbitro.actual == "" and g.miedo < 0.01)
+	_mid_a(g, 4.0)
 	g._mirar_sal()
 	_ok("gato: andando la ve venir, empieza por el olfateo y aún no se asusta", g.arbitro.actual == "sal" and g.actuacion.fotograma <= 1 and g.miedo < 0.01, "f %d miedo %.1f" % [g.actuacion.fotograma, g.miedo])
 	for i in range(24):

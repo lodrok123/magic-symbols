@@ -81,6 +81,10 @@ del juego. Hojas en `hojas/`.
 **Sumas de miedo, cada una una sola vez por estímulo:** detectar a Mid +10 · Mid se acerca deprisa +15 · Mid inicia un glifo +10 · llama pequeña +30 ·
 sal +35 · muro de fuego +60 · impacto directo +90 · acorralado +20. **Baja** 5 por segundo a salvo o 12 por segundo escondido (no se suman).
 
+**Huida (27/12/2026).** Huye de Mid; cuando ya está lejos o la pierde de vista, **se para y vigila** hacia donde la vio; cuando el miedo baja a
+curiosidad, vuelve andando. Solo vuelve a huir por algo nuevo (verla cerca con miedo de huida, fuego, impacto o sal). En un callejón sin salida, con
+Mid aún lejos, no corre en el sitio: se planta y la mira.
+
 **Orden de interrupción** (gana el número mayor): 100 captura válida · 95 impacto de fuego · 90 sal en la lengua · 85 susto · 80 falsa pesadilla ·
 75 huida · 65 estornudo · 60 lengüetazo · 50 goteo · 30 alimentación · 20 ronroneo · 10 sueño. Primero se evalúan las condiciones. Durante el salto
 se aplaza la decisión hasta aterrizar. Al salir de una acción se cancelan sus colisiones y emisiones pendientes.
@@ -89,26 +93,37 @@ se aplaza la decisión hasta aterrizar. Al salir de una acción se cancelan sus 
 |---|---|---|
 | 00 Marcha con cinco apoyos | exploración lenta y acecho | en carrera recoge la lengua y vuelve a cuatro apoyos |
 | 01 Dormido de pie | somnolencia > 70, miedo < 20, terreno apto, sin amenaza | ruido leve mueve una oreja; ruido intenso lo despierta; Mid puede acercarse en silencio y capturarlo |
-| 02 El sabor de la sal | la lengua toca sal (andando o dormido) | +35 de miedo una vez; vulnerable 1 s; recuerda el sitio y busca un rodeo. Con la lengua recogida puede correr sobre la sal |
+| 02 El sabor de la sal | la lengua toca sal (andando o dormido) | +35 de miedo una vez; vulnerable 1 s; recuerda el sitio y busca un rodeo. La sal seca le cierra el paso, ande o corra (ver «La sal es una pared») |
 | 03 Ronroneo satisfecho | hambre < 15 tras comer y zona segura | sube la somnolencia, baja la vigilancia; el sonido lo delata; repite hasta dormir o detectar peligro |
 | 04 Susto ante el fuego | llama pequeña y repentina = salto; lejana = retroceso; fuego intenso o impacto = huida | tras aterrizar revisa salidas |
 | 05 Goteo soporífero | radio 2,5 m | 1 s de preparación y 1 s por gota; máximo 6 s; recarga 8 s; cada gota cuesta 8 de agua y suma 20 de somnolencia a Mid si sigue dentro al caer |
 | 06 Lengüetazo | Mid prepara un hechizo a 2 m o menos con línea de visión | sin daño; corta el hechizo 0,4 s; recarga 4 s; se esquiva de lado; el primer obstáculo lo corta |
 | 07 Estornudo acuático | tras el susto, solo ante llama pequeña, miedo < 65, agua ≥ 30, sin impacto reciente | alcance 3 m, cono 35°, cuesta 30 de agua, recarga 6 s; apaga, humedece y disuelve sal |
-| 08 Falsa pesadilla | miedo > 65, dos rutas válidas, 50 de reserva onírica | una copia 4 s, sin daño, recarga 15 s; en pánico prima correr. Solo el real deja huellas, da sombra, mueve la vegetación, reacciona a la sal y suena al pisar |
+| 08 Falsa pesadilla | miedo > 65, dos rutas válidas, 50 de reserva onírica | una copia 4 s, sin daño, recarga 15 s; en pánico prima correr. Solo el real deja huellas, da sombra, mueve la vegetación, reacciona a la sal (la copia **cruza** la sal seca: es una pista) y suena al pisar |
 
 **Somnolencia de Mid:** 0–24 nada · 25 bosteza · 50 anda más despacio · 75 párpados pesados · 100 duerme 2 s. Fuera del área decae.
 La precisión del dibujo no se toca.
 
-**Materiales:** la sal seca repele; mojada y diluida deja cruzar; al evaporarse el agua vuelve a repeler. Evita lo caliente. El agua le
-recarga la reserva y deja huellas al salir de un charco.
+**La sal es una pared (decidido por Pablo el 27/12/2026).**
+
+1. Una casilla con sal **seca** no la pisa el gato en ningún movimiento (paseo, vuelta, acecho, comida, retroceso, huida, pánico hacia un refugio,
+   aterrizaje del salto). Diluida (casilla mojada) se cruza. Si se seca con el gato encima, puede salir. No bloquea a Mid ni a los hechizos.
+2. Para saber si está acorralado y por dónde huir, la sal seca cuenta como pared: sal + Mid sin otra salida = se le puede atrapar.
+3. Primer contacto con cada pieza: la secuencia «El sabor de la sal» entera (+35 una vez por sitio, 1 s vulnerable, lo recuerda). Huyendo, frena en
+   seco ante ella y la prueba. Paseando no se acerca a probar sal que no conoce si no ve a Mid ni la tiene a menos de 7 u (para que no la gaste a solas).
+4. A la que ya conoce, huyendo: frenazo corto y mueca, sin miedo de más, y otro camino. Nunca la cruza ni empuja contra ella.
+5. Acorralado por la sal y con agua para un estornudo (30, recarga 6 s), estornuda sobre ella, la diluye y escapa. Contra esto: gastarle el agua o
+   volver a secarla con fuego (una bola o flecha de fuego que pase por encima basta). Mientras estornuda acorralado se le puede atrapar.
+6. La copia de la falsa pesadilla no reacciona a la sal: la cruza.
+
+**Materiales:** Evita lo caliente. El agua le recarga la reserva y deja huellas al salir de un charco.
 
 ## 5. Lo que añade Claude para cerrar el bucle (a validar jugando)
 
 - **Por qué se acerca.** Con hambre busca a Mid: la acecha con la marcha de cinco apoyos hasta tenerla a 2,5 m y gotea. Si Mid llega a dormirse,
   el gato se alimenta a su lado (sin daño), llena la reserva onírica, ronronea y acaba dormido de pie: una de las formas de capturarlo es dejarse hacer.
 - **Captura** (tecla de interactuar, a un paso): dormido sin haberlo despertado · durante el segundo de vulnerabilidad de la sal · acorralado sin
-  salida. Y la **jaula**: pieza abierta del nivel que el gato toma por refugio cuando huye en pánico; al entrar se cierra.
+  salida (la sal seca cuenta como pared). Y la **jaula**: pieza abierta del nivel que el gato toma por refugio cuando huye en pánico; al entrar se cierra.
 - **Ruido:** andar cerca de un gato dormido es ruido leve (mueve una oreja); correr o lanzar un hechizo es ruido intenso (despertar brusco).
 - **Rastro:** dos huellas por ciclo de marcha (alternando izquierda y derecha) y la marca húmeda de la lengua en el centro al andar despacio; al salir de una casilla mojada, huellas mojadas.
 

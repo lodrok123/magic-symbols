@@ -120,6 +120,7 @@ func _emitir_paso_haz(final: bool) -> void:
 	estado["vida"] = (Hechizo.HAZ_DURA_S + hz.permanencia) if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
 	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
 	_haz_sost["receptores_calor"] = paso.receptores_calor
+	_haz_sost["tapados"] = paso.haz_resultado.get("tapados", {})          # 27/12: detrás de un escudo (`HechizoVivo.HAZ_CORTA_EN_ESCUDO`)
 	if not paso.haz_resultado.is_empty():
 		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
 	if not final and hz.es_haz_corto():             # el último dibujo, al soltar, no es un paso pagado
@@ -220,6 +221,8 @@ func _empujar_con_puas() -> void:
 	d = d.normalized()
 	var rumbos: Dictionary = (_haz_sost.get("estado", {}) as Dictionary).get("rumbos", {})
 	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
+		if (_haz_sost.get("tapados", {}) as Dictionary).has(id):
+			continue                                   # 27/12: las púas no le llegan: un escudo las para
 		var obj: Object = instance_from_id(int(id))
 		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
 			obj.call("push", rumbos.get(id, d), hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)      # 26/12: hacia donde iba el tramo que lo tocó

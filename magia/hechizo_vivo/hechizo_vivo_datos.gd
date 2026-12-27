@@ -164,6 +164,11 @@ const HAZ_CORTA_EN_ENEMIGO: bool = true
 ## 18/12/2026 (Pablo acepta la lámina «Los limos en fila»: «las púas golpean a LOS TRES y los empujan»): la TIERRA también atraviesa: sus púas recorren el suelo y golpean a toda la fila.
 const HAZ_ATRAVIESA_ENEMIGOS: PackedStringArray = ["fuego", "viento", "magma", "tierra"]
 
+## 27/12/2026 (Pablo: «el chorro lo para el escudo»): los haces que ATRAVIESAN enemigos se cortan en la cara del primer escudo activo que les da de frente (`Escudo3D.cubre`; solo escudos, no la
+## coraza): los de delante reciben como siempre, el que lo lleva recibe en el escudo y lo de detrás no se toca. Se decide en cada trazo (si el escudo cae a mitad del sostén, el haz vuelve a
+## pasar). A false, como antes.
+static var HAZ_CORTA_EN_ESCUDO: bool = true
+
 const HAZ_CORTE_COLA_U: float = 0.6        ## un objeto (no enemigo) a esta distancia de la cara del corte, o menos, aún recibe el golpe (su radio de contacto)
 
 ## 10/12/2026 (Pablo, «La vena recta»): el haz de FUEGO y de MAGMA atraviesa las matas (casillas con un `seto` sin consumir) y las prende a su paso, igual que ya atraviesa a los enemigos

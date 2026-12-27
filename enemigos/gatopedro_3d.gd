@@ -68,6 +68,7 @@ var _pos_llama: Vector3 = Vector3.ZERO
 var _t_confiado: float = 0.0               ## s tras comer en los que Mid cerca no alarma
 var _t_sin_actualizar: float = 0.0         ## s congelado por lejanía (`DORMIR_LEJANOS`): se ponen al día al volver
 var _sal_probando: bool = false
+var _sal_celda: Vector2i = Vector2i.ZERO   ## la que está probando
 var _andado: float = 0.0
 var _pos_huella: Vector3 = Vector3(INF, 0.0, 0.0)
 var _pasos_mojados: int = 0
@@ -133,6 +134,32 @@ var _sal_sitios: Dictionary = {}          ## casillas con sal que recuerda (las 
 var _braseros_apagados: Dictionary = {}   ## casillas de braseros que ha visto apagados: si arden después, son una llama nueva
 var _rumbo_ini: float = 0.0               ## media vuelta: de dónde y a dónde
 var _rumbo_fin: float = 0.0
+var _t_vida: float = 0.0                   ## reloj propio (s de juego) para las cachés
+var _ancla_huida: Vector3 = Vector3.ZERO
+var _t_sin_avance: float = 0.0
+var _t_callejon: float = 0.0
+var _t_probada: float = -10.0             ## `_t_vida` de la última vez que probó la sal
+var _callejon_mid: Vector2i = Vector2i(-1, -1)
+# Huida y vigilancia (27/12: sin vaivenes; cada cambio tiene su histéresis)
+var _t_huida: float = 0.0                  ## s que lleva huyendo (no se calma antes de F.HUIDA_MINIMA_S)
+var _t_vigila: float = 0.0                 ## s quieto vigilando
+var _t_bloqueo: float = 0.0                ## s plantado porque no hay por dónde tirar
+var _t_rumbo: float = 0.0                  ## s que aún mantiene el rumbo de huida elegido
+var _rumbo_fijo: Vector3 = Vector3.ZERO
+var _retrocede: bool = false               ## retroceso en marcha (para hasta un margen más lejos)
+var _acecho_quieto: bool = false
+# La sal
+var _tanteando: bool = false               ## solo al elegir rumbo: la sal que no conoce todavía no le parece pared
+var _t_freno: float = 0.0                  ## frenazo ante sal que ya conoce
+var _sal_rechazadas: Dictionary = {}       ## casillas ya rechazadas en esta huida (un frenazo por casilla)
+var _salida: Dictionary = {}               ## acorralado: {meta, sal} del camino que habría sin la sal ({} si no lo hay)
+var _t_acorralado: float = 0.0
+var _fuga_meta: Vector2i = Vector2i(-1, -1) ## tras estornudar la sal: a dónde escapa
+var _t_fuga: float = 0.0
+# Cachés (búsquedas por casillas: se repiten a intervalos, no cada fotograma)
+var _cache_paso: Dictionary = {}           ## destino -> [origen, caduca, paso]
+var _cache_jaula: Array = []               ## [origen, caduca, jaula]
+var _cache_acorralado: Array = []          ## [celda del gato, celda de Mid, caduca]
 
 
 ## Le cuelga el comportamiento de Gatipedro a un modelo (`gatipedro` o `lince`) que ya está en el mundo.
@@ -199,6 +226,25 @@ func _aplicar_inicio() -> void:
 			actuacion.reproducir("dormido", 5)      # ya dormido: entra directo en la respiración, sin el cabeceo
 
 
+static var _premio_cargado: Dictionary = {}      ## ruta -> PackedScene del botín, para no leerla al capturar
+
+
+func _preparar_copia() -> void:
+	if not is_instance_valid(mundo):
+		return
+	GatipedroCopia.preparar(mundo)
+	# El premio de la captura, cargado ya: la primera vez costaba de 50 a 90 ms (montar la moneda y leer las piezas) justo al atraparlo.
+	Combate3D.Botin3D.malla_moneda()
+	GotaTinta3D.malla_cuerpo()
+	GotaTinta3D.malla_charco()
+	GotaTinta3D.material(Color(0.25, 0.4, 0.95), 1.0)        # crea y compila el sombreador de la gota
+	var tabla: String = Botin.tabla_enemigo(tabla_botin, Rompible3D.zona_de(mundo, Terreno3D.celda_de(position)))
+	for f in BD.tabla(tabla):
+		var ruta: String = BotinObjeto3D.ruta_modelo(String((f as Dictionary).get("objeto", "")))
+		if ruta != "" and not _premio_cargado.has(ruta):
+			_premio_cargado[ruta] = load(ruta)
+
+
 func _ready() -> void:
 	super()
 	habilidades = GatipedroHabilidades.new(self)
@@ -214,6 +260,7 @@ func _ready() -> void:
 	_ocultar_barras()
 	add_to_group(PistaProximidad.GRUPO)
 	PistaProximidad.asegurar(get_tree())
+	_preparar_copia.call_deferred()                      # si el gato se borra antes, la llamada se descarta con él      # el cuerpo de la falsa pesadilla se monta al cargar el nivel, no en mitad de la huida
 	if lanz != null and is_instance_valid(lanz):
 		lanz.modo_cambiado.connect(_al_glifo)
 		lanz.lanzado.connect(_al_lanzar)
@@ -249,23 +296,45 @@ func _ponerse_al_dia() -> void:
 	_t_confiado = maxf(0.0, _t_confiado - t)
 
 
-## La lengua va por delante cuando anda despacio (o apoyada si duerme): la sal seca la espanta. Corriendo la lleva recogida.
+## La lengua va por delante cuando anda despacio (o apoyada si duerme): la sal seca la espanta. Huyendo la toca al llegar (ver `_huir`).
 func _mirar_sal() -> void:
 	if muerto or _atrapado or not (arbitro.actual in ["", "sueno", "ronroneo"]):
 		return
-	var andando: bool = moviendo == 1 and estado in ["patrulla", "vuelve", "acecha"]
+	var andando: bool = moviendo == 1 and estado in ["patrulla", "vuelve", "acecha", "alerta"]
 	if not andando and not esta_dormido():
+		return
+	if andando and not _puede_probar_sal():
 		return
 	var aqui: Vector2i = Terreno3D.celda_de(position)
 	if not _sal_sitios.has(aqui) and SalNivel.hay_seca(get_tree(), aqui):
-		if tocar_sal():
-			_sal_sitios[aqui] = true
+		tocar_sal(false, aqui)
 		return
-	var frente := Vector3(mirada.x, 0.0, mirada.z).normalized()
-	var delante: Vector2i = Terreno3D.celda_de(position + frente * F.LENGUA_APOYO_U)
-	if delante != aqui and not _sal_sitios.has(delante) and SalNivel.hay_seca(get_tree(), delante):
-		if tocar_sal(andando):
-			_sal_sitios[delante] = true
+	var frente: Vector3 = _rumbo if andando and estado == "alerta" else mirada      # retrocediendo mira hacia un lado y anda hacia otro
+	var delante: Vector2i = _sal_delante(Vector3(frente.x, 0.0, frente.z).normalized())
+	if delante.x >= 0 and not _sal_sitios.has(delante):
+		tocar_sal(andando, delante)
+
+
+## Solo se acerca a probar sal que no conoce si Mid anda cerca o la está viendo: si no, la gastaría a solas al cargar el nivel.
+func _puede_probar_sal() -> bool:
+	return _ve_ahora or (_hay_mid() and _dist(jugador.position) <= F.SAL_PROBAR_DIST)
+
+
+## La casilla de sal seca que la lengua alcanza hacia `dir` ((-1,-1) si no hay). La suya no cuenta: de la que pisa, puede salir.
+func _sal_delante(dir: Vector3, largo: float = F.LENGUA_APOYO_U) -> Vector2i:
+	if dir == Vector3.ZERO or not is_inside_tree():
+		return Vector2i(-1, -1)
+	var c: Vector2i = Terreno3D.celda_de(position + dir * largo)
+	if c != Terreno3D.celda_de(position) and SalNivel.hay_seca(get_tree(), c):
+		return c
+	return Vector2i(-1, -1)
+
+
+## La sal seca le cierra el paso como una pared. Mientras tantea un rumbo, la que no conoce aún no cuenta: va hacia ella y la descubre.
+func _sal_cierra(c: Vector2i) -> bool:
+	if not is_inside_tree() or not SalNivel.hay_seca(get_tree(), c):
+		return false
+	return not _tanteando or _sal_sitios.has(c)
 
 
 func _mirar_jaula() -> void:
@@ -345,6 +414,11 @@ func _ia(delta: float) -> void:
 
 
 func _relojes(delta: float) -> void:
+	_t_vida += delta
+	_t_bloqueo = maxf(0.0, _t_bloqueo - delta)
+	_t_rumbo = maxf(0.0, _t_rumbo - delta)
+	_t_freno = maxf(0.0, _t_freno - delta)
+	_t_fuga = maxf(0.0, _t_fuga - delta)
 	_t_susto = maxf(0.0, _t_susto - delta)
 	_t_vulnerable = maxf(0.0, _t_vulnerable - delta)
 	_t_amenaza = maxf(0.0, _t_amenaza - delta)
@@ -374,7 +448,9 @@ func _percibir(delta: float) -> void:
 			vel_mid = Vector3.ZERO
 	_pos_mid_prev = jugador.position if hay else Vector3(INF, 0.0, 0.0)
 	var dormido_ya: bool = esta_dormido()
-	_ve_ahora = hay and not dormido_ya and _ve(RADIO_SOLTAR if estado == "huye" else RADIO_DETECCION)
+	# Con margen para soltarla: en el borde del radio no alterna entre verla y no verla.
+	var radio: float = RADIO_SOLTAR if estado == "huye" else RADIO_DETECCION + (F.HIST_VISTA if estado in ["alerta", "acecha"] else 0.0)
+	_ve_ahora = hay and not dormido_ya and _ve(radio)
 	if _ve_ahora:
 		_t_sin_ver = 0.0
 		ultima_pos = jugador.position
@@ -484,23 +560,41 @@ func _braseros_recien_encendidos() -> Array:
 
 
 ## Acorralado = Mid cerca y a la vista, y ningún camino que no pase a su lado lleva lejos de ella.
+## La búsqueda de salida se repite cada F.PERCEPCION_S (o al cambiar de casilla el gato o Mid), no cada fotograma.
 func _actualizar_acorralado(d: float) -> void:
-	_acorralado = false
-	if _hay_mid() and not esta_dormido() and d < F.DIST_ACORRALADO and Terreno3D.linea_libre(position, jugador.position):
-		if not _hay_salida(jugador.position):
-			_acorralado = true
-			if necesidades.sumar_miedo("acorralado", "acorralado"):
+	var antes: bool = _acorralado
+	var tope: float = F.DIST_ACORRALADO + (F.HIST_ACORRALADO if antes else 0.0)
+	if not _hay_mid() or esta_dormido() or d >= tope:
+		_acorralado = false
+		_cache_acorralado = []
+	else:
+		var cg: Vector2i = Terreno3D.celda_de(position)
+		var cm: Vector2i = Terreno3D.celda_de(jugador.position)
+		if _cache_acorralado.is_empty() or _cache_acorralado[0] != cg or _cache_acorralado[1] != cm or _t_vida >= float(_cache_acorralado[2]):
+			_cache_acorralado = [cg, cm, _t_vida + F.PERCEPCION_S]
+			_acorralado = Terreno3D.linea_libre(position, jugador.position) and not _hay_salida(jugador.position)
+			_salida = _buscar_salida(jugador.position, true) if _acorralado else {}
+			if _acorralado and necesidades.sumar_miedo("acorralado", "acorralado"):
 				_decir("!", Color(1.0, 0.5, 0.2))
 				PlayLog.event("gatipedro_acorralado")
-	if not _acorralado and d > F.DIST_ACORRALADO + 1.5:
-		necesidades.olvidar("acorralado")
+	if not _acorralado:
+		_salida = {}
+		_t_acorralado = 0.0
+		if d > F.DIST_ACORRALADO + 1.5:
+			necesidades.olvidar("acorralado")
 
 
 ## ¿Puede ir, casilla a casilla y sin arrimarse a Mid (PASO_JUNTO_A_MID), hasta una que esté a DIST_SALIDA de ella? Busca unos pocos pasos:
 ## un pasillo tapado no tiene salida aunque dentro quede sitio para dar un paso de lado.
 func _hay_salida(mid: Vector3) -> bool:
+	return not _buscar_salida(mid, false).is_empty()
+
+
+## {meta, sal}: la casilla lejos de Mid a la que llega y la primera casilla de sal del camino ((-1,-1) si no cruza ninguna). {} si no hay
+## salida. `cruzando_sal`: como si la sal no estuviera, para saber qué sal es la que le corta el paso.
+func _buscar_salida(mid: Vector3, cruzando_sal: bool, hasta: float = F.DIST_SALIDA) -> Dictionary:
 	var origen: Vector2i = Terreno3D.celda_de(position)
-	var vistas: Dictionary = {origen: true}
+	var vistas: Dictionary = {origen: Vector2i(-1, -1)}
 	var frente: Array = [origen]
 	for paso in range(F.PASOS_SALIDA):
 		var siguiente: Array = []
@@ -512,14 +606,19 @@ func _hay_salida(mid: Vector3) -> bool:
 					continue
 				var p: Vector3 = Terreno3D.centro_de(n, Terreno3D.y_pies(n))
 				var lejos: float = Vector2(p.x - mid.x, p.z - mid.z).length()
-				if lejos < F.PASO_JUNTO_A_MID or not _puede_estar_desde(desde, p):
+				if lejos < F.PASO_JUNTO_A_MID:
 					continue
-				if lejos >= F.DIST_SALIDA:
-					return true
-				vistas[n] = true
+				if not (super._puede_estar_desde(desde, p) if cruzando_sal else _puede_estar_desde(desde, p)):
+					continue
+				var sal: Vector2i = vistas[c]
+				if cruzando_sal and sal.x < 0 and SalNivel.hay_seca(get_tree(), n):
+					sal = n
+				if lejos >= hasta:
+					return {"meta": n, "sal": sal}
+				vistas[n] = sal
 				siguiente.append(n)
 		frente = siguiente
-	return false
+	return {}
 
 
 func _amenaza(origen: Vector3) -> void:
@@ -535,6 +634,8 @@ func _sin_amenaza() -> bool:
 #  Decisión
 # ---------------------------------------------------------------------------------------------------------------------
 func _decidir(delta: float, vel: float) -> void:
+	if arbitro.actual in ["", "huida"] and _abrir_la_sal(delta):
+		return
 	match arbitro.actual:
 		"":
 			_conducta_libre(delta, vel)
@@ -576,6 +677,9 @@ func _conducta_libre(delta: float, vel: float) -> void:
 	var banda: int = necesidades.banda()
 	if alimentarse():
 		return
+	if estado == "vigila":
+		_vigilar(delta, vel)
+		return
 	if _ve_ahora and banda <= F.BANDA_ALERTA and intentar_goteo():
 		return
 	if _ve_ahora or _t_amenaza > 0.0 or _t_retroceso > 0.0:
@@ -609,6 +713,10 @@ func _conducta_libre(delta: float, vel: float) -> void:
 		else:
 			_observar(jugador.position)
 		return
+	# Con el miedo alto no anda de vuelta hacia Mid: se queda vigilando hasta que se le pase.
+	if estado != "patrulla" and banda > F.BANDA_CURIOSA:
+		_empezar_a_vigilar()
+		return
 	if estado == "vuelve":
 		_volver(delta, vel)
 		return
@@ -618,6 +726,63 @@ func _conducta_libre(delta: float, vel: float) -> void:
 	_pasear(delta, vel)
 
 
+func _empezar_a_vigilar() -> void:
+	_t_vigila = 0.0
+	_cambiar_estado("vigila")
+
+
+## Quieto, mirando hacia donde la vio por última vez. Solo vuelve a huir por algo nuevo: verla dentro de RADIO_DETECCION con miedo de
+## huida (fuego, impacto y sal entran por su lado). Cuando el miedo baja a curiosidad, vuelve andando.
+func _vigilar(delta: float, vel: float) -> void:
+	_t_vigila += delta
+	var banda: int = necesidades.banda()
+	if banda == F.BANDA_CURIOSA:
+		_retrocede = false
+		_cambiar_estado("vuelve")
+		return
+	if _ve_ahora and _t_vigila >= F.VIGILA_MINIMA_S:
+		if banda >= F.BANDA_HUIDA:
+			if not intentar_pesadilla():
+				_pedir_huida()
+			return
+		if banda == F.BANDA_DEFENSA and intentar_lenguetazo():
+			return
+		if _dist(jugador.position) < F.DIST_ESPACIO or _retrocede:
+			_retroceder(delta, vel)
+			return
+	_observar(ultima_pos, "vigila")
+
+
+## Acorralado con la sal cortando el camino y agua de sobra: estornuda sobre ella, la diluye y escapa (FICHA §4). true = este fotograma
+## ya está decidido (quieto plantando cara o estornudando).
+func _abrir_la_sal(delta: float) -> bool:
+	if not _acorralado or _salida.is_empty() or (_salida["sal"] as Vector2i).x < 0 or necesidades.banda() == F.BANDA_CURIOSA:
+		_t_acorralado = 0.0
+		return false
+	var sal: Vector2i = _salida["sal"]
+	if not SalNivel.hay_seca(get_tree(), sal) or agua < F.ESTORNUDO_COSTE_AGUA or not habilidades.puede_estornudar_sal():
+		return false
+	var p: Vector3 = Terreno3D.centro_de(sal, position.y)
+	var d: Vector3 = p - position
+	d.y = 0.0
+	if d.length() > F.ESTORNUDO_ALCANCE:
+		return false                              # aún no llega: sigue hacia ella
+	_t_acorralado += delta
+	# Sal que no conocía y tiene a un lametón: primero la prueba (susto y 1 s vulnerable), luego la estornuda.
+	if not _sal_sitios.has(sal) and _sal_delante(d.normalized(), F.DIST_FRENAZO_SAL) == sal and tocar_sal(true, sal):
+		return true
+	moviendo = 0
+	mirada = d.normalized()
+	if _t_acorralado < F.T_ACORRALADO_ESTORNUDO:
+		return true
+	_fuga_meta = _salida["meta"]
+	if not habilidades.intentar_estornudo_sal(p):
+		_fuga_meta = Vector2i(-1, -1)
+		return false
+	_t_acorralado = 0.0
+	return true
+
+
 func _terreno_apto() -> bool:
 	var c: Vector2i = Terreno3D.celda_de(position)
 	return not Terreno3D.es_agua(c) and not _fuego_aqui().has(c)
@@ -625,60 +790,226 @@ func _terreno_apto() -> bool:
 
 func _conducta_huida(delta: float, vel: float) -> void:
 	var se_calma: bool = _t_amenaza <= 0.0 or (jugador != null and _dist(ultima_pos) > RADIO_SOLTAR) or (necesidades.banda() == F.BANDA_CURIOSA and (not _hay_mid() or _dist(jugador.position) > F.DIST_AMENAZA))
-	if se_calma:
+	if se_calma and _t_huida >= F.HUIDA_MINIMA_S and _t_fuga <= 0.0:
 		arbitro.acabar("huida")
 		_jaula_meta = null
 		objetivo = null
-		_cambiar_estado("vuelve")
+		_t_amenaza = 0.0                          # esa amenaza ya está contada: no vuelve a dispararle la huida
 		PlayLog.event("gatopedro_se_calma")
+		_parar_de_huir()
 		return
 	_huir(delta, vel)
 
 
 ## Huye de la amenaza: a tramos (carrera / parada) salvo en pánico, asustado o con ella encima.
 func _huir(delta: float, vel: float) -> void:
+	if _en_callejon(delta):
+		return
 	var fuera: Vector3 = position - ultima_pos
 	fuera.y = 0.0
 	var d_am: float = fuera.length()
 	var panico: bool = necesidades.banda() == F.BANDA_PANICO
 	var asustado: bool = _t_susto > 0.0
+	_t_huida += delta
 	_t_tramo -= delta
 	if _t_tramo <= 0.0:
 		if _parado:
 			_parado = false
 			_t_tramo = TRAMO_CARRERA
-		elif not asustado and not panico and d_am > DIST_SIN_PARADA:
+		elif not asustado and not panico and d_am > DIST_SIN_PARADA + F.HIST_PARADA:
 			_parado = true
 			_t_tramo = TRAMO_PARADA
 		else:
 			_t_tramo = TRAMO_CARRERA
-	if asustado or panico or d_am <= DIST_SIN_PARADA:
+	if _parado and (asustado or panico or d_am <= DIST_SIN_PARADA):
 		_parado = false
+		_t_tramo = TRAMO_CARRERA              # arranca un tramo entero: sin parar y arrancar en el borde de la distancia
 	var directo: Vector3 = fuera.normalized() if d_am > 0.05 else -mirada
+	if _t_freno > 0.0:                        # frenazo ante la sal: plantado, mirándola
+		moviendo = 0
+		return
+	if actuacion.secuencia == "sal":
+		actuacion.cancelar()
+	# Plantado: acorralado, o sin por dónde tirar. Mira a la amenaza y no baila.
+	if _acorralado and (_salida.is_empty() or (_salida["sal"] as Vector2i).x < 0 or agua < F.ESTORNUDO_COSTE_AGUA \
+			or _dist_celda(_salida["sal"]) <= F.ESTORNUDO_ALCANCE):
+		moviendo = 0
+		mirada = -directo
+		return
+	if _t_bloqueo > 0.0:
+		moviendo = 0
+		return
 	if _parado:
 		moviendo = 0
 		mirada = -directo                     # quieto, mirando atrás
 		return
 	_corriendo_ahora = true
+	var v: float = VEL_HUIDA * vel * (MULT_SUSTO if asustado else 1.0)
+	if _t_fuga > 0.0 and _correr_a(_fuga_meta, delta, v):
+		return
 	if panico and (_jaula_meta == null or not is_instance_valid(_jaula_meta) or _jaula_meta.ocupada):
 		_jaula_meta = _jaula_refugio()
 	if _jaula_meta != null and is_instance_valid(_jaula_meta) and not _jaula_meta.ocupada and _correr_a_jaula(delta, vel):
 		return
-	var dir: Vector3 = _elegir_rumbo(directo, ultima_pos, refugio_mas_cercano() if panico else Vector3.INF)
+	# Sal que ya conoce, justo por donde querría irse: frenazo corto (una vez por casilla y huida) y busca otro camino.
+	var conocida: Vector2i = _sal_delante(directo, F.DIST_FRENAZO_SAL)
+	if conocida.x >= 0 and _sal_sitios.has(conocida) and not _sal_rechazadas.has(conocida) and _t_vida - _t_probada > 2.0:      # la que acaba de probar no la vuelve a rechazar
+		_rechazar_sal(conocida)
+		return
+	# El rumbo elegido se mantiene un momento: sin esto alterna entre dos casi iguales y el cuerpo tiembla.
+	if (_t_rumbo <= 0.0 or _rumbo_fijo == Vector3.ZERO) and _sin_donde_ir():
+		_plantarse()
+		_t_callejon += delta
+		_en_callejon(delta)                    # en el mismo fotograma ya mira y decide: sin un reposo de por medio
+		return
+	_tanteando = true
+	var dir: Vector3 = _rumbo_fijo
+	if _t_rumbo <= 0.0 or dir == Vector3.ZERO or not _puede_estar(position + dir * AVANCE_SONDEO):
+		dir = _elegir_rumbo(directo, ultima_pos, refugio_mas_cercano() if panico else Vector3.INF)
+		_rumbo_fijo = dir
+		_t_rumbo = F.RUMBO_MINIMO_S
+	_tanteando = false
 	if dir == Vector3.ZERO:                  # sin rumbo: se queda mirando a la amenaza
 		moviendo = 0
 		mirada = -directo
+		_t_bloqueo = F.BLOQUEO_S
+		return
+	var sal: Vector2i = _sal_delante(dir)
+	if sal.x >= 0 and not _sal_sitios.has(sal):
+		moviendo = 0                          # llega a la sal y frena en seco: la lengua la toca
+		mirada = dir
+		tocar_sal(true, sal)                  # (huyendo del fuego manda el fuego: se queda frenado y la prueba cuando se le pasa)
 		return
 	mirada = dir
-	var v: float = VEL_HUIDA * vel * (MULT_SUSTO if asustado else 1.0)
 	if _mover_paso(dir * v * delta):
 		moviendo = 2
 		_vel_real = v
 		_rumbo = dir
+	else:
+		_t_bloqueo = F.BLOQUEO_S
+		_rumbo_fijo = Vector3.ZERO
+	# Corriendo sin salir del sitio (un callejón cerrado por la sal y por ella, aún lejos): se planta.
+	if Vector2(position.x - _ancla_huida.x, position.z - _ancla_huida.z).length() > F.ATASCO_U:
+		_ancla_huida = position
+		_t_sin_avance = 0.0
+	else:
+		_t_sin_avance += delta
+		if _t_sin_avance >= F.ATASCO_S:
+			_plantarse()
+
+
+## ¿No puede alejarse más de ella, que aún está lejos? Correr sería correr en el sitio (un callejón que cierra la sal o la pared). La sal
+## que no conoce no cuenta: va hacia ella y la prueba.
+func _sin_donde_ir() -> bool:
+	if not _hay_mid() or _dist(jugador.position) <= DIST_SIN_PARADA:
+		return false
+	_tanteando = true
+	var nada: bool = _buscar_salida(jugador.position, false, _dist(jugador.position) + 1.0).is_empty()
+	_tanteando = false
+	return nada
+
+
+func _plantarse() -> void:
+	_t_sin_avance = 0.0
+	_t_callejon = F.PLANTADO_S
+	_callejon_mid = Terreno3D.celda_de(jugador.position) if _hay_mid() else Vector2i(-1, -1)
+	moviendo = 0
+
+
+## Plantado en un callejón: quieto, mirando a la amenaza, hasta que haya por dónde. Lejos y sin verla, deja de huir y vigila.
+func _en_callejon(delta: float) -> bool:
+	if _t_callejon <= 0.0:
+		return false
+	_t_huida += delta
+	_t_callejon -= delta
+	if _t_callejon <= 0.0:
+		# Solo lo vuelve a intentar si ella se ha movido de casilla y hay por dónde: si no, sería correr en el sitio otra vez.
+		if _hay_mid() and (Terreno3D.celda_de(jugador.position) == _callejon_mid or _sin_donde_ir()):
+			_t_callejon = F.PLANTADO_S
+		else:
+			_ancla_huida = position
+			return false
+	moviendo = 0
+	var a: Vector3 = ultima_pos - position
+	a.y = 0.0
+	if a.length() > 0.05:
+		mirada = a.normalized()
+	var lejos: bool = not _ve_ahora or (_hay_mid() and _dist(jugador.position) > RADIO_DETECCION)
+	if lejos and a.length() > DIST_SIN_PARADA + F.HIST_PARADA and _t_huida >= F.HUIDA_MINIMA_S:
+		arbitro.acabar("huida")
+		_jaula_meta = null
+		objetivo = null
+		_t_amenaza = 0.0
+		PlayLog.event("gatopedro_se_calma")
+		_parar_de_huir()
+	return true
+
+
+## Deja de correr: con miedo se queda vigilando (y ya se está girando hacia ella, sin un fotograma de reposo en medio).
+func _parar_de_huir() -> void:
+	moviendo = 0
+	if necesidades.banda() > F.BANDA_CURIOSA:
+		_empezar_a_vigilar()
+		_observar(ultima_pos, "vigila")
+	else:
+		_cambiar_estado("vuelve")
+
+
+func _dist_celda(c: Vector2i) -> float:
+	var p: Vector3 = Terreno3D.centro_de(c)
+	return Vector2(p.x - position.x, p.z - position.z).length()
+
+
+## Frenazo ante sal conocida: sin miedo de más; el gesto de asco del clip de la sal y a buscar otro camino.
+func _rechazar_sal(c: Vector2i) -> void:
+	_sal_rechazadas[c] = true
+	_t_freno = F.FRENAZO_S
+	_t_rumbo = 0.0
+	moviendo = 0
+	var d: Vector3 = Terreno3D.centro_de(c, position.y) - position
+	d.y = 0.0
+	if d.length() > 0.05:
+		mirada = d.normalized()
+	actuacion.reproducir("sal", 6)            # la mueca (39-48)
+	_decir("¡Sal!", Color(0.95, 0.95, 1.0))
+	PlayLog.event("gatipedro_rechaza_sal", {"celda": [c.x, c.y]})
+
+
+## Corre por casillas hasta `c`. false si ya está o no hay camino.
+func _correr_a(c: Vector2i, delta: float, v: float) -> bool:
+	if c.x < 0 or Terreno3D.celda_de(position) == c:
+		_t_fuga = 0.0
+		return false
+	var sig: Vector2i = _siguiente_hacia(c)
+	if sig == Vector2i(-1, -1):
+		return false
+	var d: Vector3 = Terreno3D.centro_de(sig, position.y) - position
+	d.y = 0.0
+	if d.length() < 0.05:
+		return false
+	_parado = false
+	mirada = d.normalized()
+	if _mover_paso(mirada * minf(v * delta, d.length())):
+		moviendo = 2
+		_vel_real = v
+		_rumbo = mirada
+		return true
+	return false
 
 
 ## La jaula libre más cercana a la que se llega, si está más cerca que su casa o a casa no puede llegar.
 func _jaula_refugio() -> JaulaGato3D:
+	var aqui: Vector2i = Terreno3D.celda_de(position)
+	if not _cache_jaula.is_empty() and _cache_jaula[0] == aqui and _t_vida < float(_cache_jaula[1]):
+		var j: Variant = _cache_jaula[2]
+		if j == null or (is_instance_valid(j) and not (j as JaulaGato3D).ocupada):
+			return j
+	var res: JaulaGato3D = _buscar_jaula()
+	_cache_jaula = [aqui, _t_vida + F.CACHE_RUTA_S, res]
+	return res
+
+
+func _buscar_jaula() -> JaulaGato3D:
 	var mejor: JaulaGato3D = null
 	var mejor_d: float = INF
 	for j in JaulaGato3D.libres(get_tree()):
@@ -696,27 +1027,42 @@ func _jaula_refugio() -> JaulaGato3D:
 	return mejor if not a_casa or mejor_d < d_casa else null
 
 
-## La primera casilla del camino hasta `destino` (búsqueda corta por casillas que puede pisar); (-1,-1) si no llega.
-func _siguiente_hacia(destino: Vector2i, pasos: int = 24, sin_sal: bool = false) -> Vector2i:
+## La primera casilla del camino hasta `destino`; (-1,-1) si no llega. La ruta es la de `Caminos3D` (la de los goblins) con la sal seca y
+## el fuego como obstáculos, sin subir escalones; se guarda un rato para no buscarla cada fotograma.
+func _siguiente_hacia(destino: Vector2i) -> Vector2i:
 	var origen: Vector2i = Terreno3D.celda_de(position)
-	var primera: Dictionary = {origen: origen}
-	var frente: Array = [origen]
-	for i in range(pasos):
-		var siguiente: Array = []
-		for c in frente:
-			var desde: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
-			for v in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var n: Vector2i = c + v
-				if primera.has(n) or not Terreno3D.en_mapa(n) or not super._puede_estar_desde(desde, Terreno3D.centro_de(n, Terreno3D.y_pies(n))):
-					continue
-				if sin_sal and _sal_recordada(n):
-					continue
-				primera[n] = n if c == origen else primera[c]
-				if n == destino:
-					return primera[n]
-				siguiente.append(n)
-		frente = siguiente
-	return Vector2i(-1, -1)
+	var guardado: Variant = _cache_paso.get(destino)
+	if guardado != null and guardado[0] == origen and _t_vida < float(guardado[1]):
+		return guardado[2]
+	var res: Vector2i = _paso_de_ruta(origen, destino)
+	_cache_paso[destino] = [origen, _t_vida + F.CACHE_RUTA_S, res]
+	return res
+
+
+func _paso_de_ruta(origen: Vector2i, destino: Vector2i) -> Vector2i:
+	var nada := Vector2i(-1, -1)
+	if origen == destino or not Terreno3D.en_mapa(destino):
+		return nada
+	var obstaculos: Dictionary = _fuego_aqui().duplicate()
+	for s in get_tree().get_nodes_in_group(SalNivel.GRUPO):
+		if not (s as SalNivel).diluida:
+			obstaculos[(s as SalNivel).celda] = true
+	if obstaculos.has(destino):
+		return nada
+	obstaculos.erase(origen)
+	var ruta: Array[Vector2i] = Caminos3D.camino(origen, destino, obstaculos)
+	if ruta.size() < 2:
+		return nada
+	for i in range(1, ruta.size()):
+		if Terreno3D.altura_en(ruta[i]) > Terreno3D.altura_en(ruta[i - 1]):
+			return nada
+	var sig: Vector2i = ruta[1]
+	# En diagonal desde un borde de la casilla rozaría la de al lado: pasa por la vecina que le pille más cerca.
+	if sig.x != origen.x and sig.y != origen.y:
+		var a := Vector2i(sig.x, origen.y)
+		var b := Vector2i(origen.x, sig.y)
+		sig = a if _dist_celda(a) < _dist_celda(b) else b
+	return sig
 
 
 func _correr_a_jaula(delta: float, vel: float) -> bool:
@@ -753,10 +1099,15 @@ func _retroceder(delta: float, vel: float) -> void:
 	var origen: Vector3 = jugador.position if _ve_ahora else ultima_pos
 	var fuera: Vector3 = position - origen
 	fuera.y = 0.0
-	if fuera.length() < F.DIST_RETROCESO and fuera.length() > 0.05:
+	var tope: float = F.DIST_RETROCESO + (F.HIST_RETROCESO if _retrocede else 0.0)
+	_retrocede = false
+	if fuera.length() < tope and fuera.length() > 0.05:
+		_tanteando = _puede_probar_sal()
 		var dir: Vector3 = _elegir_rumbo(fuera.normalized(), origen)
+		_tanteando = false
 		var v: float = VEL_RETROCESO * vel
 		if dir != Vector3.ZERO and _mover_paso(dir * v * delta):
+			_retrocede = true
 			moviendo = 1
 			_vel_real = v
 			mirada = -fuera.normalized()
@@ -765,8 +1116,8 @@ func _retroceder(delta: float, vel: float) -> void:
 	_observar(origen)
 
 
-func _observar(punto: Vector3) -> void:
-	_cambiar_estado("alerta")
+func _observar(punto: Vector3, nuevo: String = "alerta") -> void:
+	_cambiar_estado(nuevo)
 	var d: Vector3 = punto - position
 	d.y = 0.0
 	if d.length() > 0.05:
@@ -777,10 +1128,12 @@ func _observar(punto: Vector3) -> void:
 
 ## Con hambre busca a Mid: la acecha con la marcha de cinco apoyos hasta tenerla a DIST_ACECHO.
 func _acechar(delta: float, vel: float) -> void:
-	if _dist(jugador.position) <= F.DIST_ACECHO:
+	if _dist(jugador.position) <= F.DIST_ACECHO + (F.HIST_ACECHO if _acecho_quieto else 0.0):
+		_acecho_quieto = true
 		if not intentar_goteo():
 			_observar(jugador.position)
 		return
+	_acecho_quieto = false
 	if actuacion.secuencia == "alerta":
 		actuacion.cancelar()
 	_cambiar_estado("acecha")
@@ -837,7 +1190,7 @@ func _dir_patrulla(delta: float) -> Vector3:
 	var hacia: Vector3 = meta - position
 	hacia.y = 0.0
 	if _sal_en_medio(meta):
-		var sig: Vector2i = _siguiente_hacia(Terreno3D.celda_de(meta), 24, true)
+		var sig: Vector2i = _siguiente_hacia(Terreno3D.celda_de(meta))
 		if sig != Vector2i(-1, -1):
 			var d: Vector3 = Terreno3D.centro_de(sig, position.y) - position
 			d.y = 0.0
@@ -846,16 +1199,15 @@ func _dir_patrulla(delta: float) -> Vector3:
 	return hacia.normalized() if hacia.length() > 0.05 else Vector3(_direccion, 0.0, 0.0)
 
 
-func _sal_recordada(c: Vector2i) -> bool:
-	return _sal_sitios.has(c) and SalNivel.hay_seca(get_tree(), c)
-
-
+## ¿Hay en la recta hasta `meta` sal que va a rodear? La que conoce; y, si no toca probarla (Mid lejos), cualquiera.
 func _sal_en_medio(meta: Vector3) -> bool:
-	if _sal_sitios.is_empty():
+	if get_tree().get_nodes_in_group(SalNivel.GRUPO).is_empty():
 		return false
+	var probar: bool = _puede_probar_sal()
 	var n: int = maxi(1, int(ceil(position.distance_to(meta) / 0.3)))
 	for i in range(1, n + 1):
-		if _sal_recordada(Terreno3D.celda_de(position.lerp(meta, float(i) / float(n)))):
+		var c: Vector2i = Terreno3D.celda_de(position.lerp(meta, float(i) / float(n)))
+		if (_sal_sitios.has(c) or not probar) and c != Terreno3D.celda_de(position) and SalNivel.hay_seca(get_tree(), c):
 			return true
 	return false
 
@@ -907,13 +1259,11 @@ func _elegir_rumbo(directo: Vector3, origen: Vector3, refugio: Vector3 = Vector3
 	return mejor
 
 
-## Recuerda la sal: andando (con la lengua fuera) la rodea; corriendo, pasa por encima.
+## La sal SECA es una pared para el gato, ande, huya o lo empujen; diluida se cruza. De la casilla en la que ya está, puede salir.
 func _puede_estar_desde(desde: Vector3, p: Vector3, empujado: bool = false, por_ruta: bool = false) -> bool:
-	if not empujado and not _corriendo_ahora and not _sal_sitios.is_empty():
-		var c: Vector2i = Terreno3D.celda_de(p)
-		var s: SalNivel = SalNivel.en(get_tree(), c) if is_inside_tree() else null
-		if _sal_sitios.has(c) and (s == null or not s.diluida) and c != Terreno3D.celda_de(desde):
-			return false
+	var c: Vector2i = Terreno3D.celda_de(p)
+	if c != Terreno3D.celda_de(desde) and _sal_cierra(c):
+		return false
 	return super(desde, p, empujado, por_ruta)
 
 
@@ -963,6 +1313,14 @@ func _iniciar_huida() -> void:
 	_parado = false
 	_t_tramo = TRAMO_CARRERA
 	_t_amenaza = TIEMPO_PERDER
+	_t_huida = 0.0
+	_t_bloqueo = 0.0
+	_t_rumbo = 0.0
+	_rumbo_fijo = Vector3.ZERO
+	_t_callejon = 0.0
+	_t_sin_avance = 0.0
+	_retrocede = false
+	_sal_rechazadas.clear()
 	_decir("!", Color(1, 0.85, 0.2))
 	Sfx3D.play(self, snd_alerta)
 	PlayLog.event("gatopedro_huye", {"miedo": snappedf(miedo, 1.0)})
@@ -1020,8 +1378,13 @@ func _al_terminar(secuencia: String) -> void:
 		"susto":
 			arbitro.acabar("susto")
 			intentar_estornudo(_pos_llama)     # tras aterrizar: la llama pequeña, a estornudos
-		"sal", "goteo", "lenguetazo", "estornudo", "pesadilla", "despertar":
+		"sal", "goteo", "lenguetazo", "pesadilla", "despertar":
 			arbitro.acabar(secuencia)
+		"estornudo":
+			arbitro.acabar(secuencia)
+			if _fuga_meta.x >= 0:             # abrió la sal para escapar: se va por ahí
+				_t_fuga = F.FUGA_S
+				_pedir_huida()
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1184,6 +1547,11 @@ func olvidar_pelea() -> void:
 	actuacion.cancelar()
 	necesidades.reiniciar()
 	_sal_sitios.clear()
+	_cache_paso.clear()
+	_cache_jaula = []
+	_cache_acorralado = []
+	_t_fuga = 0.0
+	_fuga_meta = Vector2i(-1, -1)
 	_t_amenaza = 0.0
 	_ocultar_barras()
 	_aplicar_inicio()
@@ -1210,6 +1578,32 @@ func _iniciar_captura() -> void:
 	monitorable = false
 	remove_from_group("combate3d")
 	remove_from_group(PistaProximidad.GRUPO)
+	# Lo mismo que hace `_morir`: fuera de la lista de enemigos del mundo (si no, queda una referencia liberada al retirar el cuerpo)
+	# y sin restos de combate (llamas, rastros, mareo, ficha de ataque, destello o salto a medias).
+	var lista: Variant = mundo.get("_goblins")
+	if lista is Array:
+		(lista as Array).erase(pj)
+	if quemando > 0.0:
+		_reaccionar(Mundo3D.R_CONSUMIDO)
+		quemando = 0.0
+	_actualizar_rastros(0.0, true)
+	if is_instance_valid(_velo_ojos):
+		_velo_ojos.hide()
+		_velo_ojos.queue_free()
+		_velo_ojos = null
+	if _mareo != null:
+		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 0.0, 0.0, 0.0)
+	if _niebla != null and is_instance_valid(_niebla):
+		_niebla.apagar()
+	CoordinadorEncuentro.soltar(self)
+	_fase_empuje = FASE_NINGUNA
+	_empuje = Vector3.ZERO
+	_destello = 0.0
+	_hitstop = 0.0
+	_salto_y = 0.0
+	if _tw_salto != null and _tw_salto.is_valid():
+		_tw_salto.kill()
+	_cancelar_squash()
 	if habilidades.copia != null and is_instance_valid(habilidades.copia):
 		habilidades.copia.deshacer()
 	_quitar_aviso()
@@ -1251,20 +1645,23 @@ func sal_en(casilla: Vector2i) -> bool:
 	var c: Vector2i = Terreno3D.celda_de(position)
 	if muerto or _corriendo_ahora or maxi(absi(c.x - casilla.x), absi(c.y - casilla.y)) > 1:
 		return false
-	if not tocar_sal():
-		return false
-	_sal_sitios[casilla] = true
-	return true
+	return tocar_sal(false, casilla)
 
 
 ## `probando`: la ve venir andando y primero la olfatea y la lame (poses 01-02); el susto llega con la 03. Sin ella, el contacto ya ha ocurrido.
-func tocar_sal(probando: bool = false) -> bool:
+func tocar_sal(probando: bool = false, celda: Vector2i = Vector2i(-1, -1)) -> bool:
 	if muerto:
 		return false
-	return arbitro.pedir("sal", _iniciar_sal.bind(probando), _limpiar.bind("sal"))
+	var c: Vector2i = celda if celda.x >= 0 else Terreno3D.celda_de(position)
+	if not arbitro.pedir("sal", _iniciar_sal.bind(probando, c), _limpiar.bind("sal")):
+		return false
+	if celda.x >= 0:
+		_sal_sitios[celda] = true             # ya la conoce: la rodea
+	return true
 
 
-func _iniciar_sal(probando: bool) -> void:
+func _iniciar_sal(probando: bool, c: Vector2i) -> void:
+	_sal_celda = c
 	_cambiar_estado("sal")
 	_sal_probando = probando
 	actuacion.reproducir("sal", 1 if probando else 3)
@@ -1273,12 +1670,14 @@ func _iniciar_sal(probando: bool) -> void:
 
 
 func _efecto_sal() -> void:
+	_t_probada = _t_vida
 	_sal_probando = false
 	_t_vulnerable = F.T_VULNERABLE_SAL
-	var clave: String = "sal:%s" % str(Terreno3D.celda_de(position))
-	necesidades.sumar_miedo("sal", clave)
-	necesidades.olvidar(clave)
-	_amenaza(position)
+	necesidades.sumar_miedo("sal", "sal:%s" % str(_sal_celda))      # una sola vez por sitio
+	if _t_amenaza > 0.0:
+		_t_amenaza = TIEMPO_PERDER            # huía de algo: sigue huyendo de ello, no de la sal
+	else:
+		_amenaza(Terreno3D.centro_de(_sal_celda, position.y))
 	_decir("!", Color(0.95, 0.95, 1.0))
 	PlayLog.event("gatipedro_sal")
 
@@ -1355,7 +1754,7 @@ func _animar() -> void:
 		return
 	if _t_anim > 0.0:
 		return
-	if moviendo == 0 and arbitro.actual != "giro" and mirada.length() > 0.01 and estado in ["huye", "alerta"]:
+	if moviendo == 0 and arbitro.actual != "giro" and mirada.length() > 0.01 and estado in ["huye", "alerta", "vigila", "estornudo"]:
 		pj.mirar(mirada, 0.1)
 	if moviendo > 0 and mirada.length() > 0.01:
 		pj.mirar(mirada, 0.05)

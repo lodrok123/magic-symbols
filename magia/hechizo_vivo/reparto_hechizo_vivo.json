@@ -140,7 +140,8 @@
     "HAZ_HEREDA_GLIFOS",
     "_haz_cadena",
     "_haz_choque",
-    "_normal_tope"
+    "_normal_tope",
+    "HAZ_CORTA_EN_ESCUDO"
    ]
   },
   {
