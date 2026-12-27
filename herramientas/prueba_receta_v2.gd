@@ -646,7 +646,7 @@ func _retiradas() -> void:
 	_ok(not Sigils.FORM.has("pilar") and not Sigils.FORM.has("tamano"), "retirada: pilar y tamano de Sigils.FORM")
 	_ok(not GestureLibrary.SIGILS.has("pilar") and not GestureLibrary.SIGILS.has("tamano"), "retirada: pilar y tamano del reconocedor")
 	# HC2: el ciclo de vida vive entero en HechizoVivo (magia/hechizo_vivo.gd)
-	var ciclo: String = (load("res://magia/hechizo_vivo.gd") as GDScript).source_code
+	var ciclo: String = ConstantesGuion.fuente(load("res://magia/hechizo_vivo.gd") as GDScript)
 	_ok(ciclo.contains("func _materializar(") and ciclo.contains("func eventos_de("), "el ciclo de vida está en HechizoVivo")
 	_ok(not fuente.contains("func _materializar_v2") and not fuente.contains("func _eventos_v2") and not fuente.contains("func _materia_"), "retirado de Lanzador3D: _materializar_v2, _eventos_v2 y _materia_*")
 	for glifo in GLIFOS_DE_LA_V2:
