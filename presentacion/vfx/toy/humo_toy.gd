@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://presentacion/vfx/toy/lote_toy.gd"
 
 ## HUMO TOON POR CPU (6/11/2026, docs/HUMO_TOON_2026-11-06.md). Módulo COMPARTIDO de VientoToy (jirones pálidos), TierraToy (polvo pardo) y quien quiera: un MultiMesh de quads billboard
 ## con humo_toon.gdshader (dos tonos planos, borde duro, erosión al morir) que mueve este nodo: NO es un GPUParticles3D y su estado se mide en las pruebas (`estados()`).
@@ -18,9 +18,6 @@ const POR_DEFECTO: Dictionary = {
 	"deriva": Vector3(0, 0.6, 0), "erosion": 0.8, "giro_vel": 0.5, "curva": 0.9, "estirado": 1.0, "umbral": 0.42, "ruido_borde": 0.22, "mundo": true, "prioridad": 1, "friccion": 1.2}
 
 var p: Dictionary = {}
-var _mi: MultiMeshInstance3D = null
-var _s: Array = []
-var _cursor: int = 0
 var _t: float = 0.0
 static var _quad: QuadMesh = null
 
@@ -94,43 +91,19 @@ func montar(n: int, q: Dictionary = {}) -> void:
 		_mi.free()
 	_mi = crear_mm("Bocanadas", n, p)
 	add_child(_mi)
-	_s.clear()
-	for i in n:
-		_s.append({"vivo": false})
-	_cursor = 0
-
-
-func capacidad() -> int:
-	return _s.size()
-
-
-func vivas() -> int:
-	var k: int = 0
-	for d in _s:
-		if bool(d["vivo"]):
-			k += 1
-	return k
+	_reiniciar_reserva(n)
 
 
 func multimesh() -> MultiMesh:
 	return _mi.multimesh if _mi != null else null
 
 
-
 ## Una bocanada nueva en `pos` (mundo si `mundo`, si no local) con velocidad `vel`. `vida_k` y `tam_k` multiplican la vida y el tamaño de la reserva; `giro` = orientación inicial en pantalla (rad);
 ## `alargado` = relación alto/ancho (1 redonda, 2 el doble de alta: jirón). Devuelve el hueco o -1 si no hay sitio.
 func emitir(pos: Vector3, vel: Vector3, vida_k: float = 1.0, tam_k: float = 1.0, giro: float = -1.0, alargado: float = 1.0) -> int:
-	if _s.is_empty():
-		return -1
-	var hueco: int = -1
-	for k in _s.size():
-		var j: int = (_cursor + k) % _s.size()
-		if not bool((_s[j] as Dictionary)["vivo"]):
-			hueco = j
-			break
+	var hueco: int = _tomar_hueco()
 	if hueco < 0:
 		return -1
-	_cursor = (hueco + 1) % _s.size()
 	var sem: float = randf()
 	_s[hueco] = {"vivo": true, "pos": pos, "vel": vel, "edad": 0.0, "vida": maxf(float(p["vida"]) * vida_k, 0.05), "tam_k": tam_k, "sem": sem,
 		"giro": giro if giro >= 0.0 else randf() * TAU, "giro_vel": float(p["giro_vel"]) * (1.0 if sem < 0.5 else -1.0) * randf_range(0.6, 1.4),
@@ -138,22 +111,14 @@ func emitir(pos: Vector3, vel: Vector3, vida_k: float = 1.0, tam_k: float = 1.0,
 	return hueco
 
 
-func vaciar() -> void:
-	for i in _s.size():
-		_s[i] = {"vivo": false}
-	if _mi != null:
-		for i in _s.size():
-			ocultar(_mi.multimesh, i)
-
-
-func _process(delta: float) -> void:
-	avanzar(delta)
-
-
 ## Tamaño (diámetro, m) de una bocanada con edad `u` 0..1: nace en tam_ini y se hincha hasta tam_fin, deprisa al principio.
 func tamano(u: float, tam_k: float = 1.0) -> float:
 	var g: float = 1.0 - pow(1.0 - clampf(u, 0.0, 1.0), 2.2)
 	return lerpf(float(p["tam_ini"]), float(p["tam_fin"]), g) * tam_k
+
+
+func _ocultar_hueco(mm: MultiMesh, i: int) -> void:
+	ocultar(mm, i)
 
 
 ## Mueve todas `delta` s. Las pruebas pueden llamarla a mano.

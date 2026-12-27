@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://presentacion/vfx/toy/carga_gotas_toy.gd"
 
 ## CASTEO DEL AGUA (3/11/2026, fase 1; el equivalente de carga_toy.gd). Lo que rodea a la mano mientras se carga el hechizo, sutil y SIN brillo (no hay halo, ni luz, ni aditivo):
 ##   · GOTITAS pequeñas que aparecen en una esfera de ~0,6-1 m alrededor de la mano y CONVERGEN hacia la bola de agua que se va formando, en espiral y acelerando. Cuanto más avanza la carga, más
@@ -9,20 +9,7 @@ extends Node3D
 
 const AguaGotas = preload("res://presentacion/vfx/toy/agua_gotas.gd")
 const AguaMallas = preload("res://presentacion/vfx/toy/agua_mallas.gd")
-const MAX_GOTAS: int = 36
 
-var _r_final: float = 0.4
-var _t: float = 0.0
-var _salida: float = -1.0
-var _salida_dur: float = 0.12
-var _vida: float = 1.0
-var _n: int = 28
-var _radio_mult: float = 1.0
-var _brillo: float = 1.0
-var _esc: float = 0.12
-var _prog: float = 0.0
-var _pies: Vector3 = Vector3(0, -0.7, 0.5)
-var _mm: MultiMeshInstance3D = null
 var _remolino: Node3D = null
 var _ondas: Array = []                  ## [MeshInstance3D, MeshInstance3D]
 var _cintas_mat: Array = []
@@ -73,82 +60,12 @@ func montar(r_final: float, n_gotas: int, brillo: float = 1.0, radio_mult: float
 	actualizar(0.0, 0.12, 0.0)
 
 
-func poner_gotas(n: int) -> void:
-	_n = clampi(n, 0, MAX_GOTAS)
-
-
-func poner_brillo(b: float) -> void:
-	_brillo = b
-
-
-func poner_radio(m: float) -> void:
-	_radio_mult = m
-
-
-func n_gotas() -> int:
-	return _n
-
-
-## Cuántas gotitas hay a la vez (de las `n_gotas`) con el progreso actual: pocas al empezar, todas al final.
-func n_visibles() -> int:
-	return clampi(int(round(float(_n) * lerpf(0.25, 1.0, pow(clampf(_prog, 0.0, 1.0), 0.8)))), 0, MAX_GOTAS)
-
-
-## AguaToy avisa del tamaño actual de la bola (`escala`, 0..1+) y del progreso 0..1; el nodo se anima solo con su propio _process (también mientras se desvanece).
-func poner(escala: float, progreso: float) -> void:
-	_esc = escala
-	_prog = progreso
-
-
-func _process(delta: float) -> void:
-	actualizar(delta, _esc, _prog)
-
-
-static func _hash(a: float) -> float:
-	return fposmod(sin(a * 12.9898) * 43758.5453, 1.0)
-
-
-## Estado de la gotita `i` en el instante `t` con el progreso `p`: {pos, dir (hacia donde va), u (edad 0..1), r0 (radio de nacimiento), rad (radio actual), vel}.
-func _gotita(i: int, t: float, p: float) -> Dictionary:
-	var periodo: float = lerpf(0.85, 0.5, p)
-	var fase: float = float(i) / float(MAX_GOTAS) + _hash(float(i) * 7.3) * 0.5
-	var x: float = t / periodo + fase
-	var c: float = floorf(x)
-	var u: float = x - c
-	var sd: float = float(i) * 17.17 + c * 3.31
-	var th: float = acos(2.0 * _hash(sd + 1.0) - 1.0)
-	var fi: float = TAU * _hash(sd + 2.0)
-	var d0: Vector3 = Vector3(sin(th) * cos(fi), cos(th), sin(th) * sin(fi))
-	var r0: float = _r_final * lerpf(3.0, 2.1, p) * _radio_mult * (0.75 + 0.5 * _hash(sd + 3.0))
-	var r_bola: float = _r_final * clampf(_esc, 0.05, 1.3) * 0.9           # hacia donde van: el borde de la bola de agua que se está formando
-	var k: float = u * u * (3.0 - 2.0 * u) * 0.55 + u * 0.45                    # acelera casi toda la caída
-	var rad: float = lerpf(r0, r_bola, k)
-	var giro: float = 1.7 * u * (0.6 + _hash(sd + 4.0))
-	var d: Vector3 = d0.rotated(Vector3.UP, giro)
-	var d1: Vector3 = d0.rotated(Vector3.UP, giro + 0.05)
-	var pos: Vector3 = d * rad
-	var v: Vector3 = (d1 * lerpf(r0, r_bola, k + 0.03) - pos) / 0.03 * 0.6
-	return {"pos": pos, "dir": -d, "mov": v.normalized() if v.length() > 0.001 else -d, "u": u, "r0": r0, "rad": rad, "vel": v.length() / periodo}
-
-
-## Medición para las pruebas: una entrada por gotita VISIBLE con su estado actual.
-func estado_gotas() -> Array:
-	var res: Array = []
-	for i in n_visibles():
-		res.append(_gotita(i, _t, _prog))
-	return res
-
-
 func actualizar(delta: float, escala: float, progreso: float) -> void:
 	_t += delta
 	_esc = escala
 	_prog = progreso
-	if _salida >= 0.0:
-		_salida += delta
-		_vida = 1.0 - clampf(_salida / _salida_dur, 0.0, 1.0)
-		if _vida <= 0.0:
-			queue_free()
-			return
+	if not _avanzar_salida(delta):
+		return
 	var p: float = clampf(progreso, 0.0, 1.0)
 	var k: float = _r_final / 0.4
 	var mm: MultiMesh = _mm.multimesh
@@ -180,10 +97,3 @@ func actualizar(delta: float, escala: float, progreso: float) -> void:
 		var m2: ShaderMaterial = o.material_override as ShaderMaterial
 		m2.set_shader_parameter("u", uu)
 		m2.set_shader_parameter("vida", smoothstep(0.0, 0.25, p) * _vida * _brillo * 0.55)
-
-
-## Se desvanece en `dur` s y se libera.
-func salir(dur: float = 0.12) -> void:
-	if _salida < 0.0:
-		_salida = 0.0
-		_salida_dur = maxf(dur, 0.01)

@@ -236,27 +236,8 @@ func _set_figura(v: Figura) -> void:
 	_pedir()
 
 
-func definir(fig: int, x: float, y: float, z: float, vuela: bool = false) -> void:
-	_silencio = true
+func _poner_figura(fig: int) -> void:
 	figura = fig as Figura
-	semieje_x = maxf(x, 0.05)
-	semieje_y = maxf(y, 0.05)
-	semieje_z = maxf(z, 0.05)
-	viaja = vuela
-	_silencio = false
-	if _construido:
-		reconstruir()
-
-
-func reconstruir() -> void:
-	_pendiente = false
-	if not is_inside_tree() or not _construido:
-		return
-	_listo = false
-	_construir()
-	proyectil = viaja
-	_recoger()
-	_set_proyectil(viaja)
 
 
 # ------------------------------------------------------------------ carga, suelta e impacto ------------------------------------------------------------------

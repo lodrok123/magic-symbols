@@ -1,5 +1,5 @@
 class_name NaturalezaHojas
-extends Node3D
+extends "res://presentacion/vfx/toy/lote_toy.gd"
 
 ## HOJAS POR CPU (5/11/2026, naturaleza «toy» del chamán goblin; el equivalente de hielo_esquirlas.gd / agua_gotas.gd). Un MultiMesh de quads con forma de hoja (naturaleza_hoja.gdshader) que
 ## mueve este nodo: NO es un GPUParticles3D y las pruebas pueden leer posición, color y vida de cada hoja (`estados()`), porque en headless el MultiMesh no guarda datos.
@@ -17,9 +17,6 @@ const NEGRO_CENIZA: Color = Color(0.10, 0.07, 0.05)
 var gravedad: float = 2.2                    ## m/s² (suave: es una hoja)
 var v_limite: float = 1.15                   ## m/s: velocidad de caída máxima
 var suelo_y: float = -1.0e9
-var _mi: MultiMeshInstance3D = null
-var _s: Array = []
-var _cursor: int = 0
 static var _malla: QuadMesh = null
 static var _material: ShaderMaterial = null
 
@@ -88,37 +85,14 @@ func montar(n: int, curva: float = 0.35) -> void:
 	transform = Transform3D.IDENTITY                 # top_level conserva la posición global que tuviera: se vuelve al origen del mundo
 	_mi = crear_mm("Hojas", n, 0, curva)
 	add_child(_mi)
-	_s.clear()
-	for i in n:
-		_s.append({"vivo": false})
-	_cursor = 0
-
-
-func capacidad() -> int:
-	return _s.size()
-
-
-func vivas() -> int:
-	var k: int = 0
-	for d in _s:
-		if bool(d["vivo"]):
-			k += 1
-	return k
+	_reiniciar_reserva(n)
 
 
 ## Una hoja nueva en `pos` (mundo) con velocidad `vel`; `vida` s; `tam` = largo en m; `col` al nacer y `col_fin` al apagarse. `giro` rad/s. Devuelve el hueco o -1 si no hay sitio.
 func emitir(pos: Vector3, vel: Vector3, vida: float, tam: float, col: Color, col_fin: Color = FINAL_VERDE, giro: Vector3 = Vector3.ZERO) -> int:
-	if _s.is_empty():
-		return -1
-	var hueco: int = -1
-	for k in _s.size():
-		var j: int = (_cursor + k) % _s.size()
-		if not bool((_s[j] as Dictionary)["vivo"]):
-			hueco = j
-			break
+	var hueco: int = _tomar_hueco()
 	if hueco < 0:
 		return -1
-	_cursor = (hueco + 1) % _s.size()
 	var g: Vector3 = giro if giro.length() > 0.01 else Vector3(randf_range(-4, 4), randf_range(-2, 2), randf_range(-4, 4))
 	_s[hueco] = {"vivo": true, "pos": pos, "vel": vel, "edad": 0.0, "vida": maxf(vida, 0.05), "tam": tam, "col": col, "col_fin": col_fin, "giro": g,
 		"rot": Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, randf() * TAU)), "fase": randf() * TAU, "quieta": false, "atada": Callable(), "rozada": 0.0,
@@ -159,16 +133,8 @@ func cambiar_color(i: int, col: Color, col_fin: Color) -> void:
 		(_s[i] as Dictionary)["col_fin"] = col_fin
 
 
-func vaciar() -> void:
-	for i in _s.size():
-		_s[i] = {"vivo": false}
-	if _mi != null:
-		for i in _s.size():
-			ocultar(_mi.multimesh, i)
-
-
-func _process(delta: float) -> void:
-	avanzar(delta)
+func _ocultar_hueco(mm: MultiMesh, i: int) -> void:
+	ocultar(mm, i)
 
 
 ## Mueve todas `delta` s. Las pruebas pueden llamarla a mano.

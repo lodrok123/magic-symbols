@@ -1,5 +1,5 @@
 class_name ImpactoFuegoToy
-extends Node3D
+extends "res://presentacion/vfx/toy/impacto_toy_base.gd"
 
 ## IMPACTO DEL FUEGO «TOY» (3.ª versión, 2/11/2026, revisión de Pablo; la 2.ª es de 1/11/2026, rama fuego-toy-carga-impacto).
 ## ESTILO C (POR DEFECTO desde la revisión de Pablo): «no veo impact VFX; usa un golpe sutil y chispas desde el impacto hacia afuera». Un GOLPE breve y pequeño (destello hit22 de ~0,1 s, un halo
@@ -78,16 +78,12 @@ static var _malla_abanico: MultiMesh
 var _abanico: MultiMeshInstance3D
 
 @export var variante: Variante = Variante.GOLPE
-@export var normal: Vector3 = Vector3.UP
-@export_range(0.05, 4.0, 0.01, "or_greater") var radio: float = 0.4
 
 var _estilo: int = Estilo.C
 var _tam: float = 1.0
 var _vel: float = 1.0
-var _t: float = -1.0
 var _p: Dictionary = {}
 var _dur: float = 0.8
-var _plano: Node3D = null
 var _destello: MeshInstance3D = null
 var _estallido: MeshInstance3D = null      ## A (o el remolino de FIN)
 var _bola: MeshInstance3D = null           ## B
@@ -126,19 +122,6 @@ func _ready() -> void:
 	_construir()
 
 
-func lanzar(_v: float = -1.0) -> void:
-	pass
-
-
-func morir() -> void:
-	queue_free()
-
-
-## Instante actual de la animación (s desde que empezó).
-func tiempo() -> float:
-	return maxf(_t, 0.0)
-
-
 func duracion() -> float:
 	if not _p.is_empty():
 		return _dur
@@ -150,14 +133,7 @@ func _duracion_de(est: int) -> float:
 	return float(q["dur_a"] if est == Estilo.A else (q["dur_b"] * dur_k if est == Estilo.B else q["dur_c"]))
 
 
-
 # ------------------------------------------------------------------ construcción ------------------------------------------------------------------
-
-func _base_normal() -> Basis:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	if n.dot(Vector3.UP) < -0.999:
-		return Basis(Quaternion(Vector3.RIGHT, PI))
-	return Basis(Quaternion(Vector3.UP, n))
 
 
 func _construir() -> void:

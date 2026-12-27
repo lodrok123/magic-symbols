@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://presentacion/vfx/toy/carga_gotas_toy.gd"
 
 ## CASTEO DEL RAYO (2/11/2026; el equivalente de carga_agua_toy.gd y carga_toy.gd). Lo que rodea a la mano mientras se carga el hechizo (aditivo, como todo el rayo; sin luz propia):
 ##   · CHISPAS pequeñas (estrellas de T_flare8) que aparecen en una esfera de ~0,6-1 m alrededor de la mano y CONVERGEN hacia la bola que se va formando, en espiral y acelerando. Cuanto más avanza la carga,
@@ -8,23 +8,10 @@ extends Node3D
 ## Cuelga del nodo «Carga» de RayoToy (que no escala con la bola). RayoToy avisa cada fotograma con `poner(escala, progreso)`; `salir(t)` lo desvanece y se libera.
 
 const RayoTrazos = preload("res://presentacion/vfx/toy/rayo_trazos.gd")
-const MAX_GOTAS: int = 36
 const N_ARCOS: int = 3
 const SEG_ARCO: int = 4
 const T_REDIBUJO: float = 0.06
 
-var _r_final: float = 0.4
-var _t: float = 0.0
-var _salida: float = -1.0
-var _salida_dur: float = 0.12
-var _vida: float = 1.0
-var _n: int = 28
-var _radio_mult: float = 1.0
-var _brillo: float = 1.0
-var _esc: float = 0.12
-var _prog: float = 0.0
-var _pies: Vector3 = Vector3(0, -0.7, 0.5)
-var _mm: MultiMeshInstance3D = null           ## chispas (MAX_GOTAS) + el brillo del suelo (la última)
 var _arcos: MultiMeshInstance3D = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _t_arco: float = 0.0
@@ -46,41 +33,11 @@ func montar(r_final: float, n_gotas: int, brillo: float = 1.0, radio_mult: float
 	actualizar(0.0, 0.12, 0.0)
 
 
-func poner_gotas(n: int) -> void:
-	_n = clampi(n, 0, MAX_GOTAS)
-
-
-func poner_brillo(b: float) -> void:
-	_brillo = b
-
-
-func poner_radio(m: float) -> void:
-	_radio_mult = m
-
-
-func n_gotas() -> int:
-	return _n
-
-
 ## Cuántas chispas hay a la vez (de las `n_gotas`) con el progreso actual: pocas al empezar, todas al final.
 func n_visibles() -> int:
 	if RayoTrazos.prueba_reeboo:
 		return roundi(float(mini(_n, 18)) * lerpf(0.45, 1.0, clampf(_prog, 0.0, 1.0)))
 	return clampi(int(round(float(_n) * lerpf(0.25, 1.0, pow(clampf(_prog, 0.0, 1.0), 0.8)))), 0, MAX_GOTAS)
-
-
-## RayoToy avisa del tamaño actual de la bola (`escala`, 0..1+) y del progreso 0..1; el nodo se anima solo con su propio _process (también mientras se desvanece).
-func poner(escala: float, progreso: float) -> void:
-	_esc = escala
-	_prog = progreso
-
-
-func _process(delta: float) -> void:
-	actualizar(delta, _esc, _prog)
-
-
-static func _hash(a: float) -> float:
-	return fposmod(sin(a * 12.9898) * 43758.5453, 1.0)
 
 
 ## Estado de la chispa `i` en el instante `t` con el progreso `p`: {pos, dir, mov, u (edad 0..1), r0 (radio de nacimiento), rad (radio actual), vel}.
@@ -111,14 +68,6 @@ func _gotita(i: int, t: float, p: float) -> Dictionary:
 	return {"pos": pos, "dir": -d, "mov": v.normalized() if v.length() > 0.001 else -d, "u": u, "r0": r0, "rad": rad, "vel": v.length() / periodo}
 
 
-## Medición para las pruebas: una entrada por chispa VISIBLE con su estado actual.
-func estado_gotas() -> Array:
-	var res: Array = []
-	for i in n_visibles():
-		res.append(_gotita(i, _t, _prog))
-	return res
-
-
 ## Tramos de los arcos del último redibujo (pruebas): [{a, b, ...}].
 func arcos_actuales() -> Array:
 	return _lista_arcos
@@ -128,12 +77,8 @@ func actualizar(delta: float, escala: float, progreso: float) -> void:
 	_t += delta
 	_esc = escala
 	_prog = progreso
-	if _salida >= 0.0:
-		_salida += delta
-		_vida = 1.0 - clampf(_salida / _salida_dur, 0.0, 1.0)
-		if _vida <= 0.0:
-			queue_free()
-			return
+	if not _avanzar_salida(delta):
+		return
 	var p: float = clampf(progreso, 0.0, 1.0)
 	var k: float = _r_final / 0.4
 	var mm: MultiMesh = _mm.multimesh
@@ -175,10 +120,3 @@ func _redibujar_arcos(p: float) -> void:
 			var pts: PackedVector3Array = RayoTrazos.camino(d * r_bola * 0.95, d * largo, SEG_ARCO, _r_final * 0.4, _rng)
 			RayoTrazos.trazar(_lista_arcos, pts, 0.07 * sqrt(_r_final / 0.4) + 0.02, 0.9 * vis, 1.0, 1.0, 0.6, float(j))
 	RayoTrazos.volcar(_arcos.multimesh, _lista_arcos)
-
-
-## Se desvanece en `dur` s y se libera.
-func salir(dur: float = 0.12) -> void:
-	if _salida < 0.0:
-		_salida = 0.0
-		_salida_dur = maxf(dur, 0.01)

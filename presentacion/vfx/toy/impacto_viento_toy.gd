@@ -1,5 +1,5 @@
 class_name ImpactoVientoToy
-extends Node3D
+extends "res://presentacion/vfx/toy/impacto_toy_variantes.gd"
 
 ## IMPACTO DEL VIENTO «TOY» (6/11/2026; el equivalente de ImpactoHieloToy). Misma API: `crear(variante, normal, radio)`, `tiempo()`, `duracion()`, `avanzar_a(t)`, `lanzar()` / `morir()`.
 ## Es VIENTO: SOPLO radial de jirones de humo toon (humo_toy.gd) a ras de la superficie, en el plano de la normal, que se alargan hacia fuera y se erosionan; HOJAS que salen con él y caen
@@ -9,25 +9,18 @@ extends Node3D
 
 const HumoToy = preload("res://presentacion/vfx/toy/humo_toy.gd")
 
-enum Variante { GOLPE, FIN, REBOTE, AREA }
 
 const PARAMS: Dictionary = {
 	Variante.GOLPE: {"humo": 16, "hojas": 12, "dur": 1.0},
 	Variante.FIN: {"humo": 8, "hojas": 0, "dur": 0.9},
 	Variante.REBOTE: {"humo": 8, "hojas": 5, "dur": 0.8},
 	Variante.AREA: {"humo": 24, "hojas": 18, "dur": 1.4}}
-const COS_SUELO: float = 0.7
 
-@export var variante: Variante = Variante.GOLPE
-@export var normal: Vector3 = Vector3.UP
-@export_range(0.05, 4.0, 0.01, "or_greater") var radio: float = 0.4
 @export var altura_suelo: float = 0.7
 var paleta_verde: bool = false
 
-var _t: float = -1.0
 var _p: Dictionary = {}
 var _dur: float = 0.8
-var _plano: Node3D = null
 var _humo: Node3D = null
 var _hojas: Node3D = null
 var _fin_t: float = 1.0
@@ -40,12 +33,6 @@ static func crear(var_: Variante, normal_: Vector3, radio_: float) -> ImpactoVie
 	return i
 
 
-func configurar(var_: Variante, normal_: Vector3, radio_: float) -> void:
-	variante = var_
-	normal = Vector3.UP if var_ == Variante.FIN or var_ == Variante.AREA or normal_.length() < 0.001 else normal_.normalized()
-	radio = maxf(radio_, 0.05)
-
-
 func _ready() -> void:
 	_p = PARAMS[variante]
 	_dur = float(_p["dur"])
@@ -54,38 +41,10 @@ func _ready() -> void:
 	_construir()
 
 
-func lanzar(_v: float = -1.0) -> void:
-	pass
-
-
-func morir() -> void:
-	queue_free()
-
-
-func tiempo() -> float:
-	return maxf(_t, 0.0)
-
-
 func duracion() -> float:
 	if not _p.is_empty():
 		return _dur
 	return float(PARAMS[variante]["dur"])
-
-
-func es_suelo() -> bool:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	return variante != Variante.FIN and n.dot(Vector3.UP) >= COS_SUELO
-
-
-func es_pared() -> bool:
-	return variante != Variante.FIN and not es_suelo()
-
-
-func _base_normal() -> Basis:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	if n.dot(Vector3.UP) < -0.999:
-		return Basis(Quaternion(Vector3.RIGHT, PI))
-	return Basis(Quaternion(Vector3.UP, n))
 
 
 ## Todo se emite de golpe en el primer fotograma (un soplo es instantáneo) y luego vive por su cuenta.

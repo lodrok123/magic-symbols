@@ -1,5 +1,5 @@
 class_name FuegoToy
-extends "res://presentacion/vfx/toy/efecto_toy_figuras.gd"
+extends "res://presentacion/vfx/toy/efecto_toy_carga_visual.gd"
 
 ## FUEGO Â«TOYÂ» PARAMÃ‰TRICO (1/11/2026, rama fuego-toy-parametrico). Un solo efecto que se construye por cÃ³digo a partir de los tres semiejes del hechizo (x ancho, y alto,
 ## z fondo, en METROS) y de su figura, con los mismos shaders, texturas, rampas y mandos que las cuatro escenas validadas de la prueba 3 (BolaFuegoToy, MuroFuegoToy,
@@ -229,7 +229,6 @@ const T_APAGAR: float = 0.5             ## s que tarda en encogerse el fin sin c
 var _luz_pleno: float = 1.1
 var _rango_pleno: float = 4.5
 var _c_nodo: Node3D = null
-var _c_visual: Node3D = null            ## CargaToy: brillo suave + chispas que se aglutinan en la mano
 var _destello: Node3D = null
 var _d_t: float = 0.0
 var _mat_flare_d: ShaderMaterial = null
@@ -291,29 +290,11 @@ func _emitir_haz() -> void:
 			(gp as GPUParticles3D).emitting = humo_on
 
 
-## Pone figura, ejes y vuelo de una vez y reconstruye una sola vez.
-func definir(fig: Figura, x: float, y: float, z: float, vuela: bool = false) -> void:
-	_silencio = true               # los setters no piden otra reconstrucciÃ³n diferida: se rehace una sola vez, aquÃ­
-	figura = fig
-	semieje_x = maxf(x, 0.05)
-	semieje_y = maxf(y, 0.05)
-	semieje_z = maxf(z, 0.05)
-	viaja = vuela
-	_silencio = false
-	if _construido:
-		reconstruir()
+func _poner_figura(fig: int) -> void:
+	figura = fig as Figura
 
 
-## Vuelve a hacer la geometrÃ­a con los ejes actuales (los mandos y la animaciÃ³n se conservan).
-func reconstruir() -> void:
-	_pendiente = false
-	if not is_inside_tree() or not _construido:
-		return
-	_listo = false
-	_construir()
-	proyectil = viaja
-	_recoger()
-	_set_proyectil(viaja)
+func _tras_reconstruir() -> void:
 	_set_crece(crece)
 	_set_corte(corte)
 
@@ -402,15 +383,6 @@ func estallar_carga(r_destello: float = -1.0) -> void:
 	_est = EstadoCarga.CANCELANDO          # se encoge y se borra en T_CANCELAR (0,2 s), justo después del destello (0,18 s): los dos van con el mismo delta
 
 
-func cancelar_carga() -> void:
-	if _est == EstadoCarga.CANCELANDO:
-		return
-	_quitar_visual_carga(0.15)
-	_c_desde = _c_escala
-	_c_t = 0.0
-	_est = EstadoCarga.CANCELANDO
-
-
 func _set_carga_chispas(v: int) -> void:
 	carga_chispas = v
 	if _c_visual != null and is_instance_valid(_c_visual):
@@ -433,12 +405,6 @@ func _set_carga_bola_visible(v: bool) -> void:
 	carga_bola_visible = v
 	if _est == EstadoCarga.CARGANDO and _cuerpo != null:
 		_cuerpo.visible = v
-
-
-## El brillo y las chispas de la carga se desvanecen en `dur` s y se liberan solos.
-func _quitar_visual_carga(dur: float) -> void:
-	if _c_visual != null and is_instance_valid(_c_visual):
-		_c_visual.call("salir", dur)
 
 
 ## Aplica la escala de la carga al cuerpo (junto con la de Â«aparicionÂ», que usa EfectoToy) y mueve la luz.

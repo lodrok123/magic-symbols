@@ -1,5 +1,5 @@
 class_name RayoToy
-extends "res://presentacion/vfx/toy/efecto_toy_figuras.gd"
+extends "res://presentacion/vfx/toy/efecto_toy_elemental.gd"
 
 ## RAYO «TOY» (2/11/2026, rama claude/b1-hielo-rayo, B1 de docs/DIRECCION_2026-11-02.md §2.B). Clase HERMANA de FuegoToy, AguaToy y HieloToy: misma API, mismas cinco figuras (BOLA, MURO, PILAR, BARRERA, HAZ), mismos ejes
 ## (semieje_x / y / z en m), misma escala (`describir` / `desde_hechizo` son los de FuegoToy: un hechizo cambia de elemento sin cambiar de tamaño) y los mismos mandos (los diez de EfectoToy; valen `brillo` y
@@ -83,7 +83,6 @@ const LUZ_ENERGIA: float = 1.6          ## energía de la luz con el rayo a plen
 var _sello: SelloRayo = null                  ## PILAR y zona (BOLA quieta que estalla en área): el sello circular del suelo (referencia en vídeo: «Ultimate» y «Area of effect»)
 var _sello_cerrado: bool = false
 var _c_nodo: Node3D = null
-var _c_visual: Node3D = null            ## CargaRayo: chispas que convergen, arcos y halo del suelo
 var _esq: Node3D = null                 ## (sin uso: el rayo no tiene reserva de esquirlas; existe para que la máquina copiada de HieloToy sea la misma)
 var _bola_rota: bool = false
 var _ult_pos: Vector3 = Vector3.ZERO
@@ -164,29 +163,11 @@ func _set_corte(v: float) -> void:
 		HazChoque.param(self, "corte", v)
 
 
-## Pone figura, ejes y vuelo de una vez y reconstruye una sola vez.
-func definir(fig: int, x: float, y: float, z: float, vuela: bool = false) -> void:
-	_silencio = true
+func _poner_figura(fig: int) -> void:
 	figura = fig as Figura
-	semieje_x = maxf(x, 0.05)
-	semieje_y = maxf(y, 0.05)
-	semieje_z = maxf(z, 0.05)
-	viaja = vuela
-	_silencio = false
-	if _construido:
-		reconstruir()
 
 
-## Vuelve a hacer la geometría con los ejes actuales (los mandos y la animación se conservan).
-func reconstruir() -> void:
-	_pendiente = false
-	if not is_inside_tree() or not _construido:
-		return
-	_listo = false
-	_construir()
-	proyectil = viaja
-	_recoger()
-	_set_proyectil(viaja)
+func _tras_reconstruir() -> void:
 	_redibujar(true)
 
 
@@ -219,38 +200,6 @@ func empezar_carga(duracion: float, tam_final: Variant = null) -> void:
 	_aplicar_escala_carga()
 
 
-func soltar(dir: Vector3 = Vector3.ZERO) -> void:
-	if dir.length() > 0.001 and is_inside_tree():
-		var d: Vector3 = dir.normalized()
-		look_at(global_position + d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD)
-	_silencio = true
-	viaja = true
-	_silencio = false
-	proyectil = true
-	_aplicar_vuelo(true)
-	if _cuerpo != null and not _cuerpo.visible:
-		_cuerpo.visible = true                        # la MISMA bola aparece con un pequeño «pop»
-		_pop = true
-		_c_desde = 0.5
-		_c_escala = 0.5
-		_aplicar_escala_carga()
-	else:
-		_pop = false
-		_c_desde = _c_escala
-	_c_t = 0.0
-	_est = EstadoCarga.SOLTANDO
-	_quitar_visual_carga(0.12)
-
-
-func cancelar_carga() -> void:
-	if _est == EstadoCarga.CANCELANDO:
-		return
-	_quitar_visual_carga(0.15)
-	_c_desde = _c_escala
-	_c_t = 0.0
-	_est = EstadoCarga.CANCELANDO
-
-
 func _set_carga_chispas(v: int) -> void:
 	carga_chispas = v
 	if _c_visual != null and is_instance_valid(_c_visual):
@@ -273,12 +222,6 @@ func _set_carga_bola_visible(v: bool) -> void:
 	carga_bola_visible = v
 	if _est == EstadoCarga.CARGANDO and _cuerpo != null:
 		_cuerpo.visible = v and not RayoTrazos.prueba_reeboo
-
-
-## Las chispas, los arcos y el halo de la carga se desvanecen en `dur` s y se liberan solas.
-func _quitar_visual_carga(dur: float) -> void:
-	if _c_visual != null and is_instance_valid(_c_visual):
-		_c_visual.call("salir", dur)
 
 
 ## Aplica la escala de la carga al cuerpo (junto con la de «aparicion», que usa EfectoToy).
@@ -448,7 +391,6 @@ func extension() -> float:
 
 static func _extension_ref(fig: int) -> float:
 	return FuegoToy._extension_ref(fig as FuegoToy.Figura)
-
 
 
 # ------------------------------------------------------------------ construcción ------------------------------------------------------------------

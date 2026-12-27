@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://presentacion/vfx/toy/carga_toy_base.gd"
 
 ## ESTÉTICA DE LA CARGA DEL HECHIZO, 3.ª versión (2/11/2026, revisión de Pablo: «un brillo sutil y pequeñas chispas aglutinándose alrededor de la mano»). Sustituye al remolino Spiral07 y a las briznas
 ## largas (Windstreak3) de la versión anterior, que tapaban la bola. Lo que rodea a la mano mientras se carga el hechizo:
@@ -13,19 +13,8 @@ const SH_HALO: String = "res://presentacion/vfx/toy/halo_impacto.gdshader"
 const MAX_CHISPAS: int = 40
 
 var para_proyectil := false
-var _r_final: float = 0.4
-var _t: float = 0.0
-var _salida: float = -1.0
-var _salida_dur: float = 0.12
-var _vida: float = 1.0
-var _n: int = 28
-var _brillo: float = 1.0
-var _radio_mult: float = 1.0
-var _esc: float = 0.12
-var _prog: float = 0.0
 var _halo: MeshInstance3D = null
 var _punto: MeshInstance3D = null
-var _mm: MultiMeshInstance3D = null
 
 
 func montar(r_final: float, n_chispas: int, brillo: float = 1.0, radio_mult: float = 1.0) -> void:
@@ -82,14 +71,6 @@ func poner_chispas(n: int) -> void:
 	_n = clampi(n, 0, MAX_CHISPAS)
 
 
-func poner_brillo(b: float) -> void:
-	_brillo = b
-
-
-func poner_radio(m: float) -> void:
-	_radio_mult = m
-
-
 func n_chispas() -> int:
 	return _n
 
@@ -99,22 +80,8 @@ func n_visibles() -> int:
 	return clampi(int(round(float(_n) * lerpf(0.2, 1.0, pow(clampf(_prog, 0.0, 1.0), 0.8)))), 0, MAX_CHISPAS)
 
 
-## FuegoToy avisa del tamaño actual de la bola (`escala`, 0..1+) y del progreso 0..1; el nodo se anima solo con su propio _process (también mientras se desvanece).
-func poner(escala: float, progreso: float) -> void:
-	_esc = escala
-	_prog = progreso
-
-
-func _process(delta: float) -> void:
-	actualizar(delta, _esc, _prog)
-
-
 static func _periodo_proyectil(p: float) -> float:
 	return lerpf(0.93, 0.54, p)
-
-
-static func _hash(a: float) -> float:
-	return fposmod(sin(a * 12.9898) * 43758.5453, 1.0)
 
 
 ## Estado de la chispa `i` en el instante `t` con el progreso `p`: {pos, dir (hacia la mano), u (edad 0..1), r0 (radio de nacimiento), rad (radio actual)}.
@@ -157,12 +124,8 @@ func actualizar(delta: float, escala: float, progreso: float) -> void:
 		_t += delta
 	_esc = escala
 	_prog = progreso
-	if _salida >= 0.0:
-		_salida += delta
-		_vida = 1.0 - clampf(_salida / _salida_dur, 0.0, 1.0)
-		if _vida <= 0.0:
-			queue_free()
-			return
+	if not _avanzar_salida(delta):
+		return
 	var p: float = clampf(progreso, 0.0, 1.0)
 	var k: float = _r_final / FuegoToy.REF_BOLA.x
 	# brillo pequeño y suave que crece un poco con la carga + punto brillante al final
@@ -193,10 +156,3 @@ func actualizar(delta: float, escala: float, progreso: float) -> void:
 			largo = (0.055 + 0.125 * u * u) * peso
 			calor = lerpf(0.16, 1.0, u)
 		SpriteToy.poner_chispa(mm, i, e["pos"], e["dir"], largo, ancho, calor, alfa, false)
-
-
-## Se desvanece en `dur` s y se libera.
-func salir(dur: float = 0.12) -> void:
-	if _salida < 0.0:
-		_salida = 0.0
-		_salida_dur = maxf(dur, 0.01)

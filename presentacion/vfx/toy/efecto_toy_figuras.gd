@@ -39,10 +39,42 @@ var _pop: bool = false
 
 
 # Lo que implementa cada elemento.
-@abstract func reconstruir() -> void
+@abstract func _poner_figura(fig: int) -> void
+@abstract func _construir() -> void
 @abstract func impactar_en(pos: Vector3, normal: Vector3 = Vector3.UP, escala: float = -1.0) -> Node3D
 @abstract func cancelar_carga() -> void
 @abstract func terminar_sin_choque() -> void
+
+
+## Pone figura, ejes y vuelo de una vez y reconstruye una sola vez.
+func definir(fig: int, x: float, y: float, z: float, vuela: bool = false) -> void:
+	_silencio = true               # los setters no piden otra reconstrucción diferida: se rehace una sola vez, aquí
+	_poner_figura(fig)
+	semieje_x = maxf(x, 0.05)
+	semieje_y = maxf(y, 0.05)
+	semieje_z = maxf(z, 0.05)
+	viaja = vuela
+	_silencio = false
+	if _construido:
+		reconstruir()
+
+
+## Vuelve a hacer la geometría con los ejes actuales (los mandos y la animación se conservan).
+func reconstruir() -> void:
+	_pendiente = false
+	if not is_inside_tree() or not _construido:
+		return
+	_listo = false
+	_construir()
+	proyectil = viaja
+	_recoger()
+	_set_proyectil(viaja)
+	_tras_reconstruir()
+
+
+## Lo que cada elemento rehace después de reconstruir (reservas, crecimiento, redibujo…).
+func _tras_reconstruir() -> void:
+	pass
 
 
 func _set_x(v: float) -> void:

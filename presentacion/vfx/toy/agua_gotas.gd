@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://presentacion/vfx/toy/lote_toy.gd"
 
 ## GOTAS Y BURBUJAS DE AGUA POR CPU (3/11/2026, agua «toy», fase 1). Un MultiMesh de quads (agua_gota.gdshader, mezcla, sin emisión) cuyas instancias mueve este nodo: NO es un GPUParticles3D (no
 ## cuenta en el presupuesto de partículas) y su posición y velocidad se pueden medir en las pruebas (`estados()`), porque en headless el MultiMesh no guarda datos.
@@ -13,9 +13,6 @@ const SH_GOTA: String = "res://presentacion/vfx/toy/agua_gota.gdshader"
 var gravedad: float = 9.8                    ## m/s² hacia abajo (mundo)
 var rozamiento: float = 0.5                  ## 1/s
 var suelo_y: float = -1.0e9                  ## por debajo de esta altura (mundo) la gota desaparece
-var _mi: MultiMeshInstance3D = null
-var _s: Array = []
-var _cursor: int = 0
 
 
 ## Un MultiMesh de `cantidad` quads de gota con el material de agua. `custom_aabb` enorme: la CPU las mueve por todo el mundo.
@@ -66,54 +63,21 @@ func montar(n: int) -> void:
 	top_level = true
 	_mi = crear_mm("Gotas", n)
 	add_child(_mi)
-	_s.clear()
-	for i in n:
-		_s.append({"vivo": false})
-	_cursor = 0
-
-
-func capacidad() -> int:
-	return _s.size()
-
-
-func vivas() -> int:
-	var k: int = 0
-	for d in _s:
-		if bool(d["vivo"]):
-			k += 1
-	return k
+	_reiniciar_reserva(n)
 
 
 ## Una gota nueva en `pos` (mundo) con velocidad `vel`; `vida` s; `tam` = ancho en m; `tipo` 0 gota / 1 burbuja; `g` = multiplicador de la gravedad. Devuelve el hueco o -1 si no hay sitio.
 func emitir(pos: Vector3, vel: Vector3, vida: float, tam: float, tipo: int = 0, alfa: float = 0.9, claridad: float = 0.5, g: float = 1.0) -> int:
-	if _s.is_empty():
-		return -1
-	var hueco: int = -1
-	for k in _s.size():
-		var j: int = (_cursor + k) % _s.size()
-		if not bool((_s[j] as Dictionary)["vivo"]):
-			hueco = j
-			break
+	var hueco: int = _tomar_hueco()
 	if hueco < 0:
-		return -1                               # reserva llena: se pierde la gota nueva (mejor que robar una a medio caer)
-	_cursor = (hueco + 1) % _s.size()
+		return -1
 	_s[hueco] = {"vivo": true, "pos": pos, "vel": vel, "edad": 0.0, "vida": maxf(vida, 0.05), "tam": tam, "tipo": tipo, "alfa": alfa, "clar": claridad, "g": g,
 		"fase": randf() * TAU}
 	return hueco
 
 
-## Borra todas (p. ej. tras un rebote, que deja la cola vieja apuntando a la pared).
-func vaciar() -> void:
-	for i in _s.size():
-		_s[i] = {"vivo": false}
-	if _mi != null:
-		var mm: MultiMesh = _mi.multimesh
-		for i in _s.size():
-			poner(mm, i, Vector3.ZERO, Vector3.UP, 0.0, 0.0, 0.0, 0.0, false)
-
-
-func _process(delta: float) -> void:
-	avanzar(delta)
+func _ocultar_hueco(mm: MultiMesh, i: int) -> void:
+	poner(mm, i, Vector3.ZERO, Vector3.UP, 0.0, 0.0, 0.0, 0.0, false)
 
 
 ## Mueve todas `delta` s. Las pruebas pueden llamarla a mano.

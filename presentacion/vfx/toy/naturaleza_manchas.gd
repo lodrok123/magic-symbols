@@ -1,13 +1,9 @@
 class_name NaturalezaManchas
-extends Node3D
+extends "res://presentacion/vfx/toy/lote_toy.gd"
 
 ## MANCHAS POR CPU (5/11/2026, naturaleza «toy»): una reserva de manchas blandas de cartel (naturaleza_blob.gdshader) que viven en el MUNDO (top_level). Sirven de ESTELA de la bola
 ## (una mancha por trecho recorrido que se encoge y se apaga: la cadena sigue el arco), de destellos del impacto, de chispas que suben (brasas del escudo quemado) y de motas.
 ## Cada mancha: posición, velocidad (con gravedad opcional), tamaño que va de `tam0` a `tam1`, color que va de `col0` a `col1`, opacidad que sube y baja. Las pruebas leen `estados()`.
-
-var _mi: MultiMeshInstance3D = null
-var _s: Array = []
-var _cursor: int = 0
 
 
 static func crear_mm(nombre: String, cantidad: int, nucleo: float = 0.45, blandura: float = 0.35) -> MultiMeshInstance3D:
@@ -42,51 +38,20 @@ func montar(n: int, nucleo: float = 0.45, blandura: float = 0.35) -> void:
 	transform = Transform3D.IDENTITY                 # (top_level conserva la posición global que tuviera: vuelta al origen del mundo)
 	_mi = crear_mm("Manchas", n, nucleo, blandura)
 	add_child(_mi)
-	_s.clear()
-	for i in n:
-		_s.append({"vivo": false})
-	_cursor = 0
-
-
-func capacidad() -> int:
-	return _s.size()
-
-
-func vivas() -> int:
-	var k: int = 0
-	for d in _s:
-		if bool(d["vivo"]):
-			k += 1
-	return k
+	_reiniciar_reserva(n)
 
 
 ## Una mancha en `pos` (mundo). `alfa` es la opacidad máxima; sube en el primer 15 % de la vida y baja hasta cero al final.
 func emitir(pos: Vector3, vel: Vector3, vida: float, tam0: float, tam1: float, col0: Color, col1: Color, alfa: float = 0.8, gravedad: float = 0.0) -> int:
-	if _s.is_empty():
-		return -1
-	var hueco: int = -1
-	for k in _s.size():
-		var j: int = (_cursor + k) % _s.size()
-		if not bool((_s[j] as Dictionary)["vivo"]):
-			hueco = j
-			break
+	var hueco: int = _tomar_hueco()
 	if hueco < 0:
 		return -1
-	_cursor = (hueco + 1) % _s.size()
 	_s[hueco] = {"vivo": true, "pos": pos, "vel": vel, "edad": 0.0, "vida": maxf(vida, 0.05), "tam0": tam0, "tam1": tam1, "col0": col0, "col1": col1, "alfa": alfa, "g": gravedad}
 	return hueco
 
 
-func vaciar() -> void:
-	for i in _s.size():
-		_s[i] = {"vivo": false}
-	if _mi != null:
-		for i in _s.size():
-			ocultar(_mi.multimesh, i)
-
-
-func _process(delta: float) -> void:
-	avanzar(delta)
+func _ocultar_hueco(mm: MultiMesh, i: int) -> void:
+	ocultar(mm, i)
 
 
 func avanzar(delta: float) -> void:

@@ -1,5 +1,5 @@
 class_name ImpactoMagmaToy
-extends Node3D
+extends "res://presentacion/vfx/toy/impacto_toy_variantes.gd"
 
 ## IMPACTO DEL MAGMA «TOY» (6/11/2026; el equivalente de ImpactoFuegoToy / ImpactoRayoToy; concepto de Pablo en docs/capturas/referencias/magma_concepto/). Misma API:
 ## `crear(variante, normal, radio)`, `tiempo()`, `duracion()`, `avanzar_a(t)`, `lanzar()` / `morir()` (contrato de EfectoVfx3D). Todo se libera solo.
@@ -17,7 +17,6 @@ extends Node3D
 
 const SpriteToy = preload("res://presentacion/vfx/toy/sprite_toy.gd")
 
-enum Variante { GOLPE, FIN, REBOTE, AREA }
 
 const SH_ROCA: String = "res://presentacion/vfx/toy/magma_roca.gdshader"
 const SH_GRIETAS: String = "res://presentacion/vfx/toy/grietas_magma.gdshader"
@@ -32,7 +31,6 @@ const PARAMS: Dictionary = {
 	Variante.FIN: {"esquirlas": 3, "brasas": 6, "dest": 0.0, "luz": 0.4, "crater": false, "dur": 1.4},
 	Variante.REBOTE: {"esquirlas": 4, "brasas": 4, "dest": 1.4, "luz": 0.8, "crater": false, "dur": 1.3},
 	Variante.AREA: {"esquirlas": 12, "brasas": 16, "dest": 2.6, "luz": 2.0, "crater": true, "dur": 3.4}}
-const GRAVEDAD: float = 9.8
 const T_FLASH: float = 0.1
 const T_LUZ: float = 0.3
 const T_ESQUIRLA: float = 1.0           ## s en que una esquirla pasa de calor 1 a 0
@@ -46,21 +44,15 @@ const EMISION_MARCA: float = 1.6
 const ALTO_DECAL: float = 1.6                         ## m de alto de la caja del decal
 var _marca: MeshInstance3D = null                     ## la tierra partida, como decal pegado al relieve
 const REBOTE_K: float = 0.32            ## cuánto conserva la esquirla al rebotar
-const COS_SUELO: float = 0.7
 const N_PETALOS: int = 5
 
 static var _mallas: Dictionary = {}     ## índice → Mesh (las piedras de magma, cargadas una vez)
 
-@export var variante: Variante = Variante.GOLPE
-@export var normal: Vector3 = Vector3.UP
-@export_range(0.05, 4.0, 0.01, "or_greater") var radio: float = 0.4
 ## Altura (m) bajo el punto de la FIN a la que se supone el suelo: las esquirlas que caen hasta ahí se paran.
 @export var altura_suelo: float = 0.7
 
-var _t: float = -1.0
 var _p: Dictionary = {}
 var _dur: float = 1.0
-var _plano: Node3D = null
 var _esq_mm: MultiMeshInstance3D = null
 var _esq: Array = []                    ## [{p, v, eje, giro, ang, tam, calor, rebotado}] en el espacio local del plano
 var _pet_mm: MultiMeshInstance3D = null
@@ -80,13 +72,6 @@ static func crear(var_: Variante, normal_: Vector3, radio_: float) -> ImpactoMag
 	var i: ImpactoMagmaToy = ImpactoMagmaToy.new()
 	i.configurar(var_, normal_, radio_)
 	return i
-
-
-## Se llama ANTES de añadirlo al árbol. La FIN y el AREA siempre suben (normal arriba).
-func configurar(var_: Variante, normal_: Vector3, radio_: float) -> void:
-	variante = var_
-	normal = Vector3.UP if var_ == Variante.FIN or var_ == Variante.AREA or normal_.length() < 0.001 else normal_.normalized()
-	radio = maxf(radio_, 0.05)
 
 
 ## La malla de la piedra de magma `i` (0..4), cargada del GLB una vez (compartida con MagmaToy).
@@ -206,34 +191,10 @@ func _ready() -> void:
 	_construir()
 
 
-func lanzar(_v: float = -1.0) -> void:
-	pass
-
-
-func morir() -> void:
-	queue_free()
-
-
-func tiempo() -> float:
-	return maxf(_t, 0.0)
-
-
 func duracion() -> float:
 	if not _p.is_empty():
 		return _dur
 	return float(PARAMS[variante]["dur"])
-
-
-func es_suelo() -> bool:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	return variante != Variante.FIN and n.dot(Vector3.UP) >= COS_SUELO
-
-
-func _base_normal() -> Basis:
-	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
-	if n.dot(Vector3.UP) < -0.999:
-		return Basis(Quaternion(Vector3.RIGHT, PI))
-	return Basis(Quaternion(Vector3.UP, n))
 
 
 # ------------------------------------------------------------------ construcción ------------------------------------------------------------------
@@ -355,13 +316,6 @@ func _process(delta: float) -> void:
 	avanzar_a(_t)
 	if _t >= _dur:
 		queue_free()
-
-
-func _gravedad_local() -> Vector3:
-	var b: Basis = _plano.basis if _plano != null else _base_normal()
-	if is_inside_tree():
-		b = global_transform.basis * b
-	return b.inverse() * Vector3(0, -GRAVEDAD, 0)
 
 
 ## Mueve las esquirlas (integración simple: gravedad, un rebote en la superficie, giro) y las enfría.
