@@ -227,10 +227,25 @@ func _recolocar(delta: float, arquero_: bool = false) -> void:
 		desde = Vector3(1.0, 0.0, 0.0)
 	var meta: Vector3
 	var ch: Node3D = null if arquero_ else _chaman_cerca()
+	var arq: Node3D = _arquero_amenazado() if ch == null and not arquero_ and CUBRE_ARQUERO else null
+	var sitio: float = _angulo_flanqueo() if ch == null and arq == null and not arquero_ and FLANQUEO_REAL else INF
 	if ch != null:
 		var hacia_j: Vector3 = j - ch.position
 		hacia_j.y = 0.0
 		meta = ch.position + (hacia_j.normalized() if hacia_j.length() > 0.05 else desde.normalized()) * 1.3
+	elif arq != null:
+		# 27/12/2026: en la línea entre ella y el arquero, a 1,3 u de él como con el chamán, pero sin salirse de su propio alcance: más lejos, la perseguía otra vez y
+		# volvía aquí, sin parar (el arquero amenazado está a ≤ 3,5 u de ella, así que sigue estando entre los dos).
+		var a_arq: Vector3 = arq.position - j
+		a_arq.y = 0.0
+		meta = j + (a_arq.normalized() if a_arq.length() > 0.05 else desde.normalized()) * clampf(a_arq.length() - 1.3, 0.6, _rango_ataque() * 1.1)
+	elif sitio != INF:
+		var falta: float = angle_difference(atan2(desde.x, desde.z), sitio)
+		if absf(falta) < deg_to_rad(FLANQUEO_TOLERANCIA):
+			meta = position                            # ya está en su sitio: quieto, mirándola
+		else:
+			var tramo: float = clampf(falta, -deg_to_rad(RECOLOCA_ANGULO), deg_to_rad(RECOLOCA_ANGULO))
+			meta = j + desde.normalized().rotated(Vector3.UP, tramo) * (_rango_ataque() * 1.1)
 	else:
 		var lado: float = 1.0 if get_instance_id() % 2 == 0 else -1.0
 		var r: float = desde.length() if arquero_ else _rango_ataque() * 1.1
@@ -256,6 +271,51 @@ func _chaman_cerca() -> Node3D:
 		if n is Chaman3D and not (n as Combate3D).muerto and (n as Node3D).position.distance_to(position) <= RADIO_PROTEGE_CHAMAN:
 			return n as Node3D
 	return null
+
+## 27/12/2026 (CUBRE_ARQUERO): el arquero aliado más cercano que se mueve, está peleando y la tiene encima.
+func _arquero_amenazado() -> Node3D:
+	if not is_inside_tree():
+		return null
+	var mejor: Node3D = null
+	var mejor_d: float = RADIO_PROTEGE_ARQUERO
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		var a: Combate3D = n as Combate3D
+		if a == null or a == self or a.muerto or not a.arquero or a.fijo or a.objetivo == null:
+			continue
+		var d: float = a.position.distance_to(position)
+		if d <= mejor_d and Vector2(a.position.x - jugador.position.x, a.position.z - jugador.position.z).length() <= ARQUERO_AMENAZADO:
+			mejor = a
+			mejor_d = d
+	return mejor
+
+## 27/12/2026 (FLANQUEO_REAL): el ángulo (rad, en el plano, visto desde la jugadora) donde le toca esperar: el contrario a la media de quienes tienen ficha. Si esperan varios, se reparten
+## por orden de `get_instance_id()` (estable): 180°, +90°, −90°, +135°, −135°. INF = nadie tiene ficha (se recoloca como siempre).
+func _angulo_flanqueo() -> float:
+	var j: Vector3 = jugador.position
+	var suma := Vector3.ZERO
+	var primero := Vector3.ZERO
+	for n in CoordinadorEncuentro.nodos():
+		if n == self or not n is Node3D:
+			continue
+		var v: Vector3 = (n as Node3D).position - j
+		v.y = 0.0
+		if v.length() < 0.05:
+			continue
+		if primero == Vector3.ZERO:
+			primero = v.normalized()
+		suma += v.normalized()
+	if primero == Vector3.ZERO:
+		return INF
+	if suma.length() < 0.1:
+		suma = primero.rotated(Vector3.UP, PI * 0.5)       # la tienen cogida por los dos lados opuestos: el hueco está de costado (su contrario, el otro costado)
+	var esperan: Array = []
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		var g: Combate3D = n as Combate3D
+		if g != null and not g.muerto and not g.arquero and g._coordinable() and g.objetivo != null and not CoordinadorEncuentro.tiene(g):
+			esperan.append(g.get_instance_id())
+	esperan.sort()
+	const REPARTO: Array = [180.0, 90.0, -90.0, 135.0, -135.0]
+	return atan2(suma.x, suma.z) + deg_to_rad(float(REPARTO[maxi(esperan.find(get_instance_id()), 0) % REPARTO.size()]))
 
 ## G1: quita este enemigo de la escena del todo (vivo, muerto o a medio morir), con su modelo y su cuerpo. Lo usa el reinicio del encuentro.
 func retirar() -> void:

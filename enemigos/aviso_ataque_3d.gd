@@ -245,6 +245,7 @@ const ALFA_PARPADEO_BAJO: float = 0.4        ## alfa de la zona en la mitad apag
 var esquivado: bool = false                  ## ya dio su premio de esquiva (una vez por aviso)
 var imparable: bool = false                  ## 5/12 (guardia): la zona se pinta en MORADO (COLOR_IMPARABLE): este golpe atraviesa la guardia (ver `marcar_imparable`)
 var _sigue: Node3D = null
+var _punto: Callable = Callable()            ## 27/12/2026: o sigue un punto que se calcula cada fotograma (`seguir_punto`)
 var _malla: MeshInstance3D = null
 var _mat: ShaderMaterial = null
 # --- línea de mira ---
@@ -639,9 +640,18 @@ func seguir(nodo: Node3D) -> void:
 	_sigue = nodo
 
 
+## 27/12/2026: como `seguir`, pero el centro va donde diga `f() -> Vector3` (la flecha que apunta por delante de la jugadora) hasta `fijar`.
+func seguir_punto(f: Callable) -> void:
+	_punto = f
+	_sigue = null
+	centro = f.call()
+	_colocar()
+
+
 ## Deja de seguir: el golpe caerá en `p`, dentro de `t_restante` s (≥ 0: si es menor que lo que quedaba, el aviso se acorta; nunca baja de lo que ya pasó).
 func fijar(p: Vector3, t_restante: float = -1.0) -> void:
 	_sigue = null
+	_punto = Callable()
 	centro = p
 	if t_restante >= 0.0:
 		t_impacto = t + t_restante
@@ -711,6 +721,9 @@ func _process(delta: float) -> void:
 		return
 	if _sigue != null and is_instance_valid(_sigue):
 		centro = _sigue.global_position
+		_colocar()
+	elif _punto.is_valid():
+		centro = _punto.call()
 		_colocar()
 	var k: float = clampf(t / t_impacto, 0.0, 1.0)
 	_mat.set_shader_parameter("progreso", k)

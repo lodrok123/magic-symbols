@@ -966,6 +966,10 @@ var _sigilo: AsesinoSigilo = null       ## 1/12: el goblin asesino casi invisibl
 
 var _salto: LobernoSalto = null         ## 5/12: el salto del loberno (agazapado con aviso, vuelo, vendido; LobernoSalto); null en el resto y con LobernoSalto.ACTIVO = false
 
+var _embestida: GoblinEmbestida = null  ## 27/12/2026: la embestida del goblin guerrero (GoblinEmbestida); se crea siempre en el guerrero y solo actúa con GoblinEmbestida.ACTIVO; null en el resto
+
+var _tactica: ArqueroTactica = null     ## 27/12/2026: la táctica del goblin arquero (ArqueroTactica: brinco, huida, escape y adelanto); se crea en todo arquero y solo actúa con sus interruptores y sin ser `fijo`; null en el resto
+
 var _jefe_elem: ElementalJefe = null    ## 1/12: el elemental como JEFE (fases, charcas, muro de fuego; ElementalJefe, `invocar_elemental_jefe`); null en el elemental normal y con ElementalJefe.JEFE_ELEMENTAL = false
 
 var _marcha: MarchaCuadrupedo3D = null  ## 4/11: la marcha del animal (loberno = lobo, canouro = hiena); null en el resto y con MarchaCuadrupedo3D.MARCHA_ANIMAL = false
@@ -1109,6 +1113,13 @@ const RECOLOCA_ANGULO: float = 35.0            ## grados que adelanta su sitio a
 const RECOLOCA_VEL: float = 0.55               ## × su velocidad de correr
 
 const RADIO_PROTEGE_CHAMAN: float = 7.0        ## u: con un chamán vivo a esta distancia, se pone entre ella y él
+
+## 27/12/2026 (G2) · el guerrero sin ficha, con cabeza. Los dos APAGADOS de serie: así los niveles ya aprobados no cambian.
+static var FLANQUEO_REAL: bool = false          ## se coloca al lado CONTRARIO de quienes la están atacando (antes: 35° por un lado fijo, y los tres acababan del mismo)
+static var CUBRE_ARQUERO: bool = false          ## con un arquero aliado amenazado, se pone entre ella y él (como ya hacía con el chamán)
+const FLANQUEO_TOLERANCIA: float = 12.0         ## grados: a menos de esto de su sitio se queda quieto, mirándola
+const RADIO_PROTEGE_ARQUERO: float = 6.0        ## u: hasta dónde se siente responsable de un arquero
+const ARQUERO_AMENAZADO: float = 3.5            ## u: el arquero está en apuros con ella así de cerca
 
 ## 3/11/2026 · R4 (decisión de Pablo: «ᛏ + ᚷ eleva lo que haya dentro»): contrato `elevar`, hermano de `push`: un pilar que crece alza a este enemigo hasta `altura_u` (u sobre el suelo). Se alza SU DIBUJO (`_salto_y`, el
 ## mismo saltito visual del golpe de viento o tierra) y sigue en su casilla (sigue siendo golpeable); si el pilar deja de pedírselo (`ELEVAR_RETENCION_S`), baja suave.

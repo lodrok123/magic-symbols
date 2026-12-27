@@ -64,6 +64,8 @@ func _ready() -> void:
 		masa = 0.8
 		tinte = Color(1.45, 1.45, 1.45)                 # 26/12: gris, para no virar los colores de su lámina (el cálido de serie volvía parda la capa); aclara, que de lejos se perdía
 		_sigilo = AsesinoSigilo.nuevo(self)             # 1/12: casi invisible; el fuego y el bulbo de luz lo revelan (Pablo)
+	_embestida = GoblinEmbestida.nuevo(self)            # 27/12/2026: solo el guerrero; apagada de serie (GoblinEmbestida.ACTIVO)
+	_tactica = ArqueroTactica.nuevo(self)               # 27/12/2026: solo el arquero; sus interruptores, apagados de serie (ArqueroTactica)
 	_vida_mostrada = 1.0
 	_ultima_celda_ok()
 	# Materiales del modelo (cada copia tiene los suyos) y su color de partida
@@ -107,6 +109,10 @@ func _physics_process(delta: float) -> void:
 		_sigilo.tick(delta)                         # 1/12: el asesino aparece a la luz y se desvanece en la sombra
 	if _salto != null:
 		_salto.tick(delta)                          # 5/12: el enfriamiento del salto del loberno
+	if _embestida != null:
+		_embestida.tick(delta)                      # 27/12/2026: enfriamiento y cuánto lleva ella alejándose
+	if _tactica != null:
+		_tactica.tick(delta)                        # 27/12/2026: enfriamiento del escape y cuánto lleva ella andando en línea recta
 	if _jefe_elem != null:
 		_jefe_elem.tick(delta)                      # 1/12: el elemental jefe (fases, charcas, muro de fuego; ElementalJefe)
 	_ia(delta)
@@ -224,6 +230,12 @@ func _ia(delta: float) -> void:
 	if _salto != null and _salto.activo():
 		_salto.continuar(delta)                    # 5/12: agazapado, en el aire o vendido tras caer (LobernoSalto): ya no decide nada más hasta que acabe
 		return
+	if _embestida != null and _embestida.activo():
+		_embestida.continuar(delta)                # 27/12/2026: avisando, corriendo o vendido (GoblinEmbestida)
+		return
+	if _tactica != null and _tactica.activo():
+		_tactica.continuar(delta)                  # 27/12/2026: el arquero está en el brinco (ArqueroTactica): ni tensa ni dispara
+		return
 	_forzar_ruta = maxf(0.0, _forzar_ruta - delta)
 	if ia_propia.is_valid() and ia_propia.call(delta, vel):
 		return                                     # 13/12: IA de encargo (canouro jefe)
@@ -294,6 +306,8 @@ func _ia(delta: float) -> void:
 				return
 			if _salto != null and estado == "persigue" and _salto.intentar(d.length()):
 				return                             # 5/12: el loberno se agazapa para saltar (a 2,5-6 u, línea libre, con ficha de ataque)
+			if _embestida != null and estado == "persigue" and d.length() >= GoblinEmbestida.EMB_MIN and _embestida.intentar(d.length()):
+				return                             # 27/12/2026: se le escapa: el guerrero embiste
 			var rango: float = _rango_ataque()
 			# Histéresis: se entra en rango a `rango` y se sale a rango*1,2, para no alternar clips en el borde.
 			if estado != "persigue":

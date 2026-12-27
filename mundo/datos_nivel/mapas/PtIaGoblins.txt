@@ -1,0 +1,70 @@
+###################
+###################
+###........#....###
+###........#....###
+###..........A..###
+###.............###
+###.............###
+###.......W.....###
+###..........W..###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+###.............###
+###.............###
+###.....A.......###
+###........#....###
+###...#.........###
+###.......#.....###
+###.............###
+###.............###
+#############..####
+###.............###
+###.............###
+###...W.........###
+###....W.W......###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+###.............###
+###.............###
+###......W......###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###......S......###
+###.............###
+###################
+###################
+; ======================================================================================================================
+;  PtIaGoblins (27/12/2026) · NIVEL HECHO A MANO para jugar la IA nueva de los goblins. De abajo (inicio) arriba, cuatro zonas separadas por un muro con un paso:
+;    1 «No te deja irte»: un guerrero solo (embestida) · 2 «Tres a la vez»: tres guerreros (flanqueo) · 3 «El tirador»: un arquero con pilares (brinco, adelanto)
+;    4 «Tirador con escolta»: un arquero con una esquina cerrada detrás y dos guerreros (huida, escape, cubrir al arquero)
+;  Los interruptores los enciende el nodo IaGoblins de escenas/PruebaPtIaGoblins.tscn (escenas/ia_goblins_prueba.gd; Alt+F8 compara con la IA de antes).
+; ======================================================================================================================
+; # pared · . suelo · S inicio · W goblin guerrero · A goblin arquero
+;
+; zona 1,1..17,47 cueva mezcla=0.8 rotulo=PtIaGoblins
+;
+; camara 2,33..16,47
+; camara 2,23..16,33
+; camara 2,13..16,23
+; camara 2,1..16,13
+;
+; pieza inicio entrada 9 45
+;
+; zona 3,34..15,46 cueva mezcla=0.5 nombre=pt_ia_no_te_deja_irte rotulo=1._No_te_deja_irte
+; zona 3,24..15,32 cueva mezcla=0.5 nombre=pt_ia_tres_a_la_vez rotulo=2._Tres_a_la_vez
+; zona 3,14..15,22 cueva mezcla=0.5 nombre=pt_ia_el_tirador rotulo=3._El_tirador
+; zona 3,2..15,12 cueva mezcla=0.5 nombre=pt_ia_tirador_con_escolta rotulo=4._Tirador_con_escolta
