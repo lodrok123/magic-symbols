@@ -20,11 +20,44 @@ const TEXTOS: Dictionary = {
 var id: String = ""                  ## «jornada1»..«jornada5» o «ultima»
 var activa: bool = true              ## false: no se ve ni se lee
 var _panel: PanelLectura = null
+const Vuelo = preload("res://diario3d/lectura.gd")
+const Modelo = preload("res://diario3d/papel.glb")
+const ORDEN := ["jornada1", "jornada2", "jornada3", "jornada4", "jornada5", "ultima"]
+var _papel: Node3D
+
+func _poner_nota() -> void:
+	_papel = Modelo.instantiate() as Node3D
+	_papel.name = "papel"
+	_papel.position.y = 0.035
+	_papel.scale = Vector3.ONE * 0.34 # 0,17 × 0,22 unidades, sin contar las hebras.
+	_papel.rotation.y = 0.26
+	for m: MeshInstance3D in _papel.find_children("*","MeshInstance3D",true,false):
+		for i in m.mesh.get_surface_count():
+			var mat := m.get_active_material(i) as StandardMaterial3D
+			if mat and mat.albedo_texture:
+				var copia := mat.duplicate() as StandardMaterial3D
+				# La silueta de Mid se dibuja sobre oclusores opacos. El papel
+				# se compone después y no escribe en el búfer de profundidad.
+				copia.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				copia.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				copia.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+				copia.render_priority = 8
+				copia.disable_fog = true
+				m.set_surface_override_material(i,copia)
+	add_child(_papel)
+
+func _process(d: float) -> void:
+	super._process(d)
+	if _papel and not leyendo():
+		var leida_antes := flag != "" and Flags.i().tiene(flag)
+		_papel.visible = not leida_antes
+		_rotulo.text = "E · releer" if leida_antes else "E · recoger"
 
 
 ## `id_` es la clave de TEXTOS; `flag_` la flag que se pone al abrir; `celda_` la casilla.
 func poner(id_: String, flag_: String, celda_: Vector2i) -> void:
 	id = id_
+	en_cofre = true # La hoja no debe dejar una celda bloqueada al guardarla.
 	var datos: Array = TEXTOS[id_]
 	preparar("nota", celda_, {"titulo": String(datos[0]), "texto": String(datos[1]), "flag": flag_})
 
@@ -35,17 +68,42 @@ func activar(si: bool) -> void:
 
 
 func cerca() -> bool:
-	return activa and super.cerca()
+	return activa and super.cerca() and _accesible()
+
+func _accesible() -> bool:
+	if flag != "" and Flags.i().tiene(flag):
+		return true
+	var j := Niveles._jugador(get_tree()) as Jugador3D
+	if not j or not j.pj or j.pj.casteo_libro_activo() or j.pj.libro_estado() not in ["cinto","volando"]:
+		return false
+	var delta := global_position - j.global_position
+	if absf(delta.y) > 0.13 or delta.length() > ALCANCE_USAR:
+		return false
+	var fin := Vuelo.apoyo(j, global_position)
+	var pasos := maxi(1,ceili(j.global_position.distance_to(fin)/0.12))
+	for i in range(1,pasos+1):
+		if not j._puede_estar(j.position + (fin-j.global_position)*float(i)/pasos):
+			return false
+	return true
 
 
 ## E a su lado (o una prueba): abre el panel. Devuelve el título (cadena vacía si no se abre).
 func usar() -> String:
-	if not activa or (_panel != null and is_instance_valid(_panel)):
+	if not activa or not _accesible() or (_panel != null and is_instance_valid(_panel)):
 		return ""
 	var paginas: Array = Array(dice.split(" / ", false))
 	veces += 1
 	ultimo = String(paginas[0])
-	_panel = PanelLectura.leer(self, nombre, paginas, _al_abrir, func() -> void: cerrada.emit(id))
+	var repetida := flag != "" and Flags.i().tiene(flag)
+	_rotulo.hide()
+	var vuelo := Vuelo.new()
+	_panel = vuelo
+	add_child(vuelo)
+	vuelo.abierto.connect(_al_abrir)
+	vuelo.cerrado.connect(func() -> void: cerrada.emit(id))
+	vuelo.cerrado.connect(vuelo.queue_free)
+	vuelo.abrir(nombre,paginas)
+	vuelo.iniciar(self,ORDEN.find(id),repetida)
 	return nombre
 
 
