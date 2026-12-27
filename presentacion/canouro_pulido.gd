@@ -17,10 +17,10 @@ static var TEMBLOR := true      ## temblor de cámara en tres momentos (lo aplic
 static var MORDISCO := true     ## el mordisco (C34) como tercer ataque de cerca y remate de la carga (lo aplica canouro_actuacion)
 static var COJERA := true       ## en la fase 3 galopa y apunta cojeando (C35 y C36; lo aplica canouro_actuacion)
 
-# --- 27/12/2026 · PRUEBA DE TAMAÑO (Alt+F9, no depende de ACTIVO) ---
-## Solo cambia el cuerpo que se ve. La colisión, las áreas de daño, los avisos y los tiempos siguen en el tamaño de combate (×1,7 sobre el modelo).
-static var TAMANO_VISTO := 1.0                  ## × el tamaño de combate (1 = como siempre)
-const TAMANO_GRANDE := 1.9 / 1.7                ## el de la prueba: ×1,9 sobre el modelo
+# --- 27/12/2026 · VER EL TAMAÑO DE ANTES (Alt+F9, no depende de ACTIVO) ---
+## Solo cambia el cuerpo que se ve. La colisión, las áreas de daño, los avisos y los tiempos siguen en el tamaño de combate (canouro_tamano.JEFE).
+const Tamano = preload("res://presentacion/canouro_tamano.gd")
+static var TAMANO_VISTO := 1.0                  ## × el tamaño de combate (1 = como es)
 
 # --- mirada ---
 const MIRADA_GUINADA := 60.0                    ## ° máximos a cada lado
@@ -494,9 +494,9 @@ func _input(ev: InputEvent) -> void:
 		ACTIVO = not ACTIVO
 		_rotular("Pulido de animación: %s  (Alt+F7)" % ("SÍ" if ACTIVO else "NO"))
 	elif k.keycode == KEY_F9:
-		TAMANO_VISTO = 1.0 if TAMANO_VISTO > 1.0 else TAMANO_GRANDE
+		TAMANO_VISTO = Tamano.ANTES / Tamano.JEFE if is_equal_approx(TAMANO_VISTO, 1.0) else 1.0
 		poner_tamano()
-		_rotular("Tamaño del Canouro: ×%s  (Alt+F9; solo el cuerpo, las áreas no cambian)" % ("%.1f" % (1.7 * TAMANO_VISTO)).replace(".", ","))
+		_rotular("Tamaño del Canouro: ×%s  (Alt+F9; solo el cuerpo, las áreas no cambian)" % ("%.1f" % (Tamano.JEFE * TAMANO_VISTO)).replace(".", ","))
 	else:
 		return
 	get_viewport().set_input_as_handled()

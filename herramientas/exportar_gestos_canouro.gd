@@ -7,6 +7,10 @@ extends SceneTree
 
 const SALIDA := "res://output/canouro_gestos"
 const NUEVOS := ["C34", "C35", "C36"]
+const Tamano = preload("res://presentacion/canouro_tamano.gd")
+## 27/12/2026 · El tamaño con el que se hicieron los gestos (1,07 × 1,7 = 1,819 u de alto). gestos.py define C34…C36 en unidades de este
+## meta.json: si saliera al tamaño actual del jefe (1,9), al regenerarlos cambiarían. NO seguir al tamaño del combate.
+const TAMANO_DE_LOS_GESTOS := 1.70
 
 
 func _initialize() -> void:
@@ -16,6 +20,7 @@ func _initialize() -> void:
 func _hacer() -> void:
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))
+	Tamano.JEFE = TAMANO_DE_LOS_GESTOS
 	var actor: Node3D = load("res://presentacion/canouro_actor.gd").new()
 	root.add_child(actor)
 	actor.call("montar")

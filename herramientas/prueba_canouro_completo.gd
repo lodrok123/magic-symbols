@@ -44,7 +44,7 @@ func _escenario() -> void:
 	_ok("El Canouro termina su presentación",not g.guarida.entrada and g.despierto and not c.quieto,str(g.actuacion.usados))
 	_ok("Los cuatro gestos de la guarida", [30,31,32,33].all(func(n):return g.actuacion.usados.has(n)))
 	_ok("La cámara A vuelve a la jugadora",root.get_camera_3d()==maqueta.get("_camara") and not j.bloqueado)
-	_ok("El jefe mide un 70 % más que el modelo anterior", is_equal_approx(c.pj.alto_modelo()*c.pj.scale.y,Guion.ALTO_JEFE*1.7) and is_equal_approx(c.altura,c._col.shape.height),str([c.altura,c._col.shape.height,c._col.shape.radius]))
+	_ok("El jefe mide un 90 % más que el modelo anterior", is_equal_approx(c.pj.alto_modelo()*c.pj.scale.y,Guion.ALTO_JEFE*1.9) and is_equal_approx(c.altura,c._col.shape.height),str([c.altura,c._col.shape.height,c._col.shape.radius]))
 	_ok("Biblioteca de Blender",g.actuacion.nombres.size()==36 and not c._marcha.active and not c.pj.arbol().active)   # 33 + C34–C36 (mordisco y cojera)
 	await avanzar_s(0.7)
 	var tiro := lanzador.lanzar_pagina_ya(0,j.position,(c.position-j.position).normalized())

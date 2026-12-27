@@ -1,9 +1,9 @@
 extends "res://herramientas/prueba_canouro_completo.gd"
 ## 27/12/2026 · FOTOS DEL CANOURO A OTRO TAMAÑO: el mismo combate de prueba_canouro_completo (mismos instantes, misma cámara del juego) con el cuerpo a
-## `tamaño` veces el modelo (1,7 = el de combate). Solo cambia el cuerpo que se ve (Pulido.TAMANO_VISTO): colisión, áreas y tiempos no se tocan.
-## Las comprobaciones del combate salen igual; aquí no importan (la de «mide un 70 % más» falla a propósito con otro tamaño). NECESITA VENTANA.
+## `tamaño` veces el modelo (1,9 = el de combate). Solo cambia el cuerpo que se ve (Pulido.TAMANO_VISTO): colisión, áreas y tiempos no se tocan.
+## Las comprobaciones del combate salen igual; aquí no importan. NECESITA VENTANA.
 ##   tools\Godot_v4.7.2-stable_win64.exe --fixed-fps 30 --path . --log-file <log> --script res://herramientas/fotos_canouro_tamano.gd -- <carpeta de fotos> 1.9
-## Hoja de comparación (cada foto de A a la izquierda y la de B a la derecha; franja gris = tamaño de hoy, verde = el que lleve «1,9» en su rótulo):
+## Hoja de comparación (cada foto de A a la izquierda y la de B a la derecha; franja gris = tamaño de antes, verde = el que lleve «1,9» en su rótulo):
 ##   tools\Godot_v4.7.2-stable_win64.exe --headless --path . --log-file <log> --script res://herramientas/fotos_canouro_tamano.gd -- componer <carpeta A> <rótulo A> <carpeta B> <rótulo B> <carpeta de salida>
 const Pulido = preload("res://presentacion/canouro_pulido.gd")
 const FOTOS := ["entrada", "garra", "acecho", "trampa", "caida", "muro", "quemado", "mota"]
@@ -17,7 +17,7 @@ func _escenario() -> void:
 		quit(0)
 		return
 	if args.size() >= 2:
-		Pulido.TAMANO_VISTO = float(args[1]) / 1.7
+		Pulido.TAMANO_VISTO = float(args[1]) / Guion.TAMANO_JEFE
 	print("TAMAÑO VISTO ×%.3f del de combate" % Pulido.TAMANO_VISTO)
 	await super._escenario()
 

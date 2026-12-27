@@ -34,6 +34,7 @@ func _initialize() -> void:
 
 func _hacer() -> void:
 	await process_frame
+	load("res://presentacion/canouro_tamano.gd").JEFE = 1.70      # los topes en mm se fijaron al tamaño con que se hacen los gestos (ver exportar_gestos_canouro)
 	var actor: Node3D = load("res://presentacion/canouro_actor.gd").new()
 	root.add_child(actor)
 	actor.call("montar")
