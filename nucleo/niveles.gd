@@ -50,6 +50,7 @@ const ESCENAS: Dictionary = {
 	"Bosque02Prototipo01": "res://escenas/PruebaBosque02Prototipo01.tscn",     # 19/12: prototipo del Bosque 02 (lote bosque02_prototipo); aún fuera de la ruta
 	"Ruinas_01": "res://escenas/PruebaRuinas01.tscn",     # 20/12: Gondemunde dentro del juego (escenas/ruinas01_mundo.gd); 21/12: ya en la ruta
 	"GondLadera": "res://escenas/PruebaGondLadera.tscn",     # 23/12: subnivel de Gondemunde con las cinco salas de rampas y caídas (cr_*); se entra por el murete del este (a_ladera)
+	"GondTerrazas": "res://escenas/PruebaGondTerrazas.tscn",     # 27/12: subnivel de Gondemunde con los tres bancales de víboras; se entra por el murete del oeste (a_terrazas)
 	# 22/12: los subniveles de Gondemunde (herramientas/montar_gondemunde.py): cuatro casas del barrio, la Prisión Moura y la Torre de Hedra.
 	"GondCasas": "res://escenas/PruebaGondCasas.tscn",
 	"GondPrision": "res://escenas/PruebaGondPrision.tscn",
@@ -83,13 +84,17 @@ const RUTA_DEMO: Array = [
 const HECHIZOS_RUTA: Dictionary = {
 	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
 	# 20/12/2026 (Pablo: «tierra después de Ruinas 01»): la tierra también sale del arranque; se gana en la cima de la Torre da Hedra (Gondemunde). Hasta el Canouro, solo fuego.
-	# 20/12/2026 (DECISIONES_VIGENTES §2, «Glifos que se ganan en la ruta»): cada nivel arranca SOLO con lo ganado antes. La cueva da fuego, flecha, haz y muro (el muro, de 2 glifos:
-	# allí hay 2 huecos; su cofre propio en la sala del rostro está por decidir, PROPUESTA_MURO_TERRAFINA, así que de momento llega en el libro de partida). `raido` (el pulso) no tiene
-	# sitio decidido y se queda aquí. `suelo` y `rebote` y `buscar` ya NO vienen de la cueva: salen de un cofre `glifo=…` de su nivel (el global.glifo.* los guarda para los niveles de después):
+	# 27/12/2026 (Pablo: «En la cueva de terrafina solo tienes flecha y fuego», «Consigues haz y muro en la cueva jugando»): la cueva arranca con fuego y flecha. Lo demás sale de un
+	# cofre `glifo=…` de su nivel (el global.glifo.* lo guarda para los niveles de después):
+	#   · haz: Cueva_Terrafina, cofre legendario tras el muro que vuela el barril (cats8_cofre).
+	#   · muro: Cueva_Terrafina, cofre legendario del claro del tesoro (cofre_m1), justo antes del Xigantón, que reacciona al muro. De 2 glifos: allí hay 2 huecos.
 	#   · rebote: Bosque 01, cofre legendario de la laxe del laberinto (Bosque01Prototipo01, cats10_cofre).
 	#   · buscar: Bosque 02, cofre legendario del claro de la entrada (BosqueProto02, b2_cofre_buscar).
 	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (PuestoLeonardo, b3_cofre_suelo).
-	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "raido"]},
+	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha"]},
+	# Haz y muro van además aquí para que quien se salte esos cofres (o abra el nivel suelto) pueda resolver los puzles del bosque, que los piden. `raido` (el pulso) no tiene cofre
+	# decidido: hasta que lo tenga, llega con el bosque.
+	"Bosque01Prototipo01": {"glifos": ["haz", "muro", "raido"]},
 	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
 	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).
 	"Ruinas_01": {"sellos": ["agua"]},
@@ -104,7 +109,7 @@ const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina
 
 
 ## 22/12/2026: subniveles que cuelgan de un nivel de la ruta (se entra y se sale por él). Son de la ruta (mismos hechizos, sin teclas de prueba) sin ser un tramo de `RUTA_DEMO`.
-const SUBNIVELES: Dictionary = {"GondCasas": "Ruinas_01", "GondPrision": "Ruinas_01", "GondTorre": "Ruinas_01", "GondLadera": "Ruinas_01"}
+const SUBNIVELES: Dictionary = {"GondCasas": "Ruinas_01", "GondPrision": "Ruinas_01", "GondTorre": "Ruinas_01", "GondLadera": "Ruinas_01", "GondTerrazas": "Ruinas_01"}
 
 
 ## ¿Es un nivel de la ruta de la demo?
@@ -165,6 +170,7 @@ const NOMBRES_VISIBLES: Dictionary = {
 	"GondPrision": "Prisión Moura",
 	"GondTorre": "Torre de Hedra",
 	"GondLadera": "La ladera",
+	"GondTerrazas": "Las terrazas secas",
 	"TransitoPantano": "Camino al pantano",
 }
 

@@ -4,7 +4,7 @@
 
 - **[La ruta de la demo, vigente (16/12/2026)](RUTA_DEMO.md)**: cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Guardabosques y cabaña → Cueva del Canouro. Incluye los hechizos de cada nivel, el final, el encargo de Marimanta y la exportación. Los documentos de rutas y kits anteriores llevan el aviso «Superado».
 
-- **[Plan de pulido de la ruta de la demo (26/12/2026)](PLAN_PULIDO_RUTA_2026-12-26.md)**: el orden nuevo decidido el 26/12, qué hay y qué falta de cada tramo, qué se hace sin la máquina y qué el día que llegue.
+- **[Plan de pulido de la ruta de la demo (26/12/2026)](PLAN_PULIDO_RUTA_2026-12-26.md)**: las decisiones de Pablo del 26/12 sobre la ruta y el tercer hueco. Superado en parte: la ruta que manda es la de arriba.
 
 - [Mecanismos y conjuntos con lógica física (8/12/2026)](REVISION_MECANISMOS_2026-12-08.md): contrapeso/reja, depósito/canal/cubo y balanza; [integrados con los assets existentes](INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md), banco F6, 49 comprobaciones y 13 capturas nuevas. Revisión de los montajes antiguos y límites de integración.
 

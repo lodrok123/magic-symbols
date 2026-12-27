@@ -17,6 +17,7 @@ func _escenario() -> void:
 		if n is Combate3D and (n as Combate3D).pj != null and (n as Combate3D).pj.id.begins_with("goblin"):
 			(n as Combate3D).retirar()
 	await _golpe(j)
+	await _reacciones(j)
 	await _loberno(j)
 	await _ahogo()
 	await _jabali()
@@ -39,6 +40,69 @@ func _golpe(j: Jugador3D) -> void:
 	_ok("golpe F: con el interruptor apagado, el de antes", j.pj.clip_actual() == "MageSoellCast001" and cinto.visible, j.pj.clip_actual())
 	Pj3D.GOLPE_GRIMORIO = true
 	await avanzar_s(0.8)
+
+
+## Fase 2: las reacciones de Mid (`jugador/reacciones_mid.gd`).
+func _reacciones(j: Jugador3D) -> void:
+	Guardia.REQUIERE_BRAZAL_EN_RUTA = false
+	var R := Pj3D.ReaccionesMid
+	for encendido in [true, false]:
+		Pj3D.REACCIONES_MID = encendido
+		var con: String = "" if encendido else " (apagado: como antes)"
+		for caso in ["perfecta", "bloqueo"]:
+			await avanzar_s(0.8)
+			j.guardia.t_baja = 99.0
+			Input.action_press("guardia")
+			await avanzar(3 if caso == "perfecta" else 15)
+			var vida: float = j.vida
+			j.recibir_dano(8.0, j.position + Vector3(1.2, 0, 0))
+			await avanzar(4)
+			_ok("%s%s: su clip, sin daño" % [caso, con], (j.pj.clip_actual() == R.clip(caso)) == encendido and j.vida == vida, j.pj.clip_actual())
+			await avanzar_s(0.8)
+			_ok("%s%s: después vuelve al reposo, con la guardia alta" % [caso, con], j.pj.animacion_actual == "idle" and j.guardia.levantada, j.pj.animacion_actual)
+			Input.action_release("guardia")
+		await avanzar_s(0.8)
+		j.pj.apuntar("frente", "fuego")
+		j.animacion_externa = true
+		await avanzar(15)
+		j._t_inv = 0.0
+		j.recibir_dano(5.0, j.position + Vector3(1.2, 0, 0))
+		_ok("golpe con el libro abierto%s" % con, (j.pj.clip_actual() == R.clip("encaja")) == encendido and j.pj.casteo_libro_activo() and j._t_golpe == Jugador3D.T_GOLPE, j.pj.clip_actual())
+		j.pj.soltar_lanzar()
+		j.animacion_externa = false
+		await avanzar_s(0.8)
+		j._t_inv = 0.0
+		j.recibir_dano(5.0, j.position + Vector3(1.2, 0, 0))
+		_ok("golpe sin el libro%s: el de siempre" % con, j.pj.clip_actual() != R.clip("encaja"), j.pj.clip_actual())
+		await avanzar_s(0.8)
+	Pj3D.REACCIONES_MID = true
+	# Moverse la corta.
+	j.guardia.t_baja = 99.0
+	Input.action_press("guardia")
+	await avanzar(15)
+	j.recibir_dano(8.0, j.position + Vector3(1.2, 0, 0))
+	await avanzar(2)
+	Input.action_press("mover_derecha")
+	await avanzar(3)
+	_ok("bloqueo: andar lo corta", not j.pj.animacion_actual.begins_with("mid_"), j.pj.animacion_actual)
+	Input.action_release("guardia")
+	Input.action_press("correr")
+	await avanzar(15)
+	Input.action_press("saltar")
+	await avanzar(3)
+	Input.action_release("saltar")
+	var clips: Array = []
+	for _i in 45:
+		await avanzar(1)
+		if clips.is_empty() or clips.back() != j.pj.animacion_actual:
+			clips.append(j.pj.animacion_actual)
+	_ok("cae corriendo: enlaza con la carrera", clips.find("mid_cae_corre") >= 0 and clips.find("run") > clips.find("mid_cae_corre") and not clips.has("salto_caer"), str(clips))
+	Input.action_release("correr")
+	Input.action_release("mover_derecha")
+	await avanzar_s(0.5)
+	# Ningún rol de siempre se ha quedado con un clip de Mid.
+	var robados: Array = Pj3D.SINONIMOS.keys().filter(func(r: String) -> bool: return j.pj.clip_de(r).begins_with("Mid_"))
+	_ok("los demás roles conservan su clip", robados.is_empty(), str(robados))
 
 
 func _loberno(j: Jugador3D) -> void:

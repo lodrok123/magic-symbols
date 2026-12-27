@@ -2,6 +2,9 @@ extends Node3D
 ## Las piezas articuladas comparten materiales con los originales. Las animaciones
 ## se expresan en las coordenadas de la habitación y nunca crean cuerpos físicos.
 const Pose = preload("res://escenas/pose_aprendiz.gd")
+const Faenas = preload("res://escenas/faenas_pallozas.gd")
+## 26/12/2026 · Bucles que se entienden (escenas/faenas_pallozas.gd). false y todo vuelve a ser como antes.
+static var BUCLES := true
 const MOVILES = {
 	"amasado":preload("res://arte/meshy/piezas/sumicio_oficios_amasado_movil.scn"),
 	"henil":preload("res://arte/meshy/piezas/sumicio_oficios_henil_movil.scn"),
@@ -20,6 +23,7 @@ var mecanismos: Dictionary={}
 var colores: Dictionary={}
 var pausa:=0.0
 var indice:int
+var faenas
 
 static func montar(casa:Node3D,id:int,nombre:String,jugadora:Node3D) -> void:
 	var r:=new()
@@ -31,6 +35,9 @@ static func montar(casa:Node3D,id:int,nombre:String,jugadora:Node3D) -> void:
 	r.principal=casa.get_node(nombre)
 	r.enseres=casa.get_node("Ambientacion/Enseres")
 	r._montar()
+	if BUCLES:
+		r.faenas=Faenas.new()
+		r.faenas.preparar(r)
 
 func _movil(id:String) -> void:
 	var pieza:=enseres.get_node(id) as MeshInstance3D
@@ -248,6 +255,9 @@ func avanzar(dt:float) -> void:
 		var andando:bool=r.oficio=="llevar" or r.oficio=="botica"
 		if andando and hacia.length()<.79:
 			_andar(r,false)
+			continue
+		if faenas!=null:
+			faenas.avanzar(r,dt)
 			continue
 		r.tiempo+=dt
 		if r.tiempo>=r.periodo:

@@ -110,13 +110,26 @@ static func _fijar_huecos(engarces: int) -> void:
 	if base <= 0:
 		return
 	Repertoire._desde_mejoras = true
-	if Repertoire.engarce_suma:
-		Repertoire.max_sigils_per_page = mini(maxi(base + engarces, minimo_huecos_ruta), HUECOS_MAX)       # 17/12: ruta de la demo, cada engarce un hueco más sobre la base
-	else:
-		Repertoire.max_sigils_per_page = maxi(base, mini(1 + engarces, HUECOS_MAX))
+	Repertoire.max_sigils_per_page = _huecos_con(base, engarces)
 	Repertoire._desde_mejoras = false
 	_libro_puesto["max_sigils_per_page"] = Repertoire.max_sigils_per_page
 	_libro_sumado["max_sigils_per_page"] = Repertoire.max_sigils_per_page - base
+
+
+static func _huecos_con(base: int, engarces: int) -> int:
+	if Repertoire.engarce_suma:
+		return mini(maxi(base + engarces, minimo_huecos_ruta), HUECOS_MAX)       # 17/12: ruta de la demo, cada engarce un hueco más sobre la base
+	return maxi(base, mini(1 + engarces, HUECOS_MAX))
+
+
+## 26/12: el hueco que abriría UN engarce más (3 = el tercero), o 0 si no abriría ninguno (libro con más huecos que engarces, o al tope). Lo pregunta el cofre que
+## lo da, para enseñarlo en el grimorio (`CeremoniaCofre3D.hueco`).
+static func hueco_del_siguiente_engarce() -> int:
+	var base: int = Repertoire.base_sigils_per_page
+	if base <= 0 or al_tope("huecos_glifo"):
+		return 0
+	var total: int = _huecos_con(base, int(valor("huecos_glifo")) + 1)
+	return total if total > Repertoire.max_sigils_per_page else 0
 
 
 ## `fija_total` (los huecos de glifo): en vez de sumar, el total es máx(base, 1 + extra) con tope HUECOS_MAX (si la base ya pasa del tope, se respeta la base).

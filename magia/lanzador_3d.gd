@@ -810,7 +810,7 @@ static func aplicar_progresion(nombre: String) -> String:
 	Repertoire.max_pages = int(p["paginas"])
 	# El acceso directo y una partida sin el cofre del Xigantón deben poder hacer el muro triple.
 	# Es un mínimo del nivel, no otra mejora. El primer engarce de la cueva cubre ese mismo hueco.
-	Mejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "BosqueCabana", "PuestoLeonardo", "CuevaCanouro", "Ruinas_01", "GondCasas", "GondPrision", "GondTorre", "GondLadera"] else 0
+	Mejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "BosqueCabana", "PuestoLeonardo", "CuevaCanouro", "MonteSumicio", "Ruinas_01", "GondCasas", "GondPrision", "GondTorre", "GondLadera", "GondTerrazas", "TransitoPantano"] else 0
 	Repertoire.engarce_suma = ruta           # 17/12: en la ruta cada engarce suma un hueco a la base (HUECOS_RUTA_DEMO)
 	# El libro avanzado se gana jugando (cofre → `Repertoire.cambiar_libro`): si ya se tiene, el nivel no lo pisa con su
 	# lámina ni con sus huecos base. Sin esto, una partida cargada con el avanzado volvía al «bosque» al montar el nivel.
@@ -1712,7 +1712,7 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 	var coste: float = tinta.coste_efectivo(_coste_de(datos), Objetos.elemento_de(rune)) if tinta != null else _coste_de(datos)      # sin sobrecarga: `_coste_de` es el de la página
 	var res: Dictionary = vivo.haz_resultado
 	_haz_sost = {"pagina": int(datos["indice"]), "hechizo": hechizo.copiar(), "datos": datos, "origen": origen, "dir": dir, "vivo": vivo, "ventana": Hechizo.HAZ_DURA_S + hechizo.permanencia,
-		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
+		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "rumbos": res["rumbos"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
 		"largo": float(res.get("largo_cas", 0.0)), "t": 0.0, "t_paso": 0.0, "coste_s": coste * Hechizo.HAZ_SOSTENIDO_TINTA_S, "linaje": vivo.linaje}
 
 
@@ -1799,11 +1799,12 @@ func _pulsar_haz_corto(hz: Hechizo, paso: HechizoVivo) -> void:
 	d = Vector3(d.x, 0.0, d.z).normalized()
 	var puntos: float = Hechizo.HAZ_DANO_SOSTENIDO_S * Hechizo.HAZ_SOSTENIDO_PASO_S * hz.mult_efecto_haz()
 	var elemento: String = String(hz.elemento)
+	var rumbos: Dictionary = paso.haz_resultado.get("rumbos", {})
 	for id in paso.enemigos_en_haz:
 		var e := instance_from_id(int(id)) as Node
 		if not is_instance_valid(e) or e.is_queued_for_deletion() or bool(e.get("muerto")):
 			continue
-		if e.has_method("escudo_cubre") and bool(e.call("escudo_cubre", d)):
+		if e.has_method("escudo_cubre") and bool(e.call("escudo_cubre", rumbos.get(id, d))):      # de cara al tramo que lo tocó (el haz puede venir de un rebote)
 			continue
 		if e.has_method("absorbe_pulso") and bool(e.call("absorbe_pulso", elemento, puntos)):
 			continue
@@ -1887,12 +1888,13 @@ func _empujar_con_puas() -> void:
 	if d.length() < 0.001:
 		return
 	d = d.normalized()
+	var rumbos: Dictionary = (_haz_sost.get("estado", {}) as Dictionary).get("rumbos", {})
 	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
 		if (_haz_sost.get("tapados", {}) as Dictionary).has(id):
 			continue                                   # 27/12: las púas no le llegan: un escudo las para
 		var obj: Object = instance_from_id(int(id))
 		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
-			obj.call("push", d, hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)
+			obj.call("push", rumbos.get(id, d), hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)      # 26/12: hacia donde iba el tramo que lo tocó
 
 const HAZ_PUAS_EMPUJE_PASO: float = 0.5   ## fracción de la `fuerza_golpe` de la tierra con que empuja cada paso de las púas sostenidas (sin daño)
 const HAZ_AGUA_HONDO_U: float = 0.2     ## u: una casilla del recorrido es «honda» (recibe el agua del haz) si su suelo está al menos esto por debajo del de la jugadora
@@ -2856,9 +2858,7 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 				if (celda_solida(cq, nivel) or _corte_de_terraza(pos, cq)) and not _hueco_de_trazo(cq, q, d, nivel):
 					celda_choque = cq
 					dist_celda = maxf(rec - paso * 0.5, 0.0)
-					var dx: int = cq.x - previa.x
-					var dz: int = cq.y - previa.y
-					normal = Vector3(-float(dx), 0.0, 0.0) if absi(dx) >= absi(dz) else Vector3(0.0, 0.0, -float(dz))
+					normal = _cara_de_entrada(pos, d, previa, cq, nivel)
 					choca_celda = true
 					celda_sola = true
 					break
@@ -2921,6 +2921,8 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 			"elemento": Objetos.elemento_de(rune_act), "hechizo": hechizo if not cargado else null}
 		if choca_celda and celda_sola:
 			tramo["celda_choque"] = celda_choque
+		if cortado and (choca_celda or rebota_zona):
+			tramo["normal"] = normal                      # 26/12: contra qué cara se paró (el haz con rebotes sale reflejado por ella)
 		tramos.append(tramo)
 		restante -= parada
 		if cortado and (choca_celda or rebota_zona) and (rebotes > 0 or (refleja_vol and not reflejado)) and normal != Vector3.ZERO and restante > 0.3:
@@ -2939,6 +2941,28 @@ func trazar(origen: Vector3, dir: Vector3, alcance: float, nivel: int, rune: Run
 		break
 
 	return {"tramos": tramos, "fin": pos}
+
+
+## 26/12/2026: la cara de la casilla sólida `cq` por la que entra el trazo que venía de `previa`. El trazo avanza a pasos de un décimo de casilla y cerca de una esquina salta en diagonal: antes
+## se tomaba siempre la cara X y el rebote salía hacia dentro de la pared. Ahora, la que cruza de verdad; en un rincón (las dos vecinas sólidas) vuelve por donde vino, como la flecha (`HechizoVivo._paso_mundo`).
+func _cara_de_entrada(pos: Vector3, d: Vector3, previa: Vector2i, cq: Vector2i, nivel: int) -> Vector3:
+	var por_x := Vector3(-signf(float(cq.x - previa.x)), 0.0, 0.0)
+	var por_z := Vector3(0.0, 0.0, -signf(float(cq.y - previa.y)))
+	if por_x == Vector3.ZERO or por_z == Vector3.ZERO:
+		return por_x + por_z
+	# A qué distancia cruza cada raya; entre una y otra pasa por la casilla vecina. Un brasero o una piedra en la vecina solo cuentan si el trazo toca su forma, no su casilla (`_hueco_de_trazo`).
+	var borde: Vector3 = (centro_de(previa) + centro_de(cq)) * 0.5
+	var t_x: float = (borde.x - pos.x) / d.x
+	var t_z: float = (borde.z - pos.z) / d.z
+	var c_x := Vector2i(cq.x, previa.y)
+	var c_z := Vector2i(previa.x, cq.y)
+	var solida_x: bool = celda_solida(c_x, nivel) and not _hueco_de_trazo(c_x, pos + d * (t_x + 0.01), d, nivel)
+	var solida_z: bool = celda_solida(c_z, nivel) and not _hueco_de_trazo(c_z, pos + d * (t_z + 0.01), d, nivel)
+	if solida_x and solida_z:
+		return -d
+	if solida_x or solida_z:
+		return por_x if solida_x else por_z
+	return por_x if t_x > t_z else por_z            # las dos vecinas libres: entra por la última raya que cruza
 
 
 ## 20/12/2026 (revisión de colisiones fantasma, `HechizoVivo.CHOQUE_POR_FORMA`): ¿cruza el trazo (haz, volumen que viaja) la casilla sólida `c` por un hueco? Sí si lo que la ocupa

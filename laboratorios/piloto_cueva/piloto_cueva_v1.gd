@@ -460,6 +460,8 @@ func _rotulo() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if _rotulo_pc != null:
+		_rotulo_pc.visible = Repertoire.teclas_de_prueba()          # 26/12: el texto del piloto no sale en la ruta de la demo
 	if _motas != null and _jugador != null:
 		_motas.global_position = _jugador.position + Vector3(0.0, 1.6, -2.0)
 
