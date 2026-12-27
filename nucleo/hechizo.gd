@@ -111,7 +111,7 @@ static var HAZ_SOSTENIDO_PASO_S: float = 0.25       ## s entre un dibujo del haz
 static var HAZ_CORTO: bool = false                   ## el interruptor
 static var HAZ_CORTO_FACTOR: float = 0.5             ## multiplica la base, el incremento por ᛁ y el tope del alcance (y `HAZ_SOSTENIDO_MAX`)
 static var HAZ_DANO_SOSTENIDO_S: float = 12.0        ## puntos por segundo que reciben los enemigos dentro del haz mientras se sostiene, con una ᛁ
-static var HAZ_CORTO_FACTOR_EFECTO: float = 1.0      ## multiplica el INCREMENTO de efecto de cada ᛁ de más (`HAZ_CALOR_POR_GLIFO`) en el daño sostenido; 1.0 = sin cambio
+static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO de efecto de cada ᛁ de más (`HAZ_CALOR_POR_GLIFO`) en todo lo que el haz acumula al sostenerlo (daño, calor, agua): ×1 · ×1,5 · ×2 (`mult_efecto_haz`)
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
 const HAZ_DURA_S: float = 0.9                 ## s que se ve el haz (+ `permanencia`)
 ## 6/11/2026 · decisión de Pablo («sí, haz de púas»): elementos SÓLIDOS que SÍ hacen haz con ᛁ. El 29/10 los sólidos quedaron fuera (una ᛁ de tierra o de hielo era un bloque ancho o largo,
@@ -419,6 +419,12 @@ func es_haz_corto() -> bool:
 ## 27/12/2026: el factor de alcance de este haz (1.0 si no es de la jugadora o el interruptor está apagado).
 func factor_haz() -> float:
 	return HAZ_CORTO_FACTOR if es_haz_corto() else 1.0
+
+
+## 27/12/2026: por cuánto multiplican las ᛁ de más lo que el haz acumula al sostenerlo (daño, calor y agua). Sin `HAZ_CORTO`, o en un haz ajeno, ×1 · ×2 · ×3; con el haz corto, ×1 · ×1,5 · ×2.
+func mult_efecto_haz() -> float:
+	var k: float = HAZ_CORTO_FACTOR_EFECTO if es_haz_corto() else 1.0
+	return 1.0 + HAZ_CALOR_POR_GLIFO * k * float(maxi(glifos_linea() - 1, 0))
 var forma: String = "x_mano"           ## nombre derivado: x_mano | alto | abajo (un haz siempre sale con la mano al frente)
 var cast_point: String = ""            ## id de la variación de CastPoints para esa forma
 var niveles: int = 1

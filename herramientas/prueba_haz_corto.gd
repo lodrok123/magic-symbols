@@ -3,8 +3,9 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/prueba_haz_corto.gd
 ## Mundo falso y enemigos Combate3D de verdad, quietos (sin física: la quemadura no hace tics y el empujón no los mueve, así que la vida solo baja por el golpe y los pulsos). La página se monta por
 ## el camino de la jugadora (`receta_de_ficha` → `hechizo_de` → `lanzar_hechizo` → `_abrir_ventana_haz`) y el sostén se avanza a mano (`_avanzar_haz_sostenido`), sin fotogramas.
-##   a) apagado de serie: 4 casillas con 1, 2 y 3 ᛁ, y sostener no quita más que el golpe inicial; b) encendido: 2 casillas; c) 1 s sostenido ≈ `HAZ_DANO_SOSTENIDO_S` (×2 con dos ᛁ);
-##   d) salir del haz y entrar a mitad; e) el agua se corta en el primero y el fuego atraviesa; f) el escudo de frente para el pulso; g) la trampa dragón y el aliento del jefe no se acortan.
+##   a) apagado de serie: 4 casillas con 1, 2 y 3 ᛁ, y sostener no quita más que el golpe inicial; b) encendido: 2 casillas; c) 1 s sostenido ≈ `HAZ_DANO_SOSTENIDO_S` (×1,5 con dos ᛁ, ×2 con tres);
+##   d) salir del haz y entrar a mitad; e) el agua se corta en el primero y el fuego atraviesa; f) el escudo de frente para el pulso; g) la trampa dragón y el aliento del jefe no se acortan;
+##   h) el calor y el llenado del cubo siguen la misma cuenta de ᛁ (apagado o haz ajeno ×1 · ×2 · ×3; encendido ×1 · ×1,5 · ×2).
 
 class MundoFalso extends Node3D:
 	var estilo := ""
@@ -19,6 +20,15 @@ class MundoFalso extends Node3D:
 
 class JugadorFalso extends Jugador3D:
 	pass
+
+## Apunta lo que le llega del haz sostenido: calor (`calentar`) y agua (`llenar_chorro`, como el cubo con `chorro=`).
+class Receptor extends Node3D:
+	var calor: float = 0.0
+	var agua: float = 0.0
+	func calentar(segundos: float, _elemento: String) -> void:
+		calor += segundos
+	func llenar_chorro(segundos: float, _elemento: String) -> void:
+		agua += segundos
 
 const LADO: int = 20
 const SALIDA: Vector2i = Vector2i(3, 8)
@@ -44,6 +54,7 @@ func _initialize() -> void:
 	await process_frame
 	var antes: Array = [Hechizo.HAZ_CORTO, Hechizo.HAZ_CORTO_FACTOR, Hechizo.HAZ_DANO_SOSTENIDO_S, Hechizo.HAZ_CORTO_FACTOR_EFECTO]
 	_ok("a apagado de serie", not Hechizo.HAZ_CORTO and not Combate3D.GUERRERO_CORRE)
+	_ok("a de serie, el incremento por ᛁ del haz corto va a la mitad", is_equal_approx(Hechizo.HAZ_CORTO_FACTOR_EFECTO, 0.5))
 	_apagado()
 	Hechizo.HAZ_CORTO = true
 	_alcance_corto()
@@ -52,6 +63,7 @@ func _initialize() -> void:
 	_corte()
 	_escudo()
 	_ajenos()
+	_calor_y_agua()
 	Hechizo.HAZ_CORTO = antes[0]
 	Hechizo.HAZ_CORTO_FACTOR = antes[1]
 	_ok("g los interruptores quedan como estaban", [Hechizo.HAZ_CORTO, Hechizo.HAZ_CORTO_FACTOR, Hechizo.HAZ_DANO_SOSTENIDO_S, Hechizo.HAZ_CORTO_FACTOR_EFECTO] == antes and not Combate3D.GUERRERO_CORRE)
@@ -209,7 +221,8 @@ func _alcance_corto() -> void:
 
 
 func _dano_sostenido() -> void:
-	for n in [1, 2]:
+	var veces: Array = [1.0, 1.5, 2.0]
+	for n in [1, 2, 3]:
 		_montar()
 		var e: Combate3D = _enemigo(Vector2i(4, 8))
 		_lanzar("water", n)
@@ -218,7 +231,7 @@ func _dano_sostenido() -> void:
 		_sostener(1.0)
 		var quitado: float = tras_golpe - e.health
 		var r: float = e.multiplicador("agua")
-		var esperado: float = Hechizo.HAZ_DANO_SOSTENIDO_S * r * float(n)
+		var esperado: float = Hechizo.HAZ_DANO_SOSTENIDO_S * r * float(veces[n - 1])
 		var paso: float = esperado * Hechizo.HAZ_SOSTENIDO_PASO_S
 		_ok("c %d ᛁ, 1 s sostenido: %.1f de más (esperado %.1f ± un paso %.1f; R = %.2f)" % [n, quitado, esperado, paso, r], absf(quitado - esperado) <= paso + 0.001)
 		_ok("c %d ᛁ: el total apuntado para el registro cuadra (%.1f)" % [n, float(_l._haz_sost.get("dano_total", 0.0))], is_equal_approx(float(_l._haz_sost.get("dano_total", 0.0)), quitado) and (_l._haz_sost.get("dados", {}) as Dictionary).size() == 1)
@@ -314,3 +327,29 @@ func _ajenos() -> void:
 	_ok("g el haz de la jugadora se acorta (%s)" % str(mio), mio == [4.0, 2.0])
 	_ok("g la trampa dragón mide lo mismo (%s)" % str(trampa), trampa[0] == trampa[1] and trampa[0] > 0.0)
 	_ok("g el aliento del dragón jefe mide lo mismo (%s)" % str(jefe), jefe[0] == jefe[1] and jefe[0] > 0.0)
+
+
+## El calor a los objetos y el llenado del cubo con 1, 2 y 3 ᛁ, por 1 s. Se llama a los dos métodos del sostén con el hechizo de la jugadora y un receptor apuntado a mano.
+## El agua que entra en la simulación (u³ en el fondo de un foso) usa el mismo multiplicador y aquí no se mide: no hay simulación montada.
+func _calor_y_agua() -> void:
+	for caso in [[false, true, [1.0, 2.0, 3.0], "apagado"], [true, true, [1.0, 1.5, 2.0], "encendido"], [true, false, [1.0, 2.0, 3.0], "encendido, haz ajeno"]]:
+		Hechizo.HAZ_CORTO = caso[0]
+		var calor: Array = []
+		var agua: Array = []
+		for n in [1, 2, 3]:
+			_montar()
+			var r := Receptor.new()
+			_m.add_child(r)
+			r.position = Lanzador3D.centro_de(Vector2i(4, 8), 0.0)
+			var h: Hechizo = _l.hechizo_de(_datos("water", n))
+			h.haz_de_jugadora = caso[1]
+			_l._haz_sost = {"hechizo": h, "origen": _origen(), "receptores_calor": {r.get_instance_id(): Vector2i(4, 8)}, "estado": {"tocados": {r.get_instance_id(): true}, "celdas": {}}}
+			_l._calentar_tocados(1.0)
+			_l._llenar_con_haz(1.0)
+			_l._haz_sost = {}
+			calor.append(r.calor)
+			agua.append(r.agua)
+		var bien: Array = caso[2]
+		_ok("h %s: el calor de 1 s con 1, 2 y 3 ᛁ es %s (%s)" % [caso[3], str(bien), str(calor)], calor == bien)
+		_ok("h %s: el llenado del cubo en 1 s con 1, 2 y 3 ᛁ es %s (%s)" % [caso[3], str(bien), str(agua)], agua == bien)
+	Hechizo.HAZ_CORTO = true

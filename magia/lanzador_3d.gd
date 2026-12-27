@@ -1796,8 +1796,7 @@ func _emitir_paso_haz(final: bool) -> void:
 func _pulsar_haz_corto(hz: Hechizo, paso: HechizoVivo) -> void:
 	var d: Vector3 = _haz_sost["dir"] as Vector3
 	d = Vector3(d.x, 0.0, d.z).normalized()
-	var mult: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * Hechizo.HAZ_CORTO_FACTOR_EFECTO * float(maxi(hz.glifos_linea() - 1, 0))
-	var puntos: float = Hechizo.HAZ_DANO_SOSTENIDO_S * Hechizo.HAZ_SOSTENIDO_PASO_S * mult
+	var puntos: float = Hechizo.HAZ_DANO_SOSTENIDO_S * Hechizo.HAZ_SOSTENIDO_PASO_S * hz.mult_efecto_haz()
 	var elemento: String = String(hz.elemento)
 	for id in paso.enemigos_en_haz:
 		var e := instance_from_id(int(id)) as Node
@@ -1827,7 +1826,7 @@ func _calentar_tocados(segundos: float) -> void:
 	if receptores.is_empty():
 		return
 	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
-	var calor := segundos * (1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0)))
+	var calor := segundos * hz.mult_efecto_haz()
 	for id in receptores:
 		var obj := instance_from_id(int(id)) as Node3D
 		if not is_instance_valid(obj) or not obj.is_inside_tree() or obj.is_queued_for_deletion() or HechizoVivo.fuera_de_juego(obj):
@@ -1845,7 +1844,7 @@ func _llenar_con_haz(segundos: float) -> void:
 	var elemento: String = String(hz.elemento)
 	if elemento != "agua":
 		return
-	var mult: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi(hz.glifos_linea() - 1, 0))
+	var mult: float = hz.mult_efecto_haz()
 	var estado: Dictionary = _haz_sost.get("estado", {})
 	for id in (estado.get("tocados", {}) as Dictionary).keys():
 		var obj: Object = instance_from_id(int(id))
