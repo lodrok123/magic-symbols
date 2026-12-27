@@ -48,7 +48,7 @@ Algunos ids del código no coinciden con lo que ve el jugador: el id `pulso` se 
 - **Elegir mirando, no adivinando.** Barrido de opciones renderizado y se decide sobre la imagen.
 - **Cambios mínimos.** No tocar lo que no se ha pedido.
 - **Decir lo que cuesta cada decisión**, no sólo lo que gana.
-- **Los commits de git los hace Pablo**, salvo que un encargo diga expresamente lo contrario; entonces se hace commit solo de los ficheros propios (`git add` por nombre, nunca `-A`), sin push.
+- **Un commit por tarea al terminarla**, solo con los ficheros propios (`git add` por nombre, nunca `-A`). **Push, solo si Pablo lo pide.** El paso a paso está en la skill `cerrar-tarea` (`.claude/skills/`) y las reglas fijas, en `CLAUDE.md`.
 - **Subir archivos con Godot cerrado**, y abrir Godot después para que reimporte el arte nuevo.
 - Siempre decir **dónde** queda cada archivo entregado.
 - Varias conversaciones tocan el proyecto a la vez, a veces en worktrees aparte: **antes de escribir un archivo, comparar con la versión del disco** (no pisar cambios ajenos).
