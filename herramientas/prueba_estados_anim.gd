@@ -79,7 +79,7 @@ func _correr() -> void:
 		"1 al cargar queda en «idle» con su clip", "%s / %s" % [pj.estado_anim(), ar.estado_real()])
 	var propios: PackedStringArray = PackedStringArray()
 	for f in ["res://jugador/pj_3d.gd"]:
-		var texto: String = FileAccess.get_file_as_string(f)
+		var texto: String = ConstantesGuion.fuente(load(f) as Script)
 		for l in texto.split("\n"):
 			var ll: String = l.strip_edges()
 			if ll.begins_with("#") or ll.begins_with("##"):
@@ -88,7 +88,7 @@ func _correr() -> void:
 				if ll.contains(pat) and not ll.contains("ap.stop()"):
 					propios.append(ll)
 	_ok(propios.is_empty(), "1 pj_3d.gd no llama a play/seek/speed_scale/pause del AnimationPlayer (solo el árbol)", ", ".join(propios))
-	_ok(not FileAccess.get_file_as_string("res://jugador/jugador_3d.gd").contains("ap.pause()"), "1 jugador_3d.gd tampoco pausa ningún AnimationPlayer")
+	_ok(not ConstantesGuion.fuente(load("res://jugador/jugador_3d.gd") as Script).contains("ap.pause()"), "1 jugador_3d.gd tampoco pausa ningún AnimationPlayer")
 
 	# --- 1b · los clips nuevos de la jugadora (24/10; MedidasClipsJugadora): abrir_cofre, agacharse, ofrecer, saludo, empujar ---
 	var nueva: Pj3D = _nuevo("woodland_wanderer")

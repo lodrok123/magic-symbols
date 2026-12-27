@@ -243,7 +243,7 @@ func _visual_personaje() -> Node3D:
 	if juego == null or pj == null:
 		return null
 	var k: Dictionary = ConstantesGuion.de(juego)
-	var modelos: Dictionary = pj.get_script_constant_map().get("MODELO_DE", {})
+	var modelos: Dictionary = ConstantesGuion.de(pj).get("MODELO_DE", {})
 	return Pieza3D.visual_personaje(k.get(String(PJ_DE_LETRA[letra]), []), k.get("ALTO_PJ", {}), modelos)
 
 
@@ -254,8 +254,8 @@ func _luz_cristal() -> OmniLight3D:
 	var col: Color = Color(1.0, 0.92, 0.4)
 	var energia: float = 1.0
 	if obj != null:
-		col = obj.get_script_constant_map().get("COLOR_RAYO", col)
-		energia = float(obj.get_script_constant_map().get("LUZ_CRISTAL", energia))
+		col = ConstantesGuion.de(obj).get("COLOR_RAYO", col)
+		energia = float(ConstantesGuion.de(obj).get("LUZ_CRISTAL", energia))
 	var l := OmniLight3D.new()
 	l.light_color = col
 	l.light_energy = energia
