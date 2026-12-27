@@ -39,6 +39,10 @@ if ($Area.Count) {
     $sin = @(Get-ChildItem (Join-Path $raiz "herramientas\*.gd") | Where-Object { $_.BaseName -match '^(prueba|escenario)_' -and $_.BaseName -ne 'escenario_base' -and @($catalogo.Prueba) -notcontains $_.BaseName })
     if ($sin.Count) { Write-Host "AVISO: $($sin.Count) pruebas no estan en el catalogo (relanza tools/catalogo_pruebas.py): $(($sin | Select-Object -First 5 | ForEach-Object { $_.BaseName }) -join ', ')" }
 }
+# 27/12/2026: sin -Lista, -Pruebas ni -Area se lanzan TODAS (antes no lanzaba ninguna y salia con 0, como si todo fuera bien)
+if (-not $Lista -and -not $Pruebas.Count -and -not $Area.Count) {
+    Get-ChildItem (Join-Path $raiz "herramientas\*.gd") | Where-Object { $_.BaseName -match '^(prueba|escenario)_' -and $_.BaseName -ne 'escenario_base' } | Sort-Object Name | ForEach-Object { $cola.Enqueue($_.BaseName) }
+}
 if ($SinCuarentena) {
     $fuera = @(Get-Content (Join-Path $raiz "tools\pruebas_cuarentena.txt") -Encoding UTF8 | Where-Object { $_.Trim() -and $_ -notmatch '^\s*#' } | ForEach-Object { $_.Split(';')[0].Trim() })
     $quedan = @($cola.ToArray() | Where-Object { $fuera -notcontains (($_ -split '\s+--\s+', 2)[0] -replace '\.gd$', '') })
