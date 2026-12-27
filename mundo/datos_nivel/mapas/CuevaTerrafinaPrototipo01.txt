@@ -387,11 +387,15 @@
 ; pieza jarron_s23_1 jarron 48 36 botin=pocion
 ; pieza brasero_s24_1 brasero 49 29 luz=2.4 modelo=cueva
 ; pieza jarron_s24_1 jarron 53 24 botin=oro
-; pieza enemigo_m1 gatopedro 23 106
-; pieza enemigo_m2 gatopedro 28 106
-; pieza enemigo_m3 gatopedro 25 109
-; pieza enemigo_m4 gatopedro 30 110
-; pieza enemigo_m5 gatopedro 27 111
+; pieza enemigo_m1 gatopedro 23 106 dormido=si hambre=0
+; pieza enemigo_m2 gatopedro 28 106 hambre=75
+; pieza enemigo_m3 gatopedro 25 109 hambre=25 somnolencia=20
+; pieza enemigo_m4 gatopedro 30 110 hambre=80
+; pieza enemigo_m5 gatopedro 27 111 hambre=25 somnolencia=20
+; pieza gat_sal_1 sal 23 104
+; pieza gat_sal_2 sal 31 111
+; pieza gat_ranura sal 22 103 forma=ranura dir=n
+; pieza gat_jaula jaula 21 107 dir=e
 ; puzle resuelve_puerta_1 cuando=cats1_luces.todos hace=flag.poner(cuevaterrafinaprototipo01.puerta_1.abierta)
 ; puzle abre_puerta_1 cuando=flag.cuevaterrafinaprototipo01.puerta_1.abierta hace=puerta_1.abrir
 ; puzle resuelve_puerta_2 cuando=cats11_vg.todos_derrotados hace=flag.poner(cuevaterrafinaprototipo01.puerta_2.abierta)

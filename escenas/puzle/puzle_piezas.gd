@@ -142,6 +142,10 @@ func _crear(pz: Pieza) -> void:
 			_crear_golem(pz)
 		"gatopedro":
 			_crear_gatopedro(pz)
+		"sal":
+			_crear_sal(pz, cont)
+		"jaula":
+			_crear_jaula(pz, cont)
 		"chaman":
 			_crear_chaman(pz)
 		"asesino":
@@ -920,6 +924,11 @@ func _crear_golem(pz: Pieza) -> void:
 	go.name = pz.id
 	pz.nodo = go
 
+## `; pieza <id> gatopedro x y [hambre=] [somnolencia=] [agua=] [onirica=] [miedo=] [dormido=si] [nombre=] [paseo=]`
+##   hambre, somnolencia, agua, onirica, miedo: 0-100, con los que empieza (sin ponerlos, los de `GatipedroFichas`)
+##   dormido=si   empieza ya en Dormido (sin `somnolencia=`, con 90)
+##   nombre=      cómo se le nombra en el registro de la partida
+##   paseo=       casillas que pasea a cada lado de su casa (si en el camino hay sal que ya conoce, la rodea); sin ponerlo, el paseo corto de todos
 func _crear_gatopedro(pz: Pieza) -> void:
 	# 24/11 (Pablo: gatopedros en la cueva): el de Terra Fina, colgado del MUNDO como el gólem. Necesita jugadora y lanzador para verla y huir;
 	# se buscan como el goblin con escudo. Sin el modelo `lince` avisa y no sale.
@@ -931,7 +940,29 @@ func _crear_gatopedro(pz: Pieza) -> void:
 		_avisar_pieza(pz, "el gatopedro no se ha podido crear (falta el modelo «lince» o el mundo no monta personajes)")
 		return
 	gp.name = pz.id
+	gp.fijar_inicio(pz.p)
 	pz.nodo = gp
+
+## `; pieza <id> sal x y [forma=cuenco|ranura] [dir=n|e|s|o]`
+func _crear_sal(pz: Pieza, cont: Node) -> void:
+	var s := SalNivel.new()
+	s.name = pz.id
+	s.celda = pz.celda
+	s.forma = String(pz.p.get("forma", "cuenco"))
+	s.dir_txt = String(pz.p.get("dir", "n"))
+	s.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda))
+	cont.add_child(s)
+	pz.nodo = s
+
+## `; pieza <id> jaula x y [dir=n|e|s|o]` (dir = lado abierto)
+func _crear_jaula(pz: Pieza, cont: Node) -> void:
+	var j := JaulaGato3D.new()
+	j.name = pz.id
+	j.celda = pz.celda
+	j.dir_txt = String(pz.p.get("dir", "s"))
+	j.position = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda))
+	cont.add_child(j)
+	pz.nodo = j
 
 func _crear_chaman(pz: Pieza) -> void:
 	# E2 (28/10): el chamán goblin, colgado del MUNDO como el gólem. Escuda a los goblins que tenga cerca y tira bolas de veneno desde lejos.

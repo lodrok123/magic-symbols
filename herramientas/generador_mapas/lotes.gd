@@ -22,6 +22,7 @@ extends RefCounted
 ##   "puzles_mano", "anadidos", "apariciones"
 ##                   el RESULTADO de esa colocación, guardado (sala → puzle; [{que, tipo, premio, c: [x, y], forzar}]; [{cofre, enemigos}]). Es lo que se usa al
 ##                   regenerar (rápido y estable). Se vuelve a calcular con `recolocar` (o solo si cambia un parámetro de FORMA) y, al escribir, se guarda aquí.
+##   "parametros_pieza", "piezas_mano"   ajustes a mano sobre el mapa generado (ver piezas_del_lote).
 ##   "post_mapa"     [nombres de post-pasos de MAPA registrados en código: "zonas_playtest", "adaptar_huecos"] (ver `_post_mapa`).
 ##   "post_escena"   [nodos que se añaden a la escena exportada]: {"nombre", "tipo", "script" (ruta del script), "id" (id del ext_resource), "padre" ("." si falta),
 ##                   "propiedades": {clave: valor}, "propiedades_de": nombre de una función registrada que las calcula del mapa ("destinos_alternativas")}.
@@ -409,6 +410,34 @@ static func _zonas_playtest(m: Dictionary) -> void:
 	m["lineas"] = lineas
 
 
+## 27/12/2026 · Lo que el generador no sabe poner y el lote escribe a mano, encima del mapa generado:
+##   "parametros_pieza"  {"x,y": "clave=valor …"}   se añaden a la línea ; pieza de esa casilla (los gatos de la galería de la cueva);
+##   "piezas_mano"       ["pieza <id> <tipo> x y …"]  líneas enteras (la sal y la jaula).
+## Devuelve los avisos: un parámetro cuya casilla ya no tiene pieza no se pierde en silencio.
+static func piezas_del_lote(entrada: Dictionary, m: Dictionary) -> PackedStringArray:
+	var avisos := PackedStringArray()
+	var params: Dictionary = entrada.get("parametros_pieza", {})
+	var sueltas: Array = entrada.get("piezas_mano", [])
+	if params.is_empty() and sueltas.is_empty():
+		return avisos
+	var lineas = m["lineas"]
+	for donde in params:
+		var xy: PackedStringArray = String(donde).split(",")
+		var puesto: bool = false
+		for i in range(lineas.size()):
+			var t: PackedStringArray = String(lineas[i]).split(" ", false)
+			if t.size() >= 6 and t[1] == "pieza" and t[4] == xy[0] and t[5] == xy[1]:
+				lineas[i] = String(lineas[i]) + " " + String(params[donde])
+				puesto = true
+				break
+		if not puesto:
+			avisos.append("parametros_pieza: no hay pieza en (%s); «%s» no se ha puesto" % [donde, String(params[donde])])
+	for linea in sueltas:
+		lineas.append("; " + String(linea))
+	m["lineas"] = lineas
+	return avisos
+
+
 ## Los espacios de una plantilla significan «no tocar»: se reserva el hueco como cuenca y se convierte DESPUÉS de colocar las salas, antes de exportar.
 ## (De generar_ruinas_glifos.gd, sin cambios; lo usan también captura_ruinas_glifos.gd y prueba_ruinas_glifos.gd a través de ese script.)
 static func adaptar_huecos(m: Dictionary) -> void:
@@ -599,6 +628,8 @@ static func construir(entrada: Dictionary, lote: Dictionary, opciones: Dictionar
 		var e: String = _post_mapa(String(pp), m)
 		if e != "":
 			return _error(inf, e)
+	for aviso in piezas_del_lote(entrada, m):
+		inf["avisos"].append(aviso)
 	var errores: PackedStringArray = Exportador.validar(m)
 	if not errores.is_empty():
 		return _error(inf, "El mapa no pasa la validación: " + errores[0])

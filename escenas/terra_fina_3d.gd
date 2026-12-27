@@ -1,7 +1,7 @@
 class_name TerraFina3D
 extends Node
 
-## REGLAS DEL TUTORIAL «TERRA FINA» (Juego). Va ANTES de Bosque 1: enseña a moverse, a quemar y a cazar al gatopedro.
+## REGLAS DEL TUTORIAL «TERRA FINA» (Juego). Va ANTES de Bosque 1: enseña a moverse, a quemar y a atrapar al Gatipedro.
 ## Mapa: mundo/datos_nivel/mapas/TerraFina.txt. Escena: escenas/PruebaTerraFina.tscn.
 ##
 ## POR QUÉ ES UN NODO HIJO Y NO `reglas = "terra_fina"`: PruebaTest2 elige las reglas por cadena fija (Pipeline). Para no tocar su
@@ -40,7 +40,7 @@ const AVISOS: Array = [
 	[27, "Prueba el fuego en el brasero: dibuja la llama y lánzala."],
 	[22, "Cruza el puente. El seto seco del otro lado arde: quémalo para pasar."],
 	[17, "Sube por las escaleras de piedra hasta el templo."],
-	[8, "Un gatopedro. Se asusta si te ve: dos flechas de fuego y no vuelve a soñar."],
+	[8, "Un Gatipedro. No lo corras ni le lances nada: si duerme, acércate andando y atrápalo con E."],
 ]
 
 var m: Variant = null                        ## la maqueta (PruebaTest2). Sin tipo: se le llama a métodos suyos
@@ -114,7 +114,7 @@ func iniciar(mundo: Variant) -> void:
 		_poner_gatopedro(c, alto)
 	Estado.i().enemigo_muerto.connect(_on_muerte)
 	Misiones.i().definir({"id": MISION, "titulo": "Terra Fina", "tipo": "principal",
-		"texto": "Los gatopedros sueñan en las terrazas de Terra Fina y el túnel de la salida no se abre mientras sueñen. Despiértalos a todos.",
+		"texto": "Los Gatipedros rondan las terrazas de Terra Fina y el túnel de la salida no se abre mientras anden sueltos. Atrápalos a todos.",
 		"origen": "Terra Fina",
 		"objetivos": [_texto_gatopedros(), "Cruzar el túnel de la salida"]})
 	Misiones.i().activar(MISION)
@@ -478,6 +478,7 @@ func _poner_gatopedro(c: Vector2i, _alto: float) -> void:
 	var g: Gatopedro3D = Gatopedro3D.invocar(m, _jug, _jug.lanz, pos)
 	if g != null:
 		_gatopedros.append(g)
+		g.somnolencia = GatipedroFichas.SOMNOLENCIA_DORMIR + 5.0      # tutorial: se le encuentra dormido y se enseña a acercarse andando
 	else:
 		push_warning("TerraFina3D: no se pudo crear el gatopedro de %s" % str(c))
 
@@ -513,11 +514,11 @@ func _on_muerte(_pos: Vector2, id: String) -> void:
 	if _caidos >= _esperados and not _salida_abierta:
 		_abrir_salida()
 	else:
-		_decir("Gatopedro caído (%d/%d)." % [_caidos, _esperados], 4.0)
+		_decir("Gatipedro atrapado (%d/%d)." % [_caidos, _esperados], 4.0)
 
 
 func _texto_gatopedros() -> String:
-	return "Derrotar a los gatopedros (%d/%d)" % [_caidos, _esperados]
+	return "Atrapar a los Gatipedros (%d/%d)" % [_caidos, _esperados]
 
 
 ## 11/12 (ruta de la demo): la salida que viaja a la cueva (se pisa; nace desarmada, así que llegar al lado no te devuelve) y la entrada de vuelta. Si el túnel ya se
@@ -542,7 +543,7 @@ func _abrir_salida(avisar: bool = true) -> void:
 	Flags.i().poner(F_SALIDA_ABIERTA)
 	m.call("_liberar", _salida_c)
 	if avisar:
-		_decir("Los gatopedros ya no sueñan por nadie: el túnel está libre.", 6.0)
+		_decir("Ya no queda ningún Gatipedro suelto: el túnel está libre.", 6.0)
 	if _sello != null:
 		var tw := create_tween()
 		tw.tween_property(_sello, "scale:y", 0.01, 0.8)
@@ -569,7 +570,7 @@ func _process(delta: float) -> void:
 		_decir("¡Terra Fina completada en %d s! El túnel baja a la cueva." % int(_t), 8.0)
 	if _t_aviso <= 0.0 and _aviso != null:
 		_aviso.text = ""
-	_hud.text = "TERRA FINA  ·  %d s  ·  gatopedros %d/%d  ·  salida %s" % [int(_t), _caidos, _esperados, "LIBRE" if _salida_abierta else "sellada"]
+	_hud.text = "TERRA FINA  ·  %d s  ·  Gatipedros %d/%d  ·  salida %s" % [int(_t), _caidos, _esperados, "LIBRE" if _salida_abierta else "sellada"]
 
 
 func _montar_hud() -> void:

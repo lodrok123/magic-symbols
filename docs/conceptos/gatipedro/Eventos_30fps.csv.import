@@ -1,0 +1,16 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bq7mr6v3l25xx"
+
+[deps]
+
+source_file="res://docs/conceptos/gatipedro/Eventos_30fps.csv"
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

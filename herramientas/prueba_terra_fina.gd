@@ -201,6 +201,11 @@ func _reglas(mapa: PackedStringArray) -> void:
 	g0.position = w._centro_celda(Vector2i(7, 7), y_pecho)
 	_ok("3b y no baja del pecho a los pies por el borde (un nivel de caída)", not g0._puede_estar(w._centro_celda(Vector2i(7, 8), alto0)))
 	g0.position = pos_g
+	# 27/12 (Gatipedro): en el tutorial se le encuentra dormido y ver a Mid ya no basta para huir: aquí se le despierta y se le asusta.
+	_ok("3b el gatopedro del tutorial tiene sueño para dormirse solo", g0.somnolencia > GatipedroFichas.SOMNOLENCIA_DORMIR)
+	g0.arbitro.cancelar_todo()
+	g0.somnolencia = 20.0
+	g0.miedo = 70.0
 	var jp: Vector3 = g0.position + Vector3(-5.0, 0.0, 0.0)
 	j.position = jp
 	var x_ini: float = g0.position.x
@@ -210,13 +215,14 @@ func _reglas(mapa: PackedStringArray) -> void:
 		g0._physics_process(1.0 / 60.0)
 	var c_fin: Vector2i = w._celda_de(g0.position)
 	_ok("3b detecta al jugador en la terraza y huye de él", g0.position.x > x_ini + 2.0, "x de %.2f a %.2f" % [x_ini, g0.position.x])
-	_ok("3b y sigue en la terraza alta, a su altura", Terreno3D.altura_en(c_fin) == 4 and absf(g0.position.y - y_pecho) < 0.1, "casilla %s y %.2f" % [str(c_fin), g0.position.y])
+	# 27/12: se mide contra el suelo de donde acaba (la terraza tiene relieve), no contra la altura plana del pecho: ya no huye hasta el mismo sitio.
+	_ok("3b y sigue en la terraza alta, a su altura", Terreno3D.altura_en(c_fin) == 4 and absf(g0.position.y - Terreno3D.y_superficie(g0.position)) < 0.02, "casilla %s y %.2f" % [str(c_fin), g0.position.y])
 	# 4) la salida
 	Estado.i().enemigo_muerto.emit(Vector2.ZERO, "Goblin")
 	_ok("4 un goblin muerto no cuenta", r._caidos == 0 and not r._salida_abierta)
-	Estado.i().enemigo_muerto.emit(Vector2.ZERO, "Gatopedro")
+	Estado.i().enemigo_muerto.emit(Vector2.ZERO, Gatopedro3D.NOMBRE_OFICIAL)
 	_ok("4 con un gatopedro caído la salida sigue sellada", r._caidos == 1 and not r._salida_abierta and w.liberadas.is_empty())
-	Estado.i().enemigo_muerto.emit(Vector2.ZERO, "Gatopedro")
+	Estado.i().enemigo_muerto.emit(Vector2.ZERO, Gatopedro3D.NOMBRE_OFICIAL)
 	_ok("4 con los dos caídos la salida se libera", r._salida_abierta and w.liberadas == [Vector2i(18, 4)] and not w._bloqueadas.has(Vector2i(18, 4)))
 	_ok("4 la salida queda registrada para la vuelta", Flags.i().tiene(TerraFina3D.F_SALIDA_ABIERTA))
 	# avisos: el primero sale al avanzar

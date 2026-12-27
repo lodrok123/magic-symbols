@@ -123,6 +123,7 @@ const ALTO_PJ: Dictionary = {"woodland_wanderer": 1.0, "chibi_elf_v2": 1.0, "chi
 	"canouro": 0.55,      # 4/11: la altura con que se midió su marcha (MarchaCuadrupedo3D.PERFILES); VfxCanouro3D ya cuenta con ≈ 0,55
 	"loberno": 0.75,      # 13/10: lobo (Meshy). Mide 0,60 u de alto y 1,02 de largo; a 0,75 sus zancadas casan con VEL_PATRULLA (walk) y VEL_PERSEGUIR (Gallop)
 	"gato_guardabosques": 0.55,   # 11/10: la mascota del guardabosques; su alto incluye la cola levantada (el lomo queda a ~0,35)
+	"gatipedro": 0.65,   # 27/12: el enemigo Gatipedro (misma talla que el lince del que sale)
 	"lince": 0.65}      # 14/10: la mascota que sustituye al gato; su alto incluye cola y cuerno (el lomo queda a ~0,33)
 
 ## Tamaño de cada pieza de decorado (alto en unidades; las marcadas "ancho" se miden por su ancho).

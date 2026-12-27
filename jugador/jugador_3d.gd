@@ -524,7 +524,8 @@ func esta_aturdida() -> bool:
 
 
 func puede_lanzar() -> bool:
-	return not muerto and not guardia_alzada() and not esta_aturdida() and not lleva_carga() and not nadando and en_suelo and mundo.get("_velo") == null and (_t_roll <= 0.0 or TiempoBruja.activa()) and _t_beber <= 0.0 and _t_gesto <= 0.0 and _t_pegar <= 0.0
+	return not muerto and not guardia_alzada() and not esta_aturdida() and not lleva_carga() and not nadando and en_suelo and mundo.get("_velo") == null and (_t_roll <= 0.0 or TiempoBruja.activa()) and _t_beber <= 0.0 and _t_gesto <= 0.0 and _t_pegar <= 0.0 \
+			and not SomnolenciaMid.impide_lanzar(self)
 
 
 func bloquear(b: bool) -> void:
@@ -1110,7 +1111,7 @@ func esta_quemada() -> bool:
 func mult_velocidad_estado() -> float:
 	# 6/11 (B3): el escombro de su casilla la frena (`EstadosSuelo3D.factor_velocidad`). Aqui y no en cada estado de movimiento: es el unico multiplicador que ya entra en `vel`.
 	var suelo: float = Terreno3D.estados.factor_velocidad(Terreno3D.celda_de(position)) if Terreno3D.estados != null else 1.0
-	return (_x_est_vel if _t_est_vel > 0.0 else 1.0) * suelo
+	return (_x_est_vel if _t_est_vel > 0.0 else 1.0) * suelo * SomnolenciaMid.mult_vel(self)      # 27/12: el goteo del Gatipedro
 
 
 ## 6/11 (B7): pisar una casilla ELECTRIFICADA te descarga cada `ELECTRIFICADA_TICK` s: `aplicar_estado("rayo")` (aturdida corta) + daño ambiental. En el aire o nadando no (no tocas el suelo).
@@ -1203,6 +1204,7 @@ func _muerte_definitiva() -> void:
 	_t_enraizada = 0.0
 	_t_est_vel = 0.0
 	_t_quemada = 0.0                     # morir quita los estados de `aplicar_estado`: no reaparece ardiendo
+	SomnolenciaMid.reiniciar_de(self)    # 27/12: ni adormilada
 	if guardia != null:
 		guardia.reiniciar()              # 5/12: ni guardia levantada ni aturdida, y con el aguante lleno
 	muerto = true
@@ -1375,8 +1377,8 @@ func _process(delta: float) -> void:
 		mov = Vector3.ZERO           # el golpe te frena; beber, el clip de lanzar (6.2b), los gestos (agacharse...) y coger o lanzar algo te dejan quieto hasta que acaban
 	if _t_enraizada > 0.0:
 		mov = Vector3.ZERO           # 6/11: las raíces del elemental te sujetan los pies (puedes lanzar, no andar)
-	if esta_aturdida():
-		mov = Vector3.ZERO           # 5/12: guardia rota: aturdida, sin moverse
+	if esta_aturdida() or SomnolenciaMid.duerme(self):
+		mov = Vector3.ZERO           # 5/12: guardia rota: aturdida, sin moverse (27/12: o dormida por el goteo)
 	var vel: float = _rampa_velocidad(correr and mov != Vector3.ZERO, delta) * (MULT_NADO if nadando else 1.0) * mult_velocidad_estado()
 	_actualizar_corre_real(mov != Vector3.ZERO)
 	if carga != null:
