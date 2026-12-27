@@ -3,7 +3,7 @@ extends "res://herramientas/prueba_niveles_cueva_ruinas.gd"
 ## la arena del Xigantón (71,3..80,12, retocada a mano en el .txt). Sin ventana, con la escena de verdad:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_xiganton_cueva_ruta.gd
 ## 1. la arena es suelo en el juego y el nicho de la salida queda tras la puerta; 2. el Xigantón está montado como jefe; 3. se llega andando a la arena;
-## 4. al caer el jefe la puerta se abre y aparece el cofre, que da el tercer hueco (engarce_glifo) y la savia. Acaba con «FALLOS: n».
+## 4. al caer el jefe la puerta se abre y aparece el cofre, que da la savia; el tercer hueco (engarce_glifo) lo da el propio jefe, directo a la bolsa, una sola vez (28/12). Acaba con «FALLOS: n».
 const NIVEL: String = "Cueva_Terrafina"
 const ARENA := Rect2i(71, 3, 10, 10)
 const OCUPADAS: Array = [Vector2i(77, 4), Vector2i(73, 7), Vector2i(78, 7), Vector2i(78, 9), Vector2i(77, 12), Vector2i(76, 8), Vector2i(74, 3)]   ## jefe, columnas, jarron, cofre, vigia
@@ -67,7 +67,7 @@ func _escenario() -> void:
 	var puerta: Node = pz.nodo("jefe1_puerta") if pz != null else null
 	_ok("2 la puerta de la salida empieza cerrada", puerta != null and not bool(puerta.get("abierta")))
 	var cofre: Node = pz.nodo("jefe1_cofre") if pz != null else null
-	_ok("2 el cofre del jefe da la savia y el tercer hueco", txt.contains("jefe1_cofre cofre") and txt.contains("abierto=cueva_terrafina.jefe1.cofre da=engarce_glifo:1+fragmento_savia:1"))
+	_ok("2 el cofre del jefe da solo la savia (el tercer hueco lo suelta el jefe)", txt.contains("jefe1_cofre cofre") and txt.contains("abierto=cueva_terrafina.jefe1.cofre da=fragmento_savia:1\n"))
 	# 3 · Se llega andando y, dos casillas dentro, salta la presentación: la boca se cierra.
 	var disparos: Array = []
 	var camara_juego := root.get_camera_3d()
@@ -174,12 +174,73 @@ func _escenario() -> void:
 		jefe = jefe_n
 		je = je_n
 	# 4 · Cae el jefe.
+	var engarces: int = 0
 	if jefe != null:
 		jefe.receive_damage(1.0e9)
+		await avanzar(2)                                  # el botín se mira ya: a los pocos segundos el cuerpo se borra
+		for it in jefe.botin_soltado:
+			if String((it as Dictionary)["que"]) == "engarce_glifo":
+				engarces += int((it as Dictionary)["n"])
 	await avanzar_s(5.0)
 	_ok("4 y la boca se vuelve a abrir", not Terreno3D.bloqueada(Vector2i(70, 8)))
 	_ok("4 al caer el jefe se pone la flag de la arena limpia", Flags.i().tiene("cueva_terrafina.jefe1.limpio"))
 	_ok("4 y la puerta de la salida se abre", puerta != null and bool(puerta.get("abierta")))
 	_ok("4 y aparece el cofre", cofre != null and (cofre as Node3D).visible if cofre is Node3D else cofre != null, str(cofre))
+	# 28/12/2026 (Pablo: «deja el hueco de glifo como recompensa por derrotar al xiganton»): lo da el jefe, uno, directo a la bolsa (el suelo no se guarda y él no reaparece): la página pasa de 2 a 3 huecos.
+	_ok("4 el jefe da UN engarce al caer", engarces == 1, "engarces %d" % engarces)
+	_ok("4 sin moverse ella, la página ya tiene 3 huecos", Repertoire.max_sigils_per_page == 3 and Mejoras.nivel("huecos_glifo") == 1, "huecos %d · nivel %d" % [Repertoire.max_sigils_per_page, Mejoras.nivel("huecos_glifo")])
+	var sueltos: int = 0
+	for b in root.find_children("*", "", true, false):
+		if b is BotinObjeto3D and (b as BotinObjeto3D).objeto == "engarce_glifo":
+			sueltos += 1
+	_ok("4 y no queda ningún engarce en el suelo", sueltos == 0, "sueltos %d" % sueltos)
 	await _descargar()
+	await _caso_ahogado()
 	_borrar_carpeta()
+
+
+## 5 · 28/12/2026: el Xigantón se puede ahogar de un golpe F en las charcas de su arena: aun así da el engarce (y solo eso: ni oro ni savia) y la salida se abre.
+func _caso_ahogado() -> void:
+	_borrar_carpeta()
+	Flags.nuevo()
+	Estado.nuevo()
+	maqueta = await cargar(Exportador.ruta_escena(NIVEL))
+	lanzador = get_first_node_in_group("spellcaster") as Lanzador3D
+	jugador = lanzador.jugador if lanzador != null else null
+	await avanzar(10)
+	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
+	var jefe: Combate3D = _jefe_vivo()
+	_ok("5 partida nueva: jefe vivo, 2 huecos y sin la flag", jefe != null and Repertoire.max_sigils_per_page == 2 and Mejoras.nivel("huecos_glifo") == 0 and not Flags.i().tiene("cueva_terrafina.jefe1.limpio"), "huecos %d" % Repertoire.max_sigils_per_page)
+	if jefe == null or pz == null:
+		return
+	var jg: Jugador3D = jugador as Jugador3D
+	jg.vida = 1.0e9
+	colocar_jugador(Vector2i(64, 9))
+	await avanzar(5)
+	for paso in [Vector2i(66, 8), Vector2i(70, 8), Vector2i(72, 8)]:
+		await mover_hacia(paso, 10.0)
+	await avanzar_s(15.0)                                # la presentación entera: el jefe ya pelea
+	# Él al norte de la charca (75,10) y ella detrás de él: el golpe F de verdad (`GolpeCuerpo.impactar`), sin fuerza inventada.
+	var cel := Vector2i(75, 9)
+	colocar_jugador(Vector2i(75, 8))
+	jefe.position = Terreno3D.centro_de(cel, Terreno3D.y_pies(cel))
+	var golpe: Dictionary = GolpeCuerpo.impactar(jg, Vector3(0, 0, 1))
+	print("      golpe F: %s" % str(golpe))
+	var vida_al_golpe: float = jefe.health
+	await avanzar_s(0.5)
+	_ok("5 un golpe F desde la casilla de al lado lo ahoga", jefe.muerto and jefe.se_hundio, "muerto=%s celda=%s vida %.1f" % [str(jefe.muerto), str(Terreno3D.celda_de(jefe.position)), vida_al_golpe])
+	var dado: Array = jefe.botin_soltado
+	_ok("5 da SOLO el engarce (ni oro ni savia)", dado.size() == 1 and String((dado[0] as Dictionary)["que"]) == "engarce_glifo" and int((dado[0] as Dictionary)["n"]) == 1, str(dado))
+	_ok("5 la página tiene 3 huecos", Repertoire.max_sigils_per_page == 3 and Mejoras.nivel("huecos_glifo") == 1, "huecos %d · nivel %d" % [Repertoire.max_sigils_per_page, Mejoras.nivel("huecos_glifo")])
+	await avanzar_s(8.0)
+	var sueltos: int = 0
+	for b in root.find_children("*", "", true, false):
+		if b is BotinObjeto3D and (b as BotinObjeto3D).objeto in ["engarce_glifo", "savia_elemental"]:
+			sueltos += 1
+	_ok("5 ni engarce ni savia en el suelo", sueltos == 0, "sueltos %d" % sueltos)
+	_ok("5 flag de la arena limpia", Flags.i().tiene("cueva_terrafina.jefe1.limpio"))
+	var puerta: Node = pz.nodo("jefe1_puerta")
+	var cofre: Node3D = pz.nodo("jefe1_cofre") as Node3D
+	_ok("5 la puerta de la salida se abre", puerta != null and bool(puerta.get("abierta")))
+	_ok("5 aparece el cofre", cofre != null and cofre.visible)
+	await _descargar()

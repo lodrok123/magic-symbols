@@ -115,10 +115,10 @@
 ; pieza a_salida_2 salida 76 1 a=Bosque01Prototipo01:inicio
 ; pieza llegada_m1 entrada 75 3
 ; 19/12/2026 (Pablo: «Integra dentro de terrafina el xiganton. Con el tercer hueco igual»): la sala de la salida es ahora la arena del Elemental del bosque (el «Xigantón» de Pablo)
-;  (10 × 10, como la del prototipo); su cofre da el tercer hueco (engarce_glifo) y la puerta del norte abre la salida al bosque al caer el jefe.
+;  (10 × 10, como la del prototipo); el tercer hueco (engarce_glifo) lo suelta él al caer (28/12; antes, su cofre), y la puerta del norte abre la salida al bosque al caer el jefe.
 ;  RETOQUE A MANO: la receta `cueva_terrafina` no tiene el nodo jefe; si se regenera este mapa, hay que volver a poner la arena (copia del 19/12 en output/copias_niveles/2026-12-19).
 ; pieza jefe1_vigia vigia 74 3 de=71,3..80,12 flag=cueva_terrafina.jefe1.limpio
-; pieza jefe1_cofre cofre 76 8 modelo=legendario aparece_si=flag.cueva_terrafina.jefe1.limpio abierto=cueva_terrafina.jefe1.cofre da=engarce_glifo:1+fragmento_savia:1
+; pieza jefe1_cofre cofre 76 8 modelo=epico aparece_si=flag.cueva_terrafina.jefe1.limpio abierto=cueva_terrafina.jefe1.cofre da=fragmento_savia:1
 ; pieza jefe1_puerta puerta 76 2 abierto=cueva_terrafina.jefe1.salida
 ; puzle jefe1_abre cuando=jefe1_vigia.todos_derrotados hace=jefe1_puerta.abrir
 ; 19/12/2026 (Pablo: «para el xiganton hay una animación y un setting, revísalo»): la arena es la de PtJefeElemental. Redonda de 10, dos charcas (a ellas va a beber en las fases 2 y 3),

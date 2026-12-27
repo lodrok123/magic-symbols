@@ -86,6 +86,11 @@ func _morir(ahogado: bool = false) -> void:
 	Estado.i().enemigo_muerto.emit(Vector2(position.x, position.z), nombre)
 	Sensacion3D.muerte(self)                          # gamefeel lote 2: temblor y, si era el último de la sala, cámara lenta
 	if ahogado:
+		if _jefe_elem != null:
+			# 28/12: ahogado = sin botín, salvo las piezas de mejora del jefe (no reaparece: se perderían). Ni oro ni savia. Siempre caben (`Estado.PILA_PIEZAS`).
+			tabla_botin_usada = Botin.tabla_enemigo(tabla_botin, Rompible3D.zona_de(mundo, Terreno3D.celda_de(position)))
+			botin_soltado = Botin.tirar(tabla_botin_usada).filter(func(it: Dictionary) -> bool: return Objetos.es_pieza(String(it["que"])))
+			_guardar_piezas_jefe(botin_soltado)
 		_hundir_modelo(dur_hundir)
 		return
 	var salida: String = "normal"
@@ -278,8 +283,33 @@ func _soltar_botin() -> void:
 			continue                                       # §11.5: un trozo de un limo dividido saca los materiales con su parte de probabilidad (el total esperado, el del original)
 		final.append(d)
 	botin_soltado = final
-	Botin.soltar(mundo, position, final, jugador)
+	var al_suelo: Array = final
+	if _jefe_elem != null:
+		al_suelo = _guardar_piezas_jefe(final)
+	Botin.soltar(mundo, position, al_suelo, jugador)
 	_soltar_recogibles()
+
+## 28/12: el jefe no reaparece y el suelo no se guarda en la partida: sus piezas de mejora (el engarce del tercer hueco) van directas a la bolsa, para que no se puedan
+## perder. Devuelve lo demás de `lista` (y lo que no quepa), que cae al suelo como siempre. No toca `lista`.
+func _guardar_piezas_jefe(lista: Array) -> Array:
+	var al_suelo: Array = []
+	var lanz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
+	for it in lista:
+		var d: Dictionary = it as Dictionary
+		var id: String = String(d["que"])
+		if not Objetos.es_pieza(id):
+			al_suelo.append(d)
+			continue
+		var n: int = int(d["n"])
+		var entra: int = Estado.i().agregar(id, n)
+		if entra > 0:
+			AvisoObjeto.mostrar(lanz, id, entra)
+			PlayLog.event("objeto_suelo", {"objeto": id, "n": entra})
+		if entra < n:
+			var resto: Dictionary = d.duplicate()          # copia: `botin_soltado` conserva la lista completa
+			resto["n"] = n - entra
+			al_suelo.append(resto)
+	return al_suelo
 
 ## §11.4: la probabilidad de soltar vida con la vida (más la curación pendiente) en la fracción `h` (0..1) de la máxima. 6/12: lineal por tramos (ver arriba).
 static func prob_vida(h: float) -> float:

@@ -10,10 +10,10 @@ La ruta tiene **60 cofres** en los mapas, no 64: los otros 4 están en `GondCerr
 |---|---|---|---|
 | Común | 45 % | 43 (72 %) | **24 (40 %)** |
 | Raro | 30 % | 0 (0 %) | **15 (25 %)** |
-| Épico | 20 % | 8 (13 %) | **14 (23 %)** |
-| Legendario | 5 % | 9 (15 %) | **7 (12 %)** |
+| Épico | 20 % | 8 (13 %) | **15 (25 %)** |
+| Legendario | 5 % | 9 (15 %) | **6 (10 %)** |
 
-El legendario no baja más porque seis de los siete son glifos y el sello de tierra. El séptimo es el del Xigantón.
+El legendario no baja más porque los seis son glifos y el sello de tierra.
 
 | Qué | Hoy | Propuesta |
 |---|---|---|
@@ -45,7 +45,7 @@ El legendario no baja más porque seis de los siete son glifos y el sello de tie
 | La pista de las dos piedras (`cats10_cofre`) | Dos bloques en dos placas | épico: tabla al azar: oro y un ingrediente | **raro** | **receta: Bulbo de luz**, Esporas luminosas | Luz aprendida a oscuras; servirá en la cueva del Canouro |
 | El claro del tesoro (`tesoro`) | Encontrarlo, junto al del haz | común: 60 de oro, Poción de vida | **común** | 60 de oro, 2 × Esquirla de cristal, Poción de vida | Un tesoro de cueva: oro y cristal |
 | El claro del tesoro (`cofre_m1`) | Llegar al claro | legendario: glifo haz, 150 de oro, 2 × Poción grande | **legendario** | glifo muro | Solo el glifo. El haz ya viene en el libro (punto 1) |
-| La guarida del Xigantón (`jefe1_cofre`) | Vencer al jefe | legendario: Fragmento de savia, Engarce de glifo, 150 de oro, 2 × Poción grande | **legendario** | Engarce de glifo, Fragmento de savia | Tercer hueco y savia 2 de 6. El oro ya lo suelta el jefe (150) |
+| La guarida del Xigantón (`jefe1_cofre`) | Vencer al jefe | legendario: Fragmento de savia, Engarce de glifo, 150 de oro, 2 × Poción grande | **épico** | Fragmento de savia | Savia 2 de 6. El tercer hueco de glifo (engarce) y el oro (150) los suelta el jefe al caer |
 
 ### Bosque 01 (10)
 
@@ -154,5 +154,6 @@ Solo cuentan si esas salas entran en la ruta.
 2. **En las casas de Gondemunde**, la del barquero y la forja son raras; las otras seis, comunes.
 3. **Pociones ya hechas: de 31 a 9.** El resto se cocina con lo que dan los cofres. Hay que mirarlo jugando.
 4. **La hoja de grimorio sale de la ruta**: se empieza con 3 páginas y el libro está fijo en 3 (`Grimorio.PAGES`). En su sitio, un frasco de reserva.
+5. **El hueco de glifo es la recompensa por derrotar al Xigantón** (28/12): lo da él al caer, uno solo y directo a la bolsa. Su cofre da la savia y pasa a épico.
 
 Los 4 de `GondCerrojos` no se han tocado: esas salas no están en la ruta.
