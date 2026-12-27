@@ -45,8 +45,15 @@ static var TEMBLOR_CHOQUE: float = 0.45
 static var MODELO_JABALI: bool = true
 static var LARGO_MODELO: float = 2.5          ## u, del hocico a la punta de la cola
 static var VEL_CLIP_GALOPE: float = 1.6       ## velocidad del clip Gallop durante la embestida
-## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con el reposo.
+## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con la cabeza caída (26/12: antes, con el reposo, y a los 0,67 s de los 2 parecía recuperado).
+const ATURDIDO_CAIDA: Vector2 = Vector2(0.75, 2.2)    ## s de Idle_2_HeadLow con la cabeza abajo; se repite lo que dure el aturdimiento
 static var CLIPS: Dictionary = {"acecha": "Idle", "pose": "Idle_2_HeadLow", "embiste": "Gallop", "aturdido": "Idle_HitReact1", "muerto": "Death", "pasta": "Eating"}
+## 26/12 (fase 4 del pulido): la postura propia sobre los clips del lobo: escarba, embiste con la testuz, frena y choca (`PoseBestia3D`; interruptor, `PoseBestia3D.ACTIVA`).
+var _postura: PoseBestia3D = null
+var _cornada_t: float = -1.0             ## s desde que alcanzó a la jugadora en esta embestida (< 0: no la ha tocado)
+var _frena_t: float = -1.0               ## s desde que se paró sin chocar (< 0: no frena)
+var _zurda: bool = false                 ## escarba con la izquierda: la pezuña que queda del lado de la cámara (la otra la tapa el cuerpo)
+var _raspadas: int = 0                   ## pasadas de pezuña que ya han levantado polvo
 var _lejos: bool = false                 ## la jugadora no está a la vista (o no hay): hocica
 const RUTA_MODELO: String = "res://arte/modelos/jabali.glb"
 ## 30/11: la barda es de MADERA o de PIEDRA (piezas de Meshy encajadas en el jabalí, herramientas/rig/encajar_barda.py, colgadas de los huesos).
@@ -217,6 +224,11 @@ func _physics_process(delta: float) -> void:
 func _cambiar(nueva: int) -> void:
 	if nueva != Fase.ATURDIDO and _mareo != null:
 		_mareo = FeedbackReaccion3D.mareo(self, _mareo, 0.0, 0.0, 0.0)
+	_frena_t = 0.0 if fase == Fase.EMBISTE and nueva == Fase.ACECHA else -1.0
+	_cornada_t = -1.0
+	_raspadas = 0
+	if nueva == Fase.POSE:
+		_zurda = _lado_de_la_camara()
 	fase = nueva
 	_t = 0.0
 
@@ -300,6 +312,7 @@ func _embestir(delta: float) -> void:
 		d.y = 0.0
 		if d.length() <= RADIO_CUERPO + 0.35:
 			_hirio = true
+			_cornada_t = 0.0
 			var vida0: float = float(j.get("vida"))
 			if j.has_method("recibir_dano"):
 				j.call("recibir_dano", DANO_EMBESTIDA, global_position, true)      # 5/12: la embestida atraviesa la guardia
@@ -636,6 +649,7 @@ func _montar_modelo(escena: PackedScene, cuero: Material) -> void:
 	_modelo.position = Vector3(-caja.get_center().x * k, -caja.position.y * k, -caja.get_center().z * k)
 	for n in _modelo.find_children("*", "MeshInstance3D", true, false):
 		_mallas_modelo.append(n as MeshInstance3D)
+	_postura = PoseBestia3D.para(_modelo)
 	_ap = _modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if _ap != null:
 		for nombre in [CLIPS.get("acecha", ""), CLIPS.get("pose", ""), CLIPS.get("embiste", "")]:
@@ -749,8 +763,14 @@ func _poner_clip(nombre: String) -> void:
 	clip_actual = nombre
 	_ap.speed_scale = VEL_CLIP_GALOPE if nombre == String(CLIPS.get("embiste", "")) else 1.0
 	_ap.play(nombre, 0.15)
-	if nombre == String(CLIPS.get("aturdido", "")) and _ap.has_animation(String(CLIPS.get("acecha", ""))):
-		_ap.queue(String(CLIPS.get("acecha", "")))
+
+
+## Aturdido: cuando acaba el clip del golpe, la cabeza caída hasta que se recupera (`clip_actual` sigue siendo el de aturdido).
+func _cabeza_caida() -> void:
+	var caida: String = String(CLIPS.get("pose", ""))
+	if _ap == null or _ap.is_playing() or not _ap.has_animation(caida):
+		return
+	_ap.play_section(caida, ATURDIDO_CAIDA.x, ATURDIDO_CAIDA.y, 0.2)
 
 
 ## El jabalí de primitivas de antes (MODELO_JABALI = false o sin GLB).
@@ -982,9 +1002,53 @@ func _orientar() -> void:
 		rotation.y = atan2(dir.x, dir.z)
 
 
-func _animar(_delta: float) -> void:
+func _con_postura() -> bool:
+	return _postura != null and PoseBestia3D.ACTIVA
+
+
+## La postura de la fase, encima del clip, y el polvo que levanta (26/12). Solo se ve: ni los tiempos ni los golpes cambian.
+func _posturas(delta: float) -> void:
+	if _postura == null:
+		return
+	var p: Dictionary = {}
+	match fase:
+		Fase.ACECHA:
+			if _frena_t >= 0.0:
+				if _frena_t == 0.0:
+					_polvo(0.55, 0.9)
+				p = PoseBestia3D.jabali_frena(_frena_t)
+				_frena_t = -1.0 if p.is_empty() else _frena_t + delta
+		Fase.POSE:
+			p = PoseBestia3D.jabali_pose(_t, POSE_S, _zurda)
+			if _raspadas < 2 and _t >= PoseBestia3D.ESCARBA_DESDE + PoseBestia3D.ESCARBA_S * (float(_raspadas) + 0.6):
+				_raspadas += 1
+				_polvo(0.35, 0.5, 0.22 if _zurda else -0.22)
+		Fase.EMBISTE:
+			if _cornada_t >= 0.0:
+				_cornada_t += delta
+			p = PoseBestia3D.jabali_embiste(_t, _cornada_t)
+		Fase.ATURDIDO:
+			p = PoseBestia3D.jabali_choca(_t, ATURDIDO_S)
+	_postura.poner(p)
+
+
+## true si la cámara lo ve por su izquierda.
+func _lado_de_la_camara() -> bool:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	return cam != null and (cam.global_position - global_position).dot(Vector3(dir.z, 0.0, -dir.x)) > 0.0
+
+
+## Polvo a los pies, `delante` u por delante del centro y `lado` u a su izquierda.
+func _polvo(radio: float, delante: float, lado: float = 0.0) -> void:
+	if not PoseBestia3D.ACTIVA or not is_inside_tree() or get_parent() == null:
+		return
+	Sensacion3D.polvo(get_parent(), global_position + dir * delante + Vector3(dir.z, 0.0, -dir.x) * lado, radio)
+
+
+func _animar(delta: float) -> void:
 	if _raiz == null:
 		return
+	_posturas(delta)
 	var inclina: float = 0.0
 	var cabeza_x: float = 0.0
 	var sube: float = 0.0
@@ -1011,6 +1075,11 @@ func _animar(_delta: float) -> void:
 		if fase == Fase.ACECHA and _lejos and _ap != null and _ap.has_animation(String(CLIPS.get("pasta", ""))):
 			clave = "pasta"
 		_poner_clip(String(CLIPS.get(clave, "")))
+		if fase == Fase.ATURDIDO:
+			_cabeza_caida()
+		if _con_postura():
+			inclina = 0.0                                    # el peso lo pone la postura, con los pies en el suelo
+			_raiz.rotation.z = 0.0
 		_raiz.rotation.x = inclina * 0.5
 		var flash: Material = _mat_destello if _destello > 0.0 else _mat_quemado
 		for m in _mallas_modelo:

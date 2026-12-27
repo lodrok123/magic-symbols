@@ -127,6 +127,12 @@ static func trampa(elemento: String, color: Color, lado_m: float) -> Node3D:
 	return simbolo(color, lado_m)
 
 
+## Detrás del velo de carga: la casilla viva de fuego y de agua unos fotogramas, para que la primera trampa no dé un tirón.
+static func precalentar(padre: Node3D, pos: Vector3) -> void:
+	if CASILLA_VIVA:
+		CasillaViva.precalentar(padre, pos)
+
+
 ## El símbolo SE ILUMINA con el color del elemento (mezcla aditiva, crece, un destello de luz) y se apaga; al acabar libera `raiz`.
 static func iluminar(raiz: Node3D, color: Color, lado_m: float) -> void:
 	if raiz == null or not is_instance_valid(raiz) or not raiz.is_inside_tree():

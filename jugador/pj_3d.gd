@@ -422,6 +422,8 @@ func cargar(p_id: String) -> bool:
 	_corregir_postura()
 	if id == "jugadora_intermedia" and _ap != null:
 		preload("res://jugador/correcciones_revision_jugadora.gd").aplicar(_ap, _esqueleto())
+		_montar_golpe_grimorio()
+		_reacciones_mid = ReaccionesMid.preparar(_ap, _esqueleto())
 	if id == "goblin_warrior_chibi" and _ap != null:
 		preload("res://jugador/correcciones_revision_goblin.gd").aplicar(_ap, _esqueleto())
 	if _ap != null:
@@ -1456,6 +1458,9 @@ var _desde_frac: float = 0.0                 ## 5/12: fracción del clip por la 
 const EQUIPO_OCULTO_EN: Dictionary = {
 	"goblin_chaman": {"baston_chaman_equipo": ["empujado", "levantarse", "muerto", "drown"]},
 	"goblin_asesino": {"daga_asesino_curva": ["drown"], "daga_asesino_recta": ["drown"]},
+	# 26/12: al ahogarse sube los brazos y la maza (o la espada) y el escudo se le metían en la cabeza.
+	"goblin_warrior_chibi": {"garrote": ["drown"], "escudo": ["drown"]},
+	"goblin_espadachin": {"espada_goblin": ["drown"], "escudo": ["drown"]},
 }
 
 var _flecha_soltada := false
@@ -1481,7 +1486,14 @@ func _actualizar_equipo_solo_en() -> void:
 			continue
 		var pieza: String = String(p.get_meta("equipo_id", ""))
 		if ocultas.has(pieza):
-			p.visible = libre or not (estado_anim() in (ocultas[pieza] as Array))
+			# 26/12: solo se devuelve lo que escondió esta regla (el escudo de adorno lo esconde `Escudo3D` cuando lleva el de verdad: no puede reaparecer aquí).
+			if not libre and estado_anim() in (ocultas[pieza] as Array):
+				if p.visible:
+					p.visible = false
+					p.set_meta("oculto_por_estado", true)
+			elif p.has_meta("oculto_por_estado"):
+				p.remove_meta("oculto_por_estado")
+				p.visible = true
 		if reglas.has(pieza):
 			# 5/11 (Pablo: «cuando dispare la flecha, que desaparezca de su mano»): dentro de "atacar" la pieza se va al momento del golpe
 			# (MOMENTO_GOLPE "attack", fracción del clip: el instante en que Combate3D suelta el proyectil) y no vuelve hasta el siguiente ataque.
@@ -2959,6 +2971,44 @@ const GOLPE_ROL: String = "cast_empuje"
 const GOLPE_DESDE: float = 0.7
 const GOLPE_HASTA: float = 1.8
 const GOLPE_INSTANTE: float = 1.3
+## 26/12: con GOLPE_GRIMORIO, la jugadora empuja con el grimorio (el clip de Mid y su libro: `golpe_grimorio_3d.gd`). El impacto del clip es el fotograma 17 de 60 por
+## segundo; GOLPE_MID_HASTA está puesto para que caiga en el MISMO instante del golpe que antes (`golpe_retardo` no cambia, ni la duración).
+static var GOLPE_GRIMORIO: bool = true
+## 26/12: las otras acciones de Mid que usa el juego (`reacciones_mid.gd`): bloqueo, guardia perfecta, encajar un golpe con el libro abierto y el aterrizaje en carrera.
+static var REACCIONES_MID: bool = true
+const ReaccionesMid = preload("res://jugador/reacciones_mid.gd")
+var _reacciones_mid: bool = false
+
+
+## Reproduce la reacción `cual` (ReaccionesMid.TABLA) en `dur` s (0 = lo suyo). Devuelve lo que dura, o 0 si está apagada o no la tiene (quien llama sigue como antes).
+func reaccion_mid(cual: String, dur: float = 0.0) -> float:
+	if not REACCIONES_MID or not _reacciones_mid or _arbol == null:
+		return 0.0
+	var r: Dictionary = ReaccionesMid.TABLA[cual]
+	var largo: float = ReaccionesMid.duracion(cual)
+	if dur <= 0.0:
+		dur = largo
+	_arbol.vel_global = 1.0
+	if not _arbol.pedir(String(r["estado"]), ReaccionesMid.clip(cual), {"desde": r["desde"], "hasta": r["hasta"], "vel": largo / dur, "mezcla": r["mezcla"],
+			"bucle": Animation.LOOP_NONE, "ya": true}):
+		return 0.0
+	animacion_actual = "mid_" + cual
+	return dur
+const GolpeGrimorio = preload("res://jugador/golpe_grimorio_3d.gd")
+const GOLPE_MID_INSTANTE: float = 17.0 / 60.0
+const GOLPE_MID_HASTA: float = GOLPE_MID_INSTANTE * (GOLPE_HASTA - GOLPE_DESDE) / (GOLPE_INSTANTE - GOLPE_DESDE)
+var _golpe_grimorio: GolpeGrimorio = null
+
+
+func _montar_golpe_grimorio() -> void:
+	if _golpe_grimorio != null and is_instance_valid(_golpe_grimorio):
+		_golpe_grimorio.queue_free()
+	_golpe_grimorio = GolpeGrimorio.new()
+	_golpe_grimorio.name = "GolpeGrimorio"
+	add_child(_golpe_grimorio)
+	if not _golpe_grimorio.preparar(self, _ap):
+		_golpe_grimorio.queue_free()
+		_golpe_grimorio = null
 
 
 ## Cuánto tarda en llegar al instante del impacto un golpe de duración total `dur` (s).
@@ -2970,6 +3020,13 @@ static func golpe_retardo(dur: float) -> float:
 func golpear_cuerpo(dur: float) -> bool:
 	if _arbol == null:
 		return false
+	if GOLPE_GRIMORIO and _golpe_grimorio != null:
+		_arbol.vel_global = 1.0
+		if not _arbol.pedir("golpe_cuerpo", GolpeGrimorio.CLIP, {"hasta": GOLPE_MID_HASTA, "bucle": Animation.LOOP_NONE, "vel": GOLPE_MID_HASTA / maxf(dur, 0.05), "mezcla": 0.06, "ya": true}):
+			return false
+		animacion_actual = "golpe_cuerpo"
+		_golpe_grimorio.empezar()
+		return true
 	var clip: String = _buscar_clip(GOLPE_ROL)
 	if clip == "":
 		return false
@@ -3098,7 +3155,7 @@ func _mezcla_entrada(destino: String) -> float:
 		"salto_caer":
 			return 0.08
 		"walk", "walk02", "walk_back", "run":
-			if animacion_actual in ["idle", "roll", "salto_caer"]:
+			if animacion_actual in ["idle", "roll", "salto_caer", "mid_cae_corre"]:
 				return 0.09
 			if animacion_actual in ["walk", "walk02", "walk_back", "run"]:
 				return 0.12
@@ -3179,7 +3236,7 @@ func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forz
 	# Mezcla corta con el clip anterior. Sin ella el cambio es un salto seco: en el elemental la cadera pasa de 0,81 (idle) a 0,65
 	# (walk) de golpe, y si la IA alterna quieto/andando en el borde del rango se ve como tirones. Medido en los GLB.
 	var v: float = vel * float(VEL_CLIP.get(nombre, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(nombre, 1.0))
-	var opciones: Dictionary = {"bucle": bucle, "vel": v, "mezcla": mezcla}
+	var opciones: Dictionary = {"bucle": bucle, "vel": v, "mezcla": mezcla, "ya": nombre == "empujado"}   # 26/12: el vuelo no espera a otra mezcla (seguía andando hasta 0,2 s)
 	if id == "jugadora_intermedia" and nombre in ["walk", "run"]:
 		opciones.fase_pie = -1.0
 		if enlazar_zancada and desde == 0.0 and not una_vez:

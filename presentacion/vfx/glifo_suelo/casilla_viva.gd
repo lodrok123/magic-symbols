@@ -37,6 +37,7 @@ const GRUPO_CUERPOS: String = "cuerpo_sobre_trampa"   ## lo que no se debe teñi
 const RADIO_CUERPO: float = 0.23       ## u alrededor de los pies (la chibi mide ~1)
 const N_CUERPOS: int = 6
 
+static var _quad_chispa: QuadMesh = null
 static var _lote_llamas: MultiMesh = null    ## las llamas: una sola malla compartida por todas las trampas
 static var _personajes: Array = []           ## los Pj3D, buscados una vez mientras sigan valiendo
 static var _hierbas: Array = []              ## los Hierba3D, ídem
@@ -404,27 +405,11 @@ static func _parar_chispas(t: Node3D) -> void:
 		p.emitting = false
 
 
-## Muy pocas chispas que suben desde `puntos`.
-static func _chispas(puntos: PackedVector3Array, cantidad: int) -> CPUParticles3D:
-	var p := CPUParticles3D.new()
-	p.name = "Chispas"
-	p.amount = cantidad
-	p.lifetime = 1.3
-	p.randomness = 1.0
-	p.local_coords = false
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
-	p.emission_points = puntos
-	p.direction = Vector3.UP
-	p.spread = 14.0
-	p.gravity = Vector3(0.0, 0.12, 0.0)
-	p.initial_velocity_min = 0.18
-	p.initial_velocity_max = 0.42
-	p.scale_amount_min = 0.6
-	p.scale_amount_max = 1.2
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	g.colors = PackedColorArray([Color(1.0, 0.45, 0.07, 1.0), Color(1.0, 0.27, 0.03, 0.9), Color(0.75, 0.08, 0.02, 0.0)])
-	p.color_ramp = g
+## La chispa (malla, material y punto), hecha UNA vez y guardada: si se suelta, Godot rehace el shader del material y la siguiente
+## trampa de fuego vuelve a costar ~20 ms.
+static func _chispa() -> QuadMesh:
+	if _quad_chispa != null:
+		return _quad_chispa
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.055, 0.055)
 	var m := StandardMaterial3D.new()
@@ -446,7 +431,32 @@ static func _chispas(puntos: PackedVector3Array, cantidad: int) -> CPUParticles3
 	punto.gradient = gp
 	m.albedo_texture = punto
 	quad.material = m
-	p.mesh = quad
+	_quad_chispa = quad
+	return quad
+
+
+## Muy pocas chispas que suben desde `puntos`.
+static func _chispas(puntos: PackedVector3Array, cantidad: int) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.name = "Chispas"
+	p.amount = cantidad
+	p.lifetime = 1.3
+	p.randomness = 1.0
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
+	p.emission_points = puntos
+	p.direction = Vector3.UP
+	p.spread = 14.0
+	p.gravity = Vector3(0.0, 0.12, 0.0)
+	p.initial_velocity_min = 0.18
+	p.initial_velocity_max = 0.42
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.2
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(1.0, 0.45, 0.07, 1.0), Color(1.0, 0.27, 0.03, 0.9), Color(0.75, 0.08, 0.02, 0.0)])
+	p.color_ramp = g
+	p.mesh = _chispa()
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
 

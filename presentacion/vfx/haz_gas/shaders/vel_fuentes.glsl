@@ -40,7 +40,7 @@ void main() {
 		float l_c = length(r_c);
 		vec3 tg_c = r_c / max(l_c, 1e-3);
 		float cerca_c = exp(-l_c * l_c / (9.0 * ESC_M * ESC_M)) * smoothstep(0.0, 0.4 * ESC_M, l_c);
-		u += (tg_c * 0.9 + cross(n_f, tg_c) * 0.35) * BEAM_SPEED * cara * cerca_c * DT * 9.0;
+		u += (tg_c * 0.9 + cross(n_f, tg_c) * 0.35) * BEAM_SPEED * cara * cerca_c * DT * 9.0 * REAC_GAN;        // 26/12 (REAC): el abanico por la cara, mas flojo
 		// 11/11 (referencia de Pablo: en el choque, un VORTICE de anillos que giran alrededor del contacto): solo si el haz acaba contra algo, un remolino
 		// alrededor del EJE del haz en un anillo grueso que envuelve el contacto (de radio ~1 M, un poco por delante de la cara). Las lineas de corriente
 		// que llegan ahi se enroscan en anillos y el gas despide mechones hacia fuera.
@@ -51,7 +51,7 @@ void main() {
 			float lr = length(rp);
 			float k_r = (lr - 0.95 * ESC_M) / (0.6 * ESC_M);
 			float anillo_x = exp(-k_r * k_r) * exp(-ax * ax / (0.7 * ESC_M * ESC_M)) * BEAM_ON;
-			u += (cross(hz.dir, rp / max(lr, 1e-3)) + rp / max(lr, 1e-3) * 0.18) * BEAM_SPEED * anillo_x * DT * VIENTO_VORTICE;
+			u += (cross(hz.dir, rp / max(lr, 1e-3)) + rp / max(lr, 1e-3) * 0.18) * BEAM_SPEED * anillo_x * DT * VIENTO_VORTICE * REAC_GAN;        // 26/12 (REAC)
 		}
 	}
 
@@ -71,7 +71,7 @@ void main() {
 	float skin = 1.0 - smoothstep(0.0, 0.5 * ESC_M, d);
 	u -= nrm * min(dot(u, nrm), 0.0) * skin;
 	// Direccion de arte: un tiron suave hacia la piel mantiene las llamas envolviendo la esfera pasado su ecuador.
-	u -= nrm * skin * WRAP * DT;
+	u -= nrm * skin * WRAP * REAC_PIEL * DT;        // 26/12 (REAC): con menos reaccion la masa se pega menos a la piel (lame, no envuelve)
 	// Las caras abiertas se relajan al viento, no a cero: un borde quieto taparia el flujo en la entrada de la caja.
 	u = mix(wind, u, esponja(uvw) * 0.15 + 0.85);
 	float keep = fuera_obst(d);

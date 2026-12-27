@@ -1,5 +1,7 @@
 # La ruta de la demo (vigente desde el 24/12/2026)
 
+> **26/12/2026: Pablo ha decidido un orden nuevo, más largo, que todavía NO está en el juego.** Cueva de Terra Fina → Bosque 01 y 02 → misión del biosbardo → Bosque 03 (Leonardo y Canouro) → Torre Verde (el agua) → Terra Fina → ruinas Goundemounde → Ruinas 02 y pantano. Está en [PLAN_PULIDO_RUTA_2026-12-26.md](PLAN_PULIDO_RUTA_2026-12-26.md). Lo de abajo es lo que hace el juego hoy, con dos jefes: el Xigantón y el Canouro.
+
 Decisión de Pablo (chat, 20/12): «De momento Ruinas 02 (unas ruinas con identidad por definir) y el tránsito a pantano serían el final de la demo. Agua se daría después del Canouro y tierra después de Ruinas 01 (Gondemunde).» Amplía la del 16/12 («cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»): el Canouro deja de ser el final. Este es el único documento de la ruta; lo decidido de cada zona (hechizos, enemigos, puzles) está en `docs/DECISIONES_VIGENTES.md`.
 
 ## Recorrido
@@ -50,6 +52,8 @@ Por orden; cada paso es una tarjeta del tablero.
 
 Puzles del tramo jugable que pedían un elemento que no se tiene (20/12, por las líneas `; necesita` del catálogo), ya sustituidos a mano en los mapas (sin regenerar; `herramientas/prueba_ruta_solo_fuego.gd` los resuelve con el kit real de la ruta): `vagoneta_boton` en la cueva se resuelve también con fuego. Bosque 02: `riega_pulsador` → tres braseros y un cofre (`braseros_premio`, cat9); `dos_riegos` → barril contra el muro (`barril_muro`, cat10); `lugar_muino_ribera` sin compuerta, rueda ni puente: vado de piedras al cofre (cat2); `cofre_balsa` admite fuego y se queda. Bosque 03: `estatuas_sellos` → las cuatro antorchas del tronco (`b1_antorchas_tronco`, haz, sin flecha); `braseros_orden` → el peso de la piedra (`piedra_premio`, sin hechizos); `escondite_muro`: se quitó el muro agrietado y el cofre queda al alcance. Esos niveles siguen siendo provisionales: al hacer los oficiales, puzles de fuego desde el principio.
 
+**Huecos de glifo (26/12):** se empieza con 2 y el tercero lo da el cofre legendario del Xigantón, con su ceremonia: el hueco se dibuja en el grimorio y el engarce encaja en él. El cuerpo del jefe ya no da otro engarce. Desde el Bosque 01 hay 3 como poco aunque no se abra el cofre (`Mejoras.minimo_huecos_ruta`).
+
 Son 7 glifos con capacidad de 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`), decidido por Pablo el 17/12: «No hay problema entre los distintos glifos que hay y los huecos disponibles». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Qué glifo se gana en cada sitio está en `docs/DECISIONES_VIGENTES.md` §2 («Glifos que se ganan en la ruta»); la tabla de arriba aún es la unión de los kits antiguos.
 
 ## El encargo de Marimanta
@@ -63,5 +67,6 @@ En los niveles de la ruta no responden las teclas de prueba (MS-75): ni la palet
 ## Comprobar y exportar
 
 - `tools\pruebas_ruta.cmd` pasa una prueba rápida por nivel de la tabla, de uno en uno, y deja una tabla en `output/pruebas_ruta/`.
-- `herramientas/prueba_ruta_demo.gd` recorre la ruta viajando de verdad, mira los hechizos de cada nivel y el final.
+- `herramientas/prueba_ruta_demo.gd` recorre la ruta viajando de verdad, mira los hechizos y los huecos de cada nivel y el final, y falla si sale un texto de laboratorio o un rótulo con nombre de archivo.
+- `herramientas/prueba_tercer_hueco.gd` abre el cofre del Xigantón y sigue la ceremonia entera.
 - `tools\preparar_demo.cmd` comprueba, exporta para Windows con el preset «Windows (demo)» de `export_presets.cfg` (en git desde el 18/12), abre cada nivel de la ruta en la build y deja un informe. Proceso entero: `docs/PROCESO_DEMO.md`.

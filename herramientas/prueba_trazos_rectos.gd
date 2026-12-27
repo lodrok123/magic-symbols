@@ -99,7 +99,7 @@ func _tabla() -> void:
 	for s in GestureLibrary.SIGILS:
 		if not TrazosRectos.SELLOS.has(s):
 			sin_trazo.append(s)
-	var esperados: PackedStringArray = ["levitacion", "amplificar", "retardo", "atraccion", "espejo", "linea", "haz", "muro", "posicion"]       # 8/12/2026: + posicion, glifo del libro que aún no tiene dibujo (pendiente de que Pablo lo diseñe)
+	var esperados: PackedStringArray = ["levitacion", "amplificar", "retardo", "atraccion", "espejo", "linea", "haz", "muro", "barrera"]       # 26/12/2026: la barrera (retirada) cede el rombo a posicion y se queda sin trazo
 	var raros: PackedStringArray = []
 	for s in sin_trazo:
 		if not esperados.has(s):
@@ -193,16 +193,16 @@ func _lectura() -> void:
 		for k in range(5):
 			v.append((v_rombo[(inicio + k) % 4] as Vector2) + Vector2(300, 300))
 		var r_r: Dictionary = TrazosRectos.reconocer([_pulir(v, 0.05)], TrazosRectos.SELLOS)
-		if not (r_r["accepted"] and r_r["name"] == "barrera"):
+		if not (r_r["accepted"] and r_r["name"] == "posicion"):
 			malos_rombo.append("esquina %d: %s -> %s" % [inicio, r_r["secuencia"], r_r["name"]])
 	var medio: Vector2 = ((v_rombo[0] as Vector2) + (v_rombo[1] as Vector2)) * 0.5
 	var v_medio: Array = [medio, v_rombo[1], v_rombo[2], v_rombo[3], v_rombo[0], medio]
 	for i in range(v_medio.size()):
 		v_medio[i] = (v_medio[i] as Vector2) + Vector2(300, 300)
 	var r_m: Dictionary = TrazosRectos.reconocer([_pulir(v_medio, 0.0)], TrazosRectos.SELLOS)
-	if not (r_m["accepted"] and r_m["name"] == "barrera"):
+	if not (r_m["accepted"] and r_m["name"] == "posicion"):
 		malos_rombo.append("a mitad de lado: %s -> %s" % [r_m["secuencia"], r_m["name"]])
-	_ok("2 el rombo de la barrera vale empezado en cualquier esquina y a mitad de un lado", malos_rombo.is_empty(), str(malos_rombo))
+	_ok("2 el rombo de Posición vale empezado en cualquier esquina y a mitad de un lado", malos_rombo.is_empty(), str(malos_rombo))
 
 
 ## --- 2. CADA PLANTILLA SE RECONOCE ---

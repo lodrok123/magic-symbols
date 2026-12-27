@@ -25,7 +25,7 @@ func _jugables() -> Array:
 			if not salida.has(String(g)):
 				salida.append(String(g))
 	salida.erase("levitacion")                         # 24/11: comparte la ficha de altura (Sigils.ALIAS_V2), no tiene la suya
-	for g in ["permanencia", "raido"]:                  # los dan cofres (Puzle3D `glifo=`)
+	for g in ["permanencia", "raido", "posicion"]:      # los dan cofres (Puzle3D `glifo=`) y, posicion, las listas de runas de nivel (26/12: ya se dibuja)
 		if not salida.has(g):
 			salida.append(g)
 	return salida
@@ -47,10 +47,10 @@ func _textos(raiz: Node) -> Array:
 
 ## El título que debe llevar la lámina, escrito AQUÍ a mano (no sale de LaminaGlifo: así la prueba caza un cambio): el nombre de la runa del futhark.
 const TITULOS: Dictionary = {
-	"fuego": "Kenaz", "agua": "Laguz", "tierra": "Mannaz", "viento": "Uruz", "rayo": "Sowilo", "hielo": "Naudiz",
+	"fuego": "Kenaz", "agua": "Laguz", "tierra": "Ehwaz","viento": "Uruz", "rayo": "Sowilo", "hielo": "Naudiz",
 	"flecha": "Eihwaz", "linea": "Isa", "haz": "Haz", "muro": "Muro",          # 10/12: ᛁ partida en dos glifos; la lámina lleva el nombre del glifo
 	 "altura": "Tiwaz", "levitacion": "Tiwaz", "pulso": "Gebo", "permanencia": "Algiz", "rebote": "Dagaz",
-	"buscar": "Ansuz", "repeticion": "Fehu", "retorno": "Jera", "barrera": "Ingwaz", "raido": "Raido", "perforar": "Thurisaz", "suelo": "Berkana",
+	"buscar": "Ansuz", "repeticion": "Fehu", "retorno": "Jera", "barrera": "Barrera", "posicion": "Ingwaz", "raido": "Raido", "perforar": "Thurisaz", "suelo": "Berkana",
 	"retardo": "Carga",                 # ⧖ no es del futhark (no está en la biblia): el título es su nombre visible
 }
 ## La frase de tierra la escribió Pablo (24/11) y habla de muros a propósito: es lo que construye, no una combinación.

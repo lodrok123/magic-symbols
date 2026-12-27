@@ -31,6 +31,8 @@ var agua: bool = false
 var dibujo: String = ""
 ## 25/11/2026: SALIDA que viaja (toon de fuego y agua): x del dominio más allá de la cual aún no se dibuja (look2.w). Muy negativa = todo.
 var limite_x: float = -1.0e9
+## 26/12/2026: IDENTIDAD del elemento en el dibujo toon (V.ident.x): 1 = con, 0 = el dibujo de antes. La pone HazGas (HazGas.identidad_on). Solo dibujo.
+var identidad: float = 1.0
 var tex_1: RID = RID()
 var _muestreo_repite: RID
 
@@ -75,7 +77,7 @@ func _crear() -> void:
 			return
 		_sh[n] = _rd.shader_create_from_spirv(sp, n)
 		_sh[n + "_pl"] = _rd.compute_pipeline_create(_sh[n])
-	_vista_ubo = _rd.uniform_buffer_create(16 * 4 + 16 * 9)
+	_vista_ubo = _rd.uniform_buffer_create(16 * 4 + 16 * 10)
 	var s: RDSamplerState = RDSamplerState.new()
 	s.min_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
 	s.mag_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
@@ -145,6 +147,7 @@ func _render_callback(_tipo: int, render_data: RenderData) -> void:
 		var ceros: PackedFloat32Array = PackedFloat32Array()
 		ceros.resize(16)
 		v.append_array(ceros)
+	v.append_array([identidad, 0.0, 0.0, 0.0])
 	_rd.buffer_update(_vista_ubo, 0, v.size() * 4, v.to_byte_array())
 	_fotograma += 1
 

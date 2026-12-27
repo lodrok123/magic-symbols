@@ -42,6 +42,7 @@ const NOTAS: Array = [0.90, 1.01, 1.125, 1.35, 1.50, 1.80, 2.02]
 const COLOR_SELLO: Dictionary = {"fuego": Color(0.88, 0.30, 0.08), "agua": Color(0.12, 0.44, 0.84), "tierra": Color(0.60, 0.38, 0.16), "viento": Color(0.22, 0.58, 0.34),
 	"rayo": Color(0.78, 0.56, 0.06), "hielo": Color(0.18, 0.60, 0.76), "magma": Color(0.78, 0.18, 0.06), "naturaleza": Color(0.24, 0.52, 0.16)}
 const T_ESCRITURA: float = 0.55                ## s que tarda la tinta en escribir un símbolo
+const T_HUECO_NUEVO: float = 1.4               ## 26/12: s del latido del hueco de glifo recién ganado, la primera vez que se abre el libro
 const T_COMBINAR: float = 0.75                 ## s de la transición de un sello a dos sellos combinados (§7: 0,6–0,9)
 const T_PRACTICA: float = 1.6                  ## s de la animación de práctica de un símbolo del catálogo (en bucle)
 const MIN_DIST_PUNTO: float = 4.0
@@ -87,14 +88,20 @@ const SOMBRA_CAPAS: int = 6                                          ## la sombr
 ## salen bloqueadas: se ve que hay más. Abajo, la FICHA del elegido (H8): nombre, una frase, con qué vale y su trazo animado, con «Practicar».
 ## Consulta y práctica, nunca inscripción: aquí se dibuja.
 const FAMILIA_SELLOS: Array = ["fuego", "agua", "tierra", "viento", "rayo", "hielo"]
-const FAMILIA_FORMA: Array = ["flecha", "haz", "muro", "altura", "pulso", "permanencia", "rebote", "buscar", "repeticion", "retorno"]
+const FAMILIA_FORMA: Array = ["flecha", "haz", "muro", "altura", "pulso", "permanencia", "rebote", "buscar", "repeticion", "retorno", "posicion"]      # 26/12/2026: + posicion (ya tiene runa: el rombo)
 const FAMILIA_POTENCIA: Array = ["barrera", "raido", "perforar", "suelo", "retardo"]
 ## 8/12/2026 (Pablo: «barrera va a dejar de usarse»): en la demo el catálogo no enseña los glifos que la demo ya no entrega (`Repertoire.GLIFOS_FUERA_DE_DEMO`:
 ## barrera y altura, interruptor `DEMO_SIN_BARRERA_NI_ALTURA` del 28/11). En el lab (fuera de la demo) se ve todo, porque su código sigue vivo.
+## 26/12/2026: lo que no tiene trazo no se enseña en ningún libro (la barrera, desde que el rombo es de Posición: `_con_trazo`).
 func familia_catalogo(familia: Array) -> Array:
+	var dibujables: Array = _con_trazo(familia)
 	if not modo_demo or not Repertoire.DEMO_SIN_BARRERA_NI_ALTURA:
-		return familia
-	return familia.filter(func(g: Variant) -> bool: return not Repertoire.GLIFOS_FUERA_DE_DEMO.has(String(g)))
+		return dibujables
+	return dibujables.filter(func(g: Variant) -> bool: return not Repertoire.GLIFOS_FUERA_DE_DEMO.has(String(g)))
+
+
+func _con_trazo(familia: Array) -> Array:
+	return familia.filter(func(g: Variant) -> bool: return TrazosRectos.tiene_trazo(String(g), FAMILIA_SELLOS.has(String(g))))
 ## Los textos de la ficha (frase, con qué vale, verbo) viven en `FichasGlifo` (23/11): son PROVISIONALES y los decide Pablo. Aquí solo van estos dos envoltorios.
 ## `ficha_de` devuelve [frase (una sola, la misma de la lámina), con qué vale].
 static func ficha_de(id: String) -> Array:
@@ -182,6 +189,7 @@ var _cierre: String = "pausa"                  ## cómo se cerró el último ges
 var _trazo_rechazado: bool = false
 var _t_rechazo: float = -1.0                   ## 7/12: s desde que se rechazó el trazo (destello rojo); -1 = ninguno
 var _escritura: Dictionary = {}                ## {destino, simbolo, polis, t}
+var _t_hueco_nuevo: float = -1.0               ## 0..T_HUECO_NUEVO mientras late el hueco nuevo (`CeremoniaCofre3D.FLAG_HUECO_NUEVO`)
 ## 21/12/2026, tanda 2.
 var _reloj: float = 0.0                        ## s con el libro abierto (la edad de la tinta)
 var _tintas: Array = []                        ## una `TintaViva` por trazo de `_trazos` (grosor y edad de cada punto); si no cuadra, el trazo se pinta liso
@@ -253,6 +261,9 @@ func abrir() -> void:
 	abierto = true
 	visible = true
 	_libro_previo = Repertoire.libro
+	if en_juego() and Flags.i().tiene(CeremoniaCofre3D.FLAG_HUECO_NUEVO):
+		Flags.i().quitar(CeremoniaCofre3D.FLAG_HUECO_NUEVO)
+		_t_hueco_nuevo = 0.0
 	if _pagina_tiene_dos_sellos():
 		Repertoire.libro = "avanzado"            # una página combinada guardada se lee como combinada
 	get_tree().paused = true
@@ -615,7 +626,7 @@ func ids_de_tab(tab: String) -> Array:
 
 
 ## 22/12/2026 (Pablo: «una sola forma por hechizo»; categorías de `Sigils.CATEGORIAS`): lo que se apunta en una hoja, agrupado como [[rótulo, [ids]], …]. Sellos: un solo grupo sin
-## rótulo. Glifos: una categoría por grupo, en el orden de la tabla, y sin las categorías donde no se conoce nada; lo que la tabla no clasifica (barrera) va al final bajo «Otros».
+## rótulo. Glifos: una categoría por grupo, en el orden de la tabla, y sin las categorías donde no se conoce nada; lo que la tabla no clasifica va al final bajo «Otros» (hoy nada: la barrera ya no tiene trazo).
 ## `completo` = también los que faltan de cada categoría con algo conocido (el catálogo los enseña con candado).
 func grupos_de_tab(tab: String, completo: bool = false) -> Array:
 	if tab == "sellos":
@@ -652,7 +663,7 @@ func hojas_notas() -> Array:
 ## Lo que puede llegar a tener el personaje en una hoja: todo el catálogo en el lab; en la demo solo lo que la demo entrega (3 sellos y sus glifos), para que el
 ## «N por descubrir» no cuente viento, rayo, hielo ni glifos que la demo no da.
 func universo_de_tab(tab: String) -> Array:
-	var fuente: Array = FAMILIA_SELLOS if tab == "sellos" else (FAMILIA_FORMA + FAMILIA_POTENCIA if tab == "glifos" else [])
+	var fuente: Array = _con_trazo(FAMILIA_SELLOS if tab == "sellos" else (FAMILIA_FORMA + FAMILIA_POTENCIA if tab == "glifos" else []))
 	if not modo_demo:
 		return fuente
 	var permitidos: Array = UNIVERSO_DEMO_SELLOS if tab == "sellos" else UNIVERSO_DEMO_GLIFOS
@@ -1664,6 +1675,10 @@ func _process(delta: float) -> void:
 		_escritura["t"] = float(_escritura["t"]) + delta
 		if float(_escritura["t"]) >= T_ESCRITURA:
 			_escritura = {}
+	if _t_hueco_nuevo >= 0.0:
+		_t_hueco_nuevo += delta
+		if _t_hueco_nuevo >= T_HUECO_NUEVO:
+			_t_hueco_nuevo = -1.0
 	if _t_combinar >= 0.0:
 		_t_combinar += delta
 		if _t_combinar >= T_COMBINAR + 0.35:
@@ -2225,6 +2240,11 @@ func _dibujar_conjuro() -> void:
 		_hueco(pos_hueco(i), radio_hueco(), "hueco:%d" % i, String(g["nombre"]))
 		if orden_por_huecos:
 			_texto(pos_hueco(i) + Vector2(radio_hueco() * 0.95, -radio_hueco() * 0.75), str(i + 1), 12, Color(TINTA, 0.55))
+	if _t_hueco_nuevo >= 0.0 and Grimorio.huecos_abiertos() > 0:
+		var kh: float = _t_hueco_nuevo / T_HUECO_NUEVO          # un latido: el aro de oro se abre y se apaga
+		var ph: Vector2 = pos_hueco(Grimorio.huecos_abiertos() - 1)
+		draw_circle(ph, radio_hueco(), Color(HuecoGrimorio.ORO_CLARO, 0.75 * sin(kh * PI)))
+		draw_arc(ph, radio_hueco() * lerpf(1.0, 1.9, ease(kh, 0.5)), 0.0, TAU, 48, Color(HuecoGrimorio.ORO, 1.0 - kh), 4.0, true)
 	# El núcleo: uno o dos alojamientos de sello.
 	var f: Dictionary = _ficha()
 	var ps: Array = pos_sellos()

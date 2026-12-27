@@ -11,7 +11,7 @@ extends Node3D
 ## (vista «juego»: la boquilla en la mano de la jugadora del lab); todo lo que dibuja recibe mundo_a_dominio.
 ## Lo abre el LabVfxComparativa3D con Mayús+F12 (esfera → muro → nada). Teclas dentro: ver AYUDA.
 
-const AYUDA: String = "arrastrar: orbitar · rueda: zoom · ESPACIO chorro sí/no · C cámara (demo / órbita automática / juego) · U/J largo · I/K alto · O/L ancho · E escala (haz básico / máximo) · B obstáculo (esfera / caja / nada) · N/M su tamaño · V/F su distancia · 1-4 calidad · R dibujo TOON / realista · Y paleta (pablo / demo) · T filtro temporal · P pausa · G (rayo) un solo destello · Mayús+F12 salir"
+const AYUDA: String = "arrastrar: orbitar · rueda: zoom · ESPACIO chorro sí/no · C cámara (demo / órbita automática / juego) · U/J largo · I/K alto · O/L ancho · E escala (haz básico / máximo) · B obstáculo (esfera / caja / nada) · N/M su tamaño · V/F su distancia · Z elemento siguiente (fuego → agua → rayo → viento; hielo, magma y tierra salen con el gas de fuego) · AvPág/RePág reacción del choque · Tab identidad sí/no · 1-4 calidad · R dibujo TOON / realista · Y paleta (pablo / demo) · T filtro temporal · P pausa · G (rayo) un solo destello · Mayús+F12 salir"
 const DT: float = HazGasSolver.DT
 ## config.js TUNABLES: [nombre en params, etiqueta, máximo]
 const MANDOS: Array = [["wind", "Viento", 30.0], ["push", "Empuje tras el choque", 30.0], ["turbulence", "Turbulencia", 150.0], ["confine", "Remolinos", 80.0],
@@ -28,6 +28,9 @@ var mundo_tam: Vector3 = HazGasSolver.WORLD_SIZE
 var muro_c: Vector3 = MURO_C
 var muro_h: Vector3 = MURO_H
 var escala_masa: float = 1.0                ## M (ver gas_comun.glslinc ESC_M): 1 = la demo
+## 26/12 (REACTIVIDAD ACOTADA): cuánto reacciona el choque, de 0 a 1 (gas_comun.glslinc REAC). 1 = la reacción de siempre (el lab y la demo). En el juego la pone
+## HazGasJuego (reaccion_de: objeto golpeado × intensidad del hechizo). Es un uniforme: se puede cambiar con el gas vivo, sin rehacer nada. `cfg["reaccion"]` lo fija al nacer.
+var reaccion: float = 1.0
 var escala_k: float = 1.0                   ## k (ESCALA_BASE..ESCALA_MAX, ver escala_de; gas_comun.glslinc ESC_K): 1 = la demo y el tamaño de antes del 12/11
 var metros_por_unidad: float = ESCALA_JUEGO ## en las vistas de juego: metros del lab por unidad del dominio
 var res_dominio: Vector3i = Vector3i.ZERO   ## rejilla de gas propia (ZERO = la de la calidad)
@@ -42,13 +45,17 @@ const ATACANTE_EN_JUEGO: bool = false
 var prims_dom: PackedFloat32Array = PackedFloat32Array()
 
 ## params.js makeParams (valores de la demo)
+## 26/12/2026 (Pablo, con los mandos del lab: «estos parámetros para fuego se sienten como un lanzallamas», que es la referencia del haz de fuego): los ocho
+## mandos del FUEGO pasan a ser los suyos. Antes (la demo): wind 8 · push 5 · turbulence 55 · confine 24 · subgrid 8 · viscosity 0,03 · thickness 0,75 ·
+## sootYield 1,3. Más viento y empuje (el chorro manda), menos turbulencia y más remolinos y viscosidad (masa más compacta), menos humo.
+## Agua, viento y rayo ponen los suyos encima (PARAMS_ELEMENTO): no cambian.
 var params: Dictionary = {
 	"beamOn": 1.0, "beamSpeed": 34.0, "beamR0": 0.3, "beamR1": 0.8,
 	"nozzle": Vector3(9.4, 1.5, 0.0), "target": Vector3(-1.2, 2.0, 0.0),
 	"shieldC": Vector3(-2.2, 2.0, 0.0), "shieldR": 2.1, "wrap": 42.0,
-	"burnRate": 2.2, "heat": 0.85, "sootYield": 1.3, "expansion": 1.5, "cool": 1.1, "sootFade": 0.45, "dustFade": 0.35,
-	"buoyancy": 2.8, "weight": 0.0, "drag": 0.7, "wind": 8.0, "push": 5.0, "confine": 24.0, "subgrid": 8.0, "viscosity": 0.03, "turbulence": 55.0,
-	"thickness": 0.75, "relief": 0.7, "edge": 0.35, "smokeAlbedo": 0.3, "flameBody": 5.0, "emitGain": 6.5, "fireOnSmoke": 2.2, "farOnSmoke": 1.6,
+	"burnRate": 2.2, "heat": 0.85, "sootYield": 0.8, "expansion": 1.5, "cool": 1.1, "sootFade": 0.45, "dustFade": 0.35,
+	"buoyancy": 2.8, "weight": 0.0, "drag": 0.7, "wind": 18.9, "push": 7.8, "confine": 46.4, "subgrid": 7.8, "viscosity": 0.084, "turbulence": 43.5,
+	"thickness": 0.8, "relief": 0.7, "edge": 0.35, "smokeAlbedo": 0.3, "flameBody": 5.0, "emitGain": 6.5, "fireOnSmoke": 2.2, "farOnSmoke": 1.6,
 	"fireOnRock": 7.0, "lampOnSmoke": 720.0, "lampOnRock": 3.2, "keyPos": Vector3(-12.5, 1.8, 1.5),
 	"saturacion": 1.3, "vineta": 1.0,
 	"paleta": 1.0,              ## 1 = «pablo» (rojos y naranjas, nunca amarillo ni blanco: tecla K), 0 = la de la demo tal cual
@@ -58,7 +65,12 @@ var params: Dictionary = {
 ## con PESO sobre el agua (weight), así que el chorro cae, se aplasta contra la cara del sólido (la piel quita lo que entra y el wrap la pega) y se reparte en una LÁMINA
 ## que se escurre por la pared y se abre en el suelo. «heat» es aquí la ganancia de la alimentación en el choque y «cool», lo que el agua se va (evaporación).
 ## Menos turbulencia y más viscosidad que el fuego: el agua no hace lenguas, hace una lámina con hilos. Solo cambian estas claves; lo demás (chorro, dominio, SDF) es el del fuego.
-const PARAMS_AGUA: Dictionary = {"burnRate": 0.0, "heat": 1.0, "sootYield": 0.0, "expansion": 0.0, "cool": 0.35, "buoyancy": 0.0, "weight": 30.0, "drag": 0.7,
+## 26/12/2026 PROPUESTA «manguera a presión» (ACEPTADA por Pablo el 26/12; si el fuego es un lanzallamas, el agua es una manguera de bomberos): chorro más
+## tenso (wind 6 → 12), el golpe abre más (push 5 → 8), el agua cae antes (weight 30 → 45) y se va antes (cool 0,35 → 1,1: ya no queda una lámina grande de pie
+## ni un fantasma al soltar), y la superficie se rompe algo más (viscosity 0,15 → 0,08, turbulence 6 → 10). Los de antes: PARAMS_AGUA_ANTES.
+const PARAMS_AGUA: Dictionary = {"burnRate": 0.0, "heat": 1.0, "sootYield": 0.0, "expansion": 0.0, "cool": 1.1, "buoyancy": 0.0, "weight": 45.0, "drag": 0.7,
+	"wind": 12.0, "push": 8.0, "confine": 4.0, "subgrid": 1.5, "viscosity": 0.08, "turbulence": 10.0}
+const PARAMS_AGUA_ANTES: Dictionary = {"burnRate": 0.0, "heat": 1.0, "sootYield": 0.0, "expansion": 0.0, "cool": 0.35, "buoyancy": 0.0, "weight": 30.0, "drag": 0.7,
 	"wind": 6.0, "push": 5.0, "confine": 4.0, "subgrid": 1.5, "viscosity": 0.15, "turbulence": 6.0}
 ## El dibujo toon del agua (raymarch_toon_agua.glsl): la misma superficie (umbral 0,3, blandura 0,22) con los tres tonos, las cáusticas y el fresnel del AguaToy.
 ## 25/11/2026: contraste 1,0 → 1,35 y profundidad 0,6 → 0,9 (el centro del chorro más claro, como el fuego)
@@ -67,11 +79,16 @@ var toon_agua: Dictionary = {"umbral": 0.3, "blandura": 0.22, "contraste": 1.35,
 const AguaPaletaGas = preload("res://presentacion/vfx/toy/agua_paleta.gd")
 const GOTAS_CADA: int = 7                   ## el agua dibuja 1 de cada 7 chispas como gota (11/11, antes 3: «demasiadas gotas finas»)
 const GOTAS_GROSOR: float = 1.7             ## y más gordas (antes 1)
-const RAYO_CHISPAS_CADA: int = 3            ## 11/11 (choque): el rayo dibuja 1 de cada 3 chispas como CHISPA ELÉCTRICA (viven 0,12-0,45 s: ~100 a la vez)
+const RAYO_CHISPAS_CADA: int = 5           ## 11/11 (choque): el rayo dibuja 1 de cada 3 chispas como CHISPA ELÉCTRICA (viven 0,12-0,45 s: ~100 a la vez)
 ## MODO VIENTO (11/11): una RÁFAGA SOSTENIDA DE AIRE, no un fluido (Pablo, al ver la primera versión: «parece vapor»). x = pulsos de ráfaga que viajan con el aire,
 ## y / w = etiquetas de línea de corriente que el gas transporta, z = POLVO levantado a ras de suelo. Sin calor ni peso. «sootYield» es aquí el REMOLINO (u/s en el
 ## borde del chorro: las líneas giran un poco); «cool» = lo que tardan en irse los trazos; turbulencia y confinamiento moderados (las líneas se doblan, no se deshacen).
-const PARAMS_VIENTO: Dictionary = {"burnRate": 0.0, "heat": 0.0, "sootYield": 2.5, "expansion": 0.0, "cool": 1.6, "buoyancy": 0.0, "weight": 0.0, "drag": 0.5,
+## 26/12/2026 PROPUESTA «vendaval» (ACEPTADA por Pablo el 26/12): líneas más largas y ordenadas que corren más (turbulence 22 → 13, confine 26 → 16,
+## remolino sootYield 2,5 → 1,5, beamSpeed 30 → 38) y el golpe abre más en abanico (push 5 → 8). En gas_comun.glslinc y gas_fuentes.glsl: menos vueltas de hélice
+## (1,6 → 1,1) y pulsos más largos (0,085 → 0,06). Los de antes: PARAMS_VIENTO_ANTES. «wind» 30 no se toca (Pablo, 14/11).
+const PARAMS_VIENTO: Dictionary = {"burnRate": 0.0, "heat": 0.0, "sootYield": 1.5, "expansion": 0.0, "cool": 1.6, "buoyancy": 0.0, "weight": 0.0, "drag": 0.5,
+	"wind": 30.0, "push": 8.0, "confine": 16.0, "subgrid": 0.0, "viscosity": 0.03, "turbulence": 13.0, "dustFade": 1.4, "beamSpeed": 38.0, "wrap": 42.0}
+const PARAMS_VIENTO_ANTES: Dictionary = {"burnRate": 0.0, "heat": 0.0, "sootYield": 2.5, "expansion": 0.0, "cool": 1.6, "buoyancy": 0.0, "weight": 0.0, "drag": 0.5,
 	"wind": 30.0, "push": 5.0, "confine": 26.0, "subgrid": 0.0, "viscosity": 0.03, "turbulence": 22.0, "dustFade": 1.4, "beamSpeed": 30.0, "wrap": 42.0}      # dustFade 0,6 → 1,4 (11/11, 3070): el polvo nuevo del suelo se va antes. 14/11 (Pablo): «deja variables viento en 30» → wind 7 → 30 (el tope de la barra)
 ## 11/11, mixto (Pablo: «deja el impacto como ahora pero el haz como sin el refuerzo»): con toon_viento.cintas, el gas del refuerzo (482) pone esto encima.
 const PARAMS_VIENTO_CINTAS: Dictionary = {"confine": 14.0, "turbulence": 12.0}
@@ -90,11 +107,16 @@ const DIBUJO_ELEMENTO: Dictionary = {"agua": "raymarch_toon_agua", "viento": "ra
 ## de la 481. «mano_grande» = el brillo grande del refuerzo (de serie, el pequeño de la 481). «grosor_lazo» = grosor de los lazos del choque (los del refuerzo).
 ## Cambiar «cintas» rehace el gas: poner_elemento("viento") después.
 ## 14/11 (Pablo: «quita los jirones gruesos»): «anillos» 1 → 0. Los lazos gruesos del vórtice del choque ya no se dibujan (el código sigue en el shader: con 1 vuelven).
-var toon_viento: Dictionary = {"umbral": 0.22, "grosor": 0.058, "opacidad": 0.92, "velo": 0.2, "polvo": 0.4, "mano": 1.0, "anillos": 0.0, "disuelve": 0.55,
+var toon_viento: Dictionary = {"umbral": 0.22, "grosor": 0.058, "opacidad": 0.92, "velo": 0.2, "polvo": 0.55, "mano": 1.0, "anillos": 0.0, "disuelve": 0.55,
 	"cintas": false, "mano_grande": false, "grosor_lazo": 0.15, "grosor_cintas": 0.15, "opacidad_cintas": 0.95}
 var _corte_t0: float = -1.0                  ## tiempo de simulación en que se soltó el chorro (-1 = encendido): la disolución del viento
 ## Dibujo del rayo (raymarch_toon_rayo.glsl): grosor y zigzag del trazo (u), halo, arcos, redibujos por segundo, brillo.
-var toon_rayo: Dictionary = {"grosor": 0.06, "zigzag": 0.34, "halo": 0.5, "arcos": 1.0, "k_T": 1.0, "saltos": 14.0, "grosor_arco": 0.035, "periodo": 5.0,
+## 26/12/2026 PROPUESTA «arco voltaico» (ACEPTADA por Pablo el 26/12): manda el rayo principal (grosor 0,06 → 0,085, zigzag 0,34 → 0,44, brillo 1,25 → 1,4),
+## se redibuja algo más despacio (saltos 14 → 11: se lee cada trazo) y hay menos arcos finos alrededor (umbral_arco 0,3 → 0,5) y menos chispas
+## (RAYO_CHISPAS_CADA 3 → 5): a máxima potencia era una bola de pelusa que tapaba el rayo. Solo dibujo; el gas (PARAMS_RAYO) no cambia. Lo de antes: TOON_RAYO_ANTES.
+var toon_rayo: Dictionary = {"grosor": 0.085, "zigzag": 0.44, "halo": 0.5, "arcos": 1.0, "k_T": 1.0, "saltos": 11.0, "grosor_arco": 0.035, "periodo": 5.0,
+	"umbral_arco": 0.5, "brillo": 1.4, "ramas": 1.0, "opacidad": 1.0}
+const TOON_RAYO_ANTES: Dictionary = {"grosor": 0.06, "zigzag": 0.34, "halo": 0.5, "arcos": 1.0, "k_T": 1.0, "saltos": 14.0, "grosor_arco": 0.035, "periodo": 5.0,
 	"umbral_arco": 0.3, "brillo": 1.25, "ramas": 1.0, "opacidad": 1.0}
 const RayoPaletaGas = preload("res://presentacion/vfx/toy/rayo_paleta.gd")
 ## 11/11 (Pablo: «podemos utilizar su color para que se separe visualmente del fuego: azul vs amarillo»): en el haz de gas el trazo del rayo va en AZUL
@@ -116,6 +138,15 @@ const VIENTO_HOJA: Color = Color(0.62, 0.88, 0.5)
 const POLVO_CLARO: Color = Color(0.82, 0.70, 0.52)
 const POLVO_SOMBRA: Color = Color(0.56, 0.43, 0.28)
 const ELEMENTOS: PackedStringArray = ["fuego", "agua", "viento", "rayo"]
+## 26/12/2026 (Pablo: «revisaría el gas para que tenga más identidad del elemento sin modificar su comportamiento»): IDENTIDAD en el DIBUJO toon de cada elemento
+## (docs/HAZ_GAS_IDENTIDAD_2026-12-26.md). La simulación no cambia: mismo gas, misma velocidad, mismos sólidos; solo cómo se pinta. `false` = el dibujo de antes.
+const AJUSTE_IDENTIDAD: String = "magic_symbols/vfx_haz_gas_identidad"
+
+
+static func identidad_on() -> bool:
+	return bool(ProjectSettings.get_setting(AJUSTE_IDENTIDAD, true))
+
+
 var elemento: String = "fuego"              ## «fuego» (la demo), «agua», «viento» o «rayo» (PARAMS_ELEMENTO + su dibujo). Se pone antes de entrar en el árbol o con poner_elemento.
 var _toon_tex_viento: Array = []
 var _toon_tex_rayo: Array = []
@@ -472,6 +503,7 @@ static func cfg_de_hechizo(h: Hechizo, obstaculo_: String = "esfera", tam: float
 ## Pone el modo procedural con esta entrada y rehace la simulación (y la geometría y la vista). cfg vacío = la demo tal cual.
 func configurar_haz(cfg: Dictionary) -> void:
 	haz_cfg = cfg.duplicate()
+	reaccion = clampf(float(haz_cfg.get("reaccion", 1.0)), 0.0, 1.0)
 	if not haz_cfg.is_empty():
 		haz_cfg["agua"] = es_agua()          # el dominio del agua es más bajo (cae en vez de subir): derivar_haz
 		haz_cfg["elemento"] = elemento       # viento y rayo: su propio dominio
@@ -818,6 +850,7 @@ func _process(delta: float) -> void:
 		efecto.proyeccion = cam_act.get_camera_projection()
 		efecto.camara = cam_act.global_transform
 	efecto.temporal = temporal
+	efecto.identidad = 1.0 if identidad_on() else 0.0
 	efecto.toon = toon
 	efecto.agua = es_agua()
 	efecto.dibujo = String(DIBUJO_ELEMENTO.get(elemento, ""))
@@ -913,7 +946,7 @@ func parametros_gpu(t: float) -> PackedFloat32Array:
 		kp.x, kp.y, kp.z, float(CODIGO_ELEMENTO.get(elemento, 0.0)),
 		mundo_lo.x, mundo_lo.y, mundo_lo.z, 0.0 if obstaculo == "nada" else 1.0,          # CHOQUE (gas_comun.glslinc): el haz acaba contra algo
 		mundo_tam.x, mundo_tam.y, mundo_tam.z, 1.0 if elemento == "viento" and bool(toon_viento.get("cintas", false)) else 0.0,      # VIENTO_CINTAS (gas_comun.glslinc)
-		escala_k, 0.0, 0.0, 0.0])                                                             # ESC_K (12/11, tamaño de los haces)
+		escala_k, clampf(reaccion, 0.0, 1.0), 0.0, 0.0])                                                             # ESC_K (12/11, tamaño de los haces)
 
 
 ## Distancia con signo al obstáculo y su normal (la misma que obst_sd de gas_comun.glslinc). [sd, n]
@@ -1018,7 +1051,8 @@ func _medir(delta: float) -> void:
 			_linea.text = "%s %dx%dx%d  %.1fM celdas  %d fps  gpu %.1f ms (sim %.1f · luz %.1f · chispas %.2f · volumen %.1f · fotograma entero %.1f)  %s · paleta %s%s%s\n" % [
 				calidad, r.x, r.y, r.z, solver.celdas / 1.0e6, roundi(fps), float(gpu_ms.get("total", 0.0)),
 				float(gpu_ms.get("gas", 0.0)) + float(gpu_ms.get("velocidad", 0.0)), float(gpu_ms.get("luz", 0.0)), float(gpu_ms.get("chispas", 0.0)),
-				float(gpu_ms.get("volumen", 0.0)), gpu_viewport_ms, obstaculo, "pablo" if float(params["paleta"]) > 0.5 else "demo", " · CHORRO APAGADO" if float(params["beamOn"]) < 0.5 else "", " · PAUSA" if pausa else ""] + _texto_haz()
+				float(gpu_ms.get("volumen", 0.0)), gpu_viewport_ms, obstaculo, "pablo" if float(params["paleta"]) > 0.5 else "demo", " · CHORRO APAGADO" if float(params["beamOn"]) < 0.5 else "", " · PAUSA" if pausa else ""] + _texto_haz() \
+					+ " · reacción del choque %.2f (AvPág/RePág)" % reaccion + " · identidad %s (Tab)" % ("sí" if identidad_on() else "no")
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------ cámara
@@ -1102,6 +1136,14 @@ func _input(ev: InputEvent) -> void:
 				crear_solver("high")
 			KEY_4:
 				crear_solver("ultra")
+			# 26/12: la reacción del choque, en vivo. Iba en Z / X y le quitaba al lab su Z (cambiar de elemento) y su X (limpiar): con el gas puesto no se
+			# podía salir del fuego (Pablo: «¿cómo paso de fuego?»). Ahora AvPág baja y RePág sube; Z y X vuelven a ser del lab.
+			KEY_PAGEDOWN:
+				reaccion = clampf(snappedf(reaccion - 0.15, 0.05), 0.0, 1.0)
+			KEY_PAGEUP:
+				reaccion = clampf(snappedf(reaccion + 0.15, 0.05), 0.0, 1.0)
+			KEY_TAB:
+				ProjectSettings.set_setting(AJUSTE_IDENTIDAD, not identidad_on())     # 26/12: identidad del elemento sí / no (antes y después; no se guarda)
 			KEY_T:
 				temporal = not temporal
 			KEY_R:

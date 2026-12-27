@@ -195,8 +195,8 @@ func _escenario() -> void:
 	var t0: float = reloj.t
 	await _pulsar()
 	await avanzar(1)
-	_ok("1 F empieza el golpe: suena el clip de empujar con las dos manos (estado «golpe_cuerpo», MageSoellCast001)", jugador.golpeando() and jugador.pj.estado_anim() == "golpe_cuerpo"
-		and jugador.pj.clip_actual() == "MageSoellCast001", "%s / %s" % [jugador.pj.estado_anim(), jugador.pj.clip_actual()])
+	_ok("1 F empieza el golpe: suena el empujón con el grimorio (estado «golpe_cuerpo», Mid_12_01_empujon_grimorio)", jugador.golpeando() and jugador.pj.estado_anim() == "golpe_cuerpo"
+		and jugador.pj.clip_actual() == Pj3D.GolpeGrimorio.CLIP, "%s / %s" % [jugador.pj.estado_anim(), jugador.pj.clip_actual()])
 	_ok("1 la jugadora no se mueve mientras golpea", jugador.position.distance_to(origen) < 0.02, "%.3f" % jugador.position.distance_to(origen))
 	await avanzar_s(0.7)
 	var recorrido: float = Vector2(g1.position.x - _pos_celda(_celda_a(ESTE, 1)).x, g1.position.z - _pos_celda(_celda_a(ESTE, 1)).z).length()

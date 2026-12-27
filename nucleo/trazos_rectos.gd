@@ -37,13 +37,13 @@ extends RefCounted
 ## (fuego era un Λ) y Pablo, con razón, dibujaba la runa del libro (ᚲ, «<»): el log lo leía «DL,DR» una y otra vez y lo rechazaba. Todas
 ## las runas de la lámina son ya tramos rectos, así que cada entrada es la runa tal cual: un palo es un trazo aparte («D», da igual el
 ## sentido) y las ramas, otro. Un gesto de varios trazos admite cualquier orden; hay GESTURE_PAUSE (0,75 s) entre trazo y trazo.
-## Una figura CERRADA (el rombo de la barrera) vale empezada en cualquier esquina (ver `_cerrada`).
+## Una figura CERRADA (el rombo de Posición) vale empezada en cualquier esquina (ver `_cerrada`).
 
 ## Elementos (se dibujan sobre el NÚCLEO). Las claves son las de GestureLibrary.ELEMENTS.
 const ELEMENTOS: Dictionary = {
 	"fuego": "DL,DR",        # ᚲ  «<»
 	"agua": "U,DR",          # ᛚ  palo y brazo que baja a la derecha (de abajo arriba y bajando)
-	"tierra": "U,DR,UR,D",   # ᛗ  una M
+	"tierra": "U,DR,UR,D",   # ᛖ  Ehwaz, una M (26/12: la oficial es la que ya se dibujaba; ᛗ Mannaz queda reservada)
 	"rayo": "DR,UR,DR",      # ᛊ  el zigzag
 	"hielo": "D|DR",         # ᚾ  palo y la diagonal que lo cruza
 	"viento": "U,DR,D",      # ᚢ  la ∩ con el techo inclinado
@@ -53,10 +53,12 @@ const ELEMENTOS: Dictionary = {
 ## (Grimorio._is_straight), que se resuelve antes de llegar aquí.
 const SELLOS: Dictionary = {
 	"flecha": "UL,D,UL",          # ᛇ  gancho arriba, palo, gancho abajo (de una vez)
-	"retorno": "DL,DR",           # ᛃ  no tiene PNG todavía: «<» hasta que lo tenga
+	"retorno": "DL,DR|DR,DL",     # ᛃ  Jera (26/12, Pablo): dos ganchos, «<» arriba a la izquierda y «>» abajo a la derecha (antes un «<» provisional, igual que ᚲ fuego); sin PNG todavía
 	"altura": "D|UR,DR",          # ᛏ  palo y el tejado Λ
 	"rebote": "D,UR,D,UL",        # ᛞ  dagaz (24/11, Pablo): |X| de un solo trazo: baja el palo, sube en diagonal, baja el otro palo y vuelve (cerrado)
-	"barrera": "DL,DR,UR,UL",     # ◇  el rombo (cerrado: cualquier esquina vale)
+	# 26/12/2026 (Pablo, MS-1026): el rombo ᛜ Ingwaz pasa de Barrera (retirada del juego el 8/12; su código sigue para laboratorios, sin runa ni trazo) a Posición.
+	# Para deshacerlo: devolver esta clave a `barrera`.
+	"posicion": "DL,DR,UR,UL",    # ᛜ  el rombo (cerrado: cualquier esquina vale)
 	"repeticion": "D|UR|UR",      # ᚠ  palo y dos ramas que suben
 	"pulso": "DR|DL",             # ᚷ  la X
 	"raido": "U,DR,DL,DR",        # ᚱ  palo, el ojo y la pata (como una R)
@@ -64,6 +66,7 @@ const SELLOS: Dictionary = {
 	"perforar": "D|DR,DL",        # ᚦ  palo y el pico «>»
 	"buscar": "D|DR|DR",          # ᚨ  palo y dos ramas que bajan
 	"suelo": "D|DR,DL,DR,DL",     # ᛒ  palo y los dos picos «>» seguidos (como una B de lados rectos)
+	# 26/12/2026 (MS-1025): se midió Ear (ᛠ) para Carga y con ganchos cortos se lee como Altura (ᛏ) un 32 % de las veces; Carga sigue siendo la Z.
 	"retardo": "R,DL,R",          # ⧖  Carga (20/12, Pablo): una Z de un solo trazo; el icono art/ui/glyphs/retardo.png es esa Z
 }
 
@@ -614,9 +617,9 @@ static func _remuestrear(puntos: Array, paso: float) -> Array:
 ## `prueba_trazos_rectos.gd` comprueba que cada polilínea, leída tramo a tramo, da exactamente su clave.
 const GUIA_RUNAS: Dictionary = {
 	# Elementos
-	"DL,DR": [[Vector2(20, 4), Vector2(8, 16), Vector2(20, 28)]],                                    # ᚲ fuego (y ᛃ retorno, provisional)
+	"DL,DR": [[Vector2(20, 4), Vector2(8, 16), Vector2(20, 28)]],                                    # ᚲ fuego
 	"U,DR": [[Vector2(10, 28), Vector2(10, 4), Vector2(19, 13)]],                                    # ᛚ agua: brazo corto
-	"U,DR,UR,D": [[Vector2(4, 28), Vector2(4, 4), Vector2(14, 14), Vector2(24, 4), Vector2(24, 28)]],  # ᛗ tierra
+	"U,DR,UR,D": [[Vector2(4, 28), Vector2(4, 4), Vector2(14, 14), Vector2(24, 4), Vector2(24, 28)]],  # ᛖ tierra
 	"DR,UR,DR": [[Vector2(2, 10), Vector2(10, 18), Vector2(18, 10), Vector2(26, 18)]],               # ᛊ rayo
 	"D|DR": [[Vector2(14, 2), Vector2(14, 30)], [Vector2(8, 8), Vector2(20, 22)]],                    # ᚾ hielo
 	"U,DR,D": [[Vector2(6, 28), Vector2(6, 4), Vector2(22, 14), Vector2(22, 28)]],                   # ᚢ viento
@@ -624,7 +627,8 @@ const GUIA_RUNAS: Dictionary = {
 	"UL,D,UL": [[Vector2(21, 11), Vector2(15, 3), Vector2(15, 28), Vector2(7, 20)]],                 # ᛇ flecha: gancho, palo, gancho
 	"D|UR,DR": [[Vector2(16, 4), Vector2(16, 30)], [Vector2(6, 14), Vector2(16, 4), Vector2(26, 14)]],  # ᛏ altura: tejado arriba
 	"D,UR,D,UL": [[Vector2(4, 2), Vector2(4, 30), Vector2(26, 2), Vector2(26, 30), Vector2(4, 2)]],  # ᛞ rebote: cerrado
-	"DL,DR,UR,UL": [[Vector2(16, 2), Vector2(4, 16), Vector2(16, 30), Vector2(28, 16), Vector2(16, 2)]],  # ◇ barrera
+	"DL,DR,UR,UL": [[Vector2(16, 2), Vector2(4, 16), Vector2(16, 30), Vector2(28, 16), Vector2(16, 2)]],  # ᛜ posición
+	"DL,DR|DR,DL": [[Vector2(16, 5), Vector2(8, 13), Vector2(15, 20)], [Vector2(17, 12), Vector2(24, 19), Vector2(16, 27)]],  # ᛃ retorno: los dos ganchos
 	"D|UR|UR": [[Vector2(8, 2), Vector2(8, 30)], [Vector2(8, 11), Vector2(19, 2)], [Vector2(8, 19), Vector2(19, 10)]],  # ᚠ copias
 	"DR|DL": [[Vector2(4, 2), Vector2(24, 30)], [Vector2(24, 2), Vector2(4, 30)]],                   # ᚷ crecer
 	"U,DR,DL,DR": [[Vector2(6, 30), Vector2(6, 2), Vector2(20, 9), Vector2(6, 16), Vector2(20, 30)]],  # ᚱ pulso (raido)

@@ -11,6 +11,34 @@ var espera_herida:=0.
 var vida := 0.0
 var garra := 0
 var arbol: AnimationTree
+## 26/12/2026 · PULIDO de la animación (presentacion/canouro_pulido.gd) y deformación del tiempo de dos gestos.
+const Pulido = preload("res://presentacion/canouro_pulido.gd")
+## clip → puntos (fracción del tiempo del gesto, fracción del clip). El impacto del zarpazo NO se mueve: (0,53 → 0,53).
+const RITMOS := {
+	3: [Vector2(0.0, 0.0), Vector2(0.17, 0.30), Vector2(0.43, 0.37), Vector2(0.53, 0.53), Vector2(0.72, 0.60), Vector2(1.0, 1.0)],
+	4: [Vector2(0.0, 0.0), Vector2(0.17, 0.30), Vector2(0.43, 0.37), Vector2(0.53, 0.53), Vector2(0.72, 0.60), Vector2(1.0, 1.0)],
+	15: [Vector2(0.0, 0.0), Vector2(0.07, 0.22), Vector2(0.45, 0.33), Vector2(1.0, 1.0)],
+}
+const SUAVIZADO_RITMO := 0.25           ## 0 = tramos rectos; 1 = cada tramo entra y sale suave
+const TEMBLOR_ZARPAZO := 0.4            ## parte del temblor de cuerpo grande al clavar el zarpazo
+const POLVO_ZARPAZO := 0.45             ## radio del polvo bajo la garra
+var pulido := Pulido.new()
+var tau := 0.0                          ## progreso lineal (0…1) del gesto que suena
+var dur_gesto := 1.0
+var _alimentado := false
+var _padre_fx: Node3D
+var _jefe: Combate3D
+
+
+static func ritmo_fraccion(id: int, x: float) -> float:
+	var puntos: Array = RITMOS[id]
+	for i in range(1, puntos.size()):
+		var b: Vector2 = puntos[i]
+		if x <= b.x:
+			var a: Vector2 = puntos[i - 1]
+			var u := (x - a.x) / (b.x - a.x)
+			return lerpf(a.y, b.y, lerpf(u, smoothstep(0.0, 1.0, u), SUAVIZADO_RITMO))
+	return 1.0
 
 func montar(c: Combate3D) -> void:
 	var sk := c.pj._esqueleto()
@@ -43,6 +71,8 @@ func montar(c: Combate3D) -> void:
 	if c._marcha!=null:
 		c._marcha.active = false
 	vida = c.health
+	_jefe = c
+	pulido.montar(sk, c.pj, LIB)
 
 func tocar(id: int, dur := 0., fundido := 0.105, reinicio := false) -> void:
 	if id==actual and not reinicio:
@@ -53,6 +83,8 @@ func tocar(id: int, dur := 0., fundido := 0.105, reinicio := false) -> void:
 	if actual==id:
 		stop(true)
 	play(clip,fundido,velocidad)
+	tau = 0.0
+	dur_gesto = dur if dur > 0.0 else largo
 	actual = id
 	usados[id] = int(usados.get(id,0))+1
 
@@ -63,7 +95,92 @@ func gesto(id: int, dur: float) -> void:
 func mover(dt: float) -> void:
 	if arbol.active:
 		arbol.active=false
-	advance(dt)
+	var antes := tau
+	tau = minf(tau + dt / maxf(dur_gesto, 0.001), 1.0)
+	if Pulido.ACTIVO and Pulido.RITMO and RITMOS.has(actual) and is_playing():
+		# Se va a la fracción que toca desde donde esté el clip: así el primer fotograma tras `play` (que no avanza) no retrasa el impacto.
+		var largo := current_animation_length
+		var falta := ritmo_fraccion(actual, tau) * largo - current_animation_position
+		advance(maxf(falta, 0.0) * dur_gesto / largo)
+	else:
+		advance(dt)
+	# Quien mueve sin pasar por `combatir` (la guarida, la derrota) deja el pulido en neutro.
+	if not _alimentado:
+		pulido.neutro()
+	_alimentado = false
+	pulido.avanzar(dt)
+	if antes < 0.53 and tau >= 0.53 and (actual == 3 or actual == 4) and pulido.estado == "ZARPAZO":
+		_zarpazo_al_suelo()
+
+
+## Le dice al pulido qué está pasando (antes de mover).
+func _alimentar(g, estado: String, destino: String) -> void:
+	_alimentado = true
+	var c: Combate3D = g.jefe
+	var sub := _subestado(g, estado)
+	var entra: bool = sub != pulido.estado
+	var jug: Node3D = g._jug
+	var punto: Vector3 = jug.global_position + Vector3.UP * 0.8
+	if sub == "FIJA":
+		punto = g._hasta + Vector3.UP * 0.3
+	var k := tau
+	if restante <= 0.0 and g.duracion > 0.0:
+		k = clampf(1.0 - g.t / g.duracion, 0.0, 1.0)
+	pulido.fijar(sub, {"clip": actual, "k": k, "resta": g.t, "t_estado": g.duracion - g.t, "destino": destino, "fase": g.fase,
+		"punto": punto, "distancia": c.global_position.distance_to(jug.global_position)})
+	if entra and Pulido.ACTIVO and Pulido.TEMBLOR and (sub == "GARRA" or sub == "DERRAPE"):      # el golpe de suelo y el choque con el muro
+		_padre_fx = g._m
+		Sensacion3D.temblor_cuerpo_grande(c)
+
+
+func _subestado(g, estado: String) -> String:
+	if restante > 0.0:                                   # un gesto suelto manda sobre el estado
+		match actual:
+			3, 4: return "ZARPAZO"
+			5: return "ABSORBER"
+			6: return "DESLUMBRADO"
+			8: return "HERIDA"
+			18: return "BARRIDO"
+	match estado:
+		"INICIO":
+			match actual:
+				7: return "EXPUESTO"
+				14: return "SALTO"
+				2: return "AVANCE"
+				_: return "GUARDIA"
+		"RETIRADA", "FURIA": return "RUGIDO"
+		"RESUELLO": return "EXPUESTO"
+		"CEGADO": return "DESLUMBRADO" if actual == 6 else "EXPUESTO"
+		"CAIDO": return "EXPUESTO"
+		"ROTURA": return "BARRIDO"
+		"DISTANCIA": return "PATRULLA"
+		"ATURDIDO":
+			if actual == 26 or actual == 27:
+				return "PASOS"
+			return "MOTA" if actual == 24 else "EXPUESTO"
+	return estado
+
+
+## La punta de la mano delantera. La mano va pegada a «FrontLowerLeg» (los huesos «FF» son de la IK y apenas la siguen): es el punto que en reposo
+## está donde «FF», arrastrado por la pata.
+static func punta_garra(sk: Skeleton3D, derecha: bool) -> Vector3:
+	var lado := "R" if derecha else "L"
+	var pata := sk.find_bone("FrontLowerLeg." + lado)
+	var pie := sk.get_bone_global_rest(sk.find_bone("FF." + lado)).origin
+	return sk.to_global(sk.get_bone_global_pose(pata) * sk.get_bone_global_rest(pata).affine_inverse() * pie)
+
+
+## El zarpazo llega al suelo: temblor flojo y polvo bajo la punta de la garra que barre (3 = mano izquierda, 4 = derecha).
+func _zarpazo_al_suelo() -> void:
+	if not (Pulido.ACTIVO and Pulido.TEMBLOR) or not is_instance_valid(_jefe) or not is_instance_valid(_padre_fx):
+		return
+	var sk := get_parent() as Skeleton3D
+	var p := punta_garra(sk, actual == 4)
+	if Pulido.EMPUJE:
+		p += _jefe.pj.global_basis.z.normalized() * 0.38
+	p.y = _jefe.global_position.y
+	VfxPuzle3D.polvo(_padre_fx, p, POLVO_ZARPAZO)
+	Sensacion3D.temblor_cuerpo_grande(_jefe, Sensacion3D.TEMBLOR_CUERPO_GRANDE * TEMBLOR_ZARPAZO)
 
 func combatir(g, estado: String, destino: String, dt: float) -> void:
 	var c: Combate3D = g.jefe
@@ -79,7 +196,9 @@ func combatir(g, estado: String, destino: String, dt: float) -> void:
 	vida=c.health
 	if nuevo and estado not in ["INICIO","FRENA"]:
 		restante=0.
+	_padre_fx = g._m
 	if restante>0. and estado in ["INICIO","FRENA","CAIDO","CEGADO","BARRIDO","ROTURA"]:
+		_alimentar(g, estado, destino)
 		mover(dt)
 		return
 	match estado:
@@ -114,4 +233,5 @@ func combatir(g, estado: String, destino: String, dt: float) -> void:
 			else:
 				tocar(24 if dur-tiempo<0.69 else 7)
 		"TAMBALEO": tocar(28,dur)
+	_alimentar(g, estado, destino)
 	mover(dt)
