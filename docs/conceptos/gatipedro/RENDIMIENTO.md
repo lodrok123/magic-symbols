@@ -30,5 +30,16 @@ de dibujo). Las luces de estación cuestan alrededor de 1 ms en la línea base.
 - En reposo, un gato cuesta 0,2 ms en bucle aislado (`_ia` 0,14: percibir 0,04 y decidir 0,08); en partida 0,3. Bajar de 1 ms con cuatro pide
   escalonar la percepción y la decisión a 0,1 s, que cambia la respuesta del gato: no se ha hecho.
 - Pico de ~26 ms la primera vez que un enemigo arde (efectos de quemado de `Combate3D`, común a todos los enemigos).
-- Los 27 fps de la segunda partida de Pablo no quedan explicados del todo por estas medidas (aquí el fotograma medio es de 12 ms): la huida
-  oscilando y la búsqueda de camino sumaban, pero hay que volver a jugarlo.
+
+## El bajón de fps de la partida de Pablo: causa encontrada
+
+**Un gato en pánico buscaba jaula y casa recorriendo casillas hasta cuatro veces en cada paso de física** (`_jaula_refugio` y `_siguiente_hacia`
+de la versión `8157b8d1c`). La búsqueda costaba más que los 16,7 ms que dura un paso, así que Godot metía 8 pasos por fotograma para ponerse al
+día (su tope), cada uno igual de caro.
+
+- En los registros: 60 fps en todos los lanzamientos con los gatos tranquilos o recién asustados; 7, 8 y 13 fps entre 3 y 10 s después de darle
+  con fuego a uno. El de 7 son 133 ms por fotograma: 8 pasos de 1/60 s justos.
+- Reproducido a tiempo real con `herramientas/medir_gatipedro_fps.gd`, un gato en pánico: con la búsqueda de antes, **4,3 fps** (26 ms por paso,
+  8 pasos por fotograma); con el código de hoy, **71 fps**, igual que con los gatos tranquilos (72).
+- Arreglado en `97eb1aaf5`: la ruta se guarda 0,5 s o hasta cambiar de casilla, y usa el buscador de caminos de los goblins.
+- `medir_gatipedro.gd` no lo veía porque va con `--fixed-fps 60`: un solo paso de física por fotograma.

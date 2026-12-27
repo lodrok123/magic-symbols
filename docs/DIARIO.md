@@ -19063,3 +19063,13 @@ Pablo jugó la sala `PtGatipedro` dos veces (registros `run_2026-12-27T15-32-07`
 - **Sala `PtEscudos`** (`tools\probar_escudos.cmd`): madera, metal, los dos quietos y los dos moviéndose. Alt+F5 compara con el bloqueo de antes (`Escudo3D.BLOQUEO_NUEVO`); Alt+1..4 saltan de zona. Capturas en `docs/capturas/escudos/`.
 - **Pruebas:** 0 fallos en `prueba_bloqueo_escudos` (2 escudos × 4 ataques, lanzados de verdad), `prueba_haz_corte_escudo`, `prueba_pt_escudos`, `prueba_escudo_goblin`, `prueba_escudo`, `prueba_haz_sostenido`, `prueba_haz_corto`, `escenario_arena_combate` y `prueba_compila`. `prueba_capas` da 2 fallos por `jugador/golpe_grimorio_3d.gd` → `laboratorios/mid/acciones.gd`, que no es de esta tarea.
 - **SIN JUGAR.** Flojo: el temblor del aguante de madera casi no se nota en fotos fijas; la casilla bajo el que para el chorro de fuego sigue quemándose, como antes.
+
+## 27/12/2026 · Gatipedro: de dónde salía el bajón de fps
+
+Pablo: «busca el bajón de fps para ver dónde está el problema». Corrige lo dicho en la entrada anterior («no quedan explicados del todo»).
+
+- **Causa:** un gato en pánico buscaba jaula y casa recorriendo casillas hasta cuatro veces en cada paso de física. La búsqueda costaba más que los 16,7 ms del paso, y Godot metía 8 pasos por fotograma (su tope) para ponerse al día, todos igual de caros.
+- **En los registros de Pablo:** 60 fps en los lanzamientos con los gatos tranquilos o recién asustados; 7, 8 y 13 fps entre 3 y 10 s después de dar con fuego a uno. El de 7 son 133 ms, 8 pasos de 1/60 s justos.
+- **Reproducido a tiempo real** (`herramientas/medir_gatipedro_fps.gd`, nueva), un gato en pánico: con la búsqueda de antes 4,3 fps (26 ms por paso); con el código de `97eb1aaf5`, 71 fps, como con los gatos tranquilos (72). Ya estaba arreglado en ese commit: la ruta se guarda 0,5 s o hasta cambiar de casilla.
+- **Por qué no se vio antes:** `medir_gatipedro.gd` va con `--fixed-fps`, un paso de física por fotograma, y eso esconde el atasco. Los fps se miden a tiempo real.
+- Aparte: con otras sesiones ocupando la CPU al 100 %, la sala va a 19-31 fps aunque los gatos estén tranquilos.
