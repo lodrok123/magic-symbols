@@ -185,3 +185,21 @@ func _escenario() -> void:
 		await process_frame
 		_ok("Alt+F7 deja el pulido en %s" % ("sí" if esperado else "no"), Pulido.ACTIVO == esperado)
 	Pulido.ACTIVO = true
+
+	# Alt+F9 cambia solo el cuerpo que se ve (1,7 ↔ 1,9) y lo devuelve; la cápsula no se entera
+	var cuerpo: Node3D = pulido._cuerpo
+	var escala_0 := cuerpo.scale.y
+	var capsula_0: Vector2 = Vector2(c._col.shape.radius, c._col.shape.height)
+	for grande: bool in [true, false]:
+		var tecla := InputEventKey.new()
+		tecla.keycode = KEY_F9
+		tecla.alt_pressed = true
+		tecla.pressed = true
+		Input.parse_input_event(tecla)
+		await process_frame
+		await process_frame
+		var esperada := escala_0 * (Pulido.TAMANO_GRANDE if grande else 1.0)
+		_ok("Alt+F9 deja el cuerpo a ×%s" % ("1,9" if grande else "1,7"), is_equal_approx(cuerpo.scale.y, esperada) and is_equal_approx(cuerpo.scale.x, esperada),
+			"%.4f (esperada %.4f)" % [cuerpo.scale.y, esperada])
+		_ok("  y la cápsula no cambia", Vector2(c._col.shape.radius, c._col.shape.height).is_equal_approx(capsula_0))
+	Pulido.TAMANO_VISTO = 1.0

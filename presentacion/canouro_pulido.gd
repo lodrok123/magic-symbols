@@ -17,6 +17,11 @@ static var TEMBLOR := true      ## temblor de cámara en tres momentos (lo aplic
 static var MORDISCO := true     ## el mordisco (C34) como tercer ataque de cerca y remate de la carga (lo aplica canouro_actuacion)
 static var COJERA := true       ## en la fase 3 galopa y apunta cojeando (C35 y C36; lo aplica canouro_actuacion)
 
+# --- 27/12/2026 · PRUEBA DE TAMAÑO (Alt+F9, no depende de ACTIVO) ---
+## Solo cambia el cuerpo que se ve. La colisión, las áreas de daño, los avisos y los tiempos siguen en el tamaño de combate (×1,7 sobre el modelo).
+static var TAMANO_VISTO := 1.0                  ## × el tamaño de combate (1 = como siempre)
+const TAMANO_GRANDE := 1.9 / 1.7                ## el de la prueba: ×1,9 sobre el modelo
+
 # --- mirada ---
 const MIRADA_GUINADA := 60.0                    ## ° máximos a cada lado
 const MIRADA_CABECEO := 20.0
@@ -138,6 +143,7 @@ var _vel_previa := Vector3.ZERO
 var _yaw_previo := 0.0
 var _rotulo: Label = null
 var _rotulo_t := 0.0
+var _tamano_puesto := 1.0                       ## el TAMANO_VISTO que lleva ya este cuerpo
 
 
 ## `cuerpo` es el Pj3D; `biblioteca` la de los gestos (de C12 sale la pose de boca abierta). El hueso «Jaw» ya tiene que existir.
@@ -162,6 +168,17 @@ func montar(sk: Skeleton3D, cuerpo: Node3D, biblioteca: AnimationLibrary) -> voi
 	for pista in rugido.get_track_count():
 		if rugido.track_get_type(pista) == Animation.TYPE_ROTATION_3D and String(rugido.track_get_path(pista).get_concatenated_subnames()) == "Jaw":
 			_q_boca_abierta = rugido.rotation_track_interpolate(pista, rugido.length * FRAC_BOCA_MAX)
+	poner_tamano()
+
+
+## Lleva el cuerpo a TAMANO_VISTO. Multiplica la escala que tenga (no la pisa) para no deshacer un aplastamiento en curso.
+func poner_tamano() -> void:
+	if not is_instance_valid(_cuerpo) or is_equal_approx(_tamano_puesto, TAMANO_VISTO):
+		return
+	_cuerpo.scale *= TAMANO_VISTO / _tamano_puesto
+	_tamano_puesto = TAMANO_VISTO
+	if _cuerpo.has_method("_actualizar_silueta"):
+		_cuerpo.call("_actualizar_silueta")
 
 
 ## `d`: clip (id), k (progreso 0…1), resta (s que quedan), destino, fase, punto (Vector3 global al que mirar), distancia (a la jugadora).
@@ -471,10 +488,21 @@ func _pintar_cola() -> void:
 
 func _input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k == null or not k.pressed or k.echo or k.keycode != KEY_F7 or not k.alt_pressed or k.ctrl_pressed:
+	if k == null or not k.pressed or k.echo or not k.alt_pressed or k.ctrl_pressed:
 		return
-	ACTIVO = not ACTIVO
+	if k.keycode == KEY_F7:
+		ACTIVO = not ACTIVO
+		_rotular("Pulido de animación: %s  (Alt+F7)" % ("SÍ" if ACTIVO else "NO"))
+	elif k.keycode == KEY_F9:
+		TAMANO_VISTO = 1.0 if TAMANO_VISTO > 1.0 else TAMANO_GRANDE
+		poner_tamano()
+		_rotular("Tamaño del Canouro: ×%s  (Alt+F9; solo el cuerpo, las áreas no cambian)" % ("%.1f" % (1.7 * TAMANO_VISTO)).replace(".", ","))
+	else:
+		return
 	get_viewport().set_input_as_handled()
+
+
+func _rotular(texto: String) -> void:
 	if _rotulo == null:
 		var capa := CanvasLayer.new()
 		capa.layer = 40
@@ -485,7 +513,7 @@ func _input(ev: InputEvent) -> void:
 		_rotulo.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		_rotulo.position = Vector2(40, 190)
 		capa.add_child(_rotulo)
-	_rotulo.text = "Pulido de animación: %s  (Alt+F7)" % ("SÍ" if ACTIVO else "NO")
+	_rotulo.text = texto
 	_rotulo.visible = true
 	_rotulo_t = 1.5
 

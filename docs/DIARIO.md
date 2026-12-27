@@ -18957,3 +18957,10 @@ Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modifi
 - **Pruebas:** `prueba_canouro_gestos` (nueva) y `prueba_canouro_pulido`, sin fallos. `prueba_canouro_completo` pasa salvo «Reaparecen las motas», que es intermitente y ya fallaba; se adaptaron tres comprobaciones (36 gestos, galope cojo al reanudar, «Mordisco» en el remate). `prueba_canouro_ruta` pasa sus 86 comprobaciones, pero el ejecutable cae al cerrarse (0xC0000005): cae igual con los archivos del Canouro como estaban antes del pulido, así que no viene de aquí; causa sin buscar.
 - **Detalle y tiras:** `docs/conceptos/canouro_combate/REFERENCIAS.md`, apartado 5, y `gestos_nuevos/`.
 - **Falta:** verlo en movimiento y jugarlo.
+
+## 27/12/2026 · Canouro: prueba de tamaño (1,9 frente a 1,7)
+- **Pablo (chat, 27/12):** «acorde a la leyenda que tamaño deberia tener el canouro?» y «como crees que haria si subieramos algo mas el tamaño para añadirle legitividad». Eligió probar a 1,9 con interruptor y fotos, sin tocar áreas.
+- **La leyenda no da medida:** el Canouro de la tradición es un espíritu; el perro (Can do Urco) es «enorme», con forma de becerro en Lourizán. Fuentes buscadas en la web, sin leer los textos originales.
+- **Hecho:** `Pulido.TAMANO_VISTO` en `presentacion/canouro_pulido.gd` y **Alt+F9** en la pelea (1,7 ↔ 1,9). Solo cambia el cuerpo que se ve; colisión, áreas, avisos y tiempos siguen en 1,7. Por defecto sigue en 1,7.
+- **Fotos:** `docs/conceptos/canouro_combate/tamano/` (izquierda 1,7, derecha 1,9), con `herramientas/fotos_canouro_tamano.gd`. De cerca gana presencia; con la cámara lejos casi no cambia.
+- **Sin decidir:** si se queda en 1,9 hay que ajustar colisión, alcances y efectos a ese tamaño.

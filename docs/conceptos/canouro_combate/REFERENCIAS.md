@@ -120,9 +120,20 @@ El camino de ida y vuelta por Blender deforma menos de 0,02 mm y 0,07°.
 - En mitad del galope (patas recogidas) se parece al galope sano.
 - Las patas del mordisco ruedan un poco al adelantarse el cuerpo: los dedos no se mueven, el centro de la planta sí (hasta 0,13 u).
 
-Comprobado con `prueba_canouro_gestos` y las tres pruebas del combate. **Falta verlo en movimiento.**
+Comprobado con `prueba_canouro_gestos` y `prueba_canouro_pulido` (sin fallos), `prueba_canouro_completo` (solo falla a ratos «Reaparecen las motas», que ya fallaba) y `prueba_canouro_ruta` (pasa sus comprobaciones, pero el ejecutable cae al cerrarse por algo ajeno a estos gestos). **Falta verlo en movimiento.**
 
-## 6. Ideas para otra tanda
+## 6. Prueba de tamaño (27/12/2026)
+
+Pregunta de Pablo: si subirlo un poco le daría más legitimidad. La leyenda no da medida: el Canouro de la tradición es un espíritu sin cuerpo descrito, y el perro de la muerte (el Can do Urco) es «enorme», con forma de becerro en Lourizán.
+
+- **Hoy:** 1,7 veces el modelo. Lomo a 1,36 u, orejas a 1,82 u; la jugadora mide en torno a 1 u.
+- **En prueba:** 1,9. **Alt+F9** en la pelea lo cambia y lo devuelve. No es el tamaño por defecto.
+- **Solo cambia el cuerpo que se ve.** La colisión, las áreas de daño, los avisos y los tiempos siguen en 1,7; el combate de prueba da los mismos resultados a los dos tamaños.
+- **Fotos** del mismo instante a los dos tamaños (izquierda 1,7, derecha 1,9): `tamano/entrada.jpg`, `garra.jpg`, `acecho.jpg`, `trampa.jpg`, `caida.jpg`, `muro.jpg`, `quemado.jpg` y `mota.jpg`. Se rehacen con `herramientas/fotos_canouro_tamano.gd`.
+- **Lo que se ve:** de cerca gana presencia (se cierne sobre la jugadora); con la cámara lejos casi no cambia.
+- **Si se queda en 1,9,** falta ajustar a ese tamaño la colisión (hoy en su tope de 0,88 u), el alcance del zarpazo y del mordisco, y los efectos colocados a mano.
+
+## 7. Ideas para otra tanda
 
 Piden un gesto nuevo hecho en Blender (el camino ya está montado):
 
