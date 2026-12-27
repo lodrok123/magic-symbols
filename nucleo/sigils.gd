@@ -106,7 +106,8 @@ const OPERATOR: Dictionary = {
 ## FORM, el libro lo dibuja con el trazo a mano de siempre.
 const GLYPHS: Dictionary = {
 	"flecha": preload("res://art/ui/glyphs/flecha.png"),
-	"barrera": preload("res://art/ui/glyphs/barrera.png"),
+	"barrera": preload("res://art/ui/glyphs/barrera.png"),       # los laboratorios la siguen pintando (sin trazo desde el 26/12)
+	"posicion": preload("res://art/ui/glyphs/barrera.png"),      # 26/12/2026 (MS-1026): ᛜ, ese PNG es el rombo, que ahora es de Posición
 	"levitacion": preload("res://art/ui/glyphs/levitacion.png"),
 	"repeticion": preload("res://art/ui/glyphs/repeticion.png"),
 	"amplificar": preload("res://art/ui/glyphs/amplificar.png"),
@@ -139,7 +140,7 @@ const GLYPHS: Dictionary = {
 ## NOMBRE QUE VE EL JUGADOR (23/10, decisión de Pablo): el id de un glifo es el de sus muestras grabadas (`GestureLibrary`), su PNG y las tablas, y NO se renombra. Lo que se
 ## muestra (chuleta del libro, paleta, «se parece a…») pasa por aquí: el ᚷ de siempre (id `pulso`, parámetro `crece`) se ve como «crecer», y el ᚱ nuevo (id `raido`, parámetro
 ## `resuena`) se ve como «pulso». Un id que no esté aquí se muestra tal cual.
-const NOMBRE_VISIBLE: Dictionary = {"pulso": "crecer", "raido": "pulso", "retardo": "carga", "linea_x": "haz", "linea_z": "muro"}      # 10/12: las dos lecturas de ᛁ se ven como Haz y Muro      # 30/10: ⧖ retardo se ve como «carga» (más potente a cambio de esperar); el id no cambia
+const NOMBRE_VISIBLE: Dictionary = {"pulso": "crecer", "raido": "pulso", "retardo": "carga", "linea_x": "haz", "linea_z": "muro", "posicion": "posición"}     # 10/12: las dos lecturas de ᛁ se ven como Haz y Muro      # 30/10: ⧖ retardo se ve como «carga» (más potente a cambio de esperar); el id no cambia
 
 
 static func nombre_visible(id: String) -> String:

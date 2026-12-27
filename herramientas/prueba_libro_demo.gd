@@ -71,12 +71,13 @@ func _escenario() -> void:
 	# 10/12: la línea se partió en Haz y Muro (commit 05b9d1af7); el catálogo enseña «haz» en vez de «linea».
 	_ok("1 el catálogo de la demo no enseña barrera ni altura", not potencia.has("barrera") and not forma.has("altura") and potencia.has("raido") and forma.has("haz"), "%s · %s" % [str(forma), str(potencia)])
 	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
-	var con_interruptor_apagado: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
+	# 26/12/2026: la barrera ya no tiene trazo (el rombo es de Posición), así que no vuelve ni con el interruptor apagado ni en el lab; la altura, que sí se dibuja, sí vuelve.
+	var con_interruptor_apagado: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_FORMA).has("altura") and not _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
 	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = true
 	_lr.modo_demo = false
-	var fuera_de_demo: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
+	var fuera_de_demo: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_FORMA).has("altura") and not _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
 	_lr.modo_demo = true
-	_ok("1 con el interruptor apagado, o fuera de la demo (lab), la barrera vuelve al catálogo", con_interruptor_apagado and fuera_de_demo)
+	_ok("1 con el interruptor apagado, o fuera de la demo (lab), la altura vuelve al catálogo y la barrera (sin trazo) no", con_interruptor_apagado and fuera_de_demo)
 	_ok("1 se abre con la acción del libro", _lr.accion_abrir == "libro" and _lr.en_juego())
 	_ok("1 el libro de siempre sigue montado (y cerrado)", lanzador.libro != null and not bool(lanzador.libro.get("is_open")))
 	_ok("1 la hoja de las notas se carga", _lr.hoja_nota() != null)

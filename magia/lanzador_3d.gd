@@ -135,7 +135,7 @@ const PROGRESIONES: Dictionary = {
 	# Se elige con `mundo.kit = "pruebas"`; el Bosque3D no quita ni bloquea nada de esto (solo desbloquea, y es idempotente).
 	# 8/12/2026: + ᚱ raido (el pulso de la demo; antes solo llegaba por cofre y un nivel de pruebas no podía tener a la vez repetición, perforar y pulso: láminas de fuego del bosque, puzle 20).
 	"pruebas": {"sellos": ["fuego", "agua", "viento", "tierra", "rayo", "hielo"],
-		"glifos": ["flecha", "barrera", "haz", "muro", "altura", "levitacion", "repeticion", "rebote", "pulso", "perforar", "retorno", "buscar", "retardo", "suelo", "raido"],
+		"glifos": ["flecha", "barrera", "haz", "muro", "altura", "levitacion", "repeticion", "rebote", "pulso", "perforar", "retorno", "buscar", "retardo", "suelo", "raido", "posicion"],      # 26/12/2026: + posicion, que ya se dibuja (el rombo ᛜ); la barrera sigue para los laboratorios, sin trazo
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado"},
 	# 27/10: la Gruta Batida (docs/GRUTA_BATIDA.md), el nivel de la BARRERA: tres elementos (fuego, tierra, hielo) y solo flecha, barrera y línea, para que cada puzle se lea como «¿dónde y de qué levanto la barrera?».
 	# El cofre del final da ᛉ permanencia (la barrera que dura).

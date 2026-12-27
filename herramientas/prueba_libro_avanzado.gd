@@ -153,14 +153,14 @@ func _glifos(l: Lanzador3D, libro: Control) -> void:
 	l.clear_sequence()
 	var zg: Vector2 = libro._on_page(libro._av()["zona_glifos"]["centro"])
 	var sector: Vector2 = libro._sector_of_point(zg)
-	l.add_gesture(_dibujar(String(TrazosRectos.SELLOS["barrera"])), sector)
-	_ok(_glifo_en(l, 0) == "barrera", "el primer glifo dibujado en la zona de glifos va al hueco 1 de la corona", _glifo_en(l, 0))
+	l.add_gesture(_dibujar(String(TrazosRectos.SELLOS["posicion"])), sector)      # 26/12: el rombo es de Posición (la barrera ya no tiene trazo)
+	_ok(_glifo_en(l, 0) == "posicion", "el primer glifo dibujado en la zona de glifos va al hueco 1 de la corona", _glifo_en(l, 0))
 	sector = libro._sector_of_point(zg)
 	_ok(sector.is_equal_approx(Grimorio.dir_corona(1)), "con el hueco 1 ocupado, la zona de glifos apunta ya al 2")
 	l.add_gesture(_dibujar(String(TrazosRectos.SELLOS["rebote"])), sector)
-	_ok(_glifo_en(l, 1) == "rebote" and _glifo_en(l, 0) == "barrera", "el segundo va al hueco 2 y el primero se queda", "%s / %s" % [_glifo_en(l, 0), _glifo_en(l, 1)])
+	_ok(_glifo_en(l, 1) == "rebote" and _glifo_en(l, 0) == "posicion", "el segundo va al hueco 2 y el primero se queda", "%s / %s" % [_glifo_en(l, 0), _glifo_en(l, 1)])
 	l.undo_last()
-	_ok(_glifo_en(l, 1) == "" and _glifo_en(l, 0) == "barrera" and libro._sector_of_point(zg).is_equal_approx(Grimorio.dir_corona(1)), "deshacer libera el hueco 2 y el siguiente glifo vuelve a ir ahí")
+	_ok(_glifo_en(l, 1) == "" and _glifo_en(l, 0) == "posicion" and libro._sector_of_point(zg).is_equal_approx(Grimorio.dir_corona(1)), "deshacer libera el hueco 2 y el siguiente glifo vuelve a ir ahí")
 	# Un sello dibujado en la zona de glifos NO es un elemento: se compara solo con glifos.
 	var antes: Dictionary = l.pages[0].duplicate()
 	l.feedback_text = ""

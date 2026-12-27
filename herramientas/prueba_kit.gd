@@ -113,7 +113,8 @@ func _bosque() -> void:
 	# R3 (17/10): `tamano` se retira (cada eje tiene su glifo), así que el kit de pruebas tiene ocho glifos y no nueve.
 	# 30/10 (d534287c, base de datos F0–F4): el kit gana perforar, retorno, buscar y retardo: doce glifos.
 	# Después entró ᛒ suelo (PROGRESIONES["pruebas"] lleva 13): trece glifos. 8/12/2026: + ᚱ raido, catorce.
-	_ok("3 quince glifos (sin tamano, con suelo y raido; 10/12: la línea cuenta como dos, haz y muro)", Repertoire.active_sigils().size() == 15 and Repertoire.active_sigils().has("raido") and Repertoire.active_sigils().has("suelo") and not Repertoire.active_sigils().has("tamano"), str(Repertoire.active_sigils()))
+	# 26/12/2026: + ᛜ posicion (ya se dibuja: el rombo), dieciséis.
+	_ok("3 dieciséis glifos (sin tamano, con suelo, raido y posicion; 10/12: la línea cuenta como dos, haz y muro)", Repertoire.active_sigils().size() == 16 and Repertoire.active_sigils().has("raido") and Repertoire.active_sigils().has("suelo") and Repertoire.active_sigils().has("posicion") and not Repertoire.active_sigils().has("tamano"), str(Repertoire.active_sigils()))
 	_ok("3 tres páginas, seis glifos por página", Repertoire.max_pages == 3 and Repertoire.max_sigils_per_page == 6)
 	_ok("3 el libro de «pruebas» es el avanzado (12/11: el de los dos círculos de dibujo es el oficial; ya no hay progresión con libro «» ni «bosque»)", Repertoire.libro == "avanzado")
 	for k in Lanzador3D.PROGRESIONES:

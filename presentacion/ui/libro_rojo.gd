@@ -87,14 +87,20 @@ const SOMBRA_CAPAS: int = 6                                          ## la sombr
 ## salen bloqueadas: se ve que hay más. Abajo, la FICHA del elegido (H8): nombre, una frase, con qué vale y su trazo animado, con «Practicar».
 ## Consulta y práctica, nunca inscripción: aquí se dibuja.
 const FAMILIA_SELLOS: Array = ["fuego", "agua", "tierra", "viento", "rayo", "hielo"]
-const FAMILIA_FORMA: Array = ["flecha", "haz", "muro", "altura", "pulso", "permanencia", "rebote", "buscar", "repeticion", "retorno"]
+const FAMILIA_FORMA: Array = ["flecha", "haz", "muro", "altura", "pulso", "permanencia", "rebote", "buscar", "repeticion", "retorno", "posicion"]      # 26/12/2026: + posicion (ya tiene runa: el rombo)
 const FAMILIA_POTENCIA: Array = ["barrera", "raido", "perforar", "suelo", "retardo"]
 ## 8/12/2026 (Pablo: «barrera va a dejar de usarse»): en la demo el catálogo no enseña los glifos que la demo ya no entrega (`Repertoire.GLIFOS_FUERA_DE_DEMO`:
 ## barrera y altura, interruptor `DEMO_SIN_BARRERA_NI_ALTURA` del 28/11). En el lab (fuera de la demo) se ve todo, porque su código sigue vivo.
+## 26/12/2026: lo que no tiene trazo no se enseña en ningún libro (la barrera, desde que el rombo es de Posición: `_con_trazo`).
 func familia_catalogo(familia: Array) -> Array:
+	var dibujables: Array = _con_trazo(familia)
 	if not modo_demo or not Repertoire.DEMO_SIN_BARRERA_NI_ALTURA:
-		return familia
-	return familia.filter(func(g: Variant) -> bool: return not Repertoire.GLIFOS_FUERA_DE_DEMO.has(String(g)))
+		return dibujables
+	return dibujables.filter(func(g: Variant) -> bool: return not Repertoire.GLIFOS_FUERA_DE_DEMO.has(String(g)))
+
+
+func _con_trazo(familia: Array) -> Array:
+	return familia.filter(func(g: Variant) -> bool: return TrazosRectos.tiene_trazo(String(g), FAMILIA_SELLOS.has(String(g))))
 const FAMILIA_CONDICIONES: Array = ["al impactar", "al acabar", "a la vez", "al rebotar"]
 ## Los textos de la ficha (frase, con qué vale, verbo) viven en `FichasGlifo` (23/11): son PROVISIONALES y los decide Pablo. Aquí solo van estos dos envoltorios.
 ## `ficha_de` devuelve [frase (una sola, la misma de la lámina), con qué vale].
@@ -616,7 +622,7 @@ func ids_de_tab(tab: String) -> Array:
 
 
 ## 22/12/2026 (Pablo: «una sola forma por hechizo»; categorías de `Sigils.CATEGORIAS`): lo que se apunta en una hoja, agrupado como [[rótulo, [ids]], …]. Sellos: un solo grupo sin
-## rótulo. Glifos: una categoría por grupo, en el orden de la tabla, y sin las categorías donde no se conoce nada; lo que la tabla no clasifica (barrera) va al final bajo «Otros».
+## rótulo. Glifos: una categoría por grupo, en el orden de la tabla, y sin las categorías donde no se conoce nada; lo que la tabla no clasifica va al final bajo «Otros» (hoy nada: la barrera ya no tiene trazo).
 ## `completo` = también los que faltan de cada categoría con algo conocido (el catálogo los enseña con candado).
 func grupos_de_tab(tab: String, completo: bool = false) -> Array:
 	if tab == "sellos":
@@ -653,7 +659,7 @@ func hojas_notas() -> Array:
 ## Lo que puede llegar a tener el personaje en una hoja: todo el catálogo en el lab; en la demo solo lo que la demo entrega (3 sellos y sus glifos), para que el
 ## «N por descubrir» no cuente viento, rayo, hielo ni glifos que la demo no da.
 func universo_de_tab(tab: String) -> Array:
-	var fuente: Array = FAMILIA_SELLOS if tab == "sellos" else (FAMILIA_FORMA + FAMILIA_POTENCIA if tab == "glifos" else [])
+	var fuente: Array = _con_trazo(FAMILIA_SELLOS if tab == "sellos" else (FAMILIA_FORMA + FAMILIA_POTENCIA if tab == "glifos" else []))
 	if not modo_demo:
 		return fuente
 	var permitidos: Array = UNIVERSO_DEMO_SELLOS if tab == "sellos" else UNIVERSO_DEMO_GLIFOS

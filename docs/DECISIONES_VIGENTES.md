@@ -1,4 +1,4 @@
-# Decisiones vigentes de Magic Symbols (al 21/12/2026)
+# Decisiones vigentes de Magic Symbols (al 26/12/2026)
 
 **Qué es esto.** Lo que Pablo ha decidido y sigue valiendo hoy, por tema, en una sola página. Sirve para no volver a preguntar ni a trabajar sobre decisiones que ya se cambiaron.
 
@@ -55,8 +55,16 @@
 - **La riqueza de los puzles crece con la ruta** (22/12): la cueva puede ser sencilla; conforme se ganan glifos se añade complejidad a las soluciones.
 - **Sensación de los golpes** (22/12): la build del playtest sale con ella encendida (valor de fábrica).
 - **Una sola forma por hechizo** (22/12): dos glifos geométricos distintos (categoría Forma) no coexisten. Amplía a toda la categoría el «Haz o Muro» del 10/12. Repetir el mismo sí vale (muro de dos o tres rayas).
-- **Posición** (11/12): será una runa del futhark sin uso; la propone Claude. **También bajo los pies** (24/12, variante B de la sala de prueba): elegida, sin radio por glifo ni Altura 2. Montada con interruptor (`Lanzador3D.POSICION_BAJO_PIES`), sin jugar; se prueba con `tools/probar_posicion_pies.cmd`. Medido: para subir a una cornisa no hace falta, tierra + suelo ya basta.
+- **Posición** (11/12 y 26/12): su runa es **Ingwaz (ᛜ), el rombo**, que dejó libre la Barrera; se dibuja en el libro como cualquier glifo. **También bajo los pies** (24/12, variante B de la sala de prueba): elegida, sin radio por glifo ni Altura 2. Montada con interruptor (`Lanzador3D.POSICION_BAJO_PIES`), sin jugar; se prueba con `tools/probar_posicion_pies.cmd`. Medido: para subir a una cornisa no hace falta, tierra + suelo ya basta.
 - **Dibujo del glifo de Suelo** (26/12, Pablo: «en vez del simbolo de la runa usaria un fuego en el grid o dejaria el agua mojada»): sin runa; la casilla arde o queda mojada, y en un futuro será la base de columnas de fuego, agua y otros elementos. Elegida la D y montada para fuego y agua con interruptor (`GlifoSueloVfx.CASILLA_VIVA`), sin jugar; se prueba con `tools/probar_posicion_pies.cmd` (X y Y). Los demás elementos siguen con la runa.
+- **Runas: qué es cada una** (26/12, tras medir el «Atlas de runas» de Pablo contra el reconocedor del libro; detalle en el diario):
+  - **Criterio:** las runas de la jugadora son las sencillas; las complejas quedan para enemigos y cinemáticas. Todas las de la jugadora son de tramos rectos (así las lee el libro).
+  - **Carga** sigue siendo la **Z**. Ear (ᛠ) no: con ganchos cortos el libro la lee como Altura.
+  - **Hielo = Naudiz (ᚾ)** y **Tierra = Ehwaz (ᛖ)**: oficiales las que ya se dibujaban. Mannaz (ᛗ) queda libre para enemigos o cinemáticas (se parece a Rebote).
+  - **Veneno** (enemigos) **= Hagalaz (ᚺ)**, la runa de su icono. Wunjo (ᚹ) se queda sin uso: para el libro es el mismo trazo que Perforar.
+  - **Vuelve (Retorno) = Jera (ᛃ) de dos ganchos.** Naturaleza y Luz se quedan sin runa propia hasta que hagan falta.
+  - **Tiempo = Othala (ᛟ)**, solo cinemáticas: para el libro es el mismo trazo que el rombo de Posición, así que no puede ser dibujable.
+  - Del Futhorc, Æsc y Calc no valen para la jugadora (idénticas a Buscar y a Altura); Yr queda a un paso de Altura. Os, Ac y Gar no chocan.
 
 ## 3. Niveles
 
@@ -139,6 +147,10 @@
 
 | Antes | Ahora | Desde |
 |---|---|---|
+| Posición sin runa («la propone Claude», 11/12) | Ingwaz (ᛜ), el rombo | 26/12 |
+| El rombo (ᛜ) es la Barrera | El rombo es Posición; la Barrera, retirada, no tiene runa ni trazo | 26/12 |
+| Catálogo: Hielo = Hagalaz, Tierra = Mannaz, Veneno = Wunjo | Hielo = Naudiz, Tierra = Ehwaz, Veneno = Hagalaz; Mannaz y Wunjo sin uso | 26/12 |
+| Vuelve se dibuja con un «<» provisional; Jera también es Naturaleza y Dagaz también Luz | Vuelve = Jera de dos ganchos; Naturaleza y Luz sin runa propia | 26/12 |
 | Bosque 02 → Monte Sumicio → Bosque 03 → Canouro | Bosque 02 → puesto de Leonardo → Canouro → Monte Sumicio (storyboard) | 22/12 |
 | La fanfarria (o una gota) en cada gota de tinta | Un sonido de recoger muy sutil por tanda | 22/12 |
 | Tinta máxima: brillo cristalino, solo con animación (6/12); trinos y secado, los de siempre (6/12) | Kalimba que sube; trino grabado; soplo suave | 22/12 |

@@ -38,6 +38,8 @@ const FICHAS: Dictionary = {
 	"perforar": {"verbo": "Atraviesa", "frase": "Sigue de largo tras el primer golpe.", "bases": "flecha, haz"},
 	"suelo": {"verbo": "Planta", "frase": "Se planta a tus pies.", "bases": "cualquier elemento"},
 	"retardo": {"verbo": "Carga", "frase": "Espera y sale más fuerte.", "bases": "cualquier forma"},
+	# 26/12/2026 (MS-1026): Posición ya se dibuja (el rombo). Textos PROVISIONALES: los decide Pablo.
+	"posicion": {"verbo": "Sitúa", "frase": "Nace donde señalas.", "bases": "cualquier forma"},
 }
 
 

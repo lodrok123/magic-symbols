@@ -47,7 +47,7 @@ const ELEMENTS: PackedStringArray = [
 ## lleva la barra abajo y el otro la punta arriba.
 const SIGILS: PackedStringArray = [
 	"flecha",      # flecha apuntando a la derecha
-	"barrera",     # círculo cerrado
+	"barrera",     # círculo cerrado ($P antiguo). Retirada del juego el 8/12; el 26/12/2026 cede el rombo a `posicion`: sin runa ni trazo (el código sigue para laboratorios)
 	"levitacion",  # flecha hacia arriba
 	"repeticion",  # dos triángulos: multiplica lo que haya en su sector
 	"amplificar",  # multiplica el daño y sube la intensidad del efecto
@@ -66,7 +66,7 @@ const SIGILS: PackedStringArray = [
 	"retorno",     # ᛃ jera (30/10, H5): el proyectil vuelve al acabar la ida. Sin muestras ni PNG todavía
 	"buscar",      # ᚨ ansuz (30/10, H5): el proyectil gira hacia el enemigo más cercano. Sin muestras hasta que Pablo las grabe con G
 	"suelo",       # ᛒ berkana (18/11, diseño de Pablo): el hechizo se PLANTA a los pies de la jugadora (28/11; en la apuntada solo con posición) (plataforma, capa o trampa según el elemento). Sin muestras hasta que Pablo las grabe con G
-	"posicion",    # 8/12/2026: el hechizo NACE donde señalas (a ≤ 3 casillas; `Hechizo.en_punto`). Es glifo del libro para que un nivel pueda darlo (`Repertoire.unlock_sigil`, lista de runas del nivel): SIN dibujo, icono ni muestras todavía (la Sala del Chamán ya lo usaba)
+	"posicion",    # 8/12/2026: el hechizo NACE donde señalas (a ≤ 3 casillas; `Hechizo.en_punto`). Es glifo del libro para que un nivel pueda darlo (`Repertoire.unlock_sigil`, lista de runas del nivel). 26/12/2026: ya tiene dibujo, el rombo ᛜ (icono `glyphs/barrera.png`); sin muestras $P todavía
 ]
 
 ## El orden en que las teclas 1..9 los seleccionan al grabar. Primero
@@ -77,7 +77,7 @@ const RECORDABLE: PackedStringArray = [
 	"flecha", "barrera", "levitacion", "repeticion", "amplificar",
 	"rebote", "retardo", "pulso", "atraccion", "espejo",
 	# 16/10 (biblia de runas de Pablo): también se graban los que aún no lanzan nada, para tenerlos listos (assets, enemigos, señuelos).
-	"linea", "veneno", "naturaleza", "sombra", "luz", "perforar", "retorno", "buscar", "raido", "permanencia", "suelo", "posicion",       # 8/12: «posicion» sin dibujo aún (se podrá grabar con G cuando Pablo lo diseñe) · 18/11: «berkana» pasa a ser el glifo «suelo» (el id de las muestras es el del glifo)
+	"linea", "veneno", "naturaleza", "sombra", "luz", "perforar", "retorno", "buscar", "raido", "permanencia", "suelo", "posicion",       # 26/12: «posicion» ya se dibuja (el rombo ᛜ); se podrá grabar con G · 18/11: «berkana» pasa a ser el glifo «suelo» (el id de las muestras es el del glifo)
 ]
 
 ## --- BIBLIA DE RUNAS (16/10, lámina de Pablo: 24 runas del futhark antiguo) ---
@@ -86,37 +86,40 @@ const RECORDABLE: PackedStringArray = [
 ##   uso: "cinematico" (20/10: la runa del tiempo; solo eventos de nivel o de guion, el jugador no la traza ni se reconoce; no está en ELEMENTS) · "elemento" (núcleo) · "sello" (sector) · "enemigos" (la usan ellos, el jugador no la traza) · "asset" (decora: aún sin
 ##        hechizo) · "libre" (sin asignar: puede usarse más adelante).
 ## No todas las de `uso` sello/elemento están ya en el juego con esa forma: Pablo regraba las plantillas con G. Las de uso "asset" y
-## "libre" no están en ELEMENTS ni SIGILS, así que aunque se graben no compiten en el reconocimiento.
+## "libre" no están en ELEMENTS ni SIGILS, así que aunque se graben no compiten en el reconocimiento. Un `futhark` vacío = sin runa propia.
+## 26/12/2026 (Pablo, MS-1025 a MS-1030): las runas de la jugadora son las más sencillas; las que se les parecen quedan para enemigos, cinemáticas o libres (`wunjo`, `mannaz`).
 const BIBLIA: Dictionary = {
 	"repeticion": {"futhark": "ᚠ", "nombre_runa": "fehu", "uso": "sello"},
 	# 24/11 (Pablo): rebote pasa a ᛞ dagaz («el día»: la luz que se refleja). Antes figuraba como ᚢ uruz, igual que viento.
 	"rebote":     {"futhark": "ᛞ", "nombre_runa": "dagaz", "uso": "sello"},
 	"perforar":   {"futhark": "ᚦ", "nombre_runa": "thurisaz", "uso": "sello"},      # 30/10 (H5): antes «thurisaz», libre. El id es el del glifo (perforar), la runa sigue siendo thurisaz
 	"buscar":     {"futhark": "ᚨ", "nombre_runa": "ansuz", "uso": "sello"},         # 30/10 (H5): antes «ansuz», libre
-	"retorno":    {"futhark": "ᛃ", "nombre_runa": "jera", "uso": "sello"},          # 30/10 (H5): ᛃ jera era «naturaleza» (asset); Pablo la dedica al retorno. «naturaleza» se deja como estaba (pendiente de decidir)
+	"retorno":    {"futhark": "ᛃ", "nombre_runa": "jera", "uso": "sello"},          # 30/10 (H5): ᛃ jera era «naturaleza» (asset); Pablo la dedica al retorno. 26/12: se dibuja como la Jera de dos ganchos
 	"raido":      {"futhark": "ᚱ", "nombre_runa": "raido", "uso": "sello"},       # 23/10: antes «libre»; es el glifo «pulso» (parámetro `resuena`, PLAN_PULSO_RESONANTE)
 	"fuego":      {"futhark": "ᚲ", "nombre_runa": "kenaz", "uso": "elemento"},
 	"pulso":      {"futhark": "ᚷ", "nombre_runa": "gebo", "uso": "sello"},       # 23/10: el jugador lo ve como «crecer» (Sigils.NOMBRE_VISIBLE); el id y las muestras no cambian
-	"veneno":     {"futhark": "ᚹ", "nombre_runa": "wunjo", "uso": "enemigos"},
-	"hielo":      {"futhark": "ᚺ", "nombre_runa": "hagalaz", "uso": "elemento"},
+	"veneno":     {"futhark": "ᚺ", "nombre_runa": "hagalaz", "uso": "enemigos"},    # 26/12/2026 (MS-1028): deja Wunjo; `veneno.png` ya es Hagalaz (dos palos y una diagonal)
+	"wunjo":      {"futhark": "ᚹ", "nombre_runa": "wunjo", "uso": "libre"},         # 26/12: sin uso; para el reconocedor es el mismo trazo que ᚦ perforar (palo y pico): no dársela a la jugadora
+	"hielo":      {"futhark": "ᚾ", "nombre_runa": "naudiz", "uso": "elemento"},     # 26/12/2026 (MS-1027): oficial la runa que ya se dibuja
 	"linea":      {"futhark": "ᛁ", "nombre_runa": "isa", "uso": "sello"},
 	"haz":        {"futhark": "ᛁ", "nombre_runa": "isa", "uso": "sello"},       # 10/12: ᛁ partida en dos glifos (haz horizontal y muro vertical): la misma runa, dos usos
 	"muro":       {"futhark": "ᛁ", "nombre_runa": "isa", "uso": "sello"},
-	"naturaleza": {"futhark": "ᛃ", "nombre_runa": "jera", "uso": "asset"},
+	"naturaleza": {"futhark": "", "nombre_runa": "", "uso": "asset"},               # 26/12/2026 (MS-1030): sin runa propia (Jera es de Retorno)
 	"flecha":     {"futhark": "ᛇ", "nombre_runa": "eihwaz", "uso": "sello"},
 	"sombra":     {"futhark": "ᛈ", "nombre_runa": "perthro", "uso": "asset"},
 	"permanencia": {"futhark": "ᛉ", "nombre_runa": "algiz", "uso": "sello"},       # antes «algiz», libre (ESPEC_HECHIZO §3, decidido el 19/10)
 	"rayo":       {"futhark": "ᛊ", "nombre_runa": "sowilo", "uso": "elemento"},
 	"levitacion": {"futhark": "ᛏ", "nombre_runa": "tiwaz", "uso": "sello"},
 	"suelo":      {"futhark": "ᛒ", "nombre_runa": "berkana", "uso": "sello"},      # 18/11 (diseño de Pablo): antes «berkana», libre. El id es el del glifo (suelo), la runa sigue siendo berkana
-	"posicion":   {"futhark": "", "nombre_runa": "sin runa asignada", "uso": "sello"},       # 8/12: sin runa ni dibujo todavía: Pablo tiene que elegirlos (ver `SIGILS`)
-	"tierra":     {"futhark": "ᛗ", "nombre_runa": "mannaz", "uso": "elemento"},
+	"posicion":   {"futhark": "ᛜ", "nombre_runa": "ingwaz", "uso": "sello"},         # 26/12/2026 (Pablo, MS-1026): el rombo, que era de la barrera
+	"tierra":     {"futhark": "ᛖ", "nombre_runa": "ehwaz", "uso": "elemento"},      # 26/12/2026 (MS-1027): oficial la M que ya se dibuja
+	"mannaz":     {"futhark": "ᛗ", "nombre_runa": "mannaz", "uso": "libre"},        # 26/12: reservada para enemigos o cinemáticas; se parece a ᛞ Rebote: no dársela a la jugadora
 	"viento":     {"futhark": "ᚢ", "nombre_runa": "uruz (variante de lados rectos, lámina aparte)", "uso": "elemento"},
 	"agua":       {"futhark": "ᛚ", "nombre_runa": "laguz", "uso": "elemento"},
-	"barrera":    {"futhark": "ᛜ", "nombre_runa": "ingwaz", "uso": "sello"},
+	"barrera":    {"futhark": "", "nombre_runa": "", "uso": "sello"},                # retirada del juego el 8/12; el 26/12/2026 cede el rombo ᛜ a Posición (sin runa ni trazo)
 	"tiempo":     {"futhark": "ᛟ", "nombre_runa": "othala", "uso": "cinematico"},
-	# 24/11: ᛞ dagaz es ahora de REBOTE. Si la luz llega a ser jugable habrá que darle otra runa.
-	"luz":        {"futhark": "ᛞ", "nombre_runa": "dagaz", "uso": "asset"},
+	# 26/12/2026 (MS-1030): sin runa propia (ᛞ Dagaz es de REBOTE desde el 24/11). Si la luz llega a ser jugable habrá que darle otra.
+	"luz":        {"futhark": "", "nombre_runa": "", "uso": "asset"},
 }
 
 

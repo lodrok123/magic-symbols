@@ -60,6 +60,9 @@ func _escenario() -> void:
 	_lr.abrir()
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
+	# 26/12/2026: el rombo es de Posición (la barrera se queda sin trazo); el kit del lab no la trae, se le da aquí.
+	Repertoire.unlock_sigil("posicion")
+	_ok("1 la jugadora conoce Posición", Repertoire.sigil_active("posicion"))
 
 	# 2 · Sello en el núcleo y glifo en un hueco, por el reconocedor de siempre.
 	_lr.elegir_destino("nucleo")
@@ -181,7 +184,7 @@ func _escenario() -> void:
 
 	# 8 · Las polilíneas de la tinta y los libros de siempre.
 	var dentro: bool = true
-	for n in ["fuego", "agua", "tierra", "flecha", "barrera", "repeticion", "linea_x", "haz", "muro", "suelo"]:
+	for n in ["fuego", "agua", "tierra", "flecha", "posicion", "repeticion", "linea_x", "haz", "muro", "suelo"]:
 		var polis: Array = LibroRojo.polilineas(n)
 		dentro = dentro and not polis.is_empty()
 		for poli in polis:
@@ -213,8 +216,13 @@ func _escenario() -> void:
 	_ok("9 cada runa activa (pequeña, media y grande, con temblor) se reconoce tras rectificar: %d/%d (≥ 95 %%)" % [bien, total], total > 0 and float(bien) >= 0.95 * float(total), "fallan: " + ", ".join(malos))
 	_lr.elegir_destino("hueco:0")
 	lanzador.clear_sequence()
-	_lr.cerrar_gesto(_trazos("barrera"))
-	_ok("9 cada intento queda apuntado (PlayLog «libro_rojo_trazo»): qué se esperaba, qué se leyó y si entró", String(_lr.ultimo_intento.get("espera", "")) == "glifo" and String(_lr.ultimo_intento.get("leido", "")) == "barrera" and _lr.ultimo_intento.has("aceptado"), str(_lr.ultimo_intento))
+	var ok_pos: bool = _lr.cerrar_gesto(_trazos("posicion"))
+	var pos_en_pagina: bool = false
+	for comp in (_ficha()["components"] as Array):
+		if (comp["sigils"] as Array).has("posicion"):
+			pos_en_pagina = true
+	_ok("9 el rombo dibujado entra en la página como Posición", ok_pos and pos_en_pagina, str(_ficha()["components"]))
+	_ok("9 cada intento queda apuntado (PlayLog «libro_rojo_trazo»): qué se esperaba, qué se leyó y si entró", String(_lr.ultimo_intento.get("espera", "")) == "glifo" and String(_lr.ultimo_intento.get("leido", "")) == "posicion" and _lr.ultimo_intento.has("aceptado"), str(_lr.ultimo_intento))
 
 	# 10 · AYUDA AL DIBUJO: practicar un símbolo del catálogo no lo inscribe.
 	var antes_pr: String = str(_ficha()["components"])
@@ -229,22 +237,23 @@ func _escenario() -> void:
 	var en_tabla: bool = true
 	for id in todos:
 		en_tabla = en_tabla and Sigils.GLIFOS.has(Sigils.glifo_v2(String(id))) or String(id) == "linea" or String(id) == "haz" or String(id) == "muro" or String(id) == "altura"
-	_ok("10b FORMA (10: ᛁ partida en haz y muro) y POTENCIA (5) son glifos del juego", LibroRojo.FAMILIA_FORMA.size() == 10 and LibroRojo.FAMILIA_POTENCIA.size() == 5 and en_tabla)
+	_ok("10b FORMA (11: ᛁ partida en haz y muro, y ᛜ posición) y POTENCIA (5) son glifos del juego", LibroRojo.FAMILIA_FORMA.size() == 11 and LibroRojo.FAMILIA_POTENCIA.size() == 5 and en_tabla)
+	_ok("10b la barrera, sin trazo, no sale ni en el catálogo ni en las notas aunque se conozca; Posición sí", LibroRojo.conocido("barrera") and not _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera") and not _lr.ids_de_tab("glifos").has("barrera") and _lr.familia_catalogo(LibroRojo.FAMILIA_FORMA).has("posicion") and _lr.ids_de_tab("glifos").has("posicion"), str(_lr.ids_de_tab("glifos")))
 	_ok("10b FORMA son los que no suben el daño (B9a) y POTENCIA los que sí (salvo ᛃ, sin decidir)",
 		LibroRojo.FAMILIA_POTENCIA.all(func(g): return Sigils.cuenta_dano(String(g))) and ["flecha", "pulso", "permanencia", "rebote", "buscar", "repeticion"].all(func(g): return not Sigils.cuenta_dano(String(g))))
 	_ok("10b cada símbolo de las familias tiene su ficha", (LibroRojo.FAMILIA_SELLOS + todos).all(func(g): return FichasGlifo.FICHAS.has(String(g))))
 	_ok("10b lo que no se tiene sale bloqueado (ᛉ permanencia no está en el kit de pruebas)", not LibroRojo.conocido("permanencia") and LibroRojo.conocido("flecha"))
 	var antes_cat: String = str(_ficha()["components"])
 	_lr._pulsar("catalogo")
-	_lr._pulsar("cat:barrera")
-	_ok("10b clic en un símbolo elige su ficha, sin cerrar el catálogo ni inscribir", _lr.sel_catalogo == "barrera" and _lr.catalogo_abierto and str(_ficha()["components"]) == antes_cat)
+	_lr._pulsar("cat:posicion")
+	_ok("10b clic en un símbolo elige su ficha, sin cerrar el catálogo ni inscribir", _lr.sel_catalogo == "posicion" and _lr.catalogo_abierto and str(_ficha()["components"]) == antes_cat)
 	_lr._pulsar("cat:permanencia")
 	_lr._pulsar("practicar_sel")
 	_ok("10b «Practicar» no hace nada con un símbolo bloqueado", _lr.practica == "" and _lr.catalogo_abierto)
-	_lr._pulsar("cat:barrera")
+	_lr._pulsar("cat:posicion")
 	_lr._pulsar("practicar_sel")
-	_ok("10b «Practicar» con uno conocido lo lleva a la zona de trazado y cierra el catálogo", _lr.practica == "barrera" and not _lr.catalogo_abierto)
-	_ok("10b y queda entre los recientes (la chuleta mínima, como mucho 4)", _lr.recientes.size() <= 4 and String(_lr.recientes[0]) == "barrera", str(_lr.recientes))
+	_ok("10b «Practicar» con uno conocido lo lleva a la zona de trazado y cierra el catálogo", _lr.practica == "posicion" and not _lr.catalogo_abierto)
+	_ok("10b y queda entre los recientes (la chuleta mínima, como mucho 4)", _lr.recientes.size() <= 4 and String(_lr.recientes[0]) == "posicion", str(_lr.recientes))
 	_lr._pulsar("sin_practica")
 
 	# 11 · ANIDACIÓN EDITABLE: sello y glifos del hijo, condición, tope de 6 en total, mover y guardar.
@@ -261,8 +270,8 @@ func _escenario() -> void:
 	_ok("11 el sello del hijo se dibuja y se escribe (agua)", ok_hijo and String(_lr.hijo()["elemento"]) == "agua", _lr.aviso)
 	_lr.elegir_destino("hijo_hueco:1")
 	_ok("11 «Hijo · hueco 2»", _lr.texto_destino() == "Hijo · hueco 2", _lr.texto_destino())
-	var ok_hg: bool = _lr.cerrar_gesto(_trazos("barrera"))
-	_ok("11 un glifo en el hueco 2 del hijo (barrera)", ok_hg and String((_lr.hijo()["glifos"] as Array)[1]) == "barrera", _lr.aviso)
+	var ok_hg: bool = _lr.cerrar_gesto(_trazos("posicion"))
+	_ok("11 un glifo en el hueco 2 del hijo (posición)", ok_hg and String((_lr.hijo()["glifos"] as Array)[1]) == "posicion", _lr.aviso)
 	_lr.elegir_destino("hijo_hueco:2")
 	var ok_hl: bool = _lr.cerrar_gesto([PackedVector2Array([Vector2(300, 400), Vector2(360, 400), Vector2(420, 400), Vector2(480, 400)])])
 	_ok("11 la raya también vale en el hijo (ᛁ)", ok_hl and String((_lr.hijo()["glifos"] as Array)[2]).begins_with("linea"), str(_lr.hijo()["glifos"]))
@@ -304,8 +313,8 @@ func _escenario() -> void:
 	_lr.elegir_destino("hueco:0")
 	_ok("12 solo apunta lo que se conoce, y cuenta lo que falta", not _lr.ids_de_tab("glifos").has("permanencia") and _lr.ids_de_tab("glifos").has("flecha") and _lr.por_descubrir("glifos") >= 1, "faltan %d" % _lr.por_descubrir("glifos"))
 	_ok("12 cada runa de las notas tiene su verbo", (_lr.ids_de_tab("sellos") + _lr.ids_de_tab("glifos")).all(func(g): return FichasGlifo.FICHAS.has(String(g))))
-	# En vivo: medio rombo (los dos primeros tramos de ◇) deja viva la barrera y apaga lo que ya no puede salir.
-	var rombo: Array = _trazos("barrera")
+	# En vivo: medio rombo (los dos primeros tramos de ᛜ) deja viva Posición y apaga lo que ya no puede salir.
+	var rombo: Array = _trazos("posicion")
 	var medio := PackedVector2Array()
 	var pts_r: PackedVector2Array = rombo[0]
 	for j in range(int(pts_r.size() * 0.5)):
@@ -316,10 +325,10 @@ func _escenario() -> void:
 	for g in _lr.ids_de_tab("glifos"):
 		if not _lr.candidato_vivo(String(g)):
 			apagados += 1
-	_ok("12 a medio dibujar, la barrera sigue viva y otras se apagan", _lr.candidato_vivo("barrera") and apagados > 0, "apagadas %d" % apagados)
+	_ok("12 a medio dibujar, Posición sigue viva y otras se apagan", _lr.candidato_vivo("posicion") and apagados > 0, "apagadas %d" % apagados)
 	_lr._trazos = rombo
 	_lr.actualizar_candidatos()
-	_ok("12 con el rombo entero, la barrera va ganando (✓)", _lr.candidato_lider() == "barrera", _lr.candidato_lider())
+	_ok("12 con el rombo entero, Posición va ganando (✓)", _lr.candidato_lider() == "posicion", _lr.candidato_lider())
 	_lr._trazos.clear()
 	_lr.actualizar_candidatos()
 	var c_esp: Vector2 = _lr.zona_trazado()["centro"]
@@ -332,20 +341,20 @@ func _escenario() -> void:
 	_lr._trazo_rechazado = false
 	_lr.aviso = ""
 	# El cuaderno.
-	_lr._pulsar("nota:barrera")
-	_ok("12 un clic en una nota abre el CUADERNO en esa runa", _lr.catalogo_abierto and _lr.sel_catalogo == "barrera" and _lr.cuaderno_tab == "glifos")
+	_lr._pulsar("nota:posicion")
+	_ok("12 un clic en una nota abre el CUADERNO en esa runa", _lr.catalogo_abierto and _lr.sel_catalogo == "posicion" and _lr.cuaderno_tab == "glifos")
 	var antes_cu: String = str(_ficha()["components"])
 	var pc: Vector2 = _lr.caja_practica().get_center()
 	var esc_p: float = _lr.caja_practica().size.x * 0.6
 	var prac: Array = []
-	for poli in LibroRojo.polilineas("barrera"):
+	for poli in LibroRojo.polilineas("posicion"):
 		var d := PackedVector2Array()
 		for j in range(1, (poli as PackedVector2Array).size()):
 			for k in range(8):
 				d.append(pc + (poli[j - 1] as Vector2).lerp(poli[j], float(k) / 8.0) * esc_p)
 		d.append(pc + (poli[poli.size() - 1] as Vector2) * esc_p)
 		prac.append(d)
-	_ok("12 practicar la barrera en el cuaderno: «¡Bien!»", _lr.evaluar_practica(prac) and _lr.prac_resultado.begins_with("¡Bien!"), _lr.prac_resultado)
+	_ok("12 practicar Posición en el cuaderno: «¡Bien!»", _lr.evaluar_practica(prac) and _lr.prac_resultado.begins_with("¡Bien!"), _lr.prac_resultado)
 	var prac_f: Array = []
 	for poli in LibroRojo.polilineas("flecha"):
 		var d2 := PackedVector2Array()
@@ -354,7 +363,7 @@ func _escenario() -> void:
 				d2.append(pc + (poli[j - 1] as Vector2).lerp(poli[j], float(k) / 8.0) * esc_p)
 		d2.append(pc + (poli[poli.size() - 1] as Vector2) * esc_p)
 		prac_f.append(d2)
-	_ok("12 dibujar otra runa dice cuál es: «Eso es «Viaja», no «Solidez»»", not _lr.evaluar_practica(prac_f) and _lr.prac_resultado.contains("Viaja") and _lr.prac_resultado.contains("Solidez"), _lr.prac_resultado)
+	_ok("12 dibujar otra runa dice cuál es: «Eso es «Viaja», no «Sitúa»»", not _lr.evaluar_practica(prac_f) and _lr.prac_resultado.contains("Viaja") and _lr.prac_resultado.contains("Sitúa"), _lr.prac_resultado)
 	_ok("12 practicar NO toca el conjuro", str(_ficha()["components"]) == antes_cu)
 	_lr._pulsar("tabc:sellos")
 	_ok("12 las pestañas del cuaderno cambian de hoja", _lr.cuaderno_tab == "sellos")
@@ -376,7 +385,7 @@ func _escenario() -> void:
 			if String(g[0]) != "Otros":
 				bien_agrupado = bien_agrupado and String(Sigils.CATEGORIAS[pos]["titulo"]) == String(g[0]) and Sigils.categoria_de(String(id)) == String(Sigils.CATEGORIAS[pos]["id"])
 	_ok("13 los glifos conocidos salen agrupados, en el orden de la tabla y sin grupos vacíos: %s" % str(grupos.map(func(g): return g[0])), bien_agrupado, str(grupos))
-	_ok("13 y la lista plana de las notas (`ids_de_tab`) es la de los grupos, sin perder ni repetir ninguno", plano == _lr.ids_de_tab("glifos") and plano.size() == (LibroRojo.FAMILIA_FORMA + LibroRojo.FAMILIA_POTENCIA).filter(func(g): return LibroRojo.conocido(String(g))).size(), str(plano))
+	_ok("13 y la lista plana de las notas (`ids_de_tab`) es la de los grupos, sin perder ni repetir ninguno", plano == _lr.ids_de_tab("glifos") and plano.size() == _lr.familia_catalogo(LibroRojo.FAMILIA_FORMA + LibroRojo.FAMILIA_POTENCIA).filter(func(g): return LibroRojo.conocido(String(g))).size(), str(plano))
 	_ok("13 el nombre visible no cambia (carga = retardo, pulso = raido, crecer = pulso)", Sigils.nombre_visible("retardo") == "carga" and Sigils.nombre_visible("raido") == "pulso" and Sigils.nombre_visible("pulso") == "crecer")
 	var el_antes: PackedStringArray = Repertoire.active_elements()
 	var gl_antes: PackedStringArray = Repertoire.active_sigils()
@@ -434,7 +443,7 @@ func _escenario() -> void:
 	_lr._trazos = [palo]
 	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "suelo"]))
 	_ok("15 con ᛒ suelo conocida, un palo suelto puede ser su arranque: pausa larga (%.2f s)" % LibroRojo.PAUSA_GESTO_DUDA, is_equal_approx(_lr._pausa_tras_soltar(), 1.5) and LibroRojo.PAUSA_GESTO_DUDA == 1.5, str(_lr._pausa_tras_soltar()))
-	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "barrera"]))
+	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "posicion"]))
 	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "haz", "muro", "raido"]))
 	_ok("15 con los glifos de la cueva (ᚱ se enseña de un trazo) el Muro no espera la pausa larga", is_equal_approx(_lr._pausa_tras_soltar(), LibroRojo.PAUSA_GESTO), str(_lr._pausa_tras_soltar()))
 	# 16 · (22/12/2026) cerrar o pasar de página durante la espera NO tira la runa recién dibujada; un garabato sí.
@@ -462,7 +471,7 @@ func _escenario() -> void:
 	_lr.abrir()
 	lanzador.clear_sequence()
 	_lr._trazos = [palo]
-	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "barrera"]))
+	Repertoire.set_active(el_antes, PackedStringArray(["flecha", "posicion"]))
 	_ok("15 sin ninguna runa de varios trazos conocida, el palo cierra con la pausa de siempre (%.2f s)" % LibroRojo.PAUSA_GESTO, is_equal_approx(_lr._pausa_tras_soltar(), LibroRojo.PAUSA_GESTO), str(_lr._pausa_tras_soltar()))
 	Repertoire.set_active(el_antes, gl_antes)
 	_lr._trazos.clear()
