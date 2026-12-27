@@ -2,6 +2,8 @@
 
 Pedido de Pablo: analizar el combate y sus variantes, revisar los datos y proponer cambios. **Nada de esto está montado**: son propuestas, cada una con su número y su sitio en el código.
 
+> **Corregido el mismo 27/12** en `REPASO_ENEMIGOS_Y_DANO_2026-12-27.md`: una sola flecha de fuego mata a un guerrero, y es por la llama del suelo. Lo de «unas cuatro veces lo que el agua» (2.5 y P7) es falso, y P3 no serviría porque cada golpe tumba 2,7 s. Los sustituyen R1 y R2.
+
 ## 1. Qué datos hay y cuánto valen
 
 - **Registros de partida en este portátil:** 1.929 archivos (26–29/10 y 24–27/12). Casi todos son pruebas automáticas. Partidas de Pablo con combate hay ocho, 25 minutos en total. Los registros de noviembre y del 5–8/12 no están en esta máquina.

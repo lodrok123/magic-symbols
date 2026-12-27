@@ -19132,6 +19132,18 @@ Pablo: «busca el bajón de fps para ver dónde está el problema». Corrige lo 
 - **Por qué no se vio antes:** `medir_gatipedro.gd` va con `--fixed-fps`, un paso de física por fotograma, y eso esconde el atasco. Los fps se miden a tiempo real.
 - Aparte: con otras sesiones ocupando la CPU al 100 %, la sala va a 19-31 fps aunque los gatos estén tranquilos.
 
+## 27/12/2026 · Repaso de todos los enemigos y del daño de los hechizos
+
+Pablo: «dime de todos los enemigos que tenemos si la forma de derrotarlos es la optima. Tambien revisaria el daño de los hechizos para el balanceo».
+
+- **Documento:** `docs/REPASO_ENEMIGOS_Y_DANO_2026-12-27.md`. Solo análisis y propuestas R1–R6; el juego no cambia.
+- **Medido:** una flecha de fuego quita 139 a un guerrero de 50 de vida y el toque lo mismo por 4 de tinta; el agua, 7,6. Casi todo es la llama del suelo.
+- **Causa:** el goblin no huye de la llama porque cada golpe lo tumba 2,7 s y porque los pulsos le cortan la acción (falta la marca de daño continuo en `magia/hechizo_vivo.gd:2508`). Quitar solo una no cambia nada; con las dos fuera huye 1 s y aun así muere (109).
+- **Corrige** el análisis de la mañana: la ventaja del fuego por lanzamiento no es de unas 4 veces, sino de unas 18. P3 y P7 quedan sustituidas.
+- **Enemigos:** en la ruta, 32 de los 34 comunes caen solo con la flecha de fuego. No están bien resueltos guerrero, arquero solo, asesino, loberno y jabalí.
+- **Para la sesión de los escudos:** los dos escudos de madera de `GondLadera` llevan `quieto=si` y no persiguen ni atacan.
+- Sin jugar. Las cifras esperadas de las propuestas son cuentas, no medidas.
+
 ## 26/12/2026 · Arquitectura: Lanzador en capas, efectos sin copias y suelo del bosque más barato
 - **Pablo (chat, 26/12):** «Revisa y reorganiza la arquitectura del código. Analiza si hay optimizaciones o mejoras posibles». Rama `claude/arquitectura-capas`, sin fusionar.
 - **Lanzador en capas:** `magia/lanzador_3d.gd` pasa de 4.663 a 162 líneas; el resto, en diez capas en `magia/lanzador/`. Mismo código, solo repartido. Para fusionar una rama que lo tenga entero: tomar su archivo y relanzar `python -X utf8 tools/trocear_gd.py magia/lanzador/reparto_lanzador.json`.
