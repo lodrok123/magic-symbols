@@ -96,8 +96,10 @@ usa no cambia nada. La tabla la escribe `tools/mapa_capas.py` desde los `reparto
   archivo de la cadena. Se usa `ConstantesGuion.de(script)` y `ConstantesGuion.fuente(script)`
   (`nucleo/constantes_guion.gd`), que la recorren entera.
 - **Volver a trocear.** `python -X utf8 tools/trocear_gd.py <carpeta>/reparto_<nombre>.json` rehace las capas desde
-  el archivo entero y se para si aparece algo sin capa asignada. Sirve para fusionar una rama que todavía tenga el
-  guion sin partir: se toma su versión del archivo y se relanza. Después, `python -X utf8 tools/mapa_capas.py`.
+  el archivo entero y se para si aparece algo sin capa asignada. Para fusionar una rama que todavía tenga el
+  guion sin partir **no basta con tomar su versión y repartirla: se pierde lo cambiado aquí**. Se abre la fusión con
+  `git merge --no-commit <rama>` y se lanza `python -X utf8 tools/fusionar_repartidos.py <rama>`, que une los dos
+  enteros a tres bandas y los reparte. Después, `python -X utf8 tools/mapa_capas.py` y `prueba_compila`.
 
 ### Padres comunes
 

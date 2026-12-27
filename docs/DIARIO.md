@@ -19172,3 +19172,14 @@ Pablo: «dime de todos los enemigos que tenemos si la forma de derrotarlos es la
 - **Para fusionar una rama que traiga un guion entero:** tomar su archivo y relanzar `python -X utf8 tools/trocear_gd.py <reparto>`, `python -X utf8 tools/sanear_pruebas.py`, `python -X utf8 tools/mapa_capas.py` y `python -X utf8 tools/catalogo_pruebas.py`.
 - **Ojo:** las pruebas dejan restos en el repo al lanzarse (`escenas/PruebaRVComp*.tscn`, `mundo/datos_nivel/mapas/RVComp*.txt`, `docs/capturas/camara_cuevas/partida_test.jsonl`): mirar `git status` tras cada batería.
 - **Falta:** nada se ha jugado. Los fallos del juego que señalan las pruebas no se han arreglado: están en el tablero. La fusión de la rama la decide Pablo.
+
+## 27/12/2026 · Todas las ramas juntas en `claude/arquitectura-capas`
+
+Pablo: «integra en la rama de arquitectura, el objetivo es no tener más de dos o tres ramas activas como mucho». Hecho: ninguna rama local ni del remoto tiene ya nada que falte aquí. Sin subir y sin borrar ramas.
+
+- **Qué ha entrado:** haz corto con daño sostenido, escudos que cortan el chorro, Gatipedro y el repaso de enemigos y daño (`claude/eloquent-bell-p0fjtp`); la cueva empieza con fuego y flecha (su copia del remoto); terrazas secas y víbora viva (`demo/puzles-por-bioma`); el haz hereda los glifos y arden las cuerdas (`claude/eloquent-heisenberg-r6snub`); el choque del haz de gas acotado al tamaño del objeto (`claude/youthful-wright-3tqhyb`).
+- **El haz lleva lo de tres ramas a la vez:** cadena de tramos (rebote, buscar, repetición), daño sostenido y corte por escudo. El corte se decide en cada tramo; un enemigo solo queda tapado si ningún tramo le llega, así que un rebote puede darle por detrás. Sin jugar.
+- **Descartes que git colaba sin avisar:** `eloquent-heisenberg` había soltado cambios del 26/12 al unirse a la demo y la fusión los soltaba aquí. Se conservan los de esta rama en `pt_canouro_jefe.gd` (el estado del jefe en texto volvía a verse), `puzle_clases.gd`, `PtCanouroJefe.txt` y tres pruebas.
+- **Corrección de la entrada anterior:** para fusionar una rama con un guion entero NO basta con tomar su archivo y repartirlo: se pierde lo cambiado aquí. Se usa `python -X utf8 tools/fusionar_repartidos.py <rama>` con la fusión abierta (`ARQUITECTURA.md`).
+- **Pruebas:** compila y las capas cuadran. De 96 pruebas distintas lanzadas (no la batería entera), solo hay una roja que no se conociera: `prueba_bosque01_haz_esquina` (un tiro de cuatro se queda a 15 cm de la tercera antorcha; en su rama se probó sin el pack de muros). `prueba_gond_terrazas` y `prueba_puerta_terrazas` cargaban un nivel sobre otro sin soltar el anterior: corregidas y en verde.
+- **Falta:** jugarlo. Avanzar la rama de trabajo de Pablo, que tiene cambios sin confirmar de otras sesiones. Decidir qué ramas se cierran.

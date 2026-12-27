@@ -26,6 +26,11 @@ func _empezar(flags: Array = []) -> void:
 	Estado.nuevo()
 	for f: String in flags:
 		Flags.i().poner(f)
+	# 27/12/2026: se suelta el nivel del caso anterior. Con dos cargados hay dos jugadoras: la prueba miraba la vieja y el teclado movía a otra.
+	if is_instance_valid(maqueta):
+		maqueta.queue_free()
+		await process_frame
+		await process_frame
 	await cargar(RUTA)
 	await avanzar(20)
 	_b = maqueta.get_node("Viboras").bancales

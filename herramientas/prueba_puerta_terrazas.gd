@@ -20,6 +20,11 @@ func _escenario() -> void:
 
 func _probar_atajo() -> void:
 	Flags.nuevo()
+	# 27/12/2026: se suelta el nivel del caso anterior. Con dos cargados hay dos jugadoras: la prueba miraba la vieja y el teclado movía a otra.
+	if is_instance_valid(maqueta):
+		maqueta.queue_free()
+		await process_frame
+		await process_frame
 	await cargar("res://escenas/PruebaRuinas01.tscn", false)
 	await avanzar(60)
 	_ok("la casilla de la fachada se pisa", not Terreno3D.bloqueada(FACHADA))

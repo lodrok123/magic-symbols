@@ -16,16 +16,16 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 |---|---|---|
 | nucleo | 38 | 2 |
 | mundo | 66 | 7 |
-| magia | 79 | 12 |
-| objetos | 131 | 7 |
-| enemigos | 89 | 10 |
-| jugador | 42 | 2 |
+| magia | 82 | 12 |
+| objetos | 135 | 7 |
+| enemigos | 90 | 10 |
+| jugador | 43 | 2 |
 | vfx | 41 | 1 |
 | ui | 47 | 2 |
-| presentacion | 70 | 6 |
-| niveles | 109 | 20 |
+| presentacion | 71 | 6 |
+| niveles | 114 | 20 |
 | herramientas | 44 | 13 |
-| **total** | **756** | **82** |
+| **total** | **771** | **82** |
 
 ## nucleo (38)
 
@@ -141,7 +141,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_suelo_impactos | escenario | 47 | no | - | BIEN | 40 |
 | prueba_terreno | pieza | 57 | no | - | BIEN | 16 |
 
-## magia (79)
+## magia (82)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
 |---|---|---|---|---|---|---|
@@ -183,7 +183,10 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_grados_sintesis | pieza | 0 | no | - | BIEN | 16 |
 | prueba_grimorio | pieza | 10 | no | - | BIEN | 16 |
 | prueba_haz | pieza | 50 | si | - | BIEN | 17 |
+| prueba_haz_corte_escudo | pieza | 18 | no | - | - | - |
+| prueba_haz_corto | pieza | 27 | no | - | - | - |
 | prueba_haz_fuego_ideas | pieza | 50 | no | - | BIEN | 19 |
+| prueba_haz_glifos | pieza | 20 | no | - | - | - |
 | prueba_haz_masa | pieza | 16 | no | - | BIEN | 17 |
 | prueba_haz_puzles_02 | escenario | 7 | no | - | BIEN | 70 |
 | prueba_haz_sostenido | escenario | 35 | no | - | BIEN | 39 |
@@ -225,7 +228,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_trayectorias | escenario | 21 | si | - | BIEN | 39 |
 | prueba_vena_recta_haz | escenario | 11 | no | - | BIEN | 34 |
 
-## objetos (131)
+## objetos (135)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
 |---|---|---|---|---|---|---|
@@ -284,6 +287,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_conexiones_puzle | pieza | 0 | no | - | BIEN | 48 |
 | prueba_conjuntos_mecanicos | pieza | 0 | no | - | BIEN | 23 |
 | prueba_contorno_altura | pieza | 15 | no | - | BIEN | 16 |
+| prueba_cuerda_mecha | pieza | 30 | no | - | - | - |
 | prueba_eco | escenario | 24 | no | - | BIEN | 40 |
 | prueba_embudo_no_moja | escenario | 4 | no | - | BIEN | 32 |
 | prueba_enredadera_bloqueo | pieza | 10 | no | - | BIEN | 17 |
@@ -293,6 +297,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_feedback_objeto | pieza | 0 | no | - | BIEN | 16 |
 | prueba_flotador | pieza | 27 | no | - | BIEN | 59 |
 | prueba_fuego | pieza | 36 | no | - | BIEN | 18 |
+| prueba_gatipedro_habilidades | pieza | 74 | no | - | - | - |
 | prueba_gotera | escenario | 16 | no | - | BIEN | 56 |
 | prueba_hielo | pieza | 34 | no | - | BIEN | 24 |
 | prueba_ideas_totk | pieza | 37 | no | - | BIEN | 17 |
@@ -326,6 +331,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_puente_zarcillos | pieza | 56 | no | - | BIEN | 23 |
 | prueba_puentes_orientacion | escenario | 4 | no | - | BIEN | 38 |
 | prueba_puerta_ladera | escenario | 12 | no | - | BIEN | 66 |
+| prueba_puerta_terrazas | escenario | 23 | no | - | - | - |
 | prueba_puertas_cierran | escenario | 18 | no | - | BIEN | 73 |
 | prueba_puzle | pieza | 53 | no | - | BIEN | 17 |
 | prueba_puzle_condiciones | pieza | 52 | no | - | BIEN | 17 |
@@ -350,6 +356,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_sala_cerrada | pieza | 47 | no | - | BIEN | 17 |
 | prueba_salida_con_reja | escenario | 8 | no | - | BIEN | 28 |
 | prueba_senuelos | escenario | 15 | no | - | BIEN | 34 |
+| prueba_sogas_arden | escenario | 26 | no | - | - | - |
 | prueba_tierra_peso | escenario | 13 | no | - | BIEN | 38 |
 | prueba_tinaja_fragil | pieza | 12 | no | - | BIEN | 16 |
 | prueba_totem_relieves | escenario | 10 | no | - | BIEN | 28 |
@@ -361,7 +368,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_viaje_camara_cofre | escenario | 48 | no | - | BIEN | 31 |
 | prueba_viento_troncos | escenario | 2 | no | - | BIEN | 51 |
 
-## enemigos (89)
+## enemigos (90)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
 |---|---|---|---|---|---|---|
@@ -410,10 +417,10 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_encargo_marimanta | pieza | 29 | no | MS-1067 | MAL | 127 |
 | prueba_enganche_chaman_druida | escenario | 43 | no | - | - | - |
 | prueba_escudo | pieza | 82 | no | - | BIEN | 17 |
-| prueba_escudo_goblin | pieza | 50 | no | - | BIEN | 18 |
+| prueba_escudo_goblin | pieza | 53 | no | - | BIEN | 18 |
 | prueba_feedback_combate | escenario | 38 | no | - | BIEN | 36 |
 | prueba_gatipedro_conducta | pieza | 44 | no | - | - | - |
-| prueba_gatipedro_habilidades | pieza | 73 | no | - | - | - |
+| prueba_gatipedro_sal | escenario | 16 | no | - | - | - |
 | prueba_gatopedro | pieza | 31 | no | - | BIEN | 17 |
 | prueba_goblin_asesino | pieza | 62 | no | - | BIEN | 18 |
 | prueba_goblin_base | pieza | 21 | no | - | BIEN | 16 |
@@ -454,8 +461,9 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_secuencia_jefe_elemental | escenario | 90 | no | - | BIEN | 49 |
 | prueba_vibora_combate | escenario | 61 | no | - | BIEN | 63 |
 | prueba_vibora_surco | escenario | 52 | no | - | BIEN | 46 |
+| prueba_vibora_viva | escenario | 17 | no | - | - | - |
 
-## jugador (42)
+## jugador (43)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
 |---|---|---|---|---|---|---|
@@ -468,6 +476,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_apoyos | pieza | 0 | no | - | BIEN | 16 |
 | prueba_apuntado | escenario | 37 | no | - | BIEN | 35 |
 | prueba_arquero_equipo | pieza | 21 | no | - | BIEN | 18 |
+| prueba_bloqueo_escudos | escenario | 31 | no | - | - | - |
 | prueba_caminar | escenario | 129 | no | - | BIEN | 48 |
 | prueba_cast_fase_a | escenario | 44 | no | - | BIEN | 40 |
 | prueba_cast_points | escenario | 78 | no | - | BIEN | 43 |
@@ -521,7 +530,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_flecha_agua_revision | pieza | 0 | no | MS-1070 | MAL | 4 |
 | prueba_haz_gas_agua | escenario | 32 | no | - | BIEN | 42 |
 | prueba_haz_gas_juego | escenario | 18 | no | - | BIEN | 42 |
-| prueba_haz_gas_reaccion | escenario | 20 | no | - | BIEN | 16 |
+| prueba_haz_gas_reaccion | escenario | 37 | no | - | BIEN | 16 |
 | prueba_haz_gas_viento_rayo | escenario | 30 | no | - | BIEN | 16 |
 | prueba_hielo_toy | pieza | 88 | no | - | BIEN | 65 |
 | prueba_humo_regla | pieza | 73 | no | - | BIEN | 29 |
@@ -600,7 +609,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_textos_objetos | escenario | 44 | no | MS-1066 | MAL | 32 |
 | prueba_tienda_ui | pieza | 16 | no | - | BIEN | 16 |
 
-## presentacion (70)
+## presentacion (71)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
 |---|---|---|---|---|---|---|
@@ -624,6 +633,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_carbonizacion_persistente | pieza | 0 | no | - | BIEN | 21 |
 | prueba_catalogo_reacciones | pieza | 11 | no | - | BIEN | 18 |
 | prueba_espadana_orilla | escenario | 7 | no | - | BIEN | 61 |
+| prueba_gond_terrazas | escenario | 46 | no | - | - | - |
 | prueba_hierba_bloques | escenario | 31 | no | - | BIEN | 42 |
 | prueba_hierba_matas | escenario | 16 | no | - | BIEN | 43 |
 | prueba_joints | escenario | 27 | no | MS-1070 | MAL | 93 |
@@ -675,7 +685,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_viento_mascara | pieza | 21 | no | - | BIEN | 0 |
 | prueba_visuales_aprobados | pieza | 0 | no | MS-1064 | CORTADA | 900 |
 
-## niveles (109)
+## niveles (114)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
 |---|---|---|---|---|---|---|
@@ -702,6 +712,7 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_barrio_rellanos | escenario | 3 | no | - | BIEN | 37 |
 | prueba_biosbardo | pieza | 0 | no | - | BIEN | 104 |
 | prueba_bosque01_dos_rebotes | escenario | 4 | no | - | BIEN | 102 |
+| prueba_bosque01_haz_esquina | escenario | 8 | no | - | - | - |
 | prueba_bosque01_prototipo | pieza | 21 | no | MS-1067 | MAL | 68 |
 | prueba_bosque02_prototipo | pieza | 18 | no | MS-1068 | MAL | 59 |
 | prueba_bosque_02_recorrido | escenario | 114 | no | MS-1061 | MAL | 191 |
@@ -728,6 +739,8 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_filtro_demo | pieza | 0 | no | - | BIEN | 287 |
 | prueba_final_gondemunde | escenario | 74 | no | - | BIEN | 161 |
 | prueba_fraga | pieza | 0 | no | - | BIEN | 119 |
+| prueba_gatipedro_huida | escenario | 4 | no | - | - | - |
+| prueba_glifos_cueva | escenario | 20 | no | - | - | - |
 | prueba_gondemunde | pieza | 0 | no | - | BIEN | 42 |
 | prueba_gondemunde_atajos | escenario | 13 | no | - | BIEN | 124 |
 | prueba_gondemunde_cierres | escenario | 4 | no | - | BIEN | 55 |
@@ -755,7 +768,9 @@ Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
 | prueba_piezas_bosque | pieza | 0 | no | - | BIEN | 0 |
 | prueba_prototipo_30_ruinas | escenario | 13 | no | MS-1062 | MAL | 49 |
 | prueba_prototipo_anidado | escenario | 14 | no | - | BIEN | 39 |
-| prueba_pt_gatipedro | escenario | 15 | no | - | - | - |
+| prueba_pt_escudos | escenario | 13 | no | - | - | - |
+| prueba_pt_gatipedro | escenario | 25 | no | - | - | - |
+| prueba_pt_haz_corto | escenario | 18 | no | - | - | - |
 | prueba_ptlogica | escenario | 9 | no | - | BIEN | 29 |
 | prueba_ptruinaspuzles | escenario | 19 | no | - | BIEN | 37 |
 | prueba_puesto_leonardo | escenario | 89 | no | - | BIEN | 284 |
