@@ -406,9 +406,9 @@ func _morir_y_reiniciar() -> void:
 	if golpes.size() > 0:
 		print("      sin contar la quemadura: %d flechas de %s" % [ceili(Vibora.VIDA / float(golpes[0]["dano"])), golpes[0]["dano"]])
 	_ok("10 muere a 0 de vida", v.muerta and v.maestra.health <= 0.0 and _cuantos("muere") == muertes + 1, "%d flechas" % flechas)
-	await avanzar_s(0.4)
+	await avanzar_s(0.4 + (Vibora.T_AGONIA if Vibora.VIVA else 0.0))      # 26/12: antes de desvanecerse se retuerce y cae
 	var alfa: float = v._materiales[0].albedo_color.a
-	_ok("10 se queda tendida y se desvanece", v.estado == Vibora.Estado.TENDIDA and v._cuerpo.visible and alfa > 0.05 and alfa < 0.95, "alfa %.2f a los 0,4 s" % alfa)
+	_ok("10 se queda tendida y se desvanece", v.estado == Vibora.Estado.TENDIDA and v._cuerpo.visible and alfa > 0.05 and alfa < 0.95, "alfa %.2f a los 0,4 s de empezar" % alfa)
 	_ok("10 ya no está en lo que los hechizos tocan", v.partes.filter(func(p: Variant) -> bool: return p.is_in_group("combate3d") or p.collision_layer != 0).is_empty())
 	await avanzar_s(4.0)
 	_ok("10 no vuelve", v.muerta and not v._cuerpo.visible and not v._surco_nodo.visible and v.position.distance_to(_u(BOCA)) < 0.01)

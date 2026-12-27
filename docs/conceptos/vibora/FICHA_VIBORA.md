@@ -1,6 +1,6 @@
 # Víbora hocicuda · ficha de concepto
 
-25/12/2026 · **propuesta para que Pablo decida; nada programado ni modelado.** Lámina: `lamina_vibora.png`.
+25/12/2026 · **propuesta.** 27/12: hecho y sin jugar por Pablo: la víbora, y los tres bancales en `GondTerrazas` (`mundo/datos_nivel/mapas/GondTerrazas.txt`, reglas en `escenas/viboras_bancal.gd`). Lámina: `lamina_vibora.png`.
 
 **Dónde:** terrazas secas de Gondemunde (Z3 del inventario de puzles, S2 del de escenas). Segunda ronda del playtest, no la primera.
 **Pregunta que plantea:** ¿por dónde va a salir?
@@ -72,7 +72,7 @@ Salir no exige matarlas. La subida se abre quemando las zarzas, como ya decía e
 ## Qué hay y qué falta
 
 - **Se aprovecha:** aviso rojo, salto del loberno como base de la mordida, veneno, trampa de suelo, suelo mojado, coordinador, piezas de zarza y de acequia.
-- **Falta:** modelo con cadena de huesos, estado «bajo tierra», surco con polvo, que la trampa y el pulso alcancen a algo enterrado, sonido y el nivel de las terrazas, que no existe.
+- **Falta:** modelo con cadena de huesos, estado «bajo tierra», surco con polvo, que la trampa y el pulso alcancen a algo enterrado, sonido y el nivel de las terrazas. (27/12: hecho todo menos el sonido.)
 - **Riesgo 1:** que el surco no se lea con la cámara de ruinas. Es lo primero que probaría, con un cuerno y polvo provisionales, antes de pedir el modelo.
 - **Riesgo 2:** que esperar a que salga aburra. Si pasa, se acorta el surco, no el aviso.
 
@@ -82,6 +82,6 @@ En la prueba: más de una esquiva o guardia por combate, menos de la mitad de lo
 
 ## Decide Pablo
 
-1. **¿Regarlas cuenta como vencerlas?** Propuesta: sí, abre el cofre igual, sin botín de enemigo.
+1. **¿Regarlas cuenta como vencerlas?** **Decidido el 27/12: no.** Pablo: «lo haria sala de enemigos con su botin al derrotarlos». Regadas no excavan ni cazan, pero muerden desde su piedra si te acercas.
 2. **¿Veneno en la mordida?** Propuesta: sí, corto. Sin él, fallar la esquiva pesa poco.
 3. **¿La huida del guion entra aquí?** Propuesta: no en la primera prueba.

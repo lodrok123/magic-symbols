@@ -1063,7 +1063,6 @@ Los patrones están en `docs/recorte_demo/exclusiones.txt` y `preparar_demo.py -
 | `arte/meshy/activador_agua/piezas/surco_puente_acueducto_v2_color.jpg` | 4.2 | archivo suelto en una carpeta con cosas usadas; una carga por nombre podría llegar a ella y ningún mapa de la ruta, tabla o script alcanzable la nombra |
 | `arte/bosque03/as_balanza_marco_as_balanza_marco.jpg` | 4.0 | archivo suelto en una carpeta con cosas usadas; una carga por nombre podría llegar a ella y ningún mapa de la ruta, tabla o script alcanzable la nombra |
 | `arte/meshy/activador_agua/piezas/flotador_cueva_taller_normal.jpg` | 4.0 | archivo suelto en una carpeta con cosas usadas; una carga por nombre podría llegar a ella y ningún mapa de la ruta, tabla o script alcanzable la nombra |
-| `arte/modelos/vibora/*` | 4.0 | carpeta entera sin nada usado; una carga por nombre podría llegar a ella y ningún mapa de la ruta, tabla o script alcanzable la nombra |
 | `arte/bosque03/as_noria_as_noria.jpg` | 3.9 | archivo suelto en una carpeta con cosas usadas; una carga por nombre podría llegar a ella y ningún mapa de la ruta, tabla o script alcanzable la nombra |
 | `arte/meshy/fisica/engranajes_normal.png` | 3.9 | archivo suelto en una carpeta con cosas usadas; una carga por nombre podría llegar a ella y ningún mapa de la ruta, tabla o script alcanzable la nombra |
 | `arte/modelos/inquisidor_Image_1.jpg` | 3.8 | archivo suelto en una carpeta con cosas usadas; una carga por nombre podría llegar a ella y ningún mapa de la ruta, tabla o script alcanzable la nombra |

@@ -262,6 +262,38 @@ func celdas_de_fuego() -> Dictionary:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+#  El bancal (27/12): aquí, nada; lo que cambia en un nivel de verdad está en `viboras_bancal.gd`
+# ---------------------------------------------------------------------------------------------------------------------
+
+## ¿Está la jugadora donde estas víboras la cazan?
+func presa_dentro() -> bool:
+	return true
+
+
+## ¿Puede meterse en la tierra desde su piedra?
+func puede_salir(_v: Node3D) -> bool:
+	return true
+
+
+## ¿Un golpe directo al sol la hace enterrarse?
+func despierta_al_darle() -> bool:
+	return false
+
+
+## ¿Sueltan botín al morir? En la sala de prueba, no.
+func da_botin() -> bool:
+	return false
+
+
+func mojada(_c: Vector2i) -> bool:
+	return false
+
+
+func celdas_mojadas() -> Dictionary:
+	return {}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 #  Turno y rodeo
 # ---------------------------------------------------------------------------------------------------------------------
 
@@ -290,6 +322,8 @@ func _elegir_cazadora() -> void:
 func _intentar_asomar() -> void:
 	if turno != null or cazadora == null or cazadora.estado != Vibora.Estado.SURCO or cazadora.prendiendo():
 		return
+	if not presa_dentro() or mojada(Terreno3D.celda_de(cazadora.position)):
+		return
 	if _dist_plana(cazadora.position, jugador.position) > Vibora.ALCANCE_ASOMA * Terreno3D.casilla:
 		return
 	if not Terreno3D.linea_libre(cazadora.position, jugador.position):
@@ -301,6 +335,10 @@ func _intentar_asomar() -> void:
 
 
 func _poner_metas() -> void:
+	if not presa_dentro():
+		for v in viboras:
+			v.meta = v.casa
+		return
 	var jp: Vector3 = jugador.position
 	var casilla: float = Terreno3D.casilla
 	var a_por_ella: Vector3 = punto_de_tierra_mas_cercano(jp, cazadora.position if cazadora != null else jp, cazadora.veto() if cazadora != null else {})
