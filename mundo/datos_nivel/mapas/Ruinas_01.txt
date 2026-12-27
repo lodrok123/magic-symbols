@@ -109,7 +109,8 @@
 ; 23/12: la subida a La ladera (nivel GondLadera, cinco salas de rampas y caídas), por el portillo del murete del este. La casilla queda detrás del portillo: así la E no choca con la de la puerta del barquero.
 ; pieza a_ladera salida 15 23 a=GondLadera:desde_gondemunde marca=no modo=usar alcance=2.9
 ; pieza casa_ladera entrada 15 22 mira=n
-; 27/12: la subida a Las terrazas secas (nivel GondTerrazas, tres bancales de víboras), por el portillo gemelo del murete del oeste. Por arriba se sale al rellano de la forja (`desde_terrazas`).
+; 27/12: la subida a Las terrazas secas (nivel GondTerrazas, tres bancales de víboras), por el portillo gemelo del murete del oeste. Por arriba se sale a la fachada de la cárcel (`desde_terrazas`), por el portillo del callejón del oeste; desde fuera está atrancado hasta que se cruza una vez (flag gondterrazas.b3.atajo, lo lleva escenas/gondemunde_obras.gd).
 ; pieza a_terrazas salida 3 23 a=GondTerrazas:desde_gondemunde marca=no modo=usar alcance=2.9
 ; pieza casa_terrazas entrada 3 22 mira=n
-; pieza desde_terrazas entrada 4 18 mira=e
+; pieza desde_terrazas entrada 9 14 mira=e
+; pieza a_terrazas_arriba salida 8 14 a=GondTerrazas:desde_arriba marca=no modo=usar alcance=1.6

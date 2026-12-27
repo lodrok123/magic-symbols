@@ -38,10 +38,10 @@ func _bancal() -> void:
 	_ok("cada bancal, un nivel más alto", absf(Terreno3D.y_pies(Vector2i(8, 16)) - Terreno3D.y_pies(Vector2i(8, 25)) - Terreno3D.ALTO_NIVEL) < 0.01
 			and absf(Terreno3D.y_pies(Vector2i(8, 9)) - Terreno3D.y_pies(Vector2i(8, 16)) - Terreno3D.ALTO_NIVEL) < 0.01)
 	var v: Node3D = _b["b1"].viboras[0]
-	colocar_jugador(Vector2i(8, 28))
+	colocar_jugador(Vector2i(10, 28))
 	await avanzar_s(2.0)
 	_ok("desde el rellano no la despiertas", v.estado == Vibora.Estado.AL_SOL, _que(v))
-	colocar_jugador(Vector2i(8, 25))
+	colocar_jugador(Vector2i(10, 25))
 	var fuera: Array = []
 	var mordio: Array = [false]
 	await avanzar_vigilando(9.0, 0.1, func(_t: float) -> void:
@@ -64,7 +64,7 @@ func _bancal() -> void:
 	ok = await _hasta(func() -> bool: return v.estado == Vibora.Estado.AL_SOL, 14.0)
 	_ok("al subir al segundo, la primera se retira", ok, _que(v))
 	# un golpe a la que toma el sol la despierta
-	colocar_jugador(Vector2i(8, 28))
+	colocar_jugador(Vector2i(10, 28))
 	await avanzar_s(0.5)
 	v._dado_directo(v.maestra.health + 1.0)                 # lo que hace cualquier golpe directo (golpe_en)
 	await avanzar_s(0.8)
@@ -111,30 +111,32 @@ func _agua() -> void:
 func _zarzas() -> void:
 	print("== las zarzas")
 	var b: Node = _b["b2"]
-	var bajo := Vector2i(4, 13)
+	var bajo := Vector2i(14, 13)
 	_ok("pasan por debajo de las zarzas", b.casilla_excavable(bajo) and Terreno3D.bloqueada(bajo))
-	_ok("las zarzas cierran la rampa", Terreno3D.bloqueada(Vector2i(2, 14)) and Terreno3D.bloqueada(Vector2i(3, 14)))
+	_ok("las zarzas cierran la rampa", Terreno3D.bloqueada(Vector2i(16, 14)) and Terreno3D.bloqueada(Vector2i(15, 14)))
 	for v in b.viboras:
 		v.morir()
 	await avanzar(4)
+	var suelto: Array = b.viboras[0].maestra.botin_soltado
+	_ok("cada una suelta su botín (oro siempre)", b.viboras.all(func(v: Node3D) -> bool: return v.maestra.tabla_botin_usada == "vibora" and v.maestra.botin_soltado.any(func(d: Dictionary) -> bool: return String(d["que"]) == "oro" and int(d["n"]) == 6)), str(suelto))
 	_ok("al matar a las dos, bancal vencido", b.resuelto and Flags.i().tiene("gondterrazas.b2.vencido"))
 	# un hechizo de agua de verdad, sobre la terraza
-	var sale: bool = await lanzar_a_celda("agua", ["haz"], Vector2i(6, 18), Vector2i(9, 18))
+	var sale: bool = await lanzar_a_celda("agua", ["haz"], Vector2i(12, 18), Vector2i(9, 18))
 	await avanzar_s(1.0)
 	var moja: int = b.celdas_mojadas().size()
 	_ok("un hechizo de agua moja la tierra de una terraza", sale and moja > 2, "%d casillas" % moja)
 	for c in Terreno3D.estados.celdas(EstadosSuelo3D.MOJADA):
 		Terreno3D.estados.poner(c, EstadosSuelo3D.MOJADA, false)
-	colocar_jugador(Vector2i(3, 17))
+	colocar_jugador(Vector2i(15, 17))
 	await avanzar(10)
 	await lanzar("fuego", ["flecha"], Vector3(0, 0, -1))
-	var ok: bool = await _hasta(func() -> bool: return not Terreno3D.bloqueada(Vector2i(3, 14)) and not Terreno3D.bloqueada(Vector2i(2, 14)), 20.0)
+	var ok: bool = await _hasta(func() -> bool: return not Terreno3D.bloqueada(Vector2i(15, 14)) and not Terreno3D.bloqueada(Vector2i(16, 14)), 20.0)
 	_ok("con fuego se abre la rampa", ok)
 	await avanzar_s(0.4)
-	_ok("donde ardió ya no excavan", b.cocida(Vector2i(3, 14)) and not b.casilla_excavable(Vector2i(3, 14)))
-	await mover_hacia(Vector2i(3, 14), 12.0)
-	await mover_hacia(Vector2i(3, 11), 12.0)
-	_ok("y se sube andando al tercero", celda_jugador().y <= 11 and absf(jugador.position.y - Terreno3D.y_pies(Vector2i(3, 11))) < 0.25, str(celda_jugador()))
+	_ok("donde ardió ya no excavan", b.cocida(Vector2i(15, 14)) and not b.casilla_excavable(Vector2i(15, 14)))
+	await mover_hacia(Vector2i(15, 14), 12.0)
+	await mover_hacia(Vector2i(15, 11), 12.0)
+	_ok("y se sube andando al tercero", celda_jugador().y <= 11 and absf(jugador.position.y - Terreno3D.y_pies(Vector2i(15, 11))) < 0.25, str(celda_jugador()))
 
 
 func _riego() -> void:
@@ -153,16 +155,37 @@ func _riego() -> void:
 		for v in b.viboras:
 			if v.estado == Vibora.Estado.RETIRA:
 				retiradas[v] = true
-		return b.resuelto, 32.0)
-	_ok("el agua las echa a las tres a sus piedras", ok and _todas("b3", Vibora.Estado.AL_SOL), str(b.viboras.map(_que)))
+		return b.regado() and _todas("b3", Vibora.Estado.AL_SOL), 32.0)
+	_ok("el agua las echa a las tres a sus piedras", ok, str(b.viboras.map(_que)))
 	_ok("alguna se retiró reptando", not retiradas.is_empty(), "%d" % retiradas.size())
-	_ok("regarlas vale como vencerlas", Flags.i().tiene("gondterrazas.b3.vencido"))
+	await avanzar_s(1.0)
+	_ok("regarlas no las vence: ni flag ni cofre", not b.resuelto and not Flags.i().tiene("gondterrazas.b3.vencido"))
+	var v: Node3D = b.viboras[1]
+	colocar_jugador(Vector2i(9, 9))
+	await avanzar_s(3.0)
+	_ok("de lejos ya no cazan", _todas("b3", Vibora.Estado.AL_SOL), str(b.viboras.map(_que)))
+	var m: int = v.mordiscos
+	var vida: float = jugador.get("vida")
+	jugador.set("_t_inv", 0.0)                                  # `_empezar` la protege: aquí se mide el daño
+	colocar_jugador(Vector2i(9, 6))
+	var bajo: Array = [false]
+	ok = await _hasta(func() -> bool:
+		bajo[0] = bajo[0] or v.bajo_tierra() or v._agujero_abierto
+		return v.mordiscos > m, 6.0)
+	_ok("de cerca muerde desde su piedra", ok, _que(v))
+	await avanzar_s(0.2)
+	_ok("y duele: 12 de daño o más con el veneno", vida - float(jugador.get("vida")) >= 12.0, "%.1f -> %.1f" % [vida, jugador.get("vida")])
+	jugador.set("_t_inv", 9999.0)
+	colocar_jugador(Vector2i(9, 9))
+	ok = await _hasta(func() -> bool:
+		bajo[0] = bajo[0] or v.bajo_tierra() or v._agujero_abierto
+		return v.estado == Vibora.Estado.AL_SOL, 10.0)
+	_ok("y vuelve a enroscarse, sin excavar en ningún momento", ok and not bajo[0] and v.position.distance_to(v.casa) < 0.05, _que(v))
+	for x in b.viboras:
+		x.morir()
 	await avanzar_s(1.0)
 	var cofres: Array = maqueta.find_children("cofre_b3", "", true, false)
-	_ok("y sale el cofre", not cofres.is_empty() and (cofres[0] as Node3D).is_visible_in_tree())
-	colocar_jugador(Vector2i(9, 9))
-	await avanzar_s(5.0)
-	_ok("con el bancal regado ya no cazan", _todas("b3", Vibora.Estado.AL_SOL))
+	_ok("al derrotarlas: vencido y cofre", Flags.i().tiene("gondterrazas.b3.vencido") and not cofres.is_empty() and (cofres[0] as Node3D).is_visible_in_tree())
 
 
 func _volver() -> void:
@@ -181,20 +204,22 @@ func _volver() -> void:
 
 func _recorrido() -> void:
 	print("== de abajo arriba, andando y sin matar a ninguna")
-	_ok("se empieza en el rellano", celda_jugador() == Vector2i(9, 29), str(celda_jugador()))
-	for c: Vector2i in [Vector2i(14, 25), Vector2i(15, 22), Vector2i(15, 19), Vector2i(10, 18), Vector2i(3, 17)]:
+	_ok("se empieza en el rellano", celda_jugador() == Vector2i(15, 28), str(celda_jugador()))
+	for c: Vector2i in [Vector2i(11, 27), Vector2i(3, 22), Vector2i(3, 19), Vector2i(8, 18), Vector2i(15, 17)]:
 		_ok("se llega a %s" % c, await mover_hacia(c, 34.0, 0.3), str(celda_jugador()))
 	for k in 4:                                                 # hasta que prenda: las víboras empujan
 		await lanzar("fuego", ["flecha"], Vector3(0, 0, -1))
-		if await _hasta(func() -> bool: return not Terreno3D.bloqueada(Vector2i(3, 14)), 7.0):
+		if await _hasta(func() -> bool: return not Terreno3D.bloqueada(Vector2i(15, 14)), 7.0):
 			break
-	for c: Vector2i in [Vector2i(3, 14), Vector2i(3, 11), Vector2i(8, 9), Vector2i(14, 7), Vector2i(14, 3)]:
+	for c: Vector2i in [Vector2i(15, 14), Vector2i(15, 11), Vector2i(15, 7), Vector2i(15, 3)]:
 		_ok("se llega a %s" % c, await mover_hacia(c, 34.0, 0.5), str(celda_jugador()))
 	_ok("nadie ha muerto", not _b["b1"].resuelto and not _b["b2"].resuelto and not _b["b3"].resuelto)
-	_tecla(KEY_W, true)
+	await mover_hacia(Vector2i(16, 3), 8.0, 0.15)                # centrada en el paso
+	_tecla(KEY_D, true)
 	var ok: bool = await _hasta(func() -> bool: return Niveles.en_curso, 9.0)
-	_tecla(KEY_W, false)
-	_ok("por arriba se sale", ok)
+	_tecla(KEY_D, false)
+	_ok("por arriba, al este, se sale", ok, str(celda_jugador()))
+	_ok("y el atajo queda abierto", Flags.i().tiene("gondterrazas.b3.atajo"))
 
 
 func _que(v: Node3D) -> String:

@@ -163,6 +163,8 @@ var _en_piedra: bool = false               ## ha muerto sobre su piedra: no hay 
 var _emerge: float = 0.0                   ## 1..0: saliendo por su piedra
 var _huella := PackedVector3Array()        ## por dónde ha pasado la cabeza al retirarse (lo último, al final)
 var _t_enrosca: float = -1.0
+var _de_piedra: bool = false               ## muerde desde su piedra, sin excavar (todo mojado alrededor)
+var _sin_agujero: bool = false             ## está fuera sin haber salido de la tierra
 var _rosca := PackedVector3Array()         ## los huesos de la postura enroscada sobre su piedra
 var _suelta := PackedVector3Array()        ## los huesos al empezar a enroscarse
 
@@ -211,6 +213,8 @@ func volver_a_casa() -> void:
 	_vigila = 0.0
 	_emerge = 0.0
 	_t_enrosca = -1.0
+	_de_piedra = false
+	_sin_agujero = false
 	_sacude_t = -1.0
 	_en_piedra = false
 	_modelo.matiz = {}
@@ -305,7 +309,7 @@ func paso(delta: float, j: Jugador3D) -> void:
 				_segundo_aviso()
 		Estado.TENDIDA:
 			var corta: bool = _toca_recortar(delta)
-			if (corta or t >= T_TENDIDA) and coord.mojada(Terreno3D.celda_de(_origen)):
+			if (corta or t >= T_TENDIDA) and (_de_piedra or coord.mojada(Terreno3D.celda_de(_origen))):
 				_retirarse()
 			elif corta:
 				_log("recorta", {"desde": "tendida"})
@@ -350,15 +354,20 @@ func _suelo_del_bancal() -> void:
 func _retirarse() -> void:
 	var h: Vector3 = Vector3(rumbo.x, 0.0, rumbo.z).normalized()
 	_huella = PackedVector3Array()
-	for k in 8:                                        # lo que aún no ha salido viene por detrás del agujero, bajo el labio
+	for k in 0 if _de_piedra else 8:                   # lo que aún no ha salido viene por detrás del agujero, bajo el labio
 		_huella.append(Vector3(position.x, -0.5 + 0.07 * k, position.z) + h * (-0.8 + 0.1 * k))
 	var linea: PackedVector3Array = _modelo.origenes
 	for i in range(linea.size() - 1, -1, -1):
 		if linea[i].y > 0.05:
 			var q := Vector3(position.x + linea[i].x, Modelo.ALTO_EJE, position.z + linea[i].z)
-			if q.distance_to(_huella[_huella.size() - 1]) > 0.04:
+			if _huella.is_empty() or q.distance_to(_huella[_huella.size() - 1]) > 0.04:
 				_huella.append(q)
-	_tierra.cerrar(_origen)
+	if _huella.is_empty():
+		_huella.append(Vector3(position.x, Modelo.ALTO_EJE, position.z))
+	if not _de_piedra:
+		_tierra.cerrar(_origen)
+	_de_piedra = false
+	_sin_agujero = true
 	_t_enrosca = -1.0
 	_golpes_de.clear()
 	_t_reaccion = -1.0
@@ -591,6 +600,13 @@ func _dibujar_fuego(delta: float) -> void:
 		_modelo.poner_capa(null)
 
 ## Lo llama el coordinador cuando tiene el turno y está a tiro.
+## Con todo mojado alrededor no puede excavar, pero se defiende: muerde desde su piedra, queda tendida y vuelve a ella reptando.
+func morder_desde_la_piedra(jp: Vector3) -> void:
+	_de_piedra = true
+	_t_reaccion = -1.0
+	asomar(jp)
+
+
 func asomar(jp: Vector3) -> void:
 	var d: Vector3 = jp - position
 	d.y = 0.0
@@ -600,7 +616,9 @@ func asomar(jp: Vector3) -> void:
 	_nueva_salida()
 	_cambiar(Estado.ASOMA)
 	_sacar_aviso()
-	_tierra.reventon(_origen)
+	_sin_agujero = _de_piedra
+	if not _de_piedra:
+		_tierra.reventon(_origen)
 	_log("asoma", {"distancia": snappedf(d.length(), 0.1), "celda": [Terreno3D.celda_de(position).x, Terreno3D.celda_de(position).y]})
 
 
@@ -639,6 +657,7 @@ func _paradas(j: Jugador3D) -> int:
 
 
 func _enterrar() -> void:
+	_sin_agujero = false
 	_pose_al_entrar = estado
 	_t_tendida = t
 	_golpes_de.clear()                   # la próxima vez que asome, todo vuelve a contar
@@ -951,6 +970,9 @@ func morir() -> void:
 		_cambiar(Estado.TENDIDA)
 	_t_muerte = 0.0
 	coord.suelta_turno(self)
+	if coord.da_botin():
+		maestra.position = Vector3(position.x, Terreno3D.y_pies(Terreno3D.celda_de(position)), position.z)
+		maestra.soltar_lo_suyo()
 	_log("muere", {})
 	_dibujar()
 	_actualizar_dianas()                               # fuera del grupo y sin colisión
@@ -1133,7 +1155,7 @@ func _dibujar() -> void:
 	_agujero_abierto = estado == Estado.ASOMA or estado == Estado.MUERDE or estado == Estado.TENDIDA \
 			or estado == Estado.ARDIENDO or estado == Estado.RECOGE \
 			or (estado == Estado.SE_ENTIERRA and _pose_al_entrar != Estado.AL_SOL)
-	if muerta and _en_piedra:
+	if _sin_agujero or (muerta and _en_piedra):
 		_agujero_abierto = false
 	if bajo:
 		_dibujar_surco()
@@ -1191,6 +1213,13 @@ func _poner_cuerpo() -> void:
 			var t_pose: float = _t_fijado if fijado else t
 			var aviso: float = clampf(t_pose / maxf(_t_aviso() + T_MORDIDA - (T_FIJA if mordisco_n == 1 else T_FIJA2), 0.01), 0.0, 1.0)
 			var linea: PackedVector3Array = _linea_asomada(h, aviso * 0.25, (1.0 - k) * 1.3)           # se va echando atrás
+			if _de_piedra:                                 # se desenrosca, no sale de la tierra
+				linea = _linea_asomada(h, aviso * 0.25, 0.0)
+				if k < 1.0:
+					var enroscada: PackedVector3Array = _a_largos(_rosca)
+					linea = _a_largos(linea)
+					for i in linea.size():
+						linea[i] = enroscada[i].lerp(linea[i], k)
 			var mira: Vector3 = (h + Vector3(0.0, -0.18, 0.0)).normalized()
 			_modelo.poner_en_linea(linea, mira, smoothstep(0.1, 0.9, aviso), smoothstep(0.65, 1.0, aviso))
 		Estado.MUERDE:
@@ -1369,6 +1398,23 @@ func _linea_asomada(h: Vector3, atras: float, baja: float) -> PackedVector3Array
 		var v: Vector2 = p
 		var onda: float = sin(v.y * 4.0) * 0.12 * clampf(1.2 - v.y, 0.0, 1.0)
 		res.append(h * v.x + lado * onda + Vector3(0.0, v.y - baja, 0.0))
+	return _cola_en_la_piedra(res) if _de_piedra else res
+
+
+## Mordiendo desde la piedra, lo que iría bajo tierra se queda enroscado encima de ella.
+func _cola_en_la_piedra(linea: PackedVector3Array) -> PackedVector3Array:
+	var res := PackedVector3Array()
+	var y: float = ALTO_PIEDRA + Modelo.ALTO_EJE
+	for p in linea:
+		if p.y < 0.06:
+			break
+		var cerca: float = 1.0 - smoothstep(0.7, 1.1, Vector2(p.x, p.z).length())
+		res.append(Vector3(p.x, maxf(p.y, lerpf(Modelo.ALTO_EJE, y, cerca)), p.z))
+	var fin: Vector3 = res[res.size() - 1]
+	var ang: float = atan2(fin.z, fin.x)
+	for k in range(1, 22):
+		var r: float = lerpf(Vector2(fin.x, fin.z).length(), 0.46, minf(float(k) / 5.0, 1.0))
+		res.append(Vector3(cos(ang + 0.42 * k) * r, y, sin(ang + 0.42 * k) * r))
 	return res
 
 
@@ -1391,7 +1437,7 @@ func _linea_estirada(h: Vector3, largo: float) -> PackedVector3Array:
 	res.append(h * 0.02 + Vector3(0.0, 0.05, 0.0))
 	res.append(h * -0.14 + Vector3(0.0, -0.4, 0.0))
 	res.append(h * -0.2 + Vector3(0.0, -4.0, 0.0))
-	return res
+	return _cola_en_la_piedra(res) if _de_piedra else res
 
 
 ## Retorciéndose: medio cuerpo fuera que ondula deprisa, se levanta y golpea el suelo con la cabeza, barriendo de lado a lado.

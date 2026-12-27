@@ -21,6 +21,8 @@ const AVISO_LOSA_SIN:="La losa no cede: pide el peso de la tierra.\nSu sello est
 const AVISO_LOSA_CON:="La losa pide más peso que el tuyo:\nponle encima un suelo o un muro de tierra."
 const T_AVISO_LOSA:=5.0
 const REPITE_AVISO_LOSA:=14.0
+const F_ATAJO:="gondterrazas.b3.atajo"      ## 27/12: el portillo de la fachada de la cárcel se abre al cruzarlo desde Las terrazas secas
+const AVISO_ATAJO:="Atrancado por el otro lado.\nDa a las terrazas, detrás de las casas."
 const OBRAS:Array[String]=[F_MOLINO,F_POZO,F_ANTORCHAS]
 const F_POZO_VISTO:="ruinas01.obras.pozo_visto"      ## 22/12: el agua sube la primera vez que se ve el pozo después de llenar el aljibe (la obra se hace en otro nivel)
 const NIVEL_TORRE:="GondTorre:inicio"
@@ -98,8 +100,26 @@ func _iniciar():
 		var n:=pz.nodo(id) as Node3D
 		if n!=null:
 			n.visible=false
+	_poner_atajo()
 	Flags.i().flag_cambio.connect(_al_cambiar_flag)
 	_aplicar_todo(true)
+
+
+## El atajo atrancado: la E junto al portillo lo dice en vez de viajar.
+var _atajo:SalidaNivel3D
+func _poner_atajo():
+	_atajo=pz.nodo("a_terrazas_arriba") as SalidaNivel3D
+	if _atajo!=null:
+		_atajo.modo=SalidaNivel3D.MODO_USAR if tiene(F_ATAJO) else "atrancada"
+
+
+func _unhandled_input(ev:InputEvent):
+	if _atajo==null or _atajo.modo!="atrancada" or not ev.is_action_pressed("interactuar",false) or not _atajo.cerca():
+		return
+	var lz:=get_tree().get_first_node_in_group("spellcaster")
+	if lz!=null and lz.has_method("avisar"):
+		lz.call("avisar",AVISO_ATAJO,Color(1,.9,.6),Color(0,0,0,.9),T_AVISO_LOSA)
+	get_viewport().set_input_as_handled()
 
 
 func _al_cambiar_flag(nombre:String,_v:Variant):

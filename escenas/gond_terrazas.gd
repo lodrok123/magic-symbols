@@ -176,7 +176,7 @@ func _montar_suelo() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for fila in range(3, 29):
-		for x in range(2, 17):
+		for x in range(1, 18):
 			var c := Vector2i(x, fila)
 			if Cuestas.es_rampa(c):
 				continue
@@ -335,28 +335,35 @@ func _montar_muros() -> void:
 	var g: float = 0.31 / _s
 	for x: float in [2.0 - g, 17.0 + g]:
 		# por el lado de cada rampa, el muro del bancal alto baja con ella
-		var corte_a: float = 14.0 if x < 9.0 else 12.0
-		var corte_b: float = 20.0 if x < 9.0 else 22.0
-		_muro(st, Vector2(x, 2.7) * _s, Vector2(x, corte_a) * _s, _y(12.0) - 0.1, _y(3.0) + 1.0)
+		var corte_a: float = 12.0 if x < 9.0 else 14.0
+		var corte_b: float = 22.0 if x < 9.0 else 20.0
+		_muro(st, Vector2(x, 2.7 if x < 9.0 else 4.0) * _s, Vector2(x, corte_a) * _s, _y(12.0) - 0.1, _y(3.0) + 1.0)
 		_muro(st, Vector2(x, corte_a) * _s, Vector2(x, corte_b) * _s, _y(20.0) - 0.1, _y(12.0) + 1.0)
-		_muro(st, Vector2(x, corte_b) * _s, Vector2(x, 30.3) * _s, -0.1, _y(20.0) + 1.0)
+		if x < 9.0:
+			_muro(st, Vector2(x, corte_b) * _s, Vector2(x, 30.3) * _s, -0.1, _y(20.0) + 1.0)
+		else:
+			_muro(st, Vector2(x, corte_b) * _s, Vector2(x, 28.0) * _s, -0.1, _y(20.0) + 1.0)
+			_muro(st, Vector2(x, 29.0) * _s, Vector2(x, 30.3) * _s, -0.1, _y(20.0) + 1.0)
 	var alto: float = _y(3.0)
-	_muro(st, Vector2(1.6, 3.0 - g) * _s, Vector2(14.0, 3.0 - g) * _s, alto - 0.1, alto + 1.75)
-	_muro(st, Vector2(15.0, 3.0 - g) * _s, Vector2(17.4, 3.0 - g) * _s, alto - 0.1, alto + 1.75)
-	for x: float in [13.86, 15.14]:                         # las jambas de la salida de arriba y su dintel
-		_sillar(st, Vector3(x * _s, alto + 1.2, 2.86 * _s), Vector3(0.62, 2.5, 0.8), PIEDRA * 1.1, 0.0, 0.07)
-	_sillar(st, Vector3(14.5 * _s, alto + 2.62, 2.86 * _s), Vector3(4.0, 0.42, 0.86), PIEDRA * 1.05, 0.0, 0.08)
-	for x: float in [14.0 - g, 15.0 + g]:
-		_muro(st, Vector2(x, 1.0) * _s, Vector2(x, 2.75) * _s, alto - 0.1, alto + 1.6)
-	_muro(st, Vector2(1.6, 30.0 + g) * _s, Vector2(9.0, 30.0 + g) * _s, -0.1, 0.75)      # abajo, bajo: que la cámara vea
-	_muro(st, Vector2(10.0, 30.0 + g) * _s, Vector2(17.4, 30.0 + g) * _s, -0.1, 0.75)
+	_muro(st, Vector2(1.6, 3.0 - g) * _s, Vector2(19.0, 3.0 - g) * _s, alto - 0.1, alto + 1.75)
+	# las dos puertas, al este (el lado de la ciudad): jambas, dintel y el callejón que sigue
+	for fila: float in [3.0, 28.0]:
+		var suelo: float = _y(fila)
+		for z: float in ([4.12] if fila < 9.0 else [27.88, 29.12]):
+			_sillar(st, Vector3(17.13 * _s, suelo + 1.1, z * _s), Vector3(0.8, 2.3, 0.56), PIEDRA * 1.1, 0.0, 0.07)
+		_sillar(st, Vector3(17.13 * _s, suelo + 2.42, (fila + 0.5) * _s), Vector3(0.84, 0.38, 3.5), PIEDRA * 1.05, 0.0, 0.08)
+		if fila > 9.0:
+			_muro(st, Vector2(17.3, fila - g) * _s, Vector2(19.0, fila - g) * _s, suelo - 0.1, suelo + 1.5)
+		_muro(st, Vector2(17.3, fila + 1.0 + g) * _s, Vector2(19.0, fila + 1.0 + g) * _s, suelo - 0.1, suelo + 1.05)
+		_muro(st, Vector2(19.0 + g, fila - 0.2) * _s, Vector2(19.0 + g, fila + 1.2) * _s, suelo - 0.1, suelo + 1.6)
+	_muro(st, Vector2(1.6, 30.0 + g) * _s, Vector2(17.4, 30.0 + g) * _s, -0.1, 0.75)      # abajo, bajo: que la cámara vea
 	# la contención de cada bancal, con su bordillo a ras de la tierra de arriba
-	for c in [[4.0, 17.0, 12.0], [2.0, 15.0, 20.0]]:
+	for c in [[2.0, 15.0, 12.0], [4.0, 17.0, 20.0]]:
 		var abajo: float = _y(c[2])
 		var arriba: float = _y(c[2] - 1.0)
 		_muro(st, Vector2(c[0], c[2] + 0.03) * _s, Vector2(c[1], c[2] + 0.03) * _s, abajo - 0.1, arriba - 0.06, 0.5)
 	# las rampas: bordillo por los dos lados y una hilada al pie y otra arriba
-	for f in [[2.0, 4.0, 12.0], [15.0, 17.0, 20.0]]:
+	for f in [[15.0, 17.0, 12.0], [2.0, 4.0, 20.0]]:
 		for x: float in [f[0] + 0.06, f[1] - 0.06]:
 			for k in 6:
 				var z: float = f[2] + (k + 0.5) / 3.0
@@ -377,7 +384,7 @@ func _montar_muros() -> void:
 func _y_ladera(x: float, z: float) -> float:
 	var fila: float = z / _s
 	var base: float = lerpf(_y(3.0), 0.0, clampf((fila - 9.0) / 15.0, 0.0, 1.0)) + 0.95
-	var fuera: float = maxf(maxf(1.6 * _s - x, x - 17.4 * _s), 0.0)
+	var fuera: float = maxf(maxf(1.6 * _s - x, x - 19.0 * _s), 0.0)
 	var fondo: float = maxf(2.6 * _s - z, 0.0)
 	return base + fuera * 0.30 + fondo * 0.62 + 0.22 * sin(x * 0.7 + z * 0.31) + 0.16 * sin(z * 0.9 - x * 0.4)
 
@@ -386,7 +393,9 @@ func _montar_laderas() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var paso: float = 1.15
-	for r: Rect2 in [Rect2(-22.0, -20.0, 25.6, 100.0), Rect2(17.42 * _s, -20.0, 25.0, 100.0), Rect2(3.6, -20.0, 28.6, 25.9), Rect2(34.6, -20.0, 5.5, 25.9), Rect2(32.2, -20.0, 2.4, 22.3)]:
+	for r: Rect2 in [Rect2(-22.0, -20.0, 25.95, 100.0), Rect2(3.95, -20.0, 17.28 * _s - 3.95, 26.3),
+			Rect2(17.28 * _s, -20.0, 25.3, 2.85 * _s + 20.0), Rect2(19.0 * _s, 2.85 * _s, 21.4, 1.4 * _s), Rect2(17.28 * _s, 4.2 * _s, 25.3, 23.65 * _s),
+			Rect2(19.0 * _s, 27.85 * _s, 21.4, 1.4 * _s), Rect2(17.28 * _s, 29.2 * _s, 25.3, 14.0)]:
 		var nx: int = ceili(r.size.x / paso)
 		var nz: int = ceili(r.size.y / paso)
 		for i in nx:
@@ -468,9 +477,10 @@ func _montar_vina() -> void:
 			while z < 31.0:
 				var p := Vector3(x * _s, 0.0, z * _s)
 				p.y = _y_ladera(p.x, p.z) - 0.04
-				if _rng.randf() < 0.82:
+				var callejon: bool = lado == 1 and hilera < 2 and (absf(z - 3.5) < 0.9 or absf(z - 28.5) < 0.9)
+				if _rng.randf() < 0.82 and not callejon:
 					(cepas[_rng.randi() % 3] as Array).append(Transform3D(Basis(Vector3.UP, PI * 0.5 + _rng.randf_range(-0.3, 0.3)).scaled(Vector3.ONE * _rng.randf_range(0.95, 1.35)), p))
-				if k % 3 == 0:
+				if k % 3 == 0 and not callejon:
 					_rama(st, [p + Vector3(0, -0.1, 0.9), p + Vector3(_rng.randf_range(-0.12, 0.12), 1.45, 0.9)], 0.05, 0.042, MADERA)
 				k += 1
 				z += 0.86
@@ -600,14 +610,14 @@ func _montar_acequia() -> void:
 
 func _montar_lagar() -> void:
 	# el rellano de abajo: la vendimia a medias
-	for a in [["cb_cesto", 2.55, 28.6, 0.6, 0.4], ["cb_cesto", 3.2, 29.3, 0.5, 1.9], ["cb_cesto", 15.7, 28.5, 0.6, 2.6]]:
+	for a in [["cb_cesto", 2.55, 28.6, 0.6, 0.4], ["cb_cesto", 3.2, 29.3, 0.5, 1.9], ["cb_cesto", 6.3, 29.45, 0.6, 2.6]]:
 		_pieza(BOSQUE03 % a[0], _en(a[1], a[2]), a[3], a[4])
-	for a in [["barril", 16.45, 29.35, 1.05, 0.3], ["barril", 15.75, 29.5, 1.0, 1.4], ["jarron_roto", 2.6, 29.5, 0.6, 0.8]]:
+	for a in [["barril", 7.4, 29.5, 1.05, 0.3], ["barril", 8.1, 29.5, 1.0, 1.4], ["jarron_roto", 2.6, 29.5, 0.6, 0.8]]:
 		_pieza(PIEZAS % a[0], _en(a[1], a[2]), a[3], a[4])
-	for c: Vector2i in [Vector2i(2, 28), Vector2i(2, 29), Vector2i(3, 29), Vector2i(15, 28), Vector2i(15, 29), Vector2i(16, 29)]:
+	for c: Vector2i in [Vector2i(2, 28), Vector2i(2, 29), Vector2i(3, 29), Vector2i(6, 29), Vector2i(7, 29), Vector2i(8, 29)]:
 		Terreno3D.bloquear_celda(c)
 	# un cesto olvidado en cada bancal, sobre su losa o contra el muro, sin cerrar paso
-	for a in [["cb_cesto", 2.32, 21.4, 0.55, 0.9], ["cb_cesto", 16.65, 18.4, 0.55, 2.2], ["cb_cesto", 16.65, 10.5, 0.55, 1.2]]:
+	for a in [["cb_cesto", 16.65, 21.4, 0.55, 0.9], ["cb_cesto", 2.32, 18.4, 0.55, 2.2], ["cb_cesto", 16.65, 10.5, 0.55, 1.2]]:
 		_pieza(BOSQUE03 % a[0], _en(a[1], a[2]), a[3], a[4])
 
 

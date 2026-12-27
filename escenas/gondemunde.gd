@@ -682,6 +682,26 @@ func _portillo(x:float,z:float):
 			_s(x-.4,y,z+s*.086,.42,.06,.02,HIERRO)
 	_s(x+.47,.6,z,.07,.2,.22,HIERRO)
 
+## 27/12/2026 (Pablo: el atajo de Las terrazas secas sale a la «fachada de la carcel»): un portillo cierra, a la izquierda de la puerta de la cárcel, el callejón que va al oeste entre la
+## fachada y las casas. Se abre desde arriba (gondemunde_obras.gd). No gasta semilla.
+const PASO_CARCEL:=Vector3(-3.05,0,-3.45)      ## en diagonal: de frente a la calle, que si no se veía de canto
+func _paso_carcel():
+	if not incrustado: return
+	var estado:=rng.state
+	var prev:=tr
+	_de_obra=true
+	for s in [-1,1]: _poste(PASO_CARCEL.x+s*.62,PASO_CARCEL.z-s*.62,1.85,.42)
+	tr=tr*Transform3D(Basis(Vector3.UP,PI*.25),PASO_CARCEL)
+	_portillo(0,0)
+	tr=prev
+	_franja(-4.4,-2.2,-4.1,-2.75,true,false)
+	_de_obra=false
+	rng.state=estado
+	var tope:=_tope(PASO_CARCEL.x,PASO_CARCEL.z,2.6,.3)      # bajo, como los otros portillos: que la cámara no choque con él
+	(tope.shape as BoxShape3D).size.y=1.2
+	tope.position.y=.1
+	tope.rotation.y=PI*.25
+
 ## 22/12/2026: el rellano de cada casa de los lados: el murete que lo cierra por fuera y las losas desde la senda hasta la puerta. No gasta semilla.
 func _rellanos():
 	var estado:=rng.state
@@ -792,6 +812,7 @@ func _penal():
 		tr=Transform3D.IDENTITY
 		_margen(3.*lado,-3.96,1.86)
 		_pieza("pn_meadows_oak4",Vector3(-6.73 if lado<0 else 8.,-.18,-3.21),7.65,lado)
+	_paso_carcel()
 	_fin("Alas")
 	_arco(0,3.54,-4.79,1.42,.39,1.79,CAL)
 	_arco(0,3.54,-4.47,1.81,.16,1.35,PIEDRA)

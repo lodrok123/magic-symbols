@@ -18888,11 +18888,21 @@ Se entiende por «las notas» las hojas de Leonardo. Hasta ahora había dos caba
 
 ## 27/12/2026 · Las terrazas secas
 
-- **Nivel nuevo** `GondTerrazas`, subnivel de Gondemunde (Pablo: «Construye las terrazas secas con los tres bancales»). Se entra por un portillo en el murete del oeste, gemelo del de La ladera, y se sube de sur a norte. Por arriba se sale al rellano de la forja. Directo: `tools\probar_gondemunde.cmd terrazas`.
+- **Nivel nuevo** `GondTerrazas`, subnivel de Gondemunde (Pablo: «Construye las terrazas secas con los tres bancales»). Se entra por un portillo en el murete del oeste, gemelo del de La ladera, y se sube de sur a norte. (Las dos puertas y las reglas del botín cambiaron el mismo día: ver «segunda vuelta», abajo.) Directo: `tools\probar_gondemunde.cmd terrazas`.
 - **Bancales:** 1, 2 y 3 víboras (`; viboras <id> x0,y0..x1,y1 piedras=… flag=…` en el mapa; `escenas/viboras_nivel.gd` y `viboras_bancal.gd`). Cada una caza solo en el suyo y, si te vas, vuelve a su piedra. Si mueres, el bancal sin vencer empieza de nuevo.
 - **Tierra mojada:** no excavan. A la que pilla dentro la echa fuera y se retira reptando. Vale el haz o el muro de agua, y el riego. En una terraza la flecha de agua no llegó a mojar en la medición; en el suelo llano, sí.
 - **Zarzas:** cierran la rampa al tercero. Las víboras pasan por debajo pero no asoman entre ellas; quemadas, pierden ese trozo de tierra.
 - **Riego:** la palanca del noroeste abre la compuerta y el agua entra en el tercer bancal de norte a sur. No es la simulación (trata el escalón como pared): lo dibuja `escenas/gond_terrazas.gd`.
-- **Por defecto, sin confirmar:** regarlas cuenta como vencerlas (cofre sí, botín no); cofres de 40 de oro (segundo) y 70 de oro y poción (tercero).
+- **Cofres:** 40 de oro (segundo) y 70 de oro y poción (tercero).
 - **Pruebas:** 0 fallos en `prueba_gond_terrazas`, `prueba_puerta_terrazas`, `prueba_puerta_ladera`, `prueba_vibora_viva`, `prueba_vibora_surco` y `prueba_vibora_combate`. Las de la víbora se pisan el registro si corren a la vez con la misma carpeta de usuario.
 - **Falta:** jugarlo y su sonido (acequia, víboras).
+
+### Segunda vuelta (27/12, respuestas de Pablo)
+
+- **Sala de enemigos** (Pablo: «lo haria sala de enemigos con su botin al derrotarlos»): los bancales se vencen matando a todas; regar ya no cuenta. Cada víbora suelta 6 de oro (como el loberno), una gota de veneno el 30 % de las veces y las gotas de tinta y vida de cualquier enemigo. Las cifras son mías.
+- **Regar sigue ayudando:** regado el bancal no excavan ni cazan de lejos. Se quedan en su piedra, a la vista, y muerden desde ella si te acercas; después quedan tendidas y vuelven reptando.
+- **Entrada por el este** (Pablo: «podemos ajustar la entrada de la sala acorde a eso»): la ciudad queda al este de las terrazas, así que las dos puertas dan a ese lado. Las rampas van ahora en zigzag: la primera al oeste, la segunda (con las zarzas) al este.
+- **Atajo a la «fachada de la carcel»** (Pablo): portillo nuevo a la izquierda de la puerta de la cárcel (`_paso_carcel` en `escenas/gondemunde.gd`). Desde la calle está atrancado y lo dice; al cruzarlo desde arriba queda abierto en los dos sentidos (flag `gondterrazas.b3.atajo`).
+- **Premios:** se quedan. Pablo: «de momento si pero habra una pasada futura de ajuste de premios».
+- **Pruebas:** 0 fallos en `prueba_gond_terrazas`, `prueba_puerta_terrazas` (con el caso `atajo`), `prueba_puerta_ladera`, las tres de la víbora, `prueba_botin`, `prueba_bd`, `prueba_ruinas01` y `prueba_gondemunde_atajos`. `prueba_loot_biomas` tiene un fallo (rebrote de la rebusca) que ya estaba antes.
+- **Falta:** jugarlo y su sonido.

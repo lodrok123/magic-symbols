@@ -5,11 +5,13 @@ extends "res://escenas/pt_vibora_surco.gd"
 ##   · Tierra mojada (hechizo de agua o riego): no excavan. A la que pilla dentro la echa fuera y se retira reptando a su piedra, que está seca.
 ##   · Zarzas (letra «z»): pasan por debajo, pero no asoman entre ellas. Quemadas, la tierra queda cocida y pierden ese trozo.
 ##   · Un golpe al sol las despierta: no se dejan matar desde el bancal de abajo.
-##   · Vencido = todas muertas, o retiradas sin poder volver (bancal regado). Pone `flag` y ya no salen más.
+##   · Bancal regado: se quedan en su piedra, a la vista y sin poder esconderse, pero muerden si te acercas.
+##   · Vencido = todas muertas (27/12, Pablo: «sala de enemigos con su botin al derrotarlos»). Cada una suelta lo suyo; el bancal pone `flag` y ya no salen más.
 
 signal vencido
 
 const CADA_AGUA: float = 0.15
+const PAUSA_PIEDRA: float = 0.7            ## s que descansa en su piedra antes de volver a morder desde ella
 
 var zona := Rect2i()
 var piedras: Array = []                    ## Vector2i, una víbora por piedra
@@ -93,15 +95,14 @@ func reiniciar() -> void:
 
 func _todas_fuera() -> bool:
 	for v in viboras:
-		if not v.muerta and not (v.estado == Vibora.Estado.AL_SOL and regado()):
+		if not v.muerta:
 			return false
 	return not viboras.is_empty()
 
 
 func _resolver() -> void:
 	resuelto = true
-	var muertas: int = viboras.filter(func(v: Node3D) -> bool: return v.muerta).size()
-	PlayLog.event("viboras_bancal", {"bancal": String(name), "muertas": muertas, "retiradas": viboras.size() - muertas})
+	PlayLog.event("viboras_bancal", {"bancal": String(name), "muertas": viboras.size(), "regado": regado()})
 	Puzle3D._logro("sala_limpia", viboras.back() as Node)
 	if flag != "":
 		Flags.i().poner(flag)
@@ -112,6 +113,10 @@ func _resolver() -> void:
 
 func presa_dentro() -> bool:
 	return not resuelto and not jugador.muerto and zona.has_point(Terreno3D.celda_de(jugador.position))
+
+
+func da_botin() -> bool:
+	return true
 
 
 func despierta_al_darle() -> bool:
@@ -128,6 +133,16 @@ func puede_salir(v: Node3D) -> bool:
 
 
 func _intentar_asomar() -> void:
+	if turno == null and presa_dentro():
+		for v in viboras:
+			if not v.muerta and v.estado == Vibora.Estado.AL_SOL and v.t >= PAUSA_PIEDRA and not puede_salir(v) \
+					and _dist_plana(v.position, jugador.position) <= Vibora.ALCANCE_ASOMA * Terreno3D.casilla:
+				turno = v
+				cazadora = v
+				_turnos += 1
+				v.ultimo_turno = _turnos
+				v.morder_desde_la_piedra(jugador.position)
+				return
 	if cazadora != null and _zarzas.has(Terreno3D.celda_de(cazadora.position)):
 		return
 	super()

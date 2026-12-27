@@ -84,6 +84,8 @@ cofre_pequeno	carbon	15	1	2	-	-
 loberno	oro	1	6	6	11/11: siempre	si
 loberno	pelaje_loberno	60	1	1	-	-
 loberno	nada	40	0	0	-	-
+vibora	oro	1	6	6	27/12: siempre	si
+vibora	gota_veneno	0.3	1	1	27/12: tirada propia del 30 %, como el chamán	si
 canouro	oro	1	8	8	11/11: siempre	si
 canouro	garra_canouro	55	1	1	-	-
 canouro	nada	45	0	0	-	-

@@ -82,6 +82,6 @@ En la prueba: más de una esquiva o guardia por combate, menos de la mitad de lo
 
 ## Decide Pablo
 
-1. **¿Regarlas cuenta como vencerlas?** Propuesta: sí, abre el cofre igual, sin botín de enemigo. **27/12: puesto así, por defecto; falta que Pablo lo confirme.**
+1. **¿Regarlas cuenta como vencerlas?** **Decidido el 27/12: no.** Pablo: «lo haria sala de enemigos con su botin al derrotarlos». Regadas no excavan ni cazan, pero muerden desde su piedra si te acercas.
 2. **¿Veneno en la mordida?** Propuesta: sí, corto. Sin él, fallar la esquiva pesa poco.
 3. **¿La huida del guion entra aquí?** Propuesta: no en la primera prueba.

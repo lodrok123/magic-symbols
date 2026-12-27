@@ -280,6 +280,11 @@ func despierta_al_darle() -> bool:
 	return false
 
 
+## ¿Sueltan botín al morir? En la sala de prueba, no.
+func da_botin() -> bool:
+	return false
+
+
 func mojada(_c: Vector2i) -> bool:
 	return false
 
