@@ -76,7 +76,7 @@ func paso(delta: float) -> void:
 ## 20/12 (rendimiento): mismo cálculo, en el mismo orden y con las mismas operaciones que la versión celda a celda
 ## (resultado idéntico al bit), pero sin crear Vector3i ni llamar a indice()/dentro() por vecino: los vecinos van por
 ## desplazamiento de índice, el borde por comparación y los seis vecinos desenrollados. Unas 6 veces más rápido
-## (prueba: herramientas/prueba_campo_gas_identico.gd).
+## (lo comprobó `prueba_campo_gas_identico`, retirada el 27/12/2026 porque comparaba con el guion viejo, que ya no está).
 func _avanzar(dt: float) -> void:
 	var con: PackedFloat32Array = concentracion
 	var sig: PackedFloat32Array = con.duplicate()

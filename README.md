@@ -73,9 +73,10 @@ Sin ventana, desde la raíz del repo (Godot se busca en `tools\godot_local.txt`)
 | `tools\prueba_una.cmd <nombre>` | una sola prueba o escenario, contando lo que pasa |
 | `tools\pruebas.cmd` | todas las pruebas y escenarios, una detrás de otra; `tools\pruebas.cmd solo <trozo de nombre>` lanza un subconjunto |
 | `powershell -File tools\pruebas_paralelo.ps1` | las mismas en paralelo; con `-Comparar <carpeta de otra pasada>` enseña solo los fallos nuevos |
+| `powershell -File tools\pruebas_paralelo.ps1 -Area magia` | solo las de un área (nucleo, mundo, magia, objetos, enemigos, jugador, vfx, ui, presentacion, niveles, herramientas); con `-SinCuarentena` se salta las rojas conocidas |
 | `tools\pruebas_ruta.cmd` | recorre los niveles de la ruta de la demo, uno a uno |
 
-Las rojas conocidas están en `tools\pruebas_cuarentena.txt`, cada una con su motivo. Un módulo nuevo nace con su `herramientas/prueba_<modulo>.gd`.
+Qué vigila cada prueba, por áreas: [`docs/pruebas/CATALOGO.md`](docs/pruebas/CATALOGO.md). Las rojas conocidas están en `tools\pruebas_cuarentena.txt`, ordenadas por causa y cada una con su motivo. Un módulo nuevo nace con su `herramientas/prueba_<modulo>.gd`, que hereda de `herramientas/base_prueba.gd` (el molde está en su cabecera).
 
 ---
 

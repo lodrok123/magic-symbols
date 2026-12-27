@@ -29,6 +29,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 - [PROPIETARIOS](PROPIETARIOS.md): qué contexto toca qué carpeta y los contratos entre ellos.
 - [GDD](GDD.md): visión del juego en corto.
 - [ARQUITECTURA_MODULAR](ARQUITECTURA_MODULAR.md): capas del código y contratos del mundo.
+- [Catálogo de pruebas](pruebas/CATALOGO.md): todas las pruebas por área, con lo que comprueba cada una y su último veredicto. Lo escribe `tools/catalogo_pruebas.py`.
 - [DISENO_FUTURO](DISENO_FUTURO.md): sistemas que se quieren, con prioridad P0–P3.
 - [DECISIONES_CHATS](DECISIONES_CHATS.md): decisiones que solo estaban en los chats (gramática visual y gustos).
 - [CREDITOS](CREDITOS.md): créditos y licencias; de él sale la pantalla de créditos.

@@ -120,16 +120,35 @@ Lo común se cambia en el padre, una vez. `figura` se queda en cada elemento.
 <!-- pruebas:inicio -->
 Son guiones de `herramientas/` que se lanzan sin ventana; cada uno lleva en su cabecera el comando exacto.
 
+**Padres de las pruebas** (27/12/2026):
+
+```
+herramientas/base_prueba.gd        contadores, _ok, _aviso, _cerrar_prueba (extends SceneTree)
+├── prueba_*.gd                    una pieza suelta con un mundo falso
+├── herramientas/escenario_base.gd la escena de verdad, jugada por código (cargar, avanzar_s, lanzar, mover_hacia…)
+│   └── escenario_*.gd             se lanzan con --fixed-fps 30
+└── herramientas/base_nivel_andado.gd  niveles que se recorren a pie de la entrada a la salida
+```
+
 | qué | dónde |
 |---|---|
-| `prueba_*.gd` | una pieza suelta con un mundo falso (`extends SceneTree`) |
-| `escenario_*.gd` | la escena de verdad, jugada por código: heredan de `herramientas/escenario_base.gd` (`cargar`, `avanzar_s`, `lanzar`, `_ok`, `_aviso`) y se lanzan con `--fixed-fps 30` |
+| prueba nueva | `extends "res://herramientas/base_prueba.gd"`, comprobar con `_ok(nombre, bien, info)` y acabar con `_cerrar_prueba()`; el molde está en la cabecera del padre |
+| escenario nuevo | `extends "res://herramientas/escenario_base.gd"` y escribir `_escenario()`; el cierre lo hace el padre |
+| catálogo | `docs/pruebas/CATALOGO.md`: todas las pruebas por área, con lo que vigila cada una. Lo escribe `tools/catalogo_pruebas.py` a partir de `tools/pruebas_areas.tsv` |
+| una prueba | `tools\prueba_una.cmd <nombre>` |
+| un área | `powershell -File tools\pruebas_paralelo.ps1 -Area hechizos` (`-SoloListar` enseña qué lanzaría) |
 | batería rápida | `tools\pruebas_rapidas.cmd`, con la lista `tools/pruebas_rapidas.txt` |
-| batería completa | `tools\pruebas.cmd`; en paralelo, `tools\pruebas_paralelo.ps1` (cada prueba con su carpeta de datos; `-Comparar <otra pasada>` enseña solo los fallos nuevos) |
-| rojas conocidas | `tools/pruebas_cuarentena.txt`: no cuentan para el código de salida y cada una lleva su motivo |
+| batería completa | `tools\pruebas.cmd`; en paralelo, `tools\pruebas_paralelo.ps1` (cada prueba con su carpeta de datos; `-Comparar <otra pasada>` enseña solo los fallos nuevos; `-SinCuarentena` se salta las rojas conocidas) |
+| rojas conocidas | `tools/pruebas_cuarentena.txt`, ordenadas por causa (fallo del juego, duda de Pablo, hace falta ventana o argumento): no cuentan para el código de salida y cada una lleva su motivo |
+| pasar pruebas al padre | `python -X utf8 tools/sanear_pruebas.py` (se puede repetir; `--comprobar` dice si queda alguna con el molde viejo, por ejemplo tras fusionar una rama) |
 
-Una prueba falla con `_ok(nombre, false)`; al acabar imprime `FALLOS: n` y sale con 1 si hay alguno. Una prueba que
-no comprueba nada cuenta como fallo.
+**Cuándo una prueba sale mal.** El corredor la da por mala si imprime una línea `FALLO …`, si hay un `SCRIPT ERROR`
+o `Parse Error`, si su última línea declara fallos (`FALLOS: 3`) o si Godot sale con código de error. Una prueba que
+no comprueba nada cuenta como fallo. La que provoca errores a propósito lo dice con `ERRORES ESPERADOS: n`.
+
+**Lo que una prueba no debe hacer:** escribir en el repositorio (las fotos y los informes van a `output/`, creando la
+carpeta antes), depender de la ventana sin decirlo (sin ventana se salta la foto con un `AVISO` y sigue comprobando)
+ni pasar en vacío: si lo que mide no llega a existir, es un `FALLO`.
 <!-- pruebas:fin -->
 
 ---
