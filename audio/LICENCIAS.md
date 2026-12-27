@@ -528,3 +528,7 @@ Para regenerarlos en otra máquina hacen falta los packs en `C:\Users\pablo\Down
 | `rev_bolsa_registrar_respaldo.wav` | respaldo de bolsa_registrar | kenney_bolsa_tela.ogg |
 | `sn_rev_amb_cueva_espaciado.wav` | amb_cueva_espaciado (S22) | sn_amb_cueva_0.ogg |
 | `rev_amb_cueva_espaciado_respaldo.wav` | respaldo de amb_cueva_espaciado | amb_cueva_loop.wav |
+
+## Tapadera del goblin (27/12/2026)
+
+- `tapadera_golpe_0..1`, `tapadera_bote_0`, `tapadera_tic_0..2`, `tapadera_para_0..1` y `tapadera_coge`: recortes filtrados (≤3,6 kHz) de `metalPot1`, `impactPlate_medium_001/002`, `impactTin_medium_000/002/004` e `impactPlate_light_000`, Kenney, CC0 (en `audio/fuentes`). Guion: `herramientas/gen_sfx_tapadera.gd`. En git. Falta que Pablo los escuche.

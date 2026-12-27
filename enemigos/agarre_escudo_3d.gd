@@ -50,7 +50,10 @@ const VAIVEN_DER: float = 7.0
 ## Gestos en los que la hoja se cruzaba con la cabeza o el cuerpo (soltar la tapadera, sacudirse, agacharse a por ella): solo se gira la MUÑECA hacia `HOJA_APARTADA`.
 static var HOJA_APARTADA: Vector3 = Vector3(-0.90, -0.15, 0.40)
 
-enum { NADA, REPOSO, ANDAR, ATAQUE, GOLPE, BLOQUEO, APARTA }
+enum { NADA, REPOSO, ANDAR, ATAQUE, GOLPE, BLOQUEO, APARTA, RECOGE }
+
+## RECOGERLA (27/12, pulido: con el brazo del clip, el disco acababa detrás y cruzándole la pierna): el brazo del escudo va hacia la tapadera del suelo y la sube ya a la guardia.
+const RECOGE_VUELVE: Vector2 = Vector2(0.45, 0.95)   ## parte del gesto en que el brazo pasa de ir a por ella a la guardia
 
 var escudo: Escudo3D = null
 var pj: Pj3D = null
@@ -58,6 +61,8 @@ var peso_izq: float = 0.0
 var peso_guardia: float = 0.0      ## brazo derecho, espada baja
 var peso_bloqueo: float = 0.0      ## brazo derecho, espada atrás
 var peso_aparta: float = 0.0       ## muñeca derecha, hoja apartada
+var peso_recoge: float = 0.0       ## brazo izquierdo, a por la tapadera
+var _alcanza: Vector3 = Vector3(0.45, -0.65, 0.6)   ## hacia dónde va la mano (espacio del goblin)
 var listo: bool = false            ## true cuando `relativa` vale
 var relativa: Transform3D          ## la del escudo respecto a `sk.global_transform`
 var coste_us: float = 0.0          ## µs del último paso (pruebas)
@@ -121,7 +126,9 @@ func clase() -> int:
 			break
 	if clip == String(Escudo3D.ANIM_GOLPE[escudo.material]) or clip == String(Escudo3D.ANIM_AGUANTA[escudo.material]):
 		c = BLOQUEO
-	if clip in [Escudo3D.CLIP_QUEMA, Escudo3D.CLIP_RECOGE] or (clip != "" and (pj.clip_de(Escudo3D.ROL_MANO_QUEMADA) == clip or pj.clip_de("quemarse") == clip)):
+	if clip == Escudo3D.CLIP_RECOGE:
+		c = RECOGE
+	elif clip == Escudo3D.CLIP_QUEMA or (clip != "" and (pj.clip_de(Escudo3D.ROL_MANO_QUEMADA) == clip or pj.clip_de("quemarse") == clip)):
 		c = APARTA
 	_clases[clip] = c
 	_n_clips = _clases.size()
@@ -148,7 +155,8 @@ func aplicar(delta: float) -> void:
 	peso_guardia = move_toward(peso_guardia, 1.0 if lleva and _espada != null and c in [REPOSO, ANDAR, GOLPE] else 0.0, paso)
 	peso_bloqueo = move_toward(peso_bloqueo, 1.0 if lleva and _espada != null and c == BLOQUEO else 0.0, paso)
 
-	peso_aparta = move_toward(peso_aparta, 1.0 if _espada != null and c == APARTA else 0.0, paso)
+	peso_aparta = move_toward(peso_aparta, 1.0 if _espada != null and c in [APARTA, RECOGE] else 0.0, paso)
+	peso_recoge = move_toward(peso_recoge, 1.0 if c == RECOGE else 0.0, paso)
 	if peso_aparta > 0.001 and _md >= 0:
 		var P: Basis = sk.get_bone_global_pose(sk.get_bone_parent(_md)).basis.orthonormalized()
 		var mano: Basis = sk.get_bone_global_pose(_md).basis.orthonormalized()
@@ -180,11 +188,37 @@ func aplicar(delta: float) -> void:
 			if peso_bloqueo > 0.001:
 				_brazo(sk, [_bd, _abd, _md], modelo, BLOQUEO_DER, modelo, modelo * HOJA_BLOQUEO, smoothstep(0.0, 1.0, peso_bloqueo))
 
-	if lleva or c == APARTA:
+	if peso_recoge > 0.001:
+		_brazo_a_por_ella(sk, modelo)
+	if lleva or c == APARTA or c == RECOGE:
 		_hoja_fuera_de_la_cabeza(sk)
 	_apartar_del_cuerpo(sk, c, lleva, delta, paso)
 	_colocar_escudo(sk, delta)
 	coste_us = float(Time.get_ticks_usec() - t0)
+
+
+## El brazo del escudo mientras la recoge: primero estirado hacia donde está tumbada, y según avanza el gesto, de vuelta a la guardia (que es donde se queda al acabar).
+func _brazo_a_por_ella(sk: Skeleton3D, modelo: Basis) -> void:
+	var h: float = escudo.progreso_recoger()
+	var t: TapaderaSuelo3D = escudo.quieto_en_suelo()
+	var goblin: Basis = pj.global_transform.basis.orthonormalized()
+	if t != null and h >= 0.0:
+		var hombro: Vector3 = sk.global_transform * sk.get_bone_global_pose(_b).origin
+		var d: Vector3 = goblin.inverse() * (t.sitio_reposo() - hombro)
+		d.x = maxf(d.x, 0.0)             # no cruza al otro lado del cuerpo
+		d.z = maxf(d.z, 0.08)
+		_alcanza = d.normalized()
+	var vuelve: float = smoothstep(RECOGE_VUELVE.x, RECOGE_VUELVE.y, h) if h >= 0.0 else 0.0
+	var dirs: Array = [
+		(_alcanza + Vector3(0.55, 0.0, 0.1)).normalized().slerp((GUARDIA_IZQ[0] as Vector3).normalized(), vuelve),
+		(_alcanza + Vector3(-0.1, 0.1, 0.55)).normalized().slerp((GUARDIA_IZQ[1] as Vector3).normalized(), vuelve)]
+	_brazo(sk, [_b, _ab, _m], modelo, dirs, modelo, Vector3.ZERO, smoothstep(0.0, 1.0, peso_recoge))
+
+
+## La acaba de coger: la guardia ya está puesta (el brazo llegó a ella con el gesto).
+func recogida_hecha() -> void:
+	peso_izq = 1.0
+	peso_recoge = 0.0
 
 
 ## Muestra de la malla: cabeza y tronco (con la falda), un vértice por celda, el que más sobresale hacia delante en el reposo. Lo de la espalda no puede tocar el escudo.
@@ -263,7 +297,7 @@ func _apartar_del_cuerpo(sk: Skeleton3D, c: int, lleva: bool, delta: float, paso
 	var bajo: Vector3 = goblin * BAJA_BLOQUEO * smoothstep(0.0, 1.0, peso_bajo)
 	var falta: float = 0.0
 	var n := Vector3.ZERO
-	if lleva and c in [REPOSO, ANDAR, ATAQUE, GOLPE, BLOQUEO]:
+	if (lleva and c in [REPOSO, ANDAR, ATAQUE, GOLPE, BLOQUEO]) or (c == RECOGE and escudo.progreso_recoger() > RECOGE_VUELVE.x):
 		var d: Dictionary = _sitio(sk, goblin, 0.0)
 		var mundo: Transform3D = d.mundo
 		mundo.origin += bajo

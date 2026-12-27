@@ -269,6 +269,14 @@ static func escudo_golpe(padre: Node3D, punto: Vector3, normal: Vector3 = Vector
 		"radio_emision": 0.03})
 
 
+## 27/12: un golpe parado en chapa (la tapadera del goblin): cuatro o cinco chispas cálidas que saltan del punto, sin destello grande ni aro.
+static func chispazo_metal(padre: Node3D, punto: Vector3, normal: Vector3, esc: float = 1.0) -> GPUParticles3D:
+	var n: Vector3 = normal.normalized() if normal.length() > 0.01 else Vector3.UP
+	return VfxPuzle3D._emisor(padre, punto, "chispa_electrica", 5, 0.28, 0.13 * esc, 2.8 * esc,
+		{"color": Color(1.0, 0.66, 0.24, 1.0), "aditivo": true, "hdr": 2.2, "gravedad": -9.0, "abanico": 75.0, "direccion": (n + Vector3.UP * 0.5).normalized(), "alargada": true,
+		"radio_emision": 0.015})
+
+
 ## El escudo se rompe: astillas de madera que saltan, polvo y, si ardía, brasas. `ardia`: llevaba llamas.
 static func escudo_roto(padre: Node3D, punto: Vector3, ardia: bool = false, esc: float = 1.0) -> void:
 	VfxPuzle3D._emisor(padre, punto, "piedrecitas", 14, 0.8, 0.14 * esc, 3.2 * esc,

@@ -1,6 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## 27/12/2026 · Hojas de la tapadera al rojo (Escudo3D «METAL AL ROJO») en PtEscudos, en docs/capturas/tapadera/. CON VENTANA:
 ##   tools\Godot_v4.7.2-stable_win64.exe --path . --script res://herramientas/captura_tapadera_calor.gd --log-file <ruta>
+## Con `-- fases` al final salen, en la sala PtTapadera, `calor_fases.png` (arriba de cerca, abajo a la distancia de la cámara del juego) y `caida.png` (12 instantes).
 
 const SALIDA: String = "res://docs/capturas/tapadera/"
 const CELDA := Vector2i(400, 420)
@@ -10,9 +11,97 @@ var _cam_juego: Camera3D = null
 var _fotos: Array = []
 
 
+## En PtTapadera de verdad, con el goblin de la zona 1: el calor por fases y la caída.
+func _fases() -> void:
+	await cargar("res://escenas/PruebaPtTapadera.tscn", true)
+	if maqueta == null:
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))
+	_cam_juego = root.get_camera_3d()
+	_cam = Camera3D.new()
+	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	maqueta.add_child(_cam)
+	await avanzar_s(1.0)
+	var g: Combate3D = null
+	for n in get_nodes_in_group("combate3d"):
+		var c: Combate3D = n as Combate3D
+		if c.escudo != null and c.escudo.material == "metal" and (g == null or c.position.z > g.position.z):
+			g = c
+	var e: Escudo3D = g.escudo
+	g.quieto = true
+	g.health = 1000.0
+	g.vida_max = 1000.0
+	colocar_jugador(Terreno3D.celda_de(g.position) + Vector2i(0, 1))
+	_cam_juego.current = true
+	await avanzar_s(2.0)
+	g.mirada = Vector3(0.0, 0.0, 1.0)
+	g.pj.mirar(g.mirada, 1.0)
+	await avanzar_s(0.5)
+	var cerca: Array = []
+	var lejos: Array = []
+	for fase in [0.0, 0.25, 0.5, 0.75, 1.0, -0.5]:
+		var meta: float = absf(float(fase))
+		var v: float = e.calor
+		while absf(v - meta) > 0.001:
+			v = move_toward(v, meta, 0.03)
+			e._sin_calor_t = 0.0
+			e._poner_calor(v)
+			await process_frame
+		e._sin_calor_t = 0.0
+		for _i in 6:
+			await process_frame
+			e._sin_calor_t = 0.0
+		g.mirada = Vector3(0.0, 0.0, 1.0)
+		g.pj.mirar(g.mirada, 1.0)
+		await _foto(g.position, 1.0)
+		cerca.append(_fotos.pop_back())
+		e._sin_calor_t = 0.0
+		await _foto_juego(g.position)
+		lejos.append(_fotos.pop_back())
+	_fotos = cerca + lejos
+	_hoja("calor_fases", 6)
+	# El golpe parado (`golpe.png`): antes, y cinco instantes de la vibración y el destello.
+	while e.calor > 0.001:
+		e._sin_calor_t = 0.0
+		e._poner_calor(maxf(0.0, e.calor - 0.05))
+		await process_frame
+	await avanzar_s(0.5)
+	await _foto(g.position, 1.0)
+	# Primero solo lo de la tapadera (vibración, fogonazo y chispas); `golpe_juego.png` añade la lámina común de «bloqueado» que el juego pinta encima.
+	for hoja in ["golpe", "golpe_juego"]:
+		if hoja == "golpe_juego":
+			await avanzar_s(1.0)
+			await _foto(g.position, 1.0)
+		e._dir_golpe = -e._entero.global_basis.z
+		e._golpe_en_tapadera()
+		Mundo3D.avisar_reaccion("bloqueado", e._pos_mundo(), e)
+		if hoja == "golpe_juego":
+			e.mostrar_bloqueo()
+		for _i in 5:
+			await _foto(g.position, 1.0)
+		_hoja(hoja)
+	await avanzar_s(1.0)
+	# La caída, parada en cada instante.
+	e._poner_calor(0.97)
+	g.calentar(0.2, "fuego")
+	await process_frame
+	var s: TapaderaSuelo3D = e.quieto_en_suelo()
+	s.set_physics_process(false)
+	var centro: Vector3 = g.position.lerp(s.sitio_reposo(), 0.6)
+	centro.y = g.position.y
+	for t in [0.02, 0.10, 0.19, 0.28, 0.35, 0.46, 0.56, 0.61, 0.70, 0.82, 0.98, 1.40]:
+		s._t = float(t)
+		s._colocar()
+		await _foto(centro, 1.5)
+	_hoja("caida", 6)
+
+
 func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
+	if OS.get_cmdline_user_args().has("fases"):
+		await _fases()
+		return
 	await cargar("res://escenas/PruebaPtEscudos.tscn", true)
 	if maqueta == null:
 		return
@@ -143,10 +232,10 @@ func _foto_juego(centro: Vector3) -> void:
 	_fotos.append(img.get_region(Rect2i(esquina, CELDA)))
 
 
-func _hoja(nombre: String) -> void:
-	var hoja := Image.create(CELDA.x * 3, CELDA.y * 2, false, Image.FORMAT_RGBA8)
-	for i in range(mini(_fotos.size(), 6)):
-		hoja.blit_rect(_fotos[i], Rect2i(Vector2i.ZERO, CELDA), Vector2i((i % 3) * CELDA.x, (i / 3) * CELDA.y))
+func _hoja(nombre: String, columnas: int = 3) -> void:
+	var hoja := Image.create(CELDA.x * columnas, CELDA.y * 2, false, Image.FORMAT_RGBA8)
+	for i in range(mini(_fotos.size(), columnas * 2)):
+		hoja.blit_rect(_fotos[i], Rect2i(Vector2i.ZERO, CELDA), Vector2i((i % columnas) * CELDA.x, (i / columnas) * CELDA.y))
 	hoja.save_png(ProjectSettings.globalize_path(SALIDA + nombre + ".png"))
 	print("hoja ", nombre)
 	_fotos.clear()

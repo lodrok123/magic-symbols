@@ -24,7 +24,8 @@ func _escenario() -> void:
 	await _agua()
 	await _ciclo()
 	await _otros()
-	if _dichos < 30:
+	await _pulido()
+	if _dichos < 46:
 		_ok("la prueba ha llegado al final", false, "solo %d comprobaciones" % _dichos)
 
 
@@ -114,10 +115,10 @@ func _hasta(cond: Callable, max_s: float) -> float:
 func _no_calientan() -> void:
 	var g := await _nuevo("metal", 0)
 	var e: Escudo3D = g.escudo
-	var brillo: bool = not e._entero._mat_calor.is_empty()
-	for m in e._entero._mat_calor:
-		brillo = brillo and m.emission_enabled and m.emission_energy_multiplier > 0.0
-	_ok("0 al nacer ya tiene el brillo en frío", brillo and e.calor == 0.0, "%d materiales" % e._entero._mat_calor.size())
+	var brillo: bool = e._entero.viva != null and not e._entero.viva.metales.is_empty()
+	for m in e._entero.viva.metales:
+		brillo = brillo and float(m.get_shader_parameter("brillo_frio")) > 0.0
+	_ok("0 al nacer ya tiene el brillo en frío", brillo and e.calor == 0.0, "%d materiales" % e._entero.viva.metales.size())
 	var salio: bool = await _con_teclas("fuego", "flecha", g.position, false)
 	await avanzar_s(1.2)
 	_ok("1 una flecha de fuego la para el escudo y no calienta", salio and e.bloqueos >= 1 and e.calor == 0.0 and e.estado == "entero", "calor %.2f · bloqueos %d" % [e.calor, e.bloqueos])
@@ -288,3 +289,121 @@ func _otros() -> void:
 	_ok("6 interruptor apagado: como antes (aguanta, no se calienta)", g.escudo.calor == 0.0 and g.escudo.estado == "entero" and g.escudo.esta_aguantando() and g.escudo.reaccion_a(_hz("fire", true)) == "", "%.2f · %s" % [g.escudo.calor, g.escudo.estado])
 	_tecla(KEY_1, false)
 	Escudo3D.METAL_SE_CALIENTA = true
+
+
+## Hasta dónde llega el metal (u) en el plano del disco.
+func _radio(p: PiezaFuego3D) -> float:
+	var r: float = 0.0
+	for v in TapaderaSuelo3D.apoyos(p):
+		r = maxf(r, Vector2(v.x, v.y).length())
+	return r
+
+
+## 7 · PULIDO (27/12): el modelo, la caída, la recogida, el trapo y el golpe parado.
+func _pulido() -> void:
+	Sfx.REGISTRAR = true
+	# A · El disco mide lo mismo con el modelo que con las primitivas, y el trapo no engorda la caja.
+	var reserva: PiezaFuego3D = PiezaFuego3D.crear(Escudo3D.ID_TAPADERA, {"modelos": false})
+	var buena: PiezaFuego3D = PiezaFuego3D.crear(Escudo3D.ID_TAPADERA)
+	_ok("7 A el disco mide 0,285 de radio (primitivas y modelo)", absf(_radio(reserva) - 0.285) < 0.012 and absf(_radio(buena) - 0.285) < 0.02,
+		"primitivas %.3f · %s %.3f" % [_radio(reserva), "modelo" if buena.con_modelo else "sin GLB", _radio(buena)])
+	reserva.free()
+	buena.free()
+	var g := await _nuevo("metal", 0)
+	var e: Escudo3D = g.escudo
+	var trapos: int = e._entero.viva.trapos.size()
+	var forma: BoxShape3D = (e._choque.get_child(0) as CollisionShape3D).shape as BoxShape3D
+	var centro: Vector3 = (e._choque.get_child(0) as CollisionShape3D).position
+	_ok("7 A lleva trapo y no cuenta para la caja que para los hechizos", trapos >= 1 and forma.size.x < 0.60 and forma.size.y < 0.60 and absf(centro.x) < 0.012 and absf(centro.y) < 0.012,
+		"%d trapos · caja %.3f × %.3f en (%.3f, %.3f)" % [trapos, forma.size.x, forma.size.y, centro.x, centro.y])
+	_ok("7 F en el brazo el trapo cuelga hacia abajo", e._entero.viva.dir_trapo().dot(Vector3.DOWN) > 0.85, "%.2f" % e._entero.viva.dir_trapo().dot(Vector3.DOWN))
+	# G · Un golpe parado: vibra, destella y se queda como estaba.
+	var antes: int = e._entero.viva.golpes
+	var chapas: int = Sfx.veces("tapadera_para")
+	var maderas: int = Sfx.veces("escudo_golpe")
+	await _con_teclas("fuego", "flecha", g.position, false)
+	await _hasta(func() -> bool: return e._entero.viva.golpes > antes, 2.0)
+	var vibra: bool = e._entero.viva.vibrando()
+	await avanzar_s(0.6)
+	_ok("7 G la flecha parada hace vibrar la tapadera y vuelve a su sitio", vibra and e._entero.viva.golpes == antes + 1 and not e._entero.viva.vibrando() and e._entero.transform.is_equal_approx(Transform3D.IDENTITY),
+		"golpes %d" % e._entero.viva.golpes)
+	_ok("7 G al parar suena a chapa y no a madera", Sfx.veces("tapadera_para") > chapas and Sfx.veces("escudo_golpe") == maderas,
+		"tapadera_para %d · escudo_golpe %d" % [Sfx.veces("tapadera_para") - chapas, Sfx.veces("escudo_golpe") - maderas])
+	# C · La caída.
+	var golpes: int = Sfx.veces("tapadera_golpe")
+	var botes: int = Sfx.veces("tapadera_bote")
+	var tics: int = Sfx.veces("tapadera_tic")
+	await _hasta_soltar(g)
+	var s: TapaderaSuelo3D = e.quieto_en_suelo()
+	var peor: float = s.holgura()
+	var t0: float = reloj.t
+	var t_reglas: float = -1.0
+	var fotogramas: int = 0
+	while reloj.t - t0 < 1.6:
+		await process_frame
+		fotogramas += 1
+		peor = minf(peor, s.holgura())
+		if t_reglas < 0.0 and not s.en_vuelo():
+			t_reglas = reloj.t - t0
+	_ok("7 C no atraviesa el suelo en ningún fotograma", peor > -0.001, "lo más bajo %+.4f u · %d fotogramas" % [peor, fotogramas])
+	var quieta: Transform3D = s.global_transform
+	await avanzar_s(0.3)
+	var plana: float = s.global_transform.basis.z.normalized().dot(Vector3.UP)
+	_ok("7 C acaba tumbada y quieta", not s.bailando() and plana > 0.9999 and s.global_transform.is_equal_approx(quieta) and s.holgura() < 0.02, "plana %.5f · a %.3f u del suelo" % [plana, s.holgura()])
+	_ok("7 C las reglas no esperan al baile", t_reglas > 0.0 and t_reglas < 0.70, "%.2f s" % t_reglas)
+	_ok("7 D suena el golpe de tapa, los botes y el repiqueteo", Sfx.veces("tapadera_golpe") > golpes and Sfx.veces("tapadera_bote") > botes and Sfx.veces("tapadera_tic") > tics,
+		"golpe %d · bote %d · tic %d" % [Sfx.veces("tapadera_golpe") - golpes, Sfx.veces("tapadera_bote") - botes, Sfx.veces("tapadera_tic") - tics])
+	_ok("7 F en el suelo el trapo queda tendido y sin hundirse", float(s.pieza.viva.trapos[0].get_shader_parameter("tendido")) > 0.9 and float(s.pieza.viva.trapos[0].get_shader_parameter("suelo_y")) > -1000.0)
+	# E · La recogida: sube sin atravesar el suelo ni saltar, y queda delante de las piernas.
+	var cogidas: int = Sfx.veces("tapadera_coge")
+	s.calor = 0.0
+	await _hasta(func() -> bool: return e._recoge_t > 0.0, 4.0)
+	var pieza: PiezaFuego3D = e._entero
+	var sk: Skeleton3D = g.pj._esqueleto()
+	var ultimo: Vector3 = pieza.global_position - g.position
+	var salto: float = 0.0
+	var donde: String = ""
+	var detras: float = -1.0
+	peor = 1.0
+	t0 = reloj.t
+	var subio: float = -1.0
+	while reloj.t - t0 < 2.0:
+		await process_frame
+		var ahora: Vector3 = pieza.global_position - g.position
+		if ahora.distance_to(ultimo) > salto:
+			salto = ahora.distance_to(ultimo)
+			donde = "%.2f s · %s · %.2f" % [reloj.t - t0, e.estado, e.progreso_recoger()]
+		ultimo = ahora
+		var sube: bool = e.estado == "suelto" and e.progreso_recoger() > Escudo3D.RECOGER_SUBE_DESDE
+		if e.estado == "suelto" and is_instance_valid(s):
+			peor = minf(peor, s.holgura())
+		if subio < 0.0 and e.estado == "entero":
+			subio = reloj.t
+		# Con la tapadera ya arriba, las piernas quedan por detrás de su cara.
+		if (sube and e.progreso_recoger() > 0.9) or (subio >= 0.0 and reloj.t - subio < 0.5):
+			var inv: Transform3D = pieza.global_transform.affine_inverse()
+			for hueso in ["LeftUpLeg", "LeftLeg", "RightUpLeg"]:
+				var h: int = Equipo3D._hueso(sk, hueso)
+				var l: Vector3 = inv * (sk.global_transform * sk.get_bone_global_pose(h).origin)
+				if Vector2(l.x, l.y).length() < 0.285:
+					detras = maxf(detras, l.z)
+	_ok("7 E la coge con su sonido y sube sin meterse en el suelo", e.estado == "entero" and Sfx.veces("tapadera_coge") > cogidas and peor > -0.001, "%s · lo más bajo %+.4f" % [e.estado, peor])
+	_ok("7 E sube a la guardia sin saltos", salto < 0.13, "paso mayor %.3f u por fotograma (%s)" % [salto, donde])
+	_ok("7 E las piernas no la cruzan", detras < 0.05, "asoma %.3f u por delante de la cara" % detras)
+	_ok("7 F vuelve al brazo y el trapo cuelga otra vez", float(pieza.viva.trapos[0].get_shader_parameter("suelo_y")) < -1000.0 and pieza.viva.dir_trapo().dot(Vector3.DOWN) > 0.8)
+	# B · Al enfriarse cambia de mapa poco a poco.
+	g = await _nuevo("metal", 1)
+	e = g.escudo
+	g.calentar(0.9, "fuego")
+	await avanzar(3)
+	var subiendo: float = e._entero.viva.enfriando()
+	await avanzar_s(Escudo3D.ESPERA_ENFRIAR + 2.0)
+	_ok("7 B calentándose y enfriándose no se pintan igual", subiendo < 0.01 and e._entero.viva.enfriando() > 0.9, "%.2f → %.2f · calor %.2f" % [subiendo, e._entero.viva.enfriando(), e.calor])
+	var us: float = 0.0
+	var us_a: float = 0.0
+	for i in 60:
+		await process_frame
+		us += e._entero.viva.coste_us
+		us_a += e.agarre.coste_us if e.agarre != null else 0.0
+	Sfx.REGISTRAR = false
+	print("COSTE  TapaderaViva %.1f µs · AgarreEscudo %.1f µs por goblin y fotograma" % [us / 60.0, us_a / 60.0])

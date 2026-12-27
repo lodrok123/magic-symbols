@@ -175,6 +175,12 @@ static var CATALOGO: Dictionary = {
 	"arde_bucle":       {"validado": true, "f": ["oga_fuego_crepita_loop.wav"], "db": -12.0, "tono": 0.0},   # 26/11: crepitar A mientras arde, sin prioridad de otra fuente
 	"escudo_golpe":     {"validado": true, "f": ["escudo_madera_golpe_0.wav", "escudo_madera_golpe_1.wav"], "db": -8.0, "tono": 0.05},
 	"burbuja_rota":     {"validado": true, "f": ["burbuja_rotura_sutil.wav"], "db": -6.0, "tono": 0.06},
+	# 27/12: la tapadera del goblin (recortes de Kenney CC0 sin agudos; `herramientas/gen_sfx_tapadera.gd`): el golpe de tapa al caer, el bote, el repiqueteo del baile y la recogida.
+	"tapadera_golpe": {"f": ["tapadera_golpe_0.wav", "tapadera_golpe_1.wav"], "db": -9.0, "tono": 0.04},
+	"tapadera_bote":  {"f": ["tapadera_bote_0.wav"], "db": -11.0, "tono": 0.05},
+	"tapadera_tic":   {"f": ["tapadera_tic_0.wav", "tapadera_tic_1.wav", "tapadera_tic_2.wav"], "db": -12.0, "tono": 0.0},
+	"tapadera_para":  {"f": ["tapadera_para_0.wav", "tapadera_para_1.wav"], "db": -8.0, "tono": 0.05},
+	"tapadera_coge":  {"f": ["tapadera_coge.wav"], "db": -11.0, "tono": 0.05},
 	"escudo_roto":      {"validado": true, "f": ["madera_rotura.wav"], "db": -6.0, "tono": 0.06},   # 25/11: 26A aprobado para corte/caída de madera
 	"aturdido": {"validado": true, "f": ["kenney_aturdido_0.ogg"], "f_sn": ["sn_aturdido_1.ogg"], "f_sint": ["aturdido.wav"], "db": -5.1, "tono": 0.05},   # 22/12 (Pablo: fuera lo estridente y lo sintético; audio/gen_sfx_reemplazos_2026_12_22.py): madera hueca y kalimba que titubea; antes, un silbido de 1,9 kHz
 	"empujado": {"validado": true, "f_lc": ["lc_empujado_0.ogg", "lc_empujado_1.ogg", "lc_empujado_2.ogg"], "f": ["empujado.wav"], "db": -10.3, "tono": 0.10},   # 22/12 (Pablo: fuera lo estridente y lo sintético; audio/gen_sfx_reemplazos_2026_12_22.py): aire y golpe blando grabados, tres tomas

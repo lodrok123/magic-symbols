@@ -181,6 +181,8 @@ var _calor_dado: float = 0.0
 var _desde_caja: bool = false
 var _t_vapor: float = 0.0                      ## s que ignora más agua tras un vapor (el mismo hechizo avisa dos veces)
 var _t_sacude: float = 0.0                     ## s del respingo antes de sacudirse la mano
+var _gira_t: float = 0.0                       ## s que le quedan de volverse hacia ella tras recogerla
+const T_GIRO_RECOGIDA: float = 0.5
 var _recoge_t: float = 0.0                     ## s que le quedan agachado (> 0 = recogiéndola)
 var _vida_al_agachar: float = 0.0
 var _yendo: bool = false                       ## va andando a por ella
@@ -208,6 +210,7 @@ var _bucle_ardiendo: bool = false              ## true mientras está pedido el 
 var material: String = MATERIAL_MADERA         ## «madera» | «metal»
 var _aguanta_t: float = 0.0                    ## s que le quedan de aguantar el chorro sin más contacto (> 0 = plantado detrás del escudo)
 var _t_golpe: float = 99.0                     ## s desde el último gesto de parar un golpe
+var _dir_golpe: Vector3 = Vector3.ZERO         ## hacia dónde viajaba el último disparo recibido
 var _repetido: bool = false                    ## true mientras se recibe otro aviso del mismo chorro (ver _es_el_mismo_chorro): no se repite ni el gesto ni el empujón
 
 
@@ -414,6 +417,10 @@ func _poner_calor(v: float) -> void:
 
 
 func _paso_calor(delta: float) -> void:
+	if _gira_t > 0.0:
+		_gira_t -= delta
+		if combate.pj != null and is_instance_valid(combate.pj):
+			combate.pj.mirar(combate.mirada, delta * 0.5 if _gira_t > 0.0 else 1.0)
 	_t_vapor = maxf(0.0, _t_vapor - delta)
 	_espera_camino = maxf(0.0, _espera_camino - delta)
 	if _t_sacude > 0.0:
@@ -588,6 +595,11 @@ func _hay_camino(meta: Vector3) -> bool:
 	return not Caminos3D.camino(a, b).is_empty()
 
 
+## Cuánto lleva del gesto de recogerla (0..1); -1 si no la está recogiendo.
+func progreso_recoger() -> float:
+	return 1.0 - _recoge_t / maxf(T_RECOGER, 0.01) if _recoge_t > 0.0 else -1.0
+
+
 func _cortar_recogida() -> void:
 	_yendo = false
 	if _recoge_t <= 0.0:
@@ -615,6 +627,11 @@ func _recuperar() -> void:
 	_suelo = null
 	estado = "entero"
 	recogidas += 1
+	if _entero.viva != null:
+		_entero.viva.quieta()
+		_entero.viva.poner_suelo(-100000.0)
+	if agarre != null and is_instance_valid(agarre):
+		agarre.recogida_hecha()                   # ya está en la guardia: sin volver a entrar en ella
 	_yendo = false
 	_recoge_t = 0.0
 	_sin_calor_t = 0.0
@@ -628,8 +645,7 @@ func _recuperar() -> void:
 		a_ella.y = 0.0
 		if a_ella.length() > 0.01:
 			combate.mirada = a_ella.normalized()      # se planta otra vez de cara a ella (si no, un goblin `quieto` se quedaba mirando al suelo de al lado)
-			if combate.pj != null and is_instance_valid(combate.pj):
-				combate.pj.mirar(combate.mirada, 1.0)
+			_gira_t = T_GIRO_RECOGIDA                  # las reglas ya miran a ella; el cuerpo gira en un momento, sin que el disco salte
 	_colocar()
 	combate._t_anim = 0.0
 	if combate.pj != null and is_instance_valid(combate.pj):
@@ -992,6 +1008,7 @@ func es_de_frente(direccion: Vector3) -> bool:
 func para(direccion: Vector3, hechizo: Hechizo) -> bool:
 	if not cubre(direccion, hechizo):
 		return false
+	_dir_golpe = direccion
 	_recibir(hechizo)
 	return true
 
@@ -1024,6 +1041,7 @@ func reaccion_a(hechizo: Hechizo) -> String:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	var h: Hechizo = hechizo if hechizo != null else (Hechizo.construir(rune_data, {}) if rune_data != null else null)
 	if h != null and (estado == "entero" or estado == "ardiendo"):
+		_dir_golpe = _direccion
 		_recibir(h)
 
 
@@ -1072,6 +1090,8 @@ func _recibir(h: Hechizo) -> void:
 			_empujar_bloqueo()                               # 21/11: tierra, viento, rayo… lo empujan un poco y no le hacen nada
 	if combate != null and is_instance_valid(combate):
 		mostrar_bloqueo()
+		if not _repetido:
+			_golpe_en_tapadera()
 	_repetido = false
 	PlayLog.event("escudo_bloquea", {"elemento": h.elemento, "vida": snappedf(vida, 0.1), "estado": estado})
 
@@ -1328,6 +1348,28 @@ func _pos_mundo() -> Vector3:
 
 func _avisar(nombre: String) -> void:
 	Mundo3D.avisar_reaccion(nombre, _pos_mundo(), self)
+
+
+## 27/12: en la tapadera, además, el disco vibra corto y destella donde ha dado. El disparo no trae el punto: se saca de por dónde viene, con un poco de azar.
+func _golpe_en_tapadera() -> void:
+	if material != MATERIAL_METAL or estado != "entero" or _entero == null or _entero.viva == null or not is_inside_tree():
+		return
+	var local: Vector3 = global_transform.basis.orthonormalized().inverse() * (-_dir_golpe.normalized())
+	var en: Vector2 = Vector2(local.x, local.y) * 0.17 + Vector2(randf_range(-0.05, 0.05), randf_range(-0.05, 0.05))
+	en = en.limit_length(0.2)
+	_entero.viva.golpe(en)
+	var padre: Node3D = get_parent() as Node3D
+	while padre is Node3D and padre.get_parent() is Node3D:
+		padre = padre.get_parent() as Node3D
+	if padre != null:
+		VfxReaccion3D.chispazo_metal(padre, padre.to_local(_entero.global_transform * Vector3(en.x, en.y, 0.07)), _entero.global_basis.z)
+
+
+## 27/12: lo que cambia del aviso «bloqueado» en la tapadera de metal (`ReaccionesVfx3D`): suena a chapa y las chispas las pone `_golpe_en_tapadera` donde ha dado.
+func aviso_bloqueo() -> Dictionary:
+	if material != MATERIAL_METAL or estado != "entero" or _entero == null or _entero.viva == null:
+		return {}
+	return {"sfx": "tapadera_para", "vfx": ""}
 
 
 func mostrar_bloqueo() -> void:
