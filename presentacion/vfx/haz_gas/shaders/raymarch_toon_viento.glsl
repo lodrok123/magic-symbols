@@ -209,7 +209,11 @@ void main() {
 		float mejor = 1e9, t_mejor = tNear;
 		float polvo = 0.0;
 		float t = tNear + dl * 0.5;
-		bool con_anillos = CHOQUE && K_ANILLOS > 0.0 && dis < 1.0;
+		// 27/12/2026 GOLPE DIBUJADO: el viento no se corta en un enemigo (acaba «al aire»); si cruza un cuerpo, los lazos lo envuelven igual que en un choque
+		// (sin choque no hay lazos gruesos: son arcos FINOS, del grosor de las líneas de corriente, con su propia fuerza V.ident.y)
+		bool golpe_v = !CHOQUE && CUERPO.w > 0.0 && V.ident.y > 0.0;
+		float k_an = golpe_v ? V.ident.y * BEAM_ON : K_ANILLOS;
+		bool con_anillos = (CHOQUE || golpe_v) && k_an > 0.0 && dis < 1.0;
 		float abre = 1.0 + 0.7 * dis;                                    // al soltar, los lazos se abren mientras se deshacen
 		// perpendicular al haz, ladeado para mirar a la camara (13/11: contra un muro, menos: los lazos van pegados a su cara y no deben meterse en ella)
 		float lad = CUERPO.w > 0.0 ? 0.9 : 0.4;
@@ -356,10 +360,10 @@ void main() {
 			vec3 p_a = ro + rd * (0.5 * (a + b));
 			vec2 an = anillos(p_a, abre, nrm);
 			float pix_a = length(p_a - (ro2 + rd2 * dot(p_a - ro2, rd2)));
-			float gr_a = GROSOR_LAZO * BEAM_R1 * VIENTO_ANCHO * 1.2 * (0.25 + 0.75 * an.y) * (1.0 - 0.6 * dis);
+			float gr_a = (golpe_v ? GROSOR * 1.5 : GROSOR_LAZO) * BEAM_R1 * VIENTO_ANCHO * 1.2 * (0.25 + 0.75 * an.y) * (1.0 - 0.6 * dis);
 			float borde_a = max(gr_a, 0.5 * pix_a);
 			float cob_a = min(gr_a / borde_a, 1.0);
-			float vivo_a = smoothstep(0.02, 0.15, an.y) * K_ANILLOS * (1.0 - smoothstep(0.0, 0.45, dis));
+			float vivo_a = smoothstep(0.02, 0.15, an.y) * k_an * (1.0 - smoothstep(0.0, 0.45, dis));
 			float alma_a = (1.0 - smoothstep(borde_a * 0.62 - 0.5 * pix_a, borde_a * 0.62 + 0.5 * pix_a, an.x)) * cob_a * vivo_a;
 			float orilla_a = (1.0 - smoothstep(borde_a - 0.5 * pix_a, borde_a + 0.5 * pix_a, an.x)) * cob_a * vivo_a;
 			encima(c_v, a_v, mix(color_paleta(1), color_paleta(2), alma_a), max(alma_a * OPACIDAD, orilla_a * 0.5));

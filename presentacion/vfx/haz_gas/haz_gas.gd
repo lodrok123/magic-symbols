@@ -129,6 +129,9 @@ var _destello_t0: float = 0.0
 ## 11/11 (3070): CUERPOS a los que saltan las ramas del rayo (hasta 2; en coordenadas del dominio: xyz centro, w radio). Los pone HazGasJuego con lo que golpea la
 ## lógica (choques «enemigo» / «objeto») y, en el lab, la esfera. Sin cuerpos, las ramas son las de siempre (al azar alrededor del trazo).
 var rayo_cuerpos: Array[Vector4] = []
+## 27/12/2026: fuerza del GOLPE DIBUJADO sobre los cuerpos que el fuego y el viento atraviesan sin cortarse (0 = sin él, el dibujo de antes).
+var golpe_dibujado: float = 1.0
+const GOLPE_RADIO_MAX: float = 0.42         ## radio (m) con el que se dibuja como mucho la llamarada: en un enemigo grande se pega a su cara, no lo tapa entero
 const RAYO_GAS_NUCLEO: Color = Color(0.93, 0.98, 1.0)
 const RAYO_GAS_CUERPO: Color = Color(0.5, 0.82, 1.0)
 const VIENTO_SOMBRA: Color = Color(0.68, 0.87, 0.77)        ## VientoToy.SOMBRA / CLARO / HOJA y los tonos POLVO de HumoRegla (copiados: este script no carga los toys)
@@ -891,7 +894,11 @@ func _process(delta: float) -> void:
 		efecto.limite_x = limite_salida()
 	efecto.aspecto = PackedFloat32Array([params["thickness"], params["relief"], params["edge"], params["smokeAlbedo"], params["flameBody"], params["emitGain"],
 		params["fireOnSmoke"], params["farOnSmoke"], params["lampOnSmoke"], 1.0 if toon else params["saturacion"], 0.0 if toon else params["vineta"]])
-	if elemento == "rayo" or elemento == "viento":
+	# 27/12/2026 (GOLPE DIBUJADO, Pablo): el fuego no se corta en un enemigo; su dibujo toon (que tampoco usa look0 / look1) recibe los cuerpos que cruza y
+	# pinta una llamarada que se abre a su alrededor. Solo en el juego y solo dibujo: el gas y la lógica no cambian.
+	var golpe_fuego: bool = toon and elemento == "fuego" and modo_juego and golpe_dibujado > 0.0 and not rayo_cuerpos.is_empty()
+	efecto.golpe = golpe_dibujado if (golpe_fuego or elemento == "viento") else 0.0
+	if elemento == "rayo" or elemento == "viento" or golpe_fuego:
 		# 11/11 (3070): el dibujo del rayo no usa look0 / look1 (los del realista): ahí van los dos CUERPOS a los que saltan las ramas (w = radio; 0 = no hay)
 		# 13/11 (Pablo: «los jirones se aglutinan delante, deberían envolver el elemento»): el VIENTO también los lee: sus lazos del choque ENVUELVEN el primer
 		# cuerpo (la esfera del lab; en el juego, el enemigo u objeto que golpea la lógica). Sin cuerpo (un muro), los lazos se pegan a la cara y se abren por ella.
@@ -905,6 +912,12 @@ func _process(delta: float) -> void:
 		var asp: PackedFloat32Array = efecto.aspecto
 		for i in 2:
 			var cb: Vector4 = rayo_cuerpos[i] if i < rayo_cuerpos.size() else Vector4.ZERO
+			if golpe_fuego and cb.w > GOLPE_RADIO_MAX / metros_por_unidad and haz_der.has("nozzle"):
+				# enemigo grande: la llamarada no lo tapa entero; se queda del tamaño tope y se pega a la cara que mira al chorro
+				var tope_r: float = GOLPE_RADIO_MAX / metros_por_unidad
+				var dir_h: Vector3 = ((haz_der["target"] as Vector3) - (haz_der["nozzle"] as Vector3)).normalized()
+				var c3: Vector3 = Vector3(cb.x, cb.y, cb.z) - dir_h * (cb.w - tope_r)
+				cb = Vector4(c3.x, c3.y, c3.z, tope_r)
 			asp[i * 4] = cb.x
 			asp[i * 4 + 1] = cb.y
 			asp[i * 4 + 2] = cb.z

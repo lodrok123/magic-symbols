@@ -72,6 +72,35 @@ float lenguas_en(vec3 p, vec3 u) {
 
 struct Campo { float fuego; float humo; float T; };
 
+// 27/12/2026 GOLPE DIBUJADO (solo dibujo): el fuego no se corta en un enemigo (la lógica daña a toda la fila) y el gas lo rodea sin que se note. Aquí se pinta,
+// con el mismo trazo que la llama, una LLAMARADA que ENVUELVE el cuerpo que cruza: más ancha que el chorro, alargada a sotavento y hacia arriba, con el
+// borde en lenguas que giran (y roto por el mismo ruido que la llama). `cb` = centro y radio del cuerpo en el dominio (look0 / look1: HazGas.rayo_cuerpos; este dibujo no usa el aspecto del realista).
+#define GOLPE V.ident.y
+float golpe_cuerpo(vec3 pos, vec4 cb) {
+	if (cb.w <= 0.0) return 0.0;
+	vec3 ab = P.target.xyz - P.nozzle.xyz;
+	float L = length(ab);
+	vec3 d = ab / L;
+	float tc = dot(cb.xyz - P.nozzle.xyz, d);
+	if (tc < 0.0 || tc > L) return 0.0;
+	vec3 c = vec3(cb.x, P.nozzle.y + d.y * tc, cb.z);      // a la altura del chorro, en la vertical del cuerpo
+	float rb = mix(BEAM_R0, BEAM_R1, tc / L);
+	vec3 q = pos - c;
+	float R = cb.w * 1.3 + rb * 1.15;
+	if (dot(q, q) > R * R * 9.0) return 0.0;
+	float ax = dot(q, d);
+	vec3 lat = q - d * ax;
+	float phi = atan(lat.y, dot(lat, cross(d, vec3(0.0, 1.0, 0.0))));
+	// tres o cuatro lenguas que giran y laten: la llama ENVUELVE el cuerpo (más ancha que el chorro), se alarga a sotavento y lame hacia arriba
+	float lengua = 0.76 + 0.26 * sin(phi * 3.0 + T_TOON * 6.0 + ax / R * 1.7) + 0.16 * sin(phi * 4.0 - T_TOON * 9.5);
+	float late = 1.0 + 0.07 * sin(T_TOON * 13.0);
+	float e_ax = ax / (R * (ax < 0.0 ? 0.95 : 2.3));
+	float e_y = lat.y / (R * (lat.y > 0.0 ? 1.7 : 1.0) * lengua);
+	float e_z = length(lat - vec3(0.0, lat.y, 0.0)) / (R * 1.3 * lengua);
+	float e = length(vec3(e_ax, e_y, e_z)) / late;
+	return (1.0 - smoothstep(0.35, 1.0, e)) * BEAM_ON;
+}
+
 Campo campo(vec3 pos) {
 	// 25/11/2026 (SALIDA que viaja, Laser01 de Effekseer): más allá de V.look2.w (x del dominio; el chorro va hacia -x desde la boquilla) aún no hay nada que dibujar
 	if (pos.x < V.look2.w) { Campo z; z.fuego = -1.0; z.humo = -1.0; z.T = 0.0; return z; }
@@ -82,6 +111,10 @@ Campo campo(vec3 pos) {
 	float f = s.x * K_T + s.w * K_C;
 	// solo hollin: el polvo de la demo es una capa de 1-3 celdas a ras de suelo y en toon deja ver la rejilla en bloques (queda en el dibujo realista)
 	float h = s.y * 1.9;
+	if (GOLPE > 0.0) {
+		float gp = max(golpe_cuerpo(pos, V.look0), golpe_cuerpo(pos, V.look1)) * GOLPE;
+		if (gp > 0.0) f = max(f, UMBRAL + (gp * 1.25 - 0.25) / max(ESC_RAMPA, 0.2));
+	}
 	c.fuego = f;
 	c.humo = h;
 	// solo en la franja del borde se gasta en ruido: el interior ya es solido y lo vacio, vacio

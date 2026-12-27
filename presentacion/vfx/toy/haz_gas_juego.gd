@@ -222,7 +222,21 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 ## RAYO (11/11, 3070): un hechizo de ≤ DESTELLO_MAX_S se dibuja como UN SOLO DESTELLO; y las ramas saltan a los CUERPOS que golpea la lógica (choques «enemigo» /
 ## «objeto»: el Combate3D más cercano a cada punto, con su cápsula). Los nodos se guardan y sus posiciones se pasan al dibujo cada fotograma (_cuerpos_rayo).
 func _rayo_al_lanzar(g: HazGas, e: Dictionary, hz: Dictionary, vida: float) -> void:
-	if g.elemento != "rayo" and g.elemento != "viento":
+	if g.elemento != "rayo" and g.elemento != "viento" and g.elemento != "fuego":
+		return
+	if g.elemento == "fuego":
+		# 27/12/2026 (GOLPE DIBUJADO): el fuego atraviesa a los enemigos; el dibujo recibe los que cruza (solo enemigos: contra roca o bloque ya choca el gas)
+		var cruzados: Array = []
+		for ch in (hz.get("choques", []) as Array):
+			if cruzados.size() >= 2:
+				break
+			if String((ch as Dictionary).get("tipo", "")) != "enemigo" or not ch.has("cuerpo_id"):
+				continue
+			var en := instance_from_id(ch.cuerpo_id) as Node3D
+			if is_instance_valid(en) and en.is_inside_tree() and en.is_in_group("combate3d") and not cruzados.has(en):
+				cruzados.append(en)
+		e["cuerpos"] = cruzados
+		_cuerpos_rayo(e)
 		return
 	if g.elemento == "rayo":
 		g.destello(vida if vida <= DESTELLO_MAX_S else 0.0)
