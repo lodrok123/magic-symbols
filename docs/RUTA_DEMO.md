@@ -38,15 +38,15 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 
 | Nivel | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana allí |
 |---|---|---|---|
-| Cueva de Terra Fina | fuego | flecha, haz, muro, raido | Tercer hueco (cofre del Xigantón). El muro llega ya en el libro; su cofre propio está por decidir (`PROPUESTA_MURO_TERRAFINA_2026-12-20.md`) |
-| Bosque 01 | (igual) | (igual) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
+| Cueva de Terra Fina | fuego | flecha | **haz**: cofre legendario tras el muro que vuela el barril (`cats8_cofre`, casilla 21,22). **muro**: cofre legendario del claro del tesoro, antes del Xigantón (`cofre_m1`, 64,14). Tercer hueco: cofre del Xigantón |
+| Bosque 01 | (igual) | + haz, muro y raido (los dos primeros, por si no se abrieron los cofres de la cueva) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`) |
 | Bosque 03 | (igual) | (igual) | **suelo** (`b3_cofre_suelo`) y **Carga** (`b3_cofre_carga`, junto a la puerta de la casa) |
 | Cueva del Canouro | (igual) | (igual) | El **Brazal del Resguardo**, tras vencer al Canouro (`escenas/canouro_desenlace.gd`) |
 | Monte Sumicio | (igual) | (igual) | **agua**: cofre legendario de Marimanta, tras recoger el uniforme |
 | Gondemunde | agua (también en `HECHIZOS_RUTA`, para que no se pueda pisar sin ella) | (igual) | **tierra**: cofre de la cima de la Torre da Hedra |
 
-`raido` no tiene sitio decidido y sigue en la cueva. Lo ganado en un cofre se guarda en `global.glifo.*` / `global.sello.*` y vuelve a desbloquearse en los niveles siguientes. En la ruta, la guardia no sube sin el Brazal en la mochila (`Guardia.REQUIERE_BRAZAL_EN_RUTA`).
+`raido` no tiene sitio decidido: desde el 27/12 llega con el Bosque 01. Lo ganado en un cofre se guarda en `global.glifo.*` / `global.sello.*` y vuelve a desbloquearse en los niveles siguientes. En la ruta, la guardia no sube sin el Brazal en la mochila (`Guardia.REQUIERE_BRAZAL_EN_RUTA`).
 
 **Solo fuego hasta el Canouro.** El primer libro tiene capacidad para 4 elementos y ningún tope de glifos conocidos (`Lanzador3D.CAPACIDAD_RUTA_DEMO = [4, 0]`); un hechizo admite 6 glifos como máximo. Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`).
 
