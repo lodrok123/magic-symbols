@@ -127,7 +127,7 @@ var _botones_vel: Array[Button] = []
 var _capa: CanvasLayer = null
 
 
-const MidAcciones = preload("res://laboratorios/mid/acciones.gd")
+const MidAcciones = preload("res://jugador/mid/acciones.gd")
 var _mid_libro: Node3D
 var _mid_ver: bool = true
 var _mid_base_y: float

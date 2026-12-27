@@ -17,5 +17,6 @@
   {"de": "laboratorios/piloto_gen/cabana_pincel.gd", "a": "presentacion/acabado_bosque/pintado/cabana_pincel.gd"},
   {"de": "laboratorios/piloto_gen/pintura_cabana.gd", "a": "presentacion/acabado_bosque/pintado/pintura_cabana.gd"},
   {"de": "laboratorios/identidad_cueva/chorro_boca.gdshader", "a": "presentacion/chorro_boca.gdshader", "nota": "los shaders de mundo viven sueltos en presentacion/ (como savia_liquida.gdshader)"},
-  {"de": "laboratorios/identidad_cueva/savia_venas.gdshader", "a": "presentacion/savia_venas.gdshader"}
+  {"de": "laboratorios/identidad_cueva/savia_venas.gdshader", "a": "presentacion/savia_venas.gdshader"},
+  {"de": "laboratorios/mid/", "a": "jugador/mid/", "nota": "27/12: los clips de Mid (bloqueo, guardia, golpe con el libro) los usa el juego (jugador/golpe_grimorio_3d.gd, jugador/reacciones_mid.gd)"}
 ]

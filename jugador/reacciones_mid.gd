@@ -8,7 +8,7 @@ extends RefCounted
 ## Probado y descartado: «03_06_aterrizaje_fuerte» se agacha mucho menos que el aterrizaje de siempre (UAL).
 ## Interruptor: `Pj3D.REACCIONES_MID = false` y todo vuelve a ser como antes.
 
-const MidAcciones = preload("res://laboratorios/mid/acciones.gd")
+const MidAcciones = preload("res://jugador/mid/acciones.gd")
 ## `desde`/`hasta`: s del clip. `ya`: corta en seco una mezcla a medias (el golpe ya ha llegado).
 const TABLA: Dictionary = {
 	"bloqueo": {"accion": "11_02_bloqueo", "estado": "guardia_bloqueo", "desde": 0.05, "hasta": 0.52, "amplia": 2.4, "mezcla": 0.05},

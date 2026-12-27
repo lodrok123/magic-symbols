@@ -1,11 +1,11 @@
 extends Node3D
 ## 26/12/2026 · EL GOLPE F ES UN EMPUJÓN CON EL GRIMORIO (docs/PLAN_PULIDO_ANIMACIONES_2026-12-26.md, fase 1). El cuerpo es el clip «12_01_empujon_grimorio» de Mid
-## (laboratorios/mid/defensa.json); aquí va el libro: sale del cinto abriéndose, las dos manos lo echan hacia delante y vuelve al cinto. Solo es imagen: el daño, el
+## (jugador/mid/defensa.json); aquí va el libro: sale del cinto abriéndose, las dos manos lo echan hacia delante y vuelve al cinto. Solo es imagen: el daño, el
 ## alcance y los tiempos son los de siempre (`GolpeCuerpo`, `Pj3D.golpe_retardo`).
 ## Lo monta `Pj3D` con el modelo y lo arranca `Pj3D.golpear_cuerpo`. Vuelve solo al cinto en cuanto el árbol sale del estado «golpe_cuerpo» (acaba, le pegan, muere, rueda…).
 ## Interruptor: `Pj3D.GOLPE_GRIMORIO = false` y el golpe vuelve a ser el conjuro recortado de antes.
 
-const MidAcciones = preload("res://laboratorios/mid/acciones.gd")
+const MidAcciones = preload("res://jugador/mid/acciones.gd")
 const ACCION: String = "12_01_empujon_grimorio"
 const CLIP: String = "Mid_" + ACCION
 ## Dónde va el lomo respecto al centro de las dos manos y cuánto se inclina: los del laboratorio (`MidAcciones.actualizar`), en el espacio del esqueleto.

@@ -2,9 +2,9 @@ extends RefCounted
 
 ## `solo`: nombres de las acciones que se montan (las que pide el juego); vacío = todas (el laboratorio).
 static func montar(ap: AnimationPlayer, sk: Skeleton3D, solo: Array = []) -> void:
-	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://laboratorios/mid/defensa.json"))
+	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://jugador/mid/defensa.json"))
 	if solo.is_empty() or solo.any(func(n: String) -> bool: return not datos.has(n)):
-		datos.merge(JSON.parse_string(FileAccess.get_file_as_string("res://laboratorios/mid/acciones.json")))
+		datos.merge(JSON.parse_string(FileAccess.get_file_as_string("res://jugador/mid/acciones.json")))
 	var ruta := str(ap.get_node(ap.root_node).get_path_to(sk)) + ":"
 	if not ap.has_animation_library(""):
 		ap.add_animation_library("",AnimationLibrary.new())
