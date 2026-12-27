@@ -548,8 +548,7 @@ static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir:
 			(res["caminos"] as Array).append(camino)
 		elif hechizo.haz:
 			v._materializar_haz(origen, dir)
-			if v.prevision.has("haz"):
-				(res["caminos"] as Array).append(v.prevision["haz"])
+			(res["caminos"] as Array).append_array(v.prevision.get("hazes", []) as Array)
 		else:
 			v._materializar(origen, dir)
 		(res["golpes"] as Array).append_array(v.prevision["golpes"] as Array)
@@ -719,7 +718,79 @@ func _materializar(origen: Vector3, dir: Vector3) -> int:
 ## desplazamiento) y aplica el golpe del elemento a TODO el recorrido a la vez: cada casilla recibe su estado de suelo (mojado, quemado, helado…) y cada enemigo o reactivo que cruza, el golpe UNA vez
 ## (un haz perfora: no se detiene en el primero). No deja bloques, agua en la simulación ni zonas: el muro es de `barrera`. El dibujo (VfxElemento3D) llega por `hechizo_v2` con `volumen["haz"]`
 ## ({desde: la mano, hasta: la punta a ras de suelo, ancho en u, alcance, largo}). Devuelve las casillas que recorre (mínimo 1: un haz contra una pared pegada también se dispara).
+##
+## 26/12/2026 (Pablo: «los hechizos deben adquirir las propiedades de los glifos que le pongas; las formas deben ser procedurales»): el haz ya no es UNA recta, es una CADENA de tramos
+## rectos (`_tramo_haz`), y cada glifo actúa sobre la cadena leyendo la propiedad del `Hechizo`, sin recetas de «haz + algo»:
+##   · `rebotes` (rebote): al parar en una pared o una barrera sale otro tramo reflejado, con su alcance entero (`REBOTE_RENUEVA_ALCANCE`), tantas veces como rebotes. Lo calcula `trazar`: la misma cara que la flecha.
+##   · `busca` (buscar): cada tramo, también el que sale de un rebote, se orienta al objetivo más cercano del mismo cono que la flecha (`_rumbo_buscado`). Sigue siendo recto: se gira entero, no se curva.
+##   · `copias` (repetición): el mismo abanico que las flechas (`salida_de_copia`), un haz por copia.
+## Lo que ya sabía hacer (perforar, permanencia, retorno, carga, sostener) lo hace cada tramo. Vale igual en la previsión, en el eco del retorno y en cada paso del haz sostenido.
+## A false (las pruebas lo cambian), el haz recto de antes.
+static var HAZ_HEREDA_GLIFOS: bool = true
+var _haz_cadena: Dictionary = {}          ## lo que comparten los tramos de una misma copia (ver `_materializar_haz`)
+var _haz_choque: Dictionary = {}          ## dónde acabó el último tramo contra algo que refleja: {p: Vector2, n: Vector3}; vacío si no chocó
+var _normal_tope: Vector3 = Vector3.ZERO  ## la cara contra la que se paró el último `camino` (cero: agotó el alcance)
+
+
 func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
+	var paso_sostenido: bool = not _haz_estado.is_empty()
+	var tocados: Dictionary = (_haz_estado["tocados"] as Dictionary) if paso_sostenido else {}
+	var marcadas: Dictionary = (_haz_estado["celdas"] as Dictionary) if paso_sostenido else {}
+	var rumbos: Dictionary = _haz_estado.get("rumbos", {})
+	var n_copias: int = maxi(h.copias, 1) if HAZ_HEREDA_GLIFOS and h.profundidad == 0 else 1
+	var saltos: int = maxi(h.rebotes, 0) if HAZ_HEREDA_GLIFOS else 0
+	var recorridas: Array = []
+	var lineas: Array = []
+	var largo: float = 0.0
+	for i in range(n_copias):
+		var salida: Dictionary = salida_de_copia(h, i, n_copias, Vector3(dir.x, 0.0, dir.z))
+		var o: Vector3 = origen + (salida["desvio"] as Vector3)
+		if n_copias > 1 and Lanzador3D.celda_solida(Terreno3D.celda_de(o), 0):
+			o = origen                                      # la copia del borde no nace dentro de una pared
+		var d: Vector3 = salida["dir"]
+		# Como las flechas de un abanico, cada copia golpea por su cuenta; los tramos de una misma copia, una sola vez a cada uno.
+		_haz_cadena = {"tocados": tocados if paso_sostenido or n_copias == 1 else {}, "celdas": marcadas, "rumbos": rumbos, "lanzador": Terreno3D.celda_de(origen), "vistas": {}, "tramo": 0,
+			"principal": i == 0, "linea": PackedVector3Array(), "largo": 0.0}
+		for salto in range(saltos + 1):
+			_haz_cadena["tramo"] = salto
+			_haz_cadena["quedan"] = saltos - salto
+			if HAZ_HEREDA_GLIFOS and h.busca > 0.0:
+				var rumbo: Vector3 = _rumbo_buscado(o + Vector3(0.0, CENTRO_ENEMIGO_U - (o.y - (Terreno3D.y_pies(Terreno3D.celda_de(o)) if Terreno3D.en_mapa(Terreno3D.celda_de(o)) else o.y)), 0.0), d, _haz_cadena["vistas"], h.alcance_haz)
+				if rumbo != Vector3.ZERO and Vector2(rumbo.x, rumbo.z).length() > 0.001:
+					d = Vector3(rumbo.x, 0.0, rumbo.z).normalized()
+			_tramo_haz(o, d)
+			for c in _celdas_volumen:
+				_haz_cadena["vistas"][c] = true
+				if not recorridas.has(c):
+					recorridas.append(c)
+			if _haz_choque.is_empty() or salto >= saltos:
+				break
+			d = d.bounce((_haz_choque["n"] as Vector3).normalized())
+			d = Vector3(d.x, 0.0, d.z).normalized()
+			var q: Vector2 = _haz_choque["p"]
+			o = Vector3(q.x, origen.y, q.y) + d * 0.05
+			rebotes_vistos.append([o, "haz"])
+			if seco:
+				prevision["rebotes"] = int(prevision.get("rebotes", 0)) + 1
+			elif not paso_sostenido:
+				disparar_evento("al_rebotar", o, d)
+		for id in (_haz_cadena["tocados"] as Dictionary):
+			tocados[id] = true
+		lineas.append(_haz_cadena["linea"])
+		if i == 0:
+			largo = float(_haz_cadena["largo"])
+	_celdas_volumen = recorridas
+	if seco:
+		prevision["haz"] = lineas[0]
+		prevision["hazes"] = lineas
+	haz_resultado = {"tocados": tocados, "celdas": marcadas, "rumbos": rumbos, "largo_cas": largo}
+	return maxi(recorridas.size(), 1)
+
+
+## Un tramo recto del haz, de `origen` hacia `dir`: golpea, marca y se dibuja. Deja en `_haz_choque` dónde chocó, para el siguiente.
+func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
+	var primero: bool = int(_haz_cadena["tramo"]) == 0
+	_haz_choque = {}
 	var d2 := Vector2(dir.x, dir.z)
 	if d2.length() < 0.001:
 		d2 = Vector2.RIGHT
@@ -759,6 +830,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				restante_cas -= fin2.distance_to(sal_lava as Vector2) / cas
 				inicio_s = sal_lava as Vector2
 				fin2 = inicio_s
+				_normal_tope = Vector3.ZERO
 				continue
 		if cruza_matas and restante_cas >= 0.05 and matas_cruzadas < HAZ_MATAS_PASOS_MAX:
 			var por_matas: Dictionary = _haz_cruza_matas(fin2, d2, restante_cas * cas)
@@ -769,6 +841,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				restante_cas -= fin2.distance_to(por_matas["salida"] as Vector2) / cas
 				inicio_s = por_matas["salida"]
 				fin2 = inicio_s
+				_normal_tope = Vector3.ZERO
 				if restante_cas < 0.05:
 					break                                   # sin alcance para otro tramo (`camino` no traza menos de ~0,05 casillas)
 				continue
@@ -781,17 +854,20 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		restante_cas -= fin2.distance_to(salto["salida"] as Vector2) / cas
 		inicio_s = salto["salida"]
 		fin2 = inicio_s
+		_normal_tope = Vector3.ZERO
+	var normal_fin: Vector3 = _normal_tope
 	if cruza_lava:
 		# La lava ya se ha enfriado casilla a casilla al cruzarla: su Area (dentro de la casilla bloqueada) NO recibe además el golpe del recorrido, que enfriaría de más (la lava más cercana a la 1ª casilla).
 		golpes_total = golpes_total.filter(func(gp: Dictionary) -> bool: return not (is_instance_valid(gp["obj"]) and gp["obj"] is Lava3D))
 	# Las casillas del recorrido: la recta de la mano al final muestreada a un cuarto de casilla (una diagonal no se salta ninguna), sin la del lanzador ni las sólidas.
 	var c0: Vector2i = Terreno3D.celda_de(origen)
-	var celdas: Array = _haz_celdas(segmentos, c0)
+	var c_lanz: Vector2i = _haz_cadena["lanzador"]           # la casilla de quien lo lanza no se marca, tampoco si el haz vuelve por ella
+	var celdas: Array = _haz_celdas(segmentos, c_lanz)
 	for cm in celdas_matas:
 		if not celdas.has(cm):
 			celdas.append(cm)                           # 10/12: el seto cruzado recibe el golpe de fuego por el camino de siempre (`_contacto`)
 	# 21/11: los haces que no atraviesan enemigos se cortan en el primero (ver HAZ_CORTA_EN_ENEMIGO): se recorta el trazo, las casillas, los golpes y los topes a su cara, y el resto de enemigos se da por tocado.
-	var ya_tocados: Dictionary = (_haz_estado["tocados"] as Dictionary) if paso_sostenido else {}       # 10/12: en un paso sostenido, lo ya golpeado no se vuelve a golpear
+	var ya_tocados: Dictionary = _haz_cadena["tocados"]       # 10/12: en un paso sostenido, lo ya golpeado no se vuelve a golpear
 	var marcados_corte: Array = []                 # 10/12: los que el corte da por «tocados» sin haberlos golpeado: no cuentan como golpeados para el paso siguiente
 	var cortes: Array = []
 	var objetivo_corte: Node3D
@@ -843,12 +919,12 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 					if ob.is_in_group("combate3d"):
 						return ob == pe["obj"]
 					return ((gp["punto"] as Vector3) - Vector3(o2.x, (gp["punto"] as Vector3).y, o2.y)).dot(Vector3(d2.x, 0.0, d2.y)) <= corte_m + HAZ_CORTE_COLA_U)
-				celdas = _haz_celdas(segmentos, c0)
+				celdas = _haz_celdas(segmentos, c_lanz)
 				for cm in celdas_matas:
 					if not celdas.has(cm):
 						celdas.append(cm)
 				var ce: Vector2i = Terreno3D.celda_de((pe["obj"] as Node3D).global_position)
-				if ce != c0 and not celdas.has(ce) and Lanzador3D.en_mapa(ce) and not Lanzador3D.celda_solida(ce, 0):
+				if ce != c_lanz and not celdas.has(ce) and Lanzador3D.en_mapa(ce) and not Lanzador3D.celda_solida(ce, 0):
 					celdas.append(ce)                       # el suelo bajo el enemigo golpeado también recibe el estado
 				for n in lanz.get_tree().get_nodes_in_group("combate3d"):       # 28/11: `lanz`, no `self`: en la previsión (seco) este HechizoVivo no está en el árbol y `get_tree()` era null (error y sin cinta al apuntar un haz con un enemigo delante)
 					if n != pe["obj"] and not ya_tocados.has(n.get_instance_id()):
@@ -858,8 +934,11 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				cortes.append(Vector2(fin2.x, fin2.y))
 	golpes_camino = golpes_total
 	var largo: float = o2.distance_to(fin2)
+	if normal_fin != Vector3.ZERO and cortes.is_empty():
+		_haz_choque = {"p": fin2, "n": normal_fin}
+	var sigue: bool = not _haz_choque.is_empty() and int(_haz_cadena["quedan"]) > 0
 	_celdas_volumen = celdas
-	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * minf(HAZ_BOCA_U, maxf(0.0, largo - HAZ_CORTE_MIN_U))                # de donde sale: la altura de la mano de una flecha, un poco por delante
+	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * (minf(HAZ_BOCA_U, maxf(0.0, largo - HAZ_CORTE_MIN_U)) if primero else 0.0)                # de donde sale: la altura de la mano de una flecha, un poco por delante
 	# 13/12/2026 (solo el dibujo): si el haz se paró contra la casilla de un objeto de forma conocida, se VE llegar hasta su modelo (el recorrido, las casillas y los golpes no cambian).
 	var bosque: Dictionary = {}
 	var fin_vis: Vector2 = fin2
@@ -887,10 +966,16 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 			topes.pop_back()
 		else:
 			topes[topes.size() - 1] = fin_vis
-	var punta := Vector3(fin_vis.x, suelo + HAZ_PUNTA_Y_U, fin_vis.y)                                                    # y acaba a ras del suelo, como el lanzallamas de siempre
+	var punta := Vector3(fin_vis.x, mano.y if sigue else suelo + HAZ_PUNTA_Y_U, fin_vis.y)                                                    # y acaba a ras del suelo, como el lanzallamas de siempre
 	var vida_vfx: float = float(_haz_estado["vida"]) if paso_sostenido else Hechizo.HAZ_DURA_S + h.permanencia       # 10/12: un paso intermedio del haz sostenido se ve poco (el siguiente lo sustituye)
 	if seco:
-		prevision["haz"] = PackedVector3Array([mano, punta])       # 28/10 (apuntado): por dónde va el haz, para dibujarlo; no cambia lo que hace
+		# 28/10 (apuntado): por dónde va el haz, para dibujarlo; no cambia lo que hace
+		var linea: PackedVector3Array = _haz_cadena["linea"]
+		if linea.is_empty():
+			linea.append(mano)
+		linea.append(punta)
+		_haz_cadena["linea"] = linea
+	_haz_cadena["largo"] = float(_haz_cadena["largo"]) + largo / cas
 	var volumen: Dictionary = {"x": g["x"], "y": g["y"], "z": g["z"], "celdas": celdas, "niveles": 1, "persiste": 0.0, "suelo": suelo,
 		"eventos": [{"t": 0.0, "pos": o2, "dir": d2}], "t_caida": 0.0, "viaja": false, "velocidad": 0.0, "permanencia": h.permanencia, "vida_total": vida_vfx,
 		"elevacion": h.elevacion, "separacion": h.separacion, "dispersion": h.dispersion, "gravedad": h.gravedad,
@@ -951,13 +1036,13 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				for ch in lista:
 					if hz.choques.size() < HAZ_MAX_CHOQUES_VFX:
 						hz.choques.append(ch)
-	if seco:
+	if seco and primero and bool(_haz_cadena["principal"]):
 		prevision["haz_vfx"] = volumen.haz
 	if not seco:
-		if not paso_sostenido:
+		if not paso_sostenido and primero and bool(_haz_cadena["principal"]):
 			lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), origen)
 		lanz.hechizo_v2.emit(estado, elemento, volumen, origen, dir, g["props"])
-	var celdas_hechas: Dictionary = (_haz_estado["celdas"] as Dictionary) if paso_sostenido else {}
+	var celdas_hechas: Dictionary = _haz_cadena["celdas"]
 	var celdas_nuevas: Array = celdas.filter(func(c: Variant) -> bool: return not celdas_hechas.has(c))      # 10/12: la marca de suelo (quemado, mojado…) solo en las casillas que el paso gana
 	var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas, "celdas_nuevas": celdas_nuevas, "niveles": 1, "vida": vida_vfx, "origen": origen, "dir": d3, "estado": estado,
 		"fraccion": 1.0, "tocados": ya_tocados, "contactos_haz": contactos, "omitidos_haz": omitidos, "golpes": golpes_camino.duplicate()}
@@ -977,9 +1062,12 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		ya_tocados.erase(id_marcado)                    # 10/12: lo que el corte solo dio por tocado sigue pudiendo recibir el golpe si el haz llega a él más adelante
 	for c in celdas:
 		celdas_hechas[c] = true
-	haz_resultado = {"tocados": ya_tocados, "celdas": celdas_hechas, "largo_cas": largo / cas}
+	var rumbos: Dictionary = _haz_cadena["rumbos"]
+	for id in ya_tocados:
+		if not rumbos.has(id):
+			rumbos[id] = d3                             # con qué dirección lo tocó: las púas sostenidas siguen empujando hacia ahí (`Lanzador3D._empujar_con_puas`)
 	if is_inside_tree() and not seco:
-		if not paso_sostenido:
+		if not paso_sostenido and primero and bool(_haz_cadena["principal"]):
 			SonidoPersistencia3D.temporal(self, elemento, origen, vida_vfx, linaje)
 		_despues(vida_vfx, func() -> void: pass)         # el HechizoVivo vive lo que se ve el haz: el dibujo cuelga de él y, si se va antes, se apaga a los 0,5 s (VfxElemento3D._soltar)
 	return maxi(celdas.size(), 1)
@@ -2000,6 +2088,7 @@ func camino(origen: Vector2, d: Vector2, viaja: float, rebotes: int, atraviesa: 
 	var res: Array = []
 	golpes_camino = []
 	_celda_tope = SIN_TRAMO
+	_normal_tope = Vector3.ZERO
 	_trazo_completo = false
 	if lanz.mundo == null:
 		for k in range(1, int(floorf(viaja)) + 1):
@@ -2013,6 +2102,7 @@ func camino(origen: Vector2, d: Vector2, viaja: float, rebotes: int, atraviesa: 
 	var siguiente: float = cas
 	for tramo in tr["tramos"]:
 		_celda_tope = tramo.get("celda_choque", SIN_TRAMO)
+		_normal_tope = tramo.get("normal", Vector3.ZERO)
 		var a: Vector3 = tramo["desde"]
 		var b: Vector3 = tramo["hasta"]
 		var largo: float = a.distance_to(b)
@@ -3778,24 +3868,23 @@ func _rebotar(normal: Vector3 = Vector3.ZERO) -> void:
 	disparar_evento("al_rebotar", p, v.normalized())
 
 
-## `busca`: gira la velocidad hacia el enemigo vivo más cercano del cono delante (`BUSCA_COS`, más abierto con más `busca`) y dentro de BUSCA_ALCANCE_CAS, hasta `busca × GIRO_BASE` rad/s.
-## Ignora a los ya golpeados en este tramo (así un hijo que encadena no vuelve al que acaba de herir).
-## 28/11: además, si el hechizo enciende braseros, también los braseros APAGADOS cuentan como blanco (el más cercano de enemigos y braseros).
-func _buscar(dt: float) -> void:
+## Hacia dónde tira `busca` desde `desde` mirando a `dir`: el vector unitario al objetivo más cercano del cono, o cero si no hay ninguno. Lo usan la flecha (que gira poco a poco) y cada
+## tramo del haz (que sale ya orientado, 26/12). `vistas`: casillas por las que el haz ya ha pasado, cuyos objetivos no vuelven a atraer. `alcance_cas`: hasta dónde ve (como mucho BUSCA_ALCANCE_CAS).
+func _rumbo_buscado(desde: Vector3, dir: Vector3, vistas: Dictionary = {}, alcance_cas: float = BUSCA_ALCANCE_CAS) -> Vector3:
 	if lanz == null or not lanz.is_inside_tree():
-		return
-	var dir: Vector3 = v.normalized()
+		return Vector3.ZERO
+	var alcance: float = minf(alcance_cas, BUSCA_ALCANCE_CAS) * Terreno3D.casilla
 	var mejor: Vector3 = Vector3.ZERO
 	var mejor_d: float = INF
 	var cos_cono: float = lerpf(BUSCA_COS, BUSCA_COS - 2.0 * BUSCA_COS_POR_NIVEL, clampf((h.busca - 1.0) / 2.0, 0.0, 1.0))
 	for e in lanz.get_tree().get_nodes_in_group("combate3d"):
-		if not is_instance_valid(e) or e.get("muerto") == true or golpeados.has((e as Object).get_instance_id()):
+		if not is_instance_valid(e) or e.get("muerto") == true or golpeados.has((e as Object).get_instance_id()) or vistas.has(Terreno3D.celda_de((e as Node3D).global_position)):
 			continue
 		if e.has_method("apuntable") and not e.apuntable():
 			continue                                    # 6/11: el canouro con niebla no se deja fijar
-		var a: Vector3 = _pos_objeto(e as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
+		var a: Vector3 = _pos_objeto(e as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - desde
 		var dist: float = a.length()
-		if dist < 0.01 or dist > BUSCA_ALCANCE_CAS * Terreno3D.casilla or dir.dot(a / dist) < cos_cono:
+		if dist < 0.01 or dist > alcance or dir.dot(a / dist) < cos_cono:
 			continue
 		if dist < mejor_d:
 			mejor_d = dist
@@ -3804,18 +3893,27 @@ func _buscar(dt: float) -> void:
 	# ya encendido no atrae). Mismo cono y alcance que con enemigos; gana el más cercano de todos. Se apunta a la misma altura a la que `_golpes_del_paso` mide el acierto (pies + CENTRO_ENEMIGO_U).
 	# Solo se recorre el grupo `brasero3d` (los braseros), no todos los reactivos.
 	for b in lanz.get_tree().get_nodes_in_group(Reactivo3D.GRUPO_BRASERO):
-		if not is_instance_valid(b) or golpeados.has((b as Object).get_instance_id()) or not b.has_method("reaccion_a"):
+		if not is_instance_valid(b) or golpeados.has((b as Object).get_instance_id()) or vistas.has(Terreno3D.celda_de((b as Node3D).global_position)) or not b.has_method("reaccion_a"):
 			continue
 		if b.reaccion_a(data, h) != "enciende":
 			continue
-		var ab: Vector3 = _pos_objeto(b as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
+		var ab: Vector3 = _pos_objeto(b as Node3D) + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - desde
 		var dist_b: float = ab.length()
-		if dist_b < 0.01 or dist_b > BUSCA_ALCANCE_CAS * Terreno3D.casilla or dir.dot(ab / dist_b) < cos_cono:
+		if dist_b < 0.01 or dist_b > alcance or dir.dot(ab / dist_b) < cos_cono:
 			continue
 		if dist_b < mejor_d:
 			mejor_d = dist_b
 			mejor = ab / dist_b
-	if mejor_d == INF:
+	return mejor
+
+
+## `busca`: gira la velocidad hacia el enemigo vivo más cercano del cono delante (`BUSCA_COS`, más abierto con más `busca`) y dentro de BUSCA_ALCANCE_CAS, hasta `busca × GIRO_BASE` rad/s.
+## Ignora a los ya golpeados en este tramo (así un hijo que encadena no vuelve al que acaba de herir).
+## 28/11: además, si el hechizo enciende braseros, también los braseros APAGADOS cuentan como blanco (el más cercano de enemigos y braseros).
+func _buscar(dt: float) -> void:
+	var dir: Vector3 = v.normalized()
+	var mejor: Vector3 = _rumbo_buscado(p, dir)
+	if mejor == Vector3.ZERO:
 		return
 	var ang: float = dir.angle_to(mejor)
 	if ang < 0.0001:

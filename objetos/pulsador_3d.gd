@@ -50,6 +50,8 @@ var _t_lectura: float = 0.0
 var _cuerpo: Node3D = null                 ## la losa o el botón (un MeshInstance3D) o, con `modelo`, la escena de la placa
 var _mat: StandardMaterial3D = null
 var _y_sin_peso: float = INF
+var cuerdas_rotas: int = 0                 ## 26/12: las de su conexión que se han quemado: pisada, no tira de nada hasta que vuelven (`estructura_cuerda_3d.gd`)
+var _hundida_sin_cuerda: bool = false      ## …y sigue hundida mientras tenga peso encima
 var _hundimiento_visual: float = 0.0
 var _tween_hundimiento: Tween
 
@@ -807,8 +809,8 @@ func _rotulo(texto: String, color: Color) -> void:
 	tr.tween_callback(rot.queue_free)
 
 
-func _rearmar() -> void:
-	activo = false
+## La placa o el botón vuelve arriba (solo lo que se ve).
+func _subir() -> void:
 	if _pieza != null:
 		_pieza.poner_estado("arriba")
 	elif _embudo_agua != null:
@@ -820,6 +822,13 @@ func _rearmar() -> void:
 		_tween_hundimiento.tween_property(_cuerpo,"position:y",_y_sin_peso,0.14)
 		if _mat != null:
 			_mat.emission_enabled = false
+
+
+func _rearmar() -> void:
+	activo = false
+	_hundida_sin_cuerda = cuerdas_rotas > 0 and _alguien_encima()
+	if not _hundida_sin_cuerda:
+		_subir()
 	# 6/12/2026: `soltado` sale también al rearmarse una pila (`modo=agua rearme=N`) o un botón de magia: «la reja que se seca» cierra cuando la pila deja de estar mojada. Antes solo lo emitía la placa de presencia.
 	soltado.emit()
 
@@ -830,9 +839,14 @@ func _process(delta: float) -> void:
 		if _t_lectura <= 0.0:
 			_t_lectura = CADA
 			var pisada: bool = _alguien_encima()
-			if pisada and not activo:
+			if _hundida_sin_cuerda and not pisada:
+				_hundida_sin_cuerda = false
+				_subir()
+			var tira: bool = pisada and cuerdas_rotas <= 0
+			if tira and not activo:
+				_hundida_sin_cuerda = false
 				_disparar("presencia")
-			elif not pisada and activo:
+			elif not tira and activo:
 				_rearmar()
 			if peso_min > 0:
 				# algo encima que pesa menos de lo que pide: se avisa UNA vez («POCO PESO») y se vuelve a avisar si luego se quita y se pone otra cosa

@@ -42,7 +42,7 @@ Por orden; cada paso es una tarjeta del tablero.
 | Desde | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana en un cofre (`glifo=`) |
 |---|---|---|---|
 | Cueva de Terra Fina | fuego | flecha | **haz**: cofre legendario tras el muro que vuela el barril (`cats8_cofre`, casilla 21,22); **muro**: cofre legendario del claro del tesoro, antes del Xigantón (`cofre_m1`, 64,14) |
-| Bosque 01 | (igual) | haz, muro, raido (los dos primeros, por si no se abrieron los cofres de la cueva) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
+| Bosque 01 | (igual) | haz, muro, raido (los dos primeros, por si no se abrieron los cofres de la cueva) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`). Opcional (26/12): Las tres antorchas de la esquina (`cats22`), bajo «El paso al segundo bosque»; se resuelve con fuego + haz + rebote |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`, casilla 5,26) |
 | Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario de la llegada (`b3_cofre_suelo`, 70,35 de `PuestoLeonardo`); **Carga**: cofre legendario junto a la puerta de la casa (20,11). El **Brazal del Resguardo** se da en la Cueva del Canouro |
 
