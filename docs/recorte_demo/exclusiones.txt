@@ -280,7 +280,6 @@ arte/modelos/ropa_int_tunica_campana.glb	dudosa	0.5	archivo suelto en una carpet
 arte/modelos/ropa_int_sumicio.glb	dudosa	0.5	archivo suelto en una carpeta con cosas usadas
 arte/bosque03/as_noria.glb	dudosa	0.5	archivo suelto en una carpeta con cosas usadas
 arte/sh_assets/atrezo/sh_veleta.glb	dudosa	0.5	archivo suelto en una carpeta con cosas usadas
-arte/bosque03/cb_cesto_cb_cesto.jpg	dudosa	0.5	archivo suelto en una carpeta con cosas usadas
 arte/meshy/blender_interacciones/bayas_agotadas.glb	dudosa	0.5	archivo suelto en una carpeta con cosas usadas
 arte/modelos/ropa_int_capelina_campana.glb	dudosa	0.5	archivo suelto en una carpeta con cosas usadas
 arte/sh_assets/atrezo/sh_tinaja_f_sh_tinaja_f_color.png	dudosa	0.5	archivo suelto en una carpeta con cosas usadas
@@ -295,7 +294,6 @@ arte/meshy/piezas/praderas.glb	dudosa	0.5	archivo suelto en una carpeta con cosa
 arte/meshy/piezas/rocas_salpicadura_0.jpg	dudosa	0.4	archivo suelto en una carpeta con cosas usadas
 arte/modelos/ropa_int_capucha_verde.glb	dudosa	0.4	archivo suelto en una carpeta con cosas usadas
 assets/vfx/lelu_noise/T_Smoke_flipbook_N7.png	dudosa	0.4	archivo suelto en una carpeta con cosas usadas
-arte/bosque03/cb_cesto.glb	dudosa	0.4	archivo suelto en una carpeta con cosas usadas
 arte/meshy/piezas/placa_hielo_rota_0_0.jpg	dudosa	0.4	archivo suelto en una carpeta con cosas usadas
 arte/meshy/piezas/placa_hielo_rota_2_0.jpg	dudosa	0.4	archivo suelto en una carpeta con cosas usadas
 arte/meshy/piezas/placa_hielo_rota_3_0.jpg	dudosa	0.4	archivo suelto en una carpeta con cosas usadas

@@ -81,7 +81,7 @@ Loberno y jabalí comparten esqueleto y clips con el resto de la familia del lob
 
 Daño, tiempos de ataque y sitio donde se le puede dar, iguales fotograma a fotograma (`herramientas/prueba_vibora_viva.gd`, 28 comprobaciones). Láminas: `docs/pulido_animaciones_2026-12-26/bestias_vibora_*.jpg`.
 
-**Falta el nivel:** solo sale en la sala de prueba `escenas/PruebaPtViboraSurco.tscn`. Las terrazas secas de Gondemunde no están construidas. Sus archivos ya no se proponen para excluir de la demo (`CONSERVAR` en `herramientas/recursos_ruta.py`).
+**El nivel (27/12):** Las terrazas secas, `GondTerrazas`, con tres bancales (1, 2 y 3 víboras). Animación nueva: la retirada, reptando y a la vista hasta enroscarse en su piedra. Prueba: `herramientas/prueba_gond_terrazas.gd`. Falta jugarlo. Sus archivos ya no se proponen para excluir de la demo (`CONSERVAR` en `herramientas/recursos_ruta.py`).
 Prueba: `herramientas/prueba_bestias_identidad.gd`. Capturas: `docs/pulido_animaciones_2026-12-26/bestias_*.jpg`, sin decorado.
 
 **Falta jugarlo**: ritmo, peso y cómo se ve con la cámara y la luz del juego.

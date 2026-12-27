@@ -5,6 +5,7 @@ extends Node3D
 ##
 ##   AL_SOL → (ella a ≤ DIST_DESPIERTA) SE_ENTIERRA → SURCO → ASOMA → MUERDE → TENDIDA → SE_ENTIERRA → APARTA → SURCO…
 ## 26/12: si el primer mordisco no quita vida y la jugadora sigue cerca, MUERDE → RECOGE → ASOMA → MUERDE → TENDIDA (un segundo mordisco por salida).
+## 27/12 (terrazas de Gondemunde, `escenas/viboras_bancal.gd`): si el suelo se moja no puede excavar: sale, queda tendida y se RETIRA reptando a su piedra. Si la jugadora deja su bancal, vuelve a ella.
 ## Si bajo tierra pisa fuego vivo de un hechizo, la tierra prende (T_PRENDE) y sale ARDIENDO → SE_ENTIERRA; después respeta el fuego T_RESPETA s.
 
 const Diana = preload("res://escenas/pt_vibora_diana.gd")
@@ -92,8 +93,12 @@ const DIST_VIGILA: float = 7.5             ## casillas: a esta distancia empieza
 const T_SACUDE: float = 0.45               ## s del latigazo de un golpe
 const T_AGONIA: float = 1.1                ## s que se retuerce y cae antes de empezar a desvanecerse
 
-enum Estado { AL_SOL, SE_ENTIERRA, SURCO, ASOMA, MUERDE, TENDIDA, APARTA, ARDIENDO, RECOGE }
-const NOMBRE_ESTADO: Array = ["al_sol", "se_entierra", "surco", "asoma", "muerde", "tendida", "aparta", "ardiendo", "recoge"]
+const VEL_RETIRA: float = 2.5              ## u/s reptando a la vista hacia su piedra
+const T_ENROSCA: float = 0.5               ## s en volver a enroscarse al llegar
+const T_EMERGE: float = 0.45               ## s en salir por su piedra al volver bajo tierra
+
+enum Estado { AL_SOL, SE_ENTIERRA, SURCO, ASOMA, MUERDE, TENDIDA, APARTA, ARDIENDO, RECOGE, RETIRA }
+const NOMBRE_ESTADO: Array = ["al_sol", "se_entierra", "surco", "asoma", "muerde", "tendida", "aparta", "ardiendo", "recoge", "retira"]
 
 var coord: Node = null                     ## pt_vibora_surco.gd
 var casa: Vector3 = Vector3.ZERO           ## su piedra (a ras de suelo)
@@ -155,6 +160,12 @@ var _t_tendida: float = 0.0                ## s que llevaba tendida al empezar a
 var _al_morir := PackedVector3Array()      ## cómo tenía el cuerpo al morir
 var _en_piedra: bool = false               ## ha muerto sobre su piedra: no hay agujero
 
+var _emerge: float = 0.0                   ## 1..0: saliendo por su piedra
+var _huella := PackedVector3Array()        ## por dónde ha pasado la cabeza al retirarse (lo último, al final)
+var _t_enrosca: float = -1.0
+var _rosca := PackedVector3Array()         ## los huesos de la postura enroscada sobre su piedra
+var _suelta := PackedVector3Array()        ## los huesos al empezar a enroscarse
+
 var _cuerpo: Node3D
 var _modelo: Node3D                        ## pt_vibora_modelo.gd
 var _centro_rosca: Vector3 = Vector3.ZERO  ## centro en planta de la postura enroscada, para ponerla sobre la piedra
@@ -198,6 +209,8 @@ func volver_a_casa() -> void:
 	_gastadas.clear()
 	atascada = false
 	_vigila = 0.0
+	_emerge = 0.0
+	_t_enrosca = -1.0
 	_sacude_t = -1.0
 	_en_piedra = false
 	_modelo.matiz = {}
@@ -208,7 +221,10 @@ func volver_a_casa() -> void:
 	_tierra.limpiar()
 	_curar()
 	_dibujar()
+	_modelo.poner_postura("enroscada", Vector3(0.0, ALTO_PIEDRA, 0.0) - _centro_rosca)
+	_rosca = _modelo.origenes.duplicate()
 	_actualizar_dianas()
+
 
 func bajo_tierra() -> bool:
 	return estado == Estado.SURCO or estado == Estado.APARTA
@@ -249,7 +265,11 @@ func paso(delta: float, j: Jugador3D) -> void:
 		_sacude_t = _sacude_t + delta if _sacude_t < T_SACUDE else -1.0
 	match estado:
 		Estado.AL_SOL:
-			if al_j.length() <= DIST_DESPIERTA * Terreno3D.casilla:
+			_emerge = maxf(0.0, _emerge - delta / T_EMERGE)
+			if _toca_recortar(delta) and coord.puede_salir(self):
+				_log("entierra", {"desde": "golpe"})
+				_enterrar()
+			elif al_j.length() <= DIST_DESPIERTA * Terreno3D.casilla and coord.presa_dentro() and coord.puede_salir(self):
 				_log("entierra", {"distancia": snappedf(al_j.length(), 0.1), "desde": "piedra"})
 				_enterrar()
 		Estado.SE_ENTIERRA:
@@ -259,11 +279,13 @@ func paso(delta: float, j: Jugador3D) -> void:
 		Estado.SURCO:
 			_avanzar(delta, al_j.length())
 			_fuego_del_suelo(delta)
+			_suelo_del_bancal()
 		Estado.APARTA:
 			_avanzar(delta, al_j.length())
 			if t >= T_APARTA:
 				_cambiar(Estado.SURCO)
 			_fuego_del_suelo(delta)
+			_suelo_del_bancal()
 		Estado.ASOMA:
 			_apuntar(j, delta)
 			var aviso: float = _t_aviso()
@@ -282,12 +304,17 @@ func paso(delta: float, j: Jugador3D) -> void:
 			if t >= T_RECOGE:
 				_segundo_aviso()
 		Estado.TENDIDA:
-			if _toca_recortar(delta):
+			var corta: bool = _toca_recortar(delta)
+			if (corta or t >= T_TENDIDA) and coord.mojada(Terreno3D.celda_de(_origen)):
+				_retirarse()
+			elif corta:
 				_log("recorta", {"desde": "tendida"})
 				_enterrar()
 			elif t >= T_TENDIDA:
 				_log("entierra", {"desde": "tendida"})
 				_enterrar()
+		Estado.RETIRA:
+			_reptar(delta)
 		Estado.ARDIENDO:
 			_roce(j)
 			if _toca_recortar(delta):
@@ -301,6 +328,85 @@ func paso(delta: float, j: Jugador3D) -> void:
 	_actualizar_dianas()
 	_dibujar_vida(delta)
 	_dibujar_fuego(delta)
+
+
+## Bajo tierra: si la tierra se ha mojado, la echa fuera. Si está en su piedra y la jugadora ya no está en el bancal (o el agua le cierra la salida), sube a tomar el sol.
+func _suelo_del_bancal() -> void:
+	if muerta or not bajo_tierra() or prendiendo():
+		return
+	if coord.mojada(Terreno3D.celda_de(position)):
+		sacar("agua")
+	elif (not coord.presa_dentro() or not coord.puede_salir(self)) and Vector2(position.x - casa.x, position.z - casa.z).length() < 0.3:
+		_tierra.cerrar(position)
+		position = casa
+		_emerge = 1.0
+		_primera_vez = true
+		coord.suelta_turno(self)
+		_cambiar(Estado.AL_SOL)
+		_log("vuelve", {"por": "sola"})
+
+
+## No puede excavar: se va reptando, a la vista y sin morder, hasta su piedra seca.
+func _retirarse() -> void:
+	var h: Vector3 = Vector3(rumbo.x, 0.0, rumbo.z).normalized()
+	_huella = PackedVector3Array()
+	for k in 8:                                        # lo que aún no ha salido viene por detrás del agujero, bajo el labio
+		_huella.append(Vector3(position.x, -0.5 + 0.07 * k, position.z) + h * (-0.8 + 0.1 * k))
+	var linea: PackedVector3Array = _modelo.origenes
+	for i in range(linea.size() - 1, -1, -1):
+		if linea[i].y > 0.05:
+			var q := Vector3(position.x + linea[i].x, Modelo.ALTO_EJE, position.z + linea[i].z)
+			if q.distance_to(_huella[_huella.size() - 1]) > 0.04:
+				_huella.append(q)
+	_tierra.cerrar(_origen)
+	_t_enrosca = -1.0
+	_golpes_de.clear()
+	_t_reaccion = -1.0
+	_cambiar(Estado.RETIRA)
+	var nuca: Vector3 = _huella[_huella.size() - 1]
+	position = Vector3(nuca.x, casa.y, nuca.z)
+	_log("retira", {})
+
+
+func _reptar(delta: float) -> void:
+	if _t_enrosca >= 0.0:
+		_t_enrosca += delta
+		if _t_enrosca >= T_ENROSCA:
+			_t_enrosca = -1.0
+			_primera_vez = true
+			_cambiar(Estado.AL_SOL)
+			_log("vuelve", {"por": "agua"})
+		return
+	var d: Vector3 = casa - position
+	d.y = 0.0
+	if d.length() < 0.75:
+		_suelta = PackedVector3Array()
+		for p in _modelo.origenes:
+			_suelta.append(p + position - casa)
+		position = casa
+		_t_enrosca = 0.0
+		return
+	var lado := Vector3(-d.z, 0.0, d.x).normalized()
+	rumbo = (d.normalized() + lado * 0.75 * cos(t * 6.5)).normalized()           # serpentea
+	position += rumbo * VEL_RETIRA * delta
+	_huella.append(Vector3(position.x, Modelo.ALTO_EJE, position.z))
+	if _huella.size() > 160:
+		_huella = _huella.slice(_huella.size() - 160)
+
+
+## El cuerpo sigue por donde pasó la cabeza; al llegar, se enrosca.
+func _linea_retira() -> PackedVector3Array:
+	var linea := PackedVector3Array()
+	if _t_enrosca >= 0.0:
+		var k: float = smoothstep(0.0, 1.0, _t_enrosca / T_ENROSCA)
+		var a: PackedVector3Array = _a_largos(_suelta)
+		var b: PackedVector3Array = _a_largos(_rosca)
+		for i in a.size():
+			linea.append(a[i].lerp(b[i], k) + Vector3(0.0, 0.12 * sin(PI * k), 0.0))
+		return linea
+	for i in range(_huella.size() - 1, -1, -1):
+		linea.append(_huella[i] - Vector3(position.x, 0.0, position.z))
+	return linea
 
 
 func _toca_recortar(delta: float) -> bool:
@@ -711,7 +817,7 @@ func _dado_directo(antes: float) -> void:
 		return
 	if estado == Estado.ARDIENDO:
 		_log("remate", {"dano": snappedf(antes - maestra.health, 0.1), "vida": snappedf(maestra.health, 0.1)})
-	if (estado == Estado.TENDIDA or estado == Estado.ARDIENDO) and _t_reaccion < 0.0:
+	if (estado == Estado.TENDIDA or estado == Estado.ARDIENDO or (estado == Estado.AL_SOL and coord.despierta_al_darle())) and _t_reaccion < 0.0:
 		_t_reaccion = 0.0
 
 
@@ -899,9 +1005,10 @@ func vel_surco(dist: float) -> float:
 
 ## Las casillas que ahora mismo son obstáculo: mientras respeta el fuego, las que arden (si ya está dentro de una, ninguna: tiene que poder salir).
 func veto() -> Dictionary:
+	var v: Dictionary = coord.celdas_mojadas().duplicate()
 	if _t_respeta <= 0.0:
-		return {}
-	var v: Dictionary = coord.celdas_de_fuego()
+		return v
+	v.merge(coord.celdas_de_fuego())
 	return {} if v.has(Terreno3D.celda_de(position)) else v
 
 
@@ -1111,6 +1218,8 @@ func _poner_cuerpo() -> void:
 			var cuello: Vector3 = _linea_ardiendo(h, largo)[2]
 			var mira4: Vector3 = (cabeza - cuello).normalized()
 			_modelo.poner_en_linea(_linea_ardiendo(h, largo), mira4, 0.5 + 0.5 * sin(t * 13.0), 0.6)
+		Estado.RETIRA:
+			_modelo.poner_en_linea(_linea_retira(), Vector3(0.0, 0.0, 1.0) if _t_enrosca >= T_ENROSCA * 0.5 else rumbo)
 
 
 # ---- Viva: lo que se ve encima de la postura (las dianas ya están puestas) ----
@@ -1122,7 +1231,7 @@ func _avivar() -> void:
 	var golpe: float = _sacude_f * _curva(_sacude_t, 0.0, 0.06, T_SACUDE) if _sacude_t >= 0.0 else 0.0
 	match estado:
 		Estado.AL_SOL:
-			_al_sol(1.0, golpe, 0.0)
+			_al_sol(1.0, golpe, 1.1 * _emerge)
 		Estado.SE_ENTIERRA:
 			if _pose_al_entrar == Estado.AL_SOL:
 				_al_sol(1.0 - clampf(t / T_ENTIERRA, 0.0, 1.0), golpe, 1.1 * clampf(t / T_ENTIERRA, 0.0, 1.0))

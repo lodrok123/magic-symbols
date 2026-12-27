@@ -42,7 +42,7 @@ EXT_RECURSO_SIN_IMPORT = {".tscn", ".scn", ".tres", ".res", ".gd", ".gdshader", 
 # Imágenes comprimidas que el preset no exporta (texture_format/etc2_astc=false): no pesan en el .pck.
 FORMATOS_FUERA = (".etc2.", ".astc.")
 # Lo que entra en la demo por decisión aunque ningún nivel de la ruta lo monte todavía: no se propone excluirlo.
-CONSERVAR = ("arte/modelos/vibora/",)         # 26/12, Pablo: la víbora es un enemigo de Gondemunde
+CONSERVAR = ("arte/modelos/vibora/", "arte/bosque03/cb_cesto")         # 26/12, Pablo: la víbora es un enemigo de Gondemunde · 27/12: los cestos de Las terrazas secas
 
 
 # ---------------------------------------------------------------------------------------------------------------------
