@@ -138,13 +138,14 @@ func _topes_y_casos() -> void:
 	_ok(_casi(Sigils.RADIO_BARRERA_U, Lanzador3D.RADIO_BURBUJA), "RADIO_BARRERA_U coincide con Lanzador3D.RADIO_BURBUJA")
 	g = _av2({"flecha": 1, "barrera": 2, "repeticion": 2, "rebote": 2, "pulso": 2})
 	var p: Dictionary = g["props"]
-	_ok(_casi(p["viaja"], 2.0) and _casi(p["solidez"], 2.25) and _casi(p["copias"], 3.0) and _casi(p["rebotes"], 2.0) and _casi(p["crece"], 2.0 * Sigils.CRECER_TASA_V2), "valores de propiedades: %s" % str(p))
+	# 27/12/2026: una flecha = 4 casillas y cada rebote suma el vuelo de otra (DECISIONES «Flecha» 18/12 y «Rebote» 17/12): 4 + 2 = 6, tope 8
+	_ok(_casi(p["viaja"], 6.0) and _casi(p["solidez"], 2.25) and _casi(p["copias"], 3.0) and _casi(p["rebotes"], 2.0) and _casi(p["crece"], 2.0 * Sigils.CRECER_TASA_V2), "valores de propiedades: %s" % str(p))
 	g = _av2({"linea_x": 99, "linea_z": 99, "altura": 99, "flecha": 99, "barrera": 99, "repeticion": 99, "rebote": 99, "pulso": 99})
 	p = g["props"]
 	_ok(_casi(g["x"], 3.0) and _casi(g["z"], 3.0) and _casi(g["y"], 6.0), "topes de ejes 3 / 3 / 6 (3/11: el tope de altura es solo de seguridad; con ᚷ ×99 los tres llegan al tope): %s" % str(g))
 	g = _av2({"linea_x": 99, "linea_z": 99, "altura": 99})
 	_ok(_casi(g["x"], 3.0) and _casi(g["z"], 3.0) and g["y"] > 2.09 and g["y"] < 2.1001, "sin ᚷ, 99 ᛁ topan en 3,0 (lineal) y 99 ᛏ no pasan de la asíntota 2,10 (decreciente, sin tope)")
-	_ok(_casi(p["viaja"], 6.0) and _casi(p["solidez"], 3.0) and _casi(p["copias"], 4.0) and _casi(p["rebotes"], 3.0) and _casi(p["crece"], Sigils.CRECER_TASA_TOPE_V2), "topes de propiedades: %s" % str(p))
+	_ok(_casi(p["viaja"], 8.0) and _casi(p["solidez"], 3.0) and _casi(p["copias"], 4.0) and _casi(p["rebotes"], 3.0) and _casi(p["crece"], Sigils.CRECER_TASA_TOPE_V2), "topes de propiedades: %s" % str(p))
 	_ok(_av2({"nada_conocido": 3, "linea_x": -2})["x"] == Sigils.RADIO_BASE_V2, "un nombre desconocido o un contador negativo no cambian nada")
 	# nombre derivado
 	var N := func(c: Dictionary) -> String:
@@ -316,7 +317,8 @@ func _orientacion_linea() -> void:
 		sc.set("stroke_points", pts)
 		_ok(String(sc.call("_nombre_linea")) == esperado[i], "ángulo %d: Spellcaster registra '%s'" % [i, sc.call("_nombre_linea")])
 	Sigils.repertorio_de("linea_x")
-	_ok(Sigils.repertorio_de("linea_x") == "linea" and Sigils.repertorio_de("linea_z") == "linea" and Sigils.repertorio_de("flecha") == "flecha" and Sigils.repertorio_de("levitacion") == "levitacion", "repertorio_de")
+	# 27/12/2026: Haz y Muro son dos glifos (10/12): linea_x = haz, linea_z = muro
+	_ok(Sigils.repertorio_de("linea_x") == "haz" and Sigils.repertorio_de("linea_z") == "muro" and Sigils.repertorio_de("flecha") == "flecha" and Sigils.repertorio_de("levitacion") == "levitacion", "repertorio_de")
 	sc.free()
 
 
@@ -471,11 +473,12 @@ func _ciclo_de_vida() -> void:
 
 	# --- 3. viaja: se desplaza `viaja` casillas ---
 	var v1: Array = _lanzar0(["flecha"], "fire")
-	_ok(_max_x(v1) == 5 + 2, "viaja: una flecha lo desplaza 2 casillas (de x=5 a x=%d)" % _max_x(v1))
+	# 27/12/2026: flecha = 4 casillas, +1 por flecha, tope 8 (DECISIONES «Flecha», 18/12)
+	_ok(_max_x(v1) == 5 + 4, "viaja: una flecha lo desplaza 4 casillas (de x=5 a x=%d)" % _max_x(v1))
 	var v2: Array = _lanzar0(["flecha", "flecha", "flecha", "flecha", "flecha"], "fire")
-	_ok(_max_x(v2) == 5 + 6, "viaja: cinco flechas, 6 casillas (tope) (x=%d)" % _max_x(v2))
+	_ok(_max_x(v2) == 5 + 8, "viaja: cinco flechas, 8 casillas (tope) (x=%d)" % _max_x(v2))
 	var v3: Array = _lanzar0(["flecha", "flecha", "flecha", "flecha", "flecha", "flecha"], "fire")
-	_ok(_max_x(v3) == _max_x(v2), "viaja: el tope es 6 casillas, una sexta flecha no suma")
+	_ok(_max_x(v3) == _max_x(v2), "viaja: el tope es 8 casillas, una sexta flecha no suma")
 	# ESPEC §0.3 (regla de impacto, 19/10): lo que VIAJA (una flecha, con su velocidad de siempre) se para donde acaba y aplica su MATERIA UNA vez ahí; no deja tandas por el camino.
 	# Se avanza a mano (`a_mano`, `paso(dt)`): sin depender de los fps. La materia del fuego es una zona que vive su `persiste` (3 s); el HechizoVivo solo se queda si lleva Permanencia.
 	for con_perm in [true, false]:
@@ -493,11 +496,12 @@ func _ciclo_de_vida() -> void:
 				_ok(_l._zonas_v2.is_empty(), "%s: a mitad de camino sigue sin dejar nada (%d zonas)" % [et_f, _l._zonas_v2.size()])
 			pasos_f += 1
 		var cas_f: float = Terreno3D.casilla
-		_ok(fl.motivo_fin == "alcance" and absf(fl.recorrido / cas_f - 6.0) < 0.05, "%s: llega a su alcance de 6 casillas (%.2f, «%s»)" % [et_f, fl.recorrido / cas_f, fl.motivo_fin])
+		# 27/12/2026: cinco flechas = 8 casillas, el tope (18/12)
+		_ok(fl.motivo_fin == "alcance" and absf(fl.recorrido / cas_f - 8.0) < 0.05, "%s: llega a su alcance de 8 casillas (%.2f, «%s»)" % [et_f, fl.recorrido / cas_f, fl.motivo_fin])
 		_ok(_l._zonas_v2.size() == 1, "%s: al pararse aplica su materia UNA vez, una zona (%d)" % [et_f, _l._zonas_v2.size()])
 		if _l._zonas_v2.size() == 1:
 			var zf: Lanzador3D.ZonaV2 = _l._zonas_v2[0]
-			_ok(zf.celdas.has(ORIGEN_C + Vector2i(6, 0)), "%s: ...y está donde acaba (casilla x = %d)" % [et_f, ORIGEN_C.x + 6])
+			_ok(zf.celdas.has(ORIGEN_C + Vector2i(8, 0)), "%s: ...y está donde acaba (casilla x = %d)" % [et_f, ORIGEN_C.x + 8])
 			_ok(absf(zf.vida - (3.0 + (5.0 if con_perm else 0.0))) < 0.05, "%s: ...y vive lo que dura la materia (persiste 3 s + permanencia): %.2f s" % [et_f, zf.vida])
 		if con_perm:
 			_ok(fl.quedandose and not fl.is_queued_for_deletion(), "%s: el hechizo se queda en el sitio" % et_f)
@@ -512,11 +516,11 @@ func _ciclo_de_vida() -> void:
 	_montar()
 	_l.lanzar_hechizo(_receta(["flecha", "flecha", "flecha", "flecha", "flecha"]).hechizo(_rune("fire")).con({"velocidad": 0.0, "permanencia": 5.0}), _origen(), Vector3.RIGHT)
 	_ok(_l._zonas_v2.size() == 1, "viaja: al lanzar solo existe la tanda de la mano (%d zonas)" % _l._zonas_v2.size())
-	await _esperar(float(6) / vel_viaje + 0.3)
-	_ok(_l._zonas_v2.size() == 7, "volumen que viaja (con permanencia): tras recorrer 6 casillas hay una tanda por casilla y siguen ahí (%d zonas)" % _l._zonas_v2.size())
+	await _esperar(float(8) / vel_viaje + 0.3)      # 27/12/2026: 8 casillas de alcance (18/12)
+	_ok(_l._zonas_v2.size() == 9, "volumen que viaja (con permanencia): tras recorrer 8 casillas hay una tanda por casilla y siguen ahí (%d zonas)" % _l._zonas_v2.size())
 	_montar()
 	_l.lanzar_hechizo(_receta(["flecha", "flecha", "flecha", "flecha", "flecha"]).hechizo(_rune("fire")).con({"velocidad": 0.0}), _origen(), Vector3.RIGHT)
-	await _esperar(float(6) / vel_viaje + 0.45)
+	await _esperar(float(8) / vel_viaje + 0.45)
 	_ok(_l._zonas_v2.is_empty(), "volumen que viaja (sin permanencia): al llegar desaparece todo aunque el fuego persista 3 s (%d zonas)" % _l._zonas_v2.size())
 	# el golpe de lo que toca: cada estado da UN golpe a los reactivos que haya en su camino, vuelva a pasar por ellos o no
 	for par in [["ice", "solido"], ["water", "liquido"], ["fire", "plasma"], ["wind", "gas"], ["lightning", "energia"]]:
@@ -535,7 +539,7 @@ func _ciclo_de_vida() -> void:
 	_ok(_max_x((_senales[0][2]["celdas"] as Array)) <= 7, "viaja: una casilla sólida lo para (llega a x=%d)" % _max_x((_senales[0][2]["celdas"] as Array)))
 	# y el desplazamiento no mira el estado: también el agua y el hielo viajan
 	for e in ["water", "wind", "lightning"]:
-		_ok(_max_x(_lanzar0(["flecha"], e)) == 7, "viaja: también con %s" % e)
+		_ok(_max_x(_lanzar0(["flecha"], e)) == 9, "viaja: también con %s" % e)      # 27/12/2026: x = 5 + 4 (flecha 18/12)
 
 	# --- 4. rebotes ---
 	_montar()
@@ -611,7 +615,7 @@ func _ciclo_de_vida() -> void:
 	_ok(a == b and a.size() > 3, "el orden de dibujo no cambia el resultado salvo en los pares con significado (%d casillas)" % a.size())
 	# lanza de fuego que viaja y rebota, abanico de bolas de hielo, muro de agua que para flechas: sin tocar el código
 	var abanico: Array = _lanzar0(["repeticion", "repeticion", "flecha"], "ice")
-	_ok(_filas(abanico).size() >= 3 and _max_x(abanico) == 7, "ᚠᚠ + ᛇ + hielo: tres bolas en abanico que viajan (filas %s, x hasta %d)" % [_filas(abanico), _max_x(abanico)])
+	_ok(_filas(abanico).size() >= 3 and _max_x(abanico) == 9,"ᚠᚠ + ᛇ + hielo: tres bolas en abanico que viajan (filas %s, x hasta %d)" % [_filas(abanico), _max_x(abanico)])
 	var muro_agua: Array = _lanzar(_ejes_x(SEMIEJE_MURO_ANCHO) + ["barrera"], "water")
 	_ok(_filas(muro_agua).size() == 3 and not _l._solideces_v2.is_empty(), "ᛁ×%d + ᛜ + agua: muro de agua de 3 de ancho que además bloquea" % _ejes_x(SEMIEJE_MURO_ANCHO).size())
 
@@ -649,8 +653,13 @@ func _retiradas() -> void:
 	var ciclo: String = ConstantesGuion.fuente(load("res://magia/hechizo_vivo.gd") as GDScript)
 	_ok(ciclo.contains("func _materializar(") and ciclo.contains("func eventos_de("), "el ciclo de vida está en HechizoVivo")
 	_ok(not fuente.contains("func _materializar_v2") and not fuente.contains("func _eventos_v2") and not fuente.contains("func _materia_"), "retirado de Lanzador3D: _materializar_v2, _eventos_v2 y _materia_*")
+	# 27/12/2026: «barrera» y «altura» son además MOTIVOS DE CHOQUE del vuelo (contra qué ha chocado; la barrera salió del juego el 8/12), no preguntas por el glifo: se quitan esas tres
+	# expresiones exactas antes de buscar. Cualquier otra mención entre comillas sigue fallando.
+	var sin_motivos: String = ciclo
+	for motivo in ["motivo_choque = \"barrera\"", "[p, \"barrera\"]", "return \"altura\""]:
+		sin_motivos = sin_motivos.replace(motivo, "")
 	for glifo in GLIFOS_DE_LA_V2:
 		if glifo == "permanencia":
 			continue                      # ᛉ se llama igual que el campo del Hechizo (`permanencia`, que el ciclo de vida SÍ lee): se comprueba abajo que no pregunta por el glifo
-		_ok(not ciclo.contains("\"%s\"" % glifo), "ciclo de vida: no pregunta por el glifo «%s» por su nombre" % glifo)
+		_ok(not sin_motivos.contains("\"%s\"" % glifo), "ciclo de vida: no pregunta por el glifo «%s» por su nombre" % glifo)
 	_ok(not ciclo.contains("glifos.get(") and not ciclo.contains("Sigils.GLIFOS"), "ciclo de vida: no mira los contadores de glifos ni las tablas de Sigils (solo campos del Hechizo)")

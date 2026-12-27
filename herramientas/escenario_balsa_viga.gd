@@ -37,14 +37,15 @@ func _escenario() -> void:
 		sim.llenar_casilla(c, Terreno3D.y_pies(c) + 0.7)
 	await _navegar(b, func(): return b.frenada_por != "")
 	_ok("Vacía se para ante la viga", b.frenada_por == "viga" and b.varada and b.ruta[b.indice + 1] == viga.celda, "índice %d" % b.indice)
-	var y_vacia := b.position.y
+	# 27/12/2026: se compara `_y_actual` (altura sin el balanceo de ±0,03 de `Balsa3D`), que si no tapa el calado de 0,08.
+	var y_vacia: float = b._y_actual
 	zona.on_spell_hit(TIERRA)
 	_ok("La tierra la carga: cala 0,28", b.cargada and is_equal_approx(b.calado_efectivo(), 0.28) and b.get_node("CargaTierra").visible)
 	_ok("Cargada: reacciona al agua, no a más tierra", zona.spell_reacts(AGUA) and not zona.spell_reacts(TIERRA))
 	_ok("La viga deja a la cargada y el vado no", viga.deja_pasar(b) and not vado.deja_pasar(b))
 	await _navegar(b, func(): return b.frenada_por != "")
 	_ok("Cargada pasa la viga y se para ante el vado", b.frenada_por == "vado" and b.ruta[b.indice + 1] == vado.celda, "índice %d" % b.indice)
-	_ok("Cargada flota más baja", b.position.y < y_vacia - 0.04, "%.3f frente a %.3f" % [b.position.y, y_vacia])
+	_ok("Cargada flota más baja", b._y_actual < y_vacia - 0.04, "%.3f frente a %.3f" % [b._y_actual, y_vacia])
 	_ok("Todavía no ha atracado", not b.atracada and not cofre.call("sellado_cumplido"))
 	zona.on_spell_hit(AGUA)
 	_ok("El agua deshace la carga", not b.cargada and not b.get_node("CargaTierra").visible)

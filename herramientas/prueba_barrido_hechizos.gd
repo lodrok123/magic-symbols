@@ -101,7 +101,7 @@ func _initialize() -> void:
 	var total: int = 0
 	for combo in combos:
 		var c: Dictionary = _contadores(combo)
-		# La receta del libro no depende del elemento (tinta, recarga y forma salen solo de los glifos): se monta una vez por combinación y se compara con los 6 hechizos.
+		# Los contadores de la receta se montan una vez por combinación. 27/12/2026: la tinta y la forma SÍ dependen del elemento (muro por geometría, 27/11, `Hechizo.muro_geo`): `_comprobar` pide el hechizo con su runa antes de comparar.
 		var r := Lanzador3D.Receta3D.new(Vector2.RIGHT)
 		for gl in combo:
 			r.apply(String(gl))
@@ -117,7 +117,8 @@ func _initialize() -> void:
 ## Construye un hechizo y apunta cada criterio que incumple.
 func _comprobar(rune: RuneData, elemento: String, combo: Array, c: Dictionary, r: Lanzador3D.Receta3D) -> void:
 	var et: String = "%s %s" % [elemento, str(combo)]
-	var h: Hechizo = Hechizo.construir(rune, c, 1.0)
+	# 27/12/2026: se construye con el mismo ORDEN de glifos que lleva la receta del libro (C2, `Hechizo.ORDEN_PARES`)
+	var h: Hechizo = Hechizo.construir(rune, c, 1.0, false, r.orden)
 	if h == null:
 		_anota("construye (no es null)", et)
 		return
@@ -162,6 +163,7 @@ func _comprobar(rune: RuneData, elemento: String, combo: Array, c: Dictionary, r
 	if not _iguales(d0, d2):
 		_anota("con({}) = a_diccionario()", et + " " + str(_diferencias(d0, d2)))
 	# --- el camino del libro dice lo mismo ---
+	r.hechizo(rune)      # 27/12/2026: deja en la receta el hechizo CON elemento, que es el que leen `coste_tinta()` y `forma()` (lanzador_clases.gd)
 	if not is_equal_approx(r.coste_tinta(), h.coste_tinta):
 		_anota("Receta3D = Hechizo en tinta", et)
 	if not is_equal_approx(r.cooldown, h.recarga):

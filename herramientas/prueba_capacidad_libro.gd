@@ -14,6 +14,11 @@ const CASTER_FALSO: String = """extends Node
 const G = preload("res://magia/grimorio.gd")
 var GESTURE_TO_RUNE: Dictionary = G.GESTURE_TO_RUNE
 var feedback_until: float = 0.0
+# 27/12/2026: el libro también lee del lanzador las páginas y sus componentes (desde el 6/11, 60d99a34d)
+var page: int = 0
+var pages: Array = [{"element": Runes.Type.NONE, "components": []}]
+func components() -> Array:
+	return []
 var rune_database: Dictionary = {
 	Runes.Type.SHAPE_TRIANGLE: G.FIRE_RUNE, Runes.Type.SHAPE_CIRCLE: G.WATER_RUNE, Runes.Type.SHAPE_LINES: G.WIND_RUNE,
 	Runes.Type.SHAPE_ARC: G.EARTH_RUNE, Runes.Type.ELEMENT_LIGHTNING: G.LIGHTNING_RUNE, Runes.Type.ELEMENT_ICE: G.ICE_RUNE,

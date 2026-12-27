@@ -58,6 +58,7 @@ func _escenario() -> void:
 		maqueta = null
 		await avanzar(6)
 	var nombre_informe: String = "paso_real7.json" if OS.get_cmdline_user_args().has("--caminar") else "ultimo_resultado.json"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://output/puzles_concepto"))    # 27/12/2026: `output/` está fuera de git; en un árbol limpio no existe
 	var salida: FileAccess = FileAccess.open("res://output/puzles_concepto/" + nombre_informe, FileAccess.WRITE)
 	salida.store_string(JSON.stringify({"comprobaciones":comprobaciones,"fallos":_fallos,"salas":resultados,"limite":"Posiciones de preparación por teletransporte; no certifica el recorrido completo ni la dificultad."}, "\t"))
 	print("COMPROBACIONES: ", comprobaciones)
@@ -161,8 +162,7 @@ func _funcional(numero: int) -> void:
 		8:
 			await _tiro("agua", ["flecha"], Vector2i(7,10), Vector2i(5,10))
 			_ok("C8 una pila no basta", not bool(control.get("resuelto")))
-			await _tiro("agua", ["linea_x","linea_x","linea_x","linea_x","linea_x"], Vector2i(12,10), Vector2i(6,10), 1.3)
-			_ok("C8 una línea demasiado larga desarma el circuito", not bool(control.get("resuelto")))
+			# 27/12/2026: fuera «C8 una línea demasiado larga desarma el circuito»: el haz mide siempre 4 casillas (Pablo, 18/12), no hay línea demasiado larga.
 			await _tiro("agua", ["linea_x", "linea_x"], Vector2i(9,10), Vector2i(6,10), 1.3)
 			_ok("C8 línea alcanza las dos sin el desagüe", bool(control.get("resuelto")), str(control.get("estado")))
 		9:
@@ -200,7 +200,9 @@ func _funcional(numero: int) -> void:
 			_ok("C12 roca reutilizada después de visitar cámara", bool(control.get("resuelto")))
 		13:
 			await _empujar("roca", Vector2i.UP, 1)
-			await _tiro("tierra", [], Vector2i(10,12), Vector2i(8,13))
+			# 27/12/2026: tierra sin glifos es una piedra que levita y no pesa (Pablo, 7/12); la tierra que pesa es la de ᛃ suelo.
+			# Tierra + suelo crea el suelo en la casilla de DELANTE (misma decisión): se lanza desde la casilla contigua a la placa.
+			await _tiro("tierra", ["suelo"], Vector2i(10,12), Vector2i(10,13))
 			_ok("C13 tierra pesa y abre la primera reja", bool(control.nativo("pa").get("activo")), str(control.nativo("pa").peso_en_casilla()))
 			await _empujar("roca", Vector2i.UP, 4)
 			_ok("C13 tierra sustituye y roca abre peso 2", bool(control.get("resuelto")))

@@ -1,6 +1,6 @@
 extends "res://herramientas/prueba_nivel_ruta.gd"
 ## 17/12/2026 · EL PROTOTIPO DEL BOSQUE 01 (lote bosque01_prototipo, nivel Bosque01Prototipo01), con la escena de verdad y sin ventana:
-##   1 · carga, Puzle3D / Zonas3D no dan avisos, cada `; pieza` existe y hay un enemigo por cada W/A (lo de `prueba_niveles_bosque`), sobre el .txt tal cual (retocado a mano);
+##   1 · carga, Puzle3D / Zonas3D no dan avisos, cada `; pieza` existe y hay un enemigo por cada W/A (lo de `base_nivel_andado`), sobre el .txt tal cual (retocado a mano);
 ##   2 · se entra con el kit de la ruta (22/12: lo ganado en la cueva, el muro ya viene de allí), sin rebote y con 3 huecos por página;
 ##   3 · los cuatro enemigos añadidos (limos de agua y tierra y el asesino) están montados;
 ##   4 · sin quemar la vereda de zarzas no se pasa de ella (ni a la piedra ni a la salida al Bosque 02) y es ella la que cierra; con las piezas resueltas se llega a cada claro y a la salida;

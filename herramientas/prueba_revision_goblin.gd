@@ -75,6 +75,7 @@ func _probar() -> void:
 			posicion_correcta = pieza.rotation_degrees.is_equal_approx(Equipo3D.GARROTE_GIRO_GUERRERO_REVISION)
 	comprobar(posicion_correcta, "porra con giro de 90 grados según referencia")
 	var informe := {"giro_muneca_grados": giro_max, "hundimiento_m": hundimiento, "zancada_walk02": Combate3D.ZANCADA_GOBLIN.goblin_warrior_chibi.walk02}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directorio))      # 27/12/2026: `output` no está en git; sin la carpeta el script se cortaba
 	var f := FileAccess.open(directorio.path_join("medidas_correccion.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(informe, "\t"))
 	f.close()

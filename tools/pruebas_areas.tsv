@@ -70,7 +70,7 @@ prueba_agua_vaso_estable	mundo	pieza	base_prueba	20	no	-	BIEN	19
 prueba_agua_w0	mundo	pieza	base_prueba	34	no	-	BIEN	18
 prueba_atajos_quimica	mundo	escenario	escenario_base	1	no	-	MAL	17
 prueba_bloque_b_suelo	mundo	pieza	base_prueba	73	no	-	BIEN	17
-prueba_camino_transitable	mundo	escenario	prueba_niveles_bosque	4	no	-	MAL	19
+prueba_camino_transitable	mundo	escenario	base_nivel_andado	4	no	-	MAL	19
 prueba_caminos	mundo	pieza	base_prueba	32	no	-	BIEN	19
 prueba_cauce	mundo	pieza	base_prueba	9	no	-	BIEN	19
 prueba_cobertura_vapor	mundo	pieza	base_prueba	16	no	-	BIEN	17
@@ -150,7 +150,7 @@ prueba_haz_tamano	magia	escenario	prueba_haz_gas_viento_rayo	18	no	MS-?	BIEN	16
 prueba_hechizo	magia	pieza	SceneTree	114	si	-	BIEN	24
 prueba_hechizo_vivo	magia	pieza	base_prueba	72	si	-	BIEN	18
 prueba_lanzamiento_rapido	magia	escenario	escenario_base	66	no	-	BIEN	39
-prueba_laxe_rebote	magia	escenario	prueba_niveles_bosque	10	no	-	BIEN	72
+prueba_laxe_rebote	magia	escenario	base_nivel_andado	10	no	-	BIEN	72
 prueba_magma_haz_juego	magia	pieza	captura_vfx_en_juego	10	no	MS-?	MAL	50
 prueba_materia_lanzador	magia	pieza	base_prueba	21	no	-	BIEN	16
 prueba_nombre_hechizo	magia	pieza	base_prueba	17	no	-	MAL	16
@@ -615,7 +615,7 @@ prueba_barrio_rellanos	niveles	escenario	escenario_base	3	no	-	BIEN	38
 prueba_biosbardo	niveles	pieza	SceneTree	0	no	-	BIEN	111
 prueba_bosque01_dos_rebotes	niveles	escenario	escenario_base	4	no	-	BIEN	110
 prueba_bosque01_prototipo	niveles	escenario	prueba_nivel_ruta	21	no	-	MAL	72
-prueba_bosque02_prototipo	niveles	escenario	prueba_niveles_bosque	18	no	-	MAL	65
+prueba_bosque02_prototipo	niveles	escenario	base_nivel_andado	18	no	-	MAL	65
 prueba_bosque_02_recorrido	niveles	escenario	escenario_base	114	no	MS-43	MAL	212
 prueba_camara_bordes_bosque	niveles	pieza	SceneTree	0	no	-	BIEN	1
 prueba_camara_cuevas	niveles	pieza	SceneTree	0	no	-	MAL	57
@@ -658,8 +658,7 @@ prueba_materiales_nivel	niveles	pieza	SceneTree	0	no	-	MAL	16
 prueba_muralla_a_pie	niveles	escenario	escenario_base	18	no	-	MAL	67
 prueba_muralla_vuelta	niveles	pieza	SceneTree	0	no	-	BIEN	54
 prueba_nivel_ruta	niveles	escenario	prueba_camino_transitable	37	no	-	MAL	17
-prueba_niveles_bosque	niveles	escenario	escenario_base	40	no	MS-251	MAL	470
-prueba_niveles_cueva_ruinas	niveles	escenario	prueba_niveles_bosque	24	no	MS-251	MAL	218
+prueba_niveles_cueva_ruinas	niveles	escenario	base_nivel_andado	24	no	MS-251	MAL	218
 prueba_niveles_cuevaprueba	niveles	escenario	prueba_niveles_cueva_ruinas	0	no	-	CORTADA	600
 prueba_partida_entera	niveles	pieza	base_prueba	24	no	-	BIEN	16
 prueba_pasadizo_terrafina	niveles	escenario	escenario_base	17	no	-	BIEN	55
@@ -681,7 +680,7 @@ prueba_ruinas01_recorrido	niveles	escenario	escenario_base	121	no	-	BIEN	407
 prueba_ruinas_assets_demo	niveles	pieza	SceneTree	17	no	MS-?	MAL	18
 prueba_ruinas_glifos	niveles	escenario	escenario_base	12	no	MS-?	MAL	36
 prueba_ruta_demo	niveles	pieza	base_prueba	54	no	-	BIEN	256
-prueba_ruta_lugares	niveles	escenario	prueba_niveles_bosque	22	no	-	BIEN	69
+prueba_ruta_lugares	niveles	escenario	base_nivel_andado	22	no	-	BIEN	69
 prueba_ruta_solo_fuego	niveles	escenario	escenario_base	32	no	-	BIEN	64
 prueba_rutinas_pallozas	niveles	pieza	SceneTree	0	no	-	BIEN	57
 prueba_rutinas_torre	niveles	pieza	SceneTree	0	no	-	BIEN	54

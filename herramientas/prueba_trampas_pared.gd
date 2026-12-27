@@ -130,6 +130,20 @@ func _seguir(hv: HechizoVivo) -> Dictionary:
 	return r
 
 
+## La x de la superficie del modelo de la casilla `c` para la recta que vuela hacia +X (por la altura y la z de `p`): donde la toca la consulta de forma de los hechizos (que da un margen de
+## `MARGEN_FORMA_U`) y, desde ahí, la arista del modelo (`FormasHechizo.superficie`, donde el juego pone el impacto).
+## Sin forma conocida, la cara de la casilla. INF si la recta cruza la casilla sin tocar nada.
+func _superficie_x(c: Vector2i, p: Vector3) -> float:
+	var x: float = float(c.x) * Terreno3D.casilla
+	if not HechizoVivo.forma_conocida(c):
+		return x
+	while x < float(c.x + 1) * Terreno3D.casilla:
+		if HechizoVivo.toca_forma(c, Vector3(x, p.y, p.z)):
+			return FormasHechizo.superficie(c, Vector2(x, p.z), HechizoVivo.MARGEN_FORMA_U).x
+		x += 0.01
+	return INF
+
+
 func _reactivo(c: Vector2i) -> ReactivoFalso:
 	var r := ReactivoFalso.new()
 	r.add_to_group("reactivo3d")
@@ -515,7 +529,9 @@ func _flecha_fuego() -> void:
 	_ok("6.2 vuela recta: no cae ni se desvía (desvío vertical %.3f u, lateral %.3f u)" % [s1["dev_y"], s1["dev_z"]], float(s1["dev_y"]) < 0.02 and float(s1["dev_z"]) < 0.02)
 	var v_med: float = recorrido_x / maxf(float(s1["t"]), 0.01)
 	_ok("6.3 va a la velocidad pedida (3,5 casillas/s = %.1f u/s; medida %.1f u/s de media, con el arranque suave)" % [3.5 * Terreno3D.casilla, v_med], v_med > 5.5 and v_med < 3.5 * Terreno3D.casilla + 0.5, "%.2f u/s" % v_med)
-	_ok("6.4 se para en el muro del fondo (x=24) y no lo atraviesa: causa «%s», recorrió %.1f u (%.2f casillas)" % [s1["causa"], recorrido_x, recorrido_x / Terreno3D.casilla], s1["causa"] == "muro" and (s1["p"] as Vector3).x < 24.0 * Terreno3D.casilla + 0.1, "x final %.2f; muro en %.2f" % [(s1["p"] as Vector3).x, 24.0 * Terreno3D.casilla])
+	# 27/12/2026: desde el 20/12 (Pablo: «con el modelo que se ve, no con la casilla») el proyectil entra en la casilla hasta tocar el modelo: se mide contra su superficie.
+	var sup1: float = _superficie_x(Vector2i(24, 19), s1["p"])
+	_ok("6.4 se para en el muro del fondo (x=24) y no lo atraviesa: causa «%s», recorrió %.1f u (%.2f casillas)" % [s1["causa"], recorrido_x, recorrido_x / Terreno3D.casilla], s1["causa"] == "muro" and (s1["p"] as Vector3).x < sup1 + 0.1 and (s1["p"] as Vector3).x < 25.0 * Terreno3D.casilla, "x final %.2f; casilla en %.2f; superficie del modelo en %.2f" % [(s1["p"] as Vector3).x, 24.0 * Terreno3D.casilla, sup1])
 	print("MEDIDA flecha de fuego: de la ranura (x=%.1f) al muro, %.1f u (%.1f casillas) en %.2f s" % [p0.x, recorrido_x, recorrido_x / Terreno3D.casilla, s1["t"]])
 	# Alcance corto: se acaba por alcance, no por muro.
 	var f2: TrampaFlechas3D = _flechas(Vector2i(16, 21), "e", 2.0, "fuego", 3, 3.5)
@@ -532,7 +548,8 @@ func _flecha_fuego() -> void:
 	f._disparar()
 	await avanzar(1)
 	var s3: Dictionary = await _seguir(_ultimo_proyectil())
-	_ok("6.6 un bloque de piedra delante (20,19) la para antes: causa «%s», x final %.1f < borde del bloque %.1f" % [s3["causa"], (s3["p"] as Vector3).x, 20.0 * Terreno3D.casilla], (s3["causa"] == "muro" or s3["causa"] == "golpe") and (s3["p"] as Vector3).x < 20.0 * Terreno3D.casilla + 0.05)
+	var sup3: float = _superficie_x(Vector2i(20, 19), s3["p"])
+	_ok("6.6 un bloque de piedra delante (20,19) la para antes: causa «%s», x final %.2f ≤ superficie del bloque %.2f" % [s3["causa"], (s3["p"] as Vector3).x, sup3], (s3["causa"] == "muro" or s3["causa"] == "golpe") and (s3["p"] as Vector3).x < sup3 + 0.05 and (s3["p"] as Vector3).x < 21.0 * Terreno3D.casilla)
 	_quitar_bloque(bq)
 	await avanzar(2)	# Daña a la jugadora: 12, y la flecha se acaba ahí (no sigue).
 	_jugadora_lista(Vector2i(20, 19))
@@ -662,6 +679,7 @@ func _flecha_normal() -> void:
 	f.set_physics_process(false)
 	_jugadora_lista(Vector2i(2, 2))
 	var antes: int = _props().get_child_count()
+	var hijos_antes: Array = _props().get_children()
 	f._disparar()
 	await avanzar(1)
 	var fl: FlechaTrampa3D = null
@@ -681,7 +699,16 @@ func _flecha_normal() -> void:
 	var t1: float = reloj.t
 	_ok("7.2 vuela recta y se acaba en el muro del fondo", maxy < 0.01, "desvío %.3f" % maxy)
 	await avanzar(2)
-	_ok("7.3 se libera al acabar (los nodos no se acumulan)", _props().get_child_count() <= antes, "%d → %d hijos" % [antes, _props().get_child_count()])
+	var sobran: Array = []
+	for ch in _props().get_children():
+		if not hijos_antes.has(ch):
+			var guion: Script = ch.get_script() as Script
+			var extra: String = ""
+			if ch is AvisoAtaque3D:
+				var av := ch as AvisoAtaque3D
+				extra = " · forma %s · de %s · le faltan %.2f s" % [av.forma, str(av.dueno.name) if is_instance_valid(av.dueno) else "nadie", av.t_impacto - av.t]
+			sobran.append("%s <%s%s%s>" % [ch.name, ch.get_class(), " · " + guion.resource_path.get_file() if guion != null else "", extra])
+	_ok("7.3 se libera al acabar (los nodos no se acumulan)", _props().get_child_count() <= antes, "%d → %d hijos; nuevos: %s" % [antes, _props().get_child_count(), str(sobran)])
 	_jugadora_lista(Vector2i(20, 19))
 	f.set_physics_process(true)
 	f._disparar()

@@ -94,10 +94,12 @@ func _sala_b() -> void:
 
 func _sala_c() -> void:
 	var sim: AguaSim3D = Terreno3D.agua_sim
-	var desde := Vector2i(CHARCA_C.x, FILA_PASO)
+	# 27/12/2026: una flecha vuela 4 casillas (18/12, DECISIONES_VIGENTES §2): se lanza UNA desde la fila 7 para que caiga en la charca (20,3);
+	# antes eran dos desde la fila 6 y hoy se irían a (20,1), pasada el agua.
+	var desde := Vector2i(CHARCA_C.x, FILA_PASO + 1)
 	await _mirar(CHARCA_C, 8.0, 0.5)
 	colocar_jugador(desde)
-	_ok("C sale hielo + flecha hacia la charca", lanzar_a_celda("hielo", ["flecha", "flecha"], CHARCA_C, desde))
+	_ok("C sale hielo + flecha hacia la charca", lanzar_a_celda("hielo", ["flecha"], CHARCA_C, desde))
 	var t0: float = reloj.t
 	var t_hielo: Dictionary = {"t": -1.0}
 	await avanzar_vigilando(4.0, 0.1, func(t: float) -> void:
@@ -113,7 +115,9 @@ func _sala_c() -> void:
 	colocar_jugador(Vector2i(CHARCA_C.x, FILA_FOTO))
 	await avanzar_s(0.3)
 	_foto("C_helada")
-	await avanzar_s(EstadosSuelo3D.DURA["helada"] - (reloj.t - t0) - 1.0)
+	# 27/12/2026: los 20 s del hielo cuentan desde que se FORMA (al llegar la flecha, tras volar 4 casillas), no desde el lanzamiento.
+	var t_formado: float = t0 + maxf(0.0, float(t_hielo["t"]))
+	await avanzar_s(EstadosSuelo3D.DURA["helada"] - (reloj.t - t_formado) - 1.0)
 	_foto("C_a_punto_de_fundirse")
 	await avanzar_s(3.0)
 	_ok("C pasado su tiempo el hielo se funde y vuelve a ser agua", not sim.casilla_helada(CHARCA_C) and Terreno3D.es_agua(CHARCA_C),
@@ -166,6 +170,8 @@ func _mirar(c: Vector2i, tam: float, espera: float) -> void:
 
 
 func _foto(nombre: String) -> void:
+	if DisplayServer.get_name() == "headless":      # 27/12/2026: sin ventana no hay textura y pedirla escribe un ERROR rojo
+		return
 	var img: Image = root.get_viewport().get_texture().get_image()
 	if img == null:                       # headless: no hay textura de viewport, las fotos solo se hacen con ventana
 		return

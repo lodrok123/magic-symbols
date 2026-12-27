@@ -1,4 +1,4 @@
-extends "res://herramientas/prueba_niveles_bosque.gd"
+extends "res://herramientas/base_nivel_andado.gd"
 ## EL CAMINO SE ANDA DE PRINCIPIO A FIN CON LAS COLISIONES DE VERDAD (17/12/2026, Pablo, tras quedarse encerrado en el corro de la laxe del Bosque 01:
 ## «para evitar este problema, diseña una prueba al hornear el nivel de que el camino sea transitable de principio al final»).
 ##

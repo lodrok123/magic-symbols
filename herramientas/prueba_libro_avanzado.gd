@@ -27,6 +27,8 @@ func _init() -> void:
 	Repertoire.max_pages = 0
 	Repertoire.max_sigils_per_page = 6
 	Repertoire.libro = "avanzado"
+	# 27/12/2026: el libro pone tantos sellos por página como medallones tenga su lámina, y la verde (nivel 1, de serie) tiene uno (láminas del 12/11). Los dos sellos se prueban con la azul (nivel 2).
+	Equipo3D.nivel_grimorio = 2
 	l.tinta = Tinta.new()
 	var libro: Control = load("res://presentacion/ui/spellbook.gd").new()
 	libro.size = Vector2(1280.0, 720.0)
@@ -45,6 +47,7 @@ func _init() -> void:
 	_glifos(l, libro)
 	await _lanzar(l)
 	_resumen(l)
+	_verde(l, libro)
 	_bosque_igual(l)
 
 	print("FALLOS: ", fallos)
@@ -287,6 +290,18 @@ func _resumen(l: Lanzador3D) -> void:
 	var a: Dictionary = l.resumen_pagina()
 	_ok(String(a["pareja"]) == "anulan" and String(a["titulo"]) == "Se anulan" and (a["avisos"] as Array).has("Se anulan") and not bool(a["vacia"]), "resumen_pagina de fuego + agua dice «Se anulan» (y no «Sin elemento»)", str(a["avisos"]))
 	_ok(l.page_element_data(0) == null and not l.page_ready(0) and l.pagina_anulada(0), "y la página anulada se pinta apagada y no cuenta como lista")
+	l.clear_sequence()
+
+
+## --- 6b. LA LÁMINA VERDE (27/12/2026): un medallón, el segundo sello sustituye al primero ---
+func _verde(l: Lanzador3D, libro: Control) -> void:
+	Equipo3D.nivel_grimorio = 1
+	libro._libro()      # recargar la lámina reajusta los sellos por página
+	l.clear_sequence()
+	_ok(l.sellos_por_pagina == 1, "con la lámina verde hay un sello por página", str(l.sellos_por_pagina))
+	l.place_element("fuego")
+	l.place_element("agua")
+	_ok(l.pages[0]["element"] == Runes.Type.SHAPE_CIRCLE and l.pages[0]["element2"] == Runes.Type.NONE, "con la lámina verde el segundo sello (agua) sustituye al primero y no hay segundo medallón", "%s / %s" % [l.pages[0]["element"], l.pages[0]["element2"]])
 	l.clear_sequence()
 
 

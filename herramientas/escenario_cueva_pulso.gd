@@ -61,6 +61,7 @@ func _escenario() -> void:
 	if maqueta == null or jugador == null:
 		return
 	await avanzar(10)
+	Repertoire.lock_sigil("raido")               # 27/12/2026: el kit «pruebas» trae ᚱ desde el 8/12 (lanzador_datos.gd); aquí el glifo lo tiene que dar el cofre
 	_z = maqueta.get_node_or_null("Puzles") as Puzle3D
 
 	# 1 · Montaje

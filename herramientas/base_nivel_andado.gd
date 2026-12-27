@@ -1,21 +1,22 @@
 extends "res://herramientas/escenario_base.gd"
-## LOS TRES NIVELES DE BOSQUE SE JUEGAN DE PRINCIPIO A FIN (26/11/2026). Con la escena de verdad y sin ventana (headless), sobre lo que ha exportado
-## herramientas/generar_niveles_bosque.gd (BosqueGen01 → BosqueGen02 → BosqueCabana):
-##   1. el .txt de cada nivel es exactamente lo que el generador saca de sus propios parámetros (sin retoques a mano que se pierdan);
-##   2. cada nivel carga, Puzle3D / Zonas3D / la maqueta no dan avisos, cada `; pieza` existe como nodo, hay un enemigo montado por cada W/A del plano,
-##      el suelo es suelo, las paredes bloquean y el agua es agua;
-##   3. la cabaña: la huella que bloquea el juego es la que reservó el generador, la guardabosques está donde dice el plano y habla;
-##   4. desde la entrada se llega ANDANDO (teclas de verdad, con el mismo ruteo de casillas que usa el juego) a cada claro y a cada salida; el precipicio del paso de
-##      tierra se cruza con el puente de tierra de verdad (hechizo tierra + suelo + flecha);
-##   5. el viaje 01 → 02 → cabaña funciona (fundido, escena nueva, llegada en la entrada con nombre) y también la vuelta cabaña → 02 → 01.
-## Los enemigos se apartan (el recorrido prueba el mapa, no el combate) y las partidas se guardan en una carpeta de prueba (no toca las ranuras de Pablo).
-##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_niveles_bosque.gd
-## Acaba con «FALLOS: n».
+## BASE DE LAS PRUEBAS QUE ANDAN UN NIVEL DE PRINCIPIO A FIN (27/12/2026). Era `prueba_niveles_bosque.gd` (26/11): esa prueba se retiró porque recorría una cadena
+## (BosqueGen01 → BosqueGen02 → BosqueCabana) que ya no existe (BosqueCabana retocada a mano, fuera de la ruta desde el 24/12, docs/RUTA_DEMO.md). Aquí queda su armazón,
+## sin recorrido propio: cada heredera pone su `_escenario()`. No empieza por prueba_ ni escenario_ a propósito (`tools\pruebas.cmd` lanza todo lo que empiece así).
+##
+## Qué da:
+##   · `_cargar_nivel(nombre)` / `_preparar_nivel(nombre)`: carga la escena exportada (con `-- --horneado`, la editable) y regenera el mapa desde su .txt (`_mapa_de`);
+##   · `_comprobar_estatico()`: el .txt es lo que sale del generador (salvo `mapa_a_mano`), sin avisos, cada `; pieza` existe, un enemigo por cada W/A, suelo, paredes,
+##     agua, precipicio y salidas. Ajustes: `avisos_permitidos`, `suelo_bajo_modelo`, `suelo_por_casillas`. `_comprobar_cabana()` para niveles con la casa;
+##   · a pie: `_bfs`, `_ruta`, `_andar`, `_ir_a`, `_recorrer(fisico)` (claros y salidas), puente de tierra sobre el precipicio y `_cruzar_salida(id)` (viaje entre niveles);
+##   · `_entrada_de(nivel, nombre)`, `_celdas_de_lineas`, `_borrar_carpeta()` (las partidas van a `CARPETA`, no a las ranuras de verdad).
+##
+## Heredan (directas): prueba_bosque02_prototipo, prueba_camino_transitable, prueba_laxe_rebote, prueba_niveles_cueva_ruinas, prueba_ruta_lugares.
+## Indirectas: prueba_camino_bosque_c y prueba_nivel_ruta (por camino_transitable); prueba_desvios_lugares (por laxe_rebote); prueba_cueva_terrafina,
+## prueba_niveles_cuevaprueba y prueba_xiganton_cueva_ruta (por niveles_cueva_ruinas); prueba_cueva_gen y prueba_cueva_terra_fina_escena (por cueva_terrafina).
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const CARPETA: String = "user://escenario_niveles_bosque/"
-const NIVELES: Array = ["BosqueGen01", "BosqueGen02", "BosqueCabana"]
 const T_POR_CASILLA: float = 3.0         ## s como mucho para dar un paso de casilla antes de dar la ruta por atascada
 
 var _w: Vector2 = Vector2.ZERO           ## hacia dónde empuja la W y la D (en el plano), medido una vez por nivel
@@ -31,69 +32,6 @@ var suelo_bajo_modelo: Array[Vector2i] = []
 ## 22/12/2026: false = el suelo sólido por casillas solo se AVISA. En un nivel horneado `Terreno3D.bloqueada` cierra la casilla entera que roza un tronco (Bosque 01: 239) y no dice si se
 ## pasa; quien lo ponga a false tiene que andar el nivel con las colisiones de verdad (`prueba_nivel_ruta._andar_fino`). Las paredes se exigen siempre.
 var suelo_por_casillas: bool = true
-
-
-func _escenario() -> void:
-	Partida.carpeta = CARPETA
-	kit_de_pruebas = false                  # el kit de verdad de cada escena (demo_inicio en el 01, demo en los otros)
-	Flags.nuevo()
-	Estado.nuevo()
-	_ok("0 los tres niveles están en Niveles.ESCENAS con su escena", Niveles.existe("BosqueGen01") and Niveles.existe("BosqueGen02") and Niveles.existe("BosqueCabana"))
-	# `-- solo=<Nivel>`: solo ese nivel, sin viajes (para iterar más deprisa).
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("solo="):
-			await _cargar_nivel(a.substr(5))
-			await _comprobar_estatico()
-			if not (_m["cabana"] as Dictionary).is_empty():
-				await _comprobar_cabana()
-			await _recorrer(not OS.get_cmdline_user_args().has("rapido"))          # `rapido`: sin andar por todos los claros (solo lo estático y las salidas)
-			for o in _m["objetos"]:                       # y a pie hasta cada salida (sin cruzarla), con el puente de tierra si hay precipicio
-				if String(o["tipo"]) == "salida":
-					var ok_s: bool = await _ir_a(_vecina_distinta(o["c"]))
-					_ok("4 %s: se llega andando junto a %s" % [a.substr(5), String(o["id"])], ok_s, "estoy en %s" % str(celda_jugador()))
-			_borrar_carpeta()
-			return
-	# 01 → 02 → cabaña, andando de verdad.
-	await _cargar_nivel("BosqueGen01")
-	await _comprobar_estatico()
-	await _recorrer(true)
-	var ent_02: Vector2i = _entrada_de("BosqueGen02", "desde_01")
-	var vieja: Node = maqueta
-	await _cruzar_salida("a_salida_2")
-	_ok("5 de 01 se viaja a 02 (escena nueva)", maqueta != vieja and _nivel_de(maqueta) == "BosqueGen02", _nivel_de(maqueta))
-	_ok("5 y se llega a la entrada «desde_01» de 02", celda_jugador() == ent_02, "%s / %s" % [str(celda_jugador()), str(ent_02)])
-	_nivel_actual = "BosqueGen02"
-	await _preparar_nivel("BosqueGen02")
-	await _comprobar_estatico()
-	await _recorrer(true)
-	var ent_cab: Vector2i = _entrada_de("BosqueCabana", "desde_02")
-	vieja = maqueta
-	await _cruzar_salida("a_salida_2")
-	_ok("5 de 02 se viaja a la cabaña", maqueta != vieja and _nivel_de(maqueta) == "BosqueCabana", _nivel_de(maqueta))
-	_ok("5 y se llega a la entrada «desde_02» de la cabaña", celda_jugador() == ent_cab, "%s / %s" % [str(celda_jugador()), str(ent_cab)])
-	await _preparar_nivel("BosqueCabana")
-	await _comprobar_estatico()
-	await _comprobar_cabana()
-	await _recorrer(true)
-	# La vuelta: cabaña → 02 (entrada «desde_cabana») → 01 (entrada «desde_02»).
-	var ent_02b: Vector2i = _entrada_de("BosqueGen02", "desde_cabana")
-	vieja = maqueta
-	await _cruzar_salida("a_salida_1")
-	_ok("5 la vuelta: de la cabaña se regresa a 02", maqueta != vieja and _nivel_de(maqueta) == "BosqueGen02", _nivel_de(maqueta))
-	_ok("5 y se llega a la entrada «desde_cabana» de 02", celda_jugador() == ent_02b, "%s / %s" % [str(celda_jugador()), str(ent_02b)])
-	await _preparar_nivel("BosqueGen02")
-	var ent_01b: Vector2i = _entrada_de("BosqueGen01", "desde_02")
-	vieja = maqueta
-	await _cruzar_salida("a_salida_1")
-	_ok("5 la vuelta: de 02 se regresa a 01", maqueta != vieja and _nivel_de(maqueta) == "BosqueGen01", _nivel_de(maqueta))
-	_ok("5 y se llega a la entrada «desde_02» de 01", celda_jugador() == ent_01b, "%s / %s" % [str(celda_jugador()), str(ent_01b)])
-	_ok("5 los viajes quedan en Niveles.viajes: 4", Niveles.viajes.size() == 4, str(Niveles.viajes.size()))
-	# La salida de 01 hacia atrás (Monte Sumicio) existe (no se cruza: arrastraría el nivel de Sumicio).
-	await _preparar_nivel("BosqueGen01")
-	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
-	var s1: Node = pz.nodo("a_salida_1") if pz != null else null
-	_ok("5 01 tiene su salida hacia Monte Sumicio (MonteSumicio:desde_fraga) y esa llegada existe en el mapa de Sumicio", s1 != null and String(s1.get("destino")) == "MonteSumicio:desde_fraga" and Niveles.existe("MonteSumicio"), str(s1.get("destino")) if s1 != null else "sin pieza")
-	_borrar_carpeta()
 
 
 func _borrar_carpeta() -> void:

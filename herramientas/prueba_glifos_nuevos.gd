@@ -278,7 +278,8 @@ func _retorno() -> void:
 		v2.paso(DT)
 		max_x = maxf(max_x, v2.p.x)
 		n2 += 1
-	_ok("retorno + flecha sin enemigos: va a su alcance (3 casillas, %.2f u), vuelve y se recoge (motivo «%s»)" % [max_x - _origen().x, v2.motivo_fin], v2.motivo_fin == "retorno" and absf((max_x - _origen().x) - 3.0 * Terreno3D.casilla) < 0.3)
+	# 27/12/2026: una flecha = 4 casillas, +1 por cada una más (DECISIONES_VIGENTES §2, 18/12): dos = 5 (antes 3).
+	_ok("retorno + flecha sin enemigos: va a su alcance (5 casillas, %.2f u), vuelve y se recoge (motivo «%s»)" % [max_x - _origen().x, v2.motivo_fin], v2.motivo_fin == "retorno" and absf((max_x - _origen().x) - 5.0 * Terreno3D.casilla) < 0.3)
 	await _limpiar(v2)
 	# dos ᛃ = uno
 	_montar(Vector2i(4, 8))
@@ -457,7 +458,7 @@ func _buscar() -> void:
 # =====================================================================================================
 
 func _retardo() -> void:
-	# proyectil: nace quieto 1 s y luego recorre su alcance (flecha ×3 = 4 casillas)
+	# proyectil: nace quieto 1 s y luego recorre su alcance (flecha ×3 = 6 casillas; 27/12/2026, decisión del 18/12: 4 la primera y +1 cada una más)
 	for n_r in [1, 2]:
 		_montar()
 		var v: HechizoVivo = _lanzar(_hz({"flecha": 3, "retardo": n_r}))
@@ -477,8 +478,8 @@ func _retardo() -> void:
 		while v.activo and n < 3000:
 			v.paso(DT)
 			n += 1
-		_ok("retardo×%d: luego recorre su alcance (%.2f de 4 casillas, motivo «%s») y vive %.2f s de vuelo" % [n_r, v.recorrido / Terreno3D.casilla, v.motivo_fin, v.edad],
-			v.motivo_fin == "alcance" and absf(v.recorrido / Terreno3D.casilla - 4.0) < 0.2)
+		_ok("retardo×%d: luego recorre su alcance (%.2f de 6 casillas, motivo «%s») y vive %.2f s de vuelo" % [n_r, v.recorrido / Terreno3D.casilla, v.motivo_fin, v.edad],
+			v.motivo_fin == "alcance" and absf(v.recorrido / Terreno3D.casilla - 6.0) < 0.2)
 		await _limpiar(v)
 	# un paso grande que se pasa de la espera: lo que sobra ya cuenta como vuelo
 	_montar()

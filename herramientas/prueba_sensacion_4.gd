@@ -301,7 +301,8 @@ func _caso_apagada() -> void:
 	var c0: int = int(Sensacion3D.cuenta["carga"])
 	var dano0: int = int(Sensacion3D.cuenta["dano"])
 	# Primero la carga: tras el daño y la voltereta la jugadora no puede entrar en el modo de lanzar.
-	_pagina("fuego", ["flecha"])
+	# 27/12/2026: el fuego carga solo con chispas, sin aro (20/12, 434a489c8): el aro apagado se mira con agua, como en el caso 7.
+	_pagina("agua", ["flecha"])
 	lanzador.cast_page(0)
 	await avanzar(2)
 	var aro: Node = lanzador.get_node_or_null("AroCarga")

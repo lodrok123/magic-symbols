@@ -1,7 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## LA JUGADORA NUEVA EN EL JUEGO (3/12, Pablo: «intégrala como la nueva jugadora base»): carga el bosque de verdad y comprueba que la jugadora es
-## `jugadora_intermedia`, que lleva su conjunto fijo y el atuendo de viaje, que el Vestuario la reconoce, que un atuendo hecho para el cuerpo anterior no se
-## le pone ni le quita lo que lleva, y que una partida guardada con la jugadora anterior la deja vestida. Además, fotos de la pantalla del juego y un recorte
+## `jugadora_intermedia`, que lleva su conjunto fijo y el atuendo de viaje, que el Vestuario la reconoce, que el atuendo del loberno (loberno_int, 20/12) se le pone,
+## que una prenda del cuerpo anterior no, y que una partida guardada con la jugadora anterior la deja vestida. Además, fotos de la pantalla del juego y un recorte
 ## ampliado quieta, andando y lanzando. NECESITA VENTANA:
 ##   tools/Godot_v4.7.2-stable_win64.exe --path . --resolution 1280x720 --script res://herramientas/prueba_jugadora_intermedia.gd
 ## Fotos en res://docs/capturas/jugadora_intermedia_juego/.
@@ -13,6 +13,9 @@ const RECORTE: Vector2i = Vector2i(200, 240)
 
 func _foto(nombre: String) -> void:
 	var img: Image = root.get_viewport().get_texture().get_image()
+	if img == null:                                       # 27/12/2026: sin ventana no hay imagen; las comprobaciones siguen
+		_aviso("sin ventana no hay foto «%s»" % nombre)
+		return
 	img.save_png(DIR.path_join("%s.png" % nombre))
 	var pj: Node3D = jugador.get("pj") as Node3D
 	var cam: Camera3D = root.get_viewport().get_camera_3d()
@@ -49,8 +52,10 @@ func _escenario() -> void:
 	pj.quitar_ropa("conjunto_int")
 	_ok("4 el conjunto es fijo: quitar_ropa no lo quita", Ropa3D.puesta(pj.get("_modelo") as Node3D, "conjunto_int") != null)
 	_ok("5 el Vestuario la reconoce como aventurera", Atuendos.puesto(pj) == "atuendo_aventurera", Atuendos.puesto(pj))
-	_ok("6 un atuendo que aún no existe para su cuerpo (el del loberno) no se le pone…", not Atuendos.poner(pj, "atuendo_lobo"))
-	_ok("6 …y no le quita lo que lleva", pj.ropa_puesta() == ["aventurera_int"], str(pj.ropa_puesta()))
+	# 27/12/2026: el atuendo del loberno ya existe para su cuerpo (`loberno_int`, 20/12, 2ae01be9a).
+	_ok("6 el atuendo del loberno se le pone desde el Vestuario…", Atuendos.poner(pj, "atuendo_lobo"))
+	_ok("6 …con la prenda de su cuerpo", pj.ropa_puesta() == ["loberno_int"], str(pj.ropa_puesta()))
+	_ok("6 …y vuelve a la aventurera", Atuendos.poner(pj, "atuendo_aventurera") and pj.ropa_puesta() == ["aventurera_int"], str(pj.ropa_puesta()))
 	_ok("7 una prenda del cuerpo anterior no se le puede poner suelta", not pj.poner_ropa("tunica"))
 	# Lo que haría Partida al leer una partida guardada con la jugadora anterior: quitar lo puesto, intentar poner lo guardado y, si no queda nada, la de serie.
 	for id in pj.ropa_puesta().duplicate():

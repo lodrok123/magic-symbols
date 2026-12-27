@@ -7,14 +7,22 @@ extends "res://herramientas/escenario_base.gd"
 const NIVEL: String = HiloDemo.N_BOSQUE2
 const ENTRADA: Vector2i = Vector2i(71, 14)
 const GUARDIAS: Vector2i = Vector2i(82, 7)
+const PASO_PUESTO: Vector2i = preload("res://escenas/fraga_cailiag.gd").PASO
 const RADIO_ESQUIVA: float = 2.5          ## casillas que el camino deja libres alrededor del sitio del guerrero
 
 var fotos: String = ""
 var f: Node = null
 var pz: Node = null
+var _al_final: bool = false               ## 27/12/2026: solo se pone al llegar al paso 7
 
 
 func _escenario() -> void:
+	# 27/12/2026: un error de script cortaba los pasos a media prueba y salía «FALLOS: 0».
+	await _pasos()
+	_ok("la prueba llega al último paso (7)", _al_final)
+
+
+func _pasos() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("fotos="):
 			fotos = a.trim_prefix("fotos=")
@@ -145,6 +153,7 @@ func _escenario() -> void:
 	_ok("7 cruzar el portón lleva a Monte Sumicio", Niveles.viajes.size() > antes and current_scene != null and String(current_scene.get("nivel")) == HiloDemo.N_SUMICIO, str(Niveles.viajes))
 	await avanzar_s(1.0)
 	await _foto("7_sumicio")
+	_al_final = true
 
 
 func _dist(g: Combate3D) -> float:
@@ -208,7 +217,8 @@ func _camino(a: Vector2i, b: Vector2i, peligro: Vector2i) -> Array:
 		var c: Vector2i = cola.pop_front()
 		for dd in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var x: Vector2i = c + dd
-			if not prev.has(x) and Terreno3D.en_mapa(x) and _cabe(c, x) and Vector2(x).distance_to(Vector2(peligro)) > RADIO_ESQUIVA:
+			# 27/12/2026: se excluye la salida al puesto (`PASO` de la fraga): al pisarla el nivel viaja y la jugadora deja de existir.
+			if x != PASO_PUESTO and not prev.has(x) and Terreno3D.en_mapa(x) and _cabe(c, x) and Vector2(x).distance_to(Vector2(peligro)) > RADIO_ESQUIVA:
 				prev[x] = c
 				cola.append(x)
 	if not prev.has(b):

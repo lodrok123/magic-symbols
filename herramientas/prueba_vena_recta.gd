@@ -1,11 +1,11 @@
 extends "res://herramientas/escenario_base.gd"
 ## LA VENA RECTA (10/12/2026): la sala del haz, segundo lugar único de la Cueva de Terra Fina. Piezas `vena` (objetos/vena_savia_3d.gd) y `tintero` (objetos/tintero_savia_3d.gd),
-## la fila de nueve raíces con `rebrota=` + `ventana=3` y el mapa mundo/datos_nivel/mapas/SalaVenaRecta.txt. Headless:
+## las raíces de la boca norte (las mira prueba_vena_recta_haz.gd) y el mapa mundo/datos_nivel/mapas/SalaVenaRecta.txt. Headless:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_vena_recta.gd
 ## 1 · La escena escenas/PruebaSalaVenaRecta.tscn monta sin avisos de Puzle3D; están la vena, el tintero y la jugadora entra por el sur.
 ## 2 · La vena nace seca; `llenar` la llena en ~1,2 s y emite `llena`; no tiene colisión y no se repite.
 ## 3 · E junto al tintero llena la vena y el tintero y da el glifo UNA vez (el libro lo gana; con el glifo ya conocido no se duplica); la flag `abierto` queda puesta.
-## 4 · Las nueve raíces son una familia con `ventana=3`; prender solo algunas las hace rebrotar; prender las nueve en menos de 3 s las consume y deja libre la boca norte.
+## 4 · (27/12/2026) Retirado: las raíces de la sala son desde el 17/12 dos con `ventana=0.8`; las juega prueba_vena_recta_haz.gd.
 ## 5 · La ventana de los demás setos no cambia (1 s): el defecto y una línea sin `ventana=`.
 
 const RUTA: String = "res://escenas/PruebaSalaVenaRecta.tscn"
@@ -111,51 +111,7 @@ func _escenario() -> void:
 		"escritos %d · activos %d → %d" % [escritos2[0], n_activos, Repertoire.active_sigils().size()])
 	otro.queue_free()
 
-	# 4 · Las nueve raíces
-	var raices: Array = []
-	for i in range(1, 10):
-		raices.append(_z.nodo("raiz_%d" % i))
-	var todas: bool = raices.size() == 9
-	for r in raices:
-		todas = todas and r is Reactivo3D
-	_ok("4 hay nueve raíces (setos) en la fila y=2, x=2..10", todas and (raices[0] as Reactivo3D).celda == Vector2i(2, 2) and (raices[8] as Reactivo3D).celda == Vector2i(10, 2))
-	if not todas:
-		return
-	var misma: bool = true
-	var ventana3: bool = true
-	for r in raices:
-		misma = misma and (r as Reactivo3D).rebrote_familia.size() == 9 and (r as Reactivo3D).rebrote_familia == (raices[0] as Reactivo3D).rebrote_familia
-		ventana3 = ventana3 and is_equal_approx((r as Reactivo3D).rebrote_ventana, 3.0)
-	_ok("4 las nueve son UNA familia que rebrota, con ventana 3 s", misma and ventana3)
-	_ok("4 la fila tapa la boca norte (3,1): la casilla (3,2) está bloqueada y no hay rodeo por (2..10,2)", Terreno3D.bloqueada(Vector2i(3, 2)) or (raices[1] as Reactivo3D).collision_layer != 0, "bloqueada %s" % str(Terreno3D.bloqueada(Vector2i(3, 2))))
-	# 4a · Solo algunas: rebrotan (y no se pasan la llama)
-	var rebrotes: Array = [0]
-	for r in raices:
-		(r as Reactivo3D).rebrotado.connect(func(_c: Vector2i) -> void: rebrotes[0] += 1)
-	for i in [6, 7, 8]:
-		(raices[i] as Reactivo3D).ignite()
-	await avanzar_s(1.0)
-	var vecina_sana: bool = (raices[5] as Reactivo3D).estado == Reactivo3D.EstadoObj.SANO and not (raices[5] as Reactivo3D).is_lit
-	_ok("4 prender solo tres: no pasan la llama a la vecina", vecina_sana)
-	await avanzar_s(8.0)
-	var siguen: bool = true
-	for r in raices:
-		siguen = siguen and is_instance_valid(r) and (r as Reactivo3D).estado == Reactivo3D.EstadoObj.SANO
-	_ok("4 las tres que ardieron rebrotan y ninguna se consume", rebrotes[0] == 3 and siguen, "rebrotes %d" % rebrotes[0])
-	# 4b · Prender las nueve repartidas en 2,0 s (el haz sostenido a 4 casillas/s tarda ~2,25 s): se consumen todas
-	var consumidas: Array = [0]
-	for r in raices:
-		(r as Reactivo3D).consumido.connect(func(_c: Vector2i) -> void: consumidas[0] += 1)
-	for k in range(8, -1, -1):
-		(raices[k] as Reactivo3D).ignite()
-		await avanzar_s(0.25)
-	await avanzar_s(9.0)
-	var todas_consumidas: bool = true
-	for r in raices:
-		todas_consumidas = todas_consumidas and (not is_instance_valid(r) or (r as Reactivo3D).estado == Reactivo3D.EstadoObj.CONSUMIDO)
-	_ok("4 prendidas las nueve en menos de 3 s caen TODAS (señal `consumido` nueve veces)", todas_consumidas and consumidas[0] == 9, "consumidas %d · rebrotes %d" % [consumidas[0], rebrotes[0]])
-	_ok("4 las condiciones del mapa lo ven (`raiz_1.consumido`) y la casilla (3,2) queda libre: la boca norte abre", bool(_z.cumple_expr(_z_expr("raiz_1.consumido"))) and bool(_z.cumple_expr(_z_expr("raiz_9.consumido"))) and not Terreno3D.bloqueada(Vector2i(3, 2)),
-		"bloqueada(3,2) %s" % str(Terreno3D.bloqueada(Vector2i(3, 2))))
+	# 4 · (27/12/2026) Las raíces de la boca norte ya no son nueve: desde el 17/12 (91b8721e6) son dos con `ventana=0.8` y las vigila prueba_vena_recta_haz.gd.
 
 	# 5 · Los demás setos no cambian
 	_ok("5 el defecto sigue siendo 1 s (constante y reactivo nuevo)", is_equal_approx(Reactivo3D.REBROTE_VENTANA, 1.0) and is_equal_approx(Reactivo3D.new().rebrote_ventana, 1.0))

@@ -11,6 +11,8 @@ func _initialize() -> void:
 	call_deferred("_probar")
 
 func _probar() -> void:
+	# 27/12/2026: `output/` no está en git; sin la carpeta no se podía escribir el informe y la prueba se cortaba.
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directorio))
 	Pj3D.validar_al_cargar = false
 	C.activo = false
 	var antes := Pj3D.new()
@@ -26,7 +28,8 @@ func _probar() -> void:
 		var a := antes._ap.get_animation(nombre)
 		var b := despues._ap.get_animation(nombre)
 		if not C.CLIPS.has(nombre):
-			comprobar(a == b, "sin alterar " + nombre)
+			# 27/12/2026: se compara el CONTENIDO (los clips `Mid_` se construyen de nuevo para cada modelo, así que no son el mismo objeto).
+			comprobar(mismo_contenido(a, b), "sin alterar " + nombre)
 			continue
 		comprobar(is_equal_approx(a.length, b.length), "duración conservada " + nombre)
 		var limites: Dictionary = {}
@@ -90,6 +93,20 @@ func _probar() -> void:
 	despues.queue_free()
 	await process_frame
 	quit(fallos)
+
+## Misma duración, mismo bucle y las mismas pistas con las mismas claves (tiempo, valor y transición).
+func mismo_contenido(a: Animation, b: Animation) -> bool:
+	if a == null or b == null:
+		return false
+	if a.length != b.length or a.loop_mode != b.loop_mode or a.get_track_count() != b.get_track_count():
+		return false
+	for t in a.get_track_count():
+		if a.track_get_type(t) != b.track_get_type(t) or a.track_get_path(t) != b.track_get_path(t) or a.track_get_key_count(t) != b.track_get_key_count(t):
+			return false
+		for k in a.track_get_key_count(t):
+			if a.track_get_key_time(t, k) != b.track_get_key_time(t, k) or a.track_get_key_transition(t, k) != b.track_get_key_transition(t, k) or a.track_get_key_value(t, k) != b.track_get_key_value(t, k):
+				return false
+	return true
 
 func comprobar(ok: bool, texto: String, mostrar: bool = true) -> void:
 	if not ok:

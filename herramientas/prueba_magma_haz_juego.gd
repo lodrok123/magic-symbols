@@ -73,6 +73,8 @@ func _caso(como: String, vfx: VfxToyJuego, antes: Image) -> void:
 		lanzador.cooldown_left[0] = 0.0
 		lanzador.select_page(0)
 		lanzador.clear_sequence()
+		# 27/12/2026: la lámina verde (de serie) tiene un solo medallón (12/11); dos sellos piden la azul o la roja
+		lanzador.sellos_por_pagina = 2
 		lanzador.place_element("fuego")
 		lanzador.place_element("tierra")
 		lanzador.add_sigil(Vector2.RIGHT, "linea_x")

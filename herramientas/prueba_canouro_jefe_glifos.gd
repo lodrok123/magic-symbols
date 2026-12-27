@@ -18,6 +18,11 @@ var _cv2: CanouroV2 = null
 
 func _escenario() -> void:
 	seed(5)
+	# 27/12/2026: la sala usa el kit de la ruta (`Niveles.KIT_COMO_RUTA`) y el rebote, buscar y suelo se ganan en cofres (DECISIONES_VIGENTES §2, 20/12;
+	# `Niveles.HECHIZOS_RUTA`): se entra con las flags de quien llega jugando, que Puzle3D restaura al montar.
+	Flags.nuevo()
+	for g in ["rebote", "buscar", "suelo"]:
+		Flags.i().poner(Puzle3D.FLAG_GLIFO_GANADO + g)
 	await cargar(NIVEL, false)
 	if maqueta == null:
 		return
@@ -29,7 +34,11 @@ func _escenario() -> void:
 	_ok("0 la sala trae el guion de glifos y al jefe", _gl != null and _jefe != null)
 	if _gl == null or _jefe == null:
 		return
-	_ok("Kit exclusivo de fuego", Repertoire.active_elements() == PackedStringArray(["fuego"]) and Repertoire.active_sigils().size() == 5, str(Repertoire.active_elements()))
+	var con_los_usados: bool = true
+	for g in ["flecha", "haz", "muro", "rebote"]:
+		con_los_usados = con_los_usados and Repertoire.sigil_active(g)
+	_ok("Solo fuego, y con los glifos que usa la prueba (flecha, haz, muro y rebote)", Repertoire.active_elements() == PackedStringArray(["fuego"]) and con_los_usados,
+		"%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
 	_cv2 = _jefe._cv2
 	if _g.con_modelo_propio:
 		_ok("El modelo del jefe tiene las marcas de exposición", not _g._marcas.is_empty())

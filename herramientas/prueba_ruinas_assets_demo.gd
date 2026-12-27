@@ -26,7 +26,8 @@ func _probar() -> void:
 	for a in datos["assets"]:
 		_ok(String(a["nombre"]) + " GLB cargable", load("res://" + String(a["ruta"])) is PackedScene)
 	var glifos: Array = Lanzador3D.glifos_del_kit("demo")
-	_ok("glifos efectivos", glifos == ["flecha", "linea", "raido", "suelo"], str(glifos))
+	# 27/12/2026: «línea» son dos glifos, Haz y Muro (Pablo, 10/12; DECISIONES_VIGENTES).
+	_ok("glifos efectivos", glifos == ["flecha", "haz", "muro", "raido", "suelo"], str(glifos))
 	var runas: Array = ["fuego", "agua", "tierra"] + glifos
 	Catalogo.recargar()
 	var ids: Dictionary = {}

@@ -214,7 +214,8 @@ func _caso_pieza() -> void:
 
 
 func _caso_suelo_hielo() -> void:
-	var v: PrevisionReaccion3D = await _apuntar(Vector2i(9, 33), "hielo", ["flecha"])
+	# 27/12/2026: la flecha llega a 4 casillas (DECISIONES_VIGENTES, 18/12): desde (11,33) alcanza el agua de (7,33).
+	var v: PrevisionReaccion3D = await _apuntar(Vector2i(11, 33), "hielo", ["flecha"])
 	var prev: Array[Dictionary] = _prever_ahora()
 	_coinciden("8 hielo al agua", v, prev)
 	var p: Dictionary = _pintada(v, "suelo")

@@ -8,6 +8,12 @@ extends "res://herramientas/escenario_base.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_marcha_animales.gd
 
 const FILA: int = 33
+## 27/12/2026: posiciones movidas. Las de antes (x=30, y algunas de la fila 33) nacían fuera del mapa o en la pared (`Bosque` tiene 19 de ancho); dormidos no se
+## notaba, despiertos caían al vacío. Las distancias a la jugadora se conservan (22 casillas en los casos «lejos», las mismas en los «cerca»).
+const LEJOS_JUGADORA := Vector2i(8, 44)
+const LEJOS_A := Vector2i(6, 22)
+const LEJOS_B := Vector2i(6, 19)
+const FILA_CERCA: int = 22
 var _creados: Array = []
 var _tabla: Array = []
 
@@ -41,7 +47,7 @@ func _limpiar() -> void:
 		if is_instance_valid(n):
 			if n is Combate3D:
 				(n as Combate3D)._quitar_aviso()
-			if lista is Array:
+			if lista is Array and n is Pj3D:           # 27/12/2026: `_goblins` es Array[Pj3D]: meter un Combate3D en `erase` daba un error por cada uno
 				(lista as Array).erase(n)
 			(n as Node).queue_free()
 	_creados.clear()
@@ -91,6 +97,8 @@ func _media(a: Array) -> float:
 
 
 func _escenario() -> void:
+	# 27/12/2026: los enemigos lejanos se duermen (decisión del 20/12, DIARIO «Enemigos lejanos dormidos»); aquí se mide la marcha de animales lejos de la jugadora.
+	Combate3D.DORMIR_LEJANOS = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA_BOSQUE, false)
@@ -106,6 +114,7 @@ func _escenario() -> void:
 	await _caso_interruptor_y_goblins()
 	_limpiar()
 	MarchaCuadrupedo3D.MARCHA_ANIMAL = true
+	Combate3D.DORMIR_LEJANOS = true
 	print("")
 	print("TABLA (medido):")
 	for l in _tabla:
@@ -236,7 +245,7 @@ func _caso_postura() -> void:
 			float(par[1]["cab_l_p2p"]), float(par[2]["cab_l_p2p"]), maxf(absf(float(par[2]["yaw_max"])), absf(float(par[2]["yaw_min"])))])
 	# Loberno: lomo nivelado, cabeza más baja
 	_ok("B loberno: el lomo pasa de %+.1f° a %+.1f° (nivelado: entre −3° y +4°)" % [ant_l["lomo"], des_l["lomo"]], float(ant_l["lomo"]) < -4.0 and float(des_l["lomo"]) > -3.0 and float(des_l["lomo"]) < 4.0)
-	_ok("B loberno: la cabeza va más baja al trotar (%.3f → %.3f u sobre la cruz, ≥ 25 % menos)" % [ant_l["cab_y"], des_l["cab_y"]], float(des_l["cab_y"]) <= 0.75 * float(ant_l["cab_y"]))
+	_ok("B loberno: la cabeza va más baja al trotar (%.3f → %.3f u sobre la cruz, ≥ 25 %% menos)" % [ant_l["cab_y"], des_l["cab_y"]], float(des_l["cab_y"]) <= 0.75 * float(ant_l["cab_y"]))
 	_ok("B loberno corriendo: la cabeza también baja (%.3f → %.3f)" % [ant_lc["cab_y"], des_lc["cab_y"]], float(des_lc["cab_y"]) < float(ant_lc["cab_y"]))
 	# Hiena: el delantero sube (de rabadilla alta a la cruz más alta que la grupa), cabeza baja y adelantada, mucho vaivén lateral
 	_ok("B canouro: el lomo sube al menos 8° (%+.1f° → %+.1f°)" % [ant_c["lomo"], des_c["lomo"]], float(des_c["lomo"]) >= float(ant_c["lomo"]) + 8.0)
@@ -313,9 +322,9 @@ func _velocidad(g: Combate3D, s: float) -> float:
 func _caso_combate() -> void:
 	MarchaCuadrupedo3D.MARCHA_ANIMAL = true
 	# D1 · patrulla (jugadora lejos): lobo trota más rápido que la hiena
-	_jugadora_lista(Vector2i(8, FILA))
-	var lob: Combate3D = _enemigo("loberno", Vector2i(30, FILA))
-	var hie: Combate3D = _enemigo("canouro", Vector2i(30, FILA + 3))
+	_jugadora_lista(LEJOS_JUGADORA)
+	var lob: Combate3D = _enemigo("loberno", LEJOS_A)
+	var hie: Combate3D = _enemigo("canouro", LEJOS_B)
 	_ok("D los dos animales llevan marcha", lob != null and hie != null and lob._marcha != null and hie._marcha != null)
 	if lob == null or hie == null:
 		return
@@ -349,10 +358,10 @@ func _caso_combate() -> void:
 func _medir_giro() -> Dictionary:
 	var res: Dictionary = {}
 	for id in ["loberno", "canouro"]:
-		_jugadora_lista(Vector2i(10, FILA))
-		var g: Combate3D = _enemigo(id, Vector2i(15, FILA))
+		_jugadora_lista(Vector2i(1, FILA_CERCA))
+		var g: Combate3D = _enemigo(id, Vector2i(6, FILA_CERCA))
 		await avanzar_s(0.8)
-		colocar_jugador(Vector2i(20, FILA))        # a su espalda: giro de ~180°
+		colocar_jugador(Vector2i(11, FILA_CERCA))        # a su espalda: giro de ~180°
 		var y_prev: float = g.pj.rotation.y
 		var w_max: float = 0.0
 		var t0: float = reloj.t
@@ -376,8 +385,8 @@ func _caso_patrulla_limite() -> void:
 		var id: String = String(combo[0])
 		MarchaCuadrupedo3D.MARCHA_ANIMAL = bool(combo[1])
 		var antes: bool = not bool(combo[1])
-		_jugadora_lista(Vector2i(8, FILA))
-		var g: Combate3D = _enemigo(id, Vector2i(30, FILA))
+		_jugadora_lista(LEJOS_JUGADORA)
+		var g: Combate3D = _enemigo(id, LEJOS_A)
 		var x0: float = g.casa.x
 		var dmin: float = 0.0
 		var dmax: float = 0.0
@@ -403,9 +412,9 @@ func _caso_patrulla_limite() -> void:
 
 func _caso_lobo() -> void:
 	# D3 · acecho: la jugadora a 4,6 u del loberno; debe pasar por acecho (agachado) → pausa → embestida y acabar atacando
-	_jugadora_lista(Vector2i(10, FILA))
+	_jugadora_lista(Vector2i(8, FILA_CERCA))
 	LobernoSalto.ACTIVO = false               # 5/12: esta es la conducta de MARCHA del loberno (acecho → pausa → embestida); con el salto encendido, a 4,6 u salta en vez de acechar (prueba_loberno_salto.gd)
-	var g: Combate3D = _enemigo("loberno", Vector2i(12, FILA))
+	var g: Combate3D = _enemigo("loberno", Vector2i(10, FILA_CERCA))
 	var m: MarchaCuadrupedo3D = g._marcha
 	var estados: Array = []
 	var ag_max: float = 0.0
@@ -437,9 +446,9 @@ func _caso_lobo() -> void:
 
 func _caso_hiena() -> void:
 	# D4 · hiena: zigzag, parada, retroceso (de espaldas), arrancada, ataque y retirada
-	_jugadora_lista(Vector2i(10, FILA))
+	_jugadora_lista(Vector2i(5, FILA_CERCA))
 	CanouroV2.CANOURO_V2 = false              # 6/11: esta es la conducta GENÉRICA de la hiena (MarchaCuadrupedo3D); el canouro v2 tiene la suya (prueba_canouro_v2.gd)
-	var g: Combate3D = _enemigo("canouro", Vector2i(13, FILA))
+	var g: Combate3D = _enemigo("canouro", Vector2i(8, FILA_CERCA))
 	CanouroV2.CANOURO_V2 = true
 	var m: MarchaCuadrupedo3D = g._marcha
 	var estados: Array = []
@@ -519,9 +528,9 @@ func _caso_mirada() -> void:
 
 func _caso_interruptor_y_goblins() -> void:
 	MarchaCuadrupedo3D.MARCHA_ANIMAL = false
-	_jugadora_lista(Vector2i(8, FILA))
-	var l: Combate3D = _enemigo("loberno", Vector2i(30, FILA))
-	var h: Combate3D = _enemigo("canouro", Vector2i(30, FILA + 3))
+	_jugadora_lista(LEJOS_JUGADORA)
+	var l: Combate3D = _enemigo("loberno", LEJOS_A)
+	var h: Combate3D = _enemigo("canouro", LEJOS_B)
 	_ok("E con MARCHA_ANIMAL = false no hay capa y las velocidades son las de antes (patrulla %.1f, persecución %.1f)" % [l.v_base("walk"), l.v_base("run")],
 		l._marcha == null and h._marcha == null and _cerca(l.v_base("walk"), Combate3D.VEL_PATRULLA, 0.0001) and _cerca(l.v_base("run"), Combate3D.VEL_PERSEGUIR, 0.0001) and _cerca(h.v_base("walk"), 1.0, 0.0001))
 	await avanzar(8)
@@ -530,7 +539,7 @@ func _caso_interruptor_y_goblins() -> void:
 	_limpiar()
 	MarchaCuadrupedo3D.MARCHA_ANIMAL = true
 	await avanzar(3)
-	var g: Combate3D = _enemigo("goblin_warrior_chibi", Vector2i(30, FILA))
+	var g: Combate3D = _enemigo("goblin_warrior_chibi", LEJOS_A)
 	var esperado: float = Combate3D.PASO_GOBLIN * float(Combate3D.ZANCADA_GOBLIN["goblin_warrior_chibi"]["walk"]) / g.pj.duracion("walk")
 	_ok("E el goblin guerrero no lleva marcha de animal y su patrulla sigue en %.2f u/s" % g.v_base("walk"), g._marcha == null and _cerca(g.v_base("walk"), esperado, 0.0001))
 	var v_g: float = await _velocidad(g, 1.0)

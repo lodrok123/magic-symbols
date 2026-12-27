@@ -3,8 +3,8 @@ extends "res://herramientas/prueba_sensacion_2.gd"
 ## Sobre la escena real del Bosque (menú del lanzador, HUD y jugadora de verdad). Los sonidos se cuentan con `Sfx.REGISTRAR` (headless no se oye nada); los movimientos, mirando que su Tween
 ## esté vivo y dónde acaba cada cosa. Entre dos sonidos iguales se espera más que la veda de 70 ms (`_pausa`), si no el segundo no suena.
 ##   1 abrir con I: 1 «bolsa» (−10 dB) y tween vivo, pop del hueco elegido;  2 mover 3 veces: 3 «ui_tick», el aro se desliza y acaba sobre el hueco 3;
-##   3 Enter sobre un consumible: «ui_equipar», pop del hueco, destello del círculo, los 20 huecos son los mismos;  4 Enter sobre un material: «no_puedes» a −14 dB y el hueco tiembla;
-##   5 objeto nuevo con el menú abierto: pop y brillo del hueco nuevo, mismas instancias; el oro cuenta hacia el valor nuevo con «moneda»;  6 pestañas: «pagina» y entrada desde un lado;
+##   3 Enter sobre un consumible: «ui_equipar», pop del hueco, destello del círculo, los 20 huecos son los mismos;  4 Enter sobre un material sin recetas: «no_puedes» a −14 dB y el hueco tiembla;
+##   5 objeto nuevo con el menú abierto: pop y brillo del hueco nuevo, mismas instancias; el oro cuenta hacia el valor nuevo con «moneda»;  6 pestañas: «libro_abre» de la bolsa al libro, «pagina» dentro de él y entrada desde un lado;
 ##   7 cerrar: «bolsa» otra vez;  8 Q con la vida llena: «no_puedes», sin «pocion», el círculo tiembla;  9 Q con la vida baja: «pocion» al empezar y «pocion_fin» + destello verde + pulso al acabar;
 ##   10 un golpe cancela el trago: «no_puedes»;  11 R: «ui_tick» y el icono gira;  12 ACTIVA = false: sin pops, deslizamientos ni destellos, pero con todos los sonidos;
 ##   13 con el libro abierto, I no abre la mochila; la J abre con «libro_abre»;  14 los .wav nuevos existen y `Sonidos` delega en `Sfx.play_ui`.
@@ -121,13 +121,18 @@ func _caso_navegar() -> void:
 			_ok("2 al mover, el aro se desliza (tween vivo) y aún no ha llegado", _viva(_menu._tw_anillo) and not _menu._anillo.position.is_equal_approx(MenuPestanas.pos_en_pagina(_menu.hueco(i0 + 1))),
 				str(_menu._anillo.position))
 	_ok("2 dos movimientos = dos «ui_tick»", Sfx.veces("ui_tick") == 2, str(Sfx.CONTEO))
-	_ok("2 el tic va a −20 dB", is_equal_approx(float(Sfx.ULTIMOS.back()["db"]), -20.0))
+	# 27/12/2026: el menú pide el tic a −23 (menu_pestanas._elegir) y `Sfx.clic_menu` suma 8 dB a los clics de menú (20/12, c27c11820).
+	_ok("2 el tic va a −15 dB", is_equal_approx(float(Sfx.ULTIMOS.back()["db"]), -15.0), str(Sfx.ULTIMOS.back()))
 	var i3: int = i0 + 2
 	_ok("2 el hueco elegido es el de la seta", _menu.elegido() == i3 and String(_menu.pilas()[i3][0]) == "seta")
 	await avanzar(8)                                   # 0,08 s = 3 fotogramas a 30 fps
 	_ok("2 el aro acaba sobre ese hueco", _menu._anillo.position.is_equal_approx(MenuPestanas.pos_en_pagina(_menu.hueco(i3))), "%s vs %s" % [_menu._anillo.position, MenuPestanas.pos_en_pagina(_menu.hueco(i3))])
 	_ok("2 el hueco ya no pinta su propio aro (lo pinta el control aparte)", _menu.hueco(i3).sin_aro and _menu.hueco(i3).elegido)
 	_menu.mover(Vector2.RIGHT)                         # el borde: no cambia nada, no suena
+	# 27/12/2026: en un componente del zurrón el panel lo ocupa la ficha de recetas (morral_recetas.actualizar, 20/12) y no hay icono grande: el fundido se mira entre dos consumibles.
+	_menu._elegir(_indice("pocion"), false)
+	await avanzar(8)
+	_menu._elegir(_indice("tonico_tinta"), false)
 	_ok("2 el icono del detalle funde al cambiar de objeto", _viva(_menu._detalle._tw_icono))
 
 
@@ -160,7 +165,8 @@ func _caso_equipar() -> void:
 # --- 4 · material -------------------------------------------------------------------------------------------------------
 func _caso_material() -> void:
 	await _pausa()
-	_menu._elegir(_indice("seta"))
+	# 27/12/2026: la seta tiene recetas y Enter abre su ficha (20/12); el núcleo de eco no entra en ninguna receta conocida de inicio.
+	_menu._elegir(_indice("nucleo_eco"))
 	Sfx.vaciar_registro()
 	await _pausa()
 	_menu._input(_tecla_ev(KEY_ENTER))
@@ -212,10 +218,11 @@ func _caso_nuevo() -> void:
 
 # --- 6 · pestañas -------------------------------------------------------------------------------------------------------
 func _caso_pestanas() -> void:
-	# 2/12: la bolsa es una sección del libro: pasar de ella a Misiones también es pasar de página.
+	# 20/12: la bolsa es otra pantalla: pasar de ella a Misiones es abrir el libro.
 	Sfx.vaciar_registro()
 	_menu.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
-	_ok("6 de la bolsa a Misiones: «pagina», sin sonido de abrir", Sfx.veces("pagina") == 1 and Sfx.veces("libro_abre") == 0, str(Sfx.CONTEO))
+	# 27/12/2026: «libro = anotaciones, bolsa aparte» (20/12): de la bolsa al libro se cambia de pantalla y suena a libro, no a pasar página.
+	_ok("6 de la bolsa a Misiones: «libro_abre», sin «pagina»", Sfx.veces("libro_abre") == 1 and Sfx.veces("pagina") == 0, str(Sfx.CONTEO))
 	await avanzar(8)
 	await _pausa()
 	Sfx.vaciar_registro()
@@ -319,6 +326,10 @@ func _caso_r() -> void:
 	Sfx.vaciar_registro()
 	await _pausa()
 	_hud._input(_tecla_ev(KEY_R))
+	# 27/12/2026: desde el selector del bolsillo (20/12, 4389fe5d0) la R actúa al SOLTARLA (presentacion/ui/morral_hud.gd, entrada).
+	var soltar: InputEventKey = _tecla_ev(KEY_R)
+	soltar.pressed = false
+	_hud._input(soltar)
 	_ok("11 R cambia de consumible", _hud.consumibles.equipado() != "pocion", _hud.consumibles.equipado())
 	_ok("11 y suena «ui_tick»", Sfx.veces("ui_tick") == 1, str(Sfx.CONTEO))
 	_ok("11 el icono gira (tween vivo, ángulo −180° al empezar)", _viva(_hud._circulo.tween_giro) and is_equal_approx(_hud._circulo.fx_giro, -PI), str(_hud._circulo.fx_giro))
@@ -340,9 +351,9 @@ func _caso_apagada() -> void:
 	await _pausa()
 	_menu.mover(Vector2.RIGHT)
 	_ok("12 apagada: sigue sonando el «ui_tick»", Sfx.veces("ui_tick") == 1)
-	_ok("12 apagada: el aro salta de golpe al hueco nuevo", _menu._anillo.position.is_equal_approx(_menu.hueco(_menu.elegido()).position))
+	_ok("12 apagada: el aro salta de golpe al hueco nuevo", _menu._anillo.position.is_equal_approx(MenuPestanas.pos_en_pagina(_menu.hueco(_menu.elegido()))), "%s vs %s" % [_menu._anillo.position, MenuPestanas.pos_en_pagina(_menu.hueco(_menu.elegido()))])
 	await _pausa()
-	_menu._elegir(_indice("seta"))
+	_menu._elegir(_indice("nucleo_eco"))
 	var tembl_antes: Tween = _menu.hueco(_menu.elegido()).tween_tembl
 	await _pausa()
 	_menu._input(_tecla_ev(KEY_ENTER))

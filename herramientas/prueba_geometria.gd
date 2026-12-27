@@ -17,7 +17,9 @@ func _initialize() -> void:
 	# 1. La esfera base ocupa una casilla; la flecha sola no cambia el volumen, solo lo desplaza.
 	_ok("1 esfera base: 1 casilla", G.celdas(_g({}), origen, Vector2.RIGHT, cas).size() == 1)
 	var f: Dictionary = _g({"flecha": 1})
-	_ok("2 la flecha viaja 2 casillas (1.er glifo) y no agranda el volumen", is_equal_approx(float(f["props"]["viaja"]), 2.0) and is_equal_approx(G.volumen(f), G.volumen(_g({}))))
+	# 27/12/2026: una flecha = 4 casillas (DECISIONES_VIGENTES §2, 18/12); antes 2.
+	_ok("2 la flecha viaja 4 casillas (1.er glifo)", is_equal_approx(float(f["props"]["viaja"]), 4.0))
+	_ok("2 la flecha no agranda el volumen", is_equal_approx(G.volumen(f), G.volumen(_g({}))))
 	# 3. Cada línea vertical (Z) suma PASO_FONDO_V2 de semieje (24/10: base 0,10 y paso 0,10), es decir 2 × paso casillas más de largo; tope 6.
 	for n in [1, 2, 3, 4]:
 		var g: Dictionary = _g({"linea_z": n})

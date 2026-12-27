@@ -2,7 +2,8 @@ extends SceneTree
 
 ## PRUEBA (Pipeline, 20/10, entrada 217): las fases del fuego (`FasesFuego3D`) y que CADA VARIABLE hace algo. Pablo: «no funcionan los cambios de variables».
 ## Por eso la prueba central no mira que el efecto exista, sino que cada variable de `FasesFuego3D.DEF` CAMBIA UNA MEDIDA del árbol de nodos al llevarla del mínimo al máximo
-## (cantidad de partículas, radio, energía de la luz, tono, volumen…). Una variable sin medida que cambie = un slider muerto = fallo.
+## (cantidad de partículas, radio, energía de la luz, volumen…). Una variable sin medida que cambie = un slider muerto = fallo.
+## Excepción (27/12/2026): los dos tonos, porque el bucle de carga aprobado suena a tono fijo.
 ## Además: el proyectil de fuego pide el impacto al chocar y el fin al agotarse (una sola vez, también si el HechizoVivo se libera en ese cuadro), los demás elementos no, la carga
 ## aglutina chispas y suena en bucle, el sonido se corta al disparar, y guardar/cargar devuelve lo mismo.
 ##   godot --headless --path . --script res://herramientas/prueba_fases_fuego.gd
@@ -28,7 +29,7 @@ func _initialize() -> void:
 
 
 func _ok(cond: bool, texto: String) -> void:
-	print(("  OK   " if cond else "  MAL  ") + texto)
+	print(("  OK   " if cond else "  FALLO  ") + texto)
 	if not cond:
 		_fallos += 1
 
@@ -59,6 +60,10 @@ func _correr() -> void:
 		var m0: float = await _medir(k, float(d[2]))
 		var m1: float = await _medir(k, float(d[3]))
 		FasesFuego3D.restaurar()
+		if k in ["snd_tono_ini", "snd_tono_fin"]:
+			# 27/12/2026: `fuego_carga_bucle` está aprobado (26/11, diario) y suena a tono fijo (sonido_carga): estos dos mandos ya no hacen nada.
+			_ok(is_equal_approx(m0, 1.0) and is_equal_approx(m1, 1.0), "%s: el bucle aprobado se queda en tono 1,0 (mín %.3f, máx %.3f)" % [k, m0, m1])
+			continue
 		_ok(not is_equal_approx(m0, m1), "%s: mín %.3f → máx %.3f" % [k, m0, m1])
 	print("--- 2. el proyectil de fuego pide impacto / fin")
 	await _proyectiles()
@@ -127,7 +132,7 @@ func _hijos_marca() -> float:
 	return float(c)
 
 
-## Pone `k` a `valor` y devuelve la medida que le corresponde. Un `match` por variable: si se añade una variable a DEF sin medida, la prueba falla (`MAL: sin medida`).
+## Pone `k` a `valor` y devuelve la medida que le corresponde. Un `match` por variable: si se añade una variable a DEF sin medida, la prueba falla (`FALLO: sin medida`).
 func _medir(k: String, valor: float) -> float:
 	FasesFuego3D.restaurar()
 	FasesFuego3D.poner(k, valor)
@@ -402,7 +407,8 @@ func _carga() -> void:
 	if sonidos.size() == 1:
 		var p: Node = sonidos[0]
 		_ok(((p.get("stream") as AudioStreamWAV).loop_mode) == AudioStreamWAV.LOOP_FORWARD, "el bucle está en bucle hacia delante")
-		_ok(absf(float(p.get("pitch_scale")) - FasesFuego3D.v("snd_tono_fin")) < 0.05, "el tono ha subido al final (%.2f)" % float(p.get("pitch_scale")))
+		# 27/12/2026: sonido aprobado de tono fijo (26/11): no sube.
+		_ok(is_equal_approx(float(p.get("pitch_scale")), 1.0), "el tono se queda en 1,0 al final (%.2f)" % float(p.get("pitch_scale")))
 	l3.conjuro_fase.emit("disparo", "fuego", pos)
 	await create_timer(0.4, true, false, true).timeout
 	_ok(_bucles().is_empty(), "al disparar el bucle se corta y se libera")

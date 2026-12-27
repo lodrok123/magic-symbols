@@ -94,6 +94,9 @@ func _quien_teme() -> void:
 
 
 func _huye() -> void:
+	# 27/12/2026: desde el 20/12 los enemigos lejos de la jugadora y de la cámara duermen (`Combate3D.DORMIR_LEJANOS`); aquí ella está a más de `DIST_DORMIR` y se mide la huida, no el sueño.
+	var dormir: bool = Combate3D.DORMIR_LEJANOS
+	Combate3D.DORMIR_LEJANOS = false
 	var cg: Vector2i = Vector2i(10, FILA)
 	var g: Combate3D = _goblin(cg)
 	g.position.x += 0.8                                # pegado al borde del fuego (a 1,5 u de su centro, dentro de RADIO_MIEDO_FUEGO)
@@ -114,6 +117,7 @@ func _huye() -> void:
 	_ok("2 no ha pisado el fuego", not pisadas.has(cf))
 	_ok("2 con sus piernas no entra en la casilla con fuego", not g._puede_estar(centro))
 	_ok("2 empujado, sí", g._puede_estar_desde(_pos(Vector2i(10, FILA)), centro, true))
+	Combate3D.DORMIR_LEJANOS = dormir
 	await _limpiar()
 
 

@@ -465,7 +465,7 @@ func _f12_natural() -> void:
 	var n_exh1: int = r1.exhalaciones
 	var n_exh2: int = r2.exhalaciones
 	var vista: Dictionary = _llama_visible(r1)
-	_ok("F12.8b se ve: llama pequeña (visible), de rojo-naranja (nunca amarilla), y la luz cálida en vez de la verde", vista["ok"], str(vista))
+	_ok("F12.8b se ve: llama visible, con el fuego de los reactivos, y la luz cálida en vez de la verde", vista["ok"], str(vista))
 	while reloj.t - t_prende < 3.0 and _nubes_en_pasillo() > 0:
 		await process_frame
 	var t_limpio: float = reloj.t
@@ -582,18 +582,20 @@ func _zonas_vivas() -> int:
 	return n
 
 
-## ¿Se ve que arde? La llama es visible, sus lenguas son rojo-naranja (verde ≤ 0,55 y rojo > verde: ninguna amarilla) y la luz es cálida (rojo > verde en vez del verde del gas).
+## ¿Se ve que arde? La llama es visible, son al menos 3 focos con el fuego de los reactivos (`llama_superficie.gdshader`) y la luz es cálida (rojo > verde en vez del verde del gas).
+## 27/12/2026: desde el 13/12 (Pablo, «Revisar el fuego», fba21108c) la llama no son conos de material liso sino focos con dos quads y ese sombreado (`Respiradero3D._construir`).
 func _llama_visible(r: Respiradero3D) -> Dictionary:
 	var llama: Node3D = r.get_node_or_null("Llama") as Node3D
 	var luz: OmniLight3D = r.get_node_or_null("Luz") as OmniLight3D
 	if llama == null or luz == null:
 		return {"ok": false, "motivo": "sin Llama o sin Luz"}
-	var colores_ok: bool = llama.get_child_count() >= 3
-	for c in llama.get_children():
-		var m: StandardMaterial3D = (c as MeshInstance3D).material_override as StandardMaterial3D
-		colores_ok = colores_ok and m != null and m.albedo_color.g <= 0.55 and m.albedo_color.r > m.albedo_color.g * 1.8 and m.albedo_color.b < 0.2
+	var mallas: Array = llama.find_children("*", "MeshInstance3D", true, false)
+	var fuego_ok: bool = llama.get_child_count() >= 3 and mallas.size() >= llama.get_child_count()
+	for c in mallas:
+		var m: ShaderMaterial = (c as MeshInstance3D).material_override as ShaderMaterial
+		fuego_ok = fuego_ok and m != null and m.shader != null and m.shader.resource_path == "res://presentacion/llama_superficie.gdshader"
 	var cal: bool = luz.light_color.r > luz.light_color.g * 1.8 and luz.light_energy > 0.5
-	return {"ok": llama.visible and colores_ok and cal, "visible": llama.visible, "lenguas": llama.get_child_count(), "colores_ok": colores_ok, "luz": luz.light_color, "energia": luz.light_energy}
+	return {"ok": llama.visible and fuego_ok and cal, "visible": llama.visible, "focos": llama.get_child_count(), "mallas": mallas.size(), "fuego_ok": fuego_ok, "luz": luz.light_color, "energia": luz.light_energy}
 
 
 ## F12 · LA SETA (18/11): tipo y alias, modelo, aviso (hinchada) / «puf» / atasco / llama, la nube que se EXTIENDE de verdad (radio de cada momento, colisión, casillas, fuego), las ondas (solo en las de respiradero),
@@ -612,7 +614,7 @@ func _f12_seta() -> void:
 	_ok("F12.40 el tipo `seta_veneno` y el tipo `respiradero` dan la misma pieza (la clase `Respiradero3D`, con `crece=`); la sala F12 usa `seta_veneno`", alias_ok and r1 is Respiradero3D and pf12 != null and pf12.tipo == "respiradero" and r1.crece == 1.5 and r2.crece == 1.5, str(pr["avisos"]))
 	# --- el aspecto: la pieza del decorado a medida (no una reja), teñida de verde
 	var modelo: Node3D = r1.get_node_or_null("Seta/Modelo") as Node3D
-	var mallas: int = r1.find_children("*", "MeshInstance3D", true, false).size() - 3        # (las 3 lenguas de la llama no son de la seta)
+	var mallas: int = modelo.find_children("*", "MeshInstance3D", true, false).size() if modelo != null else 0      # 27/12/2026: solo las del modelo (la llama ya no son 3 mallas)
 	_ok("F12.41 el respiradero es una SETA: su modelo (%.2f u de alto, %d mallas) mide ≈ 1,6 u y no queda nada de la reja (Marco, Boca, Barrotes)" % [r1._alto_visible, mallas],
 		modelo != null and mallas >= 1 and absf(r1._alto_visible - Respiradero3D.ALTO_SETA) < 0.15 and r1.get_node_or_null("Marco") == null and r1.get_node_or_null("Boca") == null and r1.get_node_or_null("Barrote0") == null and r1._mats.size() >= 1)
 	# --- aviso: hinchada y brillando; no ardiendo ni atascada

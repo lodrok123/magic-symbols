@@ -1,8 +1,8 @@
-extends "res://herramientas/prueba_niveles_bosque.gd"
+extends "res://herramientas/base_nivel_andado.gd"
 ## LOS NIVELES DE REVISIÓN DE ASSETS (27/11/2026) SE JUEGAN: RuinasPrueba, CuevaPrueba y CuevaPruebaLostCave, exportados por `generar_niveles_cueva_ruinas.gd`. Sin ventana (headless), con la escena de verdad.
 ## 3/12: RuinasPrueba y RuinasPruebaMuestrario se borraron (desfasados, el juego no los usaba). Las ruinas se prueban ahora con RuinasGlifos (lote ruinas_glifos: mismo tamaño,
 ## 76 × 66, «pagina» y `ruinas_completas`, con nueve puzles); la sala muestrario de las piezas de Stylescape ya no tiene nivel y no se prueba aquí.
-## Hereda el armazón de `prueba_niveles_bosque.gd` (mismos pasos y mismas comprobaciones) y añade lo propio de estos niveles:
+## Hereda el armazón de `base_nivel_andado.gd` (mismos pasos y mismas comprobaciones) y añade lo propio de estos niveles:
 ##   1. el .txt de cada nivel es exactamente lo que el generador saca de sus propios parámetros (los muestrarios y los puzles van en `; puzles`: sobreviven a «Exportar»);
 ##   2. carga sin avisos de Puzle3D / Zonas3D, cada `; pieza` existe como nodo, suelo es suelo, paredes bloquean, agua es agua (lo de la prueba de bosque);
 ##   3. cada plantilla pedida está puesta, y cada sala MUESTRARIO monta una pieza por cada id que dice su plan (`objetos/muestrario_piezas_3d.gd`) con su rótulo;

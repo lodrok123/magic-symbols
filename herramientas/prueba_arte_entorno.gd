@@ -194,16 +194,15 @@ func _vapor() -> void:
 	_arte._al_cambiar(SECA, EstadosSuelo3D.VAPOR, true)
 	_ok("6 …y repetirlo no crea otro", _arte.vapores_vivos() == 1)
 	var gp: GPUParticles3D = _arte._vapor[SECA] as GPUParticles3D
-	var sm: StandardMaterial3D = (gp.draw_pass_1 as QuadMesh).material as StandardMaterial3D
-	_ok("6 el emisor usa vapor.png a 6x4 y en bucle", sm.albedo_texture != null and sm.albedo_texture.resource_path.ends_with("art/fx/vapor.png") and sm.particles_anim_h_frames == 6 and sm.particles_anim_v_frames == 4 and sm.particles_anim_loop)
+	# 27/12/2026: desde el 4/12 el vapor lleva el material compartido `vapor_suave` (`BaseElementos.preparar_vapor`): la hoja es un parámetro del shader y la rejilla 6×4 y el bucle van escritos en él.
+	_ok("6 el emisor usa vapor.png a 6x4 y en bucle", _es_hoja_vapor((gp.draw_pass_1 as QuadMesh).material))
 	var tinte: Color = ARTE.VAPOR_TINTE
 	_ok("6 …con tinte blanco-azulado leve (distinto del humo quemado)", tinte.b > tinte.r and tinte.b >= tinte.g and tinte.r > 0.8, str(tinte))
 	_e.avanzar(4.5)
 	_ok("6 el vapor caduca (4 s) y el emisor muere con él", not _e.tiene(SECA, EstadosSuelo3D.VAPOR) and _arte.vapores_vivos() == 0 and not gp.emitting)
 	# Vapor de los cruces: Vfx3D.vapor y VfxPuzle3D.vapor usan la misma hoja.
 	var v: GPUParticles3D = VfxPuzle3D.vapor(_m, Vector3.ZERO, 1.0, true)
-	var sm2: StandardMaterial3D = (v.draw_pass_1 as QuadMesh).material as StandardMaterial3D
-	_ok("6 VfxPuzle3D.vapor (cruces, apagar_vapor) usa la misma hoja", sm2.albedo_texture != null and sm2.albedo_texture.resource_path.ends_with("vapor.png") and v.emitting)
+	_ok("6 VfxPuzle3D.vapor (cruces, apagar_vapor) usa la misma hoja", _es_hoja_vapor((v.draw_pass_1 as QuadMesh).material) and v.emitting)
 	v.queue_free()
 	var fx := Vfx3D.new()
 	_m.add_child(fx)
@@ -214,13 +213,21 @@ func _vapor() -> void:
 	var nuevo: Node = null
 	for i in range(antes, fx.get_child_count()):
 		var h: Node = fx.get_child(i)
-		if h is GPUParticles3D and (h as GPUParticles3D).draw_pass_1 is QuadMesh and ((h as GPUParticles3D).draw_pass_1 as QuadMesh).material is StandardMaterial3D:
-			var tex: Texture2D = (((h as GPUParticles3D).draw_pass_1 as QuadMesh).material as StandardMaterial3D).albedo_texture
-			if tex != null and tex.resource_path.ends_with("vapor.png"):
-				nuevo = h
-				break
+		if h is GPUParticles3D and (h as GPUParticles3D).draw_pass_1 is QuadMesh and _es_hoja_vapor(((h as GPUParticles3D).draw_pass_1 as QuadMesh).material):
+			nuevo = h
+			break
 	_ok("6 Vfx3D.vapor (impacto de vapor, hielo que caduca) pinta el emisor de la hoja", nuevo != null, "%d hijos nuevos" % (fx.get_child_count() - antes))
 	fx.queue_free()
+
+
+## ¿Es el material del vapor: el shader `vapor_suave` con la hoja `vapor.png`, leída a 6×4 fotogramas y en bucle (24 por vuelta)?
+func _es_hoja_vapor(mat: Material) -> bool:
+	var sm := mat as ShaderMaterial
+	if sm == null or sm.shader == null or not sm.shader.resource_path.ends_with("vapor_suave.gdshader"):
+		return false
+	var hoja := sm.get_shader_parameter("hoja") as Texture2D
+	var codigo: String = sm.shader.code
+	return hoja != null and hoja.resource_path.ends_with("art/fx/vapor.png") and codigo.contains("/ vec2(6.0, 4.0)") and codigo.contains("fract(INSTANCE_CUSTOM.z) * 24.0")
 
 
 func _brote() -> void:

@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 
 func _ok(cond: bool, texto: String) -> void:
-	print(("  OK   " if cond else "  MAL  ") + texto)
+	print(("  OK   " if cond else "  FALLO  ") + texto)
 	if not cond:
 		_fallos += 1
 
@@ -87,7 +87,7 @@ func _correr() -> void:
 	await process_frame
 
 	print("")
-	print("FALLOS %d" % _fallos)
+	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 
 
@@ -111,4 +111,6 @@ func _comprobar_ocluso(encendido: bool) -> void:
 	_ok(parcheadas == 3, "Ocluso3D: las 3 variantes de culling llevan la corrección (%d)" % parcheadas)
 	_ok(Albedos3D.parchear_ocluso() == 3, "parchear_ocluso() es idempotente (3 variantes, sin duplicar)")
 	var codigo: String = Ocluso3D._shader("cull_back").code
-	_ok(codigo.count("albedos_eow(tex_albedo") == 1 and codigo.find("albedos_eow(tex_albedo") < codigo.find("if (quemado > 0.0)"), "la corrección va una sola vez y antes del quemado")
+	# 27/12/2026: la condición del quemado es ahora `if (quemado > 0.0 && combustion_activa < 0.5)` (25/11, 591a07889): se busca sin el paréntesis de cierre y tiene que existir.
+	var p_quemado: int = codigo.find("if (quemado > 0.0")
+	_ok(codigo.count("albedos_eow(tex_albedo") == 1 and p_quemado >= 0 and codigo.find("albedos_eow(tex_albedo") < p_quemado, "la corrección va una sola vez y antes del quemado")

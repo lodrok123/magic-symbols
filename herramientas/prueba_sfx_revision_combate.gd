@@ -288,7 +288,10 @@ func _caso_guardia() -> void:
 	_limpio()
 	_gd.aguante = 3.0
 	_gd.golpe(20.0, lejos, false)
-	_ok("P04 rota: «guardia_rota» una vez, sin «escudo_roto», «aturdido» ni «guardia_baja»", _gd.t_aturdida > 0.0 and _v("guardia_rota") == 1 and _v("escudo_roto") == 0 and _v("aturdido") == 0 and _v("guardia_baja") == 0, str(Sfx.CONTEO))
+	var aturdida: bool = _gd.t_aturdida > 0.0
+	# 27/12/2026: desde el 20/12 (8b55895fa) la guardia cruje primero y el sonido de rotura se reserva hasta 0,16 s.
+	await avanzar_s(0.2)
+	_ok("P04 rota: «guardia_rota» una vez, sin «escudo_roto», «aturdido» ni «guardia_baja»", aturdida and _v("guardia_rota") == 1 and _v("escudo_roto") == 0 and _v("aturdido") == 0 and _v("guardia_baja") == 0, str(Sfx.CONTEO))
 	_gd.reiniciar()
 	# P05: la infusión caduca sola → «infusion_fin»; al reiniciar o morir, silencio
 	_limpio()

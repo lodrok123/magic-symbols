@@ -1,5 +1,5 @@
-extends "res://herramientas/prueba_niveles_bosque.gd"
-## 12/12/2026 · LA RUTA OBLIGADA POR LOS LUGARES ÚNICOS, JUGADA (paso 3a de la integración de salas únicas). Usa el andar y el viajar de `prueba_niveles_bosque.gd`.
+extends "res://herramientas/base_nivel_andado.gd"
+## 12/12/2026 · LA RUTA OBLIGADA POR LOS LUGARES ÚNICOS, JUGADA (paso 3a de la integración de salas únicas). Usa el andar y el viajar de `base_nivel_andado.gd`.
 ##   A · Bosque 01 (BosqueProto01), la boca de los túneles: se aparece dos casillas delante del arco; pisando bajo el arco empieza el viaje de vuelta a la cueva.
 ##   B · Bosque 02 (BosqueProto02), el apostadero y el portón: con el portón cerrado no se llega a la salida; una flecha de fuego enciende el farol, aparece la
 ##       nota, cogerla pone `global.biosbardo.nota`, el portón se abre, y cruzándolo andando se viaja a Monte Sumicio.

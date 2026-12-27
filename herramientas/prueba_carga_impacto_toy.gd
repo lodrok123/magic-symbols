@@ -664,7 +664,8 @@ func _estilo() -> void:
 	var fin: int = cod_lab.find("# ---", ini)
 	var bloque: String = cod_lab.substr(ini, fin - ini)
 	for k in ["KEY_G", "KEY_B", "KEY_N", "KEY_M", "KEY_R", "KEY_T", "KEY_Q", "KEY_E"]:
-		_ok("lab: tecla %s, una sola vez" % k, bloque.count(k + ":") == 1)
+		# 27/12/2026: se cuenta solo la rama del `match` (tabulador + tecla): el lab tiene además Ctrl+T (10/12) y Ctrl+G (26/12), que no repiten tecla.
+		_ok("lab: tecla %s, una sola vez" % k, bloque.count("\t" + k + ":") == 1)
 	var consts: Dictionary = lab.get_script_constant_map()
 	_ok("lab: 7 mandos de carga (tamaño inicial, curva, chispas, destello, brillo, radio, bola visible) y 2 de impacto", (consts.get("MANDOS_CARGA", []) as Array).size() == 7 and (consts.get("MANDOS_IMPACTO", []) as Array).size() == 2)
 	_ok("lab: tecla Y (estilo de impacto A/B), una sola vez", bloque.count("KEY_Y:") == 1)

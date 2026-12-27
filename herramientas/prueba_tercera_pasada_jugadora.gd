@@ -42,6 +42,7 @@ func _probar() -> void:
 					max_despues = maxf(max_despues, rad_to_deg(b.rotation_track_interpolate(t, (k - 1) / 30.0).angle_to(b.rotation_track_interpolate(t, k / 30.0))))
 	comprobar(max_despues < max_antes and max_despues < 18.0, "suavizado adicional del antebrazo")
 	var informe := {"salto_anterior_grados": max_antes, "salto_nuevo_grados": max_despues}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directorio))      # 27/12/2026: `output` no está en git; sin la carpeta el script se cortaba
 	var f := FileAccess.open(directorio.path_join("medidas.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(informe, "\t"))
 	f.close()

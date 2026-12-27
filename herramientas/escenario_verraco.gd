@@ -159,7 +159,11 @@ func _escenario() -> void:
 	j.vida = 0.0
 	j._morir()
 	await avanzar(3)
-	j.reaparecer()
+	# 27/12/2026: la hace reaparecer la pantalla de muerte (1,45 s desde el 6/12, DIARIO). Llamar además a `reaparecer()` a mano la repetía más tarde y curaba
+	# a los enemigos sueltos a mitad del paso 8. Se espera a que la pantalla termine.
+	var t_muerte: float = reloj.t
+	while j.pantalla_muerte.activa and reloj.t - t_muerte < 8.0:
+		await avanzar(1)
 	await avanzar(3)
 	_ok("7 al reaparecer vuelve a su sitio entero y con la armadura puesta (G1)", vr.reinicios >= 1 and vr.placas_rotas == 0 and not vr.sin_armadura and vr._placas[0].visible and vr._placas[1].visible and vr._placas[2].visible and is_equal_approx(vr.vida, vr.vida_max) and Terreno3D.celda_de(vr.global_position) == Vector2i(14, 2))
 	# --- 8 · D1: daño contra pared ---

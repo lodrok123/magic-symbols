@@ -76,8 +76,12 @@ func _escenario() -> void:
 	_ok("3 al volver a entrar se cierra otra vez", bool(cj.get("cerrado")))
 	for e in _vivos(vig):
 		(e as Combate3D).receive_damage(9999.0)
+	# 27/12/2026: la reja espera a la melodía de sala resuelta (`Logros3D.ESPERA_REJA`, 22/12); lo que se guarda (flag, vigía) no espera.
 	await avanzar_s(1.0)
-	_ok("3 sala limpia: flag puesta y puerta abierta", Flags.i().tiene("cueva.c4.limpia") and bool(vig.get("completo")) and not bool(cj.get("cerrado")))
+	_ok("3 sala limpia: flag puesta", Flags.i().tiene("cueva.c4.limpia"))
+	_ok("3 sala limpia: el vigía queda completo", bool(vig.get("completo")))
+	await avanzar_s(maxf(0.0, Logros3D.ESPERA_REJA + 0.3 - 1.0))
+	_ok("3 sala limpia: la puerta se abre tras la melodía", not bool(cj.get("cerrado")), "espera %.1f s" % Logros3D.ESPERA_REJA)
 	var reinicios: int = int(vig.get("reinicios"))
 	await _morir_y_volver()
 	_ok("3 al morir con la sala resuelta no vuelve nadie y todo sigue resuelto", _vivos(vig).is_empty() and int(vig.get("reinicios")) == reinicios

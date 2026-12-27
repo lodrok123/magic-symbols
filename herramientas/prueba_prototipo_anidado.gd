@@ -138,6 +138,9 @@ func _escenario() -> void:
 	# 6 · LA COMBINACIÓN: fuego + tierra en el mismo núcleo = MAGMA.
 	var libro0: String = Repertoire.libro
 	Repertoire.libro = "avanzado"
+	# 27/12/2026: la lámina verde (de serie) tiene un solo medallón (12/11); dos sellos piden la azul o la roja
+	var sellos0: int = lanzador.sellos_por_pagina
+	lanzador.sellos_por_pagina = 2
 	_pagina("fuego", ["flecha"], {}, "")
 	lanzador.place_element("tierra")
 	_ok("6 la página tiene dos sellos (fuego + tierra)", lanzador._gesture_name_of(lanzador.pages[0]["element2"]) == "tierra")
@@ -148,6 +151,7 @@ func _escenario() -> void:
 	await avanzar(5)
 	_ok("6 la COMBINACIÓN se lanza como MAGMA", _lanzados.has("magma"), str(_lanzados))
 	Repertoire.libro = libro0
+	lanzador.sellos_por_pagina = sellos0
 	lanzador.clear_sequence()
 	maqueta.queue_free()
 	await avanzar(3)

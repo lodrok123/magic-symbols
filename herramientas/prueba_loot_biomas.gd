@@ -220,6 +220,7 @@ func _rebusca() -> void:
 	r.recogido_ya = true
 	r._rebrotando = true
 	r.rebrota = 1.0
+	r._plazo = 1.0          # 27/12/2026: desde el 15/12 (80f49031d) `_process` compara con `_plazo`, no con `rebrota`
 	r._t = 0.0
 	r._process(2.0)
 	_ok("5 al rebrotar vuelve a estar disponible con una tirada de los restos", not r.recogido_ya and objs_r.has(r.objeto) and r.cantidad >= 1, "%s x%d" % [r.objeto, r.cantidad])

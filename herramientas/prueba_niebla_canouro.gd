@@ -8,7 +8,12 @@ extends "res://herramientas/escenario_base.gd"
 ##   F  con ACTIVA = false no se monta
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_niebla_canouro.gd
 
-const FILA: int = 33
+## 27/12/2026: posiciones movidas. Las de antes (x=30, y algunas de la fila 33) nacían fuera del mapa o en la pared (`Bosque` tiene 19 de ancho); dormidos no se
+## notaba, despiertos caían al vacío. Las distancias a la jugadora se conservan (22 casillas en los casos «lejos», las mismas en los «cerca»).
+const LEJOS_JUGADORA := Vector2i(8, 44)
+const LEJOS_A := Vector2i(6, 22)
+const LEJOS_B := Vector2i(6, 19)
+var _al_final: bool = false               ## 27/12/2026: solo se pone al llegar al último caso (F)
 var _creados: Array = []
 
 
@@ -53,6 +58,14 @@ func _jugadora_lista(c: Vector2i) -> void:
 
 
 func _escenario() -> void:
+	# 27/12/2026: un error de script cortaba los casos a media prueba y salía «FALLOS: 0».
+	await _casos()
+	_ok("la prueba llega al último caso (F)", _al_final)
+
+
+func _casos() -> void:
+	# 27/12/2026: el canouro está lejos de la jugadora y los lejanos se duermen (decisión del 20/12): sin esto no hay poses que medir.
+	Combate3D.DORMIR_LEJANOS = false
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA_BOSQUE, false)
@@ -61,8 +74,8 @@ func _escenario() -> void:
 	Repertoire.activate_all()
 	await avanzar(20)
 	NieblaCanouro3D.ACTIVA = true
-	_jugadora_lista(Vector2i(8, FILA))
-	var g: Combate3D = _enemigo("canouro", Vector2i(30, FILA))
+	_jugadora_lista(LEJOS_JUGADORA)
+	var g: Combate3D = _enemigo("canouro", LEJOS_A)
 	await avanzar(8)
 	# A
 	var n: NieblaCanouro3D = g._niebla if g != null else null
@@ -139,16 +152,18 @@ func _escenario() -> void:
 	_limpiar()
 	await avanzar(3)
 	# E
-	_jugadora_lista(Vector2i(8, FILA))
-	var gob: Combate3D = _enemigo("goblin_warrior_chibi", Vector2i(30, FILA))
-	var lob: Combate3D = _enemigo("loberno", Vector2i(30, FILA + 3))
+	_jugadora_lista(LEJOS_JUGADORA)
+	var gob: Combate3D = _enemigo("goblin_warrior_chibi", LEJOS_A)
+	var lob: Combate3D = _enemigo("loberno", LEJOS_B)
 	_ok("E goblin y loberno no llevan niebla", gob != null and lob != null and gob._niebla == null and lob._niebla == null)
 	_limpiar()
 	await avanzar(3)
 	# F
 	NieblaCanouro3D.ACTIVA = false
-	var g2: Combate3D = _enemigo("canouro", Vector2i(30, FILA))
+	var g2: Combate3D = _enemigo("canouro", LEJOS_A)
 	_ok("F con ACTIVA = false el canouro no lleva niebla", g2 != null and g2._niebla == null)
 	NieblaCanouro3D.ACTIVA = true
+	Combate3D.DORMIR_LEJANOS = true
 	_limpiar()
 	await avanzar(2)
+	_al_final = true

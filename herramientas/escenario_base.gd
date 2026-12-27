@@ -180,6 +180,8 @@ func mover_hacia(c: Vector2i, max_s: float = 15.0, tol: float = 0.5) -> bool:
 	var inicio: float = reloj.t
 	var llego: bool = false
 	while reloj.t - inicio < max_s:
+		if not is_instance_valid(jugador):       # 27/12/2026: al pisar una salida el nivel cambia y la jugadora de este se libera
+			break
 		var a: Vector2 = Vector2(meta.x - jugador.position.x, meta.z - jugador.position.z)
 		if a.length() <= tol * Terreno3D.casilla:
 			llego = true

@@ -1,6 +1,6 @@
-extends "res://herramientas/prueba_niveles_bosque.gd"
+extends "res://herramientas/base_nivel_andado.gd"
 ## 19/12/2026 · EL PROTOTIPO DEL BOSQUE 02 (lote bosque02_prototipo, nivel Bosque02Prototipo01), con la escena de verdad y sin ventana:
-##   1 · carga, Puzle3D / Zonas3D no dan avisos, cada `; pieza` existe y hay un enemigo por cada W/A (lo de `prueba_niveles_bosque`);
+##   1 · carga, Puzle3D / Zonas3D no dan avisos, cada `; pieza` existe y hay un enemigo por cada W/A (lo de `base_nivel_andado`);
 ##   2 · se entra con el kit bosque02: fuego, flecha, haz, muro y rebote, 3 huecos por página; sin buscar;
 ##   3 · los jabalíes del bosque llevan barda de madera;
 ##   4 · con las piezas resueltas se llega a cada claro, al cofre de buscar y a la salida a Monte Sumicio;
@@ -12,6 +12,8 @@ const NIVEL: String = "Bosque02Prototipo01"
 
 
 func _escenario() -> void:
+	# 27/12/2026: mapa retocado a mano (8280c0059, `brocal=si` en `cats5_foso`), como Bosque01Prototipo01: no se compara con el generador.
+	mapa_a_mano = "retocado a mano (brocal en cats5_foso, 26/12): no se regenera"
 	avisos_permitidos = ["en el camino principal que lo pidan", "en el camino principal ninguna sala que lo ENSEÑE", "la cámara tendrá que acercarse", "no se pisan a pie", "pide buscar, que aquí aún no se tiene"]      # el farol de la ventana se puede atinar sin buscar; el farol que no para cuelga de la caza, después del apostadero, pero el generador no cuenta el glifo de un ramal
 	Partida.carpeta = CARPETA
 	Flags.nuevo()

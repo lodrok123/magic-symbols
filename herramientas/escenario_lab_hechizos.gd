@@ -85,7 +85,7 @@ func _escenario() -> void:
 
 	# --- Contadores y glifos ---
 	var glifos: Array = Sigils.GLIFOS.keys()
-	_ok("2 el panel tiene un contador por glifo de GLIFOS", (lab.get("_panel_cuentas") as Dictionary).size() == glifos.size() and glifos.size() == 15 and glifos.back() == "posicion", str(glifos))        # 19/10: + permanencia (ᛉ) · 23/10: + raido (ᚱ «pulso») · 30/10 (H5): + perforar, retorno, buscar, retardo · 12/11: + «posicion» (experimental, de codex/cohesion-contacto, integrado en la 451; el último de Sigils.GLIFOS, como dice prueba_hechizo)
+	_ok("2 el panel tiene un contador por glifo de GLIFOS", (lab.get("_panel_cuentas") as Dictionary).size() == glifos.size() and glifos.size() == 16 and glifos.back() == "posicion", str(glifos))        # 27/12/2026: 16, se añadió «suelo» · 19/10: + permanencia (ᛉ) · 23/10: + raido (ᚱ «pulso») · 30/10 (H5): + perforar, retorno, buscar, retardo · 12/11: + «posicion» (experimental, de codex/cohesion-contacto, integrado en la 451; el último de Sigils.GLIFOS, como dice prueba_hechizo)
 	lab.limpiar()
 	lab.sumar("linea_z", 1)
 	lab.sumar("linea_z", 1)
@@ -660,7 +660,7 @@ func _escenario() -> void:
 	for i14 in range(filas14.size()):
 		if String(filas14[i14]["campo"]) == "distancia_max":
 			i_dist = i14
-	_ok("14 la página de la flecha lista sus modificadores (campo, op, valor, tope, desde, salta)", filas14.size() == 3 and i_dist >= 0 and filas14[i_dist]["op"] == "suma" and is_equal_approx(float(filas14[i_dist]["tope"]), 6.0) and is_equal_approx(float(filas14[i_dist]["desde"]), 1.0), str(filas14))
+	_ok("14 la página de la flecha lista sus modificadores (campo, op, valor, tope, desde, salta)", filas14.size() == 3 and i_dist >= 0 and filas14[i_dist]["op"] == "suma" and is_equal_approx(float(filas14[i_dist]["tope"]), 8.0) and is_equal_approx(float(filas14[i_dist]["desde"]), 3.0), str(filas14))        # 27/12/2026: flecha 4 casillas, tope 8 (18/12, DECISIONES_VIGENTES)
 	_ok("14 el texto de la página enseña esas columnas", lab.texto_tabla().contains("distancia_max") and lab.texto_tabla().contains("tope") and lab.texto_tabla().contains("salta") and lab.texto_tabla().contains("desde"))
 	lab.bases_sel = i_dist
 	_tecla_lab(KEY_RIGHT)
@@ -670,7 +670,7 @@ func _escenario() -> void:
 	_tecla_lab(KEY_T)
 	_tecla_lab(KEY_LEFT)
 	var f_dist2: Dictionary = lab.bases_filas()[i_dist]
-	_ok("14 T cambia a editar el TOPE y ← lo baja (6,0 → 5,75)", is_equal_approx(float(f_dist2["tope"]), 5.75) and is_equal_approx(float(f_dist2["valor"]), 1.25), str(f_dist2))
+	_ok("14 T cambia a editar el TOPE y ← lo baja (8,0 → 7,75)", is_equal_approx(float(f_dist2["tope"]), 7.75) and is_equal_approx(float(f_dist2["valor"]), 1.25), str(f_dist2))
 	_tecla_lab(KEY_T)
 	var h14_capa: Hechizo = Hechizo.construir(rune_fuego, {"flecha": 3})
 	_ok("14 la capa de bases cambia el Hechizo construido (distancia_max %s → %s)" % [h14_orig.distancia_max, h14_capa.distancia_max], not is_equal_approx(h14_orig.distancia_max, h14_capa.distancia_max) and is_equal_approx(h14_capa.distancia_max, h14_orig.distancia_max + 3.0 * 0.25), "%s / %s" % [h14_orig.distancia_max, h14_capa.distancia_max])
@@ -755,7 +755,7 @@ func _escenario() -> void:
 	_ok("14 Numpad 1–8 añade al FINAL, en orden (%s)" % str(lab.orden), lab.orden == [ks[3], ks[4], ks[0], ks[7]], str(lab.orden))
 	_ok("14 y el multiconjunto sale de esa fila", lab.contadores == {ks[3]: 1, ks[4]: 1, ks[0]: 1, ks[7]: 1}, str(lab.contadores))
 	_tecla_lab(KEY_KP_9)
-	_ok("14 Numpad 9 añade el 9.º glifo (permanencia ᛉ)", String(lab.orden.back()) == "permanencia" and ks.size() == 15 and ks[9] == "raido", str(lab.orden))        # 23/10: el 10.º es ᚱ «pulso» (raido): sin tecla de Numpad, se suma con el panel · 12/11: 15 con «posicion»
+	_ok("14 Numpad 9 añade el 9.º glifo (permanencia ᛉ)", String(lab.orden.back()) == "permanencia" and ks.size() == 16 and ks[9] == "raido", str(lab.orden))        # 27/12/2026: 16 con «suelo» · 23/10: el 10.º es ᚱ «pulso» (raido): sin tecla de Numpad, se suma con el panel · 12/11: 15 con «posicion»
 	_ok("14 la fila se enseña en pantalla en orden", lab.texto_orden().contains("5/6") and lab.texto_diseno().contains("permanencia"))
 	_tecla_lab(KEY_KP_1)
 	_tecla_lab(KEY_KP_1)

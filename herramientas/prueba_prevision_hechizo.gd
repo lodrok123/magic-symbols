@@ -361,7 +361,8 @@ func _caso_enemigos(oeste: Vector3) -> void:
 	_limpiar()
 	await avanzar(5)
 	# hielo a un goblin: congela
-	r = await _contra_goblin("6 hielo a goblin", "hielo", ["flecha"], "", "")
+	# 27/12/2026: el hielo congela 1,5 s (nucleo/ice_rune.tres): se mira al 1,0 s; a los 2,2 ya se ha deshecho
+	r = await _contra_goblin("6 hielo a goblin", "hielo", ["flecha"], "", "", 1.0)
 	g = r["g"]
 	e = _entrada(r["prev"], "enemigo", g)
 	_ok("6 hielo: se prevé «congela» y de verdad se congela", not e.is_empty() and e["reaccion"] == "congela" and g.congelado > 0.0, _resumen(r["prev"]) + " · congelado %.2f" % g.congelado)
@@ -436,18 +437,19 @@ func _caso_escudo(_oeste: Vector3) -> void:
 	await avanzar(5)
 
 
-## Una casilla de hierba que pueda alcanzar una flecha de 2 casillas desde el este: devuelve [hierba, jugadora].
+## Una casilla de hierba que pueda alcanzar una flecha de 4 casillas desde el este: devuelve [hierba, jugadora].
+## 27/12/2026: la flecha llega a 4 casillas y no a 2 (DECISIONES «Flecha», 18/12): la jugadora se pone a 4 y las tres de en medio tienen que estar libres.
 func _hierba_alcanzable() -> Array:
 	var ancho: int = int(maqueta.get("_ancho"))
 	var alto: int = int(maqueta.get("_alto"))
 	var hf: Dictionary = maqueta.get("_hf")
 	var mojada: Dictionary = maqueta.get("_mojada")
 	for y in range(2, alto - 2):
-		for x in range(2, ancho - 4):
+		for x in range(2, ancho - 6):
 			var c := Vector2i(x, y)
-			var j := Vector2i(x + 2, y)
+			var j := Vector2i(x + 4, y)
 			if maqueta.call("_es_hierba", c) and not hf.has(c) and not Terreno3D.bloqueada(c) and Terreno3D.altura_en(c) == 0 and not Terreno3D.es_agua(j) and not Terreno3D.bloqueada(j) \
-					and Terreno3D.altura_en(j) == 0 and not Terreno3D.bloqueada(c + Vector2i(1, 0)) and float(mojada.get(c, 0.0)) <= float(maqueta.get("_reloj_hierba")):
+					and Terreno3D.altura_en(j) == 0 and not Terreno3D.bloqueada(c + Vector2i(1, 0)) and not Terreno3D.bloqueada(c + Vector2i(2, 0)) and not Terreno3D.bloqueada(c + Vector2i(3, 0)) and float(mojada.get(c, 0.0)) <= float(maqueta.get("_reloj_hierba")):
 				return [c, j]
 	return []
 
@@ -466,7 +468,8 @@ func _fases_ardiendo() -> Array:
 func _caso_suelo(oeste: Vector3) -> void:
 	# --- hielo al agua: hiela ---
 	var c_agua := Vector2i(7, 33)
-	var datos: Dictionary = _preparar(Vector2i(9, 33), "hielo", ["flecha"])
+	# 27/12/2026: a 4 casillas del agua, el alcance de una flecha (18/12); desde (9, 33) se pasaba y helaba (5, 33)
+	var datos: Dictionary = _preparar(Vector2i(11, 33), "hielo", ["flecha"])
 	_reacciones.clear()
 	var prev: Array[Dictionary] = _predecir("13 hielo al agua", datos, oeste)
 	var e: Dictionary = _entrada_r(prev, "suelo", "hiela")
@@ -489,7 +492,8 @@ func _caso_suelo(oeste: Vector3) -> void:
 	_ok("13 hielo al agua: no se hiela nada más de lo previsto (%s)" % str(nuevas), nuevas == previstas, "previstas %s" % str(previstas))
 	# el fuego sobre esa agua helada la derrite
 	# (la flecha de fuego se para en la casilla helada como en un muro: se lanza una barrera de fuego que nace sobre el hielo)
-	var o14: Vector3 = Terreno3D.centro_de(c_agua, Terreno3D.y_pies(c_agua))
+	# 27/12/2026: desde el 23/11 la barrera que nace en la mano es un muro DELANTE (una casilla): el origen va una casilla al este para que nazca sobre el hielo
+	var o14: Vector3 = Terreno3D.centro_de(c_agua + Vector2i(1, 0), Terreno3D.y_pies(c_agua))
 	datos = _preparar(Vector2i(9, 33), "fuego", ["barrera"])
 	prev = _predecir("14 fuego al hielo", datos, oeste, o14)
 	e = _entrada_r(prev, "suelo", "derrite")

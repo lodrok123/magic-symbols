@@ -26,6 +26,12 @@ func _ok(nombre: String, bien: bool, info: String = "") -> void:
 	super._ok(nombre, bien, info)
 
 
+## La pulsación y el soltar de una tecla sobre el HUD.
+func _pulsar_y_soltar(hud: Node, k: Key) -> void:
+	hud.call("_input", _ev(k))
+	hud.call("_input", _ev(k, false))
+
+
 func _ev(k: Key, pulsada: bool = true) -> InputEventKey:
 	var ev := InputEventKey.new()
 	ev.keycode = k
@@ -349,14 +355,15 @@ func _en_la_escena() -> void:
 	hud.consumibles.equipar("pocion")
 	await avanzar(2)
 	_veda()
-	hud._input(_ev(KEY_R))
+	# 27/12/2026: desde el selector rápido del bolsillo (20/12, 4389fe5d0) la tecla actúa al SOLTARLA (morral_hud.entrada): se manda pulsar y soltar.
+	_pulsar_y_soltar(hud, KEY_R)
 	var tras_r: String = hud.consumibles.equipado()
 	_ok("12 R cambia de consumible", tras_r != "pocion", tras_r)
 	hud.consumibles.equipar("pocion")
 	Controles.remapear("cambiar_consumible", KEY_V)
-	hud._input(_ev(KEY_R))
+	_pulsar_y_soltar(hud, KEY_R)
 	var con_r: String = hud.consumibles.equipado()
-	hud._input(_ev(KEY_V))
+	_pulsar_y_soltar(hud, KEY_V)
 	_ok("12 remapeado a V: R ya no cambia y V sí", con_r == "pocion" and hud.consumibles.equipado() != "pocion", "%s → %s" % [con_r, hud.consumibles.equipado()])
 	Controles.restaurar()
 

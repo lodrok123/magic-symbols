@@ -165,6 +165,7 @@ func _escenario() -> void:
 	if maqueta == null or jugador == null:
 		return
 	await avanzar(10)
+	Repertoire.lock_sigil("raido")               # 27/12/2026: el kit «pruebas» trae ᚱ desde el 8/12 (lanzador_datos.gd); aquí el glifo lo tiene que dar el cofre de C6
 	_t0 = reloj.t
 	_z = maqueta.get_node_or_null("Puzles") as Puzle3D
 	_ok("0 Puzle3D monta la Cueva Resonante sin avisos", _z != null and _z.avisos.is_empty(), str(_z.avisos) if _z != null else "sin Puzle3D")
@@ -266,7 +267,8 @@ func _c2() -> bool:
 	if await _ruta("2 C2", [Vector2i(5, 4), Vector2i(5, 2), Vector2i(4, 2), Vector2i(3, 2), [Vector2i(2, 1), TOL_EXACTA]]):
 		var oro0: int = Estado.i().oro
 		await _pulsar_e()
-		await _esperar(func() -> bool: return cofre.es_abierto, 5.0)
+		# 27/12/2026: los cofres épicos (`modelo=epico`) se abren con la ceremonia, que espera confirmación (puzle_clases.gd, CofrePuzle.abrir).
+		await _esperar(func() -> bool: return _confirmar_secuencia(cofre.secuencia), 25.0)
 		_ok("2 C2 (opcional): con E se abre el cofre del nicho (poción y 15 de oro)", cofre.es_abierto and Estado.i().oro == oro0 + 15)
 	# A la salida del este (rodeando el cristal por el filón).
 	return await _ruta("2 C2", [Vector2i(3, 2), Vector2i(5, 2), Vector2i(6, 3), Vector2i(8, 3), Vector2i(8, 4), Vector2i(9, 4), Vector2i(10, 4)])
@@ -306,7 +308,7 @@ func _c3() -> bool:
 	if reja != null and reja.abierta and await _ruta("3 C3", [Vector2i(16, 3), Vector2i(17, 3), [Vector2i(17, 2), TOL_EXACTA]]):
 		var oro0: int = Estado.i().oro
 		await _pulsar_e()
-		await _esperar(func() -> bool: return cofre.es_abierto, 5.0)
+		await _esperar(func() -> bool: return _confirmar_secuencia(cofre.secuencia), 25.0)      # 27/12/2026: cofre épico, con ceremonia (como el de C2)
 		_ok("3 C3 (opcional): con E se abre el cofre del rincón (25 de oro)", cofre.es_abierto and Estado.i().oro == oro0 + 25)
 		await _ruta("3 C3", [Vector2i(17, 3), Vector2i(16, 3)])
 	return await _ruta("3 C3", [Vector2i(16, 4), Vector2i(17, 4)])
@@ -327,12 +329,17 @@ func _goblins() -> Array:
 func _c4() -> bool:
 	var cerrojo: Puzle3D.CerrojoPuzle = _z.nodo("entrada_c4") as Puzle3D.CerrojoPuzle
 	var cofre: Puzle3D.CofrePuzle = _z.nodo("cofre_llave") as Puzle3D.CofrePuzle
-	_ok("4 C4: cerrojo y cofre de la llave están; dos goblins; el cofre oculto", cerrojo != null and cofre != null and _goblins().size() == 2 and cofre.es_oculto)
+	# 27/12/2026: los goblins salen al encuentro (11/12, DECISIONES_VIGENTES) y pueden estar fuera de la sala: se cuentan por su casa. El cerrojo no
+	# cierra con ninguno fuera (17/12, puzle_clases.gd `_enemigos_fuera`): se entra y se espera a que estén los dos dentro y la reja cerrada.
+	_ok("4 C4: cerrojo y cofre de la llave están; dos goblins; el cofre oculto", cerrojo != null and cofre != null and get_nodes_in_group("combate3d").filter(func(n: Node) -> bool: return n is Combate3D and not (n as Combate3D).muerto and Rect2i(19, 1, 7, 8).has_point(Terreno3D.celda_de((n as Combate3D).casa))).size() == 2 and cofre.es_oculto)
 	if cerrojo == null or cofre == null:
 		return false
 	if not await _ruta("4 C4", [Vector2i(19, 4), Vector2i(20, 4)]):
 		return false
-	await _esperar(func() -> bool: return cerrojo.cerrado, 2.0)
+	var t_entrada: float = reloj.t
+	while not (cerrojo.cerrado and _goblins().size() == 2) and reloj.t - t_entrada < 15.0:
+		_curar()
+		await avanzar_s(0.1)
 	_ok("4 C4: al entrar la sala se CIERRA", cerrojo.cerrado)
 	var t_inicio: float = reloj.t
 	var lanzados: int = 0

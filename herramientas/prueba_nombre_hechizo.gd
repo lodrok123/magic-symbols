@@ -43,7 +43,7 @@ func _initialize() -> void:
 		["fuego", {"flecha": 2, "rebote": 1}, [], "Flecha de fuego larga que rebota"],
 		["fuego", {"flecha": 1, "buscar": 1, "rebote": 1}, [], "Flecha de fuego que busca"],
 		["fuego", {"flecha": 1, "linea_x": 1}, [], "Flecha de fuego ancha"],
-		["fuego", {"linea_x": 2}, [], "Chorro de fuego largo"],
+		["fuego", {"linea_x": 2}, [], "Chorro de fuego"],        # 27/12/2026: el haz mide siempre 4 casillas (DECISIONES_VIGENTES, 18/12): más ᛁ no lo alargan
 		["agua", {"linea_x": 1, "rebote": 1}, [], "Chorro de agua que rebota"],
 		["fuego", {"linea_z": 1}, [], "Muro de fuego"],
 		["fuego", {"suelo": 1, "linea_x": 1}, [], "Trampa de fuego en línea"],

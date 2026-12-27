@@ -23,7 +23,8 @@ var _pre: String = "cat1_"
 func _escenario() -> void:
 	Catalogo.recargar()
 	var cat: Dictionary = Catalogo.todos()
-	var nuevas: Array = ["vagoneta_pista", "vagoneta_curva", "vagoneta_boton", "vagoneta_aguja", "barril_muro", "balanza_rocas",
+	# 27/12/2026: fuera `balanza_rocas`: pide tierra + barrera y la barrera se retiró del juego (8/12, DECISIONES_VIGENTES); la plantilla está `validacion rechazado`.
+	var nuevas: Array = ["vagoneta_pista", "vagoneta_curva", "vagoneta_boton", "vagoneta_aguja", "barril_muro",
 		"cristal_receptor", "prisma_rojo_azul", "pared_hueca_nicho", "estatuas_sellos", "presa_barril"]
 	_ok("0 el catálogo tiene %d plantillas (22 o más)" % cat.size(), cat.size() >= 22)
 	var sin_nec: Array = cat.keys().filter(func(c) -> bool: return not FileAccess.get_file_as_string(Catalogo.CARPETA + String(c) + ".txt").contains("; necesita"))
@@ -37,7 +38,6 @@ func _escenario() -> void:
 			"vagoneta_boton": await _vagoneta_boton()
 			"vagoneta_aguja": await _vagoneta_aguja()
 			"barril_muro": await _barril_muro()
-			"balanza_rocas": await _balanza()
 			"cristal_receptor": await _cristal_receptor()
 			"prisma_rojo_azul": await _prisma()
 			"pared_hueca_nicho": await _pared_hueca()
@@ -256,19 +256,6 @@ func _presa() -> void:
 		sim.profundidad_casilla(ce) < 0.03 and sim.profundidad_casilla(cv) > 0.42, "embalse %.2f vaso %.2f" % [sim.profundidad_casilla(ce), sim.profundidad_casilla(cv)])
 	_ok("3 presa: los cascotes del muro ya no están (se van a los ~3 s)", restos == 0, "%d grupos de cascotes" % restos)
 	_ok("3 presa: con el agua quieta, el sonido de agua se apaga solo", muro.get("_sonido_agua") == null)
-
-
-func _balanza() -> void:
-	var rm = _n("rm")
-	var rp = _n("rp")
-	var cofre = _n("cofre")
-	for i in 2:
-		await _empujar(rm, Vector2i(0, -1))
-		await _empujar(rp, Vector2i(0, -1))
-	_ok("3 balanza: las dos rocas en sus placas y el cofre aún oculto", _n("pa").activo and _n("pb").activo and cofre.es_oculto)
-	var pc: Vector2i = _c("pc")
-	_ok("3 balanza: tierra + barrera sobre la tercera placa", await _lanzar("tierra", ["barrera"], pc, pc + Vector2i(-1, 1), true))
-	_ok("3 balanza: con las tres placas pisadas aparece el cofre", await _esperar(func() -> bool: return not cofre.es_oculto, 4.0), "placa C %s" % _n("pc").activo)
 
 
 func _cristal_receptor() -> void:

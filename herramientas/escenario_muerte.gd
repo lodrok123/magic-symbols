@@ -27,6 +27,7 @@ func _escenario() -> void:
 	await avanzar(2)
 	var vida_max: float = float(pj.get("vida_max")) if pj.get("vida_max") != null else 100.0
 	pj.recibir_dano(100000)
+	var t0: float = reloj.t
 	await avanzar(2)
 	_ok("2 el jugador está muerto", bool(pj.muerto))
 	_ok("2 sale la pantalla de muerte", pm.visible and pm.activa and pm.fase == "fundido", pm.fase)
@@ -35,16 +36,17 @@ func _escenario() -> void:
 		if (n as CanvasLayer).visible:
 			ocultas = false
 	_ok("2 toda la interfaz queda fuera", ocultas)
-	await avanzar_s(0.7)
-	_ok("3 pasado el fundido (0,6 s) se mantiene", pm.fase == "mantiene", pm.fase)
+	# 27/12/2026: la pantalla se acortó el 6/12 (DIARIO; pantalla_muerte.gd: 0,35 + 0,8 + 0,3 y salida 0,4). Las esperas salen de sus T_*, contadas desde el golpe.
+	await avanzar_s(PantallaMuerte.T_FUNDIDO + PantallaMuerte.T_MANTIENE * 0.5 - (reloj.t - t0))
+	_ok("3 pasado el fundido (T_FUNDIDO) se mantiene", pm.fase == "mantiene", pm.fase)
 	_ok("3 «Has muerto» es visible y rojo apagado", pm.get("_texto").modulate.a > 0.95 and pm.COLOR_TEXTO == Color("8a2a2a"))
-	_ok("3 sigue muerto (no reaparece solo a los 2,2 s)", bool(pj.muerto))
-	await avanzar_s(1.4)
-	_ok("4 a los ~2,1 s empieza el fundido a negro", pm.fase == "negro" or pm.fase == "salida", pm.fase)
-	await avanzar_s(0.6)
+	_ok("3 sigue muerto mientras se mantiene", bool(pj.muerto))
+	await avanzar_s(PantallaMuerte.T_FUNDIDO + PantallaMuerte.T_MANTIENE + PantallaMuerte.T_NEGRO * 0.5 - (reloj.t - t0))
+	_ok("4 pasado T_MANTIENE empieza el fundido a negro", pm.fase == "negro" or pm.fase == "salida", pm.fase)
+	await avanzar_s(PantallaMuerte.T_NEGRO * 0.5 + 0.1)
 	_ok("5 el jugador reaparece", not bool(pj.muerto))
 	_ok("5 reaparece en el último guardado", pj.global_position.distance_to(inicio) < 1.0, str(pj.global_position))
-	await avanzar_s(0.8)
+	await avanzar_s(PantallaMuerte.T_SALIDA + 0.2)
 	_ok("6 la pantalla se apaga", not pm.visible and not pm.activa)
 	var vueltas: bool = true
 	for n in capas_visibles:

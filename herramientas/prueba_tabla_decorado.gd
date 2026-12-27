@@ -46,7 +46,15 @@ func _initialize() -> void:
 		if TABLA.elegir("bosque", "masa_menor", k * 6, false) != "arbusto":
 			solo_arbusto = false
 	_ok("1 arbusto de la masa sin pack = siempre «arbusto» (como antes: `h % 6 == 0` implica par)", solo_arbusto)
-	_ok("1 árbol de borde sin pack = siempre «pino»", TABLA.elegir("bosque", "arbol_borde", 12345, false) == "pino" and TABLA.elegir("bosque", "arbol_borde", 7, false) == "pino")
+	# 27/12/2026: desde el 2/12 (Pablo, muro de troncos gruesos) el pino ya no está en `arbol_borde`: sin pack la tabla no da nada y el pino lo pone `_arbol_de_muro`.
+	_ok("1 árbol de borde sin pack: la tabla no da ninguno", TABLA.elegir("bosque", "arbol_borde", 12345, false) == "" and TABLA.elegir("bosque", "arbol_borde", 7, false) == "")
+	var mq: Node = (load("res://presentacion/prueba_test2.gd") as GDScript).new()
+	mq.set("estilo", "bosque")
+	mq.set("decorado_bioma", false)
+	mq.set("_mapa", PackedStringArray(["##", "#."]))
+	var borde: Vector2i = Vector2i(0, 0)
+	_ok("1 árbol de borde sin pack = siempre «pino» (lo pone `_arbol_de_muro`)", bool(mq.call("_borde_de_muro", borde)) and mq.call("_arbol_de_muro", 12345, borde) == "pino" and mq.call("_arbol_de_muro", 7, borde) == "pino")
+	mq.free()
 	_ok("1 las ruinas heredan del bosque lo que no definen", TABLA.filas("ruinas", "arbol_masa", false).size() == 3 and TABLA.filas("ruinas", "ruina", true).size() > TABLA.filas("bosque", "ruina", true).size())
 	var sin_pack_limpio: bool = true
 	for est in TABLA.TABLA:
