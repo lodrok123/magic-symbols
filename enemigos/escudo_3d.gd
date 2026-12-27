@@ -53,6 +53,33 @@ const BRAZO_ARDIENDO_HUESOS: Dictionary = {
 	"mixamorig_RightForeArm": [Vector3(1.0, 0.0, 0.0), -65.0, 22.0, PALMADAS_CICLO],
 	"mixamorig_Head": [Vector3(0.0, 1.0, 0.0), 20.0, 8.0, BALANCEOS_CICLO],
 }
+## BLOQUEO POR MATERIAL (27/12/2026, Pablo: «si el chorro lo para el escudo. Crea animaciones de bloqueo para el escudo de madera y el escudo de metal nuevo»): dos escudos, «madera»
+## (el de siempre, arde) y «metal» (una tapadera de olla: papel `-inflamable` y malla propia). Cada uno tiene un clip de GOLPE (una flecha) y otro de AGUANTE en bucle (un chorro que no
+## para), construidos por código (`preparar_bloqueo`) sobre los clips de UAL 2 de `ClipsFamilia.FUENTE_UAL2_ESCUDO`. El chorro llega por `Combate3D.calentar` → `aguantar`.
+## Con BLOQUEO_NUEVO = false, el bloqueo de antes (CLIP_BLOQUEO) y sin aguante; también es la reserva si el modelo no trae los clips de UAL.
+static var BLOQUEO_NUEVO: bool = true
+const MATERIAL_MADERA: String = "madera"
+const MATERIAL_METAL: String = "metal"
+const ID_TAPADERA: String = "goblin_tapadera"          ## la malla PROVISIONAL del escudo de metal (PiezaFuego3D)
+const CLIP_PARA: String = "esc_para"                   ## Shield_OneShot: alza el brazo, para y lo baja
+const CLIP_GUARDIA: String = "esc_aguanta"             ## Idle_Shield: guardia con el escudo delante
+const CLIP_AGAZAPA: String = "esc_agazapa"             ## Shield_Dash: agazapado de 0,2 a 0,45 s; después se levanta
+const ANIM_GOLPE: Dictionary = {MATERIAL_MADERA: "EscudoMaderaGolpe", MATERIAL_METAL: "EscudoMetalGolpe"}
+const ANIM_AGUANTA: Dictionary = {MATERIAL_MADERA: "EscudoMaderaAguanta", MATERIAL_METAL: "EscudoMetalAguanta"}
+const ESTADO_AGUANTA: String = "lanzar_bloqueo_aguanta"
+const T_SUELTA_AGUANTE: float = 0.25                   ## s sin contacto del chorro antes de soltar la guardia
+const T_GOLPE_ANTES_DE_AGUANTAR: float = 0.3           ## s que se ve el golpe antes de pasar al bucle si el chorro sigue (la tapadera aún está agazapada)
+const VEL_GOLPE_MADERA: float = 1.2                    ## va cocida en el clip
+const CICLO_AGUANTA_MADERA: float = 2.5                ## lo que dura Idle_Shield
+const CICLO_AGUANTA_METAL: float = 1.2
+const TEMBLORES_MADERA: int = 20                       ## temblores por ciclo (8 por segundo)
+const TEMBLORES_METAL: int = 12                        ## 10 por segundo
+const DASH_DESDE: float = 0.2                          ## s de Shield_Dash en que ya está detrás del escudo
+const DASH_HASTA: float = 0.95                         ## s en que ya está casi de pie
+const DASH_GUARDIA: Vector2 = Vector2(0.22, 0.44)      ## el tramo agazapado, ida y vuelta, del bucle de metal
+const T_CAMPANAZO: float = 0.35                        ## s que vibra el brazo y la cabeza tras el golpe en el metal
+const HZ_CAMPANAZO: float = 18.0
+const ASOMA_CABEZA: float = -20.0                      ## grados que levanta la cara mientras está agazapado: el clip de UAL la hunde y detrás de la tapadera solo se veía pelo
 ## CARBONIZADO (21/11, Pablo: «que se vea visualmente el escudo quemado»): mientras arde, una capa marrón-negra que va tapando la madera hasta ALFA_CARBON_MAX al consumirse.
 const COLOR_CARBON: Color = Color(0.03, 0.02, 0.02)
 const ALFA_CARBON_MAX: float = 0.9
@@ -125,6 +152,10 @@ var _defensa_previa: float = 0.0               ## la defensa del goblin antes de
 var _capa_carbon: StandardMaterial3D = null    ## la capa de carbonizado mientras arde (null = sin quemar)
 var _choque: Area3D = null                     ## la caja de choque del escudo (ver COMO UN MURO)
 var _bucle_ardiendo: bool = false              ## true mientras está pedido el clip del brazo ardiendo
+var material: String = MATERIAL_MADERA         ## «madera» | «metal»
+var _aguanta_t: float = 0.0                    ## s que le quedan de aguantar el chorro sin más contacto (> 0 = plantado detrás del escudo)
+var _t_golpe: float = 99.0                     ## s desde el último gesto de parar un golpe
+var _repetido: bool = false                    ## true mientras se recibe otro aviso del mismo chorro (ver _es_el_mismo_chorro): no se repite ni el gesto ni el empujón
 
 
 ## La caja de choque: un Area3D que reenvía el golpe al escudo. Los hechizos la tratan como a cualquier reactivo (`on_spell_hit` con tres argumentos).
@@ -135,9 +166,14 @@ class ChoqueEscudo extends Area3D:
 		if escudo != null and is_instance_valid(escudo):
 			escudo.on_spell_hit(rune_data, direccion, hechizo)
 
+	## El haz sostenido avisa a lo que toca: si toca la cara del escudo y no el cuerpo, el aviso llega igual al goblin.
+	func calentar(segundos: float, elemento: String) -> void:
+		if escudo != null and is_instance_valid(escudo) and escudo.combate != null and is_instance_valid(escudo.combate):
+			escudo.combate.calentar(segundos, elemento)
 
-## Le pone un escudo a `c` (o devuelve el que ya tiene). `con_modelo = false` fuerza las formas sencillas de PiezaFuego3D.
-static func equipar(c: Combate3D, con_modelo: bool = true) -> Escudo3D:
+
+## Le pone un escudo a `c` (o devuelve el que ya tiene). `con_modelo = false` fuerza las formas sencillas de PiezaFuego3D. `p_material`: «madera» (de serie) o «metal».
+static func equipar(c: Combate3D, con_modelo: bool = true, p_material: String = MATERIAL_MADERA) -> Escudo3D:
 	if c == null:
 		return null
 	if c.escudo != null and is_instance_valid(c.escudo):
@@ -146,8 +182,13 @@ static func equipar(c: Combate3D, con_modelo: bool = true) -> Escudo3D:
 	e.name = "Escudo"
 	e.combate = c
 	var opc: Dictionary = {} if con_modelo else {"modelos": false}
-	e._entero = PiezaFuego3D.crear(ID_ENTERO, opc)
-	e._quemado = PiezaFuego3D.crear(ID_QUEMADO, opc)
+	e.material = MATERIAL_METAL if p_material == MATERIAL_METAL else MATERIAL_MADERA
+	if e.material == MATERIAL_METAL:
+		e.papeles = PackedStringArray(["-" + PAPEL_INFLAMABLE])      # no arde: no necesita malla quemada
+		e._entero = PiezaFuego3D.crear(ID_TAPADERA, opc)
+	else:
+		e._entero = PiezaFuego3D.crear(ID_ENTERO, opc)
+		e._quemado = PiezaFuego3D.crear(ID_QUEMADO, opc)
 	if e._entero != null:
 		e.add_child(e._entero)
 	if e._quemado != null:
@@ -166,6 +207,7 @@ static func equipar(c: Combate3D, con_modelo: bool = true) -> Escudo3D:
 	e._crear_choque()
 	if c.pj != null and is_instance_valid(c.pj):
 		preparar_brazo_ardiendo(c.pj)
+		preparar_bloqueo(c.pj)
 	if e.en_brazo and c.pj != null and is_instance_valid(c.pj):
 		c.pj.poner_equipo_visible(PIEZA_EQUIPO_ADORNO, false)     # el de adorno del brazo ya no hace falta (se vería doble)
 	e.mano_quemada.connect(func(g: Combate3D) -> void:            # las chispas de la mano: Pipeline (VfxReaccion3D), enganchadas a la señal de arriba
@@ -175,23 +217,80 @@ static func equipar(c: Combate3D, con_modelo: bool = true) -> Escudo3D:
 
 
 ## 21/11 (arena de combate, pieza `goblin_escudo` de Puzle3D): un goblin guerrero con su combate y su escudo, colgado de `p_mundo` en `pos`. null si falta el modelo.
-static func invocar_goblin_escudo(p_mundo: Node3D, pos: Vector3, p_jugador: Jugador3D = null, p_lanz: Lanzador3D = null) -> Combate3D:
+## 27/12: con `p_material` = «metal» el que sale es el espadachín (lleva espada) con la tapadera.
+static func invocar_goblin_escudo(p_mundo: Node3D, pos: Vector3, p_jugador: Jugador3D = null, p_lanz: Lanzador3D = null, p_material: String = MATERIAL_MADERA) -> Combate3D:
 	if p_mundo == null or not p_mundo.has_method("_personaje"):
 		return null
-	var modelo: Pj3D = p_mundo.call("_personaje", ["goblin_warrior_chibi"], pos)
+	var ids: Array = ["goblin_espadachin", "goblin_warrior_chibi"] if p_material == MATERIAL_METAL else ["goblin_warrior_chibi"]
+	var modelo: Pj3D = p_mundo.call("_personaje", ids, pos)
 	if modelo == null:
 		return null
 	var lista: Variant = p_mundo.get("_goblins")
 	if lista is Array:
 		(lista as Array).append(modelo)
 	var c: Combate3D = Combate3D.equipar(modelo, p_mundo, p_jugador, p_lanz)
-	equipar(c)
+	equipar(c, true, p_material)
 	return c
 
 
-## ¿Tiene ocupado al goblin? Mientras el escudo arde se quema el brazo: ni ataca ni persigue (lo consulta `Combate3D._ia`).
+## ¿Tiene ocupado al goblin? Mientras el escudo arde se quema el brazo, y mientras aguanta un chorro está plantado detrás de él: ni ataca ni persigue (lo consulta `Combate3D._ia`).
 func ocupa_al_goblin() -> bool:
-	return esta_ardiendo() and combate != null and is_instance_valid(combate) and not combate.muerto
+	return (esta_ardiendo() or esta_aguantando()) and combate != null and is_instance_valid(combate) and not combate.muerto
+
+
+func esta_aguantando() -> bool:
+	return _aguanta_t > 0.0
+
+
+## Un chorro sigue dando de frente en el escudo (lo llama `Combate3D.calentar` cada fotograma de contacto): se planta detrás con el bucle de aguante de su material, y lo suelta
+## T_SUELTA_AGUANTE s después del último contacto. El brazo ardiendo manda sobre esto; aturdido, congelado o volando no se cubre.
+func aguantar(_segundos: float, _elemento: String) -> void:
+	if not BLOQUEO_NUEVO or not _puede_aguantar():
+		return
+	var pj: Pj3D = combate.pj
+	if pj == null or not is_instance_valid(pj) or pj._ap == null or not pj._ap.has_animation(String(ANIM_AGUANTA[material])):
+		return
+	if _aguanta_t <= 0.0:
+		combate._cancelar_ataque()
+	_aguanta_t = T_SUELTA_AGUANTE
+
+
+func _puede_aguantar() -> bool:
+	return combate != null and is_instance_valid(combate) and esta_activo() and not esta_ardiendo() \
+		and combate.stun_timer <= 0.0 and combate.congelado <= 0.0 and combate._fase_empuje == Combate3D.FASE_NINGUNA
+
+
+## Cada fotograma de física mientras aguanta: pide el bucle cuando el golpe ya se ha visto y sostiene `_t_anim` para que ni el andar ni el reposo lo pisen.
+func _paso_aguante(delta: float) -> void:
+	_t_golpe += delta
+	if _aguanta_t <= 0.0:
+		return
+	_aguanta_t -= delta
+	if _aguanta_t <= 0.0 or not _puede_aguantar():
+		_soltar_aguante()
+		return
+	var pj: Pj3D = combate.pj
+	if pj == null or not is_instance_valid(pj) or combate.anim_orden != "":
+		return
+	var golpe_visto: bool = pj.animacion_actual == ESTADO_BLOQUEO and _t_golpe >= T_GOLPE_ANTES_DE_AGUANTAR
+	if combate._t_anim > 0.1 and not golpe_visto:
+		return
+	combate._t_anim = maxf(combate._t_anim if not golpe_visto else 0.0, 0.1)
+	if pj.animacion_actual != ESTADO_AGUANTA:
+		var arbol: ArbolAnimPj = pj.arbol()
+		if arbol != null and arbol.pedir(ESTADO_AGUANTA, String(ANIM_AGUANTA[material]), {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": 0.12}):
+			pj.animacion_actual = ESTADO_AGUANTA
+			pj.set_velocidad_animacion(1.0, false)
+
+
+## Deja la guardia y vuelve a la animación normal (solo si lo que se ve es el bucle: un golpe o un ataque en curso no se cortan).
+func _soltar_aguante() -> void:
+	_aguanta_t = 0.0
+	if combate == null or not is_instance_valid(combate) or combate.pj == null or not is_instance_valid(combate.pj):
+		return
+	if combate.pj.animacion_actual == ESTADO_AGUANTA:
+		combate.pj.animacion_actual = ""
+		combate._t_anim = 0.0
 
 
 ## La caja de choque del tamaño de la malla del escudo (en el espacio del escudo, que ya lleva la escala del brazo). Sin malla, un disco aproximado.
@@ -292,6 +391,110 @@ static func preparar_brazo_ardiendo(pj: Pj3D) -> bool:
 	return true
 
 
+## Construye (una vez por modelo) los cuatro clips de bloqueo sobre los de UAL 2. Devuelve si el modelo los tiene. La cadera no se desplaza en planta (Shield_Dash avanza): solo sube y baja.
+static func preparar_bloqueo(pj: Pj3D) -> bool:
+	if pj == null or pj._ap == null:
+		return false
+	var ap: AnimationPlayer = pj._ap
+	if ap.has_animation(String(ANIM_AGUANTA[MATERIAL_METAL])):
+		return true
+	var sk: Skeleton3D = pj._esqueleto()
+	if sk == null or not ap.has_animation(CLIP_PARA) or not ap.has_animation(CLIP_GUARDIA) or not ap.has_animation(CLIP_AGAZAPA):
+		return false
+	var para_an: Animation = ap.get_animation(CLIP_PARA)
+	var guardia: Animation = ap.get_animation(CLIP_GUARDIA)
+	var agazapa: Animation = ap.get_animation(CLIP_AGAZAPA)
+	var planta: Vector2 = _cadera_en_planta(para_an)
+	var prefijo: String = String(ap.get_node(ap.root_node).get_path_to(sk)) + ":"
+	var lib: AnimationLibrary = ap.get_animation_library("")
+	if lib == null:
+		lib = AnimationLibrary.new()
+		ap.add_animation_library("", lib)
+	# madera, golpe: el de UAL un poco acelerado.
+	lib.add_animation(String(ANIM_GOLPE[MATERIAL_MADERA]), _componer(sk, prefijo, para_an, para_an.length / VEL_GOLPE_MADERA, false, planta,
+		func(t: float) -> float: return t * VEL_GOLPE_MADERA,
+		func(_hueso: String, _t: float) -> Quaternion: return Quaternion.IDENTITY))
+	# madera, aguanta: la guardia, echado hacia delante contra el chorro y con el brazo del escudo temblando.
+	lib.add_animation(String(ANIM_AGUANTA[MATERIAL_MADERA]), _componer(sk, prefijo, guardia, CICLO_AGUANTA_MADERA, true, planta,
+		func(t: float) -> float: return fposmod(t, guardia.length),
+		func(hueso: String, t: float) -> Quaternion:
+			var s: float = sin(TAU * TEMBLORES_MADERA * t / CICLO_AGUANTA_MADERA)
+			match hueso:
+				"mixamorig_Spine": return _giro(Vector3.RIGHT, 7.0)
+				"mixamorig_Spine1": return _giro(Vector3.RIGHT, 8.0 + 0.8 * s)
+				"mixamorig_Head": return _giro(Vector3.RIGHT, -8.0)
+				"mixamorig_LeftArm": return _giro(Vector3.BACK, 2.5 * s)
+				"mixamorig_LeftForeArm": return _giro(Vector3.RIGHT, 4.0 * s)
+			return Quaternion.IDENTITY))
+	# metal, golpe: se mete detrás, el metal resuena (vibra y se apaga) y al final se asoma.
+	lib.add_animation(String(ANIM_GOLPE[MATERIAL_METAL]), _componer(sk, prefijo, agazapa, T_CAMPANAZO + 0.5, false, planta,
+		func(t: float) -> float:
+			if t < T_CAMPANAZO:
+				return lerpf(DASH_DESDE, DASH_GUARDIA.y, t / T_CAMPANAZO)
+			return lerpf(DASH_GUARDIA.y, DASH_HASTA, clampf((t - T_CAMPANAZO) / 0.5, 0.0, 1.0)),
+		func(hueso: String, t: float) -> Quaternion:
+			var k: float = maxf(0.0, 1.0 - t / T_CAMPANAZO)
+			var s: float = k * k * sin(TAU * HZ_CAMPANAZO * t)
+			match hueso:
+				"mixamorig_LeftForeArm": return _giro(Vector3.RIGHT, 16.0 * s)
+				"mixamorig_LeftHand": return _giro(Vector3.BACK, 14.0 * s)
+				"mixamorig_Head": return _giro(Vector3.RIGHT, ASOMA_CABEZA * (1.0 - clampf((t - T_CAMPANAZO) / 0.5, 0.0, 1.0))) * _giro(Vector3.BACK, 12.0 * s)
+			return Quaternion.IDENTITY))
+	# metal, aguanta: agazapado (ida y vuelta por el tramo de DASH_GUARDIA) con el brazo temblando.
+	lib.add_animation(String(ANIM_AGUANTA[MATERIAL_METAL]), _componer(sk, prefijo, agazapa, CICLO_AGUANTA_METAL, true, planta,
+		func(t: float) -> float: return lerpf(DASH_GUARDIA.x, DASH_GUARDIA.y, 0.5 - 0.5 * cos(TAU * t / CICLO_AGUANTA_METAL)),
+		func(hueso: String, t: float) -> Quaternion:
+			var s: float = sin(TAU * TEMBLORES_METAL * t / CICLO_AGUANTA_METAL)
+			match hueso:
+				"mixamorig_LeftArm": return _giro(Vector3.BACK, 2.5 * s)
+				"mixamorig_LeftForeArm": return _giro(Vector3.RIGHT, 4.5 * s)
+				"mixamorig_Head": return _giro(Vector3.RIGHT, ASOMA_CABEZA) * _giro(Vector3.BACK, 1.5 * s)
+			return Quaternion.IDENTITY))
+	return true
+
+
+static func _giro(eje: Vector3, grados: float) -> Quaternion:
+	return Quaternion(eje, deg_to_rad(grados))
+
+
+## La posición (x, z) de la cadera al empezar `an`.
+static func _cadera_en_planta(an: Animation) -> Vector2:
+	for i in range(an.get_track_count()):
+		if an.track_get_type(i) == Animation.TYPE_POSITION_3D and String(an.track_get_path(i)).ends_with("Hips"):
+			var p: Vector3 = an.position_track_interpolate(i, 0.0)
+			return Vector2(p.x, p.z)
+	return Vector2.ZERO
+
+
+## Un clip nuevo de `largo` s muestreado a 60 por segundo de `base`: en el instante `t` toma la pose de `base` en `tiempo.call(t)` y suma a cada hueso `giro.call(hueso, t)` (ejes locales).
+static func _componer(sk: Skeleton3D, prefijo: String, base: Animation, largo: float, bucle: bool, planta: Vector2, tiempo: Callable, giro: Callable) -> Animation:
+	var dest := Animation.new()
+	dest.length = largo
+	dest.loop_mode = Animation.LOOP_LINEAR if bucle else Animation.LOOP_NONE
+	var n: int = maxi(int(ceil(largo * 60.0)), 2)
+	for i in range(base.get_track_count()):
+		var tipo: int = base.track_get_type(i)
+		if tipo != Animation.TYPE_ROTATION_3D and tipo != Animation.TYPE_POSITION_3D:
+			continue
+		var nom: String = String(base.track_get_path(i)).get_slice(":", 1)
+		if sk.find_bone(nom) < 0:
+			continue
+		var d: int = dest.add_track(tipo)
+		dest.track_set_path(d, NodePath(prefijo + nom))
+		for f in range(n + 1):
+			var t: float = largo * float(f) / float(n)
+			var ts: float = clampf(float(tiempo.call(t)), 0.0, base.length)
+			if tipo == Animation.TYPE_ROTATION_3D:
+				dest.rotation_track_insert_key(d, t, base.rotation_track_interpolate(i, ts) * (giro.call(nom, t) as Quaternion))
+			else:
+				var p: Vector3 = base.position_track_interpolate(i, ts)
+				if nom.ends_with("Hips"):
+					p.x = planta.x
+					p.z = planta.y
+				dest.position_track_insert_key(d, t, p)
+	return dest
+
+
 ## El giro que se suma a `hueso` en el instante normalizado `u` (0..1) del ciclo: la postura fija más la oscilación (entera por ciclo: el bucle cierra).
 static func giro_brazo_ardiendo(hueso: String, u: float) -> Quaternion:
 	var d: Array = BRAZO_ARDIENDO_HUESOS[hueso]
@@ -343,7 +546,7 @@ func cubrirse(direccion: Vector3) -> bool:
 
 ## 21/11: lo que no es fuego y para de frente lo empuja un poco hacia atrás, sin daño, con el clip de bloqueo.
 func _empujar_bloqueo() -> void:
-	if combate == null or not is_instance_valid(combate) or combate.muerto:
+	if _repetido or combate == null or not is_instance_valid(combate) or combate.muerto:
 		return
 	empujes_bloqueo += 1
 	var atras := Vector3(-combate.mirada.x, 0.0, -combate.mirada.z)
@@ -355,21 +558,29 @@ func _empujar_bloqueo() -> void:
 ## El clip de bloqueo (parry) del goblin; sin él, el «hit». No mientras arde (manda el clip del brazo), salvo con `forzar` (11/12: el fuego que da de frente a un escudo
 ## que ya arde, o que acaba de prender, también se para con el gesto del bloqueo). `t_max` > 0 recorta lo que manda el clip (`_t_anim`) a esos segundos.
 func _animar_bloqueo(forzar: bool = false, t_max: float = -1.0) -> void:
-	if (esta_ardiendo() and not forzar) or combate == null or not is_instance_valid(combate):
+	if _repetido or (esta_ardiendo() and not forzar) or combate == null or not is_instance_valid(combate):
 		return
 	var pj: Pj3D = combate.pj
 	if pj == null or not is_instance_valid(pj) or pj._ap == null:
 		return
+	_t_golpe = 0.0
 	var clip: String = ""
-	for a in pj._ap.get_animation_list():
-		if String(a).to_lower().contains(CLIP_BLOQUEO):
-			clip = String(a)
-			break
+	var vel: float = VEL_BLOQUEO
+	var mezcla: float = 0.08
+	if BLOQUEO_NUEVO and pj._ap.has_animation(String(ANIM_GOLPE[material])):
+		clip = String(ANIM_GOLPE[material])
+		vel = 1.0                                        # la velocidad va cocida en el clip
+		mezcla = 0.04 if material == MATERIAL_METAL else 0.08     # el campanazo está al principio: que la mezcla no se lo coma
+	else:
+		for a in pj._ap.get_animation_list():
+			if String(a).to_lower().contains(CLIP_BLOQUEO):
+				clip = String(a)
+				break
 	var arbol: ArbolAnimPj = pj.arbol()
-	if clip != "" and arbol != null and arbol.pedir(ESTADO_BLOQUEO, clip, {"bucle": Animation.LOOP_NONE, "vel": VEL_BLOQUEO, "mezcla": 0.08}):
+	if clip != "" and arbol != null and arbol.pedir(ESTADO_BLOQUEO, clip, {"bucle": Animation.LOOP_NONE, "vel": vel, "mezcla": mezcla}):
 		pj.animacion_actual = ESTADO_BLOQUEO
 		pj.set_velocidad_animacion(1.0, false)           # la velocidad del clip ya va en `vel` del estado (si no, se multiplicaría dos veces)
-		var dur: float = pj._ap.get_animation(clip).length / VEL_BLOQUEO
+		var dur: float = pj._ap.get_animation(clip).length / vel
 		combate._t_anim = maxf(combate._t_anim, minf(dur, t_max) if t_max > 0.0 else dur)
 	else:
 		combate.anim_orden = "hit"
@@ -444,6 +655,7 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 func _recibir(h: Hechizo) -> void:
 	bloqueos += 1
+	_repetido = _es_el_mismo_chorro(h)
 	_avisar(Mundo3D.R_BLOQUEADO)
 	bloqueado.emit(_pos_mundo())
 	var r: String = reaccion_a(h)                        # A2: la decisión del fuego es de `reaccion_a`, la misma que consulta la previsión
@@ -475,13 +687,21 @@ func _recibir(h: Hechizo) -> void:
 			_empujar_bloqueo()                               # 21/11: tierra, viento, rayo… lo empujan un poco y no le hacen nada
 	if combate != null and is_instance_valid(combate):
 		mostrar_bloqueo()
+	_repetido = false
 	PlayLog.event("escudo_bloquea", {"elemento": h.elemento, "vida": snappedf(vida, 0.1), "estado": estado})
+
+
+## Un haz llega más de una vez: al trazarlo, a la caja del escudo y al goblin; y sostenido, otra vez cuando el brazo mete el escudo en él. Es el mismo chorro si el gesto acaba de
+## saltar, si ya aguanta, o si es un paso sostenido sobre un brazo que ya arde.
+func _es_el_mismo_chorro(h: Hechizo) -> bool:
+	return BLOQUEO_NUEVO and h.haz and (_t_golpe < T_GOLPE_ANTES_DE_AGUANTAR or esta_aguantando() or (esta_ardiendo() and h.haz_alcance_fijo > 0.0))
 
 
 ## Lo prende el fuego (directo o porque el goblin arde). Devuelve si prendió. No reinicia la cuenta de uno que ya arde.
 func prender(por_impacto: bool = false) -> bool:
 	if estado != "entero" or not tiene_papel(PAPEL_INFLAMABLE) or mojado_t > 0.0:
 		return false
+	_soltar_aguante()                        # el brazo ardiendo manda sobre aguantar el chorro
 	estado = "ardiendo"
 	arde_t = T_CONSUMO
 	if _entero != null:
@@ -581,6 +801,7 @@ func _physics_process(delta: float) -> void:
 	# A2: lo que el goblin lleva encima arde con él (el escudo es inflamable y lo toca). El agua lo protege igual que a cualquier madera.
 	if estado == "entero" and combate.esta_ardiendo():
 		prender()
+	_paso_aguante(delta)
 	if estado == "ardiendo":
 		arde_t -= delta
 		_actualizar_carbon(1.0 - arde_t / T_CONSUMO)

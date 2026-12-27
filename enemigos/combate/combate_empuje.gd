@@ -475,6 +475,14 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 	if objetivo == null and jugador != null and not muerto and _ve(RADIO_SOLTAR):
 		objetivo = jugador          # un golpe te hace mirar a quien viene
 
+## 27/12/2026: el haz sostenido avisa cada fotograma a lo que toca (`HechizoVivo._registrar_calor` / `Lanzador3D._calentar_tocados`). Al goblin solo le importa si lleva un escudo activo
+## y la jugadora le queda de frente: entonces planta la guardia tras el escudo (`Escudo3D.aguantar`). No calienta nada: el metal que se pone al rojo está sin decidir.
+func calentar(segundos: float, elemento: String) -> void:
+	if escudo == null or not is_instance_valid(escudo) or jugador == null or not is_instance_valid(jugador):
+		return
+	if escudo.esta_activo() and escudo.es_de_frente(position - jugador.position):
+		escudo.aguantar(segundos, elemento)
+
 ## ¿Le cubre el escudo de lo que viaja en `direccion`, sin que el escudo lo «reciba»? Consulta pura (no cuenta bloqueo ni prende nada). La usa el daño por pulsos de
 ## una zona (`HechizoVivo.pulso_plasma`), que no pasa por `on_spell_hit`: lo que deja el impacto que el escudo paró (el campo de llamas) tampoco le llega al goblin.
 func escudo_cubre(direccion: Vector3) -> bool:

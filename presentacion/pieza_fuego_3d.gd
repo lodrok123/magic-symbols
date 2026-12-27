@@ -16,7 +16,8 @@ extends Node3D
 ## ESTADOS (lo que el Juego llama; todo es visual, no cambia colisiones ni lógica):
 ##   caldera_cuerpo   poner_calor(f)        0 fría · 0,5 caliente · 1 al rojo (hierro que se pone rojo oscuro, brillo y una luz)
 ##   caldera_medidor  poner_calor(f)        sube el índice; el tubo se llena del color del calor
-##   goblin_escudo    poner_estado(e)       "entero" | "ardiendo" | "quemado" (los dos GLB/mallas están siempre; se muestra el que toca)
+##   goblin_tapadera  (sin estados: el escudo de metal no arde; malla provisional)
+##   goblin_escudo    poner_estado(e)      "entero" | "ardiendo" | "quemado" (los dos GLB/mallas están siempre; se muestra el que toca)
 ##   contador_placa   poner_cuenta(n, de)   enciende `n` de los `de` huecos (por defecto 4)
 ##   fogata_lenos     poner_lenos(n)        muestra de 0 a 3 leños
 ##   antorcha_*       poner_llama(si)       llama y luz de la antorcha (el Juego puede poner la suya; esto es la del Pipeline)
@@ -47,6 +48,7 @@ const MEDIDA: Dictionary = {
 	"antorcha_pared": [Vector3(0.3, 0.5, 0.9), "largo"], "antorcha_pie": [Vector3(0.45, 1.6, 0.45), "alto"],
 	"baldosa_falsa": [Vector3(2.0, 0.2, 2.0), "ancho"],
 	"goblin_escudo_entero": [Vector3(0.55, 0.55, 0.1), "ancho"], "goblin_escudo_quemado": [Vector3(0.55, 0.55, 0.1), "ancho"],
+	"goblin_tapadera": [Vector3(0.55, 0.55, 0.1), "ancho"],     # 27/12: el escudo de metal (provisional, ver `_p_tapadera`)
 }
 
 const C_MADERA: Color = Color(0.62, 0.45, 0.25)
@@ -276,6 +278,7 @@ func _montar_primitivas() -> void:
 		"baldosa_falsa": _p_baldosa_falsa()
 		"goblin_escudo_entero": _p_escudo(false)
 		"goblin_escudo_quemado": _p_escudo(true)
+		"goblin_tapadera": _p_tapadera()
 
 
 ## Cuerda: el poste de horca con un brazo hacia +X y una anilla de hierro de la que cuelga la cuerda (a x = 0,28, como en `Cuerda3D`).
@@ -438,6 +441,23 @@ func _p_baldosa_falsa() -> void:
 	_caja("grieta_a", Vector3(2.3, 0.012, 0.07), grieta, Vector3(0.0, 0.2, 0.0), Vector3(0.0, 45.0, 0.0))
 	_caja("grieta_b", Vector3(2.3, 0.012, 0.07), grieta, Vector3(0.0, 0.2, 0.0), Vector3(0.0, -45.0, 0.0))
 	_caja("fisura", Vector3(0.8, 0.012, 0.04), grieta, Vector3(0.45, 0.2, -0.55), Vector3(0.0, 20.0, 0.0))
+
+
+## PROVISIONAL (27/12/2026): la tapadera de olla que un goblin lleva de escudo, por primitivas, hasta que exista el modelo de la lámina «La tapadera del sumiciu». De cara a +Z y con el
+## origen en el centro del disco, como el escudo de madera: disco abombado de cobre rojizo, reborde más oscuro y asa de latón en el centro.
+func _p_tapadera() -> void:
+	var cobre: StandardMaterial3D = _mat(Color(0.72, 0.36, 0.22), 0.35)
+	cobre.metallic = 0.55
+	var borde: StandardMaterial3D = _mat(Color(0.46, 0.22, 0.14), 0.4)
+	borde.metallic = 0.55
+	var laton: StandardMaterial3D = _mat(C_LATON, 0.3)
+	laton.metallic = 0.7
+	_esf("cupula", 0.26, cobre, Vector3(0.0, 0.0, -0.01), Vector3(1.0, 1.0, 0.17))
+	_toro("reborde", 0.245, 0.285, borde, Vector3(0.0, 0.0, -0.02), Vector3(90.0, 0.0, 0.0))
+	_toro("cerco", 0.135, 0.15, borde, Vector3(0.0, 0.0, 0.028), Vector3(90.0, 0.0, 0.0))
+	for x in [-0.055, 0.055]:
+		_cil("pie_asa", 0.018, 0.022, 0.05, laton, Vector3(x, 0.0, 0.05), Vector3(90.0, 0.0, 0.0), 8)
+	_cil("asa", 0.022, 0.022, 0.16, laton, Vector3(0.0, 0.0, 0.08), Vector3(0.0, 0.0, 90.0), 8)
 
 
 ## Escudo redondo del goblin, de cara a +Z (disco = cilindro con el eje en Z). `quemado` = tablas negras, sin pintura y con un mordisco.
