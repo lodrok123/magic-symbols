@@ -19,6 +19,11 @@ extends Node3D
 ##   c.cerrar()                       # lo deja cerrado sin animación (reiniciar el nivel)
 ## Señales: `abriendo` (la tapa empieza a girar: p. ej. el sonido) y `abierto`.
 ##
+## COFRE CON PESTILLO (27/12; cofre raro, docs/conceptos/cofre_raro, lámina de apertura): si el modelo trae `cofre_pestillo` (hijo de la tapa) la secuencia cambia:
+##   no hay squash, temblores, ráfaga de oro ni cubierta (el cofre tiene interior de verdad). La anticipación es el clip «pestillo» con un destello de la gema
+##   (material `cofre_raro_gema`), T_PESTILLO s; después «abrir», con un resplandor cian que sale del fondo (un `material_overlay` que pinta las paredes REALES del hueco, sin luz); al acabar, `abierto`
+##   y unas motas cian; el brillo se apaga solo y queda el interior de madera. Los cofres sin pestillo no cambian.
+##
 ## ESTADOS PARA «COFRE QUE APARECE CUANDO SE CUMPLE UNA CONDICIÓN» (21/10, PLAN_EOW C3; el Juego decide CUÁNDO, esto solo lo dibuja). Cuatro estados:
 ##   oculto → (aparecer) → cerrado → (abrir) → abierto        [`cerrar()` y `ocultar()` los deshacen sin animación]
 ##   c.ocultar()                      # invisible y NO se puede abrir (abrir() devuelve false). Es el estado de partida de un cofre con `aparece_si=`
@@ -45,6 +50,36 @@ const CLIP_CERRADO: String = "cerrado"
 const CLIP_ABRIR: String = "abrir"
 const NODO_CUERPO: String = "cofre_cuerpo"
 const NODO_TAPA: String = "cofre_tapa"
+const NODO_PESTILLO: String = "cofre_pestillo"
+const CLIP_PESTILLO: String = "pestillo"
+const MATERIAL_GEMA: String = "cofre_raro_gema"
+
+## --- Cofre con pestillo (cofre raro) ---
+const T_PESTILLO: float = 0.25               ## s desde que salta el pestillo hasta que la tapa empieza a subir (lo que dura su clip)
+const T_GEMA_SUBE: float = 0.06              ## destello de la gema: subida y bajada
+const T_GEMA_AGUANTA: float = 0.2          ## sigue encendida cuando el pestillo ya ha acabado de saltar
+const T_GEMA_BAJA: float = 0.16
+const GEMA_ENERGIA_DESTELLO: float = 0.6    ## energía de emisión que se SUMA a la de la gema en el pico
+const COLOR_BRILLO: Color = Color(0.373, 0.878, 0.933)      ## cian (#5fe0ee), más verdoso que el azul de la calidad
+const COLOR_BRILLO_FONDO: Color = Color(0.74, 0.98, 1.0)  ## casi blanco-cian: el fondo y la parte baja
+const COLOR_BRILLO_ALTO: Color = Color(0.17, 0.60, 0.70)    ## el cian apagado de lo alto de las paredes y los rincones
+const T_BRILLO_SUBE: float = 0.07            ## s en encenderse desde que la tapa empieza a subir (la rendija ya tiene que verse encendida)
+const T_BRILLO_PARED: float = 0.12           ## s con la pared entera encendida (viñeta 03) …
+const T_BRILLO_BAJA_PARED: float = 0.18      ## … y lo que tarda en quedarse en el degradado del fondo (04 y 05)
+const T_BRILLO_MANTIENE: float = 0.15        ## s encendido después de `abierto`
+const T_BRILLO_APAGA: float = 0.6
+const BRILLO_ALFA: float = 0.95              ## opacidad del brillo de las paredes (mezcla normal: aditivo sobre la madera salía amarillo)
+const BRILLO_ALFA_TAPA: float = 0.22        ## el tinte del interior de la tapa
+const BRILLO_TECHO: float = 0.76             ## hasta dónde llega, del suelo interior (0) al borde (1): justo bajo el marco, que no se pinta
+const HUECO_HOLGURA: float = 0.006           ## m
+const TAM_BRILLO_GEMA: float = 0.09           ## m: la estrella en la esquina superior derecha de la gema mientras destella (lámina 02)
+const MOTAS_RARO: int = 12                   ## puntos, y aparte las estrellas de cuatro puntas
+const MOTAS_RARO_ESTRELLAS: int = 6
+const MOTAS_RARO_VIDA: float = 0.95
+const MOTAS_RARO_TAM: float = 0.028
+const MOTAS_RARO_TAM_ESTRELLA: float = 0.045
+const MOTAS_RARO_VEL: float = 0.16
+const MOTAS_RARO_ADELANTO: float = 0.25       ## s que ya llevan vividos al aparecer: salen repartidas, no en un montón
 
 const T_ANTICIPA: float = 0.4                ## s de anticipación antes de girar la tapa
 ## 25/11 (Pablo: «usa chest open para cofres pequeños»): el gesto es `abrir_cofre_pequeno` (Chest_Open de Quaternius, 1,37 s: baja la mano a la tapa y la levanta; la tapa gira a
@@ -78,6 +113,16 @@ var _raiz: Node3D = null                     ## la pieza que se enciende/apaga (
 var _anim: AnimationPlayer = null
 var _cuerpo: Node3D = null
 var _tapa: Node3D = null
+var _pestillo: Node3D = null                 ## solo el cofre raro; con él cambia la apertura (ver arriba)
+var _pestillo_cerrado: Transform3D = Transform3D.IDENTITY
+var _pestillo_abierto: Transform3D = Transform3D.IDENTITY
+var _velos: Array = []                       ## [MeshInstance3D, ShaderMaterial propio, opacidad] mientras el brillo está puesto como `material_overlay`
+static var _huecos: Dictionary = {}          ## id de la malla -> medidas de su hueco (se miden una vez)
+static var _shader_brillo: Shader = null
+static var _mat_motas: Dictionary = {}       ## &"punto" | &"estrella" -> material
+var _gemas: Array = []                       ## [material propio, color de emisión de reposo, energía de reposo]
+var _brillo_gema: MeshInstance3D = null      ## la estrella del destello, hija de la malla de la gema (va con el pestillo)
+static var _mat_brillo_gema: StandardMaterial3D = null
 var _asa: Node3D = null                      ## el padre de cuerpo y tapa: lo que se encoge en la anticipación
 var _escala0: Vector3 = Vector3.ONE
 var _q_reposo: Quaternion = Quaternion.IDENTITY
@@ -134,9 +179,10 @@ func preparar(raiz: Node) -> bool:
 		_anim.pause()
 	_q_reposo = _tapa.quaternion
 	_giro_abrir = _giro_del_clip()
+	_preparar_pestillo(raiz)
 	add_to_group("cofre_3d")
 	var id: String = str(raiz.get_meta("id", raiz.name)).to_lower()
-	calidad = "legendario" if "legendario" in id else ("epico" if "epico" in id else "comun")
+	calidad = "legendario" if "legendario" in id else ("epico" if "epico" in id else (Objetos.CALIDAD_RARO if Objetos.CALIDAD_RARO in id else "comun"))
 	# 5/12 (playtest de la V8, Pablo: «quitaría las estrellas de los cofres; el propio diseño y su brillo ya dan distinción»): la placa con estrellas
 	# ya no se monta. `CON_ESTRELLAS = true` la devuelve; el resto del guion ya comprueba `estrellas != null`.
 	if CON_ESTRELLAS:
@@ -283,6 +329,31 @@ func _caja() -> AABB:
 
 
 ## Arranca la secuencia. Devuelve false si el cofre ya se está abriendo o ya está abierto.
+## El pestillo, si lo hay, y sus dos poses (cerrado y levantado), tomadas de los clips para no depender de la pose de reposo del GLB.
+func _preparar_pestillo(raiz: Node) -> void:
+	_pestillo = raiz.find_child(NODO_PESTILLO, true, false) as Node3D
+	if _pestillo == null:
+		return
+	_pestillo_cerrado = _pestillo.transform
+	_pestillo_abierto = _pestillo_cerrado
+	# El hueco se mide aquí, al cargar: recorre todos los triángulos y al abrir se notaría como un tirón.
+	if _cuerpo is MeshInstance3D and (_cuerpo as MeshInstance3D).mesh != null:
+		_hueco_cuerpo(_cuerpo as MeshInstance3D)
+	if _tapa is MeshInstance3D and (_tapa as MeshInstance3D).mesh != null:
+		_hueco_tapa(_tapa as MeshInstance3D)
+	if _anim != null and _anim.has_animation(CLIP_PESTILLO):
+		_anim.play(CLIP_PESTILLO)
+		_anim.seek(_anim.get_animation(CLIP_PESTILLO).length, true)
+		_anim.pause()
+		_pestillo_abierto = _pestillo.transform
+		_pestillo.transform = _pestillo_cerrado
+		if _anim.has_animation(CLIP_CERRADO):
+			_anim.play(CLIP_CERRADO)
+			_anim.seek(0.0, true)
+			_anim.pause()
+			_pestillo_cerrado = _pestillo.transform
+
+
 ## `sin_anticipacion` (B2, ceremonia del cofre legendario): la ceremonia ya ha hecho su propia anticipación (temblor a oscuras): la tapa gira YA, sin los 0,4 s de squash/luz/motas.
 func abrir(sin_anticipacion: bool = false) -> bool:
 	if _estado != Estado.CERRADO or _tapa == null or not is_inside_tree():
@@ -322,16 +393,22 @@ func _agachar_jugadora() -> float:
 	hacia.y = 0.0
 	if hacia.length() > 0.01 and j.has_method("mirar_hacia"):
 		j.call("mirar_hacia", hacia)
-	return maxf(Pj3D.instante_clip(rol) / vel - T_ANTICIPA, 0.0)
+	# Con pestillo, la mano llega cuando SALTA el pestillo (lo primero que se ve); en los demás, cuando gira la tapa, T_ANTICIPA después.
+	return maxf(Pj3D.instante_clip(rol) / vel - (0.0 if _pestillo != null else T_ANTICIPA), 0.0)
 
 
 func _empezar_anticipacion() -> void:
 	if _estado != Estado.ANTICIPANDO:        # alguien llamó a cerrar()/poner_estado() durante la espera del gesto
 		return
 	Sfx.play(self, "creak")                  # gamefeel U5: la bisagra cruje al anticipar
-	_anticipacion()
+	var dura: float = T_ANTICIPA
+	if _pestillo != null:
+		dura = T_PESTILLO
+		_saltar_pestillo()
+	else:
+		_anticipacion()
 	var tw: Tween = _tween_apertura(self)
-	tw.tween_interval(T_ANTICIPA)
+	tw.tween_interval(dura)
 	tw.tween_callback(_girar_tapa)
 
 
@@ -380,11 +457,19 @@ func _girar_tapa() -> void:
 	var dura: float = T_ABRIR_SIN_CLIP
 	if _anim != null:
 		dura = _anim.get_animation(CLIP_ABRIR).length
+		if _pestillo != null:                    # levantado (abrir(true) llega sin haber pasado por «pestillo»); si «abrir» trae su pista, manda ella
+			_pestillo.transform = _pestillo_abierto
 		_anim.play(CLIP_ABRIR)
 	else:
 		var tw: Tween = _tween_apertura(_tapa)
 		tw.tween_method(func(f: float) -> void: _tapa.quaternion = _giro_abrir.slerp(Quaternion.IDENTITY, 1.0 - f) * _q_reposo, 0.0, 1.0, dura)\
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _pestillo != null:                        # cofre raro: resplandor del fondo, sin oro ni cubierta
+		_brillo_interior(dura)
+		var fin_p: Tween = _tween_apertura(self)
+		fin_p.tween_interval(dura)
+		fin_p.tween_callback(_terminar)
+		return
 	# Ráfaga dorada por el interior, que se alarga mientras gira la tapa, y la cubierta que tapa el hueco.
 	var caja: AABB = _caja()
 	var borde: Vector3 = caja.position + Vector3(caja.size.x * 0.5, caja.size.y * 0.92, caja.size.z * 0.5)
@@ -412,6 +497,8 @@ func _terminar() -> void:
 	if estrellas != null:
 		estrellas.iluminar(0.0, true)
 	_estado = Estado.ABIERTO
+	if _pestillo != null:                        # antes de la señal: si quien escucha llama a cerrar(), se las lleva
+		_soltar_motas_raro()
 	abierto.emit()
 
 
@@ -426,6 +513,8 @@ func abrir_ya() -> void:
 	_estado = Estado.ABIERTO
 	if _raiz != null:
 		_raiz.visible = true
+	if _pestillo != null:                        # ANTES del clip: la pose de «abierto» es la última clave de «abrir»; la levantada queda solo si no trae su pista
+		_pestillo.transform = _pestillo_abierto
 	if _anim != null:
 		_anim.play(CLIP_ABRIR)
 		_anim.seek(_anim.get_animation(CLIP_ABRIR).length, true)
@@ -452,6 +541,8 @@ func cerrar() -> void:
 			_anim.seek(0.0, true)
 			_anim.pause()
 	_tapa.quaternion = _q_reposo
+	if _pestillo != null:
+		_pestillo.transform = _pestillo_cerrado
 	if _asa != null:
 		_asa.scale = _escala0
 
@@ -501,6 +592,8 @@ func _parar_animaciones() -> void:
 		if tw != null and tw.is_valid():
 			tw.kill()
 	_tweens_apertura.clear()
+	_quitar_brillo()
+	_apagar_gema()
 	for hijo in get_children():
 		if hijo is GPUParticles3D or hijo is Light3D or hijo.name == "CubiertaApertura":
 			(hijo as Node3D).visible = false
@@ -508,6 +601,370 @@ func _parar_animaciones() -> void:
 	if is_instance_valid(_luz):
 		_luz.queue_free()
 	_luz = null
+
+## --- Cofre con pestillo ---
+
+func _saltar_pestillo() -> void:
+	if _anim != null and _anim.has_animation(CLIP_PESTILLO):
+		_anim.play(CLIP_PESTILLO)
+	else:
+		_pestillo.transform = _pestillo_abierto
+	_destellar_gema()
+
+
+## Los materiales de la gema, con una copia PROPIA por cofre. Se buscan cada vez por el nombre del material de la MALLA: `Ocluso3D` puede haber sustituido el que se dibuja
+## (ShaderMaterial, sin nombre) después de preparar el cofre.
+func _materiales_gema() -> Array:
+	var res: Array = []
+	if _raiz == null:
+		return res
+	for n in _raiz.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in range(mi.mesh.get_surface_count()):
+			var base: Material = mi.mesh.surface_get_material(s)
+			if base == null or base.resource_name != MATERIAL_GEMA:
+				continue
+			var mat: Material = mi.material_override if mi.material_override != null else mi.get_active_material(s)
+			if int(mat.get_meta("gema_de", 0)) != get_instance_id():
+				mat = mat.duplicate() as Material
+				mat.set_meta("gema_de", get_instance_id())
+				if mi.material_override != null:
+					mi.material_override = mat
+				else:
+					mi.set_surface_override_material(s, mat)
+			res.append(mat)
+	return res
+
+
+func _destellar_gema() -> void:
+	_apagar_gema()
+	for mat: Material in _materiales_gema():
+		var color: Color = Color.BLACK
+		var energia: float = 0.0
+		if mat is StandardMaterial3D:
+			var sm := mat as StandardMaterial3D
+			color = sm.emission
+			energia = sm.emission_energy_multiplier if sm.emission_enabled else 0.0
+		elif mat is ShaderMaterial:
+			var c: Variant = (mat as ShaderMaterial).get_shader_parameter("emision")
+			var e: Variant = (mat as ShaderMaterial).get_shader_parameter("emision_energia")
+			if c is Color:
+				color = c
+			if e != null:
+				energia = float(e)
+		_gemas.append([mat, color, energia])
+	if _gemas.is_empty():
+		return
+	_poner_brillo_gema()
+	var tw: Tween = _tween_apertura(self)
+	tw.tween_method(_encender_gema, 0.0, 1.0, T_GEMA_SUBE)
+	tw.tween_interval(T_GEMA_AGUANTA)
+	tw.tween_method(_encender_gema, 1.0, 0.0, T_GEMA_BAJA).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(_apagar_gema)
+
+
+## 0 = la emisión de reposo, 1 = el pico del destello.
+func _encender_gema(f: float) -> void:
+	for g in _gemas:
+		var reposo: Color = g[1]
+		Ocluso3D.poner_emision(g[0], reposo.lerp(COLOR_BRILLO, f), float(g[2]) + GEMA_ENERGIA_DESTELLO * f)
+	if is_instance_valid(_brillo_gema):
+		_brillo_gema.scale = Vector3.ONE * maxf(f, 0.001)
+
+
+func _apagar_gema() -> void:
+	_encender_gema(0.0)
+	_gemas.clear()
+	if is_instance_valid(_brillo_gema):
+		_brillo_gema.free()
+	_brillo_gema = null
+
+
+## La estrella pequeña en la esquina de arriba a la derecha de la gema: con la emisión sola, el destello se lee poco a la distancia de juego.
+func _poner_brillo_gema() -> void:
+	for n in _raiz.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in range(mi.mesh.get_surface_count()):
+			var base: Material = mi.mesh.surface_get_material(s)
+			if base == null or base.resource_name != MATERIAL_GEMA:
+				continue
+			var v: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+			var caja := AABB(v[0], Vector3.ZERO)
+			for p in v:
+				caja = caja.expand(p)
+			if _mat_brillo_gema == null:
+				_mat_brillo_gema = _material_mota(&"estrella").duplicate() as StandardMaterial3D
+				_mat_brillo_gema.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			var q := QuadMesh.new()
+			q.size = Vector2.ONE * TAM_BRILLO_GEMA
+			q.material = _mat_brillo_gema
+			_brillo_gema = MeshInstance3D.new()
+			_brillo_gema.name = "BrilloGema"
+			_brillo_gema.mesh = q
+			_brillo_gema.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_brillo_gema.position = caja.end + Vector3(0.012, 0.0, 0.016)
+			_brillo_gema.scale = Vector3.ONE * 0.001
+			mi.add_child(_brillo_gema)
+			return
+
+
+## El hueco de la malla `mi`, medido lanzando rayos contra sus triángulos: suelo y borde (alturas) y medio ancho/fondo abajo y arriba, alrededor de su centro.
+static func _hueco_cuerpo(mi: MeshInstance3D) -> Dictionary:
+	var clave: int = mi.mesh.get_instance_id()
+	if _huecos.has(clave):
+		return _huecos[clave]
+	var caras: PackedVector3Array = mi.mesh.get_faces()
+	var c: AABB = mi.mesh.get_aabb()
+	var medio: Vector3 = c.get_center()
+	var alto: float = c.size.y
+	var suelo: float = _rayo(caras, Vector3(medio.x, c.end.y + 0.1, medio.z), Vector3.DOWN, c.position.y + alto * 0.33).y
+	var y_a: float = suelo + alto * 0.1
+	var y_b: float = suelo + alto * 0.36
+	var x_a: float = _rayo(caras, Vector3(medio.x, y_a, medio.z), Vector3.RIGHT, c.size.x * 0.36).x - medio.x
+	var x_b: float = _rayo(caras, Vector3(medio.x, y_b, medio.z), Vector3.RIGHT, c.size.x * 0.4).x - medio.x
+	var z_a: float = _rayo(caras, Vector3(medio.x, y_a, medio.z), Vector3.BACK, c.size.z * 0.3).z - medio.z
+	var z_b: float = _rayo(caras, Vector3(medio.x, y_b, medio.z), Vector3.BACK, c.size.z * 0.34).z - medio.z
+	var borde: float = _rayo(caras, Vector3(medio.x + x_b + c.size.x * 0.025, c.end.y + 0.1, medio.z), Vector3.DOWN, c.end.y).y
+	if borde - suelo < alto * 0.2:                # malla sin hueco (un cofre macizo de prueba): proporciones de la lámina
+		suelo = c.position.y + alto * 0.33
+		borde = c.position.y + alto * 0.92
+	# Las paredes son inclinadas: se prolonga la recta que dan las dos medidas hasta el suelo y el techo del brillo.
+	var techo: float = lerpf(suelo, borde, BRILLO_TECHO)
+	var en := func(y: float, va: float, vb: float) -> float: return va + (vb - va) * (y - y_a) / (y_b - y_a)
+	var h: Dictionary = {"suelo": suelo, "techo": techo, "centro": Vector2(medio.x, medio.z),
+			"abajo": Vector2(en.call(suelo, x_a, x_b), en.call(suelo, z_a, z_b)), "arriba": Vector2(en.call(techo, x_a, x_b), en.call(techo, z_a, z_b))}
+	_huecos[clave] = h
+	return h
+
+
+## El hueco del interior de la tapa (en su malla): de su borde (abajo, con la tapa cerrada; el origen es la bisagra) al techo.
+static func _hueco_tapa(mi: MeshInstance3D) -> Dictionary:
+	var clave: int = mi.mesh.get_instance_id()
+	if _huecos.has(clave):
+		return _huecos[clave]
+	var caras: PackedVector3Array = mi.mesh.get_faces()
+	var c: AABB = mi.mesh.get_aabb()
+	var medio: Vector3 = c.get_center()
+	var techo: float = _rayo(caras, Vector3(medio.x, 0.02, medio.z), Vector3.UP, c.end.y * 0.7).y
+	var x: float = _rayo(caras, Vector3(medio.x, techo * 0.45, medio.z), Vector3.RIGHT, c.size.x * 0.4).x - medio.x
+	var z: float = _rayo(caras, Vector3(medio.x, techo * 0.12, medio.z), Vector3.BACK, c.size.z * 0.38).z - medio.z
+	var h: Dictionary = {"suelo": -0.008, "techo": techo + 0.006, "centro": Vector2(medio.x, medio.z), "abajo": Vector2(x, z), "arriba": Vector2(x, z)}
+	_huecos[clave] = h
+	return h
+
+
+## El primer punto de `caras` que toca el rayo; si no toca nada, `si_no` (en vertical, la altura; en horizontal, la distancia).
+static func _rayo(caras: PackedVector3Array, origen: Vector3, dir: Vector3, si_no: float) -> Vector3:
+	var mejor := Vector3.ZERO
+	var dist: float = INF
+	for i in range(0, caras.size(), 3):
+		var p: Variant = Geometry3D.ray_intersects_triangle(origen, dir, caras[i], caras[i + 1], caras[i + 2])
+		if p != null and origen.distance_to(p) < dist:
+			dist = origen.distance_to(p)
+			mejor = p
+	if dist == INF:
+		mejor = origen + dir * si_no
+		if dir.y != 0.0:
+			mejor = Vector3(origen.x, si_no, origen.z)
+	return mejor
+
+
+## Pinta SOLO lo de dentro del hueco: entre suelo y techo, dentro de las paredes inclinadas y con la cara mirando hacia dentro (o hacia arriba en el fondo).
+const CODIGO_BRILLO: String = """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back;
+uniform vec4 color : source_color;
+uniform vec4 claro : source_color;
+uniform vec4 hondo : source_color;
+uniform float intensidad = 0.0;
+uniform float pared = 1.0;        // 1 = la pared entera encendida; 0 = el degradado desde el fondo
+uniform float es_tapa = 0.0;
+uniform float suelo;
+uniform float techo;
+uniform float holgura = 0.006;
+uniform vec2 centro;
+uniform vec2 abajo;
+uniform vec2 arriba;
+varying vec3 p;
+varying vec3 n;
+void vertex() {
+	p = VERTEX;
+	n = NORMAL;
+}
+void fragment() {
+	float h = (p.y - suelo) / (techo - suelo);
+	if (h < -0.05 || h > 1.0) discard;
+	vec2 medio = mix(abajo, arriba, clamp(h, 0.0, 1.0)) + vec2(holgura);
+	vec2 q = p.xz - centro;
+	if (abs(q.x) > medio.x || abs(q.y) > medio.y) discard;
+	float a;
+	vec3 c;
+	if (es_tapa > 0.5) {
+		if (dot(n, vec3(centro.x, suelo - 0.02, centro.y) - p) <= 0.0) discard;
+		float t = (q.y + abajo.y) / (2.0 * abajo.y);      // 0 junto a la bisagra: abierta la tapa, es lo que queda abajo
+		a = 1.0 - smoothstep(0.0, 0.32, t);
+		c = color.rgb;
+	} else {
+		bool fondo = n.y > 0.5;
+		bool lado = (n.x * sign(q.x) < -0.5) || (n.z * sign(q.y) < -0.5);
+		if (!fondo && !lado) discard;
+		float k = clamp(h, 0.0, 1.0);
+		a = 1.0 - smoothstep(mix(0.08, 0.85, pared), mix(1.0, 1.35, pared), k);
+		float lejos = max(abs(q.x) / abajo.x, abs(q.y) / abajo.y);
+		c = mix(claro.rgb, color.rgb, clamp(max(k * 2.4, (lejos - 0.45) * 0.9), 0.0, 1.0));
+		c = mix(c, hondo.rgb, clamp(max(smoothstep(0.3, 0.85, k), smoothstep(0.8, 1.15, lejos) * 0.6), 0.0, 1.0));
+	}
+	ALBEDO = c;
+	ALPHA = a * intensidad;
+}
+"""
+
+
+func _poner_velo(mi: MeshInstance3D, h: Dictionary, alfa: float, es_tapa: bool) -> void:
+	if _shader_brillo == null:
+		_shader_brillo = Shader.new()
+		_shader_brillo.code = CODIGO_BRILLO
+	var m := ShaderMaterial.new()                 # propio de este cofre
+	m.shader = _shader_brillo
+	m.set_shader_parameter("color", COLOR_BRILLO)
+	m.set_shader_parameter("claro", COLOR_BRILLO_FONDO)
+	m.set_shader_parameter("hondo", COLOR_BRILLO_ALTO)
+	m.set_shader_parameter("intensidad", 0.0)
+	m.set_shader_parameter("pared", 1.0)
+	m.set_shader_parameter("es_tapa", 1.0 if es_tapa else 0.0)
+	m.set_shader_parameter("holgura", HUECO_HOLGURA)
+	for k: String in ["suelo", "techo", "centro", "abajo", "arriba"]:
+		m.set_shader_parameter(k, h[k])
+	mi.material_overlay = m
+	_velos.append([mi, m, alfa])
+
+
+## El resplandor del hueco: se enciende con las paredes enteras, baja al fondo, aguanta hasta un poco después de abrir y se apaga solo.
+func _brillo_interior(dura_abrir: float) -> void:
+	_quitar_brillo()
+	var cuerpo := _cuerpo as MeshInstance3D
+	if cuerpo != null and cuerpo.mesh != null:
+		_poner_velo(cuerpo, _hueco_cuerpo(cuerpo), BRILLO_ALFA, false)
+	var tapa := _tapa as MeshInstance3D
+	if tapa != null and tapa.mesh != null:
+		_poner_velo(tapa, _hueco_tapa(tapa), BRILLO_ALFA_TAPA, true)
+	if _velos.is_empty():
+		return
+	var tw: Tween = _tween_apertura(self)
+	tw.tween_method(_poner_brillo, 0.0, 1.0, T_BRILLO_SUBE)
+	tw.tween_interval(maxf(dura_abrir - T_BRILLO_SUBE, 0.0) + T_BRILLO_MANTIENE)
+	tw.tween_method(_poner_brillo, 1.0, 0.0, T_BRILLO_APAGA).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(_quitar_brillo)
+	var tp: Tween = _tween_apertura(self)
+	tp.tween_interval(T_BRILLO_PARED)
+	tp.tween_method(_poner_pared, 1.0, 0.0, T_BRILLO_BAJA_PARED).set_trans(Tween.TRANS_SINE)
+
+
+func _poner_brillo(f: float) -> void:
+	for v in _velos:
+		(v[1] as ShaderMaterial).set_shader_parameter("intensidad", float(v[2]) * f)
+
+
+func _poner_pared(f: float) -> void:
+	for v in _velos:
+		(v[1] as ShaderMaterial).set_shader_parameter("pared", f)
+
+
+func _quitar_brillo() -> void:
+	for v in _velos:
+		var mi: Variant = v[0]
+		if is_instance_valid(mi) and (mi as MeshInstance3D).material_overlay == v[1]:
+			(mi as MeshInstance3D).material_overlay = null
+	_velos.clear()
+
+
+## Pocas motas brillantes, puntos y estrellas de cuatro puntas, repartidas dentro del hueco y sobre la boca.
+func _soltar_motas_raro() -> void:
+	var cuerpo := _cuerpo as MeshInstance3D
+	if cuerpo == null or cuerpo.mesh == null or VfxCalidad3D.sin_motas:
+		return
+	var h: Dictionary = _hueco_cuerpo(cuerpo)
+	var boca: float = float(h["techo"])
+	var base: float = lerpf(float(h["suelo"]), boca, 0.55)
+	var medio: Vector2 = h["abajo"]
+	var centro: Vector2 = h["centro"]
+	var local: Transform3D = global_transform.affine_inverse() * cuerpo.global_transform
+	var pos: Vector3 = local * Vector3(centro.x, lerpf(base, boca + 0.08, 0.5), centro.y)
+	var caja := Vector3(medio.x * 0.85, (boca + 0.08 - base) * 0.5, medio.y * 0.8)
+	_emisor_raro(&"punto", pos, caja, MOTAS_RARO, MOTAS_RARO_TAM)
+	_emisor_raro(&"estrella", pos + Vector3(0.0, 0.03, 0.0), caja, MOTAS_RARO_ESTRELLAS, MOTAS_RARO_TAM_ESTRELLA)
+
+
+func _emisor_raro(forma: StringName, pos: Vector3, caja: Vector3, n: int, tam: float) -> void:
+	var gp := GPUParticles3D.new()
+	gp.amount = n
+	gp.lifetime = MOTAS_RARO_VIDA
+	gp.one_shot = true
+	gp.explosiveness = 0.75
+	gp.preprocess = MOTAS_RARO_ADELANTO
+	gp.local_coords = true
+	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = caja
+	pm.direction = Vector3.UP
+	pm.spread = 25.0
+	pm.initial_velocity_min = MOTAS_RARO_VEL * 0.3
+	pm.initial_velocity_max = MOTAS_RARO_VEL
+	pm.gravity = Vector3.ZERO
+	pm.scale_min = tam * 0.6
+	pm.scale_max = tam * 1.2
+	var curva := Curve.new()
+	curva.add_point(Vector2(0.0, 0.0))
+	curva.add_point(Vector2(0.15, 1.0))
+	curva.add_point(Vector2(0.65, 0.8))
+	curva.add_point(Vector2(1.0, 0.0))
+	var ct := CurveTexture.new()
+	ct.curve = curva
+	pm.scale_curve = ct
+	gp.process_material = pm
+	var q := QuadMesh.new()
+	q.material = _material_mota(forma)
+	gp.draw_pass_1 = q
+	gp.position = pos
+	add_child(gp)
+	gp.emitting = true
+	var tw: Tween = gp.create_tween()
+	tw.tween_interval(MOTAS_RARO_VIDA + 0.3)
+	tw.tween_callback(gp.queue_free)
+
+
+## Blanco en el centro y cian alrededor; la estrella, cuatro puntas finas. Textura generada (sin PNG).
+static func _material_mota(forma: StringName) -> StandardMaterial3D:
+	if _mat_motas.has(forma):
+		return _mat_motas[forma]
+	const LADO: int = 48
+	var img := Image.create(LADO, LADO, false, Image.FORMAT_RGBA8)
+	for y in LADO:
+		for x in LADO:
+			var p: Vector2 = (Vector2(x + 0.5, y + 0.5) / LADO - Vector2(0.5, 0.5)) * 2.0
+			var d: float = p.length()
+			var a: float = clampf((0.75 - d) * 2.2, 0.0, 1.0)
+			if forma == &"estrella":
+				var punta: float = sqrt(absf(p.x)) + sqrt(absf(p.y))      # astroide: cuatro puntas
+				a = maxf(clampf((1.0 - punta) * 5.0, 0.0, 1.0), clampf((0.3 - d) * 3.0, 0.0, 1.0))
+			var color: Color = Color.WHITE.lerp(COLOR_BRILLO, clampf(d * 2.0 - 0.2, 0.0, 1.0))
+			img.set_pixel(x, y, Color(color, a))
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.albedo_color = Color(1.5, 1.5, 1.5)          # HDR: el bloom las recoge
+	_mat_motas[forma] = m
+	return m
+
 
 func _motas_color(padre: Node3D, pos: Vector3, n: int, vida: float, tam: float, vel: float, dentro: bool = false, continuo: bool = false, radio: float = 0.1, direccion: Vector3 = Vector3.UP, abanico: float = 40.0) -> GPUParticles3D:
 	if calidad == "comun":

@@ -153,7 +153,7 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##              piedra 3). Modelo `roca_est[_musgo|_magma]_<forma>` (mediana) o `piedra_est[…]_<forma>` (pequeña); `forma` fuera del tamaño pedido = el de por defecto. Mismas señales y condiciones que `bloque`.
 ##              Las rocas GRANDES (roca_est_0 y 4) siguen siendo muro: no se piden aquí. Una placa `pulsador modo=presencia peso=<n>` solo se pisa con ≥ n de peso encima (la jugadora no cuenta)
 ##   cofre      cera=<dosis de fuego sostenido> con abierto=<flag> guarda la fusión en <flag>.cera. Tras abrir se lee papel=<texto> con titulo=<texto> y lectura=<flag>.
-##   cofre      aparece_si=<expresión de si=> (siempre)  abierto=<flag>  modelo=legendario|epico   CofrePuzle (C3): un Cofre3D (arte/piezas/cofre.tscn) en x,y. Con `abierto` ya puesta al
+##   cofre      aparece_si=<expresión de si=> (siempre)  abierto=<flag>  modelo=legendario|epico|raro   CofrePuzle (C3): un Cofre3D (arte/piezas/cofre.tscn; `modelo=raro` = cofre_raro.tscn, apertura de pestillo, sin columna de luz ni ceremonia) en x,y. Con `abierto` ya puesta al
 ##              montar nace ABIERTO; si no, oculto hasta que `aparece_si` se cumpla (se reevalúa cada 0,2 s y al cambiar cualquier flag) y
 ##              entonces APARECE cerrado (con efecto; si ya se cumplía al montar, sin efecto). El jugador lo abre con E a ≤ 2,7 u; al acabar
 ##              de abrirse pone la flag `abierto`. 22/12: `fragil=si` = una explosión que lo alcance cerrado lo revienta y se pierde el premio (condición y señal `roto`). Sin `aparece_si` nace cerrado

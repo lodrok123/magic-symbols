@@ -132,7 +132,7 @@ const MEDIDA_ANCHO: Dictionary = {"fogata": S * 0.6, "puente": S * 1.05, "puente
 	"muro_agrietado": S * 0.96, "boca_cueva": S * 2.0, "llave_pequena": 0.35,
 	"labio_cascada": S,      # 24/10: el borde de la cornisa de la cascada, una casilla de largo
 		# 23/10 · hoja «recompensas» (PROMPTS_CUEVA D2): por ancho del prompt (el alto sale de la proporción del modelo: 1,28 y 0,8). La placa, 1,8 × 1,8.
-		"cofre_legendario": 1.6, "cofre_epico": 1.1, "placa_presion_cueva": 1.8,
+		"cofre_legendario": 1.6, "cofre_epico": 1.1, "cofre_raro": 0.95, "placa_presion_cueva": 1.8,
 		"bloque_enlace": 1.0,    # 23/10: pulso. El prompt pedía un cubo de 1,0; el modelo es una losa (1,0 × 0,7 × 1,0), así que se mide por ancho
 	"baldosa_guardado": S * 0.85,
 	# Canales de ruinas (enderezados en el GLB). Mismo factor de escala los dos (el codo mide 0,439 de ancho frente a 0,493 del recto).

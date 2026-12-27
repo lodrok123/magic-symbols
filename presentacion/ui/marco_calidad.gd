@@ -3,6 +3,7 @@ extends RefCounted
 
 ## MARCOS POR CALIDAD PARA LOS ICONOS DE OBJETO (24/10; PLAN_PULSO_RESONANTE §7, referencia Zelda: Echoes of Wisdom).
 ##   común       marco sobrio: un filo fino gris cálido, sin brillo.
+##   raro        (27/12) marco azul con un resplandor corto y QUIETO: más sobrio que el épico.
 ##   épico       marco morado con brillo interior y exterior suave, y un latido lento del borde.
 ##   legendario  marco dorado con bisel (filo oscuro por fuera, claro por dentro), remaches en las cuatro esquinas, brillo cálido
 ##               y un destello que recorre el borde de vez en cuando.
@@ -35,6 +36,8 @@ const REMACHE_RADIO_PX: float = 2.3
 const MARCOS: Dictionary = {
 	"comun": {"grosor": 2.0, "filo_ext": Color(0.50, 0.46, 0.40, 1.0), "filo_int": Color(0.74, 0.70, 0.63, 1.0),
 		"brillo_in": Color(1, 1, 1, 0.0), "brillo_out": Color(0, 0, 0, 0.0), "ancho_in": 0.0, "remaches": false},
+	"raro": {"grosor": 2.5, "filo_ext": Color(0.10, 0.34, 0.68, 1.0), "filo_int": Color(0.45, 0.76, 1.0, 1.0),
+		"brillo_in": Color(0.30, 0.68, 1.0, 0.30), "brillo_out": Color(0.30, 0.68, 1.0, 0.22), "ancho_in": 5.0, "remaches": false},
 	"epico": {"grosor": 3.0, "filo_ext": Color(0.42, 0.18, 0.72, 1.0), "filo_int": Color(0.78, 0.52, 1.0, 1.0),
 		"brillo_in": Color(0.70, 0.40, 1.0, 0.55), "brillo_out": Color(0.70, 0.40, 1.0, 0.45), "ancho_in": 7.0, "remaches": false},
 	"legendario": {"grosor": 3.0, "filo_ext": Color(0.62, 0.40, 0.08, 1.0), "filo_int": Color(1.0, 0.92, 0.55, 1.0),
@@ -52,9 +55,10 @@ static func normalizar(cal: String) -> String:
 	return cal if MARCOS.has(cal) else Objetos.CALIDAD_COMUN
 
 
-## ¿La calidad lleva animación? (común no: así los huecos sin brillo no gastan redibujados).
+## ¿La calidad lleva animación? (común y raro no: así los huecos quietos no gastan redibujados).
 static func anima(cal: String) -> bool:
-	return normalizar(cal) != Objetos.CALIDAD_COMUN
+	var k: String = normalizar(cal)
+	return k != Objetos.CALIDAD_COMUN and k != Objetos.CALIDAD_RARO
 
 
 
@@ -191,7 +195,7 @@ static func dibujar(c: CanvasItem, r: Rect2, cal: String, t: float = -1.0) -> vo
 	if t < 0.0:
 		t = float(Time.get_ticks_msec()) / 1000.0
 	c.draw_style_box(estilo(k), r)
-	if k == Objetos.CALIDAD_COMUN:
+	if not anima(k):
 		return
 	var m: Dictionary = MARCOS[k]
 	var grosor: float = float(m["grosor"])
