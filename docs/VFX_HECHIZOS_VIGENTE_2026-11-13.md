@@ -1,10 +1,12 @@
-# VFX de hechizos: cómo se dibuja hoy (13/11/2026)
+# VFX de hechizos: cómo se dibuja hoy
+
+> Puesto al día el 27/12/2026 contra el código y DECISIONES_VIGENTES.
 
 La guía de entrada al dibujo de los hechizos. Sustituye, como descripción de lo que hay, a los apartados 7 y 7 bis de `COMO_SE_GENERA_UN_HECHIZO.md`, que se quedaron en el 7/11 (antes del gas, el humo por regla y las chispas). La cadena de la lógica (glifos → `Hechizo` → `HechizoVivo`) sigue estando allí y no se repite aquí.
 
 Qué casilla dibuja quién, elemento por elemento, está en `VFX_MATRIZ_COBERTURA_2026-11-13.md`.
 
-Escrita leyendo el código del 13/11 (`main`, bd03f739). No se ha lanzado el juego para comprobarla.
+Escrita leyendo el código; no se ha lanzado el juego para comprobarla.
 
 ## 1. La regla
 
@@ -114,12 +116,13 @@ Todos en `[magic_symbols]` de `project.godot`:
 | ajuste | valor hoy | qué hace |
 |---|---|---|
 | `vfx_procedural` | true | enciende los toys |
-| `vfx_procedural_elementos` | `fuego,agua,rayo,magma,viento,tierra` | para qué elementos. El hielo no está |
+| `vfx_procedural_elementos` | `fuego,agua,hielo,rayo,magma,viento,tierra` | para qué elementos |
 | `vfx_haz_gas` | true | gas en el haz de fuego |
 | `vfx_haz_gas_agua` | true | gas en el haz de agua |
 | `vfx_haz_gas_viento` | true | gas en el haz de viento |
 | `vfx_haz_gas_rayo` | true | gas en el haz de rayo |
 | `vfx_haz_gas_reaccion_acotada` | true | 26/12: el choque del haz de gas reacciona según el objeto golpeado y la potencia del hechizo (`docs/HAZ_GAS_REACCION_2026-12-26.md`); false = la reacción entera de antes |
+| `vfx_haz_gas_identidad` | true | 26/12: identidad de cada elemento en el dibujo del haz de gas, sin tocar la simulación (`docs/HAZ_GAS_IDENTIDAD_2026-12-26.md`); false = el dibujo de antes |
 | `vfx_rayo_revisado` | true | la versión revisada del rayo |
 | `vfx_viento_revisado` | true | el viento de cintas (`viento_corrientes.gd`) |
 
@@ -155,6 +158,5 @@ Cómo se comprueba (pruebas, capturas y laboratorios) sigue en `COMO_SE_GENERA_U
 | el port del gas | `HAZ_GAS_PORT_2026-11-09.md`, `HAZ_FUEGO_VS_DEMO_2026-11-09.md` |
 | gas de viento, rayo y agua | `GAS_VIENTO_RAYO_2026-11-11.md` |
 | técnicas del repo de gas para otros elementos | `TECNICAS_REPO_GAS_OTROS_ELEMENTOS_2026-11-10.md` |
-| el primer enganche de los toys | `ENGANCHE_VFX_TOY_2026-11-02.md` |
 | humo toon | `HUMO_TOON_2026-11-06.md` |
 | estados del suelo y reacciones | `ESTADOS_SUELO.md`, `REACCIONES_ENTORNO_2026-11-06.md` |

@@ -1,6 +1,8 @@
 # Viento y rayo con el gas volumétrico (y dónde queda el agua) — 11/11/2026
 
-Origen de la técnica: https://github.com/lejrimostfa/force-field-vfx-threejs (MIT). El port está en `laboratorios/haz_gas/` (`docs/HAZ_GAS_PORT_2026-11-09.md`) y el catálogo
+> Puesto al día el 27/12/2026 contra el código y DECISIONES_VIGENTES. Después de este documento llegaron la reacción acotada del choque (`HAZ_GAS_REACCION_2026-12-26.md`) y la identidad de cada elemento en el dibujo (`HAZ_GAS_IDENTIDAD_2026-12-26.md`).
+
+Origen de la técnica: https://github.com/lejrimostfa/force-field-vfx-threejs (MIT). El port está en `presentacion/vfx/haz_gas/` (`docs/HAZ_GAS_PORT_2026-11-09.md`) y el catálogo
 de técnicas, en `docs/TECNICAS_REPO_GAS_OTROS_ELEMENTOS_2026-11-10.md`. Este documento añade dos elementos al MISMO solver, sin fork: **viento** y **rayo**. El **agua** ya
 estaba (entrada 468 del diario) y no se ha tocado.
 
@@ -81,7 +83,7 @@ Sin cambios: es el modo agua del 10/11, que ya está de serie. Lo pendiente sigu
 `VfxToyJuego._haz` → `HazGasJuego.haz(h, hz, suelo, vida, "viento" | "rayo")`, igual que fuego y agua: el dominio sale del Hechizo real (largo = alcance, ancho, altura de la
 mano) y del primer tope de la lógica, contra las casillas, enemigos y bloques reales. Solo dibuja: daño, alcance y choques los sigue decidiendo `HechizoVivo`.
 
-- Ajustes nuevos, **apagados de serie**: `magic_symbols/vfx_haz_gas_viento` y `magic_symbols/vfx_haz_gas_rayo`. Apagados (o sin GPU, o con el tope de 2 gases lleno) sale el
+- Ajustes `magic_symbols/vfx_haz_gas_viento` y `magic_symbols/vfx_haz_gas_rayo`, **encendidos de serie**. Apagados (o sin GPU, o con el tope de 2 gases lleno) sale el
   VientoToy / RayoToy de siempre.
 - Con gas, el VientoToy se esconde entero y del RayoToy quedan solo sus luces.
 - Solo la figura **haz**. Proyectil, muro, pilar y barrera siguen con sus toys.
@@ -90,14 +92,12 @@ mano) y del primer tope de la lógica, contra las casillas, enemigos y bloques r
 
 - Lab: `laboratorios/LabVfxComparativa3D.tscn`, **Z** hasta VIENTO o RAYO y **Mayús+F12** (esfera) → otra vez (muro) → otra vez sale. Dentro: **B** obstáculo, **C** cámara,
   ESPACIO chorro, U/J largo, I/K alto, O/L ancho.
-- Capturas del lab: `godot --path . --resolution 1280x720 --script res://herramientas/captura_gas_elementos.gd` → `docs/capturas/vfx_en_juego/haz_gas_elementos/`
-  (`<elemento>_<muro|esfera|nada>_<lateral|juego>.png` y `_corte.png` con el chorro recién cortado).
 - Prueba y capturas en el Bosque 01 con hechizos reales: `godot --path . --resolution 1280x720 --script res://herramientas/prueba_haz_gas_viento_rayo.gd`
   (`<elemento>_<aire|muro>_juego.jpg` y `_lateral.jpg` en la misma carpeta, más `rayo_cuerpo_juego.jpg` y `rayo_destello_juego.jpg`; al final imprime la tabla
   `COSTE` de los cuatro haces; `-- <carpeta> --sin-costes` se la salta).
 - 11/11 (3070): en el lab, con el gas de RAYO puesto, **G** lanza un solo destello (hechizo de 0,1 s); ESPACIO vuelve al chorro de siempre. Con la ESFERA la rama
   salta a la esfera (hace de cuerpo).
-- Antes / después en la 3070: `docs/capturas/vfx_en_juego/haz_gas_elementos/antes_3070/` y `despues_3070/` (`lab/` = captura_gas_elementos, `juego*/` = las pruebas
+- Antes / después en la 3070: `docs/capturas/vfx_en_juego/haz_gas_elementos/antes_3070/` y `despues_3070/` (`lab/` = las del lab, `juego*/` = las pruebas
   en el Bosque), y la hoja `HOJA_RESUMEN_3070.png` (fuego, agua, viento y rayo; al aire y contra el muro; cámara del juego en el Bosque y en el lab).
 
 ## 5. Coste
@@ -122,7 +122,7 @@ la columna «rango» son las tres pasadas de la tabla `COSTE` de `prueba_haz_gas
 | Rayo | aire | 0,28 | 0,12 | 0,16 | 59 | 116 | 0,3–0,4 |
 | Rayo | muro | 0,27 | 0,16 | 0,11 | 59 | 116 | 0,2–0,3 |
 
-**En el lab** (LabVfxComparativa3D, haz de referencia de 3 m, vista «juego», 1280 × 720; `captura_gas_elementos`, «aire» = obstáculo nada, «muro» = el muro de
+**En el lab** (LabVfxComparativa3D, haz de referencia de 3 m, vista «juego», 1280 × 720; «aire» = obstáculo nada, «muro» = el muro de
 prueba de 1 × 2,4 × 0,3 m):
 
 | Haz | Aire | Muro | fps desde 60 (aire / muro) | fps desde 120 (aire / muro) |
@@ -176,13 +176,12 @@ acababa bajo la mano y el agua pasaba por encima; ahora, solo para el agua, la c
 → 51 %). El fuego, el viento y el rayo siguen viendo el muro bajo como antes.
 
 **Queda.**
-- Que Pablo decida si enciende viento y rayo de serie (siguen apagados).
+- Viento y rayo están encendidos de serie (ver §3).
 - Viento: detrás del muro del lab queda una mancha de polvo (la regla de la demo con el aire que rodea el muro); se puede bajar si molesta. El muro de tierra de las
   pruebas del Bosque casi no se ve en las capturas (es bajo y se hunde), así que el abanico se lee mejor en el lab.
 - Agua: con el muro bajo el agua ahora se queda delante aunque el muro visible sea más bajo que la mano (es lo que dice la lógica); si se prefiere que salpique por
   encima, es quitar `AGUA_TOPE_SOBRE_MANO_CAS`.
 - Coste medido con otras sesiones de Godot usando la misma GPU (de ahí los rangos). Sin medir en gama media.
-- `prueba_rayo_toy`: 16 fallos y un error de índice, IGUAL antes y después (vienen de main, no se han mirado aquí).
 
 ## 7. Choque con identidad y viento hacia la referencia de Pablo (11/11, noche; rama `claude/gas-choque-viento`)
 
@@ -226,7 +225,7 @@ algo (`CHOQUE`, en `mundo_lo.w` del UBO: 0 si el obstáculo es «nada»).
 | Rayo | aire / muro | 0,28 / 0,27 | 0,24 / 0,18 |
 
 Dentro del ruido de una pasada. Las marcas miden simulación + chispas (compute) + volumen; el dibujo de los quads de las chispas no está en ellas. En el lab
-(`captura_gas_elementos`, más ruidoso) el viento queda en el mismo rango: esfera 1,46–1,53 ms antes y 0,68–1,12 después; muro 2,32–2,64 antes y 2,45–2,73 después (los lazos solo se evalúan cerca del contacto). Capturas antes / después en `docs/capturas/vfx_en_juego/haz_gas_elementos/choque_viento/`.
+(más ruidoso) el viento queda en el mismo rango: esfera 1,46–1,53 ms antes y 0,68–1,12 después; muro 2,32–2,64 antes y 2,45–2,73 después (los lazos solo se evalúan cerca del contacto). Capturas antes / después en `docs/capturas/vfx_en_juego/haz_gas_elementos/choque_viento/`.
 
 **Cómo verlo.** Lab: `LabVfxComparativa3D`, Z hasta RAYO / AGUA / VIENTO, Mayús+F12 (esfera), otra vez (muro), otra vez sale; B obstáculo, C cámara, ESPACIO suelta y
 vuelve a dar el chorro (la disolución del viento se ve al soltar).
@@ -234,12 +233,6 @@ vuelve a dar el chorro (la disolución del viento se ve al soltar).
 **Pruebas nuevas.** `prueba_haz_gas_viento_rayo`: las chispas del choque del rayo son AZULES y nada naranja; las del viento, nada naranja. `prueba_haz_gas_agua`: las
 gotas del choque son turquesa y nada naranja. Las chispas se aíslan con tres fotos en pausa (con chispas y dos sin ellas: lo que cambia entre las dos sin chispas es la escena y no cuenta) y solo junto a las chispas vivas proyectadas
 (`colores_chispas`).
-
-**Resultado (3070).** Con ventana a 0: `prueba_haz_gas_juego`, `prueba_gas_haz`, `prueba_haz_gas_agua`, `prueba_haz_gas_viento_rayo`. Headless a 0: `prueba_vfx_toy`,
-`prueba_haz_fuego_ideas`, `prueba_vfx_en_juego`, `prueba_agua_toy`, `prueba_lab_vfx_toys`; `prueba_rayo_toy` 16 fallos, los de main.
-
-**Queda.** Que Pablo vea la hoja y diga si el vórtice y el brillo de la mano se leen como aire o hay que bajarlos (`toon_viento.anillos` / `mano`); en la cámara del juego
-los lazos se ven casi de canto (se leen mejor desde arriba); los mechones y las hojas juntos pueden ser demasiados puntos alrededor del choque.
 
 ## 8. Refuerzo del viento (11/11, noche; Pablo: «Refuerza el viento»)
 
@@ -268,12 +261,6 @@ cintas se evalúan en cada paso del raymarch); fuego, agua y rayo sin cambios (3
 0,4–1,3 ms y contra la esfera o el muro 1,9–4,2 ms (muy ruidoso: otra sesión usaba la GPU).
 Capturas de ahora en `docs/capturas/vfx_en_juego/haz_gas_elementos/viento_refuerzo/` (las de antes del refuerzo son las `choque_viento/despues/`).
 
-**Resultado (3070).** Con ventana a 0: `prueba_haz_gas_viento_rayo`, `prueba_haz_gas_juego`. Headless a 0: `prueba_vfx_toy`, `prueba_haz_fuego_ideas`,
-`prueba_vfx_en_juego`, `prueba_agua_toy`, `prueba_lab_vfx_toys`; `prueba_rayo_toy` 16 (los de main).
-
-**Queda.** Los trozos al soltar salen algo recortados (bordes del ruido); el coste del viento sube a ~0,6 ms en el juego (las cintas en cada paso); si molesta, acotar
-las cintas a un cilindro alrededor del eje antes de evaluarlas.
-
 ## 9. Mixto: el haz de la 481 con el choque de la 482 (11/11, noche; Pablo, tras verlo en el lab: «deja el impacto como ahora pero el haz como sin el refuerzo»)
 
 Se combinan las dos versiones con INTERRUPTORES (nada se borra; Pablo puede volver al refuerzo):
@@ -293,25 +280,20 @@ Hoja: `docs/capturas/vfx_en_juego/haz_gas_elementos/HOJA_VIENTO_MIXTO.png` (481,
 juego). Capturas en `.../haz_gas_elementos/viento_mixto/`.
 **Coste.** Con el interruptor apagado no se evalúan las cintas, así que el viento vuelve al coste de la 481 más los lazos. La pasada de `COSTE` de esta vez se hizo con
 la GPU ocupada por otro programa (el fuego daba 7,2 / 6,3 ms frente a 2,6–3,0 de siempre), así que solo vale en proporción: viento 0,44 / 1,19 ms (aire / muro),
-agua 2,0 / 2,3, rayo 0,23 / 0,21, fuego 7,2 / 6,3. En el lab (`captura_gas_elementos`), viento al aire 0,22–0,61 ms y contra la esfera 0,62–1,25 ms, lo mismo que la 481.
-
-**Pruebas.** Con ventana: `prueba_haz_gas_viento_rayo` a 0. `prueba_haz_gas_juego` dio 1 fallo (dragón: «chorro limpio y caliente en su primer tramo», T_eje 0,81) con
-la GPU ocupada (12 ms por haz de fuego). Es el mismo caso sensible al reloj real de la 479, y da el MISMO fallo con el código de main sin este cambio (036d8444, misma
-pasada): el fuego no se ha tocado (todo lo nuevo va tras `VIENTO`). Hay que repetirla con la GPU libre. Headless a 0: `prueba_vfx_toy`, `prueba_haz_fuego_ideas`,
-`prueba_vfx_en_juego`, `prueba_agua_toy`, `prueba_lab_vfx_toys`; `prueba_rayo_toy` 16 (los de main).
+agua 2,0 / 2,3, rayo 0,23 / 0,21, fuego 7,2 / 6,3. En el lab del gas, viento al aire 0,22–0,61 ms y contra la esfera 0,62–1,25 ms, lo mismo que la 481.
 
 ## Tamaño de los haces (12/11): básico a la mitad, máximo como antes
 
 Pablo: «reduce el tamaño en general en todos los haces... aproximadamente un 50 %, así tenemos espacio para que en valores máximos esté como está ahora mismo cada
 haz». Solo dibujo: el largo (alcance) y la lógica (daño, choques, colisiones de `HechizoVivo`) no cambian; `prueba_hechizo_golden` sigue a 0.
 
-**Qué movía el tamaño.** Nada del hechizo. El radio del haz era fijo (`Hechizo.HAZ_ANCHO` 0,35 m × casilla / 2 = 0,40 m, en `FuegoToy.describir`). Solo el alcance
-dependía de la receta (ᛁ: 3 m-casilla con una, +1 por cada ᛁ más, tope 6). En el gas, la escala transversal M = R1 / 0,8 sale de ese radio relativo al largo, así que
+**Qué movía el tamaño.** El radio del haz era fijo (`Hechizo.HAZ_ANCHO` 0,35 m × casilla / 2 = 0,40 m, en `FuegoToy.describir`).
+En el gas, la escala transversal M = R1 / 0,8 sale de ese radio relativo al largo, así que
 en metros la masa (M · s = 0,76 m) era la misma para cualquier receta. Los semiejes, ᛏ y los niveles no llegan al haz.
 
 **El mando.** `HazGas.escala_de(h)` da k, la escala transversal respecto al tamaño de antes. Sale de la POTENCIA de la receta, `Hechizo.n_glifos` (glifos sin contar el
 elemento, la misma cuenta que la tinta): mínimo 1 (la ᛁ), máximo `Hechizo.MAX_GLIFOS` = 6. Es lineal:
-k = `ESCALA_BASE` + (`ESCALA_MAX` − `ESCALA_BASE`) · (n − 1) / 5, o sea 0,5 · 0,6 · 0,7 · 0,8 · 0,9 · 1,0. Los tres valores están arriba de `laboratorios/haz_gas/haz_gas.gd`:
+k = `ESCALA_BASE` + (`ESCALA_MAX` − `ESCALA_BASE`) · (n − 1) / 5, o sea 0,5 · 0,6 · 0,7 · 0,8 · 0,9 · 1,0. Los tres valores están arriba de `presentacion/vfx/haz_gas/haz_gas.gd`:
 `ESCALA_BASE` (0,5), `ESCALA_MAX` (1,0) y `ESCALA_GLIFOS_MIN` (1).
 
 **Qué escala con k.**
@@ -366,17 +348,6 @@ fuego se rompe.
 **Límites.**
 - El agua básica se ve más pequeña que la mitad: el 12 % de los píxeles del máximo, aunque el choque mide el 58 % en metros. El toon pinta la superficie por umbral, y con la mitad de radio llega menos agua a la lámina.
 - El abanico del viento queda en el 41 %.
-**Pruebas.**
-- Con ventana, todas a 0: `prueba_haz_tamano` (nueva), `prueba_gas_haz` (y `-- barrido`), `prueba_haz_gas_juego`, `prueba_haz_gas_agua` y `prueba_haz_gas_viento_rayo`.
-- Sin ventana, todas a 0: `prueba_hechizo_golden`, `prueba_haz`, `prueba_vfx_toy`, `prueba_haz_fuego_ideas`, `prueba_vfx_en_juego`, `prueba_agua_toy`, `prueba_lab_vfx_toys` y `prueba_haz_tamano`.
-
-Umbrales que codificaban el tamaño de antes, y cómo quedan:
-- `prueba_vfx_toy` y `prueba_vfx_en_juego`: el radio del haz es ahora `HAZ_ANCHO` / 2 × `HazGas.escala_de(h)`.
-- `prueba_haz_gas_juego`, «chorro limpio y caliente en su primer tramo»:
-  - Al aire, el haz fino se enfría antes y su eje lleva 0,13 de hollín frente a 0,16 en la punta. No cumplía «eje < punta / 1,5».
-  - Ahora también vale si el hollín del eje está por debajo de 0,25. El toon solo dibuja humo con hollín > 0,47 (umbral_humo 0,9 / 1,9).
-  - En la captura lateral, el chorro sale limpio.
-
 ## 10. El choque del viento ENVUELVE el obstáculo (13/11; Pablo: «los jirones se aglutinan delante, deberían envolver el elemento»)
 
 Referencia: un vídeo de Pablo, solo como referencia visual (no se ha copiado nada). En él, los lazos rodean la esfera: están centrados en ella, son un poco más

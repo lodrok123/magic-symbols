@@ -1,5 +1,7 @@
 # Inventario de assets traídos de Unreal — 26/11/2026
 
+> Puesto al día el 27/12/2026: esta es la foto del 26/11, generada por `tools/inventario_assets_unreal.py`; faltan los packs traídos después.
+
 Generado por `python tools/inventario_assets_unreal.py` (se puede repetir: lee el índice, las piezas y las tablas del juego). Una fila por pieza en [`docs/fab_ue/inventario_piezas.tsv`](fab_ue/inventario_piezas.tsv). Las reglas de bioma y uso son de Claude (por nombre, categoría y tamaño) y están **sin ver pieza a pieza en pantalla**: Pablo decide.
 
 Tamaños en **u de juego** (la caja ya lleva la escala 0,575; 1 casilla = 2,3 u = 4 m). «Visible» = a tamaño nativo desde la cámara cenital inclinada: **no** < 0,25 u, **poco** < 0,6 u, **sí** el resto (el juego reescala algunas con `MEDIDAS`, p. ej. las margaritas a 2,3 u de manto).
