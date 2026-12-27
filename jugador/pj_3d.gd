@@ -55,6 +55,9 @@ const SINONIMOS: Dictionary = {
 	"trazar": ["trazar"],
 	"clavar": ["clavar"],
 	"lanzar": ["lanzar"],         # el gesto de lanzar la bola de veneno con el bastón (AnimacionesChaman)
+	# 27/12/2026: chamán (acechar, ritual_roto, huir y las alternativas trazar_bajo y clavar_dos_manos) y druida (los demás); ver AnimacionesChamanDruida.
+	"acechar": ["acechar"], "ritual_roto": ["ritual_roto"], "huir": ["huir"], "trazar_bajo": ["trazar_bajo"], "clavar_dos_manos": ["clavar_dos_manos"],
+	"asomar": ["asomar"], "lanzar_alto": ["lanzar_alto"], "disparar": ["disparar"], "retirada": ["retirada"], "correr_agachado": ["correr_agachado"],
 	# Gólem de piedra (28/10): clips generados por AnimacionesGolem. `expuesto`: cae de rodillas con el núcleo a la vista y se levanta; `resbalar`: cae de espaldas (queda tumbado; `levantarse` lo incorpora).
 	"expuesto": ["expuesto"],
 	"resbalar": ["resbalar"],
@@ -110,7 +113,12 @@ const INSTANTE_CLIP: Dictionary = {"abrir_cofre": 1.4, "agacharse": 1.75, "levan
 	"abrir_cofre_pequeno": 0.53, "romper_objeto": 0.45}
 ## Lo mismo por MODELO (id del personaje -> rol -> segundo del clip a velocidad 1): el gólem de piedra golpea el suelo con el puño a los AnimacionesGolem.INSTANTE_GOLPE s de `attack` (medido con herramientas/prueba_golem_anim.gd) y queda de rodillas a T_EXPUESTO_ABAJO s de `expuesto`.
 const INSTANTE_CLIP_MODELO: Dictionary = {"golem_piedra": {"attack": AnimacionesGolem.INSTANTE_GOLPE, "expuesto": AnimacionesGolem.T_EXPUESTO_ABAJO},
-	"goblin_chaman": {"clavar": AnimacionesChaman.INSTANTE_CLAVAR, "lanzar": AnimacionesChaman.INSTANTE_LANZAR}}   # el chamán clava el bastón en el suelo a los INSTANTE_CLAVAR s de `clavar`
+	"goblin_chaman": {"clavar": AnimacionesChaman.INSTANTE_CLAVAR, "lanzar": AnimacionesChaman.INSTANTE_LANZAR,   # el chamán clava el bastón en el suelo a los INSTANTE_CLAVAR s de `clavar`
+		# 27/12/2026: instantes clave de los clips de AnimacionesChamanDruida.
+		"acechar": AnimacionesChamanDruida.INSTANTE_ACECHAR, "ritual_roto": AnimacionesChamanDruida.INSTANTE_RITUAL_ROTO, "huir": AnimacionesChamanDruida.INSTANTE_HUIR,
+		"asomar": AnimacionesChamanDruida.INSTANTE_ASOMAR, "lanzar_alto": AnimacionesChamanDruida.INSTANTE_LANZAR_ALTO, "disparar": AnimacionesChamanDruida.INSTANTE_DISPARAR,
+		"retirada": AnimacionesChamanDruida.INSTANTE_RETIRADA, "correr_agachado": AnimacionesChamanDruida.INSTANTE_CORRER_AGACHADO, "trazar_bajo": 1.25,
+		"clavar_dos_manos": AnimacionesChaman.INSTANTE_CLAVAR}}
 
 ## Qué clip de lanzar va con cada forma de Vfx3D.FORMAS (la tabla `anim_cast` de DISENO_FUTURO §0b): el rol de
 ## SINONIMOS que se busca en el GLB. Elegidos mirando los clips de la elfa: proyectil = lanzamiento al frente
@@ -476,6 +484,10 @@ func _poner_clips_de_familia(glb_id: String) -> AnimationPlayer:
 		var propios: Dictionary = AnimacionesChaman.construir(sk_c, String(_modelo.get_path_to(sk_c)) + ":")
 		for nombre in propios:
 			clips[nombre] = propios[nombre]
+		# 27/12/2026: los del chamán y el druida (algunos son capas sobre el Running / Walking ya traducidos).
+		var otros: Dictionary = AnimacionesChamanDruida.construir(sk_c, String(_modelo.get_path_to(sk_c)) + ":", clips)
+		for nombre in otros:
+			clips[nombre] = otros[nombre]
 	elif glb_id == AnimacionesGolem.GLB:
 		# Gólem de piedra: todos sus clips (golpe con los dos puños incluido) se generan por código; no hay familia de la que traerlos.
 		var sk_g: Skeleton3D = sks[0] as Skeleton3D
@@ -1559,6 +1571,7 @@ func soltar_flecha_visual(respaldo: Vector3) -> Vector3:
 
 
 func _process(delta: float) -> void:
+	_actualizar_agarre_baston(delta)
 	_actualizar_cabeza(delta)
 	_actualizar_inclinacion(delta)
 	_actualizar_equipo_solo_en()
@@ -3230,6 +3243,48 @@ func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forz
 	if _arbol.pedir(estado_de(nombre), clip, opciones):
 		animacion_actual = nombre
 		_desde_frac = f
+		if id == "goblin_chaman":
+			_baston_segun_clip(nombre)
+
+
+## 27/12/2026: AGARRE DESLIZANTE del bastón: a qué distancia de la punta lo coge la mano derecha (algunos clips lo cogen más abajo que Equipo3D.BASTON_CHAMAN_AGARRE).
+## Desplaza la pieza a lo largo de su eje (+Z del hueso) en la transformación que usa PiezaApoyada3D al agarrar; plantado no cambia. `ya` = sin mezcla (capturas).
+const VEL_AGARRE: float = 1.6      ## u/s del deslizamiento (27/12/2026)
+var _agarre_baston: float = Equipo3D.BASTON_CHAMAN_AGARRE
+var _agarre_meta: float = Equipo3D.BASTON_CHAMAN_AGARRE
+
+
+func poner_agarre_baston(distancia: float, ya: bool = false) -> void:
+	_agarre_meta = distancia
+	if ya:
+		_actualizar_agarre_baston(100.0)
+
+
+func _actualizar_agarre_baston(delta: float) -> void:
+	if is_equal_approx(_agarre_baston, _agarre_meta):
+		return
+	_agarre_baston = move_toward(_agarre_baston, _agarre_meta, VEL_AGARRE * delta)
+	for p in _equipo:
+		if is_instance_valid(p) and p.get_parent() != null:
+			var ap := p.get_parent().get_node_or_null("Apoyo") as PiezaApoyada3D
+			if ap != null:
+				ap.poner_agarre(_agarre_baston, Equipo3D.BASTON_CHAMAN_AGARRE)
+
+
+## 27/12/2026: los clips de AnimacionesChamanDruida llevan el bastón EN LA MANO: al pedirlos se agarra, y al salir a un clip de andar o reposo se vuelve a plantar
+## (solo si lo agarró esto: `trazar`, `clavar` y `lanzar` los siguen gobernando ChamanRitual y Chaman3D).
+var _baston_por_clip: bool = false
+
+
+func _baston_segun_clip(nombre: String) -> void:
+	_agarre_meta = AnimacionesChamanDruida.agarre_de(nombre)      # 27/12/2026: el agarre deslizante (se mezcla en _actualizar_agarre_baston)
+	if AnimacionesChamanDruida.ROLES.has(nombre):
+		agarrar_baston(true, MEZCLA_CLIPS)
+		_baston_por_clip = true
+	elif _baston_por_clip:
+		_baston_por_clip = false
+		if not AnimacionesChaman.ROLES.has(nombre):
+			agarrar_baston(false, 0.25)
 
 
 ## Lo que dura el clip de `nombre` (s) a su velocidad normal (la de VEL_CLIP si la tiene: la voltereta va al doble; y la de VEL_CLIP_PJ del personaje, 5/11: antes no contaba y

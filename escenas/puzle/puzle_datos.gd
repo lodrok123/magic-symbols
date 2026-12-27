@@ -367,6 +367,7 @@ const CLAVES: Dictionary = {
 	# B1 de PLAN_COMBATE (22/11): guerrero con coraza de elemento (`CorazaElemento3D`); de serie, de barro (la rompe la tierra).
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
 	"chaman": {"quieto": "b"},
+	"druida": {"quieto": "b"},              # 27/12: goblin del veneno (Druida3D)
 	"asesino": {"quieto": "b"},             # 1/12: goblin asesino (Combate3D.invocar_asesino)
 	"loberno": {"quieto": "b"},             # 5/12: loberno que SALTA (Combate3D.invocar_loberno, enemigos/loberno_salto.gd)
 	"elemental_jefe": {"quieto": "b", "epiteto": "nombre", "nombre": "nombre", "secuencia": "b", "aparicion": "s:suelo|muerte|dormido|sentado", "cierra": "celdas", "fila": "f", "radio": "f"},       # 1/12: el elemental del bosque como JEFE (Combate3D.invocar_elemental_jefe, enemigos/elemental_jefe.gd)

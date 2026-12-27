@@ -87,6 +87,10 @@ func _correr() -> void:
 			if not lib.has_animation(k):
 				lib.add_animation(k, traidos[k])
 		print("FUENTE de prueba: %d clips traídos (%s)" % [traidos.size(), ", ".join(traidos.keys())])
+	# 27/12/2026: en los clips del chamán y el druida el bastón va en la mano (en el juego lo agarra Pj3D al reproducir el rol).
+	for c in a[1].split(","):
+		if AnimacionesChamanDruida.ROLES.has(c):
+			pj.agarrar_baston(true, 0.0)
 	if a[1] == "?":
 		print("CLIPS de %s: %s" % [a[0], ", ".join(pj.lista_clips())])
 		quit()
@@ -97,6 +101,7 @@ func _correr() -> void:
 			print("FALTA ", clip)
 			continue
 		var an: Animation = pj._ap.get_animation(clip)
+		pj.poner_agarre_baston(AnimacionesChamanDruida.agarre_de(clip), true)      # 27/12/2026: cada clip coge el bastón a su altura
 		if n_gif > 0:
 			# MODO GIF: n fotogramas de tres cuartos, uno por archivo en <carpeta>/gif_fotogramas/<id>_<clip>_NN.png (herramientas/resumen_candidatos_kimodo.py los junta).
 			var dir_f: String = ProjectSettings.globalize_path(carpeta).path_join("gif_fotogramas")

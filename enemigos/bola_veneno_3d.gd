@@ -8,6 +8,7 @@ extends Node3D
 ## F4 (29/10): al estallar deja además una NUBE DE VENENO (`NubeVeneno3D`, `T_NUBE` s, el mismo radio que el charco) que envenena a quien se quede dentro y se deja empujar por el viento o quemar por el fuego.
 
 signal impacto(acerto: bool)
+signal cayo(destino: Vector3)          ## 27/12: ha llegado al suelo (no si la paró la burbuja, la piedra o la guardia): el druida siembra ahí su seta
 
 const DANO: float = 6.0
 const VENENO_DPS: float = 3.0
@@ -32,6 +33,11 @@ var aviso: AvisoAtaque3D = null
 var parada: bool = false
 var llego: bool = false
 var acerto: bool = false
+var t_nube: float = T_NUBE                          ## 27/12: s que dura SU nube (la del druida goblin, 6)
+var pila_s: float = 0.0                             ## 27/12: > 0, deja una pila de veneno de estos segundos (druida)
+var alto_arco: float = -1.0                         ## 27/12: ≥ 0, altura del arco de ESTE tiro (para salvar un muro); -1 = la de siempre
+var aspecto_druida: bool = false                    ## 27/12: tres anillos en vez del círculo naranja, e `ImpactoVeneno` al caer (ver `vestir_druida`)
+var anillos: AvisoAnillosVeneno = null
 var _malla: Node3D = null                           ## el cuerpo del vfx (núcleo + halo): se oculta al caer
 var vfx: NaturalezaProyectilToy = null
 var _luz: OmniLight3D = null
@@ -54,6 +60,14 @@ static func lanzar(en: Node, p_origen: Vector3, p_destino: Vector3, p_dueno: Nod
 	return b
 
 
+## 27/12: la bola del druida se ve distinta. El `AvisoAtaque3D` sigue ahí, sin dibujarse: manda en la esquiva a tiempo y en el sonido; los anillos duran y miden lo mismo.
+func vestir_druida() -> void:
+	aspecto_druida = true
+	if aviso != null and is_instance_valid(aviso):
+		aviso.visible = false
+		anillos = AvisoAnillosVeneno.crear(get_parent(), destino, RADIO, t_vuelo)
+
+
 func _construir() -> void:
 	# 5/11: aspecto de naturaleza (NaturalezaProyectilToy): núcleo claro, cuerpo verde, estela que sigue el arco y hojas que caen. La lógica no cambia.
 	vfx = NaturalezaProyectilToy.new()
@@ -72,7 +86,7 @@ func _construir() -> void:
 ## Punto del arco a la fracción `k` (0..1).
 func punto_en(k: float) -> Vector3:
 	var p: Vector3 = origen.lerp(destino, k)
-	var h: float = minf(ALTURA_ARCO * origen.distance_to(destino), ALTURA_ARCO_MAX)
+	var h: float = alto_arco if alto_arco >= 0.0 else minf(ALTURA_ARCO * origen.distance_to(destino), ALTURA_ARCO_MAX)
 	p.y += 4.0 * h * k * (1.0 - k)
 	return p
 
@@ -112,12 +126,15 @@ func _caer() -> void:
 		if d.length() <= RADIO and absf(jugador.position.y - destino.y) < Terreno3D.ALTO_NIVEL * 0.9:
 			acerto = true
 			Combate3D.golpe_sumicio(jugador, DANO, global_position, "veneno")
-			if Chaman3D.CHAMAN_V2:
-				jugador.envenenar_pila()               # 6/11: una pila más (se acumulan hasta 3; ver Jugador3D.envenenar_pila)
+			if Chaman3D.CHAMAN_V2 or pila_s > 0.0:
+				jugador.envenenar_pila(pila_s)         # 6/11: una pila más (se acumulan hasta 3; ver Jugador3D.envenenar_pila)
 			else:
 				jugador.envenenar(VENENO_DPS, VENENO_S)
 	PlayLog.event("bola_veneno", {"acierta": acerto})
 	_dejar_nube()
+	if aspecto_druida and get_parent() != null:
+		ImpactoVeneno.crear(get_parent(), destino, RADIO)
+	cayo.emit(destino)
 	_terminar(true)
 
 
@@ -126,7 +143,7 @@ func _dejar_nube() -> void:
 	var padre: Node = get_parent()
 	if padre == null:
 		return
-	NubeVeneno3D.crear(padre, Vector3(destino.x, destino.y, destino.z), T_NUBE, RADIO / Terreno3D.casilla, jugador)
+	NubeVeneno3D.crear(padre, Vector3(destino.x, destino.y, destino.z), t_nube, RADIO / Terreno3D.casilla, jugador)
 
 
 func _terminar(charco: bool) -> void:
@@ -137,7 +154,9 @@ func _terminar(charco: bool) -> void:
 		_luz.visible = false
 	if aviso != null and is_instance_valid(aviso) and parada:
 		aviso.cancelar()
-	if charco:
+	if anillos != null and is_instance_valid(anillos) and parada:
+		anillos.cancelar()
+	if charco and not aspecto_druida:
 		_charco()
 	var espera: float = T_CHARCO + 0.1
 	if vfx != null:

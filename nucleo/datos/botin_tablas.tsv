@@ -56,8 +56,9 @@ limo	nada	30	0	0	-	-
 chaman	oro	1	15	15	siempre	si
 chaman	pluma_chaman	50	1	1	-	-
 chaman	nada	50	0	0	-	-
-chaman	antidoto	0.5	1	1	6/11 (chamán v2): tirada propia del 50 %	si
-chaman	gota_veneno	0.3	1	1	11/11: tirada propia del 30 %: lo que queda de sus flechas de veneno	si
+druida	oro	1	15	15	siempre	si
+druida	antidoto	0.5	1	1	27/12: el veneno pasa del chamán al druida; tirada propia del 50 %	si
+druida	gota_veneno	0.3	1	1	27/12: tirada propia del 30 %: lo que queda de sus flechas de veneno	si
 golem	oro	1	40	40	siempre	si
 golem	polvo_golem	100	1	2	-	-
 elemental	oro	1	150	150	jefe: siempre	si

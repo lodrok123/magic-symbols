@@ -148,6 +148,8 @@ func _crear(pz: Pieza) -> void:
 			_crear_jaula(pz, cont)
 		"chaman":
 			_crear_chaman(pz)
+		"druida":
+			_crear_druida(pz)
 		"asesino":
 			_crear_asesino(pz)
 		"loberno":
@@ -974,6 +976,17 @@ func _crear_chaman(pz: Pieza) -> void:
 	ch.quieto = bool(pz.p.get("quieto", false))
 	ch.name = pz.id
 	pz.nodo = ch
+
+func _crear_druida(pz: Pieza) -> void:
+	# 27/12/2026: el druida goblin, el del veneno (enemigos/druida_3d.gd). Como el chamán: colgado del MUNDO; es un Combate3D, el vigía lo cuenta (sus setas no).
+	var cel_d: Vector2i = pz.celda
+	var dr: Druida3D = Druida3D.invocar_druida(mundo as Node3D, Terreno3D.centro_de(cel_d, Terreno3D.y_pies(cel_d)))
+	if dr == null:
+		_avisar_pieza(pz, "el druida no tiene modelo (goblin_chaman_rig.glb)")
+		return
+	dr.quieto = bool(pz.p.get("quieto", false))
+	dr.name = pz.id
+	pz.nodo = dr
 
 func _crear_asesino(pz: Pieza) -> void:
 	# 1/12 (Pablo: el goblin asesino en el generador): `Combate3D.invocar_asesino`, colgado del MUNDO como el goblin con escudo (necesita jugadora y lanzador para verla y atacar).

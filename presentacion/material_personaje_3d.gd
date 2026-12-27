@@ -310,11 +310,37 @@ vec3 pintar_sumicio(vec3 col, vec4 t, vec2 uv, vec3 n) {
 	return col;
 }
 
+// 27/12/2026 · DRUIDA GOBLIN: comparte modelo (de un solo material) con el chamán, así que gorro y ropa se separan por el color de la textura y se repintan de verde.
+// La piel, las orejas, las plumas y el pelo claro no se tocan. Las bolsas de brillo y sombra de la pintura se conservan.
+uniform bool druida = false;
+uniform vec3 druida_gorro : source_color = vec3(0.36, 0.45, 0.16);
+uniform vec3 druida_ropa : source_color = vec3(0.40, 0.50, 0.20);
+
+vec3 pintar_druida(vec3 col, vec4 t, vec3 tinte) {
+	vec3 rgb = pow(max(t.rgb, vec3(.00001)), vec3(.4545));
+	float piel = smoothstep(.09,.19,rgb.g-rgb.b) * smoothstep(-.11,-.04,rgb.g-rgb.r) * smoothstep(.38,.55,rgb.g);
+	float oreja = smoothstep(.73,.86,rgb.r) * smoothstep(.40,.56,rgb.b) * smoothstep(.10,.19,rgb.r-rgb.g);
+	float croma = max(rgb.r,max(rgb.g,rgb.b)) - min(rgb.r,min(rgb.g,rgb.b));
+	float claro = smoothstep(.54,.66,max(rgb.r,rgb.g)) * (1.0-smoothstep(.20,.30,croma));	// plumas, pelo y vendas
+	float ropa = (1.0-piel) * (1.0-oreja) * (1.0-claro);
+	float gorro = smoothstep(.09,.17,rgb.r-rgb.g) * (1.0-smoothstep(.09,.19,rgb.g-rgb.b));	// el rojo teja del gorro y la capa
+	vec3 base = mix(druida_ropa, druida_gorro, gorro);
+	float v = dot(rgb, vec3(.30,.59,.11));
+	float ref = mix(.44, .43, gorro);
+	float detalle = pow(clamp(v/ref, .55, 1.45), 1.6);
+	float sombra = clamp(dot(col,vec3(.30,.59,.11)) / max(dot(t.rgb*tinte,vec3(.30,.59,.11)),.0001), .75, 1.2);
+	// × 0.6: la emisión más la luz del personaje aclaran; así en pantalla queda el color pedido y no un verde lima.
+	return mix(col, base * detalle * sombra * tinte * 0.6, ropa);
+}
+
 void fragment() {
 	vec4 t = tiene_tex ? texture(albedo_tex, UV) : vec4(1.0);
 	vec3 col = t.rgb * albedo_color.rgb;
 	if (sumicio != 0 && tiene_tex) {
 		col = pintar_sumicio(col, t, UV, normalize(mat3(INV_VIEW_MATRIX)*NORMAL));
+	}
+	if (druida && tiene_tex) {
+		col = pintar_druida(col, t, albedo_color.rgb);
 	}
 	vec3 sin_sombra = col;
 	vec3 rebote_tela = vec3(0.0);

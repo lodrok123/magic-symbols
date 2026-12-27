@@ -23,6 +23,8 @@ func receta() -> Dictionary:
 		r["pequeno"] = (self as Limo3D).pequeno
 	elif self is Golem3D:
 		r["clase"] = "golem"
+	elif self is Druida3D:                  # 27/12: antes que Chaman3D, del que hereda
+		r["clase"] = "druida"
 	elif self is Chaman3D:
 		r["clase"] = "chaman"
 	elif elemental:
@@ -52,6 +54,8 @@ static func recrear(r: Dictionary, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz
 			c = Golem3D.invocar_golem(p_mundo, pos, p_jugador, p_lanz)
 		"chaman":
 			c = Chaman3D.invocar_chaman(p_mundo, pos, p_jugador, p_lanz)
+		"druida":
+			c = Druida3D.invocar_druida(p_mundo, pos, p_jugador, p_lanz)
 		"elemental":
 			c = invocar_elemental(p_mundo, p_jugador, p_lanz, pos)
 		"elemental_jefe":
@@ -268,7 +272,7 @@ func _chaman_cerca() -> Node3D:
 	if not is_inside_tree():
 		return null
 	for n in get_tree().get_nodes_in_group("combate3d"):
-		if n is Chaman3D and not (n as Combate3D).muerto and (n as Node3D).position.distance_to(position) <= RADIO_PROTEGE_CHAMAN:
+		if n is Chaman3D and not (n is Druida3D) and not (n as Combate3D).muerto and (n as Node3D).position.distance_to(position) <= RADIO_PROTEGE_CHAMAN:      # 27/12: al druida no lo cubren
 			return n as Node3D
 	return null
 

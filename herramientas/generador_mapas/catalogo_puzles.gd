@@ -586,6 +586,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"caja": {"botin": "nada", "cantidad": "nada", "pequena": "nada", "celdas": "orden"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "nada"},
 	"chaman": {"quieto": "nada"},
+	"druida": {"quieto": "nada"},
 	"cofre": {"aparece_si": "expr", "abierto": "nada", "modelo": "nada", "abre_si": "expr", "glifo": "nada", "sello": "nada", "da": "nada", "gasta": "nada", "reto": "nada", "reto_en": "no", "fragil": "nada"},
 	"columna": {"golpes": "nada", "cae": "dir", "puente": "nada", "largo": "nada", "flag": "nada", "jefe": "nada", "sima": "nada"},
 	# Las rutas mantienen su orden al reflejarse; las referencias a mámoas son ids, no coordenadas.
@@ -1292,7 +1293,7 @@ const FAMILIAS_POR_PIEZA: Dictionary = {
 	"pulsador": "placas",
 	"puerta": "puertas/rejas",
 	"atril": "enemigos/combate",       # 5/12: el atril de préstamo solo sale en salas de combate (no es ventaja de escenario: R1 no lo cuenta)
-	"vigia": "enemigos/combate", "cerrojo": "enemigos/combate", "limo": "enemigos/combate", "chaman": "enemigos/combate", "golem": "enemigos/combate",
+	"vigia": "enemigos/combate", "cerrojo": "enemigos/combate", "limo": "enemigos/combate", "chaman": "enemigos/combate", "druida": "enemigos/combate", "golem": "enemigos/combate",
 	"mouro": "enemigos/combate", "gatopedro": "enemigos/combate", "verraco": "enemigos/combate", "asesino": "enemigos/combate", "loberno": "enemigos/combate", "goblin_escudo": "enemigos/combate",
 	"goblin": "enemigos/combate", "goblin_coraza": "enemigos/combate", "compana": "enemigos/combate", "elemental_jefe": "enemigos/combate", "dragon_jefe": "enemigos/combate", "coca": "enemigos/combate",
 	"trampa_dragon": "trampas", "trampa_flechas": "trampas", "mecanismo": "trampas", "respiradero": "trampas", "nube_veneno": "trampas",

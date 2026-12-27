@@ -12,7 +12,7 @@ const ELEMENTOS: Array = ["fuego", "agua", "tierra", "hielo", "rayo", "viento"]
 const VIAS_FIJAS: Array = ["pulso", "E", "golpe", "romper", "abrir", "sintesis", "oro", "recompensa", "segar", "consumido", "bordado", "escudo ardiendo", ""]
 ## Las `de` de fuentes.tsv que no son un objeto: plantas del mundo, reactivos, enemigos, cofres, vendedores y prendas.
 const PIEZAS: Array = ["seta", "flor", "raiz", "alga", "bayas", "lavanda", "helecho", "flor_silvestre", "rocas_pequenas", "musgo", "helecho_cueva", "seta_palida",
-	"veta", "cristal_resonante", "jarron", "lava", "geoda", "hierba", "arbol", "colmena", "nido", "telarana", "seto", "goblin", "goblin_escudo", "limo", "chaman",
+	"veta", "cristal_resonante", "jarron", "lava", "geoda", "hierba", "arbol", "colmena", "nido", "telarana", "seto", "goblin", "goblin_escudo", "limo", "chaman", "druida",
 	"golem", "elemental", "loberno", "canouro", "cofre", "cofre_epico", "cofre_legendario", "alquimista", "librera", "guardabosques", "basalto", "esquirla_cristal", "seta_resonante", "capa",
 	"tunica", "capucha", "tronco_resina", "ramas", "bejin", ""]      # 7/12: las tres plantas nuevas cuyo objeto tiene otro nombre
 ## Los 36 ids que tenía `Objetos.DATOS` antes de F0 (sacados de `git show HEAD:nucleo/objetos.gd`).
@@ -153,7 +153,7 @@ func _recetas_y_botin() -> void:
 	var botin_mal: Array = []
 	var n_filas: int = 0
 	for tabla in ["jarron_bosque", "jarron_ruinas", "jarron_cueva", "jarron_campamento", "jarron_santuario", "jarron_clasico", "jarron_atardecer", "jarron_agua", "jarron_fuego", "jarron_hielo",
-			"hierba_segada", "tronco_golpe", "seto_quemado", "goblin", "goblin_escudo", "limo", "chaman", "golem", "elemental", "cofre_pequeno"]:
+			"hierba_segada", "tronco_golpe", "seto_quemado", "goblin", "goblin_escudo", "limo", "chaman", "druida", "golem", "elemental", "cofre_pequeno"]:
 		var filas: Array = BD.tabla(tabla)
 		if filas.is_empty():
 			botin_mal.append("vacía " + tabla)
@@ -168,7 +168,7 @@ func _recetas_y_botin() -> void:
 				botin_mal.append("%s: %s peso/min/max" % [tabla, o])
 			if String(f.get("independiente", "")) not in ["", "si"]:
 				botin_mal.append("%s: %s independiente «%s»" % [tabla, o, f.get("independiente", "")])
-	_ok("3 botin_tablas: cada objeto existe o es `nada`, peso > 0 (probabilidad <= 1 si es independiente) y min <= max (%d filas de 22 tablas; 11/11: + loberno, canouro, gota del chamán, cofre pequeño e ingredientes de jarrón)" % n_filas, botin_mal.is_empty() and n_filas == 72, str(botin_mal) + " " + str(n_filas))
+	_ok("3 botin_tablas: cada objeto existe o es `nada`, peso > 0 (probabilidad <= 1 si es independiente) y min <= max (%d filas de 23 tablas; 11/11: + loberno, canouro, gota del chamán, cofre pequeño e ingredientes de jarrón; 27/12: + druida, al que pasan antídoto y gota)" % n_filas, botin_mal.is_empty() and n_filas == 73, str(botin_mal) + " " + str(n_filas))
 
 
 func _compatibilidad() -> void:
