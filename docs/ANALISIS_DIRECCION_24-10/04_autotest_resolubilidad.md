@@ -94,7 +94,7 @@ AVISO 4.12 recorrer la pasarela CON barrera             { "dano": 0.0, "tiempo":
 ```
 
 La 4.13 lo acepta a propósito («NO es una puerta dura»). Ojo: `_cruzar` mueve `jugador.position` a mano (no usa teclas).
-`docs/PENDIENTES.md:151` lo recoge: *«hoy se puede cruzar sin barrera perdiendo 0–24 de vida»*.
+Ya estaba anotado: *«hoy se puede cruzar sin barrera perdiendo 0–24 de vida»*.
 
 ---
 
@@ -593,7 +593,7 @@ que hay que evitar, se declaran con `; prueba regla` / `; prueba abre` hasta pas
 | **2** | `capacidades.gd` (con `Hechizo.construir`) + `reacciones.gd` (semilla) + `buscador.gd` (cierre monótono + BFS de estados, ventanas) + invariantes **1–4** + `plan.json` + `; prueba` completo (meta, barrido, exige, paso, regla, abre). Escribir las líneas `; prueba` de Bosque_01_v01, Cueva y PlaytestEoW (§9) | **M** | `Hechizo.construir`, `Lanzador3D.PROGRESIONES`, el motor de condiciones `_leer_si`/evaluación de `Puzle3D`, `Niveles.ESCENAS` |
 | **3** | `automata.gd` + `escenario_recorrido_niveles.gd` (ejecuta el plan sin teletransportes, con volcado de fallos) + `fuzz_niveles.gd` + `tools/fuzz.cmd` + `prueba_reacciones_piezas.gd` (verifica la tabla con hechizos reales en un mapa de prueba propio) | **L** | `escenario_base` (todo lo de §4.6), `escenario_bosque_01_ramas._ruta/_caminar`, `escenario_bosque_01_v01._pulsar_e/_esperar_viaje/_refrescar`, `escenario_puzles_fuego` (lanzar a casillas reales) |
 
-Cada paso deja la batería en verde por sí solo, y lo que se encuentre se apunta en `PENDIENTES`.
+Cada paso deja la batería en verde por sí solo, y lo que se encuentre se apunta en `docs/DIARIO.md`.
 
 ---
 

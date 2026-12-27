@@ -35,7 +35,7 @@ Registrar escena, posición, dirección de cámara, página, acción anterior, F
 - [Resultados B1–C](RESULTADOS_GRIMORIO_MS_2026-12-15.md) incluye órdenes, métricas y límites. Lanzador3D confirma el disparo. CasteoLibro3D.nace es visual. El visor de ventanas es opcional en captura_cast_fase_a.gd. CargarObjeto3D entrega el objeto antes de emitir la señal.
 - Pj3D.mascara_apuntar vale 2 para brazos y clavículas, 1 para brazos, 0 para locomoción anterior. Pj3D.paso_direccional desactiva solo la corrección de piernas al ponerlo a false. Mantener el filtro por encima de locomoción y antes de IK. El ajuste de muñeca se limita a la página. El paso direccional usa desplazamiento efectivo tras colisión.
 - [Evidencias guardadas](qa/animacion_2026-12-15/) incluye CSV, mediciones y capturas [anterior](qa/animacion_2026-12-15/mascara_0.png) y [actual](qa/animacion_2026-12-15/mascara_2.png). Los scripts regeneran sus resultados en output/apoyos y output/animacion_b. Crear esas carpetas si se invocan herramientas externas que redirigen logs antes de iniciar Godot.
-- [Plan original](PLAN_ANIMACION_MS_2026-12-15.md), [estudio técnico de TOTK](ESTUDIO_ANIMACION_TOTK_2026-12-15.md) y [primera inspección](ANIMACION_TOTK_2026-12-15.md). La fuente fue una extracción local de recursos, sin evaluador del motor. Conservar la separación entre mediciones, hipótesis y soluciones propias. No incorporar recursos de Nintendo.
+- [Plan original](PLAN_ANIMACION_MS_2026-12-15.md) y [estudio técnico de TOTK](ESTUDIO_ANIMACION_TOTK_2026-12-15.md). La fuente fue una extracción local de recursos, sin evaluador del motor. Conservar la separación entre mediciones, hipótesis y soluciones propias. No incorporar recursos de Nintendo.
 
 ## Pendiente y límites
 

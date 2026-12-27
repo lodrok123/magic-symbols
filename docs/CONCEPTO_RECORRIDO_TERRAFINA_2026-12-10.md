@@ -107,8 +107,8 @@ perfecta abre el hueco para golpear.
 
 ## 5. Cambio 3: la segunda sala única, para el haz
 
-**10/12: sustituido por `docs/CONCEPTOS_SALA_HAZ_2026-12-10.md`** (cinco conceptos revisados contra el PPTX de Terra Fina; se recomienda la
-galería de las tablillas). Lo de abajo es la primera idea, que queda como el concepto 4 de ese documento.
+**10/12: sustituido** por cinco conceptos revisados contra el PPTX de Terra Fina (se recomendó la
+galería de las tablillas). Lo de abajo es la primera idea, que quedó como el concepto 4 de aquella revisión.
 
 Tres opciones. Las tres caben en la historia de la cueva (los mouros excavaron y la cueva y Giamonios se lo tragaron):
 

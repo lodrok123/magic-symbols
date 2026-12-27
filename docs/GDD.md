@@ -1,8 +1,8 @@
 # Magic Symbols: GDD corto (2/11/2026)
 
-> **Al día el 19/12/2026:** este GDD vale para la visión del juego, no para los números ni el alcance de la demo. Lo que Pablo ha decidido después (demo con fuego y tierra, cámara fija, haz y flecha de 4 casillas, ruta y niveles) está en `docs/DECISIONES_VIGENTES.md`, que manda si hay choque.
+> Puesto al día el 27/12/2026 contra el código y DECISIONES_VIGENTES.
 
-Lo que el juego quiere ser, en dos páginas. Si algo no está decidido, dice «sin decidir». Lo decidido hoy está en `docs/DECISIONES_VIGENTES.md`; el detalle del presente, en `ARQUITECTURA.md`.
+Lo que el juego quiere ser, en dos páginas. Si algo no está decidido, dice «sin decidir». Lo decidido hoy (alcance de la demo, ruta, niveles, números) está en `docs/DECISIONES_VIGENTES.md`, que manda si hay choque; el detalle del presente, en `ARQUITECTURA.md`.
 
 ## Qué juego es
 
@@ -22,57 +22,49 @@ La [dirección artística de Terrafina y Bosque 01](conceptos/entornos_c/README.
 
 ## Bucle de juego
 
-Cámara fija, sin giros (4/11; antes giraba de 90° en 90°). Con el libro abierto el tiempo va al 30 %. La jugadora abre el libro, dibuja un sello en el núcleo (elemento) y glifos en los sectores (forma), cierra y lanza **desde ella**. El elemento cambia el mundo (moja, hiela, quema, electrifica, siega) y ese cambio abre el paso: puzles y mazmorras por niveles encadenados (Gruta Batida, Bosque, Cueva, Cueva Resonante).
+Cámara fija, sin giros (4/11). Con el libro abierto el tiempo va al 30 %. La jugadora abre el libro, dibuja un sello en el núcleo (elemento) y glifos en los sectores (forma), cierra y lanza **desde ella**. El elemento cambia el mundo (moja, quema, electrifica, hiela, siega) y ese cambio abre el paso: puzles y mazmorras por niveles encadenados. La ruta de la demo (`Niveles.RUTA_DEMO`) va de la Cueva de Terra Fina a Gondemunde, pasando por los bosques de la Fraga, la Cueva del Canouro y Monte Sumicio (`docs/RUTA_DEMO.md`).
 
 ## Sistema de hechizos
 
-- Seis elementos en el juego completo: fuego, agua, tierra, rayo, hielo y viento. **La demo solo lleva fuego y tierra**; el agua se gana después del Canouro, donde acaba la demo (18/11 y 19/12).
-- 14 entradas de glifo en `nucleo/sigils.gd` (`GLIFOS`): líneas en X y Z, altura, flecha, barrera, repetición, rebote, crecer, permanencia, pulso, perforar, retorno, buscar y carga.
+- El código tiene fuego, agua, tierra, rayo, hielo, viento y magma. **La demo lleva fuego, agua y tierra:** fuego desde la cueva, agua en Monte Sumicio después del Canouro y tierra en la cima de la Torre da Hedra (Gondemunde).
+- Los glifos son filas de `nucleo/sigils.gd` (`GLIFOS`): haz (`linea_x`), muro (`linea_z`), altura, flecha, barrera, repetición, rebote, crecer (`pulso`), permanencia, pulso (`raido`), perforar, retorno, buscar, carga (`retardo`), suelo y posición. Barrera y altura no entran en la demo (`Repertoire.GLIFOS_FUERA_DE_DEMO`).
+- Un hechizo admite 6 glifos como máximo (`Hechizo.MAX_GLIFOS`); no hay tope de glifos conocidos.
 - `nucleo/hechizo.gd` junta elemento y glifos en un `Hechizo`: tres semiejes X/Y/Z, una figura, `viaja` y `haz`.
-- Los glifos de línea y altura estiran los semiejes; los de propiedad suman o multiplican un parámetro con tope.
-- La **materia** del elemento decide cómo se ejecuta (`magia/hechizo_vivo.gd`): sólido (bloque), líquido (simulación de agua), plasma (zona que daña), energía (descarga) y gas (empuje).
+- Haz y muro dan forma; los glifos de propiedad suman o multiplican un parámetro con tope.
+- La **materia** del elemento decide cómo se ejecuta (`magia/hechizo_vivo/`): sólido (bloque), líquido (simulación de agua), plasma (zona que daña), energía (descarga) y gas (empuje).
 - Una sola entrada de daño y de tinta (`nucleo/dano.gd`).
 - La regla visual madre: el glifo manda la forma y el elemento manda el material y la microanimación.
-- Primeras versiones oficiales de VFX: fuego y agua (`presentacion/vfx/toy/`). Hielo, rayo, tierra y viento, sin versión oficial.
+- En el juego, fuego, agua, hielo, rayo, magma, viento y tierra se dibujan con los efectos «toy» (`presentacion/vfx/toy/`; `magic_symbols/vfx_procedural` en `project.godot`).
 
 ## Estados del mundo
 
-`mundo/estados_suelo_3d.gd` guarda estados por casilla; las transiciones son una tabla.
+`mundo/estados_suelo_3d.gd` guarda estados por casilla; las transiciones son una tabla (`TRANSICIONES`). Las principales:
 
 | llega | si la casilla | pasa |
 |---|---|---|
 | agua | helada | nada |
-| agua | mojada | se hiela |
+| agua | pegajosa | se lava y queda mojada |
 | agua | otra | se moja |
 | frío | cualquiera | se hiela (quita mojada) |
 | calor | helada | pasa a mojada |
 | calor | mojada | se seca (vapor) |
+| viento | mojada, electrificada o quemada | las limpia |
 
-Estados: helada, electrificada, quemada, mojada y segada. Cada estado lleva su reloj en `EstadosSuelo3D.DURA`: el mojado se seca a los 20 s, el **hielo se va a los 20 s** (y deja la casilla mojada) y **la electricidad a los 2 s si nadie la mantiene** (un emisor de rayo activo la renueva mientras dura la descarga; un hechizo de rayo la deja en las casillas mojadas o de agua que toca); quemada y segada no caducan (sin decidir). Una zona de calor acorta el hielo a un tercio y una de frío casi lo detiene. Reacciones más ricas en `mundo/reacciones_*_3d.gd`.
+Cada estado lleva su reloj en `EstadosSuelo3D.DURA`: mojada 20 s, **helada 20 s** (y deja la casilla mojada), electrificada 6 s (un emisor de rayo activo la renueva), quemada 8 s; segada no caduca. Una zona de calor acorta el hielo y una de frío casi lo detiene. Hay además escombro, vapor, pegajosa, barro, arcilla, ascuas, ventisca y zarzas. Reacciones más ricas en `mundo/reacciones_*_3d.gd` y en la química del entorno (`docs/QUIMICA_ENTORNO_2026-12-21.md`).
 
 ## Enemigos
 
-En `enemigos/`: goblin guerrero (con escudo), arquero, asesino y chamán (escudo de naturaleza a los aliados), limo elemental, gólem y gatopedro. Comparten `combate_3d.gd` (vida, debilidades, estados, empuje por masa, avisos de ataque). Jefes: sin verificar el catálogo; ver DIRECCION §1.
+En `enemigos/`: goblin guerrero (con escudo), arquero, asesino y chamán (escudo de naturaleza a los aliados), limo elemental, jabalí de madera, gólem, gatopedro y más. Comparten `combate_3d.gd` (vida, debilidades, estados, empuje por masa, avisos de ataque). Los jefes de la demo son dos: el **Xigantón** (cueva de Terra Fina) y el **Canouro**. El combate del gólem está por definir.
 
 ## Progresión decidida
 
-- **Sellos por historia** (Pablo, 24/10). Qué sello da cada zona, sin decidir; la auditoría del 24/10 propone hielo en la Torre del Agua.
-- **Glifos** en cofres legendarios, uno por mazmorra temática.
+- **Elementos por historia**: fuego en la cueva, agua en Monte Sumicio (cofre legendario de Marimanta), tierra en la Torre da Hedra.
+- **Glifos** en la ruta: la cueva da flecha, haz y muro (y raido, sin sitio decidido); rebote en Bosque 01, buscar en Bosque 02, suelo y Carga en Bosque 03 (`Niveles.HECHIZOS_RUTA` y los cofres de cada mapa).
+- **Huecos por página**: se empieza con 2; el tercero lo da el cofre del Xigantón.
 - **Mejoras** (vida, tinta, pigmentos) por recetas con ingredientes; la ropa sale de cofres y misiones.
 - **Tinta**: se empieza con 100 y el tope es 300 (`nucleo/tinta.gd`).
-- **Primer libro**: capacidad para 4 elementos y 7 glifos (17/12; eran 6 cuando la línea era un solo glifo); un libro nuevo llega más adelante, sin decidir cuándo ni con qué elementos.
-- Kit real de arranque: decidido, aún no activo en el nivel inicial, que según DIRECCION §1 usa `kit = "pruebas"` (sin verificar en el código).
-
-## Estado actual
-
-- Maduro: modelo de hechizo, ejecución por materia, estados del suelo, enemigos, puzles por datos y unas 175 pruebas sin ventana.
-- Verde: el fuego y el agua oficiales no están en el juego, solo en el laboratorio; conviven seis familias de VFX.
-- Verde: varios glifos no cumplen lo que prometen (repetición con flecha, impulso de tierra y hielo, `crecer`).
-- Verde: el mundo no tiene reloj propio y la hierba vive en la maqueta, no en `mundo/`.
-- Verde: progresión sin cerrar y build con restos de depuración.
+- **Primer libro**: capacidad para 4 elementos; un libro nuevo llega más adelante, sin decidir cuándo ni con qué elementos.
 
 ## Documentos que mandan
 
-**Primero `docs/DECISIONES_VIGENTES.md`** (lo decidido hoy) y `docs/RUTA_DEMO.md` (la ruta de la demo). Los de abajo son de noviembre y pueden estar superados:
-
-`ARQUITECTURA.md` (el presente), `docs/DISENO_FUTURO.md` (lo que se quiere), `docs/PLAN_VFX_ELEMENTOS.md` (VFX y estado del mundo), `docs/PENDIENTES.md` y `docs/DECISIONES_CHATS.md` (decisiones), `docs/PROPIETARIOS.md` (quién toca qué), `docs/CONTEXTO.md` (cómo se trabaja).
+**Primero `docs/DECISIONES_VIGENTES.md`** (lo decidido hoy) y `docs/RUTA_DEMO.md` (la ruta de la demo). Además: `ARQUITECTURA.md` (el presente), `docs/DISENO_FUTURO.md` (lo que se quiere), `docs/PLAN_VFX_ELEMENTOS.md` (VFX y estado del mundo), `docs/PROPIETARIOS.md` (quién toca qué), `docs/CONTEXTO.md` (cómo se trabaja).

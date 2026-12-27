@@ -22,7 +22,7 @@
 
 **Actualización con RomFS.** Se resolvieron 15.049 raíces de actor y 3.337 referencias químicas. El perfil local de los ocho dispositivos contiene 59 campos directos, frente a los 60 de la fuente pública anterior. Hay 12 actores con más de una entrada en la lista química resuelta. Esta medida se limita a ese campo y no cuenta cuerpos físicos. Mantener el modelo de una sola pieza por defecto y habilitar partes bajo demanda. Sigue sin analizarse el ejecutable.
 
-[Informe de la fase R−1, evidencias y siete casos de aceptación](R_MENOS_1_TOTK_2026-12-14.md). Los cuatro archivos de contenido de la copia local superan la comprobación de coherencia por huella. No se obtuvo un ejecutable legible ni se descompilaron funciones. La parte de análisis binario queda pendiente. Como fuente independiente, ocho fichas públicas de TOTK coinciden en los 60 campos del perfil químico comparado, aunque su función y su vida máxima pueden diferir.
+Los cuatro archivos de contenido de la copia local superan la comprobación de coherencia por huella. No se obtuvo un ejecutable legible ni se descompilaron funciones. La parte de análisis binario queda pendiente. Como fuente independiente, ocho fichas públicas de TOTK coinciden en los 60 campos del perfil químico comparado, aunque su función y su vida máxima pueden diferir.
 
 **Decisión para la siguiente entrega.** Mantener perfiles de material compartidos, papeles configurables y estado local independiente. Registrar en la previsión qué papel acepta o rechaza cada respuesta. Conservar las reglas de progreso en el mapa. No crear una jerarquía nueva de objetos hasta demostrar que los papeles resultan insuficientes.
 

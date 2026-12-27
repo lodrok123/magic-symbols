@@ -6,7 +6,7 @@ Propuesta de Pablo en ocho frentes (construcción única, orden de ejecución, d
 nuevos, propiedades físicas, interfaz del grimorio, pruebas de regresión), contrastada con el código de hoy: `nucleo/hechizo.gd`,
 `nucleo/sigils.gd`, `nucleo/dano.gd`, `magia/hechizo_vivo.gd`, `magia/lanzador_3d.gd` (`Receta3D`), `enemigos/combate_3d.gd`,
 `objetos/objetos_3d.gd`, los `*_rune.tres` y las pruebas de `herramientas/`. Docs vigentes: `ESPEC_HECHIZO.md`, `GLIFOS_RECETA.md`,
-`HECHIZO_CLASE.md`, `DANO_Y_TINTA.md`, `MEJORAS_POTENCIA.md` §5-6.
+`HECHIZO_CLASE.md`, `DANO_Y_TINTA.md`.
 
 **Resumen:** de los ocho puntos, cuatro están **más hechos de lo que la propuesta supone** (1, 2, 5 y 8 tienen ya la mitad del
 camino andado) y dos **chocan con decisiones recientes de Pablo** (3 con el daño por potencia del 29/10; 5 con el aparcado de
@@ -67,7 +67,7 @@ base B solo cuenta los glifos marcados como ofensivos** en la tabla (`cuenta_dan
 ### 1.4 Tinta por propiedades — EN PARTE
 
 `T = T_base(potencia) × (1 + Σ recargos)` y el único recargo es el continuo de ᚱ (+25 %), que además **no ve el elemento**
-(PENDIENTES línea 62: ᚱ + tierra sin barrera late sin recargo, porque `Receta3D.coste_tinta` lee `props`, no el `Hechizo`). No hay aporte
+(Caso conocido: ᚱ + tierra sin barrera late sin recargo, porque `Receta3D.coste_tinta` lee `props`, no el `Hechizo`). No hay aporte
 por glifo ni recargo por instancias (copias ᚠ, hijos de `crear_hijo`) ni por efectos periódicos (`dano_periodico`, veneno). Resolver 1.1
 (el coste lo da el `Hechizo`) desbloquea todo esto.
 
@@ -77,8 +77,8 @@ por glifo ni recargo por instancias (copias ᚠ, hijos de `crear_hijo`) ni por e
 enemigo del cono, `BUSCA_COS`, `BUSCA_ALCANCE_CAS`) y `retardo` (solo en `eventos_de`, los volúmenes: **el proyectil lo ignora**, `_iniciar_proyectil`
 no lo lee; es lo único de código que pide H5). Lo que falta
 es solo **datos y entrada**: una línea en `Sigils.GLIFOS` por glifo, alta en `GestureLibrary.SIGILS`/`RECORDABLE` y `Repertoire`, PNG en
-`Sigils.GLYPHS`, quitar `retardo` de `Receta3D.APARCADOS`, y que Pablo grabe las muestras (como ᚱ y ᛉ, PENDIENTES 61). Runas propuestas en
-`MEJORAS_POTENCIA.md` §6: ᚦ thurisaz = perforar, ᛃ jera = retorno; «buscar» no tenía runa (ᚨ ansuz era «marca», un combo de dos páginas:
+`Sigils.GLYPHS`, quitar `retardo` de `Receta3D.APARCADOS`, y que Pablo grabe las muestras (como ᚱ y ᛉ). Runas propuestas:
+ᚦ thurisaz = perforar, ᛃ jera = retorno; «buscar» no tenía runa (ᚨ ansuz era «marca», un combo de dos páginas:
 `busca` es más simple y encaja mejor con el campo que ya existe). **Retardo** lo aparcó Pablo el 17/10 («hasta encontrarle uso»): reactivarlo
 es decisión suya (§4.2).
 
@@ -88,7 +88,7 @@ es decisión suya (§4.2).
 `.tres` los rellena y nadie los lee**. Las reacciones del mundo van por etiquetas y nombres: `rune_data.tags.has("calor"|"agua"|"frio"|
 "electrico"|"viento")` en 25 archivos (66 usos: `objetos_3d.gd` 16, barril, cuerda, compuerta, lava, nexo…) y `elemento == "fuego"` en 26
 archivos (87 usos: `vfx_3d.gd` 20, `vfx_estado_3d.gd` 7, `lanzador_3d.gd` 7, `combate_3d.gd` 4…). El contrato `on_spell_hit(rune_data, dir)`
-recibe un `RuneData`; solo `Combate3D` y `Escudo3D` reciben además el `Hechizo`. `MEJORAS_POTENCIA.md` §5 ya tiene la tabla material × elemento.
+recibe un `RuneData`; solo `Combate3D` y `Escudo3D` reciben además el `Hechizo`. La tabla material × elemento ya está propuesta.
 Es el frente **más grande** (dos docenas de archivos de objetos) y el que más puede romper los puzles.
 
 ### 1.7 Interfaz del grimorio — CASI NADA
@@ -161,7 +161,7 @@ una entrada en el DIARIO y sin commit (como siempre).
 3. `Receta3D.geo()` devuelve `hechizo.geo()`; `GeometriaV2.evaluar` y `Sigils.aplicar_v2` se quedan solo en `prueba_hechizo` hasta retirarlos.
    `GLIFOS_V2` se marca en desuso: el lab y `EjesRecetaUi` leen `GLIFOS` (`repertorio`, `cooldown`, modificadores).
 4. Los campos antiguos de `SpellRecipe` que sincroniza `_sincronizar` se dejan **solo** mientras viva el camino «Campo» (`_crear_campo`,
-   `_barrido`, `_una_ola`): se anota en PENDIENTES retirarlo con `prueba_barrera` y `guardian_barrera_3d`.
+   `_barrido`, `_una_ola`): se anota retirarlo con `prueba_barrera` y `guardian_barrera_3d`.
 
 **Aceptación:** un contador estático de construcciones en `Hechizo` (solo pruebas) marca **1 por lanzamiento** del libro y **1 por fotograma** de previsión;
 `prueba_hechizo_golden`, `prueba_dano_tinta`, `prueba_prevision_hechizo`, `prueba_tinta`, `escenario_libro` y `escenario_lab_geometrias` a 0 sin cambiar el
@@ -191,7 +191,7 @@ JSON. Grimorio, previsión y ejecución enseñan los mismos `coste_tinta`, `reca
 
 - `aporte`: dato por glifo en `Sigils.GLIFOS` (`"tinta": {por_glifo, tope}`), 0 por defecto (sin cambio hasta que Pablo ponga números);
 - `recargo_instancias`: `(copias − 1) × K_COPIA` + hijos previstos de `crear_hijo` (`cuantos × profundidad`);
-- `recargo_periodico`: el continuo de hoy, pero decidido con `h.persistente` (cubre tierra/hielo sin barrera: cierra PENDIENTES 62) + `dano_periodico > 0`
+- `recargo_periodico`: el continuo de hoy, pero decidido con `h.persistente` (cubre tierra/hielo sin barrera) + `dano_periodico > 0`
   o `veneno > 0` × `K_PERIODICO`;
 - `Receta3D.coste_tinta()` y `Hechizo.coste_tinta` llaman a lo mismo (ya garantizado por H1).
 
@@ -248,21 +248,21 @@ sin `SCRIPT ERROR`; previsión (`prever`) los recoge (hoy `retorna` solo se prev
   insuficiente, haz/sólido quieto), sacados a una función pura `Lanzador3D.avisos_de(hechizo, tinta)` que usan los dos sitios.
 - El libro construye el `Hechizo` de la página **al cerrar cada trazo** (barato: es `construir`) y pinta: contadores por glifo (ya), «+1 casilla de ancho»
   o «+2 s» junto al glifo recién escrito, tinta prevista frente a la actual, nombre de potencia y recarga; los avisos en rojo antes de intentar lanzar.
-- Con `Sigils.nombre_visible` (PENDIENTES 65) para ᚷ/ᚱ.
+- Con `Sigils.nombre_visible` para ᚷ/ᚱ.
 
 **Aceptación:** `prueba_escritura_hud` / nueva `prueba_resumen_hechizo`: por cada glifo añadido a una página, `resumen()` cambia solo en los campos del
 glifo, la tinta prevista coincide con la que cobra `lanzar_ahora`, y los avisos del libro coinciden con los de `_preparar_pagina`. Captura para Pablo.
 
 ### H6 · Interacción material (punto 6) — gradual, el último
 **SEGUNDA ENTREGA HECHA (30/10, diario 290): los doce objetos restantes, el lanzador y la previsión por `Materia`; `MATERIAL_POR_TIPO` disponible sin usar.** Quedan `decidir_golpe` de `Combate3D` y sustituir los papeles por el material.
-**PRIMERA ENTREGA HECHA (29/10, diario 286): datos, Materia, contrato, `objetos_3d.gd`.** (Los `.tres` ya traían los cuatro campos físicos desde antes: el paso 1 era solo comprobarlo; el golden no cambia. El resto, archivo a archivo, en `docs/PENDIENTES.md` → «Hechizos · H6».)
+**PRIMERA ENTREGA HECHA (29/10, diario 286): datos, Materia, contrato, `objetos_3d.gd`.** (Los `.tres` ya traían los cuatro campos físicos desde antes: el paso 1 era solo comprobarlo; el golden no cambia.)
 
 **Archivos:** `nucleo/materia.gd` (nueva, `Materia`), los 7 `*_rune.tres`, `objetos/objetos_3d.gd`, después uno a uno `barril`, `cuerda`, `compuerta`,
 `lava`, `nexo_rayo`, `molino`, `muro_agrietado`, `surtidor`, `tronco_puente`, `bloque_empujable`, `pulsador`…; `enemigos/combate_3d.gd` (`decidir_golpe`:
 vapor / congelar mojado / arco por `temperatura` y `conductividad`).
 
 1. **Datos:** los `.tres` reciben `temperatura`, `humedad`, `conductividad`, `densidad` de `ESPEC_HECHIZO.md` §2 vía `modificadores` (ya se leen).
-2. **Interfaz común:** `Materia.reaccion(h: Hechizo, material: String, estado_objeto: Dictionary) -> String` con la tabla de `MEJORAS_POTENCIA.md` §5
+2. **Interfaz común:** `Materia.reaccion(h: Hechizo, material: String, estado_objeto: Dictionary) -> String` con la tabla material × elemento
    (madera, vegetal, piedra, metal, cristal, tela) expresada en **propiedades**: prende si `temperatura ≥ 0,5` y no está mojado; moja si `humedad ≥ 0,5`;
    congela si `temperatura ≤ −0,5` (más si mojado); conduce si `conductividad ≥ 0,5`; empuja si `empuje ≥ 0,5`. Las etiquetas siguen valiendo como
    **respaldo** (`Materia.de_etiquetas(rune)` traduce `calor` → temperatura +1, etc.) para que un `RuneData` suelto (el fuego de un brasero) siga funcionando.
@@ -287,7 +287,7 @@ propiedades reacciona con todo sin tocar un objeto.
    **Supuesto a confirmar:** la **tinta** sigue saliendo del nº TOTAL de glifos con sus cortes de hoy (0-1 / 2-3 / ≥ 4): así una ᛁ cuesta tinta pero no da daño,
    que es el equilibrio buscado. Si Pablo prefiere que la tinta use el mismo recuento, es una constante.
 2. **Retardo (H5).** Aparcado el 17/10 «hasta encontrarle uso». ¿Se reactiva ahora (trampas, combos con pulso) o sigue aparcado?
-3. **Runas (H5):** ᚦ perforar y ᛃ retorno (de `MEJORAS_POTENCIA` §6); para «buscar», ᚨ ansuz o la que prefiera; y grabar las muestras (también ᚱ y ᛉ,
+3. **Runas (H5):** ᚦ perforar y ᛃ retorno; para «buscar», ᚨ ansuz o la que prefiera; y grabar las muestras (también ᚱ y ᛉ,
    pendientes desde el 23/10).
 4. **Números de tinta (H4):** aporte por glifo, `K_COPIA`, `K_PERIODICO`. Se entregan a 0 (sin cambio) con la tabla de la prueba para rellenar.
 5. **Orden:** confirmar H0 → H1 → H2 → H4 → H3 → H5 → H7 → H6, o pedir otro.
@@ -300,7 +300,7 @@ Contexto Juego. Lee docs/PLAN_SISTEMA_HECHIZOS.md §3 H0 y §1.8. Crea herramien
 ```
 **H1**
 ```
-Contexto Juego. Requiere H0. Lee docs/PLAN_SISTEMA_HECHIZOS.md §1.1 y §3 H1. Un solo Hechizo por lanzamiento: _preparar_pagina lo construye (con el pigmento) y lo guarda en _preparado["hechizo"]; rechazo_de_construccion, _disparar, hechizo_de y PrevisionHechizo leen ese. Tinta y recarga desde Hechizo.coste_tinta / recarga. Receta3D pasa a adaptador (contadores + calidad → Hechizo cacheado): geo(), coste_tinta(), n_glifos(), cooldown delegan. GLIFOS_V2 en desuso: lab y EjesRecetaUi leen GLIFOS. Los campos antiguos de SpellRecipe solo mientras viva «Campo» (anótalo en PENDIENTES). Contador de construcciones en pruebas: 1 por lanzamiento, 1 por fotograma de previsión. Golden sin cambios; prueba_dano_tinta, prueba_prevision_hechizo, prueba_tinta, escenario_libro, escenario_lab_geometrias a 0. Diario. Sin commit.
+Contexto Juego. Requiere H0. Lee docs/PLAN_SISTEMA_HECHIZOS.md §1.1 y §3 H1. Un solo Hechizo por lanzamiento: _preparar_pagina lo construye (con el pigmento) y lo guarda en _preparado["hechizo"]; rechazo_de_construccion, _disparar, hechizo_de y PrevisionHechizo leen ese. Tinta y recarga desde Hechizo.coste_tinta / recarga. Receta3D pasa a adaptador (contadores + calidad → Hechizo cacheado): geo(), coste_tinta(), n_glifos(), cooldown delegan. GLIFOS_V2 en desuso: lab y EjesRecetaUi leen GLIFOS. Los campos antiguos de SpellRecipe solo mientras viva «Campo» (anótalo en el diario). Contador de construcciones en pruebas: 1 por lanzamiento, 1 por fotograma de previsión. Golden sin cambios; prueba_dano_tinta, prueba_prevision_hechizo, prueba_tinta, escenario_libro, escenario_lab_geometrias a 0. Diario. Sin commit.
 ```
 **H2**
 ```
@@ -308,7 +308,7 @@ Contexto Juego. Requiere H1. Lee docs/PLAN_SISTEMA_HECHIZOS.md §1.2 y §3 H2 y 
 ```
 **H4**
 ```
-Contexto Juego. Requiere H1. Lee docs/PLAN_SISTEMA_HECHIZOS.md §1.4 y §3 H4 y DANO_Y_TINTA.md §2. Dano.tinta_de(h: Hechizo): T_base(potencia) + Σ aporte por glifo (dato "tinta" en Sigils.GLIFOS, 0 por defecto) × (1 + recargo por instancias (copias, hijos) + recargo periódico (continuo decidido con h.persistente, dano_periodico, veneno)). Receta3D.coste_tinta y Hechizo.coste_tinta llaman a lo mismo. Constantes nuevas a 0: golden sin cambios. Tabla de recetas → tinta en prueba_dano_tinta. Cierra PENDIENTES 62. Actualiza DANO_Y_TINTA §2. Diario. Sin commit.
+Contexto Juego. Requiere H1. Lee docs/PLAN_SISTEMA_HECHIZOS.md §1.4 y §3 H4 y DANO_Y_TINTA.md §2. Dano.tinta_de(h: Hechizo): T_base(potencia) + Σ aporte por glifo (dato "tinta" en Sigils.GLIFOS, 0 por defecto) × (1 + recargo por instancias (copias, hijos) + recargo periódico (continuo decidido con h.persistente, dano_periodico, veneno)). Receta3D.coste_tinta y Hechizo.coste_tinta llaman a lo mismo. Constantes nuevas a 0: golden sin cambios. Tabla de recetas → tinta en prueba_dano_tinta. Actualiza DANO_Y_TINTA §2. Diario. Sin commit.
 ```
 **H3** (tras la decisión 4.1), **H5** (tras 4.2 y 4.3), **H7** (tras H1 y H4) y **H6** (el último, objeto a objeto): los textos de §3 valen como prompt
 añadiendo «Contexto Juego. Lee docs/PLAN_SISTEMA_HECHIZOS.md §3 Hn» y la lista de pruebas de su aceptación.

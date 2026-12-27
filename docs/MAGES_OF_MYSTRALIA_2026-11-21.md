@@ -167,7 +167,7 @@ Si lo pruebas (unas 6–10 horas; está en Steam, GOG, Epic y consolas), lo que 
 
 ### O2 · Puzle: plataforma móvil, chorro y escudo
 **Qué hace Mystralia:** una plataforma de piedra se desplaza junto a un muro; una cara de piedra del muro escupe un chorro continuo (parece viento con hojas) que cruza el recorrido. Zia se sube a la plataforma y **lanza su escudo (Ego) para que el chorro no la tire** mientras la plataforma pasa. (Vídeo de Pablo, 17 s, fotogramas a los 8–14 s.)
-**Para nosotros:** apuntado como puzle **X5** en `PUZLES_DEMO_TRES_SELLOS_2026-11-20.md` §3, usando la **trampa dragón** (`TrampaDragon3D`) como chorro. Su chorro ya se corta en lo sólido, así que una barrera protege; lo que falta es la plataforma móvil y que la barrera viaje con ella.
+**Para nosotros:** apuntado como puzle **X5**, usando la **trampa dragón** (`TrampaDragon3D`) como chorro. Su chorro ya se corta en lo sólido, así que una barrera protege; lo que falta es la plataforma móvil y que la barrera viaje con ella.
 
 ### O3 · Arquero contra escudo: aviso, vuelo, rebote
 Vídeo de Pablo (11,7 s, 30 fps). Zia con el escudo de Ego puesto; un goblin arquero le dispara desde abajo. Medido fotograma a fotograma en dos disparos (los fotogramas están en el directorio temporal de la sesión, no en el repo).
@@ -215,7 +215,7 @@ Vídeo de Pablo (17,7 s). **Lo que se ve:**
 
 **El verbo:** dejar un hechizo suspendido **en el camino de algo que se mueve**, porque tú no puedes estar en los dos sitios a la vez. Es una «mecha» o una trampa que se deja preparada.
 **Lo que no se ve en el clip:** por qué no basta con encender el brasero cuando la balsa está atracada. **Para nuestra versión (Pablo, 21/11):** un **muro en medio** que bloquee físicamente el disparo directo (flecha de fuego o haz). Así la bola suspendida es la única salida y la regla se ve sin explicarla.
-**Para nosotros:** apuntado como **X6** en `PUZLES_DEMO_TRES_SELLOS_2026-11-20.md` §3. La bola quieta es fuego con ᛉ permanencia y sin ᛇ flecha; la balsa usa la misma plataforma móvil que X5.
+**Para nosotros:** apuntado como **X6**. La bola quieta es fuego con ᛉ permanencia y sin ᛇ flecha; la balsa usa la misma plataforma móvil que X5.
 
 ### O5 · Cómo se crea el puente de hielo *(referencia, no para copiar)*
 **Decisión de Pablo (21/11):** no se copia. En Mystralia el hielo se pone con **un botón propio**, no con un hechizo compuesto. Se guarda como **referencia de una interacción muy buena entre el agua, un hechizo de hielo y el suelo**: cómo un hechizo transforma una superficie y la vuelve transitable.
@@ -421,7 +421,7 @@ Vídeo de Pablo (10 s, zona de hielo). Medido cada 0,2 s:
 
 **El verbo:** encender algo **al otro lado de un peligro** para abrir el paso un rato corto, y cruzar a tiempo.
 **Sin confirmar:** si el brasero es lo que apaga el chorro o si coincide con un ciclo. La coincidencia de 0,2 s apunta al brasero. Pendiente de que Pablo lo confirme.
-Ver X7 en `PUZLES_DEMO_TRES_SELLOS_2026-11-20.md`.
+Es el puzle X7.
 
 ### O14 · El hechizo que va al suelo: base, con Mover y con Mover + Derecha
 Vídeo de Pablo (36 s): el mismo hechizo de hielo de suelo (molde Creo) en tres versiones, y al final el editor con las runas. Medido cada 0,25–0,4 s:
@@ -448,7 +448,7 @@ Vídeo de Pablo (15,5 s, sala de hielo). Medido cada 0,3 s:
 | 6,9 s | Se abre la puerta |
 
 **El verbo:** la plataforma móvil no es el puzle, es **el sitio desde el que se dispara**: da un ángulo de tiro que el suelo no da. El chorro añade una segunda cosa que vigilar (protegerse mientras te llevan), igual que en O2.
-Ver X8 en `PUZLES_DEMO_TRES_SELLOS_2026-11-20.md`.
+Es el puzle X8.
 
 ### O16 · Jefe de hielo: la anticipación se repite en cada golpe, y los esqueletos que resucitan
 Vídeo de Pablo (34 s). Un jefe de hielo enorme cuya **cola** acaba en una maza de cristal, y una arena llena de esqueletos. Medido cada 0,2–0,4 s.

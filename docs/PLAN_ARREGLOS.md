@@ -33,9 +33,8 @@ Marca `[x]` al terminar y anota en `docs/DIARIO.md` lo que cruce la frontera.
 - [ ] **0.8 Tras el OK de la integración:** borrar `docs/propuesta_arquitectura_*.md` y
   `test_1.gd` (+ `.uid`); comprobar `git ls-files tools` por el `.exe` de 181 MB y los vídeos.
 - [ ] **0.6 Conocimiento de los proyectos de Claude.** Subir a los dos:
-  `CONTEXTO.md`, `PROPIETARIOS.md`, este plan. A Juego: `ARQUITECTURA.md`,
-  `NUEVOS_SISTEMAS.md`, `TEST2_CONCLUSIONES.md`. A Pipeline: `ARTE.md`,
-  `ANIMACION.md`, `PERSONAJE.md`, `ASSETS_PENDIENTES.md`, `CONTRATO_GODOT.md`. A los dos, además,
+  `CONTEXTO.md`, `PROPIETARIOS.md`, este plan. A Juego: `ARQUITECTURA.md`.
+  A Pipeline: `ARTE.md`, `ASSETS_PENDIENTES.md`. A los dos, además,
   `DISENO_FUTURO.md`.
 
 ---
@@ -108,7 +107,7 @@ integra. Así nadie reescribe la fuente de verdad desde una copia.
   juega (mochila, oro, E/I/Q), sellos retirados, niveles y herencia (tras
   1.1), enemigos nuevos, Test 2, y la tabla de "errores que costaron caros"
   con los de este mes (hechizos muriendo en mapas grandes, ganchos perdidos).
-- [x] **2.2 Pipeline → `docs/propuesta_arquitectura_arte.md`.** Secciones
+- [x] **2.2 Pipeline → propuesta de arquitectura de arte.** Secciones
   Arte, Animación y Personaje de `ARQUITECTURA.md`: el personaje ya viene del
   pipeline 3D, no de `gen_actor.py`; `MsAtlas`/`MsActor` como punto de
   entrada; losas 128×64; y el reparto real de `tools/`.
@@ -157,8 +156,8 @@ delante porque desbloquean arte ya entregado.
 
 ### Pablo
 
-- [ ] **3.9 Jugar el Test 2 con cronómetro** y responder por escrito las seis preguntas de
-  `TEST2_CONCLUSIONES.md`. Necesario antes de decidir nada de §1 y §2 (P2).
+- [ ] **3.9 Jugar el Test 2 con cronómetro** y responder por escrito las seis preguntas del
+  Test 2. Necesario antes de decidir nada de §1 y §2 (P2).
 - [ ] **3.10 Decisiones abiertas de `DISENO_FUTURO`**: relámpago como base o derivado;
   naturaleza como elemento o como reacción del mundo; qué hace solo la arena.
 
@@ -188,7 +187,7 @@ Dependencias: 3.6 antes de 3.2 · 3.9 antes de cualquier P2 de §1/§2 · 3.1 an
 cámaras del Test 2 más una séptima de **altura**, jugables con el grimorio
 real, con un goblin con `Combate`, y medidas. Es la condición de fin de
 `DISENO_FUTURO.md` §0 (fecha: 12/10) y, si el 3D gana, la escena sobre la que
-se juega `docs/Playtests/PLAYTEST_MIGRACION.md`. Recoge el plan que el Juego
+se juega el playtest de migración. Recoge el plan que el Juego
 propuso en el diario el 5/10 a las 23:55 y le pone dueño a cada parte.
 
 **Dueños dentro de `poc_25d/`** (hasta ahora era todo del Pipeline; con dos
@@ -260,8 +259,8 @@ editor de scripts de Godot mientras un chat escribe**.
   saltar, clip `swim_forward`, sale al tocar una casilla de suelo. Sin daño.
 - [x] **4.5 Mediciones.** `PlayLog` en 3D (volcado a `user://`, errores en
   consola, gestos reconocidos/rechazados/confundidos, manifestaciones) y panel
-  `F12` (ms, VRAM, llamadas, casillas vivas). Es P1/P2 de
-  `PLAYTEST_MIGRACION.md` §7, hecho directamente en 3D.
+  `F12` (ms, VRAM, llamadas, casillas vivas). Es P1/P2 del
+  plan de playtest de migración, hecho directamente en 3D.
 
 ### Pipeline
 
@@ -295,7 +294,7 @@ editor de scripts de Godot mientras un chat escribe**.
 
 ### Pablo
 
-- [ ] **4.11 Jugar el Test 3** con la lista §2 de `PLAYTEST_MIGRACION.md`
+- [ ] **4.11 Jugar el Test 3** con la lista del playtest de migración
   (bloques G, M, E y 2.6) y rellenar la tabla de medición de
   `DISENO_FUTURO.md` §0. Capturas de las siete cámaras.
 - [ ] **4.12 Decidir el 12/10** y escribirlo en `DISENO_FUTURO.md` §0: 3D (la
@@ -424,7 +423,7 @@ en el editor de scripts de Godot.**
 - [x] **5.13** Confirmado el 6/10: libro abierto al 30 % (castigo al no preparado; se ajustará) y modo lanzar al 30 %.
 - [ ] **5.14** Tras 5.1–5.4: jugar la **tabla de glifos** de §3 combinación a
   combinación (16 filas: cada glifo solo y cada par de la tabla) y marcar
-  ✔/✘ en `TEST2_CONCLUSIONES.md`. Es el playtest de esta fase.
+  ✔/✘. Es el playtest de esta fase.
 - [ ] **5.15** Decidir `fuego + viento` y `rayo + tierra` (o dejarlos fuera).
 
 **Orden:** 5.13 → 5.1, 5.2, 5.3 (una tarde del Juego) → 5.8 → 5.4 ∥ 5.9,
@@ -900,7 +899,7 @@ flecha = curva» desaparece; levitación pasa a ser Elevación en la etapa 2.
   es del núcleo). Línea = la raya ya decidida. Grabar con `G` y pasar
   `tools/podar_gestos.py` para ver que Línea y Altura no se confunden.
 - [ ] **8.12 Playtest de la etapa 1:** cada glifo solo y cada pareja de los
-  cinco (15 filas), marcando ✔/✘ en `TEST2_CONCLUSIONES.md`. De aquí sale si
+  cinco (15 filas), marcando ✔/✘. De aquí sale si
   hace falta la etapa 2 y qué glifos entran.
 
 ### Juego
@@ -1665,7 +1664,7 @@ nace ya sobre el esqueleto estándar); el resto en paralelo con el nivel 1. El a
 
 ## Fase 14 — Presentación, HUD, escritura de runas, animación y laboratorio de fuego (16/10)
 
-Vive en su propio documento: `docs/FASE14_PRESENTACION.md` (tareas con prompt por responsable). Se apunta aquí para que la numeración de fases no salte.
+Su documento propio (tareas con prompt por responsable) ya no existe; lo hecho está en `docs/DIARIO.md`. Se apunta aquí para que la numeración de fases no salte.
 
 ---
 
@@ -1697,5 +1696,5 @@ Detalle de cada tarea (qué, por qué, archivos, comprobación y prompt): `docs/
 
 ### Pablo
 
-- [ ] Decidir qué ayudas del laboratorio pasan al juego (lista en `docs/PENDIENTES.md` y diario 240).
+- [ ] Decidir qué ayudas del laboratorio pasan al juego (lista en el diario 240).
 - [ ] Ajustar los números de la tinta y de los pigmentos tras jugarlos.

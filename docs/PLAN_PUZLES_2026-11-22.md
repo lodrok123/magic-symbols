@@ -4,7 +4,7 @@
 
 22/11/2026 · contexto **PUZLES** (sesión nueva, nacida del reparto L1–L8) · **plan para que Pablo decida; nada implementado, sin commit.**
 
-Parte de `CONCEPTO_TEMPORIZADOR_2026-11-21.md`, de «Puzles y mundo» y de L6–L7 en `PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md`, de `PUZLES_DEMO_TRES_SELLOS_2026-11-20.md` y de los planes de combate, hechizos y gamefeel del mismo día. Todo lo que se cita del código se ha vuelto a mirar hoy.
+Parte de `CONCEPTO_TEMPORIZADOR_2026-11-21.md`, de «Puzles y mundo» y L6–L7 de las propuestas de la sesión de Mystralia, y de los planes de combate, hechizos y gamefeel del mismo día. Todo lo que se cita del código se ha vuelto a mirar hoy.
 
 **Coste:** B = pequeño (una tarde), M = medio (una pieza nueva o varios enganches), C = grande (mecánica nueva o toca la simulación).
 

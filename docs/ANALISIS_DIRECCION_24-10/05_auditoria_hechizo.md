@@ -59,7 +59,6 @@ La columna «lo lee» se sacó con un grep de `h.|hechizo.|…<campo>` en `magia
 | `volumen`, `superficie`, `niveles` | derivados (`:215-220`, `:437`) | — | — | `niveles` sí (vía `GeometriaV2.niveles`); `volumen` y `superficie` no los lee nadie del juego | sí (derivados) |
 
 **Contradicción conocida «radio base 0,10 / 0,25»:** está **resuelta en la ESPEC** (§1.1 ya dice 0,10). Sigue abierta en:
-- `PENDIENTES.md:103`;
 - la tabla de glifos de `ARQUITECTURA.md:176-177` (dice +0,15);
 - `ARQUITECTURA.md` §«Topes» (sin cifras de paso).
 
@@ -249,7 +248,7 @@ Combinaciones «raras»:
 
 | clase | casos | ejemplo |
 |---|---|---|
-| coste en el tope (100 = toda la barra de partida) | 19 608 (114 lanzables desde el libro) | fuego `linea_x`×4 (con la base 0,10 el coste crece ×15; ya anotado en `PENDIENTES.md:148` y en la entrada 249 del diario) |
+| coste en el tope (100 = toda la barra de partida) | 19 608 (114 lanzables desde el libro) | fuego `linea_x`×4 (con la base 0,10 el coste crece ×15; ya anotado en la entrada 249 del diario) |
 | barrera + flecha: `figura()` dice barrera y se ejecuta como proyectil | 6 006 | `linea_x`×4 + flecha + barrera |
 | proyectil con copias (sale **un** proyectil) | 6 006 | flecha + repetición |
 | proyectil con crece (no crece) | 6 006 | flecha + pulso |
@@ -366,13 +365,12 @@ Los glifos aparcados no se rechazan: se avisa «Aún sin uso» y se lanza igual.
 8. **D-8 · `resistencia` = 30 × solidez** frente a «10» en la ESPEC §1.4 (`hechizo.gd:73`). Falta una decisión de Pablo escrita en la ESPEC.
 9. **D-9 · Falta el límite de altura total** (`elevacion` + 2·Y ≤ 2 niveles) en `_limitar` (§1.9).
 10. **D-10 · `figura()` no coincide con lo que se ejecuta** para barrera + flecha (6 006 casos), y ningún sistema del juego la usa (el VFX decide por su cuenta).
-11. **D-11 · Coste en el tope:** 19 608 de 48 048 (114 de las 990 del libro) cuestan la barra entera. Está pendiente (`PENDIENTES.md:148`).
+11. **D-11 · Coste en el tope:** 19 608 de 48 048 (114 de las 990 del libro) cuestan la barra entera. Está pendiente.
 12. **D-12 · Documentos desfasados:**
     - `ARQUITECTURA.md:176-177` (pasos +0,15);
     - `GLIFOS_RECETA.md:75` (flecha +3), `:79` («escala/s», que contradice la ESPEC), `:122` (pilar de hielo de 2 niveles), `:126` (abanico);
     - `HECHIZO_CLASE.md:61` (solidez 1), `:80` (daño × calidad);
     - comentario de `hechizo.gd:18` («aún no lo lee nadie») y de `:136`;
-    - `PENDIENTES.md:103`, ya resuelto;
     - `ARQUITECTURA.md:254`: la esfera sin glifos no se puede lanzar desde el libro.
 
 ### Campos muertos

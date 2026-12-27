@@ -1,12 +1,14 @@
 # Conceptos de entorno de Magic Symbols
 
+> Puesto al día el 27/12/2026 contra el código y DECISIONES_VIGENTES.
+
 El 19 de diciembre de 2026 se adoptó la **versión C** como referencia visual de la Cueva de Terrafina y Bosque 01. La piedra une los dos niveles. En la cueva revela el trazado de un pasadizo enterrado. En el bosque permite reconocer qué queda de los santuarios.
 
 [Abrir el atlas de 18 capturas](index.html) · [Revisar los conceptos en Godot](../../../tools/revisar_entornos_c.cmd)
 
 ## Ruta principal de la demo
 
-**Nueva partida** abre [Terrafina C](../../../escenas/TerrafinaC.tscn). Tras la vagoneta, el relé, el doble encendido y el cristal, la salida lleva a [Bosque 01 C](../../../escenas/Bosque01C.tscn). La entrada del bosque conserva el libro de la cueva y sus dos huecos. La vereda se despeja con un haz de fuego. El cofre de la Piedra del Muro da un engarce para lanzar un muro de fuego de tres glifos en la cortina. Rebote sigue en la laxe. Al entrar en Bosque 02 se completa el repertorio con Rebote y Buscar.
+**Nueva partida** abre [Terrafina C](../../../escenas/TerrafinaC.tscn). Al final de la cueva está la arena del Xigantón; su cofre da el tercer hueco y la salida lleva a [Bosque 01 C](../../../escenas/Bosque01C.tscn). El Muro se tiene desde la cueva. La vereda se despeja con un haz de fuego. Rebote está en el cofre de la laxe y Buscar en un cofre del Bosque 02.
 
 [Recorrido automático de ambos mapas](../../../herramientas/recorrido_demo_c.gd) · [Prueba de enlaces de la demo](../../../herramientas/prueba_ruta_demo.gd). El recorrido usa movimiento por teclado y el lanzador de la elfa. La prueba de enlaces comprueba las salidas por separado. Los comparadores conservan sus propios controles.
 
@@ -26,7 +28,7 @@ La elfa sigue una calzada que sobrevive entre fracturas de la roca. La luz revel
 
 Piedra cálida en la ruta y roca fría en las paredes. La base del muro sigue señalando el límite cuando la cámara rebaja su parte superior.
 
-**Al revisar la escena** — Desde el cruce debe verse el giro hacia la vagoneta. En el cristal deben distinguirse el acceso, la veta y el receptor. Al abrir cada puerta se ve suelo transitable entre las jambas.
+**Al revisar la escena** — Desde el cruce debe verse el giro hacia la vagoneta. Al abrir cada puerta se ve suelo transitable entre las jambas.
 
 ### El pasadizo
 
@@ -45,18 +47,6 @@ La piedra pierde piezas en los márgenes. En los giros conserva una línea conti
 El ámbar y la prolongación de las losas anuncian el giro a la izquierda antes de que se vea el carro.
 
 ![Desvío de la vagoneta](via.jpg)
-
-### Desvío del cristal
-
-La luz azul recorre la piedra hasta el mecanismo. Al activarse el receptor, el desvío pierde intensidad y la calzada recupera el protagonismo.
-
-![Desvío del cristal](veta.jpg)
-
-### Relé de braseros
-
-Cada llama ilumina su propio aro. El encuadre permite seguir el avance del fuego sin perder de vista el extremo de la fila.
-
-![Relé de braseros](rele.jpg)
 
 ### Puerta cerrada
 
@@ -90,11 +80,11 @@ Los troncos y las copas se agrupan en los bordes. El centro del camino queda lib
 
 ![Muro natural](sendero.jpg)
 
-### Piedra de Muro
+### La raíz de Giamonios
 
 Las hiladas bajas se interrumpen en los accesos. La luz y el petroglifo señalan el cofre sin necesidad de banderas.
 
-![Piedra de Muro](muro.jpg)
+![La raíz de Giamonios](muro.jpg)
 
 ### Santuario de Rebote
 

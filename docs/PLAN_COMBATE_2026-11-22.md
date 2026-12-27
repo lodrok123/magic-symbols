@@ -2,7 +2,7 @@
 
 22/11/2026 · contexto **dirección (combate)** · **plan para que Pablo decida; no hay nada implementado.**
 
-Se basa en tres documentos. `CATALOGO_EXISTENTE_2026-11-22.md` (§0, §3 y §4) dice lo que ya hay. `PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md` (C1–C23 y P1–P9) y `REFERENCIAS_JUEGOS_2026-11-21.md` (§3 y §4) dan las ideas. Las cifras dudosas se han vuelto a mirar en el código (§1). Las rutas son relativas a `E:\magic-symbols\`.
+Las ideas salen de las propuestas de la sesión de Mystralia (C1–C23 y P1–P9) y de `REFERENCIAS_JUEGOS_2026-11-21.md` (§3 y §4). Las cifras dudosas se han vuelto a mirar en el código (§1). Las rutas son relativas a `E:\magic-symbols\`.
 
 **Coste:** B bajo (constantes o una función), M medio (una pieza nueva o varios archivos), A alto (sistema nuevo o arte).
 

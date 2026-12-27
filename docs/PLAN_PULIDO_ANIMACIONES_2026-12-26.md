@@ -84,7 +84,7 @@ Prioridad = lo que se nota × si sale en la ruta de la demo.
 | # | Modelo · acción | Qué falla | Prueba | En la ruta |
 |---|---|---|---|---|
 | 1 | **Loberno · salto** | Es su ataque principal y no pide ningún clip: se agazapa quieto en reposo y vuela con el galope, subido por código. Su GLB trae `Gallop_Jump` sin usar | `enemigos/loberno_salto.gd` | Bosque 01 (1) y 02 (3) |
-| 2 | **Jugadora · golpe F** | Usa un conjuro recortado (`MageSoellCast001`, 0,7–1,8 s) acelerado. Se lee como magia, no como golpe | `pj_3d.gd`, `GOLPE_ROL`; pedido en `PENDIENTES.md` | Todos los niveles |
+| 2 | **Jugadora · golpe F** | Usa un conjuro recortado (`MageSoellCast001`, 0,7–1,8 s) acelerado. Se lee como magia, no como golpe | `pj_3d.gd`, `GOLPE_ROL` | Todos los niveles |
 | 3 | **Jabalí · aturdido** | Está aturdido 2 s, pero el clip dura 0,67 s y después vuelve al reposo: parece recuperado justo cuando hay que pegarle | `verraco_3d.gd`, `_poner_clip` | Bosque 02 (2, de madera) |
 | 4 | **Oficios de Sumicio · amasar, tejer, escribir** | Casi estatuas: ningún hueso pasa del 13 % de la altura del cuerpo y ninguno se mueve con velocidad apreciable | tira `oficios_sumicio.jpg` | Interiores de Monte Sumicio |
 | 5 | **Leñador de Sumicio · `chop`** | No hay hacha y se dobla hasta parecer una reverencia. Señalado el 6/12, sin corregir | misma tira; `monte_sumicio_oficios.gd:441` | Plaza de Monte Sumicio |

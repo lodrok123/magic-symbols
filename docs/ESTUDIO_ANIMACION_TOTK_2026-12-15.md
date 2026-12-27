@@ -1,6 +1,6 @@
 # Cómo organiza Tears of the Kingdom la animación del jugador
 
-15 de diciembre de 2026 · Investigación técnica · [Plan para Magic Symbols](PLAN_ANIMACION_MS_2026-12-15.md) · [Primera inspección](ANIMACION_TOTK_2026-12-15.md)
+15 de diciembre de 2026 · Investigación técnica · [Plan para Magic Symbols](PLAN_ANIMACION_MS_2026-12-15.md)
 
 **Decisión recomendada.** Probar primero la sincronización de los apoyos y la continuidad de la zancada. Para el grimorio, conservar la autoridad del lanzamiento y medir la separación de las manos antes de añadir capas. La idea más útil de los datos es distinguir qué pertenece al movimiento grabado, qué depende de la acción y qué debe resolver el juego en ese instante.
 
@@ -151,7 +151,7 @@ Esta unión es una propuesta nuestra. El archivo no revela cómo Zelda decide el
 - Se descomprimieron en memoria los recursos con los diccionarios locales de ZsDic. Para cada ASB se verificó la frontera entre cabeceras y cuerpos mediante 108 + 48 × comandos + 36 × nodos. Se contaron tipos en los 1.034 archivos.
 - En Player se leyeron los desplazamientos de cada cuerpo según el tipo. Se siguieron hijos, enlaces de evento y de control temporal con un conjunto de visitados por raíz. Todos los destinos de evento fueron del tipo 10 y los temporales fueron 1.811 de tipo 12 y 520 de tipo 19. El recorrido excluye otras referencias indirectas.
 - Para cada evento se convirtió su GUID a texto canónico en minúsculas y se calculó FNV-1a de 32 bits. Para el movimiento se aplicó la misma función al nombre. Se resolvieron las claves de cada BAEV mediante sus índices de nodo, listas de disparos y listas de intervalos. Un hash de 32 bits admite colisiones. No equivale por sí mismo a una prueba de ejecución.
-- Se contrastó el conteo inicial de contactos por referencias a cadenas con el recorrido estructural. Ambos dan 5.431. El desglose de partes y superficies figura en la [primera inspección](ANIMACION_TOTK_2026-12-15.md).
+- Se contrastó el conteo inicial de contactos por referencias a cadenas con el recorrido estructural. Ambos dan 5.431.
 - No se interpretaron los 919 BAEV individualmente. El inventario global de ASB, el recorrido de Player y las dos bibliotecas estudiadas en profundidad tienen alcances diferentes. Las observaciones de los demás actores proceden de sus tablas de tipos.
 
 ## 6. Qué queda fuera

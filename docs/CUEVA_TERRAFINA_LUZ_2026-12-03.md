@@ -62,8 +62,7 @@ encima del puzle o del cofre. La 6 queda como «modo legible» si en el playtest
 
 ## Filtro de assets (primer filtro de Claude)
 
-Inventario completo, pack por pack: lo hizo un agente leyendo índices, LEEME e inventarios previos (`docs/REVISION_ASSETS_CUEVA_RUINAS_2026-11-27.md`,
-`docs/INVENTARIO_PACKS_FANTASY_STYLESCAPEHD_2026-12-02.md`, `docs/fab_ue/inventario_piezas*.tsv`, `docs/assets_biomas.tsv`).
+Inventario completo, pack por pack: lo hizo un agente leyendo índices, LEEME e inventarios previos (`docs/INVENTARIO_PACKS_FANTASY_STYLESCAPEHD_2026-12-02.md`, `docs/fab_ue/inventario_piezas*.tsv`, `docs/assets_biomas.tsv`).
 
 ### Entran (y en qué sala)
 
