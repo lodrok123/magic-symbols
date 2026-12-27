@@ -41,12 +41,12 @@ Por orden; cada paso es una tarjeta del tablero.
 
 | Desde | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana en un cofre (`glifo=`) |
 |---|---|---|---|
-| Cueva de Terra Fina | fuego | flecha, haz, muro, raido | (el muro llega ya en el libro; su cofre propio está por decidir, `PROPUESTA_MURO_TERRAFINA`) |
-| Bosque 01 | (igual) | (igual) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
+| Cueva de Terra Fina | fuego | flecha | **haz**: cofre legendario tras el muro que vuela el barril (`cats8_cofre`, casilla 21,22); **muro**: cofre legendario del claro del tesoro, antes del Xigantón (`cofre_m1`, 64,14) |
+| Bosque 01 | (igual) | haz, muro, raido (los dos primeros, por si no se abrieron los cofres de la cueva) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`, casilla 5,26) |
 | Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario de la llegada (`b3_cofre_suelo`, 70,35 de `PuestoLeonardo`); **Carga**: cofre legendario junto a la puerta de la casa (20,11). El **Brazal del Resguardo** se da en la Cueva del Canouro |
 
-(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` y vuelve a desbloquearse en los niveles siguientes. `raido` no tiene sitio decidido y sigue en la cueva. En la ruta, la guardia no sube sin el Brazal en la mochila: `Guardia.REQUIERE_BRAZAL_EN_RUTA`.)
+(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` y vuelve a desbloquearse en los niveles siguientes. `raido` no tiene sitio decidido: desde el 27/12 llega con el Bosque 01. En la ruta, la guardia no sube sin el Brazal en la mochila: `Guardia.REQUIERE_BRAZAL_EN_RUTA`.)
 
 **Solo fuego hasta el Canouro** (decisión de Pablo del 20/12): el agua se gana en Monte Sumicio después del Canouro (Pablo, 22/12; antes, en la cárcel de Gondemunde) y la tierra en la cima de la Torre da Hedra. Desde el 20/12 el cofre de Marimanta en Sumicio da un **tintero** (+20 de tinta máxima, la mejora `tinta_tintero`) en vez del sello de agua.
 
