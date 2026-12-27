@@ -1,5 +1,5 @@
 ﻿# Rehace la tapadera del goblin: modelo + atlas pintado (arte/meshy/piezas/goblin_tapadera.glb) y la hoja
-# comparada con la lámina (docs/conceptos/tapadera/comparada.jpg).
+# comparada con la lámina (docs/conceptos/tapadera/comparada.png).
 #   .\herramientas\blender\tapadera\lanzar.ps1 -Publicar           todo, calidad final, y lo copia a arte/
 #   .\herramientas\blender\tapadera\lanzar.ps1 -Rapido             1024 y pocas muestras, para iterar
 #   .\herramientas\blender\tapadera\lanzar.ps1 -Solo fotos         solo la hoja, con el GLB que haya
@@ -9,7 +9,7 @@ $raiz = (Resolve-Path "$PSScriptRoot\..\..\..").Path
 # Se hornea siempre a output/tapadera/prueba.glb; solo con -Publicar pasa a arte/ (para no cambiarle la pieza al juego a media prueba).
 $glb = "$raiz\output\tapadera\prueba.glb"
 $out = "$raiz\output\tapadera"
-$hoja = if ($Ronda) { "$out\ronda_$Ronda.png" } else { "$out\comparada.png" }
+$hoja = if ($Ronda) { "$out\ronda_$Ronda.png" } else { "$raiz\docs\conceptos\tapadera\comparada.png" }
 $res = if ($Rapido) { 1024 } else { 2048 }
 $mh = if ($Rapido) { 8 } else { 48 }
 $mf = if ($Rapido) { 8 } else { 48 }
@@ -25,6 +25,5 @@ if ($Publicar) {
 }
 if ($Solo -ne 'modelo') {
   & $b --background --factory-startup --python "$PSScriptRoot\hoja.py" -- $glb $out $hoja $mf | Select-String 'HOJAS|Error|Traceback|line \d'
-  if (-not $Ronda) { python "$PSScriptRoot\a_jpg.py" $hoja "$raiz\docs\conceptos\tapadera\comparada.jpg" }
 }
 "{0:N0} s" -f ((Get-Date) - $t).TotalSeconds
