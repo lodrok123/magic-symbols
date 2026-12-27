@@ -21,12 +21,24 @@ extends "res://objetos/pieza_reactiva_3d.gd"
 ##   · `apagar(s)` / `encender()` (acciones del mapa, igual que `trampa_flechas`). `apagar` también quita la llama.
 ## Señales `exhala`, `apagado`, `encendido_otra_vez`, `prende` (empieza a arder) y `se_apaga_llama`; condiciones de la pieza `activo` | `apagado` | `ardiendo`.
 ## Pieza `respiradero` (alias `seta_veneno`) del mapa (escenas/puzle.gd); dueño: Juego.
+##
+## 27/12/2026 · SEMBRADA (`sembrada`, creada por código con `sembrar`: la deja la bola del druida goblin, `Druida3D`): más pequeña (ALTO_SEMBRADA), exhala cada CADA_SEMBRADA s una nube de VIDA_SEMBRADA s y
+## 1 casilla, la primera a los PRIMERA_SEMBRADA s. El FUEGO la mata (arde ARDE_SEMBRADA s y se marchita, no vuelve); el AGUA la atasca como a las demás. La seta de mapa no cambia en nada.
 
 signal exhala                       ## acaba de salir una nube
 signal apagado                      ## se atascó (agua, hielo o una regla)
 signal encendido_otra_vez           ## volvió a funcionar
 signal prende                       ## el fuego prendió el gas: empieza a arder
 signal se_apaga_llama               ## la llama se acabó (`arde_s`) o la apagó el agua / una regla
+signal se_marchita                  ## 27/12: la seta sembrada muere (fuego, tope del druida o muerte del druida)
+
+static var ALTO_SEMBRADA: float = 0.6       ## u de alto de la seta sembrada (27/12/2026: media altura de goblin, como en la lámina; con 0,9 tapaba a la jugadora)
+static var CADA_SEMBRADA: float = 6.0       ## s entre dos nubes suyas
+static var VIDA_SEMBRADA: float = 4.0       ## s que dura cada nube
+static var RADIO_SEMBRADA: float = 1.0      ## casillas
+static var PRIMERA_SEMBRADA: float = 3.0    ## s desde que nace hasta la primera nube
+static var ARDE_SEMBRADA: float = 1.5       ## s que arde antes de marchitarse
+const T_MARCHITANDO: float = 0.6            ## s que tarda en encogerse y desaparecer
 
 const CADA_DEFECTO: float = 8.0
 const VIDA_DEFECTO: float = 5.0
@@ -80,6 +92,65 @@ var _apagado_fijo: bool = false
 var _luz: OmniLight3D = null
 var _mundo: Node = null
 var _alto_visible: float = ALTO_SETA
+var sembrada: bool = false          ## 27/12: la sembró un druida (ver cabecera)
+var marchita: bool = false          ## ya se está retirando
+var alto_u: float = ALTO_SETA       ## medidas de ESTA seta (la sembrada es más pequeña)
+var ancho_u: float = ANCHO_SETA
+var _marchita_en: float = -1.0      ## s que faltan para empezar a marchitarse (-1 = no)
+var vfx: SetaVenenoVfx = null       ## 27/12: el aspecto de la sembrada (la de mapa no lo tiene)
+var _quemada: bool = false
+
+
+## 27/12: siembra una seta en `pos` (a ras de suelo) bajo `en`. `p_mundo`: la maqueta, para colgar sus nubes.
+static func sembrar(en: Node, pos: Vector3, p_mundo: Node = null) -> Respiradero3D:
+	var r := Respiradero3D.new()
+	r.name = "SetaSembrada"
+	r.sembrada = true
+	r.alto_u = ALTO_SEMBRADA
+	r.ancho_u = ANCHO_SETA * ALTO_SEMBRADA / ALTO_SETA
+	r.preparar(Terreno3D.celda_de(pos), CADA_SEMBRADA, VIDA_SEMBRADA, RADIO_SEMBRADA, "", CADA_SEMBRADA - PRIMERA_SEMBRADA, p_mundo)
+	r.arde_s = ARDE_SEMBRADA
+	r.position = pos
+	en.add_child(r, true)
+	return r
+
+
+## 27/12: la seta muere (tras `retraso` s): deja de exhalar, no recibe hechizos, se encoge y se libera. No vuelve.
+func marchitar(retraso: float = 0.0) -> void:
+	if marchita:
+		return
+	if retraso > 0.0:
+		_marchita_en = retraso if _marchita_en < 0.0 else minf(_marchita_en, retraso)
+		return
+	marchita = true
+	_marchita_en = -1.0
+	activo = false
+	_apagado_fijo = true
+	ardiendo = false
+	collision_layer = 0
+	remove_from_group("respiradero")
+	if _llama != null:
+		_llama.visible = false
+	if _luz != null:
+		_luz.light_energy = 0.0
+	_soltar_vfx()
+	se_marchita.emit()
+	set_physics_process(false)
+	var tw: Tween = create_tween()
+	tw.tween_property(self, "scale", Vector3(0.6, 0.05, 0.6), T_MARCHITANDO)
+	tw.tween_callback(queue_free)
+
+
+## 27/12: el dibujo se queda en el mundo acabando solo (carbonizada o mustia) y la seta, como regla, se va.
+func _soltar_vfx() -> void:
+	if vfx == null or not is_instance_valid(vfx) or vfx.is_queued_for_deletion():
+		return
+	if _quemada:
+		vfx.destruir()
+	else:
+		vfx.marchitar()
+	if get_parent() != null:
+		vfx.reparent(get_parent())
 
 
 ## `p_mundo`: la maqueta (para colgar las nubes de su contenedor de piezas; sin ella, del padre de la seta).
@@ -100,6 +171,13 @@ func _ready() -> void:
 	_poner_caja_de_golpe(Vector3(Terreno3D.casilla * 0.7, ALTO_CAJA_U, Terreno3D.casilla * 0.7), Vector3(0.0, ALTO_CAJA_U * 0.5, 0.0))  # alta como la de un barril: una flecha vuela a la altura de la mano y a ras no la tocaría
 	_t = fposmod(desfase_s, cada)
 	_construir()
+	if sembrada:
+		_seta.visible = false                # 27/12: la sembrada se ve con SetaVenenoVfx (brota del charco)
+		vfx = SetaVenenoVfx.new()
+		vfx.name = "SetaVfx"
+		add_child(vfx)
+		vfx.montar(alto_u)
+		vfx.brotar()
 	_pintar(0.0)
 	set_physics_process(true)
 
@@ -131,7 +209,7 @@ func _construir() -> void:
 	_llama.visible = false
 	add_child(_llama)
 	var sombra_llama: Shader = load("res://presentacion/llama_superficie.gdshader") as Shader
-	var r_cap: float = minf(ANCHO_SETA, _alto_visible) * 0.30
+	var r_cap: float = minf(ancho_u, _alto_visible) * 0.30
 	# [posición sobre el sombrero, alto de la lengua]
 	var lenguas: Array = [[Vector3(0.0, 0.10, 0.0), 1.5], [Vector3(r_cap, 0.0, r_cap * 0.5), 1.05], [Vector3(-r_cap, 0.0, r_cap * 0.35), 1.15],
 		[Vector3(r_cap * 0.3, -0.05, r_cap * 1.1), 0.95], [Vector3(-r_cap * 0.45, 0.05, -r_cap * 0.9), 1.1]]
@@ -154,6 +232,8 @@ func _construir() -> void:
 			foco.add_child(mi)
 		_llama.add_child(foco)
 		_conos.append(foco)
+	if sembrada:
+		_llama.scale = Vector3.ONE * (alto_u / ALTO_SETA)
 
 
 ## La pieza del decorado, a su medida (alto ALTO_SETA y ancho ≤ ANCHO_SETA), con la base en y = 0 centrada. null si no existe la escena.
@@ -170,7 +250,7 @@ func _modelo_seta() -> Node3D:
 	if caja.size.y <= 0.0001:
 		n.free()
 		return null
-	var f: float = minf(ALTO_SETA / caja.size.y, ANCHO_SETA / maxf(maxf(caja.size.x, caja.size.z), 0.0001))
+	var f: float = minf(alto_u / caja.size.y, ancho_u / maxf(maxf(caja.size.x, caja.size.z), 0.0001))
 	var raiz := Node3D.new()
 	raiz.name = "Modelo"
 	raiz.add_child(n)
@@ -206,6 +286,9 @@ func _seta_primitivas() -> Node3D:
 	sombrero.position = Vector3(0.0, ALTO_SETA * 0.7, 0.0)
 	raiz.add_child(sombrero)
 	_alto_visible = ALTO_SETA * 0.7 + 0.45
+	var k: float = alto_u / ALTO_SETA          # 27/12: la sembrada, a escala
+	raiz.scale = Vector3.ONE * k
+	_alto_visible *= k
 	return raiz
 
 
@@ -240,6 +323,11 @@ func _tenir(nodo: Node) -> void:
 func _physics_process(delta: float) -> void:
 	_t_anim += delta
 	_puf_t = maxf(_puf_t - delta, 0.0)
+	if _marchita_en >= 0.0:
+		_marchita_en -= delta
+		if _marchita_en <= 0.0:
+			marchitar()
+			return
 	if not activo:
 		if not _apagado_fijo:
 			_apagado_t -= delta
@@ -271,7 +359,7 @@ func exhalar() -> NubeVeneno3D:
 	if ardiendo:
 		return null
 	exhalaciones += 1
-	var donde: Vector3 = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
+	var donde: Vector3 = position if sembrada else Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))      # la sembrada no está en el centro de su casilla
 	if dir != "":
 		donde += (DIRS[dir] as Vector3) * Terreno3D.casilla * 0.5
 	var padre: Node = _contenedor()
@@ -280,6 +368,8 @@ func exhalar() -> NubeVeneno3D:
 	nube.respiradero = self
 	ultima = nube
 	_puf_t = T_PUF                       # el «puf»: la seta se encoge de golpe
+	if vfx != null and is_instance_valid(vfx):
+		vfx.exhalar()
 	_k_aviso = 0.0
 	Sfx.play(self, "respiradero_sopla")  # 6/12 revisión SFX H18: un soplo por exhalación (la seta suelta una sola nube cada vez)
 	exhala.emit()
@@ -319,6 +409,8 @@ func _poner_emision(color: Color, energia: float, oscuridad: float) -> void:
 
 func _pintar(k: float, delta: float = 0.0) -> void:
 	_k_aviso = k
+	if vfx != null and is_instance_valid(vfx) and k > 0.0:
+		vfx.hinchar(k)
 	if ardiendo:
 		# La llama (luz cálida y el sombrero rojizo en vez de verde) parpadea con el reloj de la seta.
 		_t_llama += delta
@@ -365,7 +457,9 @@ func prender() -> bool:
 	_arde_t = arde_s
 	_t_llama = 0.0
 	en_aviso = false
-	if _llama != null:
+	if vfx != null and is_instance_valid(vfx):
+		vfx.arder(arde_s)                    # su fuego es el de FuegoToy
+	elif _llama != null:
 		_llama.visible = true
 	_quemar_nubes()
 	_pintar(0.0)
@@ -391,7 +485,10 @@ func _quitar_llama(ciclo_nuevo: bool) -> void:
 	if ciclo_nuevo:
 		_t = 0.0
 	_pintar(0.0)
+	_quemada = ciclo_nuevo
 	se_apaga_llama.emit()
+	if ciclo_nuevo and sembrada:
+		marchitar()                       # 27/12: quemada, la sembrada no vuelve
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -403,6 +500,8 @@ func apagar(segundos: float = 0.0) -> void:
 	var estaba: bool = activo
 	activo = false
 	_quitar_llama(false)
+	if vfx != null and is_instance_valid(vfx):
+		vfx.mojar(segundos if segundos > 0.0 else 3600.0)
 	if segundos > 0.0:
 		_apagado_fijo = false
 		_apagado_t = maxf(_apagado_t, segundos)
@@ -420,6 +519,8 @@ func encender() -> void:
 	_apagado_fijo = false
 	_apagado_t = 0.0
 	_t = 0.0
+	if vfx != null and is_instance_valid(vfx):
+		vfx.secar()
 	encendido_otra_vez.emit()
 
 

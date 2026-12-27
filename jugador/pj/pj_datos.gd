@@ -51,6 +51,9 @@ const SINONIMOS: Dictionary = {
 	"trazar": ["trazar"],
 	"clavar": ["clavar"],
 	"lanzar": ["lanzar"],         # el gesto de lanzar la bola de veneno con el bastón (AnimacionesChaman)
+	# 27/12/2026: chamán (acechar, ritual_roto, huir y las alternativas trazar_bajo y clavar_dos_manos) y druida (los demás); ver AnimacionesChamanDruida.
+	"acechar": ["acechar"], "ritual_roto": ["ritual_roto"], "huir": ["huir"], "trazar_bajo": ["trazar_bajo"], "clavar_dos_manos": ["clavar_dos_manos"],
+	"asomar": ["asomar"], "lanzar_alto": ["lanzar_alto"], "disparar": ["disparar"], "retirada": ["retirada"], "correr_agachado": ["correr_agachado"],
 	# Gólem de piedra (28/10): clips generados por AnimacionesGolem. `expuesto`: cae de rodillas con el núcleo a la vista y se levanta; `resbalar`: cae de espaldas (queda tumbado; `levantarse` lo incorpora).
 	"expuesto": ["expuesto"],
 	"resbalar": ["resbalar"],
@@ -107,7 +110,12 @@ const INSTANTE_CLIP: Dictionary = {"abrir_cofre": 1.4, "agacharse": 1.75, "levan
 
 ## Lo mismo por MODELO (id del personaje -> rol -> segundo del clip a velocidad 1): el gólem de piedra golpea el suelo con el puño a los AnimacionesGolem.INSTANTE_GOLPE s de `attack` (medido con herramientas/prueba_golem_anim.gd) y queda de rodillas a T_EXPUESTO_ABAJO s de `expuesto`.
 const INSTANTE_CLIP_MODELO: Dictionary = {"golem_piedra": {"attack": AnimacionesGolem.INSTANTE_GOLPE, "expuesto": AnimacionesGolem.T_EXPUESTO_ABAJO},
-	"goblin_chaman": {"clavar": AnimacionesChaman.INSTANTE_CLAVAR, "lanzar": AnimacionesChaman.INSTANTE_LANZAR}}   # el chamán clava el bastón en el suelo a los INSTANTE_CLAVAR s de `clavar`
+	"goblin_chaman": {"clavar": AnimacionesChaman.INSTANTE_CLAVAR, "lanzar": AnimacionesChaman.INSTANTE_LANZAR,   # el chamán clava el bastón en el suelo a los INSTANTE_CLAVAR s de `clavar`
+		# 27/12/2026: instantes clave de los clips de AnimacionesChamanDruida.
+		"acechar": AnimacionesChamanDruida.INSTANTE_ACECHAR, "ritual_roto": AnimacionesChamanDruida.INSTANTE_RITUAL_ROTO, "huir": AnimacionesChamanDruida.INSTANTE_HUIR,
+		"asomar": AnimacionesChamanDruida.INSTANTE_ASOMAR, "lanzar_alto": AnimacionesChamanDruida.INSTANTE_LANZAR_ALTO, "disparar": AnimacionesChamanDruida.INSTANTE_DISPARAR,
+		"retirada": AnimacionesChamanDruida.INSTANTE_RETIRADA, "correr_agachado": AnimacionesChamanDruida.INSTANTE_CORRER_AGACHADO, "trazar_bajo": 1.25,
+		"clavar_dos_manos": AnimacionesChaman.INSTANTE_CLAVAR}}
 
 ## Qué clip de lanzar va con cada forma de Vfx3D.FORMAS (la tabla `anim_cast` de DISENO_FUTURO §0b): el rol de
 ## SINONIMOS que se busca en el GLB. Elegidos mirando los clips de la elfa: proyectil = lanzamiento al frente
@@ -141,6 +149,7 @@ const CLIPS_DE: Dictionary = {
 	"loberno": {"run": "gallop", "hit": "idle_hitreact1"},
 	# Lince cornudo (14/10, Meshy «Horned Lynx Pup» sobre el esqueleto Fox/Wolf): sustituye al gato de la mascota. Mismos nombres de clip que el loberno.
 	"lince": {"run": "gallop", "hit": "idle_hitreact1"},
+	"gatipedro": {"run": "gallop", "hit": "idle_hitreact1"},
 	# Goblin asesino: sus ataques se construyen por código. Desde el 1/12 el `attack` es la puñalada a dos manos con zancada (PunaladaDoble, pedida por Pablo con
 	# vídeo de referencia); los dos cortes cruzados del 22/10 (AtaqueDoble) quedan como `ataque_cruzado` (para volver a ellos: «attack»: «ataquedoble» y MOMENTOS_CORTE).
 	# 16/12 (Kimodo, tanda 1): golpe recibido y muerte propios; antes, prestados del guerrero (SlapReaction y Die).

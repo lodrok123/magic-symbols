@@ -37,7 +37,12 @@ var _tiempo_absorbe := 0.0
 const LUZ_ACECHO := 0.14
 var _foco: Node3D
 var _contraluz: OmniLight3D
-const TAMANO_JEFE := 1.70
+const Tamano = preload("res://presentacion/canouro_tamano.gd")
+static var TAMANO_JEFE: float:                    ## × el modelo; el número vive en presentacion/canouro_tamano.gd (lo comparte el actor de escenas)
+	get:
+		return Tamano.JEFE
+	set(v):
+		Tamano.JEFE = v
 const DISTANCIA_GARRA := 2.05
 const UMBRAL_3 := VIDA * 0.35
 const CENTRO := Vector2i(9,8)
@@ -202,8 +207,7 @@ func _despertar() -> void:
 
 func _clip(clip: String, bloqueo: float, _vel: float=1., _bucle: bool=false) -> bool:
 	if clip==CLIP_ZARPAZO:
-		actuacion.garra+=1
-		actuacion.gesto(3 if actuacion.garra%2 else 4,AVISO/0.53)
+		actuacion.atacar_cerca(AVISO/0.53,_garra_final)
 	elif clip==CLIP_DESLUMBRADO and fase==1:
 		actuacion.gesto(6,maxf(0.5,bloqueo))
 	else:
@@ -217,7 +221,7 @@ func _preparar() -> void:
 	_m.add_child(trazado)
 	_jug.lanz.set_meta("flechas_sobre_rio",true)
 	distancia_garra = DISTANCIA_GARRA
-	alcance_garra = 2.50
+	alcance_garra = Tamano.de_antes(2.50)                   # el morro del mordisco llega a 2,38 u a ×1,7 y a 2,66 a ×1,9
 	ancho_garra = 1.20
 	var capsula := jefe._col.shape as CapsuleShape3D
 	capsula.radius = minf(0.88,jefe.altura * 0.5)
@@ -291,7 +295,7 @@ func _absorber_fuego(dir: Vector3) -> void:
 		return
 	_tiempo_absorbe = 0.38
 	aspecto.absorber(dir)
-	Impactos.velo(_m,jefe.global_position+Vector3.UP*1.03,aspecto.frente,true)
+	Impactos.velo(_m,jefe.global_position+Vector3.UP*Tamano.de_antes(1.03),aspecto.frente,true)
 	_evento("absorcion")
 	if fase==1 and jefe._ataque<=0.:actuacion.gesto(5,.67)
 
@@ -477,7 +481,7 @@ func _physics_process(dt: float) -> void:
 		if _tiempo_absorbe>0. and not jefe._cv2.expuesto():
 			_hud.text="I. Arrogancia   ·   La niebla devora el fuego"
 		if en_luz:
-			Impactos.velo(_m,jefe.position+Vector3.UP,jefe.mirada,false)
+			Impactos.velo(_m,jefe.position+Vector3.UP*Tamano.de_antes(1.0),jefe.mirada,false)
 			_flash(jefe.position,Color("d4afff"))
 		actuacion.combatir(self,"INICIO","",dt)
 		return
@@ -537,12 +541,12 @@ func _perseguir(dt: float, vel: float) -> bool:
 
 func _zarpazo() -> void:
 	super._zarpazo()
-	if is_instance_valid(jefe._aviso):
+	if is_instance_valid(jefe._aviso) and not actuacion.mordiendo:
 		Impactos.garras(jefe._aviso,jefe.position,_frente,alcance_garra,ancho_garra,AVISO)
 
 func _impacto() -> void:
-	if not jefe.muerto and not terminada:
-		VfxCanouro3D.zarpazo(_m,jefe.position+_frente*1.65+Vector3.UP*1.15,_frente,1.5,0.32)
+	if not jefe.muerto and not terminada and not actuacion.mordiendo:
+		VfxCanouro3D.zarpazo(_m,jefe.position+_frente*Tamano.de_antes(1.65)+Vector3.UP*Tamano.de_antes(1.15),_frente,Tamano.de_antes(1.5),0.32)
 	super._impacto()
 
 func _final() -> void:
@@ -584,9 +588,9 @@ func _cerrar_derrota(dt: float) -> void:
 		var p:=jefe.global_position
 		_m.set("encuadre_salto",[p,p+Vector3.UP*2.35])
 		if _fin_t>=.26 and _fin_t-dt<.26:
-			Impactos.velo(_m,p+Vector3.UP,jefe.mirada,true)
+			Impactos.velo(_m,p+Vector3.UP*Tamano.de_antes(1.0),jefe.mirada,true)
 		if _fin_t>=1.13 and _fin_t-dt<1.13:
-			Impactos.velo(_m,p+Vector3.UP,jefe.mirada,false)
+			Impactos.velo(_m,p+Vector3.UP*Tamano.de_antes(1.0),jefe.mirada,false)
 		if _fin_t>=2.55 and _fin_t-dt<2.55:
 			VfxPuzle3D.polvo(_m,p,.86)
 			_hud.text="El Canouro ha caído."
@@ -644,7 +648,7 @@ func _presentar(dt: float) -> void:
 	if _t_respiro <= 0.0 and fase == 3 and paso not in [Paso.ATURDIDO,Paso.TAMBALEO]:
 		_t_respiro = 1.1 + 1.5 * jefe.health / UMBRAL_3
 		Sfx3D.play(jefe,"verraco_carga",-17.0,1.15)
-		VfxReaccion3D.ceniza(_m,jefe.position + Vector3.UP * 0.7,0.58)
+		VfxReaccion3D.ceniza(_m,jefe.position + Vector3.UP * Tamano.de_antes(0.7),0.58)
 
 func _luz_cueva(intensidad: float) -> void:
 	var farol := _m.get_node("LuzPortatilCueva")
@@ -873,7 +877,7 @@ func _anticipar_salto(dt: float) -> void:
 		_mensaje = "¡Va a saltar!   ·   Esquiva la caída"
 		if not _ultimo_aviso:
 			_ultimo_aviso = true
-			VfxPuzle3D.polvo(_m,jefe.position-jefe.mirada*0.68,0.82)
+			VfxPuzle3D.polvo(_m,jefe.position-jefe.mirada*Tamano.de_antes(0.68),0.82)
 			Sfx3D.play(jefe,"jefe_rugido",-3.0,1.12)
 			_evento("impulso")
 	else:
@@ -1006,7 +1010,7 @@ func _motas(dt: float) -> void:
 				m.obj.queue_free()
 			_segunda = false
 			_exponer(EXP_MOTA)
-			Impactos.velo(_m,jefe.position+Vector3.UP,jefe.mirada,false)
+			Impactos.velo(_m,jefe.position+Vector3.UP*Tamano.de_antes(1.0),jefe.mirada,false)
 			_flash(jefe.position+Vector3.UP,Color("fff1a6"))
 			_estado(Paso.ATURDIDO,EXP_MOTA)
 			_evento("mota")
@@ -1054,7 +1058,7 @@ func _senalar_carga() -> void:
 			_aviso_carga = true
 			_evento("aviso_carga")
 			Sfx3D.play(jefe,"verraco_carga",-3.0,1.3)
-			VfxPuzle3D.polvo(_m,_desde-_frente*0.85,0.75)
+			VfxPuzle3D.polvo(_m,_desde-_frente*Tamano.de_antes(0.85),0.75)
 	else:
 		trazado.guia.hide()
 
@@ -1102,7 +1106,7 @@ func _embestir(dt: float) -> void:
 		Paso.FURIA:
 			if t<=.93 and t+dt>.93:
 				_oleada()
-				Impactos.velo(_m,jefe.position+Vector3.UP,jefe.mirada,false)
+				Impactos.velo(_m,jefe.position+Vector3.UP*Tamano.de_antes(1.0),jefe.mirada,false)
 			if t<=0.: _iniciar_barrido()
 		Paso.RESUELLO:
 			_mirar(_jug.position)
@@ -1163,11 +1167,11 @@ func _embestir(dt: float) -> void:
 			if not _toco_suelo and aire>=1.:
 				_toco_suelo = true
 				_evento("apoyo_delantero")
-				VfxPuzle3D.polvo(_m,jefe.position+_frente*0.64,0.48)
+				VfxPuzle3D.polvo(_m,jefe.position+_frente*Tamano.de_antes(0.64),0.48)
 				Sfx3D.play(jefe,"escudo_golpe",-10.,0.85)
 			for mat in aspecto.pieles:
 				mat.set_shader_parameter("velo",1.-smoothstep(0.56,RECUPERACION_MURO,seg))
-				mat.set_shader_parameter("impacto",jefe.position+Vector3.UP*lerpf(1.25,0.91,aire)+_frente*.54)
+				mat.set_shader_parameter("impacto",jefe.position+Vector3.UP*Tamano.de_antes(lerpf(1.25,0.91,aire))+_frente*Tamano.de_antes(.54))
 				var punzada := pow(sin(PI*clampf((seg-.035)/.23,0.,1.)),2.)+0.71*pow(sin(PI*clampf((seg-.30)/.26,0.,1.)),2.)
 				mat.set_shader_parameter("fuego",0.17*sin(PI*fr)+0.56*punzada)
 			if t <= 0.0:
@@ -1199,7 +1203,7 @@ func _choca_muro() -> bool:
 	for zona in _jug.lanz._zonas_v2:
 		if not is_instance_valid(zona) or zona.is_queued_for_deletion() or zona.ajena or zona.vida<=0. or zona.elemento!="fuego" or not zona.get_meta("muro_geo",false):
 			continue
-		if not zona.toca_muro(jefe.position+_frente*1.41,0.42,jefe.altura):
+		if not zona.toca_muro(jefe.position+_frente*Tamano.de_antes(1.41),0.42,jefe.altura):
 			continue
 		zona.vida = 0.
 		choque = true
@@ -1242,7 +1246,7 @@ func _correr(dt: float) -> void:
 			_tiempo_absorbe = 0.0
 			_evento("impacto_muro")
 
-			var contacto := _desde+_frente*1.70
+			var contacto := _desde+_frente*Tamano.de_antes(1.70)
 			trazado.estallar(contacto,_frente)
 			Sfx3D.play(jefe,"escudo_golpe",-1.,0.74)
 			jefe._niebla.disipar(0.43)
@@ -1273,8 +1277,8 @@ func _correr(dt: float) -> void:
 			if _variante == 2 and _plano(jefe.position,_jug.position) < alcance_garra:
 				_mirar(_jug.position)
 				_garra_final=true
-				_mensaje="¡Zarpazo! Esquiva de lado"
 				_zarpazo()
+				_mensaje="¡Mordisco! Esquiva de lado" if actuacion.mordiendo else "¡Zarpazo! Esquiva de lado"
 				t = AVISO + 0.5
 				duracion=t
 				_evento("garra_final")

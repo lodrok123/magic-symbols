@@ -1,3 +1,4 @@
+@abstract
 # Pj3D · cuerpo: proporciones, postura y manos relajadas; giro del cuerpo y la cabeza, inclinación en curvas y posición de manos y huesos.
 extends "res://jugador/pj/pj_aspecto.gd"
 

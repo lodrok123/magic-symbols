@@ -424,3 +424,40 @@ func _quitar_chispas() -> void:
 	if _chispas != null and is_instance_valid(_chispas):
 		_chispas.queue_free()
 	_chispas = null
+
+## 27/12/2026: AGARRE DESLIZANTE del bastón: a qué distancia de la punta lo coge la mano derecha (algunos clips lo cogen más abajo que Equipo3D.BASTON_CHAMAN_AGARRE).
+## Desplaza la pieza a lo largo de su eje (+Z del hueso) en la transformación que usa PiezaApoyada3D al agarrar; plantado no cambia. `ya` = sin mezcla (capturas).
+const VEL_AGARRE: float = 1.6      ## u/s del deslizamiento (27/12/2026)
+
+var _agarre_baston: float = Equipo3D.BASTON_CHAMAN_AGARRE
+
+var _agarre_meta: float = Equipo3D.BASTON_CHAMAN_AGARRE
+
+func poner_agarre_baston(distancia: float, ya: bool = false) -> void:
+	_agarre_meta = distancia
+	if ya:
+		_actualizar_agarre_baston(100.0)
+
+func _actualizar_agarre_baston(delta: float) -> void:
+	if is_equal_approx(_agarre_baston, _agarre_meta):
+		return
+	_agarre_baston = move_toward(_agarre_baston, _agarre_meta, VEL_AGARRE * delta)
+	for p in _equipo:
+		if is_instance_valid(p) and p.get_parent() != null:
+			var ap := p.get_parent().get_node_or_null("Apoyo") as PiezaApoyada3D
+			if ap != null:
+				ap.poner_agarre(_agarre_baston, Equipo3D.BASTON_CHAMAN_AGARRE)
+
+## 27/12/2026: los clips de AnimacionesChamanDruida llevan el bastón EN LA MANO: al pedirlos se agarra, y al salir a un clip de andar o reposo se vuelve a plantar
+## (solo si lo agarró esto: `trazar`, `clavar` y `lanzar` los siguen gobernando ChamanRitual y Chaman3D).
+var _baston_por_clip: bool = false
+
+func _baston_segun_clip(nombre: String) -> void:
+	_agarre_meta = AnimacionesChamanDruida.agarre_de(nombre)      # 27/12/2026: el agarre deslizante (se mezcla en _actualizar_agarre_baston)
+	if AnimacionesChamanDruida.ROLES.has(nombre):
+		agarrar_baston(true, MEZCLA_CLIPS)
+		_baston_por_clip = true
+	elif _baston_por_clip:
+		_baston_por_clip = false
+		if not AnimacionesChaman.ROLES.has(nombre):
+			agarrar_baston(false, 0.25)

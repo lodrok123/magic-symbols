@@ -325,11 +325,14 @@ func _caso_chaman() -> void:
 	# clip de andar, correr y lanzar), así que corre con el chamán de entonces (`CHAMAN_V2` es static var para esto); el v2 lo prueba prueba_chaman_v2.
 	var v2_antes: bool = Chaman3D.CHAMAN_V2
 	Chaman3D.CHAMAN_V2 = false
+	var apoyo_antes: bool = Chaman3D.CHAMAN_APOYO		# 27/12: ídem con el apoyo: de serie ya no mantiene la distancia ni lanza
+	Chaman3D.CHAMAN_APOYO = false
 	_jugadora_lista(Vector2i(10, FILA))
 	var ch: Chaman3D = Chaman3D.invocar_chaman(maqueta, _pos(Vector2i(6, FILA)), jugador as Jugador3D, lanzador)
 	if ch == null:
 		_aviso("5 chamán: no hay modelo; caso saltado")
 		Chaman3D.CHAMAN_V2 = v2_antes
+		Chaman3D.CHAMAN_APOYO = apoyo_antes
 		return
 	_creados.append(ch)
 	_creados.append(ch.pj)
@@ -372,3 +375,4 @@ func _caso_chaman() -> void:
 	_limpiar()
 	await avanzar(3)
 	Chaman3D.CHAMAN_V2 = v2_antes
+	Chaman3D.CHAMAN_APOYO = apoyo_antes

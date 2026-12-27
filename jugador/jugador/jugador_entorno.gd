@@ -16,18 +16,20 @@ func envenenar(dps: float, segundos: float) -> void:
 
 ## 6/11 (chamán v2): añade UNA pila de veneno (PILA_VENENO_DPS durante PILA_VENENO_S s, cada pila con su reloj). Con PILA_VENENO_MAX pilas, el golpe nuevo renueva la que menos le queda.
 ## `envenenar` (nubes, pantano, colmena) NO apila: es veneno de ambiente y se suma aparte. Devuelve las pilas que hay ahora (0 si la protege la ropa o un antídoto).
-func envenenar_pila() -> int:
+## 27/12/2026: `duracion` > 0 cambia lo que dura ESTA pila (las del druida goblin duran 30 s); sin ella, PILA_VENENO_S. Al renovar nunca acorta la que ya hubiera.
+func envenenar_pila(duracion: float = 0.0) -> int:
 	if muerto or inmune_a("veneno"):
 		return 0
 	_sonar_veneno_entra()
+	var s: float = duracion if duracion > 0.0 else PILA_VENENO_S
 	if _pilas_veneno.size() < PILA_VENENO_MAX:
-		_pilas_veneno.append(PILA_VENENO_S)
+		_pilas_veneno.append(s)
 	else:
 		var peor: int = 0
 		for i in range(_pilas_veneno.size()):
 			if _pilas_veneno[i] < _pilas_veneno[peor]:
 				peor = i
-		_pilas_veneno[peor] = PILA_VENENO_S
+		_pilas_veneno[peor] = maxf(_pilas_veneno[peor], s)
 	if _pila_tick <= 0.0:
 		_pila_tick = TICK_VENENO
 	Combate3D.flotante(mundo, position + Vector3(0, 1.9, 0), "Veneno x%d" % _pilas_veneno.size(), Color(0.55, 0.9, 0.35), 0.8)

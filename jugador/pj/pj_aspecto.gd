@@ -1,3 +1,4 @@
+@abstract
 # Pj3D · aspecto: materiales de juguete, luz, rim, silueta y sombra de contacto; apoyo en el suelo, alto y escala del modelo.
 extends "res://jugador/pj/pj_clips.gd"
 

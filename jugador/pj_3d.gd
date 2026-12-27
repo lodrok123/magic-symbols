@@ -117,6 +117,7 @@ static func instante_clip(nombre: String) -> float:
 	return float(INSTANTE_CLIP.get(nombre, 0.0))
 
 func _process(delta: float) -> void:
+	_actualizar_agarre_baston(delta)
 	_actualizar_cabeza(delta)
 	_actualizar_inclinacion(delta)
 	_actualizar_equipo_solo_en()
@@ -158,7 +159,7 @@ static func tipo_de(p_id: String) -> String:
 		return "goblin"
 	if p_id.begins_with("elemental"):
 		return "elemental"
-	if p_id.begins_with("lober") or p_id == "lince":
+	if p_id.begins_with("lober") or p_id == "lince" or p_id == "gatipedro":
 		return "bestia"
 	if p_id.begins_with("chibi_elf") or p_id == "chibi_test" or p_id.begins_with("hero") or p_id.begins_with("woodland_wanderer") or p_id == "jugadora_base" or p_id == "jugadora_intermedia":
 		return "heroe"

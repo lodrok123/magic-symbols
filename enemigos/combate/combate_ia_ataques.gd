@@ -272,12 +272,18 @@ func _ia_arquero(delta: float, vel: float) -> void:
 		_v_avance = v_base("run") * vel
 		_mover_paso(_dir_hacia(jugador.position, delta) * _v_avance * delta, false, true)
 	elif _arq_retrocede:
+		var carga_previa: float = _carga
 		_carga = 0.0
+		if _tactica != null and _tactica.retroceder(delta, vel, dist):
+			return                              # 27/12/2026: brinco de escape o huida con destino (ArqueroTactica); apagadas, sigue lo de siempre
 		moviendo = 1
 		_v_avance = (v_base("run") if es_goblin else VEL_PATRULLA * 1.6) * vel
 		if not _mover_paso(-mirada * _v_avance * delta):
 			moviendo = 0
 			if dist <= RANGO_ATAQUE:
+				# 27/12/2026: con el `_carga = 0` de arriba la carga del golpe nunca llegaba a PREPARAR_GOLPE (acorralado, no pegaba jamás). Con HUIDA o ESCAPE se conserva; apagadas, como estaba.
+				if _tactica != null and _tactica.acorralado_pega():
+					_carga = carga_previa
 				_atacar(delta)      # acorralado: pega con el arco
 	else:
 		moviendo = 0
@@ -413,7 +419,11 @@ func _inicio_clip(efecto: Callable, dur: float, momento: float) -> float:
 
 ## C25: ¿este ataque va con anticipación quieta y golpe seco? Hoy, solo el guerrero goblin (un corte, clip `attack` con LeftSlash); el asesino, el loberno y el canouro, después de que Pablo lo vea.
 func _usa_golpe_seco() -> bool:
-	if not GOLPE_SECO or elemental or arquero or _cv2 != null or _marcha != null or pj == null or not is_instance_valid(pj) or get_script() != Combate3D:
+	return GOLPE_SECO and _es_guerrero_goblin()
+
+## 27/12/2026: quién es «guerrero goblin», aparte del interruptor del golpe seco: lo usan el golpe seco y la embestida (GoblinEmbestida).
+func _es_guerrero_goblin() -> bool:
+	if elemental or arquero or _cv2 != null or _marcha != null or pj == null or not is_instance_valid(pj) or get_script() != Combate3D:
 		return false
 	if pj.duracion("attack") <= 0.0 or pj.momentos_corte("attack").size() >= 2:
 		return false
@@ -499,7 +509,10 @@ func _avisar_ataque(efecto: Callable, t_golpe: float) -> void:
 			return
 		var t_vuelo: float = maxf(position.distance_to(jugador.position) / VEL_FLECHA, 0.1)
 		_aviso = AvisoAtaque3D.circulo(mundo, jugador.position, RADIO_IMPACTO_FLECHA, t_golpe + t_vuelo, self)
-		_aviso.seguir(jugador)
+		if _tactica != null and _tactica.apunta_por_delante():
+			_aviso.seguir_punto(_tactica.punto_suelo)      # 27/12/2026 (ADELANTO): el círculo va adonde va a ir la flecha
+		else:
+			_aviso.seguir(jugador)
 		_poner_linea_de_mira(t_golpe, AvisoAtaque3D.COLOR)
 	elif efecto == _golpe_elemental:
 		var k: float = _k_puno()
@@ -583,7 +596,9 @@ func _apunte_vivo() -> Vector3:
 	if jugador == null or not is_instance_valid(jugador):
 		return _apunte_fijado
 	var destino: Vector3 = jugador.position + Vector3(0.0, 0.8, 0.0)
-	return _con_adelanto(_origen_flecha(), destino) if fijo else destino
+	if fijo:
+		return _con_adelanto(_origen_flecha(), destino)
+	return _tactica.apunte(destino) if _tactica != null else destino      # 27/12/2026 (ADELANTO): apagado, `destino` tal cual
 
 ## La línea se fijó: desde ahora la flecha va a ese punto y el círculo del destino se queda allí (cae donde la suelte, cuando llegue).
 func _al_fijar_apunte(punto: Vector3) -> void:
@@ -604,6 +619,10 @@ func _cancelar_ataque() -> void:
 		_jefe_elem.cancelar_barrido()
 	if _salto != null:
 		_salto.cancelar()                          # 5/12: le cortan el salto del loberno (idempotente)
+	if _embestida != null:
+		_embestida.cancelar()                      # 27/12/2026: y la embestida del goblin guerrero (idempotente)
+	if _tactica != null:
+		_tactica.cancelar()                        # 27/12/2026: y el brinco del arquero: cae donde esté (idempotente)
 	if _golpe_pendiente:
 		_quitar_aviso()
 	if _squash_sostenido:
@@ -669,6 +688,8 @@ func _soltar_flecha() -> void:
 		tw.tween_property(flecha, "position", destino, t)
 	tw.tween_callback(_flecha_llega.bind(flecha, destino, bloqueada))
 	PlayLog.event("flecha_goblin", {"bloqueada": bloqueada})
+	if _tactica != null:
+		_tactica.tras_flecha()                     # 27/12/2026 (RECOLOCA): dispara y cambia de sitio
 
 ## Un paso del vuelo de la flecha. Si entra en la burbuja del jugador (16/10, barrera-burbuja) la revienta ahí mismo, en el punto donde la
 ## toca, y la flecha desaparece sin hacer daño. Va por tramos y no con un solo `tween_property` porque la burbuja SE MUEVE con el jugador.

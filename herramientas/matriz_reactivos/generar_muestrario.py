@@ -54,6 +54,8 @@ EXCLUIDOS = {
     "vigia": "lógica de sala: depende de enemigos",
     "cerrojo": "lógica de sala: depende de enemigos",
     "limo": "enemigo (hoja Enemigos)", "golem": "enemigo (hoja Enemigos)", "gatopedro": "enemigo (hoja Enemigos)",
+    "sal": "pieza del Gatipedro (la prueba prueba_gatipedro_habilidades la mide)",
+    "jaula": "pieza del Gatipedro: solo la usa el gato en pánico",
     "goblin_escudo": "enemigo (hoja Enemigos)", "goblin": "enemigo (hoja Enemigos)", "goblin_coraza": "enemigo (hoja Enemigos)",
     "chaman": "enemigo (hoja Enemigos)", "asesino": "enemigo (hoja Enemigos)", "loberno": "enemigo (hoja Enemigos)",
     "elemental_jefe": "jefe (hoja Enemigos)", "mouro": "enemigo (hoja Enemigos)", "compana": "enemigo (hoja Enemigos)",

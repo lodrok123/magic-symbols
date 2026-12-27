@@ -1,0 +1,309 @@
+{
+ "fps": 30,
+ "u_juego_por_u_modelo": 0.16927083333333334,
+ "clips": {
+  "Marcha5": {
+   "fotogramas": 34,
+   "duracion": 1.1,
+   "bucle": {
+    "inicio": 1,
+    "fin": 34,
+    "inicio_s": 0.0,
+    "fin_s": 1.1
+   },
+   "paso_u_modelo": 2.0,
+   "paso_u_juego": 0.3385,
+   "avance": [
+    0.0,
+    0.01415,
+    0.02615,
+    0.03738,
+    0.0492,
+    0.06295,
+    0.08,
+    0.10355,
+    0.13447,
+    0.17061,
+    0.20984,
+    0.25,
+    0.29281,
+    0.3402,
+    0.39039,
+    0.44161,
+    0.49207,
+    0.54,
+    0.58726,
+    0.6353,
+    0.68171,
+    0.72408,
+    0.76,
+    0.79035,
+    0.81793,
+    0.84322,
+    0.86668,
+    0.88878,
+    0.91,
+    0.93025,
+    0.94923,
+    0.96709,
+    0.98396,
+    1.0
+   ],
+   "lengua_plantada": [
+    7,
+    23
+   ]
+  },
+  "Dormido": {
+   "fotogramas": 90,
+   "duracion": 2.9667,
+   "bucle": {
+    "inicio": 61,
+    "fin": 90,
+    "inicio_s": 2.0,
+    "fin_s": 2.9667
+   }
+  },
+  "Sal": {
+   "fotogramas": 48,
+   "duracion": 1.5667,
+   "bucle": null
+  },
+  "Ronroneo": {
+   "fotogramas": 72,
+   "duracion": 2.3667,
+   "bucle": {
+    "inicio": 37,
+    "fin": 72,
+    "inicio_s": 1.2,
+    "fin_s": 2.3667
+   }
+  },
+  "Susto": {
+   "fotogramas": 36,
+   "duracion": 1.1667,
+   "bucle": null,
+   "salto_max_u_modelo": 2.3,
+   "salto_max_u_juego": 0.389,
+   "empalma_con": "Gallop (fotograma 1)"
+  },
+  "Goteo": {
+   "fotogramas": 60,
+   "duracion": 1.9667,
+   "bucle": {
+    "inicio": 31,
+    "fin": 60,
+    "inicio_s": 1.0,
+    "fin_s": 1.9667
+   },
+   "punta_cuerno_espacio_gltf": {
+    "31": [
+     0.338,
+     2.338,
+     3.229
+    ],
+    "43": [
+     0.349,
+     2.299,
+     3.277
+    ],
+    "51": [
+     0.36,
+     2.218,
+     3.304
+    ],
+    "60": [
+     0.338,
+     2.338,
+     3.229
+    ]
+   }
+  },
+  "Lenguetazo": {
+   "fotogramas": 18,
+   "duracion": 0.5667,
+   "bucle": null,
+   "contacto": [
+    11,
+    12
+   ],
+   "punta_en_contacto": {
+    "delante": 11.515,
+    "arriba": 1.55,
+    "lado": 0.32
+   },
+   "alcance_u_modelo_desde_el_centro": 11.515,
+   "alcance_u_juego_desde_el_centro": 1.949,
+   "alcance_u_modelo_desde_la_boca": 8.743,
+   "alcance_u_juego_desde_la_boca": 1.48
+  },
+  "Estornudo": {
+   "fotogramas": 45,
+   "duracion": 1.4667,
+   "bucle": null,
+   "emite": [
+    24,
+    32
+   ],
+   "punta_cuerno_espacio_gltf": {
+    "24": [
+     0.516,
+     3.117,
+     2.492
+    ],
+    "28": [
+     0.314,
+     2.404,
+     3.345
+    ],
+    "32": [
+     0.303,
+     2.443,
+     3.306
+    ]
+   }
+  },
+  "Pesadilla": {
+   "fotogramas": 54,
+   "duracion": 1.7667,
+   "bucle": null,
+   "empalma_con": "Gallop (fotograma 1)"
+  },
+  "Alerta": {
+   "fotogramas": 60,
+   "duracion": 1.9667,
+   "bucle": {
+    "inicio": 1,
+    "fin": 60,
+    "inicio_s": 0.0,
+    "fin_s": 1.9667
+   }
+  },
+  "Despertar": {
+   "fotogramas": 20,
+   "duracion": 0.6333,
+   "bucle": null
+  },
+  "Giro180": {
+   "fotogramas": 18,
+   "duracion": 0.5667,
+   "bucle": null,
+   "acaba_girado_grados": 180,
+   "sentido": "guiñada positiva: hacia la izquierda del gato; centro = origen del modelo"
+  },
+  "Capturado": {
+   "fotogramas": 30,
+   "duracion": 0.9667,
+   "bucle": null,
+   "sube_u_modelo": 1.15
+  },
+  "Attack": {
+   "fotogramas": 41,
+   "duracion": 1.3333,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Death": {
+   "fotogramas": 33,
+   "duracion": 1.0667,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Eating": {
+   "fotogramas": 77,
+   "duracion": 2.5333,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Gallop": {
+   "fotogramas": 18,
+   "duracion": 0.5667,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Gallop_Jump": {
+   "fotogramas": 29,
+   "duracion": 0.9333,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Idle": {
+   "fotogramas": 101,
+   "duracion": 3.3333,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Idle_2": {
+   "fotogramas": 101,
+   "duracion": 3.3333,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Idle_2_HeadLow": {
+   "fotogramas": 121,
+   "duracion": 4.0,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Idle_HitReact1": {
+   "fotogramas": 21,
+   "duracion": 0.6667,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Idle_HitReact2": {
+   "fotogramas": 21,
+   "duracion": 0.6667,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Jump_ToIdle": {
+   "fotogramas": 41,
+   "duracion": 1.3333,
+   "bucle": null,
+   "original_del_lince": true
+  },
+  "Walk": {
+   "fotogramas": 33,
+   "duracion": 1.0667,
+   "bucle": null,
+   "original_del_lince": true
+  }
+ },
+ "cuerno": {
+  "punta_local_a_Head_blender": [
+   -0.1604,
+   -0.1765,
+   1.0264
+  ],
+  "punta_en_reposo_espacio_gltf": [
+   0.1605,
+   3.4219,
+   2.2573
+  ],
+  "nota": "coordenadas locales del hueso Head (Y a lo largo del hueso), sin escala; BoneAttachment3D en Head + esta posición"
+ },
+ "huesos_nuevos": [
+  "Jaw",
+  "Lenguita",
+  "Parpado.L",
+  "Parpado.R",
+  "OjoSusto.L",
+  "OjoSusto.R",
+  "Barriga",
+  "Barriga2",
+  "Barriga3",
+  "Vientre",
+  "Erizo",
+  "Erizo2",
+  "Erizo3",
+  "Lengua1",
+  "Lengua2",
+  "Lengua3",
+  "Lengua4",
+  "Lengua5",
+  "Lengua6",
+  "Lengua7",
+  "Lengua8"
+ ]
+}

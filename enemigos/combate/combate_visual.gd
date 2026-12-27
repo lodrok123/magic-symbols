@@ -62,6 +62,10 @@ func _animar() -> void:
 	pj.set_velocidad_animacion(1.0)
 	if _salto != null and _salto.animar():         # 26/12: agazapado, en el aire y al caer, el loberno tiene sus clips
 		return
+	if _embestida != null and _embestida.animar():  # 27/12/2026: en la embestida corre (`run`), no persigue andando (`walk02`)
+		return
+	if _tactica != null and _tactica.animar():     # 27/12/2026: el brinco del arquero (reposo; el arco y el encoger-estirar los pone ArqueroTactica)
+		return
 	if _marcha != null and moviendo > 0:
 		# 4/11: el animal elige clip y velocidad de reproducción para su avance real (sin patinar) y gira con velocidad angular máxima
 		_marcha.animar_andar(_v_avance, _modo_marcha)

@@ -1,5 +1,9 @@
+@abstract
 # Pj3D · clips: buscar el clip de cada rol, reproducirlo en el árbol (jugar, al revés), su duración, ritmo y consultas de la animación.
 extends "res://jugador/pj/pj_datos.gd"
+
+# Funciones que implementa una capa superior (la firma es la misma que la de la original).
+@abstract func _baston_segun_clip(nombre: String) -> void
 
 func _esqueleto() -> Skeleton3D:
 	if _modelo == null:
@@ -13,7 +17,7 @@ var _desde_frac: float = 0.0                 ## 5/12: fracción del clip por la 
 ## cortos de PASO_CORTO, a velocidad normal movía las patas demasiado deprisa para lo poco que avanzan.
 ## goblin_asesino: (28/10) ya no lleva factor aquí: el clip de andar de los goblins va a la velocidad que pide el suelo (Combate3D.ZANCADA_GOBLIN), sin patinar.
 ## jugadora_base roll 1.3 (5/11): la voltereta de Mixamo (Stand_To_Roll, 2,37 s) dura 0,91 s a ×2,6, lo mismo que la de la elfa (RollDodge 1,83 s a ×2); Jugador3D la recorta a 1,0 s como mucho.
-const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6 / ZANCADA_ANDAR_INT * RITMO_ANDAR_INT, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
+const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "gatipedro": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6 / ZANCADA_ANDAR_INT * RITMO_ANDAR_INT, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
 
 ## Medido con herramientas/sonda_zancada_intermedia.gd: con 0,82 el muslo abría 51,8° en el ciclo y entre los pies había un 7 % menos que antes (poco).
 const ZANCADA_ANDAR_INT: float = 0.78
@@ -142,6 +146,8 @@ func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forz
 	if _arbol.pedir(estado_de(nombre), clip, opciones):
 		animacion_actual = nombre
 		_desde_frac = f
+		if id == "goblin_chaman":
+			_baston_segun_clip(nombre)
 
 ## Lo que dura el clip de `nombre` (s) a su velocidad normal (la de VEL_CLIP si la tiene: la voltereta va al doble; y la de VEL_CLIP_PJ del personaje, 5/11: antes no contaba y
 ## la voltereta de Mixamo de la jugadora decía 1,18 s cuando `jugar` la reproduce en 0,91), o 0 si no existe.

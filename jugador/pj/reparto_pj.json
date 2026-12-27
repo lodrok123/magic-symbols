@@ -235,7 +235,14 @@
     "equipar",
     "desequipar",
     "pieza_equipo",
-    "poner_equipo_visible"
+    "poner_equipo_visible",
+    "VEL_AGARRE",
+    "_agarre_baston",
+    "_agarre_meta",
+    "poner_agarre_baston",
+    "_actualizar_agarre_baston",
+    "_baston_por_clip",
+    "_baston_segun_clip"
    ]
   },
   {

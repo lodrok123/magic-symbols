@@ -84,11 +84,29 @@ const OTRAS_FORMAS_ELEMENTOS: Dictionary = {
 ##   raido (22/12/2026, playtest «primeros minutos» + contraste): la ᚱ de la guía es de UN trazo con cuatro tramos exactos y fallaba por cómo se dibuja la R de verdad: el palo aparte
 ##   y luego el ojo y la pata («D|DR,DL,DR», dos trazos), o un ojo que mete un tramo vertical antes de volver («U,DR,D,DL,DR»). Medido con dibujos simulados: sin estas dos, ᚱ salía entre
 ##   el 0 y el 40 % con esas dos maneras de dibujarla. Ninguna choca con las demás (`herramientas/prueba_trazos_rectos.gd`).
+##   posicion, retorno, altura (27/12/2026, MS-1035): la ESQUINA APLANADA, como la «C» del fuego: una esquina redondeada mete un tramo recto entre las dos diagonales. Medido con 400 dibujos
+##   simulados por runa: Posición 67 → 98 %, Vuelve (retorno) 90 → 100 %, Altura 93 → 100 %. El rombo aplanado ya no «cierra» para `_cerrada`, así que van los 5 arranques de cada una
+##   de las 4 esquinas (el sentido contrario lo prueba el lector al invertir el trazo). Para deshacerlo: quitar esas tres entradas.
+##   raido (27/12/2026, MS-1035): además, «U,DL,DR», la R a la que se le pierde el primer tramo del ojo. Es una forma EXACTA (`FORMA_EXACTA`, el «=» delante): vale solo si se lee
+##   tal cual, sin el margen de un paso. Con el margen, una flecha con el último gancho torcido («UL,D,R») entraba como Pulso el 96 % de las veces (medido); exacta, se sigue rechazando.
+##   Con pulso descuidado, Pulso de un trazo 68 → 80 %. Para deshacerlo: quitar esa forma.
 const OTRAS_FORMAS_SELLOS: Dictionary = {
 	"flecha": ["DR,U", "U,DR"],
-	"raido": ["D|DR,DL,DR", "U,DR,D,DL,DR"],
+	"raido": ["D|DR,DL,DR", "U,DR,D,DL,DR", "=U,DL,DR"],
+	"posicion": [
+		"DL,D,DR,UR,UL", "D,DR,UR,UL,DL", "DR,UR,UL,DL,D", "UR,UL,DL,D,DR", "UL,DL,D,DR,UR",   # esquina de abajo a la izquierda (entra D)
+		"DL,DR,R,UR,UL", "DR,R,UR,UL,DL", "R,UR,UL,DL,DR", "UR,UL,DL,DR,R", "UL,DL,DR,R,UR",   # abajo a la derecha (entra R)
+		"DL,DR,UR,U,UL", "DR,UR,U,UL,DL", "UR,U,UL,DL,DR", "U,UL,DL,DR,UR", "UL,DL,DR,UR,U",   # arriba a la derecha (entra U)
+		"DL,DR,UR,UL,L", "DR,UR,UL,L,DL", "UR,UL,L,DL,DR", "UL,L,DL,DR,UR", "L,DL,DR,UR,UL",   # arriba a la izquierda (entra L)
+	],
+	"retorno": ["DL,D,DR|DR,DL", "DL,DR|DR,D,DL"],
+	"altura": ["D|UR,R,DR"],
 }
 
+
+## 27/12/2026: una forma que empieza por esta marca solo vale si lo leído coincide tramo a tramo (desviación 0), sin TOLERANCIA. Para formas cortas que, con margen, se
+## comerían dibujos mal hechos de otra runa. `texto_a_gesto` ignora la marca; quien la aplica es `reconocer`.
+const FORMA_EXACTA: String = "="
 
 ## Todas las formas de una entrada del vocabulario (la de la tabla primero), como textos.
 static func formas(vocabulario: Dictionary, nombre: String) -> PackedStringArray:
@@ -245,6 +263,8 @@ static func reconocer(trazos: Array, vocabulario: Dictionary) -> Dictionary:
 		var d: Dictionary = {}
 		for texto in formas(vocabulario, String(nombre)):
 			var df: Dictionary = distancia(leidas, texto_a_gesto(texto))
+			if texto.begins_with(FORMA_EXACTA) and int(df["coste"]) != 0:
+				df["dentro"] = false          # forma exacta: un solo paso de desviación ya no vale
 			if d.is_empty() or (bool(df["dentro"]) and not bool(d["dentro"])) or (bool(df["dentro"]) == bool(d["dentro"]) and int(df["coste"]) < int(d["coste"])):
 				d = df
 		filas.append([int(d["coste"]), bool(d["dentro"]), String(nombre)])
@@ -339,7 +359,7 @@ static func invertir(sec: Array) -> Array:
 ## «UR,DR|DL» -> [[1, 7], [5]].
 static func texto_a_gesto(texto: String) -> Array:
 	var res: Array = []
-	for parte in texto.split("|", false):
+	for parte in texto.trim_prefix(FORMA_EXACTA).split("|", false):
 		var sec: Array = []
 		for nombre in parte.split(",", false):
 			var i: int = NOMBRES_DIR.find(nombre.strip_edges())
@@ -619,7 +639,9 @@ const GUIA_RUNAS: Dictionary = {
 	# Elementos
 	"DL,DR": [[Vector2(20, 4), Vector2(8, 16), Vector2(20, 28)]],                                    # ᚲ fuego
 	"U,DR": [[Vector2(10, 28), Vector2(10, 4), Vector2(19, 13)]],                                    # ᛚ agua: brazo corto
-	"U,DR,UR,D": [[Vector2(4, 28), Vector2(4, 4), Vector2(14, 14), Vector2(24, 4), Vector2(24, 28)]],  # ᛖ tierra
+	# 27/12/2026 (MS-1035): la M con la V más honda (antes bajaba solo a (14,14), con el palo derecho en x=24). Medido con 400 dibujos simulados: Tierra 71 → 98 % y el «sale Viento» de 15 a 1 %.
+	# La plantilla no cambia. Para deshacerlo: [(4,28), (4,4), (14,14), (24,4), (24,28)].
+	"U,DR,UR,D": [[Vector2(4, 28), Vector2(4, 4), Vector2(16, 16), Vector2(28, 4), Vector2(28, 28)]],  # ᛖ tierra
 	"DR,UR,DR": [[Vector2(2, 10), Vector2(10, 18), Vector2(18, 10), Vector2(26, 18)]],               # ᛊ rayo
 	"D|DR": [[Vector2(14, 2), Vector2(14, 30)], [Vector2(8, 8), Vector2(20, 22)]],                    # ᚾ hielo
 	"U,DR,D": [[Vector2(6, 28), Vector2(6, 4), Vector2(22, 14), Vector2(22, 28)]],                   # ᚢ viento

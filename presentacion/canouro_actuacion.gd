@@ -10,6 +10,7 @@ var previo := ""
 var espera_herida:=0.
 var vida := 0.0
 var garra := 0
+var mordiendo := false                  ## el último ataque de cerca es un mordisco (sin marcas ni arcos de garra)
 var arbol: AnimationTree
 ## 26/12/2026 · PULIDO de la animación (presentacion/canouro_pulido.gd) y deformación del tiempo de dos gestos.
 const Pulido = preload("res://presentacion/canouro_pulido.gd")
@@ -92,12 +93,32 @@ func gesto(id: int, dur: float) -> void:
 	restante=dur
 	tocar(id,dur,0.055,true)
 
+## El siguiente ataque de cerca: zarpazo I, zarpazo D y mordisco, por turnos. `remate` (el final de la carga, con la mano herida) es siempre mordisco.
+## Sin el mordisco (interruptores del pulido apagados) se alternan los dos zarpazos, como antes.
+func atacar_cerca(dur: float, remate: bool) -> void:
+	garra += 1
+	var con_mordisco := Pulido.ACTIVO and Pulido.MORDISCO
+	mordiendo = con_mordisco and (remate or garra % 3 == 0)
+	if mordiendo:
+		gesto(34, dur)
+	else:
+		gesto(3 if (garra % 3 == 1 if con_mordisco else garra % 2 == 1) else 4, dur)
+
+
+static func cojea() -> bool:
+	return Pulido.ACTIVO and Pulido.COJERA
+
+
 func mover(dt: float) -> void:
 	if arbol.active:
 		arbol.active=false
 	var antes := tau
 	tau = minf(tau + dt / maxf(dur_gesto, 0.001), 1.0)
-	if Pulido.ACTIVO and Pulido.RITMO and RITMOS.has(actual) and is_playing():
+	if actual == 34 and is_playing():
+		# El mordisco lleva su ritmo dentro: el clip va clavado al tiempo del gesto para que se cierre justo en el impacto.
+		var total := current_animation_length
+		advance(maxf(tau * total - current_animation_position, 0.0) * dur_gesto / total)
+	elif Pulido.ACTIVO and Pulido.RITMO and RITMOS.has(actual) and is_playing():
 		# Se va a la fracción que toca desde donde esté el clip: así el primer fotograma tras `play` (que no avanza) no retrasa el impacto.
 		var largo := current_animation_length
 		var falta := ritmo_fraccion(actual, tau) * largo - current_animation_position
@@ -137,6 +158,7 @@ func _subestado(g, estado: String) -> String:
 	if restante > 0.0:                                   # un gesto suelto manda sobre el estado
 		match actual:
 			3, 4: return "ZARPAZO"
+			34: return "MORDISCO"
 			5: return "ABSORBER"
 			6: return "DESLUMBRADO"
 			8: return "HERIDA"
@@ -220,8 +242,8 @@ func combatir(g, estado: String, destino: String, dt: float) -> void:
 		"GARRA": tocar(15,dur,0.035)
 		"CAIDO": tocar(17 if dur-tiempo<1.17 else 7)
 		"BARRIDO","ROTURA": tocar(21)
-		"DISTANCIA": tocar(10)
-		"APUNTA": tocar(23 if g._segunda else 19,dur)
+		"DISTANCIA": tocar(35 if cojea() else 10)
+		"APUNTA": tocar(23 if g._segunda else (36 if cojea() else 19),dur)
 		"FIJA_CARGA": tocar(20,dur)
 		"CORRE": tocar(21,0.50,0.045)
 		"FRENA": tocar(7 if g._garra_final else 22,dur)

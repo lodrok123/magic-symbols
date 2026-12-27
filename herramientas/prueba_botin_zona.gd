@@ -25,14 +25,14 @@ func _que(tabla: String) -> Dictionary:
 
 
 func _probar() -> void:
-	# 1 · animales y chamán
+	# 1 · animales y druida (el veneno pasó del chamán al druida el 27/12)
 	var lob: Dictionary = _que("loberno")
 	var can: Dictionary = _que("canouro")
 	_ok("1 el loberno suelta oro siempre y pelaje (nunca colmillo de goblin)", int(lob.get("oro", 0)) == TIRADAS and lob.has("pelaje_loberno") and not lob.has("colmillo_goblin"), str(lob))
 	_ok("1 el canouro suelta oro siempre y garra", int(can.get("oro", 0)) == TIRADAS and can.has("garra_canouro") and not can.has("colmillo_goblin"), str(can))
-	var cha: Dictionary = _que("chaman")
+	var cha: Dictionary = _que("druida")
 	var p_gota: float = float(cha.get("gota_veneno", 0)) / float(TIRADAS)
-	_ok("1 el chamán suelta gota de veneno ≈ 30 %", p_gota > 0.2 and p_gota < 0.4, "%.2f" % p_gota)
+	_ok("1 el druida suelta gota de veneno ≈ 30 %", p_gota > 0.2 and p_gota < 0.4, "%.2f" % p_gota)
 	# 2 · cofre pequeño
 	var sin_ingrediente: int = 0
 	var sin_oro: int = 0

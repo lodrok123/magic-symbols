@@ -50,6 +50,15 @@ static func atacantes() -> int:
 	return _fichas.size()
 
 
+## 27/12/2026: los nodos vivos que tienen ficha (el flanqueo se coloca al lado contrario de ellos).
+static func nodos() -> Array:
+	_limpiar()
+	var r: Array = []
+	for f in _fichas.values():
+		r.append((f["nodo"] as WeakRef).get_ref())
+	return r
+
+
 static func reiniciar() -> void:
 	_fichas.clear()
 	pico = 0

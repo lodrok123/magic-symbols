@@ -182,16 +182,20 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##   golem      quieto=si (no)                                                      Golem3D (E3, 28/10): el gólem de piedra. De pie nada le hace daño; persigue lento y golpea con aviso (30 y empuje); tras el
 ##              golpe queda de rodillas con el núcleo a la vista (×1,5 de daño). El viento sobre una casilla helada lo hace resbalar (tumbado = núcleo a la vista; al agua honda o la
 ##              lava, muere). `quieto=si`: no persigue ni ataca (un blanco para probar el hielo). Es un Combate3D: el vigía lo cuenta. No bloquea su casilla
-##   gatopedro  (sin claves)                                                        Gatopedro3D (24/11, antes solo en Terra Fina): el lince cornudo. NO ataca: al verte HUYE a tramos (corre 1,2 s y se para 0,9 s
-##              mirándote: la ventana de tiro) sin alejarse más de 9 u de su casilla; muy cerca o recién golpeado huye sin pausas. Cae con 2 hechizos de fuego medios
-##              (vida 45). Es el blanco del tutorial: obliga a disparar desde las páginas sobre la marcha. Es un Combate3D: el vigía lo cuenta. No bloquea su casilla.
+##   gatopedro  (sin claves)                                                        Gatopedro3D: el Gatipedro (27/12, docs/conceptos/gatipedro/FICHA.md). NO ataca ni muere: los hechizos le dan miedo y
+##              huye. SOLO SE CAPTURA (tecla de interactuar, a un paso): dormido, con sal en la lengua o acorralado. Sin alejarse más de 9 u de su casilla.
+##              Capturado cuenta como vencido (vigías y puertas). Es un Combate3D: el vigía lo cuenta. No bloquea su casilla.
+##   sal        forma=cuenco|ranura dir=n|e|s|o                                     SalNivel (27/12): la sal que espanta al Gatipedro. El agua la diluye (deja cruzar) y al secarse vuelve.
+##   jaula      dir=n|e|s|o (lado abierto)                                          JaulaGato3D (27/12): el Gatipedro en pánico se refugia en ella y queda capturado.
 ##              No se repone al reaparecer la jugadora (G1). Pide sitio: una sala abierta de unas 4 casillas de radio alrededor
 ##   goblin     quieto=si (no)  ardiendo=si (no)                                       8/12: un goblin guerrero plano (sin escudo ni coraza). `ardiendo=si`: nace ARDIENDO y no se consume (`Combate3D.arde_siempre`: su quemadura no lo hiere) hasta
 ##              que agua, hielo o tierra lo apagan; apagado, no vuelve a arder. Es un Combate3D: el vigía lo cuenta. Condiciones `ardiendo` | `apagado` | `ciego` (el vapor lo ciega unos segundos) | `derrotado`
 ##   goblin_escudo  quieto=si (no)                                                  21/11 (arena de combate): un goblin guerrero con ESCUDO (Escudo3D). De frente para todo; el fuego lo prende y,
 ##              mientras arde, se quema el brazo y no ataca; consumido, pelea sin escudo. Es un Combate3D: el vigía lo cuenta. No bloquea su casilla
-##   chaman     quieto=si (no)                                                      Chaman3D (E2, 28/10): el chamán goblin. Escuda primero (traza un rombo en el suelo con el bastón, lo clava y una onda verde da un escudo de
-##              naturaleza a los goblins cercanos; el fuego lo quema) y luego se mantiene lejos tirando bolas de veneno. Si le pegan trazando, la runa se rompe. Es un Combate3D: el vigía lo cuenta
+##   chaman     quieto=si (no)                                                      Chaman3D (E2, 28/10): el chamán goblin. Cura y escuda a los goblins (traza un rombo en el suelo con el bastón, lo clava y una onda verde da un escudo de
+##              naturaleza a los goblins cercanos; el fuego lo quema). 27/12: solo apoya; entre rituales se esconde detrás de ellos y sin goblins huye. Si le pegan trazando, la runa se rompe. Es un Combate3D: el vigía lo cuenta
+##   druida     quieto=si (no)                                                      Druida3D (27/12): el goblin del veneno. Se esconde tras algo sólido y lobea bolas por encima (nube de 6 s y una seta venenosa donde caen, máx. 3; el fuego
+##              la mata, el agua la atasca); flecha de veneno si lo ves (pilas de 30 s); de cerca huye. No hace rituales. Es un Combate3D: el vigía lo cuenta (las setas no)
 ##   asesino    quieto=si (no)                                                      1/12: el goblin asesino (`Combate3D.invocar_asesino`): cuerpo a cuerpo como el guerrero, con puñalada doble. Lleva el «sigilo» (casi invisible; lo revelan el fuego
 ##              y la luz). Es un Combate3D: el vigía lo cuenta. No bloquea su casilla. Sin su modelo sale un goblin guerrero
 ##   loberno    quieto=si (no)                                                      5/12: el loberno que SALTA (`Combate3D.invocar_loberno`, enemigos/loberno_salto.gd): a 2,5-6 u y con línea libre se agazapa 0,55 s (aviso ROJO con la franja de caída = jugadora + 1 u),

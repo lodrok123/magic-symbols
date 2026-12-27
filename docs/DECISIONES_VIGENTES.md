@@ -1,4 +1,4 @@
-# Decisiones vigentes de Magic Symbols (al 26/12/2026)
+# Decisiones vigentes de Magic Symbols (al 27/12/2026)
 
 **Qué es esto.** Lo que Pablo ha decidido y sigue valiendo hoy, por tema, en una sola página. Sirve para no volver a preguntar ni a trabajar sobre decisiones que ya se cambiaron.
 
@@ -46,6 +46,7 @@
 - **Glifos que se ganan en la ruta** (17/12 y 20/12): cueva = fuego, flecha, haz y **muro** (desde el 20/12, para que el combate del Xigantón lo use); Bosque 01 = rebote (mitad); Bosque 02 = buscar; Bosque 03 = suelo y, en la cabaña, **Carga** (⧖, legado de Leonardo, 19/12); Ruinas 02 = posición y permanencia. **Trazo de Carga** (20/12): una **Z de un trazo** (barra, diagonal, barra); el icono se retoca para que sea esa Z.
 - **Casteo** (9/12 y 17/12): el libro se queda abierto y el gatillo es el dedo; entre lanzamientos el libro sigue 1,5 s en la mano y luego vuelve a la cadera.
 - **Dibujar** (21/12): un trazo aceptado vale entero; la calidad del trazo no cambia el hechizo, solo el brillo y el sonido. La flecha vale con un solo gancho. El libro escribe el gesto al levantar la pluma si ya no puede ser otra runa conocida, y del sello pasa solo al primer hueco. No hay imán, ni límite de tiempo, ni recetas para elegir de una lista.
+- **Dibujar con pulso descuidado** (27/12, medido con dibujos simulados): una esquina redondeada vale en el rombo de Posición, en la Jera de Vuelve y en la Altura (como la C del fuego); la M de Tierra se enseña con la V hasta media altura; Pulso vale también si se le pierde el primer tramo del ojo, pero solo leído tal cual (sin margen, para que una flecha torcida no entre como Pulso). Se sigue sin trazo asistido: el libro endereza el trazo, no lo pega a la runa. La Flecha conserva sus formas de un gancho hasta jugarlo. Ojo: el dibujo «a tu manera» del 22/12 (varias maneras por runa, el palo que se convierte) no está en git (MS-1036).
 - **El dibujo fuera del libro** (22/12): abajo, cada página enseña el nombre de su hechizo, las tres a la vez. Al apuntar y lanzar salen las runas de la página con la letra de la jugadora (el fuego que vuela, sin círculo). La runa nueva del cofre legendario la dibuja ella, o se escribe sola con E. El libro recuerda los últimos hechizos lanzados y sirven de guía, no de botón. El mundo lleva las mismas runas gastadas, solo de ambiente y no en los cofres.
 - **La ruta pide reescribir** (22/12): un sitio por nivel donde conviene un cuarto hechizo, que se ve antes de tirar y nunca bloquea. Pablo aprobó empezar por el Bosque 01 (la antorcha de los dos rebotes); los demás niveles son propuesta (`PROPUESTA_RUTA_REESCRIBIR_2026-12-22.md`).
 - **Categorías del libro** (8/12 y 22/12): sellos en Básicos y Reacciones; glifos en Forma, Lugar, Viaje, Tiempo y Eco. La chuleta se ordena así, y todo glifo nuevo nace con su categoría.
@@ -107,6 +108,7 @@
 - **Gemas del Brazal** (21/12): cada elemento necesita su gema, que es el contenedor de la esencia; se incrustan hasta 4. Primero fuego, agua y tierra. El total de gemas (8 a 12) está sin decidir. La gema central es **nacarada y sutil**, con un tinte suave de la esencia activa y sin el elemento animado dentro (22/12).
 - **Los enemigos salen al encuentro** y se ven antes de pelear, salvo emboscadas y jefes (11/12).
 - **Arqueros**: solo disparan si están en pantalla (17/12).
+- **IA de goblins, primera tanda** (27/12, Pablo: «Primera tanda»; montada, sin jugar y **apagada de serie**): el guerrero embiste a quien se le escapa y el que espera turno va al lado contrario; el arquero brinca tras disparar, huye con destino y apunta por delante a quien anda en línea recta. Solo está encendida en el nivel `PtIaGoblins` (`tools\probar_ia_goblins.cmd`; Alt+F8 la compara con la de antes). No pasa a la ruta hasta que Pablo la juegue.
 - **Sima**: caer quita un daño pequeño y te devuelve al borde. Un foso −1 con fondo no hace daño (17/12).
 - **Alturas**: a +1 se sube con rampa o con hechizo, no saltando (11/12).
 - **Choques** (21/12, montado y sin jugar): lo que sale despedido empuja lo que toca. Un enemigo lanzado golpea a otro (hasta 8 de daño a cada uno) y mueve la roca pequeña; la mediana, solo con un empujón muy fuerte. La explosión aparta las rocas una casilla. Lo lanzado con G choca con muros y puertas cerradas y cae delante. La roca empujada andando al agua se hunde y vuelve a su casilla. El bloque de piedra solo se mueve con las manos o con tierra, como antes. La flecha de tierra que empuja rocas espera: la tierra llega tras Gondemunde.
@@ -116,6 +118,7 @@
 - **Gólem**: su combate está por definir (el clip de ataque se descarta).
 - **Goblin asesino** (26/12, según la lámina de Pablo; montado, sin jugar): modelo y dos dagas hechos por script de Blender (`herramientas/blender/asesino`). Es el único goblin de Sumicio sin el repintado común: sus colores son los de la lámina. Se le ve al darle la luz o al atacar, como antes.
 - **Avisos de ataque**: estilo «tinta», lo parable en naranja (11/12).
+- **Gatipedro** (27/12, bestiario V1.0 de Pablo; montado, sin jugar): gato travieso de la leyenda, no hace daño y **no muere: solo se captura** (dormido, en el segundo de la sal, acorralado o metiéndose en una jaula). Cinco valores (hambre, somnolencia, miedo, agua, onírica) deciden lo que hace; gotea para dormir a Mid, corta hechizos de un lengüetazo, apaga llamas pequeñas de un estornudo y huye dejando una copia. **La sal es una pieza del nivel** (cuenco o ranura), Mid no la lleva. Nombre visible «Gatipedro»; en el código sigue `gatopedro`. Ficha, láminas y hojas en `docs/conceptos/gatipedro/`; se juega en `PtGatipedro` (`tools\probar_gatipedro.cmd`) y en la galería de `CuevaTerrafinaPrototipo01`.
 
 ## 6. Arte y técnica
 
@@ -147,6 +150,7 @@
 
 | Antes | Ahora | Desde |
 |---|---|---|
+| El Gatopedro tiene 45 de vida, cae con dos fuegos medios y es el blanco del tutorial | El Gatipedro no muere: el fuego lo asusta y se le captura | 27/12 |
 | Posición sin runa («la propone Claude», 11/12) | Ingwaz (ᛜ), el rombo | 26/12 |
 | El rombo (ᛜ) es la Barrera | El rombo es Posición; la Barrera, retirada, no tiene runa ni trazo | 26/12 |
 | Catálogo: Hielo = Hagalaz, Tierra = Mannaz, Veneno = Wunjo | Hielo = Naudiz, Tierra = Ehwaz, Veneno = Hagalaz; Mannaz y Wunjo sin uso | 26/12 |

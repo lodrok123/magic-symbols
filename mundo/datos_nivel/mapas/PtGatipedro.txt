@@ -1,0 +1,43 @@
+#####################################
+############...........##############
+#.........##...........##.......#####
+#.........##...........##...T.......#
+#.............................vv#####
+#S..........................T.vv#####
+#.........##...........##.....vv#####
+#..#####..##...........##.....vv#####
+#.........##...........##...........#
+#.........##...........##.......#####
+############...........##############
+#####################################
+#####################################
+; ======================================================================================================================
+;  Nivel de prueba HECHO A MANO (27/12/2026): el Gatipedro (docs/conceptos/gatipedro/FICHA.md). Escena: escenas/PruebaPtGatipedro.tscn · tools\probar_gatipedro.cmd
+;  Solo con fuego (kit «pasadizo»: flecha). Tres estaciones seguidas de oeste a este, unidas por pasos de dos casillas; sin puertas: se pasa de largo y se vuelve.
+;    1 · El dormilón: uno dormido de pie con un cuenco de sal al lado; y, tras el muro del sur, otro que pasea y cruza una ranura de sal (la rodea por la otra fila).
+;    2 · El hambriento: sala despejada con un charco; acecha, gotea, y si Mid se duerme come, ronronea y se duerme.
+;    3 · El tramposo: dos braseros apagados, hierba seca y dos callejones al fondo: el de arriba acaba en una jaula abierta; el de abajo tiene sal en la boca.
+;  El charco (suelo mojado que no se seca) lo pone escenas/pt_gatipedro.gd a partir de la línea «; charco».
+; ======================================================================================================================
+; # pared · . suelo · v hierba seca (arde) · S inicio
+;
+; zona 1,1..9,10 cueva mezcla=0.8 rotulo=El_dormilón._Acércate_andando
+; zona 12,1..22,10 cueva mezcla=0.8 rotulo=El_hambriento._No_dejes_que_te_duerma
+; zona 25,1..35,10 cueva mezcla=0.8 rotulo=El_tramposo._Asústalo_lo_justo
+;
+; charco 15,6..17,7
+;
+; pieza inicio entrada 1 5 mira=e
+;
+; pieza g1 gatopedro 3 3 dormido=si hambre=0 nombre=dormilon
+; pieza s1 sal 2 2
+; pieza g2 gatopedro 5 8 hambre=30 somnolencia=40 paseo=2 nombre=paseante
+; pieza s2 sal 6 8 forma=ranura dir=e
+;
+; pieza g3 gatopedro 19 4 hambre=85 agua=100 nombre=hambriento
+;
+; pieza g4 gatopedro 27 5 hambre=30 agua=60 onirica=60 nombre=tramposo
+; pieza br1 brasero 28 5 modelo=cueva luz=2.4
+; pieza br2 brasero 28 3 modelo=cueva luz=2.4
+; pieza j1 jaula 34 3 dir=o
+; pieza s3 sal 32 8 forma=ranura dir=e

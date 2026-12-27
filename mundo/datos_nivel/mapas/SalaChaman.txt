@@ -13,8 +13,8 @@
 ;  guerreros goblin (W) delante de él. Kit `pruebas` (todos los elementos), para probar a mano las reglas:
 ;    · el chamán (17,3) ESCUDA PRIMERO: va detrás de sus guerreros, traza con el bastón un ROMBO dentro de un sello circular en el suelo (se ve dibujarse: es su aviso), lo clava y una
 ;      onda verde da a cada guerrero un escudo de naturaleza (absorbe 25; el FUEGO lo quema de un golpe). Un golpe mientras traza rompe la runa (y espera 8 s para volver a intentarlo);
-;    · con todos escudados se mantiene a 5..7 u de ti (retrocede si te acercas) y te tira BOLAS DE VENENO con aviso en el suelo (6 de daño + veneno 3/s durante 3 s). Rodar en la ventana
-;      del aviso abre el tiempo bruja.
+;    · cura al guerrero que baje del 60 % de vida (antes que escudar);
+;    · 27/12: YA NO ATACA (el veneno es del druida: SalaDruida). Entre rituales se esconde DETRÁS de sus guerreros respecto a ti: rodéalos y ve a por él primero. Sin guerreros, solo huye.
 ;  Vencidos todos, aparece el cofre (2,7). Lo comprueba herramientas/prueba_chaman_combate.gd.
 ; ======================================================================================================================================================
 ; # pared · . suelo · S inicio · W goblin guerrero

@@ -198,7 +198,7 @@ func esta_quemada() -> bool:
 func mult_velocidad_estado() -> float:
 	# 6/11 (B3): el escombro de su casilla la frena (`EstadosSuelo3D.factor_velocidad`). Aqui y no en cada estado de movimiento: es el unico multiplicador que ya entra en `vel`.
 	var suelo: float = Terreno3D.estados.factor_velocidad(Terreno3D.celda_de(position)) if Terreno3D.estados != null else 1.0
-	return (_x_est_vel if _t_est_vel > 0.0 else 1.0) * suelo
+	return (_x_est_vel if _t_est_vel > 0.0 else 1.0) * suelo * SomnolenciaMid.mult_vel(self)      # 27/12: el goteo del Gatipedro
 
 ## 6/11 (B7): pisar una casilla ELECTRIFICADA te descarga cada `ELECTRIFICADA_TICK` s: `aplicar_estado("rayo")` (aturdida corta) + daño ambiental. En el aire o nadando no (no tocas el suelo).
 func _suelo_electrico(delta: float) -> void:
@@ -253,6 +253,7 @@ func _muerte_definitiva() -> void:
 	_t_enraizada = 0.0
 	_t_est_vel = 0.0
 	_t_quemada = 0.0                     # morir quita los estados de `aplicar_estado`: no reaparece ardiendo
+	SomnolenciaMid.reiniciar_de(self)    # 27/12: ni adormilada
 	if guardia != null:
 		guardia.reiniciar()              # 5/12: ni guardia levantada ni aturdida, y con el aguante lleno
 	muerto = true

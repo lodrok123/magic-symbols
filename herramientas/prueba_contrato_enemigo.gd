@@ -4,8 +4,9 @@ extends SceneTree
 ## Lo que comprueba:
 ##   1. Cada tipo de enemigo que crea Combate3D (guerrero, arquero, gatopedro y elemental de bosque) declara sus `reacciones_soportadas()` Y esa declaración es
 ##      verdad: cada una de las siete se PRUEBA con un golpe/empuje real, y lo declarado ha de coincidir con lo que ocurre (ni más ni menos).
-##      Guerrero, arquero y gatopedro tienen las siete. El elemental NO tiene «mojado» (el agua lo cura) ni «aturdido» (pesa demasiado): decisión de diseño anterior
-##      a A3 que se declara, no se finge.
+##      Guerrero y arquero tienen las siete. El elemental NO tiene «mojado» (el agua lo cura) ni «aturdido» (pesa demasiado): decisión de diseño anterior
+##      a A3 que se declara, no se finge. 27/12 (Gatipedro, «solo captura»): el gatopedro tiene cinco: no pierde vida (sin «electrocutado» como daño)
+##      y no se ahoga (sin «cae_al_agua»: reaparece en su casa).
 ##   2. Un enemigo empujado a una charca honda se hunde: muere sin botín (control: el que muere por daño sí lo suelta), emite `hundido`, avisa a Mundo3D con
 ##      «hundido» en la superficie y se hunde despacio (lo que dura el clip, ~3,2 s) hasta desaparecer bajo el agua.
 ##   3. Sobre hielo no: lo sostiene. Si el hielo se derrite bajo sus pies, cae.
@@ -177,6 +178,18 @@ func _contrato() -> void:
 		_ok("1 %s: lo que declara es lo que hace, reacción por reacción" % tipo, coincide, info)
 		if tipo == "elemental":
 			_ok("1 elemental: declara cinco (sin mojado ni aturdido, decisión de diseño)", declaradas.size() == 5 and not declaradas.has("mojado") and not declaradas.has("aturdido"), str(declaradas))
+		elif tipo == "gatopedro":
+			_ok("1 gatopedro: declara cinco (ni daño ni ahogo: solo se captura)", declaradas.size() == 5 and not declaradas.has("electrocutado") and not declaradas.has("cae_al_agua"), str(declaradas))
+			var c := _nuevo(tipo, _suelo(2, 2))
+			c.golpe(_h("lightning"), Vector3.ZERO)
+			c.receive_damage(10000.0)
+			_ok("1 gatopedro: ni el rayo ni un daño enorme le quitan vida", not c.muerto and c.health == c.vida_max)
+			c.casa = _suelo(2, 2)
+			c.position = Vector3(COL_AGUA[0] * S - 0.25, Terreno3D.alto_suelo, 5.5 * S)
+			c.push(Vector3(1, 0, 0), 1500.0, true)
+			_pasos(c, 120)
+			_ok("1 gatopedro: tirado al agua honda no muere, vuelve a su casa", not c.muerto and not c.se_hundio and not Terreno3D.es_agua(Terreno3D.celda_de(c.position)), str(Terreno3D.celda_de(c.position)))
+			_quitar(c)
 		else:
 			_ok("1 %s: tiene las siete" % tipo, declaradas.size() == 7, str(declaradas))
 

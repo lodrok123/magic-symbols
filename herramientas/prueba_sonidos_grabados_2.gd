@@ -254,32 +254,25 @@ func _gato() -> void:
 	g.set_physics_process(false)
 	g.quieto = true
 	j.position = g.position + Vector3(2.0, 0.0, 0.0)
+	# 27/12 (Gatipedro): el ronroneo ya no es «quieto y cerca de la jugadora», es el del gato SATISFECHO (hambre < 15 en zona segura).
 	var dt: float = 1.0 / 30.0
-	for _i in range(24):                                   # 0,8 s quieto: aún no
-		g._actualizar_ronroneo(dt)
-	_ok("4 gato quieto 0,8 s (< 1 s): aún no ronronea", g._ronroneo == null)
-	for _i in range(12):                                   # 1,2 s en total
-		g._actualizar_ronroneo(dt)
-	_ok("4 gato quieto > 1 s y la jugadora a 2 u: ronronea (bucle gato_ronroneo)", g._ronroneo != null and is_instance_valid(g._ronroneo) and (g._ronroneo.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	g._actualizar_ronroneo(dt)
+	_ok("4 gato quieto y sin saciar: no ronronea", g._ronroneo == null)
+	g.hambre = 5.0
+	g._pedir_ronroneo()
+	g._actualizar_ronroneo(dt)
+	_ok("4 gato saciado: ronronea (bucle gato_ronroneo)", g._ronroneo != null and is_instance_valid(g._ronroneo) and (g._ronroneo.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD)
 	var p: AudioStreamPlayer3D = g._ronroneo
 	for _i in range(30):
 		g._actualizar_ronroneo(dt)
 	_ok("4 sigue siendo el mismo bucle (no se reinicia cada fotograma)", g._ronroneo == p)
-	g.position += Vector3(0.5, 0.0, 0.0)                   # se mueve
-	g._actualizar_ronroneo(dt)
-	_ok("4 al moverse se para", g._ronroneo == null)
+	g.arbitro.acabar("ronroneo")                           # deja la conducta
+	_ok("4 al dejar de ronronear se para", g._ronroneo == null)
 	await avanzar_s(0.7)
 	_ok("4 …y el reproductor se libera tras el fundido", not is_instance_valid(p))
-	j.position = g.position + Vector3(2.0, 0.0, 0.0)       # la jugadora de la escena tiene física propia y se ha movido durante la espera
-	for _i in range(40):
-		g._actualizar_ronroneo(dt)
-	_ok("4 vuelve a ronronear quieto otra vez", g._ronroneo != null, "quieto %.2f s · dist %.2f · estado %s · muerto %s" % [g._t_quieto, g._dist(j.position), g.estado, str(g.muerto)])
-	j.position = g.position + Vector3(6.0, 0.0, 0.0)       # se aleja la jugadora
+	g._pedir_ronroneo()
 	g._actualizar_ronroneo(dt)
-	_ok("4 jugadora a 6 u (> 4): se calla", g._ronroneo == null)
-	j.position = g.position + Vector3(3.5, 0.0, 0.0)
-	g._actualizar_ronroneo(dt)
-	_ok("4 jugadora a 3,5 u: vuelve", g._ronroneo != null)
+	_ok("4 saciado otra vez: vuelve", g._ronroneo != null)
 	Gatopedro3D.RONRONEO_ACTIVO = false
 	g._actualizar_ronroneo(dt)
 	_ok("4 RONRONEO_ACTIVO = false lo apaga", g._ronroneo == null)

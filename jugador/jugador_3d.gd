@@ -240,8 +240,8 @@ func _process(delta: float) -> void:
 		mov = Vector3.ZERO           # el golpe te frena; beber, el clip de lanzar (6.2b), los gestos (agacharse...) y coger o lanzar algo te dejan quieto hasta que acaban
 	if _t_enraizada > 0.0:
 		mov = Vector3.ZERO           # 6/11: las raíces del elemental te sujetan los pies (puedes lanzar, no andar)
-	if esta_aturdida():
-		mov = Vector3.ZERO           # 5/12: guardia rota: aturdida, sin moverse
+	if esta_aturdida() or SomnolenciaMid.duerme(self):
+		mov = Vector3.ZERO           # 5/12: guardia rota: aturdida, sin moverse (27/12: o dormida por el goteo)
 	var vel: float = _rampa_velocidad(correr and mov != Vector3.ZERO, delta) * (MULT_NADO if nadando else 1.0) * mult_velocidad_estado()
 	_actualizar_corre_real(mov != Vector3.ZERO)
 	if carga != null:

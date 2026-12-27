@@ -117,6 +117,11 @@ func _quitar_recogibles() -> void:
 
 
 func _mata(e: Combate3D) -> void:
+	if e is Gatopedro3D:                      # 27/12: el Gatipedro no muere, se captura (y da el mismo premio)
+		(e as Gatopedro3D).arbitro.cancelar_todo()
+		(e as Gatopedro3D).tocar_sal()        # un segundo vulnerable
+		(e as Gatopedro3D).capturar()
+		return
 	e.receive_damage(100000.0)
 
 

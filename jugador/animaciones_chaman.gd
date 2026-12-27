@@ -305,13 +305,14 @@ class _Rig:
 			rest_go[i] = po + pb * rest_l[i].origin
 
 	## IK de dos huesos a-b-c (muslo/espinilla/pie o brazo/antebrazo/mano): devuelve [base global de a, base global de b, muñeca/tobillo alcanzado].
-	func _dos_huesos(a: int, b: int, c: int, s: Vector3, objetivo: Vector3, polo: Vector3) -> Array:
+	func _dos_huesos(a: int, b: int, c: int, s: Vector3, objetivo: Vector3, polo: Vector3, sin_torsion: bool = false) -> Array:
 		var v1: Vector3 = rest_go[b] - rest_go[a]
 		var v2: Vector3 = rest_go[c] - rest_go[b]
 		var l1: float = v1.length()
 		var l2: float = v2.length()
 		var u: Vector3 = objetivo - s
-		var dist: float = clampf(u.length(), 0.001, l1 + l2 - 0.0005)
+		# 27/12/2026: con `sin_torsion`, sin llegar a estirar del todo: a brazo recto el ángulo del codo cambia de golpe con medio milímetro.
+		var dist: float = clampf(u.length(), 0.001, l1 + l2 - (0.004 if sin_torsion else 0.0005))
 		u = u.normalized()
 		var x: float = (l1 * l1 - l2 * l2 + dist * dist) / (2.0 * dist)
 		var h: float = sqrt(maxf(l1 * l1 - x * x, 0.0))
@@ -323,6 +324,14 @@ class _Rig:
 		# más corto entre direcciones (Quaternion(v1, nueva)), que da la vuelta cuando el brazo sube por encima del hombro: en «clavar» el brazo
 		# saltaba 158° en un fotograma.
 		var giro_a: Basis = _alinear(v1.normalized(), (e - s).normalized(), polo)
+		# 27/12/2026: `sin_torsion` (los clips de AnimacionesChamanDruida): la torsión del brazo sigue al PLANO DEL CODO (su normal), no al polo. Por el polo daba la
+		# vuelta cuando el brazo pasaba por su dirección, y en esos clips pasa; la normal solo falla si el polo cae sobre la línea hombro–muñeca.
+		if sin_torsion:
+			var n0: Vector3 = v1.normalized().cross(Vector3.BACK * -1.0).normalized()
+			var n1: Vector3 = u.cross(pv).normalized()
+			var d1: Vector3 = (e - s).normalized()
+			var d0: Vector3 = v1.normalized()
+			giro_a = Basis(d1, n1, d1.cross(n1)) * Basis(d0, n0, d0.cross(n0)).inverse()
 		var ba: Basis = giro_a * rest_gb[a]
 		# El antebrazo hereda el giro del brazo y solo dobla el codo (giro corto desde ahí: el codo nunca llega a 180°).
 		var v2_llevado: Vector3 = (giro_a * v2).normalized()
@@ -362,8 +371,16 @@ class _Rig:
 		if hombros != 0.0:
 			eul["RightShoulder"] = Vector3(0.0, 0.0, -hombros)
 			eul["LeftShoulder"] = Vector3(0.0, 0.0, hombros)
+		# 27/12/2026 (clips del chamán y el druida, AnimacionesChamanDruida): «extra» suma giros a los de arriba; «pie_d»/«pie_i» desplazan los pies; «mano_i» lleva la
+		# muñeca izquierda a un punto (suelo, pilar); «base» (hueso -> rotación local) deja cadera y piernas como las de un clip ya traducido.
+		var extra: Dictionary = est.get("extra", {})
+		for h in extra:
+			eul[h] = (eul.get(h, Vector3.ZERO) as Vector3) + (extra[h] as Vector3)
+		var base: Dictionary = est.get("base", {})
+		var mano_i: Variant = est.get("mano_i")
+		var recto: bool = bool(est.get("sin_torsion", false))
 		var ov: Dictionary = {}
-		var res: Dictionary = {"res_d": 0.0, "res_i": 0.0}
+		var res: Dictionary = {"res_d": 0.0, "res_i": 0.0, "res_pie": 0.0}
 		# El bastón: punta, dirección y las dos manos.
 		var punta: Vector3 = est["punta"]
 		var d: Vector3 = (est["d"] as Vector3).normalized()
@@ -372,7 +389,10 @@ class _Rig:
 		xw = xw.normalized()
 		var yw: Vector3 = zw.cross(xw)
 		var rh := Basis(xw, yw, zw)
-		var muneca_d: Vector3 = punta - rh * Equipo3D.BASTON_CHAMAN_POS
+		# 27/12/2026: «agarre» (distancia de la punta a la mano derecha) cambia por clip en AnimacionesChamanDruida; sin él, el de siempre.
+		var pos_b: Vector3 = Equipo3D.BASTON_CHAMAN_POS
+		pos_b.z = -float(est.get("agarre", Equipo3D.BASTON_CHAMAN_AGARRE))
+		var muneca_d: Vector3 = punta - rh * pos_b
 		var izq_libre: bool = float(est.get("izq", AnimacionesChaman.AGARRE_IZQ)) < 0.0
 		if izq_libre:
 			eul["LeftArm"] = est.get("izq_brazo", Vector3(-18.0, 0.0, 6.0))
@@ -384,21 +404,33 @@ class _Rig:
 			var po: Vector3 = Vector3.ZERO if padre[i] < 0 else go[padre[i]]
 			var lo: Vector3 = rest_l[i].origin + (cadera if padre[i] < 0 else Vector3.ZERO)
 			go[i] = po + pg * lo
-			if nombre == "RightArm" or (nombre == "LeftArm" and not izq_libre):
+			if base.has(i):
+				gb[i] = pg * Basis(base[i] as Quaternion)
+				lq[i] = base[i]
+				continue
+			if nombre == "LeftArm" and mano_i != null:
+				var r4: Array = _dos_huesos(i, ix["LeftForeArm"], ix["LeftHand"], go[i], mano_i, est.get("polo_i", AnimacionesChaman.POLO_CODO_I), recto)
+				ov[i] = r4[0]
+				ov[ix["LeftForeArm"]] = r4[1]
+				res["res_i"] = ((r4[2] as Vector3) - (mano_i as Vector3)).length()
+			elif nombre == "RightArm" or (nombre == "LeftArm" and not izq_libre):
 				var der: bool = nombre == "RightArm"
 				var pre: String = "Right" if der else "Left"
 				var polo: Vector3 = est.get("polo_d", AnimacionesChaman.POLO_CODO_D) if der else est.get("polo_i", AnimacionesChaman.POLO_CODO_I)
-				var r2: Array = _dos_huesos(i, ix[pre + "ForeArm"], ix[pre + "Hand"], go[i], muneca_d if der else muneca_i, polo)
+				var r2: Array = _dos_huesos(i, ix[pre + "ForeArm"], ix[pre + "Hand"], go[i], muneca_d if der else muneca_i, polo, recto)
 				ov[i] = r2[0]
 				ov[ix[pre + "ForeArm"]] = r2[1]
 				ov[ix[pre + "Hand"]] = rh
 				res["res_d" if der else "res_i"] = ((r2[2] as Vector3) - (muneca_d if der else muneca_i)).length()
 			elif nombre == "RightUpLeg" or nombre == "LeftUpLeg":
 				var pre2: String = "Right" if nombre == "RightUpLeg" else "Left"
-				var r3: Array = _dos_huesos(i, ix[pre2 + "Leg"], ix[pre2 + "Foot"], go[i], rest_go[ix[pre2 + "Foot"]], AnimacionesChaman.POLO_RODILLA)
+				var lado_pie: String = "d" if pre2 == "Right" else "i"
+				var meta: Vector3 = rest_go[ix[pre2 + "Foot"]] + (est.get("pie_" + lado_pie, Vector3.ZERO) as Vector3)
+				var r3: Array = _dos_huesos(i, ix[pre2 + "Leg"], ix[pre2 + "Foot"], go[i], meta, est.get("rodilla_" + lado_pie, AnimacionesChaman.POLO_RODILLA))
+				res["res_pie"] = maxf(float(res["res_pie"]), ((r3[2] as Vector3) - meta).length())
 				ov[i] = r3[0]
 				ov[ix[pre2 + "Leg"]] = r3[1]
-				ov[ix[pre2 + "Foot"]] = rest_gb[ix[pre2 + "Foot"]]
+				ov[ix[pre2 + "Foot"]] = est.get("pie_giro_" + lado_pie, rest_gb[ix[pre2 + "Foot"]])
 			var b: Basis
 			if ov.has(i):
 				b = ov[i]

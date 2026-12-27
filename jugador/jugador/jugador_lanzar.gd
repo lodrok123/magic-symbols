@@ -67,7 +67,8 @@ func esta_aturdida() -> bool:
 	return guardia != null and guardia.t_aturdida > 0.0 and not muerto
 
 func puede_lanzar() -> bool:
-	return not muerto and not guardia_alzada() and not esta_aturdida() and not lleva_carga() and not nadando and en_suelo and mundo.get("_velo") == null and (_t_roll <= 0.0 or TiempoBruja.activa()) and _t_beber <= 0.0 and _t_gesto <= 0.0 and _t_pegar <= 0.0
+	return not muerto and not guardia_alzada() and not esta_aturdida() and not lleva_carga() and not nadando and en_suelo and mundo.get("_velo") == null and (_t_roll <= 0.0 or TiempoBruja.activa()) and _t_beber <= 0.0 and _t_gesto <= 0.0 and _t_pegar <= 0.0 \
+			and not SomnolenciaMid.impide_lanzar(self)
 
 func bloquear(b: bool) -> void:
 	bloqueado = b

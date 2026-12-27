@@ -15,6 +15,10 @@ func _poner_clips_de_familia(glb_id: String) -> AnimationPlayer:
 		var propios: Dictionary = AnimacionesChaman.construir(sk_c, String(_modelo.get_path_to(sk_c)) + ":")
 		for nombre in propios:
 			clips[nombre] = propios[nombre]
+		# 27/12/2026: los del chamán y el druida (algunos son capas sobre el Running / Walking ya traducidos).
+		var otros: Dictionary = AnimacionesChamanDruida.construir(sk_c, String(_modelo.get_path_to(sk_c)) + ":", clips)
+		for nombre in otros:
+			clips[nombre] = otros[nombre]
 	elif glb_id == AnimacionesGolem.GLB:
 		# Gólem de piedra: todos sus clips (golpe con los dos puños incluido) se generan por código; no hay familia de la que traerlos.
 		var sk_g: Skeleton3D = sks[0] as Skeleton3D

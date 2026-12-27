@@ -1,0 +1,29 @@
+#####################
+#...................#
+#.S.................#
+#.......#...........#
+#.......#.....##....#
+#...................#
+#..........W........#
+#............#......#
+#............#......#
+#..........W........#
+#...................#
+#####################
+; ======================================================================================================================================================
+;  LA SALA DEL DRUIDA (27/12/2026). Banco de pruebas del DRUIDA GOBLIN, el del veneno (enemigos/druida_3d.gd): sala llana con cuatro pilares sueltos que dan cobertura, un druida al fondo, dos
+;  guerreros goblin (W) y un charco donde lavarse (casillas 3,8..5,9, no se seca: lo pone escenas/charco_fijo.gd). Kit `demo` (fuego, agua y tierra). Qué probar a mano:
+;    · «muévete y lávate»: quédate quieto 2 s y te tira una BOLA; si te mueves a la vista, FLECHAS. Cada pila de veneno suya dura 30 s: pisa el charco (o tírate agua) para quitártelas;
+;    · «limpia el terreno»: donde cae su bola queda una nube de 6 s y nace una SETA que suelta gas cada 6 s. El FUEGO la mata, el AGUA la atasca 8 s; como mucho hay 3;
+;    · «rodea y acércate»: se esconde detrás de un pilar y tira por encima. Flanquéalo: te tira una flecha y cambia de pilar (como mucho cada 2,5 s). A menos de 3 u huye andando;
+;    · al morir él, sus setas se marchitan a los 2 s.
+;  Vencidos todos, aparece el cofre (2,10). Lo comprueba herramientas/prueba_druida.gd.
+; ======================================================================================================================================================
+; # pared · . suelo · S inicio · W goblin guerrero
+;
+; zona 1,1..19,10 cueva mezcla=0.8 rotulo=El_druida
+; charco 3,8..5,9
+;
+; pieza druida_a druida 17 5
+; pieza vigia_druida vigia 8 5 de=1,1..19,10 flag=saladruida.sala.limpia
+; pieza cofre_druida cofre 2 10 aparece_si=flag.saladruida.sala.limpia abierto=saladruida.sala.cofre da=oro:30
