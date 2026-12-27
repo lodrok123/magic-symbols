@@ -1,4 +1,4 @@
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## LA LENGUA (25/12/2026): el cerrojo de una reja. `; pieza <id> lengua <x> <y> tipo=pez|cuenco reja=<id> [dura=7] [pide=1.6] [cabe=3.0] [fuga=0.25] [resto=0.35] [flag=…]`
 ## Un pilar en su casilla (la de al lado y un paso por delante de la reja) del que sale una barra de bronce que cruza por delante de la puerta.
@@ -106,17 +106,9 @@ func preparar(p_celda: Vector2i, p: Dictionary, p_reja_celda: Vector2i) -> void:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	add_to_group(HechizoVivo.GRUPO_TOCABLE)      # el toque, el muro y las zonas golpean por casillas
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(1.1, 1.5, 1.1)
-	forma.shape = caja
-	forma.position = Vector3(0.0, 0.75, 0.0)
-	add_child(forma)
+	_poner_caja_de_golpe(Vector3(1.1, 1.5, 1.1), Vector3(0.0, 0.75, 0.0))
 	var cuerpo := StaticBody3D.new()
 	cuerpo.collision_layer = Lanzador3D.CAPA_SOLIDO
 	cuerpo.collision_mask = 0
@@ -401,14 +393,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 func llenar_chorro(segundos: float, elemento: String) -> void:
 	if tipo == "cuenco" and elemento == "agua" and not fijada:
 		_anadir(Hechizo.HAZ_AGUA_U3_S * segundos)
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

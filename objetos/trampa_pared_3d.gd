@@ -1,5 +1,5 @@
 class_name TrampaPared3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## TRAMPA DE PARED (5/11/2026; docs/TRAMPAS_PARED_2026-11-05.md). Una pieza pegada a un muro que LANZA UN HECHIZO REAL de forma recurrente: el mismo `Hechizo` / `HechizoVivo` que lanza la jugadora (por eso el
 ## agua lo apaga, el viento lo desvía, enciende setos, cuerdas y barriles, y daña a los enemigos con las vías de siempre). Es la clase BASE: la cabeza de dragón (`TrampaDragon3D`, un chorro continuo) y el
@@ -95,10 +95,7 @@ func celda_delante() -> Vector2i:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	var forma := CollisionShape3D.new()
 	var caja := BoxShape3D.new()
 	var prof: float = prof_cuerpo()
@@ -223,14 +220,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 		return false
 	var e: String = Materia.via(Materia.de(hechizo if hechizo != null else rune_data))
 	return e == "agua" or e == "hielo"
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

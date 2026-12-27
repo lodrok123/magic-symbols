@@ -1,5 +1,5 @@
 class_name Colmena3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## COLMENA (F1 de docs/PLAN_BASE_DATOS.md §3.2, 29/10; pieza nueva de Puzle3D: `; pieza <id> colmena <x> <y>`). Una colmena colgada de un árbol. Premia pensar el elemento:
 ##   · VIENTO  la descuelga: cae el PANAL al suelo (`panal` 1–2, lo dice `reactivos_mapa.tsv`) y la colmena queda vacía. Una sola vez (la flag `<nivel>.colmena.<id>` sobrevive a recargar y guardar).
@@ -87,10 +87,7 @@ func flag() -> String:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	add_to_group("colmena")
 	add_to_group(preload("res://mundo/quimica_entorno_3d.gd").GRUPO)      # 22/12: el fuego del mundo también la quema (`recibir_fuego`)
 	add_to_group(HechizoVivo.GRUPO_TOCABLE)      # 21/12: el toque y el muro quieto también la alcanzan
@@ -226,14 +223,6 @@ func ahumar(direccion: Vector3 = Vector3.ZERO) -> void:
 ## 22/12 · Química del entorno: el incendio, la explosión o el gas ardiendo la queman como la flecha de fuego (nube de veneno y nada de panal).
 func recibir_fuego(desde: Vector3, _causa: String) -> bool:
 	return arder(desde)
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 ## --- Las dos reacciones ---

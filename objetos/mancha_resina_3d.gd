@@ -1,4 +1,4 @@
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## MANCHA DE RESINA QUE ARDE SOBRE EL AGUA (22/12/2026, regla `resina_flota` de la química). Un jarrón de resina que cae al agua no se apaga: la resina flota y sigue ardiendo.
 ##   · la corriente se la lleva: es una llama que cruza el río por ti;
 ##   · AGUA lanzada: la empuja, no la apaga (así se dirige). VIENTO: también. TIERRA: la hunde. HIELO: la apaga;

@@ -1,5 +1,5 @@
 class_name Rompible3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## ROMPIBLE (jarrón y caja; mapas abiertos al estilo EoW, 23/10, docs/PLAN_BOSQUE_EOW.md §8). Un objeto pequeño que tapa su casilla, se ROMPE con cualquier
 ## golpe y suelta su BOTÍN según la zona donde está (como el `RegionItemDrop` de EoW: el mismo jarrón da algo distinto en el bosque, en las ruinas o en la cueva).
@@ -99,10 +99,7 @@ func preparar(p_celda: Vector2i, p_tipo: String, p_botin: String, p_cantidad: in
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	var forma := CollisionShape3D.new()
 	var cil := CylinderShape3D.new()
 	var alto: float = _alto()
@@ -337,14 +334,6 @@ const CALOR_CAJA: float = 1.5
 func calentar(segundos: float, elemento: String) -> void:
 	if ardiendo and elemento == "fuego":
 		_arde_t -= segundos * CALOR_CAJA
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 ## El viento y la atracción empujan antes de golpear: un empujón basta.

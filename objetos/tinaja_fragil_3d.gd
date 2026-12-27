@@ -1,4 +1,4 @@
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## Apoyo consumible: cualquier hechizo o explosión rompe el recipiente.
 ## El derrame usa agua de verdad y los contratos del mundo; no reconoce glifos.
 ## Se distingue de la tinaja-fuente `u`: esta se vacía una vez, sin canal ni llave.

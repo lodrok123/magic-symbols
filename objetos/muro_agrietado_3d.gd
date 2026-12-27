@@ -1,5 +1,5 @@
 class_name MuroAgrietado3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## MURO AGRIETADO (bloque 2 de la revisión EoW, 23/10). Un bloque de piedra que tapa su casilla y se ROMPE: con `golpes` impactos de TIERRA
 ## (2 de serie) o de una vez con una EXPLOSIÓN (Barril3D: está en el grupo `explosionable`). Al romperse se deshace por celdas, suelta polvo
@@ -386,10 +386,7 @@ func como_puente(p_lava: Lava3D, p_largo: float, p_flag: String = "") -> void:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	if por_pulso:
 		add_to_group(Pulso3D.GRUPO_PULSABLE)
 		add_to_group("explosionable")        # 26/10: la geoda explosiva (GeodaPulso3D) también la tumba
@@ -403,12 +400,7 @@ func _ready() -> void:
 	if termica:
 		_poner_luz_calor()
 	var ancho: float = Terreno3D.casilla * 0.96
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(ancho, ALTO, ancho)
-	forma.shape = caja
-	forma.position = Vector3(0.0, ALTO * 0.5, 0.0)
-	add_child(forma)
+	_poner_caja_de_golpe(Vector3(ancho, ALTO, ancho), Vector3(0.0, ALTO * 0.5, 0.0))
 	if _poner_modelo():
 		if sobre_sima and _cuerpo != null:
 			_cuerpo.scale = Vector3.ONE * ESCALA_SIMA        # 19/12: escala UNIFORME (no se estira): llega de orilla a orilla de una zanja
@@ -529,14 +521,6 @@ func on_pulso(pulso: Pulso3D) -> bool:
 		return true
 	_agrietar(float(recibidos) / float(golpes))
 	return false
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 ## Barril3D: una explosión al alcance lo rompe de una vez.

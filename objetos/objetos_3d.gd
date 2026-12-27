@@ -1,5 +1,5 @@
 class_name Reactivo3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 var flag_consumido: String = ""
 var clave_carbonizacion: String = ""   ## Estado visual parcial, separado de la flag de consumo.

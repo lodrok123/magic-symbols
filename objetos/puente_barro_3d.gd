@@ -1,5 +1,5 @@
 class_name PuenteBarro3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## PUENTE DE BARRO (8/12/2026, lámina 4 de fuego del bosque de Pablo, puzle 12 «el paso de barro»: «moldea el paso y cuécelo con fuego para endurecerlo»).
 ## `; pieza <id> puente <x> <y> celdas=… estilo=barro`. Misma interfaz que las losas y las raíces (`preparar`, `tender`, `tender_ya`, `tendido`, señales
@@ -54,10 +54,7 @@ func preparar(celdas: Array, centros: Array, y_tope: float, _y_agua: float, _fx:
 
 
 func _montar() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	_mat = Sustancias.barro(_dir_paso())
 	_mat.set_shader_parameter("origen_mundo", global_position if is_inside_tree() else position)
 	_mat.set_shader_parameter("estado", 0.0)
@@ -66,12 +63,7 @@ func _montar() -> void:
 	for i in range(_centros.size()):
 		var p: Vector3 = (_centros[i] as Vector3) - position
 		p.y = 0.0
-		var forma := CollisionShape3D.new()
-		var caja := BoxShape3D.new()
-		caja.size = Vector3(Terreno3D.casilla * 0.9, 1.2, Terreno3D.casilla * 0.9)
-		forma.shape = caja
-		forma.position = p + Vector3(0.0, 0.4, 0.0)
-		add_child(forma)
+		_poner_caja_de_golpe(Vector3(Terreno3D.casilla * 0.9, 1.2, Terreno3D.casilla * 0.9), p + Vector3(0.0, 0.4, 0.0))
 		var lisa := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(Terreno3D.casilla * 0.86, ALTO, Terreno3D.casilla * 0.86)
@@ -152,10 +144,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
 	return Materia.calienta(m) or ((Materia.empuja(m) or Materia.es_solido(m)) and not Materia.riega(m) and estado == EstadoBarro.CRUDO) or (Materia.riega(m) and estado == EstadoBarro.MOLDEADO)
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

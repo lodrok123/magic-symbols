@@ -1,5 +1,5 @@
 class_name TroncoPuente3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## TRONCO-PUENTE (Juego, 16/10; Bosque 01, «P» de la hoja). Un tronco en pie, con enredaderas, en la orilla opuesta del río: al
 ## recibir un hechizo de FUEGO (la hoja dice «flecha de fuego») cae SIEMPRE hacia delante, cruzando el río, y se queda de puente.
@@ -168,10 +168,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 func punto_activacion() -> Vector3:
 	return to_global(Vector3(0.0, _alto * 0.5, 0.0))
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 ## El tronco cae hacia `direccion` (eje de giro horizontal perpendicular); al terminar, la casilla del río pasa a puente.

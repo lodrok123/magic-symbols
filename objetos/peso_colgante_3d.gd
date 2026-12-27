@@ -1,5 +1,5 @@
 class_name PesoColgante3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## 7/12/2026 · PESOS COLGANDO (decisión de Pablo, DIARIO: «pon pesos colgando, busca referencias de puzles con pesos y cuerdas»). Referencias:
 ## Uncharted 4 (cubo que se llena de agua), Tomb Raider (contrapesos), Zelda TotK santuario Rotsumamu (balancines), Amnesia (trampilla con polea).
 ## 8/12/2026 · FÍSICA DE LOS CONJUNTOS MECÁNICOS (revisión de Pablo del banco LabConjuntosMecanicos): la pieza ya no inventa el recorrido. Se mueve con el
@@ -184,33 +184,15 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 func _ready() -> void:
 	add_to_group(Reactivo3D.GRUPO_ARDE)
 	add_to_group("plato_peso")         # 20/12: la piedra de la tierra sola se queda en sus platillos (`plato_en`)
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(1.0, 2.6, 1.0)
-	forma.shape = caja
-	forma.position = lado * 0.75 + Vector3(0.0, 1.3, 0.0)
-	add_child(forma)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(1.0, 2.6, 1.0), lado * 0.75 + Vector3(0.0, 1.3, 0.0))
 	if alto:
 		add_to_group("reactivo3d")        # como la zona de carga de la balsa: la tierra y el agua lanzadas le llegan
 		# la cesta alta se golpea en su columna (donde se apunta), no solo en el poste
-		var forma_cesta := CollisionShape3D.new()
-		var caja_cesta := BoxShape3D.new()
-		caja_cesta.size = Vector3(0.9, 2.2, 0.9)
-		forma_cesta.shape = caja_cesta
-		forma_cesta.position = Vector3(0.0, 1.1, 0.0)
-		add_child(forma_cesta)
+		_poner_caja_de_golpe(Vector3(0.9, 2.2, 0.9), Vector3(0.0, 1.1, 0.0))
 	if (tipo == "cubo" and dosis > 0) or chorro > 0.0:
 		# R9: el cubo que se llena con hechizos se golpea en el CUBO (donde se apunta), no solo en el poste, que queda detrás.
-		var forma_cubo := CollisionShape3D.new()
-		var caja_cubo := BoxShape3D.new()
-		caja_cubo.size = Vector3(0.9, 1.2, 0.9)
-		forma_cubo.shape = caja_cubo
-		forma_cubo.position = Vector3(0.0, 0.6, 0.0)
-		add_child(forma_cubo)
+		_poner_caja_de_golpe(Vector3(0.9, 1.2, 0.9), Vector3(0.0, 0.6, 0.0))
 	_mat_cuerda = StandardMaterial3D.new()
 	_mat_cuerda.albedo_color = COLOR_CUERDA
 	_mat_cuerda.roughness = 0.95
@@ -497,14 +479,6 @@ func _poner_piedras() -> void:
 		v.position = Vector3(-0.15 + 0.3 * float(i), 0.06, 0.08 - 0.16 * float(i))
 		v.rotation.y = 1.3 * float(i)
 		_piedras_vis.append(v)
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

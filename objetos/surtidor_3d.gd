@@ -1,5 +1,5 @@
 class_name Surtidor3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## SURTIDOR (9.11, Juego): la fuente de piedra (letra `u`) que, al recibir AGUA, llena el CAUCE SECO (casillas `c`) y lo une
 ## al río. Es la regla «agua que rellena» de 5.5, en pequeño: un solo surtidor, un solo cauce, una sola vez.
@@ -52,12 +52,7 @@ func _ready() -> void:
 	collision_mask = 0
 	monitoring = false
 	monitorable = true
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(Terreno3D.casilla * 0.9, 1.4, Terreno3D.casilla * 0.9)
-	forma.shape = caja
-	forma.position = Vector3(0.0, 0.7, 0.0)
-	add_child(forma)
+	_poner_caja_de_golpe(Vector3(Terreno3D.casilla * 0.9, 1.4, Terreno3D.casilla * 0.9), Vector3(0.0, 0.7, 0.0))
 
 
 ## ¿Es cauce seco la casilla `c` de la maqueta? La letra «c» o un tramo de canal de ruinas (`_es_canal`: `-`, `L` o las piezas canal_*
@@ -103,14 +98,6 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
 	return rune_data != null and Materia.riega(Materia.de(hechizo if hechizo != null else rune_data)) and not esta_lleno
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 ## Llena el cauce, una casilla tras otra. Se puede llamar a mano (las pruebas).

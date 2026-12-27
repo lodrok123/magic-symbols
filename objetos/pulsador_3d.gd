@@ -1,5 +1,5 @@
 class_name Pulsador3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## PULSADOR (Fase 13.8 · laboratorio de puzles de agua, 15/10, Juego). El DISPARADOR genérico de un puzle (escenas/puzle.gd, 12.3:
 ## Disparador → Condición → Acción): algo que el jugador activa y que avisa con `pulsado`. Quien lo escucha decide qué pasa.
@@ -675,10 +675,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 ## deja charco ni suelo mojado alrededor (HechizoVivo._lo_bebe). Solo el agua: el hielo o el fuego que lo golpean siguen como siempre.
 func bebe_materia(elemento: String) -> bool:
 	return _embudo_agua != null and elemento == "agua"
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

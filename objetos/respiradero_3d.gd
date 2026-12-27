@@ -1,5 +1,5 @@
 class_name Respiradero3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## RESPIRADERO = SETA VENENOSA (18/11/2026, puzle «Respiraderos» del laboratorio de fuego). Una SETA grande (~1,6 u de alto) que EXHALA una nube de veneno (`NubeVeneno3D`) cada `cada` s: la nube dura `vida` s,
 ## tiene `radio` casillas y NO nace completa: brota del centro de la seta y se EXTIENDE hasta su radio en `crece` s (clave `crece=`, 1,5; el crecimiento es real: `NubeVeneno3D.radio_actual`). Con `dir=n|e|s|o`
@@ -96,16 +96,8 @@ func preparar(p_celda: Vector2i, p_cada: float, p_vida: float, p_radio: float, p
 
 func _ready() -> void:
 	add_to_group("respiradero")
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(Terreno3D.casilla * 0.7, ALTO_CAJA_U, Terreno3D.casilla * 0.7)      # alta como la de un barril: una flecha vuela a la altura de la mano y a ras no la tocaría
-	forma.shape = caja
-	forma.position = Vector3(0.0, ALTO_CAJA_U * 0.5, 0.0)
-	add_child(forma)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(Terreno3D.casilla * 0.7, ALTO_CAJA_U, Terreno3D.casilla * 0.7), Vector3(0.0, ALTO_CAJA_U * 0.5, 0.0))  # alta como la de un barril: una flecha vuela a la altura de la mano y a ras no la tocaría
 	_t = fposmod(desfase_s, cada)
 	_construir()
 	_pintar(0.0)
@@ -448,14 +440,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if not apaga_con_agua or not activo:
 		return false
 	return e == "agua" or e == "hielo"
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

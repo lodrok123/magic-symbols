@@ -1,5 +1,5 @@
 class_name Compuerta3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## COMPUERTA (Fase 13.8 · laboratorio de puzles de agua, 15/10, Juego). Una PARED que se abre y se cierra en una casilla de cauce
 ## (`c`): cerrada, la casilla es sólida para el agua (AguaSim3D.solidificar_casilla); abierta, es una casilla más del cauce
@@ -89,12 +89,7 @@ func _ready() -> void:
 	collision_layer = Lanzador3D.CAPA_REACTIVO if por_hechizo else 0
 	if abre_con == "explosion" or cierra_con == "explosion":
 		add_to_group("explosionable")
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(Terreno3D.casilla * 0.9, ALTO, Terreno3D.casilla * 0.9)
-	forma.shape = caja
-	forma.position = Vector3(0.0, ALTO * 0.5, 0.0)
-	add_child(forma)
+	_poner_caja_de_golpe(Vector3(Terreno3D.casilla * 0.9, ALTO, Terreno3D.casilla * 0.9), Vector3(0.0, ALTO * 0.5, 0.0))
 	_dibujar()
 	_aplicar(false)
 	set_process(false)                          # solo procesa mientras suena el agua del muro roto (`_romper_muro`)
@@ -305,14 +300,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if not abierta:
 		return abre_con != "" and Materia.cumple(m, ETIQUETA.get(abre_con, "?"))
 	return cierra_con != "" and Materia.cumple(m, ETIQUETA.get(cierra_con, "?"))
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

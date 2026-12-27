@@ -1,5 +1,5 @@
 class_name PuenteArde3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## PUENTE EN LLAMAS (8/12/2026, lámina de agua 5 de Pablo «el puente en llamas»; decisión 8/12). `; pieza <id> puente <x> <y> celdas=… arde=si [reaviva=<s>]`.
 ## Un tablero de madera sobre el agua que YA arde: se puede pisar, pero quema a quien lo cruza mientras sigue en llamas (el estado «quemada» de la jugadora, el mismo que deja un limo
@@ -69,10 +69,7 @@ func preparar(celdas: Array, centros: Array, y_tope: float, _y_agua: float, fx: 
 
 
 func _montar() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	_mat = StandardMaterial3D.new()
 	_mat.albedo_color = COLOR_CHAMUSCADA
 	_mat.roughness = 0.9
@@ -84,12 +81,7 @@ func _montar() -> void:
 	for i in range(_centros.size()):
 		var p: Vector3 = (_centros[i] as Vector3) - position
 		p.y = 0.0
-		var forma := CollisionShape3D.new()
-		var caja := BoxShape3D.new()
-		caja.size = Vector3(Terreno3D.casilla * 0.9, 1.2, Terreno3D.casilla * 0.9)
-		forma.shape = caja
-		forma.position = p + Vector3(0.0, 0.4, 0.0)
-		add_child(forma)
+		_poner_caja_de_golpe(Vector3(Terreno3D.casilla * 0.9, 1.2, Terreno3D.casilla * 0.9), p + Vector3(0.0, 0.4, 0.0))
 		var paso := Vector3.RIGHT
 		if i + 1 < _centros.size():
 			paso = (_centros[i + 1] as Vector3) - (_centros[i] as Vector3)
@@ -265,10 +257,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
 	return Materia.riega(m) or Materia.enfria(m)
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

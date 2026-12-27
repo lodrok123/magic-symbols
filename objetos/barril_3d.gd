@@ -1,5 +1,5 @@
 class_name Barril3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## BARRIL DE PÓLVORA (15/10, Juego; referencia de Pablo: «un barril que explota destruyendo una roca» para abrir o cerrar el curso del
 ## agua). El FUEGO lo enciende; `T_MECHA` s después EXPLOTA: emite `explota(punto, radio)` y avisa a todo lo que esté a `RADIO` u y
@@ -139,10 +139,7 @@ func _ready() -> void:
 	if pequeno:
 		add_to_group("cogible")
 		set_meta("cogible", COGIBLE)
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	var forma := CollisionShape3D.new()
 	var caja := BoxShape3D.new()
 	var lado: float = 1.0 * escala_modelo()
@@ -438,14 +435,6 @@ func _avanzar_estados(delta: float) -> void:
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
 	return reaccion_a(rune_data, hechizo) != ""
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

@@ -1,4 +1,4 @@
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## El impacto inicial no funde la cera. Solo cuenta el tiempo de contacto que
 ## entrega el lanzador durante el sostén. Al salir del nivel se olvida el calor,
 ## pero la cera ya derretida queda en el suelo aunque falte recoger el botín.

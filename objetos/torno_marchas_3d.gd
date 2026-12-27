@@ -1,5 +1,5 @@
 class_name TornoMarchas3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## 16/12/2026 · Torno de dos marchas (concepto `torno_marchas` de la tanda `fisica_totk`, aceptado por Pablo el 15/12). Piezas de Meshy de la hoja
 ## «Rustic Gearworks» (arte/meshy/fisica: palanca, engranaje grande de 12 dientes y piñón de 6) sobre el torno de siempre (activadores/piezas/torno.glb).
 ##
@@ -86,12 +86,7 @@ func _ready() -> void:
 	monitoring = false
 	collision_mask = 0
 	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(1.4, 1.3, 2.0)
-	forma.shape = caja
-	forma.position = Vector3(0.0, 0.65, 0.2)
-	add_child(forma)
+	_poner_caja_de_golpe(Vector3(1.4, 1.3, 2.0), Vector3(0.0, 0.65, 0.2))
 	_mat_cuerda = StandardMaterial3D.new()
 	_mat_cuerda.albedo_color = COLOR_CUERDA
 	_mat_cuerda.roughness = 0.95
@@ -315,10 +310,6 @@ func on_spell_hit(runa: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: H
 		poner_cuna(true)
 	elif Materia.moja(m):
 		poner_cuna(false)
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

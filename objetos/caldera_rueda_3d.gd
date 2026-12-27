@@ -260,10 +260,6 @@ func _humear(p: Vector3, escala: float) -> void:
 	VfxReaccion3D.vapor(self, p, escala)
 
 
-func carried_element() -> RuneData:
-	return null
-
-
 func punto_activacion() -> Vector3:
 	return to_global(Vector3(0.0, 1.0, 0.0))
 

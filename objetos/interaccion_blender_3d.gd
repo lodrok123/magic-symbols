@@ -1,4 +1,4 @@
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## Caldera dañable y barril de apertura. El barril de pólvora usa Barril3D.
 signal cambiado
 signal apertura_cambiada(valor: bool)
@@ -182,8 +182,6 @@ func spell_reacts(runa: RuneData, _dir: Vector3=Vector3.ZERO, hechizo: Hechizo=n
 	var via: String=Materia.via(materia)
 	return via=="fuego" or (via in ["agua","hielo"] and calor>0.05) or (not abollada and Materia.golpea(materia))
 func recibir_explosion(_punto: Vector3) -> void: abollar()
-func nivel_altura() -> int: return 1
-func carried_element() -> RuneData: return null
 
 func poner_abierto(valor: bool, animar: bool=true) -> void:
 	if tipo!="barril_almacen" or abierto==valor: return

@@ -1,5 +1,5 @@
 class_name Aguja3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## AGUJA DE VÍA (24/11/2026, puzles de vagoneta). En una casilla de vía donde la vía se abre en Y: un TRONCO y dos RAMALES (`a` y `b`).
 ## Una palanca al lado de la vía la cambia de un ramal al otro:
@@ -364,10 +364,6 @@ func on_spell_hit(_rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hec
 
 func spell_reacts(_rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
 	return false
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

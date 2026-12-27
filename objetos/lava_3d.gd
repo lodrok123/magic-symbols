@@ -1,5 +1,5 @@
 class_name Lava3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## LAVA (bloque 3 de la revisión EoW, 23/10). Un charco de lava sobre unas casillas: no se pisa, alumbra, prende lo inflamable que tiene al
 ## lado y, con AGUA o HIELO, se ENFRÍA en roca que sí se pisa (como `ac_FrozenInHotWater` / el suelo de lava de EoW). Da a una sala de fuego
@@ -188,10 +188,7 @@ func preparar(p_celdas: Array, p_vuelve: float = 0.0) -> void:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	add_to_group("lava3d")                  # A2: la previsión del indicador las encuentra por aquí
 	if celdas.is_empty():
 		return
@@ -326,10 +323,6 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
 	return rune_data != null and not _lava.is_empty() and _enfria(Materia.de(hechizo if hechizo != null else rune_data))
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

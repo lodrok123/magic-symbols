@@ -1,5 +1,5 @@
 class_name NexoRayo3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## NEXO ELÉCTRICO (16/10, Juego; pedido de Pablo sobre Q7: «falta un elemento en medio que haga de nexo y restaure la conexión eléctrica»).
 ## Una PILA de piedra en una casilla seca entre dos aguas. Vacía, corta la corriente; MOJADA (un hechizo de agua), conduce durante
@@ -32,16 +32,8 @@ func preparar(p_celda: Vector2i) -> void:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(RADIO * 2.2, ALTO + 0.4, RADIO * 2.2)
-	forma.shape = caja
-	forma.position = Vector3(0.0, (ALTO + 0.4) * 0.5, 0.0)
-	add_child(forma)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(RADIO * 2.2, ALTO + 0.4, RADIO * 2.2), Vector3(0.0, (ALTO + 0.4) * 0.5, 0.0))
 	_dibujar()
 	_feedback = preload("res://presentacion/feedback_objeto_3d.gd").instalar(self,self)
 	set_process(true)
@@ -145,14 +137,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
 	return Materia.riega(m) or (Materia.calienta(m) and mojado > 0.0)
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

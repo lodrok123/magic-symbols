@@ -1,4 +1,4 @@
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 ## Componente colocable para puzles. La escena decide su dibujo; este nodo
 ## expone el mismo contrato de runas y un inventario guardable.
 signal cambio

@@ -1,5 +1,5 @@
 class_name Nido3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## NIDO (F1 de docs/PLAN_BASE_DATOS.md §3.2, 29/10; pieza nueva de Puzle3D: `; pieza <id> nido <x> <y>`). Un nido en un árbol. El VIENTO lo sacude y suelta una `pluma` al suelo (`reactivos_mapa.tsv`:
 ## `pluma:1`), como mucho una vez cada `cada_s` (45) s: «rebrota», no es de una sola vez. Con otro elemento no hace nada. Mientras no pasa el tiempo, el viento lo mece pero no cae nada.
@@ -45,10 +45,7 @@ func preparar(p_celda: Vector2i) -> void:
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	add_to_group("nido")
 	add_to_group(HechizoVivo.GRUPO_TOCABLE)      # 21/12: el toque y el muro quieto también lo alcanzan
 	var forma := CollisionShape3D.new()
@@ -133,14 +130,6 @@ func esta_quemado(ahora: float = -1.0) -> bool:
 
 func _via(rune_data: RuneData, hechizo: Hechizo) -> String:
 	return Materia.via(Materia.de(hechizo if hechizo != null else rune_data))
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 ## El viento lo sacude y cae la pluma; un golpe de tierra sacude el árbol y caen huevos. Suelta lo de esa `via` si pasaron `cada_s` s desde la última vez por ella;

@@ -1,5 +1,5 @@
 class_name Recolectable3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## RECOLECTABLE (la Cueva, 23/10; docs/PLAN_BOSQUE_EOW.md §6). Una planta del suelo (hoy, las setas de la cueva) que se COGE con `E` estando
 ## cerca y da un INGREDIENTE a la mochila (`Estado.agregar`). Antes de cogerla se le puede lanzar un elemento: se transforma en el ingrediente
@@ -138,10 +138,7 @@ func preparar(p_celda: Vector2i, p_variante: String = "", p_rebrota: float = 0.0
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	add_to_group("recolectable")
 	add_to_group(HechizoVivo.GRUPO_TOCABLE)       # 21/12: el toque y el muro quieto también la alcanzan
 	add_to_group(QUIMICA.GRUPO)                   # 22/12: el incendio también la asa (`recibir_fuego`)
@@ -705,10 +702,6 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 ## 13/11 (tarea 11): la tabla de la planta va por nombre de elemento; el nombre sale de las PROPIEDADES del hechizo (`Materia.via`), no de sus etiquetas.
 func _via(rune_data: RuneData, hechizo: Hechizo) -> String:
 	return Materia.via(Materia.de(hechizo if hechizo != null else rune_data))
-
-
-func carried_element() -> RuneData:
-	return null
 
 
 func nivel_altura() -> int:

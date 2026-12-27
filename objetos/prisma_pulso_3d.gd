@@ -1,5 +1,5 @@
 class_name PrismaPulso3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## PRISMA (23/10, FASE 2 del Pulso resonante; docs/PLAN_PULSO_RESONANTE.md §4 y §5): MODIFICADOR de dirección. Un prisma orientable que, cuando le llega un pulso, lo REEMITE desde la casilla
 ## que mira (`dir`: n | e | s | o, norte = −y del mapa) con el mismo elemento, el mismo dueño (del escenario o del jugador) y el alcance que le quedaba. Es lo que lleva el pulso por una esquina o lo
@@ -58,16 +58,8 @@ func preparar(p_celda: Vector2i, p_dir: String = DIR_DEFECTO, mundo: Node = null
 
 func _ready() -> void:
 	add_to_group(Pulso3D.GRUPO_PULSABLE)
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(ANCHO_CUERPO, ALTO_CUERPO, ANCHO_CUERPO)
-	forma.shape = caja
-	forma.position = Vector3(0.0, ALTO_CUERPO * 0.5, 0.0)
-	add_child(forma)
+	_hacerse_blanco()
+	_poner_caja_de_golpe(Vector3(ANCHO_CUERPO, ALTO_CUERPO, ANCHO_CUERPO), Vector3(0.0, ALTO_CUERPO * 0.5, 0.0))
 	_dibujar()
 	_orientar(false)
 	set_process(true)
@@ -142,14 +134,6 @@ func on_spell_hit(_rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hec
 
 func spell_reacts(_rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
 	return _enfriando <= 0.0
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 func punto_activacion() -> Vector3:

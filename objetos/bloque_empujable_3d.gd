@@ -1,5 +1,5 @@
 class_name BloqueEmpujable3D
-extends Area3D
+extends "res://objetos/pieza_reactiva_3d.gd"
 
 ## BLOQUE EMPUJABLE (27/10, docs/EMPUJAR_BLOQUES.md). Un bloque que la jugadora EMPUJA andando contra él (Jugador3D, 0,35 s apretando) o que el VIENTO se lleva. Ocupa una casilla y pesa:
 ## bloquea el paso (jugadora, enemigos, flechas: `Terreno3D.bloquear_celda`, la misma solidez que el muro agrietado), pisa las placas (grupo `peso`, como el bloque de tierra del hechizo) y está en el
@@ -179,19 +179,11 @@ func preparar(p_celda: Vector2i, p_material: String = "piedra", mundo: Node = nu
 
 
 func _ready() -> void:
-	monitoring = false
-	monitorable = true
-	collision_mask = 0
-	collision_layer = Lanzador3D.CAPA_REACTIVO
+	_hacerse_blanco()
 	add_to_group("peso")
 	add_to_group("empujable")
 	var ancho: float = Terreno3D.casilla * 0.9
-	var forma := CollisionShape3D.new()
-	var caja := BoxShape3D.new()
-	caja.size = Vector3(ancho, ALTO, ancho)
-	forma.shape = caja
-	forma.position = Vector3(0.0, ALTO * 0.5, 0.0)
-	add_child(forma)
+	_poner_caja_de_golpe(Vector3(ancho, ALTO, ancho), Vector3(0.0, ALTO * 0.5, 0.0))
 	if atado and material == "piedra" and _poner_contrapeso():
 		pass                                 # 16/12: el atado es el contrapeso de piedra de los mecanismos, con su argolla
 	elif material == "roca" and aspecto == "carro":
@@ -946,14 +938,6 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
 	return rune_data != null and Materia.sopla(Materia.de(hechizo if hechizo != null else rune_data))
-
-
-func carried_element() -> RuneData:
-	return null
-
-
-func nivel_altura() -> int:
-	return 1
 
 
 ## La dirección cardinal dominante (la componente mayor, en X o en Z) de un vector del mundo. ZERO si es nulo.
