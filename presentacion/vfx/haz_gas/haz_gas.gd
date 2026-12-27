@@ -31,6 +31,9 @@ var escala_masa: float = 1.0                ## M (ver gas_comun.glslinc ESC_M): 
 ## 26/12 (REACTIVIDAD ACOTADA): cuánto reacciona el choque, de 0 a 1 (gas_comun.glslinc REAC). 1 = la reacción de siempre (el lab y la demo). En el juego la pone
 ## HazGasJuego (reaccion_de: objeto golpeado × intensidad del hechizo). Es un uniforme: se puede cambiar con el gas vivo, sin rehacer nada. `cfg["reaccion"]` lo fija al nacer.
 var reaccion: float = 1.0
+## 26/12 (tamaño del objeto): alcance en METROS de la masa del choque alrededor del punto de contacto (gas_comun.glslinc REAC_OBJ); 0 = sin límite (un muro,
+## el lab, la demo). En el juego lo pone HazGasJuego (radio del objeto golpeado + un margen). Uniforme: se puede cambiar con el gas vivo. `cfg["alcance"]` lo fija al nacer.
+var alcance_objeto: float = 0.0
 var escala_k: float = 1.0                   ## k (ESCALA_BASE..ESCALA_MAX, ver escala_de; gas_comun.glslinc ESC_K): 1 = la demo y el tamaño de antes del 12/11
 var metros_por_unidad: float = ESCALA_JUEGO ## en las vistas de juego: metros del lab por unidad del dominio
 var res_dominio: Vector3i = Vector3i.ZERO   ## rejilla de gas propia (ZERO = la de la calidad)
@@ -507,6 +510,7 @@ static func cfg_de_hechizo(h: Hechizo, obstaculo_: String = "esfera", tam: float
 func configurar_haz(cfg: Dictionary) -> void:
 	haz_cfg = cfg.duplicate()
 	reaccion = clampf(float(haz_cfg.get("reaccion", 1.0)), 0.0, 1.0)
+	alcance_objeto = maxf(float(haz_cfg.get("alcance", 0.0)), 0.0)
 	if not haz_cfg.is_empty():
 		haz_cfg["agua"] = es_agua()          # el dominio del agua es más bajo (cae en vez de subir): derivar_haz
 		haz_cfg["elemento"] = elemento       # viento y rayo: su propio dominio
@@ -959,7 +963,7 @@ func parametros_gpu(t: float) -> PackedFloat32Array:
 		kp.x, kp.y, kp.z, float(CODIGO_ELEMENTO.get(elemento, 0.0)),
 		mundo_lo.x, mundo_lo.y, mundo_lo.z, 0.0 if obstaculo == "nada" else 1.0,          # CHOQUE (gas_comun.glslinc): el haz acaba contra algo
 		mundo_tam.x, mundo_tam.y, mundo_tam.z, 1.0 if elemento == "viento" and bool(toon_viento.get("cintas", false)) else 0.0,      # VIENTO_CINTAS (gas_comun.glslinc)
-		escala_k, clampf(reaccion, 0.0, 1.0), 0.0, 0.0])                                                             # ESC_K (12/11, tamaño de los haces)
+		escala_k, clampf(reaccion, 0.0, 1.0), maxf(alcance_objeto, 0.0) / maxf(metros_por_unidad, 0.001), 0.0])                                                             # ESC_K (12/11, tamaño de los haces)
 
 
 ## Distancia con signo al obstáculo y su normal (la misma que obst_sd de gas_comun.glslinc). [sd, n]

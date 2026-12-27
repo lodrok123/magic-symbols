@@ -25,6 +25,7 @@ layout(set = 1, binding = 0, std140) uniform Parametros {
 	vec4 mundo_tam;  // WORLD.size
 	vec4 k5;         // 12/11: x = k, escala TRANSVERSAL del haz respecto a la de antes (HazGas.ESCALA_BASE..ESCALA_MAX; 1 = la demo y el tamaño de antes)
 	                 // 26/12: y = REACCION del choque, 0..1 (HazGas.reaccion; 1 = la de siempre). Ver REAC.
+	                 //        z = ALCANCE de la masa por el TAMAÑO del objeto golpeado, en unidades del dominio (HazGas.alcance_objeto; 0 = sin limite). Ver REAC_OBJ.
 } P;
 
 // Rejilla de ESTE kernel (gas entera, velocidad media, luz cuarto u octavo): res y lado de celda h.
@@ -100,6 +101,11 @@ layout(push_constant, std430) uniform Rejilla {
 #define REAC_CHISPA mix(0.45, 1.0, REAC)
 #define REAC_ALCANCE mix(1.3, 7.0, REAC)
 #define REAC_LEJOS_S 14.0      // 1/s: lo deprisa que se apaga lo que pasa del alcance (× 1 - REAC: con REAC = 1 no hay alcance)
+// 26/12 (tamaño del objeto; Pablo: «no tiene sentido que en una roca la reacción sea exagerada»). Un chorro contra una pared se abre a lo largo de ella, pero
+// contra un objeto FINITO (una roca, un bloque, un enemigo) no puede abrirse más allá de su borde: ahí se separa y sigue. REAC_OBJ = k5.z es el alcance de la
+// masa del choque alrededor del punto de contacto (radio del objeto + un margen, lo pone HazGasJuego). Lo que pasa de ahí se apaga, valga lo que valga REAC.
+#define REAC_OBJ P.k5.z
+#define REAC_OBJ_S 30.0
 #define WLO        P.mundo_lo.xyz
 #define WTAM       P.mundo_tam.xyz
 #define H          R.extra.x
@@ -199,15 +205,30 @@ Haz haz_en(vec3 w, sampler3D ruido) {
 // (sin esto, con poca reaccion el chorro adelgazaba: su halo tambien se enfriaba antes).
 float reac_columna(vec3 w) {
 	vec3 ab = P.target.xyz - P.nozzle.xyz;
-	float t = clamp(dot(w - P.nozzle.xyz, ab) / dot(ab, ab), 0.0, 1.0);
-	return 1.0 - smoothstep(2.0 * BEAM_R1, 3.5 * BEAM_R1, length(w - (P.nozzle.xyz + ab * t)));
+	float tu = dot(w - P.nozzle.xyz, ab) / dot(ab, ab);
+	float t = clamp(tu, 0.0, 1.0);
+	float col = 1.0 - smoothstep(2.0 * BEAM_R1, 3.5 * BEAM_R1, length(w - (P.nozzle.xyz + ab * t)));
+	if (CHOQUE) {
+		// ...y solo hasta el contacto: lo que sigue por el eje mas alla de lo golpeado (por encima de una roca baja) ya es masa del choque
+		float tc = dot(P.contacto.xyz - P.nozzle.xyz, ab) / dot(ab, ab);
+		col *= 1.0 - smoothstep(tc, tc + BEAM_R1 / length(ab), tu);
+	}
+	return col;
 }
 // 26/12 (REAC): ritmo (1/s) al que se apaga la masa del choque en `w` por estar mas lejos del contacto que su alcance. 0 dentro del alcance, en la columna del
-// chorro (`col` = reac_columna), si el haz acaba al aire o con REAC = 1. Lo usan los kernels de fuentes del fuego y del agua.
+// chorro (`col` = reac_columna), si el haz acaba al aire o con REAC = 1 y sin alcance de objeto. Lo usan los kernels de fuentes del fuego y del agua.
 float reac_lejos(vec3 w, float col) {
 	if (!CHOQUE) return 0.0;
-	float d = length(w - P.contacto.xyz) / ESC_M;
-	return REAC_LEJOS_S * (1.0 - REAC) * smoothstep(REAC_ALCANCE * 0.6, REAC_ALCANCE * 1.2, d) * (1.0 - col);
+	float du = length(w - P.contacto.xyz);
+	float d = du / ESC_M;
+	float r = REAC_LEJOS_S * (1.0 - REAC) * smoothstep(REAC_ALCANCE * 0.6, REAC_ALCANCE * 1.2, d);
+	if (REAC_OBJ > 0.0) r += REAC_OBJ_S * smoothstep(REAC_OBJ, REAC_OBJ * 1.3, du);
+	return r * (1.0 - col);
+}
+// 26/12: lo mismo como factor 0..1 (1 dentro del alcance del objeto, 0 fuera), para lo que no se apaga con un ritmo (la carga del rayo que repta por la piel).
+float reac_dentro_obj(vec3 w) {
+	if (REAC_OBJ <= 0.0) return 1.0;
+	return 1.0 - smoothstep(REAC_OBJ, REAC_OBJ * 1.3, length(w - P.contacto.xyz));
 }
 
 // optics.js

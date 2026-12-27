@@ -56,12 +56,34 @@ const ALTO_BLOQUEADA_CAS: float = 1.5          ## altura (casillas) de la caja d
 ## Se apaga con el ajuste `magic_symbols/vfx_haz_gas_reaccion_acotada` = false (todo vuelve a la reacción de siempre). Los pesos son `static var` para afinarlos
 ## desde el lab o una prueba sin tocar el código.
 const AJUSTE_REACCION: String = "magic_symbols/vfx_haz_gas_reaccion_acotada"
-static var REACCION_OBJETO: Dictionary = {"muro": 1.0, "pilar": 0.75, "barrera": 0.7, "escalon": 0.6, "bloque": 0.55, "enemigo": 0.45}
+static var REACCION_OBJETO: Dictionary = {"muro": 1.0, "pilar": 0.6, "barrera": 0.7, "escalon": 0.6, "bloque": 0.55, "enemigo": 0.45}
+static var REACCION_PEQUENO: float = 0.4               ## el peso de un objeto muy pequeño: el pilar va de aquí a REACCION_OBJETO.pilar según su tamaño real
 static var REACCION_POTENCIA: Array = [0.4, 0.7, 1.0]          ## Dano.LIGERA (1 glifo), MEDIA (2-3), ALTA (4 o más)
 static var REACCION_SOBRECARGA: float = 0.25
 static var REACCION_MIN: float = 0.15
 const REACCION_MASA_GRANDE: float = 3.0        ## `Combate3D.masa` desde la que un enemigo pesa como un muro (elemental 3,3; gólem 6)
 const REACCION_BLOQUE_CAS: float = 0.75        ## casillas: un empujable a menos de esto del punto del choque es lo que paró el haz
+
+## 26/12/2026 · EL TAMAÑO REAL DEL OBJETO (Pablo, tras verlo: «no tiene sentido que en una roca la reacción sea exagerada. Busca referencias parecidas»).
+## Dos cosas hacían exagerado el choque contra una roca, y ninguna era la potencia:
+##   1. Para el gas, una casilla bloqueada era SIEMPRE una columna de la casilla entera y 1,5 casillas de alto (2,3 × 3,45 m), midiera lo que midiera la roca:
+##      el fuego se abría y trepaba por una columna invisible mucho mayor que el modelo. Ahora `solido_real` mide lo que de verdad hay (la colisión real de la
+##      pieza, o el contorno de su modelo) y esa caja es el sólido del gas. Un bloque empujable es solo su caja. Si no se puede medir, o llena la casilla, la columna.
+##   2. La masa del choque no tenía que ver con el tamaño de lo golpeado. Referencias (docs/HAZ_GAS_REACCION_2026-12-26.md §8): un chorro contra una PARED se abre
+##      a lo largo de ella y su efecto se acaba a unos 2,5 diámetros del punto de impacto; contra un objeto FINITO no puede abrirse más allá de su borde (ahí se
+##      separa y sigue). Así que la masa tiene un ALCANCE alrededor del contacto: el radio del objeto + ALCANCE_MARGEN_M (`alcance_de` → HazGas.alcance_objeto).
+##      Un muro no tiene alcance (0 = sin límite). Y el peso del pilar baja con su tamaño (REACCION_PEQUENO → REACCION_OBJETO.pilar).
+## Como la lógica para el haz en la cara de la CASILLA y la roca empieza más adentro, el chorro del gas se alarga ese hueco (`hueco_de`): llega a tocar la roca.
+## Todo va con el mismo ajuste (`vfx_haz_gas_reaccion_acotada`): apagado, la columna y el choque de antes.
+static var ALCANCE_MARGEN_M: float = 0.25
+const ALTO_SOBRE_MANO_M: float = 0.3             ## m: la caja real de lo que para el haz llega al menos a esto por encima de la mano (el chorro tiene que dar en algo)
+const LLENA_CASILLA: float = 0.85              ## fracción de la casilla (ancho, fondo y alto de la columna) desde la que lo medido cuenta como la casilla entera
+## Las colisiones de las piezas se hacen en una banda de 0,12 a 1,6 m sobre el suelo (ColisionPieza.BANDA_*: de un árbol, solo el tronco). Si lo medido llega a
+## esta altura no se sabe cuánto sigue hacia arriba (un árbol, una peña alta): para el gas sube como la columna de siempre, pero con SU planta.
+const ALTO_BANDA_COLISION: float = 1.35
+const MEDIDA_VALE_MS: int = 1500               ## lo medido en una casilla vale este tiempo (un haz sostenido vuelve a preguntar por las mismas cada 0,25 s)
+static var _aabb_formas: Dictionary = {}       ## id de Shape3D -> [WeakRef, AABB local]: medir una forma (sobre todo una cóncava) se hace una vez
+static var _medidas: Dictionary = {}           ## Vector2i -> [ms, suelo, resultado de solido_real]
 
 var creados: int = 0
 var reusados: int = 0
@@ -148,6 +170,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	var en_hueco: bool = tope.has("bosque") and tope.normal == Vector3.ZERO          # el trazo acaba en un hueco, sin choque: cuenta como al aire
 	var objeto: Dictionary = objeto_de({} if en_hueco else tope, dir, suelo, _mundo)          # 26/12 (REACTIVIDAD ACOTADA): qué para el haz y cuánto reacciona el choque
 	var reac: float = reaccion_de(h, objeto)
+	var alcance: float = alcance_de(objeto)                               # 26/12 (tamaño real): la masa no se abre más allá del objeto
 	for e in _gases:
 		var g0: HazGas = e["g"]
 		if not is_instance_valid(g0) or String(e.get("elemento", "fuego")) != elemento:
@@ -164,6 +187,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 			e["extra"] = hz.get("cuerpos_solidos", [])
 			e["objeto"] = objeto
 			g0.reaccion = reac                           # 26/12: es un uniforme: el dominio reutilizado toma la reacción del haz nuevo sin rehacer nada
+			g0.alcance_objeto = alcance
 			g0.chorro(true)
 			_rayo_al_lanzar(g0, e, hz, vida)
 			reusados += 1
@@ -190,6 +214,11 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	g.elemento = elemento
 	g.haz_cfg = cfg_de(h, hz, suelo, tope)
 	g.haz_cfg["reaccion"] = reac
+	g.haz_cfg["alcance"] = alcance
+	if objeto.has("caja"):
+		# 26/12 (tamaño real): el chorro llega hasta tocar el objeto (la lógica lo paró en la cara de su casilla) y el dominio se mide con su alto de verdad
+		g.haz_cfg["dist"] = float(g.haz_cfg["dist"]) + hueco_de(tope, dir, objeto)
+		g.haz_cfg["alto_solido"] = maxf(float(objeto.get("alto", 0.3)), desde.y - suelo + ALTO_SOBRE_MANO_M)
 	_mundo.add_child(g)                              # _ready: configurar_haz (dominio, rejilla, solver)
 	if not g.listo():
 		g.queue_free()
@@ -208,7 +237,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	var e2: Dictionary = {"simulado": simulado, "g": g, "desde": desde, "dir": dir, "d_tope": d_tope, "fin_haz": ahora + int(maxf(vida, 0.3) * 1000.0), "tope": tope, "suelo": suelo,
 		"elemento": elemento, "k": k, "objeto": objeto}
 	e2["fin_todo"] = int(e2["fin_haz"]) + int(APAGADO_S * 1000.0)
-	e2["est"] = primitivas_estaticas(g, tope, dir, suelo, desde.y + AGUA_TOPE_SOBRE_MANO_CAS * cas if elemento == "agua" else -INF)
+	e2["est"] = primitivas_estaticas(g, tope, dir, suelo, desde.y + AGUA_TOPE_SOBRE_MANO_CAS * cas if elemento == "agua" else -INF, _mundo, desde.y)
 	e2["omitidos"] = hz.get("omitidos", {})
 	e2["firma"] = -1
 	e2["extra"] = hz.get("cuerpos_solidos", [])              # 28/11: cuerpos que solo son obstáculo de este haz (la jugadora, en el chorro de la Coca)
@@ -323,6 +352,7 @@ static func objeto_de(tope: Dictionary, dir: Vector3, suelo: float, mundo: Node 
 	var arbol: SceneTree = mundo.get_tree() if mundo != null and mundo.is_inside_tree() else null
 	if bool(tope.get("corte", false)):
 		var masa: float = 1.0
+		var radio_e: float = Combate3D.RADIO_CUERPO_ENEMIGO
 		var d_mejor: float = cas * 1.2
 		if arbol != null:
 			for n in arbol.get_nodes_in_group("combate3d"):
@@ -331,11 +361,22 @@ static func objeto_de(tope: Dictionary, dir: Vector3, suelo: float, mundo: Node 
 					if dd < d_mejor:
 						d_mejor = dd
 						masa = maxf(float(n.get("masa")) if n.get("masa") != null else 1.0, 0.05)
-		return {"tipo": "enemigo", "peso": peso_enemigo(masa), "masa": masa}
+						var col: Variant = n.get("_col")
+						radio_e = Combate3D.RADIO_CUERPO_ENEMIGO
+						if col is CollisionShape3D and is_instance_valid(col) and (col as CollisionShape3D).shape is CapsuleShape3D:
+							radio_e = ((col as CollisionShape3D).shape as CapsuleShape3D).radius * (col as Node3D).global_basis.get_scale().x
+		return {"tipo": "enemigo", "peso": peso_enemigo(masa), "masa": masa, "radio": radio_e}
 	var cel: Vector2i = Terreno3D.celda_de(p + dir * cas * 0.3)
 	if not Terreno3D.en_mapa(cel) or Terreno3D.bloqueada(cel) or Terreno3D.cubre_hielo(cel):
 		if arbol != null and Terreno3D.en_mapa(cel) and _empujable_en(arbol, p + dir * cas * 0.3) != null:
-			return {"tipo": "bloque", "peso": float(REACCION_OBJETO["bloque"])}          # un bloque empujable bloquea su casilla: es el bloque, no un muro
+			return _objeto_bloque(_empujable_en(arbol, p + dir * cas * 0.3))             # un bloque empujable bloquea su casilla: es el bloque, no un muro
+		# 26/12 (tamaño real): si lo que bloquea la casilla se puede medir y no la llena, es un objeto finito de ese tamaño (una roca, un tronco, un poste)
+		var real: Dictionary = solido_real(cel, suelo, mundo) if reaccion_acotada() else {}
+		if not real.is_empty():
+			var semi_r: Vector3 = ((real["hi"] as Vector3) - (real["lo"] as Vector3)) * 0.5
+			var radio_r: float = maxf(semi_r.x, semi_r.z)
+			return {"tipo": "pilar", "peso": lerpf(REACCION_PEQUENO, float(REACCION_OBJETO["pilar"]), clampf(radio_r / (cas * 0.5), 0.0, 1.0)), "radio": radio_r,
+				"alto": (real["hi"] as Vector3).y - suelo, "caja": real}
 		# ¿pared corrida o una casilla suelta? Se miran las dos casillas de los lados (a lo ancho del haz)
 		var perp: Vector3 = dir.cross(Vector3.UP).normalized()
 		var suelta: bool = Terreno3D.en_mapa(cel)
@@ -344,15 +385,181 @@ static func objeto_de(tope: Dictionary, dir: Vector3, suelo: float, mundo: Node 
 			if cl != cel and Terreno3D.celda_solida(cl, 0):
 				suelta = false
 		var tipo_m: String = "pilar" if suelta else "muro"
-		return {"tipo": tipo_m, "peso": float(REACCION_OBJETO[tipo_m])}
+		return {"tipo": tipo_m, "peso": float(REACCION_OBJETO[tipo_m]), "radio": cas * 0.5 if suelta else 0.0}
 	if Terreno3D.celda_solida(cel, 0):
 		# casilla con altura (cornisa, escalón, tierra apilada): pesa más cuanto más alta, hasta el muro con ALTO_BLOQUEADA_CAS casillas
 		var alto: float = maxf(Terreno3D.y_pies(cel) - suelo, 0.0)
 		var t: float = clampf(alto / (ALTO_BLOQUEADA_CAS * cas), 0.0, 1.0)
 		return {"tipo": "escalon", "peso": lerpf(float(REACCION_OBJETO["escalon"]), float(REACCION_OBJETO["muro"]), t * t), "alto": alto}
 	if arbol != null and _empujable_en(arbol, p + dir * cas * 0.3) != null:
-		return {"tipo": "bloque", "peso": float(REACCION_OBJETO["bloque"])}
-	return {"tipo": "barrera", "peso": float(REACCION_OBJETO["barrera"])}
+		return _objeto_bloque(_empujable_en(arbol, p + dir * cas * 0.3))
+	return {"tipo": "barrera", "peso": float(REACCION_OBJETO["barrera"]), "radio": cas * 0.6}        # la pared fina de primitivas_estaticas: 1,2 casillas de ancho
+
+
+## El objeto «bloque» de un empujable, con su caja real (la de su colisión).
+static func _objeto_bloque(n: Node3D) -> Dictionary:
+	var cj: Array = _caja_empujable(n)
+	var semi: Vector3 = cj[1]
+	var cen: Vector3 = cj[0]
+	var r: float = maxf(semi.x, semi.z)
+	return {"tipo": "bloque", "peso": float(REACCION_OBJETO["bloque"]), "radio": r, "alto": semi.y * 2.0,
+		"caja": {"lo": cen - Vector3(r, semi.y, r), "hi": cen + Vector3(r, semi.y, r)}}
+
+
+## La caja de un bloque empujable: [centro, semiejes, base]. La de su CollisionShape3D de caja; sin ella, un cubo de media casilla.
+static func _caja_empujable(n: Node3D) -> Array:
+	for k in n.find_children("*", "CollisionShape3D", true, false):
+		var cs: CollisionShape3D = k as CollisionShape3D
+		if cs.shape is BoxShape3D:
+			return [cs.global_position, (cs.shape as BoxShape3D).size * 0.5 * cs.global_basis.get_scale(), cs.global_basis.orthonormalized()]
+	return [n.global_position + Vector3(0, Terreno3D.casilla * 0.25, 0), Vector3.ONE * Terreno3D.casilla * 0.25, n.global_basis.orthonormalized()]
+
+
+## La caja local de una forma de colisión (se mide una vez por forma).
+static func _aabb_local(sh: Shape3D) -> AABB:
+	var id: int = sh.get_instance_id()
+	if _aabb_formas.has(id) and ((_aabb_formas[id] as Array)[0] as WeakRef).get_ref() == sh:
+		return (_aabb_formas[id] as Array)[1]
+	var a := AABB()
+	if sh is BoxShape3D:
+		a = AABB(-(sh as BoxShape3D).size * 0.5, (sh as BoxShape3D).size)
+	elif sh is SphereShape3D:
+		var rs: float = (sh as SphereShape3D).radius
+		a = AABB(-Vector3.ONE * rs, Vector3.ONE * rs * 2.0)
+	elif sh is CapsuleShape3D:
+		var rc: float = (sh as CapsuleShape3D).radius
+		a = AABB(Vector3(-rc, -(sh as CapsuleShape3D).height * 0.5, -rc), Vector3(rc * 2.0, (sh as CapsuleShape3D).height, rc * 2.0))
+	elif sh is CylinderShape3D:
+		var ry: float = (sh as CylinderShape3D).radius
+		a = AABB(Vector3(-ry, -(sh as CylinderShape3D).height * 0.5, -ry), Vector3(ry * 2.0, (sh as CylinderShape3D).height, ry * 2.0))
+	else:
+		var pts: PackedVector3Array = PackedVector3Array()
+		if sh is ConvexPolygonShape3D:
+			pts = (sh as ConvexPolygonShape3D).points
+		elif sh is ConcavePolygonShape3D:
+			pts = (sh as ConcavePolygonShape3D).get_faces()
+		if pts.is_empty():
+			return a                             # una forma que no se sabe medir (un plano, un mapa de alturas): no cuenta
+		a = AABB(pts[0], Vector3.ZERO)
+		for v in pts:
+			a = a.expand(v)
+	if _aabb_formas.size() > 2048:
+		_aabb_formas.clear()
+	_aabb_formas[id] = [weakref(sh), a]
+	return a
+
+
+## Lo que de verdad hay en una casilla BLOQUEADA, como caja alineada con el mundo: {lo, hi} (lo.y = suelo). Sale de la colisión real de las piezas que la tocan
+## (capa Terreno3D.CAPA_SOLIDO), recortada a la casilla; si no hay, del contorno del modelo del objeto que la ocupa (el mismo con el que choca la jugadora).
+## Vacío si no se puede medir o si lo medido llena la casilla (LLENA_CASILLA): entonces la casilla es un muro, la columna de siempre.
+static func solido_real(cel: Vector2i, suelo: float, mundo: Node) -> Dictionary:
+	if mundo == null or not mundo.is_inside_tree() or not Terreno3D.en_mapa(cel):
+		return {}
+	var ahora: int = Time.get_ticks_msec()
+	if _medidas.has(cel) and ahora - int((_medidas[cel] as Array)[0]) < MEDIDA_VALE_MS and is_equal_approx(float((_medidas[cel] as Array)[1]), suelo):
+		return (_medidas[cel] as Array)[2]
+	if _medidas.size() > 512:
+		_medidas.clear()
+	var res: Dictionary = _medir_solido(cel, suelo, mundo)
+	_medidas[cel] = [ahora, suelo, res]
+	return res
+
+
+## Olvida lo medido (las pruebas, tras cambiar lo que hay en una casilla).
+static func olvidar_medidas() -> void:
+	_medidas.clear()
+
+
+static func _medir_solido(cel: Vector2i, suelo: float, mundo: Node) -> Dictionary:
+	var cas: float = Terreno3D.casilla
+	var celda := AABB(Vector3(float(cel.x) * cas, suelo + 0.12, float(cel.y) * cas), Vector3(cas, 4.0, cas))
+	var total := AABB()
+	var hay: bool = false
+	var vp: Viewport = mundo.get_viewport()
+	var w3: World3D = vp.find_world_3d() if vp != null else null
+	if w3 != null and w3.direct_space_state != null:
+		var q := PhysicsShapeQueryParameters3D.new()
+		var forma := BoxShape3D.new()
+		forma.size = Vector3(cas * 0.98, 4.0, cas * 0.98)
+		q.shape = forma
+		q.collision_mask = Terreno3D.CAPA_SOLIDO
+		q.transform = Transform3D(Basis(), Terreno3D.centro_de(cel, suelo + 2.12))
+		for r in w3.direct_space_state.intersect_shape(q, 8):
+			var cuerpo: Node = (r as Dictionary).get("collider") as Node
+			if cuerpo == null:
+				continue
+			for h in cuerpo.find_children("*", "CollisionShape3D", true, false):
+				var cs: CollisionShape3D = h as CollisionShape3D
+				if cs.disabled or cs.shape == null:
+					continue
+				var a: AABB = (cs.global_transform * _aabb_local(cs.shape)).intersection(celda)
+				if a.size.x < 0.02 or a.size.y < 0.02 or a.size.z < 0.02:
+					continue
+				total = total.merge(a) if hay else a
+				hay = true
+	if not hay and Terreno3D.fuente != null and Terreno3D.fuente.has_method("_formas_de"):
+		# sin colisión propia: el contorno del modelo (en planta) y el alto de sus mallas
+		for f in (Terreno3D.fuente.call("_formas_de", cel) as Array):
+			var fd: Dictionary = f
+			var poli: PackedVector2Array = fd.get("poli", PackedVector2Array())
+			var nodo: Node3D = (fd["ref"] as WeakRef).get_ref() as Node3D
+			if poli.size() < 3 or nodo == null:
+				continue
+			var y1: float = suelo + 0.12
+			var pila: Array = [nodo]
+			while not pila.is_empty():
+				var h2: Node = pila.pop_back()
+				if h2 is VisualInstance3D and (h2 as VisualInstance3D).is_visible_in_tree():
+					y1 = maxf(y1, ((h2 as VisualInstance3D).global_transform * (h2 as VisualInstance3D).get_aabb()).end.y)
+				pila.append_array(h2.get_children())
+			var a2 := AABB(Vector3(poli[0].x, suelo + 0.12, poli[0].y), Vector3.ZERO)
+			for v2 in poli:
+				a2 = a2.expand(Vector3(v2.x, y1, v2.y))
+			a2 = a2.intersection(celda)
+			if a2.size.x < 0.02 or a2.size.y < 0.02 or a2.size.z < 0.02:
+				continue
+			total = total.merge(a2) if hay else a2
+			hay = true
+	if not hay:
+		return {}
+	if total.end.y - suelo >= ALTO_BANDA_COLISION:
+		total.size.y = suelo + ALTO_BLOQUEADA_CAS * cas - total.position.y       # llega al tope de la banda de colisión: alto desconocido, la columna
+	if total.size.x >= cas * LLENA_CASILLA and total.size.z >= cas * LLENA_CASILLA and total.end.y - suelo >= ALTO_BLOQUEADA_CAS * cas * LLENA_CASILLA:
+		return {}
+	return {"lo": Vector3(total.position.x, suelo, total.position.z), "hi": total.end}
+
+
+## El ALCANCE (m) de la masa del choque alrededor del punto de contacto, por el tamaño de lo golpeado: su radio + ALCANCE_MARGEN_M. 0 = sin límite (un muro, un
+## escalón, al aire, o el ajuste apagado).
+static func alcance_de(objeto: Dictionary) -> float:
+	var r: float = float(objeto.get("radio", 0.0))
+	if r <= 0.0 or not reaccion_acotada():
+		return 0.0
+	return r + ALCANCE_MARGEN_M
+
+
+## Lo que le falta al chorro (m) desde el tope de la lógica (la cara de la casilla) hasta tocar la caja real del objeto, a lo largo del haz. 0 si no hay caja,
+## si el haz no la corta o si ya la toca. Nunca más de una casilla.
+static func hueco_de(tope: Dictionary, dir: Vector3, objeto: Dictionary) -> float:
+	if tope.is_empty() or not objeto.has("caja") or not reaccion_acotada():
+		return 0.0
+	var lo: Vector3 = (objeto["caja"] as Dictionary)["lo"]
+	var hi: Vector3 = (objeto["caja"] as Dictionary)["hi"]
+	var p: Vector3 = tope["punto"]
+	var t0: float = -INF
+	var t1: float = INF
+	for eje in [0, 2]:
+		if absf(dir[eje]) < 1e-4:
+			if p[eje] < lo[eje] or p[eje] > hi[eje]:
+				return 0.0
+			continue
+		var ta: float = (lo[eje] - p[eje]) / dir[eje]
+		var tb: float = (hi[eje] - p[eje]) / dir[eje]
+		t0 = maxf(t0, minf(ta, tb))
+		t1 = minf(t1, maxf(ta, tb))
+	if t0 > t1 or t0 <= 0.02:
+		return 0.0
+	return minf(t0, Terreno3D.casilla)
 
 
 ## El peso de un enemigo que corta el haz: REACCION_OBJETO.enemigo hasta masa 1 (goblin) y sube hasta el del muro con REACCION_MASA_GRANDE.
@@ -416,7 +623,9 @@ static func cfg_de(h: Hechizo, hz: Dictionary, suelo: float, tope: Dictionary) -
 
 ## Las primitivas que no se mueven: casillas del nivel en el dominio y el tope que la rejilla no explica (barrera). En coordenadas del dominio.
 ## `y_min_tope` (11/11, solo el agua): la casilla del TOPE de la lógica llega al menos hasta esta altura de mundo (la lógica para el haz ahí: el agua no pasa por encima).
-static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suelo: float, y_min_tope: float = -INF) -> PackedFloat32Array:
+## `mundo` e `y_mano` (26/12, tamaño real): con ellos y el ajuste de la reacción encendido, una casilla bloqueada por un objeto que se puede medir es SU caja
+## (`solido_real`) y no la columna entera; la de un bloque empujable no pone nada (su caja va en las dinámicas). Sin `mundo`, lo de siempre.
+static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suelo: float, y_min_tope: float = -INF, mundo: Node = null, y_mano: float = -INF) -> PackedFloat32Array:
 	var r: PackedFloat32Array = PackedFloat32Array()
 	var cas: float = Terreno3D.casilla
 	var xf: Transform3D = g.global_transform
@@ -435,12 +644,26 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 	var cel_tope: Vector2i = Vector2i(-99999, -99999)
 	if not tope.is_empty() and y_min_tope > -INF:
 		cel_tope = Terreno3D.celda_de((tope["punto"] as Vector3) + dir * cas * 0.3)
+	var afinar: bool = mundo != null and mundo.is_inside_tree() and reaccion_acotada()
+	var cel_choque: Vector2i = Terreno3D.celda_de((tope["punto"] as Vector3) + dir * cas * 0.3) if not tope.is_empty() else Vector2i(-99999, -99999)
 	for cz in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			var c: Vector2i = Vector2i(cx, cz)
 			if tope.has("bosque") and tope.bosque.has(c):
 				continue
 			var y1: float
+			if afinar and Terreno3D.en_mapa(c) and Terreno3D.bloqueada(c) and not Terreno3D.cubre_hielo(c):
+				if _empujable_en(mundo.get_tree(), Terreno3D.centro_de(c, suelo)) != null:
+					continue                           # un bloque empujable: su caja real va en primitivas_dinamicas
+				var real: Dictionary = solido_real(c, suelo, mundo)
+				if not real.is_empty():
+					var lo_r: Vector3 = real["lo"]
+					var hi_r: Vector3 = real["hi"]
+					if c == cel_choque and y_mano > -INF:
+						hi_r.y = maxf(hi_r.y, y_mano + ALTO_SOBRE_MANO_M)        # lo que paró el haz llega al menos a la altura del chorro
+					lo_r.y = suelo - cas
+					_caja(r, inv, (lo_r + hi_r) * 0.5, (hi_r - lo_r) * 0.5, Vector3.RIGHT, Vector3.BACK)
+					continue
 			if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Terreno3D.cubre_hielo(c):
 				y1 = suelo + alto_b
 			else:
@@ -545,18 +768,10 @@ static func primitivas_dinamicas(g: HazGas, mundo: Node, extra: Array = [], cont
 		# ancha y cortaría la llama antes de llegar al punto de las chispas.
 		if contacto.has("bosque") and contacto.normal != Vector3.ZERO and contacto.bosque.has(n.get("celda")):
 			continue
-		var caja: CollisionShape3D = null
-		for k in (n as Node).find_children("*", "CollisionShape3D", true, false):
-			if (k as CollisionShape3D).shape is BoxShape3D:
-				caja = k
-				break
-		var cen: Vector3 = (n as Node3D).global_position + Vector3(0, Terreno3D.casilla * 0.25, 0)
-		var semi: Vector3 = Vector3.ONE * Terreno3D.casilla * 0.25
-		var bas: Basis = (n as Node3D).global_basis.orthonormalized()
-		if caja != null:
-			cen = caja.global_position
-			semi = (caja.shape as BoxShape3D).size * 0.5 * caja.global_basis.get_scale()
-			bas = caja.global_basis.orthonormalized()
+		var cj: Array = _caja_empujable(n as Node3D)
+		var cen: Vector3 = cj[0]
+		var semi: Vector3 = cj[1]
+		var bas: Basis = cj[2]
 		var cd2: Vector3 = inv * cen
 		if cd2.x < lo.x or cd2.x > hi.x or cd2.z < lo.z or cd2.z > hi.z:
 			continue
