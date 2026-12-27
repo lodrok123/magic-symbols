@@ -43,6 +43,7 @@ var consume_propio_s: float = -1.0             ## 18/11: lo que tarda ESTA nube 
 var respiradero: Node = null                   ## 18/11: la reja que la soltó (la avisa de que arde: el fuego a la nube prende el gas). null = las demás nubes (chamán, colmena, pieza `nube_veneno`)
 var crece_s: float = 0.0                       ## 18/11: s que tarda en extenderse desde el centro hasta `radio` (0 = nace completa). Lo pone el respiradero (clave `crece=`)
 var ondas: bool = false                        ## 18/11: su dibujo saca anillos que viajan del centro al borde (solo las nubes de respiradero)
+var aspecto_druida: bool = false               ## 27/12: la nube del druida y de su seta sembrada se dibuja distinta (humo modelado y mancha en puntas); la lógica es la misma
 var _esfera: SphereShape3D = null
 var _soplo: float = 0.0
 var _vfx: NubeVenenoVfx = null                 ## su dibujo (presentacion/vfx/toy/nube_veneno_vfx.gd): translucido, no toca la logica
@@ -120,8 +121,17 @@ func avanzar(dt: float) -> void:
 	_edad += dt
 	if _esfera != null and crece_s > 0.0:
 		_esfera.radius = maxf(radio_actual() * Terreno3D.casilla, 0.02)       # la colisión crece con la nube
+	if not aspecto_druida and respiradero != null and is_instance_valid(respiradero) and respiradero.get("sembrada") == true:
+		vestir_druida()          # la suelta una seta sembrada por un druida (el respiradero se apunta después de crearla)
 	if _vfx != null:
 		_vfx.avanzar(dt, _pos(), _edad, vida, vida_max, permanente, ardiendo, fraccion_radio() if crece_s > 0.0 else -1.0)
+
+
+## Solo dibujo: la variante de veneno del druida. Las nubes del chamán, la colmena, el mapa y los respiraderos no cambian.
+func vestir_druida() -> void:
+	aspecto_druida = true
+	if _vfx != null:
+		_vfx.vestir_druida()
 
 
 func _pos() -> Vector3:
@@ -300,8 +310,11 @@ func retirar() -> void:
 
 func a_dic() -> Dictionary:
 	var p: Vector3 = _pos()
-	return {"pos": [p.x, p.y, p.z], "vida": vida, "vida_max": vida_max, "radio": radio, "permanente": permanente, "ardiendo": ardiendo, "consume_propio_s": consume_propio_s,
+	var d: Dictionary = {"pos": [p.x, p.y, p.z], "vida": vida, "vida_max": vida_max, "radio": radio, "permanente": permanente, "ardiendo": ardiendo, "consume_propio_s": consume_propio_s,
 		"crece_s": crece_s, "ondas": ondas, "edad": _edad}
+	if aspecto_druida:
+		d["druida"] = true
+	return d
 
 
 static func desde_dic(en: Node, d: Dictionary) -> NubeVeneno3D:
@@ -316,4 +329,6 @@ static func desde_dic(en: Node, d: Dictionary) -> NubeVeneno3D:
 	n.permanente = bool(d.get("permanente", false))
 	n.ardiendo = bool(d.get("ardiendo", false))
 	n.consume_propio_s = float(d.get("consume_propio_s", -1.0))
+	if bool(d.get("druida", false)):
+		n.vestir_druida()
 	return n

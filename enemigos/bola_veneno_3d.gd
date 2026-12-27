@@ -21,6 +21,7 @@ const ALTURA_ARCO_MAX: float = 1.6
 const COLOR: Color = Color(0.55, 0.92, 0.3)
 const T_CHARCO: float = 0.7
 const T_NUBE: float = 3.0                      ## s que dura la nube que deja
+const VAINA_DRUIDA = preload("res://presentacion/vfx/toy/veneno_bola_vfx.gd")
 
 var dueno: Node3D = null
 var jugador: Jugador3D = null
@@ -63,6 +64,13 @@ static func lanzar(en: Node, p_origen: Vector3, p_destino: Vector3, p_dueno: Nod
 ## 27/12: la bola del druida se ve distinta. El `AvisoAtaque3D` sigue ahí, sin dibujarse: manda en la esquiva a tiempo y en el sonido; los anillos duran y miden lo mismo.
 func vestir_druida() -> void:
 	aspecto_druida = true
+	if vfx != null:          # 27/12: su bola es una vaina de esporas, no la de hojas del chamán
+		vfx.queue_free()
+		vfx = null
+		var vaina: Node3D = VAINA_DRUIDA.new()
+		vaina.name = "Vaina"
+		add_child(vaina)
+		_malla = vaina
 	if aviso != null and is_instance_valid(aviso):
 		aviso.visible = false
 		anillos = AvisoAnillosVeneno.crear(get_parent(), destino, RADIO, t_vuelo)
@@ -143,13 +151,18 @@ func _dejar_nube() -> void:
 	var padre: Node = get_parent()
 	if padre == null:
 		return
-	NubeVeneno3D.crear(padre, Vector3(destino.x, destino.y, destino.z), t_nube, RADIO / Terreno3D.casilla, jugador)
+	var nube: NubeVeneno3D = NubeVeneno3D.crear(padre, Vector3(destino.x, destino.y, destino.z), t_nube, RADIO / Terreno3D.casilla, jugador)
+	if aspecto_druida:
+		nube.vestir_druida()
 
 
 func _terminar(charco: bool) -> void:
 	llego = true
 	if _malla != null:
-		_malla.visible = false
+		if _malla.has_method("apagar"):
+			_malla.call("apagar")          # la vaina del druida: se va ella y su reguero termina solo
+		else:
+			_malla.visible = false
 	if _luz != null:
 		_luz.visible = false
 	if aviso != null and is_instance_valid(aviso) and parada:

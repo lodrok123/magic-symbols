@@ -14,7 +14,9 @@ signal activada
 signal cancelada
 signal onda_avanza(radio: float)
 
-const VERDE: Color = Color(0.35, 1.0, 0.30)     ## 27/12/2026: verde vivo (antes tiraba a menta)
+const Paleta := preload("res://presentacion/vfx/toy/natura_paleta.gd")
+const Brotes := preload("res://presentacion/vfx/toy/natura_brotes_vfx.gd")
+const VERDE: Color = Paleta.LINEA                ## 27/12/2026: verde vivo (antes tiraba a menta); el color vive en natura_paleta.gd
 const ROJO_GRIS: Color = Color(0.7, 0.3, 0.28)
 const ONDA_CASILLAS: float = 3.0               ## radio máximo de la onda (casillas)
 const T_ONDA: float = 0.8                      ## s que tarda la onda en llegar a su radio máximo
@@ -49,6 +51,7 @@ var _mano: Array = []                          ## el trazo a mano al activar: [{
 
 var _malla: MeshInstance3D = null
 var _mat: StandardMaterial3D = null
+var _mat_trazo: ShaderMaterial = null        ## 27/12/2026: la línea a pincel (natura_trazo.gdshader)
 var _tinta: MeshInstance3D = null              ## punto brillante y gotitas en la punta del trazo
 var _onda: MeshInstance3D = null
 var _onda_mat: StandardMaterial3D = null
@@ -95,7 +98,8 @@ func _construir() -> void:
 	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_malla = MeshInstance3D.new()
 	_malla.name = "Lineas"
-	_malla.material_override = _mat
+	_mat_trazo = Paleta.material("trazo")
+	_malla.material_override = _mat_trazo
 	_malla.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_malla)
 	var mt: StandardMaterial3D = _mat.duplicate() as StandardMaterial3D
@@ -153,6 +157,8 @@ func activar() -> void:
 	_crear_onda()
 	if HOJAS_AL_ACTIVAR and is_inside_tree():
 		OndaHojas.crear(self, global_position, radio * HOJAS_RADIO)        # 27/12/2026 (lámina del chamán, viñeta 3)
+	if BROTES_AL_ACTIVAR and is_inside_tree():
+		Brotes.sello(get_parent(), global_position, radio)                # 27/12/2026: del borde brotan helechos y zarcillos (viven más que la runa)
 	activada.emit()
 
 
@@ -168,20 +174,21 @@ func cancelar(punto_golpe: Vector3 = Vector3.INF) -> void:
 		_partir()
 		if punto_golpe != Vector3.INF:
 			_chispazo(punto_golpe)
+		if BROTES_AL_ACTIVAR and is_inside_tree() and not _frags.is_empty():
+			Brotes.rotos(self, radio_trazo)                              # los brotes se parten y caen
 	cancelada.emit()
 
 
 ## ---- 27/12/2026 · HOJAS AL ACTIVAR (OndaHojas) Y SELLO ROTO EN FRAGMENTOS (lámina del chamán, viñetas 3 y 5) ----
 static var HOJAS_AL_ACTIVAR: bool = true        ## 27/12/2026: al clavar, hojas en órbita y anillos (OndaHojas) como hijo de la runa
+static var BROTES_AL_ACTIVAR: bool = true       ## 27/12/2026: brotes en el borde al clavar y brotes partidos al romperse
 static var ROTURA_FRAGMENTOS: bool = true       ## 27/12/2026: la cancelación parte el dibujo (false = la de antes, para comparar)
 static var HOJAS_RADIO: float = 1.25            ## 27/12/2026: radio de la onda de hojas, en veces el radio del sello grande
 const FRAG_ARCOS: int = 6                       ## arcos en que se parte el círculo (27/12/2026)
 const FRAG_HUECO: float = 0.19                  ## parte de cada arco que se pierde (el hueco entre dos) (27/12/2026)
 const FRAG_BRAZO: float = 0.40                  ## largo de cada brazo de un cheurón, en partes de la arista del rombo (27/12/2026)
 const FRAG_SALTO: float = 0.22                  ## u que se separan hacia fuera (27/12/2026)
-const FRAG_ANCHO: float = 0.060                 ## u de grosor de los trozos en su parte más ancha; acaban en punta
 const FRAG_ESQUIRLAS: int = 7
-const VERDE_APAGADO: Color = Color(0.10, 0.48, 0.07)
 const GRIS_ROTO: Color = Color(0.45, 0.47, 0.45)
 const T_CHISPAZO: float = 0.4
 
@@ -306,56 +313,21 @@ func _dibujar_fragmentos(k: float) -> void:
 	if alfa <= 0.0:
 		_malla.mesh = null
 		return
-	var col: Color = color.lerp(VERDE_APAGADO, smoothstep(0.0, 0.2, k)).lerp(GRIS_ROTO, smoothstep(0.45, 0.95, k))
-	col.a = clampf(alfa * BRILLO * 0.8, 0.0, 1.0)
+	var col: Color = color.lerp(GRIS_ROTO, smoothstep(0.55, 0.95, k))
 	var sale: float = 1.0 - pow(1.0 - clampf(k * 2.2, 0.0, 1.0), 3.0)
-	var im := ImmediateMesh.new()
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	# cada trozo es un tramo del mismo trazo a pincel del sello: mismo grosor y mismo halo, solo que suelto
+	var tramos: Array[Vector3] = []
 	for f in _frags:
 		var pts: PackedVector3Array = f["pts"]
 		var bas := Basis(Vector3.UP, float(f["giro"]) * sale)
 		var c: Vector3 = (f["c"] as Vector3) + (f["dir"] as Vector3) * float(f["lejos"]) * sale
 		c.y = ALTO_SUELO + float(f["salto"]) * sin(PI * clampf(k * 2.2, 0.0, 1.0))
-		# tres capas: halo que se apaga hacia fuera, el trazo, y un alma clara; las puntas acaban afiladas
-		var halo: Color = col.linear_to_srgb()          # el material lee sRGB: así los trozos conservan el tono con el que se aprobaron
-		halo.a = col.a * 0.30
-		_tira_afilada(im, c, bas, pts, FRAG_ANCHO * 3.0, halo, true)
-		for capa in [[1.0, 1.0, 0.0], [0.34, 0.75, 0.55]]:
-			var tono: Color = col.lerp(Color(0.92, 1.0, 0.85, col.a), float(capa[2]))
-			tono = tono.linear_to_srgb()
-			tono.a = col.a * float(capa[1])
-			_tira_afilada(im, c, bas, pts, FRAG_ANCHO * float(capa[0]), tono)
-	im.surface_end()
-	_malla.mesh = im
-
-
-## Cinta continua que nace y muere en punta.
-func _tira_afilada(im: ImmediateMesh, c: Vector3, bas: Basis, pts: PackedVector3Array, ancho: float, col: Color, blanda: bool = false) -> void:
-	var n: int = pts.size()
-	var izq := PackedVector3Array()
-	var der := PackedVector3Array()
-	for i in n:
-		var t: Vector3 = (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
-		var u: float = float(i) / float(n - 1)
-		var w: float = ancho * 0.5 * pow(clampf(minf(u, 1.0 - u) * 3.2, 0.0, 1.0), 0.8)
-		var l: Vector3 = Vector3.UP.cross(t).normalized() * w
-		izq.append(c + bas * (pts[i] - l))
-		der.append(c + bas * (pts[i] + l))
-	if not blanda:
-		im.surface_set_color(col)
-		for i in n - 1:
-			for v in [izq[i], der[i], der[i + 1], izq[i], der[i + 1], izq[i + 1]]:
-				im.surface_add_vertex(v)
-		return
-	var nada := Color(col.r, col.g, col.b, 0.0)
-	for i in n - 1:
-		var m0: Vector3 = (izq[i] + der[i]) * 0.5
-		var m1: Vector3 = (izq[i + 1] + der[i + 1]) * 0.5
-		for borde in [[izq[i], izq[i + 1]], [der[i], der[i + 1]]]:
-			for v in [[m0, col], [borde[0], nada], [borde[1], nada], [m0, col], [borde[1], nada], [m1, col]]:
-				im.surface_set_color(v[1])
-				im.surface_add_vertex(v[0])
-
+		for q in range(1, pts.size()):
+			var a: Vector3 = c + bas * pts[q - 1]
+			var b: Vector3 = c + bas * pts[q]
+			if a.distance_to(b) >= 0.0001:
+				tramos.append_array([a, b])
+	_malla_de([[tramos, alfa]], col, ANCHO)
 
 ## Golpe en `p` (mundo): núcleo blanco-amarillo con resplandor naranja, rayos finos, chispas sueltas y la estela por donde vino.
 func _chispazo(p: Vector3) -> void:
@@ -616,37 +588,68 @@ func _malla_de(capas: Array, col: Color, ancho: float) -> void:
 
 func _pintar(im: ImmediateMesh, tramos: Array[Vector3], alfa: float, col: Color, ancho: float) -> void:
 	var pulso: float = 0.92 + 0.08 * sin(_t * 9.0)
-	var a: float = clampf(alfa * BRILLO * pulso, 0.0, 1.0)
-	var halo := Color(col.r, col.g, col.b, a * 0.30)
-	var linea := Color(col.r, col.g, col.b, a)
-	var nucleo: Color = col.lerp(Color(0.92, 1.0, 0.82), 0.55)
-	nucleo.a = a * 0.9
-	# el halo comparte el lado en las juntas (media de los dos tramos): suelto, los solapes se veían como un rayado
+	var linea := Color(col.r, col.g, col.b, clampf(alfa * BRILLO * pulso, 0.0, 1.0))
+	var w: float = ancho * 1.9                         # media anchura de la cinta: línea, pelo del pincel y halo (todo dentro)
+	# los tramos seguidos forman una pincelada; el borde comparte el lado en las juntas (media de los dos tramos)
 	var lados: Dictionary = {}
+	var pinceladas: Array = []                         # [primer tramo, último + 1]
 	for j in range(0, tramos.size(), 2):
 		var n: Vector3 = Vector3.UP.cross((tramos[j + 1] - tramos[j]).normalized()).normalized()
 		for q in [tramos[j], tramos[j + 1]]:
 			var clave := Vector3i(q * 1000.0)
 			lados[clave] = (lados.get(clave, Vector3.ZERO) as Vector3) + n
-	for j in range(0, tramos.size(), 2):
-		var a0: Vector3 = tramos[j]
-		var b0: Vector3 = tramos[j + 1]
-		if a0.distance_to(b0) >= 0.0001:
+		if j == 0 or tramos[j].distance_to(tramos[j - 1]) > 0.004:
+			pinceladas.append([j, j + 2])
+		else:
+			(pinceladas[pinceladas.size() - 1] as Array)[1] = j + 2
+	for p in pinceladas:
+		var desde: int = p[0]
+		var hasta: int = p[1]
+		var total: float = 0.0
+		var centro := Vector3.ZERO
+		for j in range(desde, hasta, 2):
+			total += tramos[j].distance_to(tramos[j + 1])
+			centro += tramos[j]
+		centro /= float((hasta - desde) / 2)
+		var cerrada: bool = tramos[desde].distance_to(tramos[hasta - 1]) < 0.02 and total > 0.3
+		var r_min: float = INF
+		var r_max: float = 0.0
+		for j in range(desde, hasta, 2):
+			var d: float = tramos[j].distance_to(centro)
+			r_min = minf(r_min, d)
+			r_max = maxf(r_max, d)
+		var con_picos: bool = cerrada and r_max - r_min > r_max * 0.12      # el rombo: cada lado es su pincelada
+		var s: float = 0.0
+		for j in range(desde, hasta, 2):
+			var a0: Vector3 = tramos[j]
+			var b0: Vector3 = tramos[j + 1]
+			var largo: float = a0.distance_to(b0)
+			if largo < 0.0001:
+				continue
 			var na: Vector3 = (lados[Vector3i(a0 * 1000.0)] as Vector3).normalized()
 			var nb: Vector3 = (lados[Vector3i(b0 * 1000.0)] as Vector3).normalized()
-			var nada := Color(halo.r, halo.g, halo.b, 0.0)
-			for s in [1.0, -1.0]:
-				_franja(im, a0, b0, b0 + nb * s * ancho * 2.0, a0 + na * s * ancho * 2.0, halo, nada)
-				_franja(im, a0, b0, b0 + nb * s * ancho * 0.5, a0 + na * s * ancho * 0.5, linea, linea)
-				var alza: Vector3 = Vector3.UP * 0.002
-				_franja(im, a0 + alza, b0 + alza, b0 + alza + nb * s * ancho * 0.17, a0 + alza + na * s * ancho * 0.17, nucleo, nucleo)
+			var ka: float = _grosor(s, total, cerrada, con_picos)
+			var kb: float = _grosor(s + largo, total, cerrada, con_picos)
+			var v: Array = [[a0 + na * w, s, 1.0, ka], [b0 + nb * w, s + largo, 1.0, kb], [b0 - nb * w, s + largo, -1.0, kb], [a0 - na * w, s, -1.0, ka]]
+			for i in [0, 1, 2, 0, 2, 3]:
+				im.surface_set_color(linea)
+				im.surface_set_uv(Vector2(float(v[i][1]), float(v[i][2])))
+				im.surface_set_uv2(Vector2(float(v[i][3]), 0.0))
+				im.surface_add_vertex(v[i][0])
+			s += largo
 
 
-## Banda entre el eje (a-b) y su borde (bf-af), con un color en cada orilla.
-func _franja(im: ImmediateMesh, a: Vector3, b: Vector3, bf: Vector3, af: Vector3, eje: Color, borde: Color) -> void:
-	for v in [[a, eje], [af, borde], [bf, borde], [a, eje], [bf, borde], [b, eje]]:
-		im.surface_set_color(v[1])
-		im.surface_add_vertex(v[0])
+## Grosor vivo de la pincelada a la distancia `s` de su principio (1 = el normal).
+static func _grosor(s: float, total: float, cerrada: bool, con_picos: bool) -> float:
+	var u: float = s / maxf(total, 0.001)
+	if con_picos:
+		return 0.52 + 0.68 * pow(absf(sin(PI * u * 4.0)), 0.55) + 0.12 * sin(TAU * u * 3.0 + 1.0)
+	if cerrada:
+		# un círculo de pincel: engorda y adelgaza, y la costura (entrada y salida) es la parte más fina
+		var k: float = 0.95 + 0.27 * sin(TAU * u * 2.0 + 0.6) + 0.14 * sin(TAU * u * 5.0 + 2.0)
+		return k * (0.50 + 0.50 * smoothstep(0.0, 0.09, minf(u, 1.0 - u)))
+	# a mano, todavía abierta: nace afinada y la punta del trazo va algo más fina
+	return (0.90 + 0.22 * sin(s * 11.0)) * (0.20 + 0.80 * smoothstep(0.0, 0.14, s)) * (0.55 + 0.45 * smoothstep(0.0, 0.10, total - s))
 
 
 ## Halo del mismo verde a los dos lados de un tramo, que se apaga hacia fuera.
