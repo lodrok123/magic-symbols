@@ -329,7 +329,7 @@ func _ia(delta: float) -> void:
 				_carga = 0.0
 				moviendo = 2 if vel > 0.8 and not elemental else 1       # el elemental anda siempre (enfurecido, 0,91 pasaría el umbral y pondría el clip de correr, que no tiene)
 				_v_avance = v_base("run") * vel
-				if estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi":
+				if estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE:
 					_v_avance = v_base("walk02") * vel # aproximación andando elegida en la revisión; ritmo físico del nuevo clip
 				var dir_p: Vector3 = _dir_hacia(meta, delta)
 				if dir_p == Vector3.ZERO:

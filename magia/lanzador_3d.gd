@@ -1124,6 +1124,8 @@ static func receta_de_ficha(ficha: Dictionary, rune: RuneData, tinta_: Tinta = n
 	# (Flecha y barrera solo orientan el eje: que la barrera nazca donde apuntas lo decide `Hechizo.en_punto`.)
 	receta.calidad = calidad
 	var hechizo: Hechizo = receta.hechizo(rune)
+	if hechizo != null:
+		hechizo.haz_de_jugadora = true              # 27/12: la página es de la jugadora (ver `Hechizo.HAZ_CORTO`)
 	if hechizo != null and hechizo.en_punto and bool(ficha.get("origen_explicito", false)) and not glifos.has("posicion"):
 		hechizo.con({"en_punto": false})
 	if hechizo != null and tinta_ != null and rune != null:
@@ -1753,7 +1755,7 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 	if jugador != null and dt > 0.0:
 		jugador.call("mantener_haz_sostenido", dt)
 	_haz_sost["t"] = float(_haz_sost["t"]) + dt
-	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * dt, Hechizo.HAZ_SOSTENIDO_MAX)
+	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * dt, Hechizo.HAZ_SOSTENIDO_MAX * (_haz_sost["hechizo"] as Hechizo).factor_haz())
 	# El trazo se renueva cada cuarto de segundo. Repartir el fotograma que
 	# cruza un límite conserva el sobrante y evita regalar calor al pulsar.
 	var pendiente := dt
@@ -1785,6 +1787,38 @@ func _emitir_paso_haz(final: bool) -> void:
 	_haz_sost["receptores_calor"] = paso.receptores_calor
 	if not paso.haz_resultado.is_empty():
 		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
+	if not final and hz.es_haz_corto():             # el último dibujo, al soltar, no es un paso pagado
+		_pulsar_haz_corto(hz, paso)
+
+
+## 27/12/2026 (Pablo: el haz corto hace daño sostenido; `Hechizo.HAZ_CORTO`): un pulso a cada enemigo que este paso del sostén toca y que ya había cobrado el golpe inicial
+## (`HechizoVivo.enemigos_en_haz`). Es daño continuo, como los pulsos de una zona: pasa por R y no por la defensa, el escudo de frente y la absorción del limo lo paran, y no corta el ataque del enemigo.
+func _pulsar_haz_corto(hz: Hechizo, paso: HechizoVivo) -> void:
+	var d: Vector3 = _haz_sost["dir"] as Vector3
+	d = Vector3(d.x, 0.0, d.z).normalized()
+	var mult: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * Hechizo.HAZ_CORTO_FACTOR_EFECTO * float(maxi(hz.glifos_linea() - 1, 0))
+	var puntos: float = Hechizo.HAZ_DANO_SOSTENIDO_S * Hechizo.HAZ_SOSTENIDO_PASO_S * mult
+	var elemento: String = String(hz.elemento)
+	for id in paso.enemigos_en_haz:
+		var e := instance_from_id(int(id)) as Node
+		if not is_instance_valid(e) or e.is_queued_for_deletion() or bool(e.get("muerto")):
+			continue
+		if e.has_method("escudo_cubre") and bool(e.call("escudo_cubre", d)):
+			continue
+		if e.has_method("absorbe_pulso") and bool(e.call("absorbe_pulso", elemento, puntos)):
+			continue
+		var r: float = float(e.call("multiplicador", elemento)) if e.has_method("multiplicador") else 1.0
+		var antes: float = float(e.get("health")) if e.get("health") != null else 0.0
+		e.set("_num_elemento", elemento)
+		e.set("_dano_continuo", true)               # como los tics de quemadura y veneno: `INTERRUPCION_CONTINUO`
+		e.call("receive_damage", Dano.continuo(puntos, r))
+		e.set("_dano_continuo", false)
+		var quitado: float = maxf(0.0, antes - float(e.get("health"))) if e.get("health") != null else 0.0
+		if quitado > 0.0:
+			_haz_sost["dano_total"] = float(_haz_sost.get("dano_total", 0.0)) + quitado
+			var dados: Dictionary = _haz_sost.get("dados", {})
+			dados[id] = true
+			_haz_sost["dados"] = dados
 
 
 ## Solo el contacto vigente aporta calor. El historial de daño sigue intacto.
@@ -1875,7 +1909,12 @@ func _terminar_haz_sostenido(motivo: String) -> void:
 		_negar(int(hs["pagina"]), AVISO_HAZ_SIN_TINTA, COLOR_AVISO_TINTA, COLOR_BORDE_TINTA)
 	if jugador != null:
 		jugador.call("soltar_haz_sostenido", Hechizo.HAZ_DURA_S)
-	PlayLog.event("haz_sostenido_fin", {"pagina": int(hs["pagina"]) + 1, "largo_cas": snappedf(float(hs["largo"]), 0.01), "s": snappedf(float(hs["t"]), 0.01), "motivo": motivo})
+	var datos_fin: Dictionary = {"pagina": int(hs["pagina"]) + 1, "largo_cas": snappedf(float(hs["largo"]), 0.01), "s": snappedf(float(hs["t"]), 0.01), "motivo": motivo}
+	if hs.has("dados"):                             # 27/12 (`HAZ_CORTO`): lo que repartieron los pulsos
+		datos_fin["elemento"] = String((hs["hechizo"] as Hechizo).elemento)
+		datos_fin["dano_sostenido"] = snappedf(float(hs["dano_total"]), 0.1)
+		datos_fin["enemigos"] = (hs["dados"] as Dictionary).size()
+	PlayLog.event("haz_sostenido_fin", datos_fin)
 
 
 func _soltar() -> void:
@@ -2315,6 +2354,8 @@ func hechizo_de(datos: Dictionary) -> Hechizo:
 	else:
 		var rune: RuneData = datos["rune"]
 		hechizo = (datos["receta"] as Receta3D).hechizo(rune)
+		if hechizo != null:
+			hechizo.haz_de_jugadora = true            # 27/12: la página es de la jugadora (ver `Hechizo.HAZ_CORTO`)
 		if tinta != null and hechizo != null:
 			hechizo.dano *= tinta.mult_dano(Objetos.elemento_de(rune))         # E1: pigmento de daño del elemento. Se queda en el hechizo: golpe, área y escudo lo leen de ahí
 	if hechizo != null and bool(datos.get("sobrecarga", false)):
