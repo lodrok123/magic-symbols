@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF01 del plan de reactividad (docs/PLAN_REACTIVIDAD_2026-12-14.md): el inspector de `Reactivo3D` (`inspeccion`, `inspeccion_texto`).
 ## Controles del plan: cuenco, surtidor, placa y seto mojable; distinguir material ausente permitido de identificador mal escrito; y la matriz RM:
 ##   RM01 piedra con papeles distintos · RM02 dos instancias del mismo tipo · RM03 dos emisores de vapor · RM04 la variante mojable.
@@ -7,16 +7,9 @@ extends SceneTree
 const FUEGO := preload("res://nucleo/fire_rune.tres")
 const AGUA := preload("res://nucleo/water_rune.tres")
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _mundo: Node3D = null
 var _fila: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _pieza(tipo: String, retoques: Array = []) -> Reactivo3D:
@@ -113,5 +106,4 @@ func _initialize() -> void:
 		cuenco.inspeccion_texto(FUEGO)
 	_ok("inspeccionar diez veces no cambia la pieza", JSON.stringify(cuenco.inspeccion(FUEGO)) == antes)
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

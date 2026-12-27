@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 2/12/2026 (Pablo: «haz que el elemental tenga un movimiento pesado»): EL MOVIMIENTO PESADO DEL ELEMENTAL JEFE (ElementalJefe, sección 9). Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_elemental_pesado.gd
 ## Mide (y escribe el perfil velocidad-tiempo al arrancar y al frenar, para verlo en texto):
@@ -33,18 +33,11 @@ class MundoFalso extends Node3D:
 class JugadorFalso extends Jugador3D:
 	pass
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
 var _runas: Dictionary = {}
 var _nodos: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -56,8 +49,7 @@ func _initialize() -> void:
 	_animacion()
 	_no_pesa()
 	_normal()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

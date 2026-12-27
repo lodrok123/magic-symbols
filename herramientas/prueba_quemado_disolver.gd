@@ -1,4 +1,4 @@
-﻿extends SceneTree
+﻿extends "res://herramientas/base_prueba.gd"
 ## V6 de docs/PLAN_EOW_VISUAL.md (21/10, Pipeline + Juego): MATERIAL COMÚN CON «QUEMADO» Y «DISOLVER POR CELDAS» (presentacion/ocluso_3d.gd).
 ## Sin ventana: godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_quemado_disolver.gd
 ## OJO: en headless no hay GPU, así que el shader NO se compila ni se dibuja aquí. Esto comprueba el CABLEADO (qué uniform se mueve y cuándo, y que la
@@ -26,13 +26,6 @@ const S: float = 2.3
 const DT: float = 1.0 / 60.0   ## los cuadros de física van a 60 Hz aunque --fixed-fps sea 30
 var _mundo: MundoFalso = null
 var _fx: Vfx3D = null
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -43,8 +36,7 @@ func _initialize() -> void:
 	await _apagar_a_medias()
 	await _interruptor_apagado()
 	await _escudo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _crear_mundo() -> void:

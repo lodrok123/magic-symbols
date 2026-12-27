@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H5 (30/10; docs/PLAN_SISTEMA_HECHIZOS.md §3 H5): los cuatro glifos que activan campos del Hechizo que ya existían, sin ventana:
 ##   godot --headless --fixed-fps 60 --path . --script res://herramientas/prueba_glifos_nuevos.gd
 ##   ᚦ perforar (perfora +1, tope 3) · ᛃ retorno (retorna = true) · ᚨ buscar (busca +1, tope 3; 30/10: el cono se abre con cada glifo) · retardo = «carga» (+1 s, tope 3, semiejes ×1,2 y potencia ×1,25 por glifo; el proyectil espera quieto y el volumen nace tarde).
@@ -23,18 +23,11 @@ const NUEVOS: Array = ["perforar", "retorno", "buscar", "retardo"]
 const ELEMENTOS: Array = ["fire", "water", "earth", "ice", "lightning", "wind"]
 const VIDA: float = 99999.0
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: Jugador3D = null
 var _senales: Array = []
 var _fuego: RuneData = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -46,8 +39,7 @@ func _initialize() -> void:
 	await _buscar()
 	await _retardo()
 	await _parejas()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar(jug_en: Vector2i = Vector2i(2, 2)) -> void:

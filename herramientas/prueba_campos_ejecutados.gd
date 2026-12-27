@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## CAMPOS EJECUTADOS (24/10, lote 1 de la auditoría de Hechizo; 05_auditoria_hechizo.md §C-4 y propuesta 5), sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_campos_ejecutados.gd
 ## Para CADA campo de `Hechizo.CAMPOS` (los tres semiejes por separado): `con({campo: valor ≠ defecto})` tiene que producir una DIFERENCIA OBSERVABLE al ejecutarlo — en `HechizoVivo`
@@ -108,18 +108,11 @@ const FILAS: Dictionary = {
 	"eventos": {"esc": "proy", "elem": "fire", "base": {"velocidad": V_LENTA, "distancia_max": 3.0, "gravedad": 0.0}, "val": {"eventos": {"al_nacer": [{"accion": "vfx", "nombre": "x"}]}}},
 }
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
 var _vfx: Array = []                              ## [nombre, elemento] de la señal vfx_hechizo
 var _senales: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -167,8 +160,7 @@ func _initialize() -> void:
 				notado.append("%s/%s" % [fila2["esc"], fila2["elem"]])
 		_ok("2 %s está en CAMPOS_SOLO_DATO y de verdad no se nota en ningún escenario (%s)" % [campo, String(CAMPOS_SOLO_DATO[campo]).left(60)], notado.is_empty(), "SE NOTA en %s: sácalo de la lista" % str(notado))
 	print("RESULTADO campos: %d de %d campos se ejecutan, %d son solo dato (la deuda)" % [se_leen, todos.size(), CAMPOS_SOLO_DATO.size()])
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Los escenarios con los que se comprueba que un campo «solo dato» no se nota: un volumen quieto con enemigo dentro de cada materia, una flecha que golpea y rebota, y el golpe directo de cada elemento.

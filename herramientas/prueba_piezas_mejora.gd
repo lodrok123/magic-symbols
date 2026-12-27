@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PIEZAS DE MEJORA (11/11, Juego; tabla de mejoras de Pablo en docs/REVISION_OBJETOS_SINTESIS.md §6):
 ##   1 · fragmento de savia ×3 → +20 de vida máxima (hasta 200: 15 fragmentos); los que sobran se quedan (24/11: antes, 4 trozos de corazón)
 ##   2 · frasco vacío → un frasco de reserva más, lleno (hasta 6)
@@ -10,19 +10,11 @@ extends SceneTree
 ##   8 · se guardan con la partida
 ##   godot --headless --path . --script res://herramientas/prueba_piezas_mejora.gd
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	_probar()
 	print("FALLOS: %d" % _fallos)
 	quit(0 if _fallos == 0 else 1)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _probar() -> void:

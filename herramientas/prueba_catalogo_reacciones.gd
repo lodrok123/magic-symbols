@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## C1 punto 2 (2/11, lote 3 de la auditoría del 24/10): UN SOLO NOMBRE POR REACCIÓN entre `Combate3D` y `Mundo3D`.
 ## Sin ventana: godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_catalogo_reacciones.gd
 ##
@@ -65,16 +65,9 @@ const GOLDEN: Dictionary = {
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
 var _fx: Vfx3D = null
-var _fallos: int = 0
 var _emitidas: Array = []
 var _puesto: int = 0
 var _capturado: Dictionary = {}
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -87,8 +80,7 @@ func _initialize() -> void:
 	_igualdad()
 	_catalogo_unico()
 	_literales()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

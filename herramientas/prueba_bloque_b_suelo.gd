@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Bloque B, lado del SUELO (6/11, docs/PROPUESTAS_COMBATE_2026-11-06.md §2 B3 y B4, tabla §6.3). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_bloque_b_suelo.gd
 ## B3: el viento LIMPIA (seca lo mojado, quita lo electrificado y lo quemado, no toca el hielo); la tierra deja ESCOMBRO (6 s, ralentiza ×0,7, sólido para proyectiles, nunca en el agua);
@@ -28,15 +28,8 @@ const HIERBA := Vector2i(4, 4)      ## letra «v»
 const AGUA := Vector2i(12, 12)      ## letra «~»
 const ARENA := Vector2i(6, 6)       ## suelo al que la prueba pone material arena
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _e: EstadosSuelo3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -52,8 +45,7 @@ func _initialize() -> void:
 	_sin_mundo()
 	Terreno3D.estados.limpiar()
 	Terreno3D.estados.olvidar_materiales()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

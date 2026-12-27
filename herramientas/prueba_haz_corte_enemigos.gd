@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba del CORTE DEL HAZ EN EL PRIMER ENEMIGO (21/11, Pablo: «el haz no se corta en los enemigos, solo en los muros; el de fuego los atraviesa y golpea a todos los de la fila»).
 ##   godot --headless --path . --script res://herramientas/prueba_haz_corte_enemigos.gd
 ## Con tres enemigos en fila (Combate3D de verdad, quietos) comprueba, para cada elemento:
@@ -27,18 +27,11 @@ const LADO: int = 20
 const SALIDA: Vector2i = Vector2i(3, 8)
 const ELEMENTOS: Dictionary = {"fuego": "fire", "agua": "water", "tierra": "earth", "viento": "wind", "rayo": "lightning"}
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
 var _volumenes: Array = []
 var _runas: Dictionary = {}
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:

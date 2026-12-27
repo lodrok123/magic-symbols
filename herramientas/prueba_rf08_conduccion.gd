@@ -1,18 +1,11 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF08 (15/12/2026, docs/PLAN_REACTIVIDAD_2026-12-14.md): bloque conductor, cable de dos contactos y receptor. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_rf08_conduccion.gd
 ## Controles de aceptación del plan: dos contactos de un mismo pulso no duplican la activación; dos fuentes independientes conservan su duración;
 ## el resultado no se extiende a la superficie helada. Más los controles negativos del cable (cortado, sin contacto) y del bloque (en marcha).
 
-var _fallos: int = 0
 var _mundo: Node3D = null
 var _fx: Vfx3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _terreno() -> void:
@@ -160,5 +153,4 @@ func _initialize() -> void:
 	Terreno3D.conductores.clear()
 	Terreno3D.saltos_conduccion.clear()
 	Terreno3D.estados.limpiar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

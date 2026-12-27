@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Hechizos sobre el agua (11.4) y surtidor con física (11.5), sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_agua_hechizos.gd
 ## Termina con «FALLOS: n». Usa una maqueta falsa con lo mínimo que lee Lanzador3D.
@@ -13,14 +13,6 @@ class MundoFalso extends Node3D:
 	var _mapa: PackedStringArray = []
 	func _letra(c: Vector2i) -> String:
 		return String(_mapa[c.y][c.x])
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _mundo(mapa: PackedStringArray) -> MundoFalso:
@@ -45,8 +37,7 @@ func _initialize() -> void:
 	await _hechizos()
 	await _surtidor(false)
 	await _surtidor(true)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _hechizos() -> void:

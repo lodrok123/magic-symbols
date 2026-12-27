@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## F0 de PLAN_BASE_DATOS (29/10, Juego): `BD` carga las siete tablas de `nucleo/datos/*.tsv` y `Objetos` se genera de ellas.
 ## Comprueba tres cosas: (1) las tablas están bien formadas y se refieren unas a otras sin huecos (ids, vías, etiquetas, recetas, botín);
 ## (2) lo que `Objetos` generaba a mano antes (DATOS, PLANTAS, MINERALES, CONSUMIBLES...) sale IGUAL de las tablas, para que los 32 sitios
@@ -21,17 +21,9 @@ const IDS_DE_ANTES: Array = ["oro", "pocion", "tonico_tinta", "balsamo_protector
 	"flor_escarcha", "raiz", "raiz_cenizas", "raiz_hinchada", "raiz_magnetica", "cristal_tierra", "seta_resonante", "alga_cueva", "alga_seca", "mineral_veta",
 	"esquirla_cristal", "basalto", "colmillo_goblin", "nucleo_eco", "geoda_resonante"]
 
-var _fallos: int = 0
-
 
 ## Objetos que existen y todavía no se consiguen jugando: los dos atuendos (se ponen desde Equipo) y los orbes de elementos que la demo no reparte.
 const SIN_FUENTE_TODAVIA: Array = ["atuendo_aventurera", "atuendo_teja", "orbe_agua", "orbe_tierra", "orbe_viento", "orbe_magma", "orbe_naturaleza"]
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -41,8 +33,7 @@ func _initialize() -> void:
 	_recetas_y_botin()
 	_compatibilidad()
 	_mochila()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _carga() -> void:

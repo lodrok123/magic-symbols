@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PRUEBA DE LA TABLA DE DECORADO POR BIOMA (26/11/2026, presentacion/tabla_decorado_bioma.gd):
 ##   1. SIN el pack (`con_pack = false`) la tabla da EXACTAMENTE las listas y repartos de antes (así los niveles hechos a mano no cambian): árboles de la masa,
 ##      árbol de borde, arbusto de la masa, decorado de los claros y flores de borde.
@@ -11,13 +11,6 @@ extends SceneTree
 
 const TABLA = preload("res://presentacion/tabla_decorado_bioma.gd")
 const PN: String = "res://arte/pure_nature/"
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -124,5 +117,4 @@ func _initialize() -> void:
 			if int(f[1]) > 0 and (id.contains("asianvalley") or id.contains("savanna") or id.contains("islands") or id.contains("jungle") or id.contains("palm") or id.contains("bamboo")):
 				exoticas.append(id)
 	_ok("4 el bosque no lleva piezas de sabana, selva, islas ni asiáticas (con peso > 0)", exoticas.is_empty(), str(exoticas))
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

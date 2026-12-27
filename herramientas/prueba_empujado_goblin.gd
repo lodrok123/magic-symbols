@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 22/10 · SER EMPUJADO Y LEVANTARSE de los goblins (clips «BeHit_FlyUp» y «Stand_Up1», ver Pj3D._preparar_empujado). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_empujado_goblin.gd
 ## Lo que comprueba, para el guerrero Y el arquero:
@@ -16,13 +16,6 @@ const IDS: Array = ["goblin_warrior_chibi", "goblin_archer_chibi", "goblin_asesi
 
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -35,8 +28,7 @@ func _initialize() -> void:
 		_muerte_en_vuelo(id)
 	_suave()
 	_escudo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

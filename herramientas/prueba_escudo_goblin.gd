@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Escudo del goblin con el NODO REAL (modelo GLB con esqueleto), mano quemada y burbujas del hundimiento (22/10).
 ## Sin ventana: godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_escudo_goblin.gd
 ##   1. El escudo va colgado del antebrazo (`en_brazo`), a poca distancia del hueso, lo sigue al cambiar de clip y oculta el de adorno de Equipo3D.
@@ -12,14 +12,7 @@ const DT: float = 1.0 / 30.0
 const S: float = 2.3
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
-var _fallos: int = 0
 var _emitidas: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -45,8 +38,7 @@ func _initialize() -> void:
 	await _burbujas()
 	_botin()
 	await _clips_21_11()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## 21/11 (Pablo): con el modelo real, el clip del BRAZO ARDIENDO (hecho por código, en bucle) mientras arde y el clip de BLOQUEO (SwordParryBackward001) cuando lo que llega no es fuego.

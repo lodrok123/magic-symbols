@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF02 del plan de reactividad (docs/PLAN_REACTIVIDAD_2026-12-14.md): la combustión en cuatro papeles independientes.
 ##   «puede arder» = inflamable · «propaga» = propaga_llama · «se consume» = se_consume · «deja producto» = deja_producto
 ## Controles del plan: al quemar madera libre hay UNA transición (un consumo, un producto); la pieza de cruce conserva su solución (arde, no desaparece);
@@ -7,15 +7,8 @@ extends SceneTree
 
 const FUEGO := preload("res://nucleo/fire_rune.tres")
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _fila: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Una pieza en la columna `col` de una fila propia (las filas están lejos: no hay contagio entre casos).
@@ -153,5 +146,4 @@ func _initialize() -> void:
 	_ok("G +inflamable en un tipo que no arde de serie trae se_consume (como antes)", g1.tiene_papel(Reactivo3D.P_SE_CONSUME) and not g1.tiene_papel(Reactivo3D.P_DEJA_PRODUCTO))
 	_ok("G y con -se_consume no lo trae", g2.tiene_papel(Reactivo3D.P_INFLAMABLE) and not g2.tiene_papel(Reactivo3D.P_SE_CONSUME))
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

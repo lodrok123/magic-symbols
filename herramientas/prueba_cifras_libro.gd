@@ -1,17 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## M1 · CIFRAS DEL LIBRO (22/11, docs/PLAN_HECHIZOS_2026-11-22.md §9) sin ventana. Lo escribe la sesión HECHIZOS.
 ##   godot --headless --fixed-fps 30 --path E:\magic-symbols --script res://herramientas/prueba_cifras_libro.gd
 ## Comprueba: aperturas y tiempo abierto, páginas reescritas (solo las que cambian de receta), lanzamientos por página y receta, encuentros con
 ## más de una página, trazos reconocidos y no, intentos en combate, el guardado (a_dic / desde_dic, también un archivo sin `libro`), que
 ## `cerrar_nivel` vacía lo del nivel y no el total, y que los scripts enganchados cargan.
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -97,5 +89,4 @@ func _initialize() -> void:
 
 	Repertoire.paginas = paginas0
 	Estadisticas.reiniciar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

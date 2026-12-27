@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba del reconocedor por TRAZOS RECTOS (5/11, Pablo; nucleo/trazos_rectos.gd) y de su enganche en el Grimorio, más la regla «el libro no se abre en combate».
 ## Sin ventana. Comprueba:
 ##   1. la tabla se lee entera (todos los nombres de ELEMENTOS/SELLOS de GestureLibrary tienen trazo, salvo los sellos sin trazo y `linea`);
@@ -10,18 +10,11 @@ extends SceneTree
 ##   6. la regla del libro en combate (función pura + el lanzador sin jugadora).
 ## Corre con:   godot --headless --path . --script res://herramientas/prueba_trazos_rectos.gd
 
-var _fallos: int = 0
 var _rng := RandomNumberGenerator.new()
 
 const ESCALA: float = 60.0           ## px de un tramo de longitud 1
 const PASO_PX: float = 4.0           ## separación de los puntos del ratón
 const REPETICIONES: int = 25         ## dibujos con ruido por plantilla y variante
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -34,8 +27,7 @@ func _initialize() -> void:
 	_rechazos()
 	await _grimorio()
 	_libro_en_combate()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## --- DIBUJO SINTÉTICO ---

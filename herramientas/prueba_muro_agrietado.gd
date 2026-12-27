@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## MuroAgrietado3D (bloque 2 de la revisión EoW, 23/10), sin escena ni ventana y con el mundo falso de `prueba_puzle.gd`:
 ##   · bloquea su casilla y solo «reacciona» a la tierra (el resto de hechizos no le hace nada);
 ##   · con `golpes` impactos de tierra se rompe: libera la casilla, deja de recibir golpes y emite `roto` UNA vez;
@@ -7,14 +7,6 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/prueba_muro_agrietado.gd
 
 const MundoFalso = preload("res://herramientas/prueba_puzle.gd").MundoFalso
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -87,5 +79,4 @@ func _initialize() -> void:
 	(z.nodo("boton") as Pulsador3D).pulsar()
 	await process_frame
 	_ok("3 la acción romper (con si=mm.entero) lo rompe y su señal abre la puerta", mm != null and mm.roto_ya and bool(puerta.get("abierta")))
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

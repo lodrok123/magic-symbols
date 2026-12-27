@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## ARREGLOS DE BOTÍN (11/11, Juego; docs/REVISION_OBJETOS_SINTESIS.md §4 y §9.1):
 ##   1 · lobernos y canouros tienen tabla propia (pelaje y garra), no el colmillo de goblin; el chamán suelta a veces la gota de veneno
 ##   2 · el cofre pequeño da SIEMPRE oro y SIEMPRE un ingrediente (la poción, a veces)
@@ -8,19 +8,12 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/prueba_botin_zona.gd
 
 const TIRADAS: int = 400
-var _fallos: int = 0
 
 
 func _initialize() -> void:
 	_probar()
 	print("FALLOS: %d" % _fallos)
 	quit(0 if _fallos == 0 else 1)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _que(tabla: String) -> Dictionary:

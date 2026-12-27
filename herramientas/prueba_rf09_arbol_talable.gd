@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF09 del plan de reactividad (docs/PLAN_REACTIVIDAD_2026-12-14.md): el árbol secundario que la tierra derriba y deja tocón y tronco.
 ## Controles del plan: mochila casi llena, restauración entre recogidas, destino bloqueado y segunda visita; ningún producto perdido o duplicado.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_rf09_arbol_talable.gd
@@ -7,15 +7,8 @@ const TIERRA := preload("res://nucleo/earth_rune.tres")
 const FUEGO := preload("res://nucleo/fire_rune.tres")
 const AGUA := preload("res://nucleo/water_rune.tres")
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _mundo: Node3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _arbol(nombre: String, c: Vector2i) -> ArbolTalable3D:
@@ -143,5 +136,4 @@ func _initialize() -> void:
 	await _segundos(1.0)
 	_ok("6 con un hueco al norte cae ahí, aunque el golpe fuera al este", b.esta_talado and b.celda_tronco == Vector2i(12, 11) and _troncos().size() == 1, str(b.celda_tronco))
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

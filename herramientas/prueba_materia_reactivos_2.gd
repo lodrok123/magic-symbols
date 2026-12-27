@@ -1,20 +1,13 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H6 segunda entrega: los doce objetos que aún decidían por `tags.has(...)` ahora deciden por PROPIEDADES (Materia). Para cada uno, un elemento de laboratorio SIN etiquetas
 ## que provoca su reacción y otro con las propiedades «equivocadas» que no. Y la `Materia.cumple` de la compuerta, y las previsiones del lanzador con elementos sin etiquetas.
 ##   godot --headless --path . --script res://herramientas/prueba_materia_reactivos_2.gd
 
 const MundoFalso = preload("res://herramientas/prueba_puzle.gd").MundoFalso
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _x: float = 100.0
 var _fx: Vfx3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Un elemento de laboratorio SOLO con propiedades: sin una etiqueta.
@@ -55,8 +48,7 @@ func _initialize() -> void:
 	_cumple()
 	await _material()
 	_lanzador()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _cumple() -> void:

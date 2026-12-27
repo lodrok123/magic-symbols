@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H6 segunda entrega (paso 2): el lanzador y la previsión deciden por PROPIEDADES, con un elemento de laboratorio SIN etiquetas:
 ##   · `Lanzador3D.reacciona_a` (la consulta que comparten `_golpear`, el trazado de la bola, el haz y la previsión) pasa el Hechizo solo a quien lo admite;
 ##   · `empuje_de_golpe` decide «viento» con `Materia.sopla` (un gas que empuja), no con la etiqueta;
@@ -23,17 +23,10 @@ class Empujable extends Area3D:
 	func push(_d: Vector3, _f: float) -> void:
 		empujes += 1
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _fx: Vfx3D = null
 var _l: Lanzador3D = null
 var _x: float = 100.0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _lab(campos: Dictionary, estado: String = "solido", empuje: float = 0.0) -> RuneData:
@@ -92,8 +85,7 @@ func _initialize() -> void:
 	_empuje()
 	await _previsiones()
 	await _trazado()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _consulta() -> void:

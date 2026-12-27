@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## La barrera-burbuja (Fase 12, 16/10), sin escena ni ventana: forma y seguimiento, parar un golpe y reventar, la reacción entre elementos
 ## (agua+fuego → vapor, hielo+fuego → charco, tierra absorbe), caducar sin reventar, una sola a la vez, y lo que arde o lleva corriente
 ## dentro de la esfera. Lo escribe el Juego. La flecha de un goblin contra la burbuja está en herramientas/escenario_barrera.gd.
@@ -24,18 +24,11 @@ class EmisorFalso extends Node3D:
 class AntorchaFalsa extends Node3D:
 	var is_lit: bool = true
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
 var _w: Mundo3D = null
 var _impactos: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Una burbuja del elemento dado, levantada como lo hace `Lanzador3D.levantar_burbuja` (13/11, T9: antes pasaba por `_una_ola` / `_crear_campo` con una receta montada a mano; ese camino «Campo» se retiró).
@@ -207,5 +200,4 @@ func _initialize() -> void:
 	# --- 11 · Ya no hay escudo de vida ---
 	_ok("11 VIDA_ESCUDO y ESCALA_CUPULA ya no existen", not ConstantesGuion.de(_l.get_script()).has("VIDA_ESCUDO") and not ConstantesGuion.de(_l.get_script()).has("ESCALA_CUPULA"))
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

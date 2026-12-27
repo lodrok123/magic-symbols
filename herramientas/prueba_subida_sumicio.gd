@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 19/12/2026 · EL BOSQUE 02 Y MONTE SUMICIO, ENLAZADOS POR UN CAMINO (Pablo: «enlaza el bosque 02 de forma natural con monte sumicio. Crea un camino hacia monte sumicio
 ## que enlace naturalmente con el otro nivel»). En el prototipo del Bosque 02 la salida está al final de la subida que hay tras el portón de leño (no pegada a él);
 ## se usa andando, se llega a Monte Sumicio al pie de su camino mirando al norte, y bajando ese camino (la salida `a_fraga`, que se pisa) se vuelve al prototipo,
@@ -7,14 +7,6 @@ extends SceneTree
 
 const ESPERA_MS: int = 120000
 const NIVEL := "Bosque02Prototipo01"
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -107,8 +99,7 @@ func _todos(n: Node) -> Array:
 
 
 func _fin() -> void:
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _esperar_lista(escena: Node) -> void:

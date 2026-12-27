@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Tarea 19 (13/11, Juego): LA PATRULLA DEL GOBLIN Y EL GATOPEDRO RODEAN POR RUTA lo que les corta el camino recto. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_patrulla_ruta.gd
 ## Lo que comprueba:
@@ -17,13 +17,6 @@ const LADO: int = 14
 
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -34,8 +27,7 @@ func _initialize() -> void:
 	_obstaculo_gato()
 	_vuelve_gato()
 	Combate3D.PATRULLA_POR_RUTA = true
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Terreno vacío de LADO x LADO con borde de piedra, un Mundo3D nuevo y un jugador lejos (arriba a la derecha) que no ve a nadie.

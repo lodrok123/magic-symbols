@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Arte del entorno (6/11/2026): el escombro en relieve, el vapor por casilla, el brote de naturaleza y la hierba germinada que se ve. Lo que NO se puede medir sin GPU (cómo queda el shader del
 ## suelo, el flipbook animado) lo enseña `captura_arte_entorno.gd`; aquí se mide todo lo que es dato: texturas, nodos, topes, determinismo, señales. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_arte_entorno.gd
@@ -26,16 +26,9 @@ const SECA := Vector2i(8, 8)
 const AGUA := Vector2i(12, 12)
 const TIERRA := Vector2i(6, 6)
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _e: EstadosSuelo3D = null
 var _arte: Node3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -53,8 +46,7 @@ func _initialize() -> void:
 	_arte.queue_free()
 	_e.limpiar()
 	_e.olvidar_materiales()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

@@ -1,14 +1,7 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## La escena de referencia del lab del agua (19/10, PLAN_TRES_FRENTES §3), sin ventana: pozo que se llena por volumen, cascada de la escalera y corriente
 ## del río, con las medidas que enseña en pantalla. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_lab_agua_referencia.gd
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _esperar(lab: Node3D, segundos: float) -> void:
@@ -59,5 +52,4 @@ func _initialize() -> void:
 	print("      pozo %s" % str(rf))
 	_ok("4 se llena (tardó %.1f s de %.1f previstos, ±15 %%)" % [float(rf["tardo"]), prevision], float(rf["tardo"]) > 0.0 and absf(float(rf["tardo"]) - prevision) < prevision * 0.15)
 	lab.poner_pozo(false)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

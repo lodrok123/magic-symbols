@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Canal de la tinaja con agua a la altura de la piedra (12/10) sin ventana: montar_agua_sim con canal de ruinas estrecho, la tinaja
 ## (Surtidor3D) con manantial permanente, y que el agua se vea por encima de la hierba y del fondo de la pieza. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_canal_tinaja.gd
@@ -21,20 +21,11 @@ class MundoFalso extends Node3D:
 	func _liberar(c: Vector2i) -> void:
 		_bloqueadas.erase(c)
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
 	await _tinaja()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _tinaja() -> void:

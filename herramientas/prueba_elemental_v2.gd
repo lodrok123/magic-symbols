@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 6/11 (Juego, Pablo: «El elemental»): EL ELEMENTAL DE BOSQUE V2. Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_elemental_v2.gd
 ## Una sección por regla (los números son los de las constantes ELEM_* de Combate3D):
@@ -23,13 +23,6 @@ class LanzadorBarrera extends Lanzador3D:
 
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -45,8 +38,7 @@ func _initialize() -> void:
 	_barrera()
 	_destello()
 	await _interruptor()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

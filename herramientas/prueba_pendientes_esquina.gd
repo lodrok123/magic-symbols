@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Cuña de las esquinas salientes de PendientesSuelo3D (11/12). La cuña se dibujaba pero no se apuntaba en Terreno3D.rampas:
 ## en la casilla diagonal los pies se quedaban hasta 0,52 u por debajo de ella. Ahora `_registrar_esquina` la apunta (6 datos,
 ## relativos al suelo de la diagonal) y `realce_en` la lee. Sin ventana:
@@ -6,14 +6,6 @@ extends SceneTree
 
 const S: float = 2.3
 const CAPA: float = 0.5175     ## alto de una casilla del GridMap (medio nivel)
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Un Node3D con el GridMap «Suelo» (plano de 9×9 a planta 0; `altos`: casilla → índice de capa) y su PendientesSuelo3D.
@@ -137,8 +129,7 @@ func _initialize() -> void:
 	pend2.free()
 	e2[0].free()
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _rampas_de(c: Vector2i, tam: int) -> int:

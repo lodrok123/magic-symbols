@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 11/12/2026 · LA RUTA DE LA DEMO DE PRINCIPIO A FIN (Niveles.RUTA_DEMO). Empieza en el nivel inicial y, tramo a tramo, busca la salida de la tabla, comprueba
 ## su destino, la usa (el viaje de verdad: Niveles.ir_a, fundido, cargar, colocar) y mira que se llega al nivel siguiente, a la entrada con ese nombre.
 ## En cada nivel mira además que los hechizos son los de la ruta y que no se pierde ninguno de un nivel a otro.
@@ -18,14 +18,6 @@ const CELDA_EN_LA_CUEVA: Vector2i = Vector2i(7, 8)            ## donde se deja a
 const CELDA_EN_RUINAS: Vector2i = Vector2i(9, 20)             ## en Ruinas 01: el barrio
 const CELDA_EN_TRANSITO: Vector2i = Vector2i(9, 25)           ## en el tránsito, a medio camino
 const TOLERANCIA_U: float = 1.2                               ## u de diferencia que se admite entre lo guardado y donde aparece al cargar
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -102,8 +94,7 @@ func _correr() -> void:
 		await _final()
 		await _vuelta_y_guardado()
 	_limpiar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## 26/12: lo que la jugadora no debe leer nunca. (1) Ningún texto de laboratorio en pantalla; (2) ningún rótulo con el nombre de un archivo, «prototipo» o parecido, ni

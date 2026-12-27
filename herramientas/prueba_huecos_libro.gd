@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## HUECOS DE GLIFO DEL LIBRO AVANZADO (10/11, Juego; revisión pedida por Pablo: «que se puedan quitar y poner los glifos del 3 al 6, con la progresión»).
 ## Con el laboratorio del libro avanzado (`laboratorios/LabLibroAvanzado.tscn`), para 3, 4, 5 y 6 huecos abiertos (`Repertoire.max_sigils_per_page`):
 ##   · entran tantos glifos como huecos abiertos, y nunca en un hueco cerrado
@@ -10,17 +10,9 @@ extends SceneTree
 
 const GLIFOS: Array = ["flecha", "barrera", "rebote", "pulso", "repeticion", "permanencia", "perforar"]
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	call_deferred("_probar")
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _ocupados(libro: Control) -> Array:

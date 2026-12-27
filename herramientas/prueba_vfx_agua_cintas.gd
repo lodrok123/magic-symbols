@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PRUEBA (Pipeline, 21/10, «VFX agua: tiene líneas»): las cintas de la burbuja de agua siguen a su vuelo EN ARCO. MEDIDO, no supuesto:
 ##   Causa: la bola de agua monta 3 cintas/conos hacia atrás de la dirección de SALIDA (`VfxAgua.bola`). Desde que el agua sale en arco (`impulso_salida`, 2cc7e84)
 ##   esa dirección era +42° hacia arriba y la velocidad gira hasta −27°; las cintas, clavadas, quedaban 61–82° desviadas de la estela a media caída: rayas sueltas.
@@ -26,16 +26,9 @@ const DT: float = 1.0 / 30.0
 ## Una cinta nace abierta ≤ 0,22 rad × … (≈ 12,4° medidos en el agua) respecto a la cola; 15° es ese abanico más un margen.
 const MAX_DESVIO_GRADOS: float = 15.0
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _vfx: VfxElemento3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -65,8 +58,7 @@ func _initialize() -> void:
 	es.encendido = false
 	await _agua()
 	await _fuego()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _lanzar(el: String) -> Array:

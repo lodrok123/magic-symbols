@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Gatopedro (14/10): el enemigo que huye. Sin ventana y sin modelo: usa los Combate3D/Terreno3D de verdad sobre una maqueta falsa
 ## de 20×20 con un muro y un callejón, y un Jugador3D sin montar que se mueve a mano. Mide lo que el diseño promete:
 ##   1) cae con 2 flechas de fuego y NO con 1 (ni con 1 + toda su quemadura); 2) huye al detectarte y no antes; 3) corre a
@@ -21,14 +21,7 @@ class MundoFalso extends Node3D:
 
 const DT: float = 1.0 / 60.0
 
-var _fallos: int = 0
 var _mundo: MundoFalso = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _construir_mapa() -> void:
@@ -103,8 +96,7 @@ func _initialize() -> void:
 	_acorralado()
 	_vuelta()
 	_goblins_igual()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _vida() -> void:

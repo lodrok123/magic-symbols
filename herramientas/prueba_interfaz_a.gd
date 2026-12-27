@@ -1,21 +1,13 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## REVISIÓN DE INTERFAZ, TANDA A (2/12/2026; plan en docs/propuesta_interfaz_2026-12-02/). Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_interfaz_a.gd
 ## 1 cinco pestañas, ninguna «Próximamente»;  2 solo se ven los huecos de la capacidad;  3 filtros (F) y orden (R);  4 punto de «nuevo» (hueco y pestaña)
 ## que se quita al elegir;  5 plaquita «Q» sobre el consumible equipado;  6 «Usos conocidos» sin «próximamente» y con las recetas conocidas;
 ## 7 la síntesis tira del cofre mágico (y lo gasta) y deshace bien si no cabe;  8 el pie de controles común.
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	call_deferred("_probar")
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _tecla(m: MenuPestanas, k: Key) -> void:
@@ -174,5 +166,4 @@ func _probar() -> void:
 	_ok("8 el pie común", TemaInterfaz.pie([["Esc", "cerrar"], ["Enter", "usar"]]) == "[Esc] cerrar   [Enter] usar")
 	_ok("8 el pie ofrece sacar el consumible del bolsillo",m.pista().contains("[F] Filtrar") and m.pista().contains("[R] Ordenar") and m.pista().contains("[X] Sacar"),m.pista())
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

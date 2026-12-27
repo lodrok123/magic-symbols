@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## ORDEN Y UNICIDAD DE EVENTOS Y MOMENTOS DEL HECHIZO VIVO (H0 del PLAN_SISTEMA_HECHIZOS, 29/10), sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_eventos_hechizo.gd
 ## Las 286 recetas de 0 a 3 glifos de los 10 glifos de `GLIFOS_PRUEBA` × los 6 elementos = 1716 hechizos se ejecutan con `HechizoVivo.crear(..., a_mano = true)` en un mundo falso de 20×20
@@ -42,7 +42,6 @@ const EVENTOS_REPETIBLES: PackedStringArray = ["al_viajar", "al_rebotar"]
 const FINALES: PackedStringArray = ["al_impactar", "al_detenerse", "al_expirar"]
 const MAX_EJEMPLOS: int = 4
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: Jugador3D = null
@@ -50,12 +49,6 @@ var _tipos: Dictionary = {}
 var _ejemplos: Dictionary = {}
 var _ejecutados: int = 0
 var _vivos_vistos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _anota(criterio: String, caso: String) -> void:
@@ -96,8 +89,7 @@ func _initialize() -> void:
 	if OS.get_cmdline_user_args().has("--solo-casos"):           # atajo para iterar: salta las 1716 y corre solo los casos concretos
 		await _casos_raido(runes)
 		await _casos_finales(runes)
-		print("FALLOS: %d" % _fallos)
-		quit(1 if _fallos > 0 else 0)
+		_cerrar_prueba()
 		return
 	var combos: Array = []
 	_generar(GLIFOS_PRUEBA, MAX_GLIFOS, 0, [], combos)
@@ -109,8 +101,7 @@ func _initialize() -> void:
 	_resumen(float(Time.get_ticks_msec() - t0) / 1000.0)
 	await _casos_raido(runes)
 	await _casos_finales(runes)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # =====================================================================================================

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Pruebas de lo que la simulación del agua expone al dibujo (W0, 19/10, PLAN_TRES_FRENTES §3) sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_agua_w0.gd
 ## Cubre: el LLENADO de un recipiente por volumen (capacidad, volumen, fracción, rebose y segundos que faltan, contrastado con una simulación de
@@ -7,7 +7,6 @@ extends SceneTree
 
 const S: float = 2.3
 const DT: float = 1.0 / 30.0
-var _fallos: int = 0
 
 
 func _init() -> void:
@@ -18,14 +17,7 @@ func _init() -> void:
 	_caida()
 	_eventos()
 	_no_cambian_el_agua()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
+	_cerrar_prueba()
 
 
 func _correr(a: AguaSim3D, segundos: float) -> void:

@@ -1,16 +1,8 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## B1 de PLAN_EOW (21/10, Juego): EstadosSuelo3D es el ÚNICO dueño del estado del suelo: hecho, intensidad, caducidad,
 ## transiciones en tabla y la textura (un píxel por casilla). Sin ventana.
 ##   godot --headless --path . --script res://herramientas/prueba_estados_suelo.gd
 ## o, desde la raíz del repo:  tools\prueba_una.cmd prueba_estados_suelo
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -107,5 +99,4 @@ func _initialize() -> void:
 	_ok("7 Mundo3D.textura_estados() lee Terreno3D.estados", tm != null and tm.get_image().get_pixel(1, 1).b == 1.0)
 	Terreno3D.estados.limpiar()
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

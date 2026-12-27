@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H6 (paso 3 y 4): el contrato `on_spell_hit(rune, dir, hechizo = null)` / `spell_reacts(rune, dir, hechizo = null)` y `Reactivo3D` decidiendo por PROPIEDADES (Materia), sin etiquetas.
 ##   godot --headless --path . --script res://herramientas/prueba_materia_reactivos.gd
 
@@ -18,15 +18,8 @@ class Nuevo extends Area3D:
 	func on_spell_hit(_r: RuneData, _d: Vector3 = Vector3.ZERO, h: Hechizo = null) -> void:
 		hechizo_hit = h
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _x: float = 0.0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _nuevo(tipo: String, elemento: String = "") -> Reactivo3D:
@@ -66,8 +59,7 @@ func _initialize() -> void:
 	root.add_child(_fx)
 	_contrato()
 	_propiedades()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _contrato() -> void:

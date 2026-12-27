@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba (21/10, Juego; A1 de docs/PLAN_EOW.md): los PAPELES de Reactivo3D. Sin escena ni ventana: `--headless --fixed-fps 30`.
 ## Qué mide:
 ##   1. La tabla PAPELES_POR_TIPO: cada tipo tiene los papeles que le tocan y todos son del vocabulario; lo que tiene números
@@ -14,15 +14,8 @@ extends SceneTree
 ## `escenario_puzles_fuego*`, `escenario_puzles_agua`, `escenario_telarana`… (ver diario 236).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_papeles.gd
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _x: float = 0.0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -33,8 +26,7 @@ func _initialize() -> void:
 	_de_serie()
 	_variantes()
 	_propiedades()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Un Reactivo3D como lo coloca la maqueta (`preparar` y luego al árbol), sin visual. `retoques`: lo que lleva `papeles`.

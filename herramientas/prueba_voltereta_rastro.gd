@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## C6 · Voltereta con rastro (6/11, docs/PROPUESTAS_COMBATE_2026-11-06.md §2 bloque C). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_voltereta_rastro.gd
 ## Con una página de fuego, hielo o agua seleccionada, rodar deja en la casilla de salida el estado de ese elemento (4 de tinta, `VolteretaRastro.TINTA_RASTRO`).
@@ -33,16 +33,9 @@ const ROCA := Vector2i(9, 8)        ## suelo desnudo con material roca
 const HIERBA := Vector2i(4, 4)
 const HIERBA2 := Vector2i(5, 4)
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _e: EstadosSuelo3D = null
 var _l: Lanzador3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -56,8 +49,7 @@ func _initialize() -> void:
 	Terreno3D.estados.limpiar()
 	Terreno3D.estados.olvidar_materiales()
 	_l.free()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

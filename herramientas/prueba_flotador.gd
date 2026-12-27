@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Pruebas de Flotador3D (11.6) y del enchufe de AguaSim3D al Lanzador (11.3), sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_flotador.gd
 ## Termina con «FALLOS: n».
@@ -13,14 +13,6 @@ class MundoFalso extends Node3D:
 	var mapa: PackedStringArray = ["######", "#....#", "~~~~~~", "~~~~~~", "#....#", "######"]
 	func _letra(c: Vector2i) -> String:
 		return String(mapa[c.y][c.x])
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _suelo_plano(raiz: Node, ancho: float, y: float) -> void:
@@ -47,8 +39,7 @@ func _initialize() -> void:
 	await _lanzador()
 	await _densidades()
 	await _ondas_lo_mecen()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Un hoyo de 4 × 4 casillas con 0,6 u de agua: el tronco cae, se asienta y flota a ~0,08 por debajo de la superficie.

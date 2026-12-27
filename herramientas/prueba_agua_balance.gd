@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Pruebas del BALANCE DE VOLUMEN de AguaSim3D (2/12), sin ventana. Patrón de prueba_agua_sim.gd.
 ## Ejecutar desde la carpeta del proyecto:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_agua_balance.gd
@@ -11,7 +11,6 @@ extends SceneTree
 ## Una escena que descuadra DE VERDAD no se tapa: sale FALLO con las cifras.
 
 const S: float = 2.3
-var _fallos: int = 0
 
 
 func _init() -> void:
@@ -23,14 +22,7 @@ func _init() -> void:
 	_tierra_en_estanque()
 	_hielo()
 	_llenar_y_negativos()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
+	_cerrar_prueba()
 
 
 func _correr(a: AguaSim3D, segundos: float) -> void:

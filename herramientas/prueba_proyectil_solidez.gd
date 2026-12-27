@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PROYECTIL Y SOLIDEZ (A2 · «Sello se ejecuta», 2/11), sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_proyectil_solidez.gd
 ## Un muro con `solidez` (barrera) levantado en el camino de una flecha PARA a la flecha, igual que a `Lanzador3D.trazar`: la flecha no pasa de la casilla del muro, acaba con motivo «muro» y sin él
@@ -22,16 +22,9 @@ const ORIGEN_C: Vector2i = Vector2i(6, 10)
 const DT: float = 1.0 / 60.0
 const MAX_PASOS: int = 3000
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: Jugador3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _montar() -> void:
@@ -185,5 +178,4 @@ func _initialize() -> void:
 	_ok("barrera + flecha + ᚠ (R1): ya no hay proyectiles (%d vivo, no proyectil) sino el muro que viaja, con %d solideces (una por copia)" % [hs.size(), _l._solideces_v2.size()], hs.size() == 1 and not (hs[0] as HechizoVivo).proyectil and not (hs[0] as HechizoVivo).activo and _l._solideces_v2.size() == 2)
 	await _limpiar()
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

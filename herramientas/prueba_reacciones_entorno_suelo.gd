@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## R1 del suelo (6/11, docs/REACCIONES_ENTORNO_2026-11-06.md §2): magma y naturaleza sobre el suelo, filas de REACCION_MATERIAL, escombro/vapor en el puzle, rótulos de la
 ## previsión y los TOPES (legibilidad y rendimiento: casillas por impacto, casillas vivas por estado). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reacciones_entorno_suelo.gd
@@ -27,15 +27,8 @@ const ARENA := Vector2i(6, 6)
 const ROCA := Vector2i(7, 9)
 const MADERA := Vector2i(7, 7)
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _e: EstadosSuelo3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -51,8 +44,7 @@ func _initialize() -> void:
 	_tope_vivas()
 	Terreno3D.estados.limpiar()
 	Terreno3D.estados.olvidar_materiales()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

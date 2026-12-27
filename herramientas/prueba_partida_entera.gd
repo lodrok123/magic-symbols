@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## C1 punto 3 (2/11, lote 3 de la auditoría del 24/10, cambio 8): GUARDAR Y CARGAR LA PARTIDA ENTERA, ida y vuelta completa por el camino de «Continuar»
 ## (`Partida.extra_de` → `guardar` → limpiar todo → `preparar_carga` → `aplicar_continuar`, lo que hace `MenuPrincipal` + `PruebaTest2`).
 ## Sin ventana: godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_partida_entera.gd
@@ -11,14 +11,6 @@ extends SceneTree
 const CARPETA: String = "user://prueba_partida_entera/"
 const NIVEL: String = "Bosque_prueba"
 const SECCIONES: Array = ["version", "meta", "jugadora", "tinta", "bolsa", "mejoras", "grimorio", "recetas_conocidas", "estados", "flags", "mundo", "misiones", "estadisticas"]
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -36,8 +28,7 @@ func _initialize() -> void:
 	Partida.tinta = null
 	Partida.mundo = {}
 	_vaciar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _borrar() -> void:

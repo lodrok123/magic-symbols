@@ -1,15 +1,7 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## ESTELA EN V (3/12/2026), sin ventana: lo que guarda AguaOndas3D y cuándo la jugadora deja estela en vez de anillos.
 ##   godot --headless --path . --script res://herramientas/prueba_estela_agua.gd
 ## Termina con «FALLOS: n».
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _esperar(ms: int) -> void:
@@ -62,5 +54,4 @@ func _initialize() -> void:
 	e.vel_agua = Vector3(3, 0, 0)
 	_ok("4 con ESTELA_AGUA = false: anillos como antes", not Caminar3D._con_estela(e))
 	Caminar3D.ESTELA_AGUA = true
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

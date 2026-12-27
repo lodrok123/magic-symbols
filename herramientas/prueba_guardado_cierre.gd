@@ -12,6 +12,7 @@ const SUMICIO: String = "res://escenas/PruebaMonteSumicio.tscn"
 
 
 func _escenario() -> void:
+	print("ERRORES ESPERADOS: 5")      # las cinco lecturas a propósito de la escena rota (`_precarga_rota` y el final de `_sumicio`); las cuenta tools\pruebas_paralelo.ps1
 	Partida.carpeta = CARPETA
 	Partida.ruta_flags_v1 = CARPETA + "flags.json"
 	Partida.ruta_misiones_v1 = CARPETA + "misiones.json"

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF10 (15/12/2026, docs/PLAN_REACTIVIDAD_2026-12-14.md): limitar SOLO la presentación. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_rf10_presentacion.gd
 ## Una escena cargada (una fila de setos que arde en cadena, cuencos que revientan en vapor y troncos que caen al agua) se repite con la presentación en ALTA,
@@ -11,14 +11,6 @@ const N_CUENCOS: int = 4
 const N_TRONCOS: int = 6
 const PASOS: int = 30 * 22
 const GIROS: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _terreno() -> void:
@@ -202,5 +194,4 @@ func _initialize() -> void:
 		var giro: Dictionary = await _escena(CalidadPresentacion.BAJA if g % 2 == 1 else CalidadPresentacion.ALTA, g == 2, GIROS[g])
 		_ok("4 giro %d (%s): misma traza lógica" % [g, GIROS[g]], _diferencia(traza, giro["traza"]) == "", _diferencia(traza, giro["traza"]))
 	Terreno3D.estados.limpiar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

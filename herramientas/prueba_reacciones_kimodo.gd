@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## REACCIONES DE KIMODO en goblins de combate reales (16/12/2026, tanda 1: «v2 están bien. Puedes utilizarlos»). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reacciones_kimodo.gd
 ## Por cada goblin (guerrero, arquero, asesino): al prenderse se sacude el fuego (rol `quemarse`) y se para mientras dura; aturdido se tambalea (rol `aturdido`);
@@ -9,13 +9,6 @@ const DT: float = 1.0 / 30.0
 
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -38,8 +31,7 @@ func _initialize() -> void:
 	for id in ["goblin_warrior_chibi", "goblin_archer_chibi", "goblin_asesino"]:
 		await _probar(id, x)
 		x += 3
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _goblin(id: String, cx: int, cz: int) -> Combate3D:

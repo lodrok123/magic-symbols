@@ -1,14 +1,6 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## La tinta (15/10, Juego): costes por forma, no gastar a medias, regeneración con espera y más lenta en combate, estados y pigmentos.
 ##   godot --headless --path . --script res://herramientas/prueba_tinta.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _avanza(t: Tinta, s: float, combate: bool) -> void:

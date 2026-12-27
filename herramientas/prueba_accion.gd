@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## AccionElemental + Mundo3D.aplicar + ReaccionesAgua3D (M3, 13/10), con maqueta falsa y sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_accion.gd
 
@@ -13,14 +13,7 @@ class MundoFalso extends Node3D:
 	func _letra(c: Vector2i) -> String:
 		return String(_mapa[c.y][c.x])
 
-var _fallos: int = 0
 var _efectos: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -35,8 +28,7 @@ func _initialize() -> void:
 				m._bloqueadas[Vector2i(x, y)] = true
 	_datos()
 	await _reparto(m)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Caudal total (u³/s) que hay en los trocitos de la casilla.

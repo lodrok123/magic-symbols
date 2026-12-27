@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## F3 de PLAN_BASE_DATOS (29/10, Juego): síntesis, mejoras, defensa, protecciones, pigmentos como objetos y ropa bordada, por API y sin ventana.
 ## Comprueba: (1) cada receta de la tabla (las 29 filas) es o no posible como dice su `requiere` (bolsa vacía = ninguna; bolsa rica = las que se pueden sin gastar un épico que no sea
 ## ancla; el resto falla SOLO por «raro» y con un épico a mano sale); (2) `sugerir` nunca gasta un épico que no sea ancla; (3) `hacer` quita lo justo (lo que sobra no vuelve), da lo que
@@ -12,8 +12,6 @@ extends SceneTree
 
 const CARPETA: String = "user://prueba_sintesis/"
 const EPICOS: Array = ["nucleo_eco", "geoda_resonante", "savia_elemental"]
-
-var _fallos: int = 0
 
 
 class JugadorFalso extends Node:
@@ -40,12 +38,6 @@ class JugadorFalso extends Node:
 		return estado == "veneno" and veneno
 
 
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
-
 func _initialize() -> void:
 	await process_frame
 	_nuevo()
@@ -66,8 +58,7 @@ func _initialize() -> void:
 	Repertoire.reset_to_p0()
 	Repertoire.max_pages = 0
 	Repertoire.max_sigils_per_page = 0
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Partida nueva: singletons vacíos y sin protecciones.

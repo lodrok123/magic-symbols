@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## CUATRO BUGS LÓGICOS PEQUEÑOS (13/11, tarea 34 de docs/PENDIENTES.md), sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_bugs_logicos.gd
 ## Las comprobaciones del tono de llegada del pulso viven en `prueba_pulso.gd` (grupo 10) y la de la tinaja que deja de verter al cerrar el grifo, en `escenario_puzles_agua.gd` (Q8.4b).
@@ -22,24 +22,16 @@ const CELDA_PULSADOR: Vector2i = Vector2i(6, 6)
 const CELDA_B: Vector2i = Vector2i(12, 12)
 const CELDA_LEJOS: Vector2i = Vector2i(15, 4)
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: Jugador3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
 	await process_frame
 	_receptor_rearme_flag()
 	await _barrera_de_agua()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## CONSTANTES HEREDADAS DE LA MAQUETA (22/12/2026) sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_constantes_guion.gd
 ## La maqueta (presentacion/prueba_test2.gd) es una cadena de capas (presentacion/maqueta/*.gd): `get_script_constant_map()` y `source_code` del script final
@@ -8,14 +8,6 @@ extends SceneTree
 
 const MAQUETA: String = "res://presentacion/prueba_test2.gd"
 const DERIVADA: String = "res://laboratorios/agua_efecto_referencia/nivel_jugable.gd"
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:

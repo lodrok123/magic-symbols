@@ -1,16 +1,8 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## MallaReducida3D (bloque 4 de la revisión EoW, 23/10), sin ventana: reduce las piezas grandes del decorado y dice cuántos triángulos quedan.
 ##   godot --headless --path . --script res://herramientas/prueba_malla_reducida.gd
 
 const PIEZAS: Array = ["arbol_redondo", "pino", "brasero"]
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -33,5 +25,4 @@ func _initialize() -> void:
 		var r2: Mesh = MallaReducida3D.reducir(malla, 0.125)
 		_ok("%s: la segunda vez sale de la caché" % id, r2 == r)
 		n.free()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

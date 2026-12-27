@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PRUEBA SIN VENTANA del enganche del fuego y el agua oficiales al juego (A1, 2/11/2026; docs/ENGANCHE_VFX_TOY_2026-11-02.md):
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_vfx_en_juego.gd
 ## Con `magic_symbols/vfx_procedural` = true, seis hechizos (bola quieta, proyectil, muro, pilar, barrera, haz) de fuego y de agua producen UN `FuegoToy` / `AguaToy` con la figura
@@ -34,7 +34,6 @@ const SEIS: Array = [
 	["haz", {"linea_x": 2}, 4, false],
 ]
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
@@ -46,12 +45,6 @@ var _runas: Dictionary = {}
 var _terminados: Array = []                  ## lo que emitió HechizoVivo.terminado: [causa, pos, normal, material]
 var _max_luces: Dictionary = {"fuego": 0, "agua": 0, "hielo": 0, "rayo": 0, "magma": 0, "viento": 0, "tierra": 0}
 var _max_part: Dictionary = {"fuego": 0, "agua": 0, "hielo": 0, "rayo": 0, "magma": 0, "viento": 0, "tierra": 0}
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -68,8 +61,7 @@ func _initialize() -> void:
 	await _toys_nuevos()
 	await _tierra_unica()
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, false)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

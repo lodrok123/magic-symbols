@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba del RAYO («haz») de ᛁ `linea` (decisión de Pablo, 21/10): el muro pasa SOLO a `barrera`; `linea` + elemento = un haz recto desde la mano hacia donde apunta,
 ## que golpea lo que toca en su recorrido y se para en paredes y bloques sólidos. «rayo» es también el elemento relámpago (ᛊ): en el código la forma se llama `haz`.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_haz.gd
@@ -33,18 +33,11 @@ const ELEMENTOS: Dictionary = {"fuego": "fire", "agua": "water", "tierra": "eart
 ## 6/11 (Pablo, «sí, haz de púas»): la TIERRA vuelve a ser haz (`Hechizo.SOLIDOS_CON_HAZ`) — un haz de púas que golpea y empuja sin construir —, así que aquí solo queda el hielo.
 const SIN_HAZ: PackedStringArray = ["hielo"]
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
 var _volumenes: Array = []                        ## lo que lleva la señal hechizo_v2 de cada lanzamiento
 var _runas: Dictionary = {}
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -60,8 +53,7 @@ func _initialize() -> void:
 	await _dibujo()
 	await _haz_de_puas()
 	await _haz_sobre_lava()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

@@ -1,17 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Presentación del escenario (Fase 14.2, Pipeline, 16/10): Paleta3D, BordePiedras3D, SombraContacto3D, las sombras de PiezaPuzle3D y el
 ## montaje en la maqueta (bordes del río, lecho, diorama). El DESENFOQUE en sí no se puede probar sin ventana ni en Compatibilidad: aquí
 ## solo se comprueba su cálculo (distancia al jugador, zona nítida, apagado) y que no da error.
 ##   godot --headless --path . --script res://herramientas/prueba_presentacion.gd
 ## Prueba la lógica y los números, no «que se vea bien»: eso son las capturas antes/después (docs/ARTE.md §10).
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Leer de vuelta las transformaciones de un MultiMesh necesita un renderizador real: el ficticio de `--headless` devuelve ceros. Sin ventana se avisa y se salta.
@@ -28,8 +20,7 @@ func _initialize() -> void:
 	_sombra()
 	_piezas()
 	await _maqueta()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _paleta() -> void:

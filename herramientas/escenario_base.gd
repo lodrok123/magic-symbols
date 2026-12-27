@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Armazón común de los ESCENARIOS (Fase 13.10, 15/10). Lo escribe el Juego.
 ##
 ## Qué es un escenario: una prueba que carga la ESCENA de verdad (`escenas/PruebaBosque.tscn`, con la maqueta, el jugador, el
@@ -41,9 +41,6 @@ var maqueta: Node = null          ## la raíz de la escena (PruebaTest2)
 var lanzador: Lanzador3D = null
 var jugador: Node3D = null       ## Jugador3D
 var reloj: Reloj = null
-var _fallos: int = 0
-var _dichos: int = 0            ## cuántas comprobaciones se han hecho
-var _avisos: int = 0
 ## 22/11 (PLAN_HECHIZOS §2.2b): las escenas de la ruta de la demo llevan ya `kit = "demo_inicio"` (fuego, ᛇ y ᛜ), y los escenarios se escribieron con el kit de pruebas
 ## (los 6 elementos). `cargar` sustituye ese kit por «pruebas», como estaban antes. Un escenario que quiera el arranque REAL de la demo pone esto a false antes de `cargar`.
 var kit_de_pruebas: bool = true
@@ -63,20 +60,6 @@ func _initialize() -> void:
 	quit(1 if _fallos > 0 else 0)
 
 
-## 22/12: cada salida pide leer su nivel vecino en segundo plano (`Niveles.precargar`). Si la prueba se cerraba a media lectura, el motor la cortaba y salían errores rojos de piezas que están
-## bien («Could not preload… sumicio_oficios_*.res»). Se olvida lo que no ha empezado y se espera a que acabe lo que se está leyendo (como mucho 60 s de pared).
-func _soltar_precargas() -> void:
-	Niveles._por_precargar.clear()
-	var t0: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 60000:
-		var leyendo: bool = false
-		for ruta in Niveles._vecinas:
-			leyendo = leyendo or ResourceLoader.load_threaded_get_status(String(ruta)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
-		if not leyendo:
-			return
-		await process_frame
-
-
 ## Lo rellena cada escenario.
 func _escenario() -> void:
 	pass
@@ -86,17 +69,7 @@ func _escenario() -> void:
 #  Afirmar
 # ---------------------------------------------------------------------------------------------------------------------
 
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	_dichos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
-
-## Algo que se mide y se enseña, pero que todavía no es una exigencia: no suma fallos.
-func _aviso(nombre: String, info: String = "") -> void:
-	_avisos += 1
-	print("AVISO " + nombre + "  " + info)
+# `_ok` y `_aviso` (y sus contadores) vienen del padre, `base_prueba.gd`.
 
 
 # ---------------------------------------------------------------------------------------------------------------------

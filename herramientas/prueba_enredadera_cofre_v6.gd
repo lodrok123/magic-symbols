@@ -1,17 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## V6 (restos, docs/PLAN_EOW_VISUAL.md): la ENREDADERA arde y se deshace con el material común de Ocluso3D (quemado + disolver por celdas, brote con `corte_y`)
 ## y el COFRE aparece materializándose con el disolver al revés (1 → 0).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_enredadera_cofre_v6.gd
 ## En headless no hay GPU: el shader no se compila ni se dibuja; esto comprueba el CABLEADO (qué uniform se mueve y cuándo, los tiempos y que la lógica no cambia).
 ## Que se vea bien lo comprueba herramientas/captura_v6_restos.gd CON VENTANA.
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -22,8 +14,7 @@ func _initialize() -> void:
 	await _enredadera_interruptor_apagado()
 	await _cofre()
 	await _cofre_interruptores()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _t() -> float:

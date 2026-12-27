@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 17/12/2026 (Pablo, kit del Bosque 01: «vamos a empezar en la cueva con 2 huecos y el elemental da otro hueco más»). Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_huecos_ruta.gd
 ## Comprueba: la ruta de la demo arranca con 2 huecos por página; cada engarce suma uno (2 → 3); fuera de la ruta sigue la regla del 10/11
@@ -7,14 +7,6 @@ extends SceneTree
 class MundoFalso extends Node3D:
 	var kit: String = "demo"
 	var nivel: String = ""
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -44,5 +36,4 @@ func _initialize() -> void:
 	_ok("6 y el lote lo guarda (regenerar no lo pierde)", lote.contains("\"jefe_da\": \"fragmento_savia:1+engarce_glifo:1"))
 	Estado.i().mejoras["huecos_glifo"] = antes
 	Lanzador3D.aplicar_progresion("todo")
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

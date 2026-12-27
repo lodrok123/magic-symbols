@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RESPUESTA POSITIVA AL JUGADOR (PLAN_EOW_VISUAL §4, 21/10, Juego). Sin ventana, con un Puzle3D y un mundo falso (el de prueba_sala_cerrada):
 ##   godot --headless [--fixed-fps 30] --path . --script res://herramientas/prueba_logros.gd
 ##   1. Contrato: `Mundo3D.LOGROS` y `Logros3D.TABLA` tienen los mismos nombres (UNA fila por logro), cada fila usa campos y sonidos que existen, «paso_puzle» es suave
@@ -36,19 +36,12 @@ const TEXTO: String = """
 const CELDAS_PUERTAS: Array = [Vector2i(4, 5), Vector2i(4, 6), Vector2i(10, 7), Vector2i(2, 8), Vector2i(2, 10)]
 const CELDAS_FUEGO: Array = [Vector2i(9, 11), Vector2i(10, 11), Vector2i(11, 11)]
 
-var _fallos: int = 0
 var _mundo: Mundo3D = null
 var _jugador: Jugador3D = null
 var _lanz: FalsoLanzador = null
 var _cuerpo_jugador: Node3D = null
 var _fuegos: Array = []
 var _vistos: Array = []              ## los nombres de logro que han llegado a `Mundo3D.logro`, en orden
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -60,8 +53,7 @@ func _initialize() -> void:
 	await _hitstop()
 	await _zoom()
 	Logros3D.restaurar_tiempo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

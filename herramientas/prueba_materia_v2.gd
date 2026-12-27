@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba de la MATERIA de la receta V2 (R2, 17/10; docs/GLIFOS_RECETA.md §2.3-2.4), sin ventana ni escena. La escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_materia_v2.gd
 ## Una receta por ESTADO (sólido, líquido, plasma, energía, gas, campo) × cuatro volúmenes: esfera, X×3, Y×2 y Z×3. Comprueba las casillas
@@ -33,17 +33,10 @@ const RECETAS: Dictionary = {
 }
 const ELEMENTOS: Dictionary = {"solido": "earth", "liquido": "water", "plasma": "fire", "energia": "lightning", "gas": "wind", "campo": "time"}
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: Jugador3D = null
 var _senales: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -57,8 +50,7 @@ func _initialize() -> void:
 	await _hielo()
 	await _extras()
 	await _vivo()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Mundo, jugador y lanzador nuevos para cada caso (Terreno3D es estático: se limpia lo que deja).

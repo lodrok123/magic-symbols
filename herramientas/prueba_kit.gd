@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Kit de pruebas y costra de hielo (11.15) sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_kit.gd
 ## Comprueba: qué progresión se elige (forzada > kit > nivel > «todo»), que con el kit «pruebas» el Bosque no cierra nada del
@@ -33,14 +33,6 @@ class RenderFalso extends Object:
 class GoblinFalso extends Node3D:
 	var congelado: float = 0.0
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _mundo(mapa: PackedStringArray) -> MundoFalso:
 	var m := MundoFalso.new()
@@ -68,8 +60,7 @@ func _initialize() -> void:
 	_demo()
 	_demo_inicio()
 	await _costras()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _progresion() -> void:

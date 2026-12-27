@@ -1,17 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## R1 · pantalla de vapor: las funciones PURAS de `CoberturaVapor` (tramos, casillas) con casilla = 2,3. Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_cobertura_vapor.gd
 ## No lee el mundo ni usa la opción `activa`: eso lo prueba `escenario_r0.gd` en el Bosque 02.
 
 const S: float = 2.3
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Centro de la casilla (x, y) a la altura 0.
@@ -95,5 +87,4 @@ func _initialize() -> void:
 	r = CoberturaVapor.casillas(Vector3(_c(0, 5).x, 7.0, _c(0, 5).z), Vector3(_c(10, 5).x, -3.0, _c(10, 5).z), nube, S)
 	_ok("10 la altura no cuenta (solo XZ): 3,0", _cerca(r, 3.0), "%.4f" % r)
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

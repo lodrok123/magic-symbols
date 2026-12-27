@@ -1,9 +1,7 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 22/12/2026 · Prueba corta de `HiloDemo` (flags y misiones) y de `PanelLectura` (pausa, páginas, señales, teclas). Sin cargar niveles.
 ##   python turno.py hilo_demo 300 -- --fixed-fps 30 --script res://herramientas/prueba_hilo_demo.gd
 ## Con --ventana y `-- captura`, además guarda user://panel_lectura.png (lo mira quien revisa).
-
-var _fallos: int = 0
 
 
 class Rival extends Node:
@@ -13,20 +11,13 @@ class Rival extends Node:
 			n += 1
 
 
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
-
 func _initialize() -> void:
 	_flags_validas()
 	_misiones()
 	await _panel()
 	if "captura" in OS.get_cmdline_user_args():
 		await _captura()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _flags_validas() -> void:

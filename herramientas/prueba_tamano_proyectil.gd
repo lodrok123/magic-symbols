@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PRUEBA (21/10, decisión de Pablo tras el playtest): el proyectil de «flecha + elemento» mide `Hechizo.ESCALA_PROYECTIL` (0,5) de lo que medía. MEDIDO, no supuesto:
 ##   1. El Hechizo: `escala_vuelo` = ESCALA_PROYECTIL solo con `velocidad` > 0 (flecha, con o sin glifos de eje); los semiejes (coste, forma, rasterizado) NO cambian.
 ##   2. COLISIÓN: `HechizoVivo._radio_u` del proyectil = la mitad de lo de antes (para fuego, agua, tierra, rayo, hielo y viento) y un reactivo a una distancia que
@@ -35,17 +35,10 @@ const BASE_DE_ANTES_CAJA: float = 0.25
 ## La base que decidió Pablo el 24/10 (ejes con base 0,10 y +0,10 por glifo).
 const BASE_DECIDIDA: float = 0.10
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _vfx: VfxElemento3D = null
 var _estado: VfxEstado3D = null
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -60,8 +53,7 @@ func _initialize() -> void:
 	_colision()
 	await _visual()
 	_sin_cambios()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

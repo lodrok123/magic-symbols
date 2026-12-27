@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Cauce abierto SIN Surtidor3D (14/10): la tinaja de la maqueta (Reactivo3D) abre su canal a la simulación con `Mundo3D.abrir_cauce`.
 ## Mismas casillas y mismo caudal que prueba_canal_tinaja: las profundidades en régimen tienen que salir iguales. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_cauce.gd
@@ -20,14 +20,6 @@ class MundoFalso extends Node3D:
 		return (_abre.get(c, []) as Array).has(v)
 	func _liberar(c: Vector2i) -> void:
 		_bloqueadas.erase(c)
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -76,5 +68,4 @@ func _initialize() -> void:
 	var otra := MundoFalso.new()
 	_ok("7 nombre de un objeto golpeado: su tipo, su clase o su nombre", Lanzador3D.new()._nombre_de_objeto(otra) != "")
 	m.queue_free()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

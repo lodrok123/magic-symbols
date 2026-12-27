@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## REVISIÓN DE INTERFAZ, TANDA 2 «LA BOLSA» (2/12/2026; plan en docs/propuesta_interfaz_2026-12-02/). Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_interfaz_bolsa.gd
 ## 1 el bolsillo se llena solo con el primero de cada consumible (y no pasa de 4 hebillas);  2 R recorre solo el bolsillo;
@@ -6,17 +6,9 @@ extends SceneTree
 ## 5 la hebilla recuerda su consumible al acabarse;  6 el cordel: silueta, no ocupa hueco, «ya la usaste»;  7 guardar y cargar (y una partida de antes);
 ## 8 las flechas pasan del bolsillo al zurrón y al cordel.
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	call_deferred("_probar")
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _tecla(m: MenuPestanas, k: Key) -> void:
@@ -186,5 +178,4 @@ func _probar() -> void:
 	_ok("7 una partida de antes llena el bolsillo con lo que llevaba (el equipado primero)", e3.bolsillo == ["infusion_brezo", "pocion", "", ""], str(e3.bolsillo))
 	_ok("7 y apunta su llave en el cordel", e3.claves_vistas.has("llave_goblin"))
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

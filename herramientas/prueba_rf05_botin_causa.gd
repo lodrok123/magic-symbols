@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## RF05 del plan de reactividad (docs/PLAN_REACTIVIDAD_2026-12-14.md): un solo resultado por pieza y causa.
 ## Controles del plan: fuego y hielo en la telaraña dan resultados excluyentes; viento y fuego en la colmena no dan dos premios; se repite con el orden
 ## invertido. Y el riesgo que señala el informe del RomFS (§6): un botín de dos productos con sitio para uno no puede dejar el primero duplicable.
@@ -8,16 +8,9 @@ const FUEGO := preload("res://nucleo/fire_rune.tres")
 const HIELO := preload("res://nucleo/ice_rune.tres")
 const VIENTO := preload("res://nucleo/wind_rune.tres")
 
-var _fallos: int = 0
 var _fx: Vfx3D = null
 var _mundo: Node3D = null
 var _fila: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _tela(retoques: Array = []) -> Reactivo3D:
@@ -190,5 +183,4 @@ func _initialize() -> void:
 			col.estado == "vacia" and col.soltado.is_empty() and _mundo.find_children("*", "BotinObjeto3D", true, false).size() == antes_botin, col.estado)
 		n += 1
 
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

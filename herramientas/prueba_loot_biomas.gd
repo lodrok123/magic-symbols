@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## LOOT POR BIOMA CONECTADO AL JUEGO (10/12/2026; nucleo/datos/loot_biomas_prototipo.tsv).
 ##   1 · `BD` carga las 12 tablas `loot_<bioma>_enemigos_<especie>` y `loot_<bioma>_suelo` (solo filas de economía: ninguna `recogible_vida` ni `recogible_tinta`) y `Botin.validar` no da errores
 ##   2 · `Botin.tabla_enemigo(especie, bioma)`: la del bioma si existe y, si no, la de siempre
@@ -16,19 +16,11 @@ const BIOMAS_TABLAS: Array = [
 	"loot_bosque_suelo", "loot_ruinas_suelo"]
 const TIRADAS: int = 30000
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	_probar()
 	print("FALLOS: %d" % _fallos)
 	quit(0 if _fallos == 0 else 1)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _probar() -> void:

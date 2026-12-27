@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## R2 de docs/REACCIONES_ENTORNO_2026-11-06.md: los objetos (`Reactivo3D`, `Cuerda3D`) reaccionan a lo que antes solo estaba declarado. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reacciones_entorno_objetos.gd
 ## 1 conduce: un emisor mojado entra en Terreno3D.conductores T_CONDUCE s (30) y el fuego lo seca; la escarcha lo corta.
@@ -9,18 +9,11 @@ extends SceneTree
 
 const MundoFalso = preload("res://herramientas/prueba_puzle.gd").MundoFalso
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _fx: Vfx3D = null
 var _x: float = 100.0
 var _celda_n: int = 40
 var _senales: Dictionary = {}
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -44,8 +37,7 @@ func _initialize() -> void:
 	_cuenco()
 	_controles_r0()
 	Terreno3D.conductores.clear()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _controles_r0() -> void:

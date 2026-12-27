@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Terra Fina (14/10): el mapa del tutorial es válido y sus reglas hacen lo que dicen, sobre una maqueta falsa.
 ##   1) el mapa mide 19×30, solo lleva letras conocidas y tiene S, E, 2 C y los H esperados;
 ##   2) sin quemar el seto z NO se llega a los gatopedros ni a la salida; quemándolo SÍ (búsqueda en anchura);
@@ -37,14 +37,6 @@ class MundoFalso extends Node3D:
 	func _letra(c: Vector2i) -> String:
 		return String(_mapa[c.y][c.x])
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
@@ -53,8 +45,7 @@ func _initialize() -> void:
 	_mapa_valido(mapa, tam)
 	_alcance(mapa)
 	await _reglas(mapa)
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _cuenta(mapa: PackedStringArray, l: String) -> int:

@@ -1,14 +1,6 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## LimoVisual3D (E1, 27/10): instancia, carga de elementos, salto, división y congelación, sin ventana. Lo escribe el Juego.
 ##   Godot --headless --path . --script res://herramientas/prueba_limo_visual.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -241,8 +233,7 @@ func _initialize() -> void:
 	vz.tenir_muerte(Color(0.2, 0.2, 0.2))
 	await _s(0.5)
 	_ok("11 tras tenir_muerte no queda VFX (carbón apagado)", not vz.vfx_activo())
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 ## Las transiciones avanzan con delta. Esperar tiempo de simulación también con --fixed-fps.

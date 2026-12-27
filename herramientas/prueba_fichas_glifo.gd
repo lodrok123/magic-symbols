@@ -1,17 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## FICHAS DE GLIFO (23/11, sesión HECHIZOS; PLAN_HECHIZOS §4 H5, H6 y H8) sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_fichas_glifo.gd
 ## Comprueba: que cada id jugable (los seis elementos y todo glifo de los kits del Lanzador más los de cofre) tiene ficha completa (verbo, UNA frase, bases); que la familia cuadra con
 ## `cuenta_dano` de Sigils; que el TÍTULO de la lámina es el nombre de la runa del futhark (altura → Tiwaz, viento → Uruz); que la lámina NO lleva diagramas, familia, «Vale con» ni pie de runa; que cada
 ## frase es una sola y no nombra otras runas ni bases; que `LaminaGlifo.mostrar` funciona con cada id y `cerrar` la libera; que con `cierre_propio` pausa el árbol; y que el libro rojo lee lo mismo.
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Todos los ids jugables, sacados de los datos (no de FichasGlifo, para que la prueba pueda cazar uno que falte): elementos, glifos de todos los kits y los que dan los cofres.
@@ -173,5 +165,4 @@ func _initialize() -> void:
 		var fi: Array = LibroRojo.ficha_de(id)
 		_ok("7 libro rojo %s: verbo, frase y bases son los de FichasGlifo" % id, LibroRojo.verbo_de(id) == FichasGlifo.verbo(id) and String(fi[0]) == FichasGlifo.frase(id) and String(fi[1]) == FichasGlifo.bases(id))
 	_ok("7 FichasGlifo ya no tiene frase_corta ni demo", not (load("res://nucleo/fichas_glifo.gd") as GDScript).get_script_method_list().any(func(m): return m["name"] in ["frase_corta", "demo"]))
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

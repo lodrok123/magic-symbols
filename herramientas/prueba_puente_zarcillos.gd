@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 23/11 (PUENTE DE ZARCILLOS, fase 1, modelos provisionales): `bancal modelo=surco dir=e` (piedra con hueco + nudo dormido) que al mojarse germina y, con la regla `cuando=hueco.germino hace=trama.tender`,
 ## teje un `puente estilo=zarcillos` (PuenteRaices3D con zarcillos=true: arranque + tejido + anclaje) sobre el agua. Se prueba con el mundo falso de prueba_puente_raices (sin GPU: lo visual NO se mira):
 ##   1 · parseo de las claves nuevas (`modelo=surco`, `dir` del bancal, `estilo=zarcillos`) y avisos de las malas
@@ -39,22 +39,13 @@ const TXT: String = """
 ; puzle crece cuando=hueco.germino hace=trama.tender
 """
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
 	_parseo()
 	await _secuencia()
 	await _sin_anclaje()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _parseo() -> void:

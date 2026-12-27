@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## 20/12/2026 · RUINAS 01 (GONDEMUNDE) DENTRO DEL JUEGO (escenas/ruinas01_mundo.gd). Carga el nivel como lo carga un viaje y mira:
 ## 1) que el estudio está incrustado (sin cámara ni jugadora propias) y la jugadora del juego en la entrada; 2) que manda la solidez por colisión y
 ## los muros del estudio bloquean; 3) que a pie se va de la entrada a la salida del patio (por el portón, el barrio y la cárcel) y que la rampa de
@@ -6,13 +6,6 @@ extends SceneTree
 ##   godot --headless --path . --fixed-fps 30 --script res://herramientas/prueba_ruinas01.gd
 
 const ESPERA_MS: int = 120000
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -141,5 +134,4 @@ func _pintar(v: Dictionary) -> void:
 
 
 func _fin() -> void:
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()

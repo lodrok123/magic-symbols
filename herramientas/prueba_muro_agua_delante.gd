@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba de que el MURO DE AGUA MOJA HACIA DELANTE (21/11, Pablo: «el muro de agua moja hacia delante, coherente con la rotura»).
 ##   godot --headless --path . --script res://herramientas/prueba_muro_agua_delante.gd
 ## Lanza agua + barrera + ᛁ (un muro) hacia +X y hacia +Z y comprueba: las casillas donde cae el agua (el charco de cruce que registra HechizoVivo) están por delante de las del muro y ninguna
@@ -16,17 +16,10 @@ class MundoFalso extends Node3D:
 		pass
 
 const LADO: int = 20
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: Jugador3D = null
 var _volumenes: Array = []
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 func _initialize() -> void:
@@ -36,8 +29,7 @@ func _initialize() -> void:
 	await _caso(Vector2i(5, 10), Vector3.RIGHT, {"barrera": 1, "linea_x": 2}, "+X, ᛁ×2")
 	await _contra_pared()
 	await _no_muro()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _montar() -> void:

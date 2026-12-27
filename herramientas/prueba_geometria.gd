@@ -1,16 +1,8 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Geometría de hechizos. R3 (17/10): la prueba original medía `GeometriaHechizo` (largo de la Línea = alcance de la Flecha, +20 % por Línea,
 ## Tamaño, tope ×3), que se RETIRÓ con la receta V2. Aquí queda lo equivalente con `GeometriaV2` (rasterizado) y `Hechizo.geo()` (números), en números de semieje y casillas.
 ## Sin ventana. Lo escribe el Juego.
 ##   godot --headless --path . --script res://herramientas/prueba_geometria.gd
-
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## 13/11 (T9): la geometría de una receta sin elemento, del `Hechizo` (antes `GeometriaV2.evaluar` / `Sigils.aplicar_v2`, retiradas con el camino «Campo»; `prueba_hechizo` demostró que dan los mismos números).

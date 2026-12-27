@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## PRUEBA DE LOS ATUENDOS Y EL VESTUARIO (12/11, encargo de Pablo): `nucleo/atuendos.gd`, la pestaña Vestuario de `MenuPestanas`, la librera que vende el
 ## uniforme de Sumicio y el atuendo del lobo (`tiendas.tsv`) y la imagen de producto en `TiendaUI`. Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_vestuario.gd
@@ -8,19 +8,11 @@ extends SceneTree
 ## (4) el menú: la pestaña Vestuario existe tras Inventario, ←→ eligen, Enter se pone el elegido (si se tiene) y lo dice la carta.
 ## (5) la partida guarda y devuelve lo puesto (ropa_puesta) con cualquier atuendo.
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	await _probar()
 	print("FALLOS: %d" % _fallos)
 	quit(0 if _fallos == 0 else 1)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _probar() -> void:

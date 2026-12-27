@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## LAS CINCO REGLAS GENERALES DE COMBINAR GLIFOS (3/11/2026, decisión de Pablo «R1…R5»), medidas sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_reglas_glifos.gd
 ## No hay recetas escritas a mano en la lógica: salen de propiedades del Hechizo (solidez, velocidad, copias, retorna, crece, semiejes). Aquí cada regla se mide con fuego Y con agua (y con tierra o rayo, para ver que es general):
@@ -51,7 +51,6 @@ const CASILLA: float = 2.3
 const DT: float = 1.0 / 60.0
 const ELEMENTOS: Dictionary = {"fuego": "fire", "agua": "water", "tierra": "earth", "rayo": "lightning"}
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _l: Lanzador3D = null
 var _jug: JugadorFalso = null
@@ -68,12 +67,6 @@ func _process(delta: float) -> bool:
 	return false
 
 
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
-
 func _initialize() -> void:
 	await process_frame
 	for e in ELEMENTOS:
@@ -88,8 +81,7 @@ func _initialize() -> void:
 	await _altura_sin_tope()
 	await _linea_mas_larga()
 	await _previsiones()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 # =====================================================================================================

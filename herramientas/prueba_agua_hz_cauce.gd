@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Prueba del RIESGO de la entrada 505 del diario (16/11): la marca `hz` (agua de hechizo) viaja con el agua. ¿Se le pega al agua
 ## de un cauce, de un estanque o de una tinaja y la deja frenada al 55 % (HZ_FRENO) o bebida por el suelo (HZ_PELICULA)?
 ##   godot --headless --path . --script res://herramientas/prueba_agua_hz_cauce.gd
@@ -11,21 +11,13 @@ extends SceneTree
 
 const S: float = 2.3
 const DT: float = 1.0 / 60.0
-var _fallos: int = 0
 
 
 func _init() -> void:
 	_cauce()
 	_estanque()
 	_tinaja()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
+	_cerrar_prueba()
 
 
 func _correr(a: AguaSim3D, segundos: float) -> void:

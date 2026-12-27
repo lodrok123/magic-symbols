@@ -1,16 +1,9 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## Fase 14.3 / 14.4 (Pipeline, 16/10): la mano con pluma y su tinta, los PNG del HUD (bolsa, iconos de objeto, diario) y el rastrojo.
 ##   godot --headless --path . --script res://herramientas/prueba_escritura_hud.gd
 ## Prueba la lógica y que los archivos existen y miden lo que dicen: no que «se vea bien» (eso son las capturas, ARTE.md §10).
 
-var _fallos: int = 0
 const LAM: String = "res://presentacion/ui/laminas/"
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Lo que se mide leyendo de vuelta un MultiMesh (transformaciones, colores) solo existe con un renderizador real: el servidor ficticio de `--headless`
@@ -29,8 +22,7 @@ func _initialize() -> void:
 	await _mano()
 	_rastrojo()
 	await _maqueta()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _img(nombre: String) -> Image:

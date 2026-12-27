@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## C1 punto 1 (2/11) + C2 (3/11, Pablo: «sin aplicación el rayo se irá a los 2 segundos. Hielo se va a los 20 segundos»): UN SOLO RELOJ DE ESTADOS. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reloj_estados.gd
 ## 6/11 (bloque A5, decisión de Pablo): la electrificada pasa de 2 s a 6 s y la quemada caduca a 8 s (antes no caducaba). Esta prueba lee la duración de `DURA` (`ELEC`) en vez de suponer 2 s, y el valor queda fijado en la comprobación 2.
@@ -26,14 +26,6 @@ class MundoFalso extends Node3D:
 
 const ELEC: float = EstadosSuelo3D.DURA["electrificada"]     ## 6/11: s que dura una electrificada sin dueño (6; era 2 hasta el bloque A5)
 
-var _fallos: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
-
 
 func _initialize() -> void:
 	await process_frame
@@ -48,8 +40,7 @@ func _initialize() -> void:
 	_un_solo_reloj()
 	_zona_de_calor()
 	Terreno3D.estados.limpiar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _reloj_del_mundo() -> void:

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## H6 tercera entrega (tarea 11, 13/11): los reactivos que aún decidían por el NOMBRE del elemento (`Objetos.elemento_de(...) == "fuego"`) o no leían el hechizo ahora deciden por PROPIEDADES
 ## (`Materia.via` / `Materia.de`): colmena, nido, rompible, recolectable, cristal y prisma del pulso, guardián de la barrera, la enredadera del goblin (EnlaceEnredadera), la nube de veneno,
 ## la trampa de pared y el color de la roca de la lava. Para cada uno, un elemento de laboratorio SIN etiquetas que provoca su reacción reacciona como el elemento con nombre, y otro con
@@ -7,16 +7,9 @@ extends SceneTree
 
 const MundoFalso = preload("res://herramientas/prueba_puzle.gd").MundoFalso
 
-var _fallos: int = 0
 var _m: MundoFalso = null
 var _fx: Vfx3D = null
 var _n: int = 0
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
-	if not bien:
-		_fallos += 1
 
 
 ## Un elemento de laboratorio SOLO con propiedades: sin una etiqueta.
@@ -66,8 +59,7 @@ func _initialize() -> void:
 	await _cristal()
 	await _guardian()
 	await _resto()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
 
 
 func _via() -> void:

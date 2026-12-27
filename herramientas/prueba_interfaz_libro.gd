@@ -1,20 +1,12 @@
-extends SceneTree
+extends "res://herramientas/base_prueba.gd"
 ## REVISIÓN DE INTERFAZ, TANDA 3 «EL LIBRO VERDE» (2/12/2026; plan en docs/propuesta_interfaz_2026-12-02/). Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_interfaz_libro.gd
 ## 1 la bolsa y las páginas del libro;  2 Q/E pasan de página dentro del libro (y no hacen nada en la bolsa);  3 J, M e I;  4 las cintas;
 ## 5 nada cruza el lomo (Atuendos, Misiones, Diario);  6 el Bestiario;  7 la tecla M existe.
 
-var _fallos: int = 0
-
 
 func _initialize() -> void:
 	call_deferred("_probar")
-
-
-func _ok(nombre: String, bien: bool, info: String = "") -> void:
-	if not bien:
-		_fallos += 1
-	print(("OK    " if bien else "FALLO ") + nombre + ("  " + info if info != "" else ""))
 
 
 func _tecla(m: MenuPestanas, k: Key) -> void:
@@ -132,5 +124,4 @@ func _probar() -> void:
 	_ok("7 la acción «mapa» existe y es la M", InputMap.has_action("mapa") and Controles.de_fabrica("mapa") == [KEY_M])
 
 	m.cerrar()
-	print("FALLOS: %d" % _fallos)
-	quit(1 if _fallos > 0 else 0)
+	_cerrar_prueba()
