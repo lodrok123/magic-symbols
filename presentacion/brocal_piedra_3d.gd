@@ -19,7 +19,8 @@ var n_tramos: int = 0
 static func montar(mundo: Variant, cont: Node, piezas: Array) -> Node3D:
 	if cont == null or not (mundo is Object) or not Terreno3D.hay_mundo() or not ResourceLoader.exists(RUTA % "a"):
 		return null
-	var ruinas: bool = String((mundo as Object).get("estilo")) == "ruinas"
+	var estilo: Variant = (mundo as Object).get("estilo")        # 27/12/2026: un mundo sin `estilo` da null y String(null) revienta
+	var ruinas: bool = ("" if estilo == null else String(estilo)) == "ruinas"
 	var huecos: Dictionary = {}
 	var pasos: Dictionary = {}
 	for pz in piezas:
