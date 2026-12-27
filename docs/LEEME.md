@@ -177,6 +177,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 - [VFX_RAYO_HIELO](VFX_RAYO_HIELO.md) *(histórico)*: diagnóstico de rayo y hielo.
 - [VFX_REVISION_LAB_2026-11-19](VFX_REVISION_LAB_2026-11-19.md) *(histórico)*: rondas de revisión en laboratorio.
 - [VFX_SECUENCIA_MEJORAS_2026-11-19](VFX_SECUENCIA_MEJORAS_2026-11-19.md) *(histórico)*: secuencia de mejoras.
+- [Fuego toy, prueba 3](capturas/comparativa_vfx/godot_toy/NOTAS.md) *(histórico)*: notas por efecto; las exige `prueba_vfx_toy`.
 - [Hielo y rayo toy](capturas/comparativa_vfx/godot_toy/hielo_rayo/NOTAS.md) *(histórico)*: notas de su lámina.
 - [Fuego toy paramétrico](capturas/comparativa_vfx/godot_toy/parametrico/NOTAS.md) *(histórico)*: notas de FuegoToy.
 
