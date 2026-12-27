@@ -73,7 +73,7 @@ func _ui() -> void:
 	v.add_child(titulo)
 	var fila := HBoxContainer.new()
 	v.add_child(fila)
-	for c: String in ["comun", "epico", "legendario"]:
+	for c: String in ["comun", "raro", "epico", "legendario"]:
 		var b := Button.new()
 		b.text = c.capitalize()
 		b.pressed.connect(func() -> void: calidad = c; _reponer())
@@ -159,7 +159,7 @@ func abrir_prueba() -> void:
 	if is_instance_valid(secuencia) and secuencia.activa:
 		return
 	_reponer()
-	if calidad == "comun":
+	if calidad == "comun" or calidad == "raro":      # sin ceremonia: la apertura corta de Cofre3D
 		ctrl.abrir()
 		return
 	secuencia = SecuenciaCofreLegendario3D.new()

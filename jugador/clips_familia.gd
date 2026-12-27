@@ -129,7 +129,9 @@ const FUENTE_CLIPS_UAL2: Dictionary = {
 const FUENTE_UAL2_ESCUDO: Dictionary = {
 	"ruta": RUTA_CLIPS_UAL2, "referencia": "Idle_FoldArms", "bucle": ["Idle_Shield"], "clips": {
 		"esc_para": "Shield_OneShot", "esc_aguanta": "Idle_Shield", "esc_agazapa": "Shield_Dash",
-	}}
+		# 27/12/2026 (Pablo: «haz que el metal se caliente y lo suelte»): el respingo al soltar la tapadera y agacharse a recogerla (`Escudo3D`, METAL AL ROJO).
+		"esc_quema": "Idle_Shield_Break", "esc_recoge": "Farm_PlantSeed",
+	}, "recortar": {"Farm_PlantSeed": [0.25, 2.35]}}
 ## SURGIR (12/11): el único clip de Mixamo que se añade al fantasma (el mouro sale del pozo, `MouroEspectro3D`) y a las dos ánimas de la Santa Compaña (la repuesta sale de la tierra,
 ## `SantaCompana3D`) es el de levantarse del suelo (Getting_Up, rol `cast_surgir` de `Pj3D.SINONIMOS`).
 const FUENTE_MIXAMO_SURGIR: Dictionary = {

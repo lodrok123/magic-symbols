@@ -303,7 +303,7 @@ const CLAVES: Dictionary = {
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
 	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},
-	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas", "cera": "f", "papel": "texto", "titulo": "texto", "lectura": "flag", "fragil": "b"},
+	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico|raro", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas", "cera": "f", "papel": "texto", "titulo": "texto", "lectura": "flag", "fragil": "b"},
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
 	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b", "riego": "f"},
@@ -362,8 +362,8 @@ const CLAVES: Dictionary = {
 	# 27/12: la sal que espanta al Gatipedro (objetos/sal_3d.gd) y su jaula (objetos/jaula_gato_3d.gd).
 	"sal": {"forma": "s:cuenco|ranura", "dir": "s:n|e|s|o"},
 	"jaula": {"dir": "s:n|e|s|o"},
-	"goblin_escudo": {"quieto": "b", "material": "s:madera|metal"},      # 27/12: `material=metal` = espadachín con la tapadera (no arde)
-	"goblin": {"quieto": "b", "ardiendo": "b"},      # 8/12: goblin guerrero plano; `ardiendo=si` nace ardiendo (Combate3D.arde_siempre)
+	"goblin_escudo": {"quieto": "b", "material": "s:madera|metal", "caliente": "b"},      # 27/12: `material=metal` = espadachín con la tapadera (no arde) · `caliente=si` = la tapadera nace y se mantiene al rojo
+	"goblin": {"quieto": "b", "ardiendo": "b", "arquero": "b"},      # 8/12: goblin guerrero plano; `ardiendo=si` nace ardiendo (Combate3D.arde_siempre) · 27/12: `arquero=si` = el arquero
 	# B1 de PLAN_COMBATE (22/11): guerrero con coraza de elemento (`CorazaElemento3D`); de serie, de barro (la rompe la tierra).
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
 	"chaman": {"quieto": "b"},
@@ -392,7 +392,7 @@ const ESCENA_COFRE: String = "res://arte/piezas/cofre.tscn"
 const ViajeCamaraCofre = preload("res://presentacion/viaje_camara_cofre.gd")
 
 ## 23/10: cofres de la Cueva (hoja D2). `modelo=legendario|epico` en un cofre usa su escena (misma API: cuerpo + tapa con la bisagra en el origen de la tapa).
-const ESCENAS_COFRE_CUEVA: Dictionary = {"legendario": "res://arte/piezas/cofre_legendario.tscn", "epico": "res://arte/piezas/cofre_epico.tscn"}
+const ESCENAS_COFRE_CUEVA: Dictionary = {"legendario": "res://arte/piezas/cofre_legendario.tscn", "epico": "res://arte/piezas/cofre_epico.tscn", "raro": "res://arte/piezas/cofre_raro.tscn"}
 
 const ALCANCE_COFRE: float = 2.7
 

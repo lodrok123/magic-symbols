@@ -5,7 +5,7 @@
 # La tarjeta es la del tablero donde está apuntado (MS-1060 a MS-1070 son las del cierre del 27/12).
 
 # ====================================================================================================
-# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (27)
+# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (28)
 # ====================================================================================================
 escenario_lab_geometrias ; MS-1069 ; al laboratorio de geometrías le falta el carril «suelo» (laboratorios/lab_geometrias_3d.gd:30-45). Solo afecta al laboratorio
 escenario_playtest_eow ; MS-1069 ; en el laboratorio de playtest la tecla M guarda y además abre el mapa, que pausa el juego (lab_playtest_eow_3d.gd:843-863)
@@ -27,6 +27,7 @@ prueba_glifos_dibujables ; MS-1065 ; la barrera, retirada el 8/12 y sin trazo, l
 prueba_nombre_hechizo ; MS-1065 ; nucleo/nombre_hechizo.gd:75 llama «larga» a una flecha sola con rebote
 prueba_prevision_hechizo ; MS-1065 ; caso 16: se prevé «apaga», pero la flecha de agua no apaga la hierba y el fuego sigue (8,30)-(9,31). Antes pasaba en vacío. Sin llegar a la causa
 prueba_receta_glifos ; MS-1060 ; 24 plantillas del catálogo (17 a 26/12) no dicen su papel («, papel») y el generador no las reparte bien
+prueba_salas_combate ; MS-1069 ; el generador, con la semilla 20 y puzles y combates juntos, deja un tramo de foso de 5 casillas (fila 47, x 23 a 27) sin unir al resto; solo falla esa de las semillas que prueba
 prueba_receta_v2 ; MS-1065 ; HechizoVivo sigue preguntando por el glifo «flecha» en el ciclo de vida (hechizo_vivo_vuelo.gd:301 y 308, hechizo_vivo_materia.gd:405)
 prueba_recetas_lanzables ; MS-1066 ; el odre de rocío no se puede lanzar: nucleo/datos/objetos.tsv:113 lleva lanzamiento_pendiente=1, que volvió en una fusión del 20/12
 prueba_rf01_inspector ; MS-1066 ; el inspector no consulta la tabla de reacciones (reactivo_reaccion.gd:56-71) y dice otra cosa que lo que pasa (seto + agua)

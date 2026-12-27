@@ -18,13 +18,16 @@ extends RefCounted
 ## §2.1 del plan: hongo, planta, raiz, mineral, animal, botin, consumible, pigmento, clave, ropa, glifo), `etiquetas`, `potencia`, `pila`, `uso`, `modelo` y `zona`.
 static var DATOS: Dictionary = {}
 
-## --- Calidades (PLAN_PULSO_RESONANTE §7): común gris/blanco · épico morado · legendario dorado ---
+## --- Calidades (PLAN_PULSO_RESONANTE §7): común gris/blanco · raro azul claro (27/12) · épico morado · legendario dorado ---
+## El ORDEN de `CALIDADES` es la escala de rareza (CofrePuzle.dar_botin elige por él el color del aviso).
 ## `color` pinta el borde del aviso al cogerlo y el aro del icono; `aviso_s` es lo que dura el aviso en pantalla.
 const CALIDAD_COMUN: String = "comun"
+const CALIDAD_RARO: String = "raro"
 const CALIDAD_EPICO: String = "epico"
 const CALIDAD_LEGENDARIO: String = "legendario"
 const CALIDADES: Dictionary = {
 	"comun": {"nombre": "Común", "color": Color(0.85, 0.87, 0.9), "aviso_s": 1.4},
+	"raro": {"nombre": "Raro", "color": Color(0.30, 0.68, 1.0), "aviso_s": 2.2},
 	"epico": {"nombre": "Épico", "color": Color(0.7, 0.4, 1.0), "aviso_s": 3.0},
 	"legendario": {"nombre": "Legendario", "color": Color(1.0, 0.82, 0.3), "aviso_s": 4.5},
 }

@@ -919,9 +919,9 @@ class CofrePuzle extends Node3D:
 		if _cuerpo != null:
 			_cuerpo.collision_layer = _capa0 if activa else 0
 
-	## La columna de luz de la calidad (solo épico y legendario): encendida mientras el cofre está cerrado y se ve; se apaga al abrirse.
+	## La columna de luz de la calidad (solo épico y legendario; el raro, 27/12, no lleva): encendida mientras el cofre está cerrado y se ve; se apaga al abrirse.
 	func _columna_actualizar() -> void:
-		if calidad == "" or not Objetos.CALIDADES.has(calidad):
+		if calidad == "" or calidad == Objetos.CALIDAD_RARO or not Objetos.CALIDADES.has(calidad):
 			return
 		var debe: bool = es_cerrado and modelo != null and is_inside_tree()
 		if debe and columna == null:
@@ -1120,7 +1120,7 @@ class CofrePuzle extends Node3D:
 		es_cerrado = false
 		es_abierto = true                         # antes de poner la flag: su aviso no debe tomarse por una carga de partida
 		_columna_actualizar()                     # apaga la columna de luz
-		if calidad != "" and Objetos.CALIDADES.has(calidad) and get_parent() is Node3D and is_inside_tree():
+		if calidad != "" and calidad != Objetos.CALIDAD_RARO and Objetos.CALIDADES.has(calidad) and get_parent() is Node3D and is_inside_tree():      # el raro lleva sus motas cian (Cofre3D)
 			VfxCalidad3D.motas(get_parent() as Node3D, global_position + Vector3(0.0, 1.0, 0.0), Objetos.CALIDADES[calidad]["color"], MOTAS_APERTURA, 1.4, 0.1, 2.0, 0.5)
 		_mostrar_papel()
 		botin_dado = dar_botin()

@@ -1,772 +1,776 @@
-prueba	area	tipo	padre	comprobaciones	rapida	cuarentena	veredicto	segundos
-escenario_botin	nucleo	escenario	escenario_base	37	no	-	BIEN	50
-escenario_botin_curva	nucleo	escenario	escenario_base	12	no	-	BIEN	38
-escenario_consumibles_tanda	nucleo	escenario	escenario_base	49	no	-	BIEN	45
-prueba_afinidades	nucleo	pieza	SceneTree	0	no	MS-1066	CORTADA	900
-prueba_asistencia	nucleo	pieza	SceneTree	30	no	MS-1065	MAL	20
-prueba_avisos_tinta_sonido	nucleo	pieza	prueba_elemental_jefe	4	no	-	BIEN	18
-prueba_bd	nucleo	pieza	base_prueba	55	no	-	BIEN	16
-prueba_botin	nucleo	pieza	base_prueba	81	no	-	BIEN	20
-prueba_botin_zona	nucleo	pieza	base_prueba	11	no	-	BIEN	16
-prueba_calor_contacto	nucleo	escenario	prueba_haz_sostenido	11	no	-	BIEN	34
-prueba_calor_reloj	nucleo	pieza	SceneTree	0	no	-	BIEN	16
-prueba_constantes_guion	nucleo	pieza	base_prueba	14	si	-	BIEN	20
-prueba_contacto	nucleo	escenario	escenario_base	12	no	-	BIEN	27
-prueba_contacto_fuego	nucleo	pieza	base_prueba	21	no	-	BIEN	17
-prueba_dano_tinta	nucleo	escenario	escenario_base	127	si	-	BIEN	53
-prueba_debilidades_pieza	nucleo	pieza	base_prueba	20	no	-	BIEN	17
-prueba_fase1	nucleo	pieza	SceneTree	0	no	-	BIEN	16
-prueba_fase6	nucleo	escenario	escenario_base	11	no	-	BIEN	30
-prueba_flags	nucleo	pieza	base_prueba	39	no	-	BIEN	16
-prueba_guardado_cierre	nucleo	escenario	escenario_base	55	no	-	BIEN	89
-prueba_input_map	nucleo	escenario	escenario_base	103	no	-	BIEN	35
-prueba_kit	nucleo	pieza	base_prueba	69	si	-	BIEN	18
-prueba_logica	nucleo	escenario	escenario_base	53	no	-	BIEN	38
-prueba_loot_biomas	nucleo	pieza	base_prueba	42	no	-	BIEN	17
-prueba_materia_propiedades	nucleo	pieza	base_prueba	29	no	-	BIEN	17
-prueba_materia_reactivos	nucleo	pieza	base_prueba	26	no	-	BIEN	17
-prueba_materia_v2	nucleo	pieza	base_prueba	51	si	-	BIEN	23
-prueba_misiones	nucleo	pieza	SceneTree	56	no	-	BIEN	17
-prueba_partida	nucleo	pieza	base_prueba	56	no	-	BIEN	17
-prueba_pasivas	nucleo	pieza	SceneTree	0	no	-	BIEN	18
-prueba_piezas_mejora	nucleo	pieza	base_prueba	27	no	-	BIEN	16
-prueba_recursos_elementales	nucleo	pieza	SceneTree	0	no	-	BIEN	17
-prueba_rf05_botin_causa	nucleo	pieza	base_prueba	14	no	-	BIEN	18
-prueba_tiendas	nucleo	pieza	base_prueba	19	no	-	BIEN	16
-prueba_tinta	nucleo	pieza	base_prueba	49	si	-	BIEN	16
-prueba_tinta_reaccion	nucleo	pieza	base_prueba	31	no	-	BIEN	16
-prueba_trazo_recto	nucleo	pieza	base_prueba	14	no	-	BIEN	16
-prueba_trazos_rectos	nucleo	pieza	base_prueba	45	no	-	BIEN	24
-escenario_agua_estanque	mundo	escenario	escenario_base	8	no	-	BIEN	42
-escenario_agua_tinaja	mundo	escenario	escenario_base	12	no	-	BIEN	52
-escenario_agua_tinaja_mapa	mundo	escenario	base_prueba	14	no	-	BIEN	18
-escenario_agua_vertices	mundo	escenario	escenario_base	1	no	-	BIEN	48
-escenario_ascuas_charco	mundo	escenario	escenario_base	16	no	MS-1067	MAL	31
-escenario_cauce_hondo	mundo	escenario	escenario_base	54	no	-	BIEN	93
-escenario_embarcadero	mundo	escenario	escenario_base	20	no	-	BIEN	47
-escenario_embarcadero_extendido	mundo	escenario	escenario_base	14	no	-	BIEN	31
-escenario_estados_mundo	mundo	escenario	escenario_base	47	no	-	BIEN	53
-escenario_hielo	mundo	escenario	escenario_base	13	no	-	BIEN	39
-escenario_r0	mundo	escenario	escenario_base	69	no	MS-1070	MAL	17
-prueba_accion	mundo	pieza	base_prueba	18	no	-	BIEN	17
-prueba_agua_atajos_lectura	mundo	escenario	escenario_base	7	no	-	BIEN	80
-prueba_agua_balance	mundo	pieza	base_prueba	12	si	-	BIEN	17
-prueba_agua_capa	mundo	pieza	SceneTree	21	no	-	BIEN	18
-prueba_agua_cascada_eow	mundo	escenario	escenario_base	23	no	-	BIEN	37
-prueba_agua_en_molde	mundo	pieza	SceneTree	0	no	-	BIEN	38
-prueba_agua_eow	mundo	escenario	escenario_base	41	no	-	BIEN	42
-prueba_agua_erosion_apagada	mundo	pieza	SceneTree	0	no	-	BIEN	0
-prueba_agua_esquinas	mundo	pieza	base_prueba	8	no	-	BIEN	16
-prueba_agua_filtro	mundo	escenario	escenario_base	65	no	-	BIEN	42
-prueba_agua_flujo	mundo	pieza	SceneTree	0	no	-	BIEN	16
-prueba_agua_hz_cauce	mundo	pieza	base_prueba	5	no	-	BIEN	18
-prueba_agua_lava	mundo	escenario	escenario_base	79	no	-	BIEN	39
-prueba_agua_referencia	mundo	pieza	SceneTree	0	no	-	BIEN	16
-prueba_agua_referencia_jugable	mundo	escenario	escenario_base	20	no	MS-1070	MAL	38
-prueba_agua_sim	mundo	pieza	base_prueba	68	si	-	BIEN	26
-prueba_agua_vapor_completo	mundo	pieza	SceneTree	25	no	-	BIEN	16
-prueba_agua_vapor_completo_escena	mundo	pieza	SceneTree	9	no	-	BIEN	16
-prueba_agua_vaso_estable	mundo	pieza	base_prueba	20	no	-	BIEN	18
-prueba_agua_w0	mundo	pieza	base_prueba	34	no	-	BIEN	17
-prueba_atajos_quimica	mundo	escenario	escenario_base	1	no	MS-1070	MAL	16
-prueba_bloque_b_suelo	mundo	pieza	base_prueba	73	no	-	BIEN	16
-prueba_camino_transitable	mundo	pieza	base_nivel_andado	4	no	MS-1070	MAL	17
-prueba_caminos	mundo	pieza	base_prueba	32	no	-	BIEN	17
-prueba_cauce	mundo	pieza	base_prueba	9	no	-	BIEN	17
-prueba_cobertura_vapor	mundo	pieza	base_prueba	16	no	-	BIEN	16
-prueba_colisiones_mapa	mundo	escenario	escenario_base	4	no	MS-1068	MAL	593
-prueba_colisiones_proporcion	mundo	pieza	SceneTree	2	no	MS-1068	MAL	17
-prueba_cuestas	mundo	escenario	prueba_puzles_fisica	53	no	-	BIEN	735
-prueba_escaleras_lab	mundo	escenario	escenario_base	5	no	-	BIEN	37
-prueba_estados_mundo	mundo	pieza	base_prueba	147	no	-	BIEN	17
-prueba_estados_suelo	mundo	pieza	base_prueba	32	no	-	BIEN	16
-prueba_fuente_finita	mundo	pieza	base_prueba	9	no	-	BIEN	16
-prueba_gm_cauces	mundo	escenario	escenario_base	21	no	-	BIEN	83
-prueba_humedad	mundo	escenario	escenario_base	22	si	-	BIEN	29
-prueba_ia_fuego_obstaculos	mundo	escenario	escenario_base	27	no	-	BIEN	47
-prueba_impacto_arbusto	mundo	escenario	escenario_base	9	no	-	BIEN	40
-prueba_lab_agua_referencia	mundo	pieza	base_prueba	8	no	-	BIEN	46
-prueba_labio_cauce	mundo	escenario	escenario_base	57	no	-	BIEN	36
-prueba_muestrario_quimica	mundo	escenario	escenario_base	38	no	-	BIEN	173
-prueba_mundo	mundo	pieza	SceneTree	30	no	-	BIEN	17
-prueba_mundo_tanda3	mundo	escenario	escenario_base	94	no	-	BIEN	43
-prueba_ocupacion	mundo	pieza	base_prueba	23	no	-	BIEN	16
-prueba_pendientes_esquina	mundo	pieza	base_prueba	11	no	-	BIEN	16
-prueba_quimica_agua	mundo	escenario	prueba_quimica_entorno	51	no	-	BIEN	48
-prueba_quimica_entorno	mundo	escenario	escenario_base	81	no	-	BIEN	46
-prueba_r8_microclima	mundo	pieza	base_prueba	25	no	-	BIEN	17
-prueba_reacciones_entorno_suelo	mundo	pieza	base_prueba	47	no	-	BIEN	19
-prueba_recolectables_azar	mundo	escenario	escenario_base	36	no	-	BIEN	104
-prueba_reloj_estados	mundo	pieza	base_prueba	65	no	-	BIEN	17
-prueba_riqueza_suelo	mundo	escenario	escenario_base	10	no	-	BIEN	60
-prueba_rocas_estilizadas	mundo	pieza	SceneTree	30	no	-	BIEN	17
-prueba_segada	mundo	pieza	base_prueba	12	no	-	BIEN	17
-prueba_suelo_impactos	mundo	escenario	escenario_base	47	no	-	BIEN	40
-prueba_terreno	mundo	pieza	base_prueba	57	no	-	BIEN	16
-escenario_barrera	magia	escenario	escenario_base	9	no	-	BIEN	38
-escenario_conjuro	magia	escenario	escenario_base	24	no	-	BIEN	38
-escenario_lab_hechizos	magia	escenario	escenario_base	260	no	MS-1070	MAL	711
-escenario_matriz_formas	magia	escenario	escenario_base	0	no	-	BIEN	592
-escenario_prevision_casteo	magia	escenario	escenario_base	13	no	-	BIEN	38
-escenario_sintesis	magia	escenario	escenario_base	19	no	MS-1066	MAL	33
-prueba_activacion	magia	pieza	base_prueba	5	no	-	BIEN	17
-prueba_agua_hechizos	magia	pieza	base_prueba	18	no	-	BIEN	21
-prueba_barrera	magia	pieza	base_prueba	34	no	-	BIEN	16
-prueba_barrera_legible	magia	pieza	base_prueba	15	no	-	BIEN	16
-prueba_barrera_tierra_plataforma	magia	escenario	escenario_base	10	no	-	BIEN	33
-prueba_barrido_hechizos	magia	pieza	SceneTree	3	no	-	BIEN	670
-prueba_bloque_b5_c3	magia	escenario	escenario_base	71	no	MS-1070	MAL	38
-prueba_bloque_c	magia	escenario	escenario_base	62	no	-	BIEN	43
-prueba_campos_ejecutados	magia	pieza	base_prueba	4	si	-	BIEN	40
-prueba_casillas_hechizo	magia	escenario	prueba_prevision_reaccion	2	no	-	BIEN	32
-prueba_casillas_posicion	magia	escenario	escenario_base	18	no	-	BIEN	37
-prueba_catalogo_hechizos	magia	escenario	escenario_base	6	no	MS-1065	MAL	38
-prueba_cobro_sin_efecto	magia	escenario	escenario_base	4	no	-	BIEN	29
-prueba_construccion_unica	magia	escenario	escenario_base	19	no	MS-1065	MAL	35
-prueba_contacto_formas	magia	pieza	prueba_haz_corte_enemigos	9	no	-	BIEN	16
-prueba_ejecucion_combinaciones	magia	pieza	SceneTree	34	si	-	BIEN	77
-prueba_en_punto_proyectil	magia	escenario	escenario_base	29	si	-	BIEN	39
-prueba_escudo_barrera	magia	escenario	escenario_base	17	no	-	BIEN	37
-prueba_eventos_hechizo	magia	pieza	base_prueba	19	no	-	BIEN	161
-prueba_fantasmas_hechizos	magia	pieza	medir_impacto_hechizos	2	no	MS-1068	CORTADA	900
-prueba_fichas_glifo	magia	pieza	base_prueba	30	no	-	BIEN	23
-prueba_formas_interaccion	magia	escenario	escenario_matriz_formas	26	no	-	BIEN	74
-prueba_gas_haz	magia	pieza	SceneTree	29	no	-	BIEN	16
-prueba_geometria	magia	pieza	base_prueba	9	no	-	BIEN	16
-prueba_glifo_comun	magia	escenario	prueba_trayectorias	10	no	-	BIEN	41
-prueba_glifo_equipado	magia	pieza	base_prueba	58	no	-	BIEN	24
-prueba_glifo_suelo	magia	escenario	escenario_base	81	no	-	BIEN	40
-prueba_glifos_dibujables	magia	pieza	SceneTree	3	no	MS-1065	MAL	17
-prueba_glifos_nuevos	magia	pieza	base_prueba	53	no	-	BIEN	21
-prueba_grados_sintesis	magia	pieza	SceneTree	0	no	-	BIEN	16
-prueba_grimorio	magia	pieza	base_prueba	10	no	-	BIEN	16
-prueba_haz	magia	pieza	base_prueba	50	si	-	BIEN	17
-prueba_haz_corte_escudo	magia	pieza	base_prueba	18	no	-	-	-
-prueba_haz_corto	magia	pieza	SceneTree	27	no	-	-	-
-prueba_haz_fuego_ideas	magia	pieza	SceneTree	50	no	-	BIEN	19
-prueba_haz_glifos	magia	pieza	base_prueba	20	no	-	-	-
-prueba_haz_masa	magia	pieza	SceneTree	16	no	-	BIEN	17
-prueba_haz_puzles_02	magia	escenario	escenario_base	7	no	-	BIEN	70
-prueba_haz_sostenido	magia	escenario	escenario_base	35	no	-	BIEN	39
-prueba_haz_sostenido_proto	magia	escenario	escenario_base	9	no	-	BIEN	60
-prueba_haz_tamano	magia	escenario	prueba_haz_gas_viento_rayo	18	no	-	BIEN	17
-prueba_hechizo	magia	pieza	SceneTree	114	si	-	BIEN	25
-prueba_hechizo_golden	magia	pieza	SceneTree	0	si	-	BIEN	52
-prueba_hechizo_vivo	magia	pieza	base_prueba	72	si	-	BIEN	19
-prueba_lanzamiento_rapido	magia	escenario	escenario_base	66	no	-	BIEN	41
-prueba_laxe_rebote	magia	pieza	base_nivel_andado	10	no	-	BIEN	76
-prueba_magma_haz_juego	magia	pieza	captura_vfx_en_juego	10	no	-	BIEN	49
-prueba_materia_lanzador	magia	pieza	base_prueba	21	no	-	BIEN	17
-prueba_nombre_hechizo	magia	pieza	base_prueba	17	no	MS-1065	MAL	17
-prueba_piedra_tierra	magia	escenario	escenario_base	46	no	-	BIEN	32
-prueba_plataforma_tierra	magia	escenario	escenario_base	28	no	-	BIEN	34
-prueba_posicion_agua	magia	escenario	escenario_base	28	no	-	BIEN	37
-prueba_posicion_controlada	magia	pieza	SceneTree	47	no	-	BIEN	28
-prueba_posicion_pies	magia	escenario	escenario_base	26	no	-	BIEN	44
-prueba_prevision_casteo	magia	pieza	SceneTree	0	no	-	BIEN	17
-prueba_prevision_hechizo	magia	escenario	escenario_base	68	no	MS-1065	MAL	57
-prueba_proyectil_solidez	magia	pieza	base_prueba	6	si	-	BIEN	19
-prueba_puente_sin_barrera	magia	escenario	escenario_base	35	no	-	BIEN	34
-prueba_pulso	magia	pieza	base_prueba	59	si	-	BIEN	17
-prueba_rebote_guia	magia	escenario	escenario_base	1	no	-	BIEN	67
-prueba_receta_v2	magia	pieza	SceneTree	123	no	MS-1065	MAL	35
-prueba_recetas_lanzables	magia	pieza	SceneTree	13	no	MS-1066	MAL	16
-prueba_reglas_glifos	magia	pieza	base_prueba	69	no	-	BIEN	20
-prueba_resumen_hechizo	magia	escenario	escenario_base	25	no	-	BIEN	37
-prueba_sintesis	magia	pieza	base_prueba	131	no	-	BIEN	16
-prueba_sintesis_elemental	magia	pieza	SceneTree	0	no	-	BIEN	16
-prueba_tamano_proyectil	magia	pieza	base_prueba	18	no	-	BIEN	16
-prueba_tierra_agua	magia	escenario	escenario_base	8	no	-	BIEN	38
-prueba_tierra_columna	magia	escenario	escenario_base	10	no	-	BIEN	38
-prueba_tierra_losa	magia	escenario	escenario_base	9	no	MS-1065	MAL	39
-prueba_tierra_se_hunde	magia	escenario	escenario_base	19	no	-	BIEN	42
-prueba_tierra_sima	magia	escenario	escenario_base	20	no	-	BIEN	40
-prueba_toque_basico	magia	escenario	escenario_base	40	no	-	BIEN	37
-prueba_trayectoria_flecha	magia	escenario	prueba_trayectorias	9	no	-	BIEN	60
-prueba_trayectorias	magia	escenario	escenario_base	21	si	-	BIEN	39
-prueba_vena_recta_haz	magia	escenario	escenario_base	11	no	-	BIEN	34
-escenario_balsa_escora	objetos	escenario	escenario_base	17	no	-	BIEN	30
-escenario_balsa_viga	objetos	escenario	escenario_base	17	no	-	BIEN	30
-escenario_catalogo_demo	objetos	escenario	catalogo_jugar	46	no	-	BIEN	120
-escenario_catalogo_molino	objetos	escenario	escenario_base	15	no	-	BIEN	205
-escenario_catalogo_nuevos	objetos	escenario	escenario_base	62	no	-	BIEN	125
-escenario_catalogo_puzles	objetos	escenario	escenario_base	16	no	-	BIEN	75
-escenario_enlace_puzle_cofre	objetos	escenario	escenario_base	15	no	-	BIEN	43
-escenario_lab_geometrias	objetos	escenario	escenario_base	38	no	MS-1069	MAL	66
-escenario_lostcave_puzles	objetos	escenario	escenario_base	39	no	-	BIEN	42
-escenario_matriz_reactivos	objetos	escenario	escenario_base	4	no	MS-1070	MAL	600
-escenario_mazo_colgado	objetos	escenario	escenario_base	18	no	-	BIEN	29
-escenario_molino_giro	objetos	escenario	escenario_base	23	no	-	BIEN	71
-escenario_puente_tablas	objetos	escenario	escenario_base	17	no	-	BIEN	43
-escenario_puzles_agua	objetos	escenario	escenario_base	58	no	-	BIEN	361
-escenario_puzles_agua_nuevos	objetos	escenario	escenario_base	35	no	-	BIEN	152
-escenario_puzles_agua_nuevos_botones	objetos	escenario	escenario_puzles_agua_nuevos	0	no	-	BIEN	106
-escenario_puzles_agua_tanda2	objetos	escenario	escenario_base	52	no	-	BIEN	256
-escenario_puzles_agua_tanda2_botones	objetos	escenario	escenario_puzles_agua_tanda2	0	no	-	BIEN	234
-escenario_puzles_fuego	objetos	escenario	escenario_base	66	no	-	BIEN	112
-escenario_puzles_fuego_botones	objetos	escenario	escenario_puzles_fuego	0	no	-	BIEN	95
-escenario_puzles_fuego_nuevos	objetos	escenario	escenario_base	90	no	-	BIEN	105
-escenario_puzles_fuego_nuevos_botones	objetos	escenario	escenario_puzles_fuego_nuevos	0	no	-	BIEN	53
-escenario_puzles_fuego_nuevos_muro	objetos	escenario	escenario_puzles_fuego_nuevos	0	no	MS-1068	MAL	75
-escenario_puzles_fuego_tanda2	objetos	escenario	escenario_base	83	no	MS-1070	MAL	222
-escenario_puzles_fuego_tanda2_botones	objetos	escenario	escenario_puzles_fuego_tanda2	0	no	-	BIEN	97
-escenario_puzles_tierra	objetos	escenario	escenario_base	109	no	-	BIEN	180
-escenario_puzles_tierra_botones	objetos	escenario	escenario_puzles_tierra	0	no	-	BIEN	154
-escenario_recogibles	objetos	escenario	escenario_base	10	no	-	BIEN	37
-escenario_sala_empuje	objetos	escenario	escenario_cueva_resonante	69	no	-	BIEN	51
-escenario_telarana	objetos	escenario	escenario_base	9	no	-	BIEN	38
-escenario_torno_contrapeso	objetos	escenario	escenario_base	21	no	-	BIEN	32
-escenario_torno_marchas	objetos	escenario	escenario_base	20	no	-	BIEN	40
-prueba_apoyo_zarcillos	objetos	pieza	SceneTree	0	no	-	BIEN	16
-prueba_arte_entorno	objetos	pieza	base_prueba	53	no	-	BIEN	18
-prueba_atril	objetos	escenario	escenario_base	49	no	-	BIEN	44
-prueba_balsa_fisica	objetos	pieza	SceneTree	0	no	-	BIEN	16
-prueba_barril_explosion	objetos	escenario	escenario_base	74	no	-	BIEN	51
-prueba_bugs_logicos	objetos	pieza	base_prueba	20	no	-	BIEN	16
-prueba_buscar_vaiven	objetos	escenario	escenario_base	2	no	-	BIEN	49
-prueba_camara_puertas	objetos	escenario	escenario_base	6	no	-	BIEN	42
-prueba_canal_tinaja	objetos	pieza	base_prueba	21	no	-	BIEN	51
-prueba_cerrojos	objetos	escenario	escenario_base	48	no	-	BIEN	48
-prueba_choques	objetos	escenario	escenario_base	53	no	-	BIEN	41
-prueba_cofre_cerrado	objetos	pieza	base_prueba	8	no	-	BIEN	18
-prueba_cofre_estados	objetos	pieza	base_prueba	17	no	-	BIEN	19
-prueba_cofre_vagoneta_proto	objetos	escenario	escenario_base	1	no	-	BIEN	54
-prueba_cofres_ceremonia	objetos	pieza	SceneTree	0	no	-	BIEN	25
-prueba_colision_contorno	objetos	pieza	SceneTree	11	no	-	BIEN	14
-prueba_colisiones_forma	objetos	pieza	SceneTree	33	si	-	BIEN	16
-prueba_colmena_cuerda_visual	objetos	pieza	SceneTree	0	no	-	BIEN	18
-prueba_combustion_objetos	objetos	pieza	SceneTree	0	no	-	BIEN	19
-prueba_conexiones_combinaciones	objetos	pieza	catalogo_jugar	33	no	-	BIEN	318
-prueba_conexiones_puzle	objetos	pieza	SceneTree	0	no	-	BIEN	48
-prueba_conjuntos_mecanicos	objetos	pieza	SceneTree	0	no	-	BIEN	23
-prueba_contorno_altura	objetos	pieza	base_prueba	15	no	-	BIEN	16
-prueba_cuerda_mecha	objetos	pieza	base_prueba	30	no	-	-	-
-prueba_eco	objetos	escenario	escenario_base	24	no	-	BIEN	40
-prueba_embudo_no_moja	objetos	escenario	escenario_base	4	no	-	BIEN	32
-prueba_enredadera_bloqueo	objetos	pieza	SceneTree	10	no	-	BIEN	17
-prueba_enredadera_cofre_v6	objetos	pieza	base_prueba	43	no	-	BIEN	17
-prueba_fase5	objetos	escenario	escenario_base	12	no	-	BIEN	29
-prueba_fase7	objetos	escenario	escenario_base	6	no	-	BIEN	35
-prueba_feedback_objeto	objetos	pieza	SceneTree	0	no	-	BIEN	16
-prueba_flotador	objetos	pieza	base_prueba	27	no	-	BIEN	59
-prueba_fuego	objetos	pieza	base_prueba	36	no	-	BIEN	18
-prueba_gatipedro_habilidades	objetos	pieza	base_prueba	74	no	-	-	-
-prueba_gotera	objetos	escenario	escenario_base	16	no	-	BIEN	56
-prueba_hielo	objetos	pieza	base_prueba	34	no	-	BIEN	24
-prueba_ideas_totk	objetos	pieza	base_prueba	37	no	-	BIEN	17
-prueba_ideas_totk_2	objetos	pieza	base_prueba	21	no	-	BIEN	17
-prueba_jambas_puerta	objetos	escenario	escenario_base	10	no	-	BIEN	27
-prueba_jarron_cargado	objetos	escenario	escenario_base	86	no	-	BIEN	52
-prueba_lab_fisicas	objetos	pieza	SceneTree	17	no	-	BIEN	37
-prueba_lab_troncos	objetos	pieza	SceneTree	0	no	-	BIEN	47
-prueba_logica_sala	objetos	escenario	escenario_base	16	no	-	BIEN	36
-prueba_mapa_abierto	objetos	escenario	escenario_base	99	no	-	BIEN	39
-prueba_materia_reactivos_2	objetos	pieza	base_prueba	46	no	-	BIEN	18
-prueba_materia_reactivos_3	objetos	pieza	base_prueba	42	no	-	BIEN	18
-prueba_muestrario_ideas2	objetos	escenario	escenario_base	12	no	-	BIEN	85
-prueba_muestrario_rayo	objetos	escenario	escenario_base	10	no	-	BIEN	86
-prueba_muestrario_tinaja	objetos	escenario	escenario_base	8	no	-	BIEN	72
-prueba_muro_agrietado	objetos	pieza	base_prueba	10	no	-	BIEN	18
-prueba_muro_agua_delante	objetos	pieza	base_prueba	7	no	-	BIEN	27
-prueba_muro_geometria	objetos	pieza	SceneTree	98	no	-	BIEN	17
-prueba_muro_rejilla	objetos	pieza	SceneTree	6	no	-	BIEN	17
-prueba_muro_viaja	objetos	pieza	SceneTree	24	no	-	BIEN	40
-prueba_muros_alineacion	objetos	pieza	SceneTree	8	no	-	BIEN	12
-prueba_papeles	objetos	pieza	base_prueba	61	no	-	BIEN	17
-prueba_peso_cajas	objetos	pieza	SceneTree	54	no	-	BIEN	17
-prueba_pesos_colgantes	objetos	escenario	escenario_base	28	no	-	BIEN	32
-prueba_piezas_puzle_modelos	objetos	pieza	base_prueba	35	no	-	BIEN	17
-prueba_presa_tierra	objetos	escenario	escenario_base	22	no	-	BIEN	83
-prueba_principios_fase0	objetos	escenario	escenario_base	25	no	-	BIEN	45
-prueba_puente_levadizo	objetos	escenario	escenario_base	7	no	-	BIEN	62
-prueba_puente_raices	objetos	pieza	base_prueba	32	no	-	BIEN	22
-prueba_puente_seco	objetos	escenario	escenario_base	11	no	-	BIEN	88
-prueba_puente_zarcillos	objetos	pieza	base_prueba	56	no	-	BIEN	23
-prueba_puentes_orientacion	objetos	escenario	escenario_base	4	no	-	BIEN	38
-prueba_puerta_ladera	objetos	escenario	escenario_base	12	no	-	BIEN	66
-prueba_puerta_terrazas	objetos	escenario	escenario_base	23	no	-	-	-
-prueba_puertas_cierran	objetos	escenario	escenario_base	18	no	-	BIEN	73
-prueba_puzle	objetos	pieza	base_prueba	53	no	-	BIEN	17
-prueba_puzle_condiciones	objetos	pieza	base_prueba	52	no	-	BIEN	17
-prueba_puzle_logro_registro	objetos	pieza	SceneTree	13	no	-	BIEN	16
-prueba_puzles_concepto	objetos	escenario	escenario_base	54	no	-	BIEN	96
-prueba_puzles_fisica	objetos	escenario	escenario_base	57	no	-	BIEN	652
-prueba_r9_carga_retorno	objetos	pieza	base_prueba	17	no	-	BIEN	17
-prueba_raices_magia	objetos	escenario	escenario_base	3	no	-	BIEN	77
-prueba_rama_colmena	objetos	pieza	SceneTree	0	no	-	BIEN	0
-prueba_rayo_o_muro	objetos	escenario	escenario_base	38	no	-	BIEN	30
-prueba_reaccion_seta	objetos	pieza	SceneTree	0	no	-	BIEN	16
-prueba_reacciones_entorno_objetos	objetos	pieza	base_prueba	113	no	-	BIEN	17
-prueba_revision_puzles	objetos	escenario	escenario_base	54	no	MS-1064	MAL	29
-prueba_rf02_combustion	objetos	pieza	base_prueba	18	no	-	BIEN	17
-prueba_rf04_partes	objetos	pieza	base_prueba	21	no	-	BIEN	17
-prueba_rf06_cruce_agua	objetos	pieza	base_prueba	6	no	-	BIEN	47
-prueba_rf07_molino_embrague	objetos	pieza	base_prueba	10	no	-	BIEN	16
-prueba_rf08_conduccion	objetos	pieza	base_prueba	21	no	-	BIEN	16
-prueba_rf09_arbol_talable	objetos	pieza	base_prueba	15	no	-	BIEN	17
-prueba_rocas_empujables	objetos	escenario	escenario_sala_empuje	61	no	-	BIEN	54
-prueba_rostro_giamonios	objetos	escenario	escenario_base	17	no	-	BIEN	26
-prueba_sala_cerrada	objetos	pieza	base_prueba	47	no	-	BIEN	17
-prueba_salida_con_reja	objetos	escenario	escenario_base	8	no	-	BIEN	28
-prueba_senuelos	objetos	escenario	escenario_base	15	no	-	BIEN	34
-prueba_sogas_arden	objetos	escenario	escenario_base	26	no	-	-	-
-prueba_tierra_peso	objetos	escenario	escenario_base	13	no	-	BIEN	38
-prueba_tinaja_fragil	objetos	pieza	SceneTree	12	no	-	BIEN	16
-prueba_totem_relieves	objetos	escenario	escenario_base	10	no	-	BIEN	28
-prueba_trampas_mecanicas_ruinas	objetos	escenario	escenario_base	26	no	-	BIEN	17
-prueba_trampas_pared	objetos	escenario	escenario_base	83	no	MS-1070	MAL	118
-prueba_tronco_puente	objetos	escenario	escenario_base	38	no	-	BIEN	46
-prueba_vasos_comunicantes	objetos	escenario	escenario_base	18	no	MS-1070	MAL	45
-prueba_vena_recta	objetos	escenario	escenario_base	22	no	-	BIEN	30
-prueba_viaje_camara_cofre	objetos	escenario	escenario_base	48	no	-	BIEN	31
-prueba_viento_troncos	objetos	escenario	escenario_base	2	no	-	BIEN	51
-escenario_arena_combate	enemigos	escenario	escenario_base	19	no	-	BIEN	47
-escenario_coca	enemigos	escenario	escenario_base	64	no	-	BIEN	43
-escenario_coca_lago	enemigos	escenario	escenario_base	67	no	MS-1070	MAL	44
-escenario_coca_sin_agua	enemigos	escenario	escenario_base	21	no	MS-1070	MAL	47
-escenario_coordinar	enemigos	escenario	escenario_base	4	no	-	BIEN	38
-escenario_cuerpo_grande	enemigos	escenario	escenario_base	9	no	-	BIEN	27
-escenario_dragon_jefe	enemigos	escenario	escenario_base	34	no	-	BIEN	45
-escenario_sala_golem	enemigos	escenario	escenario_base	18	no	MS-1063	MAL	32
-escenario_sala_limo	enemigos	escenario	escenario_base	20	no	MS-1065	MAL	32
-escenario_sale_al_encuentro	enemigos	escenario	escenario_base	10	no	-	BIEN	33
-escenario_verraco	enemigos	escenario	escenario_base	36	no	-	BIEN	33
-prueba_adaptacion_norn	enemigos	pieza	SceneTree	0	no	-	BIEN	17
-prueba_animaciones_chaman_druida	enemigos	pieza	SceneTree	33	no	-	-	-
-prueba_asesino_sigilo	enemigos	pieza	SceneTree	22	no	-	BIEN	18
-prueba_ataques_avisados	enemigos	escenario	escenario_base	42	no	MS-1067	MAL	43
-prueba_aviso_carga	enemigos	escenario	escenario_base	13	no	-	BIEN	37
-prueba_avisos_naturales	enemigos	pieza	prueba_elemental_jefe	5	no	-	BIEN	17
-prueba_bestias_identidad	enemigos	escenario	escenario_base	30	no	-	BIEN	29
-prueba_bloque_b_enemigo	enemigos	escenario	escenario_base	106	no	-	BIEN	40
-prueba_bloque_enemigos	enemigos	escenario	escenario_sala_empuje	42	no	-	BIEN	42
-prueba_buscar_enemigos	enemigos	escenario	escenario_base	4	no	-	BIEN	49
-prueba_canouro_completo	enemigos	escenario	escenario_base	72	no	MS-1067	MAL	41
-prueba_canouro_fase_1	enemigos	escenario	escenario_base	11	no	-	BIEN	29
-prueba_canouro_gestos	enemigos	escenario	escenario_base	33	no	-	-	-
-prueba_canouro_jefe_fases	enemigos	escenario	escenario_base	20	no	-	BIEN	36
-prueba_canouro_jefe_glifos	enemigos	escenario	escenario_base	31	no	-	BIEN	44
-prueba_canouro_pulido	enemigos	escenario	escenario_base	21	no	-	BIEN	38
-prueba_canouro_rio	enemigos	escenario	escenario_base	5	no	-	BIEN	35
-prueba_canouro_ruta	enemigos	escenario	escenario_base	47	no	-	BIEN	109
-prueba_canouro_v2	enemigos	escenario	prueba_bosque_02_recorrido	42	no	MS-1067	MAL	57
-prueba_chaman_combate	enemigos	escenario	escenario_base	43	no	-	BIEN	35
-prueba_chaman_v2	enemigos	escenario	escenario_base	57	no	-	BIEN	35
-prueba_columna_jefe	enemigos	pieza	base_prueba	25	no	-	BIEN	21
-prueba_combates_rehechos	enemigos	pieza	captura_salas_montados	10	no	MS-1070	MAL	17
-prueba_contrato_enemigo	enemigos	pieza	SceneTree	30	no	-	BIEN	17
-prueba_coraza_elemento	enemigos	escenario	escenario_base	13	no	-	BIEN	38
-prueba_druida	enemigos	escenario	escenario_base	50	no	-	-	-
-prueba_elemental_jefe	enemigos	pieza	SceneTree	183	no	-	BIEN	20
-prueba_elemental_pesado	enemigos	pieza	base_prueba	35	no	-	BIEN	17
-prueba_elemental_v2	enemigos	pieza	base_prueba	58	no	-	BIEN	17
-prueba_empujado_goblin	enemigos	pieza	base_prueba	28	no	-	BIEN	21
-prueba_empuje_masa	enemigos	escenario	escenario_base	11	no	-	BIEN	39
-prueba_encargo_marimanta	enemigos	pieza	SceneTree	29	no	MS-1067	MAL	127
-prueba_enganche_chaman_druida	enemigos	escenario	escenario_base	43	no	-	-	-
-prueba_escudo	enemigos	pieza	base_prueba	82	no	-	BIEN	17
-prueba_escudo_goblin	enemigos	pieza	base_prueba	53	no	-	BIEN	18
-prueba_feedback_combate	enemigos	escenario	prueba_prevision_hechizo	38	no	-	BIEN	36
-prueba_gatipedro_conducta	enemigos	pieza	base_prueba	44	no	-	-	-
-prueba_gatipedro_sal	enemigos	escenario	escenario_base	16	no	-	-	-
-prueba_gatopedro	enemigos	pieza	base_prueba	31	no	-	BIEN	17
-prueba_goblin_asesino	enemigos	pieza	SceneTree	62	no	-	BIEN	18
-prueba_goblin_base	enemigos	pieza	SceneTree	21	no	-	BIEN	16
-prueba_golem_anim	enemigos	pieza	SceneTree	0	no	-	BIEN	1
-prueba_golem_combate	enemigos	escenario	escenario_base	81	no	-	BIEN	36
-prueba_haz_corte_enemigos	enemigos	pieza	base_prueba	22	no	-	BIEN	17
-prueba_haz_loberno_02	enemigos	escenario	escenario_base	12	no	-	BIEN	59
-prueba_ia_goblin_arquero	enemigos	escenario	escenario_base	35	no	-	-	-
-prueba_ia_goblin_guerrero	enemigos	escenario	escenario_base	47	no	-	-	-
-prueba_jabali_muro_fuego	enemigos	escenario	escenario_base	3	no	-	BIEN	27
-prueba_lab_dummy_estados	enemigos	pieza	SceneTree	16	no	-	BIEN	18
-prueba_lab_gato_marcha	enemigos	pieza	base_prueba	19	no	-	BIEN	18
-prueba_lesmas_generador	enemigos	pieza	SceneTree	0	no	-	BIEN	21
-prueba_limo_combate	enemigos	escenario	escenario_base	87	no	-	BIEN	52
-prueba_limo_visual	enemigos	pieza	base_prueba	57	no	-	BIEN	71
-prueba_linea_mira	enemigos	escenario	escenario_base	52	no	-	BIEN	58
-prueba_loberno_salto	enemigos	escenario	escenario_base	68	no	-	BIEN	45
-prueba_marimanta	enemigos	pieza	SceneTree	32	no	-	BIEN	17
-prueba_mouro_compana	enemigos	pieza	base_prueba	135	no	-	BIEN	22
-prueba_muerte_elemento	enemigos	escenario	prueba_sensacion_2	68	no	-	BIEN	45
-prueba_naturaleza_chaman	enemigos	escenario	escenario_base	50	no	-	BIEN	31
-prueba_norn_laboratorio	enemigos	pieza	SceneTree	20	no	-	BIEN	17
-prueba_norn_poc	enemigos	pieza	SceneTree	29	no	-	BIEN	0
-prueba_patrulla_ruta	enemigos	pieza	base_prueba	17	no	-	BIEN	19
-prueba_presion_goblin	enemigos	escenario	escenario_base	27	no	MS-1063	MAL	42
-prueba_pt_ia_goblins	enemigos	escenario	escenario_base	12	no	-	-	-
-prueba_ptcombate2	enemigos	escenario	escenario_base	47	no	-	BIEN	41
-prueba_ptcombate3	enemigos	escenario	escenario_base	35	no	-	BIEN	33
-prueba_ptcombate4	enemigos	escenario	escenario_base	33	no	-	BIEN	30
-prueba_rastro_limo	enemigos	escenario	escenario_base	8	no	-	BIEN	44
-prueba_reaccion_enemigos	enemigos	pieza	SceneTree	14	no	-	BIEN	16
-prueba_reacciones_entorno_enemigo	enemigos	escenario	escenario_base	83	no	-	BIEN	39
-prueba_recogibles_combate	enemigos	pieza	base_prueba	46	no	-	BIEN	18
-prueba_reintento_jefes	enemigos	escenario	escenario_base	18	no	-	BIEN	28
-prueba_revision_goblin	enemigos	pieza	prueba_correcciones_revision_jugadora	0	no	-	BIEN	17
-prueba_ritmo_goblin	enemigos	escenario	escenario_base	33	no	-	BIEN	51
-prueba_santa_compana	enemigos	pieza	SceneTree	15	no	-	BIEN	18
-prueba_secuencia_jefe_elemental	enemigos	escenario	escenario_base	90	no	-	BIEN	49
-prueba_vibora_combate	enemigos	escenario	escenario_base	61	no	-	BIEN	63
-prueba_vibora_surco	enemigos	escenario	escenario_base	52	no	-	BIEN	46
-prueba_vibora_viva	enemigos	escenario	escenario_base	17	no	-	-	-
-escenario_buffer_golpe	jugador	escenario	escenario_base	15	no	-	BIEN	42
-escenario_feedback_jugadora	jugador	escenario	escenario_base	22	no	-	BIEN	28
-escenario_muerte	jugador	escenario	escenario_base	18	no	-	BIEN	37
-escenario_reintentar	jugador	escenario	escenario_base	18	no	-	BIEN	33
-escenario_subir_sin_salto	jugador	escenario	escenario_base	6	no	-	BIEN	51
-prueba_andar_pegado_pared	jugador	escenario	escenario_base	2	no	-	BIEN	32
-prueba_apoyos	jugador	pieza	SceneTree	0	no	-	BIEN	16
-prueba_apuntado	jugador	escenario	prueba_prevision_reaccion	37	no	-	BIEN	35
-prueba_arquero_equipo	jugador	pieza	SceneTree	21	no	-	BIEN	18
-prueba_bloqueo_escudos	jugador	escenario	escenario_base	31	no	-	-	-
-prueba_caminar	jugador	escenario	escenario_base	129	no	-	BIEN	48
-prueba_cast_fase_a	jugador	escenario	escenario_base	44	no	-	BIEN	40
-prueba_cast_points	jugador	escenario	escenario_base	78	no	-	BIEN	43
-prueba_conjuro_ual	jugador	pieza	SceneTree	23	no	-	BIEN	21
-prueba_correcciones_revision_jugadora	jugador	pieza	SceneTree	0	no	-	BIEN	18
-prueba_elfo_base	jugador	pieza	SceneTree	18	no	-	BIEN	17
-prueba_enganches_animacion	jugador	pieza	SceneTree	18	no	-	BIEN	22
-prueba_estados_anim	jugador	pieza	SceneTree	48	no	-	BIEN	26
-prueba_galeria_ual	jugador	pieza	SceneTree	7	no	-	BIEN	57
-prueba_golpe	jugador	pieza	SceneTree	2	no	-	BIEN	16
-prueba_golpe_cuerpo	jugador	escenario	escenario_base	59	no	-	BIEN	43
-prueba_golpe_seco	jugador	escenario	escenario_base	11	no	-	BIEN	35
-prueba_guardia	jugador	escenario	escenario_base	135	no	-	BIEN	47
-prueba_guardia_tiempo	jugador	pieza	base_prueba	1	no	-	BIEN	66
-prueba_jugadora_base	jugador	pieza	SceneTree	56	no	-	BIEN	18
-prueba_jugadora_intermedia	jugador	escenario	escenario_base	15	no	-	BIEN	35
-prueba_lab_cast_points	jugador	pieza	SceneTree	19	no	-	BIEN	34
-prueba_lab_humanoide	jugador	pieza	SceneTree	39	no	-	BIEN	23
-prueba_lab_jugadora	jugador	pieza	SceneTree	15	no	-	BIEN	19
-prueba_marcha_animales	jugador	escenario	escenario_base	35	no	-	BIEN	78
-prueba_movimiento_jugadora	jugador	escenario	escenario_base	40	no	-	BIEN	51
-prueba_nado_desactivado	jugador	escenario	escenario_base	6	no	-	BIEN	44
-prueba_paso_apuntado	jugador	pieza	SceneTree	0	no	-	BIEN	22
-prueba_pulido_animaciones	jugador	escenario	escenario_base	24	no	-	BIEN	37
-prueba_recoger_lanzar	jugador	escenario	escenario_base	113	no	-	BIEN	58
-prueba_revision_animaciones_lab	jugador	pieza	SceneTree	0	no	-	BIEN	18
-prueba_rigging_postura	jugador	pieza	SceneTree	0	no	-	BIEN	18
-prueba_ropa_capa	jugador	pieza	SceneTree	15	no	MS-1061	MAL	30
-prueba_salto_anim	jugador	escenario	escenario_base	5	no	-	BIEN	47
-prueba_tercera_pasada_jugadora	jugador	pieza	prueba_correcciones_revision_jugadora	0	no	-	BIEN	17
-prueba_transicion_pies	jugador	pieza	SceneTree	0	no	MS-1070	SALE 1	17
-prueba_vestuario	jugador	pieza	base_prueba	26	no	-	BIEN	17
-prueba_voltereta_rastro	jugador	pieza	base_prueba	15	no	-	BIEN	15
-prueba_agua_toy	vfx	pieza	SceneTree	157	no	-	BIEN	63
-prueba_ardiendo_toy	vfx	pieza	SceneTree	37	no	-	BIEN	33
-prueba_borde_hielo	vfx	escenario	escenario_base	10	no	-	BIEN	35
-prueba_campo_viento	vfx	escenario	escenario_base	30	no	-	BIEN	28
-prueba_carga_apuntar	vfx	escenario	escenario_base	20	no	-	BIEN	38
-prueba_carga_impacto_toy	vfx	pieza	SceneTree	88	no	-	BIEN	68
-prueba_casilla_viva	vfx	escenario	escenario_base	14	no	-	BIEN	30
-prueba_conjuro_vfx	vfx	pieza	SceneTree	0	no	-	BIEN	43
-prueba_destello_elemento	vfx	escenario	prueba_sensacion_2	31	no	-	BIEN	42
-prueba_estela_agua	vfx	pieza	base_prueba	11	no	-	BIEN	19
-prueba_estela_mundo	vfx	pieza	SceneTree	0	no	-	BIEN	20
-prueba_fases_fuego	vfx	pieza	SceneTree	30	no	-	BIEN	22
-prueba_flecha_agua_revision	vfx	pieza	SceneTree	0	no	MS-1070	MAL	4
-prueba_haz_gas_agua	vfx	escenario	escenario_base	32	no	-	BIEN	42
-prueba_haz_gas_juego	vfx	escenario	escenario_base	18	no	-	BIEN	42
-prueba_haz_gas_reaccion	vfx	escenario	escenario_base	37	no	-	BIEN	16
-prueba_haz_gas_viento_rayo	vfx	escenario	prueba_haz_gas_agua	30	no	-	BIEN	16
-prueba_hielo_toy	vfx	pieza	SceneTree	88	no	-	BIEN	65
-prueba_humo_regla	vfx	pieza	SceneTree	73	no	-	BIEN	29
-prueba_impactos_effekseer	vfx	pieza	SceneTree	0	no	-	BIEN	27
-prueba_lab_vfx_toys	vfx	escenario	escenario_base	32	no	-	BIEN	33
-prueba_magma_chispas	vfx	pieza	SceneTree	68	no	-	BIEN	38
-prueba_magma_toy	vfx	pieza	SceneTree	64	no	-	BIEN	19
-prueba_niebla_canouro	vfx	escenario	escenario_base	14	no	-	BIEN	35
-prueba_nube_veneno_vfx	vfx	escenario	escenario_base	23	no	-	BIEN	28
-prueba_piezas_fuego	vfx	pieza	SceneTree	0	no	-	BIEN	1
-prueba_rayo_ref	vfx	pieza	SceneTree	19	no	-	BIEN	18
-prueba_rayo_toy	vfx	pieza	SceneTree	93	no	-	BIEN	51
-prueba_reacciones_vfx	vfx	pieza	SceneTree	56	no	-	BIEN	24
-prueba_vfx_agua_cintas	vfx	pieza	base_prueba	18	no	-	BIEN	16
-prueba_vfx_chaman_druida	vfx	pieza	SceneTree	49	no	-	-	-
-prueba_vfx_comparativa	vfx	pieza	SceneTree	12	no	-	BIEN	9
-prueba_vfx_elemento	vfx	pieza	SceneTree	15	no	-	BIEN	23
-prueba_vfx_en_juego	vfx	pieza	base_prueba	76	no	-	BIEN	26
-prueba_vfx_proyectil	vfx	pieza	SceneTree	11	no	-	BIEN	16
-prueba_vfx_revision	vfx	pieza	SceneTree	0	no	-	BIEN	19
-prueba_vfx_tierra_viento	vfx	pieza	SceneTree	54	no	-	BIEN	44
-prueba_vfx_toon	vfx	pieza	SceneTree	38	no	-	BIEN	20
-prueba_vfx_toy	vfx	pieza	SceneTree	138	no	-	BIEN	35
-prueba_vfx_v2	vfx	pieza	SceneTree	70	no	-	BIEN	31
-prueba_viento_tierra_toy	vfx	pieza	SceneTree	107	no	-	BIEN	20
-escenario_libro	ui	escenario	escenario_base	32	no	-	BIEN	37
-escenario_libro_combinaciones	ui	escenario	escenario_base	14	no	-	BIEN	308
-prueba_barra_vida	ui	pieza	base_prueba	8	no	-	BIEN	16
-prueba_bolsa	ui	pieza	SceneTree	5	no	-	BIEN	16
-prueba_brazal_hud	ui	escenario	escenario_base	10	no	-	BIEN	45
-prueba_capacidad_libro	ui	pieza	SceneTree	16	no	-	BIEN	16
-prueba_casteo_libro	ui	escenario	escenario_base	14	no	-	BIEN	38
-prueba_cifras_libro	ui	pieza	base_prueba	25	no	-	BIEN	17
-prueba_dibujo_identidad	ui	escenario	escenario_base	36	no	-	BIEN	63
-prueba_dibujo_satisfactorio	ui	escenario	escenario_base	44	no	-	BIEN	29
-prueba_ejes_receta_ui	ui	pieza	SceneTree	20	no	-	BIEN	1
-prueba_enganche_logros	ui	escenario	escenario_base	22	no	-	BIEN	56
-prueba_escritura_glifo	ui	pieza	SceneTree	12	no	-	BIEN	17
-prueba_escritura_hud	ui	pieza	base_prueba	46	no	MS-1066	MAL	31
-prueba_filtro_demo_paginas	ui	pieza	prueba_filtro_demo	0	no	-	BIEN	88
-prueba_hud_eow	ui	pieza	SceneTree	87	no	-	BIEN	16
-prueba_huecos_libro	ui	pieza	base_prueba	7	no	-	BIEN	17
-prueba_iconos_estado	ui	escenario	prueba_sensacion_2	36	no	-	BIEN	39
-prueba_iconos_inventario	ui	pieza	SceneTree	19	no	-	BIEN	1
-prueba_interfaz_a	ui	pieza	base_prueba	35	no	-	BIEN	16
-prueba_interfaz_bolsa	ui	pieza	base_prueba	42	no	-	BIEN	17
-prueba_interfaz_libro	ui	pieza	base_prueba	28	no	-	BIEN	18
-prueba_interfaz_u1_u4	ui	escenario	escenario_base	81	no	-	BIEN	36
-prueba_interfaz_u5_u8	ui	escenario	escenario_base	96	no	-	BIEN	38
-prueba_inventario_venta_almacen	ui	pieza	SceneTree	16	no	-	BIEN	40
-prueba_laminas_grimorio	ui	pieza	SceneTree	0	no	-	BIEN	17
-prueba_libro_avanzado	ui	pieza	SceneTree	62	no	-	BIEN	17
-prueba_libro_bosque	ui	pieza	SceneTree	22	no	-	BIEN	17
-prueba_libro_demo	ui	escenario	escenario_base	55	no	-	BIEN	32
-prueba_libro_guardado	ui	pieza	SceneTree	36	no	-	BIEN	17
-prueba_libro_rojo	ui	escenario	escenario_base	100	no	-	BIEN	34
-prueba_libro_verde_grabar	ui	escenario	escenario_base	45	no	-	BIEN	34
-prueba_logros	ui	pieza	base_prueba	54	no	-	BIEN	18
-prueba_mano_libro	ui	pieza	SceneTree	17	no	-	BIEN	16
-prueba_mano_pluma_3d	ui	pieza	base_prueba	16	no	-	BIEN	17
-prueba_mapa_natural	ui	pieza	SceneTree	13	no	-	BIEN	58
-prueba_menu_pausa	ui	escenario	escenario_base	60	no	-	BIEN	38
-prueba_mochila_sensacion	ui	escenario	prueba_sensacion_2	102	no	-	BIEN	40
-prueba_morral	ui	pieza	SceneTree	0	no	-	BIEN	17
-prueba_partida_menu	ui	escenario	escenario_base	133	no	-	BIEN	42
-prueba_pasar_pagina	ui	pieza	SceneTree	27	no	-	BIEN	17
-prueba_pieza_escritura	ui	pieza	SceneTree	0	no	-	BIEN	0
-prueba_teclas_demo	ui	escenario	escenario_base	15	no	-	BIEN	42
-prueba_tema_interfaz	ui	pieza	base_prueba	46	no	-	BIEN	16
-prueba_tercer_hueco	ui	escenario	escenario_base	20	no	-	BIEN	39
-prueba_textos_objetos	ui	escenario	escenario_base	44	no	MS-1066	MAL	32
-prueba_tienda_ui	ui	pieza	base_prueba	16	no	-	BIEN	16
-escenario_gamefeel_tanda1	presentacion	escenario	escenario_base	33	no	-	BIEN	43
-escenario_gamefeel_tanda2	presentacion	escenario	escenario_base	40	no	-	BIEN	44
-escenario_muestra_materiales	presentacion	escenario	escenario_base	26	no	-	BIEN	42
-escenario_orilla_natural	presentacion	escenario	escenario_base	24	no	MS-1070	MAL	219
-prueba_ajustes_sfx	presentacion	escenario	escenario_base	49	no	-	BIEN	30
-prueba_albedos	presentacion	pieza	SceneTree	31	no	-	BIEN	42
-prueba_arbusto_agua	presentacion	pieza	SceneTree	0	no	-	BIEN	16
-prueba_assets_elementos	presentacion	pieza	SceneTree	59	no	-	BIEN	17
-prueba_base_elementos	presentacion	pieza	SceneTree	0	no	-	BIEN	16
-prueba_biomas_visuales	presentacion	pieza	SceneTree	0	no	-	BIEN	0
-prueba_bisel_estado	presentacion	escenario	escenario_base	37	no	-	BIEN	38
-prueba_bloque3_eow	presentacion	pieza	base_prueba	15	no	-	BIEN	17
-prueba_calentador_shaders	presentacion	escenario	escenario_base	7	no	-	BIEN	26
-prueba_camara_a_lab	presentacion	escenario	escenario_base	11	no	-	BIEN	37
-prueba_camara_perspectiva	presentacion	escenario	escenario_base	12	no	-	BIEN	49
-prueba_camara_reacciona	presentacion	escenario	prueba_sensacion_2	36	no	-	BIEN	36
-prueba_capacidades	presentacion	escenario	escenario_base	18	no	-	BIEN	53
-prueba_carbonizacion_persistente	presentacion	pieza	SceneTree	0	no	-	BIEN	21
-prueba_catalogo_reacciones	presentacion	pieza	base_prueba	11	no	-	BIEN	18
-prueba_espadana_orilla	presentacion	escenario	escenario_base	7	no	-	BIEN	61
-prueba_gond_terrazas	presentacion	escenario	escenario_base	46	no	-	-	-
-prueba_hierba_bloques	presentacion	escenario	escenario_base	31	no	-	BIEN	42
-prueba_hierba_matas	presentacion	escenario	escenario_base	16	no	-	BIEN	43
-prueba_joints	presentacion	escenario	escenario_base	27	no	MS-1070	MAL	93
-prueba_lab_fuego_modelos	presentacion	pieza	SceneTree	0	no	-	BIEN	16
-prueba_laboratorio_elementos_integrados	presentacion	pieza	SceneTree	0	no	-	BIEN	17
-prueba_look_diorama	presentacion	pieza	SceneTree	48	no	-	BIEN	17
-prueba_material_personaje	presentacion	pieza	SceneTree	33	no	-	BIEN	18
-prueba_mezcla_a	presentacion	pieza	prueba_elemental_jefe	13	no	-	BIEN	17
-prueba_oclusion_sfx	presentacion	escenario	escenario_base	26	no	-	BIEN	22
-prueba_orilla_esquinas	presentacion	pieza	SceneTree	7	no	-	BIEN	2
-prueba_orilla_gpu	presentacion	pieza	SceneTree	0	no	-	BIEN	23
-prueba_paleta_linea	presentacion	escenario	escenario_base	4	no	-	BIEN	27
-prueba_paleta_naturales	presentacion	pieza	SceneTree	0	no	-	BIEN	16
-prueba_panel_luz	presentacion	escenario	escenario_base	63	no	-	BIEN	37
-prueba_personaje_juguete	presentacion	pieza	SceneTree	24	no	-	BIEN	17
-prueba_ping_debil	presentacion	escenario	prueba_sensacion_2	27	no	-	BIEN	38
-prueba_presentacion	presentacion	pieza	base_prueba	26	no	-	BIEN	34
-prueba_prevision_reaccion	presentacion	escenario	prueba_prevision_hechizo	34	no	-	BIEN	39
-prueba_quemado_disolver	presentacion	pieza	base_prueba	21	no	-	BIEN	16
-prueba_reacciones	presentacion	pieza	base_prueba	36	si	-	BIEN	16
-prueba_relieve_v5	presentacion	escenario	escenario_base	10	no	MS-1070	CORTADA	900
-prueba_resolucion_sala	presentacion	pieza	SceneTree	16	no	-	BIEN	22
-prueba_rf10_presentacion	presentacion	pieza	base_prueba	9	no	-	BIEN	22
-prueba_sensacion	presentacion	escenario	escenario_base	33	no	-	BIEN	39
-prueba_sensacion_2	presentacion	escenario	escenario_base	48	no	-	BIEN	40
-prueba_sensacion_3	presentacion	escenario	prueba_sensacion_2	22	no	-	BIEN	38
-prueba_sensacion_4	presentacion	escenario	prueba_sensacion_2	43	no	-	BIEN	39
-prueba_sfx_agua_corriente	presentacion	escenario	escenario_base	35	no	-	BIEN	119
-prueba_sfx_aprobados	presentacion	pieza	SceneTree	0	no	MS-1064	CORTADA	900
-prueba_sfx_carga_sostenida	presentacion	escenario	escenario_base	7	no	-	BIEN	26
-prueba_sfx_elemental	presentacion	pieza	prueba_elemental_jefe	23	no	-	BIEN	16
-prueba_sfx_finales	presentacion	escenario	escenario_base	6	no	-	BIEN	26
-prueba_sfx_persistencia	presentacion	escenario	escenario_base	13	no	-	BIEN	26
-prueba_sfx_revision_catalogo	presentacion	pieza	prueba_elemental_jefe	14	no	-	BIEN	20
-prueba_sfx_revision_combate	presentacion	escenario	escenario_base	39	no	-	BIEN	35
-prueba_sfx_revision_objetos	presentacion	pieza	base_prueba	63	no	-	BIEN	18
-prueba_sfx_rutas_aprobadas	presentacion	escenario	escenario_base	18	no	-	BIEN	26
-prueba_sfx_validados	presentacion	pieza	SceneTree	0	no	-	BIEN	16
-prueba_sfx_volumen_cerca	presentacion	pieza	SceneTree	9	no	-	BIEN	19
-prueba_sfx_vuelo	presentacion	escenario	escenario_base	13	no	-	BIEN	25
-prueba_sonido_gas_2212	presentacion	pieza	SceneTree	11	no	-	BIEN	16
-prueba_sonido_vagoneta	presentacion	escenario	escenario_base	8	no	-	BIEN	28
-prueba_sonidos_grabados	presentacion	pieza	SceneTree	11	no	-	BIEN	17
-prueba_sonidos_grabados_2	presentacion	escenario	escenario_base	66	no	MS-1070	MAL	28
-prueba_tabla_decorado	presentacion	pieza	base_prueba	16	no	-	BIEN	28
-prueba_terrazas_v7	presentacion	escenario	escenario_base	21	no	-	BIEN	36
-prueba_variantes_setas_texturas	presentacion	pieza	SceneTree	7	no	-	BIEN	1
-prueba_variantes_vegetacion	presentacion	pieza	SceneTree	0	no	-	BIEN	7
-prueba_viento_mascara	presentacion	pieza	SceneTree	21	no	-	BIEN	0
-prueba_visuales_aprobados	presentacion	pieza	SceneTree	0	no	MS-1064	CORTADA	900
-escenario_bosque_01	niveles	escenario	escenario_base	56	no	-	BIEN	66
-escenario_bosque_01_ramas	niveles	escenario	escenario_base	35	no	-	BIEN	220
-escenario_bosque_01_v01	niveles	escenario	escenario_base	171	no	MS-1061	MAL	194
-escenario_bosque_02	niveles	escenario	prueba_bosque_02_recorrido	24	no	MS-1061	MAL	90
-escenario_campamento_generado	niveles	escenario	escenario_base	7	no	-	BIEN	47
-escenario_cueva_agua	niveles	escenario	escenario_base	15	no	-	BIEN	34
-escenario_cueva_completa	niveles	escenario	escenario_base	112	no	MS-1068	MAL	109
-escenario_cueva_geoda	niveles	escenario	escenario_base	28	no	-	BIEN	33
-escenario_cueva_pulso	niveles	escenario	escenario_base	105	no	-	BIEN	45
-escenario_cueva_resonante	niveles	escenario	escenario_base	70	no	-	BIEN	93
-escenario_demo_novedades	niveles	escenario	escenario_base	25	no	-	BIEN	157
-escenario_gruta_batida	niveles	escenario	escenario_cueva_resonante	51	no	MS-1061	MAL	31
-escenario_playtest_eow	niveles	escenario	escenario_base	182	no	MS-1069	CORTADA	900
-escenario_revision_zona_blender	niveles	escenario	escenario_base	23	no	-	BIEN	56
-escenario_ruinas_assets_suelo	niveles	escenario	escenario_base	7	no	-	BIEN	33
-escenario_tocon_fuego	niveles	escenario	escenario_base	9	no	-	BIEN	51
-prueba_acabado_bosque	niveles	escenario	escenario_base	27	no	-	BIEN	57
-prueba_accesos_interiores	niveles	pieza	SceneTree	0	no	-	BIEN	71
-prueba_arcon_cera	niveles	escenario	prueba_haz_sostenido	27	no	-	BIEN	100
-prueba_aserradero	niveles	escenario	prueba_cuestas	15	si	-	BIEN	47
-prueba_barrio_rellanos	niveles	escenario	escenario_base	3	no	-	BIEN	37
-prueba_biosbardo	niveles	pieza	SceneTree	0	no	-	BIEN	104
-prueba_bosque01_dos_rebotes	niveles	escenario	escenario_base	4	no	-	BIEN	102
-prueba_bosque01_haz_esquina	niveles	escenario	escenario_base	8	no	-	-	-
-prueba_bosque01_prototipo	niveles	pieza	prueba_nivel_ruta	21	no	MS-1067	MAL	68
-prueba_bosque02_prototipo	niveles	pieza	base_nivel_andado	18	no	MS-1068	MAL	59
-prueba_bosque_02_recorrido	niveles	escenario	escenario_base	114	no	MS-1061	MAL	191
-prueba_camara_bordes_bosque	niveles	pieza	SceneTree	0	no	-	BIEN	1
-prueba_camara_cuevas	niveles	pieza	SceneTree	0	no	-	BIEN	47
-prueba_camino_bosque_c	niveles	pieza	prueba_camino_transitable	2	no	MS-1070	MAL	17
-prueba_capilla_c	niveles	escenario	escenario_base	2	no	-	BIEN	97
-prueba_cofres_cueva	niveles	escenario	escenario_base	18	no	-	BIEN	30
-prueba_colisiones_sumicio	niveles	pieza	SceneTree	12	no	-	BIEN	54
-prueba_corrales_sumicio	niveles	pieza	SceneTree	13	no	-	BIEN	66
-prueba_cuestas_bosques	niveles	escenario	prueba_cuestas	19	no	-	BIEN	205
-prueba_cuestas_ruinas	niveles	escenario	prueba_cuestas	37	no	-	BIEN	283
-prueba_cuestas_ruta	niveles	escenario	prueba_cuestas	14	no	-	BIEN	537
-prueba_cueva_gen	niveles	pieza	prueba_cueva_terrafina	34	no	MS-1061	MAL	70
-prueba_cueva_recorrido	niveles	pieza	prueba_cueva_gen	20	no	MS-1061	MAL	57
-prueba_cueva_terra_fina_escena	niveles	pieza	prueba_cueva_terrafina	0	no	-	BIEN	52
-prueba_cueva_terrafina	niveles	pieza	prueba_niveles_cueva_ruinas	1	no	-	BIEN	53
-prueba_datos_test2	niveles	pieza	base_prueba	7	no	-	BIEN	17
-prueba_demo_sin_glifos	niveles	escenario	escenario_base	17	no	-	BIEN	29
-prueba_desvios_lugares	niveles	pieza	prueba_laxe_rebote	37	no	-	BIEN	34
-prueba_escalinata_sumicio	niveles	pieza	SceneTree	12	no	-	BIEN	54
-prueba_estilo_pintado_bosques	niveles	escenario	escenario_base	3	no	-	BIEN	158
-prueba_faenas_pallozas	niveles	pieza	SceneTree	0	no	-	BIEN	62
-prueba_filtro_demo	niveles	pieza	prueba_ejecucion_combinaciones	0	no	-	BIEN	287
-prueba_final_gondemunde	niveles	escenario	escenario_base	74	no	-	BIEN	161
-prueba_fraga	niveles	pieza	SceneTree	0	no	-	BIEN	119
-prueba_gatipedro_huida	niveles	escenario	escenario_base	4	no	-	-	-
-prueba_glifos_cueva	niveles	escenario	escenario_base	20	no	-	-	-
-prueba_gondemunde	niveles	pieza	SceneTree	0	no	-	BIEN	42
-prueba_gondemunde_atajos	niveles	escenario	escenario_base	13	no	-	BIEN	124
-prueba_gondemunde_cierres	niveles	escenario	escenario_base	4	no	-	BIEN	55
-prueba_gondemunde_peleas	niveles	escenario	escenario_base	11	no	-	BIEN	300
-prueba_gondemunde_salas	niveles	pieza	comprobar_puzles_agua	2	no	MS-1070	CORTADA	900
-prueba_gremio_sumicio	niveles	pieza	SceneTree	31	no	-	BIEN	61
-prueba_haz_bosque_02	niveles	escenario	escenario_base	7	no	-	BIEN	55
-prueba_hielo_aparicion	niveles	pieza	base_prueba	2	no	-	BIEN	48
-prueba_hilo_demo	niveles	pieza	base_prueba	34	no	-	BIEN	16
-prueba_huecos_fraga	niveles	pieza	SceneTree	0	no	-	BIEN	16
-prueba_huecos_ruta	niveles	pieza	base_prueba	9	no	-	BIEN	16
-prueba_linde_santuario	niveles	escenario	escenario_base	9	no	MS-1070	MAL	68
-prueba_lugar_entrada_salida	niveles	pieza	SceneTree	14	no	-	BIEN	19
-prueba_materiales_cueva	niveles	escenario	escenario_base	50	no	-	BIEN	37
-prueba_materiales_nivel	niveles	pieza	SceneTree	0	no	-	BIEN	17
-prueba_muralla_a_pie	niveles	escenario	escenario_base	19	no	-	BIEN	129
-prueba_muralla_vuelta	niveles	pieza	SceneTree	0	no	-	BIEN	56
-prueba_nivel_ruta	niveles	pieza	prueba_camino_transitable	37	no	MS-1070	MAL	18
-prueba_niveles_cueva_ruinas	niveles	pieza	base_nivel_andado	24	no	MS-1070	MAL	261
-prueba_niveles_cuevaprueba	niveles	pieza	prueba_niveles_cueva_ruinas	0	no	MS-1070	CORTADA	900
-prueba_partida_entera	niveles	pieza	base_prueba	24	no	-	BIEN	17
-prueba_pasadizo_terrafina	niveles	escenario	escenario_base	17	no	-	BIEN	55
-prueba_pendiente_terrafina	niveles	pieza	SceneTree	0	no	-	BIEN	32
-prueba_peso_cajas_nivel	niveles	escenario	escenario_base	12	no	-	BIEN	77
-prueba_piezas_bosque	niveles	pieza	SceneTree	0	no	-	BIEN	0
-prueba_prototipo_30_ruinas	niveles	escenario	escenario_base	13	no	MS-1062	MAL	49
-prueba_prototipo_anidado	niveles	escenario	escenario_base	14	no	-	BIEN	39
-prueba_pt_escudos	niveles	escenario	escenario_base	13	no	-	-	-
-prueba_pt_gatipedro	niveles	escenario	escenario_base	25	no	-	-	-
-prueba_pt_haz_corto	niveles	escenario	escenario_base	18	no	-	-	-
-prueba_ptlogica	niveles	escenario	escenario_base	9	no	-	BIEN	29
-prueba_ptruinaspuzles	niveles	escenario	escenario_base	19	no	-	BIEN	37
-prueba_puesto_leonardo	niveles	escenario	escenario_base	89	no	-	BIEN	284
-prueba_recetas_demo	niveles	pieza	SceneTree	6	si	-	BIEN	21
-prueba_recorrido_sumicio	niveles	pieza	SceneTree	48	no	-	BIEN	350
-prueba_reinicio_ruinas	niveles	escenario	escenario_base	5	no	-	BIEN	17
-prueba_rendimiento_rutas	niveles	escenario	escenario_base	6	no	MS-1070	MAL	43
-prueba_revision_reactivos	niveles	escenario	escenario_base	38	no	-	BIEN	192
-prueba_ruinas01	niveles	pieza	base_prueba	22	no	-	BIEN	38
-prueba_ruinas01_recorrido	niveles	escenario	escenario_base	121	no	-	BIEN	425
-prueba_ruinas_assets_demo	niveles	pieza	SceneTree	17	no	-	BIEN	18
-prueba_ruinas_glifos	niveles	escenario	escenario_base	12	no	MS-1062	MAL	40
-prueba_ruta_demo	niveles	pieza	base_prueba	54	no	-	BIEN	268
-prueba_ruta_lugares	niveles	pieza	base_nivel_andado	22	no	-	BIEN	72
-prueba_ruta_solo_fuego	niveles	escenario	escenario_base	32	no	-	BIEN	68
-prueba_rutinas_pallozas	niveles	pieza	SceneTree	0	no	-	BIEN	61
-prueba_rutinas_torre	niveles	pieza	SceneTree	0	no	-	BIEN	57
-prueba_sala_central	niveles	escenario	escenario_base	11	no	-	BIEN	33
-prueba_salas_glifos_demo	niveles	pieza	SceneTree	22	no	-	BIEN	21
-prueba_siete_caminos	niveles	escenario	escenario_base	33	no	-	BIEN	84
-prueba_solidez_sumicio	niveles	escenario	prueba_colisiones_mapa	13	no	-	BIEN	115
-prueba_soluciones_ruinas	niveles	pieza	comprobar_puzles_agua	1	no	MS-1069	CORTADA	900
-prueba_subida_sumicio	niveles	pieza	base_prueba	10	no	-	BIEN	89
-prueba_sumicio_agua	niveles	pieza	SceneTree	53	no	-	BIEN	290
-prueba_terra_fina	niveles	pieza	base_prueba	43	no	-	BIEN	18
-prueba_terra_fina_ciudad	niveles	pieza	SceneTree	0	no	-	BIEN	27
-prueba_terrafina_magia	niveles	escenario	escenario_base	7	no	-	BIEN	42
-prueba_titan	niveles	pieza	base_prueba	11	no	-	BIEN	16
-prueba_torre_plantas	niveles	pieza	SceneTree	30	no	-	BIEN	54
-prueba_trenza	niveles	escenario	escenario_base	7	no	-	BIEN	69
-prueba_triangulo_demo	niveles	escenario	escenario_base	24	no	-	BIEN	36
-prueba_xiganton_cueva_ruta	niveles	pieza	prueba_niveles_cueva_ruinas	46	no	-	BIEN	49
-escenario_generador_gatopedro_barril	herramientas	escenario	escenario_base	14	no	-	BIEN	30
-escenario_generador_mapas	herramientas	escenario	escenario_base	26	no	-	BIEN	34
-escenario_hornear	herramientas	escenario	escenario_base	18	no	-	BIEN	39
-prueba_capas	herramientas	pieza	SceneTree	6	si	-	BIEN	90
-prueba_compila	herramientas	pieza	SceneTree	0	si	-	BIEN	62
-prueba_conexion_blender	herramientas	pieza	SceneTree	0	no	-	BIEN	22
-prueba_control_materiales_proyecto	herramientas	pieza	SceneTree	0	no	-	BIEN	16
-prueba_errores_consola	herramientas	pieza	SceneTree	0	no	-	BIEN	17
-prueba_esqueleto	herramientas	pieza	SceneTree	43	no	-	BIEN	20
-prueba_generador_ajustes	herramientas	pieza	SceneTree	14	no	-	BIEN	23
-prueba_generador_asesino	herramientas	escenario	escenario_base	36	no	MS-1060	MAL	48
-prueba_generador_densidad	herramientas	pieza	SceneTree	58	no	MS-1060	MAL	51
-prueba_generador_fases	herramientas	pieza	SceneTree	48	si	-	BIEN	57
-prueba_generador_fuentes	herramientas	escenario	escenario_base	37	no	MS-1060	MAL	62
-prueba_generador_lotes	herramientas	pieza	SceneTree	33	no	MS-1060	MAL	165
-prueba_generador_mapas	herramientas	pieza	SceneTree	170	no	MS-1060	CORTADA	900
-prueba_generador_objetos	herramientas	escenario	escenario_base	54	no	MS-1060	MAL	60
-prueba_generador_plantillas	herramientas	pieza	SceneTree	54	no	-	BIEN	32
-prueba_generador_recorrido	herramientas	pieza	SceneTree	66	no	-	BIEN	20
-prueba_generador_regresion	herramientas	pieza	SceneTree	0	no	MS-1060	MAL	73
-prueba_generador_retoques	herramientas	pieza	SceneTree	82	no	MS-1064	MAL	30
-prueba_generador_ui	herramientas	pieza	SceneTree	354	no	MS-1070	MAL	122
-prueba_generador_verraco	herramientas	escenario	escenario_base	41	no	-	BIEN	44
-prueba_generador_vestido_ui	herramientas	pieza	SceneTree	38	no	-	BIEN	22
-prueba_generados_al_dia	herramientas	pieza	SceneTree	34	no	MS-1068	MAL	24
-prueba_hook_camino	herramientas	pieza	SceneTree	0	no	MS-1068	MAL	80
-prueba_lab_revision_conceptos	herramientas	pieza	SceneTree	27	no	-	BIEN	2
-prueba_lamina_puzle	herramientas	pieza	SceneTree	26	no	-	BIEN	18
-prueba_luz_objetivo	herramientas	escenario	escenario_base	7	no	-	BIEN	18
-prueba_malla_reducida	herramientas	pieza	base_prueba	4	no	-	BIEN	16
-prueba_mixamo_clips	herramientas	pieza	SceneTree	0	no	-	BIEN	21
-prueba_muros_finos	herramientas	pieza	SceneTree	5	no	-	BIEN	19
-prueba_piezas_sin_duplicar	herramientas	pieza	SceneTree	0	no	-	BIEN	25
-prueba_propuesta_sustituciones_assets	herramientas	pieza	SceneTree	0	no	-	BIEN	19
-prueba_reacciones_kimodo	herramientas	pieza	base_prueba	7	no	-	BIEN	20
-prueba_receta_glifos	herramientas	pieza	SceneTree	44	no	MS-1060	MAL	17
-prueba_reprocesado_assets	herramientas	pieza	SceneTree	0	no	-	BIEN	0
-prueba_rf01_inspector	herramientas	pieza	base_prueba	14	no	MS-1066	MAL	17
-prueba_rig_chaman	herramientas	pieza	SceneTree	49	no	-	BIEN	19
-prueba_rig_golem	herramientas	pieza	SceneTree	0	no	-	BIEN	1
-prueba_rigs_autorig	herramientas	pieza	SceneTree	4	no	-	BIEN	1
-prueba_salas_combate	herramientas	pieza	SceneTree	36	no	-	BIEN	35
-prueba_triangulos_precalentados	herramientas	escenario	escenario_base	9	no	-	BIEN	56
-prueba_ventaja_escenario	herramientas	pieza	SceneTree	22	no	-	BIEN	28
+prueba	area	tipo	padre	comprobaciones	rapida	cuarentena
+escenario_botin	nucleo	escenario	escenario_base	37	no	-
+escenario_botin_curva	nucleo	escenario	escenario_base	12	no	-
+escenario_consumibles_tanda	nucleo	escenario	escenario_base	49	no	-
+prueba_afinidades	nucleo	pieza	SceneTree	0	no	MS-1066
+prueba_asistencia	nucleo	pieza	SceneTree	30	no	MS-1065
+prueba_avisos_tinta_sonido	nucleo	pieza	prueba_elemental_jefe	4	no	-
+prueba_bd	nucleo	pieza	base_prueba	55	no	-
+prueba_botin	nucleo	pieza	base_prueba	81	no	-
+prueba_botin_zona	nucleo	pieza	base_prueba	11	no	-
+prueba_calor_contacto	nucleo	escenario	prueba_haz_sostenido	11	no	-
+prueba_calor_reloj	nucleo	pieza	SceneTree	0	no	-
+prueba_constantes_guion	nucleo	pieza	base_prueba	14	si	-
+prueba_contacto	nucleo	escenario	escenario_base	12	no	-
+prueba_contacto_fuego	nucleo	pieza	base_prueba	21	no	-
+prueba_dano_tinta	nucleo	escenario	escenario_base	127	si	-
+prueba_debilidades_pieza	nucleo	pieza	base_prueba	20	no	-
+prueba_fase1	nucleo	pieza	SceneTree	0	no	-
+prueba_fase6	nucleo	escenario	escenario_base	11	no	-
+prueba_flags	nucleo	pieza	base_prueba	39	no	-
+prueba_guardado_cierre	nucleo	escenario	escenario_base	55	no	-
+prueba_input_map	nucleo	escenario	escenario_base	103	no	-
+prueba_kit	nucleo	pieza	base_prueba	69	si	-
+prueba_logica	nucleo	escenario	escenario_base	53	no	-
+prueba_loot_biomas	nucleo	pieza	base_prueba	42	no	-
+prueba_materia_propiedades	nucleo	pieza	base_prueba	29	no	-
+prueba_materia_reactivos	nucleo	pieza	base_prueba	26	no	-
+prueba_materia_v2	nucleo	pieza	base_prueba	51	si	-
+prueba_misiones	nucleo	pieza	SceneTree	56	no	-
+prueba_partida	nucleo	pieza	base_prueba	56	no	-
+prueba_pasivas	nucleo	pieza	SceneTree	0	no	-
+prueba_piezas_mejora	nucleo	pieza	base_prueba	27	no	-
+prueba_recursos_elementales	nucleo	pieza	SceneTree	0	no	-
+prueba_rf05_botin_causa	nucleo	pieza	base_prueba	14	no	-
+prueba_tiendas	nucleo	pieza	base_prueba	19	no	-
+prueba_tinta	nucleo	pieza	base_prueba	49	si	-
+prueba_tinta_reaccion	nucleo	pieza	base_prueba	31	no	-
+prueba_trazo_recto	nucleo	pieza	base_prueba	14	no	-
+prueba_trazos_rectos	nucleo	pieza	base_prueba	45	no	-
+escenario_agua_estanque	mundo	escenario	escenario_base	8	no	-
+escenario_agua_tinaja	mundo	escenario	escenario_base	12	no	-
+escenario_agua_tinaja_mapa	mundo	escenario	base_prueba	14	no	-
+escenario_agua_vertices	mundo	escenario	escenario_base	1	no	-
+escenario_ascuas_charco	mundo	escenario	escenario_base	16	no	MS-1067
+escenario_cauce_hondo	mundo	escenario	escenario_base	54	no	-
+escenario_embarcadero	mundo	escenario	escenario_base	20	no	-
+escenario_embarcadero_extendido	mundo	escenario	escenario_base	14	no	-
+escenario_estados_mundo	mundo	escenario	escenario_base	47	no	-
+escenario_hielo	mundo	escenario	escenario_base	13	no	-
+escenario_r0	mundo	escenario	escenario_base	69	no	MS-1070
+prueba_accion	mundo	pieza	base_prueba	18	no	-
+prueba_agua_atajos_lectura	mundo	escenario	escenario_base	7	no	-
+prueba_agua_balance	mundo	pieza	base_prueba	12	si	-
+prueba_agua_capa	mundo	pieza	SceneTree	21	no	-
+prueba_agua_cascada_eow	mundo	escenario	escenario_base	23	no	-
+prueba_agua_en_molde	mundo	pieza	SceneTree	0	no	-
+prueba_agua_eow	mundo	escenario	escenario_base	41	no	-
+prueba_agua_erosion_apagada	mundo	pieza	SceneTree	0	no	-
+prueba_agua_esquinas	mundo	pieza	base_prueba	8	no	-
+prueba_agua_filtro	mundo	escenario	escenario_base	65	no	-
+prueba_agua_flujo	mundo	pieza	SceneTree	0	no	-
+prueba_agua_hz_cauce	mundo	pieza	base_prueba	5	no	-
+prueba_agua_lava	mundo	escenario	escenario_base	79	no	-
+prueba_agua_referencia	mundo	pieza	SceneTree	0	no	-
+prueba_agua_referencia_jugable	mundo	escenario	escenario_base	20	no	MS-1070
+prueba_agua_sim	mundo	pieza	base_prueba	68	si	-
+prueba_agua_vapor_completo	mundo	pieza	SceneTree	25	no	-
+prueba_agua_vapor_completo_escena	mundo	pieza	SceneTree	9	no	-
+prueba_agua_vaso_estable	mundo	pieza	base_prueba	20	no	-
+prueba_agua_w0	mundo	pieza	base_prueba	34	no	-
+prueba_atajos_quimica	mundo	escenario	escenario_base	1	no	MS-1070
+prueba_bloque_b_suelo	mundo	pieza	base_prueba	73	no	-
+prueba_camino_transitable	mundo	pieza	base_nivel_andado	4	no	MS-1070
+prueba_caminos	mundo	pieza	base_prueba	32	no	-
+prueba_cauce	mundo	pieza	base_prueba	9	no	-
+prueba_cobertura_vapor	mundo	pieza	base_prueba	16	no	-
+prueba_colisiones_mapa	mundo	escenario	escenario_base	4	no	MS-1068
+prueba_colisiones_proporcion	mundo	pieza	SceneTree	2	no	MS-1068
+prueba_cuestas	mundo	escenario	prueba_puzles_fisica	53	no	-
+prueba_escaleras_lab	mundo	escenario	escenario_base	5	no	-
+prueba_estados_mundo	mundo	pieza	base_prueba	147	no	-
+prueba_estados_suelo	mundo	pieza	base_prueba	32	no	-
+prueba_fuente_finita	mundo	pieza	base_prueba	9	no	-
+prueba_gm_cauces	mundo	escenario	escenario_base	21	no	-
+prueba_humedad	mundo	escenario	escenario_base	22	si	-
+prueba_ia_fuego_obstaculos	mundo	escenario	escenario_base	27	no	-
+prueba_impacto_arbusto	mundo	escenario	escenario_base	9	no	-
+prueba_lab_agua_referencia	mundo	pieza	base_prueba	8	no	-
+prueba_labio_cauce	mundo	escenario	escenario_base	57	no	-
+prueba_muestrario_quimica	mundo	escenario	escenario_base	38	no	-
+prueba_mundo	mundo	pieza	SceneTree	30	no	-
+prueba_mundo_tanda3	mundo	escenario	escenario_base	94	no	-
+prueba_ocupacion	mundo	pieza	base_prueba	23	no	-
+prueba_pendientes_esquina	mundo	pieza	base_prueba	11	no	-
+prueba_quimica_agua	mundo	escenario	prueba_quimica_entorno	51	no	-
+prueba_quimica_entorno	mundo	escenario	escenario_base	81	no	-
+prueba_r8_microclima	mundo	pieza	base_prueba	25	no	-
+prueba_reacciones_entorno_suelo	mundo	pieza	base_prueba	47	no	-
+prueba_recolectables_azar	mundo	escenario	escenario_base	36	no	-
+prueba_reloj_estados	mundo	pieza	base_prueba	65	no	-
+prueba_riqueza_suelo	mundo	escenario	escenario_base	10	no	-
+prueba_rocas_estilizadas	mundo	pieza	SceneTree	30	no	-
+prueba_segada	mundo	pieza	base_prueba	12	no	-
+prueba_suelo_impactos	mundo	escenario	escenario_base	47	no	-
+prueba_terreno	mundo	pieza	base_prueba	57	no	-
+escenario_barrera	magia	escenario	escenario_base	9	no	-
+escenario_conjuro	magia	escenario	escenario_base	24	no	-
+escenario_lab_hechizos	magia	escenario	escenario_base	260	no	MS-1070
+escenario_matriz_formas	magia	escenario	escenario_base	0	no	-
+escenario_prevision_casteo	magia	escenario	escenario_base	13	no	-
+escenario_sintesis	magia	escenario	escenario_base	19	no	MS-1066
+prueba_activacion	magia	pieza	base_prueba	5	no	-
+prueba_agua_hechizos	magia	pieza	base_prueba	18	no	-
+prueba_barrera	magia	pieza	base_prueba	34	no	-
+prueba_barrera_legible	magia	pieza	base_prueba	15	no	-
+prueba_barrera_tierra_plataforma	magia	escenario	escenario_base	10	no	-
+prueba_barrido_hechizos	magia	pieza	SceneTree	3	no	-
+prueba_bloque_b5_c3	magia	escenario	escenario_base	71	no	MS-1070
+prueba_bloque_c	magia	escenario	escenario_base	62	no	-
+prueba_campos_ejecutados	magia	pieza	base_prueba	4	si	-
+prueba_casillas_hechizo	magia	escenario	prueba_prevision_reaccion	2	no	-
+prueba_casillas_posicion	magia	escenario	escenario_base	18	no	-
+prueba_catalogo_hechizos	magia	escenario	escenario_base	6	no	MS-1065
+prueba_cobro_sin_efecto	magia	escenario	escenario_base	4	no	-
+prueba_construccion_unica	magia	escenario	escenario_base	19	no	MS-1065
+prueba_contacto_formas	magia	pieza	prueba_haz_corte_enemigos	9	no	-
+prueba_ejecucion_combinaciones	magia	pieza	SceneTree	34	si	-
+prueba_en_punto_proyectil	magia	escenario	escenario_base	29	si	-
+prueba_escudo_barrera	magia	escenario	escenario_base	17	no	-
+prueba_eventos_hechizo	magia	pieza	base_prueba	19	no	-
+prueba_fantasmas_hechizos	magia	pieza	medir_impacto_hechizos	2	no	MS-1068
+prueba_fichas_glifo	magia	pieza	base_prueba	30	no	-
+prueba_formas_interaccion	magia	escenario	escenario_matriz_formas	26	no	-
+prueba_gas_haz	magia	pieza	SceneTree	29	no	-
+prueba_geometria	magia	pieza	base_prueba	9	no	-
+prueba_glifo_comun	magia	escenario	prueba_trayectorias	10	no	-
+prueba_glifo_equipado	magia	pieza	base_prueba	58	no	-
+prueba_glifo_suelo	magia	escenario	escenario_base	81	no	-
+prueba_glifos_dibujables	magia	pieza	SceneTree	3	no	MS-1065
+prueba_glifos_nuevos	magia	pieza	base_prueba	53	no	-
+prueba_grados_sintesis	magia	pieza	SceneTree	0	no	-
+prueba_grimorio	magia	pieza	base_prueba	10	no	-
+prueba_haz	magia	pieza	base_prueba	50	si	-
+prueba_haz_corte_escudo	magia	pieza	base_prueba	27	no	-
+prueba_haz_corto	magia	pieza	SceneTree	27	no	-
+prueba_haz_fuego_ideas	magia	pieza	SceneTree	50	no	-
+prueba_haz_glifos	magia	pieza	base_prueba	20	no	-
+prueba_haz_masa	magia	pieza	SceneTree	16	no	-
+prueba_haz_puzles_02	magia	escenario	escenario_base	7	no	-
+prueba_haz_sostenido	magia	escenario	escenario_base	35	no	-
+prueba_haz_sostenido_proto	magia	escenario	escenario_base	9	no	-
+prueba_haz_tamano	magia	escenario	prueba_haz_gas_viento_rayo	18	no	-
+prueba_hechizo	magia	pieza	SceneTree	114	si	-
+prueba_hechizo_golden	magia	pieza	SceneTree	0	si	-
+prueba_hechizo_vivo	magia	pieza	base_prueba	72	si	-
+prueba_lanzamiento_rapido	magia	escenario	escenario_base	66	no	-
+prueba_laxe_rebote	magia	pieza	base_nivel_andado	10	no	-
+prueba_magma_haz_juego	magia	pieza	captura_vfx_en_juego	10	no	-
+prueba_materia_lanzador	magia	pieza	base_prueba	21	no	-
+prueba_nombre_hechizo	magia	pieza	base_prueba	17	no	MS-1065
+prueba_piedra_tierra	magia	escenario	escenario_base	46	no	-
+prueba_plataforma_tierra	magia	escenario	escenario_base	28	no	-
+prueba_posicion_agua	magia	escenario	escenario_base	28	no	-
+prueba_posicion_controlada	magia	pieza	SceneTree	47	no	-
+prueba_posicion_pies	magia	escenario	escenario_base	26	no	-
+prueba_prevision_casteo	magia	pieza	SceneTree	0	no	-
+prueba_prevision_hechizo	magia	escenario	escenario_base	68	no	MS-1065
+prueba_proyectil_solidez	magia	pieza	base_prueba	6	si	-
+prueba_puente_sin_barrera	magia	escenario	escenario_base	35	no	-
+prueba_pulso	magia	pieza	base_prueba	59	si	-
+prueba_rebote_guia	magia	escenario	escenario_base	1	no	-
+prueba_receta_v2	magia	pieza	SceneTree	123	no	MS-1065
+prueba_recetas_lanzables	magia	pieza	SceneTree	13	no	MS-1066
+prueba_reglas_glifos	magia	pieza	base_prueba	69	no	-
+prueba_resumen_hechizo	magia	escenario	escenario_base	25	no	-
+prueba_sintesis	magia	pieza	base_prueba	131	no	-
+prueba_sintesis_elemental	magia	pieza	SceneTree	0	no	-
+prueba_tamano_proyectil	magia	pieza	base_prueba	18	no	-
+prueba_tierra_agua	magia	escenario	escenario_base	8	no	-
+prueba_tierra_columna	magia	escenario	escenario_base	10	no	-
+prueba_tierra_losa	magia	escenario	escenario_base	9	no	MS-1065
+prueba_tierra_se_hunde	magia	escenario	escenario_base	19	no	-
+prueba_tierra_sima	magia	escenario	escenario_base	20	no	-
+prueba_toque_basico	magia	escenario	escenario_base	40	no	-
+prueba_trayectoria_flecha	magia	escenario	prueba_trayectorias	9	no	-
+prueba_trayectorias	magia	escenario	escenario_base	21	si	-
+prueba_vena_recta_haz	magia	escenario	escenario_base	11	no	-
+escenario_balsa_escora	objetos	escenario	escenario_base	17	no	-
+escenario_balsa_viga	objetos	escenario	escenario_base	17	no	-
+escenario_catalogo_demo	objetos	escenario	catalogo_jugar	46	no	-
+escenario_catalogo_molino	objetos	escenario	escenario_base	15	no	-
+escenario_catalogo_nuevos	objetos	escenario	escenario_base	62	no	-
+escenario_catalogo_puzles	objetos	escenario	escenario_base	16	no	-
+escenario_enlace_puzle_cofre	objetos	escenario	escenario_base	15	no	-
+escenario_lab_geometrias	objetos	escenario	escenario_base	38	no	MS-1069
+escenario_lostcave_puzles	objetos	escenario	escenario_base	39	no	-
+escenario_matriz_reactivos	objetos	escenario	escenario_base	4	no	MS-1070
+escenario_mazo_colgado	objetos	escenario	escenario_base	18	no	-
+escenario_molino_giro	objetos	escenario	escenario_base	23	no	-
+escenario_puente_tablas	objetos	escenario	escenario_base	17	no	-
+escenario_puzles_agua	objetos	escenario	escenario_base	58	no	-
+escenario_puzles_agua_nuevos	objetos	escenario	escenario_base	35	no	-
+escenario_puzles_agua_nuevos_botones	objetos	escenario	escenario_puzles_agua_nuevos	0	no	-
+escenario_puzles_agua_tanda2	objetos	escenario	escenario_base	52	no	-
+escenario_puzles_agua_tanda2_botones	objetos	escenario	escenario_puzles_agua_tanda2	0	no	-
+escenario_puzles_fuego	objetos	escenario	escenario_base	66	no	-
+escenario_puzles_fuego_botones	objetos	escenario	escenario_puzles_fuego	0	no	-
+escenario_puzles_fuego_nuevos	objetos	escenario	escenario_base	90	no	-
+escenario_puzles_fuego_nuevos_botones	objetos	escenario	escenario_puzles_fuego_nuevos	0	no	-
+escenario_puzles_fuego_nuevos_muro	objetos	escenario	escenario_puzles_fuego_nuevos	0	no	MS-1068
+escenario_puzles_fuego_tanda2	objetos	escenario	escenario_base	83	no	MS-1070
+escenario_puzles_fuego_tanda2_botones	objetos	escenario	escenario_puzles_fuego_tanda2	0	no	-
+escenario_puzles_tierra	objetos	escenario	escenario_base	109	no	-
+escenario_puzles_tierra_botones	objetos	escenario	escenario_puzles_tierra	0	no	-
+escenario_recogibles	objetos	escenario	escenario_base	10	no	-
+escenario_sala_empuje	objetos	escenario	escenario_cueva_resonante	69	no	-
+escenario_telarana	objetos	escenario	escenario_base	9	no	-
+escenario_torno_contrapeso	objetos	escenario	escenario_base	21	no	-
+escenario_torno_marchas	objetos	escenario	escenario_base	20	no	-
+prueba_apoyo_zarcillos	objetos	pieza	SceneTree	0	no	-
+prueba_arte_entorno	objetos	pieza	base_prueba	53	no	-
+prueba_atril	objetos	escenario	escenario_base	49	no	-
+prueba_balsa_fisica	objetos	pieza	SceneTree	0	no	-
+prueba_barril_explosion	objetos	escenario	escenario_base	74	no	-
+prueba_bugs_logicos	objetos	pieza	base_prueba	20	no	-
+prueba_buscar_vaiven	objetos	escenario	escenario_base	2	no	-
+prueba_camara_puertas	objetos	escenario	escenario_base	6	no	-
+prueba_canal_tinaja	objetos	pieza	base_prueba	21	no	-
+prueba_cerrojos	objetos	escenario	escenario_base	48	no	-
+prueba_choques	objetos	escenario	escenario_base	53	no	-
+prueba_cofre_cerrado	objetos	pieza	base_prueba	8	no	-
+prueba_cofre_estados	objetos	pieza	base_prueba	17	no	-
+prueba_cofre_raro	objetos	pieza	base_prueba	46	no	-
+prueba_cofre_vagoneta_proto	objetos	escenario	escenario_base	1	no	-
+prueba_cofres_ceremonia	objetos	pieza	SceneTree	0	no	-
+prueba_colision_contorno	objetos	pieza	SceneTree	11	no	-
+prueba_colisiones_forma	objetos	pieza	SceneTree	33	si	-
+prueba_colmena_cuerda_visual	objetos	pieza	SceneTree	0	no	-
+prueba_combustion_objetos	objetos	pieza	SceneTree	0	no	-
+prueba_conexiones_combinaciones	objetos	pieza	catalogo_jugar	33	no	-
+prueba_conexiones_puzle	objetos	pieza	SceneTree	0	no	-
+prueba_conjuntos_mecanicos	objetos	pieza	SceneTree	0	no	-
+prueba_contorno_altura	objetos	pieza	base_prueba	15	no	-
+prueba_cuerda_mecha	objetos	pieza	base_prueba	30	no	-
+prueba_eco	objetos	escenario	escenario_base	24	no	-
+prueba_embudo_no_moja	objetos	escenario	escenario_base	4	no	-
+prueba_enredadera_bloqueo	objetos	pieza	SceneTree	10	no	-
+prueba_enredadera_cofre_v6	objetos	pieza	base_prueba	43	no	-
+prueba_fase5	objetos	escenario	escenario_base	12	no	-
+prueba_fase7	objetos	escenario	escenario_base	6	no	-
+prueba_feedback_objeto	objetos	pieza	SceneTree	0	no	-
+prueba_flotador	objetos	pieza	base_prueba	27	no	-
+prueba_fuego	objetos	pieza	base_prueba	36	no	-
+prueba_gatipedro_habilidades	objetos	pieza	base_prueba	74	no	-
+prueba_gotera	objetos	escenario	escenario_base	16	no	-
+prueba_hielo	objetos	pieza	base_prueba	34	no	-
+prueba_ideas_totk	objetos	pieza	base_prueba	37	no	-
+prueba_ideas_totk_2	objetos	pieza	base_prueba	21	no	-
+prueba_jambas_puerta	objetos	escenario	escenario_base	10	no	-
+prueba_jarron_cargado	objetos	escenario	escenario_base	86	no	-
+prueba_lab_fisicas	objetos	pieza	SceneTree	17	no	-
+prueba_lab_troncos	objetos	pieza	SceneTree	0	no	-
+prueba_logica_sala	objetos	escenario	escenario_base	16	no	-
+prueba_mapa_abierto	objetos	escenario	escenario_base	99	no	-
+prueba_materia_reactivos_2	objetos	pieza	base_prueba	46	no	-
+prueba_materia_reactivos_3	objetos	pieza	base_prueba	42	no	-
+prueba_muestrario_ideas2	objetos	escenario	escenario_base	12	no	-
+prueba_muestrario_rayo	objetos	escenario	escenario_base	10	no	-
+prueba_muestrario_tinaja	objetos	escenario	escenario_base	8	no	-
+prueba_muro_agrietado	objetos	pieza	base_prueba	10	no	-
+prueba_muro_agua_delante	objetos	pieza	base_prueba	7	no	-
+prueba_muro_geometria	objetos	pieza	SceneTree	98	no	-
+prueba_muro_rejilla	objetos	pieza	SceneTree	6	no	-
+prueba_muro_viaja	objetos	pieza	SceneTree	24	no	-
+prueba_muros_alineacion	objetos	pieza	SceneTree	8	no	-
+prueba_papeles	objetos	pieza	base_prueba	61	no	-
+prueba_peso_cajas	objetos	pieza	SceneTree	54	no	-
+prueba_pesos_colgantes	objetos	escenario	escenario_base	28	no	-
+prueba_piezas_puzle_modelos	objetos	pieza	base_prueba	35	no	-
+prueba_presa_tierra	objetos	escenario	escenario_base	22	no	-
+prueba_principios_fase0	objetos	escenario	escenario_base	25	no	-
+prueba_puente_levadizo	objetos	escenario	escenario_base	7	no	-
+prueba_puente_raices	objetos	pieza	base_prueba	32	no	-
+prueba_puente_seco	objetos	escenario	escenario_base	11	no	-
+prueba_puente_zarcillos	objetos	pieza	base_prueba	56	no	-
+prueba_puentes_orientacion	objetos	escenario	escenario_base	4	no	-
+prueba_puerta_ladera	objetos	escenario	escenario_base	12	no	-
+prueba_puerta_terrazas	objetos	escenario	escenario_base	23	no	-
+prueba_puertas_cierran	objetos	escenario	escenario_base	18	no	-
+prueba_puzle	objetos	pieza	base_prueba	53	no	-
+prueba_puzle_condiciones	objetos	pieza	base_prueba	52	no	-
+prueba_puzle_logro_registro	objetos	pieza	SceneTree	13	no	-
+prueba_puzles_concepto	objetos	escenario	escenario_base	54	no	-
+prueba_puzles_fisica	objetos	escenario	escenario_base	57	no	-
+prueba_r9_carga_retorno	objetos	pieza	base_prueba	17	no	-
+prueba_raices_magia	objetos	escenario	escenario_base	3	no	-
+prueba_rama_colmena	objetos	pieza	SceneTree	0	no	-
+prueba_rayo_o_muro	objetos	escenario	escenario_base	38	no	-
+prueba_reaccion_seta	objetos	pieza	SceneTree	0	no	-
+prueba_reacciones_entorno_objetos	objetos	pieza	base_prueba	113	no	-
+prueba_revision_puzles	objetos	escenario	escenario_base	54	no	MS-1064
+prueba_rf02_combustion	objetos	pieza	base_prueba	18	no	-
+prueba_rf04_partes	objetos	pieza	base_prueba	21	no	-
+prueba_rf06_cruce_agua	objetos	pieza	base_prueba	6	no	-
+prueba_rf07_molino_embrague	objetos	pieza	base_prueba	10	no	-
+prueba_rf08_conduccion	objetos	pieza	base_prueba	21	no	-
+prueba_rf09_arbol_talable	objetos	pieza	base_prueba	15	no	-
+prueba_rocas_empujables	objetos	escenario	escenario_sala_empuje	61	no	-
+prueba_rostro_giamonios	objetos	escenario	escenario_base	17	no	-
+prueba_sala_cerrada	objetos	pieza	base_prueba	47	no	-
+prueba_salida_con_reja	objetos	escenario	escenario_base	8	no	-
+prueba_senuelos	objetos	escenario	escenario_base	15	no	-
+prueba_sogas_arden	objetos	escenario	escenario_base	26	no	-
+prueba_tierra_peso	objetos	escenario	escenario_base	13	no	-
+prueba_tinaja_fragil	objetos	pieza	SceneTree	12	no	-
+prueba_totem_relieves	objetos	escenario	escenario_base	10	no	-
+prueba_trampas_mecanicas_ruinas	objetos	escenario	escenario_base	26	no	-
+prueba_trampas_pared	objetos	escenario	escenario_base	83	no	MS-1070
+prueba_tronco_puente	objetos	escenario	escenario_base	38	no	-
+prueba_vasos_comunicantes	objetos	escenario	escenario_base	18	no	MS-1070
+prueba_vena_recta	objetos	escenario	escenario_base	22	no	-
+prueba_viaje_camara_cofre	objetos	escenario	escenario_base	48	no	-
+prueba_viento_troncos	objetos	escenario	escenario_base	2	no	-
+escenario_arena_combate	enemigos	escenario	escenario_base	19	no	-
+escenario_coca	enemigos	escenario	escenario_base	64	no	-
+escenario_coca_lago	enemigos	escenario	escenario_base	67	no	MS-1070
+escenario_coca_sin_agua	enemigos	escenario	escenario_base	21	no	MS-1070
+escenario_coordinar	enemigos	escenario	escenario_base	4	no	-
+escenario_cuerpo_grande	enemigos	escenario	escenario_base	9	no	-
+escenario_dragon_jefe	enemigos	escenario	escenario_base	34	no	-
+escenario_sala_golem	enemigos	escenario	escenario_base	18	no	MS-1063
+escenario_sala_limo	enemigos	escenario	escenario_base	20	no	MS-1065
+escenario_sale_al_encuentro	enemigos	escenario	escenario_base	10	no	-
+escenario_verraco	enemigos	escenario	escenario_base	36	no	-
+prueba_adaptacion_norn	enemigos	pieza	SceneTree	0	no	-
+prueba_agarre_escudo	enemigos	escenario	escenario_base	19	no	-
+prueba_animaciones_chaman_druida	enemigos	pieza	SceneTree	33	no	-
+prueba_asesino_sigilo	enemigos	pieza	SceneTree	22	no	-
+prueba_ataques_avisados	enemigos	escenario	escenario_base	42	no	MS-1067
+prueba_aviso_carga	enemigos	escenario	escenario_base	13	no	-
+prueba_avisos_naturales	enemigos	pieza	prueba_elemental_jefe	5	no	-
+prueba_bestias_identidad	enemigos	escenario	escenario_base	30	no	-
+prueba_bloque_b_enemigo	enemigos	escenario	escenario_base	106	no	-
+prueba_bloque_enemigos	enemigos	escenario	escenario_sala_empuje	42	no	-
+prueba_buscar_enemigos	enemigos	escenario	escenario_base	4	no	-
+prueba_canouro_completo	enemigos	escenario	escenario_base	72	no	MS-1067
+prueba_canouro_fase_1	enemigos	escenario	escenario_base	11	no	-
+prueba_canouro_gestos	enemigos	escenario	escenario_base	33	no	-
+prueba_canouro_jefe_fases	enemigos	escenario	escenario_base	20	no	-
+prueba_canouro_jefe_glifos	enemigos	escenario	escenario_base	31	no	-
+prueba_canouro_pulido	enemigos	escenario	escenario_base	21	no	-
+prueba_canouro_rio	enemigos	escenario	escenario_base	5	no	-
+prueba_canouro_ruta	enemigos	escenario	escenario_base	47	no	-
+prueba_canouro_v2	enemigos	escenario	prueba_bosque_02_recorrido	42	no	MS-1067
+prueba_chaman_combate	enemigos	escenario	escenario_base	43	no	-
+prueba_chaman_v2	enemigos	escenario	escenario_base	57	no	-
+prueba_columna_jefe	enemigos	pieza	base_prueba	25	no	-
+prueba_combates_rehechos	enemigos	pieza	captura_salas_montados	10	no	MS-1070
+prueba_contrato_enemigo	enemigos	pieza	SceneTree	30	no	-
+prueba_coraza_elemento	enemigos	escenario	escenario_base	13	no	-
+prueba_druida	enemigos	escenario	escenario_base	50	no	-
+prueba_elemental_jefe	enemigos	pieza	SceneTree	183	no	-
+prueba_elemental_pesado	enemigos	pieza	base_prueba	35	no	-
+prueba_elemental_v2	enemigos	pieza	base_prueba	58	no	-
+prueba_empujado_goblin	enemigos	pieza	base_prueba	28	no	-
+prueba_empuje_masa	enemigos	escenario	escenario_base	11	no	-
+prueba_encargo_marimanta	enemigos	pieza	SceneTree	29	no	MS-1067
+prueba_enganche_chaman_druida	enemigos	escenario	escenario_base	43	no	-
+prueba_escudo	enemigos	pieza	base_prueba	82	no	-
+prueba_escudo_goblin	enemigos	pieza	base_prueba	53	no	-
+prueba_feedback_combate	enemigos	escenario	prueba_prevision_hechizo	38	no	-
+prueba_gatipedro_conducta	enemigos	pieza	base_prueba	44	no	-
+prueba_gatipedro_sal	enemigos	escenario	escenario_base	16	no	-
+prueba_gatopedro	enemigos	pieza	base_prueba	31	no	-
+prueba_goblin_asesino	enemigos	pieza	SceneTree	62	no	-
+prueba_goblin_base	enemigos	pieza	SceneTree	21	no	-
+prueba_golem_anim	enemigos	pieza	SceneTree	0	no	-
+prueba_golem_combate	enemigos	escenario	escenario_base	81	no	-
+prueba_haz_corte_enemigos	enemigos	pieza	base_prueba	22	no	-
+prueba_haz_loberno_02	enemigos	escenario	escenario_base	12	no	-
+prueba_ia_goblin_arquero	enemigos	escenario	escenario_base	35	no	-
+prueba_ia_goblin_guerrero	enemigos	escenario	escenario_base	47	no	-
+prueba_jabali_muro_fuego	enemigos	escenario	escenario_base	3	no	-
+prueba_lab_dummy_estados	enemigos	pieza	SceneTree	16	no	-
+prueba_lab_gato_marcha	enemigos	pieza	base_prueba	19	no	-
+prueba_lesmas_generador	enemigos	pieza	SceneTree	0	no	-
+prueba_limo_combate	enemigos	escenario	escenario_base	87	no	-
+prueba_limo_visual	enemigos	pieza	base_prueba	57	no	-
+prueba_linea_mira	enemigos	escenario	escenario_base	52	no	-
+prueba_loberno_salto	enemigos	escenario	escenario_base	68	no	-
+prueba_marimanta	enemigos	pieza	SceneTree	32	no	-
+prueba_mouro_compana	enemigos	pieza	base_prueba	135	no	-
+prueba_muerte_elemento	enemigos	escenario	prueba_sensacion_2	68	no	-
+prueba_naturaleza_chaman	enemigos	escenario	escenario_base	50	no	-
+prueba_norn_laboratorio	enemigos	pieza	SceneTree	20	no	-
+prueba_norn_poc	enemigos	pieza	SceneTree	29	no	-
+prueba_patrulla_ruta	enemigos	pieza	base_prueba	17	no	-
+prueba_presion_goblin	enemigos	escenario	escenario_base	27	no	MS-1063
+prueba_pt_ia_goblins	enemigos	escenario	escenario_base	12	no	-
+prueba_ptcombate2	enemigos	escenario	escenario_base	47	no	-
+prueba_ptcombate3	enemigos	escenario	escenario_base	35	no	-
+prueba_ptcombate4	enemigos	escenario	escenario_base	33	no	-
+prueba_rastro_limo	enemigos	escenario	escenario_base	8	no	-
+prueba_reaccion_enemigos	enemigos	pieza	SceneTree	14	no	-
+prueba_reacciones_entorno_enemigo	enemigos	escenario	escenario_base	83	no	-
+prueba_recogibles_combate	enemigos	pieza	base_prueba	46	no	-
+prueba_reintento_jefes	enemigos	escenario	escenario_base	18	no	-
+prueba_revision_goblin	enemigos	pieza	prueba_correcciones_revision_jugadora	0	no	-
+prueba_ritmo_goblin	enemigos	escenario	escenario_base	33	no	-
+prueba_santa_compana	enemigos	pieza	SceneTree	15	no	-
+prueba_secuencia_jefe_elemental	enemigos	escenario	escenario_base	90	no	-
+prueba_tapadera_calor	enemigos	escenario	escenario_base	37	no	-
+prueba_vibora_combate	enemigos	escenario	escenario_base	61	no	-
+prueba_vibora_surco	enemigos	escenario	escenario_base	52	no	-
+prueba_vibora_viva	enemigos	escenario	escenario_base	17	no	-
+escenario_buffer_golpe	jugador	escenario	escenario_base	15	no	-
+escenario_feedback_jugadora	jugador	escenario	escenario_base	22	no	-
+escenario_muerte	jugador	escenario	escenario_base	18	no	-
+escenario_reintentar	jugador	escenario	escenario_base	18	no	-
+escenario_subir_sin_salto	jugador	escenario	escenario_base	6	no	-
+prueba_andar_pegado_pared	jugador	escenario	escenario_base	2	no	-
+prueba_apoyos	jugador	pieza	SceneTree	0	no	-
+prueba_apuntado	jugador	escenario	prueba_prevision_reaccion	37	no	-
+prueba_arquero_equipo	jugador	pieza	SceneTree	21	no	-
+prueba_bloqueo_escudos	jugador	escenario	escenario_base	31	no	-
+prueba_caminar	jugador	escenario	escenario_base	129	no	-
+prueba_cast_fase_a	jugador	escenario	escenario_base	44	no	-
+prueba_cast_points	jugador	escenario	escenario_base	78	no	-
+prueba_conjuro_ual	jugador	pieza	SceneTree	23	no	-
+prueba_correcciones_revision_jugadora	jugador	pieza	SceneTree	0	no	-
+prueba_elfo_base	jugador	pieza	SceneTree	18	no	-
+prueba_enganches_animacion	jugador	pieza	SceneTree	18	no	-
+prueba_estados_anim	jugador	pieza	SceneTree	48	no	-
+prueba_galeria_ual	jugador	pieza	SceneTree	7	no	-
+prueba_golpe	jugador	pieza	SceneTree	2	no	-
+prueba_golpe_cuerpo	jugador	escenario	escenario_base	59	no	-
+prueba_golpe_seco	jugador	escenario	escenario_base	11	no	-
+prueba_guardia	jugador	escenario	escenario_base	135	no	-
+prueba_guardia_tiempo	jugador	pieza	base_prueba	1	no	-
+prueba_jugadora_base	jugador	pieza	SceneTree	56	no	-
+prueba_jugadora_intermedia	jugador	escenario	escenario_base	15	no	-
+prueba_lab_cast_points	jugador	pieza	SceneTree	19	no	-
+prueba_lab_humanoide	jugador	pieza	SceneTree	39	no	-
+prueba_lab_jugadora	jugador	pieza	SceneTree	15	no	-
+prueba_marcha_animales	jugador	escenario	escenario_base	35	no	-
+prueba_movimiento_jugadora	jugador	escenario	escenario_base	40	no	-
+prueba_nado_desactivado	jugador	escenario	escenario_base	6	no	-
+prueba_paso_apuntado	jugador	pieza	SceneTree	0	no	-
+prueba_pulido_animaciones	jugador	escenario	escenario_base	24	no	-
+prueba_recoger_lanzar	jugador	escenario	escenario_base	113	no	-
+prueba_revision_animaciones_lab	jugador	pieza	SceneTree	0	no	-
+prueba_rigging_postura	jugador	pieza	SceneTree	0	no	-
+prueba_ropa_capa	jugador	pieza	SceneTree	15	no	MS-1061
+prueba_salto_anim	jugador	escenario	escenario_base	5	no	-
+prueba_tercera_pasada_jugadora	jugador	pieza	prueba_correcciones_revision_jugadora	0	no	-
+prueba_transicion_pies	jugador	pieza	SceneTree	0	no	MS-1070
+prueba_vestuario	jugador	pieza	base_prueba	26	no	-
+prueba_voltereta_rastro	jugador	pieza	base_prueba	15	no	-
+prueba_agua_toy	vfx	pieza	SceneTree	157	no	-
+prueba_ardiendo_toy	vfx	pieza	SceneTree	37	no	-
+prueba_borde_hielo	vfx	escenario	escenario_base	10	no	-
+prueba_campo_viento	vfx	escenario	escenario_base	30	no	-
+prueba_carga_apuntar	vfx	escenario	escenario_base	20	no	-
+prueba_carga_impacto_toy	vfx	pieza	SceneTree	88	no	-
+prueba_casilla_viva	vfx	escenario	escenario_base	14	no	-
+prueba_conjuro_vfx	vfx	pieza	SceneTree	0	no	-
+prueba_destello_elemento	vfx	escenario	prueba_sensacion_2	31	no	-
+prueba_estela_agua	vfx	pieza	base_prueba	11	no	-
+prueba_estela_mundo	vfx	pieza	SceneTree	0	no	-
+prueba_fases_fuego	vfx	pieza	SceneTree	30	no	-
+prueba_flecha_agua_revision	vfx	pieza	SceneTree	0	no	MS-1070
+prueba_haz_gas_agua	vfx	escenario	escenario_base	32	no	-
+prueba_haz_gas_juego	vfx	escenario	escenario_base	18	no	-
+prueba_haz_gas_reaccion	vfx	escenario	escenario_base	37	no	-
+prueba_haz_gas_viento_rayo	vfx	escenario	prueba_haz_gas_agua	30	no	-
+prueba_hielo_toy	vfx	pieza	SceneTree	88	no	-
+prueba_humo_regla	vfx	pieza	SceneTree	73	no	-
+prueba_impactos_effekseer	vfx	pieza	SceneTree	0	no	-
+prueba_lab_vfx_toys	vfx	escenario	escenario_base	32	no	-
+prueba_magma_chispas	vfx	pieza	SceneTree	68	no	-
+prueba_magma_toy	vfx	pieza	SceneTree	64	no	-
+prueba_niebla_canouro	vfx	escenario	escenario_base	14	no	-
+prueba_nube_veneno_vfx	vfx	escenario	escenario_base	23	no	-
+prueba_piezas_fuego	vfx	pieza	SceneTree	0	no	-
+prueba_rayo_ref	vfx	pieza	SceneTree	19	no	-
+prueba_rayo_toy	vfx	pieza	SceneTree	93	no	-
+prueba_reacciones_vfx	vfx	pieza	SceneTree	56	no	-
+prueba_vfx_agua_cintas	vfx	pieza	base_prueba	18	no	-
+prueba_vfx_chaman_druida	vfx	pieza	SceneTree	49	no	-
+prueba_vfx_comparativa	vfx	pieza	SceneTree	12	no	-
+prueba_vfx_elemento	vfx	pieza	SceneTree	15	no	-
+prueba_vfx_en_juego	vfx	pieza	base_prueba	76	no	-
+prueba_vfx_proyectil	vfx	pieza	SceneTree	11	no	-
+prueba_vfx_revision	vfx	pieza	SceneTree	0	no	-
+prueba_vfx_tierra_viento	vfx	pieza	SceneTree	54	no	-
+prueba_vfx_toon	vfx	pieza	SceneTree	38	no	-
+prueba_vfx_toy	vfx	pieza	SceneTree	138	no	-
+prueba_vfx_v2	vfx	pieza	SceneTree	70	no	-
+prueba_viento_tierra_toy	vfx	pieza	SceneTree	107	no	-
+escenario_libro	ui	escenario	escenario_base	32	no	-
+escenario_libro_combinaciones	ui	escenario	escenario_base	14	no	-
+prueba_barra_vida	ui	pieza	base_prueba	8	no	-
+prueba_bolsa	ui	pieza	SceneTree	5	no	-
+prueba_brazal_hud	ui	escenario	escenario_base	10	no	-
+prueba_capacidad_libro	ui	pieza	SceneTree	16	no	-
+prueba_casteo_libro	ui	escenario	escenario_base	14	no	-
+prueba_cifras_libro	ui	pieza	base_prueba	25	no	-
+prueba_dibujo_identidad	ui	escenario	escenario_base	36	no	-
+prueba_dibujo_satisfactorio	ui	escenario	escenario_base	44	no	-
+prueba_ejes_receta_ui	ui	pieza	SceneTree	20	no	-
+prueba_enganche_logros	ui	escenario	escenario_base	22	no	-
+prueba_escritura_glifo	ui	pieza	SceneTree	12	no	-
+prueba_escritura_hud	ui	pieza	base_prueba	46	no	MS-1066
+prueba_filtro_demo_paginas	ui	pieza	prueba_filtro_demo	0	no	-
+prueba_hud_eow	ui	pieza	SceneTree	87	no	-
+prueba_huecos_libro	ui	pieza	base_prueba	7	no	-
+prueba_iconos_estado	ui	escenario	prueba_sensacion_2	36	no	-
+prueba_iconos_inventario	ui	pieza	SceneTree	19	no	-
+prueba_interfaz_a	ui	pieza	base_prueba	35	no	-
+prueba_interfaz_bolsa	ui	pieza	base_prueba	42	no	-
+prueba_interfaz_libro	ui	pieza	base_prueba	28	no	-
+prueba_interfaz_u1_u4	ui	escenario	escenario_base	81	no	-
+prueba_interfaz_u5_u8	ui	escenario	escenario_base	96	no	-
+prueba_inventario_venta_almacen	ui	pieza	base_prueba	1	no	-
+prueba_laminas_grimorio	ui	pieza	SceneTree	0	no	-
+prueba_libro_avanzado	ui	pieza	SceneTree	62	no	-
+prueba_libro_bosque	ui	pieza	SceneTree	22	no	-
+prueba_libro_demo	ui	escenario	escenario_base	55	no	-
+prueba_libro_guardado	ui	pieza	SceneTree	36	no	-
+prueba_libro_rojo	ui	escenario	escenario_base	100	no	-
+prueba_libro_verde_grabar	ui	escenario	escenario_base	45	no	-
+prueba_logros	ui	pieza	base_prueba	54	no	-
+prueba_mano_libro	ui	pieza	SceneTree	17	no	-
+prueba_mano_pluma_3d	ui	pieza	base_prueba	16	no	-
+prueba_mapa_natural	ui	pieza	SceneTree	13	no	-
+prueba_menu_pausa	ui	escenario	escenario_base	60	no	-
+prueba_mochila_sensacion	ui	escenario	prueba_sensacion_2	102	no	-
+prueba_morral	ui	pieza	SceneTree	0	no	-
+prueba_partida_menu	ui	escenario	escenario_base	133	no	-
+prueba_pasar_pagina	ui	pieza	SceneTree	27	no	-
+prueba_pieza_escritura	ui	pieza	SceneTree	0	no	-
+prueba_teclas_demo	ui	escenario	escenario_base	15	no	-
+prueba_tema_interfaz	ui	pieza	base_prueba	46	no	-
+prueba_tercer_hueco	ui	escenario	escenario_base	20	no	-
+prueba_textos_objetos	ui	escenario	escenario_base	44	no	MS-1066
+prueba_tienda_ui	ui	pieza	base_prueba	16	no	-
+escenario_gamefeel_tanda1	presentacion	escenario	escenario_base	33	no	-
+escenario_gamefeel_tanda2	presentacion	escenario	escenario_base	40	no	-
+escenario_muestra_materiales	presentacion	escenario	escenario_base	26	no	-
+escenario_orilla_natural	presentacion	escenario	escenario_base	24	no	MS-1070
+prueba_ajustes_sfx	presentacion	escenario	escenario_base	49	no	-
+prueba_albedos	presentacion	pieza	SceneTree	31	no	-
+prueba_arbusto_agua	presentacion	pieza	SceneTree	0	no	-
+prueba_assets_elementos	presentacion	pieza	SceneTree	59	no	-
+prueba_base_elementos	presentacion	pieza	SceneTree	0	no	-
+prueba_biomas_visuales	presentacion	pieza	SceneTree	0	no	-
+prueba_bisel_estado	presentacion	escenario	escenario_base	37	no	-
+prueba_bloque3_eow	presentacion	pieza	base_prueba	15	no	-
+prueba_calentador_shaders	presentacion	escenario	escenario_base	7	no	-
+prueba_camara_a_lab	presentacion	escenario	escenario_base	11	no	-
+prueba_camara_perspectiva	presentacion	escenario	escenario_base	12	no	-
+prueba_camara_reacciona	presentacion	escenario	prueba_sensacion_2	36	no	-
+prueba_capacidades	presentacion	escenario	escenario_base	18	no	-
+prueba_carbonizacion_persistente	presentacion	pieza	SceneTree	0	no	-
+prueba_catalogo_reacciones	presentacion	pieza	base_prueba	11	no	-
+prueba_espadana_orilla	presentacion	escenario	escenario_base	7	no	-
+prueba_gond_terrazas	presentacion	escenario	escenario_base	46	no	-
+prueba_hierba_bloques	presentacion	escenario	escenario_base	31	no	-
+prueba_hierba_matas	presentacion	escenario	escenario_base	16	no	-
+prueba_joints	presentacion	escenario	escenario_base	27	no	MS-1070
+prueba_lab_fuego_modelos	presentacion	pieza	SceneTree	0	no	-
+prueba_laboratorio_elementos_integrados	presentacion	pieza	SceneTree	0	no	-
+prueba_look_diorama	presentacion	pieza	SceneTree	48	no	-
+prueba_material_personaje	presentacion	pieza	SceneTree	33	no	-
+prueba_mezcla_a	presentacion	pieza	prueba_elemental_jefe	13	no	-
+prueba_oclusion_sfx	presentacion	escenario	escenario_base	26	no	-
+prueba_orilla_esquinas	presentacion	pieza	SceneTree	7	no	-
+prueba_orilla_gpu	presentacion	pieza	SceneTree	0	no	-
+prueba_paleta_linea	presentacion	escenario	escenario_base	4	no	-
+prueba_paleta_naturales	presentacion	pieza	SceneTree	0	no	-
+prueba_panel_luz	presentacion	escenario	escenario_base	63	no	-
+prueba_personaje_juguete	presentacion	pieza	SceneTree	24	no	-
+prueba_ping_debil	presentacion	escenario	prueba_sensacion_2	27	no	-
+prueba_presentacion	presentacion	pieza	base_prueba	26	no	-
+prueba_prevision_reaccion	presentacion	escenario	prueba_prevision_hechizo	34	no	-
+prueba_quemado_disolver	presentacion	pieza	base_prueba	21	no	-
+prueba_reacciones	presentacion	pieza	base_prueba	36	si	-
+prueba_relieve_v5	presentacion	escenario	escenario_base	10	no	MS-1070
+prueba_resolucion_sala	presentacion	pieza	SceneTree	16	no	-
+prueba_rf10_presentacion	presentacion	pieza	base_prueba	9	no	-
+prueba_sensacion	presentacion	escenario	escenario_base	33	no	-
+prueba_sensacion_2	presentacion	escenario	escenario_base	48	no	-
+prueba_sensacion_3	presentacion	escenario	prueba_sensacion_2	22	no	-
+prueba_sensacion_4	presentacion	escenario	prueba_sensacion_2	43	no	-
+prueba_sfx_agua_corriente	presentacion	escenario	escenario_base	35	no	-
+prueba_sfx_aprobados	presentacion	pieza	SceneTree	0	no	MS-1064
+prueba_sfx_carga_sostenida	presentacion	escenario	escenario_base	7	no	-
+prueba_sfx_elemental	presentacion	pieza	prueba_elemental_jefe	23	no	-
+prueba_sfx_finales	presentacion	escenario	escenario_base	6	no	-
+prueba_sfx_persistencia	presentacion	escenario	escenario_base	13	no	-
+prueba_sfx_revision_catalogo	presentacion	pieza	prueba_elemental_jefe	14	no	-
+prueba_sfx_revision_combate	presentacion	escenario	escenario_base	39	no	-
+prueba_sfx_revision_objetos	presentacion	pieza	base_prueba	63	no	-
+prueba_sfx_rutas_aprobadas	presentacion	escenario	escenario_base	19	no	-
+prueba_sfx_validados	presentacion	pieza	SceneTree	0	no	-
+prueba_sfx_volumen_cerca	presentacion	pieza	SceneTree	9	no	-
+prueba_sfx_vuelo	presentacion	escenario	escenario_base	13	no	-
+prueba_sonido_gas_2212	presentacion	pieza	SceneTree	11	no	-
+prueba_sonido_vagoneta	presentacion	escenario	escenario_base	8	no	-
+prueba_sonidos_grabados	presentacion	pieza	SceneTree	11	no	-
+prueba_sonidos_grabados_2	presentacion	escenario	escenario_base	66	no	MS-1070
+prueba_tabla_decorado	presentacion	pieza	base_prueba	16	no	-
+prueba_terrazas_v7	presentacion	escenario	escenario_base	21	no	-
+prueba_variantes_setas_texturas	presentacion	pieza	SceneTree	7	no	-
+prueba_variantes_vegetacion	presentacion	pieza	SceneTree	0	no	-
+prueba_viento_mascara	presentacion	pieza	SceneTree	21	no	-
+prueba_visuales_aprobados	presentacion	pieza	SceneTree	0	no	MS-1064
+escenario_bosque_01	niveles	escenario	escenario_base	56	no	-
+escenario_bosque_01_ramas	niveles	escenario	escenario_base	35	no	-
+escenario_bosque_01_v01	niveles	escenario	escenario_base	171	no	MS-1061
+escenario_bosque_02	niveles	escenario	prueba_bosque_02_recorrido	24	no	MS-1061
+escenario_campamento_generado	niveles	escenario	escenario_base	7	no	-
+escenario_cueva_agua	niveles	escenario	escenario_base	15	no	-
+escenario_cueva_completa	niveles	escenario	escenario_base	112	no	MS-1068
+escenario_cueva_geoda	niveles	escenario	escenario_base	28	no	-
+escenario_cueva_pulso	niveles	escenario	escenario_base	105	no	-
+escenario_cueva_resonante	niveles	escenario	escenario_base	70	no	-
+escenario_demo_novedades	niveles	escenario	escenario_base	25	no	-
+escenario_gruta_batida	niveles	escenario	escenario_cueva_resonante	51	no	MS-1061
+escenario_playtest_eow	niveles	escenario	escenario_base	182	no	MS-1069
+escenario_revision_zona_blender	niveles	escenario	escenario_base	23	no	-
+escenario_ruinas_assets_suelo	niveles	escenario	escenario_base	7	no	-
+escenario_tocon_fuego	niveles	escenario	escenario_base	9	no	-
+prueba_acabado_bosque	niveles	escenario	escenario_base	27	no	-
+prueba_accesos_interiores	niveles	pieza	SceneTree	0	no	-
+prueba_arcon_cera	niveles	escenario	prueba_haz_sostenido	27	no	-
+prueba_aserradero	niveles	escenario	prueba_cuestas	15	si	-
+prueba_barrio_rellanos	niveles	escenario	escenario_base	3	no	-
+prueba_biosbardo	niveles	pieza	SceneTree	0	no	-
+prueba_bosque01_dos_rebotes	niveles	escenario	escenario_base	4	no	-
+prueba_bosque01_haz_esquina	niveles	escenario	escenario_base	8	no	MS-1068
+prueba_bosque01_prototipo	niveles	pieza	prueba_nivel_ruta	21	no	MS-1067
+prueba_bosque02_prototipo	niveles	pieza	base_nivel_andado	18	no	MS-1068
+prueba_bosque_02_recorrido	niveles	escenario	escenario_base	114	no	MS-1061
+prueba_camara_bordes_bosque	niveles	pieza	SceneTree	0	no	-
+prueba_camara_cuevas	niveles	pieza	SceneTree	0	no	-
+prueba_camino_bosque_c	niveles	pieza	prueba_camino_transitable	2	no	MS-1070
+prueba_capilla_c	niveles	escenario	escenario_base	2	no	-
+prueba_cofres_cueva	niveles	escenario	escenario_base	18	no	-
+prueba_colisiones_sumicio	niveles	pieza	SceneTree	12	no	-
+prueba_corrales_sumicio	niveles	pieza	SceneTree	13	no	-
+prueba_cuestas_bosques	niveles	escenario	prueba_cuestas	19	no	-
+prueba_cuestas_ruinas	niveles	escenario	prueba_cuestas	37	no	-
+prueba_cuestas_ruta	niveles	escenario	prueba_cuestas	14	no	-
+prueba_cueva_gen	niveles	pieza	prueba_cueva_terrafina	34	no	MS-1061
+prueba_cueva_recorrido	niveles	pieza	prueba_cueva_gen	20	no	MS-1061
+prueba_cueva_terra_fina_escena	niveles	pieza	prueba_cueva_terrafina	0	no	-
+prueba_cueva_terrafina	niveles	pieza	prueba_niveles_cueva_ruinas	1	no	-
+prueba_datos_test2	niveles	pieza	base_prueba	7	no	-
+prueba_demo_sin_glifos	niveles	escenario	escenario_base	17	no	-
+prueba_desvios_lugares	niveles	pieza	prueba_laxe_rebote	37	no	-
+prueba_escalinata_sumicio	niveles	pieza	SceneTree	12	no	-
+prueba_estilo_pintado_bosques	niveles	escenario	escenario_base	3	no	-
+prueba_faenas_pallozas	niveles	pieza	SceneTree	0	no	-
+prueba_filtro_demo	niveles	pieza	prueba_ejecucion_combinaciones	0	no	-
+prueba_final_gondemunde	niveles	escenario	escenario_base	74	no	-
+prueba_fraga	niveles	pieza	SceneTree	0	no	-
+prueba_gatipedro_huida	niveles	escenario	escenario_base	4	no	-
+prueba_glifos_cueva	niveles	escenario	escenario_base	20	no	-
+prueba_gondemunde	niveles	pieza	SceneTree	0	no	-
+prueba_gondemunde_atajos	niveles	escenario	escenario_base	13	no	-
+prueba_gondemunde_cierres	niveles	escenario	escenario_base	4	no	-
+prueba_gondemunde_peleas	niveles	escenario	escenario_base	11	no	-
+prueba_gondemunde_salas	niveles	pieza	comprobar_puzles_agua	2	no	MS-1070
+prueba_gremio_sumicio	niveles	pieza	SceneTree	31	no	-
+prueba_haz_bosque_02	niveles	escenario	escenario_base	7	no	-
+prueba_hielo_aparicion	niveles	pieza	base_prueba	2	no	-
+prueba_hilo_demo	niveles	pieza	base_prueba	34	no	-
+prueba_huecos_fraga	niveles	pieza	SceneTree	0	no	-
+prueba_huecos_ruta	niveles	pieza	base_prueba	9	no	-
+prueba_linde_santuario	niveles	escenario	escenario_base	9	no	MS-1070
+prueba_lugar_entrada_salida	niveles	pieza	SceneTree	14	no	-
+prueba_materiales_cueva	niveles	escenario	escenario_base	50	no	-
+prueba_materiales_nivel	niveles	pieza	SceneTree	0	no	-
+prueba_muralla_a_pie	niveles	escenario	escenario_base	19	no	-
+prueba_muralla_vuelta	niveles	pieza	SceneTree	0	no	-
+prueba_nivel_ruta	niveles	pieza	prueba_camino_transitable	37	no	MS-1070
+prueba_niveles_cueva_ruinas	niveles	pieza	base_nivel_andado	24	no	MS-1070
+prueba_niveles_cuevaprueba	niveles	pieza	prueba_niveles_cueva_ruinas	0	no	MS-1070
+prueba_partida_entera	niveles	pieza	base_prueba	24	no	-
+prueba_pasadizo_terrafina	niveles	escenario	escenario_base	17	no	-
+prueba_pendiente_terrafina	niveles	pieza	SceneTree	0	no	-
+prueba_peso_cajas_nivel	niveles	escenario	escenario_base	12	no	-
+prueba_piezas_bosque	niveles	pieza	SceneTree	0	no	-
+prueba_prototipo_30_ruinas	niveles	escenario	escenario_base	13	no	MS-1062
+prueba_prototipo_anidado	niveles	escenario	escenario_base	14	no	-
+prueba_pt_escudos	niveles	escenario	escenario_base	13	no	-
+prueba_pt_gatipedro	niveles	escenario	escenario_base	25	no	-
+prueba_pt_haz_corto	niveles	escenario	escenario_base	18	no	-
+prueba_pt_tapadera	niveles	escenario	escenario_base	21	no	-
+prueba_ptlogica	niveles	escenario	escenario_base	9	no	-
+prueba_ptruinaspuzles	niveles	escenario	escenario_base	19	no	-
+prueba_puesto_leonardo	niveles	escenario	escenario_base	89	no	-
+prueba_recetas_demo	niveles	pieza	SceneTree	6	si	-
+prueba_recorrido_sumicio	niveles	pieza	SceneTree	48	no	-
+prueba_reinicio_ruinas	niveles	escenario	escenario_base	5	no	-
+prueba_rendimiento_rutas	niveles	escenario	escenario_base	6	no	MS-1070
+prueba_revision_reactivos	niveles	escenario	escenario_base	38	no	-
+prueba_ruinas01	niveles	pieza	base_prueba	22	no	-
+prueba_ruinas01_recorrido	niveles	escenario	escenario_base	121	no	-
+prueba_ruinas_assets_demo	niveles	pieza	SceneTree	17	no	-
+prueba_ruinas_glifos	niveles	escenario	escenario_base	12	no	MS-1062
+prueba_ruta_demo	niveles	pieza	base_prueba	54	no	-
+prueba_ruta_lugares	niveles	pieza	base_nivel_andado	22	no	-
+prueba_ruta_solo_fuego	niveles	escenario	escenario_base	32	no	-
+prueba_rutinas_pallozas	niveles	pieza	SceneTree	0	no	-
+prueba_rutinas_torre	niveles	pieza	SceneTree	0	no	-
+prueba_sala_central	niveles	escenario	escenario_base	11	no	-
+prueba_salas_glifos_demo	niveles	pieza	SceneTree	22	no	-
+prueba_siete_caminos	niveles	escenario	escenario_base	33	no	-
+prueba_solidez_sumicio	niveles	escenario	prueba_colisiones_mapa	13	no	-
+prueba_soluciones_ruinas	niveles	pieza	comprobar_puzles_agua	1	no	MS-1069
+prueba_subida_sumicio	niveles	pieza	base_prueba	10	no	-
+prueba_sumicio_agua	niveles	pieza	SceneTree	53	no	-
+prueba_terra_fina	niveles	pieza	base_prueba	43	no	-
+prueba_terra_fina_ciudad	niveles	pieza	SceneTree	0	no	-
+prueba_terrafina_magia	niveles	escenario	escenario_base	7	no	-
+prueba_titan	niveles	pieza	base_prueba	11	no	-
+prueba_torre_plantas	niveles	pieza	SceneTree	30	no	-
+prueba_trenza	niveles	escenario	escenario_base	7	no	-
+prueba_triangulo_demo	niveles	escenario	escenario_base	24	no	-
+prueba_xiganton_cueva_ruta	niveles	pieza	prueba_niveles_cueva_ruinas	46	no	-
+escenario_generador_gatopedro_barril	herramientas	escenario	escenario_base	14	no	-
+escenario_generador_mapas	herramientas	escenario	escenario_base	26	no	-
+escenario_hornear	herramientas	escenario	escenario_base	18	no	-
+prueba_capas	herramientas	pieza	SceneTree	6	si	-
+prueba_compila	herramientas	pieza	SceneTree	0	si	-
+prueba_conexion_blender	herramientas	pieza	SceneTree	0	no	-
+prueba_control_materiales_proyecto	herramientas	pieza	SceneTree	0	no	-
+prueba_errores_consola	herramientas	pieza	SceneTree	0	no	-
+prueba_esqueleto	herramientas	pieza	SceneTree	43	no	-
+prueba_generador_ajustes	herramientas	pieza	SceneTree	14	no	-
+prueba_generador_asesino	herramientas	escenario	escenario_base	36	no	MS-1060
+prueba_generador_densidad	herramientas	pieza	SceneTree	58	no	MS-1060
+prueba_generador_fases	herramientas	pieza	SceneTree	48	si	-
+prueba_generador_fuentes	herramientas	escenario	escenario_base	37	no	MS-1060
+prueba_generador_lotes	herramientas	pieza	SceneTree	33	no	MS-1060
+prueba_generador_mapas	herramientas	pieza	SceneTree	170	no	MS-1060
+prueba_generador_objetos	herramientas	escenario	escenario_base	54	no	MS-1060
+prueba_generador_plantillas	herramientas	pieza	SceneTree	54	no	-
+prueba_generador_recorrido	herramientas	pieza	SceneTree	66	no	-
+prueba_generador_regresion	herramientas	pieza	SceneTree	0	no	MS-1060
+prueba_generador_retoques	herramientas	pieza	SceneTree	82	no	MS-1064
+prueba_generador_ui	herramientas	pieza	SceneTree	354	no	MS-1070
+prueba_generador_verraco	herramientas	escenario	escenario_base	41	no	-
+prueba_generador_vestido_ui	herramientas	pieza	SceneTree	38	no	-
+prueba_generados_al_dia	herramientas	pieza	SceneTree	34	no	MS-1068
+prueba_hook_camino	herramientas	pieza	SceneTree	0	no	MS-1068
+prueba_lab_revision_conceptos	herramientas	pieza	SceneTree	27	no	-
+prueba_lamina_puzle	herramientas	pieza	SceneTree	26	no	-
+prueba_luz_objetivo	herramientas	escenario	escenario_base	7	no	-
+prueba_malla_reducida	herramientas	pieza	base_prueba	4	no	-
+prueba_mixamo_clips	herramientas	pieza	SceneTree	0	no	-
+prueba_muros_finos	herramientas	pieza	SceneTree	5	no	-
+prueba_piezas_sin_duplicar	herramientas	pieza	SceneTree	0	no	-
+prueba_propuesta_sustituciones_assets	herramientas	pieza	SceneTree	0	no	-
+prueba_reacciones_kimodo	herramientas	pieza	base_prueba	7	no	-
+prueba_receta_glifos	herramientas	pieza	SceneTree	44	no	MS-1060
+prueba_reprocesado_assets	herramientas	pieza	SceneTree	0	no	-
+prueba_rf01_inspector	herramientas	pieza	base_prueba	14	no	MS-1066
+prueba_rig_chaman	herramientas	pieza	SceneTree	49	no	-
+prueba_rig_golem	herramientas	pieza	SceneTree	0	no	-
+prueba_rigs_autorig	herramientas	pieza	SceneTree	4	no	-
+prueba_salas_combate	herramientas	pieza	SceneTree	36	no	MS-1069
+prueba_triangulos_precalentados	herramientas	escenario	escenario_base	9	no	-
+prueba_ventaja_escenario	herramientas	pieza	SceneTree	22	no	-

@@ -70,7 +70,10 @@ func _escenario() -> void:
 				_ok("recogida " + calidad + " usa el clic elegido", Sfx.veces("recoger") == 1)
 				encontrado = true
 				break
-		_ok("hay objeto de calidad " + calidad, encontrado)
+		if not encontrado and calidad == Objetos.CALIDAD_RARO:      # 27/12: a propósito, ningún objeto es raro (la calidad solo la lleva un cofre)
+			_ok("calidad raro sin objetos: está en AvisoObjeto.SONIDO_CALIDAD con el clic elegido", String(AvisoObjeto.SONIDO_CALIDAD.get(calidad, "")) == "recoger")
+		else:
+			_ok("hay objeto de calidad " + calidad, encontrado)
 	limpiar()
 	Sensacion3D.carga(lanzador, "agua")
 	var aro: Sensacion3D.AroCarga = lanzador.get_node_or_null("AroCarga")

@@ -276,10 +276,12 @@ func _de_verdad() -> void:
 	var ataques: Array = [["flecha de fuego", "fuego", "flecha", false], ["haz de fuego suelto", "fuego", "linea_x", false],
 		["haz de fuego sostenido", "fuego", "linea_x", true], ["haz de agua sostenido", "agua", "linea_x", true]]
 	var n: int = 0
+	Escudo3D.METAL_SE_CALIENTA = false          # 27/12: aquí se mira la guardia; con el metal al rojo, 2 s de haz de fuego se la hacen soltar (lo cubre prueba_tapadera_calor)
 	for material in ["madera", "metal"]:
 		for a in ataques:
 			await _combinacion(CASILLAS[n], material, String(a[0]), String(a[1]), String(a[2]), bool(a[3]))
 			n += 1
+	Escudo3D.METAL_SE_CALIENTA = true
 
 
 func _combinacion(casilla: Vector2i, material: String, nombre: String, elemento: String, glifo: String, sostener: bool) -> void:

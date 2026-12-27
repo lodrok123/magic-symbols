@@ -191,6 +191,8 @@ func _ia(delta: float) -> void:
 		_carga = 0.0
 		moviendo = 0
 		return
+	if escudo != null and is_instance_valid(escudo) and escudo.ia_recoger(delta):
+		return                                     # 27/12: la tapadera que soltó al quemarse ya está fría: vuelve a por ella (Escudo3D)
 
 	if quieto:
 		# R4: el laboratorio de recetas quiere goblins que no se muevan. Va DESPUÉS del empuje y de los estados (aturdido, congelado), así que un

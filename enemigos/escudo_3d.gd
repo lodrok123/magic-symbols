@@ -112,6 +112,8 @@ const ADELANTE_EN_BRAZO: float = 0.16         ## con 0,10 aún asomaban los dedo
 const BAJADA_EN_BRAZO: float = 0.07           ## u que baja respecto al antebrazo: con 0 tapaba la cara del goblin de frente
 const INCLINACION_ATRAS: float = 8.0          ## grados que se echa hacia atrás por arriba (no se ve un disco de canto vertical perfecto)
 const PIEZA_EQUIPO_ADORNO: String = "escudo"  ## el id de `Equipo3D.EQUIPO` que se oculta
+## 27/12/2026 (Pablo: «depura el cómo va con el brazo»): el disco va AGARRADO al antebrazo y el goblin lo porta en guardia (`AgarreEscudo3D`). Con false, todo lo de arriba como antes.
+static var AGARRE_NUEVO: bool = true
 ## ESCUDO MOJADO (22/10): una capa translúcida azul oscura con brillo húmedo (`PiezaFuego3D.capa_mojada`) mientras `mojado_t > 0`, que se aclara en los últimos T_SECADO s.
 const ALFA_ESCUDO_MOJADO: float = 0.55
 const T_SECADO: float = 1.5
@@ -120,6 +122,33 @@ const ID_QUEMADO: String = "goblin_escudo_quemado"
 const PAPEL_INFLAMABLE: String = "inflamable"
 const PAPEL_BLOQUEA: String = "bloquea_proyectiles"
 const PAPELES_DE_SERIE: Array = [PAPEL_INFLAMABLE, PAPEL_BLOQUEA]
+
+## METAL AL ROJO (27/12/2026, Pablo: «haz que el metal se caliente y lo suelte»; la idea: «se protege de las bolas de fuego pero el haz calienta el objeto y lo tiene que soltar; fuego más agua crea
+## vapor que lo ciega y daña»; tono oportunista y cómico). Solo la tapadera. «La flecha golpea, el haz calienta»: el calor solo entra por `aguantar` (el haz sostenido, `Combate3D.calentar`).
+## Al llegar a 1 la SUELTA (`estado` = «suelto»: sin escudo, defensa de goblin normal) y queda en el suelo como objeto (`TapaderaSuelo3D`); cuando se enfría vuelve a por ella UNA vez. Agua sobre
+## la que lleva caliente = vapor: daño y ciego. Con METAL_SE_CALIENTA = false, como antes (el metal no se calienta).
+static var METAL_SE_CALIENTA: bool = true
+static var T_AL_ROJO: float = 1.5          ## s de haz con una ᛁ para pasar de fría a soltarla (los segundos ya llegan multiplicados por las ᛁ)
+static var ESPERA_ENFRIAR: float = 1.0     ## s sin contacto antes de empezar a enfriarse
+static var T_ENFRIA: float = 8.0           ## s de 1 a 0
+static var CALOR_COGIBLE: float = 0.25     ## por debajo, se puede recoger del suelo
+static var CALOR_VAPOR: float = 0.4        ## desde aquí, el agua suelta vapor en vez de mojar
+static var CALOR_HUMEA: float = 0.6        ## desde aquí tiembla y humea (aviso de que va a saltar)
+static var DANO_VAPOR: float = 12.0        ## vida que quita el vapor (directo: ni su escudo ni su defensa lo paran)
+static var T_BRINCO: float = 0.55          ## s del respingo (Idle_Shield_Break) antes de sacudirse la mano
+static var T_RECOGER: float = 0.9          ## s agachado, indefenso, para recuperarla
+static var RECOGER_SUBE_DESDE: float = 0.55  ## fracción del gesto desde la que la malla sube del suelo al brazo (ahí la mano aún está abajo)
+static var RECOGIDAS_MAX: int = 1          ## veces que vuelve a por ella cada goblin; a la siguiente la pierde
+static var RECOGER_RADIO: float = 8.0      ## u: más lejos no va
+static var RECOGER_LLEGA: float = 0.34     ## u a las que se agacha
+static var RECOGER_QUIETO: float = 1.2     ## casillas: un goblin `quieto` solo la recoge si le queda así de cerca (da el paso y se agacha)
+static var CALOR_SALA: float = 0.8         ## `mantener_caliente`: el calor con el que nace y del que no baja
+static var T_VUELVE_CALOR: float = 2.0     ## `mantener_caliente`: s en volver tras un vapor
+static var CAIDA_U: float = 1.1            ## u a las que salta la tapadera al soltarla
+const CLIP_QUEMA: String = "esc_quema"     ## Idle_Shield_Break (UAL 2): el respingo al soltarla
+const CLIP_RECOGE: String = "esc_recoge"   ## Farm_PlantSeed (UAL 2) recortado: se agacha a por algo del suelo
+const ESTADO_QUEMA: String = "lanzar_bloqueo_quema"
+const ESTADO_RECOGE: String = "lanzar_bloqueo_recoge"
 
 ## Se acabó el escudo: `causa` = «quemado» o «roto».
 signal consumido(causa: String)
@@ -135,7 +164,30 @@ var vida: float = VIDA_ESCUDO
 var vida_max: float = VIDA_ESCUDO
 var arde_t: float = 0.0                        ## s que le quedan de arder (> 0 = está ardiendo). No se llama `quemando` a propósito: el Pipeline tomaría el nodo por un goblin
 var mojado_t: float = 0.0                      ## s que le quedan mojado
-var estado: String = "entero"                  ## entero · ardiendo · quemado (se consumió ardiendo) · roto (se consumió a golpes)
+var estado: String = "entero"                  ## entero · ardiendo · quemado (se consumió ardiendo) · roto (se consumió a golpes) · suelto (la tapadera al rojo, en el suelo)
+var calor: float = 0.0                         ## 0..1, solo la tapadera (ver METAL AL ROJO); suelta, es el de la del suelo
+## Para las salas de prueba: nace caliente (CALOR_SALA), no se enfría por debajo mientras la lleva y tras un vapor vuelve sola.
+var mantener_caliente: bool = false:
+	set(v):
+		mantener_caliente = v
+		if v and se_calienta() and calor < CALOR_SALA:
+			_poner_calor(CALOR_SALA)
+var recogidas: int = 0                         ## veces que la ha recogido del suelo
+var _suelo: TapaderaSuelo3D = null             ## la tapadera caída (null si la lleva)
+var _sin_calor_t: float = 0.0                  ## s sin contacto del haz de fuego
+var _calor_frame: int = -1                     ## el haz avisa por separado al goblin y a la caja: en un fotograma cuenta la vía que más traiga, no la suma
+var _calor_vias: Vector2 = Vector2.ZERO        ## (goblin, caja) s avisados en este fotograma
+var _calor_dado: float = 0.0
+var _desde_caja: bool = false
+var _t_vapor: float = 0.0                      ## s que ignora más agua tras un vapor (el mismo hechizo avisa dos veces)
+var _t_sacude: float = 0.0                     ## s del respingo antes de sacudirse la mano
+var _recoge_t: float = 0.0                     ## s que le quedan agachado (> 0 = recogiéndola)
+var _vida_al_agachar: float = 0.0
+var _yendo: bool = false                       ## va andando a por ella
+var _mejor_dist: float = INF
+var _atasco_t: float = 0.0
+var _espera_camino: float = 0.0
+var _humo: GPUParticles3D = null
 var bloqueos: int = 0                          ## cuántos disparos ha parado (para las pruebas y el diario de partida)
 var desintegra_t: float = 0.0                  ## s que le quedan a la malla quemada antes de desaparecer (> 0 = desintegrándose)
 
@@ -143,6 +195,7 @@ var _entero: PiezaFuego3D = null
 var _quemado: PiezaFuego3D = null
 var _escala_quemado: Vector3 = Vector3.ONE
 var en_brazo: bool = false                     ## true si va colgado del hueso del brazo (modelo con esqueleto); false = delante del cuerpo
+var agarre: AgarreEscudo3D = null              ## 27/12: la postura y el sitio en el brazo (null sin esqueleto o con AGARRE_NUEVO = false)
 var _capa_mojada: StandardMaterial3D = null    ## la capa de «mojado» sobre la malla entera (null = seco)
 var _mats_quemado: Array[ShaderMaterial] = []  ## V6: materiales comunes de la malla quemada (su uniform `disolver` hace la desintegración)
 var disolver: float = 0.0                      ## V6: 0..1, cuánto lleva deshecho (lo lee la prueba; 0 si no se usa el disolver)
@@ -169,7 +222,9 @@ class ChoqueEscudo extends Area3D:
 	## El haz sostenido avisa a lo que toca: si toca la cara del escudo y no el cuerpo, el aviso llega igual al goblin.
 	func calentar(segundos: float, elemento: String) -> void:
 		if escudo != null and is_instance_valid(escudo) and escudo.combate != null and is_instance_valid(escudo.combate):
+			escudo._desde_caja = true
 			escudo.combate.calentar(segundos, elemento)
+			escudo._desde_caja = false
 
 
 ## Le pone un escudo a `c` (o devuelve el que ya tiene). `con_modelo = false` fuerza las formas sencillas de PiezaFuego3D. `p_material`: «madera» (de serie) o «metal».
@@ -208,12 +263,29 @@ static func equipar(c: Combate3D, con_modelo: bool = true, p_material: String = 
 	if c.pj != null and is_instance_valid(c.pj):
 		preparar_brazo_ardiendo(c.pj)
 		preparar_bloqueo(c.pj)
+		if AGARRE_NUEVO and e.en_brazo:
+			e._poner_agarre()
 	if e.en_brazo and c.pj != null and is_instance_valid(c.pj):
 		c.pj.poner_equipo_visible(PIEZA_EQUIPO_ADORNO, false)     # el de adorno del brazo ya no hace falta (se vería doble)
 	e.mano_quemada.connect(func(g: Combate3D) -> void:            # las chispas de la mano: Pipeline (VfxReaccion3D), enganchadas a la señal de arriba
 		if g != null and is_instance_valid(g) and g.pj != null:
 			VfxReaccion3D.mano_quemada(g.pj, T_MANO_QUEMADA))
 	return e
+
+
+## 27/12: el modificador va el ÚLTIMO del esqueleto (después de ProporcionChibi), así que ve y deja la pose final.
+func _poner_agarre() -> void:
+	var sk: Skeleton3D = combate.pj._esqueleto()
+	if sk == null:
+		return
+	var a := AgarreEscudo3D.new()
+	a.name = "AgarreEscudo"
+	sk.add_child(a)
+	if not a.preparar(self, combate.pj):
+		a.queue_free()
+		return
+	agarre = a
+	a.aplicar(0.0)
 
 
 ## 21/11 (arena de combate, pieza `goblin_escudo` de Puzle3D): un goblin guerrero con su combate y su escudo, colgado de `p_mundo` en `pos`. null si falta el modelo.
@@ -244,7 +316,11 @@ func esta_aguantando() -> bool:
 
 ## Un chorro sigue dando de frente en el escudo (lo llama `Combate3D.calentar` cada fotograma de contacto): se planta detrás con el bucle de aguante de su material, y lo suelta
 ## T_SUELTA_AGUANTE s después del último contacto. El brazo ardiendo manda sobre esto; aturdido, congelado o volando no se cubre.
-func aguantar(_segundos: float, _elemento: String) -> void:
+func aguantar(segundos: float, elemento: String) -> void:
+	if elemento == "fuego" and se_calienta() and esta_activo():
+		_calentar_metal(segundos)
+		if estado != "entero":
+			return                              # acaba de soltarla
 	if not BLOQUEO_NUEVO or not _puede_aguantar():
 		return
 	var pj: Pj3D = combate.pj
@@ -293,6 +369,298 @@ func _soltar_aguante() -> void:
 		combate._t_anim = 0.0
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+#  METAL AL ROJO (27/12/2026)
+# ---------------------------------------------------------------------------------------------------------------------
+
+func se_calienta() -> bool:
+	return METAL_SE_CALIENTA and material == MATERIAL_METAL
+
+
+## La tapadera que está en el suelo, o null si la lleva (o no la hay).
+func quieto_en_suelo() -> TapaderaSuelo3D:
+	return _suelo if _suelo != null and is_instance_valid(_suelo) and not _suelo.is_queued_for_deletion() else null
+
+
+func _calentar_metal(segundos: float) -> void:
+	var f: int = Engine.get_process_frames()
+	if f != _calor_frame:
+		_calor_frame = f
+		_calor_vias = Vector2.ZERO
+		_calor_dado = 0.0
+	_calor_vias[1 if _desde_caja else 0] += segundos
+	var nuevo: float = maxf(_calor_vias.x, _calor_vias.y) - _calor_dado
+	if nuevo <= 0.0:
+		return
+	_calor_dado += nuevo
+	_sin_calor_t = 0.0
+	mojado_t = 0.0                               # el haz la seca
+	_poner_calor(calor + nuevo / maxf(T_AL_ROJO, 0.01))
+	if calor >= 0.9999:
+		_soltar_por_calor()
+
+
+func _poner_calor(v: float) -> void:
+	calor = clampf(v, 0.0, 1.0)
+	if _entero != null and is_instance_valid(_entero) and _entero.id == ID_TAPADERA:
+		_entero.poner_calor(calor)
+	var humea: bool = calor >= CALOR_HUMEA and estado == "entero"
+	if humea and _humo == null and is_inside_tree():
+		_humo = VfxPuzle3D.vapor(self, Vector3(0.0, 0.12, 0.05), 0.35, true)
+	elif not humea and _humo != null:
+		if is_instance_valid(_humo):
+			_humo.queue_free()
+		_humo = null
+
+
+func _paso_calor(delta: float) -> void:
+	_t_vapor = maxf(0.0, _t_vapor - delta)
+	_espera_camino = maxf(0.0, _espera_camino - delta)
+	if _t_sacude > 0.0:
+		_t_sacude -= delta
+		if _t_sacude <= 0.0 and combate.congelado <= 0.0:
+			_quemar_mano("")
+	if _recoge_t > 0.0 and (combate.patina > 0.0 or combate.health < _vida_al_agachar - 0.001 or combate.stun_timer > 0.0 or combate.interrupcion > 0.0 or combate.congelado > 0.0 \
+			or combate.cegado > 0.0 or combate._fase_empuje != Combate3D.FASE_NINGUNA):
+		_cortar_recogida()                       # un golpe mientras se agacha: el gesto empieza de nuevo
+	if not se_calienta() or estado != "entero":
+		return
+	_sin_calor_t += delta
+	var frio: bool = _sin_calor_t > ESPERA_ENFRIAR
+	if mantener_caliente:
+		if calor < CALOR_SALA:
+			_poner_calor(minf(CALOR_SALA, calor + CALOR_SALA / maxf(T_VUELVE_CALOR, 0.01) * delta))
+		elif frio and calor > CALOR_SALA:
+			_poner_calor(maxf(CALOR_SALA, calor - delta / maxf(T_ENFRIA, 0.01)))
+	elif frio and calor > 0.0:
+		_poner_calor(calor - delta / maxf(T_ENFRIA, 0.01))
+
+
+## Quema: la suelta, con respingo y sacudida de mano. No le quita vida.
+func _soltar_por_calor() -> void:
+	if estado != "entero" or combate == null or not is_instance_valid(combate) or combate.muerto:
+		return
+	_soltar_aguante()
+	combate._cancelar_ataque()
+	combate._carga = 0.0
+	estado = "suelto"
+	mojado_t = 0.0
+	_actualizar_mojado()
+	_poner_calor(calor)                          # quita el humo del brazo
+	_apagar_choque()
+	combate.defensa = _defensa_previa
+	_crear_suelo()
+	combate.texto("¡Quema!", Color(1.0, 0.55, 0.2), 0.3)
+	Sfx.play_en(combate, "siseo_apagado", _pos_mundo())
+	combate.stun_timer = maxf(combate.stun_timer, T_BRINCO + T_MANO_QUEMADA)
+	if _pedir_clip(ESTADO_QUEMA, CLIP_QUEMA, 1.0):
+		combate._t_anim = maxf(combate._t_anim, T_BRINCO)
+		_t_sacude = T_BRINCO
+	else:
+		_quemar_mano("")
+	PlayLog.event("tapadera_suelta", {"recogidas": recogidas})
+	if recogidas >= RECOGIDAS_MAX:
+		PlayLog.event("tapadera_perdida", {})
+
+
+func _pedir_clip(nombre_estado: String, clip: String, vel: float) -> bool:
+	var pj: Pj3D = combate.pj
+	if pj == null or not is_instance_valid(pj) or pj._ap == null or not pj._ap.has_animation(clip):
+		return false
+	var arbol: ArbolAnimPj = pj.arbol()
+	if arbol == null or not arbol.pedir(nombre_estado, clip, {"bucle": Animation.LOOP_NONE, "vel": vel, "mezcla": 0.1}):
+		return false
+	pj.animacion_actual = nombre_estado
+	pj.set_velocidad_animacion(1.0, false)
+	combate.anim_orden = ""
+	return true
+
+
+## La malla (la misma, al mismo tamaño) pasa del brazo al suelo.
+func _crear_suelo() -> void:
+	if _entero == null or combate.mundo == null or not is_instance_valid(combate.mundo):
+		return
+	var desde: Transform3D = global_transform
+	_suelo = TapaderaSuelo3D.new()
+	_suelo.name = "TapaderaSuelo"
+	combate.mundo.add_child(_suelo)
+	remove_child(_entero)
+	_suelo.lanzar(self, _entero, desde, _sitio_caida(), calor)
+
+
+## Dónde cae: a un lado (el del brazo primero), en una casilla pisable de su mismo nivel; si no hay, a sus pies.
+func _sitio_caida() -> Vector3:
+	var fwd := Vector3(combate.mirada.x, 0.0, combate.mirada.z)
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
+	for dist in [CAIDA_U, CAIDA_U * 0.65]:
+		for ang in [90.0, 135.0, -90.0, -135.0, 45.0, -45.0]:
+			var p: Vector3 = combate.position + fwd.rotated(Vector3.UP, deg_to_rad(ang)) * float(dist)
+			if _sitio_vale(p):
+				return p
+	return combate.position
+
+
+func _sitio_vale(p: Vector3) -> bool:
+	var c: Vector2i = Terreno3D.celda_de(p)
+	var c0: Vector2i = Terreno3D.celda_de(combate.position)
+	if not Terreno3D.en_mapa(c) or Terreno3D.es_agua(c) or Terreno3D.es_vacio(c):
+		return false
+	var nivel: int = Terreno3D.altura_en(c0)
+	if c != c0 and (not Terreno3D.pisable(c, nivel, false, nivel, false, Terreno3D.es_parcial(c)) or absf(Terreno3D.y_pies(c) - combate.position.y) > 0.3):
+		return false
+	if Terreno3D.es_parcial(c) and Terreno3D.choca_huella(c, p):
+		return false
+	return Terreno3D.linea_libre(combate.position, p)
+
+
+## 27/12/2026 · OPORTUNISTA (lo consulta `Combate3D._ia`): con la tapadera fría en el suelo deja la pelea, va, se agacha y la recupera. Devuelve si este fotograma está en ello.
+func ia_recoger(delta: float) -> bool:
+	if estado != "suelto" or recogidas >= RECOGIDAS_MAX or combate == null or not is_instance_valid(combate) or combate.muerto:
+		return false
+	var t: TapaderaSuelo3D = quieto_en_suelo()
+	if t == null or t.en_vuelo() or t.calor >= CALOR_COGIBLE or combate.cegado > 0.0 or _t_sacude > 0.0:
+		_cortar_recogida()
+		return false
+	var d: Vector3 = t.global_position - combate.position
+	d.y = 0.0
+	var largo: float = d.length()
+	if _recoge_t > 0.0:
+		combate.moviendo = 0
+		combate._t_anim = maxf(combate._t_anim, 0.1)
+		_recoge_t -= delta
+		if _recoge_t <= 0.0:
+			_recuperar()
+		else:
+			var hecho: float = 1.0 - _recoge_t / maxf(T_RECOGER, 0.01)
+			if hecho > RECOGER_SUBE_DESDE:
+				_colocar()                           # el sitio que tendría en el brazo ahora mismo
+				t.subir((hecho - RECOGER_SUBE_DESDE) / maxf(1.0 - RECOGER_SUBE_DESDE, 0.01), global_transform)
+		return true
+	if not _yendo:
+		if _espera_camino > 0.0 or largo > RECOGER_RADIO or (combate.quieto and largo > RECOGER_QUIETO * Terreno3D.casilla):
+			return false
+		if not _hay_camino(t.global_position):
+			_espera_camino = 2.0
+			return false
+		_yendo = true
+		_mejor_dist = INF
+		_atasco_t = 0.0
+		combate._cancelar_ataque()
+	if largo > RECOGER_RADIO:
+		_yendo = false
+		return false
+	combate._carga = 0.0
+	if largo > 0.001:
+		combate.mirada = d / largo
+	if largo > RECOGER_LLEGA:
+		if largo < _mejor_dist - 0.05:
+			_mejor_dist = largo
+			_atasco_t = 0.0
+		else:
+			_atasco_t += delta
+			if _atasco_t > 1.5:                  # no llega: se rinde un rato y vuelve a la pelea
+				_yendo = false
+				_espera_camino = 4.0
+				return false
+		combate.moviendo = 1
+		combate.estado = "busca"
+		combate._v_avance = combate.v_base("walk") * 1.3 * combate.vel_mult()
+		combate._modo_marcha = ""
+		combate._mover_paso(combate._dir_hacia(t.global_position, delta) * combate._v_avance * delta, false, true)
+		return true
+	combate.moviendo = 0
+	combate._cancelar_ataque()
+	_recoge_t = T_RECOGER
+	_vida_al_agachar = combate.health
+	if combate.pj != null and is_instance_valid(combate.pj):
+		combate.pj.mirar(combate.mirada, 1.0)
+		var largo_clip: float = combate.pj._ap.get_animation(CLIP_RECOGE).length if combate.pj._ap != null and combate.pj._ap.has_animation(CLIP_RECOGE) else T_RECOGER
+		if _pedir_clip(ESTADO_RECOGE, CLIP_RECOGE, largo_clip / maxf(T_RECOGER, 0.01)):
+			combate._t_anim = maxf(combate._t_anim, 0.1)
+	return true
+
+
+func _hay_camino(meta: Vector3) -> bool:
+	var a: Vector2i = Terreno3D.celda_de(combate.position)
+	var b: Vector2i = Terreno3D.celda_de(meta)
+	if a == b or (Terreno3D.linea_libre(combate.position, meta) and Caminos3D.recta_andable(combate.position, meta)):
+		return true
+	return not Caminos3D.camino(a, b).is_empty()
+
+
+func _cortar_recogida() -> void:
+	_yendo = false
+	if _recoge_t <= 0.0:
+		return
+	_recoge_t = 0.0
+	var t: TapaderaSuelo3D = quieto_en_suelo()
+	if t != null:
+		t.soltar()                               # si la llevaba a medio subir, vuelve a su sitio
+	if combate != null and is_instance_valid(combate) and combate.pj != null and is_instance_valid(combate.pj) and combate.pj.animacion_actual == ESTADO_RECOGE:
+		combate.pj.animacion_actual = ""
+		combate._t_anim = 0.0
+
+
+func _recuperar() -> void:
+	var t: TapaderaSuelo3D = quieto_en_suelo()
+	if t == null or _entero == null or not is_instance_valid(_entero):
+		return
+	var c: float = t.calor
+	t.remove_child(_entero)
+	add_child(_entero)
+	_entero.transform = Transform3D.IDENTITY
+	for g in _entero.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).transparency = 0.0
+	t.queue_free()
+	_suelo = null
+	estado = "entero"
+	recogidas += 1
+	_yendo = false
+	_recoge_t = 0.0
+	_sin_calor_t = 0.0
+	_poner_calor(maxf(c, CALOR_SALA) if mantener_caliente else c)
+	if _choque != null and is_instance_valid(_choque):
+		_choque.collision_layer = Lanzador3D.CAPA_REACTIVO
+		_choque.set_deferred("monitorable", true)
+	combate.defensa = maxf(combate.defensa, Dano.DEF_ESCUDO)
+	if combate.jugador != null and is_instance_valid(combate.jugador):
+		var a_ella: Vector3 = combate.jugador.position - combate.position
+		a_ella.y = 0.0
+		if a_ella.length() > 0.01:
+			combate.mirada = a_ella.normalized()      # se planta otra vez de cara a ella (si no, un goblin `quieto` se quedaba mirando al suelo de al lado)
+			if combate.pj != null and is_instance_valid(combate.pj):
+				combate.pj.mirar(combate.mirada, 1.0)
+	_colocar()
+	combate._t_anim = 0.0
+	if combate.pj != null and is_instance_valid(combate.pj):
+		combate.pj.animacion_actual = ""
+	combate.texto("¡Mi tapadera!", Color(0.8, 0.75, 0.55), 0.28)
+	PlayLog.event("tapadera_recogida", {"calor": snappedf(c, 0.01)})
+
+
+## Agua sobre la tapadera caliente que lleva: no moja, suelta una nube que lo daña y lo ciega. Conserva la tapadera.
+func _vapor() -> void:
+	_t_vapor = 0.6
+	_sin_calor_t = 0.0
+	_poner_calor(0.0)
+	mojado_t = 0.0
+	_soltar_aguante()
+	var punto: Vector3 = _pos_mundo()
+	if combate.mundo != null and is_instance_valid(combate.mundo):
+		VfxReaccion3D.vapor(combate.mundo, punto, 0.8)     # una sola nube suya (más la de la casilla): tiene que seguir viéndose él
+	Sfx.play_en(combate, "siseo_apagado", punto)
+	if Terreno3D.estados != null:
+		Terreno3D.estados.poner(Terreno3D.celda_de(combate.position), EstadosSuelo3D.VAPOR, true)
+	combate._cancelar_ataque()
+	combate._carga = 0.0
+	combate.texto("¡Vapor!", Color(0.92, 0.92, 0.95), 0.3)
+	combate._num_elemento = "agua"
+	combate.receive_damage(DANO_VAPOR)
+	if not combate.muerto:
+		combate.perder_de_vista(Combate3D.CEGADO_S)     # lo mismo que ciega el agua sobre quien arde
+	PlayLog.event("tapadera_vapor", {"dano": DANO_VAPOR})
+
+
 ## La caja de choque del tamaño de la malla del escudo (en el espacio del escudo, que ya lleva la escala del brazo). Sin malla, un disco aproximado.
 func _crear_choque() -> void:
 	_choque = ChoqueEscudo.new()
@@ -307,7 +675,7 @@ func _crear_choque() -> void:
 		var hay: bool = false
 		for mi in _entero.find_children("*", "MeshInstance3D", true, false):
 			var m: MeshInstance3D = mi as MeshInstance3D
-			if m.mesh == null:
+			if m.mesh == null or String(m.name).begins_with("int_"):     # 27/12: el agarre interior no engorda la caja
 				continue
 			var t: Transform3D = _transform_hasta(m, _entero)     # en el espacio del escudo (el padre de la malla entera)
 			var a: AABB = t * m.mesh.get_aabb()
@@ -529,6 +897,8 @@ func _poner_bucle_ardiendo(si: bool) -> void:
 func cubrirse(direccion: Vector3) -> bool:
 	if combate == null or not is_instance_valid(combate) or combate.muerto or not esta_activo() or ocupa_al_goblin():
 		return false
+	if se_calienta() and combate.cegado > 0.0:
+		return false                             # 27/12: ciego por el vapor no sabe de dónde viene: se le puede rodear
 	var d := Vector3(-direccion.x, 0.0, -direccion.z)
 	if d.length() < 0.01 or es_de_frente(direccion):
 		return false
@@ -638,8 +1008,12 @@ func reaccion_a(hechizo: Hechizo) -> String:
 		"fuego":
 			if mojado_t > 0.0:
 				return "seca"
+			if se_calienta() and hechizo.haz and estado == "entero":
+				return "calienta"                    # 27/12: la flecha golpea, el haz calienta
 			return "prende" if (estado == "entero" and tiene_papel(PAPEL_INFLAMABLE)) else ""
 		"agua":
+			if se_calienta() and calor >= CALOR_VAPOR and estado == "entero":
+				return "vapor"
 			return "apaga" if esta_ardiendo() else "moja"
 		"hielo":
 			return "apaga" if esta_ardiendo() else "empuja"
@@ -654,6 +1028,8 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 
 func _recibir(h: Hechizo) -> void:
+	if h.elemento == "agua" and _t_vapor > 0.0:
+		return                                   # el segundo aviso del mismo chorro que ya hizo vapor
 	bloqueos += 1
 	_repetido = _es_el_mismo_chorro(h)
 	_avisar(Mundo3D.R_BLOQUEADO)
@@ -674,6 +1050,13 @@ func _recibir(h: Hechizo) -> void:
 				else:
 					_animar_bloqueo()                    # no prendió (no es inflamable…): el bloqueo de siempre
 		"agua":
+			if r == "vapor":
+				_vapor()
+				_repetido = false
+				PlayLog.event("escudo_bloquea", {"elemento": h.elemento, "vida": snappedf(vida, 0.1), "estado": estado})
+				return
+			if se_calienta():
+				_poner_calor(0.0)                    # templada: se enfría sin más
 			if tiene_papel(PAPEL_INFLAMABLE) and mojado_t <= 0.0:
 				_avisar(Mundo3D.R_MOJADO)
 			mojado_t = T_MOJADO
@@ -682,6 +1065,8 @@ func _recibir(h: Hechizo) -> void:
 			_empujar_bloqueo()
 		"hielo":
 			apagar()
+			if se_calienta():
+				_poner_calor(0.0)                    # el hielo la enfría de golpe
 			_empujar_bloqueo()
 		_:
 			_empujar_bloqueo()                               # 21/11: tierra, viento, rayo… lo empujan un poco y no le hacen nada
@@ -764,7 +1149,7 @@ func _consumir(causa: String) -> void:
 
 
 ## El goblin suelta el escudo quemándose la mano: aturdido T_MANO_QUEMADA s con su clip (o el de golpe). No le prende fuego ni le quita vida.
-func _quemar_mano() -> void:
+func _quemar_mano(aviso: String = "¡Se quema la mano!") -> void:
 	if combate == null or not is_instance_valid(combate) or combate.muerto:
 		return
 	combate.stun_timer = maxf(combate.stun_timer, T_MANO_QUEMADA)
@@ -773,7 +1158,8 @@ func _quemar_mano() -> void:
 	if tiene_clip:
 		# 16/12: el clip (sacudirse el fuego de Kimodo, 1,5 s) dura más que el aturdimiento: que no ande mientras acaba (la interrupción corre al acabar el aturdimiento).
 		combate.interrupcion = maxf(combate.interrupcion, combate.pj.duracion(ROL_MANO_QUEMADA) - T_MANO_QUEMADA)
-	combate.texto("¡Se quema la mano!", Color(1.0, 0.55, 0.2), 0.3)
+	if aviso != "":
+		combate.texto(aviso, Color(1.0, 0.55, 0.2), 0.3)
 	mano_quemada.emit(combate)
 	PlayLog.event("escudo_mano_quemada", {"clip": combate.anim_orden})
 
@@ -802,6 +1188,7 @@ func _physics_process(delta: float) -> void:
 	if estado == "entero" and combate.esta_ardiendo():
 		prender()
 	_paso_aguante(delta)
+	_paso_calor(delta)
 	if estado == "ardiendo":
 		arde_t -= delta
 		_actualizar_carbon(1.0 - arde_t / T_CONSUMO)
@@ -854,6 +1241,11 @@ const HUESOS_BRAZO: PackedStringArray = ["mixamorig_LeftForeArm", "mixamorig_Rig
 func _colocar() -> void:
 	if combate == null:
 		return
+	if agarre != null and is_instance_valid(agarre) and agarre.listo and combate.pj != null and is_instance_valid(combate.pj) and is_inside_tree():
+		en_brazo = true
+		global_transform = agarre.del_escudo()
+		_temblar(global_transform.basis.x.normalized())
+		return
 	# Con un goblin de verdad (esqueleto en el árbol): colgado del antebrazo, siguiendo el clip.
 	var hueso: Variant = null
 	if combate.pj != null and is_instance_valid(combate.pj) and is_inside_tree():
@@ -871,6 +1263,7 @@ func _colocar() -> void:
 			var cara: Vector3 = fwd.rotated(Vector3.UP, deg_to_rad(GIRO_HACIA_FUERA))
 			var bas: Basis = Basis.looking_at(-cara, Vector3.UP) * Basis(Vector3.RIGHT, deg_to_rad(-INCLINACION_ATRAS))
 			global_transform = Transform3D(bas * Basis.from_scale(Vector3.ONE * ESCALA_EN_BRAZO), tb.origin + b * POS_EN_BRAZO + fwd * ADELANTE_EN_BRAZO + Vector3(0.0, -BAJADA_EN_BRAZO, 0.0))
+			_temblar(bas.x)
 			return
 		var giro := Basis.from_euler(Vector3(deg_to_rad(GIRO_EN_BRAZO.x), deg_to_rad(GIRO_EN_BRAZO.y), deg_to_rad(GIRO_EN_BRAZO.z)))
 		global_transform = Transform3D(b * giro * Basis.from_scale(Vector3.ONE * ESCALA_EN_BRAZO), tb.origin + b * POS_EN_BRAZO)
@@ -897,6 +1290,15 @@ func _colocar() -> void:
 			var ahora: Transform3D = rel * de_pie
 			ahora.basis = ahora.basis.orthonormalized()
 			global_transform = ahora
+
+
+## 27/12: tiembla cuando está a punto de saltar.
+func _temblar(eje: Vector3) -> void:
+	if calor < CALOR_HUMEA or estado != "entero":
+		return
+	var tiembla: float = 0.022 * inverse_lerp(CALOR_HUMEA, 1.0, calor)
+	var ms: float = float(Engine.get_physics_frames())
+	global_position += eje * sin(ms * 2.3) * tiembla + Vector3.UP * cos(ms * 3.1) * tiembla * 0.6
 
 
 ## Dibuja el escudo MOJADO mientras `mojado_t > 0`: una capa translúcida (`material_overlay` de la malla entera, sin tocar sus materiales) con el brillo húmedo; en los

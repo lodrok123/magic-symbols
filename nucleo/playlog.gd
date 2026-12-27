@@ -88,6 +88,8 @@ static func _abrir() -> void:
 	DirAccess.make_dir_recursive_absolute(CARPETA)
 	var marca: String = Time.get_datetime_string_from_system().replace(":", "-")
 	var ruta: String = "%s/run_%s.jsonl" % [CARPETA, marca]
+	if FileAccess.file_exists(ruta):
+		ruta = "%s/run_%s_%d.jsonl" % [CARPETA, marca, OS.get_process_id()]      # 27/12/2026: dos copias arrancadas en el mismo segundo escribían en el mismo archivo y se lo estropeaban
 	_file = FileAccess.open(ruta, FileAccess.WRITE)
 	if _file == null:
 		push_warning("PlayLog: no se pudo abrir %s" % ruta)

@@ -332,7 +332,9 @@ class Hueco extends Control:
 		var arte: Texture2D = BolsaUI.tex("mochila_hueco" if estado == "lleno" else "mochila_hueco_" + estado)
 		if morral:
 			var borde := Color("efd4a0") if _encima or elegido else Color("74836d")
-			if calidad == Objetos.CALIDAD_EPICO:
+			if calidad == Objetos.CALIDAD_RARO:
+				borde = Color("8fb0c9")
+			elif calidad == Objetos.CALIDAD_EPICO:
 				borde = Color("a69abb")
 			elif calidad == Objetos.CALIDAD_LEGENDARIO:
 				borde = Color("d3a366")
@@ -364,12 +366,12 @@ class Hueco extends Control:
 		# El marco de la calidad del objeto, encima del hueco (común sobrio, épico morado, legendario dorado con destello).
 		if not morral:
 			MarcoCalidad.dibujar(self,r,calidad)
-		elif MarcoCalidad.anima(calidad):
+		elif calidad != Objetos.CALIDAD_COMUN:
 			var p := Vector2(7,7)
-			var col := Color("c9b5db") if calidad == Objetos.CALIDAD_EPICO else Color("eab864")
+			var col := Color("9fd0f2") if calidad == Objetos.CALIDAD_RARO else (Color("c9b5db") if calidad == Objetos.CALIDAD_EPICO else Color("eab864"))
 			draw_colored_polygon(PackedVector2Array([p+Vector2.UP*6,p+Vector2.RIGHT*6,p+Vector2.DOWN*6,p+Vector2.LEFT*6]),col)
 		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -2), size.x, morral)
-		if cura and not agotado and not (morral and MarcoCalidad.anima(calidad)):
+		if cura and not agotado and not (morral and calidad != Objetos.CALIDAD_COMUN):
 			BolsaUI.corazon(self, Vector2(size.x * 0.2, size.y * 0.2), size.x * 0.11)
 		if brillo > 0.0:
 			var aureola: StyleBoxFlat = BolsaUI._caja(Color(1.0, 0.85, 0.35, 0.35 * brillo), Color(1.0, 0.85, 0.35, brillo), 3, int(clampf(size.x * 0.14, 5.0, 10.0)))

@@ -79,6 +79,7 @@ var con_modelo: bool = false                  ## true si esta pieza salió del G
 var calor: float = 0.0
 var estado: String = ""
 var _mat_calor: Array[StandardMaterial3D] = []
+var _base_calor: Array = []                  ## 27/12: [color, metálico] de cada material de la tapadera en frío
 var _luz: OmniLight3D = null
 var _llama: Node3D = null
 var _tw: Tween = null
@@ -452,12 +453,65 @@ func _p_tapadera() -> void:
 	borde.metallic = 0.55
 	var laton: StandardMaterial3D = _mat(C_LATON, 0.3)
 	laton.metallic = 0.7
-	_esf("cupula", 0.26, cobre, Vector3(0.0, 0.0, -0.01), Vector3(1.0, 1.0, 0.17))
+	# 27/12/2026: media esfera por fuera y la misma por dentro (oscura): la tapadera es HUECA y el brazo cabe.
+	var dentro: StandardMaterial3D = _mat(Color(0.24, 0.13, 0.10), 0.75)
+	dentro.metallic = 0.35
+	dentro.cull_mode = BaseMaterial3D.CULL_FRONT
+	for cara in [["cupula", cobre, -0.01], ["int_hueco", dentro, -0.014]]:
+		var media: MeshInstance3D = _esf(String(cara[0]), 0.26, cara[1] as Material, Vector3(0.0, 0.0, float(cara[2])), Vector3(1.0, 0.17, 1.0))
+		(media.mesh as SphereMesh).is_hemisphere = true
+		(media.mesh as SphereMesh).height = 0.26
+		media.rotation_degrees = Vector3(90.0, 0.0, 0.0)          # la esfera crece hacia +Y: girada, hacia la cara (+Z)
+	_p_agarre_tapadera(laton)
 	_toro("reborde", 0.245, 0.285, borde, Vector3(0.0, 0.0, -0.02), Vector3(90.0, 0.0, 0.0))
 	_toro("cerco", 0.135, 0.15, borde, Vector3(0.0, 0.0, 0.028), Vector3(90.0, 0.0, 0.0))
 	for x in [-0.055, 0.055]:
 		_cil("pie_asa", 0.018, 0.022, 0.05, laton, Vector3(x, 0.0, 0.05), Vector3(90.0, 0.0, 0.0), 8)
 	_cil("asa", 0.022, 0.022, 0.16, laton, Vector3(0.0, 0.0, 0.08), Vector3(0.0, 0.0, 90.0), 8)
+
+
+## 27/12/2026 · EL AGARRE INTERIOR (lámina, panel 03): arpillera, correa de cuero con hebilla por donde pasa el ANTEBRAZO (eje X del escudo, hacia +X) y mango de madera vertical con
+## vendas y dos herrajes para el PUÑO (−X). Las medidas salen de donde caen el brazo y el puño (`AgarreEscudo3D`): eje del brazo en z = −0,073 (0,045 u ÷ 0,62), puño en x = −0,12.
+## Todo se llama `int_…`: no cuenta para la caja de choque ni para apoyarla en el suelo. Lo que no es metal lleva la meta `sin_calor`.
+func _p_agarre_tapadera(laton: StandardMaterial3D) -> void:
+	const EJE_Z: float = -0.073
+	const MANGO_X: float = -0.12
+	const CORREA_X: float = 0.065
+	var cuero: StandardMaterial3D = _mat(Color(0.27, 0.15, 0.08), 0.85)
+	var cuero2: StandardMaterial3D = _mat(Color(0.18, 0.10, 0.06), 0.85)
+	var saco: StandardMaterial3D = _mat(Color(0.62, 0.48, 0.28), 1.0)
+	var madera: StandardMaterial3D = _mat(Color(0.66, 0.46, 0.24), 0.8)
+	var hierro: StandardMaterial3D = _mat(Color(0.34, 0.33, 0.34), 0.45)
+	hierro.metallic = 0.6
+	var secos: Array[MeshInstance3D] = []
+	secos.append(_caja("int_arpillera", Vector3(0.14, 0.20, 0.012), saco, Vector3(CORREA_X, 0.0, -0.014)))
+	for i in 7:
+		secos.append(_caja("int_fleco%d" % i, Vector3(0.012, 0.035, 0.008), saco, Vector3(CORREA_X - 0.06 + 0.02 * i, -0.108, -0.014)))
+		secos.append(_caja("int_fleco_a%d" % i, Vector3(0.012, 0.035, 0.008), saco, Vector3(CORREA_X - 0.06 + 0.02 * i, 0.108, -0.014)))
+	# La correa abraza el antebrazo: un aro de eje X.
+	var aro: MeshInstance3D = _toro("int_correa", 0.048, 0.064, cuero, Vector3(CORREA_X, 0.0, EJE_Z), Vector3(0.0, 0.0, 90.0))
+	aro.scale = Vector3(1.0, 4.6, 1.0)
+	secos.append(aro)
+	secos.append(_caja("int_tira", Vector3(0.032, 0.17, 0.012), cuero2, Vector3(CORREA_X, -0.012, EJE_Z - 0.064)))
+	secos.append(_caja("int_punta", Vector3(0.028, 0.045, 0.01), cuero2, Vector3(CORREA_X + 0.004, -0.105, EJE_Z - 0.06), Vector3(0.0, 0.0, 12.0)))
+	for y in [-0.095, 0.095]:
+		secos.append(_caja("int_anclaje", Vector3(0.052, 0.03, 0.05), cuero, Vector3(CORREA_X, y, -0.035)))
+		_esf("int_remache_c", 0.011, hierro, Vector3(CORREA_X, y, -0.062))
+	# Hebilla de latón: marco y clavillo.
+	for d in [[Vector3(0.07, 0.012, 0.012), Vector3(0.0, 0.033, 0.0)], [Vector3(0.07, 0.012, 0.012), Vector3(0.0, -0.033, 0.0)],
+			[Vector3(0.012, 0.078, 0.012), Vector3(0.033, 0.0, 0.0)], [Vector3(0.012, 0.078, 0.012), Vector3(-0.033, 0.0, 0.0)], [Vector3(0.008, 0.07, 0.008), Vector3(0.0, 0.0, -0.006)]]:
+		_caja("int_hebilla", d[0], laton, Vector3(CORREA_X, 0.012, EJE_Z - 0.074) + (d[1] as Vector3))
+	# El mango.
+	secos.append(_cil("int_mango", 0.019, 0.021, 0.23, madera, Vector3(MANGO_X, 0.0, EJE_Z), Vector3.ZERO, 8))
+	for i in 5:
+		secos.append(_toro("int_venda%d" % i, 0.014, 0.027, cuero if i % 2 == 0 else cuero2, Vector3(MANGO_X, -0.046 + 0.023 * i, EJE_Z), Vector3(0.0, 0.0, 9.0 if i % 2 == 0 else -9.0)))
+	for y in [-0.092, 0.092]:
+		_caja("int_herraje", Vector3(0.10, 0.026, 0.012), hierro, Vector3(MANGO_X, y, EJE_Z - 0.022))
+		_caja("int_herraje_pie", Vector3(0.022, 0.022, 0.07), hierro, Vector3(MANGO_X, y, -0.055))
+		for x in [-0.038, 0.038]:
+			_esf("int_remache_m", 0.009, hierro, Vector3(MANGO_X + x, y, EJE_Z - 0.03))
+	for m in secos:
+		m.set_meta("sin_calor", true)
 
 
 ## Escudo redondo del goblin, de cara a +Z (disco = cilindro con el eje en Z). `quemado` = tablas negras, sin pintura y con un mordisco.
@@ -501,6 +555,12 @@ func _preparar_estados() -> void:
 			poner_calor(0.0)
 		"goblin_escudo_entero":
 			poner_estado("entero")
+		"goblin_tapadera":
+			_mat_calor = _materiales_propios()
+			_base_calor.clear()
+			for m in _mat_calor:
+				_base_calor.append([m.albedo_color, m.metallic])
+			poner_calor(0.0)          # el brillo leve en frío, desde que nace (se caliente o no)
 		"fogata_lenos":
 			poner_lenos(3)
 		"contador_placa":
@@ -513,7 +573,7 @@ func _materiales_propios() -> Array[StandardMaterial3D]:
 	var r: Array[StandardMaterial3D] = []
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = mi as MeshInstance3D
-		if m.mesh == null:
+		if m.mesh == null or (id == "goblin_tapadera" and m.has_meta("sin_calor")):      # 27/12: la correa y la madera no se encienden
 			continue
 		if m.material_override is StandardMaterial3D:
 			var d: StandardMaterial3D = (m.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
@@ -538,7 +598,9 @@ func _emision_con_textura(mats: Array[StandardMaterial3D]) -> void:
 ## Caldera: 0 fría · 0,5 caliente · 1 al rojo. El hierro se ve cada vez más rojo oscuro y emite luz; el medidor sube. Sin lógica: la decide `Caldera3D`.
 func poner_calor(f: float) -> void:
 	calor = clampf(f, 0.0, 1.0)
-	if id == "caldera_cuerpo":
+	if id == "goblin_tapadera":
+		_calor_tapadera()
+	elif id == "caldera_cuerpo":
 		var rojo: Color = C_HIERRO.lerp(C_ROJO_CALOR, clampf(calor * 1.1, 0.0, 1.0))
 		for m in _mat_calor:
 			m.emission_enabled = calor > 0.02
@@ -559,6 +621,45 @@ func poner_calor(f: float) -> void:
 			rel.position.y = 0.22 + calor * h * 0.5      # mide `h`: escalado, queda centrado a mitad de su alto
 			(rel.material_override as StandardMaterial3D).albedo_color = Color(0.5, 0.75, 1.0).lerp(C_ROJO_CALOR, calor)
 			(rel.material_override as StandardMaterial3D).emission = (rel.material_override as StandardMaterial3D).albedo_color
+
+
+const BRILLO_FRIO: float = 0.14
+
+
+## 27/12/2026 · La tapadera del goblin al fuego: cobre → rojo → naranja vivo, con brillo y una luz corta. El rojo tiene que distinguirse del cobre a la cámara del juego, así que
+## además del color emite (y deja de ser metálica: el reflejo lo apagaba).
+func _calor_tapadera() -> void:
+	var rojo := Color(0.9, 0.05, 0.02)
+	var vivo := Color(1.0, 0.46, 0.03)
+	var a_rojo: float = smoothstep(0.08, 0.6, calor)
+	var a_vivo: float = smoothstep(0.6, 1.0, calor)
+	for i in range(_mat_calor.size()):
+		var m: StandardMaterial3D = _mat_calor[i]
+		var base: Color = _base_calor[i][0]
+		var meta: float = _base_calor[i][1]
+		var col: Color = base.lerp(rojo, a_rojo).lerp(vivo, a_vivo)
+		var borde: bool = base.r < 0.6                 # el reborde y el cerco (cobre oscuro) van un paso por detrás: la forma sigue leyéndose al rojo
+		if borde:
+			col = col.darkened(0.35 * a_rojo)
+		m.albedo_color = col
+		m.metallic = lerpf(meta, 0.1, a_rojo)
+		m.emission_enabled = true                      # en frío un hilo de brillo: en la cueva el cobre salía negro y caída en el suelo no se veía
+		m.emission = col
+		m.emission_energy_multiplier = (BRILLO_FRIO + 0.3 * a_rojo + 0.3 * a_vivo) * (0.45 if borde else 1.0)
+	if calor <= 0.3:
+		if _luz != null:
+			_luz.queue_free()
+			_luz = null
+		return
+	if _luz == null:
+		_luz = OmniLight3D.new()
+		_luz.name = "luz_calor"
+		_luz.omni_range = 1.1
+		_luz.shadow_enabled = false
+		_luz.position = Vector3(0.0, 0.0, 0.3)
+		add_child(_luz)
+	_luz.light_color = rojo.lerp(vivo, a_vivo)
+	_luz.light_energy = smoothstep(0.3, 1.0, calor) * 0.7
 
 
 func _luz_calor() -> void:

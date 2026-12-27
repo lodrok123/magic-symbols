@@ -76,19 +76,15 @@ void fragment() {
 		col = mix(col, color_claro, max(onda, brillo * 0.55));
 		al = max(dentro * 0.66, onda);
 	} else {
-		float lin = 0.0;
+		// 27/12: los trazos son mallas modeladas (anillos_aviso); aquí solo el halo que las apoya y el disco que se llena
 		float halo = 0.0;
-		float rad[3] = {0.93, 0.66, 0.38};
+		float rad[3] = {0.907, 0.651, 0.381};
 		for (int i = 0; i < 3; i++) {
-			float d = abs(r - rad[i] * abre);
-			float g = step(0.10, abs(fract((a + tiempo * (i == 1 ? -0.5 : 0.35) + float(i)) * 3.0 / TAU) - 0.5));
-			lin = max(lin, smoothstep(0.030, 0.012, d) * g);
-			halo = max(halo, smoothstep(0.13, 0.0, d));
+			halo = max(halo, smoothstep(0.11, 0.0, abs(r - rad[i] * abre)));
 		}
-		float centro = smoothstep(0.07, 0.04, r);
-		float disco = smoothstep(relleno, relleno - 0.06, r) * 0.16;
-		col = mix(color, color_claro, max(lin, centro));
-		al = clamp(max(max(lin, centro) + halo * 0.35, disco), 0.0, 1.0);
+		float disco = smoothstep(relleno * 0.93, relleno * 0.93 - 0.08, r) * 0.18;
+		col = mix(color * 0.6, color, halo);
+		al = clamp(max(halo * 0.30, disco), 0.0, 1.0);
 	}
 	if (al * alfa <= (modo == 1 ? 0.0015 : 0.01)) {      // el resplandor no puede tener un canto: 0,01 en lineal ya se ve sobre suelo oscuro
 		discard;

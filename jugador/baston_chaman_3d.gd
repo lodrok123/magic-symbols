@@ -43,6 +43,9 @@ func _preparar_orbe() -> void:
 	_material.emission_enabled = true
 	_material.emission = Color(0, 0, 0)
 	_material.emission_energy_multiplier = 1.0
+	# 27/12: sin esto, `Pj3D._marcar_pieza` colgaba del orbe una copia en la superficie (tapada por el override, y sin más dueño que la pieza) y al borrar el modelo
+	# el motor daba «Parameter "material" is null».
+	_material.set_meta("plantilla", true)
 	orbe.material_override = _material
 	_luz = OmniLight3D.new()
 	_luz.name = "LuzOrbe"

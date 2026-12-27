@@ -27,7 +27,7 @@ func _initialize() -> void:
 		_vuelo(id)
 		_muerte_en_vuelo(id)
 	_suave()
-	_escudo()
+	await _escudo()
 	_cerrar_prueba()
 
 
@@ -266,6 +266,7 @@ func _escudo() -> void:
 	var lejos: float = 0.0
 	for _i in range(60):
 		_paso(g)
+		await process_frame      # 27/12/2026: el agarre (`AgarreEscudo3D`) se calcula al actualizar el esqueleto, y eso solo pasa en un fotograma del motor
 		e._colocar()
 		y_max = maxf(y_max, e.global_position.y)
 		var c: Array = g.pj.cadera_mundo()

@@ -17,21 +17,10 @@ signal terminada
 
 const SH: String = "res://presentacion/vfx/toy/seta_veneno.gdshader"
 const SH_CHARCO: String = "res://presentacion/vfx/toy/charco_veneno.gdshader"
-const SH_BULTO: String = "res://presentacion/vfx/toy/bulto_gas.gdshader"
-
-## Colores (27/12/2026, tomados de la lámina: morado y motas; los verdes, de NubeVenenoVfx / ImpactoVeneno)
-const MORADO: Color = Color(0.24, 0.085, 0.23)          ## ≈ #5E2B63
-const MORADO_SOMBRA: Color = Color(0.11, 0.035, 0.13)
-const MORADO_BORDE: Color = Color(0.40, 0.18, 0.37)
-const MOTA: Color = Color(0.70, 0.90, 0.05)          ## ≈ #C6F02E
-const MOTA_SOMBRA: Color = Color(0.32, 0.52, 0.02)
-const MOTA_LUZ: Color = Color(0.90, 1.0, 0.40)
-const PIE: Color = Color(0.86, 0.77, 0.58)
-const PIE_SOMBRA: Color = Color(0.58, 0.47, 0.33)
-const LAMINA: Color = Color(0.76, 0.80, 0.38)
-const LAMINA_SOMBRA: Color = Color(0.40, 0.42, 0.18)
+## Las mallas modeladas y la paleta (27/12/2026: `herramientas/blender/vfx_veneno/`)
+const Veneno = preload("res://presentacion/vfx/toy/veneno_piezas.gd")
 const PARDO: Color = Color(0.34, 0.25, 0.19)
-const CAE_BORDE: float = 0.15           ## × alto: cuánto cuelga el borde del sombrero marchito (27/12/2026)
+const CAE_BORDE: float = 0.15           ## × alto: cuánto cuelga el borde del sombrero marchito (igual que en `seta.py`)
 
 const T_DIMINUTA: float = 0.25          ## s que se queda diminuta en el charco (27/12/2026)
 const T_CRECE: float = 0.6              ## s que tarda en crecer (27/12/2026)
@@ -39,13 +28,13 @@ const T_PUF: float = 0.35               ## s del encogerse y volver
 const T_GAS: float = 1.0                ## s que duran los chorros de gas (27/12/2026)
 const N_CHORROS: int = 4
 const ANG_CHORROS: Array = [-72.0, -26.0, 30.0, 80.0]     ## grados desde +Z (la cámara)
-const BULTOS_CORRO: int = 44            ## bocanadas de la rosquilla de humo a ras de suelo, en dos aros (27/12/2026)
-const BULTOS_CRESTA: int = 24           ## bocanadas pequeñas que deshilachan el borde de fuera
+const ALFA_FALDON: float = 0.50         ## opacidad ACUMULADA de la niebla en corro (hasta tres carteles solapados; con el chorro encima, ≤ 0,55)
+const N_RASTRERO: int = 14
 const FUEGO_RADIO: float = 0.58       ## × alto de la seta: semieje X y Z del fuego del centro (27/12/2026, cuarta vuelta: en proporción, como los que arden sin bandas)
 const FUEGO_ALTO: float = 2.05        ## × alto: su altura, desde el suelo
-const FUEGO_LADO: Vector3 = Vector3(0.40, 1.34, 0.40)     ## × alto: semiejes de los dos de los lados, más bajos (juntos, silueta ancha abajo y en punta arriba)
-const FUEGO_LADO_SITIO: Vector2 = Vector2(0.56, -0.22)    ## × alto: cuánto a cada lado y cuánto por delante (negativo = detrás)
-const FUEGO_ATRAS: float = -0.58      ## × alto: el fuego grande, detrás del pie (su cara de delante queda en el eje de la seta)
+const FUEGO_LADO: Vector3 = Vector3(0.38, 1.16, 0.38)     ## × alto: semiejes de los dos de los lados, más bajos (juntos, silueta ancha abajo y en punta arriba)
+const FUEGO_LADO_SITIO: Vector2 = Vector2(0.44, -0.24)    ## × alto: cuánto a cada lado y cuánto por delante (negativo = detrás): arropan la seta, con la base tapada por ella y las brasas
+const FUEGO_ATRAS: float = -0.50      ## × alto: el fuego grande, detrás del pie (su cara de delante queda en el eje de la seta)
 const ALFA_CONO: float = 0.545          ## opacidad del cono del chorro en la boca (27/12/2026)
 const ALFA_GAS: float = 0.545           ## tope de opacidad acumulada del gas (regla del proyecto)
 const T_DESMORONA: float = 1.8          ## s de trozos y brasas tras destruir()
@@ -62,6 +51,10 @@ var _sombrero: Node3D = null
 var _mat_som: ShaderMaterial = null
 var _mat_pie: ShaderMaterial = null
 var _mat_lam: ShaderMaterial = null
+var _pie: MeshInstance3D = null
+var _copa: MeshInstance3D = null
+var _laminas: MeshInstance3D = null
+var _forma_puesta: String = "sana"      ## sana · quemada · marchita (se relevan las mallas)
 var _mats_mota: Array = []
 var _motas: Array = []
 var _mats: Array = []
@@ -79,7 +72,7 @@ var _sin_hinchar: float = 9.0
 var _t_puf: float = 9.0
 # gas
 var _conos: Array = []
-var _bultos: MultiMeshInstance3D = null
+var _faldon: MultiMeshInstance3D = null
 var _t_gas: float = 9.0
 var _alfa_cono: float = 0.0
 var _alfa_acum: float = 0.0
@@ -124,8 +117,9 @@ func montar(alto_u: float = 0.9) -> void:
 	_cuerpo = Node3D.new()
 	_cuerpo.name = "Cuerpo"
 	add_child(_cuerpo)
-	_mat_pie = _material(1, PIE, PIE_SOMBRA, PIE)
-	_cuerpo.add_child(_torno("Pie", PERFIL_PIE, _mat_pie, 0.012))
+	_mat_pie = _material(1)
+	_pie = _parte("Pie", "seta_pie", "", _mat_pie)
+	_cuerpo.add_child(_pie)
 	_sombrero = Node3D.new()
 	_sombrero.name = "Sombrero"
 	_sombrero.position.y = 0.55 * alto
@@ -133,72 +127,49 @@ func montar(alto_u: float = 0.9) -> void:
 	var dentro := Node3D.new()                    # para que el sombrero se escale y se incline desde su borde
 	dentro.position.y = -0.55 * alto
 	_sombrero.add_child(dentro)
-	_mat_som = _material(0, MORADO, MORADO_SOMBRA, MORADO_BORDE)
-	_mat_lam = _material(2, LAMINA, LAMINA_SOMBRA, LAMINA)
-	dentro.add_child(_torno("Copa", PERFIL_LABIO + PERFIL_CUPULA, _mat_som, 0.008))
-	dentro.add_child(_torno("Laminas", PERFIL_LAMINAS, _mat_lam, 0.0))
-	var esf := SphereMesh.new()
-	esf.radius = 1.0
-	esf.height = 2.0
-	esf.radial_segments = 16
-	esf.rings = 8
+	_mat_som = _material(0)
+	_mat_lam = _material(2)
+	_copa = _parte("Copa", "seta_sombrero", "copa", _mat_som)
+	dentro.add_child(_copa)
+	_laminas = _parte("Laminas", "seta_sombrero", "laminas", _mat_lam)
+	dentro.add_child(_laminas)
 	for s in SITIOS_MOTA:
 		var d: Array = _en_sombrero(deg_to_rad(float(s[0])), float(s[1]))
-		var m: ShaderMaterial = _material(3, MOTA, MOTA_SOMBRA, MOTA_LUZ)
-		var mi := MeshInstance3D.new()
+		var m: ShaderMaterial = _material(3)
+		var mi: MeshInstance3D = Veneno.pieza("seta_mota", m)
 		mi.name = "Mota%d" % _motas.size()
-		mi.mesh = esf
-		mi.material_override = m
 		var r: float = float(s[2]) * alto
 		var n: Vector3 = d[1]
-		var bas := Basis(Quaternion(Vector3.UP, n)) * Basis.from_scale(Vector3(r, r * 0.66, r))
+		var bas := Basis(Quaternion(Vector3.UP, n)) * Basis.from_scale(Vector3.ONE * r)
 		mi.transform = Transform3D(bas, (d[0] as Vector3) + n * r * 0.12)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		dentro.add_child(mi)
 		_motas.append(mi)
 		_mats_mota.append(m)
-	var huecos := PackedVector4Array()
-	for s in SITIOS_MOTA:
-		var p: Vector3 = _en_sombrero(deg_to_rad(float(s[0])), float(s[1]))[0]
-		huecos.append(Vector4(p.x, p.y, p.z, float(s[2]) * alto))
-	_mat_som.set_shader_parameter("motas", huecos)
-	_mat_som.set_shader_parameter("n_motas", huecos.size())
 	# resplandor del suelo y gotitas lima al pie
 	_mat_halo = ShaderMaterial.new()
 	_mat_halo.shader = load(SH_CHARCO) as Shader
 	_mat_halo.set_shader_parameter("modo", 1)
-	_mat_halo.set_shader_parameter("color", ImpactoVeneno.LIMA)
-	_mat_halo.set_shader_parameter("color_claro", ImpactoVeneno.LIMA_CLARO)
+	_mat_halo.set_shader_parameter("color", Veneno.LUZ)
+	_mat_halo.set_shader_parameter("color_claro", Veneno.CLARO)
 	_mat_halo.set_shader_parameter("alfa", 0.0)
 	_halo = _plano("Resplandor", alto * 1.15, _mat_halo, 0.02)
 	add_child(_halo)
-	# gotitas brillantes sueltas alrededor del pie (con su punto de luz)
-	var mg_gota: StandardMaterial3D = _plano_color(ImpactoVeneno.LIMA.darkened(0.12), 1.0, false)
-	var mg_luz: StandardMaterial3D = _plano_color(Color(0.95, 1.0, 0.80), 1.0, false)
+	# gotas sueltas medio hundidas alrededor del pie
+	var mg_gota: ShaderMaterial = Veneno.material("liquido")
 	for i in SITIOS_GOTA.size():
 		var sg: Array = SITIOS_GOTA[i]
 		var a: float = deg_to_rad(float(sg[0]))
 		var tam: float = alto * float(sg[2])
-		var g := MeshInstance3D.new()
+		var g: MeshInstance3D = Veneno.pieza("seta_mota", mg_gota if i % 3 != 0 else Veneno.material("pintado", {"emision": 0.35}))
 		g.name = "GotaBase%d" % i
-		g.mesh = esf
-		g.position = Vector3(sin(a), 0.0, cos(a)) * alto * float(sg[1]) + Vector3(0, tam * 0.3, 0)
-		g.scale = Vector3(tam * 1.4, tam * 0.75, tam)
-		g.material_override = mg_gota
-		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.position = Vector3(sin(a), 0.0, cos(a)) * alto * float(sg[1]) + Vector3(0, tam * 0.15, 0)
+		g.scale = Vector3.ONE * tam * 1.2
 		add_child(g)
-		var punto := MeshInstance3D.new()
-		punto.mesh = esf
-		punto.material_override = mg_luz
-		punto.position = Vector3(-0.3, 0.75, 0.45)
-		punto.scale = Vector3(0.2, 0.22, 0.2)
-		punto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		g.add_child(punto)
 		_gotas_base.append(g)
 	_montar_arcos()
 	_luz = OmniLight3D.new()
 	_luz.name = "Luz"
-	_luz.light_color = NubeVenenoVfx.VERDE_CLARO
+	_luz.light_color = Veneno.LUZ
 	_luz.light_energy = 0.0
 	_luz.omni_range = alto * 1.8
 	_luz.shadow_enabled = false
@@ -214,76 +185,38 @@ func montar(alto_u: float = 0.9) -> void:
 
 # ------------------------------------------------------------------ montaje ------------------------------------------------------------------
 
-func _material(parte: int, base: Color, sombra: Color, borde: Color) -> ShaderMaterial:
+func _material(parte: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(SH) as Shader
 	m.set_shader_parameter("parte", parte)
-	m.set_shader_parameter("color_base", base)
-	m.set_shader_parameter("color_sombra", sombra)
-	m.set_shader_parameter("color_borde", borde)
+	m.set_shader_parameter("color_sombra", Veneno.SOMBRA)
+	m.set_shader_parameter("color_reflejo", Veneno.LUZ)
 	m.set_shader_parameter("color_mustio", PARDO)
-	m.set_shader_parameter("cae", CAE_BORDE)
 	m.set_shader_parameter("color_agua", AguaPaletaRef.SOMERO)
-	m.set_shader_parameter("alto", alto)
 	_mats.append(m)
 	return m
 
 
-const AguaPaletaRef = preload("res://presentacion/vfx/toy/agua_paleta.gd")
-
-
-## Pieza de revolución a partir de un perfil (radio, altura) en fracciones del alto; `bulto` = irregularidad del contorno.
-func _torno(nombre: String, perfil: Array, mat: Material, bulto: float) -> MeshInstance3D:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n: int = 40
-	var filas: Array = _suavizar(perfil)
-	for k in filas.size():
-		var p: Vector2 = filas[k]
-		var ant: Vector2 = filas[maxi(k - 1, 0)]
-		var sig: Vector2 = filas[mini(k + 1, filas.size() - 1)]
-		var t: Vector2 = (sig - ant).normalized()
-		var nr: Vector2 = Vector2(t.y, -t.x)          # normal hacia fuera en (radio, altura)
-		for i in n + 1:
-			var a: float = float(i) / float(n) * TAU
-			var onda: float = bulto * (sin(a * 3.0 + p.y * 9.0) + 0.6 * sin(a * 7.0 - p.y * 5.0))
-			var r: float = maxf(p.x + onda * minf(p.x * 4.0, 1.0), 0.0)
-			var nor := Vector3(cos(a) * nr.x, nr.y, sin(a) * nr.x)
-			if p.x <= 0.001:
-				nor = Vector3.UP if nr.y >= 0.0 else Vector3.DOWN
-			st.set_normal(nor.normalized())
-			st.add_vertex(Vector3(cos(a) * r, p.y, sin(a) * r) * alto)
-	for k in filas.size() - 1:
-		for i in n:
-			var a0: int = k * (n + 1) + i
-			var b0: int = (k + 1) * (n + 1) + i
-			st.add_index(a0)
-			st.add_index(a0 + 1)
-			st.add_index(b0 + 1)
-			st.add_index(a0)
-			st.add_index(b0 + 1)
-			st.add_index(b0)
-	var mi := MeshInstance3D.new()
+## Una pieza modelada a 1 u de alto, escalada entera a `alto`.
+func _parte(nombre: String, glb: String, objeto: String, mat: Material) -> MeshInstance3D:
+	var mi: MeshInstance3D = Veneno.pieza(glb, mat, objeto)
 	mi.name = nombre
-	mi.mesh = st.commit()
-	mi.material_override = mat
+	mi.scale = Vector3.ONE * alto
 	return mi
 
 
-static func _suavizar(perfil: Array) -> Array:
-	var r: Array = []
-	for k in perfil.size() - 1:
-		var p0: Vector2 = perfil[maxi(k - 1, 0)]
-		var p1: Vector2 = perfil[k]
-		var p2: Vector2 = perfil[k + 1]
-		var p3: Vector2 = perfil[mini(k + 2, perfil.size() - 1)]
-		for j in 3:
-			var u: float = float(j) / 3.0
-			var q: Vector2 = p1.cubic_interpolate(p2, p0, p3, u)
-			q.x = maxf(q.x, 0.0)
-			r.append(q)
-	r.append(perfil[perfil.size() - 1])
-	return r
+## Releva las mallas: sana, quemada (rota) o marchita (plegada y caída).
+func _poner_forma(cual: String) -> void:
+	if cual == _forma_puesta or _copa == null:
+		return
+	_forma_puesta = cual
+	var suf: String = {"sana": "", "quemada": "_quemado", "marchita": "_marchito"}[cual]
+	_copa.mesh = Veneno.malla("seta_sombrero" + suf, "copa")
+	_laminas.mesh = Veneno.malla("seta_sombrero" + suf, "laminas")
+	_pie.mesh = Veneno.malla("seta_pie_marchito" if cual == "marchita" else "seta_pie")
+
+
+const AguaPaletaRef = preload("res://presentacion/vfx/toy/agua_paleta.gd")
 
 
 ## [posición, normal] sobre la copa: azimut desde +Z y `u` 0 = borde, 1 = cima.
@@ -440,17 +373,13 @@ func destruir() -> void:
 	for g in _gotas_base:
 		(g as Node3D).visible = false
 	_montar_carbones()
-	var caja := SphereMesh.new()
-	caja.radius = 1.0
-	caja.height = 2.0
-	caja.radial_segments = 6
-	caja.rings = 3
+	var cascotes: Array = [_malla_carbon(5), _malla_carbon(17), _malla_carbon(41)]
 	for i in 18:
 		var a: float = _rng.randf() * TAU
 		var d := Vector3(cos(a), 0, sin(a))
 		var mi := MeshInstance3D.new()
-		mi.mesh = caja
-		var m: ShaderMaterial = _material(0, MORADO, MORADO_SOMBRA, MORADO_BORDE)
+		mi.mesh = cascotes[i % 3]
+		var m: ShaderMaterial = _material(0)
 		m.set_shader_parameter("carbon", 1.0)
 		m.set_shader_parameter("brasa", 1.0)
 		mi.material_override = m
@@ -508,72 +437,31 @@ func _cambiar(e: String) -> void:
 # ------------------------------------------------------------------ gas ------------------------------------------------------------------
 
 func _montar_gas() -> void:
-	if _bultos != null:
+	if _faldon != null:
 		return
 	for i in N_CHORROS:
-		var mi := MeshInstance3D.new()
-		mi.name = "Chorro%d" % i
-		mi.mesh = _cono_chorro()
-		var m := ShaderMaterial.new()
-		m.shader = load("res://presentacion/vfx/toy/chorro_gas.gdshader") as Shader
-		m.render_priority = 2
-		mi.material_override = m
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var az: float = deg_to_rad(float(ANG_CHORROS[i]))
-		var d := Vector3(sin(az), 0, cos(az))
-		var ini: Vector3 = d * alto * 0.20 + Vector3(0, alto * 0.54, 0)
-		var fin: Vector3 = d * alto * 0.98 + Vector3(0, alto * 0.07, 0)
-		mi.transform = Transform3D(Basis(Quaternion(Vector3.UP, (fin - ini).normalized())), ini)
-		mi.set_meta("largo", ini.distance_to(fin))
+		var mi: MultiMeshInstance3D = Veneno.multi("Chorro%d" % i, Veneno.malla("chorro"), 1, Veneno.material("chorro"))
+		mi.set_meta("dir", Vector3(sin(az), 0, cos(az)))
+		mi.material_override.render_priority = 2
 		add_child(mi)
 		_conos.append(mi)
-	_bultos = NaturalezaManchas.crear_mm("Gas", BULTOS_CORRO + BULTOS_CRESTA)
-	var mg := ShaderMaterial.new()
-	mg.shader = load(SH_BULTO) as Shader
-	mg.set_shader_parameter("color_sombra", Color(0.22, 0.34, 0.03))       # los tonos del cúmulo del impacto: oliva abajo, lima arriba
-	mg.set_shader_parameter("color_luz", Color(0.86, 1.0, 0.16))
-	mg.set_shader_parameter("bultitos", 0.85)
-	_bultos.material_override = mg
-	add_child(_bultos)
+	_faldon = Veneno.humo("Gas", N_RASTRERO)
+	_faldon.material_override.render_priority = 1
+	for u in [["niebla", 1.0], ["espejo", 1.0]]:
+		(_faldon.material_override as ShaderMaterial).set_shader_parameter(u[0], u[1])
+	add_child(_faldon)
 
 
-## Cono del chorro: fino y casi blanco en la boca, se abre en lima y se apaga al llegar al corro (1 u de largo sobre +Y).
-const PERFIL_CONO: Array = [[0.0, 0.03, 1.0], [0.3, 0.095, 0.95], [0.65, 0.17, 0.66], [1.0, 0.24, 0.0]]     ## [largo, radio (× alto), opacidad]
-
-func _cono_chorro() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n: int = 16
-	var boca := Color(0.82, 1.0, 0.20)
-	for k in PERFIL_CONO.size() - 1:
-		for i in n:
-			for c in [[k, i], [k, i + 1], [k + 1, i + 1], [k, i], [k + 1, i + 1], [k + 1, i]]:
-				var p: Array = PERFIL_CONO[c[0]]
-				var a: float = float(c[1]) / float(n) * TAU
-				var col: Color = boca.lerp(Color(0.34, 0.66, 0.02), smoothstep(0.0, 0.85, float(p[0])))
-				col.a = float(p[2])
-				st.set_color(col.srgb_to_linear())
-				st.set_uv(Vector2(float(c[1]) / float(n), float(p[0])))
-				st.set_normal(Vector3(cos(a), 0.0, sin(a)).normalized())
-				st.add_vertex(Vector3(cos(a) * float(p[1]) * alto, float(p[0]), sin(a) * float(p[1]) * alto * 0.7))
-	return st.commit()
-
-
-## Opacidad que pone el chorro a una distancia `r` del eje de la seta (para contarla en el tope).
+## Opacidad que pone el chorro donde pisa la rosquilla (a una distancia `r` del eje), para contarla en el tope.
 func _alfa_cono_en(r: float) -> float:
-	var t: float = clampf((r / alto - 0.20) / 0.78, 0.0, 1.0)
-	for k in PERFIL_CONO.size() - 1:
-		var p: Array = PERFIL_CONO[k]
-		var q: Array = PERFIL_CONO[k + 1]
-		if t <= float(q[0]):
-			return _alfa_cono * lerpf(float(p[2]), float(q[2]), inverse_lerp(float(p[0]), float(q[0]), t))
-	return 0.0
+	return _alfa_cono * (1.0 - smoothstep(0.75, 0.95, r / alto))
 
 
 func _paso_gas(delta: float) -> void:
 	_alfa_cono = 0.0
 	_alfa_acum = 0.0
-	if _bultos == null:
+	if _faldon == null:
 		return
 	_t_gas += delta
 	var u: float = _t_gas / T_GAS
@@ -581,67 +469,44 @@ func _paso_gas(delta: float) -> void:
 		for c in _conos:
 			(c as Node).queue_free()
 		_conos.clear()
-		_bultos.queue_free()
-		_bultos = null
+		_faldon.queue_free()
+		_faldon = null
 		if estado_actual == "exhalando":
 			_cambiar("sana")
 		return
 	var sale: float = 1.0 - pow(1.0 - clampf(_t_gas / 0.22, 0.0, 1.0), 2.0)
 	_alfa_cono = ALFA_CONO * smoothstep(0.0, 0.06, _t_gas) * (1.0 - smoothstep(0.45, 0.8, u))
-	for c in _conos:
-		var mi: MeshInstance3D = c
-		mi.scale = Vector3(1.0, float(mi.get_meta("largo")) * maxf(sale, 0.05), 1.0)
-		(mi.material_override as ShaderMaterial).set_shader_parameter("alfa", _alfa_cono)
-	var total: int = BULTOS_CORRO + BULTOS_CRESTA
-	var pos := PackedVector3Array()
-	var tam := PackedFloat32Array()
-	var alfa := PackedFloat32Array()
-	pos.resize(total)
-	tam.resize(total)
-	alfa.resize(total)
+	# los cuatro surtidores: salen de debajo del sombrero, bajan hacia el corro y se deshacen
+	for i in _conos.size():
+		var mi: MultiMeshInstance3D = _conos[i]
+		var d: Vector3 = mi.get_meta("dir")
+		var ini: Vector3 = d * 0.18 * alto + Vector3(0, 0.52 * alto, 0)
+		var fin_: Vector3 = d * (0.80 + 0.12 * u) * alto + Vector3(0, 0.10 * alto, 0)
+		var largo: float = ini.distance_to(fin_) * maxf(sale, 0.05)
+		var bas := Basis.looking_at(ini - fin_, Vector3.UP) * Basis(Vector3.BACK, sin(_t_gas * 9.0 + float(i) * 2.0) * 0.5)
+		mi.multimesh.set_instance_transform(0, Transform3D(bas * Basis.from_scale(Vector3.ONE * largo), ini))
+		mi.multimesh.set_instance_custom_data(0, Color(_alfa_cono, smoothstep(0.30, 0.85, u) * 0.9, 0.0, fposmod(float(i) * 0.618, 1.0)))
+	# la rosquilla a ras de suelo, que se abre hasta algo más de una casilla de la seta
 	var vida: float = smoothstep(0.03, 0.18, _t_gas) * (1.0 - smoothstep(0.55, 1.0, u))
-	for i in total:
-		var cresta: bool = i >= BULTOS_CORRO
-		var n: int = BULTOS_CRESTA if cresta else BULTOS_CORRO
-		var j: int = i - BULTOS_CORRO if cresta else i
-		var az: float = float(j) / float(n) * TAU + (0.21 if cresta else 0.0)
-		var d := Vector3(sin(az), 0, cos(az))
-		var azar: float = fposmod(float(i) * 0.618, 1.0)
-		var lejos: float = alto * ((1.14 + 0.16 * azar) if cresta else ((0.80 if j % 2 == 0 else 1.00) + 0.10 * azar)) * (0.35 + 0.65 * sale + 0.16 * u)
-		tam[i] = alto * ((0.24 + 0.16 * azar) if cresta else (0.36 + 0.18 * fposmod(float(i) * 0.37, 1.0))) * (0.55 + 0.45 * sale + 0.22 * u)
-		pos[i] = d * lejos + Vector3(0, tam[i] * (0.26 if cresta else 0.24) + 0.02 * alto + 0.04 * alto * u * u, 0)
-		alfa[i] = 0.50 * vida
-	# tope de opacidad acumulada (como la nube): donde se apilan, contando el chorro que les llega, se rebaja todo el corro por igual
-	var suma := PackedFloat32Array()
-	suma.resize(total)
-	var rebaja: float = 1.0
-	for i in total:
-		var libre: float = 1.0
-		for j in total:
-			var dx: float = pos[i].x - pos[j].x
-			var dz: float = pos[i].z - pos[j].z
-			if dx * dx + dz * dz < tam[j] * tam[j] * 0.25:          # solo las que de verdad se pisan: con 68 bocanadas, lo demás cuesta
-				libre *= 1.0 - alfa[j] * _forma(pos[i], pos[j], tam[j])
-		suma[i] = libre
-		var queda: float = (1.0 - ALFA_GAS) / (1.0 - _alfa_cono_en(Vector2(pos[i].x, pos[i].z).length()))
-		if libre < queda and libre > 0.0:
-			rebaja = minf(rebaja, log(minf(queda, 0.999)) / log(libre))
-	var mm: MultiMesh = _bultos.multimesh
-	var peor: float = _alfa_cono
-	for i in total:
-		var lleva: float = 1.0 - pow(maxf(suma[i], 0.0001), rebaja)
-		peor = maxf(peor, 1.0 - (1.0 - lleva) * (1.0 - _alfa_cono_en(Vector2(pos[i].x, pos[i].z).length())))
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * tam[i]), pos[i]))
-		var col: Color = Color(0.40, 0.57, 0.04).lerp(Color(0.56, 0.76, 0.06), float(i % 2))
-		col.a = alfa[i] * rebaja
-		mm.set_instance_color(i, col.srgb_to_linear())
-	_alfa_acum = peor
-
-
-static func _forma(c: Vector3, p: Vector3, tam: float) -> float:
-	var d: float = Vector2(c.x - p.x, c.z - p.z).length() / maxf(tam * 0.5, 0.001)
-	return 1.0 - smoothstep(0.55, 1.0, d)
-
+	var radio_f: float = alto * (0.42 + 0.66 * sale + 0.16 * u)
+	var queda: float = 1.0 - (1.0 - ALFA_GAS) / (1.0 - _alfa_cono_en(radio_f - 0.2 * alto))
+	var a: float = minf(ALFA_FALDON * vida, maxf(queda, 0.0))
+	var corro: Array = []
+	var capa: float = 1.0 - pow(1.0 - a, 1.0 / 3.0)      # de cada cartel: tres solapados suman `a`
+	for k in N_RASTRERO:
+		var ang: float = (float(k) + 0.5) / float(N_RASTRERO) * TAU + 0.10 * sin(float(k) * 5.3)
+		var rr: float = radio_f * (0.70 + 0.10 * fposmod(float(k) * 0.618, 1.0))
+		var cae: float = 0.0                              # se acumula donde caen los chorros
+		for g in ANG_CHORROS:
+			cae = maxf(cae, smoothstep(0.80, 1.0, cos(ang - deg_to_rad(float(g)))))
+		var lado: float = absf(sin(ang))                  # y sube un poco en los lados
+		corro.append({"p": Vector3(sin(ang) * rr, alto * 0.05 * lado * sale, cos(ang) * rr),
+			"tam": alto * (0.50 + 0.12 * fposmod(float(k) * 0.37, 1.0) + 0.08 * lado + 0.06 * cae) * (0.6 + 0.4 * sale),
+			"f": clampf(3.0 + 6.0 * u + 2.0 * sin(float(k) * 2.1), 1.0, 11.0), "alfa": capa * (0.78 + 0.22 * cae), "var": [1, 0, 1, Veneno.RASTRERA, 0][k % 5],
+			# espejadas a la derecha: cada mitad del corro se enrosca hacia fuera
+			"semilla": (0.5 if sin(ang) > 0.0 else 0.0) + 0.49 * fposmod(float(k) * 0.618, 1.0)})
+	Veneno.pinta_humo(_faldon, corro)
+	_alfa_acum = maxf(_alfa_cono, 1.0 - (1.0 - a) * (1.0 - _alfa_cono_en(radio_f - 0.2 * alto)))
 
 # ------------------------------------------------------------------ fuego ------------------------------------------------------------------
 
@@ -982,12 +847,12 @@ func _pintar(delta: float) -> void:
 	# sombrero: hinchado, mojado o caído
 	var hinc := Vector3(1.0 + 0.24 * _k, 1.0 + 0.16 * _k, 1.0 + 0.24 * _k)
 	var respira: float = 1.0 + 0.012 * sin(_t * 2.2) * (1.0 - _mustio)
-	var caida := Vector3(1.0 + 0.13 * _mustio, 1.0 - 0.02 * _mustio, 1.0 + 0.13 * _mustio)
+	var caida := Vector3.ONE * (1.0 + 0.06 * _mustio)
 	_sombrero.scale = hinc * caida * Vector3(respira, 1.0, respira)
 	_sombrero.position = Vector3(0.02 * _mustio, 0.55 - 0.10 * _mustio, 0.0) * alto
 	_sombrero.rotation = Vector3(lerpf(-INCLINA_SOMBRERO, -0.46, _mustio), 0.0, -0.25 * _mustio - 0.05 * _carbon)
-	# materiales
-	var arruga: float = maxf(_mustio, _carbon * 0.85)
+	# materiales y mallas
+	_poner_forma("marchita" if _mustio > 0.3 else ("quemada" if _carbon > 0.4 else "sana"))
 	for m in [_mat_som, _mat_pie, _mat_lam] + _mats_mota:
 		var sm: ShaderMaterial = m
 		sm.set_shader_parameter("carbon", _carbon)
@@ -995,8 +860,6 @@ func _pintar(delta: float) -> void:
 		sm.set_shader_parameter("mojado", _mojado)
 		sm.set_shader_parameter("mustio", _mustio)
 		sm.set_shader_parameter("disuelve", smoothstep(T_MARCHITA + T_MARCHITA_QUIETA, T_MARCHITA + T_MARCHITA_QUIETA + T_MARCHITA_FIN, _t_estado) if estado_actual == "marchita" else 0.0)
-	_mat_som.set_shader_parameter("arruga", arruga)
-	_mat_pie.set_shader_parameter("arruga", arruga * lerpf(0.35, 0.8, _mustio))
 	var vivo: float = (1.0 - _carbon) * (1.0 - _mustio)
 	var pulso: float = 0.9 + 0.1 * sin(_t * 3.1)
 	var e_mota: float = (0.14 * pulso + 0.30 * _k) * vivo * (1.0 - 0.45 * _mojado)
@@ -1009,11 +872,9 @@ func _pintar(delta: float) -> void:
 			mi.set_meta("sitio", mi.position)
 		var p0: Vector3 = mi.get_meta("sitio")
 		mi.position = p0 - Vector3(0, smoothstep(0.20, 0.53, Vector2(p0.x, p0.z).length() / alto) * CAE_BORDE * alto * _mustio, 0)
-		mi.basis = Basis(Quaternion(Vector3.UP, n)) * Basis.from_scale(Vector3(r, r * lerpf(0.66, 0.26, _mustio), r))
-	var soplo: float = 0.6 * (1.0 - smoothstep(0.4, 1.0, _t_gas / T_GAS)) if _bultos != null else 0.0
-	_mat_lam.set_shader_parameter("brillo", (0.02 + 0.50 * maxf(_k, soplo)) * vivo * (1.0 - _mojado))
-	_mat_lam.set_shader_parameter("color_base", LAMINA.lerp(MOTA, maxf(_k, soplo)).lerp(Color(0.30, 0.22, 0.17), _mojado))
-	_mat_lam.set_shader_parameter("color_sombra", LAMINA_SOMBRA.lerp(MOTA_SOMBRA, maxf(_k, soplo)).lerp(Color(0.10, 0.07, 0.07), _mojado))
+		mi.basis = Basis(Quaternion(Vector3.UP, n)) * Basis.from_scale(Vector3(r, r * lerpf(1.0, 0.45, _mustio), r))
+	var soplo: float = 0.6 * (1.0 - smoothstep(0.4, 1.0, _t_gas / T_GAS)) if _faldon != null else 0.0
+	_mat_lam.set_shader_parameter("brillo", (0.16 + 0.80 * maxf(_k, soplo)) * vivo * (1.0 - _mojado))
 	var sano: float = vivo * (1.0 - _mojado) * (0.0 if estado_actual in ["desmoronando", "oculta"] else 1.0)
 	_mat_halo.set_shader_parameter("alfa", (0.09 + 0.15 * _k) * sano * minf(escala * 2.0, 1.0))
 	var rebota: float = maxf(_k, soplo) * vivo * (1.0 - _mojado)
@@ -1035,7 +896,7 @@ func _pintar(delta: float) -> void:
 		_luz.light_color = ArdiendoToy.COLOR_LUZ
 		_luz.light_energy = 0.8 * (1.0 - smoothstep(0.0, T_DESMORONA, _t_estado))
 	else:
-		_luz.light_color = NubeVenenoVfx.VERDE_CLARO
+		_luz.light_color = Veneno.LUZ
 		_luz.light_energy = (0.25 + 0.85 * _k) * sano
 
 

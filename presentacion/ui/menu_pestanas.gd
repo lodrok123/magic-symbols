@@ -698,6 +698,8 @@ static func tipo_texto(id: String) -> String:
 ## Un color para el texto de calidad que se lea sobre pergamino.
 static func color_tipo(cal: String) -> Color:
 	match MarcoCalidad.normalizar(cal):
+		Objetos.CALIDAD_RARO:
+			return Color(0.10, 0.36, 0.70)
 		Objetos.CALIDAD_EPICO:
 			return Color(0.45, 0.18, 0.74)
 		Objetos.CALIDAD_LEGENDARIO:

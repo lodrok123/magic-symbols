@@ -10,845 +10,847 @@ y `--comprobar` dice si falta o sobra alguna. Para lanzar las de un área (o var
 
 El área sale del código y del nombre de cada prueba (reglas en la cabecera del script). La lista para programas es `tools/pruebas_areas.tsv`.
 
-Veredicto y segundos: batería de `output/arq/bateria_b` (`-`: no iba en ella).
-
 | área | pruebas | en cuarentena |
 |---|---|---|
 | nucleo | 38 | 2 |
 | mundo | 66 | 7 |
 | magia | 82 | 12 |
-| objetos | 135 | 7 |
-| enemigos | 90 | 10 |
+| objetos | 136 | 7 |
+| enemigos | 92 | 10 |
 | jugador | 43 | 2 |
 | vfx | 41 | 1 |
 | ui | 47 | 2 |
 | presentacion | 71 | 6 |
-| niveles | 114 | 20 |
-| herramientas | 44 | 13 |
-| **total** | **771** | **82** |
+| niveles | 115 | 21 |
+| herramientas | 44 | 14 |
+| **total** | **775** | **84** |
 
 ## nucleo (38)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_botin | escenario | 37 | no | - | BIEN | 50 |
-| escenario_botin_curva | escenario | 12 | no | - | BIEN | 38 |
-| escenario_consumibles_tanda | escenario | 49 | no | - | BIEN | 45 |
-| prueba_afinidades | pieza | 0 | no | MS-1066 | CORTADA | 900 |
-| prueba_asistencia | pieza | 30 | no | MS-1065 | MAL | 20 |
-| prueba_avisos_tinta_sonido | pieza | 4 | no | - | BIEN | 18 |
-| prueba_bd | pieza | 55 | no | - | BIEN | 16 |
-| prueba_botin | pieza | 81 | no | - | BIEN | 20 |
-| prueba_botin_zona | pieza | 11 | no | - | BIEN | 16 |
-| prueba_calor_contacto | escenario | 11 | no | - | BIEN | 34 |
-| prueba_calor_reloj | pieza | 0 | no | - | BIEN | 16 |
-| prueba_constantes_guion | pieza | 14 | si | - | BIEN | 20 |
-| prueba_contacto | escenario | 12 | no | - | BIEN | 27 |
-| prueba_contacto_fuego | pieza | 21 | no | - | BIEN | 17 |
-| prueba_dano_tinta | escenario | 127 | si | - | BIEN | 53 |
-| prueba_debilidades_pieza | pieza | 20 | no | - | BIEN | 17 |
-| prueba_fase1 | pieza | 0 | no | - | BIEN | 16 |
-| prueba_fase6 | escenario | 11 | no | - | BIEN | 30 |
-| prueba_flags | pieza | 39 | no | - | BIEN | 16 |
-| prueba_guardado_cierre | escenario | 55 | no | - | BIEN | 89 |
-| prueba_input_map | escenario | 103 | no | - | BIEN | 35 |
-| prueba_kit | pieza | 69 | si | - | BIEN | 18 |
-| prueba_logica | escenario | 53 | no | - | BIEN | 38 |
-| prueba_loot_biomas | pieza | 42 | no | - | BIEN | 17 |
-| prueba_materia_propiedades | pieza | 29 | no | - | BIEN | 17 |
-| prueba_materia_reactivos | pieza | 26 | no | - | BIEN | 17 |
-| prueba_materia_v2 | pieza | 51 | si | - | BIEN | 23 |
-| prueba_misiones | pieza | 56 | no | - | BIEN | 17 |
-| prueba_partida | pieza | 56 | no | - | BIEN | 17 |
-| prueba_pasivas | pieza | 0 | no | - | BIEN | 18 |
-| prueba_piezas_mejora | pieza | 27 | no | - | BIEN | 16 |
-| prueba_recursos_elementales | pieza | 0 | no | - | BIEN | 17 |
-| prueba_rf05_botin_causa | pieza | 14 | no | - | BIEN | 18 |
-| prueba_tiendas | pieza | 19 | no | - | BIEN | 16 |
-| prueba_tinta | pieza | 49 | si | - | BIEN | 16 |
-| prueba_tinta_reaccion | pieza | 31 | no | - | BIEN | 16 |
-| prueba_trazo_recto | pieza | 14 | no | - | BIEN | 16 |
-| prueba_trazos_rectos | pieza | 45 | no | - | BIEN | 24 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_botin | escenario | 37 | no | - |
+| escenario_botin_curva | escenario | 12 | no | - |
+| escenario_consumibles_tanda | escenario | 49 | no | - |
+| prueba_afinidades | pieza | 0 | no | MS-1066 |
+| prueba_asistencia | pieza | 30 | no | MS-1065 |
+| prueba_avisos_tinta_sonido | pieza | 4 | no | - |
+| prueba_bd | pieza | 55 | no | - |
+| prueba_botin | pieza | 81 | no | - |
+| prueba_botin_zona | pieza | 11 | no | - |
+| prueba_calor_contacto | escenario | 11 | no | - |
+| prueba_calor_reloj | pieza | 0 | no | - |
+| prueba_constantes_guion | pieza | 14 | si | - |
+| prueba_contacto | escenario | 12 | no | - |
+| prueba_contacto_fuego | pieza | 21 | no | - |
+| prueba_dano_tinta | escenario | 127 | si | - |
+| prueba_debilidades_pieza | pieza | 20 | no | - |
+| prueba_fase1 | pieza | 0 | no | - |
+| prueba_fase6 | escenario | 11 | no | - |
+| prueba_flags | pieza | 39 | no | - |
+| prueba_guardado_cierre | escenario | 55 | no | - |
+| prueba_input_map | escenario | 103 | no | - |
+| prueba_kit | pieza | 69 | si | - |
+| prueba_logica | escenario | 53 | no | - |
+| prueba_loot_biomas | pieza | 42 | no | - |
+| prueba_materia_propiedades | pieza | 29 | no | - |
+| prueba_materia_reactivos | pieza | 26 | no | - |
+| prueba_materia_v2 | pieza | 51 | si | - |
+| prueba_misiones | pieza | 56 | no | - |
+| prueba_partida | pieza | 56 | no | - |
+| prueba_pasivas | pieza | 0 | no | - |
+| prueba_piezas_mejora | pieza | 27 | no | - |
+| prueba_recursos_elementales | pieza | 0 | no | - |
+| prueba_rf05_botin_causa | pieza | 14 | no | - |
+| prueba_tiendas | pieza | 19 | no | - |
+| prueba_tinta | pieza | 49 | si | - |
+| prueba_tinta_reaccion | pieza | 31 | no | - |
+| prueba_trazo_recto | pieza | 14 | no | - |
+| prueba_trazos_rectos | pieza | 45 | no | - |
 
 ## mundo (66)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_agua_estanque | escenario | 8 | no | - | BIEN | 42 |
-| escenario_agua_tinaja | escenario | 12 | no | - | BIEN | 52 |
-| escenario_agua_tinaja_mapa | escenario | 14 | no | - | BIEN | 18 |
-| escenario_agua_vertices | escenario | 1 | no | - | BIEN | 48 |
-| escenario_ascuas_charco | escenario | 16 | no | MS-1067 | MAL | 31 |
-| escenario_cauce_hondo | escenario | 54 | no | - | BIEN | 93 |
-| escenario_embarcadero | escenario | 20 | no | - | BIEN | 47 |
-| escenario_embarcadero_extendido | escenario | 14 | no | - | BIEN | 31 |
-| escenario_estados_mundo | escenario | 47 | no | - | BIEN | 53 |
-| escenario_hielo | escenario | 13 | no | - | BIEN | 39 |
-| escenario_r0 | escenario | 69 | no | MS-1070 | MAL | 17 |
-| prueba_accion | pieza | 18 | no | - | BIEN | 17 |
-| prueba_agua_atajos_lectura | escenario | 7 | no | - | BIEN | 80 |
-| prueba_agua_balance | pieza | 12 | si | - | BIEN | 17 |
-| prueba_agua_capa | pieza | 21 | no | - | BIEN | 18 |
-| prueba_agua_cascada_eow | escenario | 23 | no | - | BIEN | 37 |
-| prueba_agua_en_molde | pieza | 0 | no | - | BIEN | 38 |
-| prueba_agua_eow | escenario | 41 | no | - | BIEN | 42 |
-| prueba_agua_erosion_apagada | pieza | 0 | no | - | BIEN | 0 |
-| prueba_agua_esquinas | pieza | 8 | no | - | BIEN | 16 |
-| prueba_agua_filtro | escenario | 65 | no | - | BIEN | 42 |
-| prueba_agua_flujo | pieza | 0 | no | - | BIEN | 16 |
-| prueba_agua_hz_cauce | pieza | 5 | no | - | BIEN | 18 |
-| prueba_agua_lava | escenario | 79 | no | - | BIEN | 39 |
-| prueba_agua_referencia | pieza | 0 | no | - | BIEN | 16 |
-| prueba_agua_referencia_jugable | escenario | 20 | no | MS-1070 | MAL | 38 |
-| prueba_agua_sim | pieza | 68 | si | - | BIEN | 26 |
-| prueba_agua_vapor_completo | pieza | 25 | no | - | BIEN | 16 |
-| prueba_agua_vapor_completo_escena | pieza | 9 | no | - | BIEN | 16 |
-| prueba_agua_vaso_estable | pieza | 20 | no | - | BIEN | 18 |
-| prueba_agua_w0 | pieza | 34 | no | - | BIEN | 17 |
-| prueba_atajos_quimica | escenario | 1 | no | MS-1070 | MAL | 16 |
-| prueba_bloque_b_suelo | pieza | 73 | no | - | BIEN | 16 |
-| prueba_camino_transitable | pieza | 4 | no | MS-1070 | MAL | 17 |
-| prueba_caminos | pieza | 32 | no | - | BIEN | 17 |
-| prueba_cauce | pieza | 9 | no | - | BIEN | 17 |
-| prueba_cobertura_vapor | pieza | 16 | no | - | BIEN | 16 |
-| prueba_colisiones_mapa | escenario | 4 | no | MS-1068 | MAL | 593 |
-| prueba_colisiones_proporcion | pieza | 2 | no | MS-1068 | MAL | 17 |
-| prueba_cuestas | escenario | 53 | no | - | BIEN | 735 |
-| prueba_escaleras_lab | escenario | 5 | no | - | BIEN | 37 |
-| prueba_estados_mundo | pieza | 147 | no | - | BIEN | 17 |
-| prueba_estados_suelo | pieza | 32 | no | - | BIEN | 16 |
-| prueba_fuente_finita | pieza | 9 | no | - | BIEN | 16 |
-| prueba_gm_cauces | escenario | 21 | no | - | BIEN | 83 |
-| prueba_humedad | escenario | 22 | si | - | BIEN | 29 |
-| prueba_ia_fuego_obstaculos | escenario | 27 | no | - | BIEN | 47 |
-| prueba_impacto_arbusto | escenario | 9 | no | - | BIEN | 40 |
-| prueba_lab_agua_referencia | pieza | 8 | no | - | BIEN | 46 |
-| prueba_labio_cauce | escenario | 57 | no | - | BIEN | 36 |
-| prueba_muestrario_quimica | escenario | 38 | no | - | BIEN | 173 |
-| prueba_mundo | pieza | 30 | no | - | BIEN | 17 |
-| prueba_mundo_tanda3 | escenario | 94 | no | - | BIEN | 43 |
-| prueba_ocupacion | pieza | 23 | no | - | BIEN | 16 |
-| prueba_pendientes_esquina | pieza | 11 | no | - | BIEN | 16 |
-| prueba_quimica_agua | escenario | 51 | no | - | BIEN | 48 |
-| prueba_quimica_entorno | escenario | 81 | no | - | BIEN | 46 |
-| prueba_r8_microclima | pieza | 25 | no | - | BIEN | 17 |
-| prueba_reacciones_entorno_suelo | pieza | 47 | no | - | BIEN | 19 |
-| prueba_recolectables_azar | escenario | 36 | no | - | BIEN | 104 |
-| prueba_reloj_estados | pieza | 65 | no | - | BIEN | 17 |
-| prueba_riqueza_suelo | escenario | 10 | no | - | BIEN | 60 |
-| prueba_rocas_estilizadas | pieza | 30 | no | - | BIEN | 17 |
-| prueba_segada | pieza | 12 | no | - | BIEN | 17 |
-| prueba_suelo_impactos | escenario | 47 | no | - | BIEN | 40 |
-| prueba_terreno | pieza | 57 | no | - | BIEN | 16 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_agua_estanque | escenario | 8 | no | - |
+| escenario_agua_tinaja | escenario | 12 | no | - |
+| escenario_agua_tinaja_mapa | escenario | 14 | no | - |
+| escenario_agua_vertices | escenario | 1 | no | - |
+| escenario_ascuas_charco | escenario | 16 | no | MS-1067 |
+| escenario_cauce_hondo | escenario | 54 | no | - |
+| escenario_embarcadero | escenario | 20 | no | - |
+| escenario_embarcadero_extendido | escenario | 14 | no | - |
+| escenario_estados_mundo | escenario | 47 | no | - |
+| escenario_hielo | escenario | 13 | no | - |
+| escenario_r0 | escenario | 69 | no | MS-1070 |
+| prueba_accion | pieza | 18 | no | - |
+| prueba_agua_atajos_lectura | escenario | 7 | no | - |
+| prueba_agua_balance | pieza | 12 | si | - |
+| prueba_agua_capa | pieza | 21 | no | - |
+| prueba_agua_cascada_eow | escenario | 23 | no | - |
+| prueba_agua_en_molde | pieza | 0 | no | - |
+| prueba_agua_eow | escenario | 41 | no | - |
+| prueba_agua_erosion_apagada | pieza | 0 | no | - |
+| prueba_agua_esquinas | pieza | 8 | no | - |
+| prueba_agua_filtro | escenario | 65 | no | - |
+| prueba_agua_flujo | pieza | 0 | no | - |
+| prueba_agua_hz_cauce | pieza | 5 | no | - |
+| prueba_agua_lava | escenario | 79 | no | - |
+| prueba_agua_referencia | pieza | 0 | no | - |
+| prueba_agua_referencia_jugable | escenario | 20 | no | MS-1070 |
+| prueba_agua_sim | pieza | 68 | si | - |
+| prueba_agua_vapor_completo | pieza | 25 | no | - |
+| prueba_agua_vapor_completo_escena | pieza | 9 | no | - |
+| prueba_agua_vaso_estable | pieza | 20 | no | - |
+| prueba_agua_w0 | pieza | 34 | no | - |
+| prueba_atajos_quimica | escenario | 1 | no | MS-1070 |
+| prueba_bloque_b_suelo | pieza | 73 | no | - |
+| prueba_camino_transitable | pieza | 4 | no | MS-1070 |
+| prueba_caminos | pieza | 32 | no | - |
+| prueba_cauce | pieza | 9 | no | - |
+| prueba_cobertura_vapor | pieza | 16 | no | - |
+| prueba_colisiones_mapa | escenario | 4 | no | MS-1068 |
+| prueba_colisiones_proporcion | pieza | 2 | no | MS-1068 |
+| prueba_cuestas | escenario | 53 | no | - |
+| prueba_escaleras_lab | escenario | 5 | no | - |
+| prueba_estados_mundo | pieza | 147 | no | - |
+| prueba_estados_suelo | pieza | 32 | no | - |
+| prueba_fuente_finita | pieza | 9 | no | - |
+| prueba_gm_cauces | escenario | 21 | no | - |
+| prueba_humedad | escenario | 22 | si | - |
+| prueba_ia_fuego_obstaculos | escenario | 27 | no | - |
+| prueba_impacto_arbusto | escenario | 9 | no | - |
+| prueba_lab_agua_referencia | pieza | 8 | no | - |
+| prueba_labio_cauce | escenario | 57 | no | - |
+| prueba_muestrario_quimica | escenario | 38 | no | - |
+| prueba_mundo | pieza | 30 | no | - |
+| prueba_mundo_tanda3 | escenario | 94 | no | - |
+| prueba_ocupacion | pieza | 23 | no | - |
+| prueba_pendientes_esquina | pieza | 11 | no | - |
+| prueba_quimica_agua | escenario | 51 | no | - |
+| prueba_quimica_entorno | escenario | 81 | no | - |
+| prueba_r8_microclima | pieza | 25 | no | - |
+| prueba_reacciones_entorno_suelo | pieza | 47 | no | - |
+| prueba_recolectables_azar | escenario | 36 | no | - |
+| prueba_reloj_estados | pieza | 65 | no | - |
+| prueba_riqueza_suelo | escenario | 10 | no | - |
+| prueba_rocas_estilizadas | pieza | 30 | no | - |
+| prueba_segada | pieza | 12 | no | - |
+| prueba_suelo_impactos | escenario | 47 | no | - |
+| prueba_terreno | pieza | 57 | no | - |
 
 ## magia (82)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_barrera | escenario | 9 | no | - | BIEN | 38 |
-| escenario_conjuro | escenario | 24 | no | - | BIEN | 38 |
-| escenario_lab_hechizos | escenario | 260 | no | MS-1070 | MAL | 711 |
-| escenario_matriz_formas | escenario | 0 | no | - | BIEN | 592 |
-| escenario_prevision_casteo | escenario | 13 | no | - | BIEN | 38 |
-| escenario_sintesis | escenario | 19 | no | MS-1066 | MAL | 33 |
-| prueba_activacion | pieza | 5 | no | - | BIEN | 17 |
-| prueba_agua_hechizos | pieza | 18 | no | - | BIEN | 21 |
-| prueba_barrera | pieza | 34 | no | - | BIEN | 16 |
-| prueba_barrera_legible | pieza | 15 | no | - | BIEN | 16 |
-| prueba_barrera_tierra_plataforma | escenario | 10 | no | - | BIEN | 33 |
-| prueba_barrido_hechizos | pieza | 3 | no | - | BIEN | 670 |
-| prueba_bloque_b5_c3 | escenario | 71 | no | MS-1070 | MAL | 38 |
-| prueba_bloque_c | escenario | 62 | no | - | BIEN | 43 |
-| prueba_campos_ejecutados | pieza | 4 | si | - | BIEN | 40 |
-| prueba_casillas_hechizo | escenario | 2 | no | - | BIEN | 32 |
-| prueba_casillas_posicion | escenario | 18 | no | - | BIEN | 37 |
-| prueba_catalogo_hechizos | escenario | 6 | no | MS-1065 | MAL | 38 |
-| prueba_cobro_sin_efecto | escenario | 4 | no | - | BIEN | 29 |
-| prueba_construccion_unica | escenario | 19 | no | MS-1065 | MAL | 35 |
-| prueba_contacto_formas | pieza | 9 | no | - | BIEN | 16 |
-| prueba_ejecucion_combinaciones | pieza | 34 | si | - | BIEN | 77 |
-| prueba_en_punto_proyectil | escenario | 29 | si | - | BIEN | 39 |
-| prueba_escudo_barrera | escenario | 17 | no | - | BIEN | 37 |
-| prueba_eventos_hechizo | pieza | 19 | no | - | BIEN | 161 |
-| prueba_fantasmas_hechizos | pieza | 2 | no | MS-1068 | CORTADA | 900 |
-| prueba_fichas_glifo | pieza | 30 | no | - | BIEN | 23 |
-| prueba_formas_interaccion | escenario | 26 | no | - | BIEN | 74 |
-| prueba_gas_haz | pieza | 29 | no | - | BIEN | 16 |
-| prueba_geometria | pieza | 9 | no | - | BIEN | 16 |
-| prueba_glifo_comun | escenario | 10 | no | - | BIEN | 41 |
-| prueba_glifo_equipado | pieza | 58 | no | - | BIEN | 24 |
-| prueba_glifo_suelo | escenario | 81 | no | - | BIEN | 40 |
-| prueba_glifos_dibujables | pieza | 3 | no | MS-1065 | MAL | 17 |
-| prueba_glifos_nuevos | pieza | 53 | no | - | BIEN | 21 |
-| prueba_grados_sintesis | pieza | 0 | no | - | BIEN | 16 |
-| prueba_grimorio | pieza | 10 | no | - | BIEN | 16 |
-| prueba_haz | pieza | 50 | si | - | BIEN | 17 |
-| prueba_haz_corte_escudo | pieza | 18 | no | - | - | - |
-| prueba_haz_corto | pieza | 27 | no | - | - | - |
-| prueba_haz_fuego_ideas | pieza | 50 | no | - | BIEN | 19 |
-| prueba_haz_glifos | pieza | 20 | no | - | - | - |
-| prueba_haz_masa | pieza | 16 | no | - | BIEN | 17 |
-| prueba_haz_puzles_02 | escenario | 7 | no | - | BIEN | 70 |
-| prueba_haz_sostenido | escenario | 35 | no | - | BIEN | 39 |
-| prueba_haz_sostenido_proto | escenario | 9 | no | - | BIEN | 60 |
-| prueba_haz_tamano | escenario | 18 | no | - | BIEN | 17 |
-| prueba_hechizo | pieza | 114 | si | - | BIEN | 25 |
-| prueba_hechizo_golden | pieza | 0 | si | - | BIEN | 52 |
-| prueba_hechizo_vivo | pieza | 72 | si | - | BIEN | 19 |
-| prueba_lanzamiento_rapido | escenario | 66 | no | - | BIEN | 41 |
-| prueba_laxe_rebote | pieza | 10 | no | - | BIEN | 76 |
-| prueba_magma_haz_juego | pieza | 10 | no | - | BIEN | 49 |
-| prueba_materia_lanzador | pieza | 21 | no | - | BIEN | 17 |
-| prueba_nombre_hechizo | pieza | 17 | no | MS-1065 | MAL | 17 |
-| prueba_piedra_tierra | escenario | 46 | no | - | BIEN | 32 |
-| prueba_plataforma_tierra | escenario | 28 | no | - | BIEN | 34 |
-| prueba_posicion_agua | escenario | 28 | no | - | BIEN | 37 |
-| prueba_posicion_controlada | pieza | 47 | no | - | BIEN | 28 |
-| prueba_posicion_pies | escenario | 26 | no | - | BIEN | 44 |
-| prueba_prevision_casteo | pieza | 0 | no | - | BIEN | 17 |
-| prueba_prevision_hechizo | escenario | 68 | no | MS-1065 | MAL | 57 |
-| prueba_proyectil_solidez | pieza | 6 | si | - | BIEN | 19 |
-| prueba_puente_sin_barrera | escenario | 35 | no | - | BIEN | 34 |
-| prueba_pulso | pieza | 59 | si | - | BIEN | 17 |
-| prueba_rebote_guia | escenario | 1 | no | - | BIEN | 67 |
-| prueba_receta_v2 | pieza | 123 | no | MS-1065 | MAL | 35 |
-| prueba_recetas_lanzables | pieza | 13 | no | MS-1066 | MAL | 16 |
-| prueba_reglas_glifos | pieza | 69 | no | - | BIEN | 20 |
-| prueba_resumen_hechizo | escenario | 25 | no | - | BIEN | 37 |
-| prueba_sintesis | pieza | 131 | no | - | BIEN | 16 |
-| prueba_sintesis_elemental | pieza | 0 | no | - | BIEN | 16 |
-| prueba_tamano_proyectil | pieza | 18 | no | - | BIEN | 16 |
-| prueba_tierra_agua | escenario | 8 | no | - | BIEN | 38 |
-| prueba_tierra_columna | escenario | 10 | no | - | BIEN | 38 |
-| prueba_tierra_losa | escenario | 9 | no | MS-1065 | MAL | 39 |
-| prueba_tierra_se_hunde | escenario | 19 | no | - | BIEN | 42 |
-| prueba_tierra_sima | escenario | 20 | no | - | BIEN | 40 |
-| prueba_toque_basico | escenario | 40 | no | - | BIEN | 37 |
-| prueba_trayectoria_flecha | escenario | 9 | no | - | BIEN | 60 |
-| prueba_trayectorias | escenario | 21 | si | - | BIEN | 39 |
-| prueba_vena_recta_haz | escenario | 11 | no | - | BIEN | 34 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_barrera | escenario | 9 | no | - |
+| escenario_conjuro | escenario | 24 | no | - |
+| escenario_lab_hechizos | escenario | 260 | no | MS-1070 |
+| escenario_matriz_formas | escenario | 0 | no | - |
+| escenario_prevision_casteo | escenario | 13 | no | - |
+| escenario_sintesis | escenario | 19 | no | MS-1066 |
+| prueba_activacion | pieza | 5 | no | - |
+| prueba_agua_hechizos | pieza | 18 | no | - |
+| prueba_barrera | pieza | 34 | no | - |
+| prueba_barrera_legible | pieza | 15 | no | - |
+| prueba_barrera_tierra_plataforma | escenario | 10 | no | - |
+| prueba_barrido_hechizos | pieza | 3 | no | - |
+| prueba_bloque_b5_c3 | escenario | 71 | no | MS-1070 |
+| prueba_bloque_c | escenario | 62 | no | - |
+| prueba_campos_ejecutados | pieza | 4 | si | - |
+| prueba_casillas_hechizo | escenario | 2 | no | - |
+| prueba_casillas_posicion | escenario | 18 | no | - |
+| prueba_catalogo_hechizos | escenario | 6 | no | MS-1065 |
+| prueba_cobro_sin_efecto | escenario | 4 | no | - |
+| prueba_construccion_unica | escenario | 19 | no | MS-1065 |
+| prueba_contacto_formas | pieza | 9 | no | - |
+| prueba_ejecucion_combinaciones | pieza | 34 | si | - |
+| prueba_en_punto_proyectil | escenario | 29 | si | - |
+| prueba_escudo_barrera | escenario | 17 | no | - |
+| prueba_eventos_hechizo | pieza | 19 | no | - |
+| prueba_fantasmas_hechizos | pieza | 2 | no | MS-1068 |
+| prueba_fichas_glifo | pieza | 30 | no | - |
+| prueba_formas_interaccion | escenario | 26 | no | - |
+| prueba_gas_haz | pieza | 29 | no | - |
+| prueba_geometria | pieza | 9 | no | - |
+| prueba_glifo_comun | escenario | 10 | no | - |
+| prueba_glifo_equipado | pieza | 58 | no | - |
+| prueba_glifo_suelo | escenario | 81 | no | - |
+| prueba_glifos_dibujables | pieza | 3 | no | MS-1065 |
+| prueba_glifos_nuevos | pieza | 53 | no | - |
+| prueba_grados_sintesis | pieza | 0 | no | - |
+| prueba_grimorio | pieza | 10 | no | - |
+| prueba_haz | pieza | 50 | si | - |
+| prueba_haz_corte_escudo | pieza | 27 | no | - |
+| prueba_haz_corto | pieza | 27 | no | - |
+| prueba_haz_fuego_ideas | pieza | 50 | no | - |
+| prueba_haz_glifos | pieza | 20 | no | - |
+| prueba_haz_masa | pieza | 16 | no | - |
+| prueba_haz_puzles_02 | escenario | 7 | no | - |
+| prueba_haz_sostenido | escenario | 35 | no | - |
+| prueba_haz_sostenido_proto | escenario | 9 | no | - |
+| prueba_haz_tamano | escenario | 18 | no | - |
+| prueba_hechizo | pieza | 114 | si | - |
+| prueba_hechizo_golden | pieza | 0 | si | - |
+| prueba_hechizo_vivo | pieza | 72 | si | - |
+| prueba_lanzamiento_rapido | escenario | 66 | no | - |
+| prueba_laxe_rebote | pieza | 10 | no | - |
+| prueba_magma_haz_juego | pieza | 10 | no | - |
+| prueba_materia_lanzador | pieza | 21 | no | - |
+| prueba_nombre_hechizo | pieza | 17 | no | MS-1065 |
+| prueba_piedra_tierra | escenario | 46 | no | - |
+| prueba_plataforma_tierra | escenario | 28 | no | - |
+| prueba_posicion_agua | escenario | 28 | no | - |
+| prueba_posicion_controlada | pieza | 47 | no | - |
+| prueba_posicion_pies | escenario | 26 | no | - |
+| prueba_prevision_casteo | pieza | 0 | no | - |
+| prueba_prevision_hechizo | escenario | 68 | no | MS-1065 |
+| prueba_proyectil_solidez | pieza | 6 | si | - |
+| prueba_puente_sin_barrera | escenario | 35 | no | - |
+| prueba_pulso | pieza | 59 | si | - |
+| prueba_rebote_guia | escenario | 1 | no | - |
+| prueba_receta_v2 | pieza | 123 | no | MS-1065 |
+| prueba_recetas_lanzables | pieza | 13 | no | MS-1066 |
+| prueba_reglas_glifos | pieza | 69 | no | - |
+| prueba_resumen_hechizo | escenario | 25 | no | - |
+| prueba_sintesis | pieza | 131 | no | - |
+| prueba_sintesis_elemental | pieza | 0 | no | - |
+| prueba_tamano_proyectil | pieza | 18 | no | - |
+| prueba_tierra_agua | escenario | 8 | no | - |
+| prueba_tierra_columna | escenario | 10 | no | - |
+| prueba_tierra_losa | escenario | 9 | no | MS-1065 |
+| prueba_tierra_se_hunde | escenario | 19 | no | - |
+| prueba_tierra_sima | escenario | 20 | no | - |
+| prueba_toque_basico | escenario | 40 | no | - |
+| prueba_trayectoria_flecha | escenario | 9 | no | - |
+| prueba_trayectorias | escenario | 21 | si | - |
+| prueba_vena_recta_haz | escenario | 11 | no | - |
 
-## objetos (135)
+## objetos (136)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_balsa_escora | escenario | 17 | no | - | BIEN | 30 |
-| escenario_balsa_viga | escenario | 17 | no | - | BIEN | 30 |
-| escenario_catalogo_demo | escenario | 46 | no | - | BIEN | 120 |
-| escenario_catalogo_molino | escenario | 15 | no | - | BIEN | 205 |
-| escenario_catalogo_nuevos | escenario | 62 | no | - | BIEN | 125 |
-| escenario_catalogo_puzles | escenario | 16 | no | - | BIEN | 75 |
-| escenario_enlace_puzle_cofre | escenario | 15 | no | - | BIEN | 43 |
-| escenario_lab_geometrias | escenario | 38 | no | MS-1069 | MAL | 66 |
-| escenario_lostcave_puzles | escenario | 39 | no | - | BIEN | 42 |
-| escenario_matriz_reactivos | escenario | 4 | no | MS-1070 | MAL | 600 |
-| escenario_mazo_colgado | escenario | 18 | no | - | BIEN | 29 |
-| escenario_molino_giro | escenario | 23 | no | - | BIEN | 71 |
-| escenario_puente_tablas | escenario | 17 | no | - | BIEN | 43 |
-| escenario_puzles_agua | escenario | 58 | no | - | BIEN | 361 |
-| escenario_puzles_agua_nuevos | escenario | 35 | no | - | BIEN | 152 |
-| escenario_puzles_agua_nuevos_botones | escenario | 0 | no | - | BIEN | 106 |
-| escenario_puzles_agua_tanda2 | escenario | 52 | no | - | BIEN | 256 |
-| escenario_puzles_agua_tanda2_botones | escenario | 0 | no | - | BIEN | 234 |
-| escenario_puzles_fuego | escenario | 66 | no | - | BIEN | 112 |
-| escenario_puzles_fuego_botones | escenario | 0 | no | - | BIEN | 95 |
-| escenario_puzles_fuego_nuevos | escenario | 90 | no | - | BIEN | 105 |
-| escenario_puzles_fuego_nuevos_botones | escenario | 0 | no | - | BIEN | 53 |
-| escenario_puzles_fuego_nuevos_muro | escenario | 0 | no | MS-1068 | MAL | 75 |
-| escenario_puzles_fuego_tanda2 | escenario | 83 | no | MS-1070 | MAL | 222 |
-| escenario_puzles_fuego_tanda2_botones | escenario | 0 | no | - | BIEN | 97 |
-| escenario_puzles_tierra | escenario | 109 | no | - | BIEN | 180 |
-| escenario_puzles_tierra_botones | escenario | 0 | no | - | BIEN | 154 |
-| escenario_recogibles | escenario | 10 | no | - | BIEN | 37 |
-| escenario_sala_empuje | escenario | 69 | no | - | BIEN | 51 |
-| escenario_telarana | escenario | 9 | no | - | BIEN | 38 |
-| escenario_torno_contrapeso | escenario | 21 | no | - | BIEN | 32 |
-| escenario_torno_marchas | escenario | 20 | no | - | BIEN | 40 |
-| prueba_apoyo_zarcillos | pieza | 0 | no | - | BIEN | 16 |
-| prueba_arte_entorno | pieza | 53 | no | - | BIEN | 18 |
-| prueba_atril | escenario | 49 | no | - | BIEN | 44 |
-| prueba_balsa_fisica | pieza | 0 | no | - | BIEN | 16 |
-| prueba_barril_explosion | escenario | 74 | no | - | BIEN | 51 |
-| prueba_bugs_logicos | pieza | 20 | no | - | BIEN | 16 |
-| prueba_buscar_vaiven | escenario | 2 | no | - | BIEN | 49 |
-| prueba_camara_puertas | escenario | 6 | no | - | BIEN | 42 |
-| prueba_canal_tinaja | pieza | 21 | no | - | BIEN | 51 |
-| prueba_cerrojos | escenario | 48 | no | - | BIEN | 48 |
-| prueba_choques | escenario | 53 | no | - | BIEN | 41 |
-| prueba_cofre_cerrado | pieza | 8 | no | - | BIEN | 18 |
-| prueba_cofre_estados | pieza | 17 | no | - | BIEN | 19 |
-| prueba_cofre_vagoneta_proto | escenario | 1 | no | - | BIEN | 54 |
-| prueba_cofres_ceremonia | pieza | 0 | no | - | BIEN | 25 |
-| prueba_colision_contorno | pieza | 11 | no | - | BIEN | 14 |
-| prueba_colisiones_forma | pieza | 33 | si | - | BIEN | 16 |
-| prueba_colmena_cuerda_visual | pieza | 0 | no | - | BIEN | 18 |
-| prueba_combustion_objetos | pieza | 0 | no | - | BIEN | 19 |
-| prueba_conexiones_combinaciones | pieza | 33 | no | - | BIEN | 318 |
-| prueba_conexiones_puzle | pieza | 0 | no | - | BIEN | 48 |
-| prueba_conjuntos_mecanicos | pieza | 0 | no | - | BIEN | 23 |
-| prueba_contorno_altura | pieza | 15 | no | - | BIEN | 16 |
-| prueba_cuerda_mecha | pieza | 30 | no | - | - | - |
-| prueba_eco | escenario | 24 | no | - | BIEN | 40 |
-| prueba_embudo_no_moja | escenario | 4 | no | - | BIEN | 32 |
-| prueba_enredadera_bloqueo | pieza | 10 | no | - | BIEN | 17 |
-| prueba_enredadera_cofre_v6 | pieza | 43 | no | - | BIEN | 17 |
-| prueba_fase5 | escenario | 12 | no | - | BIEN | 29 |
-| prueba_fase7 | escenario | 6 | no | - | BIEN | 35 |
-| prueba_feedback_objeto | pieza | 0 | no | - | BIEN | 16 |
-| prueba_flotador | pieza | 27 | no | - | BIEN | 59 |
-| prueba_fuego | pieza | 36 | no | - | BIEN | 18 |
-| prueba_gatipedro_habilidades | pieza | 74 | no | - | - | - |
-| prueba_gotera | escenario | 16 | no | - | BIEN | 56 |
-| prueba_hielo | pieza | 34 | no | - | BIEN | 24 |
-| prueba_ideas_totk | pieza | 37 | no | - | BIEN | 17 |
-| prueba_ideas_totk_2 | pieza | 21 | no | - | BIEN | 17 |
-| prueba_jambas_puerta | escenario | 10 | no | - | BIEN | 27 |
-| prueba_jarron_cargado | escenario | 86 | no | - | BIEN | 52 |
-| prueba_lab_fisicas | pieza | 17 | no | - | BIEN | 37 |
-| prueba_lab_troncos | pieza | 0 | no | - | BIEN | 47 |
-| prueba_logica_sala | escenario | 16 | no | - | BIEN | 36 |
-| prueba_mapa_abierto | escenario | 99 | no | - | BIEN | 39 |
-| prueba_materia_reactivos_2 | pieza | 46 | no | - | BIEN | 18 |
-| prueba_materia_reactivos_3 | pieza | 42 | no | - | BIEN | 18 |
-| prueba_muestrario_ideas2 | escenario | 12 | no | - | BIEN | 85 |
-| prueba_muestrario_rayo | escenario | 10 | no | - | BIEN | 86 |
-| prueba_muestrario_tinaja | escenario | 8 | no | - | BIEN | 72 |
-| prueba_muro_agrietado | pieza | 10 | no | - | BIEN | 18 |
-| prueba_muro_agua_delante | pieza | 7 | no | - | BIEN | 27 |
-| prueba_muro_geometria | pieza | 98 | no | - | BIEN | 17 |
-| prueba_muro_rejilla | pieza | 6 | no | - | BIEN | 17 |
-| prueba_muro_viaja | pieza | 24 | no | - | BIEN | 40 |
-| prueba_muros_alineacion | pieza | 8 | no | - | BIEN | 12 |
-| prueba_papeles | pieza | 61 | no | - | BIEN | 17 |
-| prueba_peso_cajas | pieza | 54 | no | - | BIEN | 17 |
-| prueba_pesos_colgantes | escenario | 28 | no | - | BIEN | 32 |
-| prueba_piezas_puzle_modelos | pieza | 35 | no | - | BIEN | 17 |
-| prueba_presa_tierra | escenario | 22 | no | - | BIEN | 83 |
-| prueba_principios_fase0 | escenario | 25 | no | - | BIEN | 45 |
-| prueba_puente_levadizo | escenario | 7 | no | - | BIEN | 62 |
-| prueba_puente_raices | pieza | 32 | no | - | BIEN | 22 |
-| prueba_puente_seco | escenario | 11 | no | - | BIEN | 88 |
-| prueba_puente_zarcillos | pieza | 56 | no | - | BIEN | 23 |
-| prueba_puentes_orientacion | escenario | 4 | no | - | BIEN | 38 |
-| prueba_puerta_ladera | escenario | 12 | no | - | BIEN | 66 |
-| prueba_puerta_terrazas | escenario | 23 | no | - | - | - |
-| prueba_puertas_cierran | escenario | 18 | no | - | BIEN | 73 |
-| prueba_puzle | pieza | 53 | no | - | BIEN | 17 |
-| prueba_puzle_condiciones | pieza | 52 | no | - | BIEN | 17 |
-| prueba_puzle_logro_registro | pieza | 13 | no | - | BIEN | 16 |
-| prueba_puzles_concepto | escenario | 54 | no | - | BIEN | 96 |
-| prueba_puzles_fisica | escenario | 57 | no | - | BIEN | 652 |
-| prueba_r9_carga_retorno | pieza | 17 | no | - | BIEN | 17 |
-| prueba_raices_magia | escenario | 3 | no | - | BIEN | 77 |
-| prueba_rama_colmena | pieza | 0 | no | - | BIEN | 0 |
-| prueba_rayo_o_muro | escenario | 38 | no | - | BIEN | 30 |
-| prueba_reaccion_seta | pieza | 0 | no | - | BIEN | 16 |
-| prueba_reacciones_entorno_objetos | pieza | 113 | no | - | BIEN | 17 |
-| prueba_revision_puzles | escenario | 54 | no | MS-1064 | MAL | 29 |
-| prueba_rf02_combustion | pieza | 18 | no | - | BIEN | 17 |
-| prueba_rf04_partes | pieza | 21 | no | - | BIEN | 17 |
-| prueba_rf06_cruce_agua | pieza | 6 | no | - | BIEN | 47 |
-| prueba_rf07_molino_embrague | pieza | 10 | no | - | BIEN | 16 |
-| prueba_rf08_conduccion | pieza | 21 | no | - | BIEN | 16 |
-| prueba_rf09_arbol_talable | pieza | 15 | no | - | BIEN | 17 |
-| prueba_rocas_empujables | escenario | 61 | no | - | BIEN | 54 |
-| prueba_rostro_giamonios | escenario | 17 | no | - | BIEN | 26 |
-| prueba_sala_cerrada | pieza | 47 | no | - | BIEN | 17 |
-| prueba_salida_con_reja | escenario | 8 | no | - | BIEN | 28 |
-| prueba_senuelos | escenario | 15 | no | - | BIEN | 34 |
-| prueba_sogas_arden | escenario | 26 | no | - | - | - |
-| prueba_tierra_peso | escenario | 13 | no | - | BIEN | 38 |
-| prueba_tinaja_fragil | pieza | 12 | no | - | BIEN | 16 |
-| prueba_totem_relieves | escenario | 10 | no | - | BIEN | 28 |
-| prueba_trampas_mecanicas_ruinas | escenario | 26 | no | - | BIEN | 17 |
-| prueba_trampas_pared | escenario | 83 | no | MS-1070 | MAL | 118 |
-| prueba_tronco_puente | escenario | 38 | no | - | BIEN | 46 |
-| prueba_vasos_comunicantes | escenario | 18 | no | MS-1070 | MAL | 45 |
-| prueba_vena_recta | escenario | 22 | no | - | BIEN | 30 |
-| prueba_viaje_camara_cofre | escenario | 48 | no | - | BIEN | 31 |
-| prueba_viento_troncos | escenario | 2 | no | - | BIEN | 51 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_balsa_escora | escenario | 17 | no | - |
+| escenario_balsa_viga | escenario | 17 | no | - |
+| escenario_catalogo_demo | escenario | 46 | no | - |
+| escenario_catalogo_molino | escenario | 15 | no | - |
+| escenario_catalogo_nuevos | escenario | 62 | no | - |
+| escenario_catalogo_puzles | escenario | 16 | no | - |
+| escenario_enlace_puzle_cofre | escenario | 15 | no | - |
+| escenario_lab_geometrias | escenario | 38 | no | MS-1069 |
+| escenario_lostcave_puzles | escenario | 39 | no | - |
+| escenario_matriz_reactivos | escenario | 4 | no | MS-1070 |
+| escenario_mazo_colgado | escenario | 18 | no | - |
+| escenario_molino_giro | escenario | 23 | no | - |
+| escenario_puente_tablas | escenario | 17 | no | - |
+| escenario_puzles_agua | escenario | 58 | no | - |
+| escenario_puzles_agua_nuevos | escenario | 35 | no | - |
+| escenario_puzles_agua_nuevos_botones | escenario | 0 | no | - |
+| escenario_puzles_agua_tanda2 | escenario | 52 | no | - |
+| escenario_puzles_agua_tanda2_botones | escenario | 0 | no | - |
+| escenario_puzles_fuego | escenario | 66 | no | - |
+| escenario_puzles_fuego_botones | escenario | 0 | no | - |
+| escenario_puzles_fuego_nuevos | escenario | 90 | no | - |
+| escenario_puzles_fuego_nuevos_botones | escenario | 0 | no | - |
+| escenario_puzles_fuego_nuevos_muro | escenario | 0 | no | MS-1068 |
+| escenario_puzles_fuego_tanda2 | escenario | 83 | no | MS-1070 |
+| escenario_puzles_fuego_tanda2_botones | escenario | 0 | no | - |
+| escenario_puzles_tierra | escenario | 109 | no | - |
+| escenario_puzles_tierra_botones | escenario | 0 | no | - |
+| escenario_recogibles | escenario | 10 | no | - |
+| escenario_sala_empuje | escenario | 69 | no | - |
+| escenario_telarana | escenario | 9 | no | - |
+| escenario_torno_contrapeso | escenario | 21 | no | - |
+| escenario_torno_marchas | escenario | 20 | no | - |
+| prueba_apoyo_zarcillos | pieza | 0 | no | - |
+| prueba_arte_entorno | pieza | 53 | no | - |
+| prueba_atril | escenario | 49 | no | - |
+| prueba_balsa_fisica | pieza | 0 | no | - |
+| prueba_barril_explosion | escenario | 74 | no | - |
+| prueba_bugs_logicos | pieza | 20 | no | - |
+| prueba_buscar_vaiven | escenario | 2 | no | - |
+| prueba_camara_puertas | escenario | 6 | no | - |
+| prueba_canal_tinaja | pieza | 21 | no | - |
+| prueba_cerrojos | escenario | 48 | no | - |
+| prueba_choques | escenario | 53 | no | - |
+| prueba_cofre_cerrado | pieza | 8 | no | - |
+| prueba_cofre_estados | pieza | 17 | no | - |
+| prueba_cofre_raro | pieza | 46 | no | - |
+| prueba_cofre_vagoneta_proto | escenario | 1 | no | - |
+| prueba_cofres_ceremonia | pieza | 0 | no | - |
+| prueba_colision_contorno | pieza | 11 | no | - |
+| prueba_colisiones_forma | pieza | 33 | si | - |
+| prueba_colmena_cuerda_visual | pieza | 0 | no | - |
+| prueba_combustion_objetos | pieza | 0 | no | - |
+| prueba_conexiones_combinaciones | pieza | 33 | no | - |
+| prueba_conexiones_puzle | pieza | 0 | no | - |
+| prueba_conjuntos_mecanicos | pieza | 0 | no | - |
+| prueba_contorno_altura | pieza | 15 | no | - |
+| prueba_cuerda_mecha | pieza | 30 | no | - |
+| prueba_eco | escenario | 24 | no | - |
+| prueba_embudo_no_moja | escenario | 4 | no | - |
+| prueba_enredadera_bloqueo | pieza | 10 | no | - |
+| prueba_enredadera_cofre_v6 | pieza | 43 | no | - |
+| prueba_fase5 | escenario | 12 | no | - |
+| prueba_fase7 | escenario | 6 | no | - |
+| prueba_feedback_objeto | pieza | 0 | no | - |
+| prueba_flotador | pieza | 27 | no | - |
+| prueba_fuego | pieza | 36 | no | - |
+| prueba_gatipedro_habilidades | pieza | 74 | no | - |
+| prueba_gotera | escenario | 16 | no | - |
+| prueba_hielo | pieza | 34 | no | - |
+| prueba_ideas_totk | pieza | 37 | no | - |
+| prueba_ideas_totk_2 | pieza | 21 | no | - |
+| prueba_jambas_puerta | escenario | 10 | no | - |
+| prueba_jarron_cargado | escenario | 86 | no | - |
+| prueba_lab_fisicas | pieza | 17 | no | - |
+| prueba_lab_troncos | pieza | 0 | no | - |
+| prueba_logica_sala | escenario | 16 | no | - |
+| prueba_mapa_abierto | escenario | 99 | no | - |
+| prueba_materia_reactivos_2 | pieza | 46 | no | - |
+| prueba_materia_reactivos_3 | pieza | 42 | no | - |
+| prueba_muestrario_ideas2 | escenario | 12 | no | - |
+| prueba_muestrario_rayo | escenario | 10 | no | - |
+| prueba_muestrario_tinaja | escenario | 8 | no | - |
+| prueba_muro_agrietado | pieza | 10 | no | - |
+| prueba_muro_agua_delante | pieza | 7 | no | - |
+| prueba_muro_geometria | pieza | 98 | no | - |
+| prueba_muro_rejilla | pieza | 6 | no | - |
+| prueba_muro_viaja | pieza | 24 | no | - |
+| prueba_muros_alineacion | pieza | 8 | no | - |
+| prueba_papeles | pieza | 61 | no | - |
+| prueba_peso_cajas | pieza | 54 | no | - |
+| prueba_pesos_colgantes | escenario | 28 | no | - |
+| prueba_piezas_puzle_modelos | pieza | 35 | no | - |
+| prueba_presa_tierra | escenario | 22 | no | - |
+| prueba_principios_fase0 | escenario | 25 | no | - |
+| prueba_puente_levadizo | escenario | 7 | no | - |
+| prueba_puente_raices | pieza | 32 | no | - |
+| prueba_puente_seco | escenario | 11 | no | - |
+| prueba_puente_zarcillos | pieza | 56 | no | - |
+| prueba_puentes_orientacion | escenario | 4 | no | - |
+| prueba_puerta_ladera | escenario | 12 | no | - |
+| prueba_puerta_terrazas | escenario | 23 | no | - |
+| prueba_puertas_cierran | escenario | 18 | no | - |
+| prueba_puzle | pieza | 53 | no | - |
+| prueba_puzle_condiciones | pieza | 52 | no | - |
+| prueba_puzle_logro_registro | pieza | 13 | no | - |
+| prueba_puzles_concepto | escenario | 54 | no | - |
+| prueba_puzles_fisica | escenario | 57 | no | - |
+| prueba_r9_carga_retorno | pieza | 17 | no | - |
+| prueba_raices_magia | escenario | 3 | no | - |
+| prueba_rama_colmena | pieza | 0 | no | - |
+| prueba_rayo_o_muro | escenario | 38 | no | - |
+| prueba_reaccion_seta | pieza | 0 | no | - |
+| prueba_reacciones_entorno_objetos | pieza | 113 | no | - |
+| prueba_revision_puzles | escenario | 54 | no | MS-1064 |
+| prueba_rf02_combustion | pieza | 18 | no | - |
+| prueba_rf04_partes | pieza | 21 | no | - |
+| prueba_rf06_cruce_agua | pieza | 6 | no | - |
+| prueba_rf07_molino_embrague | pieza | 10 | no | - |
+| prueba_rf08_conduccion | pieza | 21 | no | - |
+| prueba_rf09_arbol_talable | pieza | 15 | no | - |
+| prueba_rocas_empujables | escenario | 61 | no | - |
+| prueba_rostro_giamonios | escenario | 17 | no | - |
+| prueba_sala_cerrada | pieza | 47 | no | - |
+| prueba_salida_con_reja | escenario | 8 | no | - |
+| prueba_senuelos | escenario | 15 | no | - |
+| prueba_sogas_arden | escenario | 26 | no | - |
+| prueba_tierra_peso | escenario | 13 | no | - |
+| prueba_tinaja_fragil | pieza | 12 | no | - |
+| prueba_totem_relieves | escenario | 10 | no | - |
+| prueba_trampas_mecanicas_ruinas | escenario | 26 | no | - |
+| prueba_trampas_pared | escenario | 83 | no | MS-1070 |
+| prueba_tronco_puente | escenario | 38 | no | - |
+| prueba_vasos_comunicantes | escenario | 18 | no | MS-1070 |
+| prueba_vena_recta | escenario | 22 | no | - |
+| prueba_viaje_camara_cofre | escenario | 48 | no | - |
+| prueba_viento_troncos | escenario | 2 | no | - |
 
-## enemigos (90)
+## enemigos (92)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_arena_combate | escenario | 19 | no | - | BIEN | 47 |
-| escenario_coca | escenario | 64 | no | - | BIEN | 43 |
-| escenario_coca_lago | escenario | 67 | no | MS-1070 | MAL | 44 |
-| escenario_coca_sin_agua | escenario | 21 | no | MS-1070 | MAL | 47 |
-| escenario_coordinar | escenario | 4 | no | - | BIEN | 38 |
-| escenario_cuerpo_grande | escenario | 9 | no | - | BIEN | 27 |
-| escenario_dragon_jefe | escenario | 34 | no | - | BIEN | 45 |
-| escenario_sala_golem | escenario | 18 | no | MS-1063 | MAL | 32 |
-| escenario_sala_limo | escenario | 20 | no | MS-1065 | MAL | 32 |
-| escenario_sale_al_encuentro | escenario | 10 | no | - | BIEN | 33 |
-| escenario_verraco | escenario | 36 | no | - | BIEN | 33 |
-| prueba_adaptacion_norn | pieza | 0 | no | - | BIEN | 17 |
-| prueba_animaciones_chaman_druida | pieza | 33 | no | - | - | - |
-| prueba_asesino_sigilo | pieza | 22 | no | - | BIEN | 18 |
-| prueba_ataques_avisados | escenario | 42 | no | MS-1067 | MAL | 43 |
-| prueba_aviso_carga | escenario | 13 | no | - | BIEN | 37 |
-| prueba_avisos_naturales | pieza | 5 | no | - | BIEN | 17 |
-| prueba_bestias_identidad | escenario | 30 | no | - | BIEN | 29 |
-| prueba_bloque_b_enemigo | escenario | 106 | no | - | BIEN | 40 |
-| prueba_bloque_enemigos | escenario | 42 | no | - | BIEN | 42 |
-| prueba_buscar_enemigos | escenario | 4 | no | - | BIEN | 49 |
-| prueba_canouro_completo | escenario | 72 | no | MS-1067 | MAL | 41 |
-| prueba_canouro_fase_1 | escenario | 11 | no | - | BIEN | 29 |
-| prueba_canouro_gestos | escenario | 33 | no | - | - | - |
-| prueba_canouro_jefe_fases | escenario | 20 | no | - | BIEN | 36 |
-| prueba_canouro_jefe_glifos | escenario | 31 | no | - | BIEN | 44 |
-| prueba_canouro_pulido | escenario | 21 | no | - | BIEN | 38 |
-| prueba_canouro_rio | escenario | 5 | no | - | BIEN | 35 |
-| prueba_canouro_ruta | escenario | 47 | no | - | BIEN | 109 |
-| prueba_canouro_v2 | escenario | 42 | no | MS-1067 | MAL | 57 |
-| prueba_chaman_combate | escenario | 43 | no | - | BIEN | 35 |
-| prueba_chaman_v2 | escenario | 57 | no | - | BIEN | 35 |
-| prueba_columna_jefe | pieza | 25 | no | - | BIEN | 21 |
-| prueba_combates_rehechos | pieza | 10 | no | MS-1070 | MAL | 17 |
-| prueba_contrato_enemigo | pieza | 30 | no | - | BIEN | 17 |
-| prueba_coraza_elemento | escenario | 13 | no | - | BIEN | 38 |
-| prueba_druida | escenario | 50 | no | - | - | - |
-| prueba_elemental_jefe | pieza | 183 | no | - | BIEN | 20 |
-| prueba_elemental_pesado | pieza | 35 | no | - | BIEN | 17 |
-| prueba_elemental_v2 | pieza | 58 | no | - | BIEN | 17 |
-| prueba_empujado_goblin | pieza | 28 | no | - | BIEN | 21 |
-| prueba_empuje_masa | escenario | 11 | no | - | BIEN | 39 |
-| prueba_encargo_marimanta | pieza | 29 | no | MS-1067 | MAL | 127 |
-| prueba_enganche_chaman_druida | escenario | 43 | no | - | - | - |
-| prueba_escudo | pieza | 82 | no | - | BIEN | 17 |
-| prueba_escudo_goblin | pieza | 53 | no | - | BIEN | 18 |
-| prueba_feedback_combate | escenario | 38 | no | - | BIEN | 36 |
-| prueba_gatipedro_conducta | pieza | 44 | no | - | - | - |
-| prueba_gatipedro_sal | escenario | 16 | no | - | - | - |
-| prueba_gatopedro | pieza | 31 | no | - | BIEN | 17 |
-| prueba_goblin_asesino | pieza | 62 | no | - | BIEN | 18 |
-| prueba_goblin_base | pieza | 21 | no | - | BIEN | 16 |
-| prueba_golem_anim | pieza | 0 | no | - | BIEN | 1 |
-| prueba_golem_combate | escenario | 81 | no | - | BIEN | 36 |
-| prueba_haz_corte_enemigos | pieza | 22 | no | - | BIEN | 17 |
-| prueba_haz_loberno_02 | escenario | 12 | no | - | BIEN | 59 |
-| prueba_ia_goblin_arquero | escenario | 35 | no | - | - | - |
-| prueba_ia_goblin_guerrero | escenario | 47 | no | - | - | - |
-| prueba_jabali_muro_fuego | escenario | 3 | no | - | BIEN | 27 |
-| prueba_lab_dummy_estados | pieza | 16 | no | - | BIEN | 18 |
-| prueba_lab_gato_marcha | pieza | 19 | no | - | BIEN | 18 |
-| prueba_lesmas_generador | pieza | 0 | no | - | BIEN | 21 |
-| prueba_limo_combate | escenario | 87 | no | - | BIEN | 52 |
-| prueba_limo_visual | pieza | 57 | no | - | BIEN | 71 |
-| prueba_linea_mira | escenario | 52 | no | - | BIEN | 58 |
-| prueba_loberno_salto | escenario | 68 | no | - | BIEN | 45 |
-| prueba_marimanta | pieza | 32 | no | - | BIEN | 17 |
-| prueba_mouro_compana | pieza | 135 | no | - | BIEN | 22 |
-| prueba_muerte_elemento | escenario | 68 | no | - | BIEN | 45 |
-| prueba_naturaleza_chaman | escenario | 50 | no | - | BIEN | 31 |
-| prueba_norn_laboratorio | pieza | 20 | no | - | BIEN | 17 |
-| prueba_norn_poc | pieza | 29 | no | - | BIEN | 0 |
-| prueba_patrulla_ruta | pieza | 17 | no | - | BIEN | 19 |
-| prueba_presion_goblin | escenario | 27 | no | MS-1063 | MAL | 42 |
-| prueba_pt_ia_goblins | escenario | 12 | no | - | - | - |
-| prueba_ptcombate2 | escenario | 47 | no | - | BIEN | 41 |
-| prueba_ptcombate3 | escenario | 35 | no | - | BIEN | 33 |
-| prueba_ptcombate4 | escenario | 33 | no | - | BIEN | 30 |
-| prueba_rastro_limo | escenario | 8 | no | - | BIEN | 44 |
-| prueba_reaccion_enemigos | pieza | 14 | no | - | BIEN | 16 |
-| prueba_reacciones_entorno_enemigo | escenario | 83 | no | - | BIEN | 39 |
-| prueba_recogibles_combate | pieza | 46 | no | - | BIEN | 18 |
-| prueba_reintento_jefes | escenario | 18 | no | - | BIEN | 28 |
-| prueba_revision_goblin | pieza | 0 | no | - | BIEN | 17 |
-| prueba_ritmo_goblin | escenario | 33 | no | - | BIEN | 51 |
-| prueba_santa_compana | pieza | 15 | no | - | BIEN | 18 |
-| prueba_secuencia_jefe_elemental | escenario | 90 | no | - | BIEN | 49 |
-| prueba_vibora_combate | escenario | 61 | no | - | BIEN | 63 |
-| prueba_vibora_surco | escenario | 52 | no | - | BIEN | 46 |
-| prueba_vibora_viva | escenario | 17 | no | - | - | - |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_arena_combate | escenario | 19 | no | - |
+| escenario_coca | escenario | 64 | no | - |
+| escenario_coca_lago | escenario | 67 | no | MS-1070 |
+| escenario_coca_sin_agua | escenario | 21 | no | MS-1070 |
+| escenario_coordinar | escenario | 4 | no | - |
+| escenario_cuerpo_grande | escenario | 9 | no | - |
+| escenario_dragon_jefe | escenario | 34 | no | - |
+| escenario_sala_golem | escenario | 18 | no | MS-1063 |
+| escenario_sala_limo | escenario | 20 | no | MS-1065 |
+| escenario_sale_al_encuentro | escenario | 10 | no | - |
+| escenario_verraco | escenario | 36 | no | - |
+| prueba_adaptacion_norn | pieza | 0 | no | - |
+| prueba_agarre_escudo | escenario | 19 | no | - |
+| prueba_animaciones_chaman_druida | pieza | 33 | no | - |
+| prueba_asesino_sigilo | pieza | 22 | no | - |
+| prueba_ataques_avisados | escenario | 42 | no | MS-1067 |
+| prueba_aviso_carga | escenario | 13 | no | - |
+| prueba_avisos_naturales | pieza | 5 | no | - |
+| prueba_bestias_identidad | escenario | 30 | no | - |
+| prueba_bloque_b_enemigo | escenario | 106 | no | - |
+| prueba_bloque_enemigos | escenario | 42 | no | - |
+| prueba_buscar_enemigos | escenario | 4 | no | - |
+| prueba_canouro_completo | escenario | 72 | no | MS-1067 |
+| prueba_canouro_fase_1 | escenario | 11 | no | - |
+| prueba_canouro_gestos | escenario | 33 | no | - |
+| prueba_canouro_jefe_fases | escenario | 20 | no | - |
+| prueba_canouro_jefe_glifos | escenario | 31 | no | - |
+| prueba_canouro_pulido | escenario | 21 | no | - |
+| prueba_canouro_rio | escenario | 5 | no | - |
+| prueba_canouro_ruta | escenario | 47 | no | - |
+| prueba_canouro_v2 | escenario | 42 | no | MS-1067 |
+| prueba_chaman_combate | escenario | 43 | no | - |
+| prueba_chaman_v2 | escenario | 57 | no | - |
+| prueba_columna_jefe | pieza | 25 | no | - |
+| prueba_combates_rehechos | pieza | 10 | no | MS-1070 |
+| prueba_contrato_enemigo | pieza | 30 | no | - |
+| prueba_coraza_elemento | escenario | 13 | no | - |
+| prueba_druida | escenario | 50 | no | - |
+| prueba_elemental_jefe | pieza | 183 | no | - |
+| prueba_elemental_pesado | pieza | 35 | no | - |
+| prueba_elemental_v2 | pieza | 58 | no | - |
+| prueba_empujado_goblin | pieza | 28 | no | - |
+| prueba_empuje_masa | escenario | 11 | no | - |
+| prueba_encargo_marimanta | pieza | 29 | no | MS-1067 |
+| prueba_enganche_chaman_druida | escenario | 43 | no | - |
+| prueba_escudo | pieza | 82 | no | - |
+| prueba_escudo_goblin | pieza | 53 | no | - |
+| prueba_feedback_combate | escenario | 38 | no | - |
+| prueba_gatipedro_conducta | pieza | 44 | no | - |
+| prueba_gatipedro_sal | escenario | 16 | no | - |
+| prueba_gatopedro | pieza | 31 | no | - |
+| prueba_goblin_asesino | pieza | 62 | no | - |
+| prueba_goblin_base | pieza | 21 | no | - |
+| prueba_golem_anim | pieza | 0 | no | - |
+| prueba_golem_combate | escenario | 81 | no | - |
+| prueba_haz_corte_enemigos | pieza | 22 | no | - |
+| prueba_haz_loberno_02 | escenario | 12 | no | - |
+| prueba_ia_goblin_arquero | escenario | 35 | no | - |
+| prueba_ia_goblin_guerrero | escenario | 47 | no | - |
+| prueba_jabali_muro_fuego | escenario | 3 | no | - |
+| prueba_lab_dummy_estados | pieza | 16 | no | - |
+| prueba_lab_gato_marcha | pieza | 19 | no | - |
+| prueba_lesmas_generador | pieza | 0 | no | - |
+| prueba_limo_combate | escenario | 87 | no | - |
+| prueba_limo_visual | pieza | 57 | no | - |
+| prueba_linea_mira | escenario | 52 | no | - |
+| prueba_loberno_salto | escenario | 68 | no | - |
+| prueba_marimanta | pieza | 32 | no | - |
+| prueba_mouro_compana | pieza | 135 | no | - |
+| prueba_muerte_elemento | escenario | 68 | no | - |
+| prueba_naturaleza_chaman | escenario | 50 | no | - |
+| prueba_norn_laboratorio | pieza | 20 | no | - |
+| prueba_norn_poc | pieza | 29 | no | - |
+| prueba_patrulla_ruta | pieza | 17 | no | - |
+| prueba_presion_goblin | escenario | 27 | no | MS-1063 |
+| prueba_pt_ia_goblins | escenario | 12 | no | - |
+| prueba_ptcombate2 | escenario | 47 | no | - |
+| prueba_ptcombate3 | escenario | 35 | no | - |
+| prueba_ptcombate4 | escenario | 33 | no | - |
+| prueba_rastro_limo | escenario | 8 | no | - |
+| prueba_reaccion_enemigos | pieza | 14 | no | - |
+| prueba_reacciones_entorno_enemigo | escenario | 83 | no | - |
+| prueba_recogibles_combate | pieza | 46 | no | - |
+| prueba_reintento_jefes | escenario | 18 | no | - |
+| prueba_revision_goblin | pieza | 0 | no | - |
+| prueba_ritmo_goblin | escenario | 33 | no | - |
+| prueba_santa_compana | pieza | 15 | no | - |
+| prueba_secuencia_jefe_elemental | escenario | 90 | no | - |
+| prueba_tapadera_calor | escenario | 37 | no | - |
+| prueba_vibora_combate | escenario | 61 | no | - |
+| prueba_vibora_surco | escenario | 52 | no | - |
+| prueba_vibora_viva | escenario | 17 | no | - |
 
 ## jugador (43)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_buffer_golpe | escenario | 15 | no | - | BIEN | 42 |
-| escenario_feedback_jugadora | escenario | 22 | no | - | BIEN | 28 |
-| escenario_muerte | escenario | 18 | no | - | BIEN | 37 |
-| escenario_reintentar | escenario | 18 | no | - | BIEN | 33 |
-| escenario_subir_sin_salto | escenario | 6 | no | - | BIEN | 51 |
-| prueba_andar_pegado_pared | escenario | 2 | no | - | BIEN | 32 |
-| prueba_apoyos | pieza | 0 | no | - | BIEN | 16 |
-| prueba_apuntado | escenario | 37 | no | - | BIEN | 35 |
-| prueba_arquero_equipo | pieza | 21 | no | - | BIEN | 18 |
-| prueba_bloqueo_escudos | escenario | 31 | no | - | - | - |
-| prueba_caminar | escenario | 129 | no | - | BIEN | 48 |
-| prueba_cast_fase_a | escenario | 44 | no | - | BIEN | 40 |
-| prueba_cast_points | escenario | 78 | no | - | BIEN | 43 |
-| prueba_conjuro_ual | pieza | 23 | no | - | BIEN | 21 |
-| prueba_correcciones_revision_jugadora | pieza | 0 | no | - | BIEN | 18 |
-| prueba_elfo_base | pieza | 18 | no | - | BIEN | 17 |
-| prueba_enganches_animacion | pieza | 18 | no | - | BIEN | 22 |
-| prueba_estados_anim | pieza | 48 | no | - | BIEN | 26 |
-| prueba_galeria_ual | pieza | 7 | no | - | BIEN | 57 |
-| prueba_golpe | pieza | 2 | no | - | BIEN | 16 |
-| prueba_golpe_cuerpo | escenario | 59 | no | - | BIEN | 43 |
-| prueba_golpe_seco | escenario | 11 | no | - | BIEN | 35 |
-| prueba_guardia | escenario | 135 | no | - | BIEN | 47 |
-| prueba_guardia_tiempo | pieza | 1 | no | - | BIEN | 66 |
-| prueba_jugadora_base | pieza | 56 | no | - | BIEN | 18 |
-| prueba_jugadora_intermedia | escenario | 15 | no | - | BIEN | 35 |
-| prueba_lab_cast_points | pieza | 19 | no | - | BIEN | 34 |
-| prueba_lab_humanoide | pieza | 39 | no | - | BIEN | 23 |
-| prueba_lab_jugadora | pieza | 15 | no | - | BIEN | 19 |
-| prueba_marcha_animales | escenario | 35 | no | - | BIEN | 78 |
-| prueba_movimiento_jugadora | escenario | 40 | no | - | BIEN | 51 |
-| prueba_nado_desactivado | escenario | 6 | no | - | BIEN | 44 |
-| prueba_paso_apuntado | pieza | 0 | no | - | BIEN | 22 |
-| prueba_pulido_animaciones | escenario | 24 | no | - | BIEN | 37 |
-| prueba_recoger_lanzar | escenario | 113 | no | - | BIEN | 58 |
-| prueba_revision_animaciones_lab | pieza | 0 | no | - | BIEN | 18 |
-| prueba_rigging_postura | pieza | 0 | no | - | BIEN | 18 |
-| prueba_ropa_capa | pieza | 15 | no | MS-1061 | MAL | 30 |
-| prueba_salto_anim | escenario | 5 | no | - | BIEN | 47 |
-| prueba_tercera_pasada_jugadora | pieza | 0 | no | - | BIEN | 17 |
-| prueba_transicion_pies | pieza | 0 | no | MS-1070 | SALE 1 | 17 |
-| prueba_vestuario | pieza | 26 | no | - | BIEN | 17 |
-| prueba_voltereta_rastro | pieza | 15 | no | - | BIEN | 15 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_buffer_golpe | escenario | 15 | no | - |
+| escenario_feedback_jugadora | escenario | 22 | no | - |
+| escenario_muerte | escenario | 18 | no | - |
+| escenario_reintentar | escenario | 18 | no | - |
+| escenario_subir_sin_salto | escenario | 6 | no | - |
+| prueba_andar_pegado_pared | escenario | 2 | no | - |
+| prueba_apoyos | pieza | 0 | no | - |
+| prueba_apuntado | escenario | 37 | no | - |
+| prueba_arquero_equipo | pieza | 21 | no | - |
+| prueba_bloqueo_escudos | escenario | 31 | no | - |
+| prueba_caminar | escenario | 129 | no | - |
+| prueba_cast_fase_a | escenario | 44 | no | - |
+| prueba_cast_points | escenario | 78 | no | - |
+| prueba_conjuro_ual | pieza | 23 | no | - |
+| prueba_correcciones_revision_jugadora | pieza | 0 | no | - |
+| prueba_elfo_base | pieza | 18 | no | - |
+| prueba_enganches_animacion | pieza | 18 | no | - |
+| prueba_estados_anim | pieza | 48 | no | - |
+| prueba_galeria_ual | pieza | 7 | no | - |
+| prueba_golpe | pieza | 2 | no | - |
+| prueba_golpe_cuerpo | escenario | 59 | no | - |
+| prueba_golpe_seco | escenario | 11 | no | - |
+| prueba_guardia | escenario | 135 | no | - |
+| prueba_guardia_tiempo | pieza | 1 | no | - |
+| prueba_jugadora_base | pieza | 56 | no | - |
+| prueba_jugadora_intermedia | escenario | 15 | no | - |
+| prueba_lab_cast_points | pieza | 19 | no | - |
+| prueba_lab_humanoide | pieza | 39 | no | - |
+| prueba_lab_jugadora | pieza | 15 | no | - |
+| prueba_marcha_animales | escenario | 35 | no | - |
+| prueba_movimiento_jugadora | escenario | 40 | no | - |
+| prueba_nado_desactivado | escenario | 6 | no | - |
+| prueba_paso_apuntado | pieza | 0 | no | - |
+| prueba_pulido_animaciones | escenario | 24 | no | - |
+| prueba_recoger_lanzar | escenario | 113 | no | - |
+| prueba_revision_animaciones_lab | pieza | 0 | no | - |
+| prueba_rigging_postura | pieza | 0 | no | - |
+| prueba_ropa_capa | pieza | 15 | no | MS-1061 |
+| prueba_salto_anim | escenario | 5 | no | - |
+| prueba_tercera_pasada_jugadora | pieza | 0 | no | - |
+| prueba_transicion_pies | pieza | 0 | no | MS-1070 |
+| prueba_vestuario | pieza | 26 | no | - |
+| prueba_voltereta_rastro | pieza | 15 | no | - |
 
 ## vfx (41)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| prueba_agua_toy | pieza | 157 | no | - | BIEN | 63 |
-| prueba_ardiendo_toy | pieza | 37 | no | - | BIEN | 33 |
-| prueba_borde_hielo | escenario | 10 | no | - | BIEN | 35 |
-| prueba_campo_viento | escenario | 30 | no | - | BIEN | 28 |
-| prueba_carga_apuntar | escenario | 20 | no | - | BIEN | 38 |
-| prueba_carga_impacto_toy | pieza | 88 | no | - | BIEN | 68 |
-| prueba_casilla_viva | escenario | 14 | no | - | BIEN | 30 |
-| prueba_conjuro_vfx | pieza | 0 | no | - | BIEN | 43 |
-| prueba_destello_elemento | escenario | 31 | no | - | BIEN | 42 |
-| prueba_estela_agua | pieza | 11 | no | - | BIEN | 19 |
-| prueba_estela_mundo | pieza | 0 | no | - | BIEN | 20 |
-| prueba_fases_fuego | pieza | 30 | no | - | BIEN | 22 |
-| prueba_flecha_agua_revision | pieza | 0 | no | MS-1070 | MAL | 4 |
-| prueba_haz_gas_agua | escenario | 32 | no | - | BIEN | 42 |
-| prueba_haz_gas_juego | escenario | 18 | no | - | BIEN | 42 |
-| prueba_haz_gas_reaccion | escenario | 37 | no | - | BIEN | 16 |
-| prueba_haz_gas_viento_rayo | escenario | 30 | no | - | BIEN | 16 |
-| prueba_hielo_toy | pieza | 88 | no | - | BIEN | 65 |
-| prueba_humo_regla | pieza | 73 | no | - | BIEN | 29 |
-| prueba_impactos_effekseer | pieza | 0 | no | - | BIEN | 27 |
-| prueba_lab_vfx_toys | escenario | 32 | no | - | BIEN | 33 |
-| prueba_magma_chispas | pieza | 68 | no | - | BIEN | 38 |
-| prueba_magma_toy | pieza | 64 | no | - | BIEN | 19 |
-| prueba_niebla_canouro | escenario | 14 | no | - | BIEN | 35 |
-| prueba_nube_veneno_vfx | escenario | 23 | no | - | BIEN | 28 |
-| prueba_piezas_fuego | pieza | 0 | no | - | BIEN | 1 |
-| prueba_rayo_ref | pieza | 19 | no | - | BIEN | 18 |
-| prueba_rayo_toy | pieza | 93 | no | - | BIEN | 51 |
-| prueba_reacciones_vfx | pieza | 56 | no | - | BIEN | 24 |
-| prueba_vfx_agua_cintas | pieza | 18 | no | - | BIEN | 16 |
-| prueba_vfx_chaman_druida | pieza | 49 | no | - | - | - |
-| prueba_vfx_comparativa | pieza | 12 | no | - | BIEN | 9 |
-| prueba_vfx_elemento | pieza | 15 | no | - | BIEN | 23 |
-| prueba_vfx_en_juego | pieza | 76 | no | - | BIEN | 26 |
-| prueba_vfx_proyectil | pieza | 11 | no | - | BIEN | 16 |
-| prueba_vfx_revision | pieza | 0 | no | - | BIEN | 19 |
-| prueba_vfx_tierra_viento | pieza | 54 | no | - | BIEN | 44 |
-| prueba_vfx_toon | pieza | 38 | no | - | BIEN | 20 |
-| prueba_vfx_toy | pieza | 138 | no | - | BIEN | 35 |
-| prueba_vfx_v2 | pieza | 70 | no | - | BIEN | 31 |
-| prueba_viento_tierra_toy | pieza | 107 | no | - | BIEN | 20 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| prueba_agua_toy | pieza | 157 | no | - |
+| prueba_ardiendo_toy | pieza | 37 | no | - |
+| prueba_borde_hielo | escenario | 10 | no | - |
+| prueba_campo_viento | escenario | 30 | no | - |
+| prueba_carga_apuntar | escenario | 20 | no | - |
+| prueba_carga_impacto_toy | pieza | 88 | no | - |
+| prueba_casilla_viva | escenario | 14 | no | - |
+| prueba_conjuro_vfx | pieza | 0 | no | - |
+| prueba_destello_elemento | escenario | 31 | no | - |
+| prueba_estela_agua | pieza | 11 | no | - |
+| prueba_estela_mundo | pieza | 0 | no | - |
+| prueba_fases_fuego | pieza | 30 | no | - |
+| prueba_flecha_agua_revision | pieza | 0 | no | MS-1070 |
+| prueba_haz_gas_agua | escenario | 32 | no | - |
+| prueba_haz_gas_juego | escenario | 18 | no | - |
+| prueba_haz_gas_reaccion | escenario | 37 | no | - |
+| prueba_haz_gas_viento_rayo | escenario | 30 | no | - |
+| prueba_hielo_toy | pieza | 88 | no | - |
+| prueba_humo_regla | pieza | 73 | no | - |
+| prueba_impactos_effekseer | pieza | 0 | no | - |
+| prueba_lab_vfx_toys | escenario | 32 | no | - |
+| prueba_magma_chispas | pieza | 68 | no | - |
+| prueba_magma_toy | pieza | 64 | no | - |
+| prueba_niebla_canouro | escenario | 14 | no | - |
+| prueba_nube_veneno_vfx | escenario | 23 | no | - |
+| prueba_piezas_fuego | pieza | 0 | no | - |
+| prueba_rayo_ref | pieza | 19 | no | - |
+| prueba_rayo_toy | pieza | 93 | no | - |
+| prueba_reacciones_vfx | pieza | 56 | no | - |
+| prueba_vfx_agua_cintas | pieza | 18 | no | - |
+| prueba_vfx_chaman_druida | pieza | 49 | no | - |
+| prueba_vfx_comparativa | pieza | 12 | no | - |
+| prueba_vfx_elemento | pieza | 15 | no | - |
+| prueba_vfx_en_juego | pieza | 76 | no | - |
+| prueba_vfx_proyectil | pieza | 11 | no | - |
+| prueba_vfx_revision | pieza | 0 | no | - |
+| prueba_vfx_tierra_viento | pieza | 54 | no | - |
+| prueba_vfx_toon | pieza | 38 | no | - |
+| prueba_vfx_toy | pieza | 138 | no | - |
+| prueba_vfx_v2 | pieza | 70 | no | - |
+| prueba_viento_tierra_toy | pieza | 107 | no | - |
 
 ## ui (47)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_libro | escenario | 32 | no | - | BIEN | 37 |
-| escenario_libro_combinaciones | escenario | 14 | no | - | BIEN | 308 |
-| prueba_barra_vida | pieza | 8 | no | - | BIEN | 16 |
-| prueba_bolsa | pieza | 5 | no | - | BIEN | 16 |
-| prueba_brazal_hud | escenario | 10 | no | - | BIEN | 45 |
-| prueba_capacidad_libro | pieza | 16 | no | - | BIEN | 16 |
-| prueba_casteo_libro | escenario | 14 | no | - | BIEN | 38 |
-| prueba_cifras_libro | pieza | 25 | no | - | BIEN | 17 |
-| prueba_dibujo_identidad | escenario | 36 | no | - | BIEN | 63 |
-| prueba_dibujo_satisfactorio | escenario | 44 | no | - | BIEN | 29 |
-| prueba_ejes_receta_ui | pieza | 20 | no | - | BIEN | 1 |
-| prueba_enganche_logros | escenario | 22 | no | - | BIEN | 56 |
-| prueba_escritura_glifo | pieza | 12 | no | - | BIEN | 17 |
-| prueba_escritura_hud | pieza | 46 | no | MS-1066 | MAL | 31 |
-| prueba_filtro_demo_paginas | pieza | 0 | no | - | BIEN | 88 |
-| prueba_hud_eow | pieza | 87 | no | - | BIEN | 16 |
-| prueba_huecos_libro | pieza | 7 | no | - | BIEN | 17 |
-| prueba_iconos_estado | escenario | 36 | no | - | BIEN | 39 |
-| prueba_iconos_inventario | pieza | 19 | no | - | BIEN | 1 |
-| prueba_interfaz_a | pieza | 35 | no | - | BIEN | 16 |
-| prueba_interfaz_bolsa | pieza | 42 | no | - | BIEN | 17 |
-| prueba_interfaz_libro | pieza | 28 | no | - | BIEN | 18 |
-| prueba_interfaz_u1_u4 | escenario | 81 | no | - | BIEN | 36 |
-| prueba_interfaz_u5_u8 | escenario | 96 | no | - | BIEN | 38 |
-| prueba_inventario_venta_almacen | pieza | 16 | no | - | BIEN | 40 |
-| prueba_laminas_grimorio | pieza | 0 | no | - | BIEN | 17 |
-| prueba_libro_avanzado | pieza | 62 | no | - | BIEN | 17 |
-| prueba_libro_bosque | pieza | 22 | no | - | BIEN | 17 |
-| prueba_libro_demo | escenario | 55 | no | - | BIEN | 32 |
-| prueba_libro_guardado | pieza | 36 | no | - | BIEN | 17 |
-| prueba_libro_rojo | escenario | 100 | no | - | BIEN | 34 |
-| prueba_libro_verde_grabar | escenario | 45 | no | - | BIEN | 34 |
-| prueba_logros | pieza | 54 | no | - | BIEN | 18 |
-| prueba_mano_libro | pieza | 17 | no | - | BIEN | 16 |
-| prueba_mano_pluma_3d | pieza | 16 | no | - | BIEN | 17 |
-| prueba_mapa_natural | pieza | 13 | no | - | BIEN | 58 |
-| prueba_menu_pausa | escenario | 60 | no | - | BIEN | 38 |
-| prueba_mochila_sensacion | escenario | 102 | no | - | BIEN | 40 |
-| prueba_morral | pieza | 0 | no | - | BIEN | 17 |
-| prueba_partida_menu | escenario | 133 | no | - | BIEN | 42 |
-| prueba_pasar_pagina | pieza | 27 | no | - | BIEN | 17 |
-| prueba_pieza_escritura | pieza | 0 | no | - | BIEN | 0 |
-| prueba_teclas_demo | escenario | 15 | no | - | BIEN | 42 |
-| prueba_tema_interfaz | pieza | 46 | no | - | BIEN | 16 |
-| prueba_tercer_hueco | escenario | 20 | no | - | BIEN | 39 |
-| prueba_textos_objetos | escenario | 44 | no | MS-1066 | MAL | 32 |
-| prueba_tienda_ui | pieza | 16 | no | - | BIEN | 16 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_libro | escenario | 32 | no | - |
+| escenario_libro_combinaciones | escenario | 14 | no | - |
+| prueba_barra_vida | pieza | 8 | no | - |
+| prueba_bolsa | pieza | 5 | no | - |
+| prueba_brazal_hud | escenario | 10 | no | - |
+| prueba_capacidad_libro | pieza | 16 | no | - |
+| prueba_casteo_libro | escenario | 14 | no | - |
+| prueba_cifras_libro | pieza | 25 | no | - |
+| prueba_dibujo_identidad | escenario | 36 | no | - |
+| prueba_dibujo_satisfactorio | escenario | 44 | no | - |
+| prueba_ejes_receta_ui | pieza | 20 | no | - |
+| prueba_enganche_logros | escenario | 22 | no | - |
+| prueba_escritura_glifo | pieza | 12 | no | - |
+| prueba_escritura_hud | pieza | 46 | no | MS-1066 |
+| prueba_filtro_demo_paginas | pieza | 0 | no | - |
+| prueba_hud_eow | pieza | 87 | no | - |
+| prueba_huecos_libro | pieza | 7 | no | - |
+| prueba_iconos_estado | escenario | 36 | no | - |
+| prueba_iconos_inventario | pieza | 19 | no | - |
+| prueba_interfaz_a | pieza | 35 | no | - |
+| prueba_interfaz_bolsa | pieza | 42 | no | - |
+| prueba_interfaz_libro | pieza | 28 | no | - |
+| prueba_interfaz_u1_u4 | escenario | 81 | no | - |
+| prueba_interfaz_u5_u8 | escenario | 96 | no | - |
+| prueba_inventario_venta_almacen | pieza | 1 | no | - |
+| prueba_laminas_grimorio | pieza | 0 | no | - |
+| prueba_libro_avanzado | pieza | 62 | no | - |
+| prueba_libro_bosque | pieza | 22 | no | - |
+| prueba_libro_demo | escenario | 55 | no | - |
+| prueba_libro_guardado | pieza | 36 | no | - |
+| prueba_libro_rojo | escenario | 100 | no | - |
+| prueba_libro_verde_grabar | escenario | 45 | no | - |
+| prueba_logros | pieza | 54 | no | - |
+| prueba_mano_libro | pieza | 17 | no | - |
+| prueba_mano_pluma_3d | pieza | 16 | no | - |
+| prueba_mapa_natural | pieza | 13 | no | - |
+| prueba_menu_pausa | escenario | 60 | no | - |
+| prueba_mochila_sensacion | escenario | 102 | no | - |
+| prueba_morral | pieza | 0 | no | - |
+| prueba_partida_menu | escenario | 133 | no | - |
+| prueba_pasar_pagina | pieza | 27 | no | - |
+| prueba_pieza_escritura | pieza | 0 | no | - |
+| prueba_teclas_demo | escenario | 15 | no | - |
+| prueba_tema_interfaz | pieza | 46 | no | - |
+| prueba_tercer_hueco | escenario | 20 | no | - |
+| prueba_textos_objetos | escenario | 44 | no | MS-1066 |
+| prueba_tienda_ui | pieza | 16 | no | - |
 
 ## presentacion (71)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_gamefeel_tanda1 | escenario | 33 | no | - | BIEN | 43 |
-| escenario_gamefeel_tanda2 | escenario | 40 | no | - | BIEN | 44 |
-| escenario_muestra_materiales | escenario | 26 | no | - | BIEN | 42 |
-| escenario_orilla_natural | escenario | 24 | no | MS-1070 | MAL | 219 |
-| prueba_ajustes_sfx | escenario | 49 | no | - | BIEN | 30 |
-| prueba_albedos | pieza | 31 | no | - | BIEN | 42 |
-| prueba_arbusto_agua | pieza | 0 | no | - | BIEN | 16 |
-| prueba_assets_elementos | pieza | 59 | no | - | BIEN | 17 |
-| prueba_base_elementos | pieza | 0 | no | - | BIEN | 16 |
-| prueba_biomas_visuales | pieza | 0 | no | - | BIEN | 0 |
-| prueba_bisel_estado | escenario | 37 | no | - | BIEN | 38 |
-| prueba_bloque3_eow | pieza | 15 | no | - | BIEN | 17 |
-| prueba_calentador_shaders | escenario | 7 | no | - | BIEN | 26 |
-| prueba_camara_a_lab | escenario | 11 | no | - | BIEN | 37 |
-| prueba_camara_perspectiva | escenario | 12 | no | - | BIEN | 49 |
-| prueba_camara_reacciona | escenario | 36 | no | - | BIEN | 36 |
-| prueba_capacidades | escenario | 18 | no | - | BIEN | 53 |
-| prueba_carbonizacion_persistente | pieza | 0 | no | - | BIEN | 21 |
-| prueba_catalogo_reacciones | pieza | 11 | no | - | BIEN | 18 |
-| prueba_espadana_orilla | escenario | 7 | no | - | BIEN | 61 |
-| prueba_gond_terrazas | escenario | 46 | no | - | - | - |
-| prueba_hierba_bloques | escenario | 31 | no | - | BIEN | 42 |
-| prueba_hierba_matas | escenario | 16 | no | - | BIEN | 43 |
-| prueba_joints | escenario | 27 | no | MS-1070 | MAL | 93 |
-| prueba_lab_fuego_modelos | pieza | 0 | no | - | BIEN | 16 |
-| prueba_laboratorio_elementos_integrados | pieza | 0 | no | - | BIEN | 17 |
-| prueba_look_diorama | pieza | 48 | no | - | BIEN | 17 |
-| prueba_material_personaje | pieza | 33 | no | - | BIEN | 18 |
-| prueba_mezcla_a | pieza | 13 | no | - | BIEN | 17 |
-| prueba_oclusion_sfx | escenario | 26 | no | - | BIEN | 22 |
-| prueba_orilla_esquinas | pieza | 7 | no | - | BIEN | 2 |
-| prueba_orilla_gpu | pieza | 0 | no | - | BIEN | 23 |
-| prueba_paleta_linea | escenario | 4 | no | - | BIEN | 27 |
-| prueba_paleta_naturales | pieza | 0 | no | - | BIEN | 16 |
-| prueba_panel_luz | escenario | 63 | no | - | BIEN | 37 |
-| prueba_personaje_juguete | pieza | 24 | no | - | BIEN | 17 |
-| prueba_ping_debil | escenario | 27 | no | - | BIEN | 38 |
-| prueba_presentacion | pieza | 26 | no | - | BIEN | 34 |
-| prueba_prevision_reaccion | escenario | 34 | no | - | BIEN | 39 |
-| prueba_quemado_disolver | pieza | 21 | no | - | BIEN | 16 |
-| prueba_reacciones | pieza | 36 | si | - | BIEN | 16 |
-| prueba_relieve_v5 | escenario | 10 | no | MS-1070 | CORTADA | 900 |
-| prueba_resolucion_sala | pieza | 16 | no | - | BIEN | 22 |
-| prueba_rf10_presentacion | pieza | 9 | no | - | BIEN | 22 |
-| prueba_sensacion | escenario | 33 | no | - | BIEN | 39 |
-| prueba_sensacion_2 | escenario | 48 | no | - | BIEN | 40 |
-| prueba_sensacion_3 | escenario | 22 | no | - | BIEN | 38 |
-| prueba_sensacion_4 | escenario | 43 | no | - | BIEN | 39 |
-| prueba_sfx_agua_corriente | escenario | 35 | no | - | BIEN | 119 |
-| prueba_sfx_aprobados | pieza | 0 | no | MS-1064 | CORTADA | 900 |
-| prueba_sfx_carga_sostenida | escenario | 7 | no | - | BIEN | 26 |
-| prueba_sfx_elemental | pieza | 23 | no | - | BIEN | 16 |
-| prueba_sfx_finales | escenario | 6 | no | - | BIEN | 26 |
-| prueba_sfx_persistencia | escenario | 13 | no | - | BIEN | 26 |
-| prueba_sfx_revision_catalogo | pieza | 14 | no | - | BIEN | 20 |
-| prueba_sfx_revision_combate | escenario | 39 | no | - | BIEN | 35 |
-| prueba_sfx_revision_objetos | pieza | 63 | no | - | BIEN | 18 |
-| prueba_sfx_rutas_aprobadas | escenario | 18 | no | - | BIEN | 26 |
-| prueba_sfx_validados | pieza | 0 | no | - | BIEN | 16 |
-| prueba_sfx_volumen_cerca | pieza | 9 | no | - | BIEN | 19 |
-| prueba_sfx_vuelo | escenario | 13 | no | - | BIEN | 25 |
-| prueba_sonido_gas_2212 | pieza | 11 | no | - | BIEN | 16 |
-| prueba_sonido_vagoneta | escenario | 8 | no | - | BIEN | 28 |
-| prueba_sonidos_grabados | pieza | 11 | no | - | BIEN | 17 |
-| prueba_sonidos_grabados_2 | escenario | 66 | no | MS-1070 | MAL | 28 |
-| prueba_tabla_decorado | pieza | 16 | no | - | BIEN | 28 |
-| prueba_terrazas_v7 | escenario | 21 | no | - | BIEN | 36 |
-| prueba_variantes_setas_texturas | pieza | 7 | no | - | BIEN | 1 |
-| prueba_variantes_vegetacion | pieza | 0 | no | - | BIEN | 7 |
-| prueba_viento_mascara | pieza | 21 | no | - | BIEN | 0 |
-| prueba_visuales_aprobados | pieza | 0 | no | MS-1064 | CORTADA | 900 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_gamefeel_tanda1 | escenario | 33 | no | - |
+| escenario_gamefeel_tanda2 | escenario | 40 | no | - |
+| escenario_muestra_materiales | escenario | 26 | no | - |
+| escenario_orilla_natural | escenario | 24 | no | MS-1070 |
+| prueba_ajustes_sfx | escenario | 49 | no | - |
+| prueba_albedos | pieza | 31 | no | - |
+| prueba_arbusto_agua | pieza | 0 | no | - |
+| prueba_assets_elementos | pieza | 59 | no | - |
+| prueba_base_elementos | pieza | 0 | no | - |
+| prueba_biomas_visuales | pieza | 0 | no | - |
+| prueba_bisel_estado | escenario | 37 | no | - |
+| prueba_bloque3_eow | pieza | 15 | no | - |
+| prueba_calentador_shaders | escenario | 7 | no | - |
+| prueba_camara_a_lab | escenario | 11 | no | - |
+| prueba_camara_perspectiva | escenario | 12 | no | - |
+| prueba_camara_reacciona | escenario | 36 | no | - |
+| prueba_capacidades | escenario | 18 | no | - |
+| prueba_carbonizacion_persistente | pieza | 0 | no | - |
+| prueba_catalogo_reacciones | pieza | 11 | no | - |
+| prueba_espadana_orilla | escenario | 7 | no | - |
+| prueba_gond_terrazas | escenario | 46 | no | - |
+| prueba_hierba_bloques | escenario | 31 | no | - |
+| prueba_hierba_matas | escenario | 16 | no | - |
+| prueba_joints | escenario | 27 | no | MS-1070 |
+| prueba_lab_fuego_modelos | pieza | 0 | no | - |
+| prueba_laboratorio_elementos_integrados | pieza | 0 | no | - |
+| prueba_look_diorama | pieza | 48 | no | - |
+| prueba_material_personaje | pieza | 33 | no | - |
+| prueba_mezcla_a | pieza | 13 | no | - |
+| prueba_oclusion_sfx | escenario | 26 | no | - |
+| prueba_orilla_esquinas | pieza | 7 | no | - |
+| prueba_orilla_gpu | pieza | 0 | no | - |
+| prueba_paleta_linea | escenario | 4 | no | - |
+| prueba_paleta_naturales | pieza | 0 | no | - |
+| prueba_panel_luz | escenario | 63 | no | - |
+| prueba_personaje_juguete | pieza | 24 | no | - |
+| prueba_ping_debil | escenario | 27 | no | - |
+| prueba_presentacion | pieza | 26 | no | - |
+| prueba_prevision_reaccion | escenario | 34 | no | - |
+| prueba_quemado_disolver | pieza | 21 | no | - |
+| prueba_reacciones | pieza | 36 | si | - |
+| prueba_relieve_v5 | escenario | 10 | no | MS-1070 |
+| prueba_resolucion_sala | pieza | 16 | no | - |
+| prueba_rf10_presentacion | pieza | 9 | no | - |
+| prueba_sensacion | escenario | 33 | no | - |
+| prueba_sensacion_2 | escenario | 48 | no | - |
+| prueba_sensacion_3 | escenario | 22 | no | - |
+| prueba_sensacion_4 | escenario | 43 | no | - |
+| prueba_sfx_agua_corriente | escenario | 35 | no | - |
+| prueba_sfx_aprobados | pieza | 0 | no | MS-1064 |
+| prueba_sfx_carga_sostenida | escenario | 7 | no | - |
+| prueba_sfx_elemental | pieza | 23 | no | - |
+| prueba_sfx_finales | escenario | 6 | no | - |
+| prueba_sfx_persistencia | escenario | 13 | no | - |
+| prueba_sfx_revision_catalogo | pieza | 14 | no | - |
+| prueba_sfx_revision_combate | escenario | 39 | no | - |
+| prueba_sfx_revision_objetos | pieza | 63 | no | - |
+| prueba_sfx_rutas_aprobadas | escenario | 19 | no | - |
+| prueba_sfx_validados | pieza | 0 | no | - |
+| prueba_sfx_volumen_cerca | pieza | 9 | no | - |
+| prueba_sfx_vuelo | escenario | 13 | no | - |
+| prueba_sonido_gas_2212 | pieza | 11 | no | - |
+| prueba_sonido_vagoneta | escenario | 8 | no | - |
+| prueba_sonidos_grabados | pieza | 11 | no | - |
+| prueba_sonidos_grabados_2 | escenario | 66 | no | MS-1070 |
+| prueba_tabla_decorado | pieza | 16 | no | - |
+| prueba_terrazas_v7 | escenario | 21 | no | - |
+| prueba_variantes_setas_texturas | pieza | 7 | no | - |
+| prueba_variantes_vegetacion | pieza | 0 | no | - |
+| prueba_viento_mascara | pieza | 21 | no | - |
+| prueba_visuales_aprobados | pieza | 0 | no | MS-1064 |
 
-## niveles (114)
+## niveles (115)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_bosque_01 | escenario | 56 | no | - | BIEN | 66 |
-| escenario_bosque_01_ramas | escenario | 35 | no | - | BIEN | 220 |
-| escenario_bosque_01_v01 | escenario | 171 | no | MS-1061 | MAL | 194 |
-| escenario_bosque_02 | escenario | 24 | no | MS-1061 | MAL | 90 |
-| escenario_campamento_generado | escenario | 7 | no | - | BIEN | 47 |
-| escenario_cueva_agua | escenario | 15 | no | - | BIEN | 34 |
-| escenario_cueva_completa | escenario | 112 | no | MS-1068 | MAL | 109 |
-| escenario_cueva_geoda | escenario | 28 | no | - | BIEN | 33 |
-| escenario_cueva_pulso | escenario | 105 | no | - | BIEN | 45 |
-| escenario_cueva_resonante | escenario | 70 | no | - | BIEN | 93 |
-| escenario_demo_novedades | escenario | 25 | no | - | BIEN | 157 |
-| escenario_gruta_batida | escenario | 51 | no | MS-1061 | MAL | 31 |
-| escenario_playtest_eow | escenario | 182 | no | MS-1069 | CORTADA | 900 |
-| escenario_revision_zona_blender | escenario | 23 | no | - | BIEN | 56 |
-| escenario_ruinas_assets_suelo | escenario | 7 | no | - | BIEN | 33 |
-| escenario_tocon_fuego | escenario | 9 | no | - | BIEN | 51 |
-| prueba_acabado_bosque | escenario | 27 | no | - | BIEN | 57 |
-| prueba_accesos_interiores | pieza | 0 | no | - | BIEN | 71 |
-| prueba_arcon_cera | escenario | 27 | no | - | BIEN | 100 |
-| prueba_aserradero | escenario | 15 | si | - | BIEN | 47 |
-| prueba_barrio_rellanos | escenario | 3 | no | - | BIEN | 37 |
-| prueba_biosbardo | pieza | 0 | no | - | BIEN | 104 |
-| prueba_bosque01_dos_rebotes | escenario | 4 | no | - | BIEN | 102 |
-| prueba_bosque01_haz_esquina | escenario | 8 | no | - | - | - |
-| prueba_bosque01_prototipo | pieza | 21 | no | MS-1067 | MAL | 68 |
-| prueba_bosque02_prototipo | pieza | 18 | no | MS-1068 | MAL | 59 |
-| prueba_bosque_02_recorrido | escenario | 114 | no | MS-1061 | MAL | 191 |
-| prueba_camara_bordes_bosque | pieza | 0 | no | - | BIEN | 1 |
-| prueba_camara_cuevas | pieza | 0 | no | - | BIEN | 47 |
-| prueba_camino_bosque_c | pieza | 2 | no | MS-1070 | MAL | 17 |
-| prueba_capilla_c | escenario | 2 | no | - | BIEN | 97 |
-| prueba_cofres_cueva | escenario | 18 | no | - | BIEN | 30 |
-| prueba_colisiones_sumicio | pieza | 12 | no | - | BIEN | 54 |
-| prueba_corrales_sumicio | pieza | 13 | no | - | BIEN | 66 |
-| prueba_cuestas_bosques | escenario | 19 | no | - | BIEN | 205 |
-| prueba_cuestas_ruinas | escenario | 37 | no | - | BIEN | 283 |
-| prueba_cuestas_ruta | escenario | 14 | no | - | BIEN | 537 |
-| prueba_cueva_gen | pieza | 34 | no | MS-1061 | MAL | 70 |
-| prueba_cueva_recorrido | pieza | 20 | no | MS-1061 | MAL | 57 |
-| prueba_cueva_terra_fina_escena | pieza | 0 | no | - | BIEN | 52 |
-| prueba_cueva_terrafina | pieza | 1 | no | - | BIEN | 53 |
-| prueba_datos_test2 | pieza | 7 | no | - | BIEN | 17 |
-| prueba_demo_sin_glifos | escenario | 17 | no | - | BIEN | 29 |
-| prueba_desvios_lugares | pieza | 37 | no | - | BIEN | 34 |
-| prueba_escalinata_sumicio | pieza | 12 | no | - | BIEN | 54 |
-| prueba_estilo_pintado_bosques | escenario | 3 | no | - | BIEN | 158 |
-| prueba_faenas_pallozas | pieza | 0 | no | - | BIEN | 62 |
-| prueba_filtro_demo | pieza | 0 | no | - | BIEN | 287 |
-| prueba_final_gondemunde | escenario | 74 | no | - | BIEN | 161 |
-| prueba_fraga | pieza | 0 | no | - | BIEN | 119 |
-| prueba_gatipedro_huida | escenario | 4 | no | - | - | - |
-| prueba_glifos_cueva | escenario | 20 | no | - | - | - |
-| prueba_gondemunde | pieza | 0 | no | - | BIEN | 42 |
-| prueba_gondemunde_atajos | escenario | 13 | no | - | BIEN | 124 |
-| prueba_gondemunde_cierres | escenario | 4 | no | - | BIEN | 55 |
-| prueba_gondemunde_peleas | escenario | 11 | no | - | BIEN | 300 |
-| prueba_gondemunde_salas | pieza | 2 | no | MS-1070 | CORTADA | 900 |
-| prueba_gremio_sumicio | pieza | 31 | no | - | BIEN | 61 |
-| prueba_haz_bosque_02 | escenario | 7 | no | - | BIEN | 55 |
-| prueba_hielo_aparicion | pieza | 2 | no | - | BIEN | 48 |
-| prueba_hilo_demo | pieza | 34 | no | - | BIEN | 16 |
-| prueba_huecos_fraga | pieza | 0 | no | - | BIEN | 16 |
-| prueba_huecos_ruta | pieza | 9 | no | - | BIEN | 16 |
-| prueba_linde_santuario | escenario | 9 | no | MS-1070 | MAL | 68 |
-| prueba_lugar_entrada_salida | pieza | 14 | no | - | BIEN | 19 |
-| prueba_materiales_cueva | escenario | 50 | no | - | BIEN | 37 |
-| prueba_materiales_nivel | pieza | 0 | no | - | BIEN | 17 |
-| prueba_muralla_a_pie | escenario | 19 | no | - | BIEN | 129 |
-| prueba_muralla_vuelta | pieza | 0 | no | - | BIEN | 56 |
-| prueba_nivel_ruta | pieza | 37 | no | MS-1070 | MAL | 18 |
-| prueba_niveles_cueva_ruinas | pieza | 24 | no | MS-1070 | MAL | 261 |
-| prueba_niveles_cuevaprueba | pieza | 0 | no | MS-1070 | CORTADA | 900 |
-| prueba_partida_entera | pieza | 24 | no | - | BIEN | 17 |
-| prueba_pasadizo_terrafina | escenario | 17 | no | - | BIEN | 55 |
-| prueba_pendiente_terrafina | pieza | 0 | no | - | BIEN | 32 |
-| prueba_peso_cajas_nivel | escenario | 12 | no | - | BIEN | 77 |
-| prueba_piezas_bosque | pieza | 0 | no | - | BIEN | 0 |
-| prueba_prototipo_30_ruinas | escenario | 13 | no | MS-1062 | MAL | 49 |
-| prueba_prototipo_anidado | escenario | 14 | no | - | BIEN | 39 |
-| prueba_pt_escudos | escenario | 13 | no | - | - | - |
-| prueba_pt_gatipedro | escenario | 25 | no | - | - | - |
-| prueba_pt_haz_corto | escenario | 18 | no | - | - | - |
-| prueba_ptlogica | escenario | 9 | no | - | BIEN | 29 |
-| prueba_ptruinaspuzles | escenario | 19 | no | - | BIEN | 37 |
-| prueba_puesto_leonardo | escenario | 89 | no | - | BIEN | 284 |
-| prueba_recetas_demo | pieza | 6 | si | - | BIEN | 21 |
-| prueba_recorrido_sumicio | pieza | 48 | no | - | BIEN | 350 |
-| prueba_reinicio_ruinas | escenario | 5 | no | - | BIEN | 17 |
-| prueba_rendimiento_rutas | escenario | 6 | no | MS-1070 | MAL | 43 |
-| prueba_revision_reactivos | escenario | 38 | no | - | BIEN | 192 |
-| prueba_ruinas01 | pieza | 22 | no | - | BIEN | 38 |
-| prueba_ruinas01_recorrido | escenario | 121 | no | - | BIEN | 425 |
-| prueba_ruinas_assets_demo | pieza | 17 | no | - | BIEN | 18 |
-| prueba_ruinas_glifos | escenario | 12 | no | MS-1062 | MAL | 40 |
-| prueba_ruta_demo | pieza | 54 | no | - | BIEN | 268 |
-| prueba_ruta_lugares | pieza | 22 | no | - | BIEN | 72 |
-| prueba_ruta_solo_fuego | escenario | 32 | no | - | BIEN | 68 |
-| prueba_rutinas_pallozas | pieza | 0 | no | - | BIEN | 61 |
-| prueba_rutinas_torre | pieza | 0 | no | - | BIEN | 57 |
-| prueba_sala_central | escenario | 11 | no | - | BIEN | 33 |
-| prueba_salas_glifos_demo | pieza | 22 | no | - | BIEN | 21 |
-| prueba_siete_caminos | escenario | 33 | no | - | BIEN | 84 |
-| prueba_solidez_sumicio | escenario | 13 | no | - | BIEN | 115 |
-| prueba_soluciones_ruinas | pieza | 1 | no | MS-1069 | CORTADA | 900 |
-| prueba_subida_sumicio | pieza | 10 | no | - | BIEN | 89 |
-| prueba_sumicio_agua | pieza | 53 | no | - | BIEN | 290 |
-| prueba_terra_fina | pieza | 43 | no | - | BIEN | 18 |
-| prueba_terra_fina_ciudad | pieza | 0 | no | - | BIEN | 27 |
-| prueba_terrafina_magia | escenario | 7 | no | - | BIEN | 42 |
-| prueba_titan | pieza | 11 | no | - | BIEN | 16 |
-| prueba_torre_plantas | pieza | 30 | no | - | BIEN | 54 |
-| prueba_trenza | escenario | 7 | no | - | BIEN | 69 |
-| prueba_triangulo_demo | escenario | 24 | no | - | BIEN | 36 |
-| prueba_xiganton_cueva_ruta | pieza | 46 | no | - | BIEN | 49 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_bosque_01 | escenario | 56 | no | - |
+| escenario_bosque_01_ramas | escenario | 35 | no | - |
+| escenario_bosque_01_v01 | escenario | 171 | no | MS-1061 |
+| escenario_bosque_02 | escenario | 24 | no | MS-1061 |
+| escenario_campamento_generado | escenario | 7 | no | - |
+| escenario_cueva_agua | escenario | 15 | no | - |
+| escenario_cueva_completa | escenario | 112 | no | MS-1068 |
+| escenario_cueva_geoda | escenario | 28 | no | - |
+| escenario_cueva_pulso | escenario | 105 | no | - |
+| escenario_cueva_resonante | escenario | 70 | no | - |
+| escenario_demo_novedades | escenario | 25 | no | - |
+| escenario_gruta_batida | escenario | 51 | no | MS-1061 |
+| escenario_playtest_eow | escenario | 182 | no | MS-1069 |
+| escenario_revision_zona_blender | escenario | 23 | no | - |
+| escenario_ruinas_assets_suelo | escenario | 7 | no | - |
+| escenario_tocon_fuego | escenario | 9 | no | - |
+| prueba_acabado_bosque | escenario | 27 | no | - |
+| prueba_accesos_interiores | pieza | 0 | no | - |
+| prueba_arcon_cera | escenario | 27 | no | - |
+| prueba_aserradero | escenario | 15 | si | - |
+| prueba_barrio_rellanos | escenario | 3 | no | - |
+| prueba_biosbardo | pieza | 0 | no | - |
+| prueba_bosque01_dos_rebotes | escenario | 4 | no | - |
+| prueba_bosque01_haz_esquina | escenario | 8 | no | MS-1068 |
+| prueba_bosque01_prototipo | pieza | 21 | no | MS-1067 |
+| prueba_bosque02_prototipo | pieza | 18 | no | MS-1068 |
+| prueba_bosque_02_recorrido | escenario | 114 | no | MS-1061 |
+| prueba_camara_bordes_bosque | pieza | 0 | no | - |
+| prueba_camara_cuevas | pieza | 0 | no | - |
+| prueba_camino_bosque_c | pieza | 2 | no | MS-1070 |
+| prueba_capilla_c | escenario | 2 | no | - |
+| prueba_cofres_cueva | escenario | 18 | no | - |
+| prueba_colisiones_sumicio | pieza | 12 | no | - |
+| prueba_corrales_sumicio | pieza | 13 | no | - |
+| prueba_cuestas_bosques | escenario | 19 | no | - |
+| prueba_cuestas_ruinas | escenario | 37 | no | - |
+| prueba_cuestas_ruta | escenario | 14 | no | - |
+| prueba_cueva_gen | pieza | 34 | no | MS-1061 |
+| prueba_cueva_recorrido | pieza | 20 | no | MS-1061 |
+| prueba_cueva_terra_fina_escena | pieza | 0 | no | - |
+| prueba_cueva_terrafina | pieza | 1 | no | - |
+| prueba_datos_test2 | pieza | 7 | no | - |
+| prueba_demo_sin_glifos | escenario | 17 | no | - |
+| prueba_desvios_lugares | pieza | 37 | no | - |
+| prueba_escalinata_sumicio | pieza | 12 | no | - |
+| prueba_estilo_pintado_bosques | escenario | 3 | no | - |
+| prueba_faenas_pallozas | pieza | 0 | no | - |
+| prueba_filtro_demo | pieza | 0 | no | - |
+| prueba_final_gondemunde | escenario | 74 | no | - |
+| prueba_fraga | pieza | 0 | no | - |
+| prueba_gatipedro_huida | escenario | 4 | no | - |
+| prueba_glifos_cueva | escenario | 20 | no | - |
+| prueba_gondemunde | pieza | 0 | no | - |
+| prueba_gondemunde_atajos | escenario | 13 | no | - |
+| prueba_gondemunde_cierres | escenario | 4 | no | - |
+| prueba_gondemunde_peleas | escenario | 11 | no | - |
+| prueba_gondemunde_salas | pieza | 2 | no | MS-1070 |
+| prueba_gremio_sumicio | pieza | 31 | no | - |
+| prueba_haz_bosque_02 | escenario | 7 | no | - |
+| prueba_hielo_aparicion | pieza | 2 | no | - |
+| prueba_hilo_demo | pieza | 34 | no | - |
+| prueba_huecos_fraga | pieza | 0 | no | - |
+| prueba_huecos_ruta | pieza | 9 | no | - |
+| prueba_linde_santuario | escenario | 9 | no | MS-1070 |
+| prueba_lugar_entrada_salida | pieza | 14 | no | - |
+| prueba_materiales_cueva | escenario | 50 | no | - |
+| prueba_materiales_nivel | pieza | 0 | no | - |
+| prueba_muralla_a_pie | escenario | 19 | no | - |
+| prueba_muralla_vuelta | pieza | 0 | no | - |
+| prueba_nivel_ruta | pieza | 37 | no | MS-1070 |
+| prueba_niveles_cueva_ruinas | pieza | 24 | no | MS-1070 |
+| prueba_niveles_cuevaprueba | pieza | 0 | no | MS-1070 |
+| prueba_partida_entera | pieza | 24 | no | - |
+| prueba_pasadizo_terrafina | escenario | 17 | no | - |
+| prueba_pendiente_terrafina | pieza | 0 | no | - |
+| prueba_peso_cajas_nivel | escenario | 12 | no | - |
+| prueba_piezas_bosque | pieza | 0 | no | - |
+| prueba_prototipo_30_ruinas | escenario | 13 | no | MS-1062 |
+| prueba_prototipo_anidado | escenario | 14 | no | - |
+| prueba_pt_escudos | escenario | 13 | no | - |
+| prueba_pt_gatipedro | escenario | 25 | no | - |
+| prueba_pt_haz_corto | escenario | 18 | no | - |
+| prueba_pt_tapadera | escenario | 21 | no | - |
+| prueba_ptlogica | escenario | 9 | no | - |
+| prueba_ptruinaspuzles | escenario | 19 | no | - |
+| prueba_puesto_leonardo | escenario | 89 | no | - |
+| prueba_recetas_demo | pieza | 6 | si | - |
+| prueba_recorrido_sumicio | pieza | 48 | no | - |
+| prueba_reinicio_ruinas | escenario | 5 | no | - |
+| prueba_rendimiento_rutas | escenario | 6 | no | MS-1070 |
+| prueba_revision_reactivos | escenario | 38 | no | - |
+| prueba_ruinas01 | pieza | 22 | no | - |
+| prueba_ruinas01_recorrido | escenario | 121 | no | - |
+| prueba_ruinas_assets_demo | pieza | 17 | no | - |
+| prueba_ruinas_glifos | escenario | 12 | no | MS-1062 |
+| prueba_ruta_demo | pieza | 54 | no | - |
+| prueba_ruta_lugares | pieza | 22 | no | - |
+| prueba_ruta_solo_fuego | escenario | 32 | no | - |
+| prueba_rutinas_pallozas | pieza | 0 | no | - |
+| prueba_rutinas_torre | pieza | 0 | no | - |
+| prueba_sala_central | escenario | 11 | no | - |
+| prueba_salas_glifos_demo | pieza | 22 | no | - |
+| prueba_siete_caminos | escenario | 33 | no | - |
+| prueba_solidez_sumicio | escenario | 13 | no | - |
+| prueba_soluciones_ruinas | pieza | 1 | no | MS-1069 |
+| prueba_subida_sumicio | pieza | 10 | no | - |
+| prueba_sumicio_agua | pieza | 53 | no | - |
+| prueba_terra_fina | pieza | 43 | no | - |
+| prueba_terra_fina_ciudad | pieza | 0 | no | - |
+| prueba_terrafina_magia | escenario | 7 | no | - |
+| prueba_titan | pieza | 11 | no | - |
+| prueba_torre_plantas | pieza | 30 | no | - |
+| prueba_trenza | escenario | 7 | no | - |
+| prueba_triangulo_demo | escenario | 24 | no | - |
+| prueba_xiganton_cueva_ruta | pieza | 46 | no | - |
 
 ## herramientas (44)
 
-| prueba | tipo | comprobaciones | rápida | cuarentena | veredicto | segundos |
-|---|---|---|---|---|---|---|
-| escenario_generador_gatopedro_barril | escenario | 14 | no | - | BIEN | 30 |
-| escenario_generador_mapas | escenario | 26 | no | - | BIEN | 34 |
-| escenario_hornear | escenario | 18 | no | - | BIEN | 39 |
-| prueba_capas | pieza | 6 | si | - | BIEN | 90 |
-| prueba_compila | pieza | 0 | si | - | BIEN | 62 |
-| prueba_conexion_blender | pieza | 0 | no | - | BIEN | 22 |
-| prueba_control_materiales_proyecto | pieza | 0 | no | - | BIEN | 16 |
-| prueba_errores_consola | pieza | 0 | no | - | BIEN | 17 |
-| prueba_esqueleto | pieza | 43 | no | - | BIEN | 20 |
-| prueba_generador_ajustes | pieza | 14 | no | - | BIEN | 23 |
-| prueba_generador_asesino | escenario | 36 | no | MS-1060 | MAL | 48 |
-| prueba_generador_densidad | pieza | 58 | no | MS-1060 | MAL | 51 |
-| prueba_generador_fases | pieza | 48 | si | - | BIEN | 57 |
-| prueba_generador_fuentes | escenario | 37 | no | MS-1060 | MAL | 62 |
-| prueba_generador_lotes | pieza | 33 | no | MS-1060 | MAL | 165 |
-| prueba_generador_mapas | pieza | 170 | no | MS-1060 | CORTADA | 900 |
-| prueba_generador_objetos | escenario | 54 | no | MS-1060 | MAL | 60 |
-| prueba_generador_plantillas | pieza | 54 | no | - | BIEN | 32 |
-| prueba_generador_recorrido | pieza | 66 | no | - | BIEN | 20 |
-| prueba_generador_regresion | pieza | 0 | no | MS-1060 | MAL | 73 |
-| prueba_generador_retoques | pieza | 82 | no | MS-1064 | MAL | 30 |
-| prueba_generador_ui | pieza | 354 | no | MS-1070 | MAL | 122 |
-| prueba_generador_verraco | escenario | 41 | no | - | BIEN | 44 |
-| prueba_generador_vestido_ui | pieza | 38 | no | - | BIEN | 22 |
-| prueba_generados_al_dia | pieza | 34 | no | MS-1068 | MAL | 24 |
-| prueba_hook_camino | pieza | 0 | no | MS-1068 | MAL | 80 |
-| prueba_lab_revision_conceptos | pieza | 27 | no | - | BIEN | 2 |
-| prueba_lamina_puzle | pieza | 26 | no | - | BIEN | 18 |
-| prueba_luz_objetivo | escenario | 7 | no | - | BIEN | 18 |
-| prueba_malla_reducida | pieza | 4 | no | - | BIEN | 16 |
-| prueba_mixamo_clips | pieza | 0 | no | - | BIEN | 21 |
-| prueba_muros_finos | pieza | 5 | no | - | BIEN | 19 |
-| prueba_piezas_sin_duplicar | pieza | 0 | no | - | BIEN | 25 |
-| prueba_propuesta_sustituciones_assets | pieza | 0 | no | - | BIEN | 19 |
-| prueba_reacciones_kimodo | pieza | 7 | no | - | BIEN | 20 |
-| prueba_receta_glifos | pieza | 44 | no | MS-1060 | MAL | 17 |
-| prueba_reprocesado_assets | pieza | 0 | no | - | BIEN | 0 |
-| prueba_rf01_inspector | pieza | 14 | no | MS-1066 | MAL | 17 |
-| prueba_rig_chaman | pieza | 49 | no | - | BIEN | 19 |
-| prueba_rig_golem | pieza | 0 | no | - | BIEN | 1 |
-| prueba_rigs_autorig | pieza | 4 | no | - | BIEN | 1 |
-| prueba_salas_combate | pieza | 36 | no | - | BIEN | 35 |
-| prueba_triangulos_precalentados | escenario | 9 | no | - | BIEN | 56 |
-| prueba_ventaja_escenario | pieza | 22 | no | - | BIEN | 28 |
+| prueba | tipo | comprobaciones | rápida | cuarentena |
+|---|---|---|---|---|
+| escenario_generador_gatopedro_barril | escenario | 14 | no | - |
+| escenario_generador_mapas | escenario | 26 | no | - |
+| escenario_hornear | escenario | 18 | no | - |
+| prueba_capas | pieza | 6 | si | - |
+| prueba_compila | pieza | 0 | si | - |
+| prueba_conexion_blender | pieza | 0 | no | - |
+| prueba_control_materiales_proyecto | pieza | 0 | no | - |
+| prueba_errores_consola | pieza | 0 | no | - |
+| prueba_esqueleto | pieza | 43 | no | - |
+| prueba_generador_ajustes | pieza | 14 | no | - |
+| prueba_generador_asesino | escenario | 36 | no | MS-1060 |
+| prueba_generador_densidad | pieza | 58 | no | MS-1060 |
+| prueba_generador_fases | pieza | 48 | si | - |
+| prueba_generador_fuentes | escenario | 37 | no | MS-1060 |
+| prueba_generador_lotes | pieza | 33 | no | MS-1060 |
+| prueba_generador_mapas | pieza | 170 | no | MS-1060 |
+| prueba_generador_objetos | escenario | 54 | no | MS-1060 |
+| prueba_generador_plantillas | pieza | 54 | no | - |
+| prueba_generador_recorrido | pieza | 66 | no | - |
+| prueba_generador_regresion | pieza | 0 | no | MS-1060 |
+| prueba_generador_retoques | pieza | 82 | no | MS-1064 |
+| prueba_generador_ui | pieza | 354 | no | MS-1070 |
+| prueba_generador_verraco | escenario | 41 | no | - |
+| prueba_generador_vestido_ui | pieza | 38 | no | - |
+| prueba_generados_al_dia | pieza | 34 | no | MS-1068 |
+| prueba_hook_camino | pieza | 0 | no | MS-1068 |
+| prueba_lab_revision_conceptos | pieza | 27 | no | - |
+| prueba_lamina_puzle | pieza | 26 | no | - |
+| prueba_luz_objetivo | escenario | 7 | no | - |
+| prueba_malla_reducida | pieza | 4 | no | - |
+| prueba_mixamo_clips | pieza | 0 | no | - |
+| prueba_muros_finos | pieza | 5 | no | - |
+| prueba_piezas_sin_duplicar | pieza | 0 | no | - |
+| prueba_propuesta_sustituciones_assets | pieza | 0 | no | - |
+| prueba_reacciones_kimodo | pieza | 7 | no | - |
+| prueba_receta_glifos | pieza | 44 | no | MS-1060 |
+| prueba_reprocesado_assets | pieza | 0 | no | - |
+| prueba_rf01_inspector | pieza | 14 | no | MS-1066 |
+| prueba_rig_chaman | pieza | 49 | no | - |
+| prueba_rig_golem | pieza | 0 | no | - |
+| prueba_rigs_autorig | pieza | 4 | no | - |
+| prueba_salas_combate | pieza | 36 | no | MS-1069 |
+| prueba_triangulos_precalentados | escenario | 9 | no | - |
+| prueba_ventaja_escenario | pieza | 22 | no | - |
