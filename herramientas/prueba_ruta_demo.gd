@@ -59,6 +59,7 @@ func _correr() -> void:
 		var n: String = "%d %s" % [i + 1, nivel]
 		_ok(n + " es el nivel en pantalla", String(current_scene.get("nivel")) == nivel, String(current_scene.get("nivel")))
 		antes = _hechizos(n, nivel, antes)
+		await _sin_laboratorio(n, nivel)
 		await _abrir_llave(n, nivel, id)
 		var sa: Node = _salida(id)
 		_ok(n + " tiene la salida «%s»" % id, sa != null)
@@ -103,6 +104,39 @@ func _correr() -> void:
 	_limpiar()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
+
+
+## 26/12: lo que la jugadora no debe leer nunca. (1) Ningún texto de laboratorio en pantalla; (2) ningún rótulo con el nombre de un archivo, «prototipo» o parecido, ni
+## en lo que se ha enseñado ni en el resto de zonas del mapa; (3) los huecos de glifo son los de la ruta (2 en la cueva; desde el Bosque 01, 3 como poco aunque no se abra el cofre: `Mejoras.minimo_huecos_ruta`).
+const DE_LABORATORIO: Array = ["fov ", "MODO A", "MODO B", "ORTO ·", "Ctrl+", "Alt+", "PILOTO", "PRUEBA ", "LUZ 1", "con velo", "SIN VELO", "Mayús+", "Fase 1 ·"]
+const DE_ARCHIVO: Array = ["proto", "Proto", "Prueba", "Pt", "_"]
+
+func _sin_laboratorio(n: String, nivel: String) -> void:
+	for _k in range(60):
+		await process_frame
+	var malos: Array = []
+	for l in root.find_children("*", "Label", true, false):
+		var lb: Label = l as Label
+		if not lb.is_visible_in_tree():
+			continue
+		for x in DE_LABORATORIO:
+			if lb.text.contains(x):
+				malos.append(lb.text.replace("\n", " / ").left(80))
+				break
+	_ok(n + " sin textos de laboratorio en pantalla", malos.is_empty(), str(malos) if not malos.is_empty() else "")
+	var feos: Array = []
+	for z in current_scene.find_children("*", "", true, false):
+		if z.get("rotulos_mostrados") == null:
+			continue
+		var textos: Array = (z.get("rotulos_mostrados") as Array).duplicate()
+		for zona in z.get("zonas"):
+			textos.append(String((zona as Dictionary).get("rotulo", "")))
+		for tx in textos:
+			for x in DE_ARCHIVO:
+				if String(tx).contains(x) and not feos.has(tx):
+					feos.append(tx)
+	_ok(n + " sin nombres de archivo en los rótulos", feos.is_empty(), str(feos) if not feos.is_empty() else "")
+	_ok(n + " tiene los huecos de glifo de la ruta", Repertoire.max_sigils_per_page == (Lanzador3D.HUECOS_RUTA_DEMO if nivel == Niveles.NIVEL_INICIAL else 3), str(Repertoire.max_sigils_per_page))
 
 
 ## La salida montada con ese nombre, o null.

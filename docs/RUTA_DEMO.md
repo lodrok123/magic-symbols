@@ -1,6 +1,6 @@
 # La ruta de la demo (vigente desde el 24/12/2026)
 
-> **26/12/2026: Pablo ha decidido un orden nuevo, más largo, que todavía NO está en el juego.** Cueva de Terra Fina → Bosque 01 y 02 → misión del biosbardo → Bosque 03 (Leonardo y Canouro) → Terra Fina → ruinas Goundemounde → Ruinas 02 y pantano. Está en [PLAN_PULIDO_RUTA_2026-12-26.md](PLAN_PULIDO_RUTA_2026-12-26.md). Lo de abajo es lo que hace el juego hoy.
+> **26/12/2026: Pablo ha decidido un orden nuevo, más largo, que todavía NO está en el juego.** Cueva de Terra Fina → Bosque 01 y 02 → misión del biosbardo → Bosque 03 (Leonardo y Canouro) → Torre Verde (el agua) → Terra Fina → ruinas Goundemounde → Ruinas 02 y pantano. Está en [PLAN_PULIDO_RUTA_2026-12-26.md](PLAN_PULIDO_RUTA_2026-12-26.md). Lo de abajo es lo que hace el juego hoy, con dos jefes: el Xigantón y el Canouro.
 
 Decisión de Pablo (chat, 20/12): «De momento Ruinas 02 (unas ruinas con identidad por definir) y el tránsito a pantano serían el final de la demo. Agua se daría después del Canouro y tierra después de Ruinas 01 (Gondemunde).» Amplía la del 16/12 («cueva terrafina, bosque 01 - 02, sumicio, bosque guardabosques - cabaña - cueva canouro»): el Canouro deja de ser el final. Este es el único documento de la ruta; lo decidido de cada zona (hechizos, enemigos, puzles) está en `docs/DECISIONES_VIGENTES.md`.
 
@@ -41,16 +41,18 @@ Por orden; cada paso es una tarjeta del tablero.
 
 | Desde | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana en un cofre (`glifo=`) |
 |---|---|---|---|
-| Cueva de Terra Fina | fuego | flecha, haz, muro, raido | (el muro llega ya en el libro; su cofre propio está por decidir, `PROPUESTA_MURO_TERRAFINA`) |
-| Bosque 01 | (igual) | (igual) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
+| Cueva de Terra Fina | fuego | flecha | **haz**: cofre legendario tras el muro que vuela el barril (`cats8_cofre`, casilla 21,22); **muro**: cofre legendario del claro del tesoro, antes del Xigantón (`cofre_m1`, 64,14) |
+| Bosque 01 | (igual) | haz, muro, raido (los dos primeros, por si no se abrieron los cofres de la cueva) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`, casilla 5,26) |
 | Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario de la llegada (`b3_cofre_suelo`, 70,35 de `PuestoLeonardo`); **Carga**: cofre legendario junto a la puerta de la casa (20,11). El **Brazal del Resguardo** se da en la Cueva del Canouro |
 
-(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` y vuelve a desbloquearse en los niveles siguientes. `raido` no tiene sitio decidido y sigue en la cueva. En la ruta, la guardia no sube sin el Brazal en la mochila: `Guardia.REQUIERE_BRAZAL_EN_RUTA`.)
+(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` y vuelve a desbloquearse en los niveles siguientes. `raido` no tiene sitio decidido: desde el 27/12 llega con el Bosque 01. En la ruta, la guardia no sube sin el Brazal en la mochila: `Guardia.REQUIERE_BRAZAL_EN_RUTA`.)
 
 **Solo fuego hasta el Canouro** (decisión de Pablo del 20/12): el agua se gana en Monte Sumicio después del Canouro (Pablo, 22/12; antes, en la cárcel de Gondemunde) y la tierra en la cima de la Torre da Hedra. Desde el 20/12 el cofre de Marimanta en Sumicio da un **tintero** (+20 de tinta máxima, la mejora `tinta_tintero`) en vez del sello de agua.
 
 Puzles del tramo jugable que pedían un elemento que no se tiene (20/12, por las líneas `; necesita` del catálogo), ya sustituidos a mano en los mapas (sin regenerar; `herramientas/prueba_ruta_solo_fuego.gd` los resuelve con el kit real de la ruta): `vagoneta_boton` en la cueva se resuelve también con fuego. Bosque 02: `riega_pulsador` → tres braseros y un cofre (`braseros_premio`, cat9); `dos_riegos` → barril contra el muro (`barril_muro`, cat10); `lugar_muino_ribera` sin compuerta, rueda ni puente: vado de piedras al cofre (cat2); `cofre_balsa` admite fuego y se queda. Bosque 03: `estatuas_sellos` → las cuatro antorchas del tronco (`b1_antorchas_tronco`, haz, sin flecha); `braseros_orden` → el peso de la piedra (`piedra_premio`, sin hechizos); `escondite_muro`: se quitó el muro agrietado y el cofre queda al alcance. Esos niveles siguen siendo provisionales: al hacer los oficiales, puzles de fuego desde el principio.
+
+**Huecos de glifo (26/12):** se empieza con 2 y el tercero lo da el cofre legendario del Xigantón, con su ceremonia: el hueco se dibuja en el grimorio y el engarce encaja en él. El cuerpo del jefe ya no da otro engarce. Desde el Bosque 01 hay 3 como poco aunque no se abra el cofre (`Mejoras.minimo_huecos_ruta`).
 
 Son 7 glifos con capacidad de 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`), decidido por Pablo el 17/12: «No hay problema entre los distintos glifos que hay y los huecos disponibles». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Qué glifo se gana en cada sitio está en `docs/DECISIONES_VIGENTES.md` §2 («Glifos que se ganan en la ruta»); la tabla de arriba aún es la unión de los kits antiguos.
 
@@ -65,5 +67,6 @@ En los niveles de la ruta no responden las teclas de prueba (MS-75): ni la palet
 ## Comprobar y exportar
 
 - `tools\pruebas_ruta.cmd` pasa una prueba rápida por nivel de la tabla, de uno en uno, y deja una tabla en `output/pruebas_ruta/`.
-- `herramientas/prueba_ruta_demo.gd` recorre la ruta viajando de verdad, mira los hechizos de cada nivel y el final.
+- `herramientas/prueba_ruta_demo.gd` recorre la ruta viajando de verdad, mira los hechizos y los huecos de cada nivel y el final, y falla si sale un texto de laboratorio o un rótulo con nombre de archivo.
+- `herramientas/prueba_tercer_hueco.gd` abre el cofre del Xigantón y sigue la ceremonia entera.
 - `tools\preparar_demo.cmd` comprueba, exporta para Windows con el preset «Windows (demo)» de `export_presets.cfg` (en git desde el 18/12), abre cada nivel de la ruta en la build y deja un informe. Proceso entero: `docs/PROCESO_DEMO.md`.
