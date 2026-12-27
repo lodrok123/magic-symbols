@@ -9,6 +9,8 @@ import pathlib, subprocess, sys
 
 REF = sys.argv[1]
 ENT = pathlib.Path(__file__).resolve().parent.parent / "output" / "arq" / "enteros"
+if ENT.is_dir():
+    (ENT / ".gdignore").touch()          # sin esto, `--import` registra estas copias como las clases del juego (27/12/2026)
 PARES = {
     "magia/lanzador_3d.gd": "magia/lanzador/reparto_lanzador.json",
     "magia/hechizo_vivo.gd": "magia/hechizo_vivo/reparto_hechizo_vivo.json",

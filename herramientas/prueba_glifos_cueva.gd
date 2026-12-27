@@ -1,7 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## 27/12/2026 · LOS GLIFOS DE LA CUEVA (Pablo: «En la cueva de terrafina solo tienes flecha y fuego» y «Consigues haz y muro en la cueva jugando»). La cueva de la ruta, sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_glifos_cueva.gd
-## Comprueba: se entra solo con fuego y flecha; la flecha prende el barril, cae el muro agrietado y el cofre legendario da el haz; la puerta 3 se abre con flechas; el cofre del claro
+## Comprueba: se entra solo con fuego y flecha; la flecha prende el barril, cae el muro agrietado y el cofre legendario da el haz; la puerta 3 se abre con flechas y con el haz; el cofre del claro
 ## del tesoro da el muro, y el muro de 2 glifos sale; los dos quedan ganados, y quien se los salte los tiene al llegar al Bosque 01. Acaba con «FALLOS: n».
 
 const NIVEL: String = "Cueva_Terrafina"
@@ -39,22 +39,27 @@ func _escenario() -> void:
 	await _abrir(c_haz, "2", "haz")
 	_ok("2 y todavía no se tiene el muro", not Repertoire.sigil_active("muro"))
 	_ok("2 la hoja del grimorio sigue en ese cofre", c_haz.botin_dado == [{"que": "hoja_grimorio", "n": 1}], str(c_haz.botin_dado))
-	_ok("2 el haz sale", lanzar("fuego", ["haz"], Vector3.FORWARD))
-	# 3 · el camino no pide ni el haz ni el muro: la puerta 3 se abre con dos flechas (los braseros de pie paran el haz y no se encienden con él)
+	# 3 · practicar el haz: enciende los dos braseros (uno por lanzamiento: un brasero de pie lo para) y abre la puerta 3; con flechas también se puede
+	var a: Node = pz.nodo("cats9_luz_a")
+	var b: Node = pz.nodo("cats9_luz_b")
 	_ok("3 la puerta de los dos braseros está cerrada", Terreno3D.bloqueada(Vector2i(49, 25)))
-	for desde in [[Vector2i(44, 25), Vector3.RIGHT], [Vector2i(47, 27), Vector3.FORWARD]]:
-		colocar_jugador(desde[0])
-		await avanzar(5)
-		lanzar("fuego", ["flecha"], desde[1])
+	for tiro in [["flecha", Vector2i(44, 25), b], ["flecha", Vector2i(47, 27), a], ["linea_x", Vector2i(44, 25), b], ["linea_x", Vector2i(46, 25), a]]:      # `linea_x` es el trazo del haz
+		var br: Node = tiro[2]
+		if bool(br.get("is_lit")):
+			br.call("apagar_llama")
+		colocar_jugador(tiro[1])
+		await avanzar(20)
+		lanzar("fuego", [tiro[0]], (br as Node3D).global_position - Terreno3D.centro_de(tiro[1], 0.0))
 		await avanzar_s(2.5)
-	_ok("3 con dos flechas se encienden y se abre", bool(pz.nodo("cats9_luz_a").get("is_lit")) and bool(pz.nodo("cats9_luz_b").get("is_lit")) and not Terreno3D.bloqueada(Vector2i(49, 25)))
+		_ok("3 un tiro de %s enciende el brasero desde %s" % [tiro[0], str(tiro[1])], bool(br.get("is_lit")))
+	_ok("3 con los dos encendidos se abre la puerta", not Terreno3D.bloqueada(Vector2i(49, 25)))
 	# 4 · el muro: el cofre del claro del tesoro, camino de la arena
 	var c_muro: Puzle3D.CofrePuzle = pz.nodo("cofre_m1") as Puzle3D.CofrePuzle
 	_ok("4 el cofre del claro del tesoro es el del muro", c_muro != null and c_muro.glifo == "muro")
 	await _abrir(c_muro, "4", "muro")
 	colocar_jugador(Vector2i(65, 10))
 	await avanzar(5)
-	_ok("4 el muro de 2 glifos cabe en la página y sale", Grimorio.huecos_abiertos() == 2 and lanzar("fuego", ["muro", "muro"], Vector3.RIGHT))
+	_ok("4 el muro de 2 glifos cabe en la página y sale", Grimorio.huecos_abiertos() == 2 and lanzar("fuego", ["linea_z", "linea_z"], Vector3.RIGHT))      # `linea_z` es el trazo del muro
 	# 5 · al salir
 	_ok("5 en la cueva no ha aparecido ningún otro glifo", _igual(Repertoire.active_sigils(), ["flecha", "haz", "muro"]), str(Repertoire.active_sigils()))
 	_ok("5 los dos quedan ganados para la partida", Flags.i().tiene(Puzle3D.FLAG_GLIFO_GANADO + "haz") and Flags.i().tiene(Puzle3D.FLAG_GLIFO_GANADO + "muro"))

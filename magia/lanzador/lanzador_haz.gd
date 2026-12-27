@@ -133,11 +133,12 @@ func _pulsar_haz_corto(hz: Hechizo, paso: HechizoVivo) -> void:
 	d = Vector3(d.x, 0.0, d.z).normalized()
 	var puntos: float = Hechizo.HAZ_DANO_SOSTENIDO_S * Hechizo.HAZ_SOSTENIDO_PASO_S * hz.mult_efecto_haz()
 	var elemento: String = String(hz.elemento)
+	var rumbos: Dictionary = paso.haz_resultado.get("rumbos", {})
 	for id in paso.enemigos_en_haz:
 		var e := instance_from_id(int(id)) as Node
 		if not is_instance_valid(e) or e.is_queued_for_deletion() or bool(e.get("muerto")):
 			continue
-		if e.has_method("escudo_cubre") and bool(e.call("escudo_cubre", d)):
+		if e.has_method("escudo_cubre") and bool(e.call("escudo_cubre", rumbos.get(id, d))):      # de cara al tramo que lo tocó (el haz puede venir de un rebote)
 			continue
 		if e.has_method("absorbe_pulso") and bool(e.call("absorbe_pulso", elemento, puntos)):
 			continue

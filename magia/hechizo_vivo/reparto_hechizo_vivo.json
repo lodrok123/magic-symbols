@@ -286,7 +286,8 @@
     "_haz_empuja_rocas",
     "_materia_haz",
     "_apuntar_enemigos_en_haz",
-    "_tramo_haz"
+    "_tramo_haz",
+    "_enemigos_del_trazo"
    ]
   },
   {

@@ -18991,7 +18991,7 @@ Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modifi
 - 27/12/2026 · **DECISIÓN de Pablo (chat): en la Cueva de Terra Fina se empieza solo con fuego y flecha.** «En la cueva de terrafina solo tienes flecha y fuego» y «Consigues haz y muro en la cueva jugando». Está en `docs/DECISIONES_VIGENTES.md` y en la tabla de `docs/RUTA_DEMO.md`.
 - 27/12/2026 (Claude) · **El haz y el muro salen de dos cofres de la cueva.** Son dos legendarios que ya estaban en `Cueva_Terrafina`, con lo que ya daban: el **haz**, en el del muro que vuela el barril (`cats8_cofre`, 21,22); el **muro**, en el del claro del tesoro (`cofre_m1`, 64,14; antes daba el haz), justo antes del Xigantón. `Niveles.HECHIZOS_RUTA`: la cueva añade solo la flecha, y el Bosque 01 añade haz, muro y raido, para que quien se salte los cofres pueda con sus puzles.
   - **Sitios elegidos por Claude, sin decidir por Pablo:** los dos cofres y que `raido` (Pulso), que no tiene cofre, llegue con el Bosque 01.
-  - **Ningún puzle de la cueva pide el haz ni el muro.** Se estrenan en el combate del Xigantón. Los braseros de pie paran el haz y no se encienden con él (igual que antes del cambio). Los puzles de muro de `docs/PROPUESTA_MURO_TERRAFINA_2026-12-20.md` siguen sin hacer.
+  - **Ningún puzle de la cueva pide el haz ni el muro.** El haz ya sirve en los dos braseros de la puerta 3: enciende uno por lanzamiento, porque un brasero de pie lo para (con flechas también se puede). El muro se estrena con el Xigantón. Los puzles de muro de `docs/PROPUESTA_MURO_TERRAFINA_2026-12-20.md` siguen sin hacer.
   - **Prueba:** `herramientas/prueba_glifos_cueva.gd` (nueva). Sin ver en pantalla.
 
 ## 27/12/2026 · Dibujo: tres ajustes para el pulso descuidado
@@ -19173,6 +19173,11 @@ Pablo: «dime de todos los enemigos que tenemos si la forma de derrotarlos es la
 - **Ojo:** las pruebas dejan restos en el repo al lanzarse (`escenas/PruebaRVComp*.tscn`, `mundo/datos_nivel/mapas/RVComp*.txt`, `docs/capturas/camara_cuevas/partida_test.jsonl`): mirar `git status` tras cada batería.
 - **Falta:** nada se ha jugado. Los fallos del juego que señalan las pruebas no se han arreglado: están en el tablero. La fusión de la rama la decide Pablo.
 
+- 27/12/2026 (Claude) · **Unidas a `claude/eloquent-bell-p0fjtp` las novedades de `demo/puzles-por-bioma` (4a1dd8032) y de `claude/eloquent-heisenberg-r6snub` (7db6076a7).** Víbora viva y terrazas secas; haz que hereda los glifos, cuerdas que arden y Las tres antorchas de la esquina.
+  - **`heisenberg` había vuelto a la versión de `demo` en algunas cosas ya decididas; aquí se conservan:** la cueva empieza solo con fuego y flecha, el engarce lo da solo el cofre del Xigantón, los textos de laboratorio callados en la cueva vieja del Canouro y las salidas siempre alcanzables. `GondTerrazas` entra en los niveles con tres huecos como mínimo.
+  - **El haz, unido con el haz corto y los escudos (27/12):** cada tramo de la cadena se corta en el escudo que le da de frente, y ahí no rebota. Un enemigo tapado en un tramo recibe si otro lo alcanza (una vuelta de rebote, otra copia). Con el haz corto, quien está en dos tramos cobra un solo pulso por paso. Casos «R» de `prueba_haz_corte_escudo`.
+  - **Pruebas:** `prueba_bosque01_haz_esquina` pide la antorcha del pack (`fe_torch_01a`): sin ella se monta un brasero de pie, que para el haz, y da 4 fallos; con un cubo en su lugar, 0. `prueba_puerta_terrazas` da 7 fallos si se pasan los dos casos seguidos, porque carga Gondemunde sin quitar el nivel anterior; con `caso=puerta` y `caso=atajo` por separado, 0. Sin ver en pantalla.
+
 ## 27/12/2026 · Todas las ramas juntas en `claude/arquitectura-capas`
 
 Pablo: «integra en la rama de arquitectura, el objetivo es no tener más de dos o tres ramas activas como mucho». Hecho: ninguna rama local ni del remoto tiene ya nada que falte aquí. Sin subir y sin borrar ramas.
@@ -19182,4 +19187,6 @@ Pablo: «integra en la rama de arquitectura, el objetivo es no tener más de dos
 - **Descartes que git colaba sin avisar:** `eloquent-heisenberg` había soltado cambios del 26/12 al unirse a la demo y la fusión los soltaba aquí. Se conservan los de esta rama en `pt_canouro_jefe.gd` (el estado del jefe en texto volvía a verse), `puzle_clases.gd`, `PtCanouroJefe.txt` y tres pruebas.
 - **Corrección de la entrada anterior:** para fusionar una rama con un guion entero NO basta con tomar su archivo y repartirlo: se pierde lo cambiado aquí. Se usa `python -X utf8 tools/fusionar_repartidos.py <rama>` con la fusión abierta (`ARQUITECTURA.md`).
 - **Pruebas:** compila y las capas cuadran. De 96 pruebas distintas lanzadas (no la batería entera), solo hay una roja que no se conociera: `prueba_bosque01_haz_esquina` (un tiro de cuatro se queda a 15 cm de la tercera antorcha; en su rama se probó sin el pack de muros). `prueba_gond_terrazas` y `prueba_puerta_terrazas` cargaban un nivel sobre otro sin soltar el anterior: corregidas y en verde.
+- **La misma unión, hecha dos veces:** otra sesión unió las mismas ramas en `claude/eloquent-bell-p0fjtp` (entrada de arriba). El haz queda como el suyo, repartido en capas: quien está en dos tramos cobra un solo pulso. También sus casos «R» y su prueba de la cueva.
+- **Trampa:** las copias enteras de `output/arq/enteros` llevan `.gdignore`; sin él, `--import` las registra como las clases del juego y las pruebas miran la copia.
 - **Falta:** jugarlo. Avanzar la rama de trabajo de Pablo, que tiene cambios sin confirmar de otras sesiones. Decidir qué ramas se cierran.
