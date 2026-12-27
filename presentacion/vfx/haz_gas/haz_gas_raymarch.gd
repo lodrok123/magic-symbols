@@ -33,6 +33,8 @@ var dibujo: String = ""
 var limite_x: float = -1.0e9
 ## 26/12/2026: IDENTIDAD del elemento en el dibujo toon (V.ident.x): 1 = con, 0 = el dibujo de antes. La pone HazGas (HazGas.identidad_on). Solo dibujo.
 var identidad: float = 1.0
+## 27/12/2026: GOLPE DIBUJADO sobre un cuerpo que el haz atraviesa (V.ident.y; fuego: llamarada que se abre alrededor del enemigo). 0 = sin él. Solo dibujo.
+var golpe: float = 0.0
 var tex_1: RID = RID()
 var _muestreo_repite: RID
 
@@ -147,7 +149,7 @@ func _render_callback(_tipo: int, render_data: RenderData) -> void:
 		var ceros: PackedFloat32Array = PackedFloat32Array()
 		ceros.resize(16)
 		v.append_array(ceros)
-	v.append_array([identidad, 0.0, 0.0, 0.0])
+	v.append_array([identidad, golpe, 0.0, 0.0])
 	_rd.buffer_update(_vista_ubo, 0, v.size() * 4, v.to_byte_array())
 	_fotograma += 1
 

@@ -12,6 +12,7 @@ const CADA: int = 3
 
 var _elems: PackedStringArray = ["agua"]
 var _recetas: PackedStringArray = ["basico", "max"]
+var _objeto: String = "muro"          ## «muro» (de tierra, a 2 casillas) o «goblin» (un enemigo en esa casilla: 5.º argumento)
 
 
 func _escenario() -> void:
@@ -25,6 +26,8 @@ func _escenario() -> void:
 		_elems = a[2].split(",")
 	if a.size() > 3 and a[3] != "":
 		_recetas = a[3].split(",")
+	if a.size() > 4 and a[4] != "":
+		_objeto = a[4]
 	Flags.nuevo()
 	Misiones.nuevo()
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, true)
@@ -77,9 +80,25 @@ func _foto(elem: String, nombre: String, i: int) -> void:
 	img.save_png(ProjectSettings.globalize_path(_dir.path_join("%s_%s_%s_%02d.png" % [_etiqueta, elem, nombre, i])))
 
 
+## El reloj con el que HazGasJuego apaga ESTE gas: el de la escena en los haces «simulados» (contacto del bosque o un cuerpo), el real en los demás.
+func _reloj(v: VfxToyJuego, e: Dictionary) -> int:
+	return int(v.gas._ms_bosque) if bool(e.get("simulado", false)) else Time.get_ticks_msec()
+
+
 func _grabar(elem: String, nombre: String, glifos: Array) -> int:
 	colocar_jugador(_c)
-	_muro(Vector2i(_c.x + 2, _c.y), 2)
+	if _objeto == "goblin" or _objeto == "goblins2" or _objeto == "grande":
+		# «goblins2»: dos en fila (casillas +2 y +3); «grande»: uno a escala 2,2 (un cuerpo del tamaño de un enemigo grande)
+		var gobs: Array = get_nodes_in_group("combate3d")
+		for k in mini(gobs.size(), 2 if _objeto == "goblins2" else 1):
+			(gobs[k] as Combate3D).quieto = true
+			gobs[k].set("vida_max", 100000.0)
+			gobs[k].set("health", 100000.0)
+			(gobs[k] as Node3D).position = Terreno3D.centro_de(Vector2i(_c.x + 2 + k, _c.y), Terreno3D.y_pies(Vector2i(_c.x + 2 + k, _c.y)))
+			if _objeto == "grande":
+				(gobs[k] as Node3D).scale = Vector3.ONE * 2.2
+	else:
+		_muro(Vector2i(_c.x + 2, _c.y), 2)
 	await avanzar_s(0.4)
 	var v: VfxToyJuego = _vfx()
 	var antes: int = v.gas.creados if v != null and v.gas != null else 0
@@ -92,8 +111,8 @@ func _grabar(elem: String, nombre: String, glifos: Array) -> int:
 		return 0
 	if nombre == "max" and not _hz_ultimo.is_empty():
 		for e0 in v.gas._gases:
-			e0["fin_haz"] = Time.get_ticks_msec()
-			e0["fin_todo"] = Time.get_ticks_msec()
+			e0["fin_haz"] = _reloj(v, e0)
+			e0["fin_todo"] = _reloj(v, e0)
 		var tope0: int = 0
 		while v.gas.vivos() > 0 and tope0 < 60:
 			await avanzar(1)
@@ -103,7 +122,7 @@ func _grabar(elem: String, nombre: String, glifos: Array) -> int:
 			return 0
 	var g: HazGas = v.gas.gases().back()
 	var e: Dictionary = v.gas._gases.back()
-	e["fin_haz"] = Time.get_ticks_msec() + 600000
+	e["fin_haz"] = _reloj(v, e) + 600000
 	e["fin_todo"] = int(e["fin_haz"]) + 2500
 	g.chorro(true)
 	var i: int = 0
@@ -117,7 +136,7 @@ func _grabar(elem: String, nombre: String, glifos: Array) -> int:
 		await avanzar(1)
 		tope += 1
 	# suelta el chorro: lo que queda se apaga
-	e["fin_haz"] = Time.get_ticks_msec()
+	e["fin_haz"] = _reloj(v, e)
 	e["fin_todo"] = int(e["fin_haz"]) + int(HazGasJuego.APAGADO_S * 1000.0)
 	var paso: int = 0
 	while paso < PASOS_FIN:

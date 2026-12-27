@@ -174,3 +174,47 @@ roca, bloque, goblin y barrera. Hoja: `docs/capturas/vfx_en_juego/haz_gas_identi
   pilar (árbol, roca fija) no entran en este barrido; su clasificación sí la cubre `prueba_haz_gas_reaccion.gd` sin ventana.
 - **Agua contra la barrera:** se abre en lámina plana delante y no pasa nada al otro lado (0 %).
 - **Dragón** (`prueba_haz_gas_juego`): dos fallos (el dominio no se reutiliza entre relanzamientos; sin píxeles de fuego en la captura). Sin investigar.
+### 8.1 Goblin: intento de dar choque al fuego y al viento (26/12, retirado)
+
+Por qué lo atraviesan: la lógica no corta esos haces en un enemigo (dañan a toda la fila), así que el haz acaba «al aire». El goblin SÍ está en el campo de
+sólidos del gas, pero el chorro es analítico (se repone en todo su eje a cada paso) y se vuelve a encender justo detrás.
+
+Probado solo en el gas, sin tocar la lógica, y **retirado porque no se lee**:
+
+1. Sombra: el chorro no se repone a sotavento de un sólido (hasta ~2,3 M).
+2. Además, llamarada en la piel que mira al chorro y empuje que abre el flujo hacia fuera del eje.
+
+En las capturas de antes y después (cámara del juego, básico y máximo) la diferencia es casi nula. Causas probables, sin medir: el cuerpo es pequeño frente al
+chorro (cápsula de 0,32 m de radio), el chorro pasa a la altura de la mano (roza la cabeza, no el pecho) y la cámara lo ve desde arriba, con el haz tapando al
+goblin. Los shaders quedan como en el commit 9a792793a.
+
+Lo que sí queda: `captura_gif_haz_gas.gd` admite un goblin como objetivo (5.º argumento) y usa el reloj de la escena en los haces simulados.
+
+Caminos posibles (decisión de Pablo):
+
+- **Lógica:** que el fuego (y el viento) se paren en el primer enemigo, como el agua y el rayo. Cambia el daño en fila: es diseño de combate, no VFX.
+- **Dibujo sobre el cuerpo:** pasarle al dibujo el cuerpo golpeado (como ya hace el rayo con sus ramas y el viento con sus lazos) y pintar ahí un golpe toon
+  (llamarada, chispas, abanico) por encima del gas. No depende de que el gas lo «note».
+- **Dejarlo:** el enemigo ya reacciona por su lado (se quema, retrocede).
+### 8.2 Goblin: golpe dibujado (27/12, ACEPTADO por Pablo: «Me vale»)
+
+Camino elegido por Pablo: pintar el golpe en el DIBUJO, sin tocar la lógica ni el gas.
+
+- `HazGasJuego._rayo_al_lanzar` pasa también al fuego los enemigos que cruza (choques «enemigo» con `cuerpo_id`, hasta 2), como ya hacía con rayo y viento.
+- **Fuego** (`raymarch_toon.glsl`, `golpe_cuerpo`): llamarada que envuelve el cuerpo, más ancha que el chorro, alargada a sotavento y hacia arriba, con lenguas
+  que giran. Se suma al campo de la llama, así que lleva su mismo borde, ruido y colores.
+- **Viento** (`raymarch_toon_viento.glsl`): arcos FINOS (grosor de las líneas de corriente × 1,5) alrededor del cuerpo. Los lazos gruesos del choque siguen
+  apagados (`anillos` 0), como los dejó Pablo.
+- Fuerza: `HazGas.golpe_dibujado` (1; 0 = el dibujo de antes). Llega al dibujo en `V.ident.y`.
+
+Gifs de antes y después: `docs/capturas/vfx_en_juego/haz_gas_identidad/GOBLIN_GOLPE_FUEGO.gif` y `GOBLIN_GOLPE_VIENTO.gif`.
+
+Pruebas (27/12): con ventana, `prueba_haz_gas_juego` (muro, roca, bloque, goblin, barrera, cornisa) con los 2 fallos del dragón de antes; `prueba_haz_gas_viento_rayo`
+con los 3 del rayo de antes; `prueba_haz_gas_agua` 0. Sin ventana, `prueba_haz_gas_reaccion`, `prueba_lab_vfx_toys` y `prueba_gas_haz` 0.
+No comprobado: dos enemigos en fila, enemigos grandes (elemental, Canouro) y el coste en GPU.
+Tras la aceptación (27/12), probado con el grabador (`captura_gif_haz_gas.gd`, 5.º argumento «goblins2» y «grande»):
+
+- **Dos goblins en fila:** fuego, las dos llamaradas se funden en una masa larga; bien. Viento, los arcos solo rodean al PRIMERO (su dibujo lee un cuerpo).
+- **Cuerpo grande** (un goblin a escala 2,2, no el elemental ni el Canouro de verdad): la llamarada lo tapaba entero. Ahora el radio se acota a
+  `HazGas.GOLPE_RADIO_MAX` (0,42 m) y se pega a la cara que mira al chorro. El viento lo rodea con arcos más grandes; bien.
+- Sin probar: el elemental y el Canouro reales, y el coste en GPU.
