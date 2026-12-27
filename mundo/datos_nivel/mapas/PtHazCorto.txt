@@ -1,0 +1,76 @@
+###################
+###################
+###.............###
+###.........A...###
+###.............###
+###.............###
+###.......W.....###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+#########.#########
+#########W#########
+#########W#########
+#########W#########
+#########.#########
+#########.#########
+###.............###
+###.............###
+#############..####
+###.............###
+###..........W..###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.....TTTT....###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###......S......###
+###.............###
+###################
+###################
+; ======================================================================================================================
+;  PtHazCorto (27/12/2026) · NIVEL HECHO A MANO para jugar el HAZ CORTO con daño sostenido (`Hechizo.HAZ_CORTO`). De abajo (inicio) arriba, cuatro zonas separadas por un muro con un paso:
+;    1 «Hasta dónde llega»: sin enemigos; ponte en el petroglifo (7,35), mira al este y lanza el haz de fuego: cuatro antorchas de pared a 1, 2, 3 y 4 casillas
+;    2 «Uno que viene»: un guerrero solo, lejos · 3 «Tres en fila»: pasillo de una casilla con tres guerreros · 4 «El de lejos»: un arquero a más de 4 casillas con un guerrero de escolta
+;  Los interruptores los enciende el nodo HazCorto de escenas/PruebaPtHazCorto.tscn (escenas/haz_corto_prueba.gd; Alt+F10 compara con el haz de antes).
+; ======================================================================================================================
+; # pared · . suelo · S inicio · W goblin guerrero · A goblin arquero · T antorcha
+;
+; zona 1,1..17,47 cueva mezcla=0.8 rotulo=PtHazCorto
+;
+; camara 2,33..16,47
+; camara 2,23..16,33
+; camara 2,13..16,23
+; camara 2,1..16,13
+;
+; pieza inicio entrada 9 45
+;
+; pieza marca decorado 7 35 modelo=calca_petroglifo_suelo
+; pieza antorcha1 brasero 8 35 modelo=pared
+; pieza antorcha2 brasero 9 35 modelo=pared
+; pieza antorcha3 brasero 10 35 modelo=pared
+; pieza antorcha4 brasero 11 35 modelo=pared
+;
+; zona 3,34..15,46 cueva mezcla=0.5 nombre=pt_haz_hasta_donde_llega rotulo=1._Hasta_dónde_llega
+; zona 3,24..15,32 cueva mezcla=0.5 nombre=pt_haz_uno_que_viene rotulo=2._Uno_que_viene
+; zona 3,14..15,22 cueva mezcla=0.5 nombre=pt_haz_tres_en_fila rotulo=3._Tres_en_fila
+; zona 3,2..15,12 cueva mezcla=0.5 nombre=pt_haz_el_de_lejos rotulo=4._El_de_lejos

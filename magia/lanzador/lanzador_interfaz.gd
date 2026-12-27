@@ -273,6 +273,8 @@ static func receta_de_ficha(ficha: Dictionary, rune: RuneData, tinta_: Tinta = n
 	# (Flecha y barrera solo orientan el eje: que la barrera nazca donde apuntas lo decide `Hechizo.en_punto`.)
 	receta.calidad = calidad
 	var hechizo: Hechizo = receta.hechizo(rune)
+	if hechizo != null:
+		hechizo.haz_de_jugadora = true              # 27/12: la página es de la jugadora (ver `Hechizo.HAZ_CORTO`)
 	if hechizo != null and hechizo.en_punto and bool(ficha.get("origen_explicito", false)) and not glifos.has("posicion"):
 		hechizo.con({"en_punto": false})
 	if hechizo != null and tinta_ != null and rune != null:

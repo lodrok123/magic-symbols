@@ -83,6 +83,10 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	# 21/11: los haces que no atraviesan enemigos se cortan en el primero (ver HAZ_CORTA_EN_ENEMIGO): se recorta el trazo, las casillas, los golpes y los topes a su cara, y el resto de enemigos se da por tocado.
 	var ya_tocados: Dictionary = (_haz_estado["tocados"] as Dictionary) if paso_sostenido else {}       # 10/12: en un paso sostenido, lo ya golpeado no se vuelve a golpear
 	var marcados_corte: Array = []                 # 10/12: los que el corte da por «tocados» sin haberlos golpeado: no cuentan como golpeados para el paso siguiente
+	# 27/12 (`HAZ_CORTO`): solo en un paso sostenido se apunta quién sigue dentro. La foto es de ANTES de este paso: el que entra ahora cobra el golpe entero y los pulsos desde el siguiente.
+	var apuntar_dentro: bool = paso_sostenido and not seco and h.es_haz_corto() and lanz != null and lanz.is_inside_tree()
+	var golpeados_antes: Dictionary = ya_tocados.duplicate() if apuntar_dentro else {}
+	var primero: Node3D = null                     # el único enemigo que alcanza un haz que se corta
 	var cortes: Array = []
 	var objetivo_corte: Node3D
 	var suelo: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else origen.y
@@ -121,6 +125,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	if HAZ_CORTA_EN_ENEMIGO and not HAZ_ATRAVIESA_ENEMIGOS.has(elemento) and lanz != null and lanz.is_inside_tree():
 		var pe: Dictionary = _haz_primer_enemigo(celdas, golpes_total, o2, d2, impactos, omitidos)
 		if not pe.is_empty():
+			primero = pe["obj"]
 			var corte_m: float = maxf(float(pe["d"]), HAZ_CORTE_MIN_U)
 			if corte_m < o2.distance_to(fin2):
 				segmentos = _haz_recortar(segmentos, o2, d2, corte_m)
@@ -149,6 +154,8 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	golpes_camino = golpes_total
 	var largo: float = o2.distance_to(fin2)
 	_celdas_volumen = celdas
+	if apuntar_dentro:
+		_apuntar_enemigos_en_haz(celdas, golpes_total, omitidos, primero, golpeados_antes)
 	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * minf(HAZ_BOCA_U, maxf(0.0, largo - HAZ_CORTE_MIN_U))                # de donde sale: la altura de la mano de una flecha, un poco por delante
 	# 13/12/2026 (solo el dibujo): si el haz se paró contra la casilla de un objeto de forma conocida, se VE llegar hasta su modelo (el recorrido, las casillas y los golpes no cambian).
 	var bosque: Dictionary = {}
@@ -472,6 +479,26 @@ static func _ajustar_contacto_haz(ch: Dictionary, ob: Node3D, mano: Vector3, dir
 	ch.punto = centro + offset
 	ch.normal = offset.normalized()
 	ch.cuerpo_id = ob.get_instance_id()
+
+## 27/12 (`HAZ_CORTO`): los enemigos vivos que toca el trazo de este paso, con la misma regla que decide a quién golpea al nacer (las casillas del recorrido y lo que cruzó el barrido, sin los
+## `omitidos`; si el elemento se corta en el primero, solo ese). De ellos se apuntan los que ya habían cobrado el golpe (`antes`).
+func _apuntar_enemigos_en_haz(celdas: Array, golpes: Array, omitidos: Dictionary, primero: Node3D, antes: Dictionary) -> void:
+	var dentro: Array = []
+	if primero != null:
+		dentro.append(primero)
+	else:
+		var zona: Dictionary = {}
+		for cel in celdas:
+			zona[cel] = true
+		dentro = nodos_en(lanz, "combate3d", zona)
+		for gp in golpes:
+			var ob: Node = gp["obj"] as Node
+			if ob != null and is_instance_valid(ob) and ob.is_in_group("combate3d"):
+				dentro.append(ob)
+	for ob in dentro:
+		var id: int = ob.get_instance_id()
+		if antes.has(id) and not omitidos.has(id) and not fuera_de_juego(ob):
+			enemigos_en_haz[id] = true
 
 ## 21/11: el primer enemigo vivo (grupo combate3d) tocado por el haz: el que está en una de sus casillas o lo cruzó el barrido (`golpes`), el de menor distancia a lo largo de la recta.
 ## Devuelve {obj, d} (d en m desde `o2` en la dirección `d2`) o vacío. Los que quedan detrás de la mano no cuentan.

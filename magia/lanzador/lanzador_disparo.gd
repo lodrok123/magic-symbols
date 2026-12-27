@@ -397,6 +397,8 @@ func hechizo_de(datos: Dictionary) -> Hechizo:
 	else:
 		var rune: RuneData = datos["rune"]
 		hechizo = (datos["receta"] as Receta3D).hechizo(rune)
+		if hechizo != null:
+			hechizo.haz_de_jugadora = true            # 27/12: la página es de la jugadora (ver `Hechizo.HAZ_CORTO`)
 		if tinta != null and hechizo != null:
 			hechizo.dano *= tinta.mult_dano(Objetos.elemento_de(rune))         # E1: pigmento de daño del elemento. Se queda en el hechizo: golpe, área y escudo lo leen de ahí
 	if hechizo != null and bool(datos.get("sobrecarga", false)):

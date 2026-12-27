@@ -310,6 +310,7 @@ func _transformar(f: Dictionary) -> void:
 	if nuevo == null:
 		return
 	nuevo.potencia = h.potencia
+	nuevo.haz_de_jugadora = h.haz_de_jugadora       # 27/12 (`HAZ_CORTO`)
 	nuevo.profundidad = h.profundidad
 	for ev in h.eventos:
 		for a in (h.eventos[ev] as Array):

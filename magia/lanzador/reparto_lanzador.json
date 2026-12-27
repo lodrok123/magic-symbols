@@ -488,7 +488,8 @@
     "func:_llenar_con_haz",
     "func:_empujar_con_puas",
     "func:_terminar_haz_sostenido",
-    "func:_soltar"
+    "func:_soltar",
+    "_pulsar_haz_corto"
    ]
   },
   {

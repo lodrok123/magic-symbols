@@ -253,6 +253,7 @@ func _hijo_de_pagina(a: Dictionary) -> Hechizo:
 	if hijo == null:
 		return null
 	hijo.potencia = h.potencia
+	hijo.haz_de_jugadora = h.haz_de_jugadora        # 27/12: el hijo de un hechizo de la jugadora sigue siendo suyo (`HAZ_CORTO`)
 	if Dano.tiene_tabla(h.elemento):
 		var base: float = Dano.base_elemental(h._contar_glifos_dano(), h.elemento)
 		if base > 0.0:
