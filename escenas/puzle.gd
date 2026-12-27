@@ -188,11 +188,12 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##   sal        forma=cuenco|ranura dir=n|e|s|o                                     SalNivel (27/12): la sal que espanta al Gatipedro. El agua la diluye (deja cruzar) y al secarse vuelve.
 ##   jaula      dir=n|e|s|o (lado abierto)                                          JaulaGato3D (27/12): el Gatipedro en pánico se refugia en ella y queda capturado.
 ##              No se repone al reaparecer la jugadora (G1). Pide sitio: una sala abierta de unas 4 casillas de radio alrededor
-##   goblin     quieto=si (no)  ardiendo=si (no)                                       8/12: un goblin guerrero plano (sin escudo ni coraza). `ardiendo=si`: nace ARDIENDO y no se consume (`Combate3D.arde_siempre`: su quemadura no lo hiere) hasta
+##   goblin     quieto=si (no)  ardiendo=si (no)  arquero=si (no)                        27/12: `arquero=si` = el goblin arquero. 8/12: un goblin guerrero plano (sin escudo ni coraza). `ardiendo=si`: nace ARDIENDO y no se consume (`Combate3D.arde_siempre`: su quemadura no lo hiere) hasta
 ##              que agua, hielo o tierra lo apagan; apagado, no vuelve a arder. Es un Combate3D: el vigía lo cuenta. Condiciones `ardiendo` | `apagado` | `ciego` (el vapor lo ciega unos segundos) | `derrotado`
-##   goblin_escudo  quieto=si (no)                                                  21/11 (arena de combate): un goblin guerrero con ESCUDO (Escudo3D). De frente para todo; el fuego lo prende y,
+##   goblin_escudo  quieto=si (no)  material=madera|metal (madera)  caliente=si (no)  21/11 (arena de combate): un goblin guerrero con ESCUDO (Escudo3D). De frente para todo; el fuego lo prende y,
 ##              mientras arde, se quema el brazo y no ataca; consumido, pelea sin escudo. Es un Combate3D: el vigía lo cuenta. No bloquea su casilla
-##              27/12: `material=metal` (de serie «madera») = espadachín con una tapadera de olla: no arde, y suena y aguanta a su manera (Escudo3D, «BLOQUEO POR MATERIAL»)
+##              27/12: `material=metal` (de serie «madera») = espadachín con una tapadera de olla: no arde, y suena y aguanta a su manera (Escudo3D, «BLOQUEO POR MATERIAL»).
+##              27/12: `caliente=si` (solo tiene sentido con `material=metal`) = la tapadera nace al rojo y así se queda (`Escudo3D.mantener_caliente`), para probar el vapor sin calentarla antes
 ##   chaman     quieto=si (no)                                                      Chaman3D (E2, 28/10): el chamán goblin. Cura y escuda a los goblins (traza un rombo en el suelo con el bastón, lo clava y una onda verde da un escudo de
 ##              naturaleza a los goblins cercanos; el fuego lo quema). 27/12: solo apoya; entre rituales se esconde detrás de ellos y sin goblins huye. Si le pegan trazando, la runa se rompe. Es un Combate3D: el vigía lo cuenta
 ##   druida     quieto=si (no)                                                      Druida3D (27/12): el goblin del veneno. Se esconde tras algo sólido y lobea bolas por encima (nube de 6 s y una seta venenosa donde caen, máx. 3; el fuego

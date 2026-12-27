@@ -885,7 +885,8 @@ func _crear_goblin(pz: Pieza) -> void:
 	var jug_g2: Jugador3D = lz_g2.jugador as Jugador3D if lz_g2 != null else null
 	var gg: Combate3D = null
 	if (mundo as Node3D).has_method("_personaje"):
-		var mod_g2: Pj3D = (mundo as Node3D).call("_personaje", ["goblin_warrior_chibi"], Terreno3D.centro_de(cel_g2, Terreno3D.y_pies(cel_g2)))
+		var ids_g2: Array = ["goblin_archer_chibi", "goblin_warrior_chibi"] if bool(pz.p.get("arquero", false)) else ["goblin_warrior_chibi"]      # 27/12: `arquero=si`
+		var mod_g2: Pj3D = (mundo as Node3D).call("_personaje", ids_g2, Terreno3D.centro_de(cel_g2, Terreno3D.y_pies(cel_g2)))
 		if mod_g2 != null:
 			var lista_g2: Variant = (mundo as Node3D).get("_goblins")
 			if lista_g2 is Array:
@@ -912,6 +913,9 @@ func _crear_goblin_escudo(pz: Pieza) -> void:
 		_avisar_pieza(pz, "el goblin con escudo no tiene modelo (goblin_warrior_chibi.glb)")
 		return
 	ge.quieto = bool(pz.p.get("quieto", false))
+	# 27/12: con `set` para no depender de la versión de Escudo3D (sala PtTapadera).
+	if bool(pz.p.get("caliente", false)) and ge.escudo != null:
+		ge.escudo.set("mantener_caliente", true)
 	ge.name = pz.id
 	pz.nodo = ge
 
