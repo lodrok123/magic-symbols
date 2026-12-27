@@ -90,6 +90,7 @@ func preparar(p_sala: Node3D, p_cam: Camera3D, jug: Node3D, entorno: Environment
 	_aliento = _motas(9, 0.8, Color(0.75, 0.82, 0.9, 0.055), 0.26, Vector3(0.0, 0.25, -0.5), Vector3(0.05, 0.03, 0.05))
 	(_aliento.draw_pass_1 as QuadMesh).material.set("albedo_texture", VfxKit3D.mancha())
 	actor = Actor.new()
+	actor.set("tamano", Actor.Tamano.ANTES)                            # 27/12: el jefe pasó a ×1,9, pero los planos y las posturas de esta escena están medidos con el animal a ×1,7
 	add_child(actor)
 	actor.call("montar")
 	a_capa.call(self)

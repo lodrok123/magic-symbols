@@ -31,7 +31,7 @@ const GRAFO_REDUCIDO: String = "reducido"
 ## Los estados que existen en el grafo reducido de los enemigos (A2). `lanzar*` = cualquier subestado de lanzar.
 ## `drown` (21/10, diario 231 + 238): el clip «Drowning» de los goblins. Lo pide `Combate3D._animar_ahogo` al hundirse; sin esta entrada el grafo reducido lo
 ## rechazaba (`motivo_prohibida`) y el goblin caía con la pose de muerte de siempre. El estado se llama como el rol (`Pj3D.estado_de("drown")` = «drown»).
-const ESTADOS_REDUCIDO: PackedStringArray = ["idle", "andar", "correr", "atacar", "lanzar", "golpeado", "muerto", "drown", "empujado", "levantarse", "mano_quemada", "expuesto", "resbalar", "trazar", "clavar", "quemarse", "aturdido", "agazapar", "saltar", "caer"]
+const ESTADOS_REDUCIDO: PackedStringArray = ["idle", "andar", "correr", "atacar", "lanzar", "golpeado", "muerto", "drown", "empujado", "levantarse", "mano_quemada", "expuesto", "resbalar", "trazar", "clavar", "quemarse", "aturdido", "agazapar", "saltar", "caer", "acechar", "ritual_roto", "huir", "asomar", "disparar", "retirada"]   # 27/12/2026: chamán y druida (AnimacionesChamanDruida)
 ## `agazapar`, `saltar` y `caer` (26/12): el salto del loberno (`LobernoSalto.animar`).
 ## `quemarse` y `aturdido` (16/12, Kimodo): se sacude el fuego al prenderse y se tambalea aturdido (`Combate3D._animar`; clips de ClipsFamilia.FUENTE_KIMODO_GOBLIN).
 ## `expuesto` y `resbalar` (28/10, E3): los clips del gólem de piedra (de rodillas con el núcleo a la vista; cae de espaldas sobre el hielo); los pide `Golem3D`.

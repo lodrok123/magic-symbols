@@ -136,6 +136,10 @@ static var INTERRUPCION_CONTINUO: float = 0.0
 ## 2,1 deja al guerrero a ≈ 2,6 u/s (antes ×1,0 ≈ 1,25 u/s): la jugadora anda a ~1,6 y corre a ~3,0. El clip de correr se acelera lo mismo (sin patinar). Patrulla (walk) sin cambios.
 static var CARRERA_GOBLIN: float = 2.1
 
+## 27/12/2026 (propuesta P1 de `docs/ANALISIS_COMBATE_2026-12-27.md`), APAGADA DE SERIE hasta que Pablo la juegue: el guerrero persigue CORRIENDO (`v_base("run")`, como el resto) y no con el
+## avance de andar (`walk02`, 0,31 u/s), con el que nunca alcanza a la jugadora.
+static var GUERRERO_CORRE: bool = false
+
 ## C3 (28/10): los ataques marcan antes en el suelo la zona que van a golpear (`AvisoAtaque3D`). `static var` para poder apagarlo desde un laboratorio.
 static var AVISAR_ATAQUES: bool = true
 

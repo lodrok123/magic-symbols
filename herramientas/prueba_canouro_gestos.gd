@@ -2,7 +2,8 @@ extends "res://herramientas/escenario_base.gd"
 ## 26/12/2026 · Los tres gestos nuevos del Canouro (C34 mordisco, C35 galope cojo, C36 apunta cojo) y su enganche al combate. Sin ventana:
 ##   tools\Godot_v4.7.2-stable_win64.exe --headless --fixed-fps 30 --path . --log-file <ruta absoluta>.log --script res://herramientas/prueba_canouro_gestos.gd
 ## Las «puntas» se miden sobre la PLANTA VISIBLE de cada pata (vértices de la piel), no sobre el hueso «FF»: en la mano derecha el hueso queda
-## 0,4 u por detrás de la mano que se ve. Unidades del combate (las de docs/conceptos/canouro_combate/hoy/clips.txt).
+## 0,4 u por detrás de la mano que se ve. Unidades de REFERENCIA: las del jefe a ×1,7 (docs/conceptos/canouro_combate/hoy/clips.txt), que es
+## con lo que se hicieron los gestos. Los clips se miden a ese tamaño (los umbrales en u no cambian); la sala, al tamaño real del combate.
 
 const Guion = preload("res://escenas/canouro_encuentro.gd")
 const Pulido = preload("res://presentacion/canouro_pulido.gd")
@@ -308,6 +309,8 @@ func _apunta() -> void:
 func _escenario() -> void:
 	kit_de_pruebas = false
 	seed(26)
+	var tamano_real: float = Guion.TAMANO_JEFE
+	Guion.TAMANO_JEFE = Guion.Tamano.ANTES
 	actor = load("res://presentacion/canouro_actor.gd").new()
 	root.add_child(actor)
 	actor.montar()
@@ -321,6 +324,7 @@ func _escenario() -> void:
 	_apunta()
 	actor.queue_free()
 	await process_frame
+	Guion.TAMANO_JEFE = tamano_real
 	await _combate()
 
 

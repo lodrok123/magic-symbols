@@ -45,6 +45,7 @@ func _initialize() -> void:
 	await _burbujas()
 	_botin()
 	await _clips_21_11()
+	await _metal_27_12()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 
@@ -76,6 +77,21 @@ func _clips_21_11() -> void:
 	await _pasos(g, Escudo3D.T_CONSUMO)
 	_ok("10.6 consumido: deja el bucle", e.estado == "quemado" and g.pj.animacion_actual != Escudo3D.ESTADO_BRAZO_ARDIENDO, "%s · %s" % [e.estado, g.pj.animacion_actual])
 
+
+## 27/12 (Pablo: «el chorro lo para el escudo»): la tapadera de metal no prende y la guardia del chorro. Lo demás del bloqueo, en prueba_bloqueo_escudos.gd.
+func _metal_27_12() -> void:
+	var g := _goblin(5, 3)
+	var e: Escudo3D = Escudo3D.equipar(g, true, Escudo3D.MATERIAL_METAL)
+	await _pasos(g, 0.2)
+	g.on_spell_hit(_rune("fire"), Vector3(0, 0, -1), _h("fire"))
+	await _pasos(g, 0.1)
+	_ok("11.1 metal: el fuego de frente se para con su golpe, sin prenderlo ni dañar", e.estado == "entero" and not e.tiene_papel("inflamable") and g.pj.animacion_actual == Escudo3D.ESTADO_BLOQUEO and g.health == g.vida_max, "%s · %s" % [e.estado, g.pj.animacion_actual])
+	for _i in range(20):
+		g.calentar(1.0 / 30.0, "fuego")
+		await process_frame
+	_ok("11.2 metal: con el chorro de frente aguanta tras el escudo", e.esta_aguantando() and e.ocupa_al_goblin() and g.pj.animacion_actual == Escudo3D.ESTADO_AGUANTA, g.pj.animacion_actual)
+	await _pasos(g, 0.5)
+	_ok("11.3 metal: cortado el chorro, suelta la guardia", not e.esta_aguantando() and g.pj.animacion_actual != Escudo3D.ESTADO_AGUANTA, g.pj.animacion_actual)
 
 ## F1 (29/10, PLAN_BASE_DATOS): el escudo que ARDE hasta quemarse marca `escudo_quemado` en su goblin y, al morir, además de su tabla suelta los jirones (`goblin_escudo`); uno roto a golpes no.
 func _botin() -> void:

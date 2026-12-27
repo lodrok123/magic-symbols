@@ -129,9 +129,10 @@ func _escenario() -> void:
 		await pasos("INICIO", 16)                     # 16/30 s ≈ el impacto
 		var d: float = g.actuacion.punta_garra(sk, true).y - c.global_position.y
 		var i_alto: float = g.actuacion.punta_garra(sk, false).y - c.global_position.y
-		_ok("b zarpazo %d barre con la mano %s" % [clip, "izquierda" if clip == 3 else "derecha"], (i_alto > d + 0.1) if clip == 3 else (d > i_alto + 0.1), "derecha %.3f u · izquierda %.3f u" % [d, i_alto])
+		var k: float = Guion.TAMANO_JEFE / Guion.Tamano.ANTES      # los umbrales en u del mundo se fijaron a ×1,7: crecen con el jefe
+		_ok("b zarpazo %d barre con la mano %s" % [clip, "izquierda" if clip == 3 else "derecha"], (i_alto > d + 0.1 * k) if clip == 3 else (d > i_alto + 0.1 * k), "derecha %.3f u · izquierda %.3f u" % [d, i_alto])
 		var cuerpo_z: float = (sk.global_basis * ((pintada["Body"] as Transform3D).origin - sk.get_bone_global_pose(sk.find_bone("Body")).origin)).dot(frente)
-		_ok("b zarpazo %d: el cuerpo entero avanza tras el golpe" % clip, cuerpo_z > 0.2, "%.3f u" % cuerpo_z)
+		_ok("b zarpazo %d: el cuerpo entero avanza tras el golpe" % clip, cuerpo_z > 0.2 * k,"%.3f u" % cuerpo_z)
 		await pasos("INICIO", 40)
 
 	# (f) la boca queda cerrada en PATRULLA aunque venga de un RUGIDO
@@ -186,11 +187,11 @@ func _escenario() -> void:
 		_ok("Alt+F7 deja el pulido en %s" % ("sí" if esperado else "no"), Pulido.ACTIVO == esperado)
 	Pulido.ACTIVO = true
 
-	# Alt+F9 cambia solo el cuerpo que se ve (1,7 ↔ 1,9) y lo devuelve; la cápsula no se entera
+	# Alt+F9 enseña el tamaño de antes (1,9 → 1,7, solo el cuerpo que se ve) y vuelve; la cápsula no se entera
 	var cuerpo: Node3D = pulido._cuerpo
 	var escala_0 := cuerpo.scale.y
 	var capsula_0: Vector2 = Vector2(c._col.shape.radius, c._col.shape.height)
-	for grande: bool in [true, false]:
+	for antes: bool in [true, false]:
 		var tecla := InputEventKey.new()
 		tecla.keycode = KEY_F9
 		tecla.alt_pressed = true
@@ -198,8 +199,8 @@ func _escenario() -> void:
 		Input.parse_input_event(tecla)
 		await process_frame
 		await process_frame
-		var esperada := escala_0 * (Pulido.TAMANO_GRANDE if grande else 1.0)
-		_ok("Alt+F9 deja el cuerpo a ×%s" % ("1,9" if grande else "1,7"), is_equal_approx(cuerpo.scale.y, esperada) and is_equal_approx(cuerpo.scale.x, esperada),
+		var esperada: float = escala_0 * (1.7 / 1.9 if antes else 1.0)
+		_ok("Alt+F9 deja el cuerpo a ×%s" % ("1,7" if antes else "1,9"),is_equal_approx(cuerpo.scale.y, esperada) and is_equal_approx(cuerpo.scale.x, esperada),
 			"%.4f (esperada %.4f)" % [cuerpo.scale.y, esperada])
 		_ok("  y la cápsula no cambia", Vector2(c._col.shape.radius, c._col.shape.height).is_equal_approx(capsula_0))
 	Pulido.TAMANO_VISTO = 1.0

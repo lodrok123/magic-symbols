@@ -12,6 +12,7 @@ extends Node3D
 ##          Retroceso lo devuelve a su valor de origen · el panel enseña los diez con su valor (el elegido va con «>»). Valen para los muros toon que nazcan después y para el vivo.
 ## Mayús+F12: PORT de la demo de gas 3D de three.js (presentacion/vfx/haz_gas/, HazGas): esfera → muro → nada. Dentro: ESPACIO chorro, C cámara, O obstáculo, 1-4 calidad, ratón orbita.
 ##          Con el elemento en AGUA (Z, antes o con el gas puesto) es el haz de gas en MODO AGUA (10/11): se aplasta contra la esfera o el muro de prueba y se reparte en lámina.
+## Ctrl+B (27/12/2026): modo CHAMÁN Y DRUIDA (laboratorios/lab_chaman_druida.gd): seta venenosa, dardo, impacto, polvo, llama del bastón, cura, sello y hojas, sello roto, escudos y aviso.
 ## El panel muestra fps, luces y partículas vivas (el mismo recuento que LabVfx3D._luces_y_particulas) y las teclas.
 ## Abrir: laboratorios/LabVfxComparativa3D.tscn y F6. Capturas: herramientas/captura_vfx_comparativa.gd.
 
@@ -23,6 +24,7 @@ const LabCastPointsVfx = preload("res://laboratorios/lab_cast_points_vfx.gd")   
 const LabCastLibro = preload("res://laboratorios/lab_cast_libro.gd")                       ## 9/12: Ctrl+L, modo CASTEO CON LIBRO (concepto: frente, arriba, suelo); LAB_CAST_LIBRO.cmd lo abre puesto
 const LabTexturasCurso = preload("res://laboratorios/lab_texturas_curso.gd")               ## 10/12: Ctrl+T, REVISIÓN de texturas del curso en fuego, agua y tierra (actual frente a candidatas)
 const LabGlifoSuelo = preload("res://laboratorios/lab_glifo_suelo.gd")                   ## 26/12: Ctrl+G, trampa del glifo de Suelo: la actual frente a tres versiones (fuego y agua)
+const LabChamanDruida = preload("res://laboratorios/lab_chaman_druida.gd")               ## 27/12: Ctrl+B, modo CHAMÁN Y DRUIDA
 const ESCENA_MURO: String = "res://presentacion/vfx/efectos/MuroFuego.tscn"
 const ESCENA_COLUMNA: String = "res://presentacion/vfx/efectos/ColumnaFuego.tscn"
 const ESCENA_MURO_TOON: String = "res://presentacion/vfx/toon/MuroFuegoToon.tscn"
@@ -268,10 +270,13 @@ func _process(delta: float) -> void:
 		# 7/12: con el modo de cast points, solo lo suyo (el panel entero tapa media pantalla)
 		_panel.text = ("fps %d · cámara %s (C cambia) · H oculta el panel · flechas / WASD andar" % [int(Engine.get_frames_per_second()), CAMARAS[camara_actual]] + LabCastPointsVfx.texto(self)
 			+ ("\nCÁMARA LIBRE: ratón dcho. gira · rueda acerca · central desplaza · teclado num. 4/6 gira, 8/2 sube/baja, 7/9 acerca/aleja, 5 repone" if camara_actual == CAMARAS.find("libre") else "")) if _panel_visible else ""
+	elif _panel != null and LabChamanDruida.de(self) != null:
+		# 27/12: con el modo de chamán y druida, solo lo suyo
+		_panel.text = ("fps %d · cámara %s (C cambia) · H oculta el panel · flechas andar · X limpia" % [int(Engine.get_frames_per_second()), CAMARAS[camara_actual]] + LabChamanDruida.texto(self).replace(" · ", "\n")) if _panel_visible else ""
 	elif _panel != null:
 		var lp: Array = luces_y_particulas()
 		_panel.text = ("fps %d · luces %d · partículas %d · efectos %d · cámara %s\n1 bola · 2 muro · 3 columna · 4 PARRILLA de los 7 elementos (con parrilla, 8 la rehace) · 5 muro toon · 6 columna toon · 7 bola toon · 0 diez muros · 9 diez toon · X limpia · F muro del haz · F12 masa de fuego (muro / esfera / nada) · Mayús+F12 GAS 3D (port de la demo: esfera / muro / nada) · C cámara · flechas andar · H panel\n%s"
-			% [int(Engine.get_frames_per_second()), lp[0], lp[1], _efectos.get_child_count(), CAMARAS[camara_actual], _texto_mandos_toon()] + _texto_param() + _texto_carga() + _texto_dummy() + _texto_gesto_camara() + "\nSupr congelado (CongeladoToy) · \\ arder (ArdiendoToy: cuerpo incandescente, lenguas, brasas y luz; el dummy con fuego también) · Insert placa de hielo" + "\n8 humo por regla (HumoRegla; con parrilla puesta, Mayús+8): %s (magma: %s)" % ["SÍ" if HumoRegla.hay_alguna() else "no", "sí" if HumoRegla.capas.get("magma", false) else "no"] + "\n. chispas tipo repo (ChispasRepo: rayo, electrificado, brasas de magma): %s · , electrificar un muñeco y una casilla de agua (arcos en su cápsula: %s)" % ["SÍ" if ChispasRepo.hay_alguna() else "no", "sí" if ChispasRepo.activa("electrificado_capsula") else "no"] + LabVientoVeneno.texto() + "\nCtrl+1 ᚠ copias · Ctrl+2 ᚢ rebote · Ctrl+3 nace un hijo (sello: el elemento de Z) — efectos comunes de glifo (GlifoComunVfx)" + LabImpactosEffekseer.texto(self) + LabBloquesVfx.texto(self) + LabCastPointsVfx.texto(self) + LabTexturasCurso.texto(self) + LabGlifoSuelo.texto(self)) if _panel_visible else ""
+			% [int(Engine.get_frames_per_second()), lp[0], lp[1], _efectos.get_child_count(), CAMARAS[camara_actual], _texto_mandos_toon()] + _texto_param() + _texto_carga() + _texto_dummy() + _texto_gesto_camara() + "\nSupr congelado (CongeladoToy) · \\ arder (ArdiendoToy: cuerpo incandescente, lenguas, brasas y luz; el dummy con fuego también) · Insert placa de hielo" + "\n8 humo por regla (HumoRegla; con parrilla puesta, Mayús+8): %s (magma: %s)" % ["SÍ" if HumoRegla.hay_alguna() else "no", "sí" if HumoRegla.capas.get("magma", false) else "no"] + "\n. chispas tipo repo (ChispasRepo: rayo, electrificado, brasas de magma): %s · , electrificar un muñeco y una casilla de agua (arcos en su cápsula: %s)" % ["SÍ" if ChispasRepo.hay_alguna() else "no", "sí" if ChispasRepo.activa("electrificado_capsula") else "no"] + LabVientoVeneno.texto() + "\nCtrl+1 ᚠ copias · Ctrl+2 ᚢ rebote · Ctrl+3 nace un hijo (sello: el elemento de Z) — efectos comunes de glifo (GlifoComunVfx)" + LabImpactosEffekseer.texto(self) + LabBloquesVfx.texto(self) + LabCastPointsVfx.texto(self) + LabTexturasCurso.texto(self) + LabGlifoSuelo.texto(self) + LabChamanDruida.texto(self)) if _panel_visible else ""
 
 
 ## 24/11 (sesión HECHIZOS): EFECTOS COMUNES DE GLIFO (GlifoComunVfx), sin hechizo debajo: aquí se juzga solo cómo se ven.
@@ -319,6 +324,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if LabTexturasCurso.de(self) != null:
 			LabTexturasCurso.alternar(self)                                                          # no conviven (las dos cambian la cámara y esconden el mapa)
 		LabGlifoSuelo.alternar(self)
+		return
+	if tecla.ctrl_pressed and tecla.keycode == KEY_B:                                                  # 27/12: modo chamán y druida
+		LabChamanDruida.alternar(self)
+		return
+	var modo_cd: Node = LabChamanDruida.de(self)
+	if modo_cd != null and not tecla.ctrl_pressed and bool(modo_cd.call("tecla", tecla)):
 		return
 	var modo_gs: Node = LabGlifoSuelo.de(self)
 	if modo_gs != null and not tecla.ctrl_pressed and bool(modo_gs.call("tecla", tecla)):

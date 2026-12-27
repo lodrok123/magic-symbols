@@ -23,6 +23,8 @@ func receta() -> Dictionary:
 		r["pequeno"] = (self as Limo3D).pequeno
 	elif self is Golem3D:
 		r["clase"] = "golem"
+	elif self is Druida3D:                  # 27/12: antes que Chaman3D, del que hereda
+		r["clase"] = "druida"
 	elif self is Chaman3D:
 		r["clase"] = "chaman"
 	elif elemental:
@@ -52,6 +54,8 @@ static func recrear(r: Dictionary, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz
 			c = Golem3D.invocar_golem(p_mundo, pos, p_jugador, p_lanz)
 		"chaman":
 			c = Chaman3D.invocar_chaman(p_mundo, pos, p_jugador, p_lanz)
+		"druida":
+			c = Druida3D.invocar_druida(p_mundo, pos, p_jugador, p_lanz)
 		"elemental":
 			c = invocar_elemental(p_mundo, p_jugador, p_lanz, pos)
 		"elemental_jefe":
@@ -268,7 +272,7 @@ func _chaman_cerca() -> Node3D:
 	if not is_inside_tree():
 		return null
 	for n in get_tree().get_nodes_in_group("combate3d"):
-		if n is Chaman3D and not (n as Combate3D).muerto and (n as Node3D).position.distance_to(position) <= RADIO_PROTEGE_CHAMAN:
+		if n is Chaman3D and not (n is Druida3D) and not (n as Combate3D).muerto and (n as Node3D).position.distance_to(position) <= RADIO_PROTEGE_CHAMAN:      # 27/12: al druida no lo cubren
 			return n as Node3D
 	return null
 
@@ -470,6 +474,14 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		escudo.cubrirse(direccion)  # 21/11 (Pablo: «que se gire a cubrirse»): le dieron por la espalda o el costado: se gira y pone el escudo de cara al golpe
 	if objetivo == null and jugador != null and not muerto and _ve(RADIO_SOLTAR):
 		objetivo = jugador          # un golpe te hace mirar a quien viene
+
+## 27/12/2026: el haz sostenido avisa cada fotograma a lo que toca (`HechizoVivo._registrar_calor` / `Lanzador3D._calentar_tocados`). Al goblin solo le importa si lleva un escudo activo
+## y la jugadora le queda de frente: entonces planta la guardia tras el escudo (`Escudo3D.aguantar`). No calienta nada: el metal que se pone al rojo está sin decidir.
+func calentar(segundos: float, elemento: String) -> void:
+	if escudo == null or not is_instance_valid(escudo) or jugador == null or not is_instance_valid(jugador):
+		return
+	if escudo.esta_activo() and escudo.es_de_frente(position - jugador.position):
+		escudo.aguantar(segundos, elemento)
 
 ## ¿Le cubre el escudo de lo que viaja en `direccion`, sin que el escudo lo «reciba»? Consulta pura (no cuenta bloqueo ni prende nada). La usa el daño por pulsos de
 ## una zona (`HechizoVivo.pulso_plasma`), que no pasa por `on_spell_hit`: lo que deja el impacto que el escudo paró (el campo de llamas) tampoco le llega al goblin.

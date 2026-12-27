@@ -4,7 +4,8 @@ extends "res://herramientas/escenario_base.gd"
 ##   2 · el ritual de CURAR de verdad: va, traza, la onda cura CURA_RITUAL al herido (sin pasar de su máximo) y no da escudos; si el VIENTO (interrumpe) o un golpe lo cortan trazando, no cura.
 ##   3 · ATAQUE: flecha si ella se mueve y la ve; bola solo si lleva ≥ 2 s casi quieta (< 1 u) o no la ve; una flecha real tarda ≈ d / 9 s, hace 4 de daño y deja una pila de veneno.
 ##   4 · VENENO QUE SE ACUMULA: tope 3 pilas, dps = 2 × pilas, cada pila dura 4 s por su cuenta; el veneno NUNCA baja la vida de 1 (pilas ni veneno de ambiente); el antídoto quita las pilas.
-##   5 · ANTÍDOTO: la tabla `chaman` lo suelta con probabilidad ≈ 50 % (semilla fija) y al morir cae al suelo de verdad.
+##   5 · ANTÍDOTO: desde el 27/12 lo suelta la tabla `druida` (≈ 50 %, semilla fija) y ya no la del chamán; al morir un druida cae al suelo de verdad.
+##   27/12: la sección 3 (ataque) se pasa con `Chaman3D.CHAMAN_APOYO = false` (el chamán de serie ya no ataca; su apoyo lo mira prueba_chaman_combate).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_chaman_v2.gd
 
 const RUTA_SALA: String = "res://escenas/PruebaSalaChaman.tscn"
@@ -152,6 +153,7 @@ func _escenario() -> void:
 
 	# ---- 3 · ataque ---------------------------------------------------------------------------------------------------
 	print("--- 3 · flecha o bola")
+	Chaman3D.CHAMAN_APOYO = false
 	_ch.quieto = true
 	_ch._cd_flecha = 0.0
 	_ch._cd_bola = 0.0
@@ -230,6 +232,8 @@ func _escenario() -> void:
 	_ch.c_estado = "vigila"
 	_ch.quieto = true
 
+	Chaman3D.CHAMAN_APOYO = true
+
 	# ---- 4 · veneno que se acumula ------------------------------------------------------------------------------------------
 	print("--- 4 · pilas de veneno")
 	_jugadora(Vector2i(12, 4))
@@ -306,32 +310,38 @@ func _escenario() -> void:
 	# ---- 5 · el antídoto del chamán -------------------------------------------------------------------------------------------
 	print("--- 5 · antídoto")
 	Botin.tirada_forzada = 0.3
-	var con_a: bool = _lista_tiene(Botin.tirar("chaman"), "antidoto")
+	var con_a: bool = _lista_tiene(Botin.tirar("druida"), "antidoto")
 	Botin.tirada_forzada = 0.7
-	var sin_a: bool = not _lista_tiene(Botin.tirar("chaman"), "antidoto")
+	var sin_a: bool = not _lista_tiene(Botin.tirar("druida"), "antidoto")
 	Botin.tirada_forzada = -1.0
-	_ok("5.1 la tabla `chaman`: con tirada 0,3 suelta antídoto y con 0,7 no", con_a and sin_a)
+	_ok("5.1 la tabla `druida`: con tirada 0,3 suelta antídoto y con 0,7 no", con_a and sin_a)
 	seed(20261106)
 	var n_ant: int = 0
 	var n_pluma: int = 0
+	var n_ant_chaman: int = 0
 	var n: int = 4000
 	for _i in range(n):
 		var lista: Array = Botin.tirar("chaman")
 		if _lista_tiene(lista, "antidoto"):
+			n_ant_chaman += 1
+		if _lista_tiene(Botin.tirar("druida"), "antidoto"):
 			n_ant += 1
 		if _lista_tiene(lista, "pluma_chaman"):
 			n_pluma += 1
 	var frac: float = float(n_ant) / float(n)
 	_ok("5.2 en %d muertes (semilla fija) cae en el %.1f %% (esperado 50 ± 3)" % [n, frac * 100.0], frac > 0.47 and frac < 0.53)
+	_ok("5.2b el chamán ya no suelta antídoto", n_ant_chaman == 0, "(%d)" % n_ant_chaman)
 	_ok("5.3 la pluma sigue en su 50 %% (%.1f %%)" % (100.0 * float(n_pluma) / float(n)), float(n_pluma) / float(n) > 0.47 and float(n_pluma) / float(n) < 0.53)
-	_ok("5.4 el objeto existe y la BD lo ve como fuente del chamán", Objetos.CONSUMIBLES.has("antidoto") and BD.fuentes_de("antidoto").any(func(f: Variant) -> bool: return String((f as Dictionary)["fuente"]) == "enemigo" and String((f as Dictionary)["de"]) == "chaman"))
+	_ok("5.4 el objeto existe y la BD lo ve como fuente del druida", Objetos.CONSUMIBLES.has("antidoto") and BD.fuentes_de("antidoto").any(func(f: Variant) -> bool: return String((f as Dictionary)["fuente"]) == "enemigo" and String((f as Dictionary)["de"]) == "druida"))
 	# muerte de verdad
 	Botin.tirada_forzada = 0.1
-	_ch.quieto = false
-	_ch.receive_damage(1000.0)
+	var dr: Druida3D = Druida3D.invocar_druida(maqueta as Node3D, _ch.position + Vector3(1.0, 0.0, 0.0), _j, lanzador)
+	await avanzar(3)
+	if dr != null:
+		dr.receive_damage(1000.0)
 	await avanzar(5)
 	Botin.tirada_forzada = -1.0
-	_ok("5.5 el chamán muere y deja un antídoto en el suelo", _ch.muerto and maqueta.find_child("Botin_antidoto*", true, false) != null)
+	_ok("5.5 el druida muere y deja un antídoto en el suelo", dr != null and dr.muerto and maqueta.find_child("Botin_antidoto*", true, false) != null)
 
 
 ## Teletransporta a la jugadora `d` u (como `colocar_jugador`, pero relativo).

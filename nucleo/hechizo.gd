@@ -106,6 +106,12 @@ static var HAZ_SOSTENIDO_MAX: float = 4.0           ## casillas: el largo pedido
 static var HAZ_SOSTENIDO_TINTA_S: float = 0.5       ## fracción del coste de la página (sin sobrecarga) que se cobra por segundo sostenido
 static var HAZ_SOSTENIDO_MAX_S: float = 3.0         ## s de sostén como máximo; luego se corta
 static var HAZ_SOSTENIDO_PASO_S: float = 0.25       ## s entre un dibujo del haz y el siguiente (el VFX no se actualiza en sitio: cada paso lo vuelve a emitir con el largo nuevo)
+## 27/12/2026 (Pablo: la flecha es la solución a distancia, el haz es de corto alcance con daño sostenido y el muro la defensa; «reduciría el haz a la mitad de lo que está ahora, al igual que sus
+## incrementos»). APAGADO DE SERIE: con `HAZ_CORTO` apagado nada cambia. SOLO acorta el haz de la jugadora (`haz_de_jugadora`): la trampa dragón, el aliento del jefe y demás haces ajenos, como siempre.
+static var HAZ_CORTO: bool = false                   ## el interruptor
+static var HAZ_CORTO_FACTOR: float = 0.5             ## multiplica la base, el incremento por ᛁ y el tope del alcance (y `HAZ_SOSTENIDO_MAX`)
+static var HAZ_DANO_SOSTENIDO_S: float = 12.0        ## puntos por segundo que reciben los enemigos dentro del haz mientras se sostiene, con una ᛁ
+static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO de efecto de cada ᛁ de más (`HAZ_CALOR_POR_GLIFO`) en todo lo que el haz acumula al sostenerlo (daño, calor, agua): ×1 · ×1,5 · ×2 (`mult_efecto_haz`)
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
 const HAZ_DURA_S: float = 0.9                 ## s que se ve el haz (+ `permanencia`)
 ## 6/11/2026 · decisión de Pablo («sí, haz de púas»): elementos SÓLIDOS que SÍ hacen haz con ᛁ. El 29/10 los sólidos quedaron fuera (una ᛁ de tierra o de hielo era un bloque ancho o largo,
@@ -396,9 +402,29 @@ var alcance_haz: float:
 			return 0.0
 		if haz_alcance_fijo > 0.0:
 			return haz_alcance_fijo                     # 10/12: el haz sostenido pide su largo de este paso (ver `HAZ_SOSTENIDO_*`); sin él, el de las ᛁ
-		return clampf(HAZ_ALCANCE_BASE + HAZ_ALCANCE_POR_GLIFO * float(maxi(glifos_linea() - 1, 0)), 0.0, minf(HAZ_ALCANCE_MAX, LIM_DISTANCIA))
+		var k: float = factor_haz()                     # 27/12: 1.0 salvo el haz de la jugadora con `HAZ_CORTO`
+		return clampf((HAZ_ALCANCE_BASE + HAZ_ALCANCE_POR_GLIFO * float(maxi(glifos_linea() - 1, 0))) * k, 0.0, minf(HAZ_ALCANCE_MAX * k, LIM_DISTANCIA))
 ## 10/12 · HAZ SOSTENIDO: largo (casillas) que se le pide al haz en este paso; ≤ 0 = el de las ᛁ. Solo lo pone `Lanzador3D` en una COPIA del hechizo (`copiar()` lo lleva).
 var haz_alcance_fijo: float = -1.0
+## 27/12/2026: este hechizo lo lanza la jugadora desde su mano. Se pide expresamente (`Lanzador3D.receta_de_ficha` y `hechizo_de`; los hijos lo heredan): lo que construye una trampa, un jefe o un objeto
+## no lo lleva y por eso `HAZ_CORTO` no lo toca. `copiar()` lo lleva.
+var haz_de_jugadora: bool = false
+
+
+## 27/12/2026: ¿le toca a este haz la regla del haz corto?
+func es_haz_corto() -> bool:
+	return HAZ_CORTO and haz_de_jugadora
+
+
+## 27/12/2026: el factor de alcance de este haz (1.0 si no es de la jugadora o el interruptor está apagado).
+func factor_haz() -> float:
+	return HAZ_CORTO_FACTOR if es_haz_corto() else 1.0
+
+
+## 27/12/2026: por cuánto multiplican las ᛁ de más lo que el haz acumula al sostenerlo (daño, calor y agua). Sin `HAZ_CORTO`, o en un haz ajeno, ×1 · ×2 · ×3; con el haz corto, ×1 · ×1,5 · ×2.
+func mult_efecto_haz() -> float:
+	var k: float = HAZ_CORTO_FACTOR_EFECTO if es_haz_corto() else 1.0
+	return 1.0 + HAZ_CALOR_POR_GLIFO * k * float(maxi(glifos_linea() - 1, 0))
 var forma: String = "x_mano"           ## nombre derivado: x_mano | alto | abajo (un haz siempre sale con la mano al frente)
 var cast_point: String = ""            ## id de la variación de CastPoints para esa forma
 var niveles: int = 1

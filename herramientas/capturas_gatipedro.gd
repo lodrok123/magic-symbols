@@ -45,7 +45,7 @@ func _escenario() -> void:
 	puzles = maqueta.get_node("Puzles")
 	for g in sala.gatos():
 		gatos[g.apodo] = g
-	_ok("están los cuatro gatos", gatos.size() == 4, str(gatos.keys()))
+	_ok("están los cinco gatos", gatos.size() == 5, str(gatos.keys()))
 	await avanzar_s(3.0)                 # que se vaya el rótulo de la entrada
 	maqueta.set("_hud_oculto", true)     # el texto de ayuda de la cámara (Mayús+Fin)
 	var texto_cam: CanvasItem = maqueta.get("_hud_cp") as CanvasItem

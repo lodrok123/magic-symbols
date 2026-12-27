@@ -127,6 +127,16 @@ func agarrar(si: bool, mezcla: float = 0.12) -> void:
 		peso_agarre = 1.0 if si else 0.0
 
 
+## 27/12/2026: desliza la pieza por su eje (+Z del hueso) para que la mano la coja a `distancia` de la punta en vez de a `de_serie` (solo el modo agarrado).
+var _desliz: float = 0.0
+
+
+func poner_agarre(distancia: float, de_serie: float) -> void:
+	var nuevo: float = de_serie - distancia
+	_transform_mano.origin.z += nuevo - _desliz
+	_desliz = nuevo
+
+
 ## Escala de la pieza en el mundo: la del hueso (esqueleto y personaje) por la suya propia.
 func _escala_mundo() -> float:
 	return (esqueleto.global_transform * esqueleto.get_bone_global_pose(hueso)).basis.get_scale().y * _escala_local

@@ -14,12 +14,14 @@ const COLOR_ROTO: Color = Color(0.9, 0.5, 0.2)
 const T_ROTURA: float = 0.45                    ## s mínimos que dura el escudo roto en pantalla (5/11: ahora espera a que su vfx acabe de deshojarse, con tope T_ROTURA_MAX)
 const T_ROTURA_MAX: float = 2.6
 
+static var ESCUDO_BURBUJA: bool = true          ## 27/12/2026: se ve como burbuja con hojas (`EscudoBurbujaVfx`); false = la barrera de antes. La regla no cambia.
+
 var combate: Combate3D = null
 var vida: float = VIDA
 var vida_max: float = VIDA
 var estado: String = "activo"                   ## activo · roto · quemado
 var absorbidos: float = 0.0                     ## daño total absorbido (pruebas)
-var barrera: NaturalezaBarreraToy = null        ## el aspecto (hierba, hojas, cúpula): ver NaturalezaBarreraToy
+var barrera: Node3D = null                      ## el aspecto: EscudoBurbujaVfx o NaturalezaBarreraToy (misma API: montar, poner_vida, golpe, romper, terminada)
 var _t: float = 0.0
 var _t_rotura: float = 0.0
 
@@ -46,7 +48,7 @@ func activo() -> bool:
 
 func _construir() -> void:
 	# 5/11: ya no es una burbuja lisa: anillo de hierba a los pies, hojas que giran y una cúpula tenue (NaturalezaBarreraToy). La lógica (absorber, vida, roto) es la de siempre.
-	barrera = NaturalezaBarreraToy.new()
+	barrera = EscudoBurbujaVfx.new() if ESCUDO_BURBUJA else NaturalezaBarreraToy.new()
 	barrera.name = "Barrera"
 	add_child(barrera)
 	barrera.montar(combate.altura)

@@ -9,10 +9,12 @@ extends Node3D
 ##
 ## Dos estados, y los manda el SUELO de su casilla: SECA (blanca, repele) y DILUIDA (pasta gris, deja cruzar). Diluida = su casilla está mojada o es
 ## agua; seca = no. Le llega el agua por cualquier vía (hechizo, estornudo del gato, agua del mapa) y el fuego la vuelve a secar (la evapora).
-## No bloquea ni a Mid ni a los hechizos.
+## No bloquea ni a Mid ni a los hechizos. Al Gatipedro, seca, le cierra la casilla entera como una pared (27/12): por eso hay granos
+## sueltos por toda ella.
 
 const QUIMICA := preload("res://mundo/quimica_entorno_3d.gd")
 const GRUPO: String = "sal_nivel"
+const ALTO_FUEGO: float = 2.0                  ## u sobre el suelo a las que el fuego que pasa aún la seca
 const COLOR_SECA: Color = Color(0.96, 0.95, 0.92)
 const COLOR_DILUIDA: Color = Color(0.2, 0.22, 0.26)
 const COLOR_PIEDRA: Color = Color(0.46, 0.44, 0.42)
@@ -23,6 +25,22 @@ var forma: String = "cuenco"              ## "cuenco" o "ranura"
 var dir_txt: String = "n"
 var diluida: bool = false
 var _mat_sal: StandardMaterial3D = null
+var _lanzador: Node = null                ## de quién cuelgan los hechizos en vuelo (ver `_physics_process`)
+
+
+## Un hechizo de fuego que le pasa por encima la seca (27/12): la sal está a ras de suelo y una flecha vuela por arriba sin tocarla, así que
+## el contacto de los hechizos no la alcanzaba. Solo mira mientras está diluida, y no para el hechizo.
+func _physics_process(_delta: float) -> void:
+	if _lanzador == null or not is_instance_valid(_lanzador):
+		_lanzador = get_tree().get_first_node_in_group("spellcaster")
+		if _lanzador == null:
+			return
+	for h in _lanzador.get_children():
+		if h is HechizoVivo and (h as HechizoVivo).activo and (h as HechizoVivo).elemento in ["fuego", "magma"]:
+			var p: Vector3 = (h as HechizoVivo).p
+			if Terreno3D.celda_de(p) == celda and absf(p.y - global_position.y) <= ALTO_FUEGO:
+				recibir_fuego(p, "vuelo")
+				return
 
 
 func _ready() -> void:
@@ -58,6 +76,7 @@ func _al_cambiar_estado(c: Vector2i, _estado: String, _si: bool) -> void:
 ## Lee el suelo de su casilla y se pone como le toque.
 func actualizar() -> void:
 	var mojada: bool = Terreno3D.es_agua(celda) or (Terreno3D.estados != null and Terreno3D.estados.tiene(celda, EstadosSuelo3D.MOJADA))
+	set_physics_process(mojada)
 	if mojada != diluida:
 		diluida = mojada
 		PlayLog.event("sal", {"celda": [celda.x, celda.y], "diluida": diluida})
@@ -95,6 +114,7 @@ func _montar() -> void:
 	piedra.albedo_color = COLOR_PIEDRA
 	piedra.roughness = 0.95
 	var lado: float = Terreno3D.casilla
+	_montar_esparcida(lado)
 	if forma == "ranura":
 		_montar_reguero(lado)
 		rotation.y = PI * 0.5 if dir_txt in ["e", "o"] else 0.0
@@ -121,6 +141,27 @@ func _montar() -> void:
 		var a: float = TAU * float(i) / 8.0
 		_cristal(0.08, Vector3(cos(a) * 0.34, 0.18, sin(a) * 0.34), float(i))
 	_cristal(0.1, Vector3(0.0, 0.38, 0.0), 0.5)
+
+
+## Granos sueltos por toda la casilla: es lo que el gato no pisa.
+func _montar_esparcida(lado: float) -> void:
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 2712 + celda.x * 31 + celda.y
+	var grano := BoxMesh.new()
+	grano.size = Vector3(0.03, 0.012, 0.03)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = grano
+	mm.instance_count = 420
+	for i in range(mm.instance_count):
+		var b := Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3.ONE * azar.randf_range(0.5, 1.5))
+		mm.set_instance_transform(i, Transform3D(b, Vector3(lado * azar.randf_range(-0.49, 0.49), 0.008, lado * azar.randf_range(-0.49, 0.49))))
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "Esparcida"
+	mi.multimesh = mm
+	mi.material_override = _mat_sal
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 ## La raya de sal echada en el suelo: a ras (menos de 3 cm), de bordes irregulares y con granos sueltos alrededor. De pared a pared de su casilla.

@@ -123,6 +123,13 @@ const FUENTE_CLIPS_UAL2: Dictionary = {
 	"ruta": RUTA_CLIPS_UAL2, "referencia": "Idle_FoldArms", "alinear_extra": DEDOS_ALINEAR, "clips": {
 		"UAL_AbrirCofrePequeno": "Chest_Open", "UAL_Romper": "Consume",
 	}}
+## BLOQUEO CON ESCUDO DEL GOBLIN (27/12/2026, Pablo: «crea animaciones de bloqueo para el escudo de madera y el de metal»): tres clips de UAL 2 como materia prima; los cuatro
+## clips de bloqueo (uno de golpe y uno de aguante por material) los construye `Escudo3D.preparar_bloqueo` sobre estos. Los nombres de destino no contienen ninguna clave de
+## Pj3D.SINONIMOS (lo comprueba herramientas/prueba_bloqueo_escudos.gd). Sin `alinear_extra`: el goblin no tiene dedos.
+const FUENTE_UAL2_ESCUDO: Dictionary = {
+	"ruta": RUTA_CLIPS_UAL2, "referencia": "Idle_FoldArms", "bucle": ["Idle_Shield"], "clips": {
+		"esc_para": "Shield_OneShot", "esc_aguanta": "Idle_Shield", "esc_agazapa": "Shield_Dash",
+	}}
 ## SURGIR (12/11): el único clip de Mixamo que se añade al fantasma (el mouro sale del pozo, `MouroEspectro3D`) y a las dos ánimas de la Santa Compaña (la repuesta sale de la tierra,
 ## `SantaCompana3D`) es el de levantarse del suelo (Getting_Up, rol `cast_surgir` de `Pj3D.SINONIMOS`).
 const FUENTE_MIXAMO_SURGIR: Dictionary = {
@@ -158,7 +165,7 @@ const EXTRAS: Dictionary = {
 	"chibi_elf_v2": [FUENTE_CLIPS_JUGADORA, FUENTE_CLIPS_CARGA],
 	# 5/11: alternativas de Mixamo (ver FUENTE_MIXAMO_*). Los goblins tienen el rig de Meshy de 27 huesos (sin dedos ni Toe_End): se copian los huesos que tienen.
 	"goblin_archer_chibi": [FUENTE_MIXAMO_GOBLIN, FUENTE_KIMODO_GOBLIN],       # 16/12: + los de Kimodo (quemarse, aturdido, golpe…)
-	"goblin_warrior_chibi": [FUENTE_MIXAMO_GOBLIN, FUENTE_KIMODO_GOBLIN],
+	"goblin_warrior_chibi": [FUENTE_MIXAMO_GOBLIN, FUENTE_KIMODO_GOBLIN, FUENTE_UAL2_ESCUDO],   # 27/12: + los de bloquear con escudo (el espadachín comparte GLB)
 	"marimanta": [FUENTE_MIXAMO_ANCIANA],
 	"alchemist_elf": [FUENTE_MIXAMO_NPC],
 	"elemental_bosque": [FUENTE_ELEMENTAL_SENTADO],        # 1/12: sentado y levantarse del jefe (ver FUENTE_ELEMENTAL_SENTADO)

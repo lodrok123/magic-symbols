@@ -6,10 +6,14 @@ const CUERPO = preload("res://presentacion/canouro_mandibula.res")
 const LIB = preload("res://presentacion/canouro_acciones.res")
 const PIEL = preload("res://presentacion/canouro_cabana.gdshader")
 const MODELO: String = "canouro_jefe"
-const ALTO: float = 1.07 * 1.7                                    ## el tamaño del combate
+const Tamano = preload("res://presentacion/canouro_tamano.gd")
+static var ALTO: float:                                           ## u de alto: el tamaño del combate
+	get:
+		return 1.07 * Tamano.JEFE
 const OJOS: Array = [Vector3(-0.055, 0.375, 0.499), Vector3(-0.014, 0.375, 0.518)]   ## en la malla en reposo (la cabeza va girada)
 const RADIO_OJO: float = 0.017
 
+var tamano: float = Tamano.JEFE                                   ## × el modelo. Una escena con planos medidos a otro tamaño lo pone antes de montar()
 var pj: Pj3D = null
 var sk: Skeleton3D = null
 var ap: AnimationPlayer = null
@@ -26,7 +30,7 @@ func montar() -> void:
 	pj = Pj3D.new()
 	add_child(pj)
 	pj.cargar(MODELO)
-	pj.set_alto(ALTO)
+	pj.set_alto(1.07 * tamano)
 	pj.apagar_sombra()
 	pj.set_process(false)
 	if pj.arbol() != null:

@@ -362,11 +362,12 @@ const CLAVES: Dictionary = {
 	# 27/12: la sal que espanta al Gatipedro (objetos/sal_3d.gd) y su jaula (objetos/jaula_gato_3d.gd).
 	"sal": {"forma": "s:cuenco|ranura", "dir": "s:n|e|s|o"},
 	"jaula": {"dir": "s:n|e|s|o"},
-	"goblin_escudo": {"quieto": "b"},
+	"goblin_escudo": {"quieto": "b", "material": "s:madera|metal"},      # 27/12: `material=metal` = espadachín con la tapadera (no arde)
 	"goblin": {"quieto": "b", "ardiendo": "b"},      # 8/12: goblin guerrero plano; `ardiendo=si` nace ardiendo (Combate3D.arde_siempre)
 	# B1 de PLAN_COMBATE (22/11): guerrero con coraza de elemento (`CorazaElemento3D`); de serie, de barro (la rompe la tierra).
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
 	"chaman": {"quieto": "b"},
+	"druida": {"quieto": "b"},              # 27/12: goblin del veneno (Druida3D)
 	"asesino": {"quieto": "b"},             # 1/12: goblin asesino (Combate3D.invocar_asesino)
 	"loberno": {"quieto": "b"},             # 5/12: loberno que SALTA (Combate3D.invocar_loberno, enemigos/loberno_salto.gd)
 	"elemental_jefe": {"quieto": "b", "epiteto": "nombre", "nombre": "nombre", "secuencia": "b", "aparicion": "s:suelo|muerte|dormido|sentado", "cierra": "celdas", "fila": "f", "radio": "f"},       # 1/12: el elemental del bosque como JEFE (Combate3D.invocar_elemental_jefe, enemigos/elemental_jefe.gd)

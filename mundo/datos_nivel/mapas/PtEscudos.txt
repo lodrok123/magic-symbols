@@ -1,0 +1,76 @@
+###################
+###################
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+#############..####
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+####..#############
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###.............###
+###......S......###
+###.............###
+###################
+###################
+; ======================================================================================================================
+;  PtEscudos (27/12/2026) · NIVEL HECHO A MANO para ver las ANIMACIONES DE BLOQUEO de los escudos del goblin (madera y metal). De abajo (inicio) arriba, cuatro zonas separadas por un muro con un paso:
+;    1 «Madera»: un goblin con el escudo de madera, quieto · 2 «Metal»: un espadachín con la tapadera, quieto · 3 «Los dos»: uno de cada, quietos · 4 «Moviéndose»: uno de cada, con su IA
+;  Flecha: el golpe. Haz sostenido de frente: aguanta (la madera, con agua o tierra: con fuego prende y se quema el brazo). Alt+F5 compara con el bloqueo de antes (nodo Escudos de la escena).
+; ======================================================================================================================
+; # pared · . suelo · S inicio
+;
+; zona 1,1..17,47 cueva mezcla=0.8 rotulo=PtEscudos
+;
+; camara 2,33..16,47
+; camara 2,23..16,33
+; camara 2,13..16,23
+; camara 2,1..16,13
+;
+; pieza inicio entrada 9 45
+;
+; pieza madera1 goblin_escudo 9 37 quieto=si
+; pieza metal2 goblin_escudo 9 27 quieto=si material=metal
+; pieza madera3 goblin_escudo 7 17 quieto=si
+; pieza metal3 goblin_escudo 11 17 quieto=si material=metal
+; pieza madera4 goblin_escudo 7 5
+; pieza metal4 goblin_escudo 11 5 material=metal
+;
+; zona 3,34..15,46 cueva mezcla=0.5 nombre=pt_escudos_madera rotulo=1._Madera
+; zona 3,24..15,32 cueva mezcla=0.5 nombre=pt_escudos_metal rotulo=2._Metal
+; zona 3,14..15,22 cueva mezcla=0.5 nombre=pt_escudos_los_dos rotulo=3._Los_dos
+; zona 3,2..15,12 cueva mezcla=0.5 nombre=pt_escudos_moviendose rotulo=4._Moviéndose

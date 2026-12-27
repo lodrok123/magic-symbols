@@ -290,8 +290,11 @@ func _contacto_lengua() -> void:
 		g.necesidades.sumar_miedo("llama_pequena", "lengua_calor:%d" % _calor_contado)
 		g.necesidades.olvidar("lengua_calor:%d" % _calor_contado)
 	if sal.x >= 0:
-		g._sal_sitios[sal] = true
-		g.tocar_sal()
+		if g._sal_sitios.has(sal):               # ya la conoce: recoge la lengua sin más susto
+			Sfx3D.play(g, "chapoteo")
+			PlayLog.event("gatipedro_rechaza_sal", {"celda": [sal.x, sal.y], "lengua": true})
+		else:
+			g.tocar_sal(false, sal)
 		return
 	if not g._hay_mid():
 		return
@@ -324,6 +327,25 @@ func intentar_estornudo(objetivo: Vector3) -> bool:
 	d.y = 0.0
 	if g._fuego_cerca < 1 or g._fuego_cerca >= F.CASILLAS_MURO_FUEGO or d.length() > F.ESTORNUDO_ALCANCE or d.length() < 0.05:
 		return false
+	if not g.arbitro.pedir("estornudo", _iniciar_estornudo.bind(d.normalized()), g._limpiar.bind("estornudo")):
+		return false
+	g._recarga["estornudo"] = F.ESTORNUDO_RECARGA
+	return true
+
+
+## Para abrirse paso entre la sal estando acorralado: sin las condiciones de la llama pequeña, solo agua y recarga.
+func puede_estornudar_sal() -> bool:
+	return _libre("estornudo", Gatopedro3D.ESTORNUDO_ACTIVO) and g.agua >= F.ESTORNUDO_COSTE_AGUA
+
+
+func intentar_estornudo_sal(objetivo: Vector3) -> bool:
+	if not puede_estornudar_sal():
+		return false
+	var d: Vector3 = objetivo - g.position
+	d.y = 0.0
+	if d.length() > F.ESTORNUDO_ALCANCE or d.length() < 0.05:
+		return false
+	g.arbitro.acabar("huida")                    # es su salida: deja de huir para estornudar (un impacto o más sal lo cortan)
 	if not g.arbitro.pedir("estornudo", _iniciar_estornudo.bind(d.normalized()), g._limpiar.bind("estornudo")):
 		return false
 	g._recarga["estornudo"] = F.ESTORNUDO_RECARGA
@@ -420,11 +442,18 @@ func dos_rutas() -> Array:
 			libres.append(d)
 	var mejor: Array = []
 	var mejor_p: float = -INF
+	# La copia no teme la sal: sus rumbos se miran sin ella y, si puede pasar por encima, lo prefiere (es la pista para distinguirlas).
+	var de_copia: Dictionary = {}
+	for i in range(12):
+		var d: Vector3 = Vector3(1, 0, 0).rotated(Vector3.UP, TAU * float(i) / 12.0)
+		if g.puede_pisar_copia(g.position, g.position + d * 2.3):
+			var cruza: bool = SalNivel.hay_seca(g.get_tree(), Terreno3D.celda_de(g.position + d * 2.3))
+			de_copia[d] = 1.5 if cruza else 0.0
 	for a in libres:
-		for b in libres:
+		for b in de_copia:
 			if (a as Vector3).angle_to(b) < deg_to_rad(F.PESADILLA_SEPARACION_GRADOS) - 0.01:
 				continue
-			var p: float = (a as Vector3).angle_to(b) - (a as Vector3).dot(hacia_mid) * 2.0
+			var p: float = (a as Vector3).angle_to(b) - (a as Vector3).dot(hacia_mid) * 2.0 + float(de_copia[b])
 			if p > mejor_p:
 				mejor_p = p
 				mejor = [a, b]

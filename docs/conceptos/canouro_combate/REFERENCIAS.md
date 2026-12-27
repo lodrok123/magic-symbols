@@ -122,16 +122,62 @@ El camino de ida y vuelta por Blender deforma menos de 0,02 mm y 0,07°.
 
 Comprobado con `prueba_canouro_gestos` y `prueba_canouro_pulido` (sin fallos), `prueba_canouro_completo` (solo falla a ratos «Reaparecen las motas», que ya fallaba) y `prueba_canouro_ruta` (pasa sus comprobaciones, pero el ejecutable cae al cerrarse por algo ajeno a estos gestos). **Falta verlo en movimiento.**
 
-## 6. Prueba de tamaño (27/12/2026)
+## 6. El jefe a 1,9 (27/12/2026)
 
-Pregunta de Pablo: si subirlo un poco le daría más legitimidad. La leyenda no da medida: el Canouro de la tradición es un espíritu sin cuerpo descrito, y el perro de la muerte (el Can do Urco) es «enorme», con forma de becerro en Lourizán.
+Decisión de Pablo (chat, 27/12): «ok vamos a 1,9 mide que todas las animaciones no quedan afectadas y no hay colisiones problematicas ahora». La leyenda no da medida: el Canouro de la tradición es un espíritu sin cuerpo descrito, y el perro de la muerte (el Can do Urco) es «enorme».
 
-- **Hoy:** 1,7 veces el modelo. Lomo a 1,36 u, orejas a 1,82 u; la jugadora mide en torno a 1 u.
-- **En prueba:** 1,9. **Alt+F9** en la pelea lo cambia y lo devuelve. No es el tamaño por defecto.
-- **Solo cambia el cuerpo que se ve.** La colisión, las áreas de daño, los avisos y los tiempos siguen en 1,7; el combate de prueba da los mismos resultados a los dos tamaños.
-- **Fotos** del mismo instante a los dos tamaños (izquierda 1,7, derecha 1,9): `tamano/entrada.jpg`, `garra.jpg`, `acecho.jpg`, `trampa.jpg`, `caida.jpg`, `muro.jpg`, `quemado.jpg` y `mota.jpg`. Se rehacen con `herramientas/fotos_canouro_tamano.gd`.
-- **Lo que se ve:** de cerca gana presencia (se cierne sobre la jugadora); con la cámara lejos casi no cambia.
-- **Si se queda en 1,9,** falta ajustar a ese tamaño la colisión (hoy en su tope de 0,88 u), el alcance del zarpazo y del mordisco, y los efectos colocados a mano.
+- **Tamaño:** 1,9 veces el modelo (antes 1,7). Orejas a 2,03 u; la jugadora mide en torno a 1 u. El número vive en `presentacion/canouro_tamano.gd`.
+- **Alt+F9** en la pelea enseña el tamaño de antes y vuelve. Solo cambia el cuerpo que se ve.
+- **Fotos** de los dos tamaños en el mismo instante (izquierda 1,7, derecha 1,9): `tamano/*.jpg`, con `herramientas/fotos_canouro_tamano.gd`.
+- **Medidas:** `tamano/medidas.txt`. Compara 1,7 como estaba con 1,9 como queda. Se rehace con `herramientas/medir_canouro_tamano.gd` (unos 8 minutos, sin ventana).
+- **La escena de la cabaña sigue a 1,7:** sus planos y posturas están medidos con ese tamaño. Falta decidir si se rehace.
+
+### Animaciones
+
+- Los 36 gestos escalan exactos con el cuerpo: la pose es idéntica y ninguna medida se sale de la proporción.
+- Las plantas se hunden como mucho 0,03 u más que antes (la peor, en el apunta: de 0,18 a 0,20 u).
+- El patinaje de los pies ya era grande y baja un poco, porque el cuerpo crece y las velocidades no: del 65–74 % al 61–71 %.
+
+### Ajustado al tamaño
+
+Todo lo que va atado al cuerpo pasa por `Tamano.de_antes()`, que lo deja en la misma proporción que tenía a 1,7.
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Alcance del zarpazo y del mordisco | 2,50 | 2,79 |
+| Dónde toca el morro el muro de fuego | 1,41 | 1,58 |
+| Punto del choque y sus chispas | 1,70 | 1,90 |
+| Altura del velo (absorber / mota, furia y final) | 1,03 / 1,00 | 1,15 / 1,12 |
+| Arco del zarpazo (delante / alto / tamaño) | 1,65 / 1,15 / 1,5 | 1,84 / 1,29 / 1,68 |
+| Polvo del apoyo, del aviso de carga y del impulso | 0,64 / 0,85 / 0,68 | 0,72 / 0,95 / 0,76 |
+
+Lo que se arregla, medido:
+
+| Medida (u) | 1,7 | 1,9 sin ajustar | 1,9 ajustado |
+|---|---|---|---|
+| El morro pasa del centro del muro al chocar | −0,10 | +0,13 | −0,13 |
+| El morro pasa del punto de choque | 0,24 | 0,46 | 0,22 |
+| El morro del mordisco se sale del rectángulo de daño | 0 | 0,16 | 0 |
+| Chispas del choque, distancia al morro | 0,30 | 0,51 | 0,31 |
+
+### Sin tocar, a propósito
+
+- **Colisión del jefe:** radio 0,88 u. El solape del cuerpo con la jugadora no empeora (unas 0,25 u de máximo a los dos tamaños).
+- **Ancho del zarpazo** (1,20), **distancia a la que ataca** (2,05), **radio de la carga** (1,15) y **velocidades:** las manos caben en el rectángulo y cambiar esto cambia la dificultad.
+
+### Lo que queda peor y no se ha arreglado
+
+- El cuerpo sobresale más de su colisión: entre 0,22 y 0,32 u más según el estado (la cola hasta 2,14 u, el morro hasta 1,79).
+- La cola entra más en la pared en la fase 2: de 0,33 a 0,56 u en el amago y de 0,26 a 0,48 en la patrulla.
+- El morro asoma más sobre el río al rugir: de 0,49 a 0,71 u, y de 0,69 a 0,92 en la furia.
+- En el zarpazo derecho el morro se sale de lado del rectángulo: de 0,10 a 0,25 u. El morro no pega en ese ataque.
+
+### Sin comprobar
+
+- Nada de esto se ha visto jugando.
+- El recorrido medido tiene un solo choque contra el muro y, en el combate guionizado, un solo mordisco.
+- La distancia del arco del zarpazo a la mano no es fiable: la herramienta mueve a la jugadora de golpe y el cuerpo gira después de fijar el ataque.
+- Por lo mismo salió algo que conviene probar jugando, igual a los dos tamaños: en 7 de 16 ataques el zarpazo pega con el cuerpo ya vuelto hacia otro lado.
 
 ## 7. Ideas para otra tanda
 
