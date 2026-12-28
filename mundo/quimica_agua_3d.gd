@@ -185,9 +185,11 @@ static func _humito(o: Node3D) -> void:
 ## Vapor de verdad donde el agua acaba de apagar o enfriar algo: la casilla y las cuatro de al lado, con su nube visible. `quien` = lo apagado: un enemigo no levanta pantalla (ya humea en
 ## su casilla), porque mojar a uno que arde no puede dejar ciegos a los demás; tampoco su escudo (28/12: apagar la madera levantaba cinco casillas de humo que tapaban al goblin). Una casilla que ya humea (la caldera pone la suya) no se repite.
 static func humear(punto: Vector3, quien: Node = null) -> bool:
-	if quien is Combate3D or quien is Escudo3D or Terreno3D.estados == null or not Terreno3D.hay_mundo() or not QUIMICA.vale("apagar_humea"):      # sin nube a la vista no hay pantalla que tape (estornudo del gato)
+	if quien is Combate3D or quien is Escudo3D or Terreno3D.estados == null or not Terreno3D.hay_mundo() or not QUIMICA.vale("apagar_humea"):
 		return false
 	var c: Vector2i = Terreno3D.celda_de(punto)
+	if CalidadPresentacion.sin_vapor:                 # sin nube a la vista no hay pantalla que tape (estornudo del Gatipedro)
+		return false
 	if not Terreno3D.en_mapa(c) or Terreno3D.estados.tiene(c, EstadosSuelo3D.VAPOR):
 		return false
 	for d in VAPOR_VECINAS:

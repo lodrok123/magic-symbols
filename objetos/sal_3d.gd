@@ -3,7 +3,7 @@ extends Node3D
 ## LA SAL DEL NIVEL (27/12/2026, docs/conceptos/gatipedro/FICHA.md §4 y §7; lámina 02). Espanta al Gatipedro. Mid no la lleva: está puesta en el mapa.
 ##
 ## CÓMO SE ESCRIBE EN UN MAPA (una casilla por pieza):
-##   ; pieza s1 sal 4 7                           un cuenco de piedra oscura con sal blanca (`forma=cuenco`, por defecto)
+##   ; pieza s1 sal 4 7                           una losa de piedra oscura con un montón de sal (`forma=cuenco`, por defecto)
 ##   ; pieza s2 sal 5 7 forma=ranura dir=n        una raya de sal a lo ancho de la casilla, para umbrales; `dir` es hacia dónde se cruza
 ##                                                (n/s: la raya va de este a oeste; e/o: de norte a sur)
 ##
@@ -11,20 +11,28 @@ extends Node3D
 ## agua; seca = no. Le llega el agua por cualquier vía (hechizo, estornudo del gato, agua del mapa) y el fuego la vuelve a secar (la evapora).
 ## No bloquea ni a Mid ni a los hechizos. Al Gatipedro, seca, le cierra la casilla entera como una pared (27/12): por eso hay granos
 ## sueltos por toda ella.
+## Modelo (28/12, `herramientas/blender/sal_gatipedro/`, lámina 02): cada estado tiene su malla (grumos secos o pasta gris) y se enseña una u otra.
 
 const QUIMICA := preload("res://mundo/quimica_entorno_3d.gd")
 const GRUPO: String = "sal_nivel"
 const ALTO_FUEGO: float = 2.0                  ## u sobre el suelo a las que el fuego que pasa aún la seca
 const COLOR_SECA: Color = Color(0.96, 0.95, 0.92)
-const COLOR_DILUIDA: Color = Color(0.2, 0.22, 0.26)
-const COLOR_PIEDRA: Color = Color(0.46, 0.44, 0.42)
-const BRILLO_SECA: float = 0.55                ## la sal seca se lee a simple vista en la cueva; diluida no brilla
+## La luz de la cueva es naranja (medido: 1, 0,62, 0,30): estos tintes la compensan para que la losa salga casi negra y la pasta, gris.
+const TINTE_LOSA: Color = Color(0.74, 0.83, 1.0)
+const TINTE_DILUIDA: Color = Color(0.7, 0.77, 0.9)
+const BRILLO_FRIO: Color = Color(0.86, 0.93, 1.0)
+const RUTA_MODELO: String = "res://arte/modelos/sal_gatipedro.glb"
+const LADO_MODELO: float = 2.3                 ## la casilla para la que está hecha la raya
+const RAYA_HUNDIDA: float = 0.42               ## parte del alto de la raya mojada que queda bajo el suelo
+const BRILLO_GRUMOS: float = 0.34              ## la sal seca se lee a simple vista en la cueva; diluida no brilla
 
 var celda: Vector2i = Vector2i.ZERO
 var forma: String = "cuenco"              ## "cuenco" o "ranura"
 var dir_txt: String = "n"
 var diluida: bool = false
-var _mat_sal: StandardMaterial3D = null
+var _granos: MultiMeshInstance3D = null    ## los granos menudos esparcidos por la casilla
+var _secas: Array[MeshInstance3D] = []
+var _diluidas: Array[MeshInstance3D] = []
 var _lanzador: Node = null                ## de quién cuelgan los hechizos en vuelo (ver `_physics_process`)
 
 
@@ -80,12 +88,12 @@ func actualizar() -> void:
 	if mojada != diluida:
 		diluida = mojada
 		PlayLog.event("sal", {"celda": [celda.x, celda.y], "diluida": diluida})
-	if _mat_sal != null:
-		_mat_sal.albedo_color = COLOR_DILUIDA if diluida else COLOR_SECA
-		_mat_sal.roughness = 0.85 if diluida else 0.35
-		_mat_sal.emission_enabled = not diluida
-		_mat_sal.emission = COLOR_SECA
-		_mat_sal.emission_energy_multiplier = BRILLO_SECA * (0.6 if forma == "ranura" else 1.0)
+	if _granos != null:
+		_granos.visible = not diluida                # mojados se disuelven: la casilla ya no cierra el paso
+	for m in _secas:
+		m.visible = not diluida
+	for m in _diluidas:
+		m.visible = diluida
 
 
 ## El fuego la seca (regla de las piezas de `quimica3d`).
@@ -109,135 +117,82 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hech
 
 
 func _montar() -> void:
-	_mat_sal = StandardMaterial3D.new()
-	var piedra := StandardMaterial3D.new()
-	piedra.albedo_color = COLOR_PIEDRA
-	piedra.roughness = 0.95
 	var lado: float = Terreno3D.casilla
 	_montar_esparcida(lado)
-	if forma == "ranura":
-		_montar_reguero(lado)
+	var modelo: Node3D = (load(RUTA_MODELO) as PackedScene).instantiate() as Node3D
+	modelo.scale = Vector3.ONE * (lado / LADO_MODELO)
+	add_child(modelo)
+	var ranura: bool = forma == "ranura"
+	_secas = _piezas(modelo, ["Raya"] if ranura else ["Monton", "Sueltos"])
+	_diluidas = _piezas(modelo, ["RayaDiluida"] if ranura else ["MontonDiluido"])
+	for m in _piezas(modelo, ["Losa", "Monton", "Sueltos", "MontonDiluido"] if ranura else ["Raya", "RayaDiluida"]):
+		m.queue_free()
+		m.visible = false
+	for m in _secas:
+		_encender(m)
+	for m in _diluidas:
+		_tenir(m, TINTE_DILUIDA)
+		if ranura:                                   # hundida en el suelo: asoman tramos deshechos y no un tubo entero
+			m.position.y -= m.get_aabb().end.y * RAYA_HUNDIDA
+	for m in _piezas(modelo, ["Losa"]):
+		_tenir(m, TINTE_LOSA)
+	if ranura:
 		rotation.y = PI * 0.5 if dir_txt in ["e", "o"] else 0.0
-		return
-	var cuenco := CylinderMesh.new()                             # piedra baja y ancha
-	cuenco.top_radius = 0.55
-	cuenco.bottom_radius = 0.42
-	cuenco.height = 0.14
-	cuenco.radial_segments = 16
-	_poner(cuenco, piedra, Vector3(0, 0.07, 0))
-	var borde := TorusMesh.new()                                 # el labio de piedra: es un cuenco, no un plato
-	borde.inner_radius = 0.45
-	borde.outer_radius = 0.6
-	borde.rings = 16
-	borde.ring_segments = 6
-	_poner(borde, piedra, Vector3(0, 0.17, 0))
-	var monton := CylinderMesh.new()
-	monton.top_radius = 0.06
-	monton.bottom_radius = 0.42
-	monton.height = 0.24
-	monton.radial_segments = 9
-	_poner(monton, _mat_sal, Vector3(0, 0.26, 0))
-	for i in range(8):
-		var a: float = TAU * float(i) / 8.0
-		_cristal(0.08, Vector3(cos(a) * 0.34, 0.18, sin(a) * 0.34), float(i))
-	_cristal(0.1, Vector3(0.0, 0.38, 0.0), 0.5)
+	else:
+		modelo.rotation.y = float((celda.x * 7 + celda.y * 13) % 12) * TAU / 12.0      # dos montones seguidos no salen calcados
+
+
+func _piezas(modelo: Node3D, nombres: Array) -> Array[MeshInstance3D]:
+	var r: Array[MeshInstance3D] = []
+	for n in nombres:
+		var m: MeshInstance3D = modelo.find_child(n, true, false) as MeshInstance3D
+		if m != null:
+			r.append(m)
+	return r
+
+
+## La sal seca brilla un poco con SU textura: con un color liso se borraban las sombras entre grumos.
+func _encender(m: MeshInstance3D) -> void:
+	var mat: BaseMaterial3D = m.get_active_material(0).duplicate() as BaseMaterial3D
+	mat.emission_enabled = true
+	mat.emission = BRILLO_FRIO
+	mat.emission_texture = mat.albedo_texture
+	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	mat.emission_energy_multiplier = BRILLO_GRUMOS
+	m.set_surface_override_material(0, mat)
+
+
+func _tenir(m: MeshInstance3D, tinte: Color) -> void:
+	var mat: BaseMaterial3D = m.get_active_material(0).duplicate() as BaseMaterial3D
+	mat.albedo_color = tinte
+	m.set_surface_override_material(0, mat)
 
 
 ## Granos sueltos por toda la casilla: es lo que el gato no pisa.
 func _montar_esparcida(lado: float) -> void:
 	var azar := RandomNumberGenerator.new()
 	azar.seed = 2712 + celda.x * 31 + celda.y
-	var grano := BoxMesh.new()
-	grano.size = Vector3(0.03, 0.012, 0.03)
+	var grano := SphereMesh.new()                    # redondos como los grumos de la lámina: en cubos parecían confeti
+	grano.radius = 0.016
+	grano.height = 0.032
+	grano.radial_segments = 7
+	grano.rings = 4
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = grano
-	mm.instance_count = 420
+	mm.instance_count = 200
 	for i in range(mm.instance_count):
-		var b := Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3.ONE * azar.randf_range(0.5, 1.5))
+		var b := Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3.ONE * (0.35 + 1.15 * pow(azar.randf(), 2.2)))      # muchos menudos y pocos gordos
 		mm.set_instance_transform(i, Transform3D(b, Vector3(lado * azar.randf_range(-0.49, 0.49), 0.008, lado * azar.randf_range(-0.49, 0.49))))
-	var mi := MultiMeshInstance3D.new()
-	mi.name = "Esparcida"
-	mi.multimesh = mm
-	mi.material_override = _mat_sal
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-
-
-## La raya de sal echada en el suelo: a ras (menos de 3 cm), de bordes irregulares y con granos sueltos alrededor. De pared a pared de su casilla.
-func _montar_reguero(lado: float) -> void:
-	var azar := RandomNumberGenerator.new()
-	azar.seed = 1227
-	const TRAMOS: int = 40
-	var arriba: Array[float] = []
-	var abajo: Array[float] = []
-	for i in range(TRAMOS + 1):
-		arriba.append(-azar.randf_range(0.035, 0.15))
-		abajo.append(azar.randf_range(0.035, 0.15))
-	_granular(_mat_sal)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_normal(Vector3.UP)
-	for i in range(TRAMOS):
-		var x0: float = lado * (float(i) / TRAMOS - 0.5)
-		var x1: float = lado * (float(i + 1) / TRAMOS - 0.5)
-		# Lomo en el centro y bordes pegados al suelo.
-		for par in [[arriba[i], arriba[i + 1], 0.004, 0.018], [abajo[i], abajo[i + 1], 0.004, 0.018]]:
-			var za := Vector3(x0, par[2], par[0])
-			var zb := Vector3(x1, par[2], par[1])
-			var ca := Vector3(x0, par[3], 0.0)
-			var cb := Vector3(x1, par[3], 0.0)
-			var cara: Array = [za, zb, cb, za, cb, ca] if float(par[0]) < 0.0 else [ca, cb, zb, ca, zb, za]
-			for v in cara:
-				st.add_vertex(v)
-	_poner(st.commit(), _mat_sal, Vector3.ZERO)
-	var grano := BoxMesh.new()
-	grano.size = Vector3(0.022, 0.014, 0.022)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = grano
-	mm.instance_count = 170
-	for i in range(mm.instance_count):
-		var z: float = azar.randfn(0.0, 0.09)
-		var b := Basis(Vector3.UP, azar.randf() * TAU).scaled(Vector3.ONE * azar.randf_range(0.5, 1.4))
-		mm.set_instance_transform(i, Transform3D(b, Vector3(lado * azar.randf_range(-0.5, 0.5), 0.016 if absf(z) < 0.08 else 0.007, z)))
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.material_override = _mat_sal
-	add_child(mi)
-
-
-## Moteado de grano sobre la sal de la raya: sin él, a ras de suelo se lee como una tira de papel.
-func _granular(mat: StandardMaterial3D) -> void:
-	var ruido := FastNoiseLite.new()
-	ruido.seed = 1227
-	ruido.noise_type = FastNoiseLite.TYPE_CELLULAR
-	ruido.frequency = 0.12
-	var rampa := Gradient.new()
-	rampa.colors = PackedColorArray([Color(0.5, 0.5, 0.5), Color(1.0, 1.0, 1.0)])
-	var tex := NoiseTexture2D.new()
-	tex.width = 128
-	tex.height = 128
-	tex.seamless = true
-	tex.noise = ruido
-	tex.color_ramp = rampa
-	mat.albedo_texture = tex
-	mat.emission_texture = tex
-	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-	mat.uv1_triplanar = true
-	mat.uv1_world_triplanar = true
-	mat.uv1_scale = Vector3.ONE * 2.5
-
-
-func _cristal(tam: float, pos: Vector3, giro: float) -> void:
-	var c := BoxMesh.new()
-	c.size = Vector3.ONE * tam
-	_poner(c, _mat_sal, pos)
-	(get_child(get_child_count() - 1) as MeshInstance3D).rotation = Vector3(0.6, giro, 0.6)
-
-func _poner(malla: Mesh, mat: Material, pos: Vector3) -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = malla
-	mi.material_override = mat
-	mi.position = pos
-	add_child(mi)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = COLOR_SECA
+	mat.roughness = 0.6
+	mat.emission_enabled = true
+	mat.emission = BRILLO_FRIO
+	mat.emission_energy_multiplier = BRILLO_GRUMOS
+	_granos = MultiMeshInstance3D.new()
+	_granos.name = "Esparcida"
+	_granos.multimesh = mm
+	_granos.material_override = mat
+	_granos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_granos)

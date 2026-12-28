@@ -19218,3 +19218,16 @@ Pablo, tras jugar PtTapadera: «El humo no va bien. Hace bloqueos involuntarios 
 - **Regla que ya existía, sin tocar:** una bola de fuego se apaga al entrar en la casilla que acaba de mojar otra flecha (`HechizoVivo.CRUCES`). Alternando agua y fuego puede parecer otro bloqueo.
 - **Pruebas:** 0 fallos en `prueba_haz_mantenido` (nueva, 34), `prueba_tapadera_calor` (72), `prueba_pt_tapadera` (44), bloqueo_escudos, haz_corte_escudo, haz_sostenido, haz_corto, pt_haz_corto, calor_contacto, calor_reloj, quimica_agua, canouro_rio, base_elementos, haz_gas_juego, haz_gas_reaccion, haz_gas_agua y haz_tamano. Ajenos: `prueba_compila` 1 (`pt_vibora_diana.gd`, MS-1091) y `prueba_bloque_c` 1 (cuenta dos flechas anteriores que aún vuelan). Pasadas sobre la copia con cambios de otras sesiones en `lanzador_3d.gd`, `hechizo_vivo.gd` y `hechizo.gd`. Sin pasar: `pruebas_rapidas`.
 - **SIN JUGAR.** `tools\probar_tapadera.cmd`. Lo flojo: la llama sigue quedando por delante del cuerpo cuando se dispara desde abajo de la pantalla, y el chorro no gira mientras se sostiene.
+
+## 28/12/2026 · Gatipedro: estornudo, copia, sal y jaula rehechos
+
+Pablo eligió qué rehacer de MS-1046: «Estornudo, Copia de la pesadilla, Sal y jaula».
+
+- **Estornudo (lámina 07):** un chorro continuo desde la punta del cuerno, con vetas, corona y gotas, y un solo hilo de humo donde apaga. En `presentacion/gatipedro_cintas_3d.gd`.
+- **Copia (lámina 08):** el mismo gato en lila casi opaco; nace detrás y por encima del real y baja girando a su rumbo en 0,3 s. Volutas, motas y jirones. Su posición para el juego es la de antes.
+- **Sal (lámina 02) y jaula (sin lámina, diseño propio):** modelos nuevos por script de Blender (`herramientas/blender/sal_gatipedro/`, `jaula_gatipedro/`). Las casillas que cierra la sal no cambian.
+- **Un cambio de regla pequeño:** cuando el estornudo apaga una llama ya no deja cobertura de vapor, porque ya no hay nube que se vea. Interruptor `CalidadPresentacion.sin_vapor`, apagado de serie.
+- **Encontrado:** la punta del cuerno cuelga en el modelo de los huesos de la oreja izquierda (`Ear1.L` a `Ear4.L`) y se dobla con ella. El agua ya sigue la punta dibujada; los pesos no se han tocado.
+- **Lo que queda distinto de las láminas, con su causa:** tabla al final de `docs/conceptos/gatipedro/PLAN_PASADA2.md`.
+- **Pruebas:** 0 fallos en las cinco del Gatipedro, `rf10_presentacion`, `cobertura_vapor` y `quimica_agua`; tras 5 estornudos y 5 copias no queda ningún nodo vivo. `prueba_gatipedro_sal` falló una vez esta mañana («el segundo contacto no suma miedo») y después ha pasado cinco veces seguidas: posible intermitente. Ajeno: `prueba_compila` da 1 (`pt_vibora_diana.gd`, MS-1091). Pasadas con un cambio de otra sesión en `gatopedro_3d.gd`, que no va en este commit.
+- **SIN JUGAR.** Se ve en `tools\probar_gatipedro.cmd`.

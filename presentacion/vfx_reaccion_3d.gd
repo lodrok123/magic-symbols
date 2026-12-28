@@ -104,6 +104,8 @@ static func apagar_vapor(padre: Node3D, punto: Vector3, nodo: Node3D = null, esc
 
 ## Bocanada breve en coordenadas locales del efecto, anclada al punto de reacción.
 static func vapor(padre: Node3D, punto: Vector3, esc: float = 1.0) -> void:
+	if CalidadPresentacion.sin_vapor:
+		return
 	var humo := HumoToy.new()
 	humo.name = "VaporReaccion"
 	padre.add_child(humo)
