@@ -95,7 +95,7 @@ func _animar() -> void:
 			deseado = "run" if _v_avance > umbral and not arquero else "walk"     # 6/12 (Pablo): el arquero solo anda
 			if escudo != null and is_instance_valid(escudo) and escudo.avanza_cubierto():
 				deseado = "run"                              # 28/12: AVANZA CUBIERTO (Escudo3D): `_v_avance` es su paso natural de correr
-			elif estado == "persigue" and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE:      # 27/12: si corre, con su clip `run`
+			elif estado == "persigue" and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE and not va_corriendo:      # 27/12: si corre, con su clip `run`
 				deseado = "walk02"
 		if deseado == puesto or not LOCO_CLIPS.has(puesto) or (deseado == "run" and escudo != null and is_instance_valid(escudo) and escudo.avanza_cubierto()):   # (cubierto arranca ya: sin deslizarse en reposo)
 			_loco_deseado = ""                               # sin cambio, o se viene de attack/hit/cast/empujado/aturdido (o de "": primer fotograma): entra al instante

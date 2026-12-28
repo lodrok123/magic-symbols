@@ -340,7 +340,7 @@ func _ia(delta: float) -> void:
 				_v_avance = v_base("run") * vel
 				if cubierto:
 					_v_avance = escudo.v_cubierto() * vel     # 28/12: detrás del escudo, al paso natural de su `run`
-				elif estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE:
+				elif estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE and not va_corriendo:
 					_v_avance = v_base("walk02") * vel # aproximación andando elegida en la revisión; ritmo físico del nuevo clip
 				var dir_p: Vector3 = _dir_hacia(meta, delta)
 				if dir_p == Vector3.ZERO:
@@ -374,7 +374,7 @@ func _ia(delta: float) -> void:
 				mirada = h.normalized()
 				moviendo = 1
 				_v_avance = v_base("walk") * (1.0 if es_goblin else 1.5) * vel
-				if vuelve_deprisa:
+				if va_corriendo:
 					moviendo = 2
 					_v_avance = v_base("run") * vel
 				_modo_marcha = ""

@@ -93,7 +93,8 @@ Un pasillo de una casilla: goblin a un lado, brasero de pared en medio y reja al
 - **Otra solución, sin tapar:** Flecha + Buscar desde la casilla anterior al recodo, y correr. Vale también sin goblin.
 - La reja se queda abierta al abrir el cofre, no al pasar.
 - **En la ruta (28/12):** Prisión Moura, escalera nueva en la galería de celdas; baja a «El calabozo hondo». Es opcional y no corta el paso. `tools\probar_gondemunde.cmd cebo`. Sin jugar.
-- **Si el intento falla:** el goblin vuelve corriendo a su puesto y pica otra vez; medido, entre 10 y 14 s. Aguanta una explosión y muere a la segunda: entonces llega otro a los 4 s, sin premio y sin que ella lo vea aparecer. Con el cofre abierto no vienen más. Es el parámetro `relevo=` del vigía; `PtCebo` no lo lleva y sigue con Alt+F6.
+- **Si el intento falla:** el goblin vuelve corriendo a su puesto y pica otra vez; medido, entre 12 y 16 s. Aguanta una explosión y muere a la segunda: entonces llega otro a los 4 s, sin premio y sin que ella lo vea aparecer. Con el cofre abierto no vienen más. Es el parámetro `relevo=` del vigía; `PtCebo` no lo lleva y sigue con Alt+F6.
+- **Jugada por Pablo el 28/12:** abrió el cofre con dos Flechas y Rebote desde cerca de la reja, sin goblin. Es una tercera solución y se queda. Se quedaba mirando al goblin y este casi no avanzaba; ahora, al verla, se planta 5 s con su «!» (el tiempo de dejar el fuego) y después corre; arranca antes si ella se va, se acerca a 2,5 casillas o le pega. «¡Puzle resuelto!» sale al abrir el cofre, no al abrirse la reja (`resuelve=` de la puerta). Lo nuevo, sin jugar.
 - **Por qué ahí:** Gondemunde tiene 22 puzles y 3 combates; en toda la ruta, las salas que mezclan las dos cosas son un 6 %.
 
 ## Orden recomendado

@@ -430,6 +430,10 @@ class VigiaPuzle extends Node:
 	## 28/12 («El cebo»): `relevo=<flag>`. Sus enemigos son el MEDIO para resolver la sala, no el objetivo: hasta que la flag esté puesta el encuentro no se da por
 	## acabado. La carga se rearma cuando ella sale y ellos vuelven a su sitio, y si mueren todos llega otro igual (sin premio, para que no se pueda ordeñar).
 	const RELEVO_S: float = 4.0                  ## s desde que cae el último hasta que puede llegar el relevo
+	## Playtest de Pablo: viéndola, el guerrero casi no avanza y no llegaba al fuego. Corre (`va_corriendo`), pero desde el primer instante no da tiempo a dejarlo: al verla se
+	## planta con su «!» y arranca a los PLANTADO_S s, o antes si ella sale de `de`, se le acerca a PLANTADO_CERCA casillas o le pega.
+	const PLANTADO_S: float = 5.0
+	const PLANTADO_CERCA: float = 2.5
 	var relevo: String = ""
 	var relevos: int = 0
 	var mundo: Variant = null                    ## donde se vuelven a crear
@@ -539,6 +543,15 @@ class VigiaPuzle extends Node:
 		_cargado = false
 		PlayLog.event("vigia_rearme", {"vigia": String(name), "listos": vivos.size()})
 
+	func _soltar_plantados() -> void:
+		var j: Jugador3D = _jugadora()
+		for e in vistos:
+			if j == null or not is_instance_valid(e) or (e as Combate3D).plantado <= 0.0:
+				continue
+			var c: Combate3D = e as Combate3D
+			if not de.has(Terreno3D.celda_de(j.global_position)) or c.health < c.vida_max - 0.01 or c._dist(j.position) <= PLANTADO_CERCA * Terreno3D.casilla:
+				c.plantado = 0.001                       # acaba en su próximo fotograma
+
 	## 28/12: han caído todos y la sala sigue sin resolver. Pasados RELEVO_S, y sin que ella esté en `de` ni vea el sitio donde nacen, llegan otros iguales.
 	func _comprobar_relevo() -> void:
 		var j: Jugador3D = _jugadora()
@@ -577,6 +590,8 @@ class VigiaPuzle extends Node:
 			return
 		_t = CADA_LOGICA
 		_escanear()
+		if relevo != "":
+			_soltar_plantados()
 		if sale and not _salido:
 			_comprobar_sale()
 		if carga:
@@ -643,6 +658,10 @@ class VigiaPuzle extends Node:
 				c.estado = "persigue"
 				c.acosa = true                           # no se rinde por distancia (el arquero nace lejos)
 				c.investiga = maxf(c.investiga, 6.0)     # y va a buscarla a donde la vio hasta tenerla a la vista
+				if relevo != "" and c.health >= c.vida_max - 0.01:
+					c.plantado = PLANTADO_S              # lo cuenta y lo acaba `Combate3D._salir`
+					c.flotante(c.mundo, c.position + Vector3(0, c.altura + Combate3D.ALTO_BARRA_EXTRA, 0), "!", Color(1, 0.85, 0.2))
+					Sfx3D.play(c, c.snd_alerta)
 				n += 1
 		PlayLog.event("vigia_carga", {"vigia": String(name), "cargan": n})
 
@@ -713,7 +732,7 @@ class VigiaPuzle extends Node:
 				if n is Combate3D and not vistos.has(n) and de.has(Terreno3D.celda_de((n as Combate3D).casa)):
 					vistos.append(n)
 					if relevo != "":
-						(n as Combate3D).vuelve_deprisa = true
+						(n as Combate3D).va_corriendo = true
 					if not empezado and not bool((n as Combate3D).muerto):
 						var rc: Dictionary = (n as Combate3D).receta()      # G1: los que ya estaban antes de la pelea son los que se reponen al reintentar
 						if not rc.is_empty():

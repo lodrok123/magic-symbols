@@ -19408,3 +19408,16 @@ Pablo, tras jugar PtIaGoblins: «Creo que seria mejor que bloquearan y siguieran
 - **Pruebas:** nueva `prueba_escudo_avanza` (41, 0 fallos). 0 fallos en las de escudos, tapadera, guardia, IA y PtIaGoblins. Tanda rápida: solo los ajenos de MS-1100 (`recetas_demo` 9, `capas` 2). Pasadas sobre la copia de trabajo, que lleva cambios de otras sesiones en `combate_3d.gd` y `combate_visual.gd`.
 - **Ajeno, apuntado en el tablero:** `Realce3D._quitar_todo` da SCRIPT ERROR con objetos ya liberados.
 - **SIN JUGAR.** Se ve en `tools\probar_ia_goblins.cmd`. Lo flojo: con «IA de antes» (Alt+F8) los guerreros siguen llevando escudo y se quedan quietos con el brazo ardiendo; y las llamas tapan bastante la postura con la cámara del juego.
+
+## 28/12/2026 · El cebo, tras jugarlo Pablo: el goblin corre también cuando la ve, y el aviso espera al cofre
+
+Pablo: «Goblin y aviso / El goblin corre también cuando te ve, y el aviso espera al cofre». Partida `2026-12-28T18-03-31` (3:34, sin vídeo).
+
+- **Qué se vio:** se quedaba a la vista tras dejar el fuego. El guerrero chibi persigue a 0,14 casillas/s mientras la ve (`walk02`, con `GUERRERO_CORRE` apagado) y corre a 1,15 cuando la busca: el fuego caducaba sin que llegara. Las pruebas siempre salían corriendo y no lo veían.
+- **Goblin:** `Combate3D.vuelve_deprisa` pasa a llamarse `va_corriendo` y vale también para perseguir. Solo lo pone el vigía con `relevo=`; `GUERRERO_CORRE` sigue apagado en el resto de la ruta.
+- **Añadido de Claude:** corriendo desde el primer instante no daba tiempo a dejar el fuego y llegar a la reja (tardando 1,5 s en lanzarlo, ya no se pasaba). Al verla se planta 5 s con su «!» y luego corre; arranca antes si ella sale de la zona, se acerca a 2,5 casillas o le pega. Medido: se pasa tardando hasta 5 s en lanzar, y a la vista pisa el fuego a los 5,5 s (antes, más de 15).
+- **Descartado:** 4 s andando y luego correr (con 3 s de demora ya no se llegaba) y subir el brasero a 3 s (bastaba una flecha sola).
+- **Aviso:** parámetro nuevo de `puerta`, `resuelve=<flag>`, para la que puede volver a cerrarse. Sin la flag, abrirse suena a «vas bien»; con ella, «¡Puzle resuelto!» sale una vez, detrás de «¡Cofre abierto!», y no se repite al volver al nivel. Las demás rejas, igual.
+- **Se queda:** la solución que encontró Pablo (Flecha ×2 + Rebote desde cerca de la reja, sin goblin).
+- **Pruebas:** 0 fallos en `prueba_gond_cebo` (dos apartados nuevos, 10 y 11), `prueba_compila`, `prueba_pt_cebo`, `prueba_enganche_logros`, `prueba_ia_goblin_guerrero` y `prueba_reintento_jefes`; antes del ajuste de los 5 s, también en `prueba_gondemunde_peleas` y `prueba_reparto_cofres`. Ajeno: `prueba_logros`, 53 bien y errores de script de `brocal_piedra_3d.gd:22` (MS-1069). Pasadas con cambios sin confirmar de otras sesiones en `enemigos/`.
+- **SIN JUGAR** lo nuevo. `tools\probar_gondemunde.cmd cebo`.

@@ -644,7 +644,7 @@ sala('gs_cebo', titulo='El cebo', tipo='premio', necesita='fuego+suelo | fuego+f
 ; pieza br brasero 10 1 dura=2
 ; pieza ga goblin 16 2
 ; pieza vg vigia 0 0 de=10,2..17,2 carga=si sale=no relevo=$NIVEL.$ID.cofre
-; pieza rj puerta 4 3 modelo=reja
+; pieza rj puerta 4 3 modelo=reja resuelve=$NIVEL.$ID.cofre
 ; pieza cofre cofre 2 3 modelo=raro abierto=$NIVEL.$ID.cofre da=cebo_miel:1+bomba_resina:1
 ; puzle abre cuando=br.encendido hace=rj.abrir
 ; puzle cierra cuando=br.apagado si=!flag.$NIVEL.$ID.cofre hace=rj.cerrar

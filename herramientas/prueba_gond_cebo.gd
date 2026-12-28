@@ -4,6 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   5 el relevo espera a que no esté ni lo vea · 6 flecha + buscar sí, flecha sola no · 7 abierto el cofre, ni relevos ni goblin al recargar · 8 morir a mitad · 9 la escalera.
 ## Mide tiempos del juego: va con fotogramas fijos. Las partidas van a una carpeta propia.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_gond_cebo.gd
+##   10 ella se queda mirando y él llega igual al fuego (playtest de Pablo) · 11 «¡Puzle resuelto!» espera al cofre.
 ##   … -- 3 4        (solo esos apartados; el 1 va siempre)
 
 const RUTA: String = "res://escenas/PruebaGondPrision.tscn"
@@ -180,7 +181,7 @@ func _escenario() -> void:
 	var faltan: Array = ["cat8_br", "cat8_ga", "cat8_vg", "cat8_rj", "cat8_cofre"].filter(func(id: String) -> bool: return z.pieza(id) == null or not is_instance_valid(z.pieza(id).nodo))
 	_ok("1 las cinco piezas existen", faltan.is_empty(), "faltan %s" % str(faltan))
 	_ok("1 un solo goblin, la reja cerrada y el brasero apagado", _goblins().size() == 1 and not bool(rj.get("abierta")) and not br.is_lit, "%d" % _goblins().size())
-	for n in ["2", "3", "4", "5", "6", "7", "8", "9"]:
+	for n in ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]:
 		if solo.is_empty() or solo.has(n):
 			await call("_p" + n)
 	Combate3D.DIST_DORMIR = 16.0
@@ -204,7 +205,7 @@ func _p2() -> void:
 	_patrulla = [oeste, este]
 	_ok("2 patrulla a los dos lados de su casilla", oeste < float(NACE.x) and este > float(NACE.x) + 1.0, "de x=%.2f a x=%.2f" % [oeste, este])
 	for x in _patrulla:
-		for espera in [0.5, 1.5]:
+		for espera in [0.5, 1.5, 3.0, 5.0]:
 			await _montar()
 			var g: Combate3D = _gob()
 			var clavar: Callable = func() -> void:
@@ -223,7 +224,7 @@ func _p3() -> void:
 		var s: float = await _fallar(planta)
 		_ok(nombre + ": la reja está cerrada y el vigía vuelve a estar listo", not bool(rj.get("abierta")) and not bool(vg.get("_cargado")) and is_instance_valid(g) and not g.muerto,
 			"%.1f s desde que se va (él llegó a x=%.1f); goblin %.0f de vida, %s" % [s, _oeste, g.health if is_instance_valid(g) else 0.0, g.estado if is_instance_valid(g) else "-"])
-		_ok(nombre + ": puede repetir antes de 20 s (vuelve corriendo, `vuelve_deprisa`; andando eran 33)", s < 20.0, "%.1f s" % s)
+		_ok(nombre + ": puede repetir antes de 20 s (vuelve corriendo, `va_corriendo`; andando eran 33)", s < 20.0, "%.1f s" % s)
 		await _jugada(nombre + ", y a la segunda", 0.5)
 		_ok(nombre + ": con el mismo goblin, sin relevo", vg.relevos == 0 and (not is_instance_valid(g) or _gob() == g or g.muerto), "relevos %d" % vg.relevos)
 
@@ -373,3 +374,63 @@ func _p9() -> void:
 	await _ruta([INICIO, Vector2i(31, 31), Vector2i(31, 35)])
 	await _pisar_escalera(KEY_S)
 	_ok("9 y la de abajo sube a la galería", celda_jugador() == Vector2i(31, 21), "%s (%.2f, %.2f)" % [celda_jugador(), _x(jugador), jugador.position.z / Terreno3D.casilla])
+
+
+## Playtest del 28/12: Pablo dejaba el fuego y se quedaba a la vista. Al verla, el guerrero bajaba a 0,14 casillas/s y el fuego caducaba sin que llegara.
+func _p10() -> void:
+	for caso in [["a la vista, en el recodo", BRASERO, PREVIA, true], ["a la vista, a dos casillas del brasero", Vector2i(37, 30), Vector2i(36, 30), false]]:
+		await _montar()
+		await _al_brasero(0.5, false)
+		if caso[1] != BRASERO:
+			await _ruta([caso[1]])
+		lanzar("fuego", ["suelo"], Vector3(1, 0, 0))
+		await avanzar(3)
+		await _ruta([caso[2]])
+		_tecla(KEY_SHIFT, false)
+		var g: Combate3D = _gob()
+		var prende: bool = false
+		var t: float = reloj.t
+		while is_instance_valid(g) and g.health >= g.vida_max and reloj.t - t < 15.0:
+			await process_frame
+		var s: float = reloj.t - t
+		for i in 10:
+			await process_frame
+			prende = prende or br.is_lit
+		_ok("10 %s: pisa el fuego antes de 9 s (5 plantado y corre; el fuego dura 20)" % caso[0], s < 9.0, "%.1f s" % s)
+		_ok("10 %s: el brasero %s" % [caso[0], "prende" if caso[3] else "no prende (está lejos)"], prende == bool(caso[3]))
+
+
+## Los logros que apunta el diario: `Logros3D` enseña el rótulo del último.
+func _p11() -> void:
+	await _montar()
+	var resueltos: Array = [0]
+	var apunta: Callable = func() -> void:
+		if Logros3D.texto_visible() == "¡Puzle resuelto!":
+			resueltos[0] += 1
+	process_frame.connect(apunta)
+	br.encender_llama()
+	await avanzar_s(float(br.rele_dura) + 1.0)
+	_ok("11 abrir la reja y que se cierre no dice «¡Puzle resuelto!»", resueltos[0] == 0 and not bool(rj.get("abierta")), "%d fotogramas" % resueltos[0])
+	colocar_jugador(TRAS_REJA)
+	await avanzar(5)
+	_tecla(KEY_E, true)
+	await avanzar(3)
+	_tecla(KEY_E, false)
+	var cofre: Node = z.pieza("cat8_cofre").nodo
+	var t: float = reloj.t
+	while not bool(cofre.get("es_abierto")) and reloj.t - t < 6.0:
+		await process_frame
+	await avanzar_s(0.5)
+	_ok("11 al abrir el cofre sale primero «¡Cofre abierto!»", Logros3D.texto_visible() == "¡Cofre abierto!" and resueltos[0] == 0, "«%s»" % Logros3D.texto_visible())
+	await avanzar_s(3.0)
+	_ok("11 y después «¡Puzle resuelto!»", resueltos[0] > 0, "%d fotogramas" % resueltos[0])
+	await avanzar_s(3.0)
+	resueltos[0] = 0
+	br.encender_llama()
+	await avanzar_s(4.0)
+	_ok("11 una sola vez", resueltos[0] == 0)
+	await _montar(false)
+	resueltos[0] = 0
+	await avanzar_s(4.0)
+	_ok("11 al volver al nivel no se repite", resueltos[0] == 0 and bool(rj.get("abierta")))
+	process_frame.disconnect(apunta)

@@ -732,8 +732,9 @@ var ruidos_oidos: int = 0
 ## 8/12: lo ha lanzado su vigía a por la jugadora (`carga=si`): no se rinde por distancia hasta RADIO_SOLTAR_ACOSO. Lo pone `VigiaPuzle._comprobar_carga`.
 var acosa: bool = false
 
-## 28/12 («El cebo»): al rendirse vuelve a su puesto corriendo, no andando. Lo pone `VigiaPuzle` si lleva `relevo=`: hay que esperar a que esté en su sitio para volver a intentarlo.
-var vuelve_deprisa: bool = false
+## 28/12 («El cebo»): persigue corriendo (como con `GUERRERO_CORRE`, pero solo él) y vuelve a su puesto corriendo. Lo pone `VigiaPuzle` si lleva `relevo=`: al paso de andar no llega al fuego
+## mientras la ve (playtest de Pablo), y hay que esperar a que esté en su sitio para volver a intentarlo.
+var va_corriendo: bool = false
 
 ## 11/12 (MS-341, Pablo: «los enemigos deben ser visibles para fomentar la preparación salvo casos especiales (emboscadas o jefes)»): SALIR AL ENCUENTRO.
 ## Lo lanza su vigía cuando la jugadora llega a la puerta (`VigiaPuzle._comprobar_sale`): corre hasta `sale_a` (a la vista, delante de ella), se PLANTA

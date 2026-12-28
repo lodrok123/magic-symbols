@@ -209,7 +209,7 @@
 ; pieza cat8_br brasero 35 29 dura=2
 ; pieza cat8_ga goblin 41 30
 ; pieza cat8_vg vigia 25 28 de=35,30..42,30 carga=si sale=no relevo=gondprision.gs_cebo.cofre
-; pieza cat8_rj puerta 29 31 modelo=reja
+; pieza cat8_rj puerta 29 31 modelo=reja resuelve=gondprision.gs_cebo.cofre
 ; pieza cat8_cofre cofre 27 31 modelo=raro abierto=gondprision.gs_cebo.cofre da=cebo_miel:1+bomba_resina:1
 ; puzle cat8_abre cuando=cat8_br.encendido hace=cat8_rj.abrir
 ; puzle cat8_cierra cuando=cat8_br.apagado si=!flag.gondprision.gs_cebo.cofre hace=cat8_rj.cerrar

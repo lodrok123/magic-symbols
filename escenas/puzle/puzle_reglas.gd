@@ -393,6 +393,20 @@ func _estado_goblin(g: Combate3D, cond: String) -> bool:
 			return bool(g.muerto)
 	return false
 
+## 28/12 (playtest de El cebo): una puerta con `resuelve=<flag>` puede volver a cerrarse, así que abrirse no es haber resuelto. Hasta que la flag esté puesta solo suena «vas bien»; con ella,
+## el logro sale una vez, detrás del rótulo del cofre (que suele poner la flag y lo taparía).
+func _logro_provisional(pz: Pieza, nd: Node, estaba_cerrada: bool) -> void:
+	if not Flags.i().tiene(String(pz.p["resuelve"])):
+		if estaba_cerrada and bool(nd.get("abierta")):
+			_logro("paso_puzle", nd)
+		return
+	if nd.has_meta("logro_dado") or silencio_logros or not _flags_al_montar.is_empty() or not is_inside_tree():      # ni al volver al nivel con la sala ya resuelta
+		return
+	nd.set_meta("logro_dado", true)
+	get_tree().create_timer(float(Logros3D.TABLA["cofre_abierto"]["texto_dura"]), false).timeout.connect(func() -> void:
+		if is_instance_valid(nd):
+			_logro("puzle_resuelto", nd))
+
 func _ejecutar(a: Dictionary) -> void:
 	if String(a["id"]) == ID_FLAG:
 		if String(a["accion"]) == "poner":
@@ -431,7 +445,9 @@ func _ejecutar(a: Dictionary) -> void:
 				var estaba_cerrada: bool = (pz.tipo == "compuerta" or pz.tipo == "puerta") and not bool(nd.get("abierta"))
 				nd.call("abrir")
 				# Respuesta positiva: una regla que ABRE una compuerta/puerta que estaba cerrada = puzle resuelto (abrir una ya abierta no cuenta).
-				if estaba_cerrada and bool(nd.get("abierta")):
+				if String(pz.p.get("resuelve", "")) != "":
+					_logro_provisional(pz, nd, estaba_cerrada)
+				elif estaba_cerrada and bool(nd.get("abierta")):
 					_logro("puzle_resuelto", nd)
 		"cerrar":
 			if nd != null:

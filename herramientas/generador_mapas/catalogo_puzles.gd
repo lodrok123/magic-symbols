@@ -624,7 +624,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"vena": {"_tipo": "no"},         # 10/12: la vena y el tintero de la sala de la vena recta (objetos/vena_savia_3d.gd, tintero_savia_3d.gd): solo de oeste a este
 	"tintero": {"_tipo": "no"},
 	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada", "cuerda_a": "nada", "cuerda_b": "nada"},
-	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
+	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada", "resuelve": "nada"},
 	"logica": {"modo": "nada", "entradas": "expr", "minimo": "nada", "memoria": "nada", "flag": "nada", "dura": "nada", "demora": "nada"},       # 16/12: Logica3D (sin cuerpo; sus entradas se reflejan como un si=)
 	"pulsador": {"goblins": "nada", "eco": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "bandeja": "celdas", "pista": "nada", "pisada": "nada"},
 	"receptor": {"elemento": "nada", "flag": "nada", "rearme": "nada"},
