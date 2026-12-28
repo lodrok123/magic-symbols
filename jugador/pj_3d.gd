@@ -452,6 +452,7 @@ func cargar(p_id: String) -> bool:
 	if id == "jugadora_intermedia" and _ap != null:
 		preload("res://jugador/correcciones_revision_jugadora.gd").aplicar(_ap, _esqueleto())
 		_montar_golpe_grimorio()
+		_reacciones_mid = ReaccionesMid.preparar(_ap, _esqueleto())
 	if id == "goblin_warrior_chibi" and _ap != null:
 		preload("res://jugador/correcciones_revision_goblin.gd").aplicar(_ap, _esqueleto())
 	if _ap != null:
@@ -3047,6 +3048,26 @@ const GOLPE_INSTANTE: float = 1.3
 ## 26/12: con GOLPE_GRIMORIO, la jugadora empuja con el grimorio (el clip de Mid y su libro: `golpe_grimorio_3d.gd`). El impacto del clip es el fotograma 17 de 60 por
 ## segundo; GOLPE_MID_HASTA está puesto para que caiga en el MISMO instante del golpe que antes (`golpe_retardo` no cambia, ni la duración).
 static var GOLPE_GRIMORIO: bool = true
+## 26/12: las otras acciones de Mid que usa el juego (`reacciones_mid.gd`): bloqueo, guardia perfecta, encajar un golpe con el libro abierto y el aterrizaje en carrera.
+static var REACCIONES_MID: bool = true
+const ReaccionesMid = preload("res://jugador/reacciones_mid.gd")
+var _reacciones_mid: bool = false
+
+
+## Reproduce la reacción `cual` (ReaccionesMid.TABLA) en `dur` s (0 = lo suyo). Devuelve lo que dura, o 0 si está apagada o no la tiene (quien llama sigue como antes).
+func reaccion_mid(cual: String, dur: float = 0.0) -> float:
+	if not REACCIONES_MID or not _reacciones_mid or _arbol == null:
+		return 0.0
+	var r: Dictionary = ReaccionesMid.TABLA[cual]
+	var largo: float = ReaccionesMid.duracion(cual)
+	if dur <= 0.0:
+		dur = largo
+	_arbol.vel_global = 1.0
+	if not _arbol.pedir(String(r["estado"]), ReaccionesMid.clip(cual), {"desde": r["desde"], "hasta": r["hasta"], "vel": largo / dur, "mezcla": r["mezcla"],
+			"bucle": Animation.LOOP_NONE, "ya": true}):
+		return 0.0
+	animacion_actual = "mid_" + cual
+	return dur
 const GolpeGrimorio = preload("res://jugador/golpe_grimorio_3d.gd")
 const GOLPE_MID_INSTANTE: float = 17.0 / 60.0
 const GOLPE_MID_HASTA: float = GOLPE_MID_INSTANTE * (GOLPE_HASTA - GOLPE_DESDE) / (GOLPE_INSTANTE - GOLPE_DESDE)
@@ -3208,7 +3229,7 @@ func _mezcla_entrada(destino: String) -> float:
 		"salto_caer":
 			return 0.08
 		"walk", "walk02", "walk_back", "run":
-			if animacion_actual in ["idle", "roll", "salto_caer"]:
+			if animacion_actual in ["idle", "roll", "salto_caer", "mid_cae_corre"]:
 				return 0.09
 			if animacion_actual in ["walk", "walk02", "walk_back", "run"]:
 				return 0.12

@@ -12,10 +12,10 @@ La ruta tiene **60 cofres** en los mapas, no 64: los otros 4 están en `GondCerr
 |---|---|---|---|
 | Común | 45 % | 43 (72 %) | **24 (40 %)** |
 | Raro | 30 % | 0 (0 %) | **15 (25 %)** |
-| Épico | 20 % | 8 (13 %) | **15 (25 %)** |
-| Legendario | 5 % | 9 (15 %) | **6 (10 %)** |
+| Épico | 20 % | 8 (13 %) | **14 (23 %)** |
+| Legendario | 5 % | 9 (15 %) | **7 (12 %)** |
 
-El legendario no baja más porque los seis son glifos y el sello de tierra.
+El legendario no baja más porque los siete son glifos y el sello de tierra.
 
 | Qué | Hoy | Propuesta |
 |---|---|---|
@@ -43,10 +43,10 @@ El legendario no baja más porque los seis son glifos y el sello de tierra.
 |---|---|---|---|---|---|
 | La vagoneta y el muro (`cats3_cofre`) | Lanzar la vagoneta contra el muro | común: 30 de oro, Poción de vida | **común** | 20 de oro, 2 × Seta, Musgo de cueva | Primer cofre: trae justo lo que pide una poción, que se hace en cualquier brasero encendido |
 | Los braseros de la cueva (`cats6_premio`) | Encender los braseros | épico: Fragmento de savia, 40 de oro | **épico** | Fragmento de savia | Savia 1 de 6. Sin el oro: el fragmento se basta |
-| El barril y el muro (`cats8_cofre`) | Volar el muro con el barril | legendario: Hoja de grimorio | **épico** | Frasco de reserva vacío | Un frasco de tinta de reserva más. La hoja de grimorio hoy no añade página (punto 4) |
+| El barril y el muro (`cats8_cofre`) | Volar el muro con el barril | legendario: Hoja de grimorio | **legendario** | glifo haz | 28/12: la cueva empieza solo con la flecha, y el haz se gana aquí. Solo el glifo; el frasco de reserva vacío que iba en este cofre queda sin sitio |
 | La pista de las dos piedras (`cats10_cofre`) | Dos bloques en dos placas | épico: tabla al azar: oro y un ingrediente | **raro** | **receta: Bulbo de luz**, Esporas luminosas | Luz aprendida a oscuras; servirá en la cueva del Canouro |
 | El claro del tesoro (`tesoro`) | Encontrarlo, junto al del haz | común: 60 de oro, Poción de vida | **común** | 60 de oro, 2 × Esquirla de cristal, Poción de vida | Un tesoro de cueva: oro y cristal |
-| El claro del tesoro (`cofre_m1`) | Llegar al claro | legendario: glifo haz, 150 de oro, 2 × Poción grande | **legendario** | glifo muro | Solo el glifo. El haz ya viene en el libro (punto 1) |
+| El claro del tesoro (`cofre_m1`) | Llegar al claro | legendario: glifo haz, 150 de oro, 2 × Poción grande | **legendario** | glifo muro | Solo el glifo |
 | La guarida del Xigantón (`jefe1_cofre`) | Vencer al jefe | legendario: Fragmento de savia, Engarce de glifo, 150 de oro, 2 × Poción grande | **épico** | Fragmento de savia | Savia 2 de 6. El tercer hueco de glifo (engarce) y el oro (150) los suelta el jefe al caer |
 
 ### Bosque 01 (10)

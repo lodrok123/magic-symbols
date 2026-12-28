@@ -87,7 +87,7 @@ Encaja con lo decidido el 2/12 (lugares únicos a mano y salas de puzle del gene
 | # | Sección | Entrada en el hub | Qué cuenta | Juego | Vuelta al hub |
 |---|---|---|---|---|---|
 | S1 | **Molino y acequia** | Rueda hundida del barrio | El pueblo vivía del agua; el molino paró cuando llegó la cárcel | Puzle de cauce con tierra (desviar y tapar), sin hechizo de agua | La acequia y la pila vuelven a correr |
-| S2 | **Terrazas y lagares** | Calle este, ladera | Vendimia a medias, cestos abandonados, la plaga de víboras | Exploración libre y combate con víboras | Se abre un paso por la ladera hasta la fachada |
+| S2 | **Terrazas y lagares** (27/12: `GondTerrazas`) | Portillo del murete oeste (era «calle este»: ese lado es de La ladera) | Vendimia a medias, cestos abandonados, la plaga de víboras | Exploración libre y combate con víboras | Se abre un paso por la ladera hasta la fachada |
 | S3 | **Galpones** | Una o dos casas con interior | Cómo vivían: aperos, hogar frío, diarios | Exploración, coleccionables, savia o tinta | Atajo entre las dos calles |
 | S4 | **Las cinco celdas** | Corredor | Quién estuvo preso, con las pintadas; la quinta no se abre | Micropuzle por celda; la quinta pide fuego o tierra | Se libera la celda sellada |
 | S5 | **Escribanía de la cárcel** | Puerta limpia del símbolo invertido | Los registros: quién encerró a quién y por qué | Antorchas y haz (fuego) | Llave o sello para el claustro |

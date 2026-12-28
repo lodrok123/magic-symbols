@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## 28/12/2026 · EL HAZ QUE REBOTA (`Hechizo.HAZ_REBOTA`, apagado de serie). Primero sobre un suelo de mentira (reglas del rebote) y luego sobre el nivel PtHazRebote (las zonas salen con rebote y no sin él).
+## 28/12/2026 · EL HAZ QUE REBOTA (`HechizoVivo.HAZ_HEREDA_GLIFOS`, encendido de serie: decisión de Pablo del 26/12). Primero sobre un suelo de mentira (reglas del rebote) y luego sobre el nivel PtHazRebote (las zonas salen con rebote y no sin él).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_haz_rebote.gd
 ## Comprueba: apagado, con ᚱ = sin ᚱ · ángulo de salida = entrada (pared norte y oeste) · alcance nuevo tras la pared · rincón · no rebota al aire, en un enemigo ni en lo que recibe el golpe ·
 ## nadie cobra dos veces · dos ᚱ = tres tramos · la previsión es el camino del tiro · mantenido, el calor y el llenado llegan por el tramo doblado · brasero y cubo del nivel.
@@ -47,12 +47,13 @@ var _vol: Array = []
 
 func _escenario() -> void:
 	var t0: int = Time.get_ticks_msec()
-	var antes: Array = [Hechizo.HAZ_REBOTA, Hechizo.HAZ_CORTO]
-	_ok("a apagado de serie", not Hechizo.HAZ_REBOTA)
+	var antes: Array = [HechizoVivo.HAZ_HEREDA_GLIFOS, Hechizo.HAZ_CORTO]
+	_ok("a encendido de serie", HechizoVivo.HAZ_HEREDA_GLIFOS)
+	HechizoVivo.HAZ_HEREDA_GLIFOS = false
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, false)
 	Hechizo.HAZ_CORTO = false
 	_apagado()
-	Hechizo.HAZ_REBOTA = true
+	HechizoVivo.HAZ_HEREDA_GLIFOS = true
 	_angulos()
 	await _no_rebota()
 	_una_vez_y_tres_tramos()
@@ -61,7 +62,7 @@ func _escenario() -> void:
 	_desmontar()
 	Terreno3D.alturas.clear()
 	await _nivel()
-	Hechizo.HAZ_REBOTA = antes[0]
+	HechizoVivo.HAZ_HEREDA_GLIFOS = antes[0]
 	Hechizo.HAZ_CORTO = antes[1]
 	print("(total: %.1f s)" % ((Time.get_ticks_msec() - t0) / 1000.0))
 
@@ -333,7 +334,7 @@ func _nivel() -> void:
 		return
 	lanzador.tinta = null
 	await physics_frame
-	_ok("g el nivel enciende el haz que rebota", Hechizo.HAZ_REBOTA and not Hechizo.HAZ_CORTO)
+	_ok("g el nivel enciende el haz que rebota", HechizoVivo.HAZ_HEREDA_GLIFOS and not Hechizo.HAZ_CORTO)
 	var b1: Node3D = _pieza(Z1_BRASERO)
 	var cubo: Node3D = null
 	for n in get_nodes_in_group("plato_peso"):

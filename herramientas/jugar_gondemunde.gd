@@ -5,7 +5,7 @@
 const DESTINO: Dictionary = {"casas": ["GondCasas", "en_horno"], "horno": ["GondCasas", "en_horno"], "bodega": ["GondCasas", "en_bodega"], "lavadoiro": ["GondCasas", "en_lavadoiro"],
 	"lagar": ["GondCasas", "en_lagar"], "barca": ["GondCasas", "en_barca"], "forja": ["GondCasas", "en_forja"], "carbonera": ["GondCasas", "en_carbonera"],
 	"aljibero": ["GondCasas", "en_aljibero"], "prision": ["GondPrision", "desde_celda"], "cebo": ["GondPrision", "en_cebo"], "torre": ["GondTorre", "inicio"],
-	"ladera": ["GondLadera", "desde_gondemunde"], "cerrojos": ["GondCerrojos", "en_lenguas"], "lenguas": ["GondCerrojos", "en_lenguas"], "pozo": ["GondCerrojos", "en_pozo"],
+	"ladera": ["GondLadera", "desde_gondemunde"], "terrazas": ["GondTerrazas", "desde_gondemunde"], "cerrojos": ["GondCerrojos", "en_lenguas"], "lenguas": ["GondCerrojos", "en_lenguas"], "pozo": ["GondCerrojos", "en_pozo"],
 	"tablas": ["GondCerrojos", "en_tablas"], "maestro": ["GondCerrojos", "en_maestro"], "portillo": ["Ruinas_01", "casa_ladera"]}
 
 

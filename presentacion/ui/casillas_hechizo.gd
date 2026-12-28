@@ -55,7 +55,7 @@ static func sin_efecto(h: Hechizo) -> PackedStringArray:
 	var rama: String = rama_de(h)
 	if rama == "":
 		return nada
-	if h.rebotes > 0 and not (rama == "proyectil" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and Hechizo.HAZ_REBOTA)):      # 28/12: con el prototipo, el haz también rebota
+	if h.rebotes > 0 and not (rama == "proyectil" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS)):      # 26/12: el haz hereda los glifos
 		nada.append("rebote")
 	if h.busca > 0.0 and rama != "proyectil" and rama != "orbita":
 		nada.append("buscar")

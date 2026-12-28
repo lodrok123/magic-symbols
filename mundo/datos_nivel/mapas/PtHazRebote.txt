@@ -33,7 +33,7 @@
 ###################
 ###################
 ; ======================================================================================================================
-;  PtHazRebote (28/12/2026) · NIVEL HECHO A MANO, maqueta de reglas: el HAZ que rebota en la pared como en un espejo (`Hechizo.HAZ_REBOTA`). De abajo (inicio) arriba, cuatro zonas:
+;  PtHazRebote (28/12/2026) · NIVEL HECHO A MANO, maqueta de reglas: el HAZ que rebota en la pared como en un espejo (`HechizoVivo.HAZ_HEREDA_GLIFOS`). De abajo (inicio) arriba, cuatro zonas:
 ;    1 «La pared»: muro plano enfrente y un brasero que un muro interior tapa al tiro recto; se enciende doblando el haz en el muro plano
 ;    2 «El cubo tras el espolón»: Haz de agua + Rebote sostenido llena el cubo, que sube la reja del cofre
 ;    3 «Dos paredes»: pasillo en zigzag con un brasero que pide dos rebotes · 4 «Tras la esquina»: dos goblins detrás de un muro

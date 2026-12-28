@@ -33,6 +33,7 @@ const COLORES_SELLO: Dictionary = {
 
 var id: String = ""
 var nueva: bool = true
+var hueco: int = 0                              ## 26/12: > 0 = la ficha no es de una runa sino del hueco `hueco` del grimorio (lo abre un engarce)
 var cierre_propio: bool = false
 
 var _lienzo: Control
@@ -61,6 +62,17 @@ static func mostrar(padre: Node, p_id: String, p_nueva: bool = true, p_cierre_pr
 	l.id = p_id
 	l.nueva = p_nueva
 	l.cierre_propio = p_cierre_propio
+	l.name = "LaminaGlifo"
+	padre.add_child(l)
+	return l
+
+
+## 26/12: la ficha del hueco de glifo `n` del grimorio (el cofre que da un engarce). La cierra quien la muestra, como la ceremonia con las runas.
+## OJO: textos PROVISIONALES, como los de `FichasGlifo`; los decide Pablo.
+static func mostrar_hueco(padre: Node, n: int) -> LaminaGlifo:
+	var l := LaminaGlifo.new()
+	l.id = "engarce_glifo"
+	l.hueco = n
 	l.name = "LaminaGlifo"
 	padre.add_child(l)
 	return l
@@ -136,7 +148,7 @@ func _etiqueta(p_nombre: String, texto: String, pos: Vector2, tam: Vector2, tam_
 
 func _construir() -> void:
 	var sello: bool = FichasGlifo.es_sello(id)
-	var col: Color = color_de(id)
+	var col: Color = color_de(id) if hueco == 0 else HuecoGrimorio.ORO
 	var col_texto: Color = col.darkened(0.25) if sello else col
 	# Fondo oscurecido (~55 %) con viñeta.
 	_fondo = Control.new()
@@ -176,6 +188,9 @@ func _construir() -> void:
 	add_child(_lienzo)
 	# Rótulo entre dos líneas doradas.
 	var rotulo: String = ("NUEVO SELLO" if nueva else "SELLO") if sello else ("NUEVA RUNA" if nueva else "RUNA")
+	if hueco > 0:
+		rotulo = "GRIMORIO"
+		col_texto = col.darkened(0.35)
 	_lienzo.add_child(_etiqueta("Rotulo", rotulo, Vector2(760.0, 318.0), Vector2(400.0, 48.0), 34, ORO, true))
 	for x in [500.0, 1170.0]:
 		var linea := ColorRect.new()
@@ -206,20 +221,20 @@ func _construir() -> void:
 	_disco.position = Vector2(30.0, 35.0)
 	_disco.size = Vector2(330.0, 330.0)
 	_disco.color = col
-	_disco.textura = _textura(id)
+	_disco.textura = _textura(id) if hueco == 0 else HuecoGrimorio.engarce()
 	_disco.futhark = _futhark(id)
 	_disco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_carta.add_child(_disco)
 	# Columna derecha: el TÍTULO (el nombre de la runa del futhark), el VERBO en el color de la runa y la FRASE que se escribe sola.
-	_carta.add_child(_etiqueta("Nombre", titulo_de(id), Vector2(390.0, 56.0), Vector2(570.0, 84.0), 68, TINTA))
-	_carta.add_child(_etiqueta("Verbo", FichasGlifo.verbo(id), Vector2(390.0, 148.0), Vector2(570.0, 50.0), 38, col_texto))
+	_carta.add_child(_etiqueta("Nombre", titulo_de(id) if hueco == 0 else HuecoGrimorio.nombre(hueco).trim_suffix(" de glifo"), Vector2(390.0, 56.0), Vector2(570.0, 84.0), 68, TINTA))
+	_carta.add_child(_etiqueta("Verbo", FichasGlifo.verbo(id) if hueco == 0 else "Engarce de glifo", Vector2(390.0, 148.0), Vector2(570.0, 50.0), 38, col_texto))
 	var sep := ColorRect.new()
 	sep.color = Color(BRONCE, 0.7)
 	sep.position = Vector2(390.0, 208.0)
 	sep.size = Vector2(570.0, 2.0)
 	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_carta.add_child(sep)
-	_frase = _etiqueta("Frase", FichasGlifo.frase(id), Vector2(390.0, 226.0), Vector2(570.0, 130.0), 31, TINTA, false, true)
+	_frase = _etiqueta("Frase", FichasGlifo.frase(id) if hueco == 0 else "En cada página del grimorio cabe un glifo más.", Vector2(390.0, 226.0), Vector2(570.0, 130.0), 31, TINTA, false, true)
 	_frase.visible_characters = 0
 	_carta.add_child(_frase)
 	# Su propio «Continuar» (solo con cierre propio; si no, lo pone quien la muestra en la franja libre de abajo).

@@ -55,7 +55,7 @@ func _ready() -> void:
 		_poner_persona()
 	else:
 		_poner_nota()
-	if not en_cofre:
+	if not en_cofre and (tipo == "pnj" or nido):      # 26/12: un papel en el suelo se pisa (cerraba su casilla entera: un muro invisible)
 		Terreno3D.bloquear_celda(celda)
 	_rotulo = Label3D.new()
 	_rotulo.text = "E · hablar" if tipo == "pnj" else "E · leer"

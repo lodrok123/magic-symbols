@@ -1398,6 +1398,16 @@ class Conexion extends Node3D:
 			if hueco != Vector3.INF:
 				suelo[0] = Terreno3D.centro_de(o, Terreno3D.y_pies(o))
 		_cuerda.call("montar", suelo, _pos_cerrojo + Vector3(0.0, 0.3, 0.0), _normal, not rama, hueco, colgante if hueco != Vector3.INF else null)
+		# 26/12: quemada, la placa se queda sin cuerda de la que tirar hasta que vuelve (es lo único de este archivo que cambia una regla)
+		var soga: Area3D = _cuerda.get("soga")
+		if soga != null and _fuente_nodo is Pulsador3D:
+			var placa: Pulsador3D = _fuente_nodo
+			soga.connect("quemada", func() -> void:
+				if is_instance_valid(placa):
+					placa.cuerdas_rotas += 1)
+			soga.connect("vuelve", func() -> void:
+				if is_instance_valid(placa):
+					placa.cuerdas_rotas -= 1)
 
 	func _colocar_eslabones(desliz: float) -> void:
 		for k in range(_eslabones.size()):

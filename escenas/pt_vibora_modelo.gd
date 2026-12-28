@@ -33,6 +33,21 @@ var _largos: Array[float] = []             ## largo de cada `Col_i`, del reposo
 var _posturas: Dictionary = {}             ## nombre de animación -> {hueso: [posición, giro, escala]}
 var _material_cuerno: StandardMaterial3D = null
 
+## 26/12/2026 · LO QUE LA HACE VIVA, encima de la postura o de la línea (lo escribe `pt_vibora_provisional.gd` antes de ponerla; {} = la postura tal cual):
+##   respira, fase   cuánto se hinchan los costados (fracción) y en qué punto va la onda, que corre de la nuca a la cola
+##   alza, giro, baja, ladeo   la cabeza sobre la rosca: u que se levanta (el cuello la sigue) y grados a un lado, hocico abajo y torcida
+##   tiembla         u de vaivén lateral de la rosca
+##   parpado 0..1 (cerrado) · lengua 0..1 (fuera) · boca 0..1 (solo en postura)
+##   vuelco          radianes que gira sobre sí misma: con PI queda panza arriba. Lo que entra en el agujero no gira
+var matiz: Dictionary = {}
+const ESCALA_PARPADO: float = 5.0          ## la del hueso con el ojo cerrado (herramientas/blender/vibora/esqueleto.py)
+const CUELLO: Array[float] = [0.85, 0.6, 0.34, 0.14]       ## cuánto sigue a la cabeza cada hueso del cuello
+const LARGO_LENGUA: float = 0.34
+const ALTO_LENGUA: float = 0.06            ## u por debajo del eje de la cabeza: la línea de la boca
+const C_LENGUA := Color(0.62, 0.10, 0.13)
+var _parpados: Array[int] = []
+var _lengua: MeshInstance3D
+
 
 func _init() -> void:
 	name = "Modelo"
@@ -56,7 +71,33 @@ func _init() -> void:
 		materiales.append(m)
 		if m.resource_name == "Cuerno" or _malla.mesh.surface_get_name(s) == "Cuerno":
 			_material_cuerno = m
+	_parpados = [_esqueleto.find_bone("Parpado_D"), _esqueleto.find_bone("Parpado_I")]
+	_hacer_lengua()
 	_leer_posturas(inst)
+
+
+## La lengua bífida: el modelo la trae pegada a la boca y no sale. Tres tiras; crece hacia +Z.
+func _hacer_lengua() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for tira in [[Vector3.ZERO, Vector3(0, 0, 0.62), 0.026], [Vector3(0, 0, 0.60), Vector3(0.075, 0.03, 1.0), 0.018], [Vector3(0, 0, 0.60), Vector3(-0.075, 0.03, 1.0), 0.018]]:
+		var caja := BoxMesh.new()
+		var a: Vector3 = tira[0] * Vector3(1, 1, LARGO_LENGUA)
+		var b: Vector3 = tira[1] * Vector3(1, 1, LARGO_LENGUA)
+		caja.size = Vector3(float(tira[2]) * 2.0, 0.018, a.distance_to(b))
+		st.append_from(caja, 0, Transform3D(Basis.looking_at(a - b, Vector3.UP), (a + b) * 0.5))
+	_lengua = MeshInstance3D.new()
+	_lengua.name = "Lengua"
+	_lengua.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.resource_name = "Lengua"
+	m.albedo_color = C_LENGUA
+	m.roughness = 0.5
+	_lengua.material_override = m
+	_lengua.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_lengua.visible = false
+	materiales.append(m)                               # se desvanece con las demás
+	add_child(_lengua)
 
 
 func _leer_posturas(inst: Node) -> void:
@@ -93,11 +134,58 @@ func poner_postura(nombre: String, desplazamiento: Vector3 = Vector3.ZERO) -> vo
 	origenes.clear()
 	for i in range(N_COL):
 		origenes.append(_esqueleto.get_bone_global_pose(_col[i]).origin)
+	if not matiz.is_empty():
+		_matizar_postura()
 	var ultimo: Transform3D = _esqueleto.get_bone_global_pose(_col[N_COL - 1])
 	origenes.append(ultimo.origin + ultimo.basis.y * _largos[N_COL - 1])
 	var c: Transform3D = _esqueleto.get_bone_global_pose(_cabeza)
 	nuca = c.origin
 	frente = c.basis.y.normalized()
+	_matizar()
+
+
+## La cabeza se levanta, mira y se tuerce sobre la rosca, y el cuello la sigue.
+func _matizar_postura() -> void:
+	var tiembla: float = float(matiz.get("tiembla", 0.0))
+	var alza: float = float(matiz.get("alza", 0.0))
+	for i in range(N_COL):
+		var p := Vector3(0.0, alza * (CUELLO[i] if i < CUELLO.size() else 0.0), 0.0)
+		if tiembla != 0.0:
+			p += _esqueleto.get_bone_global_pose(_col[i]).basis.x.normalized() * tiembla * sin(float(i) * 0.9 + float(matiz.get("fase", 0.0)) * TAU)
+		if p != Vector3.ZERO:
+			var t: Transform3D = _esqueleto.get_bone_global_pose(_col[i])
+			t.origin += p
+			_esqueleto.set_bone_global_pose(_col[i], t)
+			origenes[i] = t.origin
+	var c: Transform3D = _esqueleto.get_bone_global_pose(_cabeza)
+	var adelante: Vector3 = c.basis.y.normalized()
+	var lado: Vector3 = Vector3.UP.cross(adelante).normalized()
+	c.origin.y += alza
+	c.basis = Basis(Vector3.UP, deg_to_rad(float(matiz.get("giro", 0.0)))) * Basis(lado, deg_to_rad(float(matiz.get("baja", 0.0)))) \
+			* Basis(adelante, deg_to_rad(float(matiz.get("ladeo", 0.0)))) * c.basis
+	_esqueleto.set_bone_global_pose(_cabeza, c)
+	if matiz.has("boca"):
+		_girar(_mandibula, GRADOS_MANDIBULA * clampf(float(matiz["boca"]), 0.0, 1.0))
+
+
+## Lo común a la postura y a la línea: los costados que respiran, los párpados y la lengua.
+func _matizar() -> void:
+	var respira: float = float(matiz.get("respira", 0.0))
+	if respira != 0.0:
+		var fase: float = float(matiz.get("fase", 0.0))
+		for i in range(N_COL):
+			var cuerpo: float = smoothstep(0.0, 4.0, float(i)) * (1.0 - smoothstep(12.0, 18.0, float(i)))
+			var k: float = 1.0 + respira * cuerpo * sin(TAU * fase - float(i) * 0.28)
+			_esqueleto.set_bone_pose_scale(_col[i], _esqueleto.get_bone_pose_scale(_col[i]) * Vector3(k, 1.0, k))
+	for h in _parpados:
+		_esqueleto.set_bone_pose_scale(h, Vector3.ONE * lerpf(1.0, ESCALA_PARPADO, clampf(float(matiz.get("parpado", 0.0)), 0.0, 1.0)))
+	var fuera: float = float(matiz.get("lengua", 0.0))
+	_lengua.visible = fuera > 0.02
+	if _lengua.visible:
+		var c: Transform3D = _esqueleto.get_bone_global_pose(_cabeza)
+		var y: Vector3 = c.basis.z.normalized()
+		var z: Vector3 = c.basis.y.normalized()
+		_lengua.transform = Transform3D(Basis(y.cross(z), y, z * fuera), c.origin + z * (MORRO - 0.06) - y * ALTO_LENGUA)
 
 
 ## Lo que ocupa en planta una postura sin la cabeza: [centro (x, 0, z), radio desde el centro hasta el eje más lejano].
@@ -131,6 +219,7 @@ func poner_en_linea(puntos: PackedVector3Array, mira: Vector3, boca: float = 0.0
 	nuca = origenes[0]
 	frente = mira.normalized()
 
+	var vuelco: float = float(matiz.get("vuelco", 0.0))
 	var z := Vector3.ZERO
 	var t_antes := Vector3.ZERO
 	for i in range(N_COL):
@@ -144,13 +233,17 @@ func poner_en_linea(puntos: PackedVector3Array, mira: Vector3, boca: float = 0.0
 				z = z.lerp(arriba.normalized(), 0.25)
 			z = (z - t * z.dot(t)).normalized()
 		t_antes = t
-		_esqueleto.set_bone_pose(_col[i], a_local * Transform3D(Basis(t.cross(z), t, z), origenes[i]))
+		var zv: Vector3 = z if vuelco == 0.0 else z.rotated(t, vuelco * (1.0 - smoothstep(9.0, 17.0, float(i))))
+		_esqueleto.set_bone_pose(_col[i], a_local * Transform3D(Basis(t.cross(zv), t, zv), origenes[i]))
 	var zc: Vector3 = _lomo(frente, Vector3.BACK)
+	if vuelco != 0.0:
+		zc = zc.rotated(frente, -vuelco)               # la cabeza mira al revés que el cuerpo: el mismo giro cambia de signo
 	_esqueleto.set_bone_pose(_cabeza, a_local * Transform3D(Basis(frente.cross(zc), frente, zc), nuca))
 
 	_girar(_mandibula, GRADOS_MANDIBULA * clampf(boca, 0.0, 1.0))
 	for h in _colmillos:
 		_girar(h, GRADOS_COLMILLOS * clampf(colmillos, 0.0, 1.0))
+	_matizar()
 
 
 ## El lomo (Z) de un hueso que va hacia `t`: la vertical; si va casi vertical, `si_no`.

@@ -8,12 +8,12 @@
 #####.#...###.################........##
 #####.........#..W.......#####........##
 #####.........#..........g...g........##
-#####g#########..........###############
-##............#..........###############
-##.##########.#..........###############
-##.#....#.T##.#..........###############
-##.#....#..##.#..........###############
-##.#.......##.#..........###############
+#####g#########..........#####.#########
+##............#..........#####....T#####
+##.##########.#..........#####.....T####
+##.#....#.T##.#..........#####...#..T###
+##.#....#..##.#..........#####...#...###
+##.#.......##.#..........#####...#######
 ##.#....#..##.#.....A....###############
 ##.#....#..##.##g#######################
 ##.#....#####.##.##.........############
@@ -225,6 +225,7 @@
 
 ; camara 27,42..35,49
 ; camara 25,33..37,40
+; camara 30,10..37,15
 ; zona 27,42..35,49 bosque mezcla=0.5 nombre=pz_ds_puente_torcido rotulo=El_puente_torcido
 ; pieza torcido_puente puente 31 44 celdas=31,44+31,43 estilo=levadizo cuerda_a=torcido_ca cuerda_b=torcido_cb tendido_si=flag.bosque01prototipo01.torcido.puente
 ; pieza torcido_ca cuerda 30 45
@@ -235,6 +236,7 @@
 ; pieza torcido_cofre cofre 31 42 abierto=bosque01prototipo01.torcido.cofre da=oro:25+corteza:2
 ; zona 14,80..26,89 bosque mezcla=0.5 nombre=fr_cementerio rotulo=O_camposanto
 ; zona 25,33..37,40 bosque mezcla=0.5 nombre=pz_cu_vallecito rotulo=El_vallecito botin=bosque
+; zona 30,10..37,15 bosque mezcla=0.5 nombre=pz_b1_haz_esquina rotulo=Las_tres_antorchas_de_la_esquina botin=bosque
 ; pieza fr_loberno loberno 18 84
 ; pieza fr_tienda decorado 30 52 modelo=campamento_tienda
 ; pieza fr_cazo decorado 33 53 modelo=campamento_cazo
@@ -259,3 +261,14 @@
 ; pieza cats21_cofre cofre 33 34 abierto=bosque01prototipo01.cats21.cofre da=oro:20+seta:2+baya:1
 ; pieza cats21_mu muro 33 35 golpes=6
 ; pieza cats21_ba barril 27 36
+; 26/12 (Pablo: «ponla como una sala opcional en bosque añadiendo esa filosofía»): Las tres antorchas de la esquina (b1_haz_esquina). Se entra desde El paso al segundo bosque; no cierra nada.
+; muros_ruina 31 10 38 15
+; pieza cats22_mv0 decorado 33 11 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza cats22_mv1 decorado 33 12 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza cats22_ba brasero 34 11 dura=1 modelo=pared
+; pieza cats22_bb brasero 35 12 dura=1 modelo=pared
+; pieza cats22_bc brasero 36 13 dura=1 modelo=pared
+; pieza cats22_luces contador 32 15 de=34,11+35,12+36,13 modelo=totem
+; puzle cats22_marca cuando=cats22_luces.todos hace=flag.poner(bosque01prototipo01.cats22.hecho)
+; pieza cats22_cofre cofre 30 15 aparece_si=flag.bosque01prototipo01.cats22.hecho abierto=bosque01prototipo01.cats22.cofre da=oro:60+pocion:1
+; pieza cats22_nota nota 30 13 titulo=Apunte_entre_las_piedras flag=bosque01prototipo01.cats22.nota texto=La_flecha_no_sabe_rebotar:_lo_sabe_el_glifo_que_le_escribes._/_Escríbeselo_al_haz_y_rebotará_también._Cambia_la_forma;_lo_escrito_se_queda.

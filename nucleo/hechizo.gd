@@ -112,9 +112,6 @@ static var HAZ_CORTO: bool = false                   ## el interruptor
 static var HAZ_CORTO_FACTOR: float = 0.5             ## multiplica la base, el incremento por ᛁ y el tope del alcance (y `HAZ_SOSTENIDO_MAX`)
 static var HAZ_DANO_SOSTENIDO_S: float = 12.0        ## puntos por segundo que reciben los enemigos dentro del haz mientras se sostiene, con una ᛁ
 static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO de efecto de cada ᛁ de más (`HAZ_CALOR_POR_GLIFO`) en todo lo que el haz acumula al sostenerlo (daño, calor, agua): ×1 · ×1,5 · ×2 (`mult_efecto_haz`)
-## 28/12/2026 · PROTOTIPO: el Rebote dobla el HAZ en la pared como un espejo (`HechizoVivo._materializar_haz`): cada rebote da otro tramo con su alcance entero. APAGADO DE SERIE (con él apagado
-## el haz con Rebote es igual que sin él); solo lo enciende la sala PtHazRebote (`escenas/haz_rebote_prueba.gd`).
-static var HAZ_REBOTA: bool = false
 ## 28/12/2026 (playtest: de 48 chorros solo 2 se sostuvieron, porque se mantiene la tecla desde el principio esperando que el chorro siga; y lo que se veía no calentaba la tapadera). APAGADO DE SERIE:
 ## mantener la tecla de la página sostiene el chorro y lo que se ve calienta (ver `Lanzador3D._tecla_sujeta`).
 static var HAZ_MANTENIDO: bool = false               ## el interruptor

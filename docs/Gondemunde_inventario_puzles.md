@@ -69,7 +69,7 @@ Hub seco ─► zonas pequeñas sin agua (Z1–Z3)
 |---|---|---|---|---|---|---|
 | Z1 | **El horno comunal** | El horno del pueblo se apagó con la huida; la masa sigue en la artesa y el tiro tiene una trampilla de hierro | Encender el horno y avivarlo con el haz; con el calor, la trampilla del tiro se abre y deja ver un paso (la cuerda de cera que la sujetaba se funde) | fuego | Cofre común y pintada | `cb_cuerda_prensa` (ajustes, la cuerda que se quema); pieza: horno |
 | Z2 | **El galpón: paja y barril** | La paja que trajo el viento tapa una trampilla y junto a ella hay un barril de aceite | Quemar la paja para que el fuego llegue al barril; la voladura abre el muro de la bodega | fuego | Bodega con lore | `barril_muro` / `arena_reactiva` (aceptados) |
-| Z3 | **Las terrazas secas** (víboras) | Bancales abandonados donde anidan las víboras entre piedras calientes | Combate y exploración; las zarzas de los bancales se queman para abrir la subida | fuego | Vista de la torre y un atajo a la fachada de la cárcel | `b1_vereda_zarzas` (aceptado); falta la víbora (MS-187) |
+| Z3 | **Las terrazas secas** (víboras) | Bancales abandonados donde anidan las víboras entre piedras calientes | Combate y exploración; las zarzas de los bancales se queman para abrir la subida | fuego | Vista de la torre y un atajo a la fachada de la cárcel | `b1_vereda_zarzas` (aceptado); **27/12: hecho, `GondTerrazas`, sin jugar.** Se añade el riego del tercer bancal (ayuda, no las vence). El atajo a la fachada se abre desde arriba |
 
 ### CÁRCEL (zona grande)
 

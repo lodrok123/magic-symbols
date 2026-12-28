@@ -1,5 +1,5 @@
 extends Node
-## 28/12/2026 · LOS MANDOS DEL NIVEL DE PRUEBA PtHazRebote. El haz que rebota (`Hechizo.HAZ_REBOTA`) viene apagado de serie; este nodo lo ENCIENDE mientras el nivel está cargado y al salir lo deja
+## 28/12/2026 · LOS MANDOS DEL NIVEL DE PRUEBA PtHazRebote. El haz hereda los glifos de serie (`HechizoVivo.HAZ_HEREDA_GLIFOS`, 26/12); este nodo lo asegura mientras el nivel está cargado y al salir lo deja
 ## como estaba. Pone las páginas ya preparadas en las teclas 1 a 3 (X cambia de tanda, como `paginas_posicion.gd`). Alt+F10 lo apaga y lo enciende para comparar (la tecla de PtHazCorto, que no se carga a la vez);
 ## un rótulo abajo a la izquierda dice cuál se está jugando. El salto de zona (Alt+1..4) es de `AtajosPlaytest`.
 
@@ -21,7 +21,7 @@ var _tanda: int = 0                ## índice de `TANDAS`: qué llevan las tecla
 
 
 func _ready() -> void:
-	_antes = Hechizo.HAZ_REBOTA
+	_antes = HechizoVivo.HAZ_HEREDA_GLIFOS
 	var capa := CanvasLayer.new()
 	capa.layer = 7
 	add_child(capa)
@@ -46,7 +46,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _antes != null:
-		Hechizo.HAZ_REBOTA = _antes
+		HechizoVivo.HAZ_HEREDA_GLIFOS = _antes
 
 
 ## El lanzador se monta unos fotogramas después que la escena.
@@ -66,7 +66,7 @@ func _process(_delta: float) -> void:
 ## Enciende o apaga el haz que rebota.
 func poner(encendido: bool) -> void:
 	rebota = encendido
-	Hechizo.HAZ_REBOTA = encendido
+	HechizoVivo.HAZ_HEREDA_GLIFOS = encendido
 	_pintar()
 
 

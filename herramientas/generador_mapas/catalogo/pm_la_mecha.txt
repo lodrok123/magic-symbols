@@ -1,0 +1,37 @@
+; catalogo pm_la_mecha
+; titulo La mecha
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego; que la cuerda lleve la llama
+; resuelto cofre.abierto
+; bioma ruinas
+; espejo no
+;  Pablo, 26/12/2026, lámina 03 («Prisión Moura · La mecha») y «La cuerda debe quemarse también». Cuatro braseros que tienen que arder a la vez. El primero ya arde y enseña qué hay que
+;  conseguir; el segundo y el cuarto se prenden a mano; el tercero está detrás de la reja, donde no llega ningún tiro, y lo prende la CUERDA que sale del segundo y pasa por debajo
+;  (`cuerda … tendida=`, objetos/cuerda_mecha_3d.gd). Los tres se apagan a los 9 s; la cuerda quemada vuelve a los 6 s de apagarse todo lo que tiene atado.
+;  Dos maneras: prender el brasero y que él prenda la cuerda, o prender la cuerda por el medio (la llama corre a los dos lados). En la lámina hay cuerda entre los cuatro; aquí solo entre el
+;  segundo y el tercero: con todas, el primero (que ya arde) los encendería solos.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego bb con flecha desde 3:6 | golpe fuego bd con flecha desde 8:6 | espera rj abierta | max 8 | abre cofre
+; prueba solucion B: golpe fuego 5:4 con flecha desde 3:4 | golpe fuego bd con flecha desde 8:6 | espera rj abierta | max 8
+; prueba nada_sin_el_cuarto: golpe fuego bb con flecha desde 3:6 | espera bc encendido | max 6 | nunca rj abierta | durante 5
+; prueba nada_sin_la_cuerda: golpe fuego bd con flecha desde 8:6 | nunca bc encendido | durante 5
+; prueba nada_a_traves_de_la_reja: golpe fuego 5:1 con flecha desde 4:4 | nunca bc encendido | durante 1.5
+; prueba nada_mojada: golpe agua 5:4 con flecha desde 3:4 | reposo 0.5 | golpe fuego bb con flecha desde 3:6 | nunca bc encendido | durante 6
+###########
+####.T.####
+####...####
+#####R#####
+#.........#
+#.T..T..T.#
+...........
+; pieza ba brasero 2 5 encendido=si
+; pieza bb brasero 5 5 dura=9
+; pieza bc brasero 5 1 dura=9
+; pieza bd brasero 8 5 dura=9
+; pieza mecha cuerda 5 5 tendida=5,1..5,4
+; pieza rj puerta 5 3 modelo=reja abierto=$NIVEL.$ID.hecho
+; pieza luces contador 9 4 de=2,5+5,5+5,1+8,5 modelo=totem
+; puzle abre cuando=luces.todos hace=rj.abrir
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1
