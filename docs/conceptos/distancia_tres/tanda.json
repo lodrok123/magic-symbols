@@ -1,0 +1,500 @@
+{
+ "titulo": "La distancia cuenta: tres puzles de Gondemunde",
+ "nota": "Tres puzles que ya están en la ruta, sin validar, cambiados para que acercarse cueste algo: tiempo, un foso o peligro. Plano de arriba en casillas; esquema, no el aspecto final. Medido en simulación, sin jugar. Lo rechazado se queda como está hoy.",
+ "fecha": "2026-12-28",
+ "puzles": [
+  {
+   "id": "forja_pila_al_fondo",
+   "titulo": "1 · La forja: la pila al fondo (tiempo)",
+   "nivel": "Gondemunde, casas del barrio (La forja)",
+   "etapa": "gondemunde",
+   "filas": [
+    "###########",
+    "######C####",
+    "######H####",
+    "#.....M...#",
+    "#.........#",
+    "#...J.....#",
+    "#A........#",
+    "######.####"
+   ],
+   "leyenda": {
+    "A": {
+     "color": "#4f86b8",
+     "icono": "agua",
+     "texto": "pila rajada: dura 3 s, no se pisa",
+     "paso": "no"
+    },
+    "M": {
+     "color": "#b08a5a",
+     "icono": "M",
+     "texto": "martinete suelto: golpea al pasar"
+    },
+    "H": {
+     "color": "#66626e",
+     "icono": "reja",
+     "texto": "reja: abierta mientras la pila tenga agua",
+     "paso": "abrible"
+    }
+   },
+   "textos": [
+    [
+     "Qué cambia",
+     [
+      "Hoy la pila está a dos pasos de la reja y",
+      "dura 5 s. Pasa al fondo y dura 3 s."
+     ]
+    ],
+    [
+     "Qué enseña",
+     [
+      "Lejos no es peor: es lo que te deja llegar",
+      "a tiempo a la reja."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "El toque o el Haz y correr: medido, la reja",
+      "se cierra antes. El Haz te deja clavada."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Agua + Flecha, y correr",
+      "· Agua + Flecha + 2 Cargas: el tiro espera",
+      "· Agua + Flecha + Muro: la ola va sola"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      4,
+      5
+     ],
+     "a": [
+      1,
+      6
+     ],
+     "color": "azul",
+     "que": "Flecha de agua a la pila"
+    },
+    {
+     "de": [
+      4,
+      5
+     ],
+     "a": [
+      6,
+      3
+     ],
+     "color": "gris",
+     "que": "correr a la reja"
+    }
+   ],
+   "objetivo": "Que elegir desde dónde lanzas decida si llegas.",
+   "antes": "Una reja que cae sola, una pila rajada al fondo del taller y un martinete suelto delante de la reja.",
+   "solucion": "Mojar la pila desde lejos, o dejar el tiro cargado, y correr a la reja antes de que se vacíe.",
+   "fallo": "La reja sube y vuelve a caer delante de ti: el agua sí la abre, pero estabas demasiado lejos de ella.",
+   "soluciones": [
+    {
+     "sello": "agua",
+     "glifos": [
+      "flecha"
+     ],
+     "como": "desde media sala, y correr"
+    },
+    {
+     "sello": "agua",
+     "glifos": [
+      "flecha",
+      "carga",
+      "carga"
+     ],
+     "como": "el tiro espera 2 s mientras corres"
+    },
+    {
+     "sello": "agua",
+     "glifos": [
+      "flecha",
+      "muro"
+     ],
+     "como": "la ola cruza la sala mientras corres"
+    }
+   ],
+   "analisis": {
+    "existe": "Todo: la pila que se vacía, la reja, el umbral y el martinete. Es mover una pieza, ensanchar la casa lo que marca el plano y bajar el tiempo de 5 a 3 s.",
+    "falta": "Que se vea bajar el agua de la pila, para saber cuánto queda.",
+    "riesgo": "Las tres soluciones llevan Flecha y son dos ideas, no tres: tirar y correr, o dejar el tiro esperando. Vale como sala donde manda el alcance, no para repetirla. Los 3 s están medidos con la simulación, que corre sin dudar; jugando pueden quedarse cortos.",
+    "mejora": "Sería el primer puzle de la ruta donde Carga ayuda de verdad.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "tomas_deposito",
+   "titulo": "2 · Las dos tomas: una al otro lado (no se cruza)",
+   "nivel": "Gondemunde, Torre de Hedra (Las dos tomas)",
+   "etapa": "gondemunde",
+   "filas": [
+    "####.#######",
+    "####H#######",
+    "#.....~~~~##",
+    "#.....~~~~##",
+    "#....J~~~~B#",
+    "#.....~~~~##",
+    "#....A~~~~##",
+    "#.....~~~~##",
+    "####.#######"
+   ],
+   "leyenda": {
+    "A": {
+     "color": "#4f86b8",
+     "icono": "1",
+     "texto": "toma de esta orilla: 3 s, no se pisa",
+     "paso": "no"
+    },
+    "B": {
+     "color": "#4f86b8",
+     "icono": "2",
+     "texto": "toma del otro lado, en un nicho: 3 s",
+     "paso": "no"
+    },
+    "~": {
+     "color": "#2f5f86",
+     "icono": "agua",
+     "texto": "depósito hondo: a nado no se lanza",
+     "paso": "no"
+    },
+    "H": {
+     "color": "#66626e",
+     "icono": "reja",
+     "texto": "reja: abre con las dos mojadas a la vez",
+     "paso": "abrible"
+    }
+   },
+   "textos": [
+    [
+     "Qué cambia",
+     [
+      "Hoy las dos tomas están juntas y un solo",
+      "hechizo moja las dos. Se separan."
+     ]
+    ],
+    [
+     "Qué enseña",
+     [
+      "A medir el tiro: el mismo que moja la",
+      "cercana se queda corto para la lejana."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "A la toma 2 no llegan ni una Flecha sola",
+      "ni el Haz: está a 5 casillas."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Flecha ×2 a la lejana y Haz a la cercana",
+      "· Flecha + Rebote a la lejana y toque",
+      "· Muro a la cercana y Flecha + Muro (ola)",
+      "· Flecha ×2, una a cada toma"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      5,
+      4
+     ],
+     "a": [
+      10,
+      4
+     ],
+     "color": "azul",
+     "que": "a la toma 2, por encima del agua"
+    },
+    {
+     "de": [
+      5,
+      4
+     ],
+     "a": [
+      5,
+      6
+     ],
+     "color": "verde",
+     "que": "a la toma 1, con lo que quieras"
+    }
+   ],
+   "objetivo": "Que una pieza pida alcance y la otra no, en el mismo puzle.",
+   "antes": "Una reja, una toma a tus pies y otra igual al otro lado del depósito, donde estaba la segunda persona.",
+   "solucion": "Alargar el tiro para la toma lejana y, antes de 3 s, mojar la cercana.",
+   "fallo": "El tiro corto cae al agua a un paso de la toma: falta alcance. Si mojas una sola, se vacía a la vista y falta la otra.",
+   "soluciones": [
+    {
+     "pasos": [
+      {
+       "sello": "agua",
+       "glifos": [
+        "flecha",
+        "flecha"
+       ],
+       "como": "a la lejana"
+      },
+      {
+       "sello": "agua",
+       "glifos": [
+        "haz"
+       ],
+       "como": "a la cercana"
+      }
+     ]
+    },
+    {
+     "pasos": [
+      {
+       "sello": "agua",
+       "glifos": [
+        "flecha",
+        "rebote"
+       ],
+       "como": "a la lejana"
+      },
+      {
+       "sello": "agua",
+       "glifos": [],
+       "como": "toque a la cercana"
+      }
+     ]
+    },
+    {
+     "pasos": [
+      {
+       "sello": "agua",
+       "glifos": [
+        "muro"
+       ],
+       "como": "a la cercana"
+      },
+      {
+       "sello": "agua",
+       "glifos": [
+        "flecha",
+        "muro"
+       ],
+       "como": "la ola cruza el depósito"
+      }
+     ]
+    }
+   ],
+   "analisis": {
+    "existe": "Las tomas, la reja y el depósito de agua. Hay que ensanchar la sala cuatro casillas hacia el este, donde hoy el mapa solo tiene roca.",
+    "falta": "Que las dos tomas echen agua al depósito cuando la reja queda abierta.",
+    "riesgo": "Medido: ni el toque, ni la Flecha, ni el Haz, ni el Muro lo abren solos. Pero Flecha ×2 repetida, una a cada toma, sí: hace falta alcance, no dos hechizos distintos. Rebote llega porque alarga el tiro, no porque rebote en nada.",
+    "mejora": "Meter la toma cercana en un recodo, para que el tiro largo no sirva también ahí. Es una idea, sin medir. La historia encaja: las abrían dos personas a la vez y ahora solo estás tú.",
+    "coste": "medio",
+    "recomendacion": "cambiar"
+   }
+  },
+  {
+   "id": "bocas_cuenco",
+   "titulo": "3 · Las bocas de fuego: el cuenco al fondo (peligro)",
+   "nivel": "Gondemunde, Prisión Moura (Las bocas de fuego)",
+   "etapa": "gondemunde",
+   "filas": [
+    "#########",
+    "####E####",
+    "####H####",
+    "#....Q..#",
+    "#.......#",
+    "Dfffffff#",
+    "#.......#",
+    "Dfffffff#",
+    "#.J..R..#",
+    "#.......#",
+    "####.####"
+   ],
+   "leyenda": {
+    "Q": {
+     "color": "#4f86b8",
+     "icono": "agua",
+     "texto": "cuenco que gotea: lleno, levanta la barra",
+     "paso": "no"
+    },
+    "H": {
+     "color": "#66626e",
+     "icono": "reja",
+     "texto": "reja: se queda abierta al llenarlo",
+     "paso": "abrible"
+    },
+    "D": {
+     "color": "#8c3b2e",
+     "icono": "D",
+     "texto": "boca de fuego; con agua se apaga un rato",
+     "paso": "no"
+    },
+    "f": {
+     "color": "#d98a4a",
+     "icono": "",
+     "texto": "chorro de fuego: quema al cruzar"
+    },
+    "R": {
+     "color": "#8a8790",
+     "icono": "roca",
+     "texto": "piedra: tapa una boca"
+    }
+   },
+   "textos": [
+    [
+     "Qué cambia",
+     [
+      "Hoy basta un golpe de agua a una pila. Pasa",
+      "a ser un cuenco que gotea: hay que llenarlo."
+     ]
+    ],
+    [
+     "Cerca o lejos",
+     [
+      "Cerca se llena de una vez, pero hay que",
+      "entrar entre las bocas. Lejos, 5 tiros",
+      "seguidos, sin pararse: gotea."
+     ]
+    ],
+    [
+     "Con el Haz corto",
+     [
+      "Hoy llega desde el hueco entre las bocas.",
+      "Con 2 casillas habría que meterse más."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Apagar la primera boca y Haz",
+      "· Taparla con la piedra y Haz",
+      "· Apagar las dos y Muro, pegada al cuenco",
+      "· Flecha ×2, cinco seguidas, sin cruzar"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      2,
+      8
+     ],
+     "a": [
+      1,
+      7
+     ],
+     "color": "azul",
+     "que": "apagar la primera boca"
+    },
+    {
+     "de": [
+      5,
+      6
+     ],
+     "a": [
+      5,
+      3
+     ],
+     "color": "verde",
+     "que": "Haz al cuenco"
+    },
+    {
+     "de": [
+      5,
+      8
+     ],
+     "a": [
+      5,
+      7
+     ],
+     "color": "gris",
+     "que": "empujar la piedra"
+    }
+   ],
+   "objetivo": "Que acercarse sea rápido y barato, pero peligroso.",
+   "antes": "Dos chorros de fuego de lado a lado, una piedra caída y, al fondo, el cofre a la vista tras una reja con su cuenco.",
+   "solucion": "Meterse entre las bocas y llenar el cuenco de una vez con el Haz, o llenarlo a tiros desde la entrada.",
+   "fallo": "Con poca agua la barra se levanta a medias y vuelve a caer: se ve que falta agua y que se escapa.",
+   "soluciones": [
+    {
+     "pasos": [
+      {
+       "sello": "agua",
+       "glifos": [
+        "flecha"
+       ],
+       "como": "apagar la primera boca y entrar"
+      },
+      {
+       "sello": "agua",
+       "glifos": [
+        "haz"
+       ],
+       "como": "al cuenco"
+      }
+     ]
+    },
+    {
+     "pasos": [
+      {
+       "sin_hechizo": true,
+       "como": "tapar la primera boca con la piedra"
+      },
+      {
+       "sello": "agua",
+       "glifos": [
+        "haz"
+       ],
+       "como": "al cuenco"
+      }
+     ]
+    },
+    {
+     "pasos": [
+      {
+       "sello": "agua",
+       "glifos": [
+        "flecha"
+       ],
+       "como": "apagar las dos bocas, una tras otra"
+      },
+      {
+       "sello": "agua",
+       "glifos": [
+        "muro"
+       ],
+       "como": "pegada al cuenco"
+      }
+     ]
+    },
+    {
+     "sello": "agua",
+     "glifos": [
+      "flecha",
+      "flecha"
+     ],
+     "como": "cinco seguidas desde la entrada, sin cruzar"
+    }
+   ],
+   "analisis": {
+    "existe": "Todo: las bocas, la piedra, la reja y el cuenco, que es el de «La puerta de las dos lenguas». Es cambiar la pila por el cuenco y dar dos filas más a la sala.",
+    "falta": "Nada para probarlo.",
+    "riesgo": "El cuenco ya sale en «La puerta de las dos lenguas», también de Gondemunde y sin validar: si se quedan los dos, conviene separarlos. Y en el hueco entre las bocas el fuego no llega: el peligro es entrar, no quedarse.",
+    "mejora": "El cofre se ve tras la reja desde la entrada; hoy aparece de la nada al mojar la pila. No uso el cubo porque funciona por peso, y en la Prisión no quieres puzles de pesos.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  }
+ ]
+}

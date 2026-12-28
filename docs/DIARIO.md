@@ -19294,3 +19294,14 @@ Pablo: «ayudame a distribuir los enemigos de forma que tenga sentido con el esp
 - **Por qué así:** cada enemigo hace una pregunta y sale primero solo. Cueva, solo limos; Bosque 01, un glifo por encuentro; Bosque 02, parejas; Gondemunde, objetos y dos elementos. Se respetan Bosque 03 sin enemigos, Canouro solo y las dos peleas de la Prisión.
 - **Depende de** los cambios de balance R1 a R6: con una flecha de fuego que mata sola, el reparto no enseña nada.
 - **SIN JUGAR ni medir.** Lo flojo: el gólem tiene el combate por definir y el mouro no se ha probado en Gondemunde.
+
+## 28/12/2026 · Tres puzles de Gondemunde retocados para que la distancia cuente (láminas, sin montar)
+
+Pablo: «porque los puzzles no cambian porque en todos la distancia no es importante?» y «Retocar tres / Dibujo láminas de tres puzles de la ruta cambiados; no monto nada».
+
+- **Qué hay:** tanda `docs/conceptos/distancia_tres`, con tres puzles que ya están en la ruta sin validar. La forja (`gs_forja`: pila al fondo, 3 s en vez de 5), Las dos tomas (`gs_dos_tomas`: una al otro lado de un depósito) y Las bocas de fuego (`gs_ronda`: la pila pasa a ser el cuenco que gotea de `gq_lenguas`, con el cofre tras una reja). Catálogo y mapas, sin tocar.
+- **Por qué así:** con el haz de 2 casillas se resuelven casi los mismos puzles que con el de 4 porque casi siempre se puede uno acercar. Cada lámina hace que acercarse cueste algo distinto: tiempo, un foso o peligro.
+- **Descartado:** el cubo en las bocas funcionaba, pero va por peso, y Pablo no quiere puzles de pesos en la Prisión Moura (22/12).
+- **Medido** con `comprobar_puzles_agua` y `matriz_dominio_puzles` sobre plantillas temporales (`+catalogo=`). Todas las soluciones de las láminas salen. Forja: toque o haz y correr no llegan. Tomas: toque, flecha, haz y muro repetidos no la abren, pero Flecha ×2 dos veces sí. Bocas: con dos flechas no se llena; con cinco, sí.
+- **Recomendación de Claude:** aceptar la forja y las bocas; las tomas, a cambiar.
+- **SIN JUGAR y sin revisar por Pablo.** Se ve en `tools\revisar_conceptos_distancia_tres.cmd`. Lo flojo: en la forja todas las soluciones llevan Flecha, y los 3 s los corre la simulación sin dudar.

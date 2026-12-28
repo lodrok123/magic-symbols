@@ -1,0 +1,40 @@
+{
+ "puzzles": [
+  {
+   "id": "forja_pila_al_fondo",
+   "titulo": "1 · La forja: la pila al fondo (tiempo)",
+   "nivel": "Gondemunde, casas del barrio (La forja)",
+   "sala": 0,
+   "receta": "Agua + Flecha · Agua + Flecha + Carga ×2 · Agua + Flecha + Muro.",
+   "objetivo": "Que elegir desde dónde lanzas decida si llegas.",
+   "antes": "Una reja que cae sola, una pila rajada al fondo del taller y un martinete suelto delante de la reja.",
+   "solucion": "Mojar la pila desde lejos, o dejar el tiro cargado, y correr a la reja antes de que se vacíe.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Que se vea bajar el agua de la pila, para saber cuánto queda.",
+   "huella": "8c029ac820a2"
+  },
+  {
+   "id": "tomas_deposito",
+   "titulo": "2 · Las dos tomas: una al otro lado (no se cruza)",
+   "nivel": "Gondemunde, Torre de Hedra (Las dos tomas)",
+   "sala": 0,
+   "receta": "Agua + Flecha ×2, y después Agua + Haz · Agua + Flecha + Rebote, y después Agua · Agua + Muro, y después Agua + Flecha + Muro.",
+   "objetivo": "Que una pieza pida alcance y la otra no, en el mismo puzle.",
+   "antes": "Una reja, una toma a tus pies y otra igual al otro lado del depósito, donde estaba la segunda persona.",
+   "solucion": "Alargar el tiro para la toma lejana y, antes de 3 s, mojar la cercana.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Que las dos tomas echen agua al depósito cuando la reja queda abierta.",
+   "huella": "e7201f037c44"
+  },
+  {
+   "id": "bocas_cuenco",
+   "titulo": "3 · Las bocas de fuego: el cuenco al fondo (peligro)",
+   "nivel": "Gondemunde, Prisión Moura (Las bocas de fuego)",
+   "sala": 0,
+   "receta": "Agua + Flecha, y después Agua + Haz · sin hechizo, y después Agua + Haz · Agua + Flecha, y después Agua + Muro · Agua + Flecha ×2.",
+   "objetivo": "Que acercarse sea rápido y barato, pero peligroso.",
+   "antes": "Dos chorros de fuego de lado a lado, una piedra caída y, al fondo, el cofre a la vista tras una reja con su cuenco.",
+   "solucion": "Meterse entre las bocas y llenar el cuenco de una vez con el Haz, o llenarlo a tiros desde la entrada.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Nada para probarlo.",
+   "huella": "3b0091db6b83"
+  }
+ ]
+}
