@@ -1771,6 +1771,13 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 		"receptores_calor": vivo.receptores_calor, "calor_s": Hechizo.HAZ_CALIENTA_S if Hechizo.HAZ_MANTENIDO else 0.0,      # 28/12: lo que se ve, calienta
 		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
 		"largo": float(res.get("largo_cas", 0.0)), "t": 0.0, "t_paso": 0.0, "coste_s": coste * Hechizo.HAZ_SOSTENIDO_TINTA_S, "linaje": vivo.linaje}
+	if res.has("dirs"):                              # 28/12 (haz que rebota): hacia dónde iba el tramo que tocó a cada uno
+		(_haz_sost["estado"] as Dictionary)["dirs"] = (res["dirs"] as Dictionary).duplicate()
+
+
+## 28/12 (`Hechizo.HAZ_REBOTA`): la dirección del haz sobre el enemigo `id`: la del tramo que lo toca; sin rebotes, la de quien lanza.
+func _dir_haz_en(id: int) -> Vector3:
+	return ((_haz_sost.get("estado", {}) as Dictionary).get("dirs", {}) as Dictionary).get(id, _haz_sost["dir"])
 
 
 ## Pulsar otra vez la tecla del haz que se ve: empieza a sostenerlo. Devuelve false si no se puede (la jugadora está ocupada o herida): entonces la pulsación sigue su camino de siempre.
@@ -1863,14 +1870,14 @@ func _emitir_paso_haz(final: bool) -> void:
 ## 27/12/2026 (Pablo: el haz corto hace daño sostenido; `Hechizo.HAZ_CORTO`): un pulso a cada enemigo que este paso del sostén toca y que ya había cobrado el golpe inicial
 ## (`HechizoVivo.enemigos_en_haz`). Es daño continuo, como los pulsos de una zona: pasa por R y no por la defensa, el escudo de frente y la absorción del limo lo paran, y no corta el ataque del enemigo.
 func _pulsar_haz_corto(hz: Hechizo, paso: HechizoVivo) -> void:
-	var d: Vector3 = _haz_sost["dir"] as Vector3
-	d = Vector3(d.x, 0.0, d.z).normalized()
 	var puntos: float = Hechizo.HAZ_DANO_SOSTENIDO_S * Hechizo.HAZ_SOSTENIDO_PASO_S * hz.mult_efecto_haz()
 	var elemento: String = String(hz.elemento)
 	for id in paso.enemigos_en_haz:
 		var e := instance_from_id(int(id)) as Node
 		if not is_instance_valid(e) or e.is_queued_for_deletion() or bool(e.get("muerto")):
 			continue
+		var d: Vector3 = _dir_haz_en(int(id))
+		d = Vector3(d.x, 0.0, d.z).normalized()
 		if e.has_method("escudo_cubre") and bool(e.call("escudo_cubre", d)):
 			continue
 		if e.has_method("absorbe_pulso") and bool(e.call("absorbe_pulso", elemento, puntos)):
@@ -1950,15 +1957,15 @@ func _empujar_con_puas() -> void:
 	var hz: Hechizo = _haz_sost["hechizo"] as Hechizo
 	if String(hz.elemento) != "tierra":
 		return
-	var d: Vector3 = _haz_sost["dir"] as Vector3
-	d = Vector3(d.x, 0.0, d.z)
-	if d.length() < 0.001:
-		return
-	d = d.normalized()
 	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
 		if (_haz_sost.get("tapados", {}) as Dictionary).has(id):
 			continue                                   # 27/12: las púas no le llegan: un escudo las para
 		var obj: Object = instance_from_id(int(id))
+		var d: Vector3 = _dir_haz_en(int(id))
+		d = Vector3(d.x, 0.0, d.z)
+		if d.length() < 0.001:
+			continue
+		d = d.normalized()
 		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
 			obj.call("push", d, hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)
 

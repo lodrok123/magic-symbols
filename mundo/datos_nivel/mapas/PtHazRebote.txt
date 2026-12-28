@@ -1,0 +1,64 @@
+###################
+###################
+####........#######
+#...........#######
+#..#....#...#######
+#..#....#..W#######
+#..#....#.W.#######
+#..#....#...#######
+#..################
+#..################
+#..################
+#..#..~~~~#~T######
+#......#~~~~~######
+#..################
+#..################
+#..##.#############
+#..##.#############
+#..#...~~~~~~######
+#..#...~~~~~~######
+#..#.....~~#~######
+#..#.....~~#~######
+#..#.....~~#~######
+#..#.....~~~~######
+#..#.....~~~~######
+#..##.#############
+#..#....~~~~~######
+#..#....~~~~~######
+#..#....~#~~~######
+#..#....~#~T~######
+#..#....~#~~~######
+#.....S.~~~~~######
+###################
+###################
+###################
+; ======================================================================================================================
+;  PtHazRebote (28/12/2026) · NIVEL HECHO A MANO, maqueta de reglas: el HAZ que rebota en la pared como en un espejo (`Hechizo.HAZ_REBOTA`). De abajo (inicio) arriba, cuatro zonas:
+;    1 «La pared»: muro plano enfrente y un brasero que un muro interior tapa al tiro recto; se enciende doblando el haz en el muro plano
+;    2 «El cubo tras el espolón»: Haz de agua + Rebote sostenido llena el cubo, que sube la reja del cofre
+;    3 «Dos paredes»: pasillo en zigzag con un brasero que pide dos rebotes · 4 «Tras la esquina»: dos goblins detrás de un muro
+;  El pasillo de la izquierda une la zona 1 con la 3 y la 4. Los interruptores y las páginas los pone el nodo HazRebote de escenas/PruebaPtHazRebote.tscn (escenas/haz_rebote_prueba.gd; Alt+F10 compara).
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · T brasero
+;
+; zona 1,1..17,32 cueva mezcla=0.8 rotulo=PtHazRebote
+;
+; camara 2,25..16,32
+; camara 2,14..16,24
+; camara 2,10..13,13
+; camara 2,1..16,9
+;
+; pieza inicio entrada 6 30
+;
+; pieza z1_brasero brasero 11 28
+; pieza z2_rj puerta 5 16 modelo=reja
+; pieza z2_cofre cofre 5 15 abierto=pthazrebote.cubo.cofre da=oro:10
+; pieza z2_cb colgante 12 19 tipo=cubo pide=2 chorro=1.8 dosis=5 lado=n
+; puzle z2_abre cuando=z2_cb.tira hace=z2_rj.abrir
+; puzle z2_cierra cuando=z2_cb.suelta hace=z2_rj.cerrar
+; pieza z3_brasero brasero 12 11
+;
+; zona 3,25..15,32 cueva mezcla=0.5 nombre=pt_rebote_pared rotulo=1._La_pared
+; zona 3,14..14,24 cueva mezcla=0.5 nombre=pt_rebote_cubo rotulo=2._El_cubo_tras_el_espolón
+; zona 3,10..12,13 cueva mezcla=0.5 nombre=pt_rebote_dos rotulo=3._Dos_paredes
+; zona 3,1..14,8 cueva mezcla=0.5 nombre=pt_rebote_esquina rotulo=4._Tras_la_esquina

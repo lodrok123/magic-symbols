@@ -447,7 +447,7 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 			if tope.has("bosque") and tope.bosque.has(c):
 				continue
 			var y1: float
-			if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Terreno3D.cubre_hielo(c):
+			if not Terreno3D.en_mapa(c) or (Terreno3D.bloqueada(c) and Terreno3D.letra_de(c) != "~") or Terreno3D.cubre_hielo(c):      # 28/12: el agua honda cierra el paso a pie, no al haz (como `celda_solida`): el chorro no se veía sobre ella
 				y1 = suelo + alto_b
 			else:
 				y1 = Terreno3D.y_pies(c)

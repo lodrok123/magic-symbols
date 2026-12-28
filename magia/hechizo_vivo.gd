@@ -245,6 +245,7 @@ var estado: String = "campo"
 var casillas: int = 0                      ## cuántas manifestaciones ocupó al nacer (lo que devolvía `_materializar_v2`)
 ## 10/12 (HAZ SOSTENIDO): lo que dejó el último haz materializado: {tocados: ids ya golpeados, celdas: {celda: true} ya cubiertas, largo_cas: lo que mide de verdad}. `Lanzador3D` lo recoge para encadenar los pasos.
 var haz_resultado: Dictionary = {}
+var dirs_haz: Dictionary = {}             ## 28/12 (`Hechizo.HAZ_REBOTA`, solo con rebotes): enemigo → dirección del tramo del haz que lo toca. id → Vector3.
 var receptores_calor: Dictionary = {}     ## Solo este trazo, incluso si ya cobró el golpe inicial. id → celda.
 var enemigos_en_haz: Dictionary = {}      ## 27/12 (`Hechizo.HAZ_CORTO`): en un paso sostenido, los enemigos que ESTE trazo toca y que ya habían cobrado el golpe inicial. id → true.
 var _haz_estado: Dictionary = {}            ## 10/12: no vacío = paso de un haz sostenido (ver `crear`): {tocados, celdas, vida}
@@ -729,9 +730,58 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	if d2.length() < 0.001:
 		d2 = Vector2.RIGHT
 	d2 = d2.normalized()
+	var paso_sostenido: bool = not _haz_estado.is_empty()        # 10/12: un paso del haz sostenido (ver `crear`)
+	# 28/12 (`Hechizo.HAZ_REBOTA`): cada tramo es un haz normal (`_tramo_haz`); aquí solo se encadenan y se junta lo que cada uno toca. Sin rebotes, un solo tramo.
+	var rebotes: int = mini(h.rebotes, HAZ_REBOTES_MAX) if Hechizo.HAZ_REBOTA else 0
+	var tocados: Dictionary = (_haz_estado["tocados"] as Dictionary) if paso_sostenido else {}       # 10/12: en un paso sostenido, lo ya golpeado no se vuelve a golpear
+	var comun: Dictionary = {
+		"c0": Terreno3D.celda_de(origen), "rebotes": rebotes, "tocados": tocados,
+		"antes": tocados.duplicate(),                             # quién había cobrado ya ANTES de este trazo entero (`_apuntar_enemigos_en_haz`)
+		"celdas_hechas": (_haz_estado["celdas"] as Dictionary) if paso_sostenido else {},
+		"celdas": [], "golpes": [], "tapados": {}, "dirs": {}, "hundidas": [], "largo_cas": 0.0, "camino": PackedVector3Array(), "vida": 0.0,
+	}
+	var desde: Vector3 = origen
+	var rumbo: Vector2 = d2
+	var senal: Vector3 = dir                                      # la dirección que viaja en `hechizo_v2`: la de quien lanza en el primer tramo
+	for n in range(rebotes + 1):
+		var choque: Dictionary = _tramo_haz(comun, desde, senal, rumbo, n, n < rebotes)
+		if choque.is_empty():
+			break
+		if seco:
+			prevision["rebotes"] = int(prevision.get("rebotes", 0)) + 1
+		var p: Vector2 = (choque["punto"] as Vector2) + (choque["normal"] as Vector2) * HAZ_REBOTE_SEPARA_U
+		desde = Vector3(p.x, origen.y, p.y)
+		rumbo = choque["dir"]
+		senal = Vector3(rumbo.x, 0.0, rumbo.y)
+	golpes_camino = comun["golpes"]
+	_celdas_volumen = comun["celdas"]
+	var vida_vfx: float = float(comun["vida"])
+	if not seco and not paso_sostenido and estado == "liquido" and not (comun["hundidas"] as Array).is_empty():
+		echar_en_pozo(comun["hundidas"], _agua_por_tinta())       # 23/12: el haz suelto también deja agua en el pozo que cruza (sostenido, sigue echando `HAZ_AGUA_U3_S`: `Lanzador3D._llenar_con_haz`)
+	if rebotes > 0:
+		dirs_haz = comun["dirs"]
+		if paso_sostenido:
+			var dirs_antes: Dictionary = _haz_estado.get("dirs", {})
+			dirs_antes.merge(comun["dirs"], true)
+			_haz_estado["dirs"] = dirs_antes
+	haz_resultado = {"tocados": tocados, "celdas": comun["celdas_hechas"], "largo_cas": float(comun["largo_cas"]), "tapados": comun["tapados"]}
+	if rebotes > 0:
+		haz_resultado["dirs"] = dirs_haz
+	if is_inside_tree() and not seco:
+		if not paso_sostenido:
+			SonidoPersistencia3D.temporal(self, elemento, origen, vida_vfx, linaje)
+		_despues(vida_vfx, func() -> void: pass)         # el HechizoVivo vive lo que se ve el haz: el dibujo cuelga de él y, si se va antes, se apaga a los 0,5 s (VfxElemento3D._soltar)
+	return maxi((comun["celdas"] as Array).size(), 1)
+
+
+## UN TRAMO del haz: de `origen` hacia `d2`, con su alcance entero (`Hechizo.alcance_haz`). Golpea, marca y dibuja lo suyo, y apunta en `comun` lo que se junta entre tramos.
+## `num` = qué tramo es (0 = el que sale de la mano). `puede_rebotar`: quedan rebotes. Devuelve {} si el haz acaba aquí, o cómo se dobla: {punto, normal, dir} (en planta).
+func _tramo_haz(comun: Dictionary, origen: Vector3, dir: Vector3, d2: Vector2, num: int, puede_rebotar: bool) -> Dictionary:
 	var o2 := Vector2(origen.x, origen.z)
 	var cas: float = Terreno3D.casilla
-	var paso_sostenido: bool = not _haz_estado.is_empty()        # 10/12: un paso del haz sostenido (ver `crear`)
+	var paso_sostenido: bool = not _haz_estado.is_empty()
+	var ultimo_inicio: Vector2 = o2                  # desde dónde se trazó el último segmento y contra qué casilla sólida acabó (SIN_TRAMO: contra ninguna)
+	var ultima_pared: Vector2i = SIN_TRAMO
 	# 30/10 (playtest de Pablo: ᚦ «tiene que tener efecto en el punto de impacto»): sin flecha, `perfora` deja ATRAVESAR hasta `perfora` casillas sólidas o barreras: el haz sigue detrás de ellas
 	# con el alcance que le queda en vez de pararse en la primera. Cada tramo libre es un segmento; las casillas atravesadas no entran en el recorrido (siguen sin quemarse).
 	var segmentos: Array = []
@@ -750,6 +800,8 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		var pedido_m: float = restante_cas * cas
 		var tramo: Array = camino(inicio_s, d2, restante_cas, 0, true)
 		fin2 = (tramo.back()["p"] as Vector2) if not tramo.is_empty() else inicio_s
+		ultimo_inicio = inicio_s
+		ultima_pared = _celda_tope
 		if inicio_s.distance_to(fin2) < pedido_m - cas * HAZ_TOPE_MARGEN_U:
 			topes.append(fin2)
 		segmentos.append([inicio_s, fin2])
@@ -764,6 +816,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				restante_cas -= fin2.distance_to(sal_lava as Vector2) / cas
 				inicio_s = sal_lava as Vector2
 				fin2 = inicio_s
+				ultima_pared = SIN_TRAMO
 				continue
 		if cruza_matas and restante_cas >= 0.05 and matas_cruzadas < HAZ_MATAS_PASOS_MAX:
 			var por_matas: Dictionary = _haz_cruza_matas(fin2, d2, restante_cas * cas)
@@ -774,6 +827,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				restante_cas -= fin2.distance_to(por_matas["salida"] as Vector2) / cas
 				inicio_s = por_matas["salida"]
 				fin2 = inicio_s
+				ultima_pared = SIN_TRAMO
 				if restante_cas < 0.05:
 					break                                   # sin alcance para otro tramo (`camino` no traza menos de ~0,05 casillas)
 				continue
@@ -790,21 +844,22 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		# La lava ya se ha enfriado casilla a casilla al cruzarla: su Area (dentro de la casilla bloqueada) NO recibe además el golpe del recorrido, que enfriaría de más (la lava más cercana a la 1ª casilla).
 		golpes_total = golpes_total.filter(func(gp: Dictionary) -> bool: return not (is_instance_valid(gp["obj"]) and gp["obj"] is Lava3D))
 	# Las casillas del recorrido: la recta de la mano al final muestreada a un cuarto de casilla (una diagonal no se salta ninguna), sin la del lanzador ni las sólidas.
-	var c0: Vector2i = Terreno3D.celda_de(origen)
+	var c0: Vector2i = comun["c0"]                          # la casilla de quien lanza (no la del tramo): la vuelta de un rebote tampoco la marca
+	var c_ini: Vector2i = Terreno3D.celda_de(origen)
 	var celdas: Array = _haz_celdas(segmentos, c0)
 	for cm in celdas_matas:
 		if not celdas.has(cm):
 			celdas.append(cm)                           # 10/12: el seto cruzado recibe el golpe de fuego por el camino de siempre (`_contacto`)
 	# 21/11: los haces que no atraviesan enemigos se cortan en el primero (ver HAZ_CORTA_EN_ENEMIGO): se recorta el trazo, las casillas, los golpes y los topes a su cara, y el resto de enemigos se da por tocado.
-	var ya_tocados: Dictionary = (_haz_estado["tocados"] as Dictionary) if paso_sostenido else {}       # 10/12: en un paso sostenido, lo ya golpeado no se vuelve a golpear
+	var ya_tocados: Dictionary = comun["tocados"]       # de todo el haz: ningún tramo vuelve a golpear lo que ya golpeó otro
 	var marcados_corte: Array = []                 # 10/12: los que el corte da por «tocados» sin haberlos golpeado: no cuentan como golpeados para el paso siguiente
 	# 27/12 (`HAZ_CORTO`): solo en un paso sostenido se apunta quién sigue dentro. La foto es de ANTES de este paso: el que entra ahora cobra el golpe entero y los pulsos desde el siguiente.
 	var apuntar_dentro: bool = paso_sostenido and not seco and h.es_haz_corto() and lanz != null and lanz.is_inside_tree()
-	var golpeados_antes: Dictionary = ya_tocados.duplicate() if apuntar_dentro else {}
+	var golpeados_antes: Dictionary = comun["antes"]
 	var primero: Node3D = null                     # el único enemigo que alcanza un haz que se corta
 	var cortes: Array = []
 	var objetivo_corte: Node3D
-	var suelo: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else origen.y
+	var suelo: float = Terreno3D.y_pies(c_ini) if Terreno3D.en_mapa(c_ini) else origen.y
 	var d3 := Vector3(d2.x, 0.0, d2.y)
 	var en_bosque: bool = is_instance_valid(Terreno3D.mundo_s) and Terreno3D.mundo_s.get("estilo") == "bosque"
 	# Las casillas y el barrido dan candidatos. Resolver una sola vez por
@@ -908,23 +963,28 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				cortes.append(fin2)
 	golpes_camino = golpes_total
 	var largo: float = o2.distance_to(fin2)
-	_celdas_volumen = celdas
 	if apuntar_dentro:
 		_apuntar_enemigos_en_haz(celdas, golpes_total, omitidos, primero, golpeados_antes)
-	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * minf(HAZ_BOCA_U, maxf(0.0, largo - HAZ_CORTE_MIN_U))                # de donde sale: la altura de la mano de una flecha, un poco por delante
+	# 28/12 (rebote): solo si lo para algo sólido que no reacciona. Ni un enemigo, ni un escudo, ni el aire.
+	var rebote: Dictionary = {}
+	if puede_rebotar and primero == null and corte_escudo_m == INF:
+		rebote = _haz_rebote(ultimo_inicio, d2, fin2, ultima_pared, golpes_total)
+	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y)                # de donde sale: la altura de la mano de una flecha, un poco por delante
+	if num == 0:
+		mano += d3 * minf(HAZ_BOCA_U, maxf(0.0, largo - HAZ_CORTE_MIN_U))                        # los tramos doblados salen de la pared, no de la mano
 	# 13/12/2026 (solo el dibujo): si el haz se paró contra la casilla de un objeto de forma conocida, se VE llegar hasta su modelo (el recorrido, las casillas y los golpes no cambian).
 	var bosque: Dictionary = {}
 	var fin_vis: Vector2 = fin2
 	# El ajuste de la última casilla de suelo puede acortar un trazo que
 	# agotó su alcance sin tocar nada. No lanzar un impacto sobre el río.
-	if en_bosque and _trazo_completo and _celda_tope == SIN_TRAMO and cortes.is_empty() and not topes.is_empty() and (topes.back() as Vector2).is_equal_approx(fin2):
+	if rebote.is_empty() and en_bosque and _trazo_completo and _celda_tope == SIN_TRAMO and cortes.is_empty() and not topes.is_empty() and (topes.back() as Vector2).is_equal_approx(fin2):
 		topes.pop_back()
 		fin_vis = o2 + d2 * h.alcance_haz * cas
 	# El fuego atraviesa el seto. Sus entradas intermedias no son paredes
 	# para el gas cuando hay una pieza sólida inmediatamente detrás.
 	if en_bosque and AFINAR_IMPACTO and CHOQUE_POR_FORMA and cortes.is_empty() and not celdas_matas.is_empty() and h.perfora == 0 and _celda_tope != SIN_TRAMO and not celdas_matas.has(_celda_tope):
 		topes = [fin2]
-	if AFINAR_IMPACTO and cortes.is_empty() and not topes.is_empty() and (topes.back() as Vector2).distance_to(fin2) < 0.01:
+	if rebote.is_empty() and AFINAR_IMPACTO and cortes.is_empty() and not topes.is_empty() and (topes.back() as Vector2).distance_to(fin2) < 0.01:
 		if CHOQUE_POR_FORMA and _celda_tope != SIN_TRAMO and not celda_cierra_paso(_celda_tope):
 			bosque = FormasHechizo.contacto_bosque(_celda_tope, Vector3(fin2.x, mano.y, fin2.y), d3, h.alcance_haz * cas - largo)
 		if bosque.is_empty() and CHOQUE_POR_FORMA and _celda_tope != SIN_TRAMO:
@@ -940,14 +1000,35 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		else:
 			topes[topes.size() - 1] = fin_vis
 	var punta := Vector3(fin_vis.x, suelo + HAZ_PUNTA_Y_U, fin_vis.y)                                                    # y acaba a ras del suelo, como el lanzallamas de siempre
+	if not rebote.is_empty():
+		# El tramo que se dobla acaba en la cara, a la altura de la mano: de ahí sale el siguiente.
+		var en_cara: Vector2 = rebote["punto"]
+		punta = Vector3(en_cara.x, mano.y, en_cara.y)
+		fin_vis = en_cara
+		if not topes.is_empty() and (topes.back() as Vector2).distance_to(fin2) < 0.01:
+			topes.pop_back()
+		topes.append(en_cara)
 	var vida_vfx: float = float(_haz_estado["vida"]) if paso_sostenido else Hechizo.HAZ_DURA_S + h.permanencia       # 10/12: un paso intermedio del haz sostenido se ve poco (el siguiente lo sustituye)
+	comun["vida"] = vida_vfx
 	if seco:
-		prevision["haz"] = PackedVector3Array([mano, punta])       # 28/10 (apuntado): por dónde va el haz, para dibujarlo; no cambia lo que hace
+		var cam: PackedVector3Array = comun["camino"]
+		if num == 0:
+			cam.append(mano)
+		cam.append(punta)
+		comun["camino"] = cam
+		prevision["haz"] = cam       # 28/10 (apuntado): por dónde va el haz, para dibujarlo; no cambia lo que hace
 	var volumen: Dictionary = {"x": g["x"], "y": g["y"], "z": g["z"], "celdas": celdas, "niveles": 1, "persiste": 0.0, "suelo": suelo,
 		"eventos": [{"t": 0.0, "pos": o2, "dir": d2}], "t_caida": 0.0, "viaja": false, "velocidad": 0.0, "permanencia": h.permanencia, "vida_total": vida_vfx,
 		"elevacion": h.elevacion, "separacion": h.separacion, "dispersion": h.dispersion, "gravedad": h.gravedad,
 		"haz": {"desde": mano, "hasta": punta, "ancho": Hechizo.HAZ_ANCHO * cas, "alcance": h.alcance_haz, "largo": o2.distance_to(fin_vis),
 			"choques": _haz_choques(topes, golpes_total, o2, d2, mano.y, cortes, escudado)}}
+	if int(comun["rebotes"]) > 0:
+		volumen["haz"]["tramo"] = num                    # el dibujo no repite en la mano lo de los tramos 1 y siguientes
+	if not rebote.is_empty():
+		var normal_cara := Vector3((rebote["normal"] as Vector2).x, 0.0, (rebote["normal"] as Vector2).y)
+		for ch in volumen.haz.choques:
+			if ch.tipo == "muro" and Vector2(ch.punto.x, ch.punto.z).distance_to(rebote["punto"]) < 0.01:
+				ch.normal = normal_cara
 	if not bosque.is_empty():
 		var hz: Dictionary = volumen.haz
 		for cm in celdas_matas:
@@ -1008,13 +1089,13 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 						continue                          # ya lo es el choque del corte
 					if hz.choques.size() < HAZ_MAX_CHOQUES_VFX:
 						hz.choques.append(ch)
-	if seco:
+	if seco and num == 0:
 		prevision["haz_vfx"] = volumen.haz
 	if not seco:
-		if not paso_sostenido:
+		if not paso_sostenido and num == 0:
 			lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), origen)
 		lanz.hechizo_v2.emit(estado, elemento, volumen, origen, dir, g["props"])
-	var celdas_hechas: Dictionary = (_haz_estado["celdas"] as Dictionary) if paso_sostenido else {}
+	var celdas_hechas: Dictionary = comun["celdas_hechas"]
 	var celdas_nuevas: Array = celdas.filter(func(c: Variant) -> bool: return not celdas_hechas.has(c))      # 10/12: la marca de suelo (quemado, mojado…) solo en las casillas que el paso gana
 	var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas, "celdas_nuevas": celdas_nuevas, "niveles": 1, "vida": vida_vfx, "origen": origen, "dir": d3, "estado": estado,
 		"fraccion": 1.0, "tocados": ya_tocados, "contactos_haz": contactos, "omitidos_haz": omitidos, "golpes": golpes_camino.duplicate()}
@@ -1023,23 +1104,95 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		_haz_antorchas_pared(ctx)
 	_materia_haz(ctx)
 	if not seco and not paso_sostenido and estado == "liquido":
-		# 23/12: el haz suelto también deja agua en el pozo que cruza (sostenido, sigue echando `HAZ_AGUA_U3_S`: `Lanzador3D._llenar_con_haz`).
-		var hundidas: Array = celdas.filter(func(c: Variant) -> bool: return Terreno3D.es_hueco_cauce(c as Vector2i))
-		if not hundidas.is_empty():
-			echar_en_pozo(hundidas, _agua_por_tinta())
+		for c in celdas:                                     # lo hundido que cruza el haz (todos sus tramos) se echa de una vez al final (`_materializar_haz`)
+			if Terreno3D.es_hueco_cauce(c as Vector2i) and not (comun["hundidas"] as Array).has(c):
+				(comun["hundidas"] as Array).append(c)
 	if not seco and elemento == "tierra" and lanz != null:
 		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
-		_haz_empuja_rocas(c0, d2, o2, corte_escudo_m)
+		_haz_empuja_rocas(c_ini, d2, o2, corte_escudo_m)
 	for id_marcado in marcados_corte:
 		ya_tocados.erase(id_marcado)                    # 10/12: lo que el corte solo dio por tocado sigue pudiendo recibir el golpe si el haz llega a él más adelante
 	for c in celdas:
 		celdas_hechas[c] = true
-	haz_resultado = {"tocados": ya_tocados, "celdas": celdas_hechas, "largo_cas": largo / cas, "tapados": tapados}
-	if is_inside_tree() and not seco:
-		if not paso_sostenido:
-			SonidoPersistencia3D.temporal(self, elemento, origen, vida_vfx, linaje)
-		_despues(vida_vfx, func() -> void: pass)         # el HechizoVivo vive lo que se ve el haz: el dibujo cuelga de él y, si se va antes, se apaga a los 0,5 s (VfxElemento3D._soltar)
-	return maxi(celdas.size(), 1)
+		if not (comun["celdas"] as Array).has(c):
+			(comun["celdas"] as Array).append(c)
+	(comun["golpes"] as Array).append_array(golpes_total)
+	(comun["tapados"] as Dictionary).merge(tapados)
+	comun["largo_cas"] = float(comun["largo_cas"]) + largo / cas
+	if int(comun["rebotes"]) > 0 and lanz != null and lanz.is_inside_tree():
+		# Hacia dónde iba el tramo que tocó a cada enemigo: el haz mantenido lo empuja y lo daña en esa dirección (manda el primer tramo que lo toca).
+		var zona: Dictionary = {}
+		for c in celdas:
+			zona[c] = true
+		var tocadas: Array = nodos_en(lanz, "combate3d", zona)
+		for gp in golpes_total:
+			if is_instance_valid(gp["obj"]) and (gp["obj"] as Node).is_in_group("combate3d"):
+				tocadas.append(gp["obj"])
+		for ob in tocadas:
+			if not omitidos.has(ob.get_instance_id()) and not (comun["dirs"] as Dictionary).has(ob.get_instance_id()):
+				(comun["dirs"] as Dictionary)[ob.get_instance_id()] = d3
+	return rebote
+
+
+const HAZ_REBOTES_MAX: int = 3                 ## tramos de más como mucho (con `Hechizo.HAZ_REBOTA`)
+const HAZ_REBOTE_SEPARA_U: float = 0.05        ## a cuánto de la cara arranca el tramo doblado
+const HAZ_REBOTE_ESQUINA_CAS: float = 0.12     ## a menos de esto (en casillas) de una pared perpendicular, es un rincón: el haz vuelve por donde vino
+
+## 28/12: cómo se dobla un tramo que se paró contra la casilla sólida `pared` (SIN_TRAMO: contra ninguna), trazado desde `inicio` en la dirección `d` y acabado en `fin`. Como un espejo: la cara
+## golpeada da la normal y solo se invierte esa componente; en un rincón interior, las dos. Devuelve {} si no rebota (al aire, o lo que hay en la pared recibe el golpe), o {punto, normal, dir} en planta.
+func _haz_rebote(inicio: Vector2, d: Vector2, fin: Vector2, pared: Vector2i, golpes: Array) -> Dictionary:
+	var cas: float = Terreno3D.casilla
+	if pared == SIN_TRAMO:
+		# Una barrera de solidez no tiene caras: devuelve el haz por donde vino, como a la flecha.
+		var q: Vector2 = fin + d * 0.06
+		if lanz == null or lanz.mundo == null or not lanz._barrera_en(Vector3(q.x, Terreno3D.y_pies(Terreno3D.celda_de(Vector3(q.x, 0.0, q.y))), q.y), 0):
+			return {}
+		return {"punto": fin, "normal": -d, "dir": -d}
+	var centro3: Vector3 = Terreno3D.centro_de(pared, 0.0)
+	var centro := Vector2(centro3.x, centro3.z)
+	var sx: int = 0 if absf(d.x) < 0.0001 else (1 if d.x > 0.0 else -1)
+	var sz: int = 0 if absf(d.y) < 0.0001 else (1 if d.y > 0.0 else -1)
+	var tx: float = -INF if sx == 0 else (centro.x - float(sx) * cas * 0.5 - inicio.x) / d.x
+	var tz: float = -INF if sz == 0 else (centro.y - float(sz) * cas * 0.5 - inicio.y) / d.y
+	var en_x: bool = tx >= tz                      # la cara por la que ENTRA es la del plano que cruza en último lugar
+	# En diagonal exacta a un rincón el trazo da en la casilla de la esquina, con pared a los dos lados: también vuelve por donde vino.
+	var rincon: bool = sx != 0 and sz != 0 and Lanzador3D.celda_solida(pared - Vector2i(sx, 0), 0) and Lanzador3D.celda_solida(pared - Vector2i(0, sz), 0)
+	# Si al otro lado de esa cara también es sólido, no es una cara: es la pared corrida, golpeada por la otra.
+	if en_x and sz != 0 and Lanzador3D.celda_solida(pared - Vector2i(sx, 0), 0):
+		en_x = false
+	elif not en_x and sx != 0 and Lanzador3D.celda_solida(pared - Vector2i(0, sz), 0):
+		en_x = true
+	var t: float = maxf(tx if en_x else tz, 0.0)
+	var punto: Vector2 = inicio + d * t
+	if punto.distance_to(fin) > cas * 0.6:
+		return {}                                   # el trazo no acaba en esa cara (algo lo ha desviado o acortado antes)
+	# Lo que hay en la pared y recibe el golpe (un brasero, un cubo, un enemigo…) para el haz: no se dobla.
+	var d3 := Vector3(d.x, 0.0, d.y)
+	for gp in golpes:
+		if not is_instance_valid(gp["obj"]):
+			continue
+		var obj := gp["obj"] as Node3D
+		if obj == null:
+			continue
+		var p3: Vector3 = gp["punto"]
+		var en_la_pared: bool = Terreno3D.celda_de(obj.global_position) == pared or (Vector2(p3.x, p3.z) - inicio).dot(d) > t + 0.02
+		if en_la_pared and (obj.is_in_group("combate3d") or obj.has_method("llenar_chorro") or Lanzador3D.reacciona_a(obj, data, d3, h)):
+			return {}
+	var normal: Vector2 = Vector2(-float(sx), 0.0) if en_x else Vector2(0.0, -float(sz))
+	var sale: Vector2 = d.bounce(normal)
+	# Rincón interior: pegado a la arista y con pared también de frente en el otro eje.
+	var previa: Vector2i = pared - (Vector2i(sx, 0) if en_x else Vector2i(0, sz))
+	var lado: int = sz if en_x else sx
+	if rincon:
+		sale = -d
+		normal = -d
+	elif lado != 0:
+		var borde: float = (centro.y if en_x else centro.x) + float(lado) * cas * 0.5
+		var falta: float = (borde - (punto.y if en_x else punto.x)) * float(lado)
+		if falta < cas * HAZ_REBOTE_ESQUINA_CAS and Lanzador3D.celda_solida(previa + (Vector2i(0, lado) if en_x else Vector2i(lado, 0)), 0):
+			sale = -d
+			normal = -d
+	return {"punto": punto, "normal": normal, "dir": sale.normalized()}
 
 
 ## =====================================================================================================

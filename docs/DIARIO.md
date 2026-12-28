@@ -19343,3 +19343,17 @@ Pablo: «arregla la venda y la axila del brazo del escudo. Tambien revisa el are
 - **Descartado:** encoger el área sin el paso; tendría que pegarse a ella y casi nunca acertaría.
 - **Pruebas:** 0 fallos en `prueba_area_corte` (nueva, 26), agarre_escudo, bloqueo_escudos, tapadera_calor, pt_tapadera, pt_escudos, escudo_goblin, golpe_seco, aviso_carga, guardia, rigging_postura, rigs_autorig, pulido_animaciones, ritmo_goblin, los tres de IA de goblins, goblin_asesino y compila. Ajenos: `prueba_recetas_demo` (9) y `prueba_capas` (2), MS-1100; en cuarentena siguen igual `presion_goblin` (3) y `ataques_avisados` (1).
 - **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`. Antes y después: `docs/conceptos/guerrero_tapadera/venda_axila.png` y `area_corte.png`. Lo que hay que notar jugando: si el paso se ve natural y si ahora es demasiado fácil de esquivar.
+
+## 28/12/2026 · Haz + Rebote: el haz se dobla en la pared (prototipo, apagado de serie)
+
+Pablo, al preguntarle qué hacer con Haz + Rebote (MS-1019), manda un dibujo de una pared y una «V»: «Esto, te pongo un ejemplo de una pared.» Leído como: sale con el mismo ángulo con el que llega.
+
+- **Qué cambia:** `Hechizo.HAZ_REBOTA` (false). Con él, `_materializar_haz` encadena tramos (`_tramo_haz`) y `_haz_rebote` refleja en la cara golpeada. Cada Rebote da un tramo con alcance nuevo entero, como la Flecha. No rebota en enemigo, escudo, brasero u otro objeto sólido que reciba el golpe, ni en el aire. Nadie cobra dos veces. Mantenido, calienta y llena también por el tramo doblado. La guía sale doblada.
+- **Sala:** PtHazRebote, cámara A, cuatro zonas (pared, cubo tras el espolón, dos paredes, tras la esquina); Alt+F10 compara, X cambia las páginas.
+- **En TODO el juego, no solo en la sala:** el gas del haz cerraba el agua honda (`~`) como un muro y el chorro no se veía al cruzarla. Arreglado en `haz_gas_juego.gd`. Los muretes (`bajas`) tienen pinta de lo mismo: sin mirar.
+- **Medido:** el cubo sale con Haz + Rebote de agua, 1,3 s mantenido; ni el Haz recto ni la Flecha recta llegan; Flecha + Rebote sí. El plano anterior de la lámina 2 dejaba colarse el Haz recto desde dos casillas: agua en esa esquina y lámina corregida.
+- **Coste** (portátil, 1080p, con otro Godot abierto): por fotograma, fuego recto 38-58 ms y doblado 42-63; agua recto 17-28 y doblado 23-31. Lo caro ya era el haz de fuego recto.
+- **Pruebas:** 0 fallos en `prueba_haz_rebote` (33), `prueba_haz`, `_sostenido`, `_mantenido`, `_corto`, `_corte_enemigos`, `_corte_escudo`, `prueba_libro_veraz`, `prueba_haz_gas_juego` y `prueba_compila`. `prueba_prevision_hechizo`, los 8 de siempre (MS-43). Pasadas sobre la copia de trabajo, que lleva también cambios sin confirmar en `magia/`.
+- **SIN JUGAR.** Se ve en `tools\probar_haz_rebote.cmd`. Lo flojo: con dos rebotes el tercer tramo sale más fino (el tope del gas es de dos chorros); viento, rayo, hielo y tierra doblados, sin mirar; un cubo en casilla no sólida deja pasar el haz, que puede rebotar detrás.
+- **Sin confirmar en git:** la línea de `casillas_hechizo.gd` que quita el «sin efecto» de Rebote con el Haz; depende de `sin_efecto`, que sigue sin commit en esta copia.
+- **Falta decidir (Pablo):** si pasa a todo el juego. Choca con «el haz va recto» (18/12); DECISIONES no se toca hasta entonces.

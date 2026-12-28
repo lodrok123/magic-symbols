@@ -66,11 +66,12 @@ static func poner(padre: Node, hz: Dictionary, elemento: String, vida: float, su
 	if origen != Vector3.INF:
 		mano = Vector3(origen.x, desde.y, origen.z) + dir * MANO_ADELANTE
 	var hueco: float = clampf(Vector2(desde.x - mano.x, desde.z - mano.z).dot(Vector2(dir.x, dir.z)), 0.0, 2.0) + 0.35      # + lo que el gas tarda en verse
-	var b: Node3D = ImpactoCapasToy.crear(receta_boquilla(elemento, v, hueco), elemento, dir, RADIO)
-	b.set("suelo_y", suelo)
-	padre.add_child(b)
-	b.global_position = mano
-	r.append(b)
+	if int(hz.get("tramo", 0)) == 0:      # 28/12 (haz que rebota): la boquilla es de la mano; los tramos doblados salen de la pared
+		var b: Node3D = ImpactoCapasToy.crear(receta_boquilla(elemento, v, hueco), elemento, dir, RADIO)
+		b.set("suelo_y", suelo)
+		padre.add_child(b)
+		b.global_position = mano
+		r.append(b)
 	# El fuego atraviesa. Una ráfaga corta sobre el cuerpo permite leer el
 	# golpe sin repetir la llamarada que se reserva para el muro.
 	for cuerpo in hz.get("brasas", []):

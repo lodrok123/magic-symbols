@@ -21,8 +21,8 @@
    "objetivo": "Que lo que pide cantidad se llene de una vez si doblas el chorro.",
    "antes": "Un cubo vacío que asoma detrás de un muro, dentro del aljibe.",
    "solucion": "Doblar el Haz contra la pared del fondo y mantenerlo hasta que el cubo pese.",
-   "reutilizacion_y_trabajo_pendiente": "Qué falta: La regla: que Rebote doble el Haz, también en la guía del tiro y mientras se mantiene. Y ampliar la casa.",
-   "huella": "606e1063985b"
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Que Pablo acepte la regla jugándola (tools\\probar_haz_rebote.cmd, zona 2). Y ampliar la casa.",
+   "huella": "34fc773773b3"
   },
   {
    "id": "farol_senuelo",

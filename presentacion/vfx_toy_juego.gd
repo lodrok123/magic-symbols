@@ -765,7 +765,8 @@ func _en_hechizo(_estado: String, elemento: String, g: Dictionary, origen: Vecto
 		return                                     # sin el Hechizo no hay figura (la señal no lo trae): se queda sin dibujo, no se inventa
 	if g.has("haz"):
 		var r_boca: float = clampf(Hechizo.HAZ_ANCHO * Terreno3D.casilla * 0.5 * HazGas.escala_de(hv.h) * FuegoToy.HAZ_ABRE, 0.2, 0.5)      # el radio del chorro (FuegoToy._haz), con tope
-		_estallar_carga_haz(elemento, (g["haz"] as Dictionary).get("desde", origen) as Vector3, r_boca)
+		if int((g["haz"] as Dictionary).get("tramo", 0)) == 0:      # 28/12: un tramo doblado no vuelve a soltar la carga de la mano
+			_estallar_carga_haz(elemento, (g["haz"] as Dictionary).get("desde", origen) as Vector3, r_boca)
 	else:
 		_retirar_carga()                           # la carga de la mano se apaga: lo que nace lo dibujan los toys de abajo
 	if _vivos >= MAX_VIVOS:
