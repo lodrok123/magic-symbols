@@ -127,6 +127,8 @@ def articulaciones(mallas):
     muneca = V(B.P(200.75, 471.75, -0.036))  # corte de abajo de la segunda venda
     muneca = centro_seccion(brazo, muneca, muneca - codo, 0.085, nombre="muñeca")
     codo = centro_seccion(brazo, codo, unit(codo - hombro) + unit(muneca - codo), 0.11, nombre="codo")
+    # fijos desde el 28/12/2026: el centro medido cambia con lo que lleven las vendas por dentro, y 2 mm en el codo meten la hoja en el cuello al dar el tajo
+    codo, muneca = V((0.37112, 0.0098, 0.91194)), V((0.4924, -0.03634, 0.77291))
     muslo, rodilla, tobillo = V(ART["muslo"]), V(ART["rodilla"]), V(ART["tobillo"])
     rodilla = centro_seccion(pierna, rodilla, tobillo - muslo, 0.14, nombre="rodilla")
     tobillo = centro_seccion(pierna, tobillo, (0.0, 0.0, 1.0), 0.14, nombre="tobillo")

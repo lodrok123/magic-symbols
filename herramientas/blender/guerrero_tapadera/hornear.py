@@ -70,7 +70,7 @@ TABLA = [
     ("tor_cabo_*", 800, 1.1, None), ("tor_borla_*", 800, 1.0, None), ("tor_boton*", 600, 1.6, None),
     ("tor_puntadas*", 2600, 1.2, None), ("tor_hilo_*", 500, 1.2, None), ("tor_parche*", 700, 1.15, 0.020),
     ("tor_piel*", 1500, 1.0, 0.060),
-    ("bra_piel_*", 5600, 1.2, 0.060), ("bra_venda_bloque", 9000, 0.9, 0.018), ("bra_venda*", 1300, 0.9, 0.018), ("bra_cuero*", 1100, 0.9, 0.018),
+    ("bra_piel_*", 5600, 1.2, 0.060), ("bra_venda_bloque", 9600, 0.9, 0.060), ("bra_venda*", 1300, 0.9, 0.018), ("bra_cuero*", 1100, 0.9, 0.018),
     ("pie_pantalon", 7000, 0.95, 0.080), ("pie_piel", 9000, 1.05, None), ("pie_venda_talon", 1300, 0.9, 0.025),
     ("pie_venda_bloque", 11000, 1.0, 0.025), ("pie_venda*", 1900, 1.0, 0.025), ("pie_talonera", 1800, 0.9, 0.025),
     ("pie_tira_alta*", 800, 1.0, 0.022), ("pie_tira_baja*", 600, 1.0, 0.022), ("pie_tira*", 1500, 1.0, 0.022),
@@ -318,6 +318,11 @@ def _direcciones(n=96):
     return [Vector((float(x), float(y), float(w))) for x, y, w in zip(r * np.cos(a), r * np.sin(a), z)]
 
 
+def _se_vera(ob, p):
+    """Lo que con los brazos caídos queda tapado pero asoma al adelantarlos: la camisa de la axila."""
+    return ob.name == "tor_camisa" and abs(p.x) > 0.13 and p.z > 0.86
+
+
 def recorte():
     objs = abrir_escena([os.path.join(CACHE, "baja_%s.blend" % p) for p in CUERPO])
     V, F = H._tris_mundo(objs)
@@ -356,7 +361,7 @@ def recorte():
                 for i, v in enumerate(vs):
                     kd.insert(v.co, i)
                 kd.balance()
-                fuera = [c for c in tapadas if kd.find(c.calc_center_median())[2] > margen]
+                fuera = [c for c in tapadas if kd.find(c.calc_center_median())[2] > margen and not _se_vera(ob, c.calc_center_median())]
                 bmesh.ops.delete(bm, geom=fuera, context="FACES")
                 # motas sueltas que queden
                 bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")

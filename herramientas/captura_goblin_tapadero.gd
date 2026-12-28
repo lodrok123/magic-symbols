@@ -8,6 +8,8 @@ extends "res://herramientas/escenario_base.gd"
 ##   juego.png     con la cámara del juego, píxel a píxel (arriba) y ampliado ×3 (abajo)
 ## CON VENTANA:  powershell -NoProfile -ExecutionPolicy Bypass -File tools\gd_claude.ps1 captura_goblin_tapadero -Ventana
 ## Con `-- <id>` se hace lo mismo con otro personaje (p. ej. goblin_espadachin, para comparar); los archivos llevan el id delante.
+## Con `-- sisa` solo sisas.png: la venda y la axila de los dos brazos en guardia, aguantando, en el tajo y corriendo.
+## Con `-- area` solo area.png: un ataque de verdad con la jugadora delante, visto desde arriba: el aviso en el suelo frente a por dónde pasa la espada.
 ## Con `-- pantalla` solo la pantalla entera, como al jugar, en las zonas 1 y 5: pantalla_<zona>_<n>.png.
 
 const SALIDA: String = "res://output/guerrero_tapadera/godot/"
@@ -62,7 +64,7 @@ func _escenario() -> void:
 	var args := OS.get_cmdline_user_args()
 	var pos: Vector3 = Terreno3D.centro_de(casilla, Terreno3D.y_pies(casilla))
 	var g: Combate3D = Escudo3D.invocar_goblin_escudo(maqueta as Node3D, pos, jugador as Jugador3D, lanzador, "metal")
-	if args.size() > 0:
+	if args.size() > 0 and not args[0] in ["sisa", "area"]:
 		# Otro personaje en el mismo sitio, para comparar.
 		# No se borra: la sala guarda referencias al suyo. Se aparta y se para.
 		g.pj.visible = false
@@ -83,6 +85,10 @@ func _escenario() -> void:
 	await avanzar_s(1.0)
 	print("goblin: ", g.pj.id, " alto ", g.altura)
 	var e: Escudo3D = g.escudo
+
+	if args.has("area"):
+		await _area(g)
+		return
 
 	# a) La cámara del juego, antes de parar nada.
 	var juego: Array = []
@@ -108,6 +114,9 @@ func _escenario() -> void:
 	var ap: AnimationPlayer = g.pj._ap
 	g.pj.arbol().active = false
 	ap.active = true
+	if args.has("sisa"):
+		await _sisas(g, ap)
+		return
 	await _poner(ap, g.pj.clip_de("idle"), 0.5)
 	for v in [[0.0, 0.12], [88.0, 0.08], [-88.0, 0.08], [38.0, 0.25], [180.0, 0.2]]:
 		_fotos.append(await _foto(g, float(v[0]), float(v[1]), 0.98, 0.42))
@@ -140,8 +149,8 @@ func _escenario() -> void:
 		_fotos.append(await _foto(g, -70.0, 0.22, 1.15, 0.45))
 	_hoja("estados", 4)
 
-	# El golpe: la marca del daño es 0,23 del clip (Combate3D._momento_arma). De frente, de tres cuartos y con la inclinación de la cámara del juego.
-	for f in [0.19, 0.21, 0.23, 0.25]:
+	# El golpe: la marca del daño es 0,24 del clip (Combate3D._momento_arma). De frente, de tres cuartos y con la inclinación de la cámara del juego.
+	for f in [0.20, 0.22, 0.24, 0.26]:
 		var tajo: String = g.pj.clip_de("attack")
 		await _poner(ap, tajo, ap.get_animation(tajo).length * float(f))
 		for v in [[0.0, 0.15], [35.0, 0.3], [-35.0, 0.3], [0.0, 1.1]]:
@@ -226,10 +235,54 @@ func _foto(g: Combate3D, ang: float, subida: float, alto: float, mira_y: float, 
 	return img
 
 
-## La sisa izquierda en guardia, sobre FONDO MAGENTA y sin nada más (ni nivel, ni escudo): lo que se vea magenta dentro de la silueta es que se ve a través. Deja sisa.png.
-func _sisa(g: Combate3D) -> void:
+## Fila de arriba, casi en planta; fila de abajo, con la inclinación del juego. Columnas: preparándose, arrancando, a 0,1 s del golpe, en el golpe y 0,1 s después.
+func _area(g: Combate3D) -> void:
+	var j: Jugador3D = jugador as Jugador3D
+	j.vida = 1.0e6
+	for camara in [[0.0, 6.0], [35.0, 1.1]]:
+		var p0: Vector3 = g.position
+		var ella: Vector3 = p0 + Vector3(0.0, 0.0, 0.9)
+		g.quieto = false
+		g.estado = "persigue"
+		g.objetivo = j
+		g._descanso = 0.0
+		var t0: float = reloj.t
+		while g._aviso == null and reloj.t - t0 < 8.0:
+			j.position = ella
+			await process_frame
+		var a: AvisoAtaque3D = g._aviso
+		if a == null:
+			push_error("no ha atacado")
+			return
+		for queda in [0.9, 0.5, 0.1, 0.0, -0.1]:
+			while is_instance_valid(a) and a.t_impacto - a.t > float(queda) and not (float(queda) <= 0.0 and a.t >= a.t_impacto):
+				j.position = ella
+				await process_frame
+			if float(queda) < 0.0:
+				await avanzar_s(-float(queda))
+			var aparte: Vector3 = p0 - g.pj.global_position
+			_fotos.append(await _foto(g, float(camara[0]), float(camara[1]), 2.6, 0.2, Vector3(aparte.x, 0.0, aparte.z + 0.4)))
+		g.quieto = true
+		g._cancelar_ataque()
+		g.position = p0
+		g.pj.position = p0
+		await avanzar_s(0.5)
+	_hoja("area", 5)
+
+
+func _sisas(g: Combate3D, ap: AnimationPlayer) -> void:
+	for s in [[g.pj.clip_de("idle"), 0.2], [String(Escudo3D.ANIM_AGUANTA["metal"]), 0.5], [g.pj.clip_de("attack"), 0.24], [g.pj.clip_de("run"), 0.25]]:
+		await _poner(ap, s[0], ap.get_animation(s[0]).length * float(s[1]))
+		await _sisa(g, 1.0)
+		await _sisa(g, -1.0)
+	_hoja("sisas", 8)
+
+
+## La sisa (`lado` 1 = izquierda, −1 = derecha), sobre FONDO MAGENTA y sin nada más (ni nivel, ni escudo): lo que se vea magenta dentro de la silueta es que se ve a través. Deja sisa.png.
+func _sisa(g: Combate3D, lado: float = 0.0) -> void:
 	var antes: Array = _fotos.duplicate()
-	_fotos.clear()
+	if lado == 0.0:
+		_fotos.clear()
 	for m in g.pj.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).layers = 1 << 19
 	var env := Environment.new()
@@ -243,20 +296,22 @@ func _sisa(g: Combate3D) -> void:
 	var sk: Skeleton3D = g.pj._esqueleto()
 	var hombro := BoneAttachment3D.new()
 	sk.add_child(hombro)
-	hombro.bone_idx = Equipo3D._hueso(sk, "LeftArm")
+	hombro.bone_idx = Equipo3D._hueso(sk, "RightArm" if lado < 0.0 else "LeftArm")
 	for _i in 3:
 		await process_frame
 	var h: Vector3 = hombro.global_position - g.pj.global_position
 	for v in [[15.0, 0.15], [55.0, 0.2], [90.0, 0.05], [135.0, 0.3]]:
-		_fotos.append(await _foto(g, float(v[0]), float(v[1]), 0.24, h.y - 0.02, Vector3(h.x, 0.0, h.z)))
-	_hoja("sisa", 4)
+		_fotos.append(await _foto(g, float(v[0]) * (-1.0 if lado < 0.0 else 1.0), float(v[1]), 0.24, h.y - 0.02, Vector3(h.x, 0.0, h.z)))
+	if lado == 0.0:
+		_hoja("sisa", 4)
 	hombro.queue_free()
 	g.escudo.visible = true
 	_cam.environment = null
 	_cam.cull_mask = 0xFFFFF
 	for m in g.pj.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).layers = 1
-	_fotos.assign(antes)
+	if lado == 0.0:
+		_fotos.assign(antes)
 
 
 ## La tapadera por dentro: `desde` = dirección en el espacio del escudo (su −Z es el interior), encuadrando la correa y el mango. Con `con_goblin` = false, sola.

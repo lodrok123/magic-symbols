@@ -112,7 +112,20 @@ def _venda(p, c, w, fase, desvio, alza, g, sem):
             z += u(hondo) * e * (0.8 * np.exp(-((x + 0.30) / 0.26) ** 2) - np.exp(-(x / 0.16) ** 2))
         blando = T.ruido(np.stack([cx * 1.1, cy * 1.1, t * 0.35 + sem], -1).astype(np.float32), 1.0, 1, sem + 3)
         return z + u(1.5) * (1 - t * t) + u(0.6) * blando
-    return _aro(p, c, w, fase, desvio, alza, g, 2.0, bulto)
+    d = _aro(p, c, w, fase, desvio, alza, g, 2.0, bulto)
+    return T.union_s(d, _fondo(p, c, w, fase, desvio, alza, sem), u(2.0)).astype(np.float32) if sem == BOCA else d
+
+
+BOCA = VENDAS[0][7]      # la venda de arriba, la que enseña la boca al doblar el codo
+
+
+def _fondo(p, c, w, fase, desvio, alza, sem):
+    """Tapa de tela en la boca de la venda, a ras del canto (hundida seguía pareciendo un tubo). Con el codo doblado la piel se
+    aparta de la venda, que es rígida, y sin esto se veía hueca. Tras tocarla, la cadena se lanza desde «copiar»."""
+    s, fi, ro, R = local(p)
+    dentro = np.clip(1 - ro / R, 0, 1)
+    a = s - u(c) - u(desvio) * np.cos(fi - fase) + u(w - 3.4) - u(3.0) * dentro
+    return np.maximum(np.abs(a) - u(3.4), ro - (R + u(alza) - u(1.0))).astype(np.float32)
 
 
 def _cuero(p, c, w, fase, desvio, alza, g, sem):

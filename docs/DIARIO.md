@@ -19329,3 +19329,17 @@ Pablo: «Prepara las láminas. Dibujo las dos salas en el laboratorio para que l
 - **Herramienta nueva:** `herramientas/comprobar_puzles_desplazada.gd`, el comprobador con la jugadora fuera del centro de su casilla.
 - **Ojo:** `prueba_lab_revision_conceptos` no admite una tanda como argumento: escribe decisiones de mentira en ella. Se borraron.
 - **SIN JUGAR y sin montar.** Se ve en `tools\revisar_conceptos_terrafina_dos_salas.cmd`.
+
+## 28/12/2026 · Goblin de la tapadera: venda y axila cerradas, y el área del golpe es la de su corte
+
+Pablo: «arregla la venda y la axila del brazo del escudo. Tambien revisa el area de ataque para que sea correspondiente con el corte que da».
+
+- **Venda:** era un aro hueco y rígido; al doblar el codo la piel se apartaba y se veía por dentro. Ahora la boca lleva una tapa de tela a ras del canto (`brazos.py`, `_fondo`). Hundida 4 px no se notaba.
+- **Axila:** no eran los pesos. El paso «recorte» quita las caras que no se ven con los brazos caídos, y se llevaba camisa que sí se ve con el brazo adelantado. `hornear.py`, `_se_vera`, la conserva.
+- **Codo y muñeca, fijos en `rig.py`:** se medían con el centro de la malla y cambiaban con lo que llevara la venda por dentro; 2 mm en el codo metían la hoja en el cuello durante el tajo (lo cazó `prueba_agarre_escudo`).
+- **Al tocar una parte, la cadena se lanza desde «copiar»:** saltárselo rehace todo con la parte vieja, sin avisar.
+- **Área del golpe, medido:** la punta llega a 0,53 u y barre de su derecha al frente (−120° a +50°), pero hería en un círculo de 1,7 u alrededor de él, también por la espalda, y empezaba a pegar a 1,2 u.
+- **Ahora:** un círculo de 0,7 u delante de él, lo que barre la hoja más el cuerpo de la jugadora; el aviso del suelo es ese mismo círculo. Empieza a pegar a 1,0 u, da un paso de 0,4 u con el tajo y el daño cae cuando la hoja cruza el frente (0,24 del clip; antes 0,23). Vale para quien lleva espada (`goblin_tapadero` y `goblin_espadachin`). Los de garrote siguen con su círculo de 1,7 u.
+- **Descartado:** encoger el área sin el paso; tendría que pegarse a ella y casi nunca acertaría.
+- **Pruebas:** 0 fallos en `prueba_area_corte` (nueva, 26), agarre_escudo, bloqueo_escudos, tapadera_calor, pt_tapadera, pt_escudos, escudo_goblin, golpe_seco, aviso_carga, guardia, rigging_postura, rigs_autorig, pulido_animaciones, ritmo_goblin, los tres de IA de goblins, goblin_asesino y compila. Ajenos: `prueba_recetas_demo` (9) y `prueba_capas` (2), MS-1100; en cuarentena siguen igual `presion_goblin` (3) y `ataques_avisados` (1).
+- **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`. Antes y después: `docs/conceptos/guerrero_tapadera/venda_axila.png` y `area_corte.png`. Lo que hay que notar jugando: si el paso se ve natural y si ahora es demasiado fácil de esquivar.

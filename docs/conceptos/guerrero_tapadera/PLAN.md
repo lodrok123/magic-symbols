@@ -73,8 +73,6 @@ La postura es la A de la lámina, que es la del guerrero actual: así sirven sus
 - Pelo por detrás: la lámina tiene cinco gajos largos; aquí hay otra fila de puntas cortas encima, que es la que da los picos de perfil y desde arriba.
 - Hombro de la manga: sube unos 6 px más antes de caer; bajarlo obliga a mover el hombro del brazo. Su punta es simple y en la lámina es doble.
 - Sombra bajo la barbilla, más suave a propósito: se suma a la luz del juego.
-- Venda alta del brazo del escudo: con el codo doblado su boca se separa de la piel y se ve que es un tubo. Es malla y pesos; solo se ve de cerca y por detrás.
-- Sisa del mismo brazo: con el brazo adelantado queda un desgarro triangular por el que asoma el chaleco. Igual: solo de cerca.
 - Garabato oscuro en el costado del faldón, donde dos paños casi se tocan.
 - Hoja: las muescas y el óxido son algo más finos que en la lámina.
 - Los parches del pantalón se estiran en rombo cuando levanta el muslo.

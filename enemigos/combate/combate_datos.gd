@@ -206,6 +206,15 @@ const RANGO_ATAQUE: float = 1.2
 
 const ANCHO_CORTE_ASESINO: float = 0.75
 
+## Corte del goblin de ESPADA (28/12): círculo adelantado, ajustado al barrido de la punta (herramientas/medir_corte_goblin.gd) más el cuerpo de la jugadora (0,25).
+const CORTE_ESPADA_RADIO: float = 0.7
+const CORTE_ESPADA_LADO: float = 0.12            ## hacia su derecha
+const CORTE_ESPADA_DELANTE: float = 0.15         ## desde donde queda tras el paso
+const CORTE_ESPADA_PASO: float = 0.4             ## lo que avanza al dar el tajo
+const CORTE_ESPADA_PASO_S: float = 0.2           ## s que tarda ese paso: lo que la hoja en venir de atrás al frente
+const RANGO_CORTE_ESPADA: float = 1.0            ## a qué distancia empieza a pegar
+const MOMENTO_CORTE_ESPADA: float = 0.24         ## fracción de LeftSlash en que la hoja cruza el frente
+
 const HISTERESIS_RANGO: float = 1.2              ## empieza a pegar a `rango`, deja de esperar al pasar de rango*1,2 (evita parpadear entre atacar y perseguir)
 
 const MARGEN_CANCELAR: float = 1.4               ## si el jugador se va más allá de rango*1,4 ANTES de que salga el golpe, se cancela el ataque

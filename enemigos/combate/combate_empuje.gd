@@ -785,4 +785,10 @@ func patinar(dir: Vector3 = Vector3.ZERO) -> bool:
 func _rango_ataque() -> float:
 	if _jefe_elem != null:
 		return ELEM_RANGO * _k_puno() + _jefe_elem.rango_extra()      # 2/12 (Pablo, MS-206): con ella escondida tras una columna pega desde más lejos (ElementalJefe)
+	if _corte_espada():
+		return RANGO_CORTE_ESPADA
 	return ELEM_RANGO * _k_puno() if elemental else RANGO_ATAQUE
+
+## ¿Pega con el corte de espada? (no el arquero, ni el elemental, ni el canouro).
+func _corte_espada() -> bool:
+	return not elemental and not arquero and _cv2 == null and pj != null and is_instance_valid(pj) and Equipo3D.lleva_espada(pj.id)

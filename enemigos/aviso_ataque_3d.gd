@@ -9,7 +9,7 @@ extends Node3D
 ##
 ## Lo crea quien ataca (`Combate3D._avisar_ataque`, `Limo3D`) con la MISMA forma y el mismo centro con que luego comprueba el daño, y el mismo tiempo hasta el golpe; así
 ## «lo que se ve es lo que pega». Formas:
-##   · `circulo(mundo, centro, radio, t_impacto, dueno)`            el guerrero (alrededor de él), la flecha (donde va a caer), el limo (donde va a aterrizar)
+##   · `circulo(mundo, centro, radio, t_impacto, dueno)`            el guerrero (alrededor de él; con espada, adelantado), la flecha (donde va a caer), el limo (donde va a aterrizar)
 ##   · `rectangulo(mundo, origen, dir, largo, ancho, t_impacto, dueno)`   el puñetazo del elemental (desde él hacia delante; `ancho` = la mitad a cada lado)
 ## `seguir(nodo)`: el centro va con ese nodo hasta `fijar(punto, t_restante)` (la flecha: apunta a la jugadora mientras tensa y se queda donde la suelta).
 ## El reloj es el del juego (delta con `Engine.time_scale`): en cámara lenta el aviso también va lento.
