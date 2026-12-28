@@ -42,7 +42,10 @@ Esta página se carga en todas las sesiones, así que solo lleva lo que vale sie
 - Un sistema del que salgan las combinaciones, antes que una regla escrita para cada caso.
 - **Un commit por tarea al terminarla**, solo con tus archivos. **Push, solo si Pablo lo pide.**
 
-## Dos skills del proyecto
+## Skills, avisos y freno
 
 - **`probar-godot`**: antes de lanzar cualquier prueba o captura, o de interpretar un fallo.
 - **`cerrar-tarea`**: al terminar cualquier trabajo que haya cambiado archivos, antes de dar el resumen final.
+- **`lamina-a-resultado`**: cuando Pablo mande una lámina para construirla (modelo, animación, VFX) o pida otra pasada porque no se parece.
+
+Un aviso automático recuerda la skill que toca según el mensaje (`.claude/hooks/avisos.json`; si se añade una skill, se añade ahí su línea). Un freno bloquea las pruebas de Godot lanzadas a mano y el `git commit` o `git add -A` normales: sigue lo que dice su mensaje. Prueba de los dos: `python tools\prueba_avisos.py`.

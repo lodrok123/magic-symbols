@@ -19191,3 +19191,15 @@ Pablo, tras jugarlo: el temblor al huir y la sal, «los dos bien».
 - **MS-1072, galería de la cueva:** se queda la raya de sal; los cinco gatos no salen de su sala.
 - **MS-1048, nivel `TerraFina`:** «Esta parte ahora enseña a usar el escenario. Posiblemente los gatipedros vayan un pelín antes de la cueva pero de momento los dejamos ahí». No se toca nada.
 - **MS-1046, láminas:** pide rehacer el estornudo, la copia, la sal y la jaula. La captura, la cola, el vientre, el cuerno y la marcha no los ha pedido. En marcha.
+
+## 28/12/2026 · Avisos, freno y skill «lamina-a-resultado»
+
+Pablo: «Avisos y láminas. Activación automática y la skill de láminas con Blender; el resto, después».
+
+- **Aviso:** `.claude/hooks/aviso_skill.py` lee cada mensaje de Pablo y recuerda la skill que toca, según `.claude/hooks/avisos.json`. Una skill nueva se añade ahí. En la última muestra de 120 mensajes reales no usada para ajustar: lámina 5 de 6 (7 avisos de más), probar 4 de 6 (3 de más), cerrar 11 de 14 (0 de más); la tabla se retocó después. Una imagen sin texto no se detecta.
+- **Freno:** `.claude/hooks/freno_ordenes.py` bloquea las pruebas de Godot lanzadas a mano y el `git commit` / `git add -A` normales, y dice qué usar. No actúa en worktrees, otras carpetas, fusiones en marcha ni con `# a mano: <motivo>` al final de la orden. Ante un fallo suyo, deja pasar.
+- **Comprobado en la aplicación de escritorio:** los dos saltan en una sesión ya abierta, y el freno también dentro de un subagente. `python tools\prueba_avisos.py`: 99 casos, 0 fallos.
+- **Skill `lamina-a-resultado`** con dos agentes, `escultor-lamina` y `critico-lamina` (`.claude/agents/`). Capas: silueta, cara, piezas, color y juego; hoja comparada en cada ronda; se le enseña a Pablo antes de pintar.
+- **Taller común** en `herramientas/blender/comun/`, sacado del loberno y del asesino. Las cadenas anteriores no se tocan: rehacen modelos aprobados. `prueba_comun.py`, todo en OK.
+- **Ensayo:** la daga curva de la lámina del asesino, hecha a ciegas en ocho rondas. Silueta a menos del 1 %; el crítico le da un 7 y no la pasa: vendas como un muelle, veneno a tiras y labio de la guarda fino. No va al juego.
+- **Flojo:** la cámara de tres cuartos ajustada por puntos solo se ha probado con una lámina sintética; del pelo y los materiales del taller no se ha comparado el aspecto con los originales. No se ha probado con un personaje entero ni con una animación.
