@@ -50,6 +50,30 @@ const VAIVEN_DER: float = 7.0
 ## Gestos en los que la hoja se cruzaba con la cabeza o el cuerpo (soltar la tapadera, sacudirse, agacharse a por ella): solo se gira la MUÑECA hacia `HOJA_APARTADA`.
 static var HOJA_APARTADA: Vector3 = Vector3(-0.90, -0.15, 0.40)
 
+## 28/12 · AJUSTES POR PERSONAJE: solo lo que cambia respecto a las constantes de arriba, que son las de serie (guerrero y espadachín NO están aquí: quedan como se aprobaron).
+## `goblin_tapadero`: brazos más gruesos, manos más grandes (dedos) y orejas enormes. Claves: puno, separacion, baja, abre, guardia_izq, guardia_der, hoja_guardia,
+## bloqueo_der, hoja_bloqueo, baja_bloqueo, hoja_apartada, porta_quemandose (quemándose sin haberla soltado, el brazo sigue en guardia y el disco se aparta del cuerpo), hoja_tronco (u que la hoja guarda además con cuello y tronco), sondas_atras (u del modelo por detrás de z = 0 que aún cuentan como cabeza: las orejas).
+const POR_ID: Dictionary = {
+	"goblin_tapadero": {
+		"puno": Vector3(-0.0047, 0.0449, -0.0470),
+		"separacion": {"metal": 0.066, "madera": 0.075},
+		"sondas_atras": 0.10, "hoja_tronco": 0.11,
+		"porta_quemandose": true,
+	},
+}
+
+var _aj: Dictionary = {}          ## la fila de POR_ID de este goblin (vacía = todo de serie)
+
+
+func _v(clave: String, serie: Variant) -> Variant:
+	return _aj.get(clave, serie)
+
+
+## El centro del puño izquierdo de ESTE goblin, en el espacio de su mano.
+func puno_izq() -> Vector3:
+	return _v("puno", PUNO_IZQ)
+
+
 enum { NADA, REPOSO, ANDAR, ATAQUE, GOLPE, BLOQUEO, APARTA, RECOGE }
 
 ## RECOGERLA (27/12, pulido: con el brazo del clip, el disco acababa detrás y cruzándole la pierna): el brazo del escudo va hacia la tapadera del suelo y la sube ya a la guardia.
@@ -78,6 +102,7 @@ var _pecho: int = -1
 var _cabeza: int = -1
 var _coronilla: int = -1
 var _espada: Node3D = null
+var _punos: Node = null            ## las manos con dedos (puno_goblin_3d.gd), o null
 var _clases: Dictionary = {}       ## clip -> clase (se vacía si cambia la lista de clips)
 var _n_clips: int = -1
 var empuje: float = 0.0            ## u que el hombro está adelantado ahora por el cuerpo
@@ -93,6 +118,7 @@ func preparar(p_escudo: Escudo3D, p_pj: Pj3D) -> bool:
 	pj = p_pj
 	if sk == null or pj == null:
 		return false
+	_aj = POR_ID.get(pj.id, {})
 	_b = Equipo3D._hueso(sk, "LeftArm")
 	_ab = Equipo3D._hueso(sk, "LeftForeArm")
 	_m = Equipo3D._hueso(sk, "LeftHand")
@@ -102,7 +128,8 @@ func preparar(p_escudo: Escudo3D, p_pj: Pj3D) -> bool:
 	_pecho = Equipo3D._hueso(sk, "Spine2")
 	_cabeza = Equipo3D._hueso(sk, "Head")
 	_coronilla = Equipo3D._hueso(sk, "HeadTop_End")
-	_espada = pj.pieza_equipo("espada_goblin")
+	_espada = Equipo3D.espada_de(pj)
+	_punos = sk.get_node_or_null("PunoGoblin")
 	_hombro = Equipo3D._hueso(sk, "LeftShoulder")
 	_muestrear(sk)
 	return _b >= 0 and _ab >= 0 and _m >= 0
@@ -139,6 +166,8 @@ func clase() -> int:
 func aplicar(delta: float) -> void:
 	var sk: Skeleton3D = get_skeleton()
 	if escudo == null or not is_instance_valid(escudo) or escudo.combate == null or not is_instance_valid(escudo.combate):
+		if _punos != null and is_instance_valid(_punos):
+			_punos.set("cierra_izq", false)
 		queue_free()
 		return
 	if sk == null or pj == null or not is_instance_valid(pj) or pj._ap == null:
@@ -146,12 +175,14 @@ func aplicar(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()
 	var c: int = clase()
 	var lleva: bool = escudo.esta_activo()
+	if _punos != null:
+		_punos.set("cierra_izq", lleva or (c == RECOGE and escudo.progreso_recoger() > RECOGE_VUELVE.x))
 	var paso: float = delta / T_MEZCLA
 	if delta > 0.0 and _nace:
 		_nace = false
 		paso = 1.0
 		_cara = Vector3.ZERO
-	peso_izq = move_toward(peso_izq, 1.0 if lleva and c in [REPOSO, ANDAR, ATAQUE, GOLPE] else 0.0, paso)
+	peso_izq = move_toward(peso_izq, 1.0 if lleva and (c in [REPOSO, ANDAR, ATAQUE, GOLPE] or (c == APARTA and bool(_v("porta_quemandose", false)))) else 0.0, paso)
 	peso_guardia = move_toward(peso_guardia, 1.0 if lleva and _espada != null and c in [REPOSO, ANDAR, GOLPE] else 0.0, paso)
 	peso_bloqueo = move_toward(peso_bloqueo, 1.0 if lleva and _espada != null and c == BLOQUEO else 0.0, paso)
 
@@ -161,7 +192,7 @@ func aplicar(delta: float) -> void:
 		var P: Basis = sk.get_bone_global_pose(sk.get_bone_parent(_md)).basis.orthonormalized()
 		var mano: Basis = sk.get_bone_global_pose(_md).basis.orthonormalized()
 		var goblin_sk: Basis = sk.global_transform.basis.orthonormalized().inverse() * pj.global_transform.basis.orthonormalized()
-		var meta: Basis = Basis(BrazosCarga3D._arco((mano * _espada.transform.basis.y).normalized(), (goblin_sk * HOJA_APARTADA).normalized())) * mano
+		var meta: Basis = Basis(BrazosCarga3D._arco((mano * _espada.transform.basis.y).normalized(), (goblin_sk * (_v("hoja_apartada", HOJA_APARTADA) as Vector3)).normalized())) * mano
 		var q: Quaternion = sk.get_bone_pose_rotation(_md).normalized().slerp((P.inverse() * meta).get_rotation_quaternion(), smoothstep(0.0, 1.0, peso_aparta))
 		sk.set_bone_pose_rotation(_md, q)
 
@@ -180,13 +211,13 @@ func aplicar(delta: float) -> void:
 			vaiven = sin(TAU * 2.0 * t)
 		if peso_izq > 0.001:
 			var giro_i: Basis = modelo * pecho * Basis(Vector3.RIGHT, deg_to_rad(VAIVEN_IZQ) * vaiven)
-			_brazo(sk, [_b, _ab, _m], giro_i, GUARDIA_IZQ, modelo, Vector3.ZERO, smoothstep(0.0, 1.0, peso_izq))
+			_brazo(sk, [_b, _ab, _m], giro_i, _v("guardia_izq", GUARDIA_IZQ), modelo, Vector3.ZERO, smoothstep(0.0, 1.0, peso_izq))
 		if _bd >= 0 and _abd >= 0 and _md >= 0:
 			if peso_guardia > 0.001:
 				var giro_d: Basis = modelo * pecho * Basis(Vector3.RIGHT, -deg_to_rad(VAIVEN_DER) * vaiven)
-				_brazo(sk, [_bd, _abd, _md], giro_d, GUARDIA_DER, modelo, giro_d * HOJA_GUARDIA, smoothstep(0.0, 1.0, peso_guardia))
+				_brazo(sk, [_bd, _abd, _md], giro_d, _v("guardia_der", GUARDIA_DER), modelo, giro_d * (_v("hoja_guardia", HOJA_GUARDIA) as Vector3), smoothstep(0.0, 1.0, peso_guardia))
 			if peso_bloqueo > 0.001:
-				_brazo(sk, [_bd, _abd, _md], modelo, BLOQUEO_DER, modelo, modelo * HOJA_BLOQUEO, smoothstep(0.0, 1.0, peso_bloqueo))
+				_brazo(sk, [_bd, _abd, _md], modelo, _v("bloqueo_der", BLOQUEO_DER), modelo, modelo * (_v("hoja_bloqueo", HOJA_BLOQUEO) as Vector3), smoothstep(0.0, 1.0, peso_bloqueo))
 
 	if peso_recoge > 0.001:
 		_brazo_a_por_ella(sk, modelo)
@@ -210,8 +241,8 @@ func _brazo_a_por_ella(sk: Skeleton3D, modelo: Basis) -> void:
 		_alcanza = d.normalized()
 	var vuelve: float = smoothstep(RECOGE_VUELVE.x, RECOGE_VUELVE.y, h) if h >= 0.0 else 0.0
 	var dirs: Array = [
-		(_alcanza + Vector3(0.55, 0.0, 0.1)).normalized().slerp((GUARDIA_IZQ[0] as Vector3).normalized(), vuelve),
-		(_alcanza + Vector3(-0.1, 0.1, 0.55)).normalized().slerp((GUARDIA_IZQ[1] as Vector3).normalized(), vuelve)]
+		(_alcanza + Vector3(0.55, 0.0, 0.1)).normalized().slerp(((_v("guardia_izq", GUARDIA_IZQ) as Array)[0] as Vector3).normalized(), vuelve),
+		(_alcanza + Vector3(-0.1, 0.1, 0.55)).normalized().slerp(((_v("guardia_izq", GUARDIA_IZQ) as Array)[1] as Vector3).normalized(), vuelve)]
 	_brazo(sk, [_b, _ab, _m], modelo, dirs, modelo, Vector3.ZERO, smoothstep(0.0, 1.0, peso_recoge))
 
 
@@ -248,7 +279,7 @@ func _muestrear(sk: Skeleton3D) -> void:
 				if not dom in ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftUpLeg", "RightUpLeg"]:
 					continue
 				var en_reposo: Vector3 = (sk.get_bone_global_rest(h) * (mi.skin.get_bind_pose(bi) * v[k])) * escala
-				if en_reposo.z < 0.0:
+				if en_reposo.z < (-float(_v("sondas_atras", 0.0)) * escala if dom == "Head" else 0.0):
 					continue
 				var clave := Vector4i(floori(en_reposo.x / CELDA_CUERPO), floori(en_reposo.y / CELDA_CUERPO), int(dom == "Head"), 0)
 				if not celdas.has(clave) or float(celdas[clave][0]) < en_reposo.z:
@@ -294,10 +325,10 @@ func _apartar_del_cuerpo(sk: Skeleton3D, c: int, lleva: bool, delta: float, paso
 	if _hombro < 0:
 		return
 	var goblin: Basis = pj.global_transform.basis.orthonormalized()
-	var bajo: Vector3 = goblin * BAJA_BLOQUEO * smoothstep(0.0, 1.0, peso_bajo)
+	var bajo: Vector3 = goblin * (_v("baja_bloqueo", BAJA_BLOQUEO) as Vector3) * smoothstep(0.0, 1.0, peso_bajo)
 	var falta: float = 0.0
 	var n := Vector3.ZERO
-	if (lleva and c in [REPOSO, ANDAR, ATAQUE, GOLPE, BLOQUEO]) or (c == RECOGE and escudo.progreso_recoger() > RECOGE_VUELVE.x):
+	if (lleva and (c in [REPOSO, ANDAR, ATAQUE, GOLPE, BLOQUEO] or (c == APARTA and bool(_v("porta_quemandose", false))))) or (c == RECOGE and escudo.progreso_recoger() > RECOGE_VUELVE.x):
 		var d: Dictionary = _sitio(sk, goblin, 0.0)
 		var mundo: Transform3D = d.mundo
 		mundo.origin += bajo
@@ -337,22 +368,28 @@ func _hoja_fuera_de_la_cabeza(sk: Skeleton3D) -> void:
 		var hoja: Transform3D = mano * _espada.transform
 		var a: Vector3 = sk.get_bone_global_pose(_cabeza).origin
 		var b: Vector3 = sk.get_bone_global_pose(_coronilla).origin
-		var lejos: float = HOJA_LEJOS / maxf(sk.global_transform.basis.get_scale().x, 0.001)
-		var peor: float = lejos
+		var u: float = 1.0 / maxf(sk.global_transform.basis.get_scale().x, 0.001)
+		# [desde, hasta, distancia]: el eje de la cabeza y, si el personaje lo pide (`hoja_tronco`), el de cuello y tronco.
+		var ejes: Array = [[a.lerp(b, 0.2), a.lerp(b, 0.8), HOJA_LEJOS * u]]
+		var tronco: float = _v("hoja_tronco", 0.0)
+		if tronco > 0.0:
+			ejes.append([sk.get_bone_global_pose(Equipo3D._hueso(sk, "Hips")).origin, a, tronco * u])
+		var falta: float = 0.0
 		var punto := Vector3.ZERO
 		var fuera := Vector3.ZERO
 		for i in 6:
 			var q: Vector3 = hoja * Vector3(0.0, 0.10 + 0.40 * i / 5.0, 0.0)
-			var cerca: Vector3 = Geometry3D.get_closest_point_to_segment(q, a.lerp(b, 0.2), a.lerp(b, 0.8))
-			var d: float = q.distance_to(cerca)
-			if d < peor and d > 0.001:
-				peor = d
-				punto = q
-				fuera = (q - cerca) / d
+			for eje in ejes:
+				var cerca: Vector3 = Geometry3D.get_closest_point_to_segment(q, eje[0], eje[1])
+				var d: float = q.distance_to(cerca)
+				if float(eje[2]) - d > falta and d > 0.001:
+					falta = float(eje[2]) - d
+					punto = q
+					fuera = (q - cerca) / d
 		if fuera == Vector3.ZERO:
 			return
 		var de: Vector3 = (punto - mano.origin).normalized()
-		var hacia: Vector3 = (punto + fuera * (lejos - peor) - mano.origin).normalized()
+		var hacia: Vector3 = (punto + fuera * falta - mano.origin).normalized()
 		var G: Basis = Basis(BrazosCarga3D._arco(de, hacia)) * mano.basis.orthonormalized()
 		var P: Basis = sk.get_bone_global_pose(sk.get_bone_parent(_md)).basis.orthonormalized()
 		sk.set_bone_pose_rotation(_md, (P.inverse() * G).get_rotation_quaternion())
@@ -400,14 +437,14 @@ func _colocar_escudo(sk: Skeleton3D, delta: float) -> void:
 func _sitio(sk: Skeleton3D, goblin: Basis, delta: float) -> Dictionary:
 	var W: Transform3D = sk.global_transform
 	var codo: Vector3 = W * sk.get_bone_global_pose(_ab).origin
-	var puno: Vector3 = W * (sk.get_bone_global_pose(_m) * PUNO_IZQ)
+	var puno: Vector3 = W * (sk.get_bone_global_pose(_m) * puno_izq())
 	var eje: Vector3 = (puno - codo).normalized()
 	var fuera: Vector3 = goblin.x
-	var frente: Vector3 = goblin.z.rotated(Vector3.UP, deg_to_rad(ABRE_CARA))
+	var frente: Vector3 = goblin.z.rotated(Vector3.UP, deg_to_rad(float(_v("abre", ABRE_CARA))))
 	var de_antes: Vector3 = goblin * _cara if _cara != Vector3.ZERO else fuera
 	var n: Vector3 = cara(eje, frente, fuera, de_antes, delta if _cara != Vector3.ZERO else 0.0)
 	var base := Basis(-eje, n.cross(-eje), n)
-	var centro: Vector3 = codo.lerp(puno, 0.5) + n * float(SEPARACION[escudo.material]) - n.cross(-eje) * BAJA
+	var centro: Vector3 = codo.lerp(puno, 0.5) + n * float((_v("separacion", SEPARACION) as Dictionary)[escudo.material]) - n.cross(-eje) * float(_v("baja", BAJA))
 	return {"mundo": Transform3D(base * Basis.from_scale(Vector3.ONE * Escudo3D.ESCALA_EN_BRAZO), centro), "n": n}
 
 

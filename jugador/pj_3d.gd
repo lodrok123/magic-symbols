@@ -143,6 +143,7 @@ const CLIPS_DE: Dictionary = {
 	# vuelta) y mano_quemada = la sacudida de mano hecha por código, que Pablo descartó (guerrero: «debe ser una animación de sacudirse el fuego»; arquero: «no parece que se queme», MS-451).
 	"goblin_warrior_chibi": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},
 	"goblin_espadachin": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},
+	"goblin_tapadero": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},      # 28/12: el de la tapadera, con cuerpo propio
 	# El arquero no tiene clips de espada ni de retroceso con esos nombres: dispara con ArcheryShot y retrocede con Walk002.
 	"goblin_archer_chibi": {"attack": "tensarsostenido", "walk_back": "walk002", "idle": "idle002", "mano_quemada": "kim_quemarse"},   # 16/12: mano_quemada = sacudirse el fuego de Kimodo (MS-451)   # 11/12 (MS-356, Pablo: «Sí, Idle 02»): reposo en guardia   # 7/12 (Pablo): dispara con TensarArco sostenido (correcciones_revision_arquero.gd), no con ArcheryShot
 	# Elemental de bosque: su único clip de golpe recibido es el de FUEGO (Meshy «Hit_Fire_Reaction», 4,7 s; el GLB lo trae
@@ -279,6 +280,10 @@ const MANO_RELAJADA: Dictionary = {
 }
 const DEDOS: PackedStringArray = ["Index", "Middle", "Ring", "Pinky"]
 const EJE_CIERRE_DEDO: Vector3 = Vector3.RIGHT
+
+## 28/12: modelos con dedos cuyas manos se cierran y abren en el juego (jugador/puno_goblin_3d.gd).
+const PunoGoblin = preload("res://jugador/puno_goblin_3d.gd")
+const CON_PUNO: PackedStringArray = ["goblin_tapadero"]
 
 ## Variantes que comparten GLB: el id del personaje -> el modelo que carga. El equipo (Equipo3D.EQUIPO),
 ## la altura y la postura se buscan por el id del personaje, así que una variante solo cambia lo que lleva.
@@ -453,6 +458,8 @@ func cargar(p_id: String) -> bool:
 		pelo.preparar(sk_pelo, casteo_libro_activo)
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
+	if CON_PUNO.has(id):
+		_poner_punos()
 	if id == "jugadora_base":
 		_ajustar_resguardo(true)
 	for prenda in (ROPA_FIJA.get(id, []) as Array):
@@ -781,6 +788,17 @@ func _crear_proporcion() -> void:
 	set_postura(float(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), float(q[6]))
 
 
+## Las manos que se cierran sobre lo que llevan (CON_PUNO). Va detrás de ProporcionChibi y antes del agarre del escudo, que le dice cuándo cerrar la izquierda.
+func _poner_punos() -> void:
+	var sk: Skeleton3D = _esqueleto()
+	if sk == null:
+		return
+	var m: SkeletonModifier3D = PunoGoblin.new()
+	m.name = "PunoGoblin"
+	sk.add_child(m)
+	m.preparar(sk, Equipo3D.espada_de(self))
+
+
 ## Cierra los dedos del reposo según MANO_RELAJADA (ver ahí). Devuelve cuántas falanges ha girado (0 si el personaje no está en la tabla o no tiene dedos).
 func _relajar_manos() -> int:
 	if not MANO_RELAJADA.has(id) or _modelo == null:
@@ -999,14 +1017,14 @@ func _marcar_equipo() -> void:
 
 
 ## Índices del shader de MaterialPersonaje3D. El mismo modelo puede aparecer como NPC. 0 = sin repintar: el asesino (26/12) ya trae los colores de su lámina.
-const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_archer_chibi": 3, "goblin_asesino": 0, "goblin_chaman": 5}
+const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_tapadero": 0, "goblin_archer_chibi": 3, "goblin_asesino": 0, "goblin_chaman": 5}
 
 func _pintar_equipo_sumicio() -> void:
 	var enemigo := rol_visual == "enemigo"
 	for pieza in _equipo:
 		var tipo := str(pieza.get_meta("equipo_id", ""))
-		if tipo.begins_with("daga_asesino"):
-			continue                    # 26/12: traen su propio atlas y el verde del veneno; el tinte de Sumicio los apagaba
+		if tipo.begins_with("daga_asesino") or tipo == "espada_mellada":
+			continue                    # 26/12: traen su propio atlas y el verde del veneno; el tinte de Sumicio los apagaba. 28/12: la mellada, igual
 		if tipo == "espada_goblin":
 			pieza.rotation_degrees = Equipo3D.GARROTE_GIRO_GUERRERO_REVISION if enemigo else Equipo3D.GARROTE_GIRO
 		var mallas := pieza.find_children("*", "MeshInstance3D", true, false)
@@ -1473,6 +1491,7 @@ const EQUIPO_OCULTO_EN: Dictionary = {
 	# 26/12: al ahogarse sube los brazos y la maza (o la espada) y el escudo se le metían en la cabeza.
 	"goblin_warrior_chibi": {"garrote": ["drown"], "escudo": ["drown"]},
 	"goblin_espadachin": {"espada_goblin": ["drown"], "escudo": ["drown"]},
+	"goblin_tapadero": {"espada_mellada": ["drown"]},
 }
 
 var _flecha_soltada := false
@@ -2532,7 +2551,7 @@ const ANIM_EMPUJADO: String = "Empujado"
 const ANIM_LEVANTARSE: String = "Levantarse"
 ## Modelos (GLB) de goblin que admiten los dos clips (comparten esqueleto Mixamo de 28 huesos).
 ## goblin_asesino (22/10): su esqueleto Mixamo tiene 65 huesos y otra pose de reposo; los dos clips se le traducen con ClipsFamilia (`_fuente_empuje`).
-const MODELOS_EMPUJABLES: Array = ["goblin_warrior_chibi", "goblin_archer_chibi", "goblin_asesino", "goblin_chaman_rig"]
+const MODELOS_EMPUJABLES: Array = ["goblin_warrior_chibi", "goblin_tapadero", "goblin_archer_chibi", "goblin_asesino", "goblin_chaman_rig"]
 ## Cuánto de alto vuela la cadera respecto al clip original (1 = como en el clip: sube ~0,75 alturas del modelo, o sea lo mismo en proporción
 ## al goblin del juego, que es el modelo escalado). Se aplica a la subida medida desde la cadera de pie.
 const EMPUJADO_ESCALA_VUELO: float = 1.0

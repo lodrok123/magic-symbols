@@ -52,7 +52,8 @@ func _escenario() -> void:
 	_mundo = Mundo3D.new()
 	root.add_child(_mundo)
 	_cara_sin_saltos()
-	await _clips("metal")
+	await _clips("metal")                          # 28/12: el de la tapadera es `goblin_tapadero`
+	await _clips("metal", "goblin_espadachin")     # y el espadachín, lo aprobado el 27/12, sigue igual
 	await _clips("madera")
 	await _transiciones()
 	await _de_antes()
@@ -64,8 +65,8 @@ func _escenario() -> void:
 		_ok("la prueba ha llegado al final", false, "solo %d comprobaciones" % _dichos)
 
 
-func _goblin(material: String, con_escudo: bool = true, x: float = 3.0) -> Array:
-	var id: String = "goblin_espadachin" if material == "metal" else "goblin_warrior_chibi"
+func _goblin(material: String, con_escudo: bool = true, x: float = 3.0, otro: String = "") -> Array:
+	var id: String = otro if otro != "" else ("goblin_tapadero" if material == "metal" else "goblin_warrior_chibi")
 	var p := Vector3(x, 0.0, 3.0)
 	var modelo := Pj3D.new()
 	_mundo.add_child(modelo)
@@ -181,20 +182,29 @@ static func _seg(p: Vector3, a: Vector3, b: Vector3) -> float:
 	return p.distance_to(a + ab * clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.000001), 0.0, 1.0))
 
 
+## El eje del mango de la tapadera (modelo.py, `eje_mango`), en el espacio del escudo.
+static func _eje_mango(y: float) -> Vector3:
+	return Vector3(-0.105 + 0.22 * (y - 0.04), y, -0.092 - 0.35 * (y - 0.04))
+
+
 ## Las medidas de este fotograma.
 func _medir(g: Combate3D, espia: Espia) -> Dictionary:
 	var P: Dictionary = espia.poses
 	var e: Escudo3D = g.escudo
 	var E: Vector3 = (P["LeftForeArm"] as Transform3D).origin
 	var W: Vector3 = (P["LeftHand"] as Transform3D).origin
-	var puno: Vector3 = (P["LeftHand"] as Transform3D) * AgarreEscudo3D.PUNO_IZQ
+	var puno: Vector3 = (P["LeftHand"] as Transform3D) * (e.agarre.puno_izq() if e.agarre != null else AgarreEscudo3D.PUNO_IZQ)
 	var t: Transform3D = e.global_transform
-	var mango: Vector3 = t * Vector3(-0.12, 0.0, -0.073)
-	var correa: Vector3 = t * Vector3(0.065, 0.0, -0.073)
+	# 28/12: la tapadera (metal) rehizo mango y correa a la medida de `goblin_tapadero` (tapadera/modelo.py: eje_mango y BRAZO_MEDIDO); la de madera, los de siempre.
+	var metal: bool = e.material == "metal"
+	var mango_bajo: Vector3 = _eje_mango(-0.07) if metal else Vector3(-0.12, -0.11, -0.073)
+	var mango_alto: Vector3 = _eje_mango(0.14) if metal else Vector3(-0.12, 0.11, -0.073)
+	var mango: Vector3 = t * (_eje_mango(0.04) if metal else Vector3(-0.12, 0.0, -0.073))
+	var correa: Vector3 = t * (Vector3(0.065, 0.051, -0.102) if metal else Vector3(0.065, 0.0, -0.073))
 	var n: Vector3 = t.basis.z.normalized()
 	var r: Dictionary = {
 		# El mango es un palo vertical y la correa una tira vertical: vale cualquier altura de ellos.
-		"puno": _seg(puno, t * Vector3(-0.12, -0.11, -0.073), t * Vector3(-0.12, 0.11, -0.073)),
+		"puno": _seg(puno, t * mango_bajo, t * mango_alto),
 		"puno_punto": puno.distance_to(mango),
 		"ante": minf(_seg(correa, E, W), _seg(correa, E, puno)),
 		"frente": rad_to_deg(n.angle_to(g.pj.global_transform.basis.z.normalized())),
@@ -213,7 +223,7 @@ func _medir(g: Combate3D, espia: Espia) -> Dictionary:
 			if s > 0.0 and (ojo + f * s).distance_to(t.origin) < RADIO_DISCO:
 				tapa += 1
 	r["ojos"] = tapa
-	var espada: Node3D = g.pj.pieza_equipo("espada_goblin")
+	var espada: Node3D = Equipo3D.espada_de(g.pj)
 	if espada != null:
 		var sm: Transform3D = (P["RightHand"] as Transform3D) * espada.transform
 		var cab: float = 9.0
@@ -239,8 +249,8 @@ func _lista(g: Combate3D, material: String) -> Dictionary:
 		"bloqueo_golpe_otro": "", "respingo": Escudo3D.CLIP_QUEMA, "sacudirse": pj.clip_de("mano_quemada"), "recoger": Escudo3D.CLIP_RECOGE, "brazo_ardiendo": Escudo3D.ANIM_BRAZO_ARDIENDO}
 
 
-func _clips(material: String) -> void:
-	var a: Array = _goblin(material)
+func _clips(material: String, otro: String = "") -> void:
+	var a: Array = _goblin(material, true, 3.0, otro)
 	var g: Combate3D = a[0]
 	_manual(g)
 	_muestra(g)
@@ -274,7 +284,7 @@ func _clips(material: String) -> void:
 			if antes != Vector3.INF and an.length / n < DT * 1.5:
 				peor["salto"] = maxf(peor["salto"], antes.distance_to(m["pos"]))
 			antes = m["pos"]
-		var id: String = "%s %s" % [material, nombre]
+		var id: String = "%s %s%s" % [material, nombre, "" if otro == "" else " (%s)" % otro]
 		print("  MEDIDA %-24s puño-mango %.3f (punto %.3f) antebrazo-correa %.3f frente %.0f° ojos %d hoja cab %.3f cue %.3f tro %.3f salto %.3f" % [id, peor.puno, peor.puno_punto, peor.ante, peor.frente, peor.ojos, peor.cabeza, peor.cuello, peor.tronco, peor.salto])
 		if mira_cuerpo:
 			print("  MEDIDA %-24s asoma tronco %.3f cabeza %.3f (hombro adelantado %.3f, %d sondas)" % [id, asoma.x, asoma.y, empuje_max, g.escudo.agarre._sondas.reduce(func(acc: int, x: Array) -> int: return acc + (x[2] as PackedVector3Array).size(), 0)])
@@ -391,7 +401,7 @@ func _de_antes() -> void:
 				g2.escudo._colocar()
 				var t: Transform3D = g2.escudo.global_transform
 				var n: Vector3 = t.basis.z.normalized()
-				var puno: Vector3 = (c[1] as Espia).poses["LeftHand"] * AgarreEscudo3D.PUNO_IZQ
+				var puno: Vector3 = (c[1] as Espia).poses["LeftHand"] * (g2.escudo.agarre.puno_izq() if g2.escudo.agarre != null else AgarreEscudo3D.PUNO_IZQ)
 				var codo: Vector3 = (c[1] as Espia).poses["LeftForeArm"].origin
 				peor_mano = maxf(peor_mano, (t.origin - puno).dot(n))
 				peor_codo = maxf(peor_codo, (t.origin - codo).dot(n))

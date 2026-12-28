@@ -4,7 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ## suelo (el tercio más bajo de su altura) retrocede, respecto de la cadera, justo a la velocidad del cuerpo; zancada = esa velocidad (mediana) × la duración del ciclo.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/medidas_zancada_goblin.gd
 
-const MODELOS: Array = [["guerrero", "goblin_warrior_chibi"], ["arquero", "goblin_archer_chibi"], ["asesino", "goblin_asesino"], ["chaman", "goblin_chaman"]]
+const MODELOS: Array = [["guerrero", "goblin_warrior_chibi"], ["arquero", "goblin_archer_chibi"], ["asesino", "goblin_asesino"], ["chaman", "goblin_chaman"], ["tapadero", "goblin_tapadero"]]
 const CLIPS: Array = ["walk", "run"]
 const LENTO: float = 0.25                      ## se reproduce a un cuarto de velocidad: cuatro muestras por fotograma de clip (lo medido es a velocidad de clip 1)
 

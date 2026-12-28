@@ -64,6 +64,8 @@ func _ready() -> void:
 		masa = 0.8
 		tinte = Color(1.45, 1.45, 1.45)                 # 26/12: gris, para no virar los colores de su lámina (el cálido de serie volvía parda la capa); aclara, que de lejos se perdía
 		_sigilo = AsesinoSigilo.nuevo(self)             # 1/12: casi invisible; el fuego y el bulbo de luz lo revelan (Pablo)
+	if pj != null and pj.id == "goblin_tapadero":
+		tinte = Color(0.87, 0.87, 0.87)                     # 28/12: gris, para no virar los colores de su lámina (el cálido de serie le volvía amarilla la piel); oscurece lo que aclara el grado del nivel
 	_embestida = GoblinEmbestida.nuevo(self)            # 27/12/2026: solo el guerrero; apagada de serie (GoblinEmbestida.ACTIVO)
 	_tactica = ArqueroTactica.nuevo(self)               # 27/12/2026: solo el arquero; sus interruptores, apagados de serie (ArqueroTactica)
 	_vida_mostrada = 1.0

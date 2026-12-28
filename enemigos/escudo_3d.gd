@@ -292,11 +292,11 @@ func _poner_agarre() -> void:
 
 
 ## 21/11 (arena de combate, pieza `goblin_escudo` de Puzle3D): un goblin guerrero con su combate y su escudo, colgado de `p_mundo` en `pos`. null si falta el modelo.
-## 27/12: con `p_material` = «metal» el que sale es el espadachín (lleva espada) con la tapadera.
+## 27/12: con `p_material` = «metal» el que sale lleva espada y la tapadera. 28/12: es `goblin_tapadero`, con cuerpo propio (el espadachín queda de reserva).
 static func invocar_goblin_escudo(p_mundo: Node3D, pos: Vector3, p_jugador: Jugador3D = null, p_lanz: Lanzador3D = null, p_material: String = MATERIAL_MADERA) -> Combate3D:
 	if p_mundo == null or not p_mundo.has_method("_personaje"):
 		return null
-	var ids: Array = ["goblin_espadachin", "goblin_warrior_chibi"] if p_material == MATERIAL_METAL else ["goblin_warrior_chibi"]
+	var ids: Array = ["goblin_tapadero", "goblin_espadachin", "goblin_warrior_chibi"] if p_material == MATERIAL_METAL else ["goblin_warrior_chibi"]
 	var modelo: Pj3D = p_mundo.call("_personaje", ids, pos)
 	if modelo == null:
 		return null

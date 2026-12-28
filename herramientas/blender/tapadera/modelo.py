@@ -884,32 +884,49 @@ def cinta(pts, ancho, grosor, parte='int_seco', mat='cuero', arriba=None, escala
                     'oscuro': lambda s, k, c: 0.55 if (pespunte and k in (1, 5)) else 0.0}, lados_up=arriba, escala=escala, suave=50.0)
 
 
-def radial_brazo(i, p):
-    """Arriba = alejándose del eje del antebrazo (para las correas que lo abrazan)."""
-    d = V((0, p.y, p.z - EJE_Z))
-    return d.normalized() if d.length > 1e-4 else V((0, 0, -1))
+# 28/12/2026 · A LA MEDIDA DEL ANTEBRAZO VENDADO de `goblin_tapadero`, el único que la lleva. Medido en el juego con sus posturas puestas
+# (herramientas/medir_brazo_tapadera.gd), en el espacio de la pieza: (x, centro y, centro z, radio máximo de la venda). La muñeca en x < 0, el codo en x ≈ 0,13.
+BRAZO_MEDIDO = [(-0.04, 0.072, -0.102, 0.072), (0.0, 0.058, -0.098, 0.068), (0.03, 0.054, -0.098, 0.072), (0.05, 0.053, -0.099, 0.074),
+                (0.07, 0.050, -0.103, 0.076), (0.09, 0.045, -0.106, 0.076), (0.11, 0.044, -0.107, 0.074)]
+HOLGURA, CUERO = 0.003, 0.0085          # aire entre la venda y la banda, y grueso del cuero
+
+
+def brazo(x):
+    """(centro y, centro z, radio de dentro de la banda, radio de fuera) a la altura x."""
+    cy, cz, r = (interp([(t[0], t[k]) for t in BRAZO_MEDIDO], x) for k in (1, 2, 3))
+    return cy, cz, r + HOLGURA, r + HOLGURA + CUERO
+
+
+def en_banda(x, a, mas=0.0):
+    """Punto sobre la cara de fuera de la banda; a = ángulo desde el lado del disco (90 = arriba, 180 = el dorso, contra el pecho)."""
+    cy, cz, _, r = brazo(x)
+    return V((x, cy + math.sin(math.radians(a)) * (r + mas), cz + math.cos(math.radians(a)) * (r + mas)))
+
+
+def dorso(x, y, mas=0.0):
+    """z de la cara de fuera de la banda por el dorso, a la altura (x, y)."""
+    cy, cz, _, r = brazo(x)
+    return cz - math.sqrt(max((r + mas) ** 2 - (y - cy) ** 2, 0.0004))
 
 
 def correa():
-    # vertical: ancla de arriba -> abraza el brazo por detrás -> ancla de abajo
     xt, yt = pc(428, 300)
     xb, yb = pc(377, 918)
-    R = 0.0555
-    pts = [(xt, yt + 0.008, z_dentro(xt, yt) - 0.008), (xt + 0.003, yt - 0.03, z_dentro(xt, yt - 0.03) - 0.022), (0.071, 0.084, -0.052)]
-    for i in range(0, 181, 12):
-        a = math.radians(i)
-        pts.append((0.073, R * math.cos(a) * (1.0 if 20 < i < 160 else 1.02), EJE_Z - R * math.sin(a)))
-    pts += [(0.072, -0.084, -0.052), (xb + 0.001, yb + 0.03, z_dentro(xb, yb + 0.03) - 0.022), (xb, yb - 0.008, z_dentro(xb, yb) - 0.008)]
-    P = catmull(pts, 0.007)
+    # los dos tirantes: del ancla de la chapa a la banda, tangentes a ella (no cruzan el brazo)
+    for xa, ya, s in ((xt, yt, 1.0), (xb, yb, -1.0)):
+        pts = [(xa, ya + 0.008 * s, z_dentro(xa, ya) - 0.008), (xa + 0.003, ya - 0.012 * s, z_dentro(xa, ya) - 0.024),
+               tuple(en_banda(0.066, 52 * s, 0.016)), tuple(en_banda(0.066, 84 * s, 0.001)), tuple(en_banda(0.066, 110 * s, -0.003))]
+        P = catmull(pts, 0.007)
 
-    def arr(i, p):
-        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
-        u = t.cross(V((1, 0, 0)))
-        if u.dot(V((0, p.y, p.z - EJE_Z))) < 0:
-            u = -u
-        return u.normalized()
+        def arr(i, p, P=P):
+            t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+            u = t.cross(V((1, 0, 0)))
+            cy, cz, _, _ = brazo(p.x)
+            if u.dot(V((0, p.y - cy, p.z - cz))) < 0:
+                u = -u
+            return u.normalized()
 
-    cinta(P, 0.062, 0.0095, arriba=arr)
+        cinta(P, 0.056, 0.0090, arriba=arr)
     # anclas de hierro
     for (x, y), rem in ((pc(410, 298), pc(405, 297)), (pc(377, 919), pc(371, 917))):
         w, h = 0.063, 0.046
@@ -920,101 +937,107 @@ def correa():
         # la cogida hasta el fondo
         revol((x, y, zc), (0, 0, 1), [(0.019, -0.001), (0.019, z_dentro(x, y) - zc + 0.004)], 'int_metal', 'hierro', 10, {'oscuro': 0.6})
         remache((rem[0], rem[1], zc - 0.0075), (0, 0, -1), 0.0135, 'int_metal')
-    # la banda de la hebilla: un trozo de cilindro alrededor del brazo, con los cabos romos
-    x1, _ = pc(165, 0)
-    x0, _ = pc(598, 0)
-    NX, NA = 34, 20
+    # la banda: un manguito CERRADO alrededor de la venda, por fuera de ella
+    x0, x1 = -0.025, 0.097
+    NX, NA = 20, 48
     bm = bmesh.new()
     info = {}
     capas = []
-    for capa, rad in ((0, 0.0665), (1, 0.0580)):
+    for capa in (0, 1):                                  # 0 = la cara de fuera, 1 = la de dentro
         g = []
         for i in range(NX + 1):
             a = i / NX
             x = x0 + (x1 - x0) * a
-            borde_x = min(a, 1 - a) * (x1 - x0)
-            medio = 62.0 - 7.0 * max(0.0, 1.0 - borde_x / 0.022) ** 2
+            borde = min(a, 1 - a) * (x1 - x0)
+            cy, cz, rin, rout = brazo(x)
             fila = []
-            for j in range(NA + 1):
-                b = j / NA
-                ang = math.radians(90 - medio + 2 * medio * b + 17.0 * abs(2 * a - 1) ** 2.4)
-                baja = 0.0
-                rr = rad + noise.noise(V((x * 30, b * 6, 3))) * 0.0015
-                if capa == 0:
-                    rr -= 0.0035 * max(0.0, 1.0 - min(borde_x / 0.008, min(b, 1 - b) * 2 * medio * 0.0011 / 0.008))
-                v = bm.verts.new((x, rr * math.cos(ang) + baja, EJE_Z - rr * math.sin(ang)))
-                info[tuple(round(q, 6) for q in v.co)] = (min(borde_x, min(b, 1 - b) * math.radians(2 * medio) * rad), capa)
+            for j in range(NA):
+                ang = math.tau * j / NA
+                rr = (rout - 0.0030 * max(0.0, 1.0 - borde / 0.008) + noise.noise(V((x * 30, j * 0.4, 3))) * 0.0008) if capa == 0 else rin
+                v = bm.verts.new((x, cy + rr * math.sin(ang), cz + rr * math.cos(ang)))
+                info[tuple(round(q, 6) for q in v.co)] = (borde, capa, math.cos(ang))
                 fila.append(v)
             g.append(fila)
         capas.append(g)
         for i in range(NX):
             for j in range(NA):
-                bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]))
+                k = (j + 1) % NA
+                bm.faces.new((g[i][j], g[i + 1][j], g[i + 1][k], g[i][k]))
     A, B = capas
-    for i in range(NX):
-        for j in (0, NA):
-            bm.faces.new((A[i][j], A[i + 1][j], B[i + 1][j], B[i][j]))
-    for j in range(NA):
-        for i in (0, NX):
-            bm.faces.new((A[i][j], A[i][j + 1], B[i][j + 1], B[i][j]))
+    for i in (0, NX):
+        for j in range(NA):
+            k = (j + 1) % NA
+            bm.faces.new((A[i][j], A[i][k], B[i][k], B[i][j]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     dat = lambda c: info[tuple(round(q, 6) for q in c)]
     mete(bm, 'int_seco', 'cuero', {'filo': lambda c: (1 - liso(0.002, 0.007, dat(c)[0])) * 0.85 if dat(c)[1] == 0 else 0.0,
-                                   'oscuro': lambda c: max(math.exp(-((dat(c)[0] - 0.0105) / 0.0022) ** 2) * 0.6, 0.6 * (1 - liso(0.004, 0.045, min(c.x - x0, x1 - c.x))) * liso(0.003, 0.008, dat(c)[0]),
-                                                      0.45 * liso(0.022, 0.050, abs(c.y)) * liso(0.003, 0.008, dat(c)[0]), 0.8 * liso(0.030, 0.052, -c.y))}, 55.0)
-    z_banda = lambda y, r=0.0665: EJE_Z - math.sqrt(max(r * r - y * y, 0.0004))
+                                   'oscuro': lambda c: 0.7 if dat(c)[1] == 1 else max(math.exp(-((dat(c)[0] - 0.0105) / 0.0022) ** 2) * 0.6,
+                                                                                     0.45 * liso(0.2, 1.0, dat(c)[2]) * liso(0.003, 0.008, dat(c)[0]))}, 55.0)
     # agujeros
-    for u, v in ((462, 572), (531, 586), (196, 576)):
-        x, y = pc(u, v)
-        n = V((0, y, z_banda(y) - EJE_Z)).normalized()
-        revol((x, y, z_banda(y)), n, [(0.0068, -0.004), (0.0068, 0.0009), (0.0052, 0.0014)], 'int_seco', 'negro', 14)
-    x, y = pc(352, 432)
-    revol((x, y, -0.060), (0, 0.45, -0.9), [(0.006, -0.008), (0.006, 0.006), (0.0045, 0.0065)], 'int_seco', 'negro', 14)
-    # la lengüeta, que pasa por la hebilla y cae en punta
-    xh, yh = pc(320, 556)
-    zh = -0.1465
-    pts = [(xh, yh + 0.040, zh + 0.006), (xh, yh + 0.012, zh + 0.003), (xh + 0.001, yh - 0.035, zh + 0.004),
-           (xh + 0.001, pc(0, 705)[1], -0.140), (xh, pc(0, 742)[1], -0.134), (xh - 0.001, pc(0, 778)[1], -0.128)]
-    Q = catmull(pts, 0.005)
-    cinta(Q, 0.057, 0.0085, arriba=lambda i, p: V((0, p.y * 3.0, -0.16)).normalized(), mat='cuero2',
-          escala=lambda s: (1.0 if s < 0.80 else max(0.12, 1.0 - (s - 0.80) / 0.2 * 0.88), 1.0))
-    for u, v in ((308, 697), (322, 545)):
-        x, y = pc(u, v)
-        revol((x, y, -0.1475), (0, 0, -1), [(0.0062, -0.004), (0.0062, 0.0035), (0.0048, 0.0042)], 'int_seco', 'negro', 14)
+    for x, ang in ((0.072, 140), (0.012, 214), (0.070, 228), (0.020, 62)):
+        base = en_banda(x, ang)
+        n = V((0, base.y - brazo(x)[0], base.z - brazo(x)[1])).normalized()
+        revol(tuple(base), n, [(0.0068, -0.004), (0.0068, 0.0009), (0.0052, 0.0014)], 'int_seco', 'negro', 14)
+    # la lengüeta, que pasa por la hebilla y sigue la curva de la banda hasta caer en punta
+    xh = 0.046
+    yh = brazo(xh)[0]
+    Q = catmull([tuple(en_banda(xh + (0.001 if a < 120 else 0.0), a, 0.011 if a < 85 else 0.0055)) for a in (212, 190, 166, 142, 118, 96, 76, 62)], 0.005)
+
+    def radial(i, p):
+        cy, cz, _, _ = brazo(p.x)
+        return V((0, p.y - cy, p.z - cz)).normalized()
+
+    cinta(Q, 0.048, 0.0075, arriba=radial, mat='cuero2', escala=lambda s: (1.0 if s < 0.80 else max(0.12, 1.0 - (s - 0.80) / 0.2 * 0.88), 1.0))
+    for a in (108, 134):
+        base = en_banda(xh, a, 0.0095)
+        n = V((0, base.y - yh, base.z - brazo(xh)[1])).normalized()
+        revol(tuple(base), n, [(0.0058, -0.004), (0.0058, 0.0006), (0.0045, 0.0012)], 'int_seco', 'negro', 14)
     # la hebilla de latón
-    w, h = 0.096, 0.094
+    w, h = 0.080, 0.078
     marco = []
     for cx, cy, a0 in ((w / 2 - 0.014, h / 2 - 0.014, 0), (-w / 2 + 0.014, h / 2 - 0.014, 90), (-w / 2 + 0.014, -h / 2 + 0.014, 180), (w / 2 - 0.014, -h / 2 + 0.014, 270)):
         for i in range(7):
             a = math.radians(a0 + 15 * i)
-            marco.append(V((xh + cx + math.cos(a) * 0.009, yh + cy + math.sin(a) * 0.009, zh - 0.008)))
+            px, py = xh + cx + math.cos(a) * 0.009, yh + cy + math.sin(a) * 0.009
+            marco.append(V((px, py, 0.0)))
     densa = []
     for i, p in enumerate(marco):
         q = marco[(i + 1) % len(marco)]
         k = max(1, int((q - p).length / 0.008))
         densa += [p.lerp(q, j / k) for j in range(k)]
-    sec = seccion(0.0180, 0.0140, 0.0045, 0.0016)
+    for p in densa:
+        p.z = dorso(p.x, p.y, 0.0058)                    # apoyada encima: sigue la curva de la banda
+    sec = seccion(0.0160, 0.0120, 0.0040, 0.0016)
     barrido(densa, sec, 'int_metal', 'laton',
             {'filo': lambda s, k, c: 0.8 if k == 6 else 0.0, 'oscuro': lambda s, k, c: 0.8 if k in (0, 8, 9, 10) else 0.0,
              'brillo': lambda s, k, c: 0.6 if k in (2, 3, 4) else 0.3 if k == 5 else 0.0}, lados_up=(0, 0, -1), cerrado=True)
-    for p0, p1 in (((0.0, h / 2 - 0.002), (0.0, h / 2 - 0.030)), ((w / 2 - 0.002, 0.004), (w / 2 - 0.030, 0.004)), ((0.0, -h / 2 + 0.028), (0.0, -h / 2 + 0.002))):
-        a = V((xh + p0[0], yh + p0[1], zh - 0.0175))
-        b = V((xh + p1[0], yh + p1[1], zh - 0.0165))
-        sec = [(math.cos(math.tau * k / 8) * 0.0052, math.sin(math.tau * k / 8) * 0.0048) for k in range(8)]
-        barrido([a, a.lerp(b, 0.5), b], sec, 'int_metal', 'laton', {'brillo': 0.5, 'filo': lambda s, k, c: 0.7 if k in (5, 6) else 0.0},
+    for p0, p1 in (((0.0, h / 2 - 0.002), (0.0, h / 2 - 0.028)), ((w / 2 - 0.002, 0.004), (w / 2 - 0.028, 0.004)), ((0.0, -h / 2 + 0.026), (0.0, -h / 2 + 0.002))):
+        ax, ay, bx, by = xh + p0[0], yh + p0[1], xh + p1[0], yh + p1[1]
+        tres = [V((ax + (bx - ax) * t, ay + (by - ay) * t, dorso(ax + (bx - ax) * t, ay + (by - ay) * t, 0.0125))) for t in (0.0, 0.5, 1.0)]
+        sec = [(math.cos(math.tau * k / 8) * 0.0046, math.sin(math.tau * k / 8) * 0.0042) for k in range(8)]
+        barrido(tres, sec, 'int_metal', 'laton', {'brillo': 0.5, 'filo': lambda s, k, c: 0.7 if k in (5, 6) else 0.0},
                 lados_up=(0, 0, -1), escala=lambda s: (0.95, 0.95) if s < 0.9 else (0.7, 0.7))
 
 
 # ------------------------------------------------------------------------------------------------ interior: mango
+# 28/12/2026 · El mango pasa POR DENTRO DEL PUÑO cerrado de `goblin_tapadero` (túnel medido con medir_brazo_tapadera.gd), algo inclinado como los dedos.
+PUNO_X, PUNO_Y, PUNO_Z = -0.105, 0.040, -0.092
+PUNO_TX, PUNO_TZ = 0.22, -0.35          # u que se corre en x y en z por cada u que sube
+
+
+def eje_mango(y):
+    return PUNO_X + PUNO_TX * (y - PUNO_Y), PUNO_Z + PUNO_TZ * (y - PUNO_Y)
+
+
 def mango():
-    x, z = MANGO_X, EJE_Z
-    y0, y1 = -MANGO_L / 2, MANGO_L / 2
+    y0, y1 = PUNO_Y - 0.150, PUNO_Y + 0.150
     N = 20
     anillos = [(y0, 0.45), (y0 + 0.004, 0.78), (y0 + 0.012, 0.96), (y0 + 0.028, 1.02)]
     anillos += [(y0 + 0.028 + (y1 - 0.022 - y0 - 0.028) * i / 12, 1.0) for i in range(1, 13)]
     bm = bmesh.new()
     filas = []
     for k, (y, r) in enumerate(anillos):
+        x, z = eje_mango(y)
         filas.append([bm.verts.new((x + math.cos(math.tau * i / N) * MANGO_R * r * (1 + noise.noise(V((i * 0.9, y * 25, 0))) * 0.09), y,
                                     z + math.sin(math.tau * i / N) * MANGO_R * r * (1 + noise.noise(V((i * 0.9, y * 25, 5))) * 0.09))) for i in range(N)])
     # la punta astillada: el último anillo sube y baja
@@ -1025,33 +1048,34 @@ def mango():
         for i in range(N):
             bm.faces.new((a[i], a[(i + 1) % N], b[(i + 1) % N], b[i]))
     bm.faces.new(filas[0][::-1])
-    centro = bm.verts.new((x, y1 - 0.022, z))
+    centro = bm.verts.new((eje_mango(y1 - 0.022)[0], y1 - 0.022, eje_mango(y1 - 0.022)[1]))
     for i in range(N):
         bm.faces.new((filas[-1][i], filas[-1][(i + 1) % N], centro))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    mete(bm, 'int_seco', 'madera', {'oscuro': lambda c: 1.0 - liso(-0.075, -0.035, c.y), 'filo': lambda c: liso(y1 - 0.012, y1 + 0.004, c.y)}, 35.0)
+    mete(bm, 'int_seco', 'madera', {'oscuro': lambda c: 1.0 - liso(y0 + 0.066, y0 + 0.106, c.y), 'filo': lambda c: liso(y1 - 0.012, y1 + 0.004, c.y)}, 35.0)
     # vendas de cuero en diagonal
     def venda(yc, sube, ancho, radio, mat, fase):
         M = 40
         pts = []
         for i in range(M):
             a = math.tau * i / M
-            pts.append(V((x + math.cos(a) * radio, yc + math.cos(a + fase) * sube, z + math.sin(a) * radio)))
+            y = yc + math.cos(a + fase) * sube
+            x, z = eje_mango(y)
+            pts.append(V((x + math.cos(a) * radio, y, z + math.sin(a) * radio)))
         sec = [(-ancho / 2, -0.002), (-ancho / 2 + 0.002, 0.0028), (0.0, 0.0038), (ancho / 2 - 0.002, 0.0028), (ancho / 2, -0.002)]
         barrido(pts, sec, 'int_seco', mat, {'filo': lambda s, k, c: 0.22 if k == 3 else 0.0, 'oscuro': lambda s, k, c: 0.9 if k in (0, 4) else 0.35 if k == 1 else 0.08},
-                lados_up=lambda i, p: V((p.x - x, 0, p.z - z)).normalized(), cerrado=True)
+                lados_up=lambda i, p: V((p.x - eje_mango(p.y)[0], 0, p.z - eje_mango(p.y)[1])).normalized(), cerrado=True)
 
     for i, yc in enumerate((0.060, 0.034, 0.008, -0.018, -0.043)):
-        venda(yc, 0.011 if i != 2 else 0.013, 0.0265, MANGO_R + 0.0034 + (i % 2) * 0.0008, 'cuero2', 0.25 + i * 0.07)
-    venda(-0.006, -0.020, 0.014, MANGO_R + 0.0026, 'cuero2', 0.2)
-    venda(0.042, -0.018, 0.014, MANGO_R + 0.0024, 'cuero2', 0.2)
+        venda(yc + PUNO_Y, 0.011 if i != 2 else 0.013, 0.0265, MANGO_R + 0.0034 + (i % 2) * 0.0008, 'cuero2', 0.25 + i * 0.07)
+    venda(PUNO_Y - 0.006, -0.020, 0.014, MANGO_R + 0.0026, 'cuero2', 0.2)
+    venda(PUNO_Y + 0.042, -0.018, 0.014, MANGO_R + 0.0024, 'cuero2', 0.2)
     # abrazaderas
     K = K3
 
-    def pletina(u0, u1, vc, alto, z_de):
-        a, _ = pm(u1, vc)
-        b, _ = pm(u0, vc)
-        yc = (625.0 - vc) / 340.0 * MANGO_L / 2
+    def pletina(u0, u1, yc, alto, z_de):
+        a, _ = pm(u1, 0)
+        b, _ = pm(u0, 0)
         n = 60
         pts = [V((a + (b - a) * i / n, yc, z_de(a + (b - a) * i / n))) for i in range(n + 1)]
         sec = seccion(alto, 0.0085, 0.0032, 0.0006)
@@ -1064,24 +1088,27 @@ def mango():
             revol((xx, yc, zz), (0, 0, 1), [(0.011, 0.002), (0.011, max(z_dentro(xx, yc) - zz + 0.004, 0.006))], 'int_metal', 'hierro', 10, {'oscuro': 0.7})
         return a, b, yc
 
-    z_alta = lambda xx: -0.047
-    a, b, yc = pletina(727, 972, 377, 0.043, z_alta)
-    remache((b - 0.026, yc, -0.0515), (0, 0, -1), 0.0128, 'int_metal')
-    remache((a + 0.014, yc, -0.0515), (0, 0, -1), 0.0105, 'int_metal')
+    # por encima y por debajo de la mano (los dedos van de y -0,03 a 0,11)
+    xm, zm = eje_mango(0.140)
+    a, b, yc = pletina(727, 972, 0.140, 0.043, lambda xx: zm + 0.026)
+    remache((b - 0.026, yc, zm + 0.0215), (0, 0, -1), 0.0128, 'int_metal')
+    remache((a + 0.014, yc, zm + 0.0215), (0, 0, -1), 0.0105, 'int_metal')
+
+    xm, zm = eje_mango(-0.072)
 
     def z_baja(xx):
-        d = abs(xx - x)
+        d = abs(xx - xm)
         if d < 0.026:
-            return z - math.sqrt(max(0.0285 ** 2 - d * d, 0.0))
-        return max(-0.058, z - 0.012 + (d - 0.026) * 4.0) if d < 0.034 else -0.058
+            return zm - math.sqrt(max(0.0285 ** 2 - d * d, 0.0))
+        return max(zm + 0.015, zm - 0.012 + (d - 0.026) * 4.0) if d < 0.034 else zm + 0.015
 
-    a, b, yc = pletina(727, 976, 840, 0.044, z_baja)
-    zc = z - 0.0285
-    cont = [(x - 0.030, yc - 0.0225), (x + 0.030, yc - 0.0225), (x + 0.032, yc + 0.0225), (x - 0.032, yc + 0.0225)]
+    a, b, yc = pletina(727, 976, -0.072, 0.044, z_baja)
+    zc = zm - 0.0285
+    cont = [(xm - 0.030, yc - 0.0225), (xm + 0.030, yc - 0.0225), (xm + 0.032, yc + 0.0225), (xm - 0.032, yc + 0.0225)]
     placa(cont, lambda px, py: z_baja(px) - 0.0022, 0.0045, 'int_metal', 'hierro', -1.0, 0.006, bisel=0.002)
-    remache((x, yc, zc - 0.0067), (0, 0, -1), 0.0122, 'int_metal')
-    remache((b - 0.022, yc, -0.0625), (0, 0, -1), 0.0128, 'int_metal')
-    remache((a + 0.018, yc, -0.0625), (0, 0, -1), 0.0118, 'int_metal')
+    remache((xm, yc, zc - 0.0067), (0, 0, -1), 0.0122, 'int_metal')
+    remache((b - 0.022, yc, zm + 0.0105), (0, 0, -1), 0.0128, 'int_metal')
+    remache((a + 0.018, yc, zm + 0.0105), (0, 0, -1), 0.0118, 'int_metal')
 
 
 # ------------------------------------------------------------------------------------------------ acabado

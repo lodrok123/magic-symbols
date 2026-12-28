@@ -231,7 +231,7 @@ func _atacar(delta: float) -> void:
 
 ## LeftSlash con espada alcanza el frente al 23 % del clip. Aviso y daño usan la misma marca.
 func _momento_arma() -> float:
-	return 0.23 if pj != null and pj.id == "goblin_espadachin" else MOMENTO_GOLPE_GUERRERO
+	return 0.23 if pj != null and Equipo3D.lleva_espada(pj.id) else MOMENTO_GOLPE_GUERRERO
 
 func _en_pantalla() -> bool:
 	if not ARQUERO_SOLO_EN_PANTALLA or not is_inside_tree():
@@ -925,5 +925,5 @@ func _conectar(corte_frontal: bool = false) -> void:
 	if en_alcance and absf(jugador.position.y - position.y) < Terreno3D.ALTO_NIVEL * 0.9:
 		var tipo := ""
 		if is_instance_valid(pj) and pj.id in Pj3D.SUMICIOS:
-			tipo = "espada" if pj.id == "goblin_espadachin" else ("dagas" if pj.id == "goblin_asesino" else "maza")
+			tipo = "espada" if Equipo3D.lleva_espada(pj.id) else ("dagas" if pj.id == "goblin_asesino" else "maza")
 		golpe_sumicio(jugador, DANO_GOLPE, position, tipo)

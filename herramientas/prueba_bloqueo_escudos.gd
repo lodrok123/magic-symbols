@@ -110,6 +110,10 @@ func _clips() -> void:
 			_ok("1 %s · %s: el bucle cierra (primera y última pose iguales)" % [id, m], a.loop_mode == Animation.LOOP_LINEAR and _cierre(a) < 0.01, "desajuste %.4f, %.2f s" % [_cierre(a), a.length])
 			var b: Animation = ap.get_animation(golpe)
 			_ok("1 %s · %s: el golpe es de una vez" % [id, m], b.loop_mode == Animation.LOOP_NONE and b.length > 0.5 and b.length < 1.0, "%.2f s" % b.length)
+	var t: Pj3D = _goblin(8, 2, "metal", "goblin_tapadero").pj      # 28/12: el de la tapadera, con GLB propio
+	for m in ["madera", "metal"]:
+		_ok("1 goblin_tapadero · %s: tiene golpe y aguante" % m, t._ap.has_animation(String(Escudo3D.ANIM_GOLPE[m])) and t._ap.has_animation(String(Escudo3D.ANIM_AGUANTA[m])))
+	_ok("1 el de la tapadera alinea los brazos como el guerrero y usa sus golpes", ClipsFamilia.alinear_de("goblin_tapadero") == ClipsFamilia.alinear_de("goblin_warrior_chibi") and t.clip_de("hit") == "kim_golpe" and t.clip_de("walk") == "Walking", "%s · %s" % [t.clip_de("hit"), t.clip_de("walk")])
 	var pj: Pj3D = _goblin(6, 2, "madera").pj
 	var nombres: Array = [Escudo3D.CLIP_PARA, Escudo3D.CLIP_GUARDIA, Escudo3D.CLIP_AGAZAPA] + Escudo3D.ANIM_GOLPE.values() + Escudo3D.ANIM_AGUANTA.values()
 	var choques: Array = []

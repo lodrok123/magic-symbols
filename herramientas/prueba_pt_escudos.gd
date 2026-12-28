@@ -63,8 +63,8 @@ func _escenario() -> void:
 		if g != null and not g.muerto and g.escudo != null:
 			goblins.append(g)
 	var madera: Array = goblins.filter(func(g: Combate3D) -> bool: return g.escudo.material == "madera" and g.pj.id == "goblin_warrior_chibi")
-	var metal: Array = goblins.filter(func(g: Combate3D) -> bool: return g.escudo.material == "metal" and g.pj.id == "goblin_espadachin")
-	_ok("2 tres de madera (guerrero) y tres de metal (espadachín)", goblins.size() == 6 and madera.size() == 3 and metal.size() == 3, "%d · %d · %d" % [goblins.size(), madera.size(), metal.size()])
+	var metal: Array = goblins.filter(func(g: Combate3D) -> bool: return g.escudo.material == "metal" and g.pj.id == "goblin_tapadero")
+	_ok("2 tres de madera (guerrero) y tres de metal (el de la tapadera)", goblins.size() == 6 and madera.size() == 3 and metal.size() == 3, "%d · %d · %d" % [goblins.size(), madera.size(), metal.size()])
 	_ok("2 todos conocen a la jugadora (sin ella `calentar` no hace nada)", goblins.all(func(g: Combate3D) -> bool: return g.jugador != null))
 	var zonas: Array = [Rect2i(3, 34, 13, 13), Rect2i(3, 24, 13, 9), Rect2i(3, 14, 13, 9), Rect2i(3, 2, 13, 11)]
 	var esperado: Array = [[1, 0, 1], [0, 1, 1], [1, 1, 2], [1, 1, 0]]
