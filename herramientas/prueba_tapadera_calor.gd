@@ -25,7 +25,8 @@ func _escenario() -> void:
 	await _ciclo()
 	await _otros()
 	await _pulido()
-	if _dichos < 46:
+	await _nubes()
+	if _dichos < 72:
 		_ok("la prueba ha llegado al final", false, "solo %d comprobaciones" % _dichos)
 
 
@@ -431,3 +432,40 @@ func _pulido() -> void:
 		us_a += e.agarre.coste_us if e.agarre != null else 0.0
 	Sfx.REGISTRAR = false
 	print("COSTE  TapaderaViva %.1f µs · AgarreEscudo %.1f µs por goblin y fotograma" % [us / 60.0, us_a / 60.0])
+
+
+## 28/12/2026 · Playtest de PtTapadera («el humo hace bloqueos involuntarios»): la nube de vapor no para las flechas, y mojar un escudo que arde no levanta la cruz que ciega.
+func _nubes() -> void:
+	var nube_g: GDScript = load("res://mundo/vapor_material_3d.gd")
+	var puesto: int = 0
+	for elemento in ["fuego", "tierra", "agua"]:
+		var g := await _nuevo("metal", puesto)      # cada uno en su sitio: el fuego se apaga en la casilla que mojó otra flecha (HechizoVivo.CRUCES)
+		puesto += 1
+		var nube: Node = nube_g.call("crear", Mundo3D.actual, jugador.position.lerp(g.position, 0.5), 0.4, Terreno3D.agua_sim)
+		var antes: int = g.escudo.bloqueos
+		await _con_teclas(elemento, "flecha", g.position, false)
+		await _hasta(func() -> bool: return g.escudo.bloqueos > antes, 1.6)
+		_ok("8 la flecha de %s cruza la nube de vapor y llega al escudo" % elemento, is_instance_valid(nube) and g.escudo.bloqueos > antes, "bloqueos +%d" % (g.escudo.bloqueos - antes))
+		if is_instance_valid(nube):
+			nube.free()
+	var m := await _nuevo("madera", 8)
+	await _con_teclas("fuego", "linea_x", m.position, true)
+	await avanzar_s(0.6)
+	_tecla(KEY_1, false)
+	_ok("8 el escudo de madera arde", m.escudo.estado == "ardiendo", m.escudo.estado)
+	var c: Vector2i = Terreno3D.celda_de(m.position)
+	var antes_v: int = _con_vapor(c)
+	await avanzar_s(1.2)
+	await _con_teclas("agua", "flecha", m.position, false)
+	await _hasta(func() -> bool: return m.escudo.estado != "ardiendo", 1.6)
+	await avanzar(3)
+	_ok("8 el agua lo apaga", m.escudo.estado == "entero", m.escudo.estado)
+	_ok("8 y no levanta la cruz de vapor que tapa la vista", _con_vapor(c) <= antes_v, "%d → %d casillas" % [antes_v, _con_vapor(c)])
+
+
+## Casillas con vapor alrededor de `c` (sin contar la suya)
+func _con_vapor(c: Vector2i) -> int:
+	var n: int = 0
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		n += 1 if Terreno3D.estados.tiene(c + d, EstadosSuelo3D.VAPOR) else 0
+	return n

@@ -112,6 +112,11 @@ static var HAZ_CORTO: bool = false                   ## el interruptor
 static var HAZ_CORTO_FACTOR: float = 0.5             ## multiplica la base, el incremento por ᛁ y el tope del alcance (y `HAZ_SOSTENIDO_MAX`)
 static var HAZ_DANO_SOSTENIDO_S: float = 12.0        ## puntos por segundo que reciben los enemigos dentro del haz mientras se sostiene, con una ᛁ
 static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO de efecto de cada ᛁ de más (`HAZ_CALOR_POR_GLIFO`) en todo lo que el haz acumula al sostenerlo (daño, calor, agua): ×1 · ×1,5 · ×2 (`mult_efecto_haz`)
+## 28/12/2026 (playtest: de 48 chorros solo 2 se sostuvieron, porque se mantiene la tecla desde el principio esperando que el chorro siga; y lo que se veía no calentaba la tapadera). APAGADO DE SERIE:
+## mantener la tecla de la página sostiene el chorro y lo que se ve calienta (ver `Lanzador3D._tecla_sujeta`).
+static var HAZ_MANTENIDO: bool = false               ## el interruptor
+static var HAZ_MANTENIDO_SALE_S: float = 0.35        ## s REALES con la tecla mantenida: el chorro sale solo
+static var HAZ_CALIENTA_S: float = 0.6               ## s de calor que da el chorro recién lanzado sin sostenerlo
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
 const HAZ_DURA_S: float = 0.9                 ## s que se ve el haz (+ `permanencia`)
 ## 6/11/2026 · decisión de Pablo («sí, haz de púas»): elementos SÓLIDOS que SÍ hacen haz con ᛁ. El 29/10 los sólidos quedaron fuera (una ᛁ de tierra o de hielo era un bloque ancho o largo,

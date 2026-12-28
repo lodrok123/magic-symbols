@@ -274,6 +274,12 @@ var _rapido: bool = false                      ## A1: el modo de apuntar actual 
 ## 10/12 · HAZ SOSTENIDO: el haz lanzado en rápido que aún se ve. {pagina, hechizo (copia base), datos, origen, dir, vivo (el primero), ventana (s que le quedan), activo (se está sosteniendo),
 ## estado (lo ya golpeado y cubierto, compartido con los pasos), pedido (largo pedido en casillas), largo (el que mide de verdad), t (s sostenidos), t_paso, coste_s (tinta/s), linaje}. Vacío = no hay.
 var _haz_sost: Dictionary = {}
+## 28/12/2026 · HAZ MANTENIDO (`Hechizo.HAZ_MANTENIDO`): índice de la página de chorro cuya tecla sigue SUJETA (−1 = ninguna). Se pone al pulsar y se quita al soltar, cancelar, morir o si el
+## lanzamiento no sale. Con ella el chorro sale solo y, si sigue puesta cuando nace, se sostiene. `_tecla_vista`: la acción se ha visto pulsada (si luego no lo está y no llegó el evento de
+## soltar, se suelta aquí: la guardia o la bolsa se lo quedan).
+var _tecla_sujeta: int = -1
+var _tecla_vista: bool = false
+const DIBUJO_FINAL_MANTENIDO_S: float = 0.3     ## s que se ve el último dibujo al soltar (ya no calienta)
 var _vivo_reciente: HechizoVivo = null          ## 10/12: el último HechizoVivo que creó `lanzar_hechizo` (lo recoge `_disparar` para el haz sostenido)
 var _pagina_rapida: int = -1                   ## A1: índice de la página (0–2) cuya tecla se mantiene
 ## A1: «lanzamiento inteligente» (ajuste del jugador): pulsar 1/2/3 lanza al instante hacia el ratón, sin indicador. Vive con las demás opciones del jugador en `Estado`
@@ -1323,6 +1329,8 @@ func pulsar_pagina(indice: int) -> void:
 		if bool(_haz_sost["activo"]):
 			return
 		if indice == int(_haz_sost["pagina"]) and _empezar_haz_sostenido():
+			if Hechizo.HAZ_MANTENIDO:
+				_sujetar_tecla(indice)           # 28/12: por si el evento de soltar no llega (`_vigilar_tecla_sujeta`)
 			return
 	if modo_lanzar and _rapido:
 		return                                   # ya hay una página en la mano: la otra tecla se ignora hasta soltar o cancelar
@@ -1345,6 +1353,7 @@ func pulsar_pagina(indice: int) -> void:
 	# 9/12 (cast fase A): pulsar otra página corta el cierre del lanzamiento anterior si ya se puede (el libro se cierra y esta página entra a apuntar: la pulsación no se pierde).
 	if jugador != null and jugador.has_method("pulsacion_lanzar"):
 		jugador.call("pulsacion_lanzar")
+	_sujetar_tecla(indice if _es_pagina_de_haz(_preparado) else -1)      # 28/12: antes de apuntar (la guía lo dice)
 	if lanzamiento_inteligente and indice >= fichas_combate.size():
 		_lanzar_al_instante()
 		return
@@ -1373,6 +1382,8 @@ func _atender_buffer(delta: float) -> void:
 
 ## Suelta la tecla de página: si es la que está apuntando en modo rápido, lanza. Si el modo ya se canceló (clic derecho, Esc, tinta…) o es otra página, no hace nada.
 func soltar_pagina(indice: int) -> void:
+	if indice == _tecla_sujeta:
+		_sujetar_tecla(-1)
 	if not _haz_sost.is_empty() and bool(_haz_sost["activo"]):
 		if indice == int(_haz_sost["pagina"]):
 			_terminar_haz_sostenido("suelta")        # 10/12 · HAZ SOSTENIDO: soltar la tecla corta el haz
@@ -1394,8 +1405,42 @@ func _lanzar_al_instante() -> void:
 	var dir: Vector3 = _direccion_actual()
 	var datos: Dictionary = _preparado
 	_preparado = {}
+	if Hechizo.HAZ_MANTENIDO:
+		datos["haz_sostenible"] = true            # 28/12: también sin modo de apuntar, mantener la tecla sostiene
 	if lanzar_ahora(datos, origen, dir, true):
 		PlayLog.event("lanzamiento_inteligente", {"pagina": int(datos["indice"]) + 1})
+	else:
+		_sujetar_tecla(-1)
+
+
+## 28/12 · HAZ MANTENIDO: apunta (o quita, con −1) la página cuya tecla sigue sujeta.
+func _sujetar_tecla(indice: int) -> void:
+	_tecla_sujeta = indice
+	_tecla_vista = false
+
+
+## ¿Lo preparado es un chorro de los que se sostienen? Solo con `Hechizo.HAZ_MANTENIDO`: con él apagado nada cambia.
+func _es_pagina_de_haz(datos: Dictionary) -> bool:
+	if not Hechizo.HAZ_MANTENIDO or datos.is_empty():
+		return false
+	var h: Hechizo = hechizo_de(datos)
+	return h != null and _con_cambios(h).haz
+
+
+## Cada fotograma: morir suelta la tecla, y también se suelta si la acción ya no está pulsada y el evento de soltar se lo quedó otro (guardia alzada, bolsa abierta, ventana sin foco).
+func _vigilar_tecla_sujeta() -> void:
+	if _tecla_sujeta < 0:
+		return
+	if jugador != null and bool(jugador.get("muerto")):
+		_sujetar_tecla(-1)
+		return
+	var accion: String = "pagina_%d" % (_tecla_sujeta + 1)
+	if not InputMap.has_action(accion):
+		return
+	if Input.is_action_pressed(accion):
+		_tecla_vista = true
+	elif _tecla_vista:
+		soltar_pagina(_tecla_sujeta)
 
 
 ## Lee el ratón AHORA y recalcula origen y puntero. En el modo rápido se hace cada fotograma: la jugadora se mueve aunque el ratón esté quieto.
@@ -1465,6 +1510,8 @@ func _entrar_modo_lanzar(rapido: bool = false, pagina: int = -1) -> void:
 	if _guia != null:
 		_guia.text = ("Suelta [%d] para lanzar · clic derecho o Esc cancela" % (pagina + 1)) if rapido \
 			else "Apunta con el ratón · arrastra para dirigir · suelta para lanzar · clic derecho o Esc cancela"
+		if rapido and pagina == _tecla_sujeta:
+			_guia.text = "Mantén [%d] para sostener el chorro · clic derecho o Esc cancela" % (pagina + 1)
 		_guia.visible = true
 	modo_cambiado.emit(true)
 	PlayLog.event("modo_lanzar", {"pagina": int(_preparado["indice"]) + 1, "forma": forma, "rapido": rapido})
@@ -1517,6 +1564,7 @@ func _cancelar_modo() -> void:
 		return
 	_salir_modo()
 	_preparado = {}
+	_sujetar_tecla(-1)                            # 28/12: cancelado, no sale nada aunque la tecla siga pulsada
 	PlayLog.event("modo_lanzar_cancelado")
 
 
@@ -1640,6 +1688,7 @@ func _process(delta: float) -> void:
 		_fin_libro_lento()                   # cerrado por otro camino (sin lanzar)
 	if get_tree().paused:
 		return                               # pausa real (muerte, victoria): nada se mueve
+	_vigilar_tecla_sujeta()
 	_atender_buffer(delta)
 	if Terreno3D.agua_sim != null:
 		Terreno3D.agua_sim.paso(delta)                 # avanza en pasos fijos por dentro; con el libro abierto va más lento, como todo
@@ -1662,6 +1711,8 @@ func _process(delta: float) -> void:
 		if _rapido:
 			_actualizar_raton_rapido()      # A1: ella se mueve aunque el ratón esté quieto: origen y previsualización se recalculan cada fotograma
 			_avanzar_sobrecarga(delta)      # C1
+			if not modo_lanzar:
+				return                      # 28/12: el chorro ha salido solo (`HAZ_MANTENIDO`)
 		_pintar_marcadores()
 		if jugador != null:
 			jugador.call("mirar_hacia", _direccion_actual())
@@ -1684,6 +1735,11 @@ func _avanzar_sobrecarga(delta: float) -> void:
 		return
 	var antes: float = t_mantener
 	t_mantener += delta / maxf(Engine.time_scale, 0.05)
+	if _tecla_sujeta >= 0 and _tecla_sujeta == _pagina_rapida:
+		# 28/12 · HAZ MANTENIDO: el chorro no se sobrecarga ni pinta anillo; sale solo al cruzar el umbral (una vez: si `_soltar` se niega, no se reintenta).
+		if antes < Hechizo.HAZ_MANTENIDO_SALE_S and t_mantener >= Hechizo.HAZ_MANTENIDO_SALE_S:
+			_soltar()
+		return
 	var cruza: bool = antes < T_SOBRECARGA and t_mantener >= T_SOBRECARGA
 	if cruza:
 		if puede_sobrecargar(_preparado):
@@ -1712,6 +1768,7 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 	var coste: float = tinta.coste_efectivo(_coste_de(datos), Objetos.elemento_de(rune)) if tinta != null else _coste_de(datos)      # sin sobrecarga: `_coste_de` es el de la página
 	var res: Dictionary = vivo.haz_resultado
 	_haz_sost = {"pagina": int(datos["indice"]), "hechizo": hechizo.copiar(), "datos": datos, "origen": origen, "dir": dir, "vivo": vivo, "ventana": Hechizo.HAZ_DURA_S + hechizo.permanencia,
+		"receptores_calor": vivo.receptores_calor, "calor_s": Hechizo.HAZ_CALIENTA_S if Hechizo.HAZ_MANTENIDO else 0.0,      # 28/12: lo que se ve, calienta
 		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
 		"largo": float(res.get("largo_cas", 0.0)), "t": 0.0, "t_paso": 0.0, "coste_s": coste * Hechizo.HAZ_SOSTENIDO_TINTA_S, "linaje": vivo.linaje}
 
@@ -1732,6 +1789,14 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 	if _haz_sost.is_empty():
 		return
 	if not bool(_haz_sost["activo"]):
+		# 28/12 · HAZ MANTENIDO: el chorro recién lanzado calienta sus primeros `HAZ_CALIENTA_S` s (al sostenerlo, calientan los pasos y esto ya no suma).
+		var calor_s: float = float(_haz_sost.get("calor_s", 0.0))
+		if calor_s > 0.0 and not (jugador != null and bool(jugador.get("muerto"))):
+			var trozo: float = minf(delta, calor_s)
+			_haz_sost["calor_s"] = calor_s - trozo
+			_calentar_tocados(trozo)
+			if _haz_sost.is_empty():
+				return
 		_haz_sost["ventana"] = float(_haz_sost["ventana"]) - delta
 		if float(_haz_sost["ventana"]) <= 0.0 or (jugador != null and bool(jugador.get("muerto"))):
 			_haz_sost = {}
@@ -1782,7 +1847,10 @@ func _emitir_paso_haz(final: bool) -> void:
 	var hz: Hechizo = _con_cambios((_haz_sost["hechizo"] as Hechizo).copiar())
 	hz.haz_alcance_fijo = float(_haz_sost["pedido"])
 	var estado: Dictionary = _haz_sost["estado"]
-	estado["vida"] = (Hechizo.HAZ_DURA_S + hz.permanencia) if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
+	var vida_final: float = DIBUJO_FINAL_MANTENIDO_S if Hechizo.HAZ_MANTENIDO else Hechizo.HAZ_DURA_S + hz.permanencia      # 28/12: el último dibujo no calienta: que no se vea mucho
+	estado["vida"] = vida_final if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
+	if final and Hechizo.HAZ_MANTENIDO:
+		hz.set_meta(VfxToyJuego.META_VIDA_EXACTA, true)      # si no, el dibujo lo alarga a lo que tarda en nacer
 	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
 	_haz_sost["receptores_calor"] = paso.receptores_calor
 	_haz_sost["tapados"] = paso.haz_resultado.get("tapados", {})          # 27/12: detrás de un escudo (`HechizoVivo.HAZ_CORTA_EN_ESCUDO`)
@@ -1939,7 +2007,8 @@ func _soltar() -> void:
 	_preparado = {}
 	if datos.is_empty():
 		return
-	lanzar_ahora(datos, origen, dir, true)
+	if not lanzar_ahora(datos, origen, dir, true):
+		_sujetar_tecla(-1)
 
 
 ## El aviso de «ahí no se puede construir» (también en `feedback_text`, que es lo que leen las pruebas y los escenarios).
@@ -2069,6 +2138,7 @@ func cancelar_conjuro() -> bool:
 	_conjuro_pago = {}
 	_conjuro_serie += 1
 	conjurando = false
+	_sujetar_tecla(-1)
 	conjuro_actual = {}
 	var indice: int = int(p["indice"])
 	if indice >= 0 and indice < cooldown_left.size():
@@ -2331,6 +2401,9 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 		Repertoire.recordar(Repertoire.paginas[indice], nombre_pagina(indice))          # 22/12: el libro recuerda lo que ha lanzado
 	glifos_lanzados.emit((datos["glifos"] as Array).duplicate() if datos.get("glifos") is Array else [])
 	lanzado.emit(elemento, forma, n)
+	# 28/12 · HAZ MANTENIDO: la tecla sigue sujeta cuando el chorro nace → entra directo en el sostén (si no puede, queda su ventana de siempre).
+	if Hechizo.HAZ_MANTENIDO and _tecla_sujeta == indice and not _haz_sost.is_empty() and int(_haz_sost["pagina"]) == indice:
+		_empezar_haz_sostenido()
 
 
 ## H1: coste en tinta (antes de la rebaja del pigmento) y recarga de una página preparada: los del `Hechizo` (la receta, si no lo trae: laboratorios y pruebas con `datos` a mano).

@@ -1304,7 +1304,7 @@ func _haz_choques(topes: Array, golpes: Array, o2: Vector2, d2: Vector2, y: floa
 		res.append({"punto": Vector3(fin.x, y, fin.y), "normal": n, "tipo": "muro"})
 	for ct in cortes:
 		# 21/11: el haz cortado en un enemigo dibuja su impacto como contra un tope («muro»: corta el dibujo), de cara al lanzador, y la marca `corte` lo distingue de un muro de verdad (el hielo pone ahí su corona)
-		res.append({"punto": Vector3((ct as Vector2).x, y, (ct as Vector2).y), "normal": Vector3(-d2.x, 0.0, -d2.y), "tipo": "muro", "corte": true})
+		res.append({"punto": Vector3((ct as Vector2).x, y, (ct as Vector2).y), "normal": Vector3(-d2.x, 0.0, -d2.y), "tipo": "muro", "corte": true, "escudo": escudado != null})      # 28/12: `escudo` = la llama no pasa de su cara (solo dibujo)
 	var cruzados: Array = []
 	var vistos: Dictionary = {}
 	for gp in golpes:
@@ -1816,6 +1816,11 @@ func _registrar_calor(obj: Node) -> void:
 	receptores_calor[obj.get_instance_id()] = Terreno3D.celda_de((obj as Node3D).global_position)
 
 
+## ¿Este trazo apunta receptores de calor? Los pasos sostenidos, siempre; con `Hechizo.HAZ_MANTENIDO` (28/12) también el primer trazo del haz. En seco (previsión), nunca.
+func _anota_calor() -> bool:
+	return not seco and (not _haz_estado.is_empty() or (Hechizo.HAZ_MANTENIDO and h != null and h.haz))
+
+
 ## Lo que el desplazamiento tocó por el camino (`trazar`: objetos que reaccionan y paran el trazo): un golpe a cada uno, una vez.
 func _golpes_del_camino(ctx: Dictionary) -> void:
 	var tocados: Dictionary = ctx["tocados"]
@@ -1823,7 +1828,7 @@ func _golpes_del_camino(ctx: Dictionary) -> void:
 		if not is_instance_valid(gp["obj"]):          # 22/12: antes de asignarlo con tipo; la pieza puede haber desaparecido entre el trazo y el golpe
 			continue
 		var obj: Node = gp["obj"]
-		if not seco and not _haz_estado.is_empty():
+		if _anota_calor():
 			_registrar_calor(obj)
 		if tocados.has(obj.get_instance_id()):
 			continue
@@ -1858,7 +1863,7 @@ func _contacto(ctx: Dictionary, grupos: Array = GRUPOS_CONTACTO) -> void:
 		for obj in nodos_en(lanz, grupo, celdas):
 			if fuera_de_juego(obj) or ctx.get("omitidos_haz", {}).has(obj.get_instance_id()):
 				continue
-			if not seco and not _haz_estado.is_empty():
+			if _anota_calor():
 				_registrar_calor(obj)
 			if tocados.has(obj.get_instance_id()):
 				continue
@@ -3823,8 +3828,11 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 			return
 		if not obj.has_method("on_spell_hit") or fuera_de_juego(obj):
 			continue
-		# La nube de vapor ocupa una caja más alta que la flecha. No cuenta como blanco en este encuentro.
-		if obj is VaporRio and _flecha_sobre_rio() and Terreno3D.letra_de(Terreno3D.celda_de(obj.global_position)) == "~":
+		# 28/12/2026 (playtest de la tapadera): el vapor es AIRE y no para nada. Su caja (4,2 u) se comía las flechas que la cruzaban. El frío y el viento le hacen lo suyo y siguen.
+		if obj is VaporRio:
+			if not seco and Lanzador3D.reacciona_a(obj, data, v.normalized(), h):
+				golpeados[obj.get_instance_id()] = true
+				_golpear_en_vuelo(obj as Node3D)
 			continue
 		if obj.has_method("acepta_proyectil") and not obj.call("acepta_proyectil", elemento):
 			continue

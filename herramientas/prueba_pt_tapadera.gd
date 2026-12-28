@@ -1,7 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## 27/12/2026 · PtTapadera, el nivel de prueba de la tapadera de metal: carga sin avisos, seis zonas con sus goblins y materiales, todas se alcanzan andando desde el inicio, el kit
 ## trae fuego, agua, flecha y haz, `caliente=si` llega al escudo, los de IA no la ven desde la zona anterior ni salen de la suya, Alt+F6 repone la zona (sin nodos sueltos),
-## Alt+F2 apaga y enciende el calentarse y al salir queda como estaba.
+## Alt+F2 apaga y enciende el calentarse y al salir queda como estaba. 28/12: la sala enciende el chorro corto y mantenido (Alt+F10 alterna los dos) y al salir los restaura.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_pt_tapadera.gd
 
 const RUTA: String = "res://escenas/PruebaPtTapadera.tscn"
@@ -67,9 +67,11 @@ func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	var antes: Variant = (Escudo3D as Script).get(&"METAL_SE_CALIENTA")
+	var haz_antes: Array = [Hechizo.HAZ_CORTO, Hechizo.HAZ_MANTENIDO]
 	await cargar(RUTA, true)
 	if maqueta == null or lanzador == null:
 		return
+	_ok("1 la sala enciende el chorro corto y mantenido", Hechizo.HAZ_CORTO and Hechizo.HAZ_MANTENIDO and haz_antes == [false, false], str(haz_antes))
 	var z: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
 	_ok("1 el nodo Puzles no avisa de piezas malas", z != null and (z.avisos as Array).is_empty(), str(z.avisos) if z != null else "sin Puzles")
 	var nodo: Node = maqueta.get_node_or_null("Tapadera")
@@ -138,9 +140,16 @@ func _escenario() -> void:
 		await _alt(KEY_F2)
 		_ok("7 Alt+F2 otra vez lo enciende", (Escudo3D as Script).get(&"METAL_SE_CALIENTA") == antes)
 		await _alt(KEY_F2)
+	var titulo: Label = nodo.get("_titulo") as Label
+	_ok("7 el panel pide mantener la tecla y dice Alt+F10: SÍ", titulo.text.contains("Mantén la tecla del chorro para calentar") and titulo.text.contains("Alt+F10 chorro corto y mantenido: SÍ"), titulo.text)
+	await _alt(KEY_F10)
+	_ok("7 Alt+F10 apaga los dos", not Hechizo.HAZ_CORTO and not Hechizo.HAZ_MANTENIDO and titulo.text.contains("mantenido: NO"))
+	await _alt(KEY_F10)
+	_ok("7 Alt+F10 otra vez los enciende", Hechizo.HAZ_CORTO and Hechizo.HAZ_MANTENIDO)
 	maqueta.queue_free()
 	await avanzar(5)
 	_ok("8 al salir del nivel queda como estaba", (Escudo3D as Script).get(&"METAL_SE_CALIENTA") == antes)
+	_ok("8 y el chorro corto y mantenido también", [Hechizo.HAZ_CORTO, Hechizo.HAZ_MANTENIDO] == haz_antes, str([Hechizo.HAZ_CORTO, Hechizo.HAZ_MANTENIDO]))
 
 
 func _probar_reponer(nodo: Node, zona: Rect2i, i: int) -> void:

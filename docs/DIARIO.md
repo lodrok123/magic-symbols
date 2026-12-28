@@ -19203,3 +19203,18 @@ Pablo: «Avisos y láminas. Activación automática y la skill de láminas con B
 - **Taller común** en `herramientas/blender/comun/`, sacado del loberno y del asesino. Las cadenas anteriores no se tocan: rehacen modelos aprobados. `prueba_comun.py`, todo en OK.
 - **Ensayo:** la daga curva de la lámina del asesino, hecha a ciegas en ocho rondas. Silueta a menos del 1 %; el crítico le da un 7 y no la pasa: vendas como un muelle, veneno a tiras y labio de la guarda fino. No va al juego.
 - **Flojo:** la cámara de tres cuartos ajustada por puntos solo se ha probado con una lámina sintética; del pelo y los materiales del taller no se ha comparado el aspecto con los originales. No se ha probado con un personaje entero ni con una animación.
+
+## 28/12/2026 · Tapadera: el vapor que paraba hechizos, chorro que se sostiene y llama que no tapa
+
+Pablo, tras jugar PtTapadera: «El humo no va bien. Hace bloqueos involuntarios y su forma no es consistente» · «Habria que hacer algo para que haz se pueda sostener un poco para que caliente más tiempo» · «No podria este bloqueo y el haz es muy exagerado y largo» · «Hay momentos en los que el haz no calienta y se vuelve complicado».
+
+- **Lo que dice el registro** (`run_2026-12-28T09-50-09.jsonl`; no hay vídeo): 48 chorros, 2 sostenidos y una sola tapadera soltada. Mantenía la tecla antes de lanzar, y eso solo cargaba la sobrecarga: para calentar había que soltar y volver a pulsar.
+- **Bloqueos involuntarios:** la nube de `VaporMaterial` (fuego que seca agua del suelo) es un `Area3D` de 4,2 u y se comía las flechas: 0 de 12 llegaban al goblin, 10 de 12 sin ella. Ya no para nada; el frío y el viento le siguen haciendo efecto. **Vale para todos los niveles.**
+- **Rectángulos grises:** era esa misma nube, amontonada contra las caras de su caja. `gas_campo.gdshader` la funde hacia los bordes (`borde_fundido`). También en todos los niveles.
+- **Apagar con agua un escudo de madera** levantaba cinco casillas de vapor que tapaban la vista: `humear` excluía al enemigo, pero no a su escudo. Ahora sale una nubecilla.
+- **`Hechizo.HAZ_MANTENIDO`**, apagado de serie y encendido en PtTapadera junto a `HAZ_CORTO` (Alt+F10): mantener la tecla sostiene el chorro; un toque calienta 0,6 s; el último dibujo dura 0,3 s. La suelta con una sola pulsación en 2,2 s (ᛁ) o 1,7 s (ᛁᛁ).
+- **La llama no pasa de la cara del escudo** (`TAPA` en `gas_comun.glslinc`, chispas al 40 %): antes lo rodeaba y el goblin quedaba dentro de una bola de fuego. En todos los niveles, solo contra escudos.
+- **Interpretado:** «No podria este bloqueo» como «no pondría», por la bola de llama y el choque que tapaban al goblin.
+- **Regla que ya existía, sin tocar:** una bola de fuego se apaga al entrar en la casilla que acaba de mojar otra flecha (`HechizoVivo.CRUCES`). Alternando agua y fuego puede parecer otro bloqueo.
+- **Pruebas:** 0 fallos en `prueba_haz_mantenido` (nueva, 34), `prueba_tapadera_calor` (72), `prueba_pt_tapadera` (44), bloqueo_escudos, haz_corte_escudo, haz_sostenido, haz_corto, pt_haz_corto, calor_contacto, calor_reloj, quimica_agua, canouro_rio, base_elementos, haz_gas_juego, haz_gas_reaccion, haz_gas_agua y haz_tamano. Ajenos: `prueba_compila` 1 (`pt_vibora_diana.gd`, MS-1091) y `prueba_bloque_c` 1 (cuenta dos flechas anteriores que aún vuelan). Pasadas sobre la copia con cambios de otras sesiones en `lanzador_3d.gd`, `hechizo_vivo.gd` y `hechizo.gd`. Sin pasar: `pruebas_rapidas`.
+- **SIN JUGAR.** `tools\probar_tapadera.cmd`. Lo flojo: la llama sigue quedando por delante del cuerpo cuando se dispara desde abajo de la pantalla, y el chorro no gira mientras se sostiene.

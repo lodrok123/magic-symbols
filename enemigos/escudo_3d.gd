@@ -1133,6 +1133,8 @@ func apagar() -> bool:
 	if _entero != null:
 		_entero.poner_estado("entero")
 	_avisar(Mundo3D.R_APAGADO_AGUA)
+	if combate != null and combate.mundo != null and is_instance_valid(combate.mundo):
+		VfxReaccion3D.vapor(combate.mundo, _pos_mundo(), 0.8)     # 28/12: la misma nubecilla que la tapadera; la cruz de vapor que ciega ya no la levanta (QuimicaAgua3D.humear)
 	_poner_bucle_ardiendo(false)                         # apagado a tiempo: vuelve a pelear con el escudo (lo chamuscado se queda)
 	return true
 

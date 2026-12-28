@@ -3,14 +3,17 @@ extends Node
 ##   Alt+F6  REPONE los goblins de la zona donde está la jugadora (vivos, muertos o con la tapadera en el suelo: se quitan y se vuelven a crear como al cargar) y le
 ##           devuelve la vida y la tinta.
 ##   Alt+F2  apaga y enciende `Escudo3D.METAL_SE_CALIENTA`, para comparar. Al salir del nivel queda como estaba.
+##   28/12: al entrar enciende `Hechizo.HAZ_CORTO` y `Hechizo.HAZ_MANTENIDO` (mantener la tecla del chorro lo sostiene y lo que se ve calienta); Alt+F10 alterna los dos a la vez
+##           (la misma tecla que en PtHazCorto). Al salir quedan como estaban.
 ##   Un panel abajo a la izquierda: las teclas y, de la tapadera más cercana, su calor (con barra) y dónde está.
 ## Los goblins con IA no salen de su zona (si cruzan un paso, vuelven a la última casilla de dentro).
 ## La lista de salas de AtajosPlaytest se esconde aquí (tapaba a los goblins): el nombre de la zona va en el panel. Cada zona tiene una luz fija sobre sus goblins para verlos al entrar.
-## Alt+F6 y Alt+F2 no pisan otras: cogidas Alt+F5, F7, F8, F9, F10, F11 y Ctrl+F6, F7, F8. El evento se da por gestionado para que no llegue a las teclas de función sueltas.
+## Alt+F6 y Alt+F2 no pisan otras: cogidas Alt+F5, F7, F8, F9, F11 y Ctrl+F6, F7, F8 (Alt+F10 es el chorro de aquí y de PtHazCorto, que no se cargan a la vez). El evento se da por gestionado para que no llegue a las teclas de función sueltas.
 ## El escudo se mira con `get` para no depender de qué versión de `Escudo3D` haya.
 
 const TECLA_REPONER: Key = KEY_F6      ## con Alt
 const TECLA_CALOR: Key = KEY_F2        ## con Alt
+const TECLA_HAZ: Key = KEY_F10         ## con Alt
 const INTERRUPTOR: StringName = &"METAL_SE_CALIENTA"
 const TIPOS_GOBLIN: Array = ["goblin", "goblin_escudo"]
 const GUION_SUELO: String = "tapadera_suelo"      ## el nombre del guion de la tapadera caída (enemigos/tapadera_suelo_3d.gd)
@@ -20,6 +23,7 @@ const LUZ_ALTURA: float = 4.0
 const CALOR_QUEMA: float = 0.25                   ## desde aquí, en el suelo «quema» (si Escudo3D.CALOR_COGIBLE existe, manda él)
 
 var _antes: Variant = null
+var _haz_antes: Array = []             ## [HAZ_CORTO, HAZ_MANTENIDO] al entrar
 var _modelos: Dictionary = {}          ## id de pieza -> Pj3D: el modelo de un muerto se queda aunque su Combate3D ya no esté
 var _dentro: Dictionary = {}           ## id de pieza -> última posición dentro de su zona
 var _zona_de: Dictionary = {}          ## id de pieza -> Rect2i de su zona
@@ -33,12 +37,18 @@ var _t: float = 0.0
 func _ready() -> void:
 	process_physics_priority = 100       # después de que se muevan los goblins
 	_antes = (Escudo3D as Script).get(INTERRUPTOR)
+	_haz_antes = [Hechizo.HAZ_CORTO, Hechizo.HAZ_MANTENIDO]
+	Hechizo.HAZ_CORTO = true
+	Hechizo.HAZ_MANTENIDO = true
 	_montar_panel()
 
 
 func _exit_tree() -> void:
 	if _antes != null:
 		(Escudo3D as Script).set(INTERRUPTOR, _antes)
+	if not _haz_antes.is_empty():
+		Hechizo.HAZ_CORTO = _haz_antes[0]
+		Hechizo.HAZ_MANTENIDO = _haz_antes[1]
 
 
 func _montar_panel() -> void:
@@ -270,6 +280,15 @@ func alternar_calor() -> void:
 	_pintar()
 
 
+## Alt+F10: el chorro corto y mantenido, los dos a la vez, para comparar.
+func alternar_haz() -> void:
+	var activo: bool = not (Hechizo.HAZ_CORTO and Hechizo.HAZ_MANTENIDO)
+	Hechizo.HAZ_CORTO = activo
+	Hechizo.HAZ_MANTENIDO = activo
+	PlayLog.event("haz_mantenido_alternado", {"activo": activo})
+	_pintar()
+
+
 ## La tapadera más cercana a la jugadora: {calor: 0..1, donde: String}. {} si no hay ninguna.
 func tapadera_cercana() -> Dictionary:
 	var j: Jugador3D = _jugadora()
@@ -336,7 +355,8 @@ func _pintar() -> void:
 		return
 	var v: Variant = (Escudo3D as Script).get(INTERRUPTOR)
 	var calor: String = "sin interruptor" if v == null else ("SÍ" if bool(v) else "NO")
-	_titulo.text = "%sAlt+1..6 ir a la zona · Alt+F6 reponer la zona\nAlt+F2 el metal se calienta: %s" % [_nombre_zona(), calor]
+	var haz: String = "SÍ" if Hechizo.HAZ_CORTO and Hechizo.HAZ_MANTENIDO else "NO"
+	_titulo.text = "%sAlt+1..6 ir a la zona · Alt+F6 reponer la zona\nMantén la tecla del chorro para calentar\nAlt+F10 chorro corto y mantenido: %s\nAlt+F2 el metal se calienta: %s" % [_nombre_zona(), haz, calor]
 	var t: Dictionary = tapadera_cercana()
 	if t.is_empty():
 		_estado.text = "Tapadera: —"
@@ -354,6 +374,8 @@ func _input(ev: InputEvent) -> void:
 		reponer()
 	elif k.keycode == TECLA_CALOR:
 		alternar_calor()
+	elif k.keycode == TECLA_HAZ:
+		alternar_haz()
 	else:
 		return
 	get_viewport().set_input_as_handled()

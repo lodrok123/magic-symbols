@@ -56,7 +56,7 @@ const ALTO_BLOQUEADA_CAS: float = 1.5          ## altura (casillas) de la caja d
 ## Se apaga con el ajuste `magic_symbols/vfx_haz_gas_reaccion_acotada` = false (todo vuelve a la reacción de siempre). Los pesos son `static var` para afinarlos
 ## desde el lab o una prueba sin tocar el código.
 const AJUSTE_REACCION: String = "magic_symbols/vfx_haz_gas_reaccion_acotada"
-static var REACCION_OBJETO: Dictionary = {"muro": 1.0, "pilar": 0.75, "barrera": 0.7, "escalon": 0.6, "bloque": 0.55, "enemigo": 0.45}
+static var REACCION_OBJETO: Dictionary = {"muro": 1.0, "pilar": 0.75, "barrera": 0.7, "escalon": 0.6, "bloque": 0.55, "enemigo": 0.45, "escudo": 0.25}
 static var REACCION_POTENCIA: Array = [0.4, 0.7, 1.0]          ## Dano.LIGERA (1 glifo), MEDIA (2-3), ALTA (4 o más)
 static var REACCION_SOBRECARGA: float = 0.25
 static var REACCION_MIN: float = 0.15
@@ -163,6 +163,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 			e["omitidos"] = hz.get("omitidos", {})
 			e["extra"] = hz.get("cuerpos_solidos", [])
 			e["objeto"] = objeto
+			g0.tapa = 1.0 if tope.get("escudo", false) else 0.0
 			g0.reaccion = reac                           # 26/12: es un uniforme: el dominio reutilizado toma la reacción del haz nuevo sin rehacer nada
 			g0.chorro(true)
 			_rayo_al_lanzar(g0, e, hz, vida)
@@ -190,6 +191,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	g.elemento = elemento
 	g.haz_cfg = cfg_de(h, hz, suelo, tope)
 	g.haz_cfg["reaccion"] = reac
+	g.haz_cfg["tapa"] = 1.0 if tope.get("escudo", false) else 0.0
 	_mundo.add_child(g)                              # _ready: configurar_haz (dominio, rejilla, solver)
 	if not g.listo():
 		g.queue_free()
@@ -302,6 +304,8 @@ static func tope_de(hz: Dictionary, desde: Vector3, dir: Vector3) -> Dictionary:
 			var p: Vector3 = (ch as Dictionary)["punto"]
 			var tope := {"d": Vector3(p.x - desde.x, 0.0, p.z - desde.z).dot(dir), "punto": p, "normal": (ch as Dictionary)["normal"],
 				"corte": bool((ch as Dictionary).get("corte", false))}          # 26/12: `corte` = lo que para el haz es un ENEMIGO, no un sólido (HechizoVivo.HAZ_CORTA_EN_ENEMIGO)
+			if ch.get("escudo", false):
+				tope.escudo = true                                               # 28/12: lo para un ESCUDO (HechizoVivo.HAZ_CORTA_EN_ESCUDO)
 			if ch.has("cuerpo_id"):
 				tope.cuerpo_id = ch.cuerpo_id
 			return tope
@@ -321,6 +325,8 @@ static func objeto_de(tope: Dictionary, dir: Vector3, suelo: float, mundo: Node 
 	var cas: float = Terreno3D.casilla
 	var p: Vector3 = tope["punto"]
 	var arbol: SceneTree = mundo.get_tree() if mundo != null and mundo.is_inside_tree() else null
+	if bool(tope.get("escudo", false)):
+		return {"tipo": "escudo", "peso": float(REACCION_OBJETO["escudo"])}
 	if bool(tope.get("corte", false)):
 		var masa: float = 1.0
 		var d_mejor: float = cas * 1.2

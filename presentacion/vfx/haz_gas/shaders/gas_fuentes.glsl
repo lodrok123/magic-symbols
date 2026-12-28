@@ -144,6 +144,11 @@ void main() {
 
 	vec3 n;
 	float keep = fuera_obst(obst_sd(w, n)) * esponja(uvw);
+	// 28/12 (TAPA): pasada la cara del escudo no hay llama ni hollin (la lógica para el haz a un palmo del centro del cuerpo: la cara del escudo queda ~0,5 M antes de `contacto`)
+	float tras = max(smoothstep(-0.5 * ESC_M, 0.0, dot(off, hz.dir)), smoothstep(0.55 * ESC_M, 1.15 * ESC_M, length(off - hz.dir * dot(off, hz.dir)))) * TAPA;      // ni se abre en seta por delante: tapaba al goblin
+	T *= 1.0 - tras;
+	fuel *= 1.0 - tras;
+	soot *= 1.0 - tras;
 	vec4 o = vec4(T, soot, dust, fuel) * keep;
 	imageStore(gas_out, c, vec4(min(o.xyz, vec3(4.0)), min(o.w, 1.0)));
 }

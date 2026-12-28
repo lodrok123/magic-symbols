@@ -8,6 +8,7 @@ uniform float reloj = 0.0;
 uniform int muestras = 16;
 uniform bool ortografica = true;
 uniform bool depurar_densidad = false;
+uniform float borde_fundido = 0.0;   // 28/12/2026: fracción del lado de la caja en la que el gas se funde a nada hacia los costados y el techo (0 = como antes)
 #include "res://presentacion/elementos/contacto.gdshaderinc"
 varying vec3 local;
 
@@ -60,6 +61,11 @@ void fragment() {
 		float cantidad = mix(d.r,d.g,mezcla);
 		// El ruido nunca desplaza el límite del campo ni puede borrar gas.
 		float detalle = mix(0.35,1.35,smoothstep(0.18,0.85,ruido_nube(mundo*2.5+vec3(-0.3,0.5,-0.1)*reloj)));
+		if (borde_fundido > 0.0) {
+			// El gas se amontona contra las paredes de su caja y enseñaba el canto recto: un rectángulo gris. Redondo en planta y suave arriba; el suelo no se toca.
+			float lado = 1.0-smoothstep(0.5-borde_fundido,0.5,length(p.xz));
+			cantidad *= lado*(1.0-smoothstep(0.5-borde_fundido,0.5,p.y));
+		}
 		float opacidad = 1.0-exp(-extincion*cantidad*detalle*paso_mundo);
 		float arriba = textureLod(densidad,p+vec3(0.5)+vec3(0,0.07,0),0).g;
 		vec3 tono = color_gas.rgb*mix(0.65,1.0,1.0-smoothstep(0.0,0.45,arriba));

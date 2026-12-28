@@ -22,6 +22,7 @@ static func presentar_nube(nube: Node) -> void:
 	nube.add_child(gas)
 	gas.enlazar(nube.campo)
 	gas.material.set_shader_parameter("extincion",9.0)
+	gas.material.set_shader_parameter("borde_fundido",0.3)      # 28/12: sin esto la nube enseña su caja (rectángulos grises)
 	gas.material.set_shader_parameter("muestras",int(Calidad.valores().gas_muestras))
 	nube.visual = gas
 
