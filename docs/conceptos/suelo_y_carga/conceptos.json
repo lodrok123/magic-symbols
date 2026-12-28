@@ -1,0 +1,48 @@
+{
+ "puzzles": [
+  {
+   "id": "espantajo",
+   "titulo": "1 · El espantajo mojado (Suelo, presentación)",
+   "nivel": "Bosque 03, hueco A (la senda)",
+   "sala": 0,
+   "receta": "Fuego + Suelo dos veces · Fuego + Suelo + Flecha · Fuego + Haz a lo largo del raíl.",
+   "objetivo": "Primer uso de Suelo: el fuego se deja donde va a pasar algo.",
+   "antes": "Un raíl cruza la senda. Un espantajo de paja con el capote chorreando lo recorre despacio, con un saco colgado.",
+   "solucion": "Dejar dos fuegos seguidos en el raíl y apartarse: el primero lo seca (vapor) y el segundo lo prende.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que el fuego del suelo salte también con lo que se mueve solo (hoy solo con enemigos) y la pieza del espantajo."
+  },
+  {
+   "id": "sequeiro",
+   "titulo": "2 · El sequeiro de las castañas (Suelo, desarrollo)",
+   "nivel": "Bosque 03, hueco C (hondonada del oeste)",
+   "sala": 0,
+   "receta": "Fuego + Suelo en el hogar · Flecha con Rebote desde la esquina, si se clava el tiro.",
+   "objetivo": "Segundo uso de Suelo, con otra idea: hacer una cosa aquí y estar allí.",
+   "antes": "Una casa baja de piedra para secar castañas. La boca del hogar da a un lado y la puerta al otro.",
+   "solucion": "Fuego + Suelo en la boca del hogar y rodear la casa antes de que se enfríe.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: un hogar que cuente como encendido mientras tenga fuego de Suelo encima."
+  },
+  {
+   "id": "noria",
+   "titulo": "3 · El fardo de la noria (Carga, presentación)",
+   "nivel": "Bosque 03, hueco B (el arroyo), después del cofre de Carga",
+   "sala": 0,
+   "receta": "Fuego + Flecha + Carga ×2 · calzar la noria y dos Flechas · calzar la noria y Haz.",
+   "objetivo": "Primer uso de Carga: elegir la fuerza y calcular la espera.",
+   "antes": "Una noria vieja gira en el arroyo. De una pala cuelga un fardo mojado que sostiene una red con un cofre.",
+   "solucion": "Soltar una Flecha con dos Cargas antes de que asome el fardo: un golpe lo seca y lo prende.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que un golpe cargado traiga más calor (hoy no lo hace con ningún objeto) y la noria."
+  },
+  {
+   "id": "cebo",
+   "titulo": "4 · El cebo (Suelo con enemigo; Carga ayuda)",
+   "nivel": "Ruinas de Gondemunde, sala nueva (sitio por elegir)",
+   "sala": 0,
+   "receta": "Fuego + Suelo · Fuego + Suelo + Carga (1 o 2).",
+   "objetivo": "El giro: juntar puzle y combate, que en Gondemunde apenas se cruzan.",
+   "antes": "Un pasillo de una casilla con un brasero en la pared, una reja al fondo y un goblin que te ve y viene.",
+   "solucion": "Dejar el fuego junto al brasero, correr a la reja y que el goblin lo pise.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: poner la sala y medir el paso del goblin para ajustar las distancias. Ninguna regla nueva."
+  }
+ ]
+}

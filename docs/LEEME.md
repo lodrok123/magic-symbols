@@ -39,6 +39,7 @@
 - [Ensayo completo de agua y vapor (2/12/2026)](ENSAYO_COMPLETO_AGUA_VAPOR_2026-12-02.html): comparación simultánea actual/ensayo, orillas dinámicas, texturas/regiones, vapor suave y tres variantes, gas con densidad 3D y chorros volumétricos; capturas y costes medidos. F6: `laboratorios/LabAguaVaporCompleto.tscn`. [Informe técnico](ENSAYO_COMPLETO_AGUA_VAPOR_2026-12-02.md).
 
 - [Propuesta de Norn y laboratorio de mecánicas y efectos (2/12/2026)](PROPUESTA_NORN_Y_POC_2026-12-02.html): condensación, baba sólida y selección contextual de ataques; comparación de mallas/shaders actuales con ensayos de agua y gas. Entrada F6: `laboratorios/LabNornPoC.tscn`. [Propuesta técnica y fuentes](PROPUESTA_NORN_Y_POC_2026-12-02.md).
+- [Salas para practicar Suelo y Carga](PROPUESTA_SUELO_Y_CARGA_2026-12-28.md): qué hacen hoy los dos glifos (medido), tres reglas que faltan y cuatro salas en el laboratorio de conceptos (`tools\revisar_conceptos_suelo_y_carga.cmd`). Pendiente de Pablo.
 
 - [Placeholders de las 30 salas de ruinas: propuesta de assets (2/12/2026)](ANALISIS_PLACEHOLDERS_RUINAS_2026-12-02.html): 33 piezas provisionales en 11 familias, 26 candidatos capturados en Godot, variantes y mapa de sustituciones por sala. Distingue modelos reutilizables de trampas que necesitan composición o piezas nuevas; sin integrar cambios de juego.
 

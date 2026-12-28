@@ -19171,3 +19171,14 @@ Pablo, tras jugar `PtGatipedro`: «probado el rendimiento ahora está bien».
 
 - **Su registro** (`run_2026-12-28T09-28-18`, casi 5 minutos): 17 lanzamientos, todos a 60 fps, también con gatos en pánico (antes caían a 7-13); tres gatos capturados y ningún error de script; 49 cambios de conducta en 293 s (antes, 319 en 85 s).
 - Del temblor y de la sal no ha dicho nada: siguen por juzgar en MS-1045.
+
+## 28/12/2026 · Propuesta de salas para practicar Suelo y Carga (sin tocar mapas ni juego)
+
+Pablo: «Suelo y Carga. Te propongo salas que los practiquen, sin tocar los mapas todavía».
+
+- **Qué hay:** `docs/PROPUESTA_SUELO_Y_CARGA_2026-12-28.md` y cuatro láminas en el laboratorio de conceptos: espantajo mojado (hueco A del Bosque 03), sequeiro (C), fardo de la noria (B) y el cebo (Gondemunde). El hueco D se propone vacío.
+- **Medido en PtPosicion:** el fuego de Suelo solo salta con enemigos; no enciende un brasero ni en su casilla, pero al pisarlo un goblin prende lo que hay a una casilla. Sobre algo mojado solo seca, también con 3 Cargas. Ningún objeto nota un golpe cargado: Carga solo sube el daño (Suelo a un goblin de 50 de vida: 14 / 41 / 97 / 147 con 0 a 3) y su tamaño extra no toca más casillas.
+- **Consecuencia:** `suelo_trampa_senda` (aceptado el 28/11) no funcionaría con un solo Suelo; se propone con dos. Y sin una regla nueva no hay puzle de Carga.
+- **Reglas propuestas, sin decidir:** el fuego del suelo salta con lo que se mueve solo; un hogar arde mientras tenga fuego de Suelo; un golpe con 2 Cargas vale por dos calores.
+- **De paso, sin corregir:** `nucleo/textos_objetos.gd:153` dice que Carga da +20 % de tamaño y +25 % de daño; el juego da ×1,69 y ×1,5.
+- **Pruebas:** ninguna; no cambia código del juego. La tanda abre en el laboratorio sin errores. **SIN JUGAR.** En este portátil falta Pillow, así que las láminas se pintaron con un sustituto temporal; el guion del repo es el normal.
