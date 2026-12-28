@@ -98,5 +98,84 @@
       "\\bintegra\\w*\\b.{0,20}\\ben la rama\\b",
       "\\bms-\\d+\\b"
     ]
+  },
+  {
+    "skill": "code-review",
+    "cuando": "revisar código en busca de fallos",
+    "si": [
+      "\\b(revis\\w+|repas\\w+|audit\\w+)\\b.{0,25}\\b(el |del |mi |todo el )?(codigo|scripts?|diff|pull request)\\b",
+      "\\bcode ?review\\b",
+      "\\brevis\\w+\\b.{0,25}\\b(la rama|el commit|los commits)\\b",
+      "\\bbusca\\w*\\b.{0,15}\\b(bugs|fallos|errores)\\b.{0,20}\\b(codigo|scripts?|rama)\\b"
+    ]
+  },
+  {
+    "skill": "simplify",
+    "cuando": "limpiar o simplificar código",
+    "si": [
+      "\\brefactori\\w+",
+      "\\b(limpi\\w+|simplific\\w+|orden\\w+)\\b.{0,20}\\b(codigo|scripts?)\\b",
+      "\\b(reorganiz\\w+|estructur\\w+|desech\\w+|quit\\w+)\\b.{0,40}\\bcodigo\\b",
+      "\\bcodigo\\b.{0,20}\\b(repetido|duplicado|enredado|espagueti|muerto)\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:xlsx",
+    "cuando": "una hoja de cálculo",
+    "si": [
+      "\\bexcels?\\b",
+      "\\bxlsx\\b",
+      "\\bcsv\\b",
+      "\\bhojas? de calculo\\b",
+      "\\bhoja maestra\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:pptx",
+    "cuando": "una presentación de PowerPoint",
+    "si": [
+      "\\bpptx?\\b",
+      "\\bpower ?points?\\b",
+      "\\bdiapositivas?\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:deep-research",
+    "cuando": "investigar un tema con varias fuentes",
+    "si": [
+      "\\binvestiga\\w*\\b.{0,40}\\b(a fondo|internet|la web|online|fuentes|otros juegos|mercado|opciones)\\b",
+      "\\bbusca\\w*\\b.{0,20}\\b(en internet|en la web|online)\\b",
+      "\\b(como|que) (lo )?(hacen|resuelven|usan)\\b.{0,20}\\b(otros|los) juegos\\b",
+      "\\bcompar\\w+\\b.{0,20}\\bcon otros juegos\\b",
+      "\\binvestigacion\\b.{0,20}\\b(profunda|a fondo|de mercado)\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:consolidate-memory",
+    "cuando": "ordenar la memoria de Claude",
+    "si": [
+      "\\b(orden\\w+|limpi\\w+|consolid\\w+|revis\\w+|depur\\w+|junt\\w+|actualiz\\w+)\\b.{0,20}\\b(tu|la|las notas de|tus notas de) memoria\\b"
+    ],
+    "no": [
+      "\\bfugas?\\b",
+      "\\bmemoria (ram|de video|grafica)\\b",
+      "\\bvram\\b"
+    ]
+  },
+  {
+    "skill": "anthropic-skills:explain-usage",
+    "cuando": "el consumo de tokens de la sesión",
+    "si": [
+      "\\btokens\\b.{0,30}\\b(gast\\w+|consum\\w+|usad\\w+|ido|van)\\b",
+      "\\b(gast\\w+|consum\\w+|usa\\w*|cuantos)\\b.{0,25}\\btokens\\b",
+      "\\b(limite|cuota) (de uso|semanal)\\b"
+    ]
+  },
+  {
+    "skill": "fewer-permission-prompts",
+    "cuando": "los permisos que pide Claude",
+    "si": [
+      "\\b(pid\\w+|pregunt\\w+|dar\\w*|acept\\w+|quit\\w+|menos|tant\\w+)\\b.{0,25}\\bpermisos?\\b"
+    ]
   }
 ]

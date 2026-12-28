@@ -19253,3 +19253,11 @@ Pablo: «Corrige el cuerno».
 - **Comprobado:** comparado con el GLB anterior, solo cambian los pesos del cuerno; huesos, malla y clips son idénticos. El agua y el goteo siguen naciendo en la punta.
 - **Pruebas:** 0 fallos en las cinco del Gatipedro y en `comprobar.py`. Ajeno: `prueba_compila` da 1 (`pt_vibora_diana.gd`, MS-1091). Las hojas antiguas de `docs/conceptos/gatipedro/hojas/` enseñan aún el cuerno de antes.
 - **SIN JUGAR.** Se ve en `tools\probar_gatipedro.cmd`.
+
+## 28/12/2026 · Avisos automáticos para ocho skills de Claude
+
+Pablo: «ok añade esas y hazme un resumen de las demás para ver si encajan».
+
+- **Qué cambia:** `.claude/hooks/avisos.json` recuerda también `code-review`, `simplify`, `xlsx`, `pptx`, `deep-research`, `consolidate-memory`, `explain-usage` y `fewer-permission-prompts`. Son skills que ya trae Claude; aquí solo se añade el aviso.
+- **Medido con 543 mensajes suyos:** saltan en 9 (3 de revisar código, 4 de limpiarlo, 2 de otros juegos); las otras cinco, en ninguno, porque casi no habla de eso.
+- **Pruebas:** `python tools\prueba_avisos.py`, 109 casos, 0 fallos. La prueba ahora lee todas las skills que salen, no solo las tres primeras.

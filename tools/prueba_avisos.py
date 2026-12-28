@@ -6,6 +6,7 @@
 # se monta en una carpeta temporal.
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -61,7 +62,7 @@ def aviso(nombre, mensaje, *esperadas, **kw):
         r = lanzar(kw.get("guion", AVISO), {"prompt": mensaje, "cwd": RAIZ, "hook_event_name": "UserPromptSubmit"})
         bloque = leer(r, "UserPromptSubmit")
         texto = bloque["additionalContext"] if bloque else ""
-        salen = [s for s in ("lamina-a-resultado", "probar-godot", "cerrar-tarea") if "`%s`" % s in texto]
+        salen = re.findall(r"la skill `([^`]+)`", texto)
         apunta(nombre, sorted(salen) == sorted(esperadas), "salen %s, se esperaba %s" % (salen, list(esperadas)))
     except Exception as e:
         apunta(nombre, False, str(e))
@@ -107,6 +108,16 @@ aviso("commit", "Vale, haz commit", C)
 aviso("súbelo con acento", "Súbelo", C)
 aviso("tablero y diario", "Apúntalo en el diario y crea la tarjeta", C)
 aviso("dos a la vez, varias líneas", "Comprueba que funciona\ny después haz \"push\"", P, C)
+aviso("revisar código", "Revisa el código del tirachinas", "code-review")
+aviso("limpiar código", "Limpia el código repetido de las palancas", "simplify")
+aviso("excel", "Añade una columna al Excel de enemigos", "anthropic-skills:xlsx")
+aviso("presentación en PowerPoint", "Prepárame un PowerPoint de la cueva", "anthropic-skills:pptx")
+aviso("otros juegos", "Mira cómo lo hacen otros juegos con las trampas", "anthropic-skills:deep-research")
+aviso("ordenar la memoria", "Ordena tu memoria", "anthropic-skills:consolidate-memory")
+aviso("tokens", "¿En qué se han gastado los tokens?", "anthropic-skills:explain-usage")
+aviso("permisos", "Me pides demasiados permisos", "fewer-permission-prompts")
+aviso("fugas de memoria no es la memoria de Claude", "Limpia la memoria: hay fugas en el nivel")
+aviso("la presentación del jefe no es PowerPoint", "La presentación del jefe es cómica")
 aviso("nada que avisar", "¿Qué enemigos tiene la cueva?")
 aviso("la cabaña del guardabosques no es guardar", "Quiero más muebles en la cabaña del guardabosques")
 aviso("escena de prueba no es probar", "Prepara una escena de prueba para la cueva")
