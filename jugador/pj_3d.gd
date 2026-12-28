@@ -538,6 +538,7 @@ func _poner_clips_extra(ap: AnimationPlayer) -> void:
 			lib.add_animation(nombre, clips[nombre] as Animation)
 	if (sks[0] as Skeleton3D).find_bone("honda_mano") >= 0:      # 28/12: los clips prestados no traen la honda del hondero y salía tiesa; se le hornea colgando
 		preload("res://jugador/honda_colgante_3d.gd").colgar(ap, sks[0] as Skeleton3D)
+		preload("res://jugador/piedras_hondero_3d.gd").poner(sks[0] as Skeleton3D)     # 28/12: las piedras del zurrón, la mano y la honda
 
 
 ## El segundo del clip del rol `nombre` (a velocidad 1) en que ocurre lo que el Juego sincroniza (INSTANTE_CLIP); 0 si el rol no tiene.

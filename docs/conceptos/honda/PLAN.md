@@ -63,4 +63,12 @@ Diferencias que se quedan:
 - **03, la honda es más corta:** del puño a la bolsa hay menos distancia que en el dibujo, que la pinta de distinto largo en cada viñeta. Manda la lámina de la honda.
 - **02, la cuerda cuelga en V y hasta la espinilla,** no en U hasta el suelo, por lo mismo.
 - **05, la bolsa sube más que la cuerda dibujada:** es el latigazo de la simulación; a los 2,52 s ya va horizontal.
-- La estela, los puntos de la trayectoria y la piedra que vuela no son del modelo: van con el ataque, que no está hecho.
+- La estela del giro y los puntos de la trayectoria no están: van con el comportamiento de combate, que no está hecho.
+
+## Las piedras, de principio a fin (28/12/2026, Pablo: «integra las piedras para todo el recorrido»)
+
+- `piedras.py` junta las tres de la lámina en `arte/equipo/piedras_honda.glb` (42 KB, sin textura propia: usan el atlas de la honda).
+- `jugador/piedras_hondero_3d.gd`: asoman las tres en el zurrón, como en la lámina del goblin; la que coge falta de él y es la que va en la mano y en la honda. Una distinta por tiro.
+- `objetos/piedra_honda_3d.gd`: vuelo en arco, choque con muros, bote, rueda, espera 1,2 s y se hunde. Sin daño.
+- En vuelo crece ×1,7 (uniforme) para que se lea con la cámara del juego.
+- Queda: la bola gris del modelo de Meshy sigue en el fondo del zurrón y asoma cuando falta una piedra. La estela es blanca azulada, no amarilla como en la viñeta 05 (regla de Pablo).

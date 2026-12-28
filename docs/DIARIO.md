@@ -19462,3 +19462,13 @@ Pablo: «puedes modelar la honda? estoy creando el modelo del goblin», «Te dej
 - **Falta:** comportamiento de combate, piedra que vuela, estela y sala. No está pedido todavía. Ojo al montarlo: son 2,35 s desde que empieza hasta que suelta.
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_rigs_autorig`, `prueba_honda_colgante`, `prueba_lab_argumentos` y `medidas_zancada_goblin`. `prueba_lab_humanoide` da los 6 fallos ya apuntados en la cuarentena. Se han pasado con cambios ajenos sin confirmar en `pj_3d.gd`.
 - **SIN JUGAR.** Se ve en `tools\ver_hondero.cmd`.
+
+## 28/12/2026 · Goblin hondero: las piedras, del zurrón al suelo (MS-1107)
+
+Pablo: «integra las piedras para todo el recorrido».
+
+- **Qué cambia:** las tres piedras de su lámina asoman en el zurrón; la que coge falta de él y es la misma que va en la mano, en la honda, por el aire (arco, choque con muros, bote) y al suelo, donde espera 1,2 s y se hunde. Una distinta por tiro. `jugador/piedras_hondero_3d.gd` (se guía solo por la escala del hueso `honda_piedra`, sin mirar el clip) y `objetos/piedra_honda_3d.gd`; las mallas, `herramientas/blender/honda/piedras.py` → `arte/equipo/piedras_honda.glb` (42 KB, con el atlas de la honda).
+- **Para el combate, cuando se pida:** `PiedrasHondero.soltar(padre, hasta)` en `momento_golpe("attack")` y la señal `toca(pos)`. Hoy no hace daño y en el juego nadie la lanza: solo el laboratorio y la captura.
+- **Por qué así:** en vuelo crece ×1,7 (uniforme) porque a su tamaño no se lee con la cámara del juego. La estela es blanca azulada y no amarilla como en la viñeta 05 (regla de Pablo). La piedra devuelta reaparece en el zurrón cuando la mano lo tapa.
+- **Pruebas:** 0 fallos en `prueba_piedra_honda` (40), `prueba_honda_colgante` (32), `prueba_rigs_autorig` (24), `prueba_lab_argumentos` (6, con `-Extra "goblin_hondero DisparoHonda"`) y `prueba_compila`, con cambios ajenos sin confirmar en `pj_3d.gd`.
+- **SIN JUGAR.** Se ve en `tools\ver_hondero.cmd`. Lo flojo: la bola gris del modelo de Meshy sigue en el fondo del zurrón y asoma cuando falta una piedra; no se ha mirado el destello de golpe ni la muerte con las piedras puestas.

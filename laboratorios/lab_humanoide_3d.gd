@@ -24,7 +24,7 @@ extends Node3D
 ## R quita/pone la ropa por defecto; 5 = cámara del juego (ortográfica, tamaño 6, picado 30°).
 ##
 ## Teclas: 1 lateral · 2 frente · 3 desde arriba · 4 3/4 · 5 cámara del juego · R ropa · Espacio pausa · S esqueleto · rueda = zoom · arrastrar = orbitar
-## 28/12: con `-- <personaje> <clip>` arranca en ese personaje, como el juego, y en ese clip (tools\ver_hondero.cmd).
+## 28/12: con `-- <personaje> <clip>` arranca en ese personaje, como el juego, y en ese clip (tools\ver_hondero.cmd). El hondero, al reproducir su ataque, tira la piedra de verdad.
 ## Abrir: laboratorios/LabHumanoide3D.tscn y F6 (arranca con jugadora_intermedia desde el 3/12, antes jugadora_base; LabGrandmaster3D.tscn arranca con el grandmaster).
 
 ## Personajes humanoides y su alto en el juego (igual que ALTO_PJ de prueba_test2.gd, para que las velocidades sean las del juego).
@@ -49,6 +49,8 @@ const PERSONAJES: Dictionary = {
 	"moura_viajera": 1.0,
 	# Inquisidor (20/11): rig y clips de Pablo (Meshy + Mixamo) en su propio GLB (Walking, Running, Basic_Jump, Double_Combo_Attack).
 	"inquisidor": 1.0}
+const Piedras = preload("res://jugador/piedras_hondero_3d.gd")
+const TIRO_U: float = 3.5           ## a qué distancia cae la piedra del hondero
 const COLOR_PIERNAS: Color = Color(0.35, 1.0, 0.45)
 const COLOR_BRAZOS: Color = Color(0.35, 0.65, 1.0)
 const COLOR_RESTO: Color = Color(0.95, 0.95, 0.95)
@@ -103,6 +105,7 @@ var _dist: float = 3.2
 var _foco: Vector3 = Vector3(0.0, 0.5, 0.0)
 
 var _clip: String = ""
+var _antes: float = -1.0            ## fracción del clip en el fotograma anterior (-1 = sin dato), para ver pasar el golpe
 var _orig: Dictionary = {}          ## "id|clip" -> {pista: Array[Quaternion]} claves ORIGINALES del GLB (nunca se pierden)
 var _grupo_hueso: Dictionary = {}   ## hueso -> "piernas" | "brazos" | "resto" (del personaje actual)
 var _est: Dictionary = {}           ## id -> {"todos": {hueso: Vector3}, "clip": {clip: {hueso: Vector3}}, "fac": {clip: {grupo: float}}}
@@ -741,6 +744,7 @@ func _elegir_clip(nombre: String) -> void:
 	if _ap == null:
 		return
 	_clip = nombre
+	_antes = -1.0
 	for i in range(_opt_clip.item_count):
 		if String(_opt_clip.get_item_metadata(i)) == nombre:
 			_opt_clip.select(i)
@@ -1116,9 +1120,28 @@ func _process(delta: float) -> void:
 		var d2: float = _ap2.current_animation_length
 		_ap2.seek(fposmod(_ap.current_animation_position / maxf(d1, 0.001), 1.0) * d2, true)
 	_medir(delta)
+	_tirar()
 	_colocar_camara()
 	_dibujar_esqueleto()
 	_dibujar_cast()
+
+
+## El hondero: al pasar (reproduciéndose) por el golpe de su ataque, la piedra sale volando hacia delante.
+func _tirar() -> void:
+	if _pj == null or _ap.current_animation != _clip or _clip != _pj.clip_de("attack"):
+		return
+	var ahora: float = _ap.current_animation_position / maxf(_ap.current_animation_length, 0.001)
+	var antes: float = _antes
+	_antes = ahora
+	if antes < 0.0 or _ap.speed_scale <= 0.0:
+		return
+	var m: float = _pj.momento_golpe("attack")
+	var paso: bool = (antes < m and ahora >= m) if ahora >= antes else (antes < m or ahora >= m)     # la segunda, al dar la vuelta el bucle
+	var piedras: Node = Piedras.de(_pj)
+	if paso and piedras != null:
+		var destino: Vector3 = _pj.global_position + _pj.global_basis.z.normalized() * TIRO_U
+		destino.y = 0.0
+		piedras.call("soltar", self, destino)
 
 
 func _colocar_camara() -> void:
