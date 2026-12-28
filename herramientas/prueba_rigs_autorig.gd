@@ -17,6 +17,7 @@ const RIGS: Dictionary = {
 	"fantasma_elfo_rig": Vector3(0.267, 0.390, 0.054),
 	"santa_compana_rig": Vector3(0.262, 0.390, 0.054),
 	"goblin_tapadero": Vector3(0.492, 0.773, 0.036),      # 28/12: cuerpo propio del goblin de la tapadera
+	"goblin_hondero": Vector3(0.310, 0.574, -0.010),      # 28/12: el esqueleto es el de Pablo; aquí se vigila que meter la honda no lo mueva
 }
 const TOL_MUNECA: float = 0.004
 const PIE_TRONCO_MAX: float = 0.005       ## fracción del peso bajo el tobillo que puede ser de Hips/Spine*

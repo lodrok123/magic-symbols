@@ -19447,3 +19447,18 @@ Pablo: «hecho» (la ha jugado, sin comentarios). Partida `2026-12-28T19-39-02` 
 ## 28/12/2026 · El cebo: las soluciones se quedan como están
 
 Pablo: «Se queda así / No toco nada: Suelo solo prende y Rebote sigue abriendo» (MS-1097). Descartado: que Suelo + Flecha prenda el brasero y tapar el tiro de Rebote. Sin cambios en el juego. El arreglo de la pared sigue sin jugar.
+
+## 28/12/2026 · Goblin hondero: la honda, el modelo de Pablo en el juego y el disparo según su storyboard
+
+Pablo: «puedes modelar la honda? estoy creando el modelo del goblin», «Te dejo el modelo prepara tambien una animación de disparo» y «te paso la referencia para el ataque» (seis viñetas).
+
+- **La honda y tres piedras**, por script de Blender desde su lámina (`herramientas/blender/honda/`; rondas, medidas y diferencias en `docs/conceptos/honda/PLAN.md`). Malla de juego de 15 400 triángulos.
+- **`goblin_hondero`:** el GLB de Pablo (Meshy) con la honda metida en su esqueleto, en 15 huesos `honda_*` colgados de la mano derecha. La cuerda está simulada y horneada en los clips; la bolsa se pliega con dos huesos.
+- **DisparoHonda (3,30 s) sigue las seis viñetas:** saca la piedra, la carga, tensa, gira por encima de la cabeza, suelta a los 2,35 s y recupera agachado. Sustituye al primero, hecho antes de la lámina. En reposo, andando y corriendo la honda va vacía.
+- **Lo que no llega a la lámina:** en la 04 la mano queda unos 15 cm más baja, porque el brazo del modelo es más corto que el dibujado. El resto, en el PLAN.
+- **Golpe, muerte y quemarse** son los de la familia. No mueven la honda, así que `jugador/honda_colgante_3d.gd` les hornea un giro para que cuelgue, y esconde la piedra.
+- **Laboratorio de humanoides:** arranca en un personaje y clip con `-- <personaje> <clip>`.
+- **Rehacerlo:** `hondero.py` lee el GLB original de Descargas de este PC (`Meshy_AI_goblin_character_rigged_20261228_animate.glb`), que no está en git.
+- **Falta:** comportamiento de combate, piedra que vuela, estela y sala. No está pedido todavía. Ojo al montarlo: son 2,35 s desde que empieza hasta que suelta.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_rigs_autorig`, `prueba_honda_colgante`, `prueba_lab_argumentos` y `medidas_zancada_goblin`. `prueba_lab_humanoide` da los 6 fallos ya apuntados en la cuarentena. Se han pasado con cambios ajenos sin confirmar en `pj_3d.gd`.
+- **SIN JUGAR.** Se ve en `tools\ver_hondero.cmd`.

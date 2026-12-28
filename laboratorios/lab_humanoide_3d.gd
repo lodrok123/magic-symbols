@@ -24,6 +24,7 @@ extends Node3D
 ## R quita/pone la ropa por defecto; 5 = cámara del juego (ortográfica, tamaño 6, picado 30°).
 ##
 ## Teclas: 1 lateral · 2 frente · 3 desde arriba · 4 3/4 · 5 cámara del juego · R ropa · Espacio pausa · S esqueleto · rueda = zoom · arrastrar = orbitar
+## 28/12: con `-- <personaje> <clip>` arranca en ese personaje, como el juego, y en ese clip (tools\ver_hondero.cmd).
 ## Abrir: laboratorios/LabHumanoide3D.tscn y F6 (arranca con jugadora_intermedia desde el 3/12, antes jugadora_base; LabGrandmaster3D.tscn arranca con el grandmaster).
 
 ## Personajes humanoides y su alto en el juego (igual que ALTO_PJ de prueba_test2.gd, para que las velocidades sean las del juego).
@@ -34,6 +35,7 @@ const PERSONAJES: Dictionary = {
 	"tendera_sumicio": 1.06, "dona_comba": 1.06, "anciano_sumicio": 1.06,
 	"wanderer_sumicio": 1.06, "mira_sumicio": 1.16,
 	"iria_sumicio": 1.06,
+	"goblin_hondero": 0.85,                  # 28/12: goblin de la honda, modelo de Pablo
 	"benvito": 0.85,                         # 20/11: Benvito Brisaboa, guardabosques goblin; altura de la familia goblin
 	"mosscap_sumicio": 0.97,
 	"grubwick_sumicio": 1.1,
@@ -149,7 +151,14 @@ var _cast: Dictionary = {}
 func _ready() -> void:
 	_montar_escena()
 	_montar_interfaz()
-	_elegir_personaje(personaje_inicial if PERSONAJES.has(personaje_inicial) else "chibi_elf")
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if not args.is_empty() and PERSONAJES.has(args[0]):
+		_elegir_personaje(args[0], 1)
+		_opt_pj.select(PERSONAJES.keys().find(args[0]))
+		if args.size() > 1 and _ap != null and _ap.has_animation(args[1]):
+			_elegir_clip(args[1])
+	else:
+		_elegir_personaje(personaje_inicial if PERSONAJES.has(personaje_inicial) else "chibi_elf")
 	_camara_preset(0)
 
 

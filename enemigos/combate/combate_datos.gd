@@ -236,6 +236,7 @@ const ZANCADA_GOBLIN: Dictionary = {
 	"goblin_warrior_chibi": {"walk": 0.467, "run": 0.756, "walk02": 0.378}, # Walk002: ratio medido respecto a Walking (0,820 / 1,014).
 	"goblin_tapadero": {"walk": 0.420, "run": 0.695, "walk02": 0.340},      # 28/12: piernas más cortas que las del guerrero (medidas_zancada_goblin, con el cuerpo definitivo)
 	"goblin_archer_chibi": {"walk": 0.494, "run": 0.786},
+	"goblin_hondero": {"walk": 0.479, "run": 0.776},       # 28/12: medidas_zancada_goblin
 	"goblin_asesino": {"walk": 0.540, "run": 0.854},
 	"goblin_chaman": {"walk": 0.431, "run": 0.656},     # 29/10: su `walk` es el «Walking» de Marimanta (el de anciana: 0,2 u/ciclo, no servía para moverse)
 }

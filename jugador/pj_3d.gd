@@ -144,6 +144,7 @@ const CLIPS_DE: Dictionary = {
 	"goblin_warrior_chibi": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},
 	"goblin_espadachin": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},
 	"goblin_tapadero": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},      # 28/12: el de la tapadera, con cuerpo propio
+	"goblin_hondero": {"attack": "disparohonda", "hit": "kim_golpe", "death": "kim_morir", "mano_quemada": "kim_quemarse"},      # 28/12: modelo de Pablo; la honda va en su esqueleto (herramientas/blender/honda/hondero.py)
 	# El arquero no tiene clips de espada ni de retroceso con esos nombres: dispara con ArcheryShot y retrocede con Walk002.
 	"goblin_archer_chibi": {"attack": "tensarsostenido", "walk_back": "walk002", "idle": "idle002", "mano_quemada": "kim_quemarse"},   # 16/12: mano_quemada = sacudirse el fuego de Kimodo (MS-451)   # 11/12 (MS-356, Pablo: «Sí, Idle 02»): reposo en guardia   # 7/12 (Pablo): dispara con TensarArco sostenido (correcciones_revision_arquero.gd), no con ArcheryShot
 	# Elemental de bosque: su único clip de golpe recibido es el de FUEGO (Meshy «Hit_Fire_Reaction», 4,7 s; el GLB lo trae
@@ -535,6 +536,8 @@ func _poner_clips_extra(ap: AnimationPlayer) -> void:
 	for nombre in clips.keys():
 		if not lib.has_animation(nombre):
 			lib.add_animation(nombre, clips[nombre] as Animation)
+	if (sks[0] as Skeleton3D).find_bone("honda_mano") >= 0:      # 28/12: los clips prestados no traen la honda del hondero y salía tiesa; se le hornea colgando
+		preload("res://jugador/honda_colgante_3d.gd").colgar(ap, sks[0] as Skeleton3D)
 
 
 ## El segundo del clip del rol `nombre` (a velocidad 1) en que ocurre lo que el Juego sincroniza (INSTANTE_CLIP); 0 si el rol no tiene.
@@ -1017,7 +1020,7 @@ func _marcar_equipo() -> void:
 
 
 ## Índices del shader de MaterialPersonaje3D. El mismo modelo puede aparecer como NPC. 0 = sin repintar: el asesino (26/12) ya trae los colores de su lámina.
-const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_tapadero": 0, "goblin_archer_chibi": 3, "goblin_asesino": 0, "goblin_chaman": 5}
+const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_tapadero": 0, "goblin_hondero": 0, "goblin_archer_chibi": 3, "goblin_asesino": 0, "goblin_chaman": 5}
 
 func _pintar_equipo_sumicio() -> void:
 	var enemigo := rol_visual == "enemigo"
@@ -3501,7 +3504,8 @@ func rumbo() -> float:
 ## se bloquea ahí mientras apunta y se suelta desde ahí. En ArcheryShot los brazos están extendidos de ~2,8 s a ~3,7 s; se bloquea en 3,0 s.
 ## `momento_golpe` sigue siendo la fracción (de la duración con que se reproduce) en la que sale la flecha.
 ## 7/12: el arquero dispara con «TensarSostenido» y suelta al acabar de sostener (CorreccionesRevisionArquero.MOMENTO_SOLTAR ≈ 0,90).
-const MOMENTO_GOLPE: Dictionary = {"goblin_archer_chibi": {"attack": 0.904}}   # = correcciones_revision_arquero.MOMENTO_SOLTAR: (0,91 + 0,5) / 1,56
+## 28/12: el hondero suelta la piedra a los 2,35 s de 3,30 (SUELTA y FIN de herramientas/blender/honda/hondero.py); en ese instante la piedra del clip desaparece de la honda.
+const MOMENTO_GOLPE: Dictionary = {"goblin_hondero": {"attack": 0.712}, "goblin_archer_chibi": {"attack": 0.904}}   # = correcciones_revision_arquero.MOMENTO_SOLTAR: (0,91 + 0,5) / 1,56
 
 
 
