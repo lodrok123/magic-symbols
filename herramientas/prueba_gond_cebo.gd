@@ -4,7 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   5 el relevo espera a que no esté ni lo vea · 6 flecha + buscar sí, flecha sola no · 7 abierto el cofre, ni relevos ni goblin al recargar · 8 morir a mitad · 9 la escalera.
 ## Mide tiempos del juego: va con fotogramas fijos. Las partidas van a una carpeta propia.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_gond_cebo.gd
-##   10 ella se queda mirando y él llega igual al fuego (playtest de Pablo) · 11 «¡Puzle resuelto!» espera al cofre.
+##   10 ella se queda mirando y él llega igual al fuego (playtest de Pablo) · 11 «¡Puzle resuelto!» espera al cofre · 12 pegada a la pared no cuenta como salir.
 ##   … -- 3 4        (solo esos apartados; el 1 va siempre)
 
 const RUTA: String = "res://escenas/PruebaGondPrision.tscn"
@@ -181,7 +181,7 @@ func _escenario() -> void:
 	var faltan: Array = ["cat8_br", "cat8_ga", "cat8_vg", "cat8_rj", "cat8_cofre"].filter(func(id: String) -> bool: return z.pieza(id) == null or not is_instance_valid(z.pieza(id).nodo))
 	_ok("1 las cinco piezas existen", faltan.is_empty(), "faltan %s" % str(faltan))
 	_ok("1 un solo goblin, la reja cerrada y el brasero apagado", _goblins().size() == 1 and not bool(rj.get("abierta")) and not br.is_lit, "%d" % _goblins().size())
-	for n in ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]:
+	for n in ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]:
 		if solo.is_empty() or solo.has(n):
 			await call("_p" + n)
 	Combate3D.DIST_DORMIR = 16.0
@@ -434,3 +434,34 @@ func _p11() -> void:
 	await avanzar_s(4.0)
 	_ok("11 al volver al nivel no se repite", resueltos[0] == 0 and bool(rj.get("abierta")))
 	process_frame.disconnect(apunta)
+
+
+## Partida de Pablo de las 19:39: pegada a la pared del pasillo pisa la casilla del muro, el vigía la daba por ida y el goblin arrancaba al segundo.
+func _p12() -> void:
+	await _montar()
+	await _al_brasero(0.0, false)
+	await _ruta([Vector2i(36, 30)])
+	_tecla(KEY_SHIFT, false)
+	var g: Combate3D = _gob()
+	var x0: float = _x(g)
+	var t: float = reloj.t
+	_tecla(KEY_W, true)
+	await avanzar_s(3.0)
+	var pared: bool = Terreno3D.celda_de(jugador.global_position).y == 29
+	var movido: float = absf(_x(g) - x0)
+	_ok("12 pegada a la pared, el goblin sigue plantado a los 3 s", pared and bool(vg.get("_cargado")) and movido < 0.2, "en la pared=%s, movido %.1f casillas" % [pared, movido])
+	_tecla(KEY_W, false)
+	while is_instance_valid(g) and absf(_x(g) - x0) < 0.3 and reloj.t - t < 9.0:
+		await process_frame
+	_ok("12 y pasados los 5 s arranca", reloj.t - t < 7.0, "%.1f s" % (reloj.t - t))
+	# Solo se mide: Suelo + Flecha desde el recodo, como lo lanzó Pablo.
+	await _montar()
+	await _al_brasero(0.0, false)
+	lanzar("fuego", ["suelo", "flecha"], Vector3(1, 0, 0))
+	await avanzar(3)
+	await _ruta([PREVIA])
+	_tecla(KEY_SHIFT, false)
+	t = reloj.t
+	while not br.is_lit and reloj.t - t < 12.0:
+		await process_frame
+	print("MEDIDA 12 Suelo + Flecha: brasero=%s a los %.1f s, goblin %s" % [br.is_lit, reloj.t - t, "muerto" if _gob() == null else "%.0f de vida en x=%.1f" % [_gob().health, _x(_gob())]])

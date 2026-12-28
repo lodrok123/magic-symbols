@@ -543,13 +543,20 @@ class VigiaPuzle extends Node:
 		_cargado = false
 		PlayLog.event("vigia_rearme", {"vigia": String(name), "listos": vivos.size()})
 
+	## En `de`, o pegada a su borde (hasta media casilla): arrimada a la pared del pasillo, sus pies caen en la casilla del muro, y eso no es irse.
+	func _ronda(p: Vector3) -> bool:
+		for c in de:
+			var d: Vector3 = p - Terreno3D.centro_de(c)
+			if maxf(absf(d.x), absf(d.z)) <= Terreno3D.casilla:
+				return true
+		return false
 	func _soltar_plantados() -> void:
 		var j: Jugador3D = _jugadora()
 		for e in vistos:
 			if j == null or not is_instance_valid(e) or (e as Combate3D).plantado <= 0.0:
 				continue
 			var c: Combate3D = e as Combate3D
-			if not de.has(Terreno3D.celda_de(j.global_position)) or c.health < c.vida_max - 0.01 or c._dist(j.position) <= PLANTADO_CERCA * Terreno3D.casilla:
+			if not _ronda(j.global_position) or c.health < c.vida_max - 0.01 or c._dist(j.position) <= PLANTADO_CERCA * Terreno3D.casilla:
 				c.plantado = 0.001                       # acaba en su próximo fotograma
 
 	## 28/12: han caído todos y la sala sigue sin resolver. Pasados RELEVO_S, y sin que ella esté en `de` ni vea el sitio donde nacen, llegan otros iguales.

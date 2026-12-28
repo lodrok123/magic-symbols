@@ -19433,3 +19433,13 @@ Pablo, a «¿Se quedan las dos salas así?» (MS-1104): «Se quedan».
 - La vena recta (haz) y Las raíces de dos (muro) quedan como están montadas en `2a2b446d9`, con la boca de la arena de dos casillas y la regla del muro hacia el lado libre. Solo documentos: no se toca el juego.
 - Sigue pendiente la hoja maestra, desde el sobremesa, y quedarse con lo de aquí al fusionar con GitHub (entrada anterior de estas salas).
 - En los registros de este PC no hay una partida suya en estas salas: si algo no se entiende al jugar la cueva entera, se retoma aquí.
+
+## 28/12/2026 · El cebo, segunda partida de Pablo: el goblin arrancaba antes de los 5 s si ella iba pegada a la pared
+
+Pablo: «hecho» (la ha jugado, sin comentarios). Partida `2026-12-28T19-39-02` (2:29, sin vídeo).
+
+- **El aviso, bien:** la reja se abrió dos veces con «vas bien» (1:59 y 2:22) y «¡Puzle resuelto!» salió una vez, 2,4 s después del cofre (2:25).
+- **El goblin, mal:** arrimada a la pared, sus pies caen en la casilla del muro (fila 29), el vigía la daba por ida y lo soltaba al segundo. Arreglo de Claude: `VigiaPuzle._ronda` cuenta hasta media casilla fuera de `de`. `prueba_gond_cebo`, apartado 12: sin el arreglo, falla (2,1 casillas en 3 s).
+- **La mecha sigue sin salirle:** lanzó Suelo + Flecha dos veces; las trampas caen a dos o más casillas del brasero, y el goblin las pisó en 38 y 37 y murió sin encenderlo. Medido también con un solo lanzamiento desde el recodo: no prende. Abrió con Haz ×2 + Rebote (no llegó a pasar) y con Flecha ×2 + Rebote, como en la partida anterior. Sin cambiar: lo decide Pablo.
+- **Pruebas:** 0 fallos en `prueba_gond_cebo` (entera), `prueba_compila`, `prueba_pt_cebo` y `prueba_reintento_jefes`.
+- **SIN JUGAR** el arreglo.
