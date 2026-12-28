@@ -19317,3 +19317,15 @@ Pablo: «Vamos a jugar mas con las distancias y usar mas los muros para aprovech
 - **Cómo:** planos buscados con un trazador propio (fuera del repo) y medidos con `comprobar_puzles_agua` (`+catalogo=`). El margen de puntería (unos 9° en la 1) es del trazador.
 - **Recomendación de Claude:** aceptar 1, 3 y 4; la 2, según MS-1019.
 - **SIN JUGAR y sin revisar por Pablo.** Se ve en `tools\revisar_conceptos_muros_flecha_haz.cmd`. Lo flojo: que el Haz doblado llene el cubo está calculado, no medido.
+
+## 28/12/2026 · Láminas de la sala del haz y la sala del muro (Cueva de Terra Fina)
+
+Pablo: «Prepara las láminas. Dibujo las dos salas en el laboratorio para que las valides; no monto nada» (opción elegida, tras pedir dos salas dedicadas).
+
+- **Tanda** `docs/conceptos/terrafina_dos_salas`, dos láminas: `sala_haz` (La vena recta, en la sala vacía de los relés, 30,29 a 39,32) y `sala_muro` (Las raíces de dos, en la sala antes del Xigantón, 61,7 a 70,12). Las dos son paso obligado según el plano de la cueva que está en GitHub (2e9657bb8). Mismo obstáculo en fila y en ancho: dos raíces que solo caen si arden juntas.
+- **Medido** (plantillas en una carpeta aparte, `ventana=0.3`): la del haz la abre el haz a 1, 2 y 3 casillas; no la abren una flecha, dos seguidas, el toque ni el muro. La del muro solo la abre el muro de dos rayas pegado; no la abren dos flechas ni dos haces seguidos (0,4 s), el haz en diagonal o entre las dos casillas, el toque ni el muro de una raya.
+- **Hallazgo:** el muro de dos crece hacia el lado más cercano aunque ahí haya pared (`GeometriaV2.lado_par_muro`). Arrimada a la pared de un paso de dos, solo prende una raíz. Propuesta: que salga hacia el lado libre. Sin montar.
+- **Riesgo asumido:** cada sala tiene una sola forma de abrirse, porque enseña su glifo y garantiza llegar al Xigantón con los tres.
+- **Herramienta nueva:** `herramientas/comprobar_puzles_desplazada.gd`, el comprobador con la jugadora fuera del centro de su casilla.
+- **Ojo:** `prueba_lab_revision_conceptos` no admite una tanda como argumento: escribe decisiones de mentira en ella. Se borraron.
+- **SIN JUGAR y sin montar.** Se ve en `tools\revisar_conceptos_terrafina_dos_salas.cmd`.

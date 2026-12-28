@@ -1,0 +1,26 @@
+{
+ "fecha": "2026-12-28",
+ "autor": "Claude",
+ "titulo": "Cueva de Terra Fina: la sala del haz y la sala del muro",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Tus dos salas dedicadas (28/12): ganas el glifo dentro y no se sale hacia el Xigantón sin usarlo. Las dos van en el camino obligado, en huecos que ya existen. Son pareja: el mismo obstáculo, dos raíces que solo caen si arden juntas; en la primera van una detrás de otra (haz) y en la segunda, una al lado de otra (muro). Medido en el motor, sin jugar. Plano de arriba en casillas, norte arriba; esquema, no el aspecto final.",
+ "puzles": {
+  "sala_haz": {
+   "existe": "Todo: el tintero, la vena y las raíces que rebrotan (medido con un margen de 0,3 s entre las dos). La jugaste en el prototipo el 16 y el 17/12 y quedó en dos raíces.",
+   "falta": "Cerrar con roca la columna 38 para que el paso tenga dos casillas de fondo, y quitar el haz del cofre del barril, que necesitaría otro premio.",
+   "riesgo": "Es más pequeña que la que jugaste: 8 × 4 casillas en vez de 14 × 6, así que la gran raíz del oeste irá más apretada. Y solo se abre con el haz: es una sala para enseñarlo, no un puzle de varias soluciones.",
+   "mejora": "El cofre del barril se queda sin glifo: ahí cabe el frasco de reserva, que hoy no tiene sitio.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "sala_muro": {
+   "existe": "Las raíces que rebrotan, con un margen de 0,3 s para que dos flechas rápidas no valgan (medido); el cofre con el muro y el paso doble, que ya está en el mapa.",
+   "falta": "Una regla pequeña: que la segunda casilla del muro salga hacia el lado libre si en el más cercano hay pared. Además, roca en la columna 68, traer aquí el cofre del claro del tesoro y llevar allí el gatopedro.",
+   "riesgo": "Sin esa regla falla en medio paso: si te arrimas a la pared de cualquiera de los dos lados, el muro crece hacia la roca y solo prende una raíz (medido). Parecería un error del juego. La marca ayuda, pero no basta. Solo se abre con el muro: es una sala para enseñarlo.",
+   "mejora": "La lámina vieja de esta idea (20/12) dejaba una columna libre y se podía rodear; aquí el paso queda cerrado del todo.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  }
+ }
+}
