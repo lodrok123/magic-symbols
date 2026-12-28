@@ -946,6 +946,16 @@ const VENTANA_SUMA_MS: int = 600
 
 var _dano_continuo: bool = false         ## 5/12: true solo mientras un tic de daño continuo (quemadura, veneno, pulso de zona) llama a `receive_damage`: no interrumpe (INTERRUPCION_CONTINUO)
 
+## 27/12 · Balance del combate (R1-R5; interruptores y números en `nucleo/balance_combate.gd`)
+const Balance = preload("res://nucleo/balance_combate.gd")
+var _t_firme: float = 0.0               ## R2: s que le quedan firme tras levantarse de un derribo
+var _golpe_firme: bool = false          ## R2/R5: true mientras entra un golpe ligero que no puede cortarle la acción (lo pone `golpe`)
+var _empuje_ligero: bool = false        ## R2/R5: true mientras empuja un hechizo ligero (lo pone quien llama a `push`)
+
+## R2/R5: ¿es un golpe ligero? Nivel de daño LIGERA (recuento ofensivo). null = el golpe de una zona, sin glifos.
+static func golpe_ligero(h: Hechizo) -> bool:
+	return h == null or h.nivel_dano == Dano.LIGERA
+
 var _num_golpe: bool = false
 
 var _num_elemento: String = ""

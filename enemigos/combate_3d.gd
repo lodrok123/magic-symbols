@@ -195,6 +195,13 @@ func _ia(delta: float) -> void:
 		_carga = 0.0
 		moviendo = 0
 		return
+	if _sigilo != null and _sigilo.sorprendido():
+		# 27/12 R5: el asesino descubierto: ni anda ni ataca mientras dura la sorpresa.
+		_cancelar_ataque()
+		_carga = 0.0
+		moviendo = 0
+		return
+
 	if escudo != null and is_instance_valid(escudo) and escudo.ia_recoger(delta):
 		return                                     # 27/12: la tapadera que soltó al quemarse ya está fría: vuelve a por ella (Escudo3D)
 

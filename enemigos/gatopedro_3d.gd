@@ -1486,6 +1486,11 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	_impacto(hechizo.elemento)
 
 
+## 27/12 R2: los pulsos de la llama le siguen llegando como impactos (con la marca de daño continuo dejarían de asustarlo).
+func llama_continua() -> bool:
+	return false
+
+
 ## Todo daño que llegue por otra vía (caída, arco, zona, golpe de cuerpo) es un impacto; los tics continuos no cuentan.
 func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
 	if muerto or cantidad <= 0.0 or _en_golpe or _dano_continuo:

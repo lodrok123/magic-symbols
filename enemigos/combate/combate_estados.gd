@@ -41,7 +41,7 @@ func _sigue_tranquilo() -> bool:
 	return estado == "patrulla" and objetivo == null and _jefe_elem == null and not ia_propia.is_valid() and not saliendo and plantado <= 0.0 \
 		and cebo_t <= 0.0 and _empuje.length() <= 0.1 and _fase_empuje == FASE_NINGUNA and quemando <= 0.0 and congelado <= 0.0 and envenenado <= 0.0 \
 		and mojado <= 0.0 and patina <= 0.0 and enraizado <= 0.0 and costra <= 0.0 and lento <= 0.0 and stun_timer <= 0.0 and interrupcion <= 0.0 and _hitstop <= 0.0 and _ataque <= 0.0 \
-		and _carga <= 0.0 and not _golpe_pendiente and _t_elev <= 0.0 and (_salto == null or not _salto.activo()) and not arde_siempre
+		and _carga <= 0.0 and not _golpe_pendiente and _t_elev <= 0.0 and (_salto == null or not _salto.activo()) and not arde_siempre and _t_firme <= 0.0
 
 func _cerca_de_camara() -> bool:
 	if not is_inside_tree():
@@ -136,7 +136,7 @@ func _reaccion_visual(el: String) -> void:
 		_tw_squash = create_tween()
 		_tw_squash.tween_method(_poner_squash, esc, Vector3.ONE, SQUASH_TIEMPO) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if not caida and SALTO_ELEMENTOS.has(el) and _fase_empuje == FASE_NINGUNA:      # lanzado por el aire, el saltito de viento/tierra sobra
+	if not caida and SALTO_ELEMENTOS.has(el) and _fase_empuje == FASE_NINGUNA and not (_golpe_firme and _salto != null and _salto.activo()):      # lanzado por el aire, el saltito sobra. 27/12 R5: ni con un golpe ligero a media carrera de su salto
 		if _tw_salto != null and _tw_salto.is_valid():
 			_tw_salto.kill()
 		_tw_salto = create_tween()
@@ -405,6 +405,7 @@ func _dist(p: Vector3) -> float:
 
 ## Pasa de volar a levantarse y de levantarse a nada cuando acaba cada clip (el tiempo se para mientras está congelado, como su animación).
 func _avanzar_empujado(delta: float) -> void:
+	_t_firme = maxf(0.0, _t_firme - delta)          # 27/12 R2
 	if _fase_empuje == FASE_NINGUNA or congelado > 0.0:
 		return
 	_t_fase_empuje -= delta
@@ -417,6 +418,8 @@ func _avanzar_empujado(delta: float) -> void:
 	else:
 		_fase_empuje = FASE_NINGUNA
 		_t_fase_empuje = 0.0
+		if Balance.DERRIBO_FIRME:
+			_t_firme = Balance.FIRME_S                  # 27/12 R2: recién levantado, firme
 
 ## Empieza un destello (tarea H, 31/10). `el` = elemento que lo tiñe ("" = blanco puro, "piedra" = gris corto del gólem); `debil` = golpe de su elemento débil (más largo y fuerte);
 ## `continuo` = daño que no es golpe (quemadura, veneno, pulsos: tinte del elemento sin fase blanca). Un destello nuevo sustituye al que hubiera, salvo que uno continuo

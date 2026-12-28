@@ -216,6 +216,8 @@ func accion_elemento(el: String) -> String:
 func multiplicador(el: String) -> float:
 	if el == DIVIDE_CON and VULNERABLES_AL_FUEGO.has(elemento):
 		return MULT_FUEGO_VULNERABLE
+	if Balance.AGUA_VALE and el == "agua" and elemento == "fuego":
+		return Balance.LIMO_FUEGO_MULT_AGUA                   # 27/12 R3: el limo de fuego es débil al agua
 	return super(el)
 
 

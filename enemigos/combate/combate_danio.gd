@@ -143,6 +143,14 @@ func decidir_golpe(hechizo: Hechizo) -> Dictionary:
 	r["base"] = hechizo.dano * hechizo.potencia * x + suma_x
 	r["bruto"] = Dano.bruto(hechizo.dano, hechizo.potencia, x, float(r["mult"]), suma_x)
 	r["dano"] = Dano.aplicar(hechizo.dano, hechizo.potencia, x, float(r["mult"]), float(corteza["defensa"]), suma_x) * float(corteza["mult"])
+	# 27/12 R3: el vapor (fuego sobre mojado, agua sobre quien arde) hiere, tras la defensa; no a los jefes (el gólem reescribe `dano` en su override).
+	if Balance.AGUA_VALE and (bool(r["vapor"]) or (riega and quemando > 0.0)) and float(r["dano"]) > 0.0 and not elemental and _cv2 == null:
+		r["dano"] = float(r["dano"]) + Balance.VAPOR_DANO
+	# 27/12 R5: asesino oculto ×0,5 o sorprendido ×1,5; loberno vendido ×1,5. Solo aquí (golpe y previsión), no en los pulsos.
+	if _sigilo != null:
+		r["dano"] = float(r["dano"]) * _sigilo.mult_golpe()
+	if _salto != null:
+		r["dano"] = float(r["dano"]) * _salto.mult_golpe()
 	if _jefe_elem != null and _jefe_elem.acierta_nucleo(hechizo, _dir_decision):
 		if _jefe_elem.aspirando():
 			r["corta_aliento"] = true
@@ -190,6 +198,10 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	if bool(dec["curado"]):
 		_agua_elemental()                # lo cura y lo agranda UNA vez; ni mojado ni barrera de agua que lo proteja
 		return
+	# 27/12 R2/R5: golpe ligero que no corta la acción (firme tras un derribo, o loberno saltando). Si aturde o congela, corta como siempre.
+	var firme: bool = golpe_ligero(hechizo) and not bool(dec["aturde"]) and not (float(dec["congelado"]) > 0.0 and congelado <= 0.0) \
+		and (_salto_no_se_corta() or (Balance.DERRIBO_FIRME and _t_firme > 0.0))
+	_golpe_firme = firme
 	var base: float = float(dec["base"])
 	var mult: float = float(dec["mult"])
 
@@ -219,7 +231,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	enraizado = float(dec["enraizado"])
 	if float(dec["lento"]) >= 0.0:
 		lento = float(dec["lento"])
-	if float(dec["interrumpe"]) >= 0.0:
+	if float(dec["interrumpe"]) >= 0.0 and not firme:
 		interrupcion = float(dec["interrumpe"])
 		_carga = 0.0
 	if bool(dec["vapor"]):
@@ -236,7 +248,7 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		(vecino_llama as Combate3D).prender_por_contacto(float(dec["quemando"]))      # la misma quemadura que lleva (refrescada a LLAMARADA_QUEMA_MIN como mínimo)
 	if bool(dec["arco"]):
 		Sensacion3D.reaccion_grande(self, "", COLORES["rayo"], position)
-		_arco_cercano(base * 0.5, float(dec["alcance_arco"]))
+		_arco_cercano(base * 0.5, float(dec["alcance_arco"]), golpe_ligero(hechizo))
 	elif el == "hielo" and (estaba_mojado or bool(dec["regado"])) and congelado > 0.0:
 		texto_grande("¡Congelado!", COLORES.get("hielo", Color(0.6, 0.9, 1.0)))
 	if bool(dec["regado"]):
@@ -273,10 +285,12 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		envenenado = maxf(envenenado, hechizo.veneno)
 		_dps_veneno = maxf(_dps_veneno, hechizo.veneno_dps)
 	var d := Vector3(direccion.x, 0.0, direccion.z)
+	_empuje_ligero = firme                                  # 27/12 R2/R5: lo mueve, no lo tumba
 	if d.length() > 0.01 and hechizo.fuerza_golpe > 0.0:      # el empuje del viento (y la atracción) lo da Lanzador3D por push(): su fuerza_golpe es 0
 		push(d, hechizo.fuerza_golpe, dano > 0.0, dano, mult > 1.0)
 	elif bool(dec["roto"]) and d.length() > 0.01 and el != "viento":
 		push(d, ROTO_EMPUJE, true)                # B1: cae aunque el golpe no empuje (el viento ya empujó por `Lanzador3D._golpear`)
+	_empuje_ligero = false
 	if bool(dec["aturde"]):
 		_aturdir(maxf(hechizo.aturde, SOFOCADO_ATURDE_S if bool(dec["sofocado"]) else 0.0))
 		_aturdido_por_rayo = el == "rayo"
@@ -291,11 +305,15 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		var hs: float = Sensacion3D.hitstop_de(dano, mult > 1.0)
 		_hitstop_compartido(hs)
 		if not muerto:
-			interrupcion = maxf(interrupcion, INTERRUPCION_GOLPE)
+			if not firme:
+				interrupcion = maxf(interrupcion, INTERRUPCION_GOLPE)
 			_iniciar_hitstop(hs)
 	iniciar_destello(el, mult > 1.0)
 	if not muerto:
 		_reaccion_visual(el)
+	_golpe_firme = false
+	if _sigilo != null:
+		_sigilo.fin_golpe()                                 # 27/12 R5
 	_impacto_visual(el, mult > 1.0, d)
 	PlayLog.event("golpe_goblin", {"elemento": el, "dano": snappedf(dano, 0.1), "vida": snappedf(health, 0.1),
 		"mult": mult})
@@ -344,7 +362,7 @@ func aturdir_pulso(segundos: float) -> void:
 		return
 	_aturdir(segundos)
 
-func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE) -> void:
+func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE, ligero: bool = false) -> void:
 	var mejor: Combate3D = null
 	var dmin: float = alcance
 	for n in get_tree().get_nodes_in_group("combate3d"):
@@ -356,7 +374,25 @@ func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE) -> void:
 			mejor = n as Combate3D
 	if mejor != null:
 		FeedbackReaccion3D.salto(self, mejor, false)
+		mejor._golpe_firme = ligero and (mejor._salto_no_se_corta() or (Balance.DERRIBO_FIRME and mejor._t_firme > 0.0))      # 27/12 R2/R5
 		mejor.receive_damage(dano)
+		mejor._golpe_firme = false
+
+## 27/12 R5: loberno agazapado o en el aire con el interruptor puesto.
+func _salto_no_se_corta() -> bool:
+	return Balance.LOBERNO_VENDIDO and _salto != null and _salto.en_salto()
+
+## 27/12 R1: ¿la llama de un hechizo tiene tope contra este? No los jefes: el elemental (Xigantón) y el Canouro.
+func llama_con_tope() -> bool:
+	return not elemental and _cv2 == null and not (pj != null and pj.id == "canouro")
+
+## 27/12 R1: por cuánto multiplica `receive_damage` lo que le pasa la llama (para recortar el último pulso).
+func factor_llama() -> float:
+	return 1.0
+
+## 27/12 R2: ¿los pulsos de la llama le llegan como daño continuo? (el gatipedro no: los cuenta como impactos)
+func llama_continua() -> bool:
+	return true
 
 func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
 	var continuo: bool = _dano_continuo          # 5/12: lo pone el tic de quemadura/veneno/pulso de zona (las subclases sobrescriben receive_damage con 2 parámetros: no se añade un tercero)
@@ -381,7 +417,7 @@ func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
 	_perdida_espera = RETARDO_PERDIDA
 	_numero(cantidad)
 	if health > 0.0 and not elemental:      # el elemental no tiene clip `hit`. 17/10: también aturdido (antes se saltaba y el rayo no se notaba)
-		if not continuo:
+		if not continuo and not _golpe_firme:       # 27/12 R2/R5: el golpe ligero en firme no corta, como un tic
 			anim_orden = "hit"
 			interrupcion = maxf(interrupcion, INTERRUPCION_DANO)
 		else:

@@ -1980,7 +1980,9 @@ func _empujar_con_puas() -> void:
 			continue
 		d = d.normalized()
 		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
+			obj.set("_empuje_ligero", Combate3D.golpe_ligero(hz))      # 27/12 R2/R5
 			obj.call("push", d, hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)
+			obj.set("_empuje_ligero", false)
 
 const HAZ_PUAS_EMPUJE_PASO: float = 0.5   ## fracción de la `fuerza_golpe` de la tierra con que empuja cada paso de las púas sostenidas (sin daño)
 const HAZ_AGUA_HONDO_U: float = 0.2     ## u: una casilla del recorrido es «honda» (recibe el agua del haz) si su suelo está al menos esto por debajo del de la jugadora
@@ -2791,17 +2793,19 @@ func lanzar_hechizo(hechizo: Hechizo, origen: Vector3, dir: Vector3) -> int:
 		return GlifoSuelo.plantar(self, hechizo, origen, dir)
 	# C2: ráfaga en fila (ᛇ antes de ᚠ). HechizoVivo no admite retardo entre copias, así que se lanza AQUÍ la primera sola y las demás cada `intervalo_copias` s por la misma línea (cada una un
 	# HechizoVivo de una copia). Sin esto las copias saldrían todas a la vez y la fila sería un solo disparo más grueso.
+	var linaje_rafaga: HechizoVivo.Linaje = null                 # 27/12 R1: las copias de una ráfaga comparten el tope de la llama
 	if hechizo.rafaga and hechizo.proyectil and hechizo.copias > 1 and hechizo.profundidad == 0 and hechizo.intervalo_copias > 0.0 and is_inside_tree():
+		linaje_rafaga = HechizoVivo.Linaje.new()
 		var primera: Hechizo = hechizo.copiar().con({"copias": 1})
 		for i in range(1, hechizo.copias):
 			var tarda: float = float(i) * hechizo.intervalo_copias
-			get_tree().create_timer(tarda, false).timeout.connect(_lanzar_copia_rafaga.bind(primera.copiar(), origen, dir))
+			get_tree().create_timer(tarda, false).timeout.connect(_lanzar_copia_rafaga.bind(primera.copiar(), origen, dir, linaje_rafaga.llama))
 		hechizo = primera
 	# C4: tope de barreras vivas. Antes de crear la nueva, las que sobren (la más antigua primero) se disuelven.
 	var es_barrera: bool = cuenta_para_tope_barreras(hechizo)
 	if es_barrera:
 		_hacer_sitio_barrera()
-	var vivo: HechizoVivo = HechizoVivo.crear(hechizo, origen, dir, self)
+	var vivo: HechizoVivo = HechizoVivo.crear(hechizo, origen, dir, self, linaje_rafaga)
 	_vivo_reciente = vivo
 	if es_barrera and vivo.casillas > 0:
 		barreras_vivas.append({"linaje": vivo.linaje, "pos": origen, "vivo": weakref(vivo)})
@@ -2810,10 +2814,12 @@ func lanzar_hechizo(hechizo: Hechizo, origen: Vector3, dir: Vector3) -> int:
 
 
 ## C2: una copia que sale tarde de una ráfaga. Un temporizador atado al lanzador: si el lanzador muere antes, no llama.
-func _lanzar_copia_rafaga(copia: Hechizo, origen: Vector3, dir: Vector3) -> void:
+func _lanzar_copia_rafaga(copia: Hechizo, origen: Vector3, dir: Vector3, llama: Dictionary = {}) -> void:
 	if not is_inside_tree() or (jugador != null and bool(jugador.get("muerto"))):
 		return
-	HechizoVivo.crear(copia, origen, dir, self)
+	var linaje: HechizoVivo.Linaje = HechizoVivo.Linaje.new()
+	linaje.llama = llama
+	HechizoVivo.crear(copia, origen, dir, self, linaje)
 
 
 ## C4: ¿sigue viva esta barrera? Su lanzamiento tiene algún HechizoVivo vivo o alguna SolidezV2 suya en el mundo.
@@ -3190,7 +3196,9 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 		punto = obj.call("punto_activacion")
 	var empuje: Dictionary = empuje_de_golpe(obj, rune, dir, punto, atrae, desde, hechizo)
 	if not empuje.is_empty():
+		obj.set("_empuje_ligero", Combate3D.golpe_ligero(hechizo))      # 27/12 R2/R5: solo lo leen los enemigos
 		obj.call("push", empuje["dir"], empuje["fuerza"])
+		obj.set("_empuje_ligero", false)
 	var sopla: bool = Materia.sopla(Materia.de(hechizo if hechizo != null else rune))
 	if not obj.has_method("on_spell_hit"):
 		if sopla and not empuje.is_empty():
@@ -4701,6 +4709,7 @@ class ZonaV2 extends Node3D:
 	var intervalo: float = 0.25          ## s entre pulsos (el `intervalo` del Hechizo)
 	var dano_periodico: float = 0.0      ## puntos/s del pulso de plasma (el `dano_periodico` del Hechizo)
 	var tocados: Dictionary = {}         ## instance_id -> true: a quién ya le llegó el golpe entero
+	var llama: Dictionary = {}           ## 27/12 R1: la cuenta del tope de la llama (la de su lanzamiento, `HechizoVivo.Linaje.llama`)
 	var _acum: float = 0.0
 	var edad: float = 0.0                ## 6/11 (B7): s que lleva abierta (la gracia del fuego amigo cuenta desde aquí)
 	var avisada_jugadora: bool = false   ## 6/11 (B7): ya salió el «¡Te quemas!» de esta zona (solo la primera vez)

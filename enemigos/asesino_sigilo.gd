@@ -13,6 +13,8 @@ extends RefCounted
 ##  3. Un golpe de FUEGO también lo revela (aunque no deje fuego en el suelo); cualquier otro golpe lo deja ver T_GOLPE_VISIBLE s.
 
 static var SIGILO: bool = true
+## 27/12 R5 (`ASESINO_SORPRENDIDO`): oculto recibe menos; la luz o el fuego que lo descubre le corta el ataque y lo deja sorprendido.
+const Balance = preload("res://nucleo/balance_combate.gd")
 
 ## opacidad oculto (0 = invisible del todo). Baja porque la malla de Meshy tiene muchas capas de tela y pelo superpuestas y cada una suma la suya:
 ## con 0,10 se veía como un fantasma al ~25 %; con 0,04 se adivina como un temblor si se mira con atención (captura_asesino_sigilo.gd).
@@ -29,6 +31,9 @@ const UMBRAL_OCULTO: float = 0.5           ## por debajo de esta opacidad cuenta
 var alfa: float = ALFA_OCULTO
 var revelado_t: float = 0.0
 var a_la_luz: bool = false
+var sorpresa_t: float = 0.0                 ## 27/12 R5: s que le quedan sorprendido
+var _descubierto: bool = false              ## 27/12 R5: ya se le sorprendió; no se repite hasta que vuelva a estar oculto
+var _golpe_descubre: bool = false           ## 27/12 R5: el golpe en curso es el que lo descubre (cuenta como oculto)
 
 var _c: Combate3D = null
 var _mallas: Array[GeometryInstance3D] = []
@@ -70,7 +75,9 @@ func tick(delta: float) -> void:
 		_poner_alfa(1.0)
 		return
 	a_la_luz = esta_a_la_luz()
+	sorpresa_t = maxf(0.0, sorpresa_t - delta)
 	if a_la_luz:
+		_descubrir()                                  # 27/12 R5: antes de tocar la opacidad: aún cuenta como oculto
 		revelado_t = T_REVELADO
 	else:
 		revelado_t = maxf(0.0, revelado_t - delta)
@@ -81,14 +88,50 @@ func tick(delta: float) -> void:
 		meta = ALFA_ATACANDO
 	alfa = move_toward(alfa, meta, VEL_FUNDIDO * delta)
 	_poner_alfa(alfa)
+	if _descubierto and revelado_t <= 0.0 and oculto():
+		_descubierto = false                          # 27/12 R5: volvió a esconderse
 
 
 ## Le han dado: el fuego lo revela del todo; lo demás, un momento.
 func al_golpe(hechizo: Hechizo) -> void:
+	_golpe_descubre = false
 	if hechizo != null and (hechizo.elemento == "fuego" or hechizo.elemento == "magma"):
+		_golpe_descubre = _descubrir()
 		revelado_t = maxf(revelado_t, T_REVELADO)
 	else:
 		revelado_t = maxf(revelado_t, T_GOLPE_VISIBLE)
+
+
+## 27/12 R5: fin del golpe que anunció `al_golpe`.
+func fin_golpe() -> void:
+	_golpe_descubre = false
+
+
+func sorprendido() -> bool:
+	return sorpresa_t > 0.0
+
+
+## 27/12 R5: por cuánto se multiplica un golpe que le llega ahora (lo usa `decidir_golpe`: golpe y previsión).
+func mult_golpe() -> float:
+	if not Balance.ASESINO_SORPRENDIDO:
+		return 1.0
+	if _golpe_descubre:
+		return Balance.ASESINO_MULT_OCULTO
+	if sorpresa_t > 0.0:
+		return Balance.ASESINO_MULT_SORPRESA
+	return Balance.ASESINO_MULT_OCULTO if oculto() else 1.0
+
+
+## 27/12 R5: paso de oculto a revelado por la luz o el fuego. true si lo sorprende ahora.
+func _descubrir() -> bool:
+	if not Balance.ASESINO_SORPRENDIDO or _descubierto or not oculto():
+		return false
+	_descubierto = true
+	sorpresa_t = Balance.ASESINO_SORPRESA_S
+	_c._cancelar_ataque()
+	_c._carga = 0.0
+	_c.texto_grande("¡Descubierto!", Color(1.0, 0.85, 0.35))
+	return true
 
 
 func vel_acecho() -> float:

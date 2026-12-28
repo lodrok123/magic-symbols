@@ -22,6 +22,9 @@ extends RefCounted
 ## TINTA (H4):  T = (T_base(potencia) + Σ aporte_glifo) × (1 + recargo_instancias + recargo_periodico); `tinta_de(h)` / `desglose_tinta(h)`. Hoy solo cuesta el continuo ᚱ (`Sigils.COSTE_CONTINUO_V2`):
 ## 6/11 (bloque A3): los aportes por glifo (`Sigils.GLIFOS[...]["tinta"]`) y K_COPIA / K_HIJO ya tienen valores de partida; K_PERIODICO sigue a 0. El nº de glifos entra únicamente por T_base: no hay doble conteo. La rebaja del pigmento (`Tinta.coste_efectivo`) se aplica encima, fuera de aquí.
 
+## 27/12 R3: interruptor del agua (`balance_combate.gd` no depende de nada del juego).
+const Balance = preload("res://nucleo/balance_combate.gd")
+
 const LIGERA: int = 0
 const MEDIA: int = 1
 const ALTA: int = 2
@@ -107,6 +110,8 @@ static func tiene_tabla(elemento: String) -> bool:
 
 ## E del elemento (1 si no tiene tabla).
 static func mult_elemento(elemento: String) -> float:
+	if elemento == "agua" and Balance.AGUA_VALE:
+		return Balance.AGUA_E                      # 27/12 R3: el agua pega como el fuego
 	return float(MULT_ELEMENTO.get(elemento, 1.0))
 
 

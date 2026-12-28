@@ -19519,3 +19519,12 @@ Pablo, sobre la sala «Combate III» de Codex: «mira esta sala. Analiza los com
 - **La llama:** una flecha de fuego quitaba 139: 11 del golpe, 18 de quemadura y 110 del fuego del SUELO bajo él (11 pulsos de 10). El hondero se la apaga a los 0,75 s y pisa la del suelo; así basta con VIDA 75 (dos flechas no lo matan, tres sí). El resto de goblins sigue igual. Si se enciende el tope de llama del balance R1, hay que volver a medirlo.
 - **Pruebas:** 0 fallos en `prueba_hondero` (partes 1–4 y partidas a, b, c), `prueba_compila`, `prueba_piedra_honda`, `prueba_honda_colgante` y `prueba_bd`, sobre la copia de trabajo, que lleva también el balance sin confirmar. Ajenos: `prueba_puzle_condiciones` da 4 SCRIPT ERROR (`presentacion/brocal_piedra_3d.gd:22`); `prueba_generador_objetos` y `prueba_generados_al_dia` siguen en cuarentena.
 - **SIN JUGAR.** Se ve en `tools\probar_hondero.cmd`. Lo flojo: tras los setos casi no se le ve hasta que arden; solo tira si está en pantalla; la cámara A lleva ajustes propios de esta sala; el sonido del disparo es el del arco.
+
+## 29/12/2026 · Balance del combate R1 a R6: guardado en git
+
+Pablo, a la pregunta de si se guardaba en un commit en este PC con sus reglas apagadas: «Guárdalo». Las propuestas las aceptó el 27/12: «aceptados tus cambios puedes implementarlos».
+
+- **Qué entra:** `nucleo/balance_combate.gd` (interruptores y números de R1 a R5), sus enganches en `enemigos/`, `magia/` y `nucleo/dano.gd`, y la sala `PtBalance`. R1 a R5 siguen **apagadas de serie**.
+- **R6 no tiene interruptor y ya se nota en partida:** el toque del ánima de la Santa Compaña avisa 0,5 s antes de herir, y el barrido del Xigantón va en morado de «imparable».
+- **Pruebas** (29/12, sobre la copia de trabajo): 0 fallos en `prueba_compila`, `balance_combate`, `pt_balance`, `jabali_choca`, `avisos_r6`, `mouro_compana`, `loberno_salto`, `contrato_enemigo`, `golem_combate`, `limo_combate`, `chaman_v2`, `chaman_combate`, `elemental_jefe`, `asesino_sigilo`, `gatopedro`, `gatipedro_conducta`, `guardia`, `dano_tinta`, `estados_mundo`, `jabali_muro_fuego` y `empuje_masa`. Ya conocidos: `canouro_v2` (4, D8 a D11, por `DORMIR_LEJANOS`, MS-1067) y `prevision_hechizo` (cuarentena, MS-43). La tanda rápida no se ha repetido hoy.
+- **SIN JUGAR.** Se ve en `tools\probar_balance.cmd`. Si se enciende R1, hay que volver a medir la vida del hondero.

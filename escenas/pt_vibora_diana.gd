@@ -141,7 +141,7 @@ func _vecino_llamarada() -> Combate3D:
 	return null                               # el viento sobre ella ardiendo no se prende a sus propias partes
 
 
-func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE) -> void:
+func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE, _ligero: bool = false) -> void:
 	# El arco del rayo salta a OTRO, nunca a una parte de ella misma.
 	var mejor: Combate3D = null
 	var dmin: float = alcance

@@ -38,6 +38,8 @@ extends Node3D
 ## --- MATERIA V2 (R2, 17/10; docs/GLIFOS_RECETA.md §2.3-2.4): lo que llena el volumen lo decide el estado de la materia, UNA vez por estado ---
 ## 16/11 (Pablo: «ocupa casi todo el mapa»; decidió «las dos cosas»): un hechizo echa la MITAD del agua que dice `volumen_agua_v2` (el agua escurría en una película que mojaba el doble de ancho que la huella
 ## lógica: un pilar de 1 casilla mojaba 7×7) y la que queda como película fina la absorbe el suelo (AguaSim3D.marcar_hechizo / HZ_PELICULA). prueba_materia_v2 mide ahora contra `volumen_agua_v2 × FACTOR_AGUA_HECHIZO`.
+## 27/12 R1-R2: tope de la llama y pulsos continuos (`nucleo/balance_combate.gd`).
+const Balance = preload("res://nucleo/balance_combate.gd")
 const FACTOR_AGUA_HECHIZO: float = 0.5
 const T_LLENADO_V2: float = 1.0             ## líquido: s que tarda en echar el agua de su volumen
 const T_CAIDA_BASE_V2: float = 0.4          ## líquido: cuándo entra el agua en AguaSim = T_CAIDA_BASE_V2 + T_CAIDA_POR_Y_V2 × semieje_y (máx. T_CAIDA_MAX_V2): casa con la caída de la masa del VFX (155)
@@ -163,6 +165,8 @@ class Linaje extends RefCounted:
 	var vivos: int = 0
 	## 13/11: lo lanzó algo que no es la jugadora (una trampa de pared) con su Lanzador3D; sus zonas y descargas no cuentan como fuego amigo (B7).
 	var ajeno: bool = false
+	## 27/12 R1: daño de llama ya aplicado a cada enemigo en ESTE lanzamiento (instance_id -> puntos); lo comparten sus tandas, hijos y copias.
+	var llama: Dictionary = {}
 
 var linaje: Linaje = null
 var _hundidas: Dictionary = {}                  ## 19/12: casillas de agua donde ya se hundió la tierra de este hechizo (`TierraHundida`, una vez por casilla)
@@ -2573,6 +2577,9 @@ func _abrir_zona(ctx: Dictionary) -> int:
 		z.muro = Lanzador3D.MuroFuego.new(h, pie, z.dir)
 	z.metodo_pulso = String(PULSO_V2.get(String(ctx["estado"]), ""))
 	z.tocados = ctx["tocados"]                              # compartido con el resto de tandas del hechizo: el golpe entero llega una vez
+	if linaje != null:
+		z.llama = linaje.llama                              # 27/12 R1
+	z.set_meta("ligero", Combate3D.golpe_ligero(h))         # 27/12 R2/R5: para el empujón de los pulsos de gas
 	for c in ctx["celdas"]:
 		z.celdas[c] = true
 		if rune.deja != "" and z.muro != null:
@@ -2682,7 +2689,7 @@ static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2, solo_cuerpo
 			if e.has_method("absorbe_pulso") and bool(e.call("absorbe_pulso", z.elemento, z.dano_periodico * z.intervalo)):
 				continue
 			var r_pulso: float = float(e.call("multiplicador", z.elemento)) if e.has_method("multiplicador") else 1.0       # 29/10 (DANO_Y_TINTA): el daño continuo pasa por R, no por la defensa
-			e.call("receive_damage", Dano.continuo(z.dano_periodico * z.intervalo, r_pulso))
+			_quemar(z, e, Dano.continuo(z.dano_periodico * z.intervalo, r_pulso))
 		else:
 			z.tocados[e.get_instance_id()] = true
 			lanzador._golpear(e, z.rune, d, (e as Node3D).global_position, 0, false, z.origen, (z.get_meta("toque_cargado") as Hechizo) if z.has_meta("toque_cargado") else null)      # 27/12/2026 (MS-1020)
@@ -2690,6 +2697,28 @@ static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2, solo_cuerpo
 		var quitado: float = golpe_propio(lanzador, z.celdas, z.elemento, z.edad, not z.avisada_jugadora)
 		if quitado > 0.0:
 			z.avisada_jugadora = true
+
+
+## 27/12: el daño de un pulso de plasma a un enemigo. R1: la llama con tope (`LLAMA_TOPE` por enemigo y lanzamiento; no los jefes). R2: con `DERRIBO_FIRME` es daño continuo (no corta, y huye del fuego).
+static func _quemar(z: Lanzador3D.ZonaV2, e: Node, puntos: float) -> void:
+	var llama: bool = z.elemento == "fuego" or z.elemento == "magma"
+	var con_tope: bool = llama and Balance.LLAMA_CON_TOPE and e.has_method("llama_con_tope") and bool(e.call("llama_con_tope"))
+	var id: int = e.get_instance_id()
+	var antes: float = 0.0
+	if con_tope:
+		var queda: float = Balance.LLAMA_TOPE - float(z.llama.get(id, 0.0))
+		if queda <= 0.001:
+			return
+		puntos = minf(puntos, queda / maxf(float(e.call("factor_llama")), 0.001))
+		antes = float(e.get("health"))
+	var continua: bool = llama and Balance.DERRIBO_FIRME and e.has_method("llama_continua") and bool(e.call("llama_continua"))
+	if continua:
+		e.set("_dano_continuo", true)
+	e.call("receive_damage", puntos)
+	if continua:
+		e.set("_dano_continuo", false)
+	if con_tope:
+		z.llama[id] = float(z.llama.get(id, 0.0)) + maxf(0.0, antes - float(e.get("health")))      # solo cuenta lo que se aplica
 
 
 static func _objetos_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
@@ -2734,7 +2763,9 @@ static func pulso_gas(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
 	var sopla: bool = Materia.sopla(Materia.de(z.rune))
 	for e in nodos_en(lanzador, "combate3d", z.celdas):
 		if e.has_method("push"):
+			e.set("_empuje_ligero", bool(z.get_meta("ligero", true)))      # 27/12 R2/R5
 			e.call("push", z.dir, Lanzador3D.FUERZA_EMPUJE * z.rune.empuje * z.intervalo)
+			e.set("_empuje_ligero", false)
 			if sopla:
 				VfxToyJuego.aura_viento(e, maxf(0.65, z.intervalo + 0.22))
 	for obj in nodos_en(lanzador, "reactivo3d", z.celdas) + nodos_en(lanzador, GRUPO_TOCABLE, z.celdas):
@@ -2849,7 +2880,9 @@ func _solidez_sigue(ctx: Dictionary, solidez: float, refleja: bool) -> void:
 	if mueve.length() > 0.01 and not nuevas.is_empty():
 		for obj in nodos_en(lanz, "combate3d", nuevas):
 			if obj.has_method("push"):
+				obj.set("_empuje_ligero", Combate3D.golpe_ligero(h))      # 27/12 R2/R5
 				obj.call("push", mueve.normalized(), Lanzador3D.FUERZA_EMPUJE * EMPUJE_MURO_K)
+				obj.set("_empuje_ligero", false)
 
 
 ## =====================================================================================================

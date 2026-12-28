@@ -568,6 +568,8 @@ func push(direccion: Vector3, fuerza: float, suelo: bool = false, dano: float = 
 		return
 	if enraizado > 0.0:
 		return                     # R3: las raíces lo agarran al suelo; ni se mueve ni cae (y no es un «empujado» que avisar)
+	if _empuje_ligero and _salto_no_se_corta():
+		return                     # 27/12 R5: un hechizo ligero no desplaza al loberno agazapado o en el aire
 	var v0: float = v0_de_empuje(fuerza, suelo, dano, debil)
 	_k_golpe = clampf(v0 / Sensacion3D.V0_REF, 0.6, 1.6)
 	_empuje += d.normalized() * v0
@@ -700,6 +702,8 @@ func _empezar_empujado(d: Vector3, v0: float) -> void:
 		return
 	if pj == null or not is_instance_valid(pj) or not pj.tiene_empujado():
 		return
+	if Balance.DERRIBO_FIRME and _t_firme > 0.0 and _empuje_ligero:
+		return                     # 27/12 R2: firme: el empujón ligero lo mueve pero no lo tumba
 	_fase_empuje = FASE_VOLANDO
 	_t_fase_empuje = pj.duracion("empujado")
 	_cancelar_ataque()

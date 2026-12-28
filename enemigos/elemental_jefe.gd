@@ -2231,15 +2231,17 @@ func _dibujar_barrido() -> void:
 		var a := _dir_barrido(lerpf(ANGULO_BARRIDO, -ANGULO_BARRIDO, i / 32.0))
 		var b := _dir_barrido(lerpf(ANGULO_BARRIDO, -ANGULO_BARRIDO, (i + 1) / 32.0))
 		var r := RADIO_BARRIDO - 0.10
-		st.set_color(Color(1.0, 0.25, 0.04, 0.22))
+		# 27/12 (R6): el barrido atraviesa la guardia: el morado de «imparable» (antes naranja, como lo que se puede parar).
+		st.set_color(Color(AvisoAtaque3D.COLOR_IMPARABLE, 0.22))
 		for p in [Vector3.ZERO, a * r, b * r]:
 			st.add_vertex(p)
-		st.set_color(Color(1.0, 0.6, 0.08, 0.95))
+		st.set_color(Color(AvisoAtaque3D.COLOR_IMPARABLE, 0.95))
 		for p in [a*r, a*RADIO_BARRIDO, b*r, b*r, a*RADIO_BARRIDO, b*RADIO_BARRIDO]:
 			st.add_vertex(p)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true                  # 27/12 (R6): para que se vea el mismo morado que el de los avisos (su shader lo toma como sRGB)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_abanico = MeshInstance3D.new()
