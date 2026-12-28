@@ -331,6 +331,7 @@ func _s(x:float,y:float,z:float,w:float,h:float,d:float,col:=PIEDRA,a:=0.,b:=0.)
 const PASOS:Array[Rect2]=[Rect2(9.7,5.9,6.2,2.5),Rect2(9.7,11.7,6.2,4.4)]
 ## 23/12/2026: la subida a La ladera (nivel GondLadera), por un portillo de roble en el murete del este, junto a la casa del barquero: lo que queda libre delante y detrás, en (x, z).
 const PASO_LADERA:=Rect2(12.95,14.9,1.7,3.6)
+## 27/12/2026: su gemelo del oeste, junto a la carbonera: la subida a Las terrazas secas (nivel GondTerrazas). Es el mismo paso con la x cambiada de signo.
 var _cortes:Array[Vector2]=[]
 var _descarte=null
 var _de_obra:=false      ## lo que se pone aposta en un paso (la casa, sus losas) no se quita
@@ -338,7 +339,7 @@ var _de_obra:=false      ## lo que se pone aposta en un paso (la casa, sus losas
 func _en_paso(p:Vector3,margen:float)->bool:
 	for paso in PASOS:
 		if p.y<1.2 and paso.grow(margen).has_point(Vector2(absf(p.x),p.z)): return true
-	return p.y<1.2 and PASO_LADERA.grow(margen).has_point(Vector2(p.x,p.z))
+	return p.y<1.2 and PASO_LADERA.grow(margen).has_point(Vector2(absf(p.x),p.z))
 
 func _muro(x:float,z:float,w:float,h:float,d:=.75,giro:=0.,tinte:=PIEDRA,y:=0.):
 	var prev:=tr
@@ -467,13 +468,11 @@ func _via():
 		_tope(lado*10.65,2.9,1.,5.8)
 		_tope(lado*10.65,10.,.9,2.8)
 		_tope(lado*10.65,15.45,.8,2.)
-		if lado<0: _tope(lado*13.4,16.4,6.5,.6)
-		else:
-			_tope(11.55,16.4,2.8,.6)
-			_tope(15.65,16.4,2.,.6)
-			var portillo:=_tope(13.8,16.62,1.7,.24)       # cerrado: se cruza con E (pieza `a_ladera` del mapa). Bajo, para que la cámara no choque con él
-			(portillo.shape as BoxShape3D).size.y=1.2
-			portillo.position.y=.1
+		_tope(lado*11.55,16.4,2.8,.6)
+		_tope(lado*15.65,16.4,2.,.6)
+		var portillo:=_tope(lado*13.8,16.62,1.7,.24)       # cerrado: se cruza con E (piezas `a_ladera` y `a_terrazas` del mapa). Bajo, para que la cámara no choque con él
+		(portillo.shape as BoxShape3D).size.y=1.2
+		portillo.position.y=.1
 		_tope(lado*16.3,15.,.6,3.2)
 		_tope(lado*16.3,8.5,.6,3.4)
 		_tope(lado*11.5,4.3,1.2,.7)
@@ -683,19 +682,38 @@ func _portillo(x:float,z:float):
 			_s(x-.4,y,z+s*.086,.42,.06,.02,HIERRO)
 	_s(x+.47,.6,z,.07,.2,.22,HIERRO)
 
+## 27/12/2026 (Pablo: el atajo de Las terrazas secas sale a la «fachada de la carcel»): un portillo cierra, a la izquierda de la puerta de la cárcel, el callejón que va al oeste entre la
+## fachada y las casas. Se abre desde arriba (gondemunde_obras.gd). No gasta semilla.
+const PASO_CARCEL:=Vector3(-3.05,0,-3.45)      ## en diagonal: de frente a la calle, que si no se veía de canto
+func _paso_carcel():
+	if not incrustado: return
+	var estado:=rng.state
+	var prev:=tr
+	_de_obra=true
+	for s in [-1,1]: _poste(PASO_CARCEL.x+s*.62,PASO_CARCEL.z-s*.62,1.85,.42)
+	tr=tr*Transform3D(Basis(Vector3.UP,PI*.25),PASO_CARCEL)
+	_portillo(0,0)
+	tr=prev
+	_franja(-4.4,-2.2,-4.1,-2.75,true,false)
+	_de_obra=false
+	rng.state=estado
+	var tope:=_tope(PASO_CARCEL.x,PASO_CARCEL.z,2.6,.3)      # bajo, como los otros portillos: que la cámara no choque con él
+	(tope.shape as BoxShape3D).size.y=1.2
+	tope.position.y=.1
+	tope.rotation.y=PI*.25
+
 ## 22/12/2026: el rellano de cada casa de los lados: el murete que lo cierra por fuera y las losas desde la senda hasta la puerta. No gasta semilla.
 func _rellanos():
 	var estado:=rng.state
 	var estado_borde:=borde.state
 	_de_obra=true
 	for lado in [-1,1]:
-		if lado<0: _muro(lado*13.4,16.4,6.5,.86,.68)
-		else:
-			_muro(11.55,16.4,2.8,.86,.68)
-			_muro(15.65,16.4,2.,.86,.68)
-			for x in [12.95,14.65]: _poste(x,16.4,1.55,.42)
-			_franja(13.15,14.45,15.,18.4,false,false)
-			_portillo(13.8,16.6)
+		_muro(lado*11.55,16.4,2.8,.86,.68)
+		_muro(lado*15.65,16.4,2.,.86,.68)
+		for x in [12.95,14.65]: _poste(lado*x,16.4,1.55,.42)
+		if lado>0: _franja(13.15,14.45,15.,18.4,false,false)
+		else: _franja(-14.45,-13.15,15.,18.4,false,false)
+		_portillo(lado*13.8,16.6)
 		_muro(lado*16.3,14.9,2.6,.86,.68,PI*.5)
 		_muro(lado*16.3,8.5,3.3,.86,.68,PI*.5)
 		_muro(lado*10.65,15.4,1.9,.86,.8,PI*.5)
@@ -794,6 +812,7 @@ func _penal():
 		tr=Transform3D.IDENTITY
 		_margen(3.*lado,-3.96,1.86)
 		_pieza("pn_meadows_oak4",Vector3(-6.73 if lado<0 else 8.,-.18,-3.21),7.65,lado)
+	_paso_carcel()
 	_fin("Alas")
 	_arco(0,3.54,-4.79,1.42,.39,1.79,CAL)
 	_arco(0,3.54,-4.47,1.81,.16,1.35,PIEDRA)

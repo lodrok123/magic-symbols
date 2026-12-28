@@ -757,7 +757,18 @@ func _crear_contador(pz: Pieza, cont: Node) -> void:
 		if si:
 			Puzle3D._logro("puzle_resuelto", ct))
 
+const CUERDA_MECHA: GDScript = preload("res://objetos/cuerda_mecha_3d.gd")
+
 func _crear_cuerda(pz: Pieza, cont: Node) -> void:
+	if pz.p.has("tendida"):
+		if pz.p.has("sostiene"):
+			_avisar_pieza(pz, "una cuerda tendida no sostiene nada: quita «sostiene» o «tendida»")
+		var cm: Node3D = CUERDA_MECHA.new()
+		cm.name = pz.id
+		cm.call("preparar", pz.celda, pz.p["tendida"])
+		cont.add_child(cm)
+		pz.nodo = cm
+		return
 	var cu := Cuerda3D.new()
 	cu.name = pz.id
 	cu.preparar(pz.celda, null)

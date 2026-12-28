@@ -293,6 +293,7 @@ var saltos: int = 0
 ## 18/12/2026 (Pablo: «busca una animación para saltar, intégrala en el bucle»): el salto de UAL en `_animar_salto` (despegue → en el aire en bucle → aterrizaje).
 var _despego_saltando: bool = false          ## el vuelo empezó con Espacio (no cayendo de un borde): se ve el despegue
 var _t_aire: float = 0.0                     ## s en el aire (solo cuenta mientras `_animar` llega al salto)
+var _t_cae_corre: float = 0.0                ## 26/12: s del aterrizaje en carrera de Mid que está sonando (0 = el de siempre; < 0 = acaba de tocar suelo, por decidir)
 var _t_aterrizaje: float = -1.0              ## s desde que tocó suelo con el clip de aterrizar puesto (< 0 = no aterriza)
 const T_AIRE_CAIDA: float = 0.12             ## una caída sin saltar más corta que esto (bajar un bordillo) no cambia de clip
 const T_ATERRIZAR_ANDANDO: float = 0.15      ## si al tocar suelo ya se mueve, el aterrizaje solo se ve esto antes de volver a andar o correr
@@ -1037,7 +1038,9 @@ func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guar
 	else:
 		if pj != null:                                    # una jugadora sin modelo (pruebas sin escena) también recibe daño
 			pj.animacion_actual = ""
-			if not (tam == 2 and pj.jugar_golpe_grande()):     # 15/12: el golpe grande tiene su clip (Mixamo_GolpeGrande en el sitio); si no lo hay, el de siempre
+			if tam < 2 and pj.casteo_libro_activo() and pj.reaccion_mid("encaja", T_GOLPE) > 0.0:
+				pass                                      # 26/12: con el libro abierto se tambalea sin soltarlo
+			elif not (tam == 2 and pj.jugar_golpe_grande()):     # 15/12: el golpe grande tiene su clip (Mixamo_GolpeGrande en el sitio); si no lo hay, el de siempre
 				pj.jugar("hit")
 		Sensacion3D.dano_recibido(self, cantidad, desde)     # gamefeel: viñeta roja (G7: con dirección), temblor, hitstop y sonido según el tamaño
 
@@ -2301,6 +2304,16 @@ var animacion_externa: bool = false
 const ATURDIDA_GOLPE_S: float = 0.45       ## 16/12: s del golpe de la guardia rota antes de pasar al tambaleo de aturdida
 
 
+## 26/12/2026: reacciones de Mid sobre la guardia (`Pj3D.reaccion_mid`). Solo quieta: andando con la guardia alta patinaría.
+var _t_reaccion: float = 0.0
+
+
+func reaccionar(cual: String) -> void:
+	if pj == null or not is_instance_valid(pj) or animacion_externa or nadando or not en_suelo or _mov_antes != Vector3.ZERO:
+		return
+	_t_reaccion = pj.reaccion_mid(cual)
+
+
 func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, delta: float = 0.0) -> void:
 	_n_animar += 1
 	if animacion_externa:
@@ -2312,6 +2325,10 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, del
 		if guardia.t_aturdida < Guardia.ATURDIDA_S - ATURDIDA_GOLPE_S and pj.duracion("aturdido") > 0.0:
 			pj.jugar("aturdido")
 		return
+	if _t_reaccion > 0.0:
+		_t_reaccion = maxf(0.0, _t_reaccion - delta) if mov == Vector3.ZERO and en_suelo and pj.animacion_actual.begins_with("mid_") else 0.0
+		if _t_reaccion > 0.0:
+			return
 	if carga != null and carga.animar(mov):
 		return                                         # 4/11: cargando un objeto (andar a su ritmo, idle al lanzar o soltar)
 	if apuntando_rapido and _t_lanzar <= 0.0 and _t_golpe <= 0.0 and lanz != null and lanz.modo_lanzar and not nadando and en_suelo:
@@ -2374,11 +2391,19 @@ func _animar_salto(mov: Vector3, delta: float) -> bool:
 	if _t_aire > 0.0:
 		if _despego_saltando or _t_aire >= T_AIRE_CAIDA:
 			_t_aterrizaje = 0.0                        # acaba de tocar suelo
+			_t_cae_corre = -1.0
 		_t_aire = 0.0
 		_despego_saltando = false
 	if _t_aterrizaje < 0.0:
 		return false
 	_t_aterrizaje += delta
+	if _t_cae_corre < 0.0:
+		_t_cae_corre = pj.reaccion_mid("cae_corre") if mov != Vector3.ZERO and vel_suelo.length() > (_vel_andar + _vel_correr) * 0.5 else 0.0
+	if _t_cae_corre > 0.0 and pj.animacion_actual == "mid_cae_corre" and mov != Vector3.ZERO:
+		if _t_aterrizaje < _t_cae_corre:
+			return true
+		_t_aterrizaje = -1.0
+		return false
 	var tope: float = pj.duracion("salto_caer") if mov == Vector3.ZERO else T_ATERRIZAR_ANDANDO
 	if _t_aterrizaje >= tope:
 		_t_aterrizaje = -1.0

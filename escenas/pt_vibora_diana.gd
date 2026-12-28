@@ -9,6 +9,7 @@ extends Combate3D
 ##   PARTE    varias a lo largo del cuerpo (la boca del agujero, la cabeza y cuatro segmentos): son las que están en «combate3d» y en la capa de los hechizos. No
 ##            tienen vida: lo que les llega se lo pasan a la víbora (`vibora`), que descarta el mismo golpe repetido por tocar varias partes.
 
+const ORO_VIBORA: int = 6                  ## como el loberno (27/12)
 const RADIO_PARTE: float = 0.36            ## u de la cápsula de cada parte
 const ALTO_PARTE: float = 1.1              ## u: desde el suelo (la flecha sale a la altura de la mano)
 const ALTO_BARRA_VIBORA: float = 1.35      ## u: la barra va `ALTO_BARRA_EXTRA` por encima de esto, sobre la cabeza
@@ -33,6 +34,8 @@ func _ready() -> void:
 	tinte = Color.WHITE
 	if maestra == null:
 		altura = ALTO_BARRA_VIBORA
+		tabla_botin = "vibora"
+		oro = ORO_VIBORA
 		_construir_barra()
 		_marca_debil.visible = false       # sin debilidades: sin rombo
 		poner_barra_visible(false)
@@ -158,7 +161,13 @@ func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE) -> void:
 		mejor.receive_damage(dano)
 
 
-## Solo la maestra llega aquí. Sin botín ni caída de goblin: la muerte la hace la víbora.
+## 27/12 (Pablo: «sala de enemigos con su botin al derrotarlos»): lo mismo que cualquier enemigo al morir: cuenta para las misiones y suelta su tabla, tinta y savia.
+func soltar_lo_suyo() -> void:
+	Estado.i().enemigo_muerto.emit(Vector2(position.x, position.z), nombre)
+	_soltar_botin()
+
+
+## Solo la maestra llega aquí. Sin caída de goblin: la muerte la hace la víbora.
 func _morir(_ahogado: bool = false) -> void:
 	if muerto:
 		return

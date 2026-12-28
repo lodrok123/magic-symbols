@@ -986,6 +986,9 @@ class CofrePuzle extends Node3D:
 			_preparar_contenido()
 			if not _contenido_preparado.is_empty():
 				secuencia.objeto_presentado = str(_contenido_preparado[0].get("que", "oro"))
+			if glifo == "" and _contenido_preparado.any(func(it: Dictionary) -> bool: return str(it.get("que", "")) == "engarce_glifo"):
+				# 26/12 (Pablo: el tercer hueco es la recompensa del Elemental): si el engarce abre un hueco nuevo, la ceremonia enseña ESO y lo demás se anuncia al acabar.
+				secuencia.hueco = Mejoras.hueco_del_siguiente_engarce()
 			for premio in _contenido_preparado:
 				var indice := Estado.GEMAS.find(premio.get("que",""))
 				if indice>=0 and not Estado.i().engarzada(indice):
@@ -1091,7 +1094,7 @@ class CofrePuzle extends Node3D:
 		var nombres: PackedStringArray = []
 		for rid in Sintesis.aprender_de_flag(flag_abierto):
 			nombres.append(Sintesis.nombre_receta(rid))
-		if not da.is_empty() or not nombres.is_empty():
+		if (not da.is_empty() or not nombres.is_empty()) and (_hueco_nuevo() == 0 or sin_sitio or not nombres.is_empty()):      # 26/12: lo que da el cofre del hueco lo anuncia su ceremonia
 			var lz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
 			if lz != null and lz.has_method("avisar"):
 				var aviso: String = "Cofre abierto: %s%s" % [", ".join(texto) if not texto.is_empty() else "vacío", " (la mochila está llena: lo demás se queda aquí)" if sin_sitio else ""]
@@ -1111,6 +1114,10 @@ class CofrePuzle extends Node3D:
 				lz.call("avisar", "Sello de %s conseguido: ya puedes dibujarlo." % sello, Color(1.0, 0.9, 0.6))
 			LaminaGlifo.mostrar(self, sello, true, true)          # 23/11: la ficha del sello nuevo (pausa y se cierra con E/clic)
 
+	## El hueco del grimorio que está enseñando la ceremonia de este cofre (0 = ninguno).
+	func _hueco_nuevo() -> int:
+		return secuencia.hueco if is_instance_valid(secuencia) else 0
+
 	func _al_abrirse() -> void:
 		# La mochila puede llenarse mientras se mueve la tapa.
 		if not _cabe_premio():
@@ -1127,7 +1134,17 @@ class CofrePuzle extends Node3D:
 		_dar_sello()
 		if flag_abierto != "":
 			Flags.i().poner(flag_abierto)
-		if glifo == "":
+		if _hueco_nuevo() > 0:
+			# 26/12: la ceremonia ha enseñado el hueco; lo demás del cofre (la savia, el oro) lo anuncia ella al cerrarse.
+			var resto: PackedStringArray = []
+			for it in botin_dado:
+				if str(it["que"]) == "engarce_glifo":
+					continue
+				resto.append("%d de oro" % int(it["n"]) if str(it["que"]) == "oro" else AvisoObjeto.texto(str(it["que"]), int(it["n"])))
+				if secuencia.tras_hueco_icono == "" and str(it["que"]) != "oro":
+					secuencia.tras_hueco_icono = str(it["que"])
+			secuencia.tras_hueco = " · ".join(resto)
+		elif glifo == "":
 			Puzle3D._logro("cofre_abierto", self)     # el cofre que da un glifo lleva su propio aviso dorado (la secuencia): el rótulo de siempre taparía el primer plano
 		abierto.emit()
 

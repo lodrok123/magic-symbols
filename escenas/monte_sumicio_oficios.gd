@@ -4,6 +4,8 @@ const Roble:=preload("res://escenas/roble_sumicio.gd")
 const Persona = preload("res://arte/piezas/sumicio/sumiciu.tscn")
 const Corrales = preload("res://escenas/monte_sumicio_corrales.gd")
 const Atrezo = preload("res://escenas/monte_sumicio_atrezo.gd")
+## El mismo interruptor que los oficios de interior.
+var bucles: bool = preload("res://escenas/rutinas_pallozas.gd").BUCLES
 var turnos: Array[Dictionary] = []
 var mid: Node3D
 var materiales := {}
@@ -60,6 +62,9 @@ func _ronda(id:String, oficio:int, alto:float, rapidez:float, puntos:Array, tint
 			turno.fardo.visible=false
 	if id=="Lenador":
 		preload("res://presentacion/hacha_sumicio.gd").poner(actor)
+	if id=="GuardaDeLosCorrales" and bucles:
+		turno["mazo"]=preload("res://escenas/mazo_sumicio.gd").new()
+		turno.mazo.montar(actor)
 	turnos.append(turno)
 	_parada(turno)
 
@@ -89,6 +94,8 @@ func _physics_process(dt:float) -> void:
 	for t in turnos:
 		var actor = t.actor
 		var p:Array = t.puntos[t.indice]
+		if t.has("mazo"):
+			t.mazo.avanzar(dt,p[2]-t.espera if t.espera>0 and not t.mirada and p.size()>4 else -1.)
 		var sig:int = (t.indice+1)%t.puntos.size()
 		var prox:Array = t.puntos[sig]
 		var v:Vector3 = Vector3(prox[0],0,prox[1])-actor.position
@@ -446,7 +453,9 @@ func montar(jugador:Node3D) -> void:
 		[34.25,21.7],[31.25,21.85],[29.1,22.9],[28.4,24.9],[27.,26.7],
 		[24.76,29.24,6.,-90,"idle","plaza"],[26.35,28.2],[28.4,24.9],
 		[29.1,22.9],[31.25,21.85],[32.5,22.2]],Color("698d73"))
-	_ronda("GuardaDeLosCorrales",2,1.04,1.08,[[38.6,34.6,3.,90,"dig"],[37.1,35.3],[37.3,38.65],[38.6,39.7,2.,85],[36.35,38.],[36.4,35.]])
+	# 26/12: escarbaba con las manos delante de la cerca; ahora clava una estaca con el mazo.
+	if bucles: preload("res://escenas/mazo_sumicio.gd").estaca(self,sitio(39.03,34.6))
+	_ronda("GuardaDeLosCorrales",2,1.04,1.08,[[38.6,34.6,5. if bucles else 3.,90,"idle" if bucles else "dig"],[37.1,35.3],[37.3,38.65],[38.6,39.7,2.,85],[36.35,38.],[36.4,35.]])
 	_ronda("VigiaDeLaTorre",1,1.08,1.21,[
 		[26.65,28.8,1.6,-95],[27.7,29.65],[27.8,31.9,2.1,95],[26.85,32.45],
 		[25.3,31.4],[23.9,31.25],[21.4,29.1,1.6,-95],[22.25,27.35],[24.8,26.8,2.1,180],[26.1,27.2]],Color("905643"))

@@ -1,0 +1,63 @@
+###################
+###################
+###################
+##.................
+##ggggggggggggggg##
+##ggggggggggggggg##
+##ggg..gggggggggg##
+##ggg..ggggg..ggg##
+##gggggggggg..ggg##
+##ggggggggggggggg##
+##ggggggggggggggg##
+##ggggggggggggggg##
+##ggggggggggggz..##
+##ggggggggggggz..##
+##ggggggggggggzzz##
+##gggggg..ggggggg##
+##gggzzg..ggggggg##
+##gggzggggggggggg##
+##ggggggggggggggg##
+##ggggggggggggggg##
+##..ggggggggggggg##
+##..ggggggggggggg##
+##ggggggggggggggg##
+##ggggggggggg..gg##
+##gggg..ggggg..gg##
+##gggg..ggggggggg##
+##ggggggggggggggg##
+##ggggggggggggggg##
+##.............S...
+##...............##
+###################
+###################
+###################
+; LAS TERRAZAS SECAS · nivel hecho a mano (27/12/2026, Pablo: «Construye las terrazas secas con los tres bancales»). Ficha: docs/conceptos/vibora/FICHA_VIBORA.md, «Tres bancales».
+; Subnivel de Gondemunde (Ruinas_01): se entra por el portillo del murete del oeste. La ciudad queda al este: por ese lado se entra (abajo) y se sale (arriba, a la fachada de la cárcel). Se sube en zigzag, de sur a norte. Prueba: herramientas/prueba_gond_terrazas.gd
+; g tierra (ahí excavan las víboras) · . losa (ahí no) · z zarza (pasan por debajo, no asoman) · # muro
+; zona 1,1..17,31 ruinas mezcla=0 rotulo=Las_terrazas_secas
+;
+; ---- alturas: el bancal 1 a ras, el 2 a +1 y el 3 a +2 ----
+; desnivel 1 12 17 19 1
+; desnivel 1 1 17 11 2
+; desnivel 18 3 18 3 2
+; rampa 2 20 3 21 n
+; rampa 15 12 16 13 n 1
+;
+; ---- las víboras: una, dos y tres ----
+; viboras b1 2,20..16,27 piedras=10,22 flag=gondterrazas.b1.vencido
+; viboras b2 2,12..16,19 piedras=11,14+4,14 flag=gondterrazas.b2.vencido
+; viboras b3 2,3..16,11 piedras=4,9+9,5+14,5 flag=gondterrazas.b3.vencido
+;
+; pieza inicio entrada 15 28 mira=o
+; pieza desde_gondemunde entrada 15 28 mira=o
+; pieza a_gondemunde salida 17 28 a=Ruinas_01:casa_terrazas marca=si rotulo=Gondemunde
+; pieza desde_arriba entrada 15 3 mira=o
+; pieza sale_arriba salida 17 3 a=Ruinas_01:desde_terrazas marca=si rotulo=Gondemunde
+; puzle abre_atajo cuando=sale_arriba.usada hace=flag.poner(gondterrazas.b3.atajo)
+;
+; ---- el agua del bancal 3 (escenas/gond_terrazas.gd): la palanca abre la compuerta de la acequia ----
+; pieza riego pulsador 3 3 modo=palanca
+; puzle abre_riego cuando=riego.pulsado hace=flag.poner(gondterrazas.b3.riego)
+;
+; pieza cofre_b2 cofre 2 12 aparece_si=flag.gondterrazas.b2.vencido abierto=gondterrazas.b2.cofre da=oro:40
+; pieza cofre_b3 cofre 13 3 modelo=epico aparece_si=flag.gondterrazas.b3.vencido abierto=gondterrazas.b3.cofre da=oro:70+pocion:1

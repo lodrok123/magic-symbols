@@ -7138,7 +7138,7 @@ func _linea_de_catalogo(l: String, e: Dictionary, sitio: Vector2i, inst: String,
 		if kv.size() != 2:
 			continue
 		var valor: String = kv[1]
-		if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja"].has(kv[0]) or valor.contains("casilla("):
+		if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja", "tendida"].has(kv[0]) or valor.contains("casilla("):
 			var res: String = ""
 			var desde: int = 0
 			for m in pares.search_all(valor):
@@ -9081,7 +9081,7 @@ func _linea_de_lugar(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv
 				if kv.size() != 2:
 					continue
 				var valor: String = kv[1]
-				if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja"].has(kv[0]) or valor.contains("casilla("):
+				if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde", "plato", "cornisa", "bandeja", "tendida"].has(kv[0]) or valor.contains("casilla("):
 					valor = mover_pares.call(valor)
 				for id in locales:
 					var er: RegEx = RegEx.create_from_string("(?<![A-Za-z0-9_.])" + String(id) + "(?![A-Za-z0-9_])")

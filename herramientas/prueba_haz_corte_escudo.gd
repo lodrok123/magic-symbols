@@ -54,6 +54,7 @@ func _initialize() -> void:
 	_trampa()
 	_apagado()
 	_sin_cambios()
+	_con_rebote()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 
@@ -261,3 +262,37 @@ func _sin_cambios() -> void:
 			fotos.append([_punta_x(), _x_max_celdas(), _cortes().size(), f.map(func(e: Combate3D) -> float: return e.health), f.map(func(e: Combate3D) -> bool: return _tocado(v, e)), f[1].escudo.bloqueos])
 		_ok("7 %s: igual con y sin el interruptor" % el, str(fotos[0]) == str(fotos[1]), "%s / %s" % [fotos[0], fotos[1]])
 	HechizoVivo.HAZ_CORTA_EN_ESCUDO = true
+
+
+## 27/12/2026, al unir las dos ramas: el haz hereda el rebote (`HechizoVivo.HAZ_HEREDA_GLIFOS`) y cada tramo respeta los escudos. Una pared detrás de la fila devuelve el haz.
+func _con_rebote() -> void:
+	var h: Hechizo = Hechizo.construir(_runas["fuego"], {"linea_x": 2, "rebote": 1})
+	_ok("R el hechizo rebota", h.haz and h.rebotes == 1)
+	_montar()
+	_m._bloqueadas[Vector2i(7, 8)] = true
+	var fila: Array = _fila(DE_FRENTE)
+	var v: HechizoVivo = _lanzar(h)
+	_ok("R el escudo de frente corta y el haz no rebota en él", _volumenes.size() == 1 and _cortes().size() == 1, "tramos %d" % _volumenes.size())
+	_ok("R el de detrás sigue intacto y cuenta como tapado", fila[2].health == 100000.0 and (v.haz_resultado["tapados"] as Dictionary).has(fila[2].get_instance_id()))
+	_montar()
+	_m._bloqueadas[Vector2i(7, 8)] = true
+	fila = _fila(DE_ESPALDA)
+	v = _lanzar(h)
+	_ok("R por la espalda pasa, da en la pared y vuelve", _volumenes.size() == 2, "tramos %d" % _volumenes.size())
+	_ok("R los tres reciben el golpe", fila.all(func(e: Combate3D) -> bool: return e.health < 100000.0), str(fila.map(func(e: Combate3D) -> float: return e.health)))
+	_ok("R y nadie queda por tapado: a los que tapa a la vuelta ya los alcanzó la ida", (v.haz_resultado["tapados"] as Dictionary).is_empty(), str(v.haz_resultado["tapados"]))
+	# Haz corto sostenido: quien está en la ida y en la vuelta cobra UN pulso por paso, y ninguno en el paso en que recibe el golpe.
+	var antes: bool = Hechizo.HAZ_CORTO
+	Hechizo.HAZ_CORTO = true
+	_montar()
+	_m._bloqueadas[Vector2i(5, 8)] = true
+	var e: Combate3D = _enemigo(Vector2i(4, 8))
+	var corto: Hechizo = h.copiar()
+	corto.haz_de_jugadora = true
+	var estado: Dictionary = {"tocados": {}, "celdas": {}, "rumbos": {}, "vida": 0.3}
+	v = _lanzar(corto, estado)
+	_ok("R corto: también rebota", corto.es_haz_corto() and _volumenes.size() == 2, "tramos %d" % _volumenes.size())
+	_ok("R corto: el paso del golpe no cobra además el pulso", e.health < 100000.0 and v.enemigos_en_haz.is_empty(), str(v.enemigos_en_haz))
+	v = _lanzar(corto, estado)
+	_ok("R corto: en el siguiente, un pulso", v.enemigos_en_haz.keys() == [e.get_instance_id()], str(v.enemigos_en_haz))
+	Hechizo.HAZ_CORTO = antes

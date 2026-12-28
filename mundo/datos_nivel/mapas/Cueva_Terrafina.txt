@@ -99,7 +99,7 @@
 ; pieza cats6_luces contador 30 21 de=32,21+28,21+30,23 modelo=totem
 ; pieza cats6_premio cofre 30 22 aparece_si=flag.cueva_terrafina.cats6.hecho abierto=cueva_terrafina.cats6.cofre da=fragmento_savia:1 modelo=epico
 ; puzle cats6_listo cuando=cats6_luces.todos hace=flag.poner(cueva_terrafina.cats6.hecho)
-; pieza cats8_cofre cofre 21 22 abierto=cueva_terrafina.cats8.cofre da=frasco_vacio:1 modelo=epico
+; pieza cats8_cofre cofre 21 22 abierto=cueva_terrafina.cats8.cofre modelo=legendario glifo=haz
 ; pieza cats8_muro muro 21 23 golpes=2
 ; pieza cats8_barril barril 21 24
 ; pieza cats9_luces contador 46 26 de=47,25+45,25 modelo=totem

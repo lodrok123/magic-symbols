@@ -1214,6 +1214,8 @@ func _tenir_paredes(color) -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if not Repertoire.teclas_de_prueba():          # 26/12: en la demo no se cambia de suelo con Alt+flechas
+		return
 	var k: InputEventKey = ev as InputEventKey
 	if k == null or not k.pressed or k.echo or not k.alt_pressed:
 		return

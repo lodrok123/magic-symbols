@@ -12,6 +12,7 @@ var materiales := {}
 var mid: Node3D
 var despacho: Node3D
 var lector: Node3D
+var escriba
 
 func montar(torre: Node3D, jugadora: Node3D, maestre: Node3D) -> void:
 	mid = jugadora
@@ -28,6 +29,11 @@ func montar(torre: Node3D, jugadora: Node3D, maestre: Node3D) -> void:
 	_alta(1,estudio.get_node("AprendizUno"),[[5.8,"leer",48],[5.7,"tierra",58],[4.1,"atender",-14]])
 	_alta(1,estudio.get_node("AprendizDos"),[[4.7,"anotar",-169],[4.6,"leer",-58],[2.8,"atender",-139],[6.4,"anotar",174]])
 	_alta(1,estudio.get_node("AprendizTres"),[[5.3,"leer",-38],[2.8,"ir",Vector2(2.84,3.04)],[4.6,"agua",-38],[3.1,"atender",157],[2.8,"ir",Vector2(.9,3.02)]])
+	if preload("res://escenas/rutinas_pallozas.gd").BUCLES:
+		var puesto := plantas.get_child(1).get_node_or_null("Muebles/Puesto1")
+		var nueva := preload("res://escenas/escriba_sumicio.gd").new()
+		if puesto!=null and nueva.montar(puesto.get_node_or_null("MiraMossfang")):
+			escriba=nueva
 	var biblioteca := plantas.get_child(2).get_node("Habitantes")
 	lector = biblioteca.get_node("Lector")
 	_alta(2,lector,[[2.6,"buscar",-136],[1.8,"ir",Vector2(2.32,-2.36)],[6.5,"leer",-33],[3.4,"anotar",-49],[1.8,"ir",Vector2(2.56,-3.48)],[2.1,"devolver",-136]])
@@ -113,6 +119,8 @@ func conversar(personaje: Node) -> void:
 			r.pausa=12.0 if r.actor==personaje else 0.0
 
 func avanzar(n: int, delta: float) -> void:
+	if n==1 and escriba!=null:
+		escriba.avanzar(delta)
 	for r in grupos[n]:
 		if r.actor.is_visible_in_tree():
 			_paso(r,delta)

@@ -76,6 +76,8 @@ arte/bosque03/ca_grua.glb
 arte/bosque03/ca_grua_ca_grua.jpg
 arte/bosque03/ca_placa.glb
 arte/bosque03/ca_placa_ca_placa.jpg
+arte/bosque03/cb_cesto.glb
+arte/bosque03/cb_cesto_cb_cesto.jpg
 arte/bosque03/cb_contrapeso.glb
 arte/bosque03/cb_contrapeso_cb_contrapeso.jpg
 arte/bosque03/cb_tope_dial.glb
@@ -281,6 +283,7 @@ arte/imagenes_arboles/pino.png
 arte/imagenes_arboles/sauce.png
 arte/interiores_monte/ajuar.glb
 arte/interiores_monte/oficios_monte.glb
+arte/lostcave/_fuente/texturas/T_Water_01_N.png
 arte/lostcave/blender_interacciones/barril_articulado.glb
 arte/lostcave/blender_interacciones/barril_articulado_barril_T_Barrel_BC.png
 arte/lostcave/blender_interacciones/barril_articulado_barril_T_Barrel_N.png
@@ -1717,6 +1720,10 @@ arte/modelos/ropa_tunica.glb
 arte/modelos/ropa_tunica_lobo.glb
 arte/modelos/santa_compana_rig.glb
 arte/modelos/tendera_sumicio.glb
+arte/modelos/vibora/vibora.glb
+arte/modelos/vibora/vibora_color_2048.png
+arte/modelos/vibora/vibora_normal_2048.png
+arte/modelos/vibora/vibora_vibora_cuerno.png
 arte/modelos/wanderer_sumicio.glb
 arte/modelos/wanderer_sumicio_Image_0.jpg
 arte/modelos/woodland_wanderer.glb
@@ -4125,6 +4132,7 @@ escenas/PruebaCuevaTerrafinaPrototipo01.tscn
 escenas/PruebaGondCasas.tscn
 escenas/PruebaGondLadera.tscn
 escenas/PruebaGondPrision.tscn
+escenas/PruebaGondTerrazas.tscn
 escenas/PruebaGondTorre.tscn
 escenas/PruebaGrutaBatida.tscn
 escenas/PruebaLostCave.tscn
@@ -4161,6 +4169,7 @@ escenas/encargo_marimanta_bosque.gd
 escenas/escaleras_planta.gd
 escenas/fraga_arte.gd
 escenas/fraga_cailiag.gd
+escenas/gond_terrazas.gd
 escenas/gondemunde.gd
 escenas/gondemunde_ambiente.gd
 escenas/gondemunde_canteria.gd
@@ -4219,6 +4228,10 @@ escenas/provencal_rotulos.gd
 escenas/pt_canouro_jefe.gd
 escenas/pt_canouro_jefe_fases.gd
 escenas/pt_canouro_jefe_glifos.gd
+escenas/pt_vibora_modelo.gd
+escenas/pt_vibora_provisional.gd
+escenas/pt_vibora_surco.gd
+escenas/pt_vibora_tierra.gd
 escenas/pueblo_modular.gd
 escenas/puesto_guardabosques_3d.gd
 escenas/puesto_leonardo.gd
@@ -4242,6 +4255,8 @@ escenas/taller_interiores.gd
 escenas/terra_fina_3d.gd
 escenas/titan_3d.gd
 escenas/transito_pantano.gd
+escenas/viboras_bancal.gd
+escenas/viboras_nivel.gd
 herramientas/escenario_base.gd
 herramientas/generador_mapas/catalogo/b1_antorcha_oculta.txt
 herramientas/generador_mapas/catalogo/b1_antorchas_tronco.txt
@@ -4448,6 +4463,7 @@ mundo/datos_nivel/mapas/Embarcadero.txt
 mundo/datos_nivel/mapas/GondCasas.txt
 mundo/datos_nivel/mapas/GondLadera.txt
 mundo/datos_nivel/mapas/GondPrision.txt
+mundo/datos_nivel/mapas/GondTerrazas.txt
 mundo/datos_nivel/mapas/GondTorre.txt
 mundo/datos_nivel/mapas/GrutaBatida.txt
 mundo/datos_nivel/mapas/LabCamaraA.txt
@@ -5267,4 +5283,3 @@ presentacion/vfx_reaccion_3d.gd
 presentacion/vfx_toy_juego.gd
 presentacion/viaje_camara_cofre.gd
 presentacion/zonas_3d.gd
-arte/lostcave/_fuente/texturas/T_Water_01_N.png
