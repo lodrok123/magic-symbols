@@ -19472,3 +19472,14 @@ Pablo: «integra las piedras para todo el recorrido».
 - **Por qué así:** en vuelo crece ×1,7 (uniforme) porque a su tamaño no se lee con la cámara del juego. La estela es blanca azulada y no amarilla como en la viñeta 05 (regla de Pablo). La piedra devuelta reaparece en el zurrón cuando la mano lo tapa.
 - **Pruebas:** 0 fallos en `prueba_piedra_honda` (40), `prueba_honda_colgante` (32), `prueba_rigs_autorig` (24), `prueba_lab_argumentos` (6, con `-Extra "goblin_hondero DisparoHonda"`) y `prueba_compila`, con cambios ajenos sin confirmar en `pj_3d.gd`.
 - **SIN JUGAR.** Se ve en `tools\ver_hondero.cmd`. Lo flojo: la bola gris del modelo de Meshy sigue en el fondo del zurrón y asoma cuando falta una piedra; no se ha mirado el destello de golpe ni la muerte con las piedras puestas.
+
+## 28/12/2026 · Suelo, escalera, cornisas y libro (terminado) y la entrega grande de hechizos (A MEDIAS)
+
+Se guarda junto porque comparte código y otra sesión va a unir la rama con GitHub. Pablo: «Sí, guárdalo. Un commit con todo lo mío, apuntando qué está a medias; sin push».
+
+- **Terminado:** reguero (MS-1031) y suelo de verdad (MS-1037), jugados por Pablo; cornisas con Posición (MS-1044), «Probado. Aceptado.»; escalera de tierra (MS-1040), SIN JUGAR; el libro solo promete lo que pasa (MS-1041), SIN JUGAR. Se ven en `tools\probar_posicion_pies.cmd` (la X cambia de tanda).
+- **A MEDIAS, apagado de serie:** `GlifoSuelo.FILA_CON_RAYA` y `PULSO_AL_SALTAR` (MS-1018), `Hechizo.TOQUE_CON_APOYO` (MS-1020). MS-1018, 1020 y 1021 siguen en «Decide Pablo».
+- **A MEDIAS, ENCENDIDO en todo el juego:** `MURO_EN_PUNTO_A_REJILLA` en `magia/geometria_hechizo.gd` (MS-1021: el muro en un punto ocupa tantas casillas como rayas) y `HechizoVivo.MURO_VIAJA_SE_PLANTA` (el muro sólido que viaja se queda donde llega).
+- **Falta:** hay muros de tierra que siguen parando sin verse; las fotos de la sala PtHechizos (`tools\probar_hechizos.cmd`) están sin revisar. Entrega SIN JUGAR.
+- **Pruebas:** 0 fallos en `prueba_compila`, `suelo_reguero` 40, `suelo_real` 39, `suelo_escalera` 49, `posicion_cornisa` 33, `casillas_hechizo` 40, `libro_veraz` 195, `puente_sin_barrera` 51, `entrega_hechizos` 116 y `pt_hechizos` 79. Pasadas sobre la copia de trabajo, que lleva también el balance de combate (R1 a R6) de otra sesión en `hechizo_vivo.gd` y `lanzador_3d.gd`; ese balance no entra aquí y esta versión sola no se ha probado.
+- **Al unir con GitHub:** allí el Haz hereda Rebote, Buscar y Repetición (`HAZ_HEREDA_GLIFOS`, decisión del 26/12). El libro y `prueba_libro_veraz` dicen aún «Buscar: sin efecto» con el Haz, y la ficha de puzles igual: hay que corregirlos después de la unión.

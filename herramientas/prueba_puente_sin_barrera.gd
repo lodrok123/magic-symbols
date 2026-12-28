@@ -172,7 +172,7 @@ func _reglas_del_tramo() -> void:
 	_ok("el largo: 2 casillas con flecha y sin líneas", GlifoSuelo.largo_tramo(Hechizo.construir(rune, {"suelo": 1, "flecha": 1})) == 2)
 	_ok("…y +1 por línea de cualquier orientación (1 horizontal + 2 verticales = 5)", GlifoSuelo.largo_tramo(Hechizo.construir(rune, {"suelo": 1, "flecha": 1, "linea_x": 1, "linea_z": 2})) == 5)
 	_ok("el tope: nunca más de %d casillas (con 9 líneas)" % GlifoSuelo.TRAMO_MAX_CAS, GlifoSuelo.largo_tramo(Hechizo.construir(rune, {"suelo": 1, "flecha": 1, "linea_x": 9})) == GlifoSuelo.TRAMO_MAX_CAS)
-	_ok("tierra + suelo SIN flecha no es un tramo; con otro elemento la flecha se ignora (cuestión abierta)", not GlifoSuelo.es_tramo(Hechizo.construir(rune, {"suelo": 1})) and not GlifoSuelo.es_tramo(Hechizo.construir(load("res://nucleo/fire_rune.tres"), {"suelo": 1, "flecha": 1})))
+	_ok("tierra + suelo SIN flecha no es un tramo; con fuego tampoco es un tramo (26/12: la flecha le da un reguero de trampas, no losas)", not GlifoSuelo.es_tramo(Hechizo.construir(rune, {"suelo": 1})) and not GlifoSuelo.es_tramo(Hechizo.construir(load("res://nucleo/fire_rune.tres"), {"suelo": 1, "flecha": 1})))
 	var borde: Vector2i = _primera + _paso * 2
 	var dir := Vector3(_paso.x, 0, _paso.y)
 	colocar_jugador(borde)

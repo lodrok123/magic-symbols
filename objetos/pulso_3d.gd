@@ -77,6 +77,9 @@ static var vetas: Dictionary = {}
 ## Los HUECOS DE ENLACE (fase 3, C2): casillas de una veta cortada que solo conducen mientras haya algo sólido encima (un bloque de tierra de un hechizo: `Terreno3D.altura_en`
 ## ≥ 1). Casilla -> VetaPulso3D que la dibuja. Es el «bloque de enlace» de PLAN_PULSO_RESONANTE §4: un hechizo de tierra tiende el puente que la veta no tiene.
 static var enlaces: Dictionary = {}
+## 26/12/2026 · LOS CHARCOS DE UNA CASILLA VIVA DE AGUA (glifo de Suelo, `GlifoSuelo.SUELO_REAL`): casilla -> cuántas casillas vivas de agua la sostienen. El suelo mojado a secas NO conduce
+## (hay puzles de «nexo mojado» que dependen de ello); la casilla viva sí, como un cable. Se apuntan y se borran ellas mismas, como las vetas.
+static var charcos: Dictionary = {}
 static var _shader_anillo: Shader = null
 
 var origenes: Array = []                 ## Vector2i de salida (el emisor)
@@ -103,7 +106,7 @@ var _acabado: bool = false
 
 ## ¿Conduce el pulso por esta casilla? La corriente de siempre (agua, nexo mojado…) o una veta.
 static func conduce_pulso(c: Vector2i) -> bool:
-	return Terreno3D.en_mapa(c) and (Terreno3D.conduce(c) or vetas.has(c) or enlace_tendido(c))
+	return Terreno3D.en_mapa(c) and (Terreno3D.conduce(c) or vetas.has(c) or enlace_tendido(c) or charcos.has(c))
 
 
 ## ¿Es un hueco de enlace con su bloque puesto? (la tierra levantada encima lo vuelve conductor; 27/10: también un BLOQUE DE PIEDRA empujado encima, `BloqueEmpujable3D`; el de hielo no)

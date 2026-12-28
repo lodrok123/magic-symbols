@@ -6,7 +6,8 @@ extends "res://herramientas/prueba_prevision_reaccion.gd"
 
 const Casillas = preload("res://presentacion/ui/casillas_hechizo.gd")
 const RECETAS: Array = [["flecha"], ["flecha", "flecha"], ["flecha", "repeticion"], ["flecha", "repeticion", "repeticion"], ["linea_z"], ["linea_z", "linea_z"], ["linea_z", "linea_z", "linea_z"],
-	["linea_z", "flecha"], ["linea_z", "repeticion"], ["flecha", "rebote"], ["linea_x"], ["linea_x", "linea_x"], ["buscar", "flecha"]]
+	["linea_z", "flecha"], ["linea_z", "repeticion"], ["flecha", "rebote"], ["linea_x"], ["linea_x", "linea_x"], ["buscar", "flecha"],
+	["flecha", "posicion"], ["flecha", "flecha", "posicion"], ["linea_z", "posicion"]]
 
 
 func _escenario() -> void:

@@ -1893,6 +1893,8 @@ func _vivir(ctx: Dictionary, solidez: float, refleja: bool) -> int:
 	if sigue and not seco:
 		_solidez_sigue(ctx, solidez, refleja)              # R1: la solidez del volumen que viaja se mueve con él (también en un paso sin casillas nuevas)
 	if (ctx["celdas"] as Array).is_empty():
+		if sigue and not seco:
+			_plantar_muro(ctx)                                 # 27/12/2026: el último paso casi nunca gana casillas nuevas
 		return 0
 	if CONTACTO_V2.has(String(ctx["estado"])) or vuelta:
 		_contacto(ctx, GRUPOS_CONTACTO + [GRUPO_TOCA_AGUA] if String(ctx["estado"]) == "liquido" else GRUPOS_CONTACTO)                                    # R2: en la vuelta TODOS los estados golpean lo que cruzan (en la ida los de zona lo hacen por su pulso)
@@ -1901,6 +1903,8 @@ func _vivir(ctx: Dictionary, solidez: float, refleja: bool) -> int:
 	if seco:
 		return _materia_seca(ctx)
 	var n: int = int(call(String(MATERIA_V2[String(ctx["estado"])]), ctx))
+	if sigue:
+		_plantar_muro(ctx)
 	if solidez > 0.0 and not sigue:
 		var s: Lanzador3D.SolidezV2 = _solidez(ctx, solidez, refleja)
 		# 22/11 (A4 de PLAN_COMBATE, decisión de Pablo: «círculo de tierra alrededor, capa fina; así hay una debilidad en los ataques del suelo o explosiones»): la barrera de tierra
@@ -1913,7 +1917,22 @@ func _vivir(ctx: Dictionary, solidez: float, refleja: bool) -> int:
 	return n
 
 
-const ANILLO_RADIO_K: float = 0.46           ## radio del anillo, en casillas (rodea a la jugadora dentro de su casilla)
+## 27/12/2026: el muro SÓLIDO que viaja y no vuelve «SE PLANTA donde llega» (la regla de `_solidez_sigue`), pero sus bloques conservaban la vida corta de la tanda que los puso y en la
+## última casilla quedaba una solidez sin bloque: un muro invisible. Con esto, en el último paso los bloques de las casillas que ocupa duran lo mismo que la solidez. Solo renueva su reloj (no
+## vuelve a construir): no apila niveles ni cuenta golpes otra vez. Con false, como antes.
+static var MURO_VIAJA_SE_PLANTA: bool = true
+
+func _plantar_muro(ctx: Dictionary) -> void:
+	if not MURO_VIAJA_SE_PLANTA or h.retorna or lanz == null or String(ctx["estado"]) != "solido" or float(ctx["t_ev"]) < float(ctx["fin"]) - 0.001:
+		return
+	var cola: float = maxf(h.persiste + h.permanencia, VIDA_MIN_SOLIDEZ_V2)      # la misma cuenta que `_solidez_sigue`
+	var ocupa: Array = ctx["ocupa"]
+	for b in lanz._bloques:
+		if bool(b.get("v2", false)) and String(b.get("elemento", "")) == String(ctx["elemento"]) and ocupa.has(b["celda"]):
+			b["resta"] = maxf(float(b["resta"]), cola)
+
+
+const ANILLO_RADIO_K: float = 0.46          ## radio del anillo, en casillas (rodea a la jugadora dentro de su casilla)
 const ANILLO_ALTO_U: float = 0.75            ## alto de la capa de tierra
 const ANILLO_GROSOR_U: float = 0.07          ## grosor: capa FINA
 const ANILLO_SUBE_S: float = 0.15            ## lo que tarda en brotar del suelo
@@ -2314,6 +2333,7 @@ func _materia_solido(ctx: Dictionary) -> int:
 			var opc: Dictionary = {"resta": persiste, "color": rune.color.darkened(0.15), "v2": true, "apilar": int(ctx["niveles"]), "elemento": String(ctx["elemento"])}
 			opc["sfx_persistencia"] = true
 			opc["sfx_linaje"] = linaje
+			opc["sobre_cornisa"] = Lanzador3D.POSICION_SOBRE_CORNISA and h.glifos.has("posicion")      # 27/12/2026 (MS-1044): con Posición el bloque se puede levantar encima de una cornisa
 			opc.merge(perfil_solido(cc, ctx))
 			# 19/12/2026 (lámina 0 de tierra_identidad): la tierra no cuaja en el agua, SE HUNDE a la vista (una vez por casilla y hechizo: el muro que viaja pasa por muchas).
 			# 19/12/2026 (lámina 2): sobre la SIMA el muro de tierra cae y la RELLENA: una losa pisable a la cota del borde, que dura lo que una losa del tramo.
@@ -2366,6 +2386,16 @@ static func perfil_solido(c: Vector2i, ctx: Dictionary) -> Dictionary:
 	# (Lo que aplica un proyectil al pararse ya va CENTRADO en el punto, `_celdas_en`: ahí no hay adelanto.)
 	var lz: float = rel.dot(d) - (0.0 if bool(ctx.get("impacto", false)) else Lanzador3D.GeometriaV2.adelanto(g))
 	var lx: float = rel.dot(d.orthogonal())
+	# 27/12/2026 (MS-1021): un muro de ancho PAR en un punto tiene su centro ENTRE sus dos casillas centrales, no en el punto apuntado: sin esto un bloque salía entero y el otro recortado
+	if Lanzador3D.GeometriaV2.es_muro_en_punto(g) and Lanzador3D.GeometriaV2.ancho_muro_casillas(float(g["x"])) % 2 == 0:
+		var c0: Vector2i = Terreno3D.celda_de(o)
+		var fwd: Vector2i = Vector2i(int(signf(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, int(signf(d.y)))
+		var lat := Vector2i(-fwd.y, fwd.x)
+		var medio: Vector2 = Vector2(c0) + Vector2(0.5, 0.5) + Vector2(lat) * (0.5 * Lanzador3D.GeometriaV2.lado_par_muro(Vector2(o.x, o.z) / cas, c0, lat))
+		var rel_m: Vector2 = Vector2(float(c.x) + 0.5, float(c.y) + 0.5) - medio
+		rel = rel_m
+		lz = rel_m.dot(d)
+		lx = rel_m.dot(d.orthogonal())
 	var r2: float = (lx * lx) / (sx * sx) + (lz * lz) / (sz * sz)
 	if r2 <= 0.0001 or (sx <= 0.5 and sz <= 0.5):
 		return {}
@@ -2420,6 +2450,8 @@ func _materia_liquido(ctx: Dictionary) -> int:
 	var volumen: float = Sigils.volumen_agua_v2(ctx["g"])
 	if h.toque:
 		volumen = Sigils.VOLUMEN_AGUA_BASE_V2      # 7/12/2026 (Pablo, D02): el toque de agua echa la cantidad base de siempre (la de la esfera sin glifos), aunque su volumen dibujado cubra la casilla
+		if not h.glifos.is_empty():
+			volumen *= h.potencia                 # 27/12/2026 (MS-1020): el toque con apoyo de Carga echa más agua (`potencia` vale 1 sin Carga). Sin glifos no se toca, tampoco con la sobrecarga
 	if lanz != null and h.solidez > 0.0 and h.glifos_linea() > 0 and not h.viaja:
 		volumen = minf(volumen, lanz.limite_agua_muro)
 	var total: float = volumen * pow(Terreno3D.casilla, 3.0) * float(ctx.get("fraccion", 1.0)) * FACTOR_AGUA_HECHIZO   # R3: copias y tandas reparten el volumen
@@ -2529,6 +2561,11 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	z.dano_periodico = h.dano_periodico
 	if h.toque:
 		z.set_meta("toque", true)
+		# 27/12/2026 (MS-1020): una zona solo lleva la runa, así que su golpe de entrada es el de un hechizo sin glifos y la Carga no pegaría más. El toque cargado guarda su Hechizo para ese golpe (`pulso_plasma`).
+		if h.glifos.has("retardo"):
+			var cargado: Hechizo = h.copiar()
+			cargado.eventos = {}
+			z.set_meta("toque_cargado", cargado)
 	z.set_meta("gesto", Materia.gesto(h))
 	if Lanzador3D.MuroFuego.aplica(h) and not bool(ctx.get("impacto", false)):
 		var pie := z.origen
@@ -2648,7 +2685,7 @@ static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2, solo_cuerpo
 			e.call("receive_damage", Dano.continuo(z.dano_periodico * z.intervalo, r_pulso))
 		else:
 			z.tocados[e.get_instance_id()] = true
-			lanzador._golpear(e, z.rune, d, (e as Node3D).global_position, 0, false, z.origen)
+			lanzador._golpear(e, z.rune, d, (e as Node3D).global_position, 0, false, z.origen, (z.get_meta("toque_cargado") as Hechizo) if z.has_meta("toque_cargado") else null)      # 27/12/2026 (MS-1020)
 	if z.dano_periodico > 0.0 and not z.ajena and not z.sin_dano_propio:
 		var quitado: float = golpe_propio(lanzador, z.celdas, z.elemento, z.edad, not z.avisada_jugadora)
 		if quitado > 0.0:

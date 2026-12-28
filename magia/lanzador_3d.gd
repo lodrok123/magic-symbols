@@ -50,6 +50,9 @@ const ALCANCE_ORIGEN: float = 3.0           ## casillas: radio del anillo que se
 const RADIO_MIN_POSICION: float = 1.0       ## casillas libres alrededor de la jugadora al usar el glifo Posición (solo con POSICION_BAJO_PIES apagado)
 ## 24/12/2026 (Pablo: «Bajo los pies», variante B): con Posición la propia casilla también vale y no hay distancia mínima. false = la regla anterior.
 static var POSICION_BAJO_PIES: bool = true
+## 27/12/2026 (MS-1044, Pablo): con el glifo Posición la casilla apuntada puede ser una CORNISA (muro de agua o de tierra y bloque de tierra se ponen arriba: el bloque se apoya en la cornisa, `construir_tierra`), y al muro
+## de agua, que no levanta terreno, Posición deja de aplicarle las reglas del bloque de tierra. false = la regla anterior.
+static var POSICION_SOBRE_CORNISA: bool = true
 const TOLERANCIA_ALCANCE_U: float = 0.05    ## u: holgura al comparar el origen con el borde del anillo (el origen vivo se recorta justo en el borde)
 const ARRASTRE_MINIMO: float = 0.45        ## casillas: menos que esto es un clic, no un arrastre
 const TIEMPO_MAX_MODO: float = 12.0         ## segundos de reloj: pasado esto se cancela solo
@@ -1138,7 +1141,8 @@ static func receta_de_ficha(ficha: Dictionary, rune: RuneData, tinta_: Tinta = n
 		hechizo.dano *= tinta_.mult_dano(Objetos.elemento_de(rune))
 	# 7/12/2026 (Pablo, D02): fuego o agua sin ningún glifo = TOQUE BÁSICO (casilla de delante, tinta `Dano.TINTA_TOQUE`). Se marca AQUÍ, donde se monta la página, para que el cobro, el libro y la
 	# previsión lean el mismo hechizo. Las recetas montadas a mano (laboratorios, `prueba_filtro_demo`) no pasan por aquí y siguen siendo el volumen pequeño en la mano.
-	if hechizo != null and rune != null and Hechizo.es_toque_de(Objetos.elemento_de(rune), glifos.size()):
+	# 27/12/2026 (MS-1020): y con glifos solo de apoyo (`Hechizo.es_toque_con_apoyo`, con su interruptor) sigue siendo toque.
+	if hechizo != null and rune != null and (Hechizo.es_toque_de(Objetos.elemento_de(rune), glifos.size()) or Hechizo.es_toque_con_apoyo(Objetos.elemento_de(rune), hechizo.glifos)):
 		hechizo.como_toque()
 	return {"receta": receta, "rune": rune, "calidad": calidad, "glifos": glifos, "hechizo": hechizo}      # `rune`: la runa con que se construyó (el derivado, si lo hay)
 
@@ -1188,8 +1192,17 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:
-		salida.append(("Se planta donde apuntas o bajo tus pies" if POSICION_BAJO_PIES else "Se planta en el suelo donde apuntas") if hechizo.glifos.has("posicion") else "Se planta a tus pies")
-		if GlifoSuelo.es_tramo(hechizo):
+		if GlifoSuelo.es_reguero(hechizo):     # 26/12/2026: el reguero no planta la casilla de la jugadora; con Posición empieza en la apuntada
+			salida.append("Empieza en la casilla apuntada" if hechizo.glifos.has("posicion") else "Empieza en la casilla de delante")
+			# 27/12/2026 (MS-1018): la fila de Suelo + Muro va de través y lo dice
+			salida.append(("Fila de través: %d casillas" if GlifoSuelo.es_de_traves(hechizo) else "Reguero: %d casillas hacia donde apuntas") % GlifoSuelo.largo_reguero(hechizo))
+		else:
+			salida.append(("Se planta donde apuntas o bajo tus pies" if POSICION_BAJO_PIES else "Se planta en el suelo donde apuntas") if hechizo.glifos.has("posicion") else "Se planta a tus pies")
+		if GlifoSuelo.es_escalera(hechizo):      # 27/12/2026 (MS-1038)
+			var peldanos: int = GlifoSuelo.peldanos_de(hechizo)
+			var rellano: int = GlifoSuelo.largo_tramo(hechizo) - peldanos
+			salida.append("Escalera: %d %s hacia donde apuntas%s" % [peldanos, "peldaño" if peldanos == 1 else "peldaños", " + %d de rellano" % rellano if rellano > 0 else ""])
+		elif GlifoSuelo.es_tramo(hechizo):
 			salida.append("Tiende suelo: %d casillas hacia donde apuntas" % GlifoSuelo.largo_tramo(hechizo))
 	if hechizo != null:
 		var largo: int = hechizo.longitud_plataforma_tierra()
@@ -2385,7 +2398,7 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	desplaza_mano = Vector3.ZERO
 	_haz_sost = {}
 	_losa_ventana = {}
-	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo):
+	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo) and not GlifoSuelo.es_escalera(hechizo):      # 27/12: la escalera no se monta
 		_abrir_ventana_losa(indice, hechizo, dir)       # 20/12 (F5): volver a pulsar la página monta la losa que te lleva
 	if bool(datos.get("haz_sostenible", false)) and hechizo != null and hechizo.haz and _vivo_reciente != null and is_instance_valid(_vivo_reciente):
 		_abrir_ventana_haz(datos, hechizo, origen, dir, _vivo_reciente)
@@ -2707,6 +2720,10 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 			cs = []
 			for p_s in (GlifoSuelo.plan_tramo(self, hechizo, origen, dir)["pasos"] as Array):
 				cs.append(p_s["c"])
+		elif GlifoSuelo.es_reguero(hechizo):      # 26/12/2026: la fila de trampas del reguero
+			cs = []
+			for p_r in (GlifoSuelo.plan_reguero(self, hechizo, origen, dir)["pasos"] as Array):
+				cs.append(p_r["c"])
 		else:
 			cs = [GlifoSuelo.celda_base(self, hechizo, origen, dir)]      # 6/12: tierra + suelo sin flecha va a la casilla de delante
 	# 7/12/2026 (Pablo, D02): el TOQUE BÁSICO actúa en la casilla de delante: es la que se pinta (la previsión de reacciones ya sale de `HechizoVivo.prever`, que lo ajusta por dentro).
@@ -3548,7 +3565,8 @@ func _solo_agua_bloquea(c: Vector2i) -> bool:
 ## (fuera del mapa, agua o puente, bloqueada, cornisa permanente, encima de la jugadora o de un enemigo) más el tope de altura que se sube (`Jugador3D.MAX_NIVELES_SUBIBLES`), sacada aquí
 ## para poder preguntarla EN SECO antes de cobrar (`rechazo_de_construccion`): sin esto, un sólido que no cabía se rechazaba en silencio con la tinta y la recarga ya gastadas.
 ## `sobre_agua`: el hielo hiela el agua que cubre (marcar_celda) y por eso sí cabe sobre ella; la tierra no.
-func puede_construir_en(c: Vector2i, niveles: int = 1, sobre_agua: bool = false) -> String:
+## 27/12/2026 (MS-1044): `sobre_cornisa` (lo pide el glifo Posición, `POSICION_SOBRE_CORNISA`): la cornisa permanente deja de ser motivo de rechazo; el bloque se apoya encima. El resto, igual.
+func puede_construir_en(c: Vector2i, niveles: int = 1, sobre_agua: bool = false, sobre_cornisa: bool = false) -> String:
 	if not en_mapa(c):
 		return "fuera del mapa"
 	if Terreno3D.es_vacio(c):
@@ -3569,7 +3587,7 @@ func puede_construir_en(c: Vector2i, niveles: int = 1, sobre_agua: bool = false)
 			return "es agua o puente"
 	if bloqueada(c) and not hiela_agua and not _solo_agua_bloquea(c):
 		return "la casilla está ocupada"
-	if Terreno3D.permanentes.has(c):
+	if not sobre_cornisa and Terreno3D.permanentes.has(c):
 		return "hay una cornisa"
 	if jugador != null and bool(jugador.call("ocupa", c)):
 		return "estás encima"
@@ -3603,9 +3621,11 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 		var motivo_p: String = _rechazo_de_posicion(h, origen)
 		if motivo_p != "":
 			return motivo_p
-		if h.solidez > 0.0 and not h.viaja and dir != Vector3.ZERO:
+		# 27/12/2026 (MS-1044): con `POSICION_SOBRE_CORNISA`, el muro que NO levanta terreno (agua: `rune.pisable` false) no pasa por las reglas del bloque (no construye nada: valía igual sin Posición),
+		# y al que sí lo levanta (tierra) la cornisa deja de rechazarlo. Lo demás sigue: «estás encima» (24/12, `prueba_posicion_pies` 1c), «hay un enemigo», el agua.
+		if h.solidez > 0.0 and not h.viaja and dir != Vector3.ZERO and (rune.pisable or not POSICION_SOBRE_CORNISA):
 			for c in GeometriaV2.celdas(h.geo(), Vector2(origen.x, origen.z), Vector2(dir.x, dir.z), Terreno3D.casilla):
-				var motivo: String = puede_construir_en(c, h.niveles)
+				var motivo: String = puede_construir_en(c, h.niveles, false, POSICION_SOBRE_CORNISA)
 				if motivo != "":
 					return motivo
 	if not h.solido_quieto:
@@ -3641,7 +3661,8 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	var c: Vector2i = celda_de(origen)
 	if h.es_plataforma_tierra():
 		return _rechazo_anclaje_tierra(c)
-	return puede_construir_en(c, h.niveles, rune.deja == "helado")
+	# 27/12/2026 (MS-1044): el bloque quieto con Posición se puede poner encima de una cornisa.
+	return puede_construir_en(c, h.niveles, rune.deja == "helado", POSICION_SOBRE_CORNISA and h.glifos.has("posicion"))
 
 
 ## ¿Vale el punto señalado con el glifo Posición? "" = sí. La única copia de la regla: distancia, alcance, suelo libre y línea de visión.
@@ -3975,15 +3996,18 @@ func hay_tierra_en(c: Vector2i) -> bool:
 ## sólido ni encima de alguien.
 ## `opc` (R2, solo lo pasa la materia V2; vacío = como siempre): resta (s que dura), color, apilar (bloques máx. en la casilla), v2 (no cuenta para
 ## el tope FIFO de MAX_NIVELES_TIERRA: un volumen entero no debe borrar la tierra que ya había).
+## 27/12/2026 (MS-1044): sobre_cornisa (bool, lo pone la materia V2 con Posición) deja construir encima de una cornisa; la entrada guarda en `base` los niveles permanentes sobre los que se apoya.
 func construir_tierra(c: Vector2i, dibujar: bool = true, opc: Dictionary = {}) -> bool:
-	if puede_construir_en(c) != "":
+	var sobre_cornisa: bool = bool(opc.get("sobre_cornisa", false))
+	if puede_construir_en(c, 1, false, sobre_cornisa) != "":
 		return false
+	var base: int = int(Terreno3D.permanentes.get(c, 0)) if sobre_cornisa else 0      # 27/12/2026 (MS-1044)
 	var entrada: Dictionary = {}
 	for b in _bloques:
 		if (b["celda"] as Vector2i) == c:
 			entrada = b
 	if entrada.is_empty():
-		entrada = {"celda": c, "niveles": 0, "nodos": [], "resta": float(opc.get("resta", DURACION_TIERRA)), "v2": bool(opc.get("v2", false)), "elemento": String(opc.get("elemento", "tierra"))}
+		entrada = {"celda": c, "niveles": 0, "nodos": [], "resta": float(opc.get("resta", DURACION_TIERRA)), "v2": bool(opc.get("v2", false)), "elemento": String(opc.get("elemento", "tierra")), "base": base}      # 27/12/2026 (MS-1044): `base`
 		_bloques.append(entrada)
 	elif int(entrada["niveles"]) >= int(opc.get("apilar", MAX_TIERRA_APILADA)):
 		entrada["resta"] = float(opc.get("resta", DURACION_TIERRA))
@@ -4029,7 +4053,8 @@ func construir_tierra(c: Vector2i, dibujar: bool = true, opc: Dictionary = {}) -
 	var facetado: bool = dibujar and VfxTierra.vestir_bloques and not es_hielo and not toy_tierra       # 21/10: GANCHO de dibujo (VFX de tierra): 4 trozos facetados que emergen en vez de la caja (no al hielo)
 	mi.visible = dibujar and not facetado and not toy_tierra   # con el anillo de tierra dibujado encima, el bloque es solo colisión
 	bloque.add_child(mi)
-	var centro: Vector3 = centro_de(c, Terreno3D.alto_suelo + Terreno3D.ALTO_NIVEL * (float(n) - 0.5))
+	# 27/12/2026 (MS-1044): la altura del nodo cuenta la cornisa sobre la que se apoya (`base`).
+	var centro: Vector3 = centro_de(c, Terreno3D.alto_suelo + Terreno3D.ALTO_NIVEL * (float(int(entrada.get("base", 0)) + n) - 0.5))
 	bloque.position = centro - Vector3(0, Terreno3D.ALTO_NIVEL * 0.6, 0)
 	mundo.add_child(bloque)
 	if bool(opc.get("sfx_persistencia", false)):
@@ -4135,23 +4160,28 @@ func _deshacer_bloque(b: Dictionary) -> void:
 
 
 ## alturas[c] = lo más alto entre lo permanente, la tierra y las columnas de esa casilla.
+## 27/12/2026 (MS-1044): cada bloque cuenta su `base` (la cornisa en la que se apoya). `alturas_temporales` guarda los niveles PROPIOS de la tierra, sin la base (así el dibujo saca la cota del suelo real).
 func _recalcular(c: Vector2i) -> void:
 	var n: int = int(Terreno3D.permanentes.get(c, 0))
 	var n_tierra: int = 0                   # 6/11 (422): lo que debe a la tierra temporal (bloques de tierra, no de hielo, y columnas): solo lo lee el dibujo
+	var tope_tierra: int = 0                # 27/12/2026 (MS-1044): la cota más alta de la tierra (con su base)
 	for b in _bloques:
 		if (b["celda"] as Vector2i) == c:
-			n = maxi(n, int(b["niveles"]))
+			var cota: int = int(b.get("base", 0)) + int(b["niveles"])
+			n = maxi(n, cota)
 			if String(b.get("elemento", "tierra")) != "hielo":
 				n_tierra = maxi(n_tierra, int(b["niveles"]))
+				tope_tierra = maxi(tope_tierra, cota)
 	for k in _columnas:
 		if (k["celda"] as Vector2i) == c:
 			n = maxi(n, int(k["niveles"]))
 			n_tierra = maxi(n_tierra, int(k["niveles"]))
+			tope_tierra = maxi(tope_tierra, int(k["niveles"]))
 	if n <= 0:
 		Terreno3D.alturas.erase(c)
 	else:
 		Terreno3D.alturas[c] = n
-	if n_tierra > 0 and n_tierra >= n:
+	if n_tierra > 0 and tope_tierra >= n:
 		Terreno3D.alturas_temporales[c] = n_tierra
 	else:
 		Terreno3D.alturas_temporales.erase(c)
@@ -4601,6 +4631,10 @@ class MuroFuego:
 		if normal.is_zero_approx():
 			normal = Vector3.RIGHT
 		centro = pie + normal * maxf(GeometriaV2.adelanto(h.geo()), 0.0) * cas
+		# 27/12/2026 (MS-1021): un muro en un punto va centrado en la casilla apuntada (la de sus casillas), no en el punto exacto ni adelantado
+		var en_punto: bool = GeometriaV2.es_muro_en_punto(h.geo())
+		if en_punto:
+			centro = Terreno3D.centro_de(Terreno3D.celda_de(pie), pie.y)
 		if h.semieje_z > h.semieje_x:
 			normal = normal.cross(Vector3.UP)
 		elif GeometriaV2.MURO_A_REJILLA and GeometriaV2.ancho_muro_casillas(h.semieje_x) % 2 == 0:
@@ -4610,6 +4644,8 @@ class MuroFuego:
 			var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
 			var lado: int = GeometriaV2.lado_par_muro(Vector2(pie.x, pie.z) / cas, c0, lat)
 			var cf: Vector2i = c0 + fwd * maxi(1, roundi(GeometriaV2.adelanto(h.geo())))
+			if en_punto:
+				cf = c0                                    # 27/12/2026 (MS-1021): antes lo adelantaba una casilla
 			lado = GeometriaV2.lado_libre_muro(Vector2(pie.x, pie.z) / cas, c0, lat, cf, GeometriaV2.ancho_muro_casillas(h.semieje_x))      # 28/12: si ahí hay pared, hacia el lado libre
 			centro = Terreno3D.centro_de(cf, pie.y) + Vector3(lat.x, 0.0, lat.y) * (0.5 * lado * cas)
 			normal = Vector3(fwd.x, 0.0, fwd.y)

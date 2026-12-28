@@ -212,7 +212,9 @@ static func _avisos(h: Hechizo, glifos: Dictionary, tipo: String, variante: Dict
 		a.append("Buscar no hace nada: no hay enemigos")
 	if int(glifos.get("raido", 0)) > 0:
 		a.append("Pulso no cambia nada en esta sala")
-	if int(glifos.get("altura", 0)) > 0 and tipo not in ["pilar", "columna"]:
+	if GlifoSuelo.es_escalera(h):
+		a.append("La escalera del juego no se simula en esta sala")      # 27/12/2026 (MS-1038)
+	elif int(glifos.get("altura", 0)) > 0 and tipo not in ["pilar", "columna"]:
 		a.append("Altura no hace nada en %s" % String(TIPOS[tipo]["nombre"]).to_lower())
 	if int(glifos.get("flecha", 0)) > 0 and tipo in ["losa", "trampa"]:
 		a.append("Flecha no hace nada en la trampa")
