@@ -19508,3 +19508,14 @@ Pablo: «Guárdalo». El trabajo es del 27/12 (entrada «Loberno rehecho desde l
 - **Fuera de git:** las capturas de `docs/conceptos/loberno/juego/` (90 MB); se rehacen con `herramientas/captura_loberno_fraga.gd`.
 - **Pruebas**, sobre la copia de trabajo, que lleva también el balance y el hondero sin confirmar: 0 fallos en `prueba_compila`, `prueba_loberno_salto`, `prueba_pulido_animaciones`, `prueba_lab_gato_marcha`, `prueba_haz_loberno_02`, `prueba_ptcombate2` y `escenario_bosque_01`. `prueba_marcha_animales`, los mismos 6 de patrulla que el 27/12.
 - **SIN JUGAR** (MS-1085).
+
+## 29/12/2026 · Goblin hondero: combate y sala de prueba
+
+Pablo, sobre la sala «Combate III» de Codex: «mira esta sala. Analiza los combates para ver si son aprovechables», y después: «El hondero corregido. Sala de prueba en el juego: cambia de puesto y cae de tres maneras».
+
+- **Qué cambia:** `enemigos/hondero_ia.gd` (por `ia_propia`, sin tocar `combate_3d.gd`), pieza de mapa `hondero … puestos=x,y+x,y`, clave `dy` en `decorado` (hunde la pieza, no la deforma) y la sala `PtHondero`, fuera de la ruta. Tira sus piedras por encima de la cobertura; cambia de puesto tras 2 tiros, tras un golpe, si pierde la cobertura o si ella se acerca.
+- **Qué se corrige de la de Codex:** allí estaba fijo, solo caía con Rebote (ventana de 4–6°), la piedra atravesaba muros y las señales eran amarillas. No se ha copiado su código.
+- **Medido:** Rebote, ventana de 11–14° según el puesto. Corriendo, Buscar 7 de 8 y la flecha recta 0 de 8. Parado y a cubierto, la recta no le da desde y=5..8. Del círculo fijo al impacto, 1,27 s. Partidas automáticas (no esquiva y se le repone la vida): Rebote 94 s, Buscar 103 s, quemar setos 49 s.
+- **La llama:** una flecha de fuego quitaba 139: 11 del golpe, 18 de quemadura y 110 del fuego del SUELO bajo él (11 pulsos de 10). El hondero se la apaga a los 0,75 s y pisa la del suelo; así basta con VIDA 75 (dos flechas no lo matan, tres sí). El resto de goblins sigue igual. Si se enciende el tope de llama del balance R1, hay que volver a medirlo.
+- **Pruebas:** 0 fallos en `prueba_hondero` (partes 1–4 y partidas a, b, c), `prueba_compila`, `prueba_piedra_honda`, `prueba_honda_colgante` y `prueba_bd`, sobre la copia de trabajo, que lleva también el balance sin confirmar. Ajenos: `prueba_puzle_condiciones` da 4 SCRIPT ERROR (`presentacion/brocal_piedra_3d.gd:22`); `prueba_generador_objetos` y `prueba_generados_al_dia` siguen en cuarentena.
+- **SIN JUGAR.** Se ve en `tools\probar_hondero.cmd`. Lo flojo: tras los setos casi no se le ve hasta que arden; solo tira si está en pantalla; la cámara A lleva ajustes propios de esta sala; el sonido del disparo es el del arco.

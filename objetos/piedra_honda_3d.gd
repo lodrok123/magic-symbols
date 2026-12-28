@@ -33,6 +33,7 @@ var desde: Vector3 = Vector3.ZERO
 var hasta: Vector3 = Vector3.ZERO      ## punto del suelo al que va
 var alto: float = 0.0
 var escala: float = 1.0
+var dura_pedida: float = -1.0          ## s de vuelo que pide quien la tira (< 0 = según la distancia)
 var malla: Mesh = null
 var choca_en: Dictionary = {}          ## lo de Choques.muro_en_vuelo ({} = llega sin tocar nada)
 var fase: int = VUELO
@@ -51,9 +52,10 @@ var _a: Vector3 = Vector3.ZERO         ## origen y final (en el suelo) del tramo
 var _b: Vector3 = Vector3.ZERO
 
 
-## Crea la piedra bajo `padre`. `desde` = centro del que sale; `hasta` = punto del suelo; `alto` < 0 = según la distancia.
-static func lanzar(padre: Node3D, desde_: Vector3, hasta_: Vector3, malla_: Mesh, material: Material, escala_: float, alto_: float = -1.0) -> Node3D:
+## Crea la piedra bajo `padre`. `desde` = centro del que sale; `hasta` = punto del suelo; `alto` < 0 = según la distancia; `dura` < 0 = a `VEL` u/s.
+static func lanzar(padre: Node3D, desde_: Vector3, hasta_: Vector3, malla_: Mesh, material: Material, escala_: float, alto_: float = -1.0, dura_: float = -1.0) -> Node3D:
 	var p: Node3D = (load("res://objetos/piedra_honda_3d.gd") as GDScript).new()
+	p.dura_pedida = dura_
 	p.name = "PiedraHondaVuelo"
 	p.desde = desde_
 	p.hasta = hasta_
@@ -75,7 +77,7 @@ func _ready() -> void:
 	add_child(cuerpo)
 	_puntos = malla.get_faces()
 	var d := Vector3(hasta.x - desde.x, 0.0, hasta.z - desde.z)
-	_dura = maxf(0.05, d.length() / VEL)
+	_dura = maxf(0.05, dura_pedida if dura_pedida > 0.0 else d.length() / VEL)
 	if d.length() > 0.001:
 		_dir = d.normalized()
 	_q = Basis(Vector3.UP, atan2(-_dir.z, _dir.x)).get_rotation_quaternion()     # el largo (X) en la marcha

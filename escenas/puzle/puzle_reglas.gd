@@ -374,7 +374,7 @@ func _cumple(id: String, cond: String) -> bool:
 		return pz.has_meta("consumido")          # 7/12: el seto se libera al consumirse; lo apunta la señal `consumido` (ver `_crear`, «seto»)
 	if pz == null or not is_instance_valid(pz.nodo):
 		return false
-	if pz.tipo == "goblin" and pz.nodo is Combate3D:
+	if pz.tipo in ["goblin", "hondero"] and pz.nodo is Combate3D:
 		return _estado_goblin(pz.nodo as Combate3D, cond)
 	var c: Array = (CONDICIONES[pz.tipo] as Dictionary)[cond]
 	var valor: Variant = pz.nodo.get(String(c[0]))      # 25/12: `crujiendo` / `soga_entera` solo las tienen algunas compuertas

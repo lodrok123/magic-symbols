@@ -132,11 +132,11 @@ func _mirar() -> void:
 
 
 ## Echa a volar la piedra de la mano hasta `hasta` (global, en el suelo), colgada de `padre`. Sale del hueso aunque el clip ya la haya escondido (solo se usa su origen).
-func soltar(padre: Node3D, hasta: Vector3) -> Node3D:
+func soltar(padre: Node3D, hasta: Vector3, dura: float = -1.0, alto: float = -1.0) -> Node3D:
 	var v: int = maxi(variante, 0)
 	var hueso: Transform3D = sk.global_transform * sk.get_bone_global_pose(_hueso)
 	# El centro de la piedra respecto al hueso, con la base del hueso sin escala (la de la pose puede ser ya 0,001).
 	var giro := Basis(sk.get_bone_global_pose(_hueso).basis.get_rotation_quaternion())
 	var desde: Vector3 = hueso.origin + sk.global_transform.basis * (giro * en_mano.position)
 	var escala: float = sk.global_transform.basis.get_scale().x * en_mano.transform.basis.get_scale().x
-	return Vuelo.lanzar(padre, desde, hasta, mallas()[v], material, escala)
+	return Vuelo.lanzar(padre, desde, hasta, mallas()[v], material, escala, alto, dura)
