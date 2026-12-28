@@ -19182,3 +19182,12 @@ Pablo: «Suelo y Carga. Te propongo salas que los practiquen, sin tocar los mapa
 - **Reglas propuestas, sin decidir:** el fuego del suelo salta con lo que se mueve solo; un hogar arde mientras tenga fuego de Suelo; un golpe con 2 Cargas vale por dos calores.
 - **De paso, sin corregir:** `nucleo/textos_objetos.gd:153` dice que Carga da +20 % de tamaño y +25 % de daño; el juego da ×1,69 y ×1,5.
 - **Pruebas:** ninguna; no cambia código del juego. La tanda abre en el laboratorio sin errores. **SIN JUGAR.** En este portátil falta Pillow, así que las láminas se pintaron con un sustituto temporal; el guion del repo es el normal.
+
+## 28/12/2026 · Gatipedro: temblor y sal validados, y tres dudas cerradas
+
+Pablo, tras jugarlo: el temblor al huir y la sal, «los dos bien».
+
+- **MS-1047, goteo:** se queda como está; un goteo entero duerme a Mid si no sale del círculo.
+- **MS-1072, galería de la cueva:** se queda la raya de sal; los cinco gatos no salen de su sala.
+- **MS-1048, nivel `TerraFina`:** «Esta parte ahora enseña a usar el escenario. Posiblemente los gatipedros vayan un pelín antes de la cueva pero de momento los dejamos ahí». No se toca nada.
+- **MS-1046, láminas:** pide rehacer el estornudo, la copia, la sal y la jaula. La captura, la cola, el vientre, el cuerno y la marcha no los ha pedido. En marcha.
