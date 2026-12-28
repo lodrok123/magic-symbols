@@ -19425,3 +19425,11 @@ Pablo: «Goblin y aviso / El goblin corre también cuando te ve, y el aviso espe
 ## 28/12/2026 · El cebo: la espera de 5 s del goblin se queda
 
 Pablo: «Se queda / Lo dejo como está» (MS-1097). Sin cambios en el juego; apuntado en `docs/DECISIONES_VIGENTES.md`. La sala sigue pendiente de que la vuelva a jugar.
+
+## 28/12/2026 · Cueva de Terra Fina: Pablo valida las dos salas dedicadas
+
+Pablo, a «¿Se quedan las dos salas así?» (MS-1104): «Se quedan».
+
+- La vena recta (haz) y Las raíces de dos (muro) quedan como están montadas en `2a2b446d9`, con la boca de la arena de dos casillas y la regla del muro hacia el lado libre. Solo documentos: no se toca el juego.
+- Sigue pendiente la hoja maestra, desde el sobremesa, y quedarse con lo de aquí al fusionar con GitHub (entrada anterior de estas salas).
+- En los registros de este PC no hay una partida suya en estas salas: si algo no se entiende al jugar la cueva entera, se retoma aquí.
