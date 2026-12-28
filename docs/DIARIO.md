@@ -19421,3 +19421,7 @@ Pablo: «Goblin y aviso / El goblin corre también cuando te ve, y el aviso espe
 - **Se queda:** la solución que encontró Pablo (Flecha ×2 + Rebote desde cerca de la reja, sin goblin).
 - **Pruebas:** 0 fallos en `prueba_gond_cebo` (dos apartados nuevos, 10 y 11), `prueba_compila`, `prueba_pt_cebo`, `prueba_enganche_logros`, `prueba_ia_goblin_guerrero` y `prueba_reintento_jefes`; antes del ajuste de los 5 s, también en `prueba_gondemunde_peleas` y `prueba_reparto_cofres`. Ajeno: `prueba_logros`, 53 bien y errores de script de `brocal_piedra_3d.gd:22` (MS-1069). Pasadas con cambios sin confirmar de otras sesiones en `enemigos/`.
 - **SIN JUGAR** lo nuevo. `tools\probar_gondemunde.cmd cebo`.
+
+## 28/12/2026 · El cebo: la espera de 5 s del goblin se queda
+
+Pablo: «Se queda / Lo dejo como está» (MS-1097). Sin cambios en el juego; apuntado en `docs/DECISIONES_VIGENTES.md`. La sala sigue pendiente de que la vuelva a jugar.
