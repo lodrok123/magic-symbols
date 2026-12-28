@@ -1,6 +1,6 @@
 # Salas para practicar Suelo y Carga (28/12/2026)
 
-Propuesta de Claude, pendiente de Pablo. **No hay ningún mapa ni código del juego tocado.** Láminas en el laboratorio de conceptos: `tools\revisar_conceptos_suelo_y_carga.cmd`.
+Propuesta de Claude, pendiente de Pablo salvo la sala 4, que pidió montar en una sala de prueba aparte (28/12). **No hay ningún mapa de la ruta ni código del juego tocado.** Láminas en el laboratorio de conceptos: `tools\revisar_conceptos_suelo_y_carga.cmd`.
 
 ## Por qué
 
@@ -84,7 +84,15 @@ Un pasillo de una casilla: goblin a un lado, brasero de pared en medio y reja al
 - **Solución:** dejar el fuego junto al brasero, correr a la reja y que el goblin lo pise.
 - **Con Carga:** con 2 cae al pisarlo, y el brasero prende igual.
 - **No basta:** encenderlo a mano, porque hay 6 casillas hasta la reja.
-- **Trampa prevista:** si el goblin muere antes, no queda mecha. Un nido tiene que soltar otro. Y la reja, una vez pasada, se queda abierta.
+- **Trampa prevista:** si el goblin muere antes, no queda mecha. El nido no sirve para reponerlo: solo suelta plumas.
+
+**Montada el 28/12 en la sala de prueba `PtCebo`** (`tools\probar_cebo.cmd`), fuera de la ruta y sin reglas nuevas. Sin jugar. Lo que cambió al medirla:
+
+- El pasillo hace un recodo, con el brasero a una casilla de él. En recto, una Flecha desde la casilla 8 lo encendía y daba tiempo a pasar.
+- Un vigía (`carga=si`) lanza al goblin en cuanto ella llega al brasero. El goblin anda a 1,15 casillas/s y se rinde a los 6 s: su sitio tiene que quedar a unas 6 casillas del fuego, no a 7.
+- **Otra solución, sin tapar:** Flecha + Buscar desde la casilla anterior al recodo, y correr. Vale también sin goblin.
+- La reja se queda abierta al abrir el cofre, no al pasar.
+- **Pendiente si va a la ruta:** el vigía solo lanza al goblin una vez. Si el primer intento falla y el goblin vuelve a su sitio, repetir el truco ya no da tiempo. En la sala de prueba lo arregla Alt+F6.
 - **Por qué ahí:** Gondemunde tiene 22 puzles y 3 combates; en toda la ruta, las salas que mezclan las dos cosas son un 6 %.
 
 ## Orden recomendado
@@ -99,4 +107,4 @@ El texto de Carga en el libro (`nucleo/textos_objetos.gd:153`) dice «un 20 % m�
 
 ## Sin comprobar
 
-Nada de esto se ha jugado. Quedan por medir la velocidad del goblin en la sala 4, si el Haz a lo largo del raíl llega a prender el espantajo y cada cuánto lo moja la lluvia.
+Nada de esto se ha jugado. Quedan por medir si el Haz a lo largo del raíl llega a prender el espantajo y cada cuánto lo moja la lluvia.

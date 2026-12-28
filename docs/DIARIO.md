@@ -19231,3 +19231,15 @@ Pablo eligió qué rehacer de MS-1046: «Estornudo, Copia de la pesadilla, Sal y
 - **Lo que queda distinto de las láminas, con su causa:** tabla al final de `docs/conceptos/gatipedro/PLAN_PASADA2.md`.
 - **Pruebas:** 0 fallos en las cinco del Gatipedro, `rf10_presentacion`, `cobertura_vapor` y `quimica_agua`; tras 5 estornudos y 5 copias no queda ningún nodo vivo. `prueba_gatipedro_sal` falló una vez esta mañana («el segundo contacto no suma miedo») y después ha pasado cinco veces seguidas: posible intermitente. Ajeno: `prueba_compila` da 1 (`pt_vibora_diana.gd`, MS-1091). Pasadas con un cambio de otra sesión en `gatopedro_3d.gd`, que no va en este commit.
 - **SIN JUGAR.** Se ve en `tools\probar_gatipedro.cmd`.
+
+## 28/12/2026 · «El cebo», montado en la sala de prueba PtCebo
+
+Pablo: «El cebo — Lo monto en una sala de prueba aparte, sin reglas nuevas ni tocar la ruta».
+
+- **Qué hay:** `mundo/datos_nivel/mapas/PtCebo.txt`, `escenas/PruebaPtCebo.tscn`, `escenas/cebo_prueba.gd` (panel, Alt+F6 repone la sala y desbloquea Suelo, Carga, Rebote y Buscar sin escribir en la partida) y `tools\probar_cebo.cmd`. Equipo de `ruta_demo:GondCasas`. Cámara abierta (`zoom_camara = 18`): con la normal no se ven a la vez el goblin y la reja.
+- **Solución:** fuego + Suelo junto al brasero, correr a la reja; el goblin lo pisa y la explosión enciende el brasero 2 s. Llega con al menos 1,2 s de sobra, tarde entre 0,3 y 3,5 s en lanzar y salga el goblin de donde salga en su patrulla.
+- **Otra solución, sin tapar** (criterio del 22/12): Flecha + Buscar desde (9,4) y correr. Vale sin goblin.
+- **Por qué esa forma:** en pasillo recto, una Flecha a mano daba tiempo a pasar. Con el brasero en el mismo recodo, el goblin recortaba la esquina y se saltaba la casilla del fuego por 0,05. Con el goblin a 7 casillas, según dónde lo pillara la patrulla se rendía por el camino: sin ventana no salía, porque a más de 16 u y fuera de cámara duerme y no patrulla.
+- **Lo flojo:** el vigía lanza al goblin una sola vez; si falla el primer intento y vuelve a su sitio, repetir el truco no da tiempo (medido, andando y corriendo). Y «¡Puzle resuelto!» sale al abrirse la reja, antes de pasar: es la regla general de `puzle_reglas.gd`.
+- **Pruebas:** 0 fallos en `prueba_pt_cebo` (35) y `prueba_pt_cebo_patrulla` (22); con `dura=0.5` caen las soluciones y con `dura=3.5` los atajos. `prueba_compila` da 1 ajeno: `escenas/pt_vibora_diana.gd:144` (MS-1091).
+- **SIN JUGAR.** Capturas en `docs/capturas/cebo/` (git las ignora: solo en el portátil).
