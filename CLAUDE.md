@@ -47,5 +47,8 @@ Esta página se carga en todas las sesiones, así que solo lleva lo que vale sie
 - **`probar-godot`**: antes de lanzar cualquier prueba o captura, o de interpretar un fallo.
 - **`cerrar-tarea`**: al terminar cualquier trabajo que haya cambiado archivos, antes de dar el resumen final.
 - **`lamina-a-resultado`**: cuando Pablo mande una lámina para construirla (modelo, animación, VFX) o pida otra pasada porque no se parece.
+- **`rig-de-glb`**: para poner huesos, pesos, ropa o clips a un modelo, o si uno se deforma al moverse.
+- **`puzles`**: antes de idear, cambiar o montar un puzle, una sala o un mecanismo.
+- **`mirar-playtest`**: cuando Pablo haya jugado algo, pase un vídeo o cuente cómo le ha ido.
 
 Un aviso automático recuerda la skill que toca según el mensaje (`.claude/hooks/avisos.json`; si se añade una skill, se añade ahí su línea). Un freno bloquea las pruebas de Godot lanzadas a mano y el `git commit` o `git add -A` normales: sigue lo que dice su mensaje. Prueba de los dos: `python tools\prueba_avisos.py`.

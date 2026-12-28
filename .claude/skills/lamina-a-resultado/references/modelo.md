@@ -69,11 +69,7 @@ De la escultura a malla de juego con UV y texturas de color y normales. Compara 
 
 ## 7. Esqueleto
 
-- **Bípedo:** 65 huesos `mixamorig`, los mismos de la familia, para heredar los clips. Punto de partida: `riggear` de `tools/autorig_tendera.py`, o `herramientas/blender/asesino/rig.py`.
-- **Cuadrúpedo:** esqueleto Wolf con cada hueso recolocado en la anatomía nueva: `herramientas/rig/rigar_jabali.py`, o `herramientas/blender/loberno/rig.py`. Copiarlo sin recolocar estira la malla.
-- Los pesos automáticos de Blender dan 0 en mallas con piezas sueltas. Un GLB de Meshy hecho desde una lámina de vistas puede traer varios modelos en una sola malla: sepáralos primero.
-- Clips que falten: UAL y Mixamo para oficios y gestos, Kimodo para cuerpo entero. Búscalos antes de animar a mano.
-- Comprueba las posturas extremas (correr, golpear, caer) y mide dónde se estira.
+Es otra skill: carga `rig-de-glb` antes de poner un solo hueso (esqueleto por familia, pesos, clips, ropa y comprobaciones). Dale el contrato de medidas: la tabla de articulaciones ya la tienes, y así no hay que estimarlas.
 
 ## 8. Meterlo en el juego
 

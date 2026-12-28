@@ -19261,3 +19261,15 @@ Pablo: «ok añade esas y hazme un resumen de las demás para ver si encajan».
 - **Qué cambia:** `.claude/hooks/avisos.json` recuerda también `code-review`, `simplify`, `xlsx`, `pptx`, `deep-research`, `consolidate-memory`, `explain-usage` y `fewer-permission-prompts`. Son skills que ya trae Claude; aquí solo se añade el aviso.
 - **Medido con 543 mensajes suyos:** saltan en 9 (3 de revisar código, 4 de limpiarlo, 2 de otros juegos); las otras cinco, en ninguno, porque casi no habla de eso.
 - **Pruebas:** `python tools\prueba_avisos.py`, 109 casos, 0 fallos. La prueba ahora lee todas las skills que salen, no solo las tres primeras.
+
+## 28/12/2026 · Skills de puzles, playtest y rig de GLB, con su herramienta cada una; avisos de loop y dataviz
+
+Pablo: «ok prepara las siguientes skills utiles. Diria que la de loop y dataviz son utiles.»
+
+- **Qué cambia:** tres skills nuevas en `.claude/skills/`: `puzles` (idear, laboratorio de conceptos, montar; `references/fichas.md` dice cómo se comporta hoy cada forma y cada objeto), `mirar-playtest` y `rig-de-glb`. Herramientas: `tools/tanda_puzles.py`, `tools/playtest.py` y `herramientas/rig/comun/rig.py`. Avisos automáticos para las tres y para `loop` y `dataviz`.
+- **También:** `comprobar_puzles_agua` y `matriz_dominio_puzles` aceptan `+catalogo=<carpeta>`, para medir una plantilla sin meterla en el juego. `tablero.py ver` ya no se rompe con imágenes guardadas solo con el nombre.
+- **Por qué así:** en el portátil no están Pillow, openpyxl ni cv2, así que las láminas salen con Edge y las hojas de vídeo con Blender. Cada skill se ensayó con un caso real y se corrigió con lo que falló.
+- **Ensayos:** puzles, dos ideas de Buscar para el Bosque 02 (solo ensayo, no son una propuesta). Playtest, la partida de PtGatipedro del 28/12 09:28 (18 toques, 7 dieron). Rig, Doña Comba desde su GLB de Meshy: con reglas de falda y bolso, «brazos arriba» 136 aristas estiradas (la aprobada, 151).
+- **Pruebas:** 0 fallos en `prueba_avisos` (124), `prueba_tanda_puzles` (73), `prueba_playtest` (50), `prueba_rig` y `comprobar_puzles_agua` con `gotera_brasero`. Ajeno: `prueba_compila` da 1 en `escenas/pt_vibora_diana.gd:144`, porque `_arco_cercano` ha cambiado de firma en `enemigos/combate/combate_danio.gd`, que otra sesión tiene sin confirmar.
+- **Visto de paso, sin tocar:** de las reglas del 22/12 solo está montado el peso de caja y jarrón; la cera sigue pidiendo haz mantenido y una llama no prende lo que toca (MS-875). `tools/autorig_anciano_sumicio.py` ya no reproduce el `anciano_sumicio.glb` del juego: no regenerarlo sin comparar.
+- **Flojo:** las articulaciones se estiman para goblins; hombro y codo fallan hasta un 9 % y se corrigen a mano. Ningún rig de la herramienta común se ha visto en Godot. En `playtest.py`, «dio a algo» no está contrastado con haces mantenidos.

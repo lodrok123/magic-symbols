@@ -327,6 +327,7 @@ def o_ver(a):
     if t.get("nota"):
         print("\nNota:\n%s" % t["nota"])
     for i in t.get("imagenes") or []:
+        i = i if isinstance(i, dict) else {"archivo": i}  # las hay guardadas solo con el nombre
         print("Imagen: tablero\\imagenes\\%s (%s)" % (i.get("archivo"), i.get("nombre", "")))
     for c in t.get("comentarios") or []:
         print("\n[%s · %s]\n%s" % (c.get("autor", "—"), c.get("fecha", ""), c.get("texto", "")))

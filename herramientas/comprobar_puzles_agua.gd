@@ -4,6 +4,9 @@ extends "res://herramientas/catalogo_jugar.gd"
 ## tarda. Una plantilla nueva se valida escribiendo unas líneas en su .txt: no hay código nuevo. Cada prueba recarga el mapa (lo resuelto no se deshace).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/comprobar_puzles_agua.gd            (todas las plantillas con pruebas)
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/comprobar_puzles_agua.gd -- puente_aliviadero   (solo esa; admite varias)
+##   ... -- gotera_copia +catalogo=C:/ruta/a/una/carpeta/
+##       28/12: medir una plantilla que aún no está en el juego. Lee las plantillas de esa carpeta (absoluta o res://) EN VEZ DEL catálogo de siempre,
+##       así que allí tienen que estar todas las que se quieran medir. Sin la opción, el catálogo del juego. La heredan las herramientas que extienden esta.
 ## Imprime una línea OK/FALLO por plantilla × solución × ancho con el TIEMPO medido y, al final, una tabla resumen plantilla × solución × ancho. Sale con código 1 si algo falla.
 ##
 ## FORMATO (líneas de comentario de la plantilla, que el generador ignora; documentado también en `catalogo_puzles.gd`):
@@ -75,7 +78,7 @@ func _escenario() -> void:
 	prefijo = "CatComp%d_" % (OS.get_process_id() % 100000)       # 26/11: único por proceso (se pueden lanzar varias pasadas a la vez sin pisarse los mapas temporales)
 	_limpiar()
 	_barrer_restos()
-	var solo: PackedStringArray = OS.get_cmdline_user_args()
+	var solo: PackedStringArray = _catalogo_aparte(OS.get_cmdline_user_args())
 	_guardias = solo.has("+guardias")
 	if _guardias:
 		solo.remove_at(solo.find("+guardias"))
@@ -94,6 +97,22 @@ func _escenario() -> void:
 	_tabla()
 	_limpiar()
 	print("TIEMPO DE PARED: %.0f s" % (Time.get_ticks_msec() * 0.001 - t0))
+
+
+## `+catalogo=<carpeta>` (cabecera): cambia la carpeta de la que se leen las plantillas. Devuelve los argumentos sin esa opción.
+func _catalogo_aparte(args: PackedStringArray) -> PackedStringArray:
+	var resto := PackedStringArray()
+	for a in args:
+		if not a.begins_with("+catalogo="):
+			resto.append(a)
+			continue
+		var d: String = a.trim_prefix("+catalogo=").replace("\\", "/")
+		if not d.ends_with("/"):
+			d += "/"
+		_ok("existe la carpeta de +catalogo: %s" % d, DirAccess.dir_exists_absolute(d))
+		Catalogo.carpeta = d
+		Catalogo.recargar()
+	return resto
 
 
 ## 2/12: si una pasada se mata a medias (cierre de la ventana, fallo de Godot), sus mapas temporales `CatComp<pid>_P<n>` se quedaban para siempre en

@@ -27,7 +27,6 @@
       "\\b(modelo|modelado|modela|modelar)\\b.{0,15}\\b3 ?d\\b",
       "\\b(pasa|pasar|pasalas?|pasalos?|convierte|convertir)\\w*\\b.{0,20}\\ba 3 ?d\\b",
       "\\bmodela(r|lo|la|los|las|do)?\\b",
-      "\\brigea\\w*",
       "\\b(utiliz\\w+|usa|usar|usaria) (este|ese|el siguiente) concept",
       "\\b(crea|crear|prepara|preparar)\\b.{0,30}\\breferencias?\\b",
       "\\b(crea|crear|mejora|mejorar|depura|depurar|rehaz|rehacer|pule|pulir)\\b.{0,30}\\b(modelos?|malla|animacion)\\b",
@@ -39,12 +38,9 @@
       "\\bretoqu\\w+|\\bretoca\\w*",
       "\\b(otra|una) (pasada|ronda|vuelta)\\b.{0,20}\\b(cara|cuerpo|orejas|manos|ropa|color|perfil|frente)",
       "\\b(hocico|orejas|barbilla|tupe|contorno|tunica|capucha)\\b",
-      "\\brigg?e\\w*",
-      "\\bglbs?\\b",
       "\\b(a|como) (esta|la) imagen\\b",
       "\\bestilo (artistico|visual|pintado)",
-      "\\btexturas?\\b|\\brelieve\\b",
-      "\\brigging\\b"
+      "\\btexturas?\\b|\\brelieve\\b"
     ]
   },
   {
@@ -176,6 +172,88 @@
     "cuando": "los permisos que pide Claude",
     "si": [
       "\\b(pid\\w+|pregunt\\w+|dar\\w*|acept\\w+|quit\\w+|menos|tant\\w+)\\b.{0,25}\\bpermisos?\\b"
+    ]
+  },
+  {
+    "skill": "puzles",
+    "cuando": "puzles, salas o mecanismos",
+    "si": [
+      "\\bpuz+les?\\b",
+      "\\bacertijos?\\b",
+      "\\bmecanismos?\\b",
+      "\\brompecabezas\\b",
+      "\\breactivos?\\b",
+      "\\bsalas?\\b.{0,30}\\b(nuevas?|practi\\w+|combate|prueba|trampa)\\b",
+      "\\b(varias|otra|una sola|unica|multiples) solucion(es)?\\b",
+      "\\b(resolver|resuelve|resuelto|resolvible)\\b",
+      "\\b(braseros?|placas?|rejas?|palancas?|poleas?|contrapesos?|pesos|cuerdas?|vagonetas?|compuertas?|cerrojos?|pilas?|contrafuego)\\b.{0,60}\\b(braseros?|placas?|rejas?|palancas?|poleas?|contrapesos?|pesos|cuerdas?|vagonetas?|compuertas?|cerrojos?|pilas?|contrafuego)\\b",
+      "\\bpracti\\w+\\b.{0,25}\\bglifos?\\b"
+    ]
+  },
+  {
+    "skill": "mirar-playtest",
+    "cuando": "una partida jugada o grabada por Pablo",
+    "si": [
+      "\\b(mira\\w*|revis\\w+|analiz\\w+|datos|metricas|resultados?|comentarios|feedback|vistazo|notas|registros?)\\b.{0,40}\\bplay ?tests?\\b",
+      "\\bplay ?test(ead|e[eé])\\w*",
+      "\\b(mira|revisa|analiza|ver?|te paso|adjunto)\\b.{0,25}\\b(video|grabacion|partida)\\b",
+      "\\.mp4\\b",
+      "\\b(lo|la|los|las|le) he (jugado|probado|testeado)\\b",
+      "\\bhe (jugado|probado|testeado|playtesteado)\\b",
+      "\\bacabo de (jugar|probar)",
+      "\\b(jugando|al jugar|cuando juego)\\b",
+      "\\bno (supe|sabia|se) (que|como|donde|por donde)\\b.{0,20}\\b(hacer|ir|seguir|pasar)\\b",
+      "\\bme (han )?mata(ron|do|n)?\\b",
+      "\\bme (he )?(atasc\\w+|perdi\\w*|bloque\\w+)\\b"
+    ]
+  },
+  {
+    "skill": "rig-de-glb",
+    "cuando": "esqueleto, ropa o animación de un personaje",
+    "si": [
+      "\\bglbs?\\b",
+      "\\b(auto)?rigg?(e\\w*|ing|s)?\\b",
+      "\\besqueletos?\\b",
+      "\\bhuesos?\\b",
+      "\\bmixamo\\b",
+      "\\bkimodo\\b",
+      "\\bquaternius\\b|\\bual\\b",
+      "\\b(anima|animar|animalo|animala|animaciones|animacion|clips?)\\b",
+      "\\bpesos\\b.{0,20}\\b(malla|huesos?|rig|piel)\\b",
+      "\\b(se )?(deforma|estira|patina|flota)n?\\b.{0,40}\\b(brazo|pierna|mano|pie|cuerpo|malla|personaje|andar|correr|jugadora|goblin)s?\\b",
+      "\\b(brazo|pierna|mano|pie|cuerpo|malla|personaje|jugadora|goblin|codo|rodilla)s?\\b.{0,40}\\b(se )?(deforma|estira|patina|flota|atraviesa|dobla)n?\\b",
+      "\\b(ropa|capa|tunica|armadura)\\b.{0,30}\\b(atraviesa|encaj\\w+|clipping)\\b"
+    ]
+  },
+  {
+    "skill": "loop",
+    "cuando": "repetir algo cada cierto tiempo o vigilarlo",
+    "si": [
+      "\\bcada (\\d+|un|una|dos|tres|cinco|diez|quince|media) ?(min\\w*|h|hora|horas|seg\\w*|rato)\\b",
+      "\\bcada (hora|rato|poco)\\b",
+      "\\b(vigila|vigilalo|vigilar|monitoriza\\w*)\\b.{0,40}\\b(build|prueba|pruebas|proceso|render|horneado|export\\w*|tarea|rama|pr)\\b",
+      "\\b(repite|repitelo|repetir|sigue|ve)\\b.{0,30}\\b(hasta que|en bucle|periodicamente)\\b",
+      "\\bmientras (duermo|no estoy|estoy fuera)\\b",
+      "\\bloop\\b"
+    ],
+    "no": [
+      "\\b(animacion|clip|sonido|musica|idle|audio)\\b"
+    ]
+  },
+  {
+    "skill": "dataviz",
+    "cuando": "una gráfica o visualización de datos",
+    "si": [
+      "\\bgraficas?\\b(?! (del juego|de la tarjeta|integrada))",
+      "\\bgraficos? (de|con|que|para) (barras|lineas|datos|tiempo|evolucion|comparar|dano|fps|balance|rendimiento)",
+      "\\b(un|en|haz|hazme|saca) graficos?\\b",
+      "\\bvisualiza\\w*\\b.{0,25}\\b(datos|dano|fps|balance|rendimiento|progresion|curva)\\b",
+      "\\bdashboard\\b|\\bpanel de datos\\b",
+      "\\bmapas? de calor\\b|\\bhistograma\\b|\\bdiagrama de (barras|sectores)\\b",
+      "\\bcurvas? de (dano|dificultad|progresion|balance|experiencia)\\b"
+    ],
+    "no": [
+      "\\btarjeta grafica\\b|\\bmotor grafico\\b"
     ]
   }
 ]
