@@ -26,6 +26,8 @@ const VEL_CARA: float = 14.0
 
 ## Direcciones en el espacio del goblin: +X su izquierda, +Y arriba, +Z delante. [brazo, antebrazo].
 static var GUARDIA_IZQ: Array = [Vector3(0.40, -0.74, 0.55), Vector3(-0.84, -0.30, 0.45)]
+## 28/12 · AVANZA CUBIERTO (`Escudo3D.avanza_cubierto`): el brazo del escudo más alto y adelantado que en la guardia: cubre boca y pecho, con los ojos asomando por encima. En el golpe no.
+static var GUARDIA_CUBRE: Array = [Vector3(0.30, -0.12, 0.95), Vector3(-0.80, 0.34, 0.50)]
 static var GUARDIA_DER: Array = [Vector3(-0.66, -0.74, 0.04), Vector3(-0.35, -0.42, 0.84)]
 static var HOJA_GUARDIA: Vector3 = Vector3(-0.30, 0.62, 0.72)
 static var BLOQUEO_DER: Array = [Vector3(-0.94, -0.32, -0.10), Vector3(-0.70, 0.28, 0.36)]
@@ -86,6 +88,7 @@ var peso_guardia: float = 0.0      ## brazo derecho, espada baja
 var peso_bloqueo: float = 0.0      ## brazo derecho, espada atrás
 var peso_aparta: float = 0.0       ## muñeca derecha, hoja apartada
 var peso_recoge: float = 0.0       ## brazo izquierdo, a por la tapadera
+var peso_cubre: float = 0.0        ## brazo izquierdo, de la guardia a GUARDIA_CUBRE (avanza cubierto)
 var _alcanza: Vector3 = Vector3(0.45, -0.65, 0.6)   ## hacia dónde va la mano (espacio del goblin)
 var listo: bool = false            ## true cuando `relativa` vale
 var relativa: Transform3D          ## la del escudo respecto a `sk.global_transform`
@@ -186,6 +189,7 @@ func aplicar(delta: float) -> void:
 	peso_guardia = move_toward(peso_guardia, 1.0 if lleva and _espada != null and c in [REPOSO, ANDAR, GOLPE] else 0.0, paso)
 	peso_bloqueo = move_toward(peso_bloqueo, 1.0 if lleva and _espada != null and c == BLOQUEO else 0.0, paso)
 
+	peso_cubre = move_toward(peso_cubre, 1.0 if lleva and c != ATAQUE and escudo.avanza_cubierto() else 0.0, paso)
 	peso_aparta = move_toward(peso_aparta, 1.0 if _espada != null and c in [APARTA, RECOGE] else 0.0, paso)
 	peso_recoge = move_toward(peso_recoge, 1.0 if c == RECOGE else 0.0, paso)
 	if peso_aparta > 0.001 and _md >= 0:
@@ -211,7 +215,12 @@ func aplicar(delta: float) -> void:
 			vaiven = sin(TAU * 2.0 * t)
 		if peso_izq > 0.001:
 			var giro_i: Basis = modelo * pecho * Basis(Vector3.RIGHT, deg_to_rad(VAIVEN_IZQ) * vaiven)
-			_brazo(sk, [_b, _ab, _m], giro_i, _v("guardia_izq", GUARDIA_IZQ), modelo, Vector3.ZERO, smoothstep(0.0, 1.0, peso_izq))
+			var dirs_i: Array = _v("guardia_izq", GUARDIA_IZQ)
+			if peso_cubre > 0.001:
+				var k: float = smoothstep(0.0, 1.0, peso_cubre)
+				dirs_i = [(dirs_i[0] as Vector3).normalized().slerp((GUARDIA_CUBRE[0] as Vector3).normalized(), k),
+					(dirs_i[1] as Vector3).normalized().slerp((GUARDIA_CUBRE[1] as Vector3).normalized(), k)]
+			_brazo(sk, [_b, _ab, _m], giro_i, dirs_i, modelo, Vector3.ZERO, smoothstep(0.0, 1.0, peso_izq))
 		if _bd >= 0 and _abd >= 0 and _md >= 0:
 			if peso_guardia > 0.001:
 				var giro_d: Basis = modelo * pecho * Basis(Vector3.RIGHT, -deg_to_rad(VAIVEN_DER) * vaiven)

@@ -40,13 +40,22 @@ func _exit_tree() -> void:
 	_aplicar(_antes)
 
 
-## Los siete interruptores, en este orden: embestida, flanqueo, cubrir al arquero, recoloca, huida, escape, adelanto.
+## 28/12: los guerreros de la sala llevan escudo de madera (para probar AVANZA CUBIERTO). Se mira cada fotograma: así lo llevan también los que la sala vuelva a crear al reintentar.
+func _process(_delta: float) -> void:
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		var c: Combate3D = n as Combate3D
+		if c != null and not c.muerto and c.escudo == null and c.pj != null and is_instance_valid(c.pj) and c.pj.id == "goblin_warrior_chibi":
+			Escudo3D.equipar(c)
+
+
+## Los ocho interruptores, en este orden: embestida, flanqueo, cubrir al arquero, recoloca, huida, escape, adelanto, avanzar cubierto.
 static func valores() -> Array:
-	return [GoblinEmbestida.ACTIVO, Combate3D.FLANQUEO_REAL, Combate3D.CUBRE_ARQUERO, ArqueroTactica.RECOLOCA, ArqueroTactica.HUIDA, ArqueroTactica.ESCAPE, ArqueroTactica.ADELANTO]
+	return [GoblinEmbestida.ACTIVO, Combate3D.FLANQUEO_REAL, Combate3D.CUBRE_ARQUERO, ArqueroTactica.RECOLOCA, ArqueroTactica.HUIDA, ArqueroTactica.ESCAPE, ArqueroTactica.ADELANTO,
+		Escudo3D.AVANZA_CUBIERTO]
 
 
 static func _aplicar(v: Array) -> void:
-	if v.size() != 7:
+	if v.size() != 8:
 		return
 	GoblinEmbestida.ACTIVO = v[0]
 	Combate3D.FLANQUEO_REAL = v[1]
@@ -55,13 +64,14 @@ static func _aplicar(v: Array) -> void:
 	ArqueroTactica.HUIDA = v[4]
 	ArqueroTactica.ESCAPE = v[5]
 	ArqueroTactica.ADELANTO = v[6]
+	Escudo3D.AVANZA_CUBIERTO = v[7]
 
 
-## Enciende (IA nueva) o apaga (la de antes) los siete a la vez.
+## Enciende (IA nueva) o apaga (la de antes) los ocho a la vez.
 func poner(encendida: bool) -> void:
 	nueva = encendida
 	var v: Array = []
-	v.resize(7)
+	v.resize(8)
 	v.fill(encendida)
 	_aplicar(v)
 	_pintar()

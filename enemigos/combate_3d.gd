@@ -246,7 +246,11 @@ func _ia(delta: float) -> void:
 		return                                     # 13/12: IA de encargo (canouro jefe)
 	if _buscar_agua(delta,vel):
 		return
-	if _huir_del_fuego(delta, vel):
+	# 28/12 · AVANZA CUBIERTO (Escudo3D): detrás del escudo no huye del fuego (ni del haz ni de su propio escudo); un muro o suelo ardiendo delante lo sigue frenando la ruta.
+	var cubierto: bool = escudo != null and is_instance_valid(escudo) and escudo.avanza_cubierto()
+	if cubierto:
+		_huida = 0.0
+	if not cubierto and _huir_del_fuego(delta, vel):
 		_ruido_t = 0.0
 		return                                     # 21/11: el miedo al fuego manda sobre perseguir y patrullar (no sobre el cebo)
 	if _jefe_elem != null and (_jefe_elem.en_marcha() or (estado == "persigue" and objetivo != null)) and _jefe_elem.ia(delta, vel):
@@ -311,7 +315,7 @@ func _ia(delta: float) -> void:
 				return
 			if _salto != null and estado == "persigue" and _salto.intentar(d.length()):
 				return                             # 5/12: el loberno se agazapa para saltar (a 2,5-6 u, línea libre, con ficha de ataque)
-			if _embestida != null and estado == "persigue" and d.length() >= GoblinEmbestida.EMB_MIN and _embestida.intentar(d.length()):
+			if _embestida != null and not cubierto and estado == "persigue" and d.length() >= GoblinEmbestida.EMB_MIN and _embestida.intentar(d.length()):
 				return                             # 27/12/2026: se le escapa: el guerrero embiste
 			var rango: float = _rango_ataque()
 			# Histéresis: se entra en rango a `rango` y se sale a rango*1,2, para no alternar clips en el borde.
@@ -334,7 +338,9 @@ func _ia(delta: float) -> void:
 				_carga = 0.0
 				moviendo = 2 if vel > 0.8 and not elemental else 1       # el elemental anda siempre (enfurecido, 0,91 pasaría el umbral y pondría el clip de correr, que no tiene)
 				_v_avance = v_base("run") * vel
-				if estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE:
+				if cubierto:
+					_v_avance = escudo.v_cubierto() * vel     # 28/12: detrás del escudo, al paso natural de su `run`
+				elif estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE:
 					_v_avance = v_base("walk02") * vel # aproximación andando elegida en la revisión; ritmo físico del nuevo clip
 				var dir_p: Vector3 = _dir_hacia(meta, delta)
 				if dir_p == Vector3.ZERO:

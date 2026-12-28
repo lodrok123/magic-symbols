@@ -19398,3 +19398,13 @@ Pablo: «entras a la cueva de terrafina con flecha y consigues haz y muro en la 
 - **Pruebas:** 0 fallos en `prueba_glifos_cueva` (nueva, 36), `ruta_solo_fuego`, `xiganton_cueva_ruta` (102), `cueva_terrafina`, `reparto_cofres`, `muro_rejilla`, `muro_geometria`, `huecos_ruta`, `ruta_demo` (134) y `compila`. Las de la ruta y el Xigantón se han adaptado porque las raíces ahora cierran el paso. Ajenos: `prueba_capas` da 2 (MS-1100) y `prueba_colisiones_mapa` sigue en cuarentena, pero la cueva le sale bien. Pasadas sobre la copia de trabajo, con cambios de otras sesiones en `lanzador_3d.gd` y `geometria_hechizo.gd`.
 - **Falta** pasar el estado a la hoja maestra (`docs/BD_INTERACTUABLES.xlsx`): en este portátil no está openpyxl.
 - **SIN JUGAR.** Se ve en `tools\probar_salas_cueva.cmd` (la del haz) y `tools\probar_salas_cueva.cmd muro`. Lo flojo: en la entrada de la sala del haz, la roca de delante tapa a la jugadora un momento.
+
+## 28/12/2026 · El guerrero avanza cubierto con el escudo de madera ardiendo (PtIaGoblins)
+
+Pablo, tras jugar PtIaGoblins: «Creo que seria mejor que bloquearan y siguieran avanzando con un haz se quema el escudo pero sigue protegiendole un tiempo».
+
+- **Qué cambia:** `Escudo3D.AVANZA_CUBIERTO` (apagado de serie, encendido en PtIaGoblins). Arder o aguantar un chorro ya no planta al goblin: para el primer golpe (0,3 s), sube el escudo y sigue a 1,6 u/s con el clip `run`. No huye del fuego ni embiste, y puede pegar. A los 4 s se consume y se quema la mano, como antes. Los guerreros de la sala llevan ahora `Escudo3D` de madera; hasta hoy era de adorno y el Haz les daba de lleno.
+- **Por qué así:** a su paso de siempre (0,31 u/s) recorrería 1,2 u en lo que arde el escudo. Con 1,24 u/s, y ella a 5,5 u, se consumía a 2 u y no llegaba a pegar; con 1,6 desde 4 u pega antes y desde 5,5 u llega a 1,2 u. Ella anda a 1,12 y corre a 3,0. Un muro de fuego delante lo sigue frenando; el agua apaga y conserva el escudo; por la espalda sí le entra; la tapadera de metal no cambia.
+- **Pruebas:** nueva `prueba_escudo_avanza` (41, 0 fallos). 0 fallos en las de escudos, tapadera, guardia, IA y PtIaGoblins. Tanda rápida: solo los ajenos de MS-1100 (`recetas_demo` 9, `capas` 2). Pasadas sobre la copia de trabajo, que lleva cambios de otras sesiones en `combate_3d.gd` y `combate_visual.gd`.
+- **Ajeno, apuntado en el tablero:** `Realce3D._quitar_todo` da SCRIPT ERROR con objetos ya liberados.
+- **SIN JUGAR.** Se ve en `tools\probar_ia_goblins.cmd`. Lo flojo: con «IA de antes» (Alt+F8) los guerreros siguen llevando escudo y se quedan quietos con el brazo ardiendo; y las llamas tapan bastante la postura con la cámara del juego.
