@@ -19443,3 +19443,7 @@ Pablo: «hecho» (la ha jugado, sin comentarios). Partida `2026-12-28T19-39-02` 
 - **La mecha sigue sin salirle:** lanzó Suelo + Flecha dos veces; las trampas caen a dos o más casillas del brasero, y el goblin las pisó en 38 y 37 y murió sin encenderlo. Medido también con un solo lanzamiento desde el recodo: no prende. Abrió con Haz ×2 + Rebote (no llegó a pasar) y con Flecha ×2 + Rebote, como en la partida anterior. Sin cambiar: lo decide Pablo.
 - **Pruebas:** 0 fallos en `prueba_gond_cebo` (entera), `prueba_compila`, `prueba_pt_cebo` y `prueba_reintento_jefes`.
 - **SIN JUGAR** el arreglo.
+
+## 28/12/2026 · El cebo: las soluciones se quedan como están
+
+Pablo: «Se queda así / No toco nada: Suelo solo prende y Rebote sigue abriendo» (MS-1097). Descartado: que Suelo + Flecha prenda el brasero y tapar el tiro de Rebote. Sin cambios en el juego. El arreglo de la pared sigue sin jugar.
