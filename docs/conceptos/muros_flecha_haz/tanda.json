@@ -1,0 +1,587 @@
+{
+ "titulo": "Paredes que doblan el tiro: parejas de Flecha y Haz",
+ "nota": "Dos ideas, cada una con versión de Flecha y de Haz. 1 y 2: un muro dentro del agua que obliga a doblar el tiro. 3 y 4: un farol que se mueve tras una pared; la Flecha lo persigue con Buscar y el Haz lo espera. Solo la 2 pide una regla nueva: hoy el Haz ni rebota ni busca (medido). Plano de arriba en casillas; esquema, no el aspecto final. Sin jugar.",
+ "fecha": "2026-12-28",
+ "puzles": [
+  {
+   "id": "tomas_espolon",
+   "titulo": "1 · Las dos tomas: el espolón (Flecha + Rebote)",
+   "nivel": "Gondemunde, Torre de Hedra (Las dos tomas)",
+   "etapa": "gondemunde",
+   "filas": [
+    "####.#######",
+    "####H#######",
+    "#....J~~~~##",
+    "#.....~~~~##",
+    "#.....~~#B##",
+    "#.....~~#~##",
+    "#.....~~#~##",
+    "#....A~~~~##",
+    "#.....~~~~##",
+    "####.#######"
+   ],
+   "leyenda": {
+    "A": {
+     "color": "#4f86b8",
+     "icono": "1",
+     "texto": "toma de esta orilla: 3 s, no se pisa",
+     "paso": "no"
+    },
+    "B": {
+     "color": "#4f86b8",
+     "icono": "2",
+     "texto": "toma tras el espolón: 3 s, no se pisa",
+     "paso": "no"
+    },
+    "~": {
+     "color": "#2f5f86",
+     "icono": "agua",
+     "texto": "agua honda: a nado no se lanza",
+     "paso": "no"
+    },
+    "H": {
+     "color": "#66626e",
+     "icono": "reja",
+     "texto": "reja: abre con las dos mojadas a la vez",
+     "paso": "abrible"
+    }
+   },
+   "textos": [
+    [
+     "Qué cambia",
+     [
+      "Sustituye a la lámina 2 de la otra tanda: la",
+      "toma lejana queda detrás de una pared."
+     ]
+    ],
+    [
+     "Qué enseña",
+     [
+      "La pared del fondo también sirve para tirar."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "Tres Flechas rectas: el espolón las para.",
+      "Una Flecha + Rebote tarda unos 3 s en llegar:",
+      "primero la de detrás, luego la cercana."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Flecha + Rebote y toque a la cercana",
+      "· Flecha + 2 Rebotes, desde más sitios",
+      "· Flecha ×2 + Rebote"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      5,
+      2
+     ],
+     "a": [
+      9,
+      3
+     ],
+     "color": "azul",
+     "que": "Flecha + Rebote: ida"
+    },
+    {
+     "de": [
+      9,
+      3
+     ],
+     "a": [
+      9,
+      4
+     ],
+     "color": "azul",
+     "que": ""
+    },
+    {
+     "de": [
+      5,
+      2
+     ],
+     "a": [
+      5,
+      7
+     ],
+     "color": "verde",
+     "que": "a la toma 1, con lo que quieras"
+    }
+   ],
+   "objetivo": "Que la pared del fondo sea parte del tiro, no un estorbo.",
+   "antes": "Una toma a tus pies y otra que asoma detrás de un muro que sale del agua.",
+   "solucion": "Tirar a la pared del fondo para que el agua vuelva y moje la toma escondida; enseguida, la cercana.",
+   "fallo": "El tiro recto se estrella en el espolón, a la vista. Si mojas antes la cercana, se vacía mientras el otro tiro vuela.",
+   "soluciones": [
+    {
+     "pasos": [
+      {
+       "sello": "agua",
+       "glifos": [
+        "flecha",
+        "rebote"
+       ],
+       "como": "contra la pared del fondo"
+      },
+      {
+       "sello": "agua",
+       "glifos": [],
+       "como": "toque a la cercana"
+      }
+     ]
+    },
+    {
+     "pasos": [
+      {
+       "sello": "agua",
+       "glifos": [
+        "flecha",
+        "rebote",
+        "rebote"
+       ],
+       "como": "dos paredes, más margen"
+      },
+      {
+       "sello": "agua",
+       "glifos": [
+        "haz"
+       ],
+       "como": "a la cercana"
+      }
+     ]
+    },
+    {
+     "pasos": [
+      {
+       "sello": "agua",
+       "glifos": [
+        "flecha",
+        "flecha",
+        "rebote"
+       ],
+       "como": "más largo"
+      },
+      {
+       "sello": "agua",
+       "glifos": [
+        "muro"
+       ],
+       "como": "a la cercana"
+      }
+     ]
+    }
+   ],
+   "analisis": {
+    "existe": "Todo: las tomas, la reja, el agua y el rebote.",
+    "falta": "Ampliar la sala hacia el este, donde hoy hay roca.",
+    "riesgo": "Todo pasa por Flecha + Rebote: es su sala. El margen es corto, unos 9° de puntería y 4 sitios buenos (calculado con un trazador, no jugado). La ola (Flecha + Muro + Rebote) no llega: medido.",
+    "mejora": "Resuelve lo que fallaba en la lámina 2 de la otra tanda: Flecha ×2 repetida ya no la abre.",
+    "coste": "medio",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "aljibe_espolon",
+   "titulo": "2 · La casa del aljibero: el espolón (Haz + Rebote)",
+   "nivel": "Gondemunde, casas del barrio (La casa del aljibero)",
+   "etapa": "gondemunde",
+   "filas": [
+    "############",
+    "##C#########",
+    "##H#########",
+    "#.....~~~~##",
+    "#.....~~~~##",
+    "#....J~~#Q##",
+    "#.....~~#~##",
+    "#.....~~#~##",
+    "#.....~~~~##",
+    "#.....~~~~##",
+    "##.#########"
+   ],
+   "leyenda": {
+    "Q": {
+     "color": "#4f86b8",
+     "icono": "Q",
+     "texto": "cubo colgado: lleno, su peso abre la reja",
+     "paso": "no"
+    },
+    "~": {
+     "color": "#2f5f86",
+     "icono": "agua",
+     "texto": "agua honda: a nado no se lanza",
+     "paso": "no"
+    },
+    "H": {
+     "color": "#66626e",
+     "icono": "reja",
+     "texto": "reja: se abre con el cubo lleno",
+     "paso": "abrible"
+    }
+   },
+   "textos": [
+    [
+     "Qué cambia",
+     [
+      "El mismo cubo de hoy, pero dentro del aljibe",
+      "y detrás de una pared."
+     ]
+    ],
+    [
+     "Regla nueva",
+     [
+      "Que Rebote doble el Haz: al tocar la pared,",
+      "sigue otras 4 casillas. Hoy no hace nada."
+     ]
+    ],
+    [
+     "Con la regla",
+     [
+      "Un Haz doblado y mantenido lo llenaría de una",
+      "vez. Con el Haz de 2 casillas no llegaría."
+     ]
+    ],
+    [
+     "Sin la regla",
+     [
+      "Flecha + Rebote, cinco veces: sale hoy, pero",
+      "es caro. Dos no bastan. El Haz recto no llega."
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      5,
+      5
+     ],
+     "a": [
+      7,
+      3
+     ],
+     "color": "verde",
+     "que": "Haz + Rebote: ida y vuelta (regla nueva)"
+    },
+    {
+     "de": [
+      7,
+      3
+     ],
+     "a": [
+      9,
+      5
+     ],
+     "color": "verde",
+     "que": ""
+    }
+   ],
+   "objetivo": "Que lo que pide cantidad se llene de una vez si doblas el chorro.",
+   "antes": "Un cubo vacío que asoma detrás de un muro, dentro del aljibe.",
+   "solucion": "Doblar el Haz contra la pared del fondo y mantenerlo hasta que el cubo pese.",
+   "fallo": "El Haz recto muere en el espolón. Un tiro suelto moja el cubo y lo deja a medias.",
+   "soluciones": [
+    {
+     "sello": "agua",
+     "glifos": [
+      "haz",
+      "rebote"
+     ],
+     "como": "mantenido; pide la regla nueva"
+    },
+    {
+     "sello": "agua",
+     "glifos": [
+      "flecha",
+      "rebote"
+     ],
+     "como": "cinco veces, sale hoy"
+    }
+   ],
+   "analisis": {
+    "existe": "El cubo, la reja y el aljibe. Con Flecha + Rebote ya sale hoy (medido).",
+    "falta": "La regla: que Rebote doble el Haz, también en la guía del tiro y mientras se mantiene. Y ampliar la casa.",
+    "riesgo": "Choca con lo decidido el 18/12: el Haz va recto. Que el Haz doblado llene el cubo está calculado, no medido: la regla no existe. Hoy solo hay una solución, y es cara. Es la duda MS-1019: aquí el Haz necesita alcance nuevo tras la pared; con «el que le quede» no llega (son unas 6,6 casillas).",
+    "mejora": "La regla valdría para todo el juego: hoy Haz + Rebote gasta un hueco para nada.",
+    "coste": "alto",
+    "recomendacion": "cambiar"
+   }
+  },
+  {
+   "id": "farol_senuelo",
+   "titulo": "3 · El farol y el señuelo (Flecha + Buscar)",
+   "nivel": "Gondemunde, casas del barrio, sitio por elegir",
+   "etapa": "gondemunde",
+   "filas": [
+    "###########",
+    "#.L......>#",
+    "#....Y....#",
+    "#...###...#",
+    "#mmmmmmmmm#",
+    "#.J.......#",
+    "#.........#",
+    "#.........#",
+    "#####.#####"
+   ],
+   "leyenda": {
+    "L": {
+     "color": "#d8ccb8",
+     "icono": "L",
+     "texto": "farol apagado que va y viene",
+     "paso": "no"
+    },
+    ">": {
+     "color": "#d8ccb8",
+     "icono": ">",
+     "texto": "final de su recorrido",
+     "paso": "no"
+    },
+    "m": {
+     "color": "#8d8478",
+     "icono": "",
+     "texto": "murete: pasa el tiro, no se pisa",
+     "paso": "no"
+    },
+    "Y": {
+     "color": "#a8553a",
+     "icono": "Y",
+     "texto": "señuelo: brasero apagado tras la pared",
+     "paso": "no"
+    }
+   },
+   "textos": [
+    [
+     "La idea",
+     [
+      "Buscar va al fuego apagado más cercano y no",
+      "mira si hay pared. El señuelo se lo lleva."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "Buscar desde el centro: se estrella en la",
+      "pared del señuelo."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Buscar desde un lado, con el farol más",
+      "  cerca que el señuelo",
+      "· Encender antes el señuelo, con Rebote",
+      "· Flecha ×2 a ojo · Haz quieto, esperando"
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      2,
+      5
+     ],
+     "a": [
+      2,
+      2
+     ],
+     "color": "naranja",
+     "que": "Buscar, cuando el farol pasa cerca"
+    },
+    {
+     "de": [
+      5,
+      5
+     ],
+     "a": [
+      5,
+      3
+     ],
+     "color": "rojo",
+     "que": "Buscar desde el centro: choca"
+    }
+   ],
+   "objetivo": "Entender qué persigue Buscar y usar la pared a favor.",
+   "antes": "Un farol que va y viene al fondo y, delante, un brasero apagado metido detrás de una pared.",
+   "solucion": "Tirar cuando el farol esté más cerca que el señuelo, o encender antes el señuelo para que deje de tirar.",
+   "fallo": "La flecha se tuerce sola hacia la pared y muere: se ve que algo la atrae ahí detrás.",
+   "soluciones": [
+    {
+     "sello": "fuego",
+     "glifos": [
+      "flecha",
+      "flecha",
+      "buscar"
+     ],
+     "como": "desde un lado, a su hora"
+    },
+    {
+     "pasos": [
+      {
+       "sello": "fuego",
+       "glifos": [
+        "flecha",
+        "flecha",
+        "rebote"
+       ],
+       "como": "enciende el señuelo"
+      },
+      {
+       "sello": "fuego",
+       "glifos": [
+        "flecha",
+        "flecha",
+        "buscar"
+       ],
+       "como": "ya va al farol"
+      }
+     ]
+    },
+    {
+     "sello": "fuego",
+     "glifos": [
+      "flecha",
+      "flecha"
+     ],
+     "como": "a ojo, adelantándose"
+    },
+    {
+     "sello": "fuego",
+     "glifos": [
+      "haz"
+     ],
+     "como": "quieta, esperando a que pase"
+    }
+   ],
+   "analisis": {
+    "existe": "Todo: el farol que va y viene, el brasero, los muretes y cómo elige Buscar.",
+    "falta": "Un sitio en el barrio y el premio.",
+    "riesgo": "Ya hay un farol móvil para Buscar en el Bosque 02 («El farol detrás de la ventana») y dos braseros en «El fuego que elige». Lo nuevo es el señuelo tapado: conviene que esté lejos de ellos.",
+    "mejora": "Que al torcerse la flecha se note hacia dónde tira, para que el fallo se entienda a la primera.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "farol_rendija",
+   "titulo": "4 · El farol y la rendija (Haz)",
+   "nivel": "Gondemunde, casas del barrio, sitio por elegir",
+   "etapa": "gondemunde",
+   "filas": [
+    "###########",
+    "#L.......>#",
+    "####m######",
+    "#.........#",
+    "#...J.....#",
+    "#.........#",
+    "#.........#",
+    "#####.#####"
+   ],
+   "leyenda": {
+    "L": {
+     "color": "#d8ccb8",
+     "icono": "L",
+     "texto": "farol apagado, el doble de rápido",
+     "paso": "no"
+    },
+    ">": {
+     "color": "#d8ccb8",
+     "icono": ">",
+     "texto": "final de su recorrido",
+     "paso": "no"
+    },
+    "m": {
+     "color": "#8d8478",
+     "icono": "",
+     "texto": "murete: pasa el tiro, no se pisa",
+     "paso": "no"
+    }
+   },
+   "textos": [
+    [
+     "La idea",
+     [
+      "El farol corre tras una pared y solo asoma por",
+      "una rendija. La Flecha persigue; el Haz espera."
+     ]
+    ],
+    [
+     "Lo que no llega",
+     [
+      "Flecha o Buscar a destiempo: chocan con la",
+      "pared (medido)."
+     ]
+    ],
+    [
+     "Soluciones",
+     [
+      "· Haz mantenido en la rendija",
+      "· Flecha a ojo, adelantándose",
+      "· Flecha + Buscar, según el momento"
+     ]
+    ],
+    [
+     "Sin regla nueva",
+     [
+      "Haz + Buscar hoy no hace nada, y aquí no hace",
+      "falta: basta con mantener el Haz."
+     ]
+    ]
+   ],
+   "flechas": [
+    {
+     "de": [
+      4,
+      4
+     ],
+     "a": [
+      4,
+      1
+     ],
+     "color": "naranja",
+     "que": "Haz mantenido en la rendija"
+    }
+   ],
+   "objetivo": "Que el Haz sirva para esperar, no solo para calentar.",
+   "antes": "Una luz apagada que pasa deprisa por detrás de una rendija.",
+   "solucion": "Mantener el Haz en la rendija hasta que el farol pase por él.",
+   "fallo": "La flecha llega tarde y se apaga en la pared del fondo: el farol ya ha pasado.",
+   "soluciones": [
+    {
+     "sello": "fuego",
+     "glifos": [
+      "haz"
+     ],
+     "como": "mantenido hasta que pase"
+    },
+    {
+     "sello": "fuego",
+     "glifos": [
+      "flecha"
+     ],
+     "como": "a ojo, adelantándose"
+    },
+    {
+     "sello": "fuego",
+     "glifos": [
+      "flecha",
+      "buscar"
+     ],
+     "como": "si está a punto de asomar"
+    }
+   ],
+   "analisis": {
+    "existe": "Todo: el farol que va y viene, el murete y el Haz mantenido.",
+    "falta": "Un sitio en el barrio y el premio.",
+    "riesgo": "El toque y el Muro no aciertan (medido una vez cada uno). Es la sala más sencilla de las cuatro: vale como descanso o para enseñar a mantener. Con el Haz de 2 casillas habría que pegarse a la rendija; eso no está medido.",
+    "mejora": "Ponerla antes de la 3: primero esperar, luego perseguir.",
+    "coste": "bajo",
+    "recomendacion": "aceptar"
+   }
+  }
+ ]
+}

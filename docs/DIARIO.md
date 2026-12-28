@@ -19305,3 +19305,15 @@ Pablo: «porque los puzzles no cambian porque en todos la distancia no es import
 - **Medido** con `comprobar_puzles_agua` y `matriz_dominio_puzles` sobre plantillas temporales (`+catalogo=`). Todas las soluciones de las láminas salen. Forja: toque o haz y correr no llegan. Tomas: toque, flecha, haz y muro repetidos no la abren, pero Flecha ×2 dos veces sí. Bocas: con dos flechas no se llena; con cinco, sí.
 - **Recomendación de Claude:** aceptar la forja y las bocas; las tomas, a cambiar.
 - **SIN JUGAR y sin revisar por Pablo.** Se ve en `tools\revisar_conceptos_distancia_tres.cmd`. Lo flojo: en la forja todas las soluciones llevan Flecha, y los 3 s los corre la simulación sin dudar.
+
+## 28/12/2026 · Paredes que doblan el tiro: cuatro láminas, dos de Flecha y dos de Haz (sin montar)
+
+Pablo: «Vamos a jugar mas con las distancias y usar mas los muros para aprovechar iteracciones con rebote o buscar. Crea versiones parecidas para flecha y haz.»
+
+- **Qué hay:** tanda `docs/conceptos/muros_flecha_haz`. 1, Las dos tomas con un espolón de muro dentro del agua (Flecha + Rebote; sustituye a la lámina 2 de `distancia_tres`). 2, La casa del aljibero con el cubo tras el mismo espolón (Haz + Rebote). 3, El farol y el señuelo (Flecha + Buscar). 4, El farol y la rendija (Haz que espera). Catálogo y mapas, sin tocar.
+- **Encontrado:** el Haz ni rebota ni busca hoy (medido; en el código se traza con 0 rebotes). `fichas.md` decía que Rebote iba «con Flecha o Haz»: corregido. La lámina 2 depende de MS-1019, y con alcance nuevo tras la pared: con «el que le quede» no llega.
+- **Lo que hace Buscar con una pared:** va al brasero apagado más cercano aunque esté tapado y se estrella. El mismo tiro falla con el señuelo apagado y acierta con él encendido.
+- **Descartado al medir:** la ola con Rebote no llega; un brasero mojado prende con un solo golpe de fuego, así que el «farol mojado» no vale; con una sola casilla de agua, el Haz recto rozaba el cubo; en la rendija, el toque y el Muro no aciertan.
+- **Cómo:** planos buscados con un trazador propio (fuera del repo) y medidos con `comprobar_puzles_agua` (`+catalogo=`). El margen de puntería (unos 9° en la 1) es del trazador.
+- **Recomendación de Claude:** aceptar 1, 3 y 4; la 2, según MS-1019.
+- **SIN JUGAR y sin revisar por Pablo.** Se ve en `tools\revisar_conceptos_muros_flecha_haz.cmd`. Lo flojo: que el Haz doblado llene el cubo está calculado, no medido.
