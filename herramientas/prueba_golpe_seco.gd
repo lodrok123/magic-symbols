@@ -26,6 +26,8 @@ func _escenario() -> void:
 	_ok("0 hay un guerrero y usa el golpe seco", g != null and g._usa_golpe_seco())
 	if g == null:
 		return
+	var momento: float = float(Combate3D.CORTE_ARMA["garrote"]["momento"])      # 28/12: el contacto del garrote, no el 0,19 de antes
+	_ok("0 su contacto es el del garrote (%.3f del clip)" % momento, is_equal_approx(g._momento_arma(), momento), "%.3f" % g._momento_arma())
 	g.health = 1.0e6
 	g.vida_max = 1.0e6
 	var j: Jugador3D = jugador as Jugador3D
@@ -71,14 +73,14 @@ func _escenario() -> void:
 			encogido = encogido and float(m[2]) < 0.93
 		if t_suelta < 0.0 and tt > Combate3D.GOLPE_SECO_LLEGA + 0.05 and f_pose >= 0.0 and float(m[1]) > f_pose + 0.004:
 			t_suelta = tt
-		if t_contacto_clip < 0.0 and float(m[1]) >= Combate3D.MOMENTO_GOLPE_GUERRERO - 0.002:
+		if t_contacto_clip < 0.0 and float(m[1]) >= momento - 0.002:
 			t_contacto_clip = tt
 	_ok("2 durante la pose el clip está congelado en la carga (fracción %.3f ≈ %.2f)" % [f_pose, Combate3D.MOMENTO_CARGA_GUERRERO], quieto and absf(f_pose - Combate3D.MOMENTO_CARGA_GUERRERO) < 0.03)
 	_ok("2 y el cuerpo sigue encogido (pose sostenida, no un pulso)", encogido)
 	_ok("3 de soltar la pose al contacto pasan ≤ 0,1 s", t_suelta > 0.0 and t_contacto_clip > 0.0 and t_contacto_clip - t_suelta <= 0.1 + 1.0 / 30.0,
 		"suelta %.2f · contacto %.2f" % [t_suelta, t_contacto_clip])
 	_ok("3 el daño llega cuando el círculo se llena (±0,07 s)", t_dano > 0.0 and absf(t_dano - esperado) <= 0.07, "daño a %.2f s de %.2f" % [t_dano, esperado])
-	_ok("4 después hay recuperación: sigue en su clip un rato", g._ataque > 0.0 or g._t_anim > 0.0 or float(muestras.back()[1]) > Combate3D.MOMENTO_GOLPE_GUERRERO)
+	_ok("4 después hay recuperación: sigue en su clip un rato", g._ataque > 0.0 or g._t_anim > 0.0 or float(muestras.back()[1]) > momento)
 	print("   muestras (t, fracción, alto/ancho): ", muestras.slice(0, 30).map(func(m: Array) -> String: return "%.2f:%.3f/%.2f" % [m[0], m[1], m[2]]))
 	_ok("5 la ventana de esquiva del golpe seco es de %.2f s (la de los ataques lentos sigue en %.1f)" % [AvisoAtaque3D.VENTANA_CUERPO, AvisoAtaque3D.VENTANA_ESQUIVA],
 		is_equal_approx(ventana1, AvisoAtaque3D.VENTANA_CUERPO), "%.2f" % ventana1)

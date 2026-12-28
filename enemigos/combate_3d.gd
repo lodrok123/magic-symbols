@@ -217,7 +217,7 @@ func _ia(delta: float) -> void:
 			_cancelar_ataque()
 			_en_rango = false
 		else:
-			_paso_corte()                             # solo el de espada: avanza al dar el tajo
+			_paso_corte()                             # solo con un arma de CORTE_ARMA: avanza al dar el golpe
 			return
 	if fijo and arquero:
 		if not puestos_disparo.is_empty():

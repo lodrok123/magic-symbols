@@ -19357,3 +19357,16 @@ Pablo, al preguntarle qué hacer con Haz + Rebote (MS-1019), manda un dibujo de 
 - **SIN JUGAR.** Se ve en `tools\probar_haz_rebote.cmd`. Lo flojo: con dos rebotes el tercer tramo sale más fino (el tope del gas es de dos chorros); viento, rayo, hielo y tierra doblados, sin mirar; un cubo en casilla no sólida deja pasar el haz, que puede rebotar detrás.
 - **Sin confirmar en git:** la línea de `casillas_hechizo.gd` que quita el «sin efecto» de Rebote con el Haz; depende de `sin_efecto`, que sigue sin commit en esta copia.
 - **Falta decidir (Pablo):** si pasa a todo el juego. Choca con «el haz va recto» (18/12); DECISIONES no se toca hasta entonces.
+
+## 28/12/2026 · Goblins de garrote: hieren donde pasa el garrote, como los de espada
+
+Pablo, a la pregunta de qué hacer con los de garrote: «Ajústalos también».
+
+- **Medido:** la cabeza del garrote llega a 0,45 u y el golpe hería en un círculo de 1,7 u, también por la espalda. El daño caía al 0,19 del clip, con el garrote aún atrás a su derecha (−115°).
+- **Ahora:** círculo de 0,65 u delante de él, igual que el aviso; empieza a pegar a 0,9 u (antes 1,2), avanza 0,4 u con el golpe y el daño cae cuando el garrote cruza el frente (0,226). `goblin_warrior_chibi` y `goblin_warrior`.
+- **Una ficha por arma** en `Combate3D.CORTE_ARMA`, que se elige por lo que lleva en la mano (`Equipo3D.arma_de_corte`). Un arma nueva es otra ficha: se mide con `medir_corte_goblin -Extra "<id>"`. Quien no lleve arma de la tabla sigue con el círculo alrededor.
+- **Golpe seco:** la ejecución pasa de 0,07 a 0,10 s (el tope escrito), porque el garrote recorre más arco.
+- **Lo que cambia al jugar:** andar hacia atrás al ver el aviso basta para librarse, también desde muy cerca (antes, a 0,9 u, daba). El ataque se cancela si la jugadora pasa de 1,26 u. No se ha tocado: lo decide Pablo jugando.
+- **Pruebas que esperaban lo viejo, al día sin aflojar:** `area_corte` (las dos armas, 44), `ataques_avisados`, `golpe_seco`, `ritmo_goblin`, `guardia` (encara al goblin antes de pegar) e `ia_goblin_guerrero` (plazo de 4 a 6 s: tarda más en llegar a 0,9 u).
+- **Pruebas:** 0 fallos en esas (salvo la cuarentena) y en compila, aviso_carga, pt_ia_goblins, escudo_goblin, bloqueo_escudos, pt_escudos, pt_tapadera, agarre_escudo, goblin_asesino, pulido_animaciones y contrato_enemigo. Tanda rápida limpia salvo `recetas_demo` (9) y `capas` (2), ajenos (MS-1100). Ya conocidos e iguales: `presion_goblin` (3), `ataques_avisados` (1), `ia_fuego_obstaculos` (1). Ajeno: `canouro_v2` (4, D8–D11) por `DORMIR_LEJANOS`; con él apagado da 0 (ya estaba en MS-1067).
+- **SIN JUGAR.** Se ve en `tools\probar_ia_goblins.cmd`. Captura: `docs/conceptos/guerrero_tapadera/area_garrote.png`.

@@ -206,14 +206,20 @@ const RANGO_ATAQUE: float = 1.2
 
 const ANCHO_CORTE_ASESINO: float = 0.75
 
-## Corte del goblin de ESPADA (28/12): círculo adelantado, ajustado al barrido de la punta (herramientas/medir_corte_goblin.gd) más el cuerpo de la jugadora (0,25).
-const CORTE_ESPADA_RADIO: float = 0.7
-const CORTE_ESPADA_LADO: float = 0.12            ## hacia su derecha
-const CORTE_ESPADA_DELANTE: float = 0.15         ## desde donde queda tras el paso
-const CORTE_ESPADA_PASO: float = 0.4             ## lo que avanza al dar el tajo
-const CORTE_ESPADA_PASO_S: float = 0.2           ## s que tarda ese paso: lo que la hoja en venir de atrás al frente
-const RANGO_CORTE_ESPADA: float = 1.0            ## a qué distancia empieza a pegar
-const MOMENTO_CORTE_ESPADA: float = 0.24         ## fracción de LeftSlash en que la hoja cruza el frente
+## Corte cuerpo a cuerpo según el arma (28/12; `Equipo3D.arma_de_corte`): círculo adelantado, ajustado al barrido de su extremo (herramientas/medir_corte_goblin.gd) más el
+## cuerpo de la jugadora (0,25). Quien no lleve un arma de la tabla pega en un círculo de RANGO_ATAQUE + 0,5 alrededor de él. Campos:
+##   radio    u del círculo que hiere (y que avisa)
+##   lado     u que se desvía su centro hacia la derecha del goblin
+##   delante  u de su centro por delante, desde donde queda él tras el paso
+##   paso     u que avanza al dar el golpe
+##   paso_s   s que tarda ese paso (acaba en el contacto): lo que el arma tarda en venir de atrás al frente
+##   rango    a qué distancia empieza a pegar
+##   momento  fracción de LeftSlash en que el arma cruza el frente (ahí cae el daño)
+const CORTE_ARMA: Dictionary = {
+	"espada": {"radio": 0.7, "lado": 0.12, "delante": 0.15, "paso": 0.4, "paso_s": 0.2, "rango": 1.0, "momento": 0.24},
+	"garrote": {"radio": 0.65, "lado": 0.08, "delante": 0.10, "paso": 0.4, "paso_s": 0.1, "rango": 0.9, "momento": 0.226},
+}
+const SIN_CORTE: Dictionary = {}                 ## la ficha de quien no pega con un arma de la tabla
 
 const HISTERESIS_RANGO: float = 1.2              ## empieza a pegar a `rango`, deja de esperar al pasar de rango*1,2 (evita parpadear entre atacar y perseguir)
 
@@ -276,19 +282,20 @@ static var VEL_ANIM_ARQUERO: float = 1.5         ## 5/12: velocidad del clip de 
 ## 7/12: con «TensarSostenido» (TensarArco, Pablo) el clip empieza desde el principio: sacar la flecha forma parte del disparo. Antes 0,6 (en ArcheryShot).
 static var ARQUERO_CLIP_INICIO: float = 0.0     ## 5/12: fracción del clip de disparo (0..1) por la que EMPIEZA a reproducirse: se salta el alzar el arco y deja solo el tramo de tensar y soltar (el clip tiene los brazos extendidos de ≈ 2,8 s a 3,7 s: 0,6 = 3,0 s). 0 = desde el principio. Con 0,6 y ×1,5 la flecha suelta a ≈ 1,0 s del inicio del clip (el mismo tiempo que con el ×5,5)
 
-const MOMENTO_GOLPE_GUERRERO: float = 0.19    ## fracción del clip LeftSlash en que cae el golpe (~0,6 s de 3,2)
+const MOMENTO_GOLPE_GUERRERO: float = 0.19    ## fracción del clip LeftSlash en que cae el golpe (~0,6 s de 3,2) de quien no lleva un arma de CORTE_ARMA
 
 ## C25 de PLAN_COMBATE (22/11, Pablo: «busquemos de inicio este output lag», Mystralia O23): ANTICIPACIÓN QUIETA Y GOLPE SECO en el guerrero.
 ## La espera de PREPARAR_GOLPE deja de ser estar de pie: llega a la pose de carga del clip en GOLPE_SECO_LLEGA s, la SOSTIENE congelada y encogida (ANTICIPA_ESCALA mantenido)
 ## hasta acabar la espera, y entonces va de la carga al contacto en GOLPE_SECO_EJECUTA s (≤ 0,1). Después, la recuperación a velocidad normal. El círculo dura justo eso.
 ## Medido sobre las pistas del clip (herramientas/medir_clip_guerrero.gd): el brazo del arma casi se para en el 0,14 (cambia de sentido: el arma atrás) y va más deprisa en el 0,19–0,20.
+## 28/12: el contacto es el `momento` del arma (CORTE_ARMA; el garrote, 0,226): recorre más arco, así que GOLPE_SECO_EJECUTA sube de 0,07 a 0,10.
 static var GOLPE_SECO: bool = true
 
 const MOMENTO_CARGA_GUERRERO: float = 0.14
 
 const GOLPE_SECO_LLEGA: float = 0.25
 
-const GOLPE_SECO_EJECUTA: float = 0.07
+const GOLPE_SECO_EJECUTA: float = 0.10
 
 const VIDA_MAXIMA: float = 50.0               ## 29/10 (DANO_Y_TINTA): 100 → 50, el daño bajó a ~la mitad
 
@@ -1200,7 +1207,7 @@ var _ataque_desde: float = 0.0                 ## el `desde` (fracción) que `_a
 ## C25: el ataque del guerrero en tres tramos sobre el mismo clip, con un solo aviso que dura justo la anticipación:
 ##   1) LLEGA a la pose de carga (fracción MOMENTO_CARGA_GUERRERO) en GOLPE_SECO_LLEGA s y se encoge;
 ##   2) la SOSTIENE quieto (clip congelado, encogido) hasta cumplir PREPARAR_GOLPE;
-##   3) EJECUTA: de la carga al contacto (MOMENTO_GOLPE_GUERRERO) en GOLPE_SECO_EJECUTA s, golpea, y recupera a velocidad normal.
+##   3) EJECUTA: de la carga al contacto (`_momento_arma`) en GOLPE_SECO_EJECUTA s, golpea, y recupera a velocidad normal.
 var golpes_secos: int = 0                    ## pruebas
 
 var _squash_sostenido: bool = false

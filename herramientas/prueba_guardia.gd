@@ -334,6 +334,10 @@ func _golpe(g: Combate3D) -> void:
 	_j._t_inv = 0.0
 	g.stun_timer = 0.0
 	g.interrupcion = 0.0
+	# 28/12: el garrote hiere DELANTE de él (CORTE_ARMA): se le encara a ella, como en un ataque de verdad, y su golpe usa la zona de ahora.
+	var hacia: Vector3 = _j.position - g.position
+	g.mirada = Vector3(hacia.x, 0.0, hacia.z).normalized()
+	g._centro_corte = Vector3.INF
 	g._conectar()
 
 

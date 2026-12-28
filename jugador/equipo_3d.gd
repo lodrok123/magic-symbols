@@ -329,12 +329,20 @@ static func equipar(id: String, modelo: Node3D) -> Array[Node3D]:
 	return puestas
 
 
+## El arma de corte que lleva este id de personaje según EQUIPO: «espada», «garrote» o «» (ninguna). Es la clave de `Combate3D.CORTE_ARMA`.
+static func arma_de_corte(id: String) -> String:
+	for e in (EQUIPO.get(id, []) as Array):
+		var pieza: String = String((e as Array)[0])
+		if PIEZAS_ESPADA.has(pieza):
+			return "espada"
+		if pieza == "garrote":
+			return "garrote"
+	return ""
+
+
 ## ¿Este id de personaje va armado con espada?
 static func lleva_espada(id: String) -> bool:
-	for e in (EQUIPO.get(id, []) as Array):
-		if PIEZAS_ESPADA.has(String((e as Array)[0])):
-			return true
-	return false
+	return arma_de_corte(id) == "espada"
 
 
 ## La espada que lleva puesta `pj`, o null.

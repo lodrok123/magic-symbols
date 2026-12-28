@@ -4,7 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   2  movimiento (29/10, «más pausado»): el avance NO lleva el ritmo: es PASO_GOBLIN (1,1) · zancada / duración del clip, por modelo (patrulla = andar, persecución y retroceso = correr); el elemental conserva sus velocidades.
 ##   3  sin patinar: el clip de andar/correr va a ×1,1 (= u/s reales · duración / ZANCADA_GOBLIN) sin mojar; mojado (×0,75) baja el clip a ×0,83 y sigue con `run` si persigue.
 ##   4  animaciones: el idle va × ritmo; el empujado y el congelado NO (física/mundo).
-##   5  tiempos contra el clip: el golpe del guerrero cae en el mismo fotograma del clip que antes (MOMENTO_GOLPE_GUERRERO) y el aviso dura 1/0,8 más; la flecha sale en
+##   5  tiempos contra el clip: el golpe del guerrero cae en el mismo fotograma del clip que antes (el `momento` de su arma, CORTE_ARMA) y el aviso dura 1/0,8 más; la flecha sale en
 ##      momento_golpe del clip; la bola del chamán, a INSTANTE_LANZAR s de clip. (El aviso C3 y el tiempo bruja C4 con ritmo los cubre prueba_ataques_avisados.)
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_ritmo_goblin.gd
 
@@ -269,12 +269,13 @@ func _caso_golpe_guerrero() -> void:
 	if a == null:
 		_limpiar()
 		return
-	var esperado: float = dur * Combate3D.MOMENTO_GOLPE_GUERRERO / R
+	var momento: float = float(Combate3D.CORTE_ARMA["garrote"]["momento"])      # 28/12: el contacto del garrote
+	var esperado: float = dur * momento / R
 	# 23/11: con el GOLPE SECO (A5, Pablo 22/11) el guerrero ya no reparte la espera por el clip: sostiene la pose de carga hasta PREPARAR_GOLPE y golpea en
 	# GOLPE_SECO_EJECUTA s. El aviso dura eso (no depende del ritmo). El golpe sigue cayendo en el mismo fotograma del clip (lo mira la comprobación de abajo).
 	if Combate3D.GOLPE_SECO:
 		esperado = Combate3D.PREPARAR_GOLPE + Combate3D.GOLPE_SECO_EJECUTA
-	_ok("5 el aviso dura %.2f s (esperado %.2f; sin golpe seco sería clip %.2f · %.2f / 0,8)" % [a.t_impacto, esperado, dur, Combate3D.MOMENTO_GOLPE_GUERRERO],
+	_ok("5 el aviso dura %.2f s (esperado %.2f; sin golpe seco sería clip %.2f · %.2f / 0,8)" % [a.t_impacto, esperado, dur, momento],
 		_cerca(a.t_impacto, esperado, 0.02))
 	var v0: float = j.vida
 	var pos_clip: float = -1.0
@@ -286,8 +287,8 @@ func _caso_golpe_guerrero() -> void:
 		t_dano += await avanzar_s(1.0 / 30.0)
 		if j.vida < v0:
 			pos_clip = g.pj.arbol().posicion()
-	_ok("5 el golpe cae en el mismo fotograma del clip que antes: a %.2f s de clip (%.2f = %.2f del clip de %.2f s)" % [pos_clip, dur * Combate3D.MOMENTO_GOLPE_GUERRERO, Combate3D.MOMENTO_GOLPE_GUERRERO, dur],
-		pos_clip >= 0.0 and _cerca(pos_clip, dur * Combate3D.MOMENTO_GOLPE_GUERRERO, 0.1))
+	_ok("5 el golpe cae en el mismo fotograma del clip que antes: a %.2f s de clip (%.2f = %.2f del clip de %.2f s)" % [pos_clip, dur * momento, momento, dur],
+		pos_clip >= 0.0 and _cerca(pos_clip, dur * momento, 0.1))
 	_ok("5 y a los %.2f s de salir el aviso (aviso %.2f s)" % [t_aviso + 1.0 / 30.0, a.t_impacto], _cerca(t_aviso + 1.0 / 30.0, a.t_impacto, 0.1))
 	_limpiar()
 	await avanzar(3)

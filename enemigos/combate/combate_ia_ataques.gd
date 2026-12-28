@@ -229,25 +229,31 @@ func _atacar(delta: float) -> void:
 			return
 		_iniciar_ataque(VEL_ANIM_GUERRERO, _momento_arma(), _conectar)
 
-## Fracción del clip en que cae el golpe cuerpo a cuerpo: con espada, cuando la hoja cruza el frente. Aviso y daño usan la misma marca.
+## Fracción del clip en que cae el golpe cuerpo a cuerpo: con un arma de CORTE_ARMA, cuando cruza el frente. Aviso y daño usan la misma marca.
 func _momento_arma() -> float:
-	return MOMENTO_CORTE_ESPADA if _corte_espada() else MOMENTO_GOLPE_GUERRERO
+	return float(_corte_arma().get("momento", MOMENTO_GOLPE_GUERRERO))
 
-var _centro_corte: Vector3 = Vector3.INF     ## centro del corte de espada que se avisó: el daño usa ESE
+var _centro_corte: Vector3 = Vector3.INF     ## centro del corte que se avisó: el daño usa ESE
 var _corte_total: float = 0.0                ## `_ataque` al empezar el clip (0 = no hay paso de corte)
 var _corte_contacto: float = 0.0             ## s desde ahí hasta el contacto
 var _corte_andado: float = 0.0               ## u del paso ya dadas
 
-func _centro_corte_espada() -> Vector3:
+func _centro_corte_arma() -> Vector3:
+	var corte: Dictionary = _corte_arma()
+	if corte.is_empty():
+		return position
 	var f := Vector3(mirada.x, 0.0, mirada.z).normalized()
-	return position + f * (CORTE_ESPADA_PASO + CORTE_ESPADA_DELANTE) + f.cross(Vector3.UP) * CORTE_ESPADA_LADO
+	return position + f * (float(corte["paso"]) + float(corte["delante"])) + f.cross(Vector3.UP) * float(corte["lado"])
 
-## El paso al dar el tajo: CORTE_ESPADA_PASO hacia la mirada en los últimos CORTE_ESPADA_PASO_S s antes del contacto. Se para a 0,6 u de la jugadora.
+## El paso al dar el golpe: `paso` u hacia la mirada en los últimos `paso_s` s antes del contacto (CORTE_ARMA). Se para a 0,6 u de la jugadora.
 func _paso_corte() -> void:
 	if _corte_total <= 0.0 or congelado > 0.0 or stun_timer > 0.0 or _hitstop > 0.0 or muerto:
 		return
-	var parte: float = clampf((_corte_total - _ataque - _corte_contacto) / CORTE_ESPADA_PASO_S + 1.0, 0.0, 1.0)
-	var paso: float = CORTE_ESPADA_PASO * parte - _corte_andado
+	var corte: Dictionary = _corte_arma()
+	if corte.is_empty():
+		return
+	var parte: float = clampf((_corte_total - _ataque - _corte_contacto) / float(corte["paso_s"]) + 1.0, 0.0, 1.0)
+	var paso: float = float(corte["paso"]) * parte - _corte_andado
 	if paso <= 0.0:
 		return
 	var f := Vector3(mirada.x, 0.0, mirada.z).normalized()
@@ -513,14 +519,15 @@ func _sostener_anticipacion(t: float) -> void:
 	_tw_squash.tween_method(_poner_squash, ANTICIPA_ESCALA, Vector3.ONE, 0.06)      # por si nadie lo suelta antes
 
 ## C3: saca el aviso del ataque que empieza, con la MISMA zona que comprueba su golpe y el mismo tiempo (`t_golpe` s hasta el golpe):
-##   · guerrero (`_conectar`): un círculo alrededor de él; con espada, un círculo adelantado (`_centro_corte_espada`). Los cortes del asesino son frontales.
+##   · guerrero (`_conectar`): con espada o garrote, un círculo adelantado (`_centro_corte_arma`, CORTE_ARMA); sin ellos, uno alrededor de él. Los cortes del asesino son frontales.
 ##   · elemental (`_golpe_elemental`): el rectángulo del puñetazo, delante de él (ELEM_ALCANCE_GOLPE × ELEM_ANCHO_GOLPE a cada lado, desde 0,3 por detrás);
 ##   · arquero (`_soltar_flecha`): un círculo de RADIO_IMPACTO_FLECHA que sigue a la jugadora mientras tensa y se queda donde suelta (`_soltar_flecha` lo fija con el vuelo).
 ## El asesino da dos cortes: el aviso marca el primero (el segundo solo cuenta si el primero falla).
 func _avisar_ataque(efecto: Callable, t_golpe: float) -> void:
-	var corte: bool = efecto == _conectar and _corte_espada()
+	var ficha: Dictionary = _corte_arma() if efecto == _conectar else SIN_CORTE
+	var corte: bool = not ficha.is_empty()
 	if corte:
-		_centro_corte = _centro_corte_espada()       # también sin aviso: es la zona del daño
+		_centro_corte = _centro_corte_arma()       # también sin aviso: es la zona del daño
 		if _ataque > 0.0:                            # arranca el clip (en la carga previa aún no hay ataque)
 			_corte_total = _ataque
 			_corte_contacto = t_golpe
@@ -557,9 +564,9 @@ func _avisar_ataque(efecto: Callable, t_golpe: float) -> void:
 	elif efecto == _conectar_corte:
 		_aviso = AvisoAtaque3D.rectangulo(mundo, position, mirada, RANGO_ATAQUE + 0.5, ANCHO_CORTE_ASESINO, t_golpe, self, 0.0)
 	elif corte:
-		_aviso = AvisoAtaque3D.circulo(mundo, _centro_corte, CORTE_ESPADA_RADIO, t_golpe, self)
+		_aviso = AvisoAtaque3D.circulo(mundo, _centro_corte, float(ficha["radio"]), t_golpe, self)
 		if _ataque <= 0.0:
-			_aviso.seguir_punto(_centro_corte_espada)      # en la carga aún se gira: la zona, con él; se fija al arrancar el clip
+			_aviso.seguir_punto(_centro_corte_arma)      # en la carga aún se gira: la zona, con él; se fija al arrancar el clip
 	else:
 		_aviso = AvisoAtaque3D.circulo(mundo, position, RANGO_ATAQUE + 0.5, t_golpe, self)
 	avisos_dados += 1
@@ -963,10 +970,10 @@ func _conectar(corte_frontal: bool = false) -> void:
 		var delante: float = rel.dot(mirada)
 		var lado: float = absf(rel.dot(Vector3(-mirada.z, 0.0, mirada.x)))
 		en_alcance = delante >= 0.0 and delante <= RANGO_ATAQUE + 0.5 and lado <= ANCHO_CORTE_ASESINO
-	elif _corte_espada():
+	elif not _corte_arma().is_empty():
 		if _centro_corte == Vector3.INF:
-			_centro_corte = _centro_corte_espada()
-		en_alcance = Vector2(jugador.position.x - _centro_corte.x, jugador.position.z - _centro_corte.z).length() <= CORTE_ESPADA_RADIO
+			_centro_corte = _centro_corte_arma()
+		en_alcance = Vector2(jugador.position.x - _centro_corte.x, jugador.position.z - _centro_corte.z).length() <= float(_corte_arma()["radio"])
 	if en_alcance and absf(jugador.position.y - position.y) < Terreno3D.ALTO_NIVEL * 0.9:
 		var tipo := ""
 		if is_instance_valid(pj) and pj.id in Pj3D.SUMICIOS:

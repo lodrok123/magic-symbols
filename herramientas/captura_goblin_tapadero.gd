@@ -10,6 +10,7 @@ extends "res://herramientas/escenario_base.gd"
 ## Con `-- <id>` se hace lo mismo con otro personaje (p. ej. goblin_espadachin, para comparar); los archivos llevan el id delante.
 ## Con `-- sisa` solo sisas.png: la venda y la axila de los dos brazos en guardia, aguantando, en el tajo y corriendo.
 ## Con `-- area` solo area.png: un ataque de verdad con la jugadora delante, visto desde arriba: el aviso en el suelo frente a por dónde pasa la espada.
+## Con `-- area goblin_warrior_chibi`, lo mismo con el del garrote (goblin_warrior_chibi_area.png).
 ## Con `-- pantalla` solo la pantalla entera, como al jugar, en las zonas 1 y 5: pantalla_<zona>_<n>.png.
 
 const SALIDA: String = "res://output/guerrero_tapadera/godot/"
@@ -64,7 +65,11 @@ func _escenario() -> void:
 	var args := OS.get_cmdline_user_args()
 	var pos: Vector3 = Terreno3D.centro_de(casilla, Terreno3D.y_pies(casilla))
 	var g: Combate3D = Escudo3D.invocar_goblin_escudo(maqueta as Node3D, pos, jugador as Jugador3D, lanzador, "metal")
-	if args.size() > 0 and not args[0] in ["sisa", "area"]:
+	var otro: String = ""
+	for x in args:
+		if not x in ["sisa", "area"]:
+			otro = x
+	if otro != "":
 		# Otro personaje en el mismo sitio, para comparar.
 		# No se borra: la sala guarda referencias al suyo. Se aparta y se para.
 		g.pj.visible = false
@@ -73,10 +78,11 @@ func _escenario() -> void:
 		g.process_mode = Node.PROCESS_MODE_DISABLED
 		g.pj.process_mode = Node.PROCESS_MODE_DISABLED
 		await avanzar(3)
-		var modelo: Pj3D = (maqueta as Node3D).call("_personaje", [args[0]], pos)
+		var modelo: Pj3D = (maqueta as Node3D).call("_personaje", [otro], pos)
 		g = Combate3D.equipar(modelo, maqueta as Node3D, jugador as Jugador3D, lanzador)
-		Escudo3D.equipar(g, true, "metal")
-		_prefijo = args[0] + "_"
+		if not args.has("area"):
+			Escudo3D.equipar(g, true, "metal")
+		_prefijo = otro + "_"
 	g.quieto = true
 	g.health = 1000.0
 	g.vida_max = 1000.0
