@@ -106,14 +106,17 @@ func _cueva() -> void:
 	_ok("el vestido de la cueva (pasadizo y lectura) termina de montarse", lab != null and bool(lab.get("lab_listo")))
 	await avanzar(30)
 	_sin_piezas(["cats5_a", "cats5_b", "cats5_c", "cats5_d", "cats5_luces", "cats12_cristal", "cats12_veta", "cats12_receptor", "puerta_2", "puerta_4"])
-	_ok("los pasos del relé y del cristal están abiertos", not Terreno3D.bloqueada(Vector2i(39, 30)) and not Terreno3D.bloqueada(Vector2i(60, 16)))
+	# 28/12: la sala del relé es ahora la del haz, y su salida la tapan dos raíces; la boca de la arena, las otras dos (que se quemen, en prueba_glifos_cueva)
+	_ok("el paso del cristal está abierto, y las raíces cierran la sala del haz y la del muro", not Terreno3D.bloqueada(Vector2i(60, 16)) and Terreno3D.bloqueada(Vector2i(39, 30)) and Terreno3D.bloqueada(Vector2i(69, 7)) and Terreno3D.bloqueada(Vector2i(69, 8)))
 	_ok("las otras dos puertas siguen cerradas", Terreno3D.bloqueada(Vector2i(19, 41)) and Terreno3D.bloqueada(Vector2i(49, 25)))
 	var v: Dictionary = _alcance(celda_jugador())
 	_ok("sin la vagoneta no se pasa de la primera puerta", not v.has(Vector2i(22, 41)))
 	v = _alcance(Vector2i(22, 41))
-	_ok("de la galería se llega a los dos braseros, y ahí para la puerta 3", v.has(Vector2i(45, 27)) and not v.has(Vector2i(51, 25)))
+	_ok("de la galería se llega al tintero del haz, y ahí paran las raíces", _al_lado(v, pz.pieza("haz_tintero").celda) and not v.has(Vector2i(40, 30)))
+	v = _alcance(Vector2i(40, 30))
+	_ok("quemadas, se llega a los dos braseros, y ahí para la puerta 3", v.has(Vector2i(45, 27)) and not v.has(Vector2i(51, 25)))
 	v = _alcance(Vector2i(51, 25))
-	_ok("pasada la puerta 3 se llega al cofre del haz y a la boca de la arena", _al_lado(v, pz.pieza("cofre_m1").celda) and v.has(Vector2i(70, 8)))
+	_ok("pasada la puerta 3 se llega al cofre del muro y a la marca, y ahí paran las raíces", _al_lado(v, pz.pieza("cofre_m1").celda) and v.has(Vector2i(68, 8)) and not v.has(Vector2i(70, 8)))
 
 
 func _preparar(escena: String) -> void:

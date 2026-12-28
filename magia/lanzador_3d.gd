@@ -4610,6 +4610,7 @@ class MuroFuego:
 			var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
 			var lado: int = GeometriaV2.lado_par_muro(Vector2(pie.x, pie.z) / cas, c0, lat)
 			var cf: Vector2i = c0 + fwd * maxi(1, roundi(GeometriaV2.adelanto(h.geo())))
+			lado = GeometriaV2.lado_libre_muro(Vector2(pie.x, pie.z) / cas, c0, lat, cf, GeometriaV2.ancho_muro_casillas(h.semieje_x))      # 28/12: si ahí hay pared, hacia el lado libre
 			centro = Terreno3D.centro_de(cf, pie.y) + Vector3(lat.x, 0.0, lat.y) * (0.5 * lado * cas)
 			normal = Vector3(fwd.x, 0.0, fwd.y)
 		largo = maxf(h.semieje_x, h.semieje_z) * cas

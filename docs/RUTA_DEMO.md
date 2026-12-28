@@ -41,12 +41,12 @@ Por orden; cada paso es una tarjeta del tablero.
 
 | Desde | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana en un cofre (`glifo=`) |
 |---|---|---|---|
-| Cueva de Terra Fina | fuego | flecha, haz, raido | **muro**: cofre legendario del claro del tesoro (`cofre_m1`, 64,14), antes del Xigantón (27/12) |
-| Bosque 01 | (igual) | (igual) y muro, por si se dejó el cofre | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
+| Cueva de Terra Fina | fuego | flecha | **haz**: tintero de la sala «La vena recta» (`haz_tintero`, 36,31); **muro**: cofre legendario de la sala «Las raíces de dos» (`cofre_m1`, 64,10), justo antes del Xigantón. Las dos son paso obligado (28/12) |
+| Bosque 01 | (igual) | haz, muro, raido (los dos primeros, por si se abre el nivel suelto; el pulso no tiene cofre decidido) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`) |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`, casilla 5,26) |
 | Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario de la llegada (`b3_cofre_suelo`, 70,35 de `PuestoLeonardo`); **Carga**: cofre legendario junto a la puerta de la casa (20,11). El **Brazal del Resguardo** se da en la Cueva del Canouro |
 
-(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` y vuelve a desbloquearse en los niveles siguientes. `raido` no tiene sitio decidido y sigue en la cueva. En la ruta, la guardia no sube sin el Brazal en la mochila: `Guardia.REQUIERE_BRAZAL_EN_RUTA`.)
+(20/12: `suelo`, `rebote` y `buscar` dejaron de venir de la cueva y de `HECHIZOS_RUTA`. Lo ganado en un cofre se guarda en `global.glifo.*` y vuelve a desbloquearse en los niveles siguientes. `raido` no tiene sitio decidido: desde el 28/12 llega con el Bosque 01, no en la cueva. En la ruta, la guardia no sube sin el Brazal en la mochila: `Guardia.REQUIERE_BRAZAL_EN_RUTA`.)
 
 **Solo fuego hasta el Canouro** (decisión de Pablo del 20/12): el agua se gana en Monte Sumicio después del Canouro (Pablo, 22/12; antes, en la cárcel de Gondemunde) y la tierra en la cima de la Torre da Hedra. Desde el 20/12 el cofre de Marimanta en Sumicio da un **tintero** (+20 de tinta máxima, la mejora `tinta_tintero`) en vez del sello de agua.
 

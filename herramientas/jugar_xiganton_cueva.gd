@@ -2,7 +2,7 @@ extends SceneTree
 ## 19/12/2026: abre la Cueva_Terrafina de la ruta (TerrafinaC) con la jugadora en la boca de la arena del Xigantón, para jugar el combate sin
 ## recorrer la cueva entera. Ventana normal:
 ##   godot --path . --script res://herramientas/jugar_xiganton_cueva.gd
-## `-- arena`: empieza dentro con fuego, flecha y línea (haz).
+## `-- arena`: empieza dentro con fuego, flecha, haz y muro.
 ## `-- captura <carpeta>`: hace dos fotos (antes de entrar y dentro de la arena) y se cierra.
 const ESCENA: String = "res://escenas/TerrafinaC.tscn"
 const BOCA := Vector2i(68, 8)
@@ -19,9 +19,10 @@ func _initialize() -> void:
 		push_error("sin jugadora")
 		return
 	if OS.get_cmdline_user_args().has("arena"):
-		Repertoire.set_active(PackedStringArray(["fuego"]), PackedStringArray(["flecha", "haz"]))
+		Repertoire.set_active(PackedStringArray(["fuego"]), PackedStringArray(["flecha", "haz", "muro"]))
 		_poner(jug, DENTRO)
 		return
+	Repertoire.set_active(PackedStringArray(["fuego"]), PackedStringArray(["flecha", "haz", "muro"]))      # 28/12: con lo que se llega; la boca la tapan dos raíces: un muro de dos rayas las quema
 	_poner(jug, BOCA)
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var i_c: int = args.find("captura")

@@ -1,7 +1,7 @@
 extends "res://laboratorios/cueva_pintada.gd"
 # Comparación sobre la escena de la ruta. Los únicos añadidos son visuales.
-const VISTAS := [["Boca",9,49],["Primer umbral",11,46],["Vagoneta",10,43],["Paso estrecho",16,41],["Galería",26,38],["Relé de braseros",34,32],["Giro de la galería",42,30],["Dos braseros",46,27],["Desvío de las piedras",42,14],["Cristal dormido",55,19],["Paso de la cuarta puerta",59,18],["Tesoro",63,16],["Calzada final",70,8],["Salida",76,5],["Ramal de la vagoneta",8,30],["Muro hueco",20,27],["Tres braseros",31,24]]
-const EJE := [[9,50],[9,48],[10,48],[10,46],[13,46],[13,41],[22,41],[22,40],[25,40],[25,38],[27,38],[27,37],[30,37],[30,32],[38,32],[38,30],[43,30],[43,29],[44,29],[44,27],[48,27],[48,25],[51,25],[51,22],[59,22],[59,16],[61,16],[61,10],[64,10],[64,9],[67,9],[67,8],[71,8],[76,8],[76,2]]   # 19/12: acaba cruzando la arena del Xigantón hasta la puerta de la salida
+const VISTAS := [["Boca",9,49],["Primer umbral",11,46],["Vagoneta",10,43],["Paso estrecho",16,41],["Galería",26,38],["Sala del haz",34,32],["Giro de la galería",42,30],["Dos braseros",46,27],["Desvío de las piedras",42,14],["Cristal dormido",55,19],["Paso de la cuarta puerta",59,18],["Tesoro",63,16],["Calzada final",70,8],["Salida",76,5],["Ramal de la vagoneta",8,30],["Muro hueco",20,27],["Tres braseros",31,24]]
+const EJE := [[9,50],[9,48],[10,48],[10,46],[13,46],[13,41],[22,41],[22,40],[25,40],[25,38],[27,38],[27,37],[30,37],[30,32],[37,32],[37,30],[43,30],[43,29],[44,29],[44,27],[48,27],[48,25],[51,25],[51,22],[59,22],[59,16],[61,16],[61,8],[71,8],[76,8],[76,2]]   # 19/12: acaba cruzando la arena del Xigantón hasta la puerta de la salida. 28/12: rodea la roca nueva de la sala del haz (38) y el cofre del muro (64,10)
 const PANO := preload("res://laboratorios/piedra_viva_bosque.gd")
 const FIRME := """
 uniform sampler2D guia_tf : filter_linear, repeat_disable;
@@ -56,6 +56,8 @@ const FISURA := """
 	ROUGHNESS = .92-.26*humedad;
 """
 const RELIEVE := preload("res://laboratorios/relieve_pasaje.gd")
+# 28/12: sin banco de piedra junto a la marca del suelo de la sala del muro, que la tapaba.
+const SIN_BANCO := [Vector2i(68,9)]
 const PUERTAS := [Vector2i(19,41),Vector2i(39,30),Vector2i(49,25),Vector2i(60,16)]
 var lectura := preload("res://laboratorios/lectura_terrafina.gd").new()
 var pasos := []
@@ -386,7 +388,7 @@ func _construir() -> void:
 	for c in eje:
 		for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
 			var b:Vector2i = c+d
-			if mapa[b.y][b.x]!="#" or margenes.has(b) or (ruta_principal and ARENA_MURO.has_point(b)):
+			if mapa[b.y][b.x]!="#" or b in SIN_BANCO or margenes.has(b) or (ruta_principal and ARENA_MURO.has_point(b)):
 				continue
 			var semilla:int = b.y*89+b.x
 			var puerta:bool = mapa[c.y][c.x]=="g"
@@ -400,7 +402,7 @@ func _construir() -> void:
 			p.rotation.y = atan2(cara.x,cara.z)
 			p.banco(([5,3] if semilla%2==0 else [2,5]) if puerta else ([1,2] if semilla%3==0 else [1,1]),semilla)
 			anclas.append([p,b])
-	for f in [[11,46],[15,41],[18,41],[23,40],[25,39],[27,38],[29,37],[30,33],[38,31],[43,29],[48,26],[51,22],[58,22],[59,16],[61,12],[68,8],[73,8],[76,7]]:
+	for f in [[11,46],[15,41],[18,41],[23,40],[25,39],[27,38],[29,37],[30,33],[37,31],[43,29],[48,26],[51,22],[58,22],[59,16],[61,12],[68,8],[73,8],[76,7]]:
 		var c := Vector2i(f[0],f[1])
 		var l := OmniLight3D.new()
 		decor.add_child(l)

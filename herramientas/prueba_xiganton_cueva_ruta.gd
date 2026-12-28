@@ -18,6 +18,17 @@ func _jefe_vivo() -> Combate3D:
 	return r
 
 
+## 28/12/2026: la boca de la arena la tapan las dos raíces de la sala del muro; se queman con lo que da esa sala (fuego + muro de dos rayas), como en la partida.
+func _quemar_raices() -> void:
+	_ok("la sala del muro tapa la boca con sus dos raíces", Terreno3D.bloqueada(Vector2i(69, 7)) and Terreno3D.bloqueada(Vector2i(69, 8)))
+	Repertoire.set_active(PackedStringArray(["fuego"]), PackedStringArray(["flecha", "haz", "muro"]))      # con lo que se llega aquí: la prueba no pasa por el tintero ni por el cofre
+	colocar_jugador(Vector2i(68, 8))
+	await avanzar(5)
+	lanzar("fuego", ["linea_z", "linea_z"], Vector3.RIGHT)
+	await avanzar_s(6.0)
+	_ok("y el muro de dos rayas las quema", not Terreno3D.bloqueada(Vector2i(69, 7)) and not Terreno3D.bloqueada(Vector2i(69, 8)))
+
+
 func _escenario() -> void:
 	Partida.carpeta = CARPETA
 	kit_de_pruebas = false
@@ -86,6 +97,7 @@ func _escenario() -> void:
 			apertura["margen"] = je._margen_entrada > 0.9 and je._siembra.is_empty()
 			apertura["rotulos"] = je.titulos_mostrados)
 	(jugador as Jugador3D).vida = 1.0e9          # que el jefe no la tumbe mientras se prueba
+	await _quemar_raices()
 	colocar_jugador(Vector2i(64, 9))
 	await avanzar(5)
 	var llego: bool = true
@@ -94,7 +106,7 @@ func _escenario() -> void:
 	_ok("3 se llega andando a la arena desde la sala de antes", llego or celda_jugador().x >= 71, "estoy en %s" % str(celda_jugador()))
 	await avanzar_s(3.0)
 	_ok("3 al entrar salta la presentación", not disparos.is_empty())
-	_ok("3 y la boca queda cerrada (enredaderas)", Terreno3D.bloqueada(Vector2i(70, 8)))
+	_ok("3 y la boca queda cerrada (enredaderas), en sus dos casillas", Terreno3D.bloqueada(Vector2i(70, 8)) and Terreno3D.bloqueada(Vector2i(70, 7)))
 	_ok("3 en la frontera la cámara y el control son del guion", apertura.get("plano",0)==2 and apertura.get("bloqueo",false),str(apertura))
 	_ok("3 el epíteto identifica al defensor", je.epiteto == "Defensor de la frontera")
 	await avanzar_s(12.0)
@@ -163,7 +175,7 @@ func _escenario() -> void:
 			await mover_hacia(paso, 10.0)
 		await avanzar_s(5.0)
 		_ok("3b intento %d: al volver a entrar salta la secuencia corta" % intento, not disparo_n.is_empty())
-		_ok("3b intento %d: la boca queda cerrada otra vez" % intento, Terreno3D.bloqueada(Vector2i(70, 8)))
+		_ok("3b intento %d: la boca queda cerrada otra vez" % intento, Terreno3D.bloqueada(Vector2i(70, 8)) and Terreno3D.bloqueada(Vector2i(70, 7)))
 		_ok("3b intento %d: ella recupera el control" % intento, not (jugador as Jugador3D).bloqueado)
 		_ok("3b intento %d: el jefe pelea (ya no está quieto)" % intento, not bool(jefe_n.get("quieto")) and jefe_n.objetivo != null)
 		en_cam = maqueta.get("_camara_tambien") as Array
@@ -182,7 +194,7 @@ func _escenario() -> void:
 			if String((it as Dictionary)["que"]) == "engarce_glifo":
 				engarces += int((it as Dictionary)["n"])
 	await avanzar_s(5.0)
-	_ok("4 y la boca se vuelve a abrir", not Terreno3D.bloqueada(Vector2i(70, 8)))
+	_ok("4 y la boca se vuelve a abrir", not Terreno3D.bloqueada(Vector2i(70, 8)) and not Terreno3D.bloqueada(Vector2i(70, 7)))
 	_ok("4 al caer el jefe se pone la flag de la arena limpia", Flags.i().tiene("cueva_terrafina.jefe1.limpio"))
 	_ok("4 y la puerta de la salida se abre", puerta != null and bool(puerta.get("abierta")))
 	_ok("4 y aparece el cofre", cofre != null and (cofre as Node3D).visible if cofre is Node3D else cofre != null, str(cofre))
@@ -216,6 +228,7 @@ func _caso_ahogado() -> void:
 		return
 	var jg: Jugador3D = jugador as Jugador3D
 	jg.vida = 1.0e9
+	await _quemar_raices()
 	colocar_jugador(Vector2i(64, 9))
 	await avanzar(5)
 	for paso in [Vector2i(66, 8), Vector2i(70, 8), Vector2i(72, 8)]:
