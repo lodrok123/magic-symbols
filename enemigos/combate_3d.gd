@@ -42,6 +42,8 @@ func _ready() -> void:
 	if pj != null and pj.id == "loberno":     # 13/11 (elección de Pablo): ladrido y muerte propios
 		snd_alerta = "loberno_ladrido"
 		snd_muere = "loberno_muere"
+		if Pj3D.glb_de(pj.id) == "loberno_fraga":
+			tinte = Color.WHITE               # 27/12: el cálido de serie (1,12 · 0,9 · 0,85) volvía salmón la punta crema de la cola
 		_salto = LobernoSalto.nuevo(self)     # 5/12 (Pablo): el loberno SALTA para cerrar distancia (agazapado con aviso rojo, vuelo, vendido al caer; LobernoSalto)
 	if pj != null and pj.id == "canouro":
 		_niebla = NieblaCanouro3D.poner(pj, altura)      # 5/11: niebla negra a ras de las patas (Pablo)
