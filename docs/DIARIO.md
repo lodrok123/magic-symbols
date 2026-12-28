@@ -19528,3 +19528,12 @@ Pablo, a la pregunta de si se guardaba en un commit en este PC con sus reglas ap
 - **R6 no tiene interruptor y ya se nota en partida:** el toque del ánima de la Santa Compaña avisa 0,5 s antes de herir, y el barrido del Xigantón va en morado de «imparable».
 - **Pruebas** (29/12, sobre la copia de trabajo): 0 fallos en `prueba_compila`, `balance_combate`, `pt_balance`, `jabali_choca`, `avisos_r6`, `mouro_compana`, `loberno_salto`, `contrato_enemigo`, `golem_combate`, `limo_combate`, `chaman_v2`, `chaman_combate`, `elemental_jefe`, `asesino_sigilo`, `gatopedro`, `gatipedro_conducta`, `guardia`, `dano_tinta`, `estados_mundo`, `jabali_muro_fuego` y `empuje_masa`. Ya conocidos: `canouro_v2` (4, D8 a D11, por `DORMIR_LEJANOS`, MS-1067) y `prevision_hechizo` (cuarentena, MS-43). La tanda rápida no se ha repetido hoy.
 - **SIN JUGAR.** Se ve en `tools\probar_balance.cmd`. Si se enciende R1, hay que volver a medir la vida del hondero.
+
+## 29/12/2026 · Goblin hondero: jugado y aceptado por Pablo
+
+Pablo: «probado», y en el panel de la sala (Intro), «aceptado», sin comentario. Partida `run_2026-12-29T00-23-00`, 1:36, sin vídeo.
+
+- **Cómo le ganó:** quemó los setos con una flecha y remató con Buscar, Buscar y Flecha: tres golpes, como estaba medido. Tiró dos veces con Rebote y no le dio.
+- **Daño:** 84 en 7 pedradas, pero las siete con ella quieta en la casilla de entrada, hasta el segundo 58. Desde que se movió, 0 de 3. Acabó con 16 de vida y casi sin tinta. No sirve para juzgar la dificultad.
+- **No se sabe:** si Rebote se entiende (dos tiros, mientras él corría o acababa de llegar) ni cómo se ve tras los setos.
+- **Falta:** decidir en qué sala de la ruta sale (MS-1107). La hoja maestra no se ha tocado: en el portátil no hay openpyxl.
