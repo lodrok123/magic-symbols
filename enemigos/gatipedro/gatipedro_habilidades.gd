@@ -101,9 +101,9 @@ func al_terminar(secuencia: String) -> void:
 
 
 ## La punta del cuerno: el punto del meta respecto al hueso `Head`; sin él, delante y encima de la cabeza.
-## La punta del cuerno del modelo cuelga de la oreja izquierda y no de la cabeza (pesos medidos en el GLB el 28/12): con las orejas atrás se dobla,
-## y calcularla solo con `Head` dejaba el agua naciendo en mitad del cuerno.
-const PESOS_PUNTA: Dictionary = {"Ear4.L": 0.316, "Ear3.L": 0.288, "Ear2.L": 0.23, "Ear1.L": 0.166}
+## El cuerno se mueve en bloque con la frente, que mezcla cabeza y cuello (`PESOS_CUERNO` en `herramientas/blender/gatipedro/comun.py`):
+## calcular su punta solo con `Head` la deja fuera de sitio.
+const PESOS_PUNTA: Dictionary = {"Head": 0.43, "Neck3": 0.33, "Neck2": 0.16, "Neck1": 0.08}
 
 func punta_cuerno() -> Vector3:
 	var local: Variant = F.punta_cuerno()

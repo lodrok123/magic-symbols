@@ -80,6 +80,8 @@ un lado abierto y puerta que cae por dos guías.
   Volutas más finas y rizadas, con motas; jirones finos en vez de «renacuajos».
 - Estornudo r4: la punta del cuerno se calculaba con el hueso de la cabeza, pero en el modelo **cuelga de la oreja izquierda** (`Ear1.L` a `Ear4.L`): el agua nacía a media altura.
   Ahora se sigue la punta tal como se dibuja. Chorro algo más abierto y cinco gotas en hilera al cortarse.
+- Cuerno (28/12, a petición de Pablo): todo él lleva ahora los pesos de la frente (`PESOS_CUERNO` en `herramientas/blender/gatipedro/comun.py`) y se mueve en bloque.
+  Antes se estiraba hasta 1,49 veces en «Capturado»; ahora mide lo mismo en todos los clips nuevos.
 - Sin nube de vapor a la vista, el estornudo tampoco deja cobertura de vapor: lo que no se ve no tapa.
 - Sal: la raya mojada parecía un tubo; se hunde en el suelo y queda baja y desigual. La mitad de granos sueltos.
 - Jaula r4: tabla fija sobre la puerta (quedaba un hueco por el que cabía el gato) y un poco de luz propia, porque las caras sin luz salían negras.
@@ -89,7 +91,6 @@ un lado abierto y puerta que cae por dos guías.
 | Diferencia | Causa |
 |---|---|
 | El cuerno curva hacia atrás, el chorro sube en arco | Modelo aceptado y brasero más alto que el gato |
-| El cuerno se dobla un poco con la oreja izquierda | Pesos del modelo; no se ha tocado en esta pasada |
 | El charco no es azul con borde | Es el suelo mojado común del juego, decidido por Pablo |
 | Brasas, aros y chispas un segundo tras apagarse | Es la llama común del brasero al morir |
 | No hay trazos dorados de gesto | Se toman como notación del dibujo; no se han añadido |

@@ -20,7 +20,6 @@ from comun import *   # noqa: F401,F403
 REF_OJOS = {"L": Vector((0.66, -2.12, 1.84)), "R": Vector((-0.10, -2.10, 1.81))}
 REF_LENGUITA = Vector((0.33, -2.36, 1.32))
 REF_CUERNO = Vector((0.318, -2.83, 2.878))
-PESOS_CARA = {"Head": 0.30, "Neck3": 0.27, "Neck2": 0.215, "Neck1": 0.215}
 
 COLOR_LENGUA = (232, 128, 132)
 COLOR_SURCO = (207, 98, 108)
@@ -680,6 +679,13 @@ class Obra:
                 k += 1
         punta = max((self.co[i] for i in self.grupos[self.isla_cuerno]), key=lambda c: c.z)
         self.punta_cuerno = punta.copy()
+        # El lince reparte el cuerno entre la cabeza, el cuello y la oreja izquierda (la punta, solo de la oreja): se doblaba al bajarla.
+        # Todo el cuerno con los mismos pesos que la frente de la que sale: se mueve en bloque con ella.
+        for i in self.grupos[self.isla_cuerno]:
+            for g in [g.group for g in me.vertices[i].groups]:
+                self.malla.vertex_groups[g].remove([i])
+            for h, w in PESOS_CUERNO.items():
+                self.malla.vertex_groups[h].add([i], w, "REPLACE")
         print("CUERNO %d caras en azabache · punta (%.3f %.3f %.3f)" % ((k,) + tuple(punta)))
 
     def juntar(self):

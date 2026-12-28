@@ -19243,3 +19243,13 @@ Pablo: «El cebo — Lo monto en una sala de prueba aparte, sin reglas nuevas ni
 - **Lo flojo:** el vigía lanza al goblin una sola vez; si falla el primer intento y vuelve a su sitio, repetir el truco no da tiempo (medido, andando y corriendo). Y «¡Puzle resuelto!» sale al abrirse la reja, antes de pasar: es la regla general de `puzle_reglas.gd`.
 - **Pruebas:** 0 fallos en `prueba_pt_cebo` (35) y `prueba_pt_cebo_patrulla` (22); con `dura=0.5` caen las soluciones y con `dura=3.5` los atajos. `prueba_compila` da 1 ajeno: `escenas/pt_vibora_diana.gd:144` (MS-1091).
 - **SIN JUGAR.** Capturas en `docs/capturas/cebo/` (git las ignora: solo en el portátil).
+
+## 28/12/2026 · Gatipedro: el cuerno ya no se dobla con la oreja
+
+Pablo: «Corrige el cuerno».
+
+- **Causa:** los pesos venían así del lince; la punta colgaba solo de la oreja izquierda y el resto mezclaba oreja, cabeza y cuello.
+- **Qué cambia:** todo el cuerno lleva los pesos de la frente de la que sale (`PESOS_CUERNO` en `herramientas/blender/gatipedro/comun.py`). Se estiraba hasta 1,49 veces; ahora mide lo mismo en los trece clips nuevos y varía como mucho un 4 % en los del lince.
+- **Comprobado:** comparado con el GLB anterior, solo cambian los pesos del cuerno; huesos, malla y clips son idénticos. El agua y el goteo siguen naciendo en la punta.
+- **Pruebas:** 0 fallos en las cinco del Gatipedro y en `comprobar.py`. Ajeno: `prueba_compila` da 1 (`pt_vibora_diana.gd`, MS-1091). Las hojas antiguas de `docs/conceptos/gatipedro/hojas/` enseñan aún el cuerno de antes.
+- **SIN JUGAR.** Se ve en `tools\probar_gatipedro.cmd`.

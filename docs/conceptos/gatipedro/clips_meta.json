@@ -281,7 +281,13 @@
    3.4219,
    2.2573
   ],
-  "nota": "coordenadas locales del hueso Head (Y a lo largo del hueso), sin escala; BoneAttachment3D en Head + esta posición"
+  "pesos": {
+   "Head": 0.43,
+   "Neck3": 0.33,
+   "Neck2": 0.16,
+   "Neck1": 0.08
+  },
+  "nota": "coordenadas locales del hueso Head en reposo; el cuerno se mueve con la mezcla de huesos de `pesos`, no solo con Head"
  },
  "huesos_nuevos": [
   "Jaw",

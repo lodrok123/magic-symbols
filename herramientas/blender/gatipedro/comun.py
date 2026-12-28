@@ -36,6 +36,10 @@ NUEVOS = ["Jaw", "Lenguita", "Parpado.L", "Parpado.R", "OjoSusto.L", "OjoSusto.R
 OCULTOS = ["Parpado.L", "Parpado.R", "OjoSusto.L", "OjoSusto.R", "Vientre"]
 NADA = 0.001                                # escala de «oculto» (nunca 0)
 
+# Reparto de huesos de la piel de la cara (boca, párpados, mandíbula) y de la frente donde nace el cuerno (media medida a 0,17 u de su base)
+PESOS_CARA = {"Head": 0.30, "Neck3": 0.27, "Neck2": 0.215, "Neck1": 0.215}
+PESOS_CUERNO = {"Head": 0.43, "Neck3": 0.33, "Neck2": 0.16, "Neck1": 0.08}
+
 # Lengua recogida, en coordenadas de Blender
 LENGUA_X = 0.32
 LENGUA_RAIZ = Vector((LENGUA_X, -1.90, 1.390))
