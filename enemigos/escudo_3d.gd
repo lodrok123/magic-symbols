@@ -1089,8 +1089,9 @@ func _recibir(h: Hechizo) -> void:
 		_:
 			_empujar_bloqueo()                               # 21/11: tierra, viento, rayo… lo empujan un poco y no le hacen nada
 	if combate != null and is_instance_valid(combate):
-		mostrar_bloqueo()
-		if not _repetido:
+		if not _es_chapa():
+			mostrar_bloqueo()
+		elif not _repetido:
 			_golpe_en_tapadera()
 	_repetido = false
 	PlayLog.event("escudo_bloquea", {"elemento": h.elemento, "vida": snappedf(vida, 0.1), "estado": estado})
@@ -1352,7 +1353,7 @@ func _avisar(nombre: String) -> void:
 
 ## 27/12: en la tapadera, además, el disco vibra corto y destella donde ha dado. El disparo no trae el punto: se saca de por dónde viene, con un poco de azar.
 func _golpe_en_tapadera() -> void:
-	if material != MATERIAL_METAL or estado != "entero" or _entero == null or _entero.viva == null or not is_inside_tree():
+	if not _es_chapa() or not is_inside_tree():
 		return
 	var local: Vector3 = global_transform.basis.orthonormalized().inverse() * (-_dir_golpe.normalized())
 	var en: Vector2 = Vector2(local.x, local.y) * 0.17 + Vector2(randf_range(-0.05, 0.05), randf_range(-0.05, 0.05))
@@ -1367,10 +1368,22 @@ func _golpe_en_tapadera() -> void:
 
 ## 27/12: lo que cambia del aviso «bloqueado» en la tapadera de metal (`ReaccionesVfx3D`): suena a chapa y las chispas las pone `_golpe_en_tapadera` donde ha dado.
 func aviso_bloqueo() -> Dictionary:
-	if material != MATERIAL_METAL or estado != "entero" or _entero == null or _entero.viva == null:
+	if not _es_chapa():
 		return {}
 	return {"sfx": "tapadera_para", "vfx": ""}
 
 
+## ¿Lleva puesta la tapadera de metal entera?
+func _es_chapa() -> bool:
+	return material == MATERIAL_METAL and estado == "entero" and _entero != null and _entero.viva != null
+
+
+## El aviso de golpe parado. 28/12 (Pablo: «Quítalo en la metálica. Solo chispas, vibración y sonido de chapa»): la tapadera no pinta el escudo azul. El golpe F
+## solo pasa por aquí (no por `_recibir`), así que las chispas y la chapa se ponen también para él.
 func mostrar_bloqueo() -> void:
+	if _es_chapa():
+		_dir_golpe = -combate.mirada
+		_golpe_en_tapadera()
+		Sfx.play_en(self, "tapadera_para", _pos_mundo())
+		return
 	FeedbackReaccion3D.impacto(self, FeedbackReaccion3D.Impacto.BLOQUEO, combate.altura, combate.mirada)

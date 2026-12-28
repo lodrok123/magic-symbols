@@ -67,13 +67,14 @@ func _fases() -> void:
 		await process_frame
 	await avanzar_s(0.5)
 	await _foto(g.position, 1.0)
-	# Primero solo lo de la tapadera (vibración, fogonazo y chispas); `golpe_juego.png` añade la lámina común de «bloqueado» que el juego pinta encima.
+	# Primero solo lo de la tapadera (vibración, fogonazo y chispas); `golpe_juego.png` es el camino entero del juego (28/12: ya sin el escudo azul).
 	for hoja in ["golpe", "golpe_juego"]:
 		if hoja == "golpe_juego":
 			await avanzar_s(1.0)
 			await _foto(g.position, 1.0)
-		e._dir_golpe = -e._entero.global_basis.z
-		e._golpe_en_tapadera()
+		if hoja == "golpe":
+			e._dir_golpe = -e._entero.global_basis.z
+			e._golpe_en_tapadera()
 		Mundo3D.avisar_reaccion("bloqueado", e._pos_mundo(), e)
 		if hoja == "golpe_juego":
 			e.mostrar_bloqueo()

@@ -19156,3 +19156,11 @@ Pablo: «La tapa del escudo tiene relieve me da la impresion de que es textura p
 - **Ver:** `docs/conceptos/tapadera/relieve.png`, `relieve_juego.png`, `relieve_cueva.png` y `comparada.png` (su luz de hoja es ahora más dura). Capturas: `herramientas/blender/tapadera/captura_relieve.gd`.
 - **Pruebas:** 0 fallos en `prueba_tapadera_calor`, `prueba_agarre_escudo`, `prueba_bloqueo_escudos`, `prueba_pt_tapadera`, `prueba_escudo_goblin` y `prueba_piezas_fuego`. Ajeno: `prueba_compila` da 1 (`escenas/pt_vibora_diana.gd`).
 - **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`. Lo flojo: a la cámara del juego se leen la cúpula, el rulo y el brillo, pero no cada golpe; el hollín y el canto claro de la chapa de hierro siguen siendo pintura. La pieza pasa de 81.799 a 146.599 triángulos; sin medir la GPU.
+
+## 28/12/2026 · La tapadera, sin el aviso azul
+
+Pablo (MS-1088): «Quítalo en la metálica. Solo chispas, vibración y sonido de chapa; la madera sigue igual».
+
+- **Qué cambia:** `Escudo3D.mostrar_bloqueo()` ya no pinta el escudo azul de «bloqueado» si lleva la tapadera entera. El golpe F solo pasaba por ahí y se habría quedado mudo: ahora también saca chispas, vibra y suena a chapa.
+- **Pruebas:** `prueba_tapadera_calor` tiene cuatro comprobaciones nuevas (metal y madera, flecha y golpe F). 0 fallos en ella y en `prueba_bloqueo_escudos`, `prueba_pt_tapadera`, `prueba_pt_escudos`, `prueba_escudo`, `prueba_escudo_goblin`, `prueba_haz_corte_escudo` y `prueba_agarre_escudo`. Ajeno: `prueba_compila` da 1 (MS-1091).
+- **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`; captura en `docs/capturas/tapadera/golpe_juego.png`.

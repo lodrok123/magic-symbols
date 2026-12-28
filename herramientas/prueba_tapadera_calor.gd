@@ -299,6 +299,11 @@ func _radio(p: PiezaFuego3D) -> float:
 	return r
 
 
+## Cuántos avisos azules de «bloqueado» hay pintados ahora sobre el escudo.
+func _azules(e: Escudo3D) -> int:
+	return e.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Impacto") and not n.is_queued_for_deletion()).size()
+
+
 ## 7 · PULIDO (27/12): el modelo, la caída, la recogida, el trapo y el golpe parado.
 func _pulido() -> void:
 	Sfx.REGISTRAR = true
@@ -324,11 +329,30 @@ func _pulido() -> void:
 	await _con_teclas("fuego", "flecha", g.position, false)
 	await _hasta(func() -> bool: return e._entero.viva.golpes > antes, 2.0)
 	var vibra: bool = e._entero.viva.vibrando()
+	_ok("7 G la flecha parada con la de metal no pinta el escudo azul", _azules(e) == 0, "%d" % _azules(e))
 	await avanzar_s(0.6)
 	_ok("7 G la flecha parada hace vibrar la tapadera y vuelve a su sitio", vibra and e._entero.viva.golpes == antes + 1 and not e._entero.viva.vibrando() and e._entero.transform.is_equal_approx(Transform3D.IDENTITY),
 		"golpes %d" % e._entero.viva.golpes)
 	_ok("7 G al parar suena a chapa y no a madera", Sfx.veces("tapadera_para") > chapas and Sfx.veces("escudo_golpe") == maderas,
 		"tapadera_para %d · escudo_golpe %d" % [Sfx.veces("tapadera_para") - chapas, Sfx.veces("escudo_golpe") - maderas])
+	# El golpe F también da en la chapa: chispas, vibración y sonido, sin el escudo azul.
+	antes = e._entero.viva.golpes
+	chapas = Sfx.veces("tapadera_para")
+	var parado: Dictionary = g.recibir_golpe_cuerpo(-g.mirada, 1.0, 1.0)
+	_ok("7 G el golpe F parado: vibra, suena a chapa y sin escudo azul", bool(parado["escudo"]) and e._entero.viva.golpes == antes + 1 and Sfx.veces("tapadera_para") == chapas + 1
+		and _azules(e) == 0, "golpes %d · chapa %d · azules %d" % [e._entero.viva.golpes - antes, Sfx.veces("tapadera_para") - chapas, _azules(e)])
+	await avanzar_s(0.6)
+	# La madera no cambia: con el golpe F y con la flecha sigue saliendo el aviso azul.
+	var gm := await _nuevo("madera", 1)
+	gm.recibir_golpe_cuerpo(-gm.mirada, 1.0, 1.0)
+	_ok("7 G la de madera conserva el escudo azul con el golpe F", _azules(gm.escudo) == 1, "%d" % _azules(gm.escudo))
+	await avanzar_s(0.8)
+	var paradas: int = gm.escudo.bloqueos
+	await _con_teclas("fuego", "flecha", gm.position, false)
+	await _hasta(func() -> bool: return gm.escudo.bloqueos > paradas, 2.0)
+	_ok("7 G la de madera conserva el escudo azul con la flecha", _azules(gm.escudo) >= 1, "%d" % _azules(gm.escudo))
+	g = await _nuevo("metal", 0)
+	e = g.escudo
 	# C · La caída.
 	var golpes: int = Sfx.veces("tapadera_golpe")
 	var botes: int = Sfx.veces("tapadera_bote")
