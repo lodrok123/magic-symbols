@@ -19164,3 +19164,10 @@ Pablo (MS-1088): «Quítalo en la metálica. Solo chispas, vibración y sonido d
 - **Qué cambia:** `Escudo3D.mostrar_bloqueo()` ya no pinta el escudo azul de «bloqueado» si lleva la tapadera entera. El golpe F solo pasaba por ahí y se habría quedado mudo: ahora también saca chispas, vibra y suena a chapa.
 - **Pruebas:** `prueba_tapadera_calor` tiene cuatro comprobaciones nuevas (metal y madera, flecha y golpe F). 0 fallos en ella y en `prueba_bloqueo_escudos`, `prueba_pt_tapadera`, `prueba_pt_escudos`, `prueba_escudo`, `prueba_escudo_goblin`, `prueba_haz_corte_escudo` y `prueba_agarre_escudo`. Ajeno: `prueba_compila` da 1 (MS-1091).
 - **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`; captura en `docs/capturas/tapadera/golpe_juego.png`.
+
+## 28/12/2026 · Gatipedro: rendimiento comprobado por Pablo
+
+Pablo, tras jugar `PtGatipedro`: «probado el rendimiento ahora está bien».
+
+- **Su registro** (`run_2026-12-28T09-28-18`, casi 5 minutos): 17 lanzamientos, todos a 60 fps, también con gatos en pánico (antes caían a 7-13); tres gatos capturados y ningún error de script; 49 cambios de conducta en 293 s (antes, 319 en 85 s).
+- Del temblor y de la sal no ha dicho nada: siguen por juzgar en MS-1045.
