@@ -1,0 +1,32 @@
+; catalogo gs_cebo
+; titulo El cebo
+; tipo premio
+; necesita fuego+suelo | fuego+flecha+buscar
+; bioma ruinas
+; espejo no
+; solo_mano si
+; validacion pendiente
+; resuelto rj.abierta
+; diseno 28/12/2026 · Gondemunde, subniveles (Prisión Moura). La reja del calabozo hondo solo aguanta abierta mientras arde el brasero, y el brasero queda lejos. Un goblin ronda el pasillo. Abandono: vigilado. Agua: que otro lo encienda. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Dejar fuego en el suelo junto al brasero, dejarse ver por el goblin y correr a la reja: al pisarlo, la explosión enciende el brasero.
+; alternativa B Flecha que busca desde la casilla antes del recodo y correr sin perder un paso.
+; prueba solucion B: golpe fuego br con flecha+buscar desde 8:3 | espera rj abierta | max 3
+; prueba nada: nunca rj abierta | durante 5
+; prueba nada_agua: golpe agua br con flecha desde 9:3 | nunca rj abierta | durante 5
+###################
+##########T###....#
+#...#####.........#
+#...R.....####....#
+#...##.############
+#####....##########
+#####....##########
+#####....##########
+######.############
+; pieza br brasero 10 1 dura=2
+; pieza ga goblin 16 2
+; pieza vg vigia 0 0 de=10,2..17,2 carga=si sale=no relevo=$NIVEL.$ID.cofre
+; pieza rj puerta 4 3 modelo=reja
+; pieza cofre cofre 2 3 modelo=raro abierto=$NIVEL.$ID.cofre da=cebo_miel:1+bomba_resina:1
+; puzle abre cuando=br.encendido hace=rj.abrir
+; puzle cierra cuando=br.apagado si=!flag.$NIVEL.$ID.cofre hace=rj.cerrar
+; puzle queda cuando=flag.$NIVEL.$ID.cofre hace=rj.abrir

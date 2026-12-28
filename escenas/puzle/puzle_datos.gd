@@ -299,7 +299,7 @@ const CLAVES: Dictionary = {
 	"seto": {"mojable": "b", "rebrota": "nombre", "ventana": "f"},        # 7/12: `rebrota=<grupo>` raíces que rebrotan si su grupo no arde entero a la vez (Reactivo3D.rebrote_familia)
 	"contador": {"de": "celdas", "minimo": "f", "modelo": "s:placa|totem", "solido": "b"},
 	"cuerda": {"sostiene": "id"},
-	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "carga": "b", "sale": "b","debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
+	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "carga": "b", "sale": "b", "relevo": "flag","debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
 	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},

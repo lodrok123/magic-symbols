@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## 27/12/2026 · EL REPARTO DE PREMIOS DE LOS COFRES DE LA RUTA (docs/PROPUESTA_REPARTO_COFRES_2026-12-27.md, aprobado por Pablo).
-##   1 · los 8 mapas de la ruta con cofres: 60 cofres, 24 comunes / 15 raros / 15 épicos / 6 legendarios; lo que dan existe; ningún épico da solo oro o
+##   1 · los 8 mapas de la ruta con cofres: 61 cofres, 24 comunes / 16 raros / 15 épicos / 6 legendarios; lo que dan existe; ningún épico da solo oro o
 ##       consumibles; 6 fragmentos de savia y 3 de tintero; el glifo o el sello van solos en su cofre.
 ##   2 · las 7 recetas de cofre: su flag es el `abierto=` de un cofre raro y con lo que da ese cofre se hace una vez.
 ##   3 · el muro: fuera del libro de la cueva; en el del Bosque 01 y siguientes. En la cueva de verdad, el cofre del claro lo da, se escribe con sus 2 huecos
@@ -10,7 +10,7 @@ extends "res://herramientas/escenario_base.gd"
 ## Acaba con «FALLOS: n». Las partidas van a una carpeta de prueba (no toca las ranuras de Pablo).
 
 const MAPAS: Array = ["Cueva_Terrafina", "Bosque01Prototipo01", "BosqueProto02", "PuestoLeonardo", "GondCasas", "GondLadera", "GondPrision", "GondTorre"]
-const CUPO: Dictionary = {"comun": 24, "raro": 15, "epico": 15, "legendario": 6}      ## 28/12: el del Xigantón pasa a épico (el hueco de glifo lo suelta él)
+const CUPO: Dictionary = {"comun": 24, "raro": 16, "epico": 15, "legendario": 6}      ## 28/12: el del Xigantón pasa a épico (el hueco de glifo lo suelta él); y un raro nuevo, el de «El cebo»
 const RECETAS_DE_COFRE: Array = ["pocion_grande", "balsamo_protector", "bulbo_luz", "bomba_resina", "bomba_humo", "tarro_baba", "cebo_miel"]
 const CARPETA: String = "user://prueba_reparto_cofres/"
 const S_COFRE: float = 25.0
@@ -85,8 +85,8 @@ func _reparto() -> void:
 				epicos_flojos.append("%s/%s" % [mapa, pz.id])
 			if (String(pz.p.get("glifo", "")) != "" or String(pz.p.get("sello", "")) != "") and not da.is_empty():
 				glifos_con_mas.append("%s/%s" % [mapa, pz.id])
-	_ok("1 la ruta tiene 60 cofres en sus 8 mapas", n == 60, str(n))
-	_ok("1 cupo 24 común / 15 raro / 14 épico / 7 legendario", calidades == CUPO, str(calidades))
+	_ok("1 la ruta tiene 61 cofres en sus 8 mapas", n == 61, str(n))
+	_ok("1 cupo 24 común / 16 raro / 15 épico / 6 legendario", calidades == CUPO, str(calidades))
 	_ok("1 todo lo que dan existe", no_existen.is_empty(), str(no_existen))
 	_ok("1 ningún épico da solo oro o consumibles", epicos_flojos.is_empty(), str(epicos_flojos))
 	_ok("1 6 fragmentos de savia y 3 de tintero", savia == 6 and tintero == 3, "savia %d · tintero %d" % [savia, tintero])

@@ -1,6 +1,6 @@
 # Salas para practicar Suelo y Carga (28/12/2026)
 
-Propuesta de Claude, pendiente de Pablo salvo la sala 4, que pidió montar en una sala de prueba aparte (28/12). **No hay ningún mapa de la ruta ni código del juego tocado.** Láminas en el laboratorio de conceptos: `tools\revisar_conceptos_suelo_y_carga.cmd`.
+Propuesta de Claude. **La sala 4, «El cebo», está en la ruta** (28/12, Pablo: «Llévala a Gondemunde»); las otras tres siguen pendientes de Pablo, sin mapas ni código. Láminas en el laboratorio de conceptos: `tools\revisar_conceptos_suelo_y_carga.cmd`.
 
 ## Por qué
 
@@ -47,7 +47,7 @@ R1 puede cambiar puzles ya montados donde algo ruede cerca de un fuego de Suelo:
 | 1 | El espantajo mojado | Bosque 03, hueco A | Suelo: el fuego espera a quien pasa | medio | sí |
 | 2 | El sequeiro de las castañas | Bosque 03, hueco C | Suelo: el fuego se queda cuando te vas | medio | sí |
 | 3 | El fardo de la noria | Bosque 03, hueco B, tras el cofre de Carga | Carga: un golpe que vale por dos y sale tarde | alto | probar antes con piezas sencillas |
-| 4 | El cebo | Ruinas de Gondemunde, sitio por elegir | Suelo con un enemigo; Carga ayuda | bajo | sí |
+| 4 | El cebo | Prisión Moura (montada) | Suelo con un enemigo; Carga ayuda | bajo | sí |
 
 El hueco D, pegado a la casa, lo dejaría vacío: es la calma antes del Canouro.
 
@@ -92,7 +92,8 @@ Un pasillo de una casilla: goblin a un lado, brasero de pared en medio y reja al
 - Un vigía (`carga=si`) lanza al goblin en cuanto ella llega al brasero. El goblin anda a 1,15 casillas/s y se rinde a los 6 s: su sitio tiene que quedar a unas 6 casillas del fuego, no a 7.
 - **Otra solución, sin tapar:** Flecha + Buscar desde la casilla anterior al recodo, y correr. Vale también sin goblin.
 - La reja se queda abierta al abrir el cofre, no al pasar.
-- **Pendiente si va a la ruta:** el vigía solo lanza al goblin una vez. Si el primer intento falla y el goblin vuelve a su sitio, repetir el truco ya no da tiempo. En la sala de prueba lo arregla Alt+F6.
+- **En la ruta (28/12):** Prisión Moura, escalera nueva en la galería de celdas; baja a «El calabozo hondo». Es opcional y no corta el paso. `tools\probar_gondemunde.cmd cebo`. Sin jugar.
+- **Si el intento falla:** el goblin vuelve corriendo a su puesto y pica otra vez; medido, entre 10 y 14 s. Aguanta una explosión y muere a la segunda: entonces llega otro a los 4 s, sin premio y sin que ella lo vea aparecer. Con el cofre abierto no vienen más. Es el parámetro `relevo=` del vigía; `PtCebo` no lo lleva y sigue con Alt+F6.
 - **Por qué ahí:** Gondemunde tiene 22 puzles y 3 combates; en toda la ruta, las salas que mezclan las dos cosas son un 6 %.
 
 ## Orden recomendado

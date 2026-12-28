@@ -396,6 +396,7 @@ class PuertaPuzle extends Node3D:
 class VigiaPuzle extends Node:
 	signal todos_derrotados
 	signal aviso(texto: String)
+	signal repuesto(viejo: Variant, nuevo: Node)  ## 28/12: el relevo ha vuelto a crear a un enemigo (el puzle cambia el `pz.nodo`)
 	var de: Array = []
 	var flag: String = ""
 	var completo: bool = false
@@ -426,13 +427,25 @@ class VigiaPuzle extends Node:
 	var originales: Array = []
 	var empezado: bool = false                   ## algún enemigo suyo ya está herido, muerto o persiguiendo: el encuentro ha empezado
 	var reinicios: int = 0
+	## 28/12 («El cebo»): `relevo=<flag>`. Sus enemigos son el MEDIO para resolver la sala, no el objetivo: hasta que la flag esté puesta el encuentro no se da por
+	## acabado. La carga se rearma cuando ella sale y ellos vuelven a su sitio, y si mueren todos llega otro igual (sin premio, para que no se pueda ordeñar).
+	const RELEVO_S: float = 4.0                  ## s desde que cae el último hasta que puede llegar el relevo
+	var relevo: String = ""
+	var relevos: int = 0
+	var mundo: Variant = null                    ## donde se vuelven a crear
+	var _t_relevo: float = 0.0
+	var _premio_dado: bool = false               ## ya cayó alguno: lo que se reponga no vuelve a soltar nada
 
 	func preparar(p_de: Array, p_flag: String) -> void:
 		de = p_de
 		flag = p_flag
 		# Partida cargada con la sala ya limpia: nace cumplido (sin emitir: la sala no se vuelve a cerrar ni a abrir).
-		if flag != "" and Flags.i().tiene(flag):
+		if (flag != "" and Flags.i().tiene(flag)) or _relevado():
 			completo = true
+
+	## La flag del relevo está puesta: la sala ya está resuelta y no hacen falta más.
+	func _relevado() -> bool:
+		return relevo != "" and Flags.i().tiene(relevo)
 
 	## Sala ya limpia al montar (la flag del vigía está puesta: se volvió de otro nivel o se cargó una partida): sus enemigos NO aparecen. Quita de la escena a los Combate3D cuya
 	## casilla de partida está en `de`, con su modelo. Los de fuera de la sala (los sueltos del exterior) vuelven como siempre. Devuelve cuántos quitó.
@@ -459,30 +472,87 @@ class VigiaPuzle extends Node:
 	## G1: la jugadora reapareció. Si el encuentro empezó y no está resuelto, quita a todos sus enemigos (vivos, muertos o nacidos después, como los hijos del limo) y los vuelve
 	## a crear sanos en su casilla de partida desde la receta. Devuelve {viejo → nuevo} para que el puzle cambie sus `pz.nodo`. {} si no tocaba.
 	func reiniciar(p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D) -> Dictionary:
-		if completo or not empezado or recetas.is_empty():
+		if completo or _relevado() or not empezado or recetas.is_empty():
 			return {}
+		_apuntar_caidos()
+		var cambios: Dictionary = _recrear_todos(p_mundo, p_jugador, p_lanz)
+		reinicios += 1
+		PlayLog.event("encuentro_reiniciado", {"vigia": String(name), "repuestos": cambios.size()})
+		return cambios
+
+	## Quita a todos sus enemigos y los vuelve a crear sanos desde las recetas. Devuelve {viejo → nuevo}. Lo usan el reintento (G1) y el relevo (28/12).
+	func _recrear_todos(p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D) -> Dictionary:
 		var cambios: Dictionary = {}
 		for e in vistos:
 			if is_instance_valid(e) and not originales.has(e):
 				(e as Combate3D).retirar()
-		var nuevos: Array = []
 		for i in range(recetas.size()):
 			var viejo: Variant = originales[i]
 			if is_instance_valid(viejo):
 				(viejo as Combate3D).retirar()
 			var nuevo: Combate3D = Combate3D.recrear(recetas[i] as Dictionary, p_mundo, p_jugador, p_lanz)
 			if nuevo != null:
-				nuevos.append(nuevo)
+				if relevo != "" and _premio_dado:
+					_sin_premio(nuevo)
 				cambios[viejo] = nuevo
 		vistos.clear()
 		recetas.clear()
 		originales.clear()
 		empezado = false
 		_salido = false                              # 11/12: al volver a entrar, salen otra vez a la vista
-		reinicios += 1
+		_cargado = false                             # 28/12: y la carga vuelve a estar lista
+		_t_relevo = 0.0
 		_t = 0.0                                     # que el siguiente fotograma los vuelva a ver (y a guardar su receta)
-		PlayLog.event("encuentro_reiniciado", {"vigia": String(name), "repuestos": nuevos.size()})
 		return cambios
+
+	## Ni oro, ni materiales (`cuota_botin` 0 los descarta todos), ni tinta, ni vida.
+	func _sin_premio(c: Combate3D) -> void:
+		c.premia_tinta = false
+		c.suelta_recogibles = false
+		c.oro = 0
+		c.cuota_botin = 0.0
+
+	func _apuntar_caidos() -> void:
+		for e in vistos:
+			if not is_instance_valid(e) or bool((e as Object).get("muerto")):
+				_premio_dado = true
+
+	func _jugadora() -> Jugador3D:
+		var lz: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
+		return lz.jugador as Jugador3D if lz != null else null
+
+	## 28/12: ella está fuera y todos los suyos vivos están tranquilos en su sitio → vuelven a estar listos para lanzarse.
+	func _comprobar_rearme() -> void:
+		var j: Jugador3D = _jugadora()
+		if j == null or j.muerto or de.has(Terreno3D.celda_de(j.global_position)):
+			return
+		var vivos: Array = []
+		for e in vistos:
+			if is_instance_valid(e) and not (e as Combate3D).muerto:
+				if (e as Combate3D).objetivo != null or (e as Combate3D).estado != "patrulla":
+					return
+				vivos.append(e)
+		if vivos.is_empty():
+			return
+		for e in vivos:
+			(e as Combate3D).acosa = false           # como antes de la primera carga; `_comprobar_carga` se lo vuelve a poner
+		_cargado = false
+		PlayLog.event("vigia_rearme", {"vigia": String(name), "listos": vivos.size()})
+
+	## 28/12: han caído todos y la sala sigue sin resolver. Pasados RELEVO_S, y sin que ella esté en `de` ni vea el sitio donde nacen, llegan otros iguales.
+	func _comprobar_relevo() -> void:
+		var j: Jugador3D = _jugadora()
+		if _t_relevo < RELEVO_S or recetas.is_empty() or mundo == null or j == null or j.muerto or de.has(Terreno3D.celda_de(j.global_position)):
+			return
+		for r in recetas:
+			if Terreno3D.linea_libre(j.global_position, (r as Dictionary)["casa"] as Vector3):
+				return
+		var lz: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
+		var cambios: Dictionary = _recrear_todos(mundo as Node3D, j, lz)
+		for viejo in cambios:
+			repuesto.emit(viejo, cambios[viejo])
+		relevos += 1
+		PlayLog.event("vigia_relevo", {"vigia": String(name), "repuestos": cambios.size(), "n": relevos})
 
 	func restantes() -> int:
 		var n: int = 0
@@ -494,6 +564,13 @@ class VigiaPuzle extends Node:
 	func _process(delta: float) -> void:
 		if completo:
 			return
+		if _relevado():
+			completo = true                          # 28/12: resuelta la sala, ni más relevos ni avisos de sala limpia
+			return
+		if relevo != "" and not vistos.is_empty() and restantes() == 0:
+			_t_relevo += delta
+		else:
+			_t_relevo = 0.0
 		_t_sin += delta
 		_t -= delta
 		if _t > 0.0:
@@ -503,6 +580,8 @@ class VigiaPuzle extends Node:
 		if sale and not _salido:
 			_comprobar_sale()
 		if carga:
+			if relevo != "" and _cargado:
+				_comprobar_rearme()
 			_comprobar_carga()
 		if not empezado:
 			for e in vistos:
@@ -514,6 +593,11 @@ class VigiaPuzle extends Node:
 			if not _avisado and _t_sin >= T_VIGIA_SIN_ENEMIGOS:
 				_avisado = true
 				aviso.emit("vigía «%s»: ningún enemigo nace en las %d casillas de de= (usa la casilla de PARTIDA del enemigo)" % [name, de.size()])
+			return
+		if relevo != "":
+			_apuntar_caidos()
+			if restantes() == 0:
+				_comprobar_relevo()
 			return
 		if restantes() == 0:
 			completo = true
@@ -628,6 +712,8 @@ class VigiaPuzle extends Node:
 			for n in get_tree().get_nodes_in_group(grupo):
 				if n is Combate3D and not vistos.has(n) and de.has(Terreno3D.celda_de((n as Combate3D).casa)):
 					vistos.append(n)
+					if relevo != "":
+						(n as Combate3D).vuelve_deprisa = true
 					if not empezado and not bool((n as Combate3D).muerto):
 						var rc: Dictionary = (n as Combate3D).receta()      # G1: los que ya estaban antes de la pelea son los que se reponen al reintentar
 						if not rc.is_empty():

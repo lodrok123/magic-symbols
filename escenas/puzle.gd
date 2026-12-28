@@ -106,7 +106,7 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##              24/11: se ve como el TÓTEM de piedra del pack Lost Cave con un símbolo por reactivo, que se enciende en naranja al arder (sin el pack, o con
 ##              `modelo=placa`, la placa con gemas y el rótulo «ENCENDIDAS n/m» de antes)
 ##   cuerda     sostiene=<id>                                                        Cuerda3D: arde 1 s y se rompe; lo que sostiene (una compuerta o un puente) cae
-##   vigia      de=<lista de casillas> (obligatoria)  flag=<nombre>  puesto=si (no, 27/10: sus arqueros son DE PUESTO, Combate3D.fijo: baten desde donde nacen sin perseguir)  carga=si (no, 8/12: al pisar `de` la jugadora, todos la ven a la vez y van a por ella, salvo los arqueros de puesto)  sale=no (de serie sí, 11/12, MS-341: al llegar la jugadora a la puerta sus enemigos salen hasta donde se les ve, se plantan un momento y pelean; `no` para emboscadas; los jefes no salen nunca)
+##   vigia      de=<lista de casillas> (obligatoria)  flag=<nombre>  puesto=si (no, 27/10: sus arqueros son DE PUESTO, Combate3D.fijo: baten desde donde nacen sin perseguir)  carga=si (no, 8/12: al pisar `de` la jugadora, todos la ven a la vez y van a por ella, salvo los arqueros de puesto)  sale=no (de serie sí, 11/12, MS-341: al llegar la jugadora a la puerta sus enemigos salen hasta donde se les ve, se plantan un momento y pelean; `no` para emboscadas; los jefes no salen nunca)  relevo=<flag> (28/12: sus enemigos son el medio para resolver la sala. Hasta que la flag esté puesta no se da por limpia: la carga se rearma cuando ella sale de `de` y vuelven a su sitio, y si mueren todos llegan otros iguales y sin premio a los 4 s, sin ella delante; con la flag, ya no hay más y al montar se retiran)
 ##                              VigiaPuzle (C3): vigila a los Combate3D cuya casilla de PARTIDA (`casa`) está en `de`
 ##              (un rectángulo `x0,y0..x1,y1` es "la zona"). Cuando han caído todos (muertos o hundidos) emite `todos_derrotados` y, si hay
 ##              `flag`, la pone. Mientras no haya encontrado ninguno no se da por cumplido (una lista que no casa con nadie avisa)
@@ -570,12 +570,6 @@ func al_reaparecer() -> void:
 		if n is Combate3D and not en_encuentro.has(n):
 			(n as Combate3D).olvidar_pelea()
 	PlayLog.event("reintentar", {"n": reintentos})
-
-## G1: una pieza cuyo nodo era `viejo` pasa a ser `nuevo` (el enemigo repuesto), para que las reglas y las pruebas sigan encontrándolo por su id.
-func _cambiar_nodo(viejo: Variant, nuevo: Node) -> void:
-	for pz in _orden:
-		if (pz as Pieza).nodo == viejo:
-			(pz as Pieza).nodo = nuevo
 
 func _process(delta: float) -> void:
 	for circuito in _circuitos:

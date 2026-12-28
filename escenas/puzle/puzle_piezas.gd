@@ -770,6 +770,8 @@ func _crear_vigia(pz: Pieza, cont: Node) -> void:
 		return
 	var vg := VigiaPuzle.new()
 	vg.name = pz.id
+	vg.relevo = String(pz.p.get("relevo", ""))     # 28/12: antes de `preparar`, que mira si su flag ya está puesta
+	vg.mundo = mundo
 	vg.preparar(pz.p["de"], String(pz.p.get("flag", "")))
 	vg.puesto = bool(pz.p.get("puesto", false))
 	vg.carga = bool(pz.p.get("carga", false))
@@ -777,10 +779,17 @@ func _crear_vigia(pz: Pieza, cont: Node) -> void:
 	vg.debil = String(pz.p.get("debil", ""))
 	vg.resiste = String(pz.p.get("resiste", ""))
 	vg.aviso.connect(_avisar)
+	vg.repuesto.connect(_cambiar_nodo)
 	cont.add_child(vg)
 	if vg.completo:
 		vg.retirar_enemigos()              # sala ya limpia: no se repuebla al volver (de otro nivel o de una partida guardada)
 	pz.nodo = vg
+
+## G1: una pieza cuyo nodo era `viejo` pasa a ser `nuevo` (el enemigo repuesto), para que las reglas y las pruebas sigan encontrándolo por su id.
+func _cambiar_nodo(viejo: Variant, nuevo: Node) -> void:
+	for pz in _orden:
+		if (pz as Pieza).nodo == viejo:
+			(pz as Pieza).nodo = nuevo
 
 func _crear_cerrojo(pz: Pieza, cont: Node) -> void:
 	if not pz.p.has("celdas"):

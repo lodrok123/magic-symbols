@@ -4,6 +4,8 @@
 
 La ruta tiene **60 cofres** en los mapas, no 64: los otros 4 están en `GondCerrojos`, que son salas de prueba (al final). No entran los de Monte Sumicio, que van por código, ni lo que sueltan los enemigos.
 
+**Desde el 28/12 son 61:** «El cebo» suma un cofre raro en la Prisión Moura (16 raros). Las cuentas de abajo son las del reparto aprobado, sin él.
+
 ## Resultado
 
 | Calidad | Tu objetivo | Hoy | Propuesta |
@@ -119,7 +121,7 @@ El legendario no baja más porque los seis son glifos y el sello de tierra.
 | El montacargas (`cats5_cofre`) | Volver con el sello de tierra | común: 60 de oro | **épico** | Gema de tierra | Gema de tierra: tu «volver con lo aprendido» |
 | El tesoro de la ladera (`tesoro`) | Llegar al final | común: 60 de oro, Poción de vida | **épico** | Fragmento de tintero | Tintero 3 de 3: sube la tinta máxima |
 
-### Gondemunde: Prisión Moura (4)
+### Gondemunde: Prisión Moura (5)
 
 | Sala | Qué se hace | Hoy | Calidad | Premio propuesto | Por qué |
 |---|---|---|---|---|---|
@@ -127,6 +129,7 @@ El legendario no baja más porque los seis son glifos y el sello de tierra.
 | La acequia tapiada (`cat4_cofre`) | Quemar todas las raíces a la vez | común: 50 de oro, Poción de vida | **raro** | Pigmento Resina Carmesí, Tónico de tinta | Dominio del fuego |
 | Las bocas de fuego (`cat6_cofre`) | Cruzar el fuego | común: 50 de oro, Poción de vida | **épico** | Gema de fuego | Gema de fuego, ya con el brazal en el brazo |
 | Las cocinas (`cat7_cofre`) | Cruzar con el limo de fuego | común: 50 de oro, Poción de vida | **raro** | **receta: Tarro de baba**, 2 × Baba de lesma | La receta de lo que suelta el limo |
+| El calabozo hondo, «El cebo» (`cat8_cofre`, 28/12) | Que el goblin pise tu fuego y encienda el brasero | no existía | **raro** | Cebo de miel, Bomba de resina | Un señuelo y algo que estalla: lo que acabas de hacer. Elegido por Claude, sin confirmar |
 
 ### Gondemunde: Torre de Hedra (2)
 

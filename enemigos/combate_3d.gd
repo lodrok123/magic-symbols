@@ -368,6 +368,9 @@ func _ia(delta: float) -> void:
 				mirada = h.normalized()
 				moviendo = 1
 				_v_avance = v_base("walk") * (1.0 if es_goblin else 1.5) * vel
+				if vuelve_deprisa:
+					moviendo = 2
+					_v_avance = v_base("run") * vel
 				_modo_marcha = ""
 				var paso_v: Vector3 = _dir_hacia(casa, delta) * _v_avance * delta
 				if _marcha != null:

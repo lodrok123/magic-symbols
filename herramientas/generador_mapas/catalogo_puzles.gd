@@ -638,7 +638,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"verraco": {"mira": "dir", "vida": "nada", "barda": "nada"},
 	"jabali_madera": {"mira": "dir", "vida": "nada", "barda": "nada"}, "jabali_piedra": {"mira": "dir", "vida": "nada", "barda": "nada"},      # 18/12: variantes del verraco (Puzle3D.VARIANTE_CLAVES)
 	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "nada", "mineral": "nada"},
-	"vigia": {"de": "celdas", "flag": "nada", "puesto": "nada", "carga": "nada", "debil": "nada", "resiste": "nada"},
+	"vigia": {"de": "celdas", "flag": "nada", "relevo": "nada", "puesto": "nada", "carga": "nada", "debil": "nada", "resiste": "nada"},
 }
 ## Por qué un tipo o una clave es «no» (lo que sale en `espejo_motivos`).
 const ESPEJO_MOTIVOS: Dictionary = {
