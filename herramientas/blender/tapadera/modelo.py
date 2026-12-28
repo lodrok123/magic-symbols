@@ -1,6 +1,8 @@
 # La tapadera del goblin (lámina «La tapadera del sumiciu», paneles 02 y 03): construye, pinta, hornea un atlas y exporta el GLB.
 #   blender --background --factory-startup --python herramientas/blender/tapadera/modelo.py -- <ruta.glb> [muestras] [resolución]
 # Se construye en coordenadas de Godot (Y arriba, +Z la cara) y al final se gira a las de Blender; el exportador lo devuelve.
+import os
+import tempfile
 import bpy
 import bmesh
 import math
@@ -22,10 +24,11 @@ ARG = sys.argv[sys.argv.index("--") + 1:]
 SALIDA = ARG[0]
 MUESTRAS = int(ARG[1]) if len(ARG) > 1 else 24
 RES = int(ARG[2]) if len(ARG) > 2 else 2048
-ATRIBUTOS = ('hollin', 'brillo', 'hondo', 'filo', 'oscuro', 's', 'sombra', 'oxido')
+ATRIBUTOS = ('hollin', 'brillo', 'hondo', 'filo', 'oscuro', 's', 'sombra', 'oxido', 'golpe', 'cresta')
 RND = random.Random(11)
 OBS = []
 IMAGEN = None
+IMAGEN_N = None
 V = Vector
 
 
@@ -81,11 +84,68 @@ def abolla_en(th):
         return 0.0, 0.0
     v = [en(th - 1.6), en(th), en(th), en(th + 1.6)]
     meneo = noise.noise(V((math.cos(math.radians(th)) * 7, math.sin(math.radians(th)) * 7, 2.0))) * 0.0045
-    return 1.25 * sum(q[0] for q in v) / 4 + meneo, 1.2 * sum(q[1] for q in v) / 4
+    return 1.25 * sum(q[0] for q in v) / 4 + meneo, 1.9 * sum(q[1] for q in v) / 4
 
 
 def muesca_en(th):
     return sum(h * max(0.0, 1.0 - abs(dang(th, a)) / s) for a, s, h in MUESCAS)
+
+
+# ---------------- golpes de martillo: cuencos cóncavos irregulares y solapados; gana el más hondo, así quedan aristas entre uno y otro
+def _siembra():
+    r_ = random.Random(29)
+    sal, paso, fila, y = [], 0.031, 0, -RY
+    while y <= RY:
+        x = -RX + (paso / 2 if fila % 2 else 0.0)
+        while x <= RX:
+            sal.append((x + r_.uniform(-0.009, 0.009), y + r_.uniform(-0.009, 0.009), r_.uniform(0.019, 0.028), r_.uniform(0.0022, 0.0042)))
+            x += paso
+        y += paso * 0.87
+        fila += 1
+    return sal
+
+
+GOLPES = _siembra()
+
+
+def fuerza_golpe(x, y):
+    """Dónde pega el martillo: flojo junto al cerco y en el reborde, y nada bajo lo que va remachado encima."""
+    r = rho(x, y)
+    k = 1.0
+    cerco_ = abs(math.hypot(x - 0.001, (y - 0.001) / 0.985) - CERCO_R)
+    k *= 0.20 + 0.80 * liso(0.006, 0.028, cerco_)
+    k *= 1.0 - 0.45 * liso(0.66, 0.74, r)
+    k *= 1.0 - 0.35 * liso(0.84, 0.90, r)
+    k *= 1.0 - liso(0.972, 0.995, r)
+    for cx, cy in REMACHES:
+        k *= liso(0.015, 0.031, math.hypot(x - cx, y - cy))
+    for cx, cy in ASA_PIES:
+        k *= liso(0.028, 0.044, math.hypot(x - cx, y - cy))
+    k *= 1.0 - liso(-0.012, 0.002, dentro_poli(x, y, CHAPA))
+    return k
+
+
+def martillo(x, y):
+    """(z que baja, fondo del golpe 0..1, arista entre golpes 0..1)."""
+    k = fuerza_golpe(x, y)
+    if k <= 0.0:
+        return 0.0, 0.0, 0.0
+    wx = x + noise.noise(V((x * 45, y * 45, 3.0))) * 0.0045
+    wy = y + noise.noise(V((x * 45, y * 45, 11.0))) * 0.0045
+    a = b = 0.0
+    for cx, cy, rad, h in GOLPES:
+        dx, dy = wx - cx, wy - cy
+        if abs(dx) < rad and abs(dy) < rad:
+            q = (dx * dx + dy * dy) / (rad * rad)
+            if q < 1.0:
+                v = -h * (1.0 - q)
+                if v < a:
+                    a, b = v, a
+                elif v < b:
+                    b = v
+    fondo = min(1.0, -a / 0.0036)
+    arista = max(0.0, 1.0 - (b - a) / 0.00065) if a < 0.0 else 1.0
+    return a * k, fondo * k, arista * k
 
 
 def punto_disco(th, r, z, es_fuera=True):
@@ -102,6 +162,8 @@ def punto_disco(th, r, z, es_fuera=True):
     t = math.radians(th)
     x, y = math.cos(t) * r2 * RX, math.sin(t) * r2 * RY
     z += noise.noise(V((x * 38, y * 38, 1.7))) * 0.0009 + noise.noise(V((x * 90, y * 90, 4.0))) * 0.0004
+    if es_fuera:
+        z += martillo(x, y)[0]
     return V((x, y, z))
 
 
@@ -206,8 +268,8 @@ def muestrea(perfil, pasos):
 
 
 def disco():
-    N = 240
-    fuera = muestrea(PERFIL_F, 50)
+    N = 360
+    fuera = muestrea(PERFIL_F, 112)
     corte = next(i for i, (r, _) in enumerate(PERFIL_D) if r <= 0.8626)
     canto_d = muestrea(PERFIL_D[:corte + 1], 14)
     suelo = muestrea(PERFIL_D[corte:], 22)
@@ -265,12 +327,12 @@ def disco():
 
         def filo(c, dat=dat, es_fuera=es_fuera):
             _, r, labio = dat(c)
-            cresta = 0.24 * math.exp(-((r - 0.925) / 0.022) ** 2) if es_fuera and r > 0.86 else 0.0
+            cresta = 0.10 * math.exp(-((r - 0.925) / 0.022) ** 2) if es_fuera and r > 0.86 else 0.0
             if es_fuera and r > 0.84:
                 th = math.degrees(math.atan2(c.y / RY, c.x / RX))
                 quiebro = min(1.0, abs(abolla_en(th + 2.5)[0] - abolla_en(th - 2.5)[0]) / 0.022)
-                cresta = max(cresta, 0.55 * quiebro * math.exp(-((r - 0.875) / 0.022) ** 2))
-            return max(labio * 0.95, cresta)
+                cresta = max(cresta, 0.14 * quiebro * math.exp(-((r - 0.875) / 0.022) ** 2))
+            return max(labio * 0.60, cresta)
 
         def oscuro(c, es=es_fuera, m=mat, dat=dat):
             osc, r, labio = dat(c)
@@ -279,10 +341,10 @@ def disco():
             if not es:
                 return max(0.28 + 0.25 * liso(0.93, 0.99, r), 0.9 * liso(0.858, 0.864, r) * (1 - liso(0.866, 0.872, r))) if r > 0.858 else 0.0
             # cúpula clara arriba y más honda hacia el escalón; escalón en sombra; banda del reborde viva
-            v = 0.52 * liso(0.25, 0.80, r) * (0.55 + 0.45 * liso(0.10, -0.16, c.y))
-            v = max(v, 0.26 * liso(0.06, -0.20, c.y))
+            v = 0.20 * liso(0.25, 0.80, r) * (0.55 + 0.45 * liso(0.10, -0.16, c.y))
+            v = max(v, 0.10 * liso(0.06, -0.20, c.y))
             cerca = max(math.exp(-(math.hypot(c.x - ax, c.y - ay) / (rad * 1.35)) ** 4) for (ax, ay), rad, _ in ABOLLADURAS[:2])
-            v = max(v, 0.70 * liso(0.735, 0.79, r) * (1 - liso(0.805, 0.858, r)) * (1 - 0.65 * cerca))
+            v = max(v, 0.58 * liso(0.735, 0.79, r) * (1 - liso(0.805, 0.858, r)) * (1 - 0.65 * cerca))
             sube = liso(0.832, 0.868, r)
             v = v * (1 - sube) + (0.05 + 0.55 * liso(0.945, 0.99, r) + 0.22 * liso(0.05, -0.22, c.y)) * sube
             if r > 0.84:                                   # el rulo, un tono más hondo; la faceta hundida, en sombra
@@ -294,6 +356,8 @@ def disco():
         if es_fuera:
             attrs['hollin'] = a_hollin
             attrs['brillo'] = a_brillo
+            attrs['golpe'] = lambda c: martillo(c.x, c.y)[1]
+            attrs['cresta'] = lambda c: martillo(c.x, c.y)[2]
             attrs['sombra'] = lambda c, dat=dat: a_sombra(c) if dat(c)[1] < 0.99 else 0.0
         elif mat == 'cobre_d':
             attrs['sombra'] = a_sombra_dentro
@@ -305,7 +369,7 @@ def disco():
             muestra = [f for f in bm.faces if abs(f.normal.z) > 0.9]
         if muestra and sum(f.normal.z for f in muestra) * signo < 0:
             bmesh.ops.reverse_faces(bm, faces=bm.faces)
-        mete(bm, 'metal_tapa', mat, attrs, suave=42.0)
+        mete(bm, 'metal_tapa', mat, attrs, suave=24.0 if es_fuera else 42.0)
 
 
 def barrido(puntos, seccion, parte, mat, attrs=None, lados_up=None, cerrado=False, tapas=True, escala=None, suave=40.0, aristas=None):
@@ -405,8 +469,8 @@ def revol(centro, eje, perfil, parte, mat, lados=20, attrs=None, suave=50.0, esc
 def remache(centro, normal, r, parte, mat='remache'):
     """Cabeza abombada con su arandela; brillo arriba (hacia +Y de la pieza, sin dirección de luz fuerte)."""
     n = V(normal).normalized()
-    perfil = [(r * 1.22, -0.004), (r * 1.22, 0.0012), (r, 0.0022), (r * 0.94, r * 0.38), (r * 0.72, r * 0.68), (r * 0.40, r * 0.84), (r * 0.05, r * 0.9)]
-    brillo = lambda h, q: max(0.0, 1.0 - math.hypot(q.x + r * 0.22, q.y - r * 0.32) / (r * 0.62)) * liso(r * 0.3, r * 0.7, h)
+    perfil = [(r * 1.22, -0.007), (r * 1.22, 0.0012), (r, 0.0022), (r * 0.94, r * 0.38), (r * 0.72, r * 0.68), (r * 0.40, r * 0.84), (r * 0.05, r * 0.9)]
+    brillo = lambda h, q: 0.30 * max(0.0, 1.0 - math.hypot(q.x + r * 0.22, q.y - r * 0.32) / (r * 0.62)) * liso(r * 0.3, r * 0.7, h)
     osc = lambda h, q: 1.0 - liso(0.0015, r * 0.42, h)
     revol(centro, n, perfil, parte, mat, 18, {'brillo': brillo, 'oscuro': osc, 'filo': lambda h, q: math.exp(-((h - r * 0.36) / (r * 0.12)) ** 2) * 0.35})
 
@@ -425,7 +489,7 @@ def cerco():
     sec = [(-0.0062, -0.001), (-0.0042, 0.0038), (0.0, 0.0054), (0.0042, 0.0038), (0.0062, -0.001)]
     barrido(pts, sec, 'metal_tapa', 'cerco',
             {'filo': lambda s, k, c: (0.4 if k == 2 else 0.0), 'oscuro': lambda s, k, c: (1.0 if k in (0, 4) else 0.0),
-             'brillo': lambda s, k, c: a_brillo(c) * 0.8, 'hollin': lambda s, k, c: a_hollin(c)}, cerrado=True)
+             'brillo': lambda s, k, c: a_brillo(c) * 0.8, 'hollin': lambda s, k, c: a_hollin(c)}, cerrado=True, lados_up=lambda i, p: normal_de(z_fuera, p.x, p.y))
 
 
 def remaches_fuera():
@@ -475,7 +539,7 @@ def placa(contorno, zf, grosor, parte, mat, hacia=1.0, paso=0.008, attrs=None, b
     capa = bm.faces.layers.float.new('arista')
     cara_ = [bm.verts.new((q.x, q.y, zf(q.x, q.y) + hacia * grosor)) for q in vs2]
     canto = [bm.verts.new((q.x, q.y, zf(q.x, q.y) + hacia * (grosor - bisel * 0.9))) for q in borde]
-    fondo = [bm.verts.new((q.x, q.y, zf(q.x, q.y) - hacia * 0.003)) for q in borde]
+    fondo = [bm.verts.new((q.x, q.y, min(zf(q.x, q.y) - 0.003, z_fuera(q.x, q.y) - 0.002) if hacia > 0 else zf(q.x, q.y) + 0.003)) for q in borde]
 
     def ponga(vs, arista=0.0):
         u = []
@@ -512,12 +576,10 @@ def placa(contorno, zf, grosor, parte, mat, hacia=1.0, paso=0.008, attrs=None, b
 
 def z_chapa(x, y):
     r = rho(x, y)
-    if r < 0.66:
+    if r < 0.70:
         return z_fuera(x, y)
-    if r < 0.90:
-        return interp([(0.66, interp(PERFIL_F, 0.66)), (0.74, 0.0290), (0.845, 0.0310), (0.90, 0.0340)], r)
-    return interp([(0.90, 0.034), (0.945, 0.0315), (0.975, 0.023), (1.0, 0.004), (1.03, -0.006), (1.1, -0.01)], r)
-
+    return interp([(0.70, interp(PERFIL_F, 0.70)), (0.765, 0.040), (0.845, 0.044), (0.90, 0.0480), (0.945, 0.0440), (0.975, 0.031),
+                   (1.0, 0.007), (1.03, -0.006), (1.1, -0.01)], r)
 
 def chapa():
     placa(CHAPA, z_chapa, 0.0085, 'metal_hierro', 'hierro', 1.0, 0.0065, clavos=CHAPA_REMACHES)
@@ -594,21 +656,21 @@ def asa():
 
     # `a` positivo cae hacia abajo: el bisel de arriba (k=3) va claro y el costado de abajo, oscuro
     barrido(pts, sec, 'metal_asa', 'laton',
-            {'brillo': lambda s, k, c: 0.55 * math.exp(-((s - 0.46) / 0.16) ** 2) if k in (2, 3) else 0.0,
+            {'brillo': lambda s, k, c: 0.22 * math.exp(-((s - 0.46) / 0.16) ** 2) if k in (2, 3) else 0.0,
              'oscuro': lambda s, k, c: 0.95 if k in (0, 5) else 0.6 if k == 1 else 0.30 * liso(0.14, 0.45, abs(s - 0.5))},
             lados_up=arriba, suave=25.0, aristas={3: 1.0, 1: 0.25})
     for (x, y) in ASA_PIES:
         z = z_fuera(x, y)
         nz = normal_de(z_fuera, x, y)
         # oreja redonda: canto en bisel claro y cara plana
-        revol((x, y, z + 0.001), nz, [(0.0252, -0.004), (0.0252, 0.0094), (0.0210, 0.0134), (0.010, 0.0136)], 'metal_asa', 'laton', 32,
+        revol((x, y, z + 0.001), nz, [(0.0252, -0.007), (0.0252, 0.0094), (0.0210, 0.0134), (0.010, 0.0136)], 'metal_asa', 'laton', 32,
               {'filo': lambda h, q: 0.45 if (q.length > 0.0205 and h > 0.0125 and q.y > -0.004) else 0.0,
                'oscuro': lambda h, q: max(1.0 - liso(0.001, 0.008, h), 0.22)}, suave=25.0)
         remache((x, y, z + 0.0143), nz, 0.0128, 'metal_asa', 'laton')
 
 
 # ------------------------------------------------------------------------------------------------ trapo
-KNOT = V((*KNOT_XY, 0.028))
+KNOT = V((*KNOT_XY, 0.046))
 
 
 def cola(contorno_px, z0, n_pliegues, fase, hondo=0.015):
@@ -715,7 +777,7 @@ def trapo():
     a0, a1, N, M = 135.0, 105.0, 34, 40
     bm = bmesh.new()
     filas, info = [], {}
-    base = [(0.840, 0.016), (0.853, 0.037), (0.885, 0.045), (0.93, 0.044), (0.975, 0.036), (1.010, 0.018), (1.028, -0.004), (1.012, -0.022),
+    base = [(0.840, 0.022), (0.853, 0.048), (0.885, 0.058), (0.93, 0.057), (0.975, 0.045), (1.010, 0.022), (1.028, -0.004), (1.012, -0.022),
             (0.975, -0.030), (0.92, -0.030), (0.87, -0.028), (0.845, -0.012)]
     for i in range(N + 1):
         t = i / N
@@ -1080,20 +1142,36 @@ def termina():
     t0 = time.time()
     bpy.ops.object.bake(type='EMIT')
     print('PIEZA horno %.0f s' % (time.time() - t0), flush=True)
+    # segunda hornada: el mapa de normales (tangente) con el detalle fino, sobre el mismo UV
+    for m in bpy.data.materials:
+        if m.name.startswith('p_'):
+            pintura.a_relieve(m, IMAGEN_N)
+    esc.cycles.samples = max(8, MUESTRAS // 2)
+    bpy.ops.object.bake(type='NORMAL', normal_space='TANGENT')
+    print('PIEZA horno normales %.0f s' % (time.time() - t0), flush=True)
     fin = bpy.data.materials.new('tapadera')
     fin.use_nodes = True
     bs = next(n for n in fin.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     im = fin.node_tree.nodes.new('ShaderNodeTexImage')
     im.image = IMAGEN
     fin.node_tree.links.new(im.outputs[0], bs.inputs['Base Color'])
-    bs.inputs['Roughness'].default_value = 0.78
+    tn = fin.node_tree.nodes.new('ShaderNodeTexImage')
+    tn.image = IMAGEN_N
+    nm = fin.node_tree.nodes.new('ShaderNodeNormalMap')
+    fin.node_tree.links.new(tn.outputs[0], nm.inputs['Color'])
+    fin.node_tree.links.new(nm.outputs[0], bs.inputs['Normal'])
+    bs.inputs['Roughness'].default_value = 0.45
     bs.inputs['Metallic'].default_value = 0.0
-    bs.inputs['Specular IOR Level'].default_value = 0.25
+    bs.inputs['Specular IOR Level'].default_value = 0.5
     ob.data.materials.clear()
     ob.data.materials.append(fin)
     for p in ob.data.polygons:
         p.material_index = 0
+    # el color va en JPEG dentro del GLB (una imagen recién horneada se empaqueta en PNG y pesa cuatro veces más)
+    IMAGEN.filepath_raw = os.path.join(tempfile.gettempdir(), 'tapadera_atlas.jpg')
+    IMAGEN.save(quality=93)
     IMAGEN.pack()
+    IMAGEN_N.pack()
     hechos = []
     for k, nom in enumerate(PARTES):
         me = ob.data.copy()
@@ -1123,10 +1201,14 @@ def termina():
 
 
 def main():
-    global IMAGEN
+    global IMAGEN, IMAGEN_N
     t0 = time.time()
     gpu()
     IMAGEN = bpy.data.images.new('tapadera_atlas', RES, RES)
+    IMAGEN.file_format = 'JPEG'
+    IMAGEN_N = bpy.data.images.new('tapadera_normal', RES, RES)
+    IMAGEN_N.colorspace_settings.name = 'Non-Color'
+    IMAGEN_N.file_format = 'PNG'
     disco()
     cerco()
     remaches_fuera()
@@ -1141,7 +1223,7 @@ def main():
     for o in hechos:
         o.select_set(True)
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=SALIDA, export_format='GLB', use_selection=True, export_yup=True, export_image_format='JPEG',
+    bpy.ops.export_scene.gltf(filepath=SALIDA, export_format='GLB', use_selection=True, export_yup=True, export_image_format='AUTO',
                               export_image_quality=93, export_tangents=False, export_animations=False, export_vertex_color='ACTIVE')
     pts = [V((v.co.x, v.co.z, -v.co.y)) for o in hechos for v in o.data.vertices]
     caja = [(min(q[i] for q in pts), max(q[i] for q in pts)) for i in range(3)]

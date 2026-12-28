@@ -54,6 +54,65 @@ def _ao(g, dist, minimo, a=0.25, b=0.85):
     return g.rango(ao.outputs['AO'], a, b, minimo, 1.0)
 
 
+def _raya(g, p, giro, umbral):
+    return g.rango(g.ruido(g.escala(p, giro), 1.0, 0.0), umbral, umbral + 0.03)
+
+
+def _altura(g, p, nombre):
+    """Relieve fino de cada material, en unidades del juego (lo grande ya está en la malla)."""
+    def por(a, k):
+        return g.math('MULTIPLY', a, k)
+
+    def suma(*v):
+        t = v[0]
+        for x in v[1:]:
+            t = g.math('ADD', t, x)
+        return t
+
+    if nombre in ('cobre', 'cobre_d', 'cerco'):
+        d = _voro(g, _torcido(g, p, 0.012, 120.0), 95.0, 'Distance')
+        hoyo = g.math('MULTIPLY', d, d)                              # cuenco: hondo en el centro de la celda
+        k = 0.0016 if nombre == 'cobre' else 0.0010
+        h = suma(por(hoyo, k), por(_ruido(g, p, 150.0, 2.0), 0.00018),
+                 por(_raya(g, p, (420.0, 40.0, 200.0), 0.70), -0.00030), por(_raya(g, p, (60.0, 460.0, 200.0), 0.72), -0.00025))
+        if nombre == 'cobre':
+            h = suma(h, por(g.atr('golpe'), -0.0007), por(g.atr('cresta'), 0.0004))
+        return h
+    if nombre == 'hierro':
+        return suma(por(_ruido(g, p, 210.0, 2.0, 0.6), 0.0006), por(_ruido(g, p, 70.0, 2.0), 0.0010),
+                    por(_raya(g, p, (380.0, 130.0, 200.0), 0.70), -0.0005))
+    if nombre == 'remache':
+        return por(_ruido(g, p, 220.0, 2.0), 0.0004)
+    if nombre == 'laton':
+        d = _voro(g, p, 130.0, 'Distance')
+        return suma(por(g.math('MULTIPLY', d, d), 0.0008), por(_ruido(g, p, 200.0, 2.0), 0.0003))
+    if nombre in ('cuero', 'cuero2'):
+        grieta = g.rango(_voro(g, _torcido(g, p, 0.01, 100.0), 110.0, 'Distance'), 0.70, 0.95)
+        return suma(por(grieta, -0.0009), por(_ruido(g, p, 240.0, 3.0, 0.6), 0.0007), por(_ruido(g, p, 55.0, 2.0), 0.0012))
+    if nombre == 'saco':
+        s = g.n('ShaderNodeSeparateXYZ')
+        g.une(p, s.inputs[0])
+        ruido = g.math('MULTIPLY', g.math('SUBTRACT', _ruido(g, p, 75.0), 0.5), 7.0)
+        hx = g.math('SINE', g.math('ADD', g.math('MULTIPLY', s.outputs[0], math.tau / 0.0078), ruido))
+        hy = g.math('SINE', g.math('ADD', g.math('MULTIPLY', s.outputs[1], math.tau / 0.0078), ruido))
+        return suma(por(hx, 0.0006), por(hy, 0.0006))
+    if nombre == 'madera':
+        return suma(por(g.ruido(g.escala(p, (150.0, 14.0, 150.0)), 1.0, 2.0), 0.0022),
+                    por(g.rango(g.ruido(g.escala(p, (260.0, 18.0, 260.0)), 1.0, 0.0), 0.62, 0.70), -0.0007))
+    if nombre == 'trapo':
+        return suma(por(_voro(g, p, 230.0, 'Distance'), 0.0009), por(_ruido(g, p, 38.0, 2.0), 0.0035))
+    return None
+
+
+def a_relieve(m, imagen):
+    """Deja el material sacando su normal (bisel de los cantos + relieve fino) y apunta la imagen del horno."""
+    t = m.node_tree
+    sal = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL')
+    t.links.new(t.nodes['relieve'].outputs[0], sal.inputs[0])
+    t.nodes['horno'].image = imagen
+    t.nodes.active = t.nodes['horno']
+
+
 def _sale(m, g, color, imagen):
     em = g.n('ShaderNodeEmission')
     g.une(color, em.inputs[0])
@@ -61,7 +120,23 @@ def _sale(m, g, color, imagen):
     g.une(em.outputs[0], sal.inputs[0])
     im = g.n('ShaderNodeTexImage')
     im.image = imagen
+    im.name = 'horno'
     g.t.nodes.active = im
+    bisel = g.n('ShaderNodeBevel', samples=6)
+    bisel.inputs['Radius'].default_value = 0.0022
+    normal = bisel.outputs[0]
+    nombre = m.name[2:]
+    h = _altura(g, g.atr('lp', 'Vector'), nombre)
+    if h is not None:
+        bump = g.n('ShaderNodeBump')
+        bump.inputs['Strength'].default_value = 1.0
+        bump.inputs['Distance'].default_value = 1.0
+        g.une(h, bump.inputs['Height'])
+        g.une(normal, bump.inputs['Normal'])
+        normal = bump.outputs[0]
+    dif = g.n('ShaderNodeBsdfDiffuse')
+    dif.name = 'relieve'
+    g.une(normal, dif.inputs['Normal'])
     return m
 
 
@@ -121,21 +196,16 @@ def material(nombre, imagen):
             col = g.mezcla(g.math('MULTIPLY', g.rango(_ruido(g, p, 24.0, 4.0, 0.62), 0.48, 0.66), 0.45), col, hexa('6e2c1a'))
             col = g.mezcla(g.math('MULTIPLY', g.atr('oscuro'), 0.75), col, hexa('1f110d'))
         else:
-            col = _tres(g, base, hexa('8a2d16'), hexa('a53d1f'), hexa('be5029'), 0.38, 0.50, 0.62)
+            col = _tres(g, base, hexa('953318'), hexa('a94020'), hexa('ba4d27'), 0.37, 0.50, 0.64)
             dist = _voro(g, pt, 80.0, 'Distance')
-            col = g.mezcla(g.math('MULTIPLY', g.rango(dist, 0.55, 0.90), 0.34), col, hexa('611c0e'))
-            col = g.mezcla(g.math('MULTIPLY', g.rango(_voro(g, _torcido(g, p, 0.008, 90.0), 140.0, 'Distance'), 0.50, 0.15), 0.20), col, hexa('d96a38'))
-            col = g.mezcla(g.math('MULTIPLY', g.atr('oscuro'), 0.86), col, hexa('3d120a'))
-            # escamas anaranjadas y doradas: juntas arriba, sueltas hacia abajo; nunca blanco
-            br = g.atr('brillo')
-            col = g.mezcla(g.math('MULTIPLY', g.rango(br, 0.12, 0.95), 0.78), col, hexa('d8663a'))
-            col = g.mezcla(g.math('MULTIPLY', g.rango(br, 0.60, 1.0), 0.65), col, hexa('ea8a52'))
-            for escala, umbral, color, fuerza in ((70.0, 0.08, 'e57c45', 0.75), (105.0, 0.34, 'f19c5e', 0.75), (160.0, 0.60, 'fbb878', 0.70)):
-                q = _torcido(g, p, 0.012, 150.0 + escala)
-                azar = _voro(g, q, escala)
-                hay = g.rango(g.math('SUBTRACT', g.math('SUBTRACT', br, umbral), azar), 0.0, 0.05)
-                borde = g.rango(_voro(g, q, escala, 'Distance'), 1.00, 0.45)
-                col = g.mezcla(g.math('MULTIPLY', g.math('MULTIPLY', hay, borde), fuerza), col, hexa(color))
+            col = g.mezcla(g.math('MULTIPLY', g.rango(dist, 0.55, 0.90), 0.10), col, hexa('611c0e'))
+            col = g.mezcla(g.math('MULTIPLY', g.rango(_voro(g, _torcido(g, p, 0.008, 90.0), 140.0, 'Distance'), 0.50, 0.15), 0.06), col, hexa('d96a38'))
+            col = g.mezcla(g.math('MULTIPLY', g.atr('oscuro'), 0.74), col, hexa('3d120a'))
+            # color de cada golpe, del mismo campo que mueve la malla: el fondo algo más hondo de tono y el canto más claro
+            col = g.mezcla(g.math('MULTIPLY', g.rango(g.atr('golpe'), 0.35, 1.0), 0.30), col, hexa('6e2210'))
+            col = g.mezcla(g.math('MULTIPLY', g.atr('cresta'), 0.40), col, hexa('d96d3c'))
+            # el brillo lo pone la luz; aquí solo un resto suave donde lo junta la lámina
+            col = g.mezcla(g.math('MULTIPLY', g.rango(g.atr('brillo'), 0.10, 1.0), 0.22), col, hexa('d8703f'))
             ho = g.atr('hollin')
             n1 = g.math('SUBTRACT', _ruido(g, p, 38.0, 5.0, 0.68), 0.5)
             n2 = g.math('SUBTRACT', _ruido(g, p, 120.0, 2.0, 0.6), 0.5)
@@ -143,12 +213,12 @@ def material(nombre, imagen):
             h = g.math('MULTIPLY', h, g.rango(ho, 0.0, 0.22))
             hcol = _tres(g, _ruido(g, p, 70.0, 3.0, 0.65), hexa('251712'), hexa('34211a'), hexa('472a1e'), 0.40, 0.52, 0.66)
             col = g.mezcla(g.math('MULTIPLY', g.rango(h, 0.22, 0.62), 0.93, tope=True), col, hcol)
-            col = g.mezcla(g.math('MULTIPLY', g.atr('hondo'), 0.90), col, hexa('34100a'))
-        col = g.mezcla(g.math('MULTIPLY', g.atr('sombra'), 0.72), col, hexa('2a0d07') if not dentro else hexa('150b08'))
+            col = g.mezcla(g.math('MULTIPLY', g.atr('hondo'), 0.55), col, hexa('34100a'))
+        col = g.mezcla(g.math('MULTIPLY', g.atr('sombra'), 0.50), col, hexa('2a0d07') if not dentro else hexa('150b08'))
         roto = g.rango(_ruido(g, p, 75.0, 3.0, 0.65), 0.34, 0.54, 0.45, 1.0)
-        col = g.mezcla(g.math('MULTIPLY', g.math('MULTIPLY', filo_t, roto), 0.92, tope=True), col, hexa('ee925c'))
+        col = g.mezcla(g.math('MULTIPLY', g.math('MULTIPLY', filo_t, roto), 0.62, tope=True), col, hexa('e3804c'))
         chispa = g.math('MULTIPLY', filo_t, g.rango(_ruido(g, p, 100.0, 1.0), 0.58, 0.66))
-        col = g.mezcla(g.math('MULTIPLY', chispa, 0.85), col, hexa('ffc590'))
+        col = g.mezcla(g.math('MULTIPLY', chispa, 0.30), col, hexa('ffc590'))
         col = _por(g, col, _ao(g, 0.022, 0.55))
     elif nombre in ('hierro', 'remache'):
         base = _ruido(g, p, 20.0, 2.0, 0.5)

@@ -1362,7 +1362,7 @@ func _golpe_en_tapadera() -> void:
 	while padre is Node3D and padre.get_parent() is Node3D:
 		padre = padre.get_parent() as Node3D
 	if padre != null:
-		VfxReaccion3D.chispazo_metal(padre, padre.to_local(_entero.global_transform * Vector3(en.x, en.y, 0.07)), _entero.global_basis.z)
+		VfxReaccion3D.chispazo_metal(padre, padre.to_local(_entero.global_transform * Vector3(en.x, en.y, 0.095)), _entero.global_basis.z)
 
 
 ## 27/12: lo que cambia del aviso «bloqueado» en la tapadera de metal (`ReaccionesVfx3D`): suena a chapa y las chispas las pone `_golpe_en_tapadera` donde ha dado.

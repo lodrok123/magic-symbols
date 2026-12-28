@@ -14,6 +14,10 @@ uniform float color_vertice = 0.0;
 uniform float metalico = 0.55;
 uniform float rugosidad = 0.35;
 uniform float brillo_frio = 0.14;
+uniform float modelado = 0.0;           // 28/12: luz propia fija a la cámara: los niveles son casi todo ambiente y sin ella el relieve no se lee
+
+uniform float lustre_ancho = 0.34;      // el brillo de cobre pulido, ancho y anaranjado
+uniform float lustre_vivo = 0.42;       // y el dorado que salta de golpe en golpe
 
 uniform mat4 al_disco = mat4(1.0);      // de la malla al espacio de la tapadera (z = la cara)
 uniform mat3 al_disco_n = mat3(1.0);    // lo mismo para la normal
@@ -31,6 +35,9 @@ uniform vec4 golpe = vec4(0.0);         // xy = dónde ha dado · z = edad 0..1 
 
 varying vec3 en_disco;
 varying vec3 normal_disco;
+varying vec3 tangente_disco;
+varying vec3 binormal_disco;
+varying vec3 frente_vista;             // hacia dónde mira la tapadera, visto desde la cámara
 
 float azar(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -46,6 +53,9 @@ float ruido(vec2 p) {
 void vertex() {
 	en_disco = (al_disco * vec4(VERTEX, 1.0)).xyz;
 	normal_disco = al_disco_n * NORMAL;
+	tangente_disco = al_disco_n * TANGENT;
+	binormal_disco = al_disco_n * BINORMAL;
+	frente_vista = (MODELVIEW_MATRIX * vec4(inverse(mat3(al_disco)) * vec3(0.0, 0.0, 1.0), 0.0)).xyz;
 }
 
 void fragment() {
@@ -67,7 +77,12 @@ void fragment() {
 	vec3 tono = mix(tono_tibio, tono_rojo, smoothstep(0.12, 0.55, h));
 	tono = mix(tono, tono_vivo, smoothstep(0.62, 1.0, h) * (1.0 - 0.80 * smoothstep(0.12, 0.85, r)));
 	// Relieve: una luz fija sobre la propia tapadera, para que cantos, cerco, asa y remaches se sigan distinguiendo cuando brilla ella sola.
-	vec3 n = normalize(normal_disco);
+	// 28/12: con el mapa de normales, para que el martillado y el canal también modulen el rojo (la misma mezcla que hace Godot con NORMAL_MAP).
+	vec3 mapa = vec3(texture(textura_normal, UV).rg * 2.0 - 1.0, 0.0);
+	mapa.z = sqrt(max(0.0, 1.0 - dot(mapa.xy, mapa.xy)));
+	vec3 liso = normalize(normal_disco);
+	vec3 con_relieve = normalize(tangente_disco) * mapa.x + normalize(binormal_disco) * mapa.y + liso * mapa.z;
+	vec3 n = normalize(mix(liso, con_relieve, clamp(fuerza_normal, 0.0, 1.0)));
 	float luz = clamp(dot(n, normalize(vec3(-0.45, 0.60, 0.66))), 0.0, 1.0);
 	float relieve = mix(0.22, 1.12, pow(luz, 2.2));
 	float dibujo = 0.80 + 0.40 * martillo + 0.14 * (grano - 0.5);
@@ -101,10 +116,26 @@ void fragment() {
 		destello = vec3(1.0, 0.56, 0.16) * nucleo * 2.6 * golpe.w;
 	}
 
+	// Luz propia, fija en pantalla (arriba a la izquierda): al girar la tapadera, la sombra y el lustre recorren la chapa. No depende del nivel.
+	vec3 nv = normalize(mix(NORMAL, TANGENT * mapa.x + BINORMAL * mapa.y + NORMAL * mapa.z, clamp(fuerza_normal, 0.0, 1.0)));
+	vec3 clave = normalize(vec3(-0.45, 0.62, 0.64));
+	// La sombra usa el relieve a medias: entero, el martillado parecía cuero. El lustre lo usa casi entero y se rompe en los golpes.
+	vec3 frente = normalize(frente_vista);
+	vec3 suave = normalize(mix(NORMAL, nv, 0.6));
+	float forma = mix(1.0, mix(0.60, 1.28, smoothstep(-0.25, 0.95, dot(suave, normalize(clave + frente * 0.6)))), modelado);
+	// El goblin se ve desde arriba y la tapa mira al frente: un reflejo fijo en pantalla caería siempre fuera. Sigue a la tapa a medias, así se
+	// desliza por la cúpula al girar sin perderse.
+	vec3 medio = normalize(mix(normalize(clave + vec3(0.0, 0.0, 1.0)), normalize(frente + vec3(-0.16, 0.24, 0.0)), 0.72));
+	float en_frio = modelado * (1.0 - smoothstep(0.0, 0.3, h)) * (1.0 - tizne);
+	float ancho = pow(max(dot(normalize(mix(NORMAL, nv, 0.45)), medio), 0.0), 34.0);
+	float vivo = pow(max(dot(nv, medio), 0.0), 150.0);
+	vec3 lustre = (vec3(1.0, 0.50, 0.22) * ancho * lustre_ancho + vec3(1.0, 0.78, 0.52) * vivo * lustre_vivo) * en_frio * (0.20 + 1.3 * t.rgb.r);
+	albedo *= forma;
+
 	ALBEDO = albedo;
 	METALLIC = mix(metalico, 0.08, smoothstep(0.0, 0.5, max(h, tizne)));
 	ROUGHNESS = mix(rugosidad, 0.78, max(smoothstep(0.1, 0.7, h), tizne));
 	NORMAL_MAP = texture(textura_normal, UV).rgb;
 	NORMAL_MAP_DEPTH = fuerza_normal;
-	EMISSION = base * brillo_frio * (1.0 - smoothstep(0.0, 0.3, h)) * (1.0 - tizne) + brillo + destello;
+	EMISSION = base * brillo_frio * forma * (1.0 - smoothstep(0.0, 0.3, h)) * (1.0 - tizne) + lustre + brillo + destello;
 }

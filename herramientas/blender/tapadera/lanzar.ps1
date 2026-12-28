@@ -21,7 +21,7 @@ if ($Solo -ne 'fotos') {
 if ($Publicar) {
   $pieza = "$raiz\arte\meshy\piezas\goblin_tapadera"
   Copy-Item $glb "$pieza.glb" -Force
-  python "$PSScriptRoot\atlas.py" "$pieza.glb" "${pieza}_tapadera_atlas.jpg"      # Godot no lo reescribe solo
+  python "$PSScriptRoot\atlas.py" "$pieza.glb"      # color y normales: Godot no las reescribe solo
 }
 if ($Solo -ne 'modelo') {
   & $b --background --factory-startup --python "$PSScriptRoot\hoja.py" -- $glb $out $hoja $mf | Select-String 'HOJAS|Error|Traceback|line \d'

@@ -38,9 +38,10 @@ def pi(u, v):
 # Perfil del disco: (radio normalizado, z). Cara de fuera del centro al canto, y la de dentro del canto al centro.
 # Cara de fuera: cúpula, escalón en sombra (hasta 0,847), arista viva del labio (0,849) y banda ancha y redonda del reborde.
 LABIO = 0.848                   # radio del labio interior por fuera
-PERFIL_F = [(0.0, 0.055), (0.2, 0.0535), (0.4, 0.0488), (0.55, 0.0418), (0.64, 0.0352), (0.70, 0.0305), (0.75, 0.0196), (0.775, 0.0112), (0.793, 0.0080),
-            (0.812, 0.0092), (0.835, 0.0158), (0.854, 0.0246), (0.868, 0.0291), (0.890, 0.0324), (0.915, 0.0333), (0.945, 0.0308), (0.975, 0.0218),
-            (0.987, 0.0142), (0.995, 0.0056), (1.0, -0.006)]
+# 28/12: relieve de verdad (Pablo: «me da la impresión de que es textura pintada»): cúpula alta con hombro, canal hondo y rulo alto.
+PERFIL_F = [(0.0, 0.085), (0.2, 0.0822), (0.35, 0.0765), (0.48, 0.0690), (0.58, 0.0605), (0.66, 0.0510), (0.71, 0.0430), (0.745, 0.0320),
+            (0.775, 0.0165), (0.793, 0.0090), (0.812, 0.0108), (0.835, 0.022), (0.854, 0.034), (0.868, 0.040), (0.890, 0.0445), (0.915, 0.046),
+            (0.945, 0.0415), (0.975, 0.029), (0.987, 0.019), (0.995, 0.0075), (1.0, -0.006)]
 # Cara de dentro: banda del reborde ancha y plana (hasta el labio en 0,862) y el fondo.
 LABIO_D = 0.862
 PERFIL_D = [(1.0, -0.006), (0.995, -0.0145), (0.983, -0.0188), (0.970, -0.020), (0.920, -0.020), (0.882, -0.020), (0.870, -0.0188), (0.8625, -0.0055),
@@ -80,7 +81,7 @@ MORDISCOS = [
 MUESCAS = [(2.0, 3.0, 0.016)]
 
 # Las dos abolladuras hundidas de la izquierda (píxeles del panel 02), radio y hondo.
-ABOLLADURAS = [(p2(268, 772), 0.0255, 0.019), (p2(372, 978), 0.0235, 0.017), (p2(866, 92), 0.0165, 0.006)]
+ABOLLADURAS = [(p2(268, 772), 0.028, 0.022), (p2(372, 978), 0.026, 0.020), (p2(866, 92), 0.022, 0.012)]
 
 CERCO_R = 0.187                # el cerco fino
 # Remaches de hierro sueltos junto al cerco.

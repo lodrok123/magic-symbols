@@ -11,7 +11,10 @@ const SHADER_METAL: Shader = preload("res://presentacion/vfx/shaders/tapadera_me
 const SHADER_TRAPO: Shader = preload("res://presentacion/vfx/shaders/tapadera_trapo.gdshader")
 const RADIO: float = 0.285
 const BRILLO_FRIO: float = 0.14
-const BRILLO_FRIO_TEXTURA: float = 0.26     ## con el modelo (textura más oscura y sin metal): sin esto, en la cueva salía marrón y no cobre
+const BRILLO_FRIO_TEXTURA: float = 0.14     ## con el modelo: el mínimo para que en la cueva no salga negra; con más, la emisión aplana el relieve (28/12)
+## 28/12: [metal, rugosidad, modelado] por clase de malla, para que la luz modele la chapa martillada y el brillo se mueva al girar.
+const ACABADO: Dictionary = {"cobre": [0.18, 0.34, 1.0], "asa": [0.30, 0.34, 0.8], "hierro": [0.30, 0.44, 0.8], "dentro": [0.12, 0.62, 0.5]}
+const COBRE: Color = Color(1.12, 1.02, 0.96)     ## aclara el cobre pintado: sin el brillo dibujado quedaba rojo ladrillo
 
 ## Péndulo del trapo.
 const MUELLE: float = 70.0
@@ -199,7 +202,15 @@ func _tonos(mat: ShaderMaterial, m: MeshInstance3D, c: String) -> void:
 		potencia = 0.6
 	mat.set_shader_parameter("retraso", retraso)
 	mat.set_shader_parameter("potencia", potencia)
-	mat.set_shader_parameter("brillo_frio", BRILLO_FRIO_TEXTURA if float(mat.get_shader_parameter("con_textura") if mat.get_shader_parameter("con_textura") != null else 0.0) > 0.5 else BRILLO_FRIO)
+	var con_textura: bool = mat.get_shader_parameter("con_textura") != null and float(mat.get_shader_parameter("con_textura")) > 0.5
+	mat.set_shader_parameter("brillo_frio", BRILLO_FRIO_TEXTURA if con_textura else BRILLO_FRIO)
+	if con_textura:
+		var acabado: Array = ACABADO["dentro" if n.begins_with("int_") else c]
+		mat.set_shader_parameter("metalico", acabado[0])
+		mat.set_shader_parameter("rugosidad", acabado[1])
+		mat.set_shader_parameter("modelado", acabado[2])
+		if c == "cobre" and not n.begins_with("int_"):
+			mat.set_shader_parameter("color_base", COBRE)
 
 
 func _al_disco(m: Node3D) -> Transform3D:

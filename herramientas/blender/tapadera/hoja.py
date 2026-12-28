@@ -72,10 +72,10 @@ def escena():
     w = bpy.data.worlds.new('w')
     w.use_nodes = True
     w.node_tree.nodes['Background'].inputs[0].default_value = (1.0, 0.95, 0.92, 1)
-    w.node_tree.nodes['Background'].inputs[1].default_value = 0.78
+    w.node_tree.nodes['Background'].inputs[1].default_value = 0.62
     esc.world = w
     l = bpy.data.lights.new('sol', 'SUN')
-    l.energy, l.color, l.angle = 1.0, (1.0, 0.95, 0.88), 1.2
+    l.energy, l.color, l.angle = 1.9, (1.0, 0.95, 0.88), 0.7
     o = bpy.data.objects.new('sol', l)
     esc.collection.objects.link(o)
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
@@ -106,7 +106,7 @@ def render(esc, cam, az, el, px_u, w, h, centro_px, nombre, fondo=FONDO, ref=(0,
     m = max(w, h)
     cam.data.shift_x = (w / 2 - centro_px[0]) / m
     cam.data.shift_y = (centro_px[1] - h / 2) / m
-    hacia = cam.rotation_euler.to_matrix() @ Vector((-0.30, 0.60, 0.74))
+    hacia = cam.rotation_euler.to_matrix() @ Vector((0.16, 0.60, 0.78))
     bpy.data.objects['sol'].rotation_euler = (-hacia).to_track_quat('-Z', 'Y').to_euler()
     esc.render.resolution_x, esc.render.resolution_y = w, h
     ruta = os.path.join(SALIDA, 'r_%s.png' % nombre)
