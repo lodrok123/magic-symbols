@@ -19284,3 +19284,13 @@ Pablo, con una lámina de tres vistas: «Te paso la lamina de concepto para el g
 - **Decidido por Claude, sin respuesta de Pablo:** boca cerrada como en la vista de frente, y tres dedos y pulgar como en la lámina (los otros goblins tienen seis).
 - **Pruebas:** 0 fallos en `agarre_escudo`, `bloqueo_escudos`, `tapadera_calor`, `pt_tapadera`, `pt_escudos`, `escudo_goblin`, `rigging_postura`, `rigs_autorig`, `pulido_animaciones`, `ia_goblin_guerrero`, `ia_goblin_arquero`, `pt_ia_goblins`, `ritmo_goblin` y `goblin_asesino`. Tanda rápida: 21 de 24 bien. Ajenos: `prueba_compila` (la víbora, MS-1091), `prueba_recetas_demo` (9, MS-1021 sin confirmar) y `prueba_capas` (2, el grimorio), con tarjeta. Después de esas 14 solo cambiaron el tono de la piel y el de la manga en la textura. Pasadas sobre la copia de trabajo, con cambios de otras sesiones en `combate_3d.gd`, `combate_datos.gd` y `pj_3d.gd`.
 - **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`. Hoja: `docs/conceptos/guerrero_tapadera/comparada.png`. Lo flojo, con su causa, en el `PLAN.md` de esa carpeta: la venda alta del brazo del escudo y la axila se abren vistas de cerca por detrás.
+
+## 28/12/2026 · Reparto de enemigos por la ruta (propuesta, sin montar)
+
+Pablo: «ayudame a distribuir los enemigos de forma que tenga sentido con el espiritu del juego (cueva aprender el sistema, bosque pulirlo y aprender a combinar glifos) y goundemounde y canouro control de la fisica y del entorno».
+
+- **Qué hay:** `docs/REPARTO_ENEMIGOS_RUTA_2026-12-28.md`, con cada enemigo, su sala y su casilla frente a lo de hoy. Comunes: de 30 a 39 (sin contar el tránsito). No se ha tocado ningún mapa.
+- **Lo encontrado:** la cueva no tiene ningún enemigo que se pueda vencer antes del Xigantón: sus cuatro son Gatipedros, y desde el 27/12 solo se capturan. El muro de fuego no tiene solidez, así que no para flechas.
+- **Por qué así:** cada enemigo hace una pregunta y sale primero solo. Cueva, solo limos; Bosque 01, un glifo por encuentro; Bosque 02, parejas; Gondemunde, objetos y dos elementos. Se respetan Bosque 03 sin enemigos, Canouro solo y las dos peleas de la Prisión.
+- **Depende de** los cambios de balance R1 a R6: con una flecha de fuego que mata sola, el reparto no enseña nada.
+- **SIN JUGAR ni medir.** Lo flojo: el gólem tiene el combate por definir y el mouro no se ha probado en Gondemunde.
