@@ -19969,3 +19969,14 @@ Pablo: «Monta las dos / Monto las dos salas, con la raja visible en las pilas; 
 - **Mapas:** GondPrision y GondTorre se editan en su `.txt`; `montar_gondemunde.py` lleva lo mismo y las plantillas, las mismas piezas; no se ha regenerado nada.
 - **Pruebas:** 0 fallos en `ruinas01_recorrido -- A` (111, de punta a punta y andando), `gondemunde_salas` en las dos salas (61 y 66), `pila_rajada`, `embudo_no_moja`, `gondemunde_atajos`, `gondemunde_cierres`, `cerrojos`, `reparto_cofres`, `puzle`, `ruta_demo` (161) y `compila`. `prueba_recetas_lanzables` sigue en cuarentena (2 fallos ya apuntados).
 - **SIN JUGAR.** Se ve en `tools\probar_gondemunde.cmd pilas` y `… tomas`. Lo flojo: de lejos se lee la muesca y el charco, la raja fina apenas; en ventana pequeña, el cartel de la misión tapa parte de la pila rajada de la derecha.
+
+## 29/12/2026 · Los puzles de la Torre de Hedra, aceptados (MS-1123)
+
+Pablo: «Revisada la torre los puzzles aceptados.»
+
+- **Partida** (`run_2026-12-29T18-21-57`, desde Las dos tomas): Las dos tomas, la pasarela de raíces, la hiedra y la cima, hasta coger la tierra y salir por la grúa. El pozo, la cal y la caldera no salen en esta partida; los cubre su frase.
+- **Las dos tomas:** resuelta con Haz al cuenco, correr y Haz a la toma, 4,8 s entre los dos. Unos 50 s desde el primer hechizo. El cuenco se queda con `fuga=0.15`.
+- **La pasarela sí arde y cae dentro del nivel**, con una Flecha de fuego: el fallo de MS-1121 es solo de su banco de pruebas.
+- **Visto en el registro, sin arreglar:** al caerse la tabla, la jugadora vuelve a la tabla de al lado, que también está cayendo. Encadenó tres caídas en 2,4 s (−30 de vida). `_volver_a_suelo_seguro` busca la casilla pisable más cercana y no usa la orilla que le pasa la pasarela (`_anclaje`).
+- **Sigue sin jugar:** Las tres pilas (Prisión Moura).
+- Sin cambios de código.
