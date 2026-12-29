@@ -38,6 +38,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 
 - [RUTA_DEMO](RUTA_DEMO.md): la ruta, nivel a nivel.
 - [PLAN_DEMO_2026-12-29](PLAN_DEMO_2026-12-29.md): plan de acción de la demo en ocho entregas, con su «hecho cuando», las decisiones que bloquean cada una y un playtest tras Monte Sumicio. Entregas de Pablo; los cambios marcados como propuesta, sin aprobar.
+- [PLAN_DEMO_ENTREGA_1_2026-12-29](PLAN_DEMO_ENTREGA_1_2026-12-29.md): la Entrega I tarea a tarea, con la línea base del barrido de la ruta del 29/12 (un nivel bien de doce) y las siete preguntas para Pablo.
 - [PLAN_PULIDO_RUTA_2026-12-26](PLAN_PULIDO_RUTA_2026-12-26.md): las decisiones de Pablo del 26/12 sobre la ruta y el tercer hueco. Superado en parte: la ruta que manda es la de [RUTA_DEMO](RUTA_DEMO.md).
 - [PLAN_BOSQUE03_CANOURO_2026-12-25](PLAN_BOSQUE03_CANOURO_2026-12-25.md): pulido del Bosque 03 y el Canouro (propuesta).
 - [PLAN_BOSQUE03_UNION_2026-12-24](PLAN_BOSQUE03_UNION_2026-12-24.md): un solo Bosque 03 con caseta, hojas y cuestas.
