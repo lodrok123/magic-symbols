@@ -19687,3 +19687,14 @@ Pablo: «Ya esta probado. Aceptado.».
 - **Jugado por Pablo** en `tools\probar_haz_rebote.cmd`. El commit `f9109e65e` está en GitHub; la subida llega solo hasta él.
 - **Sin comparar todavía:** el abanico con Posición y con el haz corto. El esquema no dibuja por dónde dobla un rebote.
 - La sala de Haz + Rebote (MS-1105) tiene sus propias preguntas y sigue en «Para probar».
+
+## 29/12/2026 · «El peso tras la ventana», sala suelta para jugarla (PtPesoVentana)
+
+Pablo, sobre las dos salas que entrarían en el Bosque 02 (MS-1114): «como reviso? […] Solo sale el de la luz». Y después: «Móntala».
+
+- **Qué cambia:** la plantilla `b2_peso_lejos` de la tanda criba_2112 pasa al catálogo tal cual estaba medida (`; validacion pendiente`, `; solo_mano si`: el reparto automático no la elige) y tiene nivel propio, `PtPesoVentana`, hecho como el de la luz: receta y lote `revision_b2_peso_lejos`, `herramientas/crear_ptpesoventana.gd` y `tools\probar_peso_ventana.cmd`. No se ha tocado ningún mapa de la ruta.
+- **Por qué con el kit `bosque02`:** fuego, Flecha, Haz, Muro y Rebote con tres huecos, que es con lo que se llega. Faltan Buscar y Pulso, que en la ruta ya se tendrían; medidos, no abren la reja. La sala de la luz lleva el kit de pruebas (todo el libro, seis huecos).
+- **Medido hoy:** A (roca a la placa) 13,8 s y B (Flecha + Rebote por la ventana) 4,9 s; tres flechas y el haz, no. Nuevo: Haz + Rebote con la puntería de B no abre, ni corto ni sostenido 2,5 s (medido en una copia temporal, no está en la plantilla). La matriz de un solo hechizo (etapa b2, 9 recetas medidas y 2 sin probar por el tope) no encuentra ninguna, tampoco la B: barre cada 30° y la puntería es más fina. Sigue con dos soluciones.
+- **Pruebas:** 0 fallos en `comprobar_puzles_agua` (b2_peso_lejos), `crear_ptpesoventana`, `captura_salas_montados` y `prueba_compila`. `comprobar_plantillas` da 5 errores, todos de otras plantillas (MS-1115).
+- **Sin hacer:** la fila `cat_b2_peso_lejos` de la hoja maestra (en el portátil no hay openpyxl).
+- **SIN JUGAR.** `tools\probar_peso_ventana.cmd`. Lo flojo: la roca encajada contra una pared no tiene vuelta atrás, y el peso solo nota el fuego en la carga, no a lo largo de la soga. Tarjeta MS-1116.
