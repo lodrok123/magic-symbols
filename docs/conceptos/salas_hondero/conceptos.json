@@ -1,0 +1,16 @@
+{
+ "puzzles": [
+  {
+   "id": "hondero_base",
+   "titulo": "1 · El hondero tras los setos",
+   "nivel": "Bosque 02, sitio por elegir",
+   "sala": 0,
+   "receta": "Fuego + Flecha + Rebote · Fuego + Flecha + Buscar · Fuego + Flecha, y después Fuego + Flecha.",
+   "objetivo": "Que quedarse quieta y tirar recto no baste.",
+   "antes": "Un goblin tira piedras por encima de su parapeto y cambia de puesto.",
+   "solucion": "Rebotar en la pared del fondo, darle con Buscar cuando corre, o quemarle los setos.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Elegir el sitio en el nivel.",
+   "huella": "3a6c7801cb0b"
+  }
+ ]
+}

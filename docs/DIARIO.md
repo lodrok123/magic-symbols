@@ -19637,3 +19637,12 @@ Pablo: «avísame cuando la rama esté subida y haz la MS-1110».
 - **Pruebas, 0 fallos:** `prueba_haz_glifos` (61) lanza ahora el haz con 0, 1 y 2 Repeticiones en cinco elementos y compara casilla a casilla con el libro (25 casos); `prueba_casillas_hechizo`, `prueba_libro_veraz`, `prueba_dibujo_satisfactorio`, `prueba_haz_corto` y `prueba_compila`.
 - **Sin comparar:** el abanico con Posición o con el haz corto encendido. El esquema sigue siendo de suelo llano: no dibuja por dónde dobla un rebote ni a quién persigue.
 - **SIN JUGAR.** Capturas con `herramientas/captura_libro_abanico.gd` (en `docs/capturas/libro_abanico/`, que no va en git). A mano, en `tools\probar_haz_rebote.cmd`: abrir el libro y añadir Repetición a la página 1.
+
+## 29/12/2026 · Un cmd para que Pablo haga láminas de salas
+
+Pablo: «Estoy creando salas de enemigos para integrarlo», sobre el hondero, y «pasame el cmd para hacer las laminas».
+
+- **Qué hay:** `tools\hacer_laminas.cmd [tanda]` abre el plano en el Bloc de notas y, al guardar y pulsar una tecla, lo dibuja con `tanda_puzles.py` y abre la carpeta. Sin nombre usa `salas_hondero`; con uno nuevo crea la tanda. Si el plano está mal, dice dónde y deja corregirlo.
+- **De partida:** `docs/conceptos/salas_hondero`, con la sala aceptada de `PtHondero` y la entrada más lejos. Es un plano de ejemplo, no una propuesta para montar.
+- **Ojo:** Buscar se gana dentro del Bosque 02 (`b2_cofre_buscar`); antes de ese cofre, el hondero solo cae con Rebote o quemando setos.
+- **Pruebas:** dibuja en unos 3 s; probado con un plano bueno, uno con una fila corta y uno sin una coma.

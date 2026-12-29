@@ -1,0 +1,64 @@
+{
+ "titulo": "Salas de enemigos: el goblin hondero",
+ "nota": "Plano visto desde arriba, una letra por casilla. Para otra sala, copia el bloque entero { ... } de la lista, sepáralo con una coma y cámbiale el id y el título.",
+ "fecha": "2026-12-29",
+ "puzles": [
+  {
+   "id": "hondero_base",
+   "titulo": "1 · El hondero tras los setos",
+   "nivel": "Bosque 02, sitio por elegir",
+   "etapa": "bosque02",
+   "filas": [
+    "###############",
+    "#.T....t....t.#",
+    "#MMMbbsssbbMMM#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#......J......#",
+    "###############"
+   ],
+   "leyenda": {
+    "T": {"color": "#c8783c", "icono": "goblin", "texto": "hondero: empieza aquí"},
+    "t": {"color": "#e0b070", "icono": "", "texto": "otro puesto suyo"},
+    "M": {"color": "#8c8c94", "icono": "", "texto": "parapeto: no se pasa y para la flecha", "paso": "no"},
+    "b": {"color": "#b8b4a4", "icono": "", "texto": "murete bajo: no se pasa, el hechizo sí", "paso": "no"},
+    "s": {"color": "#5a8c46", "icono": "", "texto": "seto: arde y deja pasar", "paso": "abrible"}
+   },
+   "textos": [
+    ["Qué enseña", ["Buscar otro ángulo contra quien tira a cubierto."]],
+    ["Cómo pelea", ["Dos tiros por puesto y cambia corriendo.", "También cambia si le das o si arde su seto."]]
+   ],
+   "flechas": [
+    {"de": [3, 3], "a": [6, 0], "color": "azul", "que": "Rebote en la pared"},
+    {"de": [6, 0], "a": [7, 1], "color": "azul", "que": "Rebote en la pared"},
+    {"de": [7, 6], "a": [7, 2], "color": "rojo", "que": "quemar los setos"},
+    {"de": [10, 4], "a": [10, 1], "color": "morado", "que": "Buscar, cuando cruza"}
+   ],
+   "objetivo": "Que quedarse quieta y tirar recto no baste.",
+   "antes": "Un goblin tira piedras por encima de su parapeto y cambia de puesto.",
+   "solucion": "Rebotar en la pared del fondo, darle con Buscar cuando corre, o quemarle los setos.",
+   "fallo": "La flecha recta se para en el parapeto: hay que cambiar de ángulo o de momento.",
+   "soluciones": [
+    {"sello": "fuego", "glifos": ["flecha", "rebote"], "como": "Rebotar en la pared del fondo."},
+    {"sello": "fuego", "glifos": ["flecha", "buscar"], "como": "Tirarle cuando cruza de un puesto a otro."},
+    {"pasos": [
+     {"sello": "fuego", "glifos": ["flecha"], "como": "Quemar los setos del centro."},
+     {"sello": "fuego", "glifos": ["flecha"], "como": "Entrar por el hueco y rematarlo."}
+    ]}
+   ],
+   "analisis": {
+    "existe": "El hondero, sus puestos, los setos, el parapeto y el murete bajo ya están en el juego.",
+    "falta": "Elegir el sitio en el nivel.",
+    "riesgo": "Buscar se gana dentro del Bosque 02: antes de ese cofre quedan dos maneras.",
+    "mejora": "",
+    "coste": "bajo",
+    "recomendacion": "cambiar"
+   }
+  }
+ ]
+}
