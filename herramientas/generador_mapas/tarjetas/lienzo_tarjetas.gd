@@ -7,6 +7,7 @@ signal enlace(i: int)
 signal mas_en_enlace(i: int)
 signal mas_en_tarjeta(id: String)
 signal soltado(donde: String, que: Variant, plantilla: String)      ## donde: tarjeta | enlace | rama
+signal a_sala(id: String, que: Dictionary)     ## se suelta un enemigo o un cofre ({"mueve"} o {"enemigo"}) en una tarjeta
 signal nada
 
 const Iconos = preload("res://herramientas/generador_mapas/tarjetas/iconos_tarjetas.gd")
@@ -264,6 +265,11 @@ func _draw() -> void:
 		for cal in t["cofres"]:
 			Iconos.cofre(self, cal, Vector2(r.end.x - (4 + 32 * k) * zoom, r.position.y + 5 * zoom), 17 * zoom)
 			k += 1
+		if int(t["enemigos"]) > 0:
+			var ce: Vector2 = r.position + Vector2(20, TAM.y - 44) * zoom
+			draw_rect(Rect2(ce - Vector2(0, 11) * zoom, Vector2(30, 22) * zoom), Iconos.PANEL)
+			Iconos.medallon(self, "combate", ce, 12 * zoom)
+			draw_string(f, ce + Vector2(15, 5) * zoom, str(t["enemigos"]), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(8, int(15 * zoom)), Color.WHITE)
 		if String(t["nota"]) != "":
 			draw_circle(r.end - Vector2(6, 6) * zoom, 7 * zoom, Color("3fb8a5"), true, -1.0, true)
 		if _admite_rama(t):
@@ -345,9 +351,14 @@ func _get_tooltip(at: Vector2) -> String:
 func _can_drop_data(at: Vector2, data: Variant) -> bool:
 	_sobre = at
 	queue_redraw()
+	if data is Dictionary and ((data as Dictionary).has("mueve") or (data as Dictionary).has("enemigo")):
+		return String(en(at)[0]) == "tarjeta"
 	return data is Dictionary and (data as Dictionary).has("plantilla") and String(en(at)[0]) in ["tarjeta", "mas_enlace", "enlace", "mas_rama"]
 
 
 func _drop_data(at: Vector2, data: Variant) -> void:
 	var q: Array = en(at)
+	if not (data as Dictionary).has("plantilla"):
+		a_sala.emit(String(q[1]), data)
+		return
 	soltado.emit({"tarjeta": "tarjeta", "mas_enlace": "enlace", "enlace": "enlace", "mas_rama": "rama"}[q[0]], q[1], String(data["plantilla"]))

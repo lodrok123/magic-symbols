@@ -100,6 +100,21 @@ func _ir() -> void:
 	p.cofre_sel = "nuevo"
 	p.poner_calidad("r4", "comun")
 	print("        otro cofre en un puzle: ", p.cofres_de("r4").size(), " ", p._estado.text)
+	# Enemigos
+	p.elegir("galeria")
+	var gatos: Callable = func(id: String) -> int: return p._info[id]["enemigos"]
+	ok(gatos.call("galeria") == 3, "la galería tiene 3 enemigos", gatos.call("galeria"))
+	ok(p.anadir_enemigo("galeria", "gatopedro") and gatos.call("galeria") == 4, "se añade un gatopedro", p._estado.text)
+	var g: int = p.mano_sel
+	var libre: Vector2i = p._casillas_libres("galeria").back()
+	ok(p.mover(g, libre) and ui._anadidos[g]["c"] == libre, "se mueve a otra casilla", [libre, ui._anadidos[g]])
+	ok(p.mover_a_sala(g, "fin") and gatos.call("galeria") == 3 and gatos.call("fin") == 2 and p.lienzo.sel == "fin", "se lleva a otra sala", p._estado.text)
+	p._deshacer(false)
+	ok(gatos.call("galeria") == 4 and ui._anadidos[g]["c"] == libre, "deshacer lo devuelve a su casilla", ui._anadidos[g])
+	p.elegir("galeria")
+	p.mano_sel = g
+	p.quitar_enemigo()
+	ok(gatos.call("galeria") == 3 and ui._plano.is_empty(), "se quita, y la forma sigue libre")
 	# Puertas
 	var i: int = 0
 	for k in range(l.enlaces.size()):

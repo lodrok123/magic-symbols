@@ -2,6 +2,10 @@ extends "res://herramientas/generador_mapas/lamina_dibujo.gd"
 ## Dibuja UNA sala del mapa generado, en grande (panel de detalle) o en miniatura (`mini`, para las tarjetas). Los iconos de las piezas son los de las láminas de puzles.
 
 signal cofre_tocado(id: String)
+signal tocado(i: int)                         ## una cosa puesta a mano (su número en `_anadidos`; -1 = nada)
+signal soltado(que: Dictionary, c: Vector2i)  ## {"mueve": i} o {"enemigo": clave} en una casilla
+
+const BotonIcono = preload("res://herramientas/generador_mapas/tarjetas/boton_icono.gd")
 
 const Iconos = preload("res://herramientas/generador_mapas/tarjetas/iconos_tarjetas.gd")
 const C_PISO: Color = Color("f3ead6")
@@ -18,6 +22,10 @@ var mapa: Dictionary = {}
 var lineas_id: Dictionary = {}
 var sala: Dictionary = {}
 var cofre_sel: String = ""
+var anadidos: Array = []                ## los de la herramienta: lo que está aquí se puede arrastrar
+var sel: int = -1                       ## el elegido (número en `anadidos`)
+var _destino: Vector2i = Vector2i(-1, -1)
+var _num: Dictionary = {}               ## id de objeto → número en `anadidos`
 var _toques: Array = []                 ## [Rect2, id] de los cofres dibujados
 
 
@@ -26,6 +34,10 @@ func poner(p_mapa: Dictionary, p_lineas: Dictionary, p_sala: Dictionary, p_cofre
 	lineas_id = p_lineas
 	sala = p_sala
 	cofre_sel = p_cofre
+	_num = {}
+	for o in mapa.get("objetos", []):
+		if o.has("anadido"):
+			_num[String(o["id"])] = int(o["anadido"])
 	queue_redraw()
 
 
@@ -118,12 +130,17 @@ func _draw() -> void:
 			draw_circle(x[1], _cs * 0.62, Color(Iconos.ELEGIDO, 0.45))
 		Iconos.cofre(self, calidad(x[0]["par"]), x[1], _cs * 0.48)
 		_toques.append([Rect2(x[1] - Vector2(_cs, _cs) * 0.5, Vector2(_cs, _cs)), id])
+	if _destino.x >= 0:
+		draw_rect(Rect2(_pc(Vector2(_destino)) - Vector2(_cs, _cs) * 0.5, Vector2(_cs, _cs)), Color(Iconos.BIEN, 0.55), false, 4.0)
 
 
 func _pieza(t: String, id: String, c: Vector2, p: Dictionary) -> void:
 	var u: float = _cs
 	if es_enemigo(mapa, id, t):
-		Iconos.medallon(self, "combate", c, u * 0.42)
+		var i: int = int(_num.get(id, -1))
+		if i >= 0 and i == sel:
+			draw_circle(c, u * 0.58, Color(Iconos.ELEGIDO, 0.6))
+		Iconos.enemigo(self, String(anadidos[i]["tipo"]) if i >= 0 and i < anadidos.size() else t, c, u * 0.42)
 		return
 	match t:
 		"inicio", "entrada":
@@ -172,5 +189,59 @@ func _gui_input(ev: InputEvent) -> void:
 		for t in _toques:
 			if (t[0] as Rect2).has_point(b.position):
 				cofre_tocado.emit(String(t[1]))
-				accept_event()
 				return
+		tocado.emit(movible_en(casilla(b.position)))
+
+
+## La casilla del mapa que hay en un punto del dibujo.
+func casilla(p: Vector2) -> Vector2i:
+	return Vector2i(((p - _o) / _cs).floor()) + _g.position if not sala.is_empty() else Vector2i(-1, -1)
+
+
+## Lo puesto a mano (enemigo o cofre) que hay en una casilla: su número, o -1.
+func movible_en(c: Vector2i) -> int:
+	for o in mapa.get("objetos", []):
+		if o["c"] == c and o.has("anadido"):
+			return int(o["anadido"])
+	return -1
+
+
+func _get_drag_data(at: Vector2) -> Variant:
+	var i: int = movible_en(casilla(at))
+	if i < 0 or i >= anadidos.size():
+		return null
+	if String(anadidos[i]["que"]) == "enemigo":
+		set_drag_preview(BotonIcono.vista_enemigo(String(anadidos[i]["tipo"])))
+	else:
+		var v: Control = Control.new()
+		var cal: String = String(anadidos[i]["tipo"])
+		v.draw.connect(func() -> void: Iconos.cofre(v, cal, Vector2.ZERO, 20.0))
+		set_drag_preview(v)
+	return {"mueve": i}
+
+
+func _can_drop_data(at: Vector2, data: Variant) -> bool:
+	var c: Vector2i = casilla(at)
+	var si: bool = data is Dictionary and ((data as Dictionary).has("mueve") or (data as Dictionary).has("enemigo")) and not sala.is_empty() \
+		and (sala["rect"] as Rect2i).has_point(c) and not ["#", " "].has(_letra(mapa, c.x, c.y))
+	_destino = c if si else Vector2i(-1, -1)
+	queue_redraw()
+	return si
+
+
+func _drop_data(at: Vector2, data: Variant) -> void:
+	_destino = Vector2i(-1, -1)
+	soltado.emit(data, casilla(at))
+
+
+func _notification(n: int) -> void:
+	if n == NOTIFICATION_DRAG_END or n == NOTIFICATION_MOUSE_EXIT:
+		_destino = Vector2i(-1, -1)
+		queue_redraw()
+
+
+func _get_tooltip(at: Vector2) -> String:
+	var i: int = movible_en(casilla(at))
+	if i >= 0 and i < anadidos.size():
+		return ("%s. " % Iconos.nombre_enemigo(String(anadidos[i]["tipo"])) if String(anadidos[i]["que"]) == "enemigo" else "") + "Arrástralo para moverlo, o suéltalo en la tarjeta de otra sala."
+	return ""

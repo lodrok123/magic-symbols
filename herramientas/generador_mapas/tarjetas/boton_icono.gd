@@ -7,6 +7,8 @@ var que: String = ""
 var tipo: String = "plano"
 var rotulo: String = ""
 var elegido: bool = false
+var enemigo: String = ""              ## clave de ENEMIGOS: se pinta su icono y se puede arrastrar a una casilla o a una tarjeta
+var cuenta: int = 0                   ## numerito en la esquina (0 = sin él)
 var textura: Texture2D = null
 var color: Color = Iconos.TEXTO
 var giro: float = 0.0
@@ -36,7 +38,9 @@ func _draw() -> void:
 		draw_circle(c, r + 3.0, Color(1, 1, 1, 0.1))
 	if elegido:
 		draw_arc(c, r + 2.0, 0.0, TAU, 40, Iconos.ELEGIDO, 3.0, true)
-	if textura != null:
+	if enemigo != "":
+		Iconos.enemigo(self, enemigo, c, r)
+	elif textura != null:
 		var l: float = r * 1.45
 		draw_circle(c, r, Color(Iconos.TARJETA, alfa))
 		draw_set_transform(c, giro)
@@ -48,5 +52,23 @@ func _draw() -> void:
 		Iconos.cofre(self, que, c, r * 0.88)
 	else:
 		Iconos.icono(self, que, c, r * 0.72, Color(color, alfa))
+	if cuenta > 0:
+		var cc: Vector2 = c + Vector2(r, -r) * 0.75
+		draw_circle(cc, 9.0, Iconos.COLOR["combate"], true, -1.0, true)
+		draw_string(get_theme_default_font(), cc + Vector2(-9, 4.5), str(cuenta), HORIZONTAL_ALIGNMENT_CENTER, 18, 12, Color.WHITE)
 	if rotulo != "":
 		draw_multiline_string(get_theme_default_font(), Vector2(0, alto + 14.0), rotulo, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, lineas, Iconos.TEXTO if elegido else Iconos.TENUE)
+
+
+func _get_drag_data(_at: Vector2) -> Variant:
+	if enemigo == "":
+		return null
+	set_drag_preview(vista_enemigo(enemigo))
+	return {"enemigo": enemigo}
+
+
+## Lo que se ve bajo el ratón al arrastrar un enemigo.
+static func vista_enemigo(clave: String) -> Control:
+	var v: Control = Control.new()
+	v.draw.connect(func() -> void: Iconos.enemigo(v, clave, Vector2.ZERO, 20.0))
+	return v

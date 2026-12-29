@@ -28,6 +28,8 @@ var lienzo: Lienzo
 var inventario: Inventario
 var dibujo: DibujoSala
 var cofre_sel: String = ""            ## id de la pieza cofre elegida ("nuevo" = se está añadiendo otro)
+var mano_sel: int = -1                ## el enemigo elegido en el dibujo (número en `ui._anadidos`; -1 = ninguno)
+var _todos_enemigos: bool = false
 var _info: Dictionary = {}            ## id de nodo → datos de su tarjeta
 var _visto: Dictionary = {}           ## el último `ui._mapa` enseñado
 var _detalle: VBoxContainer
@@ -166,6 +168,11 @@ func _construir() -> void:
 	lienzo.mas_en_enlace.connect(func(i: int) -> void: _menu_tipo(func(t: String) -> void: anadir("enlace", i, t, "")))
 	lienzo.mas_en_tarjeta.connect(func(id: String) -> void: _menu_tipo(func(t: String) -> void: anadir("rama", id, t, "")))
 	lienzo.soltado.connect(_soltado)
+	lienzo.a_sala.connect(func(id: String, que: Dictionary) -> void:
+		if que.has("mueve"):
+			mover_a_sala(int(que["mueve"]), id)
+		else:
+			anadir_enemigo(id, String(que["enemigo"])))
 	lienzo.nada.connect(func() -> void: elegir(""))
 	var pg: PanelContainer = _panel(Iconos.MAL, "", lienzo)
 	pg.size_flags_stretch_ratio = 1.15
@@ -181,7 +188,16 @@ func _construir() -> void:
 	dibujo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dibujo.cofre_tocado.connect(func(id: String) -> void:
 		cofre_sel = id
+		mano_sel = -1
 		_rehacer_detalle())
+	dibujo.tocado.connect(func(i: int) -> void:
+		mano_sel = i
+		_rehacer_detalle())
+	dibujo.soltado.connect(func(que: Dictionary, c: Vector2i) -> void:
+		if que.has("mueve"):
+			mover(int(que["mueve"]), c)
+		else:
+			anadir_enemigo(lienzo.sel, String(que["enemigo"]), c))
 	fila.add_child(dibujo)
 	var sc: ScrollContainer = ScrollContainer.new()
 	sc.custom_minimum_size.x = 430
@@ -289,7 +305,7 @@ func refrescar() -> void:
 		var tit: String = String(n.get("titulo", ""))
 		if tit == "":
 			tit = String(cat[puesta]["titulo"]) if cat.has(puesta) else String(Iconos.NOMBRE.get(t, id))
-		_info[id] = {"tipo": t, "titulo": tit, "sala": s, "nota": String(n.get("nota", "")), "plantilla": puesta,
+		_info[id] = {"tipo": t, "titulo": tit, "sala": s, "nota": String(n.get("nota", "")), "plantilla": puesta, "enemigos": enemigos_de(s),
 			"cofres": cofres_de(id).map(func(c: Dictionary) -> String: return c["calidad"])}
 		if puesta != "":
 			inventario.usadas[puesta] = true
@@ -323,6 +339,7 @@ func elegir(id: String) -> void:
 	lienzo.sel = id
 	lienzo.sel_enlace = -1
 	cofre_sel = ""
+	mano_sel = -1
 	if id != "":
 		var t: String = _info[id]["tipo"]
 		if Inventario.CLASES.has(t):
@@ -369,6 +386,8 @@ func _rehacer_detalle() -> void:
 			for c in cofres:
 				if c["calidad"] == cal:
 					cofre_sel = String(c["id"])
+	dibujo.anadidos = ui._anadidos
+	dibujo.sel = mano_sel
 	dibujo.poner(ui._mapa, ui._lineas_id, d["sala"], cofre_sel)
 	var cab: HBoxContainer = HBoxContainer.new()
 	_detalle.add_child(cab)
@@ -392,7 +411,54 @@ func _rehacer_detalle() -> void:
 			b.custom_minimum_size.x = 62
 			b.elegido = d["tipo"] == t
 			f.add_child(b)
+	_detalle_enemigos(id)
 	_detalle_recompensa(id, cofres)
+
+
+## Los enemigos: un clic añade uno; se arrastran por el dibujo para moverlos. El número es cuántos hay puestos a mano en la sala.
+func _detalle_enemigos(id: String) -> void:
+	_detalle.add_child(_texto("ENEMIGOS", 12, Iconos.TENUE))
+	var cuantos: Dictionary = {}
+	var s: Dictionary = _info[id]["sala"]
+	for a in ui._anadidos:
+		if String(a["que"]) == "enemigo" and not s.is_empty() and (s["rect"] as Rect2i).has_point(a["c"]):
+			cuantos[String(a["tipo"])] = int(cuantos.get(String(a["tipo"]), 0)) + 1
+	var tipos: Array = tipos_enemigo()
+	for t in cuantos:
+		if not tipos.has(t):
+			tipos.append(t)
+	var f: HFlowContainer = _fila()
+	for t in tipos:
+		var b: Button = BotonIcono.crear("", "plano", "%s\nClic: añadir uno. También se arrastra a una casilla o a otra sala." % String(Generador.ENEMIGOS[t]["titulo"]), anadir_enemigo.bind(id, t), 40.0, Iconos.nombre_enemigo(t))
+		b.enemigo = t
+		b.lineas = 2
+		b.custom_minimum_size = Vector2(76, 74)
+		b.cuenta = int(cuantos.get(t, 0))
+		b.elegido = mano_sel >= 0 and mano_sel < (ui._anadidos as Array).size() and ui._anadidos[mano_sel]["tipo"] == t
+		f.add_child(b)
+	f.add_child(BotonIcono.crear("menos" if _todos_enemigos else "mas", "plano", "Solo los del bioma" if _todos_enemigos else "Ver todos los enemigos", func() -> void:
+		_todos_enemigos = not _todos_enemigos
+		_rehacer_detalle(), 34.0))
+	if mano_sel >= 0 and mano_sel < (ui._anadidos as Array).size() and String(ui._anadidos[mano_sel]["que"]) == "enemigo":
+		f.add_child(BotonIcono.crear("borrar", "plano", "Quitar el enemigo elegido (Supr)", quitar_enemigo, 34.0))
+
+
+## Los que se ofrecen: el gatopedro y los del bioma del nivel; con el +, todos.
+func tipos_enemigo() -> Array:
+	if _todos_enemigos:
+		return Array(Generador.ORDEN_ENEMIGOS)
+	var res: Array = ["gatopedro"]
+	for fila in Generador.ENEMIGOS_POR_BIOMA[Generador.bioma_enemigos(ui._par)]:
+		for t in (["guerrero", "arquero"] if fila[0] == "goblin" else [String(fila[0])]):
+			res.append(t)
+	return res
+
+
+## Cuántos enemigos hay en una sala (los puestos a mano y los del generador o el puzle).
+func enemigos_de(s: Dictionary) -> int:
+	if s.is_empty():
+		return 0
+	return DibujoSala.piezas_en(ui._mapa, ui._lineas_id, s["rect"]).filter(func(p: Dictionary) -> bool: return DibujoSala.es_enemigo(ui._mapa, p["id"], p["tipo"])).size()
 
 
 ## La recompensa: los cofres de la sala, su rareza (cada una con su contorno) y lo que dan.
@@ -1062,11 +1128,11 @@ func _claves_cofre(cal: String, premio: String) -> void:
 	decir("" if motivo[0] == "" else "Ese premio no vale: " + motivo[0], Iconos.AVISO)
 
 
-## Pone un cofre en la sala, en la casilla libre más céntrica (fuera del puzle si puede). Si el motor no le encuentra sitio dentro de la sala, no se pone.
-func _cofre_nuevo(id: String, cal: String) -> bool:
+## Las casillas libres de una sala, de la más céntrica a la más apartada (las del puzle, al final).
+func _casillas_libres(id: String) -> Array:
 	var s: Dictionary = sala_de(ui._mapa, id)
 	if s.is_empty():
-		return false
+		return []
 	var r: Rect2i = s["rect"]
 	var puestas: Dictionary = {}
 	for pid in ui._lineas_id:
@@ -1083,20 +1149,105 @@ func _cofre_nuevo(id: String, cal: String) -> bool:
 					coste += 100.0
 				casillas.append([coste, c])
 	casillas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return casillas.map(func(x: Array) -> Vector2i: return x[1])
+
+
+## Pone un cofre en la sala, en la casilla libre más céntrica (fuera del puzle si puede). Si el motor no le encuentra sitio dentro de la sala, no se pone.
+func _cofre_nuevo(id: String, cal: String) -> bool:
 	var premio: String = "" if cal == "comun" else String((Generador.COFRES[cal]["premios"] as Dictionary).keys()[0])
 	var n: int = (ui._anadidos as Array).size()
-	for x2 in casillas.slice(0, 6):
-		_retocar(func() -> void: ui._anadir_cofre(cal, premio, x2[1]))
-		for o in ui._mapa["objetos"]:
-			if int(o.get("anadido", -1)) == n and r.has_point(o["c"]):
-				cofre_sel = String(o["id"])
-				decir("")
-				return true
-		while (ui._anadidos as Array).size() > n:
-			(ui._anadidos as Array).pop_back()
-		_retocar(func() -> void: pass)
+	for c in _casillas_libres(id).slice(0, 6):
+		if _poner_uno(id, func() -> void: ui._anadir_cofre(cal, premio, c), n):
+			for o in ui._mapa["objetos"]:
+				if int(o.get("anadido", -1)) == n:
+					cofre_sel = String(o["id"])
+			decir("")
+			return true
 	decir("En esta sala no queda sitio para un cofre.", Iconos.AVISO)
 	return false
+
+
+## Hace `cambio` y mira que lo puesto a mano número `i` haya quedado en la sala `id`. Si no (el motor lo manda a la casilla válida más cercana, o no lo pone), lo deshace.
+func _poner_uno(id: String, cambio: Callable, i: int) -> bool:
+	if ui._sucio:
+		ui._regenerar()
+	var antes: Dictionary = ui._foto()
+	var pasos: Array = (ui._deshacer as Array).duplicate()
+	var rehacer: Array = (ui._rehacer as Array).duplicate()
+	var n: int = (ui._anadidos as Array).size()
+	_retocar(cambio)
+	var s: Dictionary = sala_de(ui._mapa, id)
+	if (ui._anadidos as Array).size() >= maxi(n, i + 1):
+		for o in ui._mapa["objetos"]:
+			if int(o.get("anadido", -1)) == i and not s.is_empty() and (s["rect"] as Rect2i).has_point(o["c"]):
+				return true
+	ui._aplicar_foto(antes)
+	ui._regenerar()
+	ui._deshacer = pasos
+	ui._rehacer = rehacer
+	return false
+
+
+# =====================================================================================================================
+#  Enemigos
+# =====================================================================================================================
+
+## Añade un enemigo a la sala: en la casilla `c` o, sin ella, en la libre más céntrica.
+func anadir_enemigo(id: String, tipo: String, c: Vector2i = Vector2i(-1, -1)) -> bool:
+	var n: int = (ui._anadidos as Array).size()
+	for x in ([c] if c.x >= 0 else _casillas_libres(id).slice(0, 4)):
+		if _poner_uno(id, func() -> void: ui._anadir_enemigo(tipo, x), n):
+			_elegido_a_mano(id, n)
+			return true
+	decir("Ahí no cabe %s." % Iconos.nombre_enemigo(tipo).to_lower(), Iconos.AVISO)
+	return false
+
+
+## Mueve lo puesto a mano número `i` a la casilla `c` de la sala elegida.
+func mover(i: int, c: Vector2i) -> bool:
+	return _mover(i, lienzo.sel, [c])
+
+
+func mover_a_sala(i: int, id: String) -> bool:
+	var s: Dictionary = sala_de(ui._mapa, id)
+	if not s.is_empty() and (s["rect"] as Rect2i).has_point(ui._anadidos[i]["c"]):
+		return false
+	return _mover(i, id, _casillas_libres(id).slice(0, 4))
+
+
+func _mover(i: int, id: String, casillas: Array) -> bool:
+	for c in casillas:
+		if ui._anadidos[i]["c"] == c:
+			return false
+		if _poner_uno(id, func() -> void:
+				ui._anadidos[i]["c"] = c
+				ui._sucio = true, i):
+			_elegido_a_mano(id, i)
+			return true
+	decir("Ahí no cabe.", Iconos.AVISO)
+	return false
+
+
+func quitar_enemigo() -> void:
+	var i: int = mano_sel
+	mano_sel = -1
+	_retocar(func() -> void: ui._quitar_anadido(i))
+	refrescar()
+
+
+## Tras poner o mover algo: se enseña su sala con ello elegido.
+func _elegido_a_mano(id: String, i: int) -> void:
+	refrescar()
+	if lienzo.sel != id:
+		elegir(id)
+	if String(ui._anadidos[i]["que"]) == "enemigo":
+		mano_sel = i
+	else:
+		for o in ui._mapa["objetos"]:
+			if int(o.get("anadido", -1)) == i:
+				cofre_sel = String(o["id"])
+	_rehacer_detalle()
+	decir("")
 
 
 # =====================================================================================================================
@@ -1105,6 +1256,7 @@ func _cofre_nuevo(id: String, cal: String) -> bool:
 
 func _deshacer(otra_vez: bool) -> void:
 	guardar_notas()
+	mano_sel = -1
 	if otra_vez:
 		ui._rehacer_paso()
 	else:
@@ -1131,6 +1283,8 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		_deshacer(k.shift_pressed)
 	elif (k.ctrl_pressed or k.meta_pressed) and k.keycode == KEY_Y:
 		_deshacer(true)
+	elif k.keycode == KEY_DELETE and mano_sel >= 0:
+		quitar_enemigo()
 	elif k.keycode == KEY_DELETE and lienzo.sel != "" and not ["inicio", "salida"].has(_info[lienzo.sel]["tipo"]):
 		borrar(lienzo.sel)
 	elif k.keycode == KEY_ESCAPE:

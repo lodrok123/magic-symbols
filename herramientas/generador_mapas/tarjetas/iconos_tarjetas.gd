@@ -3,6 +3,8 @@ extends RefCounted
 ## `ci` es el CanvasItem que está dibujando; `c` el centro y `r` el radio.
 
 const Objetos_ = preload("res://nucleo/objetos.gd")
+const Generador_ = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
+const UI = preload("res://herramientas/generador_mapas/generador_mapas_ui.gd")
 
 const FONDO: Color = Color("26221e")
 const PANEL: Color = Color("1b1815")
@@ -155,3 +157,18 @@ static func cofre(ci: CanvasItem, cal: String, c: Vector2, r: float) -> void:
 			ci.draw_circle(c, r * 0.95, col, true, -1.0, true)
 			ci.draw_circle(c, r * 0.8, oscuro, true, -1.0, true)
 	icono(ci, "tesoro", c, r * 0.46, col, oscuro)
+
+
+## Un enemigo: el símbolo que ya usa la herramienta completa (forma = familia, color = elemento), con un aro rojo. `clave` = la de ENEMIGOS o la de su icono.
+static func enemigo(ci: CanvasItem, clave: String, c: Vector2, r: float) -> void:
+	if not UI.ICONOS_VARIANTES.has(clave) and Generador_.ENEMIGOS.has(clave):
+		clave = String(Generador_.ENEMIGOS[clave]["icono"])
+	var ic: Array = UI.Vista.icono_de(clave)
+	ci.draw_circle(c, r, Color("2a1f1c"), true, -1.0, true)
+	ci.draw_arc(c, r * 0.94, 0.0, TAU, 36, COLOR["combate"], maxf(2.0, r * 0.12), true)
+	UI.Vista.dibujar_icono(ci, c, r * 1.55, ic, String(ic[0]), ThemeDB.fallback_font, maxi(8, int(r * 0.8)))
+
+
+## El nombre corto de un enemigo (sin el paréntesis).
+static func nombre_enemigo(clave: String) -> String:
+	return String(Generador_.ENEMIGOS[clave]["titulo"]).get_slice(" (", 0)
