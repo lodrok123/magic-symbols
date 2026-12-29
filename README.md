@@ -32,7 +32,7 @@ Con el libro abierto:
 
 - Dibuja en el **núcleo** (el círculo central) para elegir el **sello**, es decir el elemento: fuego, agua, tierra, rayo, hielo o viento.
 - Dibuja en un **sector** (uno de los que rodean el núcleo) para añadir un **glifo**. Los glifos se combinan: nadie ha programado «barrera + flecha», sale de que cada glifo aporte lo suyo al hechizo.
-- Al cerrar el libro con `T`, se lanza la página abierta. Hay tres páginas; no se gastan, se recargan. Los hechizos cuestan tinta (se empieza con 100, el tope es 300).
+- Al cerrar el libro con `T`, se lanza la página abierta. Hay tres páginas (cuatro cerca del final de la demo, teclas `1`-`4`); no se gastan, se recargan. Los hechizos cuestan tinta (se empieza con 100, el tope es 300).
 
 Los dibujos de cada runa están en `docs/runas.png`.
 

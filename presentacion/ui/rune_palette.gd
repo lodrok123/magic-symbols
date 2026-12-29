@@ -61,7 +61,7 @@ func _construir() -> void:
 	# Páginas.
 	var fila_paginas := HBoxContainer.new()
 	fila_paginas.add_child(_etiqueta("Página:"))
-	for i in range(_caster.PAGES):
+	for i in range(Repertoire.pages_available(_caster.PAGES)):       # 29/12: PAGES es el tope del libro (16), no las que se tienen
 		var b := _boton(str(i + 1))
 		b.pressed.connect(func(): _caster.select_page(i))
 		fila_paginas.add_child(b)

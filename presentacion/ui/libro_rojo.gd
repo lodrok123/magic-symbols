@@ -14,6 +14,8 @@ extends Control
 ##   · El trazo se RECTIFICA a la escala de la zona antes de reconocerlo (`GestureRectify`, como el libro de siempre con su círculo): sin eso, una runa dibujada pequeña
 ##     en esta zona grande se reconocía 12 de 72 veces; rectificada, 72 de 72 (medido el 22/11). Cada intento se apunta en `PlayLog` («libro_rojo_trazo»).
 ##   · Catálogo en una pestaña (no tapa el conjuro) con la CAPACIDAD a la vista. Orden de los glifos «dibujo» u «huecos» (H4, §17.1). Nombre (H16) y coste (H9).
+##   · 29/12/2026 · GAMEFEEL (docs/GAMEFEEL_LIBRO_2026-12-29.md): el trazo es tinta, la pluma suena, el libro rellena solo en el orden sello → glifos, borrar suena y se ve, y
+##     cada sello lleva la tinta de su elemento. Y PÁGINAS (docs/PAGINAS_LIBRO_ESCALADO_2026-12-29.md): hasta 16, en capítulos de 4 (teclas 1-4, Q / E, flechas de la pestaña).
 
 signal escrito(destino: String, simbolo: String)      ## se aceptó un trazo y la tinta empezó a escribirlo (pruebas)
 signal rechazado(destino: String, aviso: String)      ## el trazo no se reconoció: se queda en la página izquierda
@@ -36,6 +38,48 @@ static var ALFA_ESPERA: float = 0.55
 static var ESCALA_RECTIFICADO: float = 1.0     ## × el radio de la zona: tolerancia al temblor
 static var ESCALA_FORMA: float = 1.0           ## × el radio de la zona: tamaño de las formas (tramo mínimo y cierre)
 const CONDICIONES: Array = [["al_impactar", "al impactar"], ["al_acabar", "al acabar"], ["a_la_vez", "a la vez"]]
+
+## 29/12/2026 · GAMEFEEL DEL LIBRO (Pablo: «quiero que mejores el gamefeel del libro de hechizos»). Seis cosas, cada una con su interruptor: con todos apagados el libro
+## es el del 28/12. Los números son de partida: se afinan mirando y oyendo (esta tanda se hizo en una sesión en la nube, sin oídos).
+##   · RELLENO INTELIGENTE («como el orden es sello → glifo, que al dibujar vaya rellenando en orden los huecos»). Antes, tras dibujar el sello el destino se quedaba en el
+##     núcleo y había que pulsar un hueco: el segundo dibujo sustituía al sello o se rechazaba. Ahora (1) al abrir el libro o pasar de página el destino es el que TOCA
+##     (`destino_natural`: núcleo si falta el sello; si no, el primer hueco libre), (2) al aceptar el sello se pasa solo al primer hueco libre y (3) si lo dibujado no es de
+##     la familia que se esperaba pero SÍ es una runa conocida de la otra, va a su sitio (`_destino_por_familia`): un glifo dibujado con el núcleo elegido cae en el primer
+##     hueco libre, y un sello dibujado con un hueco elegido va al núcleo si está VACÍO. Con el núcleo ya escrito NO lo sustituye desde un hueco (las dos familias comparten
+##     formas: fuego = retorno, rayo ≈ flecha al revés, raido ≈ viento; un glifo mal dibujado no debe cambiar el elemento): para cambiar de sello se pulsa el núcleo.
+##     `SELLO_SUSTITUYE_DESDE_HUECO = true` lo permite si Pablo lo prefiere así.
+static var RELLENO_INTELIGENTE: bool = true
+static var SELLO_SUSTITUYE_DESDE_HUECO: bool = false
+##   · TRAZO BONITO («hacer los trazos bonitos, mejorar la sensación al escribir»). Antes: una polilínea de 3 px de grosor fijo, tal cual salía del ratón. Ahora es TINTA: la
+##     línea se suaviza y se curva entre los puntos del ratón (solo lo que se VE: el reconocedor sigue leyendo los puntos crudos), engorda donde la mano va despacio y
+##     adelgaza donde corre, nace con una gota y acaba en punta; recién puesta está húmeda (más oscura) y se seca en T_SECADO. Al aceptarse, lo dibujado VUELA encogiéndose
+##     hasta su sitio en el conjuro (se ve a dónde ha ido, que con el relleno automático ya no lo elige la mano) y, al acabar de escribirse la runa, un aro la «sella».
+static var TRAZO_BONITO: bool = true
+static var GROSOR_TINTA: float = 3.6                  ## px del trazo a velocidad media
+static var GROSOR_LENTO: float = 1.30                 ## × GROSOR_TINTA con la mano parada (la pluma suelta más tinta)
+static var GROSOR_RAPIDO: float = 0.62                ## × GROSOR_TINTA con la mano corriendo
+static var PASO_RAPIDO: float = 30.0                  ## px entre dos puntos del ratón que cuentan como «corriendo» (MIN_DIST_PUNTO = parada)
+static var LARGO_PUNTA: float = 16.0                  ## px del principio y del final del trazo en los que la línea se afina
+static var T_SECADO: float = 0.45                     ## s que tarda un trazo en pasar de tinta húmeda a seca
+static var VUELO_AL_DESTINO: bool = true              ## false = lo dibujado desaparece de golpe al aceptarse, como antes
+static var T_VUELO: float = 0.26                      ## s del vuelo de lo dibujado hasta su núcleo o su hueco
+static var T_SELLADO: float = 0.40                    ## s del aro que se abre cuando la runa termina de escribirse (0 = sin aro)
+static var T_BORRADO: float = 0.28                    ## s que tarda en irse un glifo borrado (0 = desaparece de golpe)
+static var LATIDO_DESTINO: bool = true                ## el borde del destino elegido respira despacio: se ve dónde va a caer lo siguiente
+##   · SONIDO («rasgueo de pluma al escribir», «sonido sutil de borrado»). La pluma suena MIENTRAS se arrastra (el bucle `pluma_bucle` del libro de siempre, con el volumen
+##     según la velocidad: `Sfx.PLUMA_*`) y al escribirse la runa en su sitio (`SONIDO_ESCRIBIR`; antes, la tiza `trazo`). Soltar el trazo ya no da el golpe de tiza
+##     (`SONIDO_FIN_TRAZO = "trazo"` lo devuelve). Borrar un glifo suena a raspador (`Grimorio.SONIDO_QUITAR_GLIFO`) y borrar lo dibujado, lo mismo más bajo.
+static var PLUMA_AL_DIBUJAR: bool = true
+static var SONIDO_ESCRIBIR: String = "pluma_escribe"
+static var SONIDO_FIN_TRAZO: String = ""
+static var SONIDO_BORRAR_TRAZO: String = "borrar"
+static var DB_BORRAR_TRAZO: float = -25.0
+##   · COLOR DEL ELEMENTO («coloreado acorde al elemento en las runas elementales»). Los sellos se escriben con la tinta de su elemento (el `RuneData.color` de siempre,
+##     oscurecido hasta LUMA_TINTA_ELEMENTO para que se lea sobre el pergamino: el amarillo del rayo y el verde del viento tal cual no se ven): en el núcleo, mientras la
+##     tinta lo escribe, en las notas y el cuaderno, en la pestaña de cada página y EN VIVO en lo que se está dibujando en cuanto el reconocedor ve un sello. Los glifos
+##     siguen en tinta negra: no son de ningún elemento.
+static var COLOR_ELEMENTO: bool = true
+static var LUMA_TINTA_ELEMENTO: float = 0.40
 
 ## LA LÁMINA (22/11, la trajo Pablo: «añade este libro»): cuero rojo, esquinas de bronce con rubíes, lomo dorado y dos páginas de pergamino vacías, con transparencia.
 ## Todo se coloca en COORDENADAS DE LÁMINA (px de la imagen, 1513 × 926), como en las láminas del libro de siempre: para mover algo, se cambian estos números.
@@ -178,6 +222,18 @@ var _prac_cuenta: float = 0.0
 var _cand_clave: String = ""                   ## caché de las notas en vivo: qué trazos se miraron la última vez
 var _cand_vivos: Dictionary = {}               ## id -> true si aún puede salir con lo dibujado
 var _cand_lider: String = ""
+## 29/12 (gamefeel): lo que anima la tinta. Nada de esto cambia qué se reconoce ni qué se guarda.
+var _reloj: float = 0.0                        ## s con el libro abierto (secado de la tinta, latido del destino)
+var _trazos_t: Array = []                      ## `_reloj` al soltar cada trazo de `_trazos` (mismo índice; lo que falte se pinta seco)
+var _vuelo: Dictionary = {}                    ## {trazos, t, destino, color}: lo dibujado viajando a su sitio
+var _sellado: Dictionary = {}                  ## {destino, t, color}: el aro al acabar de escribirse la runa
+var _borrado: Dictionary = {}                  ## {destino, nombre, t}: el glifo que se está yendo
+var _tinte: Color = TINTA                      ## el color de lo que se dibuja ahora (va hacia el del sello que se reconoce)
+var _pluma: AudioStreamPlayer = null           ## el bucle de la pluma mientras se arrastra
+var _pluma_pos: Vector2 = Vector2.ZERO
+var _pluma_pos_prev: Vector2 = Vector2.ZERO
+var desviado_de: String = ""                   ## si el último gesto fue a otro sitio que el elegido (relleno inteligente), el destino que estaba elegido; "" si no
+var _colores_sello: Dictionary = {}            ## nombre de sello -> Color de su tinta (caché)
 
 
 func _ready() -> void:
@@ -211,6 +267,12 @@ func abrir() -> void:
 	_libro_previo = Repertoire.libro
 	if _pagina_tiene_dos_sellos():
 		Repertoire.libro = "avanzado"            # una página combinada guardada se lee como combinada
+	if RELLENO_INTELIGENTE and not ver_anidacion:
+		destino = destino_natural()              # 29/12: se abre apuntando a lo que le falta a la página (antes, donde se quedó la última vez)
+	_vuelo = {}
+	_sellado = {}
+	_borrado = {}
+	_tinte = TINTA
 	get_tree().paused = true
 	Sfx.play_ui("libro_abre")
 	queue_redraw()
@@ -231,6 +293,8 @@ func cerrar(lanzar: bool = false) -> void:
 	_dibujando = false
 	catalogo_abierto = false
 	_prac_dibujando = false
+	_parar_pluma()
+	_trazos_t.clear()
 	get_tree().paused = false
 	if en_juego():
 		Estadisticas.libro_cerrado()
@@ -341,12 +405,18 @@ func _input(ev: InputEvent) -> void:
 		elif abierto and not _dibujando and not grabando:
 			# 6/12/2026 (Pablo: «con el libro nuevo, el verde, han dejado de funcionar las páginas 1/2/3»): con el libro ABIERTO, 1/2/3 pasan página, como en el
 			# libro de siempre (`Spellbook`: «fuera lanza la página 2, dentro te lleva a ella»). Antes solo se podía cambiar con la pestaña del lateral.
-			for i in range(3):
-				if InputMap.has_action("pagina_%d" % (i + 1)) and ev.is_action("pagina_%d" % (i + 1)):
-					if ir_a_pagina(i):
-						Sfx.play_ui("pagina")
-					get_viewport().set_input_as_handled()
-					break
+			# 29/12/2026: con más de cuatro páginas las teclas 1-4 son las del CAPÍTULO abierto (`Grimorio.pagina_de_tecla`) y Q / E pasan de página en página, también de un
+			# capítulo al siguiente (con vuelta). Con cuatro o menos, 1-4 son las páginas 1-4, como siempre.
+			var lz: Grimorio = caster()
+			var tecla: int = Controles.tecla_pagina_de(ev)
+			if tecla >= 0:
+				if lz != null and ir_a_pagina(lz.pagina_de_tecla(tecla)):
+					Sfx.play_ui("pagina")
+				get_viewport().set_input_as_handled()
+			elif lz != null and not catalogo_abierto and (ev.is_action("pestana_anterior") or ev.is_action("pestana_siguiente")):
+				if pasar_pagina(-1 if ev.is_action("pestana_anterior") else 1):
+					Sfx.play_ui("pagina")
+				get_viewport().set_input_as_handled()
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -403,10 +473,7 @@ func _tecla_de_grabacion(ev: InputEvent, k: Key) -> bool:
 	if k == KEY_DELETE:
 		_grab_borrar(true)
 		return true
-	for i in range(3):
-		if InputMap.has_action("pagina_%d" % (i + 1)) and ev.is_action("pagina_%d" % (i + 1)):
-			return true
-	return false
+	return Controles.tecla_pagina_de(ev) >= 0
 
 
 ## Como `Spellbook._erase`: Retroceso quita la última muestra; Supr, dos veces seguidas, todas.
@@ -457,7 +524,7 @@ func _grabar_muestra(crudos: Array) -> bool:
 	return true
 
 
-## Pone el libro en la página `i` (0-2) si la jugadora ya la tiene. Lo usan la pestaña del lateral y las teclas 1/2/3. Devuelve false si no se puede.
+## Pone el libro en la página `i` (índice desde 0) si la jugadora ya la tiene. Lo usan la pestaña del lateral, las teclas 1-4 y Q / E. Devuelve false si no se puede.
 func ir_a_pagina(i: int) -> bool:
 	var c: Grimorio = caster()
 	if c == null or i < 0 or i >= mini(Repertoire.pages_available(Grimorio.PAGES), c.pages.size()):
@@ -468,9 +535,34 @@ func ir_a_pagina(i: int) -> bool:
 		Repertoire.libro = "avanzado"
 	elif Repertoire.libro == "avanzado" and _libro_previo != "avanzado":
 		Repertoire.libro = _libro_previo
-	elegir_destino("nucleo")
+	elegir_destino(destino_natural() if RELLENO_INTELIGENTE and not ver_anidacion else "nucleo")
 	queue_redraw()
 	return true
+
+
+## Cuántas páginas enseña el libro ahora (las que la jugadora tiene).
+func paginas_en_uso() -> int:
+	var c: Grimorio = caster()
+	return 0 if c == null else mini(Repertoire.pages_available(Grimorio.PAGES), c.pages.size())
+
+
+## Q / E y las flechas de la pestaña: la página de al lado, con vuelta (de la última a la primera). Devuelve false si solo hay una.
+func pasar_pagina(paso: int) -> bool:
+	var c: Grimorio = caster()
+	var total: int = paginas_en_uso()
+	if c == null or total <= 1:
+		return false
+	return ir_a_pagina(posmod(c.page + paso, total))
+
+
+## Las flechas ▲ ▼ de la pestaña (solo con más de cuatro páginas): la primera página del capítulo de al lado, con vuelta.
+func pasar_capitulo(paso: int) -> bool:
+	var c: Grimorio = caster()
+	var total: int = paginas_en_uso()
+	if c == null or total <= Grimorio.TECLAS_PAGINA:
+		return false
+	var capitulos: int = int(ceil(float(total) / float(Grimorio.TECLAS_PAGINA)))
+	return ir_a_pagina(posmod(c.capitulo() + paso, capitulos) * Grimorio.TECLAS_PAGINA)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -808,6 +900,39 @@ func familia_esperada() -> String:
 	return "glifo" if destino.begins_with("hueco:") or destino.begins_with("hijo_hueco:") else "sello"
 
 
+## 29/12 · RELLENO INTELIGENTE: el primer hueco de la corona sin glifo (-1 = no queda ninguno).
+func primer_hueco_libre() -> int:
+	for g in glifos_en_huecos():
+		if String(g["nombre"]) == "":
+			return int(g["i"])
+	return -1
+
+
+## 29/12 · RELLENO INTELIGENTE: lo que le TOCA a la página. El orden es sello → glifos: sin sello, el núcleo; con sello, el primer hueco libre; con todo escrito, el núcleo
+## (lo único que se cambia dibujando encima: un hueco ocupado hay que borrarlo antes).
+func destino_natural() -> String:
+	var f: Dictionary = _ficha()
+	if f.is_empty() or int(f.get("element", Runes.Type.NONE)) == Runes.Type.NONE:
+		return "nucleo"
+	var libre: int = primer_hueco_libre()
+	return "hueco:%d" % libre if libre >= 0 else "nucleo"
+
+
+## 29/12: la cabecera de la página izquierda dice qué HACER («Dibuja el sello»), no solo dónde («sello · dibuja un sello»). En la anidación y al combinar, la de antes.
+func titulo_trazado() -> String:
+	var fam: String = familia_esperada()
+	if fam == "":
+		return texto_destino()
+	if not RELLENO_INTELIGENTE or ver_anidacion or not (destino == "nucleo" or destino.begins_with("hueco:")):
+		return "%s · dibuja un %s" % [texto_destino(), fam]
+	if destino == "nucleo":
+		return "Dibuja el sello" if _simbolo_actual_de("nucleo") == "" else "Sello escrito · dibuja otro para cambiarlo"
+	var i: int = int(destino.substr(6))
+	if _simbolo_actual_de(destino) != "":
+		return "Hueco %d ocupado · clic derecho lo borra" % (i + 1)
+	return "Dibuja un glifo · hueco %d de %d" % [i + 1, Grimorio.huecos_abiertos()]
+
+
 ## Qué círculo y qué hueco se rellena, para la cabecera de la página izquierda.
 func texto_destino() -> String:
 	var circulo: String = ""
@@ -858,6 +983,15 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 	var lectura: Dictionary = _leer(enviar)
 	if es_destino_hijo():
 		return _cerrar_gesto_hijo(crudos, enviar, lectura)
+	desviado_de = ""
+	if RELLENO_INTELIGENTE:
+		var otro: String = _destino_por_familia(enviar, lectura)
+		if otro == "lleno":
+			return _rechazar(crudos, "Página llena: borra un glifo (clic derecho) para poner otro", lectura)
+		if otro != "":
+			desviado_de = destino
+			destino = otro
+			lectura = _leer(enviar)                  # la lectura que se apunta es la de la familia a la que va
 	# Anidación: el tope es de 6 glifos EN TOTAL entre los dos círculos.
 	if ver_anidacion and familia_esperada() == "glifo" and n_glifos_total() >= tope_total():
 		return _rechazar(crudos, "Ya hay %d glifos en total: quita o mueve uno" % tope_total(), lectura)
@@ -895,9 +1029,53 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 		_t_combinar = 0.0
 		Sfx.play_ui("pagina")
 	_aceptar(simbolo, lectura)
-	if destino.begins_with("hueco:"):
+	# 29/12 (relleno inteligente): tras el sello se pasa solo al primer hueco libre (antes el destino se quedaba en el núcleo y el dibujo siguiente SUSTITUÍA al sello).
+	if destino.begins_with("hueco:") or (RELLENO_INTELIGENTE and destino == "nucleo" and not ver_anidacion and not _pagina_tiene_dos_sellos()):
 		_siguiente_hueco_libre()
 	return true
+
+
+## 29/12 · RELLENO INTELIGENTE: ¿lo dibujado es de la OTRA familia y debería ir a otro sitio? Devuelve "" (se queda donde está), el destino nuevo o "lleno" (es un glifo y
+## no queda hueco). MANDA LO ESPERADO: si lo dibujado vale para la familia del destino elegido, no se mueve (las dos familias comparten formas: con el núcleo elegido,
+## «DL,DR» es fuego y no retorno). Solo en la página normal (ni anidación ni dos sellos: ahí hay más de un núcleo y se elige a mano).
+func _destino_por_familia(enviar: Array, lectura: Dictionary) -> String:
+	if ver_anidacion or _pagina_tiene_dos_sellos() or enviar.is_empty():
+		return ""
+	if destino == "nucleo":
+		if bool(lectura.get("accepted", false)) and Repertoire.element_active(String(lectura.get("name", ""))):
+			return ""
+		if not _es_glifo_conocido(enviar):
+			return ""                               # ni sello ni glifo: que lo diga el lanzador («No reconocido · se parece a…»)
+		var libre: int = primer_hueco_libre()
+		return "hueco:%d" % libre if libre >= 0 else "lleno"
+	if destino.begins_with("hueco:"):
+		if _es_glifo_conocido(enviar) or (enviar.size() == 1 and _es_raya_del_lanzador(enviar[0])):
+			return ""
+		var sello: Dictionary = TrazosRectos.reconocer(enviar, TrazosRectos.ELEMENTOS)
+		if not bool(sello.get("accepted", false)) or not Repertoire.element_active(String(sello.get("name", ""))):
+			return ""
+		return "nucleo" if SELLO_SUSTITUYE_DESDE_HUECO or _simbolo_actual_de("nucleo") == "" else ""
+	return ""
+
+
+## ¿Lo dibujado es un glifo que la jugadora TIENE? Con las mismas dos lecturas que el lanzador: una raya recta (haz o muro según su orientación) o los trazos rectos.
+func _es_glifo_conocido(enviar: Array) -> bool:
+	if enviar.size() == 1 and _es_raya_del_lanzador(enviar[0]):
+		var t: PackedVector2Array = enviar[0]
+		return Repertoire.sigil_active(Sigils.repertorio_de(Sigils.orientacion_linea(t[0], t[t.size() - 1])))
+	var r: Dictionary = TrazosRectos.reconocer(enviar, TrazosRectos.SELLOS)
+	return bool(r.get("accepted", false)) and Repertoire.sigil_active(Sigils.repertorio_de(String(r.get("name", ""))))
+
+
+## La raya como la mide el lanzador (`Grimorio._is_straight`: recorrido / punta a punta <= STRAIGHT_RATIO), que es algo más ancha de manga que `_es_raya` (1,15).
+static func _es_raya_del_lanzador(t: PackedVector2Array) -> bool:
+	if t.size() < 2:
+		return false
+	var largo: float = 0.0
+	for j in range(1, t.size()):
+		largo += t[j].distance_to(t[j - 1])
+	var punta: float = t[0].distance_to(t[t.size() - 1])
+	return punta >= 1.0 and largo / punta <= Grimorio.STRAIGHT_RATIO
 
 
 ## El hijo de la anidación: no hay página del lanzador para él, así que se reconoce aquí, con el mismo reconocedor (`TrazosRectos`), la raya ᛁ y los mismos filtros
@@ -979,6 +1157,8 @@ static func conocido(id: String) -> bool:
 
 func _aceptar(simbolo: String, lectura: Dictionary) -> void:
 	anotar_reciente(simbolo)
+	if VUELO_AL_DESTINO and TRAZO_BONITO and not _trazos.is_empty():
+		_vuelo = {"trazos": _trazos.duplicate(), "t": 0.0, "destino": destino, "color": _tinta_de_simbolo(simbolo)}
 	_trazos.clear()
 	_trazo_rechazado = false
 	aviso = ""
@@ -1272,8 +1452,11 @@ func _pos_y_radio_de(d: String) -> Array:
 
 
 func _empezar_escritura(simbolo: String) -> void:
-	_escritura = {"destino": destino, "simbolo": simbolo, "polis": polilineas(simbolo), "t": 0.0}
-	Sfx.play_ui("trazo")
+	# 29/12: si lo dibujado vuela hasta aquí, la tinta empieza a escribir cuando está llegando (t negativo = aún no se ve nada), no a la vez que despega.
+	var espera: float = T_VUELO * 0.7 if not _vuelo.is_empty() else 0.0
+	_escritura = {"destino": destino, "simbolo": simbolo, "polis": polilineas(simbolo), "t": -espera}
+	_borrado = {}
+	Sfx.play_ui(SONIDO_ESCRIBIR if Sfx.CATALOGO.has(SONIDO_ESCRIBIR) else "trazo")      # la pluma que escribe la runa (antes, la tiza)
 
 
 func escribiendo() -> bool:
@@ -1291,10 +1474,21 @@ func _process(delta: float) -> void:
 		_t_rechazo += delta
 		if _t_rechazo >= T_FLASH_RECHAZO:
 			_t_rechazo = -1.0
+	_reloj += delta
+	_actualizar_pluma(delta)
+	_tinte = _tinte.lerp(_tinta_en_vivo(), 1.0 - exp(-delta / 0.09))
 	if not _escritura.is_empty():
 		_escritura["t"] = float(_escritura["t"]) + delta
 		if float(_escritura["t"]) >= T_ESCRITURA:
+			if T_SELLADO > 0.0:
+				_sellado = {"destino": String(_escritura["destino"]), "t": 0.0, "color": _tinta_de_simbolo(String(_escritura["simbolo"]), true)}
 			_escritura = {}
+	for animacion in [[_vuelo, T_VUELO], [_sellado, T_SELLADO], [_borrado, T_BORRADO]]:
+		var d: Dictionary = animacion[0]
+		if not d.is_empty():
+			d["t"] = float(d["t"]) + delta
+			if float(d["t"]) >= float(animacion[1]):
+				d.clear()
 	if _t_combinar >= 0.0:
 		_t_combinar += delta
 		if _t_combinar >= T_COMBINAR + 0.35:
@@ -1335,14 +1529,21 @@ func _gui_input(ev: InputEvent) -> void:
 					_trazo_rechazado = false
 					aviso = ""
 				_dibujando = true
+				if _trazos.is_empty():
+					_tinte = TINTA                   # un gesto nuevo empieza en tinta negra (no hereda el color del sello anterior)
 				_trazo = PackedVector2Array([mb.position])
+				_pluma_pos = mb.position
+				_pluma_pos_prev = mb.position
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed and _dibujando:
 			_dibujando = false
 			if _trazo.size() >= 2:
+				_trazos_t.resize(_trazos.size())      # `_trazos` se vacía en muchos sitios: la lista de tiempos se pone a su tamaño aquí (lo que falte, null = seco)
+				_trazos_t.append(_reloj)
 				_trazos.append(_trazo)
 				_cuenta = PAUSA_GESTO
-				Sfx.play_ui("trazo")
+				if SONIDO_FIN_TRAZO != "":
+					Sfx.play_ui(SONIDO_FIN_TRAZO)
 			_trazo = PackedVector2Array()
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
@@ -1350,6 +1551,7 @@ func _gui_input(ev: InputEvent) -> void:
 			accept_event()
 	elif ev is InputEventMouseMotion and _dibujando:
 		var p: Vector2 = (ev as InputEventMouseMotion).position
+		_pluma_pos = p
 		if _trazo.is_empty() or _trazo[_trazo.size() - 1].distance_to(p) >= MIN_DIST_PUNTO:
 			_trazo.append(p)
 		accept_event()
@@ -1450,8 +1652,11 @@ func _clic_anidacion(p: Vector2) -> bool:
 func _clic_derecho(p: Vector2) -> void:
 	var z: Dictionary = zona_trazado()
 	if p.distance_to(z["centro"]) <= float(z["radio"]):
+		if not _trazos.is_empty() and Sfx.CATALOGO.has(SONIDO_BORRAR_TRAZO):
+			Sfx.play_ui(SONIDO_BORRAR_TRAZO, DB_BORRAR_TRAZO)      # 29/12: borrar lo dibujado también se oye (más bajo que borrar un glifo ya escrito)
 		_trazos.clear()
 		_trazo_rechazado = false
+		_cuenta = 0.0
 		aviso = ""
 		queue_redraw()
 		return
@@ -1475,11 +1680,28 @@ func _clic_derecho(p: Vector2) -> void:
 		return
 	for g in glifos_en_huecos():
 		if p.distance_to(pos_hueco(int(g["i"]))) <= radio_hueco() * 1.15:
-			c.quitar_glifo_hueco(int(g["i"]))
-			queue_redraw()
+			borrar_glifo(int(g["i"]))
 			return
 	if _pagina_tiene_dos_sellos() and (pos_sellos()[1] as Vector2).distance_to(p) <= radio_nucleo() * 0.62:
 		separar_sellos()
+
+
+## Borra el glifo del hueco `i` (clic derecho). El sonido del raspador lo da el lanzador (`Grimorio.SONIDO_QUITAR_GLIFO`); aquí, que se vaya desvaneciéndose y que el
+## destino pase a ESE hueco: lo normal tras borrar un glifo es dibujar otro en su sitio. Público para las pruebas. Devuelve false si el hueco estaba vacío.
+func borrar_glifo(i: int) -> bool:
+	var c: Grimorio = caster()
+	if c == null:
+		return false
+	var d: String = "hueco:%d" % i
+	var nombre: String = _simbolo_actual_de(d)
+	if not c.quitar_glifo_hueco(i):
+		return false
+	if T_BORRADO > 0.0 and nombre != "":
+		_borrado = {"destino": d, "nombre": nombre, "t": 0.0}
+	if RELLENO_INTELIGENTE and not ver_anidacion:
+		destino = d
+	queue_redraw()
+	return true
 
 
 func _pulsar(nombre: String) -> void:
@@ -1519,6 +1741,9 @@ func _pulsar(nombre: String) -> void:
 		_:
 			if nombre.begins_with("pagina:") and c != null:
 				ir_a_pagina(int(nombre.substr(7)))
+			elif nombre.begins_with("capitulo:"):
+				if pasar_capitulo(int(nombre.substr(9))):
+					Sfx.play_ui("pagina")
 			elif nombre.begins_with("practica:"):
 				practicar(nombre.substr(9))
 			elif nombre.begins_with("cat:"):
@@ -1588,6 +1813,9 @@ func _draw() -> void:
 		_dibujar_conjuro()
 	_dibujar_pestana_catalogo()
 	_dibujar_botones()
+	_dibujar_borrado()                       # 29/12 (gamefeel): el glifo que se va, el aro de la runa recién escrita y lo dibujado volando a su sitio
+	_dibujar_sellado()
+	_dibujar_vuelo()
 	_dibujar_notas()                         # 5.ª vuelta: las notas del personaje, a la izquierda del libro
 	if catalogo_abierto:
 		_dibujar_cuaderno()                  # el cuaderno de runas, a doble página encima
@@ -1616,19 +1844,47 @@ func _boton(nombre: String, r: Rect2, texto: String, activo: bool = false) -> vo
 	_texto(Vector2(r.get_center().x, r.get_center().y + 6.0), texto, 15, TINTA, true, r.size.x - 8.0)
 
 
-## Las páginas 1/2/3 en la PESTAÑA ROJA del lateral izquierdo de la lámina (sin tapar las esquinas de bronce): una sobre otra.
+## Las páginas en la PESTAÑA del lateral izquierdo de la lámina (sin tapar las esquinas de bronce): una sobre otra.
+## 29/12/2026: hasta cuatro páginas caben todas, como siempre. Con más (el libro admite `Grimorio.PAGES` = 16) la pestaña enseña solo las CUATRO DEL CAPÍTULO abierto
+## (las que lanzan las teclas 1-4) entre dos flechas que pasan de capítulo; así el lateral no crece y los números siguen siendo pulsables. Cada pestaña lleva una
+## cinta del color del sello de su página: se sabe qué hay en cada una sin abrirla.
 func _dibujar_pestanas_pagina() -> void:
 	var c: Grimorio = caster()
 	if c == null:
 		return
 	var tab: Rect2 = de_lamina(PESTANA_IZQ_LAM)
-	var total: int = Repertoire.pages_available(Grimorio.PAGES)
-	var alto: float = minf(tab.size.y / float(maxi(total, 1)), 30.0)
-	var y0: float = tab.get_center().y - alto * float(total) * 0.5
+	var total: int = paginas_en_uso()
+	var por_capitulo: int = Grimorio.TECLAS_PAGINA
+	var con_capitulos: bool = total > por_capitulo
+	var primera: int = c.capitulo() * por_capitulo if con_capitulos else 0
+	var visibles: int = mini(por_capitulo, total - primera) if con_capitulos else total
+	var filas: int = visibles + (2 if con_capitulos else 0)
+	var alto: float = clampf(tab.size.y / float(maxi(filas, 1)), 20.0, 30.0)
+	var y0: float = tab.get_center().y - alto * float(filas) * 0.5
 	var ancho: float = maxf(tab.size.x * 0.9, 26.0)
-	for i in range(total):
-		var r := Rect2(Vector2(tab.get_center().x - ancho * 0.5, y0 + float(i) * alto), Vector2(ancho, alto - 3.0))
+	var x: float = tab.get_center().x - ancho * 0.5
+	var fila: int = 0
+	if con_capitulos:
+		_flecha_capitulo("capitulo:-1", Rect2(Vector2(x, y0), Vector2(ancho, alto - 3.0)), -1.0)
+		fila = 1
+	for k in range(visibles):
+		var i: int = primera + k
+		var r := Rect2(Vector2(x, y0 + float(fila + k) * alto), Vector2(ancho, alto - 3.0))
 		_boton_pestana("pagina:%d" % i, r, str(i + 1), i == c.page)
+		var rd: RuneData = c.page_element_data(i)
+		if COLOR_ELEMENTO and rd != null:
+			draw_rect(Rect2(r.position, Vector2(maxf(r.size.x * 0.12, 4.0), r.size.y)), rd.color)
+	if con_capitulos:
+		_flecha_capitulo("capitulo:1", Rect2(Vector2(x, y0 + float(fila + visibles) * alto), Vector2(ancho, alto - 3.0)), 1.0)
+
+
+## Una flecha de capítulo (▲ o ▼) dibujada a mano: la fuente del juego no trae esos signos.
+func _flecha_capitulo(nombre: String, r: Rect2, sentido: float) -> void:
+	_botones[nombre] = r
+	draw_rect(r, Color(0.0, 0.0, 0.0, 0.18))
+	var m: Vector2 = r.get_center()
+	var h: float = minf(r.size.y * 0.28, 6.0)
+	draw_colored_polygon(PackedVector2Array([m + Vector2(-h * 1.5, -h * sentido), m + Vector2(h * 1.5, -h * sentido), m + Vector2(0.0, h * sentido)]), Color(1.0, 0.94, 0.82, 0.8))
 
 
 ## Una pestaña sobre el cuero: tinta clara, sin la caja de pergamino de los botones de prueba.
@@ -1649,8 +1905,8 @@ func _dibujar_trazado() -> void:
 	draw_arc(cz, rz, 0.0, TAU, 96, TINTA_GUIA, 1.5, true)
 	draw_line(cz - Vector2(rz, 0.0), cz + Vector2(rz, 0.0), Color(TINTA_GUIA, 0.10), 1.0)
 	draw_line(cz - Vector2(0.0, rz), cz + Vector2(0.0, rz), Color(TINTA_GUIA, 0.10), 1.0)
-	var fam: String = familia_esperada()
-	var titulo: String = texto_destino() if fam == "" else "%s · dibuja un %s" % [texto_destino(), fam]
+	actualizar_candidatos()                  # la tinta en vivo mira al sello que va ganando (las notas lo recalculan igual: está en caché)
+	var titulo: String = titulo_trazado()
 	if grabando:
 		_dibujar_cartel_grabacion(l)
 	else:
@@ -1673,7 +1929,7 @@ func _dibujar_trazado() -> void:
 		if texto_g != "":
 			var caja := Rect2(cz - Vector2(rz, rz) * 0.8, Vector2(rz, rz) * 1.6)
 			if practica != "":
-				_guia_animada(texto_g, caja, clampf(_t_practica / T_PRACTICA, 0.0, 1.0))
+				_guia_animada(texto_g, caja, clampf(_t_practica / T_PRACTICA, 0.0, 1.0), _color_guia(practica, practica_es_elemento))
 				_texto(Vector2(cz.x, cz.y - rz - 6.0), "Practica: %s" % _nombre_simbolo(practica), 14, Color(TINTA, 0.6), true, l.size.x - 40.0)
 			else:
 				TrazosRectos.dibujar_guia(self, texto_g, caja, Color(TINTA, 0.10), 2.0)
@@ -1686,11 +1942,22 @@ func _dibujar_trazado() -> void:
 		var f: float = clampf(_t_rechazo / maxf(T_FLASH_RECHAZO, 0.01), 0.0, 1.0)
 		col = COLOR_FLASH_RECHAZO.lerp(RECHAZO, f * f)
 		grosor = lerpf(5.0, 3.0, f)
-	for t in _trazos:
-		if (t as PackedVector2Array).size() >= 2:
-			draw_polyline(t, col, grosor, true)
-	if _trazo.size() >= 2:
-		draw_polyline(_trazo, TINTA_GRABANDO if grabando else TINTA, 3.0, true)
+	if TRAZO_BONITO:
+		# 29/12 (gamefeel): tinta de pluma en vez de la polilínea de grosor fijo. El rechazo y la grabación conservan sus colores; lo demás va en `_tinte` (tinta negra, o
+		# la del sello que se está reconociendo), húmeda al principio.
+		var normal: bool = not grabando and not _trazo_rechazado
+		for i in range(_trazos.size()):
+			var t: PackedVector2Array = _trazos[i]
+			if t.size() >= 2:
+				_trazo_de_tinta(t, _color_humedo(_tinte, _secado(i)) if normal else col, GROSOR_TINTA * grosor / 3.0, true)
+		if not _trazo.is_empty():
+			_trazo_de_tinta(_trazo, TINTA_GRABANDO if grabando else _color_humedo(_tinte, 0.0), GROSOR_TINTA, false)
+	else:
+		for t in _trazos:
+			if (t as PackedVector2Array).size() >= 2:
+				draw_polyline(t, col, grosor, true)
+		if _trazo.size() >= 2:
+			draw_polyline(_trazo, TINTA_GRABANDO if grabando else TINTA, 3.0, true)
 	# 7/12 (gamefeel tanda 2, 3.3): la espera de PAUSA_GESTO antes de reconocer se ve: un aro fino que se cierra en la punta del último trazo.
 	if ESPERA_VISIBLE and _cuenta > 0.0 and not _dibujando and not _trazo_rechazado and not _trazos.is_empty():
 		var ult: PackedVector2Array = _trazos[_trazos.size() - 1]
@@ -1703,6 +1970,240 @@ func _dibujar_trazado() -> void:
 		_texto(Vector2(l.get_center().x, y_aviso), aviso, 16, RUBI, true, l.size.x - 40.0)
 	elif _cuenta > 0.0 and not _trazos.is_empty():
 		_texto(Vector2(l.get_center().x, y_aviso), "…", 18)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  29/12/2026 · La tinta (gamefeel): cómo se VE lo que se dibuja. El reconocedor no pasa por aquí.
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Un trazo del ratón convertido en TINTA: {puntos, anchos}. Tres pasos, todos solo de dibujo:
+##   1 · el grosor de cada punto sale de lo que la mano corría (la separación entre puntos: el ratón da uno por fotograma), suavizado para que no dé saltos;
+##   2 · los puntos muy juntos (mano lenta: ahí se nota el temblor) se promedian con sus vecinos; los separados (mano rápida) se dejan, para no comerse las esquinas;
+##   3 · entre punto y punto se curva (Catmull-Rom) en trocitos de ~5 px: un trazo rápido deja de verse a facetas; y las puntas se afinan.
+## `terminado` = false es el trazo en curso: aún no tiene punta final (la lleva la pluma).
+static func tinta_de_trazo(crudos: PackedVector2Array, grosor: float, terminado: bool) -> Dictionary:
+	var n: int = crudos.size()
+	var puntos := PackedVector2Array()
+	var anchos := PackedFloat32Array()
+	if n == 0:
+		return {"puntos": puntos, "anchos": anchos}
+	if n == 1:
+		return {"puntos": PackedVector2Array([crudos[0]]), "anchos": PackedFloat32Array([grosor * GROSOR_LENTO])}
+	var w := PackedFloat32Array()
+	var q := PackedVector2Array()
+	w.resize(n)
+	q.resize(n)
+	for i in range(n):
+		var a: float = crudos[i].distance_to(crudos[maxi(i - 1, 0)])
+		var b: float = crudos[mini(i + 1, n - 1)].distance_to(crudos[i])
+		var paso: float = (a + b) * (0.5 if i > 0 and i < n - 1 else 1.0)
+		w[i] = grosor * lerpf(GROSOR_LENTO, GROSOR_RAPIDO, clampf((paso - MIN_DIST_PUNTO) / maxf(PASO_RAPIDO - MIN_DIST_PUNTO, 1.0), 0.0, 1.0))
+		q[i] = crudos[i]
+		if i > 0 and i < n - 1:
+			var temblor: float = clampf(1.0 - (paso - MIN_DIST_PUNTO) / 12.0, 0.0, 1.0)         # 1 = puntos pegados: se promedia del todo
+			q[i] = crudos[i].lerp((crudos[i - 1] + crudos[i] * 2.0 + crudos[i + 1]) * 0.25, temblor)
+	for _pasada in range(3):
+		var w2: PackedFloat32Array = w.duplicate()
+		for i in range(n):
+			w2[i] = (w[maxi(i - 1, 0)] + w[i] * 2.0 + w[mini(i + 1, n - 1)]) * 0.25
+		w = w2
+	for i in range(n - 1):
+		var trocitos: int = clampi(int(ceil(q[i].distance_to(q[i + 1]) / 5.0)), 1, 8)
+		for j in range(trocitos):
+			var k: float = float(j) / float(trocitos)
+			puntos.append(q[i].cubic_interpolate(q[i + 1], q[maxi(i - 1, 0)], q[mini(i + 2, n - 1)], k))
+			anchos.append(lerpf(w[i], w[i + 1], k))
+	puntos.append(q[n - 1])
+	anchos.append(w[n - 1])
+	var recorrido := PackedFloat32Array()
+	recorrido.resize(puntos.size())
+	recorrido[0] = 0.0
+	for i in range(1, puntos.size()):
+		recorrido[i] = recorrido[i - 1] + puntos[i].distance_to(puntos[i - 1])
+	var total: float = recorrido[recorrido.size() - 1]
+	for i in range(puntos.size()):
+		var f: float = lerpf(0.72, 1.0, clampf(recorrido[i] / maxf(LARGO_PUNTA, 1.0), 0.0, 1.0))      # la pluma se posa: empieza algo fina
+		if terminado:
+			var k1: float = clampf((total - recorrido[i]) / maxf(LARGO_PUNTA * 1.5, 1.0), 0.0, 1.0)
+			f *= lerpf(0.28, 1.0, k1 * (2.0 - k1))                                                   # y se levanta: acaba en punta
+		anchos[i] *= f
+	return {"puntos": puntos, "anchos": anchos}
+
+
+## Pinta un trazo como tinta. Tramo a tramo (cada uno con su grosor) y un círculo en cada unión para que las juntas queden redondas; por eso la tinta va OPACA
+## (un color con alfa se mezcla antes con el pergamino): con transparencia, cada unión se vería como una cuenta más oscura.
+func _trazo_de_tinta(crudos: PackedVector2Array, col: Color, grosor: float, terminado: bool) -> void:
+	var tinta: Dictionary = tinta_de_trazo(crudos, grosor, terminado)
+	var pts: PackedVector2Array = tinta["puntos"]
+	var anchos: PackedFloat32Array = tinta["anchos"]
+	if pts.is_empty():
+		return
+	var c := Color(PERGAMINO.lerp(Color(col, 1.0), col.a), 1.0)
+	draw_circle(pts[0], maxf(anchos[0], grosor) * 0.56, c, true, -1.0, true)                     # la gota donde se posa la pluma
+	for i in range(1, pts.size()):
+		draw_line(pts[i - 1], pts[i], c, maxf((anchos[i - 1] + anchos[i]) * 0.5, 1.0), true)
+		# La unión redonda solo donde el trazo GIRA (ahí dos tramos dejan una muesca) y un pelo más pequeña que la línea. Mirado en captura a 4 aumentos: con un círculo
+		# del grosor entero en cada unión, el borde del trazo salía festoneado, como una ristra de cuentas.
+		if i < pts.size() - 1 and (pts[i] - pts[i - 1]).normalized().dot((pts[i + 1] - pts[i]).normalized()) < 0.985:
+			draw_circle(pts[i], maxf(anchos[i] * 0.5 - 0.35, 0.4), c, true, -1.0, true)
+	if not terminado:
+		draw_circle(pts[pts.size() - 1], grosor * 0.68, c.darkened(0.25), true, -1.0, true)      # la punta de la pluma, cargada de tinta
+
+
+## Tinta recién puesta (`seco` 0) → seca (1): la húmeda es más oscura (con la tinta negra da el `TINTA_HUMEDA` de la escritura).
+static func _color_humedo(base: Color, seco: float) -> Color:
+	return base.darkened(0.45).lerp(base, clampf(seco, 0.0, 1.0))
+
+
+## Cuánto se ha secado el trazo `i` de `_trazos` (0 recién soltado, 1 seco). Sin hora apuntada (trazos que mete una prueba), seco.
+func _secado(i: int) -> float:
+	if i >= _trazos_t.size() or _trazos_t[i] == null:
+		return 1.0
+	return clampf((_reloj - float(_trazos_t[i])) / maxf(T_SECADO, 0.01), 0.0, 1.0)
+
+
+## COLOR DEL ELEMENTO: el color de un elemento hecho TINTA para el pergamino: el mismo tono, oscurecido hasta `LUMA_TINTA_ELEMENTO` (los claros —rayo, viento, hielo— no se
+## leían tal cual sobre el papel) y un punto más saturado. Un color ya oscuro se queda como está.
+static func tinta_elemento(c: Color) -> Color:
+	var k: float = minf(1.0, LUMA_TINTA_ELEMENTO / maxf(c.get_luminance(), 0.001))
+	var o := Color(c.r * k, c.g * k, c.b * k, 1.0)
+	o.s = minf(o.s * 1.12, 1.0)
+	return o
+
+
+## La tinta de un sello (su elemento); la tinta negra para todo lo demás (los glifos no son de ningún elemento) o con `COLOR_ELEMENTO` apagado.
+func color_de_sello(nombre: String) -> Color:
+	if not COLOR_ELEMENTO or not GestureLibrary.ELEMENTS.has(nombre):
+		return TINTA
+	if _colores_sello.has(nombre):
+		return _colores_sello[nombre]
+	var c: Grimorio = caster()
+	var tipo: Variant = Grimorio.GESTURE_TO_RUNE.get(nombre)
+	var rd: RuneData = c.rune_database.get(tipo) as RuneData if c != null and tipo != null else null
+	if rd == null:
+		return TINTA
+	_colores_sello[nombre] = tinta_elemento(rd.color)
+	return _colores_sello[nombre]
+
+
+## El color de una guía animada: el del sello si es un sello; transparente = «el acento del libro», como antes.
+func _color_guia(nombre: String, es_elemento: bool) -> Color:
+	return color_de_sello(nombre) if es_elemento and COLOR_ELEMENTO else Color(0.0, 0.0, 0.0, 0.0)
+
+
+## El color con que se escribe y se anima un símbolo aceptado. `vivo` = para el aro del sellado: un glifo (tinta negra) lo lleva del acento del libro.
+func _tinta_de_simbolo(simbolo: String, vivo: bool = false) -> Color:
+	var c: Color = color_de_sello(simbolo)
+	return _c_acento if vivo and c == TINTA else c
+
+
+## El color de lo que se está dibujando AHORA: en cuanto el reconocedor ve un sello en lo dibujado (el ✓ de las notas), su tinta; si no, la negra.
+func _tinta_en_vivo() -> Color:
+	if not COLOR_ELEMENTO or grabando or _trazo_rechazado or (_trazos.is_empty() and _trazo.size() < 2):
+		return TINTA
+	var lider: String = candidato_lider()
+	return color_de_sello(lider) if tab_notas() == "sellos" and FAMILIA_SELLOS.has(lider) else TINTA
+
+
+## 0..1, despacio: el borde del destino elegido respira.
+func _latido() -> float:
+	return 0.5 + 0.5 * sin(_reloj * 3.2) if LATIDO_DESTINO else 0.0
+
+
+## Lo dibujado, encogiéndose y volando hasta su núcleo o su hueco (al aceptarse). Va con alfa y por eso es una polilínea normal: dura un cuarto de segundo y se mueve.
+func _dibujar_vuelo() -> void:
+	if _vuelo.is_empty():
+		return
+	var trazos: Array = _vuelo["trazos"]
+	var caja := Rect2()
+	var primero: bool = true
+	for t in trazos:
+		for q in (t as PackedVector2Array):
+			caja = Rect2(q, Vector2.ZERO) if primero else caja.expand(q)
+			primero = false
+	if primero:
+		return
+	var pr: Array = _pos_y_radio_de(String(_vuelo["destino"]))
+	var k: float = clampf(float(_vuelo["t"]) / maxf(T_VUELO, 0.01), 0.0, 1.0)
+	var e: float = k * k * (3.0 - 2.0 * k)
+	var escala: float = lerpf(1.0, float(pr[1]) * 1.3 / maxf(maxf(caja.size.x, caja.size.y), 1.0), e)
+	var centro: Vector2 = caja.get_center().lerp(pr[0], e) + Vector2(0.0, -sin(PI * k) * 22.0)       # un arco leve: salta, no se arrastra
+	var col := Color(_color_humedo(_vuelo["color"], 0.0), 1.0 - 0.8 * k * k)
+	for t in trazos:
+		var pts := PackedVector2Array()
+		for q in (t as PackedVector2Array):
+			pts.append(centro + (q - caja.get_center()) * escala)
+		if pts.size() >= 2:
+			draw_polyline(pts, col, lerpf(GROSOR_TINTA, 1.6, e), true)
+
+
+## El aro que se abre alrededor de la runa cuando la tinta termina de escribirla: «sellada».
+func _dibujar_sellado() -> void:
+	if _sellado.is_empty():
+		return
+	var pr: Array = _pos_y_radio_de(String(_sellado["destino"]))
+	var k: float = clampf(float(_sellado["t"]) / maxf(T_SELLADO, 0.01), 0.0, 1.0)
+	var e: float = 1.0 - (1.0 - k) * (1.0 - k)
+	draw_arc(pr[0], float(pr[1]) * lerpf(1.0, 1.6, e), 0.0, TAU, 48, Color(_sellado["color"], 0.8 * (1.0 - k)), lerpf(3.2, 1.0, k), true)
+
+
+## El glifo borrado, yéndose: se aclara, encoge un poco y suelta unas motas de tinta raspada que caen.
+func _dibujar_borrado() -> void:
+	if _borrado.is_empty():
+		return
+	var d: String = String(_borrado["destino"])
+	if _simbolo_actual_de(d) != "":
+		return                                   # ya hay otra runa escrita ahí
+	var pr: Array = _pos_y_radio_de(d)
+	var p: Vector2 = pr[0]
+	var k: float = clampf(float(_borrado["t"]) / maxf(T_BORRADO, 0.01), 0.0, 1.0)
+	var radio: float = float(pr[1]) * 0.62 * (1.0 - 0.12 * k)
+	var tex: Texture2D = _textura_de(String(_borrado["nombre"]))
+	if tex != null:
+		var lado := Vector2.ONE * radio * 2.0
+		draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, Color(TINTA, (1.0 - k) * (1.0 - k)))
+	for j in range(5):
+		var a: float = float(j) * 1.26 + 0.4
+		var mota: Vector2 = p + Vector2(cos(a), sin(a) * 0.6) * radio * (0.5 + 0.5 * k) + Vector2(0.0, radio * 1.1 * k * k)
+		draw_circle(mota, lerpf(1.9, 0.6, k), Color(TINTA, 0.65 * (1.0 - k)))
+
+
+## La pluma que suena MIENTRAS se arrastra el trazo, como en el libro de siempre (`Spellbook._actualizar_pluma`): el bucle `pluma_bucle`, con el volumen según lo que
+## corre la mano (`Sfx.DB_PLUMA_MIN` parada → `Sfx.DB_PLUMA_MAX` a `Sfx.VELOCIDAD_PLUMA` px/s). Hasta el 29/12 el libro nuevo no la tenía: se dibujaba en silencio.
+func _actualizar_pluma(delta: float) -> void:
+	if not (_dibujando and PLUMA_AL_DIBUJAR and Sfx.PLUMA_ACTIVA):
+		_parar_pluma()
+		return
+	if delta <= 0.0:
+		return
+	var velocidad: float = _pluma_pos.distance_to(_pluma_pos_prev) / delta
+	_pluma_pos_prev = _pluma_pos
+	var objetivo: float = lerpf(Sfx.DB_PLUMA_MIN, Sfx.DB_PLUMA_MAX, clampf(velocidad / maxf(Sfx.VELOCIDAD_PLUMA, 1.0), 0.0, 1.0))
+	if _pluma == null or not is_instance_valid(_pluma):
+		var flujo: AudioStream = Sfx.flujo_en_bucle("pluma_bucle")
+		if flujo == null:
+			return
+		Sfx._asegurar_bus_interfaz()
+		_pluma = AudioStreamPlayer.new()
+		_pluma.stream = flujo
+		_pluma.bus = Sfx.BUS_INTERFAZ
+		_pluma.volume_db = Sfx.DB_PLUMA_MIN
+		_pluma.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_pluma)
+		_pluma.play(randf() * maxf(flujo.get_length() - 0.5, 0.0))
+		Sfx._anotar("pluma_bucle", Sfx.DB_PLUMA_MIN, 1.0)
+	_pluma.volume_db += (objetivo - _pluma.volume_db) * (1.0 - exp(-delta / maxf(Sfx.SUAVIZADO_PLUMA, 0.001)))
+
+
+func _parar_pluma() -> void:
+	if _pluma != null and is_instance_valid(_pluma):
+		Sfx.parar(_pluma, 0.06)
+	_pluma = null
+
+
+## ¿Está sonando la pluma del arrastre? (pruebas)
+func pluma_sonando() -> bool:
+	return _pluma != null and is_instance_valid(_pluma)
 
 
 ## El cartel del modo grabación en la página izquierda: qué gesto se graba, cuántas muestras lleva y las teclas.
@@ -1742,7 +2243,8 @@ func _nombre_simbolo(n: String) -> String:
 
 
 ## La guía de un gesto dibujándose (práctica): cada trazo con su punto de inicio y la punta que avanza.
-func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
+func _guia_animada(texto: String, caja: Rect2, k: float, color: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
+	var c_guia: Color = _c_acento if color.a <= 0.0 else color      # 29/12: un sello se practica con la tinta de su elemento
 	var lado: float = minf(caja.size.x, caja.size.y) * 0.78
 	var origen: Vector2 = caja.get_center() - Vector2(lado, lado) * 0.5
 	var lineas: Array = TrazosRectos.guia_polilineas(texto)
@@ -1755,7 +2257,7 @@ func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
 	for linea in lineas:
 		var l: PackedVector2Array = linea
 		var pts := PackedVector2Array([origen + l[0] * lado])
-		draw_circle(pts[0], 4.0, Color(_c_acento, 0.6))
+		draw_circle(pts[0], 4.0, Color(c_guia, 0.6))
 		for j in range(1, l.size()):
 			if hasta <= 0.0:
 				break
@@ -1763,8 +2265,8 @@ func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
 			pts.append(origen + l[j - 1].lerp(l[j], clampf(hasta / seg, 0.0, 1.0)) * lado)
 			hasta -= seg
 		if pts.size() >= 2:
-			draw_polyline(pts, Color(_c_acento, 0.55), 3.0, true)
-			draw_circle(pts[pts.size() - 1], 4.5, Color(_c_acento, 0.8))
+			draw_polyline(pts, Color(c_guia, 0.55), 3.0, true)
+			draw_circle(pts[pts.size() - 1], 4.5, Color(c_guia, 0.8))
 		if hasta <= 0.0:
 			break
 
@@ -1875,7 +2377,8 @@ func _hueco(p: Vector2, radio: float, d: String, nombre: String) -> void:
 	draw_circle(p, radio, Color(PERGAMINO_SOMBRA, 0.35))
 	draw_arc(p, radio, 0.0, TAU, 48, _c_sel if sel else Color(TINTA, 0.45), 2.5 if sel else 1.2, true)
 	if sel:
-		draw_arc(p, radio * 1.18, 0.0, TAU, 48, Color(_c_sel, 0.5), 1.2, true)       # doble borde: no depende solo del color
+		var late: float = _latido()             # 29/12: el segundo borde respira (se ve dónde cae lo siguiente, que ahora lo elige el libro)
+		draw_arc(p, radio * (1.18 + 0.08 * late), 0.0, TAU, 48, Color(_c_sel, 0.5 - 0.2 * late), 1.2, true)       # doble borde: no depende solo del color
 	if nombre != "":
 		_simbolo(nombre, p, radio * 0.62, d)
 
@@ -1883,9 +2386,18 @@ func _hueco(p: Vector2, radio: float, d: String, nombre: String) -> void:
 func _alojamiento(p: Vector2, radio: float, d: String, nombre: String) -> void:
 	var sel: bool = destino == d
 	draw_circle(p, radio, Color(PERGAMINO_SOMBRA, 0.4))
+	var tinta: Color = color_de_sello(nombre)
+	if nombre != "" and tinta != TINTA:
+		# 29/12 (color del elemento): el alojamiento se tiñe con una aguada de la tinta del sello y un aro interior; mientras la tinta lo escribe, entra con ella.
+		var entra: float = 1.0
+		if not _escritura.is_empty() and String(_escritura["destino"]) == d:
+			entra = clampf(float(_escritura["t"]) / T_ESCRITURA, 0.0, 1.0)
+		draw_circle(p, radio * 0.97, Color(tinta, 0.14 * entra))
+		draw_arc(p, radio * 0.88, 0.0, TAU, 64, Color(tinta, 0.55 * entra), 1.3, true)
 	draw_arc(p, radio, 0.0, TAU, 64, _c_sel if sel else TINTA, 2.5 if sel else 1.6, true)
 	if sel:
-		draw_arc(p, radio * 1.1, 0.0, TAU, 64, Color(_c_sel, 0.5), 1.2, true)
+		var late: float = _latido()
+		draw_arc(p, radio * (1.1 + 0.05 * late), 0.0, TAU, 64, Color(_c_sel, 0.5 - 0.2 * late), 1.2, true)
 	if nombre != "":
 		_simbolo(nombre, p, radio * 0.62, d)
 
@@ -1894,16 +2406,17 @@ func _alojamiento(p: Vector2, radio: float, d: String, nombre: String) -> void:
 func _simbolo(nombre: String, p: Vector2, radio: float, d: String) -> void:
 	if not _escritura.is_empty() and String(_escritura["destino"]) == d:
 		return                                   # lo pinta `_dibujar_escritura`
+	var tinta: Color = color_de_sello(nombre)       # 29/12: un sello, con la tinta de su elemento; un glifo, negra
 	var tex: Texture2D = _textura_de(nombre)
 	if tex != null:
 		var lado := Vector2.ONE * radio * 2.0
-		draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, TINTA)
+		draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, tinta)
 		return
 	for poli in polilineas(nombre):
 		var pts := PackedVector2Array()
 		for q in poli:
 			pts.append(p + (q as Vector2) * radio * 1.6)
-		draw_polyline(pts, TINTA, 3.0, true)
+		draw_polyline(pts, tinta, 3.0, true)
 
 
 func _dibujar_escritura() -> void:
@@ -1913,12 +2426,16 @@ func _dibujar_escritura() -> void:
 	var p: Vector2 = pr[0]
 	var radio: float = float(pr[1]) * 0.62
 	var polis: Array = _escritura["polis"]
+	if float(_escritura["t"]) < 0.0:
+		return                                   # 29/12: lo dibujado aún viene volando; la tinta no ha empezado
 	var k: float = clampf(float(_escritura["t"]) / T_ESCRITURA, 0.0, 1.0)
+	var tinta: Color = color_de_sello(String(_escritura["simbolo"]))
+	var humeda: Color = TINTA_HUMEDA if tinta == TINTA else _color_humedo(tinta, 0.35)
 	if polis.is_empty():
 		var tex: Texture2D = _textura_de(String(_escritura["simbolo"]))
 		if tex != null:
 			var lado := Vector2.ONE * radio * 2.0
-			draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, Color(TINTA, k))
+			draw_texture_rect(tex, Rect2(p - lado * 0.5, lado), false, Color(tinta, k))
 		return
 	var total: float = 0.0
 	for poli in polis:
@@ -1937,11 +2454,11 @@ func _dibujar_escritura() -> void:
 			punta = pts[pts.size() - 1]
 			hasta -= seg
 		if pts.size() >= 2:
-			draw_polyline(pts, TINTA_HUMEDA, 3.4, true)
+			draw_polyline(pts, humeda, 3.4, true)
 		if hasta <= 0.0:
 			break
 	if k < 1.0:
-		draw_circle(punta, 4.0, TINTA_HUMEDA)     # la punta de tinta: una pequeña acumulación oscura que avanza
+		draw_circle(punta, 4.0, humeda)           # la punta de tinta: una pequeña acumulación oscura que avanza
 
 
 func _dibujar_coste(centro: Vector2, ancho: float) -> void:
@@ -2005,7 +2522,9 @@ func _dibujar_notas() -> void:
 		var caja := Rect2(Vector2(x_in - 4.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
 		var t: String = TrazosRectos.texto_guia(String(id), delante == "sellos")
 		if t != "":
-			TrazosRectos.dibujar_guia(self, t, caja, col, 1.4)          # con el punto de inicio y la flecha: cómo se dibuja
+			# 29/12: cada sello, apuntado con la tinta de su elemento (el nombre sigue en negro: se lee mejor).
+			var col_guia: Color = Color(color_de_sello(String(id)), col.a) if delante == "sellos" else col
+			TrazosRectos.dibujar_guia(self, t, caja, col_guia, 1.6 if col_guia != col else 1.4)          # con el punto de inicio y la flecha: cómo se dibuja
 		_texto(Vector2(caja.end.x + 8.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, col, false, f.size.x - alto - 74.0)
 		if lider:
 			_texto(Vector2(f.end.x - 34.0, y + alto * 0.5 + 6.0), "✓", 18, _c_acento)
@@ -2089,7 +2608,7 @@ func _dibujar_cuaderno() -> void:
 		var caja := Rect2(Vector2(c.position.x + 24.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
 		if sel:
 			draw_rect(Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto)), Color(_c_acento, 0.10))
-		TrazosRectos.dibujar_guia(self, TrazosRectos.texto_guia(String(id), cuaderno_tab == "sellos"), caja, TINTA, 1.3)
+		TrazosRectos.dibujar_guia(self, TrazosRectos.texto_guia(String(id), cuaderno_tab == "sellos"), caja, color_de_sello(String(id)) if cuaderno_tab == "sellos" else TINTA, 1.3)
 		_texto(Vector2(caja.end.x + 10.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, TINTA, false, mitad - alto - 60.0)
 		_botones["cat:%s" % String(id)] = Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto))
 		y += alto
@@ -2111,7 +2630,7 @@ func _dibujar_cuaderno() -> void:
 	_texto(Vector2(x, c.position.y + 68.0), "%s · %d %s" % [futhark if futhark != "" else _nombre_simbolo(sel_catalogo), n_trazos, "trazo" if n_trazos == 1 else "trazos"], 13, Color(TINTA, 0.6), false, mitad - 40.0)
 	var lado: float = minf(c.size.y * 0.30, mitad * 0.42)
 	if t != "":
-		_guia_animada(t, Rect2(Vector2(x, c.position.y + 82.0), Vector2(lado, lado)), clampf(_t_practica / T_PRACTICA, 0.0, 1.0))
+		_guia_animada(t, Rect2(Vector2(x, c.position.y + 82.0), Vector2(lado, lado)), clampf(_t_practica / T_PRACTICA, 0.0, 1.0), _color_guia(sel_catalogo, es_sello))
 	var fi: Array = ficha_de(sel_catalogo)
 	var xt: float = x + lado + 16.0
 	_texto(Vector2(xt, c.position.y + 104.0), String(fi[0]), 14, TINTA, false, c.end.x - xt - 20.0)

@@ -136,7 +136,8 @@ func _escenario() -> void:
 	_ok("4 la hoja de Sellos solo trae sellos (los de la demo que se tienen)", sellos.has("fuego") and sellos.has("agua") and not sellos.has("flecha") and not sellos.has("viento"), str(sellos))
 	var ok_f: bool = _lr.cerrar_gesto(_trazos("fuego"))
 	_ok("4 fuego en el núcleo entra en la página del lanzador", ok_f and lanzador._gesture_name_of(_ficha()["element"]) == "fuego", lanzador.feedback_text)
-	_ok("4 tras escribir el sello se sigue en Sellos", _lr.tab_notas() == "sellos")
+	# 29/12/2026 (relleno inteligente): hasta hoy aquí se comprobaba que el destino SEGUÍA en el núcleo. Ahora, escrito el sello, el libro pasa solo al primer hueco.
+	_ok("4 tras escribir el sello el libro pasa solo al primer hueco (hoja de Glifos)", _lr.destino == "hueco:0" and _lr.tab_notas() == "glifos", _lr.destino)
 	_lr.elegir_destino("hueco:0")
 	_ok("4 destino hueco → delante la hoja de Glifos", _lr.tab_notas() == "glifos")
 	var glifos: Array = _lr.ids_de_tab("glifos")

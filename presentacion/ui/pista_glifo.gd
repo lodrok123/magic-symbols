@@ -75,7 +75,9 @@ func textura() -> Texture2D:
 func texto_hud() -> String:
 	if cumplido or pagina < 0:
 		return ""
-	var tecla: String = Controles.texto_teclas("pagina_%d" % (pagina + 1))
+	# 29/12/2026: la tecla es la del capítulo abierto (`Grimorio.texto_tecla_de_pagina`); con 4 páginas o menos, la de siempre (página N = tecla N).
+	var tecla: String = String(_lanz.call("texto_tecla_de_pagina", pagina)) if _lanz != null and _lanz.has_method("texto_tecla_de_pagina") \
+		else Controles.texto_teclas("pagina_%d" % (pagina + 1))
 	return "Pulsa %s" % tecla                  # el nombre de la página ya sale justo debajo (H16)
 
 

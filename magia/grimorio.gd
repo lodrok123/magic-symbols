@@ -81,7 +81,15 @@ const ALIGNMENT_THRESHOLD: float = 0.45
 ## rehacer un hechizo gastado no cuesta riesgo, cuesta tedio. Un hechizo
 ## preparado es una herramienta en el cinturón, no una poción. (Si algún
 ## día se quiere lo contrario, es vaciar la página en cast_page.)
-const PAGES: int = 3
+##
+## 29/12/2026 (Pablo: «4 páginas en la demo cerca del final; escalarlo a al menos 16»): `PAGES` ya no es «las tres páginas» sino el TOPE del libro. Cuántas se
+## TIENEN lo dice `Repertoire.pages_available(PAGES)` (la progresión, las hojas de grimorio y el tope de la ruta); todo lo que va por página (fichas, recarga,
+## resumen) se crea con este tamaño en `_ready`, sin listas de tres escritas a mano. Las alternativas para manejar 16 páginas con cuatro teclas están en
+## docs/PAGINAS_LIBRO_ESCALADO_2026-12-29.md; lo montado es la de base: CAPÍTULOS de `TECLAS_PAGINA` páginas (ver `capitulo`).
+const PAGES: int = 16
+## Páginas que se lanzan con tecla propia (`pagina_1`…`pagina_4`, `Controles.TECLAS_PAGINA`): con más páginas que teclas, las teclas son las del CAPÍTULO de la
+## página abierta (páginas 1-4, 5-8…). Con 4 páginas o menos solo hay un capítulo y nada cambia.
+const TECLAS_PAGINA: int = 4
 
 ## En cuál se está dibujando ahora mismo.
 var page: int = 0
@@ -133,8 +141,8 @@ const MIN_STROKE_LENGTH: float = 40.0
 ## (Sigils, "cooldown"; con varios manda el mayor). Un hechizo potente no puede
 ## ser gratis: una flecha se repite enseguida, un muro no. El libro y la
 ## interfaz la enseñan en las pestañas de las páginas.
-var cooldown_left: Array = [0.0, 0.0, 0.0]
-var cooldown_total: Array = [0.0, 0.0, 0.0]
+var cooldown_left: Array = []           ## una entrada por página (PAGES); se rellenan en `_ready`
+var cooldown_total: Array = []
 
 ## --- AVISO DE LO QUE SALIÓ MAL ---
 ##
@@ -173,6 +181,11 @@ func _ready() -> void:
 	# Las páginas se crean aquí y no en la declaración porque las tres
 	# propiedades de arriba leen pages[page]: si alguien preguntara antes
 	# de esto, se encontraría una lista vacía.
+	cooldown_left.resize(PAGES)
+	cooldown_left.fill(0.0)
+	cooldown_total.resize(PAGES)
+	cooldown_total.fill(0.0)
+	olvidar_resumenes()
 	for i in range(PAGES):
 		pages.append({
 			"element": Runes.Type.NONE,
@@ -232,7 +245,52 @@ func volcar_paginas() -> void:
 			d["hijo"] = (p["hijo"] as Dictionary).duplicate(true)
 			d["condicion"] = String(p.get("condicion", "al_impactar"))
 		lista.append(d)
+	# 29/12: con 16 de tope no se guardan trece páginas en blanco: fuera las vacías del final, dejando como poco las tres de siempre (la forma que ya tenían las partidas).
+	while lista.size() > Repertoire.PAGINAS_SIN_PROGRESION and _pagina_guardada_vacia(lista[lista.size() - 1]):
+		lista.pop_back()
 	Repertoire.paginas = lista
+
+
+static func _pagina_guardada_vacia(d: Dictionary) -> bool:
+	return String(d.get("elemento", "")) == "" and (d.get("glifos", []) as Array).is_empty() and not d.has("elemento2") and not d.has("nombre") and not d.has("hijo")
+
+
+## Tira los resúmenes cacheados de todas las páginas (se rehacen al pedirlos). Lo usan la carga de páginas y el atril de préstamo.
+func olvidar_resumenes() -> void:
+	_resumenes.resize(PAGES)
+	for i in range(PAGES):
+		_resumenes[i] = {}
+
+
+## --- CAPÍTULOS (29/12/2026): cómo se lanzan más páginas que teclas ---
+## El libro se parte en capítulos de `TECLAS_PAGINA` páginas. Las teclas 1-4 (y el HUD) son las del capítulo de la página ABIERTA: abrir la página 7 deja «en el cinto»
+## las páginas 5-8. Con 4 páginas o menos hay un solo capítulo y es exactamente lo de antes.
+func capitulo() -> int:
+	return page / TECLAS_PAGINA
+
+
+## Cuántos capítulos hay con las páginas que se tienen (como poco 1).
+static func capitulos() -> int:
+	return maxi(1, int(ceil(float(Repertoire.pages_available(PAGES)) / float(TECLAS_PAGINA))))
+
+
+## La página (índice) que lanza la tecla número `k` (0 = la primera): la del capítulo abierto. -1 si esa página no se tiene.
+func pagina_de_tecla(k: int) -> int:
+	if k < 0 or k >= TECLAS_PAGINA:
+		return -1
+	var i: int = capitulo() * TECLAS_PAGINA + k
+	return i if i < Repertoire.pages_available(PAGES) else -1
+
+
+## La tecla (0-3) de la página `i`, o -1 si no es del capítulo abierto.
+func tecla_de_pagina(i: int) -> int:
+	return i - capitulo() * TECLAS_PAGINA if i >= 0 and i / TECLAS_PAGINA == capitulo() else -1
+
+
+## Lo que hay que pulsar para lanzar la página `i` («2», o la tecla que la jugadora haya puesto). "" si esa página no es del capítulo abierto.
+func texto_tecla_de_pagina(i: int) -> String:
+	var k: int = tecla_de_pagina(i)
+	return Controles.texto_teclas("pagina_%d" % (k + 1)) if k >= 0 else ""
 
 
 ## H16 (22/11): el nombre de la página `indice` (-1 = la activa): el que puso la jugadora o, si no, el automático de su receta (`NombreHechizo`). "" si está vacía.
@@ -309,7 +367,7 @@ func cargar_paginas() -> void:
 			(comp["sigils"] as Array).append(String(g))
 			(comp["quality"] as Array).append(1.0)
 			n += 1
-	_resumenes = [{}, {}, {}]
+	olvidar_resumenes()
 	_cargando = false
 
 
@@ -364,7 +422,7 @@ func _feedback(texto: String, segundos: float = 1.4) -> void:
 ## Cada vez que cambia la composición de una página (trazo aceptado, deshacer, vaciar, otro elemento, cambiar de página) se construye su `Hechizo` con la MISMA fusión de sectores y calidad que el
 ## lanzamiento (`Lanzador3D.receta_de_ficha`) y se guarda, por página: el `resumen()`, la `diferencia()` con el estado anterior de ESA página (lo que aportó el último glifo), su frase y los avisos
 ## (los mismos textos de `_preparar_pagina`: `Lanzador3D.avisos_de`). Si la ficha no cambió desde la última vez no se construye nada: dibujar el libro cada fotograma sale gratis.
-var _resumenes: Array = [{}, {}, {}]
+var _resumenes: Array = []              ## una entrada por página (`olvidar_resumenes`)
 
 
 ## Lo que el libro enseña de la página `indice` (-1 = la activa): {clave, hechizo, rune, elemento, resumen, tinta_prevista, diferencia, frases, texto, glifos, avisos, notas, vacia}.
@@ -1087,7 +1145,11 @@ func quitar_glifo_hueco(i: int) -> bool:
 				var paso: Dictionary = hist[k]
 				if String(paso.get("kind", "")) == "sigil" and (paso["direction"] as Vector2).is_equal_approx(dir):
 					hist.remove_at(k)
-			Sfx.play_ui("pagina", DB_DESHACER)
+			# 29/12/2026 (Pablo: «sonido sutil de borrado al borrar un glifo»): el raspador sobre el pergamino en vez de la hoja que se vuelve (ese sigue siendo «deshacer»).
+			if Sfx.CATALOGO.has(SONIDO_QUITAR_GLIFO):
+				Sfx.play_ui(SONIDO_QUITAR_GLIFO)
+			else:
+				Sfx.play_ui("pagina", DB_DESHACER)
 			_actualizar_resumen(page)
 			return true
 	return false
@@ -1189,6 +1251,8 @@ func _hueco_para_glifo_nuevo(i: int) -> Variant:
 
 ## Volumen (dB) del «pagina» al deshacer y del «barrido» al vaciar la página (tarea U1).
 static var DB_DESHACER: float = -14.0
+## Lo que suena al quitar UN glifo de su hueco (clic derecho en el libro). «borrar» = el raspador (audio/gen_sfx_borrar.py), a su nivel de catálogo; «pagina» = como antes del 29/12.
+static var SONIDO_QUITAR_GLIFO: String = "borrar"
 static var DB_VACIAR: float = -12.0
 
 
