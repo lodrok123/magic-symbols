@@ -1,6 +1,6 @@
 @echo off
 rem Esquema principal de cada nivel: se edita el texto, se comprueba, se dibuja y, si quieres, se abre el generador.
-rem Uso: ESQUEMAS.cmd [NombreDelNivel | falta]. Usa el Godot de tools\godot_local.txt o tools\Godot_v4.7.2-stable_win64.exe.
+rem Uso: ESQUEMAS.cmd [NombreDelNivel]. Usa el Godot de tools\godot_local.txt o tools\Godot_v4.7.2-stable_win64.exe.
 setlocal
 cd /d "%~dp0"
 set "GODOT_GEN="
@@ -12,24 +12,9 @@ if not exist "%GODOT_GEN%" (
 	pause
 	exit /b 1
 )
-if /i "%~1"=="falta" (
-	if exist "Resultados\informe_niveles.txt" del "Resultados\informe_niveles.txt"
-	"%GODOT_GEN%" --headless --path "%CD%" --script res://herramientas/informe_nivel.gd > "%TEMP%\informe.log" 2>&1
-	if exist "Resultados\informe_niveles.txt" (
-		powershell -NoProfile -Command "$t = Get-Content -Raw -Encoding UTF8 'Resultados\informe_niveles.txt'; Set-Clipboard $t"
-		start "" notepad "Resultados\informe_niveles.txt"
-		echo Copiado al portapapeles: pegalo en el chat.
-	) else (
-		echo No se ha podido crear el informe. El registro esta en %TEMP%\informe.log
-	)
-	pause
-	exit /b 0
-)
 set "DIR_ESQ=herramientas\generador_mapas\esqueletos"
 set "NIVEL=%~1"
 if not defined NIVEL (
-	echo Escribe falta para ver lo que hace falta en cada nivel de la ruta.
-	echo.
 	echo Esquemas que hay:
 	for %%f in ("%DIR_ESQ%\*.txt") do echo    %%~nf
 	echo.
@@ -37,10 +22,6 @@ if not defined NIVEL (
 	set /p "NIVEL=Nivel (uno de la lista o un nombre nuevo, sin espacios) [Cueva_Terrafina]: "
 )
 if not defined NIVEL set "NIVEL=Cueva_Terrafina"
-if /i "%NIVEL%"=="falta" (
-	call "%~f0" falta
-	exit /b
-)
 set "ARCHIVO=%DIR_ESQ%\%NIVEL%.txt"
 if not exist "%ARCHIVO%" (
 	echo ; esqueleto %NIVEL%
