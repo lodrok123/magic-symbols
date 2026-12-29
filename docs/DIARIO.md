@@ -19845,3 +19845,15 @@ Pablo, sobre la sala: la guía doblada deja claro dónde cae («Si»), «apunta 
 - **Por qué no se enciende ya en todo el juego:** deja sin salida «Las cuatro antorchas del tronco» y toca otros sitios (diario del 27/12).
 - **Pruebas:** 0 fallos en `prueba_haz_rebote` (35), `haz_corto` (43), `pt_haz_corto` (25) y `compila`. Las zonas se prueban con el haz de 4. Pasadas con cambios de otras sesiones en la copia (editor de salas y hondero).
 - **SIN JUGAR** con 2 y 3. Se ve en `tools\probar_haz_rebote.cmd`, Alt+4. Lo flojo: en esa sala el guerrero casi no avanza (`GUERRERO_CORRE` solo está en `tools\probar_haz_corto.cmd`), y en la foto la llama de 2 casillas parece larga; no se ha medido el dibujo.
+
+## 29/12/2026 · Rama de trabajo avanzada y subida; rama de arquitectura cerrada
+
+Pablo: «Avanzar mi rama» y, después, «Subir y cerrar arquitectura. Subo tu rama y cierro la de arquitectura, que ya está entera dentro».
+
+- **Qué cambia:** `claude/eloquent-bell-p0fjtp` avanzó hasta la unión (306ccdb4c) y está subida a GitHub (dfcd5429b). La copia principal tiene ya los guiones en capas. La rama `claude/arquitectura-capas` se ha borrado en local y en el remoto, y su carpeta `.claude/worktrees/arquitectura` ya no existe. Quedan la rama de trabajo y `main`.
+- **Cómo se avanzó con otras sesiones trabajando:** solo chocaba un cambio sin confirmar en `docs/DECISIONES_VIGENTES.md`; se mezcló a tres con la unión y se devolvió. 25 `.uid` sueltos se sustituyeron por los de la unión (5 distintos, ninguno nombrado en el repo).
+- **Guiones enteros:** `tools/fusionar_repartidos.py` los busca en `output/arq/enteros`, que no va en git. Estaban solo en la carpeta de arquitectura: se han copiado a `output/arq` de la copia principal antes de borrarla (con el resto de `output/arq` y, en `output/arq/otros_output`, las carpetas de `output` que solo tenía ella). OJO: desde hoy las sesiones editan las capas en la copia principal, así que esos enteros se quedan atrás; antes de usarlos para unir otra rama que traiga un guion entero hay que rehacerlos desde las capas.
+- **Antes de borrar la carpeta** se quitaron sus 42 enlaces a los assets con `rmdir`, uno a uno; los assets de verdad siguen en su sitio.
+- **Pruebas en la copia principal tras avanzar:** `prueba_compila` y `prueba_capas`, bien. `prueba_hondero` sigue con 2 fallos que no son de la unión (MS-1111).
+- **En GitHub ha aparecido** `claude/brave-darwin-rdb9ch`, que no es de esta sesión. Sin mirar.
+- **SIN JUGAR.**
