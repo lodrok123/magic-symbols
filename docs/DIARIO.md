@@ -19870,3 +19870,15 @@ Pablo, al contarle que quemar los setos dominaba porque ella entraba andando al 
 - **Medido en la sala de partida (partida automática), antes con tres setos y ahora:** quemar 38,8 s y 40 de tinta → 55 s y 50; Buscar 78,7 s y 80 → 67,9 s y 60 (medido antes del arreglo del hondero); Rebote 98,8 s y 88 → 110,4 s y 66. Quemado el seto, la flecha recta solo le da en el puesto del centro. Sin quemar nada, ni la flecha recta ni el haz le dan. Quemar sigue siendo la más barata, por poco, y ella no entra al pasillo.
 - **Pruebas:** 0 fallos en `prueba_hondero` (cuatro partes y tres partidas), `prueba_editor_salas`, `prueba_generador_plantillas`, `prueba_generador_fases`, `prueba_laxe_rebote` y `prueba_compila`. `medir_sala_hondero` da por caído un seto cuando deja pasar los tiros, no cuando se puede pisar.
 - **SIN JUGAR.** `tools\probar_hondero.cmd`: quema el seto del centro y espera a que pare detrás de la rendija.
+
+## 29/12/2026 · Plan de acción de la demo: ocho entregas revisadas (MS-1119)
+
+Pablo: «Vamos a crear el plan de acción de la demo […] Analizalo y dime si añadirias o cambiarias algun detalle» y, tras el análisis, «Escribe el plan revisado».
+
+- **Qué cambia:** documento nuevo `docs/PLAN_DEMO_2026-12-29.md`, enlazado desde `docs/LEEME.md`. Son las ocho entregas de Pablo (orden, prioridades y jornadas suyas) con un «hecho cuando» por entrega. Ningún código cambiado.
+- **Propuesto por Claude, sin aprobar** (marcado «(propuesta)» en el documento): el largo del haz y las tarjetas de «Decide Pablo» que bloquean entregas pasan a la Entrega I; un playtest tras la Entrega VI (Monte Sumicio, la primera ronda del 22/12); Gondemunde en dos partes (jugar lo que hay y cribar, luego lo nuevo); los conceptos de puzle, una entrega por delante; Sumicio partido en P0 (agua) y P1 (aldea); la Entrega VIII empieza con el contenido congelado.
+- **Lo que el plan original daba por hacer y ya estaba:** el muro antes del jefe («Las raíces de dos», validada el 28/12), el momento del tercer hueco (28/12), `prueba_final_gondemunde.gd` y casi toda la telemetría (el registro de partida y `metricas_partida.py`).
+- **Visto al contrastar:** `herramientas/pruebas_ruta.py` solo lee `RUTA_DEMO`, así que los cinco subniveles de Gondemunde quedan fuera del barrido. `RUTA_DEMO.md` da el Brazal tras vencer al Canouro y `DECISIONES_VIGENTES.md`, en la cabaña, antes (MS-688 sigue abierta). El Pulso llega con el Bosque 01 sin cofre ni escena (MS-689).
+- **Sin comprobar:** qué enemigos tiene hoy la cueva de la ruta y si los Gatipedros están en ella; el plan lo deja como tarea de la Entrega II.
+- **Pruebas:** ninguna; solo documentos.
+- **Tablero:** MS-1119 en «Para revisar».
