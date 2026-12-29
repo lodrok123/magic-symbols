@@ -80,6 +80,24 @@ func _ir() -> void:
 	ok(p.poner_plantilla("galeria", "eco_gemelo") and p._info.has("cruce1") and (ui._mapa["errores"] as PackedStringArray).is_empty(), "si solo tiene una salida, se pone un cruce detrás", p._estado.text)
 	p._deshacer(false)
 	ok(not p._info.has("cruce1") and ui._mapa["filas"] == filas0, "y se deshace de una vez")
+	# Mover salas
+	var paso: Callable = func(de: String, a2: String) -> int:
+		for k in range(l.enlaces.size()):
+			if l.enlaces[k]["de"] == de and l.enlaces[k]["a"] == a2:
+				return k
+		return -1
+	ok(p.mover_sala("r3", "enlace", paso.call("linea", "fin")) and paso.call("linea", "r3") >= 0 and paso.call("r3", "fin") >= 0 and paso.call("galeria", "r3") < 0, "un ramal pasa al camino", p._estado.text)
+	ok(p.cofres_de("r3").size() == 1 and p.cofres_de("r3")[0]["calidad"] == "legendario" and sitio.call() == antes, "con su cofre, y lo de las demás en su sitio", [p.cofres_de("r3"), sitio.call()])
+	p._deshacer(false)
+	ok(ui._mapa["filas"] == filas0, "deshacer lo devuelve")
+	ok(p.mover_sala("galeria", "rama", "r2") and paso.call("r2", "galeria") >= 0 and paso.call("p1", "p2") >= 0 and l.enlaces[paso.call("p1", "p2")]["cierre"] == "barrera", "una sala del camino pasa a ramal y su puerta se queda", p._estado.text)
+	ok(sitio.call() == antes, "los gatopedros se van con ella", sitio.call())
+	p._deshacer(false)
+	ok(p.intercambiar("p2", "p3") and paso.call("galeria", "p3") >= 0 and l.enlaces[paso.call("p3", "p2")]["abre"] == "p3", "dos salas se cambian de sitio y cada una abre la puerta de su sitio", l.enlaces)
+	p._deshacer(false)
+	ok(p.mover_sala("p1", "enlace", paso.call("fin", "salida")) and (ui._mapa["errores"] as PackedStringArray).is_empty() and l.enlaces[paso.call("boca", "galeria")]["cierre"] == "", "si lo que abre una puerta acaba detrás, la puerta queda libre", p._estado.text)
+	p._deshacer(false)
+	ok(not p.mover_sala("salida", "rama", "p1"), "la salida no se mueve")
 	# Recompensas
 	p.elegir("r1")
 	p.poner_calidad("r1", "legendario")

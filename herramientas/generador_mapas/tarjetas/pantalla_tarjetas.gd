@@ -173,6 +173,11 @@ func _construir() -> void:
 			mover_a_sala(int(que["mueve"]), id)
 		else:
 			anadir_enemigo(id, String(que["enemigo"])))
+	lienzo.sala_soltada.connect(func(id: String, donde: String, que: Variant) -> void:
+		if donde == "tarjeta":
+			intercambiar(id, String(que))
+		else:
+			mover_sala(id, donde, que))
 	lienzo.nada.connect(func() -> void: elegir(""))
 	var pg: PanelContainer = _panel(Iconos.MAL, "", lienzo)
 	pg.size_flags_stretch_ratio = 1.15
@@ -376,7 +381,7 @@ func _rehacer_detalle() -> void:
 		_detalle_enlace(lienzo.enlaces[lienzo.sel_enlace])
 		return
 	if id == "":
-		_detalle.add_child(_texto("Toca una sala para verla.\nToca una línea para cerrarla con una puerta.\nEl + añade una sala.", 15, Iconos.TENUE))
+		_detalle.add_child(_texto("Toca una sala para verla.\nArrástrala a un + para moverla, o sobre otra para cambiarlas de sitio.\nToca una línea para cerrarla con una puerta.\nEl + añade una sala.", 15, Iconos.TENUE))
 		return
 	var d: Dictionary = _info[id]
 	var cofres: Array = cofres_de(id)
@@ -1007,15 +1012,8 @@ func anadir(donde: String, que: Variant, tipo: String, pl: String) -> String:
 	var id: String = "%s%d" % [nd["tipo"], n]
 	nd["id"] = id
 	(r["nodos"] as Array).append(nd)
-	if donde == "rama":
-		(r["uniones"] as Array).append({"de": String(que), "a": id})
-	else:
-		var e: Dictionary = lienzo.enlaces[int(que)]
-		var u: Dictionary = r["uniones"][(e["uniones"] as Array).back()]      # la última unión del paso: el cierre se queda delante de la sala nueva
-		var fin: String = String(e["a"])
-		u["de"] = String(u["a"]) if String(u["de"]) == fin else String(u["de"])
-		u["a"] = id
-		(r["uniones"] as Array).append({"de": id, "a": fin})
+	_enganchar(r, id, donde, r["uniones"][(lienzo.enlaces[int(que)]["uniones"] as Array).back()] if donde == "enlace" else {}, String(lienzo.enlaces[int(que)]["a"]) if donde == "enlace" else String(que))
+	_soltar_imposibles(r)
 	_poner_runas_si_hace_falta(pl)
 	if not aplicar(r, "añadir la sala"):
 		return ""
@@ -1026,10 +1024,20 @@ func anadir(donde: String, que: Variant, tipo: String, pl: String) -> String:
 	return id
 
 
-func borrar(id: String) -> bool:
-	var r: Dictionary = _receta().duplicate(true)
+## Une la sala `id` al grafo: "rama" = cuelga de `ref`; "enlace" = en medio de la unión `u`, delante de `ref` (el cierre se queda delante de la sala).
+static func _enganchar(r: Dictionary, id: String, donde: String, u: Dictionary, ref: String) -> void:
+	if donde == "rama":
+		(r["uniones"] as Array).append({"de": ref, "a": id})
+		return
+	u["de"] = String(u["a"]) if String(u["de"]) == ref else String(u["de"])
+	u["a"] = id
+	(r["uniones"] as Array).append({"de": id, "a": ref})
+
+
+## Suelta la sala `id` del grafo: las de detrás se unen a la de delante y la puerta que había delante sigue ahí. Devuelve los ids que sobran (los pasillos que llevaban a ella).
+func _sacar(r: Dictionary, id: String) -> Dictionary:
 	var padre: String = ""
-	var fuera: Dictionary = {id: true}                          # la sala y los pasillos que llevaban a ella
+	var fuera: Dictionary = {}
 	var quitar: Array = []
 	var cierre: Dictionary = {}
 	for e in lienzo.enlaces:
@@ -1040,7 +1048,7 @@ func borrar(id: String) -> bool:
 				cierre = r["uniones"][e["k_cierre"]]
 	for k in quitar:
 		for x in [String(r["uniones"][k]["de"]), String(r["uniones"][k]["a"])]:
-			if x != padre:
+			if x != padre and x != id:
 				fuera[x] = true
 	var us: Array = []
 	var primera: bool = true
@@ -1052,21 +1060,99 @@ func borrar(id: String) -> bool:
 			u["a"] = String(u["a"]) if String(u["de"]) == id else String(u["de"])
 			u["de"] = padre
 			if primera and String(u.get("cierre", "")) == "" and not cierre.is_empty():
-				u["cierre"] = cierre["cierre"]                         # la puerta que había delante sigue delante
+				u["cierre"] = cierre["cierre"]
 				if cierre.has("abre"):
 					u["abre"] = cierre["abre"]
 			primera = false
 		us.append(u)
-	for u in us:
-		if fuera.has(String(u.get("abre", ""))):                       # lo que abría ya no está: el paso queda libre
-			u.erase("abre")
-			u.erase("cierre")
 	r["uniones"] = us
 	r["nodos"] = (r["nodos"] as Array).filter(func(n: Dictionary) -> bool: return not fuera.has(String(n["id"])))
+	return fuera
+
+
+func borrar(id: String) -> bool:
+	var r: Dictionary = _receta().duplicate(true)
+	_sacar(r, id)
+	r["nodos"] = (r["nodos"] as Array).filter(func(n: Dictionary) -> bool: return String(n["id"]) != id)
+	for u in r["uniones"]:
+		if String(u.get("abre", "")) == id:                            # lo que abría ya no está: el paso queda libre
+			u.erase("abre")
+			u.erase("cierre")
+	_soltar_imposibles(r)
 	if not aplicar(r, "quitar la sala"):
 		return false
 	elegir_nada_y_refrescar()
 	return true
+
+
+## Lleva una sala, con todo lo que tiene, a otro punto del grafo: "enlace" (en medio del enlace `que`) o "rama" (colgando de la tarjeta `que`).
+func mover_sala(id: String, donde: String, que: Variant) -> bool:
+	if not _movible(id):
+		return false
+	var r: Dictionary = _receta().duplicate(true)
+	var u: Dictionary = {}
+	var ref: String = String(que) if donde == "rama" else ""
+	if donde == "enlace":
+		var e: Dictionary = lienzo.enlaces[int(que)]
+		if e["de"] == id or e["a"] == id:                              # ya está ahí
+			return false
+		u = r["uniones"][(e["uniones"] as Array).back()]
+		ref = String(e["a"])
+	elif ref == id or lienzo.enlaces.any(func(e2: Dictionary) -> bool: return e2["de"] == ref and e2["a"] == id):
+		return false
+	_sacar(r, id)
+	_enganchar(r, id, donde, u, ref)
+	return _acabar_mover(r, id, "mover ahí la sala")
+
+
+## Cambia dos salas de sitio entre sí. Las puertas se quedan donde están; si las dos salas pueden abrirlas, cada una abre la de su sitio nuevo.
+func intercambiar(a: String, b: String) -> bool:
+	if a == b or not _movible(a) or not _movible(b):
+		return false
+	var r: Dictionary = _receta().duplicate(true)
+	var otro: Dictionary = {a: b, b: a}
+	var campos: Array = ["de", "a"]
+	if abridores().has(a) and abridores().has(b):
+		campos.append("abre")
+	for u in r["uniones"]:
+		for c in campos:
+			if otro.has(String(u.get(c, ""))):
+				u[c] = otro[String(u[c])]
+	return _acabar_mover(r, a, "cambiar esas salas de sitio")
+
+
+func _acabar_mover(r: Dictionary, id: String, que: String) -> bool:
+	var libres: int = _soltar_imposibles(r)
+	if not aplicar(r, que):
+		return false
+	refrescar()
+	var dicho: String = _estado.text
+	elegir(id)
+	decir("Una puerta ha quedado libre: la sala que la abría está ahora detrás de ella." if libres > 0 else dicho, Iconos.AVISO if libres > 0 else Iconos.TENUE)
+	return true
+
+
+func _movible(id: String) -> bool:
+	if not _info.has(id) or ["inicio", "salida"].has(_info[id]["tipo"]):
+		decir("La entrada y la salida no se mueven.", Iconos.AVISO)
+		return false
+	return true
+
+
+## Deja libres los pasos cuya puerta ya no se puede abrir (lo que la abre queda detrás, no hay quien la abra…). Devuelve cuántos.
+static func _soltar_imposibles(r: Dictionary) -> int:
+	var n: int = 0
+	for _i in range((r["uniones"] as Array).size()):
+		var mal: int = -1
+		for u in Generador.analizar_receta(r)["uniones"]:
+			if not bool(u["ok"]) and String(u["cierre"]) != "" and mal < 0:
+				mal = int(u["k"])
+		if mal < 0:
+			break
+		(r["uniones"][mal] as Dictionary).erase("cierre")
+		(r["uniones"][mal] as Dictionary).erase("abre")
+		n += 1
+	return n
 
 
 func elegir_nada_y_refrescar() -> void:

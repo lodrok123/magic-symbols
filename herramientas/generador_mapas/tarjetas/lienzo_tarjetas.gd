@@ -8,6 +8,7 @@ signal mas_en_enlace(i: int)
 signal mas_en_tarjeta(id: String)
 signal soltado(donde: String, que: Variant, plantilla: String)      ## donde: tarjeta | enlace | rama
 signal a_sala(id: String, que: Dictionary)     ## se suelta un enemigo o un cofre ({"mueve"} o {"enemigo"}) en una tarjeta
+signal sala_soltada(id: String, donde: String, que: Variant)     ## una tarjeta arrastrada; donde: tarjeta (se cambian de sitio) | enlace | rama
 signal nada
 
 const Iconos = preload("res://herramientas/generador_mapas/tarjetas/iconos_tarjetas.gd")
@@ -234,10 +235,29 @@ func en(p: Vector2) -> Array:
 	return ["", null]
 
 
+## Lo mismo al arrastrar algo, con más tino: cerca de un + vale como encima.
+func en_soltar(p: Vector2) -> Array:
+	var q: Array = en(p)
+	if q[0] != "":
+		return ["mas_enlace", q[1]] if q[0] == "enlace" else q
+	var cerca: float = 46.0 * zoom
+	for i in range(enlaces.size()):
+		var d: float = p.distance_to(_mas_de(enlaces[i]))
+		if d < cerca:
+			cerca = d
+			q = ["mas_enlace", i]
+	for t in tarjetas:
+		if _admite_rama(t) and p.distance_to(_mas_abajo(t)) < cerca:
+			cerca = p.distance_to(_mas_abajo(t))
+			q = ["mas_rama", t["id"]]
+	return q
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Iconos.FONDO)
 	var f: Font = get_theme_default_font()
-	var que: Array = en(_sobre)
+	var arrastra: bool = get_viewport().gui_is_dragging()
+	var que: Array = en_soltar(_sobre) if arrastra else en(_sobre)
 	for i in range(enlaces.size()):
 		draw_polyline(_linea(enlaces[i]), Iconos.ELEGIDO if i == sel_enlace else Iconos.LINEA, 5.0 * zoom, true)
 	for t in tarjetas:
@@ -338,7 +358,7 @@ func _get_tooltip(at: Vector2) -> String:
 	match String(q[0]):
 		"tarjeta":
 			var t: Dictionary = _por_id(q[1])
-			return "%s · %s%s" % [Iconos.NOMBRE.get(t["tipo"], ""), t["titulo"], ("\n" + String(t["nota"])) if String(t["nota"]) != "" else ""]
+			return "%s · %s%s\nArrástrala para moverla" % [Iconos.NOMBRE.get(t["tipo"], ""), t["titulo"], ("\n" + String(t["nota"])) if String(t["nota"]) != "" else ""]
 		"enlace":
 			return "%s. Clic para cambiarlo." % Iconos.NOMBRE.get(enlaces[q[1]]["cierre"], "")
 		"mas_enlace":
@@ -348,17 +368,43 @@ func _get_tooltip(at: Vector2) -> String:
 	return ""
 
 
+func _get_drag_data(at: Vector2) -> Variant:
+	var q: Array = en(at)
+	if q[0] != "tarjeta" or ["inicio", "salida"].has(_por_id(q[1])["tipo"]):
+		return null
+	var t: Dictionary = _por_id(q[1])
+	var v: Control = Control.new()
+	v.modulate.a = 0.8
+	v.draw.connect(func() -> void:
+		var r: Rect2 = Rect2(Vector2(12, 12), TAM * 0.62)
+		v.draw_rect(r, Iconos.COLOR.get(t["tipo"], Iconos.COLOR["libre"]))
+		if (t["sala"] as Dictionary).is_empty():
+			v.draw_rect(r.grow(-3), Iconos.TARJETA)
+		else:
+			DibujoSala.mini(v, mapa, lineas_id, t["sala"], r.grow(-3)))
+	set_drag_preview(v)
+	return {"sala": q[1]}
+
+
 func _can_drop_data(at: Vector2, data: Variant) -> bool:
+	if data is Dictionary and (data as Dictionary).has("sala"):
+		_sobre = at
+		queue_redraw()
+		var d: Array = en_soltar(at)
+		return d[0] != "" and d[1] is int or d[0] == "mas_rama" or (d[0] == "tarjeta" and d[1] != data["sala"] and not ["inicio", "salida"].has(_por_id(d[1])["tipo"]))
 	_sobre = at
 	queue_redraw()
 	if data is Dictionary and ((data as Dictionary).has("mueve") or (data as Dictionary).has("enemigo")):
 		return String(en(at)[0]) == "tarjeta"
-	return data is Dictionary and (data as Dictionary).has("plantilla") and String(en(at)[0]) in ["tarjeta", "mas_enlace", "enlace", "mas_rama"]
+	return data is Dictionary and (data as Dictionary).has("plantilla") and String(en_soltar(at)[0]) in ["tarjeta", "mas_enlace", "mas_rama"]
 
 
 func _drop_data(at: Vector2, data: Variant) -> void:
-	var q: Array = en(at)
+	var q: Array = en_soltar(at)
+	if (data as Dictionary).has("sala"):
+		sala_soltada.emit(String(data["sala"]), {"tarjeta": "tarjeta", "mas_enlace": "enlace", "mas_rama": "rama"}[q[0]], q[1])
+		return
 	if not (data as Dictionary).has("plantilla"):
 		a_sala.emit(String(q[1]), data)
 		return
-	soltado.emit({"tarjeta": "tarjeta", "mas_enlace": "enlace", "enlace": "enlace", "mas_rama": "rama"}[q[0]], q[1], String(data["plantilla"]))
+	soltado.emit({"tarjeta": "tarjeta", "mas_enlace": "enlace", "mas_rama": "rama"}[q[0]], q[1], String(data["plantilla"]))
