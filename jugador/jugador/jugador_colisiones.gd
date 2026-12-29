@@ -199,11 +199,12 @@ func _vertical(delta: float, salto: bool) -> void:
 	if en_suelo and agua and not nadando and position.y <= Terreno3D.superficie_agua(c) + 0.3:
 		_cambiar_nado(true)
 
-func caer_de_plataforma(celda: Vector2i, anclaje: Vector2i) -> void:
+## `fijo`: vuelve a `anclaje` sin buscar la casilla pisable más cercana, que puede ser la tabla de al lado, también a punto de caer (29/12/2026, pasarela de raíces).
+func caer_de_plataforma(celda: Vector2i, anclaje: Vector2i, fijo: bool = false) -> void:
 	var fondo: float = position.y - 0.9
 	if not Terreno3D.es_vacio(celda) and Terreno3D.es_agua(celda):
 		fondo = minf(Terreno3D.superficie_agua(celda), position.y - 0.45)
-	_caida_plataforma = {"celda": celda, "anclaje": anclaje, "fondo": fondo}
+	_caida_plataforma = {"celda": celda, "anclaje": anclaje, "fondo": fondo, "fijo": fijo}
 	en_suelo = false
 	vy = minf(vy, 0.0)
 
@@ -211,7 +212,7 @@ func _volver_a_suelo_seguro(desde: Vector2i) -> void:
 	var a_la_sima: bool = Terreno3D.es_vacio(desde)
 	var destino: Vector2i = _caida_plataforma["anclaje"]
 	var distancia: int = 2147483647
-	var lado: int = Terreno3D.lado_del_mapa()
+	var lado: int = 0 if bool(_caida_plataforma.get("fijo", false)) else Terreno3D.lado_del_mapa()
 	for z in range(lado):
 		for x in range(lado):
 			var c := Vector2i(x, z)

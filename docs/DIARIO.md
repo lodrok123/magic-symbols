@@ -19980,3 +19980,13 @@ Pablo: «Revisada la torre los puzzles aceptados.»
 - **Visto en el registro, sin arreglar:** al caerse la tabla, la jugadora vuelve a la tabla de al lado, que también está cayendo. Encadenó tres caídas en 2,4 s (−30 de vida). `_volver_a_suelo_seguro` busca la casilla pisable más cercana y no usa la orilla que le pasa la pasarela (`_anclaje`).
 - **Sigue sin jugar:** Las tres pilas (Prisión Moura).
 - Sin cambios de código.
+
+## 29/12/2026 · Pasarela de raíces: una sola caída y a la orilla
+
+Pablo: «Arréglala» (la triple caída que salió en el registro de su partida en la torre).
+
+- **Causa:** `Jugador3D._volver_a_suelo_seguro` buscaba siempre la casilla pisable más cercana, que era la tabla de al lado, también ardiendo.
+- **Arreglo:** `caer_de_plataforma(celda, anclaje, fijo)`. Con `fijo`, vuelve a la orilla que le pasa la pieza. Solo lo usa la pasarela; las losas y puentes de tierra siguen como estaban.
+- **Medido** desde la tabla del norte: antes −30 de vida, ahora −10 (una caída) y en la orilla sur.
+- **Pruebas:** 0 fallos en `prueba_pasarela_caida` (nueva; con `-- antes` falla, como debe), `ruinas01_recorrido -- T`, `plataforma_tierra`, `barrera_tierra_plataforma`, `posicion_pies`, `posicion_cornisa` y `compila`. `prueba_tierra_losa` sigue en cuarentena con 2 fallos (1.3 y 3.1).
+- **SIN JUGAR.** Se ve en `tools\probar_gondemunde.cmd tomas`, en la planta de encima.

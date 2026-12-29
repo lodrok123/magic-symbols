@@ -345,7 +345,7 @@ func _caer(c: Vector2i) -> void:
 	var encima: bool = _jugadora_en(c)
 	Terreno3D.poner_letra(c, " ")
 	if encima and lz != null and lz.get("jugador") != null and lz.get("jugador").has_method("caer_de_plataforma"):
-		lz.get("jugador").call("caer_de_plataforma", c, _anclaje)
+		lz.get("jugador").call("caer_de_plataforma", c, _anclaje, true)      # a la orilla, no a la tabla vecina
 	var m: Node3D = t["nodo"]
 	var tw := create_tween()
 	tw.tween_property(m, "position:y", Terreno3D.alto_suelo - 3.5, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
