@@ -363,6 +363,10 @@
 ; pieza brasero_s15_1 brasero 5 62 luz=2.4 modelo=cueva
 ; pieza jarron_s15_1 jarron 7 50 botin=oro
 ; zona 5,50..7,62 cueva mezcla=0.5 nombre=pz_lesmas_fila rotulo=Galería_de_las_raíces
+; La placa de la vagoneta abre el paso a la sala del haz.
+; pieza puerta_haz puerta 24 76
+; puzle resuelve_puerta_haz cuando=cats12_placa.pulsado hace=flag.poner(cuevaterrafinaconcepto01.puerta_haz.abierta)
+; puzle abre_puerta_haz cuando=flag.cuevaterrafinaconcepto01.puerta_haz.abierta hace=puerta_haz.abrir
 ; La arena del Xigantón, copiada del nivel de la ruta en espejo (aquí se entra por el este). Al caer suelta el tercer hueco de glifo (botin_tablas.tsv): sin cofre.
 ; pieza jefe1_vigia vigia 17 21 de=11,21..20,30 flag=cuevaterrafinaconcepto01.jefe1.limpio
 ; pieza jefe1_puerta puerta 15 20 abierto=cuevaterrafinaconcepto01.jefe1.salida

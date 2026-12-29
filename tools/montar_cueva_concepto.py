@@ -11,7 +11,8 @@ Qué cambia respecto a lo que saca el generador:
   · las raíces del haz usan la misma ventana (0.3) que la sala validada en el juego;
   · sin salida de vuelta a TerraFina, como el nivel de la ruta;
   · tras jugarla (29/12, Pablo): las lesmas van en la «Galería de las raíces» de PasadizoTerraFina (tres en fila en un paso de una casilla, reja al fondo) y
-    el camino principal lleva losas de ruina rotas, con dos antorchas en la salida buena de cada cruce (`camino` y `guiar`).
+    el camino principal lleva losas de ruina rotas, con dos antorchas en la salida buena de cada cruce (`camino` y `guiar`);
+  · las salas opcionales con cofre raro se anuncian con setas azules que dan luz (SETAS), y la placa de la vagoneta abre el paso a la sala del haz (VAGONETA).
 Las casillas de la arena van con ESTE plano (semilla 133): si el concepto cambia de sitio las salas, el script lo dice y no escribe nada.
 """
 import heapq
@@ -67,6 +68,20 @@ LESMAS = """
 CAMINO = [(13, 114), (28, 90), (24, 76), (14, 67), (14, 56), (18, 48), (24, 41), (23, 30)]
 LOSAS = ["ss_floor_4x4_01", "ss_floor_4x4_01_alt", "ss_floor_4x4_01_dmg", "ss_floor_4x4_01_dmg"]
 SALIDAS_BUENAS = [(28, 91), (14, 57), (18, 49)]           # primera casilla de sala ante la salida buena de cada cruce (todas al norte)
+
+# Setas azules (dan luz: `BRILLOS` de piloto_cueva_v1.gd) en la boca y el pasillo de cada sala opcional: x, y, dx, dz, escala. Solo aquí, para que signifiquen «desvío con premio».
+SETAS = [
+	(15, 49, -0.10, -0.75, 0.8), (14, 47, 0.70, 0.0, 0.6), (14, 45, -0.70, 0.0, 0.6),                    # La pista de las dos piedras
+	(24, 31, 0.30, -0.75, 0.8), (25, 30, 0.70, 0.0, 0.6), (25, 28, -0.70, 0.0, 0.6),                     # Peso de la piedra
+	(27, 17, 0.0, -0.75, 0.8), (29, 17, 0.0, -0.75, 0.6), (28, 14, 0.70, 0.0, 0.6),                       # La galería cortada
+]
+
+# La placa de «La vía de la vagoneta» abre la puerta de la sala del haz, como en la cueva de la ruta. Queda abierta.
+VAGONETA = """
+; pieza puerta_haz puerta 24 76
+; puzle resuelve_puerta_haz cuando=cats12_placa.pulsado hace=flag.poner(cueva_terrafina.puerta_haz.abierta)
+; puzle abre_puerta_haz cuando=flag.cueva_terrafina.puerta_haz.abierta hace=puerta_haz.abrir
+""".strip().split("\n")
 
 
 def partir(texto):
@@ -167,6 +182,8 @@ def montar(concepto):
 		res.append(l)
 	res.append("; La «Galería de las raíces» (sala 5 de PasadizoTerraFina): tres lesmas en fila en un paso de una casilla, juntas para que el haz (4 casillas) llegue a las tres desde la antesala. Esperan dentro (sale=no); caídas, se abre la reja del cofre.")
 	res.extend(LESMAS)
+	res.append("; La placa de la vagoneta abre el paso a la sala del haz.")
+	res.extend(VAGONETA)
 	res.append("; La arena del Xigantón, copiada del nivel de la ruta en espejo (aquí se entra por el este). Al caer suelta el tercer hueco de glifo (botin_tablas.tsv): sin cofre.")
 	res.extend(arena())
 	res = [l if l.startswith("; generador") else l.replace("cueva_terrafina.", FLAG) for l in res]
@@ -225,6 +242,11 @@ def guiar(filas, lineas):
 		if filas[y - 1][x] == "#" or filas[y - 1][x - 1] != "#" or filas[y - 1][x + 1] != "#":
 			sys.exit("La salida buena de %d,%d ya no está ahí." % (x, y))
 		res += ["; antorcha pared %d %d giro=0 dx=0.00 dz=-0.97\n" % (x + k, y) for k in (-1, 1)]
+	res.append("; -- setas azules: la boca de cada sala opcional con cofre raro --\n")
+	for x, y, dx, dz, k in SETAS:
+		if filas[y][x] not in ".g" or (x, y) in ocupadas:
+			sys.exit("Las setas de %d,%d no caben: hay que recolocarlas." % (x, y))
+		res.append("; atrezo setas_azules %d %d giro=%d dx=%.2f dz=%.2f escala=%.2f sin_cuerpo=si\n" % (x, y, azar.randrange(360), dx, dz, k))
 	return res
 
 

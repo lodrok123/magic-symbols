@@ -1,7 +1,7 @@
 extends "res://herramientas/prueba_cueva_terrafina.gd"
 ## La copia jugable del concepto de la Cueva de Terra Fina (29/12/2026), con las mismas comprobaciones que la cueva de la ruta. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cueva_concepto.gd -- <parte>
-## partes: nivel (carga, piezas, suelo y paredes) · camino (se llega a cada sala) · puzles (haz, lesmas, muro) · lejos (el muro desde una casilla más atrás) · jefe (arena, tercer hueco, salida) · muerte (se vuelve a la puerta de la arena). Acaba con «FALLOS: n».
+## partes: nivel (carga, piezas, suelo y paredes) · camino (se llega a cada sala) · puzles (haz, lesmas, muro) · vagoneta (su placa abre la sala del haz) y setas de los desvíos · lejos (el muro desde una casilla más atrás) · jefe (arena, tercer hueco, salida) · muerte (se vuelve a la puerta de la arena). Acaba con «FALLOS: n».
 const COPIA: String = "CuevaTerrafinaConcepto01"
 
 
@@ -25,6 +25,8 @@ func _escenario() -> void:
 			await _recorrer(false)
 		"puzles":
 			await _puzles()
+		"vagoneta":
+			await _vagoneta()
 		"lejos":
 			await _raices_lejos()
 		"jefe":
@@ -79,6 +81,33 @@ func _raices_de_dos() -> void:
 	lanzar("fuego", ["linea_z", "linea_z"], Vector3.FORWARD)
 	await avanzar_s(6.0)
 	_ok("el muro las quema aunque una ya ardiera", cerrado.call() == [false, false], str(cerrado.call()))
+
+
+## Empujando la vagoneta a pie se pisa la placa y se abre la puerta de la sala del haz; y las setas de los desvíos dan luz.
+func _vagoneta() -> void:
+	(jugador as Jugador3D).vida = 1.0e9
+	var puerta := Vector2i(24, 76)
+	_ok("la sala del haz empieza cerrada", Terreno3D.bloqueada(puerta))
+	colocar_jugador(Vector2i(24, 83))
+	await avanzar(5)
+	await mover_hacia(Vector2i(24, 80), 12.0)
+	await avanzar_s(3.0)
+	_ok("con la vagoneta en la placa se abre", not Terreno3D.bloqueada(puerta), str(celda_jugador()))
+	colocar_jugador(Vector2i(24, 77))
+	await avanzar(5)
+	await mover_hacia(Vector2i(24, 74), 6.0)
+	_ok("y se pasa a la sala del haz", celda_jugador().y <= 75, str(celda_jugador()))
+	var setas: Array = (maqueta.get_node("Reglas").get("atrezo") as Array).filter(func(a: Array) -> bool: return a[1] == "setas_azules" and is_instance_valid(a[0]))
+	_ok("están las nueve setas azules de los desvíos", setas.size() == 9, str(setas.size()))
+	if not bool(maqueta.get("piloto_listo")):       # sin los packs de arte (fuera de git) el vestido del piloto no se monta: se llama a mano a lo que pone estas luces
+		var pc := Node3D.new()
+		maqueta.add_child(pc)
+		maqueta.set("_pc_reglas", maqueta.get_node("Reglas"))
+		maqueta.set("_pc", pc)
+		maqueta.call("_brillo_natural")
+	var luces: Array = maqueta.find_children("*", "OmniLight3D", true, false)
+	var con_luz: int = setas.filter(func(a: Array) -> bool: return luces.any(func(l: OmniLight3D) -> bool: return l.visible and l.global_position.distance_to((a[0] as Node3D).global_position) < 0.8)).size()
+	_ok("y todas dan luz", con_luz == 9, str(con_luz))
 
 
 func _raices_lejos() -> void:

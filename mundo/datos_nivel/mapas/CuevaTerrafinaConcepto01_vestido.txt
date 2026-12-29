@@ -401,19 +401,19 @@
 ; atrezo ss_floor_4x4_01_dmg 27 78 giro=270 sin_cuerpo=si
 ; atrezo ss_floor_4x4_01 27 77 giro=270 sin_cuerpo=si
 ; atrezo ss_floor_4x4_01_dmg 24 77 giro=270 sin_cuerpo=si
-; atrezo ss_floor_4x4_01_dmg 24 75 giro=90 sin_cuerpo=si
-; atrezo ss_floor_4x4_01_dmg 14 68 giro=180 sin_cuerpo=si
-; atrezo ss_floor_4x4_01_dmg 14 66 giro=270 sin_cuerpo=si
-; atrezo ss_floor_4x4_01_dmg 14 65 giro=90 sin_cuerpo=si
-; atrezo ss_floor_4x4_01 14 64 giro=90 sin_cuerpo=si
-; atrezo ss_floor_4x4_01 14 63 giro=270 sin_cuerpo=si
-; atrezo ss_floor_4x4_01_alt 14 62 giro=180 sin_cuerpo=si
-; atrezo ss_floor_4x4_01_dmg 14 61 giro=270 sin_cuerpo=si
-; atrezo ss_floor_4x4_01 14 58 giro=270 sin_cuerpo=si
-; atrezo ss_floor_4x4_01 14 56 giro=90 sin_cuerpo=si
-; atrezo ss_floor_4x4_01_dmg 14 55 giro=90 sin_cuerpo=si
-; atrezo ss_floor_4x4_01_dmg 15 55 giro=180 sin_cuerpo=si
-; atrezo ss_floor_4x4_01 16 55 giro=270 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_dmg 14 68 giro=90 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_dmg 14 67 giro=180 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_dmg 14 65 giro=270 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_dmg 14 64 giro=90 sin_cuerpo=si
+; atrezo ss_floor_4x4_01 14 63 giro=90 sin_cuerpo=si
+; atrezo ss_floor_4x4_01 14 62 giro=270 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_alt 14 61 giro=180 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_dmg 14 60 giro=270 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_dmg 14 58 giro=0 sin_cuerpo=si
+; atrezo ss_floor_4x4_01 14 57 giro=0 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_alt 14 56 giro=270 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_alt 14 55 giro=180 sin_cuerpo=si
+; atrezo ss_floor_4x4_01_alt 15 55 giro=0 sin_cuerpo=si
 ; atrezo ss_floor_4x4_01_dmg 18 50 giro=0 sin_cuerpo=si
 ; atrezo ss_floor_4x4_01_alt 18 49 giro=180 sin_cuerpo=si
 ; atrezo ss_floor_4x4_01_alt 18 48 giro=0 sin_cuerpo=si
@@ -437,3 +437,13 @@
 ; antorcha pared 15 57 giro=0 dx=0.00 dz=-0.97
 ; antorcha pared 17 49 giro=0 dx=0.00 dz=-0.97
 ; antorcha pared 19 49 giro=0 dx=0.00 dz=-0.97
+; -- setas azules: la boca de cada sala opcional con cofre raro --
+; atrezo setas_azules 15 49 giro=305 dx=-0.10 dz=-0.75 escala=0.80 sin_cuerpo=si
+; atrezo setas_azules 14 47 giro=134 dx=0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 14 45 giro=199 dx=-0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 24 31 giro=232 dx=0.30 dz=-0.75 escala=0.80 sin_cuerpo=si
+; atrezo setas_azules 25 30 giro=226 dx=0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 25 28 giro=207 dx=-0.70 dz=0.00 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 27 17 giro=356 dx=0.00 dz=-0.75 escala=0.80 sin_cuerpo=si
+; atrezo setas_azules 29 17 giro=325 dx=0.00 dz=-0.75 escala=0.60 sin_cuerpo=si
+; atrezo setas_azules 28 14 giro=257 dx=0.70 dz=0.00 escala=0.60 sin_cuerpo=si
