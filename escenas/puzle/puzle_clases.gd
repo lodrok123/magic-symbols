@@ -496,6 +496,8 @@ class VigiaPuzle extends Node:
 				(viejo as Combate3D).retirar()
 			var nuevo: Combate3D = Combate3D.recrear(recetas[i] as Dictionary, p_mundo, p_jugador, p_lanz)
 			if nuevo != null:
+				if (recetas[i] as Dictionary).has("puestos_hondero"):
+					(load("res://enemigos/hondero_ia.gd") as GDScript).call("poner", nuevo, recetas[i]["puestos_hondero"])
 				if relevo != "" and _premio_dado:
 					_sin_premio(nuevo)
 				cambios[viejo] = nuevo
@@ -701,7 +703,8 @@ class VigiaPuzle extends Node:
 			if not is_instance_valid(e):
 				continue                                      # 22/12/2026: ver `_comprobar_carga`
 			var c: Combate3D = e as Combate3D
-			if not is_instance_valid(c) or c.muerto or c.objetivo != null or c.quieto or (c.arquero and c.fijo) or c.saliendo:
+			# 29/12: el hondero tampoco sale: «salir» lo sacaría de detrás de su cobertura.
+			if not is_instance_valid(c) or c.muerto or c.objetivo != null or c.quieto or (c.arquero and c.fijo) or c.saliendo or c.has_node("HonderoIA"):
 				continue
 			if c._jefe_elem != null or (c.pj != null and String(c.pj.id).contains("jefe")):
 				continue                                  # los jefes tienen su propia presentación
@@ -743,6 +746,8 @@ class VigiaPuzle extends Node:
 					if not empezado and not bool((n as Combate3D).muerto):
 						var rc: Dictionary = (n as Combate3D).receta()      # G1: los que ya estaban antes de la pelea son los que se reponen al reintentar
 						if not rc.is_empty():
+							if (n as Node).has_node("HonderoIA"):      # 29/12: la IA del hondero no va en la receta del Combate3D: sin esto volvería como un goblin cualquiera
+								rc["puestos_hondero"] = (n as Node).get_node("HonderoIA").get("puestos").duplicate()
 							recetas.append(rc)
 							originales.append(n)
 					if puesto and (n as Combate3D).arquero:

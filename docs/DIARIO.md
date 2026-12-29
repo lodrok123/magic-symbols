@@ -19646,3 +19646,16 @@ Pablo: «Estoy creando salas de enemigos para integrarlo», sobre el hondero, y 
 - **De partida:** `docs/conceptos/salas_hondero`, con la sala aceptada de `PtHondero` y la entrada más lejos. Es un plano de ejemplo, no una propuesta para montar.
 - **Ojo:** Buscar se gana dentro del Bosque 02 (`b2_cofre_buscar`); antes de ese cofre, el hondero solo cae con Rebote o quemando setos.
 - **Pruebas:** dibuja en unos 3 s; probado con un plano bueno, uno con una fila corta y uno sin una coma.
+
+## 29/12/2026 · Editor visual de salas de enemigos
+
+Pablo, tras probar el plano de letras: «Quiero algo mas visual podemos ajustar el generador de niveles para poder usarlo?».
+
+- **Qué hay:** un modo nuevo del editor de plantillas (`modo_salas.gd` para la interfaz, `paleta_salas.gd` para las operaciones sobre el texto). Paleta con iconos, poner, mover, borrar y deshacer con el ratón, puestos del hondero numerados, tamaño, estilo, «Jugar la sala» y «Hacer lámina». Se abre con `tools\hacer_salas.cmd` o con el botón «Salas de enemigos (visual)». El texto sigue siendo la fuente de verdad.
+- **Solo:** el vigía, la regla del jabalí y el `aparece_si` del cofre se rehacen según lo puesto. Las salas se guardan en `catalogo/` con `; solo_mano si`: el reparto automático no las usa.
+- **El hondero en el generador:** pieza de catálogo que se traslada y se refleja. No entra en el reparto automático.
+- **Vigía** (`puzle_clases.gd`): no saca al hondero de su cobertura y, al reintentar, vuelve con su IA y sus puestos; antes volvía como un goblin cualquiera.
+- **Lámina de sala:** el mismo dibujo que el editor, enemigos con su cuenta, leyenda de cobertura y captura de muro a muro. Vale para las plantillas `combate` + `solo_mano`, que son también cinco antiguas sin lámina. `tres_brasas` sale idéntica.
+- **Medido:** Flecha+Rebote rebota en las paredes `#` en Bosque y en Ruinas (con la mira del juego, no con tiros). Con la cámara de serie de los niveles exportados el hondero queda fuera de pantalla y no tira: el mapa donde vaya necesita `camara_a`.
+- **Pruebas:** 0 fallos en `prueba_editor_salas` (nueva, 114), `compila`, `generador_plantillas`, `generador_fases`, `reintento_jefes`, `logica_sala` y `gond_cebo`. Igual que antes del cambio: `generador_regresion` 8 (cuarentena, MS-302), `generador_ui` 3 y `generador_retoques` 6 (cuatro, por no haber openpyxl en el portátil o depender de él). Ajeno: `prueba_sala_cerrada` da 1 y 5 SCRIPT ERROR por `presentacion/brocal_piedra_3d.gd:22`.
+- **SIN JUGAR.** Probado por código y con capturas, no con clics de ratón reales. La lámina se ha mirado solo en Bosque. `tools\hacer_laminas.cmd` (plano de letras) se queda, pero este lo sustituye en la práctica.

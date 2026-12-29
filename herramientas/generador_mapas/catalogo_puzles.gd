@@ -603,6 +603,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"goblin": {"quieto": "nada", "ardiendo": "nada"},       # 8/12: goblin guerrero plano (puzle.gd); `ardiendo=si` nace ardiendo
 	"goblin_coraza": {"quieto": "nada", "coraza": "nada"},
 	"golem": {"quieto": "nada"},
+	"hondero": {"quieto": "nada", "puestos": "celdas"},      # 29/12: su cobertura es la casilla de debajo: al reflejar este-oeste sigue debajo
 	"asesino": {"quieto": "nada"},
 	"loberno": {"quieto": "nada"},
 	"jarron": {"botin": "nada", "cantidad": "nada", "alto": "nada", "celdas": "orden", "modelo": "nada", "contenido": "nada"},       # 6/12: `contenido=resina|agua|baba|humo` (objetos/jarron_cargado.gd)
@@ -640,6 +641,9 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "nada", "mineral": "nada"},
 	"vigia": {"de": "celdas", "flag": "nada", "relevo": "nada", "puesto": "nada", "carga": "nada", "debil": "nada", "resiste": "nada"},
 }
+## 29/12: cómo se reflejan las claves de un `decorado` en una plantilla que dice `; espejo si` (las salas de enemigos). A propósito NO está en ESPEJO_PIEZAS: así el `auto`
+## sigue sin reflejar las plantillas con decorado y los mapas ya generados no cambian. `dx` y `giro` cambian de signo.
+const ESPEJO_DECORADO: Dictionary = {"modelo": "nada", "giro": "angulo", "escala": "nada", "dx": "angulo", "dy": "nada", "dz": "nada", "bajo": "nada", "pretil": "nada", "solido": "nada"}
 ## Por qué un tipo o una clave es «no» (lo que sale en `espejo_motivos`).
 const ESPEJO_MOTIVOS: Dictionary = {
 	"prisma": "el prisma gira siempre en sentido horario: reflejado, la solución pide otros golpes",
@@ -746,7 +750,7 @@ static func reflejar_linea(l: String, tw: int) -> String:
 	var es_pieza: bool = t[0] == "pieza" and t.size() >= 5
 	var tabla: Dictionary = {}
 	if es_pieza:
-		tabla = ESPEJO_PIEZAS.get(t[2], {})
+		tabla = ESPEJO_DECORADO if t[2] == "decorado" else ESPEJO_PIEZAS.get(t[2], {})
 		if t[3].is_valid_int():
 			t[3] = str(tw - 1 - t[3].to_int())
 	elif t[0] == "puzle":
@@ -1295,7 +1299,7 @@ const FAMILIAS_POR_PIEZA: Dictionary = {
 	"atril": "enemigos/combate",       # 5/12: el atril de préstamo solo sale en salas de combate (no es ventaja de escenario: R1 no lo cuenta)
 	"vigia": "enemigos/combate", "cerrojo": "enemigos/combate", "limo": "enemigos/combate", "chaman": "enemigos/combate", "druida": "enemigos/combate", "golem": "enemigos/combate",
 	"mouro": "enemigos/combate", "gatopedro": "enemigos/combate", "verraco": "enemigos/combate", "asesino": "enemigos/combate", "loberno": "enemigos/combate", "goblin_escudo": "enemigos/combate",
-	"goblin": "enemigos/combate", "goblin_coraza": "enemigos/combate", "compana": "enemigos/combate", "elemental_jefe": "enemigos/combate", "dragon_jefe": "enemigos/combate", "coca": "enemigos/combate",
+	"goblin": "enemigos/combate", "hondero": "enemigos/combate", "goblin_coraza": "enemigos/combate", "compana": "enemigos/combate", "elemental_jefe": "enemigos/combate", "dragon_jefe": "enemigos/combate", "coca": "enemigos/combate",
 	"trampa_dragon": "trampas", "trampa_flechas": "trampas", "mecanismo": "trampas", "respiradero": "trampas", "nube_veneno": "trampas",
 	"cristal": "cristales/receptores", "receptor": "cristales/receptores", "prisma": "cristales/receptores", "veta": "cristales/receptores",
 	"geoda": "cristales/receptores", "emisor": "cristales/receptores", "estatuas": "cristales/receptores", "nexo": "cristales/receptores",

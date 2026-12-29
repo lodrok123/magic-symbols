@@ -16,6 +16,9 @@ const PAREDES_SS = preload("res://presentacion/paredes_stylescape.gd")
 const LUZ_RELLENO: float = 6.0
 const MARGEN_PIEZAS: float = 0.5                   ## casillas de aire alrededor de las piezas, la ruta y la entrada (sin pasar de la plantilla)
 const ZOOM_AJUSTE: float = 0.92                    ## un poco más cerca de lo justo: Mid se lee mejor (se recorta una fracción de casilla del borde)
+const ALTO_PARED_SALA: float = 2.2                 ## u: lo que se deja de la pared del fondo en la captura de una sala de enemigos
+const INCLINACION_SALA: float = 25.0              ## grados desde la vertical (el juego, 45) en la captura de una sala de enemigos
+const FILAS_DESPEJADAS: int = 5                    ## al sur de una sala de enemigos, sin árboles en su captura
 const MARGEN: float = 0.12                          ## casillas de margen alrededor de la plantilla
 
 
@@ -64,16 +67,26 @@ func _una(cid: String, n: int, e: Dictionary) -> void:
 	if pj != null:
 		pj.call("mirar", mira, 1.0)
 	_esconder_interfaz()
-	_encuadrar(e)
+	if Lamina.es_sala(e):
+		_encuadrar_sala()
+	else:
+		_encuadrar(e)
 	_dar_luz()
 	_quitar_hierba(e)
 	await avanzar_s(ASENTAR_S)
 	_esconder_interfaz()                          # (por si algo ha creado una capa nueva al asentarse)
 	var img: Image = root.get_viewport().get_texture().get_image()
 	img.convert(Image.FORMAT_RGBA8)
-	var lado_c: int = mini(img.get_width(), img.get_height())
-	img = img.get_region(Rect2i((img.get_width() - lado_c) / 2, (img.get_height() - lado_c) / 2, lado_c, lado_c))
-	img.resize(Lamina.TAM_JUEGO, Lamina.TAM_JUEGO, Image.INTERPOLATE_LANCZOS)
+	_marcas = []
+	if Lamina.es_sala(e):
+		var recorte: Rect2i = _recorte_sala(img.get_size())
+		_marcar(cid, recorte, img.get_size())
+		img = img.get_region(recorte)
+		img.resize(Lamina.TAM_JUEGO, roundi(Lamina.TAM_JUEGO * float(img.get_height()) / img.get_width()), Image.INTERPOLATE_LANCZOS)
+	else:
+		var lado_c: int = mini(img.get_width(), img.get_height())
+		img = img.get_region(Rect2i((img.get_width() - lado_c) / 2, (img.get_height() - lado_c) / 2, lado_c, lado_c))
+		img.resize(Lamina.TAM_JUEGO, Lamina.TAM_JUEGO, Image.INTERPOLATE_LANCZOS)
 	var ruta_j: String = ProjectSettings.globalize_path(Lamina.ruta_juego(cid))
 	_ok("%s: captura del juego en %s" % [cid, Lamina.ruta_juego(cid)], img.save_png(ruta_j) == OK)
 	# la lámina
@@ -128,6 +141,8 @@ func _montar(cid: String, etiqueta: String, e: Dictionary) -> bool:
 				_tw = (s["rect"] as Rect2i).size.x
 	_o = _origen_generico(e)
 	_abrir_entrada(e)
+	if Lamina.es_sala(e):
+		_despejar_delante()
 	var res: Dictionary = Exportador.exportar(_m, true)
 	_ok("%s: se exporta el mapa temporal %s" % [etiqueta, nombre], bool(res.get("ok", false)), str(res.get("error", "")))
 	if not bool(res.get("ok", false)):
@@ -168,6 +183,15 @@ func _abrir_entrada(e: Dictionary) -> void:
 			if abiertas >= 2:
 				break
 		c += d
+	_m["filas"] = filas
+
+
+## 29/12 · En la lámina de una SALA DE ENEMIGOS, la masa de delante (al sur) se deja en suelo llano: sus árboles tapaban las últimas filas de la sala, a la jugadora
+## y a quien estuviera cerca de la entrada. Solo cambia el plano del mapa temporal.
+func _despejar_delante() -> void:
+	var filas: PackedStringArray = (_m["filas"] as PackedStringArray).duplicate()
+	for y in range(_o.y + _th, mini(_o.y + _th + FILAS_DESPEJADAS, filas.size() - 1)):      # (el borde del mapa tiene que seguir siendo pared)
+		filas[y] = filas[y].substr(0, 1) + filas[y].substr(1, filas[y].length() - 2).replace("#", ".") + filas[y].right(1)
 	_m["filas"] = filas
 
 
@@ -278,6 +302,65 @@ func _encuadrar(e: Dictionary) -> void:
 	maqueta.call("camara_guion", foco, zoom, 400.0)
 
 
+## 29/12 · Las ocho esquinas de una SALA DE ENEMIGOS: de muro a muro (medio muro de aire a los lados) y con el alto de la pared del fondo.
+func _esquinas_sala() -> Array[Vector3]:
+	var cs: float = Terreno3D.casilla
+	var pts: Array[Vector3] = []
+	for x in [_o.x - 0.25, _o.x + _tw + 0.25]:
+		pts.append(Vector3(x * cs, 0.0, _o.y * cs))
+		pts.append(Vector3(x * cs, ALTO_PARED_SALA, _o.y * cs))
+		pts.append(Vector3(x * cs, 0.0, (_o.y + _th + 0.4) * cs))
+	return pts
+
+
+func _encuadrar_sala() -> void:
+	maqueta.set("_incl", INCLINACION_SALA)          # más desde arriba: los árboles de delante no tapan la sala y sale más alta
+	maqueta.call("_colocar_camara")
+	var cam: Camera3D = root.get_viewport().get_camera_3d()
+	var der: Vector3 = cam.global_basis.x
+	var arr: Vector3 = cam.global_basis.y
+	var lo: Vector2 = Vector2(INF, INF)
+	var hi: Vector2 = Vector2(-INF, -INF)
+	var medio: Vector3 = Vector3.ZERO
+	var pts: Array[Vector3] = _esquinas_sala()
+	for p in pts:
+		var q: Vector2 = Vector2(p.dot(der), p.dot(arr))
+		lo = lo.min(q)
+		hi = hi.max(q)
+		medio += p / pts.size()
+	var centro: Vector2 = (lo + hi) * 0.5
+	var foco: Vector3 = medio + der * (centro.x - medio.dot(der)) + arr * (centro.y - medio.dot(arr))
+	maqueta.call("camara_guion", foco, maxf(hi.x - lo.x, hi.y - lo.y), 400.0)
+
+
+## El trozo de la imagen donde está la sala (la ventana es cuadrada y la sala, apaisada: lo de arriba y abajo es bosque).
+func _recorte_sala(tam: Vector2i) -> Rect2i:
+	var cam: Camera3D = root.get_viewport().get_camera_3d()
+	var k: Vector2 = Vector2(tam) / root.get_viewport().get_visible_rect().size
+	var r: Rect2 = Rect2()
+	var primero: bool = true
+	for p in _esquinas_sala():
+		var q: Vector2 = cam.unproject_position(p) * k
+		if primero:
+			r = Rect2(q, Vector2.ZERO)
+			primero = false
+		else:
+			r = r.expand(q)
+	return Rect2i(r).intersection(Rect2i(Vector2i.ZERO, tam))
+
+
+## Los personajes de una sala se ven diminutos desde arriba: la lámina señala sobre la captura dónde empieza cada enemigo (fracciones del recorte).
+var _marcas: Array = []
+
+func _marcar(cid: String, recorte: Rect2i, tam: Vector2i) -> void:
+	var cam: Camera3D = root.get_viewport().get_camera_3d()
+	var k: Vector2 = Vector2(tam) / root.get_viewport().get_visible_rect().size
+	for m in Lamina.enemigos_en(Catalogo.texto_de(cid)):
+		var c: Vector2i = _c((m[1] as Vector2i).x, (m[1] as Vector2i).y)
+		var p: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c) + 0.6)
+		_marcas.append([m[0], (cam.unproject_position(p) * k - Vector2(recorte.position)) / Vector2(recorte.size)])
+
+
 ## Compone la lámina en un SubViewport de 1800 × 720 y la guarda.
 func _componer(cid: String, n: int, e: Dictionary, captura: Image) -> void:
 	var sv: SubViewport = SubViewport.new()
@@ -289,6 +372,7 @@ func _componer(cid: String, n: int, e: Dictionary, captura: Image) -> void:
 	var dib: Dibujo = Dibujo.new()
 	sv.add_child(dib)
 	dib.preparar(e, n, ImageTexture.create_from_image(captura), _tw)
+	dib.marcas = _marcas
 	await avanzar(4)
 	var lam: Image = sv.get_texture().get_image()
 	var ruta: String = ProjectSettings.globalize_path(Lamina.ruta_lamina(cid))
