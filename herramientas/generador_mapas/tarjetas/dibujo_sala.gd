@@ -67,7 +67,7 @@ static func es_enemigo(m: Dictionary, id: String, t: String) -> bool:
 
 static func calidad(par: Dictionary) -> String:
 	var mo: String = String(par.get("modelo", ""))
-	return mo if mo == "epico" or mo == "legendario" else "comun"
+	return mo if ["raro", "epico", "legendario"].has(mo) else "comun"
 
 
 static func _letra(m: Dictionary, x: int, y: int) -> String:

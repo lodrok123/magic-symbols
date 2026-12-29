@@ -29,6 +29,8 @@ const NOMBRE: Dictionary = {
 
 
 static func color_calidad(cal: String) -> Color:
+	if cal == "raro" and not Objetos_.CALIDADES.has("raro"):
+		return Color(0.30, 0.68, 1.0)
 	return Objetos_.CALIDADES.get(cal, Objetos_.CALIDADES["comun"])["color"]
 
 
@@ -135,7 +137,7 @@ static func medallon(ci: CanvasItem, que: String, c: Vector2, r: float) -> void:
 	icono(ci, que, c, r * 0.6, Color.WHITE, col)
 
 
-## El tesoro, con un CONTORNO distinto por rareza: común, aro sencillo · épico, hexágono doble · legendario, estrella de ocho puntas. "" = sin cofre.
+## El tesoro, con un CONTORNO distinto por rareza: común, aro sencillo · raro, rombo · épico, hexágono doble · legendario, estrella de ocho puntas. "" = sin cofre.
 static func cofre(ci: CanvasItem, cal: String, c: Vector2, r: float) -> void:
 	if cal == "":
 		ci.draw_arc(c, r * 0.9, 0.0, TAU, 32, Color(TENUE, 0.6), 2.0, true)
@@ -151,6 +153,10 @@ static func cofre(ci: CanvasItem, cal: String, c: Vector2, r: float) -> void:
 				p.append(c + Vector2(cos(a), sin(a)) * r * (1.12 if k % 2 == 0 else 0.84))
 			ci.draw_colored_polygon(p, col)
 			ci.draw_circle(c, r * 0.72, oscuro, true, -1.0, true)
+		"raro":
+			for f2 in [[1.18, col], [0.98, oscuro]]:
+				var d: float = r * float(f2[0])
+				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -d), c + Vector2(d, 0), c + Vector2(0, d), c + Vector2(-d, 0)]), f2[1])
 		"epico":
 			for f in [[1.05, col], [0.9, oscuro], [0.8, col], [0.68, oscuro]]:
 				var h: PackedVector2Array = PackedVector2Array()

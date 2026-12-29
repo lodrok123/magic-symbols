@@ -13,6 +13,7 @@ const Niveles_ = preload("res://nucleo/niveles.gd")
 const Objetos_ = preload("res://nucleo/objetos.gd")
 const Iconos = preload("res://herramientas/generador_mapas/tarjetas/iconos_tarjetas.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
+const Recompensas = preload("res://herramientas/generador_mapas/tarjetas/recompensas.gd")
 const BotonIcono = preload("res://herramientas/generador_mapas/tarjetas/boton_icono.gd")
 const Lienzo = preload("res://herramientas/generador_mapas/tarjetas/lienzo_tarjetas.gd")
 const DibujoSala = preload("res://herramientas/generador_mapas/tarjetas/dibujo_sala.gd")
@@ -297,7 +298,38 @@ func cofres_de(id: String) -> Array:
 	return res
 
 
+## Los cofres puestos a mano de una sala, en orden (para `Recompensas.clave`).
+func _puestos(cofres: Array) -> Array:
+	return cofres.map(func(c: Dictionary) -> String: return c["id"]).filter(func(c: String) -> bool: return c.begins_with("cofre_m"))
+
+
+## Lo elegido para cada cofre del mapa: {id de pieza: {cal, da}}.
+func _pedidos() -> Dictionary:
+	var res: Dictionary = {}
+	for n in _receta()["nodos"]:
+		var ped: Dictionary = n.get("cofres", {})
+		if ped.is_empty():
+			continue
+		var cofres: Array = cofres_de(String(n["id"]))
+		for c in cofres:
+			var k: String = Recompensas.clave(c["id"], _puestos(cofres))
+			if ped.has(k):
+				res[c["id"]] = ped[k]
+	return res
+
+
+## Escribe en el mapa recién generado las recompensas elegidas (ver recompensas.gd).
+func _aplicar_recompensas() -> void:
+	var ped: Dictionary = _pedidos()
+	if ped.is_empty():
+		return
+	var l: Array = Recompensas.en_lineas(ui._mapa["lineas"], ped)
+	ui._mapa["lineas"] = PackedStringArray(l) if ui._mapa["lineas"] is PackedStringArray else l
+	ui._calcular_iconos()
+
+
 func refrescar() -> void:
+	_aplicar_recompensas()
 	_visto = ui._mapa
 	var r: Dictionary = _receta()
 	var cat: Dictionary = Catalogo.todos()
@@ -391,7 +423,7 @@ func _rehacer_detalle() -> void:
 	var cofres: Array = cofres_de(id)
 	if cofre_sel != "nuevo" and not cofres.any(func(c: Dictionary) -> bool: return c["id"] == cofre_sel):
 		cofre_sel = ""
-		for cal in Generador.ORDEN_COFRES:                            # de entrada, el más valioso
+		for cal in Recompensas.ORDEN:                                 # de entrada, el más valioso
 			for c in cofres:
 				if c["calidad"] == cal:
 					cofre_sel = String(c["id"])
@@ -487,10 +519,8 @@ func _detalle_recompensa(id: String, cofres: Array) -> void:
 			actual = c
 	var clase: String = clase_cofre(cofre_sel)
 	var f: HFlowContainer = _fila()
-	for cal in Generador.ORDEN_COFRES:
-		if clase == "fijo" and cal != actual["calidad"]:
-			continue
-		var b: Button = BotonIcono.crear(cal, "cofre", "Cofre %s" % String(Generador.COFRES[cal]["titulo"]).to_lower(), poner_calidad.bind(id, cal), 56.0, String(Generador.COFRES[cal]["titulo"]))
+	for cal in Recompensas.ORDEN:
+		var b: Button = BotonIcono.crear(cal, "cofre", "Cofre %s" % String(Recompensas.TITULO[cal]).to_lower(), poner_calidad.bind(id, cal), 56.0, Recompensas.TITULO[cal])
 		b.elegido = actual.get("calidad", "") == cal
 		f.add_child(b)
 	if clase == "anadido":
@@ -511,8 +541,8 @@ func _detalle_recompensa(id: String, cofres: Array) -> void:
 			fp.add_child(bp)
 
 
-## De quién es un cofre: "anadido" (puesto a mano), "plantilla" (de un puzle), "fijo" (tesoro, llave, jefe, campamento: el motor no deja
-## quitarlo ni cambiar su rareza, solo el premio) o "".
+## De quién es un cofre: "anadido" (puesto a mano), "plantilla" (de un puzle), "fijo" (tesoro, llave, jefe, campamento: no se
+## quita) o "".
 func clase_cofre(cid: String) -> String:
 	if cid == "" or cid == "nuevo":
 		return ""
@@ -532,29 +562,15 @@ func _da_dicho(claves: Dictionary) -> String:
 
 ## Los premios que se pueden elegir para un cofre: [{premio, titulo, corto, icono, elegido}].
 func premios_de(c: Dictionary) -> Array:
-	var cal: String = c["calidad"]
 	var claves: Dictionary = c["claves"]
-	var clase: String = clase_cofre(c["id"])
-	var res: Array = []
-	if cal == "comun" and clase == "anadido":
-		return [{"premio": "", "titulo": "Un cofre común puesto a mano sortea su premio. Ahora: " + _da_dicho(claves), "corto": "Al azar", "icono": _icono_premio(String(claves.get("da", ""))), "elegido": true}]
-	var pares: Array = []
-	if clase == "plantilla" or clase == "anadido":
-		var ps: Variant = Generador.COFRES[cal]["premios"]
-		for k in ps:
-			pares.append([String(k), String(ps[k]) if ps is Dictionary else _da_dicho({"da": k})])
-	else:
-		for x in ui._gen.premios_posibles(c["id"]):
-			pares.append([String(x["premio"]), String(x["titulo"])])
-	var da: String = String(claves.get("da", ""))
 	var glifo: String = String(claves.get("glifo", ""))
-	var hay: bool = false
-	for p in pares:
-		var si: bool = p[0] == "glifo:" + glifo if glifo != "" else (da == p[0] or (cal == "legendario" and da.ends_with("+" + p[0])))
-		hay = hay or si
-		res.append({"premio": p[0], "titulo": p[1], "corto": _corto(p[0]), "icono": _icono_premio(p[0]), "elegido": si})
-	if not hay and _da_dicho(claves) != "":
-		res.push_front({"premio": "=", "titulo": "Lo que da ahora: " + _da_dicho(claves), "corto": _corto(da), "icono": _icono_premio(da), "elegido": true})
+	var ahora: String = "glifo:" + glifo if glifo != "" else String(claves.get("da", ""))
+	var res: Array = []
+	for q in Recompensas.PREMIOS[c["calidad"]]:
+		var t: String = "Glifo «%s»" % Sigils.nombre_visible(String(q).substr(6)) if String(q).begins_with("glifo:") else _da_dicho({"da": q})
+		res.append({"premio": q, "titulo": t, "corto": _corto(q), "icono": _icono_premio(q), "elegido": q == ahora})
+	if not Recompensas.PREMIOS[c["calidad"]].has(ahora) and _da_dicho(claves) != "":
+		res.push_front({"premio": "=", "titulo": "Lo que da ahora: " + _da_dicho(claves), "corto": _corto(ahora), "icono": _icono_premio(ahora), "elegido": true})
 	return res
 
 
@@ -1188,6 +1204,9 @@ func _cambiar_contenido(id: String, campos: Dictionary, que: String) -> bool:
 			for k in ["plantilla", "filtro", "tam", "titulo", "tipo"]:
 				(n as Dictionary).erase(k)
 			(n as Dictionary).merge(campos)
+			for k2 in (n.get("cofres", {}) as Dictionary).keys():  # lo elegido para el cofre del puzle que se va
+				if not String(k2).begins_with("m"):
+					(n["cofres"] as Dictionary).erase(k2)
 	var libres: int = _soltar_puertas(r, id, campos)
 	if not aplicar(r, que, id):
 		return false
@@ -1294,34 +1313,57 @@ func _retocar(f: Callable) -> void:
 
 
 func poner_calidad(id: String, cal: String) -> void:
-	match clase_cofre(cofre_sel):
-		"":
-			_cofre_nuevo(id, cal)
-		"anadido":
-			_retocar(func() -> void: ui._editar_cofre(_indice_anadido(cofre_sel), cal, ""))
-		"plantilla":
-			var ps: Variant = Generador.COFRES[cal]["premios"]
-			_claves_cofre(cal, String(ps.keys()[0]) if ps is Dictionary else String(ps[0]))
+	if clase_cofre(cofre_sel) != "":
+		_elegir_recompensa(id, cal, Recompensas.PREMIOS[cal][0])
+	elif _cofre_nuevo(id):
+		refrescar()
+		_elegir_recompensa(id, cal, Recompensas.PREMIOS[cal][0], true)
 	refrescar()
 
 
-func poner_premio(_id: String, premio: String) -> void:
-	if premio == "=" or premio == "":
+func poner_premio(id: String, premio: String) -> void:
+	if premio == "=" or premio == "" or clase_cofre(cofre_sel) == "":
 		return
-	match clase_cofre(cofre_sel):
-		"anadido":
-			_retocar(func() -> void: ui._editar_cofre(_indice_anadido(cofre_sel), DibujoSala.calidad(ui._lineas_id[cofre_sel]["claves"]), premio))
-		"plantilla":
-			_claves_cofre(DibujoSala.calidad(ui._lineas_id[cofre_sel]["claves"]), premio)
-		_:
-			_retocar(func() -> void: ui._poner_premio(cofre_sel, premio))
+	_elegir_recompensa(id, DibujoSala.calidad(ui._lineas_id[cofre_sel]["claves"]), premio)
 	refrescar()
+
+
+## Apunta en la receta lo que da el cofre elegido. `mismo_paso`: se deshace junto con lo anterior (poner el cofre).
+func _elegir_recompensa(id: String, cal: String, premio: String, mismo_paso: bool = false) -> void:
+	var r: Dictionary = _receta().duplicate(true)
+	var n: Dictionary = _nodo_de(r, id)
+	var ped: Dictionary = n.get("cofres", {})
+	ped[Recompensas.clave(cofre_sel, _puestos(cofres_de(id)))] = {"cal": cal, "da": premio}
+	n["cofres"] = ped
+	var pasos: Array = (ui._deshacer as Array).duplicate()
+	ed._aplicar(r, "cambiar una recompensa")
+	ui._regenerar()
+	if mismo_paso:
+		ui._deshacer = pasos
 
 
 func quitar_cofre() -> bool:
 	if clase_cofre(cofre_sel) != "anadido":
 		return false
+	var id: String = lienzo.sel
+	var puestos: Array = _puestos(cofres_de(id))
+	var i: int = puestos.find(cofre_sel)
 	_retocar(func() -> void: ui._quitar_anadido(_indice_anadido(cofre_sel)))
+	var r: Dictionary = _receta().duplicate(true)
+	var n: Dictionary = _nodo_de(r, id)
+	if n.has("cofres") and i >= 0:                               # los de detrás corren un puesto
+		var ped: Dictionary = n["cofres"]
+		ped.erase("m%d" % i)
+		for k in range(i + 1, puestos.size()):
+			if ped.has("m%d" % k):
+				ped["m%d" % (k - 1)] = ped["m%d" % k]
+				ped.erase("m%d" % k)
+		if ped.is_empty():
+			n.erase("cofres")
+		var pasos: Array = (ui._deshacer as Array).duplicate()
+		ed._aplicar(r, "quitar un cofre")
+		ui._regenerar()
+		ui._deshacer = pasos
 	cofre_sel = ""
 	refrescar()
 	return true
@@ -1332,25 +1374,6 @@ func _indice_anadido(cid: String) -> int:
 		if String(o["id"]) == cid and o.has("anadido"):
 			return int(o["anadido"])
 	return -1
-
-
-## La rareza y el premio de un cofre de plantilla: retoque de su pieza.
-func _claves_cofre(cal: String, premio: String) -> void:
-	var cid: String = cofre_sel
-	var pm: Dictionary = (ui._dic_par("piezas_mano") as Dictionary).duplicate(true)
-	var e: Dictionary = pm.get(cid, {})
-	var cl: Dictionary = e.get("claves", {})
-	cl["modelo"] = "" if cal == "comun" else cal
-	cl["glifo"] = premio.substr(6) if premio.begins_with("glifo:") else ""
-	if cal == "legendario":
-		cl["da"] = String(Generador.COFRES[cal]["da"]) + ("" if premio.begins_with("glifo:") else "+" + premio)
-	else:
-		cl["da"] = premio
-	e["claves"] = cl
-	pm[cid] = e
-	var motivo: Array = [""]
-	_retocar(func() -> void: motivo[0] = ui._probar_retoque(func() -> void: ui._poner_par("piezas_mano", pm), "pieza", cid))
-	decir("" if motivo[0] == "" else "Ese premio no vale: " + motivo[0], Iconos.AVISO)
 
 
 ## Las casillas libres de una sala, de la más céntrica a la más apartada (las del puzle, al final).
@@ -1378,11 +1401,10 @@ func _casillas_libres(id: String) -> Array:
 
 
 ## Pone un cofre en la sala, en la casilla libre más céntrica (fuera del puzle si puede). Si el motor no le encuentra sitio dentro de la sala, no se pone.
-func _cofre_nuevo(id: String, cal: String) -> bool:
-	var premio: String = "" if cal == "comun" else String((Generador.COFRES[cal]["premios"] as Dictionary).keys()[0])
+func _cofre_nuevo(id: String) -> bool:
 	var n: int = (ui._anadidos as Array).size()
 	for c in _casillas_libres(id).slice(0, 6):
-		if _poner_uno(id, func() -> void: ui._anadir_cofre(cal, premio, c), n):
+		if _poner_uno(id, func() -> void: ui._anadir_cofre("comun", "", c), n):
 			for o in ui._mapa["objetos"]:
 				if int(o.get("anadido", -1)) == n:
 					cofre_sel = String(o["id"])
@@ -1493,6 +1515,7 @@ func _deshacer(otra_vez: bool) -> void:
 
 ## El concepto entero en un diccionario: lo que se ve en las tarjetas (salas, notas, enemigos, cofres, pasos) y el .txt del mapa tal como se exportaría, para poder abrirlo igual.
 func concepto() -> Dictionary:
+	_aplicar_recompensas()
 	var salas: Array = []
 	for t in lienzo.tarjetas:
 		var id: String = t["id"]
@@ -1506,7 +1529,7 @@ func concepto() -> Dictionary:
 				if DibujoSala.es_enemigo(ui._mapa, p["id"], p["tipo"]):
 					d["enemigos"][String(p["tipo"])] = int(d["enemigos"].get(String(p["tipo"]), 0)) + 1
 			for c in cofres_de(id):
-				d["cofres"].append({"rareza": c["calidad"], "da": String((c["claves"] as Dictionary).get("da", ""))})
+				d["cofres"].append({"rareza": c["calidad"], "da": ("glifo:" + String(c["claves"]["glifo"])) if (c["claves"] as Dictionary).has("glifo") else String((c["claves"] as Dictionary).get("da", ""))})
 		salas.append(d)
 	var pasos: Array = lienzo.enlaces.map(func(e: Dictionary) -> Dictionary: return {"de": e["de"], "a": e["a"], "cierre": e["cierre"], "abre": e["abre"]})
 	return {"nivel": String(ui._par["nombre"]), "apuntes": String(_receta().get("notas", "")), "salas": salas, "pasos": pasos,
@@ -1564,10 +1587,25 @@ func _notification(que: int) -> void:
 ## Juega lo que se ve en una copia temporal (la borra la herramienta): el nivel del juego no se toca.
 func _probar() -> void:
 	guardar()
+	var ped: Dictionary = _pedidos()
 	for id in _info:
 		if _info[id]["tipo"] == "inicio" and not (_info[id]["sala"] as Dictionary).is_empty():
-			ui._jugar_desde(int(_info[id]["sala"]["id"]))
-			decir(ui._estado.text)
+			var j: Dictionary = ui._preparar_jugar_desde(int(_info[id]["sala"]["id"]))
+			if not bool(j["ok"]):
+				decir("No se puede jugar: " + String(j["error"]), Iconos.AVISO)
+				return
+			_recompensas_en_archivo(String(j["mapa"]), ped)
+			if OS.create_process(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), String(j["escena"])]) <= 0:
+				decir("No se pudo abrir el juego.", Iconos.AVISO)
+				return
+			decir("Jugando una copia temporal: el nivel del juego no se toca.")
+
+
+static func _recompensas_en_archivo(ruta: String, ped: Dictionary) -> void:
+	var l: Array = Recompensas.en_lineas(FileAccess.get_file_as_string(ruta).split("\n"), ped)
+	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
+	f.store_string("\n".join(PackedStringArray(l)))
+	f.close()
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
