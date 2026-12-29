@@ -886,7 +886,7 @@ func _partida_rebote() -> void:
 func _partida_buscar() -> void:
 	lanzador.tinta = null
 	var tabla: Dictionary = await _tabla_corriendo(false)
-	# Para cada puesto de salida, la casilla en la que más veces le da DE ENTRE las que él ve desde allí: si no la ve, no tira, no cambia de puesto y no se le puede cazar corriendo.
+	# Para cada puesto de salida, la casilla en la que más veces le da DE ENTRE las que él ve desde allí: si no la ve no tira, y solo cambia de puesto una vez (`T_SIN_VERLA`).
 	var sitios: Dictionary = {}
 	for i in _puestos.size():
 		var cuenta: Dictionary = {}

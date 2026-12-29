@@ -19669,3 +19669,13 @@ Pablo: «mide la sala sala_hondero_1». Esa sala no está guardada en el portát
 - **Partidas automáticas:** quemar 39 s, 40 de tinta y sin daño; Buscar 79 s, 80 de tinta y 84 de vida perdida; Rebote 99 s, 88 de tinta y sin daño. Los segundos cambiaron mucho al ir corrigiendo el autómata (Rebote, de 72 a 154 s y una vez sin matarlo en 169; Buscar solo lo mató con la última versión); quemar fue la más barata en tinta en todas.
 - **Hueco:** `_puede_tirar` pide que el hondero esté en pantalla, y sin tirar tampoco cambia de puesto. Con ella en (23,14) del mapa y él en un extremo, ni tira ni se mueve; desde (19,13) se le da con Rebote en el centro sin que él pueda contestar. Sin tocar: decide Pablo.
 - **Sin probar:** una sala guardada de verdad, una sin setos o con más enemigos. **SIN JUGAR**: todo son medidas automáticas.
+
+## 29/12/2026 · El hondero cambia de puesto si no la ve
+
+Pablo: «Que cambie de puesto. Si pasa unos segundos sin verte, corre a otro puesto; no toco la sala».
+
+- **Qué cambia:** si lleva `T_SIN_VERLA` (3 s) esperando con ella fuera de pantalla y a menos de `ALCANCE`, corre al puesto con cobertura más cercano a ella. No cuenta hasta que la ha visto una vez.
+- **Por qué una sola carrera cada vez que la pierde:** sin ese tope, con el puesto del centro quemado y ella en medio, corría de un extremo a otro sin tirar nunca, y las partidas automáticas de Buscar y de quemar dejaban de acabar.
+- **Lo que queda:** en ese mismo caso (centro quemado, ella en medio) corre una vez y se queda esperando fuera de pantalla.
+- **Pruebas:** 0 fallos en `prueba_hondero` (partes 1 a 4, con el caso nuevo 3b), `prueba_editor_salas` y `prueba_compila`. Partidas: Rebote 84 s, Buscar 106 s, quemar 41 s (antes 94, 103 y 49).
+- **SIN JUGAR.** `tools\probar_hondero.cmd`: ponte en el centro, pegada a los setos, cuando él esté en un extremo.

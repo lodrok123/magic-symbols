@@ -42,6 +42,7 @@ func _escenario() -> void:
 	if parte == 0 or parte == 2:
 		await _caso_dano()
 		await _caso_puestos()
+		await _caso_sin_verla()
 		await _caso_interrumpido()
 	if parte == 0 or parte == 3:
 		await _caso_recta()
@@ -183,6 +184,41 @@ func _caso_puestos() -> void:
 func _cambio(motivo: String, antes: int, info: String) -> void:
 	var lista: Array = eventos("hondero_cambia")
 	_ok("3. cambia de puesto por %s" % motivo, lista.size() > antes and ia.ultimo_motivo == motivo, "%s · motivo «%s»" % [info, ia.ultimo_motivo if lista.size() > antes else "ninguno"])
+
+
+## Ella en el centro, pegada a los setos: los puestos de los lados le quedan fuera de pantalla. Él no se queda parado: va al más cercano a ella y le tira.
+func _caso_sin_verla() -> void:
+	var c := Vector2i(9, 6)
+	for i in [0, 2]:
+		await _reinicio(PUESTOS[i], c)
+		ia._visto = false
+		ia._sin_verla = 0.0
+		var n: int = eventos("hondero_cambia").size()
+		await avanzar(int((Hondero.T_SIN_VERLA + 2.0) * FPS))
+		_ok("3b. puesto %s, sin haberla visto nunca: no se mueve" % PUESTOS[i], not g._en_pantalla() and eventos("hondero_cambia").size() == n, "en pantalla: %s" % g._en_pantalla())
+		ia._visto = true
+		var lanzadas: int = ia.lanzadas
+		var s: float = await _esperar(func() -> bool: return eventos("hondero_cambia").size() > n, 8.0)
+		_cambio("sin_verla", n, "a los %.1f s, a %s" % [s, ia.destino])
+		_ok("3b. va al puesto del centro, el más cercano a ella", ia.destino == PUESTOS[1], str(ia.destino))
+		s = await _esperar(func() -> bool: return ia.lanzadas > lanzadas, 12.0)
+		_ok("3b. y desde allí le tira", ia.lanzadas > lanzadas, "a los %.1f s de salir" % s)
+	# Viéndola no lo usa: agota sus tiros.
+	await _reinicio(PUESTOS[1], Vector2i(9, 8))
+	var antes: int = eventos("hondero_cambia").size()
+	await _esperar(func() -> bool: return eventos("hondero_cambia").size() > antes, 14.0)
+	_ok("3b. a la vista no cambia por eso", ia.ultimo_motivo == "tiros", ia.ultimo_motivo)
+	# Sin el puesto del centro (setos quemados) tampoco se queda parado.
+	await _reinicio(PUESTOS[0], c)
+	ia._visto = true
+	Terreno3D.liberar_celda(Vector2i(9, 4))
+	antes = eventos("hondero_cambia").size()
+	await _esperar(func() -> bool: return eventos("hondero_cambia").size() > antes, 8.0)
+	_ok("3b. sin el puesto del centro corre al otro extremo", ia.ultimo_motivo == "sin_verla" and ia.destino == PUESTOS[2], "%s a %s" % [ia.ultimo_motivo, ia.destino])
+	antes = eventos("hondero_cambia").size()
+	await avanzar(int((Hondero.T_SIN_VERLA + 6.0) * FPS))
+	_ok("3b. y allí espera: no corre de un extremo a otro sin parar", ia.puesto == PUESTOS[2] and eventos("hondero_cambia").size() == antes, "puesto %s, %d cambios más" % [ia.puesto, eventos("hondero_cambia").size() - antes])
+	Terreno3D.bloquear_celda(Vector2i(9, 4))
 
 
 # --- 4. Interrumpido ---------------------------------------------------------------------------------------------------
