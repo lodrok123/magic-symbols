@@ -19659,3 +19659,13 @@ Pablo, tras probar el plano de letras: «Quiero algo mas visual podemos ajustar 
 - **Medido:** Flecha+Rebote rebota en las paredes `#` en Bosque y en Ruinas (con la mira del juego, no con tiros). Con la cámara de serie de los niveles exportados el hondero queda fuera de pantalla y no tira: el mapa donde vaya necesita `camara_a`.
 - **Pruebas:** 0 fallos en `prueba_editor_salas` (nueva, 114), `compila`, `generador_plantillas`, `generador_fases`, `reintento_jefes`, `logica_sala` y `gond_cebo`. Igual que antes del cambio: `generador_regresion` 8 (cuarentena, MS-302), `generador_ui` 3 y `generador_retoques` 6 (cuatro, por no haber openpyxl en el portátil o depender de él). Ajeno: `prueba_sala_cerrada` da 1 y 5 SCRIPT ERROR por `presentacion/brocal_piedra_3d.gd:22`.
 - **SIN JUGAR.** Probado por código y con capturas, no con clics de ratón reales. La lámina se ha mirado solo en Bosque. `tools\hacer_laminas.cmd` (plano de letras) se queda, pero este lo sustituye en la práctica.
+
+## 29/12/2026 · Medida de la sala del hondero (sala de partida del editor)
+
+Pablo: «mide la sala sala_hondero_1». Esa sala no está guardada en el portátil: se ha medido la de partida del editor, que se abre con ese nombre.
+
+- **Qué hay nuevo:** `herramientas/medir_sala_hondero.gd`. Sirve para cualquier sala guardada (`sala=<id>`) y para la de partida (`sala=base`), una forma por proceso. No toca el juego.
+- **Medido en la sala de partida:** la flecha recta y el haz no le dan en ningún puesto. Flecha + Rebote le da en los tres (ventana de 16°, 11° y 16° en la mejor casilla). Flecha + Buscar le da 20 de 24 veces corriendo y ninguna parado. Una flecha quema los tres setos en 4,2 s, le quita el puesto del centro y deja tiro recto a los tres.
+- **Partidas automáticas:** quemar 39 s, 40 de tinta y sin daño; Buscar 79 s, 80 de tinta y 84 de vida perdida; Rebote 99 s, 88 de tinta y sin daño. Los segundos cambiaron mucho al ir corrigiendo el autómata (Rebote, de 72 a 154 s y una vez sin matarlo en 169; Buscar solo lo mató con la última versión); quemar fue la más barata en tinta en todas.
+- **Hueco:** `_puede_tirar` pide que el hondero esté en pantalla, y sin tirar tampoco cambia de puesto. Con ella en (23,14) del mapa y él en un extremo, ni tira ni se mueve; desde (19,13) se le da con Rebote en el centro sin que él pueda contestar. Sin tocar: decide Pablo.
+- **Sin probar:** una sala guardada de verdad, una sin setos o con más enemigos. **SIN JUGAR**: todo son medidas automáticas.
