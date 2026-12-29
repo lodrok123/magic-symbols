@@ -34,7 +34,7 @@ FORMATO DE tanda.json (UTF-8)
         `paso` y `premio` son opcionales: sirven para saber si al premio se llega. Sin `paso`, «no se pasa» o «no se pisa» en el
         texto vale "no", el icono reja vale "abrible" y lo demás "si".
     "textos": [["Qué enseña", ["línea", "línea"]]],        hasta 4 bloques [título, líneas]
-    "flechas": [{"de": [4,4], "a": [3,2], "color": "naranja", "que": "plantar el fuego"}],   casillas [columna, fila] desde 0
+    "flechas": [{"de": [4,4], "a": [3,2], "color": "naranja", "que": "plantar el fuego"}],   casillas [columna, fila] desde 0; valen decimales (un rebote en una cara)
         color: naranja | rojo | azul | gris | verde | morado | "#rrggbb" | [r,g,b]
     "objetivo": "...", "antes": "...", "solucion": "...",
     "fallo": "Qué enseña fallar.",
@@ -202,7 +202,8 @@ def etapas():
         kit[m.group(1)] = {k: comillas((re.search(r'"%s": \[([^\]]*)\]' % k, m.group(2)) or [None, ""])[1]) for k in ("sellos", "glifos")}
     sub = dict(re.findall(r'"(\w+)": "(\w+)"', buscar_re(r"^const SUBNIVELES: Dictionary = \{(.*?)\}", niv, "Niveles.SUBNIVELES").group(1)))
 
-    lan = leer("magia/lanzador_3d.gd")
+    # 29/12: el lanzador va en capas (magia/lanzador/)
+    lan = leer("magia/lanzador/lanzador_datos.gd") + "\n" + leer("magia/lanzador/lanzador_progresion.gd")
     base = int(buscar_re(r"^const HUECOS_RUTA_DEMO: int = (\d+)", lan, "HUECOS_RUTA_DEMO").group(1))
     m = buscar_re(r"minimo_huecos_ruta = (\d+) if ruta and [^\[\n]*\[([^\]]*)\]", lan, "minimo_huecos_ruta")
     minimo, con_minimo = int(m.group(1)), set(comillas(m.group(2)))
@@ -266,7 +267,7 @@ def etapas():
             notas.append("hay jefe elemental, pero no sé deducir qué hueco da: ver docs/RUTA_DEMO.md, líneas %s"
                          % ", ".join(map(str, lineas_ruta("hueco") or ["?"])))
         if nivel not in con_minimo and huecos > base and minimo > base:
-            notas.append("%s no está en la lista de mínimos de lanzador_3d.gd: los %d huecos vienen del engarce guardado; abierto suelto da %d" % (nivel, huecos, base))
+            notas.append("%s no está en la lista de mínimos de lanzador_progresion.gd: los %d huecos vienen del engarce guardado; abierto suelto da %d" % (nivel, huecos, base))
         for clase in tengo:
             tengo[clase].update(durante[clase])
         huecos = despues
@@ -275,7 +276,7 @@ def etapas():
 
 
 def texto_etapas(et):
-    lin = ["ETAPAS DE LA RUTA (leído de nucleo/niveles.gd, magia/lanzador_3d.gd y los mapas; «ganado durante» supone que se abre el cofre)"]
+    lin = ["ETAPAS DE LA RUTA (leído de nucleo/niveles.gd, magia/lanzador/ y los mapas; «ganado durante» supone que se abre el cofre)"]
 
     def de_cofre(d):
         return ", ".join("%s%s" % (nombre_glifo(x), " (si abrió su cofre)" if o.startswith("cofre") else "") for x, o in d.items())
@@ -681,7 +682,7 @@ def comprobar(datos):
                 color_css(f.get("color", "naranja"), " en una flecha")
                 for k in ("de", "a"):
                     c = f.get(k)
-                    if not (isinstance(c, list) and len(c) == 2 and dibujable and 0 <= c[1] < len(filas) and 0 <= c[0] < len(filas[c[1]])):
+                    if not (isinstance(c, list) and len(c) == 2 and dibujable and 0 <= c[1] <= len(filas) - 1 and 0 <= c[0] <= len(filas[int(c[1])]) - 1):
                         err("flecha con «%s» fuera del plano: %r" % (k, c))
                         dibujable = False
         except Fallo as e:

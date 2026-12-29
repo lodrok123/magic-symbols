@@ -1,0 +1,29 @@
+; catalogo esquina_nicho
+; titulo Las dos antorchas del nicho
+; tipo premio
+; necesita fuego+haz+rebote
+; validacion pendiente
+;  29/12/2026 · Medida para la tanda haz_dos_casillas con el haz de 2 casillas. NO está en el catálogo ni montada: espera la revisión de Pablo.
+;  Medir: tools\gd_claude.ps1 comprobar_puzles_agua -Extra "esquina_nicho +corto +catalogo=<ruta absoluta de esta carpeta>"
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 8:4 con linea_x+rebote desde 3:2 | espera luces todos | max 3 | abre cofre
+; prueba solucion B: golpe fuego 5:2 con linea_x+raido desde 3:2 | espera luces todos | max 3
+; prueba solucion C: golpe fuego 5:2 con flecha+raido desde 1:2 | espera luces todos | max 3
+; prueba solucion D: golpe fuego 9:4 con linea_x+rebote desde 2:2 | espera luces todos | max 3
+; prueba nada_haz: golpe fuego 6:2 con linea_x+linea_x+linea_x desde 3:2 | nunca luces todos | durante 2
+; prueba nada_flecha_rebote: golpe fuego 8:4 con flecha+rebote desde 3:2 | nunca luces todos | durante 2
+##########
+#...######
+#....TT###
+#...######
+#...######
+..........
+; muros_ruina 4 0 9 5
+; pieza mv0 decorado 4 2 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza ba brasero 5 2 dura=1 modelo=pared
+; pieza bb brasero 6 2 dura=1 modelo=pared
+; pieza luces contador 3 5 de=5,2+6,2 modelo=totem
+; pieza cofre cofre 1 1 aparece_si=luces.todos abierto=$NIVEL.$ID.cofre da=oro:60+pocion:1

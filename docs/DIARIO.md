@@ -19882,3 +19882,17 @@ Pablo: «Vamos a crear el plan de acción de la demo […] Analizalo y dime si a
 - **Sin comprobar:** qué enemigos tiene hoy la cueva de la ruta y si los Gatipedros están en ella; el plan lo deja como tarea de la Entrega II.
 - **Pruebas:** ninguna; solo documentos.
 - **Tablero:** MS-1119 en «Para revisar».
+
+## 29/12/2026 · El haz se queda en 2 casillas: láminas de las dos salas que se rompen (sin encender)
+
+Pablo, tras jugar Haz + Rebote: «2 casillas / Dibujo los puzles que se rompen para que los valides; no lo enciendo hasta entonces».
+
+- **Qué cambia:** tanda `docs/conceptos/haz_dos_casillas` con dos láminas. `Hechizo.HAZ_CORTO` sigue apagado y no se ha montado nada. Las plantillas medidas están en `medido/`, fuera del catálogo.
+- **Lámina 1, «Las cuatro antorchas del tronco»:** dos y dos con un hueco en medio, y arden 3 s en vez de 2. **Lámina 2, «Las tres antorchas de la esquina»:** dos antorchas en un nicho estrecho tras un murete. Las dos caben en la sala de hoy.
+- **Medidas las 16 plantillas de la ruta con haz, con el haz a 2:** solo esas dos pierden todas sus soluciones escritas. Corrige lo dicho antes hoy: la del tronco no quedaba «sin salida», el 28/12 se midió que sale con Flecha + 2 Muros.
+- **Al encenderlo hay que:** reescribir las líneas `; prueba` que disparan el haz desde lejos en `gs_dos_tomas` A, `gs_cubo` A, `gs_barca` B, `gs_tres_pilas` B, `dos_riegos` A y `gt_cocinas` A y C (acercándose sí salen); saber que `b1_antorcha_oculta` y `gs_acequia` pierden la vía del haz y salen con otros hechizos; mirar el caso 17 de `prueba_canouro_jefe_glifos` (el haz daña al jefe, pero no llega a la antorcha de detrás); y acercar el tiro en `prueba_gondemunde_peleas -- guardia`, que dispara agua + haz desde 3 casillas. `glifos_cueva`, `xiganton_cueva_ruta` y `final_gondemunde`: 0 fallos con el haz corto.
+- **Lo flojo de las láminas:** en la 1, cuatro flechas muy seguidas desde varias páginas (2,4 s) también valen. En la 2, el Pulso la abre más fácil que el Rebote.
+- **Trampa:** el Muro y el toque de fuego no encienden una antorcha de pared (`modelo=pared`), sí un brasero de pie. La Flecha, el Haz y Flecha + Pulso, sí.
+- **Herramientas:** `comprobar_puzles_agua` admite `+corto`. `tanda_puzles.py` vuelve a leer los huecos de la ruta (el lanzador va en capas) y admite decimales en las flechas del dibujo; su prueba espera ya que en la cueva se entre solo con flecha (28/12).
+- **Pruebas:** 0 fallos en `prueba_tanda_puzles.py` (73), `prueba_compila` y las dos plantillas nuevas. Ajeno: `gt_vigas` falla igual con el haz de hoy (tarjeta nueva en «Por hacer»).
+- **SIN JUGAR.** Se revisa en `tools\revisar_conceptos_haz_dos_casillas.cmd`.

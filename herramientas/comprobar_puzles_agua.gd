@@ -7,6 +7,7 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##   ... -- gotera_copia +catalogo=C:/ruta/a/una/carpeta/
 ##       28/12: medir una plantilla que aún no está en el juego. Lee las plantillas de esa carpeta (absoluta o res://) EN VEZ DEL catálogo de siempre,
 ##       así que allí tienen que estar todas las que se quieran medir. Sin la opción, el catálogo del juego. La heredan las herramientas que extienden esta.
+##   ... -- gs_cubo +corto       29/12: con el haz corto (`Hechizo.HAZ_CORTO`, 2 casillas) encendido en esta pasada. También la heredan.
 ## Imprime una línea OK/FALLO por plantilla × solución × ancho con el TIEMPO medido y, al final, una tabla resumen plantilla × solución × ancho. Sale con código 1 si algo falla.
 ##
 ## FORMATO (líneas de comentario de la plantilla, que el generador ignora; documentado también en `catalogo_puzles.gd`):
@@ -99,10 +100,14 @@ func _escenario() -> void:
 	print("TIEMPO DE PARED: %.0f s" % (Time.get_ticks_msec() * 0.001 - t0))
 
 
-## `+catalogo=<carpeta>` (cabecera): cambia la carpeta de la que se leen las plantillas. Devuelve los argumentos sin esa opción.
+## `+catalogo=<carpeta>` (cabecera): cambia la carpeta de la que se leen las plantillas; `+corto` enciende el haz corto. Devuelve los argumentos sin esas opciones.
 func _catalogo_aparte(args: PackedStringArray) -> PackedStringArray:
 	var resto := PackedStringArray()
 	for a in args:
+		if a == "+corto":
+			Hechizo.HAZ_CORTO = true
+			print("INFO  haz corto encendido en esta pasada")
+			continue
 		if not a.begins_with("+catalogo="):
 			resto.append(a)
 			continue

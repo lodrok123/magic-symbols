@@ -71,8 +71,8 @@ const SUBNIVELES: Dictionary = {"GondTorre": "Ruinas_01"}
 """)
     escribir(r / "nucleo/repertoire.gd", 'const GLIFOS_FUERA_DE_DEMO: PackedStringArray = ["barrera", "altura", "levitacion"]\n')
     escribir(r / "nucleo/hechizo.gd", "const MAX_GLIFOS: int = 6\n")
-    escribir(r / "magia/lanzador_3d.gd", """const HUECOS_RUTA_DEMO: int = 2
-\tMejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "PuestoLeonardo", "CuevaCanouro", "Ruinas_01"] else 0
+    escribir(r / "magia/lanzador/lanzador_datos.gd", "const HUECOS_RUTA_DEMO: int = 2\n")
+    escribir(r / "magia/lanzador/lanzador_progresion.gd", """\tMejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "PuestoLeonardo", "CuevaCanouro", "Ruinas_01"] else 0
 """)
     escribir(r / "laboratorios/lab_revision_conceptos.gd", 'const REC: Dictionary = {"aceptar": "aceptado", "cambiar": "cambiar", "rechazar": "rechazado"}\n')
     escribir(r / "docs/DECISIONES_VIGENTES.md", "- **Fuera de la ruta** (criba): `rele_braseros` y `dragon_brasero`. No volver a ponerlos.\n")
@@ -307,8 +307,9 @@ def probar_de_verdad(tmp):
     codigo, s = orden("etapas")
     ok("etapas lee el proyecto de verdad", codigo == 0 and all(("\n%s · " % e) in s for e, _ in tp.ETAPAS), s)
     et = tp.etapas()
-    ok("en la cueva de verdad se entra con fuego, flecha y haz", "fuego" in et["cueva"]["entrar"]["sellos"]
-       and {"flecha", "haz"} <= set(et["cueva"]["entrar"]["glifos"]), et["cueva"])
+    # 28/12 (Pablo): «entras a la cueva de terrafina con flecha y consigues haz y muro en la cueva»
+    ok("en la cueva de verdad se entra con fuego y flecha, y dentro se ganan haz y muro", "fuego" in et["cueva"]["entrar"]["sellos"]
+       and set(et["cueva"]["entrar"]["glifos"]) == {"flecha"} and {"haz", "muro"} <= set(et["cueva"]["durante"]["glifos"]), et["cueva"])
     orden("nueva", "ejemplo", "Ensayo")
     codigo, s = orden("comprobar", "ejemplo")
     ok("el ejemplo de nueva vale con las reglas de hoy", codigo == 0 and "0 errores, 0 avisos" in s, s)

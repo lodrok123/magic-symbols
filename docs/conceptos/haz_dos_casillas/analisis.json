@@ -1,0 +1,26 @@
+{
+ "fecha": "2026-12-29",
+ "autor": "Claude",
+ "titulo": "El haz de 2 casillas: dos salas del Bosque 01",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Con el haz a 2 casillas, de los puzles de la ruta que usan haz solo estos dos pierden todas sus soluciones previstas. Cada sala conserva su tamaño y su premio. Plano de arriba en casillas; esquema, no el aspecto final. Medido en simulación con el haz corto, sin jugar. El haz corto sigue apagado hasta que los valides.",
+ "puzles": {
+  "tronco_hueco": {
+   "existe": "Todo: las antorchas, el tótem y el cofre. Es mover dos antorchas una casilla, correr el tótem y el cofre, y subir el tiempo de 2 a 3 s. Cabe en la misma sala.",
+   "falta": "Nada por construir.",
+   "riesgo": "El haz tarda 2 s en recargar y las antorchas duran 3: con una sola página queda algo menos de 1 s de margen, justo si hay que girarse y apuntar. Con varias páginas de Flecha y tirando muy seguido (cuatro tiros en 2,4 s) también sale.",
+   "mejora": "Si al jugarlo va justo, subir a 3,5 s; a cambio, las flechas seguidas lo tendrían más fácil.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "esquina_nicho": {
+   "existe": "Todo: las antorchas, el murete, el tótem y el cofre. Es rehacer los muros del rincón y quitar una antorcha. Cabe en la misma sala.",
+   "falta": "Nada por construir.",
+   "riesgo": "El Rebote ya no es obligatorio: con Pulso sale más fácil, porque no hay que apuntar torcido. El Haz + Rebote sale desde la casilla de la ventana, con unos 15 grados de margen en total según el cálculo del plano; desde la de detrás también, pero casi sin margen.",
+   "mejora": "Si quieres que enseñe solo el Rebote, habría que separar más las antorchas para que el Pulso no llegue. Es una idea, sin medir.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  }
+ }
+}
