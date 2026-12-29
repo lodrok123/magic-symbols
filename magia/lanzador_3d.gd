@@ -745,6 +745,8 @@ static func progresion(nombre: String) -> Dictionary:
 		if not h.is_empty():
 			p["sellos"] = h["sellos"]
 			p["glifos"] = h["glifos"]
+			if int(h.get("paginas", 0)) > 0:
+				p["paginas"] = int(h["paginas"])       # 29/12: la ruta dice cuántas páginas hay desde cada nivel (la cuarta, cerca del final)
 		p["capacidad"] = CAPACIDAD_RUTA_DEMO
 		p["glifos_por_pagina"] = HUECOS_RUTA_DEMO
 		return p
@@ -760,6 +762,9 @@ static func aplicar_progresion(nombre: String) -> String:
 	var clave: String = nombre if ruta or PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
 	var p: Dictionary = progresion(clave)
 	Repertoire.max_pages = int(p["paginas"])
+	# 29/12/2026: en la ruta de la demo las páginas las decide la ruta (`Niveles.HECHIZOS_RUTA`): 3 y, cerca del final, 4. Una hoja de grimorio no adelanta la cuarta
+	# (`Repertoire.tope_paginas`); fuera de la ruta las hojas suman hasta el tope del libro, como dice su tabla.
+	Repertoire.tope_paginas = int(p["paginas"]) if ruta else 0
 	Repertoire.engarce_suma = ruta           # 17/12: en la ruta cada engarce suma un hueco a la base (HUECOS_RUTA_DEMO)
 	# El libro avanzado se gana jugando (cofre → `Repertoire.cambiar_libro`): si ya se tiene, el nivel no lo pisa con su
 	# lámina ni con sus huecos base. Sin esto, una partida cargada con el avanzado volvía al «bosque» al montar el nivel.
@@ -1407,7 +1412,7 @@ func _entrar_modo_lanzar(rapido: bool = false, pagina: int = -1) -> void:
 		_actualizar_raton_rapido()                # ya desde el primer fotograma: un toque corto lanza hacia el ratón de ahora
 		_pintar_marcadores()
 	if _guia != null:
-		_guia.text = ("Suelta [%d] para lanzar · clic derecho o Esc cancela" % (pagina + 1)) if rapido \
+		_guia.text = ("Suelta [%s] para lanzar · clic derecho o Esc cancela" % texto_tecla_de_pagina(pagina)) if rapido \
 			else "Apunta con el ratón · arrastra para dirigir · suelta para lanzar · clic derecho o Esc cancela"
 		_guia.visible = true
 	modo_cambiado.emit(true)

@@ -102,14 +102,24 @@ func _draw() -> void:
 	if caster == null:
 		return
 
-	var total: int = Repertoire.pages_available(caster.PAGES)
+	# 29/12/2026: el HUD enseña las páginas que tienen TECLA, las del capítulo abierto (`Grimorio.capitulo`). Con 4 o menos es lo de siempre; con más, cuatro
+	# pestañas y debajo unos puntos que dicen en qué capítulo se está. Fallo que evita: dieciséis pestañas en fila tapaban media pantalla y solo cuatro se podían pulsar.
+	var disponibles: int = Repertoire.pages_available(caster.PAGES)
+	var grimorio := caster as Grimorio
+	var primera: int = 0
+	var total: int = disponibles
+	if grimorio != null and disponibles > Grimorio.TECLAS_PAGINA:
+		primera = grimorio.capitulo() * Grimorio.TECLAS_PAGINA
+		total = clampi(disponibles - primera, 1, Grimorio.TECLAS_PAGINA)
+	ultimas_paginas = range(primera, primera + total)
 	var lanzador := caster as Lanzador3D
 	var de_combate: bool = lanzador != null and not lanzador.libro_abierto() and not lanzador.fichas_combate.is_empty()
 	var y: float = size.y - 49.0
 	var x0: float = size.x * 0.5 - float(total - 1) * 0.5 * SEPARACION
 
-	for i in range(total):
-		var centro := Vector2(x0 + float(i) * SEPARACION, y)
+	for k_tecla in range(total):
+		var i: int = primera + k_tecla
+		var centro := Vector2(x0 + float(k_tecla) * SEPARACION, y)
 		var k_no: float = 0.0
 		if i == _temblor_i:
 			k_no = clampf(float(_temblor_hasta - Time.get_ticks_msec()) / 1000.0 / _temblor_dur, 0.0, 1.0)
@@ -161,7 +171,9 @@ func _draw() -> void:
 				var k: float = clampf(queda / _destello_dur, 0.0, 1.0)
 				draw_circle(centro, radio * (1.0 + 0.6 * (1.0 - k)), Color(1.0, 0.97, 0.85, 0.55 * k))
 				draw_arc(centro, radio * (1.2 + 0.8 * (1.0 - k)), 0.0, TAU, 32, Color(1.0, 0.97, 0.85, k), 3.0, true)
-		_texto(centro + Vector2(0.0, 28.0), Controles.texto_teclas("pagina_%d" % (i + 1)), TemaInterfaz.TINTA_PERGAMINO, 42.0)
+		_texto(centro + Vector2(0.0, 28.0), Controles.texto_teclas("pagina_%d" % (k_tecla + 1)), TemaInterfaz.TINTA_PERGAMINO, 42.0)
+	if grimorio != null and disponibles > Grimorio.TECLAS_PAGINA:
+		_dibujar_capitulos(Vector2(size.x * 0.5, y + 42.0), grimorio.capitulo(), Grimorio.capitulos())
 
 	# H16: el nombre de la página activa, encima de las pestañas.
 	_dibujar_nombre(caster, Vector2(size.x * 0.5, y - ALTO_NOMBRE))
@@ -177,6 +189,19 @@ func _draw() -> void:
 		if listo > 0.0:
 			draw_arc(c, RADIO * 0.35, -PI * 0.5, -PI * 0.5 + TAU * listo, 24, VELO, RADIO * 0.7, true)
 		_texto(c + Vector2(0.0, 22.0 + RADIO * 0.5), Controles.texto_teclas("voltereta"), TINTA)
+
+
+## 29/12/2026: los puntos de capítulo bajo las pestañas (uno por capítulo, relleno el abierto). Solo con más páginas que teclas.
+var ultimas_paginas: Array = []                   ## los índices de página que pintó la última vez (para las pruebas)
+func _dibujar_capitulos(centro: Vector2, actual: int, n: int) -> void:
+	var paso: float = 11.0
+	var x: float = centro.x - paso * float(n - 1) * 0.5
+	for c in range(n):
+		var p := Vector2(x + paso * float(c), centro.y)
+		if c == actual:
+			draw_circle(p, 3.4, TINTA)
+		else:
+			draw_arc(p, 2.8, 0.0, TAU, 12, TINTA_SUAVE, 1.2, true)
 
 
 func _dibujar_nombre(caster: Node, pos: Vector2) -> void:

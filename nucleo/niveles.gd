@@ -62,9 +62,13 @@ const RUTA_DEMO: Array = [
 ## todo lo de los niveles anteriores más lo suyo (`hechizos_ruta`), así nada desaparece al viajar. Lo que se gana en cofres (`glifo=`, `sello=`) se suma encima, como siempre.
 ## Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Valores de partida = la unión de los kits que tenían estos niveles (demo, proto_bosques, demo_inicio y
 ## canouro_fuego), para que ningún puzle se quede sin su hechizo; la curva de qué se gana dónde se decide al hacer los bosques oficiales.
+## 29/12/2026 (Pablo: «aumentar las páginas disponibles a 4 en la demo cerca del final»): la clave `paginas` dice cuántas páginas tiene el libro DESDE ese nivel
+## (manda la del último nivel que la lleve; sin ninguna, las del kit «demo»). La cuarta llega en el Bosque del Guardabosques, el penúltimo nivel: se estrena con
+## la cabaña a mano y se lleva a la Cueva del Canouro. Para moverla basta cambiar de fila esa clave.
 const HECHIZOS_RUTA: Dictionary = {
 	"Cueva_Terrafina": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
 	"BosqueProto01": {"glifos": ["rebote", "buscar"]},
+	"BosqueCabana": {"paginas": 4},
 }
 
 
@@ -83,7 +87,8 @@ static func en_ruta(nivel: String) -> bool:
 	return false
 
 
-## Los sellos y glifos con los que arranca `nivel` de la ruta: lo suyo y lo de todos los anteriores ({"sellos": [], "glifos": []}). Vacío si no es de la ruta.
+## Los sellos y glifos con los que arranca `nivel` de la ruta: lo suyo y lo de todos los anteriores ({"sellos": [], "glifos": [], "paginas": n}). Vacío si no es de la ruta.
+## `paginas` = 0 si ningún nivel hasta él las fija (valen las del kit «demo»).
 static func hechizos_ruta(nivel: String) -> Dictionary:
 	if not en_ruta(nivel):
 		return {}
@@ -92,8 +97,10 @@ static func hechizos_ruta(nivel: String) -> Dictionary:
 		orden.append(String(t[2]).get_slice(SEPARADOR, 0))
 	var sellos: Array = []
 	var glifos: Array = []
+	var paginas: int = 0
 	for n in orden:
 		var h: Dictionary = HECHIZOS_RUTA.get(n, {})
+		paginas = int(h.get("paginas", paginas))
 		for s in h.get("sellos", []):
 			if not sellos.has(s):
 				sellos.append(s)
@@ -102,7 +109,7 @@ static func hechizos_ruta(nivel: String) -> Dictionary:
 				glifos.append(g)
 		if n == nivel:
 			break
-	return {"sellos": sellos, "glifos": glifos}
+	return {"sellos": sellos, "glifos": glifos, "paginas": paginas}
 const T_FUNDIDO: float = 0.35
 const CAPA_FUNDIDO: int = 100
 const NOMBRE_FUNDIDO: String = "FundidoNiveles"

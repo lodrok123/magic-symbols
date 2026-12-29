@@ -1,5 +1,12 @@
 # De dónde sale cada sonido
 
+## Libro de hechizos: borrar un glifo y escribir la runa (29/12/2026)
+
+Pendientes de validación auditiva (hechos en una sesión en la nube, sin oírlos).
+
+- `borrar_0..2.wav` (`Sfx.CATALOGO.borrar`, el raspador al quitar un glifo de su hueco): derivados de `fs_pluma_pergamino.mp3` (brktkrgll, Freesound 856167, CC0; crédito más abajo). Dos granos de 130 y 100 ms invertidos, remuestreo ×0,8, paso bajo de 24 dB/octava a 2 kHz y paso alto a 180 Hz, picos redondeados. Generador: `audio/gen_sfx_borrar.py`.
+- `Sfx.CATALOGO.pluma_escribe` no añade archivos: reutiliza `fs_conjuro_escritura_0..2.wav` (recortes de la misma pluma, crédito más abajo) a −17 dB.
+
 ## Prototipo de avisos naturales (1/12/2026)
 
 Pendientes de validación auditiva en partida. `sn_aviso_goblin_respiro.wav`: recorte de `CREAHmn_Violent Humanoid Creature Exhale Short 4_SNDBTS_VB-SE.wav`, SoundBits Vox Bestiae, lote Sonniss GDC 2026. `sn_aviso_limo_compresion.wav`: `OBJTape_VelcroSqueeze01_InMotionAudio_Velcro.wav`, InMotionAudio, y textura invertida de `sn_limo_golpe_0.ogg` (Epic Stock Media, mismo lote). Ambos conservan la exclusión de publicación como recursos sueltos. `aviso_golem_roce.wav`: derivado del arrastre de piedra CC0 de kdd ya documentado. `aviso_natural_respaldo.wav`: copia del aviso sintetizado propio con −13 dB. Recortes, ajustes y mediciones en `output/prueba_avisos_naturales_2026-12-01/preparar.py` y `propuestas.json`.

@@ -31,7 +31,21 @@ const ACCIONES: Array = [
 	{"id": "pagina_1", "texto": "Hechizo / página 1", "teclas": [KEY_1]},
 	{"id": "pagina_2", "texto": "Hechizo / página 2", "teclas": [KEY_2]},
 	{"id": "pagina_3", "texto": "Hechizo / página 3", "teclas": [KEY_3]},
+	{"id": "pagina_4", "texto": "Hechizo / página 4", "teclas": [KEY_4]},      # 29/12/2026: la cuarta página de la demo
 ]
+## 29/12/2026: cuántas acciones `pagina_N` hay (las teclas de página). El libro puede tener más páginas que teclas (`Grimorio.PAGES`): las teclas lanzan las del
+## capítulo abierto (`Grimorio.pagina_de_tecla`). Tiene que valer lo mismo que `Grimorio.TECLAS_PAGINA` (lo comprueba herramientas/prueba_paginas_libro.gd).
+const TECLAS_PAGINA: int = 4
+
+
+## La tecla de página (0 = `pagina_1`) a la que corresponde el evento, o -1 si no es ninguna. Un solo sitio para los tres que lo preguntaban con `range(3)`
+## (`Spellbook`, `LibroRojo` abierto y `LibroRojo` grabando): al añadir la cuarta, uno de los tres se habría quedado atrás.
+static func tecla_pagina_de(ev: InputEvent) -> int:
+	for i in range(TECLAS_PAGINA):
+		var id: String = "pagina_%d" % (i + 1)
+		if InputMap.has_action(id) and ev.is_action(id):
+			return i
+	return -1
 const FIJAS: Array = [
 	{"id": "pausa", "texto": "Pausa / cancelar", "teclas": [KEY_ESCAPE]},
 	{"id": "pestana_anterior", "texto": "Pestaña anterior", "teclas": [KEY_Q]},

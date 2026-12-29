@@ -11,12 +11,15 @@ extends Control
 ## del Spellcaster. Si mañana cambias el reconocimiento de gestos, este
 ## archivo no se entera.
 
-## B1: acciones de página (1/2/3 de fábrica) → 0..2, o -1 si el evento no es ninguna.
+## B1: acciones de página (1/2/3/4 de fábrica) → la PÁGINA (índice) que les toca, o -1 si el evento no es ninguna o esa página no se tiene.
+## 29/12/2026: la tecla se pregunta a `Controles.tecla_pagina_de` y la página al grimorio (`pagina_de_tecla`: la del capítulo abierto; con 4 páginas o menos, la tecla N es la página N).
 static func _pagina_de_tecla(ev: InputEvent) -> int:
-	for i in range(3):
-		if ev.is_action("pagina_%d" % (i + 1)):
-			return i
-	return -1
+	var k: int = Controles.tecla_pagina_de(ev)
+	if k < 0:
+		return -1
+	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
+	var g: Grimorio = arbol.get_first_node_in_group("spellcaster") as Grimorio if arbol != null else null
+	return g.pagina_de_tecla(k) if g != null else k
 
 const RADIUS: float = 250.0        ## círculo que contiene el hechizo
 const CORE_RADIUS: float = 120.0   ## núcleo central: el elemento
