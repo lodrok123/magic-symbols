@@ -1,7 +1,7 @@
 extends "res://herramientas/prueba_cueva_terrafina.gd"
 ## La copia jugable del concepto de la Cueva de Terra Fina (29/12/2026), con las mismas comprobaciones que la cueva de la ruta. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cueva_concepto.gd -- <parte>
-## partes: nivel (carga, piezas, suelo y paredes) · camino (se llega a cada sala) · puzles (haz, lesmas, muro) · jefe (arena, tercer hueco, salida) · muerte (se vuelve a la puerta de la arena). Acaba con «FALLOS: n».
+## partes: nivel (carga, piezas, suelo y paredes) · camino (se llega a cada sala) · puzles (haz, lesmas, muro) · lejos (el muro desde una casilla más atrás) · jefe (arena, tercer hueco, salida) · muerte (se vuelve a la puerta de la arena). Acaba con «FALLOS: n».
 const COPIA: String = "CuevaTerrafinaConcepto01"
 
 
@@ -25,6 +25,8 @@ func _escenario() -> void:
 			await _recorrer(false)
 		"puzles":
 			await _puzles()
+		"lejos":
+			await _raices_lejos()
 		"jefe":
 			await _jefe()
 		"muerte":
@@ -49,31 +51,78 @@ func _puzles() -> void:
 	lanzar("fuego", ["linea_x"], Vector3.LEFT)
 	await avanzar_s(6.0)
 	_ok("el haz sí", raices.call(a, b) == [false, false], str(raices.call(a, b)))
-	# Las raíces de dos: el muro de dos rayas (2 huecos) las prende a la vez.
-	a = Vector2i(23, 32)
-	b = Vector2i(24, 32)
-	_ok("las raíces de dos cierran el paso a la arena", raices.call(a, b) == [true, true], str(raices.call(a, b)))
-	for x in [23, 24]:
-		if Terreno3D.bloqueada(a) or Terreno3D.bloqueada(b):
-			colocar_jugador(Vector2i(x, 33))
-			await avanzar(5)
-			lanzar("fuego", ["linea_z", "linea_z"], Vector3.FORWARD)
-			await avanzar_s(6.0)
-	_ok("el muro de dos las quema", raices.call(a, b) == [false, false], str(raices.call(a, b)))
-	# Las lesmas en fila: un haz desde la puerta da a las tres.
-	colocar_jugador(Vector2i(7, 61))
-	await avanzar(3)
-	var limos: Array = get_nodes_in_group("combate3d").filter(func(e: Node) -> bool: return Rect2i(2, 57, 6, 9).has_point(Terreno3D.celda_de((e as Node3D).global_position)))
-	_ok("en la sala de las lesmas hay cinco enemigos", limos.size() == 5, str(limos.size()))
-	var fila: Array = limos.filter(func(e: Combate3D) -> bool: return Terreno3D.celda_de(e.global_position).y == 61)
-	var vidas: Array = fila.map(func(e: Combate3D) -> float: return e.health)
-	lanzar("fuego", ["linea_x"], Vector3.LEFT)
-	await avanzar_s(0.6)
-	var tocadas: int = 0
-	for i in range(fila.size()):
-		if not is_instance_valid(fila[i]) or fila[i].muerto or fila[i].health < vidas[i]:
-			tocadas += 1
-	_ok("un haz desde la puerta da a las tres lesmas", fila.size() == 3 and tocadas == 3, "%d de %d" % [tocadas, fila.size()])
+	await _raices_de_dos()
+	await _lesmas()
+
+
+## Las raíces de dos con el muro de dos rayas (2 huecos): lo que falló jugando (29/12) y lo que tiene que seguir sin valer.
+func _raices_de_dos() -> void:
+	var a := Vector2i(23, 32)
+	var b := Vector2i(24, 32)
+	var ra: Array = get_nodes_in_group(Reactivo3D.GRUPO_ARDE).filter(func(n: Node) -> bool: return n is Reactivo3D and n.celda in [a, b])
+	var cerrado: Callable = func() -> Array: return [Terreno3D.bloqueada(a), Terreno3D.bloqueada(b)]
+	_ok("las raíces de dos cierran el paso a la arena", cerrado.call() == [true, true], str(cerrado.call()))
+	colocar_jugador(Vector2i(23, 33))
+	await avanzar(5)
+	lanzar("fuego", ["flecha"], Vector3.FORWARD)
+	await avanzar_s(1.3)
+	colocar_jugador(Vector2i(24, 33))
+	await avanzar(5)
+	lanzar("fuego", ["flecha"], Vector3.FORWARD)
+	await avanzar_s(7.0)
+	_ok("dos flechas seguidas no las quitan", cerrado.call() == [true, true], str(cerrado.call()))
+	# Una ya arde (de una flecha): el muro las iguala y caen las dos.
+	lanzar("fuego", ["flecha"], Vector3.FORWARD)
+	await avanzar_s(1.6)
+	var arden: Array = ra.map(func(r: Reactivo3D) -> bool: return r.esta_ardiendo())
+	_ok("arde solo una de las dos", arden.count(true) == 1, str(arden))
+	lanzar("fuego", ["linea_z", "linea_z"], Vector3.FORWARD)
+	await avanzar_s(6.0)
+	_ok("el muro las quema aunque una ya ardiera", cerrado.call() == [false, false], str(cerrado.call()))
+
+
+func _raices_lejos() -> void:
+	(jugador as Jugador3D).vida = 1.0e9
+	Repertoire.set_active(PackedStringArray(["fuego"]), PackedStringArray(["flecha", "haz", "muro"]))
+	colocar_jugador(Vector2i(24, 34))
+	await avanzar(5)
+	lanzar("fuego", ["linea_z", "linea_z"], Vector3.FORWARD)
+	await avanzar_s(6.0)
+	var libres: Array = [Terreno3D.bloqueada(Vector2i(23, 32)), Terreno3D.bloqueada(Vector2i(24, 32))]
+	_ok("el muro las quema también desde una casilla más atrás", libres == [false, false], str(libres))
+
+
+## La galería de las lesmas: esperan en fila dentro del pasillo, un haz atraviesa la fila y al caer las tres se abre la reja del cofre.
+func _lesmas() -> void:
+	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
+	var fila: Array = ["lesma_1", "lesma_2", "lesma_3"].map(func(id: String) -> Node: return pz.nodo(id))
+	_ok("hay tres lesmas", fila.all(func(e: Node) -> bool: return e is Combate3D))
+	colocar_jugador(Vector2i(10, 61))
+	await avanzar_s(4.0)
+	var donde: Array = fila.map(func(e: Combate3D) -> Vector2i: return Terreno3D.celda_de(e.global_position))
+	_ok("desde el cruce no salen a buscarla", donde.all(func(c: Vector2i) -> bool: return c.x == 6 and c.y < 60), str(donde))
+	await mover_hacia(Vector2i(6, 61), 6.0)
+	var max_golpe: int = 0
+	var lanzados: int = 0
+	for i in range(14):
+		var vivas: Array = fila.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not e.muerto)
+		if vivas.is_empty():
+			break
+		var vidas: Array = vivas.map(func(e: Combate3D) -> float: return e.health)
+		colocar_jugador(Vector2i(6, 60))
+		lanzar("fuego", ["linea_x"], Vector3.FORWARD)
+		lanzados += 1
+		await avanzar_s(0.6)
+		var n: int = 0
+		for k in range(vivas.size()):
+			if not is_instance_valid(vivas[k]) or vivas[k].muerto or vivas[k].health < vidas[k]:
+				n += 1
+		max_golpe = maxi(max_golpe, n)
+		await avanzar_s(1.4)
+	_ok("un solo haz da a las tres a la vez", max_golpe == 3, "%d a la vez, %d haces en total" % [max_golpe, lanzados])
+	await avanzar_s(3.0)
+	_ok("al caer las tres se abre la reja del cofre", not Terreno3D.bloqueada(Vector2i(6, 53)))
+	_ok("y la puerta de la galería", not Terreno3D.bloqueada(Vector2i(8, 61)))
 
 
 func _jefe() -> void:

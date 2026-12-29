@@ -35,7 +35,7 @@ const SUELO_TF: Dictionary = {
 	"LAJAS_FIJAS": [Vector2i(21, 115), Vector2i(23, 97)],
 	"TRAMO_SUELO": Vector2i(-50, -50),
 }
-const SITIOS_TF: Array = [["entrada", Vector2i(13, 114)], ["gatopedros", Vector2i(24, 115)], ["sala_haz", Vector2i(20, 72)], ["lesmas", Vector2i(10, 61)],
+const SITIOS_TF: Array = [["entrada", Vector2i(13, 114)], ["gatopedros", Vector2i(24, 115)], ["sala_haz", Vector2i(20, 72)], ["lesmas", Vector2i(7, 61)],
 	["rostro", Vector2i(27, 46)], ["raices_de_dos", Vector2i(23, 34)], ["arena", Vector2i(23, 27)]]
 
 
@@ -56,6 +56,34 @@ func _ready() -> void:
 		for zona in z.get("zonas"):
 			zona["luz"] = ""
 		z.set("_defecto", "")
+
+
+## EL MURO DE FUEGO Y LAS RAÍCES QUE REBROTAN (29/12/2026, Pablo: «aumentar la colisión del muro: es muy molesto que no prenda fuego cuando visualmente parece que sí»).
+## En su partida el muro tocaba siempre las dos raíces, pero la que aún ardía del intento anterior no volvía a empezar, y nunca caían juntas. Aquí, solo con las raíces:
+##   · un muro que las toca las pone a todas a cero, ardan ya o no;
+##   · y las toca aunque se queden a media casilla de la llama (MURO_MARGEN_CAS).
+## Las flechas y el haz no pasan por aquí: con ellas, igual que siempre.
+const MURO_MARGEN_CAS: float = 0.5
+
+func _physics_process(_delta: float) -> void:
+	var lanzador: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
+	if lanzador == null:
+		return
+	for z in lanzador._zonas_v2:
+		if not is_instance_valid(z) or z.muro == null or z.elemento != "fuego" or z.has_meta("raices"):
+			continue
+		var familia: Array = []
+		for r in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE):
+			if r is Reactivo3D and not r.rebrote_familia.is_empty() and r.estado != Reactivo3D.EstadoObj.CONSUMIDO and z.toca_muro(r.global_position, Terreno3D.casilla * (0.5 + MURO_MARGEN_CAS), 2.0):
+				familia.append(r)
+		# La llama crece desde el centro hacia los lados: se espera a que las alcance a todas (o a que haya terminado de abrirse).
+		if familia.is_empty() or (z.tramo < z.muro.largo and familia.size() < (familia[0] as Reactivo3D).rebrote_familia.size()):
+			continue
+		z.set_meta("raices", true)
+		for r in familia:
+			r.ignite(z.muro.centro)
+			if r.estado == Reactivo3D.EstadoObj.ARDIENDO:
+				r._t = 0.0
 
 
 func _pc_focos() -> Array:

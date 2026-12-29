@@ -48,22 +48,22 @@
 ##############.##.....##.......T##############
 ##############g###g###########################
 ##############......##########################
-##############......##########################
-##############......##########################
-##############......##########################
-##############......##########################
-##############......##########################
-##############.....T##########################
+#####...######......##########################
+#####...######......##########################
+#####...######......##########################
+######.#######......##########################
+######.#######......##########################
+######.#######.....T##########################
+######.#######g###############################
+######.##.......##############################
+######.##.......##############################
+######.##.......##############################
+#####...#.......##############################
+#####...g.......##############################
+#####T..#.......##############################
+#########T......##############################
 ##############g###############################
-##......#.......##############################
-##..W...#.......##############################
-##......#.......##############################
-##......#.......##############################
-##......g.......##############################
-##......#.......##############################
-##......#T......##############################
-##....W.######g###############################
-##T.....######.###############################
+##############.###############################
 ##############.###############################
 ##############g###############################
 ##############g###############################
@@ -142,7 +142,7 @@
 ; camara 21,77..27,84
 ; camara 13,68..26,75
 ; camara 9,57..15,63
-; camara 2,57..7,65
+; camara 5,50..7,62
 ; camara 14,49..19,55
 ; camara 2,35..14,43
 ; camara 17,44..21,47
@@ -313,9 +313,6 @@
 ; pieza vigia_2 vigia 21 100 de=21,100..28,107 flag=cuevaterrafinaconcepto01.sala_2.limpia
 ; pieza cerrojo_2 cerrojo 22 108 celdas=22,108+23,99 sala=21,100..28,107 hasta=cuevaterrafinaconcepto01.sala_2.limpia
 ; puzle abre_2 cuando=vigia_2.todos_derrotados hace=cerrojo_2.abrir
-; pieza vigia_15 vigia 2 57 de=2,57..7,65 flag=cuevaterrafinaconcepto01.sala_15.limpia
-; pieza cerrojo_15 cerrojo 8 61 celdas=8,61 sala=2,57..7,65 hasta=cuevaterrafinaconcepto01.sala_15.limpia
-; puzle abre_15 cuando=vigia_15.todos_derrotados hace=cerrojo_15.abrir
 ; pieza brasero_s0_1 brasero 10 113 luz=2.4 modelo=cueva
 ; pieza jarron_s0_1 jarron 15 113 botin=pocion
 ; pieza brasero_s1_1 brasero 30 117 luz=2.4 modelo=cueva
@@ -326,8 +323,6 @@
 ; pieza jarron_s3_1 jarron 30 91 botin=oro
 ; pieza brasero_s14_1 brasero 9 63 luz=2.4 modelo=cueva
 ; pieza jarron_s14_1 jarron 12 57 botin=oro
-; pieza brasero_s15_1 brasero 2 65 luz=2.4 modelo=cueva
-; pieza jarron_s15_1 jarron 4 57 botin=oro
 ; pieza brasero_s16_1 brasero 19 55 luz=2.4 modelo=cueva
 ; pieza jarron_s16_1 jarron 16 49 botin=oro
 ; pieza brasero_s24_1 brasero 12 13 luz=2.4 modelo=cueva
@@ -336,10 +331,6 @@
 ; pieza enemigo_m2 gatopedro 25 113
 ; pieza enemigo_m3 gatopedro 24 112
 ; pieza enemigo_m4 gatopedro 27 81
-; pieza enemigo_m5 limo 4 61 elemento=tierra
-; pieza enemigo_m6 limo 5 61 elemento=tierra
-; pieza enemigo_m7 limo 6 61 elemento=tierra
-; pieza cofre_m1 cofre 4 60 abierto=cuevaterrafinaconcepto01.cofre_m1.abierto modelo=epico da=fragmento_savia:1
 ; puzle resuelve_puerta_1 cuando=cats10_luces.todos hace=flag.poner(cuevaterrafinaconcepto01.puerta_1.abierta)
 ; puzle abre_puerta_1 cuando=flag.cuevaterrafinaconcepto01.puerta_1.abierta hace=puerta_1.abrir
 ; puzle resuelve_puerta_2 cuando=cats18_luces.todos hace=flag.poner(cuevaterrafinaconcepto01.puerta_2.abierta)
@@ -359,6 +350,19 @@
 ; zona 23,2..35,12 cueva mezcla=0.5 nombre=pz_qe_galeria_cortada
 ; zona 11,21..20,30 cueva mezcla=0.5 nombre=claro_23 rotulo=La_guarida_del_Xigantón tema=mina
 ; zona 12,13..17,18 cueva mezcla=0.5 nombre=claro_24 rotulo=La_salida
+; La «Galería de las raíces» (sala 5 de PasadizoTerraFina): tres lesmas en fila en un paso de una casilla, juntas para que el haz (4 casillas) llegue a las tres desde la antesala. Esperan dentro (sale=no); caídas, se abre la reja del cofre.
+; pieza lesmas_reja puerta 6 53 modelo=reja
+; pieza lesma_1 limo 6 56 elemento=tierra
+; pieza lesma_2 limo 6 57 elemento=tierra
+; pieza lesma_3 limo 6 58 elemento=tierra
+; pieza vigia_15 vigia 6 56 de=5,50..7,62 sale=no flag=cuevaterrafinaconcepto01.sala_15.limpia
+; pieza cerrojo_15 cerrojo 8 61 celdas=8,61 sala=5,50..7,62 hasta=cuevaterrafinaconcepto01.sala_15.limpia
+; puzle abre_15 cuando=vigia_15.todos_derrotados hace=cerrojo_15.abrir
+; puzle abre_lesmas cuando=vigia_15.todos_derrotados hace=lesmas_reja.abrir
+; pieza cofre_m1 cofre 6 51 abierto=cuevaterrafinaconcepto01.cofre_m1.abierto modelo=epico da=fragmento_savia:1
+; pieza brasero_s15_1 brasero 5 62 luz=2.4 modelo=cueva
+; pieza jarron_s15_1 jarron 7 50 botin=oro
+; zona 5,50..7,62 cueva mezcla=0.5 nombre=pz_lesmas_fila rotulo=Galería_de_las_raíces
 ; La arena del Xigantón, copiada del nivel de la ruta en espejo (aquí se entra por el este). Al caer suelta el tercer hueco de glifo (botin_tablas.tsv): sin cofre.
 ; pieza jefe1_vigia vigia 17 21 de=11,21..20,30 flag=cuevaterrafinaconcepto01.jefe1.limpio
 ; pieza jefe1_puerta puerta 15 20 abierto=cuevaterrafinaconcepto01.jefe1.salida
