@@ -1,0 +1,1137 @@
+extends Control
+## La pantalla de TARJETAS del generador (la abre abrir_nivel.gd): arriba el grafo del nivel, abajo la sala elegida y las notas, a la izquierda el inventario de lo que
+## se puede resolver con los hechizos del nivel. Es otra cara de la herramienta de siempre: todo lo guarda en la receta y los retoques de `ui` (generador_mapas_ui.gd),
+## con su mismo deshacer, su mismo «Exportar» y su mismo mapa. El icono de ajustes enseña la herramienta completa.
+##
+## Un cambio que dejaría el mapa con errores no se hace: se prueba antes en un generador aparte y se dice por qué.
+## Las notas viven en la receta (`nota` en la sala, `notas` en el nivel): el generador ignora esas claves y viajan dentro del .txt del mapa.
+
+const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
+const EditorRecorrido = preload("res://herramientas/generador_mapas/editor_recorrido.gd")
+const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
+const Niveles_ = preload("res://nucleo/niveles.gd")
+const Objetos_ = preload("res://nucleo/objetos.gd")
+const Iconos = preload("res://herramientas/generador_mapas/tarjetas/iconos_tarjetas.gd")
+const BotonIcono = preload("res://herramientas/generador_mapas/tarjetas/boton_icono.gd")
+const Lienzo = preload("res://herramientas/generador_mapas/tarjetas/lienzo_tarjetas.gd")
+const DibujoSala = preload("res://herramientas/generador_mapas/tarjetas/dibujo_sala.gd")
+const Inventario = preload("res://herramientas/generador_mapas/tarjetas/inventario_tarjetas.gd")
+const TIPOS_NUEVOS: Array = ["puzle", "combate", "tesoro", "lugar", "jefe", "libre"]
+const TOPE_RECOLOCAR_MS: int = 6000
+const CLAVE_RUNAS: String = "runas_inventario"
+const TURQUESA: Color = Color("3fb8a5")
+const VIOLETA: Color = Color("9a6fd0")
+
+var ui: Control = null
+var ed: Control = null
+var lienzo: Lienzo
+var inventario: Inventario
+var dibujo: DibujoSala
+var cofre_sel: String = ""            ## id de la pieza cofre elegida ("nuevo" = se está añadiendo otro)
+var _info: Dictionary = {}            ## id de nodo → datos de su tarjeta
+var _visto: Dictionary = {}           ## el último `ui._mapa` enseñado
+var _detalle: VBoxContainer
+var _nota: TextEdit
+var _nota_de: String = ""
+var _notas: TextEdit
+var _avisos: VBoxContainer
+var _titulo: Label
+var _estado: Label
+var _punto: Control
+var _color_punto: Color = Iconos.BIEN
+var _b_deshacer: Button
+var _b_rehacer: Button
+var _menu: PopupPanel
+var _t_nota: Timer
+
+
+func montar(p_ui: Control) -> void:
+	ui = p_ui
+	ed = ui._editor
+	ui.add_child(self)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_construir()
+	ui._deshacer.clear()                                       # deshacer no va más atrás del nivel recién abierto
+	ui._rehacer.clear()
+	ui._ref = ui._foto()
+	inventario.estilo = String(ui._par.get("estilo", ""))
+	inventario.runas = _runas_nivel()
+	var volver: Button = Button.new()
+	volver.text = "◂ Tarjetas"
+	volver.pressed.connect(func() -> void: visible = true)
+	ui._pie.add_child(volver)
+	ui._pie.move_child(volver, 0)
+	refrescar()
+	lienzo.encajar.call_deferred()
+
+
+## Los hechizos con que se filtra el inventario: los elegidos aquí; si no, los que se tienen al llegar en la ruta de la demo; si no, los del mapa.
+func _runas_nivel() -> Array:
+	var r: Variant = _receta().get(CLAVE_RUNAS)
+	if r is Array:
+		return (r as Array).duplicate()
+	var nivel: String = String(ui._par.get("nombre", ""))
+	if Niveles_.en_ruta(nivel):
+		var h: Dictionary = Niveles_.hechizos_ruta(nivel)
+		return Array(h["sellos"]) + Array(h["glifos"])
+	return Array(Generador.runas_de(ui._par))
+
+
+# =====================================================================================================================
+#  Construcción
+# =====================================================================================================================
+
+func _panel(color: Color, titulo: String, cuerpo: Control) -> PanelContainer:
+	var p: PanelContainer = PanelContainer.new()
+	var s: StyleBoxFlat = StyleBoxFlat.new()
+	s.bg_color = Iconos.PANEL
+	s.border_color = color
+	s.border_width_top = 3
+	s.set_content_margin_all(10)
+	p.add_theme_stylebox_override("panel", s)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if titulo == "":
+		p.add_child(cuerpo)
+		return p
+	var v: VBoxContainer = VBoxContainer.new()
+	v.add_child(_texto(titulo, 12, Iconos.TENUE))
+	cuerpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(cuerpo)
+	p.add_child(v)
+	return p
+
+
+func _texto(t: String, tam: int, col: Color) -> Label:
+	var l: Label = Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_color_override("font_color", col)
+	return l
+
+
+func _construir() -> void:
+	var fondo: ColorRect = ColorRect.new()
+	fondo.color = Iconos.FONDO
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fondo)
+	var todo: VBoxContainer = VBoxContainer.new()
+	todo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	todo.add_theme_constant_override("separation", 8)
+	add_child(todo)
+	# --- barra
+	var barra: HBoxContainer = HBoxContainer.new()
+	todo.add_child(barra)
+	_titulo = _texto("", 20, Iconos.TEXTO)
+	barra.add_child(_titulo)
+	_punto = Control.new()
+	_punto.custom_minimum_size = Vector2(26, 26)
+	_punto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_punto.draw.connect(func() -> void: _punto.draw_circle(Vector2(13, 13), 7.0, _color_punto, true, -1.0, true))
+	barra.add_child(_punto)
+	_estado = _texto("", 14, Iconos.TENUE)
+	_estado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_estado.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_estado.mouse_filter = Control.MOUSE_FILTER_PASS
+	barra.add_child(_estado)
+	_b_deshacer = BotonIcono.crear("deshacer", "plano", "Deshacer (Ctrl+Z)", _deshacer.bind(false))
+	_b_rehacer = BotonIcono.crear("rehacer", "plano", "Rehacer (Ctrl+Y)", _deshacer.bind(true))
+	barra.add_child(_b_deshacer)
+	barra.add_child(_b_rehacer)
+	barra.add_child(BotonIcono.crear("encajar", "plano", "Ver el nivel entero", func() -> void: lienzo.encajar()))
+	barra.add_child(BotonIcono.crear("guardar", "plano", "Guardar el nivel en el juego", _exportar.bind(false)))
+	var pr: Button = BotonIcono.crear("probar", "plano", "Guardar y jugar el nivel", _exportar.bind(true))
+	pr.color = Iconos.BIEN
+	barra.add_child(pr)
+	barra.add_child(BotonIcono.crear("ajustes", "plano", "La herramienta completa, con todas sus opciones", func() -> void: visible = false))
+	# --- cuerpo: inventario | (grafo / (detalle | notas))
+	var cuerpo: HBoxContainer = HBoxContainer.new()
+	cuerpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cuerpo.add_theme_constant_override("separation", 8)
+	todo.add_child(cuerpo)
+	inventario = Inventario.new()
+	inventario.elegido.connect(_del_inventario)
+	inventario.runas_cambiadas.connect(_cambiar_runas)
+	var pi: PanelContainer = _panel(Iconos.COLOR["puzle"], "", inventario)
+	pi.size_flags_horizontal = Control.SIZE_FILL
+	cuerpo.add_child(pi)
+	var der: VSplitContainer = VSplitContainer.new()
+	der.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cuerpo.add_child(der)
+	lienzo = Lienzo.new()
+	lienzo.custom_minimum_size.y = 200
+	lienzo.tarjeta.connect(elegir)
+	lienzo.enlace.connect(elegir_enlace)
+	lienzo.mas_en_enlace.connect(func(i: int) -> void: _menu_tipo(func(t: String) -> void: anadir("enlace", i, t, "")))
+	lienzo.mas_en_tarjeta.connect(func(id: String) -> void: _menu_tipo(func(t: String) -> void: anadir("rama", id, t, "")))
+	lienzo.soltado.connect(_soltado)
+	lienzo.nada.connect(func() -> void: elegir(""))
+	var pg: PanelContainer = _panel(Iconos.MAL, "", lienzo)
+	pg.size_flags_stretch_ratio = 1.15
+	der.add_child(pg)
+	var abajo: HBoxContainer = HBoxContainer.new()
+	abajo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	abajo.add_theme_constant_override("separation", 8)
+	der.add_child(abajo)
+	var fila: HBoxContainer = HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 12)
+	dibujo = DibujoSala.new()
+	dibujo.custom_minimum_size = Vector2(240, 160)
+	dibujo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dibujo.cofre_tocado.connect(func(id: String) -> void:
+		cofre_sel = id
+		_rehacer_detalle())
+	fila.add_child(dibujo)
+	var sc: ScrollContainer = ScrollContainer.new()
+	sc.custom_minimum_size.x = 430
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	fila.add_child(sc)
+	_detalle = VBoxContainer.new()
+	_detalle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_detalle)
+	var pd: PanelContainer = _panel(VIOLETA, "", fila)
+	pd.size_flags_stretch_ratio = 2.2
+	abajo.add_child(pd)
+	var sn: ScrollContainer = ScrollContainer.new()
+	sn.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var vn: VBoxContainer = VBoxContainer.new()
+	vn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sn.add_child(vn)
+	_nota = _caja_nota("Nota de esta sala…")
+	vn.add_child(_nota)
+	_notas = _caja_nota("Apuntes del nivel…")
+	vn.add_child(_notas)
+	_avisos = VBoxContainer.new()
+	vn.add_child(_avisos)
+	abajo.add_child(_panel(TURQUESA, "COMENTARIOS Y APUNTES", sn))
+	_t_nota = Timer.new()
+	_t_nota.one_shot = true
+	_t_nota.wait_time = 1.0
+	_t_nota.timeout.connect(guardar_notas)
+	add_child(_t_nota)
+	_menu = PopupPanel.new()
+	var sm: StyleBoxFlat = StyleBoxFlat.new()
+	sm.bg_color = Iconos.TARJETA
+	sm.border_color = Iconos.TENUE
+	sm.set_border_width_all(1)
+	sm.set_corner_radius_all(6)
+	sm.set_content_margin_all(8)
+	_menu.add_theme_stylebox_override("panel", sm)
+	add_child(_menu)
+
+
+func _caja_nota(hueco: String) -> TextEdit:
+	var t: TextEdit = TextEdit.new()
+	t.placeholder_text = hueco
+	t.custom_minimum_size.y = 72
+	t.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	t.text_changed.connect(func() -> void: _t_nota.start())
+	t.focus_exited.connect(guardar_notas)
+	return t
+
+
+# =====================================================================================================================
+#  Refrescar
+# =====================================================================================================================
+
+func _process(_d: float) -> void:
+	if ui != null and visible and not ui._sucio and not is_same(_visto, ui._mapa):
+		refrescar()
+
+
+func _receta() -> Dictionary:
+	return ui._receta_actual()
+
+
+func nodo(id: String) -> Dictionary:
+	for n in _receta().get("nodos", []):
+		if String(n["id"]) == id:
+			return n
+	return {}
+
+
+## La sala del mapa de un nodo ({} si el mapa no la tiene: con errores no se levanta entero).
+static func sala_de(m: Dictionary, id: String) -> Dictionary:
+	for s in m.get("salas", []):
+		if String(s.get("nodo", "")) == id:
+			return s
+	return {}
+
+
+## Los cofres de una sala: [{id, calidad, claves, c}].
+func cofres_de(id: String) -> Array:
+	var s: Dictionary = sala_de(ui._mapa, id)
+	var res: Array = []
+	if s.is_empty():
+		return res
+	for pid in ui._lineas_id:
+		var l: Dictionary = ui._lineas_id[pid]
+		if String(l["pieza"]) == "cofre" and (s["rect"] as Rect2i).has_point(l["c"]):
+			res.append({"id": String(pid), "calidad": DibujoSala.calidad(l["claves"]), "claves": l["claves"], "c": l["c"]})
+	return res
+
+
+func refrescar() -> void:
+	_visto = ui._mapa
+	var r: Dictionary = _receta()
+	var cat: Dictionary = Catalogo.todos()
+	_info = {}
+	inventario.usadas = {}
+	for n in r["nodos"]:
+		var id: String = String(n["id"])
+		var pl: String = String(n.get("plantilla", ""))
+		var s: Dictionary = sala_de(ui._mapa, id)
+		var puesta: String = pl if pl != "" else String(s.get("catalogo", ""))
+		var t: String = String(n.get("tipo", "libre"))
+		if t == "puzle" and cat.has(puesta) and Catalogo.es_combate(cat[puesta]):
+			t = "combate"
+		var tit: String = String(n.get("titulo", ""))
+		if tit == "":
+			tit = String(cat[puesta]["titulo"]) if cat.has(puesta) else String(Iconos.NOMBRE.get(t, id))
+		_info[id] = {"tipo": t, "titulo": tit, "sala": s, "nota": String(n.get("nota", "")), "plantilla": puesta,
+			"cofres": cofres_de(id).map(func(c: Dictionary) -> String: return c["calidad"])}
+		if puesta != "":
+			inventario.usadas[puesta] = true
+	if not _info.has(lienzo.sel):
+		lienzo.sel = ""
+	lienzo.poner(r, _info, ui._mapa, ui._lineas_id)
+	_titulo.text = String(ui._par.get("titulo_nivel", "")) if String(ui._par.get("titulo_nivel", "")) != "" else String(ui._par.get("nombre", ""))
+	_b_deshacer.disabled = ui._deshacer.is_empty()
+	_b_rehacer.disabled = ui._rehacer.is_empty()
+	_refrescar_inventario()
+	_rehacer_detalle()
+	_rehacer_notas()
+
+
+func _refrescar_inventario() -> void:
+	inventario.solo_abren = false
+	for u in _receta()["uniones"]:
+		if lienzo.sel != "" and String(u.get("abre", "")) == lienzo.sel and String(u.get("cierre", "")) == "barrera":
+			inventario.solo_abren = true
+	inventario.refrescar()
+
+
+func decir(t: String, col: Color = Iconos.TENUE) -> void:
+	_estado.text = t.replace("\n", " ")
+	_estado.tooltip_text = t
+	_estado.add_theme_color_override("font_color", col)
+
+
+func elegir(id: String) -> void:
+	guardar_notas()
+	lienzo.sel = id
+	lienzo.sel_enlace = -1
+	cofre_sel = ""
+	if id != "":
+		var t: String = _info[id]["tipo"]
+		if Inventario.CLASES.has(t):
+			inventario.clase = t
+	lienzo.queue_redraw()
+	_refrescar_inventario()
+	_rehacer_detalle()
+	_rehacer_notas()
+
+
+func elegir_enlace(i: int) -> void:
+	elegir("")
+	lienzo.sel_enlace = i
+	_rehacer_detalle()
+
+
+# =====================================================================================================================
+#  Detalle de la sala (o del paso) elegida
+# =====================================================================================================================
+
+func _fila() -> HFlowContainer:
+	var f: HFlowContainer = HFlowContainer.new()
+	_detalle.add_child(f)
+	return f
+
+
+func _rehacer_detalle() -> void:
+	for ch in _detalle.get_children():
+		_detalle.remove_child(ch)
+		ch.queue_free()
+	var id: String = lienzo.sel
+	dibujo.visible = id != ""
+	if lienzo.sel_enlace >= 0:
+		_detalle_enlace(lienzo.enlaces[lienzo.sel_enlace])
+		return
+	if id == "":
+		_detalle.add_child(_texto("Toca una sala para verla.\nToca una línea para cerrarla con una puerta.\nEl + añade una sala.", 15, Iconos.TENUE))
+		return
+	var d: Dictionary = _info[id]
+	var cofres: Array = cofres_de(id)
+	if cofre_sel != "nuevo" and not cofres.any(func(c: Dictionary) -> bool: return c["id"] == cofre_sel):
+		cofre_sel = ""
+		for cal in Generador.ORDEN_COFRES:                            # de entrada, el más valioso
+			for c in cofres:
+				if c["calidad"] == cal:
+					cofre_sel = String(c["id"])
+	dibujo.poner(ui._mapa, ui._lineas_id, d["sala"], cofre_sel)
+	var cab: HBoxContainer = HBoxContainer.new()
+	_detalle.add_child(cab)
+	var nombre: LineEdit = LineEdit.new()
+	nombre.text = d["titulo"]
+	nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nombre.add_theme_font_size_override("font_size", 17)
+	var poner_nombre: Callable = func(_t: String = "") -> void:
+		if nombre.text.strip_edges() != String(_info.get(id, {}).get("titulo", nombre.text)):
+			renombrar(id, nombre.text.strip_edges())
+	nombre.text_submitted.connect(poner_nombre)
+	nombre.focus_exited.connect(poner_nombre)
+	cab.add_child(nombre)
+	if d["tipo"] == "inicio" or d["tipo"] == "salida":
+		_detalle.add_child(_texto("%s %s" % ["Vuelve a" if d["tipo"] == "inicio" else "Lleva a", String(nodo(id).get("a", "")).get_slice(":", 0)], 14, Iconos.TENUE))
+	else:
+		cab.add_child(BotonIcono.crear("borrar", "plano", "Quitar esta sala (las de detrás se unen a la de delante)", borrar.bind(id), 34.0))
+		var f: HFlowContainer = _fila()
+		for t in TIPOS_NUEVOS:
+			var b: Button = BotonIcono.crear(t, "medallon", Iconos.NOMBRE[t], cambiar_tipo.bind(id, t), 38.0, Iconos.CORTO[t])
+			b.custom_minimum_size.x = 62
+			b.elegido = d["tipo"] == t
+			f.add_child(b)
+	_detalle_recompensa(id, cofres)
+
+
+## La recompensa: los cofres de la sala, su rareza (cada una con su contorno) y lo que dan.
+func _detalle_recompensa(id: String, cofres: Array) -> void:
+	_detalle.add_child(_texto("RECOMPENSA", 12, Iconos.TENUE))
+	if cofres.size() > 1 or (cofre_sel == "nuevo" and not cofres.is_empty()):
+		var fc: HFlowContainer = _fila()
+		for c in cofres:
+			var bc: Button = BotonIcono.crear(c["calidad"], "cofre", _da_dicho(c["claves"]), func() -> void:
+				cofre_sel = c["id"]
+				_rehacer_detalle(), 44.0)
+			bc.elegido = c["id"] == cofre_sel
+			fc.add_child(bc)
+	var actual: Dictionary = {}
+	for c in cofres:
+		if c["id"] == cofre_sel:
+			actual = c
+	var clase: String = clase_cofre(cofre_sel)
+	var f: HFlowContainer = _fila()
+	for cal in Generador.ORDEN_COFRES:
+		if clase == "fijo" and cal != actual["calidad"]:
+			continue
+		var b: Button = BotonIcono.crear(cal, "cofre", "Cofre %s" % String(Generador.COFRES[cal]["titulo"]).to_lower(), poner_calidad.bind(id, cal), 56.0, String(Generador.COFRES[cal]["titulo"]))
+		b.elegido = actual.get("calidad", "") == cal
+		f.add_child(b)
+	if clase == "anadido":
+		f.add_child(BotonIcono.crear("borrar", "plano", "Quitar este cofre", quitar_cofre, 34.0))
+	if not actual.is_empty():
+		f.add_child(BotonIcono.crear("mas", "plano", "Otro cofre en esta sala", func() -> void:
+			cofre_sel = "nuevo"
+			_rehacer_detalle(), 34.0))
+		var fp: HFlowContainer = _fila()
+		for p in premios_de(actual):
+			var bp: Button = BotonIcono.crear("tesoro", "plano", p["titulo"], poner_premio.bind(id, p["premio"]), 46.0, p["corto"])
+			bp.lineas = 2
+			bp.custom_minimum_size = Vector2(100, 82)
+			bp.textura = p["icono"]
+			bp.que = "oro" if String(p["corto"]).begins_with("Oro") else "tesoro"
+			bp.giro = PI / 2.0 if p["premio"] == "glifo:haz" else 0.0
+			bp.elegido = p["elegido"]
+			fp.add_child(bp)
+
+
+## De quién es un cofre: "anadido" (puesto a mano), "plantilla" (de un puzle), "fijo" (tesoro, llave, jefe, campamento: el motor no deja
+## quitarlo ni cambiar su rareza, solo el premio) o "".
+func clase_cofre(cid: String) -> String:
+	if cid == "" or cid == "nuevo":
+		return ""
+	if cid.begins_with("cofre_m"):
+		return "anadido"
+	if cid.begins_with("cat"):
+		return "plantilla"
+	return "fijo"
+
+
+func _da_dicho(claves: Dictionary) -> String:
+	var t: String = String(ui._da_dicho(String(claves.get("da", "")))) if String(claves.get("da", "")) != "" else ""
+	if String(claves.get("glifo", "")) != "":
+		t = "glifo «%s»" % Sigils.nombre_visible(String(claves["glifo"])) + (" + " + t if t != "" else "")
+	return t
+
+
+## Los premios que se pueden elegir para un cofre: [{premio, titulo, corto, icono, elegido}].
+func premios_de(c: Dictionary) -> Array:
+	var cal: String = c["calidad"]
+	var claves: Dictionary = c["claves"]
+	var clase: String = clase_cofre(c["id"])
+	var res: Array = []
+	if cal == "comun" and clase == "anadido":
+		return [{"premio": "", "titulo": "Un cofre común puesto a mano sortea su premio. Ahora: " + _da_dicho(claves), "corto": "Al azar", "icono": _icono_premio(String(claves.get("da", ""))), "elegido": true}]
+	var pares: Array = []
+	if clase == "plantilla" or clase == "anadido":
+		var ps: Variant = Generador.COFRES[cal]["premios"]
+		for k in ps:
+			pares.append([String(k), String(ps[k]) if ps is Dictionary else _da_dicho({"da": k})])
+	else:
+		for x in ui._gen.premios_posibles(c["id"]):
+			pares.append([String(x["premio"]), String(x["titulo"])])
+	var da: String = String(claves.get("da", ""))
+	var glifo: String = String(claves.get("glifo", ""))
+	var hay: bool = false
+	for p in pares:
+		var si: bool = p[0] == "glifo:" + glifo if glifo != "" else (da == p[0] or (cal == "legendario" and da.ends_with("+" + p[0])))
+		hay = hay or si
+		res.append({"premio": p[0], "titulo": p[1], "corto": _corto(p[0]), "icono": _icono_premio(p[0]), "elegido": si})
+	if not hay and _da_dicho(claves) != "":
+		res.push_front({"premio": "=", "titulo": "Lo que da ahora: " + _da_dicho(claves), "corto": _corto(da), "icono": _icono_premio(da), "elegido": true})
+	return res
+
+
+static func _principal(premio: String) -> String:
+	var mejor: String = premio.get_slice("+", 0)
+	for t in premio.split("+", false):                         # lo que no es oro ni pociones es lo que cuenta
+		if not String(t).begins_with("oro") and not String(t).begins_with("pocion"):
+			mejor = String(t)
+	return mejor
+
+
+func _corto(premio: String) -> String:
+	var t: PackedStringArray = _principal(premio).split(":")
+	if t[0] == "glifo":
+		return Sigils.nombre_visible(t[1]).capitalize()
+	if t[0] == "tabla":
+		return "Al azar"
+	var n: String = "Oro" if t[0] == "oro" else String(Objetos_.nombre(t[0]))
+	return n + (" ×%s" % t[1] if t.size() > 1 and t[1] != "1" else "")
+
+
+func _icono_premio(premio: String) -> Texture2D:
+	var t: PackedStringArray = _principal(premio).split(":")
+	if t[0] == "glifo":
+		return Inventario._textura_runa(t[1])
+	return Objetos_.icono(t[0], 64.0)
+
+
+func _detalle_enlace(e: Dictionary) -> void:
+	_detalle.add_child(_texto("%s  →  %s" % [_info[e["de"]]["titulo"], _info[e["a"]]["titulo"]], 17, Iconos.TEXTO))
+	var f: HFlowContainer = _fila()
+	for c in ["", "barrera", "cerrojo", "llave", "precipicio"]:
+		var b: Button = BotonIcono.crear(c if c != "" else "libre_paso", "medallon", Iconos.NOMBRE[c], poner_cierre.bind(e, c, ""), 48.0, ["Libre", "Puzle", "Combate", "Llave", "Precipicio"][["", "barrera", "cerrojo", "llave", "precipicio"].find(c)])
+		b.elegido = e["cierre"] == c
+		f.add_child(b)
+	if e["cierre"] != "barrera":
+		return
+	_detalle.add_child(_texto("LA ABRE", 12, Iconos.TENUE))
+	var f2: HFlowContainer = _fila()
+	for id in abridores():
+		var b2: Button = BotonIcono.crear("puzle", "medallon", _info[id]["titulo"], poner_cierre.bind(e, "barrera", id), 44.0, _info[id]["titulo"])
+		b2.custom_minimum_size.x = 150
+		b2.elegido = e["abre"] == id
+		f2.add_child(b2)
+
+
+## Las salas con un puzle que puede abrir una puerta.
+func abridores() -> Array:
+	var cat: Dictionary = Catalogo.todos()
+	return _info.keys().filter(func(id: String) -> bool:
+		var pl: String = String(nodo(id).get("plantilla", ""))
+		return cat.has(pl) and Inventario.es_activador(cat[pl]))
+
+
+# =====================================================================================================================
+#  Notas y avisos
+# =====================================================================================================================
+
+func _rehacer_notas() -> void:
+	var id: String = lienzo.sel
+	_nota.visible = id != ""
+	if _nota_de != id or not _nota.has_focus():
+		_nota_de = id
+		var t: String = String(nodo(id).get("nota", "")) if id != "" else ""
+		if _nota.text != t:
+			_nota.text = t
+	if not _notas.has_focus() and _notas.text != String(_receta().get("notas", "")):
+		_notas.text = String(_receta().get("notas", ""))
+	for ch in _avisos.get_children():
+		_avisos.remove_child(ch)
+		ch.queue_free()
+	var errores: Array = Array(ui._mapa.get("errores", PackedStringArray()))
+	for e in ed.validacion()["errores"]:
+		if not errores.has(e):
+			errores.append(e)
+	var avisos: Array = _avisos_propios()
+	for a in ui._mapa.get("avisos", []):
+		if not _es_de_pasillo(String(a)):
+			avisos.append([String(a), ""])
+	for e in errores:
+		_linea_aviso(EditorRecorrido.dicho_sin_nodo(String(e), "sala"), Iconos.MAL, _culpable(String(e)))
+	for a in avisos:
+		_linea_aviso(EditorRecorrido.dicho_sin_nodo(a[0], "sala"), Iconos.AVISO, a[1] if a[1] != "" else _culpable(a[0]))
+	for k in _info:                                            # las notas de las demás salas, a mano
+		if String(_info[k]["nota"]) != "" and k != id:
+			_linea_aviso("%s: %s" % [_info[k]["titulo"], _info[k]["nota"]], TURQUESA, k)
+	_color_punto = Iconos.MAL if not errores.is_empty() else (Iconos.AVISO if not avisos.is_empty() else Iconos.BIEN)
+	_punto.tooltip_text = "%d errores: el nivel no se puede guardar" % errores.size() if not errores.is_empty() else ("%d avisos (abajo a la derecha)" % avisos.size() if not avisos.is_empty() else "Todo bien")
+	_punto.queue_redraw()
+
+
+## Los puzles que piden un hechizo que el nivel no tiene.
+func _avisos_propios() -> Array:
+	var res: Array = []
+	var cat: Dictionary = Catalogo.todos()
+	for id in _info:
+		var pl: String = _info[id]["plantilla"]
+		if cat.has(pl) and not Catalogo.se_puede(cat[pl], inventario.runas):
+			res.append(["«%s» no se resuelve con los hechizos del nivel (pide %s)." % [_info[id]["titulo"], Catalogo.necesita_dicho(cat[pl])], id])
+	return res
+
+
+## Un aviso de cámara («Sala de 5×2 en 13,46: la cámara…») de un pasillo no dice nada útil aquí: sigue en la herramienta completa.
+func _es_de_pasillo(t: String) -> bool:
+	if not t.contains("la cámara tendrá que"):
+		return false
+	var xy: PackedStringArray = t.get_slice(" en ", 1).get_slice(":", 0).split(",")
+	for s in ui._mapa["salas"]:
+		if xy.size() == 2 and (s["rect"] as Rect2i).position == Vector2i(xy[0].to_int(), xy[1].to_int()):
+			var id: String = String(s.get("nodo", ""))
+			return id == "" or String(_info[id]["tipo"]) == "pasillo"
+	return false
+
+
+func _culpable(t: String) -> String:
+	for id in _info:
+		if t.contains("«%s»" % id):
+			return id
+	return ""
+
+
+func _linea_aviso(t: String, col: Color, id: String) -> void:
+	for k in _info:                                            # en pantalla, el nombre de la sala y no su id
+		t = t.replace("«%s»" % k, "«%s»" % _info[k]["titulo"])
+	var h: HBoxContainer = HBoxContainer.new()
+	var p: Control = Control.new()
+	p.custom_minimum_size = Vector2(16, 20)
+	p.draw.connect(func() -> void: p.draw_circle(Vector2(7, 11), 5.0, col, true, -1.0, true))
+	h.add_child(p)
+	var l: Label = _texto(t, 13, Iconos.TEXTO)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.max_lines_visible = 3
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.tooltip_text = t
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	h.add_child(l)
+	if id != "" and _info.has(id) and _info[id]["tipo"] != "pasillo":
+		h.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		l.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		h.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				elegir.call_deferred(id))
+	_avisos.add_child(h)
+
+
+func guardar_notas() -> void:
+	_t_nota.stop()
+	if ui == null:
+		return
+	var r: Dictionary = _receta().duplicate(true)
+	var cambia: bool = false
+	for n in r["nodos"]:
+		if String(n["id"]) == _nota_de and String(n.get("nota", "")) != _nota.text:
+			cambia = true
+			_poner_o_quitar(n, "nota", _nota.text)
+	if String(r.get("notas", "")) != _notas.text:
+		cambia = true
+		_poner_o_quitar(r, "notas", _notas.text)
+	if cambia:
+		ed._aplicar(r, "escribir una nota")
+		ui._regenerar()
+
+
+static func _poner_o_quitar(d: Dictionary, k: String, v: String) -> void:
+	if v.strip_edges() == "":
+		d.erase(k)
+	else:
+		d[k] = v
+
+
+func renombrar(id: String, t: String) -> void:
+	ed.cambiar_nodo(id, "titulo", t)
+	ui._regenerar()
+
+
+# =====================================================================================================================
+#  Cambios del grafo
+# =====================================================================================================================
+
+## Aplica una receta nueva. Primero la prueba en un generador aparte: si el mapa sale con errores (y antes no los tenía), no se hace y se dice por qué.
+## Lo que iba con cada sala (cofres y enemigos puestos a mano, retoques de piezas) sigue a su sala, por el id de su nodo; lo de una sala borrada se va con ella.
+func aplicar(r: Dictionary, que: String, olvidar: String = "") -> bool:
+	if ui._sucio:
+		ui._regenerar()
+	var vieja: Dictionary = _receta()
+	var pares: Dictionary = EditorRecorrido.pares_entre(vieja, r)
+	var par: Dictionary = (ui._par as Dictionary).duplicate(true)
+	par["receta"] = r
+	# 1 · las claves por pieza de plantilla (cats<nº de sala>_…) cambian de número con su sala.
+	var movidas: Dictionary = {}                                # id de pieza nuevo → [id de nodo, casilla relativa]
+	for k in ["piezas_mano", "premios"]:
+		if not par.get(k) is Dictionary:
+			continue
+		var nuevo: Dictionary = {}
+		for pid in par[k]:
+			var sala: int = _sala_de_pieza(String(pid))
+			if sala < 0:
+				nuevo[pid] = par[k][pid]
+			elif pares.has(sala) and String(vieja["nodos"][sala]["id"]) != olvidar:
+				var nid: String = "cats%d%s" % [int(pares[sala]), String(pid).substr(("cats%d" % sala).length())]
+				var v: Variant = par[k][pid]
+				if v is Dictionary and (v as Dictionary).has("en"):
+					v = (v as Dictionary).duplicate(true)
+					var s0: Dictionary = ui._mapa["salas"][sala]
+					movidas[nid] = [String(vieja["nodos"][sala]["id"]), Vector2i(int(v["en"][0]), int(v["en"][1])) - (s0["rect"] as Rect2i).position]
+					v.erase("en")
+				nuevo[nid] = v
+		if nuevo.is_empty():
+			par.erase(k)
+		else:
+			par[k] = nuevo
+	# 2 · dónde está cada cosa puesta a mano: en qué sala y en qué casilla de ella.
+	var anclas: Array = []
+	for a in ui._anadidos:
+		var id_a: String = ""
+		var rel: Vector2i = Vector2i.ZERO
+		for s in ui._mapa["salas"]:
+			if (s["rect"] as Rect2i).has_point(a["c"]) and String(s.get("nodo", "")) != "":
+				id_a = String(s["nodo"])
+				rel = (a["c"] as Vector2i) - (s["rect"] as Rect2i).position
+				break
+		anclas.append([id_a, rel])
+	# 3 · la prueba.
+	var prueba: Dictionary = Generador.new().generar(par.duplicate(true), {}, {}, ui._puzles, {}, [], [], {})
+	var errs: PackedStringArray = PackedStringArray(prueba["errores"])
+	var semilla: int = int(par["semilla"])
+	var t0: int = Time.get_ticks_msec()
+	while not errs.is_empty() and _es_de_sitio(errs) and Time.get_ticks_msec() - t0 < TOPE_RECOLOCAR_MS:      # no cabe así: se prueba otra colocación (otra semilla)
+		par["semilla"] = int(par["semilla"]) + 1
+		prueba = Generador.new().generar(par.duplicate(true), {}, {}, ui._puzles, {}, [], [], {})
+		errs = PackedStringArray(prueba["errores"])
+	var recolocado: bool = errs.is_empty() and int(par["semilla"]) != semilla
+	if not errs.is_empty() and (ui._mapa["errores"] as PackedStringArray).is_empty():
+		var motivo: String = EditorRecorrido.dicho_sin_nodo(errs[0], "sala")
+		for k2 in _info:
+			motivo = motivo.replace("«%s»" % k2, "«%s»" % _info[k2]["titulo"])
+		if _es_de_sitio(errs):
+			motivo = "no hay sitio alrededor. Prueba a meter la sala en otro punto o a quitar un ramal cercano."
+		elif errs[0].contains("no es un puzle cuya plantilla acabe en activador"):
+			motivo = "esa sala abre una puerta y tiene que llevar un puzle que la abra (el inventario enseña cuáles)."
+		decir("No se puede %s: %s" % [que, motivo], Iconos.AVISO)
+		return false
+	# 4 · de verdad.
+	ui._plano = {}
+	ed.plano_fijado = false
+	ed.sel_nodo = ""
+	ed.sel_union = -1
+	if not ed._aplicar(r, que):
+		return false
+	if recolocado:
+		ui._par["semilla"] = par["semilla"]
+		ui._poner_control("semilla", par["semilla"])
+	for nid in movidas:
+		var s2: Dictionary = sala_de(prueba, movidas[nid][0])
+		if not s2.is_empty():
+			var c2: Vector2i = (s2["rect"] as Rect2i).position + (movidas[nid][1] as Vector2i)
+			par["piezas_mano"][nid]["en"] = [c2.x, c2.y]
+	for k in ["piezas_mano", "premios"]:
+		ui._poner_par(k, par.get(k, {}))
+	var quedan: Array = []
+	var numero: Dictionary = {}
+	for i in range(anclas.size()):
+		var a2: Dictionary = (ui._anadidos[i] as Dictionary).duplicate(true)
+		if anclas[i][0] != "":
+			var s3: Dictionary = sala_de(prueba, anclas[i][0])
+			if s3.is_empty() and not _tiene_nodo(r, anclas[i][0]):
+				continue
+			if not s3.is_empty():
+				var rc: Rect2i = s3["rect"]
+				a2["c"] = rc.position + (anclas[i][1] as Vector2i).clamp(Vector2i.ZERO, rc.size - Vector2i.ONE)
+		numero["a%d" % i] = "a%d" % quedan.size()
+		quedan.append(a2)
+	ui._anadidos = quedan
+	var aps: Array = []
+	for ap in ui._apariciones:
+		var cof: String = String(ap["cofre"])
+		if cof.begins_with("a") and cof.substr(1).is_valid_int():
+			if not numero.has(cof):
+				continue
+			cof = numero[cof]
+		var ens: Array = []
+		for e in ap["enemigos"]:
+			if not String(e).substr(1).is_valid_int():
+				ens.append(e)
+			elif numero.has(String(e)):
+				ens.append(numero[String(e)])
+		if not ens.is_empty():
+			aps.append({"cofre": cof, "enemigos": ens})
+	ui._apariciones = aps
+	ui._regenerar()
+	ui._actualizar_candado()
+	decir("El mapa se ha recolocado para que quepa todo." if recolocado else "")
+	return true
+
+
+## ¿Todos los errores son de que una sala no cabe donde toca?
+static func _es_de_sitio(errs: PackedStringArray) -> bool:
+	return Array(errs).all(func(e: String) -> bool: return e.contains("no cabe junto a"))
+
+
+static func _tiene_nodo(r: Dictionary, id: String) -> bool:
+	return (r["nodos"] as Array).any(func(n: Dictionary) -> bool: return String(n["id"]) == id)
+
+
+static func _sala_de_pieza(pid: String) -> int:
+	if not pid.begins_with("cats"):
+		return -1
+	var n: String = pid.substr(4).get_slice("_", 0)
+	return n.to_int() if n.is_valid_int() else -1
+
+
+## El menú de tipos (medallones) junto al ratón.
+func _menu_tipo(al_elegir: Callable) -> void:
+	for ch in _menu.get_children():
+		_menu.remove_child(ch)
+		ch.queue_free()
+	var h: HBoxContainer = HBoxContainer.new()
+	for t in TIPOS_NUEVOS:
+		h.add_child(BotonIcono.crear(t, "medallon", Iconos.NOMBRE[t], func() -> void:
+			_menu.hide()
+			al_elegir.call(t), 48.0, Iconos.CORTO[t]))
+	_menu.add_child(h)
+	_menu.reset_size()
+	_menu.popup(Rect2i(Vector2i(lienzo.get_screen_position() + lienzo._sobre) + Vector2i(-40, 18), Vector2i.ZERO))
+
+
+## Los campos de un nodo para un tipo y una plantilla ("" = la elige el generador).
+func _campos(tipo: String, pl: String) -> Dictionary:
+	var cat: Dictionary = Catalogo.todos()
+	if pl != "":
+		return {"tipo": "jefe" if Generador.JEFES.has(pl) else ("lugar" if Catalogo.es_lugar(cat[pl]) else "puzle"), "plantilla": pl}
+	if tipo == "lugar":
+		for id in cat:
+			if Catalogo.es_lugar(cat[id]) and inventario.vale(cat[id]) and not inventario.usadas.has(id):
+				return {"tipo": "lugar", "plantilla": String(id)}
+	if tipo == "jefe":
+		return {"tipo": "jefe", "plantilla": "jefe_golem" if inventario.estilo == "cueva" else "jefe_elemental"}
+	return {"tipo": tipo}
+
+
+## Añade una sala: `donde` = "enlace" (en medio del enlace `que`) o "rama" (colgando de la tarjeta `que`). Nace unida. Devuelve su id ("" si no se ha podido).
+func anadir(donde: String, que: Variant, tipo: String, pl: String) -> String:
+	var r: Dictionary = _receta().duplicate(true)
+	var nd: Dictionary = _campos(tipo, pl)
+	var n: int = 1
+	while _tiene_nodo(r, "%s%d" % [nd["tipo"], n]):
+		n += 1
+	var id: String = "%s%d" % [nd["tipo"], n]
+	nd["id"] = id
+	(r["nodos"] as Array).append(nd)
+	if donde == "rama":
+		(r["uniones"] as Array).append({"de": String(que), "a": id})
+	else:
+		var e: Dictionary = lienzo.enlaces[int(que)]
+		var u: Dictionary = r["uniones"][(e["uniones"] as Array).back()]      # la última unión del paso: el cierre se queda delante de la sala nueva
+		var fin: String = String(e["a"])
+		u["de"] = String(u["a"]) if String(u["de"]) == fin else String(u["de"])
+		u["a"] = id
+		(r["uniones"] as Array).append({"de": id, "a": fin})
+	_poner_runas_si_hace_falta(pl)
+	if not aplicar(r, "añadir la sala"):
+		return ""
+	refrescar()
+	elegir(id)
+	if pl == "" and nd["tipo"] == "puzle":
+		decir("Sala añadida con un puzle al azar. Elige otro en el inventario de la izquierda.")
+	return id
+
+
+func borrar(id: String) -> bool:
+	var r: Dictionary = _receta().duplicate(true)
+	var padre: String = ""
+	var fuera: Dictionary = {id: true}                          # la sala y los pasillos que llevaban a ella
+	var quitar: Array = []
+	var cierre: Dictionary = {}
+	for e in lienzo.enlaces:
+		if e["a"] == id and padre == "":
+			padre = e["de"]
+			quitar = e["uniones"]
+			if e["cierre"] != "":
+				cierre = r["uniones"][e["k_cierre"]]
+	for k in quitar:
+		for x in [String(r["uniones"][k]["de"]), String(r["uniones"][k]["a"])]:
+			if x != padre:
+				fuera[x] = true
+	var us: Array = []
+	var primera: bool = true
+	for k in range((r["uniones"] as Array).size()):
+		if quitar.has(k):
+			continue
+		var u: Dictionary = r["uniones"][k]
+		if String(u["de"]) == id or String(u["a"]) == id:
+			u["a"] = String(u["a"]) if String(u["de"]) == id else String(u["de"])
+			u["de"] = padre
+			if primera and String(u.get("cierre", "")) == "" and not cierre.is_empty():
+				u["cierre"] = cierre["cierre"]                         # la puerta que había delante sigue delante
+				if cierre.has("abre"):
+					u["abre"] = cierre["abre"]
+			primera = false
+		us.append(u)
+	for u in us:
+		if fuera.has(String(u.get("abre", ""))):                       # lo que abría ya no está: el paso queda libre
+			u.erase("abre")
+			u.erase("cierre")
+	r["uniones"] = us
+	r["nodos"] = (r["nodos"] as Array).filter(func(n: Dictionary) -> bool: return not fuera.has(String(n["id"])))
+	if not aplicar(r, "quitar la sala"):
+		return false
+	elegir_nada_y_refrescar()
+	return true
+
+
+func elegir_nada_y_refrescar() -> void:
+	lienzo.sel = ""
+	cofre_sel = ""
+	_nota_de = ""
+	_nota.text = ""
+	refrescar()
+
+
+func cambiar_tipo(id: String, tipo: String) -> bool:
+	if _info[id]["tipo"] == tipo:
+		return false
+	return _cambiar_contenido(id, _campos(tipo, ""), "cambiar la sala")
+
+
+func poner_plantilla(id: String, pl: String) -> bool:
+	if ["inicio", "salida"].has(_info[id]["tipo"]):
+		decir("La entrada y la salida no llevan puzle: ponlo en otra sala o arrástralo a un +.", Iconos.AVISO)
+		return false
+	_poner_runas_si_hace_falta(pl)
+	return _cambiar_contenido(id, _campos("", pl), "poner ahí «%s»" % String(Catalogo.todos().get(pl, {}).get("titulo", "el jefe")))
+
+
+func _cambiar_contenido(id: String, campos: Dictionary, que: String) -> bool:
+	var r: Dictionary = _receta().duplicate(true)
+	for n in r["nodos"]:
+		if String(n["id"]) == id:
+			for k in ["plantilla", "filtro", "tam", "titulo", "tipo"]:
+				(n as Dictionary).erase(k)
+			(n as Dictionary).merge(campos)
+	if not aplicar(r, que, id):
+		return false
+	refrescar()
+	elegir(id)
+	return true
+
+
+func poner_cierre(e: Dictionary, cierre: String, abre: String) -> bool:
+	var r: Dictionary = _receta().duplicate(true)
+	var k: int = int(e["k_cierre"]) if int(e["k_cierre"]) >= 0 else int(e["uniones"][0])
+	var u: Dictionary = r["uniones"][k]
+	u.erase("cierre")
+	u.erase("abre")
+	if cierre != "":
+		u["cierre"] = cierre
+	if cierre == "barrera":
+		if abre == "" and abridores().has(e["de"]):                    # lo natural: la abre el puzle de la sala de antes
+			abre = e["de"]
+		if abre != "":
+			u["abre"] = abre
+	var de: String = e["de"]
+	var a: String = e["a"]
+	if not aplicar(r, "cerrar así el paso"):
+		return false
+	refrescar()
+	for i in range(lienzo.enlaces.size()):
+		if lienzo.enlaces[i]["de"] == de and lienzo.enlaces[i]["a"] == a:
+			elegir_enlace(i)
+	return true
+
+
+func _del_inventario(pl: String) -> void:
+	if lienzo.sel != "":
+		poner_plantilla(lienzo.sel, pl)
+	else:
+		decir("Elige primero una sala, o arrastra el puzle hasta una sala o un +.", Iconos.AVISO)
+
+
+func _soltado(donde: String, que: Variant, pl: String) -> void:
+	if donde == "tarjeta":
+		poner_plantilla(String(que), pl)
+	else:
+		anadir(donde, que, "", pl)
+
+
+## Los hechizos del nivel cambian: se guardan en la receta (para este inventario) y en el mapa (para lo que reparte el generador).
+func _cambiar_runas(rs: Array) -> void:
+	inventario.runas = rs
+	var r: Dictionary = _receta().duplicate(true)
+	r[CLAVE_RUNAS] = rs
+	ui._par["runas"] = ",".join(PackedStringArray(rs))
+	ui._poner_control("runas", ui._par["runas"])
+	ed._aplicar(r, "cambiar los hechizos")
+	ui._regenerar()
+
+
+## El mapa guarda sus propias runas (la cueva, solo fuego y flecha): si el puzle nuevo pide otra que el nivel sí tiene, el mapa pasa a tener las del nivel.
+func _poner_runas_si_hace_falta(pl: String) -> void:
+	var cat: Dictionary = Catalogo.todos()
+	if cat.has(pl) and not Catalogo.se_puede(cat[pl], Array(Generador.runas_de(ui._par))) and Catalogo.se_puede(cat[pl], inventario.runas):
+		ui._par["runas"] = ",".join(PackedStringArray(inventario.runas))
+		ui._poner_control("runas", ui._par["runas"])
+
+
+# =====================================================================================================================
+#  Recompensas
+# =====================================================================================================================
+
+## Hace un retoque de `ui` sin dejar la forma bloqueada (aquí los retoques siguen a su sala: ver `aplicar`).
+func _retocar(f: Callable) -> void:
+	var plano: Dictionary = ui._plano
+	f.call()
+	ui._plano = plano
+	ui._fijado_al_retocar = false
+	if not ui._sucio:                                          # ya se ha regenerado (y apuntado) con la forma bloqueada
+		ui._ref = ui._foto()
+	ui._regenerar()
+	ui._actualizar_candado()
+
+
+func poner_calidad(id: String, cal: String) -> void:
+	match clase_cofre(cofre_sel):
+		"":
+			_cofre_nuevo(id, cal)
+		"anadido":
+			_retocar(func() -> void: ui._editar_cofre(_indice_anadido(cofre_sel), cal, ""))
+		"plantilla":
+			var ps: Variant = Generador.COFRES[cal]["premios"]
+			_claves_cofre(cal, String(ps.keys()[0]) if ps is Dictionary else String(ps[0]))
+	refrescar()
+
+
+func poner_premio(_id: String, premio: String) -> void:
+	if premio == "=" or premio == "":
+		return
+	match clase_cofre(cofre_sel):
+		"anadido":
+			_retocar(func() -> void: ui._editar_cofre(_indice_anadido(cofre_sel), DibujoSala.calidad(ui._lineas_id[cofre_sel]["claves"]), premio))
+		"plantilla":
+			_claves_cofre(DibujoSala.calidad(ui._lineas_id[cofre_sel]["claves"]), premio)
+		_:
+			_retocar(func() -> void: ui._poner_premio(cofre_sel, premio))
+	refrescar()
+
+
+func quitar_cofre() -> bool:
+	if clase_cofre(cofre_sel) != "anadido":
+		return false
+	_retocar(func() -> void: ui._quitar_anadido(_indice_anadido(cofre_sel)))
+	cofre_sel = ""
+	refrescar()
+	return true
+
+
+func _indice_anadido(cid: String) -> int:
+	for o in ui._mapa["objetos"]:
+		if String(o["id"]) == cid and o.has("anadido"):
+			return int(o["anadido"])
+	return -1
+
+
+## La rareza y el premio de un cofre de plantilla: retoque de su pieza.
+func _claves_cofre(cal: String, premio: String) -> void:
+	var cid: String = cofre_sel
+	var pm: Dictionary = (ui._dic_par("piezas_mano") as Dictionary).duplicate(true)
+	var e: Dictionary = pm.get(cid, {})
+	var cl: Dictionary = e.get("claves", {})
+	cl["modelo"] = "" if cal == "comun" else cal
+	cl["glifo"] = premio.substr(6) if premio.begins_with("glifo:") else ""
+	if cal == "legendario":
+		cl["da"] = String(Generador.COFRES[cal]["da"]) + ("" if premio.begins_with("glifo:") else "+" + premio)
+	else:
+		cl["da"] = premio
+	e["claves"] = cl
+	pm[cid] = e
+	var motivo: Array = [""]
+	_retocar(func() -> void: motivo[0] = ui._probar_retoque(func() -> void: ui._poner_par("piezas_mano", pm), "pieza", cid))
+	decir("" if motivo[0] == "" else "Ese premio no vale: " + motivo[0], Iconos.AVISO)
+
+
+## Pone un cofre en la sala, en la casilla libre más céntrica (fuera del puzle si puede). Si el motor no le encuentra sitio dentro de la sala, no se pone.
+func _cofre_nuevo(id: String, cal: String) -> bool:
+	var s: Dictionary = sala_de(ui._mapa, id)
+	if s.is_empty():
+		return false
+	var r: Rect2i = s["rect"]
+	var puestas: Dictionary = {}
+	for pid in ui._lineas_id:
+		puestas[ui._lineas_id[pid]["c"]] = true
+	for o in ui._mapa["objetos"]:
+		puestas[o["c"]] = true
+	var casillas: Array = []
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var c: Vector2i = Vector2i(x, y)
+			if DibujoSala._letra(ui._mapa, x, y) == "." and not puestas.has(c):
+				var coste: float = Vector2(c).distance_to(Vector2(r.position) + Vector2(r.size - Vector2i.ONE) * 0.5)
+				if s.has("zona_cat") and (s["zona_cat"] as Rect2i).has_point(c):
+					coste += 100.0
+				casillas.append([coste, c])
+	casillas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var premio: String = "" if cal == "comun" else String((Generador.COFRES[cal]["premios"] as Dictionary).keys()[0])
+	var n: int = (ui._anadidos as Array).size()
+	for x2 in casillas.slice(0, 6):
+		_retocar(func() -> void: ui._anadir_cofre(cal, premio, x2[1]))
+		for o in ui._mapa["objetos"]:
+			if int(o.get("anadido", -1)) == n and r.has_point(o["c"]):
+				cofre_sel = String(o["id"])
+				decir("")
+				return true
+		while (ui._anadidos as Array).size() > n:
+			(ui._anadidos as Array).pop_back()
+		_retocar(func() -> void: pass)
+	decir("En esta sala no queda sitio para un cofre.", Iconos.AVISO)
+	return false
+
+
+# =====================================================================================================================
+#  Barra y teclado
+# =====================================================================================================================
+
+func _deshacer(otra_vez: bool) -> void:
+	guardar_notas()
+	if otra_vez:
+		ui._rehacer_paso()
+	else:
+		ui._deshacer_paso()
+	ui._regenerar()
+	inventario.runas = _runas_nivel()
+	refrescar()
+
+
+func _exportar(probar: bool) -> void:
+	guardar_notas()
+	ui._exportar(probar)
+	decir(ui._estado.text)
+
+
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if not visible:
+		return
+	accept_event()                                             # con esta pantalla delante, los atajos de la herramienta (F5: otra semilla…) no se disparan
+	var k: InputEventKey = ev as InputEventKey
+	if k == null or not k.pressed or k.echo:
+		return
+	if (k.ctrl_pressed or k.meta_pressed) and k.keycode == KEY_Z:
+		_deshacer(k.shift_pressed)
+	elif (k.ctrl_pressed or k.meta_pressed) and k.keycode == KEY_Y:
+		_deshacer(true)
+	elif k.keycode == KEY_DELETE and lienzo.sel != "" and not ["inicio", "salida"].has(_info[lienzo.sel]["tipo"]):
+		borrar(lienzo.sel)
+	elif k.keycode == KEY_ESCAPE:
+		elegir("")

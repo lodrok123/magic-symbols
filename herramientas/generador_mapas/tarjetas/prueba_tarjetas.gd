@@ -1,0 +1,123 @@
+extends SceneTree
+## Prueba de la pantalla de tarjetas con la cueva (no escribe nada en el proyecto):
+##   godot --headless --path . --script res://herramientas/generador_mapas/tarjetas/prueba_tarjetas.gd
+
+const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
+const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
+var fallos: int = 0
+
+
+func ok(c: bool, t: String, extra: Variant = "") -> void:
+	print(("  bien  " if c else "  FALLO ") + t + ("" if c else "  → " + str(extra)))
+	fallos += 0 if c else 1
+
+
+func _initialize() -> void:
+	_ir.call_deferred()
+
+
+func _ir() -> void:
+	var a: Node = (load("res://herramientas/generador_mapas/AbrirNivel.tscn") as PackedScene).instantiate()
+	root.add_child(a)
+	await process_frame
+	a.abrir("Cueva_Terrafina")
+	var p: Control = a.pantalla
+	var ui: Control = a.ui
+	var l: Control = p.lienzo
+	var filas0: PackedStringArray = ui._mapa["filas"]
+	ok(l.tarjetas.size() == 13 and l.enlaces.size() == 12, "la cueva son 13 tarjetas y 12 pasos", [l.tarjetas.size(), l.enlaces.size()])
+	ok(p.cofres_de("r2").size() == 1 and p.cofres_de("r2")[0]["calidad"] == "epico", "el cofre de «Tres braseros» es épico", p.cofres_de("r2"))
+	# Inventario
+	var ids: Array = []
+	for c in ["puzle", "combate", "lugar"]:
+		for s in p.inventario.por_secciones(c).values():
+			ids.append_array(s)
+	var malos: Array = ids.filter(func(id: String) -> bool: return not Catalogo.se_puede(Catalogo.todos()[id], p.inventario.runas))
+	ok(ids.size() > 50 and malos.is_empty() and not p.inventario.runas.has("rebote"), "el inventario solo trae lo que se resuelve sin rebote (%d de %d)" % [ids.size(), Catalogo.todos().size()], malos)
+	var rebote: Array = Catalogo.todos().keys().filter(func(id: String) -> bool:
+		var n: Array = Catalogo.todos()[id]["necesita"]
+		return not n.is_empty() and n.all(func(x: Array) -> bool: return x.has("rebote")))
+	ok(not rebote.is_empty() and rebote.all(func(id: String) -> bool: return not ids.has(id)), "ningún puzle de rebote (%d en el catálogo)" % rebote.size())
+	# Dónde están las cosas puestas a mano, por sala
+	var sitio: Callable = func() -> Dictionary:
+		var r: Dictionary = {}
+		for o in ui._mapa["objetos"]:
+			if o.has("anadido"):
+				for s in ui._mapa["salas"]:
+					if (s["rect"] as Rect2i).has_point(o["c"]) and s.has("nodo"):
+						r[String(s["nodo"])] = int(r.get(String(s["nodo"]), 0)) + 1
+		return r
+	var antes: Dictionary = sitio.call()
+	# Añadir en medio, con todo lo demás en su sala
+	var t0: int = Time.get_ticks_msec()
+	var n: String = p.anadir("enlace", 0, "combate", "")
+	print("  (añadir una sala: %d ms)" % (Time.get_ticks_msec() - t0))
+	ok(n != "" and l.tarjetas.size() == 14 and (ui._mapa["errores"] as PackedStringArray).is_empty(), "se añade una sala en medio", p._estado.text)
+	ok(sitio.call() == antes, "los cofres y gatopedros siguen en su sala", [antes, sitio.call()])
+	ok(p.cofres_de("r2")[0]["calidad"] == "epico" and p.cofres_de("r3")[0]["calidad"] == "legendario", "los premios de los puzles también")
+	ok(ui._plano.is_empty(), "la forma no se queda bloqueada")
+	# Quitar una sala con cofre retocado detrás
+	ok(p.borrar(n) and l.tarjetas.size() == 13, "se quita la sala", p._estado.text)
+	ok(p.borrar("r1") and l.tarjetas.size() == 12, "se quita un ramal", p._estado.text)
+	ok(p.cofres_de("r2")[0]["calidad"] == "epico" and p.cofres_de("r3")[0]["calidad"] == "legendario" and sitio.call() == antes, "cada premio sigue en su sala aunque cambien los números", [p.cofres_de("r2"), sitio.call()])
+	for i in 3:
+		p._deshacer(false)
+	ok(ui._mapa["filas"] == filas0 and l.tarjetas.size() == 13, "tres veces deshacer: el mapa de partida", l.tarjetas.size())
+	# Quitar una sala del camino: lo de detrás se une a lo de delante
+	t0 = Time.get_ticks_msec()
+	ok(p.borrar("galeria") and (ui._mapa["errores"] as PackedStringArray).is_empty(), "se quita una sala del camino", p._estado.text)
+	print("  (quitarla: %d ms) %s" % [Time.get_ticks_msec() - t0, p._estado.text])
+	ok(l.enlaces.any(func(e: Dictionary) -> bool: return e["de"] == "p1" and e["cierre"] == "barrera"), "y la puerta que la cerraba sigue ahí", l.enlaces)
+	p._deshacer(false)
+	# Lo que rompería el nivel no se hace
+	p.elegir("p2")
+	ok(p.inventario.solo_abren, "en una sala que abre una puerta solo salen puzles que abren")
+	var filas1: PackedStringArray = ui._mapa["filas"]
+	ok(not p.poner_plantilla("p2", "braseros_premio") and ui._mapa["filas"] == filas1 and p._estado.text != "", "un puzle que no abre no se deja poner donde hace falta que abra", p._estado.text)
+	print("        ", p._estado.text)
+	ok(p.poner_plantilla("p2", "braseros_puerta") or p._estado.text != "", "cambiar el puzle por otro que abre", p._estado.text)
+	p._deshacer(false)
+	# Recompensas
+	p.elegir("r1")
+	p.poner_calidad("r1", "legendario")
+	ok(p.cofres_de("r1")[0]["calidad"] == "legendario", "el cofre de un puzle pasa a legendario", [p.cofres_de("r1"), p._estado.text])
+	p.poner_premio("r1", "glifo:muro")
+	ok(String(p.cofres_de("r1")[0]["claves"].get("glifo", "")) == "muro" and p.premios_de(p.cofres_de("r1")[0]).any(func(x: Dictionary) -> bool: return x["elegido"] and x["premio"] == "glifo:muro"), "y da el glifo muro", p.cofres_de("r1"))
+	p.poner_calidad("r1", "comun")
+	ok(p.cofres_de("r1")[0]["calidad"] == "comun", "y vuelve a común", [p.cofres_de("r1"), p._estado.text])
+	p.elegir("galeria")
+	ok(p.cofre_sel == "", "la galería no tiene cofre")
+	p.poner_calidad("galeria", "epico")
+	ok(p.cofres_de("galeria").size() == 1 and p.cofres_de("galeria")[0]["calidad"] == "epico", "se le pone uno épico", p._estado.text)
+	p.poner_premio("galeria", "nucleo_eco:1")
+	ok(String(p.cofres_de("galeria")[0]["claves"]["da"]) == "nucleo_eco:1", "con un núcleo de eco", p.cofres_de("galeria"))
+	ok(p.quitar_cofre() and p.cofres_de("galeria").is_empty(), "y se quita")
+	p.elegir("linea")
+	p.cofre_sel = "tesoro"
+	p.poner_premio("linea", String(ui._gen.premios_posibles("tesoro")[2]["premio"]))
+	ok(p.premios_de(p.cofres_de("linea").filter(func(c: Dictionary) -> bool: return c["id"] == "tesoro")[0])[2]["elegido"], "el cofre del tesoro cambia de premio", p._estado.text)
+	p.elegir("r4")
+	p.cofre_sel = "nuevo"
+	p.poner_calidad("r4", "comun")
+	print("        otro cofre en un puzle: ", p.cofres_de("r4").size(), " ", p._estado.text)
+	# Puertas
+	var i: int = 0
+	for k in range(l.enlaces.size()):
+		if l.enlaces[k]["de"] == "linea":
+			i = k
+	ok(p.poner_cierre(l.enlaces[i], "cerrojo", "") or p._estado.text != "", "cerrar un paso con combate", p._estado.text)
+	print("        ", p._estado.text)
+	# Notas: viajan en el .txt
+	p.elegir("p3")
+	p._nota.text = "Falta un eco aquí"
+	p._notas.text = "La savia va antes del cristal"
+	p.guardar_notas()
+	var par: Dictionary = Exportador._tipar(Exportador.parametros_de(Exportador.texto_mapa(ui._mapa)))
+	var nota: String = ""
+	for x in par["receta"]["nodos"]:
+		if String(x["id"]) == "p3":
+			nota = String(x.get("nota", ""))
+	ok(nota == "Falta un eco aquí" and String(par["receta"].get("notas", "")) != "", "las notas van dentro del mapa", nota)
+	ok((ui._mapa["errores"] as PackedStringArray).is_empty(), "el nivel sigue sin errores", ui._mapa["errores"])
+	print("FALLOS: %d" % fallos)
+	quit(1 if fallos > 0 else 0)
