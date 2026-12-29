@@ -52,13 +52,13 @@ func _en_rama(e: String, receta: Array, ramas: Array) -> bool:
 
 
 func _rebote(e: String) -> void:
-	for caso in [[["flecha", "rebote"], ["proyectil"]], [["flecha", "linea_z", "rebote"], ["volumen"]]]:
+	for caso in [[["flecha", "rebote"], ["proyectil"]], [["flecha", "linea_z", "rebote"], ["volumen"]], [["linea_x", "rebote"], ["haz"]]]:      # 29/12: el haz hereda los glifos
 		var receta: Array = caso[0]
 		if not _en_rama(e, receta, caso[1]):
 			continue
 		var nota: String = String(Casillas.calcular(_h(e, receta))["nota"])
 		_ok("rebote %s: promete rebotar" % _nombre(e, receta), nota.contains("rebota") and not nota.contains(Casillas.NOTA_REBOTE_NADA), nota)
-	for receta in [["linea_x", "rebote"], ["linea_z", "rebote"], ["suelo", "rebote"], ["flecha", "suelo", "rebote"], ["rebote"]]:
+	for receta in [["linea_z", "rebote"], ["suelo", "rebote"], ["flecha", "suelo", "rebote"], ["rebote"]]:
 		var h: Hechizo = _h(e, receta)
 		if h.proyectil and not h.suelo or h.volumen_viaja and not h.suelo:
 			_aviso("%s: el juego lo hace viajar (rama «%s»); no se comprueba como «no hace nada»" % [_nombre(e, receta), Casillas.rama_de(h)])
@@ -68,10 +68,12 @@ func _rebote(e: String) -> void:
 
 
 func _buscar(e: String) -> void:
-	if _en_rama(e, ["flecha", "buscar"], ["proyectil"]):
-		var si: String = String(Casillas.calcular(_h(e, ["flecha", "buscar"]))["nota"])
-		_ok("buscar %s: persigue" % _nombre(e, ["flecha", "buscar"]), si.contains("persigue") and not si.contains(Casillas.NOTA_BUSCAR_NADA), si)
-	for receta in [["linea_x", "buscar"], ["linea_z", "buscar"], ["suelo", "buscar"], ["flecha", "linea_z", "buscar"], ["buscar"]]:
+	for caso in [[["flecha", "buscar"], ["proyectil"]], [["linea_x", "buscar"], ["haz"]]]:      # 29/12: el haz hereda los glifos
+		if not _en_rama(e, caso[0], caso[1]):
+			continue
+		var si: String = String(Casillas.calcular(_h(e, caso[0]))["nota"])
+		_ok("buscar %s: persigue" % _nombre(e, caso[0]), si.contains("persigue") and not si.contains(Casillas.NOTA_BUSCAR_NADA), si)
+	for receta in [["linea_z", "buscar"], ["suelo", "buscar"], ["flecha", "linea_z", "buscar"], ["buscar"]]:
 		var h: Hechizo = _h(e, receta)
 		var rama: String = Casillas.rama_de(h)
 		if rama == "proyectil" or rama == "orbita":
@@ -101,11 +103,11 @@ func _listas(e: String) -> void:
 		[["flecha", "rebote"], []],
 		[["flecha", "buscar"], []],
 		[["flecha", "raido"], []],
-		[["linea_x", "rebote"], ["rebote"]],
-		[["linea_x", "buscar"], ["buscar"]],
+		[["linea_x", "rebote"], []],
+		[["linea_x", "buscar"], []],
 		[["suelo", "rebote"], ["rebote"]],
 		[["suelo", "raido"], ["raido"]],
-		[["linea_x", "rebote", "buscar"], ["buscar", "rebote"]],
+		[["linea_x", "rebote", "buscar"], []],
 		[["suelo", "buscar", "raido"], ["buscar", "raido"]],
 	]
 	for caso in casos:

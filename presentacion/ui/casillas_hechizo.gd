@@ -48,8 +48,8 @@ static func rama_de(h: Hechizo) -> String:
 	return "volumen"
 
 
-## 27/12/2026 (MS-1041): los glifos de la receta que aquí no hacen nada, por su id. Es una pregunta sobre el juego: no depende de `VERAZ`. El Rebote solo actúa en lo que viaja (flecha y muro que viaja);
-## Buscar, en la flecha y en la órbita; el Pulso nunca lo suelta lo plantado con Suelo (ahí sigue contando para la potencia, como glifo ofensivo: lo que no hace es su onda).
+## 27/12/2026 (MS-1041): los glifos de la receta que aquí no hacen nada, por su id. Es una pregunta sobre el juego: no depende de `VERAZ`. El Rebote actúa en lo que viaja (flecha y muro que viaja) y en el haz;
+## Buscar, en la flecha, en el haz (29/12: hereda los glifos, `HechizoVivo.HAZ_HEREDA_GLIFOS`) y en la órbita; el Pulso nunca lo suelta lo plantado con Suelo (ahí sigue contando para la potencia, como glifo ofensivo: lo que no hace es su onda).
 static func sin_efecto(h: Hechizo) -> PackedStringArray:
 	var nada: PackedStringArray = PackedStringArray()
 	var rama: String = rama_de(h)
@@ -57,7 +57,7 @@ static func sin_efecto(h: Hechizo) -> PackedStringArray:
 		return nada
 	if h.rebotes > 0 and not (rama == "proyectil" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS)):      # 26/12: el haz hereda los glifos
 		nada.append("rebote")
-	if h.busca > 0.0 and rama != "proyectil" and rama != "orbita":
+	if h.busca > 0.0 and rama != "proyectil" and rama != "orbita" and not (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS):
 		nada.append("buscar")
 	if h.resuena > 0.0 and rama == "suelo" and not (GlifoSuelo.PULSO_AL_SALTAR and _es_trampa(h)):      # 27/12/2026 (MS-1041): con `PULSO_AL_SALTAR` la trampa sí suelta la onda al explotar
 		nada.append("raido")

@@ -34,7 +34,7 @@ var PRUEBAS: Array = [
 		"pasa": "El bloque y los muros salen encima de la cornisa. Sobre el goblin solo cabe el muro de agua.",
 		"interruptores": [[LANZADOR, "POSICION_SOBRE_CORNISA"]]},
 	{"id": "libro", "titulo": "El libro dice la verdad", "desde": Vector2i(9, 56), "mira": ESTE, "demo": [null, ESTE], "sala": Rect2i(2, 51, 15, 9), "libro_escrito": true,
-		"recetas": [["fuego", ["linea_x", "rebote"]], ["fuego", ["flecha", "retardo"]], ["fuego", ["linea_z", "permanencia"]]],
+		"recetas": [["fuego", ["linea_z", "rebote"]], ["fuego", ["flecha", "retardo"]], ["fuego", ["linea_z", "permanencia"]]],      # 29/12: muro + Rebote (el haz sí rebota: hereda los glifos)
 		"haz": "Abre el libro con T (o H), pasa por las páginas 1, 2 y 3 y lee lo que pone debajo de la rueda.",
 		"pasa": "Página 1: «Rebote: sin efecto». Página 2: lo que tarda y pega la Carga. Página 3: lo que dura la Permanencia.",
 		"interruptores": [[CASILLAS, "VERAZ"], [CASILLAS, "TIEMPOS"]]},

@@ -186,7 +186,7 @@ func _loberno(con: Dictionary, sin: Dictionary) -> void:
 	_ok("loberno: al caer se hunde sobre las manos", y.call(con, "pecho", 3) < y.call(sin, "pecho", 3) - alto * 0.15, "%.3f / %.3f" % [y.call(con, "pecho", 3), y.call(sin, "pecho", 3)])
 	_ok("loberno: a 0,8 s sigue vencido, con la cabeza colgando", y.call(con, "cabeza", 24) < y.call(sin, "cabeza", 24) - alto * 0.3, "%.3f / %.3f" % [y.call(con, "cabeza", 24), y.call(sin, "cabeza", 24)])
 	var jadeo: Array = range(14, 26).map(func(i: int) -> float: return y.call(con, "cabeza", i))
-	_ok("loberno: jadea", float(jadeo.max()) - float(jadeo.min()) > alto * 0.04, "%.3f" % (float(jadeo.max()) - float(jadeo.min())))
+	_ok("loberno: jadea", float(jadeo.max()) - float(jadeo.min()) > alto * 0.04, "%.3f de %.3f" % [float(jadeo.max()) - float(jadeo.min()), alto * 0.04])
 	_ok("loberno: los pies siguen en el suelo", absf(y.call(con, "pie_d", 24) - y.call(sin, "pie_d", 24)) < alto * 0.05 and absf(y.call(con, "pie_i", 24) - y.call(sin, "pie_i", 24)) < alto * 0.05)
 	_ok("loberno: después no queda postura", float(con["peso"]) == 0.0)
 

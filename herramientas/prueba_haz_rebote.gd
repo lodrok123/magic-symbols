@@ -1,7 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## 28/12/2026 · EL HAZ QUE REBOTA (`HechizoVivo.HAZ_HEREDA_GLIFOS`, encendido de serie: decisión de Pablo del 26/12). Primero sobre un suelo de mentira (reglas del rebote) y luego sobre el nivel PtHazRebote (las zonas salen con rebote y no sin él).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_haz_rebote.gd
-## Comprueba: apagado, con ᚱ = sin ᚱ · ángulo de salida = entrada (pared norte y oeste) · alcance nuevo tras la pared · rincón · no rebota al aire, en un enemigo ni en lo que recibe el golpe ·
+## Comprueba: apagado, con ᚱ = sin ᚱ · ángulo de salida = entrada (pared norte y oeste) · alcance nuevo tras la pared · rincón · no rebota al aire ni en un enemigo; en un cubo, como la flecha ·
 ## nadie cobra dos veces · dos ᚱ = tres tramos · la previsión es el camino del tiro · mantenido, el calor y el llenado llegan por el tramo doblado · brasero y cubo del nivel.
 
 const RUTA: String = "res://escenas/PruebaPtHazRebote.tscn"
@@ -227,9 +227,12 @@ func _no_rebota() -> void:
 	_con_cuerpo(cubo)                  # como el cubo de verdad: un Area en la capa de reactivos, que el trazo del haz toca aunque la casilla sea sólida
 	await physics_frame
 	await physics_frame
+	var rebota: Array = ["flecha", "linea_x"].map(func(forma: String) -> int:
+		return int(HechizoVivo.prever(_l.hechizo_de(_datos("water", [forma, "rebote"])), _l, _origen(Vector2i(5, 8)), Vector3.LEFT)["rebotes"]))
 	var v: Array = _tirar("water", 1, Vector2i(5, 8), Vector3.LEFT)
 	await avanzar(30)
-	_ok("d contra algo que recibe el golpe (un cubo en la casilla) no rebota", v.size() == 1 and cubo.golpes == 1, "tramos %d, golpes %d" % [v.size(), cubo.golpes])
+	# 29/12: en el prototipo se paraba; manda «como la flecha» (26/12), y la flecha ahí rebota.
+	_ok("d contra un cubo en una casilla sólida rebota como la flecha, y lo golpea una vez", rebota == [1, 1] and v.size() == 2 and cubo.golpes == 1, "rebotes flecha y haz %s, tramos %d, golpes %d" % [str(rebota), v.size(), cubo.golpes])
 
 
 func _una_vez_y_tres_tramos() -> void:

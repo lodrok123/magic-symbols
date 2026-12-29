@@ -19612,3 +19612,17 @@ Pablo: «Súbelos» y, sobre la cueva, «entras a la cueva de terrafina con flec
 - **Fallan sin ser de la fusión:** `prueba_bosque01_prototipo` (2 errores en `combate_muerte.gd:79`: golpear a un enemigo cuyo modelo ya no existe) y `prueba_puesto_leonardo` con `recorrido_desde_cueva` (error en `escenario_base.gd:210` al cambiar de nivel) dan lo mismo en la copia sin fusionar, con todas sus comprobaciones bien. `prueba_nivel_ruta` del Bosque 01 no da camino a `a_salida_2` y `prueba_bosque01_haz_esquina` falla el tiro desde (31,12): los dos en MS-1068. En `GondTerrazas` no da camino por las puertas de los bancales; `prueba_gond_terrazas` pasa sus seis casos, pero `recorrido` tiene que ir suelto (`caso=recorrido`), igual que los dos de `prueba_puerta_terrazas`.
 - **Defecto que venía de GitHub, sin arreglar:** en el nivel horneado del Bosque 01 faltan las tres antorchas de la sala de la esquina (34,11), (35,12) y (36,13): están en el `.txt` y no en `Nivel_Bosque01Prototipo01.tscn`, así que el contador no se monta. `prueba_bosque01_haz_esquina` no lo ve.
 - **SIN JUGAR.**
+
+## 29/12/2026 · Segunda unión con GitHub: qué manda en cada choque y el haz con Rebote y Buscar
+
+Pablo: «Tráela», «Espera y únela» y «haz push cuando pasen las pruebas».
+
+- **Qué se une** (`19756da07`): lo local hasta `516c60d24` (dos salas de la cueva, El cebo, hondero, loberno nuevo, balance R1 a R6, hechizos) con `2e9657bb8` de GitHub.
+- **Haz:** manda lo de GitHub, `HechizoVivo.HAZ_HEREDA_GLIFOS`, encendido (26/12). `Hechizo.HAZ_REBOTA`, el interruptor del prototipo del 28/12, ya no existe. Del prototipo se conservan: el agua de un pozo se echa una sola vez, el volumen del haz dice su tramo y no rebota si se para en un enemigo.
+- **Cueva:** mandan las dos salas dedicadas de aquí. En el Bosque 01, la sala de las tres antorchas sigue siendo opcional. Cofres de la ruta: 62.
+- **El libro decía lo contrario que el juego:** con el haz ponía «Rebote: sin efecto» y «Buscar: sin efecto». Corregidos `casillas_hechizo.gd`, `prueba_libro_veraz` y la ficha de la skill `puzles`. La zona «El libro dice la verdad» de `PtHechizos` usa ahora fuego + muro + Rebote, que sí sigue sin efecto. **Falta** pintar el abanico del haz con Repetición (MS-1110).
+- **Haz + Rebote contra un cubo en casilla sólida:** rebota igual que la flecha, medido en el mismo sitio, y además lo golpea una vez. `prueba_haz_rebote` esperaba que no rebotase: cambia lo esperado, por la decisión del 26/12 de que cada hechizo adquiere las propiedades de sus glifos.
+- **Loberno:** el jadeo (GitHub) estaba hecho para el modelo viejo; en `loberno_fraga` la cabeza se movía 7,2 cm y la prueba pide 8. Sube de 6° a 8° en `PoseBestia3D.loberno_cae`; el margen de la prueba no cambia.
+- **Pruebas:** 60 distintas sobre la copia unida, con 0 fallos salvo las conocidas: `prueba_bosque01_haz_esquina` (1, el tiro desde (31,12), MS-1068), `prueba_canouro_v2` (4, D8 a D11, MS-1067) y `prueba_prevision_hechizo` (7, cuarentena, MS-43). `prueba_puerta_terrazas` y `prueba_gond_terrazas` (el caso `recorrido`) dan fallos falsos con los casos seguidos; sueltos, 0. No se ha pasado la batería completa.
+- **Por repasar:** las láminas de Flecha y Haz con Rebote y Buscar (`f86d5b53e`) dan por hecho que con el haz no hacen nada.
+- **SIN JUGAR.**
