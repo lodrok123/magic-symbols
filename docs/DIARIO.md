@@ -19857,3 +19857,5 @@ Pablo: «Avanzar mi rama» y, después, «Subir y cerrar arquitectura. Subo tu r
 - **Pruebas en la copia principal tras avanzar:** `prueba_compila` y `prueba_capas`, bien. `prueba_hondero` sigue con 2 fallos que no son de la unión (MS-1111).
 - **En GitHub ha aparecido** `claude/brave-darwin-rdb9ch`, que no es de esta sesión. Sin mirar.
 - **SIN JUGAR.**
+
+- **Tablero:** MS-1058 («¿Fusiono la rama de arquitectura en tu rama de trabajo?») queda respondida: Pablo dijo «fusionar ya» el 27/12 y hoy «Avanzar mi rama» y «Subir y cerrar arquitectura». Tarjeta borrada; lo que queda por jugar está en MS-1118.
