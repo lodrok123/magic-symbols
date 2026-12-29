@@ -321,11 +321,53 @@ func _pedidos() -> Dictionary:
 ## Escribe en el mapa recién generado las recompensas elegidas (ver recompensas.gd).
 func _aplicar_recompensas() -> void:
 	var ped: Dictionary = _pedidos()
-	if ped.is_empty():
+	var cie: Array = _cierres_jefe(ui._mapa["lineas"])
+	if ped.is_empty() and cie.is_empty():
 		return
-	var l: Array = Recompensas.en_lineas(ui._mapa["lineas"], ped)
+	var l: Array = Recompensas.en_lineas(ui._mapa["lineas"], ped) + cie
 	ui._mapa["lineas"] = PackedStringArray(l) if ui._mapa["lineas"] is PackedStringArray else l
 	ui._calcular_iconos()
+
+
+## Los cerrojos que el generador no pone: el elemental no cierra su sala (allí `jefe_elemental` va sin cerrojo) y la puerta «se abre al vencer» salía abierta.
+## Una línea de pieza y otra de puzle por cada puerta pedida; [] si no falta ninguna.
+func _cierres_jefe(lineas: Variant) -> Array:
+	var res: Array = []
+	for u in _receta()["uniones"]:
+		if String(u.get("cierre", "")) != "cerrojo":
+			continue
+		var quien: String = String(u.get("abre", "")) if String(u.get("abre", "")) != "" else String(u["de"])
+		var sj: Dictionary = sala_de(ui._mapa, quien)
+		var otra: Dictionary = sala_de(ui._mapa, String(u["a"]) if quien == String(u["de"]) else String(u["de"]))
+		if sj.is_empty() or otra.is_empty():
+			continue
+		var r: Rect2i = sj["rect"]
+		var de: String = "%d,%d..%d,%d" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1]
+		var vigia: String = ""
+		var flag: String = ""
+		var cerrada: bool = false
+		for l in lineas:
+			var t: PackedStringArray = String(l).split(" ", false)
+			if t.size() > 4 and t[1] == "pieza" and t[3] == "vigia" and t.has("de=" + de):
+				vigia = t[2]
+				for x in t:
+					if x.begins_with("flag="):
+						flag = x.trim_prefix("flag=")
+			elif t.size() > 4 and t[1] == "pieza" and t[3] == "cerrojo" and t.has("sala=" + de):
+				cerrada = true
+		if cerrada or vigia == "" or flag == "":
+			continue
+		var celdas: Array = []
+		for pu in ui._mapa["puertas"]:
+			if (pu["salas"] as Array).has(int(sj["id"])) and (pu["salas"] as Array).has(int(otra["id"])):
+				celdas.append("%d,%d" % [pu["c"].x, pu["c"].y])
+		if celdas.is_empty():
+			continue
+		var pid: String = vigia.trim_suffix("_vigia") + "_salida"
+		var c0: PackedStringArray = String(celdas[0]).split(",")
+		res.append("; pieza %s cerrojo %s %s celdas=%s sala=%s hasta=%s" % [pid, c0[0], c0[1], "+".join(PackedStringArray(celdas)), de, flag])
+		res.append("; puzle %s_abre cuando=%s.todos_derrotados hace=%s.abrir" % [pid, vigia, pid])
+	return res
 
 
 func refrescar() -> void:
@@ -1594,15 +1636,17 @@ func _probar() -> void:
 			if not bool(j["ok"]):
 				decir("No se puede jugar: " + String(j["error"]), Iconos.AVISO)
 				return
-			_recompensas_en_archivo(String(j["mapa"]), ped)
+			_recompensas_en_archivo(String(j["mapa"]), ped, _cierres_jefe(FileAccess.get_file_as_string(String(j["mapa"])).split("\n")))
 			if OS.create_process(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), String(j["escena"])]) <= 0:
 				decir("No se pudo abrir el juego.", Iconos.AVISO)
 				return
 			decir("Jugando una copia temporal: el nivel del juego no se toca.")
 
 
-static func _recompensas_en_archivo(ruta: String, ped: Dictionary) -> void:
+## `cierres`: las líneas de `_cierres_jefe`.
+static func _recompensas_en_archivo(ruta: String, ped: Dictionary, cierres: Array = []) -> void:
 	var l: Array = Recompensas.en_lineas(FileAccess.get_file_as_string(ruta).split("\n"), ped)
+	l.append_array(cierres)
 	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
 	f.store_string("\n".join(PackedStringArray(l)))
 	f.close()
