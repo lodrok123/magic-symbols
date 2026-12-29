@@ -270,6 +270,7 @@ func _crear_pulsador(pz: Pieza, cont: Node) -> void:
 	b.solo_pisada = bool(pz.p.get("pisada", false))      # 8/12: la tierra encima no la pulsa (solo una pisada)
 	b.pista = pz.p.get("pista", []) as Array
 	b.ruido_casillas = float(pz.p.get("ruido", Pulsador3D.RUIDO_CAMPANA))
+	b.vaso = String(pz.p.get("vaso", ""))      # 29/12: antes de entrar al árbol: se dibuja en `_ready`
 	b.preparar(pz.celda, String(pz.p.get("modo", "magia")), float(pz.p.get("rearme", 0.0)))
 	cont.add_child(b)
 	pz.nodo = b

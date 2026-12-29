@@ -312,9 +312,9 @@ nada: nunca pila activo | durante 5
 nada_sin_rebote: golpe agua 7:6 con flecha+flecha+flecha desde 4:2 | nunca pila activo | durante 5
 nada_flecha_fuego: golpe fuego rb con flecha desde 7:7 | reposo 1.2 | golpe fuego ra con flecha desde 6:7 | nunca ra consumido | durante 6''')
 
-sala('gs_tres_pilas', titulo='Las tres pilas de la guardia', tipo='paso', necesita='agua+muro | agua+haz', forma='muro ancho', resuelto='rj.abierta',
-     abandono='seco', que='La reja de la guardia bebía de tres pilas a la vez. Están agrietadas: el agua les dura segundo y medio, así que hay que mojarlas a la vez.',
-     alternativas=['Un muro de agua de tres casillas las llena todas a la vez.', 'Un haz de agua desde el costado, que atraviese las tres.'],
+sala('gs_tres_pilas', titulo='Las tres pilas de la guardia', tipo='paso', necesita='agua+flecha+haz | agua+flecha+muro | agua+haz | agua+muro', forma='orden, y dos de un golpe', resuelto='rj.abierta', fecha='29/12/2026',
+     abandono='seco', que='La reja de la guardia bebía de tres pilas a la vez. Una sigue sana y guarda el agua; las otras dos están rajadas y se vacían enseguida: primero la sana y luego las dos de un golpe.',
+     alternativas=['Flecha a la sana y Haz a lo largo de las dos rajadas.', 'Flecha a la sana y Muro de dos, de frente a las rajadas.', 'Flecha a la sana y la ola (Flecha + 2 Muros) a las rajadas.', 'Dos Haces o dos Muros, corriendo de una a otras.'],
      plano='''
 #R#######
 #.......#
@@ -327,19 +327,25 @@ sala('gs_tres_pilas', titulo='Las tres pilas de la guardia', tipo='paso', necesi
 ####.####''',
      piezas='''
 ; pieza rj puerta 1 0 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza pa pulsador 3 3 modo=agua rearme=1.5
-; pieza pb pulsador 4 3 modo=agua rearme=1.5
-; pieza pc pulsador 5 3 modo=agua rearme=1.5
+; pieza pa pulsador 5 2 modo=agua rearme=0.6 vaso=rajado
+; pieza pb pulsador 6 2 modo=agua rearme=0.6 vaso=rajado
+; pieza pc pulsador 2 5 modo=agua rearme=8 vaso=sano
 ; pieza cierre logica 1 0 modo=y entradas=pa.activo+pb.activo+pc.activo
 ; puzle abre cuando=cierre.activado hace=rj.abrir''',
      pruebas='''
-solucion A: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera rj abierta | max 5 | cruza 4:6 a 1:0
-solucion B: golpe agua pa con linea_x desde 2:3 | espera rj abierta | max 5
+solucion A: golpe agua pc con flecha desde 4:3 | reposo 1 | cruza 4:3 a 4:2 corriendo | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4 | reposo 2 | cruza 4:2 a 1:1
+solucion B: golpe agua pc con flecha desde 4:4 | reposo 1 | cruza 4:4 a 5:3 corriendo | golpe agua pa con linea_z+linea_z desde 5:3 | espera rj abierta | max 4
+solucion C: golpe agua pc con linea_x desde 3:5 | reposo 1.4 | cruza 3:5 a 4:2 corriendo | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4
+solucion D: golpe agua pc con flecha desde 4:4 | reposo 1 | golpe agua pa con flecha+linea_z+linea_z desde 5:5 | espera rj abierta | max 4
+solucion E: golpe agua pc con linea_z desde 3:5 | reposo 1 | cruza 3:5 a 5:3 corriendo | golpe agua pa con linea_z+linea_z desde 5:3 | espera rj abierta | max 4
+solucion F_lenta: golpe agua pc con flecha desde 4:3 | reposo 5 | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4
+solucion G_flechas_con_mana: golpe agua pc con flecha desde 4:4 | reposo 0.5 | golpe agua pa con flecha desde 5:5 | reposo 0.3 | golpe agua pb con flecha desde 6:3 | espera rj abierta | max 4
 nada: nunca rj abierta | durante 4
-nada_una: golpe agua pa con flecha desde 3:5 | nunca rj abierta | durante 5
-nada_corto: golpe agua 4:3 con linea_z desde 4:4 | nunca rj abierta | durante 4
-nada_flechas: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4
-nada_fuego: golpe fuego 4:3 con linea_z+linea_z+linea_z desde 4:4 | nunca rj abierta | durante 4''')
+nada_al_reves: golpe agua pa con linea_x desde 4:2 | reposo 1.2 | golpe agua pc con flecha desde 4:3 | nunca rj abierta | durante 4
+nada_flechas: golpe agua pc con flecha desde 4:3 | reposo 0.3 | golpe agua pa con flecha desde 4:3 | reposo 0.3 | golpe agua pb con flecha desde 7:4 | nunca rj abierta | durante 4
+nada_flechas_centro: golpe agua pc con flecha desde 4:4 | reposo 0.3 | golpe agua pa con flecha desde 5:4 | reposo 0.3 | golpe agua pb con flecha desde 6:4 | nunca rj abierta | durante 4
+nada_muro3: golpe agua pa con linea_z+linea_z+linea_z desde 5:3 | nunca rj abierta | durante 4
+nada_haz3: golpe agua pa con linea_x+linea_x+linea_x desde 4:2 | nunca rj abierta | durante 4''')
 
 
 sala('gs_caneria', titulo='La cañería enterrada', tipo='premio', necesita='agua+flecha+raido | fuego+flecha+agua', forma='pulso (raido)', resuelto='toma.activado', ramal='norte',
@@ -478,9 +484,9 @@ solucion C: golpe fuego muro con flecha desde 4:3 | golpe fuego ti con flecha de
 nada_fuego: golpe fuego muro con flecha desde 4:3 | nunca muro roto | durante 12
 nada_gotera: empuja ro s 1 | nunca muro roto | durante 14''')
 
-sala('gs_dos_tomas', titulo='Las dos tomas', tipo='paso', necesita='agua+haz | agua+muro', forma='haz (atravesar)', resuelto='rj.abierta',
-     abandono='atascado', que='Las dos tomas del depósito se abrían a la vez, entre dos personas. Ahora solo estás tú.',
-     alternativas=['Ponerse a un lado y atravesar las dos con un solo haz.', 'Un muro de agua tan ancho que moje las dos.'],
+sala('gs_dos_tomas', titulo='Las dos tomas', tipo='paso', necesita='agua+haz+flecha | agua+muro+flecha | agua+haz', forma='cantidad de cerca y puntería de lejos', resuelto='rj.abierta', fecha='29/12/2026',
+     abandono='atascado', que='Una toma pasa a ser el cuenco que gotea y levanta la barra de la reja; la otra queda lejos, en el rincón. Las abrían dos personas a la vez; ahora solo estás tú.',
+     alternativas=['Haz al cuenco, de cerca, y Flecha a la toma.', 'Muro al cuenco y Flecha a la toma, en cualquier orden.', 'Flecha + Muro (la ola) al cuenco y Flecha a la toma.', 'Haz al cuenco, correr y Haz a la toma.'],
      plano='''
 ####.####
 ####R####
@@ -493,15 +499,23 @@ sala('gs_dos_tomas', titulo='Las dos tomas', tipo='paso', necesita='agua+haz | a
 ####.####''',
      piezas='''
 ; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza ta pulsador 3 4 modo=agua rearme=0.9
-; pieza tb pulsador 5 4 modo=agua rearme=0.9
-; pieza cierre logica 4 1 modo=y entradas=ta.activo+tb.activo
-; puzle abre cuando=cierre.activado hace=rj.abrir''',
+; pieza cu lengua 5 2 tipo=cuenco reja=rj fuga=0.15 flag=$NIVEL.$ID.puerta
+; pieza tb pulsador 1 7 modo=agua rearme=3 vaso=sano
+; pieza cierre logica 4 1 modo=y entradas=cu.suelta+tb.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir y=cu.fijar''',
      pruebas='''
-solucion A: golpe agua tb con linea_x desde 2:4 | espera rj abierta | max 5 | reposo 2 | cruza 4:6 a 4:1
-solucion B: golpe agua 4:4 con linea_z+linea_z+linea_z desde 4:5 | espera rj abierta | max 4
+solucion A: golpe agua cu con linea_x desde 3:2 | reposo 1.4 | cruza 3:2 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4 | reposo 1 | cruza 3:4 a 4:2
+solucion B: golpe agua cu con linea_z desde 5:3 | reposo 1 | cruza 5:3 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+solucion C: golpe agua tb con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 4:3 corriendo | golpe agua cu con linea_x desde 4:3 | espera rj abierta | max 4
+solucion D: golpe agua cu con linea_x desde 3:2 | reposo 1.4 | cruza 3:2 a 2:6 corriendo | golpe agua tb con linea_x desde 2:6 | espera rj abierta | max 4
+solucion E: golpe agua cu con flecha+linea_z desde 4:4 | reposo 1 | cruza 4:4 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+solucion F_lenta: golpe agua cu con linea_x desde 3:2 | reposo 5 | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+solucion G_cinco_flechas: golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+solucion H: golpe agua tb con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 5:3 corriendo | golpe agua cu con linea_z desde 5:3 | espera rj abierta | max 4
 nada: nunca rj abierta | durante 4
-nada_seguidas: golpe agua ta con flecha desde 3:6 | reposo 1.4 | golpe agua tb con flecha desde 5:6 | nunca rj abierta | durante 4''')
+nada_flechas: golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua tb con flecha desde 3:4 | nunca rj abierta | durante 4
+nada_ancho: golpe agua cu con linea_z+linea_z+linea_z desde 5:3 | nunca rj abierta | durante 5
+nada_un_sitio: golpe agua cu con linea_x desde 4:3 | reposo 1.4 | golpe agua tb con linea_x+linea_x+linea_x desde 4:3 | nunca rj abierta | durante 4''')
 
 sala('gs_hiedra', titulo='La hiedra de la escalera', tipo='paso', necesita='agua | agua+flecha', forma='toque', resuelto='trama.tendido',
      abandono='seco', que='La escalera cayó al depósito. La hiedra que da nombre a la torre está seca, con las raíces en un hueco de piedra.',
@@ -861,12 +875,12 @@ VESTIDO = {
 ; boquete 2.8 3.8 0.8''',
     'gs_tres_pilas': '''
 ; atrezo go_columna_caida 1 6 dx=-1.30 dz=-0.30 giro=86 bloquea=si
-; atrezo go_candil 4 0 dz=0.66 dy=0.95 luz=si
+; atrezo go_candil 5 0 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 7 0 dz=0.32 dy=0.75
 ; atrezo calca_petroglifo_suelo 4 6
 ; atrezo raices_musgo 7 1 dx=0.4 dz=-0.4 escala=0.7 sombra=no
 ; atrezo ss_rubble_01 7 7 dx=0.4 dz=0.4 giro=70 escala=0.8
-; boquete 4.5 5.0 0.9''',
+; boquete 6.0 2.5 0.9''',
     'gs_caneria': '''
 ; atrezo go_estela 1 4 dx=-1.10 dz=0.00 giro=30 bloquea=si
 ; atrezo go_candil 3 0 dz=0.66 dy=0.95 luz=si
@@ -903,12 +917,12 @@ VESTIDO = {
 ; boquete 3.0 5.0 0.9''',
     'gs_dos_tomas': '''
 ; atrezo go_columna_caida 7 5 dx=1.30 dz=0.00 giro=-85 bloquea=si
-; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
+; atrezo go_candil 6 1 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_hangingivy_05 7 1 dz=0.40 dy=1.2 escala=0.9
 ; atrezo ss_hangingivy_02 1 1 dz=0.40 dy=1.2 escala=0.9
 ; atrezo raices_musgo 1 2 dx=-0.4 dz=-0.4 escala=0.7 sombra=no
 ; atrezo calca_triquetra_suelo 4 7
-; boquete 4.5 5.0 1.0''',
+; boquete 5.2 2.7 1.0''',
     'gs_hiedra': '''
 ; atrezo go_derrumbe 7 7 dx=0.75 dz=0.75 giro=180 bloquea=si
 ; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si

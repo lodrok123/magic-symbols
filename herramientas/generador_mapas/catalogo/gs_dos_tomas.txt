@@ -1,19 +1,29 @@
 ; catalogo gs_dos_tomas
 ; titulo Las dos tomas
 ; tipo paso
-; necesita agua+haz | agua+muro
+; necesita agua+haz+flecha | agua+muro+flecha | agua+haz
 ; bioma ruinas
 ; espejo no
 ; solo_mano si
 ; validacion pendiente
 ; resuelto rj.abierta
-; diseno 22/12/2026 · Gondemunde, subniveles (Torre de Hedra). Las dos tomas del depósito se abrían a la vez, entre dos personas. Ahora solo estás tú. Abandono: atascado. Agua: haz (atravesar). Lo escribe herramientas/montar_gondemunde.py.
-; alternativa A Ponerse en medio y mojar una con cada haz, seguidos (29/12, haz de 2 casillas: uno solo ya no atraviesa las dos; pide dos páginas, la toma dura 0,9 s).
-; alternativa B Un muro de agua tan ancho que moje las dos.
-; prueba solucion A: golpe agua ta con linea_x desde 4:4 | golpe agua tb con linea_x desde 4:4 | espera rj abierta | max 5 | reposo 2 | cruza 4:6 a 4:1
-; prueba solucion B: golpe agua 4:4 con linea_z+linea_z+linea_z desde 4:5 | espera rj abierta | max 4
+; diseno 29/12/2026 · Gondemunde, subniveles (Torre de Hedra). Una toma pasa a ser el cuenco que gotea y levanta la barra de la reja; la otra queda lejos, en el rincón. Las abrían dos personas a la vez; ahora solo estás tú. Abandono: atascado. Agua: cantidad de cerca y puntería de lejos. Lo escribe herramientas/montar_gondemunde.py.
+; alternativa A Haz al cuenco, de cerca, y Flecha a la toma.
+; alternativa B Muro al cuenco y Flecha a la toma, en cualquier orden.
+; alternativa C Flecha + Muro (la ola) al cuenco y Flecha a la toma.
+; alternativa D Haz al cuenco, correr y Haz a la toma.
+; prueba solucion A: golpe agua cu con linea_x desde 3:2 | reposo 1.4 | cruza 3:2 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4 | reposo 1 | cruza 3:4 a 4:2
+; prueba solucion B: golpe agua cu con linea_z desde 5:3 | reposo 1 | cruza 5:3 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+; prueba solucion C: golpe agua tb con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 4:3 corriendo | golpe agua cu con linea_x desde 4:3 | espera rj abierta | max 4
+; prueba solucion D: golpe agua cu con linea_x desde 3:2 | reposo 1.4 | cruza 3:2 a 2:6 corriendo | golpe agua tb con linea_x desde 2:6 | espera rj abierta | max 4
+; prueba solucion E: golpe agua cu con flecha+linea_z desde 4:4 | reposo 1 | cruza 4:4 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+; prueba solucion F_lenta: golpe agua cu con linea_x desde 3:2 | reposo 5 | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+; prueba solucion G_cinco_flechas: golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4
+; prueba solucion H: golpe agua tb con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 5:3 corriendo | golpe agua cu con linea_z desde 5:3 | espera rj abierta | max 4
 ; prueba nada: nunca rj abierta | durante 4
-; prueba nada_seguidas: golpe agua ta con flecha desde 3:6 | reposo 1.4 | golpe agua tb con flecha desde 5:6 | nunca rj abierta | durante 4
+; prueba nada_flechas: golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua tb con flecha desde 3:4 | nunca rj abierta | durante 4
+; prueba nada_ancho: golpe agua cu con linea_z+linea_z+linea_z desde 5:3 | nunca rj abierta | durante 5
+; prueba nada_un_sitio: golpe agua cu con linea_x desde 4:3 | reposo 1.4 | golpe agua tb con linea_x+linea_x+linea_x desde 4:3 | nunca rj abierta | durante 4
 ####.####
 ####R####
 #.......#
@@ -24,7 +34,7 @@
 #.......#
 ####.####
 ; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza ta pulsador 3 4 modo=agua rearme=0.9
-; pieza tb pulsador 5 4 modo=agua rearme=0.9
-; pieza cierre logica 4 1 modo=y entradas=ta.activo+tb.activo
-; puzle abre cuando=cierre.activado hace=rj.abrir
+; pieza cu lengua 5 2 tipo=cuenco reja=rj fuga=0.15 flag=$NIVEL.$ID.puerta
+; pieza tb pulsador 1 7 modo=agua rearme=3 vaso=sano
+; pieza cierre logica 4 1 modo=y entradas=cu.suelta+tb.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir y=cu.fijar

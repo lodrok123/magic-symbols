@@ -19956,3 +19956,16 @@ Pablo: «Láminas de las dos / Preparo una lámina de cada sala para el haz de 2
 - **Medido** con `comprobar_puzles_agua` y `+catalogo` (plantillas en `medido/`). Agua en el cuenco, que pide 1,6: Haz, Muro u ola suman unos 2,4 u³; Flecha o toque, 0,4. Cinco Flechas seguidas también lo llenan; tres, no.
 - **Descartado:** tres pilas en codo. El Pulso no moja las pilas (no están en `GRUPO_PULSABLE`) y el Muro de tres moja una fila más allá de la suya, así que seguía bastando. Con el Haz la jugadora queda quieta unos 1,5 s.
 - **Sin montar y sin jugar:** espera la revisión de Pablo. Se ve en `tools\revisar_conceptos_gondemunde_haz_dos.cmd`.
+
+## 29/12/2026 · Las dos tomas y Las tres pilas, montadas para el haz de 2 (MS-1123)
+
+Pablo: «Monta las dos / Monto las dos salas, con la raja visible en las pilas; sin push».
+
+- **Las dos tomas** (Torre de Hedra): una toma es ahora el cuenco que gotea junto a la reja (`fuga=0.15`) y la otra está en el rincón (3 s).
+- **Las tres pilas** (Prisión Moura): una sana apartada (8 s) y dos rajadas en fila (0,6 s). Primero la sana.
+- **Pila rajada:** `pulsador … modo=agua vaso=sano|rajado`. El agua que se ve sigue al reloj de rearme (antes se veía vacía al segundo aunque siguiera activa). La rajada lleva muesca, raja, gota y charco, siempre por el lado de la cámara; el charco es solo dibujo. Sin `vaso`, la pila es la de siempre.
+- **Luz:** el candil y el boquete de cada sala se han movido encima de las pistas; antes caían en suelo vacío.
+- **Medido:** el cuenco aguanta 7,6 s con un solo golpe y la Flecha tarda unos 2 s en llegar al rincón. **Corriendo llega; andando no**, por una décima. El recorrido corre en ese tramo. Para dar más aire basta bajar `fuga` (0,10 daría unos 11 s, calculado).
+- **Mapas:** GondPrision y GondTorre se editan en su `.txt`; `montar_gondemunde.py` lleva lo mismo y las plantillas, las mismas piezas; no se ha regenerado nada.
+- **Pruebas:** 0 fallos en `ruinas01_recorrido -- A` (111, de punta a punta y andando), `gondemunde_salas` en las dos salas (61 y 66), `pila_rajada`, `embudo_no_moja`, `gondemunde_atajos`, `gondemunde_cierres`, `cerrojos`, `reparto_cofres`, `puzle`, `ruta_demo` (161) y `compila`. `prueba_recetas_lanzables` sigue en cuarentena (2 fallos ya apuntados).
+- **SIN JUGAR.** Se ve en `tools\probar_gondemunde.cmd pilas` y `… tomas`. Lo flojo: de lejos se lee la muesca y el charco, la raja fina apenas; en ventana pequeña, el cartel de la misión tapa parte de la pila rajada de la derecha.

@@ -422,8 +422,10 @@ func _prision() -> void:
 	await _recargar_en("GondPrision", "desde_celda", "2.b.5")
 	_ok("2.b.6 tras recargar, el ramal sigue abierto y la reja del guardia también", _flag("gondprision.gs_ronda.ramal") and bool(_pza("gs_calefactor", "rj").get("abierta")))
 	# Ala norte: las tres pilas y la cañería.
-	await _golpe("agua", ["linea_z", "linea_z", "linea_z"], _en("gs_tres_pilas", 4, 3), _en("gs_tres_pilas", 4, 4))
-	_ok("2.b.7 un muro de agua de tres casillas abre la reja de las pilas", await _esperar(func(): return bool(_pza("gs_tres_pilas", "rj").get("abierta")), 5.0))
+	# 29/12/2026: una pila sana (8 s) y dos rajadas (0,6 s) en fila: primero la sana y luego el haz a lo largo de las otras dos.
+	await _golpe("agua", ["flecha"], _en("gs_tres_pilas", 2, 5), _en("gs_tres_pilas", 4, 3))
+	await _golpe("agua", ["linea_x"], _en("gs_tres_pilas", 5, 2), _en("gs_tres_pilas", 4, 2))
+	_ok("2.b.7 la pila sana y después un haz a las dos rajadas abren la reja", await _esperar(func(): return bool(_pza("gs_tres_pilas", "rj").get("abierta")), 5.0))
 	await _golpe("agua", ["flecha", "raido"], _en("gs_caneria", 4, 3), _en("gs_caneria", 2, 3))
 	_ok("2.b.8 el pulso cruza bajo los barrotes: corre el ramal norte", await _esperar(func(): return _flag("gondprision.gs_caneria.ramal"), 5.0))
 	# Ala oeste: el paso inundado (se llena hasta que flotan las tablas) y la acequia tapiada.
@@ -641,8 +643,13 @@ func _torre() -> void:
 	await _golpe("fuego", ["flecha"], _en("gt_caldera", 5, 3), _en("gt_caldera", 5, 6))
 	_ok("3.4b la caldera hierve y la rueda sube la reja", await _esperar(func(): return bool(_pza("gt_caldera", "rj").get("abierta")), 8.0))
 	await _subir("3.4c", _en("gt_caldera", 4, 0), "gs_dos_tomas")
-	await _golpe("agua", ["linea_z", "linea_z", "linea_z"], _en("gs_dos_tomas", 4, 4), _en("gs_dos_tomas", 4, 5))
-	_ok("3.5 las dos tomas a la vez abren la reja", await _esperar(func(): return bool(_pza("gs_dos_tomas", "rj").get("abierta")), 5.0))
+	# 29/12/2026: un cuenco que gotea junto a la reja y la otra toma, lejos.
+	await _golpe("agua", ["linea_z"], _en("gs_dos_tomas", 5, 2), _en("gs_dos_tomas", 5, 3))
+	# Corriendo: el cuenco aguanta 7,6 s y la flecha tarda 2 s en llegar al rincón; andando (5,2 s de camino) se vacía una décima antes.
+	Input.action_press("correr")
+	await _golpe("agua", ["flecha"], _en("gs_dos_tomas", 1, 7), _en("gs_dos_tomas", 3, 4))
+	Input.action_release("correr")
+	_ok("3.5 el cuenco lleno y la toma lejana abren la reja", await _esperar(func(): return bool(_pza("gs_dos_tomas", "rj").get("abierta")), 5.0))
 	await _subir("3.6", _en("gs_dos_tomas", 4, 0), "gt_vigas")
 	# Solo fuego: las tablas arden, caen y vuelven solas (es el camino lento; los de mojar y apagar los miden las `; prueba` de la sala).
 	await _golpe("fuego", ["flecha"], _en("gt_vigas", 4, 2), _en("gt_vigas", 4, 6))

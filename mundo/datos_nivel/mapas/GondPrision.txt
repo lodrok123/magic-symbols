@@ -42,20 +42,20 @@
 ; techo -1 -1 46 39
 ; zona 1,1..41,25 mazmorra_techada mezcla=0.8 rotulo=Prisión_Moura
 
-; ---- LAS TRES PILAS DE LA GUARDIA (gs_tres_pilas) · La reja de la guardia bebía de tres pilas a la vez. Están agrietadas: el agua les dura segundo y medio, así que hay que mojarlas a la vez. ----
+; ---- LAS TRES PILAS DE LA GUARDIA (gs_tres_pilas) · 29/12/2026: La reja de la guardia bebía de tres pilas a la vez. Una sigue sana y guarda el agua; las otras dos están rajadas y se vacían enseguida: primero la sana y luego las dos de un golpe. ----
 ; pieza cat1_rj puerta 3 11 modelo=reja abierto=gondprision.gs_tres_pilas.puerta
-; pieza cat1_pa pulsador 5 14 modo=agua rearme=1.5
-; pieza cat1_pb pulsador 6 14 modo=agua rearme=1.5
-; pieza cat1_pc pulsador 7 14 modo=agua rearme=1.5
+; pieza cat1_pa pulsador 7 13 modo=agua rearme=0.6 vaso=rajado
+; pieza cat1_pb pulsador 8 13 modo=agua rearme=0.6 vaso=rajado
+; pieza cat1_pc pulsador 4 16 modo=agua rearme=8 vaso=sano
 ; pieza cat1_cierre logica 3 11 modo=y entradas=cat1_pa.activo+cat1_pb.activo+cat1_pc.activo
 ; puzle cat1_abre cuando=cat1_cierre.activado hace=cat1_rj.abrir
 ; atrezo go_columna_caida 3 17 dx=-1.30 dz=-0.30 giro=86 bloquea=si
-; atrezo go_candil 6 11 dz=0.66 dy=0.95 luz=si
+; atrezo go_candil 7 11 dz=0.66 dy=0.95 luz=si
 ; atrezo sh_cadena 9 11 dz=0.32 dy=0.75
 ; atrezo calca_petroglifo_suelo 6 17
 ; atrezo raices_musgo 9 12 dx=0.4 dz=-0.4 escala=0.7 sombra=no
 ; atrezo ss_rubble_01 9 18 dx=0.4 dz=0.4 giro=70 escala=0.8
-; boquete 6.5 16 0.9
+; boquete 8.0 13.5 0.9
 
 ; ---- LA CAÑERÍA ENTERRADA (gs_caneria) · La toma quedó tras unos barrotes soldados. La cañería de piedra pasa por debajo y sigue entera. ----
 ; pieza cat2_veta veta 6 5 celdas=6,5+6,4+7,4+8,4

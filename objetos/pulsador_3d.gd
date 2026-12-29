@@ -46,6 +46,10 @@ var _avisado_ligero: bool = false
 var activo: bool = false                  ## pulsado y aún sin rearmar (o pisado)
 var veces: int = 0                         ## cuántas veces se ha disparado (para las pruebas)
 var _t_rearme: float = 0.0
+## 29/12/2026 · `vaso=sano|rajado` (solo modo agua): el agua que se ve es el reloj de verdad (llena al mojarla, seca justo al rearmarse) y la
+## rajada lo enseña antes de lanzar nada: muesca en el borde, raja por el lado de la cámara, chorretón, charquito (solo dibujo) y una gota.
+## "" = como siempre.
+var vaso: String = ""
 var _t_lectura: float = 0.0
 var _cuerpo: Node3D = null                 ## la losa o el botón (un MeshInstance3D) o, con `modelo`, la escena de la placa
 var _mat: StandardMaterial3D = null
@@ -541,6 +545,7 @@ func _dibujar_embudo() -> void:
 	_embudo_agua.position = Vector3(0.0, 0.252, 0.0)
 	cono.add_child(_embudo_agua)
 	_sin_rotulo = true
+	_poner_raja()
 
 
 func _dibujar_embudo_meshy() -> void:
@@ -561,6 +566,7 @@ func _dibujar_embudo_meshy() -> void:
 	_embudo_modelo.add_child(_embudo_agua)   # en unidades del GLB: la malla sale de sus medidas
 	_poner_nivel_embudo(0.0)
 	_sin_rotulo = true
+	_poner_raja()
 
 
 ## Nivel del embudo de 0 (seco: fondo) a 1 (casi rebosa por la parte baja del borde, la de delante).
@@ -591,6 +597,7 @@ func orientar_cano(d: Vector3, por: Vector3 = Vector3.INF) -> void:
 		off.y = 0.0
 		var lado: Vector3 = off - d * off.dot(d)
 		giro.global_position -= lado
+	_poner_raja()                            # el embudo ha girado: la raja se vuelve a poner mirando a la cámara
 
 
 ## Punto global de la boca del caño (abajo, donde el agua sale al surco). Sin el GLB, el centro.
@@ -603,6 +610,12 @@ func salida_cano() -> Vector3:
 ## El agua entra en el embudo: la boca se llena, salpica y se vacía por el caño (en ~1 s).
 func _llenar_embudo() -> void:
 	if _embudo_agua == null or not is_inside_tree():
+		return
+	if vaso != "":
+		# Con `vaso` no hay animación propia: se llena de golpe y el nivel lo lleva el reloj del rearme (`_process`).
+		_pintar_vaso(1.0)
+		if get_parent() is Node3D:
+			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent() as Node3D, global_position + Vector3(0.0, 1.15, 0.0), "gota", Color(0.45, 0.7, 1.0), 10, 1.3)
 		return
 	if _embudo_modelo != null:
 		# Se llena de golpe y se vacía por el fondo: lento al principio (arriba la boca es ancha) y rápido al final (Torricelli en un cono).
@@ -620,6 +633,330 @@ func _llenar_embudo() -> void:
 	tw.tween_property(_mat_lamina, "albedo_color:a", 0.0, 0.7)
 	if get_parent() is Node3D:
 		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent() as Node3D, global_position + Vector3(0.0, 0.95, 0.0), "gota", Color(0.45, 0.7, 1.0), 10, 1.3)
+
+
+## --- VASO SANO O RAJADO (29/12/2026) ---
+const PASOS_VASO: float = 48.0               ## escalones del nivel (la malla del agua solo se rehace al cambiar de escalón)
+const NIVEL_VASO_MIN: float = 0.3            ## mientras está activo se ve agua, aunque quede poco reloj
+const CADA_GOTA: float = 1.3                 ## s entre dos gotas de la rajada
+const CELDA_RAYO: float = 0.08               ## u de la rejilla con la que se busca la piel del embudo
+## La raja vista de frente: (x, u por debajo del borde). Baja quebrada desde la muesca hasta donde el embudo se une al pie.
+const TRAZO_RAJA: Array = [Vector2(0.0, 0.14), Vector2(-0.13, 0.2), Vector2(0.11, 0.26), Vector2(-0.09, 0.33), Vector2(0.07, 0.38), Vector2(-0.01, 0.43)]
+const MUESCA_MEDIA: float = 0.3             ## medio ancho de la muesca en el borde
+const MUESCA_HONDO: float = 0.28
+const LenguaGota = preload("res://objetos/lengua_cerrojo_3d.gd")
+var _fuga: Node3D = null                     ## todo lo de la rajada (mira siempre a +Z: no cuelga del giro del embudo)
+var _chorro_raja: MeshInstance3D = null      ## el agua que se escapa (se ve mientras hay agua)
+var _mallas_enteras: Dictionary = {}         ## MeshInstance3D → su malla sin muesca
+var _rejilla_piel: Dictionary = {}           ## Vector2i → vértices (de tres en tres) del frente
+var _eje: Vector3 = Vector3.ZERO             ## el eje del embudo (`orientar_cano` lo corre de lado): la rejilla y `_fuga` van centradas en él
+var _gota_desde: Vector3 = Vector3.ZERO
+var _t_gota: float = 0.0
+var _mat_gota: StandardMaterial3D = null
+
+
+## El agua que se ve con `vaso`: `resto` = parte del reloj que queda (1 recién mojada, 0 seca).
+func _pintar_vaso(resto: float) -> void:
+	var n: float = 0.0 if resto <= 0.0 else ceilf(lerpf(NIVEL_VASO_MIN, 1.0, minf(resto, 1.0)) * PASOS_VASO) / PASOS_VASO
+	if _chorro_raja != null:
+		_chorro_raja.visible = n > 0.0
+		_chorro_raja.scale.x = 0.6 + 0.4 * n
+	if _embudo_agua == null or is_equal_approx(n, _nivel_embudo):
+		return
+	if _embudo_modelo != null:
+		_poner_nivel_embudo(n)
+		return
+	_nivel_embudo = n
+	_mat_lamina.albedo_color.a = 0.9 if n > 0.0 else 0.0
+
+
+func _local_de(n: Node3D) -> Transform3D:
+	var t: Transform3D = Transform3D.IDENTITY
+	var x: Node = n
+	while x != null and x != self:
+		if x is Node3D:
+			t = (x as Node3D).transform * t
+		x = x.get_parent()
+	return t
+
+
+## Las mallas de piedra y bronce (sin la lámina de agua ni lo de la raja).
+func _mallas_vaso() -> Array:
+	var r: Array = []
+	for h in find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = h as MeshInstance3D
+		if mi.mesh == null or mi == _embudo_agua or (_fuga != null and _fuga.is_ancestor_of(mi)):
+			continue
+		r.append(mi)
+	return r
+
+
+## Reparte en una rejilla (x, y) los triángulos del frente, para buscar la piel con rayos sin recorrer los 14.000 en cada uno.
+func _rejillar() -> void:
+	_rejilla_piel.clear()
+	for mi in _mallas_vaso():
+		var t: Transform3D = _local_de(mi)
+		var caras: PackedVector3Array = (mi as MeshInstance3D).mesh.get_faces()
+		for i in range(0, caras.size() - 2, 3):
+			var a: Vector3 = t * caras[i] - _eje
+			var b: Vector3 = t * caras[i + 1] - _eje
+			var c: Vector3 = t * caras[i + 2] - _eje
+			if maxf(a.z, maxf(b.z, c.z)) < -0.05 or minf(a.x, minf(b.x, c.x)) > 0.45 or maxf(a.x, maxf(b.x, c.x)) < -0.45:
+				continue
+			for gx in range(floori(minf(a.x, minf(b.x, c.x)) / CELDA_RAYO), floori(maxf(a.x, maxf(b.x, c.x)) / CELDA_RAYO) + 1):
+				for gy in range(floori(minf(a.y, minf(b.y, c.y)) / CELDA_RAYO), floori(maxf(a.y, maxf(b.y, c.y)) / CELDA_RAYO) + 1):
+					var k := Vector2i(gx, gy)
+					if not _rejilla_piel.has(k):
+						_rejilla_piel[k] = []
+					(_rejilla_piel[k] as Array).append_array([a, b, c])
+
+
+## Las z (de delante atrás) que corta un rayo que entra desde +Z por (x, y).
+func _cortes(x: float, y: float) -> Array:
+	var zs: Array = []
+	var tri: Array = _rejilla_piel.get(Vector2i(floori(x / CELDA_RAYO), floori(y / CELDA_RAYO)), [])
+	for i in range(0, tri.size(), 3):
+		var p: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, y, 3.0), Vector3(0.0, 0.0, -1.0), tri[i], tri[i + 1], tri[i + 2])
+		if p != null:
+			zs.append((p as Vector3).z)
+	zs.sort()
+	zs.reverse()
+	return zs
+
+
+## El punto de la piel en (x, y), un pelo por delante; si por ahí ya no hay pieza (por encima del borde), baja hasta encontrarla.
+func _piel(x: float, y: float, fuera: float = 0.014) -> Vector3:
+	var yy: float = y
+	for i in range(60):
+		var zs: Array = _cortes(x, yy)
+		if not zs.is_empty():
+			return Vector3(x, yy + fuera * 0.5, float(zs[0]) + fuera)
+		yy -= 0.01
+	return Vector3(x, y, 0.45)
+
+
+func _borde_en(x: float) -> float:
+	var y: float = 1.6
+	while y > 0.3:
+		if not _cortes(x, y).is_empty():
+			return y
+		y -= 0.005
+	return 1.0
+
+
+func _mate(color: Color, rugoso: float = 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = rugoso
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if color.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m
+
+
+func _malla_de(tri: PackedVector3Array, mat: Material, nombre: String) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v in tri:
+		st.set_uv(Vector2(v.x, v.y + v.z) * 3.0)
+		st.add_vertex(v)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = nombre
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_fuga.add_child(mi)
+	return mi
+
+
+## Una cinta pegada a la piel por `puntos` (x, y de frente) con un ancho en cada uno.
+func _cinta(puntos: Array, anchos: Array, fuera: float, corre: float = 0.0) -> PackedVector3Array:
+	var filas: Array = []
+	for k in range(puntos.size() - 1):
+		var a: Vector2 = puntos[k]
+		var b: Vector2 = puntos[k + 1]
+		var n: int = maxi(1, ceili(a.distance_to(b) / 0.02))
+		var lado: Vector2 = (b - a).normalized().orthogonal()
+		if lado.x < 0.0:
+			lado = -lado
+		for i in range(n + 1):
+			var f: float = float(i) / float(n)
+			var c: Vector2 = a.lerp(b, f) + lado * corre
+			var w: float = lerpf(float(anchos[k]), float(anchos[k + 1]), f)
+			var fila: Array = []
+			for j in range(5):
+				var q: Vector2 = c + lado * w * (float(j) / 4.0 - 0.5)
+				fila.append(_piel(q.x, q.y, fuera))
+			filas.append(fila)
+	var tri := PackedVector3Array()
+	for i in range(filas.size() - 1):
+		for j in range(4):
+			tri.append_array([filas[i][j], filas[i][j + 1], filas[i + 1][j + 1], filas[i][j], filas[i + 1][j + 1], filas[i + 1][j]])
+	return tri
+
+
+## Una mancha redondeada e irregular en el suelo.
+static func _mancha(centro: Vector3, ancho: float, fondo: float, fase: float) -> PackedVector3Array:
+	var tri := PackedVector3Array()
+	var borde: Array = []
+	for i in range(32):
+		var a: float = TAU * float(i) / 32.0
+		var r: float = 1.0 + 0.14 * sin(3.0 * a + fase) + 0.09 * sin(5.0 * a + 2.0 * fase)
+		borde.append(centro + Vector3(cos(a) * ancho * r, 0.0, sin(a) * fondo * r))
+	for i in range(32):
+		tri.append_array([centro, borde[i], borde[(i + 1) % 32]])
+	return tri
+
+
+## Quita de las mallas el trozo en V del borde (por delante): recorta los triángulos por la línea, sin mover ni estirar ninguno.
+func _cortar_muesca(vertice_y: float) -> void:
+	var m: float = MUESCA_HONDO / MUESCA_MEDIA
+	for h in _mallas_vaso():
+		var mi: MeshInstance3D = h
+		var t: Transform3D = _local_de(mi)
+		var entera: Mesh = mi.mesh
+		var nueva := ArrayMesh.new()
+		var tocada: bool = false
+		for s in range(entera.get_surface_count()):
+			var arr: Array = entera.surface_get_arrays(s)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for tr in range(0, idx.size() - 2, 3):
+				var poli: Array = []
+				var media := Vector3.ZERO
+				for e in range(3):
+					var i: int = idx[tr + e]
+					var p: Vector3 = t * vs[i] - _eje
+					media += p / 3.0
+					poli.append([vs[i], ns[i], uvs[i] if uvs.size() == vs.size() else Vector2.ZERO, p.y - vertice_y - m * p.x, p.y - vertice_y + m * p.x])
+				var trozos: Array = [poli]
+				if media.z > 0.12 and media.y > vertice_y - 0.1:
+					# fuera de la V = lo que está bajo un lado, más lo que estando sobre ese está bajo el otro
+					trozos = [_medio(poli, 3, false), _medio(_medio(poli, 3, true), 4, false)]
+					if (trozos[1] as Array).size() != 0 or (trozos[0] as Array).size() != 3:
+						tocada = true
+				for q in trozos:
+					for e in range(1, (q as Array).size() - 1):
+						for v in [q[0], q[e], q[e + 1]]:
+							st.set_normal(v[1])
+							st.set_uv(v[2])
+							st.add_vertex(v[0])
+			st.generate_tangents()
+			st.commit(nueva)
+			nueva.surface_set_material(s, entera.surface_get_material(s))
+		if tocada:
+			_mallas_enteras[mi] = entera
+			mi.mesh = nueva
+
+
+## Sutherland–Hodgman por el valor `k` de cada vértice [pos, normal, uv, lado_a, lado_b]: lo que queda por encima (o por debajo) de 0.
+static func _medio(poli: Array, k: int, encima: bool) -> Array:
+	var res: Array = []
+	for i in range(poli.size()):
+		var a: Array = poli[i]
+		var b: Array = poli[(i + 1) % poli.size()]
+		var a_in: bool = (float(a[k]) > 0.0) == encima
+		var b_in: bool = (float(b[k]) > 0.0) == encima
+		if a_in:
+			res.append(a)
+		if a_in != b_in:
+			var f: float = float(a[k]) / (float(a[k]) - float(b[k]))
+			res.append([(a[0] as Vector3).lerp(b[0], f), (a[1] as Vector3).lerp(b[1], f).normalized(), (a[2] as Vector2).lerp(b[2], f),
+					lerpf(a[3], b[3], f), lerpf(a[4], b[4], f)])
+	return res
+
+
+## Monta (o rehace) la fuga de una pila rajada, siempre por el lado de +Z, que es desde donde mira la cámara.
+func _poner_raja() -> void:
+	if vaso != "rajado" or modo != "agua":
+		return
+	for mi in _mallas_enteras:
+		(mi as MeshInstance3D).mesh = _mallas_enteras[mi]
+	_mallas_enteras.clear()
+	if _fuga != null:
+		remove_child(_fuga)
+		_fuga.queue_free()
+		_fuga = null
+	_eje = Vector3.ZERO
+	if _embudo_modelo != null:
+		_eje = _local_de(_embudo_modelo) * AcueductoMeshy.v3(AcueductoMeshy.m("embudo")["boca_centro"])
+		_eje.y = 0.0
+	_rejillar()
+	_fuga = Node3D.new()
+	_fuga.name = "Fuga"
+	_fuga.position = _eje
+	add_child(_fuga)
+	var borde: float = _borde_en(0.0)
+	var negro: StandardMaterial3D = _mate(Color(0.025, 0.018, 0.014))
+	negro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var rotura: StandardMaterial3D = _mate(Color(0.66, 0.5, 0.3), 0.7)            # el canto recién partido: bronce sin pátina
+	# La muesca: el canto con su grosor (de la cara de fuera a la de dentro) y un reborde negro por fuera.
+	var vertice := Vector2(0.0, borde - MUESCA_HONDO)
+	var lados: Array = [Vector2(-MUESCA_MEDIA, _borde_en(-MUESCA_MEDIA)), Vector2(MUESCA_MEDIA, _borde_en(MUESCA_MEDIA))]
+	var canto := PackedVector3Array()
+	for lado in lados:
+		var antes: Array = []
+		for i in range(9):
+			var q: Vector2 = vertice.lerp(lado, float(i) / 8.0)
+			var fuera: Vector3 = _piel(q.x, q.y, 0.0)
+			var dentro: Vector3 = fuera - Vector3(0.0, 0.0, 0.06)
+			for z in _cortes(fuera.x, fuera.y):
+				if float(z) < fuera.z - 0.008 and float(z) > fuera.z - 0.16:
+					dentro.z = float(z)
+					break
+			if not antes.is_empty():
+				canto.append_array([antes[0], antes[1], dentro, antes[0], dentro, fuera])
+			antes = [fuera, dentro]
+	_malla_de(canto, rotura, "Canto")
+	var orilla := PackedVector3Array()
+	for lado in lados:
+		var fin: Vector2 = vertice.lerp(lado, 0.93)
+		orilla.append_array(_cinta([vertice + Vector2(0.0, -0.02), fin + Vector2(0.0, -0.025)], [0.085, 0.055], 0.018))
+	_malla_de(orilla, negro, "Muesca")
+	# La raja: trazo quebrado y grueso, con dos grietas cortas que salen de él.
+	var trazo: Array = TRAZO_RAJA.map(func(q: Vector2) -> Vector2: return Vector2(q.x, borde - q.y - (MUESCA_HONDO - 0.14)))
+	var anchos: Array = [0.12, 0.075, 0.07, 0.06, 0.05, 0.03]
+	var raja := _cinta(trazo, anchos, 0.024)
+	raja.append_array(_cinta([trazo[1], (trazo[1] as Vector2) + Vector2(-0.09, -0.04)], [0.055, 0.012], 0.024))
+	raja.append_array(_cinta([trazo[3], (trazo[3] as Vector2) + Vector2(0.1, -0.045)], [0.05, 0.01], 0.024))
+	_malla_de(raja, negro, "Raja")
+	# El chorretón húmedo bajo la raja, hasta el suelo.
+	var pie: Vector2 = trazo[trazo.size() - 1]
+	var chorreton: Array = [pie + Vector2(0.0, 0.08), Vector2(pie.x - 0.02, pie.y - 0.14), Vector2(pie.x + 0.015, 0.2), Vector2(pie.x, 0.03)]
+	_malla_de(_cinta(chorreton, [0.14, 0.22, 0.24, 0.34], 0.012), _mate(Color(0.035, 0.035, 0.03, 0.7), 0.1), "Chorreton")
+	# El charquito: SOLO dibujo (ni estado del suelo ni agua de la simulación).
+	var frente: float = _piel(pie.x, 0.12, 0.0).z
+	var centro := Vector3(pie.x + 0.04, 0.022, frente + 0.2)
+	_malla_de(_mancha(centro, 0.56, 0.38, 0.0), _mate(Color(0.035, 0.035, 0.03, 0.55), 0.25), "Humedad")      # la piedra mojada alrededor
+	_malla_de(_mancha(centro + Vector3(0.02, 0.008, 0.02), 0.42, 0.27, 2.1), _mate(Color(0.12, 0.22, 0.27, 0.8), 0.05), "Charco")      # agua quieta: con luz de la escena (la aprobada no la recibe y brillaba en la penumbra)
+	# El agua que se escapa por la raja: un arco del embudo al charco.
+	var sale: Vector3 = _piel((trazo[3] as Vector2).x, (trazo[3] as Vector2).y, 0.0)
+	var chorro := PackedVector3Array()
+	var anterior: Array = []
+	for i in range(11):
+		var f: float = float(i) / 10.0
+		var c := Vector3(0.02 * sin(f * 9.0), lerpf(sale.y, 0.03, f * f), lerpf(sale.z, centro.z + 0.24, f))
+		var r: float = lerpf(0.05, 0.022, f) * (1.0 + 0.16 * sin(f * 21.0))      # irregular: un chorro, no una barra
+		var aro: Array = []
+		for j in range(7):
+			var g: float = TAU * float(j) / 6.0
+			aro.append(c + Vector3(cos(g) * r, sin(g) * r * 0.5, sin(g) * r * 0.85))
+		if not anterior.is_empty():
+			for j in range(6):
+				chorro.append_array([anterior[j], anterior[j + 1], aro[j + 1], anterior[j], aro[j + 1], aro[j]])
+		anterior = aro
+	_chorro_raja = _malla_de(chorro, AcueductoMeshy.material_agua(true), "Chorro")
+	_chorro_raja.position.x = sale.x
+	_chorro_raja.visible = _nivel_embudo > 0.0
+	_gota_desde = _piel(pie.x, pie.y, 0.04)
+	_mat_gota = _mate(Color(0.5, 0.72, 0.92, 0.9), 0.15)
+	_rejilla_piel.clear()
+	_cortar_muesca(vertice.y)
 
 
 ## Escala `n` (uniforme) para que su huella mayor mida `ancho` y apoya su base en y = 0. Devuelve la altura resultante.
@@ -822,6 +1159,8 @@ func _subir() -> void:
 
 func _rearmar() -> void:
 	activo = false
+	if vaso != "":
+		_pintar_vaso(0.0)
 	_hundida_sin_cuerda = cuerdas_rotas > 0 and _alguien_encima()
 	if not _hundida_sin_cuerda:
 		_subir()
@@ -870,12 +1209,19 @@ func _process(delta: float) -> void:
 					_disparar("agua")
 				else:
 					_t_rearme = rearme           # mientras le entra agua sigue lleno: el reloj de vaciado no corre
-				if _embudo_agua != null and _nivel_embudo < 0.3:
+				if _embudo_agua != null and vaso == "" and _nivel_embudo < 0.3:
 					_llenar_embudo()             # sigue entrando: la boca vuelve a llenarse (y a vaciarse por el caño)
 	if activo and rearme > 0.0:
 		_t_rearme -= delta
 		if _t_rearme <= 0.0:
 			_rearmar()
+		elif vaso != "":
+			_pintar_vaso(_t_rearme / rearme)
+	if _fuga != null:
+		_t_gota -= delta
+		if _t_gota <= 0.0:
+			_t_gota = CADA_GOTA
+			LenguaGota.gota(_fuga, _gota_desde, 0.03, _mat_gota, 0.045)
 
 
 ## --- EL EMBUDO SE LLENA CON CUALQUIER AGUA (16/12/2026, fase 0 de docs/PRINCIPIOS_PUZLES_2026-12-16.md, R1 y R2) ---

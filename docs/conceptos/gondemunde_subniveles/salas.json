@@ -255,13 +255,19 @@
    "####.####"
   ],
   "pruebas": [
-   "solucion A: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera rj abierta | max 5 | cruza 4:6 a 1:0",
-   "solucion B: golpe agua pa con linea_x desde 2:3 | espera rj abierta | max 5",
+   "solucion A: golpe agua pc con flecha desde 4:3 | reposo 1 | cruza 4:3 a 4:2 corriendo | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4 | reposo 2 | cruza 4:2 a 1:1",
+   "solucion B: golpe agua pc con flecha desde 4:4 | reposo 1 | cruza 4:4 a 5:3 corriendo | golpe agua pa con linea_z+linea_z desde 5:3 | espera rj abierta | max 4",
+   "solucion C: golpe agua pc con linea_x desde 3:5 | reposo 1.4 | cruza 3:5 a 4:2 corriendo | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4",
+   "solucion D: golpe agua pc con flecha desde 4:4 | reposo 1 | golpe agua pa con flecha+linea_z+linea_z desde 5:5 | espera rj abierta | max 4",
+   "solucion E: golpe agua pc con linea_z desde 3:5 | reposo 1 | cruza 3:5 a 5:3 corriendo | golpe agua pa con linea_z+linea_z desde 5:3 | espera rj abierta | max 4",
+   "solucion F_lenta: golpe agua pc con flecha desde 4:3 | reposo 5 | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4",
+   "solucion G_flechas_con_mana: golpe agua pc con flecha desde 4:4 | reposo 0.5 | golpe agua pa con flecha desde 5:5 | reposo 0.3 | golpe agua pb con flecha desde 6:3 | espera rj abierta | max 4",
    "nada: nunca rj abierta | durante 4",
-   "nada_una: golpe agua pa con flecha desde 3:5 | nunca rj abierta | durante 5",
-   "nada_corto: golpe agua 4:3 con linea_z desde 4:4 | nunca rj abierta | durante 4",
-   "nada_flechas: golpe agua pa con flecha desde 3:5 | reposo 1 | golpe agua pb con flecha desde 4:5 | reposo 1 | golpe agua pc con flecha desde 5:5 | nunca rj abierta | durante 4",
-   "nada_fuego: golpe fuego 4:3 con linea_z+linea_z+linea_z desde 4:4 | nunca rj abierta | durante 4"
+   "nada_al_reves: golpe agua pa con linea_x desde 4:2 | reposo 1.2 | golpe agua pc con flecha desde 4:3 | nunca rj abierta | durante 4",
+   "nada_flechas: golpe agua pc con flecha desde 4:3 | reposo 0.3 | golpe agua pa con flecha desde 4:3 | reposo 0.3 | golpe agua pb con flecha desde 7:4 | nunca rj abierta | durante 4",
+   "nada_flechas_centro: golpe agua pc con flecha desde 4:4 | reposo 0.3 | golpe agua pa con flecha desde 5:4 | reposo 0.3 | golpe agua pb con flecha desde 6:4 | nunca rj abierta | durante 4",
+   "nada_muro3: golpe agua pa con linea_z+linea_z+linea_z desde 5:3 | nunca rj abierta | durante 4",
+   "nada_haz3: golpe agua pa con linea_x+linea_x+linea_x desde 4:2 | nunca rj abierta | durante 4"
   ]
  },
  {
@@ -551,10 +557,18 @@
    "####.####"
   ],
   "pruebas": [
-   "solucion A: golpe agua tb con linea_x desde 2:4 | espera rj abierta | max 5 | reposo 2 | cruza 4:6 a 4:1",
-   "solucion B: golpe agua 4:4 con linea_z+linea_z+linea_z desde 4:5 | espera rj abierta | max 4",
+   "solucion A: golpe agua cu con linea_x desde 3:2 | reposo 1.4 | cruza 3:2 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4 | reposo 1 | cruza 3:4 a 4:2",
+   "solucion B: golpe agua cu con linea_z desde 5:3 | reposo 1 | cruza 5:3 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4",
+   "solucion C: golpe agua tb con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 4:3 corriendo | golpe agua cu con linea_x desde 4:3 | espera rj abierta | max 4",
+   "solucion D: golpe agua cu con linea_x desde 3:2 | reposo 1.4 | cruza 3:2 a 2:6 corriendo | golpe agua tb con linea_x desde 2:6 | espera rj abierta | max 4",
+   "solucion E: golpe agua cu con flecha+linea_z desde 4:4 | reposo 1 | cruza 4:4 a 3:4 corriendo | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4",
+   "solucion F_lenta: golpe agua cu con linea_x desde 3:2 | reposo 5 | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4",
+   "solucion G_cinco_flechas: golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua tb con flecha desde 3:4 | espera rj abierta | max 4",
+   "solucion H: golpe agua tb con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 5:3 corriendo | golpe agua cu con linea_z desde 5:3 | espera rj abierta | max 4",
    "nada: nunca rj abierta | durante 4",
-   "nada_seguidas: golpe agua ta con flecha desde 3:6 | reposo 1.4 | golpe agua tb con flecha desde 5:6 | nunca rj abierta | durante 4"
+   "nada_flechas: golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua cu con flecha desde 4:4 | reposo 0.7 | golpe agua tb con flecha desde 3:4 | nunca rj abierta | durante 4",
+   "nada_ancho: golpe agua cu con linea_z+linea_z+linea_z desde 5:3 | nunca rj abierta | durante 5",
+   "nada_un_sitio: golpe agua cu con linea_x desde 4:3 | reposo 1.4 | golpe agua tb con linea_x+linea_x+linea_x desde 4:3 | nunca rj abierta | durante 4"
   ]
  },
  {
