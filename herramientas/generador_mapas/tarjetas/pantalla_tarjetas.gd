@@ -305,7 +305,7 @@ func _puestos(cofres: Array) -> Array:
 
 ## Lo elegido para cada cofre del mapa: {id de pieza: {cal, da}}.
 func _pedidos() -> Dictionary:
-	var res: Dictionary = {}
+	var res: Dictionary = (ui._mapa.get("sin_cofre", {}) as Dictionary).duplicate()        # los que ya se han borrado de este mapa (la copia para jugar aún los trae)
 	for n in _receta()["nodos"]:
 		var ped: Dictionary = n.get("cofres", {})
 		if ped.is_empty():
@@ -326,6 +326,13 @@ func _aplicar_recompensas() -> void:
 		return
 	var l: Array = Recompensas.en_lineas(ui._mapa["lineas"], ped) + cie
 	ui._mapa["lineas"] = PackedStringArray(l) if ui._mapa["lineas"] is PackedStringArray else l
+	var sin: Dictionary = {}
+	for cid in ped:
+		if String(ped[cid]["da"]) == Recompensas.QUITADO:
+			sin[cid] = ped[cid]
+	if not sin.is_empty():
+		ui._mapa["sin_cofre"] = sin
+		ui._mapa["objetos"] = (ui._mapa["objetos"] as Array).filter(func(o: Dictionary) -> bool: return not sin.has(String(o["id"])))
 	ui._calcular_iconos()
 
 
@@ -565,7 +572,7 @@ func _detalle_recompensa(id: String, cofres: Array) -> void:
 		var b: Button = BotonIcono.crear(cal, "cofre", "Cofre %s" % String(Recompensas.TITULO[cal]).to_lower(), poner_calidad.bind(id, cal), 56.0, Recompensas.TITULO[cal])
 		b.elegido = actual.get("calidad", "") == cal
 		f.add_child(b)
-	if clase == "anadido":
+	if clase == "anadido" or es_cofre_jefe(cofre_sel):
 		f.add_child(BotonIcono.crear("borrar", "plano", "Quitar este cofre", quitar_cofre, 34.0))
 	if not actual.is_empty():
 		f.add_child(BotonIcono.crear("mas", "plano", "Otro cofre en esta sala", func() -> void:
@@ -593,6 +600,10 @@ func clase_cofre(cid: String) -> String:
 	if cid.begins_with("cat"):
 		return "plantilla"
 	return "fijo"
+
+
+func es_cofre_jefe(cid: String) -> bool:
+	return cid.begins_with("jefe") and cid.ends_with("_cofre")
 
 
 func _da_dicho(claves: Dictionary) -> String:
@@ -1385,6 +1396,11 @@ func _elegir_recompensa(id: String, cal: String, premio: String, mismo_paso: boo
 
 
 func quitar_cofre() -> bool:
+	if es_cofre_jefe(cofre_sel):                                 # viene con su sala: se apunta que va sin él
+		_elegir_recompensa(lienzo.sel, "comun", Recompensas.QUITADO)
+		cofre_sel = ""
+		refrescar()
+		return true
 	if clase_cofre(cofre_sel) != "anadido":
 		return false
 	var id: String = lienzo.sel

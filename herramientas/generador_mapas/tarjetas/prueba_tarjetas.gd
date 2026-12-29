@@ -204,5 +204,23 @@ func _ir() -> void:
 		var c2: Array = q._cierres_jefe(FileAccess.get_file_as_string(ju2["mapa"]).split("\n"))
 		ok(cierra.call(c2).size() == 1 and String(c2[0]).contains("hasta=tmpjugar"), "y también en la copia para jugar", c2)
 		a.ui._borrar_temporal_jugar()
+		# El jefe sin su cofre: se quita, no vuelve al refrescar, tampoco sale en la copia para jugar, y se deshace.
+		q.elegir("jefe")
+		if q.cofres_de("jefe").is_empty():
+			ok(not FileAccess.get_file_as_string("res://herramientas/generador_mapas/conceptos/Cueva_Terrafina.json").contains("jefe1_cofre"), "el concepto de partida trae al jefe sin cofre")
+			var rj: Dictionary = q._receta().duplicate(true)
+			q._nodo_de(rj, "jefe").erase("cofres")
+			q.aplicar(rj, "devolver el cofre")
+		ok(q.cofres_de("jefe").size() == 1, "la plantilla del jefe trae cofre", q.cofres_de("jefe"))
+		q.cofre_sel = q.cofres_de("jefe")[0]["id"]
+		ok(q.quitar_cofre() and q.cofres_de("jefe").is_empty(), "el cofre del jefe se quita", q.cofres_de("jefe"))
+		q.refrescar()
+		ok(q.cofres_de("jefe").is_empty(), "y no vuelve")
+		var ju3: Dictionary = a.ui._preparar_jugar_desde(int(q._info["boca"]["sala"]["id"]))
+		q._recompensas_en_archivo(ju3["mapa"], q._pedidos())
+		ok(not FileAccess.get_file_as_string(ju3["mapa"]).contains("jefe1_cofre"), "ni sale al jugar")
+		a.ui._borrar_temporal_jugar()
+		q._deshacer(false)
+		ok(q.cofres_de("jefe").size() == 1, "y se deshace", q.cofres_de("jefe"))
 	print("FALLOS: %d" % fallos)
 	quit(1 if fallos > 0 else 0)

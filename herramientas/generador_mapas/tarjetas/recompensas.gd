@@ -16,6 +16,10 @@ const PREMIOS: Dictionary = {
 }
 
 
+## Lo que se apunta en vez de un premio cuando la sala va sin el cofre de su plantilla (el jefe, si el premio lo suelta él).
+const QUITADO: String = "nada"
+
+
 ## La clave de un cofre dentro de su sala: no cambia aunque cambie el número de la sala. `puestos` = los cofres puestos a mano de esa sala, en orden.
 static func clave(cid: String, puestos: Array) -> String:
 	if cid.begins_with("cofre_m"):
@@ -40,6 +44,8 @@ static func en_lineas(lineas: Variant, pedidos: Dictionary) -> Array:
 	for l in lineas:
 		var t: PackedStringArray = String(l).split(" ", false)
 		if t.size() > 4 and t[1] == "pieza" and t[3] == "cofre" and pedidos.has(t[2]):
+			if String(pedidos[t[2]]["da"]) == QUITADO:
+				continue
 			l = linea(l, String(pedidos[t[2]]["cal"]), String(pedidos[t[2]]["da"]))
 		res.append(l)
 	return res
