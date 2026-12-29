@@ -148,7 +148,7 @@ prueba_haz	magia	pieza	base_prueba	50	si	-
 prueba_haz_corte_escudo	magia	pieza	base_prueba	27	no	-
 prueba_haz_corto	magia	pieza	SceneTree	27	no	-
 prueba_haz_fuego_ideas	magia	pieza	SceneTree	50	no	-
-prueba_haz_glifos	magia	pieza	base_prueba	20	no	-
+prueba_haz_glifos	magia	pieza	base_prueba	23	no	-
 prueba_haz_mantenido	magia	escenario	prueba_tapadera_calor	24	no	-
 prueba_haz_masa	magia	pieza	SceneTree	16	no	-
 prueba_haz_puzles_02	magia	escenario	escenario_base	7	no	-
@@ -388,7 +388,7 @@ prueba_golem_anim	enemigos	pieza	SceneTree	0	no	-
 prueba_golem_combate	enemigos	escenario	escenario_base	81	no	-
 prueba_haz_corte_enemigos	enemigos	pieza	base_prueba	22	no	-
 prueba_haz_loberno_02	enemigos	escenario	escenario_base	12	no	-
-prueba_hondero	enemigos	escenario	escenario_base	36	no	-
+prueba_hondero	enemigos	escenario	escenario_base	42	no	-
 prueba_ia_goblin_arquero	enemigos	escenario	escenario_base	35	no	-
 prueba_ia_goblin_guerrero	enemigos	escenario	escenario_base	47	no	-
 prueba_jabali_choca	enemigos	escenario	escenario_base	11	no	-
@@ -488,7 +488,7 @@ prueba_fases_fuego	vfx	pieza	SceneTree	30	no	-
 prueba_flecha_agua_revision	vfx	pieza	SceneTree	0	no	MS-1070
 prueba_haz_gas_agua	vfx	escenario	escenario_base	32	no	-
 prueba_haz_gas_juego	vfx	escenario	escenario_base	18	no	-
-prueba_haz_gas_reaccion	vfx	escenario	escenario_base	37	no	-
+prueba_haz_gas_reaccion	vfx	escenario	escenario_base	38	no	-
 prueba_haz_gas_viento_rayo	vfx	escenario	prueba_haz_gas_agua	30	no	-
 prueba_hielo_toy	vfx	pieza	SceneTree	88	no	-
 prueba_humo_regla	vfx	pieza	SceneTree	73	no	-
@@ -760,6 +760,7 @@ prueba_capas	herramientas	pieza	SceneTree	6	si	-
 prueba_compila	herramientas	pieza	SceneTree	0	si	-
 prueba_conexion_blender	herramientas	pieza	SceneTree	0	no	-
 prueba_control_materiales_proyecto	herramientas	pieza	SceneTree	0	no	-
+prueba_editor_salas	herramientas	escenario	escenario_base	82	no	-
 prueba_errores_consola	herramientas	pieza	SceneTree	0	no	-
 prueba_esqueleto	herramientas	pieza	SceneTree	43	no	-
 prueba_generador_ajustes	herramientas	pieza	SceneTree	14	no	-

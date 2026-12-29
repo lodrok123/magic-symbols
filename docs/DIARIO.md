@@ -19732,6 +19732,67 @@ Pablo: «Tráela», «Espera y únela» y «haz push cuando pasen las pruebas».
 - **Por repasar:** las láminas de Flecha y Haz con Rebote y Buscar (`f86d5b53e`) dan por hecho que con el haz no hacen nada.
 - **SIN JUGAR.**
 
+## 29/12/2026 · El libro pinta el abanico del haz con Repetición (MS-1110)
+
+Pablo: «avísame cuando la rama esté subida y haz la MS-1110».
+
+- **Qué cambia:** con Haz + Repetición, el esquema de casillas del libro pinta un haz por copia, en abanico; antes, uno solo. Con Pulso, la onda sale de la punta de cada haz.
+- **Por qué así:** `casillas_hechizo.gd` (`_haces`) reparte las copias con `HechizoVivo.salida_de_copia`, la función del juego, y muestrea cada recta a un cuarto de casilla, como `_haz_celdas`. Si cambia el abanico del juego, cambia el del libro. Con `HAZ_HEREDA_GLIFOS` a false vuelve a pintar un solo haz.
+- **Lo que enseña:** con una Repetición los dos haces se separan y dejan sin tocar el centro a partir de la tercera casilla; con dos, cubren tres filas y también las dos casillas de los lados de la jugadora. Es lo que hace el juego.
+- **Pruebas, 0 fallos:** `prueba_haz_glifos` (61) lanza ahora el haz con 0, 1 y 2 Repeticiones en cinco elementos y compara casilla a casilla con el libro (25 casos); `prueba_casillas_hechizo`, `prueba_libro_veraz`, `prueba_dibujo_satisfactorio`, `prueba_haz_corto` y `prueba_compila`.
+- **Sin comparar:** el abanico con Posición o con el haz corto encendido. El esquema sigue siendo de suelo llano: no dibuja por dónde dobla un rebote ni a quién persigue.
+- **SIN JUGAR.** Capturas con `herramientas/captura_libro_abanico.gd` (en `docs/capturas/libro_abanico/`, que no va en git). A mano, en `tools\probar_haz_rebote.cmd`: abrir el libro y añadir Repetición a la página 1.
+
+## 29/12/2026 · Un cmd para que Pablo haga láminas de salas
+
+Pablo: «Estoy creando salas de enemigos para integrarlo», sobre el hondero, y «pasame el cmd para hacer las laminas».
+
+- **Qué hay:** `tools\hacer_laminas.cmd [tanda]` abre el plano en el Bloc de notas y, al guardar y pulsar una tecla, lo dibuja con `tanda_puzles.py` y abre la carpeta. Sin nombre usa `salas_hondero`; con uno nuevo crea la tanda. Si el plano está mal, dice dónde y deja corregirlo.
+- **De partida:** `docs/conceptos/salas_hondero`, con la sala aceptada de `PtHondero` y la entrada más lejos. Es un plano de ejemplo, no una propuesta para montar.
+- **Ojo:** Buscar se gana dentro del Bosque 02 (`b2_cofre_buscar`); antes de ese cofre, el hondero solo cae con Rebote o quemando setos.
+- **Pruebas:** dibuja en unos 3 s; probado con un plano bueno, uno con una fila corta y uno sin una coma.
+
+## 29/12/2026 · Editor visual de salas de enemigos
+
+Pablo, tras probar el plano de letras: «Quiero algo mas visual podemos ajustar el generador de niveles para poder usarlo?».
+
+- **Qué hay:** un modo nuevo del editor de plantillas (`modo_salas.gd` para la interfaz, `paleta_salas.gd` para las operaciones sobre el texto). Paleta con iconos, poner, mover, borrar y deshacer con el ratón, puestos del hondero numerados, tamaño, estilo, «Jugar la sala» y «Hacer lámina». Se abre con `tools\hacer_salas.cmd` o con el botón «Salas de enemigos (visual)». El texto sigue siendo la fuente de verdad.
+- **Solo:** el vigía, la regla del jabalí y el `aparece_si` del cofre se rehacen según lo puesto. Las salas se guardan en `catalogo/` con `; solo_mano si`: el reparto automático no las usa.
+- **El hondero en el generador:** pieza de catálogo que se traslada y se refleja. No entra en el reparto automático.
+- **Vigía** (`puzle_clases.gd`): no saca al hondero de su cobertura y, al reintentar, vuelve con su IA y sus puestos; antes volvía como un goblin cualquiera.
+- **Lámina de sala:** el mismo dibujo que el editor, enemigos con su cuenta, leyenda de cobertura y captura de muro a muro. Vale para las plantillas `combate` + `solo_mano`, que son también cinco antiguas sin lámina. `tres_brasas` sale idéntica.
+- **Medido:** Flecha+Rebote rebota en las paredes `#` en Bosque y en Ruinas (con la mira del juego, no con tiros). Con la cámara de serie de los niveles exportados el hondero queda fuera de pantalla y no tira: el mapa donde vaya necesita `camara_a`.
+- **Pruebas:** 0 fallos en `prueba_editor_salas` (nueva, 114), `compila`, `generador_plantillas`, `generador_fases`, `reintento_jefes`, `logica_sala` y `gond_cebo`. Igual que antes del cambio: `generador_regresion` 8 (cuarentena, MS-302), `generador_ui` 3 y `generador_retoques` 6 (cuatro, por no haber openpyxl en el portátil o depender de él). Ajeno: `prueba_sala_cerrada` da 1 y 5 SCRIPT ERROR por `presentacion/brocal_piedra_3d.gd:22`.
+- **SIN JUGAR.** Probado por código y con capturas, no con clics de ratón reales. La lámina se ha mirado solo en Bosque. `tools\hacer_laminas.cmd` (plano de letras) se queda, pero este lo sustituye en la práctica.
+
+## 29/12/2026 · Medida de la sala del hondero (sala de partida del editor)
+
+Pablo: «mide la sala sala_hondero_1». Esa sala no está guardada en el portátil: se ha medido la de partida del editor, que se abre con ese nombre.
+
+- **Qué hay nuevo:** `herramientas/medir_sala_hondero.gd`. Sirve para cualquier sala guardada (`sala=<id>`) y para la de partida (`sala=base`), una forma por proceso. No toca el juego.
+- **Medido en la sala de partida:** la flecha recta y el haz no le dan en ningún puesto. Flecha + Rebote le da en los tres (ventana de 16°, 11° y 16° en la mejor casilla). Flecha + Buscar le da 20 de 24 veces corriendo y ninguna parado. Una flecha quema los tres setos en 4,2 s, le quita el puesto del centro y deja tiro recto a los tres.
+- **Partidas automáticas:** quemar 39 s, 40 de tinta y sin daño; Buscar 79 s, 80 de tinta y 84 de vida perdida; Rebote 99 s, 88 de tinta y sin daño. Los segundos cambiaron mucho al ir corrigiendo el autómata (Rebote, de 72 a 154 s y una vez sin matarlo en 169; Buscar solo lo mató con la última versión); quemar fue la más barata en tinta en todas.
+- **Hueco:** `_puede_tirar` pide que el hondero esté en pantalla, y sin tirar tampoco cambia de puesto. Con ella en (23,14) del mapa y él en un extremo, ni tira ni se mueve; desde (19,13) se le da con Rebote en el centro sin que él pueda contestar. Sin tocar: decide Pablo.
+- **Sin probar:** una sala guardada de verdad, una sin setos o con más enemigos. **SIN JUGAR**: todo son medidas automáticas.
+
+## 29/12/2026 · El hondero cambia de puesto si no la ve
+
+Pablo: «Que cambie de puesto. Si pasa unos segundos sin verte, corre a otro puesto; no toco la sala».
+
+- **Qué cambia:** si lleva `T_SIN_VERLA` (3 s) esperando con ella fuera de pantalla y a menos de `ALCANCE`, corre al puesto con cobertura más cercano a ella. No cuenta hasta que la ha visto una vez.
+- **Por qué una sola carrera cada vez que la pierde:** sin ese tope, con el puesto del centro quemado y ella en medio, corría de un extremo a otro sin tirar nunca, y las partidas automáticas de Buscar y de quemar dejaban de acabar.
+- **Lo que queda:** en ese mismo caso (centro quemado, ella en medio) corre una vez y se queda esperando fuera de pantalla.
+- **Pruebas:** 0 fallos en `prueba_hondero` (partes 1 a 4, con el caso nuevo 3b), `prueba_editor_salas` y `prueba_compila`. Partidas: Rebote 84 s, Buscar 106 s, quemar 41 s (antes 94, 103 y 49).
+- **SIN JUGAR.** `tools\probar_hondero.cmd`: ponte en el centro, pegada a los setos, cuando él esté en un extremo.
+
+## 29/12/2026 · Aceptado: el abanico de Haz + Repetición en el libro (MS-1110)
+
+Pablo: «Ya esta probado. Aceptado.».
+
+- **Jugado por Pablo** en `tools\probar_haz_rebote.cmd`. El commit `f9109e65e` está en GitHub; la subida llega solo hasta él.
+- **Sin comparar todavía:** el abanico con Posición y con el haz corto. El esquema no dibuja por dónde dobla un rebote.
+- La sala de Haz + Rebote (MS-1105) tiene sus propias preguntas y sigue en «Para probar».
+
 ## 29/12/2026 · La rama de arquitectura vuelve a contener la de trabajo (unión de 0a6eb5be6)
 
 Pablo: «Unir las ramas. Preparo la fusión de arquitectura con tu rama y te la enseño antes de avanzar» y «Avísame cuando acaben las pruebas».
@@ -19743,3 +19804,24 @@ Pablo: «Unir las ramas. Preparo la fusión de arquitectura con tu rama y te la 
 - **Pruebas, en la copia unida:** `prueba_compila` (2291 guiones, 0 fallos) y bien `prueba_bd`, `prueba_capas`, `prueba_haz_gas_juego`, `prueba_haz_gas_agua`, `prueba_haz_gas_reaccion`, `prueba_haz_corte_escudo`, `prueba_pt_tapadera`, `prueba_tapadera_calor`, `prueba_bloqueo_escudos`, `prueba_escudo_avanza`, `prueba_balance_combate`, `prueba_materia_lanzador`, `prueba_glifos_cueva`, `prueba_huecos_ruta`, `prueba_tercer_hueco`, `prueba_reparto_cofres`, `prueba_ruta_demo`, `prueba_haz_rebote`, `prueba_libro_veraz` y `prueba_bestias_identidad`.
 - **Fallos que no son de la unión:** `prueba_hondero` da 2 en el punto 10 (la flecha con Rebote no le prende), igual en la rama de trabajo sin unir. `prueba_haz_rebote` daba 1 en el caso d con 19756da07 (la prueba pedía que el haz no rebotase en un cubo metido en una casilla sólida y el código rebota); el commit 0a6eb5be6 corrige la prueba («como la flecha») y ya pasa. `prueba_haz_gas_viento_rayo` salió una vez con -1073741819 al cerrar y 0 fallos; repetida sola, bien.
 - **SIN JUGAR.** Falta: que Pablo dé el sí para avanzar su rama de trabajo a este commit (en su copia hay cambios sin confirmar de otras sesiones) y, después, subir.
+
+## 29/12/2026 · «El peso tras la ventana», sala suelta para jugarla (PtPesoVentana)
+
+Pablo, sobre las dos salas que entrarían en el Bosque 02 (MS-1114): «como reviso? […] Solo sale el de la luz». Y después: «Móntala».
+
+- **Qué cambia:** la plantilla `b2_peso_lejos` de la tanda criba_2112 pasa al catálogo tal cual estaba medida (`; validacion pendiente`, `; solo_mano si`: el reparto automático no la elige) y tiene nivel propio, `PtPesoVentana`, hecho como el de la luz: receta y lote `revision_b2_peso_lejos`, `herramientas/crear_ptpesoventana.gd` y `tools\probar_peso_ventana.cmd`. No se ha tocado ningún mapa de la ruta.
+- **Por qué con el kit `bosque02`:** fuego, Flecha, Haz, Muro y Rebote con tres huecos, que es con lo que se llega. Faltan Buscar y Pulso, que en la ruta ya se tendrían; medidos, no abren la reja. La sala de la luz lleva el kit de pruebas (todo el libro, seis huecos).
+- **Medido hoy:** A (roca a la placa) 13,8 s y B (Flecha + Rebote por la ventana) 4,9 s; tres flechas y el haz, no. Nuevo: Haz + Rebote con la puntería de B no abre, ni corto ni sostenido 2,5 s (medido en una copia temporal, no está en la plantilla). La matriz de un solo hechizo (etapa b2, 9 recetas medidas y 2 sin probar por el tope) no encuentra ninguna, tampoco la B: barre cada 30° y la puntería es más fina. Sigue con dos soluciones.
+- **Pruebas:** 0 fallos en `comprobar_puzles_agua` (b2_peso_lejos), `crear_ptpesoventana`, `captura_salas_montados` y `prueba_compila`. `comprobar_plantillas` da 5 errores, todos de otras plantillas (MS-1115).
+- **Sin hacer:** la fila `cat_b2_peso_lejos` de la hoja maestra (en el portátil no hay openpyxl).
+- **SIN JUGAR.** `tools\probar_peso_ventana.cmd`. Lo flojo: la roca encajada contra una pared no tiene vuelta atrás, y el peso solo nota el fuego en la carga, no a lo largo de la soga. Tarjeta MS-1116.
+
+## 29/12/2026 · La unión, al día con la rama de trabajo, para avanzarla
+
+Pablo: «Avanzar mi rama. La llevo a 88b21af7f sin pisar lo que otras sesiones tengan a medias. No subo nada».
+
+- **Qué cambia:** entre la unión de anoche (88b21af7f) y el sí de Pablo, la rama de trabajo sumó siete commits (libro en abanico, láminas y editor de salas, medida y cambio de puesto del hondero, y la sala suelta PtPesoVentana, que entró limpia mientras se cerraba). Se unen aquí antes de avanzarla. Solo chocaban dos documentos.
+- **A mano:** `docs/DECISIONES_VIGENTES.md` (arquitectura había cambiado de sitio el punto «Los hechizos heredan los glifos» y la rama de trabajo le cambió el texto: sitio de arquitectura, texto nuevo) y este diario (las seis entradas de la rama de trabajo, antes de la de la unión).
+- **Pruebas, en la copia unida:** bien `prueba_compila`, `prueba_editor_salas`, `prueba_haz_glifos` y `prueba_libro_veraz`. `prueba_hondero` sigue con sus 2 fallos del punto 10, que no son de la unión (MS-1111).
+- **Después de este commit** se avanza `claude/eloquent-bell-p0fjtp` hasta él, sin subir. Si la rama de trabajo lo contiene, está hecho; el detalle queda en MS-1058.
+- **SIN JUGAR.**

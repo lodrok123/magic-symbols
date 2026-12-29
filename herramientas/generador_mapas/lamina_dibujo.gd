@@ -4,7 +4,9 @@ extends Control
 
 const Lamina = preload("res://herramientas/generador_mapas/lamina_puzle.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
+const Paleta = preload("res://herramientas/generador_mapas/paleta_salas.gd")
 const EditorPlantilla = preload("res://herramientas/generador_mapas/editor_plantilla.gd")
+const ModoSalas = preload("res://herramientas/generador_mapas/modo_salas.gd")
 const TAM_LAMINA: Vector2i = Vector2i(1800, 720)
 const TAM_JUEGO: int = 620
 const C_FONDO: Color = Color("112426")
@@ -34,6 +36,8 @@ var _cs: float = 40.0
 var _o: Vector2 = Vector2.ZERO              ## esquina de arriba a la izquierda de la casilla `_g.position`
 var _ps: Array = []
 var _ruta: Dictionary = {}
+var marcas: Array = []                      ## 29/12: en una sala, [pid, posición en la captura (0..1)] de cada enemigo
+var _sala: String = ""                      ## 29/12: el texto, solo si es una sala de enemigos del editor (`Lamina.es_sala`)
 
 func _init() -> void:
 	var f1: SystemFont = SystemFont.new()
@@ -55,6 +59,7 @@ func preparar(p_e: Dictionary, p_n: int, p_juego: Texture2D, p_tw: int = 0) -> v
 	th = int(e["alto"])
 	_ps = Lamina.piezas(e, tw, th)
 	_ruta = Lamina.ruta(e, tw, th)
+	_sala = Catalogo.texto_de(String(e["id"])) if Lamina.es_sala(e) else ""
 	size = Vector2(TAM_LAMINA)
 	custom_minimum_size = size
 	queue_redraw()
@@ -117,6 +122,10 @@ func _plano() -> void:
 	_cs = minf(caja.size.x / float(_g.size.x), caja.size.y / float(_g.size.y))
 	_cs = minf(_cs, 110.0)
 	_o = caja.position + (caja.size - Vector2(_g.size) * _cs) * 0.5
+	if _sala != "":
+		ModoSalas.dibujar_plano(self, _sala, _pc(Vector2.ZERO) - Vector2(_cs, _cs) * 0.5, _cs)     # los mismos dibujos que el editor
+		_entrada()
+		return
 	var filas: Array = Catalogo._filas_estiradas(e, tw)
 	for y in range(_g.position.y, _g.end.y):
 		for x in range(_g.position.x, _g.end.x):
@@ -413,6 +422,10 @@ func _centro() -> void:
 	var titulo: String = String(e.get("titulo", e.get("id", "")))
 	var tam_t: int = _reducido(titulo, _f_titulo, 54, ancho)
 	_t(titulo, Vector2(x - 3.0, 167), tam_t, C_TEXTO, _f_titulo)
+	if _sala != "":
+		_centro_sala(x, ancho)
+		_pie(x, ancho, dif)
+		return
 	var y: float = 215.0
 	var meta: String = String(e.get("pide", ""))
 	for l in Lamina.envolver(meta, _f_cuerpo, 21, ancho).slice(0, 3):
@@ -439,21 +452,84 @@ func _centro() -> void:
 			y += 28.0
 		y += 34.0
 		i += 1
-	# pie: validación y runas
+	_pie(x, ancho, dif)
+
+
+## El pie de la columna central: validación y runas.
+func _pie(x: float, ancho: float, dif: int) -> void:
 	var val: String = String(e.get("validacion", "pendiente"))
 	var marca: String = String(Catalogo.MARCA_VALIDACION.get(val, "○"))
 	_t("Validación: %s %s" % [marca, val] + (("  ·  dificultad %d" % dif) if dif > 0 else ""), Vector2(x, 650), 16, C_ROTULO)
-	var nec: String = Catalogo.necesita_dicho(e)
-	var runas: String = "Runas: " + (nec if nec != "" else "ninguna (se resuelve empujando)")
+	var runas: String = Lamina.linea_runas(e)
+	if runas == "":
+		return
 	var ly: float = 674.0
 	for l3 in Lamina.envolver(runas, _f_cuerpo, 15, ancho).slice(0, 2):
 		_t(l3, Vector2(x, ly), 15, Color(C_ROTULO, 0.85))
 		ly += 20.0
 
+## La columna central de una sala de enemigos: quién hay, con qué cubrirse, qué más, y lo que haya escrito quien la hizo.
+func _centro_sala(x: float, ancho: float) -> void:
+	var d: Dictionary = Lamina.datos_sala(_sala)
+	var y: float = 208.0
+	y = _seccion("ENEMIGOS", d["enemigos"], x, y, 2, ancho)
+	if (d["enemigos"] as Array).is_empty():
+		_t("ninguno", Vector2(x, y), 19, C_TEXTO)
+		y += 34.0
+	if bool(d["puestos"]):
+		ModoSalas.dibujar_elemento(self, Rect2(x, y - 4.0, 30, 30), "puesto")
+		_t("Los números unidos: puestos entre los que corre el hondero", Vector2(x + 40.0, y + 17.0), 15, C_TEXTO)
+		y += 40.0
+	if not (d["cobertura"] as Array).is_empty():
+		_t("COBERTURA", Vector2(x, y + 20.0), 15, C_ROTULO, _f_negrita)
+		y += 30.0
+		for f in d["cobertura"]:
+			ModoSalas.dibujar_elemento(self, Rect2(x, y, 32, 32), String(f["pid"]))
+			_t(String(f["nombre"]), Vector2(x + 42.0, y + 22.0), 19, C_TEXTO)
+			_t(String(Lamina.LEYENDA_COBERTURA.get(f["pid"], "")), Vector2(x + 170.0, y + 22.0), 15, Color(C_TEXTO, 0.75))
+			y += 38.0
+	if not (d["otros"] as Array).is_empty():
+		y = _seccion("OTROS", d["otros"], x, y, 1 if (d["otros"] as Array).size() < 3 else 2, ancho)
+	for p in Lamina.pasos_de(e):
+		for l in Lamina.envolver("%s: %s" % [p[0], p[1]], _f_cuerpo, 15, ancho):
+			if y < 606.0:
+				_t(l, Vector2(x, y + 18.0), 15, C_PASO)
+				y += 20.0
+	for nota in d["notas"]:
+		for l in Lamina.envolver(String(nota), _f_cuerpo, 15, ancho):
+			if y < 606.0:
+				_t(l, Vector2(x, y + 18.0), 15, C_TEXTO)
+				y += 20.0
+
+
+## Un rótulo y sus elementos («1 × Hondero» con su dibujo), en `columnas`. Devuelve dónde acaba.
+func _seccion(rotulo: String, filas: Array, x: float, y: float, columnas: int, ancho: float) -> float:
+	_t(rotulo, Vector2(x, y + 20.0), 15, C_ROTULO, _f_negrita)
+	y += 30.0
+	var paso: float = ancho / columnas
+	for i in range(filas.size()):
+		var f: Dictionary = filas[i]
+		var q: Vector2 = Vector2(x + (i % columnas) * paso, y + (i / columnas) * 36.0)
+		if Paleta.ficha(String(f["pid"])).is_empty():
+			_circulo_en(q + Vector2(15, 15))
+		else:
+			ModoSalas.dibujar_elemento(self, Rect2(q, Vector2(30, 30)), String(f["pid"]))
+		_t("%d × %s" % [int(f["n"]), f["nombre"]], q + Vector2(40.0, 22.0), 19, C_TEXTO)
+	return y + ceilf(filas.size() / float(columnas)) * 36.0 + 4.0
+
+
+func _circulo_en(c: Vector2) -> void:
+	draw_circle(c, 13.0, Color(0.3, 0.7, 0.68))
+	_t("?", c + Vector2(-13, 6), 17, Color("172426"), _f_negrita, 26.0, HORIZONTAL_ALIGNMENT_CENTER)
+
+
 # --- columna derecha: la captura del juego ---------------------------------------------------------------------------
 
 func _derecha() -> void:
 	var r: Rect2 = Rect2(1150, 50, TAM_JUEGO, TAM_JUEGO)
+	if _sala != "" and juego != null:          # la de una sala viene recortada a la sala: su alto, centrada
+		var alto: float = TAM_JUEGO * float(juego.get_height()) / juego.get_width()
+		r = Rect2(1150, 50 + (TAM_JUEGO - alto) * 0.5, TAM_JUEGO, alto)
 	draw_rect(r.grow(8.0), C_PANEL)
 	draw_rect(r.grow(8.0), C_BORDE, false, 1.5)
 	if juego != null:
@@ -461,5 +537,12 @@ func _derecha() -> void:
 	else:
 		draw_rect(r, Color("0c1a1b"))
 		_t("sin captura del juego", r.get_center() + Vector2(-90, 0), 20, C_ROTULO)
-	_t("VISTA DEL JUEGO  •  Mid a la entrada", Vector2(1150, 704), 14, Color(C_ROTULO, 0.8))
+	for m in marcas:                            # el dibujo del enemigo encima de donde empieza, con un pico hasta él
+		var q: Vector2 = r.position + (m[1] as Vector2) * r.size
+		var cen: Vector2 = q + Vector2(0, -30)
+		draw_colored_polygon(PackedVector2Array([q + Vector2(0, -6), cen + Vector2(-8, 10), cen + Vector2(8, 10)]), C_TEXTO)
+		draw_circle(cen, 18.0, C_TEXTO)
+		ModoSalas.dibujar_elemento(self, Rect2(cen - Vector2(15, 15), Vector2(30, 30)), String(m[0]))
+	var pie: String = "VISTA DEL JUEGO  •  Mid a la entrada" if _sala == "" else "VISTA DEL JUEGO  •  las señales marcan dónde empieza cada enemigo"
+	_t(pie, Vector2(1150, 704), 14, Color(C_ROTULO, 0.8))
 

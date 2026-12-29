@@ -55,7 +55,7 @@ const LADO_PEQUENO: int = 7          ## el lado mayor del plano: hasta 7, peque√
 const LADO_MEDIANO: int = 11
 ## Familia de cada enemigo (la de su icono: forma de la familia, ver ICONOS de la herramienta).
 const FAMILIA_ENEMIGO: Dictionary = {
-	"guerrero": "goblins", "arquero": "goblins", "chaman": "goblins", "asesino": "goblins", "goblin_escudo": "goblins", "goblin_coraza_barro": "goblins", "goblin_coraza_brasa": "goblins",
+	"guerrero": "goblins", "arquero": "goblins", "hondero": "goblins", "chaman": "goblins", "asesino": "goblins", "goblin_escudo": "goblins", "goblin_coraza_barro": "goblins", "goblin_coraza_brasa": "goblins",
 	"limo": "limos", "limo_fuego": "limos", "limo_agua": "limos", "limo_tierra": "limos", "limo_viento": "limos", "limo_hielo": "limos", "limo_rayo": "limos",
 	"limo_sonido": "limos", "limo_naturaleza": "limos", "limo_grande": "limos", "limo_brasa": "limos", "limo_barro": "limos",
 	"gatopedro": "bestias", "verraco_piedra": "bestias", "verraco_madera": "bestias", "loberno": "bestias",

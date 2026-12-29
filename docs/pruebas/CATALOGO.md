@@ -22,8 +22,8 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | ui | 48 | 2 |
 | presentacion | 72 | 6 |
 | niveles | 119 | 21 |
-| herramientas | 44 | 14 |
-| **total** | **798** | **84** |
+| herramientas | 45 | 14 |
+| **total** | **799** | **84** |
 
 ## nucleo (38)
 
@@ -188,7 +188,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_haz_corte_escudo | pieza | 27 | no | - |
 | prueba_haz_corto | pieza | 27 | no | - |
 | prueba_haz_fuego_ideas | pieza | 50 | no | - |
-| prueba_haz_glifos | pieza | 20 | no | - |
+| prueba_haz_glifos | pieza | 23 | no | - |
 | prueba_haz_mantenido | escenario | 24 | no | - |
 | prueba_haz_masa | pieza | 16 | no | - |
 | prueba_haz_puzles_02 | escenario | 7 | no | - |
@@ -438,7 +438,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_golem_combate | escenario | 81 | no | - |
 | prueba_haz_corte_enemigos | pieza | 22 | no | - |
 | prueba_haz_loberno_02 | escenario | 12 | no | - |
-| prueba_hondero | escenario | 36 | no | - |
+| prueba_hondero | escenario | 42 | no | - |
 | prueba_ia_goblin_arquero | escenario | 35 | no | - |
 | prueba_ia_goblin_guerrero | escenario | 47 | no | - |
 | prueba_jabali_choca | escenario | 11 | no | - |
@@ -548,7 +548,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_flecha_agua_revision | pieza | 0 | no | MS-1070 |
 | prueba_haz_gas_agua | escenario | 32 | no | - |
 | prueba_haz_gas_juego | escenario | 18 | no | - |
-| prueba_haz_gas_reaccion | escenario | 37 | no | - |
+| prueba_haz_gas_reaccion | escenario | 38 | no | - |
 | prueba_haz_gas_viento_rayo | escenario | 30 | no | - |
 | prueba_hielo_toy | pieza | 88 | no | - |
 | prueba_humo_regla | pieza | 73 | no | - |
@@ -829,7 +829,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_triangulo_demo | escenario | 24 | no | - |
 | prueba_xiganton_cueva_ruta | pieza | 62 | no | - |
 
-## herramientas (44)
+## herramientas (45)
 
 | prueba | tipo | comprobaciones | rápida | cuarentena |
 |---|---|---|---|---|
@@ -840,6 +840,7 @@ El área sale del código y del nombre de cada prueba (reglas en la cabecera del
 | prueba_compila | pieza | 0 | si | - |
 | prueba_conexion_blender | pieza | 0 | no | - |
 | prueba_control_materiales_proyecto | pieza | 0 | no | - |
+| prueba_editor_salas | escenario | 82 | no | - |
 | prueba_errores_consola | pieza | 0 | no | - |
 | prueba_esqueleto | pieza | 43 | no | - |
 | prueba_generador_ajustes | pieza | 14 | no | - |

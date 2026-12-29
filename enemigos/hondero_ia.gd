@@ -4,6 +4,7 @@ extends Node
 ## y pide el clip con `anim_orden` / `_t_anim` / `_ataque_vel`. No necesita verla en línea recta.
 ##   TIRO     la mira, clip `attack` (suelta a 2,35 s); el círculo del suelo la sigue y se queda FIJO `T_FIJA` s antes de soltar; la piedra cae allí cuando el círculo acaba.
 ##   CAMBIO   tras `TIROS_POR_PUESTO` tiros, al salir del tambaleo de un golpe, si arde o desaparece su cobertura o si ella se le echa encima. Aviso corto y a correr.
+##            También si lleva `T_SIN_VERLA` s sin tenerla en pantalla (29/12, Pablo): se va al puesto más cercano a ella. Una carrera por cada vez que la pierde: si no, con los dos extremos fuera de pantalla corría de uno a otro sin tirar nunca.
 ## Cobertura de un puesto = la casilla de debajo (pretil, seto…). Sin class_name: se usa con preload.
 
 const Piedras = preload("res://jugador/piedras_hondero_3d.gd")
@@ -27,6 +28,7 @@ static var DESCANSO_LLEGADA: float = 0.3        ## s al llegar a un puesto antes
 static var TIROS_POR_PUESTO: int = 2
 static var CERCA_CAS: float = 2.0               ## casillas: con ella más cerca, se va al puesto más lejano
 static var T_AVISO_CAMBIO: float = 0.35         ## s mirando hacia donde va antes de echar a correr
+static var T_SIN_VERLA: float = 3.0             ## s esperando fuera de pantalla (y ella a menos de `ALCANCE`) antes de irse a otro puesto
 const T_ATASCO: float = 1.0                     ## s sin avanzar y deja la carrera
 
 enum Fase { ESPERA, TIRA, AVISA, CORRE }
@@ -54,6 +56,8 @@ var _golpeado: bool = false                     ## le han dado: cambia al salir 
 var _vida_antes: float = 0.0
 var _atasco: float = 0.0
 var _arde: float = 0.0                          ## s que lleva ardiendo
+var _visto: bool = false                        ## la ha tenido a tiro desde la última carrera por no verla
+var _sin_verla: float = 0.0
 
 
 ## Engancha la IA a `c` con sus puestos.
@@ -135,6 +139,7 @@ func ia(delta: float, vel: float) -> bool:
 		Fase.CORRE:
 			_correr(delta, vel)
 		_:
+			_contar_sin_verla(delta)
 			var motivo: String = _motivo_de_cambio()
 			_golpeado = false
 			if motivo != "" and _cambiar(motivo):
@@ -272,7 +277,20 @@ func _motivo_de_cambio() -> String:
 		return "cerca"
 	if fase == Fase.ESPERA and tiros >= TIROS_POR_PUESTO:
 		return "tiros"
+	if _sin_verla >= T_SIN_VERLA:
+		return "sin_verla"
 	return ""
+
+
+## Fuera de pantalla no tira, y sin tirar no cambiaba nunca de puesto: ella tenía casillas desde las que no hacía nada.
+func _contar_sin_verla(delta: float) -> void:
+	if _puede_tirar():
+		_visto = true
+		_sin_verla = 0.0
+	elif _visto and fase == Fase.ESPERA and _c.position.distance_to(_c.jugador.position) < ALCANCE:
+		_sin_verla += delta
+	else:
+		_sin_verla = 0.0
 
 
 ## Elige puesto y avisa de que se va. false = no hay a dónde ir (se queda).
@@ -286,6 +304,8 @@ func _cambiar(motivo: String) -> bool:
 		# Solo si hay uno más lejos de ella que este: si no, iría y volvería.
 		validos = validos.filter(func(p: Vector2i) -> bool: return _plano(_centro(p), ella) > _plano(_centro(puesto), ella) + 0.1)
 		validos.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _plano(_centro(a), ella) > _plano(_centro(b), ella))
+	elif motivo == "sin_verla":
+		validos.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _plano(_centro(a), ella) < _plano(_centro(b), ella))
 	else:
 		if validos.size() > 1:
 			validos.erase(anterior)
@@ -302,6 +322,9 @@ func _cambiar(motivo: String) -> bool:
 	destino = validos[0]
 	fase = Fase.AVISA
 	_t = 0.0
+	_sin_verla = 0.0
+	if motivo == "sin_verla":
+		_visto = false
 	ultimo_motivo = motivo
 	_c._t_anim = 0.0
 	PlayLog.event("hondero_cambia", {"motivo": motivo, "de": "%d,%d" % [puesto.x, puesto.y], "a": "%d,%d" % [destino.x, destino.y]})
