@@ -20,7 +20,8 @@ func _ir() -> void:
 	var a: Node = (load("res://herramientas/generador_mapas/AbrirNivel.tscn") as PackedScene).instantiate()
 	root.add_child(a)
 	await process_frame
-	a.abrir("Cueva_Terrafina")
+	load("res://herramientas/generador_mapas/tarjetas/pantalla_tarjetas.gd").carpeta_conceptos = "Resultados/conceptos_prueba"
+	a.abrir("Cueva_Terrafina", true)
 	var p: Control = a.pantalla
 	var ui: Control = a.ui
 	var l: Control = p.lienzo
@@ -155,11 +156,17 @@ func _ir() -> void:
 			nota = String(x.get("nota", ""))
 	ok(nota == "Falta un eco aquí" and String(par["receta"].get("notas", "")) != "", "las notas van dentro del mapa", nota)
 	# El JSON del concepto
-	var ruta: String = p.compartir(false)
+	var ruta: String = p.guardar()
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(ruta))
 	ok(j is Dictionary and j["salas"].size() == l.tarjetas.size() and j["apuntes"] == "La savia va antes del cristal" and j["salas"].any(func(x: Dictionary) -> bool: return x["nota"] == "Falta un eco aquí")
 		and j["salas"].any(func(x: Dictionary) -> bool: return x["id"] == "galeria" and x["enemigos"].values() == [3.0]), "el concepto sale a un JSON con sus notas y enemigos", [j["apuntes"], j["salas"].map(func(x: Dictionary) -> Array: return [x["id"], x["nota"], x["enemigos"]])] if j is Dictionary else ruta)
 	ok(j is Dictionary and Exportador.generar_desde_texto("\n".join(PackedStringArray(j["mapa_txt"])))["filas"] == ui._mapa["filas"], "y con él se rehace el mismo mapa")
+	a.abrir("Cueva_Terrafina")
+	ok(a.pantalla != p and a.pantalla._receta() == p._receta() and a.pantalla._estado.text.contains("concepto"), "al volver a abrir se sigue por donde iba", a.pantalla._estado.text)
+	var antes_mapa: String = FileAccess.get_file_as_string(Exportador.ruta_mapa("Cueva_Terrafina"))
+	var jug: Dictionary = ui._preparar_jugar_desde(int(a.pantalla._info["boca"]["sala"]["id"]))
+	ok(jug["ok"] and FileAccess.file_exists(jug["escena"]) and FileAccess.get_file_as_string(Exportador.ruta_mapa("Cueva_Terrafina")) == antes_mapa, "se prepara para jugar sin tocar el nivel", jug)
+	ui._borrar_temporal_jugar()
 	DirAccess.remove_absolute(ruta)
 	ok((ui._mapa["errores"] as PackedStringArray).is_empty(), "el nivel sigue sin errores", ui._mapa["errores"])
 	print("FALLOS: %d" % fallos)

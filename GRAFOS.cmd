@@ -1,5 +1,6 @@
 @echo off
-rem Abre el editor de grafos del generador de mapas con un nivel ya montado. Uso: GRAFOS.cmd [Nivel]
+rem Abre el editor de grafos del generador de mapas con un nivel ya montado. Uso: GRAFOS.cmd [Nivel] [original]
+rem Si hay un concepto guardado en Resultados\conceptos abre ese; con "original" detras, el nivel del juego.
 rem Antes de abrir guarda una copia del mapa en Resultados\copias_mapas, por si al exportar se pierde algo hecho a mano.
 setlocal
 cd /d "%~dp0"
@@ -36,5 +37,5 @@ for /l %%i in (1,1,99) do if exist "Resultados\copias_mapas\%NIVEL%_%%i.txt" set
 copy /y "%MAPA%" "Resultados\copias_mapas\%NIVEL%_%N%.txt" > nul
 set "N="
 echo Copia guardada en Resultados\copias_mapas
-"%GODOT_GEN%" --path "%CD%" res://herramientas/generador_mapas/AbrirNivel.tscn -- %NIVEL%
+"%GODOT_GEN%" --path "%CD%" res://herramientas/generador_mapas/AbrirNivel.tscn -- %NIVEL% %~2
 endlocal

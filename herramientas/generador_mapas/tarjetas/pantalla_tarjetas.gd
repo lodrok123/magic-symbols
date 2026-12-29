@@ -37,6 +37,7 @@ var _detalle: VBoxContainer
 var _nota: TextEdit
 var _nota_de: String = ""
 var _notas: TextEdit
+var _guardado: Variant = null          ## el mapa tal como está en disco (o recién abierto)
 var _avisos: VBoxContainer
 var _titulo: Label
 var _estado: Label
@@ -66,6 +67,7 @@ func montar(p_ui: Control) -> void:
 	ui._pie.add_child(volver)
 	ui._pie.move_child(volver, 0)
 	refrescar()
+	_guardado = ui._mapa
 	lienzo.encajar.call_deferred()
 
 
@@ -143,9 +145,9 @@ func _construir() -> void:
 	barra.add_child(_b_deshacer)
 	barra.add_child(_b_rehacer)
 	barra.add_child(BotonIcono.crear("encajar", "plano", "Ver el nivel entero", func() -> void: lienzo.encajar()))
-	barra.add_child(BotonIcono.crear("guardar", "plano", "Guardar el nivel en el juego", _exportar.bind(false)))
-	barra.add_child(BotonIcono.crear("compartir", "plano", "Sacar el concepto a un JSON para enseñarlo (no toca el nivel del juego)", compartir))
-	var pr: Button = BotonIcono.crear("probar", "plano", "Guardar y jugar el nivel", _exportar.bind(true))
+	barra.add_child(BotonIcono.crear("guardar", "plano", "Guardar (en Resultados/conceptos; no toca el nivel del juego)", guardar))
+	barra.add_child(BotonIcono.crear("compartir", "plano", "Guardar y abrir la carpeta, para enviarlo", compartir))
+	var pr: Button = BotonIcono.crear("probar", "plano", "Guardar y jugarlo (en una copia: el nivel del juego no se toca)", _probar)
 	pr.color = Iconos.BIEN
 	barra.add_child(pr)
 	barra.add_child(BotonIcono.crear("ajustes", "plano", "La herramienta completa, con todas sus opciones", func() -> void: visible = false))
@@ -1511,33 +1513,61 @@ func concepto() -> Dictionary:
 		"errores": Array(ui._mapa["errores"]), "mapa_txt": Array(Exportador.texto_mapa(ui._mapa).split("\n"))}
 
 
-## Escribe el concepto en Resultados/conceptos/<nivel>.json (si ya hay uno, numera) y abre la carpeta. No toca el nivel. Devuelve la ruta, o "".
-func compartir(abrir_carpeta: bool = true) -> String:
+static var carpeta_conceptos: String = "Resultados/conceptos"      ## (la prueba usa otra, para no tocar los conceptos de verdad)
+
+
+static func ruta_concepto(nivel: String) -> String:
+	return ProjectSettings.globalize_path("res://").path_join(carpeta_conceptos).path_join(nivel.validate_filename() + ".json")
+
+
+## Guarda el concepto en Resultados/conceptos/<nivel>.json (lo que había pasa a conceptos/copias/). NO toca el nivel del juego: la cueva tiene su escena hecha a mano
+## y exportar encima la sustituiría. abrir_nivel.gd abre este archivo si existe. Devuelve la ruta, o "".
+func guardar() -> String:
 	guardar_notas()
-	var dir: String = ProjectSettings.globalize_path("res://").path_join("Resultados/conceptos")
-	DirAccess.make_dir_recursive_absolute(dir)
-	var nombre: String = String(ui._par["nombre"]).validate_filename()
-	var ruta: String = dir.path_join(nombre + ".json")
-	var n: int = 2
-	while FileAccess.file_exists(ruta):
-		ruta = dir.path_join("%s_%d.json" % [nombre, n])
-		n += 1
+	var ruta: String = ruta_concepto(String(ui._par["nombre"]))
+	var copias: String = ruta.get_base_dir().path_join("copias")
+	DirAccess.make_dir_recursive_absolute(copias)
+	var texto: String = JSON.stringify(concepto(), "\t", false)
+	if FileAccess.file_exists(ruta) and FileAccess.get_file_as_string(ruta) != texto:
+		var n: int = 1
+		while FileAccess.file_exists(copias.path_join("%s_%d.json" % [ruta.get_file().get_basename(), n])):
+			n += 1
+		if DirAccess.copy_absolute(ruta, copias.path_join("%s_%d.json" % [ruta.get_file().get_basename(), n])) != OK:
+			decir("No guardado: no he podido hacer copia del anterior.", Iconos.AVISO)
+			return ""
 	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
 	if f == null:
-		decir("No he podido escribir %s" % ruta, Iconos.AVISO)
+		decir("No guardado: no he podido escribir %s" % ruta, Iconos.AVISO)
 		return ""
-	f.store_string(JSON.stringify(concepto(), "\t", false))
+	f.store_string(texto)
 	f.close()
-	if abrir_carpeta:
-		OS.shell_show_in_file_manager(ruta)
-	decir("Concepto guardado en Resultados/conceptos/%s" % ruta.get_file())
+	_guardado = ui._mapa
+	decir("Guardado en Resultados/conceptos/%s · %s" % [ruta.get_file(), Time.get_time_string_from_system().left(5)])
 	return ruta
 
 
-func _exportar(probar: bool) -> void:
-	guardar_notas()
-	ui._exportar(probar)
-	decir(ui._estado.text)
+## Guarda y abre la carpeta con el archivo marcado.
+func compartir() -> void:
+	var ruta: String = guardar()
+	if ruta != "":
+		OS.shell_show_in_file_manager(ruta)
+
+
+## Al cerrar la ventana, lo que esté sin guardar se guarda solo.
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_WM_CLOSE_REQUEST and ui != null:
+		guardar_notas()
+		if ui._mapa != _guardado:
+			guardar()
+
+
+## Juega lo que se ve en una copia temporal (la borra la herramienta): el nivel del juego no se toca.
+func _probar() -> void:
+	guardar()
+	for id in _info:
+		if _info[id]["tipo"] == "inicio" and not (_info[id]["sala"] as Dictionary).is_empty():
+			ui._jugar_desde(int(_info[id]["sala"]["id"]))
+			decir(ui._estado.text)
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
