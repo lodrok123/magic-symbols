@@ -1,7 +1,7 @@
 extends "res://herramientas/prueba_cueva_terrafina.gd"
 ## La copia jugable del concepto de la Cueva de Terra Fina (29/12/2026), con las mismas comprobaciones que la cueva de la ruta. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cueva_concepto.gd -- <parte>
-## partes: nivel (carga, piezas, suelo y paredes) · camino (se llega a cada sala) · puzles (haz, lesmas, muro) · vagoneta (su placa abre la sala del haz) y setas de los desvíos · lejos (el muro desde una casilla más atrás) · jefe (arena, tercer hueco, salida) · muerte (se vuelve a la puerta de la arena). Acaba con «FALLOS: n».
+## partes: nivel (carga, piezas, suelo y paredes) · camino (se llega a cada sala) · puzles (haz, lesmas, muro) · vagoneta (su placa abre la sala del haz) y setas de los desvíos · muro (el de ruinas de las sombras) · lejos (el muro desde una casilla más atrás) · jefe (arena, tercer hueco, salida) · muerte (se vuelve a la puerta de la arena). Acaba con «FALLOS: n».
 const COPIA: String = "CuevaTerrafinaConcepto01"
 
 
@@ -27,6 +27,8 @@ func _escenario() -> void:
 			await _puzles()
 		"vagoneta":
 			await _vagoneta()
+		"muro":
+			await _muro_sombras()
 		"lejos":
 			await _raices_lejos()
 		"jefe":
@@ -108,6 +110,30 @@ func _vagoneta() -> void:
 	var luces: Array = maqueta.find_children("*", "OmniLight3D", true, false)
 	var con_luz: int = setas.filter(func(a: Array) -> bool: return luces.any(func(l: OmniLight3D) -> bool: return l.visible and l.global_position.distance_to((a[0] as Node3D).global_position) < 0.8)).size()
 	_ok("y todas dan luz", con_luz == 9, str(con_luz))
+
+
+## El muro de ruinas de «El secreto de las sombras». El pack Stylescape está fuera de git: si no está, se comprueba el encaje con otra pieza del juego.
+func _muro_sombras() -> void:
+	await avanzar_s(0.5)
+	var pista: SombraPista3D = maqueta.find_child("cats11_brasero_sombra", true, false) as SombraPista3D
+	_ok("la pared de las sombras está", pista != null and bool(maqueta.get("_muro_sombras_puesto")))
+	var guion: GDScript = maqueta.get_script()
+	var caja: MeshInstance3D = pista.get_child(0) as MeshInstance3D
+	if caja.visible:
+		guion.vestir_muro_sombras(pista, "res://arte/piezas/muro_ruina.tscn", "")
+	_ok("la caja lisa ya no se ve", not caja.visible)
+	var tam: Vector3 = (caja.mesh as BoxMesh).size
+	var junto := AABB()
+	var n: int = 0
+	for h in pista.get_children():
+		if h is MeshInstance3D:
+			continue
+		for m in h.find_children("*", "MeshInstance3D", true, false):
+			var a: AABB = pista.global_transform.affine_inverse() * (m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb()
+			junto = a if n == 0 else junto.merge(a)
+			n += 1
+	_ok("el muro tapa todo lo que tapaba la caja", n >= 18 and absf(junto.size.x - tam.x) < 0.05 and junto.size.y > tam.y - 0.05, "%d piezas, %s de %s" % [n, junto.size, tam])
+	_ok("y no se come las sombras", junto.end.z < float(pista.get("_z_cara")), "cara %.3f, sombras %.3f" % [junto.end.z, float(pista.get("_z_cara"))])
 
 
 func _raices_lejos() -> void:

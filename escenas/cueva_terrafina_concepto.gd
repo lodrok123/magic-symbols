@@ -66,6 +66,11 @@ func _ready() -> void:
 const MURO_MARGEN_CAS: float = 0.5
 
 func _physics_process(_delta: float) -> void:
+	if not _muro_sombras_puesto:
+		var pista: SombraPista3D = find_child("cats11_brasero_sombra", true, false) as SombraPista3D
+		if pista != null and pista.get_child_count() > 0:
+			_muro_sombras_puesto = true
+			vestir_muro_sombras(pista)
 	var lanzador: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
 	if lanzador == null:
 		return
@@ -84,6 +89,63 @@ func _physics_process(_delta: float) -> void:
 			r.ignite(z.muro.centro)
 			if r.estado == Reactivo3D.EstadoObj.ARDIENDO:
 				r._t = 0.0
+
+
+## EL MURO DE «EL SECRETO DE LAS SOMBRAS» (29/12/2026, Pablo: «pon un muro no placeholder, usaría el muro de ruinas a ver si queda bien y las sombras se distinguen»).
+## `SombraPista3D` pone una caja lisa; aquí se cambia por el muro grueso de los niveles de ruinas (pack Stylescape): dos hiladas y su cornisa, con la cara justo donde
+## estaba la de la caja, así que sombras y huecos no se tocan. Si el pack no está generado en esta máquina, se queda la caja (con aviso).
+const MURO_RUINA: String = "res://arte/stylescape/piezas/ss_wall_thick_04.tscn"
+const CORNISA_RUINA: String = "res://arte/stylescape/piezas/ss_wall_ledge_thick_04.tscn"
+const HUECO_TALLADO: Color = Color(0.44, 0.40, 0.34)      ## el de serie (0.30) es casi el tono de una sombra sobre el muro: no se veía cuándo la sombra caía dentro
+var _muro_sombras_puesto: bool = false
+
+
+static func vestir_muro_sombras(pista: SombraPista3D, ruta_muro: String = MURO_RUINA, ruta_cornisa: String = CORNISA_RUINA) -> bool:
+	for h in pista.get_children():
+		var m: StandardMaterial3D = (h as MeshInstance3D).material_override as StandardMaterial3D if h is MeshInstance3D else null
+		if m != null and m.albedo_color.is_equal_approx(SombraPista3D.COLOR_MOLDE):
+			m.albedo_color = HUECO_TALLADO
+	var caja: MeshInstance3D = null
+	for h in pista.get_children():
+		if h is MeshInstance3D and (h as MeshInstance3D).mesh is BoxMesh:
+			caja = h
+			break
+	if caja == null:
+		return false
+	if not ResourceLoader.exists(ruta_muro):
+		push_warning("cueva_terrafina_concepto: falta el muro de ruinas (¿pack Stylescape sin generar?); se queda la caja")
+		return false
+	var tam: Vector3 = (caja.mesh as BoxMesh).size
+	var x0: float = caja.position.x - tam.x * 0.5
+	var cara: float = caja.position.z + tam.z * 0.5
+	var n: int = roundi(tam.x / Terreno3D.casilla)
+	var ancho: float = tam.x / float(n)
+	for i in range(n):
+		for hilada in range(2):
+			_encajar(pista, ruta_muro, AABB(Vector3(x0 + ancho * i, tam.y * 0.5 * hilada, cara), Vector3(ancho, tam.y * 0.5, 0.0)))
+		if ResourceLoader.exists(ruta_cornisa):
+			_encajar(pista, ruta_cornisa, AABB(Vector3(x0 + ancho * i, tam.y, cara), Vector3(ancho, 0.0, 0.0)))
+	caja.visible = false
+	return true
+
+
+## Pone la pieza con su caja medida: esquina de abajo a la izquierda en `sitio.position` y la cara (lo que más sale hacia +Z) en `sitio.position.z`; ancho y alto, los de `sitio` (0 = el suyo).
+static func _encajar(padre: Node3D, ruta: String, sitio: AABB) -> void:
+	var pieza: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
+	padre.add_child(pieza)
+	for cuerpo in pieza.find_children("*", "CollisionObject3D", true, false):
+		cuerpo.queue_free()                              # solo aspecto: la casilla ya bloquea
+	var caja := AABB()
+	var hay: bool = false
+	for m in pieza.find_children("*", "MeshInstance3D", true, false) + ([pieza] if pieza is MeshInstance3D else []):
+		var a: AABB = pieza.global_transform.affine_inverse() * (m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb()
+		caja = caja.merge(a) if hay else a
+		hay = true
+	if not hay:
+		return
+	var k := Vector3(sitio.size.x / caja.size.x, sitio.size.y / caja.size.y if sitio.size.y > 0.0 else 1.0, 1.0)
+	pieza.scale = k
+	pieza.position = Vector3(sitio.position.x - caja.position.x * k.x, sitio.position.y - caja.position.y * k.y, sitio.position.z - caja.end.z)
 
 
 func _pc_focos() -> Array:
