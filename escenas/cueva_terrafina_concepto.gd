@@ -148,6 +148,26 @@ static func _encajar(padre: Node3D, ruta: String, sitio: AABB) -> void:
 	pieza.position = Vector3(sitio.position.x - caja.position.x * k.x, sitio.position.y - caja.position.y * k.y, sitio.position.z - caja.end.z)
 
 
+## MUROS MACIZOS Y NADA EN EL AIRE (29/12/2026): ver escenas/cueva_muros_macizos.gd. Va antes que el piloto, que mira dónde está cada pieza para ponerle su luz.
+const MACIZOS = preload("res://escenas/cueva_muros_macizos.gd")
+var muros_macizos: MACIZOS = null
+var anclado: PackedStringArray = []
+
+func _esperar_base() -> void:
+	var reglas: Node = get_node_or_null("Reglas")
+	var n: int = 0
+	while reglas != null and reglas.get("lab") == null and n < 1200:            # el laboratorio nace justo después de poner el atrezo y las antorchas
+		await get_tree().process_frame
+		n += 1
+	if reglas != null and not (get("_mapa") as PackedStringArray).is_empty():
+		muros_macizos = MACIZOS.new(get("_mapa"))
+		add_child(muros_macizos.nucleo(reglas, float(get("piedra_calida"))))
+		var lajas: int = muros_macizos.esconder_lajas(self)
+		anclado = muros_macizos.anclar(self, reglas.get("atrezo"))
+		print("Cueva concepto: núcleo de muros puesto, %d lajas escondidas, %d piezas ancladas\n  %s" % [lajas, anclado.size(), "\n  ".join(anclado)])
+	await super._esperar_base()
+
+
 func _pc_focos() -> Array:
 	return SALAS_TF
 

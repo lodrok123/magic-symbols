@@ -31,12 +31,98 @@ func _escenario() -> void:
 			await _muro_sombras()
 		"lejos":
 			await _raices_lejos()
+		"macizo":
+			await _macizo()
 		"jefe":
 			await _jefe()
 		"muerte":
 			await _muerte()
 	await _descargar()
 	_borrar_carpeta()
+
+
+## Muros sin huecos (rayos de lado a lado de cada tabique y por cada cara de muro) y nada en el aire (vestido real y, como aquí falta el pack, cajas de mentira en su sitio).
+func _macizo() -> void:
+	var n: int = 0
+	while maqueta.get_node_or_null("NucleoMuros") == null and n < 600:
+		await avanzar(1)
+		n += 1
+	var mm: RefCounted = maqueta.get("muros_macizos")
+	_ok("el núcleo de los muros está puesto", mm != null)
+	if mm == null:
+		return
+	var malla: ArrayMesh = (maqueta.get_node("NucleoMuros") as MeshInstance3D).mesh
+	var tri: TriangleMesh = malla.generate_triangle_mesh()
+	var S: float = Terreno3D.casilla
+	var invade: int = 0
+	for v: Vector3 in malla.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var c := Vector2i(floori(v.x / S), floori(v.z / S))
+		if not mm.solido(c):
+			invade += 1
+	_ok("la roca no invade el suelo", invade == 0, "%d vértices" % invade)
+	var huecos: PackedStringArray = []
+	var rayos: int = 0
+	for y in mm.mapa.size():
+		for x in mm.mapa[y].length():
+			var c := Vector2i(x, y)
+			if mm.solido(c):
+				continue
+			for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				if not mm.solido(c + d):
+					continue
+				var cara := Vector3(d.x, 0, d.y)
+				var lado := Vector3(d.y, 0, d.x)
+				for u in [-0.48, -0.25, 0.0, 0.25, 0.48]:
+					if absf(u) > 0.4 and not mm.solido(c + d + Vector2i(d.y, d.x) * int(signf(u))):
+						continue                              # canto del muro (redondeado) junto a un paso abierto
+					for h in [0.1, 0.8, 1.5]:
+						var desde: Vector3 = Vector3((x + 0.5) * S, Terreno3D.alto_suelo + h, (y + 0.5) * S) + lado * u * S
+						var r: Dictionary = tri.intersect_ray(desde, cara)
+						rayos += 1
+						if r.is_empty() or (r["position"] as Vector3).distance_to(desde) > S * 0.5 + 0.40:
+							huecos.append("%s hacia %s u=%.2f h=%.1f" % [c, d, u, h])
+	_ok("ninguna cara de muro tiene hueco (%d rayos)" % rayos, huecos.is_empty(), "%d: %s" % [huecos.size(), ", ".join(huecos.slice(0, 6))])
+	_ok("no quedan troncos ni cajas flotando en seco", maqueta.find_children("*", "Flotador3D", true, false).is_empty())
+	var ojo: Array = Array(maqueta.get("anclado")).filter(func(l: String) -> bool: return l.begins_with("OJO"))
+	_ok("cada antorcha de pared tiene su muro", ojo.is_empty(), str(ojo))
+	# Cajas de mentira con el sitio del vestido, levantadas 0,3 u.
+	var cajas := Node3D.new()
+	root.add_child(cajas)
+	var lista: Array = []
+	for l in FileAccess.get_file_as_string("res://mundo/datos_nivel/mapas/%s_vestido.txt" % COPIA).split("\n"):
+		var t: PackedStringArray = l.trim_prefix(";").strip_edges().split(" ", false)
+		if t.size() < 4 or t[0] != "atrezo" or "calca" in t[1]:
+			continue
+		var c := Vector2i(int(t[2]), int(t[3]))
+		var nd := Node3D.new()
+		cajas.add_child(nd)
+		var p: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
+		for k in t:
+			if k.begins_with("dx="): p.x += float(k.trim_prefix("dx="))
+			elif k.begins_with("dz="): p.z += float(k.trim_prefix("dz="))
+		nd.position = p
+		var mi := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.6, 0.6, 0.6)
+		mi.mesh = b
+		mi.position.y = 0.6
+		nd.add_child(mi)
+		lista.append([nd, t[1], c])
+	mm.anclar(cajas, lista)
+	await process_frame
+	var mal: PackedStringArray = []
+	for a in lista:
+		if not is_instance_valid(a[0]) or String(a[1]).begins_with("arco_"):
+			continue
+		var caja: AABB = mm.caja_de(a[0])
+		var c: Vector2i = Terreno3D.celda_de((a[0] as Node3D).global_position)
+		if mm.CUELGAN.any(func(k: String) -> bool: return String(a[1]).contains(k)):
+			if mm.pared_cerca((a[0] as Node3D).global_position).is_empty():
+				mal.append("%s %s cuelga sin pared" % [a[1], a[2]])
+		elif mm.solido(c) or caja.position.y > Terreno3D.y_pies(c) + mm.HOLGURA:
+			mal.append("%s %s" % [a[1], a[2]])
+	_ok("las %d piezas del vestido tocan suelo o pared" % lista.size(), mal.is_empty(), str(mal.slice(0, 8)))
+	cajas.queue_free()
 
 
 func _puzles() -> void:
