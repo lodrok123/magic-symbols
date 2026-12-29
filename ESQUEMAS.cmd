@@ -18,10 +18,10 @@ if not defined NIVEL (
 	echo Esquemas que hay:
 	for %%f in ("%DIR_ESQ%\*.txt") do echo    %%~nf
 	echo.
-	echo Ruta de la demo: CuevaTerrafina, BosqueProto01, BosqueProto02, MonteSumicio, BosqueCabana, PtCanouroJefe
-	set /p "NIVEL=Nivel (uno de la lista o un nombre nuevo, sin espacios) [CuevaTerrafina]: "
+	echo Ruta de la demo: Cueva_Terrafina, BosqueProto01, BosqueProto02, MonteSumicio, BosqueCabana, PtCanouroJefe
+	set /p "NIVEL=Nivel (uno de la lista o un nombre nuevo, sin espacios) [Cueva_Terrafina]: "
 )
-if not defined NIVEL set "NIVEL=CuevaTerrafina"
+if not defined NIVEL set "NIVEL=Cueva_Terrafina"
 set "ARCHIVO=%DIR_ESQ%\%NIVEL%.txt"
 if not exist "%ARCHIVO%" (
 	echo ; esqueleto %NIVEL%

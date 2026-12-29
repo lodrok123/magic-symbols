@@ -1,0 +1,12 @@
+; esqueleto Cueva_Terrafina
+; estilo cueva
+; trae fuego+agua+tierra+flecha+haz+muro+raido+suelo
+; ruta 75                      ; sin medir: es el valor por defecto
+; Lo CONSTRUIDO y en la ruta de la demo. El detalle de salas y puertas esta en docs/esquemas/Cueva_Terrafina.md.
+; Camino: vagoneta, galeria (gatopedros), rele de braseros, dos braseros, cristal, cofre de la linea, salida.
+; Ramales: vagoneta contra el muro, muro hueco, tres braseros, dos piedras.
+; (CuevaTerrafina.txt, sin guion bajo, es el plan de diseno anterior.)
+inicio  "Boca de la cueva"
+tramo   75
+salida  "Salida al bosque" a=BosqueProto01:desde_cueva llegada=llegada_m1
+ramales 4
