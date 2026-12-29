@@ -652,7 +652,7 @@ func _arder() -> Array:
 	for k in int(30.0 * FPS):
 		await process_frame
 		jugador.vida = 1000.0
-		var n: int = _setos.filter(func(c: Vector2i) -> bool: return not Terreno3D.bloqueada(c)).size()
+		var n: int = _setos.filter(func(c: Vector2i) -> bool: return not Terreno3D.celda_solida(c, 0)).size()      # no `bloqueada`: quemada una aspillera, la casilla sigue sin dejar pasar a pie
 		if n > caidos:
 			caidos = n
 			ultimo = k / FPS

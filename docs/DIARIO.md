@@ -19859,3 +19859,14 @@ Pablo: «Avanzar mi rama» y, después, «Subir y cerrar arquitectura. Subo tu r
 - **SIN JUGAR.**
 
 - **Tablero:** MS-1058 («¿Fusiono la rama de arquitectura en tu rama de trabajo?») queda respondida: Pablo dijo «fusionar ya» el 27/12 y hoy «Avanzar mi rama» y «Subir y cerrar arquitectura». Tarjeta borrada; lo que queda por jugar está en MS-1118.
+
+## 29/12/2026 · Aspillera: un hueco de disparo por el que ella no cabe (MS-1107, MS-1113)
+
+Pablo, al contarle que quemar los setos dominaba porque ella entraba andando al pasillo: «Puedes dejar un hueco de disparo que no quepa la jugadora».
+
+- **Qué cambia:** pieza nueva `decorado … rendija=si` (`puzle_piezas.gd`): el modelo se pone dos veces, a `dx` y a `-dx`, y queda una rendija más estrecha que ella. Con un seto en la misma casilla está tapada hasta que arde. Va en el puesto del centro de `PtHondero` y de la sala de partida del editor, que ahora se llama «El hondero tras la aspillera». En la paleta, en Cobertura: «Aspillera». Sin seto, sirve de hueco siempre abierto.
+- **Descartado:** el seto una casilla por delante (se colaban tiros en diagonal sin quemar nada y estorbaba al andar) y un murete bajo en vez de jambas (quemado el seto, no se distinguía del resto del pretil).
+- **El hondero:** si se quedaba fuera de pantalla en un extremo mientras ardía el seto, ya no volvía y el combate se paraba. Ahora vuelve a un puesto si está más cerca de ella que el suyo.
+- **Medido en la sala de partida (partida automática), antes con tres setos y ahora:** quemar 38,8 s y 40 de tinta → 55 s y 50; Buscar 78,7 s y 80 → 67,9 s y 60 (medido antes del arreglo del hondero); Rebote 98,8 s y 88 → 110,4 s y 66. Quemado el seto, la flecha recta solo le da en el puesto del centro. Sin quemar nada, ni la flecha recta ni el haz le dan. Quemar sigue siendo la más barata, por poco, y ella no entra al pasillo.
+- **Pruebas:** 0 fallos en `prueba_hondero` (cuatro partes y tres partidas), `prueba_editor_salas`, `prueba_generador_plantillas`, `prueba_generador_fases`, `prueba_laxe_rebote` y `prueba_compila`. `medir_sala_hondero` da por caído un seto cuando deja pasar los tiros, no cuando se puede pisar.
+- **SIN JUGAR.** `tools\probar_hondero.cmd`: quema el seto del centro y espera a que pare detrás de la rendija.

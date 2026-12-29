@@ -69,9 +69,9 @@ func _operaciones() -> void:
 		var escrito: bool = true
 		if f.has("letra"):
 			escrito = Paleta.letra_en(t, c) == String(f["letra"])
-		else:
+		if f.has("pieza"):          # la aspillera escribe las dos
 			var ps: Array = Paleta.piezas_en(t, c)
-			escrito = ps.size() == 1 and String(ps[0]["tipo"]) == String(f["pieza"])
+			escrito = escrito and ps.size() == 1 and String(ps[0]["tipo"]) == String(f["pieza"])
 		_ok("pincel %s: escribe lo suyo, sin errores" % pid, Paleta.elemento_en(t, c) == pid and escrito and _malos(t).is_empty(), "%s %s" % [Paleta.elemento_en(t, c), str(_malos(t))])
 
 	# Sustituir y borrar.
@@ -121,8 +121,8 @@ func _operaciones() -> void:
 	# Mover.
 	var mh: String = Paleta.mover(h, Vector2i(3, 1), Vector2i(4, 4))
 	_ok("mover el hondero: va él y su puesto; los otros se quedan", _pieza(mh, "hondero")["c"] == Vector2i(4, 4) and _puestos(mh) == [Vector2i(4, 4), ps0[1], ps0[2]] and _errores(mh).is_empty(), str(_puestos(mh)))
-	var ms: String = Paleta.mover(h, Vector2i(8, 2), Vector2i(8, 5))
-	_ok("mover un seto: deja suelo", Paleta.elemento_en(ms, Vector2i(8, 2)) == "suelo" and Paleta.elemento_en(ms, Vector2i(8, 5)) == "seto")
+	var ms: String = Paleta.mover(Paleta.poner(h, Vector2i(6, 4), "seto"), Vector2i(6, 4), Vector2i(8, 5))
+	_ok("mover un seto: deja suelo", Paleta.elemento_en(ms, Vector2i(6, 4)) == "suelo" and Paleta.elemento_en(ms, Vector2i(8, 5)) == "seto")
 	var mm: String = Paleta.mover(h, Vector2i(5, 2), Vector2i(5, 5))
 	_ok("mover el murete lleva sus dos mitades", Paleta.piezas_en(mm, Vector2i(5, 5)).size() == 2 and Paleta.piezas_en(mm, Vector2i(5, 2)).is_empty())
 	var sobre: String = Paleta.mover(Paleta.poner(Paleta.poner(v, c, "guerrero"), Vector2i(3, 3), "barril"), c, Vector2i(3, 3))
@@ -131,14 +131,41 @@ func _operaciones() -> void:
 	var mc: String = Paleta.mover(con_celdas, Vector2i(2, 5), Vector2i(4, 5))
 	_ok("mover una pieza lleva sus casillas", String(_pieza(mc, "cerrojo")["claves"]["celdas"]) == "4,5+5,5" and _pieza(mc, "cerrojo")["c"] == Vector2i(4, 5), str(_pieza(mc, "cerrojo")))
 
+	# La aspillera: seto en el plano y muro con rendija como pieza, en la misma casilla.
+	var tronera: Vector2i = Vector2i(8, 2)
+	_ok("base del hondero: el puesto del centro es una aspillera", Paleta.elemento_en(h, tronera) == "aspillera" and Paleta.letra_en(h, tronera) == "z" and Paleta.piezas_en(h, tronera).size() == 1 and String(Paleta.piezas_en(h, tronera)[0]["claves"].get("rendija", "")) == "si")
+	var asp: String = Paleta.poner(v, c, "aspillera")
+	_ok("aspillera: seto y rendija, sin errores", Paleta.letra_en(asp, c) == "z" and Paleta.piezas_en(asp, c).size() == 1 and String(Paleta.piezas_en(asp, c)[0]["claves"].get("rendija", "")) == "si" and not Paleta.piezas_en(asp, c)[0]["claves"].has("bajo")
+		and Paleta.elemento_en(asp, c) == "aspillera" and _malos(asp).is_empty(), str(_malos(asp)))
+	_ok("aspillera: cubre y no se pisa", Paleta.cubre(asp, c) and not Paleta.pisable(asp, c))
+	_ok("murete sin seto es murete, y seto solo es seto", Paleta.elemento_en(Paleta.poner(v, c, "murete"), c) == "murete" and Paleta.elemento_en(Paleta.poner(v, c, "seto"), c) == "seto")
+	var masp: String = Paleta.mover(asp, c, Vector2i(3, 3))
+	_ok("mover la aspillera lleva el seto y la rendija", Paleta.elemento_en(masp, Vector2i(3, 3)) == "aspillera" and Paleta.elemento_en(masp, c) == "suelo"
+		and Paleta.letra_en(masp, c) == "." and Paleta.piezas_en(masp, c).is_empty() and _malos(masp).is_empty(), str(_malos(masp)))
+	var basp: String = Paleta.borrar(asp, c)
+	_ok("borrar la aspillera quita las dos cosas", Paleta.letra_en(basp, c) == "." and Paleta.piezas_en(basp, c).is_empty())
+	var a_seto: String = Paleta.poner(asp, c, "seto")
+	_ok("un seto encima la sustituye: sin murete", Paleta.elemento_en(a_seto, c) == "seto" and Paleta.piezas_en(a_seto, c).is_empty())
+	var a_murete: String = Paleta.poner(asp, c, "murete")
+	_ok("un murete encima la sustituye: sin seto", Paleta.elemento_en(a_murete, c) == "murete" and Paleta.letra_en(a_murete, c) == "." and Paleta.piezas_en(a_murete, c).size() == 1)
+	var abierta: String = Paleta._poner_letra(asp, c, ".")
+	_ok("sin seto sigue siendo aspillera: cubre y no se pisa", Paleta.elemento_en(abierta, c) == "aspillera" and Paleta.cubre(abierta, c) and not Paleta.pisable(abierta, c))
+	var mab: String = Paleta.mover(abierta, c, Vector2i(3, 3))
+	_ok("mover una abierta no le pone seto", Paleta.elemento_en(mab, Vector2i(3, 3)) == "aspillera" and Paleta.letra_en(mab, Vector2i(3, 3)) == "." and Paleta.elemento_en(mab, c) == "suelo")
+	var tapada: String = Paleta.poner(abierta, c, "aspillera")
+	_ok("pintar aspillera sobre una abierta le devuelve el seto, sin doblar la pieza", Paleta.letra_en(tapada, c) == "z" and Paleta.piezas_en(tapada, c).size() == 1)
+	var en_puesto: String = Paleta.alternar_puesto(Paleta.poner(v, c, "hondero"), Vector2i(3, 3))
+	en_puesto = Paleta.poner(en_puesto, Vector2i(3, 3), "aspillera")
+	_ok("aviso: un puesto sobre una aspillera dice que está ocupado", Paleta.avisos(en_puesto).any(func(a: String) -> bool: return a.contains("ocupado por una aspillera")), str(Paleta.avisos(en_puesto)))
+
 	# Crecer y encoger.
 	for lado in ["arriba", "abajo", "izquierda", "derecha"]:
 		var t: String = Paleta.crecer(h, lado)
 		var dt: Vector2i = Vector2i(1, 0) if lado == "izquierda" else (Vector2i(0, 1) if lado == "arriba" else Vector2i.ZERO)
 		var tam: Vector2i = Vector2i(17, 8) + (Vector2i(1, 0) if lado == "izquierda" or lado == "derecha" else Vector2i(0, 1))
 		var esperados: Array = ps0.map(func(q: Vector2i) -> Vector2i: return q + dt)
-		_ok("crecer %s: tamaño, hondero, puestos y seto en su sitio" % lado, Paleta.tam(t) == tam and _pieza(t, "hondero")["c"] == ps0[0] + dt and _puestos(t) == esperados
-			and Paleta.elemento_en(t, Vector2i(8, 2) + dt) == "seto" and Paleta.elemento_en(t, Vector2i(12, 2) + dt) == "parapeto" and _errores(t).is_empty(), "%s %s %s" % [Paleta.tam(t), str(_puestos(t)), str(_errores(t))])
+		_ok("crecer %s: tamaño, hondero, puestos y aspillera en su sitio" % lado, Paleta.tam(t) == tam and _pieza(t, "hondero")["c"] == ps0[0] + dt and _puestos(t) == esperados
+			and Paleta.elemento_en(t, Vector2i(8, 2) + dt) == "aspillera" and Paleta.elemento_en(t, Vector2i(12, 2) + dt) == "parapeto" and _errores(t).is_empty(), "%s %s %s" % [Paleta.tam(t), str(_puestos(t)), str(_errores(t))])
 		var vacio: Array = Paleta.contenido_de_linea(t, lado)
 		_ok("crecer %s: la línea nueva está vacía y al quitarla vuelve el plano" % lado, vacio.is_empty() and Paleta.filas(Paleta.encoger(t, lado)) == Paleta.filas(h) and _puestos(Paleta.encoger(t, lado)) == ps0, str(vacio))
 	_ok("encoger avisa de lo que se perdería", not Paleta.contenido_de_linea(h, "arriba").is_empty())
@@ -176,6 +203,9 @@ func _reflejo() -> void:
 		var esperado: String = "puestos=%d,%d+%d,%d+%d,%d" % [sitio.x + x0[0], sitio.y + 1, sitio.x + x0[1], sitio.y + 1, sitio.x + x0[2], sitio.y + 1]
 		if espejo:
 			esperado = "puestos=%d,%d+%d,%d+%d,%d" % [sitio.x + 13, sitio.y + 1, sitio.x + 8, sitio.y + 1, sitio.x + 3, sitio.y + 1]
+		var texto_mapa: String = "\n".join(PackedStringArray(m["lineas"]))
+		var tronera: Vector2i = sitio + Vector2i(8, 2)
+		_ok("base del hondero %s: la aspillera sale con su rendija" % cual, texto_mapa.contains(" decorado %d %d modelo=ss_wall_dmg_04_half_01" % [tronera.x, tronera.y]), texto_mapa)
 		_ok("base del hondero %s: los puestos se trasladan%s" % [cual, " y se reflejan" if espejo else ""], c.x >= 0 and linea.contains(esperado), "%s · se esperaba %s" % [linea, esperado])
 	var con_decorado: String = "; catalogo x\n; espejo si\n....\n; pieza d decorado 1 0 modelo=ss_wall_half_04 dx=-0.25\n"
 	_ok("reflejar un decorado cambia `dx` de signo", Catalogo.reflejar_linea("; pieza d decorado 1 0 modelo=ss_wall_half_04 dx=-0.25", 4) == "; pieza d decorado 2 0 modelo=ss_wall_half_04 dx=0.25")
@@ -186,12 +216,15 @@ func _reflejo() -> void:
 # --- La lámina de una sala (sobre los datos, sin ventana) ---------------------------------------------------------------
 
 func _lamina() -> void:
-	var h: String = Paleta.poner(Paleta.base_hondero("tmp_hondero"), Vector2i(8, 6), "guerrero") + "; Ojo con el muro de la izquierda.\n"
+	var h: String = Paleta.poner(Paleta.poner(Paleta.base_hondero("tmp_hondero"), Vector2i(8, 6), "guerrero"), Vector2i(4, 4), "seto") + "; Ojo con el muro de la izquierda.\n"
 	var e: Dictionary = Catalogo.leer_texto(h, "tmp_hondero")
 	var d: Dictionary = Lamina.datos_sala(h)
 	var quien: Array = (d["enemigos"] as Array).map(func(f: Dictionary) -> String: return "%d %s" % [f["n"], f["pid"]])
 	_ok("lámina: es una sala, con sus enemigos contados", Lamina.es_sala(e) and quien == ["1 guerrero", "1 hondero"], str(quien))
-	_ok("lámina: cobertura y otros, con sus nombres", (d["cobertura"] as Array).map(func(f: Dictionary) -> String: return f["pid"]) == ["seto", "parapeto", "murete"] and (d["otros"] as Array).size() == 1 and bool(d["puestos"]), str(d))
+	_ok("lámina: cobertura y otros, con sus nombres", (d["cobertura"] as Array).map(func(f: Dictionary) -> String: return f["pid"]) == ["seto", "parapeto", "murete", "aspillera"] and (d["otros"] as Array).size() == 1 and bool(d["puestos"]), str(d))
+	var cuantas: Array = (d["cobertura"] as Array).map(func(f: Dictionary) -> int: return f["n"])
+	_ok("lámina: la aspillera cuenta una vez, no como seto y murete", cuantas == [1, 8, 4, 1], str(d["cobertura"]))
+	_ok("lámina: leyenda de la aspillera", String(Lamina.LEYENDA_COBERTURA.get("aspillera", "")) == "la tapa un seto; quemado, los hechizos pasan y ella no cabe")
 	_ok("lámina: sale lo que se ha escrito a mano", d["notas"] == ["Ojo con el muro de la izquierda."], str(d["notas"]))
 	_ok("lámina: se señala dónde empieza cada enemigo", Lamina.enemigos_en(h) == [["hondero", Vector2i(3, 1)], ["guerrero", Vector2i(8, 6)]], str(Lamina.enemigos_en(h)))
 	_ok("lámina: el vigía no sale", h.contains(" vigia ") and not str(d).to_lower().contains("vig"))
@@ -386,6 +419,8 @@ func _jugar(sitio: Vector2i) -> void:
 	var puestos: Array = [sitio + Vector2i(3, 1), sitio + Vector2i(8, 1), sitio + Vector2i(13, 1)]
 	_ok("con sus tres puestos, trasladados", Array(ia.puestos) == puestos, "%s / %s" % [str(ia.puestos), str(puestos)])
 	_ok("cada puesto tiene cobertura que para el paso", puestos.all(func(p: Vector2i) -> bool: return ia.cubierto(p)), str(puestos.map(func(p: Vector2i) -> bool: return ia.cubierto(p))))
+	var tronera: Vector2i = sitio + Vector2i(8, 2)
+	_ok("la aspillera nace tapada: sólida y sin paso", Terreno3D.celda_solida(tronera, 0) and Terreno3D.bloqueada(tronera), "%s %s" % [Terreno3D.celda_solida(tronera, 0), Terreno3D.bloqueada(tronera)])
 	var vg: Node = _buscar(maqueta, "originales")
 	var cofre: Node = _buscar(maqueta, "reto_en")
 	_ok("hay vigía y cofre", vg != null and cofre != null)

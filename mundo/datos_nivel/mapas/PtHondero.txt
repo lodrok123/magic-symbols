@@ -2,7 +2,7 @@
 ###################
 ###################
 ###.............###
-###.....zzz.....###
+###......z......###
 ###.............###
 ###.............###
 ###.............###
@@ -13,7 +13,8 @@
 ; ======================================================================================================================
 ;  PtHondero (28/12/2026) · NIVEL HECHO A MANO: el goblin hondero. Sala de prueba. Escena: escenas/PruebaPtHondero.tscn · tools\probar_hondero.cmd
 ;  Arriba, el pasillo del hondero (una fila) con sus tres puestos; delante, su cobertura: parapeto (para los hechizos), murete bajo (no se cruza; los hechizos pasan)
-;  y setos (paran flechas; el fuego los consume y dejan pasar). Los muros de detrás y de los lados son lisos: en ellos rebota la flecha.
+;  y, en el puesto del centro, una ASPILLERA (29/12, Pablo): dos jambas con una rendija en medio y un seto en la misma casilla que la tapa. Quemado el seto entra el tiro recto, pero ella no cabe.
+;  Los muros de detrás y de los lados son lisos: en ellos rebota la flecha.
 ;  El parapeto va HUNDIDO (dy) para que se le vea; sigue parando la flecha recta. Las filas 9-11 son un borde bajo sin árboles que la tapen.
 ; ======================================================================================================================
 ; # pared · . suelo · z seto · S inicio
@@ -29,6 +30,8 @@
 ; pieza p3 decorado 3 4 modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si
 ; pieza p4 decorado 4 4 modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si
 ; pieza p5 decorado 5 4 modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si
+; pieza p8 decorado 8 4 modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si
+; pieza p10 decorado 10 4 modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si
 ; pieza p13 decorado 13 4 modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si
 ; pieza p14 decorado 14 4 modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si
 ; pieza p15 decorado 15 4 modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si
@@ -37,6 +40,7 @@
 ; pieza b6b decorado 6 4 modelo=ss_wall_half_04 escala=0.5 dx=0.25 dz=-0.38
 ; pieza b7a decorado 7 4 modelo=ss_wall_half_04 escala=0.5 dx=-0.25 dz=-0.38 bajo=si
 ; pieza b7b decorado 7 4 modelo=ss_wall_half_04 escala=0.5 dx=0.25 dz=-0.38
+; pieza asp decorado 9 4 modelo=ss_wall_dmg_04_half_01 dx=0.289 dz=-0.38 rendija=si
 ; pieza b11a decorado 11 4 modelo=ss_wall_half_04 escala=0.5 dx=-0.25 dz=-0.38 bajo=si
 ; pieza b11b decorado 11 4 modelo=ss_wall_half_04 escala=0.5 dx=0.25 dz=-0.38
 ; pieza b12a decorado 12 4 modelo=ss_wall_half_04 escala=0.5 dx=-0.25 dz=-0.38 bajo=si

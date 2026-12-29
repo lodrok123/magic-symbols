@@ -174,7 +174,7 @@ func _montar_dialogos() -> void:
 	caja.add_child(_rotulo_fijo("Empezar desde:"))
 	_op_base = OptionButton.new()
 	_op_base.add_item("Sala vacía (13 × 9)")
-	_op_base.add_item("El hondero tras los setos")
+	_op_base.add_item("El hondero tras la aspillera")
 	_op_base.item_selected.connect(func(i: int) -> void: _le_nueva.text = id_libre("sala_hondero" if i == 1 else "sala"))
 	caja.add_child(_op_base)
 	caja.add_child(_rotulo_fijo("Nombre (sin acentos ni espacios):"))
@@ -650,6 +650,17 @@ static func dibujar_elemento(ci: CanvasItem, r: Rect2, pid: String) -> void:
 			for par in [[0.04, 0.64, 0.3], [0.37, 0.72, 0.24], [0.64, 0.6, 0.32]]:
 				caja.call(par[0], par[1], par[2], 0.94 - par[1], Color(0.1, 0.1, 0.11))
 				caja.call(par[0] + 0.03, par[1] + 0.03, par[2] - 0.06, 0.88 - par[1], Color(0.6, 0.55, 0.47))
+		"aspillera":
+			# Dos trozos de muro con una rendija en medio y el seto delante: una sola pieza.
+			caja.call(0.0, 0.02, 1.0, 0.96, Color(0.1, 0.1, 0.11))
+			caja.call(0.43, 0.06, 0.14, 0.88, Color(0.02, 0.02, 0.03))
+			for x in [0.04, 0.59]:
+				caja.call(x, 0.06, 0.37, 0.88, Color(0.56, 0.57, 0.6))
+				for y in [0.28, 0.5]:
+					ci.draw_line(p.call(x, y), p.call(x + 0.37, y), Color(0.3, 0.3, 0.33), maxf(1.0, u * 0.04))
+			for par in [[0.3, 0.76, 0.2], [0.7, 0.76, 0.2], [0.5, 0.68, 0.23]]:
+				ci.draw_circle(p.call(par[0], par[1]), u * par[2], Color(0.13, 0.3, 0.12))
+				ci.draw_circle(p.call(par[0], par[1]), u * (par[2] - 0.045), Color(0.35, 0.62, 0.24))
 		"mover":
 			var col: Color = Color(0.9, 0.9, 0.92)
 			for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:

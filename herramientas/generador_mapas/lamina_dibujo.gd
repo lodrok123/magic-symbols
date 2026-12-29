@@ -486,8 +486,10 @@ func _centro_sala(x: float, ancho: float) -> void:
 		for f in d["cobertura"]:
 			ModoSalas.dibujar_elemento(self, Rect2(x, y, 32, 32), String(f["pid"]))
 			_t(String(f["nombre"]), Vector2(x + 42.0, y + 22.0), 19, C_TEXTO)
-			_t(String(Lamina.LEYENDA_COBERTURA.get(f["pid"], "")), Vector2(x + 170.0, y + 22.0), 15, Color(C_TEXTO, 0.75))
-			y += 38.0
+			var renglones: PackedStringArray = Lamina.envolver(String(Lamina.LEYENDA_COBERTURA.get(f["pid"], "")), _f_cuerpo, 15, ancho - 170.0)
+			for k in range(renglones.size()):
+				_t(renglones[k], Vector2(x + 170.0, y + 22.0 + k * 18.0), 15, Color(C_TEXTO, 0.75))
+			y += maxf(38.0, renglones.size() * 18.0 + 14.0)
 	if not (d["otros"] as Array).is_empty():
 		y = _seccion("OTROS", d["otros"], x, y, 1 if (d["otros"] as Array).size() < 3 else 2, ancho)
 	for p in Lamina.pasos_de(e):

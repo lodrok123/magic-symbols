@@ -1,10 +1,10 @@
 extends "res://herramientas/escenario_base.gd"
 ## PRUEBA del goblin hondero sobre su sala (PtHondero, 28/12/2026): el tiro y su círculo, el daño, los cambios de puesto, la interrupción, la flecha recta, Rebote, Buscar, la llama,
-## quemar los setos, la vida y una partida automática por cada solución.
+## la aspillera (quemado el seto entra el tiro recto y ella no cabe), la vida y una partida automática por cada solución.
 ## Los ángulos de Rebote (de dónde salen) los barre `medir_hondero_rebote.gd`; aquí se repite un tiro de verdad por puesto. Grados: 0 = +X, 270 = hacia el fondo.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_hondero.gd
 ## Entera no cabe en un minuto: `-- parte=1` (tiro y círculo) · `parte=2` (daño, puestos, interrumpido) · `parte=3` (recta, Rebote, Buscar) · `parte=4` (llama, vida, quemar, Alt+R)
-## y `-- partida=a` (solo Rebote) · `partida=b` (solo Buscar, corriendo) · `partida=c` (quemar los setos y rematar). Se pueden lanzar a la vez.
+## y `-- partida=a` (solo Rebote) · `partida=b` (solo Buscar, corriendo) · `partida=c` (quemar el seto y rematar por la aspillera). Se pueden lanzar a la vez.
 
 const RUTA: String = "res://escenas/PruebaPtHondero.tscn"
 const PUESTOS: Array[Vector2i] = [Vector2i(4, 3), Vector2i(9, 3), Vector2i(14, 3)]
@@ -56,6 +56,11 @@ func _escenario() -> void:
 
 
 func _cargar_sala() -> void:
+	if maqueta != null:          # fuera la de antes: con dos salas vivas habría dos setos en la misma casilla
+		root.remove_child(maqueta)
+		maqueta.queue_free()
+		maqueta = null
+		await avanzar(3)
 	await cargar(RUTA, true)
 	g = null
 	for n in get_nodes_in_group("combate3d"):
@@ -192,11 +197,13 @@ func _caso_sin_verla() -> void:
 	for i in [0, 2]:
 		await _reinicio(PUESTOS[i], c)
 		ia._visto = false
+		ia._conocida = false
 		ia._sin_verla = 0.0
 		var n: int = eventos("hondero_cambia").size()
 		await avanzar(int((Hondero.T_SIN_VERLA + 2.0) * FPS))
 		_ok("3b. puesto %s, sin haberla visto nunca: no se mueve" % PUESTOS[i], not g._en_pantalla() and eventos("hondero_cambia").size() == n, "en pantalla: %s" % g._en_pantalla())
 		ia._visto = true
+		ia._conocida = true
 		var lanzadas: int = ia.lanzadas
 		var s: float = await _esperar(func() -> bool: return eventos("hondero_cambia").size() > n, 8.0)
 		_cambio("sin_verla", n, "a los %.1f s, a %s" % [s, ia.destino])
@@ -211,6 +218,7 @@ func _caso_sin_verla() -> void:
 	# Sin el puesto del centro (setos quemados) tampoco se queda parado.
 	await _reinicio(PUESTOS[0], c)
 	ia._visto = true
+	ia._conocida = true
 	Terreno3D.liberar_celda(Vector2i(9, 4))
 	antes = eventos("hondero_cambia").size()
 	await _esperar(func() -> bool: return eventos("hondero_cambia").size() > antes, 8.0)
@@ -218,7 +226,10 @@ func _caso_sin_verla() -> void:
 	antes = eventos("hondero_cambia").size()
 	await avanzar(int((Hondero.T_SIN_VERLA + 6.0) * FPS))
 	_ok("3b. y allí espera: no corre de un extremo a otro sin parar", ia.puesto == PUESTOS[2] and eventos("hondero_cambia").size() == antes, "puesto %s, %d cambios más" % [ia.puesto, eventos("hondero_cambia").size() - antes])
+	# El del centro vuelve a valer (el seto de la aspillera ha acabado de arder): vuelve a él, que está más cerca de ella.
 	Terreno3D.bloquear_celda(Vector2i(9, 4))
+	await _esperar(func() -> bool: return eventos("hondero_cambia").size() > antes, 6.0)
+	_ok("3b. cuando el del centro vuelve a valer, va a él", ia.ultimo_motivo == "sin_verla" and ia.destino == PUESTOS[1], "%s a %s" % [ia.ultimo_motivo, ia.destino])
 
 
 # --- 4. Interrumpido ---------------------------------------------------------------------------------------------------
@@ -356,33 +367,47 @@ func _caso_quemar() -> void:
 	if not is_instance_valid(g) or g.muerto:
 		await _cargar_sala()
 		lanzador.tinta = null
+	var hueco := Vector2i(9, 4)
 	await _reinicio(PUESTOS[1], Vector2i(9, 7))
-	var n0: int = eventos("hondero_cambia").size()
-	var antes: int = 0
-	for x in [8, 9, 10]:
-		antes += 1 if Terreno3D.bloqueada(Vector2i(x, 4)) else 0
+	_ok("8. con el seto, la aspillera está tapada", Terreno3D.bloqueada(hueco) and Terreno3D.celda_solida(hueco, 0))
 	await _disparar(270.0, ["flecha"])
 	jugador.vida = 100000.0
-	var s: float = await _esperar(func() -> bool: return not Terreno3D.bloqueada(Vector2i(8, 4)) and not Terreno3D.bloqueada(Vector2i(9, 4)) and not Terreno3D.bloqueada(Vector2i(10, 4)), 30.0)
-	var quedan: Array = []
-	for x in [8, 9, 10]:
-		if Terreno3D.bloqueada(Vector2i(x, 4)):
-			quedan.append(x)
-	_ok("8. una flecha a un seto consume los tres", antes == 3 and quedan.is_empty(), "quedan %s; %.1f s" % [str(quedan), s])
-	_ok("8. abandona el puesto del centro", ia.puesto != PUESTOS[1] or ia.destino != PUESTOS[1], "puesto %s destino %s; cambios %d, último «%s»" % [ia.puesto, ia.destino, eventos("hondero_cambia").size() - n0, ia.ultimo_motivo])
-	_ok("8. el puesto del centro ya no tiene cobertura", not ia.cubierto(PUESTOS[1]))
-	await _esperar(func() -> bool: return ia.fase == Hondero.Fase.ESPERA, 10.0)
-	var destinos: Dictionary = {}
-	for i in int(20.0 * FPS):
-		await process_frame
-		jugador.vida = 100000.0
-		if ia.fase == Hondero.Fase.CORRE:
-			destinos[ia.destino] = true
-	_ok("8. no vuelve: va de un extremo al otro", not destinos.is_empty() and not destinos.has(PUESTOS[1]), "carreras a %s" % str(destinos.keys()))
+	var s: float = await _esperar(func() -> bool: return not Terreno3D.celda_solida(hueco, 0), 30.0)
+	_ok("8. una flecha consume el seto", s < 30.0, "%.1f s" % s)
+	await avanzar(int(3.0 * FPS))
+	_ok("8. queda la rendija: cierra el paso y deja pasar los hechizos", Terreno3D.bloqueada(hueco) and not Terreno3D.celda_solida(hueco, 0))
+	_ok("8. el puesto del centro sigue valiendo", ia.cubierto(PUESTOS[1]))
+	for c in [Vector2i(9, 6), Vector2i(9, 5)]:
+		_ok("8. por la aspillera, la flecha recta desde %s le da" % c, await _acierta(PUESTOS[1], c, 270, ["flecha"]))
+	for i in [0, 2]:
+		await _reinicio(PUESTOS[i], Vector2i(9, 5))
+		g.quieto = true
+		_ok("8. en el puesto %s no se le da por ella" % PUESTOS[i], not await _disparar(rad_to_deg(atan2(g.position.z - jugador.position.z, g.position.x - jugador.position.x)), ["flecha"]))
+	# Ella no cabe: ni andando recto ni por ninguna otra casilla.
 	g.quieto = true
-	colocar_jugador(Vector2i(9, 8))
-	var llega: bool = await mover_hacia(Vector2i(9, 3), 12.0, 0.3)
-	_ok("8. la jugadora anda por el hueco hasta el pasillo", llega and celda_jugador().y == 3, "acaba en %s" % celda_jugador())
+	for dx in [-0.45, -0.3, -0.1, 0.0, 0.1, 0.3, 0.45]:
+		colocar_jugador(Vector2i(9, 5))
+		jugador.position.x += float(dx) * Terreno3D.casilla
+		await avanzar(2)
+		var lejos: float = INF
+		for lado in [KEY_A, KEY_D]:              # empuja hacia el fondo y, a la vez, hacia cada lado: que no resbale por la rendija
+			_tecla(KEY_W, true)
+			await avanzar(int(1.0 * FPS))
+			_tecla(lado, true)
+			await avanzar(int(0.6 * FPS))
+			_tecla(lado, false)
+			_tecla(KEY_W, false)
+			lejos = minf(lejos, jugador.position.z / Terreno3D.casilla)
+		_ok("8. empujando contra la aspillera desde %.2f no pasa" % float(dx), lejos > 4.0, "llega a la fila %.2f" % lejos)
+	var vistas: Dictionary = {Vector2i(9, 8): true}
+	var cola: Array = [Vector2i(9, 8)]
+	while not cola.is_empty():
+		var c: Vector2i = cola.pop_back()
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if Terreno3D.en_mapa(c + d) and not vistas.has(c + d) and not Terreno3D.bloqueada(c + d) and Terreno3D.letra_de(c + d) != "#":
+				vistas[c + d] = true
+				cola.append(c + d)
+	_ok("8. no hay camino hasta su pasillo", not vistas.has(PUESTOS[1]), "llega a %d casillas" % vistas.size())
 
 
 # --- 10. La llama ----------------------------------------------------------------------------------------------------------
@@ -546,22 +571,19 @@ func _partida(cual: String) -> void:
 			while _vivo() and ia.fase != Hondero.Fase.ESPERA and _frames < int(150.0 * FPS):
 				await _paso()
 		else:
-			# Quemar los setos, pasar por el hueco y rematar a lo largo del pasillo.
+			# Quemar el seto y, pegada a la aspillera, esperar a que pare en el puesto del centro.
 			if not quemados:
-				await _andar(Vector2i(9, 6))
+				await _andar(Vector2i(9, 7))
 				await _lanzar(270.0, ["flecha"])
-				while Terreno3D.bloqueada(Vector2i(9, 4)) and _frames < int(150.0 * FPS):
+				while Terreno3D.celda_solida(Vector2i(9, 4), 0) and _frames < int(150.0 * FPS):
 					await _paso()
 				quemados = true
-				await _andar(Vector2i(9, 5))
-				await _andar(Vector2i(9, 3))
+				await _andar(Vector2i(9, 6))
 				continue
-			# A tres casillas de él: la flecha recta no llega de punta a punta del pasillo, y a menos de dos él se va.
-			var sitio := Vector2i([7, 6, 11][i] if i != 1 or jugador.position.x < g.position.x else 12, 3)
-			if celda_jugador() != sitio:
-				await _andar(sitio)
+			if i != 1:
+				await _paso()
 				continue
-			await _lanzar(rad_to_deg(atan2(g.position.z - jugador.position.z, g.position.x - jugador.position.x)), ["flecha"])
+			await _lanzar(270.0, ["flecha"])
 			await _pasos(2.0)
 	_ok("partida %s: él muere" % cual, not _vivo(), "%.1f s · %d hechizos · %.1f de tinta · ella recibe %.0f · tinta al final %.0f, frascos %d" % [_frames / FPS, _hechizos, _tinta_gastada, _recibido, lanzador.tinta.actual, lanzador.tinta.frascos])
 

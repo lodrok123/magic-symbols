@@ -85,7 +85,8 @@ static func linea_runas(e: Dictionary) -> String:
 
 
 ## Lo que hace cada cobertura, para la leyenda.
-const LEYENDA_COBERTURA: Dictionary = {"seto": "para las flechas; el fuego lo quema", "parapeto": "para las flechas", "murete": "no se cruza; los hechizos pasan por encima"}
+const LEYENDA_COBERTURA: Dictionary = {"seto": "para las flechas; el fuego lo quema", "parapeto": "para las flechas", "murete": "no se cruza; los hechizos pasan por encima",
+	"aspillera": "la tapa un seto; quemado, los hechizos pasan y ella no cabe"}
 
 
 ## Dónde empieza cada enemigo: [[pid, casilla]].

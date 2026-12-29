@@ -3,6 +3,8 @@ extends RefCounted
 ## El texto sigue siendo la fuente de verdad: cada operación recibe el texto y devuelve otro. Aquí no hay ventana ni nodos (se prueba en
 ## `herramientas/prueba_editor_salas.gd`); la interfaz está en `modo_salas.gd`.
 ## En una casilla hay UN elemento: una letra del plano (muro, agua, seto, goblin…) o las piezas que caen en ella (el vigía no cuenta: es invisible).
+## La excepción es la ASPILLERA, que son las dos cosas a la vez: el seto en el plano y dos trozos de muro
+## con una rendija como pieza (`rendija=si`). Quemado el seto queda solo la pieza y sigue siendo una aspillera.
 ## Tras cada operación `limpiar` rehace solo el vigía, la regla del jabalí, el `aparece_si` del cofre y `; resuelto`.
 
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
@@ -13,6 +15,7 @@ const ALTO_MIN: int = 5
 const PREMIO: String = "oro:40+tonico_tinta:1"
 const MODELO_PARAPETO: String = "modelo=ss_wall_half_04 dy=-0.16 dz=-0.38 pretil=si"
 const MODELO_MURETE: String = "modelo=ss_wall_dmg_02 bajo=si"
+const MODELO_ASPILLERA: String = "modelo=ss_wall_dmg_04_half_01 dx=0.289 dz=-0.38 rendija=si"
 
 ## La paleta, por grupos y en orden. `letra`: se escribe en el plano · `pieza` (+ `claves`): línea `; pieza` · `pref`: cómo empieza su id ·
 ## `icono`: la clave de icono del generador ("" = dibujo propio de `modo_salas.gd`) · `arrastra`: se pinta arrastrando.
@@ -27,6 +30,7 @@ const PALETA: Array = [
 	{"id": "seto", "nombre": "Seto", "grupo": "Cobertura", "letra": "z", "arrastra": true},
 	{"id": "parapeto", "nombre": "Parapeto", "grupo": "Cobertura", "pieza": "decorado", "claves": MODELO_PARAPETO, "pref": "par", "arrastra": true},
 	{"id": "murete", "nombre": "Murete bajo", "grupo": "Cobertura", "pieza": "decorado", "claves": MODELO_MURETE, "pref": "mur", "arrastra": true},
+	{"id": "aspillera", "nombre": "Aspillera", "grupo": "Cobertura", "letra": "z", "pieza": "decorado", "claves": MODELO_ASPILLERA, "pref": "asp"},
 	{"id": "guerrero", "nombre": "Guerrero", "grupo": "Enemigos", "letra": "W", "icono": "guerrero"},
 	{"id": "arquero", "nombre": "Arquero", "grupo": "Enemigos", "letra": "A", "icono": "arquero"},
 	{"id": "hondero", "nombre": "Hondero", "grupo": "Enemigos", "pieza": "hondero", "pref": "h", "icono": "hondero"},
@@ -145,6 +149,8 @@ static func id_de_pieza(p: Dictionary) -> String:
 		"decorado":
 			if String(cl.get("pretil", "")) == "si":
 				return "parapeto"
+			if String(cl.get("rendija", "")) == "si":
+				return "aspillera"
 			return "murete" if String(cl.get("bajo", "")) == "si" else "decorado"
 		"verraco":
 			return "jabali"
@@ -319,12 +325,17 @@ static func borrar(t: String, c: Vector2i) -> String:
 ## Pone el elemento `pid` de la paleta en `c`, sustituyendo lo que hubiera.
 static func poner(t: String, c: Vector2i, pid: String) -> String:
 	var f: Dictionary = ficha(pid)
-	if f.is_empty() or letra_en(t, c) == "" or elemento_en(t, c) == pid:
+	if f.is_empty() or letra_en(t, c) == "":
+		return t
+	# Repetir lo que ya hay no hace nada; a una aspillera sin su seto sí se le vuelve a poner.
+	if elemento_en(t, c) == pid and not (f.has("letra") and f.has("pieza") and letra_en(t, c) != String(f["letra"])):
 		return t
 	var r: String = _vaciar(t, c)
+	if not f.has("letra") and not f.has("pieza"):
+		return t
 	if f.has("letra"):
 		r = _poner_letra(r, c, String(f["letra"]))
-	elif f.has("pieza"):
+	if f.has("pieza"):          # la aspillera escribe las dos
 		var id: String = id_libre(r, String(f["pref"]))
 		var linea: String = "; pieza %s %s %d %d" % [id, f["pieza"], c.x, c.y]
 		var claves: String = String(f.get("claves", ""))
@@ -335,8 +346,6 @@ static func poner(t: String, c: Vector2i, pid: String) -> String:
 		if claves != "":
 			linea += " " + claves
 		r = _anadir(r, linea)
-	else:
-		return t
 	return limpiar(r)
 
 
@@ -350,6 +359,9 @@ static func mover(t: String, a: Vector2i, b: Vector2i) -> String:
 	if ps.is_empty():
 		var ch: String = letra_en(r, a)
 		return limpiar(_poner_letra(_poner_letra(r, b, ch), a, "."))
+	var f: Dictionary = ficha(que)
+	if f.has("letra") and f.has("pieza") and letra_en(r, a) == String(f["letra"]):          # su letra del plano se va con las piezas
+		r = _poner_letra(_poner_letra(r, b, letra_en(r, a)), a, ".")
 	var d: Vector2i = b - a
 	for p in ps:
 		var n: int = int(p["n"])
@@ -779,13 +791,14 @@ static func avisos(t: String) -> Array:
 			if not pisable(t, ps[i]):
 				var encima: Dictionary = ficha(elemento_en(t, ps[i]))
 				if String(encima.get("grupo", "")) in ["Cobertura", "Enemigos", "Otros"]:
-					res.append("%s: el puesto %d está ocupado por un %s." % [quien, i + 1, String(encima["nombre"]).to_lower()])
+					var articulo: String = "una" if String(encima["id"]) == "aspillera" else "un"
+					res.append("%s: el puesto %d está ocupado por %s %s." % [quien, i + 1, articulo, String(encima["nombre"]).to_lower()])
 				else:
 					res.append("%s: el puesto %d no está sobre suelo." % [quien, i + 1])
 				continue
 			buenos.append(i)
 			if not cubre(t, ps[i] + Vector2i.DOWN):
-				res.append("%s: el puesto %d no tiene cobertura justo debajo (seto, parapeto, murete o muro)." % [quien, i + 1])
+				res.append("%s: el puesto %d no tiene cobertura justo debajo (seto, parapeto, murete, aspillera o muro)." % [quien, i + 1])
 		for a in range(buenos.size()):
 			for b in range(a + 1, buenos.size()):
 				var i: int = buenos[a]
@@ -818,15 +831,17 @@ static func base_vacia(id: String) -> String:
 	return _texto(l) + "\n"
 
 
-## «El hondero tras los setos»: la sala de PtHondero que Pablo aceptó, pasada a plantilla (una columna y dos filas menos de borde).
+## «El hondero tras la aspillera»: la sala de PtHondero que Pablo aceptó, pasada a plantilla (una columna y dos filas menos de borde).
+## El puesto del centro es una ASPILLERA entre dos parapetos, tapada por un seto. Quemado el seto entra el tiro recto, pero ella no cabe.
 static func base_hondero(id: String) -> String:
-	var l: Array = _cabecera(id, "El hondero tras los setos")
-	l.append_array(["#################", "##.............##", "##.....zzz.....##", "##.............##", "##.............##", "##.............##",
+	var l: Array = _cabecera(id, "El hondero tras la aspillera")
+	l.append_array(["#################", "##.............##", "##......z......##", "##.............##", "##.............##", "##.............##",
 		"##.............##", ".................", "; muros_ruina 0 0 16 7", "; pieza h1 hondero 3 1 puestos=3,1+8,1+13,1"])
-	for x in [2, 3, 4, 12, 13, 14]:
+	for x in [2, 3, 4, 7, 9, 12, 13, 14]:
 		l.append("; pieza p%d decorado %d 2 %s" % [x, x, MODELO_PARAPETO])
 	for x in [5, 6, 10, 11]:
 		l.append("; pieza b%da decorado %d 2 modelo=ss_wall_half_04 escala=0.5 dx=-0.25 dz=-0.38 bajo=si" % [x, x])
 		l.append("; pieza b%db decorado %d 2 modelo=ss_wall_half_04 escala=0.5 dx=0.25 dz=-0.38" % [x, x])
+	l.append("; pieza asp1 decorado 8 2 " + MODELO_ASPILLERA)
 	l.append("; pieza cofre cofre 8 4 abierto=$NIVEL.$ID.cofre da=" + PREMIO)
 	return limpiar(_texto(l) + "\n")

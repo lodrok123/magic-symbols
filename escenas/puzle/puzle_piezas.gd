@@ -1309,6 +1309,20 @@ func _crear_decorado(pz: Pieza, cont: Node) -> void:
 		# 12/12: `bajo=si` = un MURETE: su casilla no se cruza a pie, pero los hechizos le pasan por encima (`Terreno3D.bajas`).
 		Terreno3D.bloquear_celda(pz.celda)
 		Terreno3D.bajas[pz.celda] = true
+	elif bool(pz.p.get("rendija", false)):
+		# 29/12 (Pablo: «un hueco de disparo que no quepa la jugadora»): `rendija=si` = una ASPILLERA. El modelo va dos veces, a `dx` y a `-dx`, y deja una rendija más estrecha
+		# que ella (0,5 u): choca con las dos jambas y los hechizos pasan. Con un seto en la misma casilla, manda el seto hasta que arde.
+		var otra: Node3D = _colocar_pieza_arte(modelo_dec, cont, pz.id + "_b", pos_dec - Vector3(2.0 * float(pz.p.get("dx", 0.0)) * Terreno3D.casilla, 0.0, 0.0), float(pz.p.get("giro", 0.0)) + 180.0, Vector3.ONE * float(pz.p.get("escala", 1.0)))
+		var abrir: Callable = func(c: Vector2i) -> void:
+			for jamba in [dec, otra]:
+				if is_instance_valid(jamba):
+					Terreno3D.bloquear_celda(c, jamba)
+			Terreno3D.bajas[c] = true
+		var tapa: Reactivo3D = _reactivo("seto", pz.celda)
+		if tapa == null:
+			abrir.call(pz.celda)
+		else:
+			tapa.consumido.connect(abrir)          # después de que la maqueta libere la casilla (se conectó antes)
 	elif bool(pz.p.get("pretil", false)):
 		# 22/12: `pretil=si` = lo contrario: para a quien camina y a los hechizos, pero un jarrón lanzado le pasa por encima (`Terreno3D.pretiles`).
 		Terreno3D.bloquear_celda(pz.celda, dec)
