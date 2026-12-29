@@ -215,6 +215,36 @@ func _copias() -> void:
 	_ok("4 y cada uno a su lado", absf(hastas[0].z - hastas[-1].z) > 0.5, str(hastas))
 	var r: Dictionary = HechizoVivo.prever(h, _l, _origen(Vector2i(5, 8)), Vector3.RIGHT)
 	_ok("4 la previsión dibuja los mismos", (r["caminos"] as Array).size() == h.copias, str((r["caminos"] as Array).size()))
+	await _libro()
+
+
+## 29/12/2026 (MS-1110): el esquema del libro pinta las casillas que el haz toca de verdad, con todos los haces del abanico.
+func _libro() -> void:
+	const CASILLAS = preload("res://presentacion/ui/casillas_hechizo.gd")
+	var c0 := Vector2i(3, 9)
+	for el in RUNAS:
+		for glifos in [{"linea_x": 1}, {"linea_x": 1, "repeticion": 1}, {"linea_x": 1, "repeticion": 2}, {"linea_x": 2, "repeticion": 1}, {"linea_x": 2, "repeticion": 2}]:
+			_montar()
+			await physics_frame
+			var h := _hz(glifos, el)
+			var nombre: String = "4 libro · %s %s" % [el, str(glifos)]
+			if not h.haz:
+				print("SIN COMPARAR %s: no es un haz (rama %s)" % [nombre, CASILLAS.rama_de(h)])
+				continue
+			var juego: Dictionary = {}
+			for c in _lanzar(h, c0, Vector3.RIGHT)._celdas_volumen:
+				juego[(c as Vector2i) - c0] = true
+			var libro: Dictionary = CASILLAS.calcular(h)["golpe"]
+			_ok(nombre, not juego.is_empty() and libro.size() == juego.size() and libro.has_all(juego.keys()), "%d copias · libro %s · juego %s" % [h.copias, str(libro.keys()), str(juego.keys())])
+	var uno: Dictionary = CASILLAS.calcular(_hz({"linea_x": 1, "repeticion": 2, "raido": 1}))
+	var filas: Dictionary = {}
+	for c in uno["onda"]:
+		filas[(c as Vector2i).y] = true
+	_ok("4 libro · la onda del Pulso sale de la punta de cada haz", filas.size() > 3, str((uno["onda"] as Dictionary).keys()))
+	HechizoVivo.HAZ_HEREDA_GLIFOS = false
+	var recto: Dictionary = CASILLAS.calcular(_hz({"linea_x": 1, "repeticion": 2}))["golpe"]
+	HechizoVivo.HAZ_HEREDA_GLIFOS = true
+	_ok("4 libro · con el interruptor apagado, un solo haz", recto.keys().all(func(c: Vector2i) -> bool: return c.y == 0), str(recto.keys()))
 
 
 func _juntos() -> void:

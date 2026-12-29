@@ -88,10 +88,7 @@ static func calcular(h: Hechizo) -> Dictionary:
 			if h.glifos.has("posicion"):
 				r["apuntas"] = true
 		"haz":
-			var largo: int = int(roundf(h.alcance_haz))
-			for i in range(1, largo + 1):
-				golpe[Vector2i(salida + i, 0)] = true
-			fines.append(Vector2i(salida + largo, 0))
+			_haces(h, golpe, fines, salida)
 			if salida > 0:
 				r["apuntas"] = true
 		"orbita":
@@ -302,6 +299,27 @@ static func _proyectil(h: Hechizo, golpe: Dictionary, paso: Dictionary, fines: A
 			_disco(golpe, ultima, h.radio_explosion)
 	for c in golpe:
 		paso.erase(c)
+
+
+## 29/12/2026 (MS-1110): el haz, uno por copia. El reparto del abanico es el del juego (`HechizoVivo.salida_de_copia`) y las casillas, la recta de cada haz muestreada a un cuarto de casilla, como
+## `HechizoVivo._haz_celdas`: por eso los haces se juntan cerca de la mano. No se pinta la casilla de la que salen.
+static func _haces(h: Hechizo, golpe: Dictionary, fines: Array, salida: int = 0) -> void:
+	var n: int = maxi(h.copias, 1) if HechizoVivo.HAZ_HEREDA_GLIFOS and h.profundidad == 0 else 1
+	var origen := Vector2i(salida, 0)
+	var pasos: int = maxi(int(ceilf(h.alcance_haz * 4.0)), 1)
+	for i in range(n):
+		var s: Dictionary = HechizoVivo.salida_de_copia(h, i, n, Vector3.RIGHT)
+		var dir := Vector2((s["dir"] as Vector3).x, (s["dir"] as Vector3).z)
+		var desvio: Vector3 = (s["desvio"] as Vector3) / Terreno3D.casilla
+		var ultima: Vector2i = origen
+		for k in range(pasos + 1):
+			var p: Vector2 = Vector2(0.5 + float(salida) + desvio.x, 0.5 + desvio.z) + dir * (h.alcance_haz * float(k) / float(pasos))
+			var c := Vector2i(int(floorf(p.x)), int(floorf(p.y)))
+			if c != origen:
+				golpe[c] = true
+				ultima = c
+		if not fines.has(ultima):
+			fines.append(ultima)
 
 
 ## Un volumen quieto o que viaja entero (muro, bola, barrera): las casillas del rasterizado del juego, con sus copias a los lados.

@@ -19626,3 +19626,14 @@ Pablo: «Tráela», «Espera y únela» y «haz push cuando pasen las pruebas».
 - **Pruebas:** 60 distintas sobre la copia unida, con 0 fallos salvo las conocidas: `prueba_bosque01_haz_esquina` (1, el tiro desde (31,12), MS-1068), `prueba_canouro_v2` (4, D8 a D11, MS-1067) y `prueba_prevision_hechizo` (7, cuarentena, MS-43). `prueba_puerta_terrazas` y `prueba_gond_terrazas` (el caso `recorrido`) dan fallos falsos con los casos seguidos; sueltos, 0. No se ha pasado la batería completa.
 - **Por repasar:** las láminas de Flecha y Haz con Rebote y Buscar (`f86d5b53e`) dan por hecho que con el haz no hacen nada.
 - **SIN JUGAR.**
+
+## 29/12/2026 · El libro pinta el abanico del haz con Repetición (MS-1110)
+
+Pablo: «avísame cuando la rama esté subida y haz la MS-1110».
+
+- **Qué cambia:** con Haz + Repetición, el esquema de casillas del libro pinta un haz por copia, en abanico; antes, uno solo. Con Pulso, la onda sale de la punta de cada haz.
+- **Por qué así:** `casillas_hechizo.gd` (`_haces`) reparte las copias con `HechizoVivo.salida_de_copia`, la función del juego, y muestrea cada recta a un cuarto de casilla, como `_haz_celdas`. Si cambia el abanico del juego, cambia el del libro. Con `HAZ_HEREDA_GLIFOS` a false vuelve a pintar un solo haz.
+- **Lo que enseña:** con una Repetición los dos haces se separan y dejan sin tocar el centro a partir de la tercera casilla; con dos, cubren tres filas y también las dos casillas de los lados de la jugadora. Es lo que hace el juego.
+- **Pruebas, 0 fallos:** `prueba_haz_glifos` (61) lanza ahora el haz con 0, 1 y 2 Repeticiones en cinco elementos y compara casilla a casilla con el libro (25 casos); `prueba_casillas_hechizo`, `prueba_libro_veraz`, `prueba_dibujo_satisfactorio`, `prueba_haz_corto` y `prueba_compila`.
+- **Sin comparar:** el abanico con Posición o con el haz corto encendido. El esquema sigue siendo de suelo llano: no dibuja por dónde dobla un rebote ni a quién persigue.
+- **SIN JUGAR.** Capturas con `herramientas/captura_libro_abanico.gd` (en `docs/capturas/libro_abanico/`, que no va en git). A mano, en `tools\probar_haz_rebote.cmd`: abrir el libro y añadir Repetición a la página 1.
