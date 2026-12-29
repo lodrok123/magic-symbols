@@ -116,6 +116,11 @@ static func icono(ci: CanvasItem, que: String, c: Vector2, r: float, col: Color 
 			_rect(ci, c, r, -0.75, -0.75, 1.5, 1.5, col)
 			_rect(ci, c, r, -0.4, -0.75, 0.8, 0.5, hueco)
 			_rect(ci, c, r, -0.45, 0.05, 0.9, 0.7, hueco)
+		"compartir":
+			_rect(ci, c, r, -0.75, 0.1, 1.5, 0.65, col)
+			_rect(ci, c, r, -0.5, 0.1, 1.0, 0.4, hueco)
+			ci.draw_line(c + Vector2(0, 0.3) * r, c + Vector2(0, -0.6) * r, col, g)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.45, -0.35) * r, c + Vector2(0, -0.85) * r, c + Vector2(0.45, -0.35) * r]), col)
 		"encajar":
 			for sx in [-1.0, 1.0]:
 				for sy in [-1.0, 1.0]:

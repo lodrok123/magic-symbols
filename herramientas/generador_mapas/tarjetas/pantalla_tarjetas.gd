@@ -12,6 +12,7 @@ const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd"
 const Niveles_ = preload("res://nucleo/niveles.gd")
 const Objetos_ = preload("res://nucleo/objetos.gd")
 const Iconos = preload("res://herramientas/generador_mapas/tarjetas/iconos_tarjetas.gd")
+const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const BotonIcono = preload("res://herramientas/generador_mapas/tarjetas/boton_icono.gd")
 const Lienzo = preload("res://herramientas/generador_mapas/tarjetas/lienzo_tarjetas.gd")
 const DibujoSala = preload("res://herramientas/generador_mapas/tarjetas/dibujo_sala.gd")
@@ -143,6 +144,7 @@ func _construir() -> void:
 	barra.add_child(_b_rehacer)
 	barra.add_child(BotonIcono.crear("encajar", "plano", "Ver el nivel entero", func() -> void: lienzo.encajar()))
 	barra.add_child(BotonIcono.crear("guardar", "plano", "Guardar el nivel en el juego", _exportar.bind(false)))
+	barra.add_child(BotonIcono.crear("compartir", "plano", "Sacar el concepto a un JSON para enseñarlo (no toca el nivel del juego)", compartir))
 	var pr: Button = BotonIcono.crear("probar", "plano", "Guardar y jugar el nivel", _exportar.bind(true))
 	pr.color = Iconos.BIEN
 	barra.add_child(pr)
@@ -1485,6 +1487,51 @@ func _deshacer(otra_vez: bool) -> void:
 	ui._regenerar()
 	inventario.runas = _runas_nivel()
 	refrescar()
+
+
+## El concepto entero en un diccionario: lo que se ve en las tarjetas (salas, notas, enemigos, cofres, pasos) y el .txt del mapa tal como se exportaría, para poder abrirlo igual.
+func concepto() -> Dictionary:
+	var salas: Array = []
+	for t in lienzo.tarjetas:
+		var id: String = t["id"]
+		var i: Dictionary = _info[id]
+		var s: Dictionary = i["sala"]
+		var d: Dictionary = {"id": id, "titulo": i["titulo"], "tipo": i["tipo"], "plantilla": i["plantilla"], "nota": String(nodo(id).get("nota", "")), "enemigos": {}, "cofres": []}
+		if not s.is_empty():
+			var rect: Rect2i = s["rect"]
+			d["mide"] = [rect.size.x, rect.size.y]
+			for p in DibujoSala.piezas_en(ui._mapa, ui._lineas_id, rect):
+				if DibujoSala.es_enemigo(ui._mapa, p["id"], p["tipo"]):
+					d["enemigos"][String(p["tipo"])] = int(d["enemigos"].get(String(p["tipo"]), 0)) + 1
+			for c in cofres_de(id):
+				d["cofres"].append({"rareza": c["calidad"], "da": String((c["claves"] as Dictionary).get("da", ""))})
+		salas.append(d)
+	var pasos: Array = lienzo.enlaces.map(func(e: Dictionary) -> Dictionary: return {"de": e["de"], "a": e["a"], "cierre": e["cierre"], "abre": e["abre"]})
+	return {"nivel": String(ui._par["nombre"]), "apuntes": String(_receta().get("notas", "")), "salas": salas, "pasos": pasos,
+		"errores": Array(ui._mapa["errores"]), "mapa_txt": Array(Exportador.texto_mapa(ui._mapa).split("\n"))}
+
+
+## Escribe el concepto en Resultados/conceptos/<nivel>.json (si ya hay uno, numera) y abre la carpeta. No toca el nivel. Devuelve la ruta, o "".
+func compartir(abrir_carpeta: bool = true) -> String:
+	guardar_notas()
+	var dir: String = ProjectSettings.globalize_path("res://").path_join("Resultados/conceptos")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var nombre: String = String(ui._par["nombre"]).validate_filename()
+	var ruta: String = dir.path_join(nombre + ".json")
+	var n: int = 2
+	while FileAccess.file_exists(ruta):
+		ruta = dir.path_join("%s_%d.json" % [nombre, n])
+		n += 1
+	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
+	if f == null:
+		decir("No he podido escribir %s" % ruta, Iconos.AVISO)
+		return ""
+	f.store_string(JSON.stringify(concepto(), "\t", false))
+	f.close()
+	if abrir_carpeta:
+		OS.shell_show_in_file_manager(ruta)
+	decir("Concepto guardado en Resultados/conceptos/%s" % ruta.get_file())
+	return ruta
 
 
 func _exportar(probar: bool) -> void:
