@@ -19679,3 +19679,11 @@ Pablo: «Que cambie de puesto. Si pasa unos segundos sin verte, corre a otro pue
 - **Lo que queda:** en ese mismo caso (centro quemado, ella en medio) corre una vez y se queda esperando fuera de pantalla.
 - **Pruebas:** 0 fallos en `prueba_hondero` (partes 1 a 4, con el caso nuevo 3b), `prueba_editor_salas` y `prueba_compila`. Partidas: Rebote 84 s, Buscar 106 s, quemar 41 s (antes 94, 103 y 49).
 - **SIN JUGAR.** `tools\probar_hondero.cmd`: ponte en el centro, pegada a los setos, cuando él esté en un extremo.
+
+## 29/12/2026 · Aceptado: el abanico de Haz + Repetición en el libro (MS-1110)
+
+Pablo: «Ya esta probado. Aceptado.».
+
+- **Jugado por Pablo** en `tools\probar_haz_rebote.cmd`. El commit `f9109e65e` está en GitHub; la subida llega solo hasta él.
+- **Sin comparar todavía:** el abanico con Posición y con el haz corto. El esquema no dibuja por dónde dobla un rebote.
+- La sala de Haz + Rebote (MS-1105) tiene sus propias preguntas y sigue en «Para probar».
