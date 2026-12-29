@@ -19909,3 +19909,13 @@ Pablo: «Limpiar el tablero» y, sobre la propuesta, «Solo las seguras».
 - **Por qué así:** `tools\tablero.py borrar` solo borra de «Decide Pablo», así que las otras 49 no se han borrado: están en «Hecho», cada una con su motivo en un comentario (`--superada-por` las que tienen otra tarjeta que sigue; las demás, con el sí de Pablo a la propuesta). No se pierde nada y se pueden devolver.
 - **Sin aplicar:** las de confianza media (19 cierres, 13 fusiones y 12 cambios de lista), en `output\limpieza_tablero_2026-12-29.md`. MS-688 (Brazal antes o después del Canouro) sigue esperando el sí de Pablo.
 - **Límites:** revisión leyendo, sin lanzar Godot; en el diario se buscó, no se leyó entero. Copia del tablero de antes: `output\tablero_antes_limpieza_2026-12-29.json` (no va en git).
+
+## 29/12/2026 · Limpieza del tablero, segunda tanda: fusiones y cambios de lista de confianza media
+
+Pablo, sobre las 44 de confianza media: «Solo fundir y mover».
+
+- **Qué cambia (solo el tablero):** 13 fusiones y 12 cambios de lista. Las listas vivas pasan de 310 a 286 tarjetas.
+- **Fundidas (lo pendiente se copió antes en la que queda; la otra está en «Hecho» como superada):** MS-208 y MS-219 → MS-746; MS-401 → MS-426; MS-400 → MS-368 (la voltereta sigue en MS-759); MS-415 → MS-398; MS-751 → MS-1117; MS-807 → MS-754; MS-76 → MS-853; MS-800 → MS-803; MS-526 → MS-988; MS-851 → MS-1004; MS-842 → MS-1068; MS-848 → MS-844.
+- **Cambiadas de lista:** a «Fuera de la ruta», MS-763, MS-754 y MS-327; a «Para probar», MS-862 (la chuleta por categorías, con `tools\probar_dibujo.cmd`); a «Después de la demo», MS-804, MS-459, MS-461, MS-810 y MS-55; a «Ideas y aparcado», MS-794, MS-819 y MS-1073.
+- **Sin aplicar, por decisión de Pablo:** los 19 cierres de confianza media, que siguen en su lista: MS-758, MS-774, MS-771, MS-180, MS-285, MS-325, MS-789, MS-793, MS-443, MS-441, MS-815, MS-814, MS-28, MS-57, MS-62, MS-863, MS-739, MS-802 y MS-453.
+- **Límites:** como en la primera tanda, revisión leyendo y sin lanzar Godot. Copia del tablero de antes: `output\tablero_antes_limpieza2_2026-12-29.json` (no va en git).
