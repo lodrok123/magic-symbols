@@ -148,7 +148,8 @@ func _ir() -> void:
 	var g: int = p.mano_sel
 	var libre: Vector2i = p._casillas_libres("galeria").back()
 	ok(p.mover(g, libre) and ui._anadidos[g]["c"] == libre, "se mueve a otra casilla", [libre, ui._anadidos[g]])
-	ok(p.mover_a_sala(g, "fin") and gatos.call("galeria") == 3 and gatos.call("fin") == 2 and p.lienzo.sel == "fin", "se lleva a otra sala", p._estado.text)
+	var en_fin: int = gatos.call("fin")
+	ok(p.mover_a_sala(g, "fin") and gatos.call("galeria") == 3 and gatos.call("fin") == en_fin + 1 and p.lienzo.sel == "fin", "se lleva a otra sala", [p._estado.text, p._info["fin"]["enemigos"]])
 	p._deshacer(false)
 	ok(gatos.call("galeria") == 4 and ui._anadidos[g]["c"] == libre, "deshacer lo devuelve a su casilla", ui._anadidos[g])
 	p.elegir("galeria")
