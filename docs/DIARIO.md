@@ -19825,3 +19825,23 @@ Pablo: «Avanzar mi rama. La llevo a 88b21af7f sin pisar lo que otras sesiones t
 - **Pruebas, en la copia unida:** bien `prueba_compila`, `prueba_editor_salas`, `prueba_haz_glifos` y `prueba_libro_veraz`. `prueba_hondero` sigue con sus 2 fallos del punto 10, que no son de la unión (MS-1111).
 - **Después de este commit** se avanza `claude/eloquent-bell-p0fjtp` hasta él, sin subir. Si la rama de trabajo lo contiene, está hecho; el detalle queda en MS-1058.
 - **SIN JUGAR.**
+
+## 29/12/2026 · Haz + Rebote aceptado (MS-1105), y el haz pide menos alcance
+
+Pablo, sobre la sala: la guía doblada deja claro dónde cae («Si»), «apunta bien», y a los goblins tras la esquina «Puedes preparar un ataque, si». «Lo que si haria para el balance es que el haz tenga menos alcance. Para que no sea una flecha mejorada.»
+
+- **Qué cambia:** en PtHazRebote, Alt+F10 pasa por haz de **2, 3 y 4 casillas** (antes apagaba el rebote, ya aceptado). Se entra con 2, lo decidido el 27/12. Los de 2 y 3 son `Hechizo.HAZ_CORTO`, con su daño sostenido. En el resto del juego, nada: sigue en 4.
+- **Medido** (`medir_haz_rebote_alcance.gd`, nueva): casillas desde las que se acierta, con la jugadora en el centro de la casilla y los goblins quietos.
+
+| | Haz 4 | Haz 3 | Haz 2 | Flecha |
+|---|---|---|---|---|
+| Zona 1, con 1 Rebote | 5 | 0 | 0 | 11 |
+| Zona 2, con 1 Rebote | 3 | 0 | 0 | 10 |
+| Zona 3, con 2 Rebotes | 3 | 1 | 0 | 3 |
+| Goblins, recto | 20 | 19 | 14 | 20 |
+| Goblins, con 1 Rebote | 23 | 19 | 16 | 33 |
+
+- **Lo que enseña:** con 3 casillas el haz recto casi no pierde frente a los goblins; con 2 sí. Con 2, la pared tiene que estar a 2 casillas o menos: un puzle de Haz + Rebote hay que medirlo así. Las zonas 1 a 3 y la lámina 2 de `muros_flecha_haz` están hechas para 4.
+- **Por qué no se enciende ya en todo el juego:** deja sin salida «Las cuatro antorchas del tronco» y toca otros sitios (diario del 27/12).
+- **Pruebas:** 0 fallos en `prueba_haz_rebote` (35), `haz_corto` (43), `pt_haz_corto` (25) y `compila`. Las zonas se prueban con el haz de 4. Pasadas con cambios de otras sesiones en la copia (editor de salas y hondero).
+- **SIN JUGAR** con 2 y 3. Se ve en `tools\probar_haz_rebote.cmd`, Alt+4. Lo flojo: en esa sala el guerrero casi no avanza (`GUERRERO_CORRE` solo está en `tools\probar_haz_corto.cmd`), y en la foto la llama de 2 casillas parece larga; no se ha medido el dibujo.

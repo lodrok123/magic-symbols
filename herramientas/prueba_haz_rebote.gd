@@ -337,7 +337,23 @@ func _nivel() -> void:
 		return
 	lanzador.tinta = null
 	await physics_frame
-	_ok("g el nivel enciende el haz que rebota", HechizoVivo.HAZ_HEREDA_GLIFOS and not Hechizo.HAZ_CORTO)
+	var mandos: Node = root.find_child("HazRebote", true, false)
+	_ok("g el nivel tiene el nodo de los mandos", mandos != null)
+	if mandos == null:
+		return
+	# 29/12: Alt+F10 pasa por los tres largos; se entra con el de 2 y las zonas se miden con el de 4, para el que están hechas.
+	var alt := InputEventKey.new()
+	alt.keycode = KEY_F10
+	alt.alt_pressed = true
+	alt.pressed = true
+	var largos: Array = []
+	for i in range(4):
+		largos.append(_hechizo_nivel("fire", 1).alcance_haz)
+		if i < 3:
+			mandos._input(alt)
+	_ok("g el haz rebota, se entra con 2 casillas y Alt+F10 da 3, 4 y otra vez 2", HechizoVivo.HAZ_HEREDA_GLIFOS and largos == [2.0, 3.0, 4.0, 2.0], str(largos))
+	mandos.poner(2)
+	_ok("g con 4 casillas es el haz de serie", not Hechizo.HAZ_CORTO and is_equal_approx(Hechizo.HAZ_CORTO_FACTOR, 0.5))
 	var b1: Node3D = _pieza(Z1_BRASERO)
 	var cubo: Node3D = null
 	for n in get_nodes_in_group("plato_peso"):

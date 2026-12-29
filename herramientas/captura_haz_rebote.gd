@@ -1,6 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## 28/12/2026 · Fotos del haz que rebota (nivel PtHazRebote): en cada zona, la guía al apuntar y el haz mantenido. CON VENTANA; la carpeta va detrás de `--`:
-##   tools\Godot_v4.7.2-stable_win64.exe --path . --script res://herramientas/captura_haz_rebote.gd -- salida=C:/carpeta
+##   tools\Godot_v4.7.2-stable_win64.exe --path . --script res://herramientas/captura_haz_rebote.gd -- salida=C:/carpeta [largo=2] [solo=4_esquina] [desde=9,4]
+## 29/12: `largo` es el del haz en casillas (2, 3 o 4; sin él, 4, para el que están hechas las zonas).
 
 const ESCENA: String = "res://escenas/PruebaPtHazRebote.tscn"
 ## [nombre, elemento, rebotes, casilla, dirección en planta]
@@ -41,7 +42,17 @@ func _buscar(h: Hechizo, o: Vector3) -> Vector3:
 
 
 func _escenario() -> void:
+	var largo: int = 4
+	var solo: String = ""
+	var desde := Vector2i.ZERO
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("largo="):
+			largo = int(a.trim_prefix("largo="))
+		if a.begins_with("desde="):
+			var xy: PackedStringArray = a.trim_prefix("desde=").split(",")
+			desde = Vector2i(int(xy[0]), int(xy[1]))
+		if a.begins_with("solo="):
+			solo = a.trim_prefix("solo=")
 		if a.begins_with("salida="):
 			salida = a.trim_prefix("salida=")
 	if salida == "":
@@ -56,8 +67,11 @@ func _escenario() -> void:
 	if lanzador == null:
 		return
 	lanzador.tinta = null
+	root.find_child("HazRebote", true, false).poner(largo - 2)
 	for t in TIROS:
-		colocar_jugador(t[3])
+		if solo != "" and t[0] != solo:
+			continue
+		colocar_jugador(desde if desde != Vector2i.ZERO else t[3])
 		await avanzar_s(1.5)
 		var datos: Dictionary = _datos(t[1], t[2])
 		var h: Hechizo = lanzador.hechizo_de(datos)

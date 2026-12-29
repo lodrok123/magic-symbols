@@ -37,7 +37,7 @@
 ;    1 «La pared»: muro plano enfrente y un brasero que un muro interior tapa al tiro recto; se enciende doblando el haz en el muro plano
 ;    2 «El cubo tras el espolón»: Haz de agua + Rebote sostenido llena el cubo, que sube la reja del cofre
 ;    3 «Dos paredes»: pasillo en zigzag con un brasero que pide dos rebotes · 4 «Tras la esquina»: dos goblins detrás de un muro
-;  El pasillo de la izquierda une la zona 1 con la 3 y la 4. Los interruptores y las páginas los pone el nodo HazRebote de escenas/PruebaPtHazRebote.tscn (escenas/haz_rebote_prueba.gd; Alt+F10 compara).
+;  El pasillo de la izquierda une la zona 1 con la 3 y la 4. Los interruptores y las páginas los pone el nodo HazRebote de escenas/PruebaPtHazRebote.tscn (escenas/haz_rebote_prueba.gd; Alt+F10 cambia el largo del haz: 2, 3 y 4 casillas; de la 1 a la 3 están hechas para 4).
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · T brasero
 ;
