@@ -17,7 +17,7 @@ var clase: String = "puzle"
 var runas: Array = []
 var estilo: String = "cueva"
 var usadas: Dictionary = {}            ## plantilla → true: ya está en el nivel
-var solo_abren: bool = false           ## la sala elegida abre una puerta: solo valen los puzles que acaban en activador
+var abre_puerta: bool = false          ## la sala elegida abre una puerta: conviene un puzle con candado (los que acaban en activador)
 var _runas_ui: HFlowContainer
 var _clases_ui: HBoxContainer
 var _busca: LineEdit
@@ -36,6 +36,7 @@ class Ficha extends Control:
 	var titulo: String
 	var mini: Texture2D
 	var usada: bool
+	var abre: bool
 	var clase_i: String
 
 	func _init() -> void:
@@ -57,6 +58,8 @@ class Ficha extends Control:
 			Iconos.icono(self, clase_i, r.get_center(), 20.0, Iconos.TENUE)
 		if usada:
 			draw_circle(r.position + Vector2(10, 10), 6.0, Iconos.BIEN)
+		if abre:
+			Iconos.medallon(self, "barrera", Vector2(r.end.x - 11, r.position.y + 11), 9.0)
 		draw_multiline_string(get_theme_default_font(), Vector2(4, size.y - 23), titulo, HORIZONTAL_ALIGNMENT_CENTER, size.x - 8, 12, 2, Iconos.TEXTO)
 
 	func _gui_input(ev: InputEvent) -> void:
@@ -119,8 +122,15 @@ static func clase_de(e: Dictionary) -> String:
 func vale(e: Dictionary) -> bool:
 	if not Catalogo.se_puede(e, runas) or String(e.get("validacion", "")) == "rechazado":
 		return false
+	if es_de_laboratorio(e):
+		return false
 	var b: Array = e.get("bioma", [])
 	return b.is_empty() or b.has(estilo)
+
+
+## Los ensayos (`lab_…`) y los muestrarios del catálogo no son puzles para un nivel.
+static func es_de_laboratorio(e: Dictionary) -> bool:
+	return String(e.get("id", "")).begins_with("lab_") or String(e.get("id", "")).begins_with("muestrario")
 
 
 ## La sección de una plantilla: el elemento de la PRIMERA manera de resolverla que se puede con las runas del nivel.
@@ -143,7 +153,7 @@ func por_secciones(c: String) -> Dictionary:
 		return aa if aa != Catalogo.aceptado(cat[b]) else String(cat[a]["titulo"]).naturalnocasecmp_to(String(cat[b]["titulo"])) < 0)
 	for id in ids:
 		var e: Dictionary = cat[id]
-		if clase_de(e) != c or not vale(e) or (solo_abren and not es_activador(e)):
+		if clase_de(e) != c or not vale(e):
 			continue
 		var s: String = seccion(e)
 		if not res.has(s):
@@ -176,8 +186,8 @@ func refrescar() -> void:
 		bc.custom_minimum_size.x = 64
 		bc.elegido = c == clase
 		_clases_ui.add_child(bc)
-	_aviso.visible = solo_abren and clase == "puzle"
-	_aviso.text = "Esta sala abre una puerta: solo salen puzles que pueden abrirla."
+	_aviso.visible = abre_puerta and clase == "puzle"
+	_aviso.text = "Esta sala abre una puerta: elige uno con candado. Con otro, el paso queda libre."
 	var n: int = 0
 	if clase == "jefe":
 		var g0: HFlowContainer = _seccion("Jefes", Generador.JEFES.size(), "jefe", null)
@@ -231,7 +241,8 @@ func _ficha(g: HFlowContainer, id: String, titulo: String, mini: Texture2D) -> v
 	f.mini = mini
 	f.usada = usadas.has(id)
 	f.clase_i = clase
-	f.tooltip_text = titulo + ("\nYa está en el nivel" if f.usada else "") + (("\nPide: " + Catalogo.necesita_dicho(Catalogo.todos()[id])) if Catalogo.todos().has(id) and Catalogo.necesita_dicho(Catalogo.todos()[id]) != "" else "")
+	f.abre = Catalogo.todos().has(id) and es_activador(Catalogo.todos()[id])
+	f.tooltip_text = titulo + ("\nYa está en el nivel" if f.usada else "") + ("\nPuede abrir una puerta" if f.abre else "") + (("\nPide: " + Catalogo.necesita_dicho(Catalogo.todos()[id])) if Catalogo.todos().has(id) and Catalogo.necesita_dicho(Catalogo.todos()[id]) != "" else "")
 	f.pulsada.connect(func() -> void: elegido.emit(id))
 	g.add_child(f)
 

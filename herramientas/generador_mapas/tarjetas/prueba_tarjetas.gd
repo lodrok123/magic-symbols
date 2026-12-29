@@ -38,6 +38,7 @@ func _ir() -> void:
 		var n: Array = Catalogo.todos()[id]["necesita"]
 		return not n.is_empty() and n.all(func(x: Array) -> bool: return x.has("rebote")))
 	ok(not rebote.is_empty() and rebote.all(func(id: String) -> bool: return not ids.has(id)), "ningún puzle de rebote (%d en el catálogo)" % rebote.size())
+	ok(ids.all(func(id: String) -> bool: return not id.begins_with("lab_") and not id.begins_with("muestrario")), "ni ensayos ni muestrarios")
 	# Dónde están las cosas puestas a mano, por sala
 	var sitio: Callable = func() -> Dictionary:
 		var r: Dictionary = {}
@@ -69,14 +70,16 @@ func _ir() -> void:
 	print("  (quitarla: %d ms) %s" % [Time.get_ticks_msec() - t0, p._estado.text])
 	ok(l.enlaces.any(func(e: Dictionary) -> bool: return e["de"] == "p1" and e["cierre"] == "barrera"), "y la puerta que la cerraba sigue ahí", l.enlaces)
 	p._deshacer(false)
-	# Lo que rompería el nivel no se hace
+	# Salas que abren puertas
 	p.elegir("p2")
-	ok(p.inventario.solo_abren, "en una sala que abre una puerta solo salen puzles que abren")
-	var filas1: PackedStringArray = ui._mapa["filas"]
-	ok(not p.poner_plantilla("p2", "braseros_premio") and ui._mapa["filas"] == filas1 and p._estado.text != "", "un puzle que no abre no se deja poner donde hace falta que abra", p._estado.text)
-	print("        ", p._estado.text)
-	ok(p.poner_plantilla("p2", "braseros_puerta") or p._estado.text != "", "cambiar el puzle por otro que abre", p._estado.text)
+	ok(p.inventario.abre_puerta, "avisa de que esa sala abre una puerta")
+	ok(p.poner_plantilla("p2", "braseros_premio") and l.enlaces.any(func(e: Dictionary) -> bool: return e["de"] == "p2" and e["a"] == "p3" and e["cierre"] == "") and p._estado.text.contains("libre"), "un puzle que no abre se pone igual, y el paso queda libre", p._estado.text)
 	p._deshacer(false)
+	ok(l.enlaces.any(func(e: Dictionary) -> bool: return e["de"] == "p2" and e["cierre"] == "barrera"), "deshacer devuelve la puerta")
+	# Un puzle de una sola salida con dos salas detrás
+	ok(p.poner_plantilla("galeria", "eco_gemelo") and p._info.has("cruce1") and (ui._mapa["errores"] as PackedStringArray).is_empty(), "si solo tiene una salida, se pone un cruce detrás", p._estado.text)
+	p._deshacer(false)
+	ok(not p._info.has("cruce1") and ui._mapa["filas"] == filas0, "y se deshace de una vez")
 	# Recompensas
 	p.elegir("r1")
 	p.poner_calidad("r1", "legendario")

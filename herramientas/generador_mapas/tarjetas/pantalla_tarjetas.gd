@@ -321,10 +321,10 @@ func refrescar() -> void:
 
 
 func _refrescar_inventario() -> void:
-	inventario.solo_abren = false
+	inventario.abre_puerta = false
 	for u in _receta()["uniones"]:
 		if lienzo.sel != "" and String(u.get("abre", "")) == lienzo.sel and String(u.get("cierre", "")) == "barrera":
-			inventario.solo_abren = true
+			inventario.abre_puerta = true
 	inventario.refrescar()
 
 
@@ -773,8 +773,12 @@ func aplicar(r: Dictionary, que: String, olvidar: String = "") -> bool:
 	var prueba: Dictionary = Generador.new().generar(par.duplicate(true), {}, {}, ui._puzles, {}, [], [], {})
 	var errs: PackedStringArray = PackedStringArray(prueba["errores"])
 	var semilla: int = int(par["semilla"])
+	var vuelta: int = 0
 	var t0: int = Time.get_ticks_msec()
-	while not errs.is_empty() and _es_de_sitio(errs) and Time.get_ticks_msec() - t0 < TOPE_RECOLOCAR_MS:      # no cabe así: se prueba otra colocación (otra semilla)
+	while not errs.is_empty() and _es_de_sitio(errs) and Time.get_ticks_msec() - t0 < TOPE_RECOLOCAR_MS:
+		# No cabe así: se le abre sitio (ver `_abrir_sitio`) y se prueba otra colocación (otra semilla).
+		_abrir_sitio(r, par, errs, vuelta)
+		vuelta += 1
 		par["semilla"] = int(par["semilla"]) + 1
 		prueba = Generador.new().generar(par.duplicate(true), {}, {}, ui._puzles, {}, [], [], {})
 		errs = PackedStringArray(prueba["errores"])
@@ -783,10 +787,14 @@ func aplicar(r: Dictionary, que: String, olvidar: String = "") -> bool:
 		var motivo: String = EditorRecorrido.dicho_sin_nodo(errs[0], "sala")
 		for k2 in _info:
 			motivo = motivo.replace("«%s»" % k2, "«%s»" % _info[k2]["titulo"])
-		if _es_de_sitio(errs):
+		if errs[0].contains("al agrandarla tropieza"):
+			motivo = "el puzle de «%s» ocupa la sala de lado a lado y cerraría el paso. Prueba con otro." % errs[0].get_slice("«", 1).get_slice("»", 0)
+			for k3 in _info:
+				motivo = motivo.replace("«%s»" % k3, "«%s»" % _info[k3]["titulo"])
+		elif _es_de_sitio(errs):
 			motivo = "no hay sitio alrededor. Prueba a meter la sala en otro punto o a quitar un ramal cercano."
 		elif errs[0].contains("no es un puzle cuya plantilla acabe en activador"):
-			motivo = "esa sala abre una puerta y tiene que llevar un puzle que la abra (el inventario enseña cuáles)."
+			motivo = "esa sala abre una puerta y tiene que llevar un puzle que la abra (los que llevan candado en el inventario)."
 		decir("No se puede %s: %s" % [que, motivo], Iconos.AVISO)
 		return false
 	# 4 · de verdad.
@@ -799,6 +807,8 @@ func aplicar(r: Dictionary, que: String, olvidar: String = "") -> bool:
 	if recolocado:
 		ui._par["semilla"] = par["semilla"]
 		ui._poner_control("semilla", par["semilla"])
+		ui._par["pasillos"] = par["pasillos"]
+		ui._poner_control("pasillos", par["pasillos"])
 	for nid in movidas:
 		var s2: Dictionary = sala_de(prueba, movidas[nid][0])
 		if not s2.is_empty():
@@ -838,13 +848,113 @@ func aplicar(r: Dictionary, que: String, olvidar: String = "") -> bool:
 	ui._apariciones = aps
 	ui._regenerar()
 	ui._actualizar_candado()
-	decir("El mapa se ha recolocado para que quepa todo." if recolocado else "")
+	var cruces: Callable = func(x: Dictionary) -> int: return (x["nodos"] as Array).filter(func(n: Dictionary) -> bool: return String(n["id"]).begins_with("cruce")).size()
+	if cruces.call(r) > cruces.call(vieja):
+		decir("He puesto un cruce: ahí no cabían todas las salas que colgaban de la misma.")
+	else:
+		decir("El mapa se ha recolocado para que quepa todo." if recolocado else "")
 	return true
 
 
-## ¿Todos los errores son de que una sala no cabe donde toca?
+## ¿Todos los errores son de que una sala no cabe donde toca (o se ha quedado pequeña para su puzle)?
 static func _es_de_sitio(errs: PackedStringArray) -> bool:
-	return Array(errs).all(func(e: String) -> bool: return e.contains("no cabe junto a"))
+	return Array(errs).all(func(e: String) -> bool: return e.contains("no cabe junto a") or e.contains("al agrandarla tropieza"))
+
+
+## Cambia la receta `r` (la que se está probando, la misma que `par["receta"]`) para que quepa lo que ha fallado:
+##   · una sala que se queda pequeña para su puzle nace más grande (`tam`);
+##   · dos salas que no caben juntas se separan: primero con más pasillos en todo el mapa; si no basta, la sala de la que cuelga crece (más pared donde abrir puertas),
+##     y si tampoco, con un pasillo fijo entre ellas, cada vez más largo (en la pantalla sigue siendo una línea).
+static func _abrir_sitio(r: Dictionary, par: Dictionary, errs: PackedStringArray, vuelta: int) -> void:
+	for e in errs:
+		if e.contains("al agrandarla tropieza"):
+			var i: int = e.get_slice("(sala ", 1).get_slice(")", 0).to_int()
+			var mide: PackedStringArray = e.get_slice("la plantilla mide ", 1).get_slice(" y la sala", 0).split(" × ")
+			var sala: PackedStringArray = e.get_slice("y la sala ", 1).get_slice(";", 0).split(" × ")
+			if i < (r["nodos"] as Array).size() and mide.size() == 2 and sala.size() == 2:
+				if vuelta >= 4:
+					continue                                       # ya ha crecido: no es de tamaño (el puzle ocupa la sala de lado a lado)
+				r["nodos"][i]["tam"] = [maxi(sala[0].to_int(), mide[0].to_int() + 2), maxi(sala[1].to_int(), mide[1].to_int() + 2)]
+			continue
+		par["pasillos"] = maxi(int(par.get("pasillos", 0)), 70)
+		if vuelta < 2:
+			continue
+		var x: String = e.get_slice("«", 1).get_slice("»", 0)
+		var y: String = e.get_slice("«", 2).get_slice("»", 0)
+		var ancla: String = y
+		if _tipo_nodo(r, y) == "pasillo":
+			for u0 in r["uniones"]:
+				if String(u0["a"]) == y:
+					ancla = String(u0["de"])
+		var e_ancla: Dictionary = Catalogo.todos().get(String(_nodo_de(r, ancla).get("plantilla", "")), {})
+		if not (e_ancla.get("bocas", []) as Array).is_empty() or vuelta == 8:
+			_poner_cruce(r, ancla)
+		for n0 in r["nodos"]:
+			if String(n0["id"]) == ancla and not ["pasillo", "lugar"].has(String(n0["tipo"])):
+				var base: Vector2i = Vector2i(6, 6)
+				var pl: String = String(n0.get("plantilla", ""))
+				if Catalogo.todos().has(pl):
+					base = Vector2i(int(Catalogo.todos()[pl]["ancho"]) + 2, int(Catalogo.todos()[pl]["alto"]) + 2)
+				var ya: Array = n0.get("tam", [base.x, base.y])
+				n0["tam"] = [clampi(int(ya[0]) + 2, base.x, maxi(int(ya[0]), base.x + 6)), clampi(int(ya[1]) + 2, base.y, maxi(int(ya[1]), base.y + 6))]
+		if vuelta < 4:
+			continue
+		for u in (r["uniones"] as Array).duplicate():
+			var a: String = String(u["de"])
+			var b: String = String(u["a"])
+			if (a == x and b == y) or (a == y and b == x):
+				if _tipo_nodo(r, a) == "pasillo" or _tipo_nodo(r, b) == "pasillo":
+					for n1 in r["nodos"]:                          # ya hay un pasillo: se alarga para salir de lo apretado
+						if [a, b].has(String(n1["id"])) and String(n1["tipo"]) == "pasillo":
+							n1["tam"] = [mini(int((n1.get("tam", [5, 2]) as Array)[0]) + 3, 20), 2]
+					continue
+				var n: int = 1
+				while _tiene_nodo(r, "pas%d" % n):
+					n += 1
+				(r["nodos"] as Array).append({"id": "pas%d" % n, "tipo": "pasillo"})
+				u["a"] = "pas%d" % n
+				(r["uniones"] as Array).append({"de": "pas%d" % n, "a": b})
+
+
+## Un puzle con una sola salida no puede tener dos salas detrás: se le pone un cruce (sala vacía) y las de detrás cuelgan de él. Sin dos salas detrás no hace nada.
+static func _poner_cruce(r: Dictionary, id: String) -> void:
+	var padre: Dictionary = {}
+	var cola: Array = []
+	for n in r["nodos"]:
+		if String(n.get("tipo", "")) == "inicio":
+			cola.append(String(n["id"]))
+			padre[String(n["id"])] = ""
+	var detras: Array = []
+	while not cola.is_empty():
+		var x: String = cola.pop_front()
+		for u in r["uniones"]:
+			var y: String = String(u["a"]) if String(u["de"]) == x else (String(u["de"]) if String(u["a"]) == x else "")
+			if y != "" and not padre.has(y):
+				padre[y] = x
+				cola.append(y)
+				if x == id:
+					detras.append(u)
+	if detras.size() < 2:
+		return
+	var n2: int = 1
+	while _tiene_nodo(r, "cruce%d" % n2):
+		n2 += 1
+	var cruce: String = "cruce%d" % n2
+	for u in detras:
+		u["de" if String(u["de"]) == id else "a"] = cruce
+	(r["nodos"] as Array).append({"id": cruce, "tipo": "libre", "titulo": "Cruce", "tam": [6, 6]})
+	(r["uniones"] as Array).append({"de": id, "a": cruce})
+
+
+static func _nodo_de(r: Dictionary, id: String) -> Dictionary:
+	for n in r["nodos"]:
+		if String(n["id"]) == id:
+			return n
+	return {}
+
+
+static func _tipo_nodo(r: Dictionary, id: String) -> String:
+	return String(_nodo_de(r, id).get("tipo", ""))
 
 
 static func _tiene_nodo(r: Dictionary, id: String) -> bool:
@@ -988,11 +1098,36 @@ func _cambiar_contenido(id: String, campos: Dictionary, que: String) -> bool:
 			for k in ["plantilla", "filtro", "tam", "titulo", "tipo"]:
 				(n as Dictionary).erase(k)
 			(n as Dictionary).merge(campos)
+	var libres: int = _soltar_puertas(r, id, campos)
 	if not aplicar(r, que, id):
 		return false
 	refrescar()
 	elegir(id)
+	if libres > 0:
+		decir("La puerta que abría esta sala ha quedado libre: esto no la abre. Toca la línea para cerrarla de otra forma.", Iconos.AVISO)
 	return true
+
+
+## Las puertas que abría la sala `id` y que con lo nuevo ya no puede abrir: el paso queda libre (la llave se va a otra sala). Devuelve cuántas han quedado libres.
+func _soltar_puertas(r: Dictionary, id: String, campos: Dictionary) -> int:
+	var cat: Dictionary = Catalogo.todos()
+	var pl: String = String(campos.get("plantilla", ""))
+	var de_plano: bool = ["puzle", "lugar"].has(String(campos["tipo"]))
+	var n: int = 0
+	for u in r["uniones"]:
+		if String(u.get("abre", "")) != id:
+			continue
+		match String(u.get("cierre", "")):
+			"llave":
+				if de_plano:
+					u.erase("abre")
+			"barrera", "cerrojo":
+				var vale: bool = not de_plano if u["cierre"] == "cerrojo" else (cat.has(pl) and Inventario.es_activador(cat[pl]))
+				if not vale:
+					u.erase("abre")
+					u.erase("cierre")
+					n += 1
+	return n
 
 
 func poner_cierre(e: Dictionary, cierre: String, abre: String) -> bool:
