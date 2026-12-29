@@ -10,7 +10,7 @@
 ; diseno 22/12/2026 · Gondemunde, subniveles (barrio). El cubo del aljibe levantaba la reja con su peso. Se quedó vacío y colgando. Abandono: descargado. Agua: peso del agua. Lo escribe herramientas/montar_gondemunde.py.
 ; alternativa A Llenar el cubo con un haz sostenido.
 ; alternativa B Llenarlo a golpes sueltos: con cuatro basta.
-; prueba solucion A: golpe agua cb con linea_x desde 4:5 sostener 2.4 | espera rj abierta | max 6 | abre cofre
+; prueba solucion A: golpe agua cb con linea_x desde 3:5 sostener 2.4 | espera rj abierta | max 6 | abre cofre
 ; prueba solucion B: golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | espera rj abierta | max 6 | abre cofre
 ; prueba nada: nunca rj abierta | durante 5
 ; prueba nada_dos: golpe agua cb con flecha desde 2:6 | reposo 1 | golpe agua cb con flecha desde 2:6 | nunca rj abierta | durante 5

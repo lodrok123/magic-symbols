@@ -50,7 +50,7 @@ func _b_calzo() -> void:
 	await _llega(Vector2i(66, 30), Vector2i(67, 30))
 	_ok("1.2 pegada a la reja, con E, no se abre el cofre", not await _abre(id + "cofre"))
 	# sin flecha: el toque, el haz y el muro queman el seto
-	for caso in [["toque", [], Vector2i(59, 31)], ["haz", ["linea_x"], Vector2i(62, 30)], ["muro", ["linea_z"], Vector2i(60, 30)]]:
+	for caso in [["toque", [], Vector2i(59, 31)], ["haz", ["linea_x"], Vector2i(61, 30)], ["muro", ["linea_z"], Vector2i(60, 30)]]:
 		if caso[0] != "toque":
 			await _nivel()
 			ro = _roca("roca")

@@ -231,7 +231,7 @@ func _cuenco() -> void:
 	await avanzar_s(10.0)
 	_ok("cuenco: goteando, la barra vuelve a salir", not bool(cu.get("suelta")), "%.2f u³" % float(cu.get("volumen")))
 	await avanzar_s(3.0)
-	await _haz("agua", Vector2i(11, 2), Vector2i(11, 5), 1.0)
+	await _haz("agua", Vector2i(11, 2), Vector2i(11, 4), 1.0)      # 29/12/2026: el haz llega a 2 casillas
 	_ok("cuenco: el haz sostenido lo llena de forma continua hasta el tope", bool(cu.get("suelta")) and float(cu.get("volumen")) > 2.6 and float(cu.get("volumen")) <= 3.0, "%.2f u³" % float(cu.get("volumen")))
 
 
@@ -273,7 +273,7 @@ func _tablas() -> void:
 	_ok("tablas: con agua en un lado, el fuego quita 0,26", maxf(h.x, h.y) > 0.3 and absf(h.x - h.y) < 0.55 and absf(float(tc.get("desgaste")) - 0.26) < 0.001, "lados %.2f / %.2f desgaste %.2f" % [h.x, h.y, float(tc.get("desgaste"))])
 	# haz sostenido
 	var d0: float = float(tc.get("desgaste"))
-	await _haz("agua", Vector2i(21, 11), Vector2i(21, 8), 1.0)
+	await _haz("agua", Vector2i(21, 11), Vector2i(21, 9), 1.0)
 	_ok("tablas: el haz sostenido 1 s quita 0,24 + 0,20/s", float(tc.get("desgaste")) - d0 > 0.38 and float(tc.get("desgaste")) - d0 < 0.55, "+%.2f" % (float(tc.get("desgaste")) - d0))
 	# pura presión
 	_ok("tablas: sin agua no hay desgaste", float(tb.get("desgaste")) == 0.0)

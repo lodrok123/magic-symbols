@@ -158,7 +158,7 @@ func _escenario() -> void:
 	var glifos_haz: Array = ["linea_x", "linea_x"]       # fuego + 2 ᛁ: 4 casillas, sostenido o no
 	_preparar("fuego", glifos_haz)
 	var base: Hechizo = lanzador.resumen_pagina(0)["hechizo"] as Hechizo
-	_ok("0 fuego + 2 ᛁ es un haz de %.0f casillas" % base.alcance_haz, base.haz and is_equal_approx(base.alcance_haz, 4.0), "alcance %.1f" % base.alcance_haz)
+	_ok("0 fuego + 2 ᛁ es un haz de %.0f casillas" % base.alcance_haz, base.haz and is_equal_approx(base.alcance_haz, 2.0), "alcance %.1f" % base.alcance_haz)
 	var coste: float = lanzador.tinta.coste_efectivo(float(base.coste_tinta), "fuego") if lanzador.tinta != null else 0.0
 
 	# ================================================================================================================
@@ -168,7 +168,7 @@ func _escenario() -> void:
 	var sale: bool = await _lanzar_haz()
 	_ok("1 el haz sale en rápido y abre su ventana de sostén", sale)
 	var largo_instante: float = float(lanzador._haz_sost.get("largo", -1.0))
-	_ok("1 el haz instantáneo mide ≈ 4 casillas (%.2f)" % largo_instante, largo_instante > 3.4 and largo_instante < 4.6)
+	_ok("1 el haz instantáneo mide ≈ 2 casillas (%.2f)" % largo_instante, largo_instante > 1.7 and largo_instante < 2.3)      # 29/12/2026: antes 4
 	await avanzar_s(1.6)
 	_ok("1 pasada la ventana, el haz ya no se sostiene (ventana cerrada)", lanzador._haz_sost.is_empty())
 	_ok("1 el brasero a 6 casillas sigue APAGADO con el haz instantáneo", not b0.is_lit)
@@ -185,7 +185,7 @@ func _escenario() -> void:
 	# ================================================================================================================
 	#  2 · sostener 1,5 s: NO crece (18/12), cobra tinta, calienta lo tocado, no se mueve
 	# ================================================================================================================
-	var b_calor: BraseroCalor = _brasero(3, true) as BraseroCalor
+	var b_calor: BraseroCalor = _brasero(2, true) as BraseroCalor
 	_preparar("fuego", glifos_haz)
 	var tinta0: float = _tinta()
 	sale = await _lanzar_haz()
@@ -212,7 +212,7 @@ func _escenario() -> void:
 	_ok("2 el brasero a 6 casillas sigue APAGADO aunque se sostenga (el haz ya no se alarga)", not b0.is_lit)
 	# 18/12/2026 (Pablo: «más ᛁ = más calor»): la página es de dos ᛁ, así que ≈ 1,5 s sostenidos dan el doble de calor.
 	var mult_calor: float = 1.0 + Hechizo.HAZ_CALOR_POR_GLIFO * float(maxi((lanzador._haz_sost["hechizo"] as Hechizo).glifos_linea() - 1, 0)) if not lanzador._haz_sost.is_empty() else 2.0
-	_ok("2 el brasero a 3 casillas, tocado, recibe CALOR mientras se sostiene (%.2f, ×%.0f por las ᛁ)" % [b_calor.calor, mult_calor], b_calor.calor > 1.0 * mult_calor and b_calor.calor < 1.8 * mult_calor, "calor %.2f" % b_calor.calor)
+	_ok("2 el brasero a 2 casillas, tocado, recibe CALOR mientras se sostiene (%.2f, ×%.0f por las ᛁ)" % [b_calor.calor, mult_calor], b_calor.calor > 1.0 * mult_calor and b_calor.calor < 1.8 * mult_calor, "calor %.2f" % b_calor.calor)
 	_ok("2 y el calor lleva el elemento del haz («%s»)" % b_calor.elemento_calor, b_calor.elemento_calor == "fuego")
 	_ok("2 la jugadora no se movió mientras sostenía", jugador.position.distance_to(pos_antes) < 0.05, "%.3f" % jugador.position.distance_to(pos_antes))
 	_tecla(KEY_1, false)
@@ -231,9 +231,10 @@ func _escenario() -> void:
 	# ================================================================================================================
 	# 18/12: el haz mide 4: la pared a 2 y el brasero a 4, que sin pared ardería. Antes la prueba dejaba dos casillas entre la pared y el brasero (5 y 8), y así sigue.
 	# Con la pared a 3 y el brasero PEGADO detrás (4), el brasero se encendía aunque el haz se cortaba en 2,45: sin diagnosticar (¿el fuego del suelo que se propaga?), tarjeta en el tablero.
-	var c_muro: Vector2i = _origen_c + Vector2i(0, 2)
+	# 29/12/2026: el haz mide 2: la pared a 1 y el brasero a 2, que sin pared ardería.
+	var c_muro: Vector2i = _origen_c + Vector2i(0, 1)
 	Terreno3D.bloquear_celda(c_muro)
-	var b_det: Reactivo3D = _brasero(4)
+	var b_det: Reactivo3D = _brasero(2)
 	await avanzar(3)
 	_ok("3 el brasero de detrás de la pared empieza apagado", not b_det.is_lit)
 	_preparar("fuego", glifos_haz)
@@ -242,8 +243,8 @@ func _escenario() -> void:
 	_tecla(KEY_1, false)
 	await avanzar(2)
 	fin = _ultimo_fin()
-	_ok("3 con una pared a 2 casillas el haz sostenido NO pasa de ella (largo %.2f)" % float(fin.get("largo_cas", 99)), sale and activo and float(fin.get("largo_cas", 99)) < 2.0, str(fin))
-	_ok("3 y el brasero de detrás de la pared sigue apagado", not _brasero_lit_cerca(4))
+	_ok("3 con una pared a 1 casilla el haz sostenido NO pasa de ella (largo %.2f)" % float(fin.get("largo_cas", 99)), sale and activo and float(fin.get("largo_cas", 99)) < 1.0, str(fin))
+	_ok("3 y el brasero de detrás de la pared sigue apagado", not _brasero_lit_cerca(2))
 	Terreno3D.liberar_celda(c_muro)
 	b_det.queue_free()
 	_braseros.clear()

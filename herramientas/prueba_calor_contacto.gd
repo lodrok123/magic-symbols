@@ -30,10 +30,10 @@ func _escenario() -> void:
 	await avanzar(40)
 	var fijo := _brasero(2, true) as BraseroCalor
 	var movil := Testigo.new()
-	movil.preparar("brasero", _origen_c + Vector2i(0, 3), "", _fx, null)
+	movil.preparar("brasero", _origen_c + Vector2i(0, 1), "", _fx, null)
 	maqueta.add_child(movil)
 	_braseros.append(movil)
-	_mover(movil, 3)
+	_mover(movil, 1)      # 29/12/2026: delante del fijo; el haz llega a 2 casillas
 	await avanzar(2)
 	var lejano := _brasero(7, true) as BraseroCalor
 	_preparar("fuego", ["linea_x", "linea_x"])
@@ -51,15 +51,15 @@ func _escenario() -> void:
 	var fin := float(lanzador._haz_sost.get("t", -1.0))
 	_ok("El mismo haz sigue calentando dentro", fin > inicio and fijo.calor > a)
 	_ok("El testigo en 7 nunca se calienta", is_zero_approx(lejano.calor))
-	_ok("Al salir de 3 a 9 deja de recibir calor", is_equal_approx(movil.calor, b))
-	_mover(movil, 3)
+	_ok("Al salir de 1 a 9 deja de recibir calor", is_equal_approx(movil.calor, b))
+	_mover(movil, 1)      # 29/12/2026: delante del fijo; el haz llega a 2 casillas
 	await avanzar_s(0.35)
 	_ok("El calor vuelve con el contacto", movil.calor > b)
 	_mover(movil, 9)
 	b = movil.calor
 	await avanzar_s(0.3)
 	_ok("Segunda salida", is_equal_approx(movil.calor, b))
-	_mover(movil, 3)
+	_mover(movil, 1)      # 29/12/2026: delante del fijo; el haz llega a 2 casillas
 	await avanzar_s(0.35)
 	_ok("Tres intervalos, un único golpe", movil.calor > b and movil.golpes == 1, str(movil.golpes))
 	movil.queue_free()

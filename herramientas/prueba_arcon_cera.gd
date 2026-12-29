@@ -17,7 +17,7 @@ func _visitar() -> Puzle3D.CofrePuzle:
 	await cargar(NIVEL, true)
 	for e in get_nodes_in_group("combate3d"):
 		e.queue_free()
-	colocar_jugador(Vector2i(32, 47))
+	colocar_jugador(Vector2i(32, 46))      # 29/12/2026: a 2 casillas, el alcance del haz
 	await avanzar(40)
 	var pz := maqueta.get_node("Puzles") as Puzle3D
 	for id in ["b3_colmena_i", "b3_colmena_d"]:
@@ -58,11 +58,11 @@ func _probar_arcon() -> void:
 		_preparar("fuego", ["linea_x", "linea_x"])
 		_ok("Se lanza el haz doble", await _lanzar_haz())
 		await _sostener(0.55)
-		_ok("Dos líneas duplican la dosis sin llegar aún al umbral", cf.cera.calor > 1.0 and cf.cera.calor < 1.5, str(cf.cera.calor))
-		await avanzar_s(0.25)
+		_ok("Dos líneas dan dosis y media (29/12/2026: ×1,5 con el haz de 2 casillas) sin llegar aún al umbral", cf.cera.calor > 0.75 and cf.cera.calor < 1.1, str(cf.cera.calor))
+		await avanzar_s(0.5)
 		_tecla(KEY_1, false)
 		await avanzar(3)
-		_ok("El doble funde antes de un segundo", cf.cera.fundida and cf.es_cerrado and Estado.i().cuenta("panal") == antes)
+		_ok("El doble funde antes que el sencillo (1,5 s)", cf.cera.fundida and cf.es_cerrado and Estado.i().cuenta("panal") == antes)
 		return
 	_ok("Sellado, sin papel ni apertura por acción", cf.es_cerrado and not cf.abrir() and cf.papel == null)
 	var flecha := Hechizo.new()

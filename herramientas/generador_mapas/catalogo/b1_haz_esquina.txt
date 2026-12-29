@@ -1,41 +1,36 @@
 ; catalogo b1_haz_esquina
-; titulo Las tres antorchas de la esquina
+; titulo Las antorchas de la esquina
 ; tipo premio
-; necesita fuego+haz+rebote
+; necesita fuego+haz+rebote | fuego+haz+raido | fuego+flecha+raido
 ; papel combina haz
 ; validacion pendiente
 ; pide fuego, haz y rebote
 ; resuelto cofre.abierto
 ; bioma bosque
 ; espejo no
-;  Pablo, 26/12/2026: «De tiro con rebote haría otra variante con haz». La sala del tiro de rebote (lámina 06) con tres antorchas de pared en un muro en escalera, donde pasa el haz al salir de
-;  la pared del fondo. Se apagan al segundo (`dura=1`): la flecha enciende una; el haz con rebote, las tres de una pasada. El tótem cuenta las que arden.
-;  Se ven por la ventana (murete bajo: no se pasa a pie, la llama pasa por encima). El haz con rebote no es una receta: el haz hereda los glifos (`HechizoVivo.HAZ_HEREDA_GLIFOS`).
-;  Antorchas de pared y no braseros: un brasero de pie es un cuerpo y para el haz. Barrido de rayos (26/12): con rebote sale desde diez casillas, con 6-8° de margen en las mejores; directo, no sale.
-;  La nota dice la idea de la sala: el glifo vale para cualquier forma. Puesta en el Bosque 01 como sala opcional (Pablo, 26/12), bajo «El paso al segundo bosque»; no quita `b1_doble_rebote`.
+;  Pablo, 26/12/2026: «De tiro con rebote haría otra variante con haz». El haz con rebote no es una receta: el haz hereda los glifos (`HechizoVivo.HAZ_HEREDA_GLIFOS`), y la nota lo dice.
+;  29/12/2026: rehecha para el haz de 2 casillas (tanda haz_dos_casillas; Pablo: «Monta las dos»). Antes, tres antorchas en escalera; ahora, dos en un nicho estrecho tras un murete.
+;  Se apagan al segundo (`dura=1`). El haz recto prende la primera y se queda corto; torcido contra la pared del nicho, con rebote, pasa por las dos. Con Pulso también sale, y más fácil.
+;  Antorchas de pared y no braseros: un brasero de pie es un cuerpo y para el haz. Se ven por la ventana (murete bajo: no se pasa a pie, la llama pasa por encima).
+;  Sala opcional del Bosque 01 (Pablo, 26/12), bajo «El paso al segundo bosque»; no quita `b1_doble_rebote`.
 ; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe fuego 6:-1 con linea_x+rebote desde 2:2 | espera luces todos | max 3 | abre cofre
-; prueba solucion B: golpe fuego 5:0 con linea_x+rebote desde 3:2 | espera luces todos | max 3
-; prueba solucion C: golpe fuego 8:-3 con linea_x+rebote desde 3:1 | espera luces todos | max 3
-; prueba solucion D: golpe fuego 5:0 con linea_x+rebote desde 2:3 | espera luces todos | max 3
-; prueba nada: nunca luces todos | durante 3
-; prueba nada_haz_sin_rebote: golpe fuego 6:-1 con linea_x+linea_x desde 2:2 | nunca luces todos | durante 2
-; prueba nada_haz_directo: golpe fuego bc con linea_x+linea_x+linea_x desde 3:1 | nunca luces todos | durante 2
-; prueba nada_flecha_rebote: golpe fuego 6:-1 con flecha+rebote desde 2:2 | nunca luces todos | durante 3
-; prueba nada_flechas_ventana: golpe fuego ba con flecha desde 3:1 | reposo 0.6 | golpe fuego bb con flecha desde 3:1 | reposo 0.6 | golpe fuego bc con flecha+flecha desde 3:1 | nunca luces todos | durante 3
+; prueba solucion A: golpe fuego 8:4 con linea_x+rebote desde 3:2 | espera luces todos | max 3 | abre cofre
+; prueba solucion B: golpe fuego 5:2 con linea_x+raido desde 3:2 | espera luces todos | max 3
+; prueba solucion C: golpe fuego 5:2 con flecha+raido desde 1:2 | espera luces todos | max 3
+; prueba solucion D: golpe fuego 9:4 con linea_x+rebote desde 2:2 | espera luces todos | max 3
+; prueba nada_haz: golpe fuego 6:2 con linea_x+linea_x+linea_x desde 3:2 | nunca luces todos | durante 2
+; prueba nada_flecha_rebote: golpe fuego 8:4 con flecha+rebote desde 3:2 | nunca luces todos | durante 2
+; prueba nada_cofre: nunca cofre cerrado | durante 4
 ##########
-#....T####
-#.....T###
-#...#..T##
-#...#...##
+#...######
+#....TT###
+#...######
 #...######
 ..........
 ; muros_ruina 4 0 9 5
-; pieza mv0 decorado 4 1 modelo=ss_wall_dmg_02 giro=-90 bajo=si
-; pieza mv1 decorado 4 2 modelo=ss_wall_dmg_02 giro=-90 bajo=si
-; pieza ba brasero 5 1 dura=1 modelo=pared
+; pieza mv0 decorado 4 2 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza ba brasero 5 2 dura=1 modelo=pared
 ; pieza bb brasero 6 2 dura=1 modelo=pared
-; pieza bc brasero 7 3 dura=1 modelo=pared
-; pieza luces contador 3 5 de=5,1+6,2+7,3 modelo=totem
+; pieza luces contador 3 5 de=5,2+6,2 modelo=totem
 ; pieza nota nota 1 3 titulo=Apunte_entre_las_piedras texto=La_flecha_no_sabe_rebotar:_lo_sabe_el_glifo_que_le_escribes._/_Escríbeselo_al_haz_y_rebotará_también._Cambia_la_forma;_lo_escrito_se_queda.
 ; pieza cofre cofre 1 1 aparece_si=luces.todos abierto=$NIVEL.$ID.cofre da=oro:60+pocion:1

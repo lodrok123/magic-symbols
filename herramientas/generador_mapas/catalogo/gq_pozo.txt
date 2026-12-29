@@ -11,11 +11,11 @@
 ; alternativa A Quemar la soga: el tablero cae, tapa el desagüe y el caño basta.
 ; alternativa B Dejarla abierta y echar más agua de la que se pierde.
 ; prueba solucion A: golpe fuego tapa con flecha desde 7:7 | espera tapa cerrada | golpe agua embudo con flecha desde 4:7 | espera tablas a_ras | espera rj abierta | max 40 | cruza 5:8 a 5:3 | abre cofre
-; prueba solucion B: golpe agua embudo con flecha desde 4:7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 2 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 2 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | espera tablas a_ras | espera rj abierta | max 20 | cruza 5:8 a 5:3 | abre cofre
+; prueba solucion B: golpe agua embudo con flecha desde 4:7 | golpe agua 5:5 con linea_x+linea_x+linea_x desde 5:7 sostener 2.9 | reposo 2 | golpe agua 5:5 con linea_x+linea_x+linea_x desde 5:7 sostener 2.9 | reposo 2 | golpe agua 5:5 con linea_x+linea_x+linea_x desde 5:7 sostener 2.9 | espera tablas a_ras | espera rj abierta | max 20 | cruza 5:8 a 5:3 | abre cofre
 ; prueba nada: nunca tablas a_ras | durante 6
 ; prueba nada_solo_cano: golpe agua embudo con flecha desde 4:7 | nunca tablas a_ras | durante 30
 ; prueba nada_solo_tapa: golpe fuego tapa con flecha desde 7:7 | nunca tablas a_ras | durante 10
-; prueba nada_solo_haz: golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 0.7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | reposo 0.7 | golpe agua 5:5 con linea_x+linea_x desde 5:7 sostener 2.9 | nunca rj abierta | durante 3
+; prueba nada_solo_haz: golpe agua 5:5 con linea_x+linea_x+linea_x desde 5:7 sostener 2.9 | reposo 0.7 | golpe agua 5:5 con linea_x+linea_x+linea_x desde 5:7 sostener 2.9 | reposo 0.7 | golpe agua 5:5 con linea_x+linea_x+linea_x desde 5:7 sostener 2.9 | nunca rj abierta | durante 3
 ###########
 #####.#####
 #####R#####

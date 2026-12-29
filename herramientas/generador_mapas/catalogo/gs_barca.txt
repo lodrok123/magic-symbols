@@ -12,7 +12,7 @@
 ; alternativa B Echar el agua uno mismo con un haz sostenido.
 ; alternativa C Echarla con varios muros de agua.
 ; prueba solucion A: golpe agua pila con flecha desde 3:5 | espera balsa atracada | espera alcanzable cofre | max 40 | abre cofre
-; prueba solucion B: golpe agua 4:3 con linea_x desde 4:6 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30
+; prueba solucion B: golpe agua 4:3 con linea_x desde 4:5 sostener 2.9 | espera balsa a_flote | espera balsa atracada | espera alcanzable cofre | max 30
 ; prueba solucion C: golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | reposo 1.5 | golpe agua 4:3 con linea_z+linea_z+linea_z desde 4:4 | espera balsa atracada | espera alcanzable cofre | max 30
 ; prueba nada: nunca alcanzable cofre | durante 8
 ; prueba nada_poca: golpe agua 4:3 con flecha desde 4:6 | nunca balsa a_flote | durante 8

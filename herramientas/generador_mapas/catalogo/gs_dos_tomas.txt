@@ -8,9 +8,9 @@
 ; validacion pendiente
 ; resuelto rj.abierta
 ; diseno 22/12/2026 · Gondemunde, subniveles (Torre de Hedra). Las dos tomas del depósito se abrían a la vez, entre dos personas. Ahora solo estás tú. Abandono: atascado. Agua: haz (atravesar). Lo escribe herramientas/montar_gondemunde.py.
-; alternativa A Ponerse a un lado y atravesar las dos con un solo haz.
+; alternativa A Ponerse en medio y mojar una con cada haz, seguidos (29/12, haz de 2 casillas: uno solo ya no atraviesa las dos; pide dos páginas, la toma dura 0,9 s).
 ; alternativa B Un muro de agua tan ancho que moje las dos.
-; prueba solucion A: golpe agua tb con linea_x desde 2:4 | espera rj abierta | max 5 | reposo 2 | cruza 4:6 a 4:1
+; prueba solucion A: golpe agua ta con linea_x desde 4:4 | golpe agua tb con linea_x desde 4:4 | espera rj abierta | max 5 | reposo 2 | cruza 4:6 a 4:1
 ; prueba solucion B: golpe agua 4:4 con linea_z+linea_z+linea_z desde 4:5 | espera rj abierta | max 4
 ; prueba nada: nunca rj abierta | durante 4
 ; prueba nada_seguidas: golpe agua ta con flecha desde 3:6 | reposo 1.4 | golpe agua tb con flecha desde 5:6 | nunca rj abierta | durante 4

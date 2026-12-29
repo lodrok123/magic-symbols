@@ -1,6 +1,6 @@
 extends Node
-## 27/12/2026 · EL INTERRUPTOR DEL NIVEL DE PRUEBA PtHazCorto. El haz corto con daño sostenido (`Hechizo.HAZ_CORTO`) y el guerrero que corre (`Combate3D.GUERRERO_CORRE`) vienen apagados de
-## serie; este nodo los ENCIENDE mientras el nivel está cargado y al salir los deja como estaban. Alt+F10 alterna SOLO el haz (el guerrero sigue corriendo en los dos casos, para comparar el haz
+## 27/12/2026 · EL INTERRUPTOR DEL NIVEL DE PRUEBA PtHazCorto. El haz corto con daño sostenido (`Hechizo.HAZ_CORTO`) y el guerrero que corre (`Combate3D.GUERRERO_CORRE`) venían apagados de
+## serie (el haz, encendido desde el 29/12); este nodo los ENCIENDE mientras el nivel está cargado y al salir los deja como estaban. Alt+F10 alterna SOLO el haz (el guerrero sigue corriendo en los dos casos, para comparar el haz
 ## en igualdad); un rótulo abajo a la izquierda dice cuál se está jugando.
 ## Alt+F10 no pisa otra: F10 sola es de laboratorio (ver colisiones en `PlayLog`, capa de agua de la maqueta) y en el kit demo lo de ver colisiones no responde; aquí el evento se da por gestionado
 ## antes de que llegue a ellas. Cogidas: Alt+F7, Alt+F8, Alt+F9, Alt+F11, Ctrl+F6, F7 y F8.

@@ -40,7 +40,7 @@ func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	var antes: Array = Haz.valores()
-	_ok("0 antes de cargar, los dos interruptores apagados de serie", antes == [false, false])
+	_ok("0 antes de cargar, el haz de 2 casillas encendido de serie (Pablo, 29/12) y el guerrero que corre, apagado", antes == [true, false], str(antes))
 	await cargar(RUTA, true)
 	if maqueta == null or lanzador == null:
 		return

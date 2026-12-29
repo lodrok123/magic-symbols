@@ -20,7 +20,9 @@ func _escenario() -> void:
 						if x == 4:
 							_ok("Una sola cuerda no basta",not lab.z.nodo("cats1_puente").tendido)
 				else:
-					_ok("Haz",await _lanzar_sostenido("fuego",["linea_x"],o+Vector2i(7,4),o+Vector2i(3,4),2.6))
+					for x in [4,7]:      # 29/12/2026: el haz llega a 2 casillas y las cuerdas están a 3; un haz para cada una
+						_ok("Haz",await _lanzar_sostenido("fuego",["linea_x"],o+Vector2i(x,4),o+Vector2i(x-1,4),2.6))
+						await avanzar_s(2.0)
 				await avanzar_s(5)
 				_ok("Puente tendido",z._cumple("cats1_puente","tendido"))
 			2:
@@ -87,7 +89,7 @@ func _escenario() -> void:
 						if z._cumple("cats5_nivel","alcanzado"):
 							break
 				else:
-					_ok("Doble haz",await _lanzar_sostenido("agua",["linea_x","linea_x"],o+Vector2i(7,4),o+Vector2i(7,6),2.8))
+					_ok("Triple haz",await _lanzar_sostenido("agua",["linea_x","linea_x","linea_x"],o+Vector2i(7,4),o+Vector2i(7,6),2.8))
 				await avanzar_s(12)
 				_ok("Pozo lleno",z._cumple("cats5_nivel","alcanzado"))
 			6:

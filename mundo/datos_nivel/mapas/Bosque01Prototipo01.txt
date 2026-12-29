@@ -9,10 +9,10 @@
 #####.........#..W.......#####........##
 #####.........#..........g...g........##
 #####g#########..........#####.#########
-##............#..........#####....T#####
-##.##########.#..........#####.....T####
-##.#....#.T##.#..........#####...#..T###
-##.#....#..##.#..........#####...#...###
+##............#..........#####...#######
+##.##########.#..........#####....TT####
+##.#....#.T##.#..........#####...#######
+##.#....#..##.#..........#####...#######
 ##.#.......##.#..........#####...#######
 ##.#....#..##.#.....A....###############
 ##.#....#..##.##g#######################
@@ -60,7 +60,7 @@
 #####.........###...###.#####g##########
 #####.........##.....##.#...........####
 #####.........#.......#.#.#########.####
-#####.........#.......#.#.....TTTT..####
+#####.........#.......#.#....TT.TT..####
 #####.........##.....##.#...........####
 ######..................#...........####
 #######.................#...........####
@@ -156,12 +156,12 @@
 ; pieza cats10_premio cofre 14 28 modelo=raro aparece_si=flag.bosque01prototipo01.cats10.lugar.hecho abierto=bosque01prototipo01.cats10.lugar.premio da=resina:2
 ; pieza cats1_zb seto 29 77 rebrota=cats1
 ; pieza cats1_za seto 29 78 rebrota=cats1
-; pieza cats3_bt1 brasero 33 62 dura=2 modelo=pared
-; pieza cats3_bt2 brasero 32 62 dura=2 modelo=pared
-; pieza cats3_bt3 brasero 31 62 dura=2 modelo=pared
-; pieza cats3_bt4 brasero 30 62 dura=2 modelo=pared
-; pieza cats3_luces contador 28 63 de=33,62+32,62+31,62+30,62 modelo=totem
-; pieza cats3_cofre cofre 27 62 modelo=epico aparece_si=cats3_luces.todos abierto=bosque01prototipo01.cats3.cofre da=fragmento_savia:1
+; pieza cats3_bt1 brasero 33 62 dura=3 modelo=pared
+; pieza cats3_bt2 brasero 32 62 dura=3 modelo=pared
+; pieza cats3_bt3 brasero 30 62 dura=3 modelo=pared
+; pieza cats3_bt4 brasero 29 62 dura=3 modelo=pared
+; pieza cats3_luces contador 27 63 de=33,62+32,62+30,62+29,62 modelo=totem
+; pieza cats3_cofre cofre 26 62 modelo=epico aparece_si=cats3_luces.todos abierto=bosque01prototipo01.cats3.cofre da=fragmento_savia:1
 ; muros_ruina 26 61 34 61
 ; pieza cats5_fita_a decorado 16 60 modelo=roca_est_musgo_0 giro=30 escala=1.3
 ; pieza cats5_fita_b decorado 20 60 modelo=roca_est_musgo_4 giro=-30 escala=1.3
@@ -263,12 +263,10 @@
 ; pieza cats21_ba barril 27 36
 ; 26/12 (Pablo: «ponla como una sala opcional en bosque añadiendo esa filosofía»): Las tres antorchas de la esquina (b1_haz_esquina). Se entra desde El paso al segundo bosque; no cierra nada.
 ; muros_ruina 31 10 38 15
-; pieza cats22_mv0 decorado 33 11 modelo=ss_wall_dmg_02 giro=-90 bajo=si
-; pieza cats22_mv1 decorado 33 12 modelo=ss_wall_dmg_02 giro=-90 bajo=si
-; pieza cats22_ba brasero 34 11 dura=1 modelo=pared
+; pieza cats22_mv0 decorado 33 12 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza cats22_ba brasero 34 12 dura=1 modelo=pared
 ; pieza cats22_bb brasero 35 12 dura=1 modelo=pared
-; pieza cats22_bc brasero 36 13 dura=1 modelo=pared
-; pieza cats22_luces contador 32 15 de=34,11+35,12+36,13 modelo=totem
+; pieza cats22_luces contador 32 15 de=34,12+35,12 modelo=totem
 ; puzle cats22_marca cuando=cats22_luces.todos hace=flag.poner(bosque01prototipo01.cats22.hecho)
 ; pieza cats22_cofre cofre 30 15 aparece_si=flag.bosque01prototipo01.cats22.hecho abierto=bosque01prototipo01.cats22.cofre da=oro:60+pocion:1
 ; pieza cats22_nota nota 30 13 titulo=Apunte_entre_las_piedras flag=bosque01prototipo01.cats22.nota texto=La_flecha_no_sabe_rebotar:_lo_sabe_el_glifo_que_le_escribes._/_Escríbeselo_al_haz_y_rebotará_también._Cambia_la_forma;_lo_escrito_se_queda.

@@ -53,8 +53,8 @@ func _pelear(v: Node, flag: String, elem: String, glifos: Array, max_s: float) -
 		for e in _vivos(v):
 			if cerca == null or (e as Node3D).global_position.distance_to(jugador.global_position) < cerca.global_position.distance_to(jugador.global_position):
 				cerca = e as Combate3D
-		if cerca != null and cerca.global_position.distance_to(jugador.global_position) > 4.5 * Terreno3D.casilla:
-			var c: Vector2i = Terreno3D.celda_de(cerca.global_position) + Vector2i(0, 3)      # el arquero no se acerca: hay que ir a por él
+		if cerca != null and cerca.global_position.distance_to(jugador.global_position) > (2.2 if glifos.has("linea_x") else 4.5) * Terreno3D.casilla:
+			var c: Vector2i = Terreno3D.celda_de(cerca.global_position) + Vector2i(0, 2 if glifos.has("linea_x") else 3)      # el arquero no se acerca: hay que ir a por él (29/12/2026: con el haz, a 2 casillas)
 			if not Terreno3D.bloqueada(c) and Terreno3D.agua_sim.profundidad_casilla(c) < 0.2:
 				colocar_jugador(c)
 				await avanzar(3)

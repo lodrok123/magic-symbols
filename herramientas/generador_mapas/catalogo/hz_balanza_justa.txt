@@ -16,10 +16,10 @@
 ;  La reja la abre la balanza cuando los platillos pesan lo mismo ± 0,3 (`justa=0.3`) y la cierra si se desequilibra. El haz de agua sostenido llena la tinaja (llena pesa 3 en 3 s): hay que SOLTAR
 ;  hacia los 2 s (tinaja a 2/3). Si te pasas, una flecha de fuego evapora un tercio de la tinaja (`PesoColgante3D.EVAPORA`).
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe agua bz con linea_x desde 2:5 sostener 2.0 | espera rj abierta | max 4
-; prueba solucion B_arreglo: golpe agua bz con linea_x desde 2:5 sostener 2.9 | reposo 1.0 | golpe fuego bz con flecha desde 2:5 | espera rj abierta | max 4
-; prueba nada_pasarse: golpe agua bz con linea_x desde 2:5 sostener 2.9 | reposo 1.0 | nunca rj abierta | durante 4
-; prueba nada_poco: golpe agua bz con linea_x desde 2:5 sostener 0.8 | nunca rj abierta | durante 4
+; prueba solucion A: golpe agua bz con linea_x desde 2:4 sostener 2.0 | espera rj abierta | max 4
+; prueba solucion B_arreglo: golpe agua bz con linea_x desde 2:4 sostener 2.9 | reposo 1.0 | golpe fuego bz con flecha desde 2:4 | espera rj abierta | max 4
+; prueba nada_pasarse: golpe agua bz con linea_x desde 2:4 sostener 2.9 | reposo 1.0 | nunca rj abierta | durante 4
+; prueba nada_poco: golpe agua bz con linea_x desde 2:4 sostener 0.8 | nunca rj abierta | durante 4
 ###R####
 ........
 ........

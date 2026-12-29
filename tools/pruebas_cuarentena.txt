@@ -10,7 +10,7 @@
 escenario_lab_geometrias ; MS-1069 ; al laboratorio de geometrías le falta el carril «suelo» (laboratorios/lab_geometrias_3d.gd:30-45). Solo afecta al laboratorio
 escenario_playtest_eow ; MS-1069 ; en el laboratorio de playtest la tecla M guarda y además abre el mapa, que pausa el juego (lab_playtest_eow_3d.gd:843-863)
 escenario_puzles_fuego_nuevos_muro ; MS-1068 ; el barril en diagonal rompe el muro: explota a 1,59 u y la regla deja solo 3 cm de margen (objetos/barril_3d.gd:631-638)
-prueba_bosque01_haz_esquina ; MS-1068 ; sala de las tres antorchas (cats22): desde (31,12) hacia (35,9) el haz con rebote se queda a 15 cm de la tercera, en la esquina de (36,12); con 3° de giro llega. Su rama la probó sin el pack de muros. Los otros tres tiros valen
+prueba_puzles_concepto ; MS-1122 ; concepto 8 del laboratorio (fuera de la ruta): sus dos pilas están a 1 y 3 casillas y el haz llega a 2 desde el 29/12
 escenario_sintesis ; MS-1066 ; la jugadora no puede ponerse tres prendas bordadas (capa de escarcha, túnica de salamandra, capucha de musgo): pj_equipo.gd:25-27 las toma por prendas del cuerpo antiguo
 prueba_afinidades ; MS-1066 ; el ámbar no está en ningún perfil de nucleo/afinidades.gd: echarlo a la síntesis no aporta nada. Ojo: esta prueba escribe docs/SINTESIS_ELEMENTAL.md
 prueba_asistencia ; MS-1065 ; la asistencia del gesto ya no reconoce la flecha al 60 %: nucleo/gesture_assist.gd no se reajustó a los trazos regrabados (8/12)
@@ -33,7 +33,7 @@ prueba_recetas_lanzables ; MS-1066 ; el odre de rocío no se puede lanzar: nucle
 prueba_rf01_inspector ; MS-1066 ; el inspector no consulta la tabla de reacciones (reactivo_reaccion.gd:56-71) y dice otra cosa que lo que pasa (seto + agua)
 prueba_ruinas_glifos ; MS-1062 ; RuinasGlifos pide 7 glifos y el primer libro tiene tope 6 (lanzador_datos.gd:125), así que Buscar no se puede usar. La decisión del 22/12 dice que los glifos conocidos no tienen tope
 prueba_soluciones_ruinas ; MS-1069 ; fallo del comprobador: comprobar_puzles_agua.gd:606-611 reserva la palabra «trampa» y la plantilla rg_pasillo_prestado tiene una pieza con ese nombre. La solución A, sin localizar
-prueba_textos_objetos ; MS-1066 ; faltan textos de objetos en nucleo/textos_objetos.gd (ámbar, huevo, odre de rocío, varios orbes…) y el texto del haz está anticuado (l.144 y 146)
+prueba_textos_objetos ; MS-1066 ; faltan textos de objetos en nucleo/textos_objetos.gd (ámbar, huevo, odre de rocío, varios orbes…)
 prueba_tierra_losa ; MS-1065 ; la losa de tierra viaja pero deja atrás a la jugadora: magia/losa_montada.gd:81-85 exige la misma casilla y el retroceso del lanzamiento la saca de ella
 
 # ====================================================================================================

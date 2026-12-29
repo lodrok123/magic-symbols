@@ -1,7 +1,7 @@
 ; catalogo gs_acequia
 ; titulo La acequia tapiada
 ; tipo premio
-; necesita agua+flecha+rebote | agua+haz | fuego+muro
+; necesita agua+flecha+rebote | fuego+muro
 ; bioma ruinas
 ; espejo no
 ; solo_mano si
@@ -9,8 +9,7 @@
 ; resuelto pila.activo
 ; diseno 22/12/2026 · Gondemunde, subniveles (Prisión Moura). Al hacer las celdas tapiaron la toma de agua. Queda una pared rota, y las raíces han cerrado el paso de servicio: si no arden todas a la vez, rebrotan. Abandono: tapiado. Agua: rebote. Lo escribe herramientas/montar_gondemunde.py.
 ; alternativa A Por el hueco de la pared rota, el agua rebota en el fondo y entra en la pila.
-; alternativa B Un haz de agua en diagonal por la pared rota.
-; alternativa C Quemar las dos raíces a la vez con un muro de fuego y entrar a mojarla.
+; alternativa B Quemar las dos raíces a la vez con un muro de fuego y entrar a mojarla.
 ; prueba solucion A: golpe agua 6:5 con flecha+rebote desde 4:2 | espera pila activo | max 6 | abre cofre
 ; prueba solucion B: golpe fuego 7:6 con linea_z+linea_z+linea_z desde 7:7 | espera ra consumido | espera rb consumido | max 8 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre
 ; prueba nada: nunca pila activo | durante 5

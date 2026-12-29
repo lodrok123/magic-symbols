@@ -107,8 +107,8 @@ static var HAZ_SOSTENIDO_TINTA_S: float = 0.5       ## fracción del coste de la
 static var HAZ_SOSTENIDO_MAX_S: float = 3.0         ## s de sostén como máximo; luego se corta
 static var HAZ_SOSTENIDO_PASO_S: float = 0.25       ## s entre un dibujo del haz y el siguiente (el VFX no se actualiza en sitio: cada paso lo vuelve a emitir con el largo nuevo)
 ## 27/12/2026 (Pablo: la flecha es la solución a distancia, el haz es de corto alcance con daño sostenido y el muro la defensa; «reduciría el haz a la mitad de lo que está ahora, al igual que sus
-## incrementos»). APAGADO DE SERIE: con `HAZ_CORTO` apagado nada cambia. SOLO acorta el haz de la jugadora (`haz_de_jugadora`): la trampa dragón, el aliento del jefe y demás haces ajenos, como siempre.
-static var HAZ_CORTO: bool = false                   ## el interruptor
+## incrementos»). 29/12/2026 (Pablo: «2 casillas»): ENCENDIDO DE SERIE; apagado, el haz de 4 casillas de antes. SOLO acorta el haz de la jugadora (`haz_de_jugadora`): la trampa dragón, el aliento del jefe y demás haces ajenos, como siempre.
+static var HAZ_CORTO: bool = true                    ## el interruptor
 static var HAZ_CORTO_FACTOR: float = 0.5             ## multiplica la base, el incremento por ᛁ y el tope del alcance (y `HAZ_SOSTENIDO_MAX`)
 static var HAZ_DANO_SOSTENIDO_S: float = 12.0        ## puntos por segundo que reciben los enemigos dentro del haz mientras se sostiene, con una ᛁ
 static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO de efecto de cada ᛁ de más (`HAZ_CALOR_POR_GLIFO`) en todo lo que el haz acumula al sostenerlo (daño, calor, agua): ×1 · ×1,5 · ×2 (`mult_efecto_haz`)

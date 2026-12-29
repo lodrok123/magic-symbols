@@ -71,7 +71,7 @@ func _escenario() -> void:
 	await cargar(RUTA, true)
 	if maqueta == null or lanzador == null:
 		return
-	_ok("1 la sala enciende el chorro corto y mantenido", Hechizo.HAZ_CORTO and Hechizo.HAZ_MANTENIDO and haz_antes == [false, false], str(haz_antes))
+	_ok("1 la sala enciende el chorro corto y mantenido", Hechizo.HAZ_CORTO and Hechizo.HAZ_MANTENIDO and haz_antes == [true, false], str(haz_antes))
 	var z: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
 	_ok("1 el nodo Puzles no avisa de piezas malas", z != null and (z.avisos as Array).is_empty(), str(z.avisos) if z != null else "sin Puzles")
 	var nodo: Node = maqueta.get_node_or_null("Tapadera")

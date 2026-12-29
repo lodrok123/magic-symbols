@@ -39,7 +39,7 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 | Nivel | Sellos | Glifos de partida (`HECHIZOS_RUTA`) | Se gana allí |
 |---|---|---|---|
 | Cueva de Terra Fina | fuego | flecha | **haz**: tintero de la sala «La vena recta» (`haz_tintero`, 36,31); **muro**: cofre legendario de la sala «Las raíces de dos» (`cofre_m1`, 64,10), justo antes del Xigantón. Las dos son paso obligado (28/12). Tercer hueco: lo suelta el Xigantón al caer (28/12) |
-| Bosque 01 | (igual) | haz, muro, raido (los dos primeros, por si se abre el nivel suelto; el pulso no tiene cofre decidido) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`). Opcional (26/12): Las tres antorchas de la esquina (`cats22`), bajo «El paso al segundo bosque»; se resuelve con fuego + haz + rebote |
+| Bosque 01 | (igual) | haz, muro, raido (los dos primeros, por si se abre el nivel suelto; el pulso no tiene cofre decidido) | **rebote**: cofre legendario de la laxe del laberinto (`cats10_cofre`). Opcional (26/12): Las antorchas de la esquina (`cats22`; dos desde el 29/12), bajo «El paso al segundo bosque»; se resuelve con fuego + haz + rebote |
 | Bosque 02 | (igual) | (igual) | **buscar**: cofre legendario del claro de la entrada (`b2_cofre_buscar`, casilla 5,26) |
 | Bosque 03 | (igual) | (igual) | **suelo**: cofre legendario de la llegada (`b3_cofre_suelo`, 70,35 de `PuestoLeonardo`); **Carga**: cofre legendario junto a la puerta de la casa (20,11) |
 | Cueva del Canouro | (igual) | (igual) | El **Brazal del Resguardo**, tras vencer al Canouro (`escenas/canouro_desenlace.gd`) |

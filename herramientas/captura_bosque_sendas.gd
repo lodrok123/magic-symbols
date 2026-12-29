@@ -80,11 +80,14 @@ func _escenario() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_jpg(DIR+"libre.jpg",.96)
 	lab.ver_tramo(11)
-	colocar_jugador(Vector2i(29,62))
+	colocar_jugador(Vector2i(31,62))
 	maqueta._camara_salto = true
 	await avanzar(12)
 	lanzador.tinta.actual = lanzador.tinta.maxima
-	_ok("Haz lanzado",lanzar_a_celda("fuego",["linea_x","linea_x"],Vector2i(33,62),Vector2i(29,62)))
+	# 29/12: haz de 2 casillas, dos antorchas a cada lado del hueco
+	_ok("Haz lanzado",lanzar_a_celda("fuego",["linea_x"],Vector2i(33,62),Vector2i(31,62)))
+	await avanzar_s(1.0)
+	_ok("Segundo haz lanzado",lanzar_a_celda("fuego",["linea_x"],Vector2i(29,62),Vector2i(31,62)))
 	var encendido := false
 	for k in 100:
 		await process_frame

@@ -428,7 +428,7 @@ func _prision() -> void:
 	_ok("2.b.8 el pulso cruza bajo los barrotes: corre el ramal norte", await _esperar(func(): return _flag("gondprision.gs_caneria.ramal"), 5.0))
 	# Ala oeste: el paso inundado (se llena hasta que flotan las tablas) y la acequia tapiada.
 	var tb: Node3D = _pza("gs_desague", "tablas") as Node3D
-	await _haz("agua", ["linea_x"], _en("gs_desague", 3, 6), Vector3(0, 0, -1), 2.5, tb)
+	await _haz("agua", ["linea_x"], _en("gs_desague", 3, 5), Vector3(0, 0, -1), 2.5, tb)      # 29/12/2026: el haz llega a 2 casillas
 	_ok("2.b.9 con más agua las tablas del paso inundado quedan a ras", await _esperar(func(): return bool(_pza("gs_desague", "tablas").get("a_ras")), 8.0))
 	await _golpe("agua", ["flecha", "rebote"], _en("gs_acequia", 6, 5), _en("gs_acequia", 4, 2))
 	_ok("2.b.10 la flecha que rebota llena la pila: corre el ramal oeste", await _esperar(func(): return _flag("gondprision.gs_acequia.ramal"), 5.0))
@@ -501,7 +501,7 @@ func _fuego_a_las_zarzas(za: Node3D, zb: Node3D) -> void:
 	var ca: Vector2i = Terreno3D.celda_de(za.global_position)
 	var cb: Vector2i = Terreno3D.celda_de(zb.global_position)
 	# Un haz de fuego (una raya) a lo largo de la franja: de una punta, hacia la otra.
-	var desde: Vector2i = Vector2i(ca.x, ca.y - 2) if ca.y < cb.y else Vector2i(ca.x, ca.y + 2)
+	var desde: Vector2i = Vector2i(ca.x, ca.y - 1) if ca.y < cb.y else Vector2i(ca.x, ca.y + 1)      # 29/12/2026: pegada a la primera; el haz llega a 2 casillas
 	var dir: Vector3 = Vector3(0, 0, 1) if ca.y < cb.y else Vector3(0, 0, -1)
 	var salio: bool = await _haz("fuego", ["linea_x"], desde, dir, 0.8)
 	_ok("2.c.f el haz de fuego sale", salio)
@@ -587,7 +587,7 @@ func _casas() -> void:
 			await avanzar_s(9.0)          # 23/12 (Pablo se quedó encerrado): la pila se seca a los 5 s y la reja sigue arriba
 			_ok("7.forja cruzado el umbral, la reja no vuelve a bajar", bool(rjf.get("abierta")) and _flag("gondcasas.gs_forja.puerta"))
 		elif id == "aljibero":
-			await _haz("agua", ["linea_x"], _en("gs_cubo", 4, 5), Vector3(-1, 0, -0.5), 2.4, _pza("gs_cubo", "cb") as Node3D)
+			await _haz("agua", ["linea_x"], _en("gs_cubo", 3, 5), Vector3(-1, 0, -0.5), 2.4, _pza("gs_cubo", "cb") as Node3D)
 			_ok("7.aljibero el cubo lleno levanta la reja", await _esperar(func(): return bool(_pza("gs_cubo", "rj").get("abierta")), 6.0))
 		elif id == "carbonera":
 			await _golpe("agua", ["flecha"], _pza("gs_carbonera", "brasa").get("celda"), _en("gs_carbonera", 4, 6))

@@ -30324,8 +30324,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_wall_02_31_10" type="Node3D" parent="Borde" unique_id=373746982 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 73.024994, 1.035, 24.15)
+[node name="ss_wall_02_31_10" type="Node3D" parent="Borde" unique_id=1817741875 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 73.024994, 1.035, 24.15)
 metadata/id = "ss_wall_02"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30335,8 +30335,8 @@ metadata/pieza_original = "SM_Wall_02"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
 
-[node name="ss_wall_01_corner_31_10" type="Node3D" parent="Borde" unique_id=1464524819 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.449997, 1.035, 24.15)
+[node name="ss_wall_01_corner_31_10" type="Node3D" parent="Borde" unique_id=1682189059 instance=ExtResource("33_4c5jq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.45, 1.035, 24.15)
 metadata/id = "ss_wall_01_corner"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30346,8 +30346,8 @@ metadata/pieza_original = "SM_Wall_01_Corner"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
 
-[node name="ss_sombra_base_31_10" type="Node3D" parent="Borde" unique_id=922614820 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.024994, 1.065, 24.295)
+[node name="ss_sombra_base_31_10" type="Node3D" parent="Borde" unique_id=106635675 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.024994, 1.0649999, 24.295)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30355,8 +30355,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_31_10_1" type="Node3D" parent="Borde" unique_id=12659754 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 73.024994, 1.065, 24.004999)
+[node name="ss_sombra_base_31_10_1" type="Node3D" parent="Borde" unique_id=372934168 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 73.024994, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30364,8 +30364,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_wall_04_32_10" type="Node3D" parent="Borde" unique_id=2122179633 instance=ExtResource("35_yd200")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 74.75, 1.035, 24.15)
+[node name="ss_wall_04_32_10" type="Node3D" parent="Borde" unique_id=837529081 instance=ExtResource("35_yd200")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 74.75, 1.035, 24.15)
 metadata/id = "ss_wall_04"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30375,8 +30375,8 @@ metadata/pieza_original = "SM_Wall_04"
 metadata/categoria = "muro"
 metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
 
-[node name="ss_sombra_base_32_10" type="Node3D" parent="Borde" unique_id=474938754 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.324997, 1.065, 24.295)
+[node name="ss_sombra_base_32_10" type="Node3D" parent="Borde" unique_id=593815777 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.325, 1.0649999, 24.295)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30384,8 +30384,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_32_10_1" type="Node3D" parent="Borde" unique_id=277726612 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 75.324997, 1.065, 24.004999)
+[node name="ss_sombra_base_32_10_1" type="Node3D" parent="Borde" unique_id=1987827944 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 75.325, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30393,8 +30393,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_32_10_2" type="Node3D" parent="Borde" unique_id=261316508 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 74.175003, 1.065, 24.004999)
+[node name="ss_sombra_base_32_10_2" type="Node3D" parent="Borde" unique_id=1175920460 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 74.175, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30402,8 +30402,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_32_10_3" type="Node3D" parent="Borde" unique_id=1055603732 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.175003, 1.065, 24.295)
+[node name="ss_sombra_base_32_10_3" type="Node3D" parent="Borde" unique_id=1921266990 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.175, 1.0649999, 24.295)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30411,7 +30411,7 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_wall_02_33_10" type="Node3D" parent="Borde" unique_id=849472017 instance=ExtResource("32_eu4gy")]
+[node name="ss_wall_02_33_10" type="Node3D" parent="Borde" unique_id=1972234533 instance=ExtResource("32_eu4gy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.625, 1.035, 24.15)
 metadata/id = "ss_wall_02"
 metadata/bloquea = true
@@ -30422,7 +30422,7 @@ metadata/pieza_original = "SM_Wall_02"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
 
-[node name="ss_wall_02_33_10_1" type="Node3D" parent="Borde" unique_id=730724286 instance=ExtResource("32_eu4gy")]
+[node name="ss_wall_02_33_10_1" type="Node3D" parent="Borde" unique_id=1631715626 instance=ExtResource("32_eu4gy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.475006, 1.035, 24.15)
 metadata/id = "ss_wall_02"
 metadata/bloquea = true
@@ -30433,8 +30433,8 @@ metadata/pieza_original = "SM_Wall_02"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
 
-[node name="ss_wall_02_33_10_2" type="Node3D" parent="Borde" unique_id=520680931 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.050003, 1.035, 24.725)
+[node name="ss_wall_02_33_10_2" type="Node3D" parent="Borde" unique_id=1319527586 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.05, 1.035, 24.725)
 metadata/id = "ss_wall_02"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30444,8 +30444,8 @@ metadata/pieza_original = "SM_Wall_02"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
 
-[node name="ss_wall_01_corner_33_10" type="Node3D" parent="Borde" unique_id=1338462935 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.050003, 1.035, 24.15)
+[node name="ss_wall_01_corner_33_10" type="Node3D" parent="Borde" unique_id=1742033181 instance=ExtResource("33_4c5jq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.05, 1.035, 24.15)
 metadata/id = "ss_wall_01_corner"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30455,8 +30455,8 @@ metadata/pieza_original = "SM_Wall_01_Corner"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
 
-[node name="ss_sombra_base_33_10" type="Node3D" parent="Borde" unique_id=2126545213 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.625, 1.065, 24.295)
+[node name="ss_sombra_base_33_10" type="Node3D" parent="Borde" unique_id=47594949 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 77.625, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30464,8 +30464,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_33_10_1" type="Node3D" parent="Borde" unique_id=1988389632 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 77.625, 1.065, 24.004999)
+[node name="ss_sombra_base_33_10_1" type="Node3D" parent="Borde" unique_id=1646040255 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 76.475006, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30473,8 +30473,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_33_10_2" type="Node3D" parent="Borde" unique_id=371926542 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 76.475006, 1.065, 24.004999)
+[node name="ss_sombra_base_33_10_2" type="Node3D" parent="Borde" unique_id=1018877975 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.475006, 1.0649999, 24.295)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30482,8 +30482,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_33_10_3" type="Node3D" parent="Borde" unique_id=751123948 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.475006, 1.065, 24.295)
+[node name="ss_sombra_base_33_10_3" type="Node3D" parent="Borde" unique_id=1157198771 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 76.90501, 1.0649999, 24.725)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30491,26 +30491,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_33_10_4" type="Node3D" parent="Borde" unique_id=628975768 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.195, 1.065, 24.725)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_33_10_5" type="Node3D" parent="Borde" unique_id=801064537 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 76.905006, 1.065, 24.725)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_04_34_10" type="Node3D" parent="Borde" unique_id=1531300109 instance=ExtResource("35_yd200")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.349998, 1.035, 24.15)
+[node name="ss_wall_04_34_10" type="Node3D" parent="Borde" unique_id=1760637846 instance=ExtResource("35_yd200")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.35, 1.035, 24.15)
 metadata/id = "ss_wall_04"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30520,8 +30502,8 @@ metadata/pieza_original = "SM_Wall_04"
 metadata/categoria = "muro"
 metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
 
-[node name="ss_sombra_base_34_10" type="Node3D" parent="Borde" unique_id=1741644585 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.924995, 1.065, 24.295)
+[node name="ss_sombra_base_34_10" type="Node3D" parent="Borde" unique_id=672024699 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 79.924995, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30529,8 +30511,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_34_10_1" type="Node3D" parent="Borde" unique_id=1100537189 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 79.924995, 1.065, 24.004999)
+[node name="ss_sombra_base_34_10_1" type="Node3D" parent="Borde" unique_id=238305543 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 78.775, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30538,106 +30520,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_34_10_2" type="Node3D" parent="Borde" unique_id=151093484 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 78.775002, 1.065, 24.004999)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_34_10_3" type="Node3D" parent="Borde" unique_id=1600166630 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.775002, 1.065, 24.295)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_02_35_10" type="Node3D" parent="Borde" unique_id=466734905 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 82.224998, 1.035, 24.15)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_02_35_10_1" type="Node3D" parent="Borde" unique_id=452562798 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 81.075005, 1.035, 24.15)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_02_35_10_2" type="Node3D" parent="Borde" unique_id=1242196904 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 81.650002, 1.035, 24.725)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_01_corner_35_10" type="Node3D" parent="Borde" unique_id=285258906 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.650002, 1.035, 24.15)
-metadata/id = "ss_wall_01_corner"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_01_Corner"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
-
-[node name="ss_sombra_base_35_10" type="Node3D" parent="Borde" unique_id=846444396 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 82.224998, 1.065, 24.004999)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_35_10_1" type="Node3D" parent="Borde" unique_id=811786229 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 81.075005, 1.065, 24.004999)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_35_10_2" type="Node3D" parent="Borde" unique_id=1211894555 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.075005, 1.065, 24.295)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_35_10_3" type="Node3D" parent="Borde" unique_id=799908069 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 81.505005, 1.065, 24.725)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_04_36_10" type="Node3D" parent="Borde" unique_id=2044138160 instance=ExtResource("35_yd200")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 83.949997, 1.035, 24.15)
+[node name="ss_wall_04_35_10" type="Node3D" parent="Borde" unique_id=718768549 instance=ExtResource("35_yd200")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 81.65, 1.035, 24.15)
 metadata/id = "ss_wall_04"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30647,37 +30531,8 @@ metadata/pieza_original = "SM_Wall_04"
 metadata/categoria = "muro"
 metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
 
-[node name="ss_sombra_base_36_10" type="Node3D" parent="Borde" unique_id=336464418 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 84.524994, 1.065, 24.004999)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_36_10_1" type="Node3D" parent="Borde" unique_id=356691042 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 83.375, 1.065, 24.004999)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_04_37_10" type="Node3D" parent="Borde" unique_id=1147645382 instance=ExtResource("35_yd200")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 86.25, 1.035, 24.15)
-metadata/id = "ss_wall_04"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_04"
-metadata/categoria = "muro"
-metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
-
-[node name="ss_wall_ledgedetail_04_37_10" type="Node3D" parent="Borde" unique_id=576083123 instance=ExtResource("36_tbbl8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.25, 2.555, 23.959999)
+[node name="ss_wall_ledgedetail_04_35_10" type="Node3D" parent="Borde" unique_id=1476338386 instance=ExtResource("36_tbbl8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.65, 2.5549998, 23.96)
 metadata/id = "ss_wall_ledgedetail_04"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30687,8 +30542,77 @@ metadata/pieza_original = "SM_Wall_LedgeDetail_04"
 metadata/categoria = "adorno"
 metadata/caja = AABB(-1.1500577, 0, -0.047110222, 2.300115, 0.160417, 0.094220445)
 
-[node name="ss_hangingivy_01_37_10" type="Node3D" parent="Borde" unique_id=1376766122 instance=ExtResource("37_oheyn")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 86.040001, 2.145, 23.805)
+[node name="ss_sombra_base_35_10" type="Node3D" parent="Borde" unique_id=1643290820 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 82.225, 1.0649999, 24.005)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_35_10_1" type="Node3D" parent="Borde" unique_id=130639818 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 81.075005, 1.0649999, 24.005)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_04_36_10" type="Node3D" parent="Borde" unique_id=713635882 instance=ExtResource("35_yd200")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 83.95, 1.035, 24.15)
+metadata/id = "ss_wall_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_04"
+metadata/categoria = "muro"
+metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
+
+[node name="ss_sombra_base_36_10" type="Node3D" parent="Borde" unique_id=1715066013 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 84.524994, 1.0649999, 24.005)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_36_10_1" type="Node3D" parent="Borde" unique_id=1363702486 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 83.375, 1.0649999, 24.005)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_04_37_10" type="Node3D" parent="Borde" unique_id=1293654848 instance=ExtResource("35_yd200")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 86.25, 1.035, 24.15)
+metadata/id = "ss_wall_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_04"
+metadata/categoria = "muro"
+metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
+
+[node name="ss_wall_ledgedetail_04_37_10" type="Node3D" parent="Borde" unique_id=1424622410 instance=ExtResource("36_tbbl8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.25, 2.5549998, 23.96)
+metadata/id = "ss_wall_ledgedetail_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_LedgeDetail_04"
+metadata/categoria = "adorno"
+metadata/caja = AABB(-1.1500577, 0, -0.047110222, 2.300115, 0.160417, 0.094220445)
+
+[node name="ss_hangingivy_01_37_10" type="Node3D" parent="Borde" unique_id=1616088412 instance=ExtResource("37_oheyn")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 86.04, 2.145, 23.805)
 metadata/id = "ss_hangingivy_01"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30698,8 +30622,8 @@ metadata/pieza_original = "SM_HangingIvy_01"
 metadata/categoria = "adorno"
 metadata/caja = AABB(-0.4289538, 0, -0.10239132, 0.85790753, 0.5865035, 0.20478263)
 
-[node name="ss_sombra_base_37_10" type="Node3D" parent="Borde" unique_id=795361892 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 86.824997, 1.065, 24.004999)
+[node name="ss_sombra_base_37_10" type="Node3D" parent="Borde" unique_id=169472931 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 86.825, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30707,8 +30631,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_37_10_1" type="Node3D" parent="Borde" unique_id=168197053 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 85.675003, 1.065, 24.004999)
+[node name="ss_sombra_base_37_10_1" type="Node3D" parent="Borde" unique_id=535970180 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 85.675, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30716,8 +30640,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_wall_02_38_10" type="Node3D" parent="Borde" unique_id=112220617 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 87.975006, 1.035, 24.15)
+[node name="ss_wall_02_38_10" type="Node3D" parent="Borde" unique_id=887433905 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 87.975006, 1.035, 24.15)
 metadata/id = "ss_wall_02"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30727,8 +30651,8 @@ metadata/pieza_original = "SM_Wall_02"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
 
-[node name="ss_wall_01_corner_38_10" type="Node3D" parent="Borde" unique_id=1782692130 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.550003, 1.035, 24.15)
+[node name="ss_wall_01_corner_38_10" type="Node3D" parent="Borde" unique_id=1844125307 instance=ExtResource("33_4c5jq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.55, 1.035, 24.15)
 metadata/id = "ss_wall_01_corner"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30738,8 +30662,8 @@ metadata/pieza_original = "SM_Wall_01_Corner"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
 
-[node name="ss_sombra_base_38_10" type="Node3D" parent="Borde" unique_id=124185066 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 87.975006, 1.065, 24.004999)
+[node name="ss_sombra_base_38_10" type="Node3D" parent="Borde" unique_id=1257392719 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 87.975006, 1.0649999, 24.005)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30747,8 +30671,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_wall_02_35_11" type="Node3D" parent="Borde" unique_id=568678947 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 82.224998, 1.035, 26.450001)
+[node name="ss_wall_02_33_11" type="Node3D" parent="Borde" unique_id=570120310 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.625, 1.035, 26.45)
 metadata/id = "ss_wall_02"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30758,8 +30682,8 @@ metadata/pieza_original = "SM_Wall_02"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
 
-[node name="ss_wall_02_35_11_1" type="Node3D" parent="Borde" unique_id=440645102 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 81.650002, 1.035, 25.875)
+[node name="ss_wall_02_33_11_1" type="Node3D" parent="Borde" unique_id=2105539938 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 77.05, 1.035, 27.025002)
 metadata/id = "ss_wall_02"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30769,8 +30693,19 @@ metadata/pieza_original = "SM_Wall_02"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
 
-[node name="ss_wall_01_corner_35_11" type="Node3D" parent="Borde" unique_id=1722473256 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.650002, 1.035, 26.450001)
+[node name="ss_wall_02_33_11_2" type="Node3D" parent="Borde" unique_id=672012903 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 77.05, 1.035, 25.875)
+metadata/id = "ss_wall_02"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_02"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
+
+[node name="ss_wall_01_corner_33_11" type="Node3D" parent="Borde" unique_id=1197938555 instance=ExtResource("33_4c5jq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.05, 1.035, 26.45)
 metadata/id = "ss_wall_01_corner"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30780,8 +30715,8 @@ metadata/pieza_original = "SM_Wall_01_Corner"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
 
-[node name="ss_sombra_base_35_11" type="Node3D" parent="Borde" unique_id=2111425972 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.224998, 1.065, 26.595001)
+[node name="ss_sombra_base_33_11" type="Node3D" parent="Borde" unique_id=480426675 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.625, 1.0649999, 26.595001)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30789,8 +30724,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_35_11_1" type="Node3D" parent="Borde" unique_id=1917161556 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 81.505005, 1.065, 25.875)
+[node name="ss_sombra_base_33_11_1" type="Node3D" parent="Borde" unique_id=1509291819 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.195, 1.0649999, 27.025002)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30798,41 +30733,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_wall_02_36_11" type="Node3D" parent="Borde" unique_id=979515301 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 83.375, 1.035, 26.450001)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_02_36_11_1" type="Node3D" parent="Borde" unique_id=1532885004 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 83.949997, 1.035, 27.025002)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_01_corner_36_11" type="Node3D" parent="Borde" unique_id=898500105 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.949997, 1.035, 26.450001)
-metadata/id = "ss_wall_01_corner"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_01_Corner"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
-
-[node name="ss_sombra_base_36_11" type="Node3D" parent="Borde" unique_id=362943206 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.375, 1.065, 26.595001)
+[node name="ss_sombra_base_33_11_2" type="Node3D" parent="Borde" unique_id=328200018 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 76.90501, 1.0649999, 27.025002)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30840,8 +30742,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_36_11_1" type="Node3D" parent="Borde" unique_id=749527094 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 83.805, 1.065, 27.025002)
+[node name="ss_sombra_base_33_11_3" type="Node3D" parent="Borde" unique_id=84508823 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 76.90501, 1.0649999, 25.875)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30849,110 +30751,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_wall_02_36_12" type="Node3D" parent="Borde" unique_id=716650902 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 84.524994, 1.035, 28.75)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_02_36_12_1" type="Node3D" parent="Borde" unique_id=97305457 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 83.949997, 1.035, 28.174999)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_01_corner_36_12" type="Node3D" parent="Borde" unique_id=442634302 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.949997, 1.035, 28.75)
-metadata/id = "ss_wall_01_corner"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_01_Corner"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
-
-[node name="ss_sombra_base_36_12" type="Node3D" parent="Borde" unique_id=448802760 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.524994, 1.065, 28.895)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_36_12_1" type="Node3D" parent="Borde" unique_id=87163962 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 83.805, 1.065, 28.174999)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_02_37_12" type="Node3D" parent="Borde" unique_id=83179653 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 85.675003, 1.035, 28.75)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_02_37_12_1" type="Node3D" parent="Borde" unique_id=799446291 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.25, 1.035, 29.325001)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_01_corner_37_12" type="Node3D" parent="Borde" unique_id=999999298 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.25, 1.035, 28.75)
-metadata/id = "ss_wall_01_corner"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_01_Corner"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
-
-[node name="ss_sombra_base_37_12" type="Node3D" parent="Borde" unique_id=937504388 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.675003, 1.065, 28.895)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_37_12_1" type="Node3D" parent="Borde" unique_id=1766774054 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.105003, 1.065, 29.325001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_04_33_13" type="Node3D" parent="Borde" unique_id=1992697573 instance=ExtResource("35_yd200")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.050003, 1.035, 31.049999)
+[node name="ss_wall_04_34_11" type="Node3D" parent="Borde" unique_id=321399562 instance=ExtResource("35_yd200")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.35, 1.035, 26.45)
 metadata/id = "ss_wall_04"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -30962,95 +30762,8 @@ metadata/pieza_original = "SM_Wall_04"
 metadata/categoria = "muro"
 metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
 
-[node name="ss_sombra_base_33_13" type="Node3D" parent="Borde" unique_id=1987400539 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.195, 1.065, 31.625)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_33_13_1" type="Node3D" parent="Borde" unique_id=230875020 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 76.905006, 1.065, 31.625)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_33_13_2" type="Node3D" parent="Borde" unique_id=1770830276 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 76.905006, 1.065, 30.474998)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_33_13_3" type="Node3D" parent="Borde" unique_id=1566892044 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.195, 1.065, 30.474998)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_04_37_13" type="Node3D" parent="Borde" unique_id=146919331 instance=ExtResource("35_yd200")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.25, 1.035, 31.049999)
-metadata/id = "ss_wall_04"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_04"
-metadata/categoria = "muro"
-metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
-
-[node name="ss_hangingivy_05_37_13" type="Node3D" parent="Borde" unique_id=2051020181 instance=ExtResource("40_m777p")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86, 1.705, 30.599998)
-metadata/id = "ss_hangingivy_05"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_HangingIvy_05"
-metadata/categoria = "adorno"
-metadata/caja = AABB(-0.6181129, 0, -0.0059504523, 1.2362258, 1.0262679, 0.011900905)
-
-[node name="ss_sombra_base_37_13" type="Node3D" parent="Borde" unique_id=1996039084 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.105003, 1.065, 31.625)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_37_13_1" type="Node3D" parent="Borde" unique_id=261948738 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.105003, 1.065, 30.474998)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_04_33_14" type="Node3D" parent="Borde" unique_id=626747892 instance=ExtResource("35_yd200")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.050003, 1.035, 33.349998)
-metadata/id = "ss_wall_04"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_04"
-metadata/categoria = "muro"
-metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
-
-[node name="ss_wall_ledgedetail_04_33_14" type="Node3D" parent="Borde" unique_id=1293043379 instance=ExtResource("36_tbbl8")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.240005, 2.555, 33.349998)
+[node name="ss_wall_ledgedetail_04_34_11" type="Node3D" parent="Borde" unique_id=510804183 instance=ExtResource("36_tbbl8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.35, 2.5549998, 26.640001)
 metadata/id = "ss_wall_ledgedetail_04"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -31060,8 +30773,368 @@ metadata/pieza_original = "SM_Wall_LedgeDetail_04"
 metadata/categoria = "adorno"
 metadata/caja = AABB(-1.1500577, 0, -0.047110222, 2.300115, 0.160417, 0.094220445)
 
-[node name="ss_hangingivy_02_33_14" type="Node3D" parent="Borde" unique_id=352435638 instance=ExtResource("42_3y3ly")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.470001, 1.475, 33.454998)
+[node name="ss_sombra_base_34_11" type="Node3D" parent="Borde" unique_id=226152228 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.924995, 1.0649999, 26.595001)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_34_11_1" type="Node3D" parent="Borde" unique_id=146768845 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.775, 1.0649999, 26.595001)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_04_35_11" type="Node3D" parent="Borde" unique_id=2024518303 instance=ExtResource("35_yd200")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 81.65, 1.035, 26.45)
+metadata/id = "ss_wall_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_04"
+metadata/categoria = "muro"
+metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
+
+[node name="ss_sombra_base_35_11" type="Node3D" parent="Borde" unique_id=1583781084 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.225, 1.0649999, 26.595001)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_35_11_1" type="Node3D" parent="Borde" unique_id=1180218571 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.075005, 1.0649999, 26.595001)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_02_36_11" type="Node3D" parent="Borde" unique_id=73185499 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 83.375, 1.035, 26.45)
+metadata/id = "ss_wall_02"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_02"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
+
+[node name="ss_wall_02_36_11_1" type="Node3D" parent="Borde" unique_id=222921781 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 83.95, 1.035, 27.025002)
+metadata/id = "ss_wall_02"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_02"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
+
+[node name="ss_wall_01_corner_36_11" type="Node3D" parent="Borde" unique_id=1277820684 instance=ExtResource("33_4c5jq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.95, 1.035, 26.45)
+metadata/id = "ss_wall_01_corner"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_01_Corner"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
+
+[node name="ss_sombra_base_36_11" type="Node3D" parent="Borde" unique_id=23542994 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.375, 1.0649999, 26.595001)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_36_11_1" type="Node3D" parent="Borde" unique_id=605657082 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 83.805, 1.0649999, 27.025002)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_04_36_12" type="Node3D" parent="Borde" unique_id=592474850 instance=ExtResource("35_yd200")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 83.95, 1.035, 28.75)
+metadata/id = "ss_wall_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_04"
+metadata/categoria = "muro"
+metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
+
+[node name="ss_sombra_base_36_12" type="Node3D" parent="Borde" unique_id=1992934558 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 83.805, 1.0649999, 29.325)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_36_12_1" type="Node3D" parent="Borde" unique_id=113691812 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 83.805, 1.0649999, 28.175)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_02_33_13" type="Node3D" parent="Borde" unique_id=1905194577 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.625, 1.035, 31.05)
+metadata/id = "ss_wall_02"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_02"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
+
+[node name="ss_wall_02_33_13_1" type="Node3D" parent="Borde" unique_id=455576916 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.05, 1.035, 31.625)
+metadata/id = "ss_wall_02"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_02"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
+
+[node name="ss_wall_02_33_13_2" type="Node3D" parent="Borde" unique_id=1335010840 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.05, 1.035, 30.474998)
+metadata/id = "ss_wall_02"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_02"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
+
+[node name="ss_wall_01_corner_33_13" type="Node3D" parent="Borde" unique_id=96718123 instance=ExtResource("33_4c5jq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.05, 1.035, 31.05)
+metadata/id = "ss_wall_01_corner"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_01_Corner"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
+
+[node name="ss_sombra_base_33_13" type="Node3D" parent="Borde" unique_id=634015344 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 77.625, 1.0649999, 30.904999)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_33_13_1" type="Node3D" parent="Borde" unique_id=1082387728 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 76.90501, 1.0649999, 31.625)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_33_13_2" type="Node3D" parent="Borde" unique_id=831076692 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 76.90501, 1.0649999, 30.474998)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_33_13_3" type="Node3D" parent="Borde" unique_id=1299720214 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.195, 1.0649999, 30.474998)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_04_34_13" type="Node3D" parent="Borde" unique_id=62799396 instance=ExtResource("35_yd200")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.35, 1.035, 31.05)
+metadata/id = "ss_wall_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_04"
+metadata/categoria = "muro"
+metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
+
+[node name="ss_wall_ledgedetail_04_34_13" type="Node3D" parent="Borde" unique_id=815763184 instance=ExtResource("36_tbbl8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.35, 2.5549998, 30.859999)
+metadata/id = "ss_wall_ledgedetail_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_LedgeDetail_04"
+metadata/categoria = "adorno"
+metadata/caja = AABB(-1.1500577, 0, -0.047110222, 2.300115, 0.160417, 0.094220445)
+
+[node name="ss_hangingivy_03_34_13" type="Node3D" parent="Borde" unique_id=1362806791 instance=ExtResource("38_4utl8")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 79.185, 2.175, 30.705)
+metadata/id = "ss_hangingivy_03"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_HangingIvy_03"
+metadata/categoria = "adorno"
+metadata/caja = AABB(-0.3854041, 0, -0.097821414, 0.7708082, 0.55938184, 0.19564281)
+
+[node name="ss_sombra_base_34_13" type="Node3D" parent="Borde" unique_id=1946828221 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 79.924995, 1.0649999, 30.904999)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_34_13_1" type="Node3D" parent="Borde" unique_id=464841238 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 78.775, 1.0649999, 30.904999)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_04_35_13" type="Node3D" parent="Borde" unique_id=714570560 instance=ExtResource("35_yd200")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 81.65, 1.035, 31.05)
+metadata/id = "ss_wall_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_04"
+metadata/categoria = "muro"
+metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
+
+[node name="ss_sombra_base_35_13" type="Node3D" parent="Borde" unique_id=127739259 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 82.225, 1.0649999, 30.904999)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_35_13_1" type="Node3D" parent="Borde" unique_id=1147790085 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 81.075005, 1.0649999, 30.904999)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_02_36_13" type="Node3D" parent="Borde" unique_id=1458075097 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 83.375, 1.035, 31.05)
+metadata/id = "ss_wall_02"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_02"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
+
+[node name="ss_wall_02_36_13_1" type="Node3D" parent="Borde" unique_id=623118605 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 83.95, 1.035, 30.474998)
+metadata/id = "ss_wall_02"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_02"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
+
+[node name="ss_wall_01_corner_36_13" type="Node3D" parent="Borde" unique_id=862830895 instance=ExtResource("33_4c5jq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.95, 1.035, 31.05)
+metadata/id = "ss_wall_01_corner"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_01_Corner"
+metadata/categoria = "muro"
+metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
+
+[node name="ss_sombra_base_36_13" type="Node3D" parent="Borde" unique_id=316457776 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 83.375, 1.0649999, 30.904999)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_sombra_base_36_13_1" type="Node3D" parent="Borde" unique_id=1254311126 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 83.805, 1.0649999, 30.474998)
+metadata/id = "ss_sombra_base"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Magic Symbols"
+metadata/categoria = "sombra"
+
+[node name="ss_wall_04_33_14" type="Node3D" parent="Borde" unique_id=16059950 instance=ExtResource("35_yd200")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.05, 1.035, 33.35)
+metadata/id = "ss_wall_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_04"
+metadata/categoria = "muro"
+metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
+
+[node name="ss_wall_ledgedetail_04_33_14" type="Node3D" parent="Borde" unique_id=1247081146 instance=ExtResource("36_tbbl8")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 76.86, 2.5549998, 33.35)
+metadata/id = "ss_wall_ledgedetail_04"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
+metadata/pieza_original = "SM_Wall_LedgeDetail_04"
+metadata/categoria = "adorno"
+metadata/caja = AABB(-1.1500577, 0, -0.047110222, 2.300115, 0.160417, 0.094220445)
+
+[node name="ss_hangingivy_02_33_14" type="Node3D" parent="Borde" unique_id=422918017 instance=ExtResource("42_3y3ly")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 76.630005, 1.4749999, 33.454998)
 metadata/id = "ss_hangingivy_02"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -31071,8 +31144,8 @@ metadata/pieza_original = "SM_HangingIvy_02"
 metadata/categoria = "adorno"
 metadata/caja = AABB(-0.38944155, 0, -0.17722152, 0.7788831, 1.2248448, 0.35444304)
 
-[node name="ss_sombra_base_33_14" type="Node3D" parent="Borde" unique_id=1746648342 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.195, 1.065, 33.924999)
+[node name="ss_sombra_base_33_14" type="Node3D" parent="Borde" unique_id=1333003709 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 76.90501, 1.0649999, 33.925)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -31080,8 +31153,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_33_14_1" type="Node3D" parent="Borde" unique_id=1262700427 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 76.905006, 1.065, 33.924999)
+[node name="ss_sombra_base_33_14_1" type="Node3D" parent="Borde" unique_id=1586569122 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 76.90501, 1.0649999, 32.774998)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -31089,77 +31162,8 @@ metadata/inflamable = false
 metadata/origen = "Magic Symbols"
 metadata/categoria = "sombra"
 
-[node name="ss_sombra_base_33_14_2" type="Node3D" parent="Borde" unique_id=1296586676 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 76.905006, 1.065, 32.774998)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_33_14_3" type="Node3D" parent="Borde" unique_id=884650625 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.195, 1.065, 32.774998)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_04_37_14" type="Node3D" parent="Borde" unique_id=368049828 instance=ExtResource("35_yd200")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.25, 1.035, 33.349998)
-metadata/id = "ss_wall_04"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_04"
-metadata/categoria = "muro"
-metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 1.7237536, 0.28750303)
-
-[node name="ss_wall_ledgedetail_04_37_14" type="Node3D" parent="Borde" unique_id=1826237913 instance=ExtResource("36_tbbl8")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 86.059998, 2.555, 33.349998)
-metadata/id = "ss_wall_ledgedetail_04"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_LedgeDetail_04"
-metadata/categoria = "adorno"
-metadata/caja = AABB(-1.1500577, 0, -0.047110222, 2.300115, 0.160417, 0.094220445)
-
-[node name="ss_sombra_base_37_14" type="Node3D" parent="Borde" unique_id=1742508102 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.105003, 1.065, 33.924999)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_37_14_1" type="Node3D" parent="Borde" unique_id=839066743 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.105003, 1.065, 32.774998)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_half_02_33_15" type="Node3D" parent="Borde" unique_id=1960146719 instance=ExtResource("45_fydri")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.625, 1.035, 35.650002)
-metadata/id = "ss_wall_half_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_Half_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5749956, 0, -0.14375593, 1.1499913, 0.86283785, 0.2875119)
-
-[node name="ss_wall_02_33_15" type="Node3D" parent="Borde" unique_id=1322715205 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.050003, 1.035, 35.075001)
+[node name="ss_wall_02_33_15" type="Node3D" parent="Borde" unique_id=196979548 instance=ExtResource("32_eu4gy")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 77.05, 1.035, 35.075)
 metadata/id = "ss_wall_02"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -31169,8 +31173,8 @@ metadata/pieza_original = "SM_Wall_02"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
 
-[node name="ss_wall_01_corner_33_15" type="Node3D" parent="Borde" unique_id=196480657 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.050003, 1.035, 35.650002)
+[node name="ss_wall_01_corner_33_15" type="Node3D" parent="Borde" unique_id=770869782 instance=ExtResource("33_4c5jq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.05, 1.035, 35.65)
 metadata/id = "ss_wall_01_corner"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -31180,164 +31184,8 @@ metadata/pieza_original = "SM_Wall_01_Corner"
 metadata/categoria = "muro"
 metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
 
-[node name="ss_sombra_base_33_15" type="Node3D" parent="Borde" unique_id=346241184 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 77.625, 1.065, 35.505001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_33_15_1" type="Node3D" parent="Borde" unique_id=1240763218 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 76.905006, 1.065, 35.075001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_33_15_2" type="Node3D" parent="Borde" unique_id=645693525 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 77.195, 1.065, 35.075001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_half_04_34_15" type="Node3D" parent="Borde" unique_id=1934162580 instance=ExtResource("46_gtgpm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.349998, 1.035, 35.650002)
-metadata/id = "ss_wall_half_04"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_Half_04"
-metadata/categoria = "muro"
-metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 0.8628378, 0.28750303)
-
-[node name="ss_sombra_base_34_15" type="Node3D" parent="Borde" unique_id=1806680374 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 79.924995, 1.065, 35.505001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_34_15_1" type="Node3D" parent="Borde" unique_id=1983295440 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 78.775002, 1.065, 35.505001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_half_04_35_15" type="Node3D" parent="Borde" unique_id=539021902 instance=ExtResource("46_gtgpm")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 81.650002, 1.035, 35.650002)
-metadata/id = "ss_wall_half_04"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_Half_04"
-metadata/categoria = "muro"
-metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 0.8628378, 0.28750303)
-
-[node name="ss_sombra_base_35_15" type="Node3D" parent="Borde" unique_id=1663880090 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 82.224998, 1.065, 35.505001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_35_15_1" type="Node3D" parent="Borde" unique_id=1626160157 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 81.075005, 1.065, 35.505001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_half_04_36_15" type="Node3D" parent="Borde" unique_id=306533453 instance=ExtResource("46_gtgpm")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 83.949997, 1.035, 35.650002)
-metadata/id = "ss_wall_half_04"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_Half_04"
-metadata/categoria = "muro"
-metadata/caja = AABB(-1.1499912, 0, -0.14375152, 2.2999823, 0.8628378, 0.28750303)
-
-[node name="ss_sombra_base_36_15" type="Node3D" parent="Borde" unique_id=1020498057 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 84.524994, 1.065, 35.505001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_36_15_1" type="Node3D" parent="Borde" unique_id=517012094 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 83.375, 1.065, 35.505001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_wall_half_02_37_15" type="Node3D" parent="Borde" unique_id=136940580 instance=ExtResource("45_fydri")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.675003, 1.035, 35.650002)
-metadata/id = "ss_wall_half_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_Half_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5749956, 0, -0.14375593, 1.1499913, 0.86283785, 0.2875119)
-
-[node name="ss_wall_02_37_15" type="Node3D" parent="Borde" unique_id=1888471883 instance=ExtResource("32_eu4gy")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 86.25, 1.035, 35.075001)
-metadata/id = "ss_wall_02"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_02"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.5750031, 0, -0.14376567, 1.1500063, 1.723754, 0.28753135)
-
-[node name="ss_wall_01_corner_37_15" type="Node3D" parent="Borde" unique_id=1525879126 instance=ExtResource("33_4c5jq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.25, 1.035, 35.650002)
-metadata/id = "ss_wall_01_corner"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Stylescape: Ruins (Stylescape, Fab)"
-metadata/pieza_original = "SM_Wall_01_Corner"
-metadata/categoria = "muro"
-metadata/caja = AABB(-0.14375053, 0, -0.14374942, 0.28750104, 1.7237537, 0.28749883)
-
-[node name="ss_sombra_base_37_15" type="Node3D" parent="Borde" unique_id=1338593494 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 85.675003, 1.065, 35.505001)
-metadata/id = "ss_sombra_base"
-metadata/bloquea = true
-metadata/reactivo = false
-metadata/inflamable = false
-metadata/origen = "Magic Symbols"
-metadata/categoria = "sombra"
-
-[node name="ss_sombra_base_37_15_1" type="Node3D" parent="Borde" unique_id=1882628396 instance=ExtResource("34_ar5xi")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.105003, 1.065, 35.075001)
+[node name="ss_sombra_base_33_15" type="Node3D" parent="Borde" unique_id=1916535948 instance=ExtResource("34_ar5xi")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 76.90501, 1.0649999, 35.075)
 metadata/id = "ss_sombra_base"
 metadata/bloquea = true
 metadata/reactivo = false
@@ -31358,6 +31206,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.25, 1.035, 19.55)
 script = ExtResource("52_cxo36")
 letra = "W"
 tipo = "guerrero"
+
+[node name="T_34_12" type="Node3D" parent="Marcadores" unique_id=1935438719 groups=["marcador", "reactivo"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.35, 1.035, 28.75)
+script = ExtResource("52_cxo36")
+letra = "T"
+tipo = "brasero"
+
+[node name="T_35_12" type="Node3D" parent="Marcadores" unique_id=105568325 groups=["marcador", "reactivo"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.65, 1.035, 28.75)
+script = ExtResource("52_cxo36")
+letra = "T"
+tipo = "brasero"
 
 [node name="T_10_13" type="Node3D" parent="Marcadores" unique_id=490917748 groups=["marcador", "reactivo"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.15, 1.035, 31.05)
@@ -31467,8 +31327,8 @@ script = ExtResource("52_cxo36")
 letra = "T"
 tipo = "brasero"
 
-[node name="T_31_62" type="Node3D" parent="Marcadores" unique_id=84500856 groups=["marcador", "reactivo"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.45, 1.035, 143.75)
+[node name="T_29_62" type="Node3D" parent="Marcadores" unique_id=84500856 groups=["marcador", "reactivo"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.85, 1.035, 143.75)
 script = ExtResource("52_cxo36")
 letra = "T"
 tipo = "brasero"

@@ -198,6 +198,7 @@ func _escenario() -> void:
 	var vida1: float = _jefe.health
 	var dir_haz: Vector3 = pb - j.position
 	dir_haz.y = 0.0
+	j.position = pb - dir_haz.normalized() * 2.0 * Terreno3D.casilla      # 29/12/2026: el haz llega a 2 casillas; hay que acercarse, con el jefe en medio
 	var haz: bool = _lanzar("fuego", ["linea_x", "linea_x"], j.position, dir_haz.normalized())
 	await avanzar_s(1.0)
 	print("INFO  haz de fuego a través del jefe: salió %s · vida %.1f → %.1f · antorcha encendida %s" % [str(haz), vida1, _jefe.health, str(bool(b.is_lit))])

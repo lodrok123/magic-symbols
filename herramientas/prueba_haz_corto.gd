@@ -1,9 +1,9 @@
 extends SceneTree
-## HAZ CORTO CON DAÑO SOSTENIDO (27/12/2026, `Hechizo.HAZ_CORTO`, apagado de serie).
+## HAZ CORTO CON DAÑO SOSTENIDO (27/12/2026, `Hechizo.HAZ_CORTO`; encendido de serie desde el 29/12, Pablo: «2 casillas»).
 ##   godot --headless --path . --script res://herramientas/prueba_haz_corto.gd
 ## Mundo falso y enemigos Combate3D de verdad, quietos (sin física: la quemadura no hace tics y el empujón no los mueve, así que la vida solo baja por el golpe y los pulsos). La página se monta por
 ## el camino de la jugadora (`receta_de_ficha` → `hechizo_de` → `lanzar_hechizo` → `_abrir_ventana_haz`) y el sostén se avanza a mano (`_avanzar_haz_sostenido`), sin fotogramas.
-##   a) apagado de serie: 4 casillas con 1, 2 y 3 ᛁ, y sostener no quita más que el golpe inicial; b) encendido: 2 casillas; c) 1 s sostenido ≈ `HAZ_DANO_SOSTENIDO_S` (×1,5 con dos ᛁ, ×2 con tres);
+##   a) apagado (el haz de antes): 4 casillas con 1, 2 y 3 ᛁ, y sostener no quita más que el golpe inicial; b) encendido: 2 casillas; c) 1 s sostenido ≈ `HAZ_DANO_SOSTENIDO_S` (×1,5 con dos ᛁ, ×2 con tres);
 ##   d) salir del haz y entrar a mitad; e) el agua se corta en el primero y el fuego atraviesa; f) el escudo de frente para el pulso; g) la trampa dragón y el aliento del jefe no se acortan;
 ##   h) el calor y el llenado del cubo siguen la misma cuenta de ᛁ (apagado o haz ajeno ×1 · ×2 · ×3; encendido ×1 · ×1,5 · ×2).
 
@@ -53,8 +53,9 @@ func _initialize() -> void:
 	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, false)
 	await process_frame
 	var antes: Array = [Hechizo.HAZ_CORTO, Hechizo.HAZ_CORTO_FACTOR, Hechizo.HAZ_DANO_SOSTENIDO_S, Hechizo.HAZ_CORTO_FACTOR_EFECTO]
-	_ok("a apagado de serie", not Hechizo.HAZ_CORTO and not Combate3D.GUERRERO_CORRE)
+	_ok("a el haz corto viene encendido de serie, a 2 casillas; el guerrero que corre, no", Hechizo.HAZ_CORTO and is_equal_approx(Hechizo.HAZ_CORTO_FACTOR, 0.5) and not Combate3D.GUERRERO_CORRE)
 	_ok("a de serie, el incremento por ᛁ del haz corto va a la mitad", is_equal_approx(Hechizo.HAZ_CORTO_FACTOR_EFECTO, 0.5))
+	Hechizo.HAZ_CORTO = false
 	_apagado()
 	Hechizo.HAZ_CORTO = true
 	_alcance_corto()

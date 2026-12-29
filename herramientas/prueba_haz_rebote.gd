@@ -353,7 +353,7 @@ func _nivel() -> void:
 			mandos._input(alt)
 	_ok("g el haz rebota, se entra con 2 casillas y Alt+F10 da 3, 4 y otra vez 2", HechizoVivo.HAZ_HEREDA_GLIFOS and largos == [2.0, 3.0, 4.0, 2.0], str(largos))
 	mandos.poner(2)
-	_ok("g con 4 casillas es el haz de serie", not Hechizo.HAZ_CORTO and is_equal_approx(Hechizo.HAZ_CORTO_FACTOR, 0.5))
+	_ok("g con 4 casillas es el haz de antes", not Hechizo.HAZ_CORTO and is_equal_approx(Hechizo.HAZ_CORTO_FACTOR, 0.5))
 	var b1: Node3D = _pieza(Z1_BRASERO)
 	var cubo: Node3D = null
 	for n in get_nodes_in_group("plato_peso"):

@@ -12,7 +12,7 @@ Casilla = 2,3 u. Cifras de los glifos en `nucleo/sigils.gd`; el haz, en `nucleo/
 |---|---|---|---|---|
 | **Toque** (sello solo) | la casilla de delante, en cruz | no se repite | no viaja | Un golpe. Tierra sola no toca: es una piedra que escuda |
 | **Flecha** | 4 casillas | +1 por flecha, tope 8 | La paran pared, seto, bloque, puerta, barril y el primer objeto o enemigo. Cruza murete bajo, agua y vapor. La de **fuego se apaga sobre el agua** | Un golpe. No gira |
-| **Haz** (`linea_x`) | 4 casillas, fijas | más calor, no más largo | Pared y primer objeto que reaccione. El de fuego cruza matas, setos y enemigos | Un golpe al salir. **Mantenido** (repetir la tecla, hasta 3 s) acumula calor o agua: casi lo único que «dura» |
+| **Haz** (`linea_x`) | 2 casillas, fijas (29/12; antes 4) | más fuerte (×1 · ×1,5 · ×2), no más largo | Pared y primer objeto que reaccione. El de fuego cruza matas, setos y enemigos | Un golpe al salir. **Mantenido** (repetir la tecla, hasta 3 s) acumula calor o agua y hiere a quien siga dentro: casi lo único que «dura». Lo que esté a más de 2 casillas de donde cabe la jugadora pide otra forma, o Haz + Rebote |
 | **Muro** (`linea_z`) | nace una casilla delante | una casilla más de ancho por raya; con dos o cuatro, la de más sale hacia el lado más cercano, o hacia el libre si ahí hay pared (28/12) | El de agua y el de tierra paran proyectiles; el de fuego no | Fuego 9 s, agua 6, tierra 14, pero da **un solo golpe** a cada objeto: no acumula. Con Flecha, viaja |
 | **Pulso** (`raido`) | 4 casillas por glifo, tope 12 | más lejos | Solo viaja por algo que conduzca (agua, vetas) | Sin conductor, solo las casillas vecinas. El de fuego enciende braseros |
 | **Rebote** | cada rebote renueva el alcance | hasta 3 rebotes | rebota en lo sólido | Con Flecha y con Haz (hereda los glifos, 26/12). **La manera de doblar una esquina.** Ante un cubo o un brasero en casilla sólida también rebota; el haz, además, lo golpea una vez (medido el 29/12) |
@@ -21,7 +21,7 @@ Casilla = 2,3 u. Cifras de los glifos en `nucleo/sigils.gd`; el haz, en `nucleo/
 | **Carga** | igual | 1 s de espera más y más potencia, hasta 3 | | Ningún objeto nota la potencia, salvo que el toque de agua echa más |
 | **Posición** | 3 casillas, y bajo los pies | | pasa sobre un muro bajo | Pide suelo libre |
 
-Hay salas con interruptores propios (haz corto, haz mantenido en la Tapadera): lo que veas ahí no vale en la ruta.
+Hay salas con interruptores propios (haz mantenido en la Tapadera): lo que veas ahí no vale en la ruta.
 
 ## 2. Qué no va junto
 

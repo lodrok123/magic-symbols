@@ -6,6 +6,8 @@ const SALAS: Array = [
 	["calzo_bosque03", "res://escenas/PruebaBosqueCabana.tscn", Rect2i(1, 47, 15, 8), Vector2i(9, 52)],
 	["cornisa_bosque02", "res://escenas/PruebaBosqueProto02.tscn", Rect2i(12, 41, 13, 9), Vector2i(17, 48)],
 	["vallecito_bosque01", "res://escenas/Bosque01C.tscn", Rect2i(24, 33, 14, 8), Vector2i(29, 39)],
+	["tronco_bosque01", "res://escenas/Bosque01C.tscn", Rect2i(24, 58, 13, 9), Vector2i(31, 62)],
+	["esquina_bosque01", "res://escenas/Bosque01C.tscn", Rect2i(28, 8, 12, 8), Vector2i(32, 12)],
 	["caida_bosque02", "res://escenas/PruebaBosqueProto02.tscn", Rect2i(77, 60, 14, 9), Vector2i(84, 67)],
 	["contrapeso_bosque02", "res://escenas/PruebaBosqueProto02.tscn", Rect2i(59, 32, 12, 8), Vector2i(64, 38)],
 	["no_sube_bosque03", "res://escenas/PruebaBosqueCabana.tscn", Rect2i(20, 49, 13, 10), Vector2i(28, 56)],

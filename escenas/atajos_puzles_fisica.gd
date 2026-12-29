@@ -14,7 +14,10 @@ const SALAS_BOSQUE03: Array = [
 	[1, "El calzo", Rect2i(59, 29, 7, 4)],
 	[2, "Lo que pesa no sube", Rect2i(41, 28, 10, 3)],
 	[3, "La hondonada", Rect2i(25, 32, 11, 3)]]
-const SALAS_BOSQUE01: Array = [[1, "El vallecito", Rect2i(25, 38, 11, 3)]]
+const SALAS_BOSQUE01: Array = [
+	[1, "El vallecito", Rect2i(25, 38, 11, 3)],
+	[2, "Las cuatro antorchas del tronco", Rect2i(25, 62, 11, 4)],
+	[3, "Las antorchas de la esquina", Rect2i(30, 11, 3, 4)]]      ## 2 y 3: 29/12, haz de 2 casillas (tools\\probar_haz_bosque01.cmd)
 
 
 func _leer() -> void:
@@ -36,6 +39,13 @@ func _leer() -> void:
 	_hud.add_theme_color_override("font_color", Color(1.0, 0.93, 0.72))
 	_panel.add_child(_hud)
 	_pintar()
+
+
+## La esquina del Bosque 01 se resuelve con el Rebote, que en la ruta se gana antes, dentro del nivel: al saltar a ella se da.
+func ir_a(n: int) -> bool:
+	if n == 3 and String(get_parent().get("nivel")) == "Bosque01Prototipo01":
+		Repertoire.unlock_sigil("rebote")
+	return super.ir_a(n)
 
 
 func _pintar() -> void:

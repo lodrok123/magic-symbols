@@ -142,7 +142,7 @@ func _escenario() -> void:
 	# ---- 1 · el haz recién ganado ----
 	_preparar("fuego", ["linea_x"])
 	var base: Hechizo = lanzador.resumen_pagina(0)["hechizo"] as Hechizo
-	_ok("1 fuego + ᛁ es un haz de %.0f casillas (siempre 4)" % base.alcance_haz, base.haz and is_equal_approx(base.alcance_haz, 4.0))
+	_ok("1 fuego + ᛁ es un haz de %.0f casillas (siempre 2; 29/12/2026)" % base.alcance_haz, base.haz and is_equal_approx(base.alcance_haz, 2.0))
 	await _lanzar(false)
 	await _esperar(12.0)
 	print("      [1] prendieron: ", _tiempos())

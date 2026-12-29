@@ -11,8 +11,8 @@
 ; alternativa A Apagar una franja con haz o muro de agua y cruzarla corriendo antes de que se reavive.
 ; alternativa B Ir apagando casilla a casilla y avanzar a saltos.
 ; alternativa C Matar antes al limo con agua y apagar con calma.
-; prueba solucion A: golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | cruza 4:6 a 4:2 sin_dano corriendo
-; prueba solucion C: golpe agua l1 con linea_x desde 4:6 sostener 2.5 | derrota todos | golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | reposo 7 | cruza 4:6 a 4:2 sin_dano
+; prueba solucion A: golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | golpe agua 4:3 con linea_x desde 4:5 sostener 1.5 | cruza 4:5 a 4:2 sin_dano corriendo
+; prueba solucion C: golpe agua l1 con linea_x desde 4:6 sostener 2.5 | golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | golpe agua 4:3 con linea_x desde 4:5 sostener 1.5 | reposo 7 | cruza 4:6 a 4:2 sin_dano
 ; prueba nada: no_cruza 4:7 a 4:2
 ; prueba nada_fuego: golpe fuego 4:4 con flecha desde 4:6 | nunca br apagadas | durante 4 | no_cruza 4:7 a 4:2
 #########

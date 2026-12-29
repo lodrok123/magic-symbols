@@ -125,8 +125,8 @@ func _glifos() -> void:
 
 	# Los números de los textos son los del código.
 	var x: String = TextosObjetos.glifo("linea_x")
-	_ok("4 ᛁ (3/11): la 1.ª alarga 1 casilla (semieje %.2f) y cada siguiente 0,5 casillas (semieje %.2f)" % [Sigils.PASO_ANCHO_V2, Sigils.PASO_LUEGO_V2],
-		is_equal_approx(Sigils.PASO_ANCHO_V2, 0.5) and is_equal_approx(Sigils.PASO_LUEGO_V2, 0.25) and x.contains("1 casilla") and x.contains("0,5 casillas"))
+	_ok("4 ᛁ horizontal (29/12, Pablo: «2 casillas»): el texto dice el largo de verdad y que repetirla no alarga",
+		Hechizo.HAZ_CORTO and is_equal_approx(Hechizo.HAZ_ALCANCE_MAX * Hechizo.HAZ_CORTO_FACTOR, 2.0) and x.contains("de 2 casillas") and x.contains("no lo alarga"), x)
 	var z: String = TextosObjetos.glifo("linea_z")      # 28/11: el muro sale de la ᛁ VERTICAL (sin barrera): su texto dice cuánto pide
 	_ok("4 ᛁ vertical (28/11): levanta un muro; uno de 3 casillas pide %d (GLIFOS_ANCHO_MURO_3_V2) y el texto lo dice" % Sigils.GLIFOS_ANCHO_MURO_3_V2, Sigils.GLIFOS_ANCHO_MURO_3_V2 == 3 and z.contains("pide 3") and z.contains("muro") and z.contains("1 casilla") and z.contains("0,5 casillas"))
 	var h: String = TextosObjetos.glifo("altura")

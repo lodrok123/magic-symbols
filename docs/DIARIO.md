@@ -19933,3 +19933,16 @@ Pablo: «Cuando termines vamos a revisar la entrega 1 e ir puliendola para ir pr
 - **Inventario:** `prueba_reparto_cofres.gd` cuenta 62 cofres y `DECISIONES_VIGENTES.md` dice 61; sin corregir, es la tarea I-2.
 - **Hondero (MS-1111):** `prueba_hondero`, 0 fallos y 80 OK en dos pasadas seguidas (14:03 y la siguiente). El fallo del punto 10 ya no sale.
 - **SIN JUGAR**; no hay nada que jugar.
+
+## 29/12/2026 · El haz de la jugadora mide 2 casillas en todo el juego, y las dos salas del Bosque 01 rehechas (MS-1120, MS-1117)
+
+Pablo: «Monta las dos / Las monto y enciendo el haz de 2 en todo el juego, repasando lo afectado».
+
+- **Qué cambia:** `Hechizo.HAZ_CORTO` encendido de serie: 2 casillas, daño mientras se sostiene y ×1 · ×1,5 · ×2 según las ᛁ. Trampas y jefes conservan el suyo. Los dos textos del haz que lee la jugadora prometían hasta 6 y 10 casillas; ahora dicen la verdad.
+- **Bosque 01:** el tronco tiene dos antorchas a cada lado de un hueco (32-33 y 29-30, fila 62; un haz a cada lado); la esquina, dos antorchas en un nicho con una ventana rota (34-35, fila 12; Haz + Rebote, Haz + Pulso o Flecha + Pulso).
+- **El nivel que se juega es el horneado, no el .txt.** Al horneado le faltaban las tres antorchas de la esquina desde el 26/12: la sala no se podía resolver en la partida (MS-1068). La prueba no lo veía porque cargaba las letras; ahora carga el horneado (`-- letras` para el plano). Para editarlo sin perder los retoques de Pablo: se hornean las letras con otro nombre y se copian solo los muros de esa sala (103 piezas fuera, 87 dentro) y los marcadores.
+- **Repasado:** las 107 pruebas que lanzan haces y las plantillas del catálogo con haz. Las pruebas que disparaban desde 3 o 4 casillas disparan ahora desde 1 o 2; ninguna afloja lo que comprueba. En la ruta se sale acercándose en el cubo, la barca, las cocinas, el paso inundado, el molino, el cubo del aljibero, el calzo, el arcón de cera y la antorcha del Canouro.
+- **Queda mal:** Las dos tomas (Torre) y Las tres pilas (Prisión Moura) se quedan casi solo con el Muro de tres líneas (MS-1123, decide Pablo). `gs_acequia` pierde la vía del haz y conserva dos. Fuera de la ruta, tres salas de prueba sin solución y varias con una vía menos (MS-1122).
+- **Pruebas:** 0 fallos en `prueba_bosque01_haz_esquina` (horneado), `ruinas01_recorrido -- A` (111) y `-- H lados`, `ruta_demo` (161), `cuestas_bosques`, `gondemunde_peleas -- guardia`, `canouro_jefe_glifos`, `reparto_cofres`, `libro_veraz`, `compila` y el resto de las que lanzan haces. En rojo: las que ya estaban en cuarentena por otra causa, y entra `prueba_puzles_concepto` (concepto 8, MS-1122). `prueba_bosque01_haz_esquina` sale de la cuarentena. `prueba_filtro_demo` entera no cabe en 400 s (3600 recetas, 0 fallos); con `--corto`, bien. `lm_cuna_compuerta` ya fallaba con el haz de 4.
+- **Hoja maestra:** sin tocar (en el portátil no hay openpyxl). La decisión para `b1_antorchas_tronco` y `b1_haz_esquina` es la frase de Pablo de arriba.
+- **SIN JUGAR.** `tools\probar_haz_bosque01.cmd` abre el Bosque 01 de la ruta; Alt+2 lleva al tronco y Alt+3 a la esquina (ahí da el Rebote). Sin comprobar: si 12 de daño por segundo es mucho o poco en la ruta.
