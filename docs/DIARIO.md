@@ -19946,3 +19946,13 @@ Pablo: «Monta las dos / Las monto y enciendo el haz de 2 en todo el juego, repa
 - **Pruebas:** 0 fallos en `prueba_bosque01_haz_esquina` (horneado), `ruinas01_recorrido -- A` (111) y `-- H lados`, `ruta_demo` (161), `cuestas_bosques`, `gondemunde_peleas -- guardia`, `canouro_jefe_glifos`, `reparto_cofres`, `libro_veraz`, `compila` y el resto de las que lanzan haces. En rojo: las que ya estaban en cuarentena por otra causa, y entra `prueba_puzles_concepto` (concepto 8, MS-1122). `prueba_bosque01_haz_esquina` sale de la cuarentena. `prueba_filtro_demo` entera no cabe en 400 s (3600 recetas, 0 fallos); con `--corto`, bien. `lm_cuna_compuerta` ya fallaba con el haz de 4.
 - **Hoja maestra:** sin tocar (en el portátil no hay openpyxl). La decisión para `b1_antorchas_tronco` y `b1_haz_esquina` es la frase de Pablo de arriba.
 - **SIN JUGAR.** `tools\probar_haz_bosque01.cmd` abre el Bosque 01 de la ruta; Alt+2 lleva al tronco y Alt+3 a la esquina (ahí da el Rebote). Sin comprobar: si 12 de daño por segundo es mucho o poco en la ruta.
+
+## 29/12/2026 · Láminas de Las dos tomas y Las tres pilas para el haz de 2 (tanda `gondemunde_haz_dos`)
+
+Pablo: «Láminas de las dos / Preparo una lámina de cada sala para el haz de 2; no monto nada».
+
+- **Las dos tomas:** una pasa a ser el cuenco que gotea (junto a la reja, `fuga=0.15`) y la otra se va al rincón (3 s). Cantidad de cerca, puntería de lejos. No amplía la sala ni pide Rebote: sustituye a `tomas_deposito` y `tomas_espolon`.
+- **Las tres pilas:** una sana (8 s) apartada y dos rajadas (0,6 s) en fila. Primero la que aguanta; después, las dos de un golpe. Falta por construir que se vea la raja.
+- **Medido** con `comprobar_puzles_agua` y `+catalogo` (plantillas en `medido/`). Agua en el cuenco, que pide 1,6: Haz, Muro u ola suman unos 2,4 u³; Flecha o toque, 0,4. Cinco Flechas seguidas también lo llenan; tres, no.
+- **Descartado:** tres pilas en codo. El Pulso no moja las pilas (no están en `GRUPO_PULSABLE`) y el Muro de tres moja una fila más allá de la suya, así que seguía bastando. Con el Haz la jugadora queda quieta unos 1,5 s.
+- **Sin montar y sin jugar:** espera la revisión de Pablo. Se ve en `tools\revisar_conceptos_gondemunde_haz_dos.cmd`.

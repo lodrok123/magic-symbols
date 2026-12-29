@@ -1,0 +1,39 @@
+; catalogo pilas_grietas
+; titulo Las tres pilas: una sana y dos rajadas
+; tipo paso
+; necesita agua+flecha+haz | agua+flecha+muro | agua+haz | agua+muro
+; validacion pendiente
+;  29/12/2026 · Medida para la tanda gondemunde_haz_dos con el haz de 2 casillas. NO está en el catálogo ni montada: espera la revisión de Pablo.
+;  Medir: tools\gd_claude.ps1 comprobar_puzles_agua -Extra "pilas_grietas +catalogo=<ruta absoluta de esta carpeta>"
+; resuelto rj.abierta
+; bioma ruinas
+; espejo no
+; solo_mano si
+; prueba solucion A: golpe agua pc con flecha desde 4:3 | reposo 1 | cruza 4:3 a 4:2 corriendo | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4 | reposo 2 | cruza 4:2 a 1:1
+; prueba solucion B: golpe agua pc con flecha desde 4:4 | reposo 1 | cruza 4:4 a 5:3 corriendo | golpe agua pa con linea_z+linea_z desde 5:3 | espera rj abierta | max 4
+; prueba solucion C: golpe agua pc con linea_x desde 3:5 | reposo 1.4 | cruza 3:5 a 4:2 corriendo | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4
+; prueba solucion D: golpe agua pc con flecha desde 4:4 | reposo 1 | golpe agua pa con flecha+linea_z+linea_z desde 5:5 | espera rj abierta | max 4
+; prueba solucion E: golpe agua pc con linea_z desde 3:5 | reposo 1 | cruza 3:5 a 5:3 corriendo | golpe agua pa con linea_z+linea_z desde 5:3 | espera rj abierta | max 4
+; prueba solucion F_lenta: golpe agua pc con flecha desde 4:3 | reposo 5 | golpe agua pa con linea_x desde 4:2 | espera rj abierta | max 4
+; prueba solucion G_flechas_con_mana: golpe agua pc con flecha desde 4:4 | reposo 0.5 | golpe agua pa con flecha desde 5:5 | reposo 0.3 | golpe agua pb con flecha desde 6:3 | espera rj abierta | max 4
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_al_reves: golpe agua pa con linea_x desde 4:2 | reposo 1.2 | golpe agua pc con flecha desde 4:3 | nunca rj abierta | durante 4
+; prueba nada_flechas: golpe agua pc con flecha desde 4:3 | reposo 0.3 | golpe agua pa con flecha desde 4:3 | reposo 0.3 | golpe agua pb con flecha desde 7:4 | nunca rj abierta | durante 4
+; prueba nada_flechas_centro: golpe agua pc con flecha desde 4:4 | reposo 0.3 | golpe agua pa con flecha desde 5:4 | reposo 0.3 | golpe agua pb con flecha desde 6:4 | nunca rj abierta | durante 4
+; prueba nada_muro3: golpe agua pa con linea_z+linea_z+linea_z desde 5:3 | nunca rj abierta | durante 4
+; prueba nada_haz3: golpe agua pa con linea_x+linea_x+linea_x desde 4:2 | nunca rj abierta | durante 4
+#R#######
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+#.......#
+####.####
+; pieza rj puerta 1 0 modelo=reja abierto=$NIVEL.$ID.puerta
+; pieza pa pulsador 5 2 modo=agua rearme=0.6
+; pieza pb pulsador 6 2 modo=agua rearme=0.6
+; pieza pc pulsador 2 5 modo=agua rearme=8
+; pieza cierre logica 1 0 modo=y entradas=pa.activo+pb.activo+pc.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir

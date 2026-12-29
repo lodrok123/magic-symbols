@@ -1,0 +1,28 @@
+{
+ "puzzles": [
+  {
+   "id": "tomas_cuenco",
+   "titulo": "1 · Las dos tomas: una con sed y otra lejos",
+   "nivel": "Gondemunde, Torre de Hedra (Las dos tomas)",
+   "sala": 0,
+   "receta": "Agua + Haz, y después Agua + Flecha · Agua + Muro, y después Agua + Flecha · Agua + Flecha + Muro, y después Agua + Flecha · Agua + Haz, y después Agua + Haz.",
+   "objetivo": "Que cada forma sirva para lo suyo: cantidad de cerca, puntería de lejos.",
+   "antes": "Una barra cruza la reja, unida a un cuenco que gotea. En el rincón de enfrente, una toma como las de siempre.",
+   "solucion": "Llenar el cuenco de cerca con algo que eche mucha agua y, antes de que baje, mojar la toma lejana.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Nada por construir. El cuenco está hecho, pero aún no lo has validado: solo sale en el nivel de cerrojos, fuera de la ruta.",
+   "huella": "7156fbc0ab66"
+  },
+  {
+   "id": "pilas_grietas",
+   "titulo": "2 · Las tres pilas: una sana y dos rajadas",
+   "nivel": "Gondemunde, Prisión Moura (Las tres pilas de la guardia)",
+   "sala": 0,
+   "receta": "Agua + Flecha, y después Agua + Haz · Agua + Flecha, y después Agua + Muro ×2 · Agua + Flecha, y después Agua + Flecha + Muro ×2 · Agua + Haz, y después Agua + Haz · Agua + Muro, y después Agua + Muro ×2.",
+   "objetivo": "Que el orden y el sitio decidan, no el Muro más ancho.",
+   "antes": "Dos pilas juntas con una raja por la que se va el agua y otra entera, apartada.",
+   "solucion": "Llenar la sana, colocarse en la punta de las dos rajadas y mojarlas de un solo golpe.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Que se distingan: una raja por la que se escape el agua en dos de ellas. Hoy las tres se ven iguales, y sin eso el orden no se deduce mirando.",
+   "huella": "f0a123e0cdb6"
+  }
+ ]
+}
