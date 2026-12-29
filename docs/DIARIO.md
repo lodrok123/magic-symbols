@@ -19896,3 +19896,16 @@ Pablo, tras jugar Haz + Rebote: «2 casillas / Dibujo los puzles que se rompen p
 - **Herramientas:** `comprobar_puzles_agua` admite `+corto`. `tanda_puzles.py` vuelve a leer los huecos de la ruta (el lanzador va en capas) y admite decimales en las flechas del dibujo; su prueba espera ya que en la cueva se entre solo con flecha (28/12).
 - **Pruebas:** 0 fallos en `prueba_tanda_puzles.py` (73), `prueba_compila` y las dos plantillas nuevas. Ajeno: `gt_vigas` falla igual con el haz de hoy (tarjeta nueva en «Por hacer»).
 - **SIN JUGAR.** Se revisa en `tools\revisar_conceptos_haz_dos_casillas.cmd`.
+
+## 29/12/2026 · Limpieza del tablero: las tarjetas caducadas de confianza alta
+
+Pablo: «Limpiar el tablero» y, sobre la propuesta, «Solo las seguras».
+
+- **Qué cambia (solo el tablero, que no va en git):** revisadas las 362 tarjetas de «Decide Pablo», «Para probar», «Para revisar», «Por hacer» y «En curso» contra `DECISIONES_VIGENTES.md`, `RUTA_DEMO.md`, este diario, el código y los commits. Aplicadas las de confianza alta: 50 cerradas, 19 cambiadas de lista y 26 con el texto o el «ver» corregido. Las listas vivas pasan de 365 a 310 tarjetas y «En curso» queda vacía.
+- **Cerradas porque Pablo ya las jugó o lo decidió:** MS-1044, MS-1031, MS-1037, MS-412, MS-435, MS-772, MS-310, MS-404, MS-727, MS-257, MS-797, MS-811, MS-502, MS-47 y MS-48. MS-1019 (Rebote y Buscar con el haz), borrada: «los hechizos deben adquirir las propiedades de los glifos que le pongas» (26/12), aceptado el 29/12 (MS-1105 y MS-1110).
+- **Cerradas por hechas o sustituidas:** MS-1091, MS-839, MS-813, MS-527, MS-504, MS-53, MS-44, MS-436, MS-1016, MS-1057, MS-1012, MS-780, MS-791, MS-880, MS-883, MS-870 y MS-871.
+- **Fundidas (lo pendiente se copió antes en la que queda):** MS-405 y MS-424 → MS-746; MS-767 → MS-1084; MS-411 → MS-385; MS-418 → MS-432; MS-1045 → MS-1046; MS-779 → MS-786; MS-445 → MS-423; MS-49 → MS-1101; MS-78 → MS-852; MS-831 → MS-1061; MS-832 → MS-684; MS-1056 y MS-246 → MS-1060; MS-1049 → MS-669; MS-838 → MS-1004; MS-542 → MS-409.
+- **«En curso»:** ninguna tenía apuntes desde el 28/12. A «Por hacer», con lo que le queda a cada una: MS-869, MS-872, MS-874, MS-876, MS-873, MS-875, MS-878, MS-879, MS-882, MS-884, MS-885 y MS-868. A «Para probar»: MS-199 (el agua lava el veneno; ahora en la sala del druida) y MS-221 (el agua quieta se duerme). A «Después de la demo»: MS-877, MS-881, MS-731 y MS-533. A «Fuera de la ruta»: MS-764.
+- **Por qué así:** `tools\tablero.py borrar` solo borra de «Decide Pablo», así que las otras 49 no se han borrado: están en «Hecho», cada una con su motivo en un comentario (`--superada-por` las que tienen otra tarjeta que sigue; las demás, con el sí de Pablo a la propuesta). No se pierde nada y se pueden devolver.
+- **Sin aplicar:** las de confianza media (19 cierres, 13 fusiones y 12 cambios de lista), en `output\limpieza_tablero_2026-12-29.md`. MS-688 (Brazal antes o después del Canouro) sigue esperando el sí de Pablo.
+- **Límites:** revisión leyendo, sin lanzar Godot; en el diario se buscó, no se leyó entero. Copia del tablero de antes: `output\tablero_antes_limpieza_2026-12-29.json` (no va en git).
