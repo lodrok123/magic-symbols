@@ -367,7 +367,8 @@ func _caso_rangos() -> void:
 	var vida0: float = _j.vida
 	var activa: bool = false
 	var t0: float = reloj.t
-	while reloj.t - t0 < 4.0 and _j.vida == vida0:
+	# 28/12: con el garrote empieza a pegar a 0,9 u (antes 1,2) y a 0,31 u/s ese trecho de más es 1 s: se le dan 6 s (antes 4).
+	while reloj.t - t0 < 6.0 and _j.vida == vida0:
 		_j._t_inv = 0.0
 		await avanzar(1)
 		activa = activa or s.activo()

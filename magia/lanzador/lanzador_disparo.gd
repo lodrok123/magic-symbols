@@ -5,7 +5,9 @@ extends "res://magia/lanzador/lanzador_trazado.gd"
 # Funciones que implementa una capa superior (la firma es la misma que la de la original).
 @abstract func _mostrar_prevision_casteo(h: Hechizo, origen: Vector3, dir: Vector3, valido: bool, en_conjuro: bool = false) -> void
 @abstract func puede_sobrecargar(datos: Dictionary) -> bool
+@abstract func _sujetar_tecla(indice: int) -> void
 @abstract func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, dir: Vector3, vivo: HechizoVivo) -> void
+@abstract func _empezar_haz_sostenido() -> bool
 
 ## El aviso de «ahí no se puede construir» (también en `feedback_text`, que es lo que leen las pruebas y los escenarios).
 func _avisar_sin_construir(motivo: String) -> void:
@@ -123,6 +125,7 @@ func cancelar_conjuro() -> bool:
 	_conjuro_pago = {}
 	_conjuro_serie += 1
 	conjurando = false
+	_sujetar_tecla(-1)
 	conjuro_actual = {}
 	var indice: int = int(p["indice"])
 	if indice >= 0 and indice < cooldown_left.size():
@@ -352,7 +355,7 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	desplaza_mano = Vector3.ZERO
 	_haz_sost = {}
 	_losa_ventana = {}
-	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo):
+	if hechizo != null and n > 0 and GlifoSuelo.es_tramo(hechizo) and not GlifoSuelo.es_escalera(hechizo):      # 27/12: la escalera no se monta
 		_abrir_ventana_losa(indice, hechizo, dir)       # 20/12 (F5): volver a pulsar la página monta la losa que te lleva
 	if bool(datos.get("haz_sostenible", false)) and hechizo != null and hechizo.haz and _vivo_reciente != null and is_instance_valid(_vivo_reciente):
 		_abrir_ventana_haz(datos, hechizo, origen, dir, _vivo_reciente)
@@ -375,6 +378,9 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 		Repertoire.recordar(Repertoire.paginas[indice], nombre_pagina(indice))          # 22/12: el libro recuerda lo que ha lanzado
 	glifos_lanzados.emit((datos["glifos"] as Array).duplicate() if datos.get("glifos") is Array else [])
 	lanzado.emit(elemento, forma, n)
+	# 28/12 · HAZ MANTENIDO: la tecla sigue sujeta cuando el chorro nace → entra directo en el sostén (si no puede, queda su ventana de siempre).
+	if Hechizo.HAZ_MANTENIDO and _tecla_sujeta == indice and not _haz_sost.is_empty() and int(_haz_sost["pagina"]) == indice:
+		_empezar_haz_sostenido()
 
 ## H1: coste en tinta (antes de la rebaja del pigmento) y recarga de una página preparada: los del `Hechizo` (la receta, si no lo trae: laboratorios y pruebas con `datos` a mano).
 func _coste_de(datos: Dictionary) -> float:
@@ -544,17 +550,19 @@ func lanzar_hechizo(hechizo: Hechizo, origen: Vector3, dir: Vector3) -> int:
 		return GlifoSuelo.plantar(self, hechizo, origen, dir)
 	# C2: ráfaga en fila (ᛇ antes de ᚠ). HechizoVivo no admite retardo entre copias, así que se lanza AQUÍ la primera sola y las demás cada `intervalo_copias` s por la misma línea (cada una un
 	# HechizoVivo de una copia). Sin esto las copias saldrían todas a la vez y la fila sería un solo disparo más grueso.
+	var linaje_rafaga: HechizoVivo.Linaje = null                 # 27/12 R1: las copias de una ráfaga comparten el tope de la llama
 	if hechizo.rafaga and hechizo.proyectil and hechizo.copias > 1 and hechizo.profundidad == 0 and hechizo.intervalo_copias > 0.0 and is_inside_tree():
+		linaje_rafaga = HechizoVivo.Linaje.new()
 		var primera: Hechizo = hechizo.copiar().con({"copias": 1})
 		for i in range(1, hechizo.copias):
 			var tarda: float = float(i) * hechizo.intervalo_copias
-			get_tree().create_timer(tarda, false).timeout.connect(_lanzar_copia_rafaga.bind(primera.copiar(), origen, dir))
+			get_tree().create_timer(tarda, false).timeout.connect(_lanzar_copia_rafaga.bind(primera.copiar(), origen, dir, linaje_rafaga.llama))
 		hechizo = primera
 	# C4: tope de barreras vivas. Antes de crear la nueva, las que sobren (la más antigua primero) se disuelven.
 	var es_barrera: bool = cuenta_para_tope_barreras(hechizo)
 	if es_barrera:
 		_hacer_sitio_barrera()
-	var vivo: HechizoVivo = HechizoVivo.crear(hechizo, origen, dir, self)
+	var vivo: HechizoVivo = HechizoVivo.crear(hechizo, origen, dir, self, linaje_rafaga)
 	_vivo_reciente = vivo
 	if es_barrera and vivo.casillas > 0:
 		barreras_vivas.append({"linaje": vivo.linaje, "pos": origen, "vivo": weakref(vivo)})
@@ -562,10 +570,12 @@ func lanzar_hechizo(hechizo: Hechizo, origen: Vector3, dir: Vector3) -> int:
 	return vivo.casillas
 
 ## C2: una copia que sale tarde de una ráfaga. Un temporizador atado al lanzador: si el lanzador muere antes, no llama.
-func _lanzar_copia_rafaga(copia: Hechizo, origen: Vector3, dir: Vector3) -> void:
+func _lanzar_copia_rafaga(copia: Hechizo, origen: Vector3, dir: Vector3, llama: Dictionary = {}) -> void:
 	if not is_inside_tree() or (jugador != null and bool(jugador.get("muerto"))):
 		return
-	HechizoVivo.crear(copia, origen, dir, self)
+	var linaje: HechizoVivo.Linaje = HechizoVivo.Linaje.new()
+	linaje.llama = llama
+	HechizoVivo.crear(copia, origen, dir, self, linaje)
 
 ## C4: ¿sigue viva esta barrera? Su lanzamiento tiene algún HechizoVivo vivo o alguna SolidezV2 suya en el mundo.
 func _barrera_viva(b: Dictionary) -> bool:

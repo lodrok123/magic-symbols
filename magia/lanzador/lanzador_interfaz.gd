@@ -281,7 +281,8 @@ static func receta_de_ficha(ficha: Dictionary, rune: RuneData, tinta_: Tinta = n
 		hechizo.dano *= tinta_.mult_dano(Objetos.elemento_de(rune))
 	# 7/12/2026 (Pablo, D02): fuego o agua sin ningún glifo = TOQUE BÁSICO (casilla de delante, tinta `Dano.TINTA_TOQUE`). Se marca AQUÍ, donde se monta la página, para que el cobro, el libro y la
 	# previsión lean el mismo hechizo. Las recetas montadas a mano (laboratorios, `prueba_filtro_demo`) no pasan por aquí y siguen siendo el volumen pequeño en la mano.
-	if hechizo != null and rune != null and Hechizo.es_toque_de(Objetos.elemento_de(rune), glifos.size()):
+	# 27/12/2026 (MS-1020): y con glifos solo de apoyo (`Hechizo.es_toque_con_apoyo`, con su interruptor) sigue siendo toque.
+	if hechizo != null and rune != null and (Hechizo.es_toque_de(Objetos.elemento_de(rune), glifos.size()) or Hechizo.es_toque_con_apoyo(Objetos.elemento_de(rune), hechizo.glifos)):
 		hechizo.como_toque()
 	return {"receta": receta, "rune": rune, "calidad": calidad, "glifos": glifos, "hechizo": hechizo}      # `rune`: la runa con que se construyó (el derivado, si lo hay)
 
@@ -325,8 +326,17 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:
-		salida.append(("Se planta donde apuntas o bajo tus pies" if POSICION_BAJO_PIES else "Se planta en el suelo donde apuntas") if hechizo.glifos.has("posicion") else "Se planta a tus pies")
-		if GlifoSuelo.es_tramo(hechizo):
+		if GlifoSuelo.es_reguero(hechizo):     # 26/12/2026: el reguero no planta la casilla de la jugadora; con Posición empieza en la apuntada
+			salida.append("Empieza en la casilla apuntada" if hechizo.glifos.has("posicion") else "Empieza en la casilla de delante")
+			# 27/12/2026 (MS-1018): la fila de Suelo + Muro va de través y lo dice
+			salida.append(("Fila de través: %d casillas" if GlifoSuelo.es_de_traves(hechizo) else "Reguero: %d casillas hacia donde apuntas") % GlifoSuelo.largo_reguero(hechizo))
+		else:
+			salida.append(("Se planta donde apuntas o bajo tus pies" if POSICION_BAJO_PIES else "Se planta en el suelo donde apuntas") if hechizo.glifos.has("posicion") else "Se planta a tus pies")
+		if GlifoSuelo.es_escalera(hechizo):      # 27/12/2026 (MS-1038)
+			var peldanos: int = GlifoSuelo.peldanos_de(hechizo)
+			var rellano: int = GlifoSuelo.largo_tramo(hechizo) - peldanos
+			salida.append("Escalera: %d %s hacia donde apuntas%s" % [peldanos, "peldaño" if peldanos == 1 else "peldaños", " + %d de rellano" % rellano if rellano > 0 else ""])
+		elif GlifoSuelo.es_tramo(hechizo):
 			salida.append("Tiende suelo: %d casillas hacia donde apuntas" % GlifoSuelo.largo_tramo(hechizo))
 	if hechizo != null:
 		var largo: int = hechizo.longitud_plataforma_tierra()

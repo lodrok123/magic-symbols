@@ -264,6 +264,10 @@ class MuroFuego:
 		if normal.is_zero_approx():
 			normal = Vector3.RIGHT
 		centro = pie + normal * maxf(GeometriaV2.adelanto(h.geo()), 0.0) * cas
+		# 27/12/2026 (MS-1021): un muro en un punto va centrado en la casilla apuntada (la de sus casillas), no en el punto exacto ni adelantado
+		var en_punto: bool = GeometriaV2.es_muro_en_punto(h.geo())
+		if en_punto:
+			centro = Terreno3D.centro_de(Terreno3D.celda_de(pie), pie.y)
 		if h.semieje_z > h.semieje_x:
 			normal = normal.cross(Vector3.UP)
 		elif GeometriaV2.MURO_A_REJILLA and GeometriaV2.ancho_muro_casillas(h.semieje_x) % 2 == 0:
@@ -273,6 +277,9 @@ class MuroFuego:
 			var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
 			var lado: int = GeometriaV2.lado_par_muro(Vector2(pie.x, pie.z) / cas, c0, lat)
 			var cf: Vector2i = c0 + fwd * maxi(1, roundi(GeometriaV2.adelanto(h.geo())))
+			if en_punto:
+				cf = c0                                    # 27/12/2026 (MS-1021): antes lo adelantaba una casilla
+			lado = GeometriaV2.lado_libre_muro(Vector2(pie.x, pie.z) / cas, c0, lat, cf, GeometriaV2.ancho_muro_casillas(h.semieje_x))      # 28/12: si ahí hay pared, hacia el lado libre
 			centro = Terreno3D.centro_de(cf, pie.y) + Vector3(lat.x, 0.0, lat.y) * (0.5 * lado * cas)
 			normal = Vector3(fwd.x, 0.0, fwd.y)
 		largo = maxf(h.semieje_x, h.semieje_z) * cas
@@ -326,6 +333,7 @@ class ZonaV2 extends Node3D:
 	var intervalo: float = 0.25          ## s entre pulsos (el `intervalo` del Hechizo)
 	var dano_periodico: float = 0.0      ## puntos/s del pulso de plasma (el `dano_periodico` del Hechizo)
 	var tocados: Dictionary = {}         ## instance_id -> true: a quién ya le llegó el golpe entero
+	var llama: Dictionary = {}           ## 27/12 R1: la cuenta del tope de la llama (la de su lanzamiento, `HechizoVivo.Linaje.llama`)
 	var _acum: float = 0.0
 	var edad: float = 0.0                ## 6/11 (B7): s que lleva abierta (la gracia del fuego amigo cuenta desde aquí)
 	var avisada_jugadora: bool = false   ## 6/11 (B7): ya salió el «¡Te quemas!» de esta zona (solo la primera vez)

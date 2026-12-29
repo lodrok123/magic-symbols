@@ -374,7 +374,7 @@ func _cumple(id: String, cond: String) -> bool:
 		return pz.has_meta("consumido")          # 7/12: el seto se libera al consumirse; lo apunta la señal `consumido` (ver `_crear`, «seto»)
 	if pz == null or not is_instance_valid(pz.nodo):
 		return false
-	if pz.tipo == "goblin" and pz.nodo is Combate3D:
+	if pz.tipo in ["goblin", "hondero"] and pz.nodo is Combate3D:
 		return _estado_goblin(pz.nodo as Combate3D, cond)
 	var c: Array = (CONDICIONES[pz.tipo] as Dictionary)[cond]
 	var valor: Variant = pz.nodo.get(String(c[0]))      # 25/12: `crujiendo` / `soga_entera` solo las tienen algunas compuertas
@@ -392,6 +392,20 @@ func _estado_goblin(g: Combate3D, cond: String) -> bool:
 		"derrotado":
 			return bool(g.muerto)
 	return false
+
+## 28/12 (playtest de El cebo): una puerta con `resuelve=<flag>` puede volver a cerrarse, así que abrirse no es haber resuelto. Hasta que la flag esté puesta solo suena «vas bien»; con ella,
+## el logro sale una vez, detrás del rótulo del cofre (que suele poner la flag y lo taparía).
+func _logro_provisional(pz: Pieza, nd: Node, estaba_cerrada: bool) -> void:
+	if not Flags.i().tiene(String(pz.p["resuelve"])):
+		if estaba_cerrada and bool(nd.get("abierta")):
+			_logro("paso_puzle", nd)
+		return
+	if nd.has_meta("logro_dado") or silencio_logros or not _flags_al_montar.is_empty() or not is_inside_tree():      # ni al volver al nivel con la sala ya resuelta
+		return
+	nd.set_meta("logro_dado", true)
+	get_tree().create_timer(float(Logros3D.TABLA["cofre_abierto"]["texto_dura"]), false).timeout.connect(func() -> void:
+		if is_instance_valid(nd):
+			_logro("puzle_resuelto", nd))
 
 func _ejecutar(a: Dictionary) -> void:
 	if String(a["id"]) == ID_FLAG:
@@ -431,7 +445,9 @@ func _ejecutar(a: Dictionary) -> void:
 				var estaba_cerrada: bool = (pz.tipo == "compuerta" or pz.tipo == "puerta") and not bool(nd.get("abierta"))
 				nd.call("abrir")
 				# Respuesta positiva: una regla que ABRE una compuerta/puerta que estaba cerrada = puzle resuelto (abrir una ya abierta no cuenta).
-				if estaba_cerrada and bool(nd.get("abierta")):
+				if String(pz.p.get("resuelve", "")) != "":
+					_logro_provisional(pz, nd, estaba_cerrada)
+				elif estaba_cerrada and bool(nd.get("abierta")):
 					_logro("puzle_resuelto", nd)
 		"cerrar":
 			if nd != null:

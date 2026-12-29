@@ -276,7 +276,7 @@ static func loberno_cae(t: float, dura: float) -> Dictionary:
 	return {"avanza": curva(t, [[0.0, 0.0], [0.09, 0.16], [0.30, 0.02], [s, 0.0], [dura, 0.0]]),
 		"sube": curva(t, [[0.0, 0.0], [0.09, -0.30], [0.30, -0.16], [s, -0.18], [dura, 0.0]]) + 0.025 * jadeo,
 		"cabeceo": curva(t, [[0.0, 0.0], [0.08, 17.0], [0.28, 3.0], [0.42, 7.0], [s, 7.0], [dura, 0.0]]) + 1.5 * jadeo,
-		"cabeza": curva(t, [[0.0, 0.0], [0.09, 26.0], [0.28, 14.0], [0.45, 34.0], [s, 32.0], [dura, 0.0]]) - 6.0 * jadeo,
+		"cabeza": curva(t, [[0.0, 0.0], [0.09, 26.0], [0.28, 14.0], [0.45, 34.0], [s, 32.0], [dura, 0.0]]) - 8.0 * jadeo,      # 29/12: 6 → 8, por el cuello del loberno nuevo (loberno_fraga)
 		"manos": curva(t, [[0.0, 0.0], [0.07, 0.16], [s, 0.12], [dura, 0.0]]), "abre": curva(t, [[0.0, 0.0], [0.08, 0.09], [s, 0.08], [dura, 0.0]]),
 		"giro": 14.0 * sacude, "ladeo": 22.0 * sacude, "balanceo": 2.5 * sin(TAU * 0.9 * t) * curva(t, [[0.3, 0.0], [0.5, 1.0], [s, 1.0], [dura, 0.0]]) + 5.0 * sacude,
 		"orejas": curva(t, [[0.0, 0.0], [0.1, 40.0], [s, 30.0], [dura, 0.0]])}

@@ -25,7 +25,9 @@ layout(set = 1, binding = 0, std140) uniform Parametros {
 	vec4 mundo_tam;  // WORLD.size
 	vec4 k5;         // 12/11: x = k, escala TRANSVERSAL del haz respecto a la de antes (HazGas.ESCALA_BASE..ESCALA_MAX; 1 = la demo y el tamaño de antes)
 	                 // 26/12: y = REACCION del choque, 0..1 (HazGas.reaccion; 1 = la de siempre). Ver REAC.
-	                 //        z = ALCANCE de la masa por el TAMAÑO del objeto golpeado, en unidades del dominio (HazGas.alcance_objeto; 0 = sin limite). Ver REAC_OBJ.
+	                 // 28/12: z = TAPA, 0 o 1: lo que para el haz es un escudo (HazGas.tapa). Ver TAPA.
+	                 // 26/12: w = ALCANCE de la masa por el TAMAÑO del objeto golpeado, en unidades del dominio (HazGas.alcance_objeto; 0 = sin limite). Ver REAC_OBJ.
+	                 //        (29/12: iba en z, como TAPA; al unir las dos ramas pasa a w.)
 } P;
 
 // Rejilla de ESTE kernel (gas entera, velocidad media, luz cuarto u octavo): res y lado de celda h.
@@ -85,7 +87,10 @@ layout(push_constant, std430) uniform Rejilla {
 #define ESC_M max(P.k4.w, 0.05)
 // 12/11 (tamaño de los haces): ESC_K = k, la escala del haz respecto a la de antes (M ya va × k). La usan las chispas, las gotas y los mechones del choque, que
 // nacen con una VELOCIDAD (no con una longitud): velocidad y gravedad × k = la misma duración y un recorrido × k.
-#define ESC_K (max(P.k5.x, 0.05) * REAC_CHISPA)
+#define ESC_K (max(P.k5.x, 0.05) * REAC_CHISPA * mix(1.0, 0.4, TAPA))
+// 28/12/2026 (Pablo, tapadera: «el haz es muy exagerado»): TAPA = k5.z, 0 o 1. Contra un ESCUDO la llama se aplasta en su cara y no sigue por detrás: sin esto lo rodeaba y el goblin
+// quedaba dentro de una bola de fuego. 0 = como siempre.
+#define TAPA clamp(P.k5.z, 0.0, 1.0)
 // 26/12 (REACTIVIDAD ACOTADA; Pablo: «me gusta cómo se adapta a la forma, pero es muy exagerado salvo en choques grandes: una reactividad más acotada en función del
 // objeto e intensidad»). REAC = k5.y, de 0 a 1: cuánto reacciona el choque. 1 = la reacción de siempre (el choque grande) y con 1 ningún kernel cambia. Con menos:
 //   · la mancha que el chorro alimenta en la piel del sólido es más pequeña y más floja (REAC_RADIO, REAC_GAN) y el chorro llega con menos combustible;
@@ -102,9 +107,9 @@ layout(push_constant, std430) uniform Rejilla {
 #define REAC_ALCANCE mix(1.3, 7.0, REAC)
 #define REAC_LEJOS_S 14.0      // 1/s: lo deprisa que se apaga lo que pasa del alcance (× 1 - REAC: con REAC = 1 no hay alcance)
 // 26/12 (tamaño del objeto; Pablo: «no tiene sentido que en una roca la reacción sea exagerada»). Un chorro contra una pared se abre a lo largo de ella, pero
-// contra un objeto FINITO (una roca, un bloque, un enemigo) no puede abrirse más allá de su borde: ahí se separa y sigue. REAC_OBJ = k5.z es el alcance de la
+// contra un objeto FINITO (una roca, un bloque, un enemigo) no puede abrirse más allá de su borde: ahí se separa y sigue. REAC_OBJ = k5.w es el alcance de la
 // masa del choque alrededor del punto de contacto (radio del objeto + un margen, lo pone HazGasJuego). Lo que pasa de ahí se apaga, valga lo que valga REAC.
-#define REAC_OBJ P.k5.z
+#define REAC_OBJ P.k5.w
 #define REAC_OBJ_S 30.0
 #define WLO        P.mundo_lo.xyz
 #define WTAM       P.mundo_tam.xyz

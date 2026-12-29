@@ -237,6 +237,7 @@ const EQUIPO_OCULTO_EN: Dictionary = {
 	# 26/12: al ahogarse sube los brazos y la maza (o la espada) y el escudo se le metían en la cabeza.
 	"goblin_warrior_chibi": {"garrote": ["drown"], "escudo": ["drown"]},
 	"goblin_espadachin": {"espada_goblin": ["drown"], "escudo": ["drown"]},
+	"goblin_tapadero": {"espada_mellada": ["drown"]},
 }
 
 var _flecha_soltada := false

@@ -6,6 +6,7 @@
 // Se conserva la interfaz compartida de HazGasRaymarch y su salida premultiplicada.
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 #include "gas_comun.glslinc"
+// 29/12/2026 (unión de ramas): en gas_comun.glslinc REAC_OBJ pasa a k5.w y TAPA se queda en k5.z. Esta línea está para que Godot reimporte el archivo.
 #include "vista_comun.glslinc"
 
 layout(set = 0, binding = 0) uniform sampler3D gas;

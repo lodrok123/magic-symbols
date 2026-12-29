@@ -19006,6 +19006,15 @@ Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modifi
 - **Queda:** un 13 % de Pulso de un trazo sigue saliendo Flecha (por las formas de un gancho de la Flecha). La nota en vivo de Posición puede no encenderse a medio trazo con la esquina aplanada. No he mirado si `tierra.png` coincide con la M nueva. Sin jugar.
 - **Ojo:** el dibujo «a tu manera» del 22/12 (`LEER_POR_PARECIDO`, `SEGUIR`, `prueba_dibujo_runa`; MS-728) no está en ningún commit ni rama: solo puede estar sin commitear en el sobremesa (MS-1036).
 
+## 27/12/2026 · Loberno rehecho desde la lámina «Fraga de Cailiag»
+- **Pablo (chat, 26/12):** «vamos a rehacer el loberno. Tengo este concepto planifica el trabajo e itera con varios agentes hasta hacer exactamente el concepto.»
+- **Hecho:** modelo nuevo esculpido por script de Blender (`herramientas/blender/loberno/`: `taller.py`, `cabeza.py`, `cuerpo.py`, `cola.py`, `montar.py`, `hornear.py`, `rig.py`; plan y hojas de corrección en `docs/conceptos/loberno/`). Once rondas de escultura con tres escultores (cabeza, cuerpo, cola), dos pasadas de un crítico sin contexto (5,5 y 6,5 sobre 10; tras la segunda hubo una ronda más y no se repitió). Malla de juego de 96 954 triángulos con texturas de 2048², materiales `Loberno` y `Ojos`, esqueleto Wolf de 51 huesos y los 17 clips del modelo anterior adaptados (cola el doble de larga).
+- **En el juego:** `arte/modelos/loberno_fraga.glb`; `Pj3D.MODELO_DE["loberno"]` pasa de `emberheart` a `loberno_fraga`; `ALTO_CUERPO` y `CENTRO_Z` nuevos en `jugador/pj_3d.gd` para que orejas y cola no cambien la escala ni el centro; `Pj3D.material_ojos()` deja a mano el material de los ojos. `emberheart.glb` se queda en el repo.
+- **Para deshacer:** devolver `MODELO_DE["loberno"]` a `"emberheart"` (y la ruta de `lab_gato_3d.gd` y la comprobación 11 de `escenario_bosque_01.gd`).
+- **Pruebas:** `prueba_loberno_salto` 63/0, `prueba_pulido_animaciones` 22/0, `prueba_lab_gato_marcha` 31/0, `prueba_haz_loberno_02` 27/0, `prueba_ptcombate2` 113/0, `escenario_bosque_01` 58/0. `prueba_marcha_animales` 38 y 6 fallos de patrulla que salen igual con el modelo antiguo.
+- **Queda:** clips `Idle_Alt` y `Sit` no pasan las medidas (venían rotos y el loberno no los usa); bulto en el hombro al correr y saltar; la cola sobresale de la colisión; de cerca la cara de frente aún no es la de la lámina (tupé, barbilla). No se ha medido el coste con varios en pantalla. Sin jugar.
+- **Comando:** `herramientas/captura_loberno_fraga.gd` (capturas en `docs/conceptos/loberno/juego/`); nivel para verlo: `escenas/PruebaBosque02Prototipo01.tscn`.
+
 ## 27/12/2026 · Canouro: mordisco y cojera hechos en Blender
 - **Pablo (chat, 26/12):** «haz el mordisco y la cojera en Blender».
 - **Camino nuevo, reproducible:** el .blend de los 33 gestos no está en el repo. Ahora: `herramientas/exportar_gestos_canouro.gd` → `herramientas/blender/canouro_gestos/` (IK en las cuatro patas, valores de cada gesto arriba de `gestos.py`) → `herramientas/importar_gestos_canouro.gd`. Ida y vuelta por Blender: menos de 0,02 mm y 0,07° de error. Los 33 gestos antiguos quedan idénticos.
@@ -19016,12 +19025,15 @@ Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modifi
 - **Detalle y tiras:** `docs/conceptos/canouro_combate/REFERENCIAS.md`, apartado 5, y `gestos_nuevos/`.
 - **Falta:** verlo en movimiento y jugarlo.
 
+- **27/12, ronda de cara (Pablo: «Otra ronda de cara»):** dos rondas más del escultor de la cabeza (12 y 13): la frente sube sin corte hasta las orejas, tupé de 7 mechones desiguales, negro de la oreja en el borde interior, penacho crema en abanico fino, ojos más entornados, barbilla cerrada y halo menos erizo. Rehorneado (97 954 triángulos) y esqueleto vuelto a pesar (15 de 17 clips pasan, igual que antes); `loberno_fraga.glb` actualizado. `prueba_loberno_salto`, `prueba_lab_gato_marcha` y `prueba_pulido_animaciones` a 0 fallos; el resto no se repitió. Queda: penacho de la oreja ralo, mechones de la sien tiesos, filas regulares tras el tupé. Sin jugar.
+
 ## 27/12/2026 · Canouro: prueba de tamaño (1,9 frente a 1,7)
 - **Pablo (chat, 27/12):** «acorde a la leyenda que tamaño deberia tener el canouro?» y «como crees que haria si subieramos algo mas el tamaño para añadirle legitividad». Eligió probar a 1,9 con interruptor y fotos, sin tocar áreas.
 - **La leyenda no da medida:** el Canouro de la tradición es un espíritu; el perro (Can do Urco) es «enorme», con forma de becerro en Lourizán. Fuentes buscadas en la web, sin leer los textos originales.
 - **Hecho:** `Pulido.TAMANO_VISTO` en `presentacion/canouro_pulido.gd` y **Alt+F9** en la pelea (1,7 ↔ 1,9). Solo cambia el cuerpo que se ve; colisión, áreas, avisos y tiempos siguen en 1,7. Por defecto sigue en 1,7.
 - **Fotos:** `docs/conceptos/canouro_combate/tamano/` (izquierda 1,7, derecha 1,9), con `herramientas/fotos_canouro_tamano.gd`. De cerca gana presencia; con la cámara lejos casi no cambia.
 - **Sin decidir:** si se queda en 1,9 hay que ajustar colisión, alcances y efectos a ese tamaño.
+- **27/12, tercera tanda (Pablo: «Las dos cosas»):** en el juego, ojos con brillo propio (`Pj3D.BRILLO_OJOS`, `set_brillo_ojos`), sin el tinte rojizo de `Combate3D` para `loberno_fraga` (era la causa de la punta de cola rosada; `enemigos/combate_3d.gd`) y sombra propia alargada (`SOMBRA_PROPIA`). Animación: cola en S con onda en reposo, marcha y carrera, cola tendida al morir, estocada de cabeza en el mordisco (la boca no puede abrirse: el esqueleto no tiene mandíbula). Escultura (rondas 14 y 15 de cabeza, 12 de cuerpo): melena de 72 hojas grandes hasta la cruz, hocico un 15 % más largo, ojo visible de perfil, manchas mayores y de borde blando, calcetines un 18 % más claros, capa de la cruz recortada. Rehorneado (99 156 triángulos), 15 de 17 clips pasan. Seis pruebas del loberno a 0 fallos. Crítico sin contexto: 6,5 global otra vez (lado 7, cara 7, perfil 6, 3/4 detrás 6); ahora pide el hocico más corto, al revés que en la pasada anterior. Sin jugar.
 
 ## 27/12/2026 · IA del guerrero y del arquero goblin: primera tanda
 
@@ -19035,6 +19047,7 @@ Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modifi
 - **Medido:** el guerrero `goblin_warrior_chibi` persigue con `walk02` a 0,31 u/s; la jugadora anda a 1,12 y corre a 3,0. Por eso, con la embestida encendida, casi siempre embiste por los 2,5 s sin atacar. El arquero se acerca y retrocede a 0,84 u/s. Ciclo de disparo: 1,80 s sin el brinco y 2,03 s con él.
 - **Sin ver con ventana.** El brinco del arquero es procedural (arco y encoger-estirar sobre el reposo): el modelo no trae salto ni esquiva. En la carrera de la embestida el clip `run` va topado a ×3 y los pies pueden patinar; al pegar no hay gesto de golpe.
 - **Visto y sin tocar:** con la IA de antes el arquero acorralado nunca llega a pegar con el arco (`_carga` vuelve a 0 cada fotograma; con HUIDA o ESCAPE sí pega) y al retroceder sale el clip `walk` hacia delante aunque el modelo tiene `walk_back`.
+
 ## 27/12/2026 · Gatipedro: animaciones, conducta de gato travieso, sal, jaula y sala de prueba
 - **Pablo (chat, 27/12, con `Gatipedro_Terra_Fina.zip`: 9 láminas, 2 vistas del modelo, `Eventos_30fps.csv` y la ficha V1.0):** «Vamos a preparar animaciones claves y la logica de enemigo para el gatipedro para darles personalidad de gato travieso acorde a la leyenda. Quiero que iteres cada animación y planifiques toda la secuencia que necesites para ejecutar todo el encargo como la referencias.»
 - **Decidido por Pablo (cuestionario):** final = **solo captura** (el fuego asusta, no mata); la sal = **solo del nivel** (cuencos y ranuras; Mid no la lleva); dónde = **sala propia y galería de la cueva**; revisión = **todo seguido, al final**.
@@ -19048,6 +19061,60 @@ Pablo: «Revisaría el gas para que tenga más identidad del elemento sin modifi
 - **Pruebas (27/12, repetidas al final):** `prueba_pt_gatipedro`, `prueba_gatipedro_habilidades`, `prueba_gatipedro_conducta`, `prueba_gatopedro`, `prueba_terra_fina`: 0 fallos y `prueba_capas` solo da la dependencia ajena de siempre (`jugador/golpe_grimorio_3d.gd` → `laboratorios/mid/acciones.gd`). Por el agente, con el código final: `prueba_compila`, `huecos_ruta`, `puente_levadizo`, `capacidades`, `haz_sostenido_proto` y `ruta_demo` a 0 fallos. `prueba_cueva_recorrido`: 4 fallos en `CuevaTerrafinaRecorrido01` que no vienen de los gatos (mapa del 12/12 desfasado del generador y una salida a `MonteSumicio:desde_fraga` que no existe); tarjeta en «Por hacer». `prueba_sonidos_grabados_2` tenía un fallo del gólem ajeno; no se repitió al final.
 - **Contratos de prueba cambiados a propósito:** «cae con dos fuegos» → «no pierde vida, sube el miedo y huye»; el gatopedro declara cinco reacciones en `prueba_contrato_enemigo` (ni daño ni ahogo); el ronroneo es del gato saciado, no del gato quieto junto a la jugadora.
 - **Queda:** SIN JUGAR ni ver en movimiento (solo fotos) ni oír. Sin probar: la copia frente a un proyectil real, el lengüetazo mientras solo se apunta, el coste con cinco gatos. Diferencias con las láminas en la tarjeta «Gatipedro: lo que no sale como en las láminas». Por decidir: si un solo goteo debe poder dormir a Mid. Fuera de esta tanda: bostezo con sonido, arte final de sal y jaula, las complementarias de la ficha que no tienen lámina.
+- **27/12, ronda de perfil y hocico (Pablo: «Otra ronda de perfil» y «una ronda detalle en el hocico»):** cabeza (rondas 16 a 19): melena de perfil en hojas grandes, pechera en capas largas, tupé en penacho inclinado, hocico vuelto a su largo, en cuña de frente y esbelto de perfil sobre el contorno de la lámina, trufa en corazón con narinas, boca sin rendija, línea fina del lagrimal. Cola (ronda 12): punta crema en gota, base estrecha. Dos indicaciones mías fueron contra la lámina y se deshicieron (alargar el hocico y darle altura de mandíbula; redondear el tupé). Rehorneado (92 622 triángulos), 15 de 17 clips, seis pruebas del loberno a 0 fallos, capturas rehechas. Queda: pupila no visible de perfil, pico rojo pequeño bajo la mandíbula a 35°, transiciones de la banda negra de la cola aún dentadas, oreja de perfil con media altura negra. No se repitió el crítico. Sin jugar.
+- **27/12, mandíbula (Pablo: «Añadir mandíbula»):** boca abrible con dientes y lengua (`Cabeza_mandibula`, `Cabeza_boca`, atributo `mandibula`), hueso nuevo `Jaw` hijo de `Head`: el esqueleto pasa a 52 huesos, los 51 de antes con los mismos nombres y jerarquía. `Attack` abre 30° y cierra de golpe; `Death` 11°; los dos `Idle_HitReact` 13°. Seis pruebas del loberno a 0 fallos con el esqueleto nuevo. Queda: junta del labio dentada de cerca, dientes de arriba que asoman poco.
+- **27/12, ojos y cabeza con marcas (Pablo: «Sigue sin parecerse sobre todo la cabeza. Mira el contorno de los ojos y su posición»):** hasta aquí solo se comparaba la silueta; ahora `cabeza.py` dibuja encima del modelo las marcas leídas de la lámina (contorno de ojos, pupila, ceja, trufa, boca, orejas, línea superior de perfil) en `cabeza_marcas_frente.png`, `cabeza_marcas_ojos.png` y `cabeza_marcas_perfil.png`; la cabeza de frente de la lámina está inclinada 19° (ajuste con seis puntos). Rondas 23 a 25: el ojo estaba 0,11 adelantado de perfil y 0,07 bajo de frente y pasa a sus marcas (queda 0,045 adelantado de perfil); contorno en almendra con lagrimal bajo; orejas a sus marcas (punta de 0,084 a 0,005; cambian `oreja_base` y `oreja_punta` del contrato); línea de la frente a 0,01 de la lámina; ceja en banda gruesa hasta la sien; caña ancha (0,56 de la separación de pupilas; lámina 0,55); frente, sienes y mejilla cubiertas de mechones tumbados; banda parda bajo el ojo. Queda: el ojo de perfil es un óvalo estrecho (las dos vistas de la lámina no casan con una sola abertura), los mechones se leen como hojas gruesas y no como pelo fino, fila de plumas crema cortas junto a la comisura, tupé a nivel más bajo que la lámina. Sin jugar.
+
+## 27/12/2026 · Las terrazas secas
+
+- **Nivel nuevo** `GondTerrazas`, subnivel de Gondemunde (Pablo: «Construye las terrazas secas con los tres bancales»). Se entra por un portillo en el murete del oeste, gemelo del de La ladera, y se sube de sur a norte. (Las dos puertas y las reglas del botín cambiaron el mismo día: ver «segunda vuelta», abajo.) Directo: `tools\probar_gondemunde.cmd terrazas`.
+- **Bancales:** 1, 2 y 3 víboras (`; viboras <id> x0,y0..x1,y1 piedras=… flag=…` en el mapa; `escenas/viboras_nivel.gd` y `viboras_bancal.gd`). Cada una caza solo en el suyo y, si te vas, vuelve a su piedra. Si mueres, el bancal sin vencer empieza de nuevo.
+- **Tierra mojada:** no excavan. A la que pilla dentro la echa fuera y se retira reptando. Vale el haz o el muro de agua, y el riego. En una terraza la flecha de agua no llegó a mojar en la medición; en el suelo llano, sí.
+- **Zarzas:** cierran la rampa al tercero. Las víboras pasan por debajo pero no asoman entre ellas; quemadas, pierden ese trozo de tierra.
+- **Riego:** la palanca del noroeste abre la compuerta y el agua entra en el tercer bancal de norte a sur. No es la simulación (trata el escalón como pared): lo dibuja `escenas/gond_terrazas.gd`.
+- **Cofres:** 40 de oro (segundo) y 70 de oro y poción (tercero).
+- **Pruebas:** 0 fallos en `prueba_gond_terrazas`, `prueba_puerta_terrazas`, `prueba_puerta_ladera`, `prueba_vibora_viva`, `prueba_vibora_surco` y `prueba_vibora_combate`. Las de la víbora se pisan el registro si corren a la vez con la misma carpeta de usuario.
+- **Falta:** jugarlo y su sonido (acequia, víboras).
+
+### Segunda vuelta (27/12, respuestas de Pablo)
+
+- **Sala de enemigos** (Pablo: «lo haria sala de enemigos con su botin al derrotarlos»): los bancales se vencen matando a todas; regar ya no cuenta. Cada víbora suelta 6 de oro (como el loberno), una gota de veneno el 30 % de las veces y las gotas de tinta y vida de cualquier enemigo. Las cifras son mías.
+- **Regar sigue ayudando:** regado el bancal no excavan ni cazan de lejos. Se quedan en su piedra, a la vista, y muerden desde ella si te acercas; después quedan tendidas y vuelven reptando.
+- **Entrada por el este** (Pablo: «podemos ajustar la entrada de la sala acorde a eso»): la ciudad queda al este de las terrazas, así que las dos puertas dan a ese lado. Las rampas van ahora en zigzag: la primera al oeste, la segunda (con las zarzas) al este.
+- **Atajo a la «fachada de la carcel»** (Pablo): portillo nuevo a la izquierda de la puerta de la cárcel (`_paso_carcel` en `escenas/gondemunde.gd`). Desde la calle está atrancado y lo dice; al cruzarlo desde arriba queda abierto en los dos sentidos (flag `gondterrazas.b3.atajo`).
+- **Premios:** se quedan. Pablo: «de momento si pero habra una pasada futura de ajuste de premios».
+- **Pruebas:** 0 fallos en `prueba_gond_terrazas`, `prueba_puerta_terrazas` (con el caso `atajo`), `prueba_puerta_ladera`, las tres de la víbora, `prueba_botin`, `prueba_bd`, `prueba_ruinas01` y `prueba_gondemunde_atajos`. `prueba_loot_biomas` tiene un fallo (rebrote de la rebusca) que ya estaba antes.
+- **Falta:** jugarlo y su sonido.
+
+- 26/12/2026 · **DECISIÓN de Pablo (chat): los hechizos heredan los glifos.** «Los hechizos deben adquirir las propiedades de los glifos que le pongas, por las formas deben de ser procedurales». Respondía a «De tiro con rebote haría otra variante con haz», con cuatro láminas de puzles (molino de Gondemunde, la mecha de la Prisión Moura, contrafuego y tiro de rebote). Regla: nada de recetas de «forma + glifo». Matiza la regla del 18/12 (solo la flecha se tuerce). Está en `docs/DECISIONES_VIGENTES.md`.
+- 26/12/2026 (Claude) · **Unida `demo/puzles-por-bioma` a `claude/eloquent-heisenberg-r6snub`** (la rama de la demo no se ha tocado). Manda la versión de la demo en ruta, mapas y kit. De la tanda de esta mañana queda el tercer hueco (ceremonia del cofre, latido del libro, `prueba_tercer_hueco` adaptada a `Cueva_Terrafina`) y los textos de laboratorio ocultos.
+- 26/12/2026 (Claude) · **El haz hereda rebote, buscar y repetición.** El haz es una cadena de tramos (`HechizoVivo._materializar_haz` → `_tramo_haz`): rebota donde rebotaría la flecha, con 4 casillas por tramo; con buscar se orienta (no se curva); con repetición sale en abanico. También sostenido, en el eco y en la previsión. Interruptor `HAZ_HEREDA_GLIFOS`; tabla en `docs/ESPEC_HECHIZO.md` §3b. `Lanzador3D.trazar` elegía mal la cara de la pared cerca de una esquina (el rebote salía hacia dentro): corregido (`_cara_de_entrada`). Las púas sostenidas empujan hacia donde iba el tramo que tocó.
+  - **Sala de ensayo** `b1_haz_esquina` (catálogo, sin poner en la ruta): tres antorchas de pared que se apagan al segundo, tras una esquina. Con braseros de pie no vale: son un cuerpo y paran el haz. En `comprobar_puzles_agua`, cuatro soluciones (0,3 s) y cinco atajos que no valen. Aquí no están los packs: se probó sin el murete y con un cubo en lugar de la antorcha.
+  - **Dibujo:** el gas admite dos haces a la vez; con un rebote se ven los dos, y del tercer tramo en adelante sale el dibujo sencillo.
+  - **Pruebas, 0 fallos:** `prueba_haz_glifos` (nueva, 34), `prueba_ruta_demo` (134), `prueba_tercer_hueco`, `prueba_cofres_ceremonia`, `prueba_libro_demo`, `prueba_haz`, `_sostenido`, `_corte_enemigos`, `_puzles_02`, `_loberno_02`, `_tamano`, `_gas_juego`, `prueba_rebote_guia`, `prueba_reglas_glifos`, `prueba_materia_v2`, `prueba_materia_reactivos`, `prueba_fichas_glifo`. **Fallan igual sin el cambio** (sin packs): `prueba_haz_bosque_02` (2), `prueba_buscar_enemigos` (3), `prueba_buscar_vaiven` (12), `prueba_prevision_hechizo` (7), `prueba_apuntado` (1), `prueba_nombre_hechizo` (3), `prueba_capas` (3).
+  - **Falta:** jugarlo y verlo con gráfica; decidir si la sala sustituye a `b1_doble_rebote`; las láminas del molino, la mecha y el contrafuego.
+
+- 26/12/2026 · **DECISIÓN de Pablo (chat): sala opcional y cuerda que arde.** A «¿la sala nueva sustituye a `b1_doble_rebote`?»: «no la quites, ponla como una sala opcional en bosque añadiendo esa filosofía». A la pregunta sobre la mecha de la Prisión Moura (la cuerda era solo para pesos): «La cuerda debe quemarse también».
+- 26/12/2026 (Claude) · **Las tres antorchas de la esquina, en el Bosque 01.** Sala opcional (`cats22`, x 30-37, y 10-15) con entrada desde «El paso al segundo bosque»; no cierra nada y la antorcha de los dos rebotes sigue igual. Una nota da la idea: «La flecha no sabe rebotar: lo sabe el glifo que le escribes». El nivel horneado se ha editado a mano, sin regenerarlo: fuera 48 árboles del hueco y dentro los muros que da `paredes_stylescape.gd`.
+- 26/12/2026 (Claude) · **La cuerda tendida arde como una mecha** (`objetos/cuerda_mecha_3d.gd`, `; pieza m cuerda x y tendida=<casillas>`): la llama corre a 0,8 s por casilla en todos los sentidos (vale una Y), prende lo atado (brasero, barril, seto, otra cuerda) y lo que roza; mojada no arde y corta el paso; quemada vuelve a los 6 s de apagarse lo que tiene atado. Interruptor `ARDE_COMO_MECHA`.
+  - **Sala de ensayo** `pm_la_mecha` (catálogo, lámina 03, sin poner en la ruta): cuatro braseros a la vez; el tercero está tras la reja y solo lo enciende la cuerda que pasa por debajo. Cambio frente a la lámina: solo hay cuerda entre el segundo y el tercero; con todas, el primero, que ya arde, los encendería solos. Dos soluciones y cuatro atajos que no valen.
+  - **Sin tocar:** la cesta, el cubo y la balanza que cuelgan solo arden con `arde=si` (rotas dejan la reja cerrada para siempre), y la cuerda que une una placa con su reja no arde.
+  - **Pruebas, 0 fallos:** `prueba_cuerda_mecha` (nueva, 30), `prueba_bosque01_haz_esquina` (nueva, 21), `prueba_ruta_demo` (134), `prueba_camino_transitable` (Bosque 01), `prueba_bosque01_dos_rebotes`, `prueba_pesos_colgantes`, `prueba_puente_levadizo`, `prueba_quimica_entorno`, `prueba_generador_plantillas`, `prueba_puzle`, `prueba_puzle_condiciones`. **Fallan igual sin el cambio** (packs ausentes o de antes): `prueba_quimica_agua` (4), `cb_cuerda_prensa` (1), `prueba_bosque01_prototipo` (2), `prueba_bosque02_prototipo` (4), `prueba_colisiones_mapa` del Bosque 01 (1, tronco de (29,42)). Aquí no están los packs: no se ha comprobado que los muretes cierren el paso a las antorchas ni cómo queda la sala a la vista.
+  - **De paso:** una `nota` en el suelo cerraba su casilla entera (muro invisible); ahora se pisa. Las de nido siguen cerrándola con su árbol (`objetos/habla_3d.gd`).
+  - **Falta:** jugar las dos salas y ver la del Bosque 01 con gráfica.
+
+- 26/12/2026 · **DECISIÓN de Pablo (chat): arden todas las cuerdas; las guarda su sitio.** A si debían arder también las que sujetan cestas, cubos y balanzas y la que une una placa con su reja: «No alcanzas con flecha, no hace falta que no ardan; si posicionalmente no llegas, no pasa nada». Cambia el «Sin tocar» de la entrada anterior.
+- 26/12/2026 (Claude) · **Las cuerdas que cuelgan arden donde les da el fuego** (`objetos/soga_arde_3d.gd`, interruptor `ARDE`). Es una caja fina a lo largo de la cuerda, a su altura de verdad: el fuego contra el cubo o la cesta no la quema. Tarda 1 s en romperse y el agua la salva.
+  - **Al romperse:** la carga cae y la reja baja, o la placa deja de tirar aunque siga pisada. Las rejas que recuerdan que ya se abrieron no se cierran. A los 6 s la cuerda vuelve y todo funciona otra vez (elección de Claude, como la mecha).
+  - **Dónde se llega:** con tiros rectos desde el suelo, en cesta, cubo y balanza la flecha da en la carga y no en la cuerda (probado también en los dos cubos de la ruta, `GondCasas` y `GondLadera`). En la de la placa, el cabo que baja a la losa sí queda a tiro; el resto va por encima de la cabeza. En la ruta hay cuatro así: la cueva, el Bosque 02, la ladera y Ruinas 01.
+  - **Sin tocar:** la cuerda del bloque atado que se empuja a la sima (`PtRuinasPuzles`, fuera de la ruta) no arde: el bloque se quedaría flotando. Las llamas que se extienden por el suelo tampoco prenden estas cuerdas, porque van por casillas, sin altura.
+  - **Pruebas, 0 fallos:** `prueba_sogas_arden` (nueva, cuatro partes: pesos 35, placa 13, casas 7, ladera 7), `prueba_ruta_demo` (134), `prueba_pesos_colgantes`, `prueba_conexiones_puzle`, `prueba_conexiones_combinaciones` (1713), `prueba_r9_carga_retorno`, `prueba_puzle`, `prueba_puzle_condiciones`, `prueba_cuerda_mecha`, `prueba_tierra_peso`, `prueba_puente_levadizo` y las plantillas `hz_balanza_justa`, `gs_cubo`, `rv_cesta_rocas`, `rv_balanza`, `rv_cubo_agua`, `hz_cubo_contrapeso`, `tierra_balanza`, `gm_pozo_claustro`.
+  - **Falta:** jugarlo. La cuerda ardiendo solo se pone rojo anaranjado (salía amarilla: corregido también en el contrapeso) y da luz, sin llama dibujada: `docs/capturas/sogas_arden_2026-12-27.jpg`, sin la gráfica del juego.
+- 27/12/2026 (Claude) · **Unidas a `claude/eloquent-bell-p0fjtp` las novedades de `demo/puzles-por-bioma` (4a1dd8032) y de `claude/eloquent-heisenberg-r6snub` (7db6076a7).** Víbora viva y terrazas secas; haz que hereda los glifos, cuerdas que arden y Las tres antorchas de la esquina.
+  - **`heisenberg` había vuelto a la versión de `demo` en algunas cosas ya decididas; aquí se conservan:** la cueva empieza solo con fuego y flecha, el engarce lo da solo el cofre del Xigantón, los textos de laboratorio callados en la cueva vieja del Canouro y las salidas siempre alcanzables. `GondTerrazas` entra en los niveles con tres huecos como mínimo.
+  - **El haz, unido con el haz corto y los escudos (27/12):** cada tramo de la cadena se corta en el escudo que le da de frente, y ahí no rebota. Un enemigo tapado en un tramo recibe si otro lo alcanza (una vuelta de rebote, otra copia). Con el haz corto, quien está en dos tramos cobra un solo pulso por paso. Casos «R» de `prueba_haz_corte_escudo`.
+  - **Pruebas:** `prueba_bosque01_haz_esquina` pide la antorcha del pack (`fe_torch_01a`): sin ella se monta un brasero de pie, que para el haz, y da 4 fallos; con un cubo en su lugar, 0. `prueba_puerta_terrazas` da 7 fallos si se pasan los dos casos seguidos, porque carga Gondemunde sin quitar el nivel anterior; con `caso=puerta` y `caso=atajo` por separado, 0. Sin ver en pantalla.
+
 
 ## 27/12/2026 · Canouro: el jefe pasa a 1,9, medido y ajustado
 - **Pablo (chat, 27/12):** «ok vamos a 1,9 mide que todas las animaciones no quedan afectadas y no hay colisiones problematicas ahora».
@@ -19143,6 +19210,7 @@ Pablo: «dime de todos los enemigos que tenemos si la forma de derrotarlos es la
 - **Enemigos:** en la ruta, 32 de los 34 comunes caen solo con la flecha de fuego. No están bien resueltos guerrero, arquero solo, asesino, loberno y jabalí.
 - **Para la sesión de los escudos:** los dos escudos de madera de `GondLadera` llevan `quieto=si` y no persiguen ni atacan.
 - Sin jugar. Las cifras esperadas de las propuestas son cuentas, no medidas.
+
 ## 27/12/2026 · La tapadera al rojo y el agarre de escudo y espada
 
 - **Pablo (chat):** «Haz que el metal se caliente y lo suelte y crea una sala para probar todo» · «Depura el como va con el brazo e integra la espada con el modelo con el escudo de metal».
@@ -19227,3 +19295,451 @@ Unidos los tres commits de la noche de `claude/eloquent-bell-p0fjtp` (hasta 985d
 - **`prueba_inventario_venta_almacen`:** se cerraba mientras se leían los niveles vecinos y salían errores que no eran suyos. Usa ya el cierre común de `base_prueba.gd`.
 - **`prueba_salas_combate`, a la cuarentena:** con la semilla 20 el generador deja cinco casillas de foso sin unir. No viene de estos commits: falla igual sin ellos. No se sabe desde cuándo, porque en la batería de la tarde pasó.
 - **Ramas locales cerradas** (Pablo, chat): `claude/proyecto-analisis-profundo-bf47f8` y su carpeta, `demo/puzles-por-bioma`, `pc/diario-canouro` y `respaldo-local`. El remoto no se ha tocado.
+- **2026-12-27 · Recompensas** · Propuesta de premio y calidad para los 60 cofres de la ruta (`docs/PROPUESTA_REPARTO_COFRES_2026-12-27.md`), con el ensayo de Pablo como criterio. Nada cambiado en mapas ni tablas: espera su decisión (tarjeta en «Decide Pablo»). De paso: `GondCerrojos` no está en la ruta; el cofre legendario del haz da un glifo que el libro ya trae; la `hoja_grimorio` no añade página en la ruta (empieza con 3 y `Grimorio.PAGES` es 3); la receta `pocion_grande` depende de una flag que solo pone una prueba.
+- **2026-12-28 · Recompensas** · Reparto montado en los 60 cofres de la ruta (Pablo, 27/12: «Aplica todo»): mapas, `montar_gondemunde.py` y su catálogo, `recetas.tsv` (siete recetas con `flag:` de su cofre) y gemas épicas en `objetos.tsv`. El cofre raro que enseña receta la apunta al abrirse y lo dice en el mismo aviso (`Sintesis.aprender_de_flag`). `cofre_m1` de la cueva da el **muro**; sale del kit de la cueva y entra en el del Bosque 01 (`Niveles.HECHIZOS_RUTA`). `Estado.COFRES_GEMAS` apunta a los cofres nuevos: con los viejos, «Continuar» regalaba la gema de fuego antes del Brazal. Prueba nueva `prueba_reparto_cofres` (51, 0 fallos). **Sin jugar.** Pendiente: el Xigantón da dos engarces (tabla `elemental` y cofre), tarjeta en «Decide Pablo». Si se regenera un mapa de la ruta desde su lote, volver a pasar `prueba_reparto_cofres`: avisa si vuelven los premios viejos.
+
+- **2026-12-28 · Xigantón** · El hueco de glifo es la recompensa por derrotarlo (Pablo: «deja el hueco de glifo como recompensa por derrotar al xiganton»): sale de `jefe1_cofre`, que da solo la savia y pasa a épico (15 épicos y 6 legendarios en la ruta). Lo que cae al suelo no se guarda y el jefe no reaparece, así que sus piezas de mejora van directas a la bolsa (`combate_muerte.gd`, `_guardar_piezas_jefe`), también si muere ahogado. `prueba_xiganton_cueva_ruta` lo comprueba en los dos casos (92, 0 fallos). **Sin jugar.** Pendiente, en «Decide Pablo»: un golpe F junto a una charca de la arena lo ahoga de una vez.
+
+## 28/12/2026 · Reglas fijas y dos skills para las sesiones de Claude
+
+Pablo: «Quiero que revises las actividades que hacemos analiza si merece la pena crear skills que ayuden a aportar mejor contexto» · «Base y dos skills. CLAUDE.md, probar en Godot y cerrar tarea; puzles y modelos, después». El juego no cambia.
+
+- **Medido en las 70 sesiones más recientes** (66 con trabajo): no había `CLAUDE.md` ni skills; de unos 980 lanzamientos de Godot, uno usó `tools\gd_claude.ps1`; `DECISIONES_VIGENTES.md` aparece en 43 de 66.
+- **Reglas perdidas al pasar al portátil:** el `CLAUDE.md` de usuario del sobremesa no se copió. Desde el 24/12, ninguna de las 26 entregas tocadas en «Para probar» llevaba el formato corto (`revisar`) que Pablo pidió el 11/12. Se han recuperado de las conversaciones.
+- **`CLAUDE.md`** (raíz): lo que vale siempre. **`.claude/skills/probar-godot`** y **`.claude/skills/cerrar-tarea`**: el paso a paso. Van en git, así que llegan a los dos PC.
+- **`tools\gd_claude.ps1`**, rehecho: varias pruebas a la vez, los fotogramas que pide la cabecera de cada una (antes siempre 30, que da fallos falsos en `prueba_reglas_glifos`) y el veredicto de `resumen_prueba.ps1`.
+- **`tools\tablero.py`**, nuevo: buscar, crear, mover y comentar tarjetas sin editar el JSON a mano. No deja entregar sin el formato corto ni pasar a «Hecho» lo que Pablo no ha visto.
+- **`tools\commit_mio.py`**, nuevo: commit solo con lo propio, sin usar el índice compartido y sin deshacer el de otra sesión que se adelante. `--al-final` añade al diario dejando fuera lo ajeno.
+- **`docs/CONTEXTO.md`** decía que los commits los hace Pablo; ahora dice lo que se hace: uno por tarea, y push solo si él lo pide.
+- **Comprobado:** `commit_mio.py`, 46 casos en repos de usar y tirar; `tablero.py`, sobre copias; `gd_claude.ps1`, con pruebas reales. Dos ensayos con agentes sin contexto encontraron y siguieron las skills; lo que les faltó está corregido.
+- **Sin comprobar:** `-Importar` y `-Ventana` del lanzador, y si las skills se activan solas en una sesión nueva. Los agentes las leyeron como archivos.
+- **Visto de paso, sin tocar:** `escenas/pt_vibora_diana.gd` no compila porque `_arco_cercano` tiene un tercer parámetro (`ligero`) en `enemigos/combate/combate_danio.gd`, sin commit. Ha salido como «ajeno» en tres entradas de este diario; ahora tiene tarjeta.
+
+## 28/12/2026 · Pulido de la tapadera del goblin
+
+Pablo: «haz una ronda de pulido al escudo tapadera le falta pulido».
+
+- **Modelo definitivo** (`arte/meshy/piezas/goblin_tapadera.glb`, desde los paneles 02 y 03 de la lámina; hoja en `docs/conceptos/tapadera/comparada.png`): reborde de una sola chapa abollada, asa de pletina, hollín, chapa de hierro, trapo de dos colas y, por dentro, correa con hebilla, arpillera y mango. Se rehace con `herramientas/blender/tapadera/lanzar.ps1 -Publicar`. Las primitivas quedan de reserva si falta el GLB.
+- **Ojo al publicar un GLB con atlas dentro:** Godot no reescribe el `.jpg` que ya extrajo, y la pieza sale con las texturas descolocadas. `atlas.py` lo saca del GLB y lo pone al lado.
+- **En el juego** (`TapaderaViva3D`, nuevo, con `tapadera_metal.gdshader` y `tapadera_trapo.gdshader`): el rojo nace en el centro y llega tarde al borde, y al enfriar queda en brasas; la chapa se queda en rojo oscuro. Al soltarla da de canto, rebota y baila como una moneda (las reglas siguen en 0,63 s; el baile es solo dibujo). La recoge subiendo el disco por delante, sin cruzarle piernas ni brazo. El trapo cuelga, se chamusca y en el suelo queda tendido. Al parar un disparo el disco vibra y saltan cinco chispas.
+- **Sonido:** `tapadera_golpe`, `_bote`, `_tic`, `_coge` y `_para` (Kenney CC0, recortados a 3,6 kHz; `herramientas/gen_sfx_tapadera.gd`). Con la de metal ya no suena `escudo_golpe`, que es madera: `Escudo3D.aviso_bloqueo()`, leído en `ReaccionesVfx3D.reproducir`.
+- **No cambian** ni el tiempo de calentarse, ni el daño, ni las reglas.
+- **Pruebas:** 0 fallos en `prueba_tapadera_calor`, `prueba_agarre_escudo`, `prueba_bloqueo_escudos`, `prueba_pt_tapadera`, `prueba_pt_escudos`, `prueba_escudo_goblin`, `prueba_escudo`, `prueba_haz_corte_escudo`, `prueba_piezas_fuego`, `prueba_haz_sostenido`, `prueba_haz_corto` y `escenario_arena_combate`. Ajeno: `prueba_compila` da 1 (`escenas/pt_vibora_diana.gd`).
+- **SIN JUGAR y sin escuchar.** Se ve en `tools\probar_tapadera.cmd`. Lo flojo: el aviso azul de «bloqueado», común a todos los escudos, tapa el chispazo (`docs/capturas/tapadera/golpe_juego.png`; pendiente de Pablo); el punto del golpe es aproximado. Frente a la lámina: disco algo más redondo, mango más fino y más junto a la correa (por el brazo), cobre con menos lustre y moteado más pálido, abolladuras más suaves, orejas del asa como redondeles, trapo con menos picos, chapa casi sin óxido y correa sin costuras.
+
+- **2026-12-28 · Xigantón** · No se le puede empujar (Pablo: «por pesos no deberías poder empujar al Xigantón»): masa 8 (`MASA_JEFE_ELEMENTAL`; antes 3,3, la del elemental normal, que no cambia) y regla por peso en `combate_empuje.gd`: con `Peso3D.MASA_MUY_PESADO` (5) o más, ni golpe F, ni hechizos, ni choques lo desplazan, y la previsión no lo anuncia. Antes un golpe F lo ahogaba en las charcas de su arena. El daño y la interrupción siguen igual. Efectos: en una placa cuenta 3 en vez de 2, y un enemigo lanzado contra él se hace daño solo a sí mismo. `prueba_xiganton_cueva_ruta` (98) y `prueba_empuje_masa` (20), 0 fallos. **Sin jugar.**
+
+## 28/12/2026 · Tapadera: relieve de verdad
+
+Pablo: «La tapa del escudo tiene relieve me da la impresion de que es textura pintada».
+
+- **Qué cambia:** cúpula de 0,055 a 0,085, rulo de 0,033 a 0,046, golpes de martillo en la malla (hasta 0,004), mapa de normales horneado dentro del GLB (`goblin_tapadera_tapadera_normal.png`, importado como normal y con mipmaps), menos moteado y sin brillo pintado. `tapadera_metal.gdshader` lleva el relieve al rojo y añade una luz propia fija a la cámara (`modelado`), porque con la luz de los niveles el relieve no se leía. Las chispas del golpe suben de z 0,07 a 0,095 (`escudo_3d.gd`).
+- **Lustre** (`tapadera_metal.gdshader`: `lustre_ancho`, `lustre_vivo`; `TapaderaViva3D.COBRE`): con el relieve solo, la chapa parecía cuero. El reflejo fijo en pantalla caía fuera de la tapa, porque el goblin se ve desde arriba; ahora la sigue a medias (0,72) y se desliza por la cúpula al girar. Es una luz propia de la pieza: no sale de las luces del nivel.
+- **Ver:** `docs/conceptos/tapadera/relieve.png`, `relieve_juego.png`, `relieve_cueva.png` y `comparada.png` (su luz de hoja es ahora más dura). Capturas: `herramientas/blender/tapadera/captura_relieve.gd`.
+- **Pruebas:** 0 fallos en `prueba_tapadera_calor`, `prueba_agarre_escudo`, `prueba_bloqueo_escudos`, `prueba_pt_tapadera`, `prueba_escudo_goblin` y `prueba_piezas_fuego`. Ajeno: `prueba_compila` da 1 (`escenas/pt_vibora_diana.gd`).
+- **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`. Lo flojo: a la cámara del juego se leen la cúpula, el rulo y el brillo, pero no cada golpe; el hollín y el canto claro de la chapa de hierro siguen siendo pintura. La pieza pasa de 81.799 a 146.599 triángulos; sin medir la GPU.
+
+## 28/12/2026 · La tapadera, sin el aviso azul
+
+Pablo (MS-1088): «Quítalo en la metálica. Solo chispas, vibración y sonido de chapa; la madera sigue igual».
+
+- **Qué cambia:** `Escudo3D.mostrar_bloqueo()` ya no pinta el escudo azul de «bloqueado» si lleva la tapadera entera. El golpe F solo pasaba por ahí y se habría quedado mudo: ahora también saca chispas, vibra y suena a chapa.
+- **Pruebas:** `prueba_tapadera_calor` tiene cuatro comprobaciones nuevas (metal y madera, flecha y golpe F). 0 fallos en ella y en `prueba_bloqueo_escudos`, `prueba_pt_tapadera`, `prueba_pt_escudos`, `prueba_escudo`, `prueba_escudo_goblin`, `prueba_haz_corte_escudo` y `prueba_agarre_escudo`. Ajeno: `prueba_compila` da 1 (MS-1091).
+- **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`; captura en `docs/capturas/tapadera/golpe_juego.png`.
+
+## 28/12/2026 · Gatipedro: rendimiento comprobado por Pablo
+
+Pablo, tras jugar `PtGatipedro`: «probado el rendimiento ahora está bien».
+
+- **Su registro** (`run_2026-12-28T09-28-18`, casi 5 minutos): 17 lanzamientos, todos a 60 fps, también con gatos en pánico (antes caían a 7-13); tres gatos capturados y ningún error de script; 49 cambios de conducta en 293 s (antes, 319 en 85 s).
+- Del temblor y de la sal no ha dicho nada: siguen por juzgar en MS-1045.
+
+## 28/12/2026 · Propuesta de salas para practicar Suelo y Carga (sin tocar mapas ni juego)
+
+Pablo: «Suelo y Carga. Te propongo salas que los practiquen, sin tocar los mapas todavía».
+
+- **Qué hay:** `docs/PROPUESTA_SUELO_Y_CARGA_2026-12-28.md` y cuatro láminas en el laboratorio de conceptos: espantajo mojado (hueco A del Bosque 03), sequeiro (C), fardo de la noria (B) y el cebo (Gondemunde). El hueco D se propone vacío.
+- **Medido en PtPosicion:** el fuego de Suelo solo salta con enemigos; no enciende un brasero ni en su casilla, pero al pisarlo un goblin prende lo que hay a una casilla. Sobre algo mojado solo seca, también con 3 Cargas. Ningún objeto nota un golpe cargado: Carga solo sube el daño (Suelo a un goblin de 50 de vida: 14 / 41 / 97 / 147 con 0 a 3) y su tamaño extra no toca más casillas.
+- **Consecuencia:** `suelo_trampa_senda` (aceptado el 28/11) no funcionaría con un solo Suelo; se propone con dos. Y sin una regla nueva no hay puzle de Carga.
+- **Reglas propuestas, sin decidir:** el fuego del suelo salta con lo que se mueve solo; un hogar arde mientras tenga fuego de Suelo; un golpe con 2 Cargas vale por dos calores.
+- **De paso, sin corregir:** `nucleo/textos_objetos.gd:153` dice que Carga da +20 % de tamaño y +25 % de daño; el juego da ×1,69 y ×1,5.
+- **Pruebas:** ninguna; no cambia código del juego. La tanda abre en el laboratorio sin errores. **SIN JUGAR.** En este portátil falta Pillow, así que las láminas se pintaron con un sustituto temporal; el guion del repo es el normal.
+
+## 28/12/2026 · Gatipedro: temblor y sal validados, y tres dudas cerradas
+
+Pablo, tras jugarlo: el temblor al huir y la sal, «los dos bien».
+
+- **MS-1047, goteo:** se queda como está; un goteo entero duerme a Mid si no sale del círculo.
+- **MS-1072, galería de la cueva:** se queda la raya de sal; los cinco gatos no salen de su sala.
+- **MS-1048, nivel `TerraFina`:** «Esta parte ahora enseña a usar el escenario. Posiblemente los gatipedros vayan un pelín antes de la cueva pero de momento los dejamos ahí». No se toca nada.
+- **MS-1046, láminas:** pide rehacer el estornudo, la copia, la sal y la jaula. La captura, la cola, el vientre, el cuerno y la marcha no los ha pedido. En marcha.
+
+## 28/12/2026 · Avisos, freno y skill «lamina-a-resultado»
+
+Pablo: «Avisos y láminas. Activación automática y la skill de láminas con Blender; el resto, después».
+
+- **Aviso:** `.claude/hooks/aviso_skill.py` lee cada mensaje de Pablo y recuerda la skill que toca, según `.claude/hooks/avisos.json`. Una skill nueva se añade ahí. En la última muestra de 120 mensajes reales no usada para ajustar: lámina 5 de 6 (7 avisos de más), probar 4 de 6 (3 de más), cerrar 11 de 14 (0 de más); la tabla se retocó después. Una imagen sin texto no se detecta.
+- **Freno:** `.claude/hooks/freno_ordenes.py` bloquea las pruebas de Godot lanzadas a mano y el `git commit` / `git add -A` normales, y dice qué usar. No actúa en worktrees, otras carpetas, fusiones en marcha ni con `# a mano: <motivo>` al final de la orden. Ante un fallo suyo, deja pasar.
+- **Comprobado en la aplicación de escritorio:** los dos saltan en una sesión ya abierta, y el freno también dentro de un subagente. `python tools\prueba_avisos.py`: 99 casos, 0 fallos.
+- **Skill `lamina-a-resultado`** con dos agentes, `escultor-lamina` y `critico-lamina` (`.claude/agents/`). Capas: silueta, cara, piezas, color y juego; hoja comparada en cada ronda; se le enseña a Pablo antes de pintar.
+- **Taller común** en `herramientas/blender/comun/`, sacado del loberno y del asesino. Las cadenas anteriores no se tocan: rehacen modelos aprobados. `prueba_comun.py`, todo en OK.
+- **Ensayo:** la daga curva de la lámina del asesino, hecha a ciegas en ocho rondas. Silueta a menos del 1 %; el crítico le da un 7 y no la pasa: vendas como un muelle, veneno a tiras y labio de la guarda fino. No va al juego.
+- **Flojo:** la cámara de tres cuartos ajustada por puntos solo se ha probado con una lámina sintética; del pelo y los materiales del taller no se ha comparado el aspecto con los originales. No se ha probado con un personaje entero ni con una animación.
+
+## 28/12/2026 · Tapadera: el vapor que paraba hechizos, chorro que se sostiene y llama que no tapa
+
+Pablo, tras jugar PtTapadera: «El humo no va bien. Hace bloqueos involuntarios y su forma no es consistente» · «Habria que hacer algo para que haz se pueda sostener un poco para que caliente más tiempo» · «No podria este bloqueo y el haz es muy exagerado y largo» · «Hay momentos en los que el haz no calienta y se vuelve complicado».
+
+- **Lo que dice el registro** (`run_2026-12-28T09-50-09.jsonl`; no hay vídeo): 48 chorros, 2 sostenidos y una sola tapadera soltada. Mantenía la tecla antes de lanzar, y eso solo cargaba la sobrecarga: para calentar había que soltar y volver a pulsar.
+- **Bloqueos involuntarios:** la nube de `VaporMaterial` (fuego que seca agua del suelo) es un `Area3D` de 4,2 u y se comía las flechas: 0 de 12 llegaban al goblin, 10 de 12 sin ella. Ya no para nada; el frío y el viento le siguen haciendo efecto. **Vale para todos los niveles.**
+- **Rectángulos grises:** era esa misma nube, amontonada contra las caras de su caja. `gas_campo.gdshader` la funde hacia los bordes (`borde_fundido`). También en todos los niveles.
+- **Apagar con agua un escudo de madera** levantaba cinco casillas de vapor que tapaban la vista: `humear` excluía al enemigo, pero no a su escudo. Ahora sale una nubecilla.
+- **`Hechizo.HAZ_MANTENIDO`**, apagado de serie y encendido en PtTapadera junto a `HAZ_CORTO` (Alt+F10): mantener la tecla sostiene el chorro; un toque calienta 0,6 s; el último dibujo dura 0,3 s. La suelta con una sola pulsación en 2,2 s (ᛁ) o 1,7 s (ᛁᛁ).
+- **La llama no pasa de la cara del escudo** (`TAPA` en `gas_comun.glslinc`, chispas al 40 %): antes lo rodeaba y el goblin quedaba dentro de una bola de fuego. En todos los niveles, solo contra escudos.
+- **Interpretado:** «No podria este bloqueo» como «no pondría», por la bola de llama y el choque que tapaban al goblin.
+- **Regla que ya existía, sin tocar:** una bola de fuego se apaga al entrar en la casilla que acaba de mojar otra flecha (`HechizoVivo.CRUCES`). Alternando agua y fuego puede parecer otro bloqueo.
+- **Pruebas:** 0 fallos en `prueba_haz_mantenido` (nueva, 34), `prueba_tapadera_calor` (72), `prueba_pt_tapadera` (44), bloqueo_escudos, haz_corte_escudo, haz_sostenido, haz_corto, pt_haz_corto, calor_contacto, calor_reloj, quimica_agua, canouro_rio, base_elementos, haz_gas_juego, haz_gas_reaccion, haz_gas_agua y haz_tamano. Ajenos: `prueba_compila` 1 (`pt_vibora_diana.gd`, MS-1091) y `prueba_bloque_c` 1 (cuenta dos flechas anteriores que aún vuelan). Pasadas sobre la copia con cambios de otras sesiones en `lanzador_3d.gd`, `hechizo_vivo.gd` y `hechizo.gd`. Sin pasar: `pruebas_rapidas`.
+- **SIN JUGAR.** `tools\probar_tapadera.cmd`. Lo flojo: la llama sigue quedando por delante del cuerpo cuando se dispara desde abajo de la pantalla, y el chorro no gira mientras se sostiene.
+
+## 28/12/2026 · Gatipedro: estornudo, copia, sal y jaula rehechos
+
+Pablo eligió qué rehacer de MS-1046: «Estornudo, Copia de la pesadilla, Sal y jaula».
+
+- **Estornudo (lámina 07):** un chorro continuo desde la punta del cuerno, con vetas, corona y gotas, y un solo hilo de humo donde apaga. En `presentacion/gatipedro_cintas_3d.gd`.
+- **Copia (lámina 08):** el mismo gato en lila casi opaco; nace detrás y por encima del real y baja girando a su rumbo en 0,3 s. Volutas, motas y jirones. Su posición para el juego es la de antes.
+- **Sal (lámina 02) y jaula (sin lámina, diseño propio):** modelos nuevos por script de Blender (`herramientas/blender/sal_gatipedro/`, `jaula_gatipedro/`). Las casillas que cierra la sal no cambian.
+- **Un cambio de regla pequeño:** cuando el estornudo apaga una llama ya no deja cobertura de vapor, porque ya no hay nube que se vea. Interruptor `CalidadPresentacion.sin_vapor`, apagado de serie.
+- **Encontrado:** la punta del cuerno cuelga en el modelo de los huesos de la oreja izquierda (`Ear1.L` a `Ear4.L`) y se dobla con ella. El agua ya sigue la punta dibujada; los pesos no se han tocado.
+- **Lo que queda distinto de las láminas, con su causa:** tabla al final de `docs/conceptos/gatipedro/PLAN_PASADA2.md`.
+- **Pruebas:** 0 fallos en las cinco del Gatipedro, `rf10_presentacion`, `cobertura_vapor` y `quimica_agua`; tras 5 estornudos y 5 copias no queda ningún nodo vivo. `prueba_gatipedro_sal` falló una vez esta mañana («el segundo contacto no suma miedo») y después ha pasado cinco veces seguidas: posible intermitente. Ajeno: `prueba_compila` da 1 (`pt_vibora_diana.gd`, MS-1091). Pasadas con un cambio de otra sesión en `gatopedro_3d.gd`, que no va en este commit.
+- **SIN JUGAR.** Se ve en `tools\probar_gatipedro.cmd`.
+
+## 28/12/2026 · «El cebo», montado en la sala de prueba PtCebo
+
+Pablo: «El cebo — Lo monto en una sala de prueba aparte, sin reglas nuevas ni tocar la ruta».
+
+- **Qué hay:** `mundo/datos_nivel/mapas/PtCebo.txt`, `escenas/PruebaPtCebo.tscn`, `escenas/cebo_prueba.gd` (panel, Alt+F6 repone la sala y desbloquea Suelo, Carga, Rebote y Buscar sin escribir en la partida) y `tools\probar_cebo.cmd`. Equipo de `ruta_demo:GondCasas`. Cámara abierta (`zoom_camara = 18`): con la normal no se ven a la vez el goblin y la reja.
+- **Solución:** fuego + Suelo junto al brasero, correr a la reja; el goblin lo pisa y la explosión enciende el brasero 2 s. Llega con al menos 1,2 s de sobra, tarde entre 0,3 y 3,5 s en lanzar y salga el goblin de donde salga en su patrulla.
+- **Otra solución, sin tapar** (criterio del 22/12): Flecha + Buscar desde (9,4) y correr. Vale sin goblin.
+- **Por qué esa forma:** en pasillo recto, una Flecha a mano daba tiempo a pasar. Con el brasero en el mismo recodo, el goblin recortaba la esquina y se saltaba la casilla del fuego por 0,05. Con el goblin a 7 casillas, según dónde lo pillara la patrulla se rendía por el camino: sin ventana no salía, porque a más de 16 u y fuera de cámara duerme y no patrulla.
+- **Lo flojo:** el vigía lanza al goblin una sola vez; si falla el primer intento y vuelve a su sitio, repetir el truco no da tiempo (medido, andando y corriendo). Y «¡Puzle resuelto!» sale al abrirse la reja, antes de pasar: es la regla general de `puzle_reglas.gd`.
+- **Pruebas:** 0 fallos en `prueba_pt_cebo` (35) y `prueba_pt_cebo_patrulla` (22); con `dura=0.5` caen las soluciones y con `dura=3.5` los atajos. `prueba_compila` da 1 ajeno: `escenas/pt_vibora_diana.gd:144` (MS-1091).
+- **SIN JUGAR.** Capturas en `docs/capturas/cebo/` (git las ignora: solo en el portátil).
+
+## 28/12/2026 · Gatipedro: el cuerno ya no se dobla con la oreja
+
+Pablo: «Corrige el cuerno».
+
+- **Causa:** los pesos venían así del lince; la punta colgaba solo de la oreja izquierda y el resto mezclaba oreja, cabeza y cuello.
+- **Qué cambia:** todo el cuerno lleva los pesos de la frente de la que sale (`PESOS_CUERNO` en `herramientas/blender/gatipedro/comun.py`). Se estiraba hasta 1,49 veces; ahora mide lo mismo en los trece clips nuevos y varía como mucho un 4 % en los del lince.
+- **Comprobado:** comparado con el GLB anterior, solo cambian los pesos del cuerno; huesos, malla y clips son idénticos. El agua y el goteo siguen naciendo en la punta.
+- **Pruebas:** 0 fallos en las cinco del Gatipedro y en `comprobar.py`. Ajeno: `prueba_compila` da 1 (`pt_vibora_diana.gd`, MS-1091). Las hojas antiguas de `docs/conceptos/gatipedro/hojas/` enseñan aún el cuerno de antes.
+- **SIN JUGAR.** Se ve en `tools\probar_gatipedro.cmd`.
+
+## 28/12/2026 · Avisos automáticos para ocho skills de Claude
+
+Pablo: «ok añade esas y hazme un resumen de las demás para ver si encajan».
+
+- **Qué cambia:** `.claude/hooks/avisos.json` recuerda también `code-review`, `simplify`, `xlsx`, `pptx`, `deep-research`, `consolidate-memory`, `explain-usage` y `fewer-permission-prompts`. Son skills que ya trae Claude; aquí solo se añade el aviso.
+- **Medido con 543 mensajes suyos:** saltan en 9 (3 de revisar código, 4 de limpiarlo, 2 de otros juegos); las otras cinco, en ninguno, porque casi no habla de eso.
+- **Pruebas:** `python tools\prueba_avisos.py`, 109 casos, 0 fallos. La prueba ahora lee todas las skills que salen, no solo las tres primeras.
+
+## 28/12/2026 · Skills de puzles, playtest y rig de GLB, con su herramienta cada una; avisos de loop y dataviz
+
+Pablo: «ok prepara las siguientes skills utiles. Diria que la de loop y dataviz son utiles.»
+
+- **Qué cambia:** tres skills nuevas en `.claude/skills/`: `puzles` (idear, laboratorio de conceptos, montar; `references/fichas.md` dice cómo se comporta hoy cada forma y cada objeto), `mirar-playtest` y `rig-de-glb`. Herramientas: `tools/tanda_puzles.py`, `tools/playtest.py` y `herramientas/rig/comun/rig.py`. Avisos automáticos para las tres y para `loop` y `dataviz`.
+- **También:** `comprobar_puzles_agua` y `matriz_dominio_puzles` aceptan `+catalogo=<carpeta>`, para medir una plantilla sin meterla en el juego. `tablero.py ver` ya no se rompe con imágenes guardadas solo con el nombre.
+- **Por qué así:** en el portátil no están Pillow, openpyxl ni cv2, así que las láminas salen con Edge y las hojas de vídeo con Blender. Cada skill se ensayó con un caso real y se corrigió con lo que falló.
+- **Ensayos:** puzles, dos ideas de Buscar para el Bosque 02 (solo ensayo, no son una propuesta). Playtest, la partida de PtGatipedro del 28/12 09:28 (18 toques, 7 dieron). Rig, Doña Comba desde su GLB de Meshy: con reglas de falda y bolso, «brazos arriba» 136 aristas estiradas (la aprobada, 151).
+- **Pruebas:** 0 fallos en `prueba_avisos` (124), `prueba_tanda_puzles` (73), `prueba_playtest` (50), `prueba_rig` y `comprobar_puzles_agua` con `gotera_brasero`. Ajeno: `prueba_compila` da 1 en `escenas/pt_vibora_diana.gd:144`, porque `_arco_cercano` ha cambiado de firma en `enemigos/combate/combate_danio.gd`, que otra sesión tiene sin confirmar.
+- **Visto de paso, sin tocar:** de las reglas del 22/12 solo está montado el peso de caja y jarrón; la cera sigue pidiendo haz mantenido y una llama no prende lo que toca (MS-875). `tools/autorig_anciano_sumicio.py` ya no reproduce el `anciano_sumicio.glb` del juego: no regenerarlo sin comparar.
+- **Flojo:** las articulaciones se estiman para goblins; hombro y codo fallan hasta un 9 % y se corrigen a mano. Ningún rig de la herramienta común se ha visto en Godot. En `playtest.py`, «dio a algo» no está contrastado con haces mantenidos.
+
+## 28/12/2026 · El goblin de la tapadera tiene cuerpo y espada propios
+
+Pablo, con una lámina de tres vistas: «Te paso la lamina de concepto para el guerrero con el escudo de metal para diferenciarlo.»
+
+- **Qué cambia:** `goblin_tapadero` (cuerpo, por script de Blender) y `espada_mellada`. Lo llevan solo los goblins con tapadera de metal; el guerrero no cambia y el espadachín queda de reserva por si falta el modelo. Correa, hebilla y mango de la tapadera, a la medida del brazo nuevo. Manos con dedos que se cierran sobre lo que llevan (`jugador/puno_goblin_3d.gd`).
+- **Por qué así:** mismos huesos y altura que el guerrero, así que hereda clips y combate. Zancada propia, medida (0,419 / 0,695). Tinte gris en vez del cálido de los goblins, que le volvía amarilla la piel. El volumen va pintado en la textura porque el juego usa luz plana.
+- **Cambio de comportamiento:** si se quema con la tapadera en la mano, ese brazo sigue en guardia; con el gesto de siempre el cuerpo atravesaba el disco.
+- **Decidido por Claude, sin respuesta de Pablo:** boca cerrada como en la vista de frente, y tres dedos y pulgar como en la lámina (los otros goblins tienen seis).
+- **Pruebas:** 0 fallos en `agarre_escudo`, `bloqueo_escudos`, `tapadera_calor`, `pt_tapadera`, `pt_escudos`, `escudo_goblin`, `rigging_postura`, `rigs_autorig`, `pulido_animaciones`, `ia_goblin_guerrero`, `ia_goblin_arquero`, `pt_ia_goblins`, `ritmo_goblin` y `goblin_asesino`. Tanda rápida: 21 de 24 bien. Ajenos: `prueba_compila` (la víbora, MS-1091), `prueba_recetas_demo` (9, MS-1021 sin confirmar) y `prueba_capas` (2, el grimorio), con tarjeta. Después de esas 14 solo cambiaron el tono de la piel y el de la manga en la textura. Pasadas sobre la copia de trabajo, con cambios de otras sesiones en `combate_3d.gd`, `combate_datos.gd` y `pj_3d.gd`.
+- **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`. Hoja: `docs/conceptos/guerrero_tapadera/comparada.png`. Lo flojo, con su causa, en el `PLAN.md` de esa carpeta: la venda alta del brazo del escudo y la axila se abren vistas de cerca por detrás.
+
+## 28/12/2026 · Reparto de enemigos por la ruta (propuesta, sin montar)
+
+Pablo: «ayudame a distribuir los enemigos de forma que tenga sentido con el espiritu del juego (cueva aprender el sistema, bosque pulirlo y aprender a combinar glifos) y goundemounde y canouro control de la fisica y del entorno».
+
+- **Qué hay:** `docs/REPARTO_ENEMIGOS_RUTA_2026-12-28.md`, con cada enemigo, su sala y su casilla frente a lo de hoy. Comunes: de 30 a 39 (sin contar el tránsito). No se ha tocado ningún mapa.
+- **Lo encontrado:** la cueva no tiene ningún enemigo que se pueda vencer antes del Xigantón: sus cuatro son Gatipedros, y desde el 27/12 solo se capturan. El muro de fuego no tiene solidez, así que no para flechas.
+- **Por qué así:** cada enemigo hace una pregunta y sale primero solo. Cueva, solo limos; Bosque 01, un glifo por encuentro; Bosque 02, parejas; Gondemunde, objetos y dos elementos. Se respetan Bosque 03 sin enemigos, Canouro solo y las dos peleas de la Prisión.
+- **Depende de** los cambios de balance R1 a R6: con una flecha de fuego que mata sola, el reparto no enseña nada.
+- **SIN JUGAR ni medir.** Lo flojo: el gólem tiene el combate por definir y el mouro no se ha probado en Gondemunde.
+
+## 28/12/2026 · Tres puzles de Gondemunde retocados para que la distancia cuente (láminas, sin montar)
+
+Pablo: «porque los puzzles no cambian porque en todos la distancia no es importante?» y «Retocar tres / Dibujo láminas de tres puzles de la ruta cambiados; no monto nada».
+
+- **Qué hay:** tanda `docs/conceptos/distancia_tres`, con tres puzles que ya están en la ruta sin validar. La forja (`gs_forja`: pila al fondo, 3 s en vez de 5), Las dos tomas (`gs_dos_tomas`: una al otro lado de un depósito) y Las bocas de fuego (`gs_ronda`: la pila pasa a ser el cuenco que gotea de `gq_lenguas`, con el cofre tras una reja). Catálogo y mapas, sin tocar.
+- **Por qué así:** con el haz de 2 casillas se resuelven casi los mismos puzles que con el de 4 porque casi siempre se puede uno acercar. Cada lámina hace que acercarse cueste algo distinto: tiempo, un foso o peligro.
+- **Descartado:** el cubo en las bocas funcionaba, pero va por peso, y Pablo no quiere puzles de pesos en la Prisión Moura (22/12).
+- **Medido** con `comprobar_puzles_agua` y `matriz_dominio_puzles` sobre plantillas temporales (`+catalogo=`). Todas las soluciones de las láminas salen. Forja: toque o haz y correr no llegan. Tomas: toque, flecha, haz y muro repetidos no la abren, pero Flecha ×2 dos veces sí. Bocas: con dos flechas no se llena; con cinco, sí.
+- **Recomendación de Claude:** aceptar la forja y las bocas; las tomas, a cambiar.
+- **SIN JUGAR y sin revisar por Pablo.** Se ve en `tools\revisar_conceptos_distancia_tres.cmd`. Lo flojo: en la forja todas las soluciones llevan Flecha, y los 3 s los corre la simulación sin dudar.
+
+## 28/12/2026 · Paredes que doblan el tiro: cuatro láminas, dos de Flecha y dos de Haz (sin montar)
+
+Pablo: «Vamos a jugar mas con las distancias y usar mas los muros para aprovechar iteracciones con rebote o buscar. Crea versiones parecidas para flecha y haz.»
+
+- **Qué hay:** tanda `docs/conceptos/muros_flecha_haz`. 1, Las dos tomas con un espolón de muro dentro del agua (Flecha + Rebote; sustituye a la lámina 2 de `distancia_tres`). 2, La casa del aljibero con el cubo tras el mismo espolón (Haz + Rebote). 3, El farol y el señuelo (Flecha + Buscar). 4, El farol y la rendija (Haz que espera). Catálogo y mapas, sin tocar.
+- **Encontrado:** el Haz ni rebota ni busca hoy (medido; en el código se traza con 0 rebotes). `fichas.md` decía que Rebote iba «con Flecha o Haz»: corregido. La lámina 2 depende de MS-1019, y con alcance nuevo tras la pared: con «el que le quede» no llega.
+- **Lo que hace Buscar con una pared:** va al brasero apagado más cercano aunque esté tapado y se estrella. El mismo tiro falla con el señuelo apagado y acierta con él encendido.
+- **Descartado al medir:** la ola con Rebote no llega; un brasero mojado prende con un solo golpe de fuego, así que el «farol mojado» no vale; con una sola casilla de agua, el Haz recto rozaba el cubo; en la rendija, el toque y el Muro no aciertan.
+- **Cómo:** planos buscados con un trazador propio (fuera del repo) y medidos con `comprobar_puzles_agua` (`+catalogo=`). El margen de puntería (unos 9° en la 1) es del trazador.
+- **Recomendación de Claude:** aceptar 1, 3 y 4; la 2, según MS-1019.
+- **SIN JUGAR y sin revisar por Pablo.** Se ve en `tools\revisar_conceptos_muros_flecha_haz.cmd`. Lo flojo: que el Haz doblado llene el cubo está calculado, no medido.
+
+## 28/12/2026 · Láminas de la sala del haz y la sala del muro (Cueva de Terra Fina)
+
+Pablo: «Prepara las láminas. Dibujo las dos salas en el laboratorio para que las valides; no monto nada» (opción elegida, tras pedir dos salas dedicadas).
+
+- **Tanda** `docs/conceptos/terrafina_dos_salas`, dos láminas: `sala_haz` (La vena recta, en la sala vacía de los relés, 30,29 a 39,32) y `sala_muro` (Las raíces de dos, en la sala antes del Xigantón, 61,7 a 70,12). Las dos son paso obligado según el plano de la cueva que está en GitHub (2e9657bb8). Mismo obstáculo en fila y en ancho: dos raíces que solo caen si arden juntas.
+- **Medido** (plantillas en una carpeta aparte, `ventana=0.3`): la del haz la abre el haz a 1, 2 y 3 casillas; no la abren una flecha, dos seguidas, el toque ni el muro. La del muro solo la abre el muro de dos rayas pegado; no la abren dos flechas ni dos haces seguidos (0,4 s), el haz en diagonal o entre las dos casillas, el toque ni el muro de una raya.
+- **Hallazgo:** el muro de dos crece hacia el lado más cercano aunque ahí haya pared (`GeometriaV2.lado_par_muro`). Arrimada a la pared de un paso de dos, solo prende una raíz. Propuesta: que salga hacia el lado libre. Sin montar.
+- **Riesgo asumido:** cada sala tiene una sola forma de abrirse, porque enseña su glifo y garantiza llegar al Xigantón con los tres.
+- **Herramienta nueva:** `herramientas/comprobar_puzles_desplazada.gd`, el comprobador con la jugadora fuera del centro de su casilla.
+- **Ojo:** `prueba_lab_revision_conceptos` no admite una tanda como argumento: escribe decisiones de mentira en ella. Se borraron.
+- **SIN JUGAR y sin montar.** Se ve en `tools\revisar_conceptos_terrafina_dos_salas.cmd`.
+
+## 28/12/2026 · Goblin de la tapadera: venda y axila cerradas, y el área del golpe es la de su corte
+
+Pablo: «arregla la venda y la axila del brazo del escudo. Tambien revisa el area de ataque para que sea correspondiente con el corte que da».
+
+- **Venda:** era un aro hueco y rígido; al doblar el codo la piel se apartaba y se veía por dentro. Ahora la boca lleva una tapa de tela a ras del canto (`brazos.py`, `_fondo`). Hundida 4 px no se notaba.
+- **Axila:** no eran los pesos. El paso «recorte» quita las caras que no se ven con los brazos caídos, y se llevaba camisa que sí se ve con el brazo adelantado. `hornear.py`, `_se_vera`, la conserva.
+- **Codo y muñeca, fijos en `rig.py`:** se medían con el centro de la malla y cambiaban con lo que llevara la venda por dentro; 2 mm en el codo metían la hoja en el cuello durante el tajo (lo cazó `prueba_agarre_escudo`).
+- **Al tocar una parte, la cadena se lanza desde «copiar»:** saltárselo rehace todo con la parte vieja, sin avisar.
+- **Área del golpe, medido:** la punta llega a 0,53 u y barre de su derecha al frente (−120° a +50°), pero hería en un círculo de 1,7 u alrededor de él, también por la espalda, y empezaba a pegar a 1,2 u.
+- **Ahora:** un círculo de 0,7 u delante de él, lo que barre la hoja más el cuerpo de la jugadora; el aviso del suelo es ese mismo círculo. Empieza a pegar a 1,0 u, da un paso de 0,4 u con el tajo y el daño cae cuando la hoja cruza el frente (0,24 del clip; antes 0,23). Vale para quien lleva espada (`goblin_tapadero` y `goblin_espadachin`). Los de garrote siguen con su círculo de 1,7 u.
+- **Descartado:** encoger el área sin el paso; tendría que pegarse a ella y casi nunca acertaría.
+- **Pruebas:** 0 fallos en `prueba_area_corte` (nueva, 26), agarre_escudo, bloqueo_escudos, tapadera_calor, pt_tapadera, pt_escudos, escudo_goblin, golpe_seco, aviso_carga, guardia, rigging_postura, rigs_autorig, pulido_animaciones, ritmo_goblin, los tres de IA de goblins, goblin_asesino y compila. Ajenos: `prueba_recetas_demo` (9) y `prueba_capas` (2), MS-1100; en cuarentena siguen igual `presion_goblin` (3) y `ataques_avisados` (1).
+- **SIN JUGAR.** Se ve en `tools\probar_tapadera.cmd`. Antes y después: `docs/conceptos/guerrero_tapadera/venda_axila.png` y `area_corte.png`. Lo que hay que notar jugando: si el paso se ve natural y si ahora es demasiado fácil de esquivar.
+
+## 28/12/2026 · Haz + Rebote: el haz se dobla en la pared (prototipo, apagado de serie)
+
+Pablo, al preguntarle qué hacer con Haz + Rebote (MS-1019), manda un dibujo de una pared y una «V»: «Esto, te pongo un ejemplo de una pared.» Leído como: sale con el mismo ángulo con el que llega.
+
+- **Qué cambia:** `Hechizo.HAZ_REBOTA` (false). Con él, `_materializar_haz` encadena tramos (`_tramo_haz`) y `_haz_rebote` refleja en la cara golpeada. Cada Rebote da un tramo con alcance nuevo entero, como la Flecha. No rebota en enemigo, escudo, brasero u otro objeto sólido que reciba el golpe, ni en el aire. Nadie cobra dos veces. Mantenido, calienta y llena también por el tramo doblado. La guía sale doblada.
+- **Sala:** PtHazRebote, cámara A, cuatro zonas (pared, cubo tras el espolón, dos paredes, tras la esquina); Alt+F10 compara, X cambia las páginas.
+- **En TODO el juego, no solo en la sala:** el gas del haz cerraba el agua honda (`~`) como un muro y el chorro no se veía al cruzarla. Arreglado en `haz_gas_juego.gd`. Los muretes (`bajas`) tienen pinta de lo mismo: sin mirar.
+- **Medido:** el cubo sale con Haz + Rebote de agua, 1,3 s mantenido; ni el Haz recto ni la Flecha recta llegan; Flecha + Rebote sí. El plano anterior de la lámina 2 dejaba colarse el Haz recto desde dos casillas: agua en esa esquina y lámina corregida.
+- **Coste** (portátil, 1080p, con otro Godot abierto): por fotograma, fuego recto 38-58 ms y doblado 42-63; agua recto 17-28 y doblado 23-31. Lo caro ya era el haz de fuego recto.
+- **Pruebas:** 0 fallos en `prueba_haz_rebote` (33), `prueba_haz`, `_sostenido`, `_mantenido`, `_corto`, `_corte_enemigos`, `_corte_escudo`, `prueba_libro_veraz`, `prueba_haz_gas_juego` y `prueba_compila`. `prueba_prevision_hechizo`, los 8 de siempre (MS-43). Pasadas sobre la copia de trabajo, que lleva también cambios sin confirmar en `magia/`.
+- **SIN JUGAR.** Se ve en `tools\probar_haz_rebote.cmd`. Lo flojo: con dos rebotes el tercer tramo sale más fino (el tope del gas es de dos chorros); viento, rayo, hielo y tierra doblados, sin mirar; un cubo en casilla no sólida deja pasar el haz, que puede rebotar detrás.
+- **Sin confirmar en git:** la línea de `casillas_hechizo.gd` que quita el «sin efecto» de Rebote con el Haz; depende de `sin_efecto`, que sigue sin commit en esta copia.
+- **Falta decidir (Pablo):** si pasa a todo el juego. Choca con «el haz va recto» (18/12); DECISIONES no se toca hasta entonces.
+
+## 28/12/2026 · Goblins de garrote: hieren donde pasa el garrote, como los de espada
+
+Pablo, a la pregunta de qué hacer con los de garrote: «Ajústalos también».
+
+- **Medido:** la cabeza del garrote llega a 0,45 u y el golpe hería en un círculo de 1,7 u, también por la espalda. El daño caía al 0,19 del clip, con el garrote aún atrás a su derecha (−115°).
+- **Ahora:** círculo de 0,65 u delante de él, igual que el aviso; empieza a pegar a 0,9 u (antes 1,2), avanza 0,4 u con el golpe y el daño cae cuando el garrote cruza el frente (0,226). `goblin_warrior_chibi` y `goblin_warrior`.
+- **Una ficha por arma** en `Combate3D.CORTE_ARMA`, que se elige por lo que lleva en la mano (`Equipo3D.arma_de_corte`). Un arma nueva es otra ficha: se mide con `medir_corte_goblin -Extra "<id>"`. Quien no lleve arma de la tabla sigue con el círculo alrededor.
+- **Golpe seco:** la ejecución pasa de 0,07 a 0,10 s (el tope escrito), porque el garrote recorre más arco.
+- **Lo que cambia al jugar:** andar hacia atrás al ver el aviso basta para librarse, también desde muy cerca (antes, a 0,9 u, daba). El ataque se cancela si la jugadora pasa de 1,26 u. No se ha tocado: lo decide Pablo jugando.
+- **Pruebas que esperaban lo viejo, al día sin aflojar:** `area_corte` (las dos armas, 44), `ataques_avisados`, `golpe_seco`, `ritmo_goblin`, `guardia` (encara al goblin antes de pegar) e `ia_goblin_guerrero` (plazo de 4 a 6 s: tarda más en llegar a 0,9 u).
+- **Pruebas:** 0 fallos en esas (salvo la cuarentena) y en compila, aviso_carga, pt_ia_goblins, escudo_goblin, bloqueo_escudos, pt_escudos, pt_tapadera, agarre_escudo, goblin_asesino, pulido_animaciones y contrato_enemigo. Tanda rápida limpia salvo `recetas_demo` (9) y `capas` (2), ajenos (MS-1100). Ya conocidos e iguales: `presion_goblin` (3), `ataques_avisados` (1), `ia_fuego_obstaculos` (1). Ajeno: `canouro_v2` (4, D8–D11) por `DORMIR_LEJANOS`; con él apagado da 0 (ya estaba en MS-1067).
+- **SIN JUGAR.** Se ve en `tools\probar_ia_goblins.cmd`. Captura: `docs/conceptos/guerrero_tapadera/area_garrote.png`.
+
+## 28/12/2026 · «El cebo» en la ruta: Prisión Moura, y el goblin vuelve a picar
+
+Pablo: «Llévala a Gondemunde / Busco sitio y resuelvo antes que el goblin vuelva a picar».
+
+- **Dónde:** `GondPrision`, sala `gs_cebo` (`cat8_`), escalera nueva en la galería de celdas (31,22), como la de las cocinas. Opcional: no corta el paso, porque Suelo solo se tiene si se abrió su cofre. La escribe `herramientas/montar_gondemunde.py`.
+- **Premio:** cofre raro con cebo de miel y bomba de resina, elegido por Claude. La ruta pasa de 60 a 61 cofres (16 raros).
+- **Volver a picar:** parámetro nuevo del vigía, `relevo=<flag>`. Hasta que la flag esté puesta, la carga se rearma cuando ella sale y él vuelve a su sitio; si muere, a los 4 s llega otro sin premio, nunca con ella en la zona ni viendo el sitio. Con la flag, no vienen más. Sin el parámetro nada cambia.
+- **La espera:** andando tardaba 33 s en poder repetirse (28 eran la vuelta a su puesto). Con `Combate3D.vuelve_deprisa`, que solo pone este vigía, vuelve corriendo: entre 10 y 14 s medidos.
+- **Medido:** al llegar a la reja le quedan al brasero de 1,2 a 2,0 s, igual que en `PtCebo`. El goblin aguanta una explosión y muere a la segunda. Flecha + Buscar sigue siendo la otra solución; la flecha sola enciende y no llega.
+- **Pruebas:** 0 fallos en `prueba_gond_cebo` (nueva, 91), `compila`, `pt_cebo`, `pt_cebo_patrulla`, `reparto_cofres`, `reintento_jefes`, `ia_goblin_guerrero`, `gondemunde_peleas`; antes del último cambio, también `gondemunde_atajos`, `nivel_ruta -- GondPrision`, `ruinas01_recorrido -- A` y `gondemunde_salas`. Sin `relevo=`, `prueba_gond_cebo` da 9 fallos. `prueba_colisiones_mapa` da los mismos 4 de antes (cuarentena). Ajeno: `prueba_sala_cerrada` da 1 por un error de código en `presentacion/brocal_piedra_3d.gd:22` (nivel sin `estilo`; el mismo error de MS-1069). Se han pasado con los cambios sin confirmar de otras sesiones en `enemigos/`.
+- **Lanzador:** `probar_gondemunde.cmd <destino>` dejaba siempre a la jugadora donde nace el nivel (`forja` abría en el horno). Corregido; probados cebo, forja, prision, torre y portillo.
+- **SIN JUGAR.** Se ve en `tools\probar_gondemunde.cmd cebo`. Lo flojo: con la cámara de serie el goblin queda fuera de cuadro desde el brasero hasta que se gira la vista, y «¡Puzle resuelto!» sale al abrirse la reja aunque luego se cierre (así funciona toda reja que abre una regla). La hoja maestra `BD_INTERACTUABLES.xlsx` queda sin su fila: en el portátil no hay openpyxl.
+
+## 28/12/2026 · Cueva de Terra Fina: montadas las dos salas dedicadas, una para el haz y otra para el muro
+
+Pablo: «entras a la cueva de terrafina con flecha y consigues haz y muro en la cueva en dos salas dedicadas. Cuando llegas al xiganton tienes los 3 glifos». Aceptó las dos láminas en el laboratorio (tanda `terrafina_dos_salas`, sin comentarios).
+
+- **La vena recta** (antes el relé de braseros, 30..37 × 29..32): el tintero da el haz. La salida la tapan dos raíces **en fila** que rebrotan si no arden juntas (`rebrota=` con `ventana=0.3`).
+- **Las raíces de dos** (61..68 × 7..12): el cofre `cofre_m1`, traído del claro del tesoro, da el muro. La boca de la arena la tapan dos raíces **una al lado de otra**: solo las prende a la vez un muro de dos rayas. El gatopedro que había allí se va al claro.
+- **Error de la lámina, corregido al montar:** decía que el paso doble «ya está en el mapa» y la boca medía UNA casilla (fila 8). Se abre a dos en las filas 7 y 8, no en 8 y 9 como el dibujo, porque ahí un brasero de la arena taparía media boca. El Xigantón cierra ahora las dos (`cierra=70,8+70,7`).
+- **La cueva empieza con fuego y flecha** (`Niveles.HECHIZOS_RUTA`). Haz, muro y pulso van también en el Bosque 01, para quien lo abra suelto. El pulso (`raido`) deja de estar en la cueva.
+- **Regla del muro** (`GeometriaV2.lado_libre_muro`): con un número par de rayas, la casilla de más sale hacia el lado libre si en el más cercano hay pared (`#`; una raíz o una caja no cuentan). La usan las casillas y la llama. No cambia el muro en un punto ni Suelo.
+- **Decorado:** el vestido de la cueva se ha tocado A MANO: `tools/vestido_cueva_terra_fina.py` ya no reproduce el archivo (461 líneas distintas), así que no se debe relanzar sin conservar el bloque del 28/12. El decorado automático del piloto de cueva reserva ahora toda la vena, no solo su primera casilla.
+- **OJO al fusionar con GitHub** (`00feb1549`): allí el haz sale del cofre del barril (`cats8_cofre … glifo=haz`). Aquí NO: hay una nota justo encima de esa línea para que git avise. `HECHIZOS_RUTA` y `prueba_glifos_cueva.gd` también chocarán, y vale lo de aquí. Si el haz quedase repetido, la prueba falla.
+- **Pruebas:** 0 fallos en `prueba_glifos_cueva` (nueva, 36), `ruta_solo_fuego`, `xiganton_cueva_ruta` (102), `cueva_terrafina`, `reparto_cofres`, `muro_rejilla`, `muro_geometria`, `huecos_ruta`, `ruta_demo` (134) y `compila`. Las de la ruta y el Xigantón se han adaptado porque las raíces ahora cierran el paso. Ajenos: `prueba_capas` da 2 (MS-1100) y `prueba_colisiones_mapa` sigue en cuarentena, pero la cueva le sale bien. Pasadas sobre la copia de trabajo, con cambios de otras sesiones en `lanzador_3d.gd` y `geometria_hechizo.gd`.
+- **Falta** pasar el estado a la hoja maestra (`docs/BD_INTERACTUABLES.xlsx`): en este portátil no está openpyxl.
+- **SIN JUGAR.** Se ve en `tools\probar_salas_cueva.cmd` (la del haz) y `tools\probar_salas_cueva.cmd muro`. Lo flojo: en la entrada de la sala del haz, la roca de delante tapa a la jugadora un momento.
+
+## 28/12/2026 · El guerrero avanza cubierto con el escudo de madera ardiendo (PtIaGoblins)
+
+Pablo, tras jugar PtIaGoblins: «Creo que seria mejor que bloquearan y siguieran avanzando con un haz se quema el escudo pero sigue protegiendole un tiempo».
+
+- **Qué cambia:** `Escudo3D.AVANZA_CUBIERTO` (apagado de serie, encendido en PtIaGoblins). Arder o aguantar un chorro ya no planta al goblin: para el primer golpe (0,3 s), sube el escudo y sigue a 1,6 u/s con el clip `run`. No huye del fuego ni embiste, y puede pegar. A los 4 s se consume y se quema la mano, como antes. Los guerreros de la sala llevan ahora `Escudo3D` de madera; hasta hoy era de adorno y el Haz les daba de lleno.
+- **Por qué así:** a su paso de siempre (0,31 u/s) recorrería 1,2 u en lo que arde el escudo. Con 1,24 u/s, y ella a 5,5 u, se consumía a 2 u y no llegaba a pegar; con 1,6 desde 4 u pega antes y desde 5,5 u llega a 1,2 u. Ella anda a 1,12 y corre a 3,0. Un muro de fuego delante lo sigue frenando; el agua apaga y conserva el escudo; por la espalda sí le entra; la tapadera de metal no cambia.
+- **Pruebas:** nueva `prueba_escudo_avanza` (41, 0 fallos). 0 fallos en las de escudos, tapadera, guardia, IA y PtIaGoblins. Tanda rápida: solo los ajenos de MS-1100 (`recetas_demo` 9, `capas` 2). Pasadas sobre la copia de trabajo, que lleva cambios de otras sesiones en `combate_3d.gd` y `combate_visual.gd`.
+- **Ajeno, apuntado en el tablero:** `Realce3D._quitar_todo` da SCRIPT ERROR con objetos ya liberados.
+- **SIN JUGAR.** Se ve en `tools\probar_ia_goblins.cmd`. Lo flojo: con «IA de antes» (Alt+F8) los guerreros siguen llevando escudo y se quedan quietos con el brazo ardiendo; y las llamas tapan bastante la postura con la cámara del juego.
+
+## 28/12/2026 · El cebo, tras jugarlo Pablo: el goblin corre también cuando la ve, y el aviso espera al cofre
+
+Pablo: «Goblin y aviso / El goblin corre también cuando te ve, y el aviso espera al cofre». Partida `2026-12-28T18-03-31` (3:34, sin vídeo).
+
+- **Qué se vio:** se quedaba a la vista tras dejar el fuego. El guerrero chibi persigue a 0,14 casillas/s mientras la ve (`walk02`, con `GUERRERO_CORRE` apagado) y corre a 1,15 cuando la busca: el fuego caducaba sin que llegara. Las pruebas siempre salían corriendo y no lo veían.
+- **Goblin:** `Combate3D.vuelve_deprisa` pasa a llamarse `va_corriendo` y vale también para perseguir. Solo lo pone el vigía con `relevo=`; `GUERRERO_CORRE` sigue apagado en el resto de la ruta.
+- **Añadido de Claude:** corriendo desde el primer instante no daba tiempo a dejar el fuego y llegar a la reja (tardando 1,5 s en lanzarlo, ya no se pasaba). Al verla se planta 5 s con su «!» y luego corre; arranca antes si ella sale de la zona, se acerca a 2,5 casillas o le pega. Medido: se pasa tardando hasta 5 s en lanzar, y a la vista pisa el fuego a los 5,5 s (antes, más de 15).
+- **Descartado:** 4 s andando y luego correr (con 3 s de demora ya no se llegaba) y subir el brasero a 3 s (bastaba una flecha sola).
+- **Aviso:** parámetro nuevo de `puerta`, `resuelve=<flag>`, para la que puede volver a cerrarse. Sin la flag, abrirse suena a «vas bien»; con ella, «¡Puzle resuelto!» sale una vez, detrás de «¡Cofre abierto!», y no se repite al volver al nivel. Las demás rejas, igual.
+- **Se queda:** la solución que encontró Pablo (Flecha ×2 + Rebote desde cerca de la reja, sin goblin).
+- **Pruebas:** 0 fallos en `prueba_gond_cebo` (dos apartados nuevos, 10 y 11), `prueba_compila`, `prueba_pt_cebo`, `prueba_enganche_logros`, `prueba_ia_goblin_guerrero` y `prueba_reintento_jefes`; antes del ajuste de los 5 s, también en `prueba_gondemunde_peleas` y `prueba_reparto_cofres`. Ajeno: `prueba_logros`, 53 bien y errores de script de `brocal_piedra_3d.gd:22` (MS-1069). Pasadas con cambios sin confirmar de otras sesiones en `enemigos/`.
+- **SIN JUGAR** lo nuevo. `tools\probar_gondemunde.cmd cebo`.
+
+## 28/12/2026 · El cebo: la espera de 5 s del goblin se queda
+
+Pablo: «Se queda / Lo dejo como está» (MS-1097). Sin cambios en el juego; apuntado en `docs/DECISIONES_VIGENTES.md`. La sala sigue pendiente de que la vuelva a jugar.
+
+## 28/12/2026 · Cueva de Terra Fina: Pablo valida las dos salas dedicadas
+
+Pablo, a «¿Se quedan las dos salas así?» (MS-1104): «Se quedan».
+
+- La vena recta (haz) y Las raíces de dos (muro) quedan como están montadas en `2a2b446d9`, con la boca de la arena de dos casillas y la regla del muro hacia el lado libre. Solo documentos: no se toca el juego.
+- Sigue pendiente la hoja maestra, desde el sobremesa, y quedarse con lo de aquí al fusionar con GitHub (entrada anterior de estas salas).
+- En los registros de este PC no hay una partida suya en estas salas: si algo no se entiende al jugar la cueva entera, se retoma aquí.
+
+## 28/12/2026 · El cebo, segunda partida de Pablo: el goblin arrancaba antes de los 5 s si ella iba pegada a la pared
+
+Pablo: «hecho» (la ha jugado, sin comentarios). Partida `2026-12-28T19-39-02` (2:29, sin vídeo).
+
+- **El aviso, bien:** la reja se abrió dos veces con «vas bien» (1:59 y 2:22) y «¡Puzle resuelto!» salió una vez, 2,4 s después del cofre (2:25).
+- **El goblin, mal:** arrimada a la pared, sus pies caen en la casilla del muro (fila 29), el vigía la daba por ida y lo soltaba al segundo. Arreglo de Claude: `VigiaPuzle._ronda` cuenta hasta media casilla fuera de `de`. `prueba_gond_cebo`, apartado 12: sin el arreglo, falla (2,1 casillas en 3 s).
+- **La mecha sigue sin salirle:** lanzó Suelo + Flecha dos veces; las trampas caen a dos o más casillas del brasero, y el goblin las pisó en 38 y 37 y murió sin encenderlo. Medido también con un solo lanzamiento desde el recodo: no prende. Abrió con Haz ×2 + Rebote (no llegó a pasar) y con Flecha ×2 + Rebote, como en la partida anterior. Sin cambiar: lo decide Pablo.
+- **Pruebas:** 0 fallos en `prueba_gond_cebo` (entera), `prueba_compila`, `prueba_pt_cebo` y `prueba_reintento_jefes`.
+- **SIN JUGAR** el arreglo.
+
+## 28/12/2026 · El cebo: las soluciones se quedan como están
+
+Pablo: «Se queda así / No toco nada: Suelo solo prende y Rebote sigue abriendo» (MS-1097). Descartado: que Suelo + Flecha prenda el brasero y tapar el tiro de Rebote. Sin cambios en el juego. El arreglo de la pared sigue sin jugar.
+
+## 28/12/2026 · Goblin hondero: la honda, el modelo de Pablo en el juego y el disparo según su storyboard
+
+Pablo: «puedes modelar la honda? estoy creando el modelo del goblin», «Te dejo el modelo prepara tambien una animación de disparo» y «te paso la referencia para el ataque» (seis viñetas).
+
+- **La honda y tres piedras**, por script de Blender desde su lámina (`herramientas/blender/honda/`; rondas, medidas y diferencias en `docs/conceptos/honda/PLAN.md`). Malla de juego de 15 400 triángulos.
+- **`goblin_hondero`:** el GLB de Pablo (Meshy) con la honda metida en su esqueleto, en 15 huesos `honda_*` colgados de la mano derecha. La cuerda está simulada y horneada en los clips; la bolsa se pliega con dos huesos.
+- **DisparoHonda (3,30 s) sigue las seis viñetas:** saca la piedra, la carga, tensa, gira por encima de la cabeza, suelta a los 2,35 s y recupera agachado. Sustituye al primero, hecho antes de la lámina. En reposo, andando y corriendo la honda va vacía.
+- **Lo que no llega a la lámina:** en la 04 la mano queda unos 15 cm más baja, porque el brazo del modelo es más corto que el dibujado. El resto, en el PLAN.
+- **Golpe, muerte y quemarse** son los de la familia. No mueven la honda, así que `jugador/honda_colgante_3d.gd` les hornea un giro para que cuelgue, y esconde la piedra.
+- **Laboratorio de humanoides:** arranca en un personaje y clip con `-- <personaje> <clip>`.
+- **Rehacerlo:** `hondero.py` lee el GLB original de Descargas de este PC (`Meshy_AI_goblin_character_rigged_20261228_animate.glb`), que no está en git.
+- **Falta:** comportamiento de combate, piedra que vuela, estela y sala. No está pedido todavía. Ojo al montarlo: son 2,35 s desde que empieza hasta que suelta.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_rigs_autorig`, `prueba_honda_colgante`, `prueba_lab_argumentos` y `medidas_zancada_goblin`. `prueba_lab_humanoide` da los 6 fallos ya apuntados en la cuarentena. Se han pasado con cambios ajenos sin confirmar en `pj_3d.gd`.
+- **SIN JUGAR.** Se ve en `tools\ver_hondero.cmd`.
+
+## 28/12/2026 · Goblin hondero: las piedras, del zurrón al suelo (MS-1107)
+
+Pablo: «integra las piedras para todo el recorrido».
+
+- **Qué cambia:** las tres piedras de su lámina asoman en el zurrón; la que coge falta de él y es la misma que va en la mano, en la honda, por el aire (arco, choque con muros, bote) y al suelo, donde espera 1,2 s y se hunde. Una distinta por tiro. `jugador/piedras_hondero_3d.gd` (se guía solo por la escala del hueso `honda_piedra`, sin mirar el clip) y `objetos/piedra_honda_3d.gd`; las mallas, `herramientas/blender/honda/piedras.py` → `arte/equipo/piedras_honda.glb` (42 KB, con el atlas de la honda).
+- **Para el combate, cuando se pida:** `PiedrasHondero.soltar(padre, hasta)` en `momento_golpe("attack")` y la señal `toca(pos)`. Hoy no hace daño y en el juego nadie la lanza: solo el laboratorio y la captura.
+- **Por qué así:** en vuelo crece ×1,7 (uniforme) porque a su tamaño no se lee con la cámara del juego. La estela es blanca azulada y no amarilla como en la viñeta 05 (regla de Pablo). La piedra devuelta reaparece en el zurrón cuando la mano lo tapa.
+- **Pruebas:** 0 fallos en `prueba_piedra_honda` (40), `prueba_honda_colgante` (32), `prueba_rigs_autorig` (24), `prueba_lab_argumentos` (6, con `-Extra "goblin_hondero DisparoHonda"`) y `prueba_compila`, con cambios ajenos sin confirmar en `pj_3d.gd`.
+- **SIN JUGAR.** Se ve en `tools\ver_hondero.cmd`. Lo flojo: la bola gris del modelo de Meshy sigue en el fondo del zurrón y asoma cuando falta una piedra; no se ha mirado el destello de golpe ni la muerte con las piedras puestas.
+
+## 28/12/2026 · Suelo, escalera, cornisas y libro (terminado) y la entrega grande de hechizos (A MEDIAS)
+
+Se guarda junto porque comparte código y otra sesión va a unir la rama con GitHub. Pablo: «Sí, guárdalo. Un commit con todo lo mío, apuntando qué está a medias; sin push».
+
+- **Terminado:** reguero (MS-1031) y suelo de verdad (MS-1037), jugados por Pablo; cornisas con Posición (MS-1044), «Probado. Aceptado.»; escalera de tierra (MS-1040), SIN JUGAR; el libro solo promete lo que pasa (MS-1041), SIN JUGAR. Se ven en `tools\probar_posicion_pies.cmd` (la X cambia de tanda).
+- **A MEDIAS, apagado de serie:** `GlifoSuelo.FILA_CON_RAYA` y `PULSO_AL_SALTAR` (MS-1018), `Hechizo.TOQUE_CON_APOYO` (MS-1020). MS-1018, 1020 y 1021 siguen en «Decide Pablo».
+- **A MEDIAS, ENCENDIDO en todo el juego:** `MURO_EN_PUNTO_A_REJILLA` en `magia/geometria_hechizo.gd` (MS-1021: el muro en un punto ocupa tantas casillas como rayas) y `HechizoVivo.MURO_VIAJA_SE_PLANTA` (el muro sólido que viaja se queda donde llega).
+- **Falta:** hay muros de tierra que siguen parando sin verse; las fotos de la sala PtHechizos (`tools\probar_hechizos.cmd`) están sin revisar. Entrega SIN JUGAR.
+- **Pruebas:** 0 fallos en `prueba_compila`, `suelo_reguero` 40, `suelo_real` 39, `suelo_escalera` 49, `posicion_cornisa` 33, `casillas_hechizo` 40, `libro_veraz` 195, `puente_sin_barrera` 51, `entrega_hechizos` 116 y `pt_hechizos` 79. Pasadas sobre la copia de trabajo, que lleva también el balance de combate (R1 a R6) de otra sesión en `hechizo_vivo.gd` y `lanzador_3d.gd`; ese balance no entra aquí y esta versión sola no se ha probado.
+- **Al unir con GitHub:** allí el Haz hereda Rebote, Buscar y Repetición (`HAZ_HEREDA_GLIFOS`, decisión del 26/12). El libro y `prueba_libro_veraz` dicen aún «Buscar: sin efecto» con el Haz, y la ficha de puzles igual: hay que corregirlos después de la unión.
+
+## 28/12/2026 · Loberno nuevo: guardado en git
+
+Pablo: «Guárdalo». El trabajo es del 27/12 (entrada «Loberno rehecho desde la lámina»); su sesión ya no estaba activa.
+
+- **Qué entra:** el GLB y sus texturas, el script de Blender, la lámina y los planes, y sus líneas en `pj_3d.gd`, `combate_3d.gd`, `lab_gato_3d.gd` y `escenario_bosque_01.gd`. `loberno_salto.gd` no: su cambio es del balance R5.
+- **Fuera de git:** las capturas de `docs/conceptos/loberno/juego/` (90 MB); se rehacen con `herramientas/captura_loberno_fraga.gd`.
+- **Pruebas**, sobre la copia de trabajo, que lleva también el balance y el hondero sin confirmar: 0 fallos en `prueba_compila`, `prueba_loberno_salto`, `prueba_pulido_animaciones`, `prueba_lab_gato_marcha`, `prueba_haz_loberno_02`, `prueba_ptcombate2` y `escenario_bosque_01`. `prueba_marcha_animales`, los mismos 6 de patrulla que el 27/12.
+- **SIN JUGAR** (MS-1085).
+
+## 29/12/2026 · Goblin hondero: combate y sala de prueba
+
+Pablo, sobre la sala «Combate III» de Codex: «mira esta sala. Analiza los combates para ver si son aprovechables», y después: «El hondero corregido. Sala de prueba en el juego: cambia de puesto y cae de tres maneras».
+
+- **Qué cambia:** `enemigos/hondero_ia.gd` (por `ia_propia`, sin tocar `combate_3d.gd`), pieza de mapa `hondero … puestos=x,y+x,y`, clave `dy` en `decorado` (hunde la pieza, no la deforma) y la sala `PtHondero`, fuera de la ruta. Tira sus piedras por encima de la cobertura; cambia de puesto tras 2 tiros, tras un golpe, si pierde la cobertura o si ella se acerca.
+- **Qué se corrige de la de Codex:** allí estaba fijo, solo caía con Rebote (ventana de 4–6°), la piedra atravesaba muros y las señales eran amarillas. No se ha copiado su código.
+- **Medido:** Rebote, ventana de 11–14° según el puesto. Corriendo, Buscar 7 de 8 y la flecha recta 0 de 8. Parado y a cubierto, la recta no le da desde y=5..8. Del círculo fijo al impacto, 1,27 s. Partidas automáticas (no esquiva y se le repone la vida): Rebote 94 s, Buscar 103 s, quemar setos 49 s.
+- **La llama:** una flecha de fuego quitaba 139: 11 del golpe, 18 de quemadura y 110 del fuego del SUELO bajo él (11 pulsos de 10). El hondero se la apaga a los 0,75 s y pisa la del suelo; así basta con VIDA 75 (dos flechas no lo matan, tres sí). El resto de goblins sigue igual. Si se enciende el tope de llama del balance R1, hay que volver a medirlo.
+- **Pruebas:** 0 fallos en `prueba_hondero` (partes 1–4 y partidas a, b, c), `prueba_compila`, `prueba_piedra_honda`, `prueba_honda_colgante` y `prueba_bd`, sobre la copia de trabajo, que lleva también el balance sin confirmar. Ajenos: `prueba_puzle_condiciones` da 4 SCRIPT ERROR (`presentacion/brocal_piedra_3d.gd:22`); `prueba_generador_objetos` y `prueba_generados_al_dia` siguen en cuarentena.
+- **SIN JUGAR.** Se ve en `tools\probar_hondero.cmd`. Lo flojo: tras los setos casi no se le ve hasta que arden; solo tira si está en pantalla; la cámara A lleva ajustes propios de esta sala; el sonido del disparo es el del arco.
+
+## 29/12/2026 · Balance del combate R1 a R6: guardado en git
+
+Pablo, a la pregunta de si se guardaba en un commit en este PC con sus reglas apagadas: «Guárdalo». Las propuestas las aceptó el 27/12: «aceptados tus cambios puedes implementarlos».
+
+- **Qué entra:** `nucleo/balance_combate.gd` (interruptores y números de R1 a R5), sus enganches en `enemigos/`, `magia/` y `nucleo/dano.gd`, y la sala `PtBalance`. R1 a R5 siguen **apagadas de serie**.
+- **R6 no tiene interruptor y ya se nota en partida:** el toque del ánima de la Santa Compaña avisa 0,5 s antes de herir, y el barrido del Xigantón va en morado de «imparable».
+- **Pruebas** (29/12, sobre la copia de trabajo): 0 fallos en `prueba_compila`, `balance_combate`, `pt_balance`, `jabali_choca`, `avisos_r6`, `mouro_compana`, `loberno_salto`, `contrato_enemigo`, `golem_combate`, `limo_combate`, `chaman_v2`, `chaman_combate`, `elemental_jefe`, `asesino_sigilo`, `gatopedro`, `gatipedro_conducta`, `guardia`, `dano_tinta`, `estados_mundo`, `jabali_muro_fuego` y `empuje_masa`. Ya conocidos: `canouro_v2` (4, D8 a D11, por `DORMIR_LEJANOS`, MS-1067) y `prevision_hechizo` (cuarentena, MS-43). La tanda rápida no se ha repetido hoy.
+- **SIN JUGAR.** Se ve en `tools\probar_balance.cmd`. Si se enciende R1, hay que volver a medir la vida del hondero.
+
+## 29/12/2026 · Goblin hondero: jugado y aceptado por Pablo
+
+Pablo: «probado», y en el panel de la sala (Intro), «aceptado», sin comentario. Partida `run_2026-12-29T00-23-00`, 1:36, sin vídeo.
+
+- **Cómo le ganó:** quemó los setos con una flecha y remató con Buscar, Buscar y Flecha: tres golpes, como estaba medido. Tiró dos veces con Rebote y no le dio.
+- **Daño:** 84 en 7 pedradas, pero las siete con ella quieta en la casilla de entrada, hasta el segundo 58. Desde que se movió, 0 de 3. Acabó con 16 de vida y casi sin tinta. No sirve para juzgar la dificultad.
+- **No se sabe:** si Rebote se entiende (dos tiros, mientras él corría o acababa de llegar) ni cómo se ve tras los setos.
+- **Falta:** decidir en qué sala de la ruta sale (MS-1107). La hoja maestra no se ha tocado: en el portátil no hay openpyxl.
+
+## 28/12/2026 · Fusión con GitHub y los tres glifos de la Cueva de Terra Fina
+
+Pablo: «Súbelos» y, sobre la cueva, «entras a la cueva de terrafina con flecha y consigues haz y muro en la cueva en dos salas dedicadas. Cuando llegas al xiganton tienes los 3 glifos».
+
+- **Qué se une:** los 19 commits de esta copia hasta `452dd36eb` con los 29 de GitHub (`4f70bca79`). Chocaban 8 archivos; se resolvió en una copia aparte, sin mover la compartida.
+- **Cueva:** empieza solo con fuego y flecha. El haz sale del cofre tras el muro del barril (`cats8_cofre`, ahora legendario) y el muro, del cofre del claro del tesoro (`cofre_m1`). Los dos dan **solo el glifo**, por el criterio del reparto del 27/12: se van la hoja de grimorio, el oro y las pociones que traía GitHub. El **frasco de reserva vacío** que el reparto ponía en `cats8_cofre` queda sin sitio.
+- **Tercer hueco:** lo da el Xigantón al caer (28/12). Ojo: sin choque de git, la fusión dejaba la cueva **sin tercer hueco**, porque GitHub quitó la fila `engarce_glifo` de `elemental` en `botin_tablas.tsv` (allí lo daba el cofre) y aquí se había quitado del cofre. Fila repuesta. La ceremonia del grimorio (26/12) se conserva, pero en la ruta no salta: solo la lanza un cofre con engarce. `prueba_tercer_hueco` la mide ahora en `CuevaTerrafinaPrototipo01`.
+- **Reparto:** 61 cofres en la ruta (25 comunes, 15 raros, 14 épicos, 7 legendarios). El 61 es el de la sala opcional «Las tres antorchas de la esquina» del Bosque 01.
+- **Pendiente, las dos salas dedicadas:** hoy son dos cofres, ningún puzle de la cueva pide el haz ni el muro, y los dos cofres se pueden dejar sin abrir. Para el haz ya existe «La vena recta» (`lugar_sala_haz`, jugada en el prototipo); para el muro, `docs/PROPUESTA_MURO_TERRAFINA_2026-12-20.md`, sin decidir.
+- **Pruebas en la copia unida, 0 fallos:** `prueba_compila`, `prueba_glifos_cueva` (30), `prueba_reparto_cofres` (51), `prueba_xiganton_cueva_ruta` (98), `prueba_tercer_hueco` (22), `prueba_huecos_ruta`, `prueba_piezas_mejora`, `prueba_bd`, `prueba_ruta_demo` (161), `prueba_ruta_solo_fuego`, `prueba_nivel_ruta` de la cueva (48), cinco del haz, tapadera y escudos, cinco del Gatipedro, química del agua, vapor, síntesis y libro.
+- **Fallan sin ser de la fusión:** `prueba_bosque01_prototipo` (2 errores en `combate_muerte.gd:79`: golpear a un enemigo cuyo modelo ya no existe) y `prueba_puesto_leonardo` con `recorrido_desde_cueva` (error en `escenario_base.gd:210` al cambiar de nivel) dan lo mismo en la copia sin fusionar, con todas sus comprobaciones bien. `prueba_nivel_ruta` del Bosque 01 no da camino a `a_salida_2` y `prueba_bosque01_haz_esquina` falla el tiro desde (31,12): los dos en MS-1068. En `GondTerrazas` no da camino por las puertas de los bancales; `prueba_gond_terrazas` pasa sus seis casos, pero `recorrido` tiene que ir suelto (`caso=recorrido`), igual que los dos de `prueba_puerta_terrazas`.
+- **Defecto que venía de GitHub, sin arreglar:** en el nivel horneado del Bosque 01 faltan las tres antorchas de la sala de la esquina (34,11), (35,12) y (36,13): están en el `.txt` y no en `Nivel_Bosque01Prototipo01.tscn`, así que el contador no se monta. `prueba_bosque01_haz_esquina` no lo ve.
+- **SIN JUGAR.**
+
+## 29/12/2026 · Segunda unión con GitHub: qué manda en cada choque y el haz con Rebote y Buscar
+
+Pablo: «Tráela», «Espera y únela» y «haz push cuando pasen las pruebas».
+
+- **Qué se une** (`19756da07`): lo local hasta `516c60d24` (dos salas de la cueva, El cebo, hondero, loberno nuevo, balance R1 a R6, hechizos) con `2e9657bb8` de GitHub.
+- **Haz:** manda lo de GitHub, `HechizoVivo.HAZ_HEREDA_GLIFOS`, encendido (26/12). `Hechizo.HAZ_REBOTA`, el interruptor del prototipo del 28/12, ya no existe. Del prototipo se conservan: el agua de un pozo se echa una sola vez, el volumen del haz dice su tramo y no rebota si se para en un enemigo.
+- **Cueva:** mandan las dos salas dedicadas de aquí. En el Bosque 01, la sala de las tres antorchas sigue siendo opcional. Cofres de la ruta: 62.
+- **El libro decía lo contrario que el juego:** con el haz ponía «Rebote: sin efecto» y «Buscar: sin efecto». Corregidos `casillas_hechizo.gd`, `prueba_libro_veraz` y la ficha de la skill `puzles`. La zona «El libro dice la verdad» de `PtHechizos` usa ahora fuego + muro + Rebote, que sí sigue sin efecto. **Falta** pintar el abanico del haz con Repetición (MS-1110).
+- **Haz + Rebote contra un cubo en casilla sólida:** rebota igual que la flecha, medido en el mismo sitio, y además lo golpea una vez. `prueba_haz_rebote` esperaba que no rebotase: cambia lo esperado, por la decisión del 26/12 de que cada hechizo adquiere las propiedades de sus glifos.
+- **Loberno:** el jadeo (GitHub) estaba hecho para el modelo viejo; en `loberno_fraga` la cabeza se movía 7,2 cm y la prueba pide 8. Sube de 6° a 8° en `PoseBestia3D.loberno_cae`; el margen de la prueba no cambia.
+- **Pruebas:** 60 distintas sobre la copia unida, con 0 fallos salvo las conocidas: `prueba_bosque01_haz_esquina` (1, el tiro desde (31,12), MS-1068), `prueba_canouro_v2` (4, D8 a D11, MS-1067) y `prueba_prevision_hechizo` (7, cuarentena, MS-43). `prueba_puerta_terrazas` y `prueba_gond_terrazas` (el caso `recorrido`) dan fallos falsos con los casos seguidos; sueltos, 0. No se ha pasado la batería completa.
+- **Por repasar:** las láminas de Flecha y Haz con Rebote y Buscar (`f86d5b53e`) dan por hecho que con el haz no hacen nada.
+- **SIN JUGAR.**
+
+## 29/12/2026 · La rama de arquitectura vuelve a contener la de trabajo (unión de 0a6eb5be6)
+
+Pablo: «Unir las ramas. Preparo la fusión de arquitectura con tu rama y te la enseño antes de avanzar» y «Avísame cuando acaben las pruebas».
+
+- **Qué cambia:** `claude/arquitectura-capas` (e9414b791) se une con `claude/eloquent-bell-p0fjtp` (0a6eb5be6, que ya traía la versión de GitHub; la rama se movió dos veces mientras se preparaba: primero se unió 19756da07 y encima entró limpio su commit siguiente). La unión queda SOLO en la rama de arquitectura, en local: la rama de trabajo, su copia y el remoto no se han tocado.
+- **Guiones repartidos:** `lanzador_3d`, `hechizo_vivo`, `pj_3d` y `elemental_jefe` se unieron enteros con `tools/fusionar_repartidos.py` y se volvieron a repartir. Hubo que apuntar en los repartos los miembros nuevos de la rama de trabajo (la tecla sujeta del haz, `_plantar_muro`, `_quemar`, `_anota_calor`, los puños y el brillo de ojos del Pj). Los tres primeros, unidos, son idénticos al entero de la rama de trabajo; al Elemental solo le falta `_abrir_pies`, que arquitectura había quitado el 26/12 por no usarse.
+- **Trampa sin choque en el haz de gas:** las dos ramas habían cogido el mismo hueco del sombreador, `k5.z`: una para el escudo que tapa el chorro (`TAPA`, 28/12) y otra para acotar la reacción al tamaño del objeto (`REAC_OBJ`, 26/12). Git no lo marcaba. `TAPA` se queda en `k5.z` y `REAC_OBJ` pasa a `k5.w` en `gas_comun.glslinc`, `haz_gas.gd` y `prueba_haz_gas_reaccion` (12b lee el índice 67 y hay un 12c para la tapa). Los seis sombreadores que lo incluyen llevan una línea de comentario para que Godot los reimporte.
+- **A mano:** `haz_gas_juego.gd` (las dos reacciones: pilar acotado y escudo), `prueba_bd.gd` (73 filas), `docs/RUTA_DEMO.md` (filas de la rama de trabajo hasta el Bosque 03 y de arquitectura desde el Canouro), `docs/LEEME.md` (índice de arquitectura más cinco documentos nuevos) y este diario (se quedan las entradas de los dos lados; «Las terrazas secas» sale dos veces).
+- **Pruebas, en la copia unida:** `prueba_compila` (2291 guiones, 0 fallos) y bien `prueba_bd`, `prueba_capas`, `prueba_haz_gas_juego`, `prueba_haz_gas_agua`, `prueba_haz_gas_reaccion`, `prueba_haz_corte_escudo`, `prueba_pt_tapadera`, `prueba_tapadera_calor`, `prueba_bloqueo_escudos`, `prueba_escudo_avanza`, `prueba_balance_combate`, `prueba_materia_lanzador`, `prueba_glifos_cueva`, `prueba_huecos_ruta`, `prueba_tercer_hueco`, `prueba_reparto_cofres`, `prueba_ruta_demo`, `prueba_haz_rebote`, `prueba_libro_veraz` y `prueba_bestias_identidad`.
+- **Fallos que no son de la unión:** `prueba_hondero` da 2 en el punto 10 (la flecha con Rebote no le prende), igual en la rama de trabajo sin unir. `prueba_haz_rebote` daba 1 en el caso d con 19756da07 (la prueba pedía que el haz no rebotase en un cubo metido en una casilla sólida y el código rebota); el commit 0a6eb5be6 corrige la prueba («como la flecha») y ya pasa. `prueba_haz_gas_viento_rayo` salió una vez con -1073741819 al cerrar y 0 fallos; repetida sola, bien.
+- **SIN JUGAR.** Falta: que Pablo dé el sí para avanzar su rama de trabajo a este commit (en su copia hay cambios sin confirmar de otras sesiones) y, después, subir.

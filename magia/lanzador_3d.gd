@@ -135,6 +135,7 @@ func _process(delta: float) -> void:
 		_fin_libro_lento()                   # cerrado por otro camino (sin lanzar)
 	if get_tree().paused:
 		return                               # pausa real (muerte, victoria): nada se mueve
+	_vigilar_tecla_sujeta()
 	_atender_buffer(delta)
 	if Terreno3D.agua_sim != null:
 		Terreno3D.agua_sim.paso(delta)                 # avanza en pasos fijos por dentro; con el libro abierto va más lento, como todo
@@ -157,6 +158,8 @@ func _process(delta: float) -> void:
 		if _rapido:
 			_actualizar_raton_rapido()      # A1: ella se mueve aunque el ratón esté quieto: origen y previsualización se recalculan cada fotograma
 			_avanzar_sobrecarga(delta)      # C1
+			if not modo_lanzar:
+				return                      # 28/12: el chorro ha salido solo (`HAZ_MANTENIDO`)
 		_pintar_marcadores()
 		if jugador != null:
 			jugador.call("mirar_hacia", _direccion_actual())

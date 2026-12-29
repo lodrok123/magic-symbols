@@ -181,7 +181,8 @@ func _recorte(nombre: String, clip: String) -> Vector2:
 ## se bloquea ahí mientras apunta y se suelta desde ahí. En ArcheryShot los brazos están extendidos de ~2,8 s a ~3,7 s; se bloquea en 3,0 s.
 ## `momento_golpe` sigue siendo la fracción (de la duración con que se reproduce) en la que sale la flecha.
 ## 7/12: el arquero dispara con «TensarSostenido» y suelta al acabar de sostener (CorreccionesRevisionArquero.MOMENTO_SOLTAR ≈ 0,90).
-const MOMENTO_GOLPE: Dictionary = {"goblin_archer_chibi": {"attack": 0.904}}   # = correcciones_revision_arquero.MOMENTO_SOLTAR: (0,91 + 0,5) / 1,56
+## 28/12: el hondero suelta la piedra a los 2,35 s de 3,30 (SUELTA y FIN de herramientas/blender/honda/hondero.py); en ese instante la piedra del clip desaparece de la honda.
+const MOMENTO_GOLPE: Dictionary = {"goblin_hondero": {"attack": 0.712}, "goblin_archer_chibi": {"attack": 0.904}}   # = correcciones_revision_arquero.MOMENTO_SOLTAR: (0,91 + 0,5) / 1,56
 
 func momento_golpe(nombre: String) -> float:
 	return float((MOMENTO_GOLPE.get(id, {}) as Dictionary).get(nombre, 0.5))

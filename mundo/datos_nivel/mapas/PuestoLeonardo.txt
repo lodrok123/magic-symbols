@@ -88,7 +88,7 @@
 ; pieza cab_tocon_roca decorado 22 18 modelo=tocon_roca
 ;
 ; 22/12/2026: cofre legendario del glifo Suelo (mismo id y flag que en el mapa viejo). 24/12: en la llegada, para tenerlo en las tres salas
-; pieza b3_cofre_suelo cofre 70 35 modelo=legendario glifo=suelo abierto=bosquecabana.suelo.cofre da=oro:40+pocion:1
+; pieza b3_cofre_suelo cofre 70 35 modelo=legendario glifo=suelo abierto=bosquecabana.suelo.cofre
 ; 22/12/2026: cofre legendario del glifo Carga (id interno «retardo»), bajo el alero, junto a la puerta de la casa. Fuera de la casa: la ceremonia del cofre usa la cámara del juego, que no ve las salas
 ; pieza b3_cofre_carga cofre 20 11 modelo=legendario glifo=retardo abierto=bosquecabana.carga.cofre
 ;
@@ -104,14 +104,14 @@
 ; pieza cat3_farol adorno_go 61 31 modelo=as_farol_poste dx=0.35 dz=0.2 luz=si
 ; pieza cat3_reja puerta 67 29 modelo=reja abierto=bosquecabana.cat3.reja
 ; puzle cat3_abre cuando=cat3_placa.pulsado hace=cat3_reja.abrir
-; pieza cat3_cofre cofre 67 28 abierto=bosquecabana.cat3.cofre da=oro:40+pocion:1
+; pieza cat3_cofre cofre 67 28 abierto=bosquecabana.cat3.cofre da=oro:15+seta_asada:2+baya:1
 ; LO QUE PESA NO SUBE (x39..51; en BosqueCabana x20..32: +19,-27). 24/12 (Pablo no la entendió): sin barril; una roca pequeña ya está en la placa y enseña que falta otra igual
 ; zona 39,22..51,31 bosque mezcla=0.5 nombre=pz_cu_no_sube rotulo=Lo_que_pesa_no_sube botin=bosque
 ; muros_ruina 40 22 42 24 cierra
 ; muros_ruina 51 24 51 26
 ; desnivel 39 23 50 26
 ; rampa 44 27 45 28 n
-; pieza cat14_cofre cofre 41 23 abierto=bosquecabana.cat14.cofre da=oro:40
+; pieza cat14_cofre cofre 41 23 modelo=raro abierto=bosquecabana.cat14.cofre da=corteza:1+raiz:1
 ; pieza cat14_rj puerta 41 24 modelo=reja abierto=bosquecabana.cat14.reja
 ; pieza cat14_rb roca_empujable 50 25 tam=pequena variante=neutra
 ; pieza cat14_rg roca_empujable 48 30 tam=mediana variante=neutra
@@ -126,7 +126,7 @@
 ; rampa 27 29 28 31 o
 ; rampa 32 29 33 31 e
 ; desnivel 34 29 36 31
-; pieza cat15_cofre cofre 30 27 modelo=epico abierto=bosquecabana.cat15.cofre da=oro:60+fragmento_savia:1
+; pieza cat15_cofre cofre 30 27 modelo=epico abierto=bosquecabana.cat15.cofre da=fragmento_savia:1
 ; pieza cat15_rj puerta 30 28 modelo=reja abierto=bosquecabana.cat15.reja
 ; pieza cat15_rg roca_empujable 26 30 tam=mediana variante=neutra
 ; pieza cat15_rp roca_empujable 34 30 tam=pequena variante=neutra

@@ -46,7 +46,7 @@ sala('gs_horno', titulo='El horno comunal', tipo='premio', necesita='fuego+flech
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+huevo_asado:1+seta_asada:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza cp colgante 2 4 tipo=contrapeso lado=n
 ; pieza placa pulsador 6 5 modo=presencia peso=1
@@ -72,7 +72,7 @@ sala('gs_bodega', titulo='La bodega hundida', tipo='premio', necesita='fuego+fle
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+tonico_tinta:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+panal:1+pocion:1
 ; pieza muro muro 4 2 golpes=2
 ; pieza ba barril 1 6 tam=pequeno''',
      pruebas='''
@@ -96,7 +96,7 @@ sala('gs_lavadoiro', titulo='El lavadoiro', tipo='premio', necesita='fuego+flech
 #....ccc#
 ####.####''',
      piezas='''
-; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:15+alga_cueva:2+flor_rocio:1
 ; pieza rj puerta 2 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza alta cuenca 5 3 celdas=5,3..7,4 nivel=0.86
 ; pieza baja cuenca 5 6 celdas=5,6..7,7
@@ -126,7 +126,7 @@ sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='- | agua+haz | agua
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:15+baya:3+tonico_tinta:1
 ; pieza rj puerta 6 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza lagar cuenca 3 4 celdas=3,4..4,5 estable=si
 ; pieza ma nivel 4 5 objetivo=0.38
@@ -161,7 +161,7 @@ sala('gs_barca', titulo='La casa del barquero', tipo='premio', necesita='agua+fl
 ; pieza cano manantial 3 1 caudal=0.8 volumen=0 rampa=no inicia=no
 ; pieza pila pulsador 1 5 modo=agua rearme=2
 ; pieza balsa balsa 5 1 ruta=4,1+3,1+3,2+3,3 cofre=cofre calado=0.5 vel=1.5
-; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza cofre cofre 5 1 modelo=raro abierto=$NIVEL.$ID.cofre da=pigmento_rocio:1+pocion:1
 ; puzle llena cuando=pila.pulsado hace=cano.abrir_cauce(0.8,20)''',
      pruebas='''
 solucion A: golpe agua pila con flecha desde 3:5 | espera balsa atracada | espera alcanzable cofre | max 40 | abre cofre
@@ -186,7 +186,7 @@ sala('gs_forja', titulo='La forja', tipo='premio', necesita='agua+flecha | agua'
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+tonico_tinta:1
+; pieza cofre cofre 4 1 modelo=raro abierto=$NIVEL.$ID.cofre da=bomba_resina:2+carbon:2
 ; pieza rj puerta 4 2 modelo=reja
 ; pieza umbral pulsador 4 2 modo=presencia pisada=si
 ; pieza pila pulsador 2 4 modo=agua rearme=5
@@ -218,7 +218,7 @@ sala('gs_carbonera', titulo='La carbonera', tipo='premio', necesita='agua | agua
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:15+carbon:2+resina:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza puente puente 4 4 celdas=4,4+4,5 arde=si reaviva=2.5
 ; pieza brasa brasero 6 6 encendido=si
@@ -247,7 +247,7 @@ sala('gs_cubo', titulo='La casa del aljibero', tipo='premio', necesita='agua+haz
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:20+musgo_cueva:2+pocion:1
 ; pieza rj puerta 4 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza cb colgante 2 4 tipo=cubo pide=2 chorro=1.8 dosis=5 lado=n
 ; puzle abre cuando=cb.tira hace=rj.abrir''',
@@ -304,7 +304,7 @@ sala('gs_acequia', titulo='La acequia tapiada', tipo='premio', necesita='agua+fl
 ; pieza ra seto 6 6 rebrota=raices_acequia
 ; pieza rb seto 7 6 rebrota=raices_acequia
 ; puzle ramal cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
-; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1''',
+; pieza cofre cofre 2 1 modelo=raro aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=pigmento_carmesi:1+tonico_tinta:1''',
      pruebas='''
 solucion A: golpe agua 6:5 con flecha+rebote desde 4:2 | espera pila activo | max 6 | abre cofre
 solucion B: golpe fuego 7:6 con linea_z+linea_z+linea_z desde 7:7 | espera ra consumido | espera rb consumido | max 8 | cruza 7:7 a 7:4 | golpe agua pila con flecha desde 7:3 | espera pila activo | max 5 | abre cofre
@@ -364,7 +364,7 @@ sala('gs_caneria', titulo='La cañería enterrada', tipo='premio', necesita='agu
 ; pieza pila pulsador 7 4 modo=agua
 ; puzle ramal_a cuando=toma.activado hace=flag.poner($NIVEL.$ID.ramal)
 ; puzle ramal_b cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
-; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+tonico_tinta:1''',
+; pieza cofre cofre 2 1 modelo=epico aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=gema_rocio:1''',
      pruebas='''
 solucion A: golpe agua 4:3 con flecha+raido desde 2:3 | espera toma activo | max 6 | abre cofre
 solucion B: lleva ba 4:6 desde 3:6 | golpe fuego 4:6 con flecha desde 1:6 | espera tabique roto | max 8 | cruza 3:6 a 6:6 | golpe agua pila con flecha desde 7:6 | espera pila activo | max 5
@@ -414,7 +414,7 @@ sala('gs_ronda', titulo='Las bocas de fuego', tipo='premio', necesita='agua+flec
 ; pieza ro roca_empujable 5 6 tam=mediana
 ; pieza pila pulsador 5 1 modo=agua
 ; puzle ramal cuando=pila.pulsado hace=flag.poner($NIVEL.$ID.ramal)
-; pieza cofre cofre 3 1 aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1''',
+; pieza cofre cofre 3 1 modelo=epico aparece_si=flag.$NIVEL.$ID.ramal abierto=$NIVEL.$ID.cofre da=gema_resina:1''',
      pruebas='''
 solucion A: reposo 4 | golpe agua boca_a con flecha desde 2:6 | reposo 0.8 | cruza 2:6 a 3:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5 | abre cofre
 solucion B: reposo 4 | empuja ro n 1 | cruza 6:6 a 6:4 sin_dano | golpe agua boca_b con flecha desde 3:4 | reposo 0.8 | cruza 3:4 a 3:2 sin_dano | golpe agua pila con flecha desde 5:2 | espera pila activo | max 5
@@ -564,7 +564,7 @@ sala('gt_cocinas', titulo='Las cocinas', tipo='premio', necesita='agua+haz | agu
 #.......#
 ####.####''',
      piezas='''
-; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1
+; pieza cofre cofre 4 1 modelo=raro abierto=$NIVEL.$ID.cofre da=baba_limo:2
 ; pieza br brasas 1 3 celdas=1,3..7,5
 ; pieza l1 limo 4 4 elemento=fuego''',
      pruebas='''
@@ -620,6 +620,40 @@ solucion A: golpe agua 4:4 con linea_x desde 4:6 sostener 1.0 | golpe fuego 4:2 
 solucion B: golpe fuego 4:2 con flecha desde 4:6 | reposo 1.5 | golpe agua 4:4 con linea_x desde 4:6 sostener 1.5 | espera pas quemadas | max 8 | cruza 4:6 a 4:1
 nada: no_cruza 4:6 a 4:1
 nada_secas: golpe fuego 4:2 con flecha desde 4:6 | espera pas caida | max 12 | no_cruza 4:6 a 4:1''')
+
+
+# ---- 28/12/2026: «El cebo» (laboratorio de conceptos, docs/PROPUESTA_SUELO_Y_CARGA_2026-12-28.md, sala 4), la sala de prueba PtCebo llevada a la ruta. Sin jugar ----
+# Las distancias están medidas en PtCebo.txt: el brasero está a UNA casilla del recodo (más lejos, da tiempo a encenderlo de un disparo y correr; en el mismo recodo, el goblin recorta la
+# esquina y se salta la casilla del fuego) y el goblin nace a SEIS casillas del brasero (llega al fuego salga de donde salga en su patrulla; con dos más, se rinde por el camino).
+# `relevo=`: el goblin es el medio, no el objetivo. Si el intento falla vuelve a picar, y si muere llega otro sin premio, hasta que se abra el cofre.
+sala('gs_cebo', titulo='El cebo', tipo='premio', necesita='fuego+suelo | fuego+flecha+buscar', forma='que otro lo encienda', resuelto='rj.abierta', fecha='28/12/2026',
+     abandono='vigilado', que='La reja del calabozo hondo solo aguanta abierta mientras arde el brasero, y el brasero queda lejos. Un goblin ronda el pasillo.',
+     alternativas=['Dejar fuego en el suelo junto al brasero, dejarse ver por el goblin y correr a la reja: al pisarlo, la explosión enciende el brasero.',
+                   'Flecha que busca desde la casilla antes del recodo y correr sin perder un paso.'],
+     plano='''
+###################
+##########T###....#
+#...#####.........#
+#...R.....####....#
+#...##.############
+#####....##########
+#####....##########
+#####....##########
+######.############''',
+     piezas='''
+; pieza br brasero 10 1 dura=2
+; pieza ga goblin 16 2
+; pieza vg vigia 0 0 de=10,2..17,2 carga=si sale=no relevo=$NIVEL.$ID.cofre
+; pieza rj puerta 4 3 modelo=reja resuelve=$NIVEL.$ID.cofre
+; pieza cofre cofre 2 3 modelo=raro abierto=$NIVEL.$ID.cofre da=cebo_miel:1+bomba_resina:1
+; puzle abre cuando=br.encendido hace=rj.abrir
+; puzle cierra cuando=br.apagado si=!flag.$NIVEL.$ID.cofre hace=rj.cerrar
+; puzle queda cuando=flag.$NIVEL.$ID.cofre hace=rj.abrir''',
+     # El comprobador lanza, espera y anda por turnos: aquí solo mide que la flecha que busca ABRE la reja desde antes del recodo. El fuego de Suelo (hay que irse para que el goblin pique), correr y el cofre los juega herramientas/prueba_gond_cebo.gd.
+     pruebas='''
+solucion B: golpe fuego br con flecha+buscar desde 8:3 | espera rj abierta | max 3
+nada: nunca rj abierta | durante 5
+nada_agua: golpe agua br con flecha desde 9:3 | nunca rj abierta | durante 5''')
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -902,6 +936,14 @@ VESTIDO = {
 ; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
 ; atrezo ss_rubble_01 1 7 dx=-0.6 dz=0.3 giro=0 escala=0.8
 ; boquete 4.5 7.0 0.8''',
+    'gs_cebo': '''
+; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
+; atrezo go_candil 7 2 dz=0.66 dy=0.95 luz=si
+; atrezo go_candil 15 0 dz=0.66 dy=0.95 luz=si
+; atrezo sh_cadena 17 0 dz=0.32 dy=0.75
+; atrezo ss_rubble_01 17 3 dx=0.5 dz=0.5 escala=0.5
+; boquete 6.0 7.0 0.8
+; boquete 15.5 2.0 0.9''',
     'gt_caldera': '''
 ; atrezo go_derrumbe 1 7 dx=-0.75 dz=0.75 giro=90 bloquea=si
 ; atrezo go_candil 2 1 dz=0.66 dy=0.95 luz=si
@@ -954,8 +996,8 @@ def casas():
 
 
 def prision():
-    n = Nivel('GondPrision', 43, 38, 'LA PRISIÓN MOURA (los calabozos viejos bajo la cárcel)')
-    n.poner('; techo -1 -1 44 39', '; zona 1,1..41,25 mazmorra_techada mezcla=0.8 rotulo=Prisión_Moura')
+    n = Nivel('GondPrision', 45, 38, 'LA PRISIÓN MOURA (los calabozos viejos bajo la cárcel)')
+    n.poner('; techo -1 -1 46 39', '; zona 1,1..41,25 mazmorra_techada mezcla=0.8 rotulo=Prisión_Moura')
     # ala norte (izquierda), ala oeste, el aljibe y el ala este; abajo, la galería de celdas
     n.sala('gs_tres_pilas', 2, 11)
     n.sala('gs_caneria', 2, 2)
@@ -1020,6 +1062,12 @@ def prision_nuevo(n):
     n.suelo(20, 22, 20, 22)
     n.poner('; zona 16,28..24,36 mazmorra_techada mezcla=0.8 rotulo=Las_cocinas',
             '; pieza escalera_cocinas adorno_go 20 22 modelo=escalones giro=180')
+    # ---- EL CEBO (28/12): el calabozo hondo, a la derecha de las cocinas. Va DETRÁS de ellas para que los prefijos cat1..cat7 no cambien (esta es cat8_). ----
+    n.sala('gs_cebo', 25, 28)
+    n.suelo(31, 22, 31, 22)
+    n.poner('; zona 25,28..43,36 mazmorra_techada mezcla=0.8 rotulo=El_calabozo_hondo',
+            '; pieza escalera_cebo adorno_go 31 22 modelo=escalones giro=180',
+            '; pieza en_cebo entrada 31 35 mira=n')
     # ---- LOS ATAJOS: llevan a la orilla SUR del vaso; se abren para siempre al poner el ramal de su sala ----
     for x in (22, 30):
         n.g[4][x] = '#'                       # el paso de las bocas no da a la orilla norte (y por simetría, igual al otro lado)
@@ -1035,7 +1083,7 @@ def prision_nuevo(n):
         n.poner('; pieza %s puerta %d %d modelo=reja abierto=%satajo_%s.abierto' % (ident, x, y, p, atajo),
                 '; puzle abre_%s cuando=flag.%s%s.ramal hace=%s.abrir' % (ident, p, ramal, ident))
     n.poner('; pieza escalera_paso adorno_go 6 1 modelo=escalones')
-    pares = ['20,22>20,35:n:Bajar a las cocinas', '20,36>20,21:n:Subir', '6,1>20,10:e:Paso superior', '20,10>6,1:s:Paso superior']
+    pares = ['20,22>20,35:n:Bajar a las cocinas', '20,36>20,21:n:Subir', '31,22>31,35:n:Bajar al calabozo hondo', '31,36>31,21:n:Subir', '6,1>20,10:e:Paso superior', '20,10>6,1:s:Paso superior']
     n.escribir('\n[node name="Escaleras" type="Node3D" parent="."]\nscript = ExtResource("3_esc")\npares = PackedStringArray(%s)\n' % ', '.join('"%s"' % q for q in pares))
 
 
@@ -1074,7 +1122,7 @@ LUGAR = dict(gs_horno='barrio', gs_bodega='barrio', gs_lavadoiro='barrio', gs_la
              gs_desague='Prisión Moura', gs_acequia='Prisión Moura', gs_tres_pilas='Prisión Moura',
              gs_caneria='Prisión Moura', gs_calefactor='Prisión Moura', gs_ronda='Prisión Moura', gs_pozo='Torre de Hedra', gs_cal='Torre de Hedra', gs_dos_tomas='Torre de Hedra',
              gs_hiedra='Torre de Hedra', gs_cima='Torre de Hedra',
-             gt_cocinas='Prisión Moura', gt_caldera='Torre de Hedra', gt_vigas='Torre de Hedra')
+             gt_cocinas='Prisión Moura', gs_cebo='Prisión Moura', gt_caldera='Torre de Hedra', gt_vigas='Torre de Hedra')
 
 
 def main():

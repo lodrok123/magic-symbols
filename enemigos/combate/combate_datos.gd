@@ -206,6 +206,21 @@ const RANGO_ATAQUE: float = 1.2
 
 const ANCHO_CORTE_ASESINO: float = 0.75
 
+## Corte cuerpo a cuerpo según el arma (28/12; `Equipo3D.arma_de_corte`): círculo adelantado, ajustado al barrido de su extremo (herramientas/medir_corte_goblin.gd) más el
+## cuerpo de la jugadora (0,25). Quien no lleve un arma de la tabla pega en un círculo de RANGO_ATAQUE + 0,5 alrededor de él. Campos:
+##   radio    u del círculo que hiere (y que avisa)
+##   lado     u que se desvía su centro hacia la derecha del goblin
+##   delante  u de su centro por delante, desde donde queda él tras el paso
+##   paso     u que avanza al dar el golpe
+##   paso_s   s que tarda ese paso (acaba en el contacto): lo que el arma tarda en venir de atrás al frente
+##   rango    a qué distancia empieza a pegar
+##   momento  fracción de LeftSlash en que el arma cruza el frente (ahí cae el daño)
+const CORTE_ARMA: Dictionary = {
+	"espada": {"radio": 0.7, "lado": 0.12, "delante": 0.15, "paso": 0.4, "paso_s": 0.2, "rango": 1.0, "momento": 0.24},
+	"garrote": {"radio": 0.65, "lado": 0.08, "delante": 0.10, "paso": 0.4, "paso_s": 0.1, "rango": 0.9, "momento": 0.226},
+}
+const SIN_CORTE: Dictionary = {}                 ## la ficha de quien no pega con un arma de la tabla
+
 const HISTERESIS_RANGO: float = 1.2              ## empieza a pegar a `rango`, deja de esperar al pasar de rango*1,2 (evita parpadear entre atacar y perseguir)
 
 const MARGEN_CANCELAR: float = 1.4               ## si el jugador se va más allá de rango*1,4 ANTES de que salga el golpe, se cancela el ataque
@@ -219,7 +234,9 @@ static var RITMO_GOBLIN: float = 0.8
 ## escalado). Con ellas el clip va a vel_real · duración / zancada y los pies no patinan (`_animar`). Un modelo que no esté aquí usa el del guerrero.
 const ZANCADA_GOBLIN: Dictionary = {
 	"goblin_warrior_chibi": {"walk": 0.467, "run": 0.756, "walk02": 0.378}, # Walk002: ratio medido respecto a Walking (0,820 / 1,014).
+	"goblin_tapadero": {"walk": 0.420, "run": 0.695, "walk02": 0.340},      # 28/12: piernas más cortas que las del guerrero (medidas_zancada_goblin, con el cuerpo definitivo)
 	"goblin_archer_chibi": {"walk": 0.494, "run": 0.786},
+	"goblin_hondero": {"walk": 0.479, "run": 0.776},       # 28/12: medidas_zancada_goblin
 	"goblin_asesino": {"walk": 0.540, "run": 0.854},
 	"goblin_chaman": {"walk": 0.431, "run": 0.656},     # 29/10: su `walk` es el «Walking» de Marimanta (el de anciana: 0,2 u/ciclo, no servía para moverse)
 }
@@ -266,19 +283,20 @@ static var VEL_ANIM_ARQUERO: float = 1.5         ## 5/12: velocidad del clip de 
 ## 7/12: con «TensarSostenido» (TensarArco, Pablo) el clip empieza desde el principio: sacar la flecha forma parte del disparo. Antes 0,6 (en ArcheryShot).
 static var ARQUERO_CLIP_INICIO: float = 0.0     ## 5/12: fracción del clip de disparo (0..1) por la que EMPIEZA a reproducirse: se salta el alzar el arco y deja solo el tramo de tensar y soltar (el clip tiene los brazos extendidos de ≈ 2,8 s a 3,7 s: 0,6 = 3,0 s). 0 = desde el principio. Con 0,6 y ×1,5 la flecha suelta a ≈ 1,0 s del inicio del clip (el mismo tiempo que con el ×5,5)
 
-const MOMENTO_GOLPE_GUERRERO: float = 0.19    ## fracción del clip LeftSlash en que cae el golpe (~0,6 s de 3,2)
+const MOMENTO_GOLPE_GUERRERO: float = 0.19    ## fracción del clip LeftSlash en que cae el golpe (~0,6 s de 3,2) de quien no lleva un arma de CORTE_ARMA
 
 ## C25 de PLAN_COMBATE (22/11, Pablo: «busquemos de inicio este output lag», Mystralia O23): ANTICIPACIÓN QUIETA Y GOLPE SECO en el guerrero.
 ## La espera de PREPARAR_GOLPE deja de ser estar de pie: llega a la pose de carga del clip en GOLPE_SECO_LLEGA s, la SOSTIENE congelada y encogida (ANTICIPA_ESCALA mantenido)
 ## hasta acabar la espera, y entonces va de la carga al contacto en GOLPE_SECO_EJECUTA s (≤ 0,1). Después, la recuperación a velocidad normal. El círculo dura justo eso.
 ## Medido sobre las pistas del clip (herramientas/medir_clip_guerrero.gd): el brazo del arma casi se para en el 0,14 (cambia de sentido: el arma atrás) y va más deprisa en el 0,19–0,20.
+## 28/12: el contacto es el `momento` del arma (CORTE_ARMA; el garrote, 0,226): recorre más arco, así que GOLPE_SECO_EJECUTA sube de 0,07 a 0,10.
 static var GOLPE_SECO: bool = true
 
 const MOMENTO_CARGA_GUERRERO: float = 0.14
 
 const GOLPE_SECO_LLEGA: float = 0.25
 
-const GOLPE_SECO_EJECUTA: float = 0.07
+const GOLPE_SECO_EJECUTA: float = 0.10
 
 const VIDA_MAXIMA: float = 50.0               ## 29/10 (DANO_Y_TINTA): 100 → 50, el daño bajó a ~la mitad
 
@@ -715,6 +733,10 @@ var ruidos_oidos: int = 0
 ## 8/12: lo ha lanzado su vigía a por la jugadora (`carga=si`): no se rinde por distancia hasta RADIO_SOLTAR_ACOSO. Lo pone `VigiaPuzle._comprobar_carga`.
 var acosa: bool = false
 
+## 28/12 («El cebo»): persigue corriendo (como con `GUERRERO_CORRE`, pero solo él) y vuelve a su puesto corriendo. Lo pone `VigiaPuzle` si lleva `relevo=`: al paso de andar no llega al fuego
+## mientras la ve (playtest de Pablo), y hay que esperar a que esté en su sitio para volver a intentarlo.
+var va_corriendo: bool = false
+
 ## 11/12 (MS-341, Pablo: «los enemigos deben ser visibles para fomentar la preparación salvo casos especiales (emboscadas o jefes)»): SALIR AL ENCUENTRO.
 ## Lo lanza su vigía cuando la jugadora llega a la puerta (`VigiaPuzle._comprobar_sale`): corre hasta `sale_a` (a la vista, delante de ella), se PLANTA
 ## `SALE_PAUSA` s mirándola con su «!» y después pelea como siempre (persigue y acosa). Mientras sale no mira, no ataca y no se rinde.
@@ -923,6 +945,16 @@ var _barra_destello: float = 0.0
 const VENTANA_SUMA_MS: int = 600
 
 var _dano_continuo: bool = false         ## 5/12: true solo mientras un tic de daño continuo (quemadura, veneno, pulso de zona) llama a `receive_damage`: no interrumpe (INTERRUPCION_CONTINUO)
+
+## 27/12 · Balance del combate (R1-R5; interruptores y números en `nucleo/balance_combate.gd`)
+const Balance = preload("res://nucleo/balance_combate.gd")
+var _t_firme: float = 0.0               ## R2: s que le quedan firme tras levantarse de un derribo
+var _golpe_firme: bool = false          ## R2/R5: true mientras entra un golpe ligero que no puede cortarle la acción (lo pone `golpe`)
+var _empuje_ligero: bool = false        ## R2/R5: true mientras empuja un hechizo ligero (lo pone quien llama a `push`)
+
+## R2/R5: ¿es un golpe ligero? Nivel de daño LIGERA (recuento ofensivo). null = el golpe de una zona, sin glifos.
+static func golpe_ligero(h: Hechizo) -> bool:
+	return h == null or h.nivel_dano == Dano.LIGERA
 
 var _num_golpe: bool = false
 
@@ -1190,7 +1222,7 @@ var _ataque_desde: float = 0.0                 ## el `desde` (fracción) que `_a
 ## C25: el ataque del guerrero en tres tramos sobre el mismo clip, con un solo aviso que dura justo la anticipación:
 ##   1) LLEGA a la pose de carga (fracción MOMENTO_CARGA_GUERRERO) en GOLPE_SECO_LLEGA s y se encoge;
 ##   2) la SOSTIENE quieto (clip congelado, encogido) hasta cumplir PREPARAR_GOLPE;
-##   3) EJECUTA: de la carga al contacto (MOMENTO_GOLPE_GUERRERO) en GOLPE_SECO_EJECUTA s, golpea, y recupera a velocidad normal.
+##   3) EJECUTA: de la carga al contacto (`_momento_arma`) en GOLPE_SECO_EJECUTA s, golpea, y recupera a velocidad normal.
 var golpes_secos: int = 0                    ## pruebas
 
 var _squash_sostenido: bool = false

@@ -54,6 +54,10 @@ func _registrar_calor(obj: Node) -> void:
 		return
 	receptores_calor[obj.get_instance_id()] = Terreno3D.celda_de((obj as Node3D).global_position)
 
+## ¿Este trazo apunta receptores de calor? Los pasos sostenidos, siempre; con `Hechizo.HAZ_MANTENIDO` (28/12) también el primer trazo del haz. En seco (previsión), nunca.
+func _anota_calor() -> bool:
+	return not seco and (not _haz_estado.is_empty() or (Hechizo.HAZ_MANTENIDO and h != null and h.haz))
+
 ## Lo que el desplazamiento tocó por el camino (`trazar`: objetos que reaccionan y paran el trazo): un golpe a cada uno, una vez.
 func _golpes_del_camino(ctx: Dictionary) -> void:
 	var tocados: Dictionary = ctx["tocados"]
@@ -61,7 +65,7 @@ func _golpes_del_camino(ctx: Dictionary) -> void:
 		if not is_instance_valid(gp["obj"]):          # 22/12: antes de asignarlo con tipo; la pieza puede haber desaparecido entre el trazo y el golpe
 			continue
 		var obj: Node = gp["obj"]
-		if not seco and not _haz_estado.is_empty():
+		if _anota_calor():
 			_registrar_calor(obj)
 		if tocados.has(obj.get_instance_id()):
 			continue
@@ -94,7 +98,7 @@ func _contacto(ctx: Dictionary, grupos: Array = GRUPOS_CONTACTO) -> void:
 		for obj in nodos_en(lanz, grupo, celdas):
 			if fuera_de_juego(obj) or ctx.get("omitidos_haz", {}).has(obj.get_instance_id()):
 				continue
-			if not seco and not _haz_estado.is_empty():
+			if _anota_calor():
 				_registrar_calor(obj)
 			if tocados.has(obj.get_instance_id()):
 				continue

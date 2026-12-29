@@ -261,6 +261,11 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	PlayLog.event("golpe_goblin", {"elemento": hechizo.elemento, "dano": snappedf(dano, 0.1), "vida": snappedf(health, 0.1), "mult": float(dec["mult"]), "golem": g_estado})
 
 
+## 27/12 R1: la llama le llega ×MULT_NUCLEO (`receive_damage`).
+func factor_llama() -> float:
+	return MULT_NUCLEO
+
+
 ## El daño que no pasa por `golpe` (pulsos de zona, estalagmitas, geodas, el golpe F): de pie no pasa; con el núcleo a la vista, ×MULT_NUCLEO.
 func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
 	if muerto or health <= 0.0 or cantidad <= 0.0:

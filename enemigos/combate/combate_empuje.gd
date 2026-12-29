@@ -172,7 +172,7 @@ func _gente_cerca(desde: Vector3, alcance: float) -> Array:
 
 ## ¿No lo mueve nadie? (el gólem, un ánima en su fila, uno agarrado por raíces): para el que llega es una pared.
 func _plantado() -> bool:
-	return enraizado > 0.0 or not empujable_golpe or self is Golem3D
+	return enraizado > 0.0 or not empujable_golpe or self is Golem3D or _pesa_demasiado()
 
 func _chocar_cuerpo(otro: Combate3D, dir: Vector3, v: float) -> void:
 	choques_cuerpo += 1
@@ -407,11 +407,21 @@ static func invocar_elemental(p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lan
 		(lista as Array).append(modelo)
 	return equipar(modelo, p_mundo, p_jugador, p_lanz)
 
+## 28/12 (Pablo: «por pesos no debería poder empujar al Xigantón»): la masa del jefe (el elemental normal, 3,3).
+const MASA_JEFE_ELEMENTAL: float = 8.0
+const Peso3D = preload("res://nucleo/peso_3d.gd")
+
+## 28/12: ¿pesa tanto que nada de la jugadora lo desplaza? (el gólem queda fuera: tiene sus propias reglas, resbala sobre hielo)
+func _pesa_demasiado() -> bool:
+	return masa >= Peso3D.MASA_MUY_PESADO and not self is Golem3D
+
 ## 1/12: el elemental como JEFE (ElementalJefe: presentación, tres fases, charcas, muro de fuego). `epiteto` y `nombre` vacíos = los de serie. Con ElementalJefe.JEFE_ELEMENTAL = false sale normal.
 static func invocar_elemental_jefe(p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D, pos: Vector3, epiteto: String = "", nombre: String = "") -> Combate3D:
 	var c: Combate3D = invocar_elemental(p_mundo, p_jugador, p_lanz, pos)
 	if c != null:
 		c._jefe_elem = ElementalJefe.nuevo(c, epiteto, nombre)
+		if c._jefe_elem != null:
+			c.masa = MASA_JEFE_ELEMENTAL
 	return c
 
 ## Crea un goblin asesino en `pos` (banco de pruebas: Alt+F11 en el Jugador3D; ningún nivel lo coloca todavía). Mismo comportamiento cuerpo a cuerpo que el guerrero.
@@ -523,7 +533,7 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 		dano *= Dano.X_ROTO
 		_mostrar_rotura(era_costra)
 		_reaccionar(Mundo3D.R_ROTO)
-	if empujable_golpe:
+	if empujable_golpe and not _pesa_demasiado():
 		var f: float = fuerza * (factor_escudo if parado else 1.0)
 		r["v0"] = v0_de_empuje(f, true)
 		push(d, f, true)
@@ -554,10 +564,12 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, fuerza: float, factor_escud
 ## Tarea P (31/10): `dano` y `debil` del golpe escalan el empuje (`v0_de_empuje`); viento/atracción llaman sin ellos (defaults).
 func push(direccion: Vector3, fuerza: float, suelo: bool = false, dano: float = -1.0, debil: bool = false) -> void:
 	var d := Vector3(direccion.x, 0.0, direccion.z)
-	if d.length() < 0.01 or muerto:
+	if d.length() < 0.01 or muerto or _pesa_demasiado():
 		return
 	if enraizado > 0.0:
 		return                     # R3: las raíces lo agarran al suelo; ni se mueve ni cae (y no es un «empujado» que avisar)
+	if _empuje_ligero and _salto_no_se_corta():
+		return                     # 27/12 R5: un hechizo ligero no desplaza al loberno agazapado o en el aire
 	var v0: float = v0_de_empuje(fuerza, suelo, dano, debil)
 	_k_golpe = clampf(v0 / Sensacion3D.V0_REF, 0.6, 1.6)
 	_empuje += d.normalized() * v0
@@ -567,7 +579,7 @@ func push(direccion: Vector3, fuerza: float, suelo: bool = false, dano: float = 
 	_empezar_empujado(d, v0)
 
 func elevar(altura_u: float, _dt: float = 0.0) -> void:
-	if muerto:
+	if muerto or _pesa_demasiado():
 		return
 	if _tw_salto != null and _tw_salto.is_valid():
 		_tw_salto.kill()
@@ -601,6 +613,8 @@ func prever_empuje(empujes: Array, dt: float = 1.0 / 60.0, desde: Vector3 = Vect
 		e += v as Vector3
 	var pos: Vector3 = position if desde == Vector3.INF else desde
 	var res: Dictionary = {"destino": pos, "recorrido": 0.0, "hundira": false, "celda_agua": Vector2i(-9999, -9999)}
+	if _pesa_demasiado():
+		return res
 	var c_ini: Vector2i = Terreno3D.celda_de(pos)
 	var recorrido: float = 0.0
 	var n: int = 0
@@ -688,6 +702,8 @@ func _empezar_empujado(d: Vector3, v0: float) -> void:
 		return
 	if pj == null or not is_instance_valid(pj) or not pj.tiene_empujado():
 		return
+	if Balance.DERRIBO_FIRME and _t_firme > 0.0 and _empuje_ligero:
+		return                     # 27/12 R2: firme: el empujón ligero lo mueve pero no lo tumba
 	_fase_empuje = FASE_VOLANDO
 	_t_fase_empuje = pj.duracion("empujado")
 	_cancelar_ataque()
@@ -773,4 +789,13 @@ func patinar(dir: Vector3 = Vector3.ZERO) -> bool:
 func _rango_ataque() -> float:
 	if _jefe_elem != null:
 		return ELEM_RANGO * _k_puno() + _jefe_elem.rango_extra()      # 2/12 (Pablo, MS-206): con ella escondida tras una columna pega desde más lejos (ElementalJefe)
+	var corte: Dictionary = _corte_arma()
+	if not corte.is_empty():
+		return float(corte["rango"])
 	return ELEM_RANGO * _k_puno() if elemental else RANGO_ATAQUE
+
+## La ficha de CORTE_ARMA del arma con que pega, o SIN_CORTE (el arquero, el elemental, el canouro y quien no lleve un arma de la tabla).
+func _corte_arma() -> Dictionary:
+	if elemental or arquero or _cv2 != null or pj == null or not is_instance_valid(pj):
+		return SIN_CORTE
+	return CORTE_ARMA.get(Equipo3D.arma_de_corte(pj.id), SIN_CORTE)

@@ -12,6 +12,9 @@ extends RefCounted
 ##     LOBERNO_SALTO_DESCANSO s (ni ataca ni se aparta). El enfriamiento LOBERNO_SALTO_CD corre desde el aterrizaje; mientras tanto (y a menos de LOBERNO_SALTO_MIN u) usa su mordisco de siempre.
 ##  Coordinador de encuentros: el salto cuenta como ataque (necesita ficha de `CoordinadorEncuentro`; la suelta al aterrizar, porque `_golpe_pendiente` pasa a false).
 
+## 27/12 R5 (`LOBERNO_VENDIDO`): un golpe ligero no le corta el salto, y vendido tras caer recibe más.
+const Balance = preload("res://nucleo/balance_combate.gd")
+
 ## ---- Valores de diseño (Pablo los ajusta aquí) ----
 static var ACTIVO: bool = true                      ## false = el loberno solo muerde, como antes
 static var LOBERNO_SALTO_MIN: float = 2.5           ## u: más cerca muerde
@@ -68,6 +71,16 @@ static func nuevo(c: Combate3D) -> LobernoSalto:
 
 func activo() -> bool:
 	return fase != Fase.LIBRE
+
+
+## 27/12 R5: agazapado o en el aire.
+func en_salto() -> bool:
+	return fase == Fase.AGAZAPADO or fase == Fase.VUELO
+
+
+## 27/12 R5: por cuánto se multiplica un golpe que le llega ahora (lo usa `decidir_golpe`: golpe y previsión).
+func mult_golpe() -> float:
+	return Balance.LOBERNO_MULT_VENDIDO if Balance.LOBERNO_VENDIDO and fase == Fase.DESCANSO else 1.0
 
 
 ## Cada fotograma (desde `Combate3D._physics_process`): el enfriamiento.

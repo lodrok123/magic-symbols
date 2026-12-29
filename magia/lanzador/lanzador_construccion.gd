@@ -30,7 +30,8 @@ func _solo_agua_bloquea(c: Vector2i) -> bool:
 ## (fuera del mapa, agua o puente, bloqueada, cornisa permanente, encima de la jugadora o de un enemigo) más el tope de altura que se sube (`Jugador3D.MAX_NIVELES_SUBIBLES`), sacada aquí
 ## para poder preguntarla EN SECO antes de cobrar (`rechazo_de_construccion`): sin esto, un sólido que no cabía se rechazaba en silencio con la tinta y la recarga ya gastadas.
 ## `sobre_agua`: el hielo hiela el agua que cubre (marcar_celda) y por eso sí cabe sobre ella; la tierra no.
-func puede_construir_en(c: Vector2i, niveles: int = 1, sobre_agua: bool = false) -> String:
+## 27/12/2026 (MS-1044): `sobre_cornisa` (lo pide el glifo Posición, `POSICION_SOBRE_CORNISA`): la cornisa permanente deja de ser motivo de rechazo; el bloque se apoya encima. El resto, igual.
+func puede_construir_en(c: Vector2i, niveles: int = 1, sobre_agua: bool = false, sobre_cornisa: bool = false) -> String:
 	if not en_mapa(c):
 		return "fuera del mapa"
 	if Terreno3D.es_vacio(c):
@@ -51,7 +52,7 @@ func puede_construir_en(c: Vector2i, niveles: int = 1, sobre_agua: bool = false)
 			return "es agua o puente"
 	if bloqueada(c) and not hiela_agua and not _solo_agua_bloquea(c):
 		return "la casilla está ocupada"
-	if Terreno3D.permanentes.has(c):
+	if not sobre_cornisa and Terreno3D.permanentes.has(c):
 		return "hay una cornisa"
 	if jugador != null and bool(jugador.call("ocupa", c)):
 		return "estás encima"
@@ -84,9 +85,11 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 		var motivo_p: String = _rechazo_de_posicion(h, origen)
 		if motivo_p != "":
 			return motivo_p
-		if h.solidez > 0.0 and not h.viaja and dir != Vector3.ZERO:
+		# 27/12/2026 (MS-1044): con `POSICION_SOBRE_CORNISA`, el muro que NO levanta terreno (agua: `rune.pisable` false) no pasa por las reglas del bloque (no construye nada: valía igual sin Posición),
+		# y al que sí lo levanta (tierra) la cornisa deja de rechazarlo. Lo demás sigue: «estás encima» (24/12, `prueba_posicion_pies` 1c), «hay un enemigo», el agua.
+		if h.solidez > 0.0 and not h.viaja and dir != Vector3.ZERO and (rune.pisable or not POSICION_SOBRE_CORNISA):
 			for c in GeometriaV2.celdas(h.geo(), Vector2(origen.x, origen.z), Vector2(dir.x, dir.z), Terreno3D.casilla):
-				var motivo: String = puede_construir_en(c, h.niveles)
+				var motivo: String = puede_construir_en(c, h.niveles, false, POSICION_SOBRE_CORNISA)
 				if motivo != "":
 					return motivo
 	if not h.solido_quieto:
@@ -122,7 +125,8 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	var c: Vector2i = celda_de(origen)
 	if h.es_plataforma_tierra():
 		return _rechazo_anclaje_tierra(c)
-	return puede_construir_en(c, h.niveles, rune.deja == "helado")
+	# 27/12/2026 (MS-1044): el bloque quieto con Posición se puede poner encima de una cornisa.
+	return puede_construir_en(c, h.niveles, rune.deja == "helado", POSICION_SOBRE_CORNISA and h.glifos.has("posicion"))
 
 ## ¿Vale el punto señalado con el glifo Posición? "" = sí. La única copia de la regla: distancia, alcance, suelo libre y línea de visión.
 ## El suelo (ᛒ) no mira aquí el vacío ni lo ocupado: lo dice `GlifoSuelo.rechazo`, que sabe tender sobre una sima.
@@ -412,15 +416,18 @@ func hay_tierra_en(c: Vector2i) -> bool:
 ## sólido ni encima de alguien.
 ## `opc` (R2, solo lo pasa la materia V2; vacío = como siempre): resta (s que dura), color, apilar (bloques máx. en la casilla), v2 (no cuenta para
 ## el tope FIFO de MAX_NIVELES_TIERRA: un volumen entero no debe borrar la tierra que ya había).
+## 27/12/2026 (MS-1044): sobre_cornisa (bool, lo pone la materia V2 con Posición) deja construir encima de una cornisa; la entrada guarda en `base` los niveles permanentes sobre los que se apoya.
 func construir_tierra(c: Vector2i, dibujar: bool = true, opc: Dictionary = {}) -> bool:
-	if puede_construir_en(c) != "":
+	var sobre_cornisa: bool = bool(opc.get("sobre_cornisa", false))
+	if puede_construir_en(c, 1, false, sobre_cornisa) != "":
 		return false
+	var base: int = int(Terreno3D.permanentes.get(c, 0)) if sobre_cornisa else 0      # 27/12/2026 (MS-1044)
 	var entrada: Dictionary = {}
 	for b in _bloques:
 		if (b["celda"] as Vector2i) == c:
 			entrada = b
 	if entrada.is_empty():
-		entrada = {"celda": c, "niveles": 0, "nodos": [], "resta": float(opc.get("resta", DURACION_TIERRA)), "v2": bool(opc.get("v2", false)), "elemento": String(opc.get("elemento", "tierra"))}
+		entrada = {"celda": c, "niveles": 0, "nodos": [], "resta": float(opc.get("resta", DURACION_TIERRA)), "v2": bool(opc.get("v2", false)), "elemento": String(opc.get("elemento", "tierra")), "base": base}      # 27/12/2026 (MS-1044): `base`
 		_bloques.append(entrada)
 	elif int(entrada["niveles"]) >= int(opc.get("apilar", MAX_TIERRA_APILADA)):
 		entrada["resta"] = float(opc.get("resta", DURACION_TIERRA))
@@ -466,7 +473,8 @@ func construir_tierra(c: Vector2i, dibujar: bool = true, opc: Dictionary = {}) -
 	var facetado: bool = dibujar and VfxTierra.vestir_bloques and not es_hielo and not toy_tierra       # 21/10: GANCHO de dibujo (VFX de tierra): 4 trozos facetados que emergen en vez de la caja (no al hielo)
 	mi.visible = dibujar and not facetado and not toy_tierra   # con el anillo de tierra dibujado encima, el bloque es solo colisión
 	bloque.add_child(mi)
-	var centro: Vector3 = centro_de(c, Terreno3D.alto_suelo + Terreno3D.ALTO_NIVEL * (float(n) - 0.5))
+	# 27/12/2026 (MS-1044): la altura del nodo cuenta la cornisa sobre la que se apoya (`base`).
+	var centro: Vector3 = centro_de(c, Terreno3D.alto_suelo + Terreno3D.ALTO_NIVEL * (float(int(entrada.get("base", 0)) + n) - 0.5))
 	bloque.position = centro - Vector3(0, Terreno3D.ALTO_NIVEL * 0.6, 0)
 	mundo.add_child(bloque)
 	if bool(opc.get("sfx_persistencia", false)):
@@ -563,23 +571,28 @@ func _deshacer_bloque(b: Dictionary) -> void:
 	tierra_deshecha.emit(b["celda"] as Vector2i)
 
 ## alturas[c] = lo más alto entre lo permanente, la tierra y las columnas de esa casilla.
+## 27/12/2026 (MS-1044): cada bloque cuenta su `base` (la cornisa en la que se apoya). `alturas_temporales` guarda los niveles PROPIOS de la tierra, sin la base (así el dibujo saca la cota del suelo real).
 func _recalcular(c: Vector2i) -> void:
 	var n: int = int(Terreno3D.permanentes.get(c, 0))
 	var n_tierra: int = 0                   # 6/11 (422): lo que debe a la tierra temporal (bloques de tierra, no de hielo, y columnas): solo lo lee el dibujo
+	var tope_tierra: int = 0                # 27/12/2026 (MS-1044): la cota más alta de la tierra (con su base)
 	for b in _bloques:
 		if (b["celda"] as Vector2i) == c:
-			n = maxi(n, int(b["niveles"]))
+			var cota: int = int(b.get("base", 0)) + int(b["niveles"])
+			n = maxi(n, cota)
 			if String(b.get("elemento", "tierra")) != "hielo":
 				n_tierra = maxi(n_tierra, int(b["niveles"]))
+				tope_tierra = maxi(tope_tierra, cota)
 	for k in _columnas:
 		if (k["celda"] as Vector2i) == c:
 			n = maxi(n, int(k["niveles"]))
 			n_tierra = maxi(n_tierra, int(k["niveles"]))
+			tope_tierra = maxi(tope_tierra, int(k["niveles"]))
 	if n <= 0:
 		Terreno3D.alturas.erase(c)
 	else:
 		Terreno3D.alturas[c] = n
-	if n_tierra > 0 and n_tierra >= n:
+	if n_tierra > 0 and tope_tierra >= n:
 		Terreno3D.alturas_temporales[c] = n_tierra
 	else:
 		Terreno3D.alturas_temporales.erase(c)

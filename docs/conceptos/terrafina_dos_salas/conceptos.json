@@ -1,0 +1,28 @@
+{
+ "puzzles": [
+  {
+   "id": "sala_haz",
+   "titulo": "1 · La vena recta (sala del haz)",
+   "nivel": "Cueva de Terra Fina, la sala vacía de los relés (30,29 a 39,32)",
+   "sala": 0,
+   "receta": "Fuego + Haz · Fuego + Haz ×2.",
+   "objetivo": "Ganar el haz y ver qué tiene de distinto: atraviesa.",
+   "antes": "Una vena seca que apunta en línea recta, un tintero y, a su lado, la salida tapada por raíces.",
+   "solucion": "Coger el haz del tintero y lanzarlo a lo largo del paso, para que las dos raíces ardan a la vez.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Cerrar con roca la columna 38 para que el paso tenga dos casillas de fondo, y quitar el haz del cofre del barril, que necesitaría otro premio.",
+   "huella": "527a689c651e"
+  },
+  {
+   "id": "sala_muro",
+   "titulo": "2 · Las raíces de dos (sala del muro)",
+   "nivel": "Cueva de Terra Fina, la sala antes del Xigantón (61,7 a 70,12)",
+   "sala": 0,
+   "receta": "Fuego + Muro ×2.",
+   "objetivo": "Ganar el muro y ver qué tiene de distinto: es ancho.",
+   "antes": "Un cofre legendario y, al este, un paso doble tapado por dos raíces iguales a las de antes.",
+   "solucion": "Abrir el cofre, ponerse en la marca y lanzar un muro de dos rayas contra las raíces.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Una regla pequeña: que la segunda casilla del muro salga hacia el lado libre si en el más cercano hay pared. Además, roca en la columna 68, traer aquí el cofre del claro del tesoro y llevar allí el gatopedro.",
+   "huella": "8dce339257f4"
+  }
+ ]
+}

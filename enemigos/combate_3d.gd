@@ -42,6 +42,8 @@ func _ready() -> void:
 	if pj != null and pj.id == "loberno":     # 13/11 (elección de Pablo): ladrido y muerte propios
 		snd_alerta = "loberno_ladrido"
 		snd_muere = "loberno_muere"
+		if Pj3D.glb_de(pj.id) == "loberno_fraga":
+			tinte = Color.WHITE               # 27/12: el cálido de serie (1,12 · 0,9 · 0,85) volvía salmón la punta crema de la cola
 		_salto = LobernoSalto.nuevo(self)     # 5/12 (Pablo): el loberno SALTA para cerrar distancia (agazapado con aviso rojo, vuelo, vendido al caer; LobernoSalto)
 	if pj != null and pj.id == "canouro":
 		_niebla = NieblaCanouro3D.poner(pj, altura)      # 5/11: niebla negra a ras de las patas (Pablo)
@@ -64,6 +66,8 @@ func _ready() -> void:
 		masa = 0.8
 		tinte = Color(1.45, 1.45, 1.45)                 # 26/12: gris, para no virar los colores de su lámina (el cálido de serie volvía parda la capa); aclara, que de lejos se perdía
 		_sigilo = AsesinoSigilo.nuevo(self)             # 1/12: casi invisible; el fuego y el bulbo de luz lo revelan (Pablo)
+	if pj != null and pj.id == "goblin_tapadero":
+		tinte = Color(0.87, 0.87, 0.87)                     # 28/12: gris, para no virar los colores de su lámina (el cálido de serie le volvía amarilla la piel); oscurece lo que aclara el grado del nivel
 	_embestida = GoblinEmbestida.nuevo(self)            # 27/12/2026: solo el guerrero; apagada de serie (GoblinEmbestida.ACTIVO)
 	_tactica = ArqueroTactica.nuevo(self)               # 27/12/2026: solo el arquero; sus interruptores, apagados de serie (ArqueroTactica)
 	_vida_mostrada = 1.0
@@ -191,6 +195,13 @@ func _ia(delta: float) -> void:
 		_carga = 0.0
 		moviendo = 0
 		return
+	if _sigilo != null and _sigilo.sorprendido():
+		# 27/12 R5: el asesino descubierto: ni anda ni ataca mientras dura la sorpresa.
+		_cancelar_ataque()
+		_carga = 0.0
+		moviendo = 0
+		return
+
 	if escudo != null and is_instance_valid(escudo) and escudo.ia_recoger(delta):
 		return                                     # 27/12: la tapadera que soltó al quemarse ya está fría: vuelve a por ella (Escudo3D)
 
@@ -215,6 +226,7 @@ func _ia(delta: float) -> void:
 			_cancelar_ataque()
 			_en_rango = false
 		else:
+			_paso_corte()                             # solo con un arma de CORTE_ARMA: avanza al dar el golpe
 			return
 	if fijo and arquero:
 		if not puestos_disparo.is_empty():
@@ -243,7 +255,11 @@ func _ia(delta: float) -> void:
 		return                                     # 13/12: IA de encargo (canouro jefe)
 	if _buscar_agua(delta,vel):
 		return
-	if _huir_del_fuego(delta, vel):
+	# 28/12 · AVANZA CUBIERTO (Escudo3D): detrás del escudo no huye del fuego (ni del haz ni de su propio escudo); un muro o suelo ardiendo delante lo sigue frenando la ruta.
+	var cubierto: bool = escudo != null and is_instance_valid(escudo) and escudo.avanza_cubierto()
+	if cubierto:
+		_huida = 0.0
+	if not cubierto and _huir_del_fuego(delta, vel):
 		_ruido_t = 0.0
 		return                                     # 21/11: el miedo al fuego manda sobre perseguir y patrullar (no sobre el cebo)
 	if _jefe_elem != null and (_jefe_elem.en_marcha() or (estado == "persigue" and objetivo != null)) and _jefe_elem.ia(delta, vel):
@@ -308,7 +324,7 @@ func _ia(delta: float) -> void:
 				return
 			if _salto != null and estado == "persigue" and _salto.intentar(d.length()):
 				return                             # 5/12: el loberno se agazapa para saltar (a 2,5-6 u, línea libre, con ficha de ataque)
-			if _embestida != null and estado == "persigue" and d.length() >= GoblinEmbestida.EMB_MIN and _embestida.intentar(d.length()):
+			if _embestida != null and not cubierto and estado == "persigue" and d.length() >= GoblinEmbestida.EMB_MIN and _embestida.intentar(d.length()):
 				return                             # 27/12/2026: se le escapa: el guerrero embiste
 			var rango: float = _rango_ataque()
 			# Histéresis: se entra en rango a `rango` y se sale a rango*1,2, para no alternar clips en el borde.
@@ -331,7 +347,9 @@ func _ia(delta: float) -> void:
 				_carga = 0.0
 				moviendo = 2 if vel > 0.8 and not elemental else 1       # el elemental anda siempre (enfurecido, 0,91 pasaría el umbral y pondría el clip de correr, que no tiene)
 				_v_avance = v_base("run") * vel
-				if estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE:
+				if cubierto:
+					_v_avance = escudo.v_cubierto() * vel     # 28/12: detrás del escudo, al paso natural de su `run`
+				elif estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE and not va_corriendo:
 					_v_avance = v_base("walk02") * vel # aproximación andando elegida en la revisión; ritmo físico del nuevo clip
 				var dir_p: Vector3 = _dir_hacia(meta, delta)
 				if dir_p == Vector3.ZERO:
@@ -365,6 +383,9 @@ func _ia(delta: float) -> void:
 				mirada = h.normalized()
 				moviendo = 1
 				_v_avance = v_base("walk") * (1.0 if es_goblin else 1.5) * vel
+				if va_corriendo:
+					moviendo = 2
+					_v_avance = v_base("run") * vel
 				_modo_marcha = ""
 				var paso_v: Vector3 = _dir_hacia(casa, delta) * _v_avance * delta
 				if _marcha != null:

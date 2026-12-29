@@ -564,6 +564,9 @@ func _interrumpir_todo() -> void:
 
 
 func receive_damage(cantidad: float, desde_nivel: int = 0) -> void:
+	if _golpe_firme:                                # 27/12 R2: firme, un golpe ligero no le corta el ritual ni el lanzamiento
+		super(cantidad, desde_nivel)
+		return
 	if ritual != null and is_instance_valid(ritual) and ritual.en_curso():
 		ritual.interrumpir(_punto_golpe())      # le pegan trazando: la runa se rompe
 	if c_estado == "lanzando":

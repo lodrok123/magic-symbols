@@ -1,0 +1,42 @@
+{
+ "fecha": "2026-12-28",
+ "autor": "Claude",
+ "titulo": "Suelo y Carga: cuatro salas para practicarlos",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Tres salas para los huecos del Bosque 03 y una para Gondemunde. Plano de arriba en casillas; esquema, no el aspecto final. «Aceptado» = se prueba en el laboratorio; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "espantajo": {
+   "existe": "Suelo, la fila de Suelo + Flecha, piezas que van y vienen (`ruta=`) y la regla de lo mojado: dos calores para prender.",
+   "falta": "Que el fuego del suelo salte con lo que se mueve solo, el modelo del espantajo y que la lluvia lo vuelva a mojar.",
+   "riesgo": "Es el concepto que aceptaste el 28/11, pero allí bastaba un Suelo. Medido: un Suelo solo seca lo mojado. Pido dos fuegos en vez de una excepción.",
+   "mejora": "Que eche vapor al secarse: se ve que ha servido y que falta otro.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "sequeiro": {
+   "existe": "Suelo (el fuego espera 20 s) y puertas que obedecen a una señal.",
+   "falta": "La pieza del hogar: medido, hoy el fuego de Suelo no enciende un brasero ni en su propia casilla. Y el modelo de la casa.",
+   "riesgo": "En la versión del 19/12 el hogar se veía desde la puerta: una Flecha y dos pasos lo resolvían. Por eso ahora está al otro lado.",
+   "mejora": "El humo de la chimenea adelgaza según se enfría: se ve desde la puerta cuánto queda, sin reloj.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "noria": {
+   "existe": "Piezas que siguen una ruta, lo mojado, la roca pequeña y la espera de Carga (1 s por glifo).",
+   "falta": "La regla nueva de Carga con el calor y la noria entera. Para probar vale un fardo en un raíl que pasa bajo un chorro.",
+   "riesgo": "Es la más cara y la que más depende del ritmo: conjuro y espera suman unos 4 s. Hay que probar la vuelta de la rueda hasta que sea justa.",
+   "mejora": "Que la rueda chirríe siempre en el mismo punto: el oído marca cuándo soltar.",
+   "coste": "alto",
+   "recomendacion": "probar"
+  },
+  "cebo": {
+   "existe": "Todo: brasero de pared con `dura=2`, reja, goblin que persigue. Medido: al pisar el fuego, el brasero de al lado se enciende.",
+   "falta": "Elegir el sitio y ajustar distancias jugando.",
+   "riesgo": "Si se mata al goblin antes, la sala se quedaría sin solución: un nido tiene que soltar otro.",
+   "mejora": "Un segundo goblin con escudo más adelante: por el suelo no lo puede parar. Sin comprobar.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  }
+ }
+}

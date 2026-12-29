@@ -168,6 +168,9 @@ const EXTRAS: Dictionary = {
 	# 5/11: alternativas de Mixamo (ver FUENTE_MIXAMO_*). Los goblins tienen el rig de Meshy de 27 huesos (sin dedos ni Toe_End): se copian los huesos que tienen.
 	"goblin_archer_chibi": [FUENTE_MIXAMO_GOBLIN, FUENTE_KIMODO_GOBLIN],       # 16/12: + los de Kimodo (quemarse, aturdido, golpe…)
 	"goblin_warrior_chibi": [FUENTE_MIXAMO_GOBLIN, FUENTE_KIMODO_GOBLIN, FUENTE_UAL2_ESCUDO],   # 27/12: + los de bloquear con escudo (el espadachín comparte GLB)
+	"goblin_tapadero": [FUENTE_MIXAMO_GOBLIN, FUENTE_KIMODO_GOBLIN, FUENTE_UAL2_ESCUDO],   # 28/12: cuerpo propio, mismos 28 huesos que el guerrero (sus dedos los lleva PunoGoblin)
+	# 28/12: trae los suyos (Idle, Walking, Running y DisparoHonda); de fuera, golpe, muerte, quemarse y ahogarse. Con ellos la honda cuelga en su reposo, rígida con la mano.
+	"goblin_hondero": [FUENTE_KIMODO_GOBLIN, {"ruta": "res://arte/modelos/goblin_warrior_chibi.glb", "referencia": "Idle", "clips": {"drowning": "Drowning"}}],
 	"marimanta": [FUENTE_MIXAMO_ANCIANA],
 	"alchemist_elf": [FUENTE_MIXAMO_NPC],
 	"elemental_bosque": [FUENTE_ELEMENTAL_SENTADO],        # 1/12: sentado y levantarse del jefe (ver FUENTE_ELEMENTAL_SENTADO)
@@ -379,6 +382,8 @@ const ALINEAR_REPOSO: Dictionary = {
 	"alchemist_elf": ["Arm", "ForeArm", "Hand"],
 	"goblin_archer_chibi": ["Arm", "ForeArm", "Hand"],
 	"goblin_warrior_chibi": ["Arm", "ForeArm", "Hand"],
+	"goblin_tapadero": ["Arm", "ForeArm", "Hand"],
+	"goblin_hondero": ["Arm", "ForeArm", "Hand"],
 	# 7/12 (Pablo, revisión de animaciones: «brazos cruzados» en ElemSentado, ElemSentado2, ElemIncorpora y ElemErguirse; «brazos al revés» en ElemIncorpora2):
 	# el rig de Meshy del elemental tiene otro reposo de brazos que el Y Bot y los clips de Mixamo le cruzaban los brazos por delante del pecho.
 	"elemental_bosque": ["Arm", "ForeArm", "Hand"],

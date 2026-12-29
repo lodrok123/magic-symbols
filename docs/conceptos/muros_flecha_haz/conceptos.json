@@ -1,0 +1,52 @@
+{
+ "puzzles": [
+  {
+   "id": "tomas_espolon",
+   "titulo": "1 · Las dos tomas: el espolón (Flecha + Rebote)",
+   "nivel": "Gondemunde, Torre de Hedra (Las dos tomas)",
+   "sala": 0,
+   "receta": "Agua + Flecha + Rebote, y después Agua · Agua + Flecha + Rebote ×2, y después Agua + Haz · Agua + Flecha ×2 + Rebote, y después Agua + Muro.",
+   "objetivo": "Que la pared del fondo sea parte del tiro, no un estorbo.",
+   "antes": "Una toma a tus pies y otra que asoma detrás de un muro que sale del agua.",
+   "solucion": "Tirar a la pared del fondo para que el agua vuelva y moje la toma escondida; enseguida, la cercana.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Ampliar la sala hacia el este, donde hoy hay roca.",
+   "huella": "a7ea5c4a9641"
+  },
+  {
+   "id": "aljibe_espolon",
+   "titulo": "2 · La casa del aljibero: el espolón (Haz + Rebote)",
+   "nivel": "Gondemunde, casas del barrio (La casa del aljibero)",
+   "sala": 0,
+   "receta": "Agua + Haz + Rebote · Agua + Flecha + Rebote.",
+   "objetivo": "Que lo que pide cantidad se llene de una vez si doblas el chorro.",
+   "antes": "Un cubo vacío que asoma detrás de un muro, dentro del aljibe.",
+   "solucion": "Doblar el Haz contra la pared del fondo y mantenerlo hasta que el cubo pese.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Que Pablo acepte la regla jugándola (tools\\probar_haz_rebote.cmd, zona 2). Y ampliar la casa.",
+   "huella": "34fc773773b3"
+  },
+  {
+   "id": "farol_senuelo",
+   "titulo": "3 · El farol y el señuelo (Flecha + Buscar)",
+   "nivel": "Gondemunde, casas del barrio, sitio por elegir",
+   "sala": 0,
+   "receta": "Fuego + Flecha ×2 + Buscar · Fuego + Flecha ×2 + Rebote, y después Fuego + Flecha ×2 + Buscar · Fuego + Flecha ×2 · Fuego + Haz.",
+   "objetivo": "Entender qué persigue Buscar y usar la pared a favor.",
+   "antes": "Un farol que va y viene al fondo y, delante, un brasero apagado metido detrás de una pared.",
+   "solucion": "Tirar cuando el farol esté más cerca que el señuelo, o encender antes el señuelo para que deje de tirar.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Un sitio en el barrio y el premio.",
+   "huella": "af7d17d20d5e"
+  },
+  {
+   "id": "farol_rendija",
+   "titulo": "4 · El farol y la rendija (Haz)",
+   "nivel": "Gondemunde, casas del barrio, sitio por elegir",
+   "sala": 0,
+   "receta": "Fuego + Haz · Fuego + Flecha · Fuego + Flecha + Buscar.",
+   "objetivo": "Que el Haz sirva para esperar, no solo para calentar.",
+   "antes": "Una luz apagada que pasa deprisa por detrás de una rendija.",
+   "solucion": "Mantener el Haz en la rendija hasta que el farol pase por él.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: Un sitio en el barrio y el premio.",
+   "huella": "c91cfe148b88"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "fecha": "2026-12-28",
+ "autor": "Claude",
+ "titulo": "Paredes que doblan el tiro: parejas de Flecha y Haz",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Dos ideas, cada una con versión de Flecha y de Haz. 1 y 2: un muro dentro del agua que obliga a doblar el tiro. 3 y 4: un farol que se mueve tras una pared; la Flecha lo persigue con Buscar y el Haz lo espera. Solo la 2 pide una regla nueva: hoy el Haz ni rebota ni busca (medido). Plano de arriba en casillas; esquema, no el aspecto final. Sin jugar.",
+ "puzles": {
+  "tomas_espolon": {
+   "existe": "Todo: las tomas, la reja, el agua y el rebote.",
+   "falta": "Ampliar la sala hacia el este, donde hoy hay roca.",
+   "riesgo": "Todo pasa por Flecha + Rebote: es su sala. El margen es corto, unos 9° de puntería y 4 sitios buenos (calculado con un trazador, no jugado). La ola (Flecha + Muro + Rebote) no llega: medido.",
+   "mejora": "Resuelve lo que fallaba en la lámina 2 de la otra tanda: Flecha ×2 repetida ya no la abre.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "aljibe_espolon": {
+   "existe": "El cubo, la reja y el aljibe. Con Flecha + Rebote ya sale hoy (medido).",
+   "falta": "Que Pablo acepte la regla jugándola (tools\\probar_haz_rebote.cmd, zona 2). Y ampliar la casa.",
+   "riesgo": "Choca con lo decidido el 18/12: el Haz va recto. La regla existe solo como prototipo, apagada de serie. Hoy solo hay una solución, y es cara. Es la duda MS-1019: aquí el Haz necesita alcance nuevo tras la pared; con «el que le quede» no llega (son unas 6,6 casillas).",
+   "mejora": "La regla valdría para todo el juego: hoy Haz + Rebote gasta un hueco para nada.",
+   "coste": "alto",
+   "recomendacion": "cambiar"
+  },
+  "farol_senuelo": {
+   "existe": "Todo: el farol que va y viene, el brasero, los muretes y cómo elige Buscar.",
+   "falta": "Un sitio en el barrio y el premio.",
+   "riesgo": "Ya hay un farol móvil para Buscar en el Bosque 02 («El farol detrás de la ventana») y dos braseros en «El fuego que elige». Lo nuevo es el señuelo tapado: conviene que esté lejos de ellos.",
+   "mejora": "Que al torcerse la flecha se note hacia dónde tira, para que el fallo se entienda a la primera.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  },
+  "farol_rendija": {
+   "existe": "Todo: el farol que va y viene, el murete y el Haz mantenido.",
+   "falta": "Un sitio en el barrio y el premio.",
+   "riesgo": "El toque y el Muro no aciertan (medido una vez cada uno). Es la sala más sencilla de las cuatro: vale como descanso o para enseñar a mantener. Con el Haz de 2 casillas habría que pegarse a la rendija; eso no está medido.",
+   "mejora": "Ponerla antes de la 3: primero esperar, luego perseguir.",
+   "coste": "bajo",
+   "recomendacion": "aceptar"
+  }
+ }
+}

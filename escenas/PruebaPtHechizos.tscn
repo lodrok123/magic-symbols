@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/camara_perspectiva_3d.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://escenas/revision_hechizos.gd" id="8_rev"]
+
+[node name="PruebaPtHechizos" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "PtHechizos"
+estilo = "bosque"
+zona_luz = "bosque"
+agua_fisica = true
+agua_corre = false
+kit = "pruebas"
+modo_inicial = 1
+camara_por_sala = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="RevisionHechizos" type="Node" parent="."]
+script = ExtResource("8_rev")

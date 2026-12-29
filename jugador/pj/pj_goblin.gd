@@ -1,6 +1,16 @@
 # Pj3D · goblins: clips hechos al cargar (empujado y levantarse, mano quemada, ataque doble) y huesos en el mundo para el escudo.
 extends "res://jugador/pj/pj_retoques.gd"
 
+## Las manos que se cierran sobre lo que llevan (CON_PUNO). Va detrás de ProporcionChibi y antes del agarre del escudo, que le dice cuándo cerrar la izquierda.
+func _poner_punos() -> void:
+	var sk: Skeleton3D = _esqueleto()
+	if sk == null:
+		return
+	var m: SkeletonModifier3D = PunoGoblin.new()
+	m.name = "PunoGoblin"
+	sk.add_child(m)
+	m.preparar(sk, Equipo3D.espada_de(self))
+
 ## ===================================================================================================================================
 ##  SER EMPUJADO Y LEVANTARSE (22/10): dos clips de otros GLB (Mixamo, los mismos 28 huesos con los mismos nombres que los goblins).
 ##    · goblin_behit_flyup.glb · «BeHit_FlyUp», 1,5 s: sale despedido hacia atrás y acaba tumbado. Rol `empujado`.
@@ -25,7 +35,7 @@ const ANIM_LEVANTARSE: String = "Levantarse"
 
 ## Modelos (GLB) de goblin que admiten los dos clips (comparten esqueleto Mixamo de 28 huesos).
 ## goblin_asesino (22/10): su esqueleto Mixamo tiene 65 huesos y otra pose de reposo; los dos clips se le traducen con ClipsFamilia (`_fuente_empuje`).
-const MODELOS_EMPUJABLES: Array = ["goblin_warrior_chibi", "goblin_archer_chibi", "goblin_asesino", "goblin_chaman_rig"]
+const MODELOS_EMPUJABLES: Array = ["goblin_warrior_chibi", "goblin_tapadero", "goblin_archer_chibi", "goblin_asesino", "goblin_chaman_rig"]
 
 ## Cuánto de alto vuela la cadera respecto al clip original (1 = como en el clip: sube ~0,75 alturas del modelo, o sea lo mismo en proporción
 ## al goblin del juego, que es el modelo escalado). Se aplica a la subida medida desde la cadera de pie.

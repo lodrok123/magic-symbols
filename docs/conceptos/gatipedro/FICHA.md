@@ -8,7 +8,7 @@ decidió el 27/12 y cómo se reparte el trabajo. Los valores de juego son **prop
 
 - **Solo captura.** El Gatipedro no muere. El fuego lo asusta (sube su miedo) y no le quita vida. Se le coge dormido, acorralado o
   llevándolo a una jaula, y eso da el premio. (Antes: 45 de vida, caía con dos fuegos medios y era el blanco del tutorial.)
-- **La sal es del nivel.** Cuencos y ranuras ya colocados en el mapa; Mid no la lleva. El estornudo del gato la disuelve y el fuego la vuelve a secar.
+- **La sal es del nivel.** Losas con un montón de sal (`forma=cuenco`) y rayas (`forma=ranura`) ya colocadas en el mapa; Mid no la lleva. El estornudo del gato la disuelve y el fuego la vuelve a secar.
 - **Dónde se juega:** una sala de prueba propia (`PtGatipedro`) y además la galería de `CuevaTerrafinaPrototipo01` (sus cinco gatos).
 - **Revisión:** todo seguido (animaciones y lógica) y lo revisa al final.
 

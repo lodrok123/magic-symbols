@@ -9,6 +9,7 @@
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/matriz_dominio_puzles.gd -- <plantilla>… [+opción=valor]…
 ##   (a mano, por el turno:  python …\turno.py matriz 1800 -- --fixed-fps 30 --script res://herramientas/matriz_dominio_puzles.gd -- contrafuego +etapa=b1)
 ## Plantillas: ids del catálogo, o `todas` (todas las medibles), o `+archivo=ruta.txt` (un id por línea).
+##   +catalogo=carpeta               plantillas de esa carpeta (absoluta o res://) en vez del catálogo del juego: medir una que aún no está montada (ver comprobar_puzles_agua.gd).
 ## Opciones (todas con `+`):
 ##   +etapa=cueva|b1|b2|b3|ruinas1   qué sellos y glifos hay en ese punto de la ruta (por defecto cueva: fuego; flecha, haz, muro, raido). Cada etapa suma glifos a la anterior.
 ##   +elem=fuego,agua                sustituye los sellos de la etapa.      +glifos=flecha,linea_x,…   sustituye los glifos (nombres de página: haz = linea_x, muro = linea_z).
@@ -101,7 +102,7 @@ func _leer_argumentos() -> Array:
 	var elem_dado: Array = []
 	var glifos_dados: Array = []
 	var archivo: String = ""
-	for a in OS.get_cmdline_user_args():
+	for a in _catalogo_aparte(OS.get_cmdline_user_args()):
 		if not a.begins_with("+"):
 			ids.append(a)
 			continue

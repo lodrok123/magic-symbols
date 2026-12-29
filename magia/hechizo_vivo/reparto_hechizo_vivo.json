@@ -141,7 +141,9 @@
     "_haz_cadena",
     "_haz_choque",
     "_normal_tope",
-    "HAZ_CORTA_EN_ESCUDO"
+    "HAZ_CORTA_EN_ESCUDO",
+    "const:Balance",
+    "static var:MURO_VIAJA_SE_PLANTA"
    ]
   },
   {
@@ -166,7 +168,8 @@
     "_contacto",
     "_golpear",
     "_marcar",
-    "_tras_golpe"
+    "_tras_golpe",
+    "func:_anota_calor"
    ]
   },
   {
@@ -232,7 +235,8 @@
     "_objetos_plasma",
     "_golpe_de_zona",
     "pulso_gas",
-    "pulso_campo"
+    "pulso_campo",
+    "static func:_quemar"
    ]
   },
   {
@@ -261,7 +265,8 @@
     "_aplicar_materia_en_el_sitio",
     "_celdas_en",
     "VaporRio",
-    "_flecha_sobre_rio"
+    "_flecha_sobre_rio",
+    "func:_plantar_muro"
    ]
   },
   {

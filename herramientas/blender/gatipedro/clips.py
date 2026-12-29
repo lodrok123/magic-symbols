@@ -663,7 +663,7 @@ EMPALME = {"Susto": (33, 36), "Pesadilla": (50, 54)}     # estos acaban en el pr
 def originales_con_extras(rig, acciones):
     """Los 12 clips del lince, con los huesos nuevos en reposo. La mandíbula sigue a la piel que la rodea (mezcla Head/Neck) para que la
     barbilla quede donde estaba."""
-    pesos = {"Head": 0.30, "Neck3": 0.27, "Neck2": 0.215, "Neck1": 0.215}
+    pesos = PESOS_CARA
     sc = bpy.context.scene
     for nombre in ORIGINALES:
         acc = acciones[nombre]
@@ -806,7 +806,8 @@ def main():
     meta["cuerno"] = {"punta_local_a_Head_blender": [round(x, 4) for x in pl],
                       "punta_en_reposo_espacio_gltf": [round(x, 4) for x in (rig.arm["punta_cuerno_reposo"][0], rig.arm["punta_cuerno_reposo"][2],
                                                                             -rig.arm["punta_cuerno_reposo"][1])],
-                      "nota": "coordenadas locales del hueso Head (Y a lo largo del hueso), sin escala; BoneAttachment3D en Head + esta posición"}
+                      "pesos": PESOS_CUERNO,
+                      "nota": "coordenadas locales del hueso Head en reposo; el cuerno se mueve con la mezcla de huesos de `pesos`, no solo con Head"}
     meta["huesos_nuevos"] = NUEVOS
     punta_rest = Vector(rig.arm["punta_cuerno_reposo"])
     for nombre, marcos in (("Goteo", (31, 43, 51, 60)), ("Estornudo", (24, 28, 32))):
@@ -814,7 +815,9 @@ def main():
         puntas = {}
         for f in marcos:
             M, _ = cl.pose(rig, f)
-            q = M["Head"] @ rig.inv["Head"] @ punta_rest
+            q = Vector((0, 0, 0))
+            for h, w in PESOS_CUERNO.items():
+                q += (M[h] @ rig.inv[h] @ punta_rest) * w
             puntas[str(f)] = [round(q.x, 3), round(q.z, 3), round(-q.y, 3)]
         meta["clips"][nombre]["punta_cuerno_espacio_gltf"] = puntas
     with open(os.path.join(SALIDA, "clips_meta.json"), "w", encoding="utf-8") as f:

@@ -708,6 +708,8 @@ func _compana_toque_y_maldicion() -> void:
 	var viva: Array = sc.vivas()
 	_jug.position = (viva[1] as Node3D).position
 	_paso(0.2)
+	_ok("10 se les cruza: a los 0,2 s solo está el aviso (27/12, R6)", _jug.danos.is_empty() and _jug.estados.is_empty())
+	_paso(AnimaCompana3D.T_AVISO_TOQUE - 0.1)
 	_ok("10 se les cruza: 10 de daño y ralentizada 1,5 s", _jug.danos.size() >= 1 and _jug.danos[0] == 10.0 and _jug.estados.size() >= 1 and _jug.estados[0] == ["hielo", 1.5], "daño %s · estados %s" % [_jug.danos, _jug.estados])
 	await _limpiar()
 	# Maldición: atacan a una ánima que NO es el guía; solo el guía se gira y lanza una maldición con aviso.

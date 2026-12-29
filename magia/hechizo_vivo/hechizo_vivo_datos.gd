@@ -4,6 +4,9 @@ extends Node3D
 ## --- MATERIA V2 (R2, 17/10; docs/GLIFOS_RECETA.md §2.3-2.4): lo que llena el volumen lo decide el estado de la materia, UNA vez por estado ---
 ## 16/11 (Pablo: «ocupa casi todo el mapa»; decidió «las dos cosas»): un hechizo echa la MITAD del agua que dice `volumen_agua_v2` (el agua escurría en una película que mojaba el doble de ancho que la huella
 ## lógica: un pilar de 1 casilla mojaba 7×7) y la que queda como película fina la absorbe el suelo (AguaSim3D.marcar_hechizo / HZ_PELICULA). prueba_materia_v2 mide ahora contra `volumen_agua_v2 × FACTOR_AGUA_HECHIZO`.
+## 27/12 R1-R2: tope de la llama y pulsos continuos (`nucleo/balance_combate.gd`).
+const Balance = preload("res://nucleo/balance_combate.gd")
+
 const FACTOR_AGUA_HECHIZO: float = 0.5
 
 const T_LLENADO_V2: float = 1.0             ## líquido: s que tarda en echar el agua de su volumen
@@ -187,6 +190,8 @@ class Linaje extends RefCounted:
 	var vivos: int = 0
 	## 13/11: lo lanzó algo que no es la jugadora (una trampa de pared) con su Lanzador3D; sus zonas y descargas no cuentan como fuego amigo (B7).
 	var ajeno: bool = false
+	## 27/12 R1: daño de llama ya aplicado a cada enemigo en ESTE lanzamiento (instance_id -> puntos); lo comparten sus tandas, hijos y copias.
+	var llama: Dictionary = {}
 
 var linaje: Linaje = null
 
@@ -430,3 +435,8 @@ var _haz_cadena: Dictionary = {}          ## lo que comparten los tramos de una 
 var _haz_choque: Dictionary = {}          ## dónde acabó el último tramo contra algo que refleja: {p: Vector2, n: Vector3}; vacío si no chocó
 
 var _normal_tope: Vector3 = Vector3.ZERO  ## la cara contra la que se paró el último `camino` (cero: agotó el alcance)
+
+## 27/12/2026: el muro SÓLIDO que viaja y no vuelve «SE PLANTA donde llega» (la regla de `_solidez_sigue`), pero sus bloques conservaban la vida corta de la tanda que los puso y en la
+## última casilla quedaba una solidez sin bloque: un muro invisible. Con esto, en el último paso los bloques de las casillas que ocupa duran lo mismo que la solidez. Solo renueva su reloj (no
+## vuelve a construir): no apila niveles ni cuenta golpes otra vez. Con false, como antes.
+static var MURO_VIAJA_SE_PLANTA: bool = true

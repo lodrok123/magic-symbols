@@ -5,12 +5,12 @@
 ########################################################################T......T###
 ########################################################################...~~...###
 #######################################################################T........T##
-#############################################################........##..........##
-#############################################################........gg..........##
-#############################################################........##T........T##
-#############################################################........###...~~...###
-#############################################################........###T......T###
-#############################################################.......T#####....#####
+#############################################################........zg..........##
+#############################################################........zg..........##
+#############################################################.......###T........T##
+#############################################################.......####...~~...###
+#############################################################.......####T......T###
+#############################################################......T######....#####
 #############################################################g#####################
 ####################################.............############........##############
 ####################################.###########.##.........#........##############
@@ -27,10 +27,10 @@
 ##.#...#.#########.##.##.########.##########.....##################################
 ##.#...#.#########.......########.##########.....##################################
 ##.#...#.###########g############g##########g######################################
-##.#...#.###########.#########.........#.....######################################
-##.##.##.###########.#########.........g.....######################################
-##.##.##.###########.#########.........############################################
-##.......###########.#########.........############################################
+##.#...#.###########.#########........##.....######################################
+##.##.##.###########.#########........zz.....######################################
+##.##.##.###########.#########........#############################################
+##.......###########.#########........#############################################
 #######g############g#########g####################################################
 #######.############............###################################################
 #######.############............###################################################
@@ -60,7 +60,7 @@
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"Cueva_Terrafina","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"piezas_mano":{"cats6_premio":{"claves":{"da":"fragmento_savia:1+oro:40","modelo":"epico"}},"cats8_cofre":{"claves":{"da":"hoja_grimorio:1","modelo":"legendario"}}},"puertas":50,"puzles":0,"receta":{"nodos":[{"a":"TerraFina:desde_cueva","id":"boca","tipo":"inicio","titulo":"Boca de la cueva"},{"id":"pas1","tipo":"pasillo"},{"id":"p1","plantilla":"vagoneta_pista","tipo":"puzle","titulo":"La vía de la vagoneta"},{"id":"r1","plantilla":"vagoneta_boton","tipo":"puzle","titulo":"La vagoneta contra el muro"},{"id":"galeria","tam":[12,9],"tipo":"libre","titulo":"Galería de los gatopedros"},{"id":"p2","plantilla":"rele_braseros","tipo":"puzle","titulo":"El relé de braseros"},{"id":"r2","plantilla":"braseros_premio","tipo":"puzle","titulo":"Tres braseros y la savia"},{"id":"pas2","tipo":"pasillo"},{"id":"r3","plantilla":"barril_muro","tipo":"puzle","titulo":"El muro que suena hueco"},{"id":"p3","plantilla":"braseros_puerta","tipo":"puzle","titulo":"Dos braseros que abren"},{"id":"r4","plantilla":"pista_dos_piedras","tipo":"puzle","titulo":"La pista de las dos piedras"},{"id":"pas3","tipo":"pasillo"},{"id":"p4","plantilla":"cristal_receptor","tipo":"puzle","titulo":"El cristal dormido"},{"id":"linea","tipo":"tesoro","titulo":"El cofre de la línea"},{"id":"fin","tam":[8,6],"tipo":"libre","titulo":"Sala de la salida"},{"a":"Bosque01Prototipo01:inicio","id":"salida","llegada":"llegada_m1","tipo":"salida","titulo":"Salida al bosque"}],"uniones":[{"a":"pas1","de":"boca"},{"a":"p1","de":"pas1"},{"a":"r1","de":"p1"},{"a":"galeria","abre":"p1","cierre":"barrera","de":"p1"},{"a":"p2","de":"galeria"},{"a":"r3","de":"galeria"},{"a":"r2","de":"p2"},{"a":"pas2","abre":"p2","cierre":"barrera","de":"p2"},{"a":"p3","de":"pas2"},{"a":"r4","de":"p3"},{"a":"pas3","abre":"p3","cierre":"barrera","de":"p3"},{"a":"p4","de":"pas3"},{"a":"linea","abre":"p4","cierre":"barrera","de":"p4"},{"a":"fin","de":"linea"},{"a":"salida","de":"fin"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"rotulos_limpios":true,"runas":"fuego,flecha","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":2,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":true,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Cueva de Terra Fina","titulos_claros":"","v":2}
-; anadidos cofre|legendario|glifo:muro|64,14 enemigo|gatopedro||24,37 enemigo|gatopedro||28,39 enemigo|gatopedro||25,41 enemigo|gatopedro||64,9
+; anadidos cofre|legendario|glifo:muro|64,10 enemigo|gatopedro||24,37 enemigo|gatopedro||28,39 enemigo|gatopedro||25,41 enemigo|gatopedro||64,16
 ;
 ; zona 1,1..81,53 cueva mezcla=0.8 rotulo=Cueva_de_Terra_Fina
 ;
@@ -84,22 +84,23 @@
 ; camara 15,41..18,41
 ; camara 20,29..20,32
 ; camara 33,26..33,27
-; camara 69,8..70,8
+; camara 69,7..70,8
 ;
 ; pieza inicio entrada 9 50
 ; 16/12 (Pablo: la demo empieza en esta cueva): sin salida de vuelta a TerraFina (era `; pieza a_salida_1 salida 9 52 a=TerraFina:desde_cueva`).
 ; pieza cats2_vag vagoneta 10 41 rieles=10,39..10,41
 ; pieza cats2_placa pulsador 10 39 modo=presencia peso=3 modelo=cueva
-; pieza cats3_cofre cofre 5 24 abierto=cueva_terrafina.cats3.cofre da=oro:30+pocion:1
+; pieza cats3_cofre cofre 5 24 abierto=cueva_terrafina.cats3.cofre da=oro:20+seta:2+musgo_cueva:1
 ; pieza cats3_muro muro 5 25 golpes=6
 ; pieza cats3_vag vagoneta 5 28 rieles=5,26..5,28 sentido=n
 ; pieza cats3_boton pulsador 6 26 modo=magia rearme=1
 ; puzle cats3_lanza cuando=cats3_boton.pulsado hace=cats3_vag.rodar
 ; 21/12 (Pablo, criba de puzles: «Quítalos»; docs/REVISION_PUZLES_2026-12-21.md): fuera rele_braseros (cats5) y cristal_receptor (cats12) con las puertas que abrían (39,30 y 60,16): paso libre
 ; pieza cats6_luces contador 30 21 de=32,21+28,21+30,23 modelo=totem
-; pieza cats6_premio cofre 30 22 aparece_si=flag.cueva_terrafina.cats6.hecho abierto=cueva_terrafina.cats6.cofre da=fragmento_savia:1+oro:40 modelo=epico
+; pieza cats6_premio cofre 30 22 aparece_si=flag.cueva_terrafina.cats6.hecho abierto=cueva_terrafina.cats6.cofre da=fragmento_savia:1 modelo=epico
 ; puzle cats6_listo cuando=cats6_luces.todos hace=flag.poner(cueva_terrafina.cats6.hecho)
-; pieza cats8_cofre cofre 21 22 abierto=cueva_terrafina.cats8.cofre da=hoja_grimorio:1 modelo=legendario glifo=haz
+; 28/12: el haz NO sale de aquí; se gana en su sala (haz_tintero). Este cofre se queda con el frasco
+; pieza cats8_cofre cofre 21 22 abierto=cueva_terrafina.cats8.cofre da=frasco_vacio:1 modelo=epico
 ; pieza cats8_muro muro 21 23 golpes=2
 ; pieza cats8_barril barril 21 24
 ; pieza cats9_luces contador 46 26 de=47,25+45,25 modelo=totem
@@ -111,21 +112,21 @@
 ; pieza cats10_bb bloque 40 18 material=piedra
 ; pieza cats10_verja puerta 40 20 modelo=reja
 ; puzle cats10_abre cuando=cats10_pa.pulsado hace=cats10_verja.abrir
-; pieza cats10_cofre cofre 42 21 modelo=epico aparece_si=cats10_pa.activo+cats10_pb.activo abierto=cueva_terrafina.cats10.cofre da=tabla:cofre_pequeno
+; pieza cats10_cofre cofre 42 21 modelo=raro aparece_si=cats10_pa.activo+cats10_pb.activo abierto=cueva_terrafina.cats10.cofre da=esporas_luminosas:1
 ; pieza a_salida_2 salida 76 1 a=Bosque01Prototipo01:inicio
 ; pieza llegada_m1 entrada 75 3
 ; 19/12/2026 (Pablo: «Integra dentro de terrafina el xiganton. Con el tercer hueco igual»): la sala de la salida es ahora la arena del Elemental del bosque (el «Xigantón» de Pablo)
-;  (10 × 10, como la del prototipo); su cofre da el tercer hueco (engarce_glifo) y la puerta del norte abre la salida al bosque al caer el jefe.
+;  (10 × 10, como la del prototipo); el tercer hueco (engarce_glifo) lo suelta él al caer (28/12; antes, su cofre), y la puerta del norte abre la salida al bosque al caer el jefe.
 ;  RETOQUE A MANO: la receta `cueva_terrafina` no tiene el nodo jefe; si se regenera este mapa, hay que volver a poner la arena (copia del 19/12 en output/copias_niveles/2026-12-19).
 ; pieza jefe1_vigia vigia 74 3 de=71,3..80,12 flag=cueva_terrafina.jefe1.limpio
-; pieza jefe1_cofre cofre 76 8 modelo=legendario aparece_si=flag.cueva_terrafina.jefe1.limpio abierto=cueva_terrafina.jefe1.cofre da=fragmento_savia:1+engarce_glifo:1+oro:150+pocion_grande:2
+; pieza jefe1_cofre cofre 76 8 modelo=epico aparece_si=flag.cueva_terrafina.jefe1.limpio abierto=cueva_terrafina.jefe1.cofre da=fragmento_savia:1
 ; pieza jefe1_puerta puerta 76 2 abierto=cueva_terrafina.jefe1.salida
 ; puzle jefe1_abre cuando=jefe1_vigia.todos_derrotados hace=jefe1_puerta.abrir
 ; 19/12/2026 (Pablo: «para el xiganton hay una animación y un setting, revísalo»): la arena es la de PtJefeElemental. Redonda de 10, dos charcas (a ellas va a beber en las fases 2 y 3),
 ;  ocho braseros en el borde, las tres columnas agrietadas de MS-206 (si su puñetazo da en una, se le cae encima) y el jefe de verdad (`elemental_jefe`, no la letra G):
 ;  espera SENTADO junto a la puerta del norte y, al acercarse ella (radio 16 u: en la primera o segunda casilla de la arena, lejos de la boca para que las enredaderas no le salgan encima; fila=-1 porque se entra por el oeste), se cierra la boca
 ;  con enredaderas, se levanta con el despertar de MS-207, cae en guardia y sale el rótulo. Las enredaderas de la boca se abren al morir.
-; pieza jefe1 elemental_jefe 77 4 secuencia=si aparicion=sentado fila=-1 radio=16 cierra=70,8
+; pieza jefe1 elemental_jefe 77 4 secuencia=si aparicion=sentado fila=-1 radio=16 cierra=70,8+70,7
 ; pieza jefe1_brasero_1 brasero 72 4 modelo=cueva encendido=si luz=2.2
 ; pieza jefe1_brasero_2 brasero 79 4 modelo=cueva encendido=si luz=2.2
 ; pieza jefe1_brasero_3 brasero 71 6 modelo=cueva encendido=si luz=2.2
@@ -137,23 +138,34 @@
 ; pieza jefe1_columna_oeste columna 73 7 jefe=si
 ; pieza jefe1_columna_este columna 78 7 jefe=si
 ; pieza jefe1_columna_sur columna 78 9 jefe=si
+; 28/12/2026 · LAS DOS SALAS DEDICADAS (Pablo: «entras a la cueva de terrafina con flecha y consigues haz y muro en la cueva en dos salas dedicadas. Cuando llegas al xiganton tienes los 3 glifos»;
+;  láminas aceptadas en docs/conceptos/terrafina_dos_salas). Las dos son paso obligado y tapan la salida con dos raíces que rebrotan si no arden juntas (`ventana=0.3`: ni dos flechas seguidas).
+;  RETOQUE A MANO en el plano: roca en (38,29), (38,31), (38,32) y en (68,9) a (68,12), para que no se puedan rodear; y la boca de la arena, que era de UNA casilla (fila 8), abierta a DOS (filas 7 y 8), entre los braseros 3 y 5 de la arena.
+;  · SALA DEL HAZ, «La vena recta»: el tintero da el haz; las raíces van EN FILA (el haz atraviesa la primera; la flecha y el muro, no).
+; pieza haz_vena vena 30 31 largo=6 dir=e
+; pieza haz_tintero tintero 36 31 vena=haz_vena glifo=haz abierto=cueva_terrafina.haz.tintero.escrito
+; pieza haz_raiz_1 seto 38 30 rebrota=raices_haz ventana=0.3
+; pieza haz_raiz_2 seto 39 30 rebrota=raices_haz ventana=0.3
+;  · SALA DEL MURO, «Las raíces de dos»: el cofre (cofre_m1) da el muro; las raíces van UNA AL LADO DE OTRA (el muro de dos rayas prende las dos a la vez; el haz, solo una).
+; pieza muro_raiz_1 seto 69 7 rebrota=raices_muro ventana=0.3
+; pieza muro_raiz_2 seto 69 8 rebrota=raices_muro ventana=0.3
 ; pieza puerta_1 puerta 19 41
 ; pieza puerta_3 puerta 49 25
-; pieza tesoro cofre 64 15 abierto=cueva_terrafina.tesoro.cofre da=oro:60+pocion:1
+; pieza tesoro cofre 64 15 abierto=cueva_terrafina.tesoro.cofre da=oro:60+esquirla_cristal:2+pocion:1
 ; pieza brasero_s0_1 brasero 11 52 luz=2.4 modelo=cueva
 ; pieza jarron_s0_1 jarron 8 46 botin=pocion
 ; pieza brasero_s4_1 brasero 31 42 luz=2.4 modelo=cueva
 ; pieza jarron_s4_1 jarron 27 34 botin=oro
 ; pieza brasero_s13_1 brasero 68 17 luz=2.4 modelo=cueva
 ; pieza jarron_s13_1 jarron 63 14 botin=oro
-; pieza brasero_s14_1 brasero 68 12 luz=2.4 modelo=cueva
+; pieza brasero_s14_1 brasero 67 12 luz=2.4 modelo=cueva
 ; pieza jarron_s14_1 jarron 62 7 botin=oro
 ; pieza jarron_s15_1 jarron 77 12 botin=oro
-; pieza cofre_m1 cofre 64 14 modelo=legendario glifo=muro abierto=cueva_terrafina.cofre_m1.abierto da=oro:150+pocion_grande:2
+; pieza cofre_m1 cofre 64 10 modelo=legendario glifo=muro abierto=cueva_terrafina.cofre_m1.abierto
 ; pieza enemigo_m1 gatopedro 24 37
 ; pieza enemigo_m2 gatopedro 28 39
 ; pieza enemigo_m3 gatopedro 25 41
-; pieza enemigo_m4 gatopedro 64 9
+; pieza enemigo_m4 gatopedro 64 16
 ; puzle resuelve_puerta_1 cuando=cats2_placa.pulsado hace=flag.poner(cueva_terrafina.puerta_1.abierta)
 ; puzle abre_puerta_1 cuando=flag.cueva_terrafina.puerta_1.abierta hace=puerta_1.abrir
 ; puzle resuelve_puerta_3 cuando=cats9_luces.todos hace=flag.poner(cueva_terrafina.puerta_3.abierta)

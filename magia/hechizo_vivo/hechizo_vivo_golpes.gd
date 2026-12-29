@@ -203,8 +203,11 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 			return
 		if not obj.has_method("on_spell_hit") or fuera_de_juego(obj):
 			continue
-		# La nube de vapor ocupa una caja más alta que la flecha. No cuenta como blanco en este encuentro.
-		if obj is VaporRio and _flecha_sobre_rio() and Terreno3D.letra_de(Terreno3D.celda_de(obj.global_position)) == "~":
+		# 28/12/2026 (playtest de la tapadera): el vapor es AIRE y no para nada. Su caja (4,2 u) se comía las flechas que la cruzaban. El frío y el viento le hacen lo suyo y siguen.
+		if obj is VaporRio:
+			if not seco and Lanzador3D.reacciona_a(obj, data, v.normalized(), h):
+				golpeados[obj.get_instance_id()] = true
+				_golpear_en_vuelo(obj as Node3D)
 			continue
 		if obj.has_method("acepta_proyectil") and not obj.call("acepta_proyectil", elemento):
 			continue

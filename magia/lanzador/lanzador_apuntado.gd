@@ -111,6 +111,8 @@ func pulsar_pagina(indice: int) -> void:
 		if bool(_haz_sost["activo"]):
 			return
 		if indice == int(_haz_sost["pagina"]) and _empezar_haz_sostenido():
+			if Hechizo.HAZ_MANTENIDO:
+				_sujetar_tecla(indice)           # 28/12: por si el evento de soltar no llega (`_vigilar_tecla_sujeta`)
 			return
 	if modo_lanzar and _rapido:
 		return                                   # ya hay una página en la mano: la otra tecla se ignora hasta soltar o cancelar
@@ -133,6 +135,7 @@ func pulsar_pagina(indice: int) -> void:
 	# 9/12 (cast fase A): pulsar otra página corta el cierre del lanzamiento anterior si ya se puede (el libro se cierra y esta página entra a apuntar: la pulsación no se pierde).
 	if jugador != null and jugador.has_method("pulsacion_lanzar"):
 		jugador.call("pulsacion_lanzar")
+	_sujetar_tecla(indice if _es_pagina_de_haz(_preparado) else -1)      # 28/12: antes de apuntar (la guía lo dice)
 	if lanzamiento_inteligente and indice >= fichas_combate.size():
 		_lanzar_al_instante()
 		return
@@ -159,6 +162,8 @@ func _atender_buffer(delta: float) -> void:
 
 ## Suelta la tecla de página: si es la que está apuntando en modo rápido, lanza. Si el modo ya se canceló (clic derecho, Esc, tinta…) o es otra página, no hace nada.
 func soltar_pagina(indice: int) -> void:
+	if indice == _tecla_sujeta:
+		_sujetar_tecla(-1)
 	if not _haz_sost.is_empty() and bool(_haz_sost["activo"]):
 		if indice == int(_haz_sost["pagina"]):
 			_terminar_haz_sostenido("suelta")        # 10/12 · HAZ SOSTENIDO: soltar la tecla corta el haz
@@ -179,8 +184,39 @@ func _lanzar_al_instante() -> void:
 	var dir: Vector3 = _direccion_actual()
 	var datos: Dictionary = _preparado
 	_preparado = {}
+	if Hechizo.HAZ_MANTENIDO:
+		datos["haz_sostenible"] = true            # 28/12: también sin modo de apuntar, mantener la tecla sostiene
 	if lanzar_ahora(datos, origen, dir, true):
 		PlayLog.event("lanzamiento_inteligente", {"pagina": int(datos["indice"]) + 1})
+	else:
+		_sujetar_tecla(-1)
+
+## 28/12 · HAZ MANTENIDO: apunta (o quita, con −1) la página cuya tecla sigue sujeta.
+func _sujetar_tecla(indice: int) -> void:
+	_tecla_sujeta = indice
+	_tecla_vista = false
+
+## ¿Lo preparado es un chorro de los que se sostienen? Solo con `Hechizo.HAZ_MANTENIDO`: con él apagado nada cambia.
+func _es_pagina_de_haz(datos: Dictionary) -> bool:
+	if not Hechizo.HAZ_MANTENIDO or datos.is_empty():
+		return false
+	var h: Hechizo = hechizo_de(datos)
+	return h != null and _con_cambios(h).haz
+
+## Cada fotograma: morir suelta la tecla, y también se suelta si la acción ya no está pulsada y el evento de soltar se lo quedó otro (guardia alzada, bolsa abierta, ventana sin foco).
+func _vigilar_tecla_sujeta() -> void:
+	if _tecla_sujeta < 0:
+		return
+	if jugador != null and bool(jugador.get("muerto")):
+		_sujetar_tecla(-1)
+		return
+	var accion: String = "pagina_%d" % (_tecla_sujeta + 1)
+	if not InputMap.has_action(accion):
+		return
+	if Input.is_action_pressed(accion):
+		_tecla_vista = true
+	elif _tecla_vista:
+		soltar_pagina(_tecla_sujeta)
 
 func _actualizar_raton_rapido() -> void:
 	var vp: Viewport = get_viewport()
@@ -240,6 +276,8 @@ func _entrar_modo_lanzar(rapido: bool = false, pagina: int = -1) -> void:
 	if _guia != null:
 		_guia.text = ("Suelta [%d] para lanzar · clic derecho o Esc cancela" % (pagina + 1)) if rapido \
 			else "Apunta con el ratón · arrastra para dirigir · suelta para lanzar · clic derecho o Esc cancela"
+		if rapido and pagina == _tecla_sujeta:
+			_guia.text = "Mantén [%d] para sostener el chorro · clic derecho o Esc cancela" % (pagina + 1)
 		_guia.visible = true
 	modo_cambiado.emit(true)
 	PlayLog.event("modo_lanzar", {"pagina": int(_preparado["indice"]) + 1, "forma": forma, "rapido": rapido})
@@ -290,6 +328,7 @@ func _cancelar_modo() -> void:
 		return
 	_salir_modo()
 	_preparado = {}
+	_sujetar_tecla(-1)                            # 28/12: cancelado, no sale nada aunque la tecla siga pulsada
 	PlayLog.event("modo_lanzar_cancelado")
 
 ## Rayo cámara → plano del suelo (a la altura de los pies del jugador).
@@ -481,6 +520,10 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 			cs = []
 			for p_s in (GlifoSuelo.plan_tramo(self, hechizo, origen, dir)["pasos"] as Array):
 				cs.append(p_s["c"])
+		elif GlifoSuelo.es_reguero(hechizo):      # 26/12/2026: la fila de trampas del reguero
+			cs = []
+			for p_r in (GlifoSuelo.plan_reguero(self, hechizo, origen, dir)["pasos"] as Array):
+				cs.append(p_r["c"])
 		else:
 			cs = [GlifoSuelo.celda_base(self, hechizo, origen, dir)]      # 6/12: tierra + suelo sin flecha va a la casilla de delante
 	# 7/12/2026 (Pablo, D02): el TOQUE BÁSICO actúa en la casilla de delante: es la que se pinta (la previsión de reacciones ya sale de `HechizoVivo.prever`, que lo ajusta por dentro).

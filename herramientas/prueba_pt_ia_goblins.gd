@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
-## 27/12/2026 · PtIaGoblins, el nivel de prueba de la IA nueva de los goblins: carga, tiene sus ocho goblins (6 guerreros y 2 arqueros, sin escudos ni corazas) repartidos en cuatro zonas,
-## los siete interruptores están encendidos dentro y como estaban al salir, Alt+F8 los alterna y al empezar no hay ninguno despierto.
+## 27/12/2026 · PtIaGoblins, el nivel de prueba de la IA nueva de los goblins: carga, tiene sus ocho goblins (6 guerreros y 2 arqueros, guerreros con escudo de madera, sin corazas) repartidos en cuatro zonas,
+## los ocho interruptores están encendidos dentro y como estaban al salir, Alt+F8 los alterna y al empezar no hay ninguno despierto.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_pt_ia_goblins.gd
 
 const RUTA: String = "res://escenas/PruebaPtIaGoblins.tscn"
@@ -22,7 +22,7 @@ func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	var antes: Array = Ia.valores()
-	_ok("0 antes de cargar, los siete interruptores apagados de serie", antes.size() == 7 and not antes.has(true))
+	_ok("0 antes de cargar, los ocho interruptores apagados de serie", antes.size() == 8 and not antes.has(true))
 	await cargar(RUTA, true)
 	if maqueta == null or lanzador == null:
 		return
@@ -47,12 +47,13 @@ func _escenario() -> void:
 	var limpios: bool = true
 	var con_lo_suyo: bool = true
 	for g in guerreros:
-		limpios = limpios and (g as Combate3D).escudo == null and (g as Combate3D).coraza == null
+		var e: Escudo3D = (g as Combate3D).escudo
+		limpios = limpios and e != null and e.material == Escudo3D.MATERIAL_MADERA and e.estado == "entero" and (g as Combate3D).coraza == null
 		con_lo_suyo = con_lo_suyo and (g as Combate3D)._embestida != null
 	for g in arqueros:
 		limpios = limpios and (g as Combate3D).escudo == null and (g as Combate3D).coraza == null and not (g as Combate3D).fijo
 		con_lo_suyo = con_lo_suyo and (g as Combate3D)._tactica != null
-	_ok("2 sin escudos ni corazas, los arqueros se mueven", limpios)
+	_ok("2 guerreros con escudo de madera, arqueros sin escudo y en movimiento, sin corazas", limpios)
 	_ok("2 los guerreros tienen embestida y los arqueros táctica", con_lo_suyo)
 	# por zonas, de abajo arriba
 	var zonas: Array = [Rect2i(3, 34, 13, 13), Rect2i(3, 24, 13, 9), Rect2i(3, 14, 13, 9), Rect2i(3, 2, 13, 11)]
@@ -62,14 +63,14 @@ func _escenario() -> void:
 		var w: int = guerreros.filter(en_zona).size()
 		var a: int = arqueros.filter(en_zona).size()
 		_ok("2 zona %d: %d guerreros y %d arqueros" % [i + 1, w, a], w == int(esperado[i][0]) and a == int(esperado[i][1]))
-	_ok("3 dentro del nivel, los siete encendidos", not Ia.valores().has(false))
+	_ok("3 dentro del nivel, los ocho encendidos", not Ia.valores().has(false))
 	await avanzar_s(3.0)
 	var despiertos: int = (guerreros + arqueros).filter(func(g: Combate3D) -> bool: return g.objetivo != null).size()
 	_ok("3 al empezar no hay ninguno encima (%d despiertos)" % despiertos, despiertos == 0)
 	await _alt_f8()
-	_ok("4 Alt+F8: la IA de antes (los siete apagados)", ia != null and not ia.nueva and not Ia.valores().has(true))
+	_ok("4 Alt+F8: la IA de antes (los ocho apagados)", ia != null and not ia.nueva and not Ia.valores().has(true))
 	await _alt_f8()
-	_ok("4 Alt+F8 otra vez: la nueva (los siete encendidos)", ia != null and ia.nueva and not Ia.valores().has(false))
+	_ok("4 Alt+F8 otra vez: la nueva (los ocho encendidos)", ia != null and ia.nueva and not Ia.valores().has(false))
 	maqueta.queue_free()
 	await avanzar(5)
 	_ok("5 al salir del nivel quedan como estaban", Ia.valores() == antes, str(Ia.valores()))

@@ -1,9 +1,9 @@
 id	nombre	tipo	requiere	ancla	oro	da	donde	se_conoce	nota
 pocion	Poción de vida (menor)	consumible	vital>=3	-	0	pocion:1	alquimista,hoguera	siempre	bayas + helecho + seta
-pocion_grande	Poción grande (normal)	consumible	vital>=6,agua>=2	-	5	pocion_grande:1	alquimista	flag:bosque1.alquimista.grande	
+pocion_grande	Poción grande (normal)	consumible	vital>=6,agua>=2	-	5	pocion_grande:1	alquimista	flag:bosqueproto02.cat5.cofre	
 pocion_mayor	Poción mayor	consumible	vital>=10,agua>=3,tinta>=2	-	0	pocion_mayor:1	alquimista	al tener los ingredientes	10/11: la tercera calidad; panal, flor de luna, musgo, alga
 infusion_brezo	Infusión de brezo	consumible	vital>=4,viento>=1	helecho	0	infusion_brezo:1	alquimista,hoguera	siempre	el helecho es la base (texto de Objetos)
-balsamo_protector	Bálsamo protector	consumible	tierra>=3,proteccion>=2	-	0	balsamo_protector:1	alquimista,hoguera	al tener los ingredientes	colmillo + raíz + corteza
+balsamo_protector	Bálsamo protector	consumible	tierra>=3,proteccion>=2	-	0	balsamo_protector:1	alquimista,hoguera	flag:bosquecabana.cat14.cofre	colmillo + raíz + corteza
 tonico_tinta	Tónico de tinta	consumible	tinta>=3,agua>=1	-	0	tonico_tinta:1	alquimista,hoguera	siempre	flor de rocío + flor silvestre
 antidoto	Antídoto	consumible	toxico>=2,vital>=2	-	0	antidoto:1	alquimista,hoguera	al tener los ingredientes	baba de lesma + bayas
 frescor	Frasco de frescor	consumible	frio>=3,agua>=1	-	0	frescor:1	alquimista,hoguera	al entrar en una zona con calor	seta helada + alga
@@ -18,8 +18,8 @@ pigmento_ambar	Pigmento Ámbar Volcánico	pigmento	tinta>=2,electrico>=3	-	0	pig
 pigmento_rocio	Pigmento Azul de Rocío	pigmento	tinta>=2,agua>=3	-	0	pigmento_rocio:1	alquimista	al tener los ingredientes	10/11: flor de rocío + alga
 pigmento_escarcha	Pigmento Blanco de Escarcha	pigmento	tinta>=2,frio>=3	-	0	pigmento_escarcha:1	alquimista	al tener los ingredientes	10/11: flor de escarcha + seda
 pigmento_eco	Pigmento Azul de Eco	pigmento	tinta>=2,resonante>=3	polvo_cristal	0	pigmento_eco:1	alquimista	al tener los ingredientes	polvo de cristal + esporas luminosas
-bulbo_luz	Bulbo de luz	lanzable	resonante>=2,tinta>=1	-	0	bulbo_luz:1	alquimista,hoguera	al tener los ingredientes	10/11: lanzable; esporas luminosas + resina
-bomba_resina	Bomba de resina	lanzable	calor>=3,tinta>=1	-	0	bomba_resina:1	alquimista,hoguera	al tener los ingredientes	10/11: lanzable; resina + carbón
+bulbo_luz	Bulbo de luz	lanzable	resonante>=2,tinta>=1	-	0	bulbo_luz:1	alquimista,hoguera	flag:cueva_terrafina.cats10.cofre	10/11: lanzable; esporas luminosas + resina
+bomba_resina	Bomba de resina	lanzable	calor>=3,tinta>=1	-	0	bomba_resina:1	alquimista,hoguera	flag:bosque01prototipo01.cats10.lugar.premio	10/11: lanzable; resina + carbón
 bola_helada	Bola helada	lanzable	frio>=3,proteccion>=1	-	0	bola_helada:1	alquimista,hoguera	al tener los ingredientes	10/11: lanzable; seta helada + seda
 fruto_chispa	Fruto chispa	lanzable	electrico>=3	-	0	fruto_chispa:1	alquimista,hoguera	al tener los ingredientes	10/11: lanzable; flor cargada + alga cargada
 tinta_frasco_1	Frasco hondo I	mejora	tinta>=4,electrico>=2	-	30	mejora:tinta_frasco	alquimista	siempre	cada frasco recarga +10 % de la barra
@@ -31,9 +31,9 @@ defensa_2	Piel de corteza II	mejora	proteccion>=6,tierra>=4,raro>=4	-	60	mejora:
 bordado_escarcha	Bordado de escarcha	ropa	frio>=4,proteccion>=2	capa	40	capa_escarcha:1	alquimista	tener:capa	consume la capa; la prenda nueva es inmune al frío
 bordado_salamandra	Tinte de salamandra	ropa	calor>=4,proteccion>=2	tunica	40	tunica_salamandra:1	alquimista	tener:tunica	consume la túnica
 bordado_musgo	Forro de musgo	ropa	toxico>=3,vital>=2,proteccion>=1	capucha	40	capucha_musgo:1	alquimista	tener:capucha	consume la capucha
-bomba_humo	Bomba de humo	lanzable	viento>=4	esporas	0	bomba_humo:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; esporas ×2
-tarro_baba	Tarro de baba	lanzable	toxico>=4,agua>=2	baba_limo	0	tarro_baba:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; baba de lesma ×2
-cebo_miel	Cebo de miel	lanzable	vital>=3,tinta>=2	panal	0	cebo_miel:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; panal + bayas
+bomba_humo	Bomba de humo	lanzable	viento>=4	esporas	0	bomba_humo:1	alquimista,hoguera	flag:bosque01prototipo01.cats9.cofre	11/11: segunda tanda; esporas ×2
+tarro_baba	Tarro de baba	lanzable	toxico>=4,agua>=2	baba_limo	0	tarro_baba:1	alquimista,hoguera	flag:gondprision.gt_cocinas.cofre	11/11: segunda tanda; baba de lesma ×2
+cebo_miel	Cebo de miel	lanzable	vital>=3,tinta>=2	panal	0	cebo_miel:1	alquimista,hoguera	flag:bosqueproto02.cat2.lugar.cofre	11/11: segunda tanda; panal + bayas
 odre_rocio	Odre de rocío	lanzable	agua>=3,vital>=1	raiz_hinchada	0	odre_rocio:1	alquimista,hoguera	al tener los ingredientes	30/11: raíz hinchada + musgo de cueva; una unidad; lanzamiento pendiente
 piedra_repique	Piedra de repique	lanzable	resonante>=2,proteccion>=2	mineral_veta	0	piedra_repique:1	alquimista,hoguera	al tener los ingredientes	30/11: mineral de veta + corteza; una unidad; lanzamiento pendiente
 ovillo_raices	Ovillo de raíces	lanzable	tierra>=2,agua>=2,proteccion>=2	raiz_hinchada	0	ovillo_raices:1	alquimista,hoguera	al tener los ingredientes	30/11: raíz hinchada + seda; una unidad; lanzamiento pendiente

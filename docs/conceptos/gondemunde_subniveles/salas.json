@@ -441,6 +441,34 @@
   ]
  },
  {
+  "cid": "gs_cebo",
+  "nivel": "GondPrision",
+  "pref": "cat8_",
+  "x": 25,
+  "y": 28,
+  "w": 19,
+  "h": 9,
+  "titulo": "El cebo",
+  "lugar": "Prisión Moura",
+  "tipo": "premio",
+  "plano": [
+   "###################",
+   "##########T###....#",
+   "#...#####.........#",
+   "#...R.....####....#",
+   "#...##.############",
+   "#####....##########",
+   "#####....##########",
+   "#####....##########",
+   "######.############"
+  ],
+  "pruebas": [
+   "solucion B: golpe fuego br con flecha+buscar desde 8:3 | espera rj abierta | max 3",
+   "nada: nunca rj abierta | durante 5",
+   "nada_agua: golpe agua br con flecha desde 9:3 | nunca rj abierta | durante 5"
+  ]
+ },
+ {
   "cid": "gs_pozo",
   "nivel": "GondTorre",
   "pref": "cat1_",

@@ -84,16 +84,16 @@ const RUTA_DEMO: Array = [
 const HECHIZOS_RUTA: Dictionary = {
 	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
 	# 20/12/2026 (Pablo: «tierra después de Ruinas 01»): la tierra también sale del arranque; se gana en la cima de la Torre da Hedra (Gondemunde). Hasta el Canouro, solo fuego.
-	# 27/12/2026 (Pablo: «En la cueva de terrafina solo tienes flecha y fuego», «Consigues haz y muro en la cueva jugando»): la cueva arranca con fuego y flecha. Lo demás sale de un
-	# cofre `glifo=…` de su nivel (el global.glifo.* lo guarda para los niveles de después):
-	#   · haz: Cueva_Terrafina, cofre legendario tras el muro que vuela el barril (cats8_cofre).
-	#   · muro: Cueva_Terrafina, cofre legendario del claro del tesoro (cofre_m1), justo antes del Xigantón, que reacciona al muro. De 2 glifos: allí hay 2 huecos.
+	# 27/12/2026 (Pablo: «En la cueva de terrafina solo tienes flecha y fuego», «Consigues haz y muro en la cueva jugando») y 28/12 («en dos salas dedicadas. Cuando llegas al xiganton tienes los
+	# 3 glifos»): la cueva arranca con fuego y flecha. Lo demás sale de una pieza `glifo=…` de su nivel (el global.glifo.* lo guarda para los niveles de después):
+	#   · haz: Cueva_Terrafina, el tintero de «La vena recta» (haz_tintero), paso obligado.
+	#   · muro: Cueva_Terrafina, cofre legendario de «Las raíces de dos» (cofre_m1), paso obligado antes del Xigantón, que reacciona al muro. De 2 glifos: allí hay 2 huecos.
 	#   · rebote: Bosque 01, cofre legendario de la laxe del laberinto (Bosque01Prototipo01, cats10_cofre).
 	#   · buscar: Bosque 02, cofre legendario del claro de la entrada (BosqueProto02, b2_cofre_buscar).
 	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (PuestoLeonardo, b3_cofre_suelo).
 	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha"]},
-	# Haz y muro van además aquí para que quien se salte esos cofres (o abra el nivel suelto) pueda resolver los puzles del bosque, que los piden. `raido` (el pulso) no tiene cofre
-	# decidido: hasta que lo tenga, llega con el bosque.
+	# Haz y muro van además aquí para que quien abra el nivel suelto (o traiga una partida de antes) pueda resolver los puzles del bosque, que los piden. `raido` (el pulso) no tiene
+	# cofre decidido: hasta que lo tenga, llega con el bosque.
 	"Bosque01Prototipo01": {"glifos": ["haz", "muro", "raido"]},
 	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
 	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).

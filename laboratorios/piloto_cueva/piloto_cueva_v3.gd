@@ -200,7 +200,8 @@ func _v3_leer_piezas() -> void:
 	for linea in FileAccess.get_file_as_string(ruta).split("\n"):
 		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
 		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
-			_v3_piezas[Vector2i(int(t[3]), int(t[4]))] = true
+			for c in _v2_casillas_de(t):
+				_v3_piezas[c] = true
 		elif t.size() >= 4 and t[0] == "antorcha" and t[2].is_valid_int() and t[3].is_valid_int():
 			_v3_piezas[Vector2i(int(t[2]), int(t[3]))] = true
 

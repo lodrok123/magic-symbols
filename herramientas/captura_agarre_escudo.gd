@@ -77,7 +77,10 @@ func _correr() -> void:
 			solo.append(a)
 	for h in HOJAS:
 		if solo.is_empty() or solo.has(String(h[0])):
-			await _hoja2(String(h[0]), String(h[1]), h[2])
+			if String(h[0]) == "metal_recoge":
+				await _hoja_recoge()
+			else:
+				await _hoja2(String(h[0]), String(h[1]), h[2])
 	if solo.is_empty() or solo.has("interior"):
 		await _interior()
 	quit()
@@ -122,6 +125,74 @@ func _interior() -> void:
 	hoja.save_png(SALIDA + "tapadera_interior.png")
 	p.queue_free()
 	_cam.size = 1.25
+
+
+## 27/12: recogerla DE VERDAD (la tapadera en el suelo a su lado, el gesto avanzando y la malla subiendo del suelo a la mano). La última columna, ya con ella en la guardia.
+func _hoja_recoge() -> void:
+	var g: Combate3D = _goblin("metal")
+	for _i in 10:
+		await process_frame
+	var e: Escudo3D = g.escudo
+	e.set_physics_process(false)
+	var ap: AnimationPlayer = g.pj._ap
+	var arbol: ArbolAnimPj = g.pj.arbol()
+	if arbol != null:
+		arbol.active = false
+	ap.active = true
+	for n in g.get_children():
+		if n is Node3D and n != e:
+			(n as Node3D).visible = false
+	e.estado = "suelto"
+	e._crear_suelo()
+	var t: TapaderaSuelo3D = e.quieto_en_suelo()
+	# Delante y un poco a su izquierda, que es donde se agacha al llegar.
+	var sitio: Vector3 = g.pj.position + Vector3(0.12, 0.0, Escudo3D.RECOGER_LLEGA - 0.02)
+	t._hasta = Vector3(sitio.x, t._hasta.y - t._suelo_y + g.pj.position.y, sitio.z)      # aquí el suelo es el plano de la foto, no el del terreno
+	t._suelo_y = g.pj.position.y
+	if t.pieza.viva != null:
+		t.pieza.viva.poner_suelo(t._suelo_y)
+	t._final.origin = t._hasta
+	t._t = 10.0
+	t.set_physics_process(false)
+	t.global_transform = t._final
+	t.pieza.poner_calor(0.0)
+	var hoja := Image.create(CELDA.x * 6, CELDA.y * VISTAS.size(), false, Image.FORMAT_RGBA8)
+	var centro: Vector3 = g.pj.position + Vector3(0.0, 0.42, 0.12)
+	var largo: float = ap.get_animation(Escudo3D.CLIP_RECOGE).length
+	var pasos: Array = [0.15, 0.45, 0.66, 0.78, 0.92, 1.0]
+	for col in range(6):
+		var h: float = pasos[col]
+		if col < 5:
+			e._recoge_t = maxf(Escudo3D.T_RECOGER * (1.0 - h), 0.001)
+			ap.play(Escudo3D.CLIP_RECOGE)
+			ap.seek(minf(largo * h, largo - 0.001), true)
+			ap.pause()
+		else:
+			e._recuperar()
+			ap.play(g.pj.clip_de("idle"))
+			ap.seek(0.1, true)
+			ap.pause()
+		for _i in 14:
+			await process_frame
+		if col < 5 and h > Escudo3D.RECOGER_SUBE_DESDE:
+			e._colocar()
+			t.subir((h - Escudo3D.RECOGER_SUBE_DESDE) / (1.0 - Escudo3D.RECOGER_SUBE_DESDE), e.global_transform)
+		for fila in range(VISTAS.size()):
+			var ang: float = deg_to_rad(float(VISTAS[fila][0]))
+			var desde := Vector3(sin(ang), float(VISTAS[fila][1]), cos(ang)).normalized() * 4.0
+			_cam.look_at_from_position(centro + desde, centro)
+			for _i in 3:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var img: Image = _vp.get_texture().get_image()
+			img.convert(Image.FORMAT_RGBA8)
+			hoja.blit_rect(img, Rect2i(Vector2i.ZERO, CELDA), Vector2i(col * CELDA.x, fila * CELDA.y))
+	hoja.save_png(SALIDA + "metal_recoge.png")
+	print("hoja metal_recoge")
+	g.pj.queue_free()
+	g.queue_free()
+	for _i in 4:
+		await process_frame
 
 
 func _hoja2(nombre: String, material: String, roles: Array) -> void:

@@ -68,7 +68,12 @@
     "_caja",
     "_caja_vacia",
     "rol_visual",
-    "glb_de"
+    "glb_de",
+    "const:PunoGoblin",
+    "const:CON_PUNO",
+    "const:ALTO_CUERPO",
+    "const:CENTRO_Z",
+    "const:BRILLO_OJOS"
    ]
   },
   {
@@ -154,7 +159,9 @@
     "alto_modelo",
     "_cambio_por_proporcion",
     "set_alto",
-    "set_escala"
+    "set_escala",
+    "func:material_ojos",
+    "func:set_brillo_ojos"
    ]
   },
   {
@@ -307,7 +314,8 @@
     "MODELOS_ATAQUE_DOBLE",
     "MOMENTOS_CORTE",
     "_preparar_ataque_doble",
-    "momentos_corte"
+    "momentos_corte",
+    "func:_poner_punos"
    ]
   },
   {

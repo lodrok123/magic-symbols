@@ -76,6 +76,8 @@ static func celdas(g: Dictionary, origen: Vector2, dir: Vector2, casilla: float)
 	var muro: bool = es_muro(g)          # 23/11 (Pablo): el escudo delante NO incluye la casilla de quien lanza (si no, también la protegería por detrás)
 	if muro and MURO_A_REJILLA:
 		return _celdas_muro_rejilla(sx, sz, avance, origen / casilla, d, c0)
+	if es_muro_en_punto(g):
+		return _celdas_muro_rejilla(sx, sz, 0.0, origen / casilla, d, c0, true)      # 27/12/2026 (MS-1021)
 	for dx in range(-n, n + 1):
 		for dz in range(-n, n + 1):
 			var c := Vector2i(c0.x + dx, c0.y + dz)
@@ -98,6 +100,15 @@ static func celdas(g: Dictionary, origen: Vector2, dir: Vector2, casilla: float)
 ## Los lados se miden en el eje de la rejilla más cercano a la perpendicular del tiro, así un muro algo torcido sigue siendo una fila.
 const MURO_A_REJILLA: bool = true
 
+## 27/12/2026 (MS-1021): la regla del 20/12 («tantas casillas como rayas») también para el muro por geometría que nace en un PUNTO (tierra, o cualquiera con Posición), que se rasterizaba con la elipse
+## (tierra ×2 daba 1 casilla). Centrado en la casilla apuntada, sin adelantarse. Encendido de serie: es una regla aprobada que no se cumplía.
+static var MURO_EN_PUNTO_A_REJILLA: bool = true
+
+
+## 27/12/2026 (MS-1021): ¿un muro por geometría que nace en un punto? `muro_geo` sin la clave `muro` (`Hechizo.es_muro` es falso solo por `en_punto`).
+static func es_muro_en_punto(g: Dictionary) -> bool:
+	return MURO_EN_PUNTO_A_REJILLA and MURO_A_REJILLA and bool(g.get("muro_geo", false)) and not bool(g.get("muro", false))
+
 ## 20/12/2026 (Pablo: «Puedes usar muros de 2 glifos» y «hacia el lado más cercano»): el muro mide a lo ancho TANTAS CASILLAS COMO RAYAS (1, 2, 3, 4…), no solo anchos impares
 ## (antes 2 rayas = 1 casilla y 4-5 rayas = 3). Con un número par, la casilla de más sale hacia el lado que quien lanza tiene más cerca dentro de su casilla (`lado_par_muro`).
 ## Las rayas se deducen del semieje X (base + 0,50 + 0,25 · (n − 1); ver `Sigils.semieje_horizontal_v2`).
@@ -109,17 +120,32 @@ static func ancho_muro_casillas(sx: float) -> int:
 		return maxi(1, roundi(resto / Sigils.PASO_ANCHO_V2))
 	return maxi(1, 1 + roundi((resto - Sigils.PASO_ANCHO_V2) / Sigils.PASO_LUEGO_V2))
 
+## 28/12/2026 (Pablo acepta «Las raíces de dos», que la pide): el lado de la casilla de más de un muro de ancho PAR que nace delante (`cf`). Es el más cercano, como siempre
+## (`lado_par_muro`), salvo que ahí haya PARED y en el otro no: entonces sale hacia el libre. Antes, arrimada a la pared de un paso de dos, media llama se metía en la roca y solo prendía una raíz.
+## Solo cuenta la pared del plano (`#`): una raíz, una caja o una puerta no la apartan, que a eso se le tira. En un PUNTO (`cf == c0`) no cambia nada.
+static func lado_libre_muro(o: Vector2, c0: Vector2i, lat: Vector2i, cf: Vector2i, n: int) -> int:
+	var lado: int = lado_par_muro(o, c0, lat)
+	if cf == c0:
+		return lado
+	var lejos: Vector2i = lat * (lado * (n >> 1))
+	return -lado if _es_pared(cf + lejos) and not _es_pared(cf - lejos) else lado
+
+static func _es_pared(c: Vector2i) -> bool:
+	return Terreno3D.en_mapa(c) and Terreno3D.letra_de(c) == "#"
+
 ## +1 o −1 sobre `lat`: el lado de la casilla `c0` donde está `o` (en casillas). En el centro exacto, +1.
 static func lado_par_muro(o: Vector2, c0: Vector2i, lat: Vector2i) -> int:
 	var rel: Vector2 = o - (Vector2(c0) + Vector2(0.5, 0.5))
 	return 1 if rel.dot(Vector2(lat)) >= 0.0 else -1
 
-static func _celdas_muro_rejilla(sx: float, sz: float, avance: float, _o: Vector2, d: Vector2, c0: Vector2i) -> Array:
+static func _celdas_muro_rejilla(sx: float, sz: float, avance: float, _o: Vector2, d: Vector2, c0: Vector2i, en_punto: bool = false) -> Array:
 	var fwd: Vector2i = Vector2i(int(signf(d.x)), 0) if absf(d.x) >= absf(d.y) else Vector2i(0, int(signf(d.y)))
 	var cf: Vector2i = c0 + fwd * maxi(1, roundi(avance))      # la casilla de delante de la suya, esté donde esté dentro de ella y aunque apunte algo torcida
+	if en_punto:
+		cf = c0                                                # 27/12/2026 (MS-1021): en un punto, centrado en la casilla apuntada (y esa cuenta)
 	var lat: Vector2i = Vector2i(-fwd.y, fwd.x)
 	var n: int = ancho_muro_casillas(sx)
-	var lado: int = lado_par_muro(_o, c0, lat) if n % 2 == 0 else 1
+	var lado: int = lado_libre_muro(_o, c0, lat, cf, n) if n % 2 == 0 else 1
 	var i0: int = -((n - 1) >> 1) if n % 2 == 1 else -((n >> 1) - 1)
 	var i1: int = (n - 1) >> 1 if n % 2 == 1 else n >> 1
 	var kz: int = int(floorf(sz + 0.001))
@@ -127,7 +153,7 @@ static func _celdas_muro_rejilla(sx: float, sz: float, avance: float, _o: Vector
 	for j in range(-kz, kz + 1):
 		for i in range(i0, i1 + 1):
 			var c: Vector2i = cf + lat * (i * lado) + fwd * j
-			if c != c0 and not salida.has(c):
+			if (en_punto or c != c0) and not salida.has(c):
 				salida.append(c)
 	if salida.is_empty():
 		salida.append(cf)

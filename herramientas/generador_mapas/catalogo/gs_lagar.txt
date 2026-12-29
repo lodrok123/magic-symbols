@@ -25,7 +25,7 @@
 #..cc...#
 #.......#
 ####.####
-; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:15+baya:3+tonico_tinta:1
 ; pieza rj puerta 6 2 modelo=reja abierto=$NIVEL.$ID.puerta
 ; pieza lagar cuenca 3 4 celdas=3,4..4,5 estable=si
 ; pieza ma nivel 4 5 objetivo=0.38

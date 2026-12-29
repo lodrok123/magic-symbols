@@ -19,6 +19,13 @@ extends Node3D
 ## AVISOS (A4, `Mundo3D.avisar_reaccion(nombre, punto, nodo)` con este nodo; su `tipo` es «escudo» para que el Pipeline use sus excepciones):
 ##   `bloqueado`   cada disparo de frente que para · `prendido` al empezar a arder · `consumido` al acabarse (quemado o roto) · `apagado_agua` si lo apagan · `mojado`.
 
+## 28/12/2026 · AVANZA CUBIERTO (Pablo, tras PtIaGoblins: «sería mejor que bloquearan y siguieran avanzando; con un haz se quema el escudo pero sigue protegiéndole un tiempo»). APAGADO DE SERIE:
+## la ruta no cambia. Solo la madera; la tapadera de metal no lo nota. Encendido, arder o aguantar un chorro ya no planta al goblin (salvo el gesto corto de parar el primer impacto): anda con
+## el clip de correr a su paso natural, con el escudo más alto (`AgarreEscudo3D`), no huye del fuego, no embiste y su golpe no se corta porque el chorro siga. El final (mano quemada) no cambia.
+static var AVANZA_CUBIERTO: bool = false
+static var T_PARA_AVANZANDO: float = 0.3      ## s que se queda plantado al parar el primer impacto (lo mismo dura el gesto: que no ande con él puesto)
+static var VEL_CUBIERTO: float = 1.3          ## factor sobre el paso natural de su `run` (v_base("run") / CARRERA_GOBLIN, ≈ 1,2 u/s): 1,6 u/s. A 1,0 se consumía a 2 u de ella y no llegaba a pegar; ella anda a 1,12 y corre a 3,0
+
 ## Qué cuenta como «de frente»: ángulo TOTAL del cono frontal del goblin, en grados (mitad a cada lado de hacia dónde mira). 120° = ±60°: el escudo cubre el
 ## frente y algo de los costados, pero no el flanco puro (90°) ni la espalda. Un disparo que viaja contra la mirada del goblin (dentro del cono) se bloquea.
 const ANGULO_CONO_FRONTAL: float = 120.0
@@ -181,6 +188,8 @@ var _calor_dado: float = 0.0
 var _desde_caja: bool = false
 var _t_vapor: float = 0.0                      ## s que ignora más agua tras un vapor (el mismo hechizo avisa dos veces)
 var _t_sacude: float = 0.0                     ## s del respingo antes de sacudirse la mano
+var _gira_t: float = 0.0                       ## s que le quedan de volverse hacia ella tras recogerla
+const T_GIRO_RECOGIDA: float = 0.5
 var _recoge_t: float = 0.0                     ## s que le quedan agachado (> 0 = recogiéndola)
 var _vida_al_agachar: float = 0.0
 var _yendo: bool = false                       ## va andando a por ella
@@ -205,9 +214,12 @@ var _defensa_previa: float = 0.0               ## la defensa del goblin antes de
 var _capa_carbon: StandardMaterial3D = null    ## la capa de carbonizado mientras arde (null = sin quemar)
 var _choque: Area3D = null                     ## la caja de choque del escudo (ver COMO UN MURO)
 var _bucle_ardiendo: bool = false              ## true mientras está pedido el clip del brazo ardiendo
+var _cubierto: bool = false                    ## AVANZA CUBIERTO: ya se ha apuntado que ha empezado (ver `_empieza_a_cubrirse`)
+var _planta_t: float = 0.0                     ## s que le quedan plantado parando el primer impacto
 var material: String = MATERIAL_MADERA         ## «madera» | «metal»
 var _aguanta_t: float = 0.0                    ## s que le quedan de aguantar el chorro sin más contacto (> 0 = plantado detrás del escudo)
 var _t_golpe: float = 99.0                     ## s desde el último gesto de parar un golpe
+var _dir_golpe: Vector3 = Vector3.ZERO         ## hacia dónde viajaba el último disparo recibido
 var _repetido: bool = false                    ## true mientras se recibe otro aviso del mismo chorro (ver _es_el_mismo_chorro): no se repite ni el gesto ni el empujón
 
 
@@ -289,11 +301,11 @@ func _poner_agarre() -> void:
 
 
 ## 21/11 (arena de combate, pieza `goblin_escudo` de Puzle3D): un goblin guerrero con su combate y su escudo, colgado de `p_mundo` en `pos`. null si falta el modelo.
-## 27/12: con `p_material` = «metal» el que sale es el espadachín (lleva espada) con la tapadera.
+## 27/12: con `p_material` = «metal» el que sale lleva espada y la tapadera. 28/12: es `goblin_tapadero`, con cuerpo propio (el espadachín queda de reserva).
 static func invocar_goblin_escudo(p_mundo: Node3D, pos: Vector3, p_jugador: Jugador3D = null, p_lanz: Lanzador3D = null, p_material: String = MATERIAL_MADERA) -> Combate3D:
 	if p_mundo == null or not p_mundo.has_method("_personaje"):
 		return null
-	var ids: Array = ["goblin_espadachin", "goblin_warrior_chibi"] if p_material == MATERIAL_METAL else ["goblin_warrior_chibi"]
+	var ids: Array = ["goblin_tapadero", "goblin_espadachin", "goblin_warrior_chibi"] if p_material == MATERIAL_METAL else ["goblin_warrior_chibi"]
 	var modelo: Pj3D = p_mundo.call("_personaje", ids, pos)
 	if modelo == null:
 		return null
@@ -306,8 +318,44 @@ static func invocar_goblin_escudo(p_mundo: Node3D, pos: Vector3, p_jugador: Juga
 
 
 ## ¿Tiene ocupado al goblin? Mientras el escudo arde se quema el brazo, y mientras aguanta un chorro está plantado detrás de él: ni ataca ni persigue (lo consulta `Combate3D._ia`).
+## Con AVANZA_CUBIERTO y madera, solo el gesto corto del primer impacto.
 func ocupa_al_goblin() -> bool:
+	if avanza_cubierto():
+		return _planta_t > 0.0
 	return (esta_ardiendo() or esta_aguantando()) and combate != null and is_instance_valid(combate) and not combate.muerto
+
+
+## ¿Va (o puede ir ya) andando detrás del escudo? Lo consultan `Combate3D._ia`, `_animar` y la postura (`AgarreEscudo3D`).
+func avanza_cubierto() -> bool:
+	return AVANZA_CUBIERTO and material == MATERIAL_MADERA and esta_activo() and (esta_ardiendo() or esta_aguantando())
+
+
+## Velocidad (u/s, antes de estados) a la que avanza cubierto: el paso natural de su `run`, sin la CARRERA_GOBLIN.
+func v_cubierto() -> float:
+	return combate.v_base("run") / maxf(Combate3D.CARRERA_GOBLIN, 0.01) * VEL_CUBIERTO
+
+
+func _distancia_jugadora() -> float:
+	if combate == null or not is_instance_valid(combate) or combate.jugador == null or not is_instance_valid(combate.jugador):
+		return -1.0
+	var d: Vector3 = combate.jugador.position - combate.position
+	return snappedf(Vector2(d.x, d.z).length(), 0.01)
+
+
+## AVANZA CUBIERTO: empieza (prende o le pilla un chorro). Corta la embestida, se planta lo que dura el gesto (no si está dando un golpe: ese no se toca) y va a por ella.
+func _empieza_a_cubrirse() -> void:
+	if _cubierto or not avanza_cubierto():
+		return
+	_cubierto = true
+	if combate._embestida != null and combate._embestida.activo():
+		combate._cancelar_ataque()
+	if combate._ataque <= 0.0:
+		_planta_t = T_PARA_AVANZANDO
+		if combate.pj != null and is_instance_valid(combate.pj) and combate.pj.animacion_actual == ESTADO_BLOQUEO:
+			combate._t_anim = minf(combate._t_anim, T_PARA_AVANZANDO)     # un gesto largo ya puesto: que no ande con él
+	if combate.objetivo == null and combate.jugador != null and is_instance_valid(combate.jugador):
+		combate.objetivo = combate.jugador
+	PlayLog.event("escudo_avanza", {"distancia": _distancia_jugadora(), "estado": estado})
 
 
 func esta_aguantando() -> bool:
@@ -326,9 +374,10 @@ func aguantar(segundos: float, elemento: String) -> void:
 	var pj: Pj3D = combate.pj
 	if pj == null or not is_instance_valid(pj) or pj._ap == null or not pj._ap.has_animation(String(ANIM_AGUANTA[material])):
 		return
-	if _aguanta_t <= 0.0:
-		combate._cancelar_ataque()
+	if _aguanta_t <= 0.0 and not (AVANZA_CUBIERTO and material == MATERIAL_MADERA):
+		combate._cancelar_ataque()                 # (avanzando cubierto, que el chorro dé en el escudo no le corta el golpe)
 	_aguanta_t = T_SUELTA_AGUANTE
+	_empieza_a_cubrirse()
 
 
 func _puede_aguantar() -> bool:
@@ -348,6 +397,11 @@ func _paso_aguante(delta: float) -> void:
 	var pj: Pj3D = combate.pj
 	if pj == null or not is_instance_valid(pj) or combate.anim_orden != "":
 		return
+	if avanza_cubierto():
+		if pj.animacion_actual == ESTADO_AGUANTA:      # el interruptor se encendió con la guardia ya puesta
+			pj.animacion_actual = ""
+			combate._t_anim = 0.0
+		return                                          # anda cubierto: sin bucle de aguante
 	var golpe_visto: bool = pj.animacion_actual == ESTADO_BLOQUEO and _t_golpe >= T_GOLPE_ANTES_DE_AGUANTAR
 	if combate._t_anim > 0.1 and not golpe_visto:
 		return
@@ -414,6 +468,10 @@ func _poner_calor(v: float) -> void:
 
 
 func _paso_calor(delta: float) -> void:
+	if _gira_t > 0.0:
+		_gira_t -= delta
+		if combate.pj != null and is_instance_valid(combate.pj):
+			combate.pj.mirar(combate.mirada, delta * 0.5 if _gira_t > 0.0 else 1.0)
 	_t_vapor = maxf(0.0, _t_vapor - delta)
 	_espera_camino = maxf(0.0, _espera_camino - delta)
 	if _t_sacude > 0.0:
@@ -588,6 +646,11 @@ func _hay_camino(meta: Vector3) -> bool:
 	return not Caminos3D.camino(a, b).is_empty()
 
 
+## Cuánto lleva del gesto de recogerla (0..1); -1 si no la está recogiendo.
+func progreso_recoger() -> float:
+	return 1.0 - _recoge_t / maxf(T_RECOGER, 0.01) if _recoge_t > 0.0 else -1.0
+
+
 func _cortar_recogida() -> void:
 	_yendo = false
 	if _recoge_t <= 0.0:
@@ -615,6 +678,11 @@ func _recuperar() -> void:
 	_suelo = null
 	estado = "entero"
 	recogidas += 1
+	if _entero.viva != null:
+		_entero.viva.quieta()
+		_entero.viva.poner_suelo(-100000.0)
+	if agarre != null and is_instance_valid(agarre):
+		agarre.recogida_hecha()                   # ya está en la guardia: sin volver a entrar en ella
 	_yendo = false
 	_recoge_t = 0.0
 	_sin_calor_t = 0.0
@@ -628,8 +696,7 @@ func _recuperar() -> void:
 		a_ella.y = 0.0
 		if a_ella.length() > 0.01:
 			combate.mirada = a_ella.normalized()      # se planta otra vez de cara a ella (si no, un goblin `quieto` se quedaba mirando al suelo de al lado)
-			if combate.pj != null and is_instance_valid(combate.pj):
-				combate.pj.mirar(combate.mirada, 1.0)
+			_gira_t = T_GIRO_RECOGIDA                  # las reglas ya miran a ella; el cuerpo gira en un momento, sin que el disco salte
 	_colocar()
 	combate._t_anim = 0.0
 	if combate.pj != null and is_instance_valid(combate.pj):
@@ -895,7 +962,7 @@ func _poner_bucle_ardiendo(si: bool) -> void:
 ## por delante y el clip de bloqueo, y a partir de ahí va a por ella: el siguiente disparo desde el mismo sitio ya lo para. Solo con el escudo activo (entero o ardiendo) y sin estar
 ## quemándose el brazo (entonces no se cubre: sacude el brazo). Devuelve si se giró.
 func cubrirse(direccion: Vector3) -> bool:
-	if combate == null or not is_instance_valid(combate) or combate.muerto or not esta_activo() or ocupa_al_goblin():
+	if combate == null or not is_instance_valid(combate) or combate.muerto or not esta_activo() or ocupa_al_goblin() or avanza_cubierto():
 		return false
 	if se_calienta() and combate.cegado > 0.0:
 		return false                             # 27/12: ciego por el vapor no sabe de dónde viene: se le puede rodear
@@ -934,6 +1001,10 @@ func _animar_bloqueo(forzar: bool = false, t_max: float = -1.0) -> void:
 	if pj == null or not is_instance_valid(pj) or pj._ap == null:
 		return
 	_t_golpe = 0.0
+	if avanza_cubierto():
+		if _planta_t <= 0.0 or combate._ataque > 0.0:
+			return                                       # andando (o golpeando) no hay gesto: patinaría o pisaría el golpe
+		t_max = T_PARA_AVANZANDO
 	var clip: String = ""
 	var vel: float = VEL_BLOQUEO
 	var mezcla: float = 0.08
@@ -992,6 +1063,7 @@ func es_de_frente(direccion: Vector3) -> bool:
 func para(direccion: Vector3, hechizo: Hechizo) -> bool:
 	if not cubre(direccion, hechizo):
 		return false
+	_dir_golpe = direccion
 	_recibir(hechizo)
 	return true
 
@@ -1024,6 +1096,7 @@ func reaccion_a(hechizo: Hechizo) -> String:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	var h: Hechizo = hechizo if hechizo != null else (Hechizo.construir(rune_data, {}) if rune_data != null else null)
 	if h != null and (estado == "entero" or estado == "ardiendo"):
+		_dir_golpe = _direccion
 		_recibir(h)
 
 
@@ -1071,7 +1144,10 @@ func _recibir(h: Hechizo) -> void:
 		_:
 			_empujar_bloqueo()                               # 21/11: tierra, viento, rayo… lo empujan un poco y no le hacen nada
 	if combate != null and is_instance_valid(combate):
-		mostrar_bloqueo()
+		if not _es_chapa():
+			mostrar_bloqueo()
+		elif not _repetido:
+			_golpe_en_tapadera()
 	_repetido = false
 	PlayLog.event("escudo_bloquea", {"elemento": h.elemento, "vida": snappedf(vida, 0.1), "estado": estado})
 
@@ -1092,10 +1168,16 @@ func prender(por_impacto: bool = false) -> bool:
 	if _entero != null:
 		_entero.poner_estado("ardiendo")
 	_avisar(Mundo3D.R_PRENDIDO)
-	if combate != null and is_instance_valid(combate):
+	if avanza_cubierto():
+		combate.texto("¡Se cubre!", Color(1.0, 0.55, 0.2), 0.3)
+		_poner_bucle_ardiendo(false)
+		_empieza_a_cubrirse()
+	elif combate != null and is_instance_valid(combate):
 		combate._cancelar_ataque()                       # 21/11: se le quema el brazo: el ataque que tuviera a medias se corta
 		combate.texto("¡Se quema el brazo!", Color(1.0, 0.55, 0.2), 0.3)
-	if por_impacto:
+	if avanza_cubierto():
+		pass                                             # AVANZA CUBIERTO: sin bucle del brazo ardiendo
+	elif por_impacto:
 		_bucle_ardiendo = true               # 11/12: lo para un bola de fuego: `_recibir` pone el bloqueo corto y el bucle lo pide `_physics_process` al acabar (`_t_anim` <= 0,1)
 	else:
 		_poner_bucle_ardiendo(true)          # arde el propio goblin (sin impacto): el bucle entra ya
@@ -1112,6 +1194,8 @@ func apagar() -> bool:
 	if _entero != null:
 		_entero.poner_estado("entero")
 	_avisar(Mundo3D.R_APAGADO_AGUA)
+	if combate != null and combate.mundo != null and is_instance_valid(combate.mundo):
+		VfxReaccion3D.vapor(combate.mundo, _pos_mundo(), 0.8)     # 28/12: la misma nubecilla que la tapadera; la cruz de vapor que ciega ya no la levanta (QuimicaAgua3D.humear)
 	_poner_bucle_ardiendo(false)                         # apagado a tiempo: vuelve a pelear con el escudo (lo chamuscado se queda)
 	return true
 
@@ -1145,7 +1229,7 @@ func _consumir(causa: String) -> void:
 		_quemar_mano()
 	_avisar(Mundo3D.R_CONSUMIDO)
 	consumido.emit(causa)
-	PlayLog.event("escudo_consumido", {"causa": causa})
+	PlayLog.event("escudo_consumido", {"causa": causa, "distancia": _distancia_jugadora()})
 
 
 ## El goblin suelta el escudo quemándose la mano: aturdido T_MANO_QUEMADA s con su clip (o el de golpe). No le prende fuego ni le quita vida.
@@ -1189,9 +1273,19 @@ func _physics_process(delta: float) -> void:
 		prender()
 	_paso_aguante(delta)
 	_paso_calor(delta)
+	_planta_t = maxf(0.0, _planta_t - delta)
+	if avanza_cubierto():
+		_empieza_a_cubrirse()                                # (también si el interruptor se enciende con el escudo ya ardiendo)
+	else:
+		_cubierto = false
+		_planta_t = 0.0
 	if estado == "ardiendo":
 		arde_t -= delta
 		_actualizar_carbon(1.0 - arde_t / T_CONSUMO)
+		if avanza_cubierto():
+			_poner_bucle_ardiendo(false)
+		else:
+			_bucle_ardiendo = true                           # (y si se apaga el interruptor a media quema, vuelve el bucle)
 		if _bucle_ardiendo:
 			# 11/12: el bucle solo se vuelve a pedir cuando lo que lo quitó (hit, bloqueo) ya se ha reproducido: `_t_anim` se mira ANTES de subirlo a 0,1 y sin orden pendiente.
 			# Orden: Escudo3D es hijo de Combate3D, así que su `_physics_process` va DESPUÉS del de Combate3D (que ya restó el delta y puso el «hit» con `_t_anim` = 0,35/ritmo en `_animar`).
@@ -1330,5 +1424,39 @@ func _avisar(nombre: String) -> void:
 	Mundo3D.avisar_reaccion(nombre, _pos_mundo(), self)
 
 
+## 27/12: en la tapadera, además, el disco vibra corto y destella donde ha dado. El disparo no trae el punto: se saca de por dónde viene, con un poco de azar.
+func _golpe_en_tapadera() -> void:
+	if not _es_chapa() or not is_inside_tree():
+		return
+	var local: Vector3 = global_transform.basis.orthonormalized().inverse() * (-_dir_golpe.normalized())
+	var en: Vector2 = Vector2(local.x, local.y) * 0.17 + Vector2(randf_range(-0.05, 0.05), randf_range(-0.05, 0.05))
+	en = en.limit_length(0.2)
+	_entero.viva.golpe(en)
+	var padre: Node3D = get_parent() as Node3D
+	while padre is Node3D and padre.get_parent() is Node3D:
+		padre = padre.get_parent() as Node3D
+	if padre != null:
+		VfxReaccion3D.chispazo_metal(padre, padre.to_local(_entero.global_transform * Vector3(en.x, en.y, 0.095)), _entero.global_basis.z)
+
+
+## 27/12: lo que cambia del aviso «bloqueado» en la tapadera de metal (`ReaccionesVfx3D`): suena a chapa y las chispas las pone `_golpe_en_tapadera` donde ha dado.
+func aviso_bloqueo() -> Dictionary:
+	if not _es_chapa():
+		return {}
+	return {"sfx": "tapadera_para", "vfx": ""}
+
+
+## ¿Lleva puesta la tapadera de metal entera?
+func _es_chapa() -> bool:
+	return material == MATERIAL_METAL and estado == "entero" and _entero != null and _entero.viva != null
+
+
+## El aviso de golpe parado. 28/12 (Pablo: «Quítalo en la metálica. Solo chispas, vibración y sonido de chapa»): la tapadera no pinta el escudo azul. El golpe F
+## solo pasa por aquí (no por `_recibir`), así que las chispas y la chapa se ponen también para él.
 func mostrar_bloqueo() -> void:
+	if _es_chapa():
+		_dir_golpe = -combate.mirada
+		_golpe_en_tapadera()
+		Sfx.play_en(self, "tapadera_para", _pos_mundo())
+		return
 	FeedbackReaccion3D.impacto(self, FeedbackReaccion3D.Impacto.BLOQUEO, combate.altura, combate.mirada)

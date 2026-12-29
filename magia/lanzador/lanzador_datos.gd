@@ -25,6 +25,10 @@ const RADIO_MIN_POSICION: float = 1.0       ## casillas libres alrededor de la j
 ## 24/12/2026 (Pablo: «Bajo los pies», variante B): con Posición la propia casilla también vale y no hay distancia mínima. false = la regla anterior.
 static var POSICION_BAJO_PIES: bool = true
 
+## 27/12/2026 (MS-1044, Pablo): con el glifo Posición la casilla apuntada puede ser una CORNISA (muro de agua o de tierra y bloque de tierra se ponen arriba: el bloque se apoya en la cornisa, `construir_tierra`), y al muro
+## de agua, que no levanta terreno, Posición deja de aplicarle las reglas del bloque de tierra. false = la regla anterior.
+static var POSICION_SOBRE_CORNISA: bool = true
+
 const TOLERANCIA_ALCANCE_U: float = 0.05    ## u: holgura al comparar el origen con el borde del anillo (el origen vivo se recorta justo en el borde)
 
 const ARRASTRE_MINIMO: float = 0.45        ## casillas: menos que esto es un clic, no un arrastre
@@ -338,6 +342,15 @@ var _rapido: bool = false                      ## A1: el modo de apuntar actual 
 ## 10/12 · HAZ SOSTENIDO: el haz lanzado en rápido que aún se ve. {pagina, hechizo (copia base), datos, origen, dir, vivo (el primero), ventana (s que le quedan), activo (se está sosteniendo),
 ## estado (lo ya golpeado y cubierto, compartido con los pasos), pedido (largo pedido en casillas), largo (el que mide de verdad), t (s sostenidos), t_paso, coste_s (tinta/s), linaje}. Vacío = no hay.
 var _haz_sost: Dictionary = {}
+
+## 28/12/2026 · HAZ MANTENIDO (`Hechizo.HAZ_MANTENIDO`): índice de la página de chorro cuya tecla sigue SUJETA (−1 = ninguna). Se pone al pulsar y se quita al soltar, cancelar, morir o si el
+## lanzamiento no sale. Con ella el chorro sale solo y, si sigue puesta cuando nace, se sostiene. `_tecla_vista`: la acción se ha visto pulsada (si luego no lo está y no llegó el evento de
+## soltar, se suelta aquí: la guardia o la bolsa se lo quedan).
+var _tecla_sujeta: int = -1
+
+var _tecla_vista: bool = false
+
+const DIBUJO_FINAL_MANTENIDO_S: float = 0.3     ## s que se ve el último dibujo al soltar (ya no calienta)
 
 var _vivo_reciente: HechizoVivo = null          ## 10/12: el último HechizoVivo que creó `lanzar_hechizo` (lo recoge `_disparar` para el haz sostenido)
 

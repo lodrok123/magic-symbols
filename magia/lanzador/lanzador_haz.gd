@@ -23,6 +23,11 @@ func _avanzar_sobrecarga(delta: float) -> void:
 		return
 	var antes: float = t_mantener
 	t_mantener += delta / maxf(Engine.time_scale, 0.05)
+	if _tecla_sujeta >= 0 and _tecla_sujeta == _pagina_rapida:
+		# 28/12 · HAZ MANTENIDO: el chorro no se sobrecarga ni pinta anillo; sale solo al cruzar el umbral (una vez: si `_soltar` se niega, no se reintenta).
+		if antes < Hechizo.HAZ_MANTENIDO_SALE_S and t_mantener >= Hechizo.HAZ_MANTENIDO_SALE_S:
+			_soltar()
+		return
 	var cruza: bool = antes < T_SOBRECARGA and t_mantener >= T_SOBRECARGA
 	if cruza:
 		if puede_sobrecargar(_preparado):
@@ -50,6 +55,7 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 	var coste: float = tinta.coste_efectivo(_coste_de(datos), Objetos.elemento_de(rune)) if tinta != null else _coste_de(datos)      # sin sobrecarga: `_coste_de` es el de la página
 	var res: Dictionary = vivo.haz_resultado
 	_haz_sost = {"pagina": int(datos["indice"]), "hechizo": hechizo.copiar(), "datos": datos, "origen": origen, "dir": dir, "vivo": vivo, "ventana": Hechizo.HAZ_DURA_S + hechizo.permanencia,
+		"receptores_calor": vivo.receptores_calor, "calor_s": Hechizo.HAZ_CALIENTA_S if Hechizo.HAZ_MANTENIDO else 0.0,      # 28/12: lo que se ve, calienta
 		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "rumbos": res["rumbos"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
 		"largo": float(res.get("largo_cas", 0.0)), "t": 0.0, "t_paso": 0.0, "coste_s": coste * Hechizo.HAZ_SOSTENIDO_TINTA_S, "linaje": vivo.linaje}
 
@@ -68,6 +74,14 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 	if _haz_sost.is_empty():
 		return
 	if not bool(_haz_sost["activo"]):
+		# 28/12 · HAZ MANTENIDO: el chorro recién lanzado calienta sus primeros `HAZ_CALIENTA_S` s (al sostenerlo, calientan los pasos y esto ya no suma).
+		var calor_s: float = float(_haz_sost.get("calor_s", 0.0))
+		if calor_s > 0.0 and not (jugador != null and bool(jugador.get("muerto"))):
+			var trozo: float = minf(delta, calor_s)
+			_haz_sost["calor_s"] = calor_s - trozo
+			_calentar_tocados(trozo)
+			if _haz_sost.is_empty():
+				return
 		_haz_sost["ventana"] = float(_haz_sost["ventana"]) - delta
 		if float(_haz_sost["ventana"]) <= 0.0 or (jugador != null and bool(jugador.get("muerto"))):
 			_haz_sost = {}
@@ -117,7 +131,10 @@ func _emitir_paso_haz(final: bool) -> void:
 	var hz: Hechizo = _con_cambios((_haz_sost["hechizo"] as Hechizo).copiar())
 	hz.haz_alcance_fijo = float(_haz_sost["pedido"])
 	var estado: Dictionary = _haz_sost["estado"]
-	estado["vida"] = (Hechizo.HAZ_DURA_S + hz.permanencia) if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
+	var vida_final: float = DIBUJO_FINAL_MANTENIDO_S if Hechizo.HAZ_MANTENIDO else Hechizo.HAZ_DURA_S + hz.permanencia      # 28/12: el último dibujo no calienta: que no se vea mucho
+	estado["vida"] = vida_final if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
+	if final and Hechizo.HAZ_MANTENIDO:
+		hz.set_meta(VfxToyJuego.META_VIDA_EXACTA, true)      # si no, el dibujo lo alarga a lo que tarda en nacer
 	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
 	_haz_sost["receptores_calor"] = paso.receptores_calor
 	_haz_sost["tapados"] = paso.haz_resultado.get("tapados", {})          # 27/12: detrás de un escudo (`HechizoVivo.HAZ_CORTA_EN_ESCUDO`)
@@ -226,7 +243,9 @@ func _empujar_con_puas() -> void:
 			continue                                   # 27/12: las púas no le llegan: un escudo las para
 		var obj: Object = instance_from_id(int(id))
 		if obj != null and is_instance_valid(obj) and obj is Node and (obj as Node).is_in_group("combate3d") and not bool(obj.get("muerto")) and obj.has_method("push"):
+			obj.set("_empuje_ligero", Combate3D.golpe_ligero(hz))      # 27/12 R2/R5
 			obj.call("push", rumbos.get(id, d), hz.fuerza_golpe * HAZ_PUAS_EMPUJE_PASO, true)      # 26/12: hacia donde iba el tramo que lo tocó
+			obj.set("_empuje_ligero", false)
 
 ## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.
 func _terminar_haz_sostenido(motivo: String) -> void:
@@ -267,4 +286,5 @@ func _soltar() -> void:
 	_preparado = {}
 	if datos.is_empty():
 		return
-	lanzar_ahora(datos, origen, dir, true)
+	if not lanzar_ahora(datos, origen, dir, true):
+		_sujetar_tecla(-1)

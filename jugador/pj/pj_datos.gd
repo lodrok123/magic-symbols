@@ -140,6 +140,8 @@ const CLIPS_DE: Dictionary = {
 	# vuelta) y mano_quemada = la sacudida de mano hecha por código, que Pablo descartó (guerrero: «debe ser una animación de sacudirse el fuego»; arquero: «no parece que se queme», MS-451).
 	"goblin_warrior_chibi": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},
 	"goblin_espadachin": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},
+	"goblin_tapadero": {"hit": "kim_golpe", "mano_quemada": "kim_quemarse"},      # 28/12: el de la tapadera, con cuerpo propio
+	"goblin_hondero": {"attack": "disparohonda", "hit": "kim_golpe", "death": "kim_morir", "mano_quemada": "kim_quemarse"},      # 28/12: modelo de Pablo; la honda va en su esqueleto (herramientas/blender/honda/hondero.py)
 	# El arquero no tiene clips de espada ni de retroceso con esos nombres: dispara con ArcheryShot y retrocede con Walk002.
 	"goblin_archer_chibi": {"attack": "tensarsostenido", "walk_back": "walk002", "idle": "idle002", "mano_quemada": "kim_quemarse"},   # 16/12: mano_quemada = sacudirse el fuego de Kimodo (MS-451)   # 11/12 (MS-356, Pablo: «Sí, Idle 02»): reposo en guardia   # 7/12 (Pablo): dispara con TensarArco sostenido (correcciones_revision_arquero.gd), no con ArcheryShot
 	# Elemental de bosque: su único clip de golpe recibido es el de FUEGO (Meshy «Hit_Fire_Reaction», 4,7 s; el GLB lo trae
@@ -216,6 +218,11 @@ const DESPLAZA_PERMITIDO: Dictionary = {"goblin_asesino": {"attack": 0.5}}
 ## Altura plausible del modelo tal como viene (los GLB de Meshy miden ~1,7): fuera de esto, cm contra m.
 const ALTO_BRUTO: Vector2 = Vector2(0.5, 4.0)
 
+## 28/12: modelos con dedos cuyas manos se cierran y abren en el juego (jugador/puno_goblin_3d.gd).
+const PunoGoblin = preload("res://jugador/puno_goblin_3d.gd")
+
+const CON_PUNO: PackedStringArray = ["goblin_tapadero"]
+
 ## Variantes que comparten GLB: el id del personaje -> el modelo que carga. El equipo (Equipo3D.EQUIPO),
 ## la altura y la postura se buscan por el id del personaje, así que una variante solo cambia lo que lleva.
 const MODELO_DE: Dictionary = {
@@ -232,13 +239,25 @@ const MODELO_DE: Dictionary = {
 	# con las tiras del cuello deformadas) queda como `loberno.glb` solo para compararlo en el laboratorio.
 	# 16/10 (Pablo, Bosque 01) se había elegido `loberno.glb`; 17/10 Pablo dice que es una versión antigua y que el bueno es `emberheart` (Meshy,
 	# esqueleto «Wolf», DIARIO 56): vuelve aquí. `loberno.glb` y `emberstride.glb` quedan sin uso (a borrar por el Pipeline, dueño de arte/modelos).
-	"loberno": "emberheart",
+	# 27/12: loberno nuevo (lobo-zorro, mismo esqueleto y clips). `emberheart.glb` se queda en el repo sin uso en el juego. Ver ALTO_CUERPO y CENTRO_Z.
+	"loberno": "loberno_fraga",
 	# Santa Compaña (9/11): la procesión son VARIOS iguales seguidos y cada uno porta UNA cosa, así que el cuerpo es el mismo
 	# GLB y lo único que cambia es la pieza de Equipo3D.EQUIPO: la cruz de campanillas o la palmatoria con la vela.
 	"santa_compana_cruz": "santa_compana_rig",
 	"santa_compana_vela": "santa_compana_rig",
 	# Sin entrada aquí el id carga el GLB de su mismo nombre.
 }
+
+## 27/12: modelos cuya caja no sirve para medirlos, por GLB (unidades del modelo). El loberno nuevo tiene las orejas más altas (caja de 3,31) y la cola el
+## doble de larga que el anterior, pero el cuerpo mide lo mismo: con estos dos valores sale en el juego a la misma escala (0,75 / 2,925) y sobre su colisión.
+const ALTO_CUERPO: Dictionary = {"loberno_fraga": 2.925}   ## el alto que usa `alto_modelo()` en vez del de la caja
+
+const CENTRO_Z: Dictionary = {"loberno_fraga": 0.0}        ## el punto del modelo (z) que queda sobre la vertical, en vez del centro de la caja
+
+## 27/12 · Ojos con luz propia, por GLB: [color, energía] de la emisión del material «Ojos». Son la firma de la criatura y a distancia de juego miden pocos píxeles.
+## Para la futura mirada paralizante: `pj.set_brillo_ojos(2.5)` (o más, con otro color) al empezar y `pj.set_brillo_ojos()` al acabar. Hasta energía 2,5 no se ha visto halo (medido a 0 / 0,75 / 1,5 / 2,5 en la arena).
+## Ojo: el destello de golpe de Combate3D guarda la emisión y la repone al acabar; si la mirada cambia en medio del destello, volver a llamar al terminar.
+const BRILLO_OJOS: Dictionary = {"loberno_fraga": [Color(1.0, 0.76, 0.16), 1.4]}
 
 var id: String = ""
 

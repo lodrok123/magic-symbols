@@ -1,7 +1,7 @@
 class_name GatipedroEfectos3D
 extends RefCounted
 ## Los dibujos sueltos de las travesuras del Gatipedro (27/12/2026), hechos por código: la gota azul del cuerno, el aro fino del radio,
-## ondas y la neblina violeta del goteo, la lengua y el humo. El agua del estornudo usa la salpicadura de la jugadora (`Vfx3D`). Sin reglas.
+## ondas y la neblina violeta del goteo, la lengua y el humo. El chorro del estornudo y la magia de la pesadilla están en `gatipedro_cintas_3d.gd`. Sin reglas.
 
 const AZUL_GOTA: Color = Color(0.35, 0.75, 1.0)
 const VIOLETA: Color = Color(0.62, 0.45, 0.95)
@@ -69,6 +69,18 @@ static func impacto(padre: Node3D, pos: Vector3, radio: float) -> void:
 		tw.tween_property(mat, "albedo_color:a", 0.0, 0.6).set_ease(Tween.EASE_IN)
 		tw.chain().tween_callback(onda.queue_free)
 	humo(padre, pos + Vector3(0, 0.08, 0), NIEBLA_AZUL)
+
+
+## Una sola onda fina que se abre hasta `radio` (donde cae el chorro del estornudo sin llama).
+static func onda(padre: Node3D, pos: Vector3, radio: float) -> void:
+	var aro: MeshInstance3D = anillo(padre, pos, radio, AGUA_CLARA, 0.45)
+	aro.scale = Vector3(0.1, 0.15, 0.1)
+	if aro.is_inside_tree():
+		var mat: StandardMaterial3D = aro.material_override as StandardMaterial3D
+		var tw := aro.create_tween().set_parallel(true)
+		tw.tween_property(aro, "scale", Vector3(1.0, 0.15, 1.0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(mat, "albedo_color:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
+		tw.chain().tween_callback(aro.queue_free)
 
 
 ## Unas volutas blandas (la misma textura de humo del juego), bajas y casi transparentes.

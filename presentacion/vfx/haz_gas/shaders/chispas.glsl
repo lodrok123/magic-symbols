@@ -5,7 +5,9 @@
 // Diferencia: el escudo es el obstaculo con SDF (esfera, caja o nada); la direccion «(1.2, 0, 0)» de la demo (hacia el lanzador) sale aqui de la boquilla.
 layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 #define CON_SOLIDO
+// 28/12: ESC_K lleva dentro TAPA (chispas más cortas contra un escudo): si cambia gas_comun, este archivo se toca para que Godot lo reimporte.
 #include "gas_comun.glslinc"
+// 29/12/2026 (unión de ramas): en gas_comun.glslinc REAC_OBJ pasa a k5.w y TAPA se queda en k5.z. Esta línea está para que Godot reimporte el archivo.
 
 layout(set = 0, binding = 0) uniform sampler3D vel;
 layout(set = 0, binding = 1, rgba32f) uniform restrict image2D estado;

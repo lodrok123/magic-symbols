@@ -7,6 +7,8 @@ extends Node3D
 ##   · ACECHA: mira a la jugadora. Si la ve en línea libre y a ≤ VISTA_CASILLAS, se prepara.
 ##   · POSE (C25, A5): pezuña y cabeza baja, QUIETO, POSE_S; una línea en el suelo (`AvisoAtaque3D.rectangulo`, ventana de esquiva de 0,25 s del cuerpo a cuerpo).
 ##     Si en ese tiempo aparece una BARRERA NUEVA en su línea, FRENA y no embiste (hay que ponerla cuando ya ha arrancado: la tierra tarda 0,70 s en salir, C18).
+##     27/12 (R4, `Balance.JABALI_CHOCA`): ya no frena: arranca contra ella y CHOCA. La barda aguanta `Balance.JABALI_GOLPES_BARDA` golpes y el choque contra el muro de fuego
+##     cuenta 2 (dos muros la tiran). Una barrera puesta ANTES de la pose sigue haciendo que no embista.
 ##   · EMBISTE en línea recta a VEL_EMBESTIDA hasta la jugadora + PASADA_CASILLAS. Si choca contra algo SÓLIDO (pared, columna, barrera de tierra) queda ATURDIDO ATURDIDO_S;
 ##     si no choca, se para y vuelve a acechar. Sobre suelo MOJADO patina y sigue (hasta PATINA_EXTRA_CASILLAS más): se estrella más lejos de lo que calculaba.
 ##     A la jugadora que pilla la hiere (DANO_EMBESTIDA) y la aparta (la voltereta la libra).
@@ -59,6 +61,7 @@ const RUTA_MODELO: String = "res://arte/modelos/jabali.glb"
 ## 30/11: la barda es de MADERA o de PIEDRA (piezas de Meshy encajadas en el jabalí, herramientas/rig/encajar_barda.py, colgadas de los huesos).
 ## Cada una tiene una debilidad: el 1.er golpe de ese elemento la agrieta (piedra: modelo agrietado; madera: se chamusca) y el
 ## GOLPES_DEBILIDAD-ésimo la tira entera (queda sin armadura, como al último choque). Los demás elementos siguen sin hacerle nada.
+## 27/12 (R4): con `Balance.JABALI_CHOCA` hacen falta `Balance.JABALI_GOLPES_BARDA` (ver `golpes_que_aguanta`).
 static var BARDA_POR_DEFECTO: String = "madera"      # 18/12 (Pablo: «usa la versión con madera para el jabali»): antes «piedra». La de piedra sigue con `barda=piedra`
 static var GOLPES_DEBILIDAD: int = 2
 const DEBILIDAD: Dictionary = {"madera": "fuego", "piedra": "tierra"}
@@ -79,6 +82,7 @@ static var QUEMADO_OSCURO: float = 0.4         ## cuánto oscurece la piel al pr
 ## [hueso, cuánto sube sobre él (u), escala de la lamida]: dos lamidas pequeñas en el lomo
 static var LENGUAS_QUEMADO: Array = [["Torso2", 0.42, 0.30], ["Back", 0.38, 0.24]]
 const VfxPuzle = preload("res://presentacion/vfx_puzle_3d.gd")
+const Balance = preload("res://nucleo/balance_combate.gd")   ## 27/12 (R4)
 const ANCHO_LINEA: float = 0.55               ## media anchura de la línea del suelo y de su golpe
 const RADIO_CUERPO: float = 0.75
 const COLOR_CERDA: Color = Color(0.27, 0.18, 0.12)          ## cerda marrón oscuro
@@ -248,6 +252,8 @@ func _acechar() -> void:
 	_orientar()
 	if not Terreno3D.linea_libre(global_position, j.global_position):
 		return
+	if Balance.JABALI_CHOCA and _barrera_encima() != Vector3.INF:
+		return                                           # 27/12 (R4): una barrera ya puesta entre su centro y el morro tampoco le deja prepararse
 	var libre: float = _libre_hasta(maxf(rel.length() + (PASADA_CASILLAS + PATINA_EXTRA_CASILLAS) * Terreno3D.casilla, 0.0))
 	if libre < rel.length() - 0.3:
 		return                                           # hay algo entre los dos (una barrera ya puesta): no embiste contra lo que ve
@@ -263,8 +269,9 @@ func _acechar() -> void:
 
 
 ## La pose (C25): quieto. Si aparece una barrera NUEVA en su línea (más cerca que lo libre de antes), frena.
+## 27/12 (R4): con `Balance.JABALI_CHOCA` no frena: `_queda_u` (fijado al acechar) llega más allá de ella y `_embestir` choca.
 func _pose() -> void:
-	var libre: float = _libre_hasta(_libre_u + 0.1)
+	var libre: float = _libre_u if Balance.JABALI_CHOCA else _libre_hasta(_libre_u + 0.1)
 	if libre < _libre_u - 0.3 and libre < _queda_u:
 		frenazos += 1
 		_quitar_aviso()
@@ -284,7 +291,24 @@ func _pose() -> void:
 		_cambiar(Fase.EMBISTE)
 
 
+## 27/12 (R4): barrera o muro de fuego entre su centro y el morro, que `_embestir` no mira (empieza en la punta): una levantada pegada a él. INF = nada.
+func _barrera_encima() -> Vector3:
+	var s: float = 0.0
+	while s < RADIO_CUERPO:
+		var p: Vector3 = global_position + dir * s
+		var que: String = _obstaculo(p)
+		if que == "barrera" or que == "fuego":
+			return p
+		s += 0.15
+	return Vector3.INF
+
+
 func _embestir(delta: float) -> void:
+	if Balance.JABALI_CHOCA:
+		var encima: Vector3 = _barrera_encima()
+		if encima != Vector3.INF:
+			_chocar(_obstaculo(encima), encima)
+			return
 	var paso: float = minf(VEL_EMBESTIDA * delta, maxf(_queda_u, 0.0))
 	var sig: Vector3 = global_position + dir * paso
 	var punta: Vector3 = sig + dir * RADIO_CUERPO
@@ -431,7 +455,7 @@ func _chocar(que: String, punto: Vector3) -> void:
 	_temblar(TEMBLOR_CHOQUE)
 	Sensacion3D.golpe_sordo(self)
 	if que == "fuego" and not sin_armadura and String(DEBILIDAD.get(barda, "")) == "fuego":
-		_golpe_debilidad()                               # 19/12: entrar en el muro de fuego chamusca la barda de madera (cuenta como su debilidad)
+		_golpe_debilidad(2 if Balance.JABALI_CHOCA else 1)   # 19/12: entrar en el muro de fuego chamusca la barda de madera. 27/12 (R4): vale 2, así dos muros la tiran
 	if not sin_armadura:
 		placas_rotas = mini(placas_rotas + 1, PLACAS)
 		_pintar_placas()
@@ -479,19 +503,26 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 
 ## La debilidad de su barda: el primer golpe la agrieta, el GOLPES_DEBILIDAD-ésimo la tira entera. Sin daño a la vida.
-func _golpe_debilidad() -> void:
-	golpes_debilidad += 1
+## 27/12 (R4): cuántos golpes de su debilidad aguanta la barda (sin escribir en la estática).
+func golpes_que_aguanta() -> int:
+	return Balance.JABALI_GOLPES_BARDA if Balance.JABALI_CHOCA else GOLPES_DEBILIDAD
+
+
+func _golpe_debilidad(cuanto: int = 1) -> void:
+	golpes_debilidad += cuanto
 	_temblar(TEMBLOR_CHOQUE * 0.5)
-	if golpes_debilidad >= GOLPES_DEBILIDAD:
+	if golpes_debilidad >= golpes_que_aguanta():
 		PlayLog.event("verraco_barda_rota", {"barda": barda, "golpes": golpes_debilidad})
 		placas_rotas = PLACAS
 		_pintar_placas()
 		_soltar_armadura()
 		return
+	var primera: bool = not agrietada                     # 27/12: con más golpes de aguante, la señal sigue saliendo solo la primera vez
 	agrietada = true
 	_pulso_placas(true)
 	PlayLog.event("verraco_agrieta", {"barda": barda})
-	se_agrieta.emit()
+	if primera:
+		se_agrieta.emit()
 
 
 ## Las placas reflejan un golpe bloqueado y vuelven al estado que tenían.

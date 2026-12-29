@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://escenas/atajos_playtest.gd" id="9_atajos"]
+[ext_resource type="Script" path="res://escenas/cebo_prueba.gd" id="10_cebo"]
+
+[node name="PruebaPtCebo" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "PtCebo"
+estilo = "ruinas"
+zona_luz = "ruinas"
+agua_fisica = true
+agua_corre = false
+kit = "ruta_demo:GondCasas"
+ruinas_completas = true
+ruinas_interior = true
+camara_zona_muerta = Vector2(2, 1.4)
+zoom_camara = 18.0
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="AtajosPlaytest" type="Node" parent="."]
+script = ExtResource("9_atajos")
+
+[node name="Cebo" type="Node" parent="."]
+script = ExtResource("10_cebo")

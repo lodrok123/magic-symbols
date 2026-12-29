@@ -4,7 +4,7 @@ extends "res://herramientas/prueba_nivel_ruta.gd"
 ##   2 · se entra con el kit de la ruta (22/12: lo ganado en la cueva, el muro ya viene de allí), sin rebote y con 3 huecos por página;
 ##   3 · los cuatro enemigos añadidos (limos de agua y tierra y el asesino) están montados;
 ##   4 · sin quemar la vereda de zarzas no se pasa de ella (ni a la piedra ni a la salida al Bosque 02) y es ella la que cierra; con las piezas resueltas se llega a cada claro y a la salida;
-##   5 · el cofre de la laxe da el REBOTE y el de la sala de la piedra da oro, poción y gema (el muro ya no está en el nivel).
+##   5 · el cofre de la laxe da el REBOTE y el de la sala de la piedra da oro, raíces y poción (el muro ya no está en el nivel).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_bosque01_prototipo.gd
 ## Con `-- --horneado` prueba el Nivel_Bosque01Prototipo01.tscn, que es el que abre el juego; sin él, las letras. Tiene que dar 0 fallos en los dos.
 ## 22/12/2026: el recorrido se anda con las colisiones de verdad (`prueba_nivel_ruta._andar_fino`), no por casillas: en el horneado la rejilla cierra pasillos por los que se pasa.
@@ -15,7 +15,7 @@ const MOTIVO_A_MANO: String = "retocado a mano (cabecera «GENERADO» pero con a
 const ENEMIGOS_ANADIDOS: int = 4          ## limo de agua x2, limo de tierra y asesino (`enemigo_m1..m4`, 22/12/2026)
 const VEREDA_ANTES := Vector2i(29, 79)     ## la vereda es un pasillo de una casilla con dos setos (29,77 y 29,78): la casilla de antes, viniendo de la entrada…
 const VEREDA_DESPUES := Vector2i(29, 76)   ## …y la de después
-const BOTIN_PIEDRA: Dictionary = {"oro": 40, "pocion": 1, "gema_resina": 1}      ## `da=` de cats5_cofre
+const BOTIN_PIEDRA: Dictionary = {"oro": 20, "raiz": 2, "pocion": 1}      ## `da=` de cats5_cofre
 
 
 func _escenario() -> void:
@@ -34,7 +34,7 @@ func _escenario() -> void:
 	if pz == null:
 		return
 	# 2 · el kit
-	# 22/12/2026 (DECISIONES_VIGENTES, glifos de la ruta): el nivel usa el kit de ruta; el muro se gana en la cueva y llega ya en el libro; el rebote, en el cofre de la laxe.
+	# 22/12/2026 (DECISIONES_VIGENTES, glifos de la ruta): el nivel usa el kit de ruta; el muro llega ya en el libro (27/12: cofre de la cueva, y kit de este nivel por si se salta); el rebote, en el cofre de la laxe.
 	_ok("2 el nivel usa el kit de la ruta", Lanzador3D.progresion_de(maqueta) == Lanzador3D.PREFIJO_RUTA + NIVEL, Lanzador3D.progresion_de(maqueta))
 	_ok("2 se entra con fuego, flecha, haz y muro", Repertoire.element_active("fuego") and Repertoire.sigil_active("flecha") and Repertoire.sigil_active("haz") and Repertoire.sigil_active("muro"),
 		"%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
@@ -85,7 +85,7 @@ func _escenario() -> void:
 	# 6 · la emboscada (playtest 17/12: «no he podido pasar la sala de los goblins»): salen al pasillo a su encuentro, ella entra y la puerta
 	#     no debe cerrarse dejando a uno fuera; caídos todos, la sala se abre.
 	await _emboscada(pz)
-	# 5 · los cofres: la laxe da el rebote; el de la piedra da oro, poción y gema (22/12/2026: ya no da el muro).
+	# 5 · los cofres: la laxe da el rebote; el de la piedra da oro, raíces y poción (22/12: ya no da el muro; 27/12: la gema de fuego se va a la prisión).
 	var c_pie: Node = pz.nodo(_id_pieza("cofre", "cats5_cofre"))
 	var c_reb: Node = pz.nodo(_id_pieza("cofre", "glifo=rebote"))
 	if c_pie != null:
@@ -99,8 +99,8 @@ func _escenario() -> void:
 	var dado: Dictionary = {}
 	for b in (c_pie.get("botin_dado") as Array) if c_pie != null else []:
 		dado[String(b["que"])] = int(b["n"])
-	_ok("5 el cofre de la piedra da oro, poción y gema", dado == BOTIN_PIEDRA, str(dado))
-	_ok("5 el cofre de la piedra no da el muro (ya viene de la cueva) ni el rebote", Repertoire.sigil_active("muro") and not Repertoire.sigil_active("rebote"))
+	_ok("5 el cofre de la piedra da oro, raíces y poción", dado == BOTIN_PIEDRA, str(dado))
+	_ok("5 el cofre de la piedra no da el muro (ya viene en el libro) ni el rebote", Repertoire.sigil_active("muro") and not Repertoire.sigil_active("rebote"))
 	var abre_reb: Variant = c_reb.call("abrir") if c_reb != null else null
 	print("      cofre de la laxe: ", c_reb.name if c_reb != null else "(no está)", " abrir → ", abre_reb, " cerrado ", c_reb.get("es_cerrado") if c_reb != null else "", " oculto ", c_reb.get("es_oculto") if c_reb != null else "")
 	await _esperar_glifo("rebote")

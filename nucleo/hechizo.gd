@@ -112,6 +112,11 @@ static var HAZ_CORTO: bool = false                   ## el interruptor
 static var HAZ_CORTO_FACTOR: float = 0.5             ## multiplica la base, el incremento por ᛁ y el tope del alcance (y `HAZ_SOSTENIDO_MAX`)
 static var HAZ_DANO_SOSTENIDO_S: float = 12.0        ## puntos por segundo que reciben los enemigos dentro del haz mientras se sostiene, con una ᛁ
 static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO de efecto de cada ᛁ de más (`HAZ_CALOR_POR_GLIFO`) en todo lo que el haz acumula al sostenerlo (daño, calor, agua): ×1 · ×1,5 · ×2 (`mult_efecto_haz`)
+## 28/12/2026 (playtest: de 48 chorros solo 2 se sostuvieron, porque se mantiene la tecla desde el principio esperando que el chorro siga; y lo que se veía no calentaba la tapadera). APAGADO DE SERIE:
+## mantener la tecla de la página sostiene el chorro y lo que se ve calienta (ver `Lanzador3D._tecla_sujeta`).
+static var HAZ_MANTENIDO: bool = false               ## el interruptor
+static var HAZ_MANTENIDO_SALE_S: float = 0.35        ## s REALES con la tecla mantenida: el chorro sale solo
+static var HAZ_CALIENTA_S: float = 0.6               ## s de calor que da el chorro recién lanzado sin sostenerlo
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
 const HAZ_DURA_S: float = 0.9                 ## s que se ve el haz (+ `permanencia`)
 ## 6/11/2026 · decisión de Pablo («sí, haz de púas»): elementos SÓLIDOS que SÍ hacen haz con ᛁ. El 29/10 los sólidos quedaron fuera (una ᛁ de tierra o de hielo era un bloque ancho o largo,
@@ -452,17 +457,45 @@ static func es_toque_de(elemento: String, n_glifos: int) -> bool:
 	return n_glifos <= 0 and TOQUE_ELEMENTOS.has(elemento)
 
 
+## 27/12/2026 (MS-1020) · EL TOQUE CON APOYO: fuego o agua cuyos glifos son TODOS de apoyo (no le dan forma) sigue siendo un toque en la casilla de delante, y los glifos lo modifican (antes, con uno solo,
+## salía en la casilla de la jugadora: peor que no poner nada). Interruptor de prototipo, apagado de serie.
+static var TOQUE_CON_APOYO: bool = false
+const GLIFOS_DE_APOYO_TOQUE: PackedStringArray = ["retardo", "permanencia", "raido", "rebote", "buscar"]
+
+
+## 27/12/2026 (MS-1020): ¿un hechizo de este elemento con estos contadores (`Hechizo.glifos`) es un toque con apoyo? Sin glifos NO: eso ya es `es_toque_de`.
+static func es_toque_con_apoyo(elemento_: String, contadores: Dictionary) -> bool:
+	if not TOQUE_CON_APOYO or not TOQUE_ELEMENTOS.has(elemento_):
+		return false
+	var hay: bool = false
+	for g in contadores:
+		if int(contadores[g]) <= 0:
+			continue
+		if not GLIFOS_DE_APOYO_TOQUE.has(String(g)):
+			return false
+		hay = true
+	return hay
+
+
 ## Convierte este hechizo (el de un sello sin glifos) en un toque básico: marca `toque`, lo agranda a `TOQUE_SEMIEJE_CAS` y fija su tinta en `Dano.TINTA_TOQUE`. Devuelve self.
 ## `_derivar` recalcula forma y tamaño relativo con los semiejes nuevos y vuelve a poner la tinta de nivel 0, por eso la tinta se fija DESPUÉS (y `con` ya la conserva).
+## 27/12/2026 (MS-1020): CON glifos de apoyo la tinta es la que ya calculó la receta (el glifo se paga) y el tamaño es el del toque multiplicado por lo que la Carga agrandó la receta. Sin glifos, lo de siempre.
 func como_toque() -> Hechizo:
+	var con_apoyo: bool = not glifos.is_empty() and es_toque_con_apoyo(elemento, glifos)
+	var tinta_receta: float = coste_tinta
 	toque = true
-	semieje_x = TOQUE_SEMIEJE_CAS
-	semieje_y = TOQUE_SEMIEJE_CAS
-	semieje_z = TOQUE_SEMIEJE_CAS
+	if con_apoyo:
+		semieje_x = TOQUE_SEMIEJE_CAS * (semieje_x / Sigils.RADIO_BASE_V2)
+		semieje_y = TOQUE_SEMIEJE_CAS * (semieje_y / Sigils.RADIO_BASE_V2)
+		semieje_z = TOQUE_SEMIEJE_CAS * (semieje_z / Sigils.RADIO_BASE_V2)
+	else:
+		semieje_x = TOQUE_SEMIEJE_CAS
+		semieje_y = TOQUE_SEMIEJE_CAS
+		semieje_z = TOQUE_SEMIEJE_CAS
 	for e in ["x", "y", "z"]:
 		origen["semiejes." + e] = "toque"
 	_derivar()
-	coste_tinta = Dano.TINTA_TOQUE
+	coste_tinta = tinta_receta if con_apoyo else Dano.TINTA_TOQUE
 	return self
 
 ## De dónde viene el valor de cada campo (HC5): "defecto" · "elemento" · "glifo:<nombre>" · "calidad". Los componentes de semiejes llevan «semiejes.x».

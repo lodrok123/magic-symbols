@@ -136,6 +136,8 @@ func _crear(pz: Pieza) -> void:
 			_crear_goblin_coraza(pz)
 		"goblin":
 			_crear_goblin(pz)
+		"hondero":
+			_crear_hondero(pz)
 		"goblin_escudo":
 			_crear_goblin_escudo(pz)
 		"golem":
@@ -781,6 +783,8 @@ func _crear_vigia(pz: Pieza, cont: Node) -> void:
 		return
 	var vg := VigiaPuzle.new()
 	vg.name = pz.id
+	vg.relevo = String(pz.p.get("relevo", ""))     # 28/12: antes de `preparar`, que mira si su flag ya está puesta
+	vg.mundo = mundo
 	vg.preparar(pz.p["de"], String(pz.p.get("flag", "")))
 	vg.puesto = bool(pz.p.get("puesto", false))
 	vg.carga = bool(pz.p.get("carga", false))
@@ -788,10 +792,17 @@ func _crear_vigia(pz: Pieza, cont: Node) -> void:
 	vg.debil = String(pz.p.get("debil", ""))
 	vg.resiste = String(pz.p.get("resiste", ""))
 	vg.aviso.connect(_avisar)
+	vg.repuesto.connect(_cambiar_nodo)
 	cont.add_child(vg)
 	if vg.completo:
 		vg.retirar_enemigos()              # sala ya limpia: no se repuebla al volver (de otro nivel o de una partida guardada)
 	pz.nodo = vg
+
+## G1: una pieza cuyo nodo era `viejo` pasa a ser `nuevo` (el enemigo repuesto), para que las reglas y las pruebas sigan encontrándolo por su id.
+func _cambiar_nodo(viejo: Variant, nuevo: Node) -> void:
+	for pz in _orden:
+		if (pz as Pieza).nodo == viejo:
+			(pz as Pieza).nodo = nuevo
 
 func _crear_cerrojo(pz: Pieza, cont: Node) -> void:
 	if not pz.p.has("celdas"):
@@ -912,6 +923,27 @@ func _crear_goblin(pz: Pieza) -> void:
 		gg.quemando = Combate3D.ARDE_SIEMPRE_MIN_S
 	gg.name = pz.id
 	pz.nodo = gg
+
+## `; pieza <id> hondero x y puestos=x,y+x,y…` · 28/12: el goblin hondero. Como el `goblin`, con su IA encima (enemigos/hondero_ia.gd).
+func _crear_hondero(pz: Pieza) -> void:
+	var cel_h: Vector2i = pz.celda
+	var lz_h: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+	var jug_h: Jugador3D = lz_h.jugador as Jugador3D if lz_h != null else null
+	var gh: Combate3D = null
+	if (mundo as Node3D).has_method("_personaje"):
+		var mod_h: Pj3D = (mundo as Node3D).call("_personaje", ["goblin_hondero"], Terreno3D.centro_de(cel_h, Terreno3D.y_pies(cel_h)))
+		if mod_h != null:
+			var lista_h: Variant = (mundo as Node3D).get("_goblins")
+			if lista_h is Array:
+				(lista_h as Array).append(mod_h)
+			gh = Combate3D.equipar(mod_h, mundo as Node3D, jug_h, lz_h)
+	if gh == null:
+		_avisar_pieza(pz, "el hondero no tiene modelo (goblin_hondero.glb)")
+		return
+	gh.quieto = bool(pz.p.get("quieto", false))
+	(load("res://enemigos/hondero_ia.gd") as GDScript).call("poner", gh, pz.p.get("puestos", [pz.celda]))
+	gh.name = pz.id
+	pz.nodo = gh
 
 func _crear_goblin_escudo(pz: Pieza) -> void:
 	# 21/11: guerrero + Escudo3D, colgado del MUNDO como el gólem (Puzle3D crea sus piezas después de que el Jugador3D equipe los goblins de letra).
@@ -1264,7 +1296,7 @@ func _crear_decorado(pz: Pieza, cont: Node) -> void:
 	var clasicos: PackedStringArray = String((CLAVES["decorado"] as Dictionary)["modelo"]).substr(9).split("|")
 	var dec: Node3D = null
 	var pos_dec: Vector3 = Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda) - 0.02) \
-			+ Vector3(float(pz.p.get("dx", 0.0)), 0.0, float(pz.p.get("dz", 0.0))) * Terreno3D.casilla
+			+ Vector3(float(pz.p.get("dx", 0.0)), float(pz.p.get("dy", 0.0)), float(pz.p.get("dz", 0.0))) * Terreno3D.casilla      # 28/12: `dy` en negativo la HUNDE (nunca se deforma)
 	if modelo_dec != "" and not (modelo_dec in clasicos) and _pieza_arte_existe(modelo_dec):
 		# 7/11: una pieza de arte/piezas fuera de la lista cerrada (las prov_*): la ESCENA tal cual (ya a su medida y con su colision), no la copia normalizada de la maqueta.
 		dec = _colocar_pieza_arte(modelo_dec, cont, pz.id, pos_dec, float(pz.p.get("giro", 0.0)), Vector3.ONE * float(pz.p.get("escala", 1.0)))

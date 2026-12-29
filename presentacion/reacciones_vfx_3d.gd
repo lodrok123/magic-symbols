@@ -137,6 +137,8 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 	fila["tipo"] = tipo
 	if nombre == "aturdido" and nodo != null and nodo.get("elemental") == true:
 		fila["sfx"] = "elemental_aturdido"
+	if nombre == "bloqueado" and nodo != null and nodo.has_method("aviso_bloqueo"):
+		fila.merge(nodo.call("aviso_bloqueo"), true)          # 27/12: la tapadera de metal suena a chapa y pone sus propias chispas
 	if nombre == "prendido" and nodo != null and nodo.get("elemental") == true:
 		# EB03: SonidoElemental controla un solo crepitar para el cuerpo y sus defensas.
 		fila["sfx"] = ""

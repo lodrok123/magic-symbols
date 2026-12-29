@@ -374,7 +374,7 @@ func _salas_del_este() -> void:
 	var faltan: Array = ["cat3_roca", "cat3_reja", "cat3_cofre", "cat14_rg", "cat14_rp", "cat14_rb", "cat14_rj", "cat14_cofre", "cat15_rg", "cat15_rj", "cat15_cofre"].filter(func(i: String) -> bool: return z.nodo(i) == null)
 	_ok("5 están sus piezas", faltan.is_empty(), str(faltan))
 	var c15: Node = z.nodo("cat15_cofre")
-	_ok("5 el cofre de La hondonada es épico y lleva el fragmento de savia", c15 != null and String(c15.get("calidad")) == "epico" and str(c15.get("da")).contains("fragmento_savia") and str(c15.get("da")).contains("60"), str(c15.get("da")) if c15 != null else "falta")
+	_ok("5 el cofre de La hondonada es épico y lleva solo el fragmento de savia", c15 != null and String(c15.get("calidad")) == "epico" and (c15.get("da") as Array).size() == 1 and String((c15.get("da") as Array)[0]["que"]) == "fragmento_savia" and int((c15.get("da") as Array)[0]["n"]) == 1, str(c15.get("da")) if c15 != null else "falta")
 	var cs: Node = z.nodo("b3_cofre_suelo")
 	_ok("5 el cofre de Suelo está en la llegada y el de Carga donde estaba", cs != null and Vector2(cs.get("celda")).distance_to(Vector2(CELDA_DESDE_FRAGA)) <= 5.0 and _celda_de_pieza("b3_cofre_carga") == Vector2i(20, 11))
 

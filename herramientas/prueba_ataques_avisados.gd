@@ -144,11 +144,16 @@ func _caso_guerrero() -> void:
 		return
 	var t_aviso: float = a.t_impacto
 	_ok("1 guerrero: el aviso sale ≥ 0,4 s antes del golpe (%.2f s)" % t_aviso, t_aviso >= AvisoAtaque3D.T_MIN - 0.001)
-	_ok("1 guerrero: es un círculo de radio RANGO_ATAQUE + 0,5 alrededor de él", a.forma == "circulo" and is_equal_approx(a.radio, Combate3D.RANGO_ATAQUE + 0.5)
-		and Vector2(a.centro.x - g.position.x, a.centro.z - g.position.z).length() < 0.05)
+	# 28/12: el del garrote es un círculo ADELANTADO (CORTE_ARMA): el paso por delante de él, más su desvío a la derecha.
+	var ficha: Dictionary = Combate3D.CORTE_ARMA["garrote"]
+	var radio: float = float(ficha["radio"])
+	var f: Vector3 = Vector3(g.mirada.x, 0.0, g.mirada.z).normalized()
+	var cc: Vector3 = g.position + f * (float(ficha["paso"]) + float(ficha["delante"])) + f.cross(Vector3.UP) * float(ficha["lado"])
+	_ok("1 guerrero: es un círculo de radio %.2f adelantado, el de su garrote" % radio, a.forma == "circulo" and is_equal_approx(a.radio, radio)
+		and Vector2(a.centro.x - cc.x, a.centro.z - cc.z).length() < 0.05, "r %.2f · centro %s" % [a.radio, str(a.centro - g.position)])
 	var gp: Vector3 = g.position
-	var malos: int = _discrepancias(a, gp, func(p: Vector3) -> bool: return Vector2(p.x - gp.x, p.z - gp.z).length() <= Combate3D.RANGO_ATAQUE + 0.5,
-		func(p: Vector3) -> float: return Vector2(p.x - gp.x, p.z - gp.z).length() - (Combate3D.RANGO_ATAQUE + 0.5))
+	var malos: int = _discrepancias(a, gp, func(p: Vector3) -> bool: return Vector2(p.x - cc.x, p.z - cc.z).length() <= radio,
+		func(p: Vector3) -> float: return Vector2(p.x - cc.x, p.z - cc.z).length() - radio)
 	_ok("1 guerrero: cubre EXACTAMENTE lo que daña `_conectar` (rejilla de 0,15 u: %d puntos distintos)" % malos, malos == 0)
 	_ok("1 guerrero: cubre la casilla de la jugadora", a.casillas().has(Terreno3D.celda_de(jugador.position)) or a.contiene(jugador.position), str(a.casillas()))
 	var ta: float = a.t

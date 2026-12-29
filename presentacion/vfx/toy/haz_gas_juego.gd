@@ -56,7 +56,7 @@ const ALTO_BLOQUEADA_CAS: float = 1.5          ## altura (casillas) de la caja d
 ## Se apaga con el ajuste `magic_symbols/vfx_haz_gas_reaccion_acotada` = false (todo vuelve a la reacción de siempre). Los pesos son `static var` para afinarlos
 ## desde el lab o una prueba sin tocar el código.
 const AJUSTE_REACCION: String = "magic_symbols/vfx_haz_gas_reaccion_acotada"
-static var REACCION_OBJETO: Dictionary = {"muro": 1.0, "pilar": 0.6, "barrera": 0.7, "escalon": 0.6, "bloque": 0.55, "enemigo": 0.45}
+static var REACCION_OBJETO: Dictionary = {"muro": 1.0, "pilar": 0.6, "barrera": 0.7, "escalon": 0.6, "bloque": 0.55, "enemigo": 0.45, "escudo": 0.25}
 static var REACCION_PEQUENO: float = 0.4               ## el peso de un objeto muy pequeño: el pilar va de aquí a REACCION_OBJETO.pilar según su tamaño real
 static var REACCION_POTENCIA: Array = [0.4, 0.7, 1.0]          ## Dano.LIGERA (1 glifo), MEDIA (2-3), ALTA (4 o más)
 static var REACCION_SOBRECARGA: float = 0.25
@@ -186,6 +186,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 			e["omitidos"] = hz.get("omitidos", {})
 			e["extra"] = hz.get("cuerpos_solidos", [])
 			e["objeto"] = objeto
+			g0.tapa = 1.0 if tope.get("escudo", false) else 0.0
 			g0.reaccion = reac                           # 26/12: es un uniforme: el dominio reutilizado toma la reacción del haz nuevo sin rehacer nada
 			g0.alcance_objeto = alcance
 			g0.chorro(true)
@@ -215,6 +216,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	g.haz_cfg = cfg_de(h, hz, suelo, tope)
 	g.haz_cfg["reaccion"] = reac
 	g.haz_cfg["alcance"] = alcance
+	g.haz_cfg["tapa"] = 1.0 if tope.get("escudo", false) else 0.0
 	if objeto.has("caja"):
 		# 26/12 (tamaño real): el chorro llega hasta tocar el objeto (la lógica lo paró en la cara de su casilla) y el dominio se mide con su alto de verdad
 		g.haz_cfg["dist"] = float(g.haz_cfg["dist"]) + hueco_de(tope, dir, objeto)
@@ -331,6 +333,8 @@ static func tope_de(hz: Dictionary, desde: Vector3, dir: Vector3) -> Dictionary:
 			var p: Vector3 = (ch as Dictionary)["punto"]
 			var tope := {"d": Vector3(p.x - desde.x, 0.0, p.z - desde.z).dot(dir), "punto": p, "normal": (ch as Dictionary)["normal"],
 				"corte": bool((ch as Dictionary).get("corte", false))}          # 26/12: `corte` = lo que para el haz es un ENEMIGO, no un sólido (HechizoVivo.HAZ_CORTA_EN_ENEMIGO)
+			if ch.get("escudo", false):
+				tope.escudo = true                                               # 28/12: lo para un ESCUDO (HechizoVivo.HAZ_CORTA_EN_ESCUDO)
 			if ch.has("cuerpo_id"):
 				tope.cuerpo_id = ch.cuerpo_id
 			return tope
@@ -350,6 +354,8 @@ static func objeto_de(tope: Dictionary, dir: Vector3, suelo: float, mundo: Node 
 	var cas: float = Terreno3D.casilla
 	var p: Vector3 = tope["punto"]
 	var arbol: SceneTree = mundo.get_tree() if mundo != null and mundo.is_inside_tree() else null
+	if bool(tope.get("escudo", false)):
+		return {"tipo": "escudo", "peso": float(REACCION_OBJETO["escudo"])}
 	if bool(tope.get("corte", false)):
 		var masa: float = 1.0
 		var radio_e: float = Combate3D.RADIO_CUERPO_ENEMIGO
@@ -652,7 +658,7 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 			if tope.has("bosque") and tope.bosque.has(c):
 				continue
 			var y1: float
-			if afinar and Terreno3D.en_mapa(c) and Terreno3D.bloqueada(c) and not Terreno3D.cubre_hielo(c):
+			if afinar and Terreno3D.en_mapa(c) and Terreno3D.bloqueada(c) and Terreno3D.letra_de(c) != "~" and not Terreno3D.cubre_hielo(c):      # 29/12 (unión): el agua honda tampoco se mide como sólido
 				if _empujable_en(mundo.get_tree(), Terreno3D.centro_de(c, suelo)) != null:
 					continue                           # un bloque empujable: su caja real va en primitivas_dinamicas
 				var real: Dictionary = solido_real(c, suelo, mundo)
@@ -664,7 +670,7 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 					lo_r.y = suelo - cas
 					_caja(r, inv, (lo_r + hi_r) * 0.5, (hi_r - lo_r) * 0.5, Vector3.RIGHT, Vector3.BACK)
 					continue
-			if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Terreno3D.cubre_hielo(c):
+			if not Terreno3D.en_mapa(c) or (Terreno3D.bloqueada(c) and Terreno3D.letra_de(c) != "~") or Terreno3D.cubre_hielo(c):      # 28/12: el agua honda cierra el paso a pie, no al haz (como `celda_solida`): el chorro no se veía sobre ella
 				y1 = suelo + alto_b
 			else:
 				y1 = Terreno3D.y_pies(c)

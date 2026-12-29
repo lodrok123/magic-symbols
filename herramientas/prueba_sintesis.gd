@@ -282,16 +282,20 @@ func _se_conoce() -> void:
 	_ok("4 siempre: la poción se conoce sin nada", Sintesis.conocidas().has("pocion") and Sintesis.conocidas("hoguera").has("pocion"))
 	_ok("4 siempre no se apunta como descubierta", not Partida.recetas_conocidas.has("pocion") and nuevas.is_empty())
 	# al tener los ingredientes
-	_ok("4 al tener los ingredientes: el bálsamo no se conoce con la bolsa vacía", not Sintesis.conocidas().has("balsamo_protector"))
+	_ok("4 al tener los ingredientes: la savia aislante no se conoce con la bolsa vacía", not Sintesis.conocidas().has("savia_aislante"))
 	e.items = {"colmillo_goblin": 2}                    # tierra 4, proteccion 4
-	_ok("4 con 2 colmillos de goblin el bálsamo aparece (y la savia aislante, que pide lo mismo: 10/11)", Sintesis.conocidas("hoguera").has("balsamo_protector") and nuevas == ["balsamo_protector", "savia_aislante"], str(nuevas))
+	# 27/12/2026: el bálsamo ya no se descubre por los ingredientes (lo enseña su cofre del Bosque 03), aunque la bolsa dé para hacerlo.
+	_ok("4 con 2 colmillos de goblin aparece la savia aislante, y el bálsamo (que es de cofre) no", Sintesis.conocidas("hoguera").has("savia_aislante") and not Sintesis.conocidas().has("balsamo_protector") and nuevas == ["savia_aislante"], str(nuevas))
 	e.items = {}
-	_ok("4 y se queda para siempre (lo descubierto viaja en recetas_conocidas)", Sintesis.conocidas().has("balsamo_protector") and Partida.recetas_conocidas.has("balsamo_protector"))
-	_ok("4 no se avisa dos veces", nuevas.size() == 2)
+	_ok("4 y se queda para siempre (lo descubierto viaja en recetas_conocidas)", Sintesis.conocidas().has("savia_aislante") and Partida.recetas_conocidas.has("savia_aislante"))
+	_ok("4 no se avisa dos veces", nuevas.size() == 1)
 	# flag
 	_ok("4 flag: la poción grande no aparece sin su flag", not Sintesis.conocidas().has("pocion_grande"))
-	Flags.i().poner("bosque1.alquimista.grande")
+	Flags.i().poner("bosqueproto02.cat5.cofre")          # la de su cofre raro (la poza)
 	_ok("4 flag: con la flag aparece (solo en el alquimista)", Sintesis.conocidas("alquimista").has("pocion_grande") and not Sintesis.conocidas("hoguera").has("pocion_grande"))
+	_ok("4 flag: cada flag enseña la suya, no las demás (el bálsamo sigue sin salir)", not Sintesis.conocidas().has("balsamo_protector"))
+	Flags.i().poner("bosquecabana.cat14.cofre")
+	_ok("4 flag: y con la de su cofre aparece el bálsamo", Sintesis.conocidas("hoguera").has("balsamo_protector"))
 	# mejora
 	_ok("4 mejora: Piel de corteza II pide la I", not Sintesis.conocidas().has("defensa_2"))
 	Mejoras.subir("defensa")
@@ -523,7 +527,8 @@ func _guardado() -> void:
 	Mejoras.subir("frascos_tinta")
 	Mejoras.subir("tinta_frasco")
 	e.items = {"colmillo_goblin": 2}
-	Sintesis.conocidas()                                 # descubre el bálsamo (por los ingredientes) y las que piden una mejora ya subida (II, III...)
+	Flags.i().poner("bosquecabana.cat14.cofre")          # 27/12/2026: el cofre que enseña el bálsamo
+	Sintesis.conocidas()                                 # descubre el bálsamo (por la flag de su cofre) y las que piden una mejora ya subida (II, III...)
 	var conocidas_antes: Array = Partida.recetas_conocidas.duplicate()
 	_ok("10 antes de guardar: capacidad 14, vida 140, libro de 2 glifos (máx(2, 1 + 1 engarce)), 4 frascos", e.capacidad == 14 and is_equal_approx(e.vida_max, 140.0) and Repertoire.max_sigils_per_page == 2 and Tinta.frascos_max() == 4
 		and conocidas_antes.has("balsamo_protector") and conocidas_antes.has("defensa_2") and not conocidas_antes.has("pocion"), "%d %s" % [e.capacidad, str(conocidas_antes)])

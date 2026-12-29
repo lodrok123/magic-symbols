@@ -16,6 +16,14 @@ const MEZCLAS: Dictionary = {
 	"saquito_vendaval": {"esporas": 2, "pluma": 1},
 	"semilla_imantada": {"raiz_magnetica": 1, "cristal_cargado": 1},
 }
+## 27/12/2026: estas cinco ya no se descubren por tener los ingredientes: las enseña un cofre raro (su flag en `se_conoce`).
+const DE_COFRE: Dictionary = {
+	"bulbo_luz": "cueva_terrafina.cats10.cofre",
+	"bomba_resina": "bosque01prototipo01.cats10.lugar.premio",
+	"bomba_humo": "bosque01prototipo01.cats9.cofre",
+	"tarro_baba": "gondprision.gt_cocinas.cofre",
+	"cebo_miel": "bosqueproto02.cat2.lugar.cofre",
+}
 const NUEVAS: Array[String] = ["odre_rocio", "piedra_repique", "ovillo_raices", "saquito_vendaval", "semilla_imantada"]
 var _fallos: int = 0
 
@@ -34,6 +42,7 @@ func _initialize() -> void:
 			var id: String = String(clave)
 			var mezcla: Dictionary = MEZCLAS[id]
 			Estado.nuevo()
+			Flags.nuevo()
 			Partida.recetas_conocidas = []
 			var e: Estado = Estado.i()
 			e.capacidad = 24
@@ -43,6 +52,9 @@ func _initialize() -> void:
 				e.agregar(String(ingrediente), int(mezcla[ingrediente]))
 			e.agregar("baya", 1) # Testigo ajeno a la mezcla: no debe consumirse.
 			var antes: Dictionary = e.items.duplicate()
+			if DE_COFRE.has(id):
+				_ok(id + ": con los ingredientes y sin abrir su cofre no se descubre", not Sintesis.conocidas(lugar).has(id))
+				Flags.i().poner(String(DE_COFRE[id]))
 			_ok(id + ": se descubre en " + lugar, Sintesis.conocidas(lugar).has(id))
 			_ok(id + ": mezcla propuesta válida", bool(Sintesis.puede(id, mezcla, lugar)["ok"]))
 			_ok(id + ": sugerencia válida", bool(Sintesis.puede(id, Sintesis.sugerir(id), lugar)["ok"]))

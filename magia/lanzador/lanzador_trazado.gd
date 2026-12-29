@@ -284,7 +284,9 @@ func _golpear(obj: Node, rune: RuneData, dir: Vector3, punto: Vector3, nivel: in
 		punto = obj.call("punto_activacion")
 	var empuje: Dictionary = empuje_de_golpe(obj, rune, dir, punto, atrae, desde, hechizo)
 	if not empuje.is_empty():
+		obj.set("_empuje_ligero", Combate3D.golpe_ligero(hechizo))      # 27/12 R2/R5: solo lo leen los enemigos
 		obj.call("push", empuje["dir"], empuje["fuerza"])
+		obj.set("_empuje_ligero", false)
 	var sopla: bool = Materia.sopla(Materia.de(hechizo if hechizo != null else rune))
 	if not obj.has_method("on_spell_hit"):
 		if sopla and not empuje.is_empty():

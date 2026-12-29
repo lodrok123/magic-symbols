@@ -223,7 +223,11 @@
     "var:losa_montada",
     "var:_puas_tierra",
     "const:PUAS_PESAN_MIN_S",
-    "const:GeometriaV2"
+    "const:GeometriaV2",
+    "static var:POSICION_SOBRE_CORNISA",
+    "var:_tecla_sujeta",
+    "var:_tecla_vista",
+    "const:DIBUJO_FINAL_MANTENIDO_S"
    ]
   },
   {
@@ -521,7 +525,10 @@
     "func:_quitar_casillas_posicion",
     "func:posicion_prevision_casteo",
     "func:_mostrar_prevision_casteo",
-    "func:_pintar_previsualizacion"
+    "func:_pintar_previsualizacion",
+    "func:_sujetar_tecla",
+    "func:_es_pagina_de_haz",
+    "func:_vigilar_tecla_sujeta"
    ]
   }
  ]

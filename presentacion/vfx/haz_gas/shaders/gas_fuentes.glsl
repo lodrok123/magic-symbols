@@ -6,6 +6,7 @@
 layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
 #define CON_SOLIDO
 #include "gas_comun.glslinc"
+// 29/12/2026 (unión de ramas): en gas_comun.glslinc REAC_OBJ pasa a k5.w y TAPA se queda en k5.z. Esta línea está para que Godot reimporte el archivo.
 
 layout(set = 0, binding = 0) uniform sampler3D gas_in;
 layout(set = 0, binding = 1) uniform sampler3D vel;
@@ -144,6 +145,11 @@ void main() {
 
 	vec3 n;
 	float keep = fuera_obst(obst_sd(w, n)) * esponja(uvw);
+	// 28/12 (TAPA): pasada la cara del escudo no hay llama ni hollin (la lógica para el haz a un palmo del centro del cuerpo: la cara del escudo queda ~0,5 M antes de `contacto`)
+	float tras = max(smoothstep(-0.5 * ESC_M, 0.0, dot(off, hz.dir)), smoothstep(0.55 * ESC_M, 1.15 * ESC_M, length(off - hz.dir * dot(off, hz.dir)))) * TAPA;      // ni se abre en seta por delante: tapaba al goblin
+	T *= 1.0 - tras;
+	fuel *= 1.0 - tras;
+	soot *= 1.0 - tras;
 	vec4 o = vec4(T, soot, dust, fuel) * keep;
 	imageStore(gas_out, c, vec4(min(o.xyz, vec3(4.0)), min(o.w, 1.0)));
 }

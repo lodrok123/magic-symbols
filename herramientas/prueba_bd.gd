@@ -159,8 +159,8 @@ func _recetas_y_botin() -> void:
 				botin_mal.append("%s: %s peso/min/max" % [tabla, o])
 			if String(f.get("independiente", "")) not in ["", "si"]:
 				botin_mal.append("%s: %s independiente «%s»" % [tabla, o, f.get("independiente", "")])
-	# 27/12/2026, al fusionar las dos ramas: 72 filas = 73 con el druida, menos el engarce del Elemental que quitó la otra rama.
-	_ok("3 botin_tablas: cada objeto existe o es `nada`, peso > 0 (probabilidad <= 1 si es independiente) y min <= max (%d filas de 23 tablas; 11/11: + loberno, canouro, gota del chamán, cofre pequeño e ingredientes de jarrón; 27/12: + druida, al que pasan antídoto y gota)" % n_filas, botin_mal.is_empty() and n_filas == 72, str(botin_mal) + " " + str(n_filas))
+	# 29/12/2026, al unir las dos ramas: 73 filas, porque el engarce del Xigantón volvió a su tabla el 28/12 (la unión del 27/12 contaba 72 sin él).
+	_ok("3 botin_tablas: cada objeto existe o es `nada`, peso > 0 (probabilidad <= 1 si es independiente) y min <= max (%d filas de 23 tablas; 11/11: + loberno, canouro, gota del chamán, cofre pequeño e ingredientes de jarrón; 27/12: + druida, al que pasan antídoto y gota)" % n_filas, botin_mal.is_empty() and n_filas == 73, str(botin_mal) + " " + str(n_filas))
 
 
 func _compatibilidad() -> void:

@@ -21,6 +21,9 @@ const TOPES: Dictionary = {
 
 static var nivel: int = ALTA
 static var silencio: bool = false
+## 28/12 (estornudo del Gatipedro): no se enseñan bocanadas de vapor ni ceniza (allí sale un hilo de humo). Apagado de serie: quien lo
+## enciende lo restaura en la misma llamada. Sin nube tampoco hay cobertura de vapor (`humear` en `mundo/quimica_agua_3d.gd`): lo que no se ve no tapa.
+static var sin_vapor: bool = false
 static var pedidas: Dictionary = {}        ## categoría -> avisos pedidos
 static var emitidas: Dictionary = {}       ## categoría -> avisos que se han enseñado
 static var descartadas: Dictionary = {}    ## categoría -> avisos que no (tope o silencio)
@@ -37,7 +40,7 @@ static func permite(categoria: String) -> bool:
 	pedidas[categoria] = int(pedidas.get(categoria, 0)) + 1
 	var tope: int = int((TOPES[categoria] as Array)[nivel]) if TOPES.has(categoria) else 1 << 30
 	var n: int = int(_usadas.get(categoria, 0))
-	if n >= tope or (silencio and categoria == "sonido"):
+	if n >= tope or (silencio and categoria == "sonido") or (sin_vapor and (categoria == "vapor" or categoria == "ceniza")):
 		descartadas[categoria] = int(descartadas.get(categoria, 0)) + 1
 		return false
 	_usadas[categoria] = n + 1
@@ -68,4 +71,5 @@ static func vaciar() -> void:
 static func restaurar() -> void:
 	nivel = ALTA
 	silencio = false
+	sin_vapor = false
 	vaciar()

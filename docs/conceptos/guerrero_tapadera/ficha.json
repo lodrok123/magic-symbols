@@ -1,0 +1,30 @@
+{
+  "tema": "guerrero_tapadera",
+  "lamina": "3.webp",
+  "fondo": "auto",
+  "colores": {
+    "piel": [900, 160, 945, 180],
+    "piel_brazo": [1040, 352, 1062, 372],
+    "rapado": [1440, 190, 1500, 230],
+    "pelo": [900, 108, 940, 128],
+    "ceja": [872, 200, 890, 210],
+    "chaleco": [905, 418, 940, 438],
+    "chaleco_canto": [1425, 524, 1445, 532],
+    "camisa": [1020, 322, 1034, 334],
+    "pantalon": [862, 580, 892, 606],
+    "parche_ocre": [975, 405, 1000, 430],
+    "parche_verde": [1025, 565, 1045, 585],
+    "cuerda": [850, 456, 880, 466],
+    "cuero": [1085, 420, 1110, 435],
+    "venda": [820, 668, 870, 685],
+    "hoja": [85, 365, 105, 390]
+  },
+  "vistas": {
+    "frente": {"caja": [650, 70, 1200, 815], "tipo": "orto", "azimut": 0, "elevacion": 5,
+      "px_por_unidad": 414, "ancla_px": [921, 787], "ancla_3d": [0, 0, 0]},
+    "espalda": {"caja": [1215, 70, 1730, 815], "tipo": "orto", "azimut": 180, "elevacion": 5,
+      "px_por_unidad": 414, "ancla_px": [1472, 788], "ancla_3d": [0, 0, 0]},
+    "cara": {"caja": [670, 75, 1175, 320], "tipo": "orto", "azimut": 0, "elevacion": 5, "detalle": true,
+      "px_por_unidad": 414, "ancla_px": [921, 787], "ancla_3d": [0, 0, 0]}
+  }
+}

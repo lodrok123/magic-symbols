@@ -42,6 +42,7 @@ func cargar(p_id: String) -> bool:
 	add_child(_modelo)
 	_apoyar_en_el_suelo(_modelo)
 	_preparar_materiales(_modelo)
+	set_brillo_ojos()
 	_relajar_manos()     # antes de traducir los clips: ClipsFamilia lee el reposo de los dedos (no tienen pista) y así los deja en todos los clips
 
 	var aps: Array[Node] = _modelo.find_children("*", "AnimationPlayer", true, false)
@@ -93,6 +94,8 @@ func cargar(p_id: String) -> bool:
 		pelo.preparar(sk_pelo, casteo_libro_activo)
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
+	if CON_PUNO.has(id):
+		_poner_punos()
 	if id == "jugadora_base":
 		_ajustar_resguardo(true)
 	for prenda in (ROPA_FIJA.get(id, []) as Array):

@@ -19,6 +19,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var recorridas: Array = []
 	var lineas: Array = []
 	var largo: float = 0.0
+	var hundidas: Array = []                                # 28/12: el pozo que cruza el haz (todos sus tramos y copias) recibe el agua UNA vez
 	for i in range(n_copias):
 		var salida: Dictionary = salida_de_copia(h, i, n_copias, Vector3(dir.x, 0.0, dir.z))
 		var o: Vector3 = origen + (salida["desvio"] as Vector3)
@@ -27,7 +28,8 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		var d: Vector3 = salida["dir"]
 		# Como las flechas de un abanico, cada copia golpea por su cuenta; los tramos de una misma copia, una sola vez a cada uno.
 		_haz_cadena = {"tocados": tocados if paso_sostenido or n_copias == 1 else {}, "celdas": marcadas, "rumbos": rumbos, "lanzador": Terreno3D.celda_de(origen), "vistas": {}, "tramo": 0,
-			"principal": i == 0, "linea": PackedVector3Array(), "largo": 0.0, "antes": antes, "tapados": tapados, "alcanzados": alcanzados, "varios": saltos > 0 or n_copias > 1}
+			"principal": i == 0, "linea": PackedVector3Array(), "largo": 0.0, "antes": antes, "tapados": tapados, "alcanzados": alcanzados, "varios": saltos > 0 or n_copias > 1,
+			"hundidas": hundidas}
 		for salto in range(saltos + 1):
 			_haz_cadena["tramo"] = salto
 			_haz_cadena["quedan"] = saltos - salto
@@ -57,6 +59,8 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		if i == 0:
 			largo = float(_haz_cadena["largo"])
 	_celdas_volumen = recorridas
+	if not hundidas.is_empty():
+		echar_en_pozo(hundidas, _agua_por_tinta())       # 23/12: el haz suelto también deja agua en el pozo que cruza (sostenido, sigue echando `HAZ_AGUA_U3_S`: `Lanzador3D._llenar_con_haz`)
 	if seco:
 		prevision["haz"] = lineas[0]
 		prevision["hazes"] = lineas
@@ -257,7 +261,7 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 				cortes.append(fin2)
 	golpes_camino = golpes_total
 	var largo: float = o2.distance_to(fin2)
-	if normal_fin != Vector3.ZERO and cortes.is_empty():
+	if normal_fin != Vector3.ZERO and cortes.is_empty() and unico == null:      # 28/12: el que se para en un enemigo no rebota, aunque el enemigo esté pegado a la pared
 		_haz_choque = {"p": fin2, "n": normal_fin}
 	var sigue: bool = not _haz_choque.is_empty() and int(_haz_cadena["quedan"]) > 0
 	_celdas_volumen = celdas
@@ -313,6 +317,8 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 		"elevacion": h.elevacion, "separacion": h.separacion, "dispersion": h.dispersion, "gravedad": h.gravedad,
 		"haz": {"desde": mano, "hasta": punta, "ancho": Hechizo.HAZ_ANCHO * cas, "alcance": h.alcance_haz, "largo": o2.distance_to(fin_vis),
 			"choques": _haz_choques(topes, golpes_total, o2, d2, mano.y, cortes, escudado)}}
+	if h.rebotes > 0 and HAZ_HEREDA_GLIFOS:
+		volumen["haz"]["tramo"] = int(_haz_cadena["tramo"])      # 28/12: el dibujo no repite en la pared lo que es de la mano (boquilla y carga)
 	if not bosque.is_empty():
 		var hz: Dictionary = volumen.haz
 		for cm in celdas_matas:
@@ -388,10 +394,9 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 		_haz_antorchas_pared(ctx)
 	_materia_haz(ctx)
 	if not seco and not paso_sostenido and estado == "liquido":
-		# 23/12: el haz suelto también deja agua en el pozo que cruza (sostenido, sigue echando `HAZ_AGUA_U3_S`: `Lanzador3D._llenar_con_haz`).
-		var hundidas: Array = celdas.filter(func(c: Variant) -> bool: return Terreno3D.es_hueco_cauce(c as Vector2i))
-		if not hundidas.is_empty():
-			echar_en_pozo(hundidas, _agua_por_tinta())
+		for c in celdas:                                     # lo hundido que cruza cada tramo se echa de una vez al final (`_materializar_haz`)
+			if Terreno3D.es_hueco_cauce(c as Vector2i) and not (_haz_cadena["hundidas"] as Array).has(c):
+				(_haz_cadena["hundidas"] as Array).append(c)
 	if not seco and elemento == "tierra" and lanz != null:
 		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
 		_haz_empuja_rocas(c0, d2, o2, corte_escudo_m)
@@ -461,7 +466,7 @@ func _haz_choques(topes: Array, golpes: Array, o2: Vector2, d2: Vector2, y: floa
 		res.append({"punto": Vector3(fin.x, y, fin.y), "normal": n, "tipo": "muro"})
 	for ct in cortes:
 		# 21/11: el haz cortado en un enemigo dibuja su impacto como contra un tope («muro»: corta el dibujo), de cara al lanzador, y la marca `corte` lo distingue de un muro de verdad (el hielo pone ahí su corona)
-		res.append({"punto": Vector3((ct as Vector2).x, y, (ct as Vector2).y), "normal": Vector3(-d2.x, 0.0, -d2.y), "tipo": "muro", "corte": true})
+		res.append({"punto": Vector3((ct as Vector2).x, y, (ct as Vector2).y), "normal": Vector3(-d2.x, 0.0, -d2.y), "tipo": "muro", "corte": true, "escudo": escudado != null})      # 28/12: `escudo` = la llama no pasa de su cara (solo dibujo)
 	var cruzados: Array = []
 	var vistos: Dictionary = {}
 	for gp in golpes:

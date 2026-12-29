@@ -111,7 +111,7 @@ const ESTORNUDO_MOJA_MID_S: float = 4.0
 # --- Falsa pesadilla ---
 const PESADILLA_SEPARACION_GRADOS: float = 90.0  ## las dos huidas, como mínimo así de separadas
 const PESADILLA_VEL: float = 2.6
-const PESADILLA_ALFA: float = 0.55               ## transparencia de la copia mientras dura…
+const PESADILLA_ALFA: float = 0.96                ## opacidad de la copia mientras dura…
 const PESADILLA_ATENUA_S: float = 1.0            ## …y en el último segundo se desvanece
 
 # --- Sal ---

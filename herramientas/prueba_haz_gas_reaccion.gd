@@ -225,8 +225,14 @@ func _ubo() -> void:
 		"%d floats · %.2f %.2f %.2f" % [p1.size(), p1[65], p2[65], p3[65]])
 	g.alcance_objeto = 1.5
 	var p4: PackedFloat32Array = g.parametros_gpu(0.0)
-	_ok("12b el alcance del objeto va en k5.z, en unidades del dominio (0 de serie = sin límite)",
-		is_zero_approx(p1[66]) and is_equal_approx(p4[66], 1.5 / g.metros_por_unidad), "%.3f → %.3f" % [p1[66], p4[66]])
+	# 29/12/2026 (unión de ramas): el alcance iba en k5.z, el mismo sitio que la tapa del 28/12. Ahora cada uno tiene el suyo y no se pisan.
+	_ok("12b el alcance del objeto va en k5.w, en unidades del dominio (0 de serie = sin límite)",
+		is_zero_approx(p1[67]) and is_equal_approx(p4[67], 1.5 / g.metros_por_unidad), "%.3f → %.3f" % [p1[67], p4[67]])
+	g.tapa = 1.0
+	var p5: PackedFloat32Array = g.parametros_gpu(0.0)
+	_ok("12c la tapa (escudo) va en k5.z y el alcance no la mueve (0 de serie = sin escudo)",
+		is_zero_approx(p1[66]) and is_zero_approx(p4[66]) and is_equal_approx(p5[66], 1.0) and is_equal_approx(p5[67], p4[67]),
+		"tapa %.1f → %.1f → %.1f · alcance con tapa %.3f" % [p1[66], p4[66], p5[66], p5[67]])
 	g.free()
 
 

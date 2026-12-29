@@ -7,6 +7,7 @@ extends RefCounted
 const F := preload("res://enemigos/gatipedro/gatipedro_fichas.gd")
 const QUIMICA := preload("res://mundo/quimica_entorno_3d.gd")
 const AGUA: RuneData = preload("res://nucleo/water_rune.tres")
+const CINTAS := preload("res://presentacion/gatipedro_cintas_3d.gd")
 
 var g: Gatopedro3D = null
 var copia: GatipedroCopia = null
@@ -84,8 +85,13 @@ func al_pose(secuencia: String, pose: Dictionary) -> void:
 		"estornudo":
 			if ev == "emite":
 				_estornudar()
+			elif ev == "alivio" and g.mundo != null and g.mundo.is_inside_tree():
+				var frente := Vector3(g.mirada.x, 0.0, g.mirada.z).normalized()
+				CINTAS.sacudida(g.mundo, punta_cuerno() + Vector3(0.0, -0.12, 0.0) + frente * 0.15, frente, Terreno3D.y_superficie(g.position))
 		"pesadilla":
-			if ev == "separa":
+			if ev == "eriza" and g.mundo != null and g.mundo.is_inside_tree():
+				CINTAS.volutas(g.mundo, g.position, g.mirada)
+			elif ev == "separa":
 				_separar()
 
 
@@ -95,6 +101,10 @@ func al_terminar(secuencia: String) -> void:
 
 
 ## La punta del cuerno: el punto del meta respecto al hueso `Head`; sin él, delante y encima de la cabeza.
+## El cuerno se mueve en bloque con la frente, que mezcla cabeza y cuello (`PESOS_CUERNO` en `herramientas/blender/gatipedro/comun.py`):
+## calcular su punta solo con `Head` la deja fuera de sitio.
+const PESOS_PUNTA: Dictionary = {"Head": 0.43, "Neck3": 0.33, "Neck2": 0.16, "Neck1": 0.08}
+
 func punta_cuerno() -> Vector3:
 	var local: Variant = F.punta_cuerno()
 	if local is Vector3 and g.pj != null and g.pj.is_inside_tree():
@@ -103,7 +113,14 @@ func punta_cuerno() -> Vector3:
 			var sk: Skeleton3D = sks[0] as Skeleton3D
 			var i: int = sk.find_bone("Head")
 			if i >= 0:
-				return sk.global_transform * (sk.get_bone_global_pose(i) * (local as Vector3))
+				var reposo: Vector3 = sk.get_bone_global_rest(i) * (local as Vector3)
+				var p := Vector3.ZERO
+				for hueso in PESOS_PUNTA:
+					var b: int = sk.find_bone(hueso)
+					if b < 0:
+						return sk.global_transform * (sk.get_bone_global_pose(i) * (local as Vector3))
+					p += float(PESOS_PUNTA[hueso]) * (sk.get_bone_global_pose(b) * (sk.get_bone_global_rest(b).affine_inverse() * reposo))
+				return sk.global_transform * p
 	var frente := Vector3(g.mirada.x, 0.0, g.mirada.z).normalized()
 	return g.position + frente * 0.4 + Vector3(0.0, 0.78, 0.0)
 
@@ -387,6 +404,17 @@ func cono(dir: Vector3) -> Array:
 	return r
 
 
+## Lo que arde dentro de `celdas` (braseros, fogatas, setos, cajas), lo más cercano primero.
+func _ardiendo_en(celdas: Array) -> Array:
+	var r: Array = []
+	for grupo in [Reactivo3D.GRUPO_REACTIVO, "reactivo3d"]:
+		for n in g.get_tree().get_nodes_in_group(grupo):
+			if n is Node3D and n.has_method("esta_ardiendo") and not r.has(n) and n.esta_ardiendo() and celdas.has(Terreno3D.celda_de((n as Node3D).global_position)):
+				r.append(n)
+	r.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(g.position) < b.global_position.distance_squared_to(g.position))
+	return r
+
+
 func _arde_en(c: Vector2i) -> bool:
 	for n in g.get_tree().get_nodes_in_group(Reactivo3D.GRUPO_REACTIVO):
 		var o: Reactivo3D = n as Reactivo3D
@@ -399,20 +427,34 @@ func _estornudar() -> void:
 	g.agua -= F.ESTORNUDO_COSTE_AGUA
 	celdas_cono = cono(_eje)
 	var hechizo: Hechizo = Hechizo.construir(AGUA, {})
-	var fx: Vfx3D = g.lanz.fx if g.lanz != null and is_instance_valid(g.lanz) else null
+	var ardian: Array = _ardiendo_en(celdas_cono)          # antes de mojar: hacia allí va el chorro
+	var suelo: float = Terreno3D.y_superficie(g.position)
+	var destino: Vector3 = g.position + _eje * F.ESTORNUDO_ALCANCE * 0.85
+	destino.y = Terreno3D.y_superficie(destino) + 0.06
+	if not ardian.is_empty():
+		var llama: Node3D = ardian[0]
+		destino = llama.call("punto_activacion") if llama.has_method("punto_activacion") else llama.global_position + Vector3(0.0, 0.3, 0.0)
+	# 28/12: donde el gato apaga una llama no salen las bocanadas de vapor del juego, sino UN hilo de humo (solo se ve; lo que moja no cambia).
+	var antes: bool = CalidadPresentacion.sin_vapor
+	CalidadPresentacion.sin_vapor = true
 	for c in celdas_cono:
 		if Terreno3D.estados != null:
 			Terreno3D.estados.aplicar(c, "agua")
-		if fx != null:
-			fx.salpicadura(Terreno3D.centro_de(c, Terreno3D.y_pies(c)), 0.55)
 	QUIMICA.mojar(g.get_tree(), celdas_cono, g.position, AGUA, hechizo, g)
-	if fx != null:
-		# El chorro sale de la base delantera del cuerno (la punta curva hacia atrás) con la dirección a la llama, no con la del hueso.
-		var base: Vector3 = g.position + _eje * 0.3 + Vector3(0.0, 0.65, 0.0)
-		for i in range(1, 6):
-			var k: float = float(i) / 5.0
-			var p: Vector3 = base + _eje * F.ESTORNUDO_ALCANCE * 0.8 * k
-			fx.salpicadura(Vector3(p.x, lerpf(base.y, g.position.y, k * k), p.z), 0.25 + 0.35 * k)
+	CalidadPresentacion.sin_vapor = antes
+	if g.mundo != null and g.mundo.is_inside_tree():
+		CINTAS.chorro(g.mundo, punta_cuerno, destino, suelo)
+		if ardian.is_empty():
+			GatipedroEfectos3D.onda(g.mundo, destino, 0.55)
+		var hilo: bool = false
+		for o in ardian:
+			if not is_instance_valid(o) or o.esta_ardiendo():
+				continue
+			for h in (o as Node).find_children("HumoFinal", "", true, false):
+				h.queue_free()                              # la llama que muere soltaba además sus bocanadas pardas
+			if not hilo:
+				hilo = true
+				CINTAS.hilo_humo(g.mundo, destino)
 	if g._hay_mid():
 		var v: Vector3 = g.jugador.position - g.position
 		v.y = 0.0

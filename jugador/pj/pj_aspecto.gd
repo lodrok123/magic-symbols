@@ -2,6 +2,9 @@
 # Pj3D · aspecto: materiales de juguete, luz, rim, silueta y sombra de contacto; apoyo en el suelo, alto y escala del modelo.
 extends "res://jugador/pj/pj_clips.gd"
 
+## Sombra de contacto propia, por GLB: [ancho, largo en unidades del modelo, opacidad]. El loberno es alargado y sus calcetines oscuros necesitan asiento contra la hierba.
+const SOMBRA_PROPIA: Dictionary = {"loberno_fraga": [2.1, 4.0, 0.55]}
+
 # --- V5 «personajes juguete» (docs/PLAN_EOW_VISUAL.md): rim de color, silueta tras paredes y sombra de contacto ---
 ## Interruptores (static var para poder apagarlos desde una prueba o una captura «antes» sin tocar el código). Cada cosa se apaga sola.
 static var rim_activo: bool = true                 ## el fresnel de color en el borde (MaterialPersonaje3D.rim)
@@ -74,7 +77,8 @@ func _crear_sombra() -> void:
 	if not sombra_contacto_activa:
 		return
 	var d: float = alto_modelo() * SOMBRA_DIAMETRO_ALTURAS
-	_sombra = SombraContacto3D.poner(self, d, d, 0.02, SOMBRA_ALFA)
+	var propia: Array = SOMBRA_PROPIA.get(glb_de(id), [d, d, SOMBRA_ALFA])
+	_sombra = SombraContacto3D.poner(self, float(propia[0]), float(propia[1]), 0.02, float(propia[2]))
 
 ## Quita la sombra de contacto (el personaje muere, se hunde o desaparece).
 func apagar_sombra() -> void:
@@ -121,7 +125,7 @@ func _apoyar_en_el_suelo(modelo: Node3D) -> void:
 	if _caja_vacia:
 		return
 	var cx: float = _caja.position.x + _caja.size.x * 0.5
-	var cz: float = _caja.position.z + _caja.size.z * 0.5
+	var cz: float = float(CENTRO_Z.get(glb_de(id), _caja.position.z + _caja.size.z * 0.5))
 	modelo.position -= Vector3(cx, _caja.position.y, cz)
 
 func _acumular_caja(n: Node, acum: Transform3D) -> void:
@@ -200,14 +204,14 @@ func _marcar_equipo() -> void:
 		_pintar_equipo_sumicio()
 
 ## Índices del shader de MaterialPersonaje3D. El mismo modelo puede aparecer como NPC. 0 = sin repintar: el asesino (26/12) ya trae los colores de su lámina.
-const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_archer_chibi": 3, "goblin_asesino": 0, "goblin_chaman": 5}
+const SUMICIOS := {"goblin_warrior_chibi": 1, "goblin_espadachin": 2, "goblin_tapadero": 0, "goblin_hondero": 0, "goblin_archer_chibi": 3, "goblin_asesino": 0, "goblin_chaman": 5}
 
 func _pintar_equipo_sumicio() -> void:
 	var enemigo := rol_visual == "enemigo"
 	for pieza in _equipo:
 		var tipo := str(pieza.get_meta("equipo_id", ""))
-		if tipo.begins_with("daga_asesino"):
-			continue                    # 26/12: traen su propio atlas y el verde del veneno; el tinte de Sumicio los apagaba
+		if tipo.begins_with("daga_asesino") or tipo == "espada_mellada":
+			continue                    # 26/12: traen su propio atlas y el verde del veneno; el tinte de Sumicio los apagaba. 28/12: la mellada, igual
 		if tipo == "espada_goblin":
 			pieza.rotation_degrees = Equipo3D.GARROTE_GIRO_GUERRERO_REVISION if enemigo else Equipo3D.GARROTE_GIRO
 		var mallas := pieza.find_children("*", "MeshInstance3D", true, false)
@@ -291,7 +295,27 @@ func _intensidad_rim() -> float:
 func alto_modelo() -> float:
 	if _caja_vacia or _caja.size.y <= 0.0001:
 		return 1.7
-	return _caja.size.y + _cambio_por_proporcion()
+	return float(ALTO_CUERPO.get(glb_de(id), _caja.size.y)) + _cambio_por_proporcion()
+
+## El material «Ojos» del modelo (el loberno nuevo lo trae en superficie aparte), o null. Es el material de control: para cambiar su brillo,
+## `set_brillo_ojos()`.
+func material_ojos() -> StandardMaterial3D:
+	for m in _materiales:
+		if m is StandardMaterial3D and (m as StandardMaterial3D).resource_name == "Ojos":
+			return m
+	return null
+
+## Enciende los ojos (ver BRILLO_OJOS, que documenta cómo subirlo). Sin argumentos, el brillo de serie del modelo; sin entrada en la tabla no hace nada.
+func set_brillo_ojos(energia: float = -1.0, color: Color = Color(0, 0, 0, 0)) -> void:
+	var serie: Array = BRILLO_OJOS.get(glb_de(id), [])
+	var m: StandardMaterial3D = material_ojos()
+	if serie.is_empty() or m == null:
+		return
+	m.emission_enabled = true
+	m.emission_texture = null
+	m.emission = color if color.a > 0.0 else (serie[0] as Color)
+	m.emission_energy_multiplier = energia if energia >= 0.0 else float(serie[1])
+	sincronizar_juguete()
 
 ## Lo que crece o encoge el modelo por sus proporciones, en unidades del modelo.
 func _cambio_por_proporcion() -> float:

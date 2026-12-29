@@ -138,6 +138,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 - [GLIFOS_RECETA](GLIFOS_RECETA.md): receta de geometría por ejes y propiedades.
 - [APUNTADO](APUNTADO.md): aspecto del apuntado.
 - [DANO_Y_TINTA](DANO_Y_TINTA.md): daño y tinta por potencia.
+- [PROPUESTA_SUELO_Y_CARGA_2026-12-28](PROPUESTA_SUELO_Y_CARGA_2026-12-28.md): qué hacen hoy Suelo y Carga (medido), tres reglas que faltan y cuatro salas en el laboratorio de conceptos (`tools\revisar_conceptos_suelo_y_carga.cmd`). Pendiente de Pablo.
 - [CANOURO_ACCIONES_GLIFOS](CANOURO_ACCIONES_GLIFOS.md): el combate de fuego del Canouro.
 - [PLAN_INTERACCIONES_POR_FORMA_2026-12-21](PLAN_INTERACCIONES_POR_FORMA_2026-12-21.md): que la forma cambie lo que pasa.
 - [PROPUESTA_DIBUJO_IDENTIDAD_2026-12-22](PROPUESTA_DIBUJO_IDENTIDAD_2026-12-22.md): el dibujo como identidad.
@@ -199,6 +200,9 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 - [ENEMIGOS_MITOLOGIA_2026-11-22](ENEMIGOS_MITOLOGIA_2026-11-22.md): enemigos de mitología celta e íbera.
 - [PRUEBA_AVISOS_NATURALES_2026-12-01](PRUEBA_AVISOS_NATURALES_2026-12-01.md): prueba de tres avisos de ataque.
 - [Canouro: referencias](conceptos/canouro_combate/REFERENCIAS.md): pulido de su animación de combate.
+- [ANALISIS_COMBATE_2026-12-27](ANALISIS_COMBATE_2026-12-27.md): análisis del combate y propuestas de balance.
+- [REPASO_ENEMIGOS_Y_DANO_2026-12-27](REPASO_ENEMIGOS_Y_DANO_2026-12-27.md): repaso de enemigos y daño.
+- [REPARTO_ENEMIGOS_RUTA_2026-12-28](REPARTO_ENEMIGOS_RUTA_2026-12-28.md): propuesta sin montar. Qué pregunta hace cada enemigo, en qué sala va y cuántos, frente a lo que hay hoy en los mapas.
 - [PROPUESTAS_COMBATE_2026-11-06](PROPUESTAS_COMBATE_2026-11-06.md) *(histórico)*: mejoras del combate.
 
 ## Animación y rigs
@@ -264,6 +268,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 - [RECOGER_LANZAR_2026-11-04](RECOGER_LANZAR_2026-11-04.md): recoger y lanzar.
 - [REUTILIZAR_INTERACTUABLES_2026-12-07](REUTILIZAR_INTERACTUABLES_2026-12-07.md): qué reutilizar para recoger o usar.
 - [COFRE_LEGENDARIO_GUION_B2](COFRE_LEGENDARIO_GUION_B2.md): ceremonia del cofre legendario.
+- [PROPUESTA_REPARTO_COFRES_2026-12-27](PROPUESTA_REPARTO_COFRES_2026-12-27.md): reparto de premios de los cofres de la ruta, aprobado y montado.
 - [LAB_ECO](LAB_ECO.md): percepción y lógica de sala.
 - [PROPUESTA_REDISENO_OBJETOS_POCO_CLAROS_2026-12-07](PROPUESTA_REDISENO_OBJETOS_POCO_CLAROS_2026-12-07.md) *(histórico)*: rediseño de objetos poco claros.
 - [REVISION_OBJETOS_SINTESIS](REVISION_OBJETOS_SINTESIS.md) *(histórico)*: objetos y síntesis.

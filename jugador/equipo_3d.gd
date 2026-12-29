@@ -65,6 +65,15 @@ const DAGA_GIRO_DERECHA: Vector3 = Vector3(0.3, -19.9, -3.0)
 const DAGA_POS_IZQUIERDA: Vector3 = Vector3(0.004, 0.045, 0.018)
 const DAGA_GIRO_IZQUIERDA: Vector3 = Vector3(0.4, 61.0, 3.0)
 
+## ESPADA MELLADA del goblin de la tapadera (28/12; arte/equipo/espada_mellada.glb, sin esqueleto: origen en el puño, hoja hacia +Y y mellas a +X). En el espacio de
+## RightHand: centro de la empuñadura y eje hacia la hoja [-0.813, -0.135, 0.567] (medidos en la malla del cuerpo); las mellas, hacia los nudillos (+Y del hueso).
+const ESPADA_MELLADA_POS: Vector3 = Vector3(0.0047, 0.0449, -0.0470)
+## Gris: baja el valor lo que aclaran el toon y el grado del nivel, sin virar el acero (con blanco, la guarda quedaba casi blanca).
+const ESPADA_MELLADA_TONO: Color = Color(0.82, 0.82, 0.82)
+const ESPADA_MELLADA_GIRO: Vector3 = Vector3(53.36, 45.42, 103.03)
+## Las piezas que son una espada (lo que antes se preguntaba por «espada_goblin» o por el id del espadachín).
+const PIEZAS_ESPADA: PackedStringArray = ["espada_goblin", "espada_mellada"]
+
 ## Núcleo del gólem de piedra (nucleo_golem.glb, 0,259 de alto con su jaula, centrado en su centro) en el hueco del pecho del cuerpo (golem_piedra_rig.glb, 0,704 de alto). Medido en el cuerpo
 ## centrado: centro del hueco (-0,006, 0,429, 0,09), radio de la abertura 0,053; escala = 0,85 × diámetro de la abertura / 0,259 (un poco hundido). Colgado de Spine2, cuyo reposo
 ## gira 37,6° sobre X: posición y giro = reposo⁻¹ × (centro del hueco). Se calcula con herramientas/captura_rig_golem.gd (misma cuenta).
@@ -178,6 +187,10 @@ const EQUIPO: Dictionary = {
 	"goblin_espadachin": [
 		["espada_goblin", "RightHand", GARROTE_POS, GARROTE_GIRO],     # 21/11 (Pablo: «corrige también la espada»): el mismo agarre en el puño y el mismo giro que la porra (mismo goblin y mismo convenio de pieza)
 		["escudo", "LeftForeArm", Vector3(0.0, 0.12, -0.07), Vector3(90.0, 0.0, 0.0)],
+	],
+	# 28/12: el de la tapadera, con cuerpo y espada propios. Sin escudo de madera de adorno: el suyo es la tapadera de verdad (Escudo3D).
+	"goblin_tapadero": [
+		["espada_mellada", "RightHand", ESPADA_MELLADA_POS, ESPADA_MELLADA_GIRO],
 	],
 	# La elfa: el grimorio colgado a la espalda, a la altura de la cadera y centrado (con la pluma metida en el
 	# lomo). Antes iba en la cadera izquierda; atrás se ve más desde la cámara y tapa el solape del vestido con
@@ -316,6 +329,31 @@ static func equipar(id: String, modelo: Node3D) -> Array[Node3D]:
 	return puestas
 
 
+## El arma de corte que lleva este id de personaje según EQUIPO: «espada», «garrote» o «» (ninguna). Es la clave de `Combate3D.CORTE_ARMA`.
+static func arma_de_corte(id: String) -> String:
+	for e in (EQUIPO.get(id, []) as Array):
+		var pieza: String = String((e as Array)[0])
+		if PIEZAS_ESPADA.has(pieza):
+			return "espada"
+		if pieza == "garrote":
+			return "garrote"
+	return ""
+
+
+## ¿Este id de personaje va armado con espada?
+static func lleva_espada(id: String) -> bool:
+	return arma_de_corte(id) == "espada"
+
+
+## La espada que lleva puesta `pj`, o null.
+static func espada_de(pj: Pj3D) -> Node3D:
+	for nombre in PIEZAS_ESPADA:
+		var p: Node3D = pj.pieza_equipo(nombre)
+		if p != null:
+			return p
+	return null
+
+
 static func _hueso(sk: Skeleton3D, fin: String) -> int:
 	for i in range(sk.get_bone_count()):
 		var nombre: String = sk.get_bone_name(i)
@@ -349,6 +387,8 @@ static func pieza(id: String) -> Node3D:
 			if id == BRAZAL_ID:
 				preload("res://presentacion/equipo_pintado_3d.gd").aplicar(modelo,true)
 				Engarces.montar(modelo)
+			if id == "espada_mellada":
+				_toon(modelo)
 			return modelo
 	var de_biblioteca: Node3D = _de_biblioteca(id)
 	if de_biblioteca != null:
@@ -365,6 +405,28 @@ static func pieza(id: String) -> Node3D:
 		"carcaj":
 			return _carcaj()
 	return Node3D.new()
+
+
+## 28/12: el glTF de la mellada no dice factor de metal (vale 1) y en PBR el acero sale NEGRO en una sala oscura. Va con el mismo toon que el cuerpo del goblin, con su textura.
+static func _toon(modelo: Node3D) -> void:
+	var mallas: Array = modelo.find_children("*", "MeshInstance3D", true, false)
+	if modelo is MeshInstance3D:
+		mallas.append(modelo)
+	for nodo in mallas:
+		var mi := nodo as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var base := mi.get_active_material(i) as StandardMaterial3D
+			if base == null:
+				continue
+			var mat := base.duplicate() as StandardMaterial3D
+			mat.metallic = 0.0
+			mat.metallic_texture = null
+			mat.albedo_color = ESPADA_MELLADA_TONO
+			var toon: ShaderMaterial = MaterialPersonaje3D.juguete(mat)
+			toon.set_shader_parameter("matcap_intensidad", 0.12)        # el brillo ancho del toon dejaba la hoja casi blanca
+			mi.set_surface_override_material(i, toon)
 
 
 ## Bibliotecas de equipo (un GLB con una pieza por nodo, separadas con meshy/agrupar_3d.py).

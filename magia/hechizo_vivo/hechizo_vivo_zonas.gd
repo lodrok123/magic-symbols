@@ -33,6 +33,11 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	z.dano_periodico = h.dano_periodico
 	if h.toque:
 		z.set_meta("toque", true)
+		# 27/12/2026 (MS-1020): una zona solo lleva la runa, así que su golpe de entrada es el de un hechizo sin glifos y la Carga no pegaría más. El toque cargado guarda su Hechizo para ese golpe (`pulso_plasma`).
+		if h.glifos.has("retardo"):
+			var cargado: Hechizo = h.copiar()
+			cargado.eventos = {}
+			z.set_meta("toque_cargado", cargado)
 	z.set_meta("gesto", Materia.gesto(h))
 	if Lanzador3D.MuroFuego.aplica(h) and not bool(ctx.get("impacto", false)):
 		var pie := z.origen
@@ -40,6 +45,9 @@ func _abrir_zona(ctx: Dictionary) -> int:
 		z.muro = Lanzador3D.MuroFuego.new(h, pie, z.dir)
 	z.metodo_pulso = String(PULSO_V2.get(String(ctx["estado"]), ""))
 	z.tocados = ctx["tocados"]                              # compartido con el resto de tandas del hechizo: el golpe entero llega una vez
+	if linaje != null:
+		z.llama = linaje.llama                              # 27/12 R1
+	z.set_meta("ligero", Combate3D.golpe_ligero(h))         # 27/12 R2/R5: para el empujón de los pulsos de gas
 	for c in ctx["celdas"]:
 		z.celdas[c] = true
 		if rune.deja != "" and z.muro != null:
@@ -117,14 +125,35 @@ static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2, solo_cuerpo
 			if e.has_method("absorbe_pulso") and bool(e.call("absorbe_pulso", z.elemento, z.dano_periodico * z.intervalo)):
 				continue
 			var r_pulso: float = float(e.call("multiplicador", z.elemento)) if e.has_method("multiplicador") else 1.0       # 29/10 (DANO_Y_TINTA): el daño continuo pasa por R, no por la defensa
-			e.call("receive_damage", Dano.continuo(z.dano_periodico * z.intervalo, r_pulso))
+			_quemar(z, e, Dano.continuo(z.dano_periodico * z.intervalo, r_pulso))
 		else:
 			z.tocados[e.get_instance_id()] = true
-			lanzador._golpear(e, z.rune, d, (e as Node3D).global_position, 0, false, z.origen)
+			lanzador._golpear(e, z.rune, d, (e as Node3D).global_position, 0, false, z.origen, (z.get_meta("toque_cargado") as Hechizo) if z.has_meta("toque_cargado") else null)      # 27/12/2026 (MS-1020)
 	if z.dano_periodico > 0.0 and not z.ajena and not z.sin_dano_propio:
 		var quitado: float = golpe_propio(lanzador, z.celdas, z.elemento, z.edad, not z.avisada_jugadora)
 		if quitado > 0.0:
 			z.avisada_jugadora = true
+
+## 27/12: el daño de un pulso de plasma a un enemigo. R1: la llama con tope (`LLAMA_TOPE` por enemigo y lanzamiento; no los jefes). R2: con `DERRIBO_FIRME` es daño continuo (no corta, y huye del fuego).
+static func _quemar(z: Lanzador3D.ZonaV2, e: Node, puntos: float) -> void:
+	var llama: bool = z.elemento == "fuego" or z.elemento == "magma"
+	var con_tope: bool = llama and Balance.LLAMA_CON_TOPE and e.has_method("llama_con_tope") and bool(e.call("llama_con_tope"))
+	var id: int = e.get_instance_id()
+	var antes: float = 0.0
+	if con_tope:
+		var queda: float = Balance.LLAMA_TOPE - float(z.llama.get(id, 0.0))
+		if queda <= 0.001:
+			return
+		puntos = minf(puntos, queda / maxf(float(e.call("factor_llama")), 0.001))
+		antes = float(e.get("health"))
+	var continua: bool = llama and Balance.DERRIBO_FIRME and e.has_method("llama_continua") and bool(e.call("llama_continua"))
+	if continua:
+		e.set("_dano_continuo", true)
+	e.call("receive_damage", puntos)
+	if continua:
+		e.set("_dano_continuo", false)
+	if con_tope:
+		z.llama[id] = float(z.llama.get(id, 0.0)) + maxf(0.0, antes - float(e.get("health")))      # solo cuenta lo que se aplica
 
 static func _objetos_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
 	var d: Vector3 = z.dir
@@ -152,7 +181,9 @@ static func pulso_gas(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2) -> void:
 	var sopla: bool = Materia.sopla(Materia.de(z.rune))
 	for e in nodos_en(lanzador, "combate3d", z.celdas):
 		if e.has_method("push"):
+			e.set("_empuje_ligero", bool(z.get_meta("ligero", true)))      # 27/12 R2/R5
 			e.call("push", z.dir, Lanzador3D.FUERZA_EMPUJE * z.rune.empuje * z.intervalo)
+			e.set("_empuje_ligero", false)
 			if sopla:
 				VfxToyJuego.aura_viento(e, maxf(0.65, z.intervalo + 0.22))
 	for obj in nodos_en(lanzador, "reactivo3d", z.celdas) + nodos_en(lanzador, GRUPO_TOCABLE, z.celdas):

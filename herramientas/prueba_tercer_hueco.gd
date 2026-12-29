@@ -1,11 +1,12 @@
 extends "res://herramientas/escenario_base.gd"
 ## 26/12/2026 · EL TERCER HUECO DE GLIFO (Pablo: «es la recompensa del elemental; un cofre legendario con una animación acorde de que aparezca el tercer glifo en el
-## grimorio»). En la cueva de la ruta, sin ventana y con el cofre de verdad del jefe:
+## grimorio»). 28/12: en la ruta el hueco lo da el propio Xigantón al caer (lo mide prueba_xiganton_cueva_ruta), así que la ceremonia del cofre se mide en la cueva prototipo,
+## que es donde queda un cofre de jefe con engarce. Sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_tercer_hueco.gd
-## Comprueba: el cuerpo del Elemental ya no da engarce; se llega al cofre con 2 huecos; la ceremonia saca el grimorio, dibuja el hueco y encaja el engarce ANTES de la
+## Comprueba: el cuerpo del Elemental da UN engarce por derrota; se llega al cofre con 2 huecos; la ceremonia saca el grimorio, dibuja el hueco y encaja el engarce ANTES de la
 ## pausa; al acabar hay 3 huecos justos y el resto del botín; y el libro hace latir el hueco una sola vez.
 
-const NIVEL: String = "Cueva_Terrafina"          ## la cueva de la ruta (`Niveles.NIVEL_INICIAL`)
+const NIVEL: String = "CuevaTerrafinaPrototipo01"          ## fuera de la ruta, con el kit de la cueva de la ruta (`Niveles.KIT_COMO_RUTA`)
 
 
 func _escenario() -> void:
@@ -13,14 +14,13 @@ func _escenario() -> void:
 	for _i in 20:
 		for r in Botin.tirar("elemental"):
 			cuerpo.append(String(r["que"]))
-	_ok("1 el cuerpo del Elemental no suelta engarces (y sí lo demás)", not cuerpo.has("engarce_glifo") and cuerpo.has("oro") and cuerpo.has("savia_elemental"))
+	_ok("1 el Elemental da un engarce por derrota, ni más ni menos (y lo demás)", cuerpo.count("engarce_glifo") == 20 and cuerpo.has("oro") and cuerpo.has("savia_elemental"), str(cuerpo.count("engarce_glifo")))
 	Flags.nuevo()
 	Estado.nuevo()
 	kit_de_pruebas = false
 	await cargar(Niveles.escena_de(NIVEL), false)
 	if maqueta == null:
 		return
-	_ok("2 es la cueva de «Nueva partida»", Niveles.NIVEL_INICIAL == NIVEL, Niveles.NIVEL_INICIAL)
 	_ok("2 se empieza solo con fuego y con la flecha", Array(Repertoire.active_elements()) == ["fuego"] and Repertoire.sigil_active("flecha"),
 		"%s %s" % [str(Repertoire.active_elements()), str(Repertoire.active_sigils())])
 	_ok("2 y con 2 huecos", Grimorio.huecos_abiertos() == 2, str(Grimorio.huecos_abiertos()))

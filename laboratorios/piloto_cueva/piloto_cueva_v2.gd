@@ -103,9 +103,25 @@ func _v2_casillas_de_puzle() -> void:
 	for linea in FileAccess.get_file_as_string(ruta).split("\n"):
 		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
 		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
-			for dy in range(-1, 2):
-				for dx in range(-1, 2):
-					_v2_ocupadas[Vector2i(int(t[3]) + dx, int(t[4]) + dy)] = true
+			for c in _v2_casillas_de(t):
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						_v2_ocupadas[c + Vector2i(dx, dy)] = true
+
+
+## Las casillas que ocupa la pieza de una línea `; pieza id tipo x y …`: una, salvo la vena, que sigue `largo` casillas hacia `dir` (28/12: salía un cristal encima del surco).
+func _v2_casillas_de(t: PackedStringArray) -> Array:
+	var c0 := Vector2i(int(t[3]), int(t[4]))
+	if t[2] != "vena":
+		return [c0]
+	var largo: int = 1
+	var paso := Vector2i.RIGHT
+	for k in range(5, t.size()):
+		if t[k].begins_with("largo="):
+			largo = maxi(1, int(t[k].trim_prefix("largo=")))
+		elif t[k].begins_with("dir="):
+			paso = {"n": Vector2i.UP, "s": Vector2i.DOWN, "o": Vector2i.LEFT}.get(t[k].trim_prefix("dir="), Vector2i.RIGHT)
+	return range(largo).map(func(i: int) -> Vector2i: return c0 + paso * i)
 
 
 ## Un lote (MultiMesh) por cada malla de la escena `ruta`, con una copia en cada transformación de `xfs`.

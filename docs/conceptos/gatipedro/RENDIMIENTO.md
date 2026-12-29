@@ -42,4 +42,5 @@ día (su tope), cada uno igual de caro.
 - Reproducido a tiempo real con `herramientas/medir_gatipedro_fps.gd`, un gato en pánico: con la búsqueda de antes, **4,3 fps** (26 ms por paso,
   8 pasos por fotograma); con el código de hoy, **71 fps**, igual que con los gatos tranquilos (72).
 - Arreglado en `97eb1aaf5`: la ruta se guarda 0,5 s o hasta cambiar de casilla, y usa el buscador de caminos de los goblins.
+- Comprobado por Pablo el 28/12 («ahora está bien»): 17 lanzamientos en casi 5 minutos, todos a 60 fps.
 - `medir_gatipedro.gd` no lo veía porque va con `--fixed-fps 60`: un solo paso de física por fotograma.
