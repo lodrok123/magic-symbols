@@ -1,0 +1,11 @@
+; esqueleto BosqueCabana
+; estilo bosque
+; trae fuego+agua+tierra+flecha+haz+muro+raido+suelo+rebote+buscar
+; ruta 75
+; BORRADOR: la salida sale de docs/RUTA_DEMO.md; los segundos, hitos y papeles son de relleno. 
+inicio  "Entrada"
+tramo   35
+lugar   lugar_cabana_guardabosques
+tramo   35
+salida  "A la cueva del Canouro" a=PtCanouroJefe:inicio
+ramales 2

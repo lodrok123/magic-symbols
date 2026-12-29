@@ -1,0 +1,9 @@
+; esqueleto PtCanouroJefe
+; estilo cueva
+; trae fuego+agua+tierra+flecha+haz+muro+raido+suelo+rebote+buscar
+; ruta 75
+; BORRADOR: la salida sale de docs/RUTA_DEMO.md; los segundos, hitos y papeles son de relleno. El jefe Canouro no esta entre los jefes del esqueleto.
+inicio  "Entrada"
+tramo   75
+salida  "Fin de la demo"
+ramales 2

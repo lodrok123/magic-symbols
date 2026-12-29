@@ -1,0 +1,9 @@
+; esqueleto MonteSumicio
+; estilo bosque
+; trae fuego+agua+tierra+flecha+haz+muro+raido+suelo+rebote+buscar
+; ruta 75
+; BORRADOR: la salida sale de docs/RUTA_DEMO.md; los segundos, hitos y papeles son de relleno. 
+inicio  "Entrada"
+tramo   75
+salida  "Al bosque del guardabosques" a=BosqueCabana:desde_sumicio
+ramales 2
