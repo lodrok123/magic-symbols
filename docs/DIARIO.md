@@ -19990,3 +19990,13 @@ Pablo: «Arréglala» (la triple caída que salió en el registro de su partida 
 - **Medido** desde la tabla del norte: antes −30 de vida, ahora −10 (una caída) y en la orilla sur.
 - **Pruebas:** 0 fallos en `prueba_pasarela_caida` (nueva; con `-- antes` falla, como debe), `ruinas01_recorrido -- T`, `plataforma_tierra`, `barrera_tierra_plataforma`, `posicion_pies`, `posicion_cornisa` y `compila`. `prueba_tierra_losa` sigue en cuarentena con 2 fallos (1.3 y 3.1).
 - **SIN JUGAR.** Se ve en `tools\probar_gondemunde.cmd tomas`, en la planta de encima.
+
+## 30/12/2026 · La llama se queda en 12, y uso real de los hechizos
+
+Pablo: «Es por control he intentado usarlo y no es facil propon una solucion o sostener 1 o click del raton» (el haz) · «Fuego si lo he jugado con los 12 de daño y se queda asi».
+
+- **La llama con tope (R1) queda aceptada.** El interruptor y la línea de decisiones van en el commit de la sesión del plan de la demo, que encendía a la vez R2 a R5, la IA nueva y el chorro mantenido.
+- **Hondero, vuelto a medir** (lo pedía MS-1109): dos flechas no lo matan y tres sí, por poco (76,6 de daño, 75 de vida). Las tres partidas automáticas salen (84, 125 y 55 s). No se toca su vida.
+- **Uso real, 21 partidas de Pablo en el portátil (24 al 30/12):** 374 lanzamientos; flecha en el 48 % y haz en el 36 %. De 133 haces, 2 sostenidos. Diez lanzamientos con solo Carga, Pulso o Buscar (caen en su casilla, MS-1020) y tres de Muro + Suelo (el Muro no cuenta, MS-1018). Muchas eran salas de prueba.
+- **Gondemunde con el chorro mantenido:** 0 fallos en `pila_rajada`, `haz_mantenido` y `calor_contacto`. `ruinas01_recorrido -- A` pasa Las tres pilas y falla después, en la cañería, porque el Pulso ya no llega con el Bosque 01 (cambio sin commit de otra sesión). `-- T`, SIN RESULTADO: se quedó al entrar en la torre con el equipo cargado; hay que repetirlo.
+- Sin cambios de código en este commit.
