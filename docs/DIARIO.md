@@ -20117,3 +20117,12 @@ Pablo: «Estoy preparando en un mapa para terrafina en codex puedes revisarlo [�
 - **Medidas** (1280×720, RTX 4070 portátil, con otros Godot abiertos): plaza 1,26 M de triángulos y 60 MB, fondo 0,86 M y 36 MB, casa 0,14 M y 3,8 MB. Plaza 160 fps de media, casa 278. Carga inicial 9 s; cambio de nivel 2,1–2,6 s.
 - **Pruebas:** 0 fallos en `prueba_terrafina_plaza` (21) y `prueba_terrafina_casa_mid` (21), pasadas también por la sesión principal; `prueba_compila` bien. Las dos fallan cuando se les quita el puente o una puerta.
 - **SIN JUGAR.** Lo flojo: el talud del sur está sembrado con arbustos de la maqueta que se repiten (y subió la plaza de 37 a 60 MB); el río es solo imagen; el fuego no deja marca sobre la piedra; los vecinos no hablan y el resto de puertas no abre; no se ha probado que los hechizos choquen con las paredes de la casa.
+
+## 30/12/2026 · Jabalí: dos barriles siguen tirando la barda con R4 encendida
+
+Avisó la sesión «Sistema procedural de hechizos»: `prueba_choques` en rojo (9.4 y 9.5) desde que R4 se encendió de serie en `9870529bd`.
+
+- **Qué pasaba:** con `Balance.JABALI_CHOCA` la barda aguanta 4 golpes de su debilidad y la explosión de un barril contaba 1, así que hacían falta cuatro barriles en vez de dos.
+- **Qué cambia:** en `Verraco3D.recibir_explosion` la explosión vale 2 con R4, igual que el muro de fuego. Dos barriles tiran la barda y el tercero hiere, como estaba aceptado en la física (MS-736). R4 solo quería que la flecha fuera el camino lento. La prueba no se toca.
+- **Pruebas:** 0 fallos en `prueba_choques` (60), `prueba_jabali_choca` (18), `prueba_jabali_muro_fuego` (5), `prueba_quimica_entorno` (83), `prueba_pt_balance` (22), `prueba_bestias_identidad` (39), `prueba_puzles_fisica` (121; tarda 1.008 s y a 600 s se corta sin resultado: lanzarla con `-Segundos 1500`) y `prueba_compila`.
+- **SIN JUGAR.** Es criterio de Claude, no decisión de Pablo: si quiere que el barril cuente menos, es el `2` de esa línea.

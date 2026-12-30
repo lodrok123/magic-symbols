@@ -396,7 +396,7 @@ func recibir_explosion(_punto: Vector3, dano: float = 35.0) -> void:
 		return
 	_quitar_aviso()
 	if not sin_armadura:
-		_golpe_debilidad()
+		_golpe_debilidad(2 if Balance.JABALI_CHOCA else 1)   # 30/12 (R4): vale 2, como el muro de fuego: dos barriles siguen tirando la barda. La que va más lenta es la flecha
 	else:
 		recibir(dano)
 	if fase != Fase.MUERTO:
