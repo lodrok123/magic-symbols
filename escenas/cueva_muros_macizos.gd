@@ -12,14 +12,14 @@ const FILAS: int = 4                      ## trozos de alto de cada cara
 const ANILLO: int = 3                     ## casillas de muro con núcleo, contando desde el suelo
 const CRESTA: Vector2 = Vector2(1.30, 2.50)      ## u: valles y picos de los tabiques (la jugadora mide 1)
 const MESETA: Vector2 = Vector2(1.60, 2.30)      ## u: escalones de los muros gruesos
-const SUBE: float = 1.0                   ## u que sube cada casilla hacia dentro, donde no tapa ninguna sala
+const SUBE: float = 1.25                   ## u que sube cada casilla hacia dentro, donde no tapa ninguna sala
 const TALUD_TABIQUE: float = 0.46         ## u que se mete la cara de abajo arriba
 const TALUD_MURO: float = 0.34
+const FONDO: float = 0.10                 ## brillo de la roca maciza lejos de las galerías (0 = negro)
 const METIDO: float = 0.03                ## u: lo mínimo que la cara queda dentro de su casilla (nunca invade el suelo)
 const PLIEGUE: float = 0.30               ## u de fondo de los pliegues
 const TROZO: int = 12                     ## casillas de lado de cada malla (para no dibujar la cueva entera)
 const ROCAS: Array = ["lost_totemrock_a", "lost_stonearray_c"]      ## las piezas sueltas de las paredes
-const COLOR_ROCA: Color = Color(0.62, 0.56, 0.48)      ## gris tostado: la roca de las láminas 31, 37 y 38 de Terra-Fina.pdf; más claro = muros más claros
 const CAPA_MUROS: int = 5                 ## la de piloto_cueva_v1.gd (luz de contorno)
 
 var mapa: PackedStringArray
@@ -175,7 +175,10 @@ func _base(i: int, j: int) -> Array:
 	if recto > 0.0:
 		cima = maxf(cima, recto + 0.08 + 0.12 * _ruido.get_noise_2d(p.x * 2.0, p.y * 2.0))
 	var dentro: Vector2 = Vector2(signf(hacia.x), signf(hacia.y)) if borde else (p - cerca) / maxf(d, 0.001)
-	_puntos[clave] = [cima, dentro, lerpf(TALUD_MURO, TALUD_TABIQUE, fino), clampf(1.0 - d / (S * 0.5), 0.0, 1.0), recto > 0.0]
+	# Bajo tierra: lejos de la galería la roca se pierde en lo oscuro, como un corte del terreno. Las crestas estrechas se ven enteras.
+	var luz: float = lerpf(1.0, FONDO, smoothstep(0.45 * S, 1.45 * S, d) * (1.0 - fino)) * (1.0 - 0.35 * junta * (1.0 - fino))
+	var musgo: float = smoothstep(0.45, 0.65, _ruido.get_noise_2d(p.x * 0.7 + 7.0, p.y * 0.7)) * sube * 0.45
+	_puntos[clave] = [cima, dentro, lerpf(TALUD_MURO, TALUD_TABIQUE, fino), clampf(1.0 - d / (S * 0.5), 0.0, 1.0), recto > 0.0, luz, musgo]
 	return _puntos[clave]
 
 
@@ -194,58 +197,82 @@ func _punto(i: int, j: int, t: float) -> Vector3:
 	return Vector3(x + v.x, Terreno3D.alto_suelo - 0.05 + y, z + v.y)
 
 
+func _color(i: int, j: int, t: float) -> Color:
+	var b: Array = _base(i, j)
+	var k: float = lerpf(0.30, 1.0, pow(t, 1.2)) * float(b[5])          # el pie, en sombra y húmedo
+	return Color(k, k, k).lerp(Color(0.42, 0.52, 0.24) * float(b[5]), float(b[6]) if t >= 1.0 else 0.0)
+
+
+## Una malla por trozo, con las normales suavizadas entre todas (sin costura de trozo a trozo) y tangentes, para el relieve de la textura.
 func hacer_mallas() -> void:
-	var sts: Dictionary = {}
+	var trozos: Dictionary = {}               # trozo -> [vértices, uv, colores, ejes con signo]
+	var normales: Dictionary = {}             # punto -> suma de las normales de sus caras
 	for c: Vector2i in _suelos:
 		var k: Vector2i = c / TROZO
-		if not sts.has(k):
-			var nuevo := SurfaceTool.new()
-			nuevo.begin(Mesh.PRIMITIVE_TRIANGLES)
-			nuevo.set_smooth_group(-1)           # caras planas: roca tallada
-			sts[k] = nuevo
-		var st: SurfaceTool = sts[k]
+		if not trozos.has(k):
+			trozos[k] = [PackedVector3Array(), PackedVector2Array(), PackedColorArray(), PackedInt32Array()]
+		var tr: Array = trozos[k]
 		var i0: int = c.x * N
 		var j0: int = c.y * N
 		for j in N:
 			for i in N:
-				_cuadro(st, _punto(i0 + i, j0 + j, 1.0), _punto(i0 + i + 1, j0 + j, 1.0), _punto(i0 + i + 1, j0 + j + 1, 1.0), _punto(i0 + i, j0 + j + 1, 1.0), 1.0, 1.0, 1)
-		for lado in [[Vector2i.DOWN, 0, N, 1, 0], [Vector2i.UP, N, 0, -1, 0], [Vector2i.RIGHT, N, N, 0, -1], [Vector2i.LEFT, 0, 0, 0, 1]]:
+				_cuadro(tr, normales, i0 + i, j0 + j, i0 + i + 1, j0 + j + 1, 1.0, 1.0, 1)
+		for lado in [[Vector2i.DOWN, 0, N, 1, 0, 0], [Vector2i.UP, N, 0, -1, 0, 10], [Vector2i.RIGHT, N, N, 0, -1, 2], [Vector2i.LEFT, 0, 0, 0, 1, 12]]:
 			if _suelos.has(c + lado[0]):             # también se cierra por detrás, donde acaba el macizo
 				continue
 			for m in N:
 				var a := Vector2i(i0 + lado[1] + lado[3] * m, j0 + lado[2] + lado[4] * m)
-				var b := a + Vector2i(lado[3], lado[4])
 				for f in FILAS:
-					var t0: float = float(f) / FILAS
-					var t1: float = float(f + 1) / FILAS
-					_cuadro(st, _punto(a.x, a.y, t1), _punto(b.x, b.y, t1), _punto(b.x, b.y, t0), _punto(a.x, a.y, t0), t1, t0, 2 if lado[3] == 0 else 0)
-	for k in sts:
-		(sts[k] as SurfaceTool).generate_normals()
-		mallas[k] = (sts[k] as SurfaceTool).commit()
+					_cuadro(tr, normales, a.x, a.y, a.x + lado[3], a.y + lado[4], float(f + 1) / FILAS, float(f) / FILAS, lado[5])
+	for k in trozos:
+		var tr: Array = trozos[k]
+		var vs: PackedVector3Array = tr[0]
+		var ns := PackedVector3Array()
+		var ts := PackedFloat32Array()
+		var ix := PackedInt32Array()
+		ns.resize(vs.size())
+		ts.resize(vs.size() * 4)
+		for q in vs.size() / 4:
+			var eje: int = tr[3][q]
+			for v in 4:
+				var n: int = q * 4 + v
+				ns[n] = (normales[vs[n]] as Vector3).normalized()
+				ts[n * 4] = 0.0 if eje % 10 == 2 else 1.0
+				ts[n * 4 + 2] = 1.0 if eje % 10 == 2 else 0.0
+				ts[n * 4 + 3] = -1.0 if eje == 10 or eje == 2 else 1.0
+			for v in [0, 1, 2, 0, 2, 3]:
+				ix.append(q * 4 + v)
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = vs
+		arr[Mesh.ARRAY_NORMAL] = ns
+		arr[Mesh.ARRAY_TANGENT] = ts
+		arr[Mesh.ARRAY_TEX_UV] = tr[1]
+		arr[Mesh.ARRAY_COLOR] = tr[2]
+		arr[Mesh.ARRAY_INDEX] = ix
+		var malla := ArrayMesh.new()
+		malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		mallas[k] = malla
 
 
-## Dos triángulos a-b-c-d (a favor de las agujas vistos desde fuera). `eje`: hacia dónde mira (0 z, 1 arriba, 2 x), para proyectar la textura.
-## Color por vértice: el pie oscuro, los cantos de arriba claros, las juntas hundidas y musgo a corros en lo llano.
-func _cuadro(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, t_ab: float, t_cd: float, eje: int) -> void:
-	var ps: Array = [a, b, c, d]
-	var cols: Array = []
-	var arriba: bool = eje == 1
-	var alto: float = maxf(maxf(a.y, b.y), maxf(c.y, d.y))
-	var llano: float = absf((b - d).cross(a - c).normalized().y) if arriba else 0.0
-	for i in 4:
-		var k: float = lerpf(0.34, 1.0, pow(t_ab if i < 2 else t_cd, 1.3))
-		if arriba:
-			k = lerpf(1.0, 0.60, clampf((alto - ps[i].y) * 1.1, 0.0, 1.0)) * lerpf(1.0, 0.86, smoothstep(0.7, 1.0, llano))
-		var col := Color(k, k * 0.99, k * 0.98)
-		if llano > 0.6:
-			var musgo: float = smoothstep(0.42, 0.62, _ruido.get_noise_2d(ps[i].x * 0.7 + 7.0, ps[i].z * 0.7)) * smoothstep(0.6, 0.9, llano)
-			col = col.lerp(Color(0.44, 0.52, 0.20), musgo * 0.65)
-		cols.append(col)
-	for i in [0, 1, 2, 0, 2, 3]:
-		var p: Vector3 = ps[i]
-		st.set_color(cols[i])
-		st.set_uv((Vector2(p.x, p.z) if arriba else Vector2(p.x, -p.y) if eje == 0 else Vector2(p.z, -p.y)) / (Terreno3D.casilla * 2.0))
-		st.add_vertex(p)
+## Un cuadro de roca. `eje`: hacia dónde mira (1 arriba; 0 sur, 10 norte; 2 este, 12 oeste), para proyectar la textura sin estirarla.
+func _cuadro(tr: Array, normales: Dictionary, ia: int, ja: int, ib: int, jb: int, ta: float, tb: float, eje: int) -> void:
+	var ps: Array
+	var cs: Array
+	if eje == 1:
+		ps = [_punto(ia, ja, 1.0), _punto(ib, ja, 1.0), _punto(ib, jb, 1.0), _punto(ia, jb, 1.0)]
+		cs = [_color(ia, ja, 1.0), _color(ib, ja, 1.0), _color(ib, jb, 1.0), _color(ia, jb, 1.0)]
+	else:
+		ps = [_punto(ia, ja, ta), _punto(ib, jb, ta), _punto(ib, jb, tb), _punto(ia, ja, tb)]
+		cs = [_color(ia, ja, ta), _color(ib, jb, ta), _color(ib, jb, tb), _color(ia, ja, tb)]
+	var n: Vector3 = ((ps[3] as Vector3) - ps[1]).cross((ps[0] as Vector3) - ps[2]).normalized()
+	for v in 4:
+		var p: Vector3 = ps[v]
+		tr[0].append(p)
+		tr[1].append((Vector2(p.x, p.z) if eje == 1 else Vector2(p.x if eje % 10 == 0 else p.z, -p.y)) / LOSA)
+		tr[2].append(cs[v])
+		normales[p] = (normales.get(p, Vector3.ZERO) as Vector3) + n
+	tr[3].append(eje)
 
 
 ## Rayo contra la roca: el punto donde toca, o null.
@@ -259,30 +286,47 @@ func rayo(desde: Vector3, dir: Vector3, c: Vector2i) -> Variant:
 	return null if r.is_empty() else r["position"]
 
 
-## Roca pintada: gris apenas cálido con vetas suaves hechas aquí (la foto del suelo del pack camuflaba los planos de la roca), en el material común del juego (el que se
-## abre alrededor de la jugadora).
+## 30/12/2026 (Pablo: «mete la textura de roca del pack; tiene que dar aspecto de túnel subterráneo»): la losa del pack con su relieve, la misma del suelo de la cueva, más
+## oscura y con el tostado de las láminas, en el material común del juego (el que se abre alrededor de la jugadora). Sin el pack en la máquina, vetas hechas aquí.
+const ROCA: String = "res://arte/lostcave/texturas/suelo_lc_roca.png"
+const ROCA_N: String = "res://arte/lostcave/texturas/suelo_lc_roca_n.png"
+const LOSA: float = 3.4                   ## u que ocupa la textura
+const TONO: Color = Color(0.45, 0.40, 0.34)     ## color medio de la pared: tostado, como las láminas 31, 37 y 38 de Terra-Fina.pdf (la textura se lleva a él)
+const TINTE = preload("res://presentacion/tinte_piedra_3d.gd")
+
 func material() -> Material:
+	var m := StandardMaterial3D.new()
+	m.roughness = 0.88                    # algo húmeda
+	m.metallic_specular = 0.35
+	m.vertex_color_use_as_albedo = true
+	if ResourceLoader.exists(ROCA):
+		m.albedo_texture = load(ROCA) as Texture2D
+		if ResourceLoader.exists(ROCA_N):
+			m.normal_enabled = true
+			m.normal_texture = load(ROCA_N) as Texture2D
+		print("Cueva concepto: muros con la roca del pack%s" % (" y su relieve" if m.normal_enabled else ", sin relieve"))
+	else:
+		push_warning("cueva_muros_macizos: falta %s (¿pack Lost Cave sin generar?); se usan vetas hechas por código" % ROCA)
+		m.albedo_texture = _vetas()
+	var media: Color = TINTE.media(m.albedo_texture)
+	m.albedo_color = Color(clampf(TONO.r / maxf(media.r, 0.05), 0.3, 2.5), clampf(TONO.g / maxf(media.g, 0.05), 0.3, 2.5), clampf(TONO.b / maxf(media.b, 0.05), 0.3, 2.5))
+	var r: Material = Ocluso3D.convertir(m)
+	r.set_meta(TINTE.META, true)          # ya lleva su tono: que el tinte de la cueva no lo cambie otra vez
+	return r
+
+
+func _vetas() -> Texture2D:
 	var img := Image.create(256, 256, true, Image.FORMAT_RGB8)
 	var v := FastNoiseLite.new()
 	v.seed = 7
 	v.frequency = 0.012
-	v.fractal_octaves = 3
 	var vetas: Image = v.get_seamless_image(256, 256)
-	v.seed = 8
-	v.frequency = 0.05
-	var grano: Image = v.get_seamless_image(256, 256)
 	for y in 256:
 		for x in 256:
-			var k: float = 0.80 + 0.26 * (vetas.get_pixel(x, y).r - 0.5) + 0.14 * (grano.get_pixel(x, (y * 3) % 256).r - 0.5)
+			var k: float = 0.55 + 0.30 * (vetas.get_pixel(x, y).r - 0.5)
 			img.set_pixel(x, y, Color(k, k, k))
 	img.generate_mipmaps()
-	var m := StandardMaterial3D.new()
-	m.roughness = 1.0
-	m.metallic_specular = 0.2
-	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = ImageTexture.create_from_image(img)
-	m.albedo_color = COLOR_ROCA
-	return Ocluso3D.convertir(m)
+	return ImageTexture.create_from_image(img)
 
 
 func nucleo() -> Node3D:
@@ -336,7 +380,7 @@ func colgar_raices(nd: Node3D, d: Vector2i, padre: Node) -> void:
 	var vs: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
+	st.set_smooth_group(0)
 	var giro := Basis(Vector3.UP, atan2(dentro.x, dentro.z))
 	for i: int in base[Mesh.ARRAY_INDEX]:
 		var u: Vector3 = vs[i] * 2.0
@@ -345,9 +389,10 @@ func colgar_raices(nd: Node3D, d: Vector2i, padre: Node) -> void:
 		q *= 1.0 + 0.22 * _ruido.get_noise_3d(q.x * 1.3 + c.x, q.y * 1.3, q.z * 1.3 + c.y)
 		var k: float = lerpf(0.4, 0.92, smoothstep(-0.6, 0.8, u.y))
 		st.set_color(Color(k, k, k).lerp(Color(0.46, 0.56, 0.22), 0.6 * smoothstep(0.5, 0.95, u.y)))
-		st.set_uv(Vector2(q.x + q.y, q.z + q.y) / (S * 2.0))
+		st.set_uv(Vector2(q.x + q.y, q.z + q.y) / LOSA)
 		st.add_vertex(giro * q)
 	st.generate_normals()
+	st.generate_tangents()
 	var mi: MeshInstance3D = _pieza_roca(padre, st.commit())
 	mi.name = "Visera_%d_%d" % [c.x, c.y]
 	mi.global_position = Vector3(cara.x, alto + VISERA.y * 0.2, cara.z) + dentro * 0.15
