@@ -5,7 +5,26 @@
 
 **Para qué sirve esta entrega:** que desde la Entrega II cualquier cambio se pueda comparar con lo de antes, y que ninguna entrega se pare por una pregunta sin contestar.
 
-## 1. Línea base de hoy
+## 0. Cómo va (30/12/2026)
+
+| Tarea | Estado |
+|---|---|
+| I-1 Barrido | **Hecho** (`f091cfc17`): trece niveles de trece en verde |
+| I-2 Inventario | **Hecho** (`30e98fea3`): 64 cofres, tabla en `RUTA_DEMO.md`. Queda una pregunta para Pablo (MS-1125) |
+| I-3 Hondero | Hecho; Pablo cierra MS-1111 |
+| I-4 Glifos | **Hecho** (`6eaeaa24a`). La prueba encontró un fallo real: los glifos ganados se perdían en Monte Sumicio. Arreglado |
+| I-5 Salas sin salida | Sin empezar |
+| I-6 Primer tramo | **Hecho** (`6f39d0280`): de «Nueva partida» a la puerta del Bosque 01. Hay que repetirlo cuando Pablo cierre la cueva |
+| I-7 Métricas | **Hecho** (`a6f3602ea`). Falta la partida de Pablo |
+| I-8 Decisiones y código | Sin empezar; pide respuestas de Pablo (MS-1059, MS-1062, MS-688) |
+| I-9 Tablero por entregas | Sin empezar |
+| Partida de referencia | La juega Pablo |
+
+Nada de esto está jugado. El barrido se pasó con cambios sin confirmar de otras sesiones en la copia (mapas del Bosque 01, Bosque 02 y Puesto): se repite cuando entren.
+
+## 1. Línea base del 29/12
+
+> Es la foto de partida. La del 30/12 (`output\pruebas_ruta\2026-12-30_052104.md`) da los trece en verde, y **todos los rojos de la tabla eran de la prueba**, no de los niveles; tampoco los dos que aquí salen como posibles fallos reales.
 
 Barrido de la ruta del 29/12 a las 13:29, con los cinco subniveles pasados a mano (`output\pruebas_ruta\2026-12-29_132905.md`). **Sale bien un nivel de doce.** Se pasó con otras sesiones trabajando en la copia: el mapa del Bosque 01 tenía cambios sin confirmar de otra sesión, así que su fila no es limpia.
 

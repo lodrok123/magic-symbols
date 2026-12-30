@@ -20083,3 +20083,11 @@ Pablo: «Hago los cinco en orden, con los valores por defecto y sin push».
 - **Sigue cazando encierros:** tapando pasos a propósito (`tapar=x,y`, ahora varias) da 5 fallos en el Bosque 01 y 3 en la torre; con `-sin-cuestas`, 2 en las terrazas.
 - **Pruebas:** `prueba_compila` 0. `prueba_camino_transitable` del Bosque 01 da 1 (`a_salida_2`), el mismo que con la versión anterior de la prueba: ya estaba en cuarentena (MS-1070).
 - **Ojo:** el barrido se pasó con cambios sin confirmar de otras sesiones (mapas del Bosque 01, Bosque 02 y Puesto, `niveles.gd`, `hilo_demo.gd`): hay que repetirlo cuando entren. En el Puesto, la prueba no exige que el tronco cierre `a_bosque` en la ida. Dos barridos a la vez se pisan el guardado. **SIN JUGAR.**
+
+## 30/12/2026 · Entrega I: cierre de los cinco bloques
+
+- **Hechos:** I-7 métricas (`a6f3602ea`), I-6 primer tramo (`6f39d0280`), I-4 glifos (`6eaeaa24a`), I-2 inventario (`30e98fea3`) e I-1 barrido (`f091cfc17`). Estado de las nueve tareas en el §0 de `docs/PLAN_DEMO_ENTREGA_1_2026-12-29.md`. `DECISIONES_VIGENTES.md` dice ya 64 cofres.
+- **Primer tramo, repetido con los cambios de `9870529bd`:** 15 comprobaciones bien, 0 fallos y las mismas cifras que antes (Xigantón, 72,5 s). La vida va protegida: habría perdido 135 de 100, o sea que jugando así habría muerto. No mide si el jefe es justo.
+- **Carga de Monte Sumicio (MS-873, MS-835):** no se reproduce en ocho pasadas de `prueba_ruta_demo` del 28 al 30/12. Sin tocar: `_escena_cargada` sigue esperando sin tope de tiempo.
+- **Ojo:** `captura_fraga.gd` guarda en `user://partidas/` de verdad; el 30/12 reescribió la partida automática de Pablo (`ranura_0.json`) y las ranuras 113 a 118.
+- **SIN JUGAR** nada de lo anterior. Sin push.
