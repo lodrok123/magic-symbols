@@ -120,9 +120,21 @@ func _macizo() -> void:
 	mm.anclar(cajas, lista)
 	await process_frame
 	var mal: PackedStringArray = []
+	var sin_malla: PackedStringArray = []
+	var miradas: int = 0
+	var del_kit: int = 0
 	for a in lista:
-		if not is_instance_valid(a[0]) or String(a[1]).begins_with("arco_") or String(a[1]).begins_with("ss_"):
+		if String(a[1]).begins_with("tc_"):                  # el kit del túnel sí está en el repositorio: que se vea y que apoye
+			del_kit += 1
+			var kit: Node3D = (load("res://arte/piezas/%s.tscn" % a[1]) as PackedScene).instantiate() as Node3D
+			root.add_child(kit)
+			var suya: AABB = mm.caja_de(kit)
+			if suya.size == Vector3.ZERO or suya.position.y > 0.0:
+				sin_malla.append(String(a[1]))
+			kit.free()
+		if not is_instance_valid(a[0]) or String(a[1]).begins_with("arco_") or String(a[1]).begins_with("ss_") or String(a[1]).begins_with("tc_"):
 			continue                                      # las ruinas van a la altura que dice el mapa
+		miradas += 1
 		var caja: AABB = mm.caja_de(a[0])
 		var c: Vector2i = Terreno3D.celda_de((a[0] as Node3D).global_position)
 		if mm.CUELGAN.any(func(k: String) -> bool: return String(a[1]).contains(k)):
@@ -130,7 +142,8 @@ func _macizo() -> void:
 				mal.append("%s %s cuelga sin pared" % [a[1], a[2]])
 		elif mm.solido(c) or caja.position.y > Terreno3D.y_pies(c) + mm.HOLGURA:
 			mal.append("%s %s" % [a[1], a[2]])
-	_ok("las %d piezas del vestido tocan suelo o pared" % lista.size(), mal.is_empty(), str(mal.slice(0, 8)))
+	_ok("las %d piezas del vestido tocan suelo o pared" % miradas, mal.is_empty(), str(mal.slice(0, 8)))
+	_ok("las %d piezas del túnel tienen malla y llegan al suelo" % del_kit, del_kit > 0 and sin_malla.is_empty(), str(sin_malla.slice(0, 8)))
 	cajas.queue_free()
 
 

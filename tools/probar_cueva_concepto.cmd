@@ -11,4 +11,16 @@ if not exist "%GODOT_GEN%" (
 	pause
 	exit /b 1
 )
+rem Los modelos del tunel (arte\tunel_custodios) hay que importarlos una vez, y otra cada vez que cambien; sin eso no se ven.
+fc /b "arte\tunel_custodios\version.txt" ".godot\tunel_custodios.txt" >nul 2>&1
+if errorlevel 1 (
+	echo Preparando los modelos nuevos. Puede tardar unos minutos la primera vez...
+	"%GODOT_GEN%" --headless --path "%CD%" --import >nul 2>&1
+	if exist ".godot\imported\tc_arco.gltf-*.scn" (
+		copy /y "arte\tunel_custodios\version.txt" ".godot\tunel_custodios.txt" >nul
+	) else (
+		echo No se han podido importar los modelos. Abre el proyecto una vez en el editor de Godot y vuelve a lanzar esto.
+		pause
+	)
+)
 "%GODOT_GEN%" --path "%CD%" res://escenas/PruebaCuevaTerrafinaConcepto01.tscn

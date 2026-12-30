@@ -51,9 +51,9 @@ func _init(p_mapa: PackedStringArray, lineas: PackedStringArray = []) -> void:
 		if t.size() > 4 and t[0] == "pieza" and t[2] in ["puerta", "cerrojo", "muro"]:
 			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				_poner_recto(Vector2i(int(t[3]), int(t[4])) + d, 1.7)
-		elif t.size() > 3 and t[0] == "atrezo" and t[1].begins_with("ss_wall_"):
+		elif t.size() > 3 and t[0] == "atrezo" and (t[1].begins_with("ss_wall_") or t[1].begins_with("tc_muro_")):
 			var c := Vector2i(int(t[2]), int(t[3]))
-			var alto: float = 0.86 if "half" in t[1] else 1.72
+			var alto: float = 0.86 if "half" in t[1] or "bajo" in t[1] else 1.72
 			for k in t:
 				if k.begins_with("dy="):
 					alto += float(k.trim_prefix("dy="))
@@ -468,7 +468,7 @@ func anclar(escena: Node, atrezo: Array) -> PackedStringArray:
 		var id: String = String(a[1])
 		var caja: AABB = caja_de(nd)
 		var con_altura: bool = absf(nd.global_position.y - Terreno3D.y_pies(a[2])) > 0.01       # `dy=` en el mapa: apilada o puesta ahí a propósito
-		if caja.size == Vector3.ZERO or con_altura or solido(a[2]) or id.begins_with("arco_"):              # calcas (sin malla), arcos y lo que el mapa pone EN la pared
+		if caja.size == Vector3.ZERO or con_altura or solido(a[2]) or id.begins_with("arco_") or id.begins_with("tc_"):              # calcas (sin malla), arcos, el kit del túnel (tc_*, ya en su sitio) y lo que el mapa pone EN la pared
 			continue
 		if solido(Terreno3D.celda_de(nd.global_position)):                    # se metía en el muro, que ahora es macizo: al pie, por el lado de su casilla
 			var suya: Vector2i = a[2]

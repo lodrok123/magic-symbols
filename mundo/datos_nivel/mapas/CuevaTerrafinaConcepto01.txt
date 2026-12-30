@@ -385,3 +385,10 @@
 ; pieza jefe1_columna_oeste columna 18 25 jefe=si
 ; pieza jefe1_columna_este columna 13 25 jefe=si
 ; pieza jefe1_columna_sur columna 13 27 jefe=si
+; atrezo tc_caldero 31 89 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si bloquea=si
+; atrezo tc_engranaje 25 69 giro=0 dx=0.00 dz=-0.55 sin_cuerpo=si bloquea=si
+; atrezo tc_estela 11 42 giro=0 dx=0.00 dz=-0.70 sin_cuerpo=si bloquea=si
+; atrezo tc_estela 27 24 giro=0 dx=0.00 dz=-0.70 sin_cuerpo=si bloquea=si
+; atrezo tc_columna_caida 28 8 giro=0 dx=0.00 dz=-0.55 sin_cuerpo=si bloquea=si
+; atrezo tc_columna_caida 12 23 giro=0 dx=0.00 dz=0.00 sin_cuerpo=si bloquea=si
+; atrezo tc_columna_caida 30 47 giro=15 dx=0.00 dz=0.30 sin_cuerpo=si bloquea=si
