@@ -343,6 +343,8 @@ var _rapido: bool = false                      ## A1: el modo de apuntar actual 
 ## estado (lo ya golpeado y cubierto, compartido con los pasos), pedido (largo pedido en casillas), largo (el que mide de verdad), t (s sostenidos), t_paso, coste_s (tinta/s), linaje}. Vacío = no hay.
 var _haz_sost: Dictionary = {}
 
+var _haz_vivo_n: int = 0                       ## 30/12/2026 (`Hechizo.HAZ_GIRA`): número del último chorro marcado para que su dibujo gire (`_marcar_haz_vivo`)
+
 ## 28/12/2026 · HAZ MANTENIDO (`Hechizo.HAZ_MANTENIDO`): índice de la página de chorro cuya tecla sigue SUJETA (−1 = ninguna). Se pone al pulsar y se quita al soltar, cancelar, morir o si el
 ## lanzamiento no sale. Con ella el chorro sale solo y, si sigue puesta cuando nace, se sostiene. `_tecla_vista`: la acción se ha visto pulsada (si luego no lo está y no llegó el evento de
 ## soltar, se suelta aquí: la guardia o la bolsa se lo quedan).

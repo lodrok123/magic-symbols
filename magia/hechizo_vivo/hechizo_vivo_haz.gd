@@ -20,6 +20,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var lineas: Array = []
 	var largo: float = 0.0
 	var hundidas: Array = []                                # 28/12: el pozo que cruza el haz (todos sus tramos y copias) recibe el agua UNA vez
+	var ahora: Dictionary = {}                              # 30/12 (`HAZ_GIRA`): a quién toca ESTE trazo y con qué dirección (id → rumbo)
 	for i in range(n_copias):
 		var salida: Dictionary = salida_de_copia(h, i, n_copias, Vector3(dir.x, 0.0, dir.z))
 		var o: Vector3 = origen + (salida["desvio"] as Vector3)
@@ -29,7 +30,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		# Como las flechas de un abanico, cada copia golpea por su cuenta; los tramos de una misma copia, una sola vez a cada uno.
 		_haz_cadena = {"tocados": tocados if paso_sostenido or n_copias == 1 else {}, "celdas": marcadas, "rumbos": rumbos, "lanzador": Terreno3D.celda_de(origen), "vistas": {}, "tramo": 0,
 			"principal": i == 0, "linea": PackedVector3Array(), "largo": 0.0, "antes": antes, "tapados": tapados, "alcanzados": alcanzados, "varios": saltos > 0 or n_copias > 1,
-			"hundidas": hundidas}
+			"hundidas": hundidas, "ahora": ahora, "copia": i}
 		for salto in range(saltos + 1):
 			_haz_cadena["tramo"] = salto
 			_haz_cadena["quedan"] = saltos - salto
@@ -67,6 +68,13 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	for id in alcanzados:
 		tapados.erase(id)
 	haz_resultado = {"tocados": tocados, "celdas": marcadas, "rumbos": rumbos, "largo_cas": largo, "tapados": tapados}
+	if Hechizo.HAZ_GIRA:                                    # 30/12: girando, «lo tocado desde el principio» ya no vale: lo de ahora va aparte y los rumbos se renuevan
+		var celdas_ahora: Dictionary = {}
+		for c in recorridas:
+			celdas_ahora[c] = true
+		rumbos.merge(ahora, true)
+		haz_resultado["celdas_ahora"] = celdas_ahora
+		haz_resultado["enemigos_ahora"] = ahora
 	return maxi(recorridas.size(), 1)
 
 ## Un tramo recto del haz, de `origen` hacia `dir`: golpea, marca y se dibuja. Deja en `_haz_choque` dónde chocó, para el siguiente.
@@ -80,6 +88,7 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 	var o2 := Vector2(origen.x, origen.z)
 	var cas: float = Terreno3D.casilla
 	var paso_sostenido: bool = not _haz_estado.is_empty()        # 10/12: un paso del haz sostenido (ver `crear`)
+	var barrido: bool = bool(_haz_estado.get("barrido", false))  # 30/12: trazo entre dos pasos de un chorro que gira (`Lanzador3D._emitir_barrido_haz`)
 	# 30/10 (playtest de Pablo: ᚦ «tiene que tener efecto en el punto de impacto»): sin flecha, `perfora` deja ATRAVESAR hasta `perfora` casillas sólidas o barreras: el haz sigue detrás de ellas
 	# con el alcance que le queda en vez de pararse en la primera. Cada tramo libre es un segmento; las casillas atravesadas no entran en el recorrido (siguen sin quemarse).
 	var segmentos: Array = []
@@ -274,6 +283,10 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 			for ob in _enemigos_del_trazo(celdas, golpes_total, unico):
 				if not omitidos.has(ob.get_instance_id()):
 					_haz_cadena["alcanzados"][ob.get_instance_id()] = true
+	if Hechizo.HAZ_GIRA and paso_sostenido and not seco and lanz != null and lanz.is_inside_tree():
+		for ob in _enemigos_del_trazo(celdas, golpes_total, unico):
+			if not omitidos.has(ob.get_instance_id()) and not fuera_de_juego(ob) and not (_haz_cadena["ahora"] as Dictionary).has(ob.get_instance_id()):
+				_haz_cadena["ahora"][ob.get_instance_id()] = d3          # cada tramo conserva su rumbo (uno rebotado, el suyo)
 	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * (minf(HAZ_BOCA_U, maxf(0.0, largo - HAZ_CORTE_MIN_U)) if primero else 0.0)                # de donde sale: la altura de la mano de una flecha, un poco por delante
 	# 13/12/2026 (solo el dibujo): si el haz se paró contra la casilla de un objeto de forma conocida, se VE llegar hasta su modelo (el recorrido, las casillas y los golpes no cambian).
 	var bosque: Dictionary = {}
@@ -319,6 +332,8 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 			"choques": _haz_choques(topes, golpes_total, o2, d2, mano.y, cortes, escudado)}}
 	if h.rebotes > 0 and HAZ_HEREDA_GLIFOS:
 		volumen["haz"]["tramo"] = int(_haz_cadena["tramo"])      # 28/12: el dibujo no repite en la pared lo que es de la mano (boquilla y carga)
+	if h.has_meta(HazGasJuego.META_HAZ_VIVO):
+		volumen["haz"]["copia"] = int(_haz_cadena["copia"])      # 30/12: el chorro que gira se sigue por lanzamiento, tramo y copia
 	if not bosque.is_empty():
 		var hz: Dictionary = volumen.haz
 		for cm in celdas_matas:
@@ -384,7 +399,8 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 	if not seco:
 		if not paso_sostenido and primero and bool(_haz_cadena["principal"]):
 			lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), origen)
-		lanz.hechizo_v2.emit(estado, elemento, volumen, origen, dir, g["props"])
+		if not barrido:                                          # 30/12: un barrido no se dibuja
+			lanz.hechizo_v2.emit(estado, elemento, volumen, origen, dir, g["props"])
 	var celdas_hechas: Dictionary = _haz_cadena["celdas"]
 	var celdas_nuevas: Array = celdas.filter(func(c: Variant) -> bool: return not celdas_hechas.has(c))      # 10/12: la marca de suelo (quemado, mojado…) solo en las casillas que el paso gana
 	var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas, "celdas_nuevas": celdas_nuevas, "niveles": 1, "vida": vida_vfx, "origen": origen, "dir": d3, "estado": estado,
@@ -397,7 +413,7 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 		for c in celdas:                                     # lo hundido que cruza cada tramo se echa de una vez al final (`_materializar_haz`)
 			if Terreno3D.es_hueco_cauce(c as Vector2i) and not (_haz_cadena["hundidas"] as Array).has(c):
 				(_haz_cadena["hundidas"] as Array).append(c)
-	if not seco and elemento == "tierra" and lanz != null:
+	if not seco and not barrido and elemento == "tierra" and lanz != null:      # 30/12: un barrido no saca púas: ni pesan ni empujan rocas
 		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
 		_haz_empuja_rocas(c0, d2, o2, corte_escudo_m)
 	for id_marcado in marcados_corte:

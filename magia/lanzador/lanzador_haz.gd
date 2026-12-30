@@ -3,6 +3,7 @@
 extends "res://magia/lanzador/lanzador_disparo.gd"
 
 # Funciones que implementa una capa superior (la firma es la misma que la de la original).
+@abstract func _actualizar_raton_rapido() -> void
 @abstract func _cancelar_modo() -> void
 @abstract func _direccion_actual() -> Vector3
 @abstract func _salir_modo(lanzando: bool = false) -> void
@@ -58,6 +59,48 @@ func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, di
 		"receptores_calor": vivo.receptores_calor, "calor_s": Hechizo.HAZ_CALIENTA_S if Hechizo.HAZ_MANTENIDO else 0.0,      # 28/12: lo que se ve, calienta
 		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "rumbos": res["rumbos"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
 		"largo": float(res.get("largo_cas", 0.0)), "t": 0.0, "t_paso": 0.0, "coste_s": coste * Hechizo.HAZ_SOSTENIDO_TINTA_S, "linaje": vivo.linaje}
+	if Hechizo.HAZ_GIRA:                          # 30/12: hacia dónde fue el último trazo y el número con el que se sigue su dibujo
+		_haz_sost["dir_trazo"] = dir
+		if hechizo.has_meta(HazGasJuego.META_HAZ_VIVO):
+			_haz_sost["id_vivo"] = int((hechizo.get_meta(HazGasJuego.META_HAZ_VIVO) as Dictionary)["id"])
+
+## 30/12/2026 (`Hechizo.HAZ_GIRA`): marca el hechizo de un chorro de la jugadora para que su dibujo de gas sea UNO que gira (`HazGasJuego`). `copiar()` no lleva la marca: se pone en cada paso.
+func _marcar_haz_vivo(hz: Hechizo, id: int) -> void:
+	hz.set_meta(HazGasJuego.META_HAZ_VIVO, {"id": id, "dir": Callable(self, "_haz_vivo").bind(id)})
+
+## De dónde sale y hacia dónde apunta AHORA el chorro `id`; {} si ese lanzamiento ya no se sostiene. Lo pregunta el dibujo en cada fotograma.
+func _haz_vivo(id: int) -> Dictionary:
+	if _haz_sost.is_empty() or not bool(_haz_sost["activo"]) or int(_haz_sost.get("id_vivo", -1)) != id:
+		return {}
+	return {"origen": _haz_sost["origen"], "dir": _haz_sost["dir"]}
+
+## 30/12/2026 (`Hechizo.HAZ_GIRA`): la dirección del chorro gira hacia el ratón, como mucho `HAZ_GIRO_GRADOS_S` y por el lado corto. El origen la acompaña: queda delante de ella,
+## hacia donde va el chorro, a la distancia a la que la jugadora está del sitio del lanzamiento (su retroceso); sin giro no se mueve. Sin cámara no hay ratón que seguir.
+func _girar_haz(dt: float) -> void:
+	if camara == null or jugador == null:
+		return
+	_actualizar_raton_rapido()
+	# Hacia el punto del ratón DESDE DONDE SALE el chorro, no desde la jugadora: al empezar a sostenerlo retrocede un poco y, con la suya, el chorro pasaría de lado.
+	var pedida: Vector3 = _punto_vivo - (_haz_sost["origen"] as Vector3)
+	pedida.y = 0.0
+	if pedida.length() <= 0.2:
+		pedida = _haz_sost["dir"]
+	var actual: Vector3 = _haz_sost["dir"]
+	var a := Vector2(actual.x, actual.z)
+	var b := Vector2(pedida.x, pedida.z)
+	if a.length() > 0.001 and b.length() > 0.001:
+		var falta: float = a.angle_to(b)
+		var tope: float = deg_to_rad(Hechizo.HAZ_GIRO_GRADOS_S * dt)
+		var n: Vector2 = b.normalized() if absf(falta) <= tope else a.normalized().rotated(signf(falta) * tope)
+		_haz_sost["dir"] = Vector3(n.x, 0.0, n.y)
+		if not _haz_sost.has("origen_0"):
+			_haz_sost["origen_0"] = _haz_sost["origen"]
+		var origen: Vector3 = _haz_sost["origen_0"]
+		var yo: Vector3 = (jugador as Node3D).position
+		# No basta con girar el brazo: el retroceso sigue unos fotogramas hacia atrás de la PRIMERA dirección y el origen se quedaría de lado.
+		var brazo: float = Vector2(origen.x - yo.x, origen.z - yo.z).length()
+		_haz_sost["origen"] = Vector3(yo.x + n.x * brazo, origen.y, yo.z + n.y * brazo)
+	jugador.call("mirar_hacia", _haz_sost["dir"])
 
 ## Pulsar otra vez la tecla del haz que se ve: empieza a sostenerlo. Devuelve false si no se puede (la jugadora está ocupada o herida): entonces la pulsación sigue su camino de siempre.
 func _empezar_haz_sostenido() -> bool:
@@ -106,6 +149,14 @@ func _avanzar_haz_sostenido(delta: float) -> void:
 		jugador.call("mantener_haz_sostenido", dt)
 	_haz_sost["t"] = float(_haz_sost["t"]) + dt
 	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * dt, Hechizo.HAZ_SOSTENIDO_MAX * (_haz_sost["hechizo"] as Hechizo).factor_haz())
+	# 30/12 (`HAZ_GIRA`): primero gira. Si en este fotograma no toca paso y ya lleva `HAZ_GIRO_TRAZO_GRADOS` desde el último trazo, se barre: a 90°/s un paso cada 0,25 s saltaría por encima de un enemigo.
+	# La tierra no gira: sus púas brotan del suelo y tardan casi un segundo, el golpe iría por delante de lo que se ve.
+	if Hechizo.HAZ_GIRA and dt > 0.0 and not Hechizo.SOLIDOS_CON_HAZ.has((_haz_sost["hechizo"] as Hechizo).elemento):
+		_girar_haz(dt)
+		var antes: Vector3 = _haz_sost.get("dir_trazo", _haz_sost["dir"])
+		var ahora: Vector3 = _haz_sost["dir"]
+		if float(_haz_sost["t_paso"]) > dt - 0.0000001 and absf(Vector2(antes.x, antes.z).angle_to(Vector2(ahora.x, ahora.z))) >= deg_to_rad(Hechizo.HAZ_GIRO_TRAZO_GRADOS) - 0.0001:
+			_emitir_barrido_haz()
 	# El trazo se renueva cada cuarto de segundo. Repartir el fotograma que
 	# cruza un límite conserva el sobrante y evita regalar calor al pulsar.
 	var pendiente := dt
@@ -135,13 +186,33 @@ func _emitir_paso_haz(final: bool) -> void:
 	estado["vida"] = vida_final if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
 	if final and Hechizo.HAZ_MANTENIDO:
 		hz.set_meta(VfxToyJuego.META_VIDA_EXACTA, true)      # si no, el dibujo lo alarga a lo que tarda en nacer
+	if Hechizo.HAZ_GIRA and _haz_sost.has("id_vivo"):
+		_marcar_haz_vivo(hz, int(_haz_sost["id_vivo"]))
 	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
+	_recoger_trazo(paso)
+	if not final and hz.es_haz_corto():             # el último dibujo, al soltar, no es un paso pagado
+		_pulsar_haz_corto(hz, paso)
+
+## Lo que vale del último trazo del sostén (paso o barrido): a quién calienta, a quién tapa un escudo y lo que mide. Con `HAZ_GIRA`, además, lo que toca AHORA (llenar y empujar con eso).
+func _recoger_trazo(paso: HechizoVivo) -> void:
 	_haz_sost["receptores_calor"] = paso.receptores_calor
 	_haz_sost["tapados"] = paso.haz_resultado.get("tapados", {})          # 27/12: detrás de un escudo (`HechizoVivo.HAZ_CORTA_EN_ESCUDO`)
 	if not paso.haz_resultado.is_empty():
 		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
-	if not final and hz.es_haz_corto():             # el último dibujo, al soltar, no es un paso pagado
-		_pulsar_haz_corto(hz, paso)
+	if Hechizo.HAZ_GIRA:
+		_haz_sost["dir_trazo"] = _haz_sost["dir"]
+		_haz_sost["receptores_chorro"] = paso.receptores_chorro
+		_haz_sost["celdas_ahora"] = paso.haz_resultado.get("celdas_ahora", {})
+		_haz_sost["enemigos_ahora"] = paso.haz_resultado.get("enemigos_ahora", {})
+
+## 30/12/2026 (`Hechizo.HAZ_GIRA`): trazo de BARRIDO, entre dos pasos. Golpea a los que estrena, marca las casillas nuevas y pone al día lo que toca, pero no da pulsos, no llena, no empuja ni dibuja.
+func _emitir_barrido_haz() -> void:
+	var hz: Hechizo = _con_cambios((_haz_sost["hechizo"] as Hechizo).copiar())
+	hz.haz_alcance_fijo = float(_haz_sost["pedido"])
+	var estado: Dictionary = (_haz_sost["estado"] as Dictionary).duplicate()      # copia superficial: lo golpeado y lo marcado siguen siendo los mismos
+	estado["vida"] = Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S
+	estado["barrido"] = true
+	_recoger_trazo(HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado))
 
 ## 27/12/2026 (Pablo: el haz corto hace daño sostenido; `Hechizo.HAZ_CORTO`): un pulso a cada enemigo que este paso del sostén toca y que ya había cobrado el golpe inicial
 ## (`HechizoVivo.enemigos_en_haz`). Es daño continuo, como los pulsos de una zona: pasa por R y no por la defensa, el escudo de frente y la absorción del limo lo paran, y no corta el ataque del enemigo.
@@ -197,7 +268,12 @@ func _llenar_con_haz(segundos: float) -> void:
 		return
 	var mult: float = hz.mult_efecto_haz()
 	var estado: Dictionary = _haz_sost.get("estado", {})
-	for id in (estado.get("tocados", {}) as Dictionary).keys():
+	var llenables: Dictionary = estado.get("tocados", {})
+	var mojadas: Dictionary = estado.get("celdas", {})
+	if Hechizo.HAZ_GIRA:                          # 30/12: girando, solo llena lo que toca el trazo de ahora, no todo lo que ha barrido
+		llenables = _haz_sost.get("receptores_chorro", {})
+		mojadas = _haz_sost.get("celdas_ahora", {})
+	for id in llenables.keys():
 		var obj: Object = instance_from_id(int(id))
 		if obj != null and is_instance_valid(obj) and obj.has_method("llenar_chorro"):
 			obj.call("llenar_chorro", segundos * mult, elemento)
@@ -207,7 +283,7 @@ func _llenar_con_haz(segundos: float) -> void:
 	var y0: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else (_haz_sost["origen"] as Vector3).y
 	var hondas: Array = []
 	var y_min: float = y0 - HAZ_AGUA_HONDO_U
-	for c in (estado.get("celdas", {}) as Dictionary).keys():
+	for c in mojadas.keys():
 		var cc: Vector2i = c
 		if cc == c0 or not Terreno3D.en_mapa(cc):
 			continue
@@ -238,7 +314,11 @@ func _empujar_con_puas() -> void:
 		return
 	d = d.normalized()
 	var rumbos: Dictionary = (_haz_sost.get("estado", {}) as Dictionary).get("rumbos", {})
-	for id in ((_haz_sost.get("estado", {}) as Dictionary).get("tocados", {}) as Dictionary).keys():
+	var empujables: Dictionary = (_haz_sost.get("estado", {}) as Dictionary).get("tocados", {})
+	if Hechizo.HAZ_GIRA:                          # 30/12: girando, solo a quien tiene dentro ahora, y hacia donde va ahora
+		empujables = _haz_sost.get("enemigos_ahora", {})
+		rumbos = empujables
+	for id in empujables.keys():
 		if (_haz_sost.get("tapados", {}) as Dictionary).has(id):
 			continue                                   # 27/12: las púas no le llegan: un escudo las para
 		var obj: Object = instance_from_id(int(id))

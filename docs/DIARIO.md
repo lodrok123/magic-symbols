@@ -20145,3 +20145,15 @@ Pablo: «Ponerla al tamaño de la casa / Sustituyo la cama de bloques por la de 
 - **Lo que no encaja y decide Pablo:** el cabecero (1,86 u, casi el doble que Mid) tapa casi toda la ventana y el arco de caza de la pared; la cuerda del arco atraviesa el cabecero como una raya clara (`8b_cabecero_detalle.png`). El farol de la pared izquierda queda casi tapado por un poste. No se ha movido nada.
 - **Pruebas:** 0 fallos en `prueba_terrafina_casa_mid` (25: añade que la cama existe, escala uniforme, largo, apoyo y que no se atraviesa), `prueba_terrafina_plaza` (21) y `prueba_compila`, pasadas también por la sesión principal. La de la casa falla con escala no uniforme o sin colisión.
 - **SIN JUGAR.** Capturas `7`, `8`, `8b` y `10` en `docs\capturas\terrafina_plaza_2026-12-30\`; la `7_…_cama_bloques.png` guarda la de antes. Se ve en `tools\probar_terrafina_plaza.cmd`, entrando por la puerta de Mid.
+
+## 30/12/2026 · El haz mantenido gira hacia el ratón, en su sala de prueba
+
+Pablo: «Haz el giro» (tras explicarle que el chorro seguiría despacio al ratón, como una manguera pesada).
+
+- **Qué cambia:** con `Hechizo.HAZ_GIRA` (apagado de serie; solo lo encienden dos salas nuevas de PtHechizos, `haz_barre` y `haz_sigue`), el chorro de fuego o agua sostenido gira hacia el ratón a 90 grados por segundo. Mismo alcance, misma tinta y mismo daño por segundo.
+- **Cómo:** el paso sigue siendo cada 0,25 s; entre pasos, cada 8 grados se hace un trazo de barrido que golpea a quien estrena sin dar pulsos, llenar, empujar ni dibujar (si no, saltaría por encima de alguien). Girando solo cuenta lo que toca el trazo de ahora (`celdas_ahora`, `enemigos_ahora`, `receptores_chorro`), no todo lo barrido. El golpe inicial se cobra una vez por goblin.
+- **Origen:** acompaña a la jugadora y queda delante de ella. Fijo, su retroceso al lanzar dejaba el chorro a un lado.
+- **Dibujo:** un solo gas por lanzamiento que gira cada fotograma (`HazGasJuego.META_HAZ_VIVO`), con su boquilla y su luz; antes nacía otro cada 10 grados.
+- **La tierra no gira:** sus púas tardan 0,94 s en brotar y el golpe iba por delante del dibujo.
+- **Pruebas:** 0 fallos en `prueba_haz_giro` (nueva, 27), `compila`, `pt_hechizos` (116), `haz`, `haz_glifos`, `haz_corto`, `haz_mantenido`, `haz_sostenido`, `haz_rebote`, `haz_corte_escudo`, `bloqueo_escudos`, `calor_contacto`, `tapadera_calor`, `haz_gas_juego`, `haz_gas_agua` y `entrega_hechizos`.
+- **SIN JUGAR.** Se ve en `tools\probar_haz_giro.cmd`. Lo flojo: el goblin de `haz_sigue` lleva apaños de sala para no caerse ni pararse a sacudirse (en el juego normal el primer golpe lo tira); picos de hasta 56 ms por fotograma con pocas muestras; Rebote y escudo girando, probados solo con agua y sin fotos; con Rebote, solo el primer tramo gira suave. Antes de encenderlo en la ruta hay que repasar qué puzles saldrían barriendo.

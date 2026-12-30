@@ -338,6 +338,8 @@ var haz_resultado: Dictionary = {}
 
 var receptores_calor: Dictionary = {}     ## Solo este trazo, incluso si ya cobró el golpe inicial. id → celda.
 
+var receptores_chorro: Dictionary = {}    ## 30/12: como el anterior, para los objetos con `llenar_chorro` (`Lanzador3D._llenar_con_haz` con `Hechizo.HAZ_GIRA`). id → true.
+
 var enemigos_en_haz: Dictionary = {}      ## 27/12 (`Hechizo.HAZ_CORTO`): en un paso sostenido, los enemigos que ESTE trazo toca y que ya habían cobrado el golpe inicial. id → true.
 
 var _haz_estado: Dictionary = {}            ## 10/12: no vacío = paso de un haz sostenido (ver `crear`): {tocados, celdas, vida}

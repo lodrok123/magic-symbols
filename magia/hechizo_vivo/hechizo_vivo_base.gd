@@ -50,6 +50,8 @@ func _revisar_fin() -> void:
 ## Sólo las piezas con la interfaz térmica reciben tiempo. La celda permite descartar
 ## un receptor que se aleje entre dos trazados sin repetir el barrido cada fotograma.
 func _registrar_calor(obj: Node) -> void:
+	if obj.has_method("llenar_chorro"):
+		receptores_chorro[obj.get_instance_id()] = true          # 30/12: lo que este trazo puede llenar
 	if not obj is Node3D or not obj.has_method("calentar") or obj.get_method_argument_count("calentar") != 2:
 		return
 	receptores_calor[obj.get_instance_id()] = Terreno3D.celda_de((obj as Node3D).global_position)

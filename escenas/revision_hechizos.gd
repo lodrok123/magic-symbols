@@ -21,6 +21,8 @@ const NOMBRE_GLIFO: Dictionary = {"flecha": "Flecha", "suelo": "Suelo", "altura"
 const NOMBRE_ELEMENTO: Dictionary = {"fuego": "Fuego", "agua": "Agua", "tierra": "Tierra"}
 const ESPERA_GOBLIN_S: float = 2.0          ## s entre que hay algo plantado en la sala y que el guerrero echa a andar
 const VIDA_GOBLIN_QUIETO: float = 400.0     ## los que están quietos aguantan toda la prueba
+const RONDA_GOBLIN: Array = [Vector2i(11, 125), Vector2i(8, 125)]          ## entre dónde va y viene el goblin de `haz_sigue`
+const MASA_ANDARIN: float = 50.0            ## un goblin pesa 1
 
 ## Las pruebas. `desde` es donde se deja a la jugadora, `mira` hacia dónde; `demo` = [casilla apuntada o null, dirección] del hechizo 1.
 var PRUEBAS: Array = [
@@ -69,6 +71,17 @@ var PRUEBAS: Array = [
 		"haz": "Pegada al hueco, apunta con el ratón a la casilla del hueco y suelta. Prueba la 1, la 2 y la 3.",
 		"pasa": "Con una raya queda media entrada sin tapar. Con dos, el hueco queda cerrado.",
 		"interruptores": [[GEOMETRIA, "MURO_EN_PUNTO_A_REJILLA"]]},
+	# 30/12: el chorro que gira (`Hechizo.HAZ_GIRA`). Se juegan manteniendo la tecla: aquí Fin no hace nada.
+	{"id": "haz_barre", "titulo": "El haz barre", "desde": Vector2i(9, 116), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 110, 15, 9), "mantener": true,
+		"recetas": [["fuego", ["linea_x"]], ["agua", ["linea_x"]]],
+		"haz": "Mantén la 1 apuntando al goblin de delante y lleva el ratón despacio hacia la derecha.",
+		"pasa": "El chorro sigue al ratón poco a poco y alcanza a los tres sin soltar la tecla. En ANTES se queda en el primero.",
+		"interruptores": [[HECHIZO, "HAZ_GIRA"]]},
+	{"id": "haz_sigue", "titulo": "El haz sigue a un goblin", "desde": Vector2i(9, 126), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 121, 15, 9), "mantener": true,
+		"recetas": [["fuego", ["linea_x"]], ["agua", ["linea_x"]]],
+		"haz": "Mantén la 1 y sigue con el ratón al goblin que va y viene.",
+		"pasa": "Puedes tenerlo dentro del chorro mientras anda. En ANTES se sale enseguida.",
+		"interruptores": [[HECHIZO, "HAZ_GIRA"]]},
 ]
 
 var mostradas: Array = []               ## las de PRUEBAS que se enseñan (`solo=`), en su orden
@@ -77,12 +90,14 @@ var _guardados: Array = []              ## [[ruta, nombre, valor al entrar]]
 var _casas: Dictionary = {}             ## id de goblin -> su sitio
 var _cuenta_goblin: float = -1.0
 var goblin_suelto: bool = false
+var _ronda: int = 0                     ## hacia cuál de `RONDA_GOBLIN` anda
 
 
 func _leer() -> void:
 	if ruta_de_prueba == "":
 		ruta_revision = RUTA_VEREDICTOS
 	demo_activa = false          # quien prueba es Pablo: Fin lo hace solo
+	process_physics_priority = -10          # antes que los goblins (ver `_physics_process`)
 	piezas = []
 	mostradas = _las_pedidas()
 	for p in mostradas:
@@ -245,7 +260,8 @@ func _quietos() -> void:
 		var brasero: Node = _pieza_nodo(id)
 		if brasero != null:
 			brasero.call("apagar_llama")
-	for id in ["cornisa_goblin", "toque_goblin", "buscar_goblin", "rebote_goblin_a", "rebote_goblin_b", "fila_goblin", "pulso_goblin", "muro_goblin"]:
+	for id in ["cornisa_goblin", "toque_goblin", "buscar_goblin", "rebote_goblin_a", "rebote_goblin_b", "fila_goblin", "pulso_goblin", "muro_goblin",
+			"haz_barre_a", "haz_barre_b", "haz_barre_c", "haz_sigue_goblin"]:
 		var g: Combate3D = _nodo_pieza(id)
 		if g == null or g.muerto:
 			continue
@@ -265,6 +281,12 @@ func _quietos() -> void:
 		g.quemando = 0.0
 		g.stun_timer = 0.0
 		g.patina = 0.0
+	_ronda = 0
+	var andarin: Combate3D = _nodo_pieza("haz_sigue_goblin")
+	if actual >= 0 and String(piezas[actual]["id"]) == "haz_sigue" and andarin != null and not andarin.muerto:
+		andarin.masa = MASA_ANDARIN
+		andarin.quieto = false
+		andarin.ia_propia = _paso_ronda.bind(andarin)
 
 
 ## El guerrero de la fila y del pulso echa a andar cuando hay algo plantado en su sala.
@@ -308,6 +330,32 @@ func _paso_goblin(delta: float, vel: float, g: Combate3D) -> bool:
 	g.moviendo = 2
 	g._v_avance = g.v_base("run") * vel
 	g._mover_paso(d.normalized() * g._v_avance * delta, false, true)
+	return true
+
+## El goblin de `haz_sigue` no se queda clavado con el chorro encima: cada pulso del haz interrumpe 0,6 s a un goblin, prenderse lo para 1,5 s a sacudirse y el primer golpe lo tira
+## al suelo; así no habría a quién seguir. La interrupción y la sacudida se quitan antes de que él piense (`process_physics_priority`) y pesa `MASA_ANDARIN` (no sale despedido).
+## Solo este goblin y solo en su sala; aturdido o congelado sí se para, como cualquiera.
+func _physics_process(_delta: float) -> void:
+	if actual < 0 or String(piezas[actual]["id"]) != "haz_sigue":
+		return
+	var g: Combate3D = _nodo_pieza("haz_sigue_goblin")
+	if g != null and not g.muerto:
+		g.interrupcion = 0.0
+		g._quemaba = true          # ya «ardía»: no empieza la sacudida del fuego
+
+
+## El goblin de `haz_sigue` (`Combate3D.ia_propia`): va y viene andando y nunca ataca.
+func _paso_ronda(delta: float, vel: float, g: Combate3D) -> bool:
+	var meta: Vector3 = Terreno3D.centro_de(RONDA_GOBLIN[_ronda], g.position.y)
+	var d: Vector3 = meta - g.position
+	d.y = 0.0
+	if d.length() <= 0.15:
+		_ronda = 1 - _ronda
+		return true
+	g.mirada = d.normalized()
+	g.moviendo = 2                          # a media carrera: andando de verdad (0,5 u/s) tardaría cinco segundos en cruzar una casilla
+	g._v_avance = g.v_base("run") * 0.5 * vel
+	g._mover_paso(d.normalized() * minf(g._v_avance * delta, d.length()), false, true)
 	return true
 
 func _process(delta: float) -> void:
@@ -425,6 +473,8 @@ func tecla(k: InputEventKey) -> bool:
 			KEY_END:
 				if k.shift_pressed:
 					return false          # Mayús+Fin: el texto de la cámara, como en los demás niveles
+				if actual >= 0 and bool(piezas[actual].get("mantener", false)):
+					return true           # 30/12: un chorro que gira no se hace solo
 				_demo_cola = []
 				demo_pasos_hechos = []
 				_demo_intentos = 0
@@ -482,8 +532,9 @@ func _pintar() -> void:
 		t += "[color=#ff6050]Falta el interruptor: la novedad aún no está en el juego.[/color]\n"
 	t += "\n[color=#ffe9a8][b]Haz esto:[/b] %s[/color]\n" % String(p["haz"])
 	t += "\n[color=#c8d8a0][b]Tiene que pasar:[/b] %s[/color]\n" % String(p["pasa"])
-	t += "\n[b]Teclas (mantén, apunta y suelta)[/b]\n%s\n" % _texto_libro()
-	t += "\n[color=#a09880]Insertar AHORA / ANTES · Fin lo hace solo (la 1)\nAvPág / RePág otra prueba · Inicio sin veredicto\nF5 empezar de nuevo · Intro veredicto[/color]"
+	var mantener: bool = bool(p.get("mantener", false))
+	t += "\n[b]Teclas (%s)[/b]\n%s\n" % ["mantén y mueve el ratón" if mantener else "mantén, apunta y suelta", _texto_libro()]
+	t += "\n[color=#a09880]Insertar AHORA / ANTES%s\nAvPág / RePág otra prueba · Inicio sin veredicto\nF5 empezar de nuevo · Intro veredicto[/color]" % ("" if mantener else " · Fin lo hace solo (la 1)")
 	_hud.text = t
 	_colocar_panel.call_deferred()
 

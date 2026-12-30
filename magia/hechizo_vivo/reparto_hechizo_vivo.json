@@ -101,6 +101,7 @@
     "casillas",
     "haz_resultado",
     "receptores_calor",
+    "receptores_chorro",
     "_haz_estado",
     "_celda_tope",
     "_trazo_completo",

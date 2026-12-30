@@ -31,7 +31,7 @@ func _escenario() -> void:
 	# Se apagan todos antes de entrar, para ver que el nivel los enciende y que al salir los deja como estaban.
 	var lista: Array = [["res://magia/glifo_suelo.gd", "ESCALERA"], ["res://magia/lanzador_3d.gd", "POSICION_SOBRE_CORNISA"], ["res://presentacion/ui/casillas_hechizo.gd", "VERAZ"],
 		["res://presentacion/ui/casillas_hechizo.gd", "TIEMPOS"], ["res://nucleo/hechizo.gd", "TOQUE_CON_APOYO"], ["res://magia/glifo_suelo.gd", "FILA_CON_RAYA"],
-		["res://magia/glifo_suelo.gd", "PULSO_AL_SALTAR"], ["res://magia/geometria_hechizo.gd", "MURO_EN_PUNTO_A_REJILLA"]]
+		["res://magia/glifo_suelo.gd", "PULSO_AL_SALTAR"], ["res://magia/geometria_hechizo.gd", "MURO_EN_PUNTO_A_REJILLA"], ["res://nucleo/hechizo.gd", "HAZ_GIRA"]]
 	var originales: Dictionary = {}
 	for it in lista:
 		var g: GDScript = load(it[0])
@@ -51,7 +51,7 @@ func _escenario() -> void:
 		await process_frame
 		n += 1
 	await avanzar_s(1.0)
-	_ok("1b nueve pruebas, usa su archivo de prueba y la demostración llega apagada", rev.piezas.size() == 9 and String(rev.ruta_revision) == RUTA and not bool(rev.demo_activa), "%d %s" % [rev.piezas.size(), rev.ruta_revision])
+	_ok("1b once pruebas, usa su archivo de prueba y la demostración llega apagada", rev.piezas.size() == 11 and String(rev.ruta_revision) == RUTA and not bool(rev.demo_activa), "%d %s" % [rev.piezas.size(), rev.ruta_revision])
 	_ok("1c al entrar se encienden los interruptores que existen", _antes.keys().all(func(it: Array) -> bool: return bool((load(it[0]) as GDScript).get(it[1]))), "%d de %d existen" % [_antes.size(), lista.size()])
 	for i in rev.piezas.size():
 		if not rev.faltan(i).is_empty():
@@ -67,6 +67,8 @@ func _escenario() -> void:
 	await _fila()
 	await _pulso()
 	await _muro()
+	await _haz_barre()
+	await _haz_sigue()
 	# --- al salir, como estaban
 	maqueta.queue_free()
 	await avanzar(10)
@@ -125,7 +127,8 @@ func _colocaciones() -> void:
 		var f: Array = lanzador.fichas_combate
 		var lleva: Array = f.map(func(d: Dictionary) -> Array: return d["components"][0]["sigils"])
 		_ok("2b prueba %d: las teclas 1-3 llevan sus recetas" % [i + 1], lleva == (rev.piezas[i]["recetas"] as Array).map(func(r: Array) -> Array: return r[1]), str(lleva))
-	for id in ["cornisa_goblin", "toque_goblin", "buscar_goblin", "rebote_goblin_a", "rebote_goblin_b", "fila_goblin", "pulso_goblin", "muro_goblin"]:
+	for id in ["cornisa_goblin", "toque_goblin", "buscar_goblin", "rebote_goblin_a", "rebote_goblin_b", "fila_goblin", "pulso_goblin", "muro_goblin",
+			"haz_barre_a", "haz_barre_b", "haz_barre_c"]:
 		var g: Combate3D = rev._nodo_pieza(id)
 		_ok("2c %s está y espera quieto" % id, g != null and g.quieto, "")
 
@@ -154,7 +157,7 @@ func _teclas_y_veredicto() -> void:
 	await _pulsar(KEY_ENTER)
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(RUTA)) if FileAccess.file_exists(RUTA) else null
 	_ok("4 Intro, 1, Intro: queda Aceptado en el archivo", j is Dictionary and String(((j as Dictionary).get("puzles_juego", {}) as Dictionary).get("escalera", {}).get("decision", "")) == "aceptado")
-	_ok("4b la aceptada no sale de la lista y lleva ✔", rev.piezas.size() == 9 and rev.actual == 0 and String(rev._hud.text).contains("✔"))
+	_ok("4b la aceptada no sale de la lista y lleva ✔", rev.piezas.size() == 11 and rev.actual == 0 and String(rev._hud.text).contains("✔"))
 	rev.revision = {}
 	rev._leer_revision()
 	_ok("4c el veredicto se vuelve a leer", rev.decision_de("escalera") == "aceptado")
@@ -325,6 +328,91 @@ func _rebote() -> void:
 		await avanzar_s(0.5)
 		_ok("R%d la %d salta del primer goblin al segundo%s" % [k + 1, k + 1, " y enciende el brasero" if k == 1 else " y ahí para"], salio and a.health < va and c.health < vc and b.is_lit == (k == 1),
 			"A %.1f → %.1f, B %.1f → %.1f, brasero %s" % [va, a.health, vc, c.health, b.is_lit])
+
+
+# --- 30/12: el chorro que gira, con la tecla mantenida y el ratón de verdad ---
+
+## PtHechizos se juega con la cámara A: ahí el ratón gira la cámara y se apunta a su retícula. Con las pruebas no se captura el ratón (`lab_sin_raton`), así que
+## se hace lo que haría el ratón: poner el giro de la cámara (`_giro_cam`, 0 = norte, ratón a la derecha lo baja) mirando a `meta`. La cámara llega suavizada.
+func _mirar_a(meta: Vector3) -> void:
+	var d: Vector3 = meta - jugador.position
+	maqueta.set("_giro_cam", fposmod(-rad_to_deg(atan2(d.x, -d.z)), 360.0))
+
+
+## Apunta a `meta`, mantiene la 1 y espera a que el chorro esté sostenido.
+func _mantener(meta: Vector3) -> bool:
+	_mirar_a(meta)
+	await avanzar_s(0.8)          # la cámara llega suavizada
+	_tecla(KEY_1, true)
+	var n: int = 0
+	while not (not lanzador._haz_sost.is_empty() and bool(lanzador._haz_sost["activo"])) and n < 120:
+		await process_frame
+		n += 1
+	return n < 120
+
+
+func _haz_barre() -> void:
+	for si in [true, false]:
+		await _ir(_idx("haz_barre"))
+		if not si:
+			await _pulsar(KEY_INSERT)
+		var tres: Array = ["haz_barre_a", "haz_barre_b", "haz_barre_c"].map(func(id: String) -> Combate3D: return rev._nodo_pieza(id))
+		var sitios: Array = tres.map(func(g: Combate3D) -> Vector2i: return Terreno3D.celda_de(g.position) - celda_jugador())
+		var vidas: Array = tres.map(func(g: Combate3D) -> float: return g.health)
+		var bien: bool = await _mantener((tres[0] as Combate3D).position)
+		var yo: Vector3 = jugador.position
+		for i in 45:          # el ratón va de delante a la derecha en 1,5 s
+			_mirar_a(yo + Vector3(0.0, 0.0, -2.0 * Terreno3D.casilla).rotated(Vector3.UP, -deg_to_rad(minf(2.5 * i, 90.0))))
+			await process_frame
+		await avanzar(30)          # la cámara llega suavizada y el chorro gira detrás
+		var tocados: Array = range(3).map(func(k: int) -> bool: return (tres[k] as Combate3D).health < float(vidas[k]))
+		_tecla(KEY_1, false)
+		await avanzar(3)
+		if si:
+			_ok("H1 el haz barre: goblins delante, en diagonal y a la derecha", sitios == [Vector2i(0, -2), Vector2i(1, -1), Vector2i(2, 0)], str(sitios))
+			_ok("H2 manteniendo la 1 y llevando el ratón alcanza a los tres", bien and tocados == [true, true, true], str(tocados))
+			_ok("H3 el panel pide mantener y no ofrece Fin", String(rev._hud.text).contains("mantén y mueve el ratón") and not String(rev._hud.text).contains("Fin lo hace solo"))
+		else:
+			_ok("H4 en ANTES se queda en el primero", bien and tocados == [true, false, false] and not Hechizo.HAZ_GIRA, str(tocados))
+
+
+## Cuánto del tiempo tiene el chorro al goblin dentro siguiéndolo con el ratón.
+func _haz_sigue() -> void:
+	var partes: Array = []
+	for si in [true, false]:
+		await _ir(_idx("haz_sigue"))
+		if not si:
+			await _pulsar(KEY_INSERT)
+		var g: Combate3D = rev._nodo_pieza("haz_sigue_goblin")
+		var x0: float = g.position.x          # desde antes de pulsar: con la cámara llegando, ya anda
+		var x1: float = g.position.x
+		var vuelve: bool = false
+		var bien: bool = await _mantener(g.position)
+		var dentro: int = 0
+		for i in 80:
+			_mirar_a(g.position)
+			await process_frame
+			x0 = minf(x0, g.position.x)
+			x1 = maxf(x1, g.position.x)
+			vuelve = vuelve or g.mirada.x < -0.5
+			if not lanzador._haz_sost.is_empty():
+				var d: Vector3 = lanzador._haz_sost["dir"]
+				var a: Vector3 = g.position - jugador.position
+				# dentro: la recta del chorro pasa a menos de media casilla de él y a su alcance
+				var largo: float = a.dot(d)
+				if largo > 0.0 and largo <= 2.5 * Terreno3D.casilla and Vector3(a.x - d.x * largo, 0.0, a.z - d.z * largo).length() < 0.5 * Terreno3D.casilla:
+					dentro += 1
+		_tecla(KEY_1, false)
+		await avanzar(3)
+		partes.append(float(dentro) / 80.0)
+		if si:
+			_ok("H5 el goblin va y viene andando", bien and vuelve and x1 - x0 > Terreno3D.casilla, "recorre %.2f casillas y vuelve: %s" % [(x1 - x0) / Terreno3D.casilla, vuelve])
+	_ok("H6 con el giro se le tiene dentro casi todo el rato; en ANTES se sale", float(partes[0]) > 0.9 and float(partes[1]) < 0.7, "AHORA %.0f %%, ANTES %.0f %%" % [100.0 * float(partes[0]), 100.0 * float(partes[1])])
+	await _ir(_idx("haz_sigue"))
+	var gq: Combate3D = rev._nodo_pieza("haz_sigue_goblin")
+	_ok("H7 al volver a la prueba está en su sitio y vuelve a andar", Terreno3D.celda_de(gq.position) == Vector2i(9, 125) and not gq.quieto and gq.health >= gq.vida_max, str(Terreno3D.celda_de(gq.position)))
+	await _ir(0)
+	_ok("H8 al salir de la prueba se queda quieto", gq.quieto and Terreno3D.celda_de(gq.position) == Vector2i(9, 125))
 
 
 ## `solo=`: solo esas pruebas, en ese orden, y solo sus interruptores.

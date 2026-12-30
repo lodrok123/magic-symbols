@@ -17,6 +17,12 @@ extends Node
 ## la masa sigue y no parpadea. Si no coincide, nace otro dominio y el viejo se apaga solo.
 ## TOPE: MAX_INSTANCIAS a la vez; si se llega, `haz` devuelve null y quien llama dibuja el FuegoToy de siempre.
 
+## 30/12/2026 · EL CHORRO QUE GIRA (`Hechizo.HAZ_GIRA`). La marca que el lanzador pone en el Hechizo: {id: número del lanzamiento, dir: Callable → {origen, dir} vivos, o {} si ya no se
+## sostiene}. Con ella el dominio es UNO por lanzamiento, tramo y copia (sea cual sea el ángulo), del alcance entero (vale contra pared y al aire) y gira cada fotograma. Sin ella, nada cambia.
+const META_HAZ_VIVO: StringName = &"haz_gas_vivo"
+const GIRO_ESTATICAS_DEG: float = 6.0          ## grados de giro tras los que se rehacen las casillas sólidas dentro del dominio
+static var _entrada_luz: Dictionary = {}       ## la entrada que gira del último `haz`: `solo_luz` le apunta la luz del FuegoToy de ese paso
+
 const AJUSTE: String = "magic_symbols/vfx_haz_gas"
 ## 10/11: el haz de AGUA (AguaToy HAZ) con el mismo gas en MODO AGUA (HazGas.PARAMS_AGUA: sin combustión, con peso; dibujo con los tonos del AguaToy). Ajuste aparte.
 ## El tope MAX_INSTANCIAS es de los dos elementos JUNTOS.
@@ -171,7 +177,23 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	var objeto: Dictionary = objeto_de({} if en_hueco else tope, dir, suelo, _mundo)          # 26/12 (REACTIVIDAD ACOTADA): qué para el haz y cuánto reacciona el choque
 	var reac: float = reaccion_de(h, objeto)
 	var alcance: float = alcance_de(objeto)                               # 26/12 (tamaño real): la masa no se abre más allá del objeto
+	_entrada_luz = {}
+	var meta: Dictionary = h.get_meta(META_HAZ_VIVO, {}) if h != null else {}      # 30/12: el chorro que gira (ver META_HAZ_VIVO)
+	var clave: String = "" if meta.is_empty() else "%d/%d" % [int(hz.get("tramo", 0)), int(hz.get("copia", 0))]
+	if clave != "":
+		for e in _gases:
+			if String(e.get("clave", "")) == clave and int(e.id) == int(meta.id) and String(e.elemento) == elemento and is_instance_valid(e.g):
+				return _seguir_vivo(e, h, hz, suelo, vida, desde, dir, tope, objeto, reac, alcance, simulado, meta)
+		# Otro lanzamiento que sale casi igual hereda el dominio, como sin giro (la masa sigue y no parpadea).
+		for e in _gases:
+			if String(e.get("clave", "")) == clave and String(e.elemento) == elemento and is_instance_valid(e.g) and absf(float(e.k) - k) < 0.01 \
+					and (e.desde as Vector3).distance_to(desde) < REUSO_DIST_CAS * cas and rad_to_deg((e.dir as Vector3).angle_to(dir)) < REUSO_ANG_DEG:
+				e.id = int(meta.id)
+				e.erase("nodos")                       # lo apuntado del lanzamiento anterior ya no gira
+				return _seguir_vivo(e, h, hz, suelo, vida, desde, dir, tope, objeto, reac, alcance, simulado, meta)
 	for e in _gases:
+		if clave != "" or e.has("clave"):
+			continue                                                   # los que giran solo los toca su lanzamiento
 		var g0: HazGas = e["g"]
 		if not is_instance_valid(g0) or String(e.get("elemento", "fuego")) != elemento:
 			continue
@@ -205,6 +227,17 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 				_gases.remove_at(i)
 				_n_efectos = -1  # cambia la identidad del efecto aunque el total sea el mismo
 				break
+	if _gases.size() >= MAX_INSTANCIAS and clave != "":
+		# 30/12: un chorro que gira deja su dominio atrás al cambiar de dirección; el que ya está apagado cede el sitio.
+		for i in range(_gases.size()):
+			var apagado: Dictionary = _gases[i]
+			var reloj_v := int(_ms_bosque) if apagado.simulado else Time.get_ticks_msec()
+			if apagado.has("clave") and reloj_v >= int(apagado.fin_haz):
+				if is_instance_valid(apagado.g):
+					apagado.g.queue_free()
+				_gases.remove_at(i)
+				_n_efectos = -1
+				break
 	if _gases.size() >= MAX_INSTANCIAS:
 		rechazados += 1
 		return null
@@ -213,11 +246,11 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	g.modo_juego = true
 	g.toon = true
 	g.elemento = elemento
-	g.haz_cfg = cfg_de(h, hz, suelo, tope)
+	g.haz_cfg = cfg_de(h, hz, suelo, tope if clave == "" else {})      # 30/12: el que gira se crea «al aire», del alcance entero
 	g.haz_cfg["reaccion"] = reac
 	g.haz_cfg["alcance"] = alcance
 	g.haz_cfg["tapa"] = 1.0 if tope.get("escudo", false) else 0.0
-	if objeto.has("caja"):
+	if clave == "" and objeto.has("caja"):
 		# 26/12 (tamaño real): el chorro llega hasta tocar el objeto (la lógica lo paró en la cara de su casilla) y el dominio se mide con su alto de verdad
 		g.haz_cfg["dist"] = float(g.haz_cfg["dist"]) + hueco_de(tope, dir, objeto)
 		g.haz_cfg["alto_solido"] = maxf(float(objeto.get("alto", 0.3)), desde.y - suelo + ALTO_SOBRE_MANO_M)
@@ -227,7 +260,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 		rechazados += 1
 		return null
 	g.colocar(desde, dir, suelo)
-	if tope.has("bosque") and tope.normal != Vector3.ZERO and (elemento == "fuego" or (tope.has("cuerpo_id") and d_tope >= 0.25)):
+	if clave == "" and tope.has("bosque") and tope.normal != Vector3.ZERO and (elemento == "fuego" or (tope.has("cuerpo_id") and d_tope >= 0.25)):
 		# La simulación apunta algo más allá de la cara para que el chorro
 		# se abra. Conservar ese fondo, ajustando la altura y el lateral.
 		var local := g.to_local(tope.punto)
@@ -243,11 +276,132 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	e2["omitidos"] = hz.get("omitidos", {})
 	e2["firma"] = -1
 	e2["extra"] = hz.get("cuerpos_solidos", [])              # 28/11: cuerpos que solo son obstáculo de este haz (la jugadora, en el chorro de la Coca)
+	if clave != "":
+		e2["clave"] = clave
+		e2["id"] = int(meta.id)
+		_apuntar_vivo(g, e2, tope, dir, suelo, objeto, elemento)
+		_marcar_giro(e2, meta, dir)
+		_abrir_apuntes(e2, hz)
 	_gases.append(e2)
 	_actualizar_dinamicas(e2, true)
 	_rayo_al_lanzar(g, e2, hz, vida)
 	creados += 1
 	return g
+
+
+## 30/12/2026 · Un paso más de un chorro que gira: el MISMO dominio se recoloca donde sale este paso y toma su tope, su vida y su reacción.
+func _seguir_vivo(e: Dictionary, h: Hechizo, hz: Dictionary, suelo: float, vida: float, desde: Vector3, dir: Vector3, tope: Dictionary, objeto: Dictionary, reac: float,
+		alcance: float, simulado: bool, meta: Dictionary) -> HazGas:
+	var g: HazGas = e["g"]
+	var ahora: int = int(_ms_bosque) if simulado else Time.get_ticks_msec()
+	e.simulado = simulado
+	e.fin_haz = ahora + int(maxf(vida, 0.3) * 1000.0)
+	e.fin_todo = int(e.fin_haz) + int(APAGADO_S * 1000.0)
+	e.desde = desde
+	e.dir = dir
+	e.d_tope = float(tope.get("d", -1.0))
+	e.tope = tope
+	e.suelo = suelo
+	e["omitidos"] = hz.get("omitidos", {})
+	e["extra"] = hz.get("cuerpos_solidos", [])
+	e["objeto"] = objeto
+	g.tapa = 1.0 if tope.get("escudo", false) else 0.0
+	g.reaccion = reac
+	g.alcance_objeto = alcance
+	g.colocar(desde, dir, suelo)
+	_apuntar_vivo(g, e, tope, dir, suelo, objeto, e.elemento)
+	_marcar_giro(e, meta, dir)
+	_abrir_apuntes(e, hz)
+	e.firma = -1
+	_actualizar_dinamicas(e, true)
+	g.chorro(true)
+	_rayo_al_lanzar(g, e, hz, vida)
+	reusados += 1
+	return g
+
+
+## El blanco del chorro, el choque y las casillas sólidas de un dominio que gira: contra el tope de este paso, o al aire.
+func _apuntar_vivo(g: HazGas, e: Dictionary, tope: Dictionary, dir: Vector3, suelo: float, objeto: Dictionary, elemento: String) -> void:
+	var hay: bool = not tope.is_empty() and not (tope.has("bosque") and tope.normal == Vector3.ZERO)
+	var objetivo: Vector3 = g.haz_der.target                     # el del aire: el dominio se derivó así
+	g.obstaculo = "campo" if hay else "nada"
+	if hay:
+		var s: float = g.metros_por_unidad
+		var d: float = maxf(float(tope.d), 0.1) + hueco_de(tope, dir, objeto)
+		g.haz_der["d_u"] = d / s                                  # para `HazGas.contacto`
+		var boquilla: Vector3 = g.params.nozzle
+		objetivo = Vector3(-(d / s + minf(1.1, float(g.haz_cfg.tam) / s * 0.5)), boquilla.y, 0.0)
+		if tope.has("bosque") and (elemento == "fuego" or (tope.has("cuerpo_id") and float(tope.d) >= 0.25)):
+			var local := g.to_local(tope.punto)
+			objetivo = boquilla.lerp(local, (objetivo.x - boquilla.x) / minf(-0.01, local.x - boquilla.x))
+	g._target_base = objetivo
+	g.params.target = objetivo
+	var desde: Vector3 = e.desde
+	e["est"] = primitivas_estaticas(g, tope, dir, suelo, desde.y + AGUA_TOPE_SOBRE_MANO_CAS * Terreno3D.casilla if elemento == "agua" else -INF, _mundo, desde.y)
+
+
+## Guarda desde dónde se gira: dónde quedó el dominio en este paso y hacia dónde apuntaba el chorro entonces (la dirección base: así vale para las copias).
+func _marcar_giro(e: Dictionary, meta: Dictionary, dir: Vector3) -> void:
+	var cb: Callable = meta.dir
+	var v: Dictionary = cb.call() if cb.is_valid() else {}
+	var base: Vector3 = v.get("dir", dir)
+	e["vivo"] = cb
+	e["xf"] = (e.g as HazGas).global_transform
+	e["dir_paso"] = Vector3(base.x, 0.0, base.z).normalized()
+	e["origen_paso"] = v.get("origen")             # null en el primer chorro (aún no se sostiene): se toma al empezar a girar
+	e["giro_est"] = 0.0
+
+
+## Deja en `hz` la forma de apuntar nodos sueltos del dibujo (la boquilla de `HazAdornosToy`) a la entrada que gira, y la recuerda para la luz (`solo_luz`).
+func _abrir_apuntes(e: Dictionary, hz: Dictionary) -> void:
+	hz["al_girar"] = _apuntar_nodo.bind(e)
+	_entrada_luz = e
+
+
+## Apunta `n` (ya colocado) para que se mueva con el chorro, desde donde nace.
+static func _apuntar_nodo(n: Node3D, e: Dictionary) -> void:
+	if not e.has("nodos"):
+		e["nodos"] = []
+	(e["nodos"] as Array).append({"ref": weakref(n), "xf": n.global_transform, "origen": e.get("origen_paso"), "dir": e["dir_paso"]})
+
+
+## Lo que nació con el chorro en `origen` mirando a `dir`, movido a donde está ahora: T(origen vivo) · R(giro) · T(−origen) · xf.
+static func _movido(xf: Transform3D, origen: Vector3, dir: Vector3, v: Dictionary) -> Transform3D:
+	var viva: Vector3 = v.dir
+	var theta: float = dir.signed_angle_to(Vector3(viva.x, 0.0, viva.z), Vector3.UP)
+	return Transform3D(Basis(Vector3.UP, theta), v.origen as Vector3) * Transform3D(Basis(), -origen) * xf
+
+
+## Cada fotograma: mientras se sostiene, el dominio (y lo apuntado a él) gira con el chorro lo que ha girado desde el último paso (solo el primer tramo: un rebote se redibuja por paso).
+func _girar_vivo(e: Dictionary) -> void:
+	var cb: Callable = e.vivo
+	if not String(e.clave).begins_with("0/") or not cb.is_valid():
+		return
+	var v: Dictionary = cb.call()
+	if v.is_empty():
+		return
+	var viva: Vector3 = v.dir
+	var theta: float = (e.dir_paso as Vector3).signed_angle_to(Vector3(viva.x, 0.0, viva.z), Vector3.UP)
+	if e.get("origen_paso") == null:
+		e["origen_paso"] = v.origen
+	var g: HazGas = e["g"]
+	g.global_transform = _movido(e.xf, e.origen_paso, e.dir_paso, v)
+	var siguen: Array = []
+	for a in e.get("nodos", []):
+		var n: Node3D = (a.ref as WeakRef).get_ref() as Node3D
+		if n == null or not n.is_inside_tree():
+			continue
+		if a.origen == null:
+			a.origen = v.origen
+		n.global_transform = _movido(a.xf, a.origen, a.dir, v)
+		siguen.append(a)
+	e["nodos"] = siguen
+	if absf(angle_difference(float(e.giro_est), theta)) >= deg_to_rad(GIRO_ESTATICAS_DEG):
+		# Las casillas viven en coordenadas del dominio: al girar hay que volver a colocarlas. El tope de este paso ya no está donde estaba: hasta el siguiente, solo la rejilla.
+		e.giro_est = theta
+		var desde: Vector3 = e.desde
+		e["est"] = primitivas_estaticas(g, {}, (e.dir as Vector3).rotated(Vector3.UP, theta), float(e.suelo), -INF, _mundo, desde.y)
+		e.firma = -1
 
 
 ## RAYO (11/11, 3070): un hechizo de ≤ DESTELLO_MAX_S se dibuja como UN SOLO DESTELLO; y las ramas saltan a los CUERPOS que golpea la lógica (choques «enemigo» /
@@ -856,7 +1010,9 @@ func _process(delta: float) -> void:
 			continue
 		if ahora >= int(e["fin_haz"]) and float(g.params["beamOn"]) > 0.5:
 			g.chorro(false)
-		if ahora < int(e.fin_haz) and e.elemento == "agua" and e.tope.has("cuerpo_id"):
+		if ahora < int(e.fin_haz) and e.has("vivo"):
+			_girar_vivo(e)
+		elif ahora < int(e.fin_haz) and e.elemento == "agua" and e.tope.has("cuerpo_id"):
 			_seguir_agua(e)
 		_actualizar_dinamicas(e, false)
 		if e.has("cuerpos"):
@@ -922,6 +1078,9 @@ static func solo_luces(t: Node3D) -> void:
 ## El FuegoToy HAZ que acompaña al gas: se queda SOLO con su luz (la mancha del suelo, `luz_suelo_haz`, y su OmniLight «Luz», con su vida y su latido de siempre);
 ## el chorro, las láminas, la salpicadura y las chispas de las láminas los dibuja el gas.
 static func solo_luz(t: Node3D) -> void:
+	if not _entrada_luz.is_empty() and String(_entrada_luz.clave).begins_with("0/"):
+		_apuntar_nodo(t, _entrada_luz)         # 30/12: la luz del chorro que gira lo acompaña
+		_entrada_luz = {}
 	for n in t.find_children("*", "", true, false):
 		if n is GPUParticles3D:
 			(n as GPUParticles3D).emitting = false

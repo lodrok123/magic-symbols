@@ -71,6 +71,8 @@ static func poner(padre: Node, hz: Dictionary, elemento: String, vida: float, su
 		b.set("suelo_y", suelo)
 		padre.add_child(b)
 		b.global_position = mano
+		if hz.has("al_girar"):                 # 30/12: el chorro gira (`HazGasJuego`): la boquilla va con él; lo de donde choca se queda
+			(hz["al_girar"] as Callable).call(b)
 		r.append(b)
 	# El fuego atraviesa. Una ráfaga corta sobre el cuerpo permite leer el
 	# golpe sin repetir la llamarada que se reserva para el muro.

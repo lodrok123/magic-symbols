@@ -8,6 +8,7 @@ extends "res://magia/lanzador/lanzador_trazado.gd"
 @abstract func _sujetar_tecla(indice: int) -> void
 @abstract func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, dir: Vector3, vivo: HechizoVivo) -> void
 @abstract func _empezar_haz_sostenido() -> bool
+@abstract func _marcar_haz_vivo(hz: Hechizo, id: int) -> void
 
 ## El aviso de «ahí no se puede construir» (también en `feedback_text`, que es lo que leen las pruebas y los escenarios).
 func _avisar_sin_construir(motivo: String) -> void:
@@ -351,6 +352,9 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 		hechizo.retardo = 0.0             # ⧖ carga: ya se esperó en la mano (`lanzar_ahora`)
 	desplaza_mano = _salida_de_mano(hechizo, origen)
 	_vivo_reciente = null
+	if Hechizo.HAZ_GIRA and bool(datos.get("haz_sostenible", false)) and hechizo != null and hechizo.haz:      # 30/12: antes de nacer, para que su primer dibujo ya sea el que gira
+		_haz_vivo_n += 1
+		_marcar_haz_vivo(hechizo, _haz_vivo_n)
 	var n: int = lanzar_hechizo(hechizo, origen, dir)
 	desplaza_mano = Vector3.ZERO
 	_haz_sost = {}

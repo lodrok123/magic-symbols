@@ -118,6 +118,10 @@ static var HAZ_CORTO_FACTOR_EFECTO: float = 0.5      ## multiplica el INCREMENTO
 static var HAZ_MANTENIDO: bool = true                ## el interruptor
 static var HAZ_MANTENIDO_SALE_S: float = 0.35        ## s REALES con la tecla mantenida: el chorro sale solo
 static var HAZ_CALIENTA_S: float = 0.6               ## s de calor que da el chorro recién lanzado sin sostenerlo
+## 30/12/2026 · EL CHORRO GIRA: el chorro sostenido gira despacio hacia el ratón, como una manguera pesada (`Lanzador3D._girar_haz`). APAGADO de serie: solo lo enciende la sala de PtHechizos. Las púas de tierra no giran.
+static var HAZ_GIRA: bool = false                     ## el interruptor
+static var HAZ_GIRO_GRADOS_S: float = 90.0            ## grados por segundo como mucho
+static var HAZ_GIRO_TRAZO_GRADOS: float = 8.0         ## entre dos pasos, cada vez que gira esto se hace un trazo de barrido: golpea a lo que estrena sin dar pulsos, llenar, empujar ni dibujar
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
 const HAZ_DURA_S: float = 0.9                 ## s que se ve el haz (+ `permanencia`)
 ## 6/11/2026 · decisión de Pablo («sí, haz de púas»): elementos SÓLIDOS que SÍ hacen haz con ᛁ. El 29/10 los sólidos quedaron fuera (una ᛁ de tierra o de hielo era un bloque ancho o largo,

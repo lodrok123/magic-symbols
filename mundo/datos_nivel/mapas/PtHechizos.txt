@@ -108,15 +108,37 @@
 ##...............##
 ###################
 ###################
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+###################
+###################
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+##...............##
+###################
+###################
 ; ======================================================================================================================
 ;  PtHechizos (27/12/2026) · NIVEL HECHO A MANO para revisar de una vez las siete novedades de hechizos. Escena: escenas/PruebaPtHechizos.tscn · tools\probar_hechizos.cmd
 ;  De abajo (inicio) arriba, una sala cerrada por prueba: 1 escalera · 2 cornisa · 3 libro · 4 toque · 5 fila · 6 pulso · 7 muro.
-;  30/12: dos salas más por debajo del inicio (toque con Buscar y toque con Rebote).
+;  30/12: dos salas más por debajo del inicio (toque con Buscar y toque con Rebote) y, debajo, dos del chorro que gira (el haz barre y el haz sigue a un goblin).
 ;  La revision (teclas, panel, veredicto e interruptores) la pone escenas/revision_hechizos.gd; entre sala y sala se va con AvPag / RePag.
 ; ======================================================================================================================
 ; # pared · . suelo · S inicio · (espacio) sima · T brasero
 ;
-; zona 1,1..17,108 bosque mezcla=0.5
+; zona 1,1..17,130 bosque mezcla=0.5
 ;
 ; camara 2,73..16,85
 ; camara 2,62..16,70
@@ -127,6 +149,8 @@
 ; camara 2,2..16,11
 ; camara 2,88..16,96
 ; camara 2,99..16,107
+; camara 2,110..16,118
+; camara 2,121..16,129
 ;
 ; pieza inicio entrada 9 83
 ;
@@ -159,3 +183,9 @@
 ; desnivel 11 6 16 6 2
 ; pieza muro_goblin goblin 9 3 quieto=si
 ;
+; chorro que gira: tres goblins quietos a 0, 45 y 90 grados, a dos casillas o menos (a la izquierda los taparía el panel)
+; pieza haz_barre_a goblin 9 114 quieto=si
+; pieza haz_barre_b goblin 10 115 quieto=si
+; pieza haz_barre_c goblin 11 116 quieto=si
+; chorro que gira: un goblin que va y viene entre 8,125 y 11,125 (lo pone a andar la revisión). La jugadora, a una casilla de su fila: desde dos, 11,125 queda fuera del chorro
+; pieza haz_sigue_goblin goblin 9 125 quieto=si
