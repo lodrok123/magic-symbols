@@ -26,7 +26,7 @@ MALOS = re.compile(r"SCRIPT ERROR|Parse Error|Compile Error|Failed to load scrip
 
 
 def niveles_de_la_tabla() -> list:
-    """Los niveles de `RUTA_DEMO` en orden: el primero de cada tramo y el destino del último. Se lee de la tabla, no se repite aquí."""
+    """Los niveles de `RUTA_DEMO` en orden (el primero de cada tramo y el destino del último) y, detrás, los de `SUBNIVELES`. Se lee de la tabla, no se repite aquí."""
     texto = open(TABLA, encoding="utf-8").read()
     ini = texto.index("const RUTA_DEMO")
     bloque = texto[ini:texto.index("\n]", ini)]
@@ -39,7 +39,30 @@ def niveles_de_la_tabla() -> list:
         for n in (m.group(1), m.group(3).split(":")[0]):
             if n not in niveles:
                 niveles.append(n)
+    # 30/12/2026: los subniveles (`Niveles.SUBNIVELES`: las casas, la prisión, la torre, la ladera y las terrazas de Gondemunde) se juegan dentro de la ruta
+    # sin fila propia en `RUTA_DEMO`. La prueba por nivel ya los aceptaba; el barrido no los pasaba.
+    sub = re.search(r"const SUBNIVELES\s*:\s*Dictionary\s*=\s*\{([^}]*)\}", texto)
+    if sub:
+        for n in re.findall(r'"([^"]+)"\s*:', sub.group(1)):
+            if n not in niveles:
+                niveles.append(n)
     return niveles
+
+
+def fuera_de_la_build() -> list:
+    """30/12/2026: los niveles de `RUTA_DEMO` que van detrás de `HiloDemo.FIN_DE_LA_BUILD`. Se pasan y se dice cómo están, pero no cuentan para el código de salida."""
+    hilo = open(os.path.join(RAIZ, "nucleo", "hilo_demo.gd"), encoding="utf-8").read()
+    m = re.search(r'const FIN_DE_LA_BUILD\s*:\s*String\s*=\s*"([^"]+)"', hilo)
+    texto = open(TABLA, encoding="utf-8").read()
+    ini = texto.index("const RUTA_DEMO")
+    orden = []
+    for linea in texto[ini:texto.index("\n]", ini)].splitlines():
+        t = re.search(r'\[\s*"([^"]+)"\s*,\s*"([^"]*)"\s*,\s*"([^"]+)"', linea.split("#")[0])
+        if t:
+            orden += [n for n in (t.group(1), t.group(3).split(":")[0]) if n not in orden]
+    if not m or m.group(1) not in orden:
+        return []
+    return orden[orden.index(m.group(1)) + 1:]
 
 
 def godot() -> str:
@@ -129,13 +152,14 @@ def main() -> int:
     ap.add_argument("--turno", default="", help="ruta de un turno.py que lanza Godot de uno en uno")
     a = ap.parse_args()
     tabla = niveles_de_la_tabla()
+    fuera_build = fuera_de_la_build()
     if a.lista:
-        print("\n".join(tabla))
+        print("\n".join(n + ("  (fuera de la build)" if n in fuera_build else "") for n in tabla))
         return 0
     niveles = a.niveles or tabla
     desconocidos = [n for n in niveles if n not in tabla]
     if desconocidos:
-        print("AVISO: no están en Niveles.RUTA_DEMO: %s (se pasan igualmente y la prueba dirá que no son de la ruta)" % ", ".join(desconocidos))
+        print("AVISO: no están en Niveles.RUTA_DEMO ni en Niveles.SUBNIVELES: %s (se pasan igualmente y la prueba dirá que no son de la ruta)" % ", ".join(desconocidos))
     ahora = datetime.datetime.now()
     carpeta = os.path.join(RAIZ, "output", "pruebas_ruta")
     carpeta_logs = os.path.join(carpeta, ahora.strftime("%Y-%m-%d_%H%M%S") + "_registros")
@@ -145,9 +169,9 @@ def main() -> int:
     for n in niveles:
         print("... %s" % n, flush=True)
         estado, seg, primero, log = pasar(n, a.tope, a.sin_camino, a.turno, carpeta_logs)
-        filas.append((n, estado, "%.0f" % seg, primero))
+        filas.append((n, estado + (" (fuera de la build)" if n in fuera_build else ""), "%.0f" % seg, primero))
         print("    %s en %.0f s  %s" % (estado, seg, primero), flush=True)
-    todo_ok = all(f[1] == "OK" for f in filas)
+    todo_ok = all(f[1] == "OK" for f in filas if f[0] not in fuera_build)
     print()
     print(tabla_texto(filas))
     md = "# Pruebas de la ruta · %s\n\nGodot: `%s` · tope %d s por nivel%s\n\n%s\n\nRegistros: `%s`\n" % (

@@ -15,6 +15,7 @@ extends "res://herramientas/base_nivel_andado.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_camino_transitable.gd -- Bosque01Prototipo01 [OtroNivel …]
 ## Lo lanza solo `Lotes.exportar_lote` al escribir un nivel (ver `Lotes.comprobar_camino`). Acaba con «FALLOS: n».
 
+const Cuestas = preload("res://mundo/cuestas_3d.gd")   ## 30/12/2026: la altura de los pies en una rampa, la misma cuenta que el juego
 const PASO: float = 0.25                 ## u entre puntos de la rejilla fina (el cuerpo mide 0,5 u: un hueco por el que no cabe tampoco cabe aquí)
 const DIRS: Array = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
 ## Las piezas que CIERRAN un paso hasta que se resuelve su puzle (se queman, se abren, se rompen, se empujan, se tienden). Solo esas se dan por abiertas.
@@ -22,7 +23,8 @@ const DIRS: Array = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1
 ## de las pruebas de nivel, que abre cualquier `; pieza`, no lo veía. Un tipo nuevo que cierre pasos se añade aquí (si falta, la prueba falla: se nota).
 const CIERRAN: PackedStringArray = ["seto", "puerta", "cerrojo", "puente", "puente_tablas", "muro", "pared_hueca", "roca_empujable", "bloque", "barril", "caja",
 	"arbol", "raiz", "ramas", "veta", "compuerta", "cuenca", "lava", "basalto", "mecanismo", "vagoneta", "tinaja", "tinaja_fragil", "jarron", "estalagmita",
-	"geoda", "viga_baja", "vado", "balsa", "nube_veneno", "baba", "colmena", "columna", "tronco_resina", "cristal_escarcha", "manantial", "alga", "nenufar"]
+	"geoda", "viga_baja", "vado", "balsa", "nube_veneno", "baba", "colmena", "columna", "tronco_resina", "cristal_escarcha", "manantial", "alga", "nenufar",
+	"pasarela_raices"]      # 30/12/2026: sus tablas se pisan y sus raíces tapan la puerta hasta que arden (objetos/pasarela_raices_3d.gd)
 
 
 func _escenario() -> void:
@@ -44,6 +46,7 @@ func _comprobar(nombre: String) -> void:
 	Partida.carpeta = CARPETA
 	Flags.nuevo()
 	Estado.nuevo()
+	_antes_de_cargar(nombre)
 	# 17/12: si el nivel está HORNEADO (Nivel_<Nombre>.tscn, el editable de Godot), se prueba ese, que es el que abre el juego y el que lleva el
 	# ajuste fino a mano; si no, las letras. (`cargar` del armazón usa las letras a propósito; aquí lo que importa es lo que se juega.)
 	var horneado: bool = HorneadorNivel.existe_nivel(nombre)
@@ -93,7 +96,7 @@ func _comprobar(nombre: String) -> void:
 			if not previo.has(c):
 				vistos[k] = true                    # ni la rejilla llega: no es camino
 				continue
-			p.y = Terreno3D.y_pies(c)
+			p.y = _altura_pies(p)                      # 30/12/2026: con la cuesta, como el juego; con la altura de la casilla no se subía ninguna rampa
 			var vale: bool = puertas.has(c)
 			if not vale:
 				jugador.position = q
@@ -159,6 +162,28 @@ func _comprobar(nombre: String) -> void:
 	await avanzar(6)
 
 
+## La altura de los pies en `p`. `-sin-cuestas` en la línea de órdenes vuelve a la cuenta vieja: la prueba de que una rampa sin su cuesta sale en FALLO.
+func _altura_pies(p: Vector3) -> float:
+	return Terreno3D.y_pies(Terreno3D.celda_de(p)) if OS.get_cmdline_user_args().has("-sin-cuestas") else Cuestas.y_en(p)
+
+
+## 30/12/2026 · Gancho: lo que la partida trae puesto al llegar a este nivel (flags). Va tras `Flags.nuevo()` y antes de montar, que si no se borraba. Vacío aquí.
+func _antes_de_cargar(_nombre: String) -> void:
+	pass
+
+
+## Las casillas que abre una `; pieza` de CIERRAN (partida en `t`): la suya, las de `celdas=` y, en la pasarela, las de `raices=`. Con el lector del puzle
+## (30/12/2026: antes solo se leían «x,y» sueltos y un rango `a,b..c,d` se perdía sin decirlo).
+func _celdas_que_abre(t: PackedStringArray) -> Array:
+	var r: Array = [Vector2i(t[3].to_int(), t[4].to_int())]
+	for k in range(5, t.size()):
+		if t[k].begins_with("celdas=") or (t[2] == "pasarela_raices" and t[k].begins_with("raices=")):
+			var leidas: Array = Puzle3D._lista_celdas(t[k].get_slice("=", 1))
+			if bool(leidas[0]):
+				r.append_array(leidas[1])
+	return r
+
+
 ## Como `_bfs(desde, true)`, pero solo abre las casillas de las piezas de CIERRAN (y las de un puente, y el suelo con letra propia de los puzles: zarzas `z`,
 ## cauces…). Devuelve casilla → anterior.
 func _rejilla_abierta(desde: Vector2i) -> Dictionary:
@@ -166,13 +191,8 @@ func _rejilla_abierta(desde: Vector2i) -> Dictionary:
 	for linea in _m["lineas"]:
 		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
 		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
-			abre[Vector2i(t[3].to_int(), t[4].to_int())] = true
-			for kp in range(5, t.size()):
-				if t[kp].begins_with("celdas="):
-					for par in t[kp].substr(7).split("+", false):
-						var xy: PackedStringArray = par.split(",")
-						if xy.size() == 2:
-							abre[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
+			for q in _celdas_que_abre(t):
+				abre[q] = true
 	var filas: PackedStringArray = _m["filas"]
 	var previo: Dictionary = {desde: desde}
 	var cola: Array = [desde]

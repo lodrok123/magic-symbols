@@ -26,6 +26,30 @@ const FOTOGRAMAS_FORMAS: int = 260         ## fotogramas para que Terreno3D encu
 const S_BOTIN_ASENTADO: float = 3.0       ## s de juego tras abrir el cofre hasta que el botín está en la mochila
 const TOLERANCIA_VIDA: float = 2.0
 
+## 30/12/2026 · LO QUE LA PARTIDA TRAE PUESTO al llegar a cada nivel («Nivel» o «Nivel:entrada», que gana). Sin ello la salida del nivel no existe o está cerrada.
+const FLAGS_PARTIDA: Dictionary = {
+	# 24/12: la salida de la cueva solo sale con el jefe vencido y la carta dejada.
+	"CuevaCanouro": [HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_BRAZALETE, HiloDemo.F_NOTA],
+	# `a_gondemunde` solo se crea con el sello del agua ganado (monte_sumicio_visita.gd → EncargoMarimanta.tiene_agua).
+	"MonteSumicio": [EncargoMarimanta.SELLO_GANADO + "agua"],
+	# Ida: las vigas ya han pasado y el hogar está abierto (puesto_leonardo.gd).
+	"PuestoLeonardo": [HiloDemo.F_VIGAS],
+	# Vuelta de la cueva: además, el Canouro vencido (quita el tronco de `a_bosque`).
+	"PuestoLeonardo:desde_cueva": [HiloDemo.F_VIGAS, HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_BRAZALETE, HiloDemo.F_NOTA],
+}
+## 30/12/2026 · Mapas que son varias salas SIN paso entre ellas: desde `en_X` se llega exactamente a `sale_X` y a los cofres de su sala. Lista explícita a propósito:
+## en cualquier otro nivel, no llegar a una salida es un encierro.
+const SALAS_SUELTAS: Array = ["GondCasas"]
+## 30/12/2026 · Salidas que a propósito piden un hechizo para cruzar y que no hacen falta para seguir (hay otra). A pie NO se tiene que llegar: si se llega, falla (el hueco se ha cerrado).
+const SALIDAS_CON_HECHIZO: Dictionary = {
+	"GondTorre": {"a_calle_grua": "losas de tierra (tierra + suelo + flecha) sobre el suelo caído de la cima; lo cruza prueba_ruinas01_recorrido (3.12 y 3.13) y, sin ellas, se baja por la escalera"},
+}
+const PUESTO_GUION: String = "res://escenas/puesto_guardabosques_3d.gd"
+
+var _puntos: Array = []                    ## los puntos (no las casillas) que ha pisado el andar fino en esta corrida: las salidas con E miden la distancia a ellos
+var _sala: Dictionary = {}                 ## en SALAS_SUELTAS, las casillas de la sala desde la que se anda (vacío = todo el nivel)
+var _salidas_cubiertas: Dictionary = {}    ## en SALAS_SUELTAS, salidas que alguna entrada ha alcanzado
+var _cofres_cubiertos: Dictionary = {}     ## en SALAS_SUELTAS, cofres que caen en la sala de alguna entrada
 var _fase: String = "inicio"               ## para el hilo vigilante: dónde se quedó
 var _fin: bool = false
 var _monto: bool = false                   ## el nivel montó y la fase 1 pudo hacerse
@@ -38,8 +62,7 @@ var _entradas_vivas: Array = []            ## [{nombre, celda}] de los nodos `en
 var _celda_inicio: Vector2i = Vector2i(-1, -1)
 var _especiales: Dictionary = {}           ## id del cofre con glifo, sello u objeto clave → por qué
 var _especiales_fallan: int = 0
-var _hubo_enlaces: bool = false            ## 22/12: `_con_enlaces` usó al menos un enlace real (escalera de planta u obra)
-var _pisadas_enlaces: Dictionary = {}      ## casillas que se pisan contando los enlaces reales del nivel (`_con_enlaces`); vacío si el nivel no tiene
+var _pisadas_todas: Dictionary = {}        ## casillas que pisa el andar fino (con los enlaces reales del nivel), en esta corrida
 var _avisados: Dictionary = {}             ## casillas de paso estrecho ya avisadas
 var _arenas_de_jefe: Array = []            ## Rect2i: arenas cuyo jefe cierra su boca al despertar y la abre al caer; la prueba no lo mata, así que desde dentro no se mide lo de fuera
 var _salidas_vivas: Array = []             ## [{id, destino}] de los nodos `salida_nivel`
@@ -126,10 +149,12 @@ func _fase_montaje(nivel: String) -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	kit_de_pruebas = false                         # el kit de verdad de cada escena
-	if nivel == "CuevaCanouro":                    # 24/12: su salida solo sale con el jefe vencido y la carta dejada
-		for f in [HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_BRAZALETE, HiloDemo.F_NOTA]:
-			Flags.i().poner(f)
 	var horneado: bool = HorneadorNivel.existe_nivel(nivel)
+	if nivel == "MonteSumicio":
+		await _comprobar_sin_agua(nivel, horneado)
+		Flags.nuevo()
+		Estado.nuevo()
+	_antes_de_cargar(nivel)
 	await cargar(Niveles.escena_de(nivel), horneado)
 	if maqueta == null or jugador == null:
 		return
@@ -174,6 +199,29 @@ func _fase_montaje(nivel: String) -> void:
 		await avanzar(6)
 
 
+func _antes_de_cargar(nombre: String) -> void:
+	var clave: String = nombre + ":" + _entrada_pendiente
+	for f in FLAGS_PARTIDA.get(clave, FLAGS_PARTIDA.get(nombre, [])):
+		Flags.i().poner(String(f))
+
+
+## 30/12/2026: la otra mitad de la regla de Sumicio: sin el sello del agua no hay camino a Gondemunde.
+func _comprobar_sin_agua(nivel: String, horneado: bool) -> void:
+	await cargar(Niveles.escena_de(nivel), horneado)
+	if maqueta == null:
+		return
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < ESPERA_LISTA_MS and not Niveles._lista(self, maqueta):
+		await process_frame
+	await avanzar(30)
+	_comprobar_hechizos(nivel)                       # recién llegada: exactamente los de la ruta, sin agua
+	_ok("6 %s: sin el sello del agua la salida «%s» no existe" % [nivel, _salida_ruta], _salida_viva(_salida_ruta) == null)
+	maqueta.queue_free()
+	maqueta = null
+	jugador = null
+	await avanzar(6)
+
+
 func _conjunto(v: Variant) -> Array:
 	var r: Array = []
 	for x in v:
@@ -184,6 +232,13 @@ func _conjunto(v: Variant) -> Array:
 
 func _comprobar_hechizos(nivel: String) -> void:
 	var esperado: Dictionary = Niveles.hechizos_ruta(nivel)
+	# 30/12/2026: un sello ya ganado en la partida se suma encima de los de la ruta (lo rearma el juego: `EncargoMarimanta.rearmar_sellos`, Puzle3D).
+	var sellos_debe: Array = Array(esperado.get("sellos", [])).duplicate()
+	for f in Flags.i().nombres(EncargoMarimanta.SELLO_GANADO):
+		var sello: String = String(f).trim_prefix(EncargoMarimanta.SELLO_GANADO)
+		if not sellos_debe.has(sello):
+			sellos_debe.append(sello)
+	esperado["sellos"] = sellos_debe
 	var ahora: Dictionary = {"sellos": _conjunto(Repertoire.active_elements()), "glifos": _conjunto(Repertoire.active_sigils())}
 	var detalle: Array = []
 	for clave in ["sellos", "glifos"]:
@@ -209,7 +264,7 @@ func _comprobar_cofres(nivel: String, pz: Puzle3D) -> void:
 		if not is_instance_valid(c):
 			continue
 		var da_v: Variant = c.get("da")
-		var por: String = _por_que_especial(String(c.get("glifo")), String(c.get("sello")), da_v if da_v is Array else [])
+		var por: String = _por_que_especial(_texto_de(c, "glifo"), _texto_de(c, "sello"), da_v if da_v is Array else [])
 		if por != "":
 			_especiales[String(c.name)] = por
 	var faltan: Array = []
@@ -239,6 +294,13 @@ func _comprobar_cofres(nivel: String, pz: Puzle3D) -> void:
 		faltan.is_empty(), "faltan: %s" % str(faltan))
 	if not _especiales.is_empty():
 		print("      cofres especiales: %s" % str(_especiales))
+
+
+## 30/12/2026: en el grupo `e_cofre` hay también tinteros (`TinteroSavia3D`), que dan un glifo pero no tienen `sello`, `calidad` ni `es_cerrado`. `String(null)` es un error
+## de script y la cueva se quedaba sin medir: una propiedad que el nodo no tiene se lee como «».
+func _texto_de(o: Object, propiedad: String) -> String:
+	var v: Variant = o.get(propiedad)
+	return "" if v == null else String(v)
 
 
 func _por_que_especial(glifo: String, sello: String, da: Array) -> String:
@@ -420,9 +482,9 @@ func _comprobar_guardado(nivel: String, horneado: bool) -> void:
 
 func _cofre_llano() -> Node:
 	for c in get_nodes_in_group("e_cofre"):
-		if not is_instance_valid(c) or not bool(c.get("es_cerrado")):
+		if not is_instance_valid(c) or c.get("es_cerrado") != true:      # el tintero no lo tiene: `bool(null)` también es un error de script
 			continue
-		if String(c.get("flag_abierto")) == "" or String(c.get("glifo")) != "" or String(c.get("sello")) != "" or String(c.get("calidad")) != "" or c.get("cera") != null:
+		if _texto_de(c, "flag_abierto") == "" or _texto_de(c, "glifo") != "" or _texto_de(c, "sello") != "" or _texto_de(c, "calidad") != "" or c.get("cera") != null:
 			continue
 		if bool(c.call("sellado_cumplido")):
 			return c
@@ -431,7 +493,7 @@ func _cofre_llano() -> Node:
 
 func _cofre_con_flag(flag: String) -> Node:
 	for c in get_nodes_in_group("e_cofre"):
-		if is_instance_valid(c) and String(c.get("flag_abierto")) == flag:
+		if is_instance_valid(c) and _texto_de(c, "flag_abierto") == flag:
 			return c
 	return null
 
@@ -484,11 +546,23 @@ func _fase_camino(nivel: String) -> void:
 			_ok("4 %s: se llega andando a los %d cofres con glifo, sello u objeto clave" % [nivel, _especiales.size()], true, str(_especiales.keys()))
 		primera = false
 	_entrada_pendiente = ""
+	if SALAS_SUELTAS.has(nivel):
+		var sueltas: Array = []
+		for s in _salidas_vivas:
+			if not _salidas_cubiertas.has(String(s["id"])):
+				sueltas.append(String(s["id"]))
+		for id in _especiales:
+			if not _cofres_cubiertos.has(id):
+				sueltas.append(id)
+		_ok("3 %s: cada salida y cofre del mapa cae en la sala de alguna entrada y se llega desde ella" % nivel, sueltas.is_empty(), "sin cubrir: %s" % str(sueltas))
 
 
 ## Tras montar para el camino: se coloca a la jugadora en la entrada que toca y se mira que el plano da por alcanzables la salida de la ruta y los cofres especiales.
 func _preparar_nivel(nombre: String) -> void:
 	await super._preparar_nivel(nombre)
+	_puntos = []
+	_pisadas_todas = {}
+	_sala = {}
 	if not _fase.begins_with("camino") or maqueta == null or jugador == null:
 		return
 	if _entrada_pendiente != "":
@@ -507,11 +581,19 @@ func _preparar_nivel(nombre: String) -> void:
 				return
 	# 22/12 (Bosque 01): si se llega lo dice el andar fino con las colisiones de verdad y los puzles abiertos, no el plano por casillas (`Terreno3D.bloqueada` da por cerrada
 	# una casilla entera que solo roza la colisión de una pieza: el pasillo seguía abierto por un lado).
-	var tapada: Vector2i = _casilla_a_tapar()
-	if tapada.x >= 0:
-		Terreno3D.bloquear_celda_completa(tapada)
-		print("      PRUEBA DE CORTE: la casilla %s se tapa a propósito (`tapar=`); tiene que salir un FALLO" % str(tapada))
+	# 30/12/2026: puzle resuelto = casilla libre, como hace el juego (p. ej. las raíces quemadas) y la clase de arriba antes de SU andar; dejándolas bloqueadas, el
+	# cuerpo de la jugadora las veía como pared desde la casilla de al lado y no salía de ellas.
+	for linea in _m["lineas"]:
+		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
+			for q in _celdas_que_abre(t):
+				if Terreno3D.bloqueada(q):
+					Terreno3D.liberar_celda(q)
 	var abre: Dictionary = _casillas_que_abre_un_puzle()
+	for tapada in _casillas_a_tapar():
+		Terreno3D.bloquear_celda_completa(tapada)
+		abre.erase(tapada)                               # 30/12/2026: una casilla de puzle tapada se colaba sin preguntar al juego
+		print("      PRUEBA DE CORTE: la casilla %s se tapa a propósito (`tapar=`); tiene que salir un FALLO" % str(tapada))
 	var filas: PackedStringArray = _m["filas"]
 	for y in range(filas.size()):
 		for x in range(filas[y].length()):
@@ -521,20 +603,35 @@ func _preparar_nivel(nombre: String) -> void:
 				Terreno3D.es_parcial(c0 + Vector2i(1, 0), true)
 				Terreno3D.es_parcial(c0 + Vector2i(0, 1), true)
 	await avanzar(FOTOGRAMAS_FORMAS)
+	var inicio_fino: Vector3 = jugador.position
 	var pisadas: Dictionary = await _con_enlaces(_andar_fino(abre), abre)
-	_pisadas_enlaces = pisadas if _hubo_enlaces else {}      # 22/12: antes solo con ObrasGondemunde; las escaleras de planta también cuentan
-	if _salida_ruta != "":
-		var c: Vector2i = _celda_de_salida(_salida_ruta)
-		var llega: bool = c.x >= 0 and (pisadas.has(c) or _junto(pisadas, c))
-		_ok("3 %s desde %s: a pie, con las colisiones de verdad, se llega a la salida de la ruta «%s»" % [nombre, _run_etiqueta, _salida_ruta], llega, "salida en %s · %d casillas pisadas" % [str(c), pisadas.size()])
+	_pisadas_todas = pisadas
+	if pisadas.size() <= 4:
+		_explicar_encierro(inicio_fino, abre)
+	if SALAS_SUELTAS.has(nombre):
+		_comprobar_sala_suelta(nombre, pisadas)
+	var ruta: String = _salida_ruta
+	# El Puesto sale dos veces en RUTA_DEMO: en la ida (Canouro vivo) la salida de la ruta es el hogar; `a_bosque` la tapa el tronco.
+	if nombre == HiloDemo.N_PUESTO and not Flags.i().tiene(HiloDemo.F_VENCIDO):
+		ruta = HiloDemo.SALIDA_HOGAR
+	if ruta != "":
+		var c: Vector2i = _celda_de_salida(ruta)
+		var llega: bool = c.x >= 0 and _salida_alcanzada(ruta, pisadas)
+		_ok("3 %s desde %s: a pie, con las colisiones de verdad, se llega a la salida de la ruta «%s»" % [nombre, _run_etiqueta, ruta], llega, "salida en %s · %d casillas pisadas" % [str(c), pisadas.size()])
 		if llega:
 			_avisar_pasos_estrechos(nombre, pisadas, abre, c)
+	for id in (SALIDAS_CON_HECHIZO.get(nombre, {}) as Dictionary):
+		_ok("3 %s desde %s: a «%s» no se llega a pie, pide un hechizo" % [nombre, _run_etiqueta, id], _celda_de_salida(id).x >= 0 and not _salida_alcanzada(id, pisadas), String(SALIDAS_CON_HECHIZO[nombre][id]))
+	if nombre == HiloDemo.N_PUESTO and _entrada_pendiente == "desde_cueva":
+		await _comprobar_salir_del_puesto(nombre, abre)
 	for id in _especiales:
 		var nodo: Node = null
 		for cf in get_nodes_in_group("e_cofre"):
 			if is_instance_valid(cf) and String(cf.name) == id:
 				nodo = cf
 		var cc: Vector2i = nodo.get("celda") if nodo != null else Vector2i(-1, -1)
+		if not _sala.is_empty() and not _sala.has(cc):
+			continue                                  # de otra sala
 		var llega_c: bool = nodo != null and (pisadas.has(cc) or _junto(pisadas, cc))
 		if not llega_c:
 			_especiales_fallan += 1
@@ -571,7 +668,7 @@ func _nodos_de_enlaces() -> Array:
 
 
 func _con_enlaces(pisadas: Dictionary, abre: Dictionary) -> Dictionary:
-	_hubo_enlaces = false
+	var extras: Array = _enlaces_de_ascensor() + _enlaces_del_puesto()
 	var nodos: Array = _nodos_de_enlaces()
 	var con_enlaces: Array = []
 	for nd in nodos:
@@ -585,7 +682,8 @@ func _con_enlaces(pisadas: Dictionary, abre: Dictionary) -> Dictionary:
 				"%d nodos de enlaces montados, ninguno con tramos" % nodos.size())
 		elif texto_escena.contains("gondemunde_obras.gd") or not nodos.is_empty():
 			print("AVISO 3 %s desde %s: tiene obras o escaleras montadas pero sin ningún enlace que andar (`enlaces()` vacío o ausente): la prueba no usa ninguna escalera aquí" % [_nivel_actual, _run_etiqueta])
-		return pisadas
+		if extras.is_empty():
+			return pisadas
 	for nd in con_enlaces:
 		if (nd as Node).has_method("completar_obras"):
 			(nd as Node).call("completar_obras")     # los puzles de las obras se dan por resueltos (los juega prueba_ruinas01_recorrido.gd)
@@ -617,13 +715,31 @@ func _con_enlaces(pisadas: Dictionary, abre: Dictionary) -> Dictionary:
 				if not bool(d["abierto"]) or hecho.has(a) or not _se_pisa_origen(pisadas, abre, d["desde"] as Vector2i):
 					continue
 				hecho[a] = true
-				jugador.position = Terreno3D.centro_de(a, Terreno3D.y_pies(a))
+				jugador.position = _punto_de_casilla(a)
 				var nuevas: Dictionary = _andar_fino(abre)
 				for k in nuevas:
 					pisadas[k] = true
 				cambio = true
+		for extra in extras:
+			var x: Dictionary = extra
+			if hecho.has(x["id"]) or not _extra_abierto(x, pisadas):
+				continue
+			hecho[x["id"]] = true
+			var antes: Variant = null
+			if x.has("sube"):                           # el ascensor, arriba: su casilla pasa a la cota que dice él
+				antes = Terreno3D.plataformas_tierra.get(x["celda"])
+				Terreno3D.plataformas_tierra[x["celda"]] = x["sube"]
+			jugador.position = x["a"]
+			var mas: Dictionary = _andar_fino(abre)
+			for k in mas:
+				pisadas[k] = true
+			if x.has("sube"):
+				if antes == null:
+					Terreno3D.plataformas_tierra.erase(x["celda"])
+				else:
+					Terreno3D.plataformas_tierra[x["celda"]] = antes
+			cambio = true
 	jugador.position = p0
-	_hubo_enlaces = true
 	# 22/12/2026: con los puzles abiertos se tienen que poder usar TODOS los tramos; si falta uno, lo de detrás de la escalera rota no se alcanza.
 	var n_tramos: int = 0
 	var sin_usar: Array = []
@@ -638,14 +754,216 @@ func _con_enlaces(pisadas: Dictionary, abre: Dictionary) -> Dictionary:
 	print("      enlaces usados (%d): %s" % [hecho.size(), str(hecho.keys())])
 	return pisadas
 
-## `tapar=x,y` en la línea de órdenes: casilla que se cierra entera a propósito para ver que la prueba falla cuando de verdad no se cabe.
-func _casilla_a_tapar() -> Vector2i:
+## 30/12/2026 · El ascensor de contrapeso (objetos/plataforma_contrapeso_3d.gd) une alturas: desde su casilla, con el puzle del plato resuelto, se sube a su cota
+## de arriba (suelo del plato + tabla + recorrido, sus datos) y desde allí se anda con las mismas colisiones.
+func _enlaces_de_ascensor() -> Array:
+	var r: Array = []
+	for n in get_nodes_in_group("plato_peso"):
+		if not is_instance_valid(n) or not n.has_method("recorrido"):
+			continue
+		var c: Vector2i = n.get("celda")
+		var cota: float = float(n.get("base_y")) + float((n.get_script() as Script).get_script_constant_map()["ALTO_TABLA"]) + float(n.call("recorrido"))
+		r.append({"id": "ascensor %s" % n.name, "celda": c, "sube": cota, "a": Terreno3D.centro_de(c, cota)})
+	return r
+
+
+func _nodo_del_puesto() -> Node:
+	if maqueta == null:
+		return null
+	for n in maqueta.find_children("*", "", true, false):
+		var s: Script = n.get_script() as Script
+		if s != null and s.resource_path == PUESTO_GUION:
+			return n
+	return null
+
+
+## 30/12/2026 · Las salas del puesto son islas del mapa: se pasa con E y un fundido (puesto_guardabosques_3d.gd: `a_tiro`, `entrar`, `salir`). Sus enlaces, sacados de sus
+## datos en vivo: cada uno vale si algún punto andado queda a su alcance de E, dentro (o fuera) de la sala que toca.
+func _enlaces_del_puesto() -> Array:
+	var puesto: Node = _nodo_del_puesto()
+	if puesto == null or not bool(puesto.get("_listo")):
+		return []
+	var k_puesto: Dictionary = (puesto.get_script() as Script).get_script_constant_map()
+	var alcance: float = k_puesto["ALCANCE"]
+	var salas: Dictionary = puesto.get("salas_def")
+	var rects: Array = []
+	for k in salas:
+		rects.append(salas[k]["rect"])
+	var r: Array = []
+	for k in salas:
+		var sala: Dictionary = salas[k]
+		var llega: Vector3 = _punto_de_casilla(sala["llega"])
+		if sala.has("pieza"):
+			var puerta: Variant = puesto.call("_puerta", k)
+			if puerta == null:
+				continue
+			var pieza: Node3D = maqueta.find_child(sala["pieza"], true, false) as Node3D
+			var fuera: Vector3 = (puerta as Vector3) + pieza.global_basis.z.normalized() * 1.1      # como `salir()`
+			fuera.y = _altura_pies(fuera)
+			r.append({"id": "entrar %s" % k, "cerca": puerta, "alcance": alcance, "fuera_de": rects, "a": llega})
+			r.append({"id": "salir %s" % k, "cerca": llega, "alcance": alcance, "en": sala["rect"], "a": fuera})
+		elif sala.has("desde") and bool(puesto.get("leonardo")):
+			var escalera: Vector3 = _punto_de_casilla(k_puesto["ESCALERA"])
+			r.append({"id": "subir %s" % k, "cerca": escalera, "alcance": k_puesto["ALCANCE_ESCALERA"], "en": salas[sala["desde"]]["rect"], "a": llega})
+			r.append({"id": "bajar %s" % k, "cerca": llega, "alcance": alcance, "en": sala["rect"], "a": _punto_de_casilla(sala["vuelve"])})
+	return r
+
+
+## ¿Algún punto andado queda a `alcance` de `donde` (en el plano), dentro de la sala `en` o fuera de todas las de `fuera_de`?
+func _punto_a_tiro(donde: Vector3, alcance: float, en: Variant = null, fuera_de: Array = []) -> bool:
+	for p in _puntos:
+		var v: Vector3 = p
+		if Vector2(v.x - donde.x, v.z - donde.z).length() > alcance:
+			continue
+		var c: Vector2i = Terreno3D.celda_de(v)
+		if en != null and not (en as Rect2i).has_point(c):
+			continue
+		var dentro: bool = false
+		for rect in fuera_de:
+			dentro = dentro or (rect as Rect2i).has_point(c)
+		if not dentro:
+			return true
+	return false
+
+
+func _extra_abierto(x: Dictionary, pisadas: Dictionary) -> bool:
+	if x.has("sube"):
+		return pisadas.has(x["celda"])
+	return _punto_a_tiro(x["cerca"], x["alcance"], x.get("en"), x.get("fuera_de", []))
+
+
+func _punto_de_casilla(c: Vector2i) -> Vector3:
+	var p: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
+	p.y = _altura_pies(p)
+	return p
+
+
+func _salida_viva(id: String) -> Node:
+	for s in get_nodes_in_group("salida_nivel"):
+		if is_instance_valid(s) and String(s.name) == id and not s.is_queued_for_deletion():
+			return s
+	return null
+
+
+## 30/12/2026 · ¿Se puede usar la salida? Con las reglas de objetos/salida_nivel_3d.gd: `modo=usar` vale con un punto andado a `alcance` del centro de una de sus casillas
+## (como `cerca()`); `pisar`, pisando una (o la de al lado, que ya se admitía). El hogar del puesto lo dispara el puesto (`a_tiro` → `bajar_hogar`), no su E.
+func _salida_alcanzada(id: String, pisadas: Dictionary) -> bool:
+	var s: Node = _salida_viva(id)
+	if s == null:
+		var c: Vector2i = _celda_de_objeto(id)
+		return c.x >= 0 and (pisadas.has(c) or _junto(pisadas, c))
+	if String(s.get("modo")) == "usar":
+		if not s.is_processing_unhandled_input():
+			var puesto: Node = _nodo_del_puesto()
+			if puesto == null or id != HiloDemo.SALIDA_HOGAR or not bool(puesto.get("hogar_abierto")):
+				return false
+			var k_puesto: Dictionary = (puesto.get_script() as Script).get_script_constant_map()
+			return _punto_a_tiro(puesto.call("punto_hogar"), k_puesto["ALCANCE_HOGAR"], (puesto.get("salas_def") as Dictionary)["cabana"]["rect"])
+		for c in s.get("celdas"):
+			if _punto_a_tiro(Terreno3D.centro_de(c, 0.0), float(s.get("alcance"))):
+				return true
+		return false
+	for c in s.get("celdas"):
+		if pisadas.has(c) or _junto(pisadas, c):
+			return true
+	return false
+
+
+## 30/12/2026: lo que de verdad hace el juego al salir de la casa, además de los enlaces calculados: se llama a `salir()` y se anda desde donde la deja.
+func _comprobar_salir_del_puesto(nombre: String, abre: Dictionary) -> void:
+	var puesto: Node = _nodo_del_puesto()
+	_ok("3 %s desde %s: la jugadora aparece dentro de la casa" % [nombre, _run_etiqueta], puesto != null and String(puesto.get("dentro")) == "cabana",
+		str(puesto.get("dentro")) if puesto != null else "no hay puesto")
+	if puesto == null or String(puesto.get("dentro")) == "":
+		return
+	var p0: Vector3 = jugador.position
+	var guardados: Array = _puntos
+	_puntos = []
+	await puesto.call("salir")
+	await avanzar(5)
+	var fuera: Vector2i = celda_jugador()
+	var desde_fuera: Dictionary = _andar_fino(abre)
+	_ok("3 %s desde %s: tras `salir()` (en %s) se anda hasta «%s»" % [nombre, _run_etiqueta, str(fuera), HiloDemo.SALIDA_BOSQUE], _salida_alcanzada(HiloDemo.SALIDA_BOSQUE, desde_fuera),
+		"%d casillas desde la puerta" % desde_fuera.size())
+	_puntos = guardados
+	jugador.position = p0
+	var pj: Node3D = jugador.get("pj") as Node3D
+	if pj != null:
+		pj.position = p0
+	await avanzar(5)
+
+
+## 30/12/2026 · En un mapa de salas sueltas: la sala es lo que une el suelo del plano (sin `#`) desde la casilla de la jugadora.
+func _comprobar_sala_suelta(nombre: String, pisadas: Dictionary) -> void:
+	var filas: PackedStringArray = _m["filas"]
+	var cola: Array = [celda_jugador()]
+	_sala = {cola[0]: true}
+	var i: int = 0
+	while i < cola.size():
+		var c: Vector2i = cola[i]
+		i += 1
+		for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+			var v: Vector2i = c + d
+			if not _sala.has(v) and v.x >= 0 and v.y >= 0 and v.y < filas.size() and v.x < filas[v.y].length() and filas[v.y][v.x] != "#" and filas[v.y][v.x] != " ":
+				_sala[v] = true
+				cola.append(v)
+	var entradas: Array = []
+	for e in _entradas_vivas:
+		if _sala.has(e["celda"]):
+			entradas.append(String(e["nombre"]))
+	_ok("3 %s desde %s: en la sala hay una sola entrada «en_X»" % [nombre, _run_etiqueta], entradas.size() == 1 and String(entradas[0]).begins_with("en_"), str(entradas))
+	if entradas.size() != 1:
+		return
+	var propia: String = "sale_" + String(entradas[0]).trim_prefix("en_")
+	var coladas: Array = []
+	for s in _salidas_vivas:
+		var id: String = String(s["id"])
+		if id != propia and _salida_alcanzada(id, pisadas):
+			coladas.append(id)
+	var llega: bool = _sala.has(_celda_de_salida(propia)) and _salida_alcanzada(propia, pisadas)
+	if llega:
+		_salidas_cubiertas[propia] = true
+	_ok("3 %s desde %s: se llega a su salida «%s» y a ninguna otra" % [nombre, _run_etiqueta, propia], llega and coladas.is_empty(), "llega %s · además: %s" % [str(llega), str(coladas)])
+	for cf in get_nodes_in_group("e_cofre"):
+		if not is_instance_valid(cf) or not _sala.has(cf.get("celda")):
+			continue
+		var cc: Vector2i = cf.get("celda")
+		var llega_c: bool = pisadas.has(cc) or _junto(pisadas, cc)
+		if llega_c:
+			_cofres_cubiertos[String(cf.name)] = true
+		_ok("4 %s desde %s: a pie se llega al cofre «%s» de su sala" % [nombre, _run_etiqueta, cf.name], llega_c, "cofre en %s" % str(cc))
+
+
+## 30/12/2026: si no sale de casi ningún sitio, dice por qué con los datos del juego (qué función dice que no y qué hay en la casilla de al lado).
+func _explicar_encierro(p0: Vector3, abre: Dictionary) -> void:
+	var p_antes: Vector3 = jugador.position
+	print("      ENCIERRO desde %s (punto %s): en_suelo %s" % [str(Terreno3D.celda_de(p0)), str(p0), str(jugador.get("en_suelo"))])
+	jugador.position = p0
+	for d in DIRS:
+		var q: Vector3 = p0
+		for paso in range(1, 17):
+			var p: Vector3 = p0 + Vector3((d as Vector2).x, 0.0, (d as Vector2).y) * PASO * float(paso)
+			p.y = _altura_pies(p)
+			var c: Vector2i = Terreno3D.celda_de(p)
+			jugador.position = q
+			if bool(jugador.call("_puede_estar", p)) or (abre.has(c) and not _pisable(c)):
+				q = p
+				continue
+			print("        hacia %s se para en %s (casilla %s): _puede_estar_centro %s · casilla pisable %s · parcial %s · choca_huella %s · %s" % [str(d), str(q), str(c),
+				str(jugador.call("_puede_estar_centro", p)), str(_pisable(c)), str(Terreno3D.es_parcial(c, true)), str(Terreno3D.choca_huella(c, p)), _pieza_cercana(c)])
+			break
+	jugador.position = p_antes
+
+
+## `tapar=x,y` en la línea de órdenes (se puede repetir): casilla que se cierra entera a propósito para ver que la prueba falla cuando de verdad no se cabe.
+func _casillas_a_tapar() -> Array:
+	var r: Array = []
 	for a in OS.get_cmdline_user_args():
 		if String(a).begins_with("tapar="):
 			var xy: PackedStringArray = String(a).substr(6).split(",")
 			if xy.size() == 2:
-				return Vector2i(xy[0].to_int(), xy[1].to_int())
-	return Vector2i(-1, -1)
+				r.append(Vector2i(xy[0].to_int(), xy[1].to_int()))
+	return r
 
 
 ## Las casillas que cierra una pieza de puzle (las de CIERRAN, sus `celdas=` y el suelo con letra propia): se dan por abiertas en TODO el mapa, no solo donde llega el plano.
@@ -654,13 +972,8 @@ func _casillas_que_abre_un_puzle() -> Dictionary:
 	for linea in _m["lineas"]:
 		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
 		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
-			abre[Vector2i(t[3].to_int(), t[4].to_int())] = true
-			for kp in range(5, t.size()):
-				if t[kp].begins_with("celdas="):
-					for par in t[kp].substr(7).split("+", false):
-						var xy: PackedStringArray = par.split(",")
-						if xy.size() == 2:
-							abre[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
+			for q in _celdas_que_abre(t):
+				abre[q] = true
 	var filas: PackedStringArray = _m["filas"]
 	for y in range(filas.size()):
 		for x in range(filas[y].length()):
@@ -678,6 +991,7 @@ func _andar_fino(abre: Dictionary) -> Dictionary:
 	var vistos: Dictionary = {_k(p0): true}
 	var cola: Array = [p0]
 	var pisadas: Dictionary = {Terreno3D.celda_de(p0): true}
+	_puntos.append(p0)
 	var i: int = 0
 	while i < cola.size():
 		var q: Vector3 = cola[i]
@@ -691,7 +1005,7 @@ func _andar_fino(abre: Dictionary) -> Dictionary:
 			if c.x < 0 or c.y < 0 or c.y >= filas.size() or c.x >= filas[c.y].length() or filas[c.y][c.x] == "#" or (filas[c.y][c.x] == "~" and not abre.has(c)):      # 22/12: un puente tendido sobre el agua (la hiedra de GondTorre) sí se pisa
 				vistos[k] = true
 				continue
-			p.y = Terreno3D.y_pies(c)
+			p.y = _altura_pies(p)                      # 30/12/2026: con la cuesta, como el juego
 			var vale: bool = abre.has(c) and not _pisable(c)
 			if not vale:
 				jugador.position = q
@@ -700,6 +1014,7 @@ func _andar_fino(abre: Dictionary) -> Dictionary:
 				vistos[k] = true
 				pisadas[c] = true
 				cola.append(p)
+				_puntos.append(p)
 	jugador.position = p0
 	return pisadas
 
@@ -733,14 +1048,14 @@ func _avisar_pasos_estrechos(nombre: String, pisadas: Dictionary, abre: Dictiona
 		var b: Vector2i = camino[n]
 		if _avisados.has(b) or (abre.has(b) and not _pisable(b)):
 			continue
-		var desde: Vector3 = Terreno3D.centro_de(a, Terreno3D.y_pies(a))
-		var hasta: Vector3 = Terreno3D.centro_de(b, Terreno3D.y_pies(b))
+		var desde: Vector3 = _punto_de_casilla(a)
+		var hasta: Vector3 = _punto_de_casilla(b)
 		var largo: float = desde.distance_to(hasta)
 		var q: Vector3 = desde
 		var parada: bool = false
 		for paso in range(1, int(ceil(largo / PASO)) + 1):
 			var p: Vector3 = desde.move_toward(hasta, minf(float(paso) * PASO, largo))
-			p.y = Terreno3D.y_pies(Terreno3D.celda_de(p))
+			p.y = _altura_pies(p)
 			jugador.position = q
 			if not bool(jugador.call("_puede_estar", p)):
 				parada = true
@@ -845,11 +1160,25 @@ func _ok(nombre: String, bien: bool, info: String = "") -> void:
 		var cosas: Array = []
 		for r in rx.search_all(info):
 			cosas.append(r.get_string(1))
-		# 22/12: lo que solo se alcanza por un enlace real (escalera o puerta de la torre) lo ha andado ya `_con_enlaces`, con las mismas colisiones: si se rompe el enlace, vuelve a fallar.
+		# 30/12/2026: lo que decide es lo que pisa el andar fino (con los enlaces reales), no el plano por casillas de la clase de arriba, que va todo a nivel 0 y da por
+		# aislado lo que está a dos niveles o detrás de una casilla que solo roza una colisión. Lo que no pise ni uno ni otro sigue siendo FALLO.
 		var sin_enlace: Array = []
 		for cosa in cosas:
-			var oc: Vector2i = _celda_de_objeto(String(cosa).get_slice(" ", 1))
-			if oc.x >= 0 and not _pisadas_enlaces.is_empty() and (_pisadas_enlaces.has(oc) or _junto(_pisadas_enlaces, oc)):
+			var que: String = String(cosa).get_slice(" ", 0)
+			var id_c: String = String(cosa).get_slice(" ", 1)
+			var oc: Vector2i = _celda_de_objeto(id_c)
+			if not _sala.is_empty() and oc.x >= 0 and not _sala.has(oc):
+				continue                                  # de otra sala suelta: la mira `_comprobar_sala_suelta`
+			if que == "salida":
+				var s: Node = _salida_viva(id_c)
+				if s != null and String(s.get("modo")) == "pisar" and not s.is_processing():
+					print("      %s: la salida «%s» está apagada en este estado (tapada); no se exige" % [_nivel_actual, id_c])
+					continue
+				if _salida_alcanzada(id_c, _pisadas_todas):
+					continue
+				if (SALIDAS_CON_HECHIZO.get(_nivel_actual, {}) as Dictionary).has(id_c):
+					continue                              # la mira _preparar_nivel: a pie no se tiene que llegar
+			elif que == "cofre" and oc.x >= 0 and (_pisadas_todas.has(oc) or _junto(_pisadas_todas, oc)):
 				continue
 			sin_enlace.append(cosa)
 		if not bien and not cosas.is_empty() and sin_enlace.is_empty():

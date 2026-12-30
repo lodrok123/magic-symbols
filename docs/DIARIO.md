@@ -20071,3 +20071,15 @@ Pablo, a las preguntas D1 a D7 de `docs/PLAN_DEMO_ENTREGA_1_2026-12-29.md`:
 - **Tablero:** MS-1077 contestada y borrada. MS-1078: contestada P1 (no corre); siguen P2, P4, P5, P6 y P8. Nuevas: MS-1126 (la pelea de la nave, decide Pablo), MS-1127 (tutorial de los Gatipedros, tanda de conceptos) y MS-1128 (jugar el combate con todo encendido).
 - **Reparto con otras sesiones:** los bloques I-1, I-2, I-4, I-6 e I-7 de la Entrega I los lleva la sesión «Detalles pendientes de tarea larga», por encargo de Pablo. El arreglo de `prueba_nivel_ruta.gd` (el `String(null)` del tintero: la cueva vuelve a medirse, OK en 166 s) y los subniveles en `pruebas_ruta.py` son de esta sesión y van en su commit.
 - **SIN JUGAR.** Se ve en `tools\probar_ia_goblins.cmd` (Alt+F8 compara con la IA de antes) y, después, en el Bosque 01. Lo flojo: el arquero aún patina algo al retroceder (pie/cuerpo 0,71) y la embestida va a 8 u/s con un clip que no da para tanto.
+
+## 30/12/2026 · Entrega I, I-1: el barrido de la ruta, trece niveles en verde
+
+Pablo: «Hago los cinco en orden, con los valores por defecto y sin push».
+
+- **Resultado:** `tools\pruebas_ruta.cmd` pasa los trece (ocho de `RUTA_DEMO` y cinco subniveles), tabla en `output\pruebas_ruta\2026-12-30_052104.md`. El 29/12 pasaba uno de doce. `TransitoPantano` se pasa, pero no cuenta para el resultado: va detrás del final de la build.
+- **Qué eran los rojos:** reglas que la prueba no conocía. No se ha encontrado ningún nivel roto ni se ha tocado ninguno. Los dos que el plan daba como posibles fallos reales no lo eran: del Bosque 03 se sale viniendo de la cueva (probado llamando a `salir()`), y de las puertas de las casas al patio de Gondemunde también.
+- **Reglas nuevas de `prueba_nivel_ruta`:** tinteros en el grupo de cofres; altura de las cuestas (`Cuestas.y_en`); salidas con E por alcance; `FLAGS_PARTIDA` (lo que la partida trae puesto); `SALAS_SUELTAS` (las casas); enlaces del puesto y del ascensor; `pasarela_raices` entre lo que cierra; `SALIDAS_CON_HECHIZO`: a la grúa de la Torre de Hedra no se llega a pie (pide losas de tierra) y la prueba falla si algún día se llega. Ese cruce lo hace `prueba_ruinas01_recorrido` (3.12 y 3.13).
+- **Manda el andar fino, no el plano por casillas.** Lo que no pisa ninguno de los dos sigue siendo fallo.
+- **Sigue cazando encierros:** tapando pasos a propósito (`tapar=x,y`, ahora varias) da 5 fallos en el Bosque 01 y 3 en la torre; con `-sin-cuestas`, 2 en las terrazas.
+- **Pruebas:** `prueba_compila` 0. `prueba_camino_transitable` del Bosque 01 da 1 (`a_salida_2`), el mismo que con la versión anterior de la prueba: ya estaba en cuarentena (MS-1070).
+- **Ojo:** el barrido se pasó con cambios sin confirmar de otras sesiones (mapas del Bosque 01, Bosque 02 y Puesto, `niveles.gd`, `hilo_demo.gd`): hay que repetirlo cuando entren. En el Puesto, la prueba no exige que el tronco cierre `a_bosque` en la ida. Dos barridos a la vez se pisan el guardado. **SIN JUGAR.**
