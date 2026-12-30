@@ -20021,3 +20021,14 @@ Pablo, sobre los jefes en el recorrido: «Protegida medimso en playtest».
 - **Medido:** 275 s de juego (unos 3 min y medio de reloj). Xigantón, 72,5 s de pelea. Vida que habría perdido: 135 de 100, así que sin protección este jugador automático muere; no esquiva, y eso no dice si el combate es justo.
 - **Pruebas:** pasa dos veces seguidas con 0 fallos (15 comprobaciones); `prueba_compila`, 0.
 - **Sin comprobar:** la retícula de la cámara A con el ratón capturado, y la rama de «un enemigo estorba», que no llegó a actuar. Hay que repetirlo cuando Pablo cierre la cueva: los puestos de tiro a las raíces dan por hecha su disposición de hoy.
+
+## 30/12/2026 · Los glifos ganados ya no se pierden en Monte Sumicio (Entrega I, I-4)
+
+Pablo: «Hago los cinco en orden, con los valores por defecto y sin push».
+
+- **El fallo:** al llegar a Monte Sumicio desde el Bosque 02, el libro se quedaba sin rebote, buscar, suelo ni Carga, y volvían en Gondemunde. Las flags no se perdían. Los devuelve `Puzle3D` al montar el nivel, y Sumicio no pasa por `Puzle3D`; el 22/12 se arregló allí lo mismo para los sellos, pero no para los glifos.
+- **El arreglo:** `Puzle3D.restaurar_glifos()` es estática y la llaman los dos sitios.
+- **La prueba nueva**, `prueba_glifos_ganados`: haz, muro, rebote, buscar, suelo, Carga, agua y tierra, cada uno cogido en su nivel, escrito en la página y lanzado; guardar y «Continuar»; viajar al siguiente y volver; con la flag quitada a propósito, la comprobación falla. Y los ocho seguidos por la ruta hasta la Torre de Hedra. Entera son unos 24 minutos: se pasa por partes (orden en la cabecera).
+- **Pruebas:** 0 fallos en `prueba_glifos_ganados` (todas las partes; tras el arreglo se han repetido el acumulado, agua y suelo), `prueba_kit`, `prueba_sumicio_agua`, `prueba_marimanta`, `prueba_recorrido_sumicio` y `prueba_compila`. `prueba_encargo_marimanta`, inestable y en cuarentena (MS-1067), da un error de script y ninguna comprobación rota.
+- **Pasadas con cambios ajenos en la copia:** otra sesión está añadiendo el cofre del pulso en el Bosque 01 (`fr_pulso`) y su caso en esta prueba; eso no va en este commit.
+- **SIN JUGAR.** La prueba coloca a la jugadora junto al premio y quita los enemigos; los cofres de puzle se abren llamando a `abrir()`, no con la E.

@@ -128,7 +128,8 @@ func _montar() -> void:
 	_montar_cofre_agua()
 	# 22/12/2026 (hilo de la demo, hito 6): Monte Sumicio no pasa por Puzle3D, que es quien rearma los sellos ganados (`global.sello.*`) tras `aplicar_progresion` (que deja solo el fuego en este nivel).
 	# Sin esto, volver aquí desde Gondemunde o el bosque dejaba el libro sin agua. Y el camino de Gondemunde se abre con el sello, no con la flag del cofre.
-	EncargoMarimanta.rearmar_sellos()
+	# 30/12/2026: y con los sellos, los glifos ganados (global.glifo.*), que se perdían igual.
+	Puzle3D.restaurar_glifos()
 	if EncargoMarimanta.tiene_agua():
 		_maqueta.abrir_camino_gondemunde()
 	EncargoMarimanta.sincronizar()

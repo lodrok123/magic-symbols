@@ -184,13 +184,13 @@ func _demo_inicio() -> void:
 		_ok("15 %s lleva kit = \"demo_inicio\"" % n, txt.contains("kit = \"demo_inicio\"") and not txt.contains("kit = \"pruebas\""))
 	_ok("15 el Pantano sigue con el techo («demo»)", FileAccess.get_file_as_string("res://escenas/PruebaPantano.tscn").contains("kit = \"demo\""))
 	_ok("15 el cofre del corazón del Bosque 02 da ᛁ línea", FileAccess.get_file_as_string("res://mundo/datos_nivel/mapas/Bosque_02.txt").contains("cofre_corazon cofre 8 30 modelo=legendario glifo=linea"))
-	# Lo ganado en otro nivel vuelve al montar el siguiente (Puzle3D._restaurar_glifos), sobre el arranque.
+	# Lo ganado en otro nivel vuelve al montar el siguiente (Puzle3D.restaurar_glifos), sobre el arranque.
 	Flags.i().poner(Puzle3D.FLAG_GLIFO_GANADO + "raido")
 	Flags.i().poner(EncargoMarimanta.SELLO_GANADO + "agua")
 	Lanzador3D.aplicar_progresion("demo_inicio")
 	_ok("16 al montar un nivel, el arranque no trae ᚱ ni agua", not Repertoire.sigil_active("raido") and not Repertoire.element_active("agua"))
 	var pz := Puzle3D.new()
-	pz._restaurar_glifos()
+	pz.restaurar_glifos()
 	pz.free()
 	_ok("16 y Puzle3D los devuelve (ᚱ del cofre, agua de Marimanta)", Repertoire.sigil_active("raido") and Repertoire.element_active("agua"))
 	Flags.i().quitar(Puzle3D.FLAG_GLIFO_GANADO + "raido")

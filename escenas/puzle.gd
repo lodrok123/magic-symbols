@@ -470,7 +470,7 @@ func iniciar(p_mundo: Variant, p_nivel: String = "", p_texto: String = "") -> vo
 	for pz in _orden:
 		if (pz as Pieza).tipo == "logica" and is_instance_valid((pz as Pieza).nodo):
 			((pz as Pieza).nodo as Logica3D).arrancar()      # 16/12: con las reglas ya conectadas, aplica su estado de partida
-	_restaurar_glifos()
+	restaurar_glifos()
 	set_process(true)
 	listo = true
 	for rf in _flags_al_montar:
@@ -478,7 +478,8 @@ func iniciar(p_mundo: Variant, p_nivel: String = "", p_texto: String = "") -> vo
 	_flags_al_montar.clear()
 
 ## Vuelve a desbloquear los glifos que el jugador ganó en cofres de otros niveles (flags `global.glifo.<id>`): el repertorio lo reinicia cada nivel al montarse.
-func _restaurar_glifos() -> void:
+## 30/12/2026: estática, porque Monte Sumicio no pasa por Puzle3D y la llama desde su guion (monte_sumicio_visita.gd): allí el libro perdía rebote, buscar, suelo y Carga.
+static func restaurar_glifos() -> void:
 	for nombre in Flags.i().nombres(FLAG_GLIFO_GANADO):
 		var id: String = String(nombre).trim_prefix(FLAG_GLIFO_GANADO)
 		if GestureLibrary.SIGILS.has(id):
