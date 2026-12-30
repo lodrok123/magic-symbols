@@ -322,7 +322,12 @@ static func avisos_de(hechizo: Hechizo, rune: RuneData, ignorados: PackedStringA
 static func notas_de(hechizo: Hechizo) -> Array[String]:
 	var salida: Array[String] = []
 	if hechizo != null and hechizo.toque:
-		salida.append("Toque: actúa en la casilla de delante")      # 7/12/2026 (Pablo, D02)
+		if hechizo.busca > 0.0:
+			salida.append("Toque: va al objetivo más cercano, a 2 casillas como mucho")
+		else:
+			salida.append("Toque: actúa en la casilla de delante")      # 7/12/2026 (Pablo, D02)
+		if hechizo.rebotes > 0:
+			salida.append("Si acierta, salta al siguiente")
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:

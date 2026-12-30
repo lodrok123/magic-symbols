@@ -157,6 +157,10 @@ func _choca_mundo() -> bool:
 func _choca_enemigos() -> bool:
 	return h.choca_con == 0 or (h.choca_con & Hechizo.CHOCA_ENEMIGOS) != 0
 
+## El coseno del cono de `busca`: lo usan la flecha, el haz y el toque (`Lanzador3D.blanco_de_toque`).
+static func cos_de_busca(busca: float) -> float:
+	return lerpf(BUSCA_COS, BUSCA_COS - 2.0 * BUSCA_COS_POR_NIVEL, clampf((busca - 1.0) / 2.0, 0.0, 1.0))
+
 ## Hacia dónde tira `busca` desde `desde` mirando a `dir`: el vector unitario al objetivo más cercano del cono, o cero si no hay ninguno. Lo usan la flecha (que gira poco a poco) y cada
 ## tramo del haz (que sale ya orientado, 26/12). `vistas`: casillas por las que el haz ya ha pasado, cuyos objetivos no vuelven a atraer. `alcance_cas`: hasta dónde ve (como mucho BUSCA_ALCANCE_CAS).
 func _rumbo_buscado(desde: Vector3, dir: Vector3, vistas: Dictionary = {}, alcance_cas: float = BUSCA_ALCANCE_CAS) -> Vector3:
@@ -165,7 +169,7 @@ func _rumbo_buscado(desde: Vector3, dir: Vector3, vistas: Dictionary = {}, alcan
 	var alcance: float = minf(alcance_cas, BUSCA_ALCANCE_CAS) * Terreno3D.casilla
 	var mejor: Vector3 = Vector3.ZERO
 	var mejor_d: float = INF
-	var cos_cono: float = lerpf(BUSCA_COS, BUSCA_COS - 2.0 * BUSCA_COS_POR_NIVEL, clampf((h.busca - 1.0) / 2.0, 0.0, 1.0))
+	var cos_cono: float = cos_de_busca(h.busca)
 	for e in lanz.get_tree().get_nodes_in_group("combate3d"):
 		if not is_instance_valid(e) or e.get("muerto") == true or golpeados.has((e as Object).get_instance_id()) or vistas.has(Terreno3D.celda_de((e as Node3D).global_position)):
 			continue

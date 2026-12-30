@@ -49,15 +49,15 @@ static func rama_de(h: Hechizo) -> String:
 
 
 ## 27/12/2026 (MS-1041): los glifos de la receta que aquí no hacen nada, por su id. Es una pregunta sobre el juego: no depende de `VERAZ`. El Rebote actúa en lo que viaja (flecha y muro que viaja) y en el haz;
-## Buscar, en la flecha, en el haz (29/12: hereda los glifos, `HechizoVivo.HAZ_HEREDA_GLIFOS`) y en la órbita; el Pulso nunca lo suelta lo plantado con Suelo (ahí sigue contando para la potencia, como glifo ofensivo: lo que no hace es su onda).
+## Buscar, en la flecha, en el haz (29/12: hereda los glifos, `HechizoVivo.HAZ_HEREDA_GLIFOS`) y en la órbita; los dos, en el toque (30/12: salta al siguiente / va al más cercano); el Pulso nunca lo suelta lo plantado con Suelo (ahí sigue contando para la potencia, como glifo ofensivo: lo que no hace es su onda).
 static func sin_efecto(h: Hechizo) -> PackedStringArray:
 	var nada: PackedStringArray = PackedStringArray()
 	var rama: String = rama_de(h)
 	if rama == "":
 		return nada
-	if h.rebotes > 0 and not (rama == "proyectil" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS)):      # 26/12: el haz hereda los glifos
+	if h.rebotes > 0 and not (rama == "proyectil" or rama == "toque" or (rama == "volumen" and h.volumen_viaja) or (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS)):      # 26/12: el haz hereda los glifos
 		nada.append("rebote")
-	if h.busca > 0.0 and rama != "proyectil" and rama != "orbita" and not (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS):
+	if h.busca > 0.0 and rama != "proyectil" and rama != "orbita" and rama != "toque" and not (rama == "haz" and HechizoVivo.HAZ_HEREDA_GLIFOS):
 		nada.append("buscar")
 	if h.resuena > 0.0 and rama == "suelo" and not (GlifoSuelo.PULSO_AL_SALTAR and _es_trampa(h)):      # 27/12/2026 (MS-1041): con `PULSO_AL_SALTAR` la trampa sí suelta la onda al explotar
 		nada.append("raido")
@@ -113,9 +113,9 @@ static func calcular(h: Hechizo) -> Dictionary:
 		if nada.has("rebote"):
 			notas.append(NOTA_REBOTE_NADA)
 		else:
-			notas.append("rebota %s" % ("1 vez" if h.rebotes == 1 else "%d veces" % h.rebotes))
+			notas.append("%s %s" % ["salta" if h.toque else "rebota", "1 vez" if h.rebotes == 1 else "%d veces" % h.rebotes])
 	if h.busca > 0.0:
-		notas.append(NOTA_BUSCAR_NADA if nada.has("buscar") else "persigue")
+		notas.append(NOTA_BUSCAR_NADA if nada.has("buscar") else ("al más cercano" if h.toque else "persigue"))
 	if h.retorna and not h.orbita:
 		notas.append("vuelve")
 	if h.rafaga:
@@ -219,7 +219,9 @@ static func _pega(h: Hechizo) -> bool:
 			return true
 		"suelo":
 			return _es_trampa(h)
-		"toque", "volumen":
+		"toque":
+			return true                                  # el toque cargado golpea con su Hechizo, también el de fuego (meta `toque_cargado`, hechizo_vivo_zonas.gd)
+		"volumen":
 			return h.estalla or not (h.estado_materia in ["plasma", "gas", "campo"])
 	return false
 

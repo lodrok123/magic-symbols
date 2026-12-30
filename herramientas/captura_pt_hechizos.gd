@@ -1,12 +1,17 @@
 extends "res://herramientas/escenario_base.gd"
 ## 27/12/2026 · Fotos del nivel PtHechizos: una al llegar a cada prueba y otra con su hechizo principal hecho. CON VENTANA; la carpeta va detrás de `--`:
 ##   tools\Godot_v4.7.2-stable_win64.exe --path . --script res://herramientas/captura_pt_hechizos.gd -- salida=C:/carpeta
+## 30/12/2026: `solo=toque_buscar,toque_rebote` (lo filtra la propia revisión) fotografía solo esas. De las dos salas del toque salen la llegada y dos fotos, a los 0,15 s y a los 0,6 s de lanzar.
 
 const ESCENA: String = "res://escenas/PruebaPtHechizos.tscn"
 const NORTE := Vector3(0, 0, -1)
 const ESTE := Vector3(1, 0, 0)
 ## Por prueba: [hechizo (0-2), dirección, casilla apuntada o null, segundos hasta la foto]
-const PRINCIPAL: Array = [[0, NORTE, null, 1.5], [0, NORTE, Vector2i(8, 64), 1.5], [-1, ESTE, null, 1.5], [2, ESTE, null, 0.8], [0, NORTE, null, 1.2], [0, NORTE, null, 1.2], [1, NORTE, Vector2i(9, 6), 1.5]]
+const PRINCIPAL: Dictionary = {
+	"escalera": [0, NORTE, null, 1.5], "cornisa": [0, NORTE, Vector2i(8, 64), 1.5], "libro": [-1, ESTE, null, 1.5], "toque": [2, ESTE, null, 0.8],
+	"toque_buscar": [0, NORTE, null, 0.15], "toque_rebote": [1, NORTE, null, 0.15],
+	"fila": [0, NORTE, null, 1.2], "pulso": [0, NORTE, null, 1.2], "muro": [1, NORTE, Vector2i(9, 6), 1.5]}
+const DOS_FOTOS: PackedStringArray = ["toque_buscar", "toque_rebote"]
 
 var salida: String = ""
 
@@ -37,29 +42,35 @@ func _escenario() -> void:
 		return
 	while not rev._listo:
 		await process_frame
-	for i in 7:
+	for i in rev.piezas.size():
 		rev.ir_a(i)
 		await avanzar_s(2.0)
 		var id: String = String(rev.piezas[i]["id"])
-		await _foto("%d_%s_llegada" % [i + 1, id])
-		var p: Array = PRINCIPAL[i]
+		var n_foto: int = i + 1
+		await _foto("%d_%s_llegada" % [n_foto, id])
+		var p: Array = PRINCIPAL[id]
 		if int(p[0]) < 0:
 			_tecla(KEY_H, true)
 			await process_frame
 			_tecla(KEY_H, false)
 			for k in 60:
 				await process_frame
-			await _foto("%d_%s_libro" % [i + 1, id])
+			await _foto("%d_%s_libro" % [n_foto, id])
 			_tecla(KEY_H, true)
 			await process_frame
 			_tecla(KEY_H, false)
 			for k in 30:
 				await process_frame
 			continue
-		rev.piezas[i]["demo_sitio"] = [p[2], p[1]]
+		rev.piezas[i]["demo_sitio"] = [p[2], (p[1] as Vector3).normalized()]
 		_ok("hechizo de %s" % id, rev.demostrar("receta:%d" % int(p[0])))
 		await avanzar_s(float(p[3]))
-		await _foto("%d_%s_hecho" % [i + 1, id])
+		if DOS_FOTOS.has(id):
+			await _foto("%d_%s_015" % [n_foto, id])
+			await avanzar_s(0.45)
+			await _foto("%d_%s_060" % [n_foto, id])
+		else:
+			await _foto("%d_%s_hecho" % [n_foto, id])
 		if id == "fila" or id == "pulso":
 			if id == "pulso":
 				colocar_jugador(Vector2i(9, 23))
@@ -69,6 +80,6 @@ func _escenario() -> void:
 				await process_frame
 				t += 1.0 / 30.0
 			await avanzar_s(0.25)
-			await _foto("%d_%s_pisada" % [i + 1, id])
+			await _foto("%d_%s_pisada" % [n_foto, id])
 		for s in lanzador.suelos_vivos():
 			(s as GlifoSuelo).retirar("foto")

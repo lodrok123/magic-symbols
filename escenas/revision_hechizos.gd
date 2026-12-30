@@ -1,11 +1,12 @@
 extends "res://escenas/revision_reactivos.gd"
 
-## REVISIÓN JUGABLE DE LAS SIETE NOVEDADES DE HECHIZOS (27/12/2026). Va en escenas/PruebaPtHechizos.tscn (tools\probar_hechizos.cmd) sobre el nivel PtHechizos:
+## REVISIÓN JUGABLE DE LAS NOVEDADES DE HECHIZOS (27 y 30/12/2026). Va en escenas/PruebaPtHechizos.tscn (tools\probar_hechizos.cmd) sobre el nivel PtHechizos:
 ## una sala cerrada por prueba, tres hechizos ya puestos en las teclas 1, 2 y 3, qué hacer, qué tiene que pasar y un veredicto propio.
 ##   · AvPág / RePág (o Alt+→ / Alt+←) cambia de prueba · Inicio la siguiente sin veredicto · F5 reinicia y vuelve
 ##   · Insertar cambia la prueba actual entre AHORA (con la novedad) y ANTES · Fin hace solo el hechizo 1 · Intro veredicto
 ## Guarda en docs/conceptos/entrega_hechizos/revision.json (clave `puzles_juego`, como la revisión de reactivos). Aceptar NO quita la prueba.
 ## Los interruptores se tocan por nombre (`get` / `set` sobre el guion): los que todavía no existan se dicen en el panel y el nivel sigue funcionando.
+## 30/12/2026: `-- solo=toque,toque_buscar,…` enseña solo esas pruebas (ids, en ese orden). Probar los glifos sueltos: tools\probar_glifos_sueltos.cmd.
 
 const RUTA_VEREDICTOS: String = "res://docs/conceptos/entrega_hechizos/revision.json"
 const GLIFO_SUELO: String = "res://magia/glifo_suelo.gd"
@@ -15,13 +16,13 @@ const GEOMETRIA: String = "res://magia/geometria_hechizo.gd"
 const CASILLAS: String = "res://presentacion/ui/casillas_hechizo.gd"
 const NORTE := Vector3(0, 0, -1)
 const ESTE := Vector3(1, 0, 0)
-const NOMBRE_GLIFO: Dictionary = {"flecha": "Flecha", "suelo": "Suelo", "altura": "Altura", "linea_x": "Raya horizontal", "linea_z": "Raya vertical",
-	"posicion": "Posición", "rebote": "Rebote", "retardo": "Carga", "permanencia": "Permanencia", "raido": "Pulso"}
+const NOMBRE_GLIFO: Dictionary = {"flecha": "Flecha", "suelo": "Suelo", "altura": "Altura", "linea_x": "Haz", "linea_z": "Muro",
+	"posicion": "Posición", "rebote": "Rebote", "retardo": "Carga", "permanencia": "Permanencia", "raido": "Pulso", "buscar": "Buscar"}
 const NOMBRE_ELEMENTO: Dictionary = {"fuego": "Fuego", "agua": "Agua", "tierra": "Tierra"}
 const ESPERA_GOBLIN_S: float = 2.0          ## s entre que hay algo plantado en la sala y que el guerrero echa a andar
 const VIDA_GOBLIN_QUIETO: float = 400.0     ## los que están quietos aguantan toda la prueba
 
-## Las siete pruebas. `desde` es donde se deja a la jugadora, `mira` hacia dónde; `demo` = [casilla apuntada o null, dirección] del hechizo 1.
+## Las pruebas. `desde` es donde se deja a la jugadora, `mira` hacia dónde; `demo` = [casilla apuntada o null, dirección] del hechizo 1.
 var PRUEBAS: Array = [
 	{"id": "escalera", "titulo": "La escalera de tierra", "desde": Vector2i(9, 79), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 73, 15, 13),
 		"recetas": [["tierra", ["suelo", "flecha", "altura"]], ["tierra", ["suelo", "flecha", "altura", "altura"]], ["tierra", ["suelo", "flecha", "altura", "altura", "linea_x"]]],
@@ -43,10 +44,20 @@ var PRUEBAS: Array = [
 		"haz": "1 y 2 contra el goblin de delante. 3 hacia la veta de tu derecha, que llega al receptor.",
 		"pasa": "Con un solo glifo sale un toque a la casilla de al lado: la Carga estalla después, la Permanencia se queda y el Pulso enciende el receptor.",
 		"interruptores": [[HECHIZO, "TOQUE_CON_APOYO"]]},
+	{"id": "toque_buscar", "titulo": "Toque con Buscar", "desde": Vector2i(9, 94), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 88, 15, 9),
+		"recetas": [["fuego", ["buscar"]], ["fuego", ["buscar", "retardo"]], ["agua", ["buscar"]]],
+		"haz": "Apunta hacia el goblin y suelta. Luego apunta hacia el brasero apagado, a tu derecha.",
+		"pasa": "El toque sale solo sobre lo que haya a dos casillas hacia donde apuntas. El agua no busca el brasero: cae delante.",
+		"interruptores": [[HECHIZO, "TOQUE_CON_APOYO"]]},
+	{"id": "toque_rebote", "titulo": "Toque con Rebote", "desde": Vector2i(9, 105), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 99, 15, 9),
+		"recetas": [["fuego", ["rebote"]], ["fuego", ["rebote", "rebote"]], ["fuego", ["buscar", "rebote"]]],
+		"haz": "Mira al goblin de delante y suelta la 1, la 2 y la 3.",
+		"pasa": "Con un Rebote el toque salta del primer goblin al segundo. Con dos, llega además al brasero y lo enciende.",
+		"interruptores": [[HECHIZO, "TOQUE_CON_APOYO"]]},
 	{"id": "fila", "titulo": "Fila cruzada en un paso", "desde": Vector2i(9, 35), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 27, 15, 11), "goblin": "fila_goblin",
 		"recetas": [["fuego", ["suelo", "linea_z"]], ["agua", ["suelo", "linea_z"]], ["fuego", ["suelo", "linea_x"]]],
 		"haz": "Pon una fila en el paso y apártate. A los dos segundos baja el guerrero.",
-		"pasa": "Con la raya vertical (1 y 2) queda una fila que cruza el paso y el guerrero la pisa. Con la horizontal (3), la fila va a lo largo.",
+		"pasa": "Con Muro + Suelo (1 y 2) queda una fila que cruza el paso y el guerrero la pisa. Con Haz + Suelo (3), la fila va a lo largo.",
 		"interruptores": [[GLIFO_SUELO, "FILA_CON_RAYA"]]},
 	{"id": "pulso", "titulo": "La trampa suelta el Pulso al saltar", "desde": Vector2i(9, 22), "mira": NORTE, "demo": [null, NORTE], "sala": Rect2i(2, 14, 15, 11), "goblin": "pulso_goblin",
 		"recetas": [["agua", ["suelo", "flecha", "raido"]], ["agua", ["suelo", "raido"]], ["agua", ["suelo", "flecha"]]],
@@ -60,6 +71,7 @@ var PRUEBAS: Array = [
 		"interruptores": [[GEOMETRIA, "MURO_EN_PUNTO_A_REJILLA"]]},
 ]
 
+var mostradas: Array = []               ## las de PRUEBAS que se enseñan (`solo=`), en su orden
 var ahora: bool = true                  ## false = la prueba actual está en ANTES
 var _guardados: Array = []              ## [[ruta, nombre, valor al entrar]]
 var _casas: Dictionary = {}             ## id de goblin -> su sitio
@@ -72,8 +84,10 @@ func _leer() -> void:
 		ruta_revision = RUTA_VEREDICTOS
 	demo_activa = false          # quien prueba es Pablo: Fin lo hace solo
 	piezas = []
-	for p in PRUEBAS:
+	mostradas = _las_pedidas()
+	for p in mostradas:
 		var d: Dictionary = (p as Dictionary).duplicate(true)
+		d["demo_base"] = d["demo"]
 		d["obj"] = d["desde"]
 		d["origen"] = Vector2i.ZERO
 		d["medido"] = ""
@@ -90,6 +104,21 @@ func _leer() -> void:
 	# El texto de depuración de la cámara tapa la franja de arriba: fuera (Mayús+Fin lo devuelve).
 	if get_parent() != null and get_parent().get("_hud_oculto") != null:
 		get_parent().set("_hud_oculto", true)
+
+
+## `-- solo=a,b,c`: solo esas pruebas, por id y en ese orden. Sin argumento (o si ningún id existe), todas.
+func _las_pedidas() -> Array:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.is_empty() and Engine.has_meta("revision_solo"):          # lo pone la prueba cuando se lanza sin argumentos
+		args = PackedStringArray(["solo=" + String(Engine.get_meta("revision_solo"))])
+	var res: Array = []
+	for a in args:
+		if a.begins_with("solo="):
+			for id in a.trim_prefix("solo=").split(",", false):
+				for p in PRUEBAS:
+					if String(p["id"]) == id:
+						res.append(p)
+	return res if not res.is_empty() else PRUEBAS
 
 
 ## Los glifos de las recetas que el equipo del nivel no trae (Permanencia, por ejemplo): sin ellos la tecla se niega y el libro sale con la página a medias.
@@ -117,13 +146,15 @@ func _poner(ruta: String, nombre: String, v: bool) -> void:
 		(load(ruta) as GDScript).set(nombre, v)
 
 
-## Al entrar: guarda cómo estaba cada interruptor y enciende los de las siete pruebas.
+## Al entrar: guarda cómo estaba cada interruptor y enciende los de las pruebas que se enseñan.
 func _encender() -> void:
 	_guardados = []
-	for p in PRUEBAS:
+	var vistos: Array = []
+	for p in mostradas:
 		for it in p["interruptores"]:
 			var v: Variant = valor_de(it[0], it[1])
-			if v != null:
+			if v != null and not vistos.has(it):          # varias pruebas comparten interruptor: se guarda el valor de antes, no el ya encendido
+				vistos.append(it)
 				_guardados.append([it[0], it[1], v])
 				_poner(it[0], it[1], true)
 
@@ -210,7 +241,11 @@ func _nodo_pieza(id: String) -> Combate3D:
 func _quietos() -> void:
 	_cuenta_goblin = -1.0
 	goblin_suelto = false
-	for id in ["cornisa_goblin", "toque_goblin", "fila_goblin", "pulso_goblin", "muro_goblin"]:
+	for id in ["buscar_brasero", "rebote_brasero"]:          # apagados otra vez al entrar en una prueba
+		var brasero: Node = _pieza_nodo(id)
+		if brasero != null:
+			brasero.call("apagar_llama")
+	for id in ["cornisa_goblin", "toque_goblin", "buscar_goblin", "rebote_goblin_a", "rebote_goblin_b", "fila_goblin", "pulso_goblin", "muro_goblin"]:
 		var g: Combate3D = _nodo_pieza(id)
 		if g == null or g.muerto:
 			continue
@@ -350,7 +385,7 @@ func demostrar(paso: String) -> bool:
 	if actual < 0 or j == null or lz == null or not paso.begins_with("receta:"):
 		return false
 	var k: int = paso.get_slice(":", 1).to_int()
-	var demo: Array = piezas[actual]["demo_sitio"] if piezas[actual].has("demo_sitio") else PRUEBAS[actual]["demo"]
+	var demo: Array = piezas[actual]["demo_sitio"] if piezas[actual].has("demo_sitio") else piezas[actual]["demo_base"]
 	if j.has_method("puede_lanzar") and not bool(j.call("puede_lanzar")):
 		return false
 	lz.cooldown_left[k] = 0.0

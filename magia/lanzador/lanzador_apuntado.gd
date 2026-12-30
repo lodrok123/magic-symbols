@@ -527,9 +527,11 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 		else:
 			cs = [GlifoSuelo.celda_base(self, hechizo, origen, dir)]      # 6/12: tierra + suelo sin flecha va a la casilla de delante
 	# 7/12/2026 (Pablo, D02): el TOQUE BÁSICO actúa en la casilla de delante: es la que se pinta (la previsión de reacciones ya sale de `HechizoVivo.prever`, que lo ajusta por dentro).
-	var del_toque: Dictionary = ajustar_toque(hechizo, origen, dir)
+	# 30/12/2026: con Rebote se pintan además las casillas de los saltos previstos.
+	var cadena: Array[Dictionary] = cadena_de_toque(hechizo, origen, dir)
+	var del_toque: Dictionary = cadena[0]
 	if hechizo != null and hechizo.toque and motivo == "":
-		cs = [del_toque["celda"]]
+		cs = cadena.map(func(t: Dictionary) -> Vector2i: return t["celda"])
 	var no_vale: bool = not valido or motivo != ""
 	var origen_prev: Vector3 = origen
 	var dir_prev: Vector3 = dir

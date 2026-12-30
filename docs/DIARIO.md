@@ -20091,3 +20091,16 @@ Pablo: «Hago los cinco en orden, con los valores por defecto y sin push».
 - **Carga de Monte Sumicio (MS-873, MS-835):** no se reproduce en ocho pasadas de `prueba_ruta_demo` del 28 al 30/12. Sin tocar: `_escena_cargada` sigue esperando sin tope de tiempo.
 - **Ojo:** `captura_fraga.gd` guarda en `user://partidas/` de verdad; el 30/12 reescribió la partida automática de Pablo (`ranura_0.json`) y las ranuras 113 a 118.
 - **SIN JUGAR** nada de lo anterior. Sin push.
+
+## 30/12/2026 · Los glifos sueltos: toque con Buscar y con Rebote, y su sala
+
+Pablo: «Los glifos sueltos. Toque con apoyo y Muro o Haz + Suelo, en su sala de prueba; la ruta no cambia».
+
+- **Regla:** fuego o agua sin Flecha, Haz, Muro ni Suelo es un toque, y el glifo lo cambia. Carga, Permanencia, Pulso y las filas de Muro o Haz + Suelo ya estaban; faltaban dos.
+- **Buscar:** el toque cae sobre el enemigo o el brasero apagado más cercano del cono apuntado (60° a cada lado), a 2 casillas como mucho (también en salto de caballo), a la misma altura y sin pared, reja ni esquina cerrada en medio. Sin nadie, delante.
+- **Rebote:** si en la casilla tocada hay un enemigo o un reactivo, a los 0,25 s sale otro toque en el blanco más cercano sin tocar, en cualquier dirección. Un salto por glifo. Comparte el tope de la llama del lanzamiento.
+- **Se combinan solos** entre ellos y con Carga y Pulso. La guía pinta toda la cadena y el libro lo cuenta («al más cercano», «salta 1 vez», «pega ×1,5»).
+- **Apagado de serie:** `Hechizo.TOQUE_CON_APOYO` y `GlifoSuelo.FILA_CON_RAYA`. Solo los enciende la sala.
+- **Medido (fuego, tinta / daño a un goblin):** toque 4 / 41; Buscar 8 / 41; Rebote 10 / 41 a cada uno; Carga 8 / 48.
+- **Pruebas:** 0 fallos en `prueba_compila`, `entrega_hechizos` 159, `pt_hechizos` 101, `toque_basico` 64, `libro_veraz` 195, `casillas_hechizo` 40, `formas_interaccion` 71, `buscar_enemigos` 36, `buscar_vaiven` 27, `libro_rojo` 102 y `demo_sin_glifos` 37, sobre la copia de trabajo con cambios ajenos en `hechizo_vivo_materia.gd` y `hechizo_vivo_zonas.gd`. Ajenos: `recetas_demo` 9 (MS-1100); `choques` 2, por la barda de 4 golpes de R4, avisado a su sesión.
+- **SIN JUGAR.** Se ve en `tools\probar_glifos_sueltos.cmd` (cuatro pruebas; Insertar compara). Lo flojo: el salto del Rebote no dibuja recorrido entre un blanco y otro, solo prende el siguiente; y salta también desde un objeto al que el elemento no le haga nada.

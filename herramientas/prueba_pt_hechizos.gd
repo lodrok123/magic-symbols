@@ -9,6 +9,7 @@ const ESTE := Vector3(1, 0, 0)
 
 var rev: Node = null
 var _antes: Dictionary = {}          ## interruptor -> valor antes de entrar en el nivel
+var originales_filtro: Dictionary = {}
 
 
 func _pulsar(tecla: Key) -> void:
@@ -50,9 +51,9 @@ func _escenario() -> void:
 		await process_frame
 		n += 1
 	await avanzar_s(1.0)
-	_ok("1b siete pruebas, usa su archivo de prueba y la demostración llega apagada", rev.piezas.size() == 7 and String(rev.ruta_revision) == RUTA and not bool(rev.demo_activa), "%d %s" % [rev.piezas.size(), rev.ruta_revision])
+	_ok("1b nueve pruebas, usa su archivo de prueba y la demostración llega apagada", rev.piezas.size() == 9 and String(rev.ruta_revision) == RUTA and not bool(rev.demo_activa), "%d %s" % [rev.piezas.size(), rev.ruta_revision])
 	_ok("1c al entrar se encienden los interruptores que existen", _antes.keys().all(func(it: Array) -> bool: return bool((load(it[0]) as GDScript).get(it[1]))), "%d de %d existen" % [_antes.size(), lista.size()])
-	for i in 7:
+	for i in rev.piezas.size():
 		if not rev.faltan(i).is_empty():
 			_aviso("interruptor que todavía no existe", "%s: %s" % [rev.piezas[i]["id"], ", ".join(rev.faltan(i))])
 	await _colocaciones()
@@ -61,6 +62,8 @@ func _escenario() -> void:
 	await _cornisa()
 	await _libro()
 	await _toque()
+	await _buscar()
+	await _rebote()
 	await _fila()
 	await _pulso()
 	await _muro()
@@ -68,8 +71,15 @@ func _escenario() -> void:
 	maqueta.queue_free()
 	await avanzar(10)
 	_ok("Z al salir del nivel cada interruptor queda como estaba al entrar", _antes.keys().all(func(it: Array) -> bool: return (load(it[0]) as GDScript).get(it[1]) == false))
-	for it in originales:
-		(load(it[0]) as GDScript).set(it[1], originales[it])
+	originales_filtro = originales
+	await _filtro()
+
+
+func _idx(id: String) -> int:
+	for i in rev.piezas.size():
+		if String(rev.piezas[i]["id"]) == id:
+			return i
+	return -1
 
 
 func _ir(i: int) -> void:
@@ -88,6 +98,9 @@ func _limpiar() -> void:
 	for s in lanzador._solideces_v2.duplicate():
 		if is_instance_valid(s):
 			(s as Node).queue_free()
+	for z in lanzador._zonas_v2.duplicate():
+		if is_instance_valid(z):
+			(z as Node).queue_free()          # la llama de un toque no pasa a la prueba siguiente
 	for s in lanzador.suelos_vivos():
 		(s as GlifoSuelo).retirar("prueba")
 	await avanzar_s(0.8)
@@ -105,14 +118,14 @@ func _receta(k: int, dir: Vector3, desde: Variant = null, punto: Variant = null)
 
 
 func _colocaciones() -> void:
-	for i in 7:
+	for i in rev.piezas.size():
 		await _ir(i)
 		var c: Vector2i = celda_jugador()
 		_ok("2 prueba %d (%s): la jugadora queda en una casilla pisable" % [i + 1, rev.piezas[i]["id"]], c == rev.piezas[i]["desde"] and not Terreno3D.bloqueada(c) and not Terreno3D.es_vacio(c) and Terreno3D.pisable(c, 0, true, 1, false), str(c))
 		var f: Array = lanzador.fichas_combate
 		var lleva: Array = f.map(func(d: Dictionary) -> Array: return d["components"][0]["sigils"])
 		_ok("2b prueba %d: las teclas 1-3 llevan sus recetas" % [i + 1], lleva == (rev.piezas[i]["recetas"] as Array).map(func(r: Array) -> Array: return r[1]), str(lleva))
-	for id in ["cornisa_goblin", "toque_goblin", "fila_goblin", "pulso_goblin", "muro_goblin"]:
+	for id in ["cornisa_goblin", "toque_goblin", "buscar_goblin", "rebote_goblin_a", "rebote_goblin_b", "fila_goblin", "pulso_goblin", "muro_goblin"]:
 		var g: Combate3D = rev._nodo_pieza(id)
 		_ok("2c %s está y espera quieto" % id, g != null and g.quieto, "")
 
@@ -141,7 +154,7 @@ func _teclas_y_veredicto() -> void:
 	await _pulsar(KEY_ENTER)
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(RUTA)) if FileAccess.file_exists(RUTA) else null
 	_ok("4 Intro, 1, Intro: queda Aceptado en el archivo", j is Dictionary and String(((j as Dictionary).get("puzles_juego", {}) as Dictionary).get("escalera", {}).get("decision", "")) == "aceptado")
-	_ok("4b la aceptada no sale de la lista y lleva ✔", rev.piezas.size() == 7 and rev.actual == 0 and String(rev._hud.text).contains("✔"))
+	_ok("4b la aceptada no sale de la lista y lleva ✔", rev.piezas.size() == 9 and rev.actual == 0 and String(rev._hud.text).contains("✔"))
 	rev.revision = {}
 	rev._leer_revision()
 	_ok("4c el veredicto se vuelve a leer", rev.decision_de("escalera") == "aceptado")
@@ -249,25 +262,25 @@ func _celdas_bloque() -> Array:
 
 
 func _toque() -> void:
-	await _ir(3)
+	await _ir(_idx("toque"))
 	var g: Combate3D = rev._nodo_pieza("toque_goblin")
 	var rc: ReceptorPulso3D = rev._pieza_nodo("toque_receptor") as ReceptorPulso3D
 	var vida: float = g.health
 	var salio: bool = await _receta(0, NORTE)
 	await avanzar_s(4.0)
 	_ok("T1 fuego + Carga: toque que daña al goblin de delante", salio and g.health < vida, "%.1f → %.1f" % [vida, g.health])
-	await _ir(3)
+	await _ir(_idx("toque"))
 	vida = g.health
 	salio = await _receta(1, NORTE)
 	await avanzar_s(4.0)
 	_ok("T2 fuego + Permanencia: toque que daña al goblin de delante", salio and g.health < vida, "%.1f → %.1f" % [vida, g.health])
-	await _ir(3)
+	await _ir(_idx("toque"))
 	rc.apagar()
 	var antes: int = rc.activaciones
 	salio = await _receta(2, ESTE)
 	await avanzar_s(2.0)
 	_ok("T3 agua + Pulso hacia la veta: se enciende el receptor", salio and rc.activaciones > antes, "activaciones %d → %d" % [antes, rc.activaciones])
-	await _ir(3)
+	await _ir(_idx("toque"))
 	await _pulsar(KEY_INSERT)
 	vida = g.health
 	await _receta(1, NORTE)
@@ -275,9 +288,72 @@ func _toque() -> void:
 	_aviso("T4 en ANTES, fuego + Permanencia contra el goblin", "vida %.1f → %.1f" % [vida, g.health])
 
 
+func _buscar() -> void:
+	await _ir(_idx("toque_buscar"))
+	var g: Combate3D = rev._nodo_pieza("buscar_goblin")
+	var b: Reactivo3D = rev._pieza_nodo("buscar_brasero") as Reactivo3D
+	var al_goblin := NORTE
+	_ok("S0 goblin a dos casillas de frente y brasero apagado a dos casillas", g != null and b != null and not b.is_lit
+		and Terreno3D.celda_de(g.position) - celda_jugador() == Vector2i(0, -2) and Terreno3D.celda_de(b.position) - celda_jugador() == Vector2i(2, 0))
+	var vida: float = g.health
+	var salio: bool = await _receta(0, al_goblin)
+	_ok("S1 la 1 apuntando al goblin: le da y el brasero sigue apagado", salio and g.health < vida and not b.is_lit, "%.1f → %.1f, brasero %s" % [vida, g.health, b.is_lit])
+	await _ir(_idx("toque_buscar"))
+	vida = g.health
+	salio = await _receta(0, ESTE)
+	_ok("S2 la 1 apuntando al brasero: lo enciende y el goblin queda igual", salio and b.is_lit and g.health >= vida, "%.1f → %.1f, brasero %s" % [vida, g.health, b.is_lit])
+	await _ir(_idx("toque_buscar"))
+	_ok("S3 al volver a la prueba el brasero está apagado", not b.is_lit)
+	salio = await _receta(2, ESTE)
+	_ok("S4 la 3 (agua) hacia el brasero no lo enciende", salio and not b.is_lit)
+	await _ir(_idx("toque_buscar"))
+	vida = g.health
+	salio = await _receta(1, al_goblin)
+	await avanzar_s(4.0)
+	_ok("S5 la 2 (Buscar + Carga) da al goblin", salio and g.health < vida, "%.1f → %.1f" % [vida, g.health])
+
+
+func _rebote() -> void:
+	for k in 3:
+		await _ir(_idx("toque_rebote"))
+		var a: Combate3D = rev._nodo_pieza("rebote_goblin_a")
+		var c: Combate3D = rev._nodo_pieza("rebote_goblin_b")
+		var b: Reactivo3D = rev._pieza_nodo("rebote_brasero") as Reactivo3D
+		var va: float = a.health
+		var vc: float = c.health
+		var salio: bool = await _receta(k, NORTE)
+		await avanzar_s(0.5)
+		_ok("R%d la %d salta del primer goblin al segundo%s" % [k + 1, k + 1, " y enciende el brasero" if k == 1 else " y ahí para"], salio and a.health < va and c.health < vc and b.is_lit == (k == 1),
+			"A %.1f → %.1f, B %.1f → %.1f, brasero %s" % [va, a.health, vc, c.health, b.is_lit])
+
+
+## `solo=`: solo esas pruebas, en ese orden, y solo sus interruptores.
+func _filtro() -> void:
+	for it in _antes:
+		(load(it[0]) as GDScript).set(it[1], false)
+	Engine.set_meta("revision_solo", "toque,toque_buscar,toque_rebote,fila")
+	await cargar(ESCENA)
+	rev = maqueta.get_node_or_null("RevisionHechizos")
+	var n: int = 0
+	while not rev._listo and n < 3000:
+		await process_frame
+		n += 1
+	await avanzar_s(1.0)
+	var ids: Array = rev.piezas.map(func(p: Dictionary) -> String: return p["id"])
+	_ok("W1 con solo= salen esas cuatro y en ese orden", ids == ["toque", "toque_buscar", "toque_rebote", "fila"], str(ids))
+	var encendidos: Array = _antes.keys().filter(func(it: Array) -> bool: return bool((load(it[0]) as GDScript).get(it[1]))).map(func(it: Array) -> String: return it[1])
+	_ok("W2 solo se encienden sus interruptores", encendidos.size() == 2 and encendidos.has("TOQUE_CON_APOYO") and encendidos.has("FILA_CON_RAYA"), str(encendidos))
+	maqueta.queue_free()
+	await avanzar(10)
+	_ok("W3 al salir quedan apagados (también el que comparten tres pruebas)", _antes.keys().all(func(it: Array) -> bool: return (load(it[0]) as GDScript).get(it[1]) == false))
+	Engine.remove_meta("revision_solo")
+	for it in originales_filtro:
+		(load(it[0]) as GDScript).set(it[1], originales_filtro[it])
+
+
 func _fila() -> void:
 	for k in 3:
-		await _ir(4)
+		await _ir(_idx("fila"))
 		var g: Combate3D = rev._nodo_pieza("fila_goblin")
 		var vida: float = g.health
 		var salio: bool = await _receta(k, NORTE)
@@ -294,7 +370,7 @@ func _fila() -> void:
 		await avanzar_s(1.0)
 		_ok("F%d el guerrero echa a andar y pisa la fila" % [k + 4], bool(rev.goblin_suelto) and _celdas_suelo().size() < n and g.health < vida,
 			"suelto %s, quedan %d de %d, vida %.1f → %.1f, en %s tras %.1f s" % [rev.goblin_suelto, _celdas_suelo().size(), n, vida, g.health, Terreno3D.celda_de(g.position), t])
-	await _ir(4)
+	await _ir(_idx("fila"))
 	var gq: Combate3D = rev._nodo_pieza("fila_goblin")
 	_ok("F7 al volver a la prueba el guerrero está otra vez en su sitio, quieto y entero", gq.quieto and Terreno3D.celda_de(gq.position) == Vector2i(9, 28) and gq.health >= gq.vida_max,
 		"quieto %s, en %s, vida %.1f de %.1f, muerto %s" % [gq.quieto, Terreno3D.celda_de(gq.position), gq.health, gq.vida_max, gq.muerto])
@@ -302,7 +378,7 @@ func _fila() -> void:
 
 func _pulso() -> void:
 	for k in 3:
-		await _ir(5)
+		await _ir(_idx("pulso"))
 		var g: Combate3D = rev._nodo_pieza("pulso_goblin")
 		var rc: ReceptorPulso3D = rev._pieza_nodo("pulso_receptor") as ReceptorPulso3D
 		rc.apagar()
@@ -325,7 +401,7 @@ func _pulso() -> void:
 
 func _muro() -> void:
 	for k in 3:
-		await _ir(6)
+		await _ir(_idx("muro"))
 		var salio: bool = await _receta(k, NORTE, null, Vector2i(9, 6))
 		var celdas: Array = _celdas_bloque()
 		var tapa: int = int(celdas.has(Vector2i(9, 6))) + int(celdas.has(Vector2i(10, 6)))

@@ -46,7 +46,7 @@ static func automatico(h: Hechizo) -> String:
 ## La forma, con el perfil de la previsión del casteo; el suelo se parte en trampa o plataforma, y la protección colocada (un bloque) es «colocado».
 static func forma_de(h: Hechizo) -> String:
 	var p: String = PrevisionCasteo3D.perfil(h)
-	if h.glifos.is_empty() and Hechizo.es_toque_de(h.elemento, 0):
+	if h.toque or (h.glifos.is_empty() and Hechizo.es_toque_de(h.elemento, 0)):      # 30/12/2026: el toque con glifos de apoyo también es «Toque de …»
 		return "toque"
 	if h.muro_geo and not h.viaja and (p == "area" or p == "colocado"):
 		return "colocado"                        # 12/12: ᛁ leída como muro con fuego daba «Esfera de fuego»; es un muro

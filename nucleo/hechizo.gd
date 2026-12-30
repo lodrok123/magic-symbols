@@ -450,6 +450,9 @@ const TOQUE_ELEMENTOS: PackedStringArray = ["fuego", "agua"]
 ## 7/12/2026 (Pablo: «son ahora demasiado grandes»): 0,5 (una casilla de diámetro, 2,3 u) dibujaba una columna de fuego y una esfera de agua enormes. Ahora 0,15: algo más que la
 ## esfera base de cualquier hechizo (`Sigils.RADIO_BASE_V2` 0,10). Lo que hace NO cambia: nace centrado en la casilla de delante y se rasteriza en esa casilla igual.
 const TOQUE_SEMIEJE_CAS: float = 0.15      ## semieje del toque en casillas (lo que se ve); actúa en toda la casilla de delante
+## 30/12/2026: toque con Buscar o Rebote. Alcance entre centros de casilla (dos casillas y las diagonales (2,1); no la (2,2)) y espera entre un toque y el salto siguiente.
+const TOQUE_ALCANCE_CAS: float = 2.25
+const TOQUE_SALTO_S: float = 0.25
 var toque: bool = false                    ## ¿es un toque básico? Lo marca `como_toque`; se copia con `copiar`
 
 

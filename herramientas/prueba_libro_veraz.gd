@@ -449,7 +449,7 @@ func _reglas_nuevas() -> void:
 		_ok("toque con apoyo %s: sigue delante" % _nombre("water", receta), h.toque and _mismas(r["golpe"], _conjunto([Vector2i(1, 0)])), "%s «%s»" % [str((r["golpe"] as Dictionary).keys()), r["nota"]])
 	_ok("toque con Pulso: pinta la onda", not (Casillas.calcular(_h("fire", ["raido"]))["onda"] as Dictionary).is_empty())
 	_dice("toque con Carga", "water", ["retardo"], ["tarda 1 s", "pega ×1,5"])
-	_dice("toque con Carga (zona)", "fire", ["retardo"], ["tarda 1 s"], ["pega"])
+	_dice("toque con Carga (zona)", "fire", ["retardo"], ["tarda 1 s", "pega ×1,5"])      # 30/12: el golpe de entrada del toque cargado sí pega más (`toque_cargado`, prueba_entrega_hechizos C1)
 	_dice("toque con Permanencia", "fire", ["permanencia"], ["dura 5 s"])
 	for receta in [["suelo", "linea_z"], ["suelo", "linea_z", "linea_z"], ["suelo", "linea_z", "linea_z", "linea_z"], ["suelo", "linea_z", "posicion"], ["suelo", "linea_x"]]:
 		for e in ["fire", "water"]:
