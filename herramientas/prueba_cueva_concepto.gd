@@ -51,14 +51,12 @@ func _macizo() -> void:
 	_ok("el núcleo de los muros está puesto", mm != null)
 	if mm == null:
 		return
-	var malla: ArrayMesh = (maqueta.get_node("NucleoMuros") as MeshInstance3D).mesh
-	var tri: TriangleMesh = malla.generate_triangle_mesh()
 	var S: float = Terreno3D.casilla
 	var invade: int = 0
-	for v: Vector3 in malla.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		var c := Vector2i(floori(v.x / S), floori(v.z / S))
-		if not mm.solido(c):
-			invade += 1
+	for k in mm.mallas:
+		for v: Vector3 in (mm.mallas[k] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if not mm.solido(Vector2i(floori(v.x / S), floori(v.z / S))):
+				invade += 1
 	_ok("la roca no invade el suelo", invade == 0, "%d vértices" % invade)
 	var huecos: PackedStringArray = []
 	var rayos: int = 0
@@ -75,16 +73,26 @@ func _macizo() -> void:
 				for u in [-0.48, -0.25, 0.0, 0.25, 0.48]:
 					if absf(u) > 0.4 and not mm.solido(c + d + Vector2i(d.y, d.x) * int(signf(u))):
 						continue                              # canto del muro (redondeado) junto a un paso abierto
-					for h in [0.1, 0.8, 1.5]:
+					for h in [0.1, 0.35, 0.55]:
 						var desde: Vector3 = Vector3((x + 0.5) * S, Terreno3D.alto_suelo + h, (y + 0.5) * S) + lado * u * S
-						var r: Dictionary = tri.intersect_ray(desde, cara)
+						var toca: Variant = mm.rayo(desde, cara, c + d)
 						rayos += 1
-						if r.is_empty() or (r["position"] as Vector3).distance_to(desde) > S * 0.5 + 0.40:
+						if toca == null or (toca as Vector3).distance_to(desde) > S:
 							huecos.append("%s hacia %s u=%.2f h=%.1f" % [c, d, u, h])
 	_ok("ninguna cara de muro tiene hueco (%d rayos)" % rayos, huecos.is_empty(), "%d: %s" % [huecos.size(), ", ".join(huecos.slice(0, 6))])
+	var bajos: PackedStringArray = []
+	for c: Vector2i in mm._suelos:
+		var cima: float = 0.0
+		for j in mm.N + 1:
+			for i in mm.N + 1:
+				cima = maxf(cima, float(mm._base(c.x * mm.N + i, c.y * mm.N + j)[0]))
+		if cima < 1.15:
+			bajos.append("%s %.2f" % [c, cima])
+	_ok("cada casilla de muro es más alta que la jugadora", bajos.is_empty(), "%d: %s" % [bajos.size(), ", ".join(bajos.slice(0, 6))])
 	_ok("no quedan troncos ni cajas flotando en seco", maqueta.find_children("*", "Flotador3D", true, false).is_empty())
 	var ojo: Array = Array(maqueta.get("anclado")).filter(func(l: String) -> bool: return l.begins_with("OJO"))
 	_ok("cada antorcha de pared tiene su muro", ojo.is_empty(), str(ojo))
+	_ok("las raíces cuelgan de su visera de roca", maqueta.find_children("Visera_*", "MeshInstance3D", true, false).size() == 2)
 	# Cajas de mentira con el sitio del vestido, levantadas 0,3 u.
 	var cajas := Node3D.new()
 	root.add_child(cajas)
@@ -98,7 +106,8 @@ func _macizo() -> void:
 		cajas.add_child(nd)
 		var p: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 		for k in t:
-			if k.begins_with("dx="): p.x += float(k.trim_prefix("dx="))
+			if k.begins_with("dy="): p.y += float(k.trim_prefix("dy="))
+			elif k.begins_with("dx="): p.x += float(k.trim_prefix("dx="))
 			elif k.begins_with("dz="): p.z += float(k.trim_prefix("dz="))
 		nd.position = p
 		var mi := MeshInstance3D.new()
@@ -112,8 +121,8 @@ func _macizo() -> void:
 	await process_frame
 	var mal: PackedStringArray = []
 	for a in lista:
-		if not is_instance_valid(a[0]) or String(a[1]).begins_with("arco_"):
-			continue
+		if not is_instance_valid(a[0]) or String(a[1]).begins_with("arco_") or String(a[1]).begins_with("ss_"):
+			continue                                      # las ruinas van a la altura que dice el mapa
 		var caja: AABB = mm.caja_de(a[0])
 		var c: Vector2i = Terreno3D.celda_de((a[0] as Node3D).global_position)
 		if mm.CUELGAN.any(func(k: String) -> bool: return String(a[1]).contains(k)):

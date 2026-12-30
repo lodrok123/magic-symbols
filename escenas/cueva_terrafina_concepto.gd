@@ -160,12 +160,23 @@ func _esperar_base() -> void:
 		await get_tree().process_frame
 		n += 1
 	if reglas != null and not (get("_mapa") as PackedStringArray).is_empty():
-		muros_macizos = MACIZOS.new(get("_mapa"))
-		add_child(muros_macizos.nucleo(reglas, float(get("piedra_calida"))))
-		var lajas: int = muros_macizos.esconder_lajas(self)
+		var lineas: PackedStringArray = FileAccess.get_file_as_string(HorneadorNivel.ruta_mapa(nivel)).split("\n")
+		lineas.append_array(FileAccess.get_file_as_string(String(reglas.get("mapa_vestido"))).split("\n"))
+		muros_macizos = MACIZOS.new(get("_mapa"), Array(lineas).filter(func(l: String) -> bool: return l.begins_with("; pieza") or l.begins_with("; atrezo")))
+		add_child(muros_macizos.nucleo())
+		var rocas: int = muros_macizos.esconder_rocas(self)
 		anclado = muros_macizos.anclar(self, reglas.get("atrezo"))
-		print("Cueva concepto: núcleo de muros puesto, %d lajas escondidas, %d piezas ancladas\n  %s" % [lajas, anclado.size(), "\n  ".join(anclado)])
+		print("Cueva concepto: núcleo de muros puesto, %d rocas sueltas escondidas, %d piezas ancladas\n  %s" % [rocas, anclado.size(), "\n  ".join(anclado)])
 	await super._esperar_base()
+
+
+## Las gradas de rocas sueltas detrás de los muros (piloto V2 y V3) sobran: la roca maciza ya sube por ahí.
+func _v2_gradas() -> void:
+	pass
+
+
+func _v3_gradas_lados() -> void:
+	pass
 
 
 func _pc_focos() -> Array:

@@ -84,6 +84,20 @@ VAGONETA = """
 """.strip().split("\n")
 
 
+# Un cofre común en la primera sala de «Dos braseros» (la de la puerta 1), al fondo a la derecha.
+COFRES = ["; pieza cofre_braseros cofre 31 86 abierto=cueva_terrafina.cofre_braseros.abierto da=oro:30+pocion:1"]
+
+# Raíces que cuelgan de una visera de roca: solo en paredes del norte (en las laterales la visera las tapaba).
+COLGANTES = [(27, 109), (26, 34)]
+
+# Ruinas (30/12/2026, Pablo: «la sala de Giamonios debería parecer de antiguas ruinas» y «aspecto de túnel deteriorado para guiar»). Piezas del pack Stylescape a su
+# tamaño: los muros rotos no se encogen, se HUNDEN (dy negativo). Medidas (u): tramo 2,3 x 1,72 x 0,29; medio 0,86 de alto; pilar_04 0,61 x 1,78; arco 3,6 x 1,26.
+ROSTRO = (24, 44, 31, 47)
+ROSTRO_CARA = (26, 27, 28)                    # columnas que ocupa el rostro en la pared norte
+MURO_ROTO = ["ss_wall_dmg_02", "ss_wall_dmg_03", "ss_wall_dmg_04"]
+CARAS = {"n": (0, -1, 0), "s": (0, 1, 180), "o": (-1, 0, 90), "e": (1, 0, 270)}      # hacia el muro y giro de la pieza
+
+
 def partir(texto):
 	filas, lineas = [], []
 	for l in texto:
@@ -182,6 +196,8 @@ def montar(concepto):
 		res.append(l)
 	res.append("; La «Galería de las raíces» (sala 5 de PasadizoTerraFina): tres lesmas en fila en un paso de una casilla, juntas para que el haz (4 casillas) llegue a las tres desde la antesala. Esperan dentro (sale=no); caídas, se abre la reja del cofre.")
 	res.extend(LESMAS)
+	res.append("; Cofre común de los dos braseros.")
+	res.extend(COFRES)
 	res.append("; La placa de la vagoneta abre el paso a la sala del haz.")
 	res.extend(VAGONETA)
 	res.append("; La arena del Xigantón, copiada del nivel de la ruta en espejo (aquí se entra por el este). Al caer suelta el tercer hueco de glifo (botin_tablas.tsv): sin cofre.")
@@ -250,6 +266,83 @@ def guiar(filas, lineas):
 	return res
 
 
+def casillas_con_pieza(lineas):
+	res = set()
+	for l in lineas:
+		t = l.lstrip(";").split()
+		if len(t) > 4 and t[0] == "pieza" and t[2] != "vigia" and t[3].isdigit() and t[4].isdigit():
+			res.add((int(t[3]), int(t[4])))
+			for a, b in re.findall(r"(\d+),(\d+)", " ".join(k for k in t[5:] if k.startswith(("rieles=", "celdas=")))):
+				res.add((int(a), int(b)))
+	return res
+
+
+def forro(x, y, cara, pieza, hundida=0.0):
+	"""Un tramo de muro de ruinas por delante de la roca, dentro de la casilla de muro que hay al lado `cara` de (x, y): no quita sitio de paso."""
+	dx, dy, giro = CARAS[cara]
+	entra = 1.15 - 0.145 + 0.02
+	return "; atrezo %s %d %d giro=%d dx=%.2f dz=%.2f dy=%.2f sin_cuerpo=si\n" % (pieza, x + dx, y + dy, giro, -dx * entra, -dy * entra, -hundida - 0.02)
+
+
+def ruinas(filas, lineas):
+	azar = random.Random(1230)
+	ocupadas = casillas_con_pieza(lineas)
+	m = lambda i, j: filas[j][i] == "#"
+	res = ["; -- la sala de Giamonios: antiguas ruinas --\n"]
+	x0, y0, x1, y1 = ROSTRO
+	for x in range(x0, x1 + 1):
+		if m(x, y0 - 1) and x not in ROSTRO_CARA:
+			hundida = azar.choice((0.0, 0.0, 0.35))
+			res.append(forro(x, y0, "n", azar.choice(["ss_wall_04", "ss_wall_windows_01"] + MURO_ROTO[:1]), hundida))
+			if hundida == 0.0:
+				res.append("; atrezo ss_hangingivy_0%d %d %d dx=%.2f dz=-1.10 dy=%.2f sin_cuerpo=si\n" % ((k := azar.choice((1, 3, 5))), x, y0, azar.uniform(-0.5, 0.5), 1.68 - {1: 0.59, 3: 0.56, 5: 1.03}[k]))
+		if m(x, y1 + 1):
+			res.append(forro(x, y1, "s", "ss_wall_half_04", azar.choice((0.0, 0.2, 0.4))))
+	for y in range(y0, y1 + 1):
+		for x, cara in ((x0, "o"), (x1, "e")):
+			if m(x + CARAS[cara][0], y):
+				res.append(forro(x, y, cara, azar.choice(MURO_ROTO + ["ss_wall_04"]), azar.choice((0.0, 0.3, 0.6))))
+	# pilares arrimados a la pared del fondo, a los lados del rostro, y dos rotos en las esquinas de delante
+	for x, y, dx, dz, pieza in ((25, y0, 1.15, -0.82, "ss_pillar_02"), (29, y0, 0.0, -0.95, "ss_pillar_04"), (31, y0, 0.72, -0.72, "ss_pillar_01_dmg"),
+			(24, y1, -0.78, 0.78, "ss_pillar_03"), (30, y1, 0.6, 0.78, "ss_pillar_03")):
+		if (x, y) in ocupadas and pieza == "ss_pillar_04":
+			x, dx = x + 1, 0.0
+		res.append("; atrezo %s %d %d dx=%.2f dz=%.2f sin_cuerpo=si\n" % (pieza, x, y, dx, dz))
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			if (x, y) not in ocupadas and azar.random() < 0.9:
+				res.append("; atrezo %s %d %d giro=%d sin_cuerpo=si\n" % (azar.choice(LOSAS + LOSAS[:2]), x, y, azar.choice((0, 90, 180, 270))))
+	res.append("; atrezo calca_trisquel_suelo 27 46 dx=1.15 dz=0.00\n")
+	for x, y, dx, dz in ((31, 45, 0.70, 0.2), (24, 45, -0.70, 0.3), (28, 47, 0.3, 0.80), (30, 44, 0.75, -0.80)):
+		res.append("; atrezo ss_rubble_0%d %d %d giro=%d dx=%.2f dz=%.2f sin_cuerpo=si\n" % (azar.choice((1, 2)), x, y, azar.randrange(360), dx, dz))
+	res += ["; antorcha pared %d %d giro=0 dx=0.00 dz=-0.97\n" % (x, y0) for x in (30,)]
+
+	res.append("; -- túnel deteriorado: restos de galería solo por el camino principal --\n")
+	ruta = camino(filas)
+	pasos = [c for c in ruta if (m(c[0] - 1, c[1]) and m(c[0] + 1, c[1])) or (m(c[0], c[1] - 1) and m(c[0], c[1] + 1))]
+	portales = 0
+	for x, y in pasos:
+		for cara in "noe":                    # la del sur no se ve: queda de espaldas a la cámara
+			dx, dy, _ = CARAS[cara]
+			if (x, y) in ocupadas or not m(x + dx, y + dy) or azar.random() > 0.8:
+				continue
+			res.append(forro(x, y, cara, azar.choice(MURO_ROTO + ["ss_wall_04"]), azar.choice((0.0, 0.25, 0.5, 0.8))))
+			if azar.random() < 0.4:
+				res.append("; atrezo ss_rubble_0%d %d %d giro=%d dx=%.2f dz=%.2f escala=0.70 sin_cuerpo=si\n" % (azar.choice((1, 2)), x, y, azar.randrange(360),
+					dx * 0.85 + (azar.uniform(-0.5, 0.5) if dx == 0 else 0), dy * 0.85 + (azar.uniform(-0.5, 0.5) if dy == 0 else 0)))
+		# portal: dos pilares (y su arco, si no se ha caído) en la boca sur del paso, la que mira a la cámara; así se ve por dónde se sigue
+		boca = [(x + k, y + 1) for k in (-1, 0, 1)]
+		if m(x - 1, y) and m(x + 1, y) and not any(m(*c) for c in boca) and not any(c in ocupadas for c in boca):
+			entero = portales % 3 != 2
+			portales += 1
+			res.append("; atrezo ss_pillar_04 %d %d dx=0.75 dz=-0.84 sin_cuerpo=si\n" % (x - 1, y + 1))
+			res.append("; atrezo %s %d %d dx=-0.75 dz=-0.84 sin_cuerpo=si\n" % ("ss_pillar_04" if entero else "ss_pillar_03", x + 1, y + 1))
+			if entero:
+				res.append("; atrezo ss_arch_01 %d %d dz=-0.84 dy=1.78 sin_cuerpo=si\n" % (x, y + 1))
+	print("ruinas: %d pasos, %d portales" % (len(pasos), portales))
+	return res
+
+
 def vestir(filas, lineas):
 	"""El vestido de la escena, con las reglas de tools/vestido_cueva_terra_fina.py sobre este mapa."""
 	spec = importlib.util.spec_from_file_location("vestido_tf", os.path.join(RAIZ, "tools", "vestido_cueva_terra_fina.py"))
@@ -262,11 +355,18 @@ def vestir(filas, lineas):
 		t = l.lstrip(";").split()
 		if len(t) > 3 and t[0] == "atrezo" and any(a <= int(t[2]) <= c and b <= int(t[3]) <= d for a, b, c, d in VESTIDAS):
 			continue
+		if len(t) > 3 and t[1] == "raices_colgantes":
+			continue                                 # se recolocan abajo, en paredes que miran a la cámara
 		res.append(l)
+	for x, y in COLGANTES:
+		if filas[y][x] not in ".g" or filas[y - 1][x] != "#":
+			sys.exit("Las raíces colgantes de %d,%d necesitan suelo y muro al norte." % (x, y))
+		res.append("; atrezo raices_colgantes %d %d giro=0 dx=0.00 dz=-0.60 sin_cuerpo=si\n" % (x, y))
 	res[0] = "; VESTIDO de la copia jugable del concepto (%s). Lo GENERA tools/montar_cueva_concepto.py: cambiar allí y volver a lanzar.\n" % NIVEL
 	res[1] = "; Lo lee escenas/Prueba%s.tscn. El mapa es %s.txt.\n" % (NIVEL, NIVEL)
 	res.append("; atrezo calca_espiral_suelo 23 33 dx=1.15 dz=0.00\n")
 	res += guiar(filas, lineas)
+	res += ruinas(filas, lineas)
 	io.open(VESTIDO, "w", encoding="utf-8", newline="\n").write("".join(res))
 
 

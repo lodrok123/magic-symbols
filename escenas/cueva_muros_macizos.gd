@@ -3,178 +3,354 @@ extends RefCounted
 ## posición lógica»). Lo usa escenas/cueva_terrafina_concepto.gd; solo aspecto: las casillas `#` ya bloquean y los cuerpos de las rocas (hechizos, cámara) se quedan.
 ##
 ## NÚCLEO: las paredes del modo «homogeneo» (presentacion/paredes_lostcave.gd) son rocas sueltas, y los tabiques, tres lajas de pie por casilla: entre ellas se veía el
-## otro lado. `nucleo` hace UNA malla cerrada de roca con todas las casillas `#` a 3 o menos del suelo. Los tabiques se quedan solo con ella (`esconder_lajas`); en los
-## muros gruesos, las rocas asoman por encima como relieve. Bajo las gradas de piloto_cueva_v2/v3 sube hasta su base: tampoco flotan.
+## otro lado. `nucleo` hace una roca cerrada con todas las casillas `#` a 3 o menos del suelo, y las rocas sueltas se esconden (`esconder_rocas`).
+## FORMA (30/12/2026, Pablo: «un aspecto más natural pero estrechos», con un concepto): los tabiques son crestas afiladas, con picos y pliegues, anchas al pie y estrechas
+## arriba; los muros gruesos, mesetas escalonadas con el borde biselado y musgo encima. Donde hay una puerta o un muro de ruinas (`rectos`), la cara sube recta.
 
-const TINTE = preload("res://presentacion/tinte_piedra_3d.gd")
-const N: int = 4                          ## trozos por casilla
-const FILAS: int = 5                      ## trozos de alto de cada cara
+const N: int = 6                          ## trozos por casilla
+const FILAS: int = 4                      ## trozos de alto de cada cara
 const ANILLO: int = 3                     ## casillas de muro con núcleo, contando desde el suelo
-const ALTO_TABIQUE: float = 1.9           ## u (la jugadora mide 1): menos que las lajas (3,3), que tapaban el pasillo de detrás
-const ALTO_MURO: float = 2.1              ## u; las rocas miden 2,8 y asoman
-const ALTO_FONDO: float = 3.4             ## u bajo la segunda grada (su base va a 3,05)
+const CRESTA: Vector2 = Vector2(1.30, 2.50)      ## u: valles y picos de los tabiques (la jugadora mide 1)
+const MESETA: Vector2 = Vector2(1.60, 2.30)      ## u: escalones de los muros gruesos
+const SUBE: float = 1.0                   ## u que sube cada casilla hacia dentro, donde no tapa ninguna sala
+const TALUD_TABIQUE: float = 0.46         ## u que se mete la cara de abajo arriba
+const TALUD_MURO: float = 0.34
 const METIDO: float = 0.03                ## u: lo mínimo que la cara queda dentro de su casilla (nunca invade el suelo)
-const RELIEVE: float = 0.16               ## u: lo que además entra la roca, según el ruido
-const LAJA: String = "lost_totemrock_a"
-const ROCA: String = "res://arte/lostcave/piezas/lost_stonearray_c.tscn"
-const TEXTURAS: Array = ["res://arte/lostcave/texturas/suelo_lc_roca.png", "res://arte/meshy/piezas/cueva_pared_0.jpg"]     ## la segunda, sin el pack
-const COLOR_MUROS: Color = Color(0.74, 0.77, 0.82)      ## MUROS_TINTE de piloto_cueva_v2.gd
+const PLIEGUE: float = 0.30               ## u de fondo de los pliegues
+const TROZO: int = 12                     ## casillas de lado de cada malla (para no dibujar la cueva entera)
+const ROCAS: Array = ["lost_totemrock_a", "lost_stonearray_c"]      ## las piezas sueltas de las paredes
+const COLOR_ROCA: Color = Color(0.60, 0.57, 0.53)      ## el gris de la roca (el concepto); más claro = muros más claros
 const CAPA_MUROS: int = 5                 ## la de piloto_cueva_v1.gd (luz de contorno)
 
 var mapa: PackedStringArray
-var _alto: Dictionary = {}                ## casilla # -> alto del núcleo
+var rectos: Dictionary = {}               ## casilla # -> alto (u) hasta el que su cara va recta
+var forrados: Dictionary = {}             ## casilla # -> true: lleva delante un muro de ruinas
+var mallas: Dictionary = {}               ## trozo -> ArrayMesh
+var _tri: Dictionary = {}                 ## trozo -> TriangleMesh
+var _suelos: Dictionary = {}              ## casilla # con núcleo -> casillas de suelo cercanas
+var _puntos: Dictionary = {}              ## esquina de la cuadrícula fina -> [cima, dirección hacia dentro, talud, borde, recto]
 var _ruido := FastNoiseLite.new()
+var _bloques := FastNoiseLite.new()
+var _grietas := FastNoiseLite.new()
 
 
-func _init(p_mapa: PackedStringArray) -> void:
+## `lineas`: las del mapa y su vestido (de ellas salen las puertas y los muros de ruinas).
+func _init(p_mapa: PackedStringArray, lineas: PackedStringArray = []) -> void:
 	mapa = p_mapa
 	_ruido.seed = 2912
-	_ruido.frequency = 0.45
+	_ruido.frequency = 1.0
+	_ruido.fractal_type = FastNoiseLite.FRACTAL_NONE
+	_bloques.seed = 3012
+	_bloques.noise_type = FastNoiseLite.TYPE_CELLULAR
+	_bloques.frequency = 0.36
+	_bloques.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	_grietas = _bloques.duplicate()
+	_grietas.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	for l in lineas:
+		var t: PackedStringArray = l.trim_prefix(";").strip_edges().split(" ", false)
+		if t.size() > 4 and t[0] == "pieza" and t[2] in ["puerta", "cerrojo", "muro"]:
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				_poner_recto(Vector2i(int(t[3]), int(t[4])) + d, 1.7)
+		elif t.size() > 3 and t[0] == "atrezo" and t[1].begins_with("ss_wall_"):
+			var c := Vector2i(int(t[2]), int(t[3]))
+			var alto: float = 0.86 if "half" in t[1] else 1.72
+			for k in t:
+				if k.begins_with("dy="):
+					alto += float(k.trim_prefix("dy="))
+			_poner_recto(c, alto)
+			forrados[c] = true
+		elif t.size() > 3 and t[0] == "atrezo" and t[1] == COLGANTES:
+			var p: Array = pared_cerca(Vector3((int(t[2]) + 0.5) * Terreno3D.casilla, 0, (int(t[3]) + 0.5) * Terreno3D.casilla) + _desp(t))
+			if not p.is_empty():
+				_poner_recto(Vector2i(int(t[2]), int(t[3])) + p[0], 1.9)
 	for y in mapa.size():
 		for x in mapa[y].length():
 			var c := Vector2i(x, y)
-			if solido(c):
-				var h: float = _alto_de(c)
-				if h > 0.0:
-					_alto[c] = h
+			if not solido(c):
+				continue
+			var cerca: Array = []
+			for j in range(-ANILLO, ANILLO + 1):
+				for i in range(-ANILLO, ANILLO + 1):
+					if not solido(c + Vector2i(i, j)):
+						cerca.append(c + Vector2i(i, j))
+			if not cerca.is_empty():
+				_suelos[c] = cerca
+
+
+static func _desp(t: PackedStringArray) -> Vector3:
+	var o := Vector3.ZERO
+	for k in t:
+		if k.begins_with("dx="): o.x = float(k.trim_prefix("dx="))
+		elif k.begins_with("dz="): o.z = float(k.trim_prefix("dz="))
+	return o
+
+
+func _poner_recto(c: Vector2i, alto: float) -> void:
+	if solido(c):
+		rectos[c] = maxf(alto, rectos.get(c, 0.0))
 
 
 func solido(c: Vector2i) -> bool:
 	return c.y < 0 or c.y >= mapa.size() or c.x < 0 or c.x >= mapa[c.y].length() or mapa[c.y][c.x] == "#" or mapa[c.y][c.x] == " "
 
 
-## `#` con suelo a los dos lados opuestos (la misma cuenta que paredes_lostcave.gd).
-func es_tabique(c: Vector2i) -> bool:
-	return solido(c) and ((not solido(c + Vector2i.LEFT) and not solido(c + Vector2i.RIGHT)) or (not solido(c + Vector2i.UP) and not solido(c + Vector2i.DOWN)))
+## Casillas de grueso de un muro interior (con suelo a los dos lados opuestos), hasta ESTRECHO; 0 si es más grueso. Esos muros van en cresta.
+const ESTRECHO: int = 3
+var _gruesos: Dictionary = {}
+
+func grueso(c: Vector2i) -> int:
+	if _gruesos.has(c):
+		return _gruesos[c]
+	var mejor: int = 0
+	if solido(c):
+		for eje in [Vector2i.RIGHT, Vector2i.DOWN]:
+			var n: int = 1
+			for signo in [1, -1]:
+				var q: Vector2i = c + eje * signo
+				while n <= ESTRECHO and solido(q):
+					n += 1
+					q += eje * signo
+			if n <= ESTRECHO and (mejor == 0 or n < mejor):
+				mejor = n
+	_gruesos[c] = mejor
+	return mejor
 
 
-func _alto_de(c: Vector2i) -> float:
-	if es_tabique(c):
-		return ALTO_TABIQUE
-	var d: int = 99
-	for j in range(-ANILLO, ANILLO + 1):
-		for i in range(-ANILLO, ANILLO + 1):
-			if not solido(c + Vector2i(i, j)):
-				d = mini(d, maxi(absi(i), absi(j)))
-	if d > ANILLO:
-		return 0.0
-	return ALTO_FONDO if d == ANILLO and range(-1, 2).any(func(k: int) -> bool: return not solido(c + Vector2i(k, 3)) or not solido(c + Vector2i(3, k)) or not solido(c + Vector2i(-3, k))) else ALTO_MURO
+## Hay sala justo al norte: este muro queda entre ella y la cámara, así que no crece.
+func _tapa(c: Vector2i) -> bool:
+	for f: Vector2i in _suelos.get(c, []):
+		if f.y < c.y and absi(f.x - c.x) <= 1:
+			return true
+	return false
 
 
-## Punto de la malla: esquina (i, j) de la cuadrícula fina, a la fracción `t` del alto. Depende solo del sitio, así que las casillas vecinas casan sin rendija.
+## Lo que vale para toda la vertical de una esquina de la cuadrícula. Se calcula una vez y lo comparten las casillas vecinas: casan sin rendija.
+func _base(i: int, j: int) -> Array:
+	var clave := Vector2i(i, j)
+	if _puntos.has(clave):
+		return _puntos[clave]
+	var S: float = Terreno3D.casilla
+	var p := Vector2(i, j) * S / float(N)
+	var tab: float = 0.0
+	var medio: float = 0.0
+	var solidas: int = 0
+	var hacia := Vector2.ZERO
+	var borde: bool = false
+	var crece: bool = true
+	var recto: float = 0.0
+	var d: float = 2.9 * S
+	var cerca := Vector2.ZERO
+	for dy in [0, -1]:
+		for dx in [0, -1]:
+			var c := Vector2i(floori(float(i + dx) / N), floori(float(j + dy) / N))
+			var q := Vector2(1 if dx == 0 else -1, 1 if dy == 0 else -1)
+			if not solido(c):
+				borde = true
+				hacia -= q
+				continue
+			solidas += 1
+			hacia += q
+			var gr: int = grueso(c)
+			tab += 1.0 if gr > 0 else 0.0
+			medio = maxf(medio, gr * S * 0.5)
+			crece = crece and not _tapa(c)
+			recto = maxf(recto, rectos.get(c, 0.0))
+			for f: Vector2i in _suelos.get(c, []):
+				var o := Vector2(clampf(p.x, f.x * S, (f.x + 1) * S), clampf(p.y, f.y * S, (f.y + 1) * S))
+				var lejos: float = p.distance_to(o)
+				if lejos < d:
+					d = lejos
+					cerca = o
+	var fino: float = tab / maxf(solidas, 1)
+	var pico: float = lerpf(CRESTA.x, CRESTA.y, clampf(0.5 + 0.95 * _ruido.get_noise_2d(p.x * 0.55, p.y * 0.55), 0.0, 1.0))
+	# Bloques grandes de tapa casi llana, cada uno a su altura, con la junta hundida.
+	var bloque: float = clampf(0.5 + 0.5 * _bloques.get_noise_2dv(p), 0.0, 1.0)
+	var junta: float = 1.0 - smoothstep(-1.0, -0.72, _grietas.get_noise_2dv(p))
+	var meseta: float = lerpf(MESETA.x, MESETA.y, bloque) - 0.32 * junta + 0.06 * _ruido.get_noise_2d(p.x * 0.6, p.y * 0.6 + 90.0)
+	if crece:
+		meseta += SUBE * (smoothstep(0.75 * S, 1.05 * S, d) + smoothstep(1.7 * S, 2.0 * S, d))
+	var hombro: float = lerpf(0.86, 0.50, fino)
+	var sube: float = pow(clampf(d / lerpf(0.45, maxf(medio - 0.1, 0.5), fino), 0.0, 1.0), 0.75)
+	var cima: float = lerpf(meseta, pico + 0.12 * (medio / S - 0.5), fino) * lerpf(hombro, 1.0, sube)
+	if recto > 0.0:
+		cima = maxf(cima, recto + 0.08 + 0.12 * _ruido.get_noise_2d(p.x * 2.0, p.y * 2.0))
+	var dentro: Vector2 = Vector2(signf(hacia.x), signf(hacia.y)) if borde else (p - cerca) / maxf(d, 0.001)
+	_puntos[clave] = [cima, dentro, lerpf(TALUD_MURO, TALUD_TABIQUE, fino), clampf(1.0 - d / (S * 0.5), 0.0, 1.0), recto > 0.0]
+	return _puntos[clave]
+
+
+## Punto de la roca sobre la esquina (i, j), a la fracción `t` del alto de la cara.
 func _punto(i: int, j: int, t: float) -> Vector3:
-	var paso: float = Terreno3D.casilla / float(N)
-	var der: int = 0
-	var aba: int = 0
-	var libre: bool = false
-	var alto: float = 99.0
-	for dy in [-1, 0]:
-		for dx in [-1, 0]:
-			var c := Vector2i(floori(float(i + (0 if dx == 0 else -1)) / N), floori(float(j + (0 if dy == 0 else -1)) / N))
-			var s: bool = solido(c)
-			der += (1 if dx == 0 else -1) * int(s)
-			aba += (1 if dy == 0 else -1) * int(s)
-			libre = libre or not s
-			if _alto.has(c):
-				alto = minf(alto, _alto[c])
-	if alto > 90.0:
-		alto = ALTO_MURO
-	var x: float = i * paso
-	var z: float = j * paso
-	var cima: float = alto + 0.22 * _ruido.get_noise_2d(x * 1.7, z * 1.7) - (0.16 if libre else 0.0)
-	var y: float = cima * t
-	if libre:
-		var entra: float = _entra(x, y, z, t)
-		x += signf(der) * entra
-		z += signf(aba) * entra
-	return Vector3(x, Terreno3D.alto_suelo - 0.05 + y, z)
+	var b: Array = _base(i, j)
+	var x: float = i * Terreno3D.casilla / N
+	var z: float = j * Terreno3D.casilla / N
+	var y: float = float(b[0]) * t
+	# Pliegues casi verticales, inclinados, como estratos levantados; se ensanchan hacia abajo.
+	var pliegue: float = absf(_ruido.get_noise_2d((x + z) * 0.5 + y * 0.28, (x - z) * 0.5)) * 1.7
+	var entra: float = METIDO + PLIEGUE * clampf(pliegue, 0.0, 1.0) * lerpf(0.5, 1.0, t) + float(b[2]) * pow(t, 1.3)
+	if b[4]:
+		entra = METIDO + 0.10 * clampf(pliegue, 0.0, 1.0)
+	var v: Vector2 = (b[1] as Vector2) * entra * float(b[3])
+	return Vector3(x + v.x, Terreno3D.alto_suelo - 0.05 + y, z + v.y)
 
 
-## Cuánto queda la cara de la roca por dentro del borde de su casilla.
-func _entra(x: float, y: float, z: float, t: float) -> float:
-	return METIDO + RELIEVE * clampf(0.5 + _ruido.get_noise_3d(x * 2.0, y * 2.0, z * 2.0), 0.0, 1.0) + 0.10 * t * t
-
-
-func malla() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)                 # caras planas: roca facetada
-	for c: Vector2i in _alto:
+func hacer_mallas() -> void:
+	var sts: Dictionary = {}
+	for c: Vector2i in _suelos:
+		var k: Vector2i = c / TROZO
+		if not sts.has(k):
+			var nuevo := SurfaceTool.new()
+			nuevo.begin(Mesh.PRIMITIVE_TRIANGLES)
+			nuevo.set_smooth_group(-1)           # caras planas: roca tallada
+			sts[k] = nuevo
+		var st: SurfaceTool = sts[k]
 		var i0: int = c.x * N
 		var j0: int = c.y * N
 		for j in N:
 			for i in N:
 				_cuadro(st, _punto(i0 + i, j0 + j, 1.0), _punto(i0 + i + 1, j0 + j, 1.0), _punto(i0 + i + 1, j0 + j + 1, 1.0), _punto(i0 + i, j0 + j + 1, 1.0), 1.0, 1.0, 1)
 		for lado in [[Vector2i.DOWN, 0, N, 1, 0], [Vector2i.UP, N, 0, -1, 0], [Vector2i.RIGHT, N, N, 0, -1], [Vector2i.LEFT, 0, 0, 0, 1]]:
-			if _alto.has(c + lado[0]):            # también se cierra por detrás, donde acaba el macizo
+			if _suelos.has(c + lado[0]):             # también se cierra por detrás, donde acaba el macizo
 				continue
-			for k in N:
-				var a := Vector2i(i0 + lado[1] + lado[3] * k, j0 + lado[2] + lado[4] * k)
+			for m in N:
+				var a := Vector2i(i0 + lado[1] + lado[3] * m, j0 + lado[2] + lado[4] * m)
 				var b := a + Vector2i(lado[3], lado[4])
 				for f in FILAS:
 					var t0: float = float(f) / FILAS
 					var t1: float = float(f + 1) / FILAS
 					_cuadro(st, _punto(a.x, a.y, t1), _punto(b.x, b.y, t1), _punto(b.x, b.y, t0), _punto(a.x, a.y, t0), t1, t0, 2 if lado[3] == 0 else 0)
-	st.generate_normals()
-	return st.commit()
+	for k in sts:
+		(sts[k] as SurfaceTool).generate_normals()
+		mallas[k] = (sts[k] as SurfaceTool).commit()
 
 
-## Dos triángulos a-b-c-d (a favor de las agujas vistos desde fuera). `eje`: hacia dónde mira (0 z, 1 arriba, 2 x), para proyectar la textura. La base, más oscura.
+## Dos triángulos a-b-c-d (a favor de las agujas vistos desde fuera). `eje`: hacia dónde mira (0 z, 1 arriba, 2 x), para proyectar la textura.
+## Color por vértice: el pie oscuro, los cantos de arriba claros, las juntas hundidas y musgo a corros en lo llano.
 func _cuadro(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, t_ab: float, t_cd: float, eje: int) -> void:
-	for v in [[a, t_ab], [b, t_ab], [c, t_cd], [a, t_ab], [c, t_cd], [d, t_cd]]:
-		var p: Vector3 = v[0]
-		var k: float = lerpf(0.55, 1.0, v[1])
-		st.set_color(Color(k, k, k))
-		st.set_uv((Vector2(p.x, p.z) if eje == 1 else Vector2(p.x, -p.y) if eje == 0 else Vector2(p.z, -p.y)) / (Terreno3D.casilla * 2.0))
+	var ps: Array = [a, b, c, d]
+	var cols: Array = []
+	var arriba: bool = eje == 1
+	var alto: float = maxf(maxf(a.y, b.y), maxf(c.y, d.y))
+	var llano: float = absf((b - d).cross(a - c).normalized().y) if arriba else 0.0
+	for i in 4:
+		var k: float = lerpf(0.34, 1.0, pow(t_ab if i < 2 else t_cd, 1.3))
+		if arriba:
+			k = lerpf(1.0, 0.60, clampf((alto - ps[i].y) * 1.1, 0.0, 1.0)) * lerpf(1.0, 0.86, smoothstep(0.7, 1.0, llano))
+		var col := Color(k, k * 0.99, k * 0.98)
+		if llano > 0.6:
+			var musgo: float = smoothstep(0.42, 0.62, _ruido.get_noise_2d(ps[i].x * 0.7 + 7.0, ps[i].z * 0.7)) * smoothstep(0.6, 0.9, llano)
+			col = col.lerp(Color(0.44, 0.52, 0.20), musgo * 0.65)
+		cols.append(col)
+	for i in [0, 1, 2, 0, 2, 3]:
+		var p: Vector3 = ps[i]
+		st.set_color(cols[i])
+		st.set_uv((Vector2(p.x, p.z) if arriba else Vector2(p.x, -p.y) if eje == 0 else Vector2(p.z, -p.y)) / (Terreno3D.casilla * 2.0))
 		st.add_vertex(p)
 
 
-## La roca del suelo del pack, con el tono y el brillo medios de las rocas de las paredes, en el material común (el que se abre alrededor de la jugadora).
-func material(reglas: Node, calida: float) -> Material:
+## Rayo contra la roca: el punto donde toca, o null.
+func rayo(desde: Vector3, dir: Vector3, c: Vector2i) -> Variant:
+	var k: Vector2i = c / TROZO
+	if not mallas.has(k):
+		return null
+	if not _tri.has(k):
+		_tri[k] = (mallas[k] as ArrayMesh).generate_triangle_mesh()
+	var r: Dictionary = (_tri[k] as TriangleMesh).intersect_ray(desde, dir)
+	return null if r.is_empty() else r["position"]
+
+
+## Roca pintada: gris apenas cálido con vetas suaves hechas aquí (la foto del suelo del pack camuflaba los planos de la roca), en el material común del juego (el que se
+## abre alrededor de la jugadora).
+func material() -> Material:
+	var img := Image.create(256, 256, true, Image.FORMAT_RGB8)
+	var v := FastNoiseLite.new()
+	v.seed = 7
+	v.frequency = 0.012
+	v.fractal_octaves = 3
+	var vetas: Image = v.get_seamless_image(256, 256)
+	v.seed = 8
+	v.frequency = 0.05
+	var grano: Image = v.get_seamless_image(256, 256)
+	for y in 256:
+		for x in 256:
+			var k: float = 0.80 + 0.26 * (vetas.get_pixel(x, y).r - 0.5) + 0.14 * (grano.get_pixel(x, (y * 3) % 256).r - 0.5)
+			img.set_pixel(x, y, Color(k, k, k))
+	img.generate_mipmaps()
 	var m := StandardMaterial3D.new()
 	m.roughness = 1.0
+	m.metallic_specular = 0.2
 	m.vertex_color_use_as_albedo = true
-	for ruta in TEXTURAS:
-		if ResourceLoader.exists(ruta) or FileAccess.file_exists(ruta):
-			m.albedo_texture = reglas.call("_textura", ruta) as Texture2D
-			break
-	if m.albedo_texture == null:
-		m.albedo_color = Color(0.40, 0.37, 0.33)
-		return Ocluso3D.convertir(m)
-	var mia: Color = TINTE.media(m.albedo_texture)
-	var suya: Color = mia
-	if ResourceLoader.exists(ROCA):
-		var r: Node = (load(ROCA) as PackedScene).instantiate()
-		for mi in r.find_children("*", "MeshInstance3D", true, false):
-			var mr: StandardMaterial3D = (mi as MeshInstance3D).get_active_material(0) as StandardMaterial3D
-			if mr != null and mr.albedo_texture != null:
-				suya = TINTE.media(mr.albedo_texture) * mr.albedo_color
-				break
-		r.free()
-	var g: Color = TINTE.ganancia(suya, TINTE.PIEDRA_CARA, calida)
-	var k: Callable = func(de: float, a: float, por: float, t: float) -> float: return clampf(a * por / maxf(de, 0.02), 0.2, 2.5) * t
-	m.albedo_color = Color(k.call(mia.r, suya.r, g.r, COLOR_MUROS.r), k.call(mia.g, suya.g, g.g, COLOR_MUROS.g), k.call(mia.b, suya.b, g.b, COLOR_MUROS.b))
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.albedo_color = COLOR_ROCA
 	return Ocluso3D.convertir(m)
 
 
-func nucleo(reglas: Node, calida: float) -> MeshInstance3D:
+func nucleo() -> Node3D:
+	hacer_mallas()
+	var raiz := Node3D.new()
+	raiz.name = "NucleoMuros"
+	_mat = material()
+	for k in mallas:
+		_pieza_roca(raiz, mallas[k])
+	return raiz
+
+
+var _mat: Material = null
+
+func _pieza_roca(padre: Node3D, malla: Mesh) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.name = "NucleoMuros"
-	mi.mesh = malla()
-	mi.set_surface_override_material(0, material(reglas, calida))
+	mi.mesh = malla
+	mi.set_surface_override_material(0, _mat)
 	mi.set_layer_mask_value(CAPA_MUROS, true)
+	padre.add_child(mi)
 	return mi
 
 
-## Las lajas de los tabiques dejan de verse (su cuerpo sigue: para los hechizos y el hueco de la cámara).
-func esconder_lajas(raiz: Node) -> int:
+## Las rocas sueltas de las paredes dejan de verse (su cuerpo sigue: para los hechizos y el hueco de la cámara).
+func esconder_rocas(raiz: Node) -> int:
 	var n: int = 0
 	for nd in raiz.find_children("*", "Node3D", true, false):
-		if String(nd.scene_file_path).get_file().get_basename() == LAJA and es_tabique(Terreno3D.celda_de((nd as Node3D).global_position)):
+		if String(nd.scene_file_path).get_file().get_basename() in ROCAS and solido(Terreno3D.celda_de((nd as Node3D).global_position)):
 			for m in nd.find_children("*", "MeshInstance3D", true, false):
 				(m as MeshInstance3D).visible = false
 			n += 1
 	return n
+
+
+## RAÍCES COLGANTES (30/12/2026, Pablo: «mejoraría el punto donde están enganchadas; el techo no se ve»). La pieza está hecha para un techo y enseña el corte de arriba. La
+## cámara mira desde arriba: un techo taparía la sala. Salen de una visera de roca de la pared que les esconde el corte; las puntas llegan al suelo.
+const COLGANTES: String = "raices_colgantes"
+const VISERA: Vector3 = Vector3(1.40, 0.36, 0.78)      ## u: medio largo, medio alto y medio fondo
+
+func colgar_raices(nd: Node3D, d: Vector2i, padre: Node) -> void:
+	var S: float = Terreno3D.casilla
+	var c: Vector2i = Terreno3D.celda_de(nd.global_position)
+	var cara := Vector3((c.x + 0.5 + d.x * 0.5) * S, Terreno3D.y_pies(c), (c.y + 0.5 + d.y * 0.5) * S)
+	var dentro := Vector3(-d.x, 0, -d.y)
+	nd.global_transform = Transform3D(Basis(Vector3.UP, atan2(dentro.x, dentro.z)).scaled(nd.global_transform.basis.get_scale()), cara + dentro * 0.35)
+	var alto: float = caja_de(nd).end.y
+	var esfera := SphereMesh.new()
+	esfera.radial_segments = 14
+	esfera.rings = 7
+	var base: Array = esfera.get_mesh_arrays()
+	var vs: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var giro := Basis(Vector3.UP, atan2(dentro.x, dentro.z))
+	for i: int in base[Mesh.ARRAY_INDEX]:
+		var u: Vector3 = vs[i] * 2.0
+		# cuadrada en planta, plana por arriba y mordida por el ruido
+		var q := Vector3(signf(u.x) * pow(absf(u.x), 0.7), signf(u.y) * pow(absf(u.y), 0.8), signf(u.z) * pow(absf(u.z), 0.7)) * VISERA
+		q *= 1.0 + 0.22 * _ruido.get_noise_3d(q.x * 1.3 + c.x, q.y * 1.3, q.z * 1.3 + c.y)
+		var k: float = lerpf(0.4, 0.92, smoothstep(-0.6, 0.8, u.y))
+		st.set_color(Color(k, k, k).lerp(Color(0.46, 0.56, 0.22), 0.6 * smoothstep(0.5, 0.95, u.y)))
+		st.set_uv(Vector2(q.x + q.y, q.z + q.y) / (S * 2.0))
+		st.add_vertex(giro * q)
+	st.generate_normals()
+	var mi: MeshInstance3D = _pieza_roca(padre, st.commit())
+	mi.name = "Visera_%d_%d" % [c.x, c.y]
+	mi.global_position = Vector3(cara.x, alto + VISERA.y * 0.2, cara.z) + dentro * 0.15
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -211,14 +387,21 @@ func pared_cerca(p: Vector3) -> Array:
 	return mejor
 
 
-## Pega `nd` a la pared `d`: su parte de atrás toca la roca (3 cm dentro, para que no se vea la junta).
+## Pega `nd` a la pared `d`: su parte de atrás entra 3 cm en la roca (o en el muro de ruinas que la forra).
 func pegar(nd: Node3D, d: Vector2i) -> void:
 	var caja: AABB = caja_de(nd)
+	var S: float = Terreno3D.casilla
 	var c: Vector2i = Terreno3D.celda_de(nd.global_position)
-	var y: float = clampf(caja.get_center().y - Terreno3D.alto_suelo, 0.0, ALTO_TABIQUE)
-	var borde: Vector2 = (Vector2(c) + Vector2(0.5, 0.5) + Vector2(d) * 0.5) * Terreno3D.casilla
-	var q := Vector2(nd.global_position.x if d.x == 0 else borde.x, nd.global_position.z if d.y == 0 else borde.y)
-	var cara: Vector2 = borde + Vector2(d) * (_entra(q.x, y, q.y, y / ALTO_TABIQUE) + 0.03)
+	var borde: Vector2 = (Vector2(c) + Vector2(0.5, 0.5) + Vector2(d) * 0.5) * S
+	var cara: Vector2 = borde + Vector2(d) * (METIDO + 0.05)
+	if forrados.has(c + d):
+		cara = borde - Vector2(d) * 0.02
+	else:
+		var desde := Vector3(nd.global_position.x if d.x == 0 else (c.x + 0.5) * S, minf(caja.get_center().y, Terreno3D.alto_suelo + 1.3), nd.global_position.z if d.y == 0 else (c.y + 0.5) * S)
+		var toca: Variant = rayo(desde, Vector3(d.x, 0, d.y), c + d)
+		if toca != null and (toca as Vector3).distance_to(desde) < S:
+			cara = Vector2(toca.x, toca.z)
+	cara += Vector2(d) * 0.03
 	if d.x != 0:
 		nd.global_position.x += cara.x - (caja.end.x if d.x > 0 else caja.position.x)
 	else:
@@ -255,6 +438,9 @@ func anclar(escena: Node, atrezo: Array) -> PackedStringArray:
 			if p.is_empty():
 				hecho.append("quitado %s en %s: colgaba sin pared" % [id, a[2]])
 				nd.queue_free()
+			elif id == COLGANTES:
+				colgar_raices(nd, p[0], escena)
+				hecho.append("%s en %s, de una visera de roca" % [id, a[2]])
 			else:
 				pegar(nd, p[0])
 				hecho.append("%s en %s, a su pared" % [id, a[2]])
