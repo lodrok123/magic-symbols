@@ -21,7 +21,7 @@ func _escenario() -> void:
 	Repertoire.max_sigils_per_page = maxi(Repertoire.max_sigils_per_page, 4)
 	var corto_antes: bool = Hechizo.HAZ_CORTO
 	var mantenido_antes: bool = Hechizo.HAZ_MANTENIDO
-	_ok("0 de serie el interruptor está apagado y los números son 0,35 y 0,6", not mantenido_antes and is_equal_approx(Hechizo.HAZ_MANTENIDO_SALE_S, 0.35) and is_equal_approx(Hechizo.HAZ_CALIENTA_S, 0.6))
+	_ok("0 de serie el interruptor está encendido (30/12) y los números son 0,35 y 0,6", mantenido_antes and is_equal_approx(Hechizo.HAZ_MANTENIDO_SALE_S, 0.35) and is_equal_approx(Hechizo.HAZ_CALIENTA_S, 0.6))
 	Hechizo.HAZ_CORTO = true
 	Hechizo.HAZ_MANTENIDO = true
 	await _una_pulsacion()

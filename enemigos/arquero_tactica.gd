@@ -5,7 +5,7 @@ extends RefCounted
 ## Lo crea `Combate3D._ready` para todo goblin arquero (`ArqueroTactica.nuevo`); el de puesto (`fijo`) se descarta en cada llamada, porque `fijo` se pone después de crearlo. Se consulta en
 ## `_physics_process` (`tick`), `_ia` (`continuar` mientras brinca), `_ia_arquero` (`retroceder`), `_soltar_flecha` (`tras_flecha`), `_apunte_vivo` y `_avisar_ataque` (`apunte`,
 ## `punto_suelo`), `_cancelar_ataque` (`cancelar`) y `_animar` (`animar`).
-## Interruptores APAGADOS de serie (los niveles ya aprobados no cambian) y mirados en cada llamada: se pueden encender con el nivel ya cargado.
+## Interruptores ENCENDIDOS de serie desde el 30/12/2026 (Pablo: «Sí enciéndela») y mirados en cada llamada: se pueden apagar y encender con el nivel ya cargado.
 ##
 ##  A1 RECOLOCA: tras soltar la flecha brinca de lado a otro punto con línea de tiro (misma distancia a ella), alternando el lado.
 ##  A2 HUIDA: al retroceder elige un DESTINO (lejos, con línea de tiro, con un guerrero por delante, sin meterse en un rincón) en vez de andar en línea recta.
@@ -13,10 +13,10 @@ extends RefCounted
 ##  A3 ADELANTO: solo si ella lleva un rato andando en línea recta, apunta por delante. El círculo y la línea de mira enseñan ese punto: lo que se ve es lo que pega.
 
 ## ---- Valores de diseño (Pablo los ajusta aquí) ----
-static var RECOLOCA: bool = false               ## A1. APAGADO de serie
-static var HUIDA: bool = false                  ## A2. APAGADO de serie
-static var ESCAPE: bool = false                 ## A2, el brinco de escape. APAGADO de serie
-static var ADELANTO: bool = false               ## A3. APAGADO de serie
+static var RECOLOCA: bool = true                ## A1. 30/12/2026: encendido de serie
+static var HUIDA: bool = true                   ## A2. 30/12/2026: encendido de serie
+static var ESCAPE: bool = true                  ## A2, el brinco de escape. 30/12/2026: encendido de serie
+static var ADELANTO: bool = true                ## A3. 30/12/2026: encendido de serie
 
 static var RECOLOCA_CADA: int = 1               ## flechas entre un brinco lateral y otro
 static var BRINCO_DIST: float = 1.4             ## u del brinco lateral
@@ -407,17 +407,13 @@ func retroceder(delta: float, vel: float, dist: float) -> bool:
 	a_ella = a_ella.normalized()
 	c.moviendo = 1
 	c._v_avance = c.v_base("run") * vel
-	c.mirada = a_ella if rumbo.angle_to(-a_ella) <= deg_to_rad(HUIDA_DE_ESPALDAS) else rumbo
+	# 30/12: con holgura, porque hay destinos a 60° justos (rumbos cada 30°) y sin ella la mirada cambiaba de un fotograma a otro (y el clip no salía de reposo).
+	c.mirada = a_ella if rumbo.angle_to(-a_ella) <= deg_to_rad(HUIDA_DE_ESPALDAS + 0.5) else rumbo
 	if not c._mover_paso(rumbo * minf(c._v_avance * delta, falta)):
 		c.moviendo = 0
 		meta = Vector3.INF                               # atascado: elige otro en el fotograma siguiente
 		return false
 	return true
-
-
-## Sin salida, ¿llega a completar el golpe con el arco? (Ver `_ia_arquero`: con A2 apagada se queda como estaba, sin llegar a darlo.)
-func acorralado_pega() -> bool:
-	return (HUIDA or ESCAPE) and not _c.fijo
 
 
 func _replanear() -> void:

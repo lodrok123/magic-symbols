@@ -17,7 +17,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_dano_tinta.gd
 
 const E_FUEGO: Array = [13.2, 26.4, 44.0]
-const E_AGUA: Array = [9.6, 19.2, 32.0]
+const E_AGUA: Array = [13.2, 26.4, 44.0]      # 30/12: R3 (`AGUA_VALE`) de serie, el agua ×1,10 como el fuego (antes 9,6 · 19,2 · 32)
 const E_TIERRA: Array = [13.8, 27.6, 46.0]
 const E_VIENTO: Array = [9.6, 19.2, 32.0]
 const E_RAYO: Array = [12.0, 24.0, 40.0]       # 6/11: ×1,00
@@ -81,7 +81,7 @@ func _pura_tabla() -> void:
 			var esperado: float = float((tabla[el] as Array)[i])
 			_ok("1 tabla %s %s = %.1f" % [el, Dano.NOMBRES[i], esperado], _c(Dano.base_elemental(int(glifos_de_nivel[i]), el), esperado), str(Dano.base_elemental(int(glifos_de_nivel[i]), el)))
 	_ok("1 B: ligera 12 · media 24 · alta 40", Dano.base_dano(1) == 12.0 and Dano.base_dano(3) == 24.0 and Dano.base_dano(5) == 40.0)
-	_ok("1 E: fuego 1,10 · agua 0,80 · tierra 1,15 · viento 0,80", Dano.mult_elemento("fuego") == 1.10 and Dano.mult_elemento("agua") == 0.80 and Dano.mult_elemento("tierra") == 1.15 and Dano.mult_elemento("viento") == 0.80)
+	_ok("1 E: fuego 1,10 · agua 1,10 (R3, 30/12) · tierra 1,15 · viento 0,80", Dano.mult_elemento("fuego") == 1.10 and Dano.mult_elemento("agua") == 1.10 and Dano.mult_elemento("tierra") == 1.15 and Dano.mult_elemento("viento") == 0.80)
 	_ok("1 E: rayo 1,00 · hielo 0,90 (6/11, bloque A1)", Dano.mult_elemento("rayo") == 1.00 and _c(Dano.mult_elemento("hielo"), 0.90))
 	_ok("1 los seis elementos tienen tabla (hielo y rayo ya no están aparcados)", Dano.tiene_tabla("hielo") and Dano.tiene_tabla("rayo") and Dano.tiene_tabla("fuego") and Dano.MULT_ELEMENTO.size() == 6)
 	# El reparto entre elementos, impreso. Regla de Pablo (6/11): ningún elemento supera a otro en más del 15 % a igual potencia. Fuego 1,10 contra agua 0,80 (+37,5 %) ya la rompe: AVISO, no FALLO.
@@ -358,7 +358,7 @@ func _pura_hechizo() -> void:
 	var h_lab: Hechizo = _hechizo("fuego", 2).con({"dano": 100.0})
 	_ok("5 el laboratorio sigue pudiendo fijar el daño (con({dano}) = 100)", _c(h_lab.dano, 100.0))
 	var h_c: Hechizo = _hechizo("agua", 5).copiar()
-	_ok("5 copiar() conserva daño, glifos y tinta (5 ᚦ: alta 34, sin aporte)", _c(h_c.dano, 32.0) and h_c.n_glifos == 5 and h_c.n_glifos_dano == 5 and h_c.nivel_dano == Dano.ALTA and _c(h_c.coste_tinta, 34.0), "%s / %s" % [h_c.dano, h_c.coste_tinta])
+	_ok("5 copiar() conserva daño, glifos y tinta (5 ᚦ: alta 34, sin aporte)", _c(h_c.dano, 44.0) and h_c.n_glifos == 5 and h_c.n_glifos_dano == 5 and h_c.nivel_dano == Dano.ALTA and _c(h_c.coste_tinta, 34.0), "%s / %s" % [h_c.dano, h_c.coste_tinta])
 	_pura_geometria_y_ofensivos()
 
 
@@ -493,7 +493,7 @@ func _preparar(c: Vector2i, elemento: String, glifos: Array) -> Dictionary:
 
 func _previsto_igual_a_real() -> void:
 	var oeste := Vector3(-1, 0, 0)
-	# agua (sin quemadura ni zona que hiera después) con flecha + ᛁ: 2 glifos de tinta (media, 18) pero 1 ofensivo (ligera) = 9,6; goblin DEF 2 → 7,6
+	# agua (sin quemadura ni zona que hiera después) con flecha + ᛁ: 2 glifos de tinta (media, 18) pero 1 ofensivo (ligera) = 13,2 (R3); goblin DEF 2 → 11,2
 	var g: Combate3D = _goblin(Vector2i(9, 31))
 	g.health = 50.0
 	g.vida_max = 50.0
@@ -502,13 +502,13 @@ func _previsto_igual_a_real() -> void:
 	if datos.is_empty():
 		return
 	var h: Hechizo = lanzador.hechizo_de(datos)
-	_ok("7 el Hechizo de la página (flecha + ᛁ) es de tinta media (2 glifos) y de daño ligera (0 ofensivos desde el 22/11): 9,6", h != null and h.nivel_potencia == Dano.MEDIA and h.nivel_dano == Dano.LIGERA and h.n_glifos_dano == 0 and _c(h.dano, 9.6))
+	_ok("7 el Hechizo de la página (flecha + ᛁ) es de tinta media (2 glifos) y de daño ligera (0 ofensivos desde el 22/11): 13,2", h != null and h.nivel_potencia == Dano.MEDIA and h.nivel_dano == Dano.LIGERA and h.n_glifos_dano == 0 and _c(h.dano, 13.2))
 	var prev: Array[Dictionary] = PrevisionHechizo.prever(lanzador, datos, jugador.position, oeste)
 	var previsto: float = -1.0
 	for e in prev:
 		if String(e["que"]) == "enemigo" and e["nodo"] == g:
 			previsto = float((e["extra"] as Dictionary)["dano"])
-	_ok("7 la previsión del indicador da 7,6 contra el goblin (agua ligera − DEF 2, con una ᛁ en la receta): %.2f" % previsto, _c(previsto, 7.6))
+	_ok("7 la previsión del indicador da 11,2 contra el goblin (agua ligera − DEF 2, con una ᛁ en la receta): %.2f" % previsto, _c(previsto, 11.2))
 	var dec: Dictionary = g.decidir_golpe(h)
 	_ok("7 la previsión = decidir_golpe = Dano.calcular (%.2f)" % float(dec["dano"]), _c(previsto, float(dec["dano"])) and _c(previsto, Dano.calcular(1, "agua", 1.0, 1.0, 1.0, 2.0)))
 	var tinta0: float = lanzador.tinta.actual

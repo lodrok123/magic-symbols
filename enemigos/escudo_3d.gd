@@ -14,17 +14,29 @@ extends Node3D
 ## disparo, preguntarle `escudo.para(direccion, hechizo)`; si responde true, el disparo ya lo ha recibido el escudo y el goblin no se entera. El fuego (A2) tampoco
 ## mira escudos: el escudo lee `combate.esta_ardiendo()` por su cuenta. Para armaduras, monturas… (DISENO_FUTURO §4) se repite el patrón: nodo hijo + una consulta.
 ##
-## CÓMO SE EQUIPA: `Escudo3D.equipar(combate)`. Ningún goblin de los niveles lo lleva si nadie lo pide.
+## CÓMO SE EQUIPA: `Escudo3D.equipar(combate)`. Desde el 30/12/2026 los guerreros que el nivel crea desde su mapa nacen con él (`GUERREROS_SIEMPRE`, `de_serie`); un `Combate3D` creado a mano, no.
 ##
 ## AVISOS (A4, `Mundo3D.avisar_reaccion(nombre, punto, nodo)` con este nodo; su `tipo` es «escudo» para que el Pipeline use sus excepciones):
 ##   `bloqueado`   cada disparo de frente que para · `prendido` al empezar a arder · `consumido` al acabarse (quemado o roto) · `apagado_agua` si lo apagan · `mojado`.
 
-## 28/12/2026 · AVANZA CUBIERTO (Pablo, tras PtIaGoblins: «sería mejor que bloquearan y siguieran avanzando; con un haz se quema el escudo pero sigue protegiéndole un tiempo»). APAGADO DE SERIE:
-## la ruta no cambia. Solo la madera; la tapadera de metal no lo nota. Encendido, arder o aguantar un chorro ya no planta al goblin (salvo el gesto corto de parar el primer impacto): anda con
+## 28/12/2026 · AVANZA CUBIERTO (Pablo, tras PtIaGoblins: «sería mejor que bloquearan y siguieran avanzando; con un haz se quema el escudo pero sigue protegiéndole un tiempo»).
+## 30/12/2026 (Pablo: «Sí enciéndela»): ENCENDIDO DE SERIE. Solo la madera; la tapadera de metal no lo nota. Encendido, arder o aguantar un chorro ya no planta al goblin (salvo el gesto corto de parar el primer impacto): anda con
 ## el clip de correr a su paso natural, con el escudo más alto (`AgarreEscudo3D`), no huye del fuego, no embiste y su golpe no se corta porque el chorro siga. El final (mano quemada) no cambia.
-static var AVANZA_CUBIERTO: bool = false
+static var AVANZA_CUBIERTO: bool = true
 static var T_PARA_AVANZANDO: float = 0.3      ## s que se queda plantado al parar el primer impacto (lo mismo dura el gesto: que no ande con él puesto)
 static var VEL_CUBIERTO: float = 1.3          ## factor sobre el paso natural de su `run` (v_base("run") / CARRERA_GOBLIN, ≈ 1,2 u/s): 1,6 u/s. A 1,0 se consumía a 2 u de ella y no llegaba a pegar; ella anda a 1,12 y corre a 3,0
+
+## 30/12/2026 (Pablo: «darle a los guerreros escudos siempre (de madera o metal)»; en vez de hacerlos correr). Lo miran quienes CREAN un nivel desde su mapa (la letra `W`:
+## `Jugador3D.montar`; el guerrero de la vuelta: `fraga_cailiag.gd`), no `Combate3D` ni `equipar`. Las piezas `goblin` (de puzle) no lo llevan salvo `escudo=madera|metal`, ni las `goblin_coraza`.
+static var GUERREROS_SIEMPRE: bool = true
+const ID_GUERRERO: String = "goblin_warrior_chibi"
+
+
+## Le pone el escudo de madera de serie a `c` si es un guerrero y el interruptor está encendido.
+static func de_serie(c: Combate3D) -> void:
+	if GUERREROS_SIEMPRE and c != null and c.pj != null and c.pj.id == ID_GUERRERO:
+		equipar(c)
+
 
 ## Qué cuenta como «de frente»: ángulo TOTAL del cono frontal del goblin, en grados (mitad a cada lado de hacia dónde mira). 120° = ±60°: el escudo cubre el
 ## frente y algo de los costados, pero no el flanco puro (90°) ni la espalda. Un disparo que viaja contra la mirada del goblin (dentro del cono) se bloquea.

@@ -198,6 +198,9 @@ func _vuelta_a_la_muralla() -> void:
 	if goblin_vuelta != null and (not f.tiene(HiloDemo.F_BRAZALETE) or _tiene("vuelta","goblin")):
 		goblin_vuelta.retirar()
 		goblin_vuelta = null
+	# 30/12: es una pieza `goblin`, pero de combate (no de puzle): lleva escudo como los demás guerreros.
+	if goblin_vuelta != null:
+		Escudo3D.de_serie(goblin_vuelta)
 	if manana and f.tiene(HiloDemo.F_GRIMORIO) and not f.tiene(HiloDemo.F_PERMISO):
 		_decir("La Fraga amanece en silencio.\nTipi y Collo siguen en la muralla, al nordeste.",7)
 

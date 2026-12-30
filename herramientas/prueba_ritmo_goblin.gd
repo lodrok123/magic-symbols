@@ -175,7 +175,7 @@ func _caso_movimiento() -> void:
 	var a: Combate3D = _enemigo(["goblin_archer_chibi"], Vector2i(11, FILA))
 	await avanzar(4)
 	_ok("2 el arquero retrocede a %.2f u/s (a su velocidad de correr)" % a._v_avance, _cerca(a._v_avance, _vb(a, "run"), 0.001))
-	_ok("2 y retrocede ANDANDO (clip %s): el arquero no corre (Pablo, 6/12)" % a.pj.animacion_actual, a.pj.animacion_actual == "walk")
+	_ok("2 y retrocede ANDANDO de espaldas (clip %s): el arquero no corre (Pablo, 6/12)" % a.pj.animacion_actual, a.pj.animacion_actual == "walk_back")
 	_limpiar()
 	await avanzar(2)
 	# El elemental conserva su velocidad (VEL_PERSEGUIR · ELEM_VEL, sin 0,8).
@@ -212,7 +212,8 @@ func _caso_sin_patinar() -> void:
 			_cerca(g._v_avance, _vb(g, "walk") * 0.75, 0.001) and _cerca(g.pj.velocidad_animacion(), float(esp2[1]), 0.01) and g.pj.animacion_actual == "walk")
 		_limpiar()
 		await avanzar(2)
-	# La revisión del guerrero usa Walk002 al acercarse, incluso mojado.
+	# 30/12/2026: Walk002 es un andar de espaldas (zancada −0,386 por ciclo, `medir_patinaje_goblin`): el guerrero se acerca a la velocidad de siempre (la de `walk02`), pero con el clip de
+	# andar hacia delante, y sus pies hacen lo que avanza el cuerpo. También mojado.
 	for mojado in [false, true]:
 		_jugadora_lista(Vector2i(10, FILA))
 		var g: Combate3D = _enemigo(["goblin_warrior_chibi"], Vector2i(12, FILA))
@@ -220,8 +221,9 @@ func _caso_sin_patinar() -> void:
 			g.mojado = 30.0
 		await avanzar(7)
 		var factor := 0.75 if mojado else 1.0
-		_ok("3 guerrero persiguiendo%s con Walk002" % (" mojado" if mojado else ""),
-			g.estado == "persigue" and g.pj.animacion_actual == "walk02" and _cerca(g.pj.velocidad_animacion(), Combate3D.PASO_GOBLIN * factor, 0.02)
+		var esp_p: Array = _clip_esperado(g, g._v_avance)
+		_ok("3 guerrero persiguiendo%s: clip %s a ×%.2f y %.2f u/s" % [" mojado" if mojado else "", g.pj.animacion_actual, g.pj.velocidad_animacion(), g._v_avance],
+			g.estado == "persigue" and g.pj.animacion_actual == "walk" and _cerca(g.pj.velocidad_animacion(), float(esp_p[1]), 0.01)
 			and _cerca(g._v_avance, _vb(g, "walk02") * factor, 0.001))
 		_limpiar()
 		await avanzar(2)
@@ -295,6 +297,12 @@ func _caso_golpe_guerrero() -> void:
 
 
 func _caso_flecha() -> void:
+	# 30/12: la táctica del arquero viene de serie y el brinco tras disparar cambia el clip antes de leerlo; aquí se mide el recorte del clip de disparo (la táctica: `prueba_ia_goblin_arquero`).
+	var tactica_antes: Array = [ArqueroTactica.RECOLOCA, ArqueroTactica.HUIDA, ArqueroTactica.ESCAPE, ArqueroTactica.ADELANTO]
+	ArqueroTactica.RECOLOCA = false
+	ArqueroTactica.HUIDA = false
+	ArqueroTactica.ESCAPE = false
+	ArqueroTactica.ADELANTO = false
 	_jugadora_lista(Vector2i(10, FILA))
 	var g: Combate3D = _enemigo(["goblin_archer_chibi"], Vector2i(12, FILA))
 	var dur: float = g.pj.duracion("attack")
@@ -317,6 +325,10 @@ func _caso_flecha() -> void:
 	_ok("5 y en el fotograma %.2f s del recorte del clip (esperado %.2f)" % [pos_clip, dur * (m - ini)], _cerca(pos_clip, dur * (m - ini), 0.15))
 	_limpiar()
 	await avanzar(3)
+	ArqueroTactica.RECOLOCA = tactica_antes[0]
+	ArqueroTactica.HUIDA = tactica_antes[1]
+	ArqueroTactica.ESCAPE = tactica_antes[2]
+	ArqueroTactica.ADELANTO = tactica_antes[3]
 
 
 func _caso_chaman() -> void:

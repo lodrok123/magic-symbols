@@ -50,7 +50,7 @@ func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	var antes: Array = Prueba.valores()
-	_ok("0 antes de cargar, los siete apagados de serie", antes == [false, false, false, false, false, false, false], str(antes))
+	_ok("0 antes de cargar, de serie los seis del balance encendidos (30/12) y el guerrero no corre", antes == [true, true, true, true, true, true, false], str(antes))
 	await cargar(RUTA, true)
 	if maqueta == null or lanzador == null:
 		return

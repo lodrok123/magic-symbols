@@ -96,7 +96,12 @@ func _animar() -> void:
 			if escudo != null and is_instance_valid(escudo) and escudo.avanza_cubierto():
 				deseado = "run"                              # 28/12: AVANZA CUBIERTO (Escudo3D): `_v_avance` es su paso natural de correr
 			elif estado == "persigue" and pj.id == "goblin_warrior_chibi" and not GUERRERO_CORRE and not va_corriendo:      # 27/12: si corre, con su clip `run`
-				deseado = "walk02"
+				deseado = "walk"                             # 30/12/2026 (Pablo: «el guerrero se desliza por el escenario»): `walk02` es un andar de ESPALDAS (zancada medida −0,386 por ciclo: los pies iban al revés que el cuerpo; `medir_patinaje_goblin`). Sigue a 0,31 u/s (`v_base("walk02")`), con el clip de andar hacia delante
+			# 30/12/2026: el arquero que anda de espaldas (retrocede sin dejar de mirarla) usa su clip de retroceso. Se mira el último paso dado; sin paso este fotograma, se queda como estaba.
+			if arquero and deseado == "walk" and pj.duracion("walk_back") > 0.0:
+				var con_paso: bool = tick_marcha == Engine.get_physics_frames()
+				if (con_paso and velocidad_marcha.normalized().dot(mirada) < -0.35) or (not con_paso and puesto == "walk_back"):
+					deseado = "walk_back"
 		if deseado == puesto or not LOCO_CLIPS.has(puesto) or (deseado == "run" and escudo != null and is_instance_valid(escudo) and escudo.avanza_cubierto()):   # (cubierto arranca ya: sin deslizarse en reposo)
 			_loco_deseado = ""                               # sin cambio, o se viene de attack/hit/cast/empujado/aturdido (o de "": primer fotograma): entra al instante
 			_t_loco = 0.0

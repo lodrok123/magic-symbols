@@ -31,6 +31,9 @@ func _initialize() -> void:
 	_jugador.position = Vector3(1.5 * S, Terreno3D.alto_suelo, 8.5 * S)
 	_jugador.pj = Pj3D.new()
 	_mundo.add_child(_jugador.pj)
+	# 30/12: AVANZA_CUBIERTO viene de serie; aquí se mide el goblin plantado con el brazo ardiendo (lo nuevo: `prueba_escudo_avanza`).
+	var avanza_antes: bool = Escudo3D.AVANZA_CUBIERTO
+	Escudo3D.AVANZA_CUBIERTO = false
 	await _brazo()
 	await _excepciones()
 	await _mojado()
@@ -39,6 +42,7 @@ func _initialize() -> void:
 	_botin()
 	await _clips_21_11()
 	await _metal_27_12()
+	Escudo3D.AVANZA_CUBIERTO = avanza_antes
 	_cerrar_prueba()
 
 

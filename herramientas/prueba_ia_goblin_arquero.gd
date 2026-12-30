@@ -147,7 +147,7 @@ func _escenario() -> void:
 	_j.vida = 1.0e6
 	await avanzar(5)
 	var antes: Array = [ArqueroTactica.RECOLOCA, ArqueroTactica.HUIDA, ArqueroTactica.ESCAPE, ArqueroTactica.ADELANTO]
-	_ok("0 los cuatro interruptores vienen apagados de serie", not antes.has(true))
+	_ok("0 los cuatro interruptores vienen encendidos de serie (30/12)", not antes.has(false))
 	_interruptores(false, false, false, false)
 	# Sin ventana, la vista es un cuadrado de 1152 px con la cámara sobre la jugadora: a más de ~2,8 u de lado el arquero «no sale en pantalla» y en vez de disparar se acerca (regla del 18/12,
 	# ARQUERO_SOLO_EN_PANTALLA). Con ventana apaisada cabe de sobra; aquí se apaga mientras dura la prueba.

@@ -315,6 +315,9 @@ func _escenario() -> void:
 	# ================================================================================================================
 	#  8 · la sobrecarga sigue como siempre (cobra el doble) y el haz sobrecargado también se sostiene
 	# ================================================================================================================
+	# 30/12: con `HAZ_MANTENIDO` (de serie) la tecla mantenida lanza el chorro y no sobrecarga; aquí se mide la sobrecarga de antes.
+	var mantenido_antes: bool = Hechizo.HAZ_MANTENIDO
+	Hechizo.HAZ_MANTENIDO = false
 	_preparar("fuego", glifos_haz)
 	tinta0 = _tinta()
 	_apuntar_este()
@@ -339,6 +342,7 @@ func _escenario() -> void:
 	_ok("8 y el haz sobrecargado también se sostiene", activo)
 	_tecla(KEY_1, false)
 	await avanzar_s(1.5)
+	Hechizo.HAZ_MANTENIDO = mantenido_antes
 
 
 ## ¿Algún brasero de los puestos arde? (el de 9 o el de 8 casillas según la prueba)

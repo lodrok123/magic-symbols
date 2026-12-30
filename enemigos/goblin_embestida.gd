@@ -3,7 +3,7 @@ extends RefCounted
 ## 27/12/2026 · LA EMBESTIDA DEL GOBLIN GUERRERO (G1). La jugadora se apartaba andando, el guerrero cancelaba el golpe y volvía a perseguirla: nunca la alcanzaba. La embestida castiga eso.
 ## Calcada de `LobernoSalto`, pero por el suelo. Lo crea `Combate3D._ready` para todo goblin guerrero (`GoblinEmbestida.nuevo`) y se consulta en `_physics_process` (`tick`), `_ia`
 ## (`continuar` mientras dura e `intentar` en la rama «persigue»), `_cancelar_ataque` (`cancelar`) y `_animar` (`animar`).
-## Interruptor: `GoblinEmbestida.ACTIVO`, APAGADO de serie (los niveles ya aprobados no cambian). Lo mira `intentar` en cada llamada: se puede encender con el nivel ya cargado.
+## Interruptor: `GoblinEmbestida.ACTIVO`, ENCENDIDO de serie desde el 30/12/2026 (Pablo: «Sí enciéndela»). Lo mira `intentar` en cada llamada: se puede apagar y encender con el nivel ya cargado.
 ##
 ##  1. SE DISPARA a entre EMB_MIN y EMB_MAX u, a su nivel, con línea libre y ficha del coordinador, si ella SE ALEJA (EMB_V_ALEJA u/s sostenidos EMB_T_ALEJA s) o si lleva
 ##     EMB_T_PERSIGUE s persiguiéndola sin empezar ningún ataque.
@@ -15,7 +15,7 @@ extends RefCounted
 ## aviso acababa en el final de la franja, ~0,3 s después del golpe, y la voltereta perfecta (los últimos 0,25 s) quedaba fuera de sitio.
 
 ## ---- Valores de diseño (Pablo los ajusta aquí) ----
-static var ACTIVO: bool = false                 ## APAGADO de serie: sin encenderlo, el guerrero es el de siempre
+static var ACTIVO: bool = true                  ## 30/12/2026 (Pablo: «Sí enciéndela»): encendida de serie; apagada, el guerrero es el de antes
 static var EMB_MIN: float = 2.6                 ## u: más cerca no embiste (corre hacia ella y golpea como siempre)
 static var EMB_MAX: float = 4.8                 ## u: más lejos tampoco
 static var EMB_V_ALEJA: float = 0.8             ## u/s: velocidad con que ella tiene que alejarse de él
@@ -124,6 +124,8 @@ func intentar(distancia: float) -> bool:
 	var j: Jugador3D = c.jugador
 	if not ACTIVO or fase != Fase.LIBRE or cd > 0.0 or j == null or not is_instance_valid(j) or j.muerto:
 		return false
+	if c.va_corriendo:
+		return false                                 # 30/12/2026: la embestida es la respuesta a que andando no la alcanza. El que ya corre (el goblin de «El cebo», `va_corriendo`) no la necesita, y su aviso de 0,6 s lo retrasaba
 	if distancia < EMB_MIN or distancia > EMB_MAX:
 		return false
 	if _t_aleja < EMB_T_ALEJA and _t_persigue < EMB_T_PERSIGUE:

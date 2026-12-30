@@ -33,6 +33,8 @@ var _recetas_con_fallo: int = 0
 
 func _initialize() -> void:
 	await process_frame
+	# 30/12: R3 (`AGUA_VALE`) viene encendida y cambia solo el daño del agua; la foto es la de antes (la tabla nueva del agua la mira `prueba_dano_tinta`). Si se regenera la foto, quitar esto.
+	load("res://nucleo/balance_combate.gd").AGUA_VALE = false
 	var runes: Dictionary = {}
 	for e in ELEMENTOS:
 		runes[e] = load("res://nucleo/%s_rune.tres" % e)

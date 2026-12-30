@@ -1,5 +1,5 @@
 extends Node
-## 27/12/2026 · EL INTERRUPTOR DEL NIVEL DE PRUEBA PtIaGoblins. La IA nueva de los goblins viene apagada de serie; este nodo la ENCIENDE mientras el nivel está cargado y al salir deja cada
+## 27/12/2026 · EL INTERRUPTOR DEL NIVEL DE PRUEBA PtIaGoblins. La IA nueva de los goblins viene encendida de serie desde el 30/12; este nodo la enciende (por si acaso) mientras el nivel está cargado y al salir deja cada
 ## interruptor como estaba (así jugarlo no cambia el resto del juego). Alt+F8 alterna TODO entre «IA nueva» e «IA de antes», para compararlas en el mismo sitio; un rótulo abajo a la
 ## izquierda dice cuál se está jugando.
 ## Alt+F8 no pisa otra: F8 sola es de la maqueta (y en el kit demo no responde), Ctrl+F6 las capacidades y Alt+F7 el pulido del canouro.

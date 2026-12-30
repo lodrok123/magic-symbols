@@ -22,7 +22,7 @@ func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	var antes: Array = Ia.valores()
-	_ok("0 antes de cargar, los ocho interruptores apagados de serie", antes.size() == 8 and not antes.has(true))
+	_ok("0 antes de cargar, los ocho interruptores encendidos de serie (30/12)", antes.size() == 8 and not antes.has(false), str(antes))
 	await cargar(RUTA, true)
 	if maqueta == null or lanzador == null:
 		return

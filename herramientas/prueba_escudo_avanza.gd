@@ -1,7 +1,7 @@
 extends "res://herramientas/escenario_base.gd"
 ## 28/12/2026 · AVANZA CUBIERTO (`Escudo3D.AVANZA_CUBIERTO`): con el escudo de madera ardiendo o aguantando un chorro, el guerrero sigue avanzando detrás de él. Sobre la ArenaCombate, con
 ## el haz de fuego DE VERDAD (ratón, tecla 1 mantenida y lanzador) y un goblin cada vez. La jugadora, al oeste; el goblin, al este.
-##   1  apagado de serie: quieto y con el bucle del brazo, como siempre;
+##   1  con el interruptor apagado (de serie viene encendido desde el 30/12): quieto y con el bucle del brazo, como siempre;
 ##   2  encendido, ella quieta a 3, 4 y 5 u: sin daño mientras aguanta, arde, avanza (u/s, clip `run`), no embiste, a 4 u llega y golpea; a qué distancia se consume;
 ##   3  consumido: el haz ya le quita vida y queda aturdido;
 ##   4  por la espalda, andando cubierto, sí recibe daño;  5  un muro de fuego en medio lo frena;  6  el agua lo apaga y conserva el escudo;
@@ -19,7 +19,9 @@ var _n: int = 0
 func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
-	_ok("0 AVANZA_CUBIERTO viene apagado de serie", not Escudo3D.AVANZA_CUBIERTO)
+	_ok("0 AVANZA_CUBIERTO viene encendido de serie (30/12)", Escudo3D.AVANZA_CUBIERTO)
+	var avanza_antes: bool = Escudo3D.AVANZA_CUBIERTO
+	Escudo3D.AVANZA_CUBIERTO = false                    # el primer caso mide el comportamiento de antes
 	await cargar("res://escenas/PruebaArenaCombate.tscn", true)
 	if maqueta == null or lanzador == null:
 		return
@@ -45,7 +47,7 @@ func _escenario() -> void:
 	await _caso_agua()
 	await _caso_retirada()
 	await _caso_metal()
-	Escudo3D.AVANZA_CUBIERTO = false
+	Escudo3D.AVANZA_CUBIERTO = avanza_antes
 	GoblinEmbestida.ACTIVO = emb
 	_quitar()
 

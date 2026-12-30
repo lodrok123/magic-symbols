@@ -20039,3 +20039,35 @@ Pablo: «Hago los cinco en orden, con los valores por defecto y sin push».
 - **`prueba_reparto_cofres`** cuenta los 9 mapas y falla si aparece un cofre en un nivel de la ruta que no mira. Su regla «ningún épico da solo oro o consumibles» leía una columna que no existe (`tipo`; es `categoria`) y dejaba pasar cualquier poción.
 - **Para Pablo:** con la regla bien leída, el único épico que la incumple es `cofre_b3` de las terrazas (70 de oro y una poción). Sale como AVISO hasta que decida.
 - **Pruebas:** `prueba_reparto_cofres`, 54 bien y ese aviso, con el cofre del pulso que otra sesión está añadiendo (con él son 65 y 7 legendarios). La versión de este commit, con 64, no se ha pasado sola.
+
+## 30/12/2026 · Pablo contesta las siete preguntas de la Entrega I; chorro mantenido, IA nueva, escudo siempre y reglas de daño, encendidos de serie (MS-1119, MS-1077, MS-1078, MS-1128)
+
+Pablo, a las preguntas D1 a D7 de `docs/PLAN_DEMO_ENTREGA_1_2026-12-29.md`:
+
+- D1: «Lo dejaba a 2 casillas y le daria el uso de ataque mas cercano.»
+- D2: «Si siempre. Pero consume mas tinta.»
+- D3: «Ahora mismo el guerrero se desliza por el escenario creo que debemos buscar otras opciones que no sean aumentar su velocida como darle a los guerreros escudos siempre (de madera o metal). /Si / Si enciendela estoy haciendo ajustes en la cueva para probarlo todo junto despues en el bosque podemos probar los goblins.»
+- D4: «No, de cara al juego no debe haber pistas. Si un puzzle no esta claro entonces el problema es del diseño. Medimos el tiempo.»
+- D5: «En la ruta de la cueva solo debe haber limos (ahora gatipedros pero los movere a dentro de terrafina cuando la terminemos.»
+- D6: «Quiero plantearlo como un pequeño tutorial (un gatipedro lejado al que alcanzar con una flecha doble, uno al que usar el escenario pra que tome la sal y atraparlo, etc..).»
+- D7: «Protegida medimso en playtest»
+
+- **Qué cambia en el juego (todo de serie, sin jugar):**
+  - `Hechizo.HAZ_MANTENIDO` encendido: mantener la tecla del chorro lo lanza a los 0,35 s y lo sostiene; no se sobrecarga. Tinta, sin tocar: lanzar cuesta 8, sostener 4 por segundo, tope de 3 s (20 de una barra de 100).
+  - IA nueva de goblins encendida (`GoblinEmbestida.ACTIVO`, `FLANQUEO_REAL`, `CUBRE_ARQUERO`, los cuatro de `ArqueroTactica`, `Escudo3D.AVANZA_CUBIERTO`). `GUERRERO_CORRE` se queda apagado.
+  - `Escudo3D.GUERREROS_SIEMPRE` (nuevo): todo guerrero de la letra `W` nace con escudo de madera (`Jugador3D.montar`), y el de la vuelta a la muralla también. Las piezas `goblin` de puzle no, salvo `escudo=madera|metal` en su línea. Al volver a crearse, el escudo conserva su material (antes el de metal volvía de madera).
+  - Reglas de daño R1 a R5 encendidas (`nucleo/balance_combate.gd`). El tope de la llama lo encendió la sesión de hechizos con la frase de Pablo de hoy: «Fuego si lo he jugado con los 12 de daño y se queda asi».
+  - Arquero: acorralado ya pega (la carga se ponía a 0 cada fotograma) y al retroceder usa `walk_back`.
+  - **El guerrero que «se desliza»:** medido con `herramientas/medir_patinaje_goblin.gd`. El clip `walk02` con el que perseguía es un andar de espaldas (zancada −0,386 por ciclo): pies al revés que el cuerpo, −0,96. Ahora persigue con `walk` a la misma velocidad (0,31 u/s): pie/cuerpo 1,02. Cambia la elección de clip de la revisión del 14/12, no la velocidad.
+  - El goblin que ya corre (`va_corriendo`, el de «El cebo») no embiste: el aviso de la embestida lo retrasaba.
+- **Por qué así:** encender las reglas de daño junto con la IA es lectura de Claude del «probarlo todo junto»; cada cosa tiene su interruptor. Escudo de madera para todos porque Pablo no ha dicho cuáles llevan el de metal. La tinta del chorro no se ha tocado porque «más tinta» no trae número.
+- **Lo que queda por confirmar con Pablo:** si los goblins salen del todo de la cueva y qué limos entran; si sostener el chorro debe costar más de 4 por segundo; MS-1126.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_guerreros_con_escudo` (nueva), `prueba_arquero_acorralado` (nueva), `prueba_revision_goblin`, `prueba_ritmo_goblin`, `prueba_ia_goblin_guerrero`, `prueba_ia_goblin_arquero`, `prueba_haz_mantenido`, `prueba_haz_sostenido`, `prueba_tapadera_calor`, `escenario_arena_combate`, `prueba_pt_ia_goblins`, `prueba_pt_balance`, `prueba_hondero` y el resto de las de escudo, haz y combate que tocan lo cambiado. Las que comprobaban el valor de serie de antes comprueban ahora el nuevo; las que miden lo de antes apagan ellas el interruptor y lo devuelven (`prueba_golpe`, `prueba_hechizo_golden` y `prueba_recetas_demo` apagan `AGUA_VALE`: sus fotos siguen siendo las de la tabla base).
+  - En rojo por el cambio: `prueba_gondemunde_peleas`, 3 fallos (en la nave del aljibe, agua y flecha ya no ganan contra guerreros con escudo). A la cuarentena con MS-1126; no se toca la prueba.
+  - `prueba_gond_cebo`: con la embestida encendida daba 1 fallo (el goblin pisaba el fuego a los 9,4 s y la prueba pide menos de 9); con el goblin que corre sin embestida, 0 fallos y 136 comprobaciones bien.
+  - Ajenos: `prueba_recetas_demo`, 9 fallos de anchos de muro que salen igual con todo apagado (MS-1100); `prueba_capas` (un guion de la cueva de concepto de otra sesión depende de `laboratorios/`); `prueba_fraga` y `prueba_gondemunde` no imprimen `FALLOS:` y el lanzador las da por SIN RESULTADO.
+  - De otras sesiones, sin tocar: el recorrido A de Gondemunde falla en cadena desde 2.b.8 porque el Pulso ya no se da en el Bosque 01 y la prueba resuelve `gs_caneria` con él; el recorrido T hay que repetirlo con el código quieto.
+- **Documentos:** `DECISIONES_VIGENTES.md` (§2, §3, §4, §5, §6 y «Ya no vale»), `PLAN_DEMO_2026-12-29.md` y `PLAN_DEMO_ENTREGA_1_2026-12-29.md` (§3 pasa de preguntas a respuestas; la métrica de pistas sale).
+- **Tablero:** MS-1077 contestada y borrada. MS-1078: contestada P1 (no corre); siguen P2, P4, P5, P6 y P8. Nuevas: MS-1126 (la pelea de la nave, decide Pablo), MS-1127 (tutorial de los Gatipedros, tanda de conceptos) y MS-1128 (jugar el combate con todo encendido).
+- **Reparto con otras sesiones:** los bloques I-1, I-2, I-4, I-6 e I-7 de la Entrega I los lleva la sesión «Detalles pendientes de tarea larga», por encargo de Pablo. El arreglo de `prueba_nivel_ruta.gd` (el `String(null)` del tintero: la cueva vuelve a medirse, OK en 166 s) y los subniveles en `pruebas_ruta.py` son de esta sesión y van en su commit.
+- **SIN JUGAR.** Se ve en `tools\probar_ia_goblins.cmd` (Alt+F8 compara con la IA de antes) y, después, en el Bosque 01. Lo flojo: el arquero aún patina algo al retroceder (pie/cuerpo 0,71) y la embestida va a 8 u/s con un clip que no da para tanto.

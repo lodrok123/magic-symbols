@@ -77,7 +77,8 @@ Es la tarea más larga de la entrega y va la primera: las demás se miden con el
   - `prueba_ruinas01_recorrido.gd` anda y resuelve obras, prisión y torre, pero recibe a mano rebote, buscar y suelo y quita los enemigos del patio.
   - `recorrido_demo_c.gd` anda y combate desde la cueva vacía hasta el Bosque 02, pero parece desfasada: exige el mismo equipo todo el camino y la cueva ahora da haz y muro.
 - **Propuesta:** no una prueba enorme, sino tramos encadenados. Cada tramo empieza con la partida que guardó el anterior, así nadie pone estados a mano. En esta entrega se hace el primero (de «Nueva partida» a la puerta del Bosque 01, abriendo los cofres de haz y muro y venciendo al Xigantón) y el mecanismo de pasar la partida. Cada entrega posterior añade su tramo como parte de su «hecho cuando».
-- **Límite que hay que aceptar o no:** una jugadora automática que venza a los dos jefes sin ayuda es cara. Propuesta: los jefes se vencen con daño real pero con la vida de la jugadora protegida, y eso se dice en la cabecera.
+- **Límite aceptado** (Pablo, 30/12: «Protegida medimso en playtest»): los jefes se vencen con daño real pero con la vida de la jugadora protegida, y eso se dice en la cabecera. Si el combate es justo se mide en los playtests.
+- **Ojo con el primer tramo:** la cueva cambia de enemigos (solo limos) y Pablo la está ajustando. El tramo se escribe cuando el mapa esté quieto.
 - **Hecho cuando:** el tramo de la cueva pasa partiendo del menú y deja la partida que usará el tramo del Bosque 01.
 
 ### I-7. Las métricas que faltan · S
@@ -90,7 +91,7 @@ El registro de partida está encendido de serie, también en la build, y `herram
 | Tiempo hasta el primer intento | Se puede calcular | De la entrada en la sala al primer hechizo lanzado allí. No cuenta empujar ni el golpe F |
 | Hechizos utilizados | Ya está | — |
 | Impactos válidos y fallidos | Ya está | — |
-| Apertura de pistas | No hay pistas | En la ruta no existe ninguna pista que se pida; solo en un laboratorio. Ver D4 |
+| Apertura de pistas | Fuera | Pablo, 30/12: el juego no tiene pistas. En su lugar, el tiempo de atasco por sala, que el resumen ya da |
 | Abandono de puzles | Se puede calcular | Entrar y salir sin el evento que cierra la sala |
 | Reintentos | Ya se registra | El resumen aún no lo usa |
 | Muertes | Ya está | — |
@@ -104,7 +105,7 @@ Tres arreglos sin los que lo anterior sale mal:
 - **La última sala de cada nivel se pierde.** Al cambiar de nivel no se apunta el tiempo de la zona en la que estaba.
 - **Comparar partidas.** Hoy cada partida da un resumen suelto. Falta una fila por nivel y partida en un archivo común (`metricas\historial.csv`), con el commit, para ver si un cambio mejora o empeora.
 
-**Hecho cuando:** de una partida de Pablo sale un resumen con las once métricas (menos las pistas, según D4) y su fila en el historial.
+**Hecho cuando:** de una partida de Pablo sale un resumen con las diez métricas que quedan y su fila en el historial.
 
 ### I-8. El documento de decisiones y el código dicen lo mismo · C
 
@@ -118,30 +119,32 @@ Tres arreglos sin los que lo anterior sale mal:
 - **Falta:** una etiqueta por entrega (I a VIII) o el paso a «Después de la demo». Claude propone el reparto entero y Pablo corrige lo que no cuadre.
 - **Hecho cuando:** ninguna tarjeta de esas cuatro listas está sin entrega.
 
-## 3. Lo que decide Pablo en esta entrega
+## 3. Lo que ha decidido Pablo en esta entrega (30/12)
 
-| N.º | Pregunta | Cómo se ve | Para qué entrega |
+Las siete preguntas están contestadas y escritas en `DECISIONES_VIGENTES.md`.
+
+| N.º | Pregunta | Respuesta de Pablo | Qué cambia |
 |---|---|---|---|
-| D1 | Largo del haz: 2, 3 o 4 casillas | `tools\probar_haz_rebote.cmd`, Alt+F10 | Todas |
-| D2 | ¿Mantener la tecla sostiene el chorro? | `tools\probar_tapadera.cmd` | II y IV |
-| D3 | Balance e IA de goblins (MS-1078, MS-1077) | `tools\probar_ia_goblins.cmd` y `tools\probar_balance.cmd` (MS-1109) | II |
-| D4 | ¿Hay pistas que se piden en la demo? Si no, esa métrica se quita | — | I |
-| D5 | ¿Limos en la cueva? Hoy son del Bosque 01 | — | II |
-| D6 | ¿Dónde van los Gatipedros en la cueva de la ruta? (MS-1048) | `tools\probar_gatipedro.cmd` | II |
-| D7 | ¿Vale vencer a los jefes con la vida protegida en el recorrido automático? (I-6) | — | I |
+| D1 | Largo del haz | «Lo dejaba a 2 casillas y le daria el uso de ataque mas cercano» | Ya estaba encendido desde el 29/12 por otra sesión. El haz es el ataque de cerca |
+| D2 | ¿Mantener la tecla sostiene el chorro? | «Si siempre. Pero consume mas tinta» | Encendido en todo el juego. Sostenerlo cobra la mitad del coste de la página por segundo; si pide más, falta el número |
+| D3 | Goblins: velocidad, arquero e IA | «debemos buscar otras opciones que no sean aumentar su velocida como darle a los guerreros escudos siempre (de madera o metal)» · «Si» · «Si enciendela» | El guerrero no corre y lleva escudo siempre. Arreglados los dos fallos del arquero. IA nueva y reglas de daño R1 a R5, encendidas |
+| D4 | ¿Pistas que se piden? | «No, de cara al juego no debe haber pistas. Si un puzzle no esta claro entonces el problema es del diseño. Medimos el tiempo» | La métrica de pistas sale de I-7; los atascos se miden por tiempo |
+| D5 | ¿Limos en la cueva? | «En la ruta de la cueva solo debe haber limos» | La cueva, solo limos; los goblins se prueban en el bosque. La cueva la ajusta Pablo |
+| D6 | Gatipedros | «Quiero plantearlo como un pequeño tutorial» | Tutorial de varias situaciones cortas, dentro de TerraFina cuando esté terminada. Sus salas pasan por el laboratorio |
+| D7 | Jefes en el recorrido automático | «Protegida medimso en playtest» | I-6 se hace con la vida protegida |
 
-Las demás preguntas de la tabla del plan pueden esperar a su entrega.
+Quedan dos cosas por confirmar, que no paran nada: si los goblins guerrero y arquero salen del todo de la cueva (y qué limos entran), y si «más tinta» pide subir el coste de sostener el chorro.
 
 ## 4. Lo que juega Pablo en esta entrega
 
-- **D1 a D3:** tres salas de prueba, unos minutos cada una.
+- **La cueva, con todo encendido.** Pablo la está ajustando para probarlo junto; los goblins, después, en el Bosque 01.
 - **La partida de referencia (propuesta).** La ruta entera sigue sin jugar de un tirón. Una partida de Pablo de la cueva a donde llegue, con las métricas nuevas, es la base contra la que se compara todo lo que venga. Como mínimo, la cueva y el Bosque 01, que son las dos entregas siguientes.
 
 ## 5. Orden dentro de la entrega
 
 1. I-1: sin un barrido del que fiarse no hay línea base. I-3 ya está.
 2. I-7: las métricas, para que la partida de referencia ya las lleve.
-3. Pablo juega D1 a D3 y la partida de referencia. Mientras tanto, I-2, I-8 e I-9, que son de documentos.
+3. Pablo juega la cueva con todo encendido y la partida de referencia. Mientras tanto, I-2, I-8 e I-9, que son de documentos.
 4. I-4, I-5 e I-6: las tres pruebas nuevas.
 
 Lo que no depende de Pablo (I-1, I-7, I-2, I-9) puede empezar ya. La partida de referencia espera a I-1 e I-7.
@@ -151,5 +154,5 @@ Lo que no depende de Pablo (I-1, I-7, I-2, I-9) puede empezar ya. La partida de 
 - El barrido de trece niveles pasa, o cada fallo tiene tarjeta y entrega asignada.
 - Las pruebas nuevas de I-4, I-5 e I-6 pasan.
 - Hay una partida de referencia de Pablo con su resumen y su fila en el historial.
-- D1 a D7 están contestadas y escritas en `DECISIONES_VIGENTES.md`.
+- D1 a D7 están contestadas y escritas en `DECISIONES_VIGENTES.md`. **Hecho el 30/12.**
 - El tablero está repartido por entregas.

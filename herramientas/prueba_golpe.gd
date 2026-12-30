@@ -79,6 +79,10 @@ func _medir(fichero: String, montaje: String) -> Dictionary:
 
 func _initialize() -> void:
 	await process_frame
+	# 30/12: R3 (`AGUA_VALE`) viene encendida; esta tabla compara con la de antes de HC3, así que se apaga aquí (R3: `prueba_balance_combate`).
+	var balance: GDScript = load("res://nucleo/balance_combate.gd")
+	var agua_antes: bool = balance.AGUA_VALE
+	balance.AGUA_VALE = false
 	_mapa()
 	var tabla: Dictionary = {}
 	for el in ELEMENTOS:
@@ -96,6 +100,7 @@ func _initialize() -> void:
 				var v: float = float(medido.get(campo, -999.0))
 				_ok(absf(e - v) < 0.06, "%s: %s = %.2f, antes %.2f" % [clave, campo, v, e])
 		_ok(tabla.size() == ANTES.size(), "faltan montajes en la tabla (%d de %d)" % [tabla.size(), ANTES.size()])
+	balance.AGUA_VALE = agua_antes
 	print("RESULTADO golpe: %d montajes · FALLOS: %d" % [tabla.size(), _fallos])
 	quit(1 if _fallos > 0 else 0)
 

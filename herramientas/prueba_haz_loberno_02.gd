@@ -15,6 +15,10 @@ func _escenario() -> void:
 		if vol.has("haz"):
 			_ultimo_haz = vol.haz)
 	colocar_jugador(Vector2i(62, 48))
+	# 30/12: R5 (`LOBERNO_VENDIDO`) viene encendida y un golpe ligero ya no corta el salto; aquí se mide que el haz alcanza POR ALTURA, con la interrupción de antes (R5: `prueba_balance_combate`).
+	var balance: GDScript = load("res://nucleo/balance_combate.gd")
+	var vendido_antes: bool = balance.LOBERNO_VENDIDO
+	balance.LOBERNO_VENDIDO = false
 	for runa in ["wind", "water"]:
 		var o: Vector3 = jugador.global_position
 		var g := Combate3D.invocar_loberno(maqueta, jugador, lanzador, o + Vector3.RIGHT * 5.6)
@@ -67,3 +71,4 @@ func _escenario() -> void:
 		_ok(runa + " cae más lejos sin completar el ataque", g.position.x > x + 0.25 and g._salto_y < 0.02 and g._salto.aciertos == 0)
 		g.retirar()
 		await avanzar(4)
+	balance.LOBERNO_VENDIDO = vendido_antes

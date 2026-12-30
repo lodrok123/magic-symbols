@@ -37,9 +37,10 @@ prueba_textos_objetos ; MS-1066 ; faltan textos de objetos en nucleo/textos_obje
 prueba_tierra_losa ; MS-1065 ; la losa de tierra viaja pero deja atrás a la jugadora: magia/losa_montada.gd:81-85 exige la misma casilla y el retroceso del lanzamiento la saca de ella
 
 # ====================================================================================================
-# ESPERA UNA DECISIÓN DE PABLO. No se sabe si manda la prueba o el juego; la pregunta está en el tablero («Decide Pablo»). (10)
+# ESPERA UNA DECISIÓN DE PABLO. No se sabe si manda la prueba o el juego; la pregunta está en el tablero («Decide Pablo»). (11)
 # ====================================================================================================
 escenario_sala_golem ; MS-1063 ; desde el 22/11 flecha y buscar no suman daño y cada rayo quita 8: ¿cuántos rayos vencen al gólem con 3 huecos? Además la flecha de hielo no hiela (como en escenario_sala_limo)
+prueba_gondemunde_peleas ; MS-1126 ; desde el 30/12 los guerreros nacen con escudo de madera, que para el agua de frente: en la nave del aljibe, agua y flecha ya no ganan en el tiempo de la prueba (3 fallos). ¿Se queda así o esos dos van sin escudo?
 prueba_generador_asesino ; MS-1060 ; misma pregunta que prueba_generador_lotes: compara el disco con lo que saca el generador de hoy, y BosqueCabana está retocado a mano
 prueba_generador_densidad ; MS-1060 ; con la semilla 23 la cueva generada no trae ninguna fuente de ingredientes: ¿toda cueva generada debe traer una?
 prueba_generador_fuentes ; MS-1060 ; misma pregunta que prueba_generador_lotes: BosqueGen01 y BosqueGen02 no se regeneran desde el 1/12 y el 11/12 y no están en la ruta

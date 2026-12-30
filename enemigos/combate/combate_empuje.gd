@@ -14,7 +14,8 @@ func receta() -> Dictionary:
 		return {}
 	var r: Dictionary = {"id": "limo" if lesma else pj.id, "casa": casa, "nombre_nodo": String(name), "nombre": nombre, "debil": debil, "resiste": resiste, "fijo": fijo, "quieto": quieto,
 		"premia_tinta": premia_tinta, "suelta_recogibles": suelta_recogibles, "puestos_disparo": puestos_disparo.duplicate(), "puesto_cubierto": puesto_cubierto, "arde_siempre": arde_siempre,
-		"escudo": escudo != null and is_instance_valid(escudo), "coraza": coraza.material if coraza != null and is_instance_valid(coraza) else ""}
+		"escudo": escudo != null and is_instance_valid(escudo), "escudo_material": escudo.material if escudo != null and is_instance_valid(escudo) else "",
+		"coraza": coraza.material if coraza != null and is_instance_valid(coraza) else ""}
 	var guion: Script = get_script()
 	if self is Limo3D:
 		r["clase"] = "limo"
@@ -95,7 +96,7 @@ static func recrear(r: Dictionary, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz
 		c.arde_siempre = true
 		c.quemando = ARDE_SIEMPRE_MIN_S
 	if bool(r["escudo"]):
-		Escudo3D.equipar(c)
+		Escudo3D.equipar(c, true, String(r.get("escudo_material", Escudo3D.MATERIAL_MADERA)))      # 30/12: el de metal vuelve de metal
 	if String(r["coraza"]) != "":
 		CorazaElemento3D.equipar(c, String(r["coraza"]))
 	PlayLog.event("enemigo_repuesto", {"nombre": c.nombre, "clase": String(r["clase"])})

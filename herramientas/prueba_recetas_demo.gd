@@ -42,6 +42,8 @@ var _hechos: Dictionary = {}                         ## "elemento receta" -> Hec
 func _initialize() -> void:
 	await process_frame
 	var inicio: int = Time.get_ticks_msec()
+	# 30/12: R3 (`AGUA_VALE`) viene encendida y cambia solo el daño del agua; la foto es la de antes (la tabla nueva del agua la mira `prueba_dano_tinta`). Si se regenera la foto, quitar esto.
+	load("res://nucleo/balance_combate.gd").AGUA_VALE = false
 	for e in ELEMENTOS:
 		_runas[e] = load("res://nucleo/%s_rune.tres" % e) as RuneData
 		_nombres[e] = Objetos.elemento_de(_runas[e] as RuneData)

@@ -143,7 +143,7 @@ func _escenario() -> void:
 	var antes_fla: bool = Combate3D.FLANQUEO_REAL
 	var antes_cub: bool = Combate3D.CUBRE_ARQUERO
 	var antes_max: int = CoordinadorEncuentro.MAX_ATACANTES
-	_ok("0 los tres interruptores vienen apagados de serie", not antes_emb and not antes_fla and not antes_cub)
+	_ok("0 los tres interruptores vienen encendidos de serie (30/12)", antes_emb and antes_fla and antes_cub)
 	Combate3D.FLANQUEO_REAL = false
 	Combate3D.CUBRE_ARQUERO = false
 	await _caso_apagada()

@@ -66,8 +66,11 @@ func _probar() -> void:
 	combate._dt_anim = Combate3D.LOCO_CAMBIO_MIN         # 11/12: el filtro de locomoción confirma el clip nuevo tras LOCO_CAMBIO_MIN s de pedirlo igual
 	combate._animar()
 	combate._animar()
-	comprobar(despues.animacion_actual == "walk02" and despues.arbol().rechazos == 0, "acercamiento usa Walk002 en el grafo reducido")
-	comprobar(absf(despues.velocidad_animacion() - Combate3D.PASO_GOBLIN) < 0.001, "ritmo de acercamiento acompaña el avance físico")
+	# 30/12/2026: Walk002 es un andar de espaldas (zancada −0,386 por ciclo, `medir_patinaje_goblin`): persiguiendo con él los pies iban al revés que el cuerpo. Ahora se acerca a la misma
+	# velocidad (la de `walk02`, 0,31 u/s) con el clip de andar hacia delante, y el clip va a lo que avanza el cuerpo.
+	comprobar(despues.animacion_actual == "walk" and despues.arbol().rechazos == 0, "acercamiento anda hacia delante (clip walk) en el grafo reducido")
+	var pies_u_s: float = float(Combate3D.ZANCADA_GOBLIN.goblin_warrior_chibi.walk) * despues.velocidad_animacion() / despues.duracion("walk")
+	comprobar(absf(pies_u_s - combate._v_avance) < 0.03 * combate._v_avance, "ritmo de acercamiento acompaña el avance físico (pies %.3f u/s, cuerpo %.3f u/s)" % [pies_u_s, combate._v_avance])
 	combate.free()
 	var posicion_correcta := false
 	for pieza in despues._equipo:

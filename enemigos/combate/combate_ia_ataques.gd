@@ -314,9 +314,8 @@ func _ia_arquero(delta: float, vel: float) -> void:
 		if not _mover_paso(-mirada * _v_avance * delta):
 			moviendo = 0
 			if dist <= RANGO_ATAQUE:
-				# 27/12/2026: con el `_carga = 0` de arriba la carga del golpe nunca llegaba a PREPARAR_GOLPE (acorralado, no pegaba jamás). Con HUIDA o ESCAPE se conserva; apagadas, como estaba.
-				if _tactica != null and _tactica.acorralado_pega():
-					_carga = carga_previa
+				# 30/12/2026: con el `_carga = 0` de arriba la carga del golpe nunca llegaba a PREPARAR_GOLPE (acorralado, no pegaba jamás). Se conserva siempre, con la IA nueva o sin ella.
+				_carga = carga_previa
 				_atacar(delta)      # acorralado: pega con el arco
 	else:
 		moviendo = 0

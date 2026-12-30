@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## 27/12/2026 · PtHazCorto, el nivel de prueba del haz corto con daño sostenido: carga, tiene sus cinco guerreros y su arquero (sin escudos ni corazas) repartidos en cuatro zonas y sus cuatro
+## 27/12/2026 · PtHazCorto, el nivel de prueba del haz corto con daño sostenido: carga, tiene sus cinco guerreros y su arquero (guerreros con escudo de madera desde el 30/12, sin corazas) repartidos en cuatro zonas y sus cuatro
 ## antorchas de la primera, los dos interruptores están encendidos dentro y como estaban al salir, Alt+F10 alterna SOLO el haz y al empezar no hay ningún goblin despierto.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_pt_haz_corto.gd
 
@@ -63,9 +63,12 @@ func _escenario() -> void:
 			otros += 1
 	_ok("2 cinco guerreros y un arquero: %d y %d (otros %d)" % [guerreros.size(), arqueros.size(), otros], guerreros.size() == 5 and arqueros.size() == 1 and otros == 0)
 	var limpios: bool = true
-	for g in guerreros + arqueros:
+	for g in guerreros:
+		var e: Escudo3D = (g as Combate3D).escudo
+		limpios = limpios and e != null and e.material == Escudo3D.MATERIAL_MADERA and (g as Combate3D).coraza == null
+	for g in arqueros:
 		limpios = limpios and (g as Combate3D).escudo == null and (g as Combate3D).coraza == null
-	_ok("2 sin escudos ni corazas", limpios)
+	_ok("2 guerreros con escudo de madera (30/12, todo guerrero del mapa), arquero sin escudo, sin corazas", limpios)
 	var zonas: Array = [Rect2i(3, 34, 13, 13), Rect2i(3, 24, 13, 9), Rect2i(3, 14, 13, 9), Rect2i(3, 2, 13, 11)]
 	var esperado: Array = [[0, 0], [1, 0], [3, 0], [1, 1]]
 	for i in range(4):

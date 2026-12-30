@@ -138,6 +138,7 @@ static var CARRERA_GOBLIN: float = 2.1
 
 ## 27/12/2026 (propuesta P1 de `docs/ANALISIS_COMBATE_2026-12-27.md`), APAGADA DE SERIE hasta que Pablo la juegue: el guerrero persigue CORRIENDO (`v_base("run")`, como el resto) y no con el
 ## avance de andar (`walk02`, 0,31 u/s), con el que nunca alcanza a la jugadora.
+## 30/12/2026: Pablo no quiere subirle la velocidad; en su lugar, escudo siempre (`Escudo3D.GUERREROS_SIEMPRE`).
 static var GUERRERO_CORRE: bool = false
 
 ## C3 (28/10): los ataques marcan antes en el suelo la zona que van a golpear (`AvisoAtaque3D`). `static var` para poder apagarlo desde un laboratorio.
@@ -235,7 +236,7 @@ static var RITMO_GOBLIN: float = 0.8
 const ZANCADA_GOBLIN: Dictionary = {
 	"goblin_warrior_chibi": {"walk": 0.467, "run": 0.756, "walk02": 0.378}, # Walk002: ratio medido respecto a Walking (0,820 / 1,014).
 	"goblin_tapadero": {"walk": 0.420, "run": 0.695, "walk02": 0.340},      # 28/12: piernas más cortas que las del guerrero (medidas_zancada_goblin, con el cuerpo definitivo)
-	"goblin_archer_chibi": {"walk": 0.494, "run": 0.786},
+	"goblin_archer_chibi": {"walk": 0.494, "run": 0.786, "walk_back": 0.422},   # 30/12: walk_back (Walk002, anda hacia atrás), herramientas/medir_patinaje_goblin.gd
 	"goblin_hondero": {"walk": 0.479, "run": 0.776},       # 28/12: medidas_zancada_goblin
 	"goblin_asesino": {"walk": 0.540, "run": 0.854},
 	"goblin_chaman": {"walk": 0.431, "run": 0.656},     # 29/10: su `walk` es el «Walking» de Marimanta (el de anciana: 0,2 u/ciclo, no servía para moverse)
@@ -261,7 +262,7 @@ const LOCO_PARADA: float = 0.15
 ## 11/12: histéresis del paso de walk a run (y de vuelta) de un goblin, como fracción de `umbral_correr()`.
 const LOCO_HISTERESIS: float = 0.08
 
-const LOCO_CLIPS: PackedStringArray = ["idle", "walk", "walk02", "run"]
+const LOCO_CLIPS: PackedStringArray = ["idle", "walk", "walk02", "run", "walk_back"]
 
 const CLIP_ANDAR_MAX: float = 2.2               ## 5/12: antes 2,5. Con CARRERA_GOBLIN el clip de correr pediría ×2,31: se limita a ×2,2 (pies ≈ 5 % más lentos que el suelo)
 
@@ -1150,9 +1151,9 @@ const RECOLOCA_VEL: float = 0.55               ## × su velocidad de correr
 
 const RADIO_PROTEGE_CHAMAN: float = 7.0        ## u: con un chamán vivo a esta distancia, se pone entre ella y él
 
-## 27/12/2026 (G2) · el guerrero sin ficha, con cabeza. Los dos APAGADOS de serie: así los niveles ya aprobados no cambian.
-static var FLANQUEO_REAL: bool = false          ## se coloca al lado CONTRARIO de quienes la están atacando (antes: 35° por un lado fijo, y los tres acababan del mismo)
-static var CUBRE_ARQUERO: bool = false          ## con un arquero aliado amenazado, se pone entre ella y él (como ya hacía con el chamán)
+## 27/12/2026 (G2) · el guerrero sin ficha, con cabeza. 30/12/2026 (Pablo: «Sí enciéndela»): los dos ENCENDIDOS de serie.
+static var FLANQUEO_REAL: bool = true           ## se coloca al lado CONTRARIO de quienes la están atacando (antes: 35° por un lado fijo, y los tres acababan del mismo)
+static var CUBRE_ARQUERO: bool = true           ## con un arquero aliado amenazado, se pone entre ella y él (como ya hacía con el chamán)
 const FLANQUEO_TOLERANCIA: float = 12.0         ## grados: a menos de esto de su sitio se queda quieto, mirándola
 const RADIO_PROTEGE_ARQUERO: float = 6.0        ## u: hasta dónde se siente responsable de un arquero
 const ARQUERO_AMENAZADO: float = 3.5            ## u: el arquero está en apuros con ella así de cerca

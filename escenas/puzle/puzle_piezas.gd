@@ -922,6 +922,10 @@ func _crear_goblin(pz: Pieza) -> void:
 	if bool(pz.p.get("ardiendo", false)):
 		gg.arde_siempre = true
 		gg.quemando = Combate3D.ARDE_SIEMPRE_MIN_S
+	# 30/12: el goblin de PIEZA es de puzle: sin escudo salvo que su línea lo pida (`escudo=madera|metal`).
+	var escudo_g2: String = String(pz.p.get("escudo", "no"))
+	if escudo_g2 != "no":
+		Escudo3D.equipar(gg, true, escudo_g2)
 	gg.name = pz.id
 	pz.nodo = gg
 

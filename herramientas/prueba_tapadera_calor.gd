@@ -19,6 +19,12 @@ func _escenario() -> void:
 				if String(n).to_lower().contains(String(c).to_lower()):
 					choques.append("%s ⊃ %s" % [n, c])
 	_ok("0 los clips nuevos no se confunden con los roles de Pj3D", choques.is_empty(), str(choques))
+	# 30/12: el chorro mantenido viene de serie y con él un haz suelto ya calienta; aquí se mide el metal con el haz de antes (el mantenido lo mide `prueba_haz_mantenido`).
+	var mantenido_antes: bool = Hechizo.HAZ_MANTENIDO
+	Hechizo.HAZ_MANTENIDO = false
+	# El caso 2 tira a tres casillas: con el haz de 2 (de serie desde el 29/12) no llega al de detrás ni a la tapadera del suelo.
+	var corto_antes: bool = Hechizo.HAZ_CORTO
+	Hechizo.HAZ_CORTO = false
 	await _no_calientan()
 	await _haz_sostenido()
 	await _agua()
@@ -26,6 +32,8 @@ func _escenario() -> void:
 	await _otros()
 	await _pulido()
 	await _nubes()
+	Hechizo.HAZ_MANTENIDO = mantenido_antes
+	Hechizo.HAZ_CORTO = corto_antes
 	if _dichos < 72:
 		_ok("la prueba ha llegado al final", false, "solo %d comprobaciones" % _dichos)
 

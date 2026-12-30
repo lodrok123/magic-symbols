@@ -1,6 +1,6 @@
 extends Node
 ## 27/12/2026 · EL INTERRUPTOR DEL NIVEL DE PRUEBA PtBalance. Los seis interruptores del balance (nucleo/balance_combate.gd, R1 a R5) y el guerrero que corre (`Combate3D.GUERRERO_CORRE`)
-## vienen apagados de serie; este nodo los ENCIENDE mientras el nivel está cargado y al salir los deja como estaban. Alt+F3 alterna los siete: «de ahora» y «de antes»; un rótulo abajo a la
+## se encienden aquí mientras el nivel está cargado (desde el 30/12 los seis ya vienen encendidos de serie; el guerrero que corre, no) y al salir los deja como estaban. Alt+F3 alterna los siete: «de ahora» y «de antes»; un rótulo abajo a la
 ## izquierda dice cuál se está jugando. No toca el haz corto. Los avisos de R6 no tienen interruptor: se ven en los dos.
 ## F3 sola es de laboratorio (panel de luz de la maqueta): aquí el evento se da por gestionado antes de que llegue.
 

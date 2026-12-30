@@ -28,6 +28,11 @@ func _escenario() -> void:
 	_jugador.position = Vector3(1.5 * S, Terreno3D.alto_suelo, 9.5 * S)
 	_jugador.pj = Pj3D.new()
 	_mundo.add_child(_jugador.pj)
+	# 30/12: AVANZA_CUBIERTO y el chorro mantenido vienen de serie; aquí se mide el goblin PLANTADO que aguanta y el haz suelto de antes (lo nuevo: `prueba_escudo_avanza` y `prueba_haz_mantenido`).
+	var avanza_antes: bool = Escudo3D.AVANZA_CUBIERTO
+	var mantenido_antes: bool = Hechizo.HAZ_MANTENIDO
+	Escudo3D.AVANZA_CUBIERTO = false
+	Hechizo.HAZ_MANTENIDO = false
 	await _clips()
 	await _golpes()
 	await _aguanta()
@@ -37,6 +42,8 @@ func _escenario() -> void:
 	_jugador.free()
 	await process_frame
 	await _de_verdad()
+	Escudo3D.AVANZA_CUBIERTO = avanza_antes
+	Hechizo.HAZ_MANTENIDO = mantenido_antes
 	if _dichos < 60:
 		_ok("la prueba ha llegado al final", false, "solo %d comprobaciones" % _dichos)
 

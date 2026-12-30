@@ -105,7 +105,7 @@ static func montar(p_mundo: Node3D) -> Jugador3D:
 		if (g as Pj3D).id == Gatopedro3D.ID_MODELO:
 			Gatopedro3D.equipar_gatopedro(g as Pj3D, p_mundo, j, l)      # el lince enemigo huye en vez de atacar
 		else:
-			Combate3D.equipar(g as Pj3D, p_mundo, j, l)
+			Escudo3D.de_serie(Combate3D.equipar(g as Pj3D, p_mundo, j, l))      # 30/12: los guerreros del mapa nacen con escudo (`Escudo3D.GUERREROS_SIEMPRE`)
 	# C2 (28/10): las reacciones de combo contra enemigos devuelven tinta (`TintaReaccion`, cuelga del Mundo3D de la maqueta)
 	TintaReaccion.conectar(p_mundo.get("_mundo") as Mundo3D, j.tinta)
 	Estadisticas.conectar(p_mundo.get("_mundo") as Mundo3D, j, l)      # tercera tanda A3: enemigos, hechizos, daño, oro, muertes y cofres

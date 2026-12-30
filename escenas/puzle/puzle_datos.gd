@@ -364,7 +364,7 @@ const CLAVES: Dictionary = {
 	"sal": {"forma": "s:cuenco|ranura", "dir": "s:n|e|s|o"},
 	"jaula": {"dir": "s:n|e|s|o"},
 	"goblin_escudo": {"quieto": "b", "material": "s:madera|metal", "caliente": "b"},      # 27/12: `material=metal` = espadachín con la tapadera (no arde) · `caliente=si` = la tapadera nace y se mantiene al rojo
-	"goblin": {"quieto": "b", "ardiendo": "b", "arquero": "b"},      # 8/12: goblin guerrero plano; `ardiendo=si` nace ardiendo (Combate3D.arde_siempre) · 27/12: `arquero=si` = el arquero
+	"goblin": {"quieto": "b", "ardiendo": "b", "arquero": "b", "escudo": "s:no|madera|metal"},      # 8/12: goblin guerrero plano; `ardiendo=si` nace ardiendo (Combate3D.arde_siempre) · 27/12: `arquero=si` = el arquero · 30/12: `escudo=` (de serie NO: es pieza de puzle, no sigue a `GUERREROS_SIEMPRE`)
 	"hondero": {"quieto": "b", "puestos": "celdas"},      # 28/12: goblin hondero (enemigos/hondero_ia.gd); `puestos=` las casillas desde las que tira, con su cobertura debajo
 	# B1 de PLAN_COMBATE (22/11): guerrero con coraza de elemento (`CorazaElemento3D`); de serie, de barro (la rompe la tierra).
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
