@@ -19,7 +19,7 @@ const METIDO: float = 0.03                ## u: lo mínimo que la cara queda den
 const PLIEGUE: float = 0.30               ## u de fondo de los pliegues
 const TROZO: int = 12                     ## casillas de lado de cada malla (para no dibujar la cueva entera)
 const ROCAS: Array = ["lost_totemrock_a", "lost_stonearray_c"]      ## las piezas sueltas de las paredes
-const COLOR_ROCA: Color = Color(0.60, 0.57, 0.53)      ## el gris de la roca (el concepto); más claro = muros más claros
+const COLOR_ROCA: Color = Color(0.62, 0.56, 0.48)      ## gris tostado: la roca de las láminas 31, 37 y 38 de Terra-Fina.pdf; más claro = muros más claros
 const CAPA_MUROS: int = 5                 ## la de piloto_cueva_v1.gd (luz de contorno)
 
 var mapa: PackedStringArray

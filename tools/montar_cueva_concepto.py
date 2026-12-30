@@ -95,6 +95,11 @@ COLGANTES = [(27, 109), (26, 34)]
 ROSTRO = (24, 44, 31, 47)
 ROSTRO_CARA = (26, 27, 28)                    # columnas que ocupa el rostro en la pared norte
 MURO_ROTO = ["ss_wall_dmg_02", "ss_wall_dmg_03", "ss_wall_dmg_04"]
+TALLAS = ["calca_trisquel", "calca_hexapetala", "calca_triquetra", "calca_rueda", "calca_espiral"]
+SALIDA = [("troncos_apilados", 17, 21, 20, 0.5, -0.6), ("ramas_suelo", 14, 21, 40, -0.4, -0.6), ("ramas_suelo", 16, 21, 200, 0.3, -0.7), ("tronco_seco", 14, 21, 70, -0.7, 0.2),
+	("ramas_suelo", 14, 18, 90, -0.7, 0.6), ("ramas_suelo", 16, 18, 300, 0.7, 0.6),
+	("helechos_cueva", 13, 17, 30, -0.6, 0.4), ("helechos_cueva", 17, 16, 160, 0.7, 0.0), ("helechos_cueva", 12, 15, 250, -0.7, 0.3), ("helechos_cueva", 16, 14, 80, 0.4, -0.4),
+	("musgo_suelo", 13, 16, 0, 0.2, 0.3), ("musgo_suelo", 15, 14, 120, 0.5, 0.2), ("musgo_suelo", 16, 17, 210, 0.0, 0.0), ("musgo_suelo", 14, 17, 45, 0.3, 0.2)]
 CARAS = {"n": (0, -1, 0), "s": (0, 1, 180), "o": (-1, 0, 90), "e": (1, 0, 270)}      # hacia el muro y giro de la pieza
 
 
@@ -320,7 +325,7 @@ def ruinas(filas, lineas):
 	res.append("; -- túnel deteriorado: restos de galería solo por el camino principal --\n")
 	ruta = camino(filas)
 	pasos = [c for c in ruta if (m(c[0] - 1, c[1]) and m(c[0] + 1, c[1])) or (m(c[0], c[1] - 1) and m(c[0], c[1] + 1))]
-	portales = 0
+	portales = tallas = 0
 	for x, y in pasos:
 		for cara in "noe":                    # la del sur no se ve: queda de espaldas a la cámara
 			dx, dy, _ = CARAS[cara]
@@ -339,6 +344,25 @@ def ruinas(filas, lineas):
 			res.append("; atrezo %s %d %d dx=-0.75 dz=-0.84 sin_cuerpo=si\n" % ("ss_pillar_04" if entero else "ss_pillar_03", x + 1, y + 1))
 			if entero:
 				res.append("; atrezo ss_arch_01 %d %d dz=-0.84 dy=1.78 sin_cuerpo=si\n" % (x, y + 1))
+			# fachada de los custodios (lámina 37 de Terra-Fina.pdf): muro de obra a los lados, con su talla, antorchas y un círculo grabado delante
+			for lado in (-1, 1):
+				for k in (1, 2):
+					c = (x + lado * k, y + 1)
+					if m(*c) or not m(c[0], c[1] - 1) or c in ocupadas:
+						break
+					res.append(forro(c[0], c[1], "n", "ss_wall_04" if k == 1 or entero else "ss_wall_dmg_02"))
+					if k == 1 and (x, y + 1) not in SALIDAS_BUENAS:
+						res.append("; antorcha pared %d %d giro=0 dx=0.00 dz=-0.97\n" % c)
+					if k == 2:
+						res.append("; atrezo %s %d %d dz=-1.0\n" % (TALLAS[tallas % len(TALLAS)] + "_muro", c[0], c[1]))
+						tallas += 1
+			if not m(x, y + 2) and (x, y + 2) not in ocupadas:
+				res.append("; atrezo %s_suelo %d %d\n" % (TALLAS[portales % len(TALLAS)], x, y + 2))
+	res.append("; -- la salida: leña seca y ramas donde se levanta el Xigantón, y verde donde llega el aire de fuera --\n")
+	for pieza, x, y, giro, dx, dz in SALIDA:
+		if m(x, y) or (x, y) in ocupadas:
+			sys.exit("El vestido de la salida en %d,%d no cabe: hay que recolocarlo." % (x, y))
+		res.append("; atrezo %s %d %d giro=%d dx=%.2f dz=%.2f sin_cuerpo=si\n" % (pieza, x, y, giro, dx, dz))
 	print("ruinas: %d pasos, %d portales" % (len(pasos), portales))
 	return res
 

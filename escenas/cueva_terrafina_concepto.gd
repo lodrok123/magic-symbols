@@ -26,7 +26,7 @@ const SALAS_TF: Array = [
 ]
 const HITOS_TF: Array = [["mina", "frente", ""], ["boca", "raiz", "barrido"], ["cristales", "cristales", ""]]
 const RECORRIDO_TF: Array = ["mina"]
-const POZOS_TF: Array = [[25.0, 113.0, 1.5]]
+const POZOS_TF: Array = [[25.0, 113.0, 1.5], [15.0, 16.0, 1.4]]      ## el segundo: la luz de fuera, en la salida (lámina 38 de Terra-Fina.pdf)
 const SUELO_TF: Dictionary = {
 	"ZONAS_HUMEDAS": [
 		[Vector2(19.9, 109.9), Vector2(1.7, 0.9), 0.0, ["lost_fern_a", "helechos_cueva", "lost_wallgrassclump_a", "lost_smallmushrooms_a"]],

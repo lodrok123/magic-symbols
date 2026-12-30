@@ -509,12 +509,31 @@
 ; atrezo ss_pillar_04 21 109 dx=0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_pillar_04 23 109 dx=-0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_arch_01 22 109 dz=-0.84 dy=1.78 sin_cuerpo=si
+; atrezo ss_wall_04 21 108 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; antorcha pared 21 109 giro=0 dx=0.00 dz=-0.97
+; atrezo ss_wall_04 20 108 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo calca_trisquel_muro 20 109 dz=-1.0
+; atrezo ss_wall_04 23 108 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; antorcha pared 23 109 giro=0 dx=0.00 dz=-0.97
+; atrezo ss_wall_04 24 108 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo calca_hexapetala_muro 24 109 dz=-1.0
+; atrezo calca_hexapetala_suelo 22 110
 ; atrezo ss_pillar_04 22 100 dx=0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_pillar_04 24 100 dx=-0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_arch_01 23 100 dz=-0.84 dy=1.78 sin_cuerpo=si
+; atrezo ss_wall_04 22 99 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; antorcha pared 22 100 giro=0 dx=0.00 dz=-0.97
+; atrezo ss_wall_04 24 99 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; antorcha pared 24 100 giro=0 dx=0.00 dz=-0.97
+; atrezo calca_triquetra_suelo 23 101
 ; atrezo ss_wall_dmg_03 27 90 giro=90 dx=1.02 dz=0.00 dy=-0.27 sin_cuerpo=si
 ; atrezo ss_pillar_04 27 91 dx=0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_pillar_03 29 91 dx=-0.75 dz=-0.84 sin_cuerpo=si
+; atrezo ss_wall_04 27 90 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo ss_wall_dmg_02 26 90 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo calca_triquetra_muro 26 91 dz=-1.0
+; atrezo ss_wall_04 29 90 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo calca_rueda_suelo 28 92
 ; atrezo ss_wall_04 28 83 giro=270 dx=-1.02 dz=0.00 dy=-0.27 sin_cuerpo=si
 ; atrezo ss_wall_dmg_02 26 82 giro=90 dx=1.02 dz=0.00 dy=-0.27 sin_cuerpo=si
 ; atrezo ss_rubble_02 27 82 giro=253 dx=-0.85 dz=0.44 escala=0.70 sin_cuerpo=si
@@ -529,6 +548,14 @@
 ; atrezo ss_pillar_04 23 77 dx=0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_pillar_04 25 77 dx=-0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_arch_01 24 77 dz=-0.84 dy=1.78 sin_cuerpo=si
+; atrezo ss_wall_04 23 76 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; antorcha pared 23 77 giro=0 dx=0.00 dz=-0.97
+; atrezo ss_wall_04 22 76 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo calca_rueda_muro 22 77 dz=-1.0
+; atrezo ss_wall_04 25 76 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; antorcha pared 25 77 giro=0 dx=0.00 dz=-0.97
+; atrezo ss_wall_04 26 76 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo calca_espiral_muro 26 77 dz=-1.0
 ; atrezo ss_wall_dmg_02 25 75 giro=270 dx=-1.02 dz=0.00 dy=-0.82 sin_cuerpo=si
 ; atrezo ss_rubble_01 24 75 giro=327 dx=0.85 dz=0.22 escala=0.70 sin_cuerpo=si
 ; atrezo ss_wall_dmg_04 13 68 giro=90 dx=1.02 dz=0.00 dy=-0.52 sin_cuerpo=si
@@ -548,11 +575,17 @@
 ; atrezo ss_pillar_04 13 57 dx=0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_pillar_04 15 57 dx=-0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_arch_01 14 57 dz=-0.84 dy=1.78 sin_cuerpo=si
+; atrezo ss_wall_04 13 56 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo ss_wall_04 15 56 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo calca_trisquel_suelo 14 58
 ; atrezo ss_wall_dmg_03 17 48 giro=90 dx=1.02 dz=0.00 dy=-0.27 sin_cuerpo=si
 ; atrezo ss_rubble_01 18 48 giro=58 dx=-0.85 dz=-0.03 escala=0.70 sin_cuerpo=si
 ; atrezo ss_wall_dmg_04 19 48 giro=270 dx=-1.02 dz=0.00 dy=-0.52 sin_cuerpo=si
 ; atrezo ss_pillar_04 17 49 dx=0.75 dz=-0.84 sin_cuerpo=si
 ; atrezo ss_pillar_03 19 49 dx=-0.75 dz=-0.84 sin_cuerpo=si
+; atrezo ss_wall_04 17 48 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo ss_wall_04 19 48 giro=0 dx=0.00 dz=1.02 dy=-0.02 sin_cuerpo=si
+; atrezo calca_hexapetala_suelo 18 50
 ; atrezo ss_wall_dmg_02 23 43 giro=90 dx=1.02 dz=0.00 dy=-0.82 sin_cuerpo=si
 ; atrezo ss_rubble_02 24 43 giro=343 dx=-0.85 dz=-0.38 escala=0.70 sin_cuerpo=si
 ; atrezo ss_wall_dmg_04 25 43 giro=270 dx=-1.02 dz=0.00 dy=-0.02 sin_cuerpo=si
@@ -568,3 +601,18 @@
 ; atrezo ss_wall_dmg_02 25 37 giro=270 dx=-1.02 dz=0.00 dy=-0.27 sin_cuerpo=si
 ; atrezo ss_wall_dmg_02 22 30 giro=90 dx=1.02 dz=0.00 dy=-0.52 sin_cuerpo=si
 ; atrezo ss_wall_dmg_03 24 30 giro=270 dx=-1.02 dz=0.00 dy=-0.52 sin_cuerpo=si
+; -- la salida: leña seca y ramas donde se levanta el Xigantón, y verde donde llega el aire de fuera --
+; atrezo troncos_apilados 17 21 giro=20 dx=0.50 dz=-0.60 sin_cuerpo=si
+; atrezo ramas_suelo 14 21 giro=40 dx=-0.40 dz=-0.60 sin_cuerpo=si
+; atrezo ramas_suelo 16 21 giro=200 dx=0.30 dz=-0.70 sin_cuerpo=si
+; atrezo tronco_seco 14 21 giro=70 dx=-0.70 dz=0.20 sin_cuerpo=si
+; atrezo ramas_suelo 14 18 giro=90 dx=-0.70 dz=0.60 sin_cuerpo=si
+; atrezo ramas_suelo 16 18 giro=300 dx=0.70 dz=0.60 sin_cuerpo=si
+; atrezo helechos_cueva 13 17 giro=30 dx=-0.60 dz=0.40 sin_cuerpo=si
+; atrezo helechos_cueva 17 16 giro=160 dx=0.70 dz=0.00 sin_cuerpo=si
+; atrezo helechos_cueva 12 15 giro=250 dx=-0.70 dz=0.30 sin_cuerpo=si
+; atrezo helechos_cueva 16 14 giro=80 dx=0.40 dz=-0.40 sin_cuerpo=si
+; atrezo musgo_suelo 13 16 giro=0 dx=0.20 dz=0.30 sin_cuerpo=si
+; atrezo musgo_suelo 15 14 giro=120 dx=0.50 dz=0.20 sin_cuerpo=si
+; atrezo musgo_suelo 16 17 giro=210 dx=0.00 dz=0.00 sin_cuerpo=si
+; atrezo musgo_suelo 14 17 giro=45 dx=0.30 dz=0.20 sin_cuerpo=si
