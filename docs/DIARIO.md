@@ -20010,3 +20010,14 @@ Pablo: «Hago los cinco en orden, con los valores por defecto y sin push». Y so
 - **Por qué así:** Gondemunde no tiene zonas con nombre y sus mapas no se tocan: las salas salen del plano de letras, cortando en rejas, puertas y pasos de una casilla. En registros anteriores, lo que no se apuntaba sale como «no se sabe».
 - **Pruebas:** 0 fallos en `prueba_registro_metricas` (17), `prueba_metricas_salas.py`, `prueba_metricas_logro.py` y `prueba_compila`. Ajenos: `prueba_capas` da 1 (`cueva_terrafina_concepto.gd` depende de `laboratorios/`) y `prueba_cast_fase_a` da 1, que ya estaba en rojo en este diario; no se ha comparado sin estos cambios.
 - **SIN una partida jugada con los eventos nuevos.** Lo flojo: tiempos de ±2 s; una sala sin señal de cierre en el mapa nunca sale como abandonada; acabar la partida dentro de una sala sin resolver cuenta como abandono; si se mata el juego se pierden la última zona y el libro abierto. `metricas/` no va en git.
+
+## 30/12/2026 · Primer tramo automático: de «Nueva partida» a la puerta del Bosque 01 (Entrega I, I-6)
+
+Pablo, sobre los jefes en el recorrido: «Protegida medimso en playtest».
+
+- **Qué hace:** `herramientas/recorrido_ruta_tramo1.gd` pulsa «Nueva partida» en el menú y juega la cueva con teclas, ratón y hechizos: vagoneta, haz, raíces, braseros, muro, Xigantón, cofre y salida. No pone posición, flags, glifos ni puertas. Guarda en `user://recorrido_ruta/tramo1.json`, vuelve a entrar con «Continuar» y comprueba que sigue todo. Lo común a los tramos siguientes está en `base_recorrido_ruta.gd` (`arrancar_desde`).
+- **Límites:** la vida está protegida en los combates y se imprime la que habría perdido; la página del libro se escribe con `place_sigil`, no dibujando los trazos.
+- **Por qué así:** Pablo está ajustando la cueva. Las posiciones salen del id de cada pieza, el camino se busca y se recalcula, y no depende de qué enemigos hay. Si falta una pieza, el fallo dice cuál.
+- **Medido:** 275 s de juego (unos 3 min y medio de reloj). Xigantón, 72,5 s de pelea. Vida que habría perdido: 135 de 100, así que sin protección este jugador automático muere; no esquiva, y eso no dice si el combate es justo.
+- **Pruebas:** pasa dos veces seguidas con 0 fallos (15 comprobaciones); `prueba_compila`, 0.
+- **Sin comprobar:** la retícula de la cámara A con el ratón capturado, y la rama de «un enemigo estorba», que no llegó a actuar. Hay que repetirlo cuando Pablo cierre la cueva: los puestos de tiro a las raíces dan por hecha su disposición de hoy.
