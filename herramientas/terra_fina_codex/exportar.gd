@@ -40,6 +40,9 @@ var _cuenta: Dictionary = {"plaza": 0, "fondo": 0, "fuera": 0}
 
 func exportar(app: Object, world: Node3D) -> void:
 	_app = app
+	if OS.has_environment("TF_SOLO_INTERIOR"):
+		exportar_interior(app)
+		return
 	for nombre in ["plaza", "fondo"]:
 		var r := Node3D.new()
 		r.name = "Mourindade" + String(nombre).capitalize()

@@ -33,11 +33,14 @@ func _escenario() -> void:
 			triangulos += m.mesh.get_faces().size() / 3
 	_ok("2 la sala cuelga y tiene geometría", triangulos > 10000, "%d triángulos" % triangulos)
 
+	_comprobar_cama()
+
 	await _andar(0.0, 0.0, 8.0)
 	_ok("3 anda hasta el centro de la sala", _en_maqueta().distance_to(Vector2.ZERO) < 0.4, str(_en_maqueta()))
 	await _andar(0.0, -2.0, 8.0)
 	await _andar(-4.0, -2.0, 5.0)
-	_ok("4 la cama la para", _en_maqueta().x > -2.72, str(_en_maqueta()))
+	# Llega hasta el costado de la cama (x = -2,47 en la sala) y se queda fuera.
+	_ok("4 la cama la para", _en_maqueta().x > -2.47 and _en_maqueta().x < -1.6, str(_en_maqueta()))
 	_poner(0.8, 1.5)
 	await _andar(4.0, 1.5, 4.0)
 	_ok("4 la mesa la para", _en_maqueta().x < 2.17, str(_en_maqueta()))
@@ -76,6 +79,43 @@ func _escenario() -> void:
 	_ok("7 se aparece delante de la Casa de Mid", _en_maqueta().distance_to(Vector2(-11.45, -9.3)) < 0.3, str(_en_maqueta()))
 	await avanzar_s(1.0)
 	_ok("7 no rebota dentro", _nivel() == "TerraFinaPlaza")
+
+
+## La cama de Meshy: está, con la misma escala en los tres ejes, mide de largo lo que dice el guion y apoya en la tarima.
+func _comprobar_cama() -> void:
+	var cama := maqueta.find_child("CamaMoura", true, false) as Node3D
+	_ok("8 está la cama de Meshy", cama != null)
+	if cama == null:
+		return
+	var escala := cama.global_transform.basis.get_scale()
+	_ok("8 su escala es la misma en los tres ejes", absf(escala.x - escala.y) < 0.001 and absf(escala.x - escala.z) < 0.001, str(escala))
+	var caja := _caja_mundo(cama)
+	var largo: float = (maqueta.get_script() as Script).get_script_constant_map()["CAMA_LARGO_U"]
+	_ok("8 mide de largo CAMA_LARGO_U (±2 %)", absf(caja.size.z - largo) < largo * 0.02, "%.3f de %.3f u; ancho %.3f, alto %.3f" % [caja.size.z, largo, caja.size.x, caja.size.y])
+	var suelo := _tarima_en(Vector3(caja.get_center().x, caja.position.y, caja.end.z - 0.15))
+	_ok("8 apoya en la tarima, ni hundida ni flotando", absf(caja.position.y - suelo) < 0.01, "cama %.4f, tarima %.4f" % [caja.position.y, suelo])
+
+
+func _caja_mundo(nodo: Node3D) -> AABB:
+	var caja := AABB()
+	for m: MeshInstance3D in nodo.find_children("*", "MeshInstance3D", true, false):
+		var c := m.global_transform * m.mesh.get_aabb()
+		caja = c if caja.size == Vector3.ZERO else caja.merge(c)
+	return caja
+
+
+## La cara más alta de la sala (sin la cama) justo debajo de `p`, mirando desde un palmo por encima.
+func _tarima_en(p: Vector3) -> float:
+	var sala := maqueta.find_child("CasaMid", true, false)
+	var alto := -INF
+	for m: MeshInstance3D in sala.find_children("*", "MeshInstance3D", true, false):
+		var caras := m.mesh.get_faces()
+		var t := m.global_transform
+		for i in range(0, caras.size(), 3):
+			var golpe: Variant = Geometry3D.ray_intersects_triangle(Vector3(p.x, p.y + 0.08, p.z), Vector3.DOWN, t * caras[i], t * caras[i + 1], t * caras[i + 2])
+			if golpe != null:
+				alto = maxf(alto, (golpe as Vector3).y)
+	return alto
 
 
 func _salida_a(destino: String) -> bool:

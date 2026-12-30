@@ -20,6 +20,9 @@ En `arte/terra_fina_pueblo/`:
 
 | `casa_mid_interior.scn` | la Casa de Mid por dentro (puerta 29), mallas sueltas y sus luces | sin caja; fuera, el suelo negro de 120 u |
 
+La cama de bloques de la maqueta no se exporta: `terra_fina_casa_mid.gd` pone la de Meshy (`hogar/cama_moura.gltf`), de `CAMA_LARGO_U` de largo.
+Para regenerar solo la casa, sin reescribir las escenas de la plaza: `exportar.py --solo-interior`.
+
 Las dos galerías altas quedan fuera. El talud al sur de la plaza se siembra en `exportar.gd` (`SUR_PIEZAS`) con piezas de la maqueta. Las mallas grandes se reparten triángulo a triángulo entre las dos cajas.
 La raíz se monta a **escala uniforme 1/1,65** (Mid mide 1,65 en la maqueta y 1,0 en el juego).
 

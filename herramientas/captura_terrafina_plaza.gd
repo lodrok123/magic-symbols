@@ -64,6 +64,8 @@ func _escenario() -> void:
 	await _foto("7_casa_mid_entrada")
 	await _ir(Vector2(0.2, -2.2))
 	await _foto("8_casa_mid_fondo")
+	await _ir(Vector2(-2.0, -1.4))
+	await _foto("10_casa_mid_cama")
 	await _ir(Vector2(0.0, 2.8))
 	await _viajar(KEY_S, "TerraFinaPlaza")
 	await _foto("9_plaza_al_salir")

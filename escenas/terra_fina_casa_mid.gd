@@ -3,6 +3,7 @@ extends "res://presentacion/camara_perspectiva_3d.gd"
 ## Escena: escenas/PrototipoTerraFinaCasaMid.tscn. Se entra andando desde la plaza (tools\probar_terrafina_plaza.cmd).
 ##
 ##   · lo que se ve = arte/terra_fina_pueblo/casa_mid_interior.scn, que escribe herramientas/terra_fina_codex/exportar.py;
+##   · la cama      = la de Meshy (arte/terra_fina_pueblo/hogar/), en el sitio de la de bloques, que no se exporta;
 ##   · paredes      = cajas en la capa de sólidos (paran hechizos) y barreras para la jugadora;
 ##   · muebles      = barreras que solo frenan a la jugadora (`Terreno3D.jambas`).
 ## Las coordenadas de aquí son las de la sala en la maqueta: x de -6 a 6, z de -4,5 (fondo) a 4,6 (puerta).
@@ -10,6 +11,12 @@ extends "res://presentacion/camara_perspectiva_3d.gd"
 const Comun := preload("res://escenas/terra_fina_comun.gd")
 const INTERIOR := "res://arte/terra_fina_pueblo/casa_mid_interior.scn"
 const ESCALA := 1.0 / 1.65
+## La cama de Meshy: largo en unidades del juego (lo que medía la de bloques). El factor sale de aquí y es el mismo en los tres ejes.
+const CAMA := "res://arte/terra_fina_pueblo/hogar/cama_moura.gltf"
+const CAMA_LARGO_U := 2.03
+## Centro de la cama (x, z) en la sala y cara de arriba de la tarima.
+const CAMA_CENTRO := Vector2(-3.926, -2.037)
+const TARIMA := 0.009
 ## El (0, 0) de la sala en el centro de las casillas R (columnas 1-4, filas 1-3).
 const ORIGEN := Vector3(3.0 * S, ALTO, 2.5 * S)
 ## Donde se aparece al entrar de la calle.
@@ -19,7 +26,6 @@ const PUERTA_Z := 3.95
 const PUERTA_ANCHO := 1.0
 ## Muebles: rectángulos (x0, z0, x1, z1).
 const MUEBLES: Array[Vector4] = [
-	Vector4(-5.13, -3.71, -2.72, -0.36),   # cama
 	Vector4(-4.82, -0.13, -3.04, 0.75),    # arcón a los pies
 	Vector4(2.17, 0.88, 5.18, 2.12),       # mesa
 	Vector4(2.45, -4.45, 4.60, -2.45),     # hogar
@@ -49,6 +55,7 @@ func _ready() -> void:
 	_ocultar_dibujo_del_juego()
 	_montar_sala()
 	_cerrar_sala()
+	_montar_cama()
 	var lamina := Comun.lamina_estados(_lado, S, ALTO, Callable())
 	_mat_estados = lamina.material_override
 	add_child(lamina)
@@ -108,10 +115,7 @@ func _cerrar_sala() -> void:
 		_barrera(Vector2(lado * 1.25, 4.62), Vector2(lado * 6.0, 4.62), 0.0)
 	_barrera(Vector2(-1.25, 5.0), Vector2(1.25, 5.0), 0.0)
 	for m: Vector4 in MUEBLES:
-		_barrera(Vector2(m.x, m.y), Vector2(m.z, m.y), 0.0)
-		_barrera(Vector2(m.x, m.w), Vector2(m.z, m.w), 0.0)
-		_barrera(Vector2(m.x, m.y), Vector2(m.x, m.w), 0.0)
-		_barrera(Vector2(m.z, m.y), Vector2(m.z, m.w), 0.0)
+		_cercar(m)
 	for b: Vector3 in BULTOS:
 		_barrera(Vector2(b.x, b.y), Vector2(b.x, b.y), b.z)
 	# Paredes para los hechizos: (centro x, centro z, ancho, fondo en maqueta, alto en el juego).
@@ -119,6 +123,43 @@ func _cerrar_sala() -> void:
 	for lado: float in [-1.0, 1.0]:
 		_pared(lado * 6.2, 0.0, 0.4, 9.2, 1.0)
 		_pared(lado * 3.6, 4.65, 4.8, 0.36, 0.45)
+
+
+## La cama entra a su tamaño (sin estirar), apoyada en la tarima y con el cabecero (−Z del modelo) hacia la pared del fondo.
+## Su huella para la jugadora se mide del propio modelo.
+func _montar_cama() -> void:
+	var cama := (load(CAMA) as PackedScene).instantiate() as Node3D
+	cama.name = "CamaMoura"
+	var caja := _caja_de(cama, Transform3D.IDENTITY)
+	var factor := CAMA_LARGO_U / caja.size.z
+	cama.scale = Vector3.ONE * factor
+	var centro := caja.get_center() * factor
+	cama.position = punto_maqueta(CAMA_CENTRO.x, CAMA_CENTRO.y) - Vector3(centro.x, 0.0, centro.z)
+	cama.position.y = ALTO + TARIMA * ESCALA - caja.position.y * factor
+	add_child(cama)
+	var medio := Vector2(caja.size.x, caja.size.z) * factor * 0.5 / ESCALA
+	_cercar(Vector4(CAMA_CENTRO.x - medio.x, CAMA_CENTRO.y - medio.y, CAMA_CENTRO.x + medio.x, CAMA_CENTRO.y + medio.y))
+
+
+## Caja de las mallas de `nodo`, en las coordenadas de su padre sin la transformación de `nodo`.
+func _caja_de(nodo: Node3D, hasta: Transform3D) -> AABB:
+	var caja := AABB()
+	if nodo is MeshInstance3D:
+		caja = hasta * (nodo as MeshInstance3D).mesh.get_aabb()
+	for hijo in nodo.get_children():
+		if hijo is Node3D:
+			var otra := _caja_de(hijo, hasta * (hijo as Node3D).transform)
+			if otra.size != Vector3.ZERO:
+				caja = otra if caja.size == Vector3.ZERO else caja.merge(otra)
+	return caja
+
+
+## Las cuatro caras de un mueble rectangular (x0, z0, x1, z1).
+func _cercar(m: Vector4) -> void:
+	_barrera(Vector2(m.x, m.y), Vector2(m.z, m.y), 0.0)
+	_barrera(Vector2(m.x, m.w), Vector2(m.z, m.w), 0.0)
+	_barrera(Vector2(m.x, m.y), Vector2(m.x, m.w), 0.0)
+	_barrera(Vector2(m.z, m.y), Vector2(m.z, m.w), 0.0)
 
 
 func _barrera(a: Vector2, b: Vector2, r: float) -> void:

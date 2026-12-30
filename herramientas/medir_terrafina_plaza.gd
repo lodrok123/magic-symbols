@@ -43,11 +43,18 @@ func _medir() -> void:
 		for hijo in root.get_children():
 			if not hijo.is_queued_for_deletion() and "nivel" in hijo:
 				sitio = hijo
-	await create_timer(3.0).timeout
-	var n := Engine.get_frames_drawn()
-	var us := Time.get_ticks_usec()
-	await create_timer(3.0).timeout
-	print("FPS en la casa: %.0f" % (float(Engine.get_frames_drawn() - n) * 1000000.0 / float(Time.get_ticks_usec() - us)))
+	# En la casa, con la cama de Meshy y sin ella, en la misma pasada: la diferencia entre ejecuciones es mayor que la de la cama.
+	var cama := sitio.find_child("CamaMoura", true, false) as Node3D
+	for con_cama: bool in [true, false, true]:
+		if cama != null:
+			cama.visible = con_cama
+		await create_timer(3.0).timeout
+		var n := Engine.get_frames_drawn()
+		var us := Time.get_ticks_usec()
+		await create_timer(4.0).timeout
+		print("FPS en la casa %s: %.0f · llamadas de dibujo %d · triángulos dibujados %d" % ["con cama" if con_cama else "sin cama",
+			float(Engine.get_frames_drawn() - n) * 1000000.0 / float(Time.get_ticks_usec() - us),
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
 	print("OK    medido")
 	print("FALLOS: 0")
 	quit(0)

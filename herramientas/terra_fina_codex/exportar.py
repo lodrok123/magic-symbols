@@ -1,7 +1,7 @@
 """Saca de la maqueta de Codex (valle.gd) la plaza alta de la Mourindade como escenas de Godot.
 
 Cómo se lanza (desde la raíz del repo):
-    python herramientas\\terra_fina_codex\\exportar.py [--valle <ruta a valle.gd>] [--con-ventana]
+    python herramientas\\terra_fina_codex\\exportar.py [--valle <ruta a valle.gd>] [--con-ventana] [--solo-interior]
 
 No modifica nada de la carpeta de Codex: trabaja sobre una copia parcheada de `valle.gd` en una carpeta temporal fuera del repo.
 """
@@ -29,6 +29,9 @@ PARCHES = [
      " _gal_south_vi()\n"
      " for _j in range(start_gal_vi,world.get_child_count()):world.get_child(_j).set_meta(\"galeria_tf\",true)\n"
      " for j in 9:\n"),
+    # 3. La cama de bloques de la casa de Mid no se exporta: el nivel pone la de Meshy (arte/terra_fina_pueblo/hogar/cama_moura.gltf).
+    (" r6_bed(x,-2.037,2.416 if mid_home else 2.826,3.346,dye)\n",
+     " if not (mid_home and OS.has_environment(\"TF_EXPORT\")):r6_bed(x,-2.037,2.416 if mid_home else 2.826,3.346,dye)\n"),
 ]
 
 
@@ -45,6 +48,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--valle", default=str(VALLE_DE_SERIE))
     ap.add_argument("--con-ventana", action="store_true", help="sin --headless, por si algo no se construye sin ventana")
+    ap.add_argument("--solo-interior", action="store_true", help="solo la casa de Mid: deja la plaza y el fondo como están")
     args = ap.parse_args()
 
     valle = Path(args.valle)
@@ -62,6 +66,8 @@ def main() -> int:
         copia = Path(tmp) / "valle_exportar.gd"
         copia.write_text(codigo, encoding="utf-8", newline="\n")
         entorno = dict(os.environ, TF_DIR=str(valle.parent), TF_FAST="1", TF_EXPORT="1")
+        if args.solo_interior:
+            entorno["TF_SOLO_INTERIOR"] = "1"
         orden = [buscar_godot()]
         if not args.con_ventana:
             orden.append("--headless")
