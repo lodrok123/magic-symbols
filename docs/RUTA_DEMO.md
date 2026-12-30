@@ -19,7 +19,7 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 | 5 | `CuevaCanouro`: Cueva del Canouro. `PtCanouroJefe` queda fuera de la ruta | `escenas/CuevaCanouro.tscn` | `a_puesto`, al dejar la carta | `PuestoLeonardo:desde_cueva` → `a_bosque` → `BosqueProto02:desde_puesto` |
 | 6 | `BosqueProto02`, de vuelta: el portón de la muralla | (la de la fila 3) | `a_salida_2`, tras enseñar el grimorio a los guardias | `MonteSumicio:desde_fraga` |
 | 7 | `MonteSumicio`, donde se gana el agua | `escenas/PruebaMonteSumicio.tscn` | `a_gondemunde`, solo con el agua | `Ruinas_01:desde_sumicio` |
-| 8 | `Ruinas_01`: **Gondemunde**, con sus subniveles `GondCasas`, `GondPrision`, `GondTorre` y `GondLadera` (`Niveles.SUBNIVELES`) | `escenas/PruebaRuinas01.tscn` | `a_transito`, el umbral de la Mourindade | En esta build sale el final y no se viaja |
+| 8 | `Ruinas_01`: **Gondemunde**, con sus subniveles `GondCasas`, `GondPrision`, `GondTorre`, `GondLadera` y `GondTerrazas` (`Niveles.SUBNIVELES`) | `escenas/PruebaRuinas01.tscn` | `a_transito`, el umbral de la Mourindade | En esta build sale el final y no se viaja |
 
 - Hay vueltas atrás: de cada bosque al anterior, de Sumicio a Bosque 02 y de Gondemunde a Sumicio (`a_sumicio`).
 - El nivel `TerraFina` (el tutorial del 11/12) está fuera de la ruta. La cueva no tiene salida hacia él.
@@ -50,9 +50,33 @@ La tabla de código es `Niveles.RUTA_DEMO` (`nucleo/niveles.gd`) y manda sobre e
 
 **Solo fuego hasta el Canouro.** El primer libro tiene capacidad para 4 elementos y ningún tope de glifos conocidos (`Lanzador3D.CAPACIDAD_RUTA_DEMO = [4, 0]`); un hechizo admite 6 glifos como máximo. Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`).
 
-**Huecos de glifo:** se empieza con 2 por página y el tercero lo da el cofre del Xigantón, con su ceremonia. Desde el Bosque 01 hay 3 como poco aunque no se abra el cofre (`Mejoras.minimo_huecos_ruta`).
+**Huecos de glifo:** se empieza con 2 por página y el tercero lo suelta el Xigantón al caer (28/12; antes, su cofre). Desde el Bosque 01 hay 3 como poco aunque no se haya recogido (`Mejoras.minimo_huecos_ruta`).
 
 Los puzles que se resuelven antes del Canouro tienen que salir con fuego; lo comprueba `herramientas/prueba_ruta_solo_fuego.gd` con el kit real de la ruta.
+
+## Premios: qué hay en cada nivel
+
+Contado en los mapas el 30/12/2026: **64 cofres** (26 comunes, 16 raros, 16 épicos y 6 legendarios). Lo comprueba `herramientas/prueba_reparto_cofres.gd`; si cambia un cofre, cambian la prueba y esta tabla. El criterio de cada calidad está en `DECISIONES_VIGENTES.md` («Recompensas de la ruta»).
+
+| Nivel | Cofres | C | R | É | L | Lo que se queda para siempre | Recetas |
+|---|---|---|---|---|---|---|---|
+| Cueva de Terra Fina | 7 | 2 | 1 | 3 | 1 | muro; 2 fragmentos de savia; frasco vacío. Aparte: haz (tintero) y tercer hueco (Xigantón) | Bulbo de luz |
+| Bosque 01 | 11 | 5 | 3 | 2 | 1 | rebote; 1 de savia; 1 de tintero | Bomba de resina, Bomba de humo |
+| Bosque 02 | 18 | 8 | 5 | 4 | 1 | buscar; 1 de savia; 1 de tintero; atuendo de lobo; núcleo de eco | Cebo de miel, Poción grande |
+| Bosque 03 | 5 | 1 | 1 | 1 | 2 | suelo; Carga; 1 de savia | Bálsamo protector |
+| Gondemunde · Casas | 8 | 6 | 2 | 0 | 0 | | |
+| Gondemunde · Prisión Moura | 5 | 0 | 3 | 2 | 0 | gema de rocío; gema de resina | Tarro de baba |
+| Gondemunde · Torre de Hedra | 2 | 0 | 0 | 1 | 1 | tierra; 1 de savia | |
+| Gondemunde · Ladera | 6 | 3 | 1 | 2 | 0 | gema de baba; 1 de tintero | |
+| Gondemunde · Terrazas | 2 | 1 | 0 | 1 | 0 | | |
+| **Total** | **64** | **26** | **16** | **16** | **6** | 6 de savia (+40 de vida), 3 de tintero (+20 de tinta), 3 gemas | 7 |
+
+Fuera de esa cuenta, porque no están en un mapa sino en un guion:
+
+- **Cueva del Canouro** (`escenas/canouro_desenlace.gd`): el Brazal del Resguardo y el grimorio.
+- **Monte Sumicio** (`escenas/monte_sumicio_visita.gd`): el sello del agua (cofre legendario), el uniforme (cofre épico) y un ingrediente en el cofre de cada una de las tres pallozas con vecino: baya, seta asada y resina. Marimanta da además un tintero entero (+20 de tinta) por su encargo.
+
+El épico de las terrazas (`cofre_b3`) da solo oro y una poción, y la regla dice que un épico nunca da solo eso: lo decide Pablo.
 
 ## El encargo de Marimanta
 

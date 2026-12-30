@@ -20032,3 +20032,10 @@ Pablo: «Hago los cinco en orden, con los valores por defecto y sin push».
 - **Pruebas:** 0 fallos en `prueba_glifos_ganados` (todas las partes; tras el arreglo se han repetido el acumulado, agua y suelo), `prueba_kit`, `prueba_sumicio_agua`, `prueba_marimanta`, `prueba_recorrido_sumicio` y `prueba_compila`. `prueba_encargo_marimanta`, inestable y en cuarentena (MS-1067), da un error de script y ninguna comprobación rota.
 - **Pasadas con cambios ajenos en la copia:** otra sesión está añadiendo el cofre del pulso en el Bosque 01 (`fr_pulso`) y su caso en esta prueba; eso no va en este commit.
 - **SIN JUGAR.** La prueba coloca a la jugadora junto al premio y quita los enemigos; los cofres de puzle se abren llamando a `abrir()`, no con la E.
+
+## 30/12/2026 · Inventario de premios de la ruta: 64 cofres, contados en los mapas (Entrega I, I-2)
+
+- **Qué cambia:** `docs/RUTA_DEMO.md` lleva la tabla de cofres por nivel y calidad, con glifos, sellos, fragmentos, gemas y recetas. Son 64 (26 comunes, 16 raros, 16 épicos, 6 legendarios): los dos que nadie contaba son los de `GondTerrazas`. Corregido también allí que el tercer hueco lo suelta el Xigantón, no su cofre.
+- **`prueba_reparto_cofres`** cuenta los 9 mapas y falla si aparece un cofre en un nivel de la ruta que no mira. Su regla «ningún épico da solo oro o consumibles» leía una columna que no existe (`tipo`; es `categoria`) y dejaba pasar cualquier poción.
+- **Para Pablo:** con la regla bien leída, el único épico que la incumple es `cofre_b3` de las terrazas (70 de oro y una poción). Sale como AVISO hasta que decida.
+- **Pruebas:** `prueba_reparto_cofres`, 54 bien y ese aviso, con el cofre del pulso que otra sesión está añadiendo (con él son 65 y 7 legendarios). La versión de este commit, con 64, no se ha pasado sola.

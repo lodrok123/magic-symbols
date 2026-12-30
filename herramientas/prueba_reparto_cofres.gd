@@ -1,7 +1,9 @@
 extends "res://herramientas/escenario_base.gd"
 ## 27/12/2026 · EL REPARTO DE PREMIOS DE LOS COFRES DE LA RUTA (docs/PROPUESTA_REPARTO_COFRES_2026-12-27.md, aprobado por Pablo).
-##   1 · los 8 mapas de la ruta con cofres: 62 cofres (uno, común, en la sala opcional cats22 del Bosque 01; otro, raro, en «El cebo»), 25 comunes / 16 raros / 15 épicos / 6 legendarios; lo que dan existe; ningún épico da solo oro o
-##       consumibles; 6 fragmentos de savia y 3 de tintero; el glifo o el sello van solos en su cofre.
+##   1 · los 9 mapas de la ruta con cofres: 64 cofres (uno, común, en la sala opcional cats22 del Bosque 01; otro, raro, en «El cebo»), 26 comunes / 16 raros / 16 épicos / 6 legendarios; lo que dan existe; ningún épico da solo oro o
+##       consumibles (salvo los de `EPICOS_POR_DECIDIR`, que salen como AVISO); 6 fragmentos de savia y 3 de tintero; el glifo o el sello van solos en su cofre.
+##       30/12/2026: entra GondTerrazas (cofre_b2 común y cofre_b3 épico), que no se contaba; y los demás niveles de la build y sus subniveles no pueden tener cofres sin estar en `MAPAS`.
+##       Los premios que Monte Sumicio da por código (escenas/monte_sumicio_visita.gd) no salen de un mapa y no se cuentan aquí.
 ##   2 · las 7 recetas de cofre: su flag es el `abierto=` de un cofre raro y con lo que da ese cofre se hace una vez.
 ##   3 · el muro: fuera del libro de la cueva; en el del Bosque 01 y siguientes. En la cueva de verdad, el cofre del claro lo da, se escribe con sus 2 huecos
 ##       y sigue tras guardar y «Continuar».
@@ -9,8 +11,10 @@ extends "res://herramientas/escenario_base.gd"
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_reparto_cofres.gd
 ## Acaba con «FALLOS: n». Las partidas van a una carpeta de prueba (no toca las ranuras de Pablo).
 
-const MAPAS: Array = ["Cueva_Terrafina", "Bosque01Prototipo01", "BosqueProto02", "PuestoLeonardo", "GondCasas", "GondLadera", "GondPrision", "GondTorre"]
-const CUPO: Dictionary = {"comun": 25, "raro": 16, "epico": 15, "legendario": 6}      ## 28/12: el del Xigantón pasa a épico (el hueco de glifo lo suelta él); un raro nuevo, el de «El cebo», y un común, el de cats22 (Bosque 01)
+const MAPAS: Array = ["Cueva_Terrafina", "Bosque01Prototipo01", "BosqueProto02", "PuestoLeonardo", "GondCasas", "GondLadera", "GondPrision", "GondTorre", "GondTerrazas"]
+const CUPO: Dictionary = {"comun": 26, "raro": 16, "epico": 16, "legendario": 6}      ## 28/12: el del Xigantón pasa a épico (el hueco de glifo lo suelta él); un raro nuevo, el de «El cebo», y un común, el de cats22 (Bosque 01). 30/12: +1 común y +1 épico, los dos de GondTerrazas
+## 30/12/2026: épicos que incumplen la regla y esperan decisión de Pablo («mapa/id»): AVISO, no fallo. Si uno deja de incumplirla (o desaparece), la prueba falla para que se quite de aquí.
+const EPICOS_POR_DECIDIR: Array = ["GondTerrazas/cofre_b3"]      # solo da oro y una poción
 const RECETAS_DE_COFRE: Array = ["pocion_grande", "balsamo_protector", "bulbo_luz", "bomba_resina", "bomba_humo", "tarro_baba", "cebo_miel"]
 const CARPETA: String = "user://prueba_reparto_cofres/"
 const S_COFRE: float = 25.0
@@ -24,6 +28,7 @@ func _escenario() -> void:
 	Partida.ruta_flags_v1 = CARPETA + "flags.json"
 	Partida.ruta_misiones_v1 = CARPETA + "misiones.json"
 	_reparto()
+	_sin_cofres_fuera()
 	_recetas()
 	_gemas()
 	_libro_de_la_ruta()
@@ -79,18 +84,56 @@ func _reparto() -> void:
 					savia += int(it["n"])
 				elif que == "fragmento_tintero":
 					tintero += int(it["n"])
-				if String(BD.objeto(que).get("tipo", "")) != "consumible" and not Objetos.es_lanzable(que):
+				if String(BD.objeto(que).get("categoria", "")) != "consumible" and not Objetos.es_lanzable(que):      # 30/12: era «tipo», columna que no existe: un consumible pasaba por premio que dura
 					algo_que_dura = true
 			if calidad == "epico" and not algo_que_dura:
 				epicos_flojos.append("%s/%s" % [mapa, pz.id])
 			if (String(pz.p.get("glifo", "")) != "" or String(pz.p.get("sello", "")) != "") and not da.is_empty():
 				glifos_con_mas.append("%s/%s" % [mapa, pz.id])
-	_ok("1 la ruta tiene 62 cofres en sus 8 mapas", n == 62, str(n))
-	_ok("1 cupo 25 común / 16 raro / 15 épico / 6 legendario", calidades == CUPO, str(calidades))
+	_ok("1 la ruta tiene 64 cofres en sus 9 mapas", n == 64, str(n))
+	_ok("1 cupo 26 común / 16 raro / 16 épico / 6 legendario", calidades == CUPO, str(calidades))
 	_ok("1 todo lo que dan existe", no_existen.is_empty(), str(no_existen))
-	_ok("1 ningún épico da solo oro o consumibles", epicos_flojos.is_empty(), str(epicos_flojos))
+	for id in EPICOS_POR_DECIDIR:
+		if epicos_flojos.has(id):
+			epicos_flojos.erase(id)
+			_aviso("1 épico que da solo oro o consumibles, pendiente de que Pablo decida", id)
+		else:
+			_ok("1 %s ya no incumple la regla: quítalo de EPICOS_POR_DECIDIR" % id, false)
+	_ok("1 ningún otro épico da solo oro o consumibles", epicos_flojos.is_empty(), str(epicos_flojos))
 	_ok("1 6 fragmentos de savia y 3 de tintero", savia == 6 and tintero == 3, "savia %d · tintero %d" % [savia, tintero])
 	_ok("1 un glifo o un sello va solo en su cofre", glifos_con_mas.is_empty(), str(glifos_con_mas))
+
+
+## 30/12/2026: un cofre en un mapa que la prueba no mira no se contaría. Se recorren los niveles de la ruta hasta el final de la build y todos los subniveles.
+func _sin_cofres_fuera() -> void:
+	var niveles: Array = [String(Niveles.RUTA_DEMO[0][0])]
+	for t in Niveles.RUTA_DEMO:
+		if niveles.has(HiloDemo.FIN_DE_LA_BUILD):
+			break
+		var destino: String = String(t[2]).get_slice(Niveles.SEPARADOR, 0)
+		if not niveles.has(destino):
+			niveles.append(destino)
+	_ok("1b la ruta llega hasta el final de la build (%s)" % HiloDemo.FIN_DE_LA_BUILD, niveles.has(HiloDemo.FIN_DE_LA_BUILD), str(niveles))
+	for s in Niveles.SUBNIVELES:
+		if not niveles.has(s):
+			niveles.append(s)
+	var sin_mapa: Array = []
+	var con_cofre: Array = []
+	var mirados: Array = []
+	for nivel in niveles:
+		if MAPAS.has(nivel):
+			continue
+		var ruta: String = HorneadorNivel.ruta_mapa(String(nivel))
+		var texto: String = FileAccess.get_file_as_string(ruta) if ruta != "" else ""
+		if texto == "":
+			sin_mapa.append(nivel)
+			continue
+		mirados.append(nivel)
+		for pz in Puzle3D.parsear(texto)["piezas"]:
+			if String(pz.tipo) == "cofre":
+				con_cofre.append("%s/%s" % [nivel, pz.id])
+	_ok("1b los niveles fuera de MAPAS se pueden leer", sin_mapa.is_empty(), "sin mapa: %s · mirados: %s" % [str(sin_mapa), str(mirados)])
+	_ok("1b ninguno de ellos tiene un cofre en su mapa", con_cofre.is_empty(), str(con_cofre))
 
 
 ## Las gemas: la lista que usa `Partida` para devolverlas al cargar tiene que ser la de los cofres que de verdad las dan.
