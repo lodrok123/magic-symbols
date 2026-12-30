@@ -20000,3 +20000,13 @@ Pablo: «Es por control he intentado usarlo y no es facil propon una solucion o 
 - **Uso real, 21 partidas de Pablo en el portátil (24 al 30/12):** 374 lanzamientos; flecha en el 48 % y haz en el 36 %. De 133 haces, 2 sostenidos. Diez lanzamientos con solo Carga, Pulso o Buscar (caen en su casilla, MS-1020) y tres de Muro + Suelo (el Muro no cuenta, MS-1018). Muchas eran salas de prueba.
 - **Gondemunde con el chorro mantenido:** 0 fallos en `pila_rajada`, `haz_mantenido` y `calor_contacto`. `ruinas01_recorrido -- A` pasa Las tres pilas y falla después, en la cañería, porque el Pulso ya no llega con el Bosque 01 (cambio sin commit de otra sesión). `-- T`, SIN RESULTADO: se quedó al entrar en la torre con el equipo cargado; hay que repetirlo.
 - Sin cambios de código en este commit.
+
+## 30/12/2026 · El resumen de una partida dice qué pasó en cada sala (Entrega I, I-7)
+
+Pablo: «Hago los cinco en orden, con los valores por defecto y sin push». Y sobre las pistas: «No, de cara al juego no debe haber pistas […] Medimos el tiempo».
+
+- **Qué cambia en el juego:** solo lo que se apunta. Evento `libro` (segundos y páginas) al cerrarlo; la última zona sale con `fin: true` al irse; `nivel_info` lleva la versión, los cofres del mapa, los ya abiertos y si la partida la lleva una prueba (`PlayLog3D.es_prueba`; los `jugar_*.gd` no cuentan como prueba, los juega Pablo).
+- **Qué cambia en `metricas_partida.py`:** por sala, tiempo, primer intento, hechizos, reintentos, vueltas y si el puzle se resolvió o se abandonó; por nivel, cofres abiertos e ignorados, libro y retrocesos. Una fila por nivel y partida en `metricas/historial.csv`. Sin argumento coge la última partida jugada y salta las de prueba.
+- **Por qué así:** Gondemunde no tiene zonas con nombre y sus mapas no se tocan: las salas salen del plano de letras, cortando en rejas, puertas y pasos de una casilla. En registros anteriores, lo que no se apuntaba sale como «no se sabe».
+- **Pruebas:** 0 fallos en `prueba_registro_metricas` (17), `prueba_metricas_salas.py`, `prueba_metricas_logro.py` y `prueba_compila`. Ajenos: `prueba_capas` da 1 (`cueva_terrafina_concepto.gd` depende de `laboratorios/`) y `prueba_cast_fase_a` da 1, que ya estaba en rojo en este diario; no se ha comparado sin estos cambios.
+- **SIN una partida jugada con los eventos nuevos.** Lo flojo: tiempos de ±2 s; una sala sin señal de cierre en el mapa nunca sale como abandonada; acabar la partida dentro de una sala sin resolver cuenta como abandono; si se mata el juego se pierden la última zona y el libro abierto. `metricas/` no va en git.

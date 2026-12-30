@@ -149,6 +149,8 @@ static func libro_cerrado() -> void:
 	if cambiadas > 0:
 		_sumar_libro("paginas_reescritas", cambiadas)
 		_sumar_libro("seg_dibujando", seg)
+	# 30/12/2026 (I-7): al diario, para el resumen de la partida; sale una sola vez porque `_t_libro_ms` ya está a -1.
+	PlayLog.event("libro", {"segundos": snappedf(seg, 0.1), "paginas": cambiadas})
 
 
 ## Cuántas páginas tienen otra receta (elemento, elemento2 o glifos) entre dos listas como `Repertoire.paginas`. Una página que aparece o desaparece cuenta si no está vacía.

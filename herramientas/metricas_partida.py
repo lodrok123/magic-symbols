@@ -4,6 +4,8 @@ Lee un diario de PlayLog (user://playtest_logs/run_*.jsonl) y escribe un resumen
 tiempos por zona, flags conseguidas (cofres, puzles, jefes) y cuándo, hechizos por receta, fallos al lanzar,
 daño recibido y de quién, muertes, enemigos caídos y los ATASCOS (ratos largos en poco sitio sin conseguir nada,
 o la misma receta lanzada muchas veces seguidas sin resultado).
+30/12/2026 (I-7): además, por SALA (zona con nombre del mapa o isla de su plano de letras) el tiempo, el primer intento, los puzles abandonados y los
+reintentos; por nivel los cofres ignorados, los retrocesos y el tiempo con el libro; y una fila por nivel y partida en metricas/historial.csv.
 22/12/2026 (playtest, regla 3): y CÓMO se resolvió cada sala de puzle (evento `puzle_logro`), con una tabla final por nivel. La idea es PROBABLE:
 sale de lo que pasó en los PREVIO_S segundos anteriores, y esos hechos van al lado. Se compara con las «; prueba solucion» de la plantilla de la sala.
 
@@ -14,6 +16,7 @@ sale de lo que pasó en los PREVIO_S segundos anteriores, y esos hechos van al l
 Escribe el resumen en Documents/magic-symbols/metricas/<run>.md y lo imprime.
 """
 import collections
+import csv
 import glob
 import json
 import os
@@ -30,6 +33,12 @@ PREVIO_S = 15.0          # 22/12/2026: segundos anteriores a un `puzle_logro` qu
 MARGEN_S = 0.1           # lo que se apunta en el mismo fotograma que el logro puede ir justo detrás
 CATALOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generador_mapas", "catalogo")
 MAPAS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mundo", "datos_nivel", "mapas")
+NIVELES_GD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "nucleo", "niveles.gd")
+VISITA_MIN_S = 4.0       # 30/12/2026: menos que dos muestras de `pos` es rozar el borde de una sala, no volver a ella
+INTENTOS = ("cast", "golpe", "cogible_lanzar", "cogible_soltar", "lanzable", "barril_rueda")
+COLUMNAS = ["partida", "fecha", "commit", "nivel", "segundos", "muertes", "daño", "hechizos", "segundos de libro", "salas resueltas",
+    "abandonadas", "reintentos", "cofres abiertos", "cofres ignorados", "retrocesos"]
+NO_SE = "no se sabe"
 GLIFOS = {"linea_x": "haz", "linea": "haz", "linea_z": "muro"}      # ᛁ es dos glifos según la orientación (Grimorio, 10/12)
 # Señales de `puzle_logro` que cierran una sala. `paso_puzle` es «vas bien»; `cofre_abierto` solo cuenta si nada más la cerró (cofre tras un obstáculo).
 CIERRAN = ("puzle_resuelto", "puerta_abierta", "cofre_aparece")
@@ -61,6 +70,8 @@ def ultima_jugada():
     for p in reversed(partidas()):
         with open(p, encoding="utf-8", errors="replace") as f:
             txt = f.read()
+        if '"prueba":true' in txt:      # 30/12/2026: la escribió una prueba automática, no Pablo
+            continue
         if '"evento":"pos"' in txt and '"evento":"cast"' in txt:
             return p
     return None
@@ -218,7 +229,7 @@ def plantilla_en_mapa(nivel, prefijo):
         return ""
     with open(ruta, encoding="utf-8") as f:
         for linea in f:
-            m = re.match(r";\s*(?:pieza|puzle)\s+%s_.*\.(gs_\w+)\." % re.escape(prefijo), linea)
+            m = re.match(r";\s*(?:pieza|puzle)\s+%s_.*\.(g[a-z]_\w+)\." % re.escape(prefijo), linea)
             if m:
                 return m.group(1)
     return ""
@@ -408,11 +419,384 @@ def tabla_transiciones(ev):
     return out + [""]
 
 
+def antes_de_cargar(ev):
+    """Los eventos de un tramo hasta que se carga o reinicia: desde ese `inicio_partida` el reloj vuelve a 0."""
+    for i, e in enumerate(ev):
+        if i and e.get("evento") == "inicio_partida":
+            return ev[:i]
+    return ev
+
+
+def datos_de_niveles(ruta=NIVELES_GD):
+    """De nucleo/niveles.gd, para no copiar la ruta a mano: (vueltas permitidas {(de, a)}, {subnivel: su nivel}, {nivel: nombre visible})."""
+    with open(ruta, encoding="utf-8") as f:
+        txt = f.read()
+    def bloque(nombre, cierre):
+        m = re.search(r"const %s[^=]*=\s*[\[{](.*?)%s" % (nombre, cierre), txt, re.S)
+        return m.group(1) if m else ""
+    vistos, vueltas = set(), set()
+    for de, a in re.findall(r'\[\s*"(\w+)"\s*,\s*"\w+"\s*,\s*"(\w+):\w+"\s*\]', bloque("RUTA_DEMO", r"\n\]")):
+        vistos.add(de)
+        if a in vistos:
+            vueltas.add((de, a))
+        vistos.add(a)
+    subs = dict(re.findall(r'"(\w+)"\s*:\s*"(\w+)"', bloque("SUBNIVELES", r"\}")))
+    nombres = dict(re.findall(r'"(\w+)"\s*:\s*"([^"]+)"', bloque("NOMBRES_VISIBLES", r"\n\}")))
+    return vueltas, subs, nombres
+
+
+class Plano:
+    """Las salas de un nivel. Con zonas `nombre=` en el mapa, esas (van en el campo `zona` de cada evento). Sin ellas, las islas del plano de letras:
+    casillas no `#` unidas, cortando en rejas (`R`), puertas y pasos de una casilla. Sin piezas de sala (`cat…`), el nivel entero es una sala."""
+
+    def __init__(self, nivel, visible, carpeta=MAPAS):
+        self.visible = visible
+        self.zonas, self.celda_sala, self.piezas, self.puzles, self.sala_de_cat = set(), {}, {}, set(), {}
+        self.rotulos, self.cierres = {}, collections.defaultdict(set)      # sala -> flags del mapa que la dan por hecha
+        self._rects = []                                                   # zonas en su orden: (rect, nombre o "")
+        ruta = os.path.join(carpeta, nivel + ".txt")
+        lineas = []
+        if re.fullmatch(r"\w+", nivel) and os.path.isfile(ruta):
+            with open(ruta, encoding="utf-8") as f:
+                lineas = f.read().split("\n")
+        letras = [l for l in lineas if l.strip() and not l.startswith(";")]
+        puertas, titulos, puzles_mapa, flags_pieza, cabecera = set(), {}, [], {}, ""
+        for l in lineas:
+            m = re.match(r";\s*zona\s+(\d+),(\d+)\.\.(\d+),(\d+)\s+\S+(.*)", l)
+            if m:
+                n = re.search(r"\s(?:nombre|id)=(\w+)", m.group(5))
+                nombre = n.group(1) if n else ""
+                self._rects.append((tuple(int(v) for v in m.groups()[:4]), nombre))
+                if nombre:
+                    self.zonas.add(nombre)
+                    r = re.search(r"\s(?:rotulo|titulo)=(\S+)", m.group(5))
+                    if r:
+                        self.rotulos[nombre] = r.group(1).replace("_", " ")
+            m = re.match(r";\s*pieza\s+(\w+)\s+(\w+)\s+(\d+)\s*,?\s*(\d+)(.*)", l)
+            if m:
+                self.piezas[m.group(1)] = (m.group(2), int(m.group(3)), int(m.group(4)))
+                cat = re.match(r"(cats?\d+)_", m.group(1))
+                if cat and cabecera:
+                    titulos.setdefault(cat.group(1), cabecera)
+                flags_pieza[m.group(1)] = re.findall(r"\b(?:abierto|flag)=([\w.]+)", m.group(5))
+                if m.group(2) in ("puerta", "reja"):
+                    puertas.add((int(m.group(3)), int(m.group(4))))
+            m = re.match(r";\s*puzle\s+\S+\s+(.*)", l)
+            if m:
+                puzles_mapa.append(m.group(1))
+            if re.match(r";\s*-{3,}", l):
+                m = re.match(r";\s*-{3,}\s*(.+?)\s*\(g[a-z]_\w+\)", l)
+                cabecera = m.group(1).capitalize() if m else ""
+        if not self.zonas:
+            self._islas(nivel, letras, puertas, titulos)
+        # Qué cierra cada sala: el `abierto=`/`flag=` de sus piezas y los `flag.poner` de los `; puzle` que disparan ellas. Sin nada de eso, no hay forma de saber si se hizo.
+        con_cierre = set()
+        for i, flags in flags_pieza.items():
+            s = self.sala_de_pieza(i)
+            if s:
+                self.cierres[s] |= set(flags)
+                if flags or self.piezas[i][0] in ("cofre", "puerta"):
+                    con_cierre.add(s)
+        for p in puzles_mapa:
+            for i in re.findall(r"\b(\w+)\.\w+", p.split("hace=")[0]):
+                s = self.sala_de_pieza(i)
+                if s:
+                    self.cierres[s] |= set(re.findall(r"flag\.poner\(([\w.]+)\)", p))
+                    con_cierre.add(s)
+        if self.zonas:
+            candidatas = {z for z in self.zonas if z.startswith("pz_")}
+        else:      # en las islas, las salas de plantilla; las que tienen vigía son de combate
+            candidatas = set(self.sala_de_cat.values()) - {self.sala_de_pieza(i) for i, p in self.piezas.items() if p[0] == "vigia"}
+        self.puzles = candidatas & con_cierre
+
+    def _islas(self, nivel, letras, puertas, titulos):
+        def muro(x, y):
+            return y < 0 or y >= len(letras) or x < 0 or x >= len(letras[y]) or letras[y][x] == "#"
+        libres = {(x, y) for y, fila in enumerate(letras) for x, c in enumerate(fila)
+            if c not in "#R" and (x, y) not in puertas and not (muro(x - 1, y) and muro(x + 1, y)) and not (muro(x, y - 1) and muro(x, y + 1))}
+        islas = []
+        while libres:
+            pila = [libres.pop()]
+            isla = set(pila)
+            while pila:
+                x, y = pila.pop()
+                for d in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if d in libres:
+                        libres.remove(d)
+                        isla.add(d)
+                        pila.append(d)
+            if len(isla) > 3:
+                islas.append(isla)
+        claves = []
+        for isla in islas:
+            cats = collections.Counter()
+            for i, (_, x, y) in self.piezas.items():
+                m = re.match(r"(cats?\d+)_", i)
+                if m and (x, y) in isla:
+                    cats[m.group(1)] += 1
+            claves.append(cats.most_common(1)[0][0] if cats else "")
+        for isla, cat in zip(islas, claves):
+            if cat:
+                plantilla = plantilla_en_mapa(nivel, cat)
+                nombre = titulos.get(cat) or ("pz_" + plantilla if plantilla else "sala " + cat)
+                self.sala_de_cat[cat] = nombre
+            else:
+                nombre = "pasillos y galería" if any(claves) else self.visible
+            for c in isla:
+                self.celda_sala[c] = nombre
+
+    def etiqueta(self, sala):
+        return "%s (%s)" % (sala, self.rotulos[sala]) if sala in self.rotulos else sala
+
+    def sala(self, e):
+        """La sala de un evento con `celda` o `zona`. None = no se sabe (una casilla de paso: se sigue en la de antes)."""
+        if self.zonas:
+            z = e.get("zona", "")
+            return z if z in self.zonas else "pasillos"
+        c = e.get("celda")
+        if not c:
+            return None
+        return self.celda_sala.get((c[0], c[1])) if self.celda_sala else self.visible      # sin plano: el nivel entero
+
+    def es_pasillo(self, sala):
+        return sala.startswith("pasillos")
+
+    def sala_de_pieza(self, pieza):
+        """La sala donde está una pieza del mapa (para saber qué sala cerró un `puzle_logro`)."""
+        p = self.piezas.get(pieza)
+        if p is None:
+            return None
+        if not self.zonas:      # por su prefijo: el cofre suele estar en un nicho tras su reja, fuera de la isla
+            cat = re.match(r"(cats?\d+)_", pieza)
+            return self.sala_de_cat.get(cat.group(1) if cat else "") or self.celda_sala.get((p[1], p[2]))
+        for (x0, y0, x1, y1), nombre in reversed(self._rects):      # manda la última zona declarada, como en Zonas3D
+            if x0 <= p[1] <= x1 and y0 <= p[2] <= y1:
+                return nombre or None
+        return None
+
+
+def salas_del_tramo(t, plano):
+    """(salas, orden de visitas). Cada sala: segundos, casts, segundos dentro hasta el primer cast (None = ninguno), intentos, muertes, reapariciones,
+    combates repuestos y retrocesos. El tiempo entre dos `pos` es de la sala de la primera (incluye libro y pausa)."""
+    salas = {}
+    def de(n):
+        return salas.setdefault(n, {"seg": 0.0, "casts": 0, "primero": None, "intentos": 0, "muertes": 0, "reintentos": 0, "repuestos": 0, "vueltas": 0})
+    ev = antes_de_cargar(t["ev"])
+    if not any(e.get("evento") == "pos" for e in ev):
+        return {}, []
+    actual, desde, muerte_en, anterior_t = None, None, None, t["info"].get("t", ev[0].get("t", 0))
+    orden = []      # [sala, segundos] sin pasillos
+    def cerrar_hasta(hasta):
+        nonlocal anterior_t
+        if actual is not None and hasta > anterior_t:
+            de(actual)["seg"] += hasta - anterior_t
+            if orden and orden[-1][0] == actual:
+                orden[-1][1] += hasta - anterior_t
+            anterior_t = hasta
+    for e in ev:
+        k = e.get("evento")
+        if k == "pos" or (plano.zonas and k in ("cast",)):
+            s = plano.sala(e)
+            if s is not None and s != actual:
+                if actual is None:
+                    actual = s
+                    de(s)
+                    if not plano.es_pasillo(s):
+                        orden.append([s, 0.0])
+                    cerrar_hasta(e["t"])
+                else:
+                    cerrar_hasta(e["t"])
+                    actual = s
+                    de(s)
+                    if not plano.es_pasillo(s) and (not orden or orden[-1][0] != s):
+                        orden.append([s, 0.0])
+        if k == "transicion":
+            cerrar_hasta(e["t"])
+            break
+        if actual is None:
+            continue
+        if k in INTENTOS:
+            de(actual)["intentos"] += 1
+        if k == "cast":
+            d = de(actual)
+            d["casts"] += 1
+            if d["primero"] is None:
+                d["primero"] = d["seg"] + max(e["t"] - anterior_t, 0.0)
+        elif k == "muerte":
+            muerte_en = actual
+            de(actual)["muertes"] += 1
+        elif k == "reaparece":
+            de(muerte_en or actual)["reintentos"] += 1
+        elif k == "encuentro_reiniciado":
+            de(muerte_en or actual)["repuestos"] += 1
+    else:
+        cerrar_hasta(ev[-1]["t"])
+    vistas, previa = set(), None
+    for s, seg in orden:
+        if seg < VISITA_MIN_S or s == previa:
+            continue
+        if s in vistas:
+            de(s)["vueltas"] += 1
+        vistas.add(s)
+        previa = s
+    return salas, orden
+
+
+def resueltas_en(filas, ev, plano):
+    """Las salas (con el nombre del plano) que un `puzle_logro` cerró."""
+    logros = {(e.get("pieza"), e.get("senal")): e for e in ev if e.get("evento") == "puzle_logro"}
+    out = set()
+    for f in filas:
+        e = logros.get((f["pieza"], f["senal"]), {})
+        s = plano.sala_de_pieza(f["pieza"])
+        if s is None and str(e.get("sala", "")) in plano.zonas:
+            s = e["sala"]
+        out.add(s or f["sala"])
+    return out
+
+
+def por_niveles(ev, carpeta=MAPAS):
+    """{nivel: cifras de todas sus visitas juntas}, en el orden en que se pisaron."""
+    vueltas, subs, visibles = datos_de_niveles()
+    out, planos, permitidas = {}, {}, set()
+    lista = tramos(ev)
+    for n, t in enumerate(lista):
+        nivel = t["nivel"]
+        if nivel not in planos:
+            planos[nivel] = Plano(nivel, visibles.get(nivel, nivel.replace("_", " ")), carpeta)
+        plano = planos[nivel]
+        info = t["info"]
+        d = out.setdefault(nivel, {"seg": 0.0, "muertes": 0, "dano": 0.0, "hechizos": 0, "libro": 0.0, "paginas": 0, "con_libro": False,
+            "salas": {}, "resueltas": set(), "cofres": None, "ya": None, "abiertos": set(), "retrocesos_nivel": 0, "recargas": 0,
+            "commit": "", "plano": plano})
+        e_t = antes_de_cargar(t["ev"])
+        if e_t:
+            d["seg"] += max(e_t[-1].get("t", 0) - info.get("t", e_t[0].get("t", 0)), 0.0)
+        d["commit"] = d["commit"] or info.get("version", "")
+        d["con_libro"] = d["con_libro"] or "version" in info
+        if d["cofres"] is None and "cofres" in info:
+            d["cofres"], d["ya"] = set(info["cofres"]), set(info.get("cofres_abiertos", []))
+        for e in e_t:
+            k = e.get("evento")
+            if k == "muerte":
+                d["muertes"] += 1
+            elif k == "dano_jugador":
+                d["dano"] += float(e.get("cantidad", 0))
+            elif k == "cast":
+                d["hechizos"] += 1
+            elif k == "libro":
+                d["libro"] += float(e.get("segundos", 0))
+                d["paginas"] += int(e.get("paginas", 0))
+                d["con_libro"] = True
+            elif k == "flag" and e.get("valor") not in (False, None):
+                d["abiertos"].add(e.get("nombre"))
+            elif k == "cofre_abierto":
+                d["abiertos"].add(e.get("cofre"))
+            elif k == "transicion":
+                a, desde = e.get("a"), e.get("de")
+                pisados = {x["nivel"] for x in lista[:n + 1]}
+                if a in pisados and subs.get(a, a) != subs.get(desde, desde):
+                    if (desde, a) in vueltas and (desde, a) not in permitidas:
+                        permitidas.add((desde, a))      # la vuelta que pide la ruta, una vez
+                    else:
+                        out[a]["retrocesos_nivel"] += 1
+        salas, _ = salas_del_tramo(t, plano)
+        for s, v in salas.items():
+            acc = d["salas"].get(s)
+            if acc is None:
+                d["salas"][s] = dict(v)
+                continue
+            if acc["primero"] is None and v["primero"] is not None:
+                acc["primero"] = acc["seg"] + v["primero"]
+            for c in ("seg", "casts", "intentos", "muertes", "reintentos", "repuestos", "vueltas"):
+                acc[c] += v[c]
+        filas = salas_resueltas(t["ev"])[0]
+        d["resueltas"] |= resueltas_en(filas, t["ev"], plano)
+        # Cargar o reiniciar: un `inicio_partida` al final del tramo y el mismo nivel a continuación.
+        if n + 1 < len(lista) and lista[n + 1]["nivel"] == nivel and len(e_t) < len(t["ev"]):
+            d["recargas"] += 1
+    for nivel, d in out.items():
+        plano = d["plano"]
+        d["resueltas"] |= {sala for sala, flags in plano.cierres.items() if sala in plano.puzles and flags & d["abiertos"]}
+        if plano.puzles:      # solo salas de puzle: una puerta suelta de un pasillo no es otra sala
+            d["resueltas"] &= plano.puzles
+        d["abandonadas"] = sorted(s for s, v in d["salas"].items() if s in d["plano"].puzles and v["intentos"] and s not in d["resueltas"])
+        d["reintentos"] = sum(v["reintentos"] for v in d["salas"].values()) + d["recargas"]
+        d["retrocesos"] = sum(v["vueltas"] for v in d["salas"].values()) + d["retrocesos_nivel"]
+        if d["cofres"] is not None:
+            d["cofres_abiertos"] = len((d["abiertos"] & d["cofres"]) - d["ya"])
+            d["cofres_ignorados"] = len(d["cofres"] - d["ya"] - d["abiertos"])
+        else:      # registro viejo: lo abierto sale de las flags que el mapa dice que son de cofre; lo ignorado no se puede saber
+            del_mapa = flags_de_cofre(nivel, carpeta)
+            d["cofres_abiertos"] = len(d["abiertos"] & del_mapa) if del_mapa else NO_SE
+            d["cofres_ignorados"] = NO_SE
+    return out
+
+
+def flags_de_cofre(nivel, carpeta=MAPAS):
+    ruta = os.path.join(carpeta, nivel + ".txt")
+    if not re.fullmatch(r"\w+", nivel) or not os.path.isfile(ruta):
+        return set()
+    with open(ruta, encoding="utf-8") as f:
+        return set(re.findall(r"^;\s*pieza\s+\S+\s+cofre\s.*?\babierto=([\w.]+)", f.read(), re.M))
+
+
+def tabla_de_salas(d):
+    L = ["| Sala | Tiempo | Primer intento | Hechizos | Reintentos | Vueltas | Puzle |", "|---|---|---|---|---|---|---|"]
+    for s, v in sorted(d["salas"].items(), key=lambda kv: -kv[1]["seg"]):
+        puzle = "resuelto" if s in d["resueltas"] else ("**abandonado**" if s in d["abandonadas"] else ("sin intentar" if s in d["plano"].puzles else "—"))
+        rein = str(v["reintentos"]) + (" (%d combates repuestos)" % v["repuestos"] if v["repuestos"] else "")
+        L.append("| %s | %s | %s | %d | %s | %d | %s |" % (d["plano"].etiqueta(s), mmss(v["seg"]), mmss(v["primero"]) if v["primero"] is not None else "—",
+            v["casts"], rein, v["vueltas"], puzle))
+    return L
+
+
+def resumen_por_nivel(niveles):
+    L = ["## Salas, cofres y libro por nivel", "",
+        "Sala: sale de la casilla apuntada cada 2 s de juego (±2 s). «Primer intento»: tiempo dentro de la sala hasta el primer hechizo lanzado allí; no cuenta empujar ni el golpe F.",
+        "«Reintentos»: reapariciones tras morir; las cargas y reinicios del nivel van aparte en la línea del nivel.", ""]
+    for nivel, d in niveles.items():
+        L.append("### %s (%s)" % (nivel, mmss(d["seg"])))
+        L.append("- Cofres: abiertos %s · ignorados %s%s" % (d["cofres_abiertos"], d["cofres_ignorados"],
+            "" if d["cofres"] is None else " · del nivel %d, ya abiertos al entrar %d" % (len(d["cofres"]), len(d["ya"]))))
+        L.append("- Libro: " + ("%s abierto, %d páginas cambiadas" % (mmss(d["libro"]), d["paginas"]) if d["con_libro"] else NO_SE))
+        L.append("- Retrocesos: %d a salas y %d al nivel · cargas o reinicios: %d" % (d["retrocesos"] - d["retrocesos_nivel"], d["retrocesos_nivel"], d["recargas"]))
+        if d["abandonadas"]:
+            L.append("- **Puzles abandonados**: " + ", ".join(d["plano"].etiqueta(s) for s in d["abandonadas"]))
+        if d["salas"]:
+            L += [""] + tabla_de_salas(d)
+        L.append("")
+    return L
+
+
+def filas_historial(nombre, niveles):
+    partida = nombre.replace(".jsonl", "")
+    m = re.match(r"run_(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)", partida)
+    fecha = "%s %s:%s" % m.groups() if m else ""
+    return [dict(zip(COLUMNAS, [partida, fecha, d["commit"], nivel, round(d["seg"]), d["muertes"], round(d["dano"]), d["hechizos"],
+        round(d["libro"]) if d["con_libro"] else NO_SE, len(d["resueltas"]), len(d["abandonadas"]), d["reintentos"],
+        d["cofres_abiertos"], d["cofres_ignorados"], d["retrocesos"]])) for nivel, d in niveles.items()]
+
+
+def guardar_historial(ruta, filas):
+    """Una fila por nivel y partida; volver a pasar una partida sustituye sus filas. `;` y BOM para el Excel en español."""
+    nuevas = {f["partida"] for f in filas}
+    viejas = []
+    if os.path.isfile(ruta):
+        with open(ruta, encoding="utf-8-sig", newline="") as f:
+            viejas = [r for r in csv.DictReader(f, delimiter=";") if r.get("partida") not in nuevas]
+    with open(ruta, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNAS, delimiter=";", extrasaction="ignore", restval="")
+        w.writeheader()
+        w.writerows(sorted(viejas + filas, key=lambda r: r["partida"]))
+
+
 def resumen_tramo(t):
     ev = t["ev"]
     info = t["info"]
     L = []
-    t0, t1 = ev[0].get("t", 0), ev[-1].get("t", 0)
+    reloj = [e.get("t", 0) for e in antes_de_cargar(ev)] or [0]      # 30/12/2026: al cargar, el reloj vuelve a 0 y el tramo salía con duración negativa
+    t0, t1 = reloj[0], reloj[-1]
     L.append("## %s  (%s, de %s a %s)" % (t["nivel"], mmss(t1 - t0), mmss(t0), mmss(t1)))
     if info:
         L.append("- Entra con: sellos %s · glifos %s · %s huecos · %s páginas" % (
@@ -421,7 +805,7 @@ def resumen_tramo(t):
     for e in ev:
         if e.get("evento") == "zona" and e.get("anterior"):
             zonas[e["anterior"]] += float(e.get("segundos", 0))
-    if zonas:
+    if zonas and not any(e.get("evento") == "pos" for e in ev):      # con recorrido, el tiempo va por sala más abajo
         L.append("- Tiempo por zona: " + " · ".join("%s %s" % (z, mmss(s)) for z, s in zonas.most_common(12)))
     flags = [e for e in ev if e.get("evento") == "flag" and e.get("valor") not in (False, None)]
     if flags:
@@ -497,6 +881,8 @@ def main():
         filas = salas_resueltas(t["ev"])[0]
         if filas:
             por_nivel.setdefault(t["nivel"], []).extend(filas)
+    niveles = por_niveles(ev)
+    L += resumen_por_nivel(niveles)
     if por_nivel:
         L += ["## Puzles por nivel", "", "En cada columna, en cuántas salas intervino; entre paréntesis, en cuántas bastó por sí sola. Andar empujando una roca solo se sabe si acaba en una placa.", ""] + tabla_niveles(por_nivel)
     elif not any(e.get("evento") == "puzle_logro" for e in ev):
@@ -506,6 +892,11 @@ def main():
     destino = os.path.join(SALIDA, os.path.basename(p).replace(".jsonl", ".md"))
     with open(destino, "w", encoding="utf-8") as f:
         f.write(txt)
+    historial = os.path.join(SALIDA, "historial.csv")
+    try:
+        guardar_historial(historial, filas_historial(os.path.basename(p), niveles))
+    except PermissionError:
+        print("No se ha podido escribir %s: ciérralo en Excel y vuelve a pasar la partida." % historial, file=sys.stderr)
     sys.stdout.reconfigure(encoding="utf-8")
     print(txt)
     print("\nEscrito en", destino)

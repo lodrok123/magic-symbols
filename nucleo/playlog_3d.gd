@@ -144,9 +144,82 @@ var _t_recorrido: float = 0.0
 func _metricas_inicio() -> void:
 	PlayLog.event("nivel_info", {"nivel": String(mundo.get("nivel")) if mundo != null and mundo.get("nivel") != null else "",
 		"kit": Lanzador3D.progresion_de(mundo), "sellos": Array(Repertoire.active_elements()), "glifos": Array(Repertoire.active_sigils()),
-		"huecos": Repertoire.max_sigils_per_page, "paginas": Repertoire.max_pages})      # la vida va en cada «pos» (aquí la jugadora aún no está)
+		"huecos": Repertoire.max_sigils_per_page, "paginas": Repertoire.max_pages,      # la vida va en cada «pos» (aquí la jugadora aún no está)
+		"version": version_juego(), "prueba": es_prueba(get_tree())}.merged(cofres_al_entrar(String(mundo.get("nivel")) if mundo != null and mundo.get("nivel") != null else "")))
 	if not Flags.i().flag_cambio.is_connected(_al_cambiar_flag):
 		Flags.i().flag_cambio.connect(_al_cambiar_flag)
+
+
+## 30/12/2026 (I-7): niveles con cofres que pone su guion y no el mapa: de ellos no se apunta nada (el resumen dice «no se sabe» en vez de un total corto).
+const NIVELES_COFRES_DE_GUION: PackedStringArray = ["MonteSumicio"]
+const RUTA_MAPA: String = "res://mundo/datos_nivel/mapas/%s.txt"      # la de Zonas3D, repetida: el núcleo no depende de presentación
+static var _version: Variant = null
+
+
+## 30/12/2026 (I-7): los cofres del mapa (su flag `abierto=`) y los que ya estaban abiertos al entrar, para no contar como ignorados los de otra sesión. {} = no se sabe.
+static func cofres_al_entrar(nivel: String) -> Dictionary:
+	var ruta: String = RUTA_MAPA % nivel
+	if nivel in NIVELES_COFRES_DE_GUION or not FileAccess.file_exists(ruta):
+		return {}
+	var todos: Array = []
+	for bruta in FileAccess.get_file_as_string(ruta).split("\n"):
+		var p: PackedStringArray = bruta.strip_edges().split(" ", false)
+		if p.size() < 4 or p[0] != ";" or p[1] != "pieza" or p[3] != "cofre":
+			continue
+		for campo in p:
+			if campo.begins_with("abierto="):
+				todos.append(campo.trim_prefix("abierto="))
+	# Al continuar, este evento sale antes de `Partida.aplicar_continuar`: lo abierto es lo del archivo que se va a cargar, no lo que hay en memoria.
+	var guardadas: Variant = null
+	if Partida.continuar:
+		var d: Dictionary = Partida.leer(Partida.ranura_a_cargar if Partida.ranura_a_cargar >= 0 else Partida.ranura_actual)
+		if d.get("flags") is Dictionary:
+			guardadas = d["flags"]
+	var abiertos: Array = todos.filter(func(f: String) -> bool: return (guardadas as Dictionary).has(f) if guardadas != null else Flags.i().tiene(f))
+	return {"cofres": todos, "cofres_total": todos.size(), "cofres_abiertos": abiertos}
+
+
+## 30/12/2026 (I-7): con qué código se jugó. En el editor, el hash corto leído de .git (sin lanzar git); exportado, la versión del proyecto. "" = no se sabe.
+static func version_juego() -> String:
+	if _version == null:
+		_version = hash_git(ProjectSettings.globalize_path("res://")) if OS.has_feature("editor") \
+				else String(ProjectSettings.get_setting("application/config/version", ""))
+	return _version
+
+
+## 30/12/2026 (I-7): true si la partida la lleva una prueba y no una persona, para que el resumen no la tome por la última jugada. Los `herramientas/jugar_*.gd` también
+## arrancan con su propio árbol, pero son para que juegue Pablo.
+static func es_prueba(arbol: SceneTree) -> bool:
+	var guion: Script = arbol.get_script()
+	return guion != null and not guion.resource_path.get_file().begins_with("jugar_")
+
+
+static func hash_git(raiz: String) -> String:
+	var git: String = raiz.path_join(".git")
+	if FileAccess.file_exists(git):                # copia de trabajo aparte (worktree): `.git` es un archivo que dice dónde está
+		git = FileAccess.get_file_as_string(git).strip_edges().trim_prefix("gitdir: ")
+		if git.is_relative_path():
+			git = raiz.path_join(git)
+	var cabeza: String = FileAccess.get_file_as_string(git.path_join("HEAD")).strip_edges()
+	if not cabeza.begins_with("ref: "):
+		return cabeza.left(9)
+	var ref: String = cabeza.trim_prefix("ref: ")
+	var comun: String = git
+	if FileAccess.file_exists(git.path_join("commondir")):
+		comun = git.path_join(FileAccess.get_file_as_string(git.path_join("commondir")).strip_edges()).simplify_path()
+	if FileAccess.file_exists(comun.path_join(ref)):
+		return FileAccess.get_file_as_string(comun.path_join(ref)).strip_edges().left(9)
+	for linea in FileAccess.get_file_as_string(comun.path_join("packed-refs")).split("\n"):
+		if linea.strip_edges().ends_with(" " + ref):
+			return linea.left(9)
+	return ""
+
+
+## 30/12/2026 (I-7): lo que aún está contando al irse (libro abierto y zona en curso). Cada cosa se apunta una sola vez.
+func _cerrar_cuentas() -> void:
+	Estadisticas.libro_cerrado()
+	if is_inside_tree():
+		get_tree().call_group("zonas_diario", "cerrar_zona")
 
 
 func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
@@ -184,6 +257,7 @@ func _vida_jugadora() -> float:
 
 
 func _exit_tree() -> void:
+	Estadisticas.libro_cerrado()      # 30/12/2026: viajar, salir al menú o cargar con el libro abierto; la zona la cierra Zonas3D al salir del árbol
 	if Flags.i().flag_cambio.is_connected(_al_cambiar_flag):
 		Flags.i().flag_cambio.disconnect(_al_cambiar_flag)
 	if _captura != null:
@@ -478,6 +552,7 @@ func escribir_resumen() -> void:
 	if _resumen_hecho:
 		return
 	_resumen_hecho = true
+	_cerrar_cuentas()
 	_volcar_errores()
 	PlayLog.event("resumen_3d", resumen())
 	PlayLog.volcar()

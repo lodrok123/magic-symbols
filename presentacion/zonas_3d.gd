@@ -21,6 +21,7 @@ extends Node
 ##     `<nivel>.rotulo.<nombre o x0_y0>_visto`: persiste con el resto de flags, así que no se repite ni al volver ni al recargar.
 ## Un mapa sin líneas `; zona` no cambia nada.
 ## El diario: `PlayLog.zona` es el nombre de la zona donde está el jugador, y todo evento la lleva; al cruzar una zona sale el evento `zona` con `anterior` y `segundos`.
+## 30/12/2026 (I-7): sin `nombre=` lleva además el `rotulo` de la zona que se deja, y al quitar el nivel o salir del juego sale la última con `fin: true`.
 
 signal zona_cambio(luz: String)
 
@@ -43,6 +44,8 @@ var _hacia_luz: String = ""
 var _t: float = 1.0
 var _dur: float = T_CAMBIO              ## lo que dura el cambio de luz en curso
 var _desde_ms: int = 0                  ## cuándo entró en la zona de ahora (para el tiempo que se pasó en cada una)
+var _rotulo_diario: String = ""         ## 30/12/2026: rótulo de la zona de ahora si no tiene `nombre=` (dos así con la misma luz se llaman igual en el diario)
+var _abierta: bool = false              ## 30/12/2026: queda una zona por apuntar (se apunta una sola vez al irse)
 var _nivel: String = ""
 var _zoom_jugador: float = -1.0
 var _tilt_escena: bool = false
@@ -115,7 +118,7 @@ func agregar(rect: Rect2i, luz: String, opciones: Dictionary = {}) -> void:
 		tilt = 1 if String(opciones["tilt"]) in ["si", "sí", "true", "1"] else 0
 	zonas.append({"rect": rect, "luz": luz, "zoom": float(opciones.get("zoom", 0.0)), "tilt": tilt,
 		"mezcla": maxf(float(opciones.get("mezcla", T_CAMBIO)), 0.0), "nombre": String(opciones.get("nombre", luz)),
-		"rotulo": String(opciones.get("rotulo", "")).replace("_", " "), "botin": String(opciones.get("botin", ""))})
+		"rotulo": String(opciones.get("rotulo", "")).replace("_", " "), "sin_nombre": not opciones.has("nombre"), "botin": String(opciones.get("botin", ""))})
 
 
 ## El nombre de la zona que manda en una casilla: su `nombre=` (o el de su luz) y, fuera de todas, la luz de la escena.
@@ -169,6 +172,29 @@ func _ready() -> void:
 	_desde_ms = Time.get_ticks_msec()
 	nombre_actual = _defecto
 	PlayLog.zona = nombre_actual            # todo evento del diario lleva la zona (PlayLog.event); antes de entrar en ninguna, la de la escena
+	_abierta = true
+	add_to_group("zonas_diario")
+
+
+func _exit_tree() -> void:
+	cerrar_zona()
+
+
+## 30/12/2026 (I-7): la zona en la que estaba al dejar el nivel o salir; `zona` solo salía al cambiar a otra y la última se perdía.
+func cerrar_zona() -> void:
+	if not _abierta:
+		return
+	_abierta = false
+	_apuntar_tiempo(Time.get_ticks_msec(), String(actual.get("luz", _defecto)), true)
+
+
+func _apuntar_tiempo(ahora: int, luz: String, fin: bool) -> void:
+	var datos: Dictionary = {"anterior": nombre_actual, "segundos": snappedf(float(ahora - _desde_ms) / 1000.0, 0.1), "luz": luz}
+	if _rotulo_diario != "":
+		datos["rotulo"] = _rotulo_diario
+	if fin:
+		datos["fin"] = true
+	PlayLog.event("zona", datos)
 
 
 ## Salta ya a la luz de la zona donde está el jugador, sin mezcla (al llegar de otro nivel: la zona nueva no se funde desde la del nivel anterior). No saca el rótulo.
@@ -232,12 +258,14 @@ func _entrar(z: Dictionary, en_silencio: bool = false) -> void:
 ## El diario (`PlayLog.zona` y el evento `zona`) y el rótulo de la primera entrada. `en_silencio`: sin el evento `zona` (al llegar de otro nivel; el rótulo sí sale).
 func _anotar_zona(z: Dictionary, en_silencio: bool) -> void:
 	var nuevo: String = String(z.get("nombre", z.get("luz", _defecto)))
-	if nuevo != nombre_actual:
+	var sin_nombre: String = String(z.get("rotulo", "")) if bool(z.get("sin_nombre", false)) else ""
+	if nuevo != nombre_actual or sin_nombre != _rotulo_diario:
 		var ahora: int = Time.get_ticks_msec()
 		if not en_silencio:
-			PlayLog.event("zona", {"anterior": nombre_actual, "segundos": snappedf(float(ahora - _desde_ms) / 1000.0, 0.1), "luz": String(z.get("luz", _defecto))})
+			_apuntar_tiempo(ahora, String(z.get("luz", _defecto)), false)
 		_desde_ms = ahora
 		nombre_actual = nuevo
+		_rotulo_diario = sin_nombre
 		PlayLog.zona = nuevo
 	var rotulo: String = String(z.get("rotulo", ""))
 	if rotulo != "":
