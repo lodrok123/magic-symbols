@@ -2031,7 +2031,7 @@ func _nueva_sala(rect: Rect2i) -> int:
 	return salas.size() - 1
 
 
-## 27/11 (salas muestrario de piezas, `docs/REVISION_ASSETS_CUEVA_RUINAS_2026-11-27.md`): `salas_grandes` = «32x22;32x23» (ancho × alto en casillas, separadas por «;»; NO está en `parametros_defecto`
+## 27/11 (salas muestrario de piezas): `salas_grandes` = «32x22;32x23» (ancho × alto en casillas, separadas por «;»; NO está en `parametros_defecto`
 ## a propósito: si estuviera, todos los `; generador` de los mapas ya exportados cambiarían). Talla, DESPUÉS del algoritmo, una sala vacía de ese tamaño en un sitio que no pise ninguna otra sala (el laberinto de pasillos sí
 ## se pisa: la sala grande queda unida a los pasillos que la tocan, y de entre los sitios válidos se elige el que menos pasillos estropea). La sala nace con `rol = "grande"`: no es el inicio ni lleva enemigos, jarrones ni tesoro, y solo se llena si se le pide
 ## una plantilla del catálogo a mano (`; puzles`), que cabe justa. Una sala grande sin hueco avisa y no se talla (el resto del mapa queda como si no se hubiera pedido).

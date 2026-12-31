@@ -1,6 +1,6 @@
 class_name HiloDemo
 extends RefCounted
-## 22/12/2026 · EL HILO DE LA DEMO (contrato de CONTRATO.md, sale del crítico de historia). Ruta de la primera ronda:
+## 22/12/2026 · EL HILO DE LA DEMO (sale del crítico de historia). Ruta de la primera ronda:
 ## BosqueProto02 → PuestoLeonardo → CuevaCanouro → PuestoLeonardo → BosqueProto02 → guardias → portón → MonteSumicio → audiencia →
 ## camino de Gondemunde → Gondemunde (Ruinas_01 y sus casas, prisión y torre) → última reja del patio = FIN de la build (`FIN_DE_LA_BUILD`).
 ## 22/12 (Pablo, 11:45: «vamos a montar y pulir hasta goundemounde»): Gondemunde ENTRA en esta build. El pantano (TransitoPantano) y Ruinas 02 siguen en el repo, aparcados.

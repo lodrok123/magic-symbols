@@ -1,7 +1,7 @@
 class_name VfxToyJuego
 extends Node
 
-## EL FUEGO, EL AGUA, EL HIELO, EL RAYO, EL MAGMA, EL VIENTO Y LA TIERRA OFICIALES EN EL JUEGO (A1, 2/11/2026; hielo y rayo, B1, 2/11/2026: HieloToy / RayoToy; 6/11: MagmaToy / VientoToy / TierraToy, ≤ 1 luz por hechizo: la llevan el rayo y la bola de magma, o el FuegoToy hijo de un volumen de magma; viento y tierra, ninguna; docs/DIRECCION_2026-11-02.md §2.A y docs/ENGANCHE_VFX_TOY_2026-11-02.md).
+## EL FUEGO, EL AGUA, EL HIELO, EL RAYO, EL MAGMA, EL VIENTO Y LA TIERRA OFICIALES EN EL JUEGO (A1, 2/11/2026; hielo y rayo, B1, 2/11/2026: HieloToy / RayoToy; 6/11: MagmaToy / VientoToy / TierraToy, ≤ 1 luz por hechizo: la llevan el rayo y la bola de magma, o el FuegoToy hijo de un volumen de magma; viento y tierra, ninguna).
 ## Selector: ProjectSettings `magic_symbols/vfx_procedural` (false por defecto). Con true, los elementos de la lista (fuego, agua, rayo, magma, viento y tierra de serie) de los hechizos (HechizoVivo) se dibujan con `FuegoToy` / `AguaToy` / `RayoToy` / `MagmaToy` / `VientoToy` / `TierraToy`
 ## (`desde_hechizo(h)`: figura, semiejes y vuelo salen del Hechizo, sin tocar nada a mano por hechizo) en lugar de `VfxElemento3D` (que con el ajuste a true se calla para esos elementos; «magma» se pregunta con su nombre, no con el de su pieza padre)
 ## y de la forma en la mano de `ConjuroVfx3D` (que tampoco la dibuja: la carga la hace el toy). Con false este nodo no hace nada: el juego dibuja lo de siempre. Los demás elementos no cambian.

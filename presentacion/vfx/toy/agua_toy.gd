@@ -1,7 +1,7 @@
 class_name AguaToy
 extends "res://presentacion/vfx/toy/efecto_toy_elemental.gd"
 
-## AGUA «TOY» (3/11/2026, FASE 1 de docs/PROPUESTA_AGUA_TOY_2026-11-02.md: el ciclo completo de un PROYECTIL). Clase HERMANA de FuegoToy: misma API, mismos ejes (semieje_x / y / z en m), misma escala y
+## AGUA «TOY» (3/11/2026, FASE 1: el ciclo completo de un PROYECTIL). Clase HERMANA de FuegoToy: misma API, mismos ejes (semieje_x / y / z en m), misma escala y
 ## los mismos mandos (los diez de EfectoToy; los de luz y halo no hacen nada en el agua, que no brilla). FuegoToy no se ha tocado: la máquina de carga e impacto está copiada, no compartida (la unificación
 ## en una base común queda para cuando los dos elementos estén aprobados).
 ## Es AGUA, no luz: todos los shaders son blend_mix y unshaded (agua_toy.gdshaderinc: tres tonos por umbral, fresnel, cáusticas T_Noise_Wf4 que se mueven, flujo de ruido, espuma por umbral, fundido de

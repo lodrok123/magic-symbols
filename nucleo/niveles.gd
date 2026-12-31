@@ -27,9 +27,9 @@ const ESCENAS: Dictionary = {
 	"Bosque_01_v01": "res://escenas/PruebaBosque01_v01.tscn",     # el mapa lo diseña otro agente (docs/PLAN_BOSQUE_01_V01.md): hasta que exista la escena, la salida avisa
 	"Provencal": "res://escenas/PruebaProvencal.tscn",            # 7/11: mapa de muestreo del pack Fantasy Provencal (generado por herramientas/generar_mapa_provencal.gd)
 	"Pantano": "res://escenas/PruebaPantano.tscn",                # 8/11: mapa de muestra del bioma Pantano (luz «pantano», barro, bruma sobre el agua, huecos de las piezas nuevas)
-	"Bosque_02": "res://escenas/PruebaBosque02.tscn",             # 3/11: «El corazón del Bosque», 40 × 40 (docs/PLAN_BOSQUE_02.md)
+	"Bosque_02": "res://escenas/PruebaBosque02.tscn",             # 3/11: «El corazón del Bosque», 40 × 40
 	"LostCave": "res://escenas/PruebaLostCave.tscn",              # 24/11: nivel de prueba del pack Stylized Lost Cave (piezas lost_*, fuera de git: arte/lostcave/LEEME.md)
-	# 26/11: la sección jugable de bosque generada (herramientas/generar_niveles_bosque.gd, docs/NIVELES_BOSQUE_2026-11-26.md): 01 → 02 → cabaña del guardabosques.
+	# 26/11: la sección jugable de bosque generada (herramientas/generar_niveles_bosque.gd): 01 → 02 → cabaña del guardabosques.
 	"BosqueGen01": "res://escenas/PruebaBosqueGen01.tscn",
 	"BosqueGen02": "res://escenas/PruebaBosqueGen02.tscn",
 	"BosqueCabana": "res://escenas/PruebaBosqueCabana.tscn",

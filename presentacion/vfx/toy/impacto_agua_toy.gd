@@ -1,7 +1,7 @@
 class_name ImpactoAguaToy
 extends "res://presentacion/vfx/toy/impacto_toy_variantes.gd"
 
-## SALPICADURA DEL AGUA «TOY» (3/11/2026, fase 1 de docs/PROPUESTA_AGUA_TOY_2026-11-02.md; el equivalente de ImpactoFuegoToy). Misma API: `crear(variante, normal, radio)`, `tiempo()`, `duracion()`,
+## SALPICADURA DEL AGUA «TOY» (3/11/2026, fase 1; el equivalente de ImpactoFuegoToy). Misma API: `crear(variante, normal, radio)`, `tiempo()`, `duracion()`,
 ## `avanzar_a(t)`, `lanzar()` / `morir()` (contrato de EfectoVfx3D). Es AGUA: mezcla normal, sin luz, sin destello, sin aditivo. Todo se libera solo.
 ## Lo que lleva (GOLPE, contra una pared o el suelo; `normal` = normal de la superficie hacia fuera):
 ##   · CORONA DE GOTAS: un MultiMesh movido por la CPU (agua_gota.gdshader) con gotas que salen del punto de impacto HACIA FUERA, en el hemisferio de la normal (más abiertas que altas: corona baja),

@@ -1,7 +1,7 @@
 class_name NombreHechizo
 extends RefCounted
 
-## H16 · NOMBRE DE CADA HECHIZO (22/11, docs/PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md §H16; PLAN_HECHIZOS, junto a B5). Lo escribe la sesión HECHIZOS.
+## H16 · NOMBRE DE CADA HECHIZO (22/11; PLAN_HECHIZOS, junto a B5). Lo escribe la sesión HECHIZOS.
 ## El nombre AUTOMÁTICO de una página sale de su receta, no de una tabla de recetas: FORMA + ELEMENTO + UN RASGO, corto (dos o tres palabras más el «de»).
 ##   · forma: del perfil que ya decide la previsión del casteo (`PrevisionCasteo3D.perfil`): flecha → «Flecha», barrera local → «Escudo», barrera con flecha → «Muro que avanza»,
 ##     haz → «Chorro», suelo → «Trampa» o «Plataforma», órbita → «Orbes», bloque colocado → «Muro», el resto → «Esfera».

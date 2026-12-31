@@ -1,7 +1,7 @@
 class_name EfectoToy
 extends EfectoVfx3D
 
-## EFECTO DE FUEGO «TOY» (prueba 3 de VFX, 1/11/2026, docs/PRUEBA3_VFX_TOY_2026-11-01.md). Extiende el contrato EfectoVfx3D (preparar / lanzar / morir) y
+## EFECTO DE FUEGO «TOY» (prueba 3 de VFX, 1/11/2026). Extiende el contrato EfectoVfx3D (preparar / lanzar / morir) y
 ## reúne en el raíz los DIEZ MANDOS que más cambian el aspecto, con rango y en castellano, para tocarlos en el inspector sin abrir código:
 ##   altura · ancho · blandura · ondulacion · velocidad · brillo · halo · tono (0 fuego, 1 azul) · chispas (proporción) · luz (energía de la luz)
 ## Cada instancia duplica sus materiales al nacer, así que mover un mando en una no cambia las demás.

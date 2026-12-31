@@ -66,7 +66,7 @@ func _q1_cuenca() -> void:
 	var t_puerta: float = float(r["t_puerta"])
 	_ok("Q1.3 el agua de la tinaja LLEGA a la cuenca (E1)", t_agua > 0.0, "a los %.1f s" % t_agua)
 	_ok("Q1.4 el nivel sube a 0,45 y la puerta se abre", t_puerta > 0.0, "a los %.1f s (detector %.2f)" % [t_puerta, float(det.get("profundidad"))])
-	_aviso("Q1 tiempo hasta abrir la puerta (AGUA_PUZLES.md pide 8–30 s para un puzle de espera)", "%.1f s con %.2f u³/s, %.0f u³ y arranque %.0f s" % [t_puerta, LabPuzlesAgua3D.CAUDAL_TINAJA_LAB, LabPuzlesAgua3D.VOL_TINAJA_LAB, ReaccionesAgua3D.ARRANQUE_CAUCE])
+	_aviso("Q1 tiempo hasta abrir la puerta (el contrato de puzles de agua pide 8–30 s para un puzle de espera)", "%.1f s con %.2f u³/s, %.0f u³ y arranque %.0f s" % [t_puerta, LabPuzlesAgua3D.CAUDAL_TINAJA_LAB, LabPuzlesAgua3D.VOL_TINAJA_LAB, ReaccionesAgua3D.ARRANQUE_CAUCE])
 	var fuera: float = _fuera(cuenca + canal + [Vector2i(13, 2)], 9, 1, 15, 7)
 	var nivel: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(12, 5))
 	_ok("Q1.5 la tinaja tiene fondo: la cuenca NO rebosa y nada se sale a la sala (E2)", fuera < 0.05 and nivel < Terreno3D.LECHO_AGUA - 0.05, "fuera %.3f u³, cuenca %.2f u" % [fuera, nivel])
