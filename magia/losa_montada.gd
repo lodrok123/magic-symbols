@@ -77,12 +77,15 @@ func _jugador() -> Jugador3D:
 	return lanz.jugador as Jugador3D if lanz != null and is_instance_valid(lanz) else null
 
 
-## ¿La jugadora va encima? (en la casilla de la losa y a su altura)
+## ¿La jugadora va encima? (sobre la losa, a menos de media casilla de su centro, y a su altura). 31/12 (MS-1065): se mide la distancia y no la casilla: si va un poco
+## retrasada (el retroceso del lanzamiento), la losa cambia de casilla antes que ella y la dejaba atrás.
 func lleva_jugadora() -> bool:
 	var j: Jugador3D = _jugador()
 	if j == null:
 		return false
-	return Terreno3D.celda_de(j.position) == celda and absf(j.position.y - (global_position.y + ALTO)) < 0.3
+	var d: Vector3 = j.position - global_position
+	var medio: float = Terreno3D.casilla * 0.5 + 0.01
+	return absf(d.x) <= medio and absf(d.z) <= medio and absf(d.y - ALTO) < 0.3
 
 
 func _marcar(c: Vector2i, y: float) -> void:
@@ -149,6 +152,8 @@ func avanzar(delta: float) -> void:
 				(_jugador() as Jugador3D).position += d
 			celda = Terreno3D.celda_de(global_position)
 			_marcar(celda, cota())
+			if llevaba:
+				_marcar(Terreno3D.celda_de((_jugador() as Jugador3D).position), cota())      # la suya también se pisa, vaya algo adelantada o retrasada
 			_soltar_atras()
 			if ir.length() <= mover + 0.0001:
 				_siguiente()

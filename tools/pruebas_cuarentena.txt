@@ -5,7 +5,7 @@
 # La tarjeta es la del tablero donde está apuntado (MS-1060 a MS-1070 son las del cierre del 27/12).
 
 # ====================================================================================================
-# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (28)
+# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (27)
 # ====================================================================================================
 escenario_lab_geometrias ; MS-1069 ; al laboratorio de geometrías le falta el carril «suelo» (laboratorios/lab_geometrias_3d.gd:30-45). Solo afecta al laboratorio
 escenario_playtest_eow ; MS-1069 ; en el laboratorio de playtest la tecla M guarda y además abre el mapa, que pausa el juego (lab_playtest_eow_3d.gd:843-863)
@@ -34,7 +34,6 @@ prueba_rf01_inspector ; MS-1066 ; el inspector no consulta la tabla de reaccione
 prueba_ruinas_glifos ; MS-1062 ; RuinasGlifos pide 7 glifos y el primer libro tiene tope 6 (lanzador_datos.gd:125), así que Buscar no se puede usar. La decisión del 22/12 dice que los glifos conocidos no tienen tope
 prueba_soluciones_ruinas ; MS-1069 ; fallo del comprobador: comprobar_puzles_agua.gd:606-611 reserva la palabra «trampa» y la plantilla rg_pasillo_prestado tiene una pieza con ese nombre. La solución A, sin localizar
 prueba_textos_objetos ; MS-1066 ; faltan textos de objetos en nucleo/textos_objetos.gd (ámbar, huevo, odre de rocío, varios orbes…)
-prueba_tierra_losa ; MS-1065 ; la losa de tierra viaja pero deja atrás a la jugadora: magia/losa_montada.gd:81-85 exige la misma casilla y el retroceso del lanzamiento la saca de ella
 
 # ====================================================================================================
 # ESPERA UNA DECISIÓN DE PABLO. No se sabe si manda la prueba o el juego; la pregunta está en el tablero («Decide Pablo»). (11)
