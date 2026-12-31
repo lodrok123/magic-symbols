@@ -5,6 +5,12 @@ var st := SurfaceTool.new()
 var up := Vector3.UP
 var tint := 1.0
 var moss
+const FUERA_DE_FOCO := 0.30
+
+## 31/12/2026: si el bosque lleva la hierba EN FOCOS (solo el 01 de la ruta: `presentacion/acabado_bosque/bosque01_hierba.gd`), matas y flores salen en los focos y apenas fuera. No gasta `rng`: lo demás queda donde estaba.
+func brota(scene, p:Vector3)->bool:
+	if not scene.has_method("foco_en"):return true
+	return fposmod(sin(p.x*12.9898+p.z*78.233)*43758.5453,1.0)<maxf(scene.foco_en(Vector2(p.x,p.z)/2.3),FUERA_DE_FOCO)
 
 func rnd(a:float,b:float)->float:
 	return rng.randf_range(a,b)
@@ -91,7 +97,7 @@ func plant(scene,data:Dictionary,ao:Image,first:Vector2i,paso:int):
 				var green:=Color("487936").lerp(Color("becd4d"),clampf(.42+field*.77+light*.19,0.,1.))
 				var scale5:=rnd(.72,1.26)
 				var kind:=rng.randf()
-				if kind<.50 and rng.randf()<(1.-center)*(.48+edge*.65+field*.68)*(1.-w.g*.85):
+				if kind<.50 and rng.randf()<(1.-center)*(.48+edge*.65+field*.68)*(1.-w.g*.85) and brota(scene,p):
 					counts[0]+=1
 					var flowers:=field>.06 and rng.randf()<.31
 					var petal:=Color("fff2ba") if rng.randf()<.74 else Color("edaf40")

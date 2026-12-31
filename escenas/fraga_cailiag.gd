@@ -58,7 +58,6 @@ var panel: PanelContainer
 var opciones: VBoxContainer
 var t_aviso := 0.0
 var t_clima := 0.0
-var t_mirada := 0.0
 var decision := false
 var raton := Input.MOUSE_MODE_VISIBLE
 var huella: Node3D
@@ -367,7 +366,7 @@ func _usar(id: String) -> void:
 		_rezar(id)
 		return
 	match id:
-		"cementerio": _decir("Camposanto   ·   Evita su mirada. Lanza el cebo de miel y retírate.")
+		"cementerio": _decir("Camposanto   ·   Tierra hozada entre las tumbas. Cuando baje la cabeza, quítate de en medio.")
 		"caixa1","caixa2","refugio": _caixa(id)
 		"campamento": _decir("«Otra vez han puesto armaduras a los vakamulos. Casi perdemos a Bieito.»")
 		"viajero": _decir("Mouro Viajero   ·   La runa de la piedra revela la tinta.\nHace tiempo que nadie responde en el puesto del norte.",7)
@@ -614,20 +613,10 @@ func _ambiente(dt: float,cel: Vector2i) -> void:
 			huella.visible = tiempo_huella>.29
 		else:
 			huella.hide()
-		var lobo := pz.nodo("fr_loberno") as Combate3D
-		if is_instance_valid(lobo) and not lobo.muerto and is_instance_valid(lobo.pj):
-			lobo.quieto = cel.x>26 or cel.y<80
-			if lobo.pj.position.x>_p(25,86).x:
-				lobo.pj.position = _p(20,84)
-			var dir := lobo.pj.position-j.position
-			if not lobo.quieto and lobo.cebo_t<=0 and dir.length()<11 and dir.normalized().dot(j.mirada())>.65:
-				if t_mirada==0: _decir("¡Aparta la mirada del loberno!",1.2)
-				t_mirada+=dt
-				if t_mirada>1.3:
-					j.aplicar_estado("rayo",1.3)
-					t_mirada = -4
-			elif t_mirada>=0:
-				t_mirada = 0
+		# 31/12/2026: el jabalí del camposanto (antes un loberno). No sale de él: con ella fuera, o si una embestida lo deja en la linde, vuelve a su sitio entre embestidas.
+		var jabali := pz.nodo("fr_jabali") as Verraco3D
+		if is_instance_valid(jabali) and jabali.fase == Verraco3D.Fase.ACECHA and (cel.x>26 or cel.y<80 or jabali.position.x>_p(25,86).x):
+			jabali.global_position = jabali.casa
 	elif nivel == B2:
 		if cuenta_rocas>0:
 			cuenta_rocas -= dt

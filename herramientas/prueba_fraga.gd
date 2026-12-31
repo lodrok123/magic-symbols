@@ -34,7 +34,7 @@ func _prueba() -> void:
 		var puz: Node = m.get_node("Puzles")
 		if id=="Bosque01Prototipo01":
 			comprobar(f._n("pan")==1 and Partida.existe(101),"Pan y guardado inicial")
-			comprobar(puz.nodo("fr_loberno")!=null and puz.nodo("enemigo_m4")!=null,"Loberno y Garduño")
+			comprobar(puz.nodo("fr_jabali") is Verraco3D and puz.nodo("fr_loberno")==null and puz.nodo("enemigo_m4")!=null,"Jabalí del camposanto y Garduño")
 			comprobar(puz.nodo("cats10_cofre")!=null,"Cofre de Rebote")
 			for c in [Vector2i(21,85),Vector2i(10,61),Vector2i(21,70)]:
 				comprobar(not Terreno3D.bloqueada(c),"Paso de bosque "+str(c))

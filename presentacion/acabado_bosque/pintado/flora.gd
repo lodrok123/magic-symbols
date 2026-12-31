@@ -5,6 +5,13 @@ var st := SurfaceTool.new()
 var up := Vector3.UP
 var tint := 1.0
 
+const FUERA_DE_FOCO := 0.30
+
+## 31/12/2026: si el bosque lleva la hierba EN FOCOS (solo el 01 de la ruta: `presentacion/acabado_bosque/bosque01_hierba.gd`), matas y flores salen en los focos y apenas fuera. No gasta `rng`: lo demás queda donde estaba.
+func brota(scene, p:Vector3)->bool:
+	if not scene.has_method("foco_en"):return true
+	return fposmod(sin(p.x*12.9898+p.z*78.233)*43758.5453,1.0)<maxf(scene.foco_en(Vector2(p.x,p.z)/2.3),FUERA_DE_FOCO)
+
 func rnd(a:float,b:float)->float:
 	return rng.randf_range(a,b)
 
@@ -131,6 +138,8 @@ func grow(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary,win
 				tint=.60+.41*sky.g
 				if sf.b>.69:continue
 				var a:=rng.randf()
+				var planta:=brota(scene,p)
+				if not planta and a<.71:continue
 				var color:=Color("568040").lerp(Color("c3cd58"),rnd(.1,.83)*sky.g)
 				if prox.b>.31 and a<.67:
 					for j in 6:
@@ -161,7 +170,7 @@ func grow(scene,fields:Dictionary,first:Vector2i,paso:int,anchors:Dictionary,win
 					stem7(p,tip,.024,.009,Color("845932"))
 					stem7(p.lerp(tip,.54),tip+delta(.12),.012,.003,Color("726042"))
 					for j in 6:leaf(p+delta(.26)+up*.01,delta(.135),.043,Color("c48632"),.018)
-				elif prox.g>.1:tuft(p,.095,color)
+				elif planta and prox.g>.1:tuft(p,.095,color)
 	st.set_material(windmat)
 	var mesh7:=MeshInstance3D.new()
 	if hay_hojas:

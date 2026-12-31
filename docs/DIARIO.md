@@ -20588,3 +20588,15 @@ Pablo: «MS-1116 Ok aceptado.»
 - **Flojo:** la ventana (54,26) parece un hueco por el que se pasa; un árbol tapa la llegada por el oeste. `prueba_colisiones_mapa` sigue conocida, ahora también con (54,26) (MS-1068).
 - **Pruebas:** 0 fallos en `prueba_compila`, `prueba_peso_ventana_bosque02` (46, nueva) y `prueba_haz_puzles_02` (12).
 - **SIN JUGAR en su sitio** (la sala suelta, sí). `tools\probar_peso_ventana_ruta.cmd`.
+
+## 31/12/2026 · Bosque 01: lo bueno de la versión rehecha, y un jabalí en el camposanto (MS-1141)
+
+Pablo: «Probaría el vestir la de ahora con las bondades del rehecho. Si añadía los jabalies en vez de los lobernos para usarlos mas tarde.»
+
+- **Práctica del Rebote** detrás de la laxe («La llama que vuelve»): la antorcha de (10,13) solo se enciende con fuego + Flecha + Rebote desde la losa (7,14), y abre para siempre la puerta (5,10). Solo es obligatoria para ir a los dos rebotes; el camino principal al chamán no pasa por ahí. Medido con `medir_rebote_bosque01.gd`: ni flecha recta, ni haz, ni muro, ni pulso la encienden.
+- **Los épicos** pasan a las salas de Rebote: savia en `cats12_cofre`, tintero en `cats22_cofre`. Las claves `abierto=` no cambian, así que en una partida empezada quien abrió `cats3` y no `cats12` cobra una segunda savia, y quien hizo lo contrario se queda sin ella (igual con `cats8` y `cats22`).
+- **Hierba en focos:** líneas `; focos_hierba x,y,radio` del mapa, leídas por `presentacion/acabado_bosque/bosque01_hierba.gd`. Fuera de los focos queda el 30 % de las matas (con el 14 % los claros se veían vacíos). Los demás bosques no cambian.
+- **Jabalí** con barda de madera (`fr_jabali`) en lugar del loberno. Medido: la barda cae a choques o con flecha de fuego. Sin medir: haz y muro.
+- **Pruebas:** 0 fallos en `prueba_compila`, `bosque01_haz_esquina`, `bosque01_dos_rebotes`, `secretos_fraga`, `huecos_fraga`, `ruta_solo_fuego`, `acabado_bosque` (109) y `prueba_fraga` (el lanzador la da SIN RESULTADO porque acaba en «FRAGA FIN 0»). `prueba_bosque01_prototipo`: 50 bien y el error conocido de MS-1067.
+- **Flojo:** un helecho tapa la losa marcada de la práctica, y no se entiende para qué están los dos trozos de muro caído.
+- **SIN JUGAR.** `tools\probar_bosque01_practica_rebote.cmd` y `tools\probar_bosque01_camposanto.cmd`. Sin medir los fps reales.

@@ -105,7 +105,114 @@ func _escenario() -> void:
 	print("      cofre de la laxe: ", c_reb.name if c_reb != null else "(no está)", " abrir → ", abre_reb, " cerrado ", c_reb.get("es_cerrado") if c_reb != null else "", " oculto ", c_reb.get("es_oculto") if c_reb != null else "")
 	await _esperar_glifo("rebote")
 	_ok("5 el cofre de la laxe da el rebote", Repertoire.sigil_active("rebote"), str(Repertoire.active_sigils()))
+	_epicos()
+	await _practica(pz)
+	await _jabali(pz)
 	_borrar_carpeta()
+
+
+## 7 · 31/12/2026: los dos fragmentos épicos viven en las salas de Rebote (intercambio con los que los daban; las claves no cambian).
+func _epicos() -> void:
+	for d in [["cats12_cofre", "epico", "fragmento_savia:1", "cats12"], ["cats22_cofre", "epico", "fragmento_tintero:1", "cats22"],
+			["cats3_cofre", "raro", "pigmento_carmesi:1", "cats3"], ["cats8_cofre", "", "oro:60+pocion:1", "cats8"]]:
+		var linea: String = " ".join(_linea_pieza("cofre", " %s " % d[0])) + " "
+		var modelo_ok: bool = linea.contains(" modelo=%s " % d[1]) if d[1] != "" else not linea.contains(" modelo=")
+		_ok("7 %s: %s, da %s y conserva su clave" % [d[0], d[1] if d[1] != "" else "común", d[2]],
+			modelo_ok and linea.contains(" da=%s " % d[2]) and linea.contains(" abierto=bosque01prototipo01.%s.cofre " % d[3]), linea)
+
+
+## 8 · La práctica del Rebote de detrás de la laxe: sin resolver, el paso al norte está cerrado (y se puede volver atrás); resuelta, abierto para siempre.
+const PRACTICA_DENTRO := Vector2i(7, 17)       ## delante de la ventana
+const PRACTICA_TIRO := Vector2i(7, 14)         ## la losa marcada
+const PRACTICA_ANGULO := 56.0                  ## grados hacia abajo desde el este, a través de la ventana: rebota en el muro y sube a la antorcha
+const PASADO_EL_PASO := Vector2i(5, 9)
+const VUELTA_ATRAS := Vector2i(12, 21)
+
+func _practica(pz: Puzle3D) -> void:
+	var puerta: Node = pz.nodo("cats11_puerta")
+	var br: Node = pz.nodo("cats11_br")
+	_ok("8 están la antorcha, el tótem y la puerta de la práctica", puerta != null and br != null and pz.nodo("cats11_luces") != null)
+	if puerta == null or br == null:
+		return
+	colocar_jugador(PRACTICA_DENTRO)
+	await avanzar_s(0.5)
+	var b: Dictionary = _andar_fino({})
+	_ok("8 sin resolver, el paso al norte está cerrado", not bool(br.get("is_lit")) and not bool(puerta.get("abierta")) and not b.has(PASADO_EL_PASO))
+	_ok("8 sin resolver se puede volver por donde se vino", b.has(VUELTA_ATRAS))
+	_ok("8 a la antorcha no se llega a pie", not b.has(Vector2i(9, 14)))
+	lanzador.tinta.actual = lanzador.tinta.maxima
+	colocar_jugador(PRACTICA_TIRO)
+	lanzar("fuego", ["flecha", "rebote"], Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(-PRACTICA_ANGULO)) * 8.0)
+	var t0: float = reloj.t
+	while reloj.t - t0 < 5.0 and not bool(puerta.get("abierta")):
+		await process_frame
+	await avanzar_s(1.0)
+	_ok("8 flecha + rebote desde la losa enciende la antorcha y abre el paso", bool(br.get("is_lit")) and bool(puerta.get("abierta")),
+		"antorcha %s puerta %s" % [str(br.get("is_lit")), str(puerta.get("abierta"))])
+	colocar_jugador(PRACTICA_DENTRO)
+	await avanzar_s(0.5)
+	_ok("8 resuelta, se pasa al norte", _andar_fino({}).has(PASADO_EL_PASO))
+	br.call("apagar_llama")
+	await avanzar_s(1.0)
+	_ok("8 apagada la antorcha, el paso sigue abierto", bool(puerta.get("abierta")) and Flags.i().tiene("bosque01prototipo01.cats11.hecho"))
+
+
+## 9 · El jabalí del camposanto: está, tiene sitio para embestir y contra qué chocar, y se le gana de dos maneras.
+const PUESTOS_CAMPOSANTO: Array = [Vector2i(15, 84), Vector2i(18, 82), Vector2i(21, 82), Vector2i(18, 88), Vector2i(15, 87)]
+
+func _jabali(pz: Puzle3D) -> void:
+	var j: Verraco3D = pz.nodo("fr_jabali") as Verraco3D
+	_ok("9 el jabalí está vivo en el camposanto, con barda de madera, y no hay loberno", j != null and pz.nodo("fr_loberno") == null and j.fase != Verraco3D.Fase.MUERTO
+		and j.barda == "madera" and j.celda == Vector2i(18, 84))
+	if j == null:
+		return
+	jugador.set("vida", 100000.0)
+	var embiste: int = 0
+	var choca: int = 0
+	var como: Array = []
+	for c: Vector2i in PUESTOS_CAMPOSANTO:
+		j.reiniciar()
+		var e0: int = j.embestidas
+		var c0: int = j.choques
+		colocar_jugador(c)
+		var t0: float = reloj.t
+		while reloj.t - t0 < 7.0 and j.choques == c0:
+			await process_frame
+			if j.embestidas == e0:
+				colocar_jugador(c)
+		embiste += j.embestidas - e0
+		choca += j.choques - c0
+		como.append("%s: %d emb. %d choque %s" % [c, j.embestidas - e0, j.choques - c0, j.ultimo_choque if j.choques > c0 else ""])
+	_ok("9 embiste en el camposanto", embiste >= 4, str(como))
+	_ok("9 hay contra qué hacerlo chocar (3 de 5 puestos, al menos)", choca >= 3, str(como))
+	# De dos maneras: estrellándolo (la barda cae al tercer choque) o a fuego.
+	j.reiniciar()
+	colocar_jugador(PUESTOS_CAMPOSANTO[0])
+	var t1: float = reloj.t
+	while reloj.t - t1 < 40.0 and not j.sin_armadura:
+		await process_frame
+	_ok("9 a choques, sin un solo hechizo, se le cae la barda", j.sin_armadura, "choques %d placas %d" % [j.choques, j.placas_rotas])
+	j.reiniciar()
+	j.set_physics_process(false)
+	var tiros: int = 0
+	for i in range(8):
+		if j.sin_armadura:
+			break
+		colocar_jugador(Vector2i(22, 84))
+		lanzador.tinta.actual = lanzador.tinta.maxima
+		lanzar("fuego", ["flecha"], j.global_position - jugador.position)
+		tiros += 1
+		await avanzar_s(2.0)
+	_ok("9 a fuego (flecha) también se le cae la barda", j.sin_armadura, "%d tiros" % tiros)
+	for i in range(40):
+		if j.fase == Verraco3D.Fase.MUERTO:
+			break
+		colocar_jugador(Vector2i(22, 84))
+		lanzador.tinta.actual = lanzador.tinta.maxima
+		lanzar("fuego", ["flecha"], j.global_position - jugador.position)
+		await avanzar_s(1.2)
+	_ok("9 y sin barda, muere", j.fase == Verraco3D.Fase.MUERTO, "vida %.0f" % j.vida)
+	j.set_physics_process(true)
 
 
 ## El plano del .txt tal cual (el de `prueba_nivel_ruta`), con lo que pide además `_comprobar_estatico`. 22/12/2026.
