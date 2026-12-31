@@ -1,6 +1,6 @@
 extends "res://herramientas/prueba_camino_transitable.gd"
 ## 21/12/2026 · UNA PRUEBA RÁPIDA POR NIVEL DE LA RUTA. Hay cientos de pruebas y algunas pasan de 25 min: ninguna dice de un vistazo si la ruta está sana. Esta vale para cualquier
-## nivel de `Niveles.RUTA_DEMO` (un nivel por proceso, que si no la escena anterior falsea la siguiente) y mira seis cosas:
+## nivel de `Niveles.RUTA_DEMO` (un nivel por proceso, que si no la escena anterior falsea la siguiente) y mira siete cosas:
 ##   1 · monta y queda listo (`Niveles._lista`), con Puzle3D y Zonas3D sin avisos. Los errores de script los ve el corredor (`herramientas/pruebas_ruta.py`) en el registro.
 ##   2 · los hechizos del libro son exactamente los de la ruta (`Niveles.hechizos_ruta`): ni uno de menos ni uno de más.
 ##   3 · de CADA entrada del nivel (y del punto donde aparece al cargar) se llega andando, con las colisiones de verdad, a la salida de la ruta. Lo hace
@@ -9,9 +9,12 @@ extends "res://herramientas/prueba_camino_transitable.gd"
 ##   5 · guardar en mitad del nivel (el autoguardado, que es lo que usa el juego), recargar con «Continuar» y seguir: casilla, vida, flags y cofre abierto.
 ##   6 · cada salida lleva a un nivel que existe y a una entrada que existe en él; se mira en el mapa de letras sin montar el destino (y, donde las salidas se crean por código,
 ##       como en Monte Sumicio, en los nodos del nivel ya montado y en los textos de sus scripts).
+##   7 · 31/12: la otra mitad del 3: las salidas de `SALIDAS_CERRADAS` NO se alcanzan antes de su momento. Se monta el nivel otra vez con las flags que la partida trae justo
+##       antes de que se abran y se anda igual (mismo andar fino y mismos enlaces), dejando cerrado solo lo de esa puerta; además se mira que se anda por el resto del nivel.
+##       `puerta_abierta` pone a propósito la flag que abre cada puerta antes de medir: el 7 tiene que dar FALLO (la prueba de que muerde). `solo_cerradas` hace solo el 0 y el 7.
 ## La lista de niveles sale siempre de la tabla (`_niveles_de_la_tabla`): si alguien añade un tramo, esta prueba lo acepta sin tocarla.
 ## Con tope propio de tiempo (`tope=<s>`, 900 por defecto): un hilo vigila y, si el nivel no acaba, lo dice (FALLO … TOPE DE TIEMPO) y mata el proceso.
-##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_nivel_ruta.gd -- <Nivel> [tope=<s>] [sin_camino]
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_nivel_ruta.gd -- <Nivel> [tope=<s>] [sin_camino] [puerta_abierta] [solo_cerradas]
 ## Acaba con «FALLOS: n». Las partidas van a una carpeta de prueba (no toca las ranuras de Pablo).
 
 const CARPETA_RUTA: String = "user://prueba_nivel_ruta/"
@@ -37,6 +40,43 @@ const FLAGS_PARTIDA: Dictionary = {
 	# Vuelta de la cueva: además, el Canouro vencido (quita el tronco de `a_bosque`).
 	"PuestoLeonardo:desde_cueva": [HiloDemo.F_VIGAS, HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_BRAZALETE, HiloDemo.F_NOTA],
 }
+## 31/12/2026 · LAS SALIDAS QUE TIENEN QUE ESTAR CERRADAS antes de su momento: nivel → casos. Solo las que hoy cierra algo de verdad en el juego. Por caso:
+##   `salida` · `antes`: qué pasa cuando se abre (sale en el texto) · `flags`: lo que la partida trae ANTES de que se abra · `abre`: lo que la abre (`puerta_abierta`) ·
+##   `entrada`: desde dónde se mide (sin ella, donde aparece al cargar) · `piezas`: piezas del mapa que son la puerta (ni se liberan ni se dan por abiertas) ·
+##   `celdas`: casillas que la puerta tapa físicamente (cerrada, no se pisa ninguna) · `testigo`: a lo que SÍ se llega con la puerta cerrada (casilla, "hogar" o una variable
+##   del nodo «Maqueta» de la escena con una casilla): sin él la comprobación saldría bien porque la jugadora no anda hasta allí.
+const SALIDAS_CERRADAS: Dictionary = {
+	# La reja de la arena: la abre el vigía cuando cae el Xigantón (Cueva_Terrafina.txt, jefe1_puerta / jefe1_abre).
+	"Cueva_Terrafina": [{"salida": "a_salida_2", "antes": "vencer al Xigantón", "flags": [], "abre": ["cueva_terrafina.jefe1.salida"], "piezas": ["jefe1_puerta"], "testigo": Vector2i(76, 3)}],
+	"BosqueProto02": [
+		# La valla de la mano roja (fraga_cailiag.gd: tapa `PASO` y el nodo de la salida solo existe tras el ritual).
+		{"salida": HiloDemo.SALIDA_PUESTO, "antes": "el ritual del saco", "flags": ["fraga.muralla.peaje"], "abre": [HiloDemo.F_PUESTO], "entrada": "desde_puesto",
+			"celdas": [Vector2i(71, 11)], "testigo": Vector2i(71, 12)},
+		# El portón de la muralla (`cat1_porton`, llave = permiso de los guardias). Sin el Brazalete a propósito: no sale el goblin de la vuelta, que aquí no se mide.
+		{"salida": "a_salida_2", "antes": "enseñar el grimorio a los guardias", "flags": [HiloDemo.F_PUESTO, HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_NOTA],
+			"abre": [HiloDemo.F_PERMISO], "entrada": "desde_puesto", "piezas": ["cat1_porton"], "testigo": Vector2i(82, 4)},
+	],
+	"PuestoLeonardo": [
+		# El hogar: `puesto.hogar_abierto` (puesto_leonardo.gd) solo con las vigas.
+		{"salida": HiloDemo.SALIDA_HOGAR, "antes": "la escena de las vigas", "flags": [], "abre": [HiloDemo.F_VIGAS], "testigo": "hogar"},
+		# El tronco (puesto_leonardo.gd `_tronco`): tapa sus dos casillas y apaga la salida.
+		{"salida": HiloDemo.SALIDA_BOSQUE, "antes": "vencer al Canouro", "flags": [HiloDemo.F_VIGAS], "abre": [HiloDemo.F_VENCIDO],
+			"celdas": [Vector2i(18, 35), Vector2i(19, 35)], "testigo": Vector2i(18, 34)},
+	],
+	# La salida no existe hasta dejar la carta (canouro_desenlace.gd); el testigo es el suelo donde nacerá.
+	"CuevaCanouro": [{"salida": HiloDemo.SALIDA_PUESTO, "antes": "dejar la carta", "flags": [HiloDemo.F_VISTO, HiloDemo.F_VENCIDO, HiloDemo.F_GRIMORIO, HiloDemo.F_BRAZALETE],
+		"abre": [HiloDemo.F_NOTA], "testigo": Vector2i(9, 14)}],
+	# La salida no existe sin el sello del agua (monte_sumicio_maqueta.gd `abrir_camino_gondemunde`); el testigo es la casilla donde nacerá.
+	"MonteSumicio": [{"salida": "a_gondemunde", "antes": "ganar el agua", "flags": [], "abre": [EncargoMarimanta.SELLO_GANADO + "agua"], "testigo": "celda_gondemunde"}],
+	"Ruinas_01": [
+		# Las tres rejas del umbral (Ruinas_01.txt, rj_u1..3): las alza la tierra sobre la losa.
+		{"salida": HiloDemo.SALIDA_TRANSITO, "antes": "poner la tierra en la losa del umbral", "flags": [], "abre": ["ruinas01.umbral.abierto"], "piezas": ["rj_u1", "rj_u2", "rj_u3"],
+			"testigo": Vector2i(9, 1)},
+		# El portillo atrancado (gondemunde_obras.gd `_poner_atajo`: la salida está en modo «atrancada»).
+		{"salida": "a_terrazas_arriba", "antes": "cruzar el portillo desde las terrazas", "flags": [], "abre": ["gondterrazas.b3.atajo"], "testigo": Vector2i(9, 14)},
+	],
+}
+const MIN_CASILLAS_CERRADA: int = 30      ## menos que esto, con la puerta cerrada, es que la jugadora casi no se mueve
 ## 30/12/2026 · Mapas que son varias salas SIN paso entre ellas: desde `en_X` se llega exactamente a `sale_X` y a los cofres de su sala. Lista explícita a propósito:
 ## en cualquier otro nivel, no llegar a una salida es un encierro.
 const SALAS_SUELTAS: Array = ["GondCasas"]
@@ -66,12 +106,14 @@ var _pisadas_todas: Dictionary = {}        ## casillas que pisa el andar fino (c
 var _avisados: Dictionary = {}             ## casillas de paso estrecho ya avisadas
 var _arenas_de_jefe: Array = []            ## Rect2i: arenas cuyo jefe cierra su boca al despertar y la abre al caer; la prueba no lo mata, así que desde dentro no se mide lo de fuera
 var _salidas_vivas: Array = []             ## [{id, destino}] de los nodos `salida_nivel`
+var _puerta_abierta: bool = false          ## `puerta_abierta`: se pone la flag que abre antes de medir lo cerrado (tiene que fallar)
 
 
 func _escenario() -> void:
 	var nivel: String = ""
 	var tope_s: int = TOPE_DEFECTO_S
 	var con_camino: bool = true
+	var solo_cerradas: bool = false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("tope="):
 			tope_s = a.substr(5).to_int()
@@ -79,6 +121,10 @@ func _escenario() -> void:
 			pass                                     # lo lee `_casilla_a_tapar`
 		elif a == "sin_camino":
 			con_camino = false
+		elif a == "puerta_abierta":
+			_puerta_abierta = true
+		elif a == "solo_cerradas":
+			solo_cerradas = true
 		elif not a.begins_with("-"):
 			nivel = a
 	_hilo = Thread.new()
@@ -99,9 +145,12 @@ func _escenario() -> void:
 			Partida.carpeta = CARPETA_RUTA
 			Partida.continuar = false
 			_vaciar_carpeta()
-			await _fase_montaje(nivel)
-			if con_camino and _monto:
-				await _fase_camino(nivel)
+			if not solo_cerradas:
+				await _fase_montaje(nivel)
+			if con_camino and (_monto or solo_cerradas):
+				if not solo_cerradas:
+					await _fase_camino(nivel)
+				await _fase_cerradas(nivel)
 			elif con_camino:
 				print("AVISO %s: no se sigue con el camino porque el nivel no montó" % nivel)
 	_vaciar_carpeta()
@@ -566,14 +615,7 @@ func _preparar_nivel(nombre: String) -> void:
 	if not _fase.begins_with("camino") or maqueta == null or jugador == null:
 		return
 	if _entrada_pendiente != "":
-		var e: Node = null
-		for n in get_nodes_in_group("entrada_nivel"):
-			if is_instance_valid(n) and String(n.get("nombre")) == _entrada_pendiente:
-				e = n
-		_ok("3 %s: la entrada «%s» existe" % [nombre, _entrada_pendiente], e != null)
-		if e != null:
-			Niveles.colocar(maqueta, e)
-			await avanzar(5)
+		await _colocar_en_entrada(nombre, _entrada_pendiente)
 	if _entrada_pendiente != "":
 		for arena in _arenas_de_jefe:
 			if (arena as Rect2i).has_point(celda_jugador()):
@@ -581,30 +623,10 @@ func _preparar_nivel(nombre: String) -> void:
 				return
 	# 22/12 (Bosque 01): si se llega lo dice el andar fino con las colisiones de verdad y los puzles abiertos, no el plano por casillas (`Terreno3D.bloqueada` da por cerrada
 	# una casilla entera que solo roza la colisión de una pieza: el pasillo seguía abierto por un lado).
-	# 30/12/2026: puzle resuelto = casilla libre, como hace el juego (p. ej. las raíces quemadas) y la clase de arriba antes de SU andar; dejándolas bloqueadas, el
-	# cuerpo de la jugadora las veía como pared desde la casilla de al lado y no salía de ellas.
-	for linea in _m["lineas"]:
-		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
-		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
-			for q in _celdas_que_abre(t):
-				if Terreno3D.bloqueada(q):
-					Terreno3D.liberar_celda(q)
-	var abre: Dictionary = _casillas_que_abre_un_puzle()
-	for tapada in _casillas_a_tapar():
-		Terreno3D.bloquear_celda_completa(tapada)
-		abre.erase(tapada)                               # 30/12/2026: una casilla de puzle tapada se colaba sin preguntar al juego
-		print("      PRUEBA DE CORTE: la casilla %s se tapa a propósito (`tapar=`); tiene que salir un FALLO" % str(tapada))
-	var filas: PackedStringArray = _m["filas"]
-	for y in range(filas.size()):
-		for x in range(filas[y].length()):
-			if filas[y][x] != "#" and filas[y][x] != "~":
-				var c0: Vector2i = Vector2i(x, y)
-				Terreno3D.es_parcial(c0, true)                # las formas de los objetos se buscan al preguntar: se piden todas y se espera
-				Terreno3D.es_parcial(c0 + Vector2i(1, 0), true)
-				Terreno3D.es_parcial(c0 + Vector2i(0, 1), true)
-	await avanzar(FOTOGRAMAS_FORMAS)
-	var inicio_fino: Vector3 = jugador.position
-	var pisadas: Dictionary = await _con_enlaces(_andar_fino(abre), abre)
+	var andado: Dictionary = await _andar_con_puzles_abiertos()
+	var abre: Dictionary = andado["abre"]
+	var inicio_fino: Vector3 = andado["desde"]
+	var pisadas: Dictionary = andado["pisadas"]
 	_pisadas_todas = pisadas
 	if pisadas.size() <= 4:
 		_explicar_encierro(inicio_fino, abre)
@@ -638,6 +660,137 @@ func _preparar_nivel(nombre: String) -> void:
 		_ok("4 %s desde %s: a pie se llega al cofre «%s» (%s)" % [nombre, _run_etiqueta, id, _especiales[id]], llega_c, "cofre en %s" % str(cc))
 		if llega_c:
 			_avisar_pasos_estrechos(nombre, pisadas, abre, cc)
+
+
+func _colocar_en_entrada(nombre: String, entrada: String) -> void:
+	var e: Node = null
+	for n in get_nodes_in_group("entrada_nivel"):
+		if is_instance_valid(n) and String(n.get("nombre")) == entrada:
+			e = n
+	_ok("3 %s: la entrada «%s» existe" % [nombre, entrada], e != null)
+	if e != null:
+		Niveles.colocar(maqueta, e)
+		await avanzar(5)
+
+
+## Resuelve los puzles y anda desde donde está la jugadora, con los enlaces del nivel: {pisadas, abre, desde}. `piezas_cerradas` y `celdas_cerradas` (apartado 7) son la puerta
+## que se está midiendo: sus casillas ni se liberan ni se dan por abiertas, así que se quedan como las tenga el juego.
+func _andar_con_puzles_abiertos(piezas_cerradas: Array = [], celdas_cerradas: Array = []) -> Dictionary:
+	var cerradas: Dictionary = {}
+	for c in celdas_cerradas:
+		cerradas[c] = true
+	var piezas_vistas: Array = []
+	for linea in _m["lineas"]:
+		var tp: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if tp.size() >= 5 and tp[0] == "pieza" and tp[3].is_valid_int() and tp[4].is_valid_int() and piezas_cerradas.has(tp[1]):
+			piezas_vistas.append(tp[1])
+			for q in _celdas_que_abre(tp):
+				cerradas[q] = true
+	if not piezas_cerradas.is_empty():
+		_ok("7 %s: las piezas de la puerta están en el mapa (%s)" % [_nivel_actual, str(piezas_cerradas)], piezas_vistas.size() == piezas_cerradas.size(), "encontradas: %s" % str(piezas_vistas))
+	# 30/12/2026: puzle resuelto = casilla libre, como hace el juego (p. ej. las raíces quemadas) y la clase de arriba antes de SU andar; dejándolas bloqueadas, el
+	# cuerpo de la jugadora las veía como pared desde la casilla de al lado y no salía de ellas.
+	for linea in _m["lineas"]:
+		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
+			for q in _celdas_que_abre(t):
+				if not cerradas.has(q) and Terreno3D.bloqueada(q):
+					Terreno3D.liberar_celda(q)
+	var abre: Dictionary = _casillas_que_abre_un_puzle()
+	for q in cerradas:
+		abre.erase(q)
+	for tapada in _casillas_a_tapar():
+		Terreno3D.bloquear_celda_completa(tapada)
+		abre.erase(tapada)                               # 30/12/2026: una casilla de puzle tapada se colaba sin preguntar al juego
+		print("      PRUEBA DE CORTE: la casilla %s se tapa a propósito (`tapar=`); tiene que salir un FALLO" % str(tapada))
+	var filas: PackedStringArray = _m["filas"]
+	for y in range(filas.size()):
+		for x in range(filas[y].length()):
+			if filas[y][x] != "#" and filas[y][x] != "~":
+				var c0: Vector2i = Vector2i(x, y)
+				Terreno3D.es_parcial(c0, true)                # las formas de los objetos se buscan al preguntar: se piden todas y se espera
+				Terreno3D.es_parcial(c0 + Vector2i(1, 0), true)
+				Terreno3D.es_parcial(c0 + Vector2i(0, 1), true)
+	await avanzar(FOTOGRAMAS_FORMAS)
+	var desde: Vector3 = jugador.position
+	var pisadas: Dictionary = await _con_enlaces(_andar_fino(abre), abre)
+	return {"pisadas": pisadas, "abre": abre, "desde": desde}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  7 · lo que todavía no tiene que abrirse
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _fase_cerradas(nivel: String) -> void:
+	var casos: Array = SALIDAS_CERRADAS.get(nivel, [])
+	if casos.is_empty():
+		print("      %s: ninguna salida que tenga que estar cerrada antes de tiempo (SALIDAS_CERRADAS)" % nivel)
+	for caso in casos:
+		await _comprobar_cerrada(nivel, caso)
+
+
+func _comprobar_cerrada(nivel: String, caso: Dictionary) -> void:
+	var id: String = String(caso["salida"])
+	var antes: String = String(caso["antes"])
+	_fase = "cerrada «%s»" % id
+	_run_etiqueta = "«%s» cerrada" % id
+	Flags.nuevo()
+	Estado.nuevo()
+	kit_de_pruebas = false
+	Partida.carpeta = CARPETA_RUTA
+	Partida.continuar = false
+	for f in caso["flags"]:
+		Flags.i().poner(String(f))
+	if _puerta_abierta:
+		for f in caso["abre"]:
+			Flags.i().poner(String(f))
+		print("      PRUEBA DE CORTE: se abre a propósito «%s» con %s (`puerta_abierta`); tiene que salir un FALLO" % [id, str(caso["abre"])])
+	await cargar(Niveles.escena_de(nivel), HorneadorNivel.existe_nivel(nivel))
+	if maqueta == null or jugador == null:
+		_ok("7 %s: monta para medir la salida «%s» cerrada" % [nivel, id], false)
+		return
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < ESPERA_LISTA_MS and not Niveles._lista(self, maqueta):
+		await process_frame
+	await avanzar(30)
+	await _preparar_nivel(nivel)
+	await avanzar_s(1.0)
+	if String(caso.get("entrada", "")) != "":
+		await _colocar_en_entrada(nivel, String(caso["entrada"]))
+	var andado: Dictionary = await _andar_con_puzles_abiertos(caso.get("piezas", []), caso.get("celdas", []))
+	var pisadas: Dictionary = andado["pisadas"]
+	var testigo: Variant = caso["testigo"]
+	_ok("7 %s: antes de %s se anda por el resto del nivel (hasta %s)" % [nivel, antes, str(testigo)], pisadas.size() >= MIN_CASILLAS_CERRADA and _testigo_alcanzado(testigo, pisadas),
+		"%d casillas pisadas (mínimo %d) · testigo alcanzado: %s" % [pisadas.size(), MIN_CASILLAS_CERRADA, str(_testigo_alcanzado(testigo, pisadas))])
+	var coladas: Array = []
+	for c in caso.get("celdas", []):
+		if pisadas.has(c):
+			coladas.append(c)
+	var existe: bool = _salida_viva(id) != null
+	var llega: bool = _salida_alcanzada(id, pisadas, true)
+	var como: String = "SE LLEGA o la puerta se cruza"
+	if not llega and coladas.is_empty():
+		como = "el nodo existe y no se alcanza" if existe else "ni existe como nodo"
+	_ok("7 %s: antes de %s la salida «%s» está cerrada (%s)" % [nivel, antes, id, como], not llega and coladas.is_empty(),
+		"nodo %s · salida alcanzada %s · casillas de la puerta pisadas %s" % [str(existe), str(llega), str(coladas)])
+	maqueta.queue_free()
+	maqueta = null
+	jugador = null
+	await avanzar(6)
+
+
+func _testigo_alcanzado(testigo: Variant, pisadas: Dictionary) -> bool:
+	if testigo is Vector2i:
+		return pisadas.has(testigo)
+	if String(testigo) == "hogar":
+		var puesto: Node = _nodo_del_puesto()
+		if puesto == null:
+			return false
+		var k_puesto: Dictionary = (puesto.get_script() as Script).get_script_constant_map()
+		return _punto_a_tiro(puesto.call("punto_hogar"), k_puesto["ALCANCE_HOGAR"], (puesto.get("salas_def") as Dictionary)["cabana"]["rect"])
+	var duenio: Node = maqueta.get_node_or_null("Maqueta")      # Monte Sumicio: la maqueta del pueblo cuelga de la escena
+	var v: Variant = duenio.get(String(testigo)) if duenio != null else null
+	return v is Vector2i and pisadas.has(v)
 
 
 func _se_pisa_origen(pisadas: Dictionary, abre: Dictionary, c: Vector2i) -> bool:
@@ -847,8 +1000,20 @@ func _salida_viva(id: String) -> Node:
 
 ## 30/12/2026 · ¿Se puede usar la salida? Con las reglas de objetos/salida_nivel_3d.gd: `modo=usar` vale con un punto andado a `alcance` del centro de una de sus casillas
 ## (como `cerca()`); `pisar`, pisando una (o la de al lado, que ya se admitía). El hogar del puesto lo dispara el puesto (`a_tiro` → `bajar_hogar`), no su E.
-func _salida_alcanzada(id: String, pisadas: Dictionary) -> bool:
+## `estricta` (apartado 7, para medir que NO se llega): sin nodo no hay salida, y `pisar` pide pisar una casilla suya (no vale la de al lado), con la salida encendida y sin reja
+## cerrada encima, como objetos/salida_nivel_3d.gd; en cualquier otro modo que no sea `usar` (el portillo «atrancada») no actúa.
+func _salida_alcanzada(id: String, pisadas: Dictionary, estricta: bool = false) -> bool:
 	var s: Node = _salida_viva(id)
+	if estricta:
+		if s == null:
+			return false
+		if String(s.get("modo")) != "usar":
+			if String(s.get("modo")) != "pisar" or not s.is_processing():
+				return false
+			for cs in s.get("celdas"):
+				if pisadas.has(cs) and not bool(s.call("_puerta_cerrada", cs)):
+					return true
+			return false
 	if s == null:
 		var c: Vector2i = _celda_de_objeto(id)
 		return c.x >= 0 and (pisadas.has(c) or _junto(pisadas, c))
