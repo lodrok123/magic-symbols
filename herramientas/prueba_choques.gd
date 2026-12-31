@@ -410,6 +410,37 @@ func _jabali() -> void:
 	_ok("9.5 sin barda, le hiere", v.vida < v.vida_max, "vida %.1f" % v.vida)
 	await _fuera(br, [Vector2i(11, 5)])
 	await _fuera(v)
+	await _arrolla()
+
+
+## 31/12/2026 (Pablo: «que la carga del jabali pueda dañar a los mismos sumicios»): les quita lo mismo que a la jugadora, también a uno cubierto de frente con la tapadera.
+func _arrolla() -> void:
+	var quitado: Dictionary = {}
+	for caso in ["sin escudo", "madera", "metal"]:
+		var c := Vector2i(12, 5)
+		var g: Combate3D = _goblin(c) if caso == "sin escudo" else Escudo3D.invocar_goblin_escudo(maqueta as Node3D, Terreno3D.centro_de(c, Terreno3D.y_pies(c)), jugador as Jugador3D, lanzador, caso)
+		g.quieto = true
+		g.vida_max = 100.0
+		g.health = 100.0
+		g.mirada = Vector3.LEFT
+		g.pj.mirar(g.mirada, 1.0)
+		await avanzar_s(0.3)
+		var cubierto: bool = g.escudo != null and g.escudo.esta_activo() and g.escudo.es_de_frente(Vector3.RIGHT)
+		var v: Verraco3D = _verraco(Vector2i(9, 5))
+		await avanzar(3)
+		v.dir = Vector3.RIGHT
+		v._queda_u = 9.0
+		v._cambiar(Verraco3D.Fase.EMBISTE)
+		var t0: float = reloj.t
+		while reloj.t - t0 < 2.0 and v.enemigos_apartados == 0:
+			await process_frame
+		await avanzar(3)
+		quitado[caso] = 100.0 - g.health
+		_ok("9.6 la embestida hiere al sumicio (%s)" % caso, v.enemigos_apartados == 1 and g.health < 100.0 and cubierto == (caso != "sin escudo"), "le quita %.1f, cubierto %s" % [quitado[caso], cubierto])
+		await _fuera(g)
+		await _fuera(v)
+	_ok("9.7 el escudo no le rebaja nada", is_equal_approx(quitado["sin escudo"], quitado["madera"]) and is_equal_approx(quitado["sin escudo"], quitado["metal"]), str(quitado))
+	_ok("9.8 le quita más que antes (15 menos su defensa)", float(quitado["sin escudo"]) > 15.0, "de %.0f" % Verraco3D.DANO_EMBESTIDA)
 
 
 func _peso() -> void:

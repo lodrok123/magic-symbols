@@ -353,8 +353,8 @@ func _embestir(delta: float) -> void:
 
 ## 22/12/2026 (física en el juego, `nucleo/choques_3d.gd`): los demás enemigos no paran la embestida: salen despedidos hacia un lado, una vez por embestida. Atraer al jabalí
 ## contra los goblins es una jugada.
+## 31/12 (Pablo: «que la carga del jabali pueda dañar a los mismos sumicios»): les hace lo mismo que a la jugadora: DANO_EMBESTIDA y atraviesa la guardia. Antes, 15, y nada a uno cubierto de frente.
 const Choques = preload("res://nucleo/choques_3d.gd")
-const DANO_A_ENEMIGOS: float = 15.0
 const EMPUJE_A_ENEMIGOS: float = 5000.0
 var _apartados: Array = []
 var enemigos_apartados: int = 0               ## pruebas
@@ -373,7 +373,7 @@ func _apartar_gente() -> void:
 		var lado := Vector3(-dir.z, 0.0, dir.x)
 		if lado.dot(d) < 0.0:
 			lado = -lado
-		c.recibir_golpe_cuerpo((lado * 0.8 + dir).normalized(), DANO_A_ENEMIGOS, EMPUJE_A_ENEMIGOS)
+		c.recibir_golpe_de_arriba((lado * 0.8 + dir).normalized(), DANO_EMBESTIDA, EMPUJE_A_ENEMIGOS)      # el escudo no cuenta, venga de donde venga
 		PlayLog.event("verraco_aparta", {"a": c.nombre})
 
 

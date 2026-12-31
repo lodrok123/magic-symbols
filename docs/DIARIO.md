@@ -20568,3 +20568,14 @@ Pablo, tras jugar sus salas: «Los tres / También el haz que gira, repasando an
 - **Pruebas:** 0 fallos en `prueba_compila`, `haz_giro` (27), `suelo_avanza` (76), `entrega_hechizos` (174), `carga_mano_suelo` (39), `pt_hechizos` (135) y `haz_corto` (43). De las 25 rápidas fallan dos, conocidas: `prueba_recetas_demo` (9, la foto del muro, MS-1100) y `prueba_capas` (dependencias de `laboratorios/`, MS-1100).
 - **Puzles comprobados:** los de Gondemunde y los bosques con haz sostenido, bien. Fallan dos que no son de la ruta y no por el giro: `haz_fila_braseros` (ocho antorchas, haz de 2 casillas; MS-626) y `hz_limos_al_agua` (haz de tierra, que no gira; MS-1122).
 - **SIN JUGAR en la ruta** (sí en sus salas).
+
+## 31/12/2026 · La embestida del jabalí hiere a los sumicios como a Mid
+
+Pablo: «añade tambien que la carga del jabali pueda dañar a los mismos sumicios.»
+
+- **Qué había:** desde el 22/12 los apartaba con 15 de daño menos su defensa, y a uno cubierto de frente no le hacía nada.
+- **Qué cambia:** `Verraco3D._apartar_gente` usa `DANO_EMBESTIDA` (25, lo mismo que a la jugadora) y `recibir_golpe_de_arriba`, que no cuenta el escudo. Medido: 23 a un sumicio, sin escudo, con madera o con metal. Vale para cualquier enemigo que pille en medio; al gólem de pie sigue sin hacerle nada.
+- **Dónde se ve:** solo embiste a la jugadora, así que hay que dejar al sumicio en medio. En la ruta, el jabalí del este del Bosque 02 tiene uno cerca, en (88,34). En el camposanto del Bosque 01 no hay ninguno.
+- **Lanzadores en un sitio de la ruta:** `escenas/ProbarSitio.tscn -- escena=… celda=x,y`, con partida vacía que no se guarda.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_choques` (65, con las 9.6 a 9.8 nuevas), `prueba_jabali_choca`, `prueba_generador_verraco` y `prueba_balance_combate`.
+- **SIN JUGAR.** `tools\probar_jabali_sumicio.cmd`.
