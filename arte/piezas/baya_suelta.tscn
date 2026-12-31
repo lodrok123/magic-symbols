@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/baya_suelta.glb" id="1_xlxt1"]
+
+[node name="baya_suelta" type="Node3D" unique_id=1174988094]
+metadata/id = "baya_suelta"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=1488717974]
+
+[node name="baya_suelta2" type="Node3D" parent="modelo" unique_id=989813213 instance=ExtResource("1_xlxt1")]
+transform = Transform3D(0.75966096, 0, 0, 0, 0.75966096, 0, 0, 0, 0.75966096, 0, 0, 0)

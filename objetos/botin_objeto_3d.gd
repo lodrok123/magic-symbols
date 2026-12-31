@@ -24,6 +24,13 @@ const RADIO_LLEGA: float = 0.45      ## u a las que se coge cuando viene imantad
 const ALTURA: float = 0.35           ## u sobre el suelo a la que flota
 const TAMANO_MODELO: float = 0.4     ## u: lado mayor de la pieza cuando se enseña un modelo
 const RADIO_ESFERA: float = 0.11
+## Objetos cuya pieza SUELTA no es la de su columna `modelo`: esa columna también dibuja la planta del mundo (`Recolectable3D`), que tiene que seguir igual.
+## "" = sigue con la esfera: la gota de veneno comparte `modelo` con la baba de lesma y saldrían idénticas, siendo ingredientes distintos.
+const MODELO_SUELTO: Dictionary = {"baya": "baya_suelta", "esporas": "bejin", "gota_veneno": ""}
+## Los objetos cuya pieza pesa y se deja leída de antemano (`precargar`): las once de la hoja `materiales_botin`.
+const PRECARGA: Array = ["colmillo_goblin", "pelaje_loberno", "garra_canouro", "jiron_escudo", "baba_limo", "resina", "corteza", "carbon", "zanahoria", "baya", "esporas"]
+static var precarga_activa: bool = true      ## false = medir en frío (`medir_botin_modelos.gd`)
+static var _precargadas: Dictionary = {}     ## ruta -> PackedScene (null = leyéndose)
 const REINTENTO: float = 2.0         ## s entre dos intentos de cogerla con la bolsa llena
 const TXT_LLENA: String = "La bolsa está llena"
 
@@ -132,19 +139,59 @@ func _exit_tree() -> void:
 		Estado.i().cambiado.disconnect(_al_cambiar_bolsa)
 
 
-## La ruta de la pieza de un objeto, o "" si su fila no nombra ninguna o el archivo no existe.
+## La ruta de la pieza de un objeto SUELTO, o "" si no tiene o el archivo no existe. Manda `MODELO_SUELTO` y, si no, la columna `modelo` de su fila.
 static func ruta_modelo(id: String) -> String:
-	var m: String = String(BD.objeto(id).get("modelo", ""))
+	var m: String = String(MODELO_SUELTO.get(id, BD.objeto(id).get("modelo", "")))
 	if m == "":
 		return ""
 	var ruta: String = "res://arte/piezas/%s.tscn" % m
 	return ruta if ResourceLoader.exists(ruta) else ""
 
 
+## Lee en segundo plano las piezas de `PRECARGA` y las deja cargadas para el resto de la partida, para que la primera que cae no pare el juego (cada una trae decenas de miles de
+## triángulos y dos texturas). Se llama al montar la jugadora; repetirlo no cuesta.
+static func precargar() -> void:
+	if not precarga_activa:
+		return
+	for id in PRECARGA:
+		var ruta: String = ruta_modelo(id)
+		if ruta != "" and not _precargadas.has(ruta) and ResourceLoader.load_threaded_request(ruta) == OK:
+			_precargadas[ruta] = null
+	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
+	if arbol != null and not arbol.process_frame.is_connected(_recoger_precarga) and not precarga_lista():
+		arbol.process_frame.connect(_recoger_precarga)
+
+
+## ¿Está ya en memoria todo lo pedido? Recoge de paso lo que haya terminado de leerse.
+static func precarga_lista() -> bool:
+	var lista: bool = true
+	for ruta in _precargadas:
+		if _precargadas[ruta] != null:
+			continue
+		if ResourceLoader.load_threaded_get_status(ruta) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			lista = false
+		else:
+			_precargadas[ruta] = ResourceLoader.load_threaded_get(ruta)
+	return lista
+
+
+static func _recoger_precarga() -> void:
+	if precarga_lista():
+		(Engine.get_main_loop() as SceneTree).process_frame.disconnect(_recoger_precarga)
+
+
+static func _escena(ruta: String) -> PackedScene:
+	if _precargadas.has(ruta):
+		if _precargadas[ruta] == null:
+			_precargadas[ruta] = ResourceLoader.load_threaded_get(ruta)      # aún leyéndose: espera a que acabe
+		return _precargadas[ruta] as PackedScene
+	return load(ruta) as PackedScene
+
+
 func _poner_visual() -> void:
 	var ruta: String = ruta_modelo(objeto)
 	if ruta != "":
-		var esc: PackedScene = load(ruta) as PackedScene
+		var esc: PackedScene = _escena(ruta)
 		var n: Node3D = esc.instantiate() as Node3D if esc != null else null
 		if n != null:
 			var raiz := Node3D.new()

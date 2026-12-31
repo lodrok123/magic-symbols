@@ -101,6 +101,8 @@ static func montar(p_mundo: Node3D) -> Jugador3D:
 	Terreno3D.calcular_huellas(p_mundo)
 	PlayLog.nueva_partida()
 	PlayLog3D.montar(p_mundo, l)
+	if DisplayServer.get_name() != "headless":
+		BotinObjeto3D.precargar()                  # 31/12: las piezas de botín pesan; se leen en segundo plano para que la primera que caiga no pare el juego
 	for g in (p_mundo.get("_goblins") as Array):
 		if (g as Pj3D).id == Gatopedro3D.ID_MODELO:
 			Gatopedro3D.equipar_gatopedro(g as Pj3D, p_mundo, j, l)      # el lince enemigo huye en vez de atacar

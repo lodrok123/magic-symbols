@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/garra_canouro.glb" id="1_5cbyi"]
+
+[node name="garra_canouro" type="Node3D" unique_id=651914928]
+metadata/id = "garra_canouro"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=1553686416]
+
+[node name="garra_canouro2" type="Node3D" parent="modelo" unique_id=1410628991 instance=ExtResource("1_5cbyi")]
+transform = Transform3D(0.9294717, 0, 0, 0, 0.9294717, 0, 0, 0, 0.9294717, 0, 0, 0)

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/bejin.glb" id="1_suneh"]
+
+[node name="bejin" type="Node3D" unique_id=998816993]
+metadata/id = "bejin"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=978288523]
+
+[node name="bejin2" type="Node3D" parent="modelo" unique_id=2138982227 instance=ExtResource("1_suneh")]
+transform = Transform3D(1.0237824, 0, 0, 0, 1.0237824, 0, 0, 0, 1.0237824, 0, 0, 0)

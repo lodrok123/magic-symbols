@@ -20622,3 +20622,14 @@ Pablo: «arregla la esquina de la puerta del toldo rojo».
 - **Comprobado:** en las siete puertas de la plaza alta no queda roca del fondo delante de la hoja ni del arco. Solo cambian dos trozos de `mourindade_fondo.scn` y uno de `mourindade_plaza.scn`. 0 fallos en `prueba_terrafina_plaza` (95) y `prueba_terrafina_casa_mid` (43).
 - **Rendimiento de las piezas de Meshy**, medido alternando las cajas y las piezas en la misma partida: en la ciudad la gráfica trabaja un 15 % menos que con cajas; en el valle, un 2 % más. Vale más que la medida suelta de la entrada anterior.
 - **SIN JUGAR.** Se ve en `tools\probar_terrafina_plaza.cmd`.
+
+## 31/12/2026 · Las once piezas de botín de Meshy, en el juego
+
+Pablo: «Instala también las once piezas de botín».
+
+- **Qué cambia:** colmillo, pelaje, garra, jirón de escudo, baba, resina, corteza, carbón, zanahoria, baya y esporas caen al suelo con su pieza y no como esfera. El ámbar usa la de la resina. No cambia qué cae, cuánto ni dónde.
+- **Por qué así:** la columna `modelo` de `objetos.tsv` también dibuja la planta del mundo, así que la baya y las esporas sueltas van en `BotinObjeto3D.MODELO_SUELTO`; el arbusto y el bejín del mapa siguen igual. La gota de veneno sigue con la esfera: compartía `modelo` con la baba y saldrían idénticas.
+- **Tirón:** la primera de cada una paraba el juego 15-59 ms. Ahora se leen en segundo plano al montar a la jugadora (0,2-0,3 ms al caer); cuesta 134-167 MB de memoria de vídeo y un fotograma de unos 44 ms al empezar el nivel. En la primera compilación del material translúcido se midió una vez 4 s; no se repitió y no se ha comprobado con la caché vacía.
+- **Material:** `herramientas/importar_botin.gd` (guion de importación de los once .glb): luz propia floja, y baba y resina translúcidas. No se ha reducido ningún modelo.
+- **Pruebas:** 0 fallos en `prueba_botin_modelos` (nueva), `prueba_compila`, `prueba_botin`, `prueba_botin_zona`, `prueba_recolectables_azar` y las del gatopedro y el gatipedro. Ajeno: `prueba_capas` da 4 por tres archivos que dependen de `laboratorios/` (MS-1100).
+- **SIN JUGAR.** Se ve en `tools\probar_botin_meshy.cmd` (X las vuelve a soltar). Lo flojo: de canto, el jirón y la zanahoria se reconocen peor; resina y ámbar se ven muy vivos en la penumbra.

@@ -31,7 +31,7 @@ raiz_hinchada	Raíz hinchada	raiz	comun	20	tierra,agua	2	ingrediente	-	bosque	ra
 raiz_magnetica	Raíz magnética	raiz	comun	20	tierra,electrico	2	ingrediente	-	bosque	raiz	#CCD9FF	raiz	hay	Atrae el metal	-
 cristal_tierra	Cristal de tierra	mineral	comun	20	tierra	3	ingrediente	-	bosque	cristal	#B38C4D	cristal_tierra	hay	Se forma al golpear la raíz con tierra	-
 resina	Resina	planta	comun	20	calor,tinta	2	ingrediente	-	bosque	cristal	#E6A640	resina	nuevo	Pegajosa y dorada. Sale del tronco al golpearlo	-
-ambar	Ámbar	mineral	comun	20	calor,tinta	3	ingrediente	-	bosque	cristal	#D98A1E	-	nuevo	Resina que ardió y se endureció. Queda en el tronco de resina quemado	-
+ambar	Ámbar	mineral	comun	20	calor,tinta	3	ingrediente	-	bosque	cristal	#D98A1E	resina	nuevo	Resina que ardió y se endureció. Queda en el tronco de resina quemado	-
 corteza	Corteza	planta	comun	20	proteccion,tierra	2	ingrediente	-	bosque	hoja	#8C6B4D	corteza	nuevo	Dura como un escudo pequeño	-
 panal	Panal	animal	comun	10	vital,tinta	2	ingrediente	-	bosque	cristal	#F2C14E	panal	nuevo	El viento lo descuelga de la colmena	-
 huevo	Huevo	animal	comun	20	vital	2	ingrediente	-	bosque	esfera	#F2E8D0	-	nuevo	Cae del nido al sacudir el árbol	-
@@ -49,8 +49,8 @@ cristal_cargado	Cristal cargado	mineral	comun	20	resonante,electrico	3	ingredien
 ceniza_geoda	Polvo de geoda	mineral	comun	20	resonante,tierra	2	ingrediente	-	cueva	piedra	#8C8CA6	ceniza_geoda	nuevo	Lo que deja la geoda al explotar	-
 colmillo_goblin	Colmillo de goblin	animal	comun	20	tierra,proteccion	2	ingrediente	-	todas	raiz	#EBE0BD	colmillo_goblin	hay	Amarillento y astillado	-
 jiron_escudo	Jirón de escudo	animal	comun	20	calor,proteccion	2	ingrediente	-	todas	hoja	#8C5A33	jiron_escudo	nuevo	Cuero chamuscado de un escudo que ardió	-
-pelaje_loberno	Pelaje de loberno	animal	comun	20	frio,proteccion	2	ingrediente	-	bosque	esfera	#8C6A4F	-	nuevo	Lo deja un loberno al caer. Aporta frío y protección	-
-garra_canouro	Garra de canouro	animal	comun	20	viento,tierra	2	ingrediente	-	bosque	esfera	#4A3B5C	-	nuevo	Lo deja un canouro al caer. Aporta viento y tierra	-
+pelaje_loberno	Pelaje de loberno	animal	comun	20	frio,proteccion	2	ingrediente	-	bosque	esfera	#8C6A4F	pelaje_loberno	nuevo	Lo deja un loberno al caer. Aporta frío y protección	-
+garra_canouro	Garra de canouro	animal	comun	20	viento,tierra	2	ingrediente	-	bosque	esfera	#4A3B5C	garra_canouro	nuevo	Lo deja un canouro al caer. Aporta viento y tierra	-
 baba_limo	Baba de lesma	animal	comun	20	agua,toxico	2	ingrediente	-	todas	cristal	#9EE68C	baba_limo	nuevo	Tiembla sola. Una lesma la deja al caer	-
 gota_veneno	Gota de veneno	animal	comun	20	toxico	3	ingrediente	-	todas	cristal	#8CE65C	baba_limo	nuevo	Una gota verde con un aura morada. No la toques	-
 pluma_chaman	Pluma de chamán	animal	comun	10	viento,toxico	3	ingrediente	-	todas	hoja	#7A5CA6	pluma_chaman	nuevo	Del tocado del chamán goblin	-
@@ -135,7 +135,7 @@ gema_humo	Gema de humo	clave	epico	1	-	0	clave	-	bosque	cristal	#BB57FF	-	nuevo	
 gema_rocio	Gema de agua	clave	epico	1	-	0	clave	-	bosque	cristal	#21E5FF	-	nuevo	Contiene esencia para el Brazal del Resguardo. Permite sintetizar cargas de agua.	-
 carne_jabali	Carne de jabalí	animal	comun	20	carne	1	ingrediente	-	bosque	esfera	#C95843	-	nuevo	Asa la carne o guísala con una verdura.	-
 patata	Patata	raiz	comun	20	verdura	1	ingrediente	-	bosque	raiz	#DBAC65	-	nuevo	Una patata de la Fraga.	-
-zanahoria	Zanahoria	raiz	comun	20	verdura	1	ingrediente	-	bosque	raiz	#EF8438	-	nuevo	Para caldos y guisos.	-
+zanahoria	Zanahoria	raiz	comun	20	verdura	1	ingrediente	-	bosque	raiz	#EF8438	zanahoria	nuevo	Para caldos y guisos.	-
 patata_asada	Patata asada	comida	comun	5	-	0	comer	cura=5	todas	cuenco	#DBAC65	-	nuevo	Patata dorada a las brasas. Recupera 5 de vida.	-
 carne_asada	Carne asada	comida	comun	5	-	0	comer	cura=10	todas	cuenco	#B66241	-	nuevo	Carne de monte a la brasa. Recupera 10 de vida.	-
 sopa_setas	Sopa de setas	comida	comun	5	-	0	comer	cura=12	todas	cuenco	#DEC38E	-	nuevo	Una sopa espesa de setas de la Fraga. Recupera 12 de vida.	-

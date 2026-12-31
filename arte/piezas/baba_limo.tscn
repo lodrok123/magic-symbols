@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/baba_limo.glb" id="1_re5wn"]
+
+[node name="baba_limo" type="Node3D" unique_id=332093669]
+metadata/id = "baba_limo"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=1945106884]
+
+[node name="baba_limo2" type="Node3D" parent="modelo" unique_id=1632557445 instance=ExtResource("1_re5wn")]
+transform = Transform3D(0.9092185, 0, 0, 0, 0.9092185, 0, 0, 0, 0.9092185, 0, 0, 0)

@@ -123,6 +123,12 @@ const MEDIDA: Dictionary = {
 	# 31/12 · hoja de Meshy «terrafina_casas»: por alto, a la escala de Terra Fina (maqueta / 2,2). Las anchas, en MEDIDA_ANCHO.
 	"puerta_arco_ventanuco": 1.15, "puerta_arco_verde": 1.15, "porton_doble_trisquel": 1.65, "ventana_contras_verdes": 0.6,
 	"barandilla_balaustres": 0.55, "mensula_voluta": 0.45, "estandarte_trisquel": 1.2,
+	# 31/12 · hoja cueva_piezas: muros y atrezo de la Cueva de Terra Fina, por alto (la jugadora mide ~0,95; la casilla, 2,3).
+	"cv_pared_recta": 3.0, "cv_pared_remate": 1.6, "cv_pilar_roca": 3.3, "cv_rincon": 3.0, "cv_talud": 1.1, "cv_repisa_musgo": 1.7,
+	"cv_techo_estalactitas": 2.2, "cv_colada": 3.2, "cv_portico_mina": 3.4, "cv_pilar_trisquel": 2.2, "cv_vagoneta": 1.15, "cv_roca_zarpazo": 2.4,
+	# 31/12 · hoja materiales_botin: botín suelto, por alto, para cuando se ponga de adorno (en el suelo, `BotinObjeto3D` lo reduce a 0,4 de lado mayor).
+	"colmillo_goblin": 0.35, "pelaje_loberno": 0.4, "bejin": 0.4, "jiron_escudo": 0.5, "garra_canouro": 0.4, "baya_suelta": 0.3,
+	"baba_limo": 0.35, "resina": 0.35, "corteza": 0.4, "carbon": 0.35, "zanahoria": 0.4,
 }
 
 const MEDIDA_ANCHO: Dictionary = {"fogata": S * 0.6, "puente": S * 1.05, "puente_runico": S * 1.3,      # 11/10: el puente de piedra rúnica: casilla de agua + un poco de cada orilla

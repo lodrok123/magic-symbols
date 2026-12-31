@@ -1,6 +1,6 @@
 {
  "colmillo_goblin": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 57440,
   "niveles": {
@@ -15,7 +15,7 @@
   "seg": 1.3
  },
  "pelaje_loberno": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 159976,
   "niveles": {
@@ -30,7 +30,7 @@
   "seg": 2.0
  },
  "bejin": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 102796,
   "niveles": {
@@ -45,7 +45,7 @@
   "seg": 1.8
  },
  "jiron_escudo": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 134192,
   "niveles": {
@@ -60,7 +60,7 @@
   "seg": 1.7
  },
  "garra_canouro": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 118558,
   "niveles": {
@@ -75,7 +75,7 @@
   "seg": 1.6
  },
  "baya_suelta": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 110290,
   "niveles": {
@@ -90,7 +90,7 @@
   "seg": 1.7
  },
  "baba_limo": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 56116,
   "niveles": {
@@ -105,7 +105,7 @@
   "seg": 1.5
  },
  "resina": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 86150,
   "niveles": {
@@ -120,7 +120,7 @@
   "seg": 1.6
  },
  "corteza": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 136984,
   "niveles": {
@@ -135,7 +135,7 @@
   "seg": 1.7
  },
  "carbon": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 119036,
   "niveles": {
@@ -150,7 +150,7 @@
   "seg": 1.6
  },
  "zanahoria": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 95414,
   "niveles": {

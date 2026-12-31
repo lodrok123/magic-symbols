@@ -1,6 +1,6 @@
 {
  "cv_pared_recta": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 139146,
   "niveles": {
@@ -15,7 +15,7 @@
   "seg": 2.9
  },
  "cv_talud": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 83610,
   "niveles": {
@@ -30,7 +30,7 @@
   "seg": 2.9
  },
  "cv_repisa_musgo": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 161872,
   "niveles": {
@@ -45,7 +45,7 @@
   "seg": 2.8
  },
  "cv_pared_remate": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 49404,
   "niveles": {
@@ -60,7 +60,7 @@
   "seg": 2.3
  },
  "cv_pilar_roca": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 103676,
   "niveles": {
@@ -75,7 +75,7 @@
   "seg": 2.7
  },
  "cv_techo_estalactitas": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 93228,
   "niveles": {
@@ -90,7 +90,7 @@
   "seg": 2.6
  },
  "cv_colada": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 159034,
   "niveles": {
@@ -105,7 +105,7 @@
   "seg": 2.9
  },
  "cv_rincon": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 133896,
   "niveles": {
@@ -120,7 +120,7 @@
   "seg": 2.8
  },
  "cv_portico_mina": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 92138,
   "niveles": {
@@ -135,7 +135,7 @@
   "seg": 2.3
  },
  "cv_pilar_trisquel": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 79358,
   "niveles": {
@@ -150,7 +150,7 @@
   "seg": 2.2
  },
  "cv_vagoneta": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 225512,
   "niveles": {
@@ -165,7 +165,7 @@
   "seg": 3.4
  },
  "cv_roca_zarpazo": {
-  "estado": "pendiente",
+  "estado": "procesado",
   "directo": false,
   "objetivo": 91666,
   "niveles": {
