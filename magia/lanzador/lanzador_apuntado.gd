@@ -103,6 +103,9 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 ## lanza hacia donde está el ratón; clic derecho o Esc cancelan sin cobrar y soltar después ya no hace nada. Un toque corto lanza igual. Mientras dura, otra página se ignora.
 ## Con `lanzamiento_inteligente` pulsar lanza al instante hacia el ratón, sin indicador. Si la página no se puede lanzar (recarga, tinta…) avisa y no entra en nada.
 func pulsar_pagina(indice: int) -> void:
+	# 31/12: la puerta de TODO lo que lanza la jugadora con las teclas (rápido, toque, haz, losa, pulsación guardada).
+	if sin_hechizos():
+		return
 	# 20/12 (F5) · LA LOSA QUE TE LLEVA: pulsar otra vez la página del tramo recién lanzado monta a la jugadora en una losa (ver `montar_losa`).
 	if not _losa_ventana.is_empty() and not modo_lanzar and indice == int(_losa_ventana["pagina"]) and montar_losa():
 		return

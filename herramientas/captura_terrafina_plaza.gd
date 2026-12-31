@@ -36,28 +36,6 @@ func _escenario() -> void:
 	await _ir(Vector2(12.0, -3.4))
 	await _foto("4_plaza_este")
 
-	# Tres charcos con el glifo Suelo (bajo sus pies) y un Haz de agua, delante del círculo oeste.
-	var antes := Terreno3D.estados.cuantas(EstadosSuelo3D.MOJADA)
-	for x: float in [-13.8, -10.0, -6.2]:
-		await _ir(Vector2(x, -6.0))
-		_lanzar_a_tierra("agua", ["suelo"], Vector3(0.0, 0.0, -1.0))
-		await avanzar_s(0.5)
-	await _ir(Vector2(-12.0, -2.4))
-	_lanzar_a_tierra("agua", ["linea_x"], Vector3(0.6, 0.0, -1.0))
-	await avanzar_s(3.0)
-	var mojadas := Terreno3D.estados.cuantas(EstadosSuelo3D.MOJADA) - antes
-	_ok("el agua moja el suelo de la plaza", mojadas > 0, "%d casillas" % mojadas)
-	await _foto("5_suelo_mojado")
-	lanzador.tinta.actual = lanzador.tinta.maxima
-	_lanzar_a_tierra("fuego", ["linea_z"], Vector3(1.0, 0.0, -0.4))
-	await avanzar_s(0.6)
-	await _foto("5b_fuego")
-
-	# Lo que queda en el suelo un rato después del muro de fuego.
-	await avanzar_s(8.0)
-	print("  quemadas=", Terreno3D.estados.cuantas(EstadosSuelo3D.QUEMADA), " escombro=", Terreno3D.estados.cuantas(EstadosSuelo3D.ESCOMBRO))
-	await _foto("5c_despues_del_fuego")
-
 	# La Casa de Mid: se entra andando por la puerta.
 	await _ir(Vector2(-11.45, -9.4))
 	await _viajar(KEY_W, "TerraFinaCasaMid")
@@ -69,17 +47,6 @@ func _escenario() -> void:
 	await _ir(Vector2(0.0, 2.8))
 	await _viajar(KEY_S, "TerraFinaPlaza")
 	await _foto("9_plaza_al_salir")
-
-
-## Lanzamiento desde la jugadora con la gravedad de verdad (el `lanzar` del armazón la quita).
-func _lanzar_a_tierra(elemento: String, glifos: Array, dir: Vector3) -> void:
-	lanzador.select_page(0)
-	lanzador.clear_sequence()
-	lanzador.place_element(elemento)
-	for g in glifos:
-		lanzador.place_sigil(String(g))
-	lanzador.cooldown_left[0] = 0.0
-	_ok("sale el hechizo de " + elemento, lanzador.lanzar_pagina_ya(0, jugador.position, dir.normalized()))
 
 
 func _ir(p: Vector2) -> void:

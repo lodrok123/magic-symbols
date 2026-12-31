@@ -146,8 +146,9 @@ func _draw() -> void:
 	if caster == null:
 		return
 
-	var total: int = Repertoire.pages_available(caster.PAGES)
 	var lanzador := caster as Lanzador3D
+	# 31/12: en un nivel `sin_hechizos` no hay páginas, ni nombre ni pista; la voltereta se queda.
+	var total: int = 0 if lanzador != null and lanzador.sin_hechizos() else Repertoire.pages_available(caster.PAGES)
 	var de_combate: bool = lanzador != null and not lanzador.libro_abierto() and not lanzador.fichas_combate.is_empty()
 	var y: float = size.y - 49.0
 	var sep: float = separacion()
@@ -226,7 +227,10 @@ func _draw() -> void:
 	nombres_pintados.resize(total)
 	nombres_pintados.fill("")
 	var x_activa: float = x0 + float(clampi(int(caster.page), 0, maxi(total - 1, 0))) * sep if todos_los_nombres() else size.x * 0.5
-	_dibujar_nombre(caster, Vector2(x_activa, y - ALTO_NOMBRE))
+	if total > 0:
+		_dibujar_nombre(caster, Vector2(x_activa, y - ALTO_NOMBRE))
+	else:
+		ultimo_nombre = ""
 	if todos_los_nombres() and not _bloqueando and caster.has_method("nombre_pagina"):
 		var cede: float = clampf((float(Time.get_ticks_msec() - _nombre_desde_ms) / 1000.0 - T_NOMBRE_GRANDE) / T_NOMBRE_ENCOGE, 0.0, 1.0)
 		for i in range(total):
@@ -236,7 +240,8 @@ func _draw() -> void:
 			if n != "":
 				nombres_pintados[i] = n
 				_pintar_nombre(n, Vector2(x0 + float(i) * sep, y - ALTO_NOMBRE), TAM_NOMBRE + int(MenuPausa.hud[5]) * 3, Color(TINTA, 0.80 * cede), ANCHO_NOMBRE)
-	_dibujar_pista(Vector2(size.x * 0.5, y - ALTO_PISTA))
+	if total > 0:
+		_dibujar_pista(Vector2(size.x * 0.5, y - ALTO_PISTA))
 
 	# La voltereta.
 	var jugador = get_tree().get_first_node_in_group("player")

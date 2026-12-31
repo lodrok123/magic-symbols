@@ -263,6 +263,12 @@ func actualizar() -> void:
 		if barra.grande != (MenuPausa.hud[5]==1):
 			barra.grande = MenuPausa.hud[5]==1
 			barra.queue_redraw()
+	# 31/12: en un nivel `sin_hechizos` no se enseña la tinta (ni sus frascos). La vida y el círculo de Q/R (consumibles) se quedan.
+	var mundo: Variant = jugador.get("mundo")
+	if mundo is Node and (mundo as Node).get("sin_hechizos") == true:
+		for oculto: CanvasItem in [_tinta, _frascos, _pigmento, _ganancia]:
+			oculto.visible = false
+		_base.size = Vector2(_vida.size.x + 8, _vida.size.y + 12)
 
 
 ## 5/12: la barrita de aguante de la guardia. Solo visible con la guardia levantada, aturdida o sin el aguante lleno. `jugador` puede ser un Node de mentira (sin `guardia`): entonces no se ve.

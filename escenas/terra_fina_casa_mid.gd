@@ -48,6 +48,8 @@ const BULTOS: Array[Vector3] = [
 
 ## Terra Fina es de antes del Canouro: Mid no lleva el Brazal en el antebrazo, ni hay guardia, hasta tenerlo en la mochila (`Guardia._activa`).
 var pide_brazal := true
+## En la ciudad no se lanzan hechizos (`Lanzador3D.sin_hechizos`): ni teclas, ni libro de hechizos, ni sus huecos en pantalla.
+var sin_hechizos := true
 var _mat_estados: ShaderMaterial
 var _llega_de_la_calle := false
 

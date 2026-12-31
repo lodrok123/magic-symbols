@@ -767,6 +767,8 @@ func ir_a_glifos() -> bool:
 	var lz: Node = get_tree().get_first_node_in_group("spellcaster")
 	if lz == null:
 		return false
+	if lz.has_method("sin_hechizos") and bool(lz.call("sin_hechizos")):
+		return false                                # 31/12: en la ciudad no hay libro de hechizos: estas páginas se quedan abiertas
 	cerrar()
 	if lz.has_method("tiene_libro_nuevo") and bool(lz.call("tiene_libro_nuevo")):
 		var nuevo: Node = lz.get("libro_rojo")

@@ -1,10 +1,11 @@
 extends "res://herramientas/escenario_base.gd"
 ## La Casa de Mid (fase 2 de Terra Fina): se entra andando desde la plaza por la puerta, dentro no se atraviesan paredes ni muebles,
-## el agua queda en el suelo y al salir se aparece delante de la casa, sin rebotar.
+## no se lanzan hechizos (es ciudad) y al salir se aparece delante de la casa, sin rebotar.
 ##   powershell -NoProfile -ExecutionPolicy Bypass -File tools\gd_claude.ps1 prueba_terrafina_casa_mid
 ## No escribe en la partida de Pablo: la carpeta de guardado se desvía (los viajes autoguardan).
 
 const PLAZA := "res://escenas/PrototipoTerraFinaPlaza.tscn"
+const SinHechizos := preload("res://herramientas/sin_hechizos_comun.gd")
 
 
 func _escenario() -> void:
@@ -70,11 +71,7 @@ func _escenario() -> void:
 
 	_poner(0.5, 0.5)
 	await avanzar(10)
-	var antes := Terreno3D.estados.cuantas(EstadosSuelo3D.MOJADA)
-	lanzador.tinta.actual = lanzador.tinta.maxima
-	lanzar("agua", ["suelo"], Vector3.RIGHT)
-	await avanzar_s(1.5)
-	_ok("6 el agua moja el suelo de la casa", Terreno3D.estados.cuantas(EstadosSuelo3D.MOJADA) > antes)
+	await SinHechizos.comprobar(self)
 
 	_ok("7 dentro está la salida a la plaza", _salida_a("TerraFinaPlaza:casa_mid"))
 	_poner(0.0, 2.6)

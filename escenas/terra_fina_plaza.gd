@@ -9,12 +9,21 @@ extends "res://presentacion/camara_perspectiva_3d.gd"
 ## El río de abajo es solo imagen: no es agua del juego.
 
 const CARPETA := "res://arte/terra_fina_pueblo/"
-## Mid mide 1,65 en la maqueta y 1,0 en el juego. Siempre uniforme.
-const ESCALA := 1.0 / 1.65
+## La maqueta está hecha para una Mid de unos 2,2 m (puertas de 2,75 m), igual que el interior de la casa: 1/2,2, uniforme en los tres ejes.
+const ESCALA := 1.0 / 2.2
 ## Altura del empedrado de la plaza en la maqueta: queda a ras del suelo del juego (ALTO).
 const PISO_MAQUETA := 4.68
-## Dónde cae el (0, 0) de la maqueta: x = 0 (el río) entre las columnas 8 y 9, y z = -5 (el puente) en el centro de la fila 5.
-const ORIGEN := Vector3(9.0 * S, ALTO - PISO_MAQUETA * ESCALA, 5.5 * S + 5.0 * ESCALA)
+## Dónde cae el (0, 0) de la maqueta: x = 0 (el río) en el centro de la columna 6, y z = -5 (el puente) en el centro de la fila 5.
+const ORIGEN := Vector3(6.5 * S, ALTO - PISO_MAQUETA * ESCALA, 5.5 * S + 5.0 * ESCALA)
+## Lo que se ve en cada borde del empedrado (maqueta): cara de las barandas del río, fachadas, borde sur, extremos y pretiles del puente.
+const CARA_BARANDA := 3.66
+const FACHADAS_Z := -10.9
+const BORDE_SUR_Z := -1.35
+const EXTREMO_X := 20.7
+const PRETIL := 1.95
+## A cuánto llega el centro de Mid de cada uno (u). La barrera para a `MARGEN_HUELLA` de su línea, así que la línea va esa diferencia por fuera.
+const ARRIMO := 0.1
+const METE := (Terreno3D.MARGEN_HUELLA - ARRIMO) / ESCALA
 ## Delante de la Casa de Mid (maqueta).
 const INICIO_MAQUETA := Vector2(-11.45, -9.4)
 ## Donde se aparece al salir de la casa.
@@ -29,6 +38,8 @@ const COLOR_FAROL := Color(1.0, 0.66, 0.32)
 @export var con_fondo: bool = true
 ## Terra Fina es de antes del Canouro: Mid no lleva el Brazal en el antebrazo, ni hay guardia, hasta tenerlo en la mochila (`Guardia._activa`).
 var pide_brazal := true
+## En la ciudad no se lanzan hechizos (`Lanzador3D.sin_hechizos`): ni teclas, ni libro de hechizos, ni sus huecos en pantalla.
+var sin_hechizos := true
 
 var _raiz_tf: Node3D
 var _perfil := PackedVector2Array()
@@ -121,35 +132,41 @@ func _relieve_puente(p: Vector3) -> float:
 ## Lo que se ve y no se atraviesa, en coordenadas de la maqueta. Son círculos que solo frenan a la jugadora (`Terreno3D.jambas`):
 ## los hechizos les pasan por encima.
 func _cerrar_atrezo() -> void:
+	var rio := CARA_BARANDA - METE
+	var norte := FACHADAS_Z - METE
+	var sur := BORDE_SUR_Z + METE
+	var fin := EXTREMO_X + METE
+	var pretil := PRETIL + METE
 	for lado: float in [-1.0, 1.0]:
-		# Barandas del río, a los dos lados del puente, y pretiles del puente.
-		_barrera(Vector2(lado * 3.5, -10.9), Vector2(lado * 3.5, -7.0), 0.0)
-		_barrera(Vector2(lado * 3.5, -3.0), Vector2(lado * 3.5, -1.35), 0.0)
-		_barrera(Vector2(-3.1, -5.0 + lado * 1.95), Vector2(3.1, -5.0 + lado * 1.95), 0.0)
-		# Borde sur (la plaza baja por las escaleras, que no se pisan) y los dos extremos con sus escaleras a la galería.
-		_barrera(Vector2(lado * 3.5, -1.35), Vector2(lado * 20.7, -1.35), 0.0)
-		_barrera(Vector2(lado * 20.7, -10.7), Vector2(lado * 20.7, -1.35), 0.0)
+		# Barandas del río, a los dos lados del puente, y pretiles del puente: se juntan en las cuatro esquinas.
+		_barrera(Vector2(lado * rio, norte), Vector2(lado * rio, -5.0 - pretil), 0.0)
+		_barrera(Vector2(lado * rio, -5.0 + pretil), Vector2(lado * rio, sur), 0.0)
+		_barrera(Vector2(-rio, -5.0 + lado * pretil), Vector2(rio, -5.0 + lado * pretil), 0.0)
+		# Fachadas, borde sur (la plaza baja por las escaleras, que no se pisan) y los dos extremos con sus escaleras a la galería.
+		_barrera(Vector2(lado * rio, norte), Vector2(lado * fin, norte), 0.0)
+		_barrera(Vector2(lado * rio, sur), Vector2(lado * fin, sur), 0.0)
+		_barrera(Vector2(lado * fin, norte), Vector2(lado * fin, sur), 0.0)
 		# Barril, caja y el poste con su farol.
-		_barrera(Vector2(lado * 19.4, -8.6), Vector2(lado * 19.4, -8.6), 0.3)
-		_barrera(Vector2(lado * 20.5, -8.75), Vector2(lado * 20.5, -8.75), 0.3)
-		_barrera(Vector2(lado * 17.84, -7.67), Vector2(lado * 17.84, -7.67), 0.08)
+		_barrera(Vector2(lado * 19.4, -8.6), Vector2(lado * 19.4, -8.6), 0.5)
+		_barrera(Vector2(lado * 20.5, -8.75), Vector2(lado * 20.5, -8.75), 0.5)
+		_barrera(Vector2(lado * 17.84, -7.67), Vector2(lado * 17.84, -7.67), 0.13)
 	# Sillares, sillar del trisquel, forja, telares y cesto.
 	for x: float in [-16.0, -8.0]:
-		_barrera(Vector2(x - 0.95, -7.8), Vector2(x + 0.95, -7.8), 0.1)
-	_barrera(Vector2(-12.0, -5.0), Vector2(-12.0, -5.0), 0.34)
-	_barrera(Vector2(-20.4, -1.9), Vector2(-18.3, -1.9), 0.55)
+		_barrera(Vector2(x - 0.95, -7.8), Vector2(x + 0.95, -7.8), 0.17)
+	_barrera(Vector2(-12.0, -5.0), Vector2(-12.0, -5.0), 0.56)
+	_barrera(Vector2(-20.4, -1.9), Vector2(-18.3, -1.9), 0.91)
 	for x: float in [9.0, 15.0]:
-		_barrera(Vector2(x - 0.95, -7.0), Vector2(x + 0.95, -7.0), 0.05)
-	_barrera(Vector2(-15.0, -4.0), Vector2(-15.0, -4.0), 0.22)
+		_barrera(Vector2(x - 0.95, -7.0), Vector2(x + 0.95, -7.0), 0.08)
+	_barrera(Vector2(-15.0, -4.0), Vector2(-15.0, -4.0), 0.36)
 	# Los vecinos de adorno.
 	for v: Node in _raiz_tf.find_children("Vecino_*", "Node3D", true, false):
 		var p := (v as Node3D).position
-		_barrera(Vector2(p.x, p.z), Vector2(p.x, p.z), 0.2)
+		_barrera(Vector2(p.x, p.z), Vector2(p.x, p.z), 0.33)
 
 
-## Tramo de `a` a `b` (maqueta) con radio `r` (juego).
+## Tramo de `a` a `b` con radio `r`, todo en metros de la maqueta.
 func _barrera(a: Vector2, b: Vector2, r: float) -> void:
-	Comun.barrera(punto_maqueta(a.x, a.y), punto_maqueta(b.x, b.y), r)
+	Comun.barrera(punto_maqueta(a.x, a.y), punto_maqueta(b.x, b.y), r * ESCALA)
 
 
 ## Lámina de estados sobre el empedrado.
@@ -198,7 +215,7 @@ func _montar_luces() -> void:
 		luz.light_color = COLOR_FAROL
 		luz.light_energy = 0.55
 		luz.light_specular = 0.1
-		luz.omni_range = 2.6
+		luz.omni_range = 4.29 * ESCALA
 		add_child(luz)
 
 
@@ -210,9 +227,9 @@ func _montar_pared_norte() -> void:
 	cuerpo.collision_mask = 0
 	var forma := CollisionShape3D.new()
 	var caja := BoxShape3D.new()
-	caja.size = Vector3(56.0 * ESCALA, 6.0, 1.5 * ESCALA)
+	caja.size = Vector3(56.0, 9.9, 1.5) * ESCALA
 	forma.shape = caja
-	forma.position = punto_maqueta(0.0, -12.4) + Vector3(0.0, 3.0, 0.0)
+	forma.position = punto_maqueta(0.0, -12.4) + Vector3(0.0, caja.size.y * 0.5, 0.0)
 	cuerpo.add_child(forma)
 	add_child(cuerpo)
 

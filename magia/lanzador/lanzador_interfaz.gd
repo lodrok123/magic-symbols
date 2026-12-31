@@ -201,8 +201,16 @@ func hay_combate_que_impide_libro() -> bool:
 		return false
 	return combate_impide_libro(Sensacion3D.enemigos_en_combate(jugador).size())
 
+## 31/12/2026 (Pablo): en una ciudad no se lanzan hechizos. El nivel declara `var sin_hechizos := true`; la jugadora no lanza ni abre el libro de
+## hechizos, y la interfaz no lo anuncia (`page_hud.gd`, `hud_eow.gd`). Lo que se lance por código (enemigos, piezas, pruebas) no se toca.
+func sin_hechizos() -> bool:
+	return mundo != null and is_instance_valid(mundo) and mundo.get("sin_hechizos") == true
+
 ## La pregunta que hace el libro antes de abrirse: si el combate lo impide, avisa (rechazo + texto en pantalla) y devuelve true.
+## En un nivel `sin_hechizos` tampoco se abre, y sin aviso ninguno.
 func libro_bloqueado_por_combate() -> bool:
+	if sin_hechizos():
+		return true
 	if not hay_combate_que_impide_libro():
 		return false
 	_rechazar_libro_en_combate()
