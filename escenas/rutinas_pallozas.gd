@@ -327,6 +327,8 @@ func _horno(r:Dictionary,t:float,f:float) -> float:
 # El brazo corto puede quedarse antes del destino de la pose. Tomar la muñeca final.
 func _ajustar_mango(sk:Skeleton3D,hueso:int,mango:MeshInstance3D,palo:MeshInstance3D) -> void:
 	if hueso<0 or not is_visible_in_tree() or not is_instance_valid(mango) or not is_instance_valid(palo): return
+	# 31/12 (MS-1067): `is_visible_in_tree` es cierto también fuera del árbol, y la señal llega con la casa sin meter o ya sacada: se miran los dos nodos que se miden.
+	if not is_inside_tree() or not sk.is_inside_tree(): return
 	var mano:=to_local(sk.to_global(sk.get_bone_global_pose(hueso).origin))
 	var borde:=palo.transform*Vector3(0,.5,0)
 	_entre(mango,borde,mano+Vector3.BACK*.035,.039)

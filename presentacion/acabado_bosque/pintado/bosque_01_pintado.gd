@@ -77,9 +77,10 @@ var cartel := Label.new()
 func _ready() -> void:
 	await get_tree().process_frame
 	var bosque = lugar._acabado_bosque
-	while bosque != null and not bosque.hecho:
+	while is_instance_valid(bosque) and not bosque.hecho:
+		if not is_inside_tree(): return        # 31/12 (MS-1067): se sale del nivel con el acabado a medio hacer
 		await get_tree().process_frame
-	if bosque == null or not bosque.listo or lugar._mat_suelo == null or bosque.diorama == null or bosque.diorama.acabado == null:
+	if not is_instance_valid(bosque) or not bosque.listo or lugar._mat_suelo == null or bosque.diorama == null or bosque.diorama.acabado == null:
 		if comparar:
 			push_error("No se pudo preparar el acabado de Bosque 01")
 		return
