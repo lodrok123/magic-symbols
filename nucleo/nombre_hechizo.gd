@@ -6,12 +6,12 @@ extends RefCounted
 ##   · forma: del perfil que ya decide la previsión del casteo (`PrevisionCasteo3D.perfil`): flecha → «Flecha», barrera local → «Escudo», barrera con flecha → «Muro que avanza»,
 ##     haz → «Chorro», suelo → «Trampa» o «Plataforma», órbita → «Orbes», bloque colocado → «Muro», el resto → «Esfera».
 ##   · elemento: «de fuego», «de agua», «de tierra»… (el `elemento` del Hechizo).
-##   · rasgo: el primero que se cumpla de: copias → «doble»/«triple»; vuelve (ᛃ) → «que vuelve»; pulso ᚱ → «que pulsa»; alcance (2 o más ᛇ) → «largo»; altura o crecer → «grande».
+##   · rasgo: el primero que se cumpla de: copias → «doble»/«triple»; vuelve (ᛃ) → «que vuelve»; pulso ᚱ → «que pulsa»; alcance (2 o más ᛇ; en el haz, su longitud) → «largo»; altura o crecer → «grande».
 ##     Concuerda en género y número con la forma («Flecha larga», «Orbes que vuelven»).
 ## Si la jugadora pone el suyo (`Grimorio.renombrar_pagina`), manda el suyo; vacío vuelve al automático.
 
 const LARGO_MAX: int = 18                         ## caracteres que admite un nombre propio
-const ALCANCE_UNA_FLECHA: float = 4.0            ## `distancia_max` con un solo ᛇ: a partir de ahí es «largo»
+const ALCANCE_UNA_FLECHA: float = 4.0            ## lo que vuela una sola Flecha (casillas): un haz más largo es «largo»
 
 ## forma -> [texto, género («m»/«f»), plural]
 const FORMAS: Dictionary = {
@@ -72,7 +72,7 @@ static func adjetivo_de(h: Hechizo, genero: String, plural: bool, forma: String 
 	var largo: String = ("largas" if plural else "larga") if genero == "f" else ("largos" if plural else "largo")
 	if h.copias > 1 and forma != "orbita":
 		return ("doble" if h.copias == 2 else "triple") + ("s" if plural else "")
-	if h.viaja and h.distancia_max > ALCANCE_UNA_FLECHA + 0.001:
+	if h.viaja and int(h.glifos.get("flecha", 0)) > 1:      # MS-1065: «larga» es llevar más de una Flecha; el Rebote también suma vuelo y no cuenta
 		return largo
 	if forma == "haz" and h.alcance_haz > ALCANCE_UNA_FLECHA + 0.001:
 		return largo
