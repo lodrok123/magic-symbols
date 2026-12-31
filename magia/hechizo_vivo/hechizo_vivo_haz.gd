@@ -96,6 +96,8 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 	var topes: Array = []                          # 9/11 (solo VFX): dónde se paró el haz contra algo (muro, bloque, barrera) en cada tramo; el final del alcance contra el suelo no cuenta
 	var inicio_s: Vector2 = o2
 	var restante_cas: float = h.alcance_haz
+	if not seco and Engine.has_meta("can_lab") and Engine.get_meta("can_lab").level >= 2:
+		restante_cas = Engine.get_meta("can_lab").shield_limit(origen, dir, restante_cas * cas) / cas
 	var atravesadas: int = 0
 	var fin2: Vector2 = o2
 	var cruza_lava: bool = lanz != null and lanz.is_inside_tree() and (Materia.enfria(Materia.de(h)) or Materia.moja(Materia.de(h)))
@@ -268,6 +270,8 @@ func _tramo_haz(origen: Vector3, dir: Vector3) -> int:
 				if bajo != c_lanz and not celdas.has(bajo) and Lanzador3D.en_mapa(bajo) and not Lanzador3D.celda_solida(bajo, 0):
 					celdas.append(bajo)                     # como en el corte de siempre: el que para el haz recibe el golpe en su casilla
 				cortes.append(fin2)
+	if not seco and elemento == "fuego" and Engine.has_meta("can_lab") and Engine.get_meta("can_lab").level >= 1:
+		Engine.get_meta("can_lab").trace(origen, Vector3(fin2.x, origen.y, fin2.y), true)
 	golpes_camino = golpes_total
 	var largo: float = o2.distance_to(fin2)
 	if normal_fin != Vector3.ZERO and cortes.is_empty() and unico == null:      # 28/12: el que se para en un enemigo no rebota, aunque el enemigo esté pegado a la pared

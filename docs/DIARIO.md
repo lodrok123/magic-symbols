@@ -20656,3 +20656,16 @@ Pablo: «En el primer estado de playtest quiero acabarla con la vuelta a monte s
 - **Resultado:** 0 fallos en `prueba_compila`, `prueba_sumicio_agua`, `prueba_final_gondemunde`, `prueba_reparto_cofres`, `prueba_ruta_demo`, `prueba_hilo_demo`, `prueba_agua_ceremonia`, `prueba_umbral_fraga`, `prueba_perfil_fraga` y `pruebas_ruta.py MonteSumicio`.
 - **En rojo, de antes:** `prueba_ruinas01_recorrido`, 16 fallos en cadena desde 2.b.8: resuelve la cañería de la prisión con el Pulso, que ya no se da en el Bosque 01 (apuntado el 30/12). La sala tiene otra solución. Por la cadena no llega a comprobar su última salida (6.2).
 - **SIN JUGAR.** Se ve con `tools\probar_ruta_demo.cmd sumicio`, o con `tools\probar_final_ruta.cmd` desde el Canouro.
+
+## 01/01/2027 · El combate nuevo del Canouro, en la cueva de la ruta
+
+Pablo (31/12): «integra este combate como el combate del canouro mas actualizado. Analizalo y dime que mejoras le podriamso aplicar.» (`CANOURO_CIRCULAR_VFX.cmd`)
+
+- **Qué cambia:** la Cueva del Canouro de la demo lleva los once ataques de la versión D del lab encima de sus tres fases: escudo, salto, cerco, robo de luz, vínculos, aliento, manada, aullido, sombra, cargas y el anillo de «la última llama». Se conserva lo de la ruta: libro de quien juega, fase guardada al morir, desenlace y vuelta con el jefe vencido.
+- **Cómo:** `escenas/canouro_ruta_especiales.gd` hereda del mando del lab y le quita lo de laboratorio (rótulo, F2-F10, registros en disco, amanecer y grimorio propios, recarga). Lo crea `canouro_ruta.gd`; `ESPECIALES = false` vuelve al combate de antes (solo pruebas). Los números son los del lab. El lab sigue abriéndose igual. Los ganchos de la magia se llaman `can_lab` por su origen: son del combate de la ruta, no se borran con el lab.
+- **De dónde sale:** el lab y sus ganchos estaban sin confirmar y ninguna sesión de Claude los había escrito; entran en este commit porque la ruta depende de ellos.
+- **Arreglado de paso:** quemar el aliento daba un error de código al acabar el ataque (`lab_canouro.gd`, niebla ya borrada).
+- **Registro:** cada partida anota `canouro_especial` (qué ataque sale, si se corta, cuánto daña).
+- **Análisis:** `docs/ANALISIS_CANOURO_2026-12-31.md`. En las tres partidas del lab, 19 ataques nuevos hicieron 0 de daño y ninguno se cortó con su respuesta; la última llama no llegó a salir. Ocho mejoras propuestas, sin montar.
+- **Pruebas:** 0 fallos en `prueba_compila`, `prueba_canouro_ruta_especiales` (nueva, 89), `prueba_canouro_circular_vfx` (38), `prueba_canouro_pulido` (32), `prueba_haz` (92) y `captura_canouro_ruta_especiales` (35; contesta los ataques con hechizos de verdad y saca fotos). En rojo desde antes de este cambio: `prueba_canouro_ruta`, «viaje asentado» (MS-1089); `prueba_canouro_completo`, «Tres hechizos preparados» (nuevo, sin causa confirmada: la escena solo rellena tres páginas y la prueba las pide todas llenas) y «Reaparecen las motas», la intermitente (MS-1067).
+- **SIN JUGAR en la ruta (MS-1159; mejoras, MS-1160).** Se ve con `tools\probar_ruta_demo.cmd canouro`. Lo flojo: los ataques nuevos no suenan, la sombra casi no se ve y no se ha medido el coste en la gráfica.

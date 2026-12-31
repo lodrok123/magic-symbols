@@ -371,6 +371,7 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	if retardo > 0.0:
 		ev["retardo"] = snappedf(retardo, 0.01)
 	PlayLog.event("cast", ev)
+	if Engine.has_meta("can_lab"): Engine.get_meta("can_lab").cast(ev, hechizo)
 	_registrar_receta_v2(hechizo, datos, n)
 	if retardo > 0.0:
 		var t: Array = tiempos_conjuro(elemento)

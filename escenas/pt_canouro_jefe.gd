@@ -416,6 +416,7 @@ func _al_entrar_nodo(n: Node) -> void:
 
 func _al_caer_mote(_res: Dictionary, l: Lanzable3D) -> void:
 	motes.append({"p": l.hasta, "t": MOTE_S})
+	if Engine.has_meta("can_lab"): Engine.get_meta("can_lab").event("mote")
 	PlayLog.event("mote_luz", {"celda": [Terreno3D.celda_de(l.hasta).x, Terreno3D.celda_de(l.hasta).y]})
 	_vestir_mote.call_deferred(l)
 

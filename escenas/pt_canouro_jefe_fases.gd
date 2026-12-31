@@ -130,6 +130,7 @@ func _material(c: Color) -> StandardMaterial3D:
 
 func _sumar(que: String) -> void:
 	cuenta[que] = int(cuenta.get(que, 0)) + 1
+	if Engine.has_meta("can_lab"): Engine.get_meta("can_lab").native_event(que)
 	PlayLog.event("canouro_jefe", {"que": que, "fase": fase})
 
 
@@ -162,7 +163,8 @@ func _physics_process(delta: float) -> void:
 	var paso_fase: bool = int(cv2.fase) != _fase_cv2
 	var fase_antes: int = _fase_cv2
 	_fase_cv2 = int(cv2.fase)
-	_dejar_rastro(jefe, cv2)
+	if not Engine.has_meta("can_lab") or Engine.get_meta("can_lab").action != "circulo":
+		_dejar_rastro(jefe, cv2)
 	if _gl != null and String(_gl.get("modo")) != "":
 		_corria = false
 		_finta = false

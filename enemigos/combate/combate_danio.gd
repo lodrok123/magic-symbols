@@ -186,6 +186,7 @@ func corteza_contra(dir: Vector3, perfora: bool = false) -> Dictionary:
 var _rumbo_trazo := Vector3.ZERO
 
 func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
+	if Engine.has_meta("can_lab") and Engine.get_meta("can_lab").impact(self, hechizo, direccion): return
 	if muerto or hechizo == null:
 		return
 	if _cv2 != null:

@@ -1,5 +1,6 @@
 extends "res://escenas/canouro_encuentro.gd"
-## 22/12/2026 · EL CANOURO EN LA CUEVA DE LA RUTA (CuevaCanouro.tscn). Es el mismo combate de Canouro.tscn (que no cambia) con lo que pide el hilo de la demo:
+## 22/12/2026 · EL CANOURO EN LA CUEVA DE LA RUTA (CuevaCanouro.tscn). Es el combate de Canouro.tscn (que no cambia) MÁS los once ataques especiales de la versión D del lab
+## CanouroCircularVFX (31/12/2026, Pablo: «integra este combate como el combate del canouro mas actualizado»; `ESPECIALES`, canouro_ruta_especiales.gd), con lo que pide el hilo de la demo:
 ##   · se pelea con el LIBRO DE QUIEN JUEGA (`_llenar_libro` vacío: nadie le escribe las respuestas; el kit lo da `Lanzador3D.progresion_de`);
 ##   · las FASES se recuerdan (F_FASE, nunca baja) y se autoguardan: al morir se vuelve a la fase en que se cayó, no a la entrada del combate;
 ##   · la VICTORIA se escribe en el instante en que pasa (F_VENCIDO, antes de la animación) y al volver o cargar no hay jefe: sale el desenlace sin animación;
@@ -9,6 +10,7 @@ extends "res://escenas/canouro_encuentro.gd"
 ## Regla APRENDE (repetir la misma forma rinde menos): apagada, como pide el contrato. El gancho `Bestia.al_recibir` ya está; `APRENDE` solo lo conecta.
 
 const Desenlace = preload("res://escenas/canouro_desenlace.gd")
+const Especiales = preload("res://escenas/canouro_ruta_especiales.gd")
 const APRENDE: bool = false                       ## la regla A/B de «no repitas la misma forma»; apagada hasta que Pablo la pida
 const ESCENA: String = "res://escenas/CuevaCanouro.tscn"
 const ENTRADA: String = "inicio"                  ## la entrada del mapa (celda 9,10): la jugadora siempre empieza ahí
@@ -24,6 +26,9 @@ const PISTAS: Dictionary = {
 	3: "Corre en línea recta. El fuego en pie lo para.",
 }
 const TITULOS: Dictionary = {1: "I. Arrogancia", 2: "II. Acecho", 3: "III. Desesperación"}
+
+## Los ataques especiales del lab (versión D). De serie encendidos; los apagan solo las pruebas y las medidas que miran el combate de antes.
+static var ESPECIALES: bool = true
 
 ## Sobreviven a la recarga de la escena (son del script, no del nodo).
 static var _bulbos_entrada: int = -1              ## motas que llevaba al entrar (al morir se devuelven: las de la pelea no se heredan)
@@ -123,6 +128,10 @@ func _al_crear_jefe() -> void:
 		jefe.health = LIMITE
 	if APRENDE:
 		(jefe as Bestia).al_recibir = _factor_repite
+	if ESPECIALES and not _vencido_modo:
+		var mando: Node = Especiales.new()
+		mando.name = "CanouroEspeciales"
+		get_parent().add_child(mando)
 
 
 func _enganchar() -> void:

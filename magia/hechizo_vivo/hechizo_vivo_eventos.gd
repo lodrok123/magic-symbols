@@ -169,6 +169,7 @@ func _soltar_pulso(celdas: Array) -> bool:
 		return false
 	var cont: Node = lanz.mundo if lanz.mundo != null else lanz
 	pulsos_soltados.append(Pulso3D.emitir(cont, celdas, elemento, alcance, null, Callable(), true))
+	if not seco and elemento=="fuego" and Engine.has_meta("can_lab") and Engine.get_meta("can_lab").level >= 2: Engine.get_meta("can_lab").pulse(celdas,alcance)
 	return true
 
 ## El despachador único y el catálogo cerrado de acciones (`Hechizo.ACCIONES`), para los eventos y para los momentos de los glifos. Una acción que no está en él se ignora: los datos nunca rompen el juego.

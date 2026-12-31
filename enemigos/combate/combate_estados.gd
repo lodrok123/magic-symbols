@@ -364,6 +364,7 @@ func _pos_mundo() -> Vector3:
 
 ## Cada INTERVALO_CONTACTO_FUEGO s: si arde, prende lo inflamable que toca; si no, mira si lo toca algo que arde. Todo por CONTACTO de cuerpos.
 func _fuego_por_contacto(delta: float) -> void:
+	if Engine.has_meta("can_lab") and Engine.get_meta("can_lab").level >= 1 and Engine.get_meta("can_lab").airborne(self): return
 	_t_contacto_fuego -= delta
 	if _t_contacto_fuego > 0.0 or muerto or not is_inside_tree():
 		return

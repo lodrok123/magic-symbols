@@ -118,7 +118,13 @@ func paso(dt: float) -> void:
 	if h.gravedad != 0.0:
 		v.y -= GRAVEDAD_U * h.gravedad * dt
 	# 3. avanza, chocando con el mundo si le toca
+	if not seco and Engine.has_meta("can_lab") and Engine.get_meta("can_lab").level >= 2 and Engine.get_meta("can_lab").action == "escudo":
+		var lab_len: float = Vector2(v.x,v.z).length() * dt
+		if Engine.get_meta("can_lab").shield_limit(p, v, lab_len) < lab_len:
+			_terminar("muro")
+			return
 	var sigue: bool = _avanzar(dt)
+	if not seco and elemento == "fuego" and Engine.has_meta("can_lab") and Engine.get_meta("can_lab").level >= 1: Engine.get_meta("can_lab").trace(_p_previa, p, false)
 	if not sigue or not activo:
 		return
 	if is_inside_tree():
@@ -270,6 +276,7 @@ func _sonar_impacto_vuelo(causa: String, en: Vector3 = Vector3.INF) -> void:
 ## Acaba el proyectil (H2): `al_impactar` si lo paró un golpe, `al_detenerse` en cualquier otra causa.
 ## El momento final de los glifos sale una vez; recoger un retorno no genera ese pulso.
 func _terminar(causa: String) -> void:
+	if activo and not seco and elemento == "fuego" and Engine.has_meta("can_lab") and Engine.get_meta("can_lab").level >= 1: Engine.get_meta("can_lab").trace(p,p,false)
 	if not activo:
 		return
 	if not _pend_modelo.is_empty():

@@ -344,6 +344,7 @@ func _terminar_haz_sostenido(motivo: String) -> void:
 		datos_fin["elemento"] = String((hs["hechizo"] as Hechizo).elemento)
 		datos_fin["dano_sostenido"] = snappedf(float(hs["dano_total"]), 0.1)
 		datos_fin["enemigos"] = (hs["dados"] as Dictionary).size()
+	if Engine.has_meta("can_lab"): Engine.get_meta("can_lab").log_haz(hs["t"],hs["largo"],motivo)
 	PlayLog.event("haz_sostenido_fin", datos_fin)
 
 func _soltar() -> void:

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/PruebaPtCanouroJefe.tscn" id="1_base"]
+[ext_resource type="Script" path="res://escenas/lab_canouro.gd" id="2_lab"]
+
+[node name="PruebaPtCanouroJefe" instance=ExtResource("1_base")]
+
+[node name="CanouroABCD" type="Node" parent="."]
+script = ExtResource("2_lab")

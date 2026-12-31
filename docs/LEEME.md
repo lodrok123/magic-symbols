@@ -208,6 +208,7 @@ Ruinas 02 no existe todavía: Gondemunde lleva directamente al tránsito.
 - [PRUEBA_AVISOS_NATURALES_2026-12-01](PRUEBA_AVISOS_NATURALES_2026-12-01.md): prueba de tres avisos de ataque.
 - [Canouro: referencias](conceptos/canouro_combate/REFERENCIAS.md): pulido de su animación de combate.
 - [ANALISIS_COMBATE_2026-12-27](ANALISIS_COMBATE_2026-12-27.md): análisis del combate y propuestas de balance.
+- [ANALISIS_CANOURO_2026-12-31](ANALISIS_CANOURO_2026-12-31.md): el combate del Canouro con los once ataques nuevos: qué falla y ocho mejoras, sin montar.
 - [REPASO_ENEMIGOS_Y_DANO_2026-12-27](REPASO_ENEMIGOS_Y_DANO_2026-12-27.md): repaso de enemigos y daño.
 - [REPARTO_ENEMIGOS_RUTA_2026-12-28](REPARTO_ENEMIGOS_RUTA_2026-12-28.md): propuesta sin montar. Qué pregunta hace cada enemigo, en qué sala va y cuántos, frente a lo que hay hoy en los mapas.
 - [PROPUESTAS_COMBATE_2026-11-06](PROPUESTAS_COMBATE_2026-11-06.md) *(histórico)*: mejoras del combate.

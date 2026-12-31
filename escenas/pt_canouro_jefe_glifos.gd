@@ -65,6 +65,8 @@ var _huyo: bool = false                     ## ya ha huido (o no le toca) en est
 var _signo: float = 1.0
 var _t_zig: float = 0.0
 var _t_bloq: float = 0.0
+var dominio := false
+var version_completa := false
 var _t_ladron: float = T_LADRON_CADA * 0.5
 var _brasero: Reactivo3D = null
 var _meta := Vector3.ZERO
@@ -94,6 +96,7 @@ func ocupado() -> bool:
 
 func _sumar(que: String) -> void:
 	cuenta[que] = int(cuenta.get(que, 0)) + 1
+	if Engine.has_meta("can_lab"): Engine.get_meta("can_lab").native_event(que)
 	PlayLog.event("canouro_jefe_glifo", {"que": que})
 
 
@@ -120,7 +123,7 @@ func reiniciar() -> void:
 	_entrar("")
 	_brasero = null
 	_apagada = false
-	_t_ladron = T_LADRON_CADA * 0.5
+	_t_ladron = 6.0 if dominio else T_LADRON_CADA * 0.5
 	carreras = 0
 	_t_grune = 0.0
 	_t_zig = 0.0
@@ -145,6 +148,7 @@ func reiniciar() -> void:
 
 ## La IA de encargo (`Combate3D.ia_propia`): true = este fotograma mando yo.
 func _ia(delta: float, vel: float) -> bool:
+	if Engine.has_meta("can_lab") and Engine.get_meta("can_lab").level >= 1 and Engine.get_meta("can_lab").control(delta, vel): return true
 	var jefe: Combate3D = _g.get("jefe") as Combate3D
 	var cv2: CanouroV2 = jefe._cv2
 	var jug: Jugador3D = jefe.jugador
@@ -178,7 +182,7 @@ func _ia(delta: float, vel: float) -> bool:
 		if not _huyo:
 			_huyo = true
 			cv2._volver_a_orbitar()
-			if _vida_ref - jefe.health >= Guion.VIDA * HERIDO_FRAC and not corre:
+			if not dominio and _vida_ref - jefe.health >= Guion.VIDA * HERIDO_FRAC and not corre:
 				_empezar_refugio(jefe, jug)
 			else:
 				_entrar("zigzag")
@@ -227,7 +231,7 @@ func _ia(delta: float, vel: float) -> bool:
 			_protegida = false
 	if cv2.fase == CanouroV2.Fase.ORBITA and not cv2.expuesto() and (forzar_ladron or (_f != null and int(_f.get("fase")) >= FASE_LADRON)):
 		_t_ladron -= delta
-		if (_t_ladron <= 0.0 and carreras >= 2) or forzar_ladron:
+		if (_t_ladron <= 0.0 and carreras >= 2 and (not version_completa or int(_f.get("fase")) < 3)) or forzar_ladron:
 			if _empezar_ladron(jefe, jug):
 				return true
 			_t_ladron = 1.0
@@ -458,7 +462,7 @@ func _ladron(delta: float, vel: float, jefe: Combate3D, cv2: CanouroV2, jug: Jug
 
 func _fin_ladron(jefe: Combate3D, cv2: CanouroV2) -> void:
 	_restaurar_luz()
-	_t_ladron = T_LADRON_CADA
+	_t_ladron = 12.0 if dominio else T_LADRON_CADA
 	_brasero = null
 	_soltar(jefe, cv2)
 

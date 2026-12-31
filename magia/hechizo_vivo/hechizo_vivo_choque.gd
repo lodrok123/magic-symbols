@@ -390,6 +390,7 @@ var _normal_muro := Vector3.ZERO
 var _cara_modelo := Vector3.INF
 
 func _rebotar(normal: Vector3 = Vector3.ZERO) -> void:
+	if not seco and Engine.has_meta("can_lab"): Engine.get_meta("can_lab").event("rebote", {"p": [p.x,p.z], "glifos": h.glifos})
 	_sonar_impacto_vuelo("golpe")
 	rebotes_usados += 1
 	if REBOTE_RENUEVA_ALCANCE:

@@ -60,6 +60,8 @@ const EXP_MOTA := 2.0
 const DORADO := Color(1.0,0.68,0.18)
 enum Paso {INICIO, RETIRADA, SALTO, PATRULLA, AMAGO, RUGIDO, FIJA, CEGADO, GARRA, CAIDO,
 	BARRIDO, ROTURA, DISTANCIA, APUNTA, FIJA_CARGA, CORRE, FRENA, DERRAPE, ATURDIDO, FINAL, TAMBALEO, FURIA, RESUELLO}
+# Sólo la escena de prueba circular añade este controlador.
+var especiales
 var fase := 1
 var paso := Paso.INICIO
 var t := 0.0
@@ -113,6 +115,9 @@ class Bestia extends Guardian:
 		return elemento == "fuego" and protegido()
 
 	func golpe(h: Hechizo, dir: Vector3) -> void:
+		if protegido() and Engine.has_meta("can_lab"):
+			if Engine.get_meta("can_lab").impact(self,h,dir):
+				return
 		if protegido() and h != null and Materia.calienta(Materia.de(h)):
 			if health > minimo and not muerto:
 				fuego_absorbido.emit(dir)
@@ -344,6 +349,7 @@ func _seguro(p: Vector3) -> Vector3:
 
 func _evento(nombre: String) -> void:
 	cuenta[nombre] = int(cuenta.get(nombre,0)) + 1
+	if especiales: especiales.evento_arena(nombre)
 	PlayLog.event("canouro", {"fase":fase,"accion":nombre})
 
 func _estado(nuevo: Paso, segundos: float, pista := "") -> void:
@@ -489,6 +495,8 @@ func _physics_process(dt: float) -> void:
 		if en_luz:
 			Impactos.velo(_m,jefe.position+Vector3.UP*Tamano.de_antes(1.0),jefe.mirada,false)
 			_flash(jefe.position,Color("d4afff"))
+		if especiales and especiales.turno(dt):
+			return
 		actuacion.combatir(self,"INICIO","",dt)
 		return
 	if fase == 1:
@@ -499,6 +507,9 @@ func _physics_process(dt: float) -> void:
 	_luces(dt)
 	_motas(dt)
 	_estela(dt)
+	if especiales and especiales.turno(dt):
+		_presentar(dt)
+		return
 	if paso == Paso.SALTO:
 		_volar()
 	elif fase == 2:
@@ -532,6 +543,7 @@ func _pasos_laterales() -> void:
 		_evento("paso_lateral")
 
 func _perseguir(dt: float, vel: float) -> bool:
+	if especiales and especiales.action != "": return true
 	if not _jug.muerto and _salto_corto <= 0.0 and _plano(jefe.position,_jug.position) > 7.0 and not jefe._cv2.expuesto():
 		_impulso = 0.46
 		_salto_corto = 7.0
@@ -1270,6 +1282,7 @@ func _correr(dt: float) -> void:
 			em.global_position = jefe.position + Vector3.UP*0.15
 			Impactos.estela(em,_frente)
 			_rastro.append({"nodo":em,"t":2.4,"activo":true})
+			if especiales: especiales.estela(_rastro.back())
 		if llegado or t <= 0.0:
 			VfxPuzle3D.polvo(_m,jefe.position,1.2)
 			_garra_final=false
