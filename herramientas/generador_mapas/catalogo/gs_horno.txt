@@ -1,7 +1,7 @@
 ; catalogo gs_horno
 ; titulo El horno comunal
 ; tipo premio
-; necesita fuego+flecha | -
+; necesita -
 ; bioma ruinas
 ; espejo no
 ; solo_mano si

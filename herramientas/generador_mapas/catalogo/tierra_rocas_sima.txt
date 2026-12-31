@@ -2,7 +2,7 @@
 ; titulo Rocas a la sima
 ; tipo paso
 ; necesita -
-; papel ensena empujar
+; papel ensena tierra
 ; validacion aceptado
 ; pide empujar una roca (andando o con el haz de púas de tierra)
 ; dificultad 1

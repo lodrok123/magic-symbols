@@ -33,7 +33,7 @@ def sala(cid, **k):
 
 
 # ---- CASAS: una idea, menos de dos minutos, cofre común ----------------------------------------------------------------
-sala('gs_horno', titulo='El horno comunal', tipo='premio', necesita='fuego+flecha | -', forma='fuego o a mano', resuelto='rj.abierta',
+sala('gs_horno', titulo='El horno comunal', tipo='premio', necesita='-', forma='fuego o a mano', resuelto='rj.abierta',
      abandono='atrancado', que='La puerta de hierro del horno está bajada. La manivela se perdió; el contrapeso sigue atado a su poste.',
      alternativas=['Quemar el cabo que sujeta el contrapeso.', 'Empujar la piedra de moler hasta la losa del pestillo.'],
      plano='''
@@ -113,7 +113,7 @@ solucion B: golpe agua 6:6 con linea_x desde 3:6 sostener 3.5 | espera rj abiert
 nada: nunca rj abierta | durante 8
 nada_poca: golpe agua 6:6 con flecha desde 3:6 | nunca rj abierta | durante 8''')
 
-sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='- | agua+haz | agua+muro', forma='cualquier agua, en cantidad', resuelto='rj.abierta',
+sala('gs_lagar', titulo='El lagar', tipo='premio', necesita='-', forma='cualquier agua, en cantidad', resuelto='rj.abierta',
      abandono='seco', que='La pila donde se pisaba la uva está seca, y con el mosto se abría la reja. En su borde siguen dos cubas llenas hasta arriba, vencidas hacia ella.',
      alternativas=['Volcar las dos cubas: cada una llena media pila. Vale cualquier hechizo, y uno ancho o que atraviese vuelca las dos.', 'Echar agua propia en la pila.', 'Un poco de cada cosa.'],
      plano='''

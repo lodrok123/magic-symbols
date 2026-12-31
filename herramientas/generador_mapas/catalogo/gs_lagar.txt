@@ -1,7 +1,7 @@
 ; catalogo gs_lagar
 ; titulo El lagar
 ; tipo premio
-; necesita - | agua+haz | agua+muro
+; necesita -
 ; bioma ruinas
 ; espejo no
 ; solo_mano si
