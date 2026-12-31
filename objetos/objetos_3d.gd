@@ -139,7 +139,7 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 				_conduce_s = 0.0
 				_actualizar_conductor()
 		"prende":
-			if esta_mojado() and String(Materia.de(hechizo if hechizo != null else rune_data).get("elemento", "")) == "magma":
+			if esta_mojado() and (has_meta("secadero") or String(Materia.de(hechizo if hechizo != null else rune_data).get("elemento", "")) == "magma"):
 				_secar_lena()                                    # R2: el magma es calor fuerte: se salta la dosis y quita la humedad en el mismo golpe
 			_escarcha_s = 0.0                                    # 21/12: con escarcha no se prende por contagio, pero este golpe la ha fundido (tela, magma)
 			ignite(Lanzador3D.ultimo_impacto)

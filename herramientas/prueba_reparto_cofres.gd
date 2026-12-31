@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## 27/12/2026 · EL REPARTO DE PREMIOS DE LOS COFRES DE LA RUTA (docs/PROPUESTA_REPARTO_COFRES_2026-12-27.md, aprobado por Pablo).
-##   1 · los 9 mapas de la ruta con cofres: 64 cofres (uno, común, en la sala opcional cats22 del Bosque 01; otro, raro, en «El cebo»), 26 comunes / 16 raros / 16 épicos / 6 legendarios; lo que dan existe; ningún épico da solo oro o
+##   1 · los 9 mapas de la ruta con cofres: 65 cofres (uno, común, en la sala opcional cats22 del Bosque 01; otro, raro, en «El cebo»), 26 comunes / 16 raros / 16 épicos / 7 legendarios; lo que dan existe; ningún épico da solo oro o
 ##       consumibles (salvo los de `EPICOS_POR_DECIDIR`, que salen como AVISO); 6 fragmentos de savia y 3 de tintero; el glifo o el sello van solos en su cofre.
 ##       30/12/2026: entra GondTerrazas (cofre_b2 común y cofre_b3 épico), que no se contaba; y los demás niveles de la build y sus subniveles no pueden tener cofres sin estar en `MAPAS`.
 ##       Los premios que Monte Sumicio da por código (escenas/monte_sumicio_visita.gd) no salen de un mapa y no se cuentan aquí.
@@ -12,7 +12,7 @@ extends "res://herramientas/escenario_base.gd"
 ## Acaba con «FALLOS: n». Las partidas van a una carpeta de prueba (no toca las ranuras de Pablo).
 
 const MAPAS: Array = ["Cueva_Terrafina", "Bosque01Prototipo01", "BosqueProto02", "PuestoLeonardo", "GondCasas", "GondLadera", "GondPrision", "GondTorre", "GondTerrazas"]
-const CUPO: Dictionary = {"comun": 26, "raro": 16, "epico": 16, "legendario": 6}      ## 28/12: el del Xigantón pasa a épico (el hueco de glifo lo suelta él); un raro nuevo, el de «El cebo», y un común, el de cats22 (Bosque 01). 30/12: +1 común y +1 épico, los dos de GondTerrazas
+const CUPO: Dictionary = {"comun": 26, "raro": 16, "epico": 16, "legendario": 7}      ## 28/12: el del Xigantón pasa a épico (el hueco de glifo lo suelta él); un raro nuevo, el de «El cebo», y un común, el de cats22 (Bosque 01). 30/12: +1 común y +1 épico, los dos de GondTerrazas
 ## 30/12/2026: épicos que incumplen la regla y esperan decisión de Pablo («mapa/id»): AVISO, no fallo. Si uno deja de incumplirla (o desaparece), la prueba falla para que se quite de aquí.
 const EPICOS_POR_DECIDIR: Array = ["GondTerrazas/cofre_b3"]      # solo da oro y una poción
 const RECETAS_DE_COFRE: Array = ["pocion_grande", "balsamo_protector", "bulbo_luz", "bomba_resina", "bomba_humo", "tarro_baba", "cebo_miel"]
@@ -90,8 +90,8 @@ func _reparto() -> void:
 				epicos_flojos.append("%s/%s" % [mapa, pz.id])
 			if (String(pz.p.get("glifo", "")) != "" or String(pz.p.get("sello", "")) != "") and not da.is_empty():
 				glifos_con_mas.append("%s/%s" % [mapa, pz.id])
-	_ok("1 la ruta tiene 64 cofres en sus 9 mapas", n == 64, str(n))
-	_ok("1 cupo 26 común / 16 raro / 16 épico / 6 legendario", calidades == CUPO, str(calidades))
+	_ok("1 la ruta tiene 65 cofres en sus 9 mapas", n == 65, str(n))
+	_ok("1 cupo 26 común / 16 raro / 16 épico / 7 legendario", calidades == CUPO, str(calidades))
 	_ok("1 todo lo que dan existe", no_existen.is_empty(), str(no_existen))
 	for id in EPICOS_POR_DECIDIR:
 		if epicos_flojos.has(id):

@@ -134,6 +134,7 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 				if zona.toca_muro(cruce, 0.06):
 					var efecto := accion(zona.elemento, proyectil)
 					_anotar(zona.elemento, proyectil, efecto)
+					preload("res://presentacion/vfx/impactos_demo_b.gd").emitir(mundo, zona.elemento, cruce, p - anterior, preload("res://presentacion/vfx/impactos_demo_b.gd").Tipo.FIJO)
 					_detener(flecha, efecto, cruce, anterior, mundo)
 					return efecto
 	# 2) Una barrera (SolidezV2). La de viento con su cara de desvío ya la resuelve quien llama (`_desviar_flecha`).
@@ -148,6 +149,8 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 		flecha.set_meta("cruzo_" + str(s.get_instance_id()), true)        # la cruza una vez, sin gastarla, y se lee
 		avisar_ineficaz(s.elemento, proyectil, p, mundo)
 		return acc
+	if s.has_meta("muro_geo"):
+		preload("res://presentacion/vfx/impactos_demo_b.gd").emitir(mundo, s.elemento, p, p - anterior, preload("res://presentacion/vfx/impactos_demo_b.gd").Tipo.FIJO)
 	s.golpe(gasto(acc, dano))
 	_detener(flecha, acc, p, anterior, mundo)
 	return acc

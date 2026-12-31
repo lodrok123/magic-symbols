@@ -92,7 +92,9 @@ func _reacciones(j: Jugador3D) -> void:
 	await avanzar(3)
 	Input.action_release("saltar")
 	var clips: Array = []
-	for _i in 45:
+	# Los 45 fotogramas originales a 30 Hz equivalen a 1,5 s de simulación.
+	var inicio_salto: float = reloj.t
+	while reloj.t - inicio_salto < 1.5 - 1.0e-6:
 		await avanzar(1)
 		if clips.is_empty() or clips.back() != j.pj.animacion_actual:
 			clips.append(j.pj.animacion_actual)

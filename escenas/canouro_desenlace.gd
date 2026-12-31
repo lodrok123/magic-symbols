@@ -275,20 +275,34 @@ func _relativa(nodo: Node3D, raiz: Node3D) -> Transform3D:
 
 
 func _poner_objetos() -> void:
-	var f: Flags = Flags.i()
+	var libro := not Flags.i().tiene(HiloDemo.F_GRIMORIO)
+	var brazal := not Flags.i().tiene(HiloDemo.F_BRAZALETE)
+	if not libro and not brazal:
+		return
 	var restos: Vector3 = _g.call("posicion_restos")
-	if not f.tiene(HiloDemo.F_GRIMORIO):
-		var sitio: Vector3 = _g.call("_pos", CELDA_CENTRO)
-		var d: Vector3 = sitio - restos
-		d.y = 0.0
-		if d.length() < SEPARAR_RESTOS_U:
-			sitio += d.normalized() * APARTAR_U
-		_grimorio = _leible(_modelo(GRIMORIO, 0.5), sitio + Vector3(0.0, 0.02, 0.0), "Leer", _leer_grimorio)
-	if not f.tiene(HiloDemo.F_BRAZALETE):
-		_brazalete = _leible(_modelo(BRAZALETE, 0.34), restos + Vector3(0.35, 0.03, -0.15), "Examinar", _leer_brazalete)
-		if _animar:
-			_brazalete.scale = Vector3.ZERO
-			create_tween().tween_property(_brazalete, "scale", Vector3.ONE, 0.4).set_delay(T_AMANECER_S)    # el hueso se escurre y el cierre asoma, ya con luz
+	var conjunto := Node3D.new()
+	if libro:
+		var g := _modelo(GRIMORIO,0.68)
+		g.position.x -= .32 if brazal else 0.0
+		conjunto.add_child(g)
+	if brazal:
+		var b := _modelo(BRAZALETE,0.45)
+		b.position.x += .38 if libro else 0.0
+		conjunto.add_child(b)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color("ffe6a4")
+	luz.position.y = .8
+	luz.omni_range = 3.2
+	luz.light_energy = 1.7
+	conjunto.add_child(luz)
+	var hallazgo := _leible(conjunto,restos+Vector3(0,.045,.58),"Recoger",_recoger_legado)
+	if libro:
+		_grimorio = hallazgo
+	if brazal:
+		_brazalete = hallazgo
+	if _animar:
+		conjunto.scale = Vector3.ONE*.01
+		create_tween().tween_property(conjunto,"scale",Vector3.ONE,.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(T_AMANECER_S)
 
 
 func _leible(modelo: Node3D, donde: Vector3, accion: String, al_usar: Callable) -> Leible:
@@ -302,27 +316,27 @@ func _leible(modelo: Node3D, donde: Vector3, accion: String, al_usar: Callable) 
 	return l
 
 
-func _leer_grimorio() -> void:
-	if _grimorio == null or _grimorio.usado:
+func _recoger_legado() -> void:
+	var hallazgo := _grimorio if _grimorio != null else _brazalete
+	if hallazgo == null or hallazgo.usado:
 		return
-	_grimorio.usado = true
-	PanelLectura.leer(self, "El grimorio de Leonardo", TXT_GRIMORIO, func() -> void:
-		Flags.i().poner(HiloDemo.F_GRIMORIO)               # al abrir (contrato)
-		_grimorio.visible = false
-		_autoguardar("grimorio"))
-
-
-func _leer_brazalete() -> void:
-	if _brazalete == null or _brazalete.usado:
-		return
-	_brazalete.usado = true
-	PanelLectura.leer(self, "Un brazalete de azabache", TXT_BRAZALETE, func() -> void:
-		if Estado.i().cuenta(OBJETO_BRAZALETE) == 0:
-			Estado.i().agregar(OBJETO_BRAZALETE, 1)        # sin duplicarlo si ya lo tenía
-		Flags.i().poner(HiloDemo.F_BRAZALETE)
-		_brazalete.visible = false
-		_t_guardia = T_GUARDIA_AVISO_S
-		_autoguardar("brazalete"))
+	hallazgo.usado = true
+	var paginas: Array = []
+	if _grimorio != null:
+		paginas.append_array(TXT_GRIMORIO)
+	if _brazalete != null:
+		paginas.append_array(TXT_BRAZALETE)
+	PanelLectura.leer(self,"El legado de Leonardo",paginas,func() -> void:
+		if _grimorio != null:
+			Flags.i().poner(HiloDemo.F_GRIMORIO)
+		if _brazalete != null:
+			if Estado.i().cuenta(OBJETO_BRAZALETE) == 0:
+				Estado.i().agregar(OBJETO_BRAZALETE,1)
+			Flags.i().poner(HiloDemo.F_BRAZALETE)
+			_t_guardia = T_GUARDIA_AVISO_S
+		hallazgo.visible = false
+		PlayLog.event("legado_leonardo",{"libro":_grimorio != null,"brazal":_brazalete != null})
+		_autoguardar("legado_leonardo"))
 
 
 func _autoguardar(motivo: String) -> void:

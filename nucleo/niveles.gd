@@ -92,9 +92,9 @@ const HECHIZOS_RUTA: Dictionary = {
 	#   · buscar: Bosque 02, cofre legendario del claro de la entrada (BosqueProto02, b2_cofre_buscar).
 	#   · suelo: Bosque 03, cofre legendario del claro de la entrada (PuestoLeonardo, b3_cofre_suelo).
 	"Cueva_Terrafina": {"sellos": ["fuego"], "glifos": ["flecha"]},
-	# Haz y muro van además aquí para que quien abra el nivel suelto (o traiga una partida de antes) pueda resolver los puzles del bosque, que los piden. `raido` (el pulso) no tiene
-	# cofre decidido: hasta que lo tenga, llega con el bosque.
-	"Bosque01Prototipo01": {"glifos": ["haz", "muro", "raido"]},
+	# Haz y muro van además aquí para que quien abra el nivel suelto (o traiga una partida de antes) pueda resolver los puzles del bosque, que los piden.
+	# Pulso se aprende en la campana de la Fraga. El guardado migra los libros anteriores.
+	"Bosque01Prototipo01": {"glifos": ["haz", "muro"]},
 	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
 	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).
 	"Ruinas_01": {"sellos": ["agua"]},
@@ -491,6 +491,9 @@ static func entrar(arbol: SceneTree, ruta: String, congelar: bool = false, con_j
 	_preparar_choques()
 	for _i in range(FOTOGRAMAS_ASENTAR):
 		await arbol.process_frame
+	var revision := arbol.root.get_node_or_null("RevisionFraga")
+	if revision != null and con_jugadora:
+		revision.call("colocar_si_procede",arbol.current_scene)
 	if OS.get_environment("MS_MEDIR_MONTAJE") == "1":
 		print("[entrar] %s: %d ms en negro" % [ruta.get_file(), Time.get_ticks_msec() - _t_negro])
 	_soltar_lejanas()

@@ -61,8 +61,9 @@ var t_clima := 0.0
 var t_mirada := 0.0
 var decision := false
 var raton := Input.MOUSE_MODE_VISIBLE
-var huella: MeshInstance3D
+var huella: Node3D
 var tiempo_huella := 0.0
+var ancla_esclusa: Node3D
 var proteccion: Node3D
 var cuenta_rocas := 0.0
 var lluvia: GPUParticles3D
@@ -95,15 +96,34 @@ func _marca(x: int,y: int,tipo: String) -> Node3D:
 
 func _iniciar() -> void:
 	listo = true
+	var ruinas := preload("res://escenas/ruinas_fraga.gd").new()
+	ruinas.name = "RuinasFraga"
+	add_child(ruinas)
+	ruinas.montar(nivel)
+	if nivel == "PuestoLeonardo":
+		var talleres := preload("res://escenas/talleres_leonardo.gd").new()
+		talleres.name = "Talleres"
+		add_child(talleres)
+		talleres.montar(pz,j,ruinas.get_node_or_null("Riego") as Node3D)
 	j.set_meta("fraga_pan",_ofrecer_pan)
 	# 24/12: la marca del alero es de la casilla del Bosque 03 viejo; este guion también cuelga del puesto, donde no hay marcas.
 	for fila in (MAPA1 if nivel == B1 else MAPA2 if nivel == B2 else [["refugio3",8,35,"rastro","Examinar el puesto"]] if nivel == B3 else []):
 		var n := _marca(fila[1],fila[2],fila[3])
 		objetos[fila[0]] = [n,fila[4]]
+		if fila[3] == "caixa" and _tiene("caixa",fila[0]):
+			(n.get_node("Raro/Cofre3D") as Cofre3D).abrir_ya()
 		if PLANTAS.has(fila[0]) and _tiene("herbario",fila[0]):
 			n.visible = false
 	if nivel == B1:
-		huella = Arte.parte(self,"bola",Vector3.ZERO,Vector3(.86,.06,.86),"8bcddb",.6)
+		if HiloDemo.acaba_en(HiloDemo.FIN_FRAGA):
+			var paso := pz.nodo("a_salida_2") as SalidaNivel3D
+			if paso != null:
+				paso.requisito = _secretos_de_salida
+		huella = Node3D.new()
+		add_child(huella)
+		Arte.parte(huella,"bola",Vector3(0,0,.11),Vector3(.50,.055,.38),"8bcddb",.55)
+		for i in [-1.5,-.5,.5,1.5]:
+			Arte.parte(huella,"bola",Vector3(i*.18,0,-.29+absf(i)*.089),Vector3(.145,.055,.19),"c2eef9",.71).rotation.y = -i*.23
 		huella.hide()
 		for x in [16,19,22,24]:
 			for y in [82,86]:
@@ -116,6 +136,7 @@ func _iniciar() -> void:
 			_rezar("boca",false)
 			_decir("FRAGA DE CAILIAG   ·   El Sotobosque\nDeus te leve a porto salvo.   •   Pan bendito +1   •   H · Cuaderno",7)
 	elif nivel == B2:
+		FinDemo.sustituir_salida(pz.nodo("a_salida_2"), HiloDemo.FIN_FRAGA)
 		_marca(83,7,"collo")
 		proteccion = Node3D.new()
 		add_child(proteccion)
@@ -312,6 +333,10 @@ func _caixa(id: String) -> void:
 	if _tiene("caixa",id):
 		_decir("Ya has recogido las provisiones.")
 		return
+	if objetos.has(id):
+		var raro := (objetos[id][0] as Node).get_node_or_null("Raro/Cofre3D") as Cofre3D
+		if raro != null:
+			raro.abrir()
 	_poner("caixa",id)
 	var alimentos := {"vino":1,"cebolla":2,"zanahoria":2} if id in ["caixa1","caixa2"] else {"ajo":4,"castana":3}
 	for k in alimentos:
@@ -580,6 +605,7 @@ func _ambiente(dt: float,cel: Vector2i) -> void:
 		if is_instance_valid(garduno) and not garduno.muerto and is_instance_valid(garduno.pj) and garduno.pj.position.distance_to(j.position)<16.0:
 			if tiempo_huella<=0:
 				huella.position = garduno.pj.position+Vector3.UP*.09
+				huella.rotation.y = garduno.pj.rotation.y
 				tiempo_huella = .68
 			huella.visible = tiempo_huella>.29
 		else:
@@ -630,6 +656,16 @@ func _process(dt: float) -> void:
 	t_paso += dt
 	if t_paso<.12: return
 	var cel := Terreno3D.celda_de(j.position)
+	if nivel == B2:
+		if Rect2i(65,64,4,2).has_point(cel):
+			if not is_instance_valid(ancla_esclusa):
+				ancla_esclusa = Node3D.new()
+				add_child(ancla_esclusa)
+				ancla_esclusa.global_position = Terreno3D.centro_de(Vector2i(71,63),Terreno3D.y_pies(Vector2i(71,63)))
+				ancla_esclusa.set_meta("distancia_minima_encuadre",14.75)
+			mundo.camara_tambien_ver(ancla_esclusa)
+		elif is_instance_valid(ancla_esclusa):
+			mundo.camara_dejar_de_ver(ancla_esclusa)
 	var d := 3.65
 	cerca = ""
 	for key in objetos:
@@ -654,3 +690,11 @@ func _defensa(elemento: String, _forma: String, _cantidad: int) -> void:
 		proteccion.show()
 		cuenta_rocas = 1.8
 		_decir("Tipi levanta un muro de roca. La madera vuelve a cubrirse de hojas.")
+func _secretos_de_salida() -> bool:
+	if not Flags.i().tiene("global.glifo.raido"):
+		_decir("El relieve de la campana sigue vacío. Falta Pulso.")
+		return false
+	if not Flags.i().tiene("global.glifo.rebote"):
+		_decir("El relieve de la laxe sigue vacío. Falta Rebote.")
+		return false
+	return true

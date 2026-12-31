@@ -1,13 +1,14 @@
 extends "res://herramientas/escenario_base.gd"
-## 30/12/2026 · LO QUE SE GANA EN LA RUTA NO SE PIERDE: los ocho (haz, muro, rebote, buscar, suelo, carga = `retardo`, sello de agua, sello de tierra), cada uno en su nivel de verdad.
+## 30/12/2026 · LO QUE SE GANA EN LA RUTA NO SE PIERDE: los nueve (haz, muro, pulso = `raido`, rebote, buscar, suelo, carga = `retardo`, sello de agua, sello de tierra), cada uno en su nivel de verdad.
 ## Por cada uno: (1) antes de cogerlo no está en el libro de su nivel de origen; (2) se coge como se coge jugando (tintero con E, cofre con su ceremonia; el agua por Monte Sumicio:
 ## audiencia de Marimanta, uniforme y cofre legendario, con la E; el uniforme hay que recogerlo antes porque hasta entonces el cofre del agua no existe), se escribe en la página y se lanza;
 ## (3) guardar, `Partida.nueva()` y «Continuar»; (4) `Niveles.ir_a` al nivel siguiente y vuelta; (5) lo que persiste es LA FLAG ganada (no el regalo de `Niveles.HECHIZOS_RUTA`), y con la
 ## flag quitada a propósito la comprobación falla; (6) los huecos de glifo no bajan al cargar ni al viajar (volviendo, se compara con los del nivel de origen).
-## «acumulado»: partida nueva, los ocho ganados uno tras otro viajando por la ruta (más un engarce), comprobando en cada llegada que sigue todo lo ganado; guardar en GondTorre y cargar.
+## «acumulado»: partida nueva, los nueve ganados uno tras otro viajando por la ruta (más un engarce), comprobando en cada llegada que sigue todo lo ganado; guardar en GondTorre y cargar.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_glifos_ganados.gd
-## Carga muchos niveles y entera NO cabe en 900 s: se lanza por partes (nombres tras `--`, separados por comas: haz muro rebote buscar suelo carga agua tierra acumulado):
+## Carga muchos niveles y entera NO cabe en 900 s: se lanza por partes (nombres tras `--`, separados por comas: haz muro pulso rebote buscar suelo carga agua tierra acumulado):
 ##   powershell -NoProfile -ExecutionPolicy Bypass -File tools\gd_claude.ps1 prueba_glifos_ganados -ALaVez 1 -Segundos 900 -Extra "haz,muro"
+##   … -Extra "pulso"
 ##   … -Extra "rebote,buscar"    … -Extra "suelo,carga"    … -Extra "agua,tierra"    … -Extra "acumulado"
 ## Acaba con «FALLOS: n». Las partidas van a una carpeta de prueba (no toca las ranuras de Pablo).
 
@@ -22,6 +23,8 @@ const CASOS: Array = [
 		"ida": ["Bosque01Prototipo01:inicio"], "vuelta": "Cueva_Terrafina:llegada_m1"},
 	{"nombre": "muro", "id": "muro", "sello": false, "nivel": "Cueva_Terrafina", "pieza": "cofre_m1", "glifos": ["muro", "muro"],
 		"ida": ["Bosque01Prototipo01:inicio"], "vuelta": "Cueva_Terrafina:llegada_m1"},
+	{"nombre": "pulso", "id": "raido", "sello": false, "nivel": "Bosque01Prototipo01", "pieza": "fr_pulso", "glifos": ["flecha", "raido"],
+		"ida": ["BosqueProto02:desde_proto01"], "vuelta": "Bosque01Prototipo01:llegada_b2"},
 	{"nombre": "rebote", "id": "rebote", "sello": false, "nivel": "Bosque01Prototipo01", "pieza": "cats10_cofre", "glifos": ["flecha", "rebote"],
 		"ida": ["BosqueProto02:desde_proto01"], "vuelta": "Bosque01Prototipo01:llegada_b2"},
 	{"nombre": "buscar", "id": "buscar", "sello": false, "nivel": "BosqueProto02", "pieza": "b2_cofre_buscar", "glifos": ["flecha", "buscar"],
@@ -389,7 +392,7 @@ func _acumulado() -> void:
 	# [destino, premios que se cogen allí]; "" = el nivel en el que ya está.
 	var camino: Array = [
 		["", ["haz", "muro"]],
-		["Bosque01Prototipo01:inicio", ["rebote"]],
+		["Bosque01Prototipo01:inicio", ["pulso", "rebote"]],
 		["BosqueProto02:desde_proto01", ["buscar"]],
 		["PuestoLeonardo:desde_fraga", ["suelo", "carga"]],
 		["CuevaCanouro:inicio", []],

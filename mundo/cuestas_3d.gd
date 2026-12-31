@@ -513,14 +513,22 @@ func _piedras_de_flanco(pared: ParedAltura3D, c: Vector2i) -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = absi(c.x * 73856093 ^ c.y * 19349663 ^ (v.x + 2) * 83492791 ^ (v.y + 2) * 2654435)
 		var alto: float = (float(rampas[c][1]) + float(rampas[c][2])) * 0.5
-		for k in 2:
+		var fraga: bool = m.get("nivel")=="Bosque01Prototipo01"
+		var cuantos := 5 if fraga else 2
+		for k in cuantos:
 			var p: Node3D = pared._pieza(ParedAltura3D.BOLOS[rng.randi() % ParedAltura3D.BOLOS.size()])
 			if p == null:
 				return
-			var largo: float = (float(k) + rng.randf_range(0.2, 0.8)) * 0.5 - 0.5
+			var largo: float = (float(k) + rng.randf_range(0.2, 0.8)) / float(cuantos) - 0.5
 			p.position = Vector3((float(c.x) + 0.5) * s, base - 0.05, (float(c.y) + 0.5) * s) + Vector3(v.x, 0.0, v.y) * (s * 0.5 + rng.randf_range(0.1, 0.28)) + Vector3(subida(c).x, 0.0, subida(c).y) * largo * s
 			p.rotation.y = rng.randf() * TAU
 			p.scale = Vector3.ONE * lerpf(0.28, 0.62, clampf(alto / Terreno3D.ALTO_NIVEL, 0.0, 1.0)) * rng.randf_range(0.85, 1.15)
+			if fraga:
+				var h := lerpf(float(rampas[c][1]),float(rampas[c][2]),largo+0.5)
+				p.scale *= 1.2 + clampf(h,0,1)*1.1
+				p.position += Vector3(v.x,0,v.y)*h*0.18
+				p.rotation.z = rng.randf_range(-0.2,0.2)
+
 
 
 ## Los costados de la rampa que quedan al aire: roca hasta el suelo de al lado.
@@ -543,6 +551,14 @@ func _flancos(st: SurfaceTool, c: Vector2i) -> void:
 			var yb: float = _y_local(c, fb)
 			var pa: Vector2 = (Vector2(c) + fa) * s
 			var pb: Vector2 = (Vector2(c) + fb) * s
+			if m.get("nivel") == "Bosque01Prototipo01":
+				# Talud irregular, enrasado con el perfil superior. El borde físico sigue en la cresta.
+				var exterior := Vector2(v)
+				var aan := pa + exterior * minf(0.60,ya*0.64)*(0.79+0.14*sin(pa.x*4.2+pa.y*3.1))
+				var bbn := pb + exterior * minf(0.60,yb*0.64)*(0.79+0.14*sin(pb.x*4.2+pb.y*3.1))
+				var normal := (n+Vector3.UP*0.54).normalized()
+				_tri(st,_v3(aan,base-0.025),_v3(bbn,base-0.025),_v3(pb,base+yb),normal,[Color.BLACK,Color.BLACK,Color.RED])
+				_tri(st,_v3(aan,base-0.025),_v3(pb,base+yb),_v3(pa,base+ya),normal,[Color.BLACK,Color.RED,Color.RED])
 			var arriba := Color(1, 0, 0)
 			var abajo := Color(0, 0, 0)
 			_tri(st, _v3(pa, base), _v3(pb, base), _v3(pb, base + yb), n, [abajo, abajo, arriba])

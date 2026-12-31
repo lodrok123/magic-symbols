@@ -208,9 +208,7 @@ func _vencer_al_canouro(n: String) -> void:
 	_ok(n + " …y aún no hay salida (falta la carta)", _salida(HiloDemo.SALIDA_PUESTO) == null)
 	if des == null:
 		return
-	des.call("_leer_grimorio")
-	await _leer_paneles()
-	des.call("_leer_brazalete")
+	des.call("_recoger_legado")
 	await _leer_paneles()
 	_ok(n + " grimorio y brazalete cogidos", Flags.i().tiene(HiloDemo.F_GRIMORIO) and Flags.i().tiene(HiloDemo.F_BRAZALETE))
 	await _poner(CELDA_CARTA)

@@ -10,7 +10,7 @@ extends Node
 
 const FLAG_HOJA: String = "fraga.leonardo."          ## + jornada1..5 | ultima
 const HOJAS: Array = [                                # [nodo, id, flag, casilla, sala ("" = fuera)]
-	["hoja_1", "jornada1", "fraga.leonardo.jornada1", Vector2i(62, 34), ""],
+	["hoja_1", "jornada1", "fraga.leonardo.jornada1", Vector2i(71, 34), ""],
 	["hoja_2", "jornada2", "fraga.leonardo.jornada2", Vector2i(42, 31), ""],
 	["hoja_3", "jornada3", "fraga.leonardo.jornada3", Vector2i(33, 34), ""],
 	["hoja_vigia", "jornada4", "fraga.leonardo.jornada4", Vector2i(21, 38), "torre"],

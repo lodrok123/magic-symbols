@@ -20,6 +20,8 @@ func _ready() -> void:
 func usar() -> bool:
 	veces += 1
 	armada = false
+	if fin == HiloDemo.FIN_FRAGA and FinDemo.terminada(fin):
+		return false
 	var salio: bool = FinDemo.terminar(self, global_position + Vector3.UP, fin)
 	if salio:
 		usada.emit(PREFIJO_SENAL + fin)

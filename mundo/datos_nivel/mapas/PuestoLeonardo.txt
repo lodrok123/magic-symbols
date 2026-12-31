@@ -14,7 +14,7 @@
 ########v,,...g...gg.....ggggbbgg#############################################
 ####,,,,,v,,.......gg....vv,v~~,,#############################################
 ###,.....,,v,......gg...,,,,,~~,,,############################################
-###,......,,,v,....gg.,,,,,v,~~...,###########################################
+###,......,,,v,....gg.z,,,,v,~~...,###########################################
 ###,.......,,,,,,,vgg,,,,v,v.~~...,###########################################
 ###,.......,#v,,,vggv,v,,v...~~...,###########################################
 ###,.......,###,,,gg,,,v#,...~~...,###########################################
@@ -33,7 +33,7 @@
 ###############,..gg..,......gggg.....g#,,.,,,..,,,#gg.##...........,,....,,##
 ###############,..gg.ggggggggggggggggg,##,v,,.,,v,##ggggggggggggggggggggg,.,##
 ################,,gg,.,,.............##################.,..g...,...,.gggg...,#
-##################gg#####################################,,v####v,,##..g....,#
+##################gg#####################################,,v####v,,##..g...T,#
 #####################################################################,.g....##
 ######################################################################,g..,,##
 ##gggg####ggg#######ggg##############################################,..Sg..,#
@@ -132,3 +132,12 @@
 ; pieza cat15_rp roca_empujable 34 30 tam=pequena variante=neutra
 ; pieza cat15_pl pulsador 30 30 modo=presencia peso=3 bandeja=29,30..31,30
 ; puzle cat15_abre cuando=cat15_pl.pulsado hace=cat15_rj.abrir
+; Tahona y secadero. El travesaño se mueve solo en la vía y el agua solo moja el lino.
+; pieza tah_carro vagoneta 73 35 rieles=73,35..74,35 sentido=e
+; pieza tah_pedal pulsador 73 37 modo=presencia pisada=si
+; pieza tah_lumbre brasero 75 35
+; pieza sec_lino seto 22 16 mojable=si
+; pieza sec_pedal pulsador 22 17 modo=presencia
+; puzle sec_canal cuando=sec_pedal.pulsado hace=flag.poner(fraga.secadero.desvio)
+; zona 69,33..76,37 bosque mezcla=0.5 nombre=pz_tahona rotulo=La_tahona_sin_molinero
+; zona 20,14..24,17 bosque mezcla=0.5 nombre=pz_secadero rotulo=El_secadero_de_la_lluvia

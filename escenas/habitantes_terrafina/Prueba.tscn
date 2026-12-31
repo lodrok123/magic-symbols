@@ -1,0 +1,11 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://escenas/PrototipoTerraFinaPlaza.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://escenas/habitantes_terrafina/Poblacion.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://escenas/habitantes_terrafina/Habitante.tscn" id="3"]
+[node name="PruebaHabitantes" instance=ExtResource("1")]
+[node name="Poblacion" parent="." instance=ExtResource("2")]
+[node name="Mensajero" parent="Poblacion" instance=ExtResource("3")]
+position = Vector3(14.15,1.035,10.95)
+identidad = &"mensajero"
+recorrido = PackedVector3Array(2.2,0,0)
+

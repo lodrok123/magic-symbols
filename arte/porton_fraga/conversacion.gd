@@ -79,7 +79,7 @@ func iniciar(fraga: Node, abierto: bool, rima: String, grimorio := false) -> voi
 	if is_instance_valid(fraga.j.pj):
 		mid.iniciar(fraga.j,origen)
 	esqueleto = actores.Tipi.find_children("*","Skeleton3D",true,false)[0]
-	palma = esqueleto.find_bone("Palma1")
+	palma = esqueleto.find_bone("mixamorig_RightHand")
 	saco = preload("res://arte/porton_fraga/saco.glb").instantiate()
 	add_child(saco)
 	saco.hide()
@@ -107,6 +107,9 @@ func iniciar(fraga: Node, abierto: bool, rima: String, grimorio := false) -> voi
 func _sonido_acabado() -> void:
 	if not manual:
 		siguiente()
+	elif activa and is_instance_valid(pista):
+		tiempo = pista.current_animation_length
+		_representar(turnos[indice][1])
 
 func _ocultar(nodo: Node) -> void:
 	if nodo != null and nodo.visible:
@@ -163,30 +166,30 @@ func _encuadrar(clip: String, t: float) -> void:
 	var corte := "grupo"
 	match clip:
 		"Peaje":
-			if t >= 1.78 and t < 2.81: corte = "respuesta"
+			corte = "grupo"  # La pausa del peaje muestra la risa y el gesto de las gafas.
 		"Saco":
-			if t >= 3.48: corte = "entrega"
+			if t >= 3.03: corte = "entrega"
 		"Mano":
-			if t < 1.26: corte = "respuesta"
+			if t < 1.26 and not manual: corte = "respuesta"
 		"Rima":
 			if t >= 3.17 and t < 5.34: corte = "respuesta"
 			elif t >= 5.34: corte = "final"
 		"Puesto": corte = "final"
-	var desde := Vector3(0,1.53,3.54)
-	var punto := Vector3(0,.866,.46)
+	var desde := Vector3(0,1.14,3.26)
+	var punto := Vector3(0,.56,.46)
 	var fov := 33.5
 	match corte:
 		"entrega":
-			desde = Vector3(-2.55,1.35,2.27)
-			punto = Vector3(-.34,.933,.51)
+			desde = Vector3(-2.40,1.15,2.22)
+			punto = Vector3(-.34,.59,.51)
 			fov = 34.0
 		"respuesta":
 			desde = Vector3(0,1.13,-1.42)
 			punto = Vector3(0,.704,1.04)
 			fov = 26.0
 		"final":
-			desde = Vector3(.26,1.82,3.62)
-			punto = Vector3(-.04,.865,.41)
+			desde = Vector3(.18,1.26,3.43)
+			punto = Vector3(-.04,.57,.41)
 			fov = 34.0
 	if clip=="Rima" and corte=="final":
 		desde.z -= .23*smoothstep(5.34,9.87,t)
@@ -198,18 +201,41 @@ func _encuadrar(clip: String, t: float) -> void:
 		toma.reset_physics_interpolation()
 		plano = corte
 
+# El saque de muñeca del clip Saco se completa antes de que baje el brazo.
+const SUELTA := 4.03
+const RECEPCION := 4.51
+var origen_saco := Vector3.ZERO
+var llegada_saco := Vector3.ZERO
+
+func _agarre() -> Vector3:
+	var mano := esqueleto.global_transform * esqueleto.get_bone_global_pose(palma)
+	return mano * Vector3(0,.055,0)
+
+func _preparar_lanzamiento() -> void:
+	if palma < 0 or not is_instance_valid(mid.mid): return
+	# Muestrear los dos extremos una vez, también si se salta un fotograma.
+	pista.seek(SUELTA,true)
+	origen_saco = _agarre()
+	mid.actuar("Saco",RECEPCION)
+	llegada_saco = mid.palma() + Vector3.UP*.09
+
 func _entregar(t: float) -> void:
-	if palma < 0 or not is_instance_valid(mid.mid) or t<3.51 or t>5.26:
+	if palma < 0 or not is_instance_valid(mid.mid) or t<3.12 or t>5.28:
 		saco.hide()
 		return
 	saco.show()
-	var entrega := esqueleto.global_transform * esqueleto.get_bone_global_pose(palma)
-	var partida := entrega * Vector3(0,.062,0)
-	var destino := mid.palma()+Vector3(0,.09,0)
-	var u := clampf((t-4.14)/.48,0,1)
-	saco.global_position = partida.lerp(destino,u) + Vector3.UP*(.20*4*u*(1-u))
-	saco.rotation = Vector3(.19*sin(u*TAU),-.61+.95*u,-.24*sin(PI*u))
-	saco.scale = Vector3.ONE*.88*maxf(.001,smoothstep(3.51,3.74,t)*(1-smoothstep(5.02,5.26,t)))
+	var u := clampf((t-SUELTA)/(RECEPCION-SUELTA),0,1)
+	if t<SUELTA:
+		saco.global_position = _agarre()
+	elif t<RECEPCION:
+		var altura := 4.9*(t-SUELTA)*(RECEPCION-t)
+		saco.global_position = origen_saco.lerp(llegada_saco,u) + Vector3.UP*altura
+	else:
+		saco.global_position = mid.palma() + Vector3.UP*.09
+	var balanceo := sin(PI*u)
+	var frenada := sin(PI*clampf((t-RECEPCION)/.24,0,1))
+	saco.rotation = Vector3(.38*balanceo-.13*frenada,-.61+1.3*u,.13*frenada-.41*balanceo)
+	saco.scale = Vector3.ONE*.88*maxf(.001,smoothstep(3.12,3.28,t)*(1-smoothstep(5.06,5.28,t)))
 
 func _representar(clip: String) -> void:
 	for ap: AnimationPlayer in [pista,respuesta]:
@@ -240,8 +266,10 @@ func siguiente() -> void:
 	pista = animadores[turno[0]]
 	pista.play(turno[1])
 	pista.pause()
+	if turno[1]=="Saco": _preparar_lanzamiento()
 	respuesta = animadores["Tipi" if turno[0]=="Collo" else "Collo"]
-	respuesta.play("Escucha_"+turno[1])
+	var escucha: String = "Escucha_Huesos" if manual and turno[1] == "Mano" else "Escucha_" + turno[1]
+	respuesta.play(escucha)
 	respuesta.pause()
 	voz.stream = VOCES[turno[1]]
 	tiempo = 0.0
@@ -251,6 +279,7 @@ func siguiente() -> void:
 func _process(_delta: float) -> void:
 	if not activa: return
 	if is_instance_valid(pista):
+		if manual and not voz.playing: return
 		tiempo = maxf(tiempo,voz.get_playback_position()+AudioServer.get_time_since_last_mix()-latencia)
 		_representar(turnos[indice][1])
 	else:

@@ -16,6 +16,7 @@ extends BloqueEmpujable3D
 ## (sin él, hacia el único lado con vía; en medio de una vía, hacia el norte o el este). La casilla de la pieza tiene que ser de la vía.
 
 signal choca(celda: Vector2i)
+signal paso_en_via(posicion: Vector2i)
 
 const MODELO: String = "res://arte/lostcave/piezas/lost_trolley_a.tscn"   ## la vagoneta del pack Lost Cave (fuera de git); sin ella, una caja de madera
 const ESCALA_MODELO: float = 1.0
@@ -239,7 +240,10 @@ func _animar(delta: float) -> void:
 
 ## El traqueteo: la rueda pasa una junta de raíl en cada casilla.
 func _acabar_casilla() -> void:
+	var automatica := rodando
 	super._acabar_casilla()
+	if automatica:
+		paso_en_via.emit(celda)
 	if rodando:
 		_dir = _siguiente(celda, _dir)
 	Sfx3D.play(self, "vagoneta_junta", 0.0 if rodando else -5.0, 1.15 if rodando else 0.9)

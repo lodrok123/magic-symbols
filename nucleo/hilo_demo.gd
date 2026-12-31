@@ -49,7 +49,10 @@ const FIN_PANTANO: String = "TransitoPantano"
 const FIN_DE_LA_BUILD: String = "Ruinas_01"
 ## Por final: la flag que deja (nivel.sala.hecho: sobrevive al guardado), el texto del rótulo y, si hay, dónde se deja a la jugadora al guardar para «Continuar» (nivel y casilla).
 ## Las flags nuevas no existen en partidas anteriores (como pasó con `demo.transito.fin`): una partida vieja no trae el final puesto.
+const FIN_FRAGA := "Fraga"
 const FINALES: Dictionary = {
+	"Fraga": {"flag": "demo.fraga.fin", "texto": "A las puertas de Monte Sumicio.\nGracias por recorrer la Fraga. Puedes volver a explorarla.",
+		"nivel": "BosqueProto02", "casilla": Vector2i(82, 5), "entrada": "desde_proto02"},
 	"Ruinas_01": {"flag": "demo.ruinas01.fin", "texto": "Has cruzado la última reja de Gondemunde. Gracias por jugar.\nPuedes continuar la partida y seguir explorando.",
 		"nivel": "Ruinas_01", "casilla": Vector2i(8, 3), "entrada": "desde_prision"},
 	"MonteSumicio": {"flag": "demo.sumicio.fin", "texto": "El camino de Gondemunde se abre ante ti. Gracias por jugar.",
@@ -61,7 +64,10 @@ const FINALES: Dictionary = {
 
 ## ¿Acaba esta build en ese final? (las salidas y las pruebas lo preguntan con la constante, nunca con un nombre fijo).
 static func acaba_en(fin: String) -> bool:
-	return (fin_de_prueba if fin_de_prueba != "" else FIN_DE_LA_BUILD) == fin
+	if fin_de_prueba != "":
+		return fin_de_prueba == fin
+	var corta := OS.has_feature("fraga") or OS.get_cmdline_user_args().has("--fraga")
+	return (FIN_FRAGA if corta else FIN_DE_LA_BUILD) == fin
 
 
 ## 22/12/2026: SOLO PARA LAS PRUEBAS. Con algo, `acaba_en` contesta por este final y no por el de la build: así se prueban los tres sin editar la constante. En el juego nadie lo toca.

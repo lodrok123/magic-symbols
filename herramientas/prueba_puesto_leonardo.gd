@@ -401,7 +401,7 @@ func _hojas_y_tension() -> void:
 		await avanzar(5)
 	await _cargar_nivel("desde_fraga")
 	var hojas: Dictionary = _pl.get("_hojas")
-	for k in [["jornada1", Vector2i(62, 34)], ["jornada2", Vector2i(42, 31)], ["jornada3", Vector2i(33, 34)]]:
+	for k in [["jornada1", Vector2i(71, 34)], ["jornada2", Vector2i(42, 31)], ["jornada3", Vector2i(33, 34)]]:
 		_ok("5 la hoja %s está junto a su sala, en %s" % [k[0], str(k[1])], Terreno3D.celda_de((hojas[k[0]] as Node3D).global_position) == k[1])
 	await _leer_hoja("jornada1")
 	await _leer_hoja("jornada1")

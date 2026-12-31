@@ -11,7 +11,7 @@
 #####g#########..........#####.#########
 ##............#..........#####...#######
 ##.##########.#..........#####....TT####
-##.#....#.T##.#..........#####...#######
+##.#....#..##.#..........#####...#######
 ##.#....#..##.#..........#####...#######
 ##.#.......##.#..........#####...#######
 ##.#....#..##.#.....A....###############
@@ -97,7 +97,7 @@
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":35,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":0.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_a":true,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"bosque01","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"Bosque01Prototipo01","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"a":"Cueva_Terrafina:llegada_m1","camino":"principal","id":"boca","tam":[8,7],"tipo":"inicio","titulo":"La salida de la cueva"},{"camino":"principal","id":"vereda","plantilla":"b1_vereda_zarzas","tipo":"puzle","titulo":"La vereda de las zarzas"},{"camino":"principal","id":"limos","tam":[10,8],"tipo":"libre","titulo":"El claro de los limos"},{"camino":"ramal","id":"tronco","plantilla":"b1_antorchas_tronco","tipo":"puzle","titulo":"Las cuatro antorchas del tronco"},{"camino":"ramal","id":"braseros","plantilla":"braseros_premio","tipo":"puzle","titulo":"Tres braseros y un cofre"},{"camino":"principal","id":"piedra","plantilla":"b1_piedra_muro","tipo":"puzle","titulo":"La piedra del muro"},{"camino":"principal","id":"cortina","plantilla":"b1_cortina_zarzas","tipo":"puzle","titulo":"La cortina de zarzas"},{"camino":"principal","id":"emboscada","tam":[10,8],"tipo":"combate","titulo":"La emboscada"},{"camino":"ramal","id":"santuario","plantilla":"b1_tres_braseros","tipo":"puzle","titulo":"Los tres braseros del santuario"},{"camino":"ramal","id":"contrafuego","plantilla":"contrafuego","tipo":"puzle","titulo":"Contrafuego"},{"camino":"principal","da":"rebote","id":"laxe","plantilla":"lugar_laxe_laberinto","tipo":"lugar","titulo":"La laxe del laberinto"},{"camino":"ramal","id":"oculta","plantilla":"b1_antorcha_oculta","tipo":"puzle","titulo":"La antorcha escondida tras la ruina"},{"camino":"ramal","id":"doble","plantilla":"b1_doble_rebote","tipo":"puzle","titulo":"La antorcha de los dos rebotes"},{"camino":"principal","id":"chaman","tam":[10,9],"tipo":"combate","titulo":"El corro del chamán"},{"a":"BosqueProto02:desde_proto01","camino":"principal","id":"salida","llegada":"llegada_b2","tipo":"salida","titulo":"Hacia el Bosque 02"}],"nota":"17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): PROTOTIPO del Bosque 01 con el kit del 17/12. Se entra con fuego, flecha y haz (3 huecos). Primer tercio: haz (vereda) y el épico de vida (antorchas del tronco); la piedra del muro da el MURO y la cortina es su primer uso; el épico de tinta (tres braseros) tras la emboscada. A mitad, la laxe da el REBOTE; tras ella, las dos antorchas de rebote (únicas salas con muros de ruina para rebotar). Enemigos: limos de agua y tierra en el claro, goblins en la emboscada y goblins con chamán al final (añadidos del lote).","uniones":[{"a":"vereda","de":"boca"},{"a":"limos","de":"vereda"},{"a":"tronco","de":"limos"},{"a":"braseros","de":"tronco"},{"a":"piedra","de":"limos"},{"a":"cortina","de":"piedra"},{"a":"emboscada","de":"cortina"},{"a":"santuario","de":"emboscada"},{"a":"contrafuego","de":"santuario"},{"a":"laxe","de":"emboscada"},{"a":"oculta","de":"laxe"},{"a":"doble","de":"oculta"},{"a":"chaman","de":"laxe"},{"a":"salida","de":"chaman"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"fuego,flecha,haz","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":9,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Bosque 01","titulos_claros":"","v":2}
-; anadidos enemigo|limo_agua||24,68 enemigo|limo_agua||29,71 enemigo|limo_tierra||27,69 enemigo|asesino||21,10
+; anadidos enemigo|limo_agua||22,73 enemigo|limo_agua||27,73 enemigo|limo_tierra||25,73 enemigo|asesino||21,10
 ;
 ; zona 1,1..38,90 bosque mezcla=0.8 rotulo=Fraga_de_Cailiag
 ;
@@ -126,7 +126,7 @@
 ; pieza inicio entrada 30 87
 ; pieza a_salida_1 salida 30 89 a=Cueva_Terrafina:llegada_m1
 ; zona 6,22..17,30 bosque mezcla=0.5 nombre=lugar_laxe_laberinto rotulo=La_laxe_del_laberinto botin=bosque
-; pieza cats10_pena_f0 decorado 14 23 modelo=roca_est_musgo_0 giro=-0 escala=1.4
+; pieza cats10_pena_f0 decorado 14 22 modelo=roca_est_musgo_0 giro=-0 escala=0.55
 ; pieza cats10_pena_f1 decorado 15 23 modelo=roca_est_musgo_4 giro=-20 escala=1.4
 ; pieza cats10_pena_f2 decorado 13 23 modelo=roca_est_musgo_2 giro=20 escala=1.4
 ; pieza cats10_pena_f3 decorado 16 24 modelo=roca_est_musgo_2 giro=-45 escala=0.8 dx=1.36 dz=0.7
@@ -184,9 +184,7 @@
 ; puzle cats9_abre cuando=cats9_barril.explota hace=cats9_puerta.abrir
 ; pieza cats9_cofre cofre 23 20 modelo=raro aparece_si=flag.bosque01prototipo01.cats9.hecho abierto=bosque01prototipo01.cats9.cofre da=esporas:2
 ; pieza cats11_mv0 decorado 8 15 modelo=ss_wall_dmg_02 giro=-90 bajo=si
-; pieza cats11_br brasero 10 13
-; puzle cats11_marca cuando=cats11_br.encendido hace=flag.poner(bosque01prototipo01.cats11.hecho)
-; pieza cats11_cofre cofre 5 13 aparece_si=flag.bosque01prototipo01.cats11.hecho abierto=bosque01prototipo01.cats11.cofre da=oro:20+flor_ardiente:1+resina:1
+; pieza cats11_cofre cofre 30 71 aparece_si=flag.bosque01prototipo01.campana.suena abierto=bosque01prototipo01.cats11.cofre da=oro:20+flor_ardiente:1+resina:1
 ; muros_ruina 8 12 12 18
 ; pieza cats12_mv0 decorado 7 5 modelo=ss_wall_dmg_02 bajo=si
 ; pieza cats12_mv1 decorado 8 5 modelo=ss_wall_dmg_02 bajo=si
@@ -206,9 +204,9 @@
 ; pieza jarron_s7_1 jarron 16 36 botin=oro
 ; pieza jarron_s13_1 jarron 19 8 botin=oro
 ; pieza jarron_s14_1 jarron 33 4 botin=oro
-; pieza enemigo_m1 limo 24 68 elemento=agua
-; pieza enemigo_m2 limo 29 71 elemento=agua
-; pieza enemigo_m3 limo 27 69 elemento=tierra
+; pieza enemigo_m1 limo 22 73 elemento=agua
+; pieza enemigo_m2 limo 27 73 elemento=agua
+; pieza enemigo_m3 limo 25 73 elemento=tierra
 ; pieza enemigo_m4 asesino 21 10
 ; zona 27,83..34,89 bosque mezcla=0.5 nombre=claro_0 rotulo=La_entrada
 ; zona 27,76..31,81 bosque mezcla=0.5 nombre=pz_b1_vereda_zarzas rotulo=La_vereda_de_las_zarzas
@@ -219,7 +217,7 @@
 ; zona 19,27..27,34 bosque mezcla=0.5 nombre=pz_b1_tres_braseros rotulo=Los_tres_braseros_del_santuario
 ; zona 19,18..27,25 bosque mezcla=0.5 nombre=pz_contrafuego rotulo=Contrafuego_setos_y_barril
 ; zona 6,22..17,30 bosque mezcla=0.5 nombre=pz_lugar_laxe_laberinto rotulo=La_laxe_del_laberinto
-; zona 2,11..13,20 bosque mezcla=0.5 nombre=pz_b1_antorcha_oculta rotulo=La_antorcha_escondida_tras_la_ruina
+; zona 2,11..13,20 bosque mezcla=0.5 nombre=pz_b1_antorcha_oculta rotulo=El_descanso_de_la_laxe
 ; zona 5,2..13,9 bosque mezcla=0.5 nombre=pz_b1_doble_rebote rotulo=La_antorcha_de_los_dos_rebotes
 ; zona 30,4..37,9 bosque mezcla=0.5 nombre=claro_14 rotulo=El_paso_al_segundo_bosque
 
@@ -238,8 +236,8 @@
 ; zona 25,33..37,40 bosque mezcla=0.5 nombre=pz_cu_vallecito rotulo=El_vallecito botin=bosque
 ; zona 30,10..37,15 bosque mezcla=0.5 nombre=pz_b1_haz_esquina rotulo=Las_tres_antorchas_de_la_esquina botin=bosque
 ; pieza fr_loberno loberno 18 84
-; pieza fr_tienda decorado 30 52 modelo=campamento_tienda
-; pieza fr_cazo decorado 33 53 modelo=campamento_cazo
+; pieza fr_tienda decorado 30 52 modelo=campamento_tienda dy=-0.072 giro=12
+; pieza fr_cazo decorado 32 52 modelo=campamento_cazo dx=0.26 dz=0.25 dy=-0.047 giro=-14
 ; pieza fr_mesa decorado 10 60 modelo=prov_crate_01
 ; pieza fr_libro decorado 10 60 modelo=lost_book_a escala=3 dz=0.6
 ; pieza fr_banco decorado 8 63 modelo=banco_castano
@@ -270,3 +268,10 @@
 ; puzle cats22_marca cuando=cats22_luces.todos hace=flag.poner(bosque01prototipo01.cats22.hecho)
 ; pieza cats22_cofre cofre 30 15 aparece_si=flag.bosque01prototipo01.cats22.hecho abierto=bosque01prototipo01.cats22.cofre da=oro:60+pocion:1
 ; pieza cats22_nota nota 30 13 titulo=Apunte_entre_las_piedras flag=bosque01prototipo01.cats22.nota texto=La_flecha_no_sabe_rebotar:_lo_sabe_el_glifo_que_le_escribes._/_Escríbeselo_al_haz_y_rebotará_también._Cambia_la_forma;_lo_escrito_se_queda.
+; La campana bajo el carballo. Se conserva la clave del tesoro de la antigua hornacina.
+; pieza fr_pulso cofre 24 68 modelo=legendario glifo=raido abierto=bosque01prototipo01.campana.cofre
+; pieza fr_veta veta 27 70 celdas=27,70+27,69+28,69
+; pieza fr_eco receptor 29 69 elemento=fuego flag=bosque01prototipo01.campana.suena
+; pieza fr_veta_rota veta 25 69 celdas=25,69+25,68
+; pieza fr_relieve decorado 24 68 modelo=calca_petroglifo_suelo escala=2
+; zona 22,67..31,71 bosque mezcla=0.5 nombre=pz_fr_campana rotulo=La_campana_bajo_el_carballo

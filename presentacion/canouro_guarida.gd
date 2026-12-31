@@ -95,9 +95,14 @@ func _restos() -> void:
 		botas.position=Vector3(.89,.01,-.28)-Vector3(caja.get_center().x,caja.position.y,caja.get_center().z)*esc
 	var metal:=_material("778091")
 	_tramo(Vector3(.26,.065,.66),Vector3(1.18,.065,.19),.037,_material("8e5230"))
-	var hacha:=BoxMesh.new()
-	hacha.size=Vector3(.14,.08,.28)
-	_pieza(hacha,Vector3(.98,.075,.27),metal).rotation.y=.46
+	var hoja := CSGPolygon3D.new()
+	hoja.polygon = PackedVector2Array([Vector2(-.085,.11),Vector2(.085,.11),Vector2(.079,-.04),Vector2(.152,-.19),Vector2(.07,-.218),Vector2(-.08,-.212),Vector2(-.17,-.17),Vector2(-.069,-.041)])
+	hoja.depth = .067
+	hoja.rotation = Vector3(-PI*.5,.46,0)
+	hoja.position = Vector3(.98,.11,.29)
+	hoja.material = metal
+	silueta.add_child(hoja)
+	_tramo(Vector3(.97,.042,.3),Vector3(.97,.124,.3),.028,_material("dcc78a"))
 	_tramo(Vector3(.36,.06,.58),Vector3(.57,.06,.50),.044,oscuro)
 
 func preparar(g) -> void:

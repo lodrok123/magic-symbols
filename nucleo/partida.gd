@@ -206,6 +206,7 @@ static func reunir(ranura: int, extra: Dictionary = {}) -> Dictionary:
 	return {
 		"version": VERSION,
 		"meta": {
+			"pulso_adquirible": true,
 			"ranura": ranura,
 			"guardado_en": Time.get_datetime_string_from_system(),
 			"guardado_unix": Time.get_unix_time_from_system(),
@@ -278,6 +279,12 @@ static func cargar(ranura: int = -1) -> Dictionary:
 	recetas_conocidas = _cadenas(d.get("recetas_conocidas", []))
 	cargando = true      # 22/12/2026: `desde_dic` avisa de cada flag; que ninguna de ellas dispare un autoguardado
 	Flags.i().desde_dic({"estados": _dic(d.get("estados", {})), "flags": _dic(d.get("flags", {}))})
+	# Las partidas anteriores recibían Pulso al entrar en B01. Evitar que se pierda al viajar.
+	var mapa_previo := String(_dic(d.get("jugadora", {})).get("mapa_actual", ""))
+	var libro_previo: Variant = _dic(d.get("grimorio", {})).get("glifos", [])
+	if not _dic(d.get("meta", {})).has("pulso_adquirible") and Niveles.en_ruta(mapa_previo) and libro_previo is Array and libro_previo.has("raido"):
+		Flags.i().poner("global.glifo.raido")
+		Flags.i().poner("bosque01prototipo01.campana.cofre")
 	cargando = false
 	# Los cofres abiertos antes de incorporar las gemas no se pueden volver a abrir.
 	for i in Estado.GEMAS.size():

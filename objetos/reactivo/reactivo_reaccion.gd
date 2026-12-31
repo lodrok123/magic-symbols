@@ -113,6 +113,9 @@ func reaccion_a(rune_data: RuneData, hechizo: Hechizo = null) -> String:
 	if tabla != null:
 		return String(tabla)
 	var r: String = _reaccion_papeles(m)
+	# Secadero de Leonardo. Se conserva el número de trazos incluso después del cast point.
+	if r == "seca" and has_meta("secadero") and hechizo != null and hechizo.elemento == "fuego" and int(hechizo.glifos.get("retardo",0)) >= 2:
+		return "prende"
 	return r if r != "" else _respaldo_material(m)
 
 ## R2: lo que MANDA sobre los papeles. null = no decide nada, que siga la tabla de papeles; "" = decidido: no pasa nada.

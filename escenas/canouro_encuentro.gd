@@ -459,6 +459,12 @@ func _physics_process(dt: float) -> void:
 		_m.set("encuadre_salto",[])
 	remolino.mover(dt,jefe.global_position,1.0-t/PREPARAR_SALTO if preparado else -1.0)
 	_postura(dt)
+	# La retirada deja un borde frío. Al caer la guardia, la luz cálida baja hasta las patas.
+	var vulnerable: bool = jefe._cv2.expuesto()
+	var tono := Color("9c90ff") if fase == 1 else (Color("78c4ff") if fase == 2 else Color("ea8565"))
+	var mezcla := 1.0-exp(-12.0*dt)
+	_contraluz.light_color = _contraluz.light_color.lerp(Color("ffdc91") if vulnerable else tono,mezcla)
+	_contraluz.position.y = lerpf(_contraluz.position.y,0.76 if vulnerable else (2.65 if preparado else 2.15),mezcla)
 	_contraluz.light_energy = 0.85 if jefe._cv2.expuesto() else (2.3 if preparado else 1.18 if fase == 2 else 0.46)
 	if not _panorama.is_empty():
 		_contraluz.light_energy=4.2

@@ -90,7 +90,7 @@ func preparar(p_sala: Node3D, p_cam: Camera3D, jug: Node3D, entorno: Environment
 	_aliento = _motas(9, 0.8, Color(0.75, 0.82, 0.9, 0.055), 0.26, Vector3(0.0, 0.25, -0.5), Vector3(0.05, 0.03, 0.05))
 	(_aliento.draw_pass_1 as QuadMesh).material.set("albedo_texture", VfxKit3D.mancha())
 	actor = Actor.new()
-	actor.set("tamano", Actor.Tamano.ANTES)                            # 27/12: el jefe pasó a ×1,9, pero los planos y las posturas de esta escena están medidos con el animal a ×1,7
+	actor.set("tamano", Actor.Tamano.JEFE)
 	add_child(actor)
 	actor.call("montar")
 	a_capa.call(self)
@@ -281,7 +281,7 @@ func _mirar(desde: Vector3, a: Vector3, fov: float, ladeo: float = 0.0, enfoque:
 	cam.global_position = sala.to_global(desde)
 	cam.look_at(sala.to_global(a), Vector3.UP)
 	cam.rotate_object_local(Z, deg_to_rad(ladeo))
-	cam.fov = fov
+	cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * .5) * Actor.Tamano.JEFE / Actor.Tamano.ANTES)) if actor.visible else fov
 	_foco.dof_blur_far_enabled = enfoque > 0.0
 	_foco.dof_blur_far_distance = enfoque
 	_foco.dof_blur_far_transition = 1.2

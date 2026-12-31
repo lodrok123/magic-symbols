@@ -16,7 +16,14 @@ var c: Combate3D = null
 func _escenario() -> void:
 	kit_de_pruebas = false
 	seed(22)
+	Partida.carpeta = "user://fraga_canouro_%d/" % Time.get_ticks_usec()
+	Partida.ruta_flags_v1 = Partida.carpeta + "flags.json"
+	Partida.ruta_misiones_v1 = Partida.carpeta + "misiones.json"
 	Partida.AUTOGUARDADO_EN_HEADLESS = true
+	if OS.get_cmdline_user_args().has("legado"):
+		await _caso_parcial()
+		await _caso_desenlace_a_pie()
+		return
 	await _caso_entrada()
 	await _caso_reintentos()
 	await _caso_a_la_vez()
@@ -233,30 +240,24 @@ func _caso_desenlace_a_pie() -> void:
 	await mover_hacia(Vector2i(9, 12), 15.0)
 	await avanzar_s(0.3)
 	_ok("5 ante la carta sin grimorio ni brazalete, avisa y no abre", _panel() == null and float(d.get("_t_aviso")) > 0.0)
-	# El grimorio, a pie, en el centro.
-	var graal: Node3D = d.get("_grimorio") as Node3D
-	_ok("5 el grimorio está en el centro de la sala", graal != null and Terreno3D.celda_de(graal.global_position).distance_to(Vector2(9, 8)) <= 1.5)
-	await mover_hacia(Terreno3D.celda_de(graal.global_position), 15.0, 0.9)      # 24/12: el grimorio se aparta de los restos: se va donde está
+	var hallazgo := d.get("_grimorio") as Node3D
+	_ok("5 un punto común ante los restos",hallazgo != null and hallazgo == d.get("_brazalete") and hallazgo.global_position.distance_to(g.call("posicion_restos")) < 1.0)
+	if hallazgo == null:
+		return
+	await mover_hacia(Terreno3D.celda_de(hallazgo.global_position),20.0,.25)
 	await _pulsar(KEY_E)
 	await avanzar(4)
-	_ok("5 E sobre el grimorio abre su lectura y pone la flag al abrir", _panel() != null and Flags.i().tiene(HiloDemo.F_GRIMORIO))
+	_ok("5 una interacción abre el libro y conserva la inscripción",_panel() != null and _panel().paginas.size() == 4 and "Para mi hijo Leonardo" in String(_panel().paginas[3]))
+	_ok("5 dos adquisiciones",Flags.i().tiene(HiloDemo.F_GRIMORIO) and Flags.i().tiene(HiloDemo.F_BRAZALETE))
 	await _cerrar_paneles()
-	_ok("5 el grimorio desaparece al leerlo", not graal.visible)
-	# El brazalete, sobre los restos.
-	var brazal: Node3D = d.get("_brazalete") as Node3D
-	_ok("5 el brazalete está sobre los restos", brazal != null)
-	if brazal != null:
-		await mover_hacia(Terreno3D.celda_de(brazal.global_position), 20.0, 0.25)     # 24/12: con 0.9 de tolerancia se quedaba a 3 u, fuera del alcance de la E
-		await _pulsar(KEY_E)
-		await avanzar(4)
-		_ok("5 E sobre el brazalete abre su lectura con la inscripción", _panel() != null and "azabache" in _panel().titulo and "Para mi hijo Leonardo" in String(_panel().paginas[1]))
-		await _cerrar_paneles()
-		_ok("5 el brazalete se guarda en la mochila una sola vez y marca la flag", Estado.i().cuenta("brazal_resguardo") == 1 and Flags.i().tiene(HiloDemo.F_BRAZALETE))
-		_ok("5 sale el aviso de la guardia", float(d.get("_t_guardia")) > 0.0)
-		Input.action_press("guardia")
-		await avanzar(8)
-		Input.action_release("guardia")
-		_ok("5 levantar la guardia en la cueva vacía apaga el aviso", float(d.get("_t_guardia")) < 0.0)
+	_ok("5 ambos desaparecen",not hallazgo.visible)
+	d.call("_recoger_legado")
+	_ok("5 una sola recompensa",Estado.i().cuenta("brazal_resguardo")==1 and _panel()==null)
+	_ok("5 sale el aviso de guardia",float(d.get("_t_guardia"))>0.0)
+	Input.action_press("guardia")
+	await avanzar(8)
+	Input.action_release("guardia")
+	_ok("5 levantar guardia apaga el aviso",float(d.get("_t_guardia"))<0.0)
 	# La carta con las dos cosas.
 	await mover_hacia(Vector2i(9, 11), 15.0)
 	await mover_hacia(Vector2i(9, 12), 10.0)
@@ -280,6 +281,12 @@ func _caso_desenlace_a_pie() -> void:
 	# 24/12: el viaje puede haber terminado ya (y el nodo de la salida, liberado): se mira lo que Niveles ha viajado.
 	_ok("5 salir a pie por la boca del sur dispara la salida", Niveles.viajes.any(func(v: Dictionary) -> bool: return String(v["de"]) == "CuevaCanouro" and String(v["a"]) == "PuestoLeonardo" and String(v["entrada"]) == "desde_cueva"),
 		str([Niveles.viajes, Niveles.ultimo_aviso]))
+	for i in 1800:
+		if not Niveles.en_curso and not Niveles.entrando:
+			break
+		await process_frame
+	maqueta = current_scene
+	_ok("viaje asentado",is_instance_valid(maqueta) and not Niveles.en_curso and not Niveles.entrando)
 
 
 # ---------------------------------------------------------------------------------------------------------------- 6 · volver a bajar
@@ -291,3 +298,16 @@ func _caso_bajar_otra_vez() -> void:
 	_ok("6 con todo cogido, el grimorio y el brazalete no vuelven", d.get("_grimorio") == null and d.get("_brazalete") == null)
 	_ok("6 con la carta dejada, la salida está desde el principio", maqueta.get_node_or_null("a_puesto") != null)
 	_ok("6 es de día", is_equal_approx(CicloDia3D.HORA, 7.0))
+func _caso_parcial() -> void:
+	for clave in [HiloDemo.F_GRIMORIO,HiloDemo.F_BRAZALETE]:
+		var f := {HiloDemo.F_VISTO:true,HiloDemo.F_VENCIDO:true,HiloDemo.F_FASE:3}
+		f[clave] = true
+		await _nueva(f)
+		if clave == HiloDemo.F_BRAZALETE:
+			Estado.i().agregar("brazal_resguardo",1)
+		await avanzar_s(.5)
+		g.get("desenlace").call("_recoger_legado")
+		await avanzar(4)
+		_ok("solo se lee el pendiente", _panel()!=null and _panel().paginas.size()==2)
+		_ok("recarga parcial", Flags.i().tiene(HiloDemo.F_GRIMORIO) and Flags.i().tiene(HiloDemo.F_BRAZALETE) and Estado.i().cuenta("brazal_resguardo")==1)
+		await _cerrar_paneles()

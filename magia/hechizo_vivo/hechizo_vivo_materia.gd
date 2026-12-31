@@ -349,6 +349,8 @@ func _solidez(ctx: Dictionary, solidez: float, refleja: bool) -> Lanzador3D.Soli
 		s.celdas[c] = true
 	s.niveles = int(ctx["niveles"])
 	s.vida = maxf(_vida(ctx, 0.0), VIDA_MIN_SOLIDEZ_V2)
+	if h.muro_geo:
+		s.set_meta("muro_geo", true)
 	s.aguante = h.resistencia
 	s.refleja = refleja
 	s.elemento = String(ctx["elemento"])
@@ -400,6 +402,8 @@ func _solidez_sigue(ctx: Dictionary, solidez: float, refleja: bool) -> void:
 		for obj in nodos_en(lanz, "combate3d", nuevas):
 			if obj.has_method("push"):
 				obj.set("_empuje_ligero", Combate3D.golpe_ligero(h))      # 27/12 R2/R5
+				if h.muro_geo and obj is Node3D:
+					preload("res://presentacion/vfx/impactos_demo_b.gd").emitir(lanz.mundo, elemento, (obj as Node3D).global_position + Vector3.UP * 0.65, mueve, preload("res://presentacion/vfx/impactos_demo_b.gd").Tipo.MOVIL)
 				obj.call("push", mueve.normalized(), Lanzador3D.FUERZA_EMPUJE * EMPUJE_MURO_K)
 				obj.set("_empuje_ligero", false)
 

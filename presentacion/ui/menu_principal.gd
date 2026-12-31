@@ -37,7 +37,16 @@ var _centro: CenterContainer
 var _tw: Tween = null
 
 
+var revision: Node
+
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--fraga") or OS.has_feature("fraga"):
+		revision = get_tree().root.get_node_or_null("RevisionFraga")
+		if revision == null:
+			revision = preload("res://presentacion/ui/revision_fraga.gd").new()
+			revision.name = "RevisionFraga"
+			get_tree().root.add_child.call_deferred(revision)
+		revision.call("en_menu",self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -112,6 +121,8 @@ func _items_principal() -> Array:
 		r.append({"id": "continuar", "texto": "Continuar"})
 	r.append({"id": "nueva", "texto": "Nueva partida"})
 	r.append({"id": "cargar", "texto": "Cargar"})
+	if is_instance_valid(revision):
+		r.append({"id":"tramos","texto":"Selector de tramos"})
 	r.append({"id": "ajustes", "texto": "Ajustes"})
 	r.append({"id": "salir", "texto": "Salir"})
 	return r
@@ -273,6 +284,8 @@ func accion() -> void:
 		return
 	var id: String = id_elegida()
 	match id:
+		"tramos":
+			revision.call("abrir")
 		"continuar":
 			Sfx.play_ui("ui_equipar", DB_SONIDO)
 			_continuar()

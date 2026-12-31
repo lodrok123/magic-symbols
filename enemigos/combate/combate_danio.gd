@@ -183,6 +183,8 @@ func corteza_contra(dir: Vector3, perfora: bool = false) -> Dictionary:
 ## HC3 (18/10): el golpe lee del `Hechizo` (daño, fuerza, quema, moja, congela, aturde, ralentiza, interrumpe), ya no de tablas escritas aquí. Lo que SE QUEDA aquí son las reglas
 ## de interacción que dependen del estado del ENEMIGO (vapor si está mojado y recibe fuego, el rayo ×1,5 y el arco si está mojado, el hielo más largo si está mojado,
 ## el elemental curado por el agua y que arde más): son del que recibe, no del hechizo. A2: esas reglas viven en `decidir_golpe`; esto las APLICA.
+var _rumbo_trazo := Vector3.ZERO
+
 func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	if muerto or hechizo == null:
 		return
@@ -298,7 +300,10 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		_num_golpe = true
 		_num_elemento = el
 		_num_debil = mult > 1.0
+		var rumbo_previo := _rumbo_trazo
+		_rumbo_trazo = direccion if hechizo.proyectil and (hechizo.rebotes > 0 or hechizo.busca > 0.0) and el in preload("res://presentacion/vfx/impactos_demo_b.gd").ELEMENTOS else Vector3.ZERO
 		receive_damage(dano)
+		_rumbo_trazo = rumbo_previo
 		if dec.get("nucleo", false) and not muerto:
 			_jefe_elem._ocultar_nucleo()
 		_num_golpe = false
@@ -408,7 +413,7 @@ func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
 	if _num_golpe and not continuo and is_instance_valid(pj) and pj.id in Pj3D.SUMICIOS:
 		var dir := position - jugador.position if is_instance_valid(jugador) else Vector3.RIGHT
 		var punto := contacto_haz if contacto_haz != Vector3.INF else global_position + Vector3.UP * 0.48
-		_trazo_impacto(self, punto, dir, _num_elemento, minf(cantidad, health) / maxf(vida_max, 1.0))
+		_trazo_impacto(self, punto, dir if _rumbo_trazo.is_zero_approx() else _rumbo_trazo, _num_elemento, minf(cantidad, health) / maxf(vida_max, 1.0))
 	health -= cantidad
 	_barra_t = TIEMPO_BARRA
 	if not _num_golpe:

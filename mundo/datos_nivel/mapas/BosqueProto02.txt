@@ -20,9 +20,9 @@
 ###########ggg,ggg#############################,,~~,#ggg##########ggg######,ggg#################
 ##########,ggg#gggg###########################..~~......##########gggg####,ggg##################
 ##########ggg###ggg##########################..~.......############...........##################
-######..##ggg###,ggg,#######################..######################..........##################
-###...v...gg####,gggg,#######################.######################..........##################
-##....v..ggg#####,ggg,#######################.##.....#############,...T...T....#################
+#######.##ggg###,ggg,#######################..######################..........##################
+###.T.....gg####,gggg,#######################.######################..........##################
+##.......ggg#####,ggg,#######################.##.....#############,...T...T....#################
 ##.....vgggg######,ggg######################..##.....#############,...........##################
 #......vgggv######,ggg######################..##..z..##.ggggggg,,,,.....T.....##################
 #......ggg.v.#######ggg#####################..##.....##.ggggggggggg...........##################
@@ -59,14 +59,14 @@
 ###################ggg############ggg###########,~Rggg####ggg#####.........####gggg,..vvvvv#####
 ###################vgg###########,ggg##########,.~,gggg###gg,#####...........ggggg##,,....######
 ###################,ggg##########,gg###########,.~,#ggg##ggg,##############..gggg###############
-###################,ggg###########gg############,.~,,ggg#ggg,##############..gg####.############
-#####################gg###########gg#############,.~~Rgg,gg#######T......##..g#####.############
-#####################gg###########gg##############v,,~Rgggg#######.......##..#.............#####
-####################,gg###########gg################,~Rgggg#######.......##..#.............#####
-####################,gg###########.....#############,,~Rggg#######.......##.##.............#####
-##################,,ggg###########......###########,.~~gggg#######.......##....gg..........#####
-#################v,,ggg###########.......##########,,~~,ggg#####...............gg..........#####
-################......##################.#########,~~#############........####.............#####
+###################,ggg###########gg############,.~,,ggg#ggg,####........#...gg####.############
+#####################gg###########gg#############,.~~Rgg,gg######........#...g#####.############
+#####################gg###########gg##############v,,~Rgggg#########.#...#...#.............#####
+####################,gg###########gg################,~Rgggg######....#.T.#...#.............#####
+####################,gg###########.....#############,,~Rggg######....#####..##.............#####
+##################,,ggg###########......###########,.~~gggg######.....~~..#....gg..........#####
+#################v,,ggg###########.......##########,,~~,ggg#####......#####....gg..........#####
+################......##################.#########,~~###########............##.............#####
 ###############.......#############.####..########,,~#.........###....##########################
 ###################################.##.....ggg##v,,,,#.........#.gggg###########################
 ################################..#.#......gggggggggg#.........#.ggg############################
@@ -83,7 +83,7 @@
 #######################################,.~~v,,##################################################
 ################################################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-12. Nivel «BosqueProto02», 96 × 84, algoritmo «bosque», semilla 3.
+;  ADOPTADO a mano. Origen: herramientas/generador_mapas. 2026-12-12. Nivel «BosqueProto02», 96 × 84, algoritmo «bosque», semilla 3.
 ;  17 salas, 0 puertas, 6 enemigos, 3 cofres, 9 jarrones. Escena: escenas/PruebaBosqueProto02.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
@@ -212,9 +212,10 @@
 ; pieza cat11_cuerda cuerda 13 9
 ; pieza cat11_cofre cofre 14 11 modelo=raro abre_si=cat11_brasero.encendido abierto=bosqueproto02.cat11.cofre da=pigmento_carmesi:1
 ; puzle cat11_corta cuando=cat11_cuerda.rota hace=cat11_gotera.apagar
+; muros_ruina 23 32 29 37
 ; pieza cat12_vag vagoneta 27 35 rieles=24,33..27,33+27,34..27,35
 ; pieza cat12_placa pulsador 24 33 modo=presencia peso=3
-; pieza cat12_cofre cofre 25 35 aparece_si=cat12_placa.activo abierto=bosqueproto02.cat12.cofre da=oro:30+mineral_veta:1
+; pieza cat12_cofre cofre 25 35 aparece_si=flag.bosqueproto02.noria.libre abierto=bosqueproto02.cat12.cofre da=oro:30+mineral_veta:1
 ; 22/12: El claro de los tocones. La reja solo aguanta abierta con peso en la placa; el barril rueda y se para donde choca
 ; pieza cat13_barril barril 33 73
 ; pieza cat13_roca roca_empujable 38 71 tam=pequena
@@ -227,9 +228,9 @@
 ; puzle cat13_abre cuando=cat13_placa.pulsado hace=cat13_verja.abrir
 ; puzle cat13_cierra cuando=cat13_placa.soltado hace=cat13_verja.cerrar
 ; pieza cat13_cofre cofre 35 69 modelo=raro abierto=bosqueproto02.cat13.cofre da=bomba_resina:1+bomba_humo:1
-; pieza cat14_br brasero 66 62 ruta=67,62+68,62+69,62+70,62+71,62+72,62 vel=2.5
+; pieza cat14_br brasero 71 64 ruta=72,64 vel=2.5
 ; puzle cat14_marca cuando=cat14_br.encendido hace=flag.poner(bosqueproto02.cat14.hecho)
-; pieza cat14_cofre cofre 71 66 modelo=epico aparece_si=flag.bosqueproto02.cat14.hecho abierto=bosqueproto02.cat14.cofre da=fragmento_tintero:1
+; pieza cat14_cofre cofre 72 66 modelo=epico aparece_si=flag.bosqueproto02.cat14.hecho abierto=bosqueproto02.cat14.cofre da=fragmento_tintero:1
 ; pieza a_salida_2 salida 82 2 a=MonteSumicio:desde_fraga
 ; pieza desde_proto02 entrada 82 5
 ; pieza camp1_vigia vigia 85 52 de=84,51..90,56 flag=bosqueproto02.campamento_1.limpio
@@ -237,7 +238,7 @@
 ; zona 84,51..90,56 fuego mezcla=1 id=campamento_1 titulo=El_campamento_rateiro botin=campamento
 ; pieza jefe1_cofre cofre 84 36 modelo=epico aparece_si=flag.bosqueproto02.jefe1.limpio+flag.fraga.caza.acorazado abierto=bosqueproto02.jefe1.cofre da=fragmento_savia:1+oro:80
 ; pieza jefe1_vigia vigia 79 31 de=79,31..89,43 flag=bosqueproto02.jefe1.limpio
-; pieza jarron_1 jarron 9 23 botin=zona
+; pieza jarron_1 jarron 7 22 botin=zona
 ; pieza jarron_2 jarron 12 27 botin=zona
 ; pieza jarron_3 jarron 1 26 botin=zona
 ; pieza jarron_4 jarron 86 10 botin=zona
@@ -266,7 +267,7 @@
 ; zona 20,29..32,41 bosque mezcla=0.5 nombre=pz_vagoneta_curva botin=bosque
 ; zona 79,31..89,43 bosque mezcla=0.5 nombre=claro_14 rotulo=La_caza_del_vakamulo botin=bosque
 ; zona 30,65..42,77 bosque mezcla=0.5 nombre=pz_peso_y_brasero botin=bosque
-; zona 64,58..76,69 bosque mezcla=0.5 nombre=pz_buscar_farol_movil botin=bosque
+; zona 64,58..76,69 bosque mezcla=0.5 nombre=pz_buscar_farol_movil rotulo=La_esclusa_del_castañar botin=bosque
 ; pieza fr_caza jabali_madera 15 35 mira=o
 ; pieza fr_caza_este jabali_madera 84 37 mira=s
 ; zona 10,32..18,38 bosque mezcla=0.5 nombre=fr_caza rotulo=O_vakamulo
@@ -306,3 +307,22 @@
 ; pieza cat21_ro roca_empujable 67 35 tam=pequena
 ; pieza cat21_ja jarron 68 38 botin=nada
 ; pieza cat21_jb jarron 61 38 botin=nada
+; El paso de ronda. El vano permite apuntar al farol sin entrar en la nave.
+; pieza fr_farol brasero 4 23 ruta=5,23 vel=2.5
+; pieza fr_murete_a decorado 4 24 modelo=ss_wall_dmg_02 bajo=si
+; pieza fr_murete_b decorado 6 24 modelo=ss_wall_dmg_02 bajo=si
+; pieza fr_celosia puerta 7 23 modelo=reja abierto=bosqueproto02.farol.paso
+; puzle fr_farol_marca cuando=fr_farol.encendido hace=flag.poner(bosqueproto02.farol.paso)
+; puzle fr_farol_abre cuando=flag.bosqueproto02.farol.paso hace=fr_celosia.abrir
+; La esclusa, mismo trazado que PtEsclusaFraga desplazado 52,55.
+; pieza e_mv decorado 68 63 modelo=ss_wall_windows_01 bajo=si
+; muros_ruina 64 60 73 65
+; pieza e_roca roca_empujable 66 66 tam=mediana
+; pieza e_pl pulsador 67 66 modo=presencia peso=2
+; pieza e_puente puente 70 66 celdas=70,66+71,66 tendido_si=flag.bosqueproto02.cat14.hecho
+; puzle e_peso cuando=e_pl.pulsado hace=flag.poner(bosqueproto02.cat14.hecho)
+; puzle e_abre cuando=flag.bosqueproto02.cat14.hecho hace=e_puente.tender
+; La noria muda. El carro libera el mismo freno que la veta lateral.
+; pieza n_veta veta 22 35 celdas=22,35+22,34+22,33
+; pieza n_freno receptor 22 32 elemento=fuego flag=bosqueproto02.noria.libre
+; puzle n_freno_carro cuando=cat12_placa.pulsado hace=n_freno.activar

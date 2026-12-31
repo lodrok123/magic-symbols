@@ -336,6 +336,15 @@ func _sembrar_celda(m: Node, c: Vector2i, S: float, y: float, esperado: float, a
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = m._hash(c.x, c.y, sal)
+	# Los claros entre grupos mantienen legibles los objetos y las orillas.
+	var fraga: bool = m.get("nivel") == "Bosque01Prototipo01"
+	var centro := Vector2.ZERO
+	if fraga:
+		var parche := sin(c.x*1.72+c.y*0.52)+cos(c.y*1.55-c.x*0.72)
+		if parche < -0.22:
+			return
+		esperado *= 1.38
+		centro = Vector2(rng.randf_range(0.31,0.69),rng.randf_range(0.31,0.69))
 	var n: int = int(esperado)
 	if rng.randf() < esperado - float(n):
 		n += 1
@@ -343,6 +352,10 @@ func _sembrar_celda(m: Node, c: Vector2i, S: float, y: float, esperado: float, a
 		if int(_stats[clave]) >= int(aj["tope"]):
 			return
 		var p := Vector3((float(c.x) + rng.randf_range(0.06, 0.94)) * S, y, (float(c.y) + rng.randf_range(0.06, 0.94)) * S)
+		if fraga:
+			var u := centro + Vector2.from_angle(i*2.4+rng.randf_range(-0.3,0.3))*minf(0.32,0.174*sqrt(float(i)))
+			p.x = (c.x+u.x)*S
+			p.z = (c.y+u.y)*S
 		if not _lejos(m, p, c, S, float(aj["margen"])) or _cerca(p, ocupado, S, float(aj["libre"])):
 			continue
 		# evitación suave: junto a un camino, al agua o a una pieza, menos matas y más pequeñas

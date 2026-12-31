@@ -8,9 +8,9 @@ static func parte(p: Node3D, forma: String, pos: Vector3, tam: Vector3, color: S
 			s.radial_segments = 12
 			s.rings = 6
 			n.mesh = s
-		"cono":
+		"cono","cilindro":
 			var k := CylinderMesh.new()
-			k.top_radius = 0
+			k.top_radius = 0.0 if forma=="cono" else .5
 			k.radial_segments = 8
 			n.mesh = k
 		_:
@@ -57,11 +57,11 @@ static func montar(p: Node3D, tipo: String) -> void:
 			parte(p,"caja",Vector3(0,1,.22),Vector3(.1,.66,.06),"464638")
 			parte(p,"caja",Vector3(0,1.13,.22),Vector3(.5,.1,.06),"464638")
 		"caixa":
-			parte(p,"caja",Vector3(0,.48,0),Vector3(1.55,.91,1),madera)
-			parte(p,"caja",Vector3(0,.99,0),Vector3(1.7,.21,1.13),"75bfc4",.45)
-			for i in [-1,1]:
-				parte(p,"caja",Vector3(.52*i,.55,0),Vector3(.12,1.11,1.15),"395463")
-			parte(p,"caja",Vector3(0,.7,.53),Vector3(.26,.26,.08),"99ebef",1.4).rotation.z = PI/4
+			var raro := preload("res://arte/piezas/cofre_raro.tscn").instantiate() as Node3D
+			raro.name = "Raro"
+			# La interacción y la entrega siguen a cargo de la marca de provisiones.
+			raro.get_node("cuerpo").free()
+			p.add_child(raro)
 		"horno":
 			parte(p,"caja",Vector3(0,.9,0),Vector3(2.4,1.8,1.8),piedra)
 			parte(p,"bola",Vector3(0,1.68,0),Vector3(2.39,1.55,1.8),piedra)
@@ -74,21 +74,30 @@ static func montar(p: Node3D, tipo: String) -> void:
 			parte(p,"caja",Vector3(0,1.85,0),Vector3(3.1,3.7,.3),madera)
 			for i in range(-2,3):
 				parte(p,"caja",Vector3(i*.57,1.86,.19),Vector3(.53,3.7,.14),"966642")
-			parte(p,"bola",Vector3(0,1.59,.31),Vector3(1.33,1.38,.13),"c32218",.5)
-			for i in range(5):
-				parte(p,"bola",Vector3(-.85+i*.35,2.29 if i else 1.92,.31),Vector3(.27,1.37 if i else 1.02,.16),"d32114",.45).rotation.z = .27*(2-i)
+			for h in [.38,3.32]:
+				parte(p,"caja",Vector3(0,h,.28),Vector3(3.12,.18,.13),"533e2a")
+				for dx in [-1.23,-.68,.68,1.23]:
+					parte(p,"bola",Vector3(dx,h,.35),Vector3.ONE*.115,"bd9455")
+			var palma := CSGPolygon3D.new()
+			palma.polygon = PackedVector2Array([Vector2(-.37,.91),Vector2(-.6,1.5),Vector2(-1.07,1.94),Vector2(-1.03,2.06),Vector2(-.93,2.08),Vector2(-.51,1.81),Vector2(-.69,2.74),Vector2(-.6,2.83),Vector2(-.49,2.8),Vector2(-.26,2.12),Vector2(-.26,3.01),Vector2(-.14,3.09),Vector2(-.05,3.02),Vector2(.04,2.13),Vector2(.19,2.91),Vector2(.3,2.97),Vector2(.38,2.87),Vector2(.31,2.06),Vector2(.6,2.55),Vector2(.71,2.54),Vector2(.76,2.44),Vector2(.54,1.52),Vector2(.31,1.17),Vector2(.32,.91)])
+			palma.depth = .038
+			palma.position.z = .307
+			var pigmento := StandardMaterial3D.new()
+			pigmento.albedo_color = Color("b82e18")
+			palma.material = pigmento
+			p.add_child(palma)
+			for dx in [-.25,.11,.26]:
+				parte(p,"bola",Vector3(dx,.9,.29),Vector3(.063,.43+dx,.033),"b82e18")
 		"tipi","collo":
 			var es_tipi := tipo == "tipi"
 			var escena := load("res://arte/porton_fraga/tipi.glb" if es_tipi else "res://arte/porton_fraga/collo.glb") as PackedScene
 			var guardia := escena.instantiate() as Node3D
 			guardia.name = tipo.capitalize()
+			# La coronilla de Collo queda a la altura del pecho de Mid, bajo el gorro.
+			guardia.scale = Vector3.ONE * (.76 if es_tipi else .75)
 			guardia.rotation.y = PI + (.18 if es_tipi else -.04)
 			# Ambos flanquean el camino sin desplazar el punto de interacción del peaje.
 			guardia.position = Vector3(-.84,0,1.08) if es_tipi else Vector3(-1.46,0,-1.22)
-			var uniforme := ShaderMaterial.new()
-			uniforme.shader = preload("res://arte/porton_fraga/guardia.gdshader")
-			for pieza: MeshInstance3D in guardia.find_children("*","MeshInstance3D",true,false):
-				pieza.material_override = uniforme
 			p.add_child(guardia)
 			var animador := guardia.find_children("*","AnimationPlayer",true,false)[0] as AnimationPlayer
 			var espera: StringName = &"Espera_Tipi" if es_tipi else &"Espera_Collo"
@@ -98,8 +107,8 @@ static func montar(p: Node3D, tipo: String) -> void:
 			rotulo.name = "Nombre"
 			rotulo.text = tipo.capitalize()
 			rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			rotulo.pixel_size = .006
-			rotulo.position.y = 1.89 if es_tipi else 1.68
+			rotulo.pixel_size = .006 / guardia.scale.x
+			rotulo.position.y = 1.61 if es_tipi else 1.26
 			guardia.add_child(rotulo)
 		"viajero":
 			parte(p,"cono",Vector3(0,.79,0),Vector3(1.02,1.65,.91),"425f55")

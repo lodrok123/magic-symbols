@@ -78,12 +78,12 @@ func actuar(voz: String, segundos: float) -> void:
 			inclinacion = 5*_pulso(1.63,.32)
 		"Saco":
 			mirar = .2+.8*smoothstep(0,.35,t)
-			cabeceo = 11*_pulso(.91,.18)+26*_entre(3.91,5.04,.34)
+			cabeceo = 11*_pulso(.91,.18)+18*_entre(3.41,5.13,.29)-17*_pulso(4.23,.17)+13*_pulso(4.7,.22)
 			ladeo = -9*_pulso(2.65,.58)
-			inclinacion = 9*_pulso(4.58,.29)
-			recibir = _entre(4.09,4.99,.32)
+			inclinacion = 7*_pulso(4.39,.23)-5*_pulso(4.67,.14)
+			recibir = _entre(4.04,5.14,.24)
 			izquierda = recibir
-			derecha = .78*_entre(4.26,4.94,.29)
+			derecha = .94*_entre(4.11,5.07,.23)
 		"Mano":
 			mirar = 1+.43*_entre(1.24,2.55,.37)
 			izquierda = .87*_entre(1.55,2.41,.4)
@@ -104,8 +104,10 @@ func actuar(voz: String, segundos: float) -> void:
 			cabeceo = 2*sin(t*2.7)
 	for i in espalda:
 		_girar(i,(inclinacion+1.1*sin(3.3*t))/espalda.size(),mirar*18/espalda.size(),0)
-	_girar(cabeza,-28+5*(1-mirar)+cabeceo,mirar*21,ladeo)
-	_brazo(0,izquierda,Vector3(.66,-.48,.67),Vector3(.51,.48,.8).lerp(Vector3(.56,.06,.86),recibir))
+	_girar(cabeza,-9+10*(1-mirar)+cabeceo,mirar*21,ladeo)
+	var amortiguar := _entre(4.62,5.14,.11) if voz=="Saco" else 0.0
+	var palma_izq := Vector3(.51,.48,.8).lerp(Vector3(.56,.12,.86),recibir)
+	_brazo(0,izquierda,Vector3(.66,-.48,.67),palma_izq.lerp(Vector3(.42,-.22,.81),amortiguar))
 	var pensar := voz=="Rima"
 	_brazo(1,derecha,Vector3(-.25,-.77,.57),Vector3(.65,.94,-.08) if pensar else Vector3(.49,.65,.79))
 

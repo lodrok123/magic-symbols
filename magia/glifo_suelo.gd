@@ -985,3 +985,9 @@ func _liberar_en(segundos: float) -> void:
 		queue_free()
 		return
 	get_tree().create_timer(segundos, false).timeout.connect(queue_free)
+## Solo mecanismos que se suscriben explícitamente. Un peso estático no dispara nada.
+func contacto_de_rueda(rueda: Node3D, c: Vector2i) -> bool:
+	if not activo or disparada or caso != Caso.TRAMPA or elemento != "fuego" or c != celda:
+		return false
+	_explotar(rueda)
+	return true

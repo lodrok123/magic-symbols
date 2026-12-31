@@ -490,7 +490,8 @@ func rebotar(pos: Vector3, normal: Vector3 = Vector3.UP, escala: float = -1.0) -
 	var n: Vector3 = normal.normalized() if normal.length() > 0.001 else Vector3.UP
 	var d: Vector3 = -global_transform.basis.z if is_inside_tree() else Vector3.FORWARD
 	var nd: Vector3 = (d - 2.0 * d.dot(n) * n).normalized()
-	_crear_impacto(ImpactoAguaToy.Variante.REBOTE, n, escala, pos)
+	if not has_meta("rebote_elemental_b"):
+		_crear_impacto(ImpactoAguaToy.Variante.REBOTE, n, escala, pos)
 	if is_inside_tree():
 		global_position = pos
 		look_at(pos + nd, Vector3.UP if absf(nd.y) < 0.99 else Vector3.FORWARD)

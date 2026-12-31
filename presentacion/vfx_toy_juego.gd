@@ -608,7 +608,9 @@ func _proyectil(ref: WeakRef) -> void:
 		_con_luz[lin] = true
 	_sigue.append({"toy": weakref(t), "hv": weakref(hv), "ruta": [], "t": 0.0})
 	hv.terminado.connect(_al_terminar.bind(weakref(t)), CONNECT_ONE_SHOT)
-	hv.rebotado.connect(_al_rebotar.bind(weakref(t)))
+	if hv.h.rebotes > 0 and hv.elemento in preload("res://presentacion/vfx/impactos_demo_b.gd").ELEMENTOS:
+		hv.set_meta("rebote_elemental_b", true)
+	hv.rebotado.connect(_al_rebotar.bind(weakref(t), weakref(hv)))
 	hv.tree_exiting.connect(_hv_se_va.bind(weakref(t)), CONNECT_ONE_SHOT)
 
 
@@ -630,10 +632,17 @@ func _al_terminar(causa: String, pos: Vector3, normal: Vector3, _material: Strin
 	_quitar_seguido(t)
 
 
-func _al_rebotar(pos: Vector3, normal: Vector3, ref: WeakRef) -> void:
+func _al_rebotar(pos: Vector3, normal: Vector3, ref: WeakRef, origen: WeakRef) -> void:
 	var t: Node3D = ref.get_ref() as Node3D
 	if t != null and is_instance_valid(t) and t.is_inside_tree():
+		var hv := origen.get_ref() as HechizoVivo
+		var especial := hv != null and hv.h != null and hv.h.rebotes > 0 and hv.elemento in preload("res://presentacion/vfx/impactos_demo_b.gd").ELEMENTOS
+		if especial:
+			t.set_meta("rebote_elemental_b", true)
 		t.call("rebotar", pos, normal)
+		if especial:
+			t.remove_meta("rebote_elemental_b")
+			preload("res://presentacion/vfx/impactos_demo_b.gd").emitir(_mundo, hv.elemento, pos, normal, preload("res://presentacion/vfx/impactos_demo_b.gd").Tipo.REBOTE, hv.v)
 		_orientar_tras_rebote(t)
 
 
@@ -776,6 +785,8 @@ func _en_hechizo(_estado: String, elemento: String, g: Dictionary, origen: Vecto
 	var d: Vector3 = Vector3(dir.x, 0.0, dir.z)
 	d = d.normalized() if d.length() > 0.01 else Vector3.RIGHT
 	if g.has("haz"):
+		if hv.h.haz and elemento in preload("res://presentacion/vfx/impactos_demo_b.gd").ELEMENTOS:
+			preload("res://presentacion/vfx/impactos_demo_b.gd").haz(_mundo, elemento, g["haz"], not hv._haz_estado.is_empty())
 		_haz(elemento, hv.h, g["haz"] as Dictionary, suelo, float(g.get("vida_total", Hechizo.HAZ_DURA_S)), origen)
 		return
 	if g.has("orbita"):

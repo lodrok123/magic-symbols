@@ -216,7 +216,12 @@ func cerca() -> bool:
 
 
 ## Dispara la salida (la pisada, E, o una regla/prueba). Devuelve true si el viaje ha empezado; si el nivel no existe, avisa y se desarma.
+var requisito: Callable
+
 func usar() -> bool:
+	if requisito.is_valid() and not requisito.call():
+		armada = false
+		return false
 	veces += 1
 	if Niveles.ir_a(_mundo, destino):
 		usada.emit(destino)

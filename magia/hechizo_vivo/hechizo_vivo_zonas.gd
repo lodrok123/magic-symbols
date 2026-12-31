@@ -22,6 +22,7 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	z.lanz = lanz
 	z.ajena = linaje != null and linaje.ajeno
 	if h.muro_geo:
+		z.set_meta("muro_movil_b", h.viaja)
 		z.set_meta("muro_geo", true)   # Distinguir la pared del toque en el encuentro del Canouro.
 	z.sin_dano_propio = h.muro_geo or h.toque          # 27/11 (experimental: muro por geometría): el muro que lanzas no te quema a ti. 7/12/2026 (Pablo: «revisa que el fuego propio no dañe»): el TOQUE básico tampoco, ni cuando nace a tus pies (pared delante) ni si entras en su casilla
 	z.rune = rune
@@ -128,6 +129,8 @@ static func pulso_plasma(lanzador: Lanzador3D, z: Lanzador3D.ZonaV2, solo_cuerpo
 			_quemar(z, e, Dano.continuo(z.dano_periodico * z.intervalo, r_pulso))
 		else:
 			z.tocados[e.get_instance_id()] = true
+			if z.has_meta("muro_geo") and z.elemento == "fuego" and e is Node3D:
+				preload("res://presentacion/vfx/impactos_demo_b.gd").emitir(lanzador.mundo, z.elemento, (e as Node3D).global_position + Vector3.UP * 0.65, d, preload("res://presentacion/vfx/impactos_demo_b.gd").Tipo.MOVIL if z.get_meta("muro_movil_b", false) else preload("res://presentacion/vfx/impactos_demo_b.gd").Tipo.FIJO)
 			lanzador._golpear(e, z.rune, d, (e as Node3D).global_position, 0, false, z.origen, (z.get_meta("toque_cargado") as Hechizo) if z.has_meta("toque_cargado") else null)      # 27/12/2026 (MS-1020)
 	if z.dano_periodico > 0.0 and not z.ajena and not z.sin_dano_propio:
 		var quitado: float = golpe_propio(lanzador, z.celdas, z.elemento, z.edad, not z.avisada_jugadora)

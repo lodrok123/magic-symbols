@@ -710,6 +710,14 @@ func _instanciar_escena_pack(id: String, t: Transform3D) -> Node3D:
 		paquete = load(ruta) as PackedScene
 		_escenas_pieza[ruta] = paquete
 	var n: Node3D = paquete.instantiate() as Node3D
+	# El muro horneado conserva la colisión, la altura y el material de oclusión.
+	if nivel == "Bosque01Prototipo01" and id in ["ss_wall_02","ss_wall_04"]:
+		var longitud := 1.15 if id=="ss_wall_02" else 2.30
+		var coronacion := preload("res://laboratorios/piedra_viva_bosque.gd").new()
+		coronacion.banco([1,1] if longitud<2.0 else [1,1,1,1],int(t.origin.x*317+t.origin.z*71))
+		coronacion.scale=Vector3(longitud/roundf(longitud/0.575)/0.84,0.65,0.43)
+		coronacion.position.y=1.47
+		n.add_child(coronacion)
 	n.transform = t
 	if transparencia_jugador:
 		for h in n.find_children("*", "MeshInstance3D", true, false):
