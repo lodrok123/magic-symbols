@@ -75,3 +75,23 @@ func _escenario() -> void:
 	await avanzar_s(1.3)
 	_ok("7 al pulsar una tecla (pasados 2 s) reaparece", not bool(pj.muerto))
 	pm.esperar_tecla = false
+
+	# 31/12/2026 (MS-1067): si otro la reanima durante el fundido, la pantalla no la reaparece encima: ni la mueve ni le cambia la vida.
+	await avanzar_s(PantallaMuerte.T_SALIDA + 0.2)
+	pj.set("_t_inv", 0.0)
+	pj.recibir_dano(100000)
+	await avanzar(2)
+	_ok("8 (preparación) muerta otra vez, con la pantalla puesta", bool(pj.muerto) and pm.activa)
+	pj.set("muerto", false)
+	pj.set("vida", 37.0)
+	var reanimada: Vector3 = inicio + Vector3(3, 0, 0)
+	pj.global_position = reanimada
+	await avanzar_s(PantallaMuerte.T_FUNDIDO + PantallaMuerte.T_MANTIENE + PantallaMuerte.T_NEGRO + PantallaMuerte.T_SALIDA + 0.3)
+	_ok("8 ya viva, no la mueve", Vector2(pj.global_position.x - reanimada.x, pj.global_position.z - reanimada.z).length() < 0.5, "%s / %s" % [pj.global_position, reanimada])
+	_ok("8 ni le cambia la vida", is_equal_approx(float(pj.get("vida")), 37.0), str(pj.get("vida")))
+	_ok("8 la secuencia termina", not pm.visible and not pm.activa and pm.fase == "")
+	vueltas = true
+	for n in capas_visibles:
+		if is_instance_valid(n) and not (n as CanvasLayer).visible:
+			vueltas = false
+	_ok("8 y la interfaz vuelve", vueltas)
