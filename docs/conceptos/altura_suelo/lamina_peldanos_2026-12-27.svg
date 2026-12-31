@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1150" viewBox="0 0 1600 1150" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0.0" y="0.0" width="1600.0" height="1150.0" fill="#f3eee3" stroke="none" stroke-width="0" rx="0" />
+<text x="30.0" y="44.0" font-size="30" fill="#2b2622" font-weight="700" text-anchor="start">Altura + Suelo: cuánto sube cada glifo de altura</text>
+<text x="30.0" y="70.0" font-size="16" fill="#6f675e" font-weight="400" text-anchor="start">Lámina a escala con las medidas del juego · 27/12/2026 · MS-1038 · nada de esto está programado</text>
+<rect x="30.0" y="90.0" width="470.0" height="800.0" fill="#fbf8f1" stroke="#d8cfbf" stroke-width="1.5" rx="10" />
+<text x="48.0" y="122.0" font-size="22" fill="#2b2622" font-weight="700" text-anchor="start">Las medidas de hoy</text>
+<text x="48.0" y="146.0" font-size="16" fill="#6f675e" font-weight="400" text-anchor="start">La jugadora, un nivel del grid y su salto</text>
+<rect x="48.0" y="470.0" width="434.0" height="14.0" fill="#8aa35c" stroke="none" stroke-width="0" rx="0" />
+<g opacity="1.00"><rect x="102.8" y="458.8" width="5.6" height="11.2" fill="#3a2f2a"/><rect x="111.6" y="458.8" width="5.6" height="11.2" fill="#3a2f2a"/><polygon points="99.6,415.6 120.4,415.6 129.2,462.0 90.8,462.0" fill="#b3261e"/><circle cx="110.0" cy="406.0" r="16.0" fill="#b3261e"/><circle cx="112.4" cy="407.6" r="9.6" fill="#f0c9a4"/></g>
+<g opacity="0.32"><rect x="102.8" y="330.5" width="5.6" height="11.2" fill="#3a2f2a"/><rect x="111.6" y="330.5" width="5.6" height="11.2" fill="#3a2f2a"/><polygon points="99.6,287.3 120.4,287.3 129.2,333.7 90.8,333.7" fill="#b3261e"/><circle cx="110.0" cy="277.7" r="16.0" fill="#b3261e"/><circle cx="112.4" cy="279.3" r="9.6" fill="#f0c9a4"/></g>
+<path d="M 110 390.0 L 110 341.7" stroke="#6f675e" stroke-width="1.5" stroke-dasharray="3 5" fill="none"/>
+<rect x="190.0" y="387.2" width="120.0" height="82.8" fill="#9a9488" stroke="#6c665b" stroke-width="1.5" rx="0" />
+<text x="250.0" y="458.0" font-size="16" fill="#3d3a34" font-weight="600" text-anchor="middle">1 nivel</text>
+<line x1="60.0" y1="341.7" x2="470.0" y2="341.7" stroke="#c4580a" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="470.0" y="334.7" font-size="15" fill="#c4580a" font-weight="600" text-anchor="end">1,60 · el salto</text>
+<line x1="60.0" y1="387.2" x2="470.0" y2="387.2" stroke="#2b2622" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="470.0" y="380.2" font-size="15" fill="#2b2622" font-weight="600" text-anchor="end">1,035 · un nivel</text>
+<line x1="60.0" y1="426.0" x2="470.0" y2="426.0" stroke="#2f7d32" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="470.0" y="419.0" font-size="15" fill="#2f7d32" font-weight="600" text-anchor="end">0,55 · se sube hoy</text>
+<text x="110.0" y="510.0" font-size="15" fill="#2b2622" font-weight="600" text-anchor="middle">jugadora: 1,0</text>
+<text x="50.0" y="552.0" font-size="18" fill="#2b2622" font-weight="700" text-anchor="start">Lo que dice el juego hoy</text>
+<text x="50.0" y="584.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">· El salto llega a 1,60: más que un nivel (1,035).</text>
+<text x="50.0" y="609.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">· Pero desde el 11/12 (MS-360), saltando no se entra</text>
+<text x="50.0" y="634.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">  en una casilla más de 0,55 por encima del suelo</text>
+<text x="50.0" y="659.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">  del que despegaste. A +1 no se sube saltando.</text>
+<text x="50.0" y="684.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">· Por eso el escalón de tierra + Suelo mide 0,52:</text>
+<text x="50.0" y="709.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">  se encadena 0 → 0,52 → 1,035 andando.</text>
+<text x="50.0" y="734.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">· La casilla mide 2,3 de ancho: cada peldaño de</text>
+<text x="50.0" y="759.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">  los dibujos ocupa una casilla entera.</text>
+<text x="50.0" y="784.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">· Altura está fuera de la demo desde el 27/11,</text>
+<text x="50.0" y="809.0" font-size="16" fill="#2b2622" font-weight="400" text-anchor="start">  y Suelo no le hace caso.</text>
+<text x="50.0" y="834.0" font-size="15" fill="#c4580a" font-weight="600" text-anchor="start">· Ojo: un nivel entero (1,035) también es menos que</text>
+<text x="50.0" y="859.0" font-size="15" fill="#c4580a" font-weight="600" text-anchor="start">  el salto (1,60). Solo lo impide la regla del 11/12.</text>
+<rect x="520.0" y="90.0" width="1050.0" height="390.0" fill="#fbf8f1" stroke="#d8cfbf" stroke-width="1.5" rx="10" />
+<text x="538.0" y="122.0" font-size="22" fill="#2f7d32" font-weight="700" text-anchor="start">A · Peldaño de medio nivel: 0,52</text>
+<text x="538.0" y="146.0" font-size="16" fill="#6f675e" font-weight="400" text-anchor="start">Cada glifo de altura añade un peldaño. Se sube andando; es el escalón que ya existe.</text>
+<line x1="540.0" y1="357.2" x2="1550.0" y2="357.2" stroke="#b9b0a0" stroke-width="1.2" stroke-dasharray="4 6"/>
+<text x="1548.0" y="351.2" font-size="14" fill="#6f675e" font-weight="400" text-anchor="end">nivel +1</text>
+<line x1="540.0" y1="274.4" x2="1550.0" y2="274.4" stroke="#b9b0a0" stroke-width="1.2" stroke-dasharray="4 6"/>
+<text x="1548.0" y="268.4" font-size="14" fill="#6f675e" font-weight="400" text-anchor="end">nivel +2</text>
+<rect x="560.0" y="440.0" width="930.0" height="14.0" fill="#8aa35c" stroke="none" stroke-width="0" rx="0" />
+<g opacity="1.00"><rect x="598.8" y="428.8" width="5.6" height="11.2" fill="#3a2f2a"/><rect x="607.6" y="428.8" width="5.6" height="11.2" fill="#3a2f2a"/><polygon points="595.6,385.6 616.4,385.6 625.2,432.0 586.8,432.0" fill="#b3261e"/><circle cx="606.0" cy="376.0" r="16.0" fill="#b3261e"/><circle cx="608.4" cy="377.6" r="9.6" fill="#f0c9a4"/></g>
+<rect x="800.0" y="398.4" width="184.0" height="41.6" fill="#c9a673" stroke="#8a6a3f" stroke-width="1.5" rx="0" />
+<text x="892.0" y="422.4" font-size="15" fill="#5b4526" font-weight="600" text-anchor="middle">peldaño 1</text>
+<line x1="786.0" y1="440.0" x2="786.0" y2="398.4" stroke="#2f7d32" stroke-width="2" />
+<polygon points="786.0,440.0 781.0,431.0 791.0,431.0" fill="#2f7d32"/>
+<polygon points="786.0,398.4 781.0,407.4 791.0,407.4" fill="#2f7d32"/>
+<text x="777.0" y="425.2" font-size="16" fill="#2f7d32" font-weight="600" text-anchor="end">+0,52 andando</text>
+<rect x="984.0" y="356.8" width="184.0" height="83.2" fill="#c9a673" stroke="#8a6a3f" stroke-width="1.5" rx="0" />
+<text x="1076.0" y="380.8" font-size="15" fill="#5b4526" font-weight="600" text-anchor="middle">peldaño 2</text>
+<line x1="970.0" y1="398.4" x2="970.0" y2="356.8" stroke="#2f7d32" stroke-width="2" />
+<polygon points="970.0,398.4 965.0,389.4 975.0,389.4" fill="#2f7d32"/>
+<polygon points="970.0,356.8 965.0,365.8 975.0,365.8" fill="#2f7d32"/>
+<text x="961.0" y="383.6" font-size="16" fill="#2f7d32" font-weight="600" text-anchor="end">+0,52 andando</text>
+<rect x="1168.0" y="315.2" width="184.0" height="124.8" fill="#c9a673" stroke="#8a6a3f" stroke-width="1.5" rx="0" />
+<text x="1260.0" y="339.2" font-size="15" fill="#5b4526" font-weight="600" text-anchor="middle">peldaño 3</text>
+<line x1="1154.0" y1="356.8" x2="1154.0" y2="315.2" stroke="#2f7d32" stroke-width="2" />
+<polygon points="1154.0,356.8 1149.0,347.8 1159.0,347.8" fill="#2f7d32"/>
+<polygon points="1154.0,315.2 1149.0,324.2 1159.0,324.2" fill="#2f7d32"/>
+<text x="1145.0" y="342.0" font-size="16" fill="#2f7d32" font-weight="600" text-anchor="end">+0,52 andando</text>
+<rect x="1352.0" y="274.4" width="128.0" height="165.6" fill="#9a9488" stroke="#6c665b" stroke-width="1.5" rx="0" />
+<text x="1416.0" y="300.4" font-size="15" fill="#3d3a34" font-weight="600" text-anchor="middle">cornisa</text>
+<line x1="1338.0" y1="315.2" x2="1338.0" y2="274.4" stroke="#2f7d32" stroke-width="2" />
+<polygon points="1338.0,315.2 1333.0,306.2 1343.0,306.2" fill="#2f7d32"/>
+<polygon points="1338.0,274.4 1333.0,283.4 1343.0,283.4" fill="#2f7d32"/>
+<text x="1329.0" y="300.8" font-size="16" fill="#2f7d32" font-weight="600" text-anchor="end">+0,51 andando</text>
+<g opacity="1.00"><rect x="1408.8" y="263.2" width="5.6" height="11.2" fill="#3a2f2a"/><rect x="1417.6" y="263.2" width="5.6" height="11.2" fill="#3a2f2a"/><polygon points="1405.6,220.0 1426.4,220.0 1435.2,266.4 1396.8,266.4" fill="#b3261e"/><circle cx="1416.0" cy="210.4" r="16.0" fill="#b3261e"/><circle cx="1418.4" cy="212.0" r="9.6" fill="#f0c9a4"/></g>
+<rect x="520.0" y="500.0" width="1050.0" height="390.0" fill="#fbf8f1" stroke="#d8cfbf" stroke-width="1.5" rx="10" />
+<text x="538.0" y="532.0" font-size="22" fill="#c4580a" font-weight="700" text-anchor="start">B · Peldaño con salto: 0,69 (dos tercios de nivel)</text>
+<text x="538.0" y="556.0" font-size="16" fill="#6f675e" font-weight="400" text-anchor="start">Más alto de lo que se sube hoy: cada peldaño pide saltar y cambiar la regla del 11/12.</text>
+<line x1="540.0" y1="767.2" x2="1550.0" y2="767.2" stroke="#b9b0a0" stroke-width="1.2" stroke-dasharray="4 6"/>
+<text x="1548.0" y="761.2" font-size="14" fill="#6f675e" font-weight="400" text-anchor="end">nivel +1</text>
+<line x1="540.0" y1="684.4" x2="1550.0" y2="684.4" stroke="#b9b0a0" stroke-width="1.2" stroke-dasharray="4 6"/>
+<text x="1548.0" y="678.4" font-size="14" fill="#6f675e" font-weight="400" text-anchor="end">nivel +2</text>
+<rect x="560.0" y="850.0" width="746.0" height="14.0" fill="#8aa35c" stroke="none" stroke-width="0" rx="0" />
+<g opacity="1.00"><rect x="598.8" y="838.8" width="5.6" height="11.2" fill="#3a2f2a"/><rect x="607.6" y="838.8" width="5.6" height="11.2" fill="#3a2f2a"/><polygon points="595.6,795.6 616.4,795.6 625.2,842.0 586.8,842.0" fill="#b3261e"/><circle cx="606.0" cy="786.0" r="16.0" fill="#b3261e"/><circle cx="608.4" cy="787.6" r="9.6" fill="#f0c9a4"/></g>
+<rect x="800.0" y="794.8" width="184.0" height="55.2" fill="#c9a673" stroke="#8a6a3f" stroke-width="1.5" rx="0" />
+<text x="892.0" y="818.8" font-size="15" fill="#5b4526" font-weight="600" text-anchor="middle">peldaño 1</text>
+<line x1="786.0" y1="850.0" x2="786.0" y2="794.8" stroke="#c4580a" stroke-width="2" />
+<polygon points="786.0,850.0 781.0,841.0 791.0,841.0" fill="#c4580a"/>
+<polygon points="786.0,794.8 781.0,803.8 791.0,803.8" fill="#c4580a"/>
+<text x="777.0" y="828.4" font-size="16" fill="#c4580a" font-weight="600" text-anchor="end">+0,69 saltando</text>
+<rect x="984.0" y="739.6" width="184.0" height="110.4" fill="#c9a673" stroke="#8a6a3f" stroke-width="1.5" rx="0" />
+<text x="1076.0" y="763.6" font-size="15" fill="#5b4526" font-weight="600" text-anchor="middle">peldaño 2</text>
+<line x1="970.0" y1="794.8" x2="970.0" y2="739.6" stroke="#c4580a" stroke-width="2" />
+<polygon points="970.0,794.8 965.0,785.8 975.0,785.8" fill="#c4580a"/>
+<polygon points="970.0,739.6 965.0,748.6 975.0,748.6" fill="#c4580a"/>
+<text x="961.0" y="773.2" font-size="16" fill="#c4580a" font-weight="600" text-anchor="end">+0,69 saltando</text>
+<rect x="1168.0" y="684.4" width="128.0" height="165.6" fill="#9a9488" stroke="#6c665b" stroke-width="1.5" rx="0" />
+<text x="1232.0" y="710.4" font-size="15" fill="#3d3a34" font-weight="600" text-anchor="middle">cornisa</text>
+<line x1="1154.0" y1="739.6" x2="1154.0" y2="684.4" stroke="#c4580a" stroke-width="2" />
+<polygon points="1154.0,739.6 1149.0,730.6 1159.0,730.6" fill="#c4580a"/>
+<polygon points="1154.0,684.4 1149.0,693.4 1159.0,693.4" fill="#c4580a"/>
+<text x="1145.0" y="718.0" font-size="16" fill="#c4580a" font-weight="600" text-anchor="end">+0,69 saltando</text>
+<g opacity="1.00"><rect x="1224.8" y="673.2" width="5.6" height="11.2" fill="#3a2f2a"/><rect x="1233.6" y="673.2" width="5.6" height="11.2" fill="#3a2f2a"/><polygon points="1221.6,630.0 1242.4,630.0 1251.2,676.4 1212.8,676.4" fill="#b3261e"/><circle cx="1232.0" cy="620.4" r="16.0" fill="#b3261e"/><circle cx="1234.4" cy="622.0" r="9.6" fill="#f0c9a4"/></g>
+<text x="538.0" y="578.0" font-size="15" fill="#6f675e" font-weight="400" text-anchor="start" font-style="italic">Con 0,80, como te dije, los peldaños no caen en los niveles (0,80 · 1,60 · 2,40). Con 0,69 sí: tres saltos son dos niveles.</text>
+<rect x="30.0" y="910.0" width="1540.0" height="224.0" fill="#fbf8f1" stroke="#d8cfbf" stroke-width="1.5" rx="10" />
+<text x="46.0" y="940.0" font-size="17" fill="#2b2622" font-weight="700" text-anchor="start"></text>
+<text x="346.0" y="940.0" font-size="17" fill="#2f7d32" font-weight="700" text-anchor="start">A · medio nivel (0,52)</text>
+<text x="886.0" y="940.0" font-size="17" fill="#c4580a" font-weight="700" text-anchor="start">B · con salto (0,69)</text>
+<line x1="42.0" y1="952.0" x2="1558.0" y2="952.0" stroke="#e4dccd" stroke-width="1" />
+<text x="46.0" y="976.0" font-size="17" fill="#2b2622" font-weight="700" text-anchor="start">Subir a una cornisa +1</text>
+<text x="346.0" y="976.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">1 glifo de altura</text>
+<text x="886.0" y="976.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">1 glifo de altura</text>
+<line x1="42.0" y1="988.0" x2="1558.0" y2="988.0" stroke="#e4dccd" stroke-width="1" />
+<text x="46.0" y="1012.0" font-size="17" fill="#2b2622" font-weight="700" text-anchor="start">Subir a una cornisa +2</text>
+<text x="346.0" y="1012.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">3 glifos de altura</text>
+<text x="886.0" y="1012.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">2 glifos de altura</text>
+<line x1="42.0" y1="1024.0" x2="1558.0" y2="1024.0" stroke="#e4dccd" stroke-width="1" />
+<text x="46.0" y="1048.0" font-size="17" fill="#2b2622" font-weight="700" text-anchor="start">Cómo se sube</text>
+<text x="346.0" y="1048.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">andando, como el escalón de hoy</text>
+<text x="886.0" y="1048.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">saltando cada peldaño</text>
+<line x1="42.0" y1="1060.0" x2="1558.0" y2="1060.0" stroke="#e4dccd" stroke-width="1" />
+<text x="46.0" y="1084.0" font-size="17" fill="#2b2622" font-weight="700" text-anchor="start">Regla del salto (11/12)</text>
+<text x="346.0" y="1084.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">no se toca</text>
+<text x="886.0" y="1084.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">hay que cambiarla: subir 0,69 saltando</text>
+<line x1="42.0" y1="1096.0" x2="1558.0" y2="1096.0" stroke="#e4dccd" stroke-width="1" />
+<text x="46.0" y="1120.0" font-size="17" fill="#2b2622" font-weight="700" text-anchor="start">Lo que ya existe</text>
+<text x="346.0" y="1120.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">el escalón de tierra + Suelo</text>
+<text x="886.0" y="1120.0" font-size="17" fill="#2b2622" font-weight="400" text-anchor="start">nada: medida nueva</text>
+</svg>
