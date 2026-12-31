@@ -73,7 +73,6 @@ Comparten `enemigos/combate_3d.gd`: vida, debilidades, estados, empuje y avisos 
 
 ## Sin decidir
 
-- La inclinación de la cámara: 45° está en prueba desde el 27/11 (antes, 60°).
 - Los bosques 01 y 02 de la demo son provisionales.
 - Dónde habla la maga.
 - Las preguntas abiertas de la demo están en la lista «Decide Pablo» del tablero; el resto de ideas, en `docs/DISENO_FUTURO.md`.

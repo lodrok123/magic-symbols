@@ -431,7 +431,7 @@ El mundo es 3D, pero la lógica piensa en **casillas**, que es como se piensan l
 ### La cámara
 
 - **Ortogonal.** Sin perspectiva, una casilla mide lo mismo en cualquier punto de la pantalla.
-- **Inclinada 45°** desde la vertical (`INCLINACION`; en prueba desde el 27/11, antes 60°). Cada escena puede cambiarla con `inclinacion_camara` y `zoom_camara`.
+- **Inclinada 45°** desde la vertical (`INCLINACION`; decidido por Pablo el 31/12). Cada escena puede cambiarla con `inclinacion_camara` y `zoom_camara`.
 - **Fija mirando al norte.** El giro con `Z`/`C` solo existe en las escenas con `camara_gira`.
 - **Sigue a la jugadora** con suavizado; el zoom es libre.
 

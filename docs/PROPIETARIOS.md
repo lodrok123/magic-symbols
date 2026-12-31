@@ -44,7 +44,7 @@ Ambos pueden ser usados indistintivamente.
 | `presentacion/ui/` (solo estos cuatro) | `spellbook.gd`, `page_hud.gd`, `rune_palette.gd`, `bolsa_ui.gd`: son lógica del grimorio y la mochila, viven con la UI pero las escribe el Juego |
 | `laboratorios/` (parte) | `lab_agua_3d.gd`, `LabAgua3D.tscn` |
 | Shaders del suelo | el sombreado del suelo de la maqueta (`CODIGO_SUELO` en `presentacion/prueba_test2.gd`, con `presentacion/albedos_3d.gd` y la lámina de tiras de `arte/suelo_meshy/`): lo actualiza Pablo |
-| `tools/` (parte) | `podar_gestos.py`, `grafo.py`, `pruebas.cmd`, `limpieza_mover.ps1`, `reorganizar.ps1` |
+| `tools/` (parte) | `podar_gestos.py`, `grafo.py`, `pruebas.cmd`, `reorganizar.ps1` |
 | `docs/` (parte) | `ESTADOS_SUELO.md`, `ARQUITECTURA_MODULAR.md` |
 
 **No toca**: nada de la sección 2. Si necesita un dato de la maqueta, lo pide

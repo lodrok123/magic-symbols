@@ -29,7 +29,7 @@ Cuando una decisión se pase a su documento natural, se borra de aquí.
 **4/10, prueba de concepto 2,5D:**
 - Personajes chibi y paleta pastel.
 - Referencia: Link's Awakening.
-- Cámara inclinada.
+- Cámara inclinada. El ángulo definitivo es 45° (Pablo, 31/12/2026).
 - Kenney descartado por «muy low poly».
 
 **5/10.** Arte validado; el canon es la elfa chibi.
