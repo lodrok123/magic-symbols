@@ -5,7 +5,7 @@
 # La tarjeta es la del tablero donde está apuntado (MS-1060 a MS-1070 son las del cierre del 27/12).
 
 # ====================================================================================================
-# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (27)
+# FALLO DEL JUEGO O DE UNA HERRAMIENTA. La prueba tiene razón: se quita de aquí cuando se arregle lo que señala. (25)
 # ====================================================================================================
 escenario_lab_geometrias ; MS-1069 ; al laboratorio de geometrías le falta el carril «suelo» (laboratorios/lab_geometrias_3d.gd:30-45). Solo afecta al laboratorio
 escenario_playtest_eow ; MS-1069 ; en el laboratorio de playtest la tecla M guarda y además abre el mapa, que pausa el juego (lab_playtest_eow_3d.gd:843-863)
@@ -18,13 +18,11 @@ prueba_canouro_v2 ; MS-1067 ; el Canouro dormido por lejanía no recupera la nie
 prueba_catalogo_hechizos ; MS-1065 ; la receta «haz» del laboratorio usa linea_z, que desde el 10/12 es muro (nucleo/recetas_lab.gd:36)
 prueba_colisiones_mapa ; MS-1068 ; huecos de colisión invisibles en niveles de la ruta: Bosque 01 (9,25) (9,26) (8,15) (7,5) (8,5), BosqueProto02 (71,11) y la empalizada (84,52-55), PuestoLeonardo (18-19,35), Ruinas_01 y TransitoPantano
 prueba_colisiones_proporcion ; MS-1068 ; la colisión se pide por id y no por la variante que se ve (terreno_3d.gd:1203), y raices_obstaculo.tscn tiene la colisión anticuada
-prueba_construccion_unica ; MS-1065 ; el toque de fuego sin glifos cuesta distinto según se mire la receta, el preparado o la previsión (lanzador_interfaz.gd:282-283). En partida se cobra bien
 prueba_encargo_marimanta ; MS-1067 ; inestable: a veces sale un error del motor en escenas/rutinas_pallozas.gd:330 (_ajustar_mango mide un nodo que aún no está en el árbol). Sin fallos de comprobación
 prueba_escritura_hud ; MS-1066 ; 16 objetos sin su icono PNG en presentacion/ui/laminas/
 prueba_fantasmas_hechizos ; MS-1068 ; en la cueva (TerrafinaC) el 25 % de las flechas y el 51 % de los haces chocan con aire: casi todo es pared_terreno
 prueba_generados_al_dia ; MS-1068 ; PruebaBosqueProto02 y PruebaPuzlesFisica sin arqueros=true, braseros de plantilla sin $MODELO, y la rueda de la caldera gira muda (molino_eje no está en Sfx.CATALOGO)
 prueba_glifos_dibujables ; MS-1065 ; la barrera, retirada el 8/12 y sin trazo, la siguen entregando los kits (lanzador_datos.gd:129 y 140) y varios cofres
-prueba_nombre_hechizo ; MS-1065 ; nucleo/nombre_hechizo.gd:75 llama «larga» a una flecha sola con rebote
 prueba_prevision_hechizo ; MS-1065 ; caso 16: se prevé «apaga», pero la flecha de agua no apaga la hierba y el fuego sigue (8,30)-(9,31). Antes pasaba en vacío. Sin llegar a la causa
 prueba_receta_glifos ; MS-1060 ; 24 plantillas del catálogo (17 a 26/12) no dicen su papel («, papel») y el generador no las reparte bien
 prueba_salas_combate ; MS-1069 ; el generador, con la semilla 20 y puzles y combates juntos, deja un tramo de foso de 5 casillas (fila 47, x 23 a 27) sin unir al resto; solo falla esa de las semillas que prueba

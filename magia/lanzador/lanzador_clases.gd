@@ -36,6 +36,7 @@ class Receta3D extends RefCounted:
 	## Un glifo suma a su contador y la recarga sale de la tabla. `levitacion` (ᛏ) vale como `altura` (Sigils.ALIAS_V2): ya no tiene significado propio.
 	func apply(sigil_name: String) -> void:
 		_h = null                                          # H1: el Hechizo cacheado ya no vale
+		pagina = null
 		var nombre: String = Sigils.glifo_v2(sigil_name)
 		if Sigils.GLIFOS.has(nombre):
 			contadores[nombre] = int(contadores.get(nombre, 0)) + 1
@@ -88,9 +89,12 @@ class Receta3D extends RefCounted:
 	func n_glifos_dano() -> int:
 		return _actual().n_glifos_dano
 
-	## Coste en tinta ANTES de la rebaja del pigmento: el de `Hechizo.coste_tinta` (`Dano.tinta`).
+	## MS-1065: el hechizo de la PÁGINA cuando no es el que sale solo de los contadores (el toque básico, que pone su tinta en `Hechizo.como_toque`). Lo apunta `receta_de_ficha`; null en las recetas montadas a mano.
+	var pagina: Hechizo = null
+
+	## Coste en tinta ANTES de la rebaja del pigmento: el de `Hechizo.coste_tinta` (`Dano.tinta`), o el de `pagina` si la hay: es el que se cobra al lanzar.
 	func coste_tinta() -> float:
-		return _actual().coste_tinta
+		return pagina.coste_tinta if pagina != null else _actual().coste_tinta
 
 	## Tamaño relativo (la esfera base vale 1; ver Sigils.coste_v2). Ya NO es lo que cuesta en tinta: lo usan el laboratorio y las pruebas.
 	func tamano_relativo() -> float:

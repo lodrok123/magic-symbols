@@ -31,8 +31,8 @@ func _escenario() -> void:
 	await cargar()
 	colocar_jugador(DESDE)
 	await avanzar(5)
-	var casos: Array = [["fuego", ["flecha"]], ["fuego", ["flecha", "repeticion"]], ["fuego", ["barrera", "flecha"]], ["tierra", ["altura"]], ["agua", ["linea_x", "pulso"]], ["fuego", []], ["rayo", []]]
-	# 27/12/2026: desde el 7/12 fuego o agua sin glifos hacen un TOQUE (DECISIONES «Sin glifos»): fuego [] se construye como los demás; la negativa la vigila rayo, que sigue pidiendo glifo.
+	var casos: Array = [["fuego", ["flecha"]], ["fuego", ["flecha", "repeticion"]], ["fuego", ["barrera", "flecha"]], ["tierra", ["altura"]], ["agua", ["linea_x", "pulso"]], ["fuego", []], ["agua", []], ["tierra", []], ["rayo", []]]
+	# 27/12/2026: desde el 7/12 fuego o agua sin glifos hacen un TOQUE (DECISIONES «Sin glifos»): fuego y agua [] (y la losa de tierra []) se construyen como los demás; la negativa la vigila rayo, que sigue pidiendo glifo.
 	for caso in casos:
 		await _caso(String(caso[0]), caso[1])
 	await _copia_independiente()
@@ -46,7 +46,7 @@ func _caso(elemento: String, glifos: Array) -> void:
 	for v in _vivos():
 		(v as Node).queue_free()
 	_componer(elemento, glifos)
-	if glifos.is_empty() and elemento != "fuego":
+	if glifos.is_empty() and elemento == "rayo":
 		var n0: int = Hechizo.construidos
 		lanzador.cast_page(0)
 		_ok("%s: una página sin glifos se niega sin construir nada (%s)" % [et, lanzador.feedback_text], not lanzador.modo_lanzar and Hechizo.construidos == n0 and lanzador.feedback_text.contains("falta algún glifo"))

@@ -292,6 +292,7 @@ static func receta_de_ficha(ficha: Dictionary, rune: RuneData, tinta_: Tinta = n
 	# 27/12/2026 (MS-1020): y con glifos solo de apoyo (`Hechizo.es_toque_con_apoyo`, con su interruptor) sigue siendo toque.
 	if hechizo != null and rune != null and (Hechizo.es_toque_de(Objetos.elemento_de(rune), glifos.size()) or Hechizo.es_toque_con_apoyo(Objetos.elemento_de(rune), hechizo.glifos)):
 		hechizo.como_toque()
+		receta.pagina = hechizo                      # MS-1065: la receta dice la misma tinta que se cobra
 	return {"receta": receta, "rune": rune, "calidad": calidad, "glifos": glifos, "hechizo": hechizo}      # `rune`: la runa con que se construyó (el derivado, si lo hay)
 
 ## H7: los textos de rechazo/aviso de una página, UNA vez cada uno, para que el libro (antes de lanzar) y `_preparar_pagina` (al lanzar) no puedan decir cosas distintas. Cada uno es "" si no procede.
