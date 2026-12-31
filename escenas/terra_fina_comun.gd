@@ -4,13 +4,15 @@ extends RefCounted
 
 const PLAZA := "TerraFinaPlaza"
 const CASA := "TerraFinaCasaMid"
+const VALLE := "TerraFinaValle"
 const PARTIDAS := "user://partidas_prototipo_terrafina/"
 
 
-## Alta de los dos niveles para poder viajar entre ellos sin tocar `Niveles.ESCENAS`. Los prototipos no escriben en la partida de verdad.
+## Alta de los tres niveles para poder viajar entre ellos sin tocar `Niveles.ESCENAS`. Los prototipos no escriben en la partida de verdad.
 static func dar_de_alta() -> void:
 	Niveles.registrar(PLAZA, "res://escenas/PrototipoTerraFinaPlaza.tscn")
 	Niveles.registrar(CASA, "res://escenas/PrototipoTerraFinaCasaMid.tscn")
+	Niveles.registrar(VALLE, "res://escenas/PrototipoTerraFinaValle.tscn")
 	if Partida.carpeta == Partida.CARPETA_DEFECTO:
 		Partida.carpeta = PARTIDAS
 

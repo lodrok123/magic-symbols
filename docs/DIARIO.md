@@ -20434,3 +20434,15 @@ Pablo, con un vídeo del Bosque 01: «Quiero que analices el pop up (arboles apa
 - **Medido** (`medir_salto_arboles.gd`, nuevo): en el recorrido de Pablo, de 46 cambios a la vista y 7 árboles salidos de la nada a 0 y 0. Gráfica en seis sitios (RTX 4070 de portátil, 1600×900): medianas de 17–20 ms antes y 14–21 después; hay ruido, porque había otras sesiones abiertas. Triángulos: 2–10 % más a la vista y 4–33 % más en sombra. No lances dos ventanas a la vez para medir: saturan la gráfica (1.000 ms por fotograma).
 - **Pruebas:** `prueba_compila` bien; `prueba_fraga` acaba en «FRAGA FIN 0» (el lanzador la da SIN RESULTADO por su formato). Con el primer arreglo, `prueba_bosque01_prototipo` (MS-1067) y `prueba_bosque02_prototipo` (MS-1068), sus fallos ya apuntados. Sin pasar: `prueba_acabado_bosque` y `prueba_estilo_pintado_bosques`, que piden ventana.
 - **SIN JUGAR.** Se ve en `tools\probar_bosque01_prototipo.cmd`. No se ha tocado el claro que se abre alrededor de ella ni el fundido de las copas pegadas a la cámara: esas copas siguen yéndose y volviendo al andar.
+
+## 31/12/2026 · El valle de Terra Fina entero, unido con la ciudad, y el titán a la vista
+
+Pablo: «Enlaza la ciudad para que se pueda ver el titan desde algunas perspectivas. Integra todo el valle.»
+
+- **Qué cambia:** nivel nuevo `TerraFinaValle` con toda la zona exterior de la maqueta de Codex: templo, plaza del árbol, río con dos puentes, terrazas, corredores altos, montañas y titán. Se baja a la Mourindade por la casa-cantera y se sube por el marco «Subida a Terra Fina», andando o con E. Cómo se regenera: `herramientas/terra_fina_codex/LEEME_VALLE.md`.
+- **El titán:** la cámara A mira hacia abajo y no lo enseña nunca. Se ve desde cuatro miradores (corro de piedras claras, E) con encuadre fijo y fundido, sin barridos porque marean, y en una presentación de 3,5 s la primera vez que se cruza el río (decisión del 17/12, MS-722).
+- **Suelo:** no está puesto a mano; se mide con la física de la maqueta en una rejilla de 0,25 m, y de ahí salen alturas y barreras. 17 sitios tienen dos alturas y solo cabe una.
+- **Carga:** de 14,4 a 10,7 s al compartir los sombreadores iguales del recorte (`terra_fina_recorte.gd`). `terra_fina_plaza.gd` sigue creando uno por material y ganaría con lo mismo; no se toca porque la tiene otra sesión.
+- **Pruebas:** `prueba_terrafina_valle` 98, `prueba_terrafina_plaza` 95, `prueba_terrafina_casa_mid` 43 y `prueba_compila`, 0 fallos. Pasadas con el barrio bajo de la otra sesión en el disco, que no está en este commit: la puerta sobre la plaza confirmada sola no se ha probado aparte. En `prueba_terrafina_plaza` el empujón a la fachada pasa de x = 6,5 a 8,5, porque en 6 ahora hay una puerta.
+- **Rendimiento** (RTX 4070 portátil, 1280×720): media de 117 fps; las vistas más pesadas, 62.
+- **SIN JUGAR.** Se ve en `tools\probar_terrafina_valle.cmd`. Lo flojo: más allá de la muralla del sur se ve cielo liso; si la presentación salta en el puente sur, Mid no sale en el plano; el río es solo imagen; las casas del valle no se abren.

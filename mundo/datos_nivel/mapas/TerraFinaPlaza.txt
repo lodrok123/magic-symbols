@@ -6,6 +6,9 @@
 ; La puerta de la Casa de Mid (el disparo fino lo hace escenas/terra_fina_plaza.gd; con E también vale).
 ; pieza casa_mid entrada 4 4 mira=s
 ; pieza a_casa salida 4 4 a=TerraFinaCasaMid:inicio modo=usar celdas=4,4 marca=no alcance=1.6
+; «Subida a Terra Fina»: el marco de la fachada norte, al este del río. Sube al valle (igual: andando o con E).
+; pieza valle entrada 7 4 mira=s
+; pieza a_valle salida 7 4 a=TerraFinaValle:ciudad modo=usar celdas=7,4 marca=no alcance=1.6
 #############
 #############
 #############

@@ -64,7 +64,7 @@ func _escenario() -> void:
 	for z: float in [-9.0, -2.2]:
 		await _llega("baranda del río, lado este (z %.1f)" % z, Vector2(6.0, z), Vector2(0.0, z), func(p: Vector2) -> float: return (p.x - 3.66) / 2.2)
 		await _llega("baranda del río, lado oeste (z %.1f)" % z, Vector2(-6.0, z), Vector2(0.0, z), func(p: Vector2) -> float: return (-3.66 - p.x) / 2.2)
-	for x: float in [-6.0, 6.0, 12.0]:
+	for x: float in [-6.0, 8.5, 12.0]:      # en x = 6 está el marco de la subida al valle: ahí se viaja
 		await _llega("fachada norte (x %.0f)" % x, Vector2(x, -9.0), Vector2(x, -14.0), func(p: Vector2) -> float: return (p.y + 10.9) / 2.2)
 		await _llega("borde sur (x %.0f)" % x, Vector2(x, -2.5), Vector2(x, 1.5), func(p: Vector2) -> float: return (-1.35 - p.y) / 2.2)
 	for lado: float in [-1.0, 1.0]:

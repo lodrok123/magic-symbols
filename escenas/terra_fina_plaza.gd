@@ -30,6 +30,9 @@ const INICIO_MAQUETA := Vector2(-11.45, -9.4)
 const SALIDA_DE_CASA := Vector2(-11.45, -9.3)
 ## La puerta: a partir de esta z (hacia el norte) se entra.
 const PUERTA_MID := Vector2(-11.45, -9.95)
+## «Subida a Terra Fina», el marco de la fachada norte: a partir de esta z se sube al valle; al bajar de él se aparece delante.
+const PUERTA_VALLE := Vector2(6.0, -10.2)
+const LLEGADA_DEL_VALLE := Vector2(6.0, -9.1)
 const Comun := preload("res://escenas/terra_fina_comun.gd")
 const COLOR_FONDO := Color(0.030, 0.043, 0.085)
 const COLOR_FAROL := Color(1.0, 0.66, 0.32)
@@ -45,12 +48,14 @@ var _raiz_tf: Node3D
 var _perfil := PackedVector2Array()
 var _mat_estados: ShaderMaterial
 var _llega_de_la_casa := false
+var _llega_del_valle := false
 
 
 func _ready() -> void:
 	Comun.dar_de_alta()
 	_llega_de_la_casa = Niveles.entrada_pendiente == "casa_mid"
-	if _llega_de_la_casa:
+	_llega_del_valle = Niveles.entrada_pendiente == "valle"
+	if _llega_de_la_casa or _llega_del_valle:
 		Comun.sin_resumen()
 	super._ready()
 	_ocultar_dibujo_del_juego()
@@ -75,11 +80,13 @@ func _process(delta: float) -> void:
 	if _mat_estados != null and _mat_suelo != null:
 		_mat_estados.set_shader_parameter("estado_juego", _mat_suelo.get_shader_parameter("estado_juego"))
 	# El viaje ya ha puesto a la jugadora en el centro de la casilla de la entrada: se arrima a la puerta, aún con la pantalla en negro.
-	if _llega_de_la_casa and Niveles.entrada_pendiente == "" and _jugador != null:
+	if (_llega_de_la_casa or _llega_del_valle) and Niveles.entrada_pendiente == "" and _jugador != null:
+		var delante := LLEGADA_DEL_VALLE if _llega_del_valle else SALIDA_DE_CASA
 		_llega_de_la_casa = false
+		_llega_del_valle = false
 		_montar_ambiente()      # el viaje acaba de reponer la luz de la zona
-		Comun.llegar(self, punto_maqueta(SALIDA_DE_CASA.x, SALIDA_DE_CASA.y), Vector3(0.0, 0.0, 1.0))
-		_pies_suave = punto_maqueta(SALIDA_DE_CASA.x, SALIDA_DE_CASA.y)
+		Comun.llegar(self, punto_maqueta(delante.x, delante.y), Vector3(0.0, 0.0, 1.0))
+		_pies_suave = punto_maqueta(delante.x, delante.y)
 		_camara_salto = true
 
 
@@ -176,7 +183,7 @@ func _montar_estados() -> void:
 	add_child(lamina)
 
 
-## La puerta de la Casa de Mid: se entra andando hasta ella (o con E).
+## La puerta de la Casa de Mid y la subida al valle: se entra andando hasta ellas (o con E).
 func _montar_puerta() -> void:
 	var puerta := Comun.Puerta.new()
 	puerta.name = "PuertaCasaMid"
@@ -186,6 +193,14 @@ func _montar_puerta() -> void:
 		var m := Vector2((p.x - ORIGEN.x) / ESCALA, (p.z - ORIGEN.z) / ESCALA)
 		return absf(m.x - PUERTA_MID.x) < 0.75 and m.y < PUERTA_MID.y
 	add_child(puerta)
+	var subida := Comun.Puerta.new()
+	subida.name = "PuertaValle"
+	subida.nivel_raiz = self
+	subida.salida = "a_valle"
+	subida.dentro = func(p: Vector3) -> bool:
+		var m := Vector2((p.x - ORIGEN.x) / ESCALA, (p.z - ORIGEN.z) / ESCALA)
+		return absf(m.x - PUERTA_VALLE.x) < 0.7 and m.y < PUERTA_VALLE.y
+	add_child(subida)
 
 
 ## Cueva de noche: fondo azul oscuro y la luz la ponen los faroles. Las energías de la maqueta son del render de compatibilidad.
