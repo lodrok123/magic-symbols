@@ -2662,6 +2662,8 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 			return
 		if not obj.has_method("on_spell_hit") or fuera_de_juego(obj):
 			continue
+		if obj.has_method("deja_pasar") and bool(obj.call("deja_pasar", data)):
+			continue                                   # 31/12/2026: la nube de vapor, para todo lo que no sea frío o viento
 		if _aplazar(obj):
 			continue                                   # 13/12/2026: su área asoma de la casilla en la que va a entrar: el golpe se da al tocar el modelo
 		golpeados[obj.get_instance_id()] = true

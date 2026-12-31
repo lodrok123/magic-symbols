@@ -290,6 +290,7 @@ const COFRES_VARIADOS_BIOMA: Dictionary = {
 }
 const ORO_TESORO: int = 60                      ## el oro del cofre del tesoro con `cofres_variados` (el de siempre: `oro:60+pocion:1`)
 const EPICO_FUERA_DE_DEMO: Array[String] = ["capa_escarcha"]     ## el cofre épico del campamento, con un kit de demo y `cofres_variados`: no da esto (inmune al frío: no hay hielo en la demo)
+var focos_hierba: Array = []                    ## 31/12: Vector3(x, y, radio) en casillas: los focos de hierba que `_poner_focos_hierba` dejó (parámetro `hierba_focos`)
 var recolectables_hechos: Array = []            ## {c, sala}: los SITIOS candidatos que `_poner_recolectables` dejó (el juego sortea cuáles se ocupan al cargar)
 var zonas_recolectables: Array = []             ## una por sala elegible con sitios: {id, sala, bioma, min, max, rebrota, sitios}: las piezas `rec_zona_<sala>` ([] = ninguna)
 var fuentes_hechas: Array = []                  ## {c, id, pieza, sala}: lo que `_poner_fuentes_reactivas` puso
@@ -3347,6 +3348,7 @@ func _poblar() -> void:
 	_aplicar_retoques_finos()                          # 3/12 (fase 4): quitados, premios, piezas retocadas y pincel de terreno (sin las claves, nada)
 	_vestir_ruinas()                                   # 7/12: el vestido de las ruinas según la Ciudadela de Gondemunde (parámetro `vestido`; apagado = no hace nada)
 	_vestir_cueva()                                    # 11/12: el vestido de la Cueva de Terra Fina (parámetro `aspecto_piloto` con estilo cueva; apagado = no hace nada)
+	_poner_focos_hierba()                              # 31/12: la hierba, en pequeños focos (parámetro `hierba_focos`; apagado = no hace nada)
 
 
 ## 7/12 (Pablo: «salas mixtas», ESCALA_MAPAS_Y_ARENAS §6.3) · GUARDIA LIGERA DE LOS PUZLES. Con `guardia_puzles` (0..1; de serie 0 = nada, así que los mapas que ya existen salen igual; 0,7 en los
@@ -4773,7 +4775,7 @@ static func bioma_con_tabla(par: Dictionary, tabla: Dictionary) -> String:
 static func extras_mapa_nuevo() -> Dictionary:
 	# 7/12: `vestido` (el atrezo de las ruinas, `_vestir_ruinas`): solo actúa con estilo «ruinas»
 	var extras: Dictionary = {"v": 2, "recolectables": 3.0, "fuentes_reactivas": 1.0, "jarrones_zona": true, "cofres_variados": true, "enemigos_bioma": true, "ventaja_escenario": true,
-		"vestido": 1.0, "luz_objetivo": true}      # 7/12: el sol sobre el objetivo de cada puzle y faroles con luz en las puertas (ruinas con techo)
+		"vestido": 1.0, "luz_objetivo": true, "hierba_focos": 1.0}      # 7/12: el sol sobre el objetivo de cada puzle y faroles con luz en las puertas (ruinas con techo)
 	extras.merge(DENSIDAD_MAPA_NUEVO, true)
 	return extras
 
@@ -5127,6 +5129,56 @@ func _casillas_vedadas() -> Dictionary:
 		if t.size() >= 5 and t[0] == "pieza" and t[2] != "zona_recolectables" and t[3].is_valid_int() and t[4].is_valid_int():
 			_vedar(vedada, Vector2i(t[3].to_int(), t[4].to_int()), 3 if t[2] == "entrada" or t[2] == "salida" else 1)
 	return vedada
+
+
+## 31/12/2026 (Pablo: «que en la generación de niveles no se distribuya la hierba en todo el nivel desperdigada sino por pequeños focos, así no saturamos visualmente la escena»).
+## FOCOS DE HIERBA (parámetro opcional `hierba_focos`: densidad; 0 o sin él = como siempre, hierba por todo el suelo; 1,0 en los mapas nuevos, `extras_mapa_nuevo`). Escribe UNA línea
+##   ; focos_hierba x,y,radio x,y,radio …        (en casillas, con decimales; x,y = el centro del foco)
+## y la maqueta (`_leer_focos_hierba` en presentacion/prueba_test2.gd) solo siembra hierba, matas, flores y helechos ahí. Se puede retocar a mano en el .txt. Solo aspecto: la hierba alta que
+## arde (`v`) no cambia. De 1 a FOCO_MAX_SALA focos por sala según su suelo, con preferencia por los bordes (menos el sur, que lo tapan los árboles), lejos de puertas, caminos y piezas (que se lean), y separados entre sí. Dado propio
+## por sala: el resto del mapa es el mismo con o sin focos.
+const FOCO_ESTILOS: Array[String] = ["bosque", "pantano"]
+const FOCO_CASILLAS: float = 30.0            ## un foco por cada tantas casillas de suelo de la sala (con densidad 1)
+const FOCO_MAX_SALA: int = 3
+const FOCO_RADIO: Vector2 = Vector2(0.9, 1.5)     ## casillas
+const FOCO_SEPARA: float = 3.5               ## casillas entre centros
+
+
+func _poner_focos_hierba() -> void:
+	focos_hierba = []
+	var dens: float = clampf(float(p.get("hierba_focos", 0.0)), 0.0, 3.0)
+	if dens <= 0.0 or not FOCO_ESTILOS.has(String(p["estilo"])):
+		return
+	var dado: RandomNumberGenerator = RandomNumberGenerator.new()
+	var vedada: Dictionary = _casillas_vedadas()
+	for s in _vivas():
+		if bool(s.get("pasillo", false)):
+			continue
+		dado.seed = _semilla_sala("focos_hierba", int(s["id"]))
+		var suelo: Array = _celdas_sala(s)
+		var urnas: Array = []                         # una papeleta por casilla, cuatro si toca pared o árboles
+		for c in suelo:
+			if not _libre(c) or letras.has(c) or vedada.has(c) or _cerca_de_puerta(c, 1) or _puentes.has(c):
+				continue
+			if _tipo(c + Vector2i(0, 1)) == MURO or _tipo(c + Vector2i(0, 2)) == MURO:
+				continue                              # el borde sur no: la cámara mira al norte y las copas de los árboles de delante lo tapan
+			var borde: bool = false
+			for d in DIRS:
+				borde = borde or _tipo(c + d) == MURO
+			for _r in range(4 if borde else 1):
+				urnas.append(c)
+		var quiero: int = clampi(roundi(float(suelo.size()) / FOCO_CASILLAS * dens), 1, maxi(1, roundi(FOCO_MAX_SALA * maxf(1.0, dens))))
+		for _k in range(quiero):
+			if urnas.is_empty():
+				break
+			var c0: Vector2i = urnas[int(dado.randi() % urnas.size())]
+			var foco := Vector3(float(c0.x) + dado.randf_range(0.3, 0.7), float(c0.y) + dado.randf_range(0.3, 0.7), dado.randf_range(FOCO_RADIO.x, FOCO_RADIO.y))
+			focos_hierba.append(foco)
+			urnas = urnas.filter(func(u: Vector2i) -> bool: return Vector2(u).distance_to(Vector2(c0)) >= FOCO_SEPARA)
+	var trozos: PackedStringArray = PackedStringArray()
+	for f in focos_hierba:
+		trozos.append("%.1f,%.1f,%.1f" % [(f as Vector3).x, (f as Vector3).y, (f as Vector3).z])
+	lineas.append("; focos_hierba " + " ".join(trozos))      # aunque no quepa ninguno: la línea vacía también dice «aquí no hay hierba por todas partes»
 
 
 ## 1/12 · Reparte las FUENTES de ingredientes del bioma (parámetro `fuentes_reactivas`, ver `parametros_defecto` y `FUENTES_REACTIVAS_POR_BIOMA`). Va después de los recolectables, con su propio dado
@@ -6731,18 +6783,20 @@ func _poner_a_mano(vivas: Array, nv: String, hasta: int = -1) -> void:
 ## salida del nivel (la boca de los túneles, el portón de leño) y dice en qué casillas van (`; llegada`, `; salida_en` de su plantilla).
 func _lugar_con_papel(s: Dictionary, cid: String) -> bool:
 	var rol: String = String(s.get("rol", ""))
-	if (rol != "inicio" and rol != "salida") or _receta_activa():
-		return false
 	var cat: Dictionary = Catalogo.todos()
+	if _receta_activa():
+		return rol == "inicio" and cid == _rec_lugar_inicio()      # 31/12: con receta, el lugar que pida el nodo `inicio`
+	if rol != "inicio" and rol != "salida":
+		return false
 	return cat.has(cid) and Catalogo.es_lugar(cat[cid])
 
 
 ## 12/12: el lugar único pedido a mano para la sala de INICIO, estampado ya (paso 1 de `_poblar`, antes de poner la salida de vuelta): la `S` pasa a su
 ## `; llegada` (o a la `S` del lugar). true si se puso. Si no cabe, se avisa y la sala se queda como siempre.
 func _poner_lugar_de_inicio(s: Dictionary, nv: String) -> bool:
-	var cid: String = ""
+	var cid: String = _rec_lugar_inicio() if _receta_activa() else ""
 	for k in _puzles_mano:
-		if int(k) == int(s["id"]):
+		if int(k) == int(s["id"]) and cid == "":
 			cid = String(_puzles_mano[k])
 	if cid == "" or not _lugar_con_papel(s, cid):
 		return false
@@ -7735,7 +7789,7 @@ func alternativas_para(id_sala: int) -> Array:
 #      que valga en este mapa; nunca repite plantilla) · combate (sala que se cierra con cerrojo hasta vencer, 2 goblins como poco) · tesoro (cofre del tesoro)
 #      · jefe (`plantilla` jefe_golem | jefe_elemental; sin ella, según el estilo) · campamento · salida (`a` = «Nivel:entrada», como `salida_a`; `llegada` =
 #      nombre de la entrada que la acompaña) · libre (sala corriente: enemigos, jarrones, puzles automáticos si `puzles` > 0) · pasillo (un pasillo de 2 de ancho).
-#      `a` en el nodo inicio: la salida de vuelta que va en la sala del inicio. `tam`: tamaño fijo (en un nodo con plantilla, el mínimo).
+#      `a` en el nodo inicio: la salida de vuelta que va en la sala del inicio; `plantilla` en el inicio (31/12): un LUGAR único como llegada (`lugar_boca_tuneles`). `tam`: tamaño fijo (en un nodo con plantilla, el mínimo).
 #    · 11/12 (docs/INVESTIGACION_GENERACION_COHERENTE_2026-12-11.md, pasos 1 y 2): campos opcionales de cualquier nodo para que el GLIFO viaje por la receta:
 #      `da`: "haz" | "haz+muro" | ["haz"]  lo que la jugadora consigue en ese nodo (una plantilla con `; da` lo trae de serie; fija o lugar). Cada sala cuenta con las runas del mapa
 #      (parámetro `runas`, o las del kit) MÁS lo que dan los nodos por los que HAY QUE PASAR para llegar a ella (los que la dominan: `analizar_receta` → `runas_en`). Un nodo de filtro solo
@@ -8232,6 +8286,16 @@ func _receta_activa() -> bool:
 	return bool(_rec.get("activa", false))
 
 
+## 31/12: el LUGAR único que pide el nodo `inicio` de la receta en su `plantilla` ("" si ninguno): la sala de inicio mide lo que su plano y se llega y se vuelve por donde él dice.
+func _rec_lugar_inicio() -> String:
+	var nodos: Array = _rec.get("nodos", [])
+	var i: int = int(_rec.get("inicio", -1))
+	if i < 0 or i >= nodos.size():
+		return ""
+	var pl: String = String(nodos[i]["plantilla"])
+	return pl if pl != "" and Catalogo.todos().has(pl) and Catalogo.es_lugar(Catalogo.todos()[pl]) else ""
+
+
 ## ¿Las salas del plano son las de la receta? (sala i = nodo i). No lo son si el plano salió de reserva o si un plano congelado es de otra receta.
 func _salas_de_receta() -> bool:
 	var nodos: Array = _rec.get("nodos", [])
@@ -8342,7 +8406,10 @@ func _rec_info_nodo(nd: Dictionary, usadas: Dictionary) -> Dictionary:
 	var tam_pedido: Vector2i = nd["tam"]
 	var lmin: int = clampi(int(p["lado_min"]), 3, 12)
 	var lmax: int = clampi(int(p["lado_max"]), lmin, 16)
-	match String(nd["tipo"]):
+	var tipo_i: String = String(nd["tipo"])
+	if tipo_i == "inicio" and _rec_lugar_inicio() != "":
+		tipo_i = "lugar"                                # 31/12: el inicio con `plantilla` de lugar (la boca de los túneles)
+	match tipo_i:
 		"lugar":
 			var e: Dictionary = _lugar(String(nd["plantilla"]))
 			if String(e.get("error", "")) != "":

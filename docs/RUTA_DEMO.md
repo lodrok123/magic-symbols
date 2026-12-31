@@ -29,7 +29,16 @@ Decisión de Pablo (chat, 16/12): «La demo de momento va a ser cueva terrafina,
 
 La cuarta página (tecla `4`) llega en el penúltimo nivel y sigue en la Cueva del Canouro: clave `paginas` de `Niveles.HECHIZOS_RUTA`. En la ruta, una hoja de grimorio no la adelanta (`Repertoire.tope_paginas`). Detalle y alternativas para más páginas: [PAGINAS_LIBRO_ESCALADO_2026-12-29.md](PAGINAS_LIBRO_ESCALADO_2026-12-29.md).
 
-Son 7 glifos, y el primer libro admitía 6 (27/10, cuando la línea era un solo glifo; desde el 10/12 son dos: haz y muro). Provisionalmente, la ruta lleva capacidad 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`). La pregunta está en «Decide Pablo». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Son la unión de los kits que tenían estos niveles, para no dejar ningún puzle sin su hechizo. Qué se gana y dónde (por ejemplo, el haz en el cofre de la cueva) se decide al hacer los bosques oficiales.
+Son 7 glifos, y el primer libro admitía 6 (27/10, cuando la línea era un solo glifo; desde el 10/12 son dos: haz y muro). Provisionalmente, la ruta lleva capacidad 4 elementos y 7 glifos (`Lanzador3D.CAPACIDAD_RUTA_DEMO`). La pregunta está en «Decide Pablo». Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Son la unión de los kits que tenían estos niveles, para no dejar ningún puzle sin su hechizo. La tabla es el arranque de cada nivel si se entra directo a él.
+
+### Qué se gana y dónde (Pablo, 29/12 y 31/12/2026)
+
+| Nivel | Se gana |
+|---|---|
+| Cueva de Terra Fina | el **haz** («La vena recta»), el **muro** («La sala del rostro») y el tercer hueco de glifo (Xigantón) |
+| Bosque 01 | el **rebote**, a mitad del nivel, con un puzle sencillo para practicarlo; después, dos puzles de rebote más difíciles con un épico de **vida** y otro de **tinta** |
+
+El muro **no** se da en el Bosque 01: eso era el kit del 17/12, superado. El nivel que lo monta es `Bosque01Prototipo01`, que todavía no ha sustituido a `BosqueProto01` en la ruta.
 
 ## El encargo de Marimanta
 

@@ -43,6 +43,7 @@ const FLOR: Dictionary = {
 	"modelos": 3,             ## ídem para las flores
 	"tope": 800,
 }
+const FOCO_FLORES: float = 0.35              ## 31/12: en un foco de hierba, qué parte de las flores de un corro lleno
 ## --- ROCAS PEQUEÑAS Y RAMAS ---
 const ROCA: Dictionary = {"prob": 0.035, "tope": 45, "escala": Vector2(0.8, 1.3), "margen": 0.6, "libre": 0.9, "modelos": 2}
 const TRONCO: Dictionary = {"prob": 0.030, "tope": 35, "escala": Vector2(0.85, 1.25), "margen": 0.6, "libre": 0.9, "modelos": 2}
@@ -285,6 +286,10 @@ func _clave_ruina(estilo: String) -> String:
 
 ## Cuánta «mancha» hay en la casilla (0..1): ruido de valor de la maqueta (`_vruido`), con el umbral y la suavidad de `ajustes`.
 func _mancha(m: Node, c: Vector2i, sal: int, ajustes: Dictionary) -> float:
+	if m.hierba_en_focos() and m._letra(c) != "v":
+		# 31/12: con focos de hierba en el .txt (`; focos_hierba`), las matas y las flores solo salen en ellos (las flores, menos: que el foco sea sobre todo hierba)
+		var foco: float = m._mata_hierba((float(c.x) + 0.5) * m.S, (float(c.y) + 0.5) * m.S)
+		return foco if ajustes.has("tam_mancha") else foco * FOCO_FLORES
 	var n: float = m._vruido((Vector2(c) + Vector2(0.5, 0.5)) / float(ajustes.get("tam_mancha", ajustes.get("tam_corro", 4.0))), sal)
 	n = n * 0.75 + m._vruido((Vector2(c) + Vector2(0.5, 0.5)) / (float(ajustes.get("tam_mancha", ajustes.get("tam_corro", 4.0))) * 0.4), sal + 5) * 0.25
 	var u: float = float(ajustes["umbral"])

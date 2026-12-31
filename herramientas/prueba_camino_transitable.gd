@@ -61,7 +61,10 @@ func _comprobar(nombre: String) -> void:
 	var abiertas: Dictionary = _rejilla_abierta(inicio)
 	# 1 · los puzles, resueltos: solo lo que cierra un paso de puzle (CIERRAN) se libera; el decorado, los braseros, los cofres… siguen como en el juego
 	var puertas: Dictionary = {}
-	for c in abiertas:
+	# 31/12: y las que cierran paso más allá de una casilla medio tapada por una piedra: `_rejilla_abierta` va por casillas enteras y se corta ahí, pero a pie se pasa (Bosque 01: la laxe y,
+	# detrás, la puerta de la práctica). Darlas por abiertas no regala nada: solo se pisan si el paso 2 llega hasta ellas andando.
+	var cierran: Dictionary = _casillas_que_cierran()
+	for c in abiertas.keys() + generador.keys().filter(func(q: Vector2i) -> bool: return cierran.has(q) and not abiertas.has(q)):
 		if not _pisable(c):
 			puertas[c] = true
 			if Terreno3D.bloqueada(c):
@@ -158,17 +161,7 @@ func _comprobar(nombre: String) -> void:
 ## Como `_bfs(desde, true)`, pero solo abre las casillas de las piezas de CIERRAN (y las de un puente, y el suelo con letra propia de los puzles: zarzas `z`,
 ## cauces…). Devuelve casilla → anterior.
 func _rejilla_abierta(desde: Vector2i) -> Dictionary:
-	var abre: Dictionary = {}
-	for linea in _m["lineas"]:
-		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
-		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
-			abre[Vector2i(t[3].to_int(), t[4].to_int())] = true
-			for kp in range(5, t.size()):
-				if t[kp].begins_with("celdas="):
-					for par in t[kp].substr(7).split("+", false):
-						var xy: PackedStringArray = par.split(",")
-						if xy.size() == 2:
-							abre[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
+	var abre: Dictionary = _casillas_que_cierran()
 	var filas: PackedStringArray = _m["filas"]
 	var previo: Dictionary = {desde: desde}
 	var cola: Array = [desde]
@@ -201,3 +194,19 @@ func _junto(b: Dictionary, c: Vector2i) -> bool:
 		if b.has(c + d):
 			return true
 	return false
+
+
+## Las casillas de las piezas de CIERRAN (la suya y las de `celdas=`).
+func _casillas_que_cierran() -> Dictionary:
+	var abre: Dictionary = {}
+	for linea in _m["lineas"]:
+		var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int() and CIERRAN.has(t[2]):
+			abre[Vector2i(t[3].to_int(), t[4].to_int())] = true
+			for kp in range(5, t.size()):
+				if t[kp].begins_with("celdas="):
+					for par in t[kp].substr(7).split("+", false):
+						var xy: PackedStringArray = par.split(",")
+						if xy.size() == 2:
+							abre[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
+	return abre

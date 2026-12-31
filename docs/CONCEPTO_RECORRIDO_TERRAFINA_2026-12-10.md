@@ -1,5 +1,7 @@
 # Cueva de Terra Fina: recorrido nuevo y cuatro cambios (10/12/2026)
 
+> **Superado en parte (Pablo, 29/12 y 31/12/2026):** el muro (línea vertical) se gana en la cueva, no en el Bosque 01. Ver [RUTA_DEMO.md](RUTA_DEMO.md), «Qué se gana y dónde».
+
 Pablo (chat, 10/12): el recorrido debería ser «Entrada → puzles / recorrido normal → conseguir la barrera (guantelete), usando la sala cerrada con
 la fuente y la cara → puzles que enfaticen la barrera, recorrido con puzles y combates → otro lugar único para la línea horizontal → puzles que
 enfaticen la línea horizontal → Xigantón (elemental del bosque)». Y cuatro cambios: el momento flotante del guantelete, partir la línea en dos

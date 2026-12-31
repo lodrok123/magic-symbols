@@ -156,8 +156,9 @@ const PROGRESIONES: Dictionary = {
 	"proto_bosques": {"sellos": ["fuego", "agua"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	# 17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): el kit con el que se ENTRA al Bosque 01 según el kit del 17/12
-	# (lo ganado en la cueva: fuego, flecha y haz, y el tercer hueco del Xigantón). El muro y el rebote los dan sus cofres legendarios dentro del nivel. Nivel: Bosque01Prototipo01.
-	"bosque01": {"sellos": ["fuego"], "glifos": ["flecha", "haz"],
+	# (lo ganado en la cueva: fuego, flecha, haz y muro, y el tercer hueco del Xigantón). 31/12/2026 (Pablo: «Muro en la cueva»): el muro se trae de la cueva (concepto del 29/12, la sala del
+	# rostro); dentro del nivel solo se gana el rebote, a mitad (cofre legendario de la laxe). Nivel: Bosque01Prototipo01.
+	"bosque01": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro"],
 		"paginas": 3, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": [4, 7], "grimorio": 1, "libro_ui": "verde"},
 	"canouro_fuego": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},

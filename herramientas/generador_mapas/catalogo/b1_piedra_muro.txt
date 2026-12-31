@@ -10,6 +10,7 @@
 ;  17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): el sitio donde el Bosque 01 da el MURO (kit del 17/12: el muro en el
 ;  primer tercio). No es un puzle: un corro de piedras fitas con musgo y un petroglifo en el suelo; en el centro, el cofre legendario con el glifo (`glifo=muro`, la
 ;  línea vertical). La sala siguiente de la receta es la cortina de zarzas (b1_cortina_zarzas), el primer uso. Solo se pone a mano (`solo_mano si`).
+;  SUPERADO (Pablo, 31/12/2026): el muro se gana en la Cueva de Terra Fina. Ningún nivel usa ya esta sala; se queda por si hace falta otro hito de glifo.
 ###...###
 ###...###
 ##.....##

@@ -68,6 +68,8 @@ const TOPES: Dictionary = {
 	"triangulos_por_bloque": 6000,
 	"variantes": 3,                 ## mallas de matojo distintas (4, 5 y 6 briznas, cada una con su curva); con `procedural` false, solo la de siempre
 }
+## 31/12: false = sin casillas calvas al azar. Con focos de hierba (`; focos_hierba` en el .txt) cada mata es pequeña y ya está sola: una calva la borraba entera.
+var calvas: bool = true
 ## AGRUPADO: lo que rompe la planicie DENTRO de las matas (el campo de matas con claros lo da quien siembra: `_mata_hierba` de la maqueta).
 const AGRUPADO: Dictionary = {
 	"tam_calva": 2.0,               ## casillas: tamaño del ruido de las CALVAS (manchas de 3-6 casillas sin matojos, tarjetas ni flores; antes, una casilla suelta al 14 %)
@@ -623,7 +625,7 @@ func _sembrar_casilla(c: Vector2i, rect: Rect2, acc: Dictionary) -> void:
 	casillas[c] = 0
 	# Calva: la casilla entera sin detalle (huecos entre corros), por ruido (manchas con forma, `es_calva`). En el corazón de una mata
 	# (matas ≥ 0,98: también la casilla que la naturaleza acaba de germinar) no hay calvas.
-	if procedural and es_calva(c, semilla):
+	if procedural and calvas and es_calva(c, semilla):
 		if not con_matas or float(_matas.call(rc.get_center().x, rc.get_center().y)) < 0.98:
 			return
 	var alto_centro: float = float(AGRUPADO["mata_alto_centro"]) if procedural else MATA_ALTURA_CENTRO

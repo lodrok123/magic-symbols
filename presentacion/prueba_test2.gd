@@ -3760,6 +3760,7 @@ func _sembrar_hierba() -> void:
 		_mat_suelo.set_shader_parameter("fuerza_corro", float(SUELO_CORROS["fuerza"]))
 		_mat_suelo.set_shader_parameter("tinte_corro", SUELO_CORROS["tinte_corro"])
 		_mat_suelo.set_shader_parameter("tinte_calva", SUELO_CORROS["tinte_calva"])
+	_hierba.calvas = not (matas.is_valid() and hierba_en_focos())      # 31/12
 	_hierba.sembrar(Rect2(0.0, 0.0, float(_lado) * S, float(_lado) * S), ALTO, _peso_hierba, not hierba_completa, _alto_hierba, matas)
 	_hierba.set_estado(Mundo3D.textura_estados(), _tex_pisado, S, float(_lado))     # después de sembrar: es ahí donde se crean los materiales
 	if _contacto_tex != null:
@@ -7099,12 +7100,60 @@ var _rejilla_mata: PackedFloat32Array = PackedFloat32Array()
 var _lado_mata: int = 0
 
 
+## 31/12/2026 (Pablo: «que no se distribuya la hierba en todo el nivel desperdigada sino por pequeños focos, así no saturamos visualmente la escena»): los FOCOS DE HIERBA del .txt del nivel
+## (`; focos_hierba x,y,radio …`, en casillas; los pone el generador, `_poner_focos_hierba`). Con esa línea, el campo de matas deja de ser ruido por todo el mapa y vale 1 en el corazón de
+## cada foco y 0 fuera, y con él las cuatro siembras que lo leen: las briznas y su tinte del suelo, los adornos de borde, `riqueza_suelo_3d.gd` y el sotobosque del acabado. Sin la línea, nada cambia.
+var con_focos_hierba: bool = false
+var _focos_hierba: Array[Vector3] = []          ## x, z y radio, en casillas
+const FOCO_ORILLA: Vector2 = Vector2(0.55, 1.2)      ## el foco va de lleno a nada entre estas fracciones de su radio…
+const FOCO_RUIDO: float = 0.55                   ## …con el contorno movido por el ruido fino, para que no sea un círculo
+
+
+func _leer_focos_hierba() -> void:
+	con_focos_hierba = false
+	_focos_hierba = []
+	var ruta: String = HorneadorNivel.ruta_mapa(nivel)
+	if ruta == "" or not FileAccess.file_exists(ruta):
+		return
+	for linea in FileAccess.get_file_as_string(ruta).split("\n"):
+		if not linea.begins_with("; focos_hierba"):
+			continue
+		con_focos_hierba = true
+		for t in linea.strip_edges().split(" ", false).slice(2):
+			var xyr: PackedStringArray = t.split(",")
+			if xyr.size() == 3 and xyr[2].to_float() > 0.0:
+				_focos_hierba.append(Vector3(xyr[0].to_float(), xyr[1].to_float(), xyr[2].to_float()))
+			else:
+				_avisos.append("focos_hierba: «%s» no es x,y,radio" % t)
+
+
+## ¿Lleva este nivel la hierba en focos? (lee el .txt la primera vez que se pregunta, así que vale en cualquier momento del montaje)
+func hierba_en_focos() -> bool:
+	if _rejilla_mata.is_empty():
+		_preparar_rejilla_mata()
+	return con_focos_hierba
+
+
+## Cuánto foco hay (0..1) en `c` (casillas), con `fino` = el ruido fino de ese punto.
+func _foco_hierba(c: Vector2, fino: float) -> float:
+	var mejor: float = 0.0
+	for f in _focos_hierba:
+		var d: float = c.distance_to(Vector2(f.x, f.y)) / f.z
+		if d < FOCO_ORILLA.y + FOCO_RUIDO:
+			mejor = maxf(mejor, 1.0 - smoothstep(FOCO_ORILLA.x, FOCO_ORILLA.y, d + (fino - 0.5) * FOCO_RUIDO))
+	return mejor
+
+
 func _preparar_rejilla_mata() -> void:
+	_leer_focos_hierba()
 	_lado_mata = _lado * RES_MATA + 2
 	_rejilla_mata.resize(_lado_mata * _lado_mata)
 	for j in range(_lado_mata):
 		for i in range(_lado_mata):
 			var c := Vector2(float(i), float(j)) / float(RES_MATA)
+			if con_focos_hierba and _letra(Vector2i(floori(c.x), floori(c.y))) != "v":      # (la hierba alta `v` arde y esconde: sigue llena, que se vea dónde está)
+				_rejilla_mata[j * _lado_mata + i] = lerpf(UMBRAL_MATA - SUAVE_MATA_ABAJO, UMBRAL_MATA + SUAVE_MATA_ARRIBA, _foco_hierba(c, _vruido(c / TAM_MATA_FINA, 12)))
+				continue
 			_rejilla_mata[j * _lado_mata + i] = _vruido(c / TAM_MATA, 11) * (1.0 - PESO_MATA_FINA) + _vruido(c / TAM_MATA_FINA, 12) * PESO_MATA_FINA
 
 

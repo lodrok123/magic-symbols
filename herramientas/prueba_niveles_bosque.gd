@@ -192,10 +192,25 @@ func _comprobar_estatico() -> void:
 	for q in (m["cabana"] as Dictionary).get("huella", []):       # la huella de la casa (el generador solo apunta su casilla central como objeto)
 		bloqueo_objeto[q] = true
 	# 7/12/2026: el atrezo sólido (`; atrezo <id> x y … bloquea=si`: columnas, islas y muñones del vestido de ruinas) ocupa su casilla a propósito
+	var zonas_lugar: Array = []
+	for linea in m["lineas"]:
+		var tz: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if tz.size() >= 2 and tz[0] == "zona" and tz[1].contains("..") and String(linea).contains("lugar_"):
+			var za: PackedStringArray = tz[1].split("..")[0].split(",")
+			var zb: PackedStringArray = tz[1].split("..")[1].split(",")
+			zonas_lugar.append(Rect2i(za[0].to_int(), za[1].to_int(), zb[0].to_int() - za[0].to_int() + 1, zb[1].to_int() - za[1].to_int() + 1))
 	for linea in m["lineas"]:
 		var ta: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
 		if ta.size() >= 4 and ta[0] == "atrezo" and ta.has("bloquea=si") and ta[2].is_valid_int() and ta[3].is_valid_int():
 			bloqueo_objeto[Vector2i(ta[2].to_int(), ta[3].to_int())] = true
+		# 31/12/2026: el decorado de los LUGARES ÚNICOS (la cerca del cortín, el tronco de la raíz que sangra: piezas más largas que su casilla, algunas en diagonal) invade las casillas de al
+		# lado a propósito. Solo dentro de sus zonas; que se pueda andar alrededor lo comprueba `prueba_camino_transitable`, con las colisiones de verdad.
+		if ta.size() >= 6 and ta[0] == "pieza" and ta[2] == "decorado" and ta[3].is_valid_int() and ta[4].is_valid_int():
+			var cd: Vector2i = Vector2i(ta[3].to_int(), ta[4].to_int())
+			if zonas_lugar.any(func(z: Rect2i) -> bool: return z.has_point(cd)):
+				for dx in range(-1, 2):
+					for dy in range(-1, 2):
+						bloqueo_objeto[cd + Vector2i(dx, dy)] = true
 	var mal_suelo: int = 0
 	var mal_pared: int = 0
 	var cuales: Array = []

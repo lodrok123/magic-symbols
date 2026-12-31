@@ -11,6 +11,7 @@
 ;  Cofre ÉPICO DE VIDA del Bosque 01 (fragmento de savia). Cuatro antorchas de pared seguidas que se apagan a los 2 s (`dura=2`) y un tótem que las cuenta.
 ;  Cabe en el haz normal (Pablo no descubrió el haz sostenido): fuego + haz de dos rayas (4 casillas) desde la punta de la fila prende las cuatro juntas.
 ;  Con una raya llega a dos; con flechas, la primera se apaga antes de prender la cuarta.
+;  31/12/2026: en el nivel `Bosque01Prototipo01` el cofre es ya común; el épico de vida está en b1_antorcha_oculta (rebote). Decisión de Pablo.
 ; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
 ; prueba solucion A: golpe fuego 4:1 con linea_x+linea_x desde 0:1 | espera luces todos | max 3 | abre cofre
 ; prueba solucion B: golpe fuego 1:1 con linea_x+linea_x desde 5:1 | espera luces todos | max 3

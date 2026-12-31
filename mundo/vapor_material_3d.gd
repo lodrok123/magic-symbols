@@ -95,6 +95,11 @@ func condensar(cantidad: float = INF) -> float:
 func spell_reacts(runa: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
 	return runa != null and (runa.tags.has("frio") or runa.tags.has("viento"))
 
+## 31/12/2026: un gas no para lo que no reacciona con él. Sin esto la nube que deja una flecha de fuego en una casilla mojada se comía las flechas siguientes (el fuego no le hace nada, pero
+## contaba como golpe) y un puzle de puntería, como la práctica del rebote, dejaba de responder unos segundos.
+func deja_pasar(runa: RuneData) -> bool:
+	return not spell_reacts(runa)
+
 func on_spell_hit(runa: RuneData, direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> void:
 	if not spell_reacts(runa): return
 	if runa.tags.has("frio"): condensar()

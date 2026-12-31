@@ -121,6 +121,8 @@ func _plantas(campo: Image) -> void:
 				continue
 			var local := Vector2(azar.randf_range(0.26,0.74),azar.randf_range(0.26,0.74))
 			var p := Vector2(c)+local
+			if bosque.hierba_en_focos() and not _en_foco(c,p):
+				continue
 			var datos := campo.get_pixelv(Vector2i(p*paso))
 			if datos.g > 0.16 or bytes_suelo[(int(p.y*RES)*tam+int(p.x*RES))*3] > 30:     # 0,12 en bytes (30,6)
 				continue
@@ -173,6 +175,14 @@ func _plantas(campo: Image) -> void:
 				nodo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(nodo)
 				n_lotes += 1
+
+## 31/12 (Pablo: «la hierba por pequeños focos»): con la línea `; focos_hierba` en el .txt, las plantas del claro solo salen
+## en los focos; bajo los árboles, en corros sueltos en vez de una por casilla. Sin la línea no se llama.
+const CORRO_ARBOLES := 0.62          ## ruido a partir del cual hay corro de plantas bajo los árboles (más alto = menos)
+func _en_foco(c: Vector2i,p: Vector2) -> bool:
+	if bosque._letra(c) == "#":
+		return bosque._vruido(p/3.6,83) >= CORRO_ARBOLES
+	return bosque._mata_hierba(p.x*bosque.S,p.y*bosque.S) >= 0.35
 
 func _juncos() -> void:
 	var costa: MeshInstance3D = bosque._orilla_natural

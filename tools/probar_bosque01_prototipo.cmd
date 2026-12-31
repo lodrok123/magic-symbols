@@ -1,7 +1,7 @@
 @echo off
-rem 17/12/2026 - PROTOTIPO del Bosque 01 (kit del 17/12): se entra con fuego, flecha y haz (3 huecos); la piedra da el muro y la laxe el rebote.
-rem HORNEADO el 17/12 para el ajuste fino: abre mundo\datos_nivel\Nivel_Bosque01Prototipo01.tscn (se edita con tools\editar_bosque01_prototipo.cmd).
-rem Ya NO se regenera con crear_bosque01_prototipo.gd: el exportador se niega mientras exista el horneado (no pisa el ajuste a mano).
+rem 17/12/2026, rehecho el 31/12/2026 - PROTOTIPO del Bosque 01: se entra con fuego, flecha, haz y muro (los dos ultimos, de la cueva; 3 huecos) y la laxe da el rebote a mitad.
+rem REGENERADO el 31/12/2026: sin hornear, abre las letras de mundo\datos_nivel\mapas\Bosque01Prototipo01.txt (el horneado del 17/12 esta en git).
+rem Se regenera con crear_bosque01_prototipo.gd, salvo que alguien lo hornee: entonces el exportador se niega (no pisa el ajuste a mano).
 rem Prueba: godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_bosque01_prototipo.gd
 setlocal
 set "RAIZ=%~dp0.."

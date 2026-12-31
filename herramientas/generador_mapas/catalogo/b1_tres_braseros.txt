@@ -9,6 +9,7 @@
 ;  Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha.
 ;  Cofre ÉPICO DE TINTA del Bosque 01 (fragmento de tintero). Tres braseros de pie en fila de lado a lado que se apagan a los 1,5 s y un tótem que los cuenta.
 ;  Fuego + muro de tres rayas delante del centro los prende a la vez. Con flechas no da tiempo; el haz va en fila y los de pie lo cortan.
+;  31/12/2026: en el nivel `Bosque01Prototipo01` el cofre es ya común; el épico de tinta está en b1_doble_rebote (rebote). Decisión de Pablo.
 ; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
 ; prueba solucion A: golpe fuego 3:1 con linea_z+linea_z+linea_z desde 3:2 | espera luces todos | max 3 | abre cofre
 ; prueba nada_flechas_rapidas: golpe fuego ba desde 2:2 | reposo 1.0 | golpe fuego bb desde 3:2 | reposo 1.0 | golpe fuego bc desde 4:2 | nunca luces todos | durante 5

@@ -114,6 +114,18 @@ def lugares():
                 hel('a', 0, 7, dx=-0.1), hel('b', 6, 7), flor('a', 1, 7, dx=0.3), flor('b', 6, 2),
                 '; pieza premio cofre %s aparece_si=flag.%s.hecho abierto=%s.premio da=oro:40+tonico_tinta:1' % (p(3, 6), n, n)]))
     espejar(L[-1])      # 12/12: la capilla al OESTE: en el claro del Bosque 01 la senda pasa por el este y el muro del fondo la cortaba
+    # ------------------------------------------------------------------ 3b
+    # 31/12/2026 (Pablo: «daría a rebote aproximadamente a la mitad del nivel con un puzzle dedicado simple para practicar y uno o dos más complejos»): la MISMA laxe SIN la capilla, para el Bosque 01
+    # regenerado. Allí la práctica es una sala aparte (plantilla b1_rebote_practica) y la capilla, que es más difícil, saldría antes que la fácil. La laxe con capilla no se toca.
+    n = 'lugarlaxecorro.lugar'
+    L.append(dict(n=3, mapa='LugarLaxeCorro', cat='lugar_laxe_corro', titulo='La laxe del laberinto', necesita='-', entrada='s', bocas='n e o',
+        que='La losa del laberinto dentro de un corro de piedras fitas con musgo: en el centro, el cofre legendario del glifo Rebote. Es la laxe de siempre SIN la capilla (31/12): el rebote se practica en la sala de al lado (b1_rebote_practica). Los dos braseros del corro nacen encendidos (adorno) y falta la piedra del norte: por ahí sigue el camino.',
+        plano=['#.....#', '.T...T.', '.......', '..RRR..', '..RRR..', '..RRR..', '...R...', '.......', '#..S..#'],
+        lineas=[pena('f%d' % k, x, y, v, giro=float(g), escala=1.4) for k, (x, y, v, g) in enumerate(piedras) if k != 0] + [
+                dec('laberinto', 'calca_petroglifo_suelo', 3, 4, escala=3.0),
+                '; pieza cofre cofre %s modelo=legendario glifo=rebote abierto=%s.cofre' % (p(3, 4), n),
+                '; pieza br_o brasero %s encendido=si' % p(1, 1), '; pieza br_e brasero %s encendido=si' % p(5, 1),
+                hel('a', 0, 7, dx=-0.1), hel('b', 6, 7), flor('a', 1, 7, dx=0.3), flor('b', 6, 2)]))
     # ------------------------------------------------------------------ 4
     n = 'lugarfoxolobo.lugar'
     L.append(dict(n=4, mapa='LugarFoxoLobo', cat='lugar_foxo_lobo', titulo='El foxo del lobo', necesita='fuego+flecha', entrada='s', bocas='s',

@@ -275,6 +275,8 @@ const CAMPOS_AVANZADOS: Array = [
 	# antiguo, el que no se guarda en el .txt. Apagados aquí, el mapa nuevo queda como uno antiguo en eso.
 	{"k": "recolectables", "r": "Recolectables (densidad)", "t": "float", "serie": 0.0, "min": 0.0, "max": 6.0, "paso": 0.5,
 		"a": "Plantas e ingredientes del bioma. 1,0 ≈ 2 sitios por sala. El mapa lleva solo los SITIOS posibles (se ven tenues en la vista); el juego sortea al cargar cuáles se ocupan. 0 = ninguno.\nUn mapa nuevo empieza con 3,0 (como los bosques del 30/11): unas 6 plantas por sala, de 4 a 8 cada vez que se carga."},
+	{"k": "hierba_focos", "r": "Hierba en focos (densidad)", "t": "float", "serie": 0.0, "min": 0.0, "max": 3.0, "paso": 0.25,
+		"a": "31/12: la hierba, las matas, las flores y los helechos solo salen en pequeños focos (de 1 a 3 por sala, junto a los bordes y lejos de las piezas), no por todo el suelo. 1,0 = un foco por cada 30 casillas.\n0 = como antes: hierba por todo el nivel. Solo bosque y pantano. La hierba alta que arde no cambia. Los focos salen en la línea `; focos_hierba` del .txt y se pueden mover a mano. Un mapa nuevo empieza con 1,0."},
 	{"k": "fuentes_reactivas", "r": "Fuentes de ingredientes (densidad)", "t": "float", "serie": 0.0, "min": 0.0, "max": 6.0, "paso": 0.5,
 		"a": "Grupos de fuentes por sala: árbol, colmena y nido en el bosque (y el pantano); veta y cristal en la cueva; las ruinas no tienen. 1,0 = una por sala.\nCon un kit de demo no sale ninguna que pida hielo, rayo, viento o pulso. 0 = ninguna. Un mapa nuevo empieza con 1,0."},
 	{"k": "jarrones_zona", "r": "Jarrones según el bioma", "t": "bool", "serie": false,
