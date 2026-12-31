@@ -20279,3 +20279,14 @@ Pablo: «Quita el muro».
 - **Se ve** la boca oscura y la vía entrando en ella. Detrás sigue siendo roca: es decorado, no un paso.
 - **Pruebas** (`prueba_cueva_concepto`): 0 fallos en ocho partes; `puzles` sigue con los mismos 4 fallos por el haz de 2 casillas.
 - **SIN JUGAR.** Se ve en `tools\probar_cueva_concepto.cmd`, nada más entrar.
+
+## 31/12/2026 · Lo pendiente de la copia compartida, confirmado y subido
+
+Pablo: «Haz commit de todos los cambios nuevos y push a git».
+
+- **Qué entra:** cinco commits con lo que varias sesiones tenían sin confirmar: `464eca58a` (capturas de mecanismos), `a6bac8ad8` (conceptos), `18f0db7bc` (capturas de haces y métricas), `7717735d4` (laboratorios y sus mapas) y `d82f2826a` (la Fraga, talleres de Leonardo, legado del Canouro, habitantes de Terra Fina, Tipi y Collo de Meshy). El título de `7717735d4` nombra `GRAFOS.cmd` por error: va en `9d24d2121`.
+- **Qué se quedó fuera:** lo que otras sesiones estaban editando a esa hora, la carpeta `muro,roca,bloque,goblin,barrera,cornisa` (capturas de haces con el nombre mal puesto) y `TmpMedirHondero19640` (mapa y escena). Preguntado a Pablo si se borran.
+- **Pruebas, 0 fallos:** `prueba_compila` (antes de confirmar), `prueba_ruta_demo` (161), `prueba_puesto_leonardo` (149), `prueba_reparto_cofres`, `prueba_pulido_animaciones`, `prueba_glifos_ganados` (solo la parte `pulso`), las de la Fraga (`esclusa_fraga`, `esclusa_ruta`, `perfil`, `reserva`, `selector`, `secretos`, `talleres`, `puntos`, `umbral`) y `prueba_ensayo_glifos` y `prueba_ensayo_canouro`, que se lanzan con `-Extra "--fraga"`: sin eso dan error de script.
+- **`prueba_canouro_ruta` da 1 fallo, de la prueba:** «viaje asentado» espera 1.800 fotogramas, que sin ventana son 79 ms, y el viaje al Puesto termina bien a los 29 s. Apuntado en MS-1089.
+- **Ojo al repetir pruebas:** `prueba_ruta_demo` y `prueba_puesto_leonardo` no caben en 300 s; con `-Segundos 1200` sobran.
+- **SIN JUGAR.**
