@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/ventana_contras_verdes.glb" id="1_yqqx5"]
+
+[node name="ventana_contras_verdes" type="Node3D" unique_id=2065566117]
+metadata/id = "ventana_contras_verdes"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=113534092]
+
+[node name="ventana_contras_verdes2" type="Node3D" parent="modelo" unique_id=1804270007 instance=ExtResource("1_yqqx5")]
+transform = Transform3D(1.6769847, 0, 0, 0, 1.6769847, 0, 0, 0, 1.6769847, 0, 0, 0)

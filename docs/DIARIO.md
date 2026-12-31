@@ -20413,3 +20413,14 @@ Pablo: «Arreglar e instalar: corrijo las tres sin gastar créditos, te las ense
 - `hoja_assets.gd` gana `escala=` (todas a la misma escala) y `ruta*0.58`.
 - **Pruebas:** `prueba_compila`, `prueba_colision_contorno`, `prueba_piezas_sin_duplicar`, `prueba_puente_zarcillos` y `prueba_puente_raices`, 0 fallos. `prueba_colisiones_proporcion` da los 6 de siempre (cuarentena, MS-1068) y ninguno es de estas piezas.
 - **SIN JUGAR.** Las medidas son de partida. Se ve en `output\meshy\mecanismos_bosque\en_godot.png` y `antes_despues.png`. Lo flojo: la zarza es plana por detrás, la vasija trae detrás adornos que no están en la lámina y `tocon_raices` pesa 24 MB (475.720 triángulos).
+
+## 31/12/2026 · Doce piezas de casa para Terra Fina, desde una lámina entera de Meshy
+
+Pablo: «integra tambien estas en terrafina. Sustituyelas por lo que hay actualmente generado por blender.» y «Entera, 35 créditos».
+
+- **Qué cambia:** doce piezas nuevas en `arte/meshy/piezas/` con su escena, su medida y su colisión: `puerta_arco_ventanuco`, `puerta_arco_verde`, `porton_doble_trisquel`, `ventana_contras_verdes`, `barandilla_balaustres`, `balcon_aspas`, `mensula_voluta`, `jardinera_ventana`, `toldo_rayas_verde`, `toldo_rayas_rojo`, `estandarte_trisquel` y `tejadillo_teja`. 35 créditos. **Todavía no están en ningún nivel**: el cambio en Terra Fina va aparte.
+- **Corregido sin créditos** (`arte/meshy/retocar_terrafina_casas.py`): las rayas de encima de los dos toldos venían torcidas y a trozos; ahora prolongan las del faldón. Los cristales encendidos llevan textura de emisión (`escribir_pieza` admite `emisiva`).
+- **Ojo:** Meshy recoloca las piezas de la hoja y los nombres propuestos salieron cruzados en cinco. Hay que mirarlos en `<hoja>_ver.png` antes de separar. El balcón ha salido más hondo que ancho.
+- **Lo que hay en Terra Fina no es de Blender:** lo dibuja por código la maqueta de Codex (`valle.gd`) y se exporta. Sustituir una pieza es cambiar esa exportación.
+- **Pruebas:** `prueba_compila`, `prueba_colision_contorno` y `prueba_piezas_sin_duplicar`, BIEN. Con la copia de trabajo compartida, que lleva cambios a medias de otras sesiones.
+- **SIN JUGAR.** Vistas en Godot sueltas, junto a la jugadora: `output\meshy\terrafina_casas\en_godot.png`.

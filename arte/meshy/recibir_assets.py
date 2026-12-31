@@ -662,7 +662,7 @@ def empaquetar_textura(base, normal, UV, F, margen=4, tope=8192):
 
 
 # ================================================================================================================ escritura
-def escribir_pieza(ruta: Path, ident: str, P, N, UV, F, base, normal, centrar=True, calidad=90):
+def escribir_pieza(ruta: Path, ident: str, P, N, UV, F, base, normal, centrar=True, calidad=90, emisiva=None):
     # centrada en el centro de su base, base en y = 0 (con centrar=False se respetan las posiciones de la lámina)
     lo, hi = P.min(0), P.max(0)
     if centrar:
@@ -709,6 +709,11 @@ def escribir_pieza(ruta: Path, ident: str, P, N, UV, F, base, normal, centrar=Tr
         imagenes.append({"bufferView": añadir(_jpeg(normal, calidad)), "mimeType": "image/jpeg"})
         texturas.append({"source": len(imagenes) - 1})
         j["materials"][0]["normalTexture"] = {"index": len(texturas) - 1}
+    if emisiva is not None:                                    # lo que da luz propia (cristales encendidos)
+        imagenes.append({"bufferView": añadir(_jpeg(emisiva, calidad)), "mimeType": "image/jpeg"})
+        texturas.append({"source": len(imagenes) - 1})
+        j["materials"][0]["emissiveTexture"] = {"index": len(texturas) - 1}
+        j["materials"][0]["emissiveFactor"] = [1.0, 1.0, 1.0]
     if imagenes:
         j["images"], j["textures"] = imagenes, texturas
     binario = b"".join(trozos)

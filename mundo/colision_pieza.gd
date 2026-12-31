@@ -82,6 +82,10 @@ const MODO: Dictionary = {
 	"zarza_barrera": "contorno", "tronco_trenzado": "contorno", "vasija_piedra_pico": "contorno", "postes_zarcillo": "contorno", "jardinera_brote": "contorno",
 	"tocon_raices": "contorno", "anfora_pico": "contorno", "pedestal_cuernos": "contorno", "fuente_concha": "contorno",
 	"zarcillos_tejido": "ninguna", "zarcillos_extremo": "ninguna", "brasero_pared": "ninguna",
+	# 31/12: hoja «terrafina_casas». Lo que va colgado de una fachada o por encima de la cabeza, sin cuerpo.
+	"puerta_arco_ventanuco": "contorno", "puerta_arco_verde": "contorno", "porton_doble_trisquel": "contorno", "barandilla_balaustres": "contorno",
+	"ventana_contras_verdes": "ninguna", "balcon_aspas": "ninguna", "mensula_voluta": "ninguna", "jardinera_ventana": "ninguna",
+	"toldo_rayas_verde": "ninguna", "toldo_rayas_rojo": "ninguna", "estandarte_trisquel": "ninguna", "tejadillo_teja": "ninguna",
 	# 4/11 (diario 353): las pociones de la alquimia se recogen o decoran: sin cuerpo (igual que la `pocion` de antes).
 	"pocion_alq_0": "ninguna", "pocion_alq_1": "ninguna", "pocion_alq_2": "ninguna", "pocion_alq_3": "ninguna", "pocion_grande": "ninguna",
 	# 4/11: rocas estilizadas. Las rocas y las dos piedras mayores bloquean; las otras tres (<= 0,32 u de alto) se pisan.

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/jardinera_ventana.glb" id="1_i462p"]
+
+[node name="jardinera_ventana" type="Node3D" unique_id=1608281183]
+metadata/id = "jardinera_ventana"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=79212891]
+
+[node name="jardinera_ventana2" type="Node3D" parent="modelo" unique_id=456062709 instance=ExtResource("1_i462p")]
+transform = Transform3D(1.5415573, 0, 0, 0, 1.5415573, 0, 0, 0, 1.5415573, 0, 0, 0)

@@ -1,0 +1,182 @@
+{
+ "puerta_arco_ventanuco": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 128132,
+  "niveles": {
+   "128132": {
+    "archivo": "puerta_arco_ventanuco.glb",
+    "tris": 128132,
+    "kb": 8503
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "retocada: retocar_terrafina_casas.py",
+  "seg": 2.3
+ },
+ "puerta_arco_verde": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 91838,
+  "niveles": {
+   "91838": {
+    "archivo": "puerta_arco_verde.glb",
+    "tris": 91838,
+    "kb": 5391
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "",
+  "seg": 2.0
+ },
+ "porton_doble_trisquel": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 150580,
+  "niveles": {
+   "150580": {
+    "archivo": "porton_doble_trisquel.glb",
+    "tris": 150580,
+    "kb": 9805
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "",
+  "seg": 3.1
+ },
+ "ventana_contras_verdes": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 127418,
+  "niveles": {
+   "127418": {
+    "archivo": "ventana_contras_verdes.glb",
+    "tris": 127418,
+    "kb": 8683
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "retocada: retocar_terrafina_casas.py",
+  "seg": 3.1
+ },
+ "barandilla_balaustres": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 97278,
+  "niveles": {
+   "97278": {
+    "archivo": "barandilla_balaustres.glb",
+    "tris": 97278,
+    "kb": 5452
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "",
+  "seg": 2.7
+ },
+ "balcon_aspas": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 216050,
+  "niveles": {
+   "216050": {
+    "archivo": "balcon_aspas.glb",
+    "tris": 216050,
+    "kb": 12795
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "",
+  "seg": 3.5
+ },
+ "mensula_voluta": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 66660,
+  "niveles": {
+   "66660": {
+    "archivo": "mensula_voluta.glb",
+    "tris": 66660,
+    "kb": 3900
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "",
+  "seg": 2.4
+ },
+ "jardinera_ventana": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 373948,
+  "niveles": {
+   "373948": {
+    "archivo": "jardinera_ventana.glb",
+    "tris": 373948,
+    "kb": 16712
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "",
+  "seg": 3.9
+ },
+ "toldo_rayas_verde": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 80754,
+  "niveles": {
+   "80754": {
+    "archivo": "toldo_rayas_verde.glb",
+    "tris": 80754,
+    "kb": 5201
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "retocada: retocar_terrafina_casas.py",
+  "seg": 2.5
+ },
+ "toldo_rayas_rojo": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 83940,
+  "niveles": {
+   "83940": {
+    "archivo": "toldo_rayas_rojo.glb",
+    "tris": 83940,
+    "kb": 5440
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "retocada: retocar_terrafina_casas.py",
+  "seg": 3.0
+ },
+ "estandarte_trisquel": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 74244,
+  "niveles": {
+   "74244": {
+    "archivo": "estandarte_trisquel.glb",
+    "tris": 74244,
+    "kb": 4181
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "",
+  "seg": 2.9
+ },
+ "tejadillo_teja": {
+  "estado": "procesado",
+  "directo": false,
+  "objetivo": 166854,
+  "niveles": {
+   "166854": {
+    "archivo": "tejadillo_teja.glb",
+    "tris": 166854,
+    "kb": 10189
+   }
+  },
+  "origen": "terrafina_casas.glb",
+  "nota": "",
+  "seg": 3.4
+ }
+}

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/tejadillo_teja.glb" id="1_tfubl"]
+
+[node name="tejadillo_teja" type="Node3D" unique_id=731115042]
+metadata/id = "tejadillo_teja"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=733688146]
+
+[node name="tejadillo_teja2" type="Node3D" parent="modelo" unique_id=945841993 instance=ExtResource("1_tfubl")]
+transform = Transform3D(3.2550743, 0, 0, 0, 3.2550743, 0, 0, 0, 3.2550743, 0, 0, 0)

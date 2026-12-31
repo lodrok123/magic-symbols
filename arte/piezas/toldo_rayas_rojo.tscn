@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/toldo_rayas_rojo.glb" id="1_nx278"]
+
+[node name="toldo_rayas_rojo" type="Node3D" unique_id=341824289]
+metadata/id = "toldo_rayas_rojo"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="." unique_id=2030059592]
+
+[node name="toldo_rayas_rojo2" type="Node3D" parent="modelo" unique_id=1184883028 instance=ExtResource("1_nx278")]
+transform = Transform3D(4.9659457, 0, 0, 0, 4.9659457, 0, 0, 0, 4.9659457, 0, 0, 0)

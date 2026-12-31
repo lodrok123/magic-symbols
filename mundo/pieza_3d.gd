@@ -120,6 +120,9 @@ const MEDIDA: Dictionary = {
 	"anfora_asas_a": 0.9, "anfora_asas_b": 0.9, "idolo_a": 0.8, "idolo_b": 0.8,
 	# 31/12 · hoja de Meshy «mecanismos_bosque» (doce piezas; las que van por planta, en MEDIDA_ANCHO). Valores de partida, sin ver en un nivel.
 	"vasija_piedra_pico": 0.9, "anfora_pico": 0.9, "brasero_pared": 1.2, "pedestal_cuernos": 1.4,
+	# 31/12 · hoja de Meshy «terrafina_casas»: por alto, a la escala de Terra Fina (maqueta / 2,2). Las anchas, en MEDIDA_ANCHO.
+	"puerta_arco_ventanuco": 1.15, "puerta_arco_verde": 1.15, "porton_doble_trisquel": 1.65, "ventana_contras_verdes": 0.6,
+	"barandilla_balaustres": 0.55, "mensula_voluta": 0.45, "estandarte_trisquel": 1.2,
 }
 
 const MEDIDA_ANCHO: Dictionary = {"fogata": S * 0.6, "puente": S * 1.05, "puente_runico": S * 1.3,      # 11/10: el puente de piedra rúnica: casilla de agua + un poco de cada orilla
@@ -152,7 +155,9 @@ const MEDIDA_ANCHO: Dictionary = {"fogata": S * 0.6, "puente": S * 1.05, "puente
 	"pasarela_recta": 2.3, "muro_curvo_piedra": 1.76, "pasarela_codo": S, "pasarela_rota": S, "muelle": 2.14, "cabana_palafito": 2.6, "barca_rota": 2.0, "charca_burbujas": 1.6, "isla_hierba": 2.0, "puente_cuerda": S * 2.0, "pila_ofrenda": 1.2,
 	# 31/12 · hoja «mecanismos_bosque»: la zarza, el tronco y los dos zarcillos (tumbados, largo en X) ocupan una casilla de ancho; los postes, los 1,8 de PROMPTS_PUENTE_ZARCILLOS.
 	"zarza_barrera": S, "tronco_trenzado": S, "zarcillos_tejido": S, "zarcillos_extremo": S, "postes_zarcillo": 1.8,
-	"jardinera_brote": 1.7, "tocon_raices": 1.9, "fuente_concha": 1.5}
+	"jardinera_brote": 1.7, "tocon_raices": 1.9, "fuente_concha": 1.5,
+	# 31/12 · hoja «terrafina_casas» (la jugadora mide 0,95).
+	"balcon_aspas": 2.0, "jardinera_ventana": 0.75, "toldo_rayas_verde": 1.65, "toldo_rayas_rojo": 1.65, "tejadillo_teja": 1.5}
 
 ## Giro (grados, sobre Y) que se le da al modelo suelto para que mire como espera el juego (+Z local = hacia donde apunta el marcador).
 ## 11/10 puse 180 al cristal de la fuente eléctrica creyendo que su canal azul salía por -Z: era al revés (visto desde arriba, el canal
