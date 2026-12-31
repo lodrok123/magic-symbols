@@ -291,6 +291,7 @@ static func cargar(ranura: int = -1) -> Dictionary:
 		if Flags.i().tiene(Estado.COFRES_GEMAS[i]) and not Estado.i().engarzada(i):
 			Estado.i().agregar(Estado.GEMAS[i])
 	Misiones.i().desde_dic(_dic(d.get("misiones", {})))
+	EncargoMarimanta.sumar_paginas_ganadas()             # 31/12: el nivel ya montó su libro antes de leer el archivo (las flags del premio y la página escrita llegan ahora)
 	Estadisticas.desde_dic(d.get("estadisticas", {}))      # A3: un archivo v2 no la trae = ceros
 	mundo = _dic(d.get("mundo", {})).duplicate(true)
 	var hora: Variant = _dic(d.get("meta", {})).get("hora_dia")           # un archivo de antes de C1 no la trae: la hora se queda como esté

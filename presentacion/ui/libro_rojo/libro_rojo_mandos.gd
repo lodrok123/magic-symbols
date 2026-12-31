@@ -18,6 +18,9 @@ func abrir() -> void:
 	if en_juego() and Flags.i().tiene(CeremoniaCofre3D.FLAG_HUECO_NUEVO):
 		Flags.i().quitar(CeremoniaCofre3D.FLAG_HUECO_NUEVO)
 		_t_hueco_nuevo = 0.0
+	if en_juego() and Flags.i().tiene(EncargoMarimanta.PAGINA_NUEVA):
+		Flags.i().quitar(EncargoMarimanta.PAGINA_NUEVA)
+		_t_pagina_nueva = 0.0
 	if _pagina_tiene_dos_sellos():
 		Repertoire.libro = "avanzado"            # una página combinada guardada se lee como combinada
 	if RELLENO_INTELIGENTE and not ver_anidacion:

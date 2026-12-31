@@ -20600,3 +20600,15 @@ Pablo: «Probaría el vestir la de ahora con las bondades del rehecho. Si añad�
 - **Pruebas:** 0 fallos en `prueba_compila`, `bosque01_haz_esquina`, `bosque01_dos_rebotes`, `secretos_fraga`, `huecos_fraga`, `ruta_solo_fuego`, `acabado_bosque` (109) y `prueba_fraga` (el lanzador la da SIN RESULTADO porque acaba en «FRAGA FIN 0»). `prueba_bosque01_prototipo`: 50 bien y el error conocido de MS-1067.
 - **Flojo:** un helecho tapa la losa marcada de la práctica, y no se entiende para qué están los dos trozos de muro caído.
 - **SIN JUGAR.** `tools\probar_bosque01_practica_rebote.cmd` y `tools\probar_bosque01_camposanto.cmd`. Sin medir los fps reales.
+
+## 31/12/2026 · Monte Sumicio: Tipi y Collo en la cancela, el agua con ceremonia y la cuarta página como premio (MS-1145)
+
+Pablo: «Un detalle Tipi y Collo sustituyen al guarda de monte sumicio» y «Tendriamos que pulir el agua y como lo recibimos y la cuarta pagina (podriamos hacerla como un encargo opcional…)».
+
+- **Tipi y Collo:** los mismos del portón del Bosque 02 (`fraga_arte.guardian`). Tipi habla y escolta al paso de Mid (la escolta dura unos 24 s, antes 13).
+- **El agua:** `CeremoniaCofre3D` admite `sello`, además de glifo y hueco. El sello y la flag se dan y se guardan antes del espectáculo, así que cortarlo no la deja sin agua. Queda en la primera página libre (`Grimorio.equipar_sello_nuevo`); si no hay, no pisa nada.
+- **La cuarta página** ya no llega con el nivel: la da Marimanta al entregar el trabajo de campo (`EncargoMarimanta.dar_pagina`), con el tintero. Se suma también en `Partida.cargar`, porque el nivel monta el libro antes de leer el archivo. Quien ya entregó el encargo la recibe.
+- **La lección de agua** está en láminas (`docs/conceptos/leccion_agua_marimanta`), sin montar hasta que Pablo las revise. Medido: el toque y el muro no calientan ni parten la roca térmica; flecha y haz, sí.
+- **Pruebas:** 0 fallos en `prueba_compila`, `agua_ceremonia` (38, nueva), `sumicio_guardias` (46, nueva), `sumicio_agua` (58), `cofres_ceremonia` (157), `libro_gamefeel` (86) y `encargo_marimanta` (29). `prueba_partida` da 1 ajeno (`pulso_adquirible`, MS-1138).
+- **Flojo:** Marimanta dice «dibújalo como dibujas el fuego» cuando el sello ya se ha dibujado; el aviso amarillo dura mucho.
+- **SIN JUGAR ni oír.** `tools\probar_monte_sumicio.cmd`.

@@ -84,7 +84,7 @@ const F_GRIMORIO: String = "fraga.leonardo.grimorio"   ## al coger el grimorio �
 const F_BRAZALETE: String = "fraga.leonardo.brazalete" ## al coger el brazalete (da `brazal_resguardo`) · la guardia
 const F_NOTA: String = "fraga.leonardo.nota"           ## al dejar la carta · la salida de la cueva
 const F_PERMISO: String = "fraga.muralla.permiso"      ## mostrar el grimorio a los guardias · el portón
-const F_GUARDIA_SUMICIO: String = "montesumicio.guardia.paso"   ## hablar con el guardia de Sumicio · la cancela
+const F_GUARDIA_SUMICIO: String = "montesumicio.guardia.paso"   ## hablar con Tipi y Collo en Sumicio · la cancela
 
 ## Ya existentes en Monte Sumicio (`monte_sumicio_visita.gd`, `EncargoMarimanta`): el hilo solo las LEE.
 const F_ADMITIDA: String = "montesumicio.torre.admitida"        ## la audiencia: Marimanta acepta a Mid

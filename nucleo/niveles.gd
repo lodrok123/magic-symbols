@@ -82,8 +82,8 @@ const RUTA_DEMO: Array = [
 ## Barrera y altura no entran (`Repertoire.GLIFOS_FUERA_DE_DEMO`). Valores de partida = la unión de los kits que tenían estos niveles (demo, proto_bosques, demo_inicio y
 ## canouro_fuego), para que ningún puzle se quede sin su hechizo; la curva de qué se gana dónde se decide al hacer los bosques oficiales.
 ## 29/12/2026 (Pablo: «aumentar las páginas disponibles a 4 en la demo cerca del final»): la clave `paginas` dice cuántas páginas tiene el libro DESDE ese nivel (manda la del último
-## nivel que la lleve; sin ninguna, las del kit «demo»). Se hizo para la ruta de antes, con la cuarta en el Guardabosques, entonces penúltimo nivel. En la de hoy llega en Monte Sumicio, a
-## la vez que el agua: con un segundo elemento es cuando faltan páginas. Para moverla basta cambiar de fila esa clave.
+## nivel que la lleve; sin ninguna, las del kit «demo»). Hoy ningún nivel la lleva: el 31/12 (Pablo: la cuarta página, premio de un encargo opcional) la cuarta dejó de llegar con Monte Sumicio
+## y se gana al entregar el trabajo de campo de Marimanta (`EncargoMarimanta.tiene_pagina`, que suma la suya en `Lanzador3D.aplicar_progresion`).
 const HECHIZOS_RUTA: Dictionary = {
 	# 19/12/2026 (Pablo: «vamos a dar agua después del Canouro»): el agua sale de la ruta; la demo acaba en el Canouro y se juega sin ella.
 	# 20/12/2026 (Pablo: «tierra después de Ruinas 01»): la tierra también sale del arranque; se gana en la cima de la Torre da Hedra (Gondemunde). Hasta el Canouro, solo fuego.
@@ -98,7 +98,6 @@ const HECHIZOS_RUTA: Dictionary = {
 	# Haz y muro van además aquí para que quien abra el nivel suelto (o traiga una partida de antes) pueda resolver los puzles del bosque, que los piden.
 	# Pulso se aprende en la campana de la Fraga. El guardado migra los libros anteriores.
 	"Bosque01Prototipo01": {"glifos": ["haz", "muro"]},
-	"MonteSumicio": {"paginas": 4},
 	# 22/12/2026 (Pablo: «que el agua se obtenga en Monte Sumicio después del Canouro»): el sello lo da Marimanta (global.sello.agua). Aquí va además para que Gondemunde, que está hecho
 	# para agua desde la entrada, no se pueda pisar nunca sin ella (nivel abierto suelto, partida de prueba).
 	"Ruinas_01": {"sellos": ["agua"]},

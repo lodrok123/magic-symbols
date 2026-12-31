@@ -104,6 +104,10 @@ func _process(delta: float) -> void:
 		_t_hueco_nuevo += delta
 		if _t_hueco_nuevo >= T_HUECO_NUEVO:
 			_t_hueco_nuevo = -1.0
+	if _t_pagina_nueva >= 0.0:
+		_t_pagina_nueva += delta
+		if _t_pagina_nueva >= T_HUECO_NUEVO * 2.0:
+			_t_pagina_nueva = -1.0
 	if _t_combinar >= 0.0:
 		_t_combinar += delta
 		if _t_combinar >= T_COMBINAR + 0.35:

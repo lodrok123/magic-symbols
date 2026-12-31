@@ -134,6 +134,18 @@ func _esperar_cofre_listo() -> void:
 		n += 1
 
 
+## La ceremonia del cofre del agua (31/12): se deja correr y se pulsa «Continuar» en la lámina.
+func _terminar_ceremonia() -> void:
+	var v: Node = _visita()
+	for i in 3000:
+		var c: Variant = v._ceremonia
+		if c == null or not is_instance_valid(c) or not c.activa:
+			return
+		if c.esperando_input:
+			c.continuar()
+		await process_frame
+
+
 ## Una página con solo el sello del agua, lanzada hacia el sur como con el libro. true si el hechizo salió.
 func _tocar_agua() -> bool:
 	var lz: Lanzador3D = get_first_node_in_group("spellcaster") as Lanzador3D
@@ -199,6 +211,7 @@ func _flujo_completo() -> void:
 	_ok("1.4 junto al cofre se puede abrir", v._ante_cofre_agua())
 	_ok("1.5 aún sin agua en el libro", not Repertoire.element_active("agua") and not EncargoMarimanta.tiene_agua())
 	v._interactuar()
+	await _terminar_ceremonia()
 	_texto_cofre = String(v._dialogo.text)
 	_ok("1.6 el cofre se abre y queda su flag", Flags.i().tiene(EncargoMarimanta.COFRE_AGUA))
 	_ok("1.7 da el sello de agua (flag global.sello.agua) y el agua entra en el libro", EncargoMarimanta.tiene_agua() and Repertoire.element_active("agua"))
@@ -287,6 +300,7 @@ func _guardados() -> void:
 	await _esperar_cofre_listo()
 	_junto_al_cofre_agua()
 	v._interactuar()
+	await _terminar_ceremonia()
 	_ok("5.6 se abre el cofre y hay agua", Flags.i().tiene(EncargoMarimanta.COFRE_AGUA) and EncargoMarimanta.tiene_agua() and Repertoire.element_active("agua"))
 	await _guardar_y_cargar(_maq().porton.global_position + Vector3(0, 0, -3.0))
 	v = _visita()

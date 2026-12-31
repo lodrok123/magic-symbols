@@ -22,8 +22,8 @@ const Maqueta = preload("res://escenas/monte_sumicio_maqueta.gd")
 const Interior = preload("res://escenas/interior_palloza.gd")
 const Mundo = preload("res://presentacion/prueba_test2.gd")
 const ADMISION := "montesumicio.torre.admitida"
-## 22/12/2026: se pone al hablar con el guardia (la cancela se abre). La fase de la visita no se guarda: sin esta flag, guardar entre el guardia y la entrega y continuar dejaba la fase en
-## PORTON con la cancela cerrada y a Mid ya DENTRO del poblado, a ~2,3 u del guardia (fuera de su alcance si queda al otro lado). Con ella, al montar sin ADMISION se arranca en AUDIENCIA con la cancela abierta.
+## 22/12/2026: se pone al hablar con Tipi (la cancela se abre). La fase de la visita no se guarda: sin esta flag, guardar entre Tipi y la entrega y continuar dejaba la fase en
+## PORTON con la cancela cerrada y a Mid ya DENTRO del poblado, a ~2,3 u del guarda (fuera de su alcance si queda al otro lado). Con ella, al montar sin ADMISION se arranca en AUDIENCIA con la cancela abierta.
 ## Es la flag del hilo de la demo (`HiloDemo.F_GUARDIA_SUMICIO`): el mismo nombre, para que no haya dos flags de lo mismo.
 const PORTON_ABIERTO := HiloDemo.F_GUARDIA_SUMICIO
 const COFRE_UNIFORME := "montesumicio.torre.uniforme_recogido"
@@ -32,6 +32,7 @@ const UNIFORME := "atuendo_sumicio"
 const TIENDA := "sumicio"
 ## 19/12: la vuelta a la Fraga es la salida que se pisa al bajar el camino (Maqueta._salida_fraga); va al Bosque 02 del que se vino (Maqueta.destino_fraga).
 const SintesisUI = preload("res://presentacion/ui/sintesis_ui.gd")
+const FragaArte = preload("res://escenas/fraga_arte.gd")
 const SUMICIU := preload("res://arte/piezas/sumicio/sumiciu.tscn")
 const VisualSumiciu := preload("res://presentacion/sumiciu_3d.gd")
 const VECINOS := ["Iria", "Brais", "Sabela"]
@@ -46,7 +47,11 @@ enum Fase { PORTON, ESCOLTA, AUDIENCIA, LIBRE, REGRESO }
 @onready var _maqueta: Maqueta = $"../Maqueta"
 var _clase := preload("res://escenas/rutinas_torre.gd").new()
 var _mid: Jugador3D
-var _guardia: VisualSumiciu
+## 31/12/2026 (Pablo): Tipi y Collo sustituyen al guarda genérico. `_guardia` es TIPI (habla y escolta); Collo se queda en la puerta. El modelo mira a −Z.
+var _guardia: Node3D
+var _collo: Node3D
+var _tipi_anim: AnimationPlayer
+var _giro_tipi := 0.0
 var _cofre_uniforme: Cofre3D
 var _fase := Fase.PORTON
 var _paso := 0
@@ -65,7 +70,12 @@ var _giro_exterior := 0.0
 var _camara_gira_exterior := false
 var _suelo_exterior_visible := true
 var _espera_cancela := 0.0
-const ESPERA_CANCELA := 0.9      ## s desde que el guardia da paso hasta que echa a andar (la cancela ya va medio abierta)
+const ESPERA_CANCELA := 0.9      ## s desde que Tipi da paso hasta que echa a andar (la cancela ya va medio abierta)
+const PUESTO_GUARDIAS := 1.85    ## u a cada lado del camino: por fuera de los postes de la cancela, sin tapar el vano (2,3 u)
+const PASO_DELANTE := 0.85       ## u por delante de la cancela: sus estandartes cuelgan hasta 1,1 u al sur de ella y los tapaban
+const VEL_ESCOLTA := 1.6         ## u/s: el paso de Mid
+const ZANCADA_TIPI := 0.85       ## u/s que avanza el Walking de Tipi a velocidad 1 y escala 1 (medido en el dedo plantado)
+const GIRO_ESCOLTA := 8.0
 ## 22/12/2026: lo que se lee al llegar a la casilla del camino de Gondemunde sin el agua (dice qué falta, no cómo se consigue).
 const TXT_SIN_AGUA := "El sendero de Gondemunde baja entre piedras empapadas. Con solo fuego, Mid no se atreve: aún no domina el agua."
 var _aviso_camino := false
@@ -73,7 +83,11 @@ var _aviso_camino := false
 const TXT_OBJ_GONDEMUNDE := "Ve a Gondemunde: camino al este de la cancela."
 ## 22/12/2026: el primer uso del agua, sin riesgo ni puzle: tras abrir el cofre se recuerda que se puede dibujar, hasta que Mid lanza agua una vez.
 const TXT_PROBAR_AGUA := "[T] Dibuja el sello del agua en tu libro"
+const TXT_AGUA_ESCRITA := "[%d] El agua ya está en la página %d de tu libro: pruébala"
 var _probar_agua := false
+var _ceremonia: CeremoniaCofre3D = null        ## 31/12: la del cofre del agua, mientras dura
+var _rotulos_ocultos: Array = []               ## los nombres flotantes de la sala, escondidos en la ceremonia (con la cámara cerca tapaban media pantalla)
+var _pagina_del_agua := -1                     ## en qué página quedó escrito el sello (-1: en ninguna)
 
 
 func _ready() -> void:
@@ -112,8 +126,7 @@ func _montar() -> void:
 	Decoracion.ambiente(_sala_torre.camara)
 	for planta in _sala_torre.get_node("Plantas").get_children():
 		Decoracion.vestir(planta,5+planta.get_index())
-	_guardia = _figura("Guardia", Maqueta.celda(_maqueta.guardia), 0)
-	_guardia.position = _maqueta.guardia.global_position
+	_montar_guardias()
 	var marimanta := _figura("Marimanta", Maqueta.celda(_maqueta.marimanta), 3, _sala_torre)
 	marimanta.global_position = _maqueta.marimanta.global_position
 	_sala_torre.registrar(marimanta, "marimanta")
@@ -145,11 +158,9 @@ func _montar() -> void:
 	if Flags.i().tiene(ADMISION):
 		_fase = Fase.REGRESO if Flags.i().tiene(VISITA_COMPLETA) else Fase.LIBRE
 		_maqueta.abrir_porton()
-		_guardia.position = Maqueta.punto(Maqueta.celda(_maqueta.guardia) + Vector2i.RIGHT)
 	elif Flags.i().tiene(PORTON_ABIERTO):
-		_fase = Fase.AUDIENCIA                  # 22/12/2026: ya habló con el guardia: cancela abierta y camino libre hasta la Maestre
+		_fase = Fase.AUDIENCIA                  # 22/12/2026: ya habló con Tipi: cancela abierta y camino libre hasta la Maestre
 		_maqueta.abrir_porton()
-		_guardia.position = Maqueta.punto(Maqueta.celda(_maqueta.guardia) + Vector2i.RIGHT)
 	else:
 		_dialogo.text = "Mid trae el Grimorio del Guardabosques para la Maestre Marimanta."
 	for casa in _casas:
@@ -169,6 +180,12 @@ func _montar() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _en_transicion:
+		return
+	if _en_ceremonia():
+		# La ceremonia lleva a Mid y la cámara: la visita no la mueve de planta ni escribe encima.
+		_clase.avanzar(_sala_torre.planta, delta)
+		_objetivo.text = ""
+		_pista.text = ""
 		return
 	if _interior != null:
 		var centro := Maqueta.punto(_interior.centro)
@@ -201,17 +218,18 @@ func _physics_process(delta: float) -> void:
 				return
 	if _fase == Fase.ESCOLTA:
 		_avanzar_escolta(delta)
+	_guardia.rotation.y = lerp_angle(_guardia.rotation.y, _giro_tipi, minf(delta * GIRO_ESCOLTA, 1.0))
 	_avisar_camino_cerrado()
 	_maqueta.mostrar_interiores(_mid.position)
 	var objetivo := ""
 	var pista := ""
 	match _fase:
 		Fase.PORTON:
-			objetivo = "Sube a la cancela y habla con el guardia."
+			objetivo = "Sube a la cancela y habla con Tipi y Collo."
 			if _cerca(_maqueta.guardia):
-				pista = "[E] Hablar con el guardia"
+				pista = "[E] Hablar con Tipi y Collo"
 		Fase.ESCOLTA:
-			objetivo = "Sigue al guardia hasta la Torre Verde."
+			objetivo = "Sigue a Tipi hasta la Torre Verde."
 		Fase.AUDIENCIA:
 			# 14/11: la audiencia es en el despacho (planta alta), así que dentro de la torre hay que decirle que suba.
 			if _interior == null:
@@ -238,7 +256,8 @@ func _physics_process(delta: float) -> void:
 	if _interior != null and _interior.torre and pista == "" and _en_planta_de("cofre_magico") and CofreMagico.cerca(get_tree(), _mid.position):
 		pista = "[E] Cofre mágico"
 	if _probar_agua:
-		pista += ("\n" if pista != "" else "") + TXT_PROBAR_AGUA      # debajo de la otra: junto al cofre siempre está también «Hablar con Marimanta»
+		var probar: String = TXT_PROBAR_AGUA if _pagina_del_agua < 0 else TXT_AGUA_ESCRITA % [_pagina_del_agua + 1, _pagina_del_agua + 1]
+		pista += ("\n" if pista != "" else "") + probar      # debajo de la otra: junto al cofre siempre está también «Hablar con Marimanta»
 	_objetivo.text = objetivo
 	_pista.text = pista
 	if Flags.i().tiene(ADMISION) and not Flags.i().tiene(COFRE_UNIFORME):
@@ -260,7 +279,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if _en_transicion:
+	if _en_transicion or _en_ceremonia():
 		return
 	if not evento.is_action_pressed("interactuar"):
 		return
@@ -304,7 +323,7 @@ func _interactuar() -> bool:
 				Flags.i().poner(PORTON_ABIERTO)
 				_maqueta.abrir_porton(true)      # la cancela se abre a la vista de Mid
 				_espera_cancela = ESPERA_CANCELA
-				_dialogo.text = "Guardia · La Maestre te espera. Ve detrás de mí."
+				_dialogo.text = "Tipi · La Maestre te espera. Ve detrás de mí."
 				return true
 		Fase.AUDIENCIA:
 			if _en_planta_de("marimanta") and _cerca(_maqueta.marimanta):
@@ -656,37 +675,61 @@ func _montar_fundido() -> void:
 	_fundido.hide()
 
 
+## Tipi y Collo flanquean la cancela por fuera, mirando a quien sube. Los mismos del portón del Bosque 02 (fraga_arte.guardian).
+func _montar_guardias() -> void:
+	var sitio := _maqueta.guardia.global_position
+	_guardia = FragaArte.guardian(self, "tipi", sitio + Vector3(-PUESTO_GUARDIAS, 0.0, PASO_DELANTE), PI + 0.18)
+	_collo = FragaArte.guardian(self, "collo", sitio + Vector3(PUESTO_GUARDIAS, 0.0, PASO_DELANTE), PI - 0.18)
+	_giro_tipi = _guardia.rotation.y
+	_tipi_anim = _guardia.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	_tipi_anim.get_animation(&"Walking").loop_mode = Animation.LOOP_LINEAR
+
+
+## Walking a la velocidad a la que se avanza de verdad (para no patinar); al parar, su espera con una transición corta.
+func _andar_tipi(en_marcha: bool) -> void:
+	var clip := &"Walking" if en_marcha else &"Espera_Tipi"
+	if _tipi_anim.assigned_animation != clip:
+		_tipi_anim.play(clip, 0.2, VEL_ESCOLTA / (ZANCADA_TIPI * _guardia.scale.x) if en_marcha else 1.0)
+
+
+func _mirar_tipi(hacia: Vector3) -> void:
+	if Vector2(hacia.x, hacia.z).length_squared() > 0.00001:
+		_giro_tipi = atan2(-hacia.x, -hacia.z)
+
+
+## Tipi llega al final: se para y se vuelve hacia Mid.
+func _fin_escolta(frase: String) -> void:
+	_fase = Fase.AUDIENCIA
+	_andar_tipi(false)
+	_mirar_tipi(_mid.position - _guardia.position)
+	_dialogo.text = frase
+
+
 func _avanzar_escolta(delta: float) -> void:
-	# 14/11: el guardia no echa a andar hasta que las hojas de la cancela se han apartado (si no, las atraviesa mientras giran).
+	# 14/11: no se echa a andar hasta que las hojas de la cancela se han apartado (si no, las atraviesa mientras giran).
 	if _espera_cancela > 0.0:
 		_espera_cancela -= delta
 		return
-	# El guardia espera si Mid se detiene o se desvía.
+	# Tipi espera si Mid se detiene o se desvía.
 	if _distancia_plana(_guardia.position, _mid.position) > 5.4:
-		_guardia.andar(false)
+		_andar_tipi(false)
 		return
 	var camino := _maqueta.escolta
-	var meta := (camino.get_child(_paso) as Node3D).global_position
-	# 14/11: la audiencia es DENTRO de la torre: el guardia se queda delante de la puerta y Mid entra sola.
+	# El primer tramo (paso 0) va al centro del vano: desde su puesto junto al poste no se entra en diagonal por la madera.
+	var meta := _maqueta.guardia.global_position if _paso == 0 else (camino.get_child(_paso - 1) as Node3D).global_position
+	# 14/11: la audiencia es DENTRO de la torre: Tipi se queda delante de la puerta y Mid entra sola.
 	if _puerta_torre != null and meta.z <= _puerta_torre.global_position.z + Terreno3D.casilla * 1.2:
-		_fase = Fase.AUDIENCIA
-		_guardia.andar(false)
-		_dialogo.text = "Guardia · La Maestre te espera dentro. Aquí termina mi camino."
+		_fin_escolta("Tipi · La Maestre te espera dentro. Aquí termina mi camino.")
 		return
-	var direccion := meta - _guardia.position
-	if Vector2(direccion.x, direccion.z).length_squared() > 0.00001:
-		_guardia.rotation.y = atan2(direccion.x, direccion.z)
-	_guardia.andar(true)
-	_guardia.position = _guardia.position.move_toward(meta, delta * 3.8)
+	_mirar_tipi(meta - _guardia.position)
+	_andar_tipi(true)
+	_guardia.position = _guardia.position.move_toward(meta, delta * VEL_ESCOLTA)
 	if not _guardia.position.is_equal_approx(meta):
 		return
 	_paso += 1
-	if _paso == camino.get_child_count() - 1:
-		_fase = Fase.AUDIENCIA
-		_guardia.andar(false)
-		_guardia.position = (camino.get_child(_paso) as Node3D).global_position
-		_dialogo.text = "Guardia · Aquí termina mi camino."
-
+	if _paso == camino.get_child_count():
+		_guardia.position = (camino.get_child(_paso - 1) as Node3D).global_position
+		_fin_escolta("Tipi · Aquí termina mi camino.")
 
 ## La audiencia (Monte-Sumicio.pptx, «La entrega» … «La nueva discípula»). Cada E avanza una línea; la última admite a Mid.
 const AUDIENCIA: Array = [
@@ -705,13 +748,13 @@ const AUDIENCIA: Array = [
 const ENCARGO: Array = [
 	"Marimanta · Por lo que dice tu grimorio, te faltan cuatro asignaturas para el Nivel I: Historia, Botánica y Herboristería, Orientación y Cuaderno de Campo, y Competencia Rúnica.",
 	"Marimanta · En Terra Fina te enseñaron a leer, a dibujar y a activar runas básicas, pero Pedro Chosco nunca te dejó hacer trabajo de campo en la Fraga.",
-	"Marimanta · Empieza por ahí. Baja a la Fraga y haz su mapa: con que cartografíes algo más de la mitad del bosque me basta. Junto a la subida, identifica una planta y registra una criatura. Luego vuelve. Es un trabajo opcional: tu camino es Gondemunde, pero a quien lo cumple le doy el tintero de un escriba.",
+	"Marimanta · Empieza por ahí. Baja a la Fraga y haz su mapa: con que cartografíes algo más de la mitad del bosque me basta. Junto a la subida, identifica una planta y registra una criatura. Luego vuelve. Es un trabajo opcional: tu camino es Gondemunde, pero a quien lo cumple le doy el tintero de un escriba y una hoja más para su libro.",
 	"Marimanta · Toma este cuaderno de campo. Se irá llenando conforme andes. (Se desbloquea el Mapa: tecla M.)",
 ]
 const RECORDATORIO := "Marimanta · El mapa de la Fraga, la planta y la criatura del sendero norte. Y nada de trampas: los mapas de la torre están prohibidos hasta el Nivel I."
 const ENTREGA: Array = [
 	"Marimanta · A ver ese cuaderno… El mapa de la Fraga, un helecho, un nido de mirlo. Limpio, para venir de Terra Fina.",
-	"Marimanta · Te lo has ganado. Toma este tintero de un escriba de la torre: con él te durará más la tinta.",
+	"Marimanta · Te lo has ganado. Toma este tintero de un escriba de la torre: con él te durará más la tinta. Y una hoja más para tu libro.",
 ]
 const COFRE_LEGENDARIO := preload("res://arte/piezas/cofre_legendario.tscn")
 var _cofre_agua: Cofre3D
@@ -837,7 +880,7 @@ func _marimanta_despues() -> void:
 			_parlamento = 0
 			Flags.i().poner(EncargoMarimanta.ENTREGADO)
 			EncargoMarimanta.sincronizar()
-			_dialogo.text += _dar_tintero()
+			_dialogo.text += _dar_tintero() + _dar_pagina()
 			Partida.autoguardar(get_tree(), "monte_sumicio_encargo_entregado")
 	elif Flags.i().tiene(EncargoMarimanta.ENTREGADO):
 		if not Flags.i().tiene(EncargoMarimanta.TINTERO):       # partida de antes de hoy: el tintero salía del cofre
@@ -879,8 +922,12 @@ func _ante_cofre_agua() -> bool:
 		and _distancia_plana(_mid.position, _nodo_cofre_agua.global_position) < 1.65
 
 
+func _en_ceremonia() -> bool:
+	return is_instance_valid(_ceremonia) and _ceremonia.activa
+
+
 func _abrir_cofre_agua() -> void:
-	if not _cofre_agua.abrir():
+	if _en_ceremonia() or _cofre_agua.estado_nombre() != &"cerrado":
 		return
 	# 22/12/2026 (Pablo: «el agua se obtenga en Monte Sumicio después del Canouro»): el cofre legendario da el SELLO DE AGUA, obligatorio para el camino de Gondemunde. El tintero que daba
 	# desde el 20/12 es ahora el premio del trabajo de campo (`_dar_tintero`). Primero el sello y luego la flag: un guardado entre las dos no deja el cofre abierto sin el agua.
@@ -892,14 +939,55 @@ func _abrir_cofre_agua() -> void:
 	var lanz := get_tree().get_first_node_in_group("spellcaster") as Lanzador3D
 	if lanz != null and not lanz.lanzado.is_connected(_al_lanzar):
 		lanz.lanzado.connect(_al_lanzar)
+	Partida.autoguardar(get_tree(), "monte_sumicio_agua")
+	# 31/12 (Pablo: «pulir el agua y como lo recibimos»): la ceremonia de los glifos, con el sello. Va DESPUÉS de dar el agua y guardar: cortarla a medias no deja el cofre abierto sin ella.
+	_pagina_del_agua = -1
+	_dialogo.text = ""
+	_pista.text = ""
+	var c := CeremoniaCofre3D.new()
+	c.name = "CeremoniaAgua"
+	c.sello = "agua"
+	c.calidad = "legendario"
+	c.camara_explicita = get_viewport().get_camera_3d()
+	add_child(c)
+	if c.iniciar(_nodo_cofre_agua, _cofre_agua, get_parent(), ""):
+		_ceremonia = c
+		_rotulos_ocultos = _sala_torre.find_children("*", "Label3D", true, false).filter(func(l: Node) -> bool: return (l as Label3D).visible)
+		for l in _rotulos_ocultos:
+			(l as Label3D).hide()
+		c.terminada.connect(_tras_el_agua, CONNECT_ONE_SHOT)
+	else:
+		c.queue_free()                  # otra ceremonia en marcha: el cofre se abre sin ella
+		_cofre_agua.abrir()
+		_tras_el_agua()
+
+
+func _tras_el_agua() -> void:
+	if is_instance_valid(_ceremonia):
+		_pagina_del_agua = _ceremonia.pagina_equipada
+		_posicion_en_torre = _mid.position
+		if _pagina_del_agua >= 0:
+			Partida.autoguardar(get_tree(), "monte_sumicio_agua")      # con la página ya escrita
+	_ceremonia = null
+	for l in _rotulos_ocultos:
+		if is_instance_valid(l):
+			(l as Label3D).show()
+	_rotulos_ocultos = []
 	# El motivo de ir a Gondemunde va aquí y no solo en el encargo, que es opcional: quien no lo pida también tiene que saber adónde va y por qué (es la frase de `HiloDemo.CAMINO_TEXTO`).
 	_dialogo.text = "Marimanta · El sello del agua. Ya está en tu libro: dibújalo como dibujas el fuego. Y la Historia se aprende donde ocurrió: ve a Gondemunde, por el camino al este de la cancela."
-	Partida.autoguardar(get_tree(), "monte_sumicio_agua")
 
 
 func _al_lanzar(elemento: String, _forma: String, _n: int) -> void:
 	if elemento == "agua":
 		_probar_agua = false
+
+
+## 31/12/2026: la página del trabajo de campo, con el tintero.
+func _dar_pagina() -> String:
+	if not EncargoMarimanta.dar_pagina():
+		return ""
+	PlayLog.event("pagina_entregada", {})
+	return "\n(Tu libro tiene una página más: tecla %d.)" % EncargoMarimanta.PAGINAS_CON_ENCARGO
 
 
 ## 22/12/2026: el tintero del trabajo de campo (opcional), que da Marimanta en mano. Devuelve lo que se añade al diálogo.
@@ -947,8 +1035,6 @@ func _figura(nombre: String, c: Vector2i, oficio: int, padre: Node3D = null) -> 
 	figura.oficio = oficio
 	if oficio == 3:
 		figura.estatura = 1.05
-	elif nombre == "Guardia":
-		figura.estatura = 1.16
 	var contenedor: Node = self if padre == null else padre
 	contenedor.add_child(figura)
 	figura.global_position = Maqueta.punto(c)

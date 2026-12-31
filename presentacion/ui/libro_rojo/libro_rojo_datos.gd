@@ -250,6 +250,7 @@ var _t_rechazo: float = -1.0                   ## 7/12: s desde que se rechazó 
 
 var _escritura: Dictionary = {}                ## {destino, simbolo, polis, t}
 
+var _t_pagina_nueva: float = -1.0              ## igual, para la pestaña de la página ganada (`EncargoMarimanta.PAGINA_NUEVA`)
 var _t_hueco_nuevo: float = -1.0               ## 0..T_HUECO_NUEVO mientras late el hueco nuevo (`CeremoniaCofre3D.FLAG_HUECO_NUEVO`)
 
 ## 21/12/2026, tanda 2.

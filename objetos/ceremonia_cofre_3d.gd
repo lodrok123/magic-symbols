@@ -80,6 +80,10 @@ const ENDEREZA := 0.35                           ## lo que se acerca su tinta a 
 const T_ACERCA := 0.55                           ## s que tarda la cámara en llegar a la página
 const PAGINA_EN_PANTALLA := 0.46                 ## parte del alto de la pantalla que ocupa la caja de la runa
 const T_OCIOSA := 20.0
+## El sello (31/12, agua de Monte Sumicio): es más pequeño que un glifo (va en el círculo del sello de la página), así que la cámara se acerca más y la tolerancia baja.
+const ESCALA_SELLO := 0.55                        ## lo que ocupa su trazo dentro de la caja de un glifo
+const TOLERANCIA_SELLO := 0.65                    ## factor de las tolerancias de la pluma
+const PAGINA_EN_PANTALLA_SELLO := 0.72
 const T_LIBRO_ABRE := 0.30 * RITMO               ## s que tarda el libro en abrirse tras el travelling (el vuelo empieza al acabar)
 const T_VUELO_RUNA := 0.40 * RITMO               ## s de vuelo de la runa hasta la página (libro + vuelo = 0,7 s tras el travelling)
 const T_ESCRITURA := 1.1 * RITMO                 ## s que tarda en escribirse la runa, trazo a trazo
@@ -192,6 +196,9 @@ var _resplandor: OmniLight3D = null
 var _polvo_ciclo := -1
 var _brillo: BrilloTapa3D = null                    ## la tira de luz de la tapa que lleva la anticipación (la de reposo del cofre se esconde y la apaga CofrePuzle)
 var _mid_final := Vector3.ZERO                      ## dónde acaba Mid (tras el empujón con la anticipación; si no, `_acercar_a`): lo usan la órbita, el libro y la restauración
+var sello := ""                                     ## id del elemento que da el cofre ("agua"): se escribe como un glifo, pero en el círculo del sello y con su tinta
+var _tol := 1.0
+var _tinta_sello := LibroCeremonia3D.ESCRITURA_TINTA
 var _guia: Array = []                                ## trazos del glifo en el orden en que se dibuja (vacío = sin datos: se funde como antes)
 var escritura := 0.0                                ## 0..1 lo escrito de la runa (las pruebas)
 var _pausa_fin := false
@@ -228,14 +235,25 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 	_tex = Sigils.GLYPHS.get(glifo) as Texture2D
 	if hueco > 0:
 		_tex = HuecoGrimorio.engarce()
+	elif not sello.is_empty():
+		_color = LaminaGlifo.color_de(sello)
+		_tinta_sello = _color.darkened(0.45)
+		_tex = load("res://art/ui/glyphs/%s.png" % sello) as Texture2D
+		_tol = TOLERANCIA_SELLO
 	elif glifo.is_empty():
 		_tex = Objetos.icono(objeto_presentado)
 	activa = true
 	saltable = modo_prueba or Flags.i().tiene(FLAG_VISTA)
 	_buscar()
-	_pausa_fin = (PAUSA_AL_FINAL and not glifo.is_empty()) or hueco > 0
+	_pausa_fin = (PAUSA_AL_FINAL and not (glifo.is_empty() and sello.is_empty())) or hueco > 0
 	if hueco > 0:
 		_guia = HuecoGrimorio.guia(hueco)
+	elif _pausa_fin and not sello.is_empty():
+		for linea: PackedVector2Array in TrazosRectos.guia_polilineas(TrazosRectos.texto_guia(sello, true)):
+			var chica := PackedVector2Array()
+			for p: Vector2 in linea:
+				chica.append(Vector2(0.5, 0.5) + (p - Vector2(0.5, 0.5)) * ESCALA_SELLO)
+			_guia.append(chica)
 	elif _pausa_fin:
 		var texto: String = TrazosRectos.texto_guia(glifo, false)
 		_guia = TrazosRectos.guia_polilineas(texto).duplicate() if texto != "" else []
@@ -315,6 +333,8 @@ func _buscar() -> void:
 		_tam0 = _cam.size
 		_h0 = _cam.h_offset
 		_v0 = _cam.v_offset
+	if not sello.is_empty() and _cam != null and _cam.environment != null:
+		_env = _cam.environment                       # un interior (la torre) lleva su ambiente en la cámara: es ese el que se oscurece
 	if _env != null:
 		_amb0 = _env.ambient_light_energy
 	if _sol != null:
@@ -381,7 +401,7 @@ func _crear_visuales() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = (Color(0.95, 0.65, 0.10) if _tex == null else Color.WHITE) if glifo.is_empty() else _color          # (el engarce trae sus colores: blanco)
+	mat.albedo_color = (Color(0.95, 0.65, 0.10) if _tex == null else Color.WHITE) if glifo.is_empty() and sello.is_empty() else _color          # (el engarce trae sus colores: blanco)
 	if _tex == null and glifo.is_empty() and objeto_presentado != "oro":
 		mat.albedo_color = Objetos.DATOS.get(objeto_presentado, {}).get("color", _color)
 	mat.albedo_texture = _tex
@@ -401,7 +421,7 @@ func _crear_visuales() -> void:
 	_nombre.font_size = 32
 	_nombre.pixel_size = 0.006
 	_nombre.modulate = _color
-	_nombre.text = Sigils.nombre_visible(glifo) if not glifo.is_empty() else Objetos.nombre(objeto_presentado)
+	_nombre.text = Sigils.nombre_visible(glifo) if not glifo.is_empty() else ("Sello del " + sello if not sello.is_empty() else Objetos.nombre(objeto_presentado))
 	_visuales.add_child(_nombre)
 	_nombre.global_position = _alto + Vector3.UP * 0.55
 	_nombre.visible = false
@@ -421,7 +441,7 @@ func _crear_visuales() -> void:
 
 ## ¿Sale el grimorio? El glifo se escribe en él; el engarce encaja en él.
 func _con_libro() -> bool:
-	return not glifo.is_empty() or hueco > 0
+	return not glifo.is_empty() or not sello.is_empty() or hueco > 0
 
 
 ## Duración del travelling: con la anticipación B2 (flujo del cofre legendario) lleva RITMO; el resto de ceremonias, la de siempre.
@@ -547,6 +567,8 @@ func _process(delta: float) -> void:
 			Sfx.play(cofre, "libro_abre")
 		if hueco > 0:
 			_dibujar_hueco(abre_libro + T_LIBRO_ABRE, escribe_fin)
+		elif not sello.is_empty():
+			_libro.lamina("circulo_sello", HuecoGrimorio.circulo_sello(), Vector2(0.5, 0.5), 1.0, 1.0)
 		if _evento("vuelo", vuelo):
 			fase = "vuelo"
 		if t >= vuelo:
@@ -575,7 +597,7 @@ func _process(delta: float) -> void:
 						fase = "dibujo"
 					tinta_v = 0.0
 					_runa.visible = false
-					_libro.escribir(_mios, 1.0, _color, false)
+					_escribir_en_pagina(_mios, 1.0, false)
 					_libro.puntear(_guia, 1.0 if dibujo == "dibujando" else 1.0 - smoothstep(escribe_fin, escribe_fin + T_DESTELLO, t))
 					if dibujo == "dibujando":
 						_libro.marcar(_punto_guia(_trazo_i, _trazo_s), _color, 1.15 + 0.35 * sin(_t_dibujo * 6.0))
@@ -585,15 +607,16 @@ func _process(delta: float) -> void:
 					# escritura trazo a trazo: la tinta sigue el orden del trazo; al acabar se funde con el glifo pintado durante el destello
 					tinta_v = smoothstep(escribe_fin, escribe_fin + T_DESTELLO, t)
 					_runa.visible = false
-					_libro.escribir(_guia, escritura, _color, not efectos_reducidos)
-					if tinta_v >= 1.0:
+					_escribir_en_pagina(_guia, escritura, not efectos_reducidos)
+					if tinta_v >= 1.0 and sello.is_empty():           # el sello no tiene runa pintada en la que fundirse: se queda la tinta
 						_libro.borrar_escritura()
 					if not efectos_reducidos:
 						_libro.destello(clampf((t - escribe_fin) / T_DESTELLO, 0.0, 1.0) if t >= escribe_fin else 0.0, _color)
 				else:
 					_runa.visible = tinta_v < 1.0
 					(_runa.material_override as StandardMaterial3D).albedo_color.a = 1.0 - tinta_v
-				_libro.inscribir(_tex, tinta_v)
+				if sello.is_empty():
+					_libro.inscribir(_tex, tinta_v)
 				_nombre.global_position = _libro.global_position + Vector3.UP * 0.65
 		if _evento("inscribir", inscribe):
 			Sfx.play(cofre, "pulso_resonante")
@@ -962,6 +985,14 @@ func _escala_final() -> float:
 	return 0.45 * ESCALA_LIBRO * LibroCeremonia3D.ESCRITURA_LADO / 0.26
 
 
+## La tinta de la página: la de siempre para los glifos; el sello, con su color y algo más fina (es más pequeño).
+func _escribir_en_pagina(trazos: Array, progreso: float, con_punta: bool) -> void:
+	if sello.is_empty():
+		_libro.escribir(trazos, progreso, _color, con_punta)
+	else:
+		_libro.escribir(trazos, progreso, _color, con_punta, LibroCeremonia3D.ESCRITURA_GROSOR * 0.75, _tinta_sello)
+
+
 func _confirmar() -> void:
 	if _confirmada:
 		return
@@ -973,6 +1004,10 @@ func _confirmar() -> void:
 		if glifo_nuevo:
 			pagina_equipada = _equipar()
 			_guardar_letra()
+	elif not modo_prueba and not sello.is_empty() and _lanz != null and _lanz.has_method("equipar_sello_nuevo"):
+		# El elemento ya lo ha dado quien abre el cofre (antes del espectáculo): aquí solo se deja escrito en una página libre.
+		pagina_equipada = int(_lanz.call("equipar_sello_nuevo", sello))
+		_guardar_letra()
 	if not glifo.is_empty():
 		glifo_escrito.emit()
 	recompensa_lista.emit()
@@ -1013,6 +1048,10 @@ func _finalizar() -> void:
 		if is_instance_valid(_lanz):
 			AvisoObjeto.mostrar_texto(_lanz, "Runa inscrita: " + Sigils.nombre_visible(glifo), calidad, "glifo:" + glifo)
 		_mostrar_pista()
+	elif not modo_prueba and not sello.is_empty():
+		Flags.i().poner(FLAG_VISTA)
+		if is_instance_valid(_lanz):
+			AvisoObjeto.mostrar_texto(_lanz, "Sello del " + sello + " inscrito" + (" (página %d)" % (pagina_equipada + 1) if pagina_equipada >= 0 else ""), calidad, "")
 	elif not modo_prueba and hueco > 0:
 		Flags.i().poner(FLAG_VISTA)
 		Flags.i().poner(FLAG_HUECO_NUEVO)
@@ -1118,7 +1157,7 @@ func _esperar_confirmacion() -> void:
 	esperando_input = true
 	fase = "presentacion"
 	if _con_libro():
-		_lamina = LaminaGlifo.mostrar_hueco(self, hueco) if hueco > 0 else LaminaGlifo.mostrar(self, glifo, true, false)      # la ficha de la runa (23/11): trae su propio nombre, así que se oculta el rótulo 3D
+		_lamina = LaminaGlifo.mostrar_hueco(self, hueco) if hueco > 0 else LaminaGlifo.mostrar(self, glifo if sello.is_empty() else sello, true, false)      # la ficha de la runa (23/11): trae su propio nombre, así que se oculta el rótulo 3D
 		var zona_libro: Rect2 = _rect_libro_pantalla()
 		if zona_libro.has_area():
 			_lamina.dejar_libre(zona_libro)                         # 7/12: la lámina centrada tapaba el libro con la runa recién escrita: se aparta y no lo oscurece
@@ -1160,6 +1199,8 @@ func _preparar_travelling() -> void:
 	cine.far = _cam.far
 	cine.keep_aspect = _cam.keep_aspect
 	cine.cull_mask = _cam.cull_mask
+	if not sello.is_empty():
+		cine.environment = _cam.environment
 	_visuales.add_child(cine)
 	cine.global_transform = _cam_inicio
 	cine.h_offset = _h0
@@ -1201,7 +1242,7 @@ func _actualizar_travelling(sale: float, fin: float) -> void:
 	_cam.v_offset = lerpf(_v0, 0.0, k * (1.0 - regreso))
 	if _acerca > 0.0 and _libro != null and is_instance_valid(_libro.pagina):
 		# Solo se traslada (el libro toma su giro de la cámara): la página al centro, a la distancia que da PAGINA_EN_PANTALLA.
-		var alto: float = LibroCeremonia3D.ESCRITURA_LADO * ESCALA_LIBRO / PAGINA_EN_PANTALLA
+		var alto: float = LibroCeremonia3D.ESCRITURA_LADO * ESCALA_LIBRO / (PAGINA_EN_PANTALLA if sello.is_empty() else PAGINA_EN_PANTALLA_SELLO)
 		var dist: float = alto * 0.5 / tan(deg_to_rad(_cam.fov * 0.5)) if _cam.projection == Camera3D.PROJECTION_PERSPECTIVE else 2.0
 		var sobre: Vector3 = _libro.pagina.global_position + _cam.global_basis.z.normalized() * dist
 		_cam.global_position = _cam.global_position.lerp(sobre, _acerca)
@@ -1295,14 +1336,14 @@ func _repasar(p: Vector2) -> void:
 		_elegir_trazo(p)
 	var linea: PackedVector2Array = _guia[_trazo_i]
 	var largo: float = LibroCeremonia3D.longitud_guia([linea])
-	if _trazo_s < 0.15 and linea[0].distance_to(linea[linea.size() - 1]) < 0.15 and _cerca_desde(p, linea, true) < _cerca_desde(p, linea, false) - 0.04:
+	if _trazo_s < 0.15 * _tol and linea[0].distance_to(linea[linea.size() - 1]) < 0.15 * _tol and _cerca_desde(p, linea, true) < _cerca_desde(p, linea, false) - 0.04 * _tol:
 		linea.reverse()                                  # una runa cerrada (las dos puntas juntas) y ha tirado para el otro lado
 		_guia[_trazo_i] = linea
 		_trazo_s = 0.0
 	var mejor: float = -1.0
-	var d_mejor: float = TOLERANCIA
+	var d_mejor: float = TOLERANCIA * _tol
 	var s: float = _trazo_s
-	while s <= minf(_trazo_s + (VENTANA_AVANCE if not mio.is_empty() else 0.06), largo) + 0.0001:
+	while s <= minf(_trazo_s + (VENTANA_AVANCE if not mio.is_empty() else 0.06) * _tol, largo) + 0.0001:
 		var d: float = p.distance_to(_punto_guia(_trazo_i, s))
 		if d < d_mejor:
 			d_mejor = d
@@ -1317,7 +1358,7 @@ func _repasar(p: Vector2) -> void:
 	if mio.is_empty() or mio[mio.size() - 1].distance_to(puesto) > 0.016:
 		mio.append(puesto)
 		_mios[_trazo_i] = mio
-	if _trazo_s >= largo - 0.05:
+	if _trazo_s >= largo - 0.05 * _tol:
 		_trazo_i += 1
 		_trazo_s = 0.0
 		Sfx.play(cofre, "trazo")
@@ -1340,7 +1381,7 @@ func _elegir_trazo(p: Vector2) -> void:
 				mejor = d
 				cual = j
 				vuelta = fin_l
-	if mejor > TOLERANCIA:
+	if mejor > TOLERANCIA * _tol:
 		return
 	var elegida: PackedVector2Array = _guia[cual]
 	_guia[cual] = _guia[_trazo_i]
@@ -1360,7 +1401,7 @@ func _cerca_desde(p: Vector2, linea: PackedVector2Array, del_final: bool) -> flo
 	for j in range(1, l.size()):
 		menor = minf(menor, p.distance_to(Geometry2D.get_closest_point_to_segment(p, l[j - 1], l[j])))
 		s += l[j].distance_to(l[j - 1])
-		if s > VENTANA_AVANCE:
+		if s > VENTANA_AVANCE * _tol:
 			break
 	return menor
 
@@ -1382,10 +1423,15 @@ func _guardar_letra() -> void:
 	if dibujo != "suyo" or pagina_equipada < 0 or not (_lanz is Grimorio):
 		return
 	var g := _lanz as Grimorio
+	var suyos: Array = TintaViva.a_numeros(TintaViva.normalizar(_mios.filter(func(t2: PackedVector2Array) -> bool: return t2.size() >= 2)))
+	if not sello.is_empty():
+		if g.page == pagina_equipada:
+			g.poner_letra("sello", sello, suyos)
+		return
 	for comp in (g.pages[pagina_equipada]["components"] as Array):
 		for s in (comp["sigils"] as Array):
 			if Sigils.repertorio_de(String(s)) == Sigils.repertorio_de(glifo) and g.page == pagina_equipada:
-				g.poner_letra(Grimorio.clave_letra(comp["direction"]), String(s), TintaViva.a_numeros(TintaViva.normalizar(_mios.filter(func(t2: PackedVector2Array) -> bool: return t2.size() >= 2))))
+				g.poner_letra(Grimorio.clave_letra(comp["direction"]), String(s), suyos)
 
 
 ## Espiral en coordenadas polares: el centro es el personaje, no la cámara.

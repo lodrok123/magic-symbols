@@ -114,7 +114,7 @@ func _cinta(a: Vector3, b: Vector3, ancho: float, c_a: Color, c_b: Color) -> voi
 
 
 ## Dibuja la parte `progreso` (0..1) del recorrido: tinta detrás y, si `con_punta`, una punta luminosa de `color` con estela. Devuelve la posición de la punta (en mundo).
-func escribir(guia: Array, progreso: float, color: Color, con_punta: bool, grosor: float = ESCRITURA_GROSOR) -> Vector3:
+func escribir(guia: Array, progreso: float, color: Color, con_punta: bool, grosor: float = ESCRITURA_GROSOR, tinta: Color = ESCRITURA_TINTA) -> Vector3:
 	if pagina == null or guia.is_empty():
 		return Vector3.ZERO
 	if _tinta == null:
@@ -158,7 +158,7 @@ func escribir(guia: Array, progreso: float, color: Color, con_punta: bool, groso
 			var f: float = clampf((hasta - recorrido) / maxf(largo, 0.0001), 0.0, 1.0)
 			var a: Vector3 = _pto(linea[j - 1])
 			var b: Vector3 = a.lerp(_pto(linea[j]), f)
-			_cinta(a, b, grosor, ESCRITURA_TINTA, ESCRITURA_TINTA)
+			_cinta(a, b, grosor, tinta, tinta)
 			if con_punta and hasta - recorrido < estela + largo:
 				brillos.append([a, b, recorrido, largo * f])
 			punta_pos = b

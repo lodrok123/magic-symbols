@@ -368,13 +368,13 @@ func _escenario() -> void:
 	Repertoire.max_pages = max_antes
 	Repertoire.tope_paginas = tope_antes
 
-	# La ruta de la demo: 3 páginas hasta antes del Monte y 4 desde Monte Sumicio; una hoja de grimorio no adelanta la cuarta.
+	# La ruta de la demo: 3 páginas; la cuarta es el premio del encargo de Marimanta (31/12). Una hoja de grimorio no la adelanta.
 	var paginas_ruta: Array = []
 	for t in [Niveles.RUTA_DEMO[0][0]] + Niveles.RUTA_DEMO.map(func(tramo: Variant) -> String: return String(tramo[2]).get_slice(Niveles.SEPARADOR, 0)):
 		paginas_ruta.append(int(Lanzador3D.progresion(Lanzador3D.PREFIJO_RUTA + String(t))["paginas"]))
-	_ok("P7 la ruta de la demo: 3 páginas hasta el Monte y 4 desde él", paginas_ruta == [3, 3, 3, 3, 3, 3, 3, 4, 4, 4], str(paginas_ruta))
+	_ok("P7 la ruta de la demo da 3 páginas en todos sus niveles", paginas_ruta.all(func(n: int) -> bool: return n == 3), str(paginas_ruta))
 	var subniveles: Array = Niveles.SUBNIVELES.keys().map(func(n: Variant) -> int: return int(Lanzador3D.progresion(Lanzador3D.PREFIJO_RUTA + String(n))["paginas"]))
-	_ok("P7 y 4 en los subniveles de Gondemunde", subniveles.size() > 0 and subniveles.all(func(n: int) -> bool: return n == 4), str(subniveles))
+	_ok("P7 y 3 en los subniveles de Gondemunde", subniveles.size() > 0 and subniveles.all(func(n: int) -> bool: return n == 3), str(subniveles))
 	# Al volver atrás, una cuarta página ya escrita no desaparece.
 	Repertoire.max_pages = 4
 	Repertoire.tope_paginas = 0
@@ -394,7 +394,12 @@ func _escenario() -> void:
 	Repertoire.max_pages += 1                    # lo que hace una hoja de grimorio (`Mejoras._sumar("max_pages")`)
 	_ok("P7 en la ruta, una hoja de grimorio no adelanta la cuarta página", Repertoire.pages_available(Grimorio.PAGES) == 3, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
 	Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + "MonteSumicio")
-	_ok("P7 en Monte Sumicio hay 4", Repertoire.pages_available(Grimorio.PAGES) == 4, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
+	_ok("P7 en Monte Sumicio sin el encargo hay 3", Repertoire.pages_available(Grimorio.PAGES) == 3, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
+	Flags.i().poner(EncargoMarimanta.CUARTA_PAGINA)
+	for nivel in ["MonteSumicio", "BosqueProto02", "Ruinas_01", "GondCasas"]:
+		Lanzador3D.aplicar_progresion(Lanzador3D.PREFIJO_RUTA + nivel)
+		_ok("P7 con el encargo entregado hay 4 en " + nivel, Repertoire.pages_available(Grimorio.PAGES) == 4, "%d páginas" % Repertoire.pages_available(Grimorio.PAGES))
+	Flags.i().quitar(EncargoMarimanta.CUARTA_PAGINA)
 	Lanzador3D.aplicar_progresion("todo")
 	Repertoire.max_pages = 9
 	_ok("P7 fuera de la ruta las hojas suman hasta el tope del libro", Repertoire.tope_paginas == 0 and Repertoire.pages_available(Grimorio.PAGES) == 9)

@@ -1227,6 +1227,35 @@ func quitar_glifo_hueco(i: int) -> bool:
 	return false
 
 
+## 31/12: el sello ganado en un cofre queda escrito en la primera página LIBRE (sin nada escrito por ella) y esa página queda seleccionada. Nunca pisa una página suya.
+## Devuelve el índice, o -1 si no hay ninguna libre (no se toca nada).
+func equipar_sello_nuevo(id: String) -> int:
+	if not GESTURE_TO_RUNE.has(id) or not Repertoire.element_active(id):
+		return -1
+	for k in range(mini(PAGES, mini(pages.size(), Repertoire.pages_available(PAGES)))):
+		if not pagina_libre(k):
+			continue
+		select_page(k)
+		if page != k:
+			continue
+		_poner_sello(GESTURE_TO_RUNE[id], 1.0)
+		_actualizar_resumen(k)
+		return k
+	return -1
+
+
+## ¿No hay en esta página nada escrito: ni sello, ni glifos, ni réplica, ni nombre puesto por ella?
+func pagina_libre(k: int) -> bool:
+	var p: Dictionary = pages[k]
+	if p["element"] != Runes.Type.NONE or p.get("element2", Runes.Type.NONE) != Runes.Type.NONE or bool(p.get("nombre_propio", false)):
+		return false
+	for c in (p["components"] as Array):
+		if not (c["sigils"] as Array).is_empty():
+			return false
+	var hijo: Variant = p.get("hijo")                     # (las `letras` sueltas no se ven sin su símbolo: no cuentan)
+	return not (hijo is Dictionary and (String((hijo as Dictionary).get("elemento", "")) != "" or ((hijo as Dictionary).get("glifos", []) as Array).any(func(g): return String(g) != "")))
+
+
 ## H6 (23/11, «como Zelda»): el glifo que se ACABA de conseguir se deja escrito en una página, listo para usar, y esa página queda seleccionada. Devuelve el índice de la página o -1.
 ## Primero busca una página SIN glifos (vacía o solo con sello) y le escribe sello + este glifo solo (el sello de la página, o el de la activa, o el primero que se tenga). Si no hay, elige la ACTIVA si tiene sello y un hueco libre; si no, la primera página (entre las que tienes) con sello y hueco libre. Va por `add_sigil`, el mismo camino que el trazo del libro,
 ## así que respeta el presupuesto de glifos por página (`Repertoire.max_sigils_per_page`), los huecos del libro activo, el nombre automático (H16) y el guardado (`volcar_paginas`).

@@ -35,6 +35,32 @@ static func luz(p: Node3D, color: String, h: float, alcance: float) -> void:
 	l.light_energy = 1.5
 	p.add_child(l)
 
+## Tipi o Collo (`tipo` en minúsculas), con su talla, su espera en bucle y su rótulo, colgado de `p`. Lo usan el portón del Bosque 02 y la
+## cancela de Monte Sumicio (31/12/2026). El modelo mira a −Z.
+static func guardian(p: Node, tipo: String, pos: Vector3, giro: float) -> Node3D:
+	var es_tipi := tipo == "tipi"
+	var escena := load("res://arte/porton_fraga/tipi.glb" if es_tipi else "res://arte/porton_fraga/collo.glb") as PackedScene
+	var guardia := escena.instantiate() as Node3D
+	guardia.name = tipo.capitalize()
+	# La coronilla de Collo queda a la altura del pecho de Mid, bajo el gorro.
+	guardia.scale = Vector3.ONE * (.76 if es_tipi else .75)
+	guardia.rotation.y = giro
+	guardia.position = pos
+	p.add_child(guardia)
+	var animador := guardia.find_children("*","AnimationPlayer",true,false)[0] as AnimationPlayer
+	var espera: StringName = &"Espera_Tipi" if es_tipi else &"Espera_Collo"
+	animador.get_animation(espera).loop_mode = Animation.LOOP_LINEAR
+	animador.play(espera)
+	var rotulo := Label3D.new()
+	rotulo.name = "Nombre"
+	rotulo.text = tipo.capitalize()
+	rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	rotulo.pixel_size = .006 / guardia.scale.x
+	rotulo.position.y = 1.61 if es_tipi else 1.26
+	guardia.add_child(rotulo)
+	return guardia
+
+
 static func montar(p: Node3D, tipo: String) -> void:
 	var madera := "68462e"
 	var piedra := "827e67"
@@ -90,26 +116,8 @@ static func montar(p: Node3D, tipo: String) -> void:
 				parte(p,"bola",Vector3(dx,.9,.29),Vector3(.063,.43+dx,.033),"b82e18")
 		"tipi","collo":
 			var es_tipi := tipo == "tipi"
-			var escena := load("res://arte/porton_fraga/tipi.glb" if es_tipi else "res://arte/porton_fraga/collo.glb") as PackedScene
-			var guardia := escena.instantiate() as Node3D
-			guardia.name = tipo.capitalize()
-			# La coronilla de Collo queda a la altura del pecho de Mid, bajo el gorro.
-			guardia.scale = Vector3.ONE * (.76 if es_tipi else .75)
-			guardia.rotation.y = PI + (.18 if es_tipi else -.04)
 			# Ambos flanquean el camino sin desplazar el punto de interacción del peaje.
-			guardia.position = Vector3(-.84,0,1.08) if es_tipi else Vector3(-1.46,0,-1.22)
-			p.add_child(guardia)
-			var animador := guardia.find_children("*","AnimationPlayer",true,false)[0] as AnimationPlayer
-			var espera: StringName = &"Espera_Tipi" if es_tipi else &"Espera_Collo"
-			animador.get_animation(espera).loop_mode = Animation.LOOP_LINEAR
-			animador.play(espera)
-			var rotulo := Label3D.new()
-			rotulo.name = "Nombre"
-			rotulo.text = tipo.capitalize()
-			rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			rotulo.pixel_size = .006 / guardia.scale.x
-			rotulo.position.y = 1.61 if es_tipi else 1.26
-			guardia.add_child(rotulo)
+			guardian(p, tipo, Vector3(-.84,0,1.08) if es_tipi else Vector3(-1.46,0,-1.22), PI + (.18 if es_tipi else -.04))
 		"viajero":
 			parte(p,"cono",Vector3(0,.79,0),Vector3(1.02,1.65,.91),"425f55")
 			parte(p,"bola",Vector3(0,1.55,.04),Vector3(.68,.75,.66),"d39e71")

@@ -1,0 +1,186 @@
+{
+ "titulo": "La secuencia de Marimanta: del sello del agua a la cuarta página",
+ "nota": "Cuatro momentos, en orden. Sustituyen a «coger el sello y marcharse». Plano de arriba en casillas; esquema, no el aspecto final. Las frases son propuestas. Lo rechazado no se monta.",
+ "fecha": "2026-12-31",
+ "puzles": [
+  {
+   "id": "apagar",
+   "titulo": "1 · Apagar: tres lumbres y un tintero",
+   "nivel": "Monte Sumicio, al salir de la torre",
+   "etapa": "sumicio",
+   "filas": [
+    "####P####",
+    "#.......#",
+    "#..FFF..#",
+    "#.......#",
+    "#.M.J...#",
+    "#.......#",
+    "####.####"
+   ],
+   "leyenda": {
+    "P": {"color": "#967854", "texto": "puerta de la torre", "paso": "si"},
+    "M": {"color": "#8a4a5c", "icono": "M", "texto": "Marimanta mira y espera", "paso": "no"},
+    "F": {"color": "#e08a3c", "icono": "fuego", "texto": "lumbre encendida", "paso": "no"}
+   },
+   "textos": [
+    ["Qué pasa", ["Marimanta baja con Mid.", "«Tres lumbres y un solo tintero.", "Apágalas.»"]],
+    ["Qué enseña", ["El agua apaga, y la forma", "decide cuántas alcanza."]],
+    ["Al acabar", ["Echa a andar hacia el corral."]]
+   ],
+   "flechas": [
+    {"de": [4, 4], "a": [3, 2], "color": "azul", "que": "una flecha a cada una"},
+    {"de": [4, 4], "a": [5, 2], "color": "azul", "que": "o de una pasada"}
+   ],
+   "objetivo": "Estrenar el agua en algo que Mid ya entiende: el fuego.",
+   "antes": "Tres lumbres encendidas en fila delante de la torre.",
+   "solucion": "Apagar las tres, juntas o de una en una.",
+   "fallo": "Las que no alcanza siguen ardiendo: pide más ancho, barrer o más tiros.",
+   "soluciones": [
+    {"sello": "agua", "glifos": ["flecha"], "como": "Tres flechas, una por lumbre."},
+    {"sello": "agua", "glifos": ["muro", "muro", "muro"], "como": "Un muro ancho delante de las tres."},
+    {"sello": "agua", "glifos": ["haz"], "como": "Haz mantenido, barriendo de lado a lado."}
+   ],
+   "analisis": {
+    "existe": "Las lumbres son braseros. Medido: las tres soluciones apagan las tres.",
+    "falta": "Marimanta fuera de la torre: que ande, espere y hable en cada parada.",
+    "riesgo": "Es fácil a propósito. Si se alarga con texto, cansa.",
+    "mejora": "Que Marimanta comente distinto si lo hace con un solo hechizo.",
+    "coste": "medio",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "llenar",
+   "titulo": "2 · Llenar: el abrevadero seco",
+   "nivel": "Monte Sumicio, corral grande",
+   "etapa": "sumicio",
+   "filas": [
+    "#########",
+    "#xx...xx#",
+    "#x.V.V.x#",
+    "#xxxAxxx#",
+    "#.......#",
+    "#.M.J...#",
+    "###...###"
+   ],
+   "leyenda": {
+    "x": {"color": "#7a5a3a", "texto": "cerca del corral", "paso": "no"},
+    "V": {"color": "#6f7f4f", "icono": "V", "texto": "jabalí manso y cerdo", "paso": "no"},
+    "A": {"color": "#5f8f9f", "icono": "agua", "texto": "abrevadero, se llena desde fuera", "paso": "no"},
+    "M": {"color": "#8a4a5c", "icono": "M", "texto": "Marimanta", "paso": "no"}
+   },
+   "textos": [
+    ["Qué pasa", ["Los animales rondan el", "abrevadero vacío. Marimanta", "se apoya en la cerca."]],
+    ["Qué enseña", ["El agua se queda donde cae", "y se acumula: importa la", "cantidad, no la puntería."]],
+    ["Al acabar", ["Sube el agua y beben."]]
+   ],
+   "flechas": [
+    {"de": [4, 5], "a": [4, 3], "color": "azul", "que": "agua hasta la marca"}
+   ],
+   "objetivo": "Que el agua sirva para algo más que apagar.",
+   "antes": "Un abrevadero seco en la línea de la cerca, con dos animales esperando.",
+   "solucion": "Echar agua hasta que rebose.",
+   "fallo": "Con un solo golpe se ve un poco de agua en el fondo: hace falta más.",
+   "soluciones": [
+    {"sello": "agua", "glifos": ["haz"], "como": "Haz mantenido: lo llena de una vez."},
+    {"sello": "agua", "glifos": ["flecha"], "como": "Varias flechas."},
+    {"sello": "agua", "glifos": [], "como": "Varios toques desde la cerca."}
+   ],
+   "analisis": {
+    "existe": "El corral, el jabalí manso y el cerdo. El cubo que se llena por golpes o con el haz ya funciona en otros puzles.",
+    "falta": "El abrevadero que se llena (hoy es solo decorado, tras la cerca) y que los animales vayan a beber. Sin medir.",
+    "riesgo": "Hay que andar hasta el sureste del pueblo: es el rodeo más largo de la secuencia.",
+    "mejora": "Si el paseo se hace largo, un pilón a mitad de la escalinata.",
+    "coste": "medio",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "partir",
+   "titulo": "3 · Fuego y agua: la piedra del camino",
+   "nivel": "Monte Sumicio, camino de Gondemunde",
+   "etapa": "sumicio",
+   "filas": [
+    "#########",
+    "###...###",
+    "###...###",
+    "####K####",
+    "###...###",
+    "#.M.J...#",
+    "#.......#"
+   ],
+   "leyenda": {
+    "K": {"color": "#7d7f86", "icono": "k", "texto": "peña que corta el camino", "paso": "abrible"},
+    "M": {"color": "#8a4a5c", "icono": "M", "texto": "Marimanta", "paso": "no"}
+   },
+   "textos": [
+    ["Qué pasa", ["Una peña corta el camino.", "«Con lo que ya sabías y con", "lo que has aprendido hoy.»"]],
+    ["Qué enseña", ["Dos elementos hacen juntos", "lo que ninguno hace solo."]],
+    ["Al acabar", ["Se abre el camino.", "Marimanta se despide y", "ofrece el trabajo de campo."]]
+   ],
+   "flechas": [
+    {"de": [4, 5], "a": [4, 3], "color": "naranja", "que": "1: fuego, se pone al rojo"},
+    {"de": [5, 5], "a": [4.4, 3], "color": "azul", "que": "2: agua, se parte"}
+   ],
+   "objetivo": "Cerrar la lección usando el fuego y el agua a la vez, camino de Gondemunde.",
+   "antes": "El camino de Gondemunde cortado por una peña.",
+   "solucion": "Calentarla con fuego y echarle agua antes de que se enfríe.",
+   "fallo": "Con fuego solo se pone al rojo y se enfría a la vista: invita a probar el agua a tiempo.",
+   "soluciones": [
+    {"pasos": [{"sello": "fuego", "glifos": ["flecha"], "como": "Flecha de fuego"}, {"sello": "agua", "glifos": ["flecha"], "como": "flecha de agua"}]},
+    {"pasos": [{"sello": "fuego", "glifos": ["haz"], "como": "Haz de fuego"}, {"sello": "agua", "glifos": ["haz"], "como": "haz de agua"}]},
+    {"pasos": [{"sello": "fuego", "glifos": ["haz"], "como": "Haz de fuego"}, {"sello": "agua", "glifos": ["flecha"], "como": "flecha de agua"}]}
+   ],
+   "analisis": {
+    "existe": "La peña que se pone al rojo 8 s y se parte con agua. Medido: valen flechas, haces y mezclarlos.",
+    "falta": "Ponerla en el camino, y que también la partan el toque y el muro: hoy no le hacen nada, y de cerca parecería un fallo.",
+    "riesgo": "Corta el camino principal, así que no puede fallar nunca. Con fuego y agua en el libro siempre tiene salida.",
+    "mejora": "Que se oiga crujir mientras está al rojo.",
+    "coste": "medio",
+    "recomendacion": "aceptar"
+   }
+  },
+  {
+   "id": "la_hoja",
+   "titulo": "4 · Opcional: la hoja cosida (cuarta página)",
+   "nivel": "Despacho de Marimanta, al volver con el trabajo de campo",
+   "etapa": "sumicio",
+   "filas": [
+    "#########",
+    "#..DDD..#",
+    "#...M...#",
+    "#.......#",
+    "#...J...#",
+    "#.......#",
+    "####.####"
+   ],
+   "leyenda": {
+    "D": {"color": "#8b6b45", "texto": "mesa con el cuaderno abierto", "paso": "no"},
+    "M": {"color": "#8a4a5c", "icono": "M", "texto": "Marimanta", "paso": "no"}
+   },
+   "textos": [
+    ["Qué pasa", ["1. Mid deja el cuaderno.", "2. Salen el mapa, la planta", "y la criatura que ha apuntado.", "3. Marimanta cose una hoja."]],
+    ["Qué se ve", ["El libro se abre, la hoja", "nueva encaja y late la", "pestaña 4."]],
+    ["Al acabar", ["Página 4 y el tintero."]]
+   ],
+   "flechas": [
+    {"de": [4, 4], "a": [4, 1], "color": "verde", "que": "entrega el cuaderno"}
+   ],
+   "objetivo": "Que el premio del encargo se vea, en vez de leerse en una frase.",
+   "antes": "Hoy Marimanta lo da con una línea de diálogo.",
+   "solucion": "Entregar el trabajo de campo, que es opcional.",
+   "fallo": "Si falta algo, señala el hueco en blanco del cuaderno.",
+   "soluciones": [
+    {"sin_hechizo": true, "como": "Hablar con Marimanta con el mapa, la planta y la criatura apuntados."}
+   ],
+   "analisis": {
+    "existe": "El encargo, el premio y la pestaña que late. La ceremonia del libro, que se reutiliza.",
+    "falta": "La hoja que se cose y enseñar en la mesa lo que ha apuntado.",
+    "riesgo": "No es un puzle: es una escena de unos 12 segundos, saltable.",
+    "mejora": "Que la hoja nueva traiga dibujada la planta que encontró.",
+    "coste": "medio",
+    "recomendacion": "aceptar"
+   }
+  }
+ ]
+}

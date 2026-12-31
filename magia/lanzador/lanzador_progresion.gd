@@ -52,12 +52,11 @@ static func aplicar_progresion(nombre: String) -> String:
 	var clave: String = nombre if ruta or PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
 	var p: Dictionary = progresion(clave)
 	Repertoire.max_pages = int(p["paginas"])
-	# 29/12/2026: en la ruta de la demo las páginas las decide la ruta (`Niveles.HECHIZOS_RUTA`): 3 y, cerca del final, 4. Una hoja de grimorio no adelanta la cuarta
+	# 29/12/2026: en la ruta de la demo las páginas las decide la ruta (`Niveles.HECHIZOS_RUTA`): 3, y 4 con el encargo de Marimanta. Una hoja de grimorio no adelanta la cuarta
 	# (`Repertoire.tope_paginas`); fuera de la ruta las hojas suman hasta el tope del libro, como dice su tabla.
-	# 31/12: se puede VOLVER a un nivel anterior (de Monte Sumicio al Bosque 02): una cuarta página ya escrita no desaparece al desandar.
-	if ruta and Repertoire.paginas.size() > Repertoire.max_pages:
-		Repertoire.max_pages = mini(Repertoire.paginas.size(), Grimorio.TECLAS_PAGINA)
 	Repertoire.tope_paginas = Repertoire.max_pages if ruta else 0
+	if ruta:
+		EncargoMarimanta.sumar_paginas_ganadas()
 	# El acceso directo y una partida sin el cofre del Xigantón deben poder hacer el muro triple.
 	# Es un mínimo del nivel, no otra mejora. El primer engarce de la cueva cubre ese mismo hueco.
 	Mejoras.minimo_huecos_ruta = 3 if ruta and nombre.trim_prefix(PREFIJO_RUTA) in ["Bosque01Prototipo01", "BosqueProto02", "BosqueCabana", "PuestoLeonardo", "CuevaCanouro", "MonteSumicio", "Ruinas_01", "GondCasas", "GondPrision", "GondTorre", "GondLadera", "GondTerrazas", "TransitoPantano"] else 0

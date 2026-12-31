@@ -42,6 +42,10 @@ func _dibujar_pestanas_pagina() -> void:
 		var i: int = primera + k
 		var r := Rect2(Vector2(x, y0 + float(fila + k) * alto), Vector2(ancho, alto - 3.0))
 		_boton_pestana("pagina:%d" % i, r, str(i + 1), i == c.page)
+		if _t_pagina_nueva >= 0.0 and i == EncargoMarimanta.PAGINAS_CON_ENCARGO - 1:
+			var kp: float = fmod(_t_pagina_nueva, T_HUECO_NUEVO) / T_HUECO_NUEVO      # dos latidos de oro en la pestaña nueva
+			draw_rect(r, Color(HuecoGrimorio.ORO_CLARO, 0.75 * sin(kp * PI)))
+			draw_rect(r.grow(lerpf(1.0, 14.0, ease(kp, 0.5))), Color(HuecoGrimorio.ORO, 1.0 - kp), false, 3.0)
 		var rd: RuneData = c.page_element_data(i)
 		if COLOR_ELEMENTO and rd != null:
 			draw_rect(Rect2(r.position, Vector2(maxf(r.size.x * 0.12, 4.0), r.size.y)), rd.color)

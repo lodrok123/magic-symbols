@@ -270,6 +270,13 @@ func _coger_agua() -> bool:
 	await avanzar(3)
 	await _pulsar_e()
 	await avanzar_s(3.0)
+	for i in 3000:                     # 31/12: el cofre del agua tiene la ceremonia: se deja correr y se pulsa «Continuar»
+		var cer: Variant = v._ceremonia
+		if cer == null or not is_instance_valid(cer) or not cer.activa:
+			break
+		if cer.esperando_input:
+			cer.continuar()
+		await process_frame
 	_ok("2 con la E se abre el cofre legendario", Flags.i().tiene(EncargoMarimanta.COFRE_AGUA))
 	return Flags.i().tiene(EncargoMarimanta.COFRE_AGUA)
 

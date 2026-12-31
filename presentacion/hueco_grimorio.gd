@@ -10,6 +10,7 @@ const R_CORONA := 0.315                  ## a qué distancia del centro van los 
 const R_HUECO := 0.115
 const R_NUCLEO := 0.12
 const R_HALO := 0.21                     ## el destello al encajar
+const R_SELLO := 0.36                    ## el círculo del sello de la página, cuando lo que se escribe es un sello
 const TINTA := Color(0.20, 0.11, 0.035)
 const ORO := Color(0.86, 0.60, 0.16)
 const ORO_CLARO := Color(1.0, 0.88, 0.48)
@@ -49,6 +50,15 @@ static func circulo(n: int) -> Texture2D:
 				c = _encima(c, _engarce((p - centro(i)) / R_HUECO))
 			return c)
 	return _cache[clave]
+
+
+## El círculo del conjuro sin huecos, con el círculo del sello en el centro: donde ella dibuja un sello nuevo.
+static func circulo_sello() -> Texture2D:
+	if not _cache.has("circulo_sello"):
+		_cache["circulo_sello"] = _pintar(func(p: Vector2) -> Color:
+			var d: float = p.distance_to(Vector2(0.5, 0.5))
+			return Color(TINTA, maxf(_aro(d, R_CIRCULO, 0.007), maxf(_aro(d, R_CIRCULO - 0.02, 0.003), _aro(d, R_SELLO, 0.005)))))
+	return _cache["circulo_sello"]
 
 
 ## El engarce solo (lo que sube del cofre y acaba en la página).
