@@ -445,7 +445,7 @@ sala('gs_pozo', titulo='El pozo de la escalera', tipo='paso', necesita='agua+fle
 ####.####''',
      piezas='''
 ; pieza rj puerta 4 1 modelo=reja abierto=$NIVEL.$ID.puerta
-; pieza pozo cuenca 2 3 celdas=2,3..6,5 nivel=0.35 estable=si
+; pieza pozo cuenca 2 3 celdas=2,3..6,5 nivel=0.35 estable=si lleno_si=flag.$NIVEL.$ID.lleno lleno=1.27
 ; pieza cano manantial 2 3 caudal=8 volumen=0 rampa=no inicia=no
 ; pieza tablas puente_tablas 4 5 celdas=4,5+4,4+4,3 margen=0.2
 ; pieza embudo pulsador 6 6 modo=agua rearme=2
@@ -698,7 +698,7 @@ def colocar(lineas, pref, ox, oy, nivel, cid):
                     v = _mueve_lista(v, ox, oy)
                 elif k in ('cofre', 'sostiene', 'molino', 'rele', 'vena', 'reja') and v in ids:
                     v = pref + v
-                elif k in ('entradas', 'aparece_si', 'abre_si', 'tendido_si', 'coge_si'):
+                elif k in ('entradas', 'aparece_si', 'abre_si', 'tendido_si', 'coge_si', 'lleno_si'):
                     v = re.sub(r'(^|[+|!])([a-z_0-9]+)\.', lambda m: m.group(1) + (pref if m.group(2) in ids else '') + m.group(2) + '.', v)
                 t[i] = k + '=' + v
         elif l.startswith('; puzle '):

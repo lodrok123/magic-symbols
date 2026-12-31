@@ -65,6 +65,8 @@ extends "res://escenas/puzle/puzle_piezas.gd"
 ##   cuenca     celdas=<lista> (la propia x,y)  nivel=<u> (no llena)  fijo=<u>|si  bordes (no)   abre casillas c o canal al agua; `nivel` las llena a esa
 ##                                                                                   profundidad; `fijo=<u>` mantiene ese nivel (un desagüe);
 ##                                                                                   `fijo=si` lo mantiene en `nivel`
+##              31/12 `lleno_si=<expr>` + `lleno=<u>`: si la expresión se cumple AL MONTAR (la flag de un pozo ya llenado), nace llena a `lleno` u (cuenta lo que rebosa: el nivel se asienta por debajo) y los
+##              `puente_tablas` que flotan en ella nacen a su altura
 ##              26/11 `fondo=<u>`: sube el fondo de la simulación (no el dibujo): abierta a otra cuenca de fondo normal, se le vacía ENTERA (la presa)
 ##              2/12 `estable=si` (+ `tau=<s>`, 0.4): VASO ESTABLE (AguaSim3D.vaso_estable): el recipiente de la cuenca (sus paredes/bordes y su rebose) mantiene el nivel PLANO: sube al instante al echarle
 ##              agua (sin esperar a que se reparta; el tiempo de llenado deja de crecer con el ancho). `tau` = lo deprisa que sigue la mezcla. No vale con `fijo`. Apagado por defecto; ver AguaSim3D.

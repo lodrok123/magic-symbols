@@ -638,6 +638,22 @@ func _crear_cuenca(pz: Pieza, celdas: Array) -> void:
 		# 2/12: vaso estable (AguaSim3D.vaso_estable). Va al final: la región se calcula con las paredes y el fondo ya puestos (y se recalcula sola si cambian).
 		Terreno3D.agua_sim.vaso_estable(celdas[0] as Vector2i, true, float(pz.p.get("tau", AguaSim3D.VASO_TAU)))
 
+## `lleno_si` cumplida: el agua de la cuenca a `lleno` u de golpe y los puentes de tablas que flotan en ella, ya en su sitio.
+func _llenar_al_montar(pz: Pieza) -> void:
+	var celdas: Array = pz.p.get("celdas", [pz.celda])
+	var lleno: float = float(pz.p.get("lleno", -1.0))
+	if lleno < 0.0:
+		_avisar_pieza(pz, "«lleno_si» necesita «lleno=<u>»")
+		return
+	if not _hay_agua():
+		return
+	for c in celdas:
+		Terreno3D.agua_sim.llenar_casilla(c as Vector2i, _fondo(c as Vector2i) + lleno)
+	for o in _orden:
+		var t: Pieza = o as Pieza
+		if t.tipo == "puente_tablas" and is_instance_valid(t.nodo) and celdas.has((t.p.get("celdas", [t.celda]) as Array)[0]):
+			(t.nodo as PuenteTablas3D).asentar()
+
 func _crear_manantial(pz: Pieza, cont: Node, celdas: Array) -> void:
 	if bool(pz.p.get("sin_piedra", false)):
 		_ocultar_piedra_canal(celdas, cont)

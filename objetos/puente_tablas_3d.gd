@@ -29,6 +29,7 @@ var _largo: float = 1.0
 var _tramos: Array = []
 var _letras: Dictionary = {}
 var _preparado: bool = false
+var _callado: bool = false         ## recién asentado al montar: el primer «a ras» no suena
 
 
 func preparar(p_celdas: Array, p_margen: float = 0.0) -> void:
@@ -104,6 +105,15 @@ func _montar() -> void:
 			poste.position = lado * ancho * 1.05 * signo + Vector3(0.0, _alto + 0.2, 0.0) - _dir * 0.12
 
 
+## El agua ya estaba al montar el nivel (cuenca con `lleno_si`): las tablas nacen a la altura a la que flotan, sin subir ni sonar.
+## `a_ras` lo pone el primer paso de física, con las reglas ya conectadas: así `cuando=<id>.a_ras` salta igual que jugando.
+func asentar() -> void:
+	_y_flota = clampf(_profundidad(), 0.0, _alto)
+	_y_vis = _alto if _y_flota >= _alto - margen else maxf(_y_flota, 0.05)
+	_callado = true
+	_colocar()
+
+
 ## Profundidad de agua que sostiene el puente: la menor de sus casillas.
 func _profundidad() -> float:
 	var a: AguaSim3D = Terreno3D.agua_sim
@@ -128,9 +138,10 @@ func _physics_process(delta: float) -> void:
 				Terreno3D.liberar_celda(c)
 			else:
 				Terreno3D.poner_letra(c, String(_letras.get(c, "c")))
-		if a_ras:
+		if a_ras and not _callado:
 			Sfx.play(self, "balsa_atraca")
 		cambia.emit(a_ras)
+	_callado = false
 	# A ras, las tablas suben lo que falta hasta el borde (`margen`) poco a poco, no de golpe; al caer, lo mismo.
 	_y_vis = move_toward(_y_vis, _alto if a_ras else maxf(_y_flota, 0.05), SUBE_U_S * 0.6 * delta)
 	_colocar()

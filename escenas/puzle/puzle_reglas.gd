@@ -86,6 +86,11 @@ func _casilla_valida(pz: Pieza, c: Vector2i) -> bool:
 
 ## Segunda pasada: enlaza lo que apunta a otra pieza. Un enlace que no se puede hacer es un aviso, no un fallo.
 func _enlazar(pz: Pieza) -> void:
+	# 31/12 (MS-1133): `lleno_si=<expr>` + `lleno=<u>` en una cuenca: si se cumple AL MONTAR (la flag de un pozo ya llenado), nace llena y las tablas
+	# que flotan en ella, donde les toca. La cuenca no tiene nodo: va antes de la guarda.
+	if pz.tipo == "cuenca" and pz.exprs.has("lleno_si") and cumple_expr(pz.exprs["lleno_si"]):
+		_llenar_al_montar(pz)
+		return
 	if not is_instance_valid(pz.nodo):
 		return
 	match pz.tipo:
@@ -167,6 +172,10 @@ func _abrir_celdas(celdas: Array) -> void:
 	for c in celdas:
 		Terreno3D.cauces_abiertos[c] = true
 		Terreno3D.agua_sim.solidificar_casilla(c as Vector2i, false)
+
+## La rellena la capa de las piezas (puzle_piezas.gd), que es la que sabe dónde está el fondo de cada casilla.
+func _llenar_al_montar(_pz: Pieza) -> void:
+	pass
 
 ## Pone a echar agua un manantial o una tinaja. `args` = [caudal, volumen] (lo que falte sale de la pieza o de Surtidor3D).
 func _abrir_cauce(pz: Pieza, args: Array) -> void:
