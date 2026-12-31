@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## Prueba · T1 «LA PRESA EN SECO» del laboratorio de agua (20/11/2026, rama demo/puzles-tres-sellos; docs/PUZLES_DEMO_TRES_SELLOS_2026-11-20.md): salas T1a (0,4) y T1b (1,4) (filas 33..39 desde el 25/11) de PuzlesAgua.txt.
+## Prueba · T1 «LA PRESA EN SECO» del laboratorio de agua (20/11/2026, rama demo/puzles-tres-sellos): salas T1a (0,4) y T1b (1,4) (filas 33..39 desde el 25/11) de PuzlesAgua.txt.
 ## La regla que enseña: la tierra NO se levanta sobre agua (`Lanzador3D.puede_construir_en`: «es agua») pero un bloque de tierra hace de presa para la simulación (`refrescar_casilla`) y caduca a los 25 s.
 ## La tierra se levanta con `Lanzador3D.construir_tierra`, la misma puerta que usa el hechizo (comprueba `puede_construir_en`; no se escribe en la simulación a mano).
 ##   · T1a: sin presa el grifo abierto reparte el agua entre los dos brazos y el nivel NO llega; se cierra el grifo, los brazos se vacían, se levanta la presa en SECO y se reabre: llega y abre la puerta. La tierra sobre el agua se rechaza.

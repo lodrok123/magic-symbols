@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## PRUEBA DE RESOLUBILIDAD «A PIE» DEL BOSQUE 02 (Juego, 3/11, docs/PLAN_BOSQUE_02.md §5). Carga escenas/PruebaBosque02.tscn DE VERDAD (el Nivel_Bosque_02.tscn horneado) y recorre la
+## PRUEBA DE RESOLUBILIDAD «A PIE» DEL BOSQUE 02 (Juego, 3/11). Carga escenas/PruebaBosque02.tscn DE VERDAD (el Nivel_Bosque_02.tscn horneado) y recorre la
 ## misión principal «El corazón del Bosque» EN ORDEN, más lo opcional (escondite, pasillo de la Cueva, torre, molino, trastienda), desde la casilla de inicio hasta el cofre legendario:
 ##   · SIN TELETRANSPORTES. Para cada tramo hay un BFS sobre `Terreno3D.pisable` desde la casilla ACTUAL de la jugadora hasta el objetivo: si no hay camino a pie con lo abierto hasta ese
 ##     momento, FALLA; si lo hay, se la lleva por ese camino casilla a casilla (`caminar`, 0,1 s por casilla). Nunca se salta a la meta.

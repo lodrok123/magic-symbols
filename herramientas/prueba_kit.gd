@@ -156,7 +156,7 @@ func _demo() -> void:
 	Lanzador3D.aplicar_progresion("todo")
 
 
-## 22/11 (docs/PLAN_HECHIZOS_2026-11-22.md §2): el ARRANQUE de la demo. Las escenas de la ruta lo llevan, lo ganado (flags global.glifo.* / global.sello.*)
+## 22/11: el ARRANQUE de la demo. Las escenas de la ruta lo llevan, lo ganado (flags global.glifo.* / global.sello.*)
 ## vuelve en cada nivel, la hoja de grimorio suma una página encima, y los cofres aceptan `sello=`.
 func _demo_inicio() -> void:
 	var clave: String = Lanzador3D.aplicar_progresion("demo_inicio")

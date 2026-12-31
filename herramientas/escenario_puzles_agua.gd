@@ -2,7 +2,7 @@ extends "res://herramientas/escenario_base.gd"
 ## Escenario 13.8 · el LABORATORIO DE PUZLES DE AGUA entero, sin ventana (15/10, Juego). Carga laboratorios/LabPuzlesAgua3D.tscn (la
 ## maqueta con el mapa PuzlesAgua, el jugador, el Lanzador3D, la simulación y las piezas de verdad) y JUEGA cada puzle por código: por su
 ## vía natural cuando se puede lanzar el hechizo (Q6) y por sus botones (Pulsador3D.pulsar) en los demás, que es lo que separa «falla el
-## agua» de «falla el disparador». Afirma lo que afirma AGUA_PUZLES.md §4 (E1, E3, E4, E8-bis, E9…) con las cifras medidas en el gemelo;
+## agua» de «falla el disparador». Afirma los criterios del contrato de puzles de agua (E1, E3, E4, E8-bis, E9…) con las cifras medidas en el gemelo;
 ## lo que todavía no es contrato (los niveles de régimen de Q3 y Q4, que dependen del caudal) se imprime como AVISO para calibrarlo.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_puzles_agua.gd
 

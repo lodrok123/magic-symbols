@@ -31,7 +31,7 @@ sala(14, 15, 16, 17)   # boca -> cruce
 sala(7, 10, 7, 12)     # cruce -> mina
 sala(22, 10, 24, 12)   # cruce -> cristales
 sala(14, 6, 16, 7)     # cruce -> santuario (24/11, puzles: es el PRECIPICIO de LC3, se vacía después de poner las paredes)
-# 24/11 · puzles (docs/PUZLES_LOSTCAVE_2026-11-24.md): rincones nuevos
+# 24/11 · puzles: rincones nuevos
 sala(2, 18, 5, 20)     # MINA · galería hundida (LC1): tras el muro de (3,17)
 g[17][3] = "."         # la boca de la galería (la tapa el muro agrietado)
 sala(2, 1, 2, 3)       # MINA · nicho de la reja (LC2): reja en (2,3), cofre en (2,1)
@@ -110,7 +110,7 @@ p("lost_brokenrail_b", 15, 8, giro=90, dz=-0.7)   # LC3: la vía rota asomando a
 p("lost_rope_c", 13, 5); p("lost_woodenplank", 17, 5, giro=30)
 p("lost_woodsupport", 5, 18); p("lost_brokenbox_a", 5, 20); p("lost_dynamite_a", 2, 19)   # LC1: la galería hundida
 
-# --- PUZLES (24/11, docs/PUZLES_LOSTCAVE_2026-11-24.md). Coordenadas de este archivo (se corrigen con dy al escribir). ---
+# --- PUZLES (24/11). Coordenadas de este archivo (se corrigen con dy al escribir). ---
 # Flags: lostcave.<sala>.<cosa>. Recompensas: un fragmento de savia en cada épico de LC1, LC4 y LC5 (3 = una savia entera).
 PZ = """
 ; --- LC1 · MINA · La voladura: fuego al barril de pólvora de la vía -> la explosión rompe el muro de la galería hundida (radio 2,6 u: pegado al muro, no en diagonal) ---

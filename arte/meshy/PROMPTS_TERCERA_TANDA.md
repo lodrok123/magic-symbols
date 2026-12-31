@@ -1,7 +1,7 @@
 # Tercera tanda: la cascada, lo que falta de la Cueva y los iconos del HUD (24 de octubre de 2026)
 
 Pablo: «dame más prompts, necesito algunos más para generar». Sale de lo que hoy sigue siendo provisional en las capturas
-(`docs/capturas/cueva_cascada/`, `docs/capturas/cueva_completa/`, `docs/capturas/hud_eow/`) y de `docs/PENDIENTES.md`.
+(`docs/capturas/cueva_cascada/`, `docs/capturas/cueva_completa/`, `docs/capturas/hud_eow/`).
 
 Método de siempre (`PROMPTS_CUEVA.md`, segunda tanda): **hojas de 4–6 piezas**, una imagen con las piezas separadas sobre fondo liso → un
 GLB → `recibir_assets.py ver` / `lote --escalera` / `instalar`. Cada pieza lleva su id, que es el nombre con que el mapa la pide. Si una

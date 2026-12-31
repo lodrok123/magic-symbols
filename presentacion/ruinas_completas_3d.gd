@@ -10,7 +10,7 @@ extends RefCounted
 ##      encima de una casilla sin losa pintada, por donde sale la hierba. Es solo aspecto: ni la colisión, ni la rejilla, ni `_tipo_suelo` (lo que arde y lo que crece)
 ##      cambian. Como el enlosado va PINTADO en el shader (no en piezas), los estados del suelo (mojado, quemado, helado, charcos) se siguen viendo encima; solo las
 ##      pocas casillas con la losa agujereada del pack tapan el estado de su casilla.
-##   2. EL VESTIDO (`vestir`). Con piezas del pack valoradas «encaja» en la revisión (docs/REVISION_ASSETS_CUEVA_RUINAS_2026-11-27.md): pilares pegados a los muros (en la
+##   2. EL VESTIDO (`vestir`). Con piezas del pack valoradas «encaja» en la revisión de assets del 27/11: pilares pegados a los muros (en la
 ##      franja de la casilla `#` que el muro fino deja libre y bloqueada: no estorban), un arco sobre cada puerta (`ss_arch_01`, con su hiedra) y escombros sobre
 ##      la hierba que asoma. Nada de barandas, vigas ni escaleras (valoradas «dudosa»: madera marrón, techos que no hay, y el juego no tiene desniveles).
 ##

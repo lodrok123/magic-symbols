@@ -1190,8 +1190,8 @@ func _cartel_plano(ruta: String, p: Vector3, tam: float, aditivo: bool, color: C
 
 
 ## --- Estado del suelo -------------------------------------------------------------------------------------
-## Las reglas son las de docs/ESTADOS_SUELO.md (sacadas del 2D); si difieren de IMPLEMENTAR_TECNICAS.md Paso 1,
-## manda aquel. B2: el estado (R quemado · G mojado · B helado) es `Terreno3D.estados`, el oficial; aquí solo se escribe el AVANCE visual del quemado
+## Las reglas son las de docs/ESTADOS_SUELO.md (sacadas del 2D).
+## B2: el estado (R quemado · G mojado · B helado) es `Terreno3D.estados`, el oficial; aquí solo se escribe el AVANCE visual del quemado
 ## (`_poner_quemado`) y lo PISADO (solo aspecto, `_img_pisado`).
 
 ## Las casillas que nombran las líneas `; pieza …` del .txt del nivel (x y, y las listas `celdas=a,b+c,d` / `a,b..c,d`, `en=`, `de=`, `canal=`).

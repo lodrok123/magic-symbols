@@ -29,7 +29,7 @@ extends "res://presentacion/maqueta/maqueta_bosque_agua.gd"
 ## Teclas: WASD mover · Shift correr · + / - zoom (la inclinación está fija, ver INCLINACION; 27/11/2026 PRUEBA de Pablo: 45º, antes 60º, bloqueada desde el 6/10; para volver, poner 60) · H sombras · P partículas
 ##         K decorado on/off · G hierba 3D on/off · L luz plana/suave de personajes · [ / ] tamaño de la chibi
 ##
-## Rendimiento (docs/PLAN_ACCION_TEST2.md §1.3): el decorado va por LOTES (un MultiMesh por pieza y malla, no un
+## Rendimiento: el decorado va por LOTES (un MultiMesh por pieza y malla, no un
 ## nodo por casilla), la hierba en bloques que Godot descarta fuera de cámara y sin sombra, y la sombra del sol
 ## llega a 30 m. El HUD enseña llamadas de dibujo, primitivas y memoria de vídeo para la tabla de §1.2.
 

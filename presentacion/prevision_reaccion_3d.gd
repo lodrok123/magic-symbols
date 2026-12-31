@@ -96,7 +96,7 @@ const ESCALA_TINTA: float = 0.8                          ## tamaño del rótulo 
 const COLOR_TINTA: Color = Color(0.85, 0.92, 1.0)        ## con tinta suficiente
 const COLOR_TINTA_FALTA: Color = Color(1.0, 0.3, 0.25)   ## sin tinta suficiente (el mismo rojo que la barra de tinta baja del HUD)
 
-## B9b (22/11, docs/PLAN_HECHIZOS_2026-11-22.md §11; H14 §3): con una página que levanta algo SÓLIDO (`solidez` > 0), un segundo rótulo bajo el de la tinta dice qué
+## B9b (22/11; H14 §3): con una página que levanta algo SÓLIDO (`solidez` > 0), un segundo rótulo bajo el de la tinta dice qué
 ## para y qué no. Sale de la tabla de contacto de COMBATE (`Contacto.accion`, nucleo/contacto.gd): aquí no se copia ninguna fila. Y si lanzarla disuelve la barrera más antigua
 ## (tope `Lanzador3D.MAX_BARRERAS_VIVAS`), esa barrera parpadea con «se disolverá» mientras se apunta.
 const PROYECTILES_RESUMEN: Array = [["flecha", "flechas"], ["fuego", "fuego"], ["agua", "agua"], ["piedra", "piedras"]]   ## lo que se nombra en el rótulo (flecha ardiendo y veneno, solo en la tabla)

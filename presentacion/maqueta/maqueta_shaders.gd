@@ -757,7 +757,7 @@ void light() {
 }
 """
 
-## Agua estilizada (docs/IMPLEMENTAR_TECNICAS.md Paso 2): claro en la orilla y hondo en el centro por la
+## Agua estilizada: claro en la orilla y hondo en el centro por la
 ## DISTANCIA A LA ORILLA de cada celda (no hay lecho bajo el agua: el depth buffer daría una profundidad
 ## constante), espuma rota junto a tierra, ondas con dos normales que se cruzan y hielo cuando B (helado) sube.
 const CODIGO_AGUA: String = """

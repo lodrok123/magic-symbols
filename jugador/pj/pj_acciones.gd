@@ -52,7 +52,7 @@ var _bebiendo: bool = false
 
 ## 28/10 · C1 (golpe cuerpo a cuerpo, tecla F): la jugadora NO tiene clip de golpe propio (su rol `attack` se resuelve a «FacePunchReaction», que es un golpe RECIBIDO). Se usa el empuje a dos manos que ya
 ## tiene (`cast_empuje` = MageSoellCast001, el de la variación x_empuje de los cast points): el tramo en que echa las manos hacia delante, acelerado para durar `dur`. Segundos del clip a velocidad 1
-## (medidos con docs/capturas/golpe/): arranca con las manos recogidas, las extiende en `GOLPE_INSTANTE` y vuelve a recogerlas. Pedir un clip propio: docs/PENDIENTES.md, sección «Pablo».
+## (medidos con docs/capturas/golpe/): arranca con las manos recogidas, las extiende en `GOLPE_INSTANTE` y vuelve a recogerlas. Falta un clip propio.
 const GOLPE_ROL: String = "cast_empuje"
 
 const GOLPE_DESDE: float = 0.7

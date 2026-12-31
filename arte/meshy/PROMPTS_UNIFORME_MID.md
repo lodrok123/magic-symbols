@@ -12,8 +12,8 @@ camisa de lino, chaleco, faltriquera, bombachos, polainas y botines. Inspirada e
 ## 1. Qué hay en la ficha y qué vale tal cual
 
 La ficha está dibujada en semirrealista, a 7 cabezas y sobre pergamino. Lo que el juego enseña es un chibi de 3 cabezas, pastel, de
-1,0 u de alto, visto desde arriba a 60° y pequeño en pantalla. A ese tamaño sobreviven **la silueta, dos o tres colores y una marca**
-(`docs/PERSONAJE.md`). Leída así, la ficha se reparte en tres grupos:
+1,0 u de alto, visto desde arriba a 60° y pequeño en pantalla. A ese tamaño sobreviven **la silueta, dos o tres colores y una marca**.
+Leída así, la ficha se reparte en tres grupos:
 
 | de la ficha | qué es en el juego | decisión |
 |---|---|---|

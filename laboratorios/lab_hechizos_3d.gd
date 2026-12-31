@@ -2,7 +2,7 @@ class_name LabHechizos3D
 extends LabRecetas3D
 
 ## LABORATORIO DE HECHIZOS (H1, 18/10, Juego). Es el laboratorio de recetas (LabRecetas3D, que sigue siendo su base: HUD, panel de glifos, alambre,
-## barrido, tiempo) MÁS lo que pide docs/PLAN_TRES_FRENTES.md §0: pestañas, el modo de conjuro completo y un goblin que ataca. Hereda en vez de
+## barrido, tiempo) MÁS: pestañas, el modo de conjuro completo y un goblin que ataca. Hereda en vez de
 ## copiar para no tener dos laboratorios que se desincronicen: lo de R4 (154) sigue igual y aquí solo se añade.
 ## Escena: laboratorios/LabHechizos3D.tscn (LabRecetas3D.tscn queda como alias que la instancia). Mapa: mapas/LabHechizos.txt.
 ##

@@ -2,7 +2,7 @@ class_name TinteroSavia3D
 extends Node3D
 
 ## EL TINTERO DE SAVIA (10/12/2026; pieza `tintero` de Puzle3D: `; pieza <id> tintero <x> <y> vena=<id> glifo=<id del libro> abierto=<flag>`). PRIMERA PASADA de la sala
-## «La vena recta» (docs/CONCEPTOS_SALA_HAZ_2026-12-10.md, concepto 1): la pila de piedra al final de la vena, donde los aprendices de escriba mojaban la pluma.
+## «La vena recta» (concepto 1 de la sala del haz, 10/12): la pila de piedra al final de la vena, donde los aprendices de escriba mojaban la pluma.
 ##
 ## QUÉ ES: una pila de piedra (base, aro grueso y una superficie oscura y vacía) con el FRENTE TALLADO (una placa con un surco horizontal, el trazo del haz, que se
 ## enciende al llenarse). Sólida (cilindro). Su base de piedra es la de la pila del rostro de Giamonios (objetos/rostro_giamonios_3d.gd), más pequeña.

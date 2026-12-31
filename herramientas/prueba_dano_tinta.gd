@@ -10,7 +10,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   · 6/11 (bloque A3): K_COPIA 0,15, K_HIJO 0,10 y los aportes por glifo de DANO_Y_TINTA §2 están puestos; ninguna receta de 6 glifos pasa de 100 de tinta (la barra inicial),
 ##   · GOLDEN CAMBIADO A PROPÓSITO el 6/11 (bloques A1 y A3, decisión de Pablo): se regeneraron los números de rayo/hielo (antes 55 y 20 fijos, hielo +15 sobre mojado) y todas las tintas
 ##     que llevan glifos con aporte, copias o hijos (antes todo eso valía 0). Las pruebas con constantes de PRUEBA (`ajustes`) usan aportes y K a 0 explícitos para no depender de los valores del juego.
-##   · GOLDEN CAMBIADO A PROPÓSITO el 22/11 (B9a de docs/PLAN_HECHIZOS_2026-11-22.md, P9 decidida por Pablo): ᛇ flecha, ᚷ crecer, ᛉ permanencia, ᚨ buscar, ᚢ rebote y ᚠ repetición ya NO
+##   · GOLDEN CAMBIADO A PROPÓSITO el 22/11 (B9a, P9 decidida por Pablo): ᛇ flecha, ᚷ crecer, ᛉ permanencia, ᚨ buscar, ᚢ rebote y ᚠ repetición ya NO
 ##     suben el daño (`cuenta_dano: false`). El relleno de `_hechizo` pasa de flechas a ᚦ perforar (cuenta para el daño y aporta 0 de tinta: los números de la tabla no cambian); los casos que
 ##     llevaban flecha ahora la cuentan como 0 ofensivos, y se añade el bloque «5c» (los seis de forma juntos siguen en daño ligero).
 ##   · que `Hechizo`, `Receta3D` y `Combate3D.decidir_golpe` dan los mismos números que `Dano`, y que la previsión (`PrevisionHechizo.prever`) dice lo MISMO que el golpe real contra un goblin.

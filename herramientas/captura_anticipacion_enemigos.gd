@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## ANTICIPACIÓN DEL GÓLEM Y DEL ELEMENTAL (21/11, dirección; regla C22 de docs/PROPUESTAS_SESION_MYSTRALIA_2026-11-21.md: «cada golpe repite su anticipación»).
+## ANTICIPACIÓN DEL GÓLEM Y DEL ELEMENTAL (21/11, dirección; regla C22: «cada golpe repite su anticipación»).
 ## ¿El CUERPO anuncia el golpe, además del aviso en el suelo? ¿El golpe cae cuando acaba el aviso? Graba cada ataque desde que sale su aviso (`AvisoAtaque3D`) hasta 0,4 s después
 ## de que se acabe, un fotograma cada PASO s, recortado alrededor del enemigo, con lo que le queda al aviso escrito en cada foto. Dos ataques de cada uno. NECESITA VENTANA:
 ##   godot --path . --resolution 1280x720 --script res://herramientas/captura_anticipacion_enemigos.gd -- [carpeta]   (por defecto res://docs/capturas/anticipacion_enemigos)

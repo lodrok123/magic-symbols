@@ -1,7 +1,7 @@
 class_name Cuerda3D
 extends "res://objetos/pieza_reactiva_3d.gd"
 
-## CUERDA (Fase 14.6 · laboratorio de fuego, F3 «quema la cuerda», 16/10, Juego; es la pieza 12.5 de FASE14_PRESENTACION.md). Una cuerda
+## CUERDA (Fase 14.6 · laboratorio de fuego, F3 «quema la cuerda», 16/10, Juego; es la pieza 12.5 del plan de la Fase 14). Una cuerda
 ## SOSTIENE algo: una compuerta levantada o un puente plegado. El fuego la quema: arde `T_ARDE` s (1 s) y se rompe. Al romperse emite
 ## `rota` y lo que sostenía CAE:
 ##   · una Compuerta3D (`cerrar`): la compuerta que estaba levantada (abierta, dejando pasar el agua) cae y cierra el paso;

@@ -1,6 +1,6 @@
 extends Node
 
-## REGLAS DEL NIVEL «BOSQUE 02 · El corazón del Bosque» (Juego, 3/11). docs/PLAN_BOSQUE_02.md.
+## REGLAS DEL NIVEL «BOSQUE 02 · El corazón del Bosque» (Juego, 3/11).
 ## Mapa: mundo/datos_nivel/mapas/Bosque_02.txt (40 × 40, anillo de 4 casillas de árboles) · Nivel horneado: mundo/datos_nivel/Nivel_Bosque_02.tscn (herramientas/hornear_bosque_02.gd) · Escena: escenas/PruebaBosque02.tscn.
 ##
 ## Casi todo el nivel son piezas de Puzle3D (líneas `; pieza` / `; puzle` del .txt: cofres, puertas, cerrojos, vigías, el molino, la tinaja, el puente, el bloque…). Este script pone lo que

@@ -12,7 +12,7 @@ extends RefCounted
 ##   · oro_ganado ← `Estado.cambiado`: cuando el oro SUBE respecto a la última vez que se miró (no hay señal de oro; gastar no resta)
 ## `segundos` es tiempo de pared desde `reiniciar()`/`desde_dic()` (el mismo criterio que `Partida.segundos_jugados`).
 ##
-## M1 · CIFRAS DEL LIBRO (22/11, docs/PLAN_HECHIZOS_2026-11-22.md §9; preguntas P1–P3 de docs/DIBUJAR_EN_GAMEPLAY_2026-11-21.md). Solo cuentan; ninguna regla cambia. Van en `d["libro"]`:
+## M1 · CIFRAS DEL LIBRO (22/11; preguntas P1–P3 de docs/DIBUJAR_EN_GAMEPLAY_2026-11-21.md). Solo cuentan; ninguna regla cambia. Van en `d["libro"]`:
 ##   · aperturas, seg_abierto            ← `libro_abierto()` / `libro_cerrado()` (Spellbook._open / _close)
 ##   · paginas_reescritas, seg_dibujando ← al cerrar, las páginas de `Repertoire.paginas` que cambiaron desde que se abrió; `seg_dibujando` suma lo que estuvo abierto en esas aperturas
 ##                                         (segundos por página = seg_dibujando / paginas_reescritas, `seg_por_pagina`)

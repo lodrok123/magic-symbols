@@ -148,7 +148,7 @@ const PROGRESIONES: Dictionary = {
 	"barrera": {"sellos": ["fuego", "tierra", "hielo"], "glifos": ["flecha", "barrera", "haz", "muro"],
 		"paginas": 3, "glifos_por_pagina": 4, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO},
 	# 28/10 (Pablo: «la barrera como concepto, sin más elementos que el fuego»): la Gruta Batida nueva. FUEGO + FLECHA y nada más: los tótems enseñan la barrera
-	# y el cofre del santuario da ᛜ (Puzle3D, `glifo=barrera`). La versión de tres elementos queda en docs/GRUTA_PERMANENCIA.md con el kit «barrera».
+	# y el cofre del santuario da ᛜ (Puzle3D, `glifo=barrera`). La versión de tres elementos queda con el kit «barrera».
 	"gruta": {"sellos": ["fuego"], "glifos": ["flecha"], "paginas": 1, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO},
 	# 18/11 (Pablo): kit de la demo: solo fuego, agua y tierra (sin viento, hielo, rayo ni reacciones). Es el repertorio COMPLETO de la demo (el techo), no el de arranque:
 	# cuando existan los cofres que dan cada sello y glifo, el arranque será fuego + flecha, como en «bosque».
@@ -156,7 +156,7 @@ const PROGRESIONES: Dictionary = {
 	# Los tres kits de demo llevan el 1; un kit sin la clave lleva el de partida de siempre (`GRIMORIO_POR_DEFECTO`).
 	"demo": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "haz", "muro", "barrera", "altura", "raido", "suelo"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
-	# 22/11 (docs/PLAN_HECHIZOS_2026-11-22.md §2): el ARRANQUE de la demo, el kit de todas las escenas de la ruta (Bosque 01 v01, Bosque 02, Cueva, Cueva Resonante,
+	# 22/11: el ARRANQUE de la demo, el kit de todas las escenas de la ruta (Bosque 01 v01, Bosque 02, Cueva, Cueva Resonante,
 	# Monte Sumicio). Lo demás se gana: cofres `glifo=` / `sello=` (flags global.glifo.* / global.sello.*, que Puzle3D._restaurar_glifos rearma en cada nivel),
 	# el agua de Marimanta y las hojas de grimorio (mejora `paginas`, que suma encima de estas 2). La barrera y la segunda página son las del TUTORIAL
 	# (una minimazmorra-cueva que aún no existe, Pablo 22/11): mientras no exista, este kit las da; cuando exista, salen de aquí y las dan sus cofres.

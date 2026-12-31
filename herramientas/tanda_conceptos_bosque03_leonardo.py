@@ -2,7 +2,7 @@
 """Tanda de conceptos «bosque03_leonardo» (19/12/2026): puzles del Bosque 03 (la senda del guardabosques) sin flecha.
 
 Pablo (chat, 19/12): «Enemigos de esta zona jabalíes con madera y limos elementales (no de fuego). Crea puzzles acordes a la
-zona evitan que se tengan que usar flecha.» Parte de docs/CONCEPTO_BOSQUE03_2026-12-19.md: se entra con fuego (el agua se da
+zona evitan que se tengan que usar flecha.» Parte del concepto del Bosque 03 del 19/12: se entra con fuego (el agua se da
 después del Canouro, Pablo 19/12), flecha, haz, muro, rebote y buscar, 3 huecos; el suelo se gana al principio. Ningún puzle pide flecha ni agua:
 usan el haz (calienta) y el suelo (se planta a los pies).
 Usa las láminas de la tanda de Terra Fina (`tanda_conceptos_terrafina.py`). Genera docs/conceptos/bosque03_leonardo:

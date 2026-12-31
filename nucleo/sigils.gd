@@ -388,7 +388,7 @@ static var HAZ_ACTIVO: bool = true
 ##   salta   (opcional) los k primeros glifos no cuentan: n = max(n − k, 0), y con n = 0 el modificador no se aplica («persiste +1 por cada glifo SUCESIVO»: salta 1)
 ##   desde   valor de partida si ningún otro glifo ha tocado ya ese campo (opcional; p. ej. la solidez parte de 1 con el primer glifo y vale 0 sin ninguno)
 ## `cuenta_dano` (H3, opcional, por defecto true): ¿suma este glifo al recuento OFENSIVO que fija el daño (`Hechizo.n_glifos_dano`)? Los de geometría (ᛁ linea_x, ᛁ linea_z, ᛏ altura) no: cuestan tinta pero no dan daño (PLAN_SISTEMA_HECHIZOS §4.1).
-##   22/11 (B9a de docs/PLAN_HECHIZOS_2026-11-22.md, P9 decidida por Pablo; H14 §10): tampoco los de FORMA o TRANSPORTE: ᛇ flecha, ᚷ crecer (`pulso`), ᛉ permanencia, ᚨ buscar, ᚢ rebote y ᚠ repetición
+##   22/11 (B9a, P9 decidida por Pablo; H14 §10): tampoco los de FORMA o TRANSPORTE: ᛇ flecha, ᚷ crecer (`pulso`), ᛉ permanencia, ᚨ buscar, ᚢ rebote y ᚠ repetición
 ##   (su beneficio es el alcance, el tamaño, la duración o las copias, y siguen costando tinta). Siguen contando los de POTENCIA: ᛜ barrera, ᚱ pulso (`raido`), ᚦ perforar, ⧖ carga (×2) y ᛒ suelo. ᛃ retorno no se decidió: sigue contando.
 ## `tinta` (H4, opcional): {por_glifo, tope} = lo que suma este glifo a la tinta BASE (`Dano.desglose_tinta`: min(por_glifo × n, tope)); sin la clave, 0. 6/11 (bloque A3): valores de partida APLICADOS (Pablo los afinará): flecha 2 · barrera 4 · repetición 3 · rebote 2 · pulso (crecer) 2 · permanencia 3 · raido 4 · ejes, altura, perforar, retorno, buscar y retardo 0.
 ##   Los topes escritos (3-4 glifos de cada uno) son los de la propuesta de DANO_Y_TINTA §2 y no se han tocado.

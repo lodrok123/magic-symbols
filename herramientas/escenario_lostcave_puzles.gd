@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## LOS PUZLES DE LOST CAVE, RESUELTOS EN EL JUEGO (24/11/2026, docs/PUZLES_LOSTCAVE_2026-11-24.md). Carga escenas/PruebaLostCave.tscn (kit «demo»:
+## LOS PUZLES DE LOST CAVE, RESUELTOS EN EL JUEGO (24/11/2026). Carga escenas/PruebaLostCave.tscn (kit «demo»:
 ## fuego, agua y tierra con flecha, línea, barrera, altura, ᚱ y suelo) y resuelve cada puzle como la jugadora: hechizos de verdad
 ## (`lanzar_pagina_ya`), empujar rocas andando (teclas) y girar el prisma (lo mismo que hace E). Lo único hecho por código es MATAR a los
 ## enemigos de la sala del gólem (LC7): aquí se prueba la regla del cerrojo, no el combate.

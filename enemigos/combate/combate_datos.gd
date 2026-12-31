@@ -501,7 +501,7 @@ const MAGMA_LENTO_S: float = 2.0                ## s de `lento` que deja el magm
 
 const COLOR_ENRAIZADO: Color = Color(0.45, 0.7, 0.25)   ## rótulo «¡Enraizado!»: el verde de la naturaleza
 
-## 21/11 · TRIÁNGULO DE LA DEMO (docs/DEBILIDADES_ELEMENTOS_2026-11-21.md §0 y §5.1). Fallo que evita: con solo fuego, agua y tierra casi todas las reacciones con premio (roto, rayo y hielo
+## 21/11 · TRIÁNGULO DE LA DEMO. Fallo que evita: con solo fuego, agua y tierra casi todas las reacciones con premio (roto, rayo y hielo
 ## sobre mojado, llamarada) quedaban fuera, porque piden hielo, rayo o viento; lo que más rendía era repetir el elemento que más pega. Ahora cada pareja de los tres sellos da algo:
 ##   COSTRA   fuego sobre un enemigo RALENTIZADO (tierra encima): la tierra se cuece y queda una costra `COSTRA_S` s. Tierra o golpe F sobre la costra = ROTO (el mismo ×`Dano.X_ROTO` del congelado).
 ##   SOFOCADO tierra sobre quien ARDE: lo apaga (aviso «apagado_agua», que ya premia tinta y corta las llamas) y lo aturde `SOFOCADO_ATURDE_S` s. El agua apaga y ciega; la tierra apaga y aturde.

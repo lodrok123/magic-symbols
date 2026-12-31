@@ -1,6 +1,6 @@
 extends Node3D
 
-## LABORATORIO DE LA COMPARATIVA DE VFX (1/11, Dirección, docs/COMPARATIVA_VFX_GODOT_UNREAL_2026-11-01.md §1.4). El mapa mínimo de la prueba A:
+## LABORATORIO DE LA COMPARATIVA DE VFX (1/11, Dirección). El mapa mínimo de la prueba A:
 ## un plano de 20×20 m, cuatro cubos, la jugadora montada como el juego (Pj3D.cargar + set_alto, con su clip de andar) y los tres efectos de
 ## presentacion/vfx/efectos instanciados DIRECTAMENTE (sin pasar por el sistema de hechizos: aquí se juzga el aspecto, no la integración).
 ## Teclas:  1 bola de fuego · 2 muro de fuego · 3 columna de fuego · 0 diez muros a la vez (medida de fps) · X limpia ·
@@ -8,7 +8,7 @@ extends Node3D
 ##          4 PARRILLA de los 7 elementos (otra vez = figura siguiente) · 8 (integración 10/11, la tecla la querían las dos ramas): con la parrilla puesta la REHACE con los mandos
 ##          de ahora; sin parrilla alterna el HUMO POR REGLA (HumoRegla). Mayús+8 alterna SIEMPRE el humo por regla (también con la parrilla puesta).
 ##          . (punto, 11/11) CHISPAS TIPO REPO (ChispasRepo: rayo, electrificado, brasas de magma) todas sí / todas no · , (coma) un muñeco con cápsula ELECTRIFICADO y una casilla de agua electrificada.
-## Prueba 2 (fuego toon, docs/PRUEBA2_VFX_TOON_2026-11-01.md): 5 muro de fuego toon · 6 columna toon · 7 bola toon · 9 diez muros toon · RePág / AvPág eligen uno de los diez mandos · + / − lo suben y bajan ·
+## Prueba 2 (fuego toon): 5 muro de fuego toon · 6 columna toon · 7 bola toon · 9 diez muros toon · RePág / AvPág eligen uno de los diez mandos · + / − lo suben y bajan ·
 ##          Retroceso lo devuelve a su valor de origen · el panel enseña los diez con su valor (el elegido va con «>»). Valen para los muros toon que nazcan después y para el vivo.
 ## Mayús+F12: PORT de la demo de gas 3D de three.js (presentacion/vfx/haz_gas/, HazGas): esfera → muro → nada. Dentro: ESPACIO chorro, C cámara, O obstáculo, 1-4 calidad, ratón orbita.
 ##          Con el elemento en AGUA (Z, antes o con el gas puesto) es el haz de gas en MODO AGUA (10/11): se aplasta contra la esfera o el muro de prueba y se reparte en lámina.
@@ -36,7 +36,7 @@ const MANDOS_TOON: Array = [
 	["fps", 2.0, 60.0, 2.0, 12.0], ["umbral", 0.0, 0.7, 0.02, 0.3], ["altura_llama", 0.2, 1.5, 0.05, 1.0], ["desplazamiento", 0.0, 1.0, 0.05, 0.5],
 	["contorno", 0.0, 1.0, 0.1, 0.0], ["rampa", 0.0, 1.0, 1.0, 0.0], ["velocidad", 0.1, 6.0, 0.2, 1.4], ["escala_ruido", 2.0, 24.0, 1.0, 9.0],
 	["brillo", 0.2, 3.0, 0.05, 0.86], ["erosion", 0.0, 1.0, 0.1, 0.0]]
-## Prueba 3 (fuego «toy», docs/PRUEBA3_VFX_TOY_2026-11-01.md): F1 bola estática · F2 muro · F3 pilar · F4 bola en vuelo con impacto · F5 barrera · F6 diez muros toy ·
+## Prueba 3 (fuego «toy»): F1 bola estática · F2 muro · F3 pilar · F4 bola en vuelo con impacto · F5 barrera · F6 diez muros toy ·
 ##          los mismos RePág / AvPág / + / − / Retroceso mueven los DIEZ mandos del raíz (EfectoToy) de lo que haya vivo; el panel los muestra en castellano.
 const ESCENA_TOY: Dictionary = {"bola_toy": "res://presentacion/vfx/toy/BolaFuegoToy.tscn", "bola_vuelo_toy": "res://presentacion/vfx/toy/BolaFuegoToy.tscn",
 	"muro_toy": "res://presentacion/vfx/toy/MuroFuegoToy.tscn", "pilar_toy": "res://presentacion/vfx/toy/PilarFuegoToy.tscn", "barrera_toy": "res://presentacion/vfx/toy/BarreraFuegoToy.tscn"}

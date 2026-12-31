@@ -1,6 +1,6 @@
 extends "res://presentacion/prueba_test2.gd"
 ## Laboratorio de cámara EN PERSPECTIVA (4/12/2026). Compara en caliente, dentro del mismo nivel, la cámara actual con dos POC.
-## Diseño: docs/ANALISIS_CAMARA_2026-12-04.md («Corrección de Pablo» y «Dos POC»). No toca ningún archivo del juego: hereda de la maqueta
+## No toca ningún archivo del juego: hereda de la maqueta
 ## y solo sobrescribe `_colocar_camara`, la entrada y `_process`.
 ##
 ## MODOS (Ins los cicla):

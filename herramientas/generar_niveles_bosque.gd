@@ -70,7 +70,7 @@ func _colocar(par: Dictionary, cfg: Dictionary, motivos: PackedStringArray) -> A
 	return [] if c.is_empty() else [c["puzles_mano"], c["mapa"]]
 
 
-# --- Inventario (para docs/NIVELES_BOSQUE_2026-11-26.md) ---
+# --- Inventario de los niveles del bosque ---
 
 func _inventariar(inf: Dictionary, m: Dictionary) -> void:
 	var cat: Dictionary = Catalogo.todos()

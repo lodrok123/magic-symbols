@@ -27,7 +27,7 @@ extends Node
 ## F6–F10 (caldera, fogata con combustible, luz en cueva, viento y escudo) son de la segunda tanda: las salas (2,1) (3,1) (0,2)–(3,2) están libres.
 
 const NIVEL_MAPA: String = "PuzlesFuego"
-const T_MECHA_F4: float = 5.0                 ## s desde que el jugador pisa la sala de F4 hasta que se enciende la mecha (FASE14_PRESENTACION.md §6)
+const T_MECHA_F4: float = 5.0                 ## s desde que el jugador pisa la sala de F4 hasta que se enciende la mecha
 const SALA_F4: Rect2i = Rect2i(25, 1, 7, 7)   ## casillas de la sala de F4 (x, y, ancho, alto)
 const CAUDAL_ARROYO_F3: float = 1.5           ## u³/s del arroyo de F3 (mismo valor que el de Q3 de PuzlesAgua: con menos el vado no pasa de 0,25)
 const T_HUD: float = 0.2

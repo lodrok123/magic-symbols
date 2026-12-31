@@ -1,6 +1,6 @@
 # Mouro espectral y Santa Compaña (enemigos de glifo, 9 de noviembre de 2026)
 
-Son dos de los enemigos de `docs/Playtests/REVISION_PLAYTEST_CUATRO_ELEMENTOS_2026-11-09.md` §B3 ter: el **mouro da mámoa**
+Son dos de los enemigos de la revisión del playtest de los cuatro elementos (9/11): el **mouro da mámoa**
 (glifo ᛉ permanencia: vuelve a su túmulo mientras la mámoa siga abierta) y la **Santa Compaña** (glifo ᛁ línea: procesión en fila
 que se pasa la cruz al morir el que la lleva).
 

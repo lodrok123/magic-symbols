@@ -1,6 +1,6 @@
 extends SceneTree
 
-## PRUEBA del muro de fuego toon (1/11, Dirección, docs/PRUEBA2_VFX_TOON_2026-11-01.md §1 y §2.8). Headless:
+## PRUEBA del muro de fuego toon (1/11, Dirección). Headless:
 ##   godot --headless --path . --script res://herramientas/prueba_vfx_toon.gd
 ## Comprueba, para MuroFuegoToon (presentacion/vfx/toon/):
 ##   1. la escena existe, carga, su raíz lleva EfectoVfx3D con «Anim» con nacer, vivir y morir

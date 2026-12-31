@@ -2,7 +2,7 @@ class_name VenaSavia3D
 extends Node3D
 
 ## LA VENA (10/12/2026; pieza `vena` de Puzle3D: `; pieza <id> vena <x> <y> largo=<casillas> dir=e|o|n|s llena=si|no`). PRIMERA PASADA de la sala «La vena recta»
-## (docs/CONCEPTOS_SALA_HAZ_2026-12-10.md, concepto 1; lámina docs/laminas_sala_haz/01_vena.png): el canal recto de piedra por el que los escribas mouros
+## (concepto 1 de la sala del haz; lámina docs/laminas_sala_haz/01_vena.png): el canal recto de piedra por el que los escribas mouros
 ## llevaban la savia de Giamonios hasta su tintero.
 ##
 ## QUÉ ES: una tira de piedra a ras de suelo (dos labios bajos y un surco oscuro entre ellos) que empieza en el BORDE de su casilla (la cara de atrás según

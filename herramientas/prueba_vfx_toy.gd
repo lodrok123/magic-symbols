@@ -2,7 +2,7 @@ extends SceneTree
 
 const PilarAdornoToy = preload("res://presentacion/vfx/toy/pilar_adorno_toy.gd")
 
-## PRUEBA de los cinco efectos de fuego «toy» (1/11, docs/PRUEBA3_VFX_TOY_2026-11-01.md §3). Sin ventana:
+## PRUEBA de los cinco efectos de fuego «toy» (1/11). Sin ventana:
 ##   godot --headless --path . --script res://herramientas/prueba_vfx_toy.gd
 ## Para BolaFuegoToy, MuroFuegoToy, PilarFuegoToy, BarreraFuegoToy (y ImpactoBolaToy, que la bola instancia al chocar) comprueba:
 ##   1. la escena existe, carga, su raíz lleva EfectoToy (contrato EfectoVfx3D: preparar / lanzar / morir / impactar) y «Anim» con nacer, vivir y morir

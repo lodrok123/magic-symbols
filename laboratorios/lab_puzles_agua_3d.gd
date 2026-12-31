@@ -111,7 +111,7 @@ const NUEVOS: Array = [
 		"texto": "Q15 · LAVA CON PESO\nEl rincón de la placa de peso solo se alcanza por la lava. Agua a la lava (desde la casilla de al lado) la enfría en roca: 22 s.\nRodea la roca y EMPÚJALA al este por encima hasta la placa (~10 s). Si la lava vuelve con la roca encima, se hunde y reaparece.\nBotón: enfría la lava · placa: abre la puerta.",
 		"ids": {"lava": "q15_lava", "roca": "q15_roca", "peso": "q15_peso", "puerta": "q15_puerta", "boton": "q15_boton", "placa": "q15_placa"}},
 ]
-## T1 · LA PRESA EN SECO (20/11/2026; 25/11 bajada a la FILA 4 del mapa al juntar con hechizos/cuatro-elementos, que puso Q13-Q15 en la fila 3; rama demo/puzles-tres-sellos; docs/PUZLES_DEMO_TRES_SELLOS_2026-11-20.md): dos salas más, en `PRESAS` para no tocar `_puzles` ni `_nuevos`. Teclas «[» y «]».
+## T1 · LA PRESA EN SECO (20/11/2026; 25/11 bajada a la FILA 4 del mapa al juntar con hechizos/cuatro-elementos, que puso Q13-Q15 en la fila 3; rama demo/puzles-tres-sellos): dos salas más, en `PRESAS` para no tocar `_puzles` ni `_nuevos`. Teclas «[» y «]».
 ##   T1a (0,4) DESVÍO EN SECO (sustituye a Q4 sin hielo): el grifo (compuerta (4,35)) abre un manantial; bifurcación seca (4,36): brazo este al nivel (6,36), brazo oeste al desagüe (1,36). Tierra en (3,36) ANTES de abrir el grifo.
 ##   T1b (1,4) RETENER (sustituye a Q3 sin hielo): tinaja → cuenca (12,36) con boca seca (12,37) al desagüe (12,38). Tierra en la boca ANTES de regar la tinaja.
 const PRESAS: Array = [

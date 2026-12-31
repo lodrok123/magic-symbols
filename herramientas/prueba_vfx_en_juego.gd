@@ -1,5 +1,5 @@
 extends "res://herramientas/base_prueba.gd"
-## PRUEBA SIN VENTANA del enganche del fuego y el agua oficiales al juego (A1, 2/11/2026; docs/ENGANCHE_VFX_TOY_2026-11-02.md):
+## PRUEBA SIN VENTANA del enganche del fuego y el agua oficiales al juego (A1, 2/11/2026):
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_vfx_en_juego.gd
 ## Con `magic_symbols/vfx_procedural` = true, seis hechizos (bola quieta, proyectil, muro, pilar, barrera, haz) de fuego y de agua producen UN `FuegoToy` / `AguaToy` con la figura
 ## correcta y medidas ≈ semiejes × casilla; la carga empieza al conjurar y se suelta al lanzar; el impacto (con la normal de la lógica) y la expiración lo matan; presupuesto ≤ 1 luz

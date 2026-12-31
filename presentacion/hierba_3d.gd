@@ -3,7 +3,7 @@ extends Node3D
 
 ## HIERBA CON VOLUMEN sobre el suelo pintado: matojos de briznas (3D de verdad, se mecen con el viento)
 ## y florecitas sueltas, todo en MultiMesh (miles de copias en una sola llamada de dibujo).
-## En BLOQUES de `lado_bloque` (docs/HIERBA_OPTIMIZACION.md): cada bloque tiene sus MultiMesh y su caja, así que
+## En BLOQUES de `lado_bloque`: cada bloque tiene sus MultiMesh y su caja, así que
 ## Godot no dibuja los que quedan fuera de cámara; y con `actualizar(pos)` solo existen los de alrededor del
 ## jugador (se crean al acercarse, uno por fotograma, y se liberan al alejarse; con la misma semilla salen iguales).
 ## Antes: un MultiMesh para todo el mapa (~40 000 matojos dibujados siempre). Sin sombras.
@@ -60,7 +60,7 @@ extends Node3D
 
 ## TOPES por bloque (GPU integrada; 19 mapas con cientos de piezas). Si una casilla pide más, se ralea a partes iguales (`_ralear`): nunca se pasa.
 ## Triángulos: un matojo son `briznas × 3` (cada brizna 2 tramos = 3 triángulos); una tarjeta o una flor, 2. A tope: 220 × 18 + 220 × 2 + 40 × 2 ≈ 4,5 k por bloque,
-## ×25 bloques visibles ≈ 112 k (docs/HIERBA_OPTIMIZACION.md pedía < 150 k).
+## ×25 bloques visibles ≈ 112 k (el objetivo era < 150 k).
 const TOPES: Dictionary = {
 	"matojos_por_bloque": 300,      ## 2.ª pasada (Pablo: «más contraste»): los corros van ×2,05 de tupidos; 300 × 15 + 300 × 2 + 40 × 2 ≈ 5,2 k triángulos, ×25 bloques ≈ 130 k
 	"tarjetas_por_bloque": 300,
@@ -469,7 +469,7 @@ var _centro: Vector2i = Vector2i(999999, 999999)
 
 
 ## Prepara materiales y mallas (una vez) y siembra. Con `alrededor = true` NO siembra nada todavía: los bloques
-## salen con `actualizar(posición del jugador)` y se liberan al alejarse (docs/HIERBA_OPTIMIZACION.md §2.2).
+## salen con `actualizar(posición del jugador)` y se liberan al alejarse.
 ## Con false siembra el mapa entero, igualmente en bloques (laboratorio de VFX, prerender del Test 2D).
 ## 9.6: multiplicador de altura por punto del mundo (x, z) → 0..1, opcional. La hierba corta decorativa (`,`) sale más baja.
 var _alto: Callable = Callable()

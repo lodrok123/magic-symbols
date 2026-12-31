@@ -1,5 +1,5 @@
 extends "res://herramientas/base_prueba.gd"
-## CUATRO BUGS LÓGICOS PEQUEÑOS (13/11, tarea 34 de docs/PENDIENTES.md), sin ventana:
+## CUATRO BUGS LÓGICOS PEQUEÑOS (13/11), sin ventana:
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_bugs_logicos.gd
 ## Las comprobaciones del tono de llegada del pulso viven en `prueba_pulso.gd` (grupo 10) y la de la tinaja que deja de verter al cerrar el grifo, en `escenario_puzles_agua.gd` (Q8.4b).
 ## Aquí:

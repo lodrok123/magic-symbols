@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## 24/12/2026 · POSICIÓN TAMBIÉN BAJO LOS PIES (docs/PLAN_POSICION_BAJO_PIES_2026-12-24.md), en el nivel PtPosicion y con sus tres páginas.
+## 24/12/2026 · POSICIÓN TAMBIÉN BAJO LOS PIES, en el nivel PtPosicion y con sus tres páginas.
 ## Además MIDE si hace falta: en cada sitio prueba también el escalón sin Posición (tierra + suelo) y lo dice (líneas «MEDIDA»).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_posicion_pies.gd
 

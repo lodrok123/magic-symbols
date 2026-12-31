@@ -20,7 +20,7 @@ extends RefCounted
 ##     hacia ella (`Combate3D.Botin3D`);
 ##   · REACCIONES grandes con su momento (`reaccion_grande`): vapor, descarga, congelado sobre mojado, hundido, el limo que crece, el núcleo del gólem, el gólem que
 ##     resbala: hitstop del MUNDO (todos los enemigos y ella), rótulo grande, temblor y sonido propio.
-## LOTE 4 (29/10, Pablo: «sí, lote 4», tras docs/PROMPT_RESUMEN_GAMEFEEL.md §5):
+## LOTE 4 (29/10, Pablo: «sí, lote 4», tras el resumen de gamefeel):
 ##   · el CUERPO que encaja un golpe suena (`golpe_enemigo`, desde `Combate3D._impacto_visual`; `snd_golpe` por familia: carne, piedra, limo) y el limo tiene su muerte;
 ##   · la JUGADORA suena al encajar un golpe (`dano_recibido`) y, con la vida baja, le late el corazón (`DirectorSensacion`, bucle `latido` que sube con lo que falta);
 ##   · la VOLTERETA levanta polvo y suena (`voltereta`), y cuando vuelve a estar lista (ella o una página) suena un clic y la página destella (`recarga_lista`);

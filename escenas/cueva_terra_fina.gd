@@ -1,6 +1,6 @@
 extends "res://laboratorios/piloto_cueva/piloto_cueva_v5.gd"
 ## ESCENA COMPLETA DE LA CUEVA DE TERRA FINA (9/12/2026). Pablo: «revisa todos los elementos usados para ver si podemos montar una escena con
-## terrafina» y, a la pregunta del mapa, «Sí, el rehecho». Plan y estado: docs/ESCENA_TERRAFINA_INVENTARIO_2026-12-09.md.
+## terrafina» y, a la pregunta del mapa, «Sí, el rehecho».
 ##
 ## QUÉ ES. El nivel REHECHO de la ruta (mapa Cueva_Terrafina: pasillo con ramales y 8 puzles aceptados, salidas y gatopedros) con las capas
 ## de arte aceptadas encima, sin tocar el mapa:
