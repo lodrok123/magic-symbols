@@ -52,7 +52,7 @@ func _poner(mundo: Node3D) -> void:
 	for pz: Node in mundo.find_children("*", "Puzle3D", true, false):
 		for p: Variant in (pz.get("_piezas") as Dictionary).values():
 			piezas.append(Terreno3D.centro_de(p.celda, 0.0))
-	if String(mundo.get("estilo")) == "cueva":
+	if str(mundo.get("estilo")) == "cueva":        # str(): un mundo sin `estilo` da null y String(null) revienta
 		_en_suelo_de_cueva(mundo, piezas)
 	_en_muros(mundo, piezas)
 	var estudio := mundo.get_node_or_null("Gondemunde") as Node3D

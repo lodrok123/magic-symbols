@@ -1654,7 +1654,7 @@ func _colocar_pieza_arte(id: String, cont: Node, nombre: String, pos: Vector3, g
 	n.rotation.y = deg_to_rad(giro)
 	n.scale = escala
 	cont.add_child(n)
-	if mundo is Object and String((mundo as Object).get("estilo")) == "pantano":      # 8/11: el tinte de Paleta3D.PIEZAS (la copa del manglar) tambien en los decorados del pantano
+	if mundo is Object and str((mundo as Object).get("estilo")) == "pantano":      # 8/11: el tinte de Paleta3D.PIEZAS (la copa del manglar) tambien en los decorados del pantano
 		var tinte_p: Color = Paleta3D.tinte_de_pieza(id)
 		if tinte_p != Color.WHITE:
 			Paleta3D.tintar(n, tinte_p)

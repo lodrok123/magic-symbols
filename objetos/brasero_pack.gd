@@ -59,7 +59,7 @@ static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: 
 		var hacia := Vector3(float((lado[0] as Vector2i).x), 0.0, float((lado[0] as Vector2i).y))
 		var gruesos: bool = mundo != null and bool(mundo.get("ruinas_muros_gruesos"))
 		var hacia_muro: float = S - (PARED_SALIENTE if gruesos else PARED_SALIENTE_FINO)
-		if mundo != null and String(mundo.get("estilo")) == "cueva":
+		if mundo != null and str(mundo.get("estilo")) == "cueva":        # str(): un mundo sin `estilo` da null y String(null) revienta
 			hacia_muro = PARED_CUEVA        # 7/12: en la cueva la roca llena la casilla de muro entera: la antorcha va en su cara, no dentro
 		br.position += hacia * hacia_muro
 		visual.position = Vector3(0.0, PARED_ALTO, 0.0)
