@@ -20633,3 +20633,14 @@ Pablo: «Instala también las once piezas de botín».
 - **Material:** `herramientas/importar_botin.gd` (guion de importación de los once .glb): luz propia floja, y baba y resina translúcidas. No se ha reducido ningún modelo.
 - **Pruebas:** 0 fallos en `prueba_botin_modelos` (nueva), `prueba_compila`, `prueba_botin`, `prueba_botin_zona`, `prueba_recolectables_azar` y las del gatopedro y el gatipedro. Ajeno: `prueba_capas` da 4 por tres archivos que dependen de `laboratorios/` (MS-1100).
 - **SIN JUGAR.** Se ve en `tools\probar_botin_meshy.cmd` (X las vuelve a soltar). Lo flojo: de canto, el jirón y la zanahoria se reconocen peor; resina y ámbar se ven muy vivos en la penumbra.
+
+## 31/12/2026 · Sala de prueba con los muros de cueva de Meshy
+
+Pablo: «Sala de prueba. Instalo las doce y visto una sala de la cueva, con tecla para comparar».
+
+- **Qué es:** `laboratorios/SalaPiezasCueva.tscn`, la Cueva de Terra Fina con la galería de los gatopedros vestida con la hoja `cueva_piezas`. X alterna entre los muros de ahora y los nuevos. La escena de la ruta no se toca.
+- **Regla:** el modo solo cambia lo visible. Las rocas de ahora se esconden con su cuerpo y las piezas nuevas no tienen: se anda, se choca y se lanza igual en los dos. La colocación está en `TABLA`, al principio del guion.
+- **Descartado:** el lado sur bajo (con la cámara girada la sala se quedaba sin pared): ahora es muro entero que se abate como las rocas de hoy. Las estalactitas, porque sin techo cuelgan del aire. La roca del zarpazo no se pone: es del Canouro.
+- **Coste:** entre 0 y 0,2 ms de GPU en las vistas medidas y unos 124 MB más de memoria de vídeo.
+- **Pruebas:** 0 fallos en `prueba_piezas_cueva` (nueva), `prueba_compila`, `prueba_colision_contorno`, `prueba_colisiones_forma`, `prueba_pasadizo_terrafina` y `prueba_cueva_terra_fina_escena`.
+- **SIN JUGAR.** Se ve en `tools\probar_piezas_cueva.cmd`. Lo flojo: las rocas de las salas vecinas siguen azuladas, la colada tira a naranja junto a las antorchas y el hueco que se abre si un muro tapa a la jugadora no se ha visto en pantalla.
